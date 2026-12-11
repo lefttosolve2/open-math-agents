@@ -1,11 +1,14 @@
 import OMAStatements.S_oeis_a278212
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-
 The bishop/queen floor relation. Affine line certificates give the bishop
 maximum 4(n-2)^2 for n>=6 and the queen maximum 8(n-2)^2 for n>=10.
 Finite integer certificates and explicit placements handle the small boards.
 
-Statement credit: @max-otc, PR #57429. Source: OEIS A278212 and A275815,
 https://oeis.org/A278212 and https://oeis.org/A275815 (unrefereed database).
 Conjectures: Peter Kagey and Alec Jones. Border lower bound: Chai Wah Wu.
 Independent diagonal upper bound: Andrew Howroyd, A278212 comment, 2023.
@@ -317,7 +320,6 @@ noncomputable def queenDiagonalA (n L i : ℕ) : ℤ :=
       if i = 1 ∨ i + 2 = L then 2 else 0)
   else endWeight L 2 0 i
 
-set_option maxHeartbeats 1000000 in
 noncomputable def queen_diagonal_good (n L : ℕ) (hn : 10 ≤ n) (hL : 1 ≤ L) (hLn : L ≤ n) :
     GoodLine L 2 (queenDiagonalC n L) (queenDiagonalA n L) := by
   constructor
@@ -480,18 +482,6 @@ noncomputable def linePoint_board_iff (n : ℕ) (queen : Bool) (l : ℕ × ℕ)
   rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     norm_num [linePoint, lineStart, lineDirection, lineLen,
       OMA.S_oeis_a278212.board, mem_product, mem_Ico] <;> omega
-
-noncomputable def linePoint_injective (n : ℕ) (l : ℕ × ℕ) : Function.Injective (linePoint n l) := by
-  intro i j hij
-  by_cases h0 : l.1 = 0
-  · have h := congrArg Prod.snd hij
-    simpa [linePoint, lineDirection, h0] using h
-  · have h := congrArg Prod.fst hij
-    have hfirst : (lineDirection l).1 = 1 := by
-      simp only [lineDirection, h0, if_false]
-      split_ifs <;> rfl
-    simp only [linePoint, Prod.fst, hfirst, mul_one] at h
-    exact add_left_cancel h
 
 end Chess278212
 
@@ -863,7 +853,6 @@ noncomputable def chosenPosition (n f : ℕ) (p : ℤ × ℤ) : ℕ :=
   if f = 2 then min p.1.toNat p.2.toNat else
     min p.1.toNat ((n : ℤ) - 1 - p.2).toNat
 
-set_option maxHeartbeats 1000000 in
 noncomputable def family_recover (n f : ℕ) (hn : 1 ≤ n) (hf : f < 4)
     (l : ℕ × ℕ) (hl : l ∈ familyKeys n f) (i : ℕ) (hi : i < lineLen n l) :
     chosenKey n f (linePoint n l i) = l ∧ chosenPosition n f (linePoint n l i) = i := by
@@ -878,7 +867,6 @@ noncomputable def family_recover (n f : ℕ) (hn : 1 ≤ n) (hf : f < 4)
         (try simp only [min_def]) <;>
         (try split_ifs) <;> (try simp only [Prod.mk.injEq, true_and, and_true]) <;> (try omega)
 
-set_option maxHeartbeats 1000000 in
 noncomputable def family_cover (n f : ℕ) (hn : 1 ≤ n) (hf : f < 4) (p : ℤ × ℤ)
     (hp : p ∈ OMA.S_oeis_a278212.board n) :
     chosenKey n f p ∈ familyKeys n f ∧
@@ -1122,7 +1110,6 @@ noncomputable def family_weight_sum (n f : ℕ) (hn : 1 ≤ n) (hf : f < 4)
   · intro hnot
     exact (hnot hkey).elim
 
-
 end Chess278212
 
 namespace Chess278212Root
@@ -1283,10 +1270,10 @@ noncomputable def fast_board (n : ℕ) (queen : Bool) (c : BoardCertificate) (th
     (hc : checkBoardFast n queen c threshold) : checkBoard n queen c threshold :=
   ⟨hc.1, fun z hz => Chess278212Coverage.fast_local _ (hc.2.1 z hz), hc.2.2.1, hc.2.2.2⟩
 
-noncomputable def certified_placement_lt (n : ℕ) (queen : Bool) (hn : 1 ≤ n)
+noncomputable def certified_placement_lt (n : ℕ) (queen : Bool)
     (c : BoardCertificate) (threshold : ℕ) (hc : checkBoard n queen c threshold)
     (S : Finset (ℤ × ℤ)) (hS : S ⊆ board n)
-    (hP : c.positive ⊆ S) (hN : Disjoint c.negative S) :
+    (hP : c.positive ⊆ S) (hN : Disjoint c.negative S) (hn : 1 ≤ n := by decide) :
     moves (pieceDirections queen) n S < threshold := by
   have hlocal (z : FamilyIndex) (hz : z ∈ systemKeys n (pieceFamilies queen)) :
       (c.scale : ℤ) * lineScore (systemLen n z)
@@ -1333,8 +1320,6 @@ noncomputable def cert_b1 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_b1_checked : checkBoardFast 1 false cert_b1 1 := by decide +kernel
 
 noncomputable def cert_b2 : BoardCertificate :=
@@ -1357,8 +1342,6 @@ noncomputable def cert_b2 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_b2_checked : checkBoardFast 2 false cert_b2 3 := by decide +kernel
 
 noncomputable def cert_b3 : BoardCertificate :=
@@ -1389,8 +1372,6 @@ noncomputable def cert_b3 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_b3_checked : checkBoardFast 3 false cert_b3 9 := by decide +kernel
 
 noncomputable def cert_b4 : BoardCertificate :=
@@ -1429,8 +1410,6 @@ noncomputable def cert_b4 : BoardCertificate :=
       ⟨1, [-1]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_b4_checked : checkBoardFast 4 false cert_b4 21 := by decide +kernel
 
 noncomputable def cert_b5 : BoardCertificate :=
@@ -1477,8 +1456,6 @@ noncomputable def cert_b5 : BoardCertificate :=
       ⟨2, [-2]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_b5_checked : checkBoardFast 5 false cert_b5 39 := by decide +kernel
 
 end Chess278212
@@ -1545,8 +1522,6 @@ noncomputable def cert_q7 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q7_checked : checkBoardFast 7 true cert_q7 201 := by decide +kernel
 
 noncomputable def cert_q8 : BoardCertificate :=
@@ -1617,8 +1592,6 @@ noncomputable def cert_q8 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q8_checked : checkBoardFast 8 true cert_q8 289 := by decide +kernel
 
 noncomputable def cert_q9 : BoardCertificate :=
@@ -1697,8 +1670,6 @@ noncomputable def cert_q9 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q9_checked : checkBoardFast 9 true cert_q9 393 := by decide +kernel
 
 end Chess278212
@@ -1713,12 +1684,12 @@ noncomputable def max_lt_of_placement (n : ℕ) (dirs : Finset (ℤ × ℤ)) (T 
     (Chess278212Root.max_le_iff dirs n (T - 1)).mpr (fun S hS => by have hi := h S hS; omega)
   omega
 
-noncomputable def unconditional_max_lt (n : ℕ) (queen : Bool) (hn : 1 ≤ n)
-    (c : BoardCertificate) (T : ℕ) (hT : 0 < T) (hc : checkBoard n queen c T)
-    (hP : c.positive = ∅) (hN : c.negative = ∅) : maxMoves (pieceDirections queen) n < T := by
+noncomputable def unconditional_max_lt (n : ℕ) (queen : Bool)
+    (c : BoardCertificate) (T : ℕ) (hc : checkBoard n queen c T)
+    (hP : c.positive = ∅) (hN : c.negative = ∅) (hn : 1 ≤ n := by decide) (hT : 0 < T := by decide) : maxMoves (pieceDirections queen) n < T := by
   apply max_lt_of_placement n (pieceDirections queen) T hT
   intro S hS
-  exact certified_placement_lt n queen hn c T hc S hS (by simp [hP]) (by simp [hN])
+  exact certified_placement_lt n queen c T hc S hS (by simp [hP]) (by simp [hN]) hn
 
 noncomputable def smallProfileLt (n : ℕ) (queen : Bool) (T : ℕ) : Prop :=
   ∀ S ∈ (((range n) ×ˢ (range n)).image
@@ -1744,12 +1715,8 @@ end Chess278212
 
 namespace Chess278212
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def direct_q1_checked : smallProfileLt 1 true 2 := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def direct_q2_checked : smallProfileLt 2 true 6 := by decide +kernel
 
 end Chess278212
@@ -1784,8 +1751,6 @@ noncomputable def cert_q3_00 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q3_00_checked : checkBoard 3 true cert_q3_00 18 := by decide +kernel
 
 noncomputable def cert_q3_01 : BoardCertificate :=
@@ -1816,8 +1781,6 @@ noncomputable def cert_q3_01 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q3_01_checked : checkBoard 3 true cert_q3_01 18 := by decide +kernel
 
 noncomputable def cert_q3_02 : BoardCertificate :=
@@ -1848,8 +1811,6 @@ noncomputable def cert_q3_02 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q3_02_checked : checkBoard 3 true cert_q3_02 18 := by decide +kernel
 
 noncomputable def cert_q3_03 : BoardCertificate :=
@@ -1880,8 +1841,6 @@ noncomputable def cert_q3_03 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q3_03_checked : checkBoard 3 true cert_q3_03 18 := by decide +kernel
 
 noncomputable def cert_q3_04 : BoardCertificate :=
@@ -1912,8 +1871,6 @@ noncomputable def cert_q3_04 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q3_04_checked : checkBoard 3 true cert_q3_04 18 := by decide +kernel
 
 noncomputable def cert_q3_05 : BoardCertificate :=
@@ -1944,8 +1901,6 @@ noncomputable def cert_q3_05 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q3_05_checked : checkBoard 3 true cert_q3_05 18 := by decide +kernel
 
 noncomputable def cert_q3_06 : BoardCertificate :=
@@ -1976,8 +1931,6 @@ noncomputable def cert_q3_06 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q3_06_checked : checkBoard 3 true cert_q3_06 18 := by decide +kernel
 
 noncomputable def cert_q3_07 : BoardCertificate :=
@@ -2008,8 +1961,6 @@ noncomputable def cert_q3_07 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q3_07_checked : checkBoard 3 true cert_q3_07 18 := by decide +kernel
 
 noncomputable def cert_q3_08 : BoardCertificate :=
@@ -2040,8 +1991,6 @@ noncomputable def cert_q3_08 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q3_08_checked : checkBoard 3 true cert_q3_08 18 := by decide +kernel
 
 noncomputable def cert_q3_09 : BoardCertificate :=
@@ -2072,8 +2021,6 @@ noncomputable def cert_q3_09 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q3_09_checked : checkBoard 3 true cert_q3_09 18 := by decide +kernel
 
 end Chess278212
@@ -2090,46 +2037,46 @@ noncomputable def queen_placement_upper_3 (S : Finset (ℤ × ℤ)) (hS : S ⊆ 
     ·
       by_cases h2 : ((2 : ℤ), (0 : ℤ)) ∈ S
       ·
-        exact certified_placement_lt 3 true (by decide) cert_q3_09 18 cert_q3_09_checked S hS
+        exact certified_placement_lt 3 true cert_q3_09 18 cert_q3_09_checked S hS
           (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_empty_left S)
       ·
         by_cases h3 : ((2 : ℤ), (2 : ℤ)) ∈ S
         ·
-          exact certified_placement_lt 3 true (by decide) cert_q3_08 18 cert_q3_08_checked S hS
+          exact certified_placement_lt 3 true cert_q3_08 18 cert_q3_08_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩)
         ·
-          exact certified_placement_lt 3 true (by decide) cert_q3_07 18 cert_q3_07_checked S hS
+          exact certified_placement_lt 3 true cert_q3_07 18 cert_q3_07_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
     ·
       by_cases h2 : ((2 : ℤ), (0 : ℤ)) ∈ S
       ·
         by_cases h3 : ((2 : ℤ), (2 : ℤ)) ∈ S
         ·
-          exact certified_placement_lt 3 true (by decide) cert_q3_06 18 cert_q3_06_checked S hS
+          exact certified_placement_lt 3 true cert_q3_06 18 cert_q3_06_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_empty_left S⟩)
         ·
-          exact certified_placement_lt 3 true (by decide) cert_q3_05 18 cert_q3_05_checked S hS
+          exact certified_placement_lt 3 true cert_q3_05 18 cert_q3_05_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
       ·
-        exact certified_placement_lt 3 true (by decide) cert_q3_04 18 cert_q3_04_checked S hS
+        exact certified_placement_lt 3 true cert_q3_04 18 cert_q3_04_checked S hS
           (Finset.insert_subset_iff.mpr ⟨h0, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩)
   ·
     by_cases h1 : ((0 : ℤ), (2 : ℤ)) ∈ S
     ·
       by_cases h2 : ((2 : ℤ), (0 : ℤ)) ∈ S
       ·
-        exact certified_placement_lt 3 true (by decide) cert_q3_03 18 cert_q3_03_checked S hS
+        exact certified_placement_lt 3 true cert_q3_03 18 cert_q3_03_checked S hS
           (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_empty_left S⟩)
       ·
-        exact certified_placement_lt 3 true (by decide) cert_q3_02 18 cert_q3_02_checked S hS
+        exact certified_placement_lt 3 true cert_q3_02 18 cert_q3_02_checked S hS
           (Finset.insert_subset_iff.mpr ⟨h1, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩)
     ·
       by_cases h2 : ((2 : ℤ), (0 : ℤ)) ∈ S
       ·
-        exact certified_placement_lt 3 true (by decide) cert_q3_01 18 cert_q3_01_checked S hS
+        exact certified_placement_lt 3 true cert_q3_01 18 cert_q3_01_checked S hS
           (Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_empty_left S⟩⟩)
       ·
-        exact certified_placement_lt 3 true (by decide) cert_q3_00 18 cert_q3_00_checked S hS
+        exact certified_placement_lt 3 true cert_q3_00 18 cert_q3_00_checked S hS
           (Finset.empty_subset S) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩)
 
 noncomputable def finite_queen_upper_3 : q 3 < 18 := by
@@ -2175,8 +2122,6 @@ noncomputable def cert_q4_00 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_00_checked : checkBoard 4 true cert_q4_00 42 := by decide +kernel
 
 noncomputable def cert_q4_01 : BoardCertificate :=
@@ -2215,8 +2160,6 @@ noncomputable def cert_q4_01 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_01_checked : checkBoard 4 true cert_q4_01 42 := by decide +kernel
 
 noncomputable def cert_q4_02 : BoardCertificate :=
@@ -2255,8 +2198,6 @@ noncomputable def cert_q4_02 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_02_checked : checkBoard 4 true cert_q4_02 42 := by decide +kernel
 
 noncomputable def cert_q4_03 : BoardCertificate :=
@@ -2295,8 +2236,6 @@ noncomputable def cert_q4_03 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_03_checked : checkBoard 4 true cert_q4_03 42 := by decide +kernel
 
 noncomputable def cert_q4_04 : BoardCertificate :=
@@ -2335,8 +2274,6 @@ noncomputable def cert_q4_04 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_04_checked : checkBoard 4 true cert_q4_04 42 := by decide +kernel
 
 noncomputable def cert_q4_05 : BoardCertificate :=
@@ -2375,8 +2312,6 @@ noncomputable def cert_q4_05 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_05_checked : checkBoard 4 true cert_q4_05 42 := by decide +kernel
 
 noncomputable def cert_q4_06 : BoardCertificate :=
@@ -2415,8 +2350,6 @@ noncomputable def cert_q4_06 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_06_checked : checkBoard 4 true cert_q4_06 42 := by decide +kernel
 
 noncomputable def cert_q4_07 : BoardCertificate :=
@@ -2455,8 +2388,6 @@ noncomputable def cert_q4_07 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_07_checked : checkBoard 4 true cert_q4_07 42 := by decide +kernel
 
 noncomputable def cert_q4_08 : BoardCertificate :=
@@ -2495,8 +2426,6 @@ noncomputable def cert_q4_08 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_08_checked : checkBoard 4 true cert_q4_08 42 := by decide +kernel
 
 noncomputable def cert_q4_09 : BoardCertificate :=
@@ -2535,8 +2464,6 @@ noncomputable def cert_q4_09 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_09_checked : checkBoard 4 true cert_q4_09 42 := by decide +kernel
 
 noncomputable def cert_q4_10 : BoardCertificate :=
@@ -2575,8 +2502,6 @@ noncomputable def cert_q4_10 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_10_checked : checkBoard 4 true cert_q4_10 42 := by decide +kernel
 
 noncomputable def cert_q4_11 : BoardCertificate :=
@@ -2615,8 +2540,6 @@ noncomputable def cert_q4_11 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_11_checked : checkBoard 4 true cert_q4_11 42 := by decide +kernel
 
 end Chess278212
@@ -2659,8 +2582,6 @@ noncomputable def cert_q4_12 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_12_checked : checkBoard 4 true cert_q4_12 42 := by decide +kernel
 
 noncomputable def cert_q4_13 : BoardCertificate :=
@@ -2699,8 +2620,6 @@ noncomputable def cert_q4_13 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_13_checked : checkBoard 4 true cert_q4_13 42 := by decide +kernel
 
 noncomputable def cert_q4_14 : BoardCertificate :=
@@ -2739,8 +2658,6 @@ noncomputable def cert_q4_14 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_14_checked : checkBoard 4 true cert_q4_14 42 := by decide +kernel
 
 noncomputable def cert_q4_15 : BoardCertificate :=
@@ -2779,8 +2696,6 @@ noncomputable def cert_q4_15 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_15_checked : checkBoard 4 true cert_q4_15 42 := by decide +kernel
 
 noncomputable def cert_q4_16 : BoardCertificate :=
@@ -2819,8 +2734,6 @@ noncomputable def cert_q4_16 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_16_checked : checkBoard 4 true cert_q4_16 42 := by decide +kernel
 
 noncomputable def cert_q4_17 : BoardCertificate :=
@@ -2859,8 +2772,6 @@ noncomputable def cert_q4_17 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_17_checked : checkBoard 4 true cert_q4_17 42 := by decide +kernel
 
 noncomputable def cert_q4_18 : BoardCertificate :=
@@ -2899,8 +2810,6 @@ noncomputable def cert_q4_18 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_18_checked : checkBoard 4 true cert_q4_18 42 := by decide +kernel
 
 noncomputable def cert_q4_19 : BoardCertificate :=
@@ -2939,8 +2848,6 @@ noncomputable def cert_q4_19 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_19_checked : checkBoard 4 true cert_q4_19 42 := by decide +kernel
 
 noncomputable def cert_q4_20 : BoardCertificate :=
@@ -2979,8 +2886,6 @@ noncomputable def cert_q4_20 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_20_checked : checkBoard 4 true cert_q4_20 42 := by decide +kernel
 
 noncomputable def cert_q4_21 : BoardCertificate :=
@@ -3019,8 +2924,6 @@ noncomputable def cert_q4_21 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_21_checked : checkBoard 4 true cert_q4_21 42 := by decide +kernel
 
 noncomputable def cert_q4_22 : BoardCertificate :=
@@ -3059,8 +2962,6 @@ noncomputable def cert_q4_22 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_22_checked : checkBoard 4 true cert_q4_22 42 := by decide +kernel
 
 noncomputable def cert_q4_23 : BoardCertificate :=
@@ -3099,8 +3000,6 @@ noncomputable def cert_q4_23 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_23_checked : checkBoard 4 true cert_q4_23 42 := by decide +kernel
 
 end Chess278212
@@ -3143,8 +3042,6 @@ noncomputable def cert_q4_24 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_24_checked : checkBoard 4 true cert_q4_24 42 := by decide +kernel
 
 noncomputable def cert_q4_25 : BoardCertificate :=
@@ -3183,8 +3080,6 @@ noncomputable def cert_q4_25 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q4_25_checked : checkBoard 4 true cert_q4_25 42 := by decide +kernel
 
 end Chess278212
@@ -3203,56 +3098,56 @@ noncomputable def queen_placement_upper_4 (S : Finset (ℤ × ℤ)) (hS : S ⊆ 
       ·
         by_cases h3 : ((3 : ℤ), (3 : ℤ)) ∈ S
         ·
-          exact certified_placement_lt 4 true (by decide) cert_q4_08 42 cert_q4_08_checked S hS
+          exact certified_placement_lt 4 true cert_q4_08 42 cert_q4_08_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_empty_left S)
         ·
-          exact certified_placement_lt 4 true (by decide) cert_q4_02 42 cert_q4_02_checked S hS
+          exact certified_placement_lt 4 true cert_q4_02 42 cert_q4_02_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩)
       ·
         by_cases h3 : ((3 : ℤ), (3 : ℤ)) ∈ S
         ·
-          exact certified_placement_lt 4 true (by decide) cert_q4_04 42 cert_q4_04_checked S hS
+          exact certified_placement_lt 4 true cert_q4_04 42 cert_q4_04_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩)
         ·
-          exact certified_placement_lt 4 true (by decide) cert_q4_00 42 cert_q4_00_checked S hS
+          exact certified_placement_lt 4 true cert_q4_00 42 cert_q4_00_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
     ·
       by_cases h2 : ((3 : ℤ), (0 : ℤ)) ∈ S
       ·
         by_cases h3 : ((3 : ℤ), (3 : ℤ)) ∈ S
         ·
-          exact certified_placement_lt 4 true (by decide) cert_q4_06 42 cert_q4_06_checked S hS
+          exact certified_placement_lt 4 true cert_q4_06 42 cert_q4_06_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_empty_left S⟩)
         ·
-          exact certified_placement_lt 4 true (by decide) cert_q4_01 42 cert_q4_01_checked S hS
+          exact certified_placement_lt 4 true cert_q4_01 42 cert_q4_01_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
       ·
         by_cases h3 : ((3 : ℤ), (3 : ℤ)) ∈ S
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 4 true (by decide) cert_q4_19 42 cert_q4_19_checked S hS
+            exact certified_placement_lt 4 true cert_q4_19 42 cert_q4_19_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (2 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 4 true (by decide) cert_q4_25 42 cert_q4_25_checked S hS
+              exact certified_placement_lt 4 true cert_q4_25 42 cert_q4_25_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩)
             ·
-              exact certified_placement_lt 4 true (by decide) cert_q4_24 42 cert_q4_24_checked S hS
+              exact certified_placement_lt 4 true cert_q4_24 42 cert_q4_24_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 4 true (by decide) cert_q4_11 42 cert_q4_11_checked S hS
+            exact certified_placement_lt 4 true cert_q4_11 42 cert_q4_11_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h4, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (2 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 4 true (by decide) cert_q4_21 42 cert_q4_21_checked S hS
+              exact certified_placement_lt 4 true cert_q4_21 42 cert_q4_21_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h5, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
             ·
-              exact certified_placement_lt 4 true (by decide) cert_q4_20 42 cert_q4_20_checked S hS
+              exact certified_placement_lt 4 true cert_q4_20 42 cert_q4_20_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
   ·
     by_cases h1 : ((0 : ℤ), (3 : ℤ)) ∈ S
@@ -3261,66 +3156,66 @@ noncomputable def queen_placement_upper_4 (S : Finset (ℤ × ℤ)) (hS : S ⊆ 
       ·
         by_cases h3 : ((3 : ℤ), (3 : ℤ)) ∈ S
         ·
-          exact certified_placement_lt 4 true (by decide) cert_q4_07 42 cert_q4_07_checked S hS
+          exact certified_placement_lt 4 true cert_q4_07 42 cert_q4_07_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_empty_left S⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 4 true (by decide) cert_q4_17 42 cert_q4_17_checked S hS
+            exact certified_placement_lt 4 true cert_q4_17 42 cert_q4_17_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
           ·
-            exact certified_placement_lt 4 true (by decide) cert_q4_16 42 cert_q4_16_checked S hS
+            exact certified_placement_lt 4 true cert_q4_16 42 cert_q4_16_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
       ·
         by_cases h3 : ((3 : ℤ), (3 : ℤ)) ∈ S
         ·
-          exact certified_placement_lt 4 true (by decide) cert_q4_03 42 cert_q4_03_checked S hS
+          exact certified_placement_lt 4 true cert_q4_03 42 cert_q4_03_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 4 true (by decide) cert_q4_13 42 cert_q4_13_checked S hS
+            exact certified_placement_lt 4 true cert_q4_13 42 cert_q4_13_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
           ·
-            exact certified_placement_lt 4 true (by decide) cert_q4_12 42 cert_q4_12_checked S hS
+            exact certified_placement_lt 4 true cert_q4_12 42 cert_q4_12_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
     ·
       by_cases h2 : ((3 : ℤ), (0 : ℤ)) ∈ S
       ·
         by_cases h3 : ((3 : ℤ), (3 : ℤ)) ∈ S
         ·
-          exact certified_placement_lt 4 true (by decide) cert_q4_05 42 cert_q4_05_checked S hS
+          exact certified_placement_lt 4 true cert_q4_05 42 cert_q4_05_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_empty_left S⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 4 true (by decide) cert_q4_15 42 cert_q4_15_checked S hS
+            exact certified_placement_lt 4 true cert_q4_15 42 cert_q4_15_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
           ·
-            exact certified_placement_lt 4 true (by decide) cert_q4_14 42 cert_q4_14_checked S hS
+            exact certified_placement_lt 4 true cert_q4_14 42 cert_q4_14_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
       ·
         by_cases h3 : ((3 : ℤ), (3 : ℤ)) ∈ S
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 4 true (by decide) cert_q4_18 42 cert_q4_18_checked S hS
+            exact certified_placement_lt 4 true cert_q4_18 42 cert_q4_18_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (2 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 4 true (by decide) cert_q4_23 42 cert_q4_23_checked S hS
+              exact certified_placement_lt 4 true cert_q4_23 42 cert_q4_23_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩⟩)
             ·
-              exact certified_placement_lt 4 true (by decide) cert_q4_22 42 cert_q4_22_checked S hS
+              exact certified_placement_lt 4 true cert_q4_22 42 cert_q4_22_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 4 true (by decide) cert_q4_10 42 cert_q4_10_checked S hS
+            exact certified_placement_lt 4 true cert_q4_10 42 cert_q4_10_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h4, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
           ·
-            exact certified_placement_lt 4 true (by decide) cert_q4_09 42 cert_q4_09_checked S hS
+            exact certified_placement_lt 4 true cert_q4_09 42 cert_q4_09_checked S hS
               (Finset.empty_subset S) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
 
 noncomputable def finite_queen_upper_4 : q 4 < 42 := by
@@ -3374,8 +3269,6 @@ noncomputable def cert_q5_00 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_00_checked : checkBoard 5 true cert_q5_00 78 := by decide +kernel
 
 noncomputable def cert_q5_01 : BoardCertificate :=
@@ -3422,8 +3315,6 @@ noncomputable def cert_q5_01 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_01_checked : checkBoard 5 true cert_q5_01 78 := by decide +kernel
 
 noncomputable def cert_q5_02 : BoardCertificate :=
@@ -3470,8 +3361,6 @@ noncomputable def cert_q5_02 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_02_checked : checkBoard 5 true cert_q5_02 78 := by decide +kernel
 
 noncomputable def cert_q5_03 : BoardCertificate :=
@@ -3518,8 +3407,6 @@ noncomputable def cert_q5_03 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_03_checked : checkBoard 5 true cert_q5_03 78 := by decide +kernel
 
 noncomputable def cert_q5_04 : BoardCertificate :=
@@ -3566,8 +3453,6 @@ noncomputable def cert_q5_04 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_04_checked : checkBoard 5 true cert_q5_04 78 := by decide +kernel
 
 noncomputable def cert_q5_05 : BoardCertificate :=
@@ -3614,8 +3499,6 @@ noncomputable def cert_q5_05 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_05_checked : checkBoard 5 true cert_q5_05 78 := by decide +kernel
 
 noncomputable def cert_q5_06 : BoardCertificate :=
@@ -3662,8 +3545,6 @@ noncomputable def cert_q5_06 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_06_checked : checkBoard 5 true cert_q5_06 78 := by decide +kernel
 
 noncomputable def cert_q5_07 : BoardCertificate :=
@@ -3710,8 +3591,6 @@ noncomputable def cert_q5_07 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_07_checked : checkBoard 5 true cert_q5_07 78 := by decide +kernel
 
 noncomputable def cert_q5_08 : BoardCertificate :=
@@ -3758,8 +3637,6 @@ noncomputable def cert_q5_08 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_08_checked : checkBoard 5 true cert_q5_08 78 := by decide +kernel
 
 noncomputable def cert_q5_09 : BoardCertificate :=
@@ -3806,8 +3683,6 @@ noncomputable def cert_q5_09 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_09_checked : checkBoard 5 true cert_q5_09 78 := by decide +kernel
 
 noncomputable def cert_q5_10 : BoardCertificate :=
@@ -3854,8 +3729,6 @@ noncomputable def cert_q5_10 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_10_checked : checkBoard 5 true cert_q5_10 78 := by decide +kernel
 
 noncomputable def cert_q5_11 : BoardCertificate :=
@@ -3902,8 +3775,6 @@ noncomputable def cert_q5_11 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_11_checked : checkBoard 5 true cert_q5_11 78 := by decide +kernel
 
 end Chess278212
@@ -3954,8 +3825,6 @@ noncomputable def cert_q5_12 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_12_checked : checkBoard 5 true cert_q5_12 78 := by decide +kernel
 
 noncomputable def cert_q5_13 : BoardCertificate :=
@@ -4002,8 +3871,6 @@ noncomputable def cert_q5_13 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_13_checked : checkBoard 5 true cert_q5_13 78 := by decide +kernel
 
 noncomputable def cert_q5_14 : BoardCertificate :=
@@ -4050,8 +3917,6 @@ noncomputable def cert_q5_14 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_14_checked : checkBoard 5 true cert_q5_14 78 := by decide +kernel
 
 noncomputable def cert_q5_15 : BoardCertificate :=
@@ -4098,8 +3963,6 @@ noncomputable def cert_q5_15 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_15_checked : checkBoard 5 true cert_q5_15 78 := by decide +kernel
 
 noncomputable def cert_q5_16 : BoardCertificate :=
@@ -4146,8 +4009,6 @@ noncomputable def cert_q5_16 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_16_checked : checkBoard 5 true cert_q5_16 78 := by decide +kernel
 
 noncomputable def cert_q5_17 : BoardCertificate :=
@@ -4194,8 +4055,6 @@ noncomputable def cert_q5_17 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_17_checked : checkBoard 5 true cert_q5_17 78 := by decide +kernel
 
 noncomputable def cert_q5_18 : BoardCertificate :=
@@ -4242,8 +4101,6 @@ noncomputable def cert_q5_18 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_18_checked : checkBoard 5 true cert_q5_18 78 := by decide +kernel
 
 noncomputable def cert_q5_19 : BoardCertificate :=
@@ -4290,8 +4147,6 @@ noncomputable def cert_q5_19 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_19_checked : checkBoard 5 true cert_q5_19 78 := by decide +kernel
 
 noncomputable def cert_q5_20 : BoardCertificate :=
@@ -4338,8 +4193,6 @@ noncomputable def cert_q5_20 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_20_checked : checkBoard 5 true cert_q5_20 78 := by decide +kernel
 
 noncomputable def cert_q5_21 : BoardCertificate :=
@@ -4386,8 +4239,6 @@ noncomputable def cert_q5_21 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_21_checked : checkBoard 5 true cert_q5_21 78 := by decide +kernel
 
 noncomputable def cert_q5_22 : BoardCertificate :=
@@ -4434,8 +4285,6 @@ noncomputable def cert_q5_22 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_22_checked : checkBoard 5 true cert_q5_22 78 := by decide +kernel
 
 noncomputable def cert_q5_23 : BoardCertificate :=
@@ -4482,8 +4331,6 @@ noncomputable def cert_q5_23 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_23_checked : checkBoard 5 true cert_q5_23 78 := by decide +kernel
 
 end Chess278212
@@ -4534,8 +4381,6 @@ noncomputable def cert_q5_24 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_24_checked : checkBoard 5 true cert_q5_24 78 := by decide +kernel
 
 noncomputable def cert_q5_25 : BoardCertificate :=
@@ -4582,8 +4427,6 @@ noncomputable def cert_q5_25 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_25_checked : checkBoard 5 true cert_q5_25 78 := by decide +kernel
 
 noncomputable def cert_q5_26 : BoardCertificate :=
@@ -4630,8 +4473,6 @@ noncomputable def cert_q5_26 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_26_checked : checkBoard 5 true cert_q5_26 78 := by decide +kernel
 
 noncomputable def cert_q5_27 : BoardCertificate :=
@@ -4678,8 +4519,6 @@ noncomputable def cert_q5_27 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_27_checked : checkBoard 5 true cert_q5_27 78 := by decide +kernel
 
 noncomputable def cert_q5_28 : BoardCertificate :=
@@ -4726,8 +4565,6 @@ noncomputable def cert_q5_28 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_28_checked : checkBoard 5 true cert_q5_28 78 := by decide +kernel
 
 noncomputable def cert_q5_29 : BoardCertificate :=
@@ -4774,8 +4611,6 @@ noncomputable def cert_q5_29 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_29_checked : checkBoard 5 true cert_q5_29 78 := by decide +kernel
 
 noncomputable def cert_q5_30 : BoardCertificate :=
@@ -4822,8 +4657,6 @@ noncomputable def cert_q5_30 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_30_checked : checkBoard 5 true cert_q5_30 78 := by decide +kernel
 
 noncomputable def cert_q5_31 : BoardCertificate :=
@@ -4870,8 +4703,6 @@ noncomputable def cert_q5_31 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_31_checked : checkBoard 5 true cert_q5_31 78 := by decide +kernel
 
 noncomputable def cert_q5_32 : BoardCertificate :=
@@ -4918,8 +4749,6 @@ noncomputable def cert_q5_32 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_32_checked : checkBoard 5 true cert_q5_32 78 := by decide +kernel
 
 noncomputable def cert_q5_33 : BoardCertificate :=
@@ -4966,8 +4795,6 @@ noncomputable def cert_q5_33 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_33_checked : checkBoard 5 true cert_q5_33 78 := by decide +kernel
 
 noncomputable def cert_q5_34 : BoardCertificate :=
@@ -5014,8 +4841,6 @@ noncomputable def cert_q5_34 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_34_checked : checkBoard 5 true cert_q5_34 78 := by decide +kernel
 
 noncomputable def cert_q5_35 : BoardCertificate :=
@@ -5062,8 +4887,6 @@ noncomputable def cert_q5_35 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_35_checked : checkBoard 5 true cert_q5_35 78 := by decide +kernel
 
 end Chess278212
@@ -5114,8 +4937,6 @@ noncomputable def cert_q5_36 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_36_checked : checkBoard 5 true cert_q5_36 78 := by decide +kernel
 
 noncomputable def cert_q5_37 : BoardCertificate :=
@@ -5162,8 +4983,6 @@ noncomputable def cert_q5_37 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_37_checked : checkBoard 5 true cert_q5_37 78 := by decide +kernel
 
 noncomputable def cert_q5_38 : BoardCertificate :=
@@ -5210,8 +5029,6 @@ noncomputable def cert_q5_38 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_38_checked : checkBoard 5 true cert_q5_38 78 := by decide +kernel
 
 noncomputable def cert_q5_39 : BoardCertificate :=
@@ -5258,8 +5075,6 @@ noncomputable def cert_q5_39 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_39_checked : checkBoard 5 true cert_q5_39 78 := by decide +kernel
 
 noncomputable def cert_q5_40 : BoardCertificate :=
@@ -5306,8 +5121,6 @@ noncomputable def cert_q5_40 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_40_checked : checkBoard 5 true cert_q5_40 78 := by decide +kernel
 
 noncomputable def cert_q5_41 : BoardCertificate :=
@@ -5354,8 +5167,6 @@ noncomputable def cert_q5_41 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_41_checked : checkBoard 5 true cert_q5_41 78 := by decide +kernel
 
 noncomputable def cert_q5_42 : BoardCertificate :=
@@ -5402,8 +5213,6 @@ noncomputable def cert_q5_42 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_42_checked : checkBoard 5 true cert_q5_42 78 := by decide +kernel
 
 noncomputable def cert_q5_43 : BoardCertificate :=
@@ -5450,8 +5259,6 @@ noncomputable def cert_q5_43 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_43_checked : checkBoard 5 true cert_q5_43 78 := by decide +kernel
 
 noncomputable def cert_q5_44 : BoardCertificate :=
@@ -5498,8 +5305,6 @@ noncomputable def cert_q5_44 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_44_checked : checkBoard 5 true cert_q5_44 78 := by decide +kernel
 
 noncomputable def cert_q5_45 : BoardCertificate :=
@@ -5546,8 +5351,6 @@ noncomputable def cert_q5_45 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_45_checked : checkBoard 5 true cert_q5_45 78 := by decide +kernel
 
 noncomputable def cert_q5_46 : BoardCertificate :=
@@ -5594,8 +5397,6 @@ noncomputable def cert_q5_46 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_46_checked : checkBoard 5 true cert_q5_46 78 := by decide +kernel
 
 noncomputable def cert_q5_47 : BoardCertificate :=
@@ -5642,8 +5443,6 @@ noncomputable def cert_q5_47 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_47_checked : checkBoard 5 true cert_q5_47 78 := by decide +kernel
 
 end Chess278212
@@ -5694,8 +5493,6 @@ noncomputable def cert_q5_48 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_48_checked : checkBoard 5 true cert_q5_48 78 := by decide +kernel
 
 noncomputable def cert_q5_49 : BoardCertificate :=
@@ -5742,8 +5539,6 @@ noncomputable def cert_q5_49 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_49_checked : checkBoard 5 true cert_q5_49 78 := by decide +kernel
 
 noncomputable def cert_q5_50 : BoardCertificate :=
@@ -5790,8 +5585,6 @@ noncomputable def cert_q5_50 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_50_checked : checkBoard 5 true cert_q5_50 78 := by decide +kernel
 
 noncomputable def cert_q5_51 : BoardCertificate :=
@@ -5838,8 +5631,6 @@ noncomputable def cert_q5_51 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_51_checked : checkBoard 5 true cert_q5_51 78 := by decide +kernel
 
 noncomputable def cert_q5_52 : BoardCertificate :=
@@ -5886,8 +5677,6 @@ noncomputable def cert_q5_52 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_52_checked : checkBoard 5 true cert_q5_52 78 := by decide +kernel
 
 noncomputable def cert_q5_53 : BoardCertificate :=
@@ -5934,8 +5723,6 @@ noncomputable def cert_q5_53 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_53_checked : checkBoard 5 true cert_q5_53 78 := by decide +kernel
 
 noncomputable def cert_q5_54 : BoardCertificate :=
@@ -5982,8 +5769,6 @@ noncomputable def cert_q5_54 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_54_checked : checkBoard 5 true cert_q5_54 78 := by decide +kernel
 
 noncomputable def cert_q5_55 : BoardCertificate :=
@@ -6030,8 +5815,6 @@ noncomputable def cert_q5_55 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_55_checked : checkBoard 5 true cert_q5_55 78 := by decide +kernel
 
 noncomputable def cert_q5_56 : BoardCertificate :=
@@ -6078,8 +5861,6 @@ noncomputable def cert_q5_56 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_56_checked : checkBoard 5 true cert_q5_56 78 := by decide +kernel
 
 noncomputable def cert_q5_57 : BoardCertificate :=
@@ -6126,8 +5907,6 @@ noncomputable def cert_q5_57 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_57_checked : checkBoard 5 true cert_q5_57 78 := by decide +kernel
 
 noncomputable def cert_q5_58 : BoardCertificate :=
@@ -6174,8 +5953,6 @@ noncomputable def cert_q5_58 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_58_checked : checkBoard 5 true cert_q5_58 78 := by decide +kernel
 
 noncomputable def cert_q5_59 : BoardCertificate :=
@@ -6222,8 +5999,6 @@ noncomputable def cert_q5_59 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_59_checked : checkBoard 5 true cert_q5_59 78 := by decide +kernel
 
 end Chess278212
@@ -6274,8 +6049,6 @@ noncomputable def cert_q5_60 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_60_checked : checkBoard 5 true cert_q5_60 78 := by decide +kernel
 
 noncomputable def cert_q5_61 : BoardCertificate :=
@@ -6322,8 +6095,6 @@ noncomputable def cert_q5_61 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q5_61_checked : checkBoard 5 true cert_q5_61 78 := by decide +kernel
 
 end Chess278212
@@ -6344,101 +6115,101 @@ noncomputable def queen_placement_upper_5 (S : Finset (ℤ × ℤ)) (hS : S ⊆ 
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_16 78 cert_q5_16_checked S hS
+            exact certified_placement_lt 5 true cert_q5_16 78 cert_q5_16_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_empty_left S)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_37 78 cert_q5_37_checked S hS
+              exact certified_placement_lt 5 true cert_q5_37 78 cert_q5_37_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_empty_left S⟩)
             ·
               by_cases h6 : ((3 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_52 78 cert_q5_52_checked S hS
+                exact certified_placement_lt 5 true cert_q5_52 78 cert_q5_52_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h6, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_empty_left S⟩⟩)
               ·
                 by_cases h7 : ((3 : ℤ), (3 : ℤ)) ∈ S
                 ·
-                  exact certified_placement_lt 5 true (by decide) cert_q5_57 78 cert_q5_57_checked S hS
+                  exact certified_placement_lt 5 true cert_q5_57 78 cert_q5_57_checked S hS
                     (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h7, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_empty_left S⟩⟩⟩)
                 ·
                   by_cases h8 : ((2 : ℤ), (2 : ℤ)) ∈ S
                   ·
-                    exact certified_placement_lt 5 true (by decide) cert_q5_58 78 cert_q5_58_checked S hS
+                    exact certified_placement_lt 5 true cert_q5_58 78 cert_q5_58_checked S hS
                       (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h8, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h7, Finset.disjoint_empty_left S⟩⟩⟩⟩)
                   ·
                     by_cases h9 : ((1 : ℤ), (2 : ℤ)) ∈ S
                     ·
-                      exact certified_placement_lt 5 true (by decide) cert_q5_59 78 cert_q5_59_checked S hS
+                      exact certified_placement_lt 5 true cert_q5_59 78 cert_q5_59_checked S hS
                         (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h9, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h8, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h7, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
                     ·
                       by_cases h10 : ((2 : ℤ), (1 : ℤ)) ∈ S
                       ·
-                        exact certified_placement_lt 5 true (by decide) cert_q5_61 78 cert_q5_61_checked S hS
+                        exact certified_placement_lt 5 true cert_q5_61 78 cert_q5_61_checked S hS
                           (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h10, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h9, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h8, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h7, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩⟩)
                       ·
-                        exact certified_placement_lt 5 true (by decide) cert_q5_60 78 cert_q5_60_checked S hS
+                        exact certified_placement_lt 5 true cert_q5_60 78 cert_q5_60_checked S hS
                           (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h9, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h10, Finset.disjoint_insert_left.mpr ⟨h8, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h7, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_08 78 cert_q5_08_checked S hS
+            exact certified_placement_lt 5 true cert_q5_08 78 cert_q5_08_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_25 78 cert_q5_25_checked S hS
+              exact certified_placement_lt 5 true cert_q5_25 78 cert_q5_25_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
             ·
               by_cases h6 : ((3 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_46 78 cert_q5_46_checked S hS
+                exact certified_placement_lt 5 true cert_q5_46 78 cert_q5_46_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h6, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
               ·
                 by_cases h7 : ((3 : ℤ), (3 : ℤ)) ∈ S
                 ·
-                  exact certified_placement_lt 5 true (by decide) cert_q5_54 78 cert_q5_54_checked S hS
+                  exact certified_placement_lt 5 true cert_q5_54 78 cert_q5_54_checked S hS
                     (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h7, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
                 ·
-                  exact certified_placement_lt 5 true (by decide) cert_q5_53 78 cert_q5_53_checked S hS
+                  exact certified_placement_lt 5 true cert_q5_53 78 cert_q5_53_checked S hS
                     (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h7, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
       ·
         by_cases h3 : ((4 : ℤ), (4 : ℤ)) ∈ S
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_12 78 cert_q5_12_checked S hS
+            exact certified_placement_lt 5 true cert_q5_12 78 cert_q5_12_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_32 78 cert_q5_32_checked S hS
+              exact certified_placement_lt 5 true cert_q5_32 78 cert_q5_32_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩)
             ·
               by_cases h6 : ((3 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_48 78 cert_q5_48_checked S hS
+                exact certified_placement_lt 5 true cert_q5_48 78 cert_q5_48_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h6, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩)
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_47 78 cert_q5_47_checked S hS
+                exact certified_placement_lt 5 true cert_q5_47 78 cert_q5_47_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_03 78 cert_q5_03_checked S hS
+            exact certified_placement_lt 5 true cert_q5_03 78 cert_q5_03_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_20 78 cert_q5_20_checked S hS
+              exact certified_placement_lt 5 true cert_q5_20 78 cert_q5_20_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h5, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
             ·
               by_cases h6 : ((3 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_45 78 cert_q5_45_checked S hS
+                exact certified_placement_lt 5 true cert_q5_45 78 cert_q5_45_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h6, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_44 78 cert_q5_44_checked S hS
+                exact certified_placement_lt 5 true cert_q5_44 78 cert_q5_44_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
     ·
       by_cases h2 : ((4 : ℤ), (0 : ℤ)) ∈ S
@@ -6447,66 +6218,66 @@ noncomputable def queen_placement_upper_5 (S : Finset (ℤ × ℤ)) (hS : S ⊆ 
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_14 78 cert_q5_14_checked S hS
+            exact certified_placement_lt 5 true cert_q5_14 78 cert_q5_14_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_empty_left S⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_35 78 cert_q5_35_checked S hS
+              exact certified_placement_lt 5 true cert_q5_35 78 cert_q5_35_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_empty_left S⟩⟩)
             ·
               by_cases h6 : ((3 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_50 78 cert_q5_50_checked S hS
+                exact certified_placement_lt 5 true cert_q5_50 78 cert_q5_50_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h6, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_empty_left S⟩⟩⟩)
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_49 78 cert_q5_49_checked S hS
+                exact certified_placement_lt 5 true cert_q5_49 78 cert_q5_49_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_empty_left S⟩⟩⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_05 78 cert_q5_05_checked S hS
+            exact certified_placement_lt 5 true cert_q5_05 78 cert_q5_05_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_24 78 cert_q5_24_checked S hS
+              exact certified_placement_lt 5 true cert_q5_24 78 cert_q5_24_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_23 78 cert_q5_23_checked S hS
+              exact certified_placement_lt 5 true cert_q5_23 78 cert_q5_23_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
       ·
         by_cases h3 : ((4 : ℤ), (4 : ℤ)) ∈ S
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_10 78 cert_q5_10_checked S hS
+            exact certified_placement_lt 5 true cert_q5_10 78 cert_q5_10_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_29 78 cert_q5_29_checked S hS
+              exact certified_placement_lt 5 true cert_q5_29 78 cert_q5_29_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩)
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_28 78 cert_q5_28_checked S hS
+              exact certified_placement_lt 5 true cert_q5_28 78 cert_q5_28_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_01 78 cert_q5_01_checked S hS
+            exact certified_placement_lt 5 true cert_q5_01 78 cert_q5_01_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h4, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_18 78 cert_q5_18_checked S hS
+              exact certified_placement_lt 5 true cert_q5_18 78 cert_q5_18_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h5, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
             ·
               by_cases h6 : ((3 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_41 78 cert_q5_41_checked S hS
+                exact certified_placement_lt 5 true cert_q5_41 78 cert_q5_41_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h6, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_40 78 cert_q5_40_checked S hS
+                exact certified_placement_lt 5 true cert_q5_40 78 cert_q5_40_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩⟩)
   ·
     by_cases h1 : ((0 : ℤ), (4 : ℤ)) ∈ S
@@ -6517,66 +6288,66 @@ noncomputable def queen_placement_upper_5 (S : Finset (ℤ × ℤ)) (hS : S ⊆ 
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_15 78 cert_q5_15_checked S hS
+            exact certified_placement_lt 5 true cert_q5_15 78 cert_q5_15_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_empty_left S⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_36 78 cert_q5_36_checked S hS
+              exact certified_placement_lt 5 true cert_q5_36 78 cert_q5_36_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_empty_left S⟩⟩)
             ·
               by_cases h6 : ((3 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_51 78 cert_q5_51_checked S hS
+                exact certified_placement_lt 5 true cert_q5_51 78 cert_q5_51_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h6, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_empty_left S⟩⟩⟩)
               ·
                 by_cases h7 : ((3 : ℤ), (3 : ℤ)) ∈ S
                 ·
-                  exact certified_placement_lt 5 true (by decide) cert_q5_56 78 cert_q5_56_checked S hS
+                  exact certified_placement_lt 5 true cert_q5_56 78 cert_q5_56_checked S hS
                     (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h7, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_empty_left S⟩⟩⟩⟩)
                 ·
-                  exact certified_placement_lt 5 true (by decide) cert_q5_55 78 cert_q5_55_checked S hS
+                  exact certified_placement_lt 5 true cert_q5_55 78 cert_q5_55_checked S hS
                     (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h7, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_07 78 cert_q5_07_checked S hS
+            exact certified_placement_lt 5 true cert_q5_07 78 cert_q5_07_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_06 78 cert_q5_06_checked S hS
+            exact certified_placement_lt 5 true cert_q5_06 78 cert_q5_06_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
       ·
         by_cases h3 : ((4 : ℤ), (4 : ℤ)) ∈ S
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_11 78 cert_q5_11_checked S hS
+            exact certified_placement_lt 5 true cert_q5_11 78 cert_q5_11_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_31 78 cert_q5_31_checked S hS
+              exact certified_placement_lt 5 true cert_q5_31 78 cert_q5_31_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩)
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_30 78 cert_q5_30_checked S hS
+              exact certified_placement_lt 5 true cert_q5_30 78 cert_q5_30_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_02 78 cert_q5_02_checked S hS
+            exact certified_placement_lt 5 true cert_q5_02 78 cert_q5_02_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_19 78 cert_q5_19_checked S hS
+              exact certified_placement_lt 5 true cert_q5_19 78 cert_q5_19_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h5, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
             ·
               by_cases h6 : ((3 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_43 78 cert_q5_43_checked S hS
+                exact certified_placement_lt 5 true cert_q5_43 78 cert_q5_43_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h6, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_42 78 cert_q5_42_checked S hS
+                exact certified_placement_lt 5 true cert_q5_42 78 cert_q5_42_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h1, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩⟩)
     ·
       by_cases h2 : ((4 : ℤ), (0 : ℤ)) ∈ S
@@ -6585,61 +6356,61 @@ noncomputable def queen_placement_upper_5 (S : Finset (ℤ × ℤ)) (hS : S ⊆ 
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_13 78 cert_q5_13_checked S hS
+            exact certified_placement_lt 5 true cert_q5_13 78 cert_q5_13_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_empty_left S⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_34 78 cert_q5_34_checked S hS
+              exact certified_placement_lt 5 true cert_q5_34 78 cert_q5_34_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_empty_left S⟩⟩⟩)
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_33 78 cert_q5_33_checked S hS
+              exact certified_placement_lt 5 true cert_q5_33 78 cert_q5_33_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_empty_left S⟩⟩⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_04 78 cert_q5_04_checked S hS
+            exact certified_placement_lt 5 true cert_q5_04 78 cert_q5_04_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_22 78 cert_q5_22_checked S hS
+              exact certified_placement_lt 5 true cert_q5_22 78 cert_q5_22_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_21 78 cert_q5_21_checked S hS
+              exact certified_placement_lt 5 true cert_q5_21 78 cert_q5_21_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
       ·
         by_cases h3 : ((4 : ℤ), (4 : ℤ)) ∈ S
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_09 78 cert_q5_09_checked S hS
+            exact certified_placement_lt 5 true cert_q5_09 78 cert_q5_09_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_27 78 cert_q5_27_checked S hS
+              exact certified_placement_lt 5 true cert_q5_27 78 cert_q5_27_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩⟩)
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_26 78 cert_q5_26_checked S hS
+              exact certified_placement_lt 5 true cert_q5_26 78 cert_q5_26_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 5 true (by decide) cert_q5_00 78 cert_q5_00_checked S hS
+            exact certified_placement_lt 5 true cert_q5_00 78 cert_q5_00_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h4, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (3 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 5 true (by decide) cert_q5_17 78 cert_q5_17_checked S hS
+              exact certified_placement_lt 5 true cert_q5_17 78 cert_q5_17_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h5, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
             ·
               by_cases h6 : ((3 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_39 78 cert_q5_39_checked S hS
+                exact certified_placement_lt 5 true cert_q5_39 78 cert_q5_39_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h6, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩⟩)
               ·
-                exact certified_placement_lt 5 true (by decide) cert_q5_38 78 cert_q5_38_checked S hS
+                exact certified_placement_lt 5 true cert_q5_38 78 cert_q5_38_checked S hS
                   (Finset.empty_subset S) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩⟩⟩)
 
 noncomputable def finite_queen_upper_5 : q 5 < 78 := by
@@ -6701,8 +6472,6 @@ noncomputable def cert_q6_00 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_00_checked : checkBoard 6 true cert_q6_00 130 := by decide +kernel
 
 noncomputable def cert_q6_01 : BoardCertificate :=
@@ -6757,8 +6526,6 @@ noncomputable def cert_q6_01 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_01_checked : checkBoard 6 true cert_q6_01 130 := by decide +kernel
 
 noncomputable def cert_q6_02 : BoardCertificate :=
@@ -6813,8 +6580,6 @@ noncomputable def cert_q6_02 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_02_checked : checkBoard 6 true cert_q6_02 130 := by decide +kernel
 
 noncomputable def cert_q6_03 : BoardCertificate :=
@@ -6869,8 +6634,6 @@ noncomputable def cert_q6_03 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_03_checked : checkBoard 6 true cert_q6_03 130 := by decide +kernel
 
 noncomputable def cert_q6_04 : BoardCertificate :=
@@ -6925,8 +6688,6 @@ noncomputable def cert_q6_04 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_04_checked : checkBoard 6 true cert_q6_04 130 := by decide +kernel
 
 noncomputable def cert_q6_05 : BoardCertificate :=
@@ -6981,8 +6742,6 @@ noncomputable def cert_q6_05 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_05_checked : checkBoard 6 true cert_q6_05 130 := by decide +kernel
 
 noncomputable def cert_q6_06 : BoardCertificate :=
@@ -7037,8 +6796,6 @@ noncomputable def cert_q6_06 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_06_checked : checkBoard 6 true cert_q6_06 130 := by decide +kernel
 
 noncomputable def cert_q6_07 : BoardCertificate :=
@@ -7093,8 +6850,6 @@ noncomputable def cert_q6_07 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_07_checked : checkBoard 6 true cert_q6_07 130 := by decide +kernel
 
 noncomputable def cert_q6_08 : BoardCertificate :=
@@ -7149,8 +6904,6 @@ noncomputable def cert_q6_08 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_08_checked : checkBoard 6 true cert_q6_08 130 := by decide +kernel
 
 noncomputable def cert_q6_09 : BoardCertificate :=
@@ -7205,8 +6958,6 @@ noncomputable def cert_q6_09 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_09_checked : checkBoard 6 true cert_q6_09 130 := by decide +kernel
 
 noncomputable def cert_q6_10 : BoardCertificate :=
@@ -7261,8 +7012,6 @@ noncomputable def cert_q6_10 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_10_checked : checkBoard 6 true cert_q6_10 130 := by decide +kernel
 
 noncomputable def cert_q6_11 : BoardCertificate :=
@@ -7317,8 +7066,6 @@ noncomputable def cert_q6_11 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_11_checked : checkBoard 6 true cert_q6_11 130 := by decide +kernel
 
 end Chess278212
@@ -7377,8 +7124,6 @@ noncomputable def cert_q6_12 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_12_checked : checkBoard 6 true cert_q6_12 130 := by decide +kernel
 
 noncomputable def cert_q6_13 : BoardCertificate :=
@@ -7433,8 +7178,6 @@ noncomputable def cert_q6_13 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_13_checked : checkBoard 6 true cert_q6_13 130 := by decide +kernel
 
 noncomputable def cert_q6_14 : BoardCertificate :=
@@ -7489,8 +7232,6 @@ noncomputable def cert_q6_14 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_14_checked : checkBoard 6 true cert_q6_14 130 := by decide +kernel
 
 noncomputable def cert_q6_15 : BoardCertificate :=
@@ -7545,8 +7286,6 @@ noncomputable def cert_q6_15 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_15_checked : checkBoard 6 true cert_q6_15 130 := by decide +kernel
 
 noncomputable def cert_q6_16 : BoardCertificate :=
@@ -7601,8 +7340,6 @@ noncomputable def cert_q6_16 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_16_checked : checkBoard 6 true cert_q6_16 130 := by decide +kernel
 
 noncomputable def cert_q6_17 : BoardCertificate :=
@@ -7657,8 +7394,6 @@ noncomputable def cert_q6_17 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_17_checked : checkBoard 6 true cert_q6_17 130 := by decide +kernel
 
 noncomputable def cert_q6_18 : BoardCertificate :=
@@ -7713,8 +7448,6 @@ noncomputable def cert_q6_18 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_18_checked : checkBoard 6 true cert_q6_18 130 := by decide +kernel
 
 noncomputable def cert_q6_19 : BoardCertificate :=
@@ -7769,8 +7502,6 @@ noncomputable def cert_q6_19 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_19_checked : checkBoard 6 true cert_q6_19 130 := by decide +kernel
 
 noncomputable def cert_q6_20 : BoardCertificate :=
@@ -7825,8 +7556,6 @@ noncomputable def cert_q6_20 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_20_checked : checkBoard 6 true cert_q6_20 130 := by decide +kernel
 
 noncomputable def cert_q6_21 : BoardCertificate :=
@@ -7881,8 +7610,6 @@ noncomputable def cert_q6_21 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_21_checked : checkBoard 6 true cert_q6_21 130 := by decide +kernel
 
 noncomputable def cert_q6_22 : BoardCertificate :=
@@ -7937,8 +7664,6 @@ noncomputable def cert_q6_22 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_22_checked : checkBoard 6 true cert_q6_22 130 := by decide +kernel
 
 noncomputable def cert_q6_23 : BoardCertificate :=
@@ -7993,8 +7718,6 @@ noncomputable def cert_q6_23 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_23_checked : checkBoard 6 true cert_q6_23 130 := by decide +kernel
 
 end Chess278212
@@ -8053,8 +7776,6 @@ noncomputable def cert_q6_24 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_24_checked : checkBoard 6 true cert_q6_24 130 := by decide +kernel
 
 noncomputable def cert_q6_25 : BoardCertificate :=
@@ -8109,8 +7830,6 @@ noncomputable def cert_q6_25 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_25_checked : checkBoard 6 true cert_q6_25 130 := by decide +kernel
 
 noncomputable def cert_q6_26 : BoardCertificate :=
@@ -8165,8 +7884,6 @@ noncomputable def cert_q6_26 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_26_checked : checkBoard 6 true cert_q6_26 130 := by decide +kernel
 
 noncomputable def cert_q6_27 : BoardCertificate :=
@@ -8221,8 +7938,6 @@ noncomputable def cert_q6_27 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_27_checked : checkBoard 6 true cert_q6_27 130 := by decide +kernel
 
 noncomputable def cert_q6_28 : BoardCertificate :=
@@ -8277,8 +7992,6 @@ noncomputable def cert_q6_28 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_28_checked : checkBoard 6 true cert_q6_28 130 := by decide +kernel
 
 noncomputable def cert_q6_29 : BoardCertificate :=
@@ -8333,8 +8046,6 @@ noncomputable def cert_q6_29 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_29_checked : checkBoard 6 true cert_q6_29 130 := by decide +kernel
 
 noncomputable def cert_q6_30 : BoardCertificate :=
@@ -8389,8 +8100,6 @@ noncomputable def cert_q6_30 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_30_checked : checkBoard 6 true cert_q6_30 130 := by decide +kernel
 
 noncomputable def cert_q6_31 : BoardCertificate :=
@@ -8445,8 +8154,6 @@ noncomputable def cert_q6_31 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_31_checked : checkBoard 6 true cert_q6_31 130 := by decide +kernel
 
 noncomputable def cert_q6_32 : BoardCertificate :=
@@ -8501,8 +8208,6 @@ noncomputable def cert_q6_32 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_32_checked : checkBoard 6 true cert_q6_32 130 := by decide +kernel
 
 noncomputable def cert_q6_33 : BoardCertificate :=
@@ -8557,8 +8262,6 @@ noncomputable def cert_q6_33 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_33_checked : checkBoard 6 true cert_q6_33 130 := by decide +kernel
 
 noncomputable def cert_q6_34 : BoardCertificate :=
@@ -8613,8 +8316,6 @@ noncomputable def cert_q6_34 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_34_checked : checkBoard 6 true cert_q6_34 130 := by decide +kernel
 
 noncomputable def cert_q6_35 : BoardCertificate :=
@@ -8669,8 +8370,6 @@ noncomputable def cert_q6_35 : BoardCertificate :=
       ⟨0, [0]⟩
     ]⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 noncomputable def cert_q6_35_checked : checkBoard 6 true cert_q6_35 130 := by decide +kernel
 
 end Chess278212
@@ -8691,86 +8390,86 @@ noncomputable def queen_placement_upper_6 (S : Finset (ℤ × ℤ)) (hS : S ⊆ 
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 6 true (by decide) cert_q6_17 130 cert_q6_17_checked S hS
+            exact certified_placement_lt 6 true cert_q6_17 130 cert_q6_17_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_empty_left S)
           ·
             by_cases h5 : ((1 : ℤ), (4 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 6 true (by decide) cert_q6_24 130 cert_q6_24_checked S hS
+              exact certified_placement_lt 6 true cert_q6_24 130 cert_q6_24_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_empty_left S⟩)
             ·
               by_cases h6 : ((4 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 6 true (by decide) cert_q6_28 130 cert_q6_28_checked S hS
+                exact certified_placement_lt 6 true cert_q6_28 130 cert_q6_28_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h6, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_empty_left S⟩⟩)
               ·
                 by_cases h7 : ((4 : ℤ), (4 : ℤ)) ∈ S
                 ·
-                  exact certified_placement_lt 6 true (by decide) cert_q6_31 130 cert_q6_31_checked S hS
+                  exact certified_placement_lt 6 true cert_q6_31 130 cert_q6_31_checked S hS
                     (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h7, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_empty_left S⟩⟩⟩)
                 ·
                   by_cases h8 : ((3 : ℤ), (3 : ℤ)) ∈ S
                   ·
-                    exact certified_placement_lt 6 true (by decide) cert_q6_32 130 cert_q6_32_checked S hS
+                    exact certified_placement_lt 6 true cert_q6_32 130 cert_q6_32_checked S hS
                       (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h8, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h7, Finset.disjoint_empty_left S⟩⟩⟩⟩)
                   ·
                     by_cases h9 : ((1 : ℤ), (2 : ℤ)) ∈ S
                     ·
-                      exact certified_placement_lt 6 true (by decide) cert_q6_33 130 cert_q6_33_checked S hS
+                      exact certified_placement_lt 6 true cert_q6_33 130 cert_q6_33_checked S hS
                         (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h9, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h8, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h7, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
                     ·
                       by_cases h10 : ((2 : ℤ), (1 : ℤ)) ∈ S
                       ·
-                        exact certified_placement_lt 6 true (by decide) cert_q6_35 130 cert_q6_35_checked S hS
+                        exact certified_placement_lt 6 true cert_q6_35 130 cert_q6_35_checked S hS
                           (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h10, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h9, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h8, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h7, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩⟩)
                       ·
-                        exact certified_placement_lt 6 true (by decide) cert_q6_34 130 cert_q6_34_checked S hS
+                        exact certified_placement_lt 6 true cert_q6_34 130 cert_q6_34_checked S hS
                           (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h9, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h10, Finset.disjoint_insert_left.mpr ⟨h8, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h7, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 6 true (by decide) cert_q6_11 130 cert_q6_11_checked S hS
+            exact certified_placement_lt 6 true cert_q6_11 130 cert_q6_11_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩)
           ·
             by_cases h5 : ((1 : ℤ), (4 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 6 true (by decide) cert_q6_18 130 cert_q6_18_checked S hS
+              exact certified_placement_lt 6 true cert_q6_18 130 cert_q6_18_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
             ·
               by_cases h6 : ((4 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 6 true (by decide) cert_q6_25 130 cert_q6_25_checked S hS
+                exact certified_placement_lt 6 true cert_q6_25 130 cert_q6_25_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h6, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
               ·
                 by_cases h7 : ((4 : ℤ), (4 : ℤ)) ∈ S
                 ·
-                  exact certified_placement_lt 6 true (by decide) cert_q6_30 130 cert_q6_30_checked S hS
+                  exact certified_placement_lt 6 true cert_q6_30 130 cert_q6_30_checked S hS
                     (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h7, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
                 ·
-                  exact certified_placement_lt 6 true (by decide) cert_q6_29 130 cert_q6_29_checked S hS
+                  exact certified_placement_lt 6 true cert_q6_29 130 cert_q6_29_checked S hS
                     (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h7, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩⟩)
       ·
         by_cases h3 : ((5 : ℤ), (5 : ℤ)) ∈ S
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 6 true (by decide) cert_q6_13 130 cert_q6_13_checked S hS
+            exact certified_placement_lt 6 true cert_q6_13 130 cert_q6_13_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩)
           ·
             by_cases h5 : ((1 : ℤ), (4 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 6 true (by decide) cert_q6_21 130 cert_q6_21_checked S hS
+              exact certified_placement_lt 6 true cert_q6_21 130 cert_q6_21_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩)
             ·
               by_cases h6 : ((4 : ℤ), (1 : ℤ)) ∈ S
               ·
-                exact certified_placement_lt 6 true (by decide) cert_q6_27 130 cert_q6_27_checked S hS
+                exact certified_placement_lt 6 true cert_q6_27 130 cert_q6_27_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h6, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩)
               ·
-                exact certified_placement_lt 6 true (by decide) cert_q6_26 130 cert_q6_26_checked S hS
+                exact certified_placement_lt 6 true cert_q6_26 130 cert_q6_26_checked S hS
                   (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h6, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩⟩)
         ·
-          exact certified_placement_lt 6 true (by decide) cert_q6_03 130 cert_q6_03_checked S hS
+          exact certified_placement_lt 6 true cert_q6_03 130 cert_q6_03_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h1, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
     ·
       by_cases h2 : ((5 : ℤ), (0 : ℤ)) ∈ S
@@ -8779,36 +8478,36 @@ noncomputable def queen_placement_upper_6 (S : Finset (ℤ × ℤ)) (hS : S ⊆ 
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 6 true (by decide) cert_q6_14 130 cert_q6_14_checked S hS
+            exact certified_placement_lt 6 true cert_q6_14 130 cert_q6_14_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_empty_left S⟩)
           ·
             by_cases h5 : ((1 : ℤ), (4 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 6 true (by decide) cert_q6_23 130 cert_q6_23_checked S hS
+              exact certified_placement_lt 6 true cert_q6_23 130 cert_q6_23_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_empty_left S⟩⟩)
             ·
-              exact certified_placement_lt 6 true (by decide) cert_q6_22 130 cert_q6_22_checked S hS
+              exact certified_placement_lt 6 true cert_q6_22 130 cert_q6_22_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_empty_left S⟩⟩⟩)
         ·
-          exact certified_placement_lt 6 true (by decide) cert_q6_05 130 cert_q6_05_checked S hS
+          exact certified_placement_lt 6 true cert_q6_05 130 cert_q6_05_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
       ·
         by_cases h3 : ((5 : ℤ), (5 : ℤ)) ∈ S
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 6 true (by decide) cert_q6_12 130 cert_q6_12_checked S hS
+            exact certified_placement_lt 6 true cert_q6_12 130 cert_q6_12_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩)
           ·
             by_cases h5 : ((1 : ℤ), (4 : ℤ)) ∈ S
             ·
-              exact certified_placement_lt 6 true (by decide) cert_q6_20 130 cert_q6_20_checked S hS
+              exact certified_placement_lt 6 true cert_q6_20 130 cert_q6_20_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h5, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩)
             ·
-              exact certified_placement_lt 6 true (by decide) cert_q6_19 130 cert_q6_19_checked S hS
+              exact certified_placement_lt 6 true cert_q6_19 130 cert_q6_19_checked S hS
                 (Finset.insert_subset_iff.mpr ⟨h0, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h5, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩⟩)
         ·
-          exact certified_placement_lt 6 true (by decide) cert_q6_01 130 cert_q6_01_checked S hS
+          exact certified_placement_lt 6 true cert_q6_01 130 cert_q6_01_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h0, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
   ·
     by_cases h1 : ((0 : ℤ), (5 : ℤ)) ∈ S
@@ -8819,44 +8518,44 @@ noncomputable def queen_placement_upper_6 (S : Finset (ℤ × ℤ)) (hS : S ⊆ 
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 6 true (by decide) cert_q6_16 130 cert_q6_16_checked S hS
+            exact certified_placement_lt 6 true cert_q6_16 130 cert_q6_16_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_empty_left S⟩)
           ·
-            exact certified_placement_lt 6 true (by decide) cert_q6_15 130 cert_q6_15_checked S hS
+            exact certified_placement_lt 6 true cert_q6_15 130 cert_q6_15_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_empty_left S⟩⟩)
         ·
           by_cases h4 : ((1 : ℤ), (1 : ℤ)) ∈ S
           ·
-            exact certified_placement_lt 6 true (by decide) cert_q6_10 130 cert_q6_10_checked S hS
+            exact certified_placement_lt 6 true cert_q6_10 130 cert_q6_10_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h4, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩)
           ·
-            exact certified_placement_lt 6 true (by decide) cert_q6_09 130 cert_q6_09_checked S hS
+            exact certified_placement_lt 6 true cert_q6_09 130 cert_q6_09_checked S hS
               (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h4, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
       ·
         by_cases h3 : ((5 : ℤ), (5 : ℤ)) ∈ S
         ·
-          exact certified_placement_lt 6 true (by decide) cert_q6_07 130 cert_q6_07_checked S hS
+          exact certified_placement_lt 6 true cert_q6_07 130 cert_q6_07_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h1, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩)
         ·
-          exact certified_placement_lt 6 true (by decide) cert_q6_02 130 cert_q6_02_checked S hS
+          exact certified_placement_lt 6 true cert_q6_02 130 cert_q6_02_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h1, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
     ·
       by_cases h2 : ((5 : ℤ), (0 : ℤ)) ∈ S
       ·
         by_cases h3 : ((5 : ℤ), (5 : ℤ)) ∈ S
         ·
-          exact certified_placement_lt 6 true (by decide) cert_q6_08 130 cert_q6_08_checked S hS
+          exact certified_placement_lt 6 true cert_q6_08 130 cert_q6_08_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h2, Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_empty_left S⟩⟩)
         ·
-          exact certified_placement_lt 6 true (by decide) cert_q6_04 130 cert_q6_04_checked S hS
+          exact certified_placement_lt 6 true cert_q6_04 130 cert_q6_04_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h2, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩)
       ·
         by_cases h3 : ((5 : ℤ), (5 : ℤ)) ∈ S
         ·
-          exact certified_placement_lt 6 true (by decide) cert_q6_06 130 cert_q6_06_checked S hS
+          exact certified_placement_lt 6 true cert_q6_06 130 cert_q6_06_checked S hS
             (Finset.insert_subset_iff.mpr ⟨h3, Finset.empty_subset S⟩) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_empty_left S⟩⟩⟩)
         ·
-          exact certified_placement_lt 6 true (by decide) cert_q6_00 130 cert_q6_00_checked S hS
+          exact certified_placement_lt 6 true cert_q6_00 130 cert_q6_00_checked S hS
             (Finset.empty_subset S) (Finset.disjoint_insert_left.mpr ⟨h0, Finset.disjoint_insert_left.mpr ⟨h1, Finset.disjoint_insert_left.mpr ⟨h2, Finset.disjoint_insert_left.mpr ⟨h3, Finset.disjoint_empty_left S⟩⟩⟩⟩)
 
 noncomputable def finite_queen_upper_6 : q 6 < 130 := by
@@ -8869,31 +8568,31 @@ namespace Chess278212
 open Finset OMA.S_oeis_a278212
 
 noncomputable def finite_bishop_upper_1 : a 1 ≤ 0 := by
-  have h := unconditional_max_lt 1 false (by decide) cert_b1 1 (by decide)
+  have h := unconditional_max_lt 1 false cert_b1 1
     (fast_board 1 false cert_b1 1 cert_b1_checked) rfl rfl
   change a 1 < 1 at h
   omega
 
 noncomputable def finite_bishop_upper_2 : a 2 ≤ 2 := by
-  have h := unconditional_max_lt 2 false (by decide) cert_b2 3 (by decide)
+  have h := unconditional_max_lt 2 false cert_b2 3
     (fast_board 2 false cert_b2 3 cert_b2_checked) rfl rfl
   change a 2 < 3 at h
   omega
 
 noncomputable def finite_bishop_upper_3 : a 3 ≤ 8 := by
-  have h := unconditional_max_lt 3 false (by decide) cert_b3 9 (by decide)
+  have h := unconditional_max_lt 3 false cert_b3 9
     (fast_board 3 false cert_b3 9 cert_b3_checked) rfl rfl
   change a 3 < 9 at h
   omega
 
 noncomputable def finite_bishop_upper_4 : a 4 ≤ 20 := by
-  have h := unconditional_max_lt 4 false (by decide) cert_b4 21 (by decide)
+  have h := unconditional_max_lt 4 false cert_b4 21
     (fast_board 4 false cert_b4 21 cert_b4_checked) rfl rfl
   change a 4 < 21 at h
   omega
 
 noncomputable def finite_bishop_upper_5 : a 5 ≤ 38 := by
-  have h := unconditional_max_lt 5 false (by decide) cert_b5 39 (by decide)
+  have h := unconditional_max_lt 5 false cert_b5 39
     (fast_board 5 false cert_b5 39 cert_b5_checked) rfl rfl
   change a 5 < 39 at h
   omega
@@ -8905,15 +8604,15 @@ noncomputable def finite_queen_upper_2 : q 2 < 6 := by
   exact direct_max_lt 2 true (by decide) 6 (by decide) direct_q2_checked
 
 noncomputable def finite_queen_upper_7 : q 7 < 201 := by
-  exact unconditional_max_lt 7 true (by decide) cert_q7 201 (by decide)
+  exact unconditional_max_lt 7 true cert_q7 201
     (fast_board 7 true cert_q7 201 cert_q7_checked) rfl rfl
 
 noncomputable def finite_queen_upper_8 : q 8 < 289 := by
-  exact unconditional_max_lt 8 true (by decide) cert_q8 289 (by decide)
+  exact unconditional_max_lt 8 true cert_q8 289
     (fast_board 8 true cert_q8 289 cert_q8_checked) rfl rfl
 
 noncomputable def finite_queen_upper_9 : q 9 < 393 := by
-  exact unconditional_max_lt 9 true (by decide) cert_q9 393 (by decide)
+  exact unconditional_max_lt 9 true cert_q9 393
     (fast_board 9 true cert_q9 393 cert_q9_checked) rfl rfl
 
 end Chess278212
@@ -8932,12 +8631,6 @@ noncomputable def rowBeta (n x : ℕ) : ℤ :=
 noncomputable def queenRowWeight (n x y : ℕ) : ℤ :=
   if x = 0 ∨ x + 1 = n then queenBoundaryA n y
   else queenInteriorA n (rowBeta n x) y
-
-noncomputable def diagonal_range (n x y : ℕ) (hx : x < n) (hy : y < n) :
-    1 ≤ diagonalLength n x y ∧ diagonalLength n x y ≤ n ∧
-      diagonalPosition x y < diagonalLength n x y := by
-  simp only [diagonalLength, diagonalPosition, min_def, max_def]
-  split_ifs <;> omega
 
 end Chess278212
 
@@ -8998,7 +8691,7 @@ namespace Chess278212
 
 open Finset
 
-noncomputable def sum_if_offset_eq (m k r : ℕ) (v : ℤ) (hr : r ≤ k) (hm : k - r < m) :
+noncomputable def sum_if_offset_eq (m k r : ℕ) (v : ℤ) (hr : r ≤ k := by omega) (hm : k - r < m := by omega) :
     (∑ i ∈ range m, if i + r = k then v else 0) = v := by
   have hiff (i : ℕ) : i + r = k ↔ i = k - r := by omega
   simp only [hiff, sum_ite_eq', mem_range, if_pos hm]
@@ -9023,7 +8716,7 @@ noncomputable def bishop_cost_sum (n : ℕ) (hn : 6 ≤ n) :
             intro i hi
             exact hstepC i (mem_range.mp hi)
           _ = _ := by
-            rw [sum_add_distrib, sum_if_offset_eq (n - 1) n 2 2 (by omega) (by omega)]
+            rw [sum_add_distrib, sum_if_offset_eq (n - 1) n 2 2]
       have hsub : n + 1 - 1 = (n - 1) + 1 := by omega
       have hend : bishopDiagonalC (n + 1) ((n - 1) + 1) = 2 * (n : ℤ) - 6 := by
         simp only [bishopDiagonalC]
@@ -9061,7 +8754,7 @@ noncomputable def queen_cost_sum (n : ℕ) (hn : 10 ≤ n) :
             intro i hi
             exact hstepC i (mem_range.mp hi)
           _ = _ := by
-            rw [sum_add_distrib, sum_if_offset_eq (n - 1) n 3 4 (by omega) (by omega)]
+            rw [sum_add_distrib, sum_if_offset_eq (n - 1) n 3 4]
       have hsub : n + 1 - 1 = (n - 1) + 1 := by omega
       have hend : queenDiagonalC (n + 1) ((n - 1) + 1) = 4 * (n : ℤ) - 16 := by
         simp only [queenDiagonalC]
@@ -9155,7 +8848,7 @@ noncomputable def queen_row_constants_sum (n : ℕ) (hn : 10 ≤ n) :
   rw [hform]
   simp only [sum_add_distrib, sum_sub_distrib, ← mul_sum,
     sum_ite_eq', mem_range, if_pos (show 0 < n by omega)]
-  rw [rowBeta_sum n hn, sum_if_offset_eq n n 1 4 (by omega) (by omega)]
+  rw [rowBeta_sum n hn, sum_if_offset_eq n n 1 4]
   simp only [sum_const, card_range, nsmul_eq_mul]
   ring
 
@@ -9285,7 +8978,6 @@ noncomputable def diagonal_deep_zero (n x y : ℕ) (hn : 10 ≤ n)
       max_eq_left hyx, min_eq_right hyx]
     split_ifs <;> omega
 
-set_option maxHeartbeats 500000 in
 noncomputable def diagonal_interior_sparse (n x y : ℕ) (hn : 10 ≤ n)
     (hx0 : 0 < x) (hx1 : x + 1 < n) (hy0 : 0 < y) (hy1 : y + 1 < n) :
     queenDiagonalA n (diagonalLength n x y) (diagonalPosition x y) =
@@ -9371,11 +9063,11 @@ noncomputable def queenGamma (n L : ℕ) : ℤ :=
   if L = 1 then 0 else if L = 2 then -2 else if L = 3 then -1 else
     if L = 4 ∨ L = 5 then 0 else if n ≤ L + 2 then 4 else 2
 
-noncomputable def gamma_middle (n L : ℕ) (hL : 6 ≤ L) (hLn : L + 3 ≤ n) : queenGamma n L = 2 := by
+noncomputable def gamma_middle (n L : ℕ) (hL : 6 ≤ L := by omega) (hLn : L + 3 ≤ n := by omega) : queenGamma n L = 2 := by
   simp only [queenGamma]
   split_ifs <;> omega
 
-noncomputable def gamma_long (n L : ℕ) (hL : 6 ≤ L) (hLn : n ≤ L + 2) : queenGamma n L = 4 := by
+noncomputable def gamma_long (n L : ℕ) (hL : 6 ≤ L := by omega) (hLn : n ≤ L + 2 := by omega) : queenGamma n L = 4 := by
   simp only [queenGamma]
   split_ifs <;> omega
 
@@ -9407,27 +9099,27 @@ noncomputable def queen_gamma_balance (n y : ℕ) (hn : 10 ≤ n) (hy0 : 0 < y) 
   rw [add_assoc, hsum, hb]
   by_cases h1 : d = 1
   · rw [h1]
-    have hg := gamma_long n (n - 1) (by omega) (by omega)
+    have hg := gamma_long n (n - 1)
     rw [hg]
     norm_num [queenGamma]
   by_cases h2 : d = 2
   · rw [h2]
-    have hg := gamma_long n (n - 2) (by omega) (by omega)
+    have hg := gamma_long n (n - 2)
     rw [hg]
     norm_num [queenGamma]
   by_cases h3 : d = 3
   · rw [h3]
-    have hg := gamma_middle n (n - 3) (by omega) (by omega)
+    have hg := gamma_middle n (n - 3)
     rw [hg]
     norm_num [queenGamma]
   by_cases h4 : d = 4
   · rw [h4]
-    have hg := gamma_middle n (n - 4) (by omega) (by omega)
+    have hg := gamma_middle n (n - 4)
     rw [hg]
     norm_num [queenGamma]
   have hd5 : 5 ≤ d := by omega
-  have hg1 := gamma_middle n (d + 1) (by omega) (by omega)
-  have hg2 := gamma_middle n (n - d) (by omega) (by omega)
+  have hg1 := gamma_middle n (d + 1)
+  have hg2 := gamma_middle n (n - d)
   simp only [if_neg h1, if_neg h2, if_neg (show ¬(d = 3 ∨ d = 4) by omega), hg1, hg2]
   norm_num
 
@@ -9448,10 +9140,10 @@ noncomputable def queen_rows_boundary_pair (n b t : ℕ) (hb : b = 0 ∨ b + 1 =
     if_pos hb]
   split_ifs <;> omega
 
-noncomputable def gamma_first (n L : ℕ) (hL : 1 ≤ L) : queenDiagonalA n L 0 = queenGamma n L :=
+noncomputable def gamma_first (n L : ℕ) (hL : 1 ≤ L := by omega) : queenDiagonalA n L 0 = queenGamma n L :=
   queen_diagonal_endpoint n L 0 hL (by omega) (Or.inl rfl)
 
-noncomputable def gamma_last (n L i : ℕ) (hL : 1 ≤ L) (hi : i + 1 = L) :
+noncomputable def gamma_last (n L i : ℕ) (hL : 1 ≤ L := by omega) (hi : i + 1 = L := by omega) :
     queenDiagonalA n L i = queenGamma n L :=
   queen_diagonal_endpoint n L i hL (by omega) (Or.inr hi)
 
@@ -9461,7 +9153,7 @@ noncomputable def queen_diags_zero (n t : ℕ) (ht : t < n) :
         queenGamma n (n - t) + queenGamma n (t + 1) := by
   have harg : n - (n - 1 - t) = t + 1 := by omega
   simp only [diagonalLength, diagonalPosition, Nat.zero_min, Nat.zero_max, Nat.add_zero, harg]
-  rw [gamma_first n (n - t) (by omega), gamma_first n (t + 1) (by omega)]
+  rw [gamma_first n (n - t), gamma_first n (t + 1)]
 
 noncomputable def queen_diags_last (n t : ℕ) (ht : t < n) :
     queenDiagonalA n (diagonalLength n (n - 1) t) (diagonalPosition (n - 1) t) +
@@ -9477,8 +9169,8 @@ noncomputable def queen_diags_last (n t : ℕ) (ht : t < n) :
     simp only [diagonalLength, max_eq_left hrN, min_eq_right hrN]
     omega
   simp only [hL1, hL2, diagonalPosition, min_eq_right htN, min_eq_right hrN]
-  rw [gamma_last n (t + 1) t (by omega) (by omega),
-    gamma_last n (n - t) (n - 1 - t) (by omega) (by omega)]
+  rw [gamma_last n (t + 1) t,
+    gamma_last n (n - t) (n - 1 - t)]
   omega
 
 noncomputable def queen_diags_zero_y (n t : ℕ) (ht : t < n) :
@@ -9492,7 +9184,7 @@ noncomputable def queen_diags_zero_y (n t : ℕ) (ht : t < n) :
   rw [hL]
   simp only [diagonalLength, diagonalPosition, Nat.min_zero, Nat.max_zero,
     Nat.add_zero, min_eq_left htN]
-  rw [gamma_first n (n - t) (by omega), gamma_last n (t + 1) t (by omega) (by omega)]
+  rw [gamma_first n (n - t), gamma_last n (t + 1) t]
 
 noncomputable def queen_diags_last_y (n t : ℕ) (ht : t < n) :
     queenDiagonalA n (diagonalLength n t (n - 1)) (diagonalPosition t (n - 1)) +
@@ -9504,7 +9196,7 @@ noncomputable def queen_diags_last_y (n t : ℕ) (ht : t < n) :
 noncomputable def queen_edge_total (n t : ℕ) (hn : 10 ≤ n) (ht : t < n) :
     (if t = 0 ∨ t + 1 = n then (-4 : ℤ) else -4 + rowBeta n t) +
       queenGamma n (n - t) + queenGamma n (t + 1) = 0 := by
-  have hmain := gamma_long n n (by omega) (by omega)
+  have hmain := gamma_long n n
   by_cases h0 : t = 0
   · subst t
     have hB : (0 : ℕ) = 0 ∨ 0 + 1 = n := Or.inl rfl
@@ -9778,7 +9470,6 @@ noncomputable def interior_subset_board (n : ℕ) : interior n ⊆ board n := by
 
 noncomputable def border_subset_board (n : ℕ) : border n ⊆ board n := sdiff_subset
 
-set_option maxHeartbeats 1000000 in
 noncomputable def entry_valid (n : ℕ) (hn : 3 ≤ n) (d t : ℤ × ℤ)
     (ht : t ∈ interior n) (hd : d ∈ queenDirs) :
     entrySource n d t ∈ border n ∧ entryDistance n d t ∈ Icc (1 : ℤ) n ∧
@@ -9919,7 +9610,7 @@ noncomputable def queen_placement_upper (n : ℕ) (hn : 10 ≤ n)
   rw [hcast] at hq
   exact_mod_cast hq
 
-noncomputable def bishop_upper_large (n : ℕ) (hn : 6 ≤ n) : a n ≤ 4 * (n - 2) ^ 2 := by
+noncomputable def bishop_upper_large (n : ℕ) (hn : 6 ≤ n := by decide) : a n ≤ 4 * (n - 2) ^ 2 := by
   exact (Chess278212Root.max_le_iff bishopDirs n _).mpr (fun S hS => bishop_placement_upper n hn S hS)
 
 noncomputable def queen_upper_large (n : ℕ) (hn : 10 ≤ n) : q n ≤ 8 * (n - 2) ^ 2 := by
@@ -9939,114 +9630,94 @@ namespace Chess278212Root
 
 open Finset OMA.S_oeis_a278212 Chess278212
 
-noncomputable def profile_lower (n : ℕ) (queen : Bool) (hn : 1 ≤ n)
-    (S : Finset (ℤ × ℤ)) (hS : S ⊆ board n) (v : ℕ)
+noncomputable def profile_lower (n : ℕ) (queen : Bool)
+    (S : Finset (ℤ × ℤ)) (hS : S ⊆ board n) (v : ℕ) (hn : 1 ≤ n := by decide)
     (hv : (v : ℤ) ≤ ∑ z ∈ systemKeys n (pieceFamilies queen),
-      lineScore (systemLen n z) (linePlacement (systemLen n z) (systemPoint n z) S)) :
+      lineScore (systemLen n z) (linePlacement (systemLen n z) (systemPoint n z) S) := by decide) :
     v ≤ maxMoves (pieceDirections queen) n := by
   rw [← selected_moves_profiles n queen hn S hS] at hv
   have hm : v ≤ moves (pieceDirections queen) n S := by exact_mod_cast hv
   exact hm.trans (le_max_of_subset (pieceDirections queen) n S hS)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 noncomputable def bishop_lower_1 : 0 ≤ a 1 := by
   let S : Finset (ℤ × ℤ) := {(0, 0)}
   have hS : S ⊆ board 1 := by
     rw [board_eq_image 1]
     decide
   change 0 ≤ maxMoves (pieceDirections false) 1
-  exact profile_lower 1 false (by decide) S hS 0 (by decide)
+  exact profile_lower 1 false S hS 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 noncomputable def queen_lower_1 : 0 ≤ q 1 := by
   let S : Finset (ℤ × ℤ) := {(0, 0)}
   have hS : S ⊆ board 1 := by
     rw [board_eq_image 1]
     decide
   change 0 ≤ maxMoves (pieceDirections true) 1
-  exact profile_lower 1 true (by decide) S hS 0 (by decide)
+  exact profile_lower 1 true S hS 0
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 noncomputable def bishop_lower_2 : 2 ≤ a 2 := by
   let S : Finset (ℤ × ℤ) := {(0, 1), (1, 1)}
   have hS : S ⊆ board 2 := by
     rw [board_eq_image 2]
     decide
   change 2 ≤ maxMoves (pieceDirections false) 2
-  exact profile_lower 2 false (by decide) S hS 2 (by decide)
+  exact profile_lower 2 false S hS 2
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 noncomputable def queen_lower_2 : 4 ≤ q 2 := by
   let S : Finset (ℤ × ℤ) := {(0, 0), (1, 0)}
   have hS : S ⊆ board 2 := by
     rw [board_eq_image 2]
     decide
   change 4 ≤ maxMoves (pieceDirections true) 2
-  exact profile_lower 2 true (by decide) S hS 4 (by decide)
+  exact profile_lower 2 true S hS 4
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 noncomputable def bishop_lower_3 : 8 ≤ a 3 := by
   let S : Finset (ℤ × ℤ) := {(0, 0), (0, 1), (0, 2), (2, 1)}
   have hS : S ⊆ board 3 := by
     rw [board_eq_image 3]
     decide
   change 8 ≤ maxMoves (pieceDirections false) 3
-  exact profile_lower 3 false (by decide) S hS 8 (by decide)
+  exact profile_lower 3 false S hS 8
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 noncomputable def queen_lower_3 : 17 ≤ q 3 := by
   let S : Finset (ℤ × ℤ) := {(0, 0), (0, 2), (1, 0), (2, 1)}
   have hS : S ⊆ board 3 := by
     rw [board_eq_image 3]
     decide
   change 17 ≤ maxMoves (pieceDirections true) 3
-  exact profile_lower 3 true (by decide) S hS 17 (by decide)
+  exact profile_lower 3 true S hS 17
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 noncomputable def bishop_lower_4 : 20 ≤ a 4 := by
   let S : Finset (ℤ × ℤ) := {(0, 0), (0, 2), (0, 3), (1, 0), (2, 3), (3, 0), (3, 1), (3, 3)}
   have hS : S ⊆ board 4 := by
     rw [board_eq_image 4]
     decide
   change 20 ≤ maxMoves (pieceDirections false) 4
-  exact profile_lower 4 false (by decide) S hS 20 (by decide)
+  exact profile_lower 4 false S hS 20
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 noncomputable def queen_lower_4 : 40 ≤ q 4 := by
   let S : Finset (ℤ × ℤ) := {(0, 0), (0, 2), (0, 3), (1, 0), (2, 3), (3, 1)}
   have hS : S ⊆ board 4 := by
     rw [board_eq_image 4]
     decide
   change 40 ≤ maxMoves (pieceDirections true) 4
-  exact profile_lower 4 true (by decide) S hS 40 (by decide)
+  exact profile_lower 4 true S hS 40
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 noncomputable def bishop_lower_5 : 38 ≤ a 5 := by
   let S : Finset (ℤ × ℤ) := {(0, 0), (0, 1), (0, 2), (0, 4), (1, 4), (2, 0), (2, 1), (3, 4), (4, 0), (4, 1), (4, 2), (4, 4)}
   have hS : S ⊆ board 5 := by
     rw [board_eq_image 5]
     decide
   change 38 ≤ maxMoves (pieceDirections false) 5
-  exact profile_lower 5 false (by decide) S hS 38 (by decide)
+  exact profile_lower 5 false S hS 38
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 noncomputable def queen_lower_5 : 76 ≤ q 5 := by
   let S : Finset (ℤ × ℤ) := {(0, 1), (0, 2), (0, 3), (1, 0), (1, 4), (2, 2), (3, 0), (3, 4), (4, 1), (4, 2), (4, 3)}
   have hS : S ⊆ board 5 := by
     rw [board_eq_image 5]
     decide
   change 76 ≤ maxMoves (pieceDirections true) 5
-  exact profile_lower 5 true (by decide) S hS 76 (by decide)
+  exact profile_lower 5 true S hS 76
 
 end Chess278212Root
 
@@ -10095,7 +9766,7 @@ noncomputable def finite_solution_6 : a 6 = q 6 / 2 := by
       Chess278212Root.bishop_lower_large 6 (by decide)
   have haU : a 6 ≤ 64 := by
     simpa only [show 4 * (6 - 2) ^ 2 = (64 : ℕ) by decide] using
-      bishop_upper_large 6 (by decide)
+      bishop_upper_large 6
   have hqL : 128 ≤ q 6 := by
     simpa only [show 8 * (6 - 2) ^ 2 = (128 : ℕ) by decide] using
       Chess278212Root.queen_lower_large 6 (by decide)
@@ -10108,7 +9779,7 @@ noncomputable def finite_solution_7 : a 7 = q 7 / 2 := by
       Chess278212Root.bishop_lower_large 7 (by decide)
   have haU : a 7 ≤ 100 := by
     simpa only [show 4 * (7 - 2) ^ 2 = (100 : ℕ) by decide] using
-      bishop_upper_large 7 (by decide)
+      bishop_upper_large 7
   have hqL : 200 ≤ q 7 := by
     simpa only [show 8 * (7 - 2) ^ 2 = (200 : ℕ) by decide] using
       Chess278212Root.queen_lower_large 7 (by decide)
@@ -10121,7 +9792,7 @@ noncomputable def finite_solution_8 : a 8 = q 8 / 2 := by
       Chess278212Root.bishop_lower_large 8 (by decide)
   have haU : a 8 ≤ 144 := by
     simpa only [show 4 * (8 - 2) ^ 2 = (144 : ℕ) by decide] using
-      bishop_upper_large 8 (by decide)
+      bishop_upper_large 8
   have hqL : 288 ≤ q 8 := by
     simpa only [show 8 * (8 - 2) ^ 2 = (288 : ℕ) by decide] using
       Chess278212Root.queen_lower_large 8 (by decide)
@@ -10134,7 +9805,7 @@ noncomputable def finite_solution_9 : a 9 = q 9 / 2 := by
       Chess278212Root.bishop_lower_large 9 (by decide)
   have haU : a 9 ≤ 196 := by
     simpa only [show 4 * (9 - 2) ^ 2 = (196 : ℕ) by decide] using
-      bishop_upper_large 9 (by decide)
+      bishop_upper_large 9
   have hqL : 392 ≤ q 9 := by
     simpa only [show 8 * (9 - 2) ^ 2 = (392 : ℕ) by decide] using
       Chess278212Root.queen_lower_large 9 (by decide)
@@ -10156,7 +9827,6 @@ noncomputable def root_solution : ∀ n : ℕ, 1 ≤ n → a n = q n / 2 := by
   · exact finite_solution_7
   · exact finite_solution_8
   · exact finite_solution_9
-
 
 end Chess278212
 

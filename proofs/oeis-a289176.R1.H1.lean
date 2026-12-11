@@ -1,9 +1,12 @@
 import OMAReductions.R_oeis_a289176_R1
+set_option maxHeartbeats 1000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 # OEIS A289176, étape R1.H1 : la limite de a(n)/n existe
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Le mot est découpé en unités qui forment un arbre de Galton-Watson déterministe ; des
 contrôles finis sur 509 vues (décidés par le noyau) donnent les hypothèses d'un théorème de
@@ -15,16 +18,11 @@ renouvellement discret, d'où la densité des 1 et la convergence de a(n)/n.
 /-!
 # OEIS A289176 — existence du point fixe
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Définitions recopiées à l'identique de l'énoncé du site.
 -/
 
 namespace OMA.S_oeis_a289176
-
-
-
-
 
 /-- Outil : si `s.dropLast <+: t`, alors `(l ++ s).dropLast <+: l ++ t`. -/
 theorem dropLast_append_prefix (l s t : List ℕ) (h : s.dropLast <+: t) :
@@ -244,70 +242,6 @@ theorem isFixedPoint_xfix : IsFixedPoint xfix := by
   rw [← prefix_getElem? (pre_prefix k).1 hk', ← prefix_getElem? (pre_mono hk) hi]
   simp [xfix, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
 
-/-- Chaque `0` de `u` produit au moins un demi `1` : `#0(u) ≤ 2·#1(step u) + 2`. -/
-theorem count_one_step : ∀ {u : List ℕ}, (∀ a ∈ u, a ≤ 1) →
-    u.count 0 ≤ 2 * (step u).count 1 + 2 := by
-  intro u
-  induction u using step.induct with
-  | case1 t ih =>
-    intro h; have := ih (fun b hb => h b (by simp [hb]))
-    rw [show step (0 :: 0 :: t) = [0, 0, 1, 0] ++ step t by simp [step]]
-    simp [List.count_cons]; omega
-  | case2 t ih =>
-    intro h; have := ih (fun b hb => h b (by simp [hb]))
-    rw [show step (0 :: 1 :: t) = [1, 0, 0] ++ step t by simp [step]]
-    simp [List.count_cons]; omega
-  | case3 t ih =>
-    intro h; have := ih (fun b hb => h b (by simp [hb]))
-    rw [show step (1 :: 0 :: t) = [0, 1, 1] ++ step t by simp [step]]
-    simp [List.count_cons]; omega
-  | case4 x t h1 h2 h3 ih =>
-    intro h
-    have hx : x ≤ 1 := h x (by simp)
-    cases t with
-    | nil =>
-      have : step [x] = [x] := by rcases x with _ | _ | x <;> rfl
-      rw [this]; rcases x with _ | _ | x <;> simp_all
-    | cons y t' =>
-      have hy : y ≤ 1 := h y (by simp)
-      have g1 : ¬ (x = 0 ∧ y = 0) := fun h => h1 t' h.1 (by rw [h.2])
-      have g2 : ¬ (x = 0 ∧ y = 1) := fun h => h2 t' h.1 (by rw [h.2])
-      have g3 : ¬ (x = 1 ∧ y = 0) := fun h => h3 t' h.1 (by rw [h.2])
-      have hx1 : x = 1 := by omega
-      subst hx1
-      rw [step_cons_cons 1 y t' g1 g2 g3]
-      have := ih (fun b hb => h b (List.mem_cons_of_mem _ hb))
-      have e1 : List.count 0 (1 :: y :: t') = List.count 0 (y :: t') := by simp
-      have e2 : List.count 1 (1 :: step (y :: t')) = List.count 1 (step (y :: t')) + 1 := by simp
-      rw [e1, e2]; omega
-  | case5 => intro _; simp [step]
-
-theorem count_dropLast (l : List ℕ) (a : ℕ) : l.count a ≤ l.dropLast.count a + 1 := by
-  rcases List.eq_nil_or_concat l with h | ⟨L, b, rfl⟩
-  · simp [h]
-  · simp [List.count_append, List.count_singleton']; split_ifs <;> omega
-
-theorem pre_count_mono {i k : ℕ} (h : i ≤ k) : (pre i).count 1 ≤ (pre k).count 1 :=
-  (pre_mono h).sublist.count_le 1
-
-theorem count_zero_add_one : ∀ (l : List ℕ), (∀ a ∈ l, a ≤ 1) →
-    l.count 0 + l.count 1 = l.length
-  | [], _ => by simp
-  | a :: l, h => by
-    have ih := count_zero_add_one l (fun c hc => h c (List.mem_cons_of_mem _ hc))
-    have ha : a ≤ 1 := h a (by simp)
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.1 ha with rfl | rfl <;>
-      simp [List.count_cons] <;> omega
-
-theorem pre_count_one (k : ℕ) : k + 2 ≤ 4 * (pre (k + 1)).count 1 + 12 := by
-  have hl := pre_length k
-  have hsum := count_zero_add_one (pre k) (pre_binary k)
-  have h1 := count_one_step (pre_binary k)
-  have h2 := count_dropLast (step (pre k)) 1
-  have h3 := pre_count_mono (Nat.le_succ k)
-  simp only [pre] at h2 h3 ⊢
-  omega
-
 theorem xfix_eq {i k : ℕ} (hi : i < (pre k).length) : (pre k)[i]? = some (xfix i) := by
   have hii : i < (pre i).length := by have := pre_length i; omega
   rcases le_total i k with h | h
@@ -315,44 +249,6 @@ theorem xfix_eq {i k : ℕ} (hi : i < (pre k).length) : (pre k)[i]? = some (xfix
     simp [xfix, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hii]
   · rw [prefix_getElem? (pre_mono h) hi]
     simp [xfix, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hii]
-
-/-- Le point fixe contient une infinité de `1`. -/
-theorem xfix_ones_infinite : {i | xfix i = 1}.Infinite := by
-  refine Set.infinite_of_forall_exists_gt (fun N => ?_)
-  -- choisir k avec au moins N + 2 uns dans pre (k+1)
-  obtain ⟨k, hk⟩ : ∃ k, N + 1 < (pre (k + 1)).count 1 :=
-    ⟨4 * N + 20, by have := pre_count_one (4 * N + 20); omega⟩
-  set l := pre (k + 1)
-  have hsplit : l.count 1 = (l.take (N + 1)).count 1 + (l.drop (N + 1)).count 1 := by
-    rw [← List.count_append, List.take_append_drop]
-  have htake : (l.take (N + 1)).count 1 ≤ N + 1 :=
-    (List.count_le_length).trans (by simp)
-  have hpos : 0 < (l.drop (N + 1)).count 1 := by omega
-  obtain ⟨j, hjlt, hj⟩ := List.getElem_of_mem (List.count_pos_iff.1 hpos)
-  have hlen : N + 1 + j < l.length := by
-    simp only [List.length_drop] at hjlt; omega
-  refine ⟨N + 1 + j, ?_, by omega⟩
-  have hx := xfix_eq (k := k + 1) hlen
-  rw [List.getElem?_eq_getElem hlen] at hx
-  have e : (l.drop (N + 1))[j]'hjlt = l[N + 1 + j]'hlen := by simp [List.getElem_drop]
-  show xfix (N + 1 + j) = 1
-  rw [← Option.some_inj.1 hx, ← e, hj]
-
-/-- Si `x` contient une infinité de 1, alors `a x n ≥ n` pour `n ≥ 1`. -/
-theorem le_a (x : ℕ → ℕ) (h : {i | x i = 1}.Infinite) (n : ℕ) (hn : 1 ≤ n) :
-    n ≤ a x n := by
-  unfold a
-  have : n - 1 ≤ Nat.nth (fun i => x i = 1) (n - 1) :=
-    Nat.le_nth (fun hf => absurd hf h)
-  omega
-
-/-- Moitié facile de la borne, pour le point fixe : si `m < 2`, alors `m - a(n)/n < 1`. -/
-theorem xfix_upper_bound (m : ℝ) (hm : m < 2) (n : ℕ) (hn : 1 ≤ n) :
-    m - (a xfix n : ℝ) / n < 1 := by
-  have hle : (n : ℝ) ≤ a xfix n := by exact_mod_cast le_a xfix xfix_ones_infinite n hn
-  have hpos : (0 : ℝ) < n := by exact_mod_cast hn
-  have : (1 : ℝ) ≤ (a xfix n : ℝ) / n := by rw [le_div_iff₀ hpos]; linarith
-  linarith
 
 /-! ## Borne a(n) ≤ 3n : certificat par automate fini
 
@@ -362,318 +258,17 @@ certifié par la relation de simulation `RR`), qui contient `00`, et dont tous l
 poids W = 3·#1 − longueur ≥ −2 (certifié par le potentiel `MP`). -/
 
 -- Données générées par scripts/gen_lean_cert.py (automate k = 10, scripts/refine_bin.py)
-def NS : ℕ := 190
-def D0 : List ℕ := [69, 121, 190, 190, 76, 190, 31, 190, 14, 165, 56, 190, 190, 78, 190, 122, 190, 190, 95, 182, 190, 190, 76, 12, 190, 190, 190, 190, 13, 35, 147, 190, 190, 190, 190, 190, 190, 190, 190, 190, 190, 53, 35, 41, 41, 190, 190, 75, 67, 75, 9, 190, 190, 8, 23, 190, 112, 59, 53, 83, 190, 69, 79, 129, 190, 35, 76, 74, 75, 36, 190, 75, 31, 190, 8, 5, 190, 58, 37, 53, 190, 190, 12, 190, 82, 190, 190, 190, 75, 28, 160, 190, 12, 131, 190, 190, 73, 190, 190, 190, 107, 126, 32, 76, 190, 151, 163, 14, 39, 186, 75, 41, 135, 58, 190, 190, 57, 190, 190, 104, 190, 101, 190, 1, 190, 67, 190, 85, 174, 98, 117, 190, 190, 114, 190, 190, 190, 190, 190, 130, 169, 179, 104, 190, 190, 99, 10, 98, 108, 190, 45, 134, 99, 182, 31, 100, 190, 35, 190, 155, 190, 127, 90, 190, 161, 190, 190, 190, 5, 60, 156, 27, 168, 79, 96, 58, 184, 106, 190, 178, 190, 164, 121, 92, 190, 190, 5, 9, 97, 188]
-def D1 : List ℕ := [190, 190, 42, 44, 87, 102, 72, 113, 55, 20, 190, 2, 190, 63, 128, 6, 33, 54, 29, 171, 3, 115, 190, 16, 21, 65, 183, 38, 132, 103, 145, 46, 146, 111, 49, 16, 189, 170, 143, 40, 87, 16, 42, 2, 190, 181, 94, 43, 22, 11, 11, 162, 103, 19, 103, 86, 159, 84, 46, 81, 30, 190, 103, 152, 120, 2, 2, 190, 173, 190, 25, 111, 42, 105, 190, 190, 91, 190, 190, 190, 124, 172, 24, 139, 18, 176, 50, 175, 52, 15, 70, 71, 70, 7, 52, 64, 26, 158, 93, 70, 140, 167, 190, 42, 138, 190, 16, 80, 190, 43, 48, 103, 190, 72, 34, 66, 190, 81, 47, 157, 62, 4, 144, 190, 187, 142, 116, 190, 190, 16, 190, 118, 180, 113, 51, 150, 77, 110, 88, 190, 133, 103, 2, 11, 68, 175, 109, 91, 190, 17, 190, 190, 154, 190, 190, 149, 84, 190, 136, 190, 148, 190, 175, 153, 24, 123, 177, 166, 34, 118, 190, 6, 113, 2, 89, 42, 190, 119, 19, 16, 125, 18, 185, 141, 89, 109, 137, 66, 190, 190]
-def MP : List ℤ := [(0), (6), (9), (10), (4), (1), (6), (4), (1), (6), (3), (8), (-1), (0), (0), (4), (3), (7), (3), (4), (8), (4), (13), (8), (2), (6), (2), (5), (1), (5), (4), (5), (2), (5), (4), (4), (-2), (-2), (7), (1), (3), (6), (7), (7), (12), (1), (5), (5), (11), (6), (7), (1), (9), (2), (9), (3), (2), (1), (3), (0), (2), (0), (8), (2), (4), (8), (8), (6), (7), (-1), (4), (7), (7), (-1), (5), (4), (3), (4), (-1), (7), (3), (1), (0), (-1), (1), (-1), (5), (5), (12), (2), (2), (5), (3), (2), (7), (2), (0), (-2), (0), (3), (2), (1), (3), (7), (8), (1), (6), (1), (2), (6), (9), (7), (1), (5), (5), (6), (2), (-1), (3), (9), (6), (2), (3), (7), (5), (7), (0), (0), (2), (1), (0), (1), (3), (6), (-1), (0), (2), (7), (10), (1), (4), (6), (9), (9), (5), (6), (4), (3), (3), (5), (2), (0), (4), (7), (6), (3), (-1), (11), (0), (4), (1), (1), (3), (5), (2), (5), (5), (3), (2), (3), (0), (6), (3), (9), (1), (5), (1), (7), (4), (5), (5), (3), (3), (4), (0), (5), (5), (7), (-1), (0)]
-def RR : List (ℕ × ℕ × ℕ) := [(0, 0, 0), (2, 42, 1), (2, 175, 1), (3, 22, 1), (4, 89, 1), (6, 133, 1), (6, 171, 1), (7, 19, 1), (8, 32, 0), (9, 110, 0), (11, 2, 1), (13, 174, 0), (15, 140, 1), (16, 52, 1), (16, 62, 1), (16, 111, 1), (16, 141, 1), (17, 72, 1), (18, 42, 1), (18, 72, 1), (19, 53, 0), (20, 48, 1), (21, 2, 1), (23, 94, 0), (24, 11, 1), (24, 65, 1), (25, 66, 1), (25, 142, 1), (26, 181, 1), (27, 86, 0), (29, 42, 1), (30, 89, 1), (31, 47, 0), (31, 49, 0), (31, 68, 0), (31, 109, 0), (31, 143, 0), (33, 103, 1), (34, 50, 1), (35, 33, 0), (35, 71, 0), (35, 88, 0), (35, 94, 0), (36, 188, 0), (37, 151, 0), (38, 50, 1), (39, 174, 0), (40, 89, 1), (41, 71, 0), (42, 42, 1), (42, 72, 1), (43, 87, 1), (45, 172, 0), (46, 11, 1), (46, 43, 1), (46, 173, 1), (47, 4, 1), (48, 157, 1), (49, 11, 1), (50, 43, 1), (51, 89, 1), (52, 42, 1), (54, 42, 1), (55, 146, 1), (56, 57, 0), (57, 162, 0), (58, 68, 0), (58, 109, 0), (60, 174, 0), (62, 42, 1), (63, 89, 1), (64, 52, 1), (65, 2, 1), (66, 2, 1), (66, 42, 1), (67, 71, 0), (67, 88, 0), (68, 66, 1), (70, 115, 1), (70, 125, 1), (71, 103, 1), (72, 6, 1), (72, 113, 1), (75, 3, 0), (75, 33, 0), (75, 166, 0), (76, 33, 0), (76, 183, 0), (79, 71, 0), (80, 146, 1), (81, 53, 0), (82, 25, 0), (83, 108, 0), (84, 175, 1), (86, 109, 1), (87, 15, 1), (88, 2, 1), (89, 100, 0), (90, 180, 0), (91, 111, 1), (91, 141, 1), (92, 21, 0), (93, 178, 0), (94, 2, 1), (95, 94, 0), (96, 45, 0), (99, 180, 0), (102, 53, 0), (102, 163, 0), (102, 165, 0), (103, 42, 1), (103, 103, 1), (104, 25, 0), (105, 161, 0), (106, 33, 0), (107, 32, 0), (109, 4, 1), (110, 119, 1), (111, 42, 1), (113, 171, 1), (114, 86, 0), (115, 42, 1), (118, 121, 0), (119, 154, 1), (120, 103, 1), (121, 174, 0), (122, 124, 0), (123, 74, 0), (124, 109, 1), (125, 145, 1), (126, 151, 0), (127, 32, 0), (128, 56, 0), (129, 183, 0), (130, 87, 0), (132, 60, 0), (133, 19, 1), (134, 184, 0), (135, 130, 0), (136, 19, 1), (137, 177, 1), (138, 65, 1), (140, 53, 0), (141, 29, 1), (142, 175, 1), (143, 11, 1), (144, 187, 1), (145, 15, 1), (146, 121, 0), (147, 183, 0), (148, 74, 0), (149, 113, 1), (152, 15, 1), (153, 53, 0), (155, 172, 0), (156, 162, 0), (158, 53, 0), (162, 15, 1), (164, 49, 0), (166, 63, 1), (167, 13, 0), (168, 86, 0), (171, 19, 1), (172, 19, 1), (173, 2, 1), (175, 6, 1), (176, 56, 0), (177, 152, 1), (179, 120, 0), (180, 30, 1), (181, 113, 1), (183, 18, 1), (185, 121, 0), (186, 166, 0), (187, 43, 1), (188, 136, 0)]
-
-def delta (q a : ℕ) : Option ℕ :=
-  if a = 0 then (if D0.getD q NS < NS then some (D0.getD q NS) else none)
-  else if a = 1 then (if D1.getD q NS < NS then some (D1.getD q NS) else none)
-  else none
-
-def run : ℕ → List ℕ → Option ℕ
-  | q, [] => some q
-  | q, a :: l => (delta q a).bind (fun q' => run q' l)
-
-theorem run_append (q : ℕ) (u v : List ℕ) :
-    run q (u ++ v) = (run q u).bind (fun q' => run q' v) := by
-  induction u generalizing q with
-  | nil => rfl
-  | cons a u ih =>
-    simp only [List.cons_append, run, ih, Option.bind_assoc]
-
-theorem run_append_isSome {q : ℕ} {u v : List ℕ} (h : (run q (u ++ v)).isSome) :
-    ∃ a, run q u = some a ∧ (run a v).isSome := by
-  rw [run_append] at h
-  cases hq : run q u with
-  | none => rw [hq] at h; simp at h
-  | some a => rw [hq] at h; exact ⟨a, rfl, by simpa using h⟩
-
-theorem run_prefix_isSome {q : ℕ} {u v : List ℕ} (hp : u <+: v) (h : (run q v).isSome) :
-    (run q u).isSome := by
-  obtain ⟨r, rfl⟩ := hp
-  obtain ⟨a, ha, _⟩ := run_append_isSome h
-  simp [ha]
-
-theorem run_dropLast_append {q b : ℕ} {l s : List ℕ} (hl : run q l = some b)
-    (hs : (run b s.dropLast).isSome) : (run q (l ++ s).dropLast).isSome := by
-  by_cases h : s = []
-  · subst h
-    simp only [List.append_nil]
-    exact run_prefix_isSome (List.dropLast_prefix l) (by simp [hl])
-  · rw [List.dropLast_append_of_ne_nil h, run_append, hl]
-    simpa using hs
-
-def patOK (qi qo : ℕ) (p img : List ℕ) (f' : ℕ) : Bool :=
-  match run qi p with
-  | none => true
-  | some a => match run qo img with
-    | none => false
-    | some b => RR.contains (a, b, f')
-
-def ok11 (qi qo : ℕ) : Bool :=
-  match run qi [1, 1] with
-  | none => true
-  | some _ => match delta qi 1, delta qo 1 with
-    | some a, some b => RR.contains (a, b, 1)
-    | _, _ => false
-
-def stepOK (qi qo f : ℕ) : Bool :=
-  (f == 1 || patOK qi qo [0, 0] [0, 0, 1, 0] 0) && (f == 1 || patOK qi qo [0, 1] [1, 0, 0] 0) &&
-    patOK qi qo [1, 0] [0, 1, 1] 0 && ok11 qi qo
-
-def checkR : Bool := RR.contains (0, 0, 0) && RR.all (fun t => stepOK t.1 t.2.1 t.2.2)
-
-set_option maxRecDepth 100000 in
-theorem checkR_eq : checkR = true := by decide +kernel
-
-theorem start_mem : (0, 0, 0) ∈ RR := by
-  have := checkR_eq; simp only [checkR, Bool.and_eq_true] at this; simpa using this.1
-
-theorem stepOK_of_mem {qi qo f : ℕ} (h : (qi, qo, f) ∈ RR) : stepOK qi qo f = true := by
-  have := checkR_eq
-  simp only [checkR, Bool.and_eq_true, List.all_eq_true] at this
-  exact this.2 _ h
-
-theorem patOK_spec {qi qo f' a : ℕ} {p img : List ℕ} (h : patOK qi qo p img f' = true)
-    (ha : run qi p = some a) : ∃ b, run qo img = some b ∧ (a, b, f') ∈ RR := by
-  unfold patOK at h
-  rw [ha] at h
-  cases hb : run qo img with
-  | none => rw [hb] at h; simp at h
-  | some b => rw [hb] at h; exact ⟨b, rfl, by simpa using h⟩
-
-theorem ok11_spec {qi qo : ℕ} (h : ok11 qi qo = true) (hr : (run qi [1, 1]).isSome) :
-    ∃ a b, delta qi 1 = some a ∧ delta qo 1 = some b ∧ (a, b, 1) ∈ RR := by
-  unfold ok11 at h
-  obtain ⟨c, hc⟩ := Option.isSome_iff_exists.1 hr
-  rw [hc] at h
-  cases ha : delta qi 1 with
-  | none => rw [ha] at h; simp at h
-  | some a =>
-    cases hb : delta qo 1 with
-    | none => rw [ha, hb] at h; simp at h
-    | some b => rw [ha, hb] at h; exact ⟨a, b, rfl, rfl, by simpa using h⟩
-
-theorem step_ne_nil : ∀ {u : List ℕ}, u ≠ [] → step u ≠ [] := by
-  intro u
-  induction u using step.induct with
-  | case1 t _ => intro _; simp [step]
-  | case2 t _ => intro _; simp [step]
-  | case3 t _ => intro _; simp [step]
-  | case4 x t h1 h2 h3 _ =>
-    intro _
-    cases t with
-    | nil => rcases x with _ | _ | x <;> simp [step]
-    | cons y t' =>
-      rcases x with _ | _ | x <;> rcases y with _ | _ | y <;> simp_all [step]
-  | case5 => intro h; exact absurd rfl h
-
-/-- Simulation : si `u` est reconnu depuis `qi` et `(qi, qo, f) ∈ RR`, alors
-`(step u).dropLast` est reconnu depuis `qo`. -/
-theorem sim : ∀ (u : List ℕ) (qi qo f : ℕ), (qi, qo, f) ∈ RR → (f = 1 → u.head? ≠ some 0) →
-    (∀ a ∈ u, a ≤ 1) → (run qi u).isSome → (run qo (step u).dropLast).isSome := by
-  intro u
-  induction u using step.induct with
-  | case1 t ih =>
-    intro qi qo f hR hf hbin hrun
-    have hf1 : (f == 1) = false := by
-      cases h : (f == 1)
-      · rfl
-      · exact absurd rfl (hf (by simpa using h))
-    have hok := stepOK_of_mem hR
-    simp only [stepOK, hf1, Bool.false_or, Bool.and_eq_true] at hok
-    obtain ⟨a, ha, hta⟩ := run_append_isSome (u := [0, 0]) (v := t) (by simpa using hrun)
-    obtain ⟨b, hb, hab⟩ := patOK_spec hok.1.1.1 ha
-    have := ih a b 0 hab (by simp) (fun c hc => hbin c (by simp [hc])) hta
-    rw [show step (0 :: 0 :: t) = [0, 0, 1, 0] ++ step t by simp [step]]
-    exact run_dropLast_append hb this
-  | case2 t ih =>
-    intro qi qo f hR hf hbin hrun
-    have hf1 : (f == 1) = false := by
-      cases h : (f == 1)
-      · rfl
-      · exact absurd rfl (hf (by simpa using h))
-    have hok := stepOK_of_mem hR
-    simp only [stepOK, hf1, Bool.false_or, Bool.and_eq_true] at hok
-    obtain ⟨a, ha, hta⟩ := run_append_isSome (u := [0, 1]) (v := t) (by simpa using hrun)
-    obtain ⟨b, hb, hab⟩ := patOK_spec hok.1.1.2 ha
-    have := ih a b 0 hab (by simp) (fun c hc => hbin c (by simp [hc])) hta
-    rw [show step (0 :: 1 :: t) = [1, 0, 0] ++ step t by simp [step]]
-    exact run_dropLast_append hb this
-  | case3 t ih =>
-    intro qi qo f hR hf hbin hrun
-    have hok := stepOK_of_mem hR
-    simp only [stepOK, Bool.and_eq_true] at hok
-    obtain ⟨a, ha, hta⟩ := run_append_isSome (u := [1, 0]) (v := t) (by simpa using hrun)
-    obtain ⟨b, hb, hab⟩ := patOK_spec hok.1.2 ha
-    have := ih a b 0 hab (by simp) (fun c hc => hbin c (by simp [hc])) hta
-    rw [show step (1 :: 0 :: t) = [0, 1, 1] ++ step t by simp [step]]
-    exact run_dropLast_append hb this
-  | case4 x t h1 h2 h3 ih =>
-    intro qi qo f hR hf hbin hrun
-    cases t with
-    | nil =>
-      have : step [x] = [x] := by rcases x with _ | _ | x <;> rfl
-      rw [this]; simp [run]
-    | cons y t' =>
-      have hx : x ≤ 1 := hbin x (by simp)
-      have hy : y ≤ 1 := hbin y (by simp)
-      have hx1 : x = 1 := by
-        by_contra hne
-        have hx0 : x = 0 := by omega
-        rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hy with hy0 | hy1
-        · exact h1 t' hx0 (by rw [hy0])
-        · exact h2 t' hx0 (by rw [hy1])
-      subst hx1
-      have hy1 : y = 1 := by
-        rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hy with hy0 | hy1
-        · exact absurd (by rw [hy0]) (h3 t' rfl)
-        · exact hy1
-      subst hy1
-      have hok := stepOK_of_mem hR
-      simp only [stepOK, Bool.and_eq_true] at hok
-      have h11 : (run qi [1, 1]).isSome :=
-        run_prefix_isSome (u := [1, 1]) (v := 1 :: 1 :: t') ⟨t', rfl⟩ hrun
-      obtain ⟨a, b, ha, hb, hab⟩ := ok11_spec hok.2 h11
-      have hrun' : (run a (1 :: t')).isSome := by
-        simpa [run, ha] using hrun
-      have := ih a b 1 hab (by simp) (fun c hc => hbin c (List.mem_cons_of_mem _ hc)) hrun'
-      rw [step_cons_cons 1 1 t' (by omega) (by omega) (by omega)]
-      rw [List.dropLast_cons_of_ne_nil (step_ne_nil (by simp))]
-      simpa [run, hb] using this
-  | case5 => intro qi qo f _ _ _ _; simp [step, run]
-
-theorem pre_acc (k : ℕ) : (run 0 (pre k)).isSome := by
-  induction k with
-  | zero => decide
-  | succ k ih => exact sim (pre k) 0 0 0 start_mem (by simp) (pre_binary k) ih
-
 /-! ### Potentiel -/
 
 def wt (a : ℕ) : ℤ := if a = 0 then -1 else 2
 
-def Wt : List ℕ → ℤ
-  | [] => 0
-  | a :: l => wt a + Wt l
-
-def checkM : Bool :=
-  (MP.getD 0 0 == 0) && (List.range NS).all (fun q =>
-    decide (-2 ≤ MP.getD q 0) && [0, 1].all (fun a => match delta q a with
-      | none => true
-      | some q' => decide (MP.getD q' 0 ≤ MP.getD q 0 + wt a)))
-
-set_option maxRecDepth 100000 in
-theorem checkM_eq : checkM = true := by decide +kernel
-
-theorem delta_lt {q a r : ℕ} (h : delta q a = some r) : r < NS := by
-  unfold delta at h
-  split_ifs at h with h0 h1 h2 h3 <;> simp_all <;> omega
-
-theorem delta_bin {q a r : ℕ} (h : delta q a = some r) : a = 0 ∨ a = 1 := by
-  unfold delta at h
-  split_ifs at h <;> simp_all
-
-theorem check_at {q : ℕ} (hq : q < NS) :
-    -2 ≤ MP.getD q 0 ∧ ∀ a r, delta q a = some r → MP.getD r 0 ≤ MP.getD q 0 + wt a := by
-  have := checkM_eq
-  simp only [checkM, Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] at this
-  obtain ⟨h1, h2⟩ := this.2 q hq
-  refine ⟨h1, fun a r hr => ?_⟩
-  have := h2 a (by rcases delta_bin hr with rfl | rfl <;> simp)
-  rw [hr] at this
-  simpa using this
-
-theorem pot : ∀ (p : List ℕ) (q q' : ℕ), q < NS → run q p = some q' →
-    q' < NS ∧ MP.getD q' 0 ≤ MP.getD q 0 + Wt p := by
-  intro p
-  induction p with
-  | nil => intro q q' hq h; simp [run] at h; subst h; simp [Wt, hq]
-  | cons a p ih =>
-    intro q q' hq h
-    simp only [run] at h
-    cases hd : delta q a with
-    | none => rw [hd] at h; simp at h
-    | some r =>
-      rw [hd] at h
-      simp only [Option.bind_some] at h
-      have hr := delta_lt hd
-      obtain ⟨h1, h2⟩ := ih r q' hr h
-      have h3 := (check_at hq).2 a r hd
-      refine ⟨h1, ?_⟩
-      simp only [Wt]; linarith
-
-theorem MP_zero : MP.getD 0 0 = 0 := by
-  have := checkM_eq
-  simp only [checkM, Bool.and_eq_true] at this
-  simpa using this.1
-
-theorem Wt_eq (p : List ℕ) (hb : ∀ a ∈ p, a ≤ 1) :
-    Wt p = 3 * (p.count 1 : ℤ) - p.length := by
-  induction p with
-  | nil => simp [Wt]
-  | cons a p ih =>
-    have ha : a ≤ 1 := hb a (by simp)
-    have := ih (fun c hc => hb c (List.mem_cons_of_mem _ hc))
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.1 ha with rfl | rfl <;>
-      simp [Wt, wt, List.count_cons, this] <;> ring
-
-/-- Tout préfixe d'un `pre k` a un poids W ≥ −2. -/
-theorem W_pre {k : ℕ} {p : List ℕ} (hp : p <+: pre k) :
-    -2 ≤ 3 * (p.count 1 : ℤ) - p.length := by
-  have hb : ∀ a ∈ p, a ≤ 1 := fun a ha => pre_binary k a (hp.subset ha)
-  obtain ⟨q', hq'⟩ := Option.isSome_iff_exists.1 (run_prefix_isSome hp (pre_acc k))
-  obtain ⟨h1, h2⟩ := pot p 0 q' (by decide) hq'
-  have h3 := (check_at h1).1
-  rw [MP_zero, Wt_eq p hb] at h2
-  linarith
-
-theorem count_xfix (k m : ℕ) (hm : m ≤ (pre k).length) :
-    Nat.count (fun i => xfix i = 1) m = ((pre k).take m).count 1 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hm' : m < (pre k).length := by omega
-    rw [Nat.count_succ, ih (by omega), List.take_succ, List.count_append,
-      List.getElem?_eq_getElem hm']
-    have hx := xfix_eq (k := k) hm'
-    rw [List.getElem?_eq_getElem hm'] at hx
-    have hx' : (pre k)[m] = xfix m := Option.some_inj.1 hx
-    simp [hx', List.count_singleton']
-
-/-- **a(n) ≤ 3n** pour le point fixe. -/
-theorem a_le_three_mul (n : ℕ) (hn : 1 ≤ n) : a xfix n ≤ 3 * n := by
-  have hlen : 3 * n ≤ (pre (3 * n)).length := by have := pre_length (3 * n); omega
-  have hW := W_pre (k := 3 * n) (List.take_prefix (3 * n) (pre (3 * n)))
-  rw [List.length_take, Nat.min_eq_left hlen] at hW
-  have hc : n ≤ ((pre (3 * n)).take (3 * n)).count 1 := by
-    have : (3 * n : ℤ) - 2 ≤ 3 * ((((pre (3 * n)).take (3 * n)).count 1 : ℕ) : ℤ) := by
-      push_cast at hW ⊢; linarith
-    omega
-  rw [← count_xfix (3 * n) (3 * n) hlen] at hc
-  have := Nat.nth_lt_of_lt_count (p := fun i => xfix i = 1) (n := 3 * n) (k := n - 1) (by omega)
-  unfold a
-  omega
-
-/-- L'autre borne de l'énoncé : pour tout m > 1 et n ≥ 1, −2 < m − a(n)/n. -/
-theorem xfix_lower_bound (m : ℝ) (hm : 1 < m) (n : ℕ) (hn : 1 ≤ n) :
-    -2 < m - (a xfix n : ℝ) / n := by
-  have hle : (a xfix n : ℝ) ≤ 3 * n := by exact_mod_cast a_le_three_mul n hn
-  have hpos : (0 : ℝ) < n := by exact_mod_cast hn
-  have : (a xfix n : ℝ) / n ≤ 3 := by rw [div_le_iff₀ hpos]; linarith
-  linarith
-
 end OMA.S_oeis_a289176
-
 
 -- ===== TreeSeq.lean =====
 
 /-!
 # OEIS A289176 — suite des sommets d'un arbre dont la racine est son propre premier enfant
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Générations `gen k` : `gen 0 = [r]`, `gen (k+1) = (gen k).flatMap ch`. Si `ch r = r :: t0 :: t`,
 chaque génération est un préfixe de la suivante ; on lit la suite σ des sommets, et le nombre
@@ -866,19 +461,16 @@ theorem mem_gen_of_lt (hr : ∃ t0 t, ch r = r :: t0 :: t)
 
 end TreeSeq
 
-
 -- ===== Blocks.lean =====
 
 /-!
 # OEIS A289176 — blocs et lecture de `step`
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Définition de `step` recopiée à l'identique de l'énoncé du site.
 -/
 
 namespace OMA.S_oeis_a289176
-
 
 /-- Les blocs de la lecture gauche-droite de `step` : A = 00, B = 01, C = 10, et `O x` pour une
 lettre recopiée seule (D = `O 1`, un 1 isolé). -/
@@ -951,158 +543,9 @@ theorem flatMap_word : ∀ u : List ℕ, (toks u).flatMap word = u := by
     rw [ht]; simp [word, ih]
   | case5 => simp [toks]
 
-/-- Cœur du lemme U, au niveau des lettres : une plage de q ≥ 1 uns suivie d'un 0, lue depuis
-une frontière de bloc, donne q − 1 blocs D puis un bloc C. -/
-theorem toks_ones_zero (w : List ℕ) : ∀ q : ℕ,
-    toks (List.replicate (q + 1) 1 ++ 0 :: w) = List.replicate q (Tok.O 1) ++ Tok.C :: toks w
-  | 0 => by simp [toks]
-  | q + 1 => by
-    have e : List.replicate (q + 1 + 1) 1 ++ 0 :: w = 1 :: (List.replicate (q + 1) 1 ++ 0 :: w) := by
-      simp [List.replicate_succ]
-    have e2 : List.replicate (q + 1) 1 ++ 0 :: w = 1 :: (List.replicate q 1 ++ 0 :: w) := by
-      simp [List.replicate_succ]
-    have step1 : toks (1 :: 1 :: (List.replicate q 1 ++ 0 :: w)) =
-        Tok.O 1 :: toks (1 :: (List.replicate q 1 ++ 0 :: w)) := by
-      simp [toks]
-    rw [e, e2, step1, ← e2, toks_ones_zero w q]
-    simp [List.replicate_succ]
-
-/-- Lecture d'une concaténation : si u se lit en blocs « complets » (sa lecture ne se termine pas
-par une lettre isolée qui pourrait s'apparier), la lecture de u ++ v est celle de u suivie de
-celle de v. On l'énonce pour u = mot d'une liste de blocs A, B, C. -/
-theorem toks_append_word : ∀ (ts : List Tok), (∀ t ∈ ts, t = .A ∨ t = .B ∨ t = .C) →
-    ∀ v : List ℕ, toks (ts.flatMap word ++ v) = ts ++ toks v := by
-  intro ts
-  induction ts with
-  | nil => intro _ v; simp
-  | cons t ts ih =>
-    intro h v
-    have ht := h t (by simp)
-    have hrest := ih (fun s hs => h s (by simp [hs]))
-    rcases ht with rfl | rfl | rfl <;> simp [word, toks, hrest v]
-
 /-! ## Lemme S au niveau des lettres -/
 
-/-- Mot d'une chaîne : chaque entrée r donne le bloc C suivi de r blocs D, soit 1 0 1^r. -/
-def chainW : List ℕ → List ℕ
-  | [] => []
-  | r :: rs => 1 :: 0 :: (List.replicate r 1 ++ chainW rs)
-
-/-- Image d'une chaîne : chaque bloc « 1 0 » devient « 0 1 1 », les 1 isolés sont recopiés. -/
-def chainImg : List ℕ → List ℕ
-  | [] => []
-  | r :: rs => 0 :: 1 :: 1 :: (List.replicate r 1 ++ chainImg rs)
-
-theorem step_one_one (t : List ℕ) : step (1 :: 1 :: t) = 1 :: step (1 :: t) := by
-  simp [step]
-
-theorem step_one_zero (t : List ℕ) : step (1 :: 0 :: t) = [0, 1, 1] ++ step t := by
-  simp [step]
-
-/-- Une plage de 1 suivie d'un 1 est recopiée. -/
-theorem step_ones (w : List ℕ) (hw : w.head? = some 1) : ∀ q : ℕ,
-    step (List.replicate q 1 ++ w) = List.replicate q 1 ++ step w
-  | 0 => by simp
-  | q + 1 => by
-    obtain ⟨w', rfl⟩ : ∃ w', w = 1 :: w' := by
-      cases w with
-      | nil => simp at hw
-      | cons a w' => simp at hw; exact ⟨w', by rw [hw]⟩
-    have e : List.replicate (q + 1) 1 ++ 1 :: w' = 1 :: (List.replicate q 1 ++ 1 :: w') := by
-      simp [List.replicate_succ]
-    rw [e]
-    have e2 : ∃ t, List.replicate q 1 ++ 1 :: w' = 1 :: t := by
-      cases q with
-      | zero => exact ⟨w', rfl⟩
-      | succ q => exact ⟨List.replicate q 1 ++ 1 :: w', by simp [List.replicate_succ]⟩
-    obtain ⟨t, ht⟩ := e2
-    rw [ht, step_one_one, ← ht, step_ones (1 :: w') (by simp) q]
-    simp [List.replicate_succ]
-
-/-- Image d'une chaîne terminée par une plage vide. -/
-theorem step_chain (v : List ℕ) : ∀ rs : List ℕ,
-    step (chainW (rs ++ [0]) ++ v) = chainImg (rs ++ [0]) ++ step v
-  | [] => by simp [chainW, chainImg, step_one_zero]
-  | r :: rs => by
-    have hc : (chainW (rs ++ [0]) ++ v).head? = some 1 := by
-      cases rs <;> simp [chainW]
-    have e : chainW (r :: rs ++ [0]) ++ v = 1 :: 0 :: (List.replicate r 1 ++ (chainW (rs ++ [0]) ++ v)) := by
-      simp [chainW]
-    rw [e, step_one_zero, step_ones _ hc, step_chain v rs]
-    simp [chainImg]
-
-/-- **Lemme S (lettres)** : tête 1^q suivie d'une chaîne. -/
-theorem step_head_chain (q : ℕ) (rs v : List ℕ) :
-    step (List.replicate q 1 ++ chainW (rs ++ [0]) ++ v) =
-      List.replicate q 1 ++ chainImg (rs ++ [0]) ++ step v := by
-  have hc : (chainW (rs ++ [0]) ++ v).head? = some 1 := by
-    cases rs <;> simp [chainW]
-  rw [List.append_assoc, step_ones _ hc, step_chain]
-  simp
-
-/-- Relecture en blocs de l'image : D^q, puis C, puis D^(r+1) C pour chaque plage r, puis la fin. -/
-theorem toks_head_chainImg (v : List ℕ) : ∀ (rs : List ℕ) (q : ℕ),
-    toks (List.replicate (q + 1) 1 ++ chainImg (rs ++ [0]) ++ v) =
-      List.replicate q (Tok.O 1) ++ Tok.C ::
-        (rs.flatMap (fun r => List.replicate (r + 1) (Tok.O 1) ++ [Tok.C]) ++ toks (1 :: 1 :: v))
-  | [], q => by
-    have e : List.replicate (q + 1) 1 ++ chainImg ([] ++ [0]) ++ v =
-        List.replicate (q + 1) 1 ++ 0 :: (1 :: 1 :: v) := by
-      simp [chainImg]
-    rw [e, toks_ones_zero]
-    simp
-  | r :: rs, q => by
-    have e : List.replicate (q + 1) 1 ++ chainImg (r :: rs ++ [0]) ++ v =
-        List.replicate (q + 1) 1 ++ 0 :: (List.replicate (r + 1 + 1) 1 ++ chainImg (rs ++ [0]) ++ v) := by
-      simp [chainImg, List.replicate_succ]
-    rw [e, toks_ones_zero, toks_head_chainImg v rs (r + 1)]
-    simp
-
 /-! ## Lemme R (recharges) au niveau des lettres -/
-
-theorem step_zero_one (t : List ℕ) : step (0 :: 1 :: t) = [1, 0, 0] ++ step t := by
-  simp [step]
-
-/-- Recharge, p = 0 : un bloc B suivi directement d'une chaîne. -/
-theorem step_B_chain (rs v : List ℕ) :
-    step (0 :: 1 :: (chainW (rs ++ [0]) ++ v)) = [1, 0, 0] ++ chainImg (rs ++ [0]) ++ step v := by
-  rw [step_zero_one, step_chain]; simp
-
-/-- Relecture de la recharge p = 0 : C, A, puis D^(r+1) C … (r = plage de gauche). -/
-theorem toks_recharge0 (r : ℕ) (rs v : List ℕ) :
-    toks ([1, 0, 0] ++ chainImg (r :: rs ++ [0]) ++ v) =
-      Tok.C :: Tok.A :: (List.replicate (r + 1) (Tok.O 1) ++ Tok.C ::
-        (rs.flatMap (fun r => List.replicate (r + 1) (Tok.O 1) ++ [Tok.C]) ++ toks (1 :: 1 :: v))) := by
-  have e : [1, 0, 0] ++ chainImg (r :: rs ++ [0]) ++ v =
-      1 :: 0 :: 0 :: 0 :: (List.replicate (r + 1 + 1) 1 ++ chainImg (rs ++ [0]) ++ v) := by
-    simp [chainImg, List.replicate_succ]
-  rw [e]
-  have u : ∀ X : List ℕ, toks (1 :: 0 :: 0 :: 0 :: X) = Tok.C :: Tok.A :: toks X := by
-    intro X; simp [toks]
-  rw [u, toks_head_chainImg v rs (r + 1)]
-
-/-- Recharge, p = 1 : un bloc B, un D, puis une chaîne. -/
-theorem step_B_D_chain (rs v : List ℕ) :
-    step (0 :: 1 :: 1 :: (chainW (rs ++ [0]) ++ v)) = [1, 0, 0, 1] ++ chainImg (rs ++ [0]) ++ step v := by
-  have hc : (chainW (rs ++ [0]) ++ v).head? = some 1 := by
-    cases rs <;> simp [chainW]
-  rw [step_zero_one]
-  have h1 := step_ones _ hc 1
-  simp only [List.replicate, List.cons_append, List.nil_append] at h1
-  rw [h1, step_chain]; simp
-
-/-- Relecture de la recharge p = 1 : C, B, B, puis D^r C … (r = plage de gauche). -/
-theorem toks_recharge1 (r : ℕ) (rs v : List ℕ) :
-    toks ([1, 0, 0, 1] ++ chainImg (r :: rs ++ [0]) ++ v) =
-      Tok.C :: Tok.B :: Tok.B :: (List.replicate r (Tok.O 1) ++ Tok.C ::
-        (rs.flatMap (fun r => List.replicate (r + 1) (Tok.O 1) ++ [Tok.C]) ++ toks (1 :: 1 :: v))) := by
-  have e : [1, 0, 0, 1] ++ chainImg (r :: rs ++ [0]) ++ v =
-      1 :: 0 :: 0 :: 1 :: 0 :: 1 :: (List.replicate (r + 1) 1 ++ chainImg (rs ++ [0]) ++ v) := by
-    simp [chainImg, List.replicate_succ]
-  rw [e]
-  have u : ∀ X : List ℕ, toks (1 :: 0 :: 0 :: 1 :: 0 :: 1 :: X) = Tok.C :: Tok.B :: Tok.B :: toks X := by
-    intro X; simp [toks]
-  rw [u, toks_head_chainImg v rs r]
 
 /-! ## Transducteur Θ (lecture des blocs de σ(T))
 
@@ -1158,9 +601,6 @@ def thetaL : ℕ → List Tok → ℕ → List Tok × ℕ
   | k, t :: t' :: ts, f =>
     ((th t k (fl t')).1 ++ (thetaL (th t k (fl t')).2 (t' :: ts) f).1,
       (thetaL (th t k (fl t')).2 (t' :: ts) f).2)
-
-theorem sigma_ne_nil (t : Tok) : sigma t ≠ [] := by
-  rcases t with _ | _ | _ | x <;> simp [sigma]
 
 theorem sigma_head (t : Tok) : ∃ r, sigma t = fl t :: r := by
   rcases t with _ | _ | _ | x <;> simp [sigma, fl]
@@ -1336,36 +776,6 @@ theorem unit_step (u v : List Tok) (hu : IsUnit u) (hv : IsUnit v) (m : List ℕ
 
 /-! ## Suites d'unités -/
 
-/-- Images successives d'une suite d'unités u₁ … u_k suivie de l'unité v. -/
-def imgs : List (List Tok) → List Tok → List Tok
-  | [], _ => []
-  | [u], v => img u (v.head?.getD .A)
-  | u :: u' :: r, v => img u (u'.head?.getD .A) ++ imgs (u' :: r) v
-
-/-- **Version liste de `unit_step`.** -/
-theorem units_step (v : List Tok) (hv : IsUnit v) : ∀ (us : List (List Tok)) (u : List Tok),
-    (∀ w ∈ u :: us, IsUnit w) → ∀ m : List ℕ,
-    toks ((((u :: us).flatten ++ v).flatMap sigma).drop (entry u) ++ m) =
-      imgs (u :: us) v ++ toks ((v.flatMap sigma).drop (entry v) ++ m)
-  | [], u, h, m => by
-    simpa [imgs] using unit_step u v (h u (by simp)) hv m
-  | u' :: r, u, h, m => by
-    have hu := h u (by simp)
-    have hu' := h u' (by simp)
-    have ih := units_step v hv r u' (fun w hw => h w (List.mem_cons_of_mem _ hw)) m
-    have e1 : ((u :: u' :: r).flatten ++ v).flatMap sigma =
-        (u ++ u').flatMap sigma ++ (r.flatten ++ v).flatMap sigma := by
-      simp [List.flatMap_append, List.append_assoc]
-    have e2 : ((u' :: r).flatten ++ v).flatMap sigma =
-        u'.flatMap sigma ++ (r.flatten ++ v).flatMap sigma := by
-      simp [List.flatMap_append, List.append_assoc]
-    have hle : entry u ≤ ((u ++ u').flatMap sigma).length := by
-      rw [List.flatMap_append, List.length_append]; have := entry_le u hu; omega
-    rw [e2, List.drop_append_of_le_length (entry_le u' hu'), List.append_assoc] at ih
-    rw [e1, List.drop_append_of_le_length hle, List.append_assoc,
-      unit_step u u' hu hu' ((r.flatten ++ v).flatMap sigma ++ m), ih]
-    simp only [imgs, List.append_assoc]
-
 /-! ## Découpage en unités -/
 
 def isAB : Tok → Bool
@@ -1410,25 +820,6 @@ theorem units_cons_shape (t : Tok) (w : List Tok) :
 theorem consU_append (t : Tok) (p : List Tok) (ps X : List (List Tok)) :
     consU t (p :: (ps ++ X)) = consU t (p :: ps) ++ X := by
   simp only [consU]; split <;> simp
-
-/-- **Découpage d'une concaténation.** -/
-theorem units_append (w' : List Tok) (hw' : headAB w' = true) :
-    ∀ (w : List Tok), w ≠ [] → (∀ t ∈ w.getLast?, isAB t = false) →
-    units (w ++ w') = units w ++ units w'
-  | [], h, _ => absurd rfl h
-  | [t], _, hl => by
-    rcases w' with _ | ⟨t', w'⟩
-    · simp [headAB] at hw'
-    · obtain ⟨p, ps, hp⟩ := units_cons_shape t' w'
-      simp only [headAB] at hw'
-      have ht : isAB t = false := hl t (by simp)
-      rw [List.singleton_append, units_cons, hp]
-      simp [consU, ht, headAB, hw', units, List.foldr]
-  | t :: t2 :: w, _, hl => by
-    have ih := units_append w' hw' (t2 :: w) (by simp) (by simpa using hl)
-    obtain ⟨p, ps, hp⟩ := units_cons_shape t2 w
-    rw [List.cons_append, units_cons, ih, units_cons (t := t), hp, List.cons_append,
-      consU_append]
 
 /-! ## Mots bien formés : leurs morceaux sont des unités -/
 
@@ -1687,23 +1078,6 @@ theorem headAB_append (X Y : List Tok) (hX : X ≠ []) : headAB (X ++ Y) = headA
 
 theorem headAB_ne_nil (X : List Tok) (h : headAB X = true) : X ≠ [] := by
   rintro rfl; simp [headAB] at h
-
-/-- **Les images d'une suite d'unités se découpent en la suite de leurs enfants.** -/
-theorem imgs_units (v : List Tok) (hv : IsUnit v) : ∀ (us : List (List Tok)) (u : List Tok),
-    (∀ w ∈ u :: us, IsUnit w) →
-    units (imgs (u :: us) v) = kidsL (u :: us) v ∧ headAB (imgs (u :: us) v) = true
-  | [], u, h => ⟨rfl, img_headAB u (h u (by simp)) _⟩
-  | u' :: r, u, h => by
-    have hu := h u (by simp)
-    have hu' := h u' (by simp)
-    obtain ⟨ih1, ih2⟩ := imgs_units v hv r u' (fun w hw => h w (List.mem_cons_of_mem _ hw))
-    have hn := unit_headD u' hu'
-    have hw := img_wf u hu _ hn
-    have hne := headAB_ne_nil _ (img_headAB u hu (u'.head?.getD .A))
-    have e : imgs (u :: u' :: r) v = img u (u'.head?.getD .A) ++ imgs (u' :: r) v := rfl
-    rw [e, units_append _ ih2 _ hne (by intro t ht; rw [hw.last] at ht; cases ht; rfl), ih1,
-      headAB_append _ _ hne]
-    exact ⟨rfl, img_headAB u hu _⟩
 
 /-! ## Unités maximales et contextes droits -/
 
@@ -2399,67 +1773,13 @@ def alpha (s : State) : View :=
   viewOf (s.1.takeWhile isAB) ((runsAux (s.1.dropWhile isAB) 0 []).headD 0)
     ((runsAux (s.1.dropWhile isAB) 0 []).tail.dropLast) s.2
 
-/-- Successeur sur les classes (big reste big). -/
-def clS (x : ℕ) : ℕ := cl (x + 1)
-
-/-- **Enfants symboliques d'une vue** : liste des issues possibles (choix de la tête et de q
-quand ils sont « big »). Miroir de `scripts/views2f.py`. -/
-def vkidsF (A : View) : List (List View) :=
-  let two := A.R.1
-  let f := fl (two.headD .A)
-  let ps := if A.p = PP + 1 then [PP + 1, PP + 2, PP + 3] else [A.p]
-  let qs := if two = [.B, .O 1] ∧ A.R.2 = PP + 1 then [PP + 1, PP + 2, PP + 3] else [A.R.2]
-  ps.flatMap fun p =>
-    let g := if p = 0 then 0 else 1
-    let X := (aOut A.a g).1
-    let k := (aOut A.a g).2
-    -- (préfixe, classe de m, chaîne rs2 : exacte, ou longue avec classe de plage gauche)
-    let y : List Tok × ℕ × (Bool × List ℕ) :=
-      if 2 ≤ p + (1 - k) then
-        ([], cl (p - 1 - k), if A.lg then (true, [PP + 1]) else (false, A.rs.map (· + 1) ++ [1 + f]))
-      else
-        let plus := decide (k = 1 ∧ p = 0)
-        let pre := if plus then [] else [Tok.B]
-        if A.lg then
-          let lc := if p = 0 then A.rs.headD (PP + 1) else PP + 1
-          (pre, cl (if plus then lc + 1 else lc), (true, [PP + 1]))
-        else
-          match A.rs with
-          | [] => (pre, if plus then 1 + f else f, (false, []))
-          | r :: rs' => (pre, if plus then r + 1 else r, (false, rs'.map (· + 1) ++ [1 + f]))
-    let W := units (X ++ y.1)
-    let init := W.dropLast
-    let last := W.getLast?.getD []
-    let aW := last.takeWhile isAB
-    let c := last.length - aW.length
-    let m := y.2.1
-    let pH := if c = 0 then m else 0
-    let rsH : Bool × List ℕ :=
-      if c = 0 then y.2.2
-      else if y.2.2.1 then (true, [if 2 ≤ c then 0 else cl m])
-      else (false, List.replicate (c - 1) 0 ++ m :: y.2.2.2)
-    let chH : Bool × List ℕ := if rsH.1 then (true, if pH = 0 then rsH.2 else []) else chainV pH rsH.2
-    let ctxH : List Tok × ℕ :=
-      if 2 ≤ aW.length then (aW.take 2, 0)
-      else if aW = [.A] then ([.A, if 1 ≤ c ∨ pH = 0 then .C else .O 1], 0)
-      else if 1 ≤ c ∨ pH = 0 then ([.B, .C], 0) else ([.B, .O 1], cl pH)
-    let ctxs : List (List Tok × ℕ) := (init.drop 1).map (fun w => (w.take 2, 0)) ++ [ctxH]
-    let initV := (init.zip ctxs).map fun (w, cx) =>
-      (⟨w.takeWhile isAB, 0, false,
-        List.replicate (w.length - (w.takeWhile isAB).length - 1) 0, cx⟩ : View)
-    qs.map fun q =>
-      let Rn := nextCtx (two, q)
-      initV ++ [⟨aW, cl pH, chH.1, chH.2, (Rn.1, cl Rn.2)⟩]
-
 end OMA.S_oeis_a289176
-
 
 -- ===== Link.lean =====
 
 /-!
 # OEIS A289176 — raccord entre l'arbre des états et le point fixe x (R1)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `FixedPoint.lean`, `TreeSeq.lean` et `Blocks.lean` (même espace de noms) :
 `bash scripts/lean_bundle.sh <sortie> FixedPoint.lean TreeSeq.lean Blocks.lean Link.lean -- …`.
@@ -2872,13 +2192,11 @@ theorem hcount_x (M : ℕ) :
 
 end OMA.S_oeis_a289176
 
-
 -- ===== R2.lean =====
 
 /-!
 # OEIS A289176 — R2 : coordonnées des états et vues
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean` (même espace de noms) :
 `bash scripts/lean_bundle.sh <sortie> Blocks.lean R2.lean -- …`.
@@ -2978,9 +2296,6 @@ theorem chainT_rep_append (l : List ℕ) : ∀ j : ℕ,
 theorem cl_zero : cl 0 = 0 := rfl
 
 theorem cl_cl (x : ℕ) : cl (cl x) = cl x := by simp [cl, PP]
-
-theorem alpha_clR (s : State) : alpha (s.1, clR s.2) = alpha s := by
-  simp [alpha, viewOf, clR, cl_cl]
 
 theorem pieceOK_spec (w : List Tok) (h : pieceOK w = true) :
     w = w.takeWhile isAB ++ List.replicate (w.length - (w.takeWhile isAB).length) .C ∧
@@ -3582,16 +2897,13 @@ theorem H_mkU (a : List Tok) (hab : ∀ t ∈ a, isAB t = true) (p : ℕ) (rs : 
           exact Ic_congr (by have := cl_eq_zero hcl; omega) rs2 hIc'
         · rw [hmy hc0]; exact hIc'
 
-
 end OMA.S_oeis_a289176
-
 
 -- ===== Size.lean =====
 
 /-!
 # OEIS A289176 — bornes de taille des unités (K3)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean` et `R2.lean`. Si p, les plages et la longueur de la chaîne sont
 ≤ B (B ≥ 18) et que la vue passe `chkV` et `szOK`, les enfants vérifient la même borne avec B + 1.
@@ -3727,7 +3039,6 @@ theorem size_mkU (a : List Tok) (hab : ∀ t ∈ a, isAB t = true) (p : ℕ) (rs
         omega
 
 end OMA.S_oeis_a289176
-
 
 -- ===== ViewsData.lean =====
 
@@ -4808,13 +4119,11 @@ def wts : List ℕ := [
 
 end OMA.S_oeis_a289176
 
-
 -- ===== Checks.lean =====
 
 /-!
 # OEIS A289176 — contrôles finis sur les 509 vues (`decide +kernel`)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean`, `R2.lean` et `ViewsData.lean`.
 -/
@@ -4825,17 +4134,13 @@ theorem closureG : ∀ A ∈ allV, ∀ o ∈ vkidsG A, ∀ c ∈ o, c ∈ allV :
 
 theorem chkV_all : ∀ A ∈ allV, chkV A = true := by decide +kernel
 
-theorem vkidsG_eq_F : ∀ A ∈ allV, vkidsG A = vkidsF A := by decide +kernel
-
 end OMA.S_oeis_a289176
-
 
 -- ===== CertDefs.lean =====
 
 /-!
 # OEIS A289176 — définitions des certificats finis sur les vues
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean`, `R2.lean`, `ViewsData.lean`. Les contrôles `decide +kernel` sont
 dans `Certs.lean`.
@@ -4872,16 +4177,13 @@ def Cs : ℕ → List ℕ
   | 0 => stepC true []
   | n + 1 => stepC false (Cs n)
 
-
 end OMA.S_oeis_a289176
-
 
 -- ===== Tree.lean =====
 
 /-!
 # Arbres de substitution : décomposition par dernier ancêtre, équation de renouvellement
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Cadre général : un type d'états S, une substitution `ch : S → Multiset S` (enfants), un état
 de référence s₀. Génération k : A k = gen^k L. Opérateur tabou τ M = (enfants de M) privés de s₀.
@@ -5028,15 +4330,6 @@ theorem renewal_eq (L : Multiset S) (n : ℕ) :
       count_gen_sum_nsmul, hsum]
     ring
 
-/-- **Poids additifs** (nombre de lettres, de zéros…) : décomposition de W(A k). -/
-theorem weight_decomp (W : Multiset S →+ ℕ) (L : Multiset S) (k : ℕ) :
-    W (A ch L k) = N ch s₀ L k * W {s₀} +
-      ∑ i ∈ Finset.range k, N ch s₀ L i * W ((tau ch s₀)^[k - i] {s₀}) +
-      W ((tau ch s₀)^[k] (L.filter (· ≠ s₀))) := by
-  rw [decomp ch s₀ L k, _root_.map_add, _root_.map_add, _root_.map_nsmul, _root_.map_sum, smul_eq_mul]
-  congr 2
-  exact Finset.sum_congr rfl (fun i _ => by rw [_root_.map_nsmul, smul_eq_mul])
-
 /-- Poids réel d'une multiset. -/
 noncomputable def wt (V : S → ℝ) (M : Multiset S) : ℝ := (M.map V).sum
 
@@ -5073,13 +4366,11 @@ theorem tau_iter_bound (V : S → ℝ) (θ : ℝ) (hθ : 0 ≤ θ)
 
 end Tree
 
-
 -- ===== Sound.lean =====
 
 /-!
 # OEIS A289176 — des vues à l'arbre concret : bons états, arbre tronqué, s₀
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean`, `R2.lean`, `ViewsData.lean`, `CertDefs.lean`. Les résultats des
 contrôles finis (`Checks.lean`, `Certs.lean`) entrent ici comme hypothèses explicites.
@@ -5220,25 +4511,6 @@ theorem eq_s0_iff (H : CertHyp) (c : State) (hc : goodB c = true) :
     rw [← H.vs0i] at h
     exact good_eq_s0 c hc (vidx_inj hv (vs0_mem H) h)
 
-def goodO : Option State → Bool
-  | none => true
-  | some s => goodB s
-
-theorem chG_good (H : CertHyp) (x : Option State) (hx : goodO x = true) :
-    ∀ y ∈ chG x, goodO y = true := by
-  intro y hy
-  cases x with
-  | none =>
-    simp only [chG, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hy
-    rcases hy with rfl | rfl
-    · rfl
-    · exact H.good1
-  | some s =>
-    simp only [goodO] at hx
-    simp only [chG, hx, if_true, List.mem_map] at hy
-    obtain ⟨c, hc, rfl⟩ := hy
-    exact (good_children H.chk H.clos s hx).2.2 c hc
-
 /-- Indices des vues des enfants d'un bon état : une issue certifiée. -/
 theorem kids_idx (H : CertHyp) (s : State) (hs : goodB s = true) :
     alpha s ∈ allV ∧ ((children s).map (fun c => vidx (alpha c))) ∈ optIdx.getD (vidx (alpha s)) [] := by
@@ -5337,7 +4609,6 @@ theorem k2_cert (H : CertHyp) (x : Option State) :
     · rw [if_neg hs]
       simp only [List.filter_nil, List.map_nil, List.sum_nil, Vw, hs]
       norm_num
-
 
 /-! ## Cardinaux (K2 sous la forme de `Glue`) -/
 
@@ -5865,13 +5136,11 @@ theorem k3s_final (H : CertHyp) (n : ℕ) (v : Option State)
 
 end OMA.S_oeis_a289176
 
-
 -- ===== Certs.lean =====
 
 /-!
 # OEIS A289176 — certificats finis sur les vues (K2, K4, g(a) > 0, ≤ 3 enfants)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 À compiler après `Blocks.lean`, `R2.lean`, `ViewsData.lean`, `CertDefs.lean`. Données : `scripts/closure_gen.py`
 (paramètres θ = 139/100, z₁ = 7/10, profondeur 24 ; voir `scripts/certs.py`).
@@ -5912,13 +5181,11 @@ theorem ne_ok : ∀ i < allV.length, ∀ o ∈ optIdx.getD i [], o ≠ [] := by 
 
 end OMA.S_oeis_a289176
 
-
 -- ===== Renewal.lean =====
 
 /-!
 # Théorème de renouvellement discret (Erdős–Feller–Pollard)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Cadre : p, b, u : ℕ → ℝ, p 0 = 0, p ≥ 0, Σ p = 1, b ≥ 0 sommable, et
   u n = b n + Σ_{k ≤ n} p k · u (n − k).
@@ -6102,10 +5369,6 @@ theorem frobenius_consecutive (a k : ℕ) (ha : 1 ≤ a) (hk : a * (a - 1) ≤ k
 noncomputable def defi (pmin c : ℝ) : ℕ → ℝ → ℝ
   | 0, d => d
   | m + 1, d => defi pmin c m ((d + c) / pmin)
-
-theorem defi_nonneg (pmin c : ℝ) (hp : 0 < pmin) (hc : 0 ≤ c) : ∀ m d, 0 ≤ d → 0 ≤ defi pmin c m d
-  | 0, d, hd => hd
-  | m + 1, d, hd => defi_nonneg pmin c hp hc m _ (div_nonneg (by linarith) hp.le)
 
 /-- Un pas de propagation, sous forme de déficit. -/
 theorem propagate_step (h : Hyp p b u) {M L η β δ pmin : ℝ} {N0 T s n : ℕ}
@@ -6532,13 +5795,11 @@ theorem renewal (h : Hyp p b u) (hb : Summable b) (hr : Summable (tail p))
 
 end Renewal
 
-
 -- ===== Assembly.lean =====
 
 /-!
 # A289176, étape R1.H1 : assemblage analytique (sans combinatoire)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Référence : `notes/assemblage_H1.md`, § 3 à 5.
 
@@ -7062,12 +6323,10 @@ theorem renewal_seq_bounds (p U : ℕ → ℝ) (hp0 : p 0 = 0) (hpnn : ∀ k, 0 
 
 end Assembly
 
-
 -- ===== Glue.lean =====
 /-!
 # A289176, étape R1.H1 : raccord « arbre de renouvellement ⇒ hypothèses de `prefix_density` »
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Ce fichier suppose `Tree.lean` et `Assembly.lean` (compilation par concaténation :
 `scripts/lean_bundle.sh`). Référence : `notes/assemblage_H1.md`, §§ 1 à 3.
@@ -7237,7 +6496,6 @@ theorem exists_pos_le (a : ℕ → ℝ) (ha : ∀ k, 0 < a k) : ∀ K, ∃ m > 0
 
 /-! ## Théorème principal du raccord -/
 
-set_option maxHeartbeats 1000000 in
 /-- **Densité sur les préfixes d'unités**, sous K1 (arbre de x), K2 (croissance taboue),
 K3 (tailles), K4 (noyau p = g zⁿ de somme 1, suite de renouvellement U → L > 0) et K5. -/
 theorem units_density (σ : ℕ → S) (c : ℕ → ℕ) (hc0 : c 0 = 0) (hmono : StrictMono c)
@@ -7900,13 +7158,11 @@ theorem limit_exists_fin (x : ℕ → ℕ) (σ : ℕ → S) (c : ℕ → ℕ) (h
 
 end Glue
 
-
 -- ===== Final.lean =====
 
 /-!
 # OEIS A289176 — branchement final : existence de lim a(n)/n (R1.H1)
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Paquet : `FixedPoint.lean TreeSeq.lean Blocks.lean Link.lean R2.lean Size.lean ViewsData.lean
 CertDefs.lean Tree.lean Sound.lean Renewal.lean Assembly.lean Glue.lean Final.lean`.
@@ -7916,8 +7172,6 @@ Les contrôles finis entrent par `CertHyp` ; `Main.lean` les fournit (`Checks.le
 namespace OMA.S_oeis_a289176
 
 open Filter Topology
-
-theorem st1_eq : st1 = s1 := rfl
 
 theorem chG_eq_chP (H : CertHyp) (k : ℕ) (x : Option State) (hx : x ∈ TreeSeq.gen chG none k) :
     chG x = chP x := by
@@ -8026,13 +7280,11 @@ theorem H1_of_cert (H : CertHyp) : ∀ x : ℕ → ℕ, IsFixedPoint x → ∃ m
 
 end OMA.S_oeis_a289176
 
-
 -- ===== Main.lean =====
 
 /-!
 # OEIS A289176 — R1.H1 : la limite de a(n)/n existe
 
-Youssef BERHAYLA (@Youssef000299), avec l'assistance de claude-code.
 
 Paquet complet (`scripts/lean_bundle.sh`) : `FixedPoint.lean TreeSeq.lean Blocks.lean Link.lean
 R2.lean Size.lean ViewsData.lean Checks.lean CertDefs.lean Tree.lean Sound.lean Certs.lean
@@ -8068,6 +7320,5 @@ theorem H1_holds : ∀ x : ℕ → ℕ, IsFixedPoint x → ∃ m : ℝ,
   H1_of_cert certHyp
 
 end OMA.S_oeis_a289176
-
 
 theorem OMA.solution : OMA.R_oeis_a289176_R1.H1 := OMA.S_oeis_a289176.H1_holds
