@@ -6,7 +6,7 @@ This adapts [PR 241868 by dicksonsam](https://github.com/lefttosolve2/open-math-
 
 We certify the exact rational thermodynamic-limit enclosure for the ground-state energy per site $\epsilon_0 = \lim_{L\to\infty} E_0(\Lambda_L)/L^2$ of the nearest-neighbour spin-1/2 Heisenberg antiferromagnet $H_L = \sum_{\langle ij\rangle} \mathbf{S}_i \cdot \mathbf{S}_j$ ($\mathbf{S} = \boldsymbol{\sigma}/2$, $J=1$, $2L^2$ bonds) on $\Lambda_L = (\mathbb{Z}/L\mathbb{Z})^2$:
 
-$$\epsilon_0 \in \left[-0.677698985481,\; -\frac{1}{2}\right]$$
+$$\epsilon_0 \in \left[-0.677698985481,\; -0.666485503\right]$$
 
 - **Lower bound (thermodynamic limit):** $\epsilon_0 \ge E_0(T_{12,12})/144 \ge -0.677698985481$ (exact rational arithmetic over $\mathbb{Z}[\sqrt{3}]$, zero floating-point operations in the verification path).
 - **Upper bound (variational strip state):** The exact strip and seam check gives `-0.666485503`. The construction and error bounds are described below.
