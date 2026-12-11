@@ -1,0 +1,18 @@
+{
+  "id": "mse2476474-min-cut-spectral-gap",
+  "title": "Does a balanced minimum cut bound the original graph Laplacian spectral gap?",
+  "statement": "Let $G$ be a connected finite undirected graph with positive edge weights, as allowed in the original discussion. Suppose a minimum cut separates the vertices into two connected induced subgraphs $C_1,C_2$ that each have at least two vertices and whose sizes differ by at most one. For the weighted combinatorial Laplacian $L=D-A$, must both inequalities\n$$\\lambda_2(L(G))\\le\\lambda_2(L(C_1)),\\qquad \\lambda_2(L(G))\\le\\lambda_2(L(C_2))$$\nhold?",
+  "why_open": "The original thread has no answers. The author explicitly specifies the combinatorial Laplacian and allows arbitrary edge weights in the comments. No prior resolution of this comparison for a balanced minimum cut was found.",
+  "references": [
+    "https://math.stackexchange.com/questions/2476474"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Linear Algebra"
+  ],
+  "authors": [
+    "Real Hilbert"
+  ],
+  "year": 2017,
+  "proposer": "JJYYY-JJY"
+}
