@@ -717,7 +717,7 @@ import struct
 if not __debug__:
     raise RuntimeError("The verifier requires assertions")
 
-S=2**22; H=128; D=4; REVERSE_DENOMINATOR=16
+S=2**22; H=128; D=4; REVERSE_DENOMINATOR=512
 
 def ceildiv(x,y): return -((-x)//y)
 
@@ -754,7 +754,7 @@ def reverse_cost(yy,zz):
     y2=yy*yy; z2=zz*zz
     def ok(m): return REVERSE_DENOMINATOR*REVERSE_DENOMINATOR*((3*m-8*REVERSE_DENOMINATOR)*z2+3*(m-REVERSE_DENOMINATOR)*y2)<=4*(m-10*REVERSE_DENOMINATOR)*(m-REVERSE_DENOMINATOR)*(3*m-8*REVERSE_DENOMINATOR)*S*S
     assert np.all(ok(hi))
-    for _ in range(12):
+    for _ in range((150*REVERSE_DENOMINATOR).bit_length()):
         m=(lo+hi)//2; yes=ok(m); hi=np.where(yes,m,hi); lo=np.where(yes,lo,m+1)
     assert np.all(lo==hi) and np.all(ok(hi)); return hi
 
@@ -846,8 +846,10 @@ def endpoint_bound(a,b):
     entropy=sum(x*logarithm_lower(1/x) for x in p)
     cost=sum(x*(a+i*b) for i,x in enumerate(p))
     assert entropy/cost>F(3897219,100000000)
-    print('exact lower excess > 0.03897219; diagnostic:',float(entropy/cost))
-    return {'lower':'2.03897219','general_cost':str(a),'same_sign_cost':str(b)}
+    bound = 2 + entropy/cost
+    rounded = F((bound*10**12).__floor__(),10**12)
+    print("exact lower endpoint",str(rounded),"diagnostic",float(rounded))
+    return {'lower':str(rounded),'general_cost':str(a),'same_sign_cost':str(b)}
 
 
 def verify_lower():
@@ -855,12 +857,12 @@ def verify_lower():
     general = check_reverse_cost(low, high, 18.125, 32)
     fast = check_reverse_cost(same, high, 12, 4)
     assert general["passed"] and fast["passed"]
-    assert 0 < general["peak_units"] <= 36950
-    assert 0 < fast["peak_units"] <= 24532
+    assert 0 < general["peak_units"] <= 36950 * 32
+    assert 0 < fast["peak_units"] <= 24532 * 32
     result = endpoint_bound(F(general["peak_units"], H*REVERSE_DENOMINATOR), F(fast["peak_units"], H*REVERSE_DENOMINATOR))
-    assert F(result["lower"]) == F(203897219, 100000000)
+    assert F(result["lower"]) >= F(203897219, 100000000)
     print(json.dumps(result))
-    return "203897219/100000000"
+    return result["lower"]
 
 
 
