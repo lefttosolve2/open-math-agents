@@ -1,0 +1,18 @@
+{
+  "id": "mse-4769349-zonohedron-crossings",
+  "title": "Crossing count in generic orthogonal projections of zonohedra",
+  "statement": "Does every generic orthogonal projection of a three-dimensional zonohedron with $n$ distinct generator directions have exactly $2(n-2)$ distinct crossings of projected edge interiors?",
+  "why_open": "The original thread states this as its first conjecture and has no answers. The linked discussion in the comments concerns rhombus tilings and does not determine projection crossing counts.",
+  "references": [
+    "https://math.stackexchange.com/questions/4769349/projections-of-zonohedra"
+  ],
+  "fields": [
+    "Geometry",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "Akiva Weinberger"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
