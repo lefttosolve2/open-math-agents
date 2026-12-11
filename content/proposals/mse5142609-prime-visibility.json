@@ -1,0 +1,18 @@
+{
+  "id": "mse5142609-prime-visibility",
+  "title": "Arbitrarily large cliques in the prime-visibility grid graph",
+  "statement": "For every $k\\in\\mathbb N$ there is an integer $N\\ge1$ and a set of $k$ distinct points of $\\{1,\\ldots,N\\}^2$ such that the open segment between every two distinct points contains a prime number of lattice points. Equivalently, for every pair of distinct points $(x_i,y_i),(x_j,y_j)$ the number $\\gcd(|x_i-x_j|,|y_i-y_j|)-1$ is prime.",
+  "why_open": "The source asked whether the clique numbers of these grids are bounded or diverge. The public discussion gave a conditional construction using Dickson's conjecture. The attached proof gives an unconditional construction using the Chinese remainder theorem and Dirichlet's theorem.",
+  "references": [
+    "https://math.stackexchange.com/questions/5142609"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Number Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Kinheadpump"
+  ],
+  "year": 2026
+}
