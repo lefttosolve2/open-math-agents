@@ -9,153 +9,153 @@ theorem OMA.solution : OMA.R_oeis_a056927_R1_H1_R1.H1 := by
   unfold OMA.R_oeis_a056927_R1_H1_R1.H1
   intro m h1 h2 he
   interval_cases m
-  · exact ⟨4099, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨4099, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨4357, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨4357, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨4637, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨4637, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨4903, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨4903, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨5189, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5189, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨5477, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5477, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨5779, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5779, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨6089, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6089, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨6421, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6421, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨6733, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨6733, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨7057, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7057, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨7411, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7411, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨7753, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7753, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨8101, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨8101, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨8467, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨8467, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨8837, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨8837, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨9221, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨9221, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨9613, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨9613, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨10007, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨10007, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨10427, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨10427, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨10831, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨10831, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨11239, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11239, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨11677, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11677, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨12101, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12101, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨12547, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨12547, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨13001, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13001, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨13457, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13457, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨13931, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13931, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨14401, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨14401, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨14887, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨14887, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨15377, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨15377, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨15877, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨15877, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨16411, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨16411, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨16901, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨16901, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨17431, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17431, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨17957, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17957, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨18503, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨18503, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨19051, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19051, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨19603, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19603, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨20173, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨20173, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨20743, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨20743, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨21317, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨21317, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨21911, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨21911, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨22501, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨22501, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨23117, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨23117, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨23719, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨23719, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨24337, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24337, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨24967, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨24967, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨25601, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨25601, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨26249, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨26249, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨26903, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨26903, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨27581, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨27581, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨28229, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨28229, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨28901, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨28901, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨29587, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29587, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨30293, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30293, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨30977, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨30977, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨31687, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31687, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨32401, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨32401, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨33149, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨33149, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨33857, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨33857, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨34603, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨34603, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨35353, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨35353, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨36107, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨36107, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨36871, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨36871, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨37643, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨37643, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨38431, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨38431, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨39209, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨39209, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨40009, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨40009, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨40813, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨40813, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨41617, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨41617, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨42437, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨42437, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨43271, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨43271, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨44101, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨44101, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
-  · exact ⟨44953, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨44953, ?_, ?_, ?_⟩ <;> norm_num
   · exact absurd he (by decide)
