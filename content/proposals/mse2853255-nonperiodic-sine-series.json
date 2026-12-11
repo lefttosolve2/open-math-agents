@@ -1,0 +1,19 @@
+{
+  "id": "mse2853255-nonperiodic-sine-series",
+  "title": "Periodicity of alternating sine sums with infinite even-power phases",
+  "statement": "Let $P_k(n)=\\sum_{j=1}^n j^{2k}$ for $k\\ge1$. Let $(c_k)_{k\\ge1}$ be a sequence of rational coefficients such that $G(n)=\\sum_{k=1}^\\infty c_k P_k(n)$ converges absolutely for every positive integer $n$. Is $F(m)=\\sum_{n=1}^m(-1)^n\\sin(\\pi G(n))$ periodic in $m$, with the sum of its values over a period equal to zero?",
+  "why_open": "The original post extends a separate finite-power conjecture to infinitely many rational coefficients. Its only comment rephrases the sum with a complex exponential. It has no answers.",
+  "references": [
+    "https://math.stackexchange.com/questions/2853255"
+  ],
+  "fields": [
+    "Sequences & Series",
+    "Real Functions",
+    "Analysis"
+  ],
+  "authors": [
+    "Mathlover"
+  ],
+  "year": 2018,
+  "proposer": "JJYYY-JJY"
+}
