@@ -1,0 +1,10 @@
+{
+  "id": "mo-511756",
+  "title": "A uniform lower bound for a normalized binomial tail in parabolic scaling",
+  "statement": "For integers $0\\le k\\lt n$, let $R(n,k)=\\sum_{\\ell=k+1}^{n}\\binom n\\ell / \\binom nk$. For positive integers $m,h$ and integers $c,d_0$ with $2m\\le c\\le(62/25)m$ and $m^2\\le d_0\\le(9/5)m^2$, put $n=2d_0+2h-c+2-m$, $k=d_0+h-c+1$, $\\lambda=c/m$, and $\\mu=d_0/m^2$. Let $I(\\lambda,\\mu)=\\int_0^\\infty \\exp(((\\lambda-1)x-x^2)/\\mu)\\,dx$. Is there a real constant $C$ valid throughout this broad parameter range such that $R(n,k)/m\\ge I(\\lambda,\\mu)-C/m$?",
+  "why_open": "The MathOverflow post asks for a uniform bound on its full parameter box and offers numerical evidence. The original discussion has no published proof or counterexample. The unrestricted positive integer parameter h is retained in the target.",
+  "references": ["https://mathoverflow.net/questions/511756"],
+  "fields": ["Combinatorics", "Real Functions"],
+  "proposer": "JJYYY-JJY",
+  "authors": ["Choice1979"]
+}
