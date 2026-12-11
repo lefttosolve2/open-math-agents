@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_44888
 import Mathlib
+open OMA.S_mo_44888
 
 /-!
 A prime divides a row iff it is p x for a point x missed by that row. A family of rows has gcd
@@ -10,22 +11,22 @@ misses some layer j₀, and its set rows must then cover every point (x, j₀).
 
 theorem OMA.solution : type_of% @OMA.S_mo_44888.main := by
   intro U I _ _ _ sets k p hp a
-  have hD : ∀ q : ℕ, q.Prime → ∀ i : OMA.S_mo_44888.Rows I k, q ∣ a i →
-      ∃ x, OMA.S_mo_44888.covers sets i x = false ∧ p x = q := by
+  have hD : ∀ q : ℕ, q.Prime → ∀ i : Rows I k, q ∣ a i →
+      ∃ x, covers sets i x = false ∧ p x = q := by
     intro q hq i hqi
-    have hqi' : q ∣ OMA.S_mo_44888.row sets p i := hqi
-    unfold OMA.S_mo_44888.row at hqi'
+    have hqi' : q ∣ row sets p i := hqi
+    unfold row at hqi'
     obtain ⟨x, hx, hdx⟩ := (Prime.dvd_finsetProd_iff hq.prime _).mp hqi'
     exact ⟨x, (Finset.mem_filter.mp hx).2, ((Nat.prime_dvd_prime_iff_eq hq (hp x)).mp hdx).symm⟩
-  have hD' : ∀ (i : OMA.S_mo_44888.Rows I k) (x : U × Fin (k + 1)),
-      OMA.S_mo_44888.covers sets i x = false → p x ∣ a i := by
+  have hD' : ∀ (i : Rows I k) (x : U × Fin (k + 1)),
+      covers sets i x = false → p x ∣ a i := by
     intro i x hx
-    show p x ∣ OMA.S_mo_44888.row sets p i
-    unfold OMA.S_mo_44888.row
+    show p x ∣ row sets p i
+    unfold row
     exact Finset.dvd_prod_of_mem _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩)
-  have hcard : (OMA.S_mo_44888.fallback I k).card = k + 1 := by
-    simp [OMA.S_mo_44888.fallback]
-  have hfb : (OMA.S_mo_44888.fallback I k).gcd a = 1 := by
+  have hcard : (fallback I k).card = k + 1 := by
+    simp [fallback]
+  have hfb : (fallback I k).gcd a = 1 := by
     by_contra hne
     obtain ⟨q, hq, hqd⟩ := Nat.exists_prime_and_dvd hne
     have hall : ∀ j : Fin (k + 1), q ∣ a (Sum.inr j) := fun j =>
@@ -34,12 +35,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_44888.main := by
     obtain ⟨x', hx'c, hx'⟩ := hD q hq _ (hall x.2)
     have hxx : x' = x := p.injective (hx'.trans hx.symm)
     subst hxx
-    simp [OMA.S_mo_44888.covers] at hx'c
+    simp [covers] at hx'c
   refine ⟨hcard, hfb, ⟨?_, ?_⟩⟩
   · rintro ⟨S, hSk, hS1⟩
-    have hj : ∃ j₀ : Fin (k + 1), (Sum.inr j₀ : OMA.S_mo_44888.Rows I k) ∉ S := by
+    have hj : ∃ j₀ : Fin (k + 1), (Sum.inr j₀ : Rows I k) ∉ S := by
       by_contra hcon
-      have hsub : OMA.S_mo_44888.fallback I k ⊆ S := by
+      have hsub : fallback I k ⊆ S := by
         intro r hr
         obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp hr
         exact by_contra fun h => hcon ⟨j, h⟩
@@ -58,11 +59,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_44888.main := by
         apply hD'
         cases r with
         | inl i =>
-          simp only [OMA.S_mo_44888.covers, decide_eq_false_iff_not]
+          simp only [covers, decide_eq_false_iff_not]
           intro hxi
           exact hcon ⟨i, Finset.mem_preimage.mpr hr, hxi⟩
         | inr j =>
-          simp only [OMA.S_mo_44888.covers, decide_eq_false_iff_not]
+          simp only [covers, decide_eq_false_iff_not]
           rintro rfl
           exact hj₀ hr
       rw [hS1] at hq
@@ -80,4 +81,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_44888.main := by
     obtain ⟨x', hx'c, hx'⟩ := hD q hq _ (hall i hi)
     have hxx : x' = x := p.injective (hx'.trans hx.symm)
     subst hxx
-    simp [OMA.S_mo_44888.covers, hxi] at hx'c
+    simp [covers, hxi] at hx'c

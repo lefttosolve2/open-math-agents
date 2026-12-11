@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_244369
 import Mathlib
+open OMA.S_mo_244369
 
 open Filter Finset
 
@@ -18,11 +19,11 @@ theorem ev_bound (β : ℝ) (hβ : 0 < β) : ∀ᶠ t : ℕ in atTop, (t : ℝ) 
   exact tendsto_natCast_atTop_atTop.eventually h2
 
 theorem weight_one_sub (t : ℕ) :
-    {w : OMA.S_mo_244369.Word (ZMod 2) t |
-      w ∈ (⊤ : OMA.S_mo_244369.Code (ZMod 2) t) ∧ OMA.S_mo_244369.weight w = 1} ⊆
+    {w : Word (ZMod 2) t |
+      w ∈ (⊤ : Code (ZMod 2) t) ∧ weight w = 1} ⊆
       Set.range (fun i : Fin t => (Pi.single i 1 : Fin t → ZMod 2)) := by
   rintro w ⟨-, hw⟩
-  unfold OMA.S_mo_244369.weight OMA.S_mo_244369.support at hw
+  unfold weight support at hw
   obtain ⟨i, hi⟩ := Finset.card_eq_one.1 hw
   refine ⟨i, funext fun j => ?_⟩
   have hj : w j ≠ 0 ↔ j = i := by
@@ -53,7 +54,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_244369.main := by
     · intro h
       have := congrFun h ⟨0, h1⟩
       simp at this
-    · unfold OMA.S_mo_244369.weight OMA.S_mo_244369.support
+    · unfold weight support
       rw [Finset.card_eq_one]
       refine ⟨⟨0, h1⟩, ?_⟩
       ext j
@@ -61,7 +62,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_244369.main := by
       · subst hj; simp
       · simp [hj]
     · intro w _ hw
-      unfold OMA.S_mo_244369.weight OMA.S_mo_244369.support
+      unfold weight support
       rw [Nat.one_le_iff_ne_zero, Ne, Finset.card_eq_zero]
       intro h
       apply hw
@@ -72,20 +73,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_244369.main := by
     have := Real.one_le_rpow ht1 (by linarith : (0 : ℝ) ≤ α)
     push_cast
     linarith
-  · have hle : OMA.S_mo_244369.multiplicity (⊤ : OMA.S_mo_244369.Code (ZMod 2) t) 1 ≤ t := by
+  · have hle : OMA.S_mo_244369.multiplicity (⊤ : Code (ZMod 2) t) 1 ≤ t := by
       unfold OMA.S_mo_244369.multiplicity
       calc _ ≤ (Set.range (fun i : Fin t => (Pi.single i 1 : Fin t → ZMod 2))).ncard :=
             Set.ncard_le_ncard (weight_one_sub t) (Set.finite_range _)
         _ ≤ (Set.univ : Set (Fin t)).ncard := by
             rw [← Set.image_univ]; exact Set.ncard_image_le Set.finite_univ
         _ = t := by rw [Set.ncard_univ, Nat.card_fin]
-    have : (OMA.S_mo_244369.multiplicity (⊤ : OMA.S_mo_244369.Code (ZMod 2) t) 1 : ℝ) ≤ t := by
+    have : (OMA.S_mo_244369.multiplicity (⊤ : Code (ZMod 2) t) 1 : ℝ) ≤ t := by
       exact_mod_cast hle
     linarith
-  · have hset : {σ : Equiv.Perm (Fin t) | ∀ w : OMA.S_mo_244369.Word (ZMod 2) t,
-        w ∈ (⊤ : OMA.S_mo_244369.Code (ZMod 2) t) ↔ w ∘ σ ∈ (⊤ : OMA.S_mo_244369.Code (ZMod 2) t)} =
+  · have hset : {σ : Equiv.Perm (Fin t) | ∀ w : Word (ZMod 2) t,
+        w ∈ (⊤ : Code (ZMod 2) t) ↔ w ∘ σ ∈ (⊤ : Code (ZMod 2) t)} =
         Set.univ := by
       ext σ; simp
-    unfold OMA.S_mo_244369.symmetries
+    unfold symmetries
     rw [hset, Set.ncard_univ, Nat.card_perm, Nat.card_fin, one_mul]
     exact_mod_cast Nat.factorial_le (Nat.sub_le _ _)

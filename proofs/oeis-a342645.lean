@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a342645
 import Mathlib
+open OMA.S_oeis_a342645
 
 namespace A342645Aux
 
@@ -44,30 +45,30 @@ theorem coeff_binomial (A B : ℚ[X]) (m N : ℕ) :
   simp only [step]
   rw [h1, h2]
 
-theorem euler_eval_zero (m : ℕ) : (OMA.S_oeis_a342645.euler m).eval 0 = 1 := by
-  unfold OMA.S_oeis_a342645.euler
+theorem euler_eval_zero (m : ℕ) : (euler m).eval 0 = 1 := by
+  unfold euler
   rw [eval_prod]
   refine Finset.prod_eq_one fun j _ => ?_
   simp
 
-theorem logTail_eval_zero (m : ℕ) : (OMA.S_oeis_a342645.logTail m).eval 0 = 2⁻¹ := by
-  unfold OMA.S_oeis_a342645.logTail
+theorem logTail_eval_zero (m : ℕ) : (logTail m).eval 0 = 2⁻¹ := by
+  unfold logTail
   rw [eval_finsetSum, Finset.sum_range_succ']
   simp
 
 /-- Lemma 2: the top coefficient `c_m` equals `(1/2)^m`. -/
 theorem top_coeff (m : ℕ) :
-    (OMA.S_oeis_a342645.euler m * (X * OMA.S_oeis_a342645.logTail m) ^ m).coeff m =
+    (euler m * (X * logTail m) ^ m).coeff m =
       (2 : ℚ)⁻¹ ^ m := by
-  have e : OMA.S_oeis_a342645.euler m * (X * OMA.S_oeis_a342645.logTail m) ^ m =
-      X ^ m * (OMA.S_oeis_a342645.euler m * OMA.S_oeis_a342645.logTail m ^ m) := by
+  have e : euler m * (X * logTail m) ^ m =
+      X ^ m * (euler m * logTail m ^ m) := by
     rw [mul_pow]; ring
   rw [e, coeff_X_pow_mul', if_pos le_rfl, Nat.sub_self, coeff_zero_eq_eval_zero, eval_mul,
     eval_pow, euler_eval_zero, logTail_eval_zero, one_mul]
 
 /-- The coefficients `c_j = [X^m] (euler m * (X * logTail m)^j)`. -/
 noncomputable def cc (m j : ℕ) : ℚ :=
-  (OMA.S_oeis_a342645.euler m * (X * OMA.S_oeis_a342645.logTail m) ^ j).coeff m
+  (euler m * (X * logTail m) ^ j).coeff m
 
 /-- The diagonal polynomial `P_m = ∑_{j ≤ m} (c_j / j!) * descPochhammer_{m+j}`. -/
 noncomputable def PP (m : ℕ) : ℚ[X] :=
@@ -112,8 +113,8 @@ theorem PP_leadingCoeff (m : ℕ) :
   rw [leadingCoeff, PP_natDegree, PP_coeff_top]
 
 theorem PP_eval (m n : ℕ) (h : m ≤ n) :
-    (PP m).eval (n : ℚ) = OMA.S_oeis_a342645.triangle n (n - m) := by
-  unfold OMA.S_oeis_a342645.triangle
+    (PP m).eval (n : ℚ) = triangle n (n - m) := by
+  unfold triangle
   rw [if_pos (Nat.sub_le n m), Nat.sub_sub_self h, coeff_binomial, Finset.mul_sum]
   unfold PP
   rw [eval_finsetSum]
