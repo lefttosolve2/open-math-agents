@@ -1,0 +1,18 @@
+{
+  "id": "mse4997078-threshold-recursion-limit",
+  "title": "A counterexample to the limit conjecture for threshold recursion",
+  "statement": "Find a set $D\\subseteq\\mathbb R$, a continuous bijection $f:D\\to[0,\\infty)$ with $f(0)=0$, and a function $\\mu:D\\to\\mathbb R$. Require $x+\\mu(x)\\in D$ and $f(x+\\mu(x))\\lt f(x)$ whenever $f(x)\\ne0$. At every $c\\in D$, either one-sided limit of $\\mu$ being zero must imply $f(c)=0$. Show that the threshold recursion with base return $x$ when $f(x)\\le\\epsilon$, and recursive return at $x+\\mu(x)$ otherwise, terminates for every $\\epsilon>0$, but gives a limit of $1$ at $x=2$ as $\\epsilon\\to0^+$.",
+  "why_open": "The source conjectures convergence to the inverse image of the minimum under its one-sided limit hypotheses and has no posted answer. A disconnected domain allows steps to reach every tolerance while approaching a different limit.",
+  "references": [
+    "https://math.stackexchange.com/questions/4997078"
+  ],
+  "fields": [
+    "Analysis",
+    "Real Functions"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Mr. W"
+  ],
+  "year": 2024
+}
