@@ -1,7 +1,9 @@
 import OMAReductions.R_arxiv_2602_20390_R1
+set_option maxRecDepth 100000 in
+section
+section
 
 -- Step arxiv-2602.20390.R1.H1: hypothesis H1 of reduction arxiv-2602.20390.R1
--- Credit: @nunukim
 -- The polynomial is evaluated in Horner form on rational coefficient lists. `shift a c` is the
 -- Taylor shift (`p (a + t)`), `encl w c` encloses the values on `0 ≤ t ≤ w`, `denc w c` encloses
 -- the derivative. Three pieces of `[4, 5]` have a sign; on the bracket the derivative is positive.
@@ -136,32 +138,20 @@ lemma pp_eq (g : ℝ) : OMA.S_arxiv_2602_20390.pivotPolynomial g = ev C g := by
   unfold OMA.S_arxiv_2602_20390.pivotPolynomial C
   exact key _
 
-set_option maxRecDepth 100000 in
-lemma n1 : (encl (662585 / 10000000) (shift 4 C)).2 < 0 := by decide +kernel
-
-set_option maxRecDepth 100000 in
-lemma n2 : (encl (662585 / 10000000) (shift (40662585 / 10000000) C)).2 < 0 := by decide +kernel
-
-set_option maxRecDepth 100000 in
-lemma n3 : 0 < (encl (867482 / 1000000) (shift (4132518 / 1000000) C)).1 := by decide +kernel
-
-set_option maxRecDepth 100000 in
-lemma n4 : 0 < (denc (1 / 1000000) (shift (4132517 / 1000000) C)).1 := by decide +kernel
-
 end OMA.PivotRoot
 
 open OMA.PivotRoot in
 theorem OMA.solution : OMA.R_arxiv_2602_20390_R1.H1 := by
   have hA : ∀ x : ℝ, 4 ≤ x → x ≤ 40662585 / 10000000 → ev C x < 0 := fun x h1 h2 =>
-    neg_on C 4 (662585 / 10000000) (by norm_num) n1 x (by push_cast; linarith)
+    neg_on C 4 (662585 / 10000000) (by norm_num) (by decide +kernel) x (by push_cast; linarith)
       (by push_cast; linarith)
   have hB : ∀ x : ℝ, 40662585 / 10000000 ≤ x → x ≤ 4132517 / 1000000 → ev C x < 0 :=
-    fun x h1 h2 => neg_on C (40662585 / 10000000) (662585 / 10000000) (by norm_num) n2 x
+    fun x h1 h2 => neg_on C (40662585 / 10000000) (662585 / 10000000) (by norm_num) (by decide +kernel) x
       (by push_cast; linarith) (by push_cast; linarith)
   have hC : ∀ x : ℝ, 4132518 / 1000000 ≤ x → x ≤ 5 → 0 < ev C x := fun x h1 h2 =>
-    pos_on C (4132518 / 1000000) (867482 / 1000000) (by norm_num) n3 x (by push_cast; linarith)
+    pos_on C (4132518 / 1000000) (867482 / 1000000) (by norm_num) (by decide +kernel) x (by push_cast; linarith)
       (by push_cast; linarith)
-  have hM := mono_on C (4132517 / 1000000) (1 / 1000000) (by norm_num) n4
+  have hM := mono_on C (4132517 / 1000000) (1 / 1000000) (by norm_num) (by decide +kernel)
   set F := ev (shift (4132517 / 1000000) C) with hF
   have hFe : ∀ t : ℝ, F t = ev C (4132517 / 1000000 + t) := fun t => by
     rw [hF, ev_shift]; push_cast; rfl
