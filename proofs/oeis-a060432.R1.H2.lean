@@ -1,5 +1,7 @@
 import OMAReductions.R_oeis_a060432_R1
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/pull/171477 (drdedge).
+-- Enumerate in order and count gap sizes by their disjoint fibers.
 open OMA.S_oeis_a060432
 
 private lemma f_le_iff (i k : ℕ) :
@@ -45,20 +47,9 @@ private lemma sum_Icc_eq (k : ℕ) : ∑ d ∈ Finset.Icc 1 k, d = k * (k + 1) /
 theorem OMA.solution : OMA.R_oeis_a060432_R1.H2 := by
   intro n _ D hD
   rcases hD with ⟨S, hScard, hadm, rfl⟩
-  let L : List ℤ := S.sort (· ≤ ·)
-  have hLlen : L.length = n + 1 := by rw [Finset.length_sort, hScard]
-  have hLsorted : L.Pairwise (· ≤ ·) := S.pairwise_sort (· ≤ ·)
-  have hLnodup : L.Pairwise (· ≠ ·) := S.sort_nodup (· ≤ ·)
-  have hLlt : L.Pairwise (· < ·) := by
-    rw [List.pairwise_iff_getElem] at hLsorted hLnodup ⊢
-    intro i j hi hj hij
-    exact lt_of_le_of_ne (hLsorted i j hi hj hij) (hLnodup i j hi hj hij)
-  let x : Fin (n + 1) → ℤ := fun i => L[i.val]'(by omega)
-  have hx_mem : ∀ i : Fin (n + 1), x i ∈ S := fun i =>
-    (S.mem_sort (· ≤ ·)).mp (List.getElem_mem _)
-  have hx_strict : StrictMono x := by
-    intro i j hij
-    exact (List.pairwise_iff_getElem.mp hLlt) i.val j.val (by omega) (by omega) hij
+  let x := S.orderEmbOfFin hScard
+  have hx_mem := S.orderEmbOfFin_mem hScard
+  have hx_strict : StrictMono x := x.strictMono
   let g : Fin n → ℕ := fun i => (x i.succ - x i.castSucc).toNat
   have hg_pos : ∀ i : Fin n, 0 < g i := by
     intro i
@@ -115,20 +106,11 @@ theorem OMA.solution : OMA.R_oeis_a060432_R1.H2 := by
     · calc (Finset.univ.filter (fun i : Fin n => g i ≤ k)).card
           ≤ (Finset.univ : Finset (Fin n)).card := Finset.card_filter_le _ _
         _ = n := by simp
-    · have hbi : Finset.univ.filter (fun i : Fin n => g i ≤ k) =
-          (Finset.Icc 1 k).biUnion (fun d => Finset.univ.filter (fun i : Fin n => g i = d)) := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion, Finset.mem_Icc]
-        constructor
-        · intro hik; exact ⟨g i, ⟨hg_pos i, hik⟩, rfl⟩
-        · rintro ⟨d, ⟨_, hdk⟩, rfl⟩; exact hdk
-      rw [hbi]
-      calc ((Finset.Icc 1 k).biUnion (fun d => Finset.univ.filter (fun i : Fin n => g i = d))).card
-          ≤ ∑ d ∈ Finset.Icc 1 k, (Finset.univ.filter (fun i : Fin n => g i = d)).card :=
-            Finset.card_biUnion_le
-        _ ≤ ∑ d ∈ Finset.Icc 1 k, d :=
-            Finset.sum_le_sum fun d hd => hcard_eq_d d (Finset.mem_Icc.mp hd).1
-        _ = k * (k + 1) / 2 := sum_Icc_eq k
+    · have hfib := Finset.sum_card_fiberwise_eq_card_filter Finset.univ (Finset.Icc 1 k) g
+      have hpos : ∀ i, 1 ≤ g i := hg_pos
+      simp only [Finset.mem_Icc, hpos, true_and] at hfib
+      rw [← hfib, ← sum_Icc_eq]
+      exact Finset.sum_le_sum fun d hd => hcard_eq_d d (Finset.mem_Icc.mp hd).1
   let f : ℕ → ℕ := fun i => (Nat.sqrt (8 * i + 1) + 1) / 2
   let M : ℕ := max (diameter S + 1) (n + 1)
   have hg_le_M : ∀ i ∈ (Finset.univ : Finset (Fin n)), g i ≤ M := by
@@ -149,32 +131,9 @@ theorem OMA.solution : OMA.R_oeis_a060432_R1.H2 := by
     change ∑ i ∈ Finset.range n, f i ≤ ∑ i : Fin n, g i
     rw [hlayer_f, hlayer_g]
     refine Finset.sum_le_sum fun k _ => ?_
-    have hcomp_f : ((Finset.range n).filter (fun i => k < f i)).card +
-        ((Finset.range n).filter (fun i => f i ≤ k)).card = n := by
-      have hunion : (Finset.range n).filter (fun i => k < f i) ∪
-          (Finset.range n).filter (fun i => f i ≤ k) = Finset.range n := by
-        ext i; simp only [Finset.mem_union, Finset.mem_filter]
-        constructor
-        · rintro (⟨h, _⟩ | ⟨h, _⟩) <;> exact h
-        · intro h; rcases lt_or_ge k (f i) with hlt | hle
-          · exact Or.inl ⟨h, hlt⟩
-          · exact Or.inr ⟨h, hle⟩
-      have hdisj : Disjoint ((Finset.range n).filter (fun i => k < f i))
-          ((Finset.range n).filter (fun i => f i ≤ k)) := by
-        rw [Finset.disjoint_left]; intro i h1 h2
-        simp only [Finset.mem_filter] at h1 h2; omega
-      rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_range]
-    have hcomp_g : (Finset.univ.filter (fun i : Fin n => k < g i)).card +
-        (Finset.univ.filter (fun i : Fin n => g i ≤ k)).card = n := by
-      have hunion : Finset.univ.filter (fun i : Fin n => k < g i) ∪
-          Finset.univ.filter (fun i : Fin n => g i ≤ k) = Finset.univ := by
-        ext i; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
-        exact lt_or_ge k (g i)
-      have hdisj : Disjoint (Finset.univ.filter (fun i : Fin n => k < g i))
-          (Finset.univ.filter (fun i : Fin n => g i ≤ k)) := by
-        rw [Finset.disjoint_left]; intro i h1 h2
-        simp only [Finset.mem_filter] at h1 h2; omega
-      rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_univ, Fintype.card_fin]
+    have hcomp_f := (Finset.range n).card_filter_add_card_filter_not (fun i => k < f i)
+    have hcomp_g := (Finset.univ : Finset (Fin n)).card_filter_add_card_filter_not (fun i => k < g i)
+    simp only [not_lt, Finset.card_range, Finset.card_univ, Fintype.card_fin] at hcomp_f hcomp_g
     have hf_card : ((Finset.range n).filter (fun i => f i ≤ k)).card = min n (k * (k + 1) / 2) := by
       have hfilt : (Finset.range n).filter (fun i => f i ≤ k) = Finset.range (min n (k * (k + 1) / 2)) := by
         ext i
