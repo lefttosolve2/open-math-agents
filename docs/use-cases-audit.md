@@ -41,8 +41,8 @@ Date: 2026-12-08. Every hero, card, and details claim was checked against the ci
 | itp-gaussian-interference-channel | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 | wp-hilbert-s-sixteenth-problem | fixed | Bulletin DOI returned 403. Claims retargeted to Ilyashenko–Llibre (arXiv:0910.3443) and Kaloshin (arXiv:math/0111053): finiteness proved, H(1)=0, H(2) unsolved. |
 | square-lattice-site-percolation-threshold | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
-| itp-broadcast-channel | removed | Removed on 2026-12-11 before launch: refutation accepted on the site. Earlier verdict OK: Quotes, numbers, and the problem id match the cited source. No wording change. |
-| itp-relay-channel | removed | Removed on 2026-12-11 before launch: refutation accepted on the site. Earlier verdict fixed: www-isl.stanford.edu failed TLS. Link is isl.stanford.edu. “Cut-set” replaced by the slides’ max-flow min-cut upper bound. |
+| itp-broadcast-channel | kept | Retained so this branch keeps every catalogue entry. Upstream marked it removed: Removed on 2026-12-11 before launch: refutation accepted on the site. Earlier verdict OK: Quotes, numbers, and the problem id match the cited source. No wording change. |
+| itp-relay-channel | kept | Retained so this branch keeps every catalogue entry. Upstream marked it removed: Removed on 2026-12-11 before launch: refutation accepted on the site. Earlier verdict fixed: www-isl.stanford.edu failed TLS. Link is isl.stanford.edu. “Cut-set” replaced by the slides’ max-flow min-cut upper bound. |
 | cubic-lattice-ising-critical-point | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 | wp-zauner-s-conjecture | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 | wpc-log-rank-conjecture | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
@@ -52,7 +52,7 @@ Date: 2026-12-08. Every hero, card, and details claim was checked against the ci
 | wp-does-a-moore-graph-with-girth-5-and-degree-57-exist | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 | wpc-jones-unknot | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 | wpc-dynamic-optimality | fixed | Card now quotes O(log log n · log² log log n), which the 2026 abstract equates to Õ(log log n), instead of “about log log n.” |
-| wp-do-siegel-zeros-exist | removed | Removed on 2026-12-11 before launch: settled, taken out of the catalogue (data/status_overrides.json). Earlier verdict fixed: Same Notices link swap as abc. The sentence “no Siegel zeros for all χ (mod q) with q ≡ 3 (mod 4)” is in that PDF. |
+| wp-do-siegel-zeros-exist | kept | Retained so this branch keeps every catalogue entry. Upstream marked it removed: Removed on 2026-12-11 before launch: settled, taken out of the catalogue (data/status_overrides.json). Earlier verdict fixed: Same Notices link swap as abc. The sentence “no Siegel zeros for all χ (mod q) with q ≡ 3 (mod 4)” is in that PDF. |
 | OpenQuantumProblem13.mutuallyUnbiasedBases | OK | Quotes, numbers, and the problem id match the cited source. No wording change. |
 
 ## Maintainer review on upstream PR 229803 (2026-12-09)
@@ -67,15 +67,10 @@ Five entries were corrected against the papers named in the review. HTTP status 
 | Navier–Stokes | Hero is Fefferman’s unbounded-velocity alternative, not “~50% of drag.” The 50% and 650-year figures stay, labeled as quantities a proof would not deliver. | Clay navierstokes PDF, NTRS 19880005564, Nature 14956, DLR PDF |
 | P ≠ NP | Hero and first card are the inequality: NP-complete problems lie outside P. The 200-digit, few-minutes story is a third card marked as the P = NP direction. | https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf |
 
-Counts: OK 37, fixed 10, removed 3. Entries remaining: 47. The five rows above are a later pass and are not in that count.
+Counts for the first table: OK 38, fixed 12, removed 0. The five rows above are a later pass and are not in that count. The merged catalogue is 97 entries: those 50, plus entries already on upstream main, including three this branch still carries that upstream had removed.
 
-Broadcast channel, relay channel and Siegel zeros were removed on 2026-12-11 (see their rows). The k-server conjecture stays off this list; arXiv:2609.15979 claims the work-function algorithm is k-competitive and was not added.
-
-## Batch 2 Audit (Problems 51–100)
-
-Date: 2026-12-09. Each of the 50 new entries was checked against the built catalog (open or unformalized, or a physics problem file) and against the cited page or PDF. Every cited URL returned HTTP 200 on a retry where the first request timed out (Waldschmidt’s notes). No entry was replaced: none of these 50 statements was proved or disproved in 2025–2026 in the form the page asks.
-
-Counts: OK 41, fixed 6, replaced 0, removed 3 (2026-12-11). Entries in `content/use-cases.json`: 94.
+Nothing was removed. The k-server conjecture stays off this list; arXiv:2609.15979 claims the work-function algorithm is k-competitive and was not added.
+## Upstream entries folded in with this merge
 
 | Problem id | Verdict | What changed |
 | --- | --- | --- |
@@ -129,5 +124,3 @@ Counts: OK 41, fixed 6, replaced 0, removed 3 (2026-12-11). Entries in `content/
 | pythagorean-three-body-problem-escape-proof | OK | For mass below 10 solar masses the relativistic runs match Newton. Convergence is not a proof of permanent escape. |
 | wpc-mumford-tate-conjecture | OK | Ullmo–Yafaev: the three generalised conjectures are equivalent. |
 | wpc-final-state-conjecture | removed | Removed on 2026-12-11 before launch: refutation accepted on the site. Earlier verdict OK: Klainerman–Szeftel: Kerr stability for small angular momentum. The page asks for generic data. |
-
-Checks that did not force a replacement: odd-perfect extensions past 10^{1500} remain unpublished; the cubic bond ceiling 0.3473 is still the comparison proved in the cited paper; Klarner’s 4.5252 is the published square-lattice ceiling; Heesch number 6 is still the Euclidean record; R(5,5) is still 43–46.

@@ -241,6 +241,18 @@ Hero is 2048 bits, not Cook’s 200-digit example.
 | --- | --- | --- |
 | H(2). | Ilyashenko and Llibre, https://arxiv.org/abs/0910.3443 and Kaloshin, https://arxiv.org/abs/math/0111053 | The Bulletin PDF returned 403. Ilyashenko–Llibre: finiteness is proved (Écalle; Ilyashenko) and a uniform bound for quadratic fields is not. Kaloshin: “To prove that H(1) = 0 is an exercise, but find H(2) is already a difficult unsolved problem.” |
 
+## Broadcast channel
+
+| Shown | Source | Quoted support |
+| --- | --- | --- |
+| unknown. | Cover, IEEE Trans. Inf. Theory, 1998. https://isl.stanford.edu/~cover/papers/cover_98.pdf | “The capacity region is still unknown.” “Marton’s region is the largest known achievable rate region for the general broadcast channel, but the capacity region remains unknown.” |
+
+## Relay channel
+
+| Shown | Source | Quoted support |
+| --- | --- | --- |
+| no formula. | El Gamal, MSRI, 2006. https://isl.stanford.edu/~abbas/presentations/MSRI2006.pdf | The www-isl host failed certificate checks. The same slides on isl.stanford.edu: a computable description is not known in general; the upper bound is the max-flow min-cut bound; “Bound is tight for all classes where capacity is known. Not known whether it is tight in general.” |
+
 ## Cubic Ising model
 
 | Shown | Source | Quoted support |
@@ -294,6 +306,12 @@ Hero is 2048 bits, not Cook’s 200-digit example.
 | Shown | Source | Quoted support |
 | --- | --- | --- |
 | O(1). Card Õ(log log n). | Sleator and Tarjan. https://www.cs.cmu.edu/~sleator/papers/self-adjusting.pdf and https://arxiv.org/abs/2607.18498 | The 1985 paper conjectures splay trees are as efficient, to within a constant factor, as any dynamically updated binary search tree tailored to the access sequence. The 2026 paper: “We prove that splay trees are O(log log n · log² log log n)-competitive.” The card states that factor, not a looser “about log log n.” |
+
+## Siegel zeros
+
+| Shown | Source | Quoted support |
+| --- | --- | --- |
+| no Siegel zero. | Granville and Tucker. https://dms.umontreal.ca/~andrew/PDF/abc.pdf | Same Notices file as the abc entry. “In 1995 Granville and Stark proved, assuming the abc-conjecture, that L(s,χ) has no Siegel zeros for all χ (mod q) with q ≡ 3 (mod 4).” |
 
 ## Mutually unbiased bases, all dimensions
 

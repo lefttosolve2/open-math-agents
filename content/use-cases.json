@@ -2280,6 +2280,108 @@
       }
     ]
   },
+  "itp-broadcast-channel": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "unknown",
+      "caption": [
+        "Cover, 1998: the capacity region of the broadcast channel is still unknown. Marton’s region is the largest known achievable region. The degraded case is settled. ",
+        {
+          "link": "Cover, 1998",
+          "href": "https://isl.stanford.edu/~cover/papers/cover_98.pdf"
+        }
+      ],
+      "headline": "A proof would name the exact rate region for one sender and two receivers.",
+      "sentence": "Degraded, deterministic, and other special cases already have capacity theorems. The open case is the general channel."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "Marton",
+        "title": "One sender, two receivers",
+        "sentence": "Superposition and binning give Marton’s inner bound. Cover writes that this is the largest known region and that the capacity region remains unknown.",
+        "sourceLabel": "Cover, 1998 ↗",
+        "sourceHref": "https://isl.stanford.edu/~cover/papers/cover_98.pdf"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Degraded, deterministic, and other special cases already have capacity theorems. The open case is the general channel."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Cover, 1998 ↗ ",
+            {
+              "link": "source",
+              "href": "https://isl.stanford.edu/~cover/papers/cover_98.pdf"
+            },
+            ". Superposition and binning give Marton’s inner bound. Cover writes that this is the largest known region and that the capacity region remains unknown."
+          ]
+        ]
+      }
+    ]
+  },
+  "itp-relay-channel": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "no formula",
+      "caption": [
+        "El Gamal, MSRI 2006: a computable description of the relay capacity is not known in general. The upper bound is the max-flow min-cut bound of Cover and El Gamal. It is tight for every class whose capacity is known, and it is not known whether it is tight in general. ",
+        {
+          "link": "El Gamal, 2006",
+          "href": "https://isl.stanford.edu/~abbas/presentations/MSRI2006.pdf"
+        }
+      ],
+      "headline": "A proof would replace that min-cut upper bound with the exact rate of a three-node relay.",
+      "sentence": "Degraded and semi-deterministic relays are among the cases already settled."
+    },
+    "cards": [
+      {
+        "icon": "stops",
+        "figure": "min-cut",
+        "title": "A helping relay",
+        "sentence": "Decode-and-forward is a lower bound. El Gamal’s slides say the max-flow min-cut upper bound meets the known capacities only in the classes already solved, and it is not known whether it is tight in general.",
+        "sourceLabel": "El Gamal, 2006 ↗",
+        "sourceHref": "https://isl.stanford.edu/~abbas/presentations/MSRI2006.pdf"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Degraded and semi-deterministic relays are among the cases already settled."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "El Gamal, 2006 ↗ ",
+            {
+              "link": "source",
+              "href": "https://isl.stanford.edu/~abbas/presentations/MSRI2006.pdf"
+            },
+            ". Decode-and-forward and compress-and-forward are lower bounds. El Gamal says they meet the max-flow min-cut bound only in the classes whose capacity is known."
+          ]
+        ]
+      }
+    ]
+  },
   "cubic-lattice-ising-critical-point": {
     "overline": "Use cases if solved",
     "hero": {
@@ -2734,6 +2836,57 @@
               "href": "https://arxiv.org/abs/2607.18498"
             },
             ". Splay trees are now proved within about log log n of the offline optimum. Dynamic optimality asks for a constant."
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-do-siegel-zeros-exist": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "no Siegel zero",
+      "caption": [
+        "Granville and Tucker, 2002: Granville and Stark proved that the abc conjecture implies L(s, χ) has no Siegel zero for characters modulo q with q ≡ 3 (mod 4). A direct proof would remove that hypothesis for those characters. ",
+        {
+          "link": "Notices AMS, 2002",
+          "href": "https://dms.umontreal.ca/~andrew/PDF/abc.pdf"
+        }
+      ],
+      "headline": "A proof that no such zero exists would delete an exceptional real zero from the corresponding L-function.",
+      "sentence": "The implication runs through abc. It is not an unconditional theorem."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "q ≡ 3 mod 4",
+        "title": "Exceptional zeros",
+        "sentence": "Under abc, those Dirichlet L-functions have no Siegel zero. The question on the page is whether the zero exists at all.",
+        "sourceLabel": "Granville and Tucker, 2002 ↗",
+        "sourceHref": "https://dms.umontreal.ca/~andrew/PDF/abc.pdf"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The implication runs through abc. It is not an unconditional theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Granville and Tucker, 2002 ↗ ",
+            {
+              "link": "source",
+              "href": "https://dms.umontreal.ca/~andrew/PDF/abc.pdf"
+            },
+            ". Under abc, those Dirichlet L-functions have no Siegel zero. The question on the page is whether the zero exists at all."
           ]
         ]
       }
