@@ -1,0 +1,19 @@
+{
+  "id": "mse4349398-monotone-quotient",
+  "title": "Superadditivity forced by a monotone two-variable quotient",
+  "statement": "Let $f:[0,1]\\to\\mathbb R$ be continuous and strictly increasing, and let $g$ and $h$ be continuous on $[0,1]^2$. Suppose $h(x,y)=g(x,y)/(f(x)-f(y))>0$ for $x\\ne y$, and that $h$ is strictly increasing in its first coordinate and strictly decreasing in its second. Must $g(x,z)>g(x,y)+g(y,z)$ whenever $x>y>z$? Must there be no function $v$ such that $g(x,y)=v(x)-v(y)$?",
+  "why_open": "The source poses both implications as conjectures in a problem on necessary conditions. The comments discuss its formulation and the diagonal condition without proving either implication. The question has no answers.",
+  "references": [
+    "https://math.stackexchange.com/questions/4349398"
+  ],
+  "fields": [
+    "Real Functions",
+    "Order & Lattices",
+    "Analysis"
+  ],
+  "authors": [
+    "High GPA"
+  ],
+  "year": 2022,
+  "proposer": "JJYYY-JJY"
+}
