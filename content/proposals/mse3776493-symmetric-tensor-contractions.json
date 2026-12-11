@@ -1,0 +1,18 @@
+{
+  "id": "mse3776493-symmetric-tensor-contractions",
+  "title": "Do the squared contraction norms of a symmetric real four-tensor decrease?",
+  "statement": "Let $a_{ijkl}$ be a square-summable four-index array of real numbers indexed by the positive integers, invariant under every permutation of its four indices. Group its entries into rows with one free index or with two free indices, respectively, and form the two Gram matrices\n$$B_{ij}=\\sum_{p,q,r}a_{ipqr}a_{jpqr},\\qquad D_{ij,kl}=\\sum_{p,q}a_{ijpq}a_{klpq}.$$\nIs it always true that $\\sum_{i,j}B_{ij}^2\\geq\\sum_{i,j,k,l}D_{ij,kl}^2$? Expanding the squares gives the two eight-index sums in the original conjecture.",
+  "why_open": "The source explicitly conjectures the four-index inequality and discusses equality for rank-one arrays. The original post has no answers, and no previous proof or refutation of its stated inequality was found.",
+  "references": [
+    "https://math.stackexchange.com/questions/3776493"
+  ],
+  "fields": [
+    "Analysis",
+    "Linear Algebra"
+  ],
+  "authors": [
+    "r_faszanatas"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2020
+}
