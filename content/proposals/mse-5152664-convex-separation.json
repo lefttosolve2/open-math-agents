@@ -1,0 +1,18 @@
+{
+  "id": "mse-5152664-convex-separation",
+  "title": "Uniform convex separation for nested norm balls",
+  "statement": "For every $0<\\theta,\\varepsilon<1$, does there exist $R\\ge 1$ with the following property? Let $A,B$ be closed unit balls of two norms on a finite-dimensional real vector space, with $B\\subseteq A$. If a linear functional $f$ has dual norm $1$ for the norm with ball $B$ and dual norm at least $R$ for the norm with ball $A$, is there an $x$ with $\\|x\\|_B=1$, $\\|x\\|_A\\le\\varepsilon$, and $f(x)\\ge\\theta$?",
+  "why_open": "The source poses this uniform separation property after deriving the dual unit ball identity for the intersection of norm balls. The identity alone does not settle the requested bound, and the original discussion contains no resolution of the conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/5152664/convex-separation"
+  ],
+  "fields": [
+    "Functional Analysis",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "jwhite"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
