@@ -1,0 +1,17 @@
+{
+  "id": "mse-5089871",
+  "title": "A convolution limit with a decaying kernel of finite improper integral",
+  "statement": "Suppose that $K(t)\\to0$, $f(t)\\to g$, and $\\int_0^t K(t-s)\\,ds\\to L$ as $t\\to\\infty$. Are these hypotheses enough to conclude $\\int_0^t K(t-s)f(s)\\,ds\\to Lg$?",
+  "why_open": "The original post conjectures a limit substitution and asks what additional hypotheses it needs. The existing answer uses a final-value identity and leaves sufficiency of the stated assumptions unresolved.",
+  "references": [
+    "https://math.stackexchange.com/questions/5089871/asymptotic-behavior-of-a-convolution"
+  ],
+  "fields": [
+    "Analysis"
+  ],
+  "authors": [
+    "Tanner O'Neal"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2025
+}
