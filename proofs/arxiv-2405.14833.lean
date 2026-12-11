@@ -103,10 +103,6 @@ lemma boundary_add (c : V → R) (z w : Finset V → R) (S : Finset V) :
     boundary c (fun T => z T + w T) S = boundary c z S + boundary c w S := by
   simp [boundary, mul_add, Finset.sum_add_distrib]
 
-lemma boundary_sub (c : V → R) (z w : Finset V → R) (S : Finset V) :
-    boundary c (fun T => z T - w T) S = boundary c z S - boundary c w S := by
-  simp [boundary, mul_sub, Finset.sum_sub_distrib]
-
 def pairTerm (c : V → R) (z : Finset V → R) (S : Finset V) (i j : V) : R :=
   if i ∈ S ∨ j ∈ S ∨ i = j then 0 else
     sign S i * c i * sign (insert i S) j * c j * z (insert j (insert i S))
@@ -759,19 +755,6 @@ structure Sequence (f : Map D E) (g : Map E F) : Prop where
     ∃ a ∈ D.level i, f.map a = b
   surjective : ∀ {i : ℤ} {c : C}, c ∈ F.level i → ∃ b ∈ E.level i, g.map b = c
 
-lemma lifts_of_lifts_mod_boundaries (g : Map E F) (i : ℤ)
-    (hs : ∀ c ∈ F.level (i+1), ∃ b ∈ E.level (i+1), g.map b = c)
-    (hl : ∀ c ∈ F.level i, F.delta c = 0 →
-      ∃ b ∈ E.level i, E.delta b = 0 ∧ F.Fills i (c - g.map b)) :
-    Lifts g i := by
-  intro c hc hdc
-  obtain ⟨b,hb,hdb,y,hy,hey⟩ := hl c hc hdc
-  obtain ⟨x,hx,hex⟩ := hs y hy
-  have hdx : E.delta x ∈ E.level i := by simpa using E.degree hx
-  refine ⟨b+E.delta x, (E.level _).add_mem hb hdx, by simp [hdb,E.square], ?_⟩
-  rw [map_add, g.comm, hex, hey]
-  abel
-
 theorem lifts_imply_injective {f : Map D E} {g : Map E F} (h : Sequence f g)
     (i : ℤ) (hl : Lifts g (i+1)) : ReflectsBoundary f i := by
   rintro a ha hda ⟨x,hx,hex⟩
@@ -795,23 +778,6 @@ theorem exact_middle {f : Map D E} {g : Map E F} (h : Sequence f g)
   obtain ⟨y,hy,hey⟩ := hd a ha hda
   refine ⟨f.map y+s,(E.level _).add_mem (f.degree hy) hs,?_⟩
   rw [map_add,← f.comm,hey,hea,sub_add_cancel]
-
-theorem lifts_of_exact_left {f : Map D E} {g : Map E F} (h : Sequence f g)
-    (i : ℤ) (hd : D.ExactAt (i-1)) : Lifts g i := by
-  intro c hc hdc
-  obtain ⟨x,hx,hex⟩ := h.surjective hc
-  obtain ⟨a,ha,hea⟩ := h.middle (E.degree hx) (by rw [g.comm,hex,hdc])
-  have hda : D.delta a = 0 := h.injective (by rw [f.comm,hea,E.square,map_zero])
-  obtain ⟨y,hy,hey⟩ := hd a ha hda
-  have hy' : y ∈ D.level i := by simpa using hy
-  refine ⟨x-f.map y,(E.level _).sub_mem hx (f.degree hy'),?_,?_⟩
-  · rw [map_sub,← f.comm,hey,hea,sub_self]
-  · rw [map_sub,hex,h.composite,sub_zero]
-
-theorem exact_left_of_injective (f : Map D E) (i : ℤ)
-    (hi : ReflectsBoundary f i) (he : E.ExactAt i) : D.ExactAt i := by
-  intro a ha hda
-  exact hi a ha hda (he _ (f.degree ha) (by rw [← f.comm,hda,map_zero]))
 
 end LaClairStrandExact
 
@@ -861,10 +827,6 @@ noncomputable def koszulGrading (P : Pieces R) (w : V → ℤ) (c : V → R)
   delta := (diff c).toAddMonoidHom
   degree := chain_diff hc
   square := diff_square c
-
-lemma exactAt_koszul (P : Pieces R) (w : V → ℤ) (c : V → R)
-    (hc : ∀ v, c v ∈ P.part (w v)) (d i : ℤ) :
-    (koszulGrading P w c hc d).ExactAt i ↔ ExactIn P w c d i := Iff.rfl
 
 end LaClairPower
 
@@ -1840,17 +1802,6 @@ lemma read_wrong_degree {D : Faces V} {q : ℕ} {d i : ℤ} {z : Cube V (RingOf 
     rw [residue_degree h] at hh
     exact ha (sub_left_inj.mp hh)
   · simp [read,h]
-
-lemma chain_sum {P : Pieces K} {w : V → ℤ} {d i : ℤ} {L : Type*}
-    (s : Finset L) (z : L → Cube V K) (hz : ∀ l ∈ s, Chain P w d i (z l)) :
-    Chain P w d i (∑ l ∈ s,z l) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using chain_zero P w d i
-  | insert l s hl ih =>
-    rw [Finset.sum_insert hl]
-    exact chain_add (hz l (Finset.mem_insert_self _ _))
-      (ih (fun j hj => hz j (Finset.mem_insert_of_mem hj)))
 
 theorem exact_iff_fine (D : Faces V) (q : ℕ) (d i : ℤ) :
     ExactIn (quotientPieces V K (ideal D K)) (fun _ => (q : ℤ))
@@ -3646,9 +3597,6 @@ lemma embed_injective (J : Ideal (P0 V K)) (w : V → ℕ) : Function.Injective 
 noncomputable def specialize (h : WeightedInitial J D w) : FamilyRing J w →+* RingOf D K :=
   Ideal.Quotient.lift _ (specialEval D) (fun p hp => kernel_le h hp)
 
-lemma specialize_mk (h : WeightedInitial J D w) (f : PT V K) :
-    specialize h (familyMk J w f) = specialEval D f := rfl
-
 noncomputable def familyPart (J : Ideal (P0 V K)) (w : V → ℕ) (d : ℤ) :
     AddSubgroup (FamilyRing J w) where
   carrier := {a | ∀ s, (embed J w a).coeff s ∈ (quotientPieces V K J).part d}
@@ -4128,121 +4076,7 @@ namespace BoundedTokenTransport
 open scoped BigOperators
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-def excess (k l : V → ℕ) : ℕ := ∑ i, (k i - l i)
-
-def move (k : V → ℕ) (u v : V) (i : V) : ℕ :=
-  if i = u then k u - 1 else if i = v then k v + 1 else k i
-
-def Step (a : V → ℕ) (k q : V → ℕ) : Prop :=
-  ∃ u v, u ≠ v ∧ 0 < k u ∧ k v < a v ∧ q = move k u v
-
-lemma sum_two (f : V → ℕ) (u v : V) (hne : u ≠ v) :
-    (∑ i, f i) = f u + f v + ∑ i ∈ (Finset.univ.erase u).erase v, f i := by
-  have hu := Finset.add_sum_erase Finset.univ f (Finset.mem_univ u)
-  have hv := Finset.add_sum_erase (Finset.univ.erase u) f
-    (show v ∈ Finset.univ.erase u by simp [hne.symm])
-  calc
-    _ = f u + ∑ i ∈ Finset.univ.erase u, f i := hu.symm
-    _ = f u + (f v + ∑ i ∈ (Finset.univ.erase u).erase v, f i) := by rw [hv]
-    _ = _ := by omega
-
-lemma sum_change_two (f g : V → ℕ) (u v : V) (hne : u ≠ v)
-    (hoff : ∀ i, i ≠ u → i ≠ v → f i = g i) :
-    (∑ i, f i) + g u + g v = (∑ i, g i) + f u + f v := by
-  have he : (∑ i ∈ (Finset.univ.erase u).erase v, f i) =
-      ∑ i ∈ (Finset.univ.erase u).erase v, g i := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    exact hoff i (Finset.mem_erase.mp (Finset.mem_erase.mp hi).2).1
-      (Finset.mem_erase.mp hi).1
-  rw [sum_two f u v hne, sum_two g u v hne, he]
-  omega
-
-lemma move_sum (k : V → ℕ) (u v : V) (hne : u ≠ v) (hu : 0 < k u) :
-    (∑ i, move k u v i) = ∑ i, k i := by
-  have h := sum_change_two (move k u v) k u v hne
-    (by intro i hiu hiv; simp [move, hiu, hiv])
-  have hmu : move k u v u = k u - 1 := by simp [move]
-  have hmv : move k u v v = k v + 1 := by simp [move, hne.symm]
-  rw [hmu, hmv] at h
-  omega
-
-lemma move_excess (k l : V → ℕ) (u v : V) (hne : u ≠ v)
-    (hu : l u < k u) (hv : k v < l v) :
-    excess (move k u v) l + 1 = excess k l := by
-  have h := sum_change_two (fun i => move k u v i - l i)
-    (fun i => k i - l i) u v hne
-    (by intro i hiu hiv; simp [move, hiu, hiv])
-  change excess (move k u v) l + (k u - l u) + (k v - l v) =
-    excess k l + (move k u v u - l u) + (move k u v v - l v) at h
-  have hmu : move k u v u = k u - 1 := by simp [move]
-  have hmv : move k u v v = k v + 1 := by simp [move, hne.symm]
-  rw [hmu, hmv] at h
-  omega
-
-lemma move_bounded (a k : V → ℕ) (u v : V) (hne : u ≠ v)
-    (hk : ∀ i, k i ≤ a i) (hv : k v < a v) :
-    ∀ i, move k u v i ≤ a i := by
-  intro i
-  by_cases hiu : i = u
-  · subst i
-    simpa [move] using (Nat.sub_le (k u) 1).trans (hk u)
-  · by_cases hiv : i = v
-    · subst i
-      simpa [move, hne.symm] using Nat.succ_le_of_lt hv
-    · simpa only [move, if_neg hiu, if_neg hiv] using hk i
-
-theorem connected_allocations (a k l : V → ℕ)
-    (hk : ∀ i, k i ≤ a i) (hl : ∀ i, l i ≤ a i)
-    (hsum : (∑ i, k i) = ∑ i, l i) :
-    Relation.ReflTransGen (Step a) k l := by
-  classical
-  have go : ∀ d : ℕ, ∀ q : V → ℕ, excess q l = d →
-      (∀ i, q i ≤ a i) → (∑ i, q i) = (∑ i, l i) →
-      Relation.ReflTransGen (Step a) q l := by
-    intro d
-    induction d using Nat.strong_induction_on with
-    | h d ih =>
-      intro q hd hq hs
-      by_cases hz : d = 0
-      · have hle : ∀ i, q i ≤ l i := by
-          intro i
-          have hh : q i - l i ≤ excess q l :=
-            by simpa only [excess] using
-              (Finset.single_le_sum (fun j _ => Nat.zero_le (q j - l j)) (Finset.mem_univ i))
-          omega
-        have he := (Finset.sum_eq_sum_iff_of_le (fun i _ => hle i)).mp hs
-        have hfun : q = l := funext fun i => he i (Finset.mem_univ i)
-        rw [hfun]
-      · have hex : ∃ u, l u < q u := by
-          by_contra hn
-          push Not at hn
-          have he : excess q l = 0 := by
-            unfold excess
-            apply Finset.sum_eq_zero
-            intro i hi
-            exact Nat.sub_eq_zero_of_le (hn i)
-          omega
-        obtain ⟨u, hu⟩ := hex
-        have hexv : ∃ v, q v < l v := by
-          by_contra hn
-          push Not at hn
-          have hh := Finset.sum_lt_sum (fun i _ => hn i)
-            (show ∃ i ∈ (Finset.univ : Finset V), l i < q i from ⟨u, Finset.mem_univ u, hu⟩)
-          omega
-        obtain ⟨v, hv⟩ := hexv
-        have hne : u ≠ v := by intro he; subst v; omega
-        have hpos : 0 < q u := by omega
-        have hcap : q v < a v := hv.trans_le (hl v)
-        have hdec := move_excess q l u v hne hu hv
-        have hlt : excess (move q u v) l < d := by omega
-        have hrec := ih _ hlt (move q u v) rfl
-          (move_bounded a q u v hne hq hcap) ((move_sum q u v hne hpos).trans hs)
-        exact (Relation.ReflTransGen.single ⟨u, v, hne, hpos, hcap, rfl⟩).trans hrec
-  exact go (excess k l) k rfl hk hsum
-
 end BoundedTokenTransport
-
 
 /- Own auxiliary for the component-count model of the binomial quotient.
    It is not a solution of the regularity conjecture.
@@ -4259,39 +4093,8 @@ def ChainTo (G : SimpleGraph V) : V → List V → V → Prop
 def weight (x y : V → R) (choice : V → Bool) (middle : List V) : R :=
   (middle.map (fun w => if choice w then x w else y w)).prod
 
-theorem path_minor_mem (G : SimpleGraph V) (x y : V → R) (J : Ideal R)
-    (hJ : ∀ u v, G.Adj u v → minor x y u v ∈ J)
-    (choice : V → Bool) (middle : List V) (u v : V)
-    (hpath : ChainTo G u middle v) :
-    weight x y choice middle * minor x y u v ∈ J := by
-  induction middle generalizing u with
-  | nil => simpa [weight] using hJ u v hpath
-  | cons w rest ih =>
-    obtain ⟨huw, hrest⟩ := hpath
-    have htail := ih w hrest
-    have hedge := hJ u w huw
-    cases hc : choice w
-    · have hh : y u * (weight x y choice rest * minor x y w v) +
-          (weight x y choice rest * y v) * minor x y u w ∈ J :=
-        J.add_mem (J.mul_mem_left _ htail) (J.mul_mem_left _ hedge)
-      convert hh using 1 <;> simp only [weight, List.map_cons, List.prod_cons, hc] <;>
-        simp only [Bool.false_eq_true, ↓reduceIte, minor] <;> ring
-    · have hh : x u * (weight x y choice rest * minor x y w v) +
-          (weight x y choice rest * x v) * minor x y u w ∈ J :=
-        J.add_mem (J.mul_mem_left _ htail) (J.mul_mem_left _ hedge)
-      convert hh using 1 <;> simp only [weight, List.map_cons, List.prod_cons, hc] <;>
-        simp only [↓reduceIte, minor] <;> ring
-
 def edgeIdeal (G : SimpleGraph V) (x y : V → R) : Ideal R :=
   Ideal.span {f | ∃ u v, G.Adj u v ∧ f = minor x y u v}
-
-theorem path_minor_span (G : SimpleGraph V) (x y : V → R)
-    (choice : V → Bool) (middle : List V) (u v : V)
-    (hpath : ChainTo G u middle v) :
-    weight x y choice middle * minor x y u v ∈ edgeIdeal G x y := by
-  apply path_minor_mem G x y (edgeIdeal G x y) _ choice middle u v hpath
-  intro a b hab
-  exact Ideal.subset_span ⟨a, b, hab, rfl⟩
 
 end LaClairPath
 
@@ -4303,128 +4106,7 @@ variable {V R : Type*} [Fintype V] [DecidableEq V] [CommRing R]
 def allocation (x y : V → R) (a k : V → ℕ) : R :=
   ∏ i, (x i ^ k i * y i ^ (a i - k i))
 
-def residueTerm (x y : V → R) (a k : V → ℕ) (u v i : V) : R :=
-  x i ^ (k i - if i = u then 1 else 0) *
-    y i ^ ((a i - k i) - if i = v then 1 else 0)
-
-def residue (x y : V → R) (a k : V → ℕ) (u v : V) : R :=
-  ∏ i, residueTerm x y a k u v i
-
-lemma peel_product (f r : V → R) (u v : V) (c d : R)
-    (h : ∀ i, f i = (if i = u then c else 1) *
-      (if i = v then d else 1) * r i) :
-    (∏ i, f i) = c * d * ∏ i, r i := by
-  calc
-    _ = ∏ i, ((if i = u then c else 1) * (if i = v then d else 1) * r i) :=
-      Finset.prod_congr rfl (fun i _ => h i)
-    _ = _ := by
-      rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib]
-      simp
-
-lemma allocation_peel (x y : V → R) (a k : V → ℕ) (u v : V)
-    (hne : u ≠ v) (hu : 0 < k u) (hv : k v < a v) :
-    allocation x y a k = x u * y v * residue x y a k u v := by
-  apply peel_product (fun i => x i ^ k i * y i ^ (a i - k i))
-    (residueTerm x y a k u v) u v (x u) (y v)
-  intro i
-  by_cases hiu : i = u
-  · subst i
-    have hp : x u ^ k u = x u * x u ^ (k u - 1) := by
-      rw [← pow_succ']
-      congr 1
-      omega
-    simp [residueTerm, hne, hp, mul_assoc]
-  · by_cases hiv : i = v
-    · subst i
-      have hp : y v ^ (a v - k v) = y v * y v ^ (a v - k v - 1) := by
-        rw [← pow_succ']
-        congr 1
-        omega
-      simp [residueTerm, hne.symm, hp, mul_assoc, mul_left_comm, mul_comm]
-    · simp [residueTerm, hiu, hiv]
-
-lemma move_allocation_peel (x y : V → R) (a k : V → ℕ) (u v : V)
-    (hne : u ≠ v) (hk : ∀ i, k i ≤ a i) (hu : 0 < k u) (hv : k v < a v) :
-    allocation x y a (BoundedTokenTransport.move k u v) =
-      y u * x v * residue x y a k u v := by
-  apply peel_product
-    (fun i => x i ^ BoundedTokenTransport.move k u v i *
-      y i ^ (a i - BoundedTokenTransport.move k u v i))
-    (residueTerm x y a k u v) u v (y u) (x v)
-  intro i
-  by_cases hiu : i = u
-  · subst i
-    have he : a u - (k u - 1) = (a u - k u) + 1 := by have h := hk u; omega
-    simp [BoundedTokenTransport.move, residueTerm, hne, he, pow_succ,
-      mul_assoc, mul_left_comm, mul_comm]
-  · by_cases hiv : i = v
-    · subst i
-      have he : a v - (k v + 1) = (a v - k v) - 1 := by omega
-      simp [BoundedTokenTransport.move, residueTerm, hne.symm, he, pow_succ,
-        mul_assoc, mul_left_comm, mul_comm]
-    · simp [BoundedTokenTransport.move, residueTerm, hiu, hiv]
-
-theorem allocation_move_difference (x y : V → R) (a k : V → ℕ) (u v : V)
-    (hne : u ≠ v) (hk : ∀ i, k i ≤ a i) (hu : 0 < k u) (hv : k v < a v) :
-    allocation x y a k - allocation x y a (BoundedTokenTransport.move k u v) =
-      LaClairPath.minor x y u v * residue x y a k u v := by
-  rw [allocation_peel x y a k u v hne hu hv,
-    move_allocation_peel x y a k u v hne hk hu hv]
-  unfold LaClairPath.minor
-  ring
-
-
 def choice (k : V → ℕ) (i : V) : Bool := decide (0 < k i)
-
-theorem path_weight_dvd_residue (x y : V → R) (a k : V → ℕ) (u v : V)
-    (middle : List V) (hn : middle.Nodup) (hu : u ∉ middle) (hv : v ∉ middle)
-    (ha : ∀ i ∈ middle, 0 < a i) :
-    LaClairPath.weight x y (choice k) middle ∣ residue x y a k u v := by
-  let f : V → R := fun i => if choice k i then x i else y i
-  have hlocal : ∀ i ∈ middle.toFinset, f i ∣ residueTerm x y a k u v i := by
-    intro i hi
-    have him : i ∈ middle := List.mem_toFinset.mp hi
-    have hiu : i ≠ u := by intro h; subst i; exact hu him
-    have hiv : i ≠ v := by intro h; subst i; exact hv him
-    simp only [residueTerm, if_neg hiu, if_neg hiv, Nat.sub_zero]
-    by_cases hk : 0 < k i
-    · have hp : x i ^ k i = x i * x i ^ (k i - 1) := by
-        rw [← pow_succ']
-        congr 1
-        omega
-      refine ⟨x i ^ (k i - 1) * y i ^ (a i - k i), ?_⟩
-      simp [f, choice, hk, hp, mul_assoc]
-    · have hz : k i = 0 := by omega
-      have hp : y i ^ a i = y i * y i ^ (a i - 1) := by
-        rw [← pow_succ']
-        congr 1
-        have hpos := ha i him
-        omega
-      refine ⟨y i ^ (a i - 1), ?_⟩
-      simp [f, choice, hk, hz, hp]
-  have hprod := Finset.prod_dvd_prod_of_dvd f (residueTerm x y a k u v) hlocal
-  have hall : (∏ i ∈ middle.toFinset, residueTerm x y a k u v i) ∣
-      residue x y a k u v := by
-    refine ⟨∏ i ∈ middle.toFinsetᶜ, residueTerm x y a k u v i, ?_⟩
-    exact (Finset.prod_mul_prod_compl middle.toFinset (residueTerm x y a k u v)).symm
-  change (middle.map f).prod ∣ residue x y a k u v
-  rw [← List.prod_toFinset f hn]
-  exact hprod.trans hall
-
-theorem allocation_move_mem (G : SimpleGraph V) (x y : V → R) (J : Ideal R)
-    (hJ : ∀ i j, G.Adj i j → LaClairPath.minor x y i j ∈ J)
-    (a k : V → ℕ) (u v : V) (hne : u ≠ v) (hk : ∀ i, k i ≤ a i)
-    (hu : 0 < k u) (hv : k v < a v)
-    (middle : List V) (hpath : LaClairPath.ChainTo G u middle v)
-    (hn : middle.Nodup) (hum : u ∉ middle) (hvm : v ∉ middle)
-    (ha : ∀ i ∈ middle, 0 < a i) :
-    allocation x y a k - allocation x y a (BoundedTokenTransport.move k u v) ∈ J := by
-  have hdvd := path_weight_dvd_residue x y a k u v middle hn hum hvm ha
-  obtain ⟨factor, hfactor⟩ := hdvd
-  have hp := LaClairPath.path_minor_mem G x y J hJ (choice k) middle u v hpath
-  have hm := J.mul_mem_left factor hp
-  rw [allocation_move_difference x y a k u v hne hk hu hv, hfactor]
-  convert hm using 1 <;> ring
 
 end LaClairMonomial
 
@@ -4432,34 +4114,6 @@ namespace LaClairMonomial
 
 open scoped BigOperators
 variable {V R : Type*} [Fintype V] [DecidableEq V] [CommRing R]
-
-theorem allocation_sub_mem_of_paths (G : SimpleGraph V) (x y : V → R) (J : Ideal R)
-    (hJ : ∀ i j, G.Adj i j → LaClairPath.minor x y i j ∈ J)
-    (a k l : V → ℕ)
-    (hpaths : ∀ u v, u ≠ v → ∃ middle : List V,
-      LaClairPath.ChainTo G u middle v ∧ middle.Nodup ∧
-        u ∉ middle ∧ v ∉ middle ∧ ∀ i ∈ middle, 0 < a i)
-    (hk : ∀ i, k i ≤ a i) (hl : ∀ i, l i ≤ a i)
-    (hsum : (∑ i, k i) = ∑ i, l i) :
-    allocation x y a k - allocation x y a l ∈ J := by
-  have ht := BoundedTokenTransport.connected_allocations a k l hk hl hsum
-  have hclosed : ∀ q : V → ℕ,
-      Relation.ReflTransGen (BoundedTokenTransport.Step a) k q →
-      (∀ i, q i ≤ a i) ∧ allocation x y a k - allocation x y a q ∈ J := by
-    intro q hq
-    induction hq with
-    | refl =>
-        refine ⟨hk, ?_⟩
-        simp
-    | @tail q r htr hstep ih =>
-        rcases hstep with ⟨u, v, hne, hpos, hcap, rfl⟩
-        obtain ⟨middle, hpath, hn, hum, hvm, ha⟩ := hpaths u v hne
-        refine ⟨BoundedTokenTransport.move_bounded a q u v hne ih.1 hcap, ?_⟩
-        have hm := J.add_mem ih.2
-          (allocation_move_mem G x y J hJ a q u v hne ih.1 hpos hcap
-            middle hpath hn hum hvm ha)
-        convert hm using 1 <;> ring
-  exact (hclosed l ht).2
 
 end LaClairMonomial
 
@@ -4479,43 +4133,6 @@ lemma chain_after_edge (G : SimpleGraph V) {w v : V} (p : G.Walk w v) :
       intro u hu
       rw [Walk.support_cons, List.dropLast_cons_of_ne_nil p.support_ne_nil]
       exact ⟨hu, ih w h⟩
-
-lemma active_clean_chain (G : SimpleGraph V) (hG : G.Preconnected)
-    (a : V → ℕ) (ha : ∀ i, 0 < a i) (u v : V) (hne : u ≠ v) :
-    ∃ middle : List V, LaClairPath.ChainTo G u middle v ∧ middle.Nodup ∧
-      u ∉ middle ∧ v ∉ middle ∧ ∀ i ∈ middle, 0 < a i := by
-  classical
-  obtain ⟨p⟩ := hG u v
-  let q : G.Walk u v := p.toPath.val
-  have hq : q.IsPath := p.toPath.property
-  obtain ⟨w, huw, t, hqt⟩ := Walk.exists_eq_cons_of_ne hne q
-  have hq' : (Walk.cons huw t).IsPath := hqt ▸ hq
-  have ht : t.IsPath := (Walk.cons_isPath_iff huw t).mp hq' |>.1
-  have huout : u ∉ t.support := (Walk.cons_isPath_iff huw t).mp hq' |>.2
-  have hs : (t.support.dropLast ++ [v]).Nodup := by
-    rw [Walk.dropLast_support_concat]
-    exact ht.support_nodup
-  have hparts := List.nodup_append.mp hs
-  have hsub : t.support.dropLast ⊆ t.support := by
-    intro i hi
-    have hmem : i ∈ t.support.dropLast ++ [v] := List.mem_append.mpr (Or.inl hi)
-    simpa only [Walk.dropLast_support_concat] using hmem
-  refine ⟨t.support.dropLast, chain_after_edge G t u huw, hparts.1, ?_, ?_, ?_⟩
-  · exact fun h => huout (hsub h)
-  · intro hv
-    exact hparts.2.2 v hv v (by simp) rfl
-  · intro i hi
-    exact ha i
-
-theorem allocation_sub_mem_of_preconnected (G : SimpleGraph V) (hG : G.Preconnected)
-    (x y : V → R) (J : Ideal R)
-    (hJ : ∀ i j, G.Adj i j → LaClairPath.minor x y i j ∈ J)
-    (a k l : V → ℕ) (ha : ∀ i, 0 < a i)
-    (hk : ∀ i, k i ≤ a i) (hl : ∀ i, l i ≤ a i)
-    (hsum : (∑ i, k i) = ∑ i, l i) :
-    allocation x y a k - allocation x y a l ∈ J := by
-  exact allocation_sub_mem_of_paths G x y J hJ a k l
-    (active_clean_chain G hG a ha) hk hl hsum
 
 end LaClairMonomial
 
@@ -4545,50 +4162,12 @@ noncomputable def coalesce : P K n →+* Polynomial K :=
     coalesce (MvPolynomial.C c : P K n) = Polynomial.C c := by
   simp [coalesce]
 
-lemma edgeIdeal_le_ker (G : SimpleGraph (Fin n)) :
-    LaClairPath.edgeIdeal G (x : Fin n → P K n) y ≤ RingHom.ker coalesce := by
-  apply Ideal.span_le.mpr
-  rintro f ⟨u, v, huv, rfl⟩
-  change coalesce (LaClairPath.minor x y u v : P K n) = 0
-  simp [LaClairPath.minor]
-
-lemma coalesce_eq_zero_of_mem (G : SimpleGraph (Fin n)) (f : P K n)
-    (hf : f ∈ LaClairPath.edgeIdeal G x y) : coalesce f = 0 :=
-  edgeIdeal_le_ker G hf
-
 @[simp] lemma coalesce_allocation (a k : Fin n → ℕ) :
     coalesce (LaClairMonomial.allocation (x : Fin n → P K n) y a k) =
       Polynomial.X ^ (∑ i, k i) := by
   simp only [LaClairMonomial.allocation, map_prod, map_mul, map_pow,
     coalesce_x, coalesce_y, one_pow, mul_one]
   exact Finset.prod_pow_eq_pow_sum _ _ _
-
-theorem allocation_linear_independence {I : Type*} [DecidableEq I]
-    (G : SimpleGraph (Fin n)) (a : Fin n → ℕ)
-    (s : Finset I) (k : I → Fin n → ℕ) (c : I → K)
-    (hinj : Set.InjOn (fun j => ∑ i, k j i) (↑s : Set I))
-    (hmem : (∑ j ∈ s, MvPolynomial.C (c j) *
-      LaClairMonomial.allocation (x : Fin n → P K n) y a (k j)) ∈
-        LaClairPath.edgeIdeal G x y) :
-    ∀ j ∈ s, c j = 0 := by
-  classical
-  have he := coalesce_eq_zero_of_mem G _ hmem
-  simp only [map_sum, map_mul, coalesce_C, coalesce_allocation] at he
-  intro j hj
-  have hc := congrArg (fun p : Polynomial K => p.coeff (∑ i, k j i)) he
-  simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
-    Polynomial.coeff_X_pow, Polynomial.coeff_zero] at hc
-  have hs : (∑ b ∈ s, c b * if (∑ i, k j i) = ∑ i, k b i then 1 else 0) = c j := by
-    calc
-      _ = c j * (if (∑ i, k j i) = ∑ i, k j i then 1 else 0) := by
-        apply Finset.sum_eq_single_of_mem j hj
-        intro b hb hbj
-        have hn : (∑ i, k j i) ≠ ∑ i, k b i := by
-          intro h
-          exact hbj (hinj hj hb h).symm
-        simp [hn]
-      _ = c j := by simp
-  simpa only [hs] using hc
 
 end LaClairPolynomial
 
@@ -4600,121 +4179,12 @@ variable {V C : Type*} [Fintype V] [DecidableEq V] [DecidableEq C]
 def fibreSum (c : V → C) (k : V → ℕ) (t : C) : ℕ :=
   ∑ i ∈ Finset.univ.filter (fun i => c i = t), k i
 
-def FibreStep (a : V → ℕ) (c : V → C) (k q : V → ℕ) : Prop :=
-  ∃ u v, u ≠ v ∧ c u = c v ∧ 0 < k u ∧ k v < a v ∧ q = move k u v
-
-lemma fibreSum_move (c : V → C) (k : V → ℕ) (u v : V)
-    (hne : u ≠ v) (hc : c u = c v) (hu : 0 < k u) (t : C) :
-    fibreSum c (move k u v) t = fibreSum c k t := by
-  classical
-  unfold fibreSum
-  simp only [Finset.sum_filter]
-  have h := sum_change_two
-    (fun i => if c i = t then move k u v i else 0)
-    (fun i => if c i = t then k i else 0) u v hne
-    (by intro i hiu hiv; simp [move, hiu, hiv])
-  by_cases hb : c u = t
-  · have hb' : c v = t := hc.symm.trans hb
-    have hmu : move k u v u = k u - 1 := by simp [move]
-    have hmv : move k u v v = k v + 1 := by simp [move, hne.symm]
-    simp only [hb, hb', if_true, hmu, hmv] at h
-    omega
-  · have hb' : c v ≠ t := by intro hvt; exact hb (hc.trans hvt)
-    simp only [hb, hb', if_false, add_zero] at h
-    exact h
-
-theorem connected_fibre_allocations (a k l : V → ℕ) (c : V → C)
-    (hk : ∀ i, k i ≤ a i) (hl : ∀ i, l i ≤ a i)
-    (hsum : ∀ t, fibreSum c k t = fibreSum c l t) :
-    Relation.ReflTransGen (FibreStep a c) k l := by
-  classical
-  have go : ∀ d : ℕ, ∀ q : V → ℕ, excess q l = d →
-      (∀ i, q i ≤ a i) → (∀ t, fibreSum c q t = fibreSum c l t) →
-      Relation.ReflTransGen (FibreStep a c) q l := by
-    intro d
-    induction d using Nat.strong_induction_on with
-    | h d ih =>
-      intro q hd hq hs
-      by_cases hz : d = 0
-      · have hle : ∀ i, q i ≤ l i := by
-          intro i
-          have hh : q i - l i ≤ excess q l :=
-            by simpa only [excess] using
-              (Finset.single_le_sum (fun j _ => Nat.zero_le (q j - l j)) (Finset.mem_univ i))
-          omega
-        have hfun : q = l := by
-          funext i
-          have he := (Finset.sum_eq_sum_iff_of_le
-            (fun j (_ : j ∈ Finset.univ.filter (fun v => c v = c i)) => hle j)).mp (hs (c i))
-          exact he i (by simp)
-        rw [hfun]
-      · have hex : ∃ u, l u < q u := by
-          by_contra hn
-          push Not at hn
-          have he : excess q l = 0 := by
-            unfold excess
-            apply Finset.sum_eq_zero
-            intro i hi
-            exact Nat.sub_eq_zero_of_le (hn i)
-          omega
-        obtain ⟨u, hu⟩ := hex
-        have hexv : ∃ v, c v = c u ∧ q v < l v := by
-          by_contra hn
-          push Not at hn
-          have hh := Finset.sum_lt_sum
-            (fun i (hi : i ∈ Finset.univ.filter (fun v => c v = c u)) =>
-              hn i (Finset.mem_filter.mp hi).2)
-            (show ∃ i ∈ Finset.univ.filter (fun v => c v = c u), l i < q i from
-              ⟨u, by simp, hu⟩)
-          have he := hs (c u)
-          unfold fibreSum at he
-          omega
-        obtain ⟨v, hcv, hv⟩ := hexv
-        have hne : u ≠ v := by intro he; subst v; omega
-        have hpos : 0 < q u := by omega
-        have hcap : q v < a v := hv.trans_le (hl v)
-        have hdec := move_excess q l u v hne hu hv
-        have hlt : excess (move q u v) l < d := by omega
-        have hrec := ih _ hlt (move q u v) rfl
-          (move_bounded a q u v hne hq hcap)
-          (fun t => (fibreSum_move c q u v hne hcv.symm hpos t).trans (hs t))
-        exact (Relation.ReflTransGen.single ⟨u, v, hne, hcv.symm, hpos, hcap, rfl⟩).trans hrec
-  exact go (excess k l) k rfl hk hsum
-
 end BoundedTokenTransport
 
 namespace LaClairMonomial
 
 open scoped BigOperators
 variable {V C R : Type*} [Fintype V] [DecidableEq V] [DecidableEq C] [CommRing R]
-
-theorem allocation_sub_mem_of_fibre_paths
-    (G : SimpleGraph V) (x y : V → R) (J : Ideal R)
-    (hJ : ∀ i j, G.Adj i j → LaClairPath.minor x y i j ∈ J)
-    (a k l : V → ℕ) (c : V → C)
-    (hpaths : ∀ u v, u ≠ v → c u = c v → 0 < a u → 0 < a v →
-      ∃ middle : List V, LaClairPath.ChainTo G u middle v ∧ middle.Nodup ∧
-        u ∉ middle ∧ v ∉ middle ∧ ∀ i ∈ middle, 0 < a i)
-    (hk : ∀ i, k i ≤ a i) (hl : ∀ i, l i ≤ a i)
-    (hsum : ∀ t, BoundedTokenTransport.fibreSum c k t =
-      BoundedTokenTransport.fibreSum c l t) :
-    allocation x y a k - allocation x y a l ∈ J := by
-  have ht := BoundedTokenTransport.connected_fibre_allocations a k l c hk hl hsum
-  have hclosed : ∀ q, Relation.ReflTransGen (BoundedTokenTransport.FibreStep a c) k q →
-      (∀ i, q i ≤ a i) ∧ allocation x y a k - allocation x y a q ∈ J := by
-    intro q hq
-    induction hq with
-    | refl => exact ⟨hk, by simp⟩
-    | @tail q r htr hstep ih =>
-        rcases hstep with ⟨u, v, hne, hc, hpos, hcap, rfl⟩
-        obtain ⟨middle, hpath, hn, hum, hvm, ha⟩ := hpaths u v hne hc
-          (hpos.trans_le (ih.1 u)) (Nat.zero_le (q v) |>.trans_lt hcap)
-        refine ⟨BoundedTokenTransport.move_bounded a q u v hne ih.1 hcap, ?_⟩
-        have hm := J.add_mem ih.2
-          (allocation_move_mem G x y J hJ a q u v hne ih.1 hpos hcap
-            middle hpath hn hum hvm ha)
-        convert hm using 1 <;> ring
-  exact (hclosed l ht).2
 
 end LaClairMonomial
 
@@ -4919,17 +4389,6 @@ lemma activeLabel_clean_chain (G : SimpleGraph V) (a : V → ℕ)
     obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hi
     exact w.property
 
-theorem allocation_sub_mem_of_component_counts {R : Type*} [CommRing R]
-    (G : SimpleGraph V) (x y : V → R) (a k l : V → ℕ)
-    (hk : ∀ i, k i ≤ a i) (hl : ∀ i, l i ≤ a i)
-    (hsum : ∀ t, BoundedTokenTransport.fibreSum (activeLabel G a) k t =
-      BoundedTokenTransport.fibreSum (activeLabel G a) l t) :
-    allocation x y a k - allocation x y a l ∈ LaClairPath.edgeIdeal G x y := by
-  classical
-  exact allocation_sub_mem_of_fibre_paths G x y (LaClairPath.edgeIdeal G x y)
-    (by intro i j hij; exact Ideal.subset_span ⟨i, j, hij, rfl⟩)
-    a k l (activeLabel G a) (activeLabel_clean_chain G a) hk hl hsum
-
 end LaClairMonomial
 
 namespace LaClairFiniteFibre
@@ -4937,80 +4396,12 @@ namespace LaClairFiniteFibre
 open scoped BigOperators
 variable {I E R : Type*} [DecidableEq I] [DecidableEq E] [CommRing R]
 
-theorem sum_mem_of_fibre_zero (s : Finset I) (label : I → E) (f b : I → R)
-    (J : Ideal R)
-    (hsame : ∀ i ∈ s, ∀ j ∈ s, label i = label j → f i - f j ∈ J)
-    (hzero : ∀ e, (∑ i ∈ s.filter (fun i => label i = e), b i) = 0) :
-    (∑ i ∈ s, b i * f i) ∈ J := by
-  classical
-  rw [← Finset.sum_fiberwise_of_maps_to
-    (show ∀ i ∈ s, label i ∈ s.image label from fun i hi => Finset.mem_image_of_mem label hi)
-    (fun i => b i * f i)]
-  apply J.sum_mem
-  intro e he
-  obtain ⟨j, hj, hje⟩ := Finset.mem_image.mp he
-  have hm : (∑ i ∈ s.filter (fun i => label i = e), b i * (f i - f j)) ∈ J := by
-    apply J.sum_mem
-    intro i hi
-    have hip := Finset.mem_filter.mp hi
-    exact J.mul_mem_left _ (hsame i hip.1 j hj (hip.2.trans hje.symm))
-  have hrewrite : (∑ i ∈ s.filter (fun i => label i = e), b i * (f i - f j)) =
-      ∑ i ∈ s.filter (fun i => label i = e), b i * f i := by
-    simp_rw [mul_sub]
-    rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hzero e, zero_mul, sub_zero]
-  rwa [hrewrite] at hm
-
 end LaClairFiniteFibre
 
 namespace LaClairPolynomial
 
 open scoped BigOperators Classical
 variable {K : Type*} [CommRing K] {n : ℕ}
-
-theorem fixed_allocation_mem_iff_evaluation_zero {I : Type*} [DecidableEq I]
-    (G : SimpleGraph (Fin n)) (a : Fin n → ℕ)
-    (s : Finset I) (k : I → Fin n → ℕ) (b : I → K)
-    (hk : ∀ j ∈ s, ∀ i, k j i ≤ a i) :
-    let c := LaClairMonomial.activeLabel G a
-    let f := ∑ j ∈ s, MvPolynomial.C (b j) *
-      LaClairMonomial.allocation (x : Fin n → P K n) y a (k j)
-    f ∈ LaClairPath.edgeIdeal G x y ↔ componentCoalesce a c f = 0 := by
-  classical
-  let c := LaClairMonomial.activeLabel G a
-  have hc : ∀ u v, G.Adj u v → 0 < a u → 0 < a v → c u = c v :=
-    LaClairMonomial.activeLabel_eq_of_adj G a
-  dsimp only
-  constructor
-  · exact fun h => edgeIdeal_le_component_ker G a c hc h
-  · intro he
-    change componentCoalesce a c (∑ j ∈ s, MvPolynomial.C (b j) *
-      LaClairMonomial.allocation (x : Fin n → P K n) y a (k j)) = 0 at he
-    have he' : (∑ j ∈ s, MvPolynomial.C (b j) *
-        MvPolynomial.monomial (countExponent c (k j)) (1 : K)) = 0 := by
-      rw [map_sum] at he
-      convert he using 1
-      apply Finset.sum_congr rfl
-      intro j hj
-      simp [componentCoalesce_allocation a (k j) c (hk j hj)]
-    have hzero : ∀ e, (∑ j ∈ s.filter (fun j => countExponent c (k j) = e), b j) = 0 := by
-      intro e
-      have hh := congrArg (MvPolynomial.coeff e) he'
-      simp only [MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul,
-        MvPolynomial.coeff_monomial, MvPolynomial.coeff_zero] at hh
-      simpa [Finset.sum_filter, mul_ite] using hh
-    apply LaClairFiniteFibre.sum_mem_of_fibre_zero s
-      (fun j => countExponent c (k j))
-      (fun j => LaClairMonomial.allocation (x : Fin n → P K n) y a (k j))
-      (fun j => MvPolynomial.C (b j)) (LaClairPath.edgeIdeal G x y)
-    · intro i hi j hj hij
-      apply LaClairMonomial.allocation_sub_mem_of_component_counts G x y a (k i) (k j)
-        (hk i hi) (hk j hj)
-      intro t
-      have hh := congrArg (fun d => d t) hij
-      simpa only [countExponent_apply] using hh
-    · intro e
-      have hh := congrArg (MvPolynomial.C : K →+* P K n) (hzero e)
-      simpa only [map_sum, map_zero] using hh
 
 end LaClairPolynomial
 
@@ -5045,105 +4436,11 @@ lemma monomial_eq_allocation (a : Fin n → ℕ) (d : Fin (n + n) →₀ ℕ)
       change d (Fin.natAdd n i) = a i - d (i.castAdd n)
       rw [← hd i, Nat.add_sub_cancel_left]
 
-lemma vertex_homogeneous_allocation_expansion (a : Fin n → ℕ) (f : P K n)
-    (hf : IsVertexHomogeneous a f) :
-    f = ∑ d ∈ f.support, MvPolynomial.C (f.coeff d) *
-      LaClairMonomial.allocation (x : Fin n → P K n) y a (fun i => d (i.castAdd n)) := by
-  classical
-  calc
-    f = ∑ d ∈ f.support, MvPolynomial.monomial d (f.coeff d) := MvPolynomial.as_sum f
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro d hd
-      rw [← monomial_eq_allocation a d (hf d hd), MvPolynomial.C_mul_monomial, mul_one]
-
-theorem vertex_homogeneous_mem_iff_evaluation_zero
-    (G : SimpleGraph (Fin n)) (a : Fin n → ℕ) (f : P K n)
-    (hf : IsVertexHomogeneous a f) :
-    f ∈ LaClairPath.edgeIdeal G x y ↔
-      componentCoalesce a (LaClairMonomial.activeLabel G a) f = 0 := by
-  classical
-  have hrepr := vertex_homogeneous_allocation_expansion a f hf
-  have hk : ∀ d ∈ f.support, ∀ i : Fin n, d (i.castAdd n) ≤ a i := by
-    intro d hd i
-    have hh := hf d hd i
-    omega
-  have hh := fixed_allocation_mem_iff_evaluation_zero G a f.support
-    (fun d i => d (i.castAdd n)) (fun d => f.coeff d) hk
-  simpa only [← hrepr] using hh
-
 end LaClairPolynomial
 
 namespace LaClairPolynomial
 open scoped BigOperators Classical
 variable {K : Type*} [CommRing K] {n : ℕ}
-
-theorem allocation_mem_iff_partition_evaluation_zero
-    {C I : Type*} [DecidableEq C] [DecidableEq I]
-    (G : SimpleGraph (Fin n)) (a : Fin n → ℕ) (c : Fin n → C)
-    (hc : ∀ u v, G.Adj u v → 0 < a u → 0 < a v → c u = c v)
-    (hpaths : ∀ u v, u ≠ v → c u = c v → 0 < a u → 0 < a v →
-      ∃ middle : List (Fin n), LaClairPath.ChainTo G u middle v ∧ middle.Nodup ∧
-        u ∉ middle ∧ v ∉ middle ∧ ∀ i ∈ middle, 0 < a i)
-    (s : Finset I) (k : I → Fin n → ℕ) (b : I → K)
-    (hk : ∀ j ∈ s, ∀ i, k j i ≤ a i) :
-    (∑ j ∈ s, MvPolynomial.C (b j) *
-      LaClairMonomial.allocation (x : Fin n → P K n) y a (k j)) ∈
-        LaClairPath.edgeIdeal G x y ↔
-      componentCoalesce a c (∑ j ∈ s, MvPolynomial.C (b j) *
-        LaClairMonomial.allocation (x : Fin n → P K n) y a (k j)) = 0 := by
-  classical
-  constructor
-  · exact fun h => edgeIdeal_le_component_ker G a c hc h
-  · intro he
-    have he' : (∑ j ∈ s, MvPolynomial.C (b j) *
-        MvPolynomial.monomial (countExponent c (k j)) (1 : K)) = 0 := by
-      rw [map_sum] at he
-      convert he using 1
-      apply Finset.sum_congr rfl
-      intro j hj
-      simp [componentCoalesce_allocation a (k j) c (hk j hj)]
-    have hzero : ∀ e, (∑ j ∈ s.filter (fun j => countExponent c (k j) = e), b j) = 0 := by
-      intro e
-      have hh := congrArg (MvPolynomial.coeff e) he'
-      simp only [MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul,
-        MvPolynomial.coeff_monomial, MvPolynomial.coeff_zero] at hh
-      simpa [Finset.sum_filter, mul_ite] using hh
-    apply LaClairFiniteFibre.sum_mem_of_fibre_zero s
-      (fun j => countExponent c (k j))
-      (fun j => LaClairMonomial.allocation (x : Fin n → P K n) y a (k j))
-      (fun j => MvPolynomial.C (b j)) (LaClairPath.edgeIdeal G x y)
-    · intro i hi j hj hij
-      apply LaClairMonomial.allocation_sub_mem_of_fibre_paths G x y
-        (LaClairPath.edgeIdeal G x y)
-        (by intro u v huv; exact Ideal.subset_span ⟨u, v, huv, rfl⟩)
-        a (k i) (k j) c hpaths (hk i hi) (hk j hj)
-      intro t
-      have hh := congrArg (fun d => d t) hij
-      simpa only [countExponent_apply] using hh
-    · intro e
-      have hh := congrArg (MvPolynomial.C : K →+* P K n) (hzero e)
-      simpa only [map_sum, map_zero] using hh
-
-
-theorem vertex_homogeneous_mem_iff_partition_evaluation_zero
-    {C : Type*} [DecidableEq C]
-    (G : SimpleGraph (Fin n)) (a : Fin n → ℕ) (c : Fin n → C)
-    (hc : ∀ u v, G.Adj u v → 0 < a u → 0 < a v → c u = c v)
-    (hpaths : ∀ u v, u ≠ v → c u = c v → 0 < a u → 0 < a v →
-      ∃ middle : List (Fin n), LaClairPath.ChainTo G u middle v ∧ middle.Nodup ∧
-        u ∉ middle ∧ v ∉ middle ∧ ∀ i ∈ middle, 0 < a i)
-    (f : P K n) (hf : IsVertexHomogeneous a f) :
-    f ∈ LaClairPath.edgeIdeal G x y ↔ componentCoalesce a c f = 0 := by
-  classical
-  have hrepr := vertex_homogeneous_allocation_expansion a f hf
-  have hk : ∀ d ∈ f.support, ∀ i : Fin n, d (i.castAdd n) ≤ a i := by
-    intro d hd i
-    have hh := hf d hd i
-    omega
-  have hh := allocation_mem_iff_partition_evaluation_zero G a c hc hpaths f.support
-    (fun d i => d (i.castAdd n)) (fun d => f.coeff d) hk
-  simpa only [← hrepr] using hh
 
 end LaClairPolynomial
 
@@ -5151,69 +4448,6 @@ namespace LaClairPolynomial
 
 open scoped BigOperators Classical
 variable {K C D : Type*} [CommRing K] [DecidableEq C] [DecidableEq D] {n : ℕ}
-
-lemma componentCoalesce_allocation_of_support (a b k : Fin n → ℕ) (c : Fin n → C)
-    (hk : ∀ i, k i ≤ a i) (hab : ∀ i, 0 < a i → 0 < b i) :
-    componentCoalesce b c (LaClairMonomial.allocation (x : Fin n → P K n) y a k) =
-      MvPolynomial.monomial (countExponent c k) 1 := by
-  classical
-  simp only [LaClairMonomial.allocation, map_prod, map_mul, map_pow,
-    componentCoalesce_x, componentCoalesce_y]
-  have h : ∀ i : Fin n,
-      (if 0 < b i then MvPolynomial.X (c i) else 0 : MvPolynomial C K) ^ k i *
-        (if 0 < b i then 1 else 0 : MvPolynomial C K) ^ (a i - k i) =
-          MvPolynomial.X (c i) ^ k i := by
-    intro i
-    by_cases hb : 0 < b i
-    · simp [hb]
-    · have ha0 : a i = 0 := by
-        by_contra hn
-        exact hb (hab i (Nat.pos_of_ne_zero hn))
-      have hk0 : k i = 0 := by have hh := hk i; omega
-      simp [ha0, hk0]
-  calc
-    _ = ∏ i, (MvPolynomial.X (c i) : MvPolynomial C K) ^ k i :=
-      Finset.prod_congr rfl (fun i _ => h i)
-    _ = _ := by
-      simp only [MvPolynomial.X_pow_eq_monomial, countExponent, MvPolynomial.monomial_sum_one]
-
-lemma countExponent_relabel (a k : Fin n → ℕ) (c : Fin n → C) (d : Fin n → D)
-    (q : C → D) (hk : ∀ i, k i ≤ a i)
-    (hmap : ∀ i, 0 < a i → q (c i) = d i) :
-    Finsupp.mapDomain q (countExponent c k) = countExponent d k := by
-  classical
-  simp only [countExponent, Finsupp.mapDomain_finsetSum, Finsupp.mapDomain_single]
-  apply Finset.sum_congr rfl
-  intro i hi
-  by_cases ha : 0 < a i
-  · rw [hmap i ha]
-  · have ha0 : a i = 0 := by omega
-    have hk0 : k i = 0 := by have hh := hk i; omega
-    simp [hk0]
-
-theorem component_x_multiplication (a b k : Fin n → ℕ) (c : Fin n → C)
-    (d : Fin n → D) (q : C → D) (v : Fin n)
-    (hk : ∀ i, k i ≤ a i) (hab : ∀ i, 0 < a i → 0 < b i)
-    (hv : 0 < b v) (hmap : ∀ i, 0 < a i → q (c i) = d i) :
-    componentCoalesce b d (x v * LaClairMonomial.allocation (x : Fin n → P K n) y a k) =
-      MvPolynomial.X (d v) * MvPolynomial.rename q
-        (componentCoalesce a c (LaClairMonomial.allocation (x : Fin n → P K n) y a k)) := by
-  rw [map_mul, componentCoalesce_x, if_pos hv,
-    componentCoalesce_allocation_of_support a b k d hk hab,
-    componentCoalesce_allocation a k c hk, MvPolynomial.rename_monomial,
-    countExponent_relabel a k c d q hk hmap]
-
-theorem component_y_multiplication (a b k : Fin n → ℕ) (c : Fin n → C)
-    (d : Fin n → D) (q : C → D) (v : Fin n)
-    (hk : ∀ i, k i ≤ a i) (hab : ∀ i, 0 < a i → 0 < b i)
-    (hv : 0 < b v) (hmap : ∀ i, 0 < a i → q (c i) = d i) :
-    componentCoalesce b d (y v * LaClairMonomial.allocation (x : Fin n → P K n) y a k) =
-      MvPolynomial.rename q
-        (componentCoalesce a c (LaClairMonomial.allocation (x : Fin n → P K n) y a k)) := by
-  rw [map_mul, componentCoalesce_y, if_pos hv, one_mul,
-    componentCoalesce_allocation_of_support a b k d hk hab,
-    componentCoalesce_allocation a k c hk, MvPolynomial.rename_monomial,
-    countExponent_relabel a k c d q hk hmap]
 
 end LaClairPolynomial
 
@@ -5247,65 +4481,6 @@ namespace BoundedTokenTransport
 open scoped BigOperators
 variable {V C : Type*} [Fintype V] [DecidableEq V] [DecidableEq C]
 
-theorem exists_bounded_sum (s : Finset V) (a : V → ℕ) (t : ℕ)
-    (ht : t ≤ ∑ i ∈ s, a i) :
-    ∃ k : V → ℕ, (∀ i ∈ s, k i ≤ a i) ∧ (∀ i ∉ s, k i = 0) ∧
-      (∑ i ∈ s, k i) = t := by
-  classical
-  induction s using Finset.induction_on generalizing t with
-  | empty =>
-      have ht0 : t = 0 := by simpa using ht
-      subst t
-      exact ⟨fun _ => 0, by simp⟩
-  | @insert v s hv ih =>
-      have hr : t - a v ≤ ∑ i ∈ s, a i := by
-        rw [Finset.sum_insert hv] at ht
-        omega
-      obtain ⟨k, hk, hoff, hs⟩ := ih (t - a v) hr
-      refine ⟨Function.update k v (min (a v) t), ?_, ?_, ?_⟩
-      · intro i hi
-        by_cases hiv : i = v
-        · subst i
-          simpa using Nat.min_le_left (a v) t
-        · simpa [Function.update_of_ne hiv] using hk i
-            ((Finset.mem_insert.mp hi).resolve_left hiv)
-      · intro i hi
-        have hiv : i ≠ v := by intro he; subst i; exact hi (Finset.mem_insert_self _ _)
-        have his : i ∉ s := fun h => hi (Finset.mem_insert_of_mem h)
-        simpa [Function.update_of_ne hiv] using hoff i his
-      · rw [Finset.sum_insert hv]
-        have he : (∑ i ∈ s, Function.update k v (min (a v) t) i) = ∑ i ∈ s, k i := by
-          apply Finset.sum_congr rfl
-          intro i hi
-          have hiv : i ≠ v := by intro he; subst i; exact hv hi
-          exact Function.update_of_ne hiv _ _
-        rw [Function.update_self, he, hs]
-        omega
-
-theorem exists_bounded_fibre_allocation (a : V → ℕ) (c : V → C) (t : C → ℕ)
-    (ht : ∀ e, t e ≤ fibreSum c a e) :
-    ∃ k : V → ℕ, (∀ i, k i ≤ a i) ∧ (∀ e, fibreSum c k e = t e) := by
-  classical
-  have hex : ∀ e, ∃ k : V → ℕ,
-      (∀ i ∈ Finset.univ.filter (fun i => c i = e), k i ≤ a i) ∧
-      (∀ i ∉ Finset.univ.filter (fun i => c i = e), k i = 0) ∧
-      (∑ i ∈ Finset.univ.filter (fun i => c i = e), k i) = t e := by
-    intro e
-    exact exists_bounded_sum _ a (t e) (ht e)
-  choose f hbound hoff hsum using hex
-  refine ⟨fun i => f (c i) i, ?_, ?_⟩
-  · intro i
-    exact hbound (c i) i (by simp)
-  · intro e
-    unfold fibreSum
-    calc
-      _ = ∑ i ∈ Finset.univ.filter (fun i => c i = e), f e i := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        change f (c i) i = f e i
-        rw [(Finset.mem_filter.mp hi).2]
-      _ = t e := hsum e
-
 end BoundedTokenTransport
 
 namespace LaClairPolynomial
@@ -5335,218 +4510,12 @@ lemma allocation_as_monomial (a k : Fin n → ℕ) (hk : ∀ i, k i ≤ a i) :
     exact Nat.add_sub_of_le (hk i))
   simpa only [allocationExponent_x] using hh.symm
 
-lemma vertex_homogeneous_allocation (a k : Fin n → ℕ) (hk : ∀ i, k i ≤ a i) :
-    IsVertexHomogeneous a (LaClairMonomial.allocation (x : Fin n → P K n) y a k) := by
-  intro d hd i
-  rw [allocation_as_monomial a k hk] at hd
-  have he : d = allocationExponent a k := by
-    by_contra hne
-    have hcoeff := MvPolynomial.mem_support_iff.mp hd
-    exact hcoeff (by simp only [MvPolynomial.coeff_monomial, if_neg (Ne.symm hne)])
-  rw [he]
-  simp only [allocationExponent_x, allocationExponent_y]
-  exact Nat.add_sub_of_le (hk i)
-
-lemma vertex_homogeneous_C_mul (a : Fin n → ℕ) (f : P K n) (b : K)
-    (hf : IsVertexHomogeneous a f) : IsVertexHomogeneous a (MvPolynomial.C b * f) := by
-  intro d hd i
-  have hcoeff := MvPolynomial.mem_support_iff.mp hd
-  have hfd : f.coeff d ≠ 0 := by
-    intro hz
-    exact hcoeff (by simp [MvPolynomial.coeff_C_mul, hz])
-  exact hf d (MvPolynomial.mem_support_iff.mpr hfd) i
-
-lemma vertex_homogeneous_sum {I : Type*} (a : Fin n → ℕ) (s : Finset I)
-    (f : I → P K n) (hf : ∀ j ∈ s, IsVertexHomogeneous a (f j)) :
-    IsVertexHomogeneous a (∑ j ∈ s, f j) := by
-  classical
-  intro d hd i
-  have hcoeff := MvPolynomial.mem_support_iff.mp hd
-  have hex : ∃ j ∈ s, (f j).coeff d ≠ 0 := by
-    by_contra hn
-    push Not at hn
-    apply hcoeff
-    rw [MvPolynomial.coeff_sum]
-    exact Finset.sum_eq_zero (fun j hj => hn j hj)
-  obtain ⟨j, hj, hne⟩ := hex
-  exact hf j hj d (MvPolynomial.mem_support_iff.mpr hne) i
-
-theorem componentCoalesce_surjective_bounded (a : Fin n → ℕ) (c : Fin n → C)
-    (p : MvPolynomial C K)
-    (hp : ∀ e ∈ p.support, ∀ t, e t ≤ BoundedTokenTransport.fibreSum c a t) :
-    ∃ f : P K n, IsVertexHomogeneous a f ∧ componentCoalesce a c f = p := by
-  classical
-  have hex : ∀ e : C →₀ ℕ, ∃ k : Fin n → ℕ,
-      e ∈ p.support → (∀ i, k i ≤ a i) ∧ countExponent c k = e := by
-    intro e
-    by_cases he : e ∈ p.support
-    · obtain ⟨k, hk, hsum⟩ := BoundedTokenTransport.exists_bounded_fibre_allocation
-        a c (fun t => e t) (hp e he)
-      refine ⟨k, fun _ => ⟨hk, ?_⟩⟩
-      ext t
-      rw [countExponent_apply, hsum t]
-    · exact ⟨fun _ => 0, fun h => (he h).elim⟩
-  choose k hk using hex
-  let f : P K n := ∑ e ∈ p.support, MvPolynomial.C (p.coeff e) *
-    LaClairMonomial.allocation (x : Fin n → P K n) y a (k e)
-  refine ⟨f, ?_, ?_⟩
-  · apply vertex_homogeneous_sum
-    intro e he
-    exact vertex_homogeneous_C_mul a _ _
-      (vertex_homogeneous_allocation a (k e) (hk e he).1)
-  · change componentCoalesce a c (∑ e ∈ p.support, MvPolynomial.C (p.coeff e) *
-        LaClairMonomial.allocation (x : Fin n → P K n) y a (k e)) = p
-    rw [map_sum]
-    calc
-      _ = ∑ e ∈ p.support, MvPolynomial.monomial e (p.coeff e) := by
-        apply Finset.sum_congr rfl
-        intro e he
-        rw [map_mul, componentCoalesce_C,
-          componentCoalesce_allocation a (k e) c (hk e he).1, (hk e he).2,
-          MvPolynomial.C_mul_monomial, mul_one]
-      _ = p := (MvPolynomial.as_sum p).symm
-
 end LaClairPolynomial
 
 namespace LaClairPolynomial
 
 open scoped BigOperators Classical
 variable {K C : Type*} [CommRing K] [DecidableEq C] {n : ℕ}
-
-def ComponentDegreeBounded (cap : C → ℕ) (p : MvPolynomial C K) : Prop :=
-  ∀ e ∈ p.support, ∀ t, e t ≤ cap t
-
-lemma componentDegreeBounded_monomial (cap : C → ℕ) (e : C →₀ ℕ) (b : K)
-    (he : ∀ t, e t ≤ cap t) : ComponentDegreeBounded cap (MvPolynomial.monomial e b) := by
-  intro d hd t
-  have hde : d = e := by
-    by_contra hn
-    exact (MvPolynomial.mem_support_iff.mp hd)
-      (by simp only [MvPolynomial.coeff_monomial, if_neg (Ne.symm hn)])
-  rw [hde]
-  exact he t
-
-lemma componentDegreeBounded_sum {I : Type*} (cap : C → ℕ) (s : Finset I)
-    (f : I → MvPolynomial C K) (hf : ∀ j ∈ s, ComponentDegreeBounded cap (f j)) :
-    ComponentDegreeBounded cap (∑ j ∈ s, f j) := by
-  classical
-  intro e he t
-  have hcoeff := MvPolynomial.mem_support_iff.mp he
-  have hex : ∃ j ∈ s, (f j).coeff e ≠ 0 := by
-    by_contra hn
-    push Not at hn
-    apply hcoeff
-    rw [MvPolynomial.coeff_sum]
-    exact Finset.sum_eq_zero (fun j hj => hn j hj)
-  obtain ⟨j, hj, hne⟩ := hex
-  exact hf j hj e (MvPolynomial.mem_support_iff.mpr hne) t
-
-lemma componentDegreeBounded_C_mul (cap : C → ℕ) (p : MvPolynomial C K) (b : K)
-    (hp : ComponentDegreeBounded cap p) : ComponentDegreeBounded cap (MvPolynomial.C b * p) := by
-  intro e he t
-  have hcoeff := MvPolynomial.mem_support_iff.mp he
-  have hne : p.coeff e ≠ 0 := by
-    intro hz
-    exact hcoeff (by simp [MvPolynomial.coeff_C_mul, hz])
-  exact hp e (MvPolynomial.mem_support_iff.mpr hne) t
-
-theorem componentCoalesce_bounded (a : Fin n → ℕ) (c : Fin n → C)
-    (f : P K n) (hf : IsVertexHomogeneous a f) :
-    ComponentDegreeBounded (BoundedTokenTransport.fibreSum c a) (componentCoalesce a c f) := by
-  classical
-  have hrepr := vertex_homogeneous_allocation_expansion a f hf
-  rw [hrepr, map_sum]
-  apply componentDegreeBounded_sum
-  intro e he
-  have hk : ∀ i : Fin n, e (i.castAdd n) ≤ a i := by
-    intro i
-    have hh := hf e he i
-    omega
-  rw [map_mul, componentCoalesce_C,
-    componentCoalesce_allocation a _ c hk, MvPolynomial.C_mul_monomial, mul_one]
-  apply componentDegreeBounded_monomial
-  intro t
-  rw [countExponent_apply]
-  exact Finset.sum_le_sum (fun i hi => hk i)
-
-noncomputable def homogeneousDegreeSpace (a : Fin n → ℕ) : Submodule K (P K n) where
-  carrier := {f | IsVertexHomogeneous a f}
-  zero_mem' := by intro e he; simp at he
-  add_mem' {f g} hf hg := by
-    intro e he i
-    have hn := MvPolynomial.mem_support_iff.mp he
-    by_cases hfe : MvPolynomial.coeff e f = 0
-    · apply hg e
-      apply MvPolynomial.mem_support_iff.mpr
-      intro hge
-      exact hn (by simp [MvPolynomial.coeff_add, hfe, hge])
-    · exact hf e (MvPolynomial.mem_support_iff.mpr hfe) i
-  smul_mem' b f hf := by
-    rw [MvPolynomial.smul_eq_C_mul]
-    exact vertex_homogeneous_C_mul a f b hf
-
-noncomputable def boundedComponentSpace (cap : C → ℕ) : Submodule K (MvPolynomial C K) where
-  carrier := {p | ComponentDegreeBounded cap p}
-  zero_mem' := by intro e he; simp at he
-  add_mem' {p q} hp hq := by
-    intro e he t
-    have hn := MvPolynomial.mem_support_iff.mp he
-    by_cases hpe : MvPolynomial.coeff e p = 0
-    · apply hq e
-      apply MvPolynomial.mem_support_iff.mpr
-      intro hqe
-      exact hn (by simp [MvPolynomial.coeff_add, hpe, hqe])
-    · exact hp e (MvPolynomial.mem_support_iff.mpr hpe) t
-  smul_mem' b p hp := by
-    rw [MvPolynomial.smul_eq_C_mul]
-    exact componentDegreeBounded_C_mul cap p b hp
-
-noncomputable def homogeneousCoalesce (a : Fin n → ℕ) (c : Fin n → C) :
-    homogeneousDegreeSpace (K := K) a →ₗ[K]
-      boundedComponentSpace (K := K) (BoundedTokenTransport.fibreSum c a) where
-  toFun f := ⟨componentCoalesce a c f.val, componentCoalesce_bounded a c f.val f.property⟩
-  map_add' f g := by
-    apply Subtype.ext
-    exact map_add (componentCoalesce a c) f.val g.val
-  map_smul' b f := by
-    apply Subtype.ext
-    change componentCoalesce a c (b • f.val) = b • componentCoalesce a c f.val
-    simp only [MvPolynomial.smul_eq_C_mul, map_mul, componentCoalesce_C]
-
-theorem homogeneousCoalesce_surjective (a : Fin n → ℕ) (c : Fin n → C) :
-    Function.Surjective (homogeneousCoalesce (K := K) a c) := by
-  intro p
-  obtain ⟨f, hf, he⟩ := componentCoalesce_surjective_bounded a c p.val p.property
-  refine ⟨⟨f, hf⟩, ?_⟩
-  apply Subtype.ext
-  exact he
-
-noncomputable def homogeneousGraphRelations (G : SimpleGraph (Fin n)) (a : Fin n → ℕ) :
-    Submodule K (homogeneousDegreeSpace (K := K) a) :=
-  ((LaClairPath.edgeIdeal G (x : Fin n → P K n) y).restrictScalars K).comap
-    (homogeneousDegreeSpace (K := K) a).subtype
-
-theorem homogeneousCoalesce_ker (G : SimpleGraph (Fin n)) (a : Fin n → ℕ) :
-    LinearMap.ker (homogeneousCoalesce (K := K) a (LaClairMonomial.activeLabel G a)) =
-      homogeneousGraphRelations G a := by
-  ext f
-  change homogeneousCoalesce a (LaClairMonomial.activeLabel G a) f = 0 ↔
-    f.val ∈ LaClairPath.edgeIdeal G x y
-  constructor
-  · intro h
-    apply (vertex_homogeneous_mem_iff_evaluation_zero G a f.val f.property).mpr
-    exact congrArg Subtype.val h
-  · intro h
-    apply Subtype.ext
-    exact (vertex_homogeneous_mem_iff_evaluation_zero G a f.val f.property).mp h
-
-noncomputable def homogeneousGraphQuotientEquiv (G : SimpleGraph (Fin n)) (a : Fin n → ℕ) :
-    (homogeneousDegreeSpace (K := K) a ⧸ homogeneousGraphRelations (K := K) G a) ≃ₗ[K]
-      boundedComponentSpace (K := K)
-        (BoundedTokenTransport.fibreSum (LaClairMonomial.activeLabel G a) a) :=
-  (Submodule.quotEquivOfEq _ _ (homogeneousCoalesce_ker (K := K) G a).symm).trans
-    (LinearMap.quotKerEquivOfSurjective _
-      (homogeneousCoalesce_surjective (K := K) a (LaClairMonomial.activeLabel G a)))
 
 end LaClairPolynomial
 
@@ -5584,44 +4553,8 @@ lemma vertexPart_homogeneous (a : Fin n → ℕ) (f : P K n) :
   apply (vertex_homogeneous_iff_weighted a _).mpr
   exact MvPolynomial.weightedHomogeneousComponent_isWeightedHomogeneous a f
 
-lemma vertexPart_same (a : Fin n → ℕ) (f : P K n) (hf : IsVertexHomogeneous a f) :
-    vertexPart a f = f :=
-  ((vertex_homogeneous_iff_weighted a f).mp hf).weightedHomogeneousComponent_same
-
-lemma vertexPart_ne (a b : Fin n → ℕ) (f : P K n)
-    (hf : IsVertexHomogeneous b f) (hab : a ≠ b) : vertexPart a f = 0 := by
-  exact ((vertex_homogeneous_iff_weighted b f).mp hf).weightedHomogeneousComponent_ne a hab
-
 noncomputable local instance : GradedAlgebra (MvPolynomial.weightedHomogeneousSubmodule K (vertexWeight n)) :=
   MvPolynomial.weightedGradedAlgebra K (vertexWeight n)
-
-theorem edgeIdeal_vertex_homogeneous (G : SimpleGraph (Fin n)) :
-    (LaClairPath.edgeIdeal G (x : Fin n → P K n) y).IsHomogeneous
-      (MvPolynomial.weightedHomogeneousSubmodule K (vertexWeight n)) := by
-  apply Ideal.homogeneous_span
-  rintro f ⟨u,v,huv,rfl⟩
-  refine ⟨Pi.single u 1 + Pi.single v 1,?_⟩
-  change (LaClairPath.minor (x : Fin n → P K n) y u v).IsWeightedHomogeneous
-    (vertexWeight n) (Pi.single u 1 + Pi.single v 1)
-  have hxu : (x u : P K n).IsWeightedHomogeneous (vertexWeight n) (Pi.single u 1) := by
-    simpa only [x,vertexWeight,Fin.addCases_left] using
-      MvPolynomial.isWeightedHomogeneous_X K (vertexWeight n) (u.castAdd n)
-  have hxv : (x v : P K n).IsWeightedHomogeneous (vertexWeight n) (Pi.single v 1) := by
-    simpa only [x,vertexWeight,Fin.addCases_left] using
-      MvPolynomial.isWeightedHomogeneous_X K (vertexWeight n) (v.castAdd n)
-  have hyu : (y u : P K n).IsWeightedHomogeneous (vertexWeight n) (Pi.single u 1) := by
-    simpa only [y,vertexWeight,Fin.addCases_right] using
-      MvPolynomial.isWeightedHomogeneous_X K (vertexWeight n) (Fin.natAdd n u)
-  have hyv : (y v : P K n).IsWeightedHomogeneous (vertexWeight n) (Pi.single v 1) := by
-    simpa only [y,vertexWeight,Fin.addCases_right] using
-      MvPolynomial.isWeightedHomogeneous_X K (vertexWeight n) (Fin.natAdd n v)
-  exact (hxu.mul hyv).sub (by simpa only [add_comm] using hxv.mul hyu)
-
-theorem vertexPart_mem (G : SimpleGraph (Fin n)) (a : Fin n → ℕ) (f : P K n)
-    (hf : f ∈ LaClairPath.edgeIdeal G x y) :
-    vertexPart a f ∈ LaClairPath.edgeIdeal G x y :=
-  MvPolynomial.weightedHomogeneousComponent_mem_of_mem K (vertexWeight n)
-    (edgeIdeal_vertex_homogeneous G) hf a
 
 end LaClairStrand
 
@@ -7306,8 +6239,6 @@ noncomputable def drop (v : V) : MvPolynomial V K →ₐ[K] MvPolynomial V K :=
 lemma drop_X (v i : V) : drop v (X i : MvPolynomial V K)=if i=v then 0 else X i := by
   by_cases h : i=v <;> simp [drop,h,Function.update_of_ne]
 
-lemma drop_C (v : V) (b : K) : drop v (C b)=C b := (drop v).commutes b
-
 lemma drop_monomial (v : V) (a : V →₀ ℕ) (b : K) :
     drop v (monomial a b)=if a v=0 then monomial a b else 0 := by
   rw [drop,aeval_monomial,Finsupp.prod_fintype _ _ (fun _ => pow_zero _)]
@@ -7679,14 +6610,6 @@ def slotMerge (u v : Fin n) : Slot n → Slot n :=
 
 @[simp] lemma slotMerge_y (u v i : Fin n) : slotMerge u v (yi i)=yi (merge u v i) := by
   simp only [slotMerge,yi,Fin.addCases_right]
-
-lemma slotMerge_other (u v : Fin n) (j : Slot n) (h : owner j≠u) : slotMerge u v j=j := by
-  revert h
-  refine Fin.addCases (fun i => ?_) (fun i => ?_) j
-  · change owner (xi i)≠u → slotMerge u v (xi i)=xi i
-    simp only [owner_x,slotMerge_x]; exact fun h => congrArg xi (merge_other _ _ _ h)
-  · change owner (yi i)≠u → slotMerge u v (yi i)=yi i
-    simp only [owner_y,slotMerge_y]; exact fun h => congrArg yi (merge_other _ _ _ h)
 
 noncomputable def pre (u v : Fin n) (T : Finset (Slot n)) := Finset.univ.filter (fun j => slotMerge u v j∈T)
 
@@ -8650,13 +7573,6 @@ lemma conn_same_active (G : SimpleGraph (Fin n)) {S T : Finset (Slot n)}
     connectedOn G S i j ↔ connectedOn G T i j :=
   ⟨conn_transport G G S T (fun i => (h i).mp) (fun i j he hi hj => conn_adj G ((h i).mp hi) ((h j).mp hj) he),
    conn_transport G G T S (fun i => (h i).mpr) (fun i j he hi hj => conn_adj G ((h i).mpr hi) ((h j).mpr hj) he)⟩
-
-lemma meets_same_active (G : SimpleGraph (Fin n)) (u v : Fin n) {S T : Finset (Slot n)}
-    (h : ∀ i,present S i↔present T i) : meets G u v S ↔ meets G u v T := by
-  have hd (i : Fin n) : present (discard v S) i ↔ present (discard v T) i := by
-    rw [present_discard,present_discard,h i]
-  exact ⟨fun ⟨c,b,hc,hb,he⟩ => ⟨c,b,hc,hb,(conn_same_active G hd).mp he⟩,
-    fun ⟨c,b,hc,hb,he⟩ => ⟨c,b,hc,hb,(conn_same_active G hd).mpr he⟩⟩
 
 lemma y_test (G : SimpleGraph (Fin n)) (u v : Fin n) (T : Finset (Slot n)) (e : Exponent n)
     (h : ∀ i,present e.support i↔present T i) :
