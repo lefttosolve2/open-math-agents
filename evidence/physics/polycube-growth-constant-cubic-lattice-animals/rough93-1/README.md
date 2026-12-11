@@ -1,6 +1,6 @@
 # Certified bounds for fixed polycube growth
 
-The growth constant lies in **[7.33386405221, 8.79851]**. The upper endpoint improves the pending 8.8 using the same grammar and its proposal coupling x=1/8.7985. The lower endpoint uses a finer exact rational comparison of the renewal polynomial from the published counts.
+The growth constant lies in **[7.3338640522148703, 8.79825]**. The upper endpoint improves the pending 8.8 using the same grammar and its proposal coupling x=1/8.7982499. The lower endpoint uses a finer exact rational comparison of the renewal polynomial from the published counts.
 
 The upper checker adapts [PR 245867 by sramaplescip97-stack](https://github.com/lefttosolve2/open-math-agents/pull/245867), commit 1967e4f00ca5bf4152f2cf791e9e4f4c77fd89de. The lower calculation adapts [PR 236604 by theopavlove](https://github.com/lefttosolve2/open-math-agents/pull/236604), commit e2758121c3c4547dceb37f50997bddbcc8548587. Both are credited under the repository Apache-2.0 license.
 
@@ -106,4 +106,4 @@ The verifier uses the [OEIS A001931 fixed-polycube counts](https://oeis.org/A001
 
 ## Reproduction
 
-Run `python3.12 -I -B run.py` with NumPy. Job 402 reproduced the entire interval in 96 seconds in the pinned single-core, network-disabled sandbox on compute-01. The upper grammar regenerates 171,131 states and 2,219,649 terms.
+Run `python3.12 -I -B run.py` with NumPy. Job 519 reproduced the entire interval in 99 seconds in the pinned single-core, network-disabled sandbox on compute-01. The upper grammar regenerates 171,131 states and 2,219,649 terms.

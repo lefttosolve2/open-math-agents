@@ -18,7 +18,7 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["OMP_NUM_THREADS"] = "1"
 import numpy as np
 
-B_NUM, B_DEN = 879851, 100000      # upper bound b = B_NUM / B_DEN
+B_NUM, B_DEN = 35193, 4000      # upper bound b = B_NUM / B_DEN
 CYL_A, CYL_B = 12, 16       # twisted cylinder offsets
 Z_NUM, Z_DEN = 100, 679     # lower bound a = Z_DEN / Z_NUM
 
@@ -3951,7 +3951,7 @@ def unpack(s):
     return set(np.frombuffer(base64.b85decode(s), dtype="<u4").tolist())
 
 
-def solve(K, terms, x, tol=1e-9, maxit=20000, memory=6):
+def solve(K, terms, x, tol=1e-9, maxit=400, memory=6):
     """Floating point least fixed point of y = Phi_x(y), with Anderson acceleration.
     Its only role is to propose a vector; verify() decides."""
     ws = [(ar, t[:, 0], t[:, 2] * x ** t[:, 1].astype(float), t[:, 3:]) for ar, t in sorted(terms.items())]
@@ -4021,7 +4021,7 @@ def upper_bound():
     print("U: %d states, %d terms, built in %.1f s" % (K, nt, time.time() - t0), file=sys.stderr, flush=True)
     t1 = time.time()
     # solve at a slightly larger x; since every term has d >= 1 this leaves strict slack at 1/b
-    x = 1.0 / 8.7985
+    x = 1.0 / 8.7982499
     y, its = solve(K, terms, x)
     print("U: fixed point after %d iterations, %.1f s" % (its, time.time() - t1), file=sys.stderr, flush=True)
     t2 = time.time()
@@ -4195,7 +4195,7 @@ def certify_renewal_lower():
     print(f"A(1-P) = 1 residual over all computed orders: {truncation_identity_residual(a, p)}")
 
     # 3. Exact certified lower end.
-    lower = best_lower_end(p, decimals=11)
+    lower = best_lower_end(p, decimals=16)
     if not certifies(lower, p):
         raise SystemExit("internal error: the reported lower end does not pass its own test")
     if lower <= Fraction(65542, 10000):
