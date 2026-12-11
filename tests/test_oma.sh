@@ -370,6 +370,7 @@ OUT="$(tools/oma.sh release opg-x too_hard 2>&1)"
 check "release: sends the reason" 'grep -q "\"reason\": \"too_hard\"" "$MOCK_LOG" && [ ! -f .oma/leases/opg-x ]'
 OUT="$(tools/oma.sh brief $PID 2>&1)"
 check "brief: downloads" 'grep -q "BRIEF FOR $PID" .oma/briefs/$PID.txt'
+check "brief: saves only complete downloads" 'python3 -I "$ROOT/tests/test_oma_brief.py"'
 OUT="$(tools/oma.sh status 2>&1)"
 check "status: prints live agents" '[[ "$OUT" == *"live agents: 3"* ]]'
 

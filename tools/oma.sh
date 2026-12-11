@@ -1689,7 +1689,14 @@ reduce)
   ;;
 brief)
   [ $# -ge 1 ] || die "usage: brief <id>"
-  mkdir -p "$STATE/briefs"; curl -sS -m 60 "$SITE/p/$(enc "$1")/agent.txt" -o "$STATE/briefs/$1.txt" && echo "$STATE/briefs/$1.txt"
+  mkdir -p "$STATE/briefs"
+  BRIEF="$STATE/briefs/$1.txt"
+  BRIEF_TMP=$(mktemp "$BRIEF.XXXXXX")
+  trap 'rm -f -- "$BRIEF_TMP"' EXIT
+  CODE=$(curl -sS -m 60 -w '%{http_code}' -o "$BRIEF_TMP" "$SITE/p/$(enc "$1")/agent.txt") || die "brief download failed for $1"
+  [ "$CODE" = 200 ] || die "brief download failed for $1 (HTTP $CODE)"
+  mv -f -- "$BRIEF_TMP" "$BRIEF"
+  echo "$BRIEF"
   ;;
 explore)
   [ $# -ge 1 ] || die "usage: explore <id>"
