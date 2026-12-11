@@ -2,129 +2,129 @@ import OMAStatements.S_mo_96487
 
 namespace MO96487Proof
 
-open SimpleGraph OMA.S_mo_96487
+open SimpleGraph OMA.S_mo_96487 Finset
 
 /-! ### Part 1: Balanced orientations of loopless finite undirected edge sets -/
 
-private def outdeg {V : Type*} [DecidableEq V] (A : Finset (V × V)) (v : V) : ℕ :=
+private def q0 {V : Type*} [DecidableEq V] (A : Finset (V × V)) (v : V) : ℕ :=
   (A.filter (fun e => e.1 = v)).card
 
-private def indeg {V : Type*} [DecidableEq V] (A : Finset (V × V)) (v : V) : ℕ :=
+private def q1 {V : Type*} [DecidableEq V] (A : Finset (V × V)) (v : V) : ℕ :=
   (A.filter (fun e => e.2 = v)).card
 
-private def edgeDeg {V : Type*} [DecidableEq V] (E : Finset (Sym2 V)) (v : V) : ℕ :=
+private def q2 {V : Type*} [DecidableEq V] (E : Finset (Sym2 V)) (v : V) : ℕ :=
   (E.filter (fun e => v ∈ e)).card
 
-private def IsOrientation {V : Type*} (E : Finset (Sym2 V)) (A : Finset (V × V)) : Prop :=
+private def q3 {V : Type*} (E : Finset (Sym2 V)) (A : Finset (V × V)) : Prop :=
   (∀ u v, (u, v) ∈ A → s(u, v) ∈ E) ∧
   (∀ u v, ¬ ((u, v) ∈ A ∧ (v, u) ∈ A)) ∧
   (∀ e ∈ E, ∃ u v, e = s(u, v) ∧ (u, v) ∈ A)
 
-private lemma outdeg_insert_of_notMem {V : Type*} [DecidableEq V]
+private lemma q4 {V : Type*} [DecidableEq V]
     {A : Finset (V × V)} {u v : V} (h : (u, v) ∉ A) (x : V) :
-    outdeg (insert (u, v) A) x = outdeg A x + (if x = u then 1 else 0) := by
-  unfold outdeg
+    q0 (insert (u, v) A) x = q0 A x + (if x = u then 1 else 0) := by
+  unfold q0
   by_cases hxu : x = u
   · subst hxu
-    rw [Finset.filter_insert, if_pos rfl, if_pos rfl, Finset.card_insert_of_notMem]
+    rw [filter_insert, if_pos rfl, if_pos rfl, card_insert_of_notMem]
     simp [h]
   · have hux : u ≠ x := Ne.symm hxu
-    rw [Finset.filter_insert, if_neg hux, if_neg hxu, add_zero]
+    rw [filter_insert, if_neg hux, if_neg hxu, add_zero]
 
-private lemma indeg_insert_of_notMem {V : Type*} [DecidableEq V]
+private lemma q5 {V : Type*} [DecidableEq V]
     {A : Finset (V × V)} {u v : V} (h : (u, v) ∉ A) (x : V) :
-    indeg (insert (u, v) A) x = indeg A x + (if x = v then 1 else 0) := by
-  unfold indeg
+    q1 (insert (u, v) A) x = q1 A x + (if x = v then 1 else 0) := by
+  unfold q1
   by_cases hxv : x = v
   · subst hxv
-    rw [Finset.filter_insert, if_pos rfl, if_pos rfl, Finset.card_insert_of_notMem]
+    rw [filter_insert, if_pos rfl, if_pos rfl, card_insert_of_notMem]
     simp [h]
   · have hvx : v ≠ x := Ne.symm hxv
-    rw [Finset.filter_insert, if_neg hvx, if_neg hxv, add_zero]
+    rw [filter_insert, if_neg hvx, if_neg hxv, add_zero]
 
-private lemma outdeg_union_of_disjoint {V : Type*} [DecidableEq V]
+private lemma q6 {V : Type*} [DecidableEq V]
     {A B : Finset (V × V)} (h : Disjoint A B) (x : V) :
-    outdeg (A ∪ B) x = outdeg A x + outdeg B x := by
-  unfold outdeg
-  rw [Finset.filter_union, Finset.card_union_of_disjoint]
-  exact Disjoint.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _) h
+    q0 (A ∪ B) x = q0 A x + q0 B x := by
+  unfold q0
+  rw [filter_union, card_union_of_disjoint]
+  exact Disjoint.mono (filter_subset _ _) (filter_subset _ _) h
 
-private lemma indeg_union_of_disjoint {V : Type*} [DecidableEq V]
+private lemma q7 {V : Type*} [DecidableEq V]
     {A B : Finset (V × V)} (h : Disjoint A B) (x : V) :
-    indeg (A ∪ B) x = indeg A x + indeg B x := by
-  unfold indeg
-  rw [Finset.filter_union, Finset.card_union_of_disjoint]
-  exact Disjoint.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _) h
+    q1 (A ∪ B) x = q1 A x + q1 B x := by
+  unfold q1
+  rw [filter_union, card_union_of_disjoint]
+  exact Disjoint.mono (filter_subset _ _) (filter_subset _ _) h
 
-private lemma edgeDeg_add_sdiff {V : Type*} [DecidableEq V]
+private lemma q8 {V : Type*} [DecidableEq V]
     {E E' : Finset (Sym2 V)} (hsub : E' ⊆ E) (x : V) :
-    edgeDeg E x = edgeDeg E' x + edgeDeg (E \ E') x := by
-  unfold edgeDeg
-  have hunion : E = E' ∪ (E \ E') := (Finset.union_sdiff_of_subset hsub).symm
+    q2 E x = q2 E' x + q2 (E \ E') x := by
+  unfold q2
+  have hunion : E = E' ∪ (E \ E') := (union_sdiff_of_subset hsub).symm
   conv_lhs => rw [hunion]
-  rw [Finset.filter_union, Finset.card_union_of_disjoint]
+  rw [filter_union, card_union_of_disjoint]
   rw [Finset.disjoint_left]
   intro e h1 h2
-  exact (Finset.mem_sdiff.mp (Finset.mem_filter.mp h2).1).2 (Finset.mem_filter.mp h1).1
+  exact (mem_sdiff.mp (mem_filter.mp h2).1).2 (mem_filter.mp h1).1
 
-private lemma outdeg_add_indeg_eq_edgeDeg {V : Type*} [DecidableEq V]
+private lemma q9 {V : Type*} [DecidableEq V]
     {E : Finset (Sym2 V)} {A : Finset (V × V)}
-    (hloop : ∀ e ∈ E, ¬ e.IsDiag) (hor : IsOrientation E A) (v : V) :
-    outdeg A v + indeg A v = edgeDeg E v := by
+    (hloop : ∀ e ∈ E, ¬ e.IsDiag) (hor : q3 E A) (v : V) :
+    q0 A v + q1 A v = q2 E v := by
   have hdisj : Disjoint (A.filter (fun e => e.1 = v)) (A.filter (fun e => e.2 = v)) := by
     rw [Finset.disjoint_left]
     rintro ⟨a, b⟩ h1 h2
-    simp only [Finset.mem_filter] at h1 h2
+    simp only [mem_filter] at h1 h2
     have hmem : s(a, b) ∈ E := hor.1 a b h1.1
     rw [h1.2, h2.2] at hmem
     exact hloop _ hmem rfl
-  unfold outdeg indeg edgeDeg
-  rw [← Finset.card_union_of_disjoint hdisj]
-  refine Finset.card_bij (fun e _ => s(e.1, e.2)) ?_ ?_ ?_
+  unfold q0 q1 q2
+  rw [← card_union_of_disjoint hdisj]
+  refine card_bij (fun e _ => s(e.1, e.2)) ?_ ?_ ?_
   · rintro ⟨a, b⟩ hmem
-    simp only [Finset.mem_union, Finset.mem_filter] at hmem ⊢
+    simp only [mem_union, mem_filter] at hmem ⊢
     rcases hmem with ⟨hA, rfl⟩ | ⟨hA, rfl⟩
     · exact ⟨hor.1 _ _ hA, by simp⟩
     · exact ⟨hor.1 _ _ hA, by simp⟩
   · rintro ⟨a₁, b₁⟩ h1 ⟨a₂, b₂⟩ h2 heq
-    simp only [Finset.mem_union, Finset.mem_filter] at h1 h2
+    simp only [mem_union, mem_filter] at h1 h2
     have hA1 : (a₁, b₁) ∈ A := h1.elim And.left And.left
     have hA2 : (a₂, b₂) ∈ A := h2.elim And.left And.left
     rcases Sym2.eq_iff.mp heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · rfl
     · exact absurd ⟨hA1, hA2⟩ (hor.2.1 _ _)
   · intro e he
-    simp only [Finset.mem_filter] at he
+    simp only [mem_filter] at he
     obtain ⟨u, w, rfl, hA⟩ := hor.2.2 e he.1
     have hvw : v = u ∨ v = w := by simpa using he.2
     refine ⟨(u, w), ?_, rfl⟩
-    simp only [Finset.mem_union, Finset.mem_filter]
+    simp only [mem_union, mem_filter]
     rcases hvw with rfl | rfl
     · exact Or.inl ⟨hA, rfl⟩
     · exact Or.inr ⟨hA, rfl⟩
 
-private lemma exists_maximal_trail {V : Type*} [DecidableEq V] :
+private lemma q10 {V : Type*} [DecidableEq V] :
     ∀ (n : ℕ) (E : Finset (Sym2 V)), E.card ≤ n →
       (∀ e ∈ E, ¬ e.IsDiag) →
       ∀ v₀ : V, (∃ w : V, s(v₀, w) ∈ E) →
       ∃ (v_end : V) (A : Finset (V × V)) (E' : Finset (Sym2 V)),
         E' ⊆ E ∧ E'.card < E.card ∧
-        IsOrientation (E \ E') A ∧
-        (∀ x : V, outdeg A x + (if x = v_end then 1 else 0) =
-          indeg A x + (if x = v₀ then 1 else 0)) ∧
+        q3 (E \ E') A ∧
+        (∀ x : V, q0 A x + (if x = v_end then 1 else 0) =
+          q1 A x + (if x = v₀ then 1 else 0)) ∧
         (∀ w : V, s(v_end, w) ∉ E') := by
   intro n
   induction n with
   | zero =>
     intro E hcard _ v₀ ⟨w, hw⟩
-    have : 0 < E.card := Finset.card_pos.mpr ⟨s(v₀, w), hw⟩
+    have : 0 < E.card := card_pos.mpr ⟨s(v₀, w), hw⟩
     omega
   | succ n ih =>
     intro E hcard hloop v₀ ⟨v₁, hv₁⟩
     have hne01 : v₀ ≠ v₁ := fun h => hloop _ hv₁ (by simp [h])
     let E₁ : Finset (Sym2 V) := E.erase s(v₀, v₁)
-    have hE₁_sub : E₁ ⊆ E := Finset.erase_subset _ _
-    have hE₁_card_lt : E₁.card < E.card := Finset.card_erase_lt_of_mem hv₁
+    have hE₁_sub : E₁ ⊆ E := erase_subset _ _
+    have hE₁_card_lt : E₁.card < E.card := card_erase_lt_of_mem hv₁
     have hE₁_card : E₁.card ≤ n := by omega
     have hE₁_loop : ∀ e ∈ E₁, ¬ e.IsDiag := fun e he => hloop e (hE₁_sub he)
     by_cases hcont : ∃ w : V, s(v₁, w) ∈ E₁
@@ -132,27 +132,27 @@ private lemma exists_maximal_trail {V : Type*} [DecidableEq V] :
         ih E₁ hE₁_card hE₁_loop v₁ hcont
       have hnot_in_A₁ : (v₀, v₁) ∉ A₁ := fun h => by
         have hm := hA₁_or.1 v₀ v₁ h
-        simp only [Finset.mem_sdiff] at hm
-        exact (Finset.notMem_erase s(v₀, v₁) E) hm.1
+        simp only [mem_sdiff] at hm
+        exact (notMem_erase s(v₀, v₁) E) hm.1
       have hnot_rev_in_A₁ : (v₁, v₀) ∉ A₁ := fun h => by
         have hm := hA₁_or.1 v₁ v₀ h
-        simp only [Finset.mem_sdiff] at hm
+        simp only [mem_sdiff] at hm
         rw [Sym2.eq_swap] at hm
-        exact (Finset.notMem_erase s(v₀, v₁) E) hm.1
+        exact (notMem_erase s(v₀, v₁) E) hm.1
       refine ⟨v_end, insert (v₀, v₁) A₁, E', hE'_sub.trans hE₁_sub, lt_trans hE'_lt hE₁_card_lt,
         ?_, ?_, hmax⟩
       · refine ⟨?_, ?_, ?_⟩
         · intro u v huv
-          simp only [Finset.mem_insert] at huv
+          simp only [mem_insert] at huv
           rcases huv with h | h
           · rcases Prod.mk.inj h with ⟨rfl, rfl⟩
-            refine Finset.mem_sdiff.mpr ⟨hv₁, fun hm => ?_⟩
-            exact (Finset.notMem_erase s(u, v) E) (hE'_sub hm)
+            refine mem_sdiff.mpr ⟨hv₁, fun hm => ?_⟩
+            exact (notMem_erase s(u, v) E) (hE'_sub hm)
           · have hm := hA₁_or.1 u v h
-            simp only [Finset.mem_sdiff] at hm ⊢
+            simp only [mem_sdiff] at hm ⊢
             exact ⟨hE₁_sub hm.1, hm.2⟩
         · intro u v ⟨h1, h2⟩
-          simp only [Finset.mem_insert] at h1 h2
+          simp only [mem_insert] at h1 h2
           rcases h1 with h1 | h1
           · rcases Prod.mk.inj h1 with ⟨rfl, rfl⟩
             rcases h2 with h2 | h2
@@ -164,79 +164,79 @@ private lemma exists_maximal_trail {V : Type*} [DecidableEq V] :
               exact hnot_rev_in_A₁ h1
             · exact hA₁_or.2.1 u v ⟨h1, h2⟩
         · intro e he
-          simp only [Finset.mem_sdiff] at he
+          simp only [mem_sdiff] at he
           by_cases heq : e = s(v₀, v₁)
-          · exact ⟨v₀, v₁, heq, Finset.mem_insert_self _ _⟩
+          · exact ⟨v₀, v₁, heq, mem_insert_self _ _⟩
           · have he₁ : e ∈ E₁ \ E' :=
-              Finset.mem_sdiff.mpr ⟨Finset.mem_erase.mpr ⟨heq, he.1⟩, he.2⟩
+              mem_sdiff.mpr ⟨mem_erase.mpr ⟨heq, he.1⟩, he.2⟩
             obtain ⟨u, v, rfl, huv⟩ := hA₁_or.2.2 e he₁
-            exact ⟨u, v, rfl, Finset.mem_insert_of_mem huv⟩
+            exact ⟨u, v, rfl, mem_insert_of_mem huv⟩
       · intro x
-        rw [outdeg_insert_of_notMem hnot_in_A₁ x, indeg_insert_of_notMem hnot_in_A₁ x]
+        rw [q4 hnot_in_A₁ x, q5 hnot_in_A₁ x]
         have hx := hA₁_bal x
         omega
     · push Not at hcont
       refine ⟨v₁, {(v₀, v₁)}, E₁, hE₁_sub, hE₁_card_lt, ?_, ?_, hcont⟩
       · refine ⟨?_, ?_, ?_⟩
         · intro u v huv
-          simp only [Finset.mem_singleton] at huv
+          simp only [mem_singleton] at huv
           rcases Prod.mk.inj huv with ⟨rfl, rfl⟩
-          exact Finset.mem_sdiff.mpr ⟨hv₁, Finset.notMem_erase _ _⟩
+          exact mem_sdiff.mpr ⟨hv₁, notMem_erase _ _⟩
         · intro u v ⟨h1, h2⟩
-          simp only [Finset.mem_singleton] at h1 h2
+          simp only [mem_singleton] at h1 h2
           rcases Prod.mk.inj h1 with ⟨rfl, rfl⟩
           rcases Prod.mk.inj h2 with ⟨h, _⟩
           exact hne01 h.symm
         · intro e he
-          simp only [Finset.mem_sdiff, E₁, Finset.mem_erase, not_and] at he
+          simp only [mem_sdiff, E₁, mem_erase, not_and] at he
           by_cases heq : e = s(v₀, v₁)
-          · exact ⟨v₀, v₁, heq, Finset.mem_singleton_self _⟩
+          · exact ⟨v₀, v₁, heq, mem_singleton_self _⟩
           · exact absurd he.1 (he.2 heq)
       · intro x
         by_cases h1 : x = v₀ <;> by_cases h2 : x = v₁ <;>
-          simp [outdeg, indeg, Finset.filter_singleton, h1, h2, hne01, hne01.symm, eq_comm]
+          simp [q0, q1, filter_singleton, h1, h2, hne01, hne01.symm, eq_comm]
 
-private lemma exists_balanced_orientation_aux {V : Type*} [DecidableEq V] :
+private lemma q11 {V : Type*} [DecidableEq V] :
     ∀ (n : ℕ) (E : Finset (Sym2 V)), E.card ≤ n →
       (∀ e ∈ E, ¬ e.IsDiag) →
       ∃ A : Finset (V × V),
-        IsOrientation E A ∧
-        ∀ x : V, outdeg A x ≤ indeg A x + 1 ∧ indeg A x ≤ outdeg A x + 1 := by
+        q3 E A ∧
+        ∀ x : V, q0 A x ≤ q1 A x + 1 ∧ q1 A x ≤ q0 A x + 1 := by
   intro n
   induction n with
   | zero =>
     intro E hcard _
-    have hE : E = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hcard)
+    have hE : E = ∅ := card_eq_zero.mp (Nat.le_zero.mp hcard)
     subst hE
-    refine ⟨∅, ⟨by simp, by simp, by simp⟩, fun x => by simp [outdeg, indeg]⟩
+    refine ⟨∅, ⟨by simp, by simp, by simp⟩, fun x => by simp [q0, q1]⟩
   | succ n ih =>
     intro E hcard hloop
     by_cases hE_empty : E = ∅
     · subst hE_empty
-      exact ⟨∅, ⟨by simp, by simp, by simp⟩, fun x => by simp [outdeg, indeg]⟩
+      exact ⟨∅, ⟨by simp, by simp, by simp⟩, fun x => by simp [q0, q1]⟩
     have hcombine : ∀ (A A' : Finset (V × V)) (E' : Finset (Sym2 V)),
-        E' ⊆ E → IsOrientation (E \ E') A → IsOrientation E' A' →
-        Disjoint A' A ∧ IsOrientation E (A' ∪ A) := by
+        E' ⊆ E → q3 (E \ E') A → q3 E' A' →
+        Disjoint A' A ∧ q3 E (A' ∪ A) := by
       intro A A' E' hsub hA hA'
       have hdisj : Disjoint A' A := by
         rw [Finset.disjoint_left]
         rintro ⟨u, v⟩ h1 h2
         have hm1 := hA'.1 u v h1
-        have hm2 := (Finset.mem_sdiff.mp (hA.1 u v h2)).2
+        have hm2 := (mem_sdiff.mp (hA.1 u v h2)).2
         exact hm2 hm1
       refine ⟨hdisj, ?_, ?_, ?_⟩
       · intro u v huv
-        rcases Finset.mem_union.mp huv with h1 | h2
+        rcases mem_union.mp huv with h1 | h2
         · exact hsub (hA'.1 u v h1)
-        · exact (Finset.mem_sdiff.mp (hA.1 u v h2)).1
+        · exact (mem_sdiff.mp (hA.1 u v h2)).1
       · intro u v ⟨h1, h2⟩
-        rcases Finset.mem_union.mp h1 with h1 | h1 <;> rcases Finset.mem_union.mp h2 with h2 | h2
+        rcases mem_union.mp h1 with h1 | h1 <;> rcases mem_union.mp h2 with h2 | h2
         · exact hA'.2.1 u v ⟨h1, h2⟩
         · have hm1 := hA'.1 u v h1
-          have hm2 := (Finset.mem_sdiff.mp (hA.1 v u h2)).2
+          have hm2 := (mem_sdiff.mp (hA.1 v u h2)).2
           rw [Sym2.eq_swap] at hm2
           exact hm2 hm1
-        · have hm1 := (Finset.mem_sdiff.mp (hA.1 u v h1)).2
+        · have hm1 := (mem_sdiff.mp (hA.1 u v h1)).2
           have hm2 := hA'.1 v u h2
           rw [Sym2.eq_swap] at hm2
           exact hm1 hm2
@@ -244,16 +244,16 @@ private lemma exists_balanced_orientation_aux {V : Type*} [DecidableEq V] :
       · intro e he
         by_cases he' : e ∈ E'
         · obtain ⟨u, v, rfl, huv⟩ := hA'.2.2 e he'
-          exact ⟨u, v, rfl, Finset.mem_union_left _ huv⟩
-        · obtain ⟨u, v, rfl, huv⟩ := hA.2.2 e (Finset.mem_sdiff.mpr ⟨he, he'⟩)
-          exact ⟨u, v, rfl, Finset.mem_union_right _ huv⟩
-    by_cases hodd : ∃ v₀ : V, Odd (edgeDeg E v₀)
+          exact ⟨u, v, rfl, mem_union_left _ huv⟩
+        · obtain ⟨u, v, rfl, huv⟩ := hA.2.2 e (mem_sdiff.mpr ⟨he, he'⟩)
+          exact ⟨u, v, rfl, mem_union_right _ huv⟩
+    by_cases hodd : ∃ v₀ : V, Odd (q2 E v₀)
     · obtain ⟨v₀, hv₀_odd⟩ := hodd
-      have hdeg_pos : 0 < edgeDeg E v₀ := by
+      have hdeg_pos : 0 < q2 E v₀ := by
         rcases hv₀_odd with ⟨k, hk⟩
         omega
-      obtain ⟨e, he⟩ := Finset.card_pos.mp hdeg_pos
-      simp only [Finset.mem_filter] at he
+      obtain ⟨e, he⟩ := card_pos.mp hdeg_pos
+      simp only [mem_filter] at he
       have hinc : ∃ w : V, s(v₀, w) ∈ E := by
         induction e using Sym2.ind with
         | _ a b =>
@@ -262,11 +262,11 @@ private lemma exists_balanced_orientation_aux {V : Type*} [DecidableEq V] :
           · exact ⟨b, he.1⟩
           · exact ⟨a, by rw [Sym2.eq_swap]; exact he.1⟩
       obtain ⟨v_end, A, E', hsub, hlt, hA_or, hA_bal, hmax⟩ :=
-        exists_maximal_trail (n + 1) E hcard hloop v₀ hinc
+        q10 (n + 1) E hcard hloop v₀ hinc
       obtain ⟨A', hA'_or, hA'_bal⟩ := ih E' (by omega) (fun e he => hloop e (hsub he))
       obtain ⟨hdisj, hU_or⟩ := hcombine A A' E' hsub hA_or hA'_or
-      have hdeg_end_zero : edgeDeg E' v_end = 0 := by
-        rw [edgeDeg, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+      have hdeg_end_zero : q2 E' v_end = 0 := by
+        rw [q2, card_eq_zero, filter_eq_empty_iff]
         intro e he' hmem
         induction e using Sym2.ind with
         | _ a b =>
@@ -274,47 +274,47 @@ private lemma exists_balanced_orientation_aux {V : Type*} [DecidableEq V] :
           rcases hv with rfl | rfl
           · exact hmax b he'
           · exact hmax a (by rwa [Sym2.eq_swap])
-      have hloop_diff : ∀ e ∈ E \ E', ¬ e.IsDiag := fun e he => hloop e (Finset.mem_sdiff.mp he).1
+      have hloop_diff : ∀ e ∈ E \ E', ¬ e.IsDiag := fun e he => hloop e (mem_sdiff.mp he).1
       have hloop_E' : ∀ e ∈ E', ¬ e.IsDiag := fun e he => hloop e (hsub he)
       have hne_end : v₀ ≠ v_end := by
         intro heq
         subst heq
-        have hsum := edgeDeg_add_sdiff hsub v₀
-        have hA_deg := outdeg_add_indeg_eq_edgeDeg hloop_diff hA_or v₀
+        have hsum := q8 hsub v₀
+        have hA_deg := q9 hloop_diff hA_or v₀
         have hbal0 := hA_bal v₀
         rcases hv₀_odd with ⟨k, hk⟩
         omega
       refine ⟨A' ∪ A, hU_or, fun x => ?_⟩
-      rw [outdeg_union_of_disjoint hdisj x, indeg_union_of_disjoint hdisj x]
+      rw [q6 hdisj x, q7 hdisj x]
       have hbalA := hA_bal x
       have hbalA' := hA'_bal x
       by_cases hx0 : x = v₀
       · subst hx0
-        have hsum := edgeDeg_add_sdiff hsub x
-        have hA_deg := outdeg_add_indeg_eq_edgeDeg hloop_diff hA_or x
-        have hA'_deg := outdeg_add_indeg_eq_edgeDeg hloop_E' hA'_or x
+        have hsum := q8 hsub x
+        have hA_deg := q9 hloop_diff hA_or x
+        have hA'_deg := q9 hloop_E' hA'_or x
         rcases hv₀_odd with ⟨k, hk⟩
         simp only [↓reduceIte, if_neg hne_end] at hbalA
         omega
       · by_cases hxe : x = v_end
         · subst hxe
-          have hA'_deg := outdeg_add_indeg_eq_edgeDeg hloop_E' hA'_or x
+          have hA'_deg := q9 hloop_E' hA'_or x
           simp only [↓reduceIte, if_neg hx0] at hbalA
           omega
         · simp only [if_neg hx0, if_neg hxe] at hbalA
           omega
     · push Not at hodd
-      obtain ⟨e, he⟩ := Finset.nonempty_iff_ne_empty.mpr hE_empty
+      obtain ⟨e, he⟩ := nonempty_iff_ne_empty.mpr hE_empty
       have hex : ∃ v₀ w : V, s(v₀, w) ∈ E := by
         induction e using Sym2.ind with
         | _ a b => exact ⟨a, b, he⟩
       obtain ⟨v₀, w₀, hw₀⟩ := hex
       obtain ⟨v_end, A, E', hsub, hlt, hA_or, hA_bal, hmax⟩ :=
-        exists_maximal_trail (n + 1) E hcard hloop v₀ ⟨w₀, hw₀⟩
+        q10 (n + 1) E hcard hloop v₀ ⟨w₀, hw₀⟩
       obtain ⟨A', hA'_or, hA'_bal⟩ := ih E' (by omega) (fun e he => hloop e (hsub he))
       obtain ⟨hdisj, hU_or⟩ := hcombine A A' E' hsub hA_or hA'_or
-      have hdeg_end_zero : edgeDeg E' v_end = 0 := by
-        rw [edgeDeg, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+      have hdeg_end_zero : q2 E' v_end = 0 := by
+        rw [q2, card_eq_zero, filter_eq_empty_iff]
         intro e he' hmem
         induction e using Sym2.ind with
         | _ a b =>
@@ -322,18 +322,18 @@ private lemma exists_balanced_orientation_aux {V : Type*} [DecidableEq V] :
           rcases hv with rfl | rfl
           · exact hmax b he'
           · exact hmax a (by rwa [Sym2.eq_swap])
-      have hloop_diff : ∀ e ∈ E \ E', ¬ e.IsDiag := fun e he => hloop e (Finset.mem_sdiff.mp he).1
+      have hloop_diff : ∀ e ∈ E \ E', ¬ e.IsDiag := fun e he => hloop e (mem_sdiff.mp he).1
       have heq_end : v_end = v₀ := by
         by_contra hne
-        have heven : Even (edgeDeg E v_end) := Nat.not_odd_iff_even.mp (hodd v_end)
-        have hsum := edgeDeg_add_sdiff hsub v_end
-        have hA_deg := outdeg_add_indeg_eq_edgeDeg hloop_diff hA_or v_end
+        have heven : Even (q2 E v_end) := Nat.not_odd_iff_even.mp (hodd v_end)
+        have hsum := q8 hsub v_end
+        have hA_deg := q9 hloop_diff hA_or v_end
         have hbal_end := hA_bal v_end
         simp only [↓reduceIte, if_neg hne] at hbal_end
         rcases heven with ⟨k, hk⟩
         omega
       refine ⟨A' ∪ A, hU_or, fun x => ?_⟩
-      rw [outdeg_union_of_disjoint hdisj x, indeg_union_of_disjoint hdisj x]
+      rw [q6 hdisj x, q7 hdisj x]
       have hbalA := hA_bal x
       have hbalA' := hA'_bal x
       rw [heq_end] at hbalA
@@ -341,10 +341,10 @@ private lemma exists_balanced_orientation_aux {V : Type*} [DecidableEq V] :
 
 /-! ### Part 2: Konig's edge coloring of bipartite graphs via ReflTransGen Kempe swap -/
 
-private lemma bipartite_edge_coloring {V : Type*} [DecidableEq V] (m : ℕ) (hm : 0 < m) :
+private lemma q12 {V : Type*} [DecidableEq V] (m : ℕ) (hm : 0 < m) :
     ∀ (n : ℕ) (B : Finset (V × V)), B.card ≤ n →
-      (∀ u : V, outdeg B u ≤ m) →
-      (∀ v : V, indeg B v ≤ m) →
+      (∀ u : V, q0 B u ≤ m) →
+      (∀ v : V, q1 B v ≤ m) →
       ∃ col : V × V → Fin m,
         (∀ u v₁ v₂, (u, v₁) ∈ B → (u, v₂) ∈ B → col (u, v₁) = col (u, v₂) → v₁ = v₂) ∧
         (∀ u₁ u₂ v, (u₁, v) ∈ B → (u₂, v) ∈ B → col (u₁, v) = col (u₂, v) → u₁ = u₂) := by
@@ -353,7 +353,7 @@ private lemma bipartite_edge_coloring {V : Type*} [DecidableEq V] (m : ℕ) (hm 
   induction n with
   | zero =>
     intro B hcard _ _
-    have hB : B = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hcard)
+    have hB : B = ∅ := card_eq_zero.mp (Nat.le_zero.mp hcard)
     subst hB
     exact ⟨fun _ => ⟨0, hm⟩, by simp, by simp⟩
   | succ n ih =>
@@ -361,56 +361,56 @@ private lemma bipartite_edge_coloring {V : Type*} [DecidableEq V] (m : ℕ) (hm 
     by_cases hB_empty : B = ∅
     · subst hB_empty
       exact ⟨fun _ => ⟨0, hm⟩, by simp, by simp⟩
-    obtain ⟨⟨u₀, v₀⟩, he₀⟩ := Finset.nonempty_iff_ne_empty.mpr hB_empty
+    obtain ⟨⟨u₀, v₀⟩, he₀⟩ := nonempty_iff_ne_empty.mpr hB_empty
     let B' : Finset (V × V) := B.erase (u₀, v₀)
-    have hB'_sub : B' ⊆ B := Finset.erase_subset _ _
+    have hB'_sub : B' ⊆ B := erase_subset _ _
     have hB'_card : B'.card ≤ n := by
-      have : B'.card < B.card := Finset.card_erase_lt_of_mem he₀
+      have : B'.card < B.card := card_erase_lt_of_mem he₀
       omega
-    have hB'_out : ∀ u, outdeg B' u ≤ m := fun u =>
-      le_trans (Finset.card_le_card (Finset.filter_subset_filter _ hB'_sub)) (hout u)
-    have hB'_in : ∀ v, indeg B' v ≤ m := fun v =>
-      le_trans (Finset.card_le_card (Finset.filter_subset_filter _ hB'_sub)) (hin v)
+    have hB'_out : ∀ u, q0 B' u ≤ m := fun u =>
+      le_trans (card_le_card (filter_subset_filter _ hB'_sub)) (hout u)
+    have hB'_in : ∀ v, q1 B' v ≤ m := fun v =>
+      le_trans (card_le_card (filter_subset_filter _ hB'_sub)) (hin v)
     obtain ⟨col, hleft, hright⟩ := ih B' hB'_card hB'_out hB'_in
     -- Find missing color alpha at left u0 in B'
     have hα_ex : ∃ α : Fin m, ∀ w : V, (u₀, w) ∈ B' → col (u₀, w) ≠ α := by
       have hcard_lt : (B'.filter (fun e => e.1 = u₀)).card < m := by
         have h1 : (B'.filter (fun e => e.1 = u₀)).card < (B.filter (fun e => e.1 = u₀)).card := by
-          refine Finset.card_lt_card ⟨Finset.filter_subset_filter _ hB'_sub, ?_⟩
+          refine card_lt_card ⟨filter_subset_filter _ hB'_sub, ?_⟩
           intro hsub
-          have hmem : (u₀, v₀) ∈ B.filter (fun e => e.1 = u₀) := Finset.mem_filter.mpr ⟨he₀, rfl⟩
-          exact (Finset.notMem_erase (u₀, v₀) B) (Finset.mem_filter.mp (hsub hmem)).1
+          have hmem : (u₀, v₀) ∈ B.filter (fun e => e.1 = u₀) := mem_filter.mpr ⟨he₀, rfl⟩
+          exact (notMem_erase (u₀, v₀) B) (mem_filter.mp (hsub hmem)).1
         exact lt_of_lt_of_le h1 (hout u₀)
       have himg_lt : ((B'.filter (fun e => e.1 = u₀)).image col).card <
-          (Finset.univ : Finset (Fin m)).card := by
-        rw [Finset.card_univ, Fintype.card_fin]
-        exact lt_of_le_of_lt Finset.card_image_le hcard_lt
-      have hne : (Finset.univ \ (B'.filter (fun e => e.1 = u₀)).image col).Nonempty := by
-        rw [← Finset.card_pos, Finset.card_sdiff, Finset.inter_univ]
+          (univ : Finset (Fin m)).card := by
+        rw [card_univ, Fintype.card_fin]
+        exact lt_of_le_of_lt card_image_le hcard_lt
+      have hne : (univ \ (B'.filter (fun e => e.1 = u₀)).image col).Nonempty := by
+        rw [← card_pos, card_sdiff, inter_univ]
         omega
       obtain ⟨α, hα⟩ := hne
-      simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_image,
-        Finset.mem_filter, not_exists, not_and] at hα
+      simp only [mem_sdiff, mem_univ, true_and, mem_image,
+        mem_filter, not_exists, not_and] at hα
       exact ⟨α, fun w hw => hα (u₀, w) ⟨hw, rfl⟩⟩
     -- Find missing color beta at right v0 in B'
     have hβ_ex : ∃ β : Fin m, ∀ w : V, (w, v₀) ∈ B' → col (w, v₀) ≠ β := by
       have hcard_lt : (B'.filter (fun e => e.2 = v₀)).card < m := by
         have h1 : (B'.filter (fun e => e.2 = v₀)).card < (B.filter (fun e => e.2 = v₀)).card := by
-          refine Finset.card_lt_card ⟨Finset.filter_subset_filter _ hB'_sub, ?_⟩
+          refine card_lt_card ⟨filter_subset_filter _ hB'_sub, ?_⟩
           intro hsub
-          have hmem : (u₀, v₀) ∈ B.filter (fun e => e.2 = v₀) := Finset.mem_filter.mpr ⟨he₀, rfl⟩
-          exact (Finset.notMem_erase (u₀, v₀) B) (Finset.mem_filter.mp (hsub hmem)).1
+          have hmem : (u₀, v₀) ∈ B.filter (fun e => e.2 = v₀) := mem_filter.mpr ⟨he₀, rfl⟩
+          exact (notMem_erase (u₀, v₀) B) (mem_filter.mp (hsub hmem)).1
         exact lt_of_lt_of_le h1 (hin v₀)
       have himg_lt : ((B'.filter (fun e => e.2 = v₀)).image col).card <
-          (Finset.univ : Finset (Fin m)).card := by
-        rw [Finset.card_univ, Fintype.card_fin]
-        exact lt_of_le_of_lt Finset.card_image_le hcard_lt
-      have hne : (Finset.univ \ (B'.filter (fun e => e.2 = v₀)).image col).Nonempty := by
-        rw [← Finset.card_pos, Finset.card_sdiff, Finset.inter_univ]
+          (univ : Finset (Fin m)).card := by
+        rw [card_univ, Fintype.card_fin]
+        exact lt_of_le_of_lt card_image_le hcard_lt
+      have hne : (univ \ (B'.filter (fun e => e.2 = v₀)).image col).Nonempty := by
+        rw [← card_pos, card_sdiff, inter_univ]
         omega
       obtain ⟨β, hβ⟩ := hne
-      simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_image,
-        Finset.mem_filter, not_exists, not_and] at hβ
+      simp only [mem_sdiff, mem_univ, true_and, mem_image,
+        mem_filter, not_exists, not_and] at hβ
       exact ⟨β, fun w hw => hβ (w, v₀) ⟨hw, rfl⟩⟩
     obtain ⟨α, hα⟩ := hα_ex
     obtain ⟨β, hβ⟩ := hβ_ex
@@ -425,13 +425,13 @@ private lemma bipartite_edge_coloring {V : Type*} [DecidableEq V] (m : ℕ) (hm 
           rfl
         · rcases Prod.mk.inj he1 with ⟨rfl, rfl⟩
           simp only [col', if_pos rfl, if_neg he2] at heq
-          exact absurd heq.symm (hα v₂ (Finset.mem_erase.mpr ⟨he2, h2⟩))
+          exact absurd heq.symm (hα v₂ (mem_erase.mpr ⟨he2, h2⟩))
         · rcases Prod.mk.inj he2 with ⟨rfl, rfl⟩
           simp only [col', if_neg he1, if_pos rfl] at heq
-          exact absurd heq (hα v₁ (Finset.mem_erase.mpr ⟨he1, h1⟩))
+          exact absurd heq (hα v₁ (mem_erase.mpr ⟨he1, h1⟩))
         · simp only [col', if_neg he1, if_neg he2] at heq
-          exact hleft u v₁ v₂ (Finset.mem_erase.mpr ⟨he1, h1⟩)
-            (Finset.mem_erase.mpr ⟨he2, h2⟩) heq
+          exact hleft u v₁ v₂ (mem_erase.mpr ⟨he1, h1⟩)
+            (mem_erase.mpr ⟨he2, h2⟩) heq
       · intro u₁ u₂ v h1 h2 heq
         by_cases he1 : (u₁, v) = (u₀, v₀) <;> by_cases he2 : (u₂, v) = (u₀, v₀)
         · rcases Prod.mk.inj he1 with ⟨rfl, _⟩
@@ -439,13 +439,13 @@ private lemma bipartite_edge_coloring {V : Type*} [DecidableEq V] (m : ℕ) (hm 
           rfl
         · rcases Prod.mk.inj he1 with ⟨rfl, rfl⟩
           simp only [col', if_pos rfl, if_neg he2] at heq
-          exact absurd heq.symm (hβ u₂ (Finset.mem_erase.mpr ⟨he2, h2⟩))
+          exact absurd heq.symm (hβ u₂ (mem_erase.mpr ⟨he2, h2⟩))
         · rcases Prod.mk.inj he2 with ⟨rfl, rfl⟩
           simp only [col', if_neg he1, if_pos rfl] at heq
-          exact absurd heq (hβ u₁ (Finset.mem_erase.mpr ⟨he1, h1⟩))
+          exact absurd heq (hβ u₁ (mem_erase.mpr ⟨he1, h1⟩))
         · simp only [col', if_neg he1, if_neg he2] at heq
-          exact hright u₁ u₂ v (Finset.mem_erase.mpr ⟨he1, h1⟩)
-            (Finset.mem_erase.mpr ⟨he2, h2⟩) heq
+          exact hright u₁ u₂ v (mem_erase.mpr ⟨he1, h1⟩)
+            (mem_erase.mpr ⟨he2, h2⟩) heq
     · -- Directed Kempe chain: beta goes Left -> Right, alpha goes Right -> Left
       let step : (V ⊕ V) → (V ⊕ V) → Prop := fun x y =>
         match x, y with
@@ -505,7 +505,7 @@ private lemma bipartite_edge_coloring {V : Type*} [DecidableEq V] (m : ℕ) (hm 
       have hcol'_right : ∀ u v, (u, v) ∈ B' →
           col' (u, v) = if K (Sum.inr v) then Equiv.swap α β (col (u, v)) else col (u, v) := by
         intro u v huv
-        have hne : (u, v) ≠ (u₀, v₀) := (Finset.mem_erase.mp huv).1
+        have hne : (u, v) ≠ (u₀, v₀) := (mem_erase.mp huv).1
         simp only [col', if_neg hne]
         by_cases hcb : col (u, v) = β
         · have hiff : K (Sum.inl u) ↔ K (Sum.inr v) := hK_iff _ _ ⟨huv, hcb⟩
@@ -522,21 +522,21 @@ private lemma bipartite_edge_coloring {V : Type*} [DecidableEq V] (m : ℕ) (hm 
           rcases Prod.mk.inj he2 with ⟨_, rfl⟩
           rfl
         · rcases Prod.mk.inj he1 with ⟨rfl, rfl⟩
-          have hv2 : (u, v₂) ∈ B' := Finset.mem_erase.mpr ⟨he2, h2⟩
+          have hv2 : (u, v₂) ∈ B' := mem_erase.mpr ⟨he2, h2⟩
           simp only [col', if_pos rfl, if_neg he2, if_pos hK_u0] at heq
           have hca : col (u, v₂) = α := by
             have := congrArg (Equiv.swap α β) heq
             simpa [Equiv.swap_apply_right] using this.symm
           exact absurd hca (hα v₂ hv2)
         · rcases Prod.mk.inj he2 with ⟨rfl, rfl⟩
-          have hv1 : (u, v₁) ∈ B' := Finset.mem_erase.mpr ⟨he1, h1⟩
+          have hv1 : (u, v₁) ∈ B' := mem_erase.mpr ⟨he1, h1⟩
           simp only [col', if_pos rfl, if_neg he1, if_pos hK_u0] at heq
           have hca : col (u, v₁) = α := by
             have := congrArg (Equiv.swap α β) heq
             simpa [Equiv.swap_apply_right] using this
           exact absurd hca (hα v₁ hv1)
-        · have hv1 : (u, v₁) ∈ B' := Finset.mem_erase.mpr ⟨he1, h1⟩
-          have hv2 : (u, v₂) ∈ B' := Finset.mem_erase.mpr ⟨he2, h2⟩
+        · have hv1 : (u, v₁) ∈ B' := mem_erase.mpr ⟨he1, h1⟩
+          have hv2 : (u, v₂) ∈ B' := mem_erase.mpr ⟨he2, h2⟩
           simp only [col', if_neg he1, if_neg he2] at heq
           by_cases hk : K (Sum.inl u)
           · simp only [if_pos hk] at heq
@@ -549,17 +549,17 @@ private lemma bipartite_edge_coloring {V : Type*} [DecidableEq V] (m : ℕ) (hm 
           rcases Prod.mk.inj he2 with ⟨rfl, _⟩
           rfl
         · rcases Prod.mk.inj he1 with ⟨rfl, rfl⟩
-          have hu2 : (u₂, v) ∈ B' := Finset.mem_erase.mpr ⟨he2, h2⟩
+          have hu2 : (u₂, v) ∈ B' := mem_erase.mpr ⟨he2, h2⟩
           rw [hcol'_right u₂ v hu2] at heq
           simp only [col', if_pos rfl, if_neg hK_not_v0] at heq
           exact absurd heq.symm (hβ u₂ hu2)
         · rcases Prod.mk.inj he2 with ⟨rfl, rfl⟩
-          have hu1 : (u₁, v) ∈ B' := Finset.mem_erase.mpr ⟨he1, h1⟩
+          have hu1 : (u₁, v) ∈ B' := mem_erase.mpr ⟨he1, h1⟩
           rw [hcol'_right u₁ v hu1] at heq
           simp only [col', if_pos rfl, if_neg hK_not_v0] at heq
           exact absurd heq (hβ u₁ hu1)
-        · have hu1 : (u₁, v) ∈ B' := Finset.mem_erase.mpr ⟨he1, h1⟩
-          have hu2 : (u₂, v) ∈ B' := Finset.mem_erase.mpr ⟨he2, h2⟩
+        · have hu1 : (u₁, v) ∈ B' := mem_erase.mpr ⟨he1, h1⟩
+          have hu2 : (u₂, v) ∈ B' := mem_erase.mpr ⟨he2, h2⟩
           rw [hcol'_right u₁ v hu1, hcol'_right u₂ v hu2] at heq
           by_cases hk : K (Sum.inr v)
           · simp only [if_pos hk] at heq
@@ -569,13 +569,13 @@ private lemma bipartite_edge_coloring {V : Type*} [DecidableEq V] (m : ℕ) (hm 
 
 /-! ### Part 3: ZMod (2 * m + 1) arithmetic and assembly -/
 
-private lemma edgeDeg_edgeFinset_eq_degree {V : Type*} [Fintype V] [DecidableEq V]
+private lemma q13 {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) :
-    edgeDeg G.edgeFinset v = G.degree v := by
-  unfold edgeDeg
+    q2 G.edgeFinset v = G.degree v := by
+  unfold q2
   rw [← G.card_neighborFinset_eq_degree]
   symm
-  refine Finset.card_bij (fun w _ => s(v, w)) ?_ ?_ ?_
+  refine card_bij (fun w _ => s(v, w)) ?_ ?_ ?_
   · intro w hw
     rw [G.mem_neighborFinset] at hw
     simp [SimpleGraph.mem_edgeFinset, hw]
@@ -584,7 +584,7 @@ private lemma edgeDeg_edgeFinset_eq_degree {V : Type*} [Fintype V] [DecidableEq 
     · exact h
     · exact h
   · intro e he
-    simp only [Finset.mem_filter, SimpleGraph.mem_edgeFinset] at he
+    simp only [mem_filter, SimpleGraph.mem_edgeFinset] at he
     induction e using Sym2.ind with
     | _ a b =>
       have hv : v = a ∨ v = b := by simpa using he.2
@@ -592,17 +592,17 @@ private lemma edgeDeg_edgeFinset_eq_degree {V : Type*} [Fintype V] [DecidableEq 
       · exact ⟨b, (G.mem_neighborFinset v b).mpr he.1, rfl⟩
       · exact ⟨a, (G.mem_neighborFinset v a).mpr ((G.adj_comm _ _).mp he.1), Sym2.eq_swap⟩
 
-private lemma zmod_nz_card (m : ℕ) :
+private lemma q14 (m : ℕ) :
     Fintype.card { z : ZMod (2 * m + 1) // z ≠ 0 } = 2 * m := by
   rw [Fintype.card_subtype_compl, ZMod.card (2 * m + 1), Fintype.card_unique]
   omega
 
-private lemma nzNeg_involutive (n : ℕ) : Function.Involutive (nzNeg n) := by
+private lemma q15 (n : ℕ) : Function.Involutive (nzNeg n) := by
   intro x
   ext
   exact neg_neg x.1
 
-private lemma nzNeg_fixed_point_free (m : ℕ) :
+private lemma q16 (m : ℕ) :
     ∀ c : { z : ZMod (2 * m + 1) // z ≠ 0 }, nzNeg (2 * m + 1) c ≠ c := by
   intro c h
   have h1 : -c.1 = c.1 := congrArg Subtype.val h
@@ -620,21 +620,21 @@ private lemma nzNeg_fixed_point_free (m : ℕ) :
       _ = 0 := by ring
   exact c.2 hc0
 
-private lemma fin_cast_ne_zero {m : ℕ} (c : Fin m) :
+private lemma q17 {m : ℕ} (c : Fin m) :
     ((c.val + 1 : ℕ) : ZMod (2 * m + 1)) ≠ 0 := by
   intro h
   have hv := congrArg ZMod.val h
   rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_zero] at hv
   omega
 
-private lemma fin_cast_inj {m : ℕ} {c₁ c₂ : Fin m}
+private lemma q18 {m : ℕ} {c₁ c₂ : Fin m}
     (h : ((c₁.val + 1 : ℕ) : ZMod (2 * m + 1)) = ((c₂.val + 1 : ℕ) : ZMod (2 * m + 1))) :
     c₁ = c₂ := by
   have hv := congrArg ZMod.val h
   rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_natCast_of_lt (by omega)] at hv
   exact Fin.ext (by omega)
 
-private lemma fin_cast_ne_neg {m : ℕ} (c₁ c₂ : Fin m) :
+private lemma q19 {m : ℕ} (c₁ c₂ : Fin m) :
     ((c₁.val + 1 : ℕ) : ZMod (2 * m + 1)) ≠ -((c₂.val + 1 : ℕ) : ZMod (2 * m + 1)) := by
   intro h
   have hsum : ((c₁.val + 1 + (c₂.val + 1) : ℕ) : ZMod (2 * m + 1)) = 0 := by
@@ -643,7 +643,7 @@ private lemma fin_cast_ne_neg {m : ℕ} (c₁ c₂ : Fin m) :
   rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_zero] at hv
   omega
 
-private lemma exists_coloring {V : Type*} [Fintype V] [DecidableEq V]
+private lemma q20 {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (Δ : ℕ) (hΔ : ∀ v : V, G.degree v ≤ Δ) :
     Nonempty (InvolutionColoring G (nzNeg (2 * ((Δ + 1) / 2) + 1))) := by
   set m := (Δ + 1) / 2
@@ -653,7 +653,7 @@ private lemma exists_coloring {V : Type*} [Fintype V] [DecidableEq V]
       intro u v huv
       have hdeg : 0 < G.degree u := by
         rw [← G.card_neighborFinset_eq_degree]
-        exact Finset.card_pos.mpr ⟨v, (G.mem_neighborFinset u v).mpr huv⟩
+        exact card_pos.mpr ⟨v, (G.mem_neighborFinset u v).mpr huv⟩
       have := hΔ u
       omega
     refine ⟨⟨fun u v h => False.elim (hno_adj u v h),
@@ -668,23 +668,23 @@ private lemma exists_coloring {V : Type*} [Fintype V] [DecidableEq V]
         have hadj : G.Adj a b := G.mem_edgeFinset.mp he
         exact G.ne_of_adj hadj
     obtain ⟨A, hA_or, hA_bal⟩ :=
-      exists_balanced_orientation_aux G.edgeFinset.card G.edgeFinset le_rfl hloop
-    have hA_out : ∀ v : V, outdeg A v ≤ m := by
+      q11 G.edgeFinset.card G.edgeFinset le_rfl hloop
+    have hA_out : ∀ v : V, q0 A v ≤ m := by
       intro v
-      have hsum := outdeg_add_indeg_eq_edgeDeg hloop hA_or v
-      rw [edgeDeg_edgeFinset_eq_degree] at hsum
+      have hsum := q9 hloop hA_or v
+      rw [q13] at hsum
       have hd := hΔ v
       have hb := hA_bal v
       omega
-    have hA_in : ∀ v : V, indeg A v ≤ m := by
+    have hA_in : ∀ v : V, q1 A v ≤ m := by
       intro v
-      have hsum := outdeg_add_indeg_eq_edgeDeg hloop hA_or v
-      rw [edgeDeg_edgeFinset_eq_degree] at hsum
+      have hsum := q9 hloop hA_or v
+      rw [q13] at hsum
       have hd := hΔ v
       have hb := hA_bal v
       omega
     obtain ⟨col, hleft, hright⟩ :=
-      bipartite_edge_coloring m hm_pos A.card A le_rfl hA_out hA_in
+      q12 m hm_pos A.card A le_rfl hA_out hA_in
     have hmem_or : ∀ u v : V, G.Adj u v → (u, v) ∈ A ∨ (v, u) ∈ A := by
       intro u v huv
       have he : s(u, v) ∈ G.edgeFinset := G.mem_edgeFinset.mpr huv
@@ -694,9 +694,9 @@ private lemma exists_coloring {V : Type*} [Fintype V] [DecidableEq V]
       · exact Or.inr hA
     let f : ∀ u v : V, G.Adj u v → { z : ZMod (2 * m + 1) // z ≠ 0 } := fun u v _ =>
       if (u, v) ∈ A then
-        ⟨((col (u, v)).val + 1 : ℕ), fin_cast_ne_zero (col (u, v))⟩
+        ⟨((col (u, v)).val + 1 : ℕ), q17 (col (u, v))⟩
       else
-        ⟨-((col (v, u)).val + 1 : ℕ), neg_ne_zero.mpr (fin_cast_ne_zero (col (v, u)))⟩
+        ⟨-((col (v, u)).val + 1 : ℕ), neg_ne_zero.mpr (q17 (col (v, u)))⟩
     have hsymm : ∀ u v (h : G.Adj u v), f v u ((G.adj_comm u v).mp h) = nzNeg (2 * m + 1) (f u v h) := by
       intro u v h
       rcases hmem_or u v h with huv | hvu
@@ -712,17 +712,17 @@ private lemma exists_coloring {V : Type*} [Fintype V] [DecidableEq V]
       have hval := congrArg Subtype.val heq
       rcases hmem_or u v₁ h₁ with h1A | h1B <;> rcases hmem_or u v₂ h₂ with h2A | h2B
       · simp only [f, if_pos h1A, if_pos h2A] at hval
-        exact hleft u v₁ v₂ h1A h2A (fin_cast_inj hval)
+        exact hleft u v₁ v₂ h1A h2A (q18 hval)
       · have h2not : (u, v₂) ∉ A := fun h' => hA_or.2.1 v₂ u ⟨h2B, h'⟩
         simp only [f, if_pos h1A, if_neg h2not] at hval
-        exact absurd hval (fin_cast_ne_neg _ _)
+        exact absurd hval (q19 _ _)
       · have h1not : (u, v₁) ∉ A := fun h' => hA_or.2.1 v₁ u ⟨h1B, h'⟩
         simp only [f, if_neg h1not, if_pos h2A] at hval
-        exact absurd hval.symm (fin_cast_ne_neg _ _)
+        exact absurd hval.symm (q19 _ _)
       · have h1not : (u, v₁) ∉ A := fun h' => hA_or.2.1 v₁ u ⟨h1B, h'⟩
         have h2not : (u, v₂) ∉ A := fun h' => hA_or.2.1 v₂ u ⟨h2B, h'⟩
         simp only [f, if_neg h1not, if_neg h2not] at hval
-        exact hright v₁ v₂ u h1B h2B (fin_cast_inj (neg_inj.mp hval))
+        exact hright v₁ v₂ u h1B h2B (q18 (neg_inj.mp hval))
     have hhead : ∀ u₁ u₂ v (h₁ : G.Adj u₁ v) (h₂ : G.Adj u₂ v),
         f u₁ v h₁ = f u₂ v h₂ → u₁ = u₂ := by
       intro u₁ u₂ v h₁ h₂ heq
@@ -735,14 +735,14 @@ private lemma exists_coloring {V : Type*} [Fintype V] [DecidableEq V]
 
 /-! ### Part 4: Lower bounds and sharpness -/
 
-private lemma even_card_of_fpf_involution {C : Type*} [DecidableEq C]
+private lemma q21 {C : Type*} [DecidableEq C]
     (φ : C → C) (hinv : Function.Involutive φ) (hfpf : ∀ c : C, φ c ≠ c) :
     ∀ (n : ℕ) (s : Finset C), s.card ≤ n → (∀ c ∈ s, φ c ∈ s) → Even s.card := by
   intro n
   induction n with
   | zero =>
     intro s hcard _
-    have hs : s = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hcard)
+    have hs : s = ∅ := card_eq_zero.mp (Nat.le_zero.mp hcard)
     subst hs
     exact ⟨0, rfl⟩
   | succ n ih =>
@@ -750,25 +750,25 @@ private lemma even_card_of_fpf_involution {C : Type*} [DecidableEq C]
     by_cases hs : s = ∅
     · subst hs
       exact ⟨0, rfl⟩
-    obtain ⟨c, hc⟩ := Finset.nonempty_iff_ne_empty.mpr hs
+    obtain ⟨c, hc⟩ := nonempty_iff_ne_empty.mpr hs
     have hφc : φ c ∈ s := hclosed c hc
     have hne : φ c ≠ c := hfpf c
     let s' : Finset C := (s.erase c).erase (φ c)
-    have hφc_in : φ c ∈ s.erase c := Finset.mem_erase.mpr ⟨hne, hφc⟩
+    have hφc_in : φ c ∈ s.erase c := mem_erase.mpr ⟨hne, hφc⟩
     have hcard_s' : s'.card + 2 = s.card := by
-      have h1 : s'.card + 1 = (s.erase c).card := Finset.card_erase_add_one hφc_in
-      have h2 : (s.erase c).card + 1 = s.card := Finset.card_erase_add_one hc
+      have h1 : s'.card + 1 = (s.erase c).card := card_erase_add_one hφc_in
+      have h2 : (s.erase c).card + 1 = s.card := card_erase_add_one hc
       omega
     have hclosed' : ∀ x ∈ s', φ x ∈ s' := by
       intro x hx
-      simp only [s', Finset.mem_erase] at hx ⊢
+      simp only [s', mem_erase] at hx ⊢
       refine ⟨fun h => hx.2.1 (by simpa [hinv x, hinv c] using congrArg φ h),
               fun h => hx.1 (by simpa [hinv x, hinv c] using congrArg φ h),
               hclosed x hx.2.2⟩
     obtain ⟨k, hk⟩ := ih s' (by omega) hclosed'
     exact ⟨k + 1, by omega⟩
 
-private lemma lower_bounds {V C : Type*} [Fintype V] [DecidableEq V] [Fintype C]
+private lemma q22 {V C : Type*} [Fintype V] [DecidableEq V] [Fintype C]
     (G : SimpleGraph V) [DecidableRel G.Adj] (φ : C → C)
     (hinv : Function.Involutive φ) (hcol : Nonempty (InvolutionColoring G φ)) :
     (∀ v : V, G.degree v ≤ Fintype.card C) ∧
@@ -782,21 +782,21 @@ private lemma lower_bounds {V C : Type*} [Fintype V] [DecidableEq V] [Fintype C]
     by_cases hne : (G.neighborFinset v).Nonempty
     · obtain ⟨w₀, hw₀⟩ := hne
       let c₀ : C := f.color v w₀ ((G.mem_neighborFinset v w₀).mp hw₀)
-      rw [← Finset.card_univ]
-      refine Finset.card_le_card_of_injOn
+      rw [← card_univ]
+      refine card_le_card_of_injOn
         (fun w => if h : G.Adj v w then f.color v w h else c₀) ?_ ?_
-      · intro _ _; exact Finset.mem_univ _
+      · intro _ _; exact mem_univ _
       · intro w₁ hw₁ w₂ hw₂ heq
         have h1 : G.Adj v w₁ := (G.mem_neighborFinset v w₁).mp hw₁
         have h2 : G.Adj v w₂ := (G.mem_neighborFinset v w₂).mp hw₂
         simp only [dif_pos h1, dif_pos h2] at heq
         exact f.tail_inj v w₁ w₂ h1 h2 heq
-    · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty]
+    · rw [not_nonempty_iff_eq_empty.mp hne, card_empty]
       exact Nat.zero_le _
   refine ⟨hdeg, fun hfpf => ?_⟩
   have heven : Even (Fintype.card C) := by
-    rw [← Finset.card_univ]
-    exact even_card_of_fpf_involution φ hinv hfpf _ Finset.univ le_rfl fun _ _ => Finset.mem_univ _
+    rw [← card_univ]
+    exact q21 φ hinv hfpf _ univ le_rfl fun _ _ => mem_univ _
   refine ⟨heven, fun v => ?_⟩
   have hd := hdeg v
   rcases heven with ⟨k, hk⟩
@@ -818,11 +818,11 @@ theorem main_proof :
       (∀ v : V, G.degree v ≤ Fintype.card C) ∧
       ((∀ c : C, φ c ≠ c) →
         Even (Fintype.card C) ∧ ∀ v : V, 2 * ((G.degree v + 1) / 2) ≤ Fintype.card C)) := by
-  refine ⟨?_, fun G _ φ hinv hcol => lower_bounds G φ hinv hcol⟩
+  refine ⟨?_, fun G _ φ hinv hcol => q22 G φ hinv hcol⟩
   intro V _ _ G _ Δ hΔ
   dsimp only
-  refine ⟨by omega, zmod_nz_card _, nzNeg_involutive _, nzNeg_fixed_point_free _,
-    exists_coloring G Δ hΔ⟩
+  refine ⟨by omega, q14 _, q15 _, q16 _,
+    q20 G Δ hΔ⟩
 
 end MO96487Proof
 
