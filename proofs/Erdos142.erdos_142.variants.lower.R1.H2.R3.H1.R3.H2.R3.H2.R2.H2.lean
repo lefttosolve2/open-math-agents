@@ -23,26 +23,6 @@ open Finset
 
 section General
 
-lemma sum_rot {ι : Type*} [Fintype ι] (G : ι → ι → ι → ι → ℝ) :
-    ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, G x h₁ h₂ h₃ = ∑ h₃, ∑ x, ∑ h₁, ∑ h₂, G x h₁ h₂ h₃ := by
-  calc ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, G x h₁ h₂ h₃ = ∑ x, ∑ h₁, ∑ h₃, ∑ h₂, G x h₁ h₂ h₃ :=
-        Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun h₁ _ => Finset.sum_comm))
-    _ = ∑ x, ∑ h₃, ∑ h₁, ∑ h₂, G x h₁ h₂ h₃ :=
-        Finset.sum_congr rfl (fun x _ => Finset.sum_comm)
-    _ = ∑ h₃, ∑ x, ∑ h₁, ∑ h₂, G x h₁ h₂ h₃ := Finset.sum_comm
-
-lemma sum_swap4 {ι κ : Type*} (s : Finset ι) (t : Finset κ) (G : ι → ι → κ → κ → ℂ) :
-    ∑ u ∈ s, ∑ y ∈ s, ∑ γ ∈ t, ∑ γ' ∈ t, G u y γ γ'
-      = ∑ γ ∈ t, ∑ γ' ∈ t, ∑ u ∈ s, ∑ y ∈ s, G u y γ γ' := by
-  calc ∑ u ∈ s, ∑ y ∈ s, ∑ γ ∈ t, ∑ γ' ∈ t, G u y γ γ'
-      = ∑ u ∈ s, ∑ γ ∈ t, ∑ y ∈ s, ∑ γ' ∈ t, G u y γ γ' :=
-        Finset.sum_congr rfl (fun u _ => Finset.sum_comm)
-    _ = ∑ γ ∈ t, ∑ u ∈ s, ∑ y ∈ s, ∑ γ' ∈ t, G u y γ γ' := Finset.sum_comm
-    _ = ∑ γ ∈ t, ∑ u ∈ s, ∑ γ' ∈ t, ∑ y ∈ s, G u y γ γ' :=
-        Finset.sum_congr rfl (fun γ _ => Finset.sum_congr rfl (fun u _ => Finset.sum_comm))
-    _ = ∑ γ ∈ t, ∑ γ' ∈ t, ∑ u ∈ s, ∑ y ∈ s, G u y γ γ' :=
-        Finset.sum_congr rfl (fun γ _ => Finset.sum_comm)
-
 lemma sum_card_filter_eq {β : Type*} (A : Finset β) (R : β → β → Prop) [DecidableRel R] :
     ∑ v ∈ A, (A.filter (fun a => R a v)).card = ((A ×ˢ A).filter (fun q => R q.1 q.2)).card := by
   simp_rw [Finset.card_filter]
@@ -296,42 +276,6 @@ lemma u2_le (G : ZMod p → ℝ) (hG : ∀ x, |G x| ≤ 1) :
   exact le_of_mul_le_mul_left h5 hp
 
 end Char
-
-lemma sum_x_last {ι : Type*} [Fintype ι] (G : ι → ι → ι → ι → ℝ) :
-    ∑ x, ∑ a, ∑ b, ∑ c, G x a b c = ∑ a, ∑ b, ∑ c, ∑ x, G x a b c := by
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun b _ => ?_
-  exact Finset.sum_comm
-
-theorem u3_main :
-  ∀ (p : ℕ) [Fact p.Prime] (f : ZMod p → ℝ), (∀ x, |f x| ≤ 1) →
-    ∃ ξ : ZMod p → ZMod p,
-      ∑ x : ZMod p, ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) ≤
-      (p : ℝ) * ∑ h : ZMod p,
-        ‖∑ x : ZMod p, ((f x * f (x + h) : ℝ) : ℂ) *
-          Complex.exp (2 * Real.pi * Complex.I * (((x * ξ h).val : ℕ) : ℂ) / (p : ℂ))‖ ^ 2 := by
-  intro p _ f hf
-  have key : ∀ h₁ : ZMod p, ∃ ξ : ZMod p,
-      ∑ u : ZMod p, ∑ h : ZMod p, ∑ x : ZMod p,
-        ((f x * f (x + h₁)) * (f (x + u) * f (x + u + h₁))) *
-          ((f (x + h) * f (x + h + h₁)) * (f (x + h + u) * f (x + h + u + h₁))) ≤
-      (p : ℝ) * ‖∑ x : ZMod p, ((f x * f (x + h₁) : ℝ) : ℂ) * ZMod.stdAddChar (x * ξ)‖ ^ 2 :=
-    fun h₁ => u2_le (fun x => f x * f (x + h₁)) (fun x => abs_mul_le_one' (hf _) (hf _))
-  choose ξ hξ using key
-  refine ⟨ξ, ?_⟩
-  simp_rw [exp_eq_stdAddChar]
-  rw [sum_x_last, Finset.mul_sum]
-  refine Finset.sum_le_sum fun h₁ _ => ?_
-  refine le_trans (le_of_eq ?_) (hξ h₁)
-  refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun h _ =>
-    Finset.sum_congr rfl fun x _ => ?_
-  rw [show x + h₁ + u + h = x + h + u + h₁ by ring, show x + h₁ + u = x + u + h₁ by ring,
-    show x + h₁ + h = x + h + h₁ by ring, show x + u + h = x + h + u by ring]
-  ring
 
 theorem u4_main :
   ∀ (p : ℕ) [Fact p.Prime] (f : ZMod p → ℝ), (∀ x, |f x| ≤ 1) →
