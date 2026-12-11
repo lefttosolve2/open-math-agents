@@ -7,31 +7,31 @@ Proof of `OMA.R_mo_191889_R2.H1`.
 Credit: @bigdegenenergy (reduction and proof structure).
 -/
 
-namespace OMA.Proof_mo_191889_R2_H1
+namespace OMA.Z
 
 open OMA.S_mo_191889 OMA.R_mo_191889_R2
 
-private theorem pow_four_mod_four (a : ℕ) : a ^ 4 % 4 = if a % 2 = 0 then 0 else 1 := by
+theorem q0 (a : ℕ) : a ^ 4 % 4 = if a % 2 = 0 then 0 else 1 := by
   have hmod : a ^ 4 % 4 = (a % 4) ^ 4 % 4 := by simp [Nat.pow_mod]
   have h2 : a % 2 = (a % 4) % 2 := by omega
   rw [hmod, h2]
   have ha : a % 4 < 4 := Nat.mod_lt a (by decide)
   interval_cases (a % 4) <;> decide
 
-private theorem pow_four_mod_sixteen (a : ℕ) : a ^ 4 % 16 = if a % 2 = 0 then 0 else 1 := by
+theorem q1 (a : ℕ) : a ^ 4 % 16 = if a % 2 = 0 then 0 else 1 := by
   have hmod : a ^ 4 % 16 = (a % 16) ^ 4 % 16 := by simp [Nat.pow_mod]
   have h2 : a % 2 = (a % 16) % 2 := by omega
   rw [hmod, h2]
   have ha : a % 16 < 16 := Nat.mod_lt a (by decide)
   interval_cases (a % 16) <;> decide
 
-private theorem pow_four_mod_five (a : ℕ) : a ^ 4 % 5 = if a % 5 = 0 then 0 else 1 := by
+theorem q2 (a : ℕ) : a ^ 4 % 5 = if a % 5 = 0 then 0 else 1 := by
   have hmod : a ^ 4 % 5 = (a % 5) ^ 4 % 5 := by simp [Nat.pow_mod]
   rw [hmod]
   have ha : a % 5 < 5 := Nat.mod_lt a (by decide)
   interval_cases (a % 5) <;> decide
 
-private theorem sum_pow_four_mod_sixteen_and_five {n x y : ℕ}
+theorem q3 {n x y : ℕ}
     (hpow : IsPowerful n) (hcop : x.Coprime y) (hn : n = x ^ 4 + y ^ 4) :
     n % 16 = 1 ∧ (n % 5 = 1 ∨ n % 5 = 2) := by
   have hnot_both_even : ¬ (x % 2 = 0 ∧ y % 2 = 0) := by
@@ -44,7 +44,7 @@ private theorem sum_pow_four_mod_sixteen_and_five {n x y : ℕ}
   have hnot_both_odd : ¬ (x % 2 = 1 ∧ y % 2 = 1) := by
     rintro ⟨hx2, hy2⟩
     have hn4 : n % 4 = 2 := by
-      rw [hn, Nat.add_mod, pow_four_mod_four x, pow_four_mod_four y, hx2, hy2]
+      rw [hn, Nat.add_mod, q0 x, q0 y, hx2, hy2]
       norm_num
     have h2n : 2 ∣ n := by omega
     have h4n : 2 ^ 2 ∣ n := hpow.2 2 Nat.prime_two h2n
@@ -52,9 +52,9 @@ private theorem sum_pow_four_mod_sixteen_and_five {n x y : ℕ}
   have hpar : (x % 2 = 0 ∧ y % 2 = 1) ∨ (x % 2 = 1 ∧ y % 2 = 0) := by omega
   have hn16 : n % 16 = 1 := by
     rcases hpar with ⟨hx2, hy2⟩ | ⟨hx2, hy2⟩
-    · rw [hn, Nat.add_mod, pow_four_mod_sixteen x, pow_four_mod_sixteen y, hx2, hy2]
+    · rw [hn, Nat.add_mod, q1 x, q1 y, hx2, hy2]
       norm_num
-    · rw [hn, Nat.add_mod, pow_four_mod_sixteen x, pow_four_mod_sixteen y, hx2, hy2]
+    · rw [hn, Nat.add_mod, q1 x, q1 y, hx2, hy2]
       norm_num
   have hnot_both_five : ¬ (x % 5 = 0 ∧ y % 5 = 0) := by
     rintro ⟨hx5, hy5⟩
@@ -64,11 +64,11 @@ private theorem sum_pow_four_mod_sixteen_and_five {n x y : ℕ}
     rw [hcop.gcd_eq_one] at h5g
     omega
   have hn5 : n % 5 = 1 ∨ n % 5 = 2 := by
-    rw [hn, Nat.add_mod, pow_four_mod_five x, pow_four_mod_five y]
+    rw [hn, Nat.add_mod, q2 x, q2 y]
     by_cases hx5 : x % 5 = 0 <;> by_cases hy5 : y % 5 = 0 <;> simp [hx5, hy5] at hnot_both_five ⊢
   exact ⟨hn16, hn5⟩
 
-private theorem prime_dvd_mod_eight {n x y p : ℕ}
+theorem q4 {n x y p : ℕ}
     (hcop : x.Coprime y) (hn : n = x ^ 4 + y ^ 4) (hn2 : n % 2 = 1)
     (hp : p.Prime) (hpn : p ∣ n) : p % 8 = 1 := by
   have hp_ne_two : p ≠ 2 := by
@@ -148,7 +148,7 @@ private theorem prime_dvd_mod_eight {n x y p : ℕ}
   have hp_gt : 1 < p := hp.one_lt
   omega
 
-private theorem mod_eight_eq_one_of_primes {k : ℕ} (hk : 0 < k)
+theorem q5 {k : ℕ} (hk : 0 < k)
     (hpk : ∀ p : ℕ, p.Prime → p ∣ k → p % 8 = 1) : k % 8 = 1 := by
   induction k using Nat.strong_induction_on with
   | h k ih =>
@@ -166,7 +166,7 @@ private theorem mod_eight_eq_one_of_primes {k : ℕ} (hk : 0 < k)
       have hmul : k = p * (k / p) := (Nat.mul_div_cancel' hpk_div).symm
       rw [hmul, Nat.mul_mod, hp8, hih]
 
-private theorem powerful_decomp {n : ℕ} (hpow : IsPowerful n) :
+theorem q6 {n : ℕ} (hpow : IsPowerful n) :
     ∃ d m : ℕ, 0 < d ∧ Squarefree d ∧ 0 < m ∧
       (∀ p : ℕ, p.Prime → p ∣ d → p ∣ n) ∧
       (∀ p : ℕ, p.Prime → p ∣ m → p ∣ n) ∧
@@ -236,7 +236,7 @@ private theorem powerful_decomp {n : ℕ} (hpow : IsPowerful n) :
       rcases Nat.mod_two_eq_zero_or_one (n.factorization p) with h | h <;> simp [h] <;> omega
   exact ⟨d, m, hd_pos, hsq, hm_pos, hd_dvd, hm_dvd, heq⟩
 
-private theorem small_d_cases {d : ℕ} (hd1 : 1 < d) (hd216 : d < 216) (hd16 : d % 16 = 1)
+theorem q7 {d : ℕ} (hd1 : 1 < d) (hd216 : d < 216) (hd16 : d % 16 = 1)
     (hpd : ∀ p : ℕ, p.Prime → p ∣ d → p % 8 = 1) :
     d = 17 ∨ d = 97 ∨ d = 113 ∨ d = 193 := by
   have h3 : ¬ (3 ∣ d) := fun h => by have := hpd 3 (by decide) h; omega
@@ -250,10 +250,10 @@ private theorem small_d_cases {d : ℕ} (hd1 : 1 < d) (hd216 : d < 216) (hd16 : 
     first | decide | (exfalso; apply h3; decide) | (exfalso; apply h5; decide) |
       (exfalso; apply h7; decide) | (exfalso; apply h11; decide)
 
-private theorem small_m_cases {m : ℕ} (hm0 : 0 < m) (hm45 : m ≤ 45)
+theorem q8 {m : ℕ} (hm0 : 0 < m) (hm45 : m ≤ 45)
     (hpm : ∀ p : ℕ, p.Prime → p ∣ m → p % 8 = 1) :
     m = 1 ∨ m = 17 ∨ m = 41 := by
-  have hm8 : m % 8 = 1 := mod_eight_eq_one_of_primes hm0 hpm
+  have hm8 : m % 8 = 1 := q5 hm0 hpm
   have h3 : ¬ (3 ∣ m) := fun h => by have := hpm 3 (by decide) h; omega
   have h5 : ¬ (5 ∣ m) := fun h => by have := hpm 5 (by decide) h; omega
   have hm_eq : m = 8 * (m / 8) + 1 := by omega
@@ -261,24 +261,24 @@ private theorem small_m_cases {m : ℕ} (hm0 : 0 < m) (hm45 : m ≤ 45)
   interval_cases hq : m / 8 <;> norm_num at hm_eq <;> rw [hm_eq] at h3 h5 ⊢ <;>
     first | decide | (exfalso; apply h3; decide) | (exfalso; apply h5; decide)
 
-private def checkY (m : ℕ) : ℕ → ℕ → ℕ → Bool
+def q9 (m : ℕ) : ℕ → ℕ → ℕ → Bool
   | 0, lo, _ => lo ^ 4 == m
   | fuel + 1, lo, hi =>
     let mid := (lo + hi) / 2
     if mid ^ 4 ≤ m then
-      if (mid + 1) ^ 4 ≤ m then checkY m fuel (mid + 1) hi
+      if (mid + 1) ^ 4 ≤ m then q9 m fuel (mid + 1) hi
       else mid ^ 4 == m
-    else checkY m fuel lo mid
+    else q9 m fuel lo mid
 
-private theorem checkY_true {fuel lo hi y m : ℕ}
+theorem q10 {fuel lo hi y m : ℕ}
     (hlo : lo ≤ y) (hhi : y < hi) (hspan : hi - lo ≤ 2 ^ fuel) (hy : y ^ 4 = m) :
-    checkY m fuel lo hi = true := by
+    q9 m fuel lo hi = true := by
   induction fuel generalizing lo hi with
   | zero =>
     have hyl : lo = y := by omega
-    simp [checkY, hyl, hy]
+    simp [q9, hyl, hy]
   | succ fuel ih =>
-    simp only [checkY]
+    simp only [q9]
     set mid := (lo + hi) / 2
     by_cases h1 : mid ^ 4 ≤ m
     · simp only [h1, ↓reduceIte]
@@ -307,7 +307,7 @@ private theorem checkY_true {fuel lo hi y m : ℕ}
         omega
       exact ih hlo hy_mid (by omega)
 
-private theorem no_sum_fourth_powers_small_aux (n : ℕ)
+theorem q11 (n : ℕ)
     (hn : n = 1419857 ∨ n = 1442897 ∨ n = 7189057) :
     ∀ x : ℕ, x ≤ 43 → ∀ y : ℕ, 0 < y → x.Coprime y → x ^ 4 + y ^ 4 ≠ n := by
   intro x hx y hy hcop hxy
@@ -319,8 +319,8 @@ private theorem no_sum_fourth_powers_small_aux (n : ℕ)
     by_contra! hy_ge
     have : 64 ^ 4 ≤ y ^ 4 := Nat.pow_le_pow_left hy_ge 4
     omega
-  have hcheck : checkY (n - x ^ 4) 6 0 64 = true :=
-    checkY_true (Nat.zero_le y) hy_lt (by decide) hy4
+  have hcheck : q9 (n - x ^ 4) 6 0 64 = true :=
+    q10 (Nat.zero_le y) hy_lt (by decide) hy4
   rcases hn with rfl | rfl | rfl
   · have hx17 : x % 17 ≠ 0 := by
       intro h17
@@ -333,23 +333,23 @@ private theorem no_sum_fourth_powers_small_aux (n : ℕ)
       rw [hcop.gcd_eq_one] at hdvd_g
       omega
     have : ∃ k ∈ Finset.range 44, k % 17 ≠ 0 ∧ k ^ 4 < 1419857 ∧
-        checkY (1419857 - k ^ 4) 6 0 64 = true :=
+        q9 (1419857 - k ^ 4) 6 0 64 = true :=
       ⟨x, Finset.mem_range.mpr (by omega), hx17, hxn, hcheck⟩
     exact absurd this (by decide)
-  · have : ∃ k ∈ Finset.range 44, k ^ 4 < 1442897 ∧ checkY (1442897 - k ^ 4) 6 0 64 = true :=
+  · have : ∃ k ∈ Finset.range 44, k ^ 4 < 1442897 ∧ q9 (1442897 - k ^ 4) 6 0 64 = true :=
       ⟨x, Finset.mem_range.mpr (by omega), hxn, hcheck⟩
     exact absurd this (by decide)
-  · have : ∃ k ∈ Finset.range 44, k ^ 4 < 7189057 ∧ checkY (7189057 - k ^ 4) 6 0 64 = true :=
+  · have : ∃ k ∈ Finset.range 44, k ^ 4 < 7189057 ∧ q9 (7189057 - k ^ 4) 6 0 64 = true :=
       ⟨x, Finset.mem_range.mpr (by omega), hxn, hcheck⟩
     exact absurd this (by decide)
 
-private theorem main_proof : OMA.R_mo_191889_R2.H1 := by
+theorem q12 : OMA.R_mo_191889_R2.H1 := by
   intro n x y hpow hx hy hcop hn
-  obtain ⟨hn16, hn5⟩ := sum_pow_four_mod_sixteen_and_five hpow hcop hn
+  obtain ⟨hn16, hn5⟩ := q3 hpow hcop hn
   have hn2 : n % 2 = 1 := by omega
   have hp8 : ∀ p : ℕ, p.Prime → p ∣ n → p % 8 = 1 :=
-    fun p hp hpn => prime_dvd_mod_eight hcop hn hn2 hp hpn
-  obtain ⟨d, m, hd_pos, hsq, hm_pos, hd_dvd, hm_dvd, hndm⟩ := powerful_decomp hpow
+    fun p hp hpn => q4 hcop hn hn2 hp hpn
+  obtain ⟨d, m, hd_pos, hsq, hm_pos, hd_dvd, hm_dvd, hndm⟩ := q6 hpow
   have hpd : ∀ p : ℕ, p.Prime → p ∣ d → p % 8 = 1 :=
     fun p hp hpd => hp8 p hp (hd_dvd p hp hpd)
   have hpm : ∀ p : ℕ, p.Prime → p ∣ m → p % 8 = 1 :=
@@ -361,8 +361,8 @@ private theorem main_proof : OMA.R_mo_191889_R2.H1 := by
     have heqZ : (x : ℤ) ^ 4 + (y : ℤ) ^ 4 = (m : ℤ) ^ 2 := by
       exact_mod_cast (hn.symm.trans hndm)
     exact not_fermat_42 (Int.natCast_ne_zero.mpr hx.ne') (Int.natCast_ne_zero.mpr hy.ne') heqZ
-  have hd8 : d % 8 = 1 := mod_eight_eq_one_of_primes hd_pos hpd
-  have hm8 : m % 8 = 1 := mod_eight_eq_one_of_primes hm_pos hpm
+  have hd8 : d % 8 = 1 := q5 hd_pos hpd
+  have hm8 : m % 8 = 1 := q5 hm_pos hpm
   have hm2_16 : m ^ 2 % 16 = 1 := by
     have : m = 8 * (m / 8) + 1 := by omega
     rw [this]
@@ -398,13 +398,13 @@ private theorem main_proof : OMA.R_mo_191889_R2.H1 := by
         omega
       omega
     have hn_cand : n = 1419857 ∨ n = 1442897 ∨ n = 7189057 := by
-      rcases small_d_cases hd_gt1 hd216 hd16 hpd with rfl | rfl | rfl | rfl
+      rcases q7 hd_gt1 hd216 hd16 hpd with rfl | rfl | rfl | rfl
       · have hm45 : m ≤ 45 := by
           by_contra! hm_gt
           have : 17 ^ 3 * 46 ^ 2 ≤ 17 ^ 3 * m ^ 2 :=
             Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hm_gt 2)
           omega
-        rcases small_m_cases hm_pos hm45 hpm with rfl | rfl | rfl
+        rcases q8 hm_pos hm45 hpm with rfl | rfl | rfl
         · rw [hndm] at hn5; norm_num at hn5
         · left; omega
         · rw [hndm] at hn5; norm_num at hn5
@@ -437,15 +437,15 @@ private theorem main_proof : OMA.R_mo_191889_R2.H1 := by
         have hx4 : 44 ^ 4 ≤ x ^ 4 := Nat.pow_le_pow_left hx_gt 4
         have hy4 : x ^ 4 ≤ y ^ 4 := Nat.pow_le_pow_left hxy 4
         omega
-      exact no_sum_fourth_powers_small_aux n hn_cand x hx43 y hy hcop hn.symm
+      exact q11 n hn_cand x hx43 y hy hcop hn.symm
     · have hy43 : y ≤ 43 := by
         by_contra! hy_gt
         have hy4 : 44 ^ 4 ≤ y ^ 4 := Nat.pow_le_pow_left hy_gt 4
         have hx4 : y ^ 4 ≤ x ^ 4 := Nat.pow_le_pow_left hyx 4
         omega
-      exact no_sum_fourth_powers_small_aux n hn_cand y hy43 x hx hcop.symm (by omega)
+      exact q11 n hn_cand y hy43 x hx hcop.symm (by omega)
   exact ⟨d, m, hd_gt1, hsq, hd16, hm_pos, hpd, hpm, hn5, hn_ge, hndm⟩
 
-end OMA.Proof_mo_191889_R2_H1
+end OMA.Z
 
-theorem OMA.solution : OMA.R_mo_191889_R2.H1 := OMA.Proof_mo_191889_R2_H1.main_proof
+theorem OMA.solution : OMA.R_mo_191889_R2.H1 := OMA.Z.q12
