@@ -3,7 +3,6 @@ set_option maxHeartbeats 2000000 in
 set_option synthInstance.maxHeartbeats 200000 in
 section
 
-
 /-!
 Ported source from AxiomMath/Stacks, commit 012108f61d7f92a6ffc35ec3f263b6da5d438125.
 Released under Apache-2.0; the accompanying manifest includes the original LICENSE.
@@ -41,22 +40,6 @@ theorem Algebra.isGeometricallyIrreducible_iff_irreducibleSpace_primeSpectrum_te
       (pullbackSpecIso k S K) (h ..),
     fun h _ _ => ObjectProperty.prop_of_iso (fun X : Scheme => IrreducibleSpace X)
       (pullbackSpecIso k S K).symm (h ..)⟩
-
-theorem Algebra.isGeometricallyIrreducible_self (k : Type u) [Field k] :
-    Algebra.IsGeometricallyIrreducible k k := by
-  rw [Algebra.isGeometricallyIrreducible_iff_irreducibleSpace_primeSpectrum_tensorProduct]
-  intro K _ _
-  have : IsDomain (k ⊗[k] K) := (Algebra.TensorProduct.lid k K).toMulEquiv.isDomain K
-  infer_instance
-
-theorem Algebra.isGeometricallyIrreducible_polynomial (k : Type u) [Field k] :
-    Algebra.IsGeometricallyIrreducible k (Polynomial k) := by
-  rw [Algebra.isGeometricallyIrreducible_iff_irreducibleSpace_primeSpectrum_tensorProduct]
-  intro K _ _
-  have e : (Polynomial k ⊗[k] K) ≃ₐ[k] Polynomial K :=
-    (Algebra.TensorProduct.comm k (Polynomial k) K).trans (polyEquivTensor k K).symm
-  have : IsDomain (Polynomial k ⊗[k] K) := e.toMulEquiv.isDomain (Polynomial K)
-  infer_instance
 
 end
 end
@@ -445,21 +428,6 @@ theorem geomIrred_tensor_sep_isDomain (F K : Type*) [Field F] [Field K] [Algebra
       exact (inferInstance : IsDomain ((φ L).range))
   exact NoZeroDivisors.to_isDomain R
 
-theorem tensorSep_algSep_isDomain (F K : Type*) [Field F] [Field K] [Algebra F K]
-    (hdom : IsDomain (K ⊗[F] (SeparableClosure F)))
-    (Ls : Type) [Field Ls] [Algebra F Ls]
-    [Algebra.IsSeparable F Ls] [Algebra.IsAlgebraic F Ls] :
-    IsDomain (K ⊗[F] Ls) := by
-  have : IsDomain (K ⊗[F] (SeparableClosure F)) := hdom
-
-  let ι : Ls →ₐ[F] SeparableClosure F := IsSepClosed.lift
-  have hιinj : Function.Injective ι := ι.injective
-
-  let φ : K ⊗[F] Ls →ₐ[K] K ⊗[F] (SeparableClosure F) :=
-    Algebra.TensorProduct.map (AlgHom.id K K) ι
-  have hφinj : Function.Injective φ := map_id_injective_of_injective F K ι hιinj
-
-  exact Function.Injective.isDomain φ.toRingHom hφinj
 end
 end PortModule1
 
@@ -843,14 +811,6 @@ theorem algClosedBase_omega_alg_closed_in_Ebar
   have hirr : Irreducible (minpoly Ω β) := minpoly.irreducible hβ
   have hdeg : (minpoly Ω β).degree = 1 := IsAlgClosed.degree_eq_one_of_irreducible Ω hirr
   exact minpoly.mem_range_of_degree_eq_one Ω β hdeg
-
-theorem algClosedBase_mvpoly_exists_eval_ne_zero
-    (Ω : Type*) [Field Ω] [Infinite Ω] (ι : Type*)
-    (h : MvPolynomial ι Ω) (hh : h ≠ 0) :
-    ∃ x : ι → Ω, MvPolynomial.eval x h ≠ 0 := by
-  by_contra hcon
-  push Not at hcon
-  exact hh (MvPolynomial.funext (fun x => by rw [hcon x, map_zero]))
 
 theorem algClosedBase_mvpoly_eq_zero_of_vanish
     (Ω : Type*) [Field Ω] [Infinite Ω] (ι : Type*) (a g : MvPolynomial ι Ω)
@@ -2096,82 +2056,6 @@ theorem geomPure_baseChange_irreducible
   tensor_irreducible_of_fractionRing Ls B L
     (tensorField_irreducible_of_sepClosed Ls (FractionRing B) L hsc)
 
-theorem irreducibleSpace_tensor_of_relSepClosed_bot
-    (F K : Type*) [Field F] [Field K] [Algebra F K]
-    (Ls : Type*) [Field Ls] [Algebra F Ls]
-    (L : Type) [Field L] [Algebra F L] [Algebra Ls L] [IsScalarTower F Ls L]
-    (hdom : IsDomain (K ⊗[F] Ls)) (hsc : separableClosure Ls L = ⊥) :
-    IrreducibleSpace (PrimeSpectrum (K ⊗[F] L)) := by
-
-  let : Algebra Ls (K ⊗[F] Ls) := Algebra.TensorProduct.rightAlgebra
-
-  have hirr : IrreducibleSpace (PrimeSpectrum ((K ⊗[F] Ls) ⊗[Ls] L)) :=
-    geomPure_baseChange_irreducible Ls (K ⊗[F] Ls) L hsc
-
-  have eglue : (K ⊗[F] Ls) ⊗[Ls] L ≃+* K ⊗[F] L := by
-    have hmap : ∀ s : Ls, (algebraMap Ls (K ⊗[F] Ls)) s = 1 ⊗ₜ[F] s := fun s => rfl
-
-    have einner : (K ⊗[F] Ls) ≃ₐ[Ls] (Ls ⊗[F] K) :=
-      AlgEquiv.ofRingEquiv (f := (Algebra.TensorProduct.comm F K Ls).toRingEquiv)
-        (by intro s; rw [hmap]; simp)
-
-    have e0 := Algebra.TensorProduct.comm Ls (K ⊗[F] Ls) L
-    have e1 := Algebra.TensorProduct.congr (AlgEquiv.refl (R := Ls) (A₁ := L)) einner
-    have e2 := Algebra.TensorProduct.cancelBaseChange F Ls Ls L K
-    have e3 := Algebra.TensorProduct.comm F L K
-    exact (((e0.trans e1).trans e2).toRingEquiv).trans e3.toRingEquiv
-
-  let h : PrimeSpectrum (K ⊗[F] L) ≃ₜ PrimeSpectrum ((K ⊗[F] Ls) ⊗[Ls] L) :=
-  { toFun := PrimeSpectrum.comap eglue.toRingHom
-    invFun := PrimeSpectrum.comap eglue.symm.toRingHom
-    left_inv := by intro x; simp [← PrimeSpectrum.comap_comp_apply]
-    right_inv := by intro x; simp [← PrimeSpectrum.comap_comp_apply]
-    continuous_toFun := PrimeSpectrum.continuous_comap _
-    continuous_invFun := PrimeSpectrum.continuous_comap _ }
-  exact h.irreducibleSpace_iff.mpr hirr
-
-theorem irreducibleSpace_tensor_of_algSep_domain (F K : Type*) [Field F] [Field K]
-    [Algebra F K] (L : Type) [Field L] [Algebra F L]
-    (hBdom : IsDomain (K ⊗[F] ↥(separableClosure F L))) :
-    IrreducibleSpace (PrimeSpectrum (K ⊗[F] L)) := by
-
-  have hsc : separableClosure (↥(separableClosure F L)) L = ⊥ :=
-    separableClosure.separableClosure_eq_bot F L
-
-  exact irreducibleSpace_tensor_of_relSepClosed_bot F K (↥(separableClosure F L)) L hBdom hsc
-
-theorem geomIrred_descent (F K : Type*) [Field F] [Field K] [Algebra F K]
-    (hdom : IsDomain (K ⊗[F] (SeparableClosure F)))
-    (L : Type) [Field L] [Algebra F L] :
-    IrreducibleSpace (PrimeSpectrum (K ⊗[F] L)) := by
-
-  have hsep : Algebra.IsSeparable F ↥(separableClosure F L) :=
-    separableClosure.isSeparable F L
-  have halg : Algebra.IsAlgebraic F ↥(separableClosure F L) :=
-    separableClosure.isAlgebraic F L
-  have hBdom : IsDomain (K ⊗[F] ↥(separableClosure F L)) :=
-    tensorSep_algSep_isDomain F K hdom ↥(separableClosure F L)
-
-  exact irreducibleSpace_tensor_of_algSep_domain F K L hBdom
-
-theorem geomIrred_of_sepClosed (F K : Type*) [Field F] [Field K] [Algebra F K]
-    (hsc : separableClosure F K = ⊥)
-    (L : Type) [Field L] [Algebra F L] :
-    IrreducibleSpace (PrimeSpectrum (K ⊗[F] L)) := by
-
-  have hdom : IsDomain (K ⊗[F] (SeparableClosure F)) :=
-    geomIrred_tensor_sep_isDomain F K hsc
-  exact geomIrred_descent F K hdom L
-
-theorem part1 (k K : Type*) [Field k] [Field K] [Algebra k K] :
-    ∀ (L : Type) [Field L] [Algebra (separableClosure k K) L],
-      IrreducibleSpace (PrimeSpectrum (K ⊗[separableClosure k K] L)) := by
-  intro L _ _
-
-  have hsc : separableClosure (separableClosure k K) K = ⊥ :=
-    separableClosure.separableClosure_eq_bot k K
-
-  exact geomIrred_of_sepClosed (separableClosure k K) K hsc L
 end
 end PortModule4
 
@@ -2397,11 +2281,6 @@ theorem solution (k R : Type u) [Field k] [IsSepClosed k] [CommRing R] [Algebra 
 
 end Stacks.Irreducibility.SepClosedField
 
-theorem Algebra.isGeometricallyIrreducible_iff_irreducibleSpace_primeSpectrum
-    (k R : Type u) [Field k] [IsSepClosed k] [CommRing R] [Algebra k R] :
-    Algebra.IsGeometricallyIrreducible k R ↔ IrreducibleSpace (PrimeSpectrum R) :=
-    by apply Stacks.Irreducibility.SepClosedField.solution
-
 end
 end PortModule6
 
@@ -2614,7 +2493,6 @@ private def IntermediateField.ringEquivOfMemIff {F F' E : Type*} [Field F] [Fiel
     ((IntermediateField.ringEquivOfMemIff S T h z : ↥T) : E) = (z : E) :=
   rfl
 
-
 section RatFuncMap
 
 variable {M L : Type u} [Field M] [Field L] [Algebra M L]
@@ -2730,16 +2608,6 @@ universe u v w w₁ w₂
 
 open scoped TensorProduct
 
-noncomputable abbrev dlAlg
-    (k : Type u) [CommRing k]
-    {ι : Type w₁} [Preorder ι] [Nonempty ι]
-    (G : ι → Type w₂) [∀ i, CommRing (G i)] [∀ i, Algebra k (G i)]
-    (f : (i j : ι) → i ≤ j → G i → G j) :
-    Algebra k (Ring.DirectLimit G f) :=
-  RingHom.toAlgebra
-    ((Ring.DirectLimit.of G f (Classical.arbitrary ι)).comp
-      (algebraMap k (G (Classical.arbitrary ι))))
-
 theorem tensorProduct_map_subalgebra_val_injective
     (k : Type u) [Field k] (S : Type v) [CommRing S] [Algebra k S]
     (k' : Type w) [Field k'] [Algebra k k'] (S' : Subalgebra k S) :
@@ -2752,43 +2620,6 @@ theorem tensorProduct_map_subalgebra_val_injective
   show Function.Injective (Algebra.TensorProduct.map S'.val (AlgHom.id k k')).toLinearMap
   rw [heq]
   exact Module.Flat.rTensor_preserves_injective_linearMap _ Subtype.val_injective
-
-theorem exists_fg_subalgebra_mem_range
-    (k : Type u) [Field k] (S : Type v) [CommRing S] [Algebra k S]
-    (k' : Type w) [Field k'] [Algebra k k'] (a : S ⊗[k] k') :
-    ∃ (S' : Subalgebra k S), S'.FG ∧
-      a ∈ AlgHom.range (Algebra.TensorProduct.map S'.val (AlgHom.id k k')) := by
-  classical
-  obtain ⟨s, rfl⟩ := TensorProduct.exists_finset a
-  set S' := Algebra.adjoin k (s.image Prod.fst : Set S)
-  have hmem : ∀ p ∈ s, p.fst ∈ S' := fun p hp =>
-    Algebra.subset_adjoin (Finset.mem_coe.2 (Finset.mem_image_of_mem _ hp))
-  refine ⟨S', Subalgebra.fg_adjoin_finset _, ?_⟩
-  rw [AlgHom.mem_range]
-  refine ⟨∑ p ∈ s.attach, (⟨p.val.fst, hmem p.val p.property⟩ : S') ⊗ₜ[k] p.val.snd, ?_⟩
-  rw [map_sum, ← Finset.sum_attach s (fun p => p.fst ⊗ₜ[k] p.snd)]
-  exact Finset.sum_congr rfl fun p _ => by simp [Algebra.TensorProduct.map_tmul]
-
-theorem irreducibleSpace_primeSpectrum_iff_nilradical_isPrime (R : Type*) [CommRing R] :
-    IrreducibleSpace (PrimeSpectrum R) ↔ (nilradical R).IsPrime := by
-  rw [← PrimeSpectrum.vanishingIdeal_univ,
-    ← PrimeSpectrum.isIrreducible_iff_vanishingIdeal_isPrime]
-  exact irreducibleSpace_def _
-
-theorem nilradical_tensorProduct_isPrime_of_isGeometricallyIrreducible {k A : Type u} [Field k]
-    [CommRing A] [Algebra k A] (h : Algebra.IsGeometricallyIrreducible k A)
-    (k' : Type u) [Field k'] [Algebra k k'] : (nilradical (A ⊗[k] k')).IsPrime :=
-  (irreducibleSpace_primeSpectrum_iff_nilradical_isPrime _).mp
-    ((Algebra.isGeometricallyIrreducible_iff_irreducibleSpace_primeSpectrum_tensorProduct
-      k A).mp h k')
-
-theorem nontrivial_tensorProduct_of_isGeometricallyIrreducible {k A : Type u} [Field k]
-    [CommRing A] [Algebra k A] (h : Algebra.IsGeometricallyIrreducible k A)
-    (k' : Type u) [Field k'] [Algebra k k'] : Nontrivial (A ⊗[k] k') := by
-  by_contra h'
-  rw [not_nontrivial_iff_subsingleton] at h'
-  exact (nilradical_tensorProduct_isPrime_of_isGeometricallyIrreducible h k').ne_top
-    (Subsingleton.elim _ _)
 
 theorem irreducibleSpace_of_denseRange {X : Type*} [TopologicalSpace X]
     {Y : Type*} [TopologicalSpace Y] [IrreducibleSpace X] {g : X → Y}
@@ -2807,40 +2638,6 @@ theorem irreducibleSpace_primeSpectrum_of_injective {R : Type*} [CommRing R]
   rw [(RingHom.injective_iff_ker_eq_bot g).mp hg]
   exact bot_le
 
-theorem nilradical_mem_iff_of_injective {A B : Type*} [CommRing A] [CommRing B]
-    (j : A →+* B) (hj : Function.Injective j) (a : A) :
-    a ∈ nilradical A ↔ j a ∈ nilradical B := by
-  simp only [mem_nilradical, IsNilpotent]
-  constructor
-  · rintro ⟨n, hn⟩; exact ⟨n, by rw [← map_pow, hn, map_zero]⟩
-  · rintro ⟨n, hn⟩; exact ⟨n, hj (by rw [map_pow, hn, map_zero])⟩
-
-private theorem isGeometricallyIrreducible_of_nilradical_mem_or_mem
-    (k : Type u) [Field k] (S : Type u) [CommRing S] [Algebra k S]
-    (hnt : ∀ (k' : Type u) [Field k'] [Algebra k k'], Nontrivial (S ⊗[k] k'))
-    (h : ∀ (k' : Type u) [Field k'] [Algebra k k'] {x y : S ⊗[k] k'},
-      x * y ∈ nilradical (S ⊗[k] k') → x ∈ nilradical (S ⊗[k] k') ∨ y ∈ nilradical (S ⊗[k] k')) :
-    Algebra.IsGeometricallyIrreducible k S := by
-  rw [Algebra.isGeometricallyIrreducible_iff_irreducibleSpace_primeSpectrum_tensorProduct]
-  intro k' _ _
-  rw [irreducibleSpace_primeSpectrum_iff_nilradical_isPrime]
-  have := hnt k'
-  refine ⟨?_, fun {x y} hxy => h k' hxy⟩
-  rw [Ideal.ne_top_iff_one]
-  simpa [mem_nilradical] using not_isNilpotent_one (R := S ⊗[k] k')
-
-theorem mem_range_tensorMap_mono
-    {k : Type u} [Field k] {S : Type v} [CommRing S] [Algebra k S]
-    {k' : Type w} [Field k'] [Algebra k k']
-    {S₁ S₂ : Subalgebra k S} (h : S₁ ≤ S₂) (a : S ⊗[k] k')
-    (ha : a ∈ AlgHom.range (Algebra.TensorProduct.map S₁.val (AlgHom.id k k'))) :
-    a ∈ AlgHom.range (Algebra.TensorProduct.map S₂.val (AlgHom.id k k')) := by
-  obtain ⟨b, rfl⟩ := ha
-  rw [AlgHom.mem_range]
-  refine ⟨Algebra.TensorProduct.map (Subalgebra.inclusion h) (AlgHom.id k k') b, ?_⟩
-  rw [← AlgHom.comp_apply, ← Algebra.TensorProduct.map_comp]
-  congr 1
-
 theorem isGeometricallyIrreducible_of_subalgebra
     (k : Type u) [Field k] (S : Type u) [CommRing S] [Algebra k S]
     (hS : Algebra.IsGeometricallyIrreducible k S)
@@ -2855,83 +2652,6 @@ theorem isGeometricallyIrreducible_of_subalgebra
     (Algebra.TensorProduct.map S'.val (AlgHom.id k k')).toRingHom
     (tensorProduct_map_subalgebra_val_injective k S k' S')
 
-theorem nontrivial_tensorProduct_of_forall_fg
-    (k : Type u) [Field k] (S : Type u) [CommRing S] [Algebra k S]
-    (hS : ∀ (S' : Subalgebra k S), S'.FG →
-      Algebra.IsGeometricallyIrreducible k S')
-    (k' : Type u) [Field k'] [Algebra k k'] :
-    Nontrivial (S ⊗[k] k') := by
-
-  have := nontrivial_tensorProduct_of_isGeometricallyIrreducible (hS ⊥ Subalgebra.fg_bot) k'
-
-  exact (tensorProduct_map_subalgebra_val_injective k S k' ⊥).nontrivial
-
-theorem nilradical_tensorProduct_mem_or_mem_of_forall_fg
-    (k : Type u) [Field k] (S : Type u) [CommRing S] [Algebra k S]
-    (hS : ∀ (S' : Subalgebra k S), S'.FG →
-      Algebra.IsGeometricallyIrreducible k S')
-    (k' : Type u) [Field k'] [Algebra k k']
-    {x y : S ⊗[k] k'} (hxy : x * y ∈ nilradical (S ⊗[k] k')) :
-    x ∈ nilradical (S ⊗[k] k') ∨ y ∈ nilradical (S ⊗[k] k') := by
-  obtain ⟨S₁, hS₁fg, hxr⟩ := exists_fg_subalgebra_mem_range k S k' x
-  obtain ⟨S₂, hS₂fg, hyr⟩ := exists_fg_subalgebra_mem_range k S k' y
-  set S' : Subalgebra k S := S₁ ⊔ S₂
-  obtain ⟨x₀, hx₀⟩ := mem_range_tensorMap_mono (S₂ := S') le_sup_left x hxr
-  obtain ⟨y₀, hy₀⟩ := mem_range_tensorMap_mono (S₂ := S') le_sup_right y hyr
-  set j : (S' ⊗[k] k') →ₐ[k] (S ⊗[k] k') := Algebra.TensorProduct.map S'.val (AlgHom.id k k')
-  have hinj : Function.Injective j := tensorProduct_map_subalgebra_val_injective k S k' S'
-
-  have hxy0 : x₀ * y₀ ∈ nilradical (S' ⊗[k] k') := by
-    rwa [nilradical_mem_iff_of_injective j.toRingHom hinj, map_mul, hx₀, hy₀]
-
-  refine ((nilradical_tensorProduct_isPrime_of_isGeometricallyIrreducible
-    (hS S' (hS₁fg.sup hS₂fg)) k').mem_or_mem hxy0).imp (fun h => ?_) (fun h => ?_)
-  · rwa [nilradical_mem_iff_of_injective j.toRingHom hinj, hx₀] at h
-  · rwa [nilradical_mem_iff_of_injective j.toRingHom hinj, hy₀] at h
-
-theorem isGeometricallyIrreducible_of_forall_fg
-    (k : Type u) [Field k] (S : Type u) [CommRing S] [Algebra k S]
-    (hS : ∀ (S' : Subalgebra k S), S'.FG →
-      Algebra.IsGeometricallyIrreducible k S') :
-    Algebra.IsGeometricallyIrreducible k S := by
-  exact isGeometricallyIrreducible_of_nilradical_mem_or_mem k S
-    (nontrivial_tensorProduct_of_forall_fg k S hS)
-    (nilradical_tensorProduct_mem_or_mem_of_forall_fg k S hS)
-
-theorem dlAlg_of_apply
-    (k : Type u) [Field k]
-    {ι : Type w₁} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι]
-    (G : ι → Type w₂) [∀ i, CommRing (G i)] [∀ i, Algebra k (G i)]
-    (f : (i j : ι) → i ≤ j → G i →+* G j)
-    (hf : ∀ (i j : ι) (h : i ≤ j) (x : k),
-      f i j h (algebraMap k (G i) x) = algebraMap k (G j) x)
-    [DirectedSystem G (fun i j h => (f i j h : G i → G j))]
-    (i : ι) (x : k) :
-    letI := dlAlg k G (fun i j h => (f i j h : G i → G j))
-    Ring.DirectLimit.of G (fun i j h => (f i j h : G i → G j)) i (algebraMap k (G i) x)
-      = algebraMap k (Ring.DirectLimit G (fun i j h => (f i j h : G i → G j))) x := by
-  let := dlAlg k G (fun i j h => (f i j h : G i → G j))
-  show Ring.DirectLimit.of G (fun i j h => (f i j h : G i → G j)) i (algebraMap k (G i) x)
-      = Ring.DirectLimit.of G (fun i j h => (f i j h : G i → G j)) (Classical.arbitrary ι)
-          (algebraMap k (G (Classical.arbitrary ι)) x)
-  obtain ⟨m, him, ham⟩ := directed_of (· ≤ ·) i (Classical.arbitrary ι)
-  rw [← Ring.DirectLimit.of_f him, ← Ring.DirectLimit.of_f ham, hf, hf]
-
-noncomputable def dlOfAlg
-    (k : Type u) [Field k]
-    {ι : Type w₁} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι]
-    (G : ι → Type w₂) [∀ i, CommRing (G i)] [∀ i, Algebra k (G i)]
-    (f : (i j : ι) → i ≤ j → G i →+* G j)
-    (hf : ∀ (i j : ι) (h : i ≤ j) (x : k),
-      f i j h (algebraMap k (G i) x) = algebraMap k (G j) x)
-    [DirectedSystem G (fun i j h => (f i j h : G i → G j))]
-    (i : ι) :
-    letI := dlAlg k G (fun i j h => (f i j h : G i → G j))
-    G i →ₐ[k] Ring.DirectLimit G (fun i j h => (f i j h : G i → G j)) :=
-  letI := dlAlg k G (fun i j h => (f i j h : G i → G j))
-  { Ring.DirectLimit.of G (fun i j h => (f i j h : G i → G j)) i with
-    commutes' := fun x => dlAlg_of_apply k G f hf i x }
-
 noncomputable def dlTransAlg
     (k : Type u) [Field k]
     {ι : Type w₁} [Preorder ι]
@@ -2943,76 +2663,6 @@ noncomputable def dlTransAlg
     (G i ⊗[k] k') →ₐ[k] (G j ⊗[k] k') :=
   Algebra.TensorProduct.map
     ({ f i j hij with commutes' := fun x => hf i j hij x }) (AlgHom.id k k')
-
-noncomputable def dlTensorMap
-    (k : Type u) [Field k]
-    {ι : Type w₁} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι]
-    (G : ι → Type w₂) [∀ i, CommRing (G i)] [∀ i, Algebra k (G i)]
-    (f : (i j : ι) → i ≤ j → G i →+* G j)
-    (hf : ∀ (i j : ι) (h : i ≤ j) (x : k),
-      f i j h (algebraMap k (G i) x) = algebraMap k (G j) x)
-    [DirectedSystem G (fun i j h => (f i j h : G i → G j))]
-    (k' : Type w) [Field k'] [Algebra k k'] (i : ι) :
-    letI := dlAlg k G (fun i j h => (f i j h : G i → G j))
-    (G i ⊗[k] k') →ₐ[k] (Ring.DirectLimit G (fun i j h => (f i j h : G i → G j)) ⊗[k] k') :=
-  letI := dlAlg k G (fun i j h => (f i j h : G i → G j))
-  Algebra.TensorProduct.map (dlOfAlg k G f hf i) (AlgHom.id k k')
-
-theorem dlTensorMap_comp_dlTransAlg
-    (k : Type u) [Field k]
-    {ι : Type w₁} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι]
-    (G : ι → Type w₂) [∀ i, CommRing (G i)] [∀ i, Algebra k (G i)]
-    (f : (i j : ι) → i ≤ j → G i →+* G j)
-    (hf : ∀ (i j : ι) (h : i ≤ j) (x : k),
-      f i j h (algebraMap k (G i) x) = algebraMap k (G j) x)
-    [DirectedSystem G (fun i j h => (f i j h : G i → G j))]
-    (k' : Type w) [Field k'] [Algebra k k'] {i j : ι} (hij : i ≤ j)
-    (a₀ : G i ⊗[k] k') :
-    dlTensorMap k G f hf k' j (dlTransAlg k G f hf k' hij a₀)
-      = dlTensorMap k G f hf k' i a₀ := by
-  let := dlAlg k G (fun i j h => (f i j h : G i → G j))
-  have key : (dlTensorMap k G f hf k' j).comp (dlTransAlg k G f hf k' hij)
-      = dlTensorMap k G f hf k' i := by
-    apply Algebra.TensorProduct.ext
-    · ext b
-      simp only [AlgHom.comp_apply, Algebra.TensorProduct.includeLeft_apply,
-        dlTransAlg, dlTensorMap, dlOfAlg, Algebra.TensorProduct.map_tmul,
-        AlgHom.coe_mk, AlgHom.coe_id, id_eq]
-      rw [Ring.DirectLimit.of_f]
-    · ext c
-      simp only [AlgHom.comp_apply, AlgHom.restrictScalars_apply,
-        Algebra.TensorProduct.includeRight_apply,
-        dlTransAlg, dlTensorMap, dlOfAlg, Algebra.TensorProduct.map_tmul,
-        map_one, AlgHom.coe_id, id_eq]
-  exact DFunLike.congr_fun key a₀
-
-theorem dlTensorMap_surjective
-    (k : Type u) [Field k]
-    {ι : Type w₁} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι]
-    (G : ι → Type w₂) [∀ i, CommRing (G i)] [∀ i, Algebra k (G i)]
-    (f : (i j : ι) → i ≤ j → G i →+* G j)
-    (hf : ∀ (i j : ι) (h : i ≤ j) (x : k),
-      f i j h (algebraMap k (G i) x) = algebraMap k (G j) x)
-    [DirectedSystem G (fun i j h => (f i j h : G i → G j))]
-    (k' : Type w) [Field k'] [Algebra k k']
-    (a : letI := dlAlg k G (fun i j h => (f i j h : G i → G j));
-         Ring.DirectLimit G (fun i j h => (f i j h : G i → G j)) ⊗[k] k') :
-    ∃ (i : ι) (a₀ : G i ⊗[k] k'), dlTensorMap k G f hf k' i a₀ = a := by
-  let := dlAlg k G (fun i j h => (f i j h : G i → G j))
-  induction a using TensorProduct.induction_on with
-  | zero => exact ⟨Classical.arbitrary ι, 0, map_zero _⟩
-  | tmul g c =>
-    obtain ⟨i, b, hb⟩ := Ring.DirectLimit.exists_of g
-    refine ⟨i, b ⊗ₜ c, ?_⟩
-    simp only [dlTensorMap, dlOfAlg, Algebra.TensorProduct.map_tmul,
-      AlgHom.coe_mk, AlgHom.coe_id, id_eq]
-    rw [hb]
-  | add x y hx hy =>
-    obtain ⟨i₁, a₁, ha₁⟩ := hx
-    obtain ⟨i₂, a₂, ha₂⟩ := hy
-    obtain ⟨i, hi₁, hi₂⟩ := directed_of (· ≤ ·) i₁ i₂
-    refine ⟨i, dlTransAlg k G f hf k' hi₁ a₁ + dlTransAlg k G f hf k' hi₂ a₂, ?_⟩
-    rw [map_add, dlTensorMap_comp_dlTransAlg, dlTensorMap_comp_dlTransAlg, ha₁, ha₂]
 
 section TensorSystem
 
@@ -3028,218 +2678,11 @@ theorem dlTransAlg_tmul {i j : ι} (hij : i ≤ j) (a : G i) (c : k') :
     dlTransAlg k G f hf k' hij (a ⊗ₜ c) = f i j hij a ⊗ₜ c :=
   rfl
 
-theorem dlTransAlg_refl [DirectedSystem G (fun i j h => (f i j h : G i → G j))] (i : ι) :
-    dlTransAlg k G f hf k' (le_refl i) = AlgHom.id k (G i ⊗[k] k') :=
-  Algebra.TensorProduct.ext' fun a c => by
-    rw [dlTransAlg_tmul, AlgHom.id_apply]
-    congr 1
-    exact DirectedSystem.map_self (f := fun i j h => (f i j h : G i → G j)) a
-
-theorem dlTransAlg_comp [DirectedSystem G (fun i j h => (f i j h : G i → G j))]
-    {i j l : ι} (hij : i ≤ j) (hjl : j ≤ l) :
-    (dlTransAlg k G f hf k' hjl).comp (dlTransAlg k G f hf k' hij)
-      = dlTransAlg k G f hf k' (hij.trans hjl) :=
-  Algebra.TensorProduct.ext' fun a c => by
-    rw [AlgHom.comp_apply, dlTransAlg_tmul, dlTransAlg_tmul, dlTransAlg_tmul]
-    congr 1
-    exact DirectedSystem.map_map (f := fun i j h => (f i j h : G i → G j)) hij hjl a
-
-theorem dlTransAlg_directedSystem [DirectedSystem G (fun i j h => (f i j h : G i → G j))] :
-    DirectedSystem (fun i => G i ⊗[k] k')
-      (fun i j h => ((dlTransAlg k G f hf k' h).toRingHom : G i ⊗[k] k' → G j ⊗[k] k')) := by
-  constructor
-  · intro i x
-    exact DFunLike.congr_fun (dlTransAlg_refl k G f hf k' i) x
-  · intro _ _ _ hij hjk x
-    exact DFunLike.congr_fun (dlTransAlg_comp k G f hf k' hij hjk) x
-
-abbrev dlTensorLimit : Type _ :=
-  Ring.DirectLimit (fun i => G i ⊗[k] k')
-    (fun i j h => ((dlTransAlg k G f hf k' h).toRingHom : G i ⊗[k] k' → G j ⊗[k] k'))
-
 variable [IsDirected ι (· ≤ ·)] [Nonempty ι]
   [DirectedSystem G (fun i j h => (f i j h : G i → G j))]
 
-noncomputable def dlTensorOf (i : ι) :
-    letI : Algebra k (dlTensorLimit k G f hf k') := dlAlg k _ _
-    G i ⊗[k] k' →ₐ[k] dlTensorLimit k G f hf k' :=
-  haveI := dlTransAlg_directedSystem k G f hf k'
-  dlOfAlg k (fun i => G i ⊗[k] k') (fun _ _ h => (dlTransAlg k G f hf k' h).toRingHom)
-    (fun _ _ h x => (dlTransAlg k G f hf k' h).commutes x) i
-
-theorem dlTensorOf_trans {i j : ι} (hij : i ≤ j) (a : G i ⊗[k] k') :
-    dlTensorOf k G f hf k' j (dlTransAlg k G f hf k' hij a) = dlTensorOf k G f hf k' i a := by
-  have := dlTransAlg_directedSystem k G f hf k'
-  exact Ring.DirectLimit.of_f (G := fun i => G i ⊗[k] k')
-    (f := fun i j h => ((dlTransAlg k G f hf k' h).toRingHom : G i ⊗[k] k' → G j ⊗[k] k')) hij a
-
-theorem dlTensorOf_one_tmul {i j : ι} (hij : i ≤ j) (c : k') :
-    dlTensorOf k G f hf k' j (1 ⊗ₜ c) = dlTensorOf k G f hf k' i (1 ⊗ₜ c) := by
-  simpa using dlTensorOf_trans k G f hf k' hij (1 ⊗ₜ c)
-
-noncomputable def dlTensorInvLeft :
-    letI := dlAlg k G (fun i j h => (f i j h : G i → G j))
-    letI : Algebra k (dlTensorLimit k G f hf k') := dlAlg k _ _
-    Ring.DirectLimit G (fun i j h => (f i j h : G i → G j)) →ₐ[k] dlTensorLimit k G f hf k' :=
-  letI := dlAlg k G (fun i j h => (f i j h : G i → G j))
-  letI : Algebra k (dlTensorLimit k G f hf k') := dlAlg k _ _
-  { Ring.DirectLimit.lift G (fun i j h => (f i j h : G i → G j)) _
-      (fun i => ((dlTensorOf k G f hf k' i).comp Algebra.TensorProduct.includeLeft).toRingHom)
-      (fun _ _ hij x => by simpa using dlTensorOf_trans k G f hf k' hij (x ⊗ₜ 1)) with
-    commutes' := fun x =>
-      (Ring.DirectLimit.lift_of _ _ _ (Classical.arbitrary ι) _).trans
-        (((dlTensorOf k G f hf k' _).comp Algebra.TensorProduct.includeLeft).commutes x) }
-
-theorem dlTensorInvLeft_of (i : ι) (b : G i) :
-    dlTensorInvLeft k G f hf k' (Ring.DirectLimit.of G (fun i j h => (f i j h : G i → G j)) i b)
-      = dlTensorOf k G f hf k' i (b ⊗ₜ 1) := by
-  simp [dlTensorInvLeft]
-
-noncomputable def dlTensorInv :
-    letI := dlAlg k G (fun i j h => (f i j h : G i → G j))
-    letI : Algebra k (dlTensorLimit k G f hf k') := dlAlg k _ _
-    Ring.DirectLimit G (fun i j h => (f i j h : G i → G j)) ⊗[k] k' →ₐ[k]
-      dlTensorLimit k G f hf k' :=
-  letI := dlAlg k G (fun i j h => (f i j h : G i → G j))
-  letI : Algebra k (dlTensorLimit k G f hf k') := dlAlg k _ _
-  Algebra.TensorProduct.lift (dlTensorInvLeft k G f hf k')
-    ((dlTensorOf k G f hf k' (Classical.arbitrary ι)).comp Algebra.TensorProduct.includeRight)
-    fun _ _ => Commute.all _ _
-
-theorem dlTensorInv_dlTensorMap (i : ι) (a : G i ⊗[k] k') :
-    dlTensorInv k G f hf k' (dlTensorMap k G f hf k' i a) = dlTensorOf k G f hf k' i a := by
-  let := dlAlg k G (fun i j h => (f i j h : G i → G j))
-  let : Algebra k (dlTensorLimit k G f hf k') := dlAlg k _ _
-  induction a using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | tmul b c =>
-    obtain ⟨m, him, ham⟩ := directed_of (· ≤ ·) i (Classical.arbitrary ι)
-    show dlTensorInv k G f hf k'
-      (Ring.DirectLimit.of G (fun i j h => (f i j h : G i → G j)) i b ⊗ₜ c) = _
-    rw [dlTensorInv, Algebra.TensorProduct.lift_tmul, dlTensorInvLeft_of, AlgHom.comp_apply,
-      Algebra.TensorProduct.includeRight_apply, ← dlTensorOf_one_tmul k G f hf k' ham,
-      dlTensorOf_one_tmul k G f hf k' him, ← map_mul, Algebra.TensorProduct.tmul_mul_tmul,
-      mul_one, one_mul]
-
 end TensorSystem
 
-theorem dlTensorMap_zero_exact
-    (k : Type u) [Field k]
-    {ι : Type w₁} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι]
-    (G : ι → Type w₂) [∀ i, CommRing (G i)] [∀ i, Algebra k (G i)]
-    (f : (i j : ι) → i ≤ j → G i →+* G j)
-    (hf : ∀ (i j : ι) (h : i ≤ j) (x : k),
-      f i j h (algebraMap k (G i) x) = algebraMap k (G j) x)
-    [DirectedSystem G (fun i j h => (f i j h : G i → G j))]
-    (k' : Type w) [Field k'] [Algebra k k'] (i : ι) (a₀ : G i ⊗[k] k')
-    (h0 : dlTensorMap k G f hf k' i a₀ = 0) :
-    ∃ (j : ι) (hij : i ≤ j), dlTransAlg k G f hf k' hij a₀ = 0 := by
-  let := dlAlg k G (fun i j h => (f i j h : G i → G j))
-  let : Algebra k (dlTensorLimit k G f hf k') := dlAlg k _ _
-  have := dlTransAlg_directedSystem k G f hf k'
-  have h : dlTensorOf k G f hf k' i a₀ = 0 := by
-    rw [← dlTensorInv_dlTensorMap, h0, map_zero]
-  exact Ring.DirectLimit.of.zero_exact
-    (f' := fun i j h => (dlTransAlg k G f hf k' h).toRingHom) h
-
-theorem nontrivial_directLimit_tensorProduct
-    (k : Type u) [Field k]
-    {ι : Type w₁} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι]
-    (G : ι → Type u) [∀ i, CommRing (G i)] [∀ i, Algebra k (G i)]
-    (f : (i j : ι) → i ≤ j → G i →+* G j)
-    (hf : ∀ (i j : ι) (h : i ≤ j) (x : k),
-      f i j h (algebraMap k (G i) x) = algebraMap k (G j) x)
-    [DirectedSystem G (fun i j h => (f i j h : G i → G j))]
-    (hG : ∀ i, Algebra.IsGeometricallyIrreducible k (G i))
-    (k' : Type u) [Field k'] [Algebra k k'] :
-    letI := dlAlg k G (fun i j h => (f i j h : G i → G j))
-    Nontrivial (Ring.DirectLimit G (fun i j h => (f i j h : G i → G j)) ⊗[k] k') := by
-  let := dlAlg k G (fun i j h => (f i j h : G i → G j))
-
-  set i₀ := Classical.arbitrary ι
-
-  refine ⟨1, 0, fun hcontra => ?_⟩
-
-  have h0 : dlTensorMap k G f hf k' i₀ (1 : G i₀ ⊗[k] k') = 0 := by
-    rw [map_one, hcontra]
-
-  obtain ⟨j, hij, hj⟩ := dlTensorMap_zero_exact k G f hf k' i₀ (1 : G i₀ ⊗[k] k') h0
-
-  rw [map_one] at hj
-
-  have := nontrivial_tensorProduct_of_isGeometricallyIrreducible (hG j) k'
-  exact one_ne_zero hj
-
-theorem nilradical_directLimit_tensorProduct_mem_or_mem
-    (k : Type u) [Field k]
-    {ι : Type w₁} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι]
-    (G : ι → Type u) [∀ i, CommRing (G i)] [∀ i, Algebra k (G i)]
-    (f : (i j : ι) → i ≤ j → G i →+* G j)
-    (hf : ∀ (i j : ι) (h : i ≤ j) (x : k),
-      f i j h (algebraMap k (G i) x) = algebraMap k (G j) x)
-    [DirectedSystem G (fun i j h => (f i j h : G i → G j))]
-    (hG : ∀ i, Algebra.IsGeometricallyIrreducible k (G i))
-    (k' : Type u) [Field k'] [Algebra k k']
-    {x y : letI := dlAlg k G (fun i j h => (f i j h : G i → G j));
-           Ring.DirectLimit G (fun i j h => (f i j h : G i → G j)) ⊗[k] k'}
-    (hxy : letI := dlAlg k G (fun i j h => (f i j h : G i → G j));
-           x * y ∈ nilradical (Ring.DirectLimit G (fun i j h => (f i j h : G i → G j)) ⊗[k] k')) :
-    letI := dlAlg k G (fun i j h => (f i j h : G i → G j));
-    x ∈ nilradical (Ring.DirectLimit G (fun i j h => (f i j h : G i → G j)) ⊗[k] k')
-      ∨ y ∈ nilradical (Ring.DirectLimit G (fun i j h => (f i j h : G i → G j)) ⊗[k] k') := by
-  let := dlAlg k G (fun i j h => (f i j h : G i → G j))
-
-  obtain ⟨i₁, x₀, hx₀⟩ := dlTensorMap_surjective k G f hf k' x
-  obtain ⟨i₂, y₀', hy₀'⟩ := dlTensorMap_surjective k G f hf k' y
-
-  obtain ⟨i, hi₁, hi₂⟩ := directed_of (· ≤ ·) i₁ i₂
-  set X₀ : G i ⊗[k] k' := dlTransAlg k G f hf k' hi₁ x₀ with hX₀def
-  set Y₀ : G i ⊗[k] k' := dlTransAlg k G f hf k' hi₂ y₀' with hY₀def
-  have hx : dlTensorMap k G f hf k' i X₀ = x := by
-    rw [hX₀def, dlTensorMap_comp_dlTransAlg, hx₀]
-  have hy : dlTensorMap k G f hf k' i Y₀ = y := by
-    rw [hY₀def, dlTensorMap_comp_dlTransAlg, hy₀']
-
-  rw [mem_nilradical] at hxy
-  obtain ⟨n, hn⟩ := hxy
-  have hφ0 : dlTensorMap k G f hf k' i ((X₀ * Y₀) ^ n) = 0 := by
-    rw [map_pow, map_mul, hx, hy, hn]
-
-  obtain ⟨j, hij, hj⟩ := dlTensorMap_zero_exact k G f hf k' i ((X₀ * Y₀) ^ n) hφ0
-  set x₁ : G j ⊗[k] k' := dlTransAlg k G f hf k' hij X₀ with hx₁def
-  set y₁ : G j ⊗[k] k' := dlTransAlg k G f hf k' hij Y₀ with hy₁def
-  have hxy1 : x₁ * y₁ ∈ nilradical (G j ⊗[k] k') := by
-    rw [mem_nilradical]
-    refine ⟨n, ?_⟩
-    rw [hx₁def, hy₁def, ← map_mul, ← map_pow, hj]
-
-  have hirr := nilradical_tensorProduct_isPrime_of_isGeometricallyIrreducible (hG j) k'
-
-  have hφjx : dlTensorMap k G f hf k' j x₁ = x := by
-    rw [hx₁def, dlTensorMap_comp_dlTransAlg, hx]
-  have hφjy : dlTensorMap k G f hf k' j y₁ = y := by
-    rw [hy₁def, dlTensorMap_comp_dlTransAlg, hy]
-  exact (hirr.mem_or_mem hxy1).imp
-    (fun h => hφjx ▸ IsNilpotent.map h (dlTensorMap k G f hf k' j))
-    (fun h => hφjy ▸ IsNilpotent.map h (dlTensorMap k G f hf k' j))
-
-theorem isGeometricallyIrreducible_directLimit
-    (k : Type u) [Field k]
-    {ι : Type u} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι]
-    (G : ι → Type u) [∀ i, CommRing (G i)] [∀ i, Algebra k (G i)]
-    (f : (i j : ι) → i ≤ j → G i →+* G j)
-    (hf : ∀ (i j : ι) (h : i ≤ j) (x : k),
-      f i j h (algebraMap k (G i) x) = algebraMap k (G j) x)
-    [DirectedSystem G (fun i j h => (f i j h : G i → G j))]
-    (hG : ∀ i, Algebra.IsGeometricallyIrreducible k (G i)) :
-    letI := dlAlg k G (fun i j h => (f i j h : G i → G j))
-    Algebra.IsGeometricallyIrreducible k
-      (Ring.DirectLimit G (fun i j h => (f i j h : G i → G j))) := by
-  let := dlAlg k G (fun i j h => (f i j h : G i → G j))
-  exact isGeometricallyIrreducible_of_nilradical_mem_or_mem k _
-    (nontrivial_directLimit_tensorProduct k G f hf hG)
-    (nilradical_directLimit_tensorProduct_mem_or_mem k G f hf hG)
 end
 end PortModule8
 
@@ -4656,126 +4099,6 @@ end Reindex
 
 section GenericLine
 
-theorem exists_isGeometricallyIrreducible_genericLine (k K : Type u) [Field k] [Field K]
-    [Algebra k K] [Algebra.IsGeometricallyIrreducible k K]
-    (hfg : (⊤ : IntermediateField k K).FG) (n : ℕ) {ι : Type u} (s : K) (t : Fin n → K)
-    (w : ι → K)
-    (hind : AlgebraicIndependent k fun o : Option (Fin n ⊕ ι) => o.elim s (Sum.elim t w)) :
-    ∃ (E L : Type u) (_ : Field E) (_ : Field L) (_ : Algebra k E) (_ : Algebra E L)
-      (_ : Algebra k L) (_ : Algebra K L) (_ : IsScalarTower k E L) (_ : IsScalarTower k K L)
-      (p : Fin n → Fin 3 → E),
-      AlgebraicIndependent k (fun q : Fin n × Fin 3 => p q.1 q.2) ∧
-      IntermediateField.adjoin k (Set.range fun q : Fin n × Fin 3 => p q.1 q.2) = ⊤ ∧
-      Algebra.IsGeometricallyIrreducible E L ∧
-      IntermediateField.adjoin E (Set.range (algebraMap K L)) = ⊤ ∧
-      AlgebraicIndependent E (fun o : Option ι => algebraMap K L (o.elim s w)) ∧
-      ∀ i, algebraMap K L (t i) * algebraMap E L (p i 0) =
-        algebraMap E L (p i 2) + algebraMap E L (p i 1) * algebraMap K L s := by
-  induction n generalizing ι with
-  | zero =>
-    refine ⟨k, K, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
-      inferInstance, inferInstance, inferInstance, Fin.elim0, ?_, ?_, inferInstance, ?_, ?_,
-      fun i => i.elim0⟩
-    · exact algebraicIndependent_empty_type
-    · refine top_le_iff.mp fun z _ => ?_
-      exact IntermediateField.algebraMap_mem _ z
-    · simp
-    · let f : Option ι → Option (Fin 0 ⊕ ι) := fun o => o.elim none fun j => some (Sum.inr j)
-      have hf : Function.Injective f := by
-        rintro (_ | _) (_ | _) <;> simp [f]
-      convert hind.comp f hf using 1
-      funext o
-      rcases o with _ | _ <;> simp [f]
-  | succ n ih =>
-
-    let w' : Option ι → K := fun o => o.elim (t (Fin.last n)) w
-    let g : Option (Fin n ⊕ Option ι) → Option (Fin (n + 1) ⊕ ι) := fun o =>
-      o.elim none (Sum.elim (fun i => some (Sum.inl i.castSucc))
-        fun o' => o'.elim (some (Sum.inl (Fin.last n))) fun j => some (Sum.inr j))
-    have hg : Function.Injective g := by
-      rintro (_ | _ | _ | _) (_ | _ | _ | _) <;> simp [g, Fin.castSucc_ne_last, Fin.castSucc_inj,
-        (Fin.castSucc_ne_last _).symm]
-    have hind' : AlgebraicIndependent k fun o : Option (Fin n ⊕ Option ι) =>
-        o.elim s (Sum.elim (t ∘ Fin.castSucc) w') := by
-      convert hind.comp g hg using 1
-      funext o
-      rcases o with _ | _ | _ | _ <;> simp [g, w']
-    obtain ⟨E, L, _, _, _, _, _, _, _, _, p, hpind, hpgen, hL, hLgen, hsw, hrel⟩ :=
-      ih (t ∘ Fin.castSucc) w' hind'
-    clear ih hind hind' hg
-
-    let Ω := FractionRing (MvPolynomial (Fin 2) L)
-    let x : Fin 2 → Ω := fun i => algebraMap (MvPolynomial (Fin 2) L) Ω (X i)
-    have hxgen : IntermediateField.adjoin L (Set.range x) = ⊤ :=
-      adjoin_range_algebraMap_X_eq_top L Ω
-    have hx : AlgebraicIndependent L x := algebraicIndependent_algebraMap_X L Ω
-    have hLfg : (⊤ : IntermediateField E L).FG := fg_top_of_adjoin_range_eq_top hfg hLgen
-    have hcut : AlgebraicIndependent E fun o : Option (Option ι) =>
-        o.elim (algebraMap K L s) fun o' => o'.elim (algebraMap K L (t (Fin.last n)))
-          (algebraMap K L ∘ w) := by
-      convert hsw using 1
-      funext o
-      rcases o with _ | _ | _ <;> simp [w']
-    set ξ : Ω := algebraMap L Ω (algebraMap K L (t (Fin.last n))) * x 0 -
-      algebraMap L Ω (algebraMap K L s) * x 1 with hξ
-    let F := IntermediateField.adjoin E (Set.range x ∪ {ξ})
-    have hFgi : Algebra.IsGeometricallyIrreducible F Ω :=
-      isGeometricallyIrreducible_lineCut hLfg hxgen hx hcut
-    have hFind := algebraicIndependent_adjoin_lineCut (Ω := Ω) hx hcut
-    have hAI := algebraicIndependent_lineCut (Ω := Ω) hx hcut
-    have hxF : ∀ i, x i ∈ F := fun i =>
-      IntermediateField.subset_adjoin E _ (Set.mem_union_left _ ⟨i, rfl⟩)
-    have hξF : ξ ∈ F := IntermediateField.subset_adjoin E _ (Set.mem_union_right _ rfl)
-    have : IsScalarTower k F Ω := IsScalarTower.of_algebraMap_eq fun c => rfl
-    let newp : Fin 3 → F := ![⟨x 0, hxF 0⟩, ⟨x 1, hxF 1⟩, ⟨ξ, hξF⟩]
-    let p' : Fin (n + 1) → Fin 3 → F :=
-      Fin.lastCases newp fun i j => algebraMap E F (p i j)
-    have hcomp : algebraMap F Ω ∘ newp = ![x 0, x 1, ξ] := by
-      funext j
-      fin_cases j <;> rfl
-    refine ⟨F, Ω, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
-      inferInstance, this, inferInstance, p', ?_, ?_, hFgi, ?_, ?_, ?_⟩
-    · have hold : AlgebraicIndependent k fun q : Fin n × Fin 3 => algebraMap E F (p q.1 q.2) :=
-        hpind.map' (f := IsScalarTower.toAlgHom k E F) (algebraMap E F).injective
-      have hnew : AlgebraicIndependent E newp := by
-        refine AlgebraicIndependent.of_comp (IsScalarTower.toAlgHom E F Ω) ?_
-        rw [show (⇑(IsScalarTower.toAlgHom E F Ω) ∘ newp) = algebraMap F Ω ∘ newp from rfl, hcomp]
-        exact algebraicIndependent_three_of_option hAI
-      have hrange : Set.range (fun q : Fin n × Fin 3 => algebraMap E F (p q.1 q.2)) ⊆
-          Set.range (algebraMap E F) := fun _ ⟨q, hq⟩ => ⟨p q.1 q.2, hq⟩
-      have hkEF : IsScalarTower k E F := IsScalarTower.of_algebraMap_eq fun c =>
-        Subtype.ext (IsScalarTower.algebraMap_apply k E Ω c)
-      have hsum := hold.sumElim_of_tower (S := E) hrange hnew
-      have hfin := algebraicIndependent_lastCases hsum
-      exact hfin
-    · refine adjoin_range_eq_top_of_restrictScalars F _ ?_
-      rw [← adjoin_range_comp_union_eq_restrictScalars hpgen, ← range_three x ξ, Set.range_comp]
-      have hr := range_lastCases newp fun q : Fin n × Fin 3 => algebraMap E F (p q.1 q.2)
-      rw [show (fun q : Fin (n + 1) × Fin 3 => p' q.1 q.2) = _ from rfl, hr, Set.image_union,
-        ← Set.range_comp, ← Set.range_comp, hcomp]
-      rfl
-    · exact adjoin_range_algebraMap_eq_top_of_subset hxgen hLgen F
-        (by rintro _ ⟨i, rfl⟩; exact hxF i)
-    · convert hFind using 1
-      funext o
-      rcases o with _ | _ <;> simp [IsScalarTower.algebraMap_apply K L Ω]
-    · intro i
-      induction i using Fin.lastCases with
-      | last =>
-        simp only [p', newp, Fin.lastCases_last]
-        show _ * x 0 = ξ + x 1 * _
-        rw [hξ, IsScalarTower.algebraMap_apply K L Ω, IsScalarTower.algebraMap_apply K L Ω s]
-        ring
-      | cast i =>
-        have h := congrArg (algebraMap L Ω) (hrel i)
-        simp only [p', Fin.lastCases_castSucc, map_mul, map_add, Function.comp_apply] at h ⊢
-        rw [IsScalarTower.algebraMap_apply K L Ω, IsScalarTower.algebraMap_apply K L Ω s,
-          ← IsScalarTower.algebraMap_apply E F Ω, ← IsScalarTower.algebraMap_apply E F Ω,
-          ← IsScalarTower.algebraMap_apply E F Ω, IsScalarTower.algebraMap_apply E L Ω,
-          IsScalarTower.algebraMap_apply E L Ω (p i 2),
-          IsScalarTower.algebraMap_apply E L Ω (p i 1)]
-        exact h
-
 end GenericLine
 
 end Algebra
@@ -4942,130 +4265,6 @@ theorem exists_primitive_hypersurface_model (k K : Type u) [Field k] [PerfectFie
     exact (Algebra.IsSeparable.isSeparable M β).aeval_derivative_ne_zero (minpoly.aeval M β)
   · rw [← IntermediateField.adjoin_adjoin_left, ← hM, hβ, IntermediateField.restrictScalars_top]
 
-theorem exists_nonempty_algHom_of_hypersurface_model {k K : Type u} [Field k] [Field K]
-    [Algebra k K] {n : ℕ} {t : Fin (n + 1) → K} (ht : AlgebraicIndependent k t) {y : K}
-    {P : Polynomial (MvPolynomial (Fin (n + 1)) k)} (hP : P.Monic)
-    (hker : ∀ f, eval₂ (MvPolynomial.aeval t).toRingHom y f = 0 ↔ P ∣ f)
-    (hgen : IntermediateField.adjoin k (Set.range t ∪ {y}) = ⊤)
-    (B : Subalgebra k K) [Algebra.FiniteType k B] :
-    ∃ g : MvPolynomial (Fin (n + 1)) k, MvPolynomial.aeval t g ≠ 0 ∧
-      ∀ (F : Type*) [Field F] [Algebra k F]
-        (ψ : Polynomial (MvPolynomial (Fin (n + 1)) k) →ₐ[k] F),
-        ψ P = 0 → ψ (C g) ≠ 0 → Nonempty (B →ₐ[k] F) := by
-  classical
-  let R0 := MvPolynomial (Fin (n + 1)) k
-  let : Algebra R0 K := (MvPolynomial.aeval t).toAlgebra
-  have hR0 : ∀ r : R0, algebraMap R0 K r = MvPolynomial.aeval t r := fun _ => rfl
-  have hker' : ∀ f : R0[X], aeval y f = 0 ↔ P ∣ f := hker
-  have hyint : IsIntegral R0 y := ⟨P, hP, (hker' P).mpr dvd_rfl⟩
-  let S : Subalgebra R0 K := Algebra.adjoin R0 {y}
-  have hSmem : ∀ z ∈ S, ∃ f : R0[X], z = aeval y f := fun z hz => by
-    obtain ⟨f, rfl⟩ := (Algebra.adjoin_singleton_eq_range_aeval R0 y).le hz
-    exact ⟨f, rfl⟩
-  have hle : Algebra.adjoin k (Set.range t ∪ {y}) ≤ S.restrictScalars k := by
-    rw [Algebra.adjoin_le_iff]
-    rintro z (⟨i, rfl⟩ | rfl)
-    · have : algebraMap R0 K (MvPolynomial.X i) = t i := by simp [hR0]
-      rw [← this]
-      exact S.algebraMap_mem _
-    · exact Algebra.self_mem_adjoin_singleton R0 _
-  have hden : ∀ z : K, ∃ g : R0, MvPolynomial.aeval t g ≠ 0 ∧ ∃ f : R0[X],
-      MvPolynomial.aeval t g * z = aeval y f := by
-    intro z
-    have hz : z ∈ IntermediateField.adjoin k (Set.range t ∪ {y}) :=
-      hgen ▸ IntermediateField.mem_top
-    obtain ⟨a, ha, b, hb, rfl⟩ := IntermediateField.mem_adjoin_iff_div.mp hz
-    have hb' : b ∈ S := hle hb
-    by_cases hb0 : b = 0
-    · exact ⟨1, by simp, 0, by simp [hb0]⟩
-    have hbS : (⟨b, hb'⟩ : S) ≠ 0 := fun h => hb0 (congrArg Subtype.val h)
-    have hbint : IsIntegral R0 (⟨b, hb'⟩ : S) :=
-      (isIntegral_algHom_iff S.val Subtype.val_injective).mp (adjoin_le_integralClosure hyint hb')
-    have hcomap := Ideal.comap_ne_bot_of_integral_mem hbS (Ideal.mem_span_singleton_self _) hbint
-    obtain ⟨r, hr, hr0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hcomap
-    obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp (Ideal.mem_comap.mp hr)
-    have hcK : (c : K) * b = algebraMap R0 K r := congrArg Subtype.val hc
-    obtain ⟨f, hf⟩ := hSmem _ (S.mul_mem c.2 (hle ha))
-    refine ⟨r, fun h => hr0 (ht (by rw [h, map_zero])), f, ?_⟩
-    rw [← hR0, ← hcK, ← hf]
-    field_simp
-  obtain ⟨SB, hSB⟩ := Algebra.FiniteType.out (R := k) (A := B)
-  choose gs hgs fs hfs using fun b : B => hden b
-  let g : R0 := ∏ b ∈ SB, gs b
-  have hg : MvPolynomial.aeval t g ≠ 0 := by
-    simp only [g, map_prod]
-    exact Finset.prod_ne_zero_iff.mpr fun b _ => hgs b
-  have hKden : ∀ z ∈ Algebra.adjoin k (B.val '' (SB : Set B)),
-      ∃ m : ℕ, ∃ f : R0[X], MvPolynomial.aeval t g ^ m * z = aeval y f := by
-    intro z hz
-    induction hz using Algebra.adjoin_induction with
-    | mem z hz =>
-      obtain ⟨b, hb, rfl⟩ := hz
-      refine ⟨1, C (∏ b' ∈ SB.erase b, gs b') * fs b, ?_⟩
-      rw [pow_one, map_mul, aeval_C, ← hfs, hR0, ← mul_assoc, ← map_mul,
-        Finset.prod_erase_mul _ _ hb]
-      rfl
-    | algebraMap c =>
-      refine ⟨0, C (algebraMap k R0 c), ?_⟩
-      rw [pow_zero, one_mul, aeval_C, hR0, MvPolynomial.algebraMap_eq, MvPolynomial.aeval_C]
-    | add z w _ _ hz hw =>
-      obtain ⟨m, f, hf⟩ := hz
-      obtain ⟨m', f', hf'⟩ := hw
-      refine ⟨m + m', C (g ^ m') * f + C (g ^ m) * f', ?_⟩
-      simp only [map_add, map_mul, aeval_C, hR0, map_pow, ← hf, ← hf']
-      ring
-    | mul z w _ _ hz hw =>
-      obtain ⟨m, f, hf⟩ := hz
-      obtain ⟨m', f', hf'⟩ := hw
-      refine ⟨m + m', f * f', ?_⟩
-      rw [map_mul, ← hf, ← hf']
-      ring
-  have hBden : ∀ b : B, ∃ m : ℕ, ∃ f : R0[X], MvPolynomial.aeval t g ^ m * b = aeval y f :=
-    fun b => hKden b (by rw [← AlgHom.map_adjoin, hSB]; exact ⟨b, trivial, rfl⟩)
-  refine ⟨g, hg, fun F _ _ ψ hψP hψg => ?_⟩
-  let I : Ideal R0[X] := Ideal.span {P}
-  let q : R0[X] →ₐ[k] K := (aeval y).restrictScalars k
-  have hq : ∀ f, q f = 0 ↔ f ∈ I := fun f => (hker' f).trans Ideal.mem_span_singleton.symm
-  let qbar : (R0[X] ⧸ I) →ₐ[k] K := Ideal.Quotient.liftₐ I q fun f hf => (hq f).mpr hf
-  have hqbar : Function.Injective qbar := by
-    rw [injective_iff_map_eq_zero]
-    intro a ha
-    obtain ⟨f, rfl⟩ := Ideal.Quotient.mk_surjective a
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr ((hq f).mp ha)
-  let γ : R0[X] ⧸ I := Ideal.Quotient.mk I (C g)
-  have hqγ : qbar γ = MvPolynomial.aeval t g := by simp [qbar, γ, q, hR0]
-  let T := Localization.Away γ
-  let ι : T →ₐ[k] K := IsLocalization.Away.liftAlgHom γ (f := qbar)
-    (by rw [hqγ]; exact isUnit_iff_ne_zero.mpr hg)
-  have hι : Function.Injective ι := by
-    rw [injective_iff_map_eq_zero]
-    intro a ha
-    obtain ⟨⟨x, s⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers γ) a
-    have hx : qbar x = 0 := by
-      have h := congrArg ι (IsLocalization.mk'_spec T x s)
-      rw [map_mul, ha, zero_mul] at h
-      simpa [ι] using h.symm
-    show IsLocalization.mk' T x s = 0
-    rw [hqbar (hx.trans (map_zero qbar).symm), IsLocalization.mk'_zero]
-  have hB : B ≤ ι.range := by
-    intro b hb
-    obtain ⟨m, f, hf⟩ := hBden ⟨b, hb⟩
-    refine ⟨IsLocalization.mk' T (Ideal.Quotient.mk I f) (⟨γ ^ m, m, rfl⟩ : Submonoid.powers γ), ?_⟩
-    show ι _ = b
-    rw [IsLocalization.Away.liftAlgHom_apply, IsLocalization.Away.lift,
-      IsLocalization.lift_mk'_spec]
-    show q f = qbar (γ ^ m) * b
-    rw [map_pow, hqγ]
-    exact hf.symm
-  let toT : B →ₐ[k] T :=
-    (AlgEquiv.ofInjective ι hι).symm.toAlgHom.comp (Subalgebra.inclusion hB)
-  let ψbar : (R0[X] ⧸ I) →ₐ[k] F := Ideal.Quotient.liftₐ I ψ fun f hf => by
-    obtain ⟨h, rfl⟩ := Ideal.mem_span_singleton.mp hf
-    rw [map_mul, hψP, zero_mul]
-  let ψT : T →ₐ[k] F := IsLocalization.Away.liftAlgHom γ (f := ψbar)
-    (by rw [show ψbar γ = ψ (C g) from rfl]; exact isUnit_iff_ne_zero.mpr hψg)
-  exact ⟨ψT.comp toT⟩
-
 end Field
 end
 end PortModule13
@@ -5080,285 +4279,10 @@ namespace MvPolynomial
 
 noncomputable local instance : type_of% @MvPolynomial.algebraMvPolynomial := @MvPolynomial.algebraMvPolynomial
 
-private lemma exists_nonzero_constant_mem
-    (A K L τ : Type*) [CommRing A] [IsDomain A]
-    [Field K] [Algebra A K] [IsFractionRing A K]
-    [Field L] [Algebra K L] [IsAlgClosed L] [Finite τ]
-    (I : Ideal (MvPolynomial τ A))
-    (h : ∀ x : τ → L, ¬ ∀ p ∈ I,
-      eval₂Hom ((algebraMap K L).comp (algebraMap A K)) x p = 0) :
-    ∃ f : A, f ≠ 0 ∧ C f ∈ I := by
-  classical
-  let J := I.map (algebraMap (MvPolynomial τ A) (MvPolynomial τ K))
-  have hJ : J = ⊤ := by
-    by_contra hJ
-    obtain ⟨m, hm, hJm⟩ := Ideal.exists_le_maximal J hJ
-    obtain ⟨x, hx⟩ := eq_vanishingIdeal_singleton_of_isMaximal L hm
-    apply h x
-    intro p hp
-    have hp' := hJm (Ideal.mem_map_of_mem
-      (algebraMap (MvPolynomial τ A) (MvPolynomial τ K)) hp)
-    rw [hx, mem_vanishingIdeal_singleton_iff] at hp'
-    simpa only [MvPolynomial.algebraMap_def, aeval_eq_eval₂Hom, eval₂Hom_map_hom] using hp'
-  have h1 : algebraMap (MvPolynomial τ A) (MvPolynomial τ K) 1 ∈ J := by simp [hJ]
-  obtain ⟨m, hm, hmI⟩ :=
-    (IsLocalization.algebraMap_mem_map_algebraMap_iff
-      ((nonZeroDivisors A).map (C (σ := τ))) (MvPolynomial τ K) I 1).mp h1
-  obtain ⟨f, hf, rfl⟩ := hm
-  exact ⟨f, mem_nonZeroDivisors_iff_ne_zero.mp hf, by simpa using hmI⟩
-
-private lemma exists_nonzero_coeff_of_not_isUnit
-    {R ι : Type*} [Field R] {p : MvPolynomial ι R}
-    (hp : p ≠ 0) (hu : ¬ IsUnit p) :
-    ∃ d : ι →₀ ℕ, d ≠ 0 ∧ p.coeff d ≠ 0 := by
-  classical
-  by_contra! h
-  have he : p = C (p.coeff 0) := by
-    ext d
-    by_cases hd : d = 0
-    · simp [hd]
-    · simp [coeff_C_of_ne_zero hd, h d hd]
-  apply hu
-  rw [he]
-  apply IsUnit.map C
-  apply isUnit_iff_ne_zero.mpr
-  intro hc
-  apply hp
-  rw [he, hc, map_zero]
-
-private lemma not_isUnit_of_coeff_ne_zero
-    {R ι : Type*} [CommRing R] [IsReduced R]
-    {p : MvPolynomial ι R} {d : ι →₀ ℕ}
-    (hd : d ≠ 0) (hc : p.coeff d ≠ 0) : ¬ IsUnit p := by
-  intro hu
-  obtain ⟨a, _, rfl⟩ := isUnit_iff_eq_C_of_isReduced.mp hu
-  exact hc (coeff_C_of_ne_zero hd a)
-
-private lemma support_subset_Iic_of_totalDegree_le
-    {R ι : Type*} [CommSemiring R] [Finite ι] [DecidableEq ι]
-    (p : MvPolynomial ι R) {N : ℕ} (hp : p.totalDegree ≤ N) :
-    p.support ⊆ Finset.Iic (Finsupp.equivFunOnFinite.symm fun _ : ι => N) := by
-  intro d hd
-  rw [Finset.mem_Iic]
-  exact fun i => (le_degreeOf_of_mem_support i hd).trans
-    ((degreeOf_le_totalDegree p i).trans hp)
-
-private noncomputable def genericPolynomial
-    {ι β : Type*} (R : Type*) [CommSemiring R]
-    (s : Finset (ι →₀ ℕ)) (i : β) :
-    MvPolynomial ι (MvPolynomial (β × s) R) :=
-  ∑ d : s, monomial d.val (X (i, d))
-
-private lemma coeff_genericPolynomial
-    {ι β : Type*} (R : Type*) [CommSemiring R]
-    (s : Finset (ι →₀ ℕ)) (i : β) (d : s) :
-    (genericPolynomial R s i).coeff d.val = X (i, d) := by
-  classical
-  simp [genericPolynomial, coeff_sum, coeff_monomial]
-
-private lemma map_genericPolynomial
-    {R S ι β : Type*} [CommSemiring R] [CommSemiring S]
-    (s : Finset (ι →₀ ℕ)) (i : β) (φ : R →+* S)
-    (x : β × s → S) :
-    (genericPolynomial R s i).map (eval₂Hom φ x) =
-      ∑ d : s, monomial d.val (x (i, d)) := by
-  classical
-  simp [genericPolynomial, map_sum, map_monomial]
-
-private lemma sum_monomial_subtype_coeff
-    {R ι : Type*} [CommSemiring R]
-    (s : Finset (ι →₀ ℕ)) (p : MvPolynomial ι R) (hp : p.support ⊆ s) :
-    ∑ d : s, monomial d.val (p.coeff d.val) = p := by
-  classical
-  calc
-    _ = ∑ d ∈ s, monomial d (p.coeff d) :=
-      (Finset.sum_subtype s (fun _ => Iff.rfl) (fun d => monomial d (p.coeff d))).symm
-    _ = ∑ d ∈ p.support, monomial d (p.coeff d) := by
-      symm
-      apply Finset.sum_subset hp
-      intro d _ hd
-      simp [notMem_support_iff.mp hd]
-    _ = p := support_sum_monomial_coeff p
-
-private lemma map_genericPolynomial_eq
-    {R S ι β : Type*} [CommSemiring R] [CommSemiring S]
-    (s : Finset (ι →₀ ℕ)) (i : β) (φ : R →+* S) (x : β × s → S)
-    (p : MvPolynomial ι S) (hp : p.support ⊆ s) (hx : ∀ d : s, x (i, d) = p.coeff d.val) :
-    (genericPolynomial R s i).map (eval₂Hom φ x) = p := by
-  rw [map_genericPolynomial]
-  simpa [hx] using sum_monomial_subtype_coeff s p hp
-
-private noncomputable def nonconstantCertificate
-    {ι β : Type*} (R : Type*) [CommSemiring R]
-    (s : Finset (ι →₀ ℕ)) (i j : β) :
-    MvPolynomial (β × s) R := by
-  classical
-  exact ∑ d : s, if d.val = 0 then 0 else X (j, d) * X (i, d)
-
-private lemma not_isUnit_map_genericPolynomial
-    {R S ι β : Type*} [CommSemiring R] [CommRing S] [IsReduced S] [Nontrivial S]
-    (s : Finset (ι →₀ ℕ)) (i j : β) (φ : R →+* S)
-    (x : β × s → S)
-    (h : eval₂Hom φ x (nonconstantCertificate R s i j) = 1) :
-    ¬ IsUnit ((genericPolynomial R s i).map (eval₂Hom φ x)) := by
-  classical
-  intro hu
-  obtain ⟨a, _, ha⟩ := isUnit_iff_eq_C_of_isReduced.mp hu
-  have hx (d : s) (hd : d.val ≠ 0) : x (i, d) = 0 := by
-    have he := congrArg (coeff d.val) ha
-    simpa [coeff_map, coeff_genericPolynomial, coeff_C_of_ne_zero hd] using he
-  have hz : eval₂Hom φ x (nonconstantCertificate R s i j) = 0 := by
-    unfold nonconstantCertificate
-    rw [map_sum]
-    apply Finset.sum_eq_zero
-    intro d _
-    by_cases hd : d.val = 0
-    · simp [hd]
-    · simp [hd, hx d hd]
-  exact zero_ne_one (hz.symm.trans h)
-
-private lemma eval_nonconstantCertificate
-    {R S ι β : Type*} [CommSemiring R] [Field S] [DecidableEq ι]
-    (s : Finset (ι →₀ ℕ)) (i j : β) (φ : R →+* S)
-    (x : β × s → S) (d : s) (hd : d.val ≠ 0)
-    (hc : x (i, d) ≠ 0)
-    (hx : ∀ e : s, x (j, e) = if e = d then (x (i, d))⁻¹ else 0) :
-    eval₂Hom φ x (nonconstantCertificate R s i j) = 1 := by
-  classical
-  simp only [nonconstantCertificate, map_sum, apply_ite, map_zero, map_mul,
-    eval₂Hom_X', hx]
-  rw [Finset.sum_eq_single d]
-  · simp [hd, hc]
-  · intro e _ he
-    simp [he]
-  · simp
-
-private noncomputable def factorizationIdeal
-    {A ι : Type*} [CommRing A] (P : MvPolynomial ι A) (s : Finset (ι →₀ ℕ)) :
-    Ideal (MvPolynomial (Fin 4 × s) A) :=
-  Ideal.span (Set.range (fun d =>
-      (P.map C - genericPolynomial A s (0 : Fin 4) * genericPolynomial A s 1).coeff d) ∪
-    {nonconstantCertificate A s (0 : Fin 4) 2 - 1, nonconstantCertificate A s (1 : Fin 4) 3 - 1})
-
-private lemma not_forall_eval_factorizationIdeal
-    {A L ι : Type*} [CommRing A] [Field L] (P : MvPolynomial ι A) (c : A →+* L)
-    (hP : Irreducible (P.map c)) (s : Finset (ι →₀ ℕ)) (x : Fin 4 × s → L) :
-    ¬ ∀ p ∈ factorizationIdeal P s, eval₂Hom c x p = 0 := by
-  intro hx
-  let F := eval₂Hom c x
-  have hFC : F.comp C = c := by ext a; simp [F]
-  have hE : (P.map C - genericPolynomial A s (0 : Fin 4) * genericPolynomial A s 1).map F = 0 := by
-    ext d
-    rw [coeff_map, coeff_zero]
-    exact hx _ (Ideal.subset_span (Or.inl ⟨d, rfl⟩))
-  have hfac : P.map c =
-      (genericPolynomial A s (0 : Fin 4)).map F * (genericPolynomial A s 1).map F := by
-    apply sub_eq_zero.mp
-    simpa only [map_sub, map_mul, map_map, hFC] using hE
-  have hone (p : MvPolynomial (Fin 4 × s) A) (hp : p - 1 ∈ factorizationIdeal P s) : F p = 1 := by
-    apply sub_eq_zero.mp
-    simpa only [map_sub, map_one] using hx _ hp
-  have hU := hone _ (Ideal.subset_span (Or.inr (Set.mem_insert _ _)))
-  have hV := hone _ (Ideal.subset_span (Or.inr (Set.mem_insert_of_mem _ rfl)))
-  rcases hP.isUnit_or_isUnit hfac with hQ | hR
-  · exact not_isUnit_map_genericPolynomial s 0 2 c x hU hQ
-  · exact not_isUnit_map_genericPolynomial s 1 3 c x hV hR
-
-private lemma exists_factorizationIdeal_le_ker
-    {A S ι : Type*} [CommRing A] [Field S] (P : MvPolynomial ι A) (s : Finset (ι →₀ ℕ))
-    (φ : A →+* S) {q r : MvPolynomial ι S} (hqs : q.support ⊆ s) (hrs : r.support ⊆ s)
-    (hq0 : q ≠ 0) (hr0 : r ≠ 0) (hq : ¬ IsUnit q) (hr : ¬ IsUnit r) (hqr : P.map φ = q * r) :
-    ∃ x, factorizationIdeal P s ≤ RingHom.ker (eval₂Hom φ x) := by
-  classical
-  obtain ⟨d, hd, hqd⟩ := exists_nonzero_coeff_of_not_isUnit hq0 hq
-  obtain ⟨e, he, hre⟩ := exists_nonzero_coeff_of_not_isUnit hr0 hr
-  let d' : s := ⟨d, hqs (mem_support_iff.mpr hqd)⟩
-  let e' : s := ⟨e, hrs (mem_support_iff.mpr hre)⟩
-  let x : Fin 4 × s → S := fun z =>
-    if z.1 = 0 then q.coeff z.2.val else
-    if z.1 = 1 then r.coeff z.2.val else
-    if z.1 = 2 then (if z.2 = d' then (q.coeff d)⁻¹ else 0) else
-      (if z.2 = e' then (r.coeff e)⁻¹ else 0)
-  let F := eval₂Hom φ x
-  have hFC : F.comp C = φ := by ext a; simp [F]
-  have hQ : (genericPolynomial A s (0 : Fin 4)).map F = q :=
-    map_genericPolynomial_eq s 0 φ x q hqs fun _ => by simp [x]
-  have hR : (genericPolynomial A s (1 : Fin 4)).map F = r :=
-    map_genericPolynomial_eq s 1 φ x r hrs fun _ => by simp [x]
-  have hU : F (nonconstantCertificate A s (0 : Fin 4) 2) = 1 := by
-    apply eval_nonconstantCertificate s 0 2 φ x d' hd
-    · simpa [x, d'] using hqd
-    · exact fun a => by simp [x, d']
-  have hV : F (nonconstantCertificate A s (1 : Fin 4) 3) = 1 := by
-    apply eval_nonconstantCertificate s 1 3 φ x e' he
-    · simpa [x, e'] using hre
-    · exact fun a => by simp [x, e']
-  have hE : (P.map C - genericPolynomial A s (0 : Fin 4) * genericPolynomial A s 1).map F = 0 := by
-    simp only [map_sub, map_mul, map_map, hFC, hQ, hR, hqr, sub_self]
-  refine ⟨x, ?_⟩
-  unfold factorizationIdeal
-  apply Ideal.span_le.mpr
-  rintro a (⟨d, rfl⟩ | rfl | rfl)
-  · simpa only [SetLike.mem_coe, RingHom.mem_ker, coeff_map, coeff_zero] using
-      congrArg (coeff d) hE
-  · simpa only [SetLike.mem_coe, RingHom.mem_ker, map_sub, map_one, sub_eq_zero] using hU
-  · simpa only [SetLike.mem_coe, RingHom.mem_ker, map_sub, map_one, sub_eq_zero] using hV
-
-private lemma exists_nonzero_no_bounded_factorization
-    (A K L ι : Type*) [CommRing A] [IsDomain A]
-    [Field K] [Algebra A K] [IsFractionRing A K]
-    [Field L] [Algebra K L] [IsAlgClosed L]
-    (P : MvPolynomial ι A)
-    (hP : Irreducible (P.map ((algebraMap K L).comp (algebraMap A K))))
-    (s : Finset (ι →₀ ℕ)) :
-    ∃ f : A, f ≠ 0 ∧ ∀ (S : Type*) [Field S] (φ : A →+* S), φ f ≠ 0 →
-      ∀ q r : MvPolynomial ι S, q.support ⊆ s → r.support ⊆ s →
-        q ≠ 0 → r ≠ 0 → P.map φ = q * r → IsUnit q ∨ IsUnit r := by
-  obtain ⟨f, hf, hfI⟩ := exists_nonzero_constant_mem A K L (Fin 4 × s) (factorizationIdeal P s)
-    (not_forall_eval_factorizationIdeal P _ hP s)
-  refine ⟨f, hf, fun S _ φ hφ q r hqs hrs hq0 hr0 hqr => ?_⟩
-  by_contra! hu
-  obtain ⟨x, hx⟩ := exists_factorizationIdeal_le_ker P s φ hqs hrs hq0 hr0 hu.1 hu.2 hqr
-  exact hφ (by simpa only [RingHom.mem_ker, eval₂Hom_C] using hx hfI)
-
-theorem exists_away_irreducible_map
-    (A : Type u) [CommRing A] [IsDomain A]
-    (K : Type v) [Field K] [Algebra A K] [IsFractionRing A K]
-    (Kbar : Type w) [Field Kbar] [Algebra K Kbar] [IsAlgClosed Kbar]
-    (ι : Type x) [Finite ι] (P : MvPolynomial ι A)
-    (hP : Irreducible (P.map ((algebraMap K Kbar).comp (algebraMap A K)))) :
-    ∃ f : A, f ≠ 0 ∧
-      ∀ (κ : Type y) [Field κ] (φ : Localization.Away f →+* κ),
-        Irreducible (P.map (φ.comp (algebraMap A (Localization.Away f)))) := by
-  classical
-  obtain ⟨d, hd, hPd⟩ := exists_nonzero_coeff_of_not_isUnit hP.ne_zero hP.not_isUnit
-  have hPdA : P.coeff d ≠ 0 := fun h => hPd (by simp [coeff_map, h])
-  let s := Finset.Iic (Finsupp.equivFunOnFinite.symm fun _ : ι => P.totalDegree)
-  obtain ⟨f, hf, hspecialize⟩ :=
-    exists_nonzero_no_bounded_factorization A K Kbar ι P hP s
-  refine ⟨f * P.coeff d, mul_ne_zero hf hPdA, fun κ _ φ => ?_⟩
-  let ψ := φ.comp (algebraMap A (Localization.Away (f * P.coeff d)))
-  have hψ : ψ (f * P.coeff d) ≠ 0 :=
-    ((IsLocalization.Away.algebraMap_isUnit (S := Localization.Away (f * P.coeff d))
-      (f * P.coeff d)).map φ).ne_zero
-  rw [map_mul] at hψ
-  obtain ⟨hψf, hψd⟩ := mul_ne_zero_iff.mp hψ
-  have hcoeff : (P.map ψ).coeff d ≠ 0 := by simpa only [coeff_map] using hψd
-  have hzero : P.map ψ ≠ 0 := fun h => hcoeff (by rw [h, coeff_zero])
-  refine ⟨not_isUnit_of_coeff_ne_zero hd hcoeff, fun q r hqr => ?_⟩
-  obtain ⟨hq, hr⟩ := mul_ne_zero_iff.mp (hqr ▸ hzero : q * r ≠ 0)
-  have hdegree : q.totalDegree + r.totalDegree ≤ P.totalDegree := by
-    rw [← totalDegree_mul_of_isDomain hq hr, ← hqr]
-    exact Finset.sup_mono (support_map_subset ψ P)
-  exact hspecialize κ ψ hψf q r
-    (support_subset_Iic_of_totalDegree_le q (by omega))
-    (support_subset_Iic_of_totalDegree_le r (by omega)) hq hr hqr
-
 end MvPolynomial
 
 end
 end PortModule14
-
 
 /-!
 Append after CompactBertiniPort.lean. Based on AxiomMath/Stacks
@@ -5537,10 +4461,6 @@ theorem exists_isGeometricallyIrreducible_genericLine_with_pureTranscendence (k 
 
 end Algebra
 
-
-
-
-
 section MinimalPrimeHelpers
 variable (R : Type*) [CommSemiring R]
 
@@ -5555,12 +4475,6 @@ theorem localizationProdMap_apply (x : R) (p : minimalPrimes R) :
     haveI := p.2.isPrime
     localizationProdMap R x p = algebraMap R (Localization.AtPrime p.1) x :=
   rfl
-
-def zeroDivisorSet : Set R := { x : R | ∃ y : R, y ≠ 0 ∧ x * y = 0 }
-
-variable {R} in
-
-theorem mem_zeroDivisorSet {x : R} : x ∈ zeroDivisorSet R ↔ ∃ y, y ≠ 0 ∧ x * y = 0 := Iff.rfl
 
 lemma nilradical_eq_sInf_minimalPrimes :
     nilradical R = sInf (minimalPrimes R) := by
@@ -5601,17 +4515,6 @@ lemma algebraMap_eq_zero_iff_atPrime
       ∃ s : p.primeCompl, (s : R) * x = 0 :=
   IsLocalization.map_eq_zero_iff p.primeCompl (Localization.AtPrime p) x
 
-lemma algebraMap_eq_zero_of_mem_minimalPrime (R : Type*) [CommRing R] [IsReduced R]
-    (p : Ideal R) (hp : p ∈ minimalPrimes R) (x : R) (hx : x ∈ p) :
-    haveI : p.IsPrime := hp.isPrime
-    (algebraMap R (Localization.AtPrime p)) x = 0 := by
-  have := hp.isPrime
-  have hField := isField_localizationAtPrime_of_minimal R p hp
-  by_contra hne
-  obtain ⟨b, hb⟩ := hField.mul_inv_cancel hne
-  exact (IsLocalization.AtPrime.isUnit_to_map_iff (Localization.AtPrime p) p x).mp
-    ⟨⟨_, b, hb, (hField.mul_comm _ _).trans hb⟩, rfl⟩ hx
-
 lemma mem_prime_of_smul_eq_zero
     (p : Ideal R) [hp : p.IsPrime] (x s : R) (hs : s ∉ p) (h : s * x = 0) :
     x ∈ p :=
@@ -5648,14 +4551,6 @@ theorem _root_.isReduced_congr {R : Type*} {S : Type*} [CommRing R] [CommRing S]
 private theorem isReduced_tensorProduct_comm {R A B : Type*} [CommRing R] [CommRing A]
     [CommRing B] [Algebra R A] [Algebra R B] : IsReduced (A ⊗[R] B) ↔ IsReduced (B ⊗[R] A) :=
   isReduced_congr (Algebra.TensorProduct.comm R A B).toRingEquiv
-
-theorem isReduced_tensorProduct_of_injective_left {R S A B : Type*} [CommRing R]
-    [CommRing S] [Algebra R S] [Module.Flat R S] [CommRing A] [CommRing B] [Algebra R A]
-    [Algebra R B] (f : A →ₐ[R] B) (hf : Function.Injective f) (h : IsReduced (B ⊗[R] S)) :
-    IsReduced (A ⊗[R] S) :=
-  have := h
-  isReduced_of_injective (Algebra.TensorProduct.map f (AlgHom.id R S))
-    (Module.Flat.rTensor_preserves_injective_linearMap _ hf)
 
 theorem isReduced_tensorProduct_of_injective_right {R A S B : Type*} [CommRing R]
     [CommRing A] [Algebra R A] [Module.Flat R A] [CommRing S] [CommRing B] [Algebra R S]
@@ -5904,8 +4799,6 @@ end Polynomial
 end
 end MinpolyAbsoluteIrreducibility
 
-
-
 /-!
 The tensor-domain prerequisite is copied unchanged from
 AxiomMath/Stacks@012108f61d7f92a6ffc35ec3f263b6da5d438125,
@@ -5971,22 +4864,7 @@ theorem irreducible_map_adjoin_of_algebraicIndependent
   rw [← hmap]
   exact (irreducible_map_fractionRing_mvPolynomial k ι hf).map (Polynomial.mapAlgEquiv e)
 
-/-- The whole monic polynomial remains the minimal polynomial after adjoining
-independent parameters; this rules out replacing it by a proper generic factor. -/
-theorem minpoly_eq_map_adjoin_of_algebraicIndependent
-    {k L : Type*} [Field k] [Field L] [Algebra k L]
-    {ι : Type*} {r : ι → L} (hr : AlgebraicIndependent k r)
-    {f : k[X]} (hf : Irreducible f) (hm : f.Monic) {y : L} (hy : aeval y f = 0) :
-    minpoly (IntermediateField.adjoin k (Set.range r)) y =
-      f.map (algebraMap k (IntermediateField.adjoin k (Set.range r))) := by
-  symm
-  apply minpoly.eq_of_irreducible_of_monic
-    (irreducible_map_adjoin_of_algebraicIndependent hr hf)
-  · rwa [aeval_map_algebraMap]
-  · exact hm.map _
-
 end Polynomial
-
 
 /-!
 Exact coordinate-field identity for the generic-line minimal-polynomial bridge.
@@ -6085,8 +4963,6 @@ theorem coordinate_field_eq
     · exact N.algebraMap_mem (p q.1 q.2.castSucc)
 
 end ProfiniteDomain.GenericLine
-
-
 
 namespace ProfiniteDomain.GenericLine
 
@@ -6269,8 +5145,6 @@ theorem absolutelyIrreducible_of_whole_monic_separable_root
 
 end Polynomial
 
-
-
 /-! Coordinate-field inputs for the actual primitive generic-line construction.
 The fraction-field setup follows PrimitiveHypersurfaceModel.lean from
 AxiomMath/Stacks@012108f61d7f92a6ffc35ec3f263b6da5d438125, Apache-2.0.
@@ -6361,8 +5235,6 @@ theorem primitive_polynomial_irreducible_over_coordinateField
   exact minpoly.irreducible hintM
 
 end ProfiniteDomain.GenericLine
-
-
 
 /-! Primitive-model to whole generic plane equation.
 The two adjoin-generation proofs below are adapted from
@@ -6487,8 +5359,6 @@ theorem genericLine_absolutelyIrreducible_of_primitive_model
 
 end ProfiniteDomain.GenericLine
 
-
-
 namespace ProfiniteDomain.PointBounds
 
 open Polynomial ProfiniteDomain.GenericLine
@@ -6573,10 +5443,8 @@ theorem exists_primitive_model_with_generic_plane
   exact ⟨n, t, y, P, ht, hP, hker, hder, hgen,
     exists_generic_plane_of_primitive_model t ht y P hP hker hder hgen⟩
 
-
 end
 end ProfiniteDomain.PointBounds
-
 
 end
 

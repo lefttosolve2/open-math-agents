@@ -3,8 +3,6 @@ import OMAReductions.R_oeis_a329478_R1
 -- Step oeis-a329478.R1.H1: hypothesis H1 of reduction oeis-a329478.R1, 8 a(p) = 27 (p/3) + 5 (p/5) mod p.
 -- Credit: @MK-Henry
 
-
-
 namespace OMA.A329478
 
 section Core
@@ -600,35 +598,17 @@ section Units
 variable {R : Type*} [CommRing R] (x y : R)
 
 def E1 : R := 256*x^6*y^2 + 768*x^6*y + 768*x^6 + 928*x^5*y^3 + 4416*x^5*y^2 + 7584*x^5*y + 5632*x^5 + 1248*x^4*y^4 + 8592*x^4*y^3 + 22320*x^4*y^2 + 27680*x^4*y + 16544*x^4 + 736*x^3*y^5 + 7313*x^3*y^4 + 27332*x^3*y^3 + 50660*x^3*y^2 + 50000*x^3*y + 25216*x^3 + 160*x^2*y^6 + 2674*x^2*y^5 + 14792*x^2*y^4 + 39610*x^2*y^3 + 58244*x^2*y^2 + 48256*x^2*y + 21184*x^2 + 305*x*y^6 + 3124*x*y^5 + 12646*x*y^4 + 26980*x*y^3 + 33265*x*y^2 + 23920*x*y + 9344*x + 160*y^6 + 1216*y^5 + 3936*y^4 + 7040*y^3 + 7520*y^2 + 4800*y + 1696
-def GG : R := 256*x^6*y^6 + 768*x^6*y^5 + 768*x^6*y^4 + 256*x^6*y^3 + 1536*x^5*y^6 + 5632*x^5*y^5 + 7584*x^5*y^4 + 4416*x^5*y^3 + 928*x^5*y^2 + 3840*x^4*y^6 + 16544*x^4*y^5 + 27680*x^4*y^4 + 22320*x^4*y^3 + 8592*x^4*y^2 + 1248*x^4*y + 5120*x^3*y^6 + 25216*x^3*y^5 + 50000*x^3*y^4 + 50660*x^3*y^3 + 27332*x^3*y^2 + 7313*x^3*y + 736*x^3 + 3840*x^2*y^6 + 21184*x^2*y^5 + 48256*x^2*y^4 + 58244*x^2*y^3 + 39610*x^2*y^2 + 14792*x^2*y + 2674*x^2 + 1536*x*y^6 + 9344*x*y^5 + 23920*x*y^4 + 33265*x*y^3 + 26980*x*y^2 + 12646*x*y + 3124*x + 256*y^6 + 1696*y^5 + 4800*y^4 + 7520*y^3 + 7040*y^2 + 3936*y + 1216
-
 set_option maxHeartbeats 0 in
 theorem E_split0 : Frho x y * Fsig x y = 256 * (1 + x) ^ 6 + y * E1 x y := by
   unfold Frho Fsig E1
   ring
 
-set_option maxHeartbeats 0 in
-theorem E_split1 (yi : R) (h : y * yi = 1) :
-    Frho x y * Fsig x y * yi ^ 7 = 5 * (32 * x ^ 2 + 61 * x + 32) + yi * GG x yi := by
-  unfold Frho Fsig GG
-  linear_combination (256*x^6*y^2*yi^6 + 768*x^6*y*yi^6 + 256*x^6*y*yi^5 + 768*x^6*yi^6 + 768*x^6*yi^5 + 256*x^6*yi^4 + 928*x^5*y^3*yi^6 + 4416*x^5*y^2*yi^6 + 928*x^5*y^2*yi^5 + 7584*x^5*y*yi^6 + 4416*x^5*y*yi^5 + 928*x^5*y*yi^4 + 5632*x^5*yi^6 + 7584*x^5*yi^5 + 4416*x^5*yi^4 + 928*x^5*yi^3 + 1248*x^4*y^4*yi^6 + 8592*x^4*y^3*yi^6 + 1248*x^4*y^3*yi^5 + 22320*x^4*y^2*yi^6 + 8592*x^4*y^2*yi^5 + 1248*x^4*y^2*yi^4 + 27680*x^4*y*yi^6 + 22320*x^4*y*yi^5 + 8592*x^4*y*yi^4 + 1248*x^4*y*yi^3 + 16544*x^4*yi^6 + 27680*x^4*yi^5 + 22320*x^4*yi^4 + 8592*x^4*yi^3 + 1248*x^4*yi^2 + 736*x^3*y^5*yi^6 + 7313*x^3*y^4*yi^6 + 736*x^3*y^4*yi^5 + 27332*x^3*y^3*yi^6 + 7313*x^3*y^3*yi^5 + 736*x^3*y^3*yi^4 + 50660*x^3*y^2*yi^6 + 27332*x^3*y^2*yi^5 + 7313*x^3*y^2*yi^4 + 736*x^3*y^2*yi^3 + 50000*x^3*y*yi^6 + 50660*x^3*y*yi^5 + 27332*x^3*y*yi^4 + 7313*x^3*y*yi^3 + 736*x^3*y*yi^2 + 25216*x^3*yi^6 + 50000*x^3*yi^5 + 50660*x^3*yi^4 + 27332*x^3*yi^3 + 7313*x^3*yi^2 + 736*x^3*yi + 160*x^2*y^6*yi^6 + 2674*x^2*y^5*yi^6 + 160*x^2*y^5*yi^5 + 14792*x^2*y^4*yi^6 + 2674*x^2*y^4*yi^5 + 160*x^2*y^4*yi^4 + 39610*x^2*y^3*yi^6 + 14792*x^2*y^3*yi^5 + 2674*x^2*y^3*yi^4 + 160*x^2*y^3*yi^3 + 58244*x^2*y^2*yi^6 + 39610*x^2*y^2*yi^5 + 14792*x^2*y^2*yi^4 + 2674*x^2*y^2*yi^3 + 160*x^2*y^2*yi^2 + 48256*x^2*y*yi^6 + 58244*x^2*y*yi^5 + 39610*x^2*y*yi^4 + 14792*x^2*y*yi^3 + 2674*x^2*y*yi^2 + 160*x^2*y*yi + 21184*x^2*yi^6 + 48256*x^2*yi^5 + 58244*x^2*yi^4 + 39610*x^2*yi^3 + 14792*x^2*yi^2 + 2674*x^2*yi + 160*x^2 + 305*x*y^6*yi^6 + 3124*x*y^5*yi^6 + 305*x*y^5*yi^5 + 12646*x*y^4*yi^6 + 3124*x*y^4*yi^5 + 305*x*y^4*yi^4 + 26980*x*y^3*yi^6 + 12646*x*y^3*yi^5 + 3124*x*y^3*yi^4 + 305*x*y^3*yi^3 + 33265*x*y^2*yi^6 + 26980*x*y^2*yi^5 + 12646*x*y^2*yi^4 + 3124*x*y^2*yi^3 + 305*x*y^2*yi^2 + 23920*x*y*yi^6 + 33265*x*y*yi^5 + 26980*x*y*yi^4 + 12646*x*y*yi^3 + 3124*x*y*yi^2 + 305*x*y*yi + 9344*x*yi^6 + 23920*x*yi^5 + 33265*x*yi^4 + 26980*x*yi^3 + 12646*x*yi^2 + 3124*x*yi + 305*x + 160*y^6*yi^6 + 1216*y^5*yi^6 + 160*y^5*yi^5 + 3936*y^4*yi^6 + 1216*y^4*yi^5 + 160*y^4*yi^4 + 7040*y^3*yi^6 + 3936*y^3*yi^5 + 1216*y^3*yi^4 + 160*y^3*yi^3 + 7520*y^2*yi^6 + 7040*y^2*yi^5 + 3936*y^2*yi^4 + 1216*y^2*yi^3 + 160*y^2*yi^2 + 4800*y*yi^6 + 7520*y*yi^5 + 7040*y*yi^4 + 3936*y*yi^3 + 1216*y*yi^2 + 160*y*yi + 1696*yi^6 + 4800*yi^5 + 7520*yi^4 + 7040*yi^3 + 3936*yi^2 + 1216*yi + 160) * h
-
 theorem E1_map {S : Type*} [CommRing S] (f : R →+* S) : f (E1 x y) = E1 (f x) (f y) := by
   unfold E1
   simp only [map_add, map_sub, map_mul, map_pow, map_ofNat, map_one, map_neg]
 
-theorem GG_map {S : Type*} [CommRing S] (f : R →+* S) : f (GG x y) = GG (f x) (f y) := by
-  unfold GG
-  simp only [map_add, map_sub, map_mul, map_pow, map_ofNat, map_one, map_neg]
-
 theorem E1_mem {A : Type*} [CommRing A] (S : Subring A) (a b : A) (ha : a ∈ S) (hb : b ∈ S) : E1 a b ∈ S := by
   have h := E1_map (⟨a, ha⟩ : S) ⟨b, hb⟩ S.subtype
-  simp only [Subring.coe_subtype] at h
-  rw [← h]
-  exact SetLike.coe_mem _
-
-theorem GG_mem {A : Type*} [CommRing A] (S : Subring A) (a b : A) (ha : a ∈ S) (hb : b ∈ S) : GG a b ∈ S := by
-  have h := GG_map (⟨a, ha⟩ : S) ⟨b, hb⟩ S.subtype
   simp only [Subring.coe_subtype] at h
   rw [← h]
   exact SetLike.coe_mem _
@@ -706,9 +686,6 @@ open HahnSeries
 
 variable {K : Type*} [CommRing K]
 
-lemma X_unit_inner : IsUnit (HahnSeries.single (1 : ℤ) (1 : K)) :=
-  IsUnit.of_mul_eq_one (HahnSeries.single (-1 : ℤ) (1 : K)) (by rw [single_mul_single]; simp)
-
 set_option maxRecDepth 20000 in
 /-- Instance 1: expansion in `y` (with `y = X^{g1}`, `g1 > 0`); needs `2` invertible. -/
 theorem unit_inst1 {Γ : Type*} [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ] (g1 : Γ) (hg : 0 < g1)
@@ -743,72 +720,6 @@ end Instances
 section Instance2
 
 open HahnSeries
-
-/-- `ofDual : ℤᵒᵈ →+ ℤ`. -/
-def phiD : ℤᵒᵈ →+ ℤ where
-  toFun := OrderDual.ofDual
-  map_zero' := rfl
-  map_add' _ _ := rfl
-
-lemma phiD_one : phiD (OrderDual.toDual 1) = 1 := rfl
-
-lemma zmod_odd_unit (M c : ℕ) (hc : Nat.Coprime c 2) : IsUnit (c : ZMod (2 ^ M)) :=
-  (ZMod.unitOfCoprime c (Nat.Coprime.pow_right M hc)).isUnit
-
-lemma zmod_32_pow (M : ℕ) : (32 : ZMod (2 ^ M)) ^ M = 0 := by
-  have h : ((2 ^ M : ℕ) : ZMod (2 ^ M)) = 0 := ZMod.natCast_self _
-  push_cast at h
-  rw [show (32 : ZMod (2 ^ M)) = 2 ^ 5 by norm_num, ← pow_mul, mul_comm, pow_mul, h, zero_pow (by norm_num)]
-
-set_option maxRecDepth 20000 in
-/-- Instance 2: expansion in `1/y` over a ring where `32` is nilpotent and `5, 61` are units. -/
-theorem unit_inst2_gen {K : Type*} [CommRing K] (M : ℕ) (h32 : (32 : K) ^ M = 0) (h5 : IsUnit (5 : K))
-    (h61 : IsUnit (61 : K)) :
-    ∃ Ei : Ex ℤᵒᵈ K, Frho (xx ℤᵒᵈ K) (yy ℤᵒᵈ K (OrderDual.toDual 1))
-      * Fsig (xx ℤᵒᵈ K) (yy ℤᵒᵈ K (OrderDual.toDual 1)) * Ei = 1 := by
-  obtain ⟨X, hX⟩ : ∃ X : HahnSeries ℤ K, X = HahnSeries.single (1 : ℤ) (1 : K) := ⟨_, rfl⟩
-  obtain ⟨Xi, hXi⟩ : ∃ Xi : HahnSeries ℤ K, Xi = HahnSeries.single (-1 : ℤ) (1 : K) := ⟨_, rfl⟩
-  have hXX : X * Xi = 1 := by rw [hX, hXi, single_mul_single]; simp
-  have hu : IsUnit ((5 : HahnSeries ℤ K) * (32 * X ^ 2 + 61 * X + 32)) := by
-    have e : (5 : HahnSeries ℤ K) * (32 * X ^ 2 + 61 * X + 32) = (5 * X) * (61 + 32 * (X + Xi)) := by
-      linear_combination (-160 : HahnSeries ℤ K) * hXX
-    rw [e]
-    refine IsUnit.mul (IsUnit.mul ?_ (IsUnit.of_mul_eq_one Xi hXX)) ?_
-    · have := h5.map (HahnSeries.C : K →+* HahnSeries ℤ K)
-      rwa [map_ofNat] at this
-    · have h61' := h61.map (HahnSeries.C : K →+* HahnSeries ℤ K)
-      rw [map_ofNat] at h61'
-      refine IsNilpotent.isUnit_add_left_of_commute ?_ h61' (Commute.all _ _)
-      refine ⟨M, ?_⟩
-      rw [mul_pow, show (32 : HahnSeries ℤ K) ^ M = HahnSeries.C ((32 : K) ^ M) by
-        rw [map_pow, map_ofNat], h32, map_zero, zero_mul]
-  obtain ⟨ui, hui⟩ := hu.exists_right_inv
-  obtain ⟨g1, hg1⟩ : ∃ g1 : ℤᵒᵈ, g1 = OrderDual.toDual 1 := ⟨_, rfl⟩
-  rw [← hg1]
-  have hg : (0 : ℤᵒᵈ) < -g1 := by
-    rw [hg1]
-    show OrderDual.toDual (0 : ℤ) < OrderDual.toDual (-1 : ℤ)
-    exact OrderDual.toDual_lt_toDual.2 (by norm_num)
-  have hx : xx ℤᵒᵈ K ∈ S0 ℤᵒᵈ (HahnSeries ℤ K) := C_mem_S0 _
-  have hyi : yyi ℤᵒᵈ K g1 ∈ S0 ℤᵒᵈ (HahnSeries ℤ K) := single_mem_S0 _ hg.le 1
-  have hG : GG (xx ℤᵒᵈ K) (yyi ℤᵒᵈ K g1) ∈ S0 ℤᵒᵈ (HahnSeries ℤ K) := GG_mem _ _ _ hx hyi
-  have hunit : IsUnit (Frho (xx ℤᵒᵈ K) (yy ℤᵒᵈ K g1) * Fsig (xx ℤᵒᵈ K) (yy ℤᵒᵈ K g1) * yyi ℤᵒᵈ K g1 ^ 7) := by
-    refine unit_of_lead _ _ ui hui (yyi ℤᵒᵈ K g1 * GG (xx ℤᵒᵈ K) (yyi ℤᵒᵈ K g1)) ?_ ?_
-    · have e : (HahnSeries.C ((5 : HahnSeries ℤ K) * (32 * X ^ 2 + 61 * X + 32)) : Ex ℤᵒᵈ K)
-          = 5 * (32 * xx ℤᵒᵈ K ^ 2 + 61 * xx ℤᵒᵈ K + 32) := by
-        rw [xx, ← hX]
-        simp only [map_mul, map_add, map_pow, map_ofNat]
-      rw [E_split1 _ _ _ (yy_mul_yyi g1), e]
-    · rw [show HahnSeries.C ui * (yyi ℤᵒᵈ K g1 * GG (xx ℤᵒᵈ K) (yyi ℤᵒᵈ K g1))
-          = HahnSeries.single (-g1) 1 * (HahnSeries.C ui * GG (xx ℤᵒᵈ K) (yyi ℤᵒᵈ K g1)) by rw [yyi]; ring]
-      exact pos_single_mul (-g1) hg _ ((S0 ℤᵒᵈ (HahnSeries ℤ K)).mul_mem (C_mem_S0 ui) hG)
-  exact (isUnit_of_mul_isUnit_left hunit).exists_right_inv
-
-theorem unit_inst2 (M : ℕ) :
-    ∃ Ei : Ex ℤᵒᵈ (ZMod (2 ^ M)), Frho (xx ℤᵒᵈ (ZMod (2 ^ M))) (yy ℤᵒᵈ (ZMod (2 ^ M)) (OrderDual.toDual 1))
-      * Fsig (xx ℤᵒᵈ (ZMod (2 ^ M))) (yy ℤᵒᵈ (ZMod (2 ^ M)) (OrderDual.toDual 1)) * Ei = 1 :=
-  unit_inst2_gen M (zmod_32_pow M) (by exact_mod_cast zmod_odd_unit M 5 (by norm_num))
-    (by exact_mod_cast zmod_odd_unit M 61 (by norm_num))
 
 end Instance2
 
@@ -867,120 +778,11 @@ theorem formula (φ : Γ →+ ℤ) (g1 : Γ) (h1 : φ g1 = 1) (Ei : Ex Γ K)
     ring
   rw [← L, core, R']
 
-theorem formula_ex (φ : Γ →+ ℤ) (g1 : Γ) (h1 : φ g1 = 1)
-    (hU : ∃ Ei : Ex Γ K, Frho (xx Γ K) (yy Γ K g1) * Fsig (xx Γ K) (yy Γ K g1) * Ei = 1) (m : ℕ) :
-    ∃ L0 L1 : K, (4 : K) * (WW (m + 1) : K) = 4 * ((m : K) + 1) * (-(cc (m + 1) : K) * L0 + 20 * (cc m : K) * L1) := by
-  obtain ⟨Ei, hE⟩ := hU
-  exact ⟨_, _, formula φ g1 h1 Ei hE m⟩
-
 end Formula
 
 section Part1
 
 open OMA.S_oeis_a329478
-
-lemma t_two_dvd (n : ℕ) (hn : 0 < n) : (2 : ℤ) ∣ t n := by
-  have h2 : (2 : Polynomial (ZMod 2)) = 0 := by
-    rw [show (2 : Polynomial (ZMod 2)) = Polynomial.C 2 from (map_ofNat Polynomial.C 2).symm]
-    rw [show (2 : ZMod 2) = 0 from rfl, map_zero]
-  have hF : (Polynomial.X ^ 2 + 4 * Polynomial.X - 1 : Polynomial (ZMod 2)) = (Polynomial.X + 1) ^ 2 := by
-    linear_combination (Polynomial.X - 1 : Polynomial (ZMod 2)) * h2
-  have e : ((t n : ℤ) : ZMod 2) = (((Polynomial.X + 1 : Polynomial (ZMod 2)) ^ (2 * n)).coeff n) := by
-    rw [t, show (((((Polynomial.X ^ 2 + 4 * Polynomial.X - 1 : Polynomial ℤ) ^ n).coeff n : ℤ)) : ZMod 2)
-        = Int.castRingHom (ZMod 2) (((Polynomial.X ^ 2 + 4 * Polynomial.X - 1 : Polynomial ℤ) ^ n).coeff n) from rfl,
-      ← Polynomial.coeff_map, Polynomial.map_pow]
-    simp only [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X,
-      Polynomial.map_one, Polynomial.map_ofNat]
-    rw [hF, ← pow_mul]
-  rw [Polynomial.coeff_X_add_one_pow, ← Nat.centralBinom_eq_two_mul_choose] at e
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  obtain ⟨c, hc⟩ := Nat.two_dvd_centralBinom_succ k
-  rw [hc] at e
-  push_cast at e
-  rw [show (2 : ZMod 2) = 0 from rfl, zero_mul] at e
-  exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).1 e
-
-set_option maxRecDepth 100000 in
-theorem odd_gen {K : Type*} [CommRing K] (h2 : IsUnit (2 : K)) (m : ℕ) (hm : (m : K) + 1 = 0) :
-    (WW (m + 1) : K) = 0 := by
-  obtain ⟨L0, L1, F⟩ := formula_ex (AddMonoidHom.id ℤ) 1 rfl (unit_inst1 1 Int.one_pos h2) m
-  have h4 : IsUnit (4 : K) := by
-    have := h2.mul h2; norm_num at this; exact this
-  rw [mul_assoc] at F
-  have F2 := h4.mul_left_cancel F
-  rw [hm, zero_mul] at F2
-  exact F2
-
-/-- Odd prime powers dividing `n` divide `W(n)`. -/
-theorem odd_part (n q e : ℕ) (hn : 0 < n) (hq : q.Prime) (hq2 : q ≠ 2) (h : q ^ e ∣ n) :
-    ((q ^ e : ℕ) : ℤ) ∣ WW n := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hcop : Nat.Coprime 2 (q ^ e) :=
-    Nat.Coprime.pow_right e ((Nat.coprime_primes Nat.prime_two hq).2 (Ne.symm hq2))
-  have h2 : IsUnit (2 : ZMod (q ^ e)) := by
-    have := (ZMod.unitOfCoprime 2 hcop).isUnit
-    rwa [ZMod.coe_unitOfCoprime, Nat.cast_ofNat] at this
-  have hm : ((m : ZMod (q ^ e)) + 1) = 0 := by
-    have := (ZMod.natCast_eq_zero_iff (m + 1) (q ^ e)).2 h
-    rwa [Nat.cast_add, Nat.cast_one] at this
-  exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 (odd_gen h2 m hm)
-
-set_option maxRecDepth 100000 in
-/-- Powers of two dividing `2n` divide `W(n)`. -/
-theorem two_part (n e : ℕ) (hn : 0 < n) (h : 2 ^ e ∣ 2 * n) : (2 : ℤ) ^ e ∣ WW n := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  obtain ⟨L0, L1, F⟩ := formula_ex phiD (OrderDual.toDual 1) phiD_one (unit_inst2 (e + 2)) m
-  obtain ⟨a1, ha1⟩ := t_two_dvd (m + 1) (by omega)
-  obtain ⟨μi, hμi⟩ : ∃ μi : ℤ, (μi : ZMod (2 ^ (e + 2)))
-      = -((-1 : ZMod (2 ^ (e + 2))) ^ (m + 1) * (a1 : ZMod (2 ^ (e + 2)))) * L0
-        + 10 * (cc m : ZMod (2 ^ (e + 2))) * L1 := ⟨ZMod.cast _, ZMod.intCast_zmod_cast _⟩
-  have hlift : ((4 * WW (m + 1) - 8 * ((m : ℤ) + 1) * μi : ℤ) : ZMod (2 ^ (e + 2))) = 0 := by
-    rw [Int.cast_sub, Int.cast_mul, Int.cast_mul, Int.cast_mul, hμi]
-    push_cast
-    rw [F]
-    simp only [cc]
-    rw [show tt (m + 1) = t (m + 1) from rfl, ha1]
-    push_cast
-    ring
-  have hd := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 hlift
-  push_cast at hd
-  have hd2 : (2 : ℤ) ^ e ∣ WW (m + 1) - 2 * ((m : ℤ) + 1) * μi := by
-    have : (4 : ℤ) * 2 ^ e ∣ 4 * (WW (m + 1) - 2 * ((m : ℤ) + 1) * μi) := by
-      rw [show (4 : ℤ) * 2 ^ e = 2 ^ (e + 2) by ring,
-        show (4 : ℤ) * (WW (m + 1) - 2 * ((m : ℤ) + 1) * μi) = 4 * WW (m + 1) - 8 * ((m : ℤ) + 1) * μi by ring]
-      exact hd
-    exact (mul_dvd_mul_iff_left (by norm_num : (4 : ℤ) ≠ 0)).1 this
-  have hn2 : (2 : ℤ) ^ e ∣ 2 * ((m : ℤ) + 1) * μi := by
-    apply Dvd.dvd.mul_right
-    exact_mod_cast h
-  have := dvd_add hd2 hn2
-  rwa [sub_add_cancel] at this
-
-theorem dvd_W (n : ℕ) (hn : 0 < n) : ((2 * n : ℕ) : ℤ) ∣ WW n := by
-  rw [Int.natCast_dvd]
-  rw [Nat.dvd_iff_prime_pow_dvd_dvd]
-  intro p k hp hpk
-  by_cases h2 : p = 2
-  · subst h2
-    have := two_part n k hn hpk
-    rw [← Int.natCast_dvd]
-    exact_mod_cast this
-  · have hcop : Nat.Coprime (p ^ k) 2 :=
-      Nat.Coprime.pow_left k ((Nat.coprime_primes hp Nat.prime_two).2 h2)
-    have hpn : p ^ k ∣ n := hcop.dvd_of_dvd_mul_left hpk
-    have := odd_part n p k hn hp h2 hpn
-    rw [← Int.natCast_dvd]
-    exact this
-
-theorem part1 : ∀ n : ℕ, 0 < n → ∃ z : ℤ, a n = z := by
-  intro n hn
-  obtain ⟨z, hz⟩ := dvd_W n hn
-  refine ⟨z, ?_⟩
-  have hW : (∑ k ∈ Finset.range n, (-1 : ℤ) ^ k * (15 * k + 8) * beta k * t k : ℤ) = WW n := rfl
-  rw [a, hW, hz]
-  have hn' : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
-  push_cast
-  field_simp
 
 end Part1
 
@@ -991,51 +793,6 @@ open HahnSeries
 variable {Γ : Type*} [AddCommMonoid Γ] [PartialOrder Γ] [IsOrderedCancelAddMonoid Γ]
 variable {R : Type*} [CommRing R]
 
-lemma sum_sq_aux (h2 : (2 : R) = 0) (hΓ : ∀ g : Γ, g + g = 0 → g = 0) (f : HahnSeries Γ R)
-    (s : Finset (Γ × Γ)) (hs : ∀ ij, ij ∈ s ↔ (f.coeff ij.1 ≠ 0 ∧ f.coeff ij.2 ≠ 0 ∧ ij.1 + ij.2 = 0)) :
-    ∑ ij ∈ s, f.coeff ij.1 * f.coeff ij.2 = f.coeff 0 * f.coeff 0 := by
-  classical
-  have key : ∑ ij ∈ s.erase (0, 0), f.coeff ij.1 * f.coeff ij.2 = 0 := by
-    refine Finset.sum_involution (fun ij _ => (ij.2, ij.1)) ?_ ?_ ?_ ?_
-    · intro ij _
-      show f.coeff ij.1 * f.coeff ij.2 + f.coeff ij.2 * f.coeff ij.1 = 0
-      rw [mul_comm (f.coeff ij.2), ← two_mul, h2, zero_mul]
-    · intro ij hij _ heq
-      have hm := Finset.mem_erase.1 hij
-      have h3 : ij.1 + ij.2 = 0 := ((hs ij).1 hm.2).2.2
-      have h12 : ij.2 = ij.1 := (Prod.ext_iff.1 heq).1
-      rw [h12] at h3
-      have h0 := hΓ _ h3
-      exact hm.1 (Prod.ext h0 (h12.trans h0))
-    · intro ij hij
-      have hm := Finset.mem_erase.1 hij
-      have h3 := (hs ij).1 hm.2
-      refine Finset.mem_erase.2 ⟨?_, (hs _).2 ⟨h3.2.1, h3.1, by rw [add_comm]; exact h3.2.2⟩⟩
-      intro h
-      apply hm.1
-      exact Prod.ext (Prod.ext_iff.1 h).2 (Prod.ext_iff.1 h).1
-    · intro ij _
-      rfl
-  by_cases h0 : f.coeff 0 = 0
-  · rw [h0, mul_zero]
-    have hn : (0, 0) ∉ s := by
-      intro h
-      exact ((hs _).1 h).1 h0
-    rw [← key, Finset.erase_eq_of_notMem hn]
-  · have hm : (0, 0) ∈ s := (hs _).2 ⟨h0, h0, add_zero 0⟩
-    rw [← Finset.add_sum_erase s _ hm, key, add_zero]
-
-/-- In characteristic 2 the constant coefficient of a square is the square of the constant coefficient. -/
-theorem coeff_sq_zero (h2 : (2 : R) = 0) (hΓ : ∀ g : Γ, g + g = 0 → g = 0) (f : HahnSeries Γ R) :
-    (f * f).coeff 0 = f.coeff 0 * f.coeff 0 := by
-  rw [HahnSeries.coeff_mul]
-  apply sum_sq_aux h2 hΓ f
-  intro ij
-  first
-  | rw [Finset.mem_addAntidiagonal]; simp only [HahnSeries.mem_support]
-  | rw [Finset.mem_antidiagonal]; simp only [HahnSeries.mem_support]
-
-/-- Coefficientwise ring homomorphism. -/
 def mapR {S : Type*} [CommRing S] (φ : R →+* S) : HahnSeries Γ R →+* HahnSeries Γ S where
   toFun x := x.map φ
   map_one' := by
@@ -1061,146 +818,13 @@ section Char2
 
 variable {R : Type*} [CommRing R]
 
-def QQ (x y : R) : R := 1 + x * y + y ^ 2
-
 variable {A : Type*} [CommRing A] {θx θy : A →+ A}
-
-set_option maxHeartbeats 0 in
-theorem dec_P (hx : IsDer θx) (hy : IsDer θy) (x xi y yi : A) (hxx : θx x = x) (hxy : θx y = 0)
-    (hyx : θy x = 0) (hyy : θy y = y) (hxi : x * xi = 1) (hyi : y * yi = 1) (h2 : (2 : A) = 0) :
-    NN x y * xi * yi = 1 ^ 2 + θx (xi * yi + xi * y + x * yi + x) + θy (y) := by
-  have hx' : ∀ a b, θx (a * b) = a * θx b + θx a * b := hx
-  have hy' : ∀ a b, θy (a * b) = a * θy b + θy a * b := hy
-  have a1 : θx xi = -xi := by rw [hx.inv x xi hxi, hxx]; linear_combination (-xi) * hxi
-  have a2 : θx yi = 0 := by rw [hx.inv y yi hyi, hxy]; ring
-  have b1 : θy xi = 0 := by rw [hy.inv x xi hxi, hyx]; ring
-  have b2 : θy yi = -yi := by rw [hy.inv y yi hyi, hyy]; linear_combination (-yi) * hyi
-  simp only [map_add, hx', hy', hx.pow', hy.pow', hxx, hxy, hyx, hyy, a1, a2, b1, b2]
-  unfold NN
-  linear_combination (x*y*yi + x*yi + y^2*yi + 3*y*yi + 2*yi) * hxi + (x + xi*y + 2*xi + y + 3) * hyi + (xi*y + xi*yi + xi + yi + 1) * h2
-
-set_option maxHeartbeats 0 in
-theorem dec_T (hx : IsDer θx) (hy : IsDer θy) (x xi y yi : A) (hxx : θx x = x) (hxy : θx y = 0)
-    (hyx : θy x = 0) (hyy : θy y = y) (hxi : x * xi = 1) (hyi : y * yi = 1) (h2 : (2 : A) = 0) :
-    num x y * xi * yi ^ 3 = QQ x y ^ 2 + θx (x * y + x * y ^ 3 + x ^ 3 + x ^ 3 * y) + θy (yi + y ^ 3 + x ^ 2 * yi) := by
-  have hx' : ∀ a b, θx (a * b) = a * θx b + θx a * b := hx
-  have hy' : ∀ a b, θy (a * b) = a * θy b + θy a * b := hy
-  have a1 : θx xi = -xi := by rw [hx.inv x xi hxi, hxx]; linear_combination (-xi) * hxi
-  have a2 : θx yi = 0 := by rw [hx.inv y yi hyi, hxy]; ring
-  have b1 : θy xi = 0 := by rw [hy.inv x xi hxi, hyx]; ring
-  have b2 : θy yi = -yi := by rw [hy.inv y yi hyi, hyy]; linear_combination (-yi) * hyi
-  simp only [map_add, hx', hy', hx.pow', hy.pow', hxx, hxy, hyx, hyy, a1, a2, b1, b2]
-  unfold num QQ
-  linear_combination (32*x^5*y^3*yi^3 + 96*x^5*y^2*yi^3 + 96*x^5*y*yi^3 + 32*x^5*yi^3 + 66*x^4*y^4*yi^3 + 452*x^4*y^3*yi^3 + 898*x^4*y^2*yi^3 + 704*x^4*y*yi^3 + 192*x^4*yi^3 + 6*x^3*y^5*yi^3 + 529*x^3*y^4*yi^3 + 2099*x^3*y^3*yi^3 + 3114*x^3*y^2*yi^3 + 2018*x^3*y*yi^3 + 480*x^3*yi^3 - 58*x^2*y^6*yi^3 + 71*x^2*y^5*yi^3 + 1538*x^2*y^4*yi^3 + 4310*x^2*y^3*yi^3 + 5213*x^2*y^2*yi^3 + 2952*x^2*y*yi^3 + 640*x^2*yi^3 - 30*x*y^7*yi^3 - 117*x*y^6*yi^3 + 154*x*y^5*yi^3 + 1779*x*y^4*yi^3 + 4166*x*y^3*yi^3 + 4496*x*y^2*yi^3 + 2348*x*y*yi^3 + 480*x*yi^3 - 15*y^7*yi^3 - 117*y^6*yi^3 - 118*y^5*yi^3 + 590*y^4*yi^3 + 1725*y^3*yi^3 + 1895*y^2*yi^3 + 968*y*yi^3 + 192*yi^3) * hxi + (32*x^5*y^2*yi^2 + 96*x^5*y*yi^2 + 32*x^5*y*yi + 96*x^5*yi^2 + 96*x^5*yi + 32*x^5 + 66*x^4*y^3*yi^2 + 452*x^4*y^2*yi^2 + 66*x^4*y^2*yi + 898*x^4*y*yi^2 + 452*x^4*y*yi + 66*x^4*y + 704*x^4*yi^2 + 898*x^4*yi + 452*x^4 + 6*x^3*y^4*yi^2 + 529*x^3*y^3*yi^2 + 6*x^3*y^3*yi + 2099*x^3*y^2*yi^2 + 529*x^3*y^2*yi + 6*x^3*y^2 + 3114*x^3*y*yi^2 + 2099*x^3*y*yi + 529*x^3*y + 2018*x^3*yi^2 + 3114*x^3*yi + 2099*x^3 - 58*x^2*y^5*yi^2 + 71*x^2*y^4*yi^2 - 58*x^2*y^4*yi + 1538*x^2*y^3*yi^2 + 71*x^2*y^3*yi - 58*x^2*y^3 + 4310*x^2*y^2*yi^2 + 1538*x^2*y^2*yi + 71*x^2*y^2 + 5213*x^2*y*yi^2 + 4310*x^2*y*yi + 1538*x^2*y + 2952*x^2*yi^2 + 5213*x^2*yi + 4310*x^2 - 30*x*y^6*yi^2 - 117*x*y^5*yi^2 - 30*x*y^5*yi + 154*x*y^4*yi^2 - 117*x*y^4*yi - 30*x*y^4 + 1779*x*y^3*yi^2 + 154*x*y^3*yi - 117*x*y^3 + 4166*x*y^2*yi^2 + 1779*x*y^2*yi + 154*x*y^2 + 4496*x*y*yi^2 + 4166*x*y*yi + 1779*x*y + 2348*x*yi^2 + 4496*x*yi + 4166*x - 30*xi*y^6*yi^2 - 148*xi*y^5*yi^2 - 30*xi*y^5*yi - 258*xi*y^4*yi^2 - 148*xi*y^4*yi - 30*xi*y^4 - 120*xi*y^3*yi^2 - 258*xi*y^3*yi - 148*xi*y^3 + 190*xi*y^2*yi^2 - 120*xi*y^2*yi - 258*xi*y^2 + 300*xi*y*yi^2 + 190*xi*y*yi - 120*xi*y + 162*xi*yi^2 + 300*xi*yi + 190*xi - 15*y^6*yi^2 - 117*y^5*yi^2 - 15*y^5*yi - 118*y^4*yi^2 - 117*y^4*yi - 15*y^4 + 590*y^3*yi^2 - 118*y^3*yi - 117*y^3 + 1725*y^2*yi^2 + 590*y^2*yi - 118*y^2 + 1895*y*yi^2 + 1725*y*yi + 590*y + 968*yi^2 + 1895*yi + 1725) * hyi + (16*x^5*yi^3 + 48*x^5*yi^2 + 48*x^5*yi + 16*x^5 + 33*x^4*y + 96*x^4*yi^3 + 352*x^4*yi^2 + 449*x^4*yi + 226*x^4 + 3*x^3*y^2 + 263*x^3*y + 240*x^3*yi^3 + 1009*x^3*yi^2 + 1557*x^3*yi + 1048*x^3 - 29*x^2*y^3 + 35*x^2*y^2 + 769*x^2*y + 320*x^2*yi^3 + 1476*x^2*yi^2 + 2607*x^2*yi + 2155*x^2 - 15*x*y^4 - 60*x*y^3 + 77*x*y^2 + 888*x*y + 240*x*yi^3 + 1174*x*yi^2 + 2248*x*yi + 2083*x - 15*xi*y^4 - 74*xi*y^3 - 129*xi*y^2 - 60*xi*y + 16*xi*yi^3 + 81*xi*yi^2 + 150*xi*yi + 95*xi - 8*y^4 - 60*y^3 - 60*y^2 + 295*y + 96*yi^3 + 484*yi^2 + 948*yi + 862) * h2
-
-set_option maxHeartbeats 0 in
-theorem dec_H (hx : IsDer θx) (hy : IsDer θy) (x xi y yi : A) (hxx : θx x = x) (hxy : θx y = 0)
-    (hyx : θy x = 0) (hyy : θy y = y) (hxi : x * xi = 1) (hyi : y * yi = 1) (h2 : (2 : A) = 0) :
-    (QQ x y + x) * QQ x y = QQ x y ^ 2 + θx (x + x * y ^ 2) + θy (x ^ 2 * y) := by
-  have hx' : ∀ a b, θx (a * b) = a * θx b + θx a * b := hx
-  have hy' : ∀ a b, θy (a * b) = a * θy b + θy a * b := hy
-  have a1 : θx xi = -xi := by rw [hx.inv x xi hxi, hxx]; linear_combination (-xi) * hxi
-  have a2 : θx yi = 0 := by rw [hx.inv y yi hyi, hxy]; ring
-  have b1 : θy xi = 0 := by rw [hy.inv x xi hxi, hyx]; ring
-  have b2 : θy yi = -yi := by rw [hy.inv y yi hyi, hyy]; linear_combination (-yi) * hyi
-  simp only [map_add, hx', hy', hx.pow', hy.pow', hxx, hxy, hyx, hyy, a1, a2, b1, b2]
-  unfold QQ
-  linear_combination (0) * hxi + (0) * hyi + (0) * h2
-
-set_option maxHeartbeats 0 in
-theorem dec_PT (hx : IsDer θx) (hy : IsDer θy) (x xi y yi : A) (hxx : θx x = x) (hxy : θx y = 0)
-    (hyx : θy x = 0) (hyy : θy y = y) (hxi : x * xi = 1) (hyi : y * yi = 1) (h2 : (2 : A) = 0) :
-    NN x y * num x y * xi ^ 2 * yi ^ 4 = (QQ x y + x) ^ 2 + θx (xi * yi ^ 2 + xi * yi + xi + xi * y + xi * y ^ 2 + xi * y ^ 3 + xi * y ^ 4 + xi * y ^ 5 + x ^ 3 * yi ^ 2 + x ^ 3 * yi + x ^ 3 + x ^ 3 * y) + θy (yi + y + y ^ 3 + y ^ 5 + x ^ 4 * yi + x ^ 4 * y) := by
-  have hx' : ∀ a b, θx (a * b) = a * θx b + θx a * b := hx
-  have hy' : ∀ a b, θy (a * b) = a * θy b + θy a * b := hy
-  have a1 : θx xi = -xi := by rw [hx.inv x xi hxi, hxx]; linear_combination (-xi) * hxi
-  have a2 : θx yi = 0 := by rw [hx.inv y yi hyi, hxy]; ring
-  have b1 : θy xi = 0 := by rw [hy.inv x xi hxi, hyx]; ring
-  have b2 : θy yi = -yi := by rw [hy.inv y yi hyi, hyy]; linear_combination (-yi) * hyi
-  simp only [map_add, hx', hy', hx.pow', hy.pow', hxx, hxy, hyx, hyy, a1, a2, b1, b2]
-  unfold NN num QQ
-  linear_combination (32*x^7*xi*y^4*yi^4 + 128*x^7*xi*y^3*yi^4 + 192*x^7*xi*y^2*yi^4 + 128*x^7*xi*y*yi^4 + 32*x^7*xi*yi^4 + 98*x^6*xi*y^5*yi^4 + 710*x^6*xi*y^4*yi^4 + 1798*x^6*xi*y^3*yi^4 + 2114*x^6*xi*y^2*yi^4 + 1184*x^6*xi*y*yi^4 + 256*x^6*xi*yi^4 + 32*x^6*y^4*yi^4 + 128*x^6*y^3*yi^4 + 192*x^6*y^2*yi^4 + 128*x^6*y*yi^4 + 32*x^6*yi^4 + 72*x^5*xi*y^6*yi^4 + 1217*x^5*xi*y^5*yi^4 + 5174*x^5*xi*y^4*yi^4 + 9835*x^5*xi*y^3*yi^4 + 9552*x^5*xi*y^2*yi^4 + 4642*x^5*xi*y*yi^4 + 896*x^5*xi*yi^4 + 98*x^5*y^5*yi^4 + 710*x^5*y^4*yi^4 + 1798*x^5*y^3*yi^4 + 2114*x^5*y^2*yi^4 + 1184*x^5*y*yi^4 + 256*x^5*yi^4 - 52*x^4*xi*y^7*yi^4 + 626*x^4*xi*y^6*yi^4 + 5891*x^4*xi*y^5*yi^4 + 18185*x^4*xi*y^4*yi^4 + 28033*x^4*xi*y^3*yi^4 + 23425*x^4*xi*y^2*yi^4 + 10156*x^4*xi*y*yi^4 + 1792*x^4*xi*yi^4 + 72*x^4*y^6*yi^4 + 1217*x^4*y^5*yi^4 + 5174*x^4*y^4*yi^4 + 9835*x^4*y^3*yi^4 + 9552*x^4*y^2*yi^4 + 4642*x^4*y*yi^4 + 896*x^4*yi^4 - 88*x^3*xi*y^8*yi^4 - 244*x^3*xi*y^7*yi^4 + 2213*x^3*xi*y^6*yi^4 + 14162*x^3*xi*y^5*yi^4 + 35005*x^3*xi*y^4*yi^4 + 46218*x^3*xi*y^3*yi^4 + 34396*x^3*xi*y^2*yi^4 + 13630*x^3*xi*y*yi^4 + 2240*x^3*xi*yi^4 - 52*x^3*y^7*yi^4 + 626*x^3*y^6*yi^4 + 5891*x^3*y^5*yi^4 + 18185*x^3*y^4*yi^4 + 28033*x^3*y^3*yi^4 + 23425*x^3*y^2*yi^4 + 10156*x^3*y*yi^4 + 1792*x^3*yi^4 - 30*x^2*xi*y^9*yi^4 - 280*x^2*xi*y^8*yi^4 - 434*x^2*xi*y^7*yi^4 + 3394*x^2*xi*y^6*yi^4 + 17740*x^2*xi*y^5*yi^4 + 38238*x^2*xi*y^4*yi^4 + 45476*x^2*xi*y^3*yi^4 + 31136*x^2*xi*y^2*yi^4 + 11528*x^2*xi*y*yi^4 + 1792*x^2*xi*yi^4 - 88*x^2*y^8*yi^4 - 244*x^2*y^7*yi^4 + 2213*x^2*y^6*yi^4 + 14162*x^2*y^5*yi^4 + 35005*x^2*y^4*yi^4 + 46218*x^2*y^3*yi^4 + 34396*x^2*y^2*yi^4 + 13630*x^2*y*yi^4 + 2240*x^2*yi^4 - 45*x*xi*y^9*yi^4 - 369*x*xi*y^8*yi^4 - 787*x*xi*y^7*yi^4 + 1566*x*xi*y^6*yi^4 + 10759*x*xi*y^5*yi^4 + 22927*x*xi*y^4*yi^4 + 26099*x*xi*y^3*yi^4 + 17020*x*xi*y^2*yi^4 + 6014*x*xi*y*yi^4 + 896*x*xi*yi^4 - 30*x*y^9*yi^4 - 280*x*y^8*yi^4 - 434*x*y^7*yi^4 + 3394*x*y^6*yi^4 + 17740*x*y^5*yi^4 + 38238*x*y^4*yi^4 + 45476*x*y^3*yi^4 + 31136*x*y^2*yi^4 + 11528*x*y*yi^4 + 1792*x*yi^4 - 45*xi*y^9*yi^4 - 385*xi*y^8*yi^4 - 1129*xi*y^7*yi^4 - 953*xi*y^6*yi^4 + 2101*xi*y^5*yi^4 + 6565*xi*y^4*yi^4 + 7925*xi*y^3*yi^4 + 5141*xi*y^2*yi^4 + 1772*xi*y*yi^4 + 256*xi*yi^4 - 45*y^9*yi^4 - 369*y^8*yi^4 - 787*y^7*yi^4 + 1566*y^6*yi^4 + 10759*y^5*yi^4 + 22927*y^4*yi^4 + 26099*y^3*yi^4 + 17020*y^2*yi^4 + 6014*y*yi^4 + 896*yi^4) * hxi + (32*x^6*y^3*yi^3 + 128*x^6*y^2*yi^3 + 32*x^6*y^2*yi^2 + 192*x^6*y*yi^3 + 128*x^6*y*yi^2 + 32*x^6*y*yi + 128*x^6*yi^3 + 192*x^6*yi^2 + 128*x^6*yi + 32*x^6 + 98*x^5*y^4*yi^3 + 710*x^5*y^3*yi^3 + 98*x^5*y^3*yi^2 + 1798*x^5*y^2*yi^3 + 710*x^5*y^2*yi^2 + 98*x^5*y^2*yi + 2114*x^5*y*yi^3 + 1798*x^5*y*yi^2 + 710*x^5*y*yi + 98*x^5*y + 1184*x^5*yi^3 + 2114*x^5*yi^2 + 1798*x^5*yi + 710*x^5 + 72*x^4*y^5*yi^3 + 1217*x^4*y^4*yi^3 + 72*x^4*y^4*yi^2 + 5174*x^4*y^3*yi^3 + 1217*x^4*y^3*yi^2 + 72*x^4*y^3*yi + 9835*x^4*y^2*yi^3 + 5174*x^4*y^2*yi^2 + 1217*x^4*y^2*yi + 72*x^4*y^2 + 9552*x^4*y*yi^3 + 9835*x^4*y*yi^2 + 5174*x^4*y*yi + 1217*x^4*y + 4642*x^4*yi^3 + 9552*x^4*yi^2 + 9835*x^4*yi + 5174*x^4 - 52*x^3*y^6*yi^3 + 626*x^3*y^5*yi^3 - 52*x^3*y^5*yi^2 + 5891*x^3*y^4*yi^3 + 626*x^3*y^4*yi^2 - 52*x^3*y^4*yi + 18185*x^3*y^3*yi^3 + 5891*x^3*y^3*yi^2 + 626*x^3*y^3*yi - 52*x^3*y^3 + 28033*x^3*y^2*yi^3 + 18185*x^3*y^2*yi^2 + 5891*x^3*y^2*yi + 626*x^3*y^2 + 23425*x^3*y*yi^3 + 28033*x^3*y*yi^2 + 18185*x^3*y*yi + 5891*x^3*y + 10156*x^3*yi^3 + 23425*x^3*yi^2 + 28033*x^3*yi + 18185*x^3 - 88*x^2*y^7*yi^3 - 244*x^2*y^6*yi^3 - 88*x^2*y^6*yi^2 + 2213*x^2*y^5*yi^3 - 244*x^2*y^5*yi^2 - 88*x^2*y^5*yi + 14162*x^2*y^4*yi^3 + 2213*x^2*y^4*yi^2 - 244*x^2*y^4*yi - 88*x^2*y^4 + 35005*x^2*y^3*yi^3 + 14162*x^2*y^3*yi^2 + 2213*x^2*y^3*yi - 244*x^2*y^3 + 46218*x^2*y^2*yi^3 + 35005*x^2*y^2*yi^2 + 14162*x^2*y^2*yi + 2213*x^2*y^2 + 34396*x^2*y*yi^3 + 46218*x^2*y*yi^2 + 35005*x^2*y*yi + 14162*x^2*y + 13630*x^2*yi^3 + 34396*x^2*yi^2 + 46218*x^2*yi + 35005*x^2 - 30*x*y^8*yi^3 - 280*x*y^7*yi^3 - 30*x*y^7*yi^2 - 434*x*y^6*yi^3 - 280*x*y^6*yi^2 - 30*x*y^6*yi + 3394*x*y^5*yi^3 - 434*x*y^5*yi^2 - 280*x*y^5*yi - 30*x*y^5 + 17740*x*y^4*yi^3 + 3394*x*y^4*yi^2 - 434*x*y^4*yi - 280*x*y^4 + 38238*x*y^3*yi^3 + 17740*x*y^3*yi^2 + 3394*x*y^3*yi - 434*x*y^3 + 45476*x*y^2*yi^3 + 38238*x*y^2*yi^2 + 17740*x*y^2*yi + 3394*x*y^2 + 31136*x*y*yi^3 + 45476*x*y*yi^2 + 38238*x*y*yi + 17740*x*y + 11528*x*yi^3 + 31136*x*yi^2 + 45476*x*yi + 38238*x - 30*xi^2*y^8*yi^3 - 208*xi^2*y^7*yi^3 - 30*xi^2*y^7*yi^2 - 584*xi^2*y^6*yi^3 - 208*xi^2*y^6*yi^2 - 30*xi^2*y^6*yi - 784*xi^2*y^5*yi^3 - 584*xi^2*y^5*yi^2 - 208*xi^2*y^5*yi - 30*xi^2*y^5 - 308*xi^2*y^4*yi^3 - 784*xi^2*y^4*yi^2 - 584*xi^2*y^4*yi - 208*xi^2*y^4 + 560*xi^2*y^3*yi^3 - 308*xi^2*y^3*yi^2 - 784*xi^2*y^3*yi - 584*xi^2*y^3 + 952*xi^2*y^2*yi^3 + 560*xi^2*y^2*yi^2 - 308*xi^2*y^2*yi - 784*xi^2*y^2 + 656*xi^2*y*yi^3 + 952*xi^2*y*yi^2 + 560*xi^2*y*yi - 308*xi^2*y + 226*xi^2*yi^3 + 656*xi^2*yi^2 + 952*xi^2*yi + 560*xi^2 - 45*xi*y^8*yi^3 - 385*xi*y^7*yi^3 - 45*xi*y^7*yi^2 - 1129*xi*y^6*yi^3 - 385*xi*y^6*yi^2 - 45*xi*y^6*yi - 953*xi*y^5*yi^3 - 1129*xi*y^5*yi^2 - 385*xi*y^5*yi - 45*xi*y^5 + 2101*xi*y^4*yi^3 - 953*xi*y^4*yi^2 - 1129*xi*y^4*yi - 385*xi*y^4 + 6565*xi*y^3*yi^3 + 2101*xi*y^3*yi^2 - 953*xi*y^3*yi - 1129*xi*y^3 + 7925*xi*y^2*yi^3 + 6565*xi*y^2*yi^2 + 2101*xi*y^2*yi - 953*xi*y^2 + 5141*xi*y*yi^3 + 7925*xi*y*yi^2 + 6565*xi*y*yi + 2101*xi*y + 1772*xi*yi^3 + 5141*xi*yi^2 + 7925*xi*yi + 6565*xi - 45*y^8*yi^3 - 369*y^7*yi^3 - 45*y^7*yi^2 - 787*y^6*yi^3 - 369*y^6*yi^2 - 45*y^6*yi + 1566*y^5*yi^3 - 787*y^5*yi^2 - 369*y^5*yi - 45*y^5 + 10759*y^4*yi^3 + 1566*y^4*yi^2 - 787*y^4*yi - 369*y^4 + 22927*y^3*yi^3 + 10759*y^3*yi^2 + 1566*y^3*yi - 787*y^3 + 26099*y^2*yi^3 + 22927*y^2*yi^2 + 10759*y^2*yi + 1566*y^2 + 17020*y*yi^3 + 26099*y*yi^2 + 22927*y*yi + 10759*y + 6014*yi^3 + 17020*yi^2 + 26099*yi + 22927) * hyi + (16*x^6*yi^4 + 64*x^6*yi^3 + 96*x^6*yi^2 + 64*x^6*yi + 16*x^6 + 49*x^5*y + 128*x^5*yi^4 + 592*x^5*yi^3 + 1057*x^5*yi^2 + 899*x^5*yi + 355*x^5 + 36*x^4*y^2 + 608*x^4*y + 448*x^4*yi^4 + 2321*x^4*yi^3 + 4776*x^4*yi^2 + 4918*x^4*yi + 2587*x^4 - 26*x^3*y^3 + 313*x^3*y^2 + 2944*x^3*y + 896*x^3*yi^4 + 5078*x^3*yi^3 + 11711*x^3*yi^2 + 14015*x^3*yi + 9091*x^3 - 44*x^2*y^4 - 122*x^2*y^3 + 1106*x^2*y^2 + 7080*x^2*y + 1120*x^2*yi^4 + 6815*x^2*yi^3 + 17198*x^2*yi^2 + 23109*x^2*yi + 17502*x^2 - 15*x*y^5 - 140*x*y^4 - 218*x*y^3 + 1696*x*y^2 + 8869*x*y + 896*x*yi^4 + 5764*x*yi^3 + 15568*x*yi^2 + 22738*x*yi + 19118*x - 15*xi^2*y^5 - 104*xi^2*y^4 - 292*xi^2*y^3 - 392*xi^2*y^2 - 154*xi^2*y + 16*xi^2*yi^4 + 113*xi^2*yi^3 + 328*xi^2*yi^2 + 476*xi^2*yi + 280*xi^2 - 22*xi*y^5 - 192*xi*y^4 - 564*xi*y^3 - 476*xi*y^2 + 1051*xi*y + 128*xi*yi^4 + 886*xi*yi^3 + 2571*xi*yi^2 + 3963*xi*yi + 3283*xi - 25*y^5 - 185*y^4 - 395*y^3 + 782*y^2 + 5379*y + 448*yi^4 + 3007*yi^3 + 8510*yi^2 + 13050*yi + 11463) * h2
-
-set_option maxHeartbeats 0 in
-theorem dec_PH (hx : IsDer θx) (hy : IsDer θy) (x xi y yi : A) (hxx : θx x = x) (hxy : θx y = 0)
-    (hyx : θy x = 0) (hyy : θy y = y) (hxi : x * xi = 1) (hyi : y * yi = 1) (h2 : (2 : A) = 0) :
-    NN x y * xi * yi * ((QQ x y + x) * QQ x y) = (QQ x y + x) ^ 2 + θx (xi * yi + xi * y + xi * y ^ 3 + xi * y ^ 5 + x * yi + x + x * y ^ 3 + x * y ^ 4 + x ^ 3 + x ^ 3 * y ^ 2) + θy (yi + y + y ^ 3 + y ^ 5 + x ^ 2 * yi + x ^ 2 * y ^ 3) := by
-  have hx' : ∀ a b, θx (a * b) = a * θx b + θx a * b := hx
-  have hy' : ∀ a b, θy (a * b) = a * θy b + θy a * b := hy
-  have a1 : θx xi = -xi := by rw [hx.inv x xi hxi, hxx]; linear_combination (-xi) * hxi
-  have a2 : θx yi = 0 := by rw [hx.inv y yi hyi, hxy]; ring
-  have b1 : θy xi = 0 := by rw [hy.inv x xi hxi, hyx]; ring
-  have b2 : θy yi = -yi := by rw [hy.inv y yi hyi, hyy]; linear_combination (-yi) * hyi
-  simp only [map_add, hx', hy', hx.pow', hy.pow', hxx, hxy, hyx, hyy, a1, a2, b1, b2]
-  unfold NN QQ
-  linear_combination (x^3*y^3*yi + 2*x^3*y^2*yi + x^3*y*yi + 3*x^2*y^4*yi + 7*x^2*y^3*yi + 8*x^2*y^2*yi + 5*x^2*y*yi + x^2*yi + 3*x*y^5*yi + 9*x*y^4*yi + 14*x*y^3*yi + 14*x*y^2*yi + 9*x*y*yi + 3*x*yi + y^6*yi + 5*y^5*yi + 9*y^4*yi + 12*y^3*yi + 11*y^2*yi + 7*y*yi + 3*yi) * hxi + (x^3*y^2 + 2*x^3*y + x^3 + 3*x^2*y^3 + 7*x^2*y^2 + 8*x^2*y + 5*x^2 + 3*x*y^4 + 9*x*y^3 + 14*x*y^2 + 14*x*y + 9*x + xi*y^5 + 2*xi*y^4 + 3*xi*y^3 + 4*xi*y^2 + 3*xi*y + 2*xi + y^5 + 5*y^4 + 9*y^3 + 12*y^2 + 11*y + 7) * hyi + (-x^3*y^2 + x^3*y - x^3 + 3*x^2*y^2 + 3*x^2*y + x^2*yi + 2*x^2 + x*y^4 + 3*x*y^3 + 6*x*y^2 + 6*x*y + x*yi + 3*x + xi*y^5 + xi*y^4 + 2*xi*y^3 + 2*xi*y^2 + 2*xi*y + xi*yi + xi - 2*y^5 + 2*y^4 + 3*y^3 + 5*y^2 + 5*y + 2*yi + 3) * h2
-
-
-lemma IsDer.sq_zero {D : A →+ A} (hD : IsDer D) (h2 : (2 : A) = 0) (F : A) : D (F ^ 2) = 0 := by
-  rw [hD.pow' F 2]
-  simp only [Nat.cast_ofNat, h2, zero_mul]
-
-lemma dec_scale (hx : IsDer θx) (hy : IsDer θy) (h2 : (2 : A) = 0) (Qi : A) {g C Rx Ry : A}
-    (hdec : g = C ^ 2 + θx Rx + θy Ry) :
-    g * Qi ^ 2 = (C * Qi) ^ 2 + θx (Rx * Qi ^ 2) + θy (Ry * Qi ^ 2) := by
-  have hx' : ∀ a b, θx (a * b) = a * θx b + θx a * b := hx
-  have hy' : ∀ a b, θy (a * b) = a * θy b + θy a * b := hy
-  rw [hx', hy', hx.sq_zero h2, hy.sq_zero h2, hdec]
-  ring
-
-lemma ct_sq_mul {K : Type*} [AddCommGroup K] (hx : IsDer θx) (hy : IsDer θy) (h2 : (2 : A) = 0) (CT : A →+ K)
-    (hcx : ∀ f, CT (θx f) = 0) (hcy : ∀ f, CT (θy f) = 0) (F f S : A)
-    (hf : ∃ U V, f = S ^ 2 + θx U + θy V) : CT (F ^ 2 * f) = CT ((F * S) ^ 2) := by
-  obtain ⟨U, V, hf⟩ := hf
-  have hx' : ∀ a b, θx (a * b) = a * θx b + θx a * b := hx
-  have hy' : ∀ a b, θy (a * b) = a * θy b + θy a * b := hy
-  have e : F ^ 2 * f = (F * S) ^ 2 + θx (F ^ 2 * U) + θy (F ^ 2 * V) := by
-    rw [hx', hy', hx.sq_zero h2, hy.sq_zero h2, hf]; ring
-  rw [e, map_add, map_add, hcx, hcy, add_zero, add_zero]
-
-theorem ct_all_one (hx : IsDer θx) (hy : IsDer θy) (h2 : (2 : A) = 0) (CT : A →+ ZMod 2)
-    (hcx : ∀ f, CT (θx f) = 0) (hcy : ∀ f, CT (θy f) = 0) (hsq : ∀ F, CT (F ^ 2) = CT F) (h1 : CT 1 = 1)
-    (P T H : A) (dP : ∃ U V, P = 1 ^ 2 + θx U + θy V) (dT : ∃ U V, T = 1 ^ 2 + θx U + θy V)
-    (dH : ∃ U V, H = 1 ^ 2 + θx U + θy V) (dPT : ∃ U V, P * T = H ^ 2 + θx U + θy V)
-    (dPH : ∃ U V, P * H = H ^ 2 + θx U + θy V) : ∀ m, CT (P ^ m * T) = 1 := by
-  have sq := ct_sq_mul hx hy h2 CT hcx hcy
-  have cP : ∀ k, CT (P ^ k) = 1 := by
-    intro k
-    induction k using Nat.strong_induction_on with
-    | _ k ih =>
-      rcases Nat.even_or_odd' k with ⟨j, rfl | rfl⟩
-      · rcases Nat.eq_zero_or_pos j with rfl | hj
-        · simpa using h1
-        · rw [show P ^ (2 * j) = (P ^ j) ^ 2 by ring, hsq]
-          exact ih j (by omega)
-      · rw [show P ^ (2 * j + 1) = (P ^ j) ^ 2 * P by ring, sq _ _ _ dP, mul_one, hsq]
-        exact ih j (by omega)
-  have cH : ∀ k, CT (P ^ k * H) = 1 := by
-    intro k
-    induction k using Nat.strong_induction_on with
-    | _ k ih =>
-      rcases Nat.even_or_odd' k with ⟨j, rfl | rfl⟩
-      · rw [show P ^ (2 * j) * H = (P ^ j) ^ 2 * H by ring, sq _ _ _ dH, mul_one, hsq]
-        exact cP j
-      · rw [show P ^ (2 * j + 1) * H = (P ^ j) ^ 2 * (P * H) by ring, sq _ _ _ dPH, hsq]
-        exact ih j (by omega)
-  intro m
-  rcases Nat.even_or_odd' m with ⟨j, rfl | rfl⟩
-  · rw [show P ^ (2 * j) * T = (P ^ j) ^ 2 * T by ring, sq _ _ _ dT, mul_one, hsq]
-    exact cP j
-  · rw [show P ^ (2 * j + 1) * T = (P ^ j) ^ 2 * (P * T) by ring, sq _ _ _ dPT, hsq]
-    exact cH j
 
 end Char2
 
 section Char2b
 
 variable {A : Type*} [CommRing A]
-
-set_option maxHeartbeats 0 in
-theorem E_char2 (x y : A) (h2 : (2 : A) = 0) : Frho x y * Fsig x y = x * y ^ 3 * QQ x y ^ 2 := by
-  unfold Frho Fsig QQ
-  linear_combination (128*x^6*y^3 + 384*x^6*y^2 + 384*x^6*y + 128*x^6 + 464*x^5*y^4 + 2208*x^5*y^3 + 3792*x^5*y^2 + 2816*x^5*y + 768*x^5 + 624*x^4*y^5 + 4296*x^4*y^4 + 11160*x^4*y^3 + 13840*x^4*y^2 + 8272*x^4*y + 1920*x^4 + 368*x^3*y^6 + 3656*x^3*y^5 + 13666*x^3*y^4 + 25330*x^3*y^3 + 25000*x^3*y^2 + 12608*x^3*y + 2560*x^3 + 80*x^2*y^7 + 1336*x^2*y^6 + 7396*x^2*y^5 + 19804*x^2*y^4 + 29122*x^2*y^3 + 24128*x^2*y^2 + 10592*x^2*y + 1920*x^2 + 152*x*y^7 + 1562*x*y^6 + 6322*x*y^5 + 13490*x*y^4 + 16632*x*y^3 + 11960*x*y^2 + 4672*x*y + 768*x + 80*y^7 + 608*y^6 + 1968*y^5 + 3520*y^4 + 3760*y^3 + 2400*y^2 + 848*y + 128) * h2
 
 theorem NN_map {B : Type*} [CommRing B] (φ : A →+* B) (x y : A) : φ (NN x y) = NN (φ x) (φ y) := by
   unfold NN
@@ -1222,49 +846,6 @@ end Char2b
 
 section Char2c
 
-set_option maxRecDepth 100000 in
-theorem L_mod2_gen {A : Type*} [CommRing A] {θx θy : A →+ A} (hX : IsDer θx) (hY : IsDer θy)
-    (h2 : (2 : A) = 0) (CT2 : A →+ ZMod 2) (hcx : ∀ f, CT2 (θx f) = 0) (hcy : ∀ f, CT2 (θy f) = 0)
-    (hsq : ∀ F, CT2 (F ^ 2) = CT2 F) (h1 : CT2 1 = 1)
-    (x xi y yi Ei : A) (rx : x * xi = 1) (ry : y * yi = 1)
-    (dxx : θx x = x) (dxy : θx y = 0) (dyx : θy x = 0) (dyy : θy y = y)
-    (hQu : ∃ Qi, QQ x y * Qi = 1) (hE : Frho x y * Fsig x y * Ei = 1) (m : ℕ) :
-    CT2 ((NN x y * xi * yi) ^ m * (num x y * Ei)) = 1 := by
-  obtain ⟨Qi, hQ⟩ := hQu
-  have hEi : Ei = xi * yi ^ 3 * Qi ^ 2 := by
-    have e := E_char2 x y h2
-    rw [e] at hE
-    linear_combination (xi * yi ^ 3 * Qi ^ 2) * hE - Ei * rx - Ei * (x * xi) * (1 + y * yi + (y * yi) ^ 2) * ry
-      - Ei * (x * xi) * (y * yi) ^ 3 * (1 + QQ x y * Qi) * hQ
-  have dP : ∃ U V, NN x y * xi * yi = 1 ^ 2 + θx U + θy V :=
-    ⟨_, _, dec_P hX hY x xi y yi dxx dxy dyx dyy rx ry h2⟩
-  have dT : ∃ U V, num x y * (xi * yi ^ 3 * Qi ^ 2) = 1 ^ 2 + θx U + θy V := by
-    have d := dec_scale hX hY h2 Qi (dec_T hX hY x xi y yi dxx dxy dyx dyy rx ry h2)
-    rw [hQ] at d
-    exact ⟨_, _, (by ring : num x y * (xi * yi ^ 3 * Qi ^ 2) = num x y * xi * yi ^ 3 * Qi ^ 2).trans d⟩
-  have eH : 1 + x * Qi = (QQ x y + x) * QQ x y * Qi ^ 2 := by
-    linear_combination (-(QQ x y * Qi + 1 + x * Qi)) * hQ
-  have dH : ∃ U V, 1 + x * Qi = 1 ^ 2 + θx U + θy V := by
-    have d := dec_scale hX hY h2 Qi (dec_H hX hY x xi y yi dxx dxy dyx dyy rx ry h2)
-    rw [hQ] at d
-    exact ⟨_, _, eH.trans d⟩
-  have eH2 : (QQ x y + x) * Qi = 1 + x * Qi := by linear_combination hQ
-  have dPT : ∃ U V, NN x y * xi * yi * (num x y * (xi * yi ^ 3 * Qi ^ 2))
-      = (1 + x * Qi) ^ 2 + θx U + θy V := by
-    have d := dec_scale hX hY h2 Qi (dec_PT hX hY x xi y yi dxx dxy dyx dyy rx ry h2)
-    rw [eH2] at d
-    exact ⟨_, _, (by ring : NN x y * xi * yi * (num x y * (xi * yi ^ 3 * Qi ^ 2))
-      = NN x y * num x y * xi ^ 2 * yi ^ 4 * Qi ^ 2).trans d⟩
-  have dPH : ∃ U V, NN x y * xi * yi * (1 + x * Qi)
-      = (1 + x * Qi) ^ 2 + θx U + θy V := by
-    have d := dec_scale hX hY h2 Qi (dec_PH hX hY x xi y yi dxx dxy dyx dyy rx ry h2)
-    rw [eH2] at d
-    exact ⟨_, _, (by rw [eH]; ring : NN x y * xi * yi * (1 + x * Qi)
-      = NN x y * xi * yi * ((QQ x y + x) * QQ x y) * Qi ^ 2).trans d⟩
-  rw [hEi]
-  exact ct_all_one hX hY h2 CT2 hcx hcy hsq h1 _ _ _ dP dT dH dPT dPH m
-
-
 end Char2c
 
 section Inst2Mod2
@@ -1272,58 +853,6 @@ section Inst2Mod2
 open HahnSeries
 
 variable {Γ : Type*} [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ]
-
-lemma hΓD : ∀ g : ℤᵒᵈ, g + g = 0 → g = 0 := by
-  intro g h
-  have h' : OrderDual.ofDual g + OrderDual.ofDual g = 0 := h
-  have : OrderDual.ofDual g = 0 := by omega
-  exact this
-
-lemma two_Ex2 : (2 : Ex Γ (ZMod 2)) = 0 := by
-  calc (2 : Ex Γ (ZMod 2)) = algebraMap (ZMod 2) (Ex Γ (ZMod 2)) 2 := (map_ofNat _ 2).symm
-    _ = 0 := by rw [show (2 : ZMod 2) = 0 from rfl, map_zero]
-
-lemma two_inner2 : (2 : HahnSeries ℤ (ZMod 2)) = 0 := by
-  calc (2 : HahnSeries ℤ (ZMod 2)) = algebraMap (ZMod 2) (HahnSeries ℤ (ZMod 2)) 2 := (map_ofNat _ 2).symm
-    _ = 0 := by rw [show (2 : ZMod 2) = 0 from rfl, map_zero]
-
-lemma CT2_sq (hΓ : ∀ g : Γ, g + g = 0 → g = 0) (F : Ex Γ (ZMod 2)) :
-    CT Γ (ZMod 2) (F ^ 2) = CT Γ (ZMod 2) F := by
-  show ((F ^ 2).coeff 0).coeff 0 = (F.coeff 0).coeff 0
-  rw [pow_two, coeff_sq_zero two_inner2 hΓ, coeff_sq_zero (by rfl) (fun g h => by omega)]
-  generalize (F.coeff 0).coeff 0 = c
-  revert c
-  decide
-
-lemma CT2_one : CT Γ (ZMod 2) (1 : Ex Γ (ZMod 2)) = 1 := by
-  show ((1 : Ex Γ (ZMod 2)).coeff 0).coeff 0 = 1
-  simp
-
-set_option maxRecDepth 100000 in
-lemma Q_unit2_gen (g1 : Γ) (hg : 0 < -g1) :
-    ∃ Qi : Ex Γ (ZMod 2), QQ (xx Γ (ZMod 2)) (yy Γ (ZMod 2) g1) * Qi = 1 := by
-  have hxS : xx Γ (ZMod 2) ∈ S0 Γ (HahnSeries ℤ (ZMod 2)) := C_mem_S0 _
-  have hyiS : yyi Γ (ZMod 2) g1 ∈ S0 Γ (HahnSeries ℤ (ZMod 2)) :=
-    single_mem_S0 _ hg.le (1 : HahnSeries ℤ (ZMod 2))
-  have ry := yy_mul_yyi (K := ZMod 2) g1
-  have hC1 : (HahnSeries.C (1 : HahnSeries ℤ (ZMod 2)) : Ex Γ (ZMod 2)) = 1 := map_one _
-  have hQu : IsUnit (QQ (xx Γ (ZMod 2)) (yy Γ (ZMod 2) g1) * yyi Γ (ZMod 2) g1 ^ 2) := by
-    refine unit_of_lead _ 1 1 (mul_one 1)
-      (yyi Γ (ZMod 2) g1 * (xx Γ (ZMod 2) + yyi Γ (ZMod 2) g1)) ?_ ?_
-    · rw [QQ, hC1]
-      linear_combination (xx Γ (ZMod 2) * yyi Γ (ZMod 2) g1 + yy Γ (ZMod 2) g1 * yyi Γ (ZMod 2) g1 + 1) * ry
-    · rw [hC1, one_mul, yyi]
-      exact pos_single_mul _ hg _ ((S0 Γ (HahnSeries ℤ (ZMod 2))).add_mem hxS hyiS)
-  exact (isUnit_of_mul_isUnit_left hQu).exists_right_inv
-
-set_option maxRecDepth 100000 in
-theorem L_mod2 (hΓ : ∀ g : Γ, g + g = 0 → g = 0) (ψ : Γ →+ ℤ) (g1 : Γ) (h1 : ψ g1 = 1) (hg : 0 < -g1)
-    (Ei : Ex Γ (ZMod 2))
-    (hE : Frho (xx Γ (ZMod 2)) (yy Γ (ZMod 2) g1) * Fsig (xx Γ (ZMod 2)) (yy Γ (ZMod 2) g1) * Ei = 1) (m : ℕ) :
-    CT Γ (ZMod 2) ((NN (xx Γ (ZMod 2)) (yy Γ (ZMod 2) g1) * xxi Γ (ZMod 2) * yyi Γ (ZMod 2) g1) ^ m
-      * (num (xx Γ (ZMod 2)) (yy Γ (ZMod 2) g1) * Ei)) = 1 :=
-  L_mod2_gen isDer_thx (isDer_thy ψ) two_Ex2 (CT Γ (ZMod 2)) CT_thx (CT_thy ψ) (CT2_sq hΓ) CT2_one
-    _ _ _ _ Ei xx_mul_xxi (yy_mul_yyi _) thx_xx (thx_yy _) (thy_xx ψ) (thy_yy ψ _ h1) (Q_unit2_gen g1 hg) hE m
 
 end Inst2Mod2
 
@@ -1357,46 +886,9 @@ lemma CT_rho (φ : K →+* K') (f : Ex Γ K) : CT Γ K' (rho φ f) = φ (CT Γ K
   show ((rho φ f).coeff 0).coeff 0 = φ ((f.coeff 0).coeff 0)
   rw [rho, mapR_coeff, mapR_coeff]
 
-set_option maxRecDepth 100000 in
-/-- The formula, together with the reduction of `L0` along `φ`. -/
-theorem formula_red (φ : K →+* K') (g1 : Γ) (ψ : Γ →+ ℤ) (h1 : ψ g1 = 1) (Ei : Ex Γ K)
-    (hE : Frho (xx Γ K) (yy Γ K g1) * Fsig (xx Γ K) (yy Γ K g1) * Ei = 1) (m : ℕ) :
-    ∃ L0 L1 : K, (4 : K) * (WW (m + 1) : K) = 4 * ((m : K) + 1) * (-(cc (m + 1) : K) * L0 + 20 * (cc m : K) * L1)
-      ∧ φ L0 = CT Γ K' ((NN (xx Γ K') (yy Γ K' g1) * xxi Γ K' * yyi Γ K' g1) ^ m
-          * (num (xx Γ K') (yy Γ K' g1) * rho φ Ei))
-      ∧ Frho (xx Γ K') (yy Γ K' g1) * Fsig (xx Γ K') (yy Γ K' g1) * rho φ Ei = 1 := by
-  refine ⟨_, _, formula ψ g1 h1 Ei hE m, ?_, ?_⟩
-  · rw [← CT_rho]
-    congr 1
-    rw [map_mul (rho φ (Γ := Γ)), map_pow (rho φ (Γ := Γ)), map_mul (rho φ (Γ := Γ)), map_mul (rho φ (Γ := Γ)),
-      map_mul (rho φ (Γ := Γ)), NN_map, num_map, rho_xx, rho_yy, rho_xxi, rho_yyi]
-  · have h := congrArg (rho φ (Γ := Γ)) hE
-    have eF := Frho_map (rho φ (Γ := Γ)) (xx Γ K) (yy Γ K g1)
-    have eS := Fsig_map (rho φ (Γ := Γ)) (xx Γ K) (yy Γ K g1)
-    rw [rho_xx, rho_yy] at eF eS
-    rw [map_mul (rho φ (Γ := Γ)), map_mul (rho φ (Γ := Γ)), map_one (rho φ (Γ := Γ))] at h
-    calc Frho (xx Γ K') (yy Γ K' g1) * Fsig (xx Γ K') (yy Γ K' g1) * rho φ Ei
-        = rho φ (Frho (xx Γ K) (yy Γ K g1)) * rho φ (Fsig (xx Γ K) (yy Γ K g1)) * rho φ Ei := by
-          rw [← eF, ← eS]
-      _ = 1 := h
-
 end Reduction
 
 section FormulaTwo
-
-set_option maxRecDepth 100000 in
-/-- Instance 2 with the parity of `L0`. -/
-theorem formula_ex2 (M : ℕ) (hM : M ≠ 0) (m : ℕ) :
-    ∃ L0 L1 : ZMod (2 ^ M), (4 : ZMod (2 ^ M)) * (WW (m + 1) : ZMod (2 ^ M))
-        = 4 * ((m : ZMod (2 ^ M)) + 1) * (-(cc (m + 1) : ZMod (2 ^ M)) * L0 + 20 * (cc m : ZMod (2 ^ M)) * L1)
-      ∧ ZMod.castHom (dvd_pow_self 2 hM) (ZMod 2) L0 = 1 := by
-  obtain ⟨Ei, hE⟩ := unit_inst2 M
-  obtain ⟨L0, L1, F, hL, hE2⟩ := formula_red (ZMod.castHom (dvd_pow_self 2 hM) (ZMod 2)) (OrderDual.toDual 1) phiD
-    phiD_one Ei hE m
-  have hg : (0 : ℤᵒᵈ) < -OrderDual.toDual 1 := by
-    show OrderDual.toDual (0 : ℤ) < OrderDual.toDual (-1 : ℤ)
-    exact OrderDual.toDual_lt_toDual.2 (by norm_num)
-  exact ⟨L0, L1, F, hL.trans (L_mod2 hΓD phiD (OrderDual.toDual 1) phiD_one hg _ hE2 m)⟩
 
 end FormulaTwo
 
@@ -1404,203 +896,9 @@ section Part2
 
 open OMA.S_oeis_a329478 Polynomial
 
-lemma ds_rec (k : ℕ) (hk : 0 < k) : (Nat.digits 2 k).sum = k % 2 + (Nat.digits 2 (k / 2)).sum := by
-  rw [Nat.digits_def' (by norm_num) hk, List.sum_cons]
-
-lemma ds_two_mul (k : ℕ) : (Nat.digits 2 (2 * k)).sum = (Nat.digits 2 k).sum := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · simp
-  rw [ds_rec (2 * k) (by omega), show 2 * k % 2 = 0 by omega, show 2 * k / 2 = k by omega, zero_add]
-
-lemma ds_pos (k : ℕ) (hk : 0 < k) : 1 ≤ (Nat.digits 2 k).sum := by
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-    rw [ds_rec k hk]
-    by_cases h : k % 2 = 1
-    · omega
-    · have := ih (k / 2) (by omega) (by omega)
-      omega
-
-lemma ds_one_iff (k : ℕ) (hk : 0 < k) : (Nat.digits 2 k).sum = 1 ↔ ∃ i : ℕ, k = 2 ^ i := by
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-    rw [ds_rec k hk]
-    rcases Nat.even_or_odd' k with ⟨j, rfl | rfl⟩
-    · have hj : 0 < j := by omega
-      rw [show 2 * j % 2 = 0 by omega, show 2 * j / 2 = j by omega, zero_add, ih j (by omega) hj]
-      constructor
-      · rintro ⟨i, rfl⟩
-        exact ⟨i + 1, by ring⟩
-      · rintro ⟨i, hi⟩
-        cases i with
-        | zero => (simp at hi) <;> omega
-        | succ i => exact ⟨i, by rw [pow_succ] at hi; omega⟩
-    · rw [show (2 * j + 1) % 2 = 1 by omega, show (2 * j + 1) / 2 = j by omega]
-      rcases Nat.eq_zero_or_pos j with rfl | hj
-      · simp only [Nat.digits_zero, List.sum_nil, add_zero]
-        exact ⟨fun _ => ⟨0, by norm_num⟩, fun _ => by simp⟩
-      · have := ds_pos j hj
-        constructor
-        · intro h; omega
-        · rintro ⟨i, hi⟩
-          exfalso
-          cases i with
-          | zero => (simp at hi) <;> omega
-          | succ i => rw [pow_succ] at hi; omega
-
-lemma v2_cb (k : ℕ) : padicValNat 2 k.centralBinom = (Nat.digits 2 k).sum := by
-  have h := sub_one_mul_padicValNat_choose_eq_sub_sum_digits (p := 2) (k := k) (n := 2 * k) (by omega)
-  rw [show 2 * k - k = k by omega, ds_two_mul, ← Nat.centralBinom_eq_two_mul_choose] at h
-  rw [show (2 - 1 : ℕ) = 1 from rfl, one_mul] at h
-  omega
-
-open Classical in
-lemma cb_mod4 (k : ℕ) (hk : 0 < k) :
-    (k.centralBinom : ZMod 4) = if (∃ i : ℕ, k = 2 ^ i) then 2 else 0 := by
-  have hv := v2_cb k
-  have hne := Nat.centralBinom_ne_zero k
-  have hpos := ds_pos k hk
-  split_ifs with hP
-  · have h1 := (ds_one_iff k hk).2 hP
-    have d2 : 2 ^ 1 ∣ k.centralBinom := (padicValNat_dvd_iff_le hne).2 (by omega)
-    have d4 : ¬ 2 ^ 2 ∣ k.centralBinom := fun h => by
-      have := (padicValNat_dvd_iff_le hne).1 h
-      omega
-    have hm : k.centralBinom % 4 = 2 := by
-      norm_num at d2 d4
-      omega
-    rw [← ZMod.natCast_mod, hm]
-    rfl
-  · have h1 : (Nat.digits 2 k).sum ≠ 1 := fun h => hP ((ds_one_iff k hk).1 h)
-    have d4 : 2 ^ 2 ∣ k.centralBinom := (padicValNat_dvd_iff_le hne).2 (by omega)
-    exact (ZMod.natCast_eq_zero_iff _ 4).2 (by simpa using d4)
-
-open Classical in
-lemma t_mod4 (n : ℕ) (hn : 0 < n) :
-    ((t n : ℤ) : ZMod 4) = if (∃ j : ℕ, 1 ≤ j ∧ n = 2 ^ j) then 2 else 0 := by
-  have h4 : (4 : Polynomial (ZMod 4)) = 0 := by
-    rw [show (4 : Polynomial (ZMod 4)) = Polynomial.C 4 from (map_ofNat Polynomial.C 4).symm]
-    rw [show (4 : ZMod 4) = 0 from rfl, map_zero]
-  have hF : (Polynomial.X ^ 2 + 4 * Polynomial.X - 1 : Polynomial (ZMod 4))
-      = Polynomial.expand (ZMod 4) 2 (Polynomial.X + Polynomial.C (-1)) := by
-    rw [map_add, Polynomial.expand_X, Polynomial.expand_C, h4, zero_mul, add_zero, map_neg, map_one,
-      sub_eq_add_neg]
-  have e : ((t n : ℤ) : ZMod 4) = (Polynomial.expand (ZMod 4) 2 ((Polynomial.X + Polynomial.C (-1)) ^ n)).coeff n := by
-    rw [t, show (((((Polynomial.X ^ 2 + 4 * Polynomial.X - 1 : Polynomial ℤ) ^ n).coeff n : ℤ)) : ZMod 4)
-        = Int.castRingHom (ZMod 4) (((Polynomial.X ^ 2 + 4 * Polynomial.X - 1 : Polynomial ℤ) ^ n).coeff n) from rfl,
-      ← Polynomial.coeff_map, Polynomial.map_pow]
-    simp only [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X,
-      Polynomial.map_one, Polynomial.map_ofNat]
-    rw [hF, map_pow]
-  rw [e, Polynomial.coeff_expand (by norm_num)]
-  have hm1 : ∀ k : ℕ, ∀ c : ZMod 4, (c = 0 ∨ c = 2) → (-1 : ZMod 4) ^ k * c = c := by
-    intro k c hc
-    rcases neg_one_pow_eq_or (ZMod 4) k with h | h <;> rw [h] <;> rcases hc with rfl | rfl <;> decide
-  split_ifs with h2 hP hP
-  · obtain ⟨k, rfl⟩ := h2
-    rw [Polynomial.coeff_X_add_C_pow, show 2 * k / 2 = k by omega, ← Nat.centralBinom_eq_two_mul_choose,
-      cb_mod4 k (by omega), if_pos]
-    · exact hm1 _ _ (Or.inr rfl)
-    · obtain ⟨j, hj, hjk⟩ := hP
-      obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-      exact ⟨i, by rw [pow_succ] at hjk; omega⟩
-  · obtain ⟨k, rfl⟩ := h2
-    rw [Polynomial.coeff_X_add_C_pow, show 2 * k / 2 = k by omega, ← Nat.centralBinom_eq_two_mul_choose,
-      cb_mod4 k (by omega), if_neg]
-    · exact hm1 _ _ (Or.inl rfl)
-    · rintro ⟨i, rfl⟩
-      exact hP ⟨i + 1, by omega, by ring⟩
-  · exfalso
-    obtain ⟨j, hj, rfl⟩ := hP
-    exact h2 ⟨2 ^ (j - 1), by rw [← pow_succ']; congr 1; omega⟩
-  · rfl
-
-lemma odd_iff_zmod4 (z : ℤ) : Odd z ↔ ((z : ZMod 4) = 1 ∨ (z : ZMod 4) = 3) := by
-  have e : (z : ZMod 4) = ((z % 4 : ℤ) : ZMod 4) := by
-    have := ZMod.intCast_mod z 4
-    push_cast at this
-    exact this.symm
-  have h0 : 0 ≤ z % 4 := Int.emod_nonneg _ (by norm_num)
-  have h1 : z % 4 < 4 := Int.emod_lt_of_pos _ (by norm_num)
-  have h2 : z % 2 = z % 4 % 2 := (Int.emod_emod_of_dvd z (by norm_num : (2 : ℤ) ∣ 4)).symm
-  rw [e, Int.odd_iff, h2]
-  generalize z % 4 = r at h0 h1 ⊢
-  interval_cases r <;> decide
-
-lemma fin4 (a b z r s τ : ZMod 4) (hs : s = 1 ∨ s = -1) (hτ : τ = 0 ∨ τ = 2)
-    (h : (2 * a + 1) * (2 * z + s * τ * (2 * b + 1) - 20 * r) = 0) : (z = 1 ∨ z = 3) ↔ τ = 2 := by
-  revert h
-  revert a b z r
-  rcases hs with rfl | rfl <;> rcases hτ with rfl | rfl <;> decide
-
-open Classical in
-set_option maxRecDepth 100000 in
-theorem part2 : ∀ n : ℕ, 0 < n → ∀ z : ℤ, a n = z → (Odd z ↔ ∃ j : ℕ, 1 ≤ j ∧ n = 2 ^ j) := by
-  intro n hn z hz
-  have hW : WW n = 2 * n * z := by
-    have h : ((WW n : ℤ) : ℚ) / (2 * n) = z := hz
-    have hn' : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
-    field_simp at h
-    exact_mod_cast (by linarith : ((WW n : ℤ) : ℚ) = 2 * n * z)
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  obtain ⟨e, u, hu, hnu⟩ := Nat.exists_eq_two_pow_mul_odd (n := m + 1) (by omega)
-  haveI : NeZero (2 ^ (e + 4)) := ⟨by positivity⟩
-  obtain ⟨L0, L1, F, hL⟩ := formula_ex2 (e + 4) (by omega) m
-  obtain ⟨l0, hl0⟩ : ∃ l0 : ℤ, (l0 : ZMod (2 ^ (e + 4))) = L0 := ⟨_, ZMod.intCast_zmod_cast L0⟩
-  obtain ⟨l1, hl1⟩ : ∃ l1 : ℤ, (l1 : ZMod (2 ^ (e + 4))) = L1 := ⟨_, ZMod.intCast_zmod_cast L1⟩
-  have hD : ((4 * WW (m + 1) - 4 * ((m : ℤ) + 1) * (-cc (m + 1) * l0 + 20 * cc m * l1) : ℤ)
-      : ZMod (2 ^ (e + 4))) = 0 := by
-    push_cast
-    rw [hl0, hl1, F]
-    ring
-  have hdvd := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 hD
-  have hmu : ((m : ℤ) + 1) = 2 ^ e * (u : ℤ) := by exact_mod_cast hnu
-  have e1 : 4 * WW (m + 1) - 4 * ((m : ℤ) + 1) * (-cc (m + 1) * l0 + 20 * cc m * l1)
-      = 2 ^ e * 4 * ((u : ℤ) * (2 * z + cc (m + 1) * l0 - 20 * cc m * l1)) := by
-    rw [hW]
-    push_cast
-    rw [hmu]
-    ring
-  rw [e1] at hdvd
-  push_cast at hdvd
-  have key : (4 : ℤ) ∣ (u : ℤ) * (2 * z + cc (m + 1) * l0 - 20 * cc m * l1) := by
-    rw [show (2 : ℤ) ^ (e + 4) = 2 ^ e * 4 * 4 by ring] at hdvd
-    exact (mul_dvd_mul_iff_left (by positivity : (2 : ℤ) ^ e * 4 ≠ 0)).1 hdvd
-  have k4 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 4).2 (by exact_mod_cast key)
-  -- parity of l0
-  have hl0' : ((l0 - 1 : ℤ) : ZMod 2) = 0 := by
-    rw [← hl0, map_intCast] at hL
-    push_cast
-    rw [hL, sub_self]
-  obtain ⟨b, hb⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).1 hl0'
-  obtain ⟨a', rfl⟩ := hu
-  have hτ := t_mod4 (m + 1) (by omega)
-  have hτ' : ((t (m + 1) : ℤ) : ZMod 4) = 0 ∨ ((t (m + 1) : ℤ) : ZMod 4) = 2 := by
-    rw [hτ]; split_ifs <;> simp
-  have hl0e : l0 = 2 * b + 1 := by push_cast at hb; linarith
-  have k4' : (2 * (a' : ZMod 4) + 1) * (2 * (z : ZMod 4) + (-1 : ZMod 4) ^ (m + 1) * ((t (m + 1) : ℤ) : ZMod 4)
-      * (2 * (b : ZMod 4) + 1) - 20 * ((cc m : ℤ) : ZMod 4) * (l1 : ZMod 4)) = 0 := by
-    rw [← k4, hl0e]
-    simp only [cc, show tt (m + 1) = t (m + 1) from rfl]
-    push_cast
-    ring
-  have hf := fin4 (a' : ZMod 4) (b : ZMod 4) (z : ZMod 4) (((cc m : ℤ) : ZMod 4) * (l1 : ZMod 4))
-    ((-1 : ZMod 4) ^ (m + 1)) ((t (m + 1) : ℤ) : ZMod 4) (neg_one_pow_eq_or (ZMod 4) (m + 1)) hτ'
-    (by rw [← k4']; ring)
-  rw [odd_iff_zmod4, hf, hτ]
-  split_ifs with hP
-  · exact iff_of_true rfl hP
-  · exact iff_of_false (by decide) hP
-
-theorem part12 : (∀ n : ℕ, 0 < n → ∃ z : ℤ, a n = z) ∧
-    (∀ n : ℕ, 0 < n → ∀ z : ℤ, a n = z → (Odd z ↔ ∃ j : ℕ, 1 ≤ j ∧ n = 2 ^ j)) :=
-  ⟨part1, part2⟩
-
 end Part2
 
 end OMA.A329478
-
-
 
 /-! Teil 3, Baustein a: Binomial-Kongruenzen und die Trinom-Kongruenz (F4). -/
 
@@ -1752,7 +1050,6 @@ theorem trinom {R : Type*} [CommRing R] [CharP R p] (hp2 : p ≠ 2) (A B Cc : R)
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein b: `[x^j] N'^j = [x^j] r~^m` for `j ≤ p-1` (polynomials in `x` over `K[[z]]`). -/
 
 namespace OMA.T3
@@ -1842,7 +1139,6 @@ theorem coeff_Nx_pow (hp2 : p ≠ 2) (j : ℕ) (hj : j ≤ p - 1) :
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein c: the swap of the two variables of `R⟦X⟧⟦Y⟧` as a ring hom, and `cn`. -/
 
 namespace OMA.T3
@@ -1892,11 +1188,6 @@ lemma swap_CX : swap (C X : PowerSeries (PowerSeries R)) = X := by
   rw [coeff_swap]
   by_cases hi : i = 1 <;> by_cases hj : j = 0 <;> simp [hi, hj, coeff_C, coeff_X]
 
-lemma swap_CC (c : R) : swap (C (C c) : PowerSeries (PowerSeries R)) = C (C c) := by
-  ext i j
-  rw [coeff_swap]
-  by_cases hi : i = 0 <;> by_cases hj : j = 0 <;> simp [hi, hj, coeff_C]
-
 end Swap
 
 /-- The diagonal coefficient `[x^n z^n]` (outer index first). -/
@@ -1906,7 +1197,6 @@ lemma cn_swap {R : Type*} [CommRing R] (n : ℕ) (f : PowerSeries (PowerSeries R
   coeff_swap f n n
 
 end OMA.T3
-
 
 /-! Teil 3, Baustein d: homogenization of powers of a quadratic. -/
 
@@ -1948,7 +1238,6 @@ theorem homog_pow (q0 q1 q2 a b : A) (m : ℕ) :
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein e: KEY. In `B = K⟦z⟧⟦x⟧` (outer `x`), for a rational function `U/V` in `r`,
 `cn n (N'^n U(Y/N')/V(Y/N')) = cn n (r~^m U(Y)/V(Y))` for `n ≤ p-1`, with a boundary term at `n = p`. -/
 
@@ -1957,7 +1246,6 @@ namespace OMA.T3
 open PowerSeries
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 /-- Polynomials in `x` over `K⟦z⟧` as power series in `x`. -/
 noncomputable abbrev ex (p : ℕ) : Polynomial (PowerSeries (ZMod p)) →+* PowerSeries (PowerSeries (ZMod p)) :=
@@ -2044,7 +1332,6 @@ lemma cn_eval_div (U V : Polynomial (PowerSeries (ZMod p))) (f : PowerSeries (Po
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein f: the KEY theorem. -/
 
 namespace OMA.T3
@@ -2052,7 +1339,6 @@ namespace OMA.T3
 open PowerSeries
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 lemma termN (n k : ℕ) (hk : k ≤ n) (φ : (PowerSeries (ZMod p))) (Ni : (PowerSeries (PowerSeries (ZMod p)))) (hN : ex p (Nx p) * Ni = 1) :
     cn n (ex p (Nx p) ^ n * (C φ * (X * (C X * Ni)) ^ k))
@@ -2102,7 +1388,6 @@ theorem key (hp2 : p ≠ 2) (U V : Polynomial (PowerSeries (ZMod p))) (f : Power
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein g: the curve sigma, in `B = K⟦z⟧⟦x⟧` (outer `x`). -/
 
 namespace OMA.T3
@@ -2110,7 +1395,6 @@ namespace OMA.T3
 open PowerSeries
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 lemma zmod_ne_zero_of_lt (a : ℕ) (ha : 0 < a) (hap : a < p) : (a : ZMod p) ≠ 0 := by
   rw [Ne, ZMod.natCast_eq_zero_iff]
@@ -2156,7 +1440,6 @@ lemma IS_mul (h8 : (8 : ZMod p) ≠ 0) : (C (8 + 5 * X) + X * C X : (PowerSeries
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein h: the values of the curve sigma and of the constant piece. -/
 
 namespace OMA.T3
@@ -2164,7 +1447,6 @@ namespace OMA.T3
 open PowerSeries
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 lemma coeff_RI (n : ℕ) : coeff n (ex p (Rx p ^ ((p - 1) / 2)) * IS p)
     = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
@@ -2242,7 +1524,6 @@ lemma coeff_ciS_poly (h8 : (8 : ZMod p) ≠ 0) (h5 : (5 : ZMod p) ≠ 0) (Q : Po
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein i: values of the constant piece and of sigma at `n = p-1, p`. -/
 
 namespace OMA.T3
@@ -2250,7 +1531,6 @@ namespace OMA.T3
 open PowerSeries
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 lemma coeff_X_mul_pred {R : Type*} [CommRing R] (f : PowerSeries R) (n : ℕ) (hn : 0 < n) :
     coeff n (X * f) = coeff (n - 1) f := by
@@ -2375,7 +1655,6 @@ lemma sig_p (hp2 : p ≠ 2) (h8 : (8 : ZMod p) ≠ 0) (h5 : (5 : ZMod p) ≠ 0) 
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein j: the curve rho, setup. `A = K[t]`, `S = A[u]/(u² - t(6-t))`, `w = -t + u`.
 `E = 1/d~` with `d~ = 32 + 8tz + (t²-3t)z²` has coefficients `e_k = 4⁻¹ 8⁻¹^(k+1) im(w^(k+1))`. -/
 
@@ -2383,10 +1662,8 @@ namespace OMA.T3
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
-
 /-- `q = t(6-t)`. -/
 noncomputable abbrev qq (p : ℕ) : Polynomial (ZMod p) := Polynomial.X * (6 - Polynomial.X)
-
 
 /-- `w = -t + u`. -/
 noncomputable def wq (p : ℕ) : QuadraticAlgebra (Polynomial (ZMod p)) (qq p) 0 := ⟨-Polynomial.X, 1⟩
@@ -2395,9 +1672,6 @@ noncomputable def wq (p : ℕ) : QuadraticAlgebra (Polynomial (ZMod p)) (qq p) 0
 noncomputable def fv (p : ℕ) : QuadraticAlgebra (Polynomial (ZMod p)) (qq p) 0 := ⟨5, 1⟩
 
 lemma im_alg_mul (a : (Polynomial (ZMod p))) (s : (QuadraticAlgebra (Polynomial (ZMod p)) (qq p) 0)) : (algebraMap (Polynomial (ZMod p)) (QuadraticAlgebra (Polynomial (ZMod p)) (qq p) 0) a * s).im = a * s.im := by
-  simp [QuadraticAlgebra.algebraMap_eq]
-
-lemma re_alg_mul (a : (Polynomial (ZMod p))) (s : (QuadraticAlgebra (Polynomial (ZMod p)) (qq p) 0)) : (algebraMap (Polynomial (ZMod p)) (QuadraticAlgebra (Polynomial (ZMod p)) (qq p) 0) a * s).re = a * s.re := by
   simp [QuadraticAlgebra.algebraMap_eq]
 
 lemma wq_sq : wq p ^ 2 = -(algebraMap (Polynomial (ZMod p)) (QuadraticAlgebra (Polynomial (ZMod p)) (qq p) 0) (2 * (Polynomial.X : Polynomial (ZMod p))) * wq p) - algebraMap (Polynomial (ZMod p)) (QuadraticAlgebra (Polynomial (ZMod p)) (qq p) 0) (2 * (Polynomial.X : Polynomial (ZMod p)) ^ 2 - 6 * (Polynomial.X : Polynomial (ZMod p))) := by
@@ -2462,13 +1736,11 @@ lemma dT_mul_EE (h8 : (8 : ZMod p) ≠ 0) (h2 : (2 : ZMod p) ≠ 0) : dT p * EE 
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein k: `Φ_J = [z^J] (5-t) r~^m / d~` via the quadratic algebra. -/
 
 namespace OMA.T3
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 /-- `r~ = (1-t)² + 2t(t-3) z + t(t-4) z²` as a polynomial in `z` over `K[t]`. -/
 noncomputable def rT (p : ℕ) : Polynomial (Polynomial (ZMod p)) :=
@@ -2528,13 +1800,11 @@ lemma homog_F (hp2 : p ≠ 2) :
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein l: raw formulas for `Φ_(p-2)` and `Φ_(p-3)`. -/
 
 namespace OMA.T3
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 /-- `P = (5-t)(-2t(t-5)²)^m`. -/
 noncomputable def PP (p : ℕ) : Polynomial (ZMod p) :=
@@ -2615,7 +1885,6 @@ lemma Phi_pm3_raw (hp2 : p ≠ 2) (hp3 : p ≠ 3) (h8 : (8 : ZMod p) ≠ 0) (h2 
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein m: the values `[t^(p-1)] Φ_(p-2) = 0` and `[t^(p-2)] Φ_(p-3) = (-3)^m - 1`. -/
 
 namespace OMA.T3
@@ -2623,7 +1892,6 @@ namespace OMA.T3
 open Polynomial
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 lemma fv_succ (k : ℕ) : (fv p ^ (k + 1)).re = 5 * (fv p ^ k).re + qq p * (fv p ^ k).im ∧
     (fv p ^ (k + 1)).im = (fv p ^ k).re + 5 * (fv p ^ k).im := by
@@ -2717,7 +1985,6 @@ lemma R_p (hp2 : p ≠ 2) (h8 : (8 : ZMod p) ≠ 0) (h2 : (2 : ZMod p) ≠ 0) : 
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein n: `[t^(p-2)] Φ_(p-3) = (-3)^m - 1`. -/
 
 namespace OMA.T3
@@ -2725,7 +1992,6 @@ namespace OMA.T3
 open Polynomial
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 /-- `[t^(p-1)] (t-3)^(p-1) G = Σ_{j<p} 3^j G_j`. -/
 lemma tev (G : (Polynomial (ZMod p))) : ((X - C 3) ^ (p - 1) * G).coeff (p - 1) = ∑ j ∈ Finset.range p, 3 ^ j * G.coeff j := by
@@ -2839,7 +2105,6 @@ lemma R_pm1 (hp2 : p ≠ 2) (hp3 : p ≠ 3) (h8 : (8 : ZMod p) ≠ 0) (h2 : (2 :
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein o: the rho term in `B = K⟦z⟧⟦x⟧` via `Ψ : K[t]⟦z⟧ → B`, `t ↦ x`. -/
 
 namespace OMA.T3
@@ -2847,7 +2112,6 @@ namespace OMA.T3
 open PowerSeries
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 /-- `Ψ : K[t]⟦z⟧ → K⟦z⟧⟦x⟧` with `t ↦ x`, `z ↦ z` (outer variable of the target is `x`). -/
 noncomputable def Psi (p : ℕ) : PowerSeries (Polynomial (ZMod p)) →+* PowerSeries (PowerSeries (ZMod p)) :=
@@ -2898,7 +2162,6 @@ lemma rho_cn (n : ℕ) (hn : 2 ≤ n) :
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein p: `16 Φ(r) = U16/V16` and the evaluation of `cn n (r~^m U16(Y)/V16(Y))` at `n = p-1, p`. -/
 
 namespace OMA.T3
@@ -2906,7 +2169,6 @@ namespace OMA.T3
 open PowerSeries
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 /-- `c + r`, `c = 8 + 5z`. -/
 noncomputable def Vs (p : ℕ) : Polynomial (PowerSeries (ZMod p)) := Polynomial.C (8 + 5 * X) + Polynomial.X
@@ -3004,7 +2266,6 @@ theorem D_p (hp2 : p ≠ 2) (h8 : (8 : ZMod p) ≠ 0) (h2 : (2 : ZMod p) ≠ 0) 
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein q: the series `f = U16/V16` in `r`, the boundary term, and KEY with the values. -/
 
 namespace OMA.T3
@@ -3012,7 +2273,6 @@ namespace OMA.T3
 open PowerSeries
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 lemma V16_coeff0 : (V16 p).coeff 0 = (8 + 5 * X) * 32 := by
   rw [Polynomial.coeff_zero_eq_eval_zero, V16, Vs, Vr]
@@ -3081,7 +2341,6 @@ theorem keyD (hp2 : p ≠ 2) (hp3 : p ≠ 3) (h8 : (8 : ZMod p) ≠ 0) (h2 : (2 
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein r: bridge from the constant term in `Ex ℤ K` (R1) to `cn` in `B = K⟦z⟧⟦x⟧`. -/
 
 namespace OMA.T3
@@ -3089,7 +2348,6 @@ namespace OMA.T3
 open PowerSeries OMA.A329478
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 /-- `Θ : K⟦x⟧⟦y⟧ → Ex ℤ K` (outer variable `y`, inner `x`). -/
 noncomputable def Th (p : ℕ) : PowerSeries (PowerSeries (ZMod p)) →+* Ex ℤ (ZMod p) :=
@@ -3187,7 +2445,6 @@ lemma CT_eq_cn (n : ℕ) (Inv : (PowerSeries (PowerSeries (ZMod p)))) :
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein s: `16 · num/(Frho Fsig)` after the substitution is `U16(Y/N')/V16(Y/N')`;
 values of `16 L(p-1)` and `16 L(p)` for the constant terms of R1 over `ZMod p`. -/
 
@@ -3196,7 +2453,6 @@ namespace OMA.T3
 open PowerSeries OMA.A329478
 
 variable {p : ℕ} [hp : Fact p.Prime]
-
 
 lemma idS : Frho (X : (PowerSeries (PowerSeries (ZMod p)))) ((1 + X) * C X) * Fsig (X : (PowerSeries (PowerSeries (ZMod p)))) ((1 + X) * C X)
     = (1 + X) ^ 3 * ((8 + 5 * C X) * ex p (Nx p) + X * C X)
@@ -3276,7 +2532,6 @@ theorem L_values (hp2 : p ≠ 2) (hp3 : p ≠ 3) (h8 : (8 : ZMod p) ≠ 0) (h2 :
   exact ⟨k1, k2⟩
 
 end OMA.T3
-
 
 /-! Teil 3, Baustein t: reduction mod `p²`, `t(p)`, `t(p-1)`, Legendre symbols, and the theorem H1. -/
 
@@ -3488,7 +2743,6 @@ end Final2
 
 end OMA.T3
 
-
 /-! Teil 3, Baustein u: the theorem H1 for all primes. -/
 
 namespace OMA.T3
@@ -3550,6 +2804,5 @@ theorem H1 : ∀ p : ℕ, p.Prime → ∀ z : ℤ, a p = z →
     ring
 
 end OMA.T3
-
 
 theorem OMA.solution : OMA.R_oeis_a329478_R1.H1 := OMA.T3.H1

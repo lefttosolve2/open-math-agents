@@ -18,11 +18,6 @@ def cone := {x : V | ∀ i, 0 ≤ L x i}
 def slice := L ⁻¹' stdSimplex ℝ I
 noncomputable def theta (x : V) := ∑ i, L x i
 
-theorem compact_convex (essential : LinearMap.ker L = ⊥) :
-    IsCompact (slice L) ∧ Convex ℝ (slice L) :=
-  ⟨(LinearMap.isClosedEmbedding_of_injective essential).isCompact_preimage (isCompact_stdSimplex ℝ I),
-    (convex_stdSimplex ℝ I).linear_preimage L⟩
-
 theorem theta_pos (essential : LinearMap.ker L = ⊥) {x : V} (hx : x ∈ cone L) (ne : x≠0) :
     0 < theta L x := by
   have nn := Finset.sum_nonneg (s := Finset.univ) (fun i _ => hx i)
@@ -47,44 +42,6 @@ theorem normalize (essential : LinearMap.ker L = ⊥) {x : V} (hx : x ∈ cone L
     simp only [map_smul,Pi.smul_apply,smul_eq_mul,← Finset.mul_sum] at sum'
     exact (eq_inv_of_mul_eq_one_left sum')
 
-private theorem plane_span {x y : V} (ind : LinearIndependent ℝ ![x,y])
-    (f : Module.Dual ℝ V) (nz : f≠0) (hx : f x=0) (hy : f y=0) :
-    Submodule.span ℝ (Set.range ![x,y]) = f.ker := by
-  apply Submodule.eq_of_le_of_finrank_le
-  · apply Submodule.span_le.mpr
-    rintro _ ⟨i,rfl⟩
-    fin_cases i
-    · exact hx
-    · exact hy
-  · have rank := Module.Dual.finrank_ker_add_one_of_ne_zero (f := f) nz
-    have three : Module.finrank ℝ V = 3 := by simp [V]
-    rw [finrank_span_eq_card ind]
-    simp only [Fintype.card_fin]
-    omega
-
-/-- A signed arrangement plane meeting the interior of a segment on a
-supporting plane agrees with that support. -/
-theorem side_support {x y : V} (hx : x ∈ slice L) (hy : y ∈ slice L) (distinct : x ≠ y)
-    (f : Module.Dual ℝ V) (hf : f ≠ 0) (fx : f x=0) (fy : f y=0)
-    (g : Module.Dual ℝ V) (hg : g≠0) (gx : 0≤g x) (gy : 0≤g y)
-    (a b : ℝ) (ha : 0<a) (hb : 0<b) (_hab : a+b=1)
-    (hit : g (a • x + b • y)=0) : g.ker = f.ker := by
-  have sx := hx.2
-  have sy := hy.2
-  have x0 : x≠0 := by intro eq; subst x; simp at sx
-  have ind := (LinearIndependent.pair_iff' (K := ℝ) (y := y) x0).mpr (by
-    intro c eq
-    have sz := congrArg (theta L) eq
-    change (∑ i, L (c • x) i) = ∑ i, L y i at sz
-    simp only [map_smul,Pi.smul_apply,smul_eq_mul,← Finset.mul_sum,sx,sy,mul_one] at sz
-    exact distinct (by simpa [sz] using eq))
-  simp only [map_add,map_smul,smul_eq_mul] at hit
-  have van : g x=0 ∧ g y=0 := by
-    have h₁ := mul_nonneg ha.le gx
-    have h₂ := mul_nonneg hb.le gy
-    exact ⟨(mul_eq_zero.mp (show a*g x=0 by linarith)).resolve_left ha.ne',
-      (mul_eq_zero.mp (show b*g y=0 by linarith)).resolve_left hb.ne'⟩
-  exact (plane_span ind g hg van.1 van.2).symm.trans (plane_span ind f hf fx fy)
 end ChamberSlice
 end
 
@@ -147,18 +104,6 @@ end
 
 section
 variable [Fintype I] [Nonempty I]
-theorem radial_connected {S : Set V} (cv : Convex ℝ S) (nz : 0 ∉ S)
-    (hom : ∀ x ∈ S, ∀ a : ℝ, 0<a → a • x ∈ S) : IsPreconnected (sph S) := by
-  have image : unit '' S = sph S := by
-    ext y
-    constructor
-    · rintro ⟨x,hx,rfl⟩; exact unit_mem hom hx (fun e => nz (e ▸ hx))
-    · intro h; exact ⟨y,h.1,by simp [unit,h.2]⟩
-  rw [← image]
-  apply cv.isPreconnected.image
-  have cont : Continuous radius := continuous_norm.comp (PiLp.continuous_toLp 2 _)
-  exact (cont.continuousOn.inv₀ (fun x hx => (rad_pos (fun e => nz (e ▸ hx))).ne')).smul continuous_id.continuousOn
-
 end
 
 variable (L : V →ₗ[ℝ] (I → ℝ)) (g : Normal)
@@ -203,20 +148,6 @@ end
 
 section
 variable [Nonempty I]
-theorem pieces_connected : IsPreconnected (sph (strict L)) ∧ IsPreconnected (sph (cut L g)) ∧
-    ∀ b, IsPreconnected (sph (side L g b)) := by
-  refine ⟨radial_connected (convex_strict L) (strict_nz L) (strict_hom L),?_,?_⟩
-  · apply radial_connected ((convex_strict L).inter (g.ker.convex)) (fun h => strict_nz L h.1)
-    intro x hx a ha
-    exact ⟨strict_hom L _ hx.1 _ ha,by change g (a • x)=0; simp [show g x = 0 from hx.2]⟩
-  · intro b; cases b
-    · apply radial_connected ((convex_strict L).inter ((convex_Iio (0:ℝ)).linear_preimage g)) (fun h => strict_nz L h.1)
-      intro x hx a ha
-      exact ⟨strict_hom L _ hx.1 _ ha,by change g (a • x)<0; simpa using mul_neg_of_pos_of_neg ha hx.2⟩
-    · apply radial_connected ((convex_strict L).inter ((convex_Ioi (0:ℝ)).linear_preimage g)) (fun h => strict_nz L h.1)
-      intro x hx a ha
-      exact ⟨strict_hom L _ hx.1 _ ha,by change 0<g (a • x); simpa using mul_pos ha hx.2⟩
-
 end
 
 section
@@ -260,19 +191,6 @@ theorem split_iff (ng : g≠0) : (sph (cut L g)).Nonempty ↔
 
 end
 
-theorem one_side {T : Set V} (ht : IsPreconnected T)
-    (sub : T ⊆ sph (strict L) \ sph (cut L g)) :
-    T ⊆ sph (side L g false) ∨ T ⊆ sph (side L g true) := by
-  have alt : T ⊆ {x | g x<0} ∪ {x | 0<g x} := by
-    intro x hx
-    have h := sub hx
-    exact lt_or_gt_of_ne (fun eq => h.2 ⟨⟨h.1.1,eq⟩,h.1.2⟩)
-  have c := g.continuous_of_finiteDimensional
-  rcases IsPreconnected.subset_or_subset (isOpen_lt c continuous_const) (isOpen_lt continuous_const c)
-    (Set.disjoint_left.mpr (fun {x} hx hy => (not_lt_of_gt (show g x<0 from hx)) (show 0<g x from hy))) alt ht with neg|pos
-  · exact Or.inl (fun x hx => ⟨⟨(sub hx).1.1,neg hx⟩,(sub hx).1.2⟩)
-  · exact Or.inr (fun x hx => ⟨⟨(sub hx).1.1,pos hx⟩,(sub hx).1.2⟩)
-
 end SphereSplit
 end
 
@@ -293,21 +211,6 @@ theorem alternatives (L : V →ₗ[ℝ] (I → ℝ)) (g : Normal) (ng : g≠0)
   · exact Or.inl ⟨x,⟨hx.1,hn⟩,hx.2⟩
   · exact Or.inl (((split_iff L g ng).mp ⟨x,⟨hx.1,hz⟩,hx.2⟩).1)
   · exact Or.inr ⟨x,⟨hx.1,hp⟩,hx.2⟩
-
-theorem unchanged (L : V →ₗ[ℝ] (I → ℝ)) (g : Normal)
-    (miss : ¬ (sph (cut L g)).Nonempty) :
-    ∃ b, sph (side L g b) = sph (strict L) ∧ sph (side L g (!b)) = ∅ := by
-  have sub : sph (strict L) ⊆ sph (strict L) \ sph (cut L g) :=
-    fun x hx => ⟨hx,fun h => miss ⟨x,h⟩⟩
-  rcases one_side L g (pieces_connected L g).1 sub with neg|pos
-  · refine ⟨false,Set.Subset.antisymm (fun x h => ⟨h.1.1,h.2⟩) neg,?_⟩
-    apply Set.eq_empty_iff_forall_notMem.mpr
-    intro x hx
-    exact (not_lt_of_gt (show g x<0 from (neg ⟨hx.1.1,hx.2⟩).1.2)) hx.1.2
-  · refine ⟨true,Set.Subset.antisymm (fun x h => ⟨h.1.1,h.2⟩) pos,?_⟩
-    apply Set.eq_empty_iff_forall_notMem.mpr
-    intro x hx
-    exact (not_lt_of_gt (show 0<g x from (pos ⟨hx.1.1,hx.2⟩).1.2)) hx.1.2
 
 noncomputable def faces (old : I → Normal) : Finset (I → Bool) := by
   classical exact univ.filter (fun s => (sph (strict (signed old s))).Nonempty)
@@ -400,71 +303,10 @@ end
 
 section
 variable [Fintype I] [Nonempty I]
-def normalizedCut (L : V →ₗ[ℝ] (I → ℝ)) (g : Normal) :=
-  {v ∈ cut L g | height L v = 1}
-
 end
 
 section
 variable [Fintype I] [Nonempty I]
-theorem cut_interval (L : V →ₗ[ℝ] (I → ℝ)) (essential : L.ker=⊥) (g : Normal) (ng : g≠0)
-    (hit : (sph (cut L g)).Nonempty) :
-    ∃ (x u : V) (l r : ℝ), u≠0 ∧ l<0 ∧ 0<r ∧
-      Function.Injective (fun t : ℝ => x+t • u) ∧
-      normalizedCut L g = (fun t : ℝ => x+t • u) '' Ioo l r := by
-  classical
-  obtain ⟨v,⟨hv,hgv⟩,_⟩ := hit
-  have nv : v≠0 := fun e => strict_nz L (e ▸ hv)
-  obtain ⟨a,⟨ha,hs⟩,_⟩ := normalize L essential (fun i => (hv i).le) nv
-  let x := a • v
-  have hx : x∈strict L := strict_hom L v hv _ ha
-  have gx : g x=0 := by simp [x,hgv]
-  have θx : height L x=1 := (height_apply L x).trans hs.2
-  let f := (height L).comp g.ker.subtype
-  have nz : f≠0 := by
-    intro e
-    have h := DFunLike.congr_fun e (⟨x,gx⟩ : g.ker)
-    change height L x = 0 at h
-    linarith
-  have rankG := Module.Dual.finrank_ker_add_one_of_ne_zero (f := g) ng
-  have rankF := Module.Dual.finrank_ker_add_one_of_ne_zero (f := f) nz
-  have three : Module.finrank ℝ V=3 := by simp [V]
-  have one : Module.finrank ℝ f.ker=1 := by omega
-  have : Nontrivial f.ker := Module.nontrivial_of_finrank_pos (by omega : 0<Module.finrank ℝ f.ker)
-  obtain ⟨w,hw⟩ := exists_ne (0 : f.ker)
-  let u : V := w.val.val
-  have nu : u≠0 := fun z => hw (Subtype.ext (Subtype.ext z))
-  have gu : g u=0 := w.val.property
-  have θu : height L u=0 := w.property
-  have sum0 := (height_apply L u).symm.trans θu
-  have notZero : L u ≠ 0 := fun e => nu ((LinearMap.ker_eq_bot.mp essential) (e.trans L.map_zero.symm))
-  have mixed (B : I → ℝ) (z : ∑ i,B i=0) (ne : B≠0) : ∃ i, B i<0 := by
-    by_contra! nn
-    exact ne (funext (fun i => (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => nn j)).mp z i (Finset.mem_univ _)))
-  have neg := mixed _ sum0 notZero
-  obtain ⟨i,hi⟩ := mixed (-(L u)) (by simpa using congrArg Neg.neg sum0) (neg_ne_zero.mpr notZero)
-  have plus : ∃ i, 0<L u i := ⟨i,by simpa using hi⟩
-  obtain ⟨l,r,hl,hr,test⟩ := bounds (L x) (L u) hx plus neg
-  refine ⟨x,u,l,r,nu,hl,hr,?_,?_⟩
-  · intro s t eq
-    have e : (s-t) • u=0 := by rw [sub_smul,sub_eq_zero.mpr (add_left_cancel eq)]
-    exact sub_eq_zero.mp ((smul_eq_zero.mp e).resolve_right nu)
-  · ext y
-    constructor
-    · rintro ⟨⟨hy,gy⟩,θy⟩
-      let d : g.ker := ⟨y-x,by simp [gy,gx]⟩
-      let z : f.ker := ⟨d,by change height L (y-x)=0; simp [θy,θx]⟩
-      obtain ⟨t,eq⟩ := (finrank_eq_one_iff_of_nonzero' w hw).mp one z
-      have diff : t • u = y-x := congrArg (fun z : f.ker => z.val.val) eq
-      have rep : x+t • u=y := by rw [diff]; abel
-      refine ⟨t,(test t).mp ?_,rep⟩
-      intro j; have h := hy j
-      rw [← rep] at h
-      simpa using h
-    · rintro ⟨t,mem,rfl⟩
-      refine ⟨⟨?_,by simp [gx,gu]⟩,by simp [θx,θu]⟩
-      intro j; simpa using (test t).mpr mem j
-
 end
 
 end SphereSplit
@@ -518,51 +360,10 @@ theorem arc_iff (old : I → Normal) (g : Normal) (s : I → Bool) (x : V) :
 
 section
 variable [Fintype I] [Nonempty I]
-theorem component (old : I → Normal) (g : Normal) {x : V} (hx : x ∈ punctured old g) :
-    connectedComponentIn (punctured old g) x = arc old g (word old x) := by
-  let T := connectedComponentIn (punctured old g) x
-  have sub := connectedComponentIn_subset (punctured old g) x
-  have pre := isPreconnected_connectedComponentIn (F := punctured old g) (x := x)
-  have mem := mem_connectedComponentIn hx
-  apply Subset.antisymm
-  · intro y hy; apply (arc_iff ..).mpr
-    refine ⟨sub hy,?_⟩
-    funext i
-    have ct := (old i).continuous_of_finiteDimensional
-    have alt : T ⊆ {z | old i z<0} ∪ {z | 0<old i z} := fun z hz =>
-      lt_or_gt_of_ne ((sub hz).2.2 i)
-    rcases IsPreconnected.subset_or_subset (isOpen_lt ct continuous_const) (isOpen_lt continuous_const ct)
-      (Set.disjoint_left.mpr (fun {z} hn hp => (not_lt_of_gt (show old i z<0 from hn)) hp)) alt pre with hn|hp
-    · simp [word,not_lt.mpr (show old i y<0 from hn hy).le,not_lt.mpr (show old i x<0 from hn mem).le]
-    · simp [word,(show 0<old i y from hp hy),(show 0<old i x from hp mem)]
-  · exact (pieces_connected (signed old (word old x)) g).2.1.subset_connectedComponentIn
-      ((arc_iff ..).mpr ⟨hx,rfl⟩) (fun y h => ((arc_iff ..).mp h).1)
-
 end
 
 section
 variable [Fintype I] [Nonempty I]
-theorem spherical_interval (L : V →ₗ[ℝ] (I → ℝ)) (essential : L.ker=⊥) (g : Normal) (ng : g≠0)
-    (hit : (sph (cut L g)).Nonempty) :
-    ∃ (x u : V) (l r : ℝ), l<0 ∧ 0<r ∧ u≠0 ∧
-      sph (cut L g) = (fun t : ℝ => unit (x+t • u)) '' Ioo l r := by
-  obtain ⟨x,u,l,r,nu,hl,hr,_,eq⟩ := cut_interval L essential g ng hit
-  refine ⟨x,u,l,r,hl,hr,nu,?_⟩
-  ext z; constructor
-  · rintro ⟨⟨hz,hg⟩,rad⟩
-    have nz : z≠0 := fun e => strict_nz L (e ▸ hz)
-    obtain ⟨a,⟨ha,hs⟩,_⟩ := normalize L essential (fun i => (hz i).le) nz
-    have v : a • z ∈ normalizedCut L g :=
-      ⟨⟨strict_hom L z hz a ha,by simp [hg]⟩,(height_apply L _).trans hs.2⟩
-    obtain ⟨t,ht,rep⟩ := eq ▸ v
-    change x+t • u = a • z at rep
-    exact ⟨t,ht,by change unit (x+t • u) = z; rw [rep,unit,rad_smul,rad,abs_of_pos ha,mul_one,smul_smul,inv_mul_cancel₀ ha.ne',one_smul]⟩
-  · rintro ⟨t,ht,rfl⟩
-    have h := eq.symm ▸ (show x+t • u ∈ (fun s : ℝ => x+s • u) '' Ioo l r from ⟨t,ht,rfl⟩)
-    apply unit_mem (S := cut L g) _ h.1 (fun e => strict_nz L (e ▸ h.1.1))
-    intro v hv a ha
-    exact ⟨strict_hom L v hv.1 a ha,by simp [hv.2]⟩
-
 end
 
 end SphereSplit
@@ -1050,10 +851,6 @@ theorem opposite_twice (s : I → Bool) : oppositeWord (oppositeWord s)=s := by
 
 section
 variable [Nonempty I]
-theorem opposite_free (s : I → Bool) : oppositeWord s≠s := by
-  intro eq; have h := congrFun eq (Classical.arbitrary I)
-  simp [oppositeWord] at h
-
 end
 
 section
@@ -1088,21 +885,7 @@ end
 
 section
 variable [Fintype I] [Nonempty I]
-def representative (anchor : I) (s : I → Bool) := if s anchor then s else oppositeWord s
-
 end
-
-theorem same_orbit (anchor : I) (s t : I → Bool) :
-    representative anchor s=representative anchor t ↔ s=t ∨ s=oppositeWord t := by
-  constructor
-  · cases a : s anchor <;> cases b : t anchor <;> simp [representative,a,b] <;>
-      intro h <;> first | exact Or.inl h | exact Or.inr h |
-        simpa [opposite_twice] using congrArg oppositeWord h | 
-        exact Or.inl (by simpa [opposite_twice] using congrArg oppositeWord h) |
-        exact Or.inr (by simpa [opposite_twice] using congrArg oppositeWord h)
-  · rintro (rfl|rfl)
-    · rfl
-    · cases e:t anchor <;> simp [representative,opposite_twice,oppositeWord,e]
 
 end
 end SphereSplit
@@ -1343,14 +1126,6 @@ theorem word_iff_cell {i : C.Slot L} {s t : ℝ} (cs : C.cell L i s)
     have b := (C.side_test (s:=s) (t:=t) _ ne (regS (nroot ne)) (fun e => regular (e.symm ▸ nroot ne))).mpr q
     simpa [word] using b
 
-theorem labels_injective : Function.Injective (C.label L) := by
-  intro i j eq
-  have t := C.sampled L j
-  have reg : C.sample L j∉C.roots L := by
-    intro z; obtain ⟨k,e⟩ := (C.root_range L).mpr z
-    exact SortedGaps.regular _ t k e.symm
-  exact SortedGaps.unique _ ((C.word_iff_cell L (C.sampled L i) reg).mp eq) t
-
 theorem slot_labels (anchor : I) (ha : L anchor=h) (nf : f≠0)
     (nz : ∀ i,L i≠0) (sep : ∀ i,f.ker≠(L i).ker) (s : I → Bool) :
     (∃ i,C.label L i=s) ↔ s∈crossed L f ∧ s anchor=true := by
@@ -1500,14 +1275,6 @@ theorem inverse (d : Lift n) : back (step d)=d ∧ step (back d)=d := by
   · refine Fin.lastCases ?_ (fun j => ?_) i <;> simp [step,back]
   · refine Fin.cases ?_ (fun j => ?_) i <;> simp [step,back]
 
-theorem commute (d : Lift n) : step (antipode d)=antipode (step d) ∧
-    back (antipode d)=antipode (back d) := by
-  obtain ⟨s,i⟩ := d
-  constructor
-  · refine Fin.lastCases ?_ (fun j => ?_) i <;> simp [step,antipode]
-  · refine Fin.cases ?_ (fun j => ?_) i <;> simp [back,antipode]
-
-/-- Within the projective carrier, straight continuation advances one slot. -/
 theorem slot_next (d : Lift n) : (step d).2.val = (d.2.val+1)%(n+1) := by
   obtain ⟨s,i⟩ := d
   refine Fin.lastCases ?_ (fun j => ?_) i
@@ -1528,11 +1295,6 @@ theorem lap (s : Bool) : step^[n+1] (s,(0:Fin (n+1))) = ((!s),0) := by
   simp [step]
 
 abbrev Dart (n : ℕ) := Bool × Lift n
-def reverse (d : Dart n) : Dart n := (!d.1,d.2)
-def nextD (d : Dart n) : Dart n := (d.1,if d.1 then step d.2 else back d.2)
-def prevD (d : Dart n) : Dart n := (d.1,if d.1 then back d.2 else step d.2)
-theorem reverse_next (d : Dart n) : reverse (nextD d)=prevD (reverse d) ∧ reverse (reverse d)=d := by
-  obtain ⟨b,x⟩ := d; cases b <;> simp [reverse,nextD,prevD]
 end GapCycle
 
 namespace SphereSplit.CarrierChart
@@ -1553,15 +1315,6 @@ theorem incident (d : Lift (C.roots L).card) : C.startRay L (step d)=C.endRay L 
 theorem antipodal_ends (d : Lift (C.roots L).card) :
     C.startRay L (antipode d)= -C.startRay L d ∧ C.endRay L (antipode d)= -C.endRay L d := by
   obtain ⟨s,i⟩ := d; cases s <;> simp [startRay,endRay,antipode,chooseSheet]
-
-def tailRay (d : Dart (C.roots L).card) :=
-  if d.1 then C.startRay L d.2 else C.endRay L d.2
-
-theorem incident_dart (d : Dart (C.roots L).card) :
-    C.tailRay L (nextD d)=C.tailRay L (reverse d) := by
-  obtain ⟨s,x⟩ := d; cases s
-  · simpa [tailRay,nextD,reverse,(inverse x).2] using (C.incident L (back x)).symm
-  · simpa [tailRay,nextD,reverse] using C.incident L x
 
 theorem endpoints_in_closure [Nonempty I] (anchor : I) (ha : L anchor=h) (nf : f≠0)
     (nz : ∀ i,L i≠0) (sep : ∀ i,f.ker≠(L i).ker) (i : C.Slot L) :
@@ -1718,23 +1471,6 @@ variable (T : Atlas S f)
 abbrev walls := wallList (S.erase f)
 abbrev Slots (T : Atlas S f) := T.chart.Slot (walls (S:=S) (f:=f))
 
-theorem physical_gap (hs : Simple S) (hf : f∈S) (s : Fin (S.erase f).card → Bool) :
-    s∈gaps S f ↔ ∃! i : T.Slots,
-      T.chart.label (wallList (S.erase f)) i=representative T.anchor s := by
-  let _ : Nonempty (Fin (S.erase f).card) := ⟨T.anchor⟩
-  let L := wallList (S.erase f)
-  have atI (i) := (((S.erase f).equivFin).symm i).property
-  have labels := T.chart.slot_labels L T.anchor rfl (hs.nz _ hf)
-    (fun i => hs.nz _ (mem_erase.mp (atI i)).2)
-    (fun i => hs.sep _ hf _ (mem_erase.mp (atI i)).2 (mem_erase.mp (atI i)).1.symm)
-  have mem : representative T.anchor s∈crossed L f ↔ s∈crossed L f := by
-    cases e : s T.anchor <;> simp [representative,e,crossed_opposite]
-  have pos : representative T.anchor s T.anchor=true := by cases e:s T.anchor <;> simp [representative,oppositeWord,e]
-  constructor
-  · intro z; obtain ⟨i,hi⟩ := (labels _).mpr ⟨mem.mpr z,pos⟩
-    exact ⟨i,hi,fun j hj => T.chart.labels_injective L (hj.trans hi.symm)⟩
-  · rintro ⟨i,hi,_⟩; exact mem.mp ((labels _).mp ⟨i,hi⟩).1
-
 theorem nonpencil (A : Finset Primal) (sA : Spanning A) (e : S=A.image dual) :
     (T.chart.roots (wallList (S.erase f))).Nonempty := by
   apply Finset.nonempty_iff_ne_empty.mpr
@@ -1750,16 +1486,6 @@ theorem nonpencil (A : Finset Primal) (sA : Spanning A) (e : S=A.image dual) :
     simpa [i,wallList] using all i
 
 end Atlas
-
-/-- Physical edge identities retain the owner even at a shared projective vertex. -/
-abbrev PhysicalEdge {S : Finset Normal} (T : ∀ f : S, Atlas S f.val) := (f : S) × (T f).Slots
-
-def edgeAt {S : Finset Normal} (T : ∀ f : S, Atlas S f.val) (f : S)
-    (i : (T f).Slots) : PhysicalEdge T := ⟨f,i⟩
-
-theorem edgeAt_owned {S : Finset Normal} (T : ∀ f : S, Atlas S f.val) (f : S) :
-    Function.Injective (edgeAt T f) ∧ ∀ i,(edgeAt T f i).1=f := by
-  exact ⟨fun _ _ e => (Sigma.mk.inj e).2 |> eq_of_heq,fun _ => rfl⟩
 
 end
 end SphereSplit
@@ -1793,40 +1519,9 @@ theorem proper_ends (nonpencil : (C.roots L).Nonempty) (d : Lift (C.roots L).car
   rw [← C.incident L d,C.sheet_vertex,C.sheet_vertex]
   cases e : (step d).1 <;> cases s : d.1 <;> simp [chooseSheet] at * <;> grind
 
-theorem hemisphere [Nonempty I] (anchor : I) (ha : L anchor=h) (nf : f≠0)
-    (nz : ∀ i,L i≠0) (sep : ∀ i,f.ker≠(L i).ker) (i : C.Slot L) :
-    ∀ x∈arc L f (C.label L i), 0<h x := by
-  rw [C.whole_gap L anchor ha nf nz sep]; rintro _ ⟨t,_,rfl⟩; exact C.positive t
-
 end CarrierChart
 
 variable {S : Finset Normal} (T : ∀ f : S,Atlas S f.val)
-def physicalDart (f : S) (d : Dart ((T f).chart.roots (wallList (S.erase f.val))).card) :
-    PhysicalEdge T := edgeAt T f d.2.2
-
-theorem physical_orbit (f : S) (x y : Lift ((T f).chart.roots (wallList (S.erase f.val))).card)
-    (a b : Bool) : physicalDart T f (a,x)=physicalDart T f (b,y) ↔ x=y ∨ x=antipode y := by
-  change edgeAt T f x.2=edgeAt T f y.2 ↔ _
-  constructor
-  · intro e
-    have eq := (edgeAt_owned T f).1 e
-    obtain ⟨s,i⟩ := x; obtain ⟨t,j⟩ := y
-    change i=j at eq; subst j
-    cases s <;> cases t <;> simp [antipode]
-  · rintro (rfl|rfl) <;> rfl
-
-/-- These are the slot injectivity and ownership fields used in SelectCarrier. -/
-theorem select_slots (f : S) :
-    let m := ((T f).chart.roots (wallList (S.erase f.val))).card+1
-    let sample : ZMod m → PhysicalEdge T := fun i => edgeAt T f ⟨i.val,ZMod.val_lt i⟩
-    Function.Injective sample ∧ ∀ i,(sample i).1=f := by
-  dsimp only
-  constructor
-  · intro i j e
-    have eq := (edgeAt_owned T f).1 e
-    exact ZMod.val_injective _ (congrArg Fin.val eq)
-  · intro i; rfl
-
 end
 end SphereSplit
 end
@@ -2067,32 +1762,6 @@ theorem pole_compare (t : ℝ) :
     volume v (-C.u) (C.line t) = volume v C.x C.u := by
   simp [CarrierChart.line,volume_eval]; ring
 
-theorem compare_slots (orient : 0<volume v C.x C.u) (i j : C.Slot L) :
-    0<volume v (C.vertex L i) (C.vertex L j) ↔ i<j := by
-  have nr (s : ℝ) : C.line s≠0 := fun z => one_ne_zero ((C.height s).symm.trans (by simp [z]))
-  have norm (x y : V) (nx : x≠0) (ny : y≠0) :
-      0<volume v (unit x) (unit y) ↔ 0<volume v x y := by
-    rw [unit,unit,volume_smul,mul_pos_iff_of_pos_left (mul_pos (inv_pos.mpr (rad_pos nx)) (inv_pos.mpr (rad_pos ny)))]
-  have pole : -unit C.u=unit (-C.u) := by simp [unit,radius]
-  refine Fin.cases ?_ (fun p => ?_) i <;> refine Fin.cases ?_ (fun q => ?_) j
-  · have z := volume_flip v (C.vertex L 0) (C.vertex L 0); simp; linarith
-  · rw [C.vertex_zero,C.vertex_succ,pole,norm _ _ (neg_ne_zero.mpr C.nu) (nr _),pole_compare]
-    simp [orient]
-  · rw [volume_flip,C.vertex_zero,C.vertex_succ,pole]
-    have pos := (norm _ _ (neg_ne_zero.mpr C.nu) (nr (C.root L p))).mpr
-      (show 0<volume v (-C.u) (C.line (C.root L p)) by rw [pole_compare]; exact orient)
-    simp [pos.not_gt]
-  · rw [C.vertex_succ,C.vertex_succ,norm _ _ (nr _) (nr _),raw_compare,mul_pos_iff_of_pos_right orient,sub_pos]
-    exact (C.root_mono L).lt_iff_lt.trans Fin.succ_lt_succ_iff.symm
-
-/-- False sheet precedes true sheet, then determinant orders each half. -/
-theorem comparator (orient : 0<volume v C.x C.u) (a b : Lift (C.roots L).card) :
-    ((a.1=false ∧ b.1=true) ∨ (a.1=b.1 ∧ 0<volume v (C.startRay L a) (C.startRay L b))) ↔
-      ((a.1=false ∧ b.1=true) ∨ (a.1=b.1 ∧ a.2<b.2)) := by
-  obtain ⟨s,i⟩ := a; obtain ⟨t,j⟩ := b
-  have nn (x y : V) : volume v (-x) (-y)=volume v x y := by simp [volume_eval] <;> ring
-  cases s <;> cases t <;> simp [C.sheet_vertex,CarrierChart.chooseSheet,nn,compare_slots C L orient]
-
 end
 end SphereSplit.Tangent
 end
@@ -2309,31 +1978,6 @@ namespace SphereSplit.Tangent.Star
 open ChamberSlice GapCycle Classical Set
 noncomputable section
 variable {S : Finset Normal} {v : V} (T : Star S v)
-
-/-- Choose the first half by anchor height, including just its initial pole. -/
-def firstHalf (w : V) := 0<walls S v T.anchor w ∨
-  (walls S v T.anchor w=0 ∧ 0<volume v w T.chart.x)
-
-theorem sheet_test (d : T.dirs) : T.firstHalf (T.ray d) ↔ d.1=false := by
-  let C := T.chart
-  let L := walls S v
-  let h := L T.anchor
-  have start0 : C.vertex L 0= -unit C.u := C.vertex_zero L
-  have p0 : 0<volume v (-unit C.u) C.x := by
-    have eq := volume_smul v C.u C.x (-(radius C.u)⁻¹) 1
-    simp only [one_smul,mul_one,neg_smul] at eq
-    rw [show -unit C.u= -((radius C.u)⁻¹ • C.u) from rfl,eq,volume_flip]
-    nlinarith [mul_pos (inv_pos.mpr (rad_pos C.nu)) T.positive]
-  have negvol (w : V) : volume v (-w) C.x= -volume v w C.x := by simp [volume_eval]; ring
-  obtain ⟨s,i⟩ := d
-  change (0<h (C.startRay L (s,i)) ∨ h (C.startRay L (s,i))=0 ∧ 0<volume v (C.startRay L (s,i)) C.x) ↔ _
-  rw [C.sheet_vertex L]
-  refine Fin.cases ?_ (fun j => ?_) i
-  · have hz : h (C.vertex L 0)=0 := by simp [start0,unit,show h C.u=0 from C.hu]
-    have pv : 0<volume v (C.vertex L 0) C.x := start0 ▸ p0
-    cases s <;> simp [CarrierChart.chooseSheet,hz,negvol,pv,pv.not_gt]
-  · have pos : 0<h (C.vertex L j.succ) := by rw [C.vertex_succ]; exact C.positive _
-    cases s <;> simp [CarrierChart.chooseSheet,pos,pos.ne',pos.not_gt]
 
 def label (d : T.dirs) (i : Idx S v) :=
   if d.1 then !(T.chart.label (walls S v) d.2 i) else T.chart.label (walls S v) d.2 i
@@ -3076,16 +2720,6 @@ theorem radial_slice (ker : L.ker=⊥) :
     obtain ⟨a,⟨pos,mem⟩,_⟩ := normalize L ker wk ne
     exact ⟨a • w,⟨mem,i,by simp [z]⟩,by rw [CarrierChart.unit_scale pos]; simp [unit,r]⟩
 
-theorem radial_injective : Set.InjOn unit (slice L) := by
-  intro x hx y hy eq
-  have ex := congrArg (height L) eq
-  have xh : height L x=1 := (height_apply L x).trans hx.2
-  have yh : height L y=1 := (height_apply L y).trans hy.2
-  simp [unit,xh,yh] at ex
-  have ne : y≠0 := fun e => one_ne_zero (yh.symm.trans (by simp [e]))
-  change (radius x)⁻¹ • x=(radius y)⁻¹ • y at eq
-  rw [ex] at eq; exact smul_right_injective _ (inv_ne_zero (rad_pos ne).ne') eq
-
 theorem data_exists {S : Finset Normal} (span : essential S) {s : Normal → Bool}
     (realized : (Face S s).Nonempty) : Nonempty (Data (coords S s)) := by
   obtain ⟨v,rv,pos⟩ := realized
@@ -3512,37 +3146,6 @@ theorem sector_ray {S : Finset Normal} (hs : Simple S) {s : Normal → Bool} {v 
   · rw [de,T.adjacent_iff hs hv d ((T.bijection hs hv).1 (Set.mem_univ j)),ray]; exact ends
   · have gv := (edge_weak cl).1; rw [ray]; simp [unit,preserves gv,hx.2]
 
-/-- The circuit's next physical side has precisely the germ selected by the
-determinant rule; the comparison holds at the wraparound as well. -/
-theorem follows_rotation {S : Finset Normal} (hs : Simple S) {s : Normal → Bool}
-    (B : Circuit S s) (i : Fin B.n) {f g : sides S s} {v : corners S s}
-    (prev : B.order i=.inl f) (here : B.order (advance i)=.inr v)
-    (next : B.order (advance (advance i))=.inl g) {x z y : V}
-    (hx : x∈sideEdge S s f.val) (hz : z∈sideEdge S s g.val) (hy : y∈Face S s)
-    (T : Star S v.val) :
-    ∃ incoming : T.dirs, T.ray incoming=unit (projection v.val x) ∧
-      T.ray (if 0<volume v.val x y then step incoming else back incoming)=unit (projection v.val z) := by
-  have fc := B.adj i; rw [prev,here] at fc
-  have gc := B.adj (advance i); rw [here,next] at gc
-  have cf : v.val∈closure (sideEdge S s f.val) := fc
-  have cg : v.val∈closure (sideEdge S s g.val) := gc
-  have diff : g.val≠f.val := by
-    intro e
-    have eq : g=f := Subtype.ext e
-    exact no_return B.len i (B.order.injective (next.trans ((congrArg Sum.inl eq).trans prev.symm)))
-  obtain ⟨mark,cl⟩ := Finset.mem_filter.mp v.property
-  have hv := ((closed_face ⟨y,hy⟩).mp cl).1
-  have hf := (Finset.mem_filter.mp f.property).1
-  have hg := (Finset.mem_filter.mp g.property).1
-  obtain ⟨j,ray,bb,zero⟩ := sector_ray hs T hv mark hg hz cg
-  obtain ⟨a,ar,_,_,unique,_⟩ := physical_rotation hs hf hx hy cf hv mark T
-  have distinct : j≠a := by
-    intro e; subst j
-    have fv := (edge_weak cf).1
-    have fz : f.val (T.ray a)=0 := by rw [ar]; simp [unit,preserves fv,hx.2]
-    exact diff ((germ_owner hs hv T a).unique ⟨hg,(edge_weak cg).1,zero⟩ ⟨hf,fv,fz⟩)
-  exact ⟨a,ar,by rw [← unique j distinct bb,ray]⟩
-
 end
 end SphereSplit.Polygon
 end
@@ -3553,25 +3156,6 @@ namespace SphereSplit.Polygon
 open ChamberSlice Tangent Classical Set
 noncomputable section
 
-/-- Normalizing the entire height-one polygon gives the closed spherical chamber. -/
-theorem normalized_chamber {S : Finset Normal} (span : essential S) {s : Normal → Bool}
-    (realized : (Face S s).Nonempty) :
-    unit '' slice (coords S s) = closure (Face S s) := by
-  ext w
-  rw [closed_face realized]
-  constructor
-  · rintro ⟨x,hx,rfl⟩
-    have ne : x≠0 := by intro e; have t := hx.2; simp [e] at t
-    refine ⟨normalized_radius ne,fun f hf => ?_⟩
-    have h : 0 ≤ signedForm f (s f) x := hx.1 ⟨f,hf⟩
-    simpa [unit] using mul_nonneg (inv_pos.mpr (rad_pos ne)).le h
-  · rintro ⟨r,wk⟩
-    have ne : w≠0 := by intro e; simp [e,radius] at r
-    obtain ⟨a,⟨pos,mem⟩,_⟩ := normalize (coords S s) (coords_essential span s)
-      (fun i => wk _ i.property) ne
-    exact ⟨a • w,mem,by rw [CarrierChart.unit_scale pos]; simp [unit,r]⟩
-
-/-- The antipodal quotient never identifies two different points of this chamber. -/
 theorem excludes_antipode {S : Finset Normal} (span : essential S) {s : Normal → Bool}
     (realized : (Face S s).Nonempty) {v : V} (h : v∈closure (Face S s)) :
     -v∉closure (Face S s) := by
@@ -3586,65 +3170,6 @@ theorem excludes_antipode {S : Finset Normal} (span : essential S) {s : Normal �
     have z : signedForm f (s f) v=0 := by linarith
     cases e : s f <;> simpa [signedForm,e] using z)
   simp [zero,radius] at r
-
-def Circuit.atTime {S : Finset Normal} {s : Normal → Bool} (B : Circuit S s) (t : ℕ) :
-    Node S s := B.order ⟨t % B.n,Nat.mod_lt _ (by have := B.len; omega)⟩
-
-theorem Circuit.same_time {S : Finset Normal} {s : Normal → Bool} (B : Circuit S s) (t u : ℕ) :
-    B.atTime t=B.atTime u ↔ t%B.n=u%B.n := by
-  change B.order _=B.order _ ↔ _
-  rw [B.order.injective.eq_iff]
-  exact Fin.ext_iff
-
-theorem Circuit.first_return {S : Finset Normal} {s : Normal → Bool} (B : Circuit S s) (t : ℕ) :
-    B.atTime t=B.atTime 0 ↔ B.n ∣ t := by
-  rw [B.same_time,Nat.zero_mod,Nat.dvd_iff_mod_eq_zero]
-
-/-- A shared carrier identifies side nodes, and unit representatives of a
-projective corner differ by at most sign. -/
-def sameProjected {S : Finset Normal} {s : Normal → Bool} : Node S s → Node S s → Prop
-  | .inl f,.inl g => f.val=g.val
-  | .inr v,.inr w => v.val=w.val ∨ v.val=-w.val
-  | _,_ => False
-
-theorem projected_iff {S : Finset Normal} (span : essential S) {s : Normal → Bool}
-    (realized : (Face S s).Nonempty) (a b : Node S s) : sameProjected a b ↔ a=b := by
-  cases a with
-  | inl f =>
-    cases b with
-    | inl g => exact ⟨fun e => congrArg Sum.inl (Subtype.ext e), fun e => congrArg Subtype.val (Sum.inl.inj e)⟩
-    | inr w => simp [sameProjected]
-  | inr v =>
-    cases b with
-    | inl g => simp [sameProjected]
-    | inr w =>
-      constructor
-      · intro h
-        rcases h with e|e
-        · exact congrArg Sum.inr (Subtype.ext e)
-        · have bad := (Finset.mem_filter.mp v.property).2
-          rw [e] at bad
-          exact False.elim (excludes_antipode span realized (Finset.mem_filter.mp w.property).2 bad)
-      · intro eq; cases eq; exact Or.inl rfl
-
-theorem Circuit.projected_return {S : Finset Normal} (span : essential S) {s : Normal → Bool}
-    (realized : (Face S s).Nonempty) (B : Circuit S s) (t : ℕ) :
-    sameProjected (B.atTime t) (B.atTime 0) ↔ B.n ∣ t := by
-  rw [projected_iff span realized,B.first_return]
-
-theorem Circuit.time_adj {S : Finset Normal} {s : Normal → Bool} (B : Circuit S s) (t : ℕ) :
-    (graph S s).Adj (B.atTime t) (B.atTime (t+1)) := by
-  have pos : 0<B.n := by have := B.len; omega
-  let i : Fin B.n := ⟨t%B.n,Nat.mod_lt _ pos⟩
-  have eq : (advance i).val=(t+1)%B.n := by
-    rw [← Nat.mod_add_mod]
-    by_cases h : t%B.n+1<B.n
-    · simp [advance,i,h,Nat.mod_eq_of_lt h]
-    · have last : t%B.n+1=B.n := by have := Nat.mod_lt t pos; omega
-      simp [advance,i,last]
-  have hadj := B.adj i
-  rw [show advance i=⟨(t+1)%B.n,Nat.mod_lt _ pos⟩ from Fin.ext eq] at hadj
-  exact hadj
 
 end
 end SphereSplit.Polygon
@@ -3734,31 +3259,6 @@ theorem involutions (H : Data S s) (d : Dart S s) :
 def owner (f : F S s) : S := ⟨f.val,(Finset.mem_filter.mp f.property).1⟩
 variable (T : ∀ f : S, Atlas S f.val)
 
-theorem actual_slot (hs : Simple S) (f : F S s) :
-    ∃! i : (T (owner f)).Slots, (T (owner f)).chart.label (wallList (S.erase f.val)) i =
-      representative (T (owner f)).anchor (fun k => s (wallList (S.erase f.val) k)) := by
-  classical
-  apply ((T (owner f)).physical_gap hs (owner f).property _).mp
-  have h := (Finset.mem_filter.mp f.property).2
-  rw [physical_edge] at h
-  unfold gaps crossed
-  rw [Finset.mem_filter]
-  refine ⟨?_,h⟩
-  exact @Finset.mem_univ _ (@Pi.instFintype _ _ (fun a b => Classical.propDecidable (a=b))
-    (Fin.fintype _) (fun _ => Bool.fintype)) _
-
-def edgeID (hs : Simple S) (f : F S s) : PhysicalEdge T :=
-  edgeAt T (owner f) (actual_slot T hs f).exists.choose
-
-def observe (hs : Simple S) (d : Dart S s) : PhysicalEdge T × V :=
-  (edgeID T hs d.side,d.tail.val)
-
-theorem edge_injective (hs : Simple S) : Function.Injective (edgeID (s:=s) T hs) :=
-  fun _ _ e => Subtype.ext (congrArg (fun p : PhysicalEdge T => p.1.val) e)
-
-theorem observe_injective (hs : Simple S) : Function.Injective (observe (s:=s) T hs) :=
-  fun _ _ e => Dart.ext ((edge_injective T hs) (congrArg Prod.fst e)) (Subtype.ext (congrArg Prod.snd e))
-
 end
 end SphereSplit.SignedDarts
 end
@@ -3846,14 +3346,6 @@ theorem one_per_side : Function.Bijective (fun p : Position B => (embed B p).sid
   have inj := (Finite.injective_iff_surjective (f:=@advance B.n)).mpr advance_surj
   exact index_inj B (inj e)
 
-theorem germ_commutes (H : Data S s) (p : Position B) {x z y : V}
-    (hx : x∈sideEdge S s p.f.val) (hz : z∈sideEdge S s (forward B p).f.val)
-    (hy : y∈Face S s) (T : Star S (forward B p).v.val) :
-    ∃ a : T.dirs, T.ray a=unit (projection (forward B p).v.val x) ∧
-      T.ray (if 0<volume (forward B p).v.val x y then GapCycle.step a else GapCycle.back a)=
-        unit (projection (forward B p).v.val z) :=
-  follows_rotation H.simple B (advance p.i) p.hf (forward B p).hv (forward B p).hf hx hz hy T
-
 end
 end SphereSplit.SignedDarts
 end
@@ -3939,13 +3431,6 @@ theorem turn_on_star (d : Dart S s) {y : V} (hy : y∈Face S s) :
   · rw [if_neg h] at result ⊢
     exact congrArg (Sigma.mk (mark v)) result
 
-theorem star_conjugacy (B : Circuit S s) (p : Position B) {y : V} (hy : y∈Face S s) :
-    let incoming := flip H (embed B p)
-    germ H K (embed B (forward B p)) =
-      (if 0<volume incoming.tail.val (sample incoming.side) y then leftStep K else rightStep K)
-        (germ H K incoming) := by
-  rw [← traverse B H p]; exact turn_on_star H K _ hy
-
 end
 end SphereSplit.SignedDarts
 end
@@ -3999,18 +3484,6 @@ theorem iterates (H : Data S s) (p : Position B) (k : ℕ) :
   induction k with
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply',Function.iterate_succ_apply',ih]; exact traverse B H _
-
-theorem physical_period (H : Data S s) (T : ∀ f : S,Atlas S f.val) (K : Field S)
-    (p : Position B) (k : ℕ) :
-    let d := (turn H ∘ flip H)^[k] (embed B p)
-    (d=embed B p ↔ (sides S s).card ∣ k) ∧
-    (edgeID T H.simple d.side=edgeID T H.simple (embed B p).side ↔ (sides S s).card ∣ k) ∧
-    (germ H K d=germ H K (embed B p) ↔ (sides S s).card ∣ k) := by
-  dsimp only; rw [iterates B H]
-  have sides_inj := (one_per_side B).1
-  exact ⟨(embed_injective B).eq_iff.trans (slot_period B p k),
-    (edge_injective T H.simple).eq_iff.trans (sides_inj.eq_iff.trans (slot_period B p k)),
-    (germ_injective H K).eq_iff.trans ((embed_injective B).eq_iff.trans (slot_period B p k))⟩
 
 end
 end SphereSplit.SignedDarts
@@ -4590,55 +4063,6 @@ noncomputable section
 variable {S : Finset Normal} {s t : Normal → Bool} (K : Field S) (A : Arrangement S)
 variable (T : ∀ f : S,Atlas S f.val)
 
-private theorem same_ID (hs : Simple S) (a : F S s) (b : F S t) (eq : a.val=b.val)
-    (e : sideEdge S s a.val=sideEdge S t b.val) : edgeID T hs a=edgeID T hs b := by
-  obtain ⟨f,hf⟩ := a; obtain ⟨g,hg⟩ := b
-  change f=g at eq; subst g
-  let a : F S s := ⟨f,hf⟩
-  let b : F S t := ⟨f,hg⟩
-  have inside := sampled a
-  have also : sample a∈sideEdge S t f := e ▸ inside
-  have signs (k : Normal) (hk : k∈S.erase f) : s k=t k := by
-    have p := inside.1.2 k hk; have q := also.1.2 k hk
-    cases u:s k <;> cases v:t k <;> simp [signedForm,u,v] at p q ⊢ <;> linarith
-  have word : (fun j => s (wallList (S.erase f) j))=(fun j => t (wallList (S.erase f) j)) :=
-    funext fun j => signs _ (((S.erase f).equivFin).symm j).property
-  apply congrArg (edgeAt T (owner a))
-  apply (T (owner a)).chart.labels_injective (wallList (S.erase f))
-  have u := (actual_slot T hs a).exists.choose_spec
-  have v := (actual_slot T hs b).exists.choose_spec
-  exact u.trans ((congrArg (representative (T (owner a)).anchor) word).trans v.symm)
-
-theorem id_unique (K : Field S) (A : Arrangement S) (T : ∀ f : S, Atlas S f.val) (z : Germ K) : ∃! e : PhysicalEdge T, ∃ (s : Normal → Bool) (H : Data S s)
-    (d : Dart S s),germ H K d=z ∧ edgeID T H.simple d.side=e := by
-  obtain ⟨s,H,a,atA⟩ := exhaust K A.simple A.span A.many z
-  refine ⟨_,⟨s,H,a,atA,rfl⟩,?_⟩
-  rintro e ⟨t,G,b,atB,rfl⟩
-  have agree := same_origin K G H b a (atB.trans atA.symm)
-  exact same_ID T A.simple _ _ agree.2.1 agree.2.2
-
-def physicalID (z : Germ K) : PhysicalEdge T := (id_unique K A T z).exists.choose
-
-theorem physical_germ (H : Data S s) (d : Dart S s) :
-    physicalID K A T (germ H K d)=edgeID T H.simple d.side :=
-  (id_unique K A T _).unique (id_unique K A T _).exists.choose_spec ⟨s,H,d,rfl,rfl⟩
-
-/-- Every visited side embeds into genuine lifted grid darts. The Ribbon face
-word commutes with advancing two incidence ticks and physical gap IDs first
-return after exactly the number of sides. -/
-theorem grid_bridge (H : Data S s) (B : Circuit S s) (p : Position B) {y : V} (hy : y∈Face S s) :
-    let M := ribbon K A (hand H y (embed B p))
-    let J := fun q : Position B => germ H K (embed B q)
-    Function.Injective J ∧ (∀ k : ℕ,(M.turn ∘ M.flip)^[k] (J p)=J ((forward B)^[k] p)) ∧
-    (∀ q,physicalID K A T (J q)=edgeID T H.simple q.f) ∧
-    (∀ k : ℕ,physicalID K A T ((M.turn ∘ M.flip)^[k] (J p))=physicalID K A T (J p) ↔
-      (sides S s).card ∣ k) ∧ M.perimeter (J p)=(sides S s).card := by
-  refine ⟨(germ_injective H K).comp (embed_injective B),ribbon_orbit K A H B p hy,
-    fun q => physical_germ K A T H _,?_,perimeter_eq K A H B p hy⟩
-  intro k
-  rw [ribbon_orbit K A H B p hy,physical_germ,physical_germ,(edge_injective T H.simple).eq_iff]
-  exact (one_per_side B).1.eq_iff.trans (slot_period B p k)
-
 end
 end SphereSplit.SignedDarts
 end
@@ -4678,29 +4102,6 @@ theorem inputs_exist (H : Data S s) :
   cases e : B.order i with
   | inl f => obtain ⟨p,_⟩ := covers B f; exact ⟨p⟩
   | inr v => exact ⟨from_corner B i e⟩
-
-theorem antipodal_volume (v x y : V) : volume (-v) (-x) (-y)= -volume v x y := by
-  simp [volume_eval]; ring
-
-/-- A single choice of handedness gives an equivariant embedding of the
-whole signed chamber circuit into the literal grid Ribbon on lifted germs. -/
-theorem chamber_conjugacy (H : Data S s) (K : Field S) (T : ∀ f : S,Atlas S f.val)
-    (B : Circuit S s) (base : Position B) {y : V} (hy : y∈Face S s) :
-    let A : Arrangement S := ⟨H.simple,H.span,H.many⟩
-    let M := ribbon K A (hand H y (embed B base))
-    let J := fun p : Position B => germ H K (embed B p)
-    Function.Injective J ∧
-    (∀ p, (M.turn ∘ M.flip) (J p)=J (forward B p)) ∧
-    (∀ p, M.perimeter (J p)=(sides S s).card) ∧
-    (∀ p, physicalID K A T (J p)=edgeID T H.simple p.f) ∧
-    (∀ p k, physicalID K A T ((M.turn ∘ M.flip)^[k] (J p))=physicalID K A T (J p) ↔
-      (sides S s).card ∣ k) := by
-  let A : Arrangement S := ⟨H.simple,H.span,H.many⟩
-  dsimp only
-  refine ⟨(germ_injective H K).comp (embed_injective B),?_,?_,fun p => physical_germ K A T H _,?_⟩
-  · intro p; rw [uniform_hand H K B base p hy]; exact ribbon_orbit K A H B p hy 1
-  · intro p; rw [uniform_hand H K B base p hy]; exact perimeter_eq K A H B p hy
-  · intro p k; rw [uniform_hand H K B base p hy]; exact (grid_bridge K A T H B p hy).2.2.2.1 k
 
 end
 end SphereSplit.SignedDarts
@@ -6677,9 +6078,6 @@ set_option maxHeartbeats 4000000 in
 theorem shared_exact : ∀ x : Site, (InLeft x ∧ InRight x) ↔ ∃ i : Overlap, shared i = x := by decide
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
-theorem shared_injective : Function.Injective shared := by decide
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 theorem site_cover : ∀ x : Site, InLeft x ∨ InRight x := by decide
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
@@ -6689,15 +6087,6 @@ set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
 theorem overlap_tree : ∀ i : Overlap, i ≠ 0 → treeParent i < i ∧
     Adj (shared (treeParent i)) (treeDir i) (shared i) := by decide
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-theorem counted_steps :
-    ((Finset.univ : Finset (Site × Dir)).filter (fun p => siteNext p.1 p.2 < 24)).card = 110 := by
-  decide
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-theorem next_correct : ∀ x d y, siteNext x d = y.val ↔ Adj x d y := by decide
-
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
 private theorem local_left {x y : Site} {d : Dir} (hx : InLeft x) (hy : InLeft y)
@@ -7886,18 +7275,6 @@ theorem cubic_of_grid {lo hi m : ℤ} (hm : 4 ≤ m) (hl : 2-m ≤ lo ∧ lo ≤
   obtain ⟨g,hg,hd,hvan⟩ := from_charts hm hl hh _ (make_charts D s hs)
   obtain ⟨f,hf,hdeg,he⟩ := pullback s g hg
   exact ⟨f,hf,hdeg.trans hd,fun u hu => (he _).trans (hvan u hu)⟩
-/-- The exact affine cubic predicate used by the Green 69 parent, for any
-finite set of original points covered by the grid labels. -/
-theorem onCubic_of_grid {lo hi m : ℤ} (hm : 4 ≤ m) (hl : 2-m ≤ lo ∧ lo ≤ -1)
-    (hh : 2 ≤ hi ∧ hi ≤ m-2) (point : Label → Point) (D : Grid lo hi m point)
-    (S : Finset (ℝ × ℝ))
-    (covered : ∀ x ∈ S, ∃ u, Inside lo hi m u ∧ point u = ![x.1,x.2]) :
-    Green69.OnCubic S := by
-  obtain ⟨f,hf,hd,hv⟩ := cubic_of_grid hm hl hh point D
-  refine ⟨f,hf,hd,fun x hx => ?_⟩
-  obtain ⟨u,hu,he⟩ := covered x hx
-  exact he ▸ hv u hu
-
 end GreenGrid.Incidence
 end
 
@@ -7989,72 +7366,8 @@ namespace SphereSplit.Tangent
 open ChamberSlice Set Classical
 noncomputable section
 
-/-- Independent signed wall normals constitute the coordinate map E. -/
-def triangle (E : V ≃ₗ[ℝ] V) := sph (strict E.toLinearMap)
 def corner (E : V ≃ₗ[ℝ] V) (i : Fin 3) := E.symm (Pi.single i 1)
 
-theorem expansion (E : V ≃ₗ[ℝ] V) (x : V) :
-    x=∑ i, E x i • corner E i := by
-  apply E.injective
-  ext j; simp [corner,Finset.sum_apply,Pi.single_apply]
-
-theorem positive_triangle (E : V ≃ₗ[ℝ] V) (g : Normal) (ng : g≠0) :
-    (∀ x∈triangle E,0<g x) ↔ ∀ i,0≤g (corner E i) := by
-  constructor
-  · intro all i
-    let P : Set V := Set.pi Set.univ (fun _ => Ioi 0)
-    have cl : (Pi.single i (1:ℝ) : V) ∈ closure P := by
-      rw [show P=Set.pi Set.univ (fun _ : Fin 3 => Ioi (0:ℝ)) by rfl,closure_pi_set]
-      intro j _; simp [closure_Ioi,Pi.single_apply]; split <;> norm_num
-    let lin := g.comp E.symm.toLinearMap
-    have cont := lin.continuous_of_finiteDimensional
-    apply (show closure P ⊆ {y | 0≤lin y} from closure_minimal _ (isClosed_le continuous_const cont)) cl
-    intro y hy
-    let z := E.symm y
-    have p : z∈strict E.toLinearMap := by intro j; simpa [z] using hy j (Set.mem_univ _)
-    have ne : z≠0 := fun e => strict_nz E.toLinearMap (e ▸ p)
-    have pos := all (unit z) (unit_mem (strict_hom E.toLinearMap) p ne)
-    exact (by simpa [unit,rad_pos ne] using pos : 0<g z).le
-  · intro weak x hx
-    have some : ∃ i,0<g (corner E i) := by
-      by_contra! none
-      apply ng; apply LinearMap.ext; intro z
-      have e := congrArg g (expansion E z)
-      simpa [show ∀ i,g (corner E i)=0 from fun i => le_antisymm (none i) (weak i)] using e
-    obtain ⟨j,plus⟩ := some
-    have e := congrArg g (expansion E x)
-    rw [e,map_sum]; simp only [map_smul,smul_eq_mul]
-    exact Finset.sum_pos' (fun i _ => mul_nonneg (hx.1 i).le (weak i))
-      ⟨j,Finset.mem_univ _,mul_pos (hx.1 j) plus⟩
-
-theorem uncut_triangle (E : V ≃ₗ[ℝ] V) (g : Normal) (ng : g≠0) :
-    (∀ x∈triangle E,g x≠0) ↔
-      (∀ i,0≤g (corner E i)) ∨ (∀ i,g (corner E i)≤0) := by
-  have neg := positive_triangle E (-g) (neg_ne_zero.mpr ng)
-  simp only [LinearMap.neg_apply,Left.nonneg_neg_iff,Left.neg_pos_iff] at neg
-  rw [← positive_triangle E g ng,← neg]
-  constructor
-  · intro all
-    have conn := (pieces_connected E.toLinearMap g).1
-    have incl : triangle E ⊆ {x | 0<g x} ∪ {x | g x<0} := fun x hx => (lt_or_gt_of_ne (all x hx)).symm
-    exact conn.subset_or_subset (isOpen_lt continuous_const g.continuous_of_finiteDimensional)
-      (isOpen_lt g.continuous_of_finiteDimensional continuous_const) (Set.disjoint_left.mpr (fun {x} p n => (not_lt_of_gt (show 0<g x from p)) (show g x<0 from n))) incl
-  · rintro (p|n) x hx
-    · exact (p x hx).ne'
-    · exact (n x hx).ne
-
-/-- All added, oriented inequalities preserve the entire triangle. -/
-theorem triangle_chamber (E : V ≃ₗ[ℝ] V) (extra : Finset Normal) (nz : ∀ g∈extra,g≠0) :
-    {x∈triangle E | ∀ g∈extra,0<g x}=triangle E ↔ ∀ g∈extra,∀ i,0≤g (corner E i) := by
-  constructor
-  · intro eq g hg
-    apply (positive_triangle E g (nz g hg)).mp
-    intro x hx
-    have mem : x∈{x∈triangle E | ∀ g∈extra,0<g x} := by rw [eq]; exact hx
-    exact mem.2 g hg
-  · intro weak; ext x; exact ⟨fun h => h.1,fun hx => ⟨hx,fun g hg => (positive_triangle E g (nz g hg)).mpr (weak g hg) x hx⟩⟩
-
-/-- The lines through p cover the sample at p, with the common point counted once. -/
 theorem two_line_bound (A : Finset Primal) (p : Primal) (hp : p∈A) (u w : V)
     (pU : dual p u=0) (pW : dual p w=0)
     (cover : ∀ q∈A, dual q u=0 ∨ dual q w=0) (k : ℕ)
@@ -8607,27 +7920,6 @@ theorem euler_insert {n : ℕ} (L : Fin (n+1) → Normal) (g : Normal)
   unfold Euler at *
   omega
 
-/-- A genuinely new ray lies in the component labelled by its unique old sign word. -/
-theorem fresh_gap {S : Finset Normal} {g f : Normal} (simple : Simple (insert g S))
-    (hg : g∉S) (hf : f∈S) (many : 2≤S.card) {x : V} (hx : x∈gains S g f) :
-    let L := wallList (S.erase f)
-    ∃! s, x ∈ arc L f s := by
-  dsimp only
-  have pos : 0<(S.erase f).card := by rw [card_erase_of_mem hf]; omega
-  let _ : Nonempty (Fin (S.erase f).card) := ⟨⟨0,pos⟩⟩
-  obtain ⟨hit,absent⟩ := (gain_iff simple hg hf x).mp hx
-  have up {k : Normal} (hk : k∈S) : k∈insert g S := mem_insert_of_mem hk
-  have pair {j k : Normal} (hj : j∈insert g S) (hk : k∈insert g S) (ne : j≠k) :=
-    mem_rays (simple.nz _ hj) (simple.nz _ hk) (simple.sep _ hj _ hk ne) x
-  obtain ⟨rx,fx,_⟩ := (pair (up hf) (mem_insert_self ..) (fun eq => hg (eq ▸ hf))).mp hit
-  have reg : x∈punctured (wallList (S.erase f)) f := by
-    refine ⟨rx,fx,fun i z => absent ?_⟩
-    let k := wallList (S.erase f) i
-    have hk : k∈S.erase f := (((S.erase f).equivFin).symm i).property
-    obtain ⟨ne,mem⟩ := mem_erase.mp hk
-    exact mem_vertices.mpr ⟨f,hf,k,mem,ne,(pair (up hf) (up mem) ne.symm).mpr ⟨rx,fx,z⟩⟩
-  exact ⟨_,(arc_iff ..).mpr ⟨reg,rfl⟩,fun _ h => ((arc_iff ..).mp h).2.symm⟩
-
 end
 end SphereSplit
 end
@@ -8776,25 +8068,6 @@ theorem spherical_euler {n : ℕ} {L : Fin (n+1) → Normal} (seq : FromTriple L
     obtain ⟨e,sz⟩ := ih
     refine ⟨euler_insert _ g simple fresh (by omega) e,?_⟩
     rw [carriers_cons,card_insert_of_notMem fresh]; omega
-
-/-- A sign word on a carrier corresponds bijectively to an actual nonempty
-connected component of the carrier minus all other circles. -/
-theorem component_bijection {I : Type*} [Fintype I] [Nonempty I] (L : I → Normal) (f : Normal) :
-    Set.BijOn (arc L f) (↑(crossed L f) : Set (I → Bool))
-      ((fun x => connectedComponentIn (punctured L f) x) '' punctured L f) := by
-  have mem (s : I → Bool) : s∈crossed L f ↔ (arc L f s).Nonempty := by
-    simp [crossed,arc]
-  constructor
-  · intro s hs
-    obtain ⟨x,hx⟩ := (mem s).mp hs
-    obtain ⟨reg,eq⟩ := (arc_iff ..).mp hx
-    exact ⟨x,reg,(component L f reg).trans (congrArg (arc L f) eq)⟩
-  constructor
-  · intro a ha b _ eq
-    obtain ⟨x,hx⟩ := (mem a).mp ha
-    exact ((arc_iff ..).mp hx).2.symm.trans ((arc_iff ..).mp (eq ▸ hx)).2
-  · rintro _ ⟨x,reg,rfl⟩
-    exact ⟨word L x,(mem _).mpr ⟨x,(arc_iff ..).mpr ⟨reg,rfl⟩⟩,(component L f reg).symm⟩
 
 end
 end SphereSplit
@@ -9032,8 +8305,6 @@ def filled (u : faces L) : Filled S :=
 namespace Filled
 variable (C : Filled S) (K : SignedDarts.Field S)
 def pos (f : F S C.sign) := (Equiv.ofBijective _ (one_per_side C.circuit)).symm f
-theorem side_pos (f : F S C.sign) : (embed C.circuit (C.pos f)).side=f :=
-  (Equiv.ofBijective _ (one_per_side C.circuit)).apply_symm_apply f
 def atSide (f : F S C.sign) := germ C.H K (embed C.circuit (C.pos f))
 theorem inject : Injective (C.atSide K) :=
   (germ_injective C.H K).comp ((embed_injective C.circuit).comp (Equiv.ofBijective _ (one_per_side C.circuit)).symm.injective)
@@ -9202,13 +8473,6 @@ noncomputable def ordinary (A : Finset Point) :=
   (((A ×ˢ A).filter fun p => p.1 ≠ p.2).image
     fun p => line[ℝ, p.1, p.2]).filter fun L => (A.filter fun x => x ∈ L).card = 2
 
-/-- Affine-chart formulation of the missing cover premise. -/
-def CheapCover : Prop :=
-  ∀ K : ℝ, 1 ≤ K → ∀ A : Finset Point, A.Nonempty →
-    ((ordinary A).card : ℝ) ≤ K * A.card →
-    ∃ C : Finset (Finset Point), (C.card : ℝ) ≤ 500*K ∧
-      (∀ S ∈ C, S ⊆ A ∧ Green69.OnCubic S) ∧ A ⊆ C.biUnion id
-
 theorem capture (A : Finset Point) (hA : A.Nonempty) (C : Finset (Finset Point))
     (B : ℝ) (hB : 0 < B) (hc : (C.card : ℝ) ≤ B)
     (pieces : ∀ S ∈ C, S ⊆ A ∧ Green69.OnCubic S) (cover : A ⊆ C.biUnion id) :
@@ -9224,19 +8488,6 @@ theorem capture (A : Finset Point) (hA : A.Nonempty) (C : Finset (Finset Point))
   rw [one_div, inv_mul_eq_div]
   have hh := hr.trans (mul_le_mul_of_nonneg_right hc (Nat.cast_nonneg S.card))
   exact (div_le_iff₀ hB).2 (by simpa [mul_comm] using hh)
-
-theorem h3_of_cover (gt : CheapCover) : OMA.R_Green69_green_69_R4.H3 := by
-  intro k hk K hK
-  have hp : 0 < 500*(K+1) := by positivity
-  refine ⟨1/(500*(K+1)),by positivity,1,?_⟩
-  intro A hn _
-  dsimp only
-  intro hlines
-  have ha : A.Nonempty := Finset.card_pos.mp (by omega)
-  change ((ordinary A).card : ℝ) ≤ K * A.card at hlines
-  obtain ⟨C,hc,hs,h⟩ := gt (K+1) (by linarith) A ha
-    (hlines.trans (mul_le_mul_of_nonneg_right (by linarith : K ≤ K+1) (Nat.cast_nonneg A.card)))
-  exact capture A ha C _ hp hc hs h
 
 end Green69Cover
 end
@@ -9420,10 +8671,6 @@ noncomputable section
 variable {S : Finset Normal} (K : SignedDarts.Field S) (A : Arrangement S)
 
 def straight (d : Germ K) := (M K A).oppositeGerm ((M K A).flip d)
-theorem six_turns {d : Germ K} (six : (M K A).valence ((M K A).tail ((M K A).flip d))=6) :
-    straight K A d=(M K A).turn^[3] ((M K A).flip d) := by
-  simp [straight,TwoEdge.Ribbon.oppositeGerm,six]
-
 theorem straight_owner (d : Germ K) : carrierN K A (straight K A d)=carrierN K A d :=
   (carrier_opp K A _).trans (carrier_rev K A d)
 theorem straight_tail (d : Germ K) : (straight K A d).1=(reverseG K A d).1 := by
@@ -9725,12 +8972,6 @@ local instance (l : Label) : Decidable (Inside (-2) 2 6 l) := by cases l <;> sim
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
-theorem valid_site : ∀ s, Valid (-2) 2 6 (triple s) := by decide
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-theorem site_injective : Function.Injective triple := by decide
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 theorem all_sites (t : Triple) (h : Valid (-2) 2 6 t) : ∃ s, triple s = t := by
   obtain ⟨i,j,k⟩ := t
   change i + j + k = 0 ∧ (-2 : ℤ) ≤ i ∧ i ≤ 2 ∧ (-6 : ℤ) ≤ j ∧ j ≤ (-1 : ℤ) ∧ 1 ≤ k ∧ k ≤ 6 at h
@@ -9738,17 +8979,6 @@ theorem all_sites (t : Triple) (h : Valid (-2) 2 6 t) : ∃ s, triple s = t := b
   have he : j = -i-k := by omega
   subst j
   interval_cases i <;> interval_cases k <;> first | decide | omega
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-theorem central_triples :
-    triple 12 = ⟨0,-4,4⟩ ∧ triple 11 = ⟨0,-3,3⟩ ∧ triple 10 = ⟨0,-2,2⟩ := by decide
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-theorem row_sizes : ∀ row : Fin 5,
-    ((Finset.univ : Finset Site).filter (fun s => (triple s).i = (row.val : ℤ) - 2)).card =
-      (![4,5,6,5,4] : Fin 5 → Nat) row := by decide
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
@@ -9763,37 +8993,6 @@ theorem parent_ok : ∀ (s : Site) (r : Fin 3),
       let t := chainParent s r
       t < s ∧ nameAt t r = nameAt s r ∧
         ∃ d : Dir, Adj t d s ∧ d.val % 3 = (roleDir r).val % 3 := by decide
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-private def namesOn (domain : Finset Site) : Finset Label :=
-  (domain ×ˢ (Finset.univ : Finset (Fin 3))).image (fun v => nameAt v.1 v.2)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-def sharedNames := namesOn (Finset.univ.filter InLeft) ∩ namesOn (Finset.univ.filter InRight)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-theorem shared_names : sharedNames =
-    {p (-2),p (-1),p 0,p 1,p 2,q (-5),q (-4),q (-3),q (-2),r 2,r 3,r 4,r 5} := by decide
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-theorem shared_names_count : sharedNames.card = 13 := by decide
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-theorem shared_site_count :
-    ((Finset.univ : Finset Site).filter (fun x => InLeft x ∧ InRight x)).card = 14 := by decide
-
-/- Every common label occurs at a site that belongs to both patches. -/
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-theorem common_occurrence (l : Label) (h : l ∈ sharedNames) :
-    ∃ (x : Site) (a : Fin 3), InLeft x ∧ InRight x ∧ nameAt x a = l := by
-  have cover : namesOn (Finset.univ.filter (fun x => InLeft x ∧ InRight x)) = sharedNames := by decide
-  rw [← cover] at h
-  obtain ⟨⟨x,a⟩,ha,rfl⟩ := Finset.mem_image.mp h
-  have both := (Finset.mem_filter.mp (Finset.mem_product.mp ha).1).2
-  exact ⟨x,a,both.1,both.2,rfl⟩
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
@@ -9829,11 +9028,6 @@ set_option maxHeartbeats 4000000 in
 theorem atTriple_spec (t : Triple) (ht : Valid (-2) 2 6 t) : triple (atTriple t) = t := by
   have h := all_sites t ht
   simpa [atTriple,h] using h.choose_spec
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
-theorem atTriple_site (s : Site) : atTriple (triple s) = s :=
-  site_injective (atTriple_spec _ (valid_site s))
 
 end TwoEdge
 end
@@ -9901,28 +9095,6 @@ theorem named (x : Site) (r : Fin 3) :
           _ = _ := (G.carrier_iff _ (W.six y) _ _).mpr hd
   exact run _ x rfl
 
-/-- A label shared by two pieces denotes the same physical mark, even when
-the two occurrences being compared are at different sites. -/
-theorem shared_carrier {x y : Site} {a b : Fin 3} (hx : InLeft x) (hy : InRight y)
-    (same : nameAt x a = nameAt y b) :
-    G.carrier (M.ray (M.leftFrame W.root x) (roleDir a)) =
-      G.carrier (M.ray (M.rightFrame W.root y) (roleDir b)) := by
-  rw [← M.frame_left W.root x hx,← M.frame_right W.root W.firstStar W.secondStar y hy]
-  exact (G.named W x a).symm.trans ((congrArg (G.labelMark W) same).trans (G.named W y b))
-
-/-- Each of the thirteen shared labels has a common site where the actual
-left and right rays both carry its globally chosen primal mark. -/
-theorem common_label (l : Label) (h : l ∈ sharedNames) :
-    ∃ (x : Site) (a : Fin 3), InLeft x ∧ InRight x ∧ nameAt x a = l ∧
-      G.carrier (M.ray (M.leftFrame W.root x) (roleDir a)) = G.labelMark W l ∧
-      G.carrier (M.ray (M.rightFrame W.root x) (roleDir a)) = G.labelMark W l := by
-  obtain ⟨x,a,hl,hr,rfl⟩ := common_occurrence l h
-  refine ⟨x,a,hl,hr,rfl,?_,?_⟩
-  · rw [← M.frame_left W.root x hl]
-    exact (G.named W x a).symm
-  · rw [← M.frame_right W.root W.firstStar W.secondStar x hr]
-    exact (G.named W x a).symm
-
 theorem site_incidence (x : Site) (a : Fin 3) :
     (G.vertex W x).contains (G.labelMark W (nameAt x a)) := by
   rw [G.named W]
@@ -9972,16 +9144,6 @@ noncomputable def grid : Grid (-2) 2 6 (G.labelMark W) where
   separated t u ht hu h := G.near_separated W (by
     rwa [atTriple_spec t ht,atTriple_spec u hu])
 
-theorem window_cubic :
-    ∃ f : MvPolynomial (Fin 2) ℝ, f ≠ 0 ∧ f.totalDegree ≤ 3 ∧
-      ∀ s : Site, ∀ p ∈ A, (G.vertex W s).contains p → MvPolynomial.eval p f = 0 := by
-  obtain ⟨f,hf,hd,on⟩ := cubic_of_grid (lo := -2) (hi := 2) (m := 6)
-    (by decide) (by decide) (by decide) _ (G.grid W)
-  refine ⟨f,hf,hd,?_⟩
-  intro s p hp hit
-  obtain ⟨a,ha⟩ := G.exhausts W s p hp hit
-  exact ha ▸ on _ (inside_site s a)
-
 end Realization
 
 namespace Ribbon
@@ -9994,26 +9156,6 @@ theorem first_dart (d : D) (h : M.Good d) : M.ray (M.based d) 4 = d := by
   have hs := M.star_period d
   rwa [h.start] at hs
 
-theorem second_dart (d : D) (h : M.Good d) :
-    M.ray (M.middle (M.based d)) 4 = M.turn^[3] (M.flip d) := by
-  change M.turn^[4] (M.turn^[5] (M.flip (M.ray (M.based d) 4))) = _
-  rw [M.first_dart d h, ← Function.iterate_add_apply]
-  have hs := M.star_period (M.flip d)
-  rw [h.finish] at hs
-  change M.turn^[3+6] _ = _
-  rw [Function.iterate_add_apply,hs]
-
-/-- The middle chart is inherited by transporting across the first edge. -/
-def pairWindow (d e : D) (hd : M.ReallyGood d) (he : M.ReallyGood e)
-    (straight : e = M.turn^[3] (M.flip d)) : Window M where
-  root := M.based d
-  firstStar := by rw [based,M.tail_turns]; exact hd.1
-  secondStar := by
-    have eq := (M.second_dart d (hd.1 d 0 (by decide) .here)).trans straight.symm
-    rw [← M.tail_turns (M.middle (M.based d)) 4]
-    exact (congrArg M.tail eq).symm ▸ he.1
-
-/-- The first edge alone supplies the two good stars, one at each endpoint. -/
 def edgeWindow (d : D) (hd : M.ReallyGood d) : Window M where
   root := M.based d
   firstStar := by rw [based,M.tail_turns]; exact hd.1
@@ -10023,74 +9165,6 @@ def edgeWindow (d : D) (hd : M.ReallyGood d) : Window M where
     exact hd.2
 
 end Ribbon
-
-/-- All fields of the m=6 grid, including an exact description of the
-members of the original set incident to each of its 24 vertices. -/
-theorem Realization.full_grid (G : Realization M A) (W : Window M) :
-    ∃ (point : Label → Point) (grid : Grid (-2) 2 6 point),
-      (∀ l, Inside (-2) 2 6 l → point l ∈ A) ∧
-      ∀ t, Valid (-2) 2 6 t → ∀ p ∈ A, (grid.line t).contains p ↔
-        ∃ a, point (labels t a) = p := by
-  refine ⟨G.labelMark W, G.grid W, (fun _ _ => G.marked _), ?_⟩
-  intro t ht p hp
-  constructor
-  · intro hit
-    have all := G.exhausts W (atTriple t) p hp hit
-    simpa only [nameAt, atTriple_spec t ht] using all
-  · rintro ⟨a, rfl⟩
-    exact (G.grid W).realises t ht a
-
-/-- The full grid from the pair of consecutive really good edges. -/
-theorem two_edge_grid (G : Realization M A) (d e : D)
-    (hd : M.ReallyGood d) (he : M.ReallyGood e) (straight : e = M.turn^[3] (M.flip d)) :
-    ∃ (point : Label → Point) (grid : Grid (-2) 2 6 point),
-      (∀ l, Inside (-2) 2 6 l → point l ∈ A) ∧
-      ∀ t, Valid (-2) 2 6 t → ∀ p ∈ A, (grid.line t).contains p ↔
-        ∃ a, point (labels t a) = p :=
-  G.full_grid (M.pairWindow d e hd he straight)
-
-/-- A single really good edge already has the two endpoint stars needed
-to orient and glue these same patches. -/
-theorem grid_of_first_edge (G : Realization M A) (d : D) (hd : M.ReallyGood d) :
-    ∃ (point : Label → Point) (grid : Grid (-2) 2 6 point),
-      (∀ l, Inside (-2) 2 6 l → point l ∈ A) ∧
-      ∀ t, Valid (-2) 2 6 t → ∀ p ∈ A, (grid.line t).contains p ↔
-        ∃ a, point (labels t a) = p :=
-  G.full_grid (M.edgeWindow d hd)
-
-/-- One cubic for all original marks whose dual lines meet the closed
-two-edge segment: its start, its joint, or its finish. An open arrangement
-edge has no crossing with any other arrangement line by definition. -/
-theorem edge_and_successor (G : Realization M A) (d e : D)
-    (hd : M.ReallyGood d) (straight : e = M.turn^[3] (M.flip d)) :
-    ∃ f : MvPolynomial (Fin 2) ℝ, f ≠ 0 ∧ f.totalDegree ≤ 3 ∧
-      ∀ p ∈ A, ((G.form (M.tail d)).contains p ∨ (G.form (M.tail e)).contains p ∨
-        (G.form (M.tail (M.flip e))).contains p) → MvPolynomial.eval p f = 0 := by
-  let W := M.edgeWindow d hd
-  have good := hd.1 d 0 (by decide) .here
-  have oe : M.ray (W.frame 12) 4 = d := M.first_dart d good
-  have ef : M.ray (W.frame 11) 4 = e := (M.second_dart d good).trans straight.symm
-  have start : M.tail (W.frame 12) = M.tail d :=
-    (M.tail_turns _ 4).symm.trans (congrArg M.tail oe)
-  have joint : M.tail (W.frame 11) = M.tail e :=
-    (M.tail_turns _ 4).symm.trans (congrArg M.tail ef)
-  have endpt : M.tail (W.frame 10) = M.tail (M.flip e) :=
-    (W.across (show Adj 11 4 10 by decide)).symm.trans (congrArg (M.tail ∘ M.flip) ef)
-  obtain ⟨f,hf,deg,h⟩ := G.window_cubic W
-  refine ⟨f,hf,deg,?_⟩
-  intro p hp hit
-  rcases hit with h₀|h₁|h₂
-  · exact h 12 p hp (by simpa only [Realization.vertex,start] using h₀)
-  · exact h 11 p hp (by simpa only [Realization.vertex,joint] using h₁)
-  · exact h 10 p hp (by simpa only [Realization.vertex,endpt] using h₂)
-
-/-- The stated two-edge consequence in terms of the actual primal marks. -/
-theorem two_consecutive_edges (G : Realization M A) (d e : D)
-    (hd : M.ReallyGood d) (_he : M.ReallyGood e) (straight : e = M.turn^[3] (M.flip d)) :
-    ∃ f : MvPolynomial (Fin 2) ℝ, f ≠ 0 ∧ f.totalDegree ≤ 3 ∧
-      ∀ p ∈ A, ((G.form (M.tail d)).contains p ∨ (G.form (M.tail e)).contains p ∨
-        (G.form (M.tail (M.flip e))).contains p) → MvPolynomial.eval p f = 0 :=
-  edge_and_successor G d e hd straight
 
 end TwoEdge
 end
@@ -10226,17 +9300,6 @@ theorem hexes {pt : Label → Point} (g : Grid (-2) 2 6 pt) :
     have mem := (show ∀ d : Cell, d ≠ (1,2) → slot 0 (-2) 2 d ∈ lsR by decide) d ne
     exact ⟨_,List.mem_map_of_mem (f := pt) mem,h d⟩
 
-theorem third_frontier {D V : Type*} {M : Ribbon D V} {A : Set Point}
-    (G : Realization M A) (d e : D) (hd : M.ReallyGood d) (he : M.ReallyGood e)
-    (forward : e = M.turn^[3] (M.flip d)) (F : Cubic) :
-    let old := G.labelMark (O d hd)
-    let new := G.labelMark (E e he)
-    Prefix On F (pAt old) (qAt old new) (rAt old new) 6 →
-    Prefix On F (pAt old) (qAt old new) (rAt old new) 7 := by
-  intro old new h
-  obtain ⟨hq,hr⟩ := hexes (G.grid (E e he))
-  exact advance complete (by decide) h _ (seam G d e hd he forward) hq hr
-
 end Third
 end
 
@@ -10246,37 +9309,6 @@ section
 namespace Third
 open TwoEdge GreenGrid GreenGrid.Incidence Green69Frontier
 variable {D V : Type*} {M : Ribbon D V} {A : Set Point}
-
-theorem base_prefix (old new : Label → Point) (F : Cubic)
-    (h : ∀ l, Inside (-2) 2 6 l → On F (old l)) :
-    Prefix On F (pAt old) (qAt old new) (rAt old new) 6 := by
-  constructor
-  · exact h _ (by unfold Inside; decide)
-  · exact h _ (by unfold Inside; decide)
-  · exact h _ (by unfold Inside; decide)
-  · exact h _ (by unfold Inside; decide)
-  · intro k hk hi
-    rw [qAt,if_pos hi]
-    apply h
-    change (-6:ℤ) ≤ (k:ℤ)-7 ∧ (k:ℤ)-7 ≤ -1
-    omega
-  · intro k hk hi
-    rw [rAt,if_pos hi]
-    apply h
-    change (1:ℤ) ≤ 7-(k:ℤ) ∧ 7-(k:ℤ) ≤ 6
-    omega
-
-theorem directed_third (e f : D) (he : M.ReallyGood e) (straight : f = M.turn^[3] (M.flip e)) :
-    M.ray ((E e he).frame 11) 4 = f :=
-  (M.second_dart e (he.1 e 0 (by decide) .here)).trans straight.symm
-
-theorem extend_given_cubic (G : Realization M A) (d e : D)
-    (hd : M.ReallyGood d) (he : M.ReallyGood e) (straight : e = M.turn^[3] (M.flip d))
-    (F : Cubic) (h : ∀ l, Inside (-2) 2 6 l → On F (G.labelMark (O d hd) l)) :
-    let old := G.labelMark (O d hd)
-    let new := G.labelMark (E e he)
-    Prefix On F (pAt old) (qAt old new) (rAt old new) 7 :=
-  third_frontier G d e hd he straight F (base_prefix _ _ F h)
 
 end Third
 end
@@ -10552,17 +9584,6 @@ structure Cycle (G : Realization M A) (m : Nat) [NeZero m] where
 
 namespace Cycle
 variable {G : Realization M A} (C : Cycle G m)
-def Hit (i : ZMod m) (p : Point) := (G.form (M.tail (C.dart i.val))).contains p
-
-theorem lift_hit (n : Nat) (p : Point) (h : C.Hit n p) :
-    (G.form (M.tail (C.dart n))).contains p := by
-  obtain ⟨k,hk,ha,hb,hc⟩ := C.projection n
-  unfold Hit Form.contains at h
-  rw [ha,hb,hc] at h
-  unfold Form.contains
-  apply mul_left_cancel₀ hk
-  linear_combination h
-
 theorem finish (n : Nat) : M.tail (C.dart (n+1)) = M.tail (M.flip (C.dart n)) := by
   rw [C.next]; exact M.tail_turns _ _
 
@@ -10572,9 +9593,6 @@ theorem straight (n : Nat) (h : M.ReallyGood (C.dart n)) :
 
 noncomputable def separators : Finset (ZMod m) := by
   classical exact Finset.univ.filter (fun i => ¬ M.ReallyGood (C.dart i.val))
-
-theorem separator_iff (i : ZMod m) : i ∈ C.separators ↔ ¬ M.ReallyGood (C.dart i.val) := by
-  classical simp [separators]
 
 noncomputable def cuts : Finset (ZMod m) := if C.separators = ∅ then {0} else C.separators
 
@@ -10587,13 +9605,6 @@ theorem count : C.cuts.card = max 1 C.separators.card := by
   unfold cuts; split
   · simp_all
   · exact (max_eq_right (Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr ‹_›))).symm
-
-theorem lift_good (n : Nat) (h : (n : ZMod m) ∉ C.cuts) : M.ReallyGood (C.dart n) := by
-  apply (C.good_period n).mpr
-  by_contra bad
-  have mem := (C.separator_iff _).mpr bad
-  unfold cuts at h
-  split at h <;> simp_all
 
 end Cycle
 variable {G : Realization M A}
