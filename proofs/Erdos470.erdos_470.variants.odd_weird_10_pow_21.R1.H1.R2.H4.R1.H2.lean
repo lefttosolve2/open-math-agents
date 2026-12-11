@@ -1,5 +1,11 @@
 import OMAReductions.R_Erdos470_erdos_470_variants_odd_weird_10_pow_21_R1_H1_R2_H4_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
+section
+section
 
 /-!
 # The eleven-prime case of the odd weird number search
@@ -216,7 +222,6 @@ def primes12 (sentinel r k s : ℕ)
     cut12 k s (p*z.1) ((p-1)*z.2) ||
       (powers12 k s p z.1 (fun e x y => step p e x y ps) 48 0 1 1 &&
        primes12 sentinel r k s step ps)
-
 
 end OMA.WeirdTwelve
 
@@ -480,7 +485,6 @@ theorem Atlas.head_le {lo sentinel q : ℕ} {ps : List ℕ} (h : Atlas lo sentin
       · exact le_rfl
       · exact ((List.pairwise_cons.mp h.sorted).1 _ mem).le
 
-
 end OMA.WeirdSeven.H3
 
 open OMA.WeirdSeven.H3
@@ -515,11 +519,8 @@ private theorem sixPrimeTest_iff {n : ℕ} (hi : n < 1300) :
   · intro hp
     exact hp.coprime_iff_not_dvd.mpr (fun hd => h (hp.dvd_factorial.mp hd))
 
-
 def primeAtlas : List ℕ := [5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093, 1097, 1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237, 1249, 1259, 1277, 1279, 1283, 1289, 1291, 1297]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem primeAtlas_eq : primeAtlas =
     (List.range' 4 1296).filter sixPrimeTest := by decide +kernel
 
@@ -531,7 +532,6 @@ theorem primeAtlasFull : Atlas 4 1300 primeAtlas := by
   · exact (List.pairwise_lt_range' 1 (by decide)).filter _
   · intro p hp
     exact List.mem_range'_1.mp (List.mem_filter.mp hp).1
-
 
 end OMA.WeirdTwelve
 
@@ -687,7 +687,6 @@ theorem Actual.primes12_extract {n p e : ℕ} {pre tail : List (ℕ × ℕ)}
       apply powers12_extract (step:=fun i x y => step q i x y qs) (done:=0) (fuel:=48) fpd.2.2 (by omega) live
       simpa [geom] using ok.1
     · exact ih A.tail (by omega) (by omega) ok.2
-
 
 end OMA.WeirdTwelve
 end
@@ -894,7 +893,6 @@ theorem last_prime_of_deficient_prefix {b q a : ℕ} (hp : q.Prime) (hc : b.Copr
   change q = s/d + 1
   omega
 
-
 /-- For the last prime to exponent one, the excess and q satisfy an exact
 linear equation. Thus each exceptional excess gives at most one prime. -/
 theorem simple_last_equation {b q E : ℕ} (hp : q.Prime) (hc : b.Coprime q)
@@ -905,7 +903,6 @@ theorem simple_last_equation {b q E : ℕ} (hp : q.Prime) (hc : b.Coprime q)
   have h : sigma 1 b + (2*b - sigma 1 b) = 2*b := by omega
   rw [sigma_prime_mul b q hp hc] at he
   nlinarith only [he, congrArg (· * q) h]
-
 
 end OMA.WeirdEleven
 end
@@ -1349,7 +1346,6 @@ theorem closed_bits {b s m E lo : ℕ} {low : Low} (hb : 0 < b) (hs : 0 < s)
     low.bits.testBit E = true :=
   OMA.WeirdEleven.closed_bits hb hs hd hl hc he hmod hm ((closed_eq ..).symm.trans h)
 
-
 private def firstTest (g m k lo hi bits : ℕ) (u : Bool) : Bool :=
   decide (g%4 ≠ 2) || bits.testBit g || (u && residueOut m lo hi (k%m))
 
@@ -1580,28 +1576,18 @@ section
 namespace OMA.WeirdEleven.Replay
 open OMA.WeirdSeven.H3
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def factorialBound : ℕ := 380892263763056972698595524350736933545970238573408427883655838887865527498969322620843829924502074302514052524979028027751108334657896696442372994639480443832950613971571859528835715269633083149369445271480789636247481797836800000000000000000000000000000000000
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem factorialBound_eq : factorialBound = Nat.factorial 149 := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def primeFilter (n : ℕ) : Bool :=
   if n ≤ 149 then decide n.Prime else n.gcd factorialBound == 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem primeFilter_of_prime {p : ℕ} (hp : p.Prime) : primeFilter p = true := by
   by_cases h : p ≤ 149
   · simp [primeFilter, h, hp]
   simp only [primeFilter, h, if_false, beq_iff_eq, factorialBound_eq]
   exact hp.coprime_iff_not_dvd.mpr (fun hd => h (hp.dvd_factorial.mp hd))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem atlasRange (a k : ℕ) : Atlas a (a+k) ((List.range' a k).filter primeFilter) := by
   refine ⟨by omega, ?_, ?_, ?_⟩
   · intro p hp hl hh
@@ -1610,8 +1596,6 @@ private theorem atlasRange (a k : ℕ) : Atlas a (a+k) ((List.range' a k).filter
   · intro p hp
     exact List.mem_range'_1.mp (List.mem_filter.mp hp).1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem atlasJoin {a b c : ℕ} {xs ys : List ℕ}
     (left : Atlas a b xs) (right : Atlas b c ys) : Atlas a c (xs++ys) := by
   refine ⟨left.le_sentinel.trans right.le_sentinel, ?_, ?_, ?_⟩
@@ -1626,301 +1610,181 @@ private theorem atlasJoin {a b c : ℕ} {xs ys : List ℕ}
     · exact ⟨(left.bounds p h).1, (left.bounds p h).2.trans_le right.le_sentinel⟩
     · exact ⟨left.le_sentinel.trans (right.bounds p h).1, (right.bounds p h).2⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part0 : List ℕ := [5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert0 : Atlas 4 431 part0 := by
   have h : part0 = (List.range' 4 427).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 4 427
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part1 : List ℕ := [431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert1 : Atlas 431 967 part1 := by
   have h : part1 = (List.range' 431 536).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 431 536
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part2 : List ℕ := [967, 971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093, 1097, 1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229, 1231, 1237, 1249, 1259, 1277, 1279, 1283, 1289, 1291, 1297, 1301, 1303, 1307, 1319, 1321, 1327, 1361, 1367, 1373, 1381, 1399, 1409, 1423, 1427, 1429, 1433, 1439, 1447, 1451, 1453, 1459, 1471, 1481, 1483, 1487, 1489, 1493, 1499, 1511, 1523, 1531]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert2 : Atlas 967 1543 part2 := by
   have h : part2 = (List.range' 967 576).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 967 576
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part3 : List ℕ := [1543, 1549, 1553, 1559, 1567, 1571, 1579, 1583, 1597, 1601, 1607, 1609, 1613, 1619, 1621, 1627, 1637, 1657, 1663, 1667, 1669, 1693, 1697, 1699, 1709, 1721, 1723, 1733, 1741, 1747, 1753, 1759, 1777, 1783, 1787, 1789, 1801, 1811, 1823, 1831, 1847, 1861, 1867, 1871, 1873, 1877, 1879, 1889, 1901, 1907, 1913, 1931, 1933, 1949, 1951, 1973, 1979, 1987, 1993, 1997, 1999, 2003, 2011, 2017, 2027, 2029, 2039, 2053, 2063, 2069, 2081, 2083, 2087, 2089, 2099, 2111, 2113, 2129, 2131, 2137]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert3 : Atlas 1543 2141 part3 := by
   have h : part3 = (List.range' 1543 598).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 1543 598
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part4 : List ℕ := [2141, 2143, 2153, 2161, 2179, 2203, 2207, 2213, 2221, 2237, 2239, 2243, 2251, 2267, 2269, 2273, 2281, 2287, 2293, 2297, 2309, 2311, 2333, 2339, 2341, 2347, 2351, 2357, 2371, 2377, 2381, 2383, 2389, 2393, 2399, 2411, 2417, 2423, 2437, 2441, 2447, 2459, 2467, 2473, 2477, 2503, 2521, 2531, 2539, 2543, 2549, 2551, 2557, 2579, 2591, 2593, 2609, 2617, 2621, 2633, 2647, 2657, 2659, 2663, 2671, 2677, 2683, 2687, 2689, 2693, 2699, 2707, 2711, 2713, 2719, 2729, 2731, 2741, 2749, 2753]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert4 : Atlas 2141 2767 part4 := by
   have h : part4 = (List.range' 2141 626).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 2141 626
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part5 : List ℕ := [2767, 2777, 2789, 2791, 2797, 2801, 2803, 2819, 2833, 2837, 2843, 2851, 2857, 2861, 2879, 2887, 2897, 2903, 2909, 2917, 2927, 2939, 2953, 2957, 2963, 2969, 2971, 2999, 3001, 3011, 3019, 3023, 3037, 3041, 3049, 3061, 3067, 3079, 3083, 3089, 3109, 3119, 3121, 3137, 3163, 3167, 3169, 3181, 3187, 3191, 3203, 3209, 3217, 3221, 3229, 3251, 3253, 3257, 3259, 3271, 3299, 3301, 3307, 3313, 3319, 3323, 3329, 3331, 3343, 3347, 3359, 3361, 3371, 3373, 3389, 3391, 3407, 3413, 3433, 3449]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert5 : Atlas 2767 3457 part5 := by
   have h : part5 = (List.range' 2767 690).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 2767 690
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part6 : List ℕ := [3457, 3461, 3463, 3467, 3469, 3491, 3499, 3511, 3517, 3527, 3529, 3533, 3539, 3541, 3547, 3557, 3559, 3571, 3581, 3583, 3593, 3607, 3613, 3617, 3623, 3631, 3637, 3643, 3659, 3671, 3673, 3677, 3691, 3697, 3701, 3709, 3719, 3727, 3733, 3739, 3761, 3767, 3769, 3779, 3793, 3797, 3803, 3821, 3823, 3833, 3847, 3851, 3853, 3863, 3877, 3881, 3889, 3907, 3911, 3917, 3919, 3923, 3929, 3931, 3943, 3947, 3967, 3989, 4001, 4003, 4007, 4013, 4019, 4021, 4027, 4049, 4051, 4057, 4073, 4079]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert6 : Atlas 3457 4091 part6 := by
   have h : part6 = (List.range' 3457 634).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 3457 634
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part7 : List ℕ := [4091, 4093, 4099, 4111, 4127, 4129, 4133, 4139, 4153, 4157, 4159, 4177, 4201, 4211, 4217, 4219, 4229, 4231, 4241, 4243, 4253, 4259, 4261, 4271, 4273, 4283, 4289, 4297, 4327, 4337, 4339, 4349, 4357, 4363, 4373, 4391, 4397, 4409, 4421, 4423, 4441, 4447, 4451, 4457, 4463, 4481, 4483, 4493, 4507, 4513, 4517, 4519, 4523, 4547, 4549, 4561, 4567, 4583, 4591, 4597, 4603, 4621, 4637, 4639, 4643, 4649, 4651, 4657, 4663, 4673, 4679, 4691, 4703, 4721, 4723, 4729, 4733, 4751, 4759, 4783]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert7 : Atlas 4091 4787 part7 := by
   have h : part7 = (List.range' 4091 696).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 4091 696
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part8 : List ℕ := [4787, 4789, 4793, 4799, 4801, 4813, 4817, 4831, 4861, 4871, 4877, 4889, 4903, 4909, 4919, 4931, 4933, 4937, 4943, 4951, 4957, 4967, 4969, 4973, 4987, 4993, 4999, 5003, 5009, 5011, 5021, 5023, 5039, 5051, 5059, 5077, 5081, 5087, 5099, 5101, 5107, 5113, 5119, 5147, 5153, 5167, 5171, 5179, 5189, 5197, 5209, 5227, 5231, 5233, 5237, 5261, 5273, 5279, 5281, 5297, 5303, 5309, 5323, 5333, 5347, 5351, 5381, 5387, 5393, 5399, 5407, 5413, 5417, 5419, 5431, 5437, 5441, 5443, 5449, 5471]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert8 : Atlas 4787 5477 part8 := by
   have h : part8 = (List.range' 4787 690).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 4787 690
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part9 : List ℕ := [5477, 5479, 5483, 5501, 5503, 5507, 5519, 5521, 5527, 5531, 5557, 5563, 5569, 5573, 5581, 5591, 5623, 5639, 5641, 5647, 5651, 5653, 5657, 5659, 5669, 5683, 5689, 5693, 5701, 5711, 5717, 5737, 5741, 5743, 5749, 5779, 5783, 5791, 5801, 5807, 5813, 5821, 5827, 5839, 5843, 5849, 5851, 5857, 5861, 5867, 5869, 5879, 5881, 5897, 5903, 5923, 5927, 5939, 5953, 5981, 5987, 6007, 6011, 6029, 6037, 6043, 6047, 6053, 6067, 6073, 6079, 6089, 6091, 6101, 6113, 6121, 6131, 6133, 6143, 6151]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert9 : Atlas 5477 6163 part9 := by
   have h : part9 = (List.range' 5477 686).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 5477 686
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part10 : List ℕ := [6163, 6173, 6197, 6199, 6203, 6211, 6217, 6221, 6229, 6247, 6257, 6263, 6269, 6271, 6277, 6287, 6299, 6301, 6311, 6317, 6323, 6329, 6337, 6343, 6353, 6359, 6361, 6367, 6373, 6379, 6389, 6397, 6421, 6427, 6449, 6451, 6469, 6473, 6481, 6491, 6521, 6529, 6547, 6551, 6553, 6563, 6569, 6571, 6577, 6581, 6599, 6607, 6619, 6637, 6653, 6659, 6661, 6673, 6679, 6689, 6691, 6701, 6703, 6709, 6719, 6733, 6737, 6761, 6763, 6779, 6781, 6791, 6793, 6803, 6823, 6827, 6829, 6833, 6841, 6857]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert10 : Atlas 6163 6863 part10 := by
   have h : part10 = (List.range' 6163 700).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 6163 700
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part11 : List ℕ := [6863, 6869, 6871, 6883, 6899, 6907, 6911, 6917, 6947, 6949, 6959, 6961, 6967, 6971, 6977, 6983, 6991, 6997, 7001, 7013, 7019, 7027, 7039, 7043, 7057, 7069, 7079, 7103, 7109, 7121, 7127, 7129, 7151, 7159, 7177, 7187, 7193, 7207, 7211, 7213, 7219, 7229, 7237, 7243, 7247, 7253, 7283, 7297, 7307, 7309, 7321, 7331, 7333, 7349, 7351, 7369, 7393, 7411, 7417, 7433, 7451, 7457, 7459, 7477, 7481, 7487, 7489, 7499, 7507, 7517, 7523, 7529, 7537, 7541, 7547, 7549, 7559, 7561, 7573, 7577]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert11 : Atlas 6863 7583 part11 := by
   have h : part11 = (List.range' 6863 720).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 6863 720
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part12 : List ℕ := [7583, 7589, 7591, 7603, 7607, 7621, 7639, 7643, 7649, 7669, 7673, 7681, 7687, 7691, 7699, 7703, 7717, 7723, 7727, 7741, 7753, 7757, 7759, 7789, 7793, 7817, 7823, 7829, 7841, 7853, 7867, 7873, 7877, 7879, 7883, 7901, 7907, 7919, 7927, 7933, 7937, 7949, 7951, 7963, 7993, 8009, 8011, 8017, 8039, 8053, 8059, 8069, 8081, 8087, 8089, 8093, 8101, 8111, 8117, 8123, 8147, 8161, 8167, 8171, 8179, 8191, 8209, 8219, 8221, 8231, 8233, 8237, 8243, 8263, 8269, 8273, 8287, 8291, 8293, 8297]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert12 : Atlas 7583 8311 part12 := by
   have h : part12 = (List.range' 7583 728).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 7583 728
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part13 : List ℕ := [8311, 8317, 8329, 8353, 8363, 8369, 8377, 8387, 8389, 8419, 8423, 8429, 8431, 8443, 8447, 8461, 8467, 8501, 8513, 8521, 8527, 8537, 8539, 8543, 8563, 8573, 8581, 8597, 8599, 8609, 8623, 8627, 8629, 8641, 8647, 8663, 8669, 8677, 8681, 8689, 8693, 8699, 8707, 8713, 8719, 8731, 8737, 8741, 8747, 8753, 8761, 8779, 8783, 8803, 8807, 8819, 8821, 8831, 8837, 8839, 8849, 8861, 8863, 8867, 8887, 8893, 8923, 8929, 8933, 8941, 8951, 8963, 8969, 8971, 8999, 9001, 9007, 9011, 9013, 9029]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert13 : Atlas 8311 9041 part13 := by
   have h : part13 = (List.range' 8311 730).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 8311 730
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part14 : List ℕ := [9041, 9043, 9049, 9059, 9067, 9091, 9103, 9109, 9127, 9133, 9137, 9151, 9157, 9161, 9173, 9181, 9187, 9199, 9203, 9209, 9221, 9227, 9239, 9241, 9257, 9277, 9281, 9283, 9293, 9311, 9319, 9323, 9337, 9341, 9343, 9349, 9371, 9377, 9391, 9397, 9403, 9413, 9419, 9421, 9431, 9433, 9437, 9439, 9461, 9463, 9467, 9473, 9479, 9491, 9497, 9511, 9521, 9533, 9539, 9547, 9551, 9587, 9601, 9613, 9619, 9623, 9629, 9631, 9643, 9649, 9661, 9677, 9679, 9689, 9697, 9719, 9721, 9733, 9739, 9743]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert14 : Atlas 9041 9749 part14 := by
   have h : part14 = (List.range' 9041 708).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 9041 708
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part15 : List ℕ := [9749, 9767, 9769, 9781, 9787, 9791, 9803, 9811, 9817, 9829, 9833, 9839, 9851, 9857, 9859, 9871, 9883, 9887, 9901, 9907, 9923, 9929, 9931, 9941, 9949, 9967, 9973, 10007, 10009, 10037, 10039, 10061, 10067, 10069, 10079, 10091, 10093, 10099, 10103, 10111, 10133, 10139, 10141, 10151, 10159, 10163, 10169, 10177, 10181, 10193, 10211, 10223, 10243, 10247, 10253, 10259, 10267, 10271, 10273, 10289, 10301, 10303, 10313, 10321, 10331, 10333, 10337, 10343, 10357, 10369, 10391, 10399, 10427, 10429, 10433, 10453, 10457, 10459, 10463, 10477]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert15 : Atlas 9749 10487 part15 := by
   have h : part15 = (List.range' 9749 738).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 9749 738
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part16 : List ℕ := [10487, 10499, 10501, 10513, 10529, 10531, 10559, 10567, 10589, 10597, 10601, 10607, 10613, 10627, 10631, 10639, 10651, 10657, 10663, 10667, 10687, 10691, 10709, 10711, 10723, 10729, 10733, 10739, 10753, 10771, 10781, 10789, 10799, 10831, 10837, 10847, 10853, 10859, 10861, 10867, 10883, 10889, 10891, 10903, 10909, 10937, 10939, 10949, 10957, 10973, 10979, 10987, 10993, 11003, 11027, 11047, 11057, 11059, 11069, 11071, 11083, 11087, 11093, 11113, 11117, 11119, 11131, 11149, 11159, 11161, 11171, 11173, 11177, 11197, 11213, 11239, 11243, 11251, 11257, 11261]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert16 : Atlas 10487 11273 part16 := by
   have h : part16 = (List.range' 10487 786).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 10487 786
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part17 : List ℕ := [11273, 11279, 11287, 11299, 11311, 11317, 11321, 11329, 11351, 11353, 11369, 11383, 11393, 11399, 11411, 11423, 11437, 11443, 11447, 11467, 11471, 11483, 11489, 11491, 11497, 11503, 11519, 11527, 11549, 11551, 11579, 11587, 11593, 11597, 11617, 11621, 11633, 11657, 11677, 11681, 11689, 11699, 11701, 11717, 11719, 11731, 11743, 11777, 11779, 11783, 11789, 11801, 11807, 11813, 11821, 11827, 11831, 11833, 11839, 11863, 11867, 11887, 11897, 11903, 11909, 11923, 11927, 11933, 11939, 11941, 11953, 11959, 11969, 11971, 11981, 11987, 12007, 12011, 12037, 12041]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert17 : Atlas 11273 12043 part17 := by
   have h : part17 = (List.range' 11273 770).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 11273 770
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part18 : List ℕ := [12043, 12049, 12071, 12073, 12097, 12101, 12107, 12109, 12113, 12119, 12143, 12149, 12157, 12161, 12163, 12197, 12203, 12211, 12227, 12239, 12241, 12251, 12253, 12263, 12269, 12277, 12281, 12289, 12301, 12323, 12329, 12343, 12347, 12373, 12377, 12379, 12391, 12401, 12409, 12413, 12421, 12433, 12437, 12451, 12457, 12473, 12479, 12487, 12491, 12497, 12503, 12511, 12517, 12527, 12539, 12541, 12547, 12553, 12569, 12577, 12583, 12589, 12601, 12611, 12613, 12619, 12637, 12641, 12647, 12653, 12659, 12671, 12689, 12697, 12703, 12713, 12721, 12739, 12743, 12757]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert18 : Atlas 12043 12763 part18 := by
   have h : part18 = (List.range' 12043 720).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 12043 720
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part19 : List ℕ := [12763, 12781, 12791, 12799, 12809, 12821, 12823, 12829, 12841, 12853, 12889, 12893, 12899, 12907, 12911, 12917, 12919, 12923, 12941, 12953, 12959, 12967, 12973, 12979, 12983, 13001, 13003, 13007, 13009, 13033, 13037, 13043, 13049, 13063, 13093, 13099, 13103, 13109, 13121, 13127, 13147, 13151, 13159, 13163, 13171, 13177, 13183, 13187, 13217, 13219, 13229, 13241, 13249, 13259, 13267, 13291, 13297, 13309, 13313, 13327, 13331, 13337, 13339, 13367, 13381, 13397, 13399, 13411, 13417, 13421, 13441, 13451, 13457, 13463, 13469, 13477, 13487, 13499, 13513, 13523]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert19 : Atlas 12763 13537 part19 := by
   have h : part19 = (List.range' 12763 774).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 12763 774
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part20 : List ℕ := [13537, 13553, 13567, 13577, 13591, 13597, 13613, 13619, 13627, 13633, 13649, 13669, 13679, 13681, 13687, 13691, 13693, 13697, 13709, 13711, 13721, 13723, 13729, 13751, 13757, 13759, 13763, 13781, 13789, 13799, 13807, 13829, 13831, 13841, 13859, 13873, 13877, 13879, 13883, 13901, 13903, 13907, 13913, 13921, 13931, 13933, 13963, 13967, 13997, 13999, 14009, 14011, 14029, 14033, 14051, 14057, 14071, 14081, 14083, 14087, 14107, 14143, 14149, 14153, 14159, 14173, 14177, 14197, 14207, 14221, 14243, 14249, 14251, 14281, 14293, 14303, 14321, 14323, 14327, 14341]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert20 : Atlas 13537 14347 part20 := by
   have h : part20 = (List.range' 13537 810).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 13537 810
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part21 : List ℕ := [14347, 14369, 14387, 14389, 14401, 14407, 14411, 14419, 14423, 14431, 14437, 14447, 14449, 14461, 14479, 14489, 14503, 14519, 14533, 14537, 14543, 14549, 14551, 14557, 14561, 14563, 14591, 14593, 14621, 14627, 14629, 14633, 14639, 14653, 14657, 14669, 14683, 14699, 14713, 14717, 14723, 14731, 14737, 14741, 14747, 14753, 14759, 14767, 14771, 14779, 14783, 14797, 14813, 14821, 14827, 14831, 14843, 14851, 14867, 14869, 14879, 14887, 14891, 14897, 14923, 14929, 14939, 14947, 14951, 14957, 14969, 14983, 15013, 15017, 15031, 15053, 15061, 15073, 15077, 15083]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert21 : Atlas 14347 15091 part21 := by
   have h : part21 = (List.range' 14347 744).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 14347 744
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part22 : List ℕ := [15091, 15101, 15107, 15121, 15131, 15137, 15139, 15149, 15161, 15173, 15187, 15193, 15199, 15217, 15227, 15233, 15241, 15259, 15263, 15269, 15271, 15277, 15287, 15289, 15299, 15307, 15313, 15319, 15329, 15331, 15349, 15359, 15361, 15373, 15377, 15383, 15391, 15401, 15413, 15427, 15439, 15443, 15451, 15461, 15467, 15473, 15493, 15497, 15511, 15527, 15541, 15551, 15559, 15569, 15581, 15583, 15601, 15607, 15619, 15629, 15641, 15643, 15647, 15649, 15661, 15667, 15671, 15679, 15683, 15727, 15731, 15733, 15737, 15739, 15749, 15761, 15767, 15773, 15787, 15791]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert22 : Atlas 15091 15797 part22 := by
   have h : part22 = (List.range' 15091 706).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 15091 706
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part23 : List ℕ := [15797, 15803, 15809, 15817, 15823, 15859, 15877, 15881, 15887, 15889, 15901, 15907, 15913, 15919, 15923, 15937, 15959, 15971, 15973, 15991, 16001, 16007, 16033, 16057, 16061, 16063, 16067, 16069, 16073, 16087, 16091, 16097, 16103, 16111, 16127, 16139, 16141, 16183, 16187, 16189, 16193, 16217, 16223, 16229, 16231, 16249, 16253, 16267, 16273, 16301, 16319, 16333, 16339, 16349, 16361, 16363, 16369, 16381, 16411, 16417, 16421, 16427, 16433, 16447, 16451, 16453, 16477, 16481, 16487, 16493, 16519, 16529, 16547, 16553, 16561, 16567, 16573, 16603, 16607, 16619]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert23 : Atlas 15797 16631 part23 := by
   have h : part23 = (List.range' 15797 834).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 15797 834
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part24 : List ℕ := [16631, 16633, 16649, 16651, 16657, 16661, 16673, 16691, 16693, 16699, 16703, 16729, 16741, 16747, 16759, 16763, 16787, 16811, 16823, 16829, 16831, 16843, 16871, 16879, 16883, 16889, 16901, 16903, 16921, 16927, 16931, 16937, 16943, 16963, 16979, 16981, 16987, 16993, 17011, 17021, 17027, 17029, 17033, 17041, 17047, 17053, 17077, 17093, 17099, 17107, 17117, 17123, 17137, 17159, 17167, 17183, 17189, 17191, 17203, 17207, 17209, 17231, 17239, 17257, 17291, 17293, 17299, 17317, 17321, 17327, 17333, 17341, 17351, 17359, 17377, 17383, 17387, 17389, 17393, 17401]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert24 : Atlas 16631 17417 part24 := by
   have h : part24 = (List.range' 16631 786).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 16631 786
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part25 : List ℕ := [17417, 17419, 17431, 17443, 17449, 17467, 17471, 17477, 17483, 17489, 17491, 17497, 17509, 17519, 17539, 17551, 17569, 17573, 17579, 17581, 17597, 17599, 17609, 17623, 17627, 17657, 17659, 17669, 17681, 17683, 17707, 17713, 17729, 17737, 17747, 17749, 17761, 17783, 17789, 17791, 17807, 17827, 17837, 17839, 17851, 17863, 17881, 17891, 17903, 17909, 17911, 17921, 17923, 17929, 17939, 17957, 17959, 17971, 17977, 17981, 17987, 17989, 18013, 18041, 18043, 18047, 18049, 18059, 18061, 18077, 18089, 18097, 18119, 18121, 18127, 18131, 18133, 18143, 18149, 18169]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert25 : Atlas 17417 18181 part25 := by
   have h : part25 = (List.range' 17417 764).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 17417 764
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part26 : List ℕ := [18181, 18191, 18199, 18211, 18217, 18223, 18229, 18233, 18251, 18253, 18257, 18269, 18287, 18289, 18301, 18307, 18311, 18313, 18329, 18341, 18353, 18367, 18371, 18379, 18397, 18401, 18413, 18427, 18433, 18439, 18443, 18451, 18457, 18461, 18481, 18493, 18503, 18517, 18521, 18523, 18539, 18541, 18553, 18583, 18587, 18593, 18617, 18637, 18661, 18671, 18679, 18691, 18701, 18713, 18719, 18731, 18743, 18749, 18757, 18773, 18787, 18793, 18797, 18803, 18839, 18859, 18869, 18899, 18911, 18913, 18917, 18919, 18947, 18959, 18973, 18979, 19001, 19009, 19013, 19031]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert26 : Atlas 18181 19037 part26 := by
   have h : part26 = (List.range' 18181 856).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 18181 856
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part27 : List ℕ := [19037, 19051, 19069, 19073, 19079, 19081, 19087, 19121, 19139, 19141, 19157, 19163, 19181, 19183, 19207, 19211, 19213, 19219, 19231, 19237, 19249, 19259, 19267, 19273, 19289, 19301, 19309, 19319, 19333, 19373, 19379, 19381, 19387, 19391, 19403, 19417, 19421, 19423, 19427, 19429, 19433, 19441, 19447, 19457, 19463, 19469, 19471, 19477, 19483, 19489, 19501, 19507, 19531, 19541, 19543, 19553, 19559, 19571, 19577, 19583, 19597, 19603, 19609, 19661, 19681, 19687, 19697, 19699, 19709, 19717, 19727, 19739, 19751, 19753, 19759, 19763, 19777, 19793, 19801, 19813]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert27 : Atlas 19037 19819 part27 := by
   have h : part27 = (List.range' 19037 782).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 19037 782
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private def part28 : List ℕ := [19819, 19841, 19843, 19853, 19861, 19867, 19889, 19891, 19913, 19919, 19927, 19937, 19949, 19961, 19963, 19973, 19979, 19991, 19993, 19997]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem cert28 : Atlas 19819 20000 part28 := by
   have h : part28 = (List.range' 19819 181).filter primeFilter := by decide +kernel
   rw [h]
   exact atlasRange 19819 181
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def wide : List ℕ := (part0 ++ (part1 ++ (part2 ++ (part3 ++ (part4 ++ (part5 ++ (part6 ++ (part7 ++ (part8 ++ (part9 ++ (part10 ++ (part11 ++ (part12 ++ (part13 ++ (part14 ++ (part15 ++ (part16 ++ (part17 ++ (part18 ++ (part19 ++ (part20 ++ (part21 ++ (part22 ++ (part23 ++ (part24 ++ (part25 ++ (part26 ++ (part27 ++ part28))))))))))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem wideAtlas : Atlas 4 20000 wide := (atlasJoin cert0 (atlasJoin cert1 (atlasJoin cert2 (atlasJoin cert3 (atlasJoin cert4 (atlasJoin cert5 (atlasJoin cert6 (atlasJoin cert7 (atlasJoin cert8 (atlasJoin cert9 (atlasJoin cert10 (atlasJoin cert11 (atlasJoin cert12 (atlasJoin cert13 (atlasJoin cert14 (atlasJoin cert15 (atlasJoin cert16 (atlasJoin cert17 (atlasJoin cert18 (atlasJoin cert19 (atlasJoin cert20 (atlasJoin cert21 (atlasJoin cert22 (atlasJoin cert23 (atlasJoin cert24 (atlasJoin cert25 (atlasJoin cert26 (atlasJoin cert27 cert28))))))))))))))))))))))))))))
 end OMA.WeirdEleven.Replay
 end
@@ -2398,7 +2262,6 @@ def labels16 : List (List Nat) := [[0, 0, 0, 0, 0, 0, 0], [3, 4, 5, 6, 7, 8, 9],
 
 def masks16 : List Nat := [131072, 1766847065189760469009379982608079610317941132319476720227247324252930048, 1766847170502052137566566686235098064812212975757201008395684192836452352, 1766853804765051509562104652000201095096577349435738236217510865410457600, 1766853804765051509562105569006843658675800929384473607518135991493591040, 1766855489761718230997021389906320254317952738185813431408224989467246592, 1766855489761718230997021389906320254317952738185813431408224990006214656, 1766855911010884906758264087819729180083758591842548100725544064726728704, 1766855911010884906758264133670061308262719770839984869290575323178336256, 1766856016323176575411231808601197816404388303474603481435464861875044352, 454079697333452815563768455993694696259120006240205650868523800417088372736, 454079697445347125461610466957285443777025112491323963477108079534625849344, 454079704494688649419508505842865387762825677550637588943033217095646380032, 454079704600000941088065693463499048780899172974024048602502279090313035776, 454079704606582959317350516806456135280730783801755901551617496213183856640, 454079704606582959317350517723462777844310007381704636922918121339266990080, 454079704632911032234489814398031487746021737973801594274712076997321752576, 454079704632911032234489814455344402906245439447548390235418366070386262016, 454079704634556536791811020441613704621285048361080556149080532273025974272, 454079704634556536791811020498926619781508749834827352109786821346090483712]
 
-
 def table (M r v : Nat) : Nat :=
   if M = 9 then masks9[(labels9[r]?.getD [])[v]?.getD 0]?.getD 0
   else masks16[(labels16[r]?.getD [])[v]?.getD 0]?.getD 0
@@ -2714,7 +2577,6 @@ theorem minimum_valid {ss : List Slot} {xs : Coordinates}
       obtain ⟨z, hzmem, hzfit⟩ := exists_fit_of_mem ht htmem
       simpa only [Slot.minimum, hfit.2.1, hzfit.2.1] using horder z hzmem
 
-
 open Finset
 
 structure Box where
@@ -2808,7 +2670,6 @@ theorem tightlySorted_pairwise {ds : List ℕ} (h : tightlySorted ds = true) :
 
 theorem tightlySorted_nodup {ds : List ℕ} (h : tightlySorted ds = true) : ds.Nodup :=
   (tightlySorted_pairwise h).imp Nat.ne_of_lt
-
 
 theorem forall₂_slot_split {ss : List Slot} {xs : Coordinates} {i : ℕ} {s : Slot}
     (h : List.Forall₂ Slot.Fits ss xs) (hi : ss[i]? = some s) (hf : s.fixed = false) :
@@ -3102,7 +2963,6 @@ def mayBeOddPrime (n : ℕ) : Bool := !hasOddFactor n n 3
 theorem mayBeOddPrime_of_prime {n : ℕ} (hp : n.Prime) : mayBeOddPrime n = true := by
   simp [mayBeOddPrime, hasOddFactor_false_of_prime hp]
 
-
 /-- Advance past at most `fuel` odd composite numbers. A stopped scan is
 still a lower bound, whether or not its returned endpoint is prime. -/
 def firstAllowedOdd (p : ℕ) : ℕ → ℕ
@@ -3254,7 +3114,6 @@ theorem close_of_ranked_upper {b : Box} (hnext : 1 < b.next) (hodd : Odd b.next)
   rw [coordinate_index_eq, divisorSum_eq hvalid, ← Nat.abundancyIndex] at hle
   exact (Nat.abundant_iff_two_lt_abundancyIndex.mp hw.1).not_ge hle
 
-
 def exponentBudget (B : ℕ) (b : Box) : ℕ :=
   (B - 1) / (number b.minimum * (tailPrimeFloor b.next b.remaining).prod)
 
@@ -3339,7 +3198,6 @@ theorem numericalFit_cap {ss : List Slot} {xs : Coordinates} {R : ℕ}
         omega
       · simp [exponentCapSlot, hf, hx.2.2.2 hf]
     exact .cons ⟨hx, he⟩ (ih hsizeTail)
-
 
 theorem match_capped_numericalFit {b : Box} {B : ℕ} {xs ys : Coordinates}
     (hnext : 1 < b.next) (hodd : Odd b.next) (hmatch : b.Matches xs ys)
@@ -3533,7 +3391,6 @@ def sortedDivisors (fs : Coordinates) : List ℕ :=
 def smallPrefix : ℕ → List ℕ → List ℕ
   | _, [] => []
   | room, d :: ds => if d ≤ room then d :: smallPrefix (room - d) ds else []
-
 
 def highestPresent : ℕ → ℕ → ℕ → ℕ
   | 0, _, lo => lo
@@ -4000,7 +3857,6 @@ theorem cover_raise_existing_prime {u q a C G : ℕ}
   change Covered (D ∪ E) C (((∑ x ∈ D, x) + ∑ x ∈ E, x) - C) at hf
   rw [← Finset.sum_union hDis, hUnion] at hf
   exact hf
-
 
 theorem properDivisorSubsetOfDvd {n m : ℕ} (hm : 0 < m) (h : n ∣ m) :
     n.properDivisors ⊆ m.properDivisors := by
@@ -6128,78 +5984,48 @@ end
 
 section
 namespace OMA.WeirdTen.High
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block0 : (⟨[⟨3,2,true⟩,⟨5,1,true⟩],41,9⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) .nil (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block1 : (⟨[⟨3,3,false⟩,⟨5,1,true⟩],41,9⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) .nil (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block2 : (⟨[⟨3,1,true⟩,⟨5,1,true⟩,⟨7,1,false⟩],37,8⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) .nil (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block3 : (⟨[⟨3,2,true⟩,⟨5,1,true⟩],29,9⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) (.cons eleven80Block0 .nil) (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block4 : (⟨[⟨3,2,false⟩,⟨5,1,false⟩],23,9⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) (.cons eleven80Block3 (.cons eleven80Block1 .nil)) (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block5 : (⟨[⟨3,2,false⟩,⟨7,1,false⟩],23,9⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) .nil (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block6 : (⟨[⟨3,1,true⟩,⟨5,1,false⟩],19,9⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) .nil (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block7 : (⟨[⟨3,1,true⟩,⟨5,1,false⟩],13,9⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) (.cons eleven80Block6 .nil) (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block8 : (⟨[⟨3,2,false⟩,⟨5,1,false⟩],13,9⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) (.cons eleven80Block4 .nil) (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block9 : (⟨[⟨3,2,false⟩,⟨11,1,false⟩],13,9⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) .nil (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block10 : (⟨[⟨3,1,true⟩,⟨7,1,false⟩],11,9⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) .nil (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block11 : (⟨[⟨3,2,false⟩,⟨7,1,false⟩],11,9⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) (.cons eleven80Block5 .nil) (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block12 : (⟨[⟨3,1,false⟩,⟨5,1,false⟩,⟨7,1,false⟩],11,8⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) (.cons eleven80Block2 .nil) (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block13 : (⟨[⟨3,1,false⟩],11,10⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) (.cons eleven80Block9 .nil) (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem eleven80Block14 : (⟨[⟨3,1,false⟩],5,10⟩ : Box).ClosedWhere (10^21) (residualCondition 80 []) :=
   eleven80Block (fuel := 160) (.cons eleven80Block12 (.cons eleven80Block7 (.cons eleven80Block8 (.cons eleven80Block10 (.cons eleven80Block11 (.cons eleven80Block13 .nil)))))) (by decide) (by decide) (by decide +kernel)
 
@@ -6603,7 +6429,6 @@ theorem last_bit {n E lo q e : ℕ} {pre : List (ℕ×ℕ)} {u : Replay.Low}
     have qval := last_prime_of_deficient_prefix hp.1 cp bp (deficient_of_sigma d1) ab
     rw [sEq] at qval
     exact powers_bit floor (num ▸ cap) le md pos ee ex qval sg checked.2
-
 
 end OMA.WeirdTen.Narrow
 end
@@ -7061,7 +6886,6 @@ theorem run_sound {n E v : ℕ} (cap : n<10^21) (small : E≤78)
             obtain ⟨post,atls,ch⟩ := f.primes12_extract cap nt atlas floor (floors _ (.head _)) ok
             exact finish post atls (by simpa [step,tlen] using ch)
 
-
 end OMA.WeirdTen.Rapid
 end
 
@@ -7209,7 +7033,6 @@ theorem run_sound {test : Test} (htest : Sound test) {n E v : ℕ} (cap : n<10^2
             obtain ⟨post,atls,ch⟩ := f.primes12_extract cap nt atlas floor (floors _ (.head _)) ok
             exact finish post atls (by simpa [step,tlen] using ch)
 
-
 end OMA.WeirdTen.Combo
 end
 
@@ -7239,84 +7062,44 @@ end
 section
 namespace OMA.WeirdTen.PairTab
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_9_0 : (List.range 7).all (rowOK 9 0) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_9_1 : (List.range 7).all (rowOK 9 1) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_9_2 : (List.range 7).all (rowOK 9 2) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_9_3 : (List.range 7).all (rowOK 9 3) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_9_4 : (List.range 7).all (rowOK 9 4) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_9_5 : (List.range 7).all (rowOK 9 5) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_9_6 : (List.range 7).all (rowOK 9 6) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_9_7 : (List.range 7).all (rowOK 9 7) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_9_8 : (List.range 7).all (rowOK 9 8) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_9_9 : (List.range 7).all (rowOK 9 9) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_16_0 : (List.range 7).all (rowOK 16 0) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_16_1 : (List.range 7).all (rowOK 16 1) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_16_2 : (List.range 7).all (rowOK 16 2) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_16_3 : (List.range 7).all (rowOK 16 3) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_16_4 : (List.range 7).all (rowOK 16 4) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_16_5 : (List.range 7).all (rowOK 16 5) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_16_6 : (List.range 7).all (rowOK 16 6) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_16_7 : (List.range 7).all (rowOK 16 7) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_16_8 : (List.range 7).all (rowOK 16 8) = true := by decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem row_16_9 : (List.range 7).all (rowOK 16 9) = true := by decide +kernel
 
 end OMA.WeirdTen.PairTab
@@ -7364,16 +7147,6 @@ end
 section
 namespace OMA.WeirdTen.PairTab
 
-
-
-
-
-
-
-
-
-
-
 private theorem rows_9 (r v : ℕ) (hr : r<10) (hv : v≤6) : rowOK 9 r v = true := by
   have mem : v ∈ List.range 7 := List.mem_range.mpr (by omega)
   interval_cases r
@@ -7387,16 +7160,6 @@ private theorem rows_9 (r v : ℕ) (hr : r<10) (hv : v≤6) : rowOK 9 r v = true
   · exact List.all_eq_true.mp row_9_7 v mem
   · exact List.all_eq_true.mp row_9_8 v mem
   · exact List.all_eq_true.mp row_9_9 v mem
-
-
-
-
-
-
-
-
-
-
 
 private theorem rows_16 (r v : ℕ) (hr : r<10) (hv : v≤6) : rowOK 16 r v = true := by
   have mem : v ∈ List.range 7 := List.mem_range.mpr (by omega)
@@ -7695,622 +7458,234 @@ def u0 := first 1
 def u1 := first 2
 def u2 := first 3
 def u3 := first 4
-def u4 := first 5
 def u5 := first 6
-def u6 := first 7
-def u7 := first 8
-def u8 := first 9
-def u9 := first 10
-def u10 := first 11
-def u11 := first 12
-def u12 := first 13
-def u13 := first 14
-def u14 := first 15
-def u15 := first 16
-def u16 := first 17
-def u17 := first 18
 def u18 := next u0 0
 def u19 := next u0 1
-def u20 := next u0 3
 def u21 := next u0 48
 def u22 := next u0 49
 def u23 := next u0 50
-def u24 := next u0 51
 def u25 := next u0 96
 def u26 := next u1 48
-def u27 := next u1 49
 def u28 := next u1 50
 def u29 := next u2 48
 def u30 := next u2 96
-def u31 := next u2 97
-def u32 := next u2 144
 def u33 := next u3 48
-def u34 := next u5 48
 def u35 := next u18 144
 def u36 := next u18 145
 def u37 := next u18 146
 def u38 := next u18 192
 def u39 := next u18 193
-def u40 := next u18 240
-def u41 := next u19 48
-def u42 := next u19 144
 def u43 := next u21 96
 def u44 := next u21 98
 def u45 := next u21 145
-def u46 := next u21 192
 def u47 := next u22 96
-def u48 := next u22 145
 def u49 := next u23 96
-def u50 := next u25 144
-def u51 := next u26 96
-def u52 := next u26 193
 def u53 := next u26 240
-def u54 := next u26 288
-def u55 := next u28 240
-def u56 := next u29 96
-def u57 := next u29 193
 def u58 := next u29 240
-def u59 := next u29 288
 def u60 := next u30 144
-def u61 := next u33 240
 def u62 := next u35 240
 def u63 := next u35 241
 def u64 := next u35 288
-def u65 := next u35 289
-def u66 := next u35 384
 def u67 := next u36 240
 def u68 := next u36 288
-def u69 := next u37 240
 def u70 := next u38 240
-def u71 := next u38 241
-def u72 := next u38 288
 def u73 := next u39 240
 def u74 := next u43 145
 def u75 := next u43 192
 def u76 := next u43 193
 def u77 := next u43 240
-def u78 := next u43 241
-def u79 := next u44 192
 def u80 := next u45 192
 def u81 := next u47 145
 def u82 := next u47 192
 def u83 := next u49 192
-def u84 := next u49 240
 def u85 := next u53 288
 def u86 := next u58 288
 def u87 := next u60 240
 def u88 := next u62 288
 def u89 := next u62 289
 def u90 := next u62 384
-def u91 := next u62 385
 def u92 := next u62 480
-def u93 := next u62 528
 def u94 := next u63 288
-def u95 := next u63 384
 def u96 := next u64 384
 def u97 := next u64 432
-def u98 := next u64 480
 def u99 := next u67 288
-def u100 := next u67 384
-def u101 := next u68 384
 def u102 := next u70 288
-def u103 := next u70 289
-def u104 := next u70 384
-def u105 := next u73 288
 def u106 := next u74 192
 def u107 := next u74 240
-def u108 := next u74 288
-def u109 := next u74 336
 def u110 := next u75 240
-def u111 := next u75 241
 def u112 := next u75 288
-def u113 := next u75 336
-def u114 := next u76 240
 def u115 := next u77 288
-def u116 := next u80 240
-def u117 := next u81 336
-def u118 := next u82 288
-def u119 := next u83 240
-def u120 := next u83 288
 def u121 := next u85 336
-def u122 := next u86 384
-def u123 := next u87 288
 def u124 := next u88 384
-def u125 := next u88 385
-def u126 := next u88 433
 def u127 := next u88 480
-def u128 := next u88 481
 def u129 := next u88 528
 def u130 := next u88 576
 def u131 := next u88 624
 def u132 := next u88 672
-def u133 := next u88 720
-def u134 := next u88 768
-def u135 := next u88 816
-def u136 := next u89 384
-def u137 := next u89 480
 def u138 := next u90 480
 def u139 := next u90 528
-def u140 := next u90 576
-def u141 := next u90 624
-def u142 := next u92 528
-def u143 := next u94 384
-def u144 := next u94 480
-def u145 := next u94 528
 def u146 := next u96 432
-def u147 := next u96 480
-def u148 := next u96 528
-def u149 := next u97 480
-def u150 := next u99 384
-def u151 := next u99 480
-def u152 := next u99 528
 def u153 := next u102 384
 def u154 := next u102 480
 def u155 := next u102 528
-def u156 := next u102 576
-def u157 := next u106 336
-def u158 := next u106 384
-def u159 := next u107 288
-def u160 := next u107 336
 def u161 := next u110 288
 def u162 := next u110 336
-def u163 := next u110 384
 def u164 := next u112 336
-def u165 := next u112 384
-def u166 := next u115 336
-def u167 := next u121 384
-def u168 := next u124 624
-def u169 := next u124 672
-def u170 := next u124 768
-def u171 := next u124 816
-def u172 := next u124 864
-def u173 := next u124 912
-def u174 := next u124 960
-def u175 := next u124 1008
-def u176 := next u124 1056
-def u177 := next u124 1104
-def u178 := next u127 528
-def u179 := next u127 576
-def u180 := next u127 624
-def u181 := next u127 672
-def u182 := next u127 720
-def u183 := next u127 768
-def u184 := next u127 816
-def u185 := next u127 864
-def u186 := next u127 912
-def u187 := next u129 576
-def u188 := next u129 624
-def u189 := next u129 672
-def u190 := next u129 720
-def u191 := next u129 768
-def u192 := next u129 816
-def u193 := next u129 864
-def u194 := next u130 624
-def u195 := next u130 672
-def u196 := next u130 720
-def u197 := next u130 768
-def u198 := next u130 816
-def u199 := next u131 672
-def u200 := next u131 720
-def u201 := next u132 720
-def u202 := next u138 528
-def u203 := next u138 576
-def u204 := next u138 624
-def u205 := next u139 576
-def u206 := next u146 480
-def u207 := next u153 480
-def u208 := next u153 528
-def u209 := next u153 576
-def u210 := next u153 624
-def u211 := next u154 528
-def u212 := next u155 576
-def u213 := next u161 576
-def u214 := next u161 624
-def u215 := next u161 672
-def u216 := next u161 720
-def u217 := next u162 384
-def u218 := next u162 576
-def u219 := next u164 384
 end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem h99 : remainder u99 [384,528,480] = true := by decide +kernel
-theorem h0 : remainder u0 [0,48,49,50,1,96,51,3] = true := by decide +kernel
-theorem h127 : remainder u127 [528,720,624,576,672,768,816,864,912] = true := by decide +kernel
-theorem h82 : remainder u82 [288] = true := by decide +kernel
-theorem h121 : remainder u121 [384] = true := by decide +kernel
-theorem h44 : remainder u44 [192] = true := by decide +kernel
-theorem v119 : Good u119 := by decide +kernel
-theorem h70 : remainder u70 [288,384,289] = true := by decide +kernel
-theorem h75 : remainder u75 [240,288,241,336] = true := by decide +kernel
-theorem v206 : Good u206 := by decide +kernel
-theorem v32 : Good u32 := by decide +kernel
-theorem v144 : Good u144 := by decide +kernel
-theorem v186 : Good u186 := by decide +kernel
-theorem v135 : Good u135 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem h131 : remainder u131 [672,720] = true := by decide +kernel
-theorem h153 : remainder u153 [480,576,528,624] = true := by decide +kernel
-theorem v187 : Good u187 := by decide +kernel
-theorem h87 : remainder u87 [288] = true := by decide +kernel
-theorem v217 : Good u217 := by decide +kernel
-theorem h63 : remainder u63 [288,384] = true := by decide +kernel
-theorem h112 : remainder u112 [336,384] = true := by decide +kernel
-theorem v59 : Good u59 := by decide +kernel
-theorem h83 : remainder u83 [240,288] = true := by decide +kernel
-theorem v191 : Good u191 := by decide +kernel
-theorem v192 : Good u192 := by decide +kernel
-theorem v158 : Good u158 := by decide +kernel
-theorem v201 : Good u201 := by decide +kernel
-theorem v14 : Good u14 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem v108 : Good u108 := by decide +kernel
-theorem h107 : remainder u107 [288,336] = true := by decide +kernel
-theorem v104 : Good u104 := by decide +kernel
-theorem h129 : remainder u129 [576,624,720,672,768,816,864] = true := by decide +kernel
-theorem v48 : Good u48 := by decide +kernel
-theorem v180 : Good u180 := by decide +kernel
-theorem h38 : remainder u38 [240,241,288] = true := by decide +kernel
-theorem h155 : remainder u155 [576] = true := by decide +kernel
-theorem v4 : Good u4 := by decide +kernel
-theorem v199 : Good u199 := by decide +kernel
-theorem v218 : Good u218 := by decide +kernel
-theorem v176 : Good u176 := by decide +kernel
-theorem v126 : Good u126 := by decide +kernel
-theorem v7 : Good u7 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
 namespace OMA.WeirdTen.CombinedEleven
 theorem h1 : remainder u1 [48,50,49] = true := by decide +kernel
-theorem h92 : remainder u92 [528] = true := by decide +kernel
-theorem h85 : remainder u85 [336] = true := by decide +kernel
-theorem h81 : remainder u81 [336] = true := by decide +kernel
-theorem h86 : remainder u86 [384] = true := by decide +kernel
-theorem v111 : Good u111 := by decide +kernel
-theorem v189 : Good u189 := by decide +kernel
-theorem v149 : Good u149 := by decide +kernel
-theorem v113 : Good u113 := by decide +kernel
-theorem h30 : remainder u30 [144] = true := by decide +kernel
-theorem v150 : Good u150 := by decide +kernel
-theorem v185 : Good u185 := by decide +kernel
-theorem v128 : Good u128 := by decide +kernel
-theorem v8 : Good u8 := by decide +kernel
 end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem h89 : remainder u89 [384,480] = true := by decide +kernel
-theorem h90 : remainder u90 [480,528,576,624] = true := by decide +kernel
-theorem v100 : Good u100 := by decide +kernel
-theorem h18 : remainder u18 [144,192,145,193,146,240] = true := by decide +kernel
-theorem v173 : Good u173 := by decide +kernel
-theorem v190 : Good u190 := by decide +kernel
-theorem v181 : Good u181 := by decide +kernel
-theorem v116 : Good u116 := by decide +kernel
-theorem h97 : remainder u97 [480] = true := by decide +kernel
-theorem v205 : Good u205 := by decide +kernel
-theorem v109 : Good u109 := by decide +kernel
-theorem v20 : Good u20 := by decide +kernel
-theorem v125 : Good u125 := by decide +kernel
-theorem v12 : Good u12 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem v71 : Good u71 := by decide +kernel
-theorem h23 : remainder u23 [96] = true := by decide +kernel
-theorem v42 : Good u42 := by decide +kernel
-theorem h110 : remainder u110 [288,336,384] = true := by decide +kernel
-theorem v41 : Good u41 := by decide +kernel
-theorem v212 : Good u212 := by decide +kernel
-theorem v31 : Good u31 := by decide +kernel
-theorem v55 : Good u55 := by decide +kernel
-theorem v84 : Good u84 := by decide +kernel
-theorem v34 : Good u34 := by decide +kernel
-theorem h25 : remainder u25 [144] = true := by decide +kernel
-theorem v57 : Good u57 := by decide +kernel
-theorem v151 : Good u151 := by decide +kernel
-theorem v17 : Good u17 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem h146 : remainder u146 [480] = true := by decide +kernel
-theorem h94 : remainder u94 [480,384,528] = true := by decide +kernel
-theorem v27 : Good u27 := by decide +kernel
-theorem v142 : Good u142 := by decide +kernel
-theorem h26 : remainder u26 [240,96,193,288] = true := by decide +kernel
-theorem v171 : Good u171 := by decide +kernel
-theorem v172 : Good u172 := by decide +kernel
-theorem v95 : Good u95 := by decide +kernel
-theorem h22 : remainder u22 [96,145] = true := by decide +kernel
-theorem v184 : Good u184 := by decide +kernel
-theorem v98 : Good u98 := by decide +kernel
-theorem v204 : Good u204 := by decide +kernel
-theorem v136 : Good u136 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem v72 : Good u72 := by decide +kernel
-theorem h102 : remainder u102 [384,480,528,576] = true := by decide +kernel
-theorem v163 : Good u163 := by decide +kernel
-theorem v178 : Good u178 := by decide +kernel
-theorem v170 : Good u170 := by decide +kernel
-theorem v79 : Good u79 := by decide +kernel
-theorem v52 : Good u52 := by decide +kernel
-theorem h60 : remainder u60 [240] = true := by decide +kernel
-theorem h115 : remainder u115 [336] = true := by decide +kernel
-theorem v156 : Good u156 := by decide +kernel
-theorem v175 : Good u175 := by decide +kernel
-theorem v210 : Good u210 := by decide +kernel
-theorem v137 : Good u137 := by decide +kernel
-theorem v15 : Good u15 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem h139 : remainder u139 [576] = true := by decide +kernel
-theorem h47 : remainder u47 [192,145] = true := by decide +kernel
-theorem h76 : remainder u76 [240] = true := by decide +kernel
-theorem v188 : Good u188 := by decide +kernel
-theorem h80 : remainder u80 [240] = true := by decide +kernel
-theorem h45 : remainder u45 [192] = true := by decide +kernel
-theorem v169 : Good u169 := by decide +kernel
-theorem h37 : remainder u37 [240] = true := by decide +kernel
-theorem v202 : Good u202 := by decide +kernel
-theorem v40 : Good u40 := by decide +kernel
-theorem v197 : Good u197 := by decide +kernel
-theorem v216 : Good u216 := by decide +kernel
-theorem v123 : Good u123 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem v118 : Good u118 := by decide +kernel
-theorem h154 : remainder u154 [528] = true := by decide +kernel
-theorem h130 : remainder u130 [672,624,720,768,816] = true := by decide +kernel
-theorem h138 : remainder u138 [528,576,624] = true := by decide +kernel
-theorem v93 : Good u93 := by decide +kernel
-theorem h35 : remainder u35 [240,288,241,289,384] = true := by decide +kernel
-theorem v207 : Good u207 := by decide +kernel
-theorem v101 : Good u101 := by decide +kernel
-theorem v6 : Good u6 := by decide +kernel
-theorem v213 : Good u213 := by decide +kernel
-theorem v157 : Good u157 := by decide +kernel
-theorem v143 : Good u143 := by decide +kernel
-theorem h77 : remainder u77 [288] = true := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem h106 : remainder u106 [336,384] = true := by decide +kernel
-theorem h33 : remainder u33 [240] = true := by decide +kernel
-theorem h67 : remainder u67 [288,384] = true := by decide +kernel
-theorem h132 : remainder u132 [720] = true := by decide +kernel
-theorem v114 : Good u114 := by decide +kernel
-theorem h74 : remainder u74 [192,240,288,336] = true := by decide +kernel
-theorem h96 : remainder u96 [432,480,528] = true := by decide +kernel
-theorem h68 : remainder u68 [384] = true := by decide +kernel
-theorem v214 : Good u214 := by decide +kernel
-theorem v215 : Good u215 := by decide +kernel
-theorem v141 : Good u141 := by decide +kernel
-theorem v160 : Good u160 := by decide +kernel
-theorem v198 : Good u198 := by decide +kernel
-theorem v13 : Good u13 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem h124 : remainder u124 [912,768,816,672,864,624,960,1008,1056,1104] = true := by decide +kernel
-theorem v24 : Good u24 := by decide +kernel
-theorem v147 : Good u147 := by decide +kernel
-theorem v65 : Good u65 := by decide +kernel
-theorem v133 : Good u133 := by decide +kernel
-theorem v179 : Good u179 := by decide +kernel
-theorem v69 : Good u69 := by decide +kernel
-theorem v168 : Good u168 := by decide +kernel
-theorem v183 : Good u183 := by decide +kernel
-theorem v134 : Good u134 := by decide +kernel
-theorem v159 : Good u159 := by decide +kernel
-theorem h19 : remainder u19 [144,48] = true := by decide +kernel
-theorem v117 : Good u117 := by decide +kernel
-theorem v9 : Good u9 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem v51 : Good u51 := by decide +kernel
-theorem v61 : Good u61 := by decide +kernel
-theorem h161 : remainder u161 [624,672,576,720] = true := by decide +kernel
-theorem v166 : Good u166 := by decide +kernel
-theorem v182 : Good u182 := by decide +kernel
-theorem v50 : Good u50 := by decide +kernel
-theorem v165 : Good u165 := by decide +kernel
-theorem v120 : Good u120 := by decide +kernel
-theorem v54 : Good u54 := by decide +kernel
-theorem v148 : Good u148 := by decide +kernel
-theorem v122 : Good u122 := by decide +kernel
-theorem v78 : Good u78 := by decide +kernel
-theorem v177 : Good u177 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem h62 : remainder u62 [288,384,480,289,528,385] = true := by decide +kernel
-theorem h36 : remainder u36 [240,288] = true := by decide +kernel
-theorem h88 : remainder u88 [384,480,528,576,624,672,720,768,385,481,433,816] = true := by decide +kernel
-theorem v140 : Good u140 := by decide +kernel
-theorem h21 : remainder u21 [96,145,98,192] = true := by decide +kernel
-theorem v105 : Good u105 := by decide +kernel
-theorem v194 : Good u194 := by decide +kernel
-theorem v196 : Good u196 := by decide +kernel
-theorem v91 : Good u91 := by decide +kernel
-theorem v219 : Good u219 := by decide +kernel
-theorem v200 : Good u200 := by decide +kernel
-theorem v152 : Good u152 := by decide +kernel
-theorem v193 : Good u193 := by decide +kernel
-theorem v16 : Good u16 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
 namespace OMA.WeirdTen.CombinedEleven
 theorem h2 : remainder u2 [48,96,97,144] = true := by decide +kernel
-theorem h164 : remainder u164 [384] = true := by decide +kernel
-theorem h49 : remainder u49 [192,240] = true := by decide +kernel
-theorem h5 : remainder u5 [48] = true := by decide +kernel
 theorem h3 : remainder u3 [48] = true := by decide +kernel
-theorem v195 : Good u195 := by decide +kernel
-theorem h53 : remainder u53 [288] = true := by decide +kernel
-theorem v103 : Good u103 := by decide +kernel
-theorem h28 : remainder u28 [240] = true := by decide +kernel
-theorem v203 : Good u203 := by decide +kernel
-theorem v167 : Good u167 := by decide +kernel
-theorem v211 : Good u211 := by decide +kernel
-theorem v145 : Good u145 := by decide +kernel
-theorem v10 : Good u10 := by decide +kernel
 end OMA.WeirdTen.CombinedEleven
 end
 
 section
-namespace OMA.WeirdTen.CombinedEleven
-theorem h162 : remainder u162 [384,576] = true := by decide +kernel
-theorem h58 : remainder u58 [288] = true := by decide +kernel
-theorem h43 : remainder u43 [192,145,240,193,241] = true := by decide +kernel
-theorem h29 : remainder u29 [240,288,193,96] = true := by decide +kernel
-theorem h64 : remainder u64 [384,432,480] = true := by decide +kernel
-theorem h39 : remainder u39 [240] = true := by decide +kernel
-theorem v209 : Good u209 := by decide +kernel
-theorem v208 : Good u208 := by decide +kernel
-theorem v174 : Good u174 := by decide +kernel
-theorem v66 : Good u66 := by decide +kernel
-theorem h73 : remainder u73 [288] = true := by decide +kernel
-theorem v46 : Good u46 := by decide +kernel
-theorem v56 : Good u56 := by decide +kernel
-theorem v11 : Good u11 := by decide +kernel
-end OMA.WeirdTen.CombinedEleven
 end
 
 section
 namespace OMA.WeirdTen.CombinedEleven
-theorem v124 : Good u124 := joinKeys u124 [912,768,816,672,864,624,960,1008,1056,1104] h124 [⟨912,v173⟩,⟨768,v170⟩,⟨816,v171⟩,⟨672,v169⟩,⟨864,v172⟩,⟨624,v168⟩,⟨960,v174⟩,⟨1008,v175⟩,⟨1056,v176⟩,⟨1104,v177⟩] rfl
-theorem v127 : Good u127 := joinKeys u127 [528,720,624,576,672,768,816,864,912] h127 [⟨528,v178⟩,⟨720,v182⟩,⟨624,v180⟩,⟨576,v179⟩,⟨672,v181⟩,⟨768,v183⟩,⟨816,v184⟩,⟨864,v185⟩,⟨912,v186⟩] rfl
-theorem v129 : Good u129 := joinKeys u129 [576,624,720,672,768,816,864] h129 [⟨576,v187⟩,⟨624,v188⟩,⟨720,v190⟩,⟨672,v189⟩,⟨768,v191⟩,⟨816,v192⟩,⟨864,v193⟩] rfl
-theorem v130 : Good u130 := joinKeys u130 [672,624,720,768,816] h130 [⟨672,v195⟩,⟨624,v194⟩,⟨720,v196⟩,⟨768,v197⟩,⟨816,v198⟩] rfl
-theorem v131 : Good u131 := joinKeys u131 [672,720] h131 [⟨672,v199⟩,⟨720,v200⟩] rfl
-theorem v132 : Good u132 := joinKeys u132 [720] h132 [⟨720,v201⟩] rfl
-theorem v138 : Good u138 := joinKeys u138 [528,576,624] h138 [⟨528,v202⟩,⟨576,v203⟩,⟨624,v204⟩] rfl
-theorem v139 : Good u139 := joinKeys u139 [576] h139 [⟨576,v205⟩] rfl
-theorem v146 : Good u146 := joinKeys u146 [480] h146 [⟨480,v206⟩] rfl
-theorem v153 : Good u153 := joinKeys u153 [480,576,528,624] h153 [⟨480,v207⟩,⟨576,v209⟩,⟨528,v208⟩,⟨624,v210⟩] rfl
-theorem v154 : Good u154 := joinKeys u154 [528] h154 [⟨528,v211⟩] rfl
-theorem v155 : Good u155 := joinKeys u155 [576] h155 [⟨576,v212⟩] rfl
-theorem v161 : Good u161 := joinKeys u161 [624,672,576,720] h161 [⟨624,v214⟩,⟨672,v215⟩,⟨576,v213⟩,⟨720,v216⟩] rfl
-theorem v162 : Good u162 := joinKeys u162 [384,576] h162 [⟨384,v217⟩,⟨576,v218⟩] rfl
-theorem v164 : Good u164 := joinKeys u164 [384] h164 [⟨384,v219⟩] rfl
-theorem v88 : Good u88 := joinKeys u88 [384,480,528,576,624,672,720,768,385,481,433,816] h88 [⟨384,v124⟩,⟨480,v127⟩,⟨528,v129⟩,⟨576,v130⟩,⟨624,v131⟩,⟨672,v132⟩,⟨720,v133⟩,⟨768,v134⟩,⟨385,v125⟩,⟨481,v128⟩,⟨433,v126⟩,⟨816,v135⟩] rfl
-theorem v89 : Good u89 := joinKeys u89 [384,480] h89 [⟨384,v136⟩,⟨480,v137⟩] rfl
-theorem v90 : Good u90 := joinKeys u90 [480,528,576,624] h90 [⟨480,v138⟩,⟨528,v139⟩,⟨576,v140⟩,⟨624,v141⟩] rfl
-theorem v92 : Good u92 := joinKeys u92 [528] h92 [⟨528,v142⟩] rfl
-theorem v94 : Good u94 := joinKeys u94 [480,384,528] h94 [⟨480,v144⟩,⟨384,v143⟩,⟨528,v145⟩] rfl
-theorem v96 : Good u96 := joinKeys u96 [432,480,528] h96 [⟨432,v146⟩,⟨480,v147⟩,⟨528,v148⟩] rfl
-theorem v97 : Good u97 := joinKeys u97 [480] h97 [⟨480,v149⟩] rfl
-theorem v99 : Good u99 := joinKeys u99 [384,528,480] h99 [⟨384,v150⟩,⟨528,v152⟩,⟨480,v151⟩] rfl
-theorem v102 : Good u102 := joinKeys u102 [384,480,528,576] h102 [⟨384,v153⟩,⟨480,v154⟩,⟨528,v155⟩,⟨576,v156⟩] rfl
-theorem v106 : Good u106 := joinKeys u106 [336,384] h106 [⟨336,v157⟩,⟨384,v158⟩] rfl
-theorem v107 : Good u107 := joinKeys u107 [288,336] h107 [⟨288,v159⟩,⟨336,v160⟩] rfl
-theorem v110 : Good u110 := joinKeys u110 [288,336,384] h110 [⟨288,v161⟩,⟨336,v162⟩,⟨384,v163⟩] rfl
-theorem v112 : Good u112 := joinKeys u112 [336,384] h112 [⟨336,v164⟩,⟨384,v165⟩] rfl
-theorem v115 : Good u115 := joinKeys u115 [336] h115 [⟨336,v166⟩] rfl
-theorem v121 : Good u121 := joinKeys u121 [384] h121 [⟨384,v167⟩] rfl
-theorem v62 : Good u62 := joinKeys u62 [288,384,480,289,528,385] h62 [⟨288,v88⟩,⟨384,v90⟩,⟨480,v92⟩,⟨289,v89⟩,⟨528,v93⟩,⟨385,v91⟩] rfl
-theorem v63 : Good u63 := joinKeys u63 [288,384] h63 [⟨288,v94⟩,⟨384,v95⟩] rfl
-theorem v64 : Good u64 := joinKeys u64 [384,432,480] h64 [⟨384,v96⟩,⟨432,v97⟩,⟨480,v98⟩] rfl
-theorem v67 : Good u67 := joinKeys u67 [288,384] h67 [⟨288,v99⟩,⟨384,v100⟩] rfl
-theorem v68 : Good u68 := joinKeys u68 [384] h68 [⟨384,v101⟩] rfl
-theorem v70 : Good u70 := joinKeys u70 [288,384,289] h70 [⟨288,v102⟩,⟨384,v104⟩,⟨289,v103⟩] rfl
-theorem v73 : Good u73 := joinKeys u73 [288] h73 [⟨288,v105⟩] rfl
-theorem v74 : Good u74 := joinKeys u74 [192,240,288,336] h74 [⟨192,v106⟩,⟨240,v107⟩,⟨288,v108⟩,⟨336,v109⟩] rfl
-theorem v75 : Good u75 := joinKeys u75 [240,288,241,336] h75 [⟨240,v110⟩,⟨288,v112⟩,⟨241,v111⟩,⟨336,v113⟩] rfl
-theorem v76 : Good u76 := joinKeys u76 [240] h76 [⟨240,v114⟩] rfl
-theorem v77 : Good u77 := joinKeys u77 [288] h77 [⟨288,v115⟩] rfl
-theorem v80 : Good u80 := joinKeys u80 [240] h80 [⟨240,v116⟩] rfl
-theorem v81 : Good u81 := joinKeys u81 [336] h81 [⟨336,v117⟩] rfl
-theorem v82 : Good u82 := joinKeys u82 [288] h82 [⟨288,v118⟩] rfl
-theorem v83 : Good u83 := joinKeys u83 [240,288] h83 [⟨240,v119⟩,⟨288,v120⟩] rfl
-theorem v85 : Good u85 := joinKeys u85 [336] h85 [⟨336,v121⟩] rfl
-theorem v86 : Good u86 := joinKeys u86 [384] h86 [⟨384,v122⟩] rfl
-theorem v87 : Good u87 := joinKeys u87 [288] h87 [⟨288,v123⟩] rfl
-theorem v35 : Good u35 := joinKeys u35 [240,288,241,289,384] h35 [⟨240,v62⟩,⟨288,v64⟩,⟨241,v63⟩,⟨289,v65⟩,⟨384,v66⟩] rfl
-theorem v36 : Good u36 := joinKeys u36 [240,288] h36 [⟨240,v67⟩,⟨288,v68⟩] rfl
-theorem v37 : Good u37 := joinKeys u37 [240] h37 [⟨240,v69⟩] rfl
-theorem v38 : Good u38 := joinKeys u38 [240,241,288] h38 [⟨240,v70⟩,⟨241,v71⟩,⟨288,v72⟩] rfl
-theorem v39 : Good u39 := joinKeys u39 [240] h39 [⟨240,v73⟩] rfl
-theorem v43 : Good u43 := joinKeys u43 [192,145,240,193,241] h43 [⟨192,v75⟩,⟨145,v74⟩,⟨240,v77⟩,⟨193,v76⟩,⟨241,v78⟩] rfl
-theorem v44 : Good u44 := joinKeys u44 [192] h44 [⟨192,v79⟩] rfl
-theorem v45 : Good u45 := joinKeys u45 [192] h45 [⟨192,v80⟩] rfl
-theorem v47 : Good u47 := joinKeys u47 [192,145] h47 [⟨192,v82⟩,⟨145,v81⟩] rfl
-theorem v49 : Good u49 := joinKeys u49 [192,240] h49 [⟨192,v83⟩,⟨240,v84⟩] rfl
-theorem v53 : Good u53 := joinKeys u53 [288] h53 [⟨288,v85⟩] rfl
-theorem v58 : Good u58 := joinKeys u58 [288] h58 [⟨288,v86⟩] rfl
-theorem v60 : Good u60 := joinKeys u60 [240] h60 [⟨240,v87⟩] rfl
-theorem v18 : Good u18 := joinKeys u18 [144,192,145,193,146,240] h18 [⟨144,v35⟩,⟨192,v38⟩,⟨145,v36⟩,⟨193,v39⟩,⟨146,v37⟩,⟨240,v40⟩] rfl
-theorem v19 : Good u19 := joinKeys u19 [144,48] h19 [⟨144,v42⟩,⟨48,v41⟩] rfl
-theorem v21 : Good u21 := joinKeys u21 [96,145,98,192] h21 [⟨96,v43⟩,⟨145,v45⟩,⟨98,v44⟩,⟨192,v46⟩] rfl
-theorem v22 : Good u22 := joinKeys u22 [96,145] h22 [⟨96,v47⟩,⟨145,v48⟩] rfl
-theorem v23 : Good u23 := joinKeys u23 [96] h23 [⟨96,v49⟩] rfl
-theorem v25 : Good u25 := joinKeys u25 [144] h25 [⟨144,v50⟩] rfl
-theorem v26 : Good u26 := joinKeys u26 [240,96,193,288] h26 [⟨240,v53⟩,⟨96,v51⟩,⟨193,v52⟩,⟨288,v54⟩] rfl
-theorem v28 : Good u28 := joinKeys u28 [240] h28 [⟨240,v55⟩] rfl
-theorem v29 : Good u29 := joinKeys u29 [240,288,193,96] h29 [⟨240,v58⟩,⟨288,v59⟩,⟨193,v57⟩,⟨96,v56⟩] rfl
-theorem v30 : Good u30 := joinKeys u30 [144] h30 [⟨144,v60⟩] rfl
-theorem v33 : Good u33 := joinKeys u33 [240] h33 [⟨240,v61⟩] rfl
-theorem v0 : Good u0 := joinKeys u0 [0,48,49,50,1,96,51,3] h0 [⟨0,v18⟩,⟨48,v21⟩,⟨49,v22⟩,⟨50,v23⟩,⟨1,v19⟩,⟨96,v25⟩,⟨51,v24⟩,⟨3,v20⟩] rfl
-theorem v1 : Good u1 := joinKeys u1 [48,50,49] h1 [⟨48,v26⟩,⟨50,v28⟩,⟨49,v27⟩] rfl
-theorem v2 : Good u2 := joinKeys u2 [48,96,97,144] h2 [⟨48,v29⟩,⟨96,v30⟩,⟨97,v31⟩,⟨144,v32⟩] rfl
+theorem v124 : Good u124 := joinKeys u124 [912,768,816,672,864,624,960,1008,1056,1104] (by decide +kernel) [⟨912,(by decide +kernel)⟩,⟨768,(by decide +kernel)⟩,⟨816,(by decide +kernel)⟩,⟨672,(by decide +kernel)⟩,⟨864,(by decide +kernel)⟩,⟨624,(by decide +kernel)⟩,⟨960,(by decide +kernel)⟩,⟨1008,(by decide +kernel)⟩,⟨1056,(by decide +kernel)⟩,⟨1104,(by decide +kernel)⟩] rfl
+theorem v127 : Good u127 := joinKeys u127 [528,720,624,576,672,768,816,864,912] (by decide +kernel) [⟨528,(by decide +kernel)⟩,⟨720,(by decide +kernel)⟩,⟨624,(by decide +kernel)⟩,⟨576,(by decide +kernel)⟩,⟨672,(by decide +kernel)⟩,⟨768,(by decide +kernel)⟩,⟨816,(by decide +kernel)⟩,⟨864,(by decide +kernel)⟩,⟨912,(by decide +kernel)⟩] rfl
+theorem v129 : Good u129 := joinKeys u129 [576,624,720,672,768,816,864] (by decide +kernel) [⟨576,(by decide +kernel)⟩,⟨624,(by decide +kernel)⟩,⟨720,(by decide +kernel)⟩,⟨672,(by decide +kernel)⟩,⟨768,(by decide +kernel)⟩,⟨816,(by decide +kernel)⟩,⟨864,(by decide +kernel)⟩] rfl
+theorem v130 : Good u130 := joinKeys u130 [672,624,720,768,816] (by decide +kernel) [⟨672,(by decide +kernel)⟩,⟨624,(by decide +kernel)⟩,⟨720,(by decide +kernel)⟩,⟨768,(by decide +kernel)⟩,⟨816,(by decide +kernel)⟩] rfl
+theorem v131 : Good u131 := joinKeys u131 [672,720] (by decide +kernel) [⟨672,(by decide +kernel)⟩,⟨720,(by decide +kernel)⟩] rfl
+theorem v132 : Good u132 := joinKeys u132 [720] (by decide +kernel) [⟨720,(by decide +kernel)⟩] rfl
+theorem v138 : Good u138 := joinKeys u138 [528,576,624] (by decide +kernel) [⟨528,(by decide +kernel)⟩,⟨576,(by decide +kernel)⟩,⟨624,(by decide +kernel)⟩] rfl
+theorem v139 : Good u139 := joinKeys u139 [576] (by decide +kernel) [⟨576,(by decide +kernel)⟩] rfl
+theorem v146 : Good u146 := joinKeys u146 [480] (by decide +kernel) [⟨480,(by decide +kernel)⟩] rfl
+theorem v153 : Good u153 := joinKeys u153 [480,576,528,624] (by decide +kernel) [⟨480,(by decide +kernel)⟩,⟨576,(by decide +kernel)⟩,⟨528,(by decide +kernel)⟩,⟨624,(by decide +kernel)⟩] rfl
+theorem v154 : Good u154 := joinKeys u154 [528] (by decide +kernel) [⟨528,(by decide +kernel)⟩] rfl
+theorem v155 : Good u155 := joinKeys u155 [576] (by decide +kernel) [⟨576,(by decide +kernel)⟩] rfl
+theorem v161 : Good u161 := joinKeys u161 [624,672,576,720] (by decide +kernel) [⟨624,(by decide +kernel)⟩,⟨672,(by decide +kernel)⟩,⟨576,(by decide +kernel)⟩,⟨720,(by decide +kernel)⟩] rfl
+theorem v162 : Good u162 := joinKeys u162 [384,576] (by decide +kernel) [⟨384,(by decide +kernel)⟩,⟨576,(by decide +kernel)⟩] rfl
+theorem v164 : Good u164 := joinKeys u164 [384] (by decide +kernel) [⟨384,(by decide +kernel)⟩] rfl
+theorem v88 : Good u88 := joinKeys u88 [384,480,528,576,624,672,720,768,385,481,433,816] (by decide +kernel) [⟨384,v124⟩,⟨480,v127⟩,⟨528,v129⟩,⟨576,v130⟩,⟨624,v131⟩,⟨672,v132⟩,⟨720,(by decide +kernel)⟩,⟨768,(by decide +kernel)⟩,⟨385,(by decide +kernel)⟩,⟨481,(by decide +kernel)⟩,⟨433,(by decide +kernel)⟩,⟨816,(by decide +kernel)⟩] rfl
+theorem v89 : Good u89 := joinKeys u89 [384,480] (by decide +kernel) [⟨384,(by decide +kernel)⟩,⟨480,(by decide +kernel)⟩] rfl
+theorem v90 : Good u90 := joinKeys u90 [480,528,576,624] (by decide +kernel) [⟨480,v138⟩,⟨528,v139⟩,⟨576,(by decide +kernel)⟩,⟨624,(by decide +kernel)⟩] rfl
+theorem v92 : Good u92 := joinKeys u92 [528] (by decide +kernel) [⟨528,(by decide +kernel)⟩] rfl
+theorem v94 : Good u94 := joinKeys u94 [480,384,528] (by decide +kernel) [⟨480,(by decide +kernel)⟩,⟨384,(by decide +kernel)⟩,⟨528,(by decide +kernel)⟩] rfl
+theorem v96 : Good u96 := joinKeys u96 [432,480,528] (by decide +kernel) [⟨432,v146⟩,⟨480,(by decide +kernel)⟩,⟨528,(by decide +kernel)⟩] rfl
+theorem v97 : Good u97 := joinKeys u97 [480] (by decide +kernel) [⟨480,(by decide +kernel)⟩] rfl
+theorem v99 : Good u99 := joinKeys u99 [384,528,480] (by decide +kernel) [⟨384,(by decide +kernel)⟩,⟨528,(by decide +kernel)⟩,⟨480,(by decide +kernel)⟩] rfl
+theorem v102 : Good u102 := joinKeys u102 [384,480,528,576] (by decide +kernel) [⟨384,v153⟩,⟨480,v154⟩,⟨528,v155⟩,⟨576,(by decide +kernel)⟩] rfl
+theorem v106 : Good u106 := joinKeys u106 [336,384] (by decide +kernel) [⟨336,(by decide +kernel)⟩,⟨384,(by decide +kernel)⟩] rfl
+theorem v107 : Good u107 := joinKeys u107 [288,336] (by decide +kernel) [⟨288,(by decide +kernel)⟩,⟨336,(by decide +kernel)⟩] rfl
+theorem v110 : Good u110 := joinKeys u110 [288,336,384] (by decide +kernel) [⟨288,v161⟩,⟨336,v162⟩,⟨384,(by decide +kernel)⟩] rfl
+theorem v112 : Good u112 := joinKeys u112 [336,384] (by decide +kernel) [⟨336,v164⟩,⟨384,(by decide +kernel)⟩] rfl
+theorem v115 : Good u115 := joinKeys u115 [336] (by decide +kernel) [⟨336,(by decide +kernel)⟩] rfl
+theorem v121 : Good u121 := joinKeys u121 [384] (by decide +kernel) [⟨384,(by decide +kernel)⟩] rfl
+theorem v62 : Good u62 := joinKeys u62 [288,384,480,289,528,385] (by decide +kernel) [⟨288,v88⟩,⟨384,v90⟩,⟨480,v92⟩,⟨289,v89⟩,⟨528,(by decide +kernel)⟩,⟨385,(by decide +kernel)⟩] rfl
+theorem v63 : Good u63 := joinKeys u63 [288,384] (by decide +kernel) [⟨288,v94⟩,⟨384,(by decide +kernel)⟩] rfl
+theorem v64 : Good u64 := joinKeys u64 [384,432,480] (by decide +kernel) [⟨384,v96⟩,⟨432,v97⟩,⟨480,(by decide +kernel)⟩] rfl
+theorem v67 : Good u67 := joinKeys u67 [288,384] (by decide +kernel) [⟨288,v99⟩,⟨384,(by decide +kernel)⟩] rfl
+theorem v68 : Good u68 := joinKeys u68 [384] (by decide +kernel) [⟨384,(by decide +kernel)⟩] rfl
+theorem v70 : Good u70 := joinKeys u70 [288,384,289] (by decide +kernel) [⟨288,v102⟩,⟨384,(by decide +kernel)⟩,⟨289,(by decide +kernel)⟩] rfl
+theorem v73 : Good u73 := joinKeys u73 [288] (by decide +kernel) [⟨288,(by decide +kernel)⟩] rfl
+theorem v74 : Good u74 := joinKeys u74 [192,240,288,336] (by decide +kernel) [⟨192,v106⟩,⟨240,v107⟩,⟨288,(by decide +kernel)⟩,⟨336,(by decide +kernel)⟩] rfl
+theorem v75 : Good u75 := joinKeys u75 [240,288,241,336] (by decide +kernel) [⟨240,v110⟩,⟨288,v112⟩,⟨241,(by decide +kernel)⟩,⟨336,(by decide +kernel)⟩] rfl
+theorem v76 : Good u76 := joinKeys u76 [240] (by decide +kernel) [⟨240,(by decide +kernel)⟩] rfl
+theorem v77 : Good u77 := joinKeys u77 [288] (by decide +kernel) [⟨288,v115⟩] rfl
+theorem v80 : Good u80 := joinKeys u80 [240] (by decide +kernel) [⟨240,(by decide +kernel)⟩] rfl
+theorem v81 : Good u81 := joinKeys u81 [336] (by decide +kernel) [⟨336,(by decide +kernel)⟩] rfl
+theorem v82 : Good u82 := joinKeys u82 [288] (by decide +kernel) [⟨288,(by decide +kernel)⟩] rfl
+theorem v83 : Good u83 := joinKeys u83 [240,288] (by decide +kernel) [⟨240,(by decide +kernel)⟩,⟨288,(by decide +kernel)⟩] rfl
+theorem v85 : Good u85 := joinKeys u85 [336] (by decide +kernel) [⟨336,v121⟩] rfl
+theorem v86 : Good u86 := joinKeys u86 [384] (by decide +kernel) [⟨384,(by decide +kernel)⟩] rfl
+theorem v87 : Good u87 := joinKeys u87 [288] (by decide +kernel) [⟨288,(by decide +kernel)⟩] rfl
+theorem v35 : Good u35 := joinKeys u35 [240,288,241,289,384] (by decide +kernel) [⟨240,v62⟩,⟨288,v64⟩,⟨241,v63⟩,⟨289,(by decide +kernel)⟩,⟨384,(by decide +kernel)⟩] rfl
+theorem v36 : Good u36 := joinKeys u36 [240,288] (by decide +kernel) [⟨240,v67⟩,⟨288,v68⟩] rfl
+theorem v37 : Good u37 := joinKeys u37 [240] (by decide +kernel) [⟨240,(by decide +kernel)⟩] rfl
+theorem v38 : Good u38 := joinKeys u38 [240,241,288] (by decide +kernel) [⟨240,v70⟩,⟨241,(by decide +kernel)⟩,⟨288,(by decide +kernel)⟩] rfl
+theorem v39 : Good u39 := joinKeys u39 [240] (by decide +kernel) [⟨240,v73⟩] rfl
+theorem v43 : Good u43 := joinKeys u43 [192,145,240,193,241] (by decide +kernel) [⟨192,v75⟩,⟨145,v74⟩,⟨240,v77⟩,⟨193,v76⟩,⟨241,(by decide +kernel)⟩] rfl
+theorem v44 : Good u44 := joinKeys u44 [192] (by decide +kernel) [⟨192,(by decide +kernel)⟩] rfl
+theorem v45 : Good u45 := joinKeys u45 [192] (by decide +kernel) [⟨192,v80⟩] rfl
+theorem v47 : Good u47 := joinKeys u47 [192,145] (by decide +kernel) [⟨192,v82⟩,⟨145,v81⟩] rfl
+theorem v49 : Good u49 := joinKeys u49 [192,240] (by decide +kernel) [⟨192,v83⟩,⟨240,(by decide +kernel)⟩] rfl
+theorem v53 : Good u53 := joinKeys u53 [288] (by decide +kernel) [⟨288,v85⟩] rfl
+theorem v58 : Good u58 := joinKeys u58 [288] (by decide +kernel) [⟨288,v86⟩] rfl
+theorem v60 : Good u60 := joinKeys u60 [240] (by decide +kernel) [⟨240,v87⟩] rfl
+theorem v18 : Good u18 := joinKeys u18 [144,192,145,193,146,240] (by decide +kernel) [⟨144,v35⟩,⟨192,v38⟩,⟨145,v36⟩,⟨193,v39⟩,⟨146,v37⟩,⟨240,(by decide +kernel)⟩] rfl
+theorem v19 : Good u19 := joinKeys u19 [144,48] (by decide +kernel) [⟨144,(by decide +kernel)⟩,⟨48,(by decide +kernel)⟩] rfl
+theorem v21 : Good u21 := joinKeys u21 [96,145,98,192] (by decide +kernel) [⟨96,v43⟩,⟨145,v45⟩,⟨98,v44⟩,⟨192,(by decide +kernel)⟩] rfl
+theorem v22 : Good u22 := joinKeys u22 [96,145] (by decide +kernel) [⟨96,v47⟩,⟨145,(by decide +kernel)⟩] rfl
+theorem v23 : Good u23 := joinKeys u23 [96] (by decide +kernel) [⟨96,v49⟩] rfl
+theorem v25 : Good u25 := joinKeys u25 [144] (by decide +kernel) [⟨144,(by decide +kernel)⟩] rfl
+theorem v26 : Good u26 := joinKeys u26 [240,96,193,288] (by decide +kernel) [⟨240,v53⟩,⟨96,(by decide +kernel)⟩,⟨193,(by decide +kernel)⟩,⟨288,(by decide +kernel)⟩] rfl
+theorem v28 : Good u28 := joinKeys u28 [240] (by decide +kernel) [⟨240,(by decide +kernel)⟩] rfl
+theorem v29 : Good u29 := joinKeys u29 [240,288,193,96] (by decide +kernel) [⟨240,v58⟩,⟨288,(by decide +kernel)⟩,⟨193,(by decide +kernel)⟩,⟨96,(by decide +kernel)⟩] rfl
+theorem v30 : Good u30 := joinKeys u30 [144] (by decide +kernel) [⟨144,v60⟩] rfl
+theorem v33 : Good u33 := joinKeys u33 [240] (by decide +kernel) [⟨240,(by decide +kernel)⟩] rfl
+theorem v0 : Good u0 := joinKeys u0 [0,48,49,50,1,96,51,3] (by decide +kernel) [⟨0,v18⟩,⟨48,v21⟩,⟨49,v22⟩,⟨50,v23⟩,⟨1,v19⟩,⟨96,v25⟩,⟨51,(by decide +kernel)⟩,⟨3,(by decide +kernel)⟩] rfl
+theorem v1 : Good u1 := joinKeys u1 [48,50,49] h1 [⟨48,v26⟩,⟨50,v28⟩,⟨49,(by decide +kernel)⟩] rfl
+theorem v2 : Good u2 := joinKeys u2 [48,96,97,144] h2 [⟨48,v29⟩,⟨96,v30⟩,⟨97,(by decide +kernel)⟩,⟨144,(by decide +kernel)⟩] rfl
 theorem v3 : Good u3 := joinKeys u3 [48] h3 [⟨48,v33⟩] rfl
-theorem v5 : Good u5 := joinKeys u5 [48] h5 [⟨48,v34⟩] rfl
+theorem v5 : Good u5 := joinKeys u5 [48] (by decide +kernel) [⟨48,(by decide +kernel)⟩] rfl
 theorem row1 : root 20000 1 OMA.WeirdEleven.Replay.wide = true := result 1 v0
 theorem row2 : root 20000 2 OMA.WeirdEleven.Replay.wide = true := result 2 v1
 theorem row3 : root 20000 3 OMA.WeirdEleven.Replay.wide = true := result 3 v2
 theorem row4 : root 20000 4 OMA.WeirdEleven.Replay.wide = true := result 4 v3
-theorem row5 : root 20000 5 OMA.WeirdEleven.Replay.wide = true := result 5 v4
+theorem row5 : root 20000 5 OMA.WeirdEleven.Replay.wide = true := result 5 (by decide +kernel)
 theorem row6 : root 20000 6 OMA.WeirdEleven.Replay.wide = true := result 6 v5
-theorem row7 : root 20000 7 OMA.WeirdEleven.Replay.wide = true := result 7 v6
-theorem row8 : root 20000 8 OMA.WeirdEleven.Replay.wide = true := result 8 v7
-theorem row9 : root 20000 9 OMA.WeirdEleven.Replay.wide = true := result 9 v8
-theorem row10 : root 20000 10 OMA.WeirdEleven.Replay.wide = true := result 10 v9
-theorem row11 : root 20000 11 OMA.WeirdEleven.Replay.wide = true := result 11 v10
-theorem row12 : root 20000 12 OMA.WeirdEleven.Replay.wide = true := result 12 v11
-theorem row13 : root 20000 13 OMA.WeirdEleven.Replay.wide = true := result 13 v12
-theorem row14 : root 20000 14 OMA.WeirdEleven.Replay.wide = true := result 14 v13
-theorem row15 : root 20000 15 OMA.WeirdEleven.Replay.wide = true := result 15 v14
-theorem row16 : root 20000 16 OMA.WeirdEleven.Replay.wide = true := result 16 v15
-theorem row17 : root 20000 17 OMA.WeirdEleven.Replay.wide = true := result 17 v16
-theorem row18 : root 20000 18 OMA.WeirdEleven.Replay.wide = true := result 18 v17
+theorem row7 : root 20000 7 OMA.WeirdEleven.Replay.wide = true := result 7 (by decide +kernel)
+theorem row8 : root 20000 8 OMA.WeirdEleven.Replay.wide = true := result 8 (by decide +kernel)
+theorem row9 : root 20000 9 OMA.WeirdEleven.Replay.wide = true := result 9 (by decide +kernel)
+theorem row10 : root 20000 10 OMA.WeirdEleven.Replay.wide = true := result 10 (by decide +kernel)
+theorem row11 : root 20000 11 OMA.WeirdEleven.Replay.wide = true := result 11 (by decide +kernel)
+theorem row12 : root 20000 12 OMA.WeirdEleven.Replay.wide = true := result 12 (by decide +kernel)
+theorem row13 : root 20000 13 OMA.WeirdEleven.Replay.wide = true := result 13 (by decide +kernel)
+theorem row14 : root 20000 14 OMA.WeirdEleven.Replay.wide = true := result 14 (by decide +kernel)
+theorem row15 : root 20000 15 OMA.WeirdEleven.Replay.wide = true := result 15 (by decide +kernel)
+theorem row16 : root 20000 16 OMA.WeirdEleven.Replay.wide = true := result 16 (by decide +kernel)
+theorem row17 : root 20000 17 OMA.WeirdEleven.Replay.wide = true := result 17 (by decide +kernel)
+theorem row18 : root 20000 18 OMA.WeirdEleven.Replay.wide = true := result 18 (by decide +kernel)
 theorem allRows (e : ℕ) (he : 0 < e) (upper : e ≤ 18) :
     root 20000 e OMA.WeirdEleven.Replay.wide = true := by
   interval_cases e
