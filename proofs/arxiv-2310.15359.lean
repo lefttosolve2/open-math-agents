@@ -1,8 +1,6 @@
 import OMAStatements.S_arxiv_2310_15359
 import Mathlib
 
-namespace OMA.P_arxiv_2310_15359
-
 open OMA.S_arxiv_2310_15359
 
 lemma term_deriv (ν : ℝ) (hν : 0 < ν) (a c : ℝ) :
@@ -10,17 +8,15 @@ lemma term_deriv (ν : ℝ) (hν : 0 < ν) (a c : ℝ) :
   have hpos : 0 < a ^ 2 + ν ^ 2 := by positivity
   have hl : HasDerivAt (fun t : ℝ => a + c * t) c 0 := by
     simpa using ((hasDerivAt_id (0:ℝ)).const_mul c).const_add a
-  have h1 := (hl.pow 2).add_const (ν ^ 2)
-  have hne : (a + c * 0) ^ 2 + ν ^ 2 ≠ 0 := by simp; exact hpos.ne'
-  have h2 := h1.sqrt hne
-  unfold smoothAbs smoothSlope smoothAbs
+  have h2 := ((hl.pow 2).add_const (ν ^ 2)).sqrt (by simpa using hpos.ne')
+  unfold smoothSlope smoothAbs
   convert h2 using 1
   have hs : 0 < Real.sqrt (a ^ 2 + ν ^ 2) := Real.sqrt_pos.mpr hpos
   simp only [Pi.pow_apply]
   norm_num
   field_simp
 
-theorem solution_main : type_of% @OMA.S_arxiv_2310_15359.main := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2310_15359.main := by
   intro R _ _ n ν hν u r₀ k hk
   set c : R → ℕ → ℝ := fun r j =>
     (if r = r₀ ∧ j + 1 = k then 1 else 0) - (if r = r₀ ∧ j = k then 1 else 0) with hc
@@ -37,34 +33,20 @@ theorem solution_main : type_of% @OMA.S_arxiv_2310_15359.main := by
   rw [hfun]
   have hd : HasDerivAt (fun t => ∑ r, ∑ j ∈ Finset.range n, smoothAbs ν (a r j + c r j * t))
       (∑ r, ∑ j ∈ Finset.range n, c r j * smoothSlope ν (a r j)) 0 := by
-    apply HasDerivAt.fun_sum
-    intro r _
-    apply HasDerivAt.fun_sum
-    intro j _
-    exact term_deriv ν hν (a r j) (c r j)
+    exact HasDerivAt.fun_sum fun r _ =>
+      HasDerivAt.fun_sum fun j _ => term_deriv ν hν (a r j) (c r j)
   convert hd using 1
   rw [Finset.sum_eq_single r₀]
   · simp only [hc, ha, true_and, sub_mul, ite_mul, one_mul, zero_mul,
       Finset.sum_sub_distrib]
     congr 1
-    · rcases Nat.eq_zero_or_pos k with h0 | hpos
-      · subst h0
-        simp
-      · obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-        have hm : m ∈ Finset.range n := Finset.mem_range.mpr (by omega)
-        rw [Finset.sum_eq_single m]
-        · simp
-        · intro j _ hj
-          have : ¬ (j + 1 = m + 1) := by omega
-          simp only [this, if_false]
-        · intro h; exact absurd hm h
+    · cases k with
+      | zero => simp
+      | succ m =>
+        have hm : m < n := by omega
+        simp [Finset.sum_ite_eq', Finset.mem_range, hm, Nat.succ_eq_add_one]
     · rw [Finset.sum_ite_eq']
       simp [Finset.mem_range]
   · intro r _ hr
     simp [hc, hr]
   · intro h; exact absurd (Finset.mem_univ r₀) h
-
-end OMA.P_arxiv_2310_15359
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2310_15359.main :=
-  OMA.P_arxiv_2310_15359.solution_main

@@ -21,21 +21,18 @@ theorem relmap_replace {L : Language} {A : Type*} [L.Structure A] (g : A → A)
       have h1 : (fun j => if j ∈ insert i s then g (x j) else x j) =
           Function.update (fun j => if j ∈ s then g (x j) else x j) i (g (x i)) := by
         funext j
-        by_cases hj : j = i
-        · subst hj; simp
-        · simp [hj]
+        by_cases hj : j = i <;> simp [hj, Function.update_of_ne]
       have h2 : (fun j => if j ∈ s then g (x j) else x j) =
           Function.update (fun j => if j ∈ s then g (x j) else x j) i (x i) := by
         funext j
-        by_cases hj : j = i
-        · subst hj; simp [hi]
-        · simp [Function.update_of_ne hj]
-      rw [h1, ← (hg (x i) r _ i), ← h2]
-      exact ih
-  have := key Finset.univ
-  simpa [Function.comp_def] using this
+        by_cases hj : j = i <;> simp [hj, hi, Function.update_of_ne]
+      rwa [h1, ← (hg (x i) r _ i), ← h2]
+  simpa [Function.comp_def] using key Finset.univ
 
-theorem solution_main : type_of% @OMA.S_arxiv_2511_08515.main := by
+end OMA.P_arxiv_2511_08515
+
+open OMA.P_arxiv_2511_08515 FirstOrder OMA.S_arxiv_2511_08515 in
+theorem OMA.solution : type_of% @OMA.S_arxiv_2511_08515.main := by
   intro L _ A B _ _
   constructor
   · rintro ⟨f, hs, hf⟩
@@ -46,13 +43,11 @@ theorem solution_main : type_of% @OMA.S_arxiv_2511_08515.main := by
               map_rel' := ?_ }, ?_⟩
     · intro n r x
       rw [← hf r (s ∘ x)]
-      have : f ∘ s ∘ x = x := by funext j; simp [hfs]
-      rw [this]
+      exact Iff.of_eq (congrArg (Language.Structure.RelMap r) (funext fun j => hfs (x j)))
     · intro a _
       refine ⟨f a, ?_⟩
       intro n r x i
-      change Language.Structure.RelMap r (Function.update x i a) ↔
-        Language.Structure.RelMap r (Function.update x i (s (f a)))
+      change _ ↔ Language.Structure.RelMap r (Function.update x i (s (f a)))
       rw [← hf r (Function.update x i a), ← hf r (Function.update x i (s (f a))),
         Function.comp_update, Function.comp_update, hfs]
   · rintro ⟨e, he⟩
@@ -64,22 +59,13 @@ theorem solution_main : type_of% @OMA.S_arxiv_2511_08515.main := by
       have h : e b ∈ Set.range e := ⟨b, rfl⟩
       simp only [f, dif_pos h]
       exact e.injective (Classical.choose_spec h)
-    have hind : ∀ a, OMA.S_arxiv_2511_08515.Indistinguishable (L := L) a (e (f a)) := by
-      intro a
+    have hind (a) : Indistinguishable (L := L) a (e (f a)) := by
       by_cases h : a ∈ Set.range e
       · obtain ⟨b, rfl⟩ := h
         rw [hfe]
-        intro _ _ _
-        exact Iff.rfl
-      · have hf : f a = Classical.choose (he a h) := by simp only [f, dif_neg h]
-        rw [hf]
-        exact Classical.choose_spec (he a h)
+        exact fun _ _ _ => Iff.rfl
+      · simpa only [f, dif_neg h] using Classical.choose_spec (he a h)
     refine ⟨f, fun b => ⟨e b, hfe b⟩, ?_⟩
     intro n r x
     rw [← e.map_rel r (f ∘ x)]
     exact relmap_replace (L := L) (fun a => e (f a)) hind r x
-
-end OMA.P_arxiv_2511_08515
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2511_08515.main :=
-  OMA.P_arxiv_2511_08515.solution_main
