@@ -1,0 +1,17 @@
+{
+  "id": "mo-350735-diagonal-reassembly",
+  "title": "Two-piece reassembly of quadrilaterals with unequal adjacent sides",
+  "statement": "Can every strictly convex quadrilateral with unequal lengths for each pair of adjacent sides be cut into two pieces that reassemble by Euclidean isometries into a noncongruent strictly convex quadrilateral?",
+  "why_open": "The final paragraph of Nandakumar's question asks about two-piece reassembly for noncyclic quadrilaterals. This proposal addresses the case of unequal adjacent sides, where neither triangular component of either diagonal is symmetric under exchanging the diagonal endpoints.",
+  "references": [
+    "https://mathoverflow.net/questions/350735/on-dissecting-a-triangle-into-another-triangle"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Nandakumar R"
+  ],
+  "year": 2020
+}
