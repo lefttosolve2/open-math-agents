@@ -2,15 +2,15 @@ import OMAReductions.R_AlspachConjecture_alspach_conjecture_variants_even_R2_H3_
 import Mathlib
 
 -- Reused by lts-wiki: OMA.R_AlspachConjecture_alspach_conjecture_variants_even_R2_H3_R2_H3_R1_H2_R1_H3_R1.H3 states the same proposition as OMA.R_AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1.H3,
--- solved in proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H3.lean (LTS 87f687e). Not compiled here: LTS CI decides.
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/87f687ea577634998a47c2d0b999dd4333232126/proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H3.lean (via LTS Wiki)
+-- solved in proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H3.lean (LTS cf5cdeb). Not compiled here: LTS CI decides.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/cf5cdebc379c9e9f10a96054ce5a196d9adb24a4/proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H3.R1.H3.lean (via LTS Wiki)
 
 /- Combined proof assembled from the merged child components. Credits to the original authors. -/
 
 
 /-! Even-order cycle decompositions. -/
 
-namespace AlspachReuseR1
+namespace OMA.R_AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_R1
 
 open SimpleGraph AlspachConjecture Multiset
 open scoped Classical
@@ -45,7 +45,7 @@ theorem main : H1 → H2 → H3 → OMA.R_AlspachConjecture_alspach_conjecture_v
   · exact b n ev hn w x y z l E ⟨by omega,low⟩
   exact c n ev hn w x y z l E ⟨by omega,width.2⟩
 
-end AlspachReuseR1
+end OMA.R_AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_R1
 
 
 namespace OMACombCase1
@@ -2135,8 +2135,8 @@ theorem realize {n : ℕ} [NeZero n] (ev : Even n) (hn : 16 ≤ n) (x y z : ℕ)
 end CirculantDecomposition.Blocks.WidthFive
 
 theorem AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_case1Proof :
-    AlspachReuseR1.H1 := by
-  dsimp only [AlspachReuseR1.H1]
+    OMA.R_AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_R1.H1 := by
+  dsimp only [OMA.R_AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_R1.H1]
   intro n ev hn inst w x y z l E width room room7 hl card bounds ok total
   obtain rfl : w=5 := by omega
   change (smallList n x y z l E).sum=5*n at total
@@ -4356,8 +4356,8 @@ end
 open SimpleGraph AlspachConjecture TwoHams
 open scoped Classical
 
-theorem AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_case2Proof : AlspachReuseR1.H2 := by
-  dsimp only [AlspachReuseR1.H2]
+theorem AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_case2Proof : OMA.R_AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_R1.H2 := by
+  dsimp only [OMA.R_AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_R1.H2]
   intro n ev hn inst w x y z l E width room room7 hl card bounds ok total
   obtain rfl : w=6 := by omega
   change (TwoHams.smallList n x y z l E).sum=6*n at total
@@ -7053,8 +7053,8 @@ end
 open SimpleGraph AlspachConjecture TwoHams
 open scoped Classical
 
-theorem AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_case3Proof : AlspachReuseR1.H3 := by
-  dsimp only [AlspachReuseR1.H3]
+theorem AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_case3Proof : OMA.R_AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_R1.H3 := by
+  dsimp only [OMA.R_AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_R1.H3]
   intro n ev hn inst w x y z l E width room room7 hl card bounds ok total
   obtain rfl : w=7 := by omega
   change (TwoHams.smallList n x y z l E).sum=7*n at total
@@ -7075,4 +7075,4 @@ end OMACombCase3
 
 
 theorem OMA.solution : OMA.R_AlspachConjecture_alspach_conjecture_variants_even_R2_H3_R2_H3_R1_H2_R1_H3_R1.H3 :=
-  AlspachReuseR1.main OMACombCase1.AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_case1Proof OMACombCase2.AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_case2Proof OMACombCase3.AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_case3Proof
+  OMA.R_AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_R1.main OMACombCase1.AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_case1Proof OMACombCase2.AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_case2Proof OMACombCase3.AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H3_R1_H3_case3Proof
