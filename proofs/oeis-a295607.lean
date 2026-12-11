@@ -82,19 +82,15 @@ private theorem noFermat (e i : ℕ) :
   rcases hj with ⟨hzero, hfail⟩
   have hperiod72 : 2 ^ 72 ≡ 1 [MOD pp] := by
     obtain ⟨t, ht⟩ := hdPeriod
-    rw [ht, pow_mul]
-    simpa using hperiod.pow t
+    simpa [ht, pow_mul] using hperiod.pow t
   have hOffsetP : start + stride * i ≡ start [MOD pp] := by
     simpa using ((Nat.modEq_zero_iff_dvd.mpr (dvd_mul_of_dvd_left hpStride i)).add_left start)
   have hOffsetD : start + stride * i ≡ start [MOD dd] := by
     simpa using ((Nat.modEq_zero_iff_dvd.mpr (dvd_mul_of_dvd_left hdStride i)).add_left start)
   have hn : pp ∣ 2 ^ e + (start + stride * i) := by
     exact Nat.modEq_zero_iff_dvd.mp (((pow_period hperiod72 hr).add hOffsetP).trans hzero)
-  have hstart : 1 ≤ start := by decide
-  have hle₁ : 1 ≤ 2 ^ e + (start + stride * i) :=
-    hstart.trans ((Nat.le_add_right start (stride * i)).trans (Nat.le_add_left _ _))
-  have hle₂ : 1 ≤ 2 ^ (r : ℕ) + start := hstart.trans (Nat.le_add_left _ _)
-  have heq := ((hrPow.of_dvd hdPeriod).add hOffsetD).sub_right hle₁ hle₂
+  have hle (a b : ℕ) : 1 ≤ 2 ^ a + b := Nat.succ_le_of_lt (by positivity)
+  have heq := ((hrPow.of_dvd hdPeriod).add hOffsetD).sub_right (hle _ _) (hle _ _)
   have hAs := pow_period hperiod heq
   have hBs := pow_period_mod hperiod (2 ^ (r : ℕ) + start - 1)
   exact hfail (hBs.symm.trans (hAs.symm.trans (h.of_dvd hn)))
@@ -107,19 +103,18 @@ private theorem absent (i n : ℕ) (hn : BaseTwoPseudoprime n) :
     unfold offset at he
     omega
   have hF := hn.2.2
-  generalize Nat.log 2 n = e at hnEq
   rw [hnEq] at hF
-  exact noFermat e i hF
+  exact noFermat _ i hF
 
 private theorem odd_offset (i : ℕ) : Odd (start + stride * i) := by
-  apply Nat.odd_iff.mpr
-  simp [Nat.add_mod, Nat.mul_mod, start, stride]
+  simp [Nat.odd_iff, Nat.add_mod, Nat.mul_mod, start, stride]
 
 theorem solution : type_of% @OMA.S_oeis_a295607.main := by
   refine ⟨fun i => ⟨odd_offset i, absent i⟩, ?_⟩
   have hinj : Function.Injective (fun i : ℕ => start + stride * i) := by
     intro i j h
-    exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < stride) (Nat.add_left_cancel h)
+    dsimp [stride] at h
+    omega
   apply (Set.infinite_range_of_injective hinj).mono
   rintro d ⟨i, rfl⟩
   have hs : 0 < start := by decide
