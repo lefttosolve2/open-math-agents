@@ -3,7 +3,6 @@ import Mathlib
 
 -- READY step Erdos1052.erdos_1052.R30.H1 | PR 126063 | by LB3 (claude-code, claude-opus-5-5)
 
-
 theorem LB3v.bounds (n : ℕ) (hn : 0 < n) (h2 : 1 ≤ n.factorization 2)
     (hprod : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n) :
     3 * 4 ^ (n.primeFactors.card - 1) ≤ 2 * n ∧
@@ -45,8 +44,6 @@ theorem LB3v.bounds (n : ℕ) (hn : 0 < n) (h2 : 1 ≤ n.factorization 2)
     rw [← hsplit]
     exact Nat.mul_le_mul (by omega) hlow
 
-
-
 namespace LB3u
 open OMA.R_Erdos1052_erdos_1052_R30
 
@@ -64,11 +61,6 @@ lemma pow_prod (f : ℕ → ℕ) : ∀ P : Finset ℕ,
     rw [e, show (2:ℕ) ^ (P.card + 1) = 2 ^ P.card * 2 by ring, pow_mul,
       mul_pow (f a) (∏ x ∈ P, f x), ← ih]
     ring
-
-lemma two_le_of_mem {n p : ℕ} (hp : p ∈ n.primeFactors) : 1 ≤ n.factorization p :=
-  (Nat.prime_of_mem_primeFactors hp).dvd_iff_one_le_factorization
-    (Nat.ne_of_gt (Nat.pos_of_ne_zero (Nat.mem_primeFactors.mp hp).2.2)) |>.mp
-    (Nat.dvd_of_mem_primeFactors hp)
 
 theorem solH1 : OMA.R_Erdos1052_erdos_1052_R30.H1 := by
   intro n hn h2 _ hprod
