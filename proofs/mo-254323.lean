@@ -21,8 +21,8 @@ theorem pm_eq (a p f e : ℕ) (h : e < 2 ^ f) : pm a p f e = a ^ e % p := by
       exact ((Nat.mod_modEq _ _).pow 2).mul_right _
 
 /-- Lucas test: `p - 1 = (S ++ B).prod` with all factors prime, checked by the kernel. -/
-theorem lp {p : ℕ} (a : ℕ) (S B : List ℕ) (hS : ∀ q ∈ S, q.Prime) (hB : ∀ q ∈ B, q.Prime)
-    (h : (S ++ B).prod = p - 1 ∧ pm a p p (p - 1) = 1 ∧ ∀ q ∈ S ++ B, pm a p p ((p - 1) / q) ≠ 1) :
+theorem lp {p : ℕ} (a : ℕ) (S B : List ℕ) (hS : ∀ q ∈ S, q.Prime := by norm_num) (hB : ∀ q ∈ B, q.Prime := by simp)
+    (h : (S ++ B).prod = p - 1 ∧ pm a p p (p - 1) = 1 ∧ ∀ q ∈ S ++ B, pm a p p ((p - 1) / q) ≠ 1 := by decide +kernel) :
     p.Prime := by
   obtain ⟨h1, h2, h3⟩ := h
   have hQ : ∀ q ∈ S ++ B, q.Prime := List.forall_mem_append.2 ⟨hS, hB⟩
@@ -41,27 +41,27 @@ theorem p23 : Nat.Prime 23 := by norm_num
 theorem p47 : Nat.Prime 47 := by norm_num
 theorem p89 : Nat.Prime 89 := by norm_num
 
-theorem p142907 : Nat.Prime 142907 := lp 2 [2, 71453] [] (by norm_num) (by simp) (by decide +kernel)
+theorem p142907 : Nat.Prime 142907 := lp 2 [2, 71453] []
 
-theorem p178481 : Nat.Prime 178481 := lp 3 [2, 2, 2, 2, 5, 23, 97] [] (by norm_num) (by simp) (by decide +kernel)
+theorem p178481 : Nat.Prime 178481 := lp 3 [2, 2, 2, 2, 5, 23, 97] []
 
-theorem p370879 : Nat.Prime 370879 := lp 6 [2, 3, 61813] [] (by norm_num) (by simp) (by decide +kernel)
+theorem p370879 : Nat.Prime 370879 := lp 6 [2, 3, 61813] []
 
-theorem p5337349 : Nat.Prime 5337349 := lp 2 [2, 2, 3, 239, 1861] [] (by norm_num) (by simp) (by decide +kernel)
+theorem p5337349 : Nat.Prime 5337349 := lp 2 [2, 2, 3, 239, 1861] []
 
-theorem p14216929 : Nat.Prime 14216929 := lp 7 [2, 2, 2, 2, 2, 3, 11, 13463] [] (by norm_num) (by simp) (by decide +kernel)
+theorem p14216929 : Nat.Prime 14216929 := lp 7 [2, 2, 2, 2, 2, 3, 11, 13463] []
 
-theorem p148125737 : Nat.Prime 148125737 := lp 3 [2, 2, 2, 11, 29, 58043] [] (by norm_num) (by simp) (by decide +kernel)
+theorem p148125737 : Nat.Prime 148125737 := lp 3 [2, 2, 2, 11, 29, 58043] []
 
-theorem p1042649473 : Nat.Prime 1042649473 := lp 5 [2, 2, 2, 2, 2, 2, 2, 3, 19] [142907] (by norm_num) (by simp [p142907]) (by decide +kernel)
+theorem p1042649473 : Nat.Prime 1042649473 := lp 5 [2, 2, 2, 2, 2, 2, 2, 3, 19] [142907] (by norm_num) (by simp [p142907])
 
-theorem p4103188409 : Nat.Prime 4103188409 := lp 3 [2, 2, 2, 11, 11, 17, 23, 37, 293] [] (by norm_num) (by simp) (by decide +kernel)
+theorem p4103188409 : Nat.Prime 4103188409 := lp 3 [2, 2, 2, 11, 11, 17, 23, 37, 293] []
 
-theorem p187810636613 : Nat.Prime 187810636613 := lp 2 [2, 2, 19, 463] [5337349] (by norm_num) (by simp [p5337349]) (by decide +kernel)
+theorem p187810636613 : Nat.Prime 187810636613 := lp 2 [2, 2, 19, 463] [5337349] (by norm_num) (by simp [p5337349])
 
-theorem p199957736328435366769577 : Nat.Prime 199957736328435366769577 := lp 3 [2, 2, 2, 11, 23, 37] [14216929, 187810636613] (by norm_num) (by simp [p14216929, p187810636613]) (by decide +kernel)
+theorem p199957736328435366769577 : Nat.Prime 199957736328435366769577 := lp 3 [2, 2, 2, 11, 23, 37] [14216929, 187810636613] (by norm_num) (by simp [p14216929, p187810636613])
 
-theorem p44667711762797798403039426178361 : Nat.Prime 44667711762797798403039426178361 := lp 21 [2, 2, 2, 5, 11, 23, 251, 307] [370879, 148125737, 1042649473] (by norm_num) (by simp [p370879, p148125737, p1042649473]) (by decide +kernel)
+theorem p44667711762797798403039426178361 : Nat.Prime 44667711762797798403039426178361 := lp 21 [2, 2, 2, 5, 11, 23, 251, 307] [370879, 148125737, 1042649473] (by norm_num) (by simp [p370879, p148125737, p1042649473])
 
 end M254
 
