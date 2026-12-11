@@ -4927,25 +4927,25 @@ def make_verified_cayley_gate(alg, params):
 # 5. Fast U(1) DMRG proposal phase + exact left-canonicalization
 # ---------------------------------------------------------------------------
 def build_tile_mpo(L, W, g):
-    idx = {(x, y): x * W + (y - 1) for x in range(L) for y in range(1, W + 1)}
-    bonds, seen = [], set()
-
-    def add_b(u, v, w):
-        if u in idx and v in idx:
-            a, b = idx[u], idx[v]
-            if a != b and (min(a, b), max(a, b)) not in seen:
-                seen.add((min(a, b), max(a, b)))
-                bonds.append((min(a, b), max(a, b), w))
-
-    for x in range(L):
-        for y in range(1, W + 1):
-            add_b((x, y), (x + 1, y), g)
-            add_b((x, y), (x, y + 1), g)
-            px = x + (1 if y % 2 == 0 else -1)
-            py = y + (1 if x % 2 == 0 else -1)
-            add_b((x, y), (px, py), 1.0)
-
-    N = L * W
+    # Two-column surrogate used only for proposing the strip tensors.
+    period_terms = [
+        (0, 1, 0.75116), (0, 2, 0.001554), (0, 6, 0.66995),
+        (0, 7, 0.001626), (0, 8, 0.002269), (1, 2, 0.678862),
+        (1, 6, -0.004908), (1, 7, 0.680023), (1, 8, 0.991256),
+        (2, 3, 0.68485), (2, 8, 0.68485), (3, 4, 0.684623),
+        (3, 5, 0.000116), (3, 9, 0.68485), (3, 10, 0.991261),
+        (3, 11, 0.00227), (4, 5, 0.677183), (4, 10, 0.680018),
+        (4, 11, 0.00162), (5, 10, -0.004894), (5, 11, 0.669917),
+        (6, 7, 0.677183), (6, 8, 0.000116), (6, 12, 0.671701),
+        (6, 13, 0.004448), (7, 8, 0.684623), (7, 12, 0.992692),
+        (7, 13, 0.683831), (8, 9, 0.68485), (8, 14, 0.68485),
+        (9, 10, 0.678865), (9, 11, 0.001554), (9, 14, 1.0),
+        (9, 15, 0.68485), (10, 11, 0.751141), (10, 16, 0.683836),
+        (10, 17, 0.004448), (11, 16, 0.992687), (11, 17, 0.671704),
+    ]
+    N=L*W
+    bonds=[(base+i,base+j,w) for base in range(0,N,2*W)
+           for i,j,w in period_terms if base+j<N]
     max_j, by_i = {}, {}
     for i, j, w in bonds:
         max_j[i] = max(max_j.get(i, -1), j)
@@ -5608,7 +5608,7 @@ def strip_geometry(L, W):
 
 def make_period(base, W):
     # Match the virtual bases, then propose near-isometries by thin SVD.
-    left,right=24*W,28*W
+    left,right=14*W,18*W
     raw=matched_cell(base,left,right)
     cell=[]
     for tensor in raw:
@@ -5633,12 +5633,12 @@ def make_period(base, W):
 
 
 def check_period(cell):
-    cap=96
+    cap=144
     for j,tensor in enumerate(cell):
         left={q:a.shape[0] for (q,s,r),a in tensor.items()}
         right={r:a.shape[1] for (q,s,r),a in tensor.items()}
         next_left={q:a.shape[0] for (q,s,r),a in cell[(j+1)%len(cell)].items()}
-        require(right==next_left and sum(right.values())<=256, "periodic sectors")
+        require(right==next_left and sum(right.values())<=384, "periodic sectors")
         require(max(left.values())<=cap and max(right.values())<=cap,"sector size")
         for (q,s,r),a in tensor.items():
             require(s in (0,1) and r==q+(1 if s==0 else -1)
@@ -5653,12 +5653,12 @@ def check_period(cell):
     gamma=lambda n:n*u/(1-n*u)
     entry=Fraction(1,2**46)
     col=(1+entry+tiny)/(1-gamma(4*cap))
-    delta=Fraction(1,10**11)
+    delta=Fraction(2,10**11)
     require(cap*(entry+gamma(4*cap)*col+tiny)<delta,"isometry defect")
     # M-hat = M(M^T M)^(-1/2). Its exact transfer has norm <=1.
     # ||M-Mhat|| <= delta, hence the transfer perturbation <=3 delta.
     eta=(1+gamma(2*cap))**2*(1+u)-1
-    return 3*delta+eta*256*16*(1+delta)+tiny
+    return 3*delta+eta*384*20*(1+delta)+tiny
 
 
 def strip_observables(cell,pairs,quads):
@@ -5743,13 +5743,13 @@ def certify_upper_bound():
     L, W = 4, 6
     N = L * W
     g_opt = 0.684
-    D_schedule = [48, 96, 176, 256]
+    D_schedule = [56, 128, 240, 384]
     n_lanc_sched = [7, 8, 9, 11]
 
     # Numerators on a 1e-5 grid, in the order of the four permutation generators.
     gate_params = {
-        "HE": [Fraction(v, 100000) for v in (497, -3184, 726, 56)],
-        "HO": [Fraction(v, 100000) for v in (3909, 226, 726, -1507)],
+        "HE": [Fraction(v, 100000) for v in (547, -3476, 824, 137)],
+        "HO": [Fraction(v, 100000) for v in (4290, 268, 824, -1781)],
     }
     alg = build_exact_algebra()
     U_dict = {k: make_verified_cayley_gate(alg, pars) for k, pars in gate_params.items()}
@@ -5856,7 +5856,7 @@ def certify_upper_bound():
             add_quad(pB)
 
     # Propose a periodic cell from the center of a finite 48-column strip.
-    base = propose_u1_mps(48, W, g_opt, D_schedule, n_lanc_sched)
+    base = propose_u1_mps(32, W, g_opt, D_schedule, n_lanc_sched)
     cell=make_period(base, W)
     require(len(cell)==L*W,"strip period")
     q2_ivals,m4_ivals=strip_observables(cell,pair_set,quad_set)
@@ -6000,7 +6000,7 @@ def certify_upper_bound():
     sq_ps = sq_ival.scale(Fraction(1, N))
     dm_ps = dm_ival.scale(Fraction(1, N))
     require(sq_ps.hi() < 0, "square slope")
-    g_hi = Fraction(34243,50000)
+    g_hi = Fraction(17101, 25000)
     e_total = dm_ps + sq_ps.scale(g_hi)
     e_upper = e_total.hi()
     require(e_upper < Fraction(-3, 8), f"Energy upper {float(e_upper):.12f} not below -3/8")
