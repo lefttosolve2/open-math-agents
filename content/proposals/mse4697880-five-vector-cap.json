@@ -1,0 +1,11 @@
+{
+  "id": "mse4697880-five-vector-cap",
+  "title": "Conjectured angular bound for a spherical cap containing three of five vectors",
+  "statement": "For every five nonzero directions in $\\mathbb R^3$, there is a direction forming an angle at most $\\arccos(1/\\sqrt{6+2\\sqrt3})$ with at least three of them. The original post conjectures that this is the minimum universal angular bound.",
+  "why_open": "The angular constant is an explicit conjecture of the original author. The source had no solution or comments and no exact catalogue entry was found.",
+  "references": ["https://math.stackexchange.com/questions/4697880"],
+  "fields": ["Geometry"],
+  "authors": ["Isomorphism"],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
