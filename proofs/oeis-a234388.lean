@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a234388
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 The first clause fails at `n = 5962`, the counterexample reported by Jason Yuen
@@ -215,28 +219,20 @@ private theorem CompositeOn.append {a b c : ℕ} (hab : CompositeOn a b) (hbc : 
   · exact hab m ha hb
   · exact hbc m (by omega) hc
 
-
 /- Each row at offset `i` gives the certificate for `m = lo + i`. -/
 
-set_option maxRecDepth 100000 in
 private def w21 : FermatFails 5941 12 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w36 : FermatFails 5926 12 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w46 : FermatFails 5916 22 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w72 : FermatFails 5890 24 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w74 : FermatFails 5888 36 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w76 : FermatFails 5886 36 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w84 : FermatFails 5878 24 := by decide +kernel
 
 private def rows00 : List Row := [
@@ -341,58 +337,40 @@ private def rows00 : List Row := [
   ([(3, 2), (11, 1)], 60, 17),
   ([(2, 2), (5, 2)], 40, 675739)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block00 : CompositeOn 1 101 :=
   checkBlock_sound 1 rows00 (by decide +kernel)
     ⟨w21, w36, w46, w72, w74, w76, w84, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w106 : FermatFails 5856 52 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w109 : FermatFails 5853 108 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w121 : FermatFails 5841 110 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w128 : FermatFails 5834 64 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w140 : FermatFails 5822 48 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w148 : FermatFails 5814 72 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w154 : FermatFails 5808 60 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w157 : FermatFails 5805 156 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w162 : FermatFails 5800 54 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w180 : FermatFails 5782 48 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w181 : FermatFails 5781 180 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w183 : FermatFails 5779 120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w190 : FermatFails 5772 72 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w192 : FermatFails 5770 64 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w193 : FermatFails 5769 192 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w195 : FermatFails 5767 96 := by decide +kernel
 
 private def rows01 : List Row := [
@@ -497,44 +475,31 @@ private def rows01 : List Row := [
   ([(199, 1)], 198, 5),
   ([(2, 3), (5, 2)], 80, 79)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block01 : CompositeOn 101 201 :=
   checkBlock_sound 101 rows01 (by decide +kernel)
     ⟨w106, w109, w121, w128, w140, w148, w154, w157, w162, w180, w181, w183, w190, w192, w193,
      w195, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w201 : FermatFails 5761 132 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w208 : FermatFails 5754 96 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w226 : FermatFails 5736 112 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w228 : FermatFails 5734 72 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w231 : FermatFails 5731 120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w236 : FermatFails 5726 116 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w247 : FermatFails 5715 216 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w266 : FermatFails 5696 108 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w276 : FermatFails 5686 88 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w285 : FermatFails 5677 144 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w286 : FermatFails 5676 120 := by decide +kernel
 
 private def rows02 : List Row := [
@@ -639,49 +604,34 @@ private def rows02 : List Row := [
   ([(13, 1), (23, 1)], 264, 11),
   ([(2, 2), (3, 1), (5, 2)], 80, 7)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block02 : CompositeOn 201 301 :=
   checkBlock_sound 201 rows02 (by decide +kernel)
     ⟨w201, w208, w226, w228, w231, w236, w247, w266, w276, w285, w286, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w302 : FermatFails 5660 150 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w313 : FermatFails 5649 312 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w319 : FermatFails 5643 280 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w323 : FermatFails 5639 288 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w324 : FermatFails 5638 108 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w327 : FermatFails 5635 216 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w336 : FermatFails 5626 96 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w349 : FermatFails 5613 348 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w362 : FermatFails 5600 180 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w388 : FermatFails 5574 192 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w391 : FermatFails 5571 352 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w392 : FermatFails 5570 168 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w399 : FermatFails 5563 216 := by decide +kernel
 
 private def rows03 : List Row := [
@@ -786,58 +736,40 @@ private def rows03 : List Row := [
   ([(3, 1), (7, 1), (19, 1)], 216, 0),
   ([(2, 4), (5, 2)], 160, 1601)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block03 : CompositeOn 301 401 :=
   checkBlock_sound 301 rows03 (by decide +kernel)
     ⟨w302, w313, w319, w323, w324, w327, w336, w349, w362, w388, w391, w392, w399, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w403 : FermatFails 5559 360 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w409 : FermatFails 5553 408 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w414 : FermatFails 5548 132 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w421 : FermatFails 5541 420 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w429 : FermatFails 5533 240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w432 : FermatFails 5530 144 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w437 : FermatFails 5525 396 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w451 : FermatFails 5511 400 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w454 : FermatFails 5508 226 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w457 : FermatFails 5505 456 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w464 : FermatFails 5498 224 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w465 : FermatFails 5497 240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w468 : FermatFails 5494 144 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w482 : FermatFails 5480 240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w490 : FermatFails 5472 168 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w497 : FermatFails 5465 420 := by decide +kernel
 
 private def rows04 : List Row := [
@@ -942,59 +874,41 @@ private def rows04 : List Row := [
   ([(499, 1)], 498, 5),
   ([(2, 2), (5, 3)], 200, 131)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block04 : CompositeOn 401 501 :=
   checkBlock_sound 401 rows04 (by decide +kernel)
     ⟨w403, w409, w414, w421, w429, w432, w437, w451, w454, w457, w464, w465, w468, w482, w490,
      w497, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w506 : FermatFails 5456 220 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w511 : FermatFails 5451 432 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w525 : FermatFails 5437 240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w532 : FermatFails 5430 216 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w535 : FermatFails 5427 424 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w541 : FermatFails 5421 540 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w556 : FermatFails 5406 276 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w560 : FermatFails 5402 192 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w566 : FermatFails 5396 282 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w572 : FermatFails 5390 240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w577 : FermatFails 5385 576 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w580 : FermatFails 5382 224 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w584 : FermatFails 5378 288 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w586 : FermatFails 5376 292 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w590 : FermatFails 5372 232 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w596 : FermatFails 5366 296 := by decide +kernel
 
 private def rows05 : List Row := [
@@ -1099,44 +1013,31 @@ private def rows05 : List Row := [
   ([(599, 1)], 598, 5),
   ([(2, 3), (3, 1), (5, 2)], 160, 61)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block05 : CompositeOn 501 601 :=
   checkBlock_sound 501 rows05 (by decide +kernel)
     ⟨w506, w511, w525, w532, w535, w541, w556, w560, w566, w572, w577, w580, w584, w586, w590,
      w596, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w605 : FermatFails 5357 440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w611 : FermatFails 5351 552 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w616 : FermatFails 5346 240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w626 : FermatFails 5336 312 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w627 : FermatFails 5335 360 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w630 : FermatFails 5332 144 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w633 : FermatFails 5329 420 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w657 : FermatFails 5305 432 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w666 : FermatFails 5296 216 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w676 : FermatFails 5286 312 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w688 : FermatFails 5274 336 := by decide +kernel
 
 private def rows06 : List Row := [
@@ -1241,64 +1142,44 @@ private def rows06 : List Row := [
   ([(3, 1), (233, 1)], 464, 7),
   ([(2, 2), (5, 2), (7, 1)], 240, 439)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block06 : CompositeOn 601 701 :=
   checkBlock_sound 601 rows06 (by decide +kernel)
     ⟨w605, w611, w616, w626, w627, w630, w633, w657, w666, w676, w688, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w702 : FermatFails 5260 216 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w706 : FermatFails 5256 352 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w707 : FermatFails 5255 600 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w708 : FermatFails 5254 232 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w710 : FermatFails 5252 280 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w713 : FermatFails 5249 660 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w716 : FermatFails 5246 356 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w720 : FermatFails 5242 192 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w722 : FermatFails 5240 342 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w742 : FermatFails 5220 312 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w754 : FermatFails 5208 336 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w756 : FermatFails 5206 216 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w767 : FermatFails 5195 696 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w770 : FermatFails 5192 240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w783 : FermatFails 5179 504 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w792 : FermatFails 5170 240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w796 : FermatFails 5166 396 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w798 : FermatFails 5164 216 := by decide +kernel
 
 private def rows07 : List Row := [
@@ -1403,62 +1284,43 @@ private def rows07 : List Row := [
   ([(17, 1), (47, 1)], 736, 37),
   ([(2, 5), (5, 2)], 320, 7444729)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block07 : CompositeOn 701 801 :=
   checkBlock_sound 701 rows07 (by decide +kernel)
     ⟨w702, w706, w707, w708, w710, w713, w716, w720, w722, w742, w754, w756, w767, w770, w783,
      w792, w796, w798, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w814 : FermatFails 5148 360 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w824 : FermatFails 5138 408 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w826 : FermatFails 5136 348 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w828 : FermatFails 5134 264 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w831 : FermatFails 5131 552 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w832 : FermatFails 5130 384 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w834 : FermatFails 5128 276 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w841 : FermatFails 5121 812 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w844 : FermatFails 5118 420 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w853 : FermatFails 5109 852 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w862 : FermatFails 5100 430 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w864 : FermatFails 5098 288 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w868 : FermatFails 5094 360 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w872 : FermatFails 5090 432 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w874 : FermatFails 5088 396 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w877 : FermatFails 5085 876 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w899 : FermatFails 5063 840 := by decide +kernel
 
 private def rows08 : List Row := [
@@ -1563,56 +1425,39 @@ private def rows08 : List Row := [
   ([(29, 1), (31, 1)], 840, 0),
   ([(2, 2), (3, 2), (5, 2)], 240, 33613)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block08 : CompositeOn 801 901 :=
   checkBlock_sound 801 rows08 (by decide +kernel)
     ⟨w814, w824, w826, w828, w831, w832, w834, w841, w844, w853, w862, w864, w868, w872, w874,
      w877, w899, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w914 : FermatFails 5048 456 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w922 : FermatFails 5040 460 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w924 : FermatFails 5038 240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w938 : FermatFails 5024 396 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w952 : FermatFails 5010 384 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w959 : FermatFails 5003 816 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w964 : FermatFails 4998 480 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w968 : FermatFails 4994 440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w969 : FermatFails 4993 576 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w974 : FermatFails 4988 486 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w981 : FermatFails 4981 648 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w982 : FermatFails 4980 490 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w988 : FermatFails 4974 432 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w990 : FermatFails 4972 240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w992 : FermatFails 4970 480 := by decide +kernel
 
 private def rows09 : List Row := [
@@ -1717,62 +1562,43 @@ private def rows09 : List Row := [
   ([(3, 3), (37, 1)], 648, 47),
   ([(2, 3), (5, 3)], 400, 311)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block09 : CompositeOn 901 1001 :=
   checkBlock_sound 901 rows09 (by decide +kernel)
     ⟨w914, w922, w924, w938, w952, w959, w964, w968, w969, w974, w981, w982, w988, w990, w992,
      True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w1001 : FermatFails 4961 720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1004 : FermatFails 4958 500 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1011 : FermatFails 4951 672 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1022 : FermatFails 4940 432 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1028 : FermatFails 4934 512 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1043 : FermatFails 4919 888 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1050 : FermatFails 4912 240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1054 : FermatFails 4908 480 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1058 : FermatFails 4904 506 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1062 : FermatFails 4900 348 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1066 : FermatFails 4896 480 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1068 : FermatFails 4894 352 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1071 : FermatFails 4891 576 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1073 : FermatFails 4889 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1092 : FermatFails 4870 288 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1094 : FermatFails 4868 546 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1095 : FermatFails 4867 576 := by decide +kernel
 
 private def rows10 : List Row := [
@@ -1877,59 +1703,41 @@ private def rows10 : List Row := [
   ([(7, 1), (157, 1)], 936, 59),
   ([(2, 2), (5, 2), (11, 1)], 400, 233)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block10 : CompositeOn 1001 1101 :=
   checkBlock_sound 1001 rows10 (by decide +kernel)
     ⟨w1001, w1004, w1011, w1022, w1028, w1043, w1050, w1054, w1058, w1062, w1066, w1068, w1071,
      w1073, w1092, w1094, w1095, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w1104 : FermatFails 4858 352 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1105 : FermatFails 4857 768 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1111 : FermatFails 4851 1000 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1113 : FermatFails 4849 624 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1117 : FermatFails 4845 1116 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1137 : FermatFails 4825 756 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1140 : FermatFails 4822 288 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1143 : FermatFails 4819 756 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1159 : FermatFails 4803 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1160 : FermatFails 4802 448 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1166 : FermatFails 4796 520 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1175 : FermatFails 4787 920 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1180 : FermatFails 4782 464 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1185 : FermatFails 4777 624 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1190 : FermatFails 4772 384 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1199 : FermatFails 4763 1080 := by decide +kernel
 
 private def rows11 : List Row := [
@@ -2034,68 +1842,47 @@ private def rows11 : List Row := [
   ([(11, 1), (109, 1)], 1080, 0),
   ([(2, 4), (3, 1), (5, 2)], 320, 7)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block11 : CompositeOn 1101 1201 :=
   checkBlock_sound 1101 rows11 (by decide +kernel)
     ⟨w1104, w1105, w1111, w1113, w1117, w1137, w1140, w1143, w1159, w1160, w1166, w1175, w1180,
      w1185, w1190, w1199, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w1201 : FermatFails 4761 1200 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1206 : FermatFails 4756 396 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1209 : FermatFails 4753 720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1213 : FermatFails 4749 1212 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1228 : FermatFails 4734 612 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1234 : FermatFails 4728 616 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1235 : FermatFails 4727 864 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1237 : FermatFails 4725 1236 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1239 : FermatFails 4723 696 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1240 : FermatFails 4722 480 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1242 : FermatFails 4720 396 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1248 : FermatFails 4714 384 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1252 : FermatFails 4710 624 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1253 : FermatFails 4709 1068 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1275 : FermatFails 4687 640 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1280 : FermatFails 4682 512 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1284 : FermatFails 4678 424 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1285 : FermatFails 4677 1024 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1297 : FermatFails 4665 1296 := by decide +kernel
 
 private def rows12 : List Row := [
@@ -2200,71 +1987,49 @@ private def rows12 : List Row := [
   ([(3, 1), (433, 1)], 864, 11),
   ([(2, 2), (5, 2), (13, 1)], 480, 7335971)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block12 : CompositeOn 1201 1301 :=
   checkBlock_sound 1201 rows12 (by decide +kernel)
     ⟨w1201, w1206, w1209, w1213, w1228, w1234, w1235, w1237, w1239, w1240, w1242, w1248, w1252,
      w1253, w1275, w1280, w1284, w1285, w1297, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w1308 : FermatFails 4654 432 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1309 : FermatFails 4653 960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1312 : FermatFails 4650 640 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1313 : FermatFails 4649 1200 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1314 : FermatFails 4648 432 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1315 : FermatFails 4647 1048 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1324 : FermatFails 4638 660 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1328 : FermatFails 4634 656 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1330 : FermatFails 4632 432 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1340 : FermatFails 4622 528 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1350 : FermatFails 4612 360 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1360 : FermatFails 4602 512 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1366 : FermatFails 4596 682 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1371 : FermatFails 4591 912 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1374 : FermatFails 4588 456 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1379 : FermatFails 4583 1176 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1391 : FermatFails 4571 1272 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1392 : FermatFails 4570 448 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1395 : FermatFails 4567 720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1396 : FermatFails 4566 696 := by decide +kernel
 
 private def rows13 : List Row := [
@@ -2369,62 +2134,43 @@ private def rows13 : List Row := [
   ([(1399, 1)], 1398, 5),
   ([(2, 3), (5, 2), (7, 1)], 480, 7109)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block13 : CompositeOn 1301 1401 :=
   checkBlock_sound 1301 rows13 (by decide +kernel)
     ⟨w1308, w1309, w1312, w1313, w1314, w1315, w1324, w1328, w1330, w1340, w1350, w1360, w1366,
      w1371, w1374, w1379, w1391, w1392, w1395, w1396, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w1402 : FermatFails 4560 700 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1405 : FermatFails 4557 1120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1406 : FermatFails 4556 648 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1414 : FermatFails 4548 600 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1415 : FermatFails 4547 1128 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1420 : FermatFails 4542 560 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1424 : FermatFails 4538 704 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1426 : FermatFails 4536 660 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1443 : FermatFails 4519 864 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1445 : FermatFails 4517 1088 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1446 : FermatFails 4516 480 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1448 : FermatFails 4514 720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1450 : FermatFails 4512 560 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1465 : FermatFails 4497 1168 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1477 : FermatFails 4485 1260 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1490 : FermatFails 4472 592 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1491 : FermatFails 4471 840 := by decide +kernel
 
 private def rows14 : List Row := [
@@ -2529,59 +2275,41 @@ private def rows14 : List Row := [
   ([(1499, 1)], 1498, 5),
   ([(2, 2), (3, 1), (5, 3)], 400, 19)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block14 : CompositeOn 1401 1501 :=
   checkBlock_sound 1401 rows14 (by decide +kernel)
     ⟨w1402, w1405, w1406, w1414, w1415, w1420, w1424, w1426, w1443, w1445, w1446, w1448, w1450,
      w1465, w1477, w1490, w1491, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w1504 : FermatFails 4458 736 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1505 : FermatFails 4457 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1508 : FermatFails 4454 672 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1510 : FermatFails 4452 600 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1514 : FermatFails 4448 756 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1521 : FermatFails 4441 936 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1526 : FermatFails 4436 648 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1529 : FermatFails 4433 1380 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1534 : FermatFails 4428 696 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1540 : FermatFails 4422 480 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1550 : FermatFails 4412 600 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1560 : FermatFails 4402 384 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1570 : FermatFails 4392 624 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1572 : FermatFails 4390 520 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1584 : FermatFails 4378 480 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1600 : FermatFails 4362 640 := by decide +kernel
 
 private def rows15 : List Row := [
@@ -2686,29 +2414,21 @@ private def rows15 : List Row := [
   ([(3, 1), (13, 1), (41, 1)], 960, 23),
   ([(2, 6), (5, 2)], 640, 0)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block15 : CompositeOn 1501 1601 :=
   checkBlock_sound 1501 rows15 (by decide +kernel)
     ⟨w1504, w1505, w1508, w1510, w1514, w1521, w1526, w1529, w1534, w1540, w1550, w1560, w1570,
      w1572, w1584, w1600, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w1631 : FermatFails 4331 1392 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1636 : FermatFails 4326 816 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1651 : FermatFails 4311 1512 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1654 : FermatFails 4308 826 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1664 : FermatFails 4298 768 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1685 : FermatFails 4277 1344 := by decide +kernel
 
 private def rows16 : List Row := [
@@ -2813,70 +2533,48 @@ private def rows16 : List Row := [
   ([(1699, 1)], 1698, 5),
   ([(2, 2), (5, 2), (17, 1)], 640, 709)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block16 : CompositeOn 1601 1701 :=
   checkBlock_sound 1601 rows16 (by decide +kernel)
     ⟨w1631, w1636, w1651, w1654, w1664, w1685, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w1701 : FermatFails 4261 972 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1703 : FermatFails 4259 1560 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1708 : FermatFails 4254 720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1710 : FermatFails 4252 432 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1724 : FermatFails 4238 860 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1738 : FermatFails 4224 780 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1741 : FermatFails 4221 1740 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1744 : FermatFails 4218 864 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1746 : FermatFails 4216 576 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1748 : FermatFails 4214 792 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1754 : FermatFails 4208 876 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1756 : FermatFails 4206 876 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1765 : FermatFails 4197 1408 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1767 : FermatFails 4195 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1774 : FermatFails 4188 886 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1778 : FermatFails 4184 756 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1780 : FermatFails 4182 704 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1785 : FermatFails 4177 768 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1791 : FermatFails 4171 1188 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1799 : FermatFails 4163 1536 := by decide +kernel
 
 private def rows17 : List Row := [
@@ -2981,71 +2679,49 @@ private def rows17 : List Row := [
   ([(7, 1), (257, 1)], 1536, 0),
   ([(2, 3), (3, 2), (5, 2)], 480, 1087)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block17 : CompositeOn 1701 1801 :=
   checkBlock_sound 1701 rows17 (by decide +kernel)
     ⟨w1701, w1703, w1708, w1710, w1724, w1738, w1741, w1744, w1746, w1748, w1754, w1756, w1765,
      w1767, w1774, w1778, w1780, w1785, w1791, w1799, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w1801 : FermatFails 4161 1800 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1804 : FermatFails 4158 800 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1807 : FermatFails 4155 1656 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1818 : FermatFails 4144 600 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1822 : FermatFails 4140 910 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1826 : FermatFails 4136 820 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1829 : FermatFails 4133 1740 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1833 : FermatFails 4129 1104 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1836 : FermatFails 4126 576 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1837 : FermatFails 4125 1660 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1840 : FermatFails 4122 704 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1841 : FermatFails 4121 1572 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1850 : FermatFails 4112 720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1852 : FermatFails 4110 924 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1856 : FermatFails 4106 896 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1861 : FermatFails 4101 1860 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1864 : FermatFails 4098 928 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1865 : FermatFails 4097 1488 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1868 : FermatFails 4094 932 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1900 : FermatFails 4062 720 := by decide +kernel
 
 private def rows18 : List Row := [
@@ -3150,65 +2826,45 @@ private def rows18 : List Row := [
   ([(3, 2), (211, 1)], 1260, 17),
   ([(2, 2), (5, 2), (19, 1)], 720, 0)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block18 : CompositeOn 1801 1901 :=
   checkBlock_sound 1801 rows18 (by decide +kernel)
     ⟨w1801, w1804, w1807, w1818, w1822, w1826, w1829, w1833, w1836, w1837, w1840, w1841, w1850,
      w1852, w1856, w1861, w1864, w1865, w1868, w1900, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w1903 : FermatFails 4059 1720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1911 : FermatFails 4051 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1918 : FermatFails 4044 816 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1921 : FermatFails 4041 1792 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1930 : FermatFails 4032 768 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1936 : FermatFails 4026 880 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1938 : FermatFails 4024 576 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1943 : FermatFails 4019 1848 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1953 : FermatFails 4009 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1955 : FermatFails 4007 1408 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1956 : FermatFails 4006 648 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1958 : FermatFails 4004 880 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1966 : FermatFails 3996 982 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1980 : FermatFails 3982 480 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1985 : FermatFails 3977 1584 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1986 : FermatFails 3976 660 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w1991 : FermatFails 3971 1800 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2000 : FermatFails 3962 800 := by decide +kernel
 
 private def rows19 : List Row := [
@@ -3313,83 +2969,57 @@ private def rows19 : List Row := [
   ([(1999, 1)], 1998, 5),
   ([(2, 4), (5, 3)], 800, 0)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block19 : CompositeOn 1901 2001 :=
   checkBlock_sound 1901 rows19 (by decide +kernel)
     ⟨w1903, w1911, w1918, w1921, w1930, w1936, w1938, w1943, w1953, w1955, w1956, w1958, w1966,
      w1980, w1985, w1986, w1991, w2000, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w2002 : FermatFails 3960 720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2004 : FermatFails 3958 664 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2006 : FermatFails 3956 928 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2010 : FermatFails 3952 528 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2013 : FermatFails 3949 1200 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2014 : FermatFails 3948 936 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2015 : FermatFails 3947 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2024 : FermatFails 3938 880 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2025 : FermatFails 3937 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2029 : FermatFails 3933 2028 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2032 : FermatFails 3930 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2035 : FermatFails 3927 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2036 : FermatFails 3926 1016 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2037 : FermatFails 3925 1152 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2042 : FermatFails 3920 1020 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2047 : FermatFails 3915 1936 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2052 : FermatFails 3910 648 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2053 : FermatFails 3909 2052 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2062 : FermatFails 3900 1030 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2064 : FermatFails 3898 672 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2074 : FermatFails 3888 960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2079 : FermatFails 3883 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2080 : FermatFails 3882 768 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2086 : FermatFails 3876 888 := by decide +kernel
 
 private def rows20 : List Row := [
@@ -3494,56 +3124,39 @@ private def rows20 : List Row := [
   ([(2099, 1)], 2098, 5),
   ([(2, 2), (3, 1), (5, 2), (7, 1)], 480, 19)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block20 : CompositeOn 2001 2101 :=
   checkBlock_sound 2001 rows20 (by decide +kernel)
     ⟨w2002, w2004, w2006, w2010, w2013, w2014, w2015, w2024, w2025, w2029, w2032, w2035, w2036,
      w2037, w2042, w2047, w2052, w2053, w2062, w2064, w2074, w2079, w2080, w2086, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w2106 : FermatFails 3856 648 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2122 : FermatFails 3840 1060 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2137 : FermatFails 3825 2136 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2142 : FermatFails 3820 576 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2147 : FermatFails 3815 2016 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2149 : FermatFails 3813 1836 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2150 : FermatFails 3812 840 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2164 : FermatFails 3798 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2174 : FermatFails 3788 1086 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2186 : FermatFails 3776 1092 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2188 : FermatFails 3774 1092 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2189 : FermatFails 3773 1980 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2193 : FermatFails 3769 1344 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2196 : FermatFails 3766 720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2200 : FermatFails 3762 800 := by decide +kernel
 
 private def rows21 : List Row := [
@@ -3648,77 +3261,53 @@ private def rows21 : List Row := [
   ([(3, 1), (733, 1)], 1464, 11),
   ([(2, 3), (5, 2), (11, 1)], 800, 0)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block21 : CompositeOn 2101 2201 :=
   checkBlock_sound 2101 rows21 (by decide +kernel)
     ⟨w2106, w2122, w2137, w2142, w2147, w2149, w2150, w2164, w2174, w2186, w2188, w2189, w2193,
      w2196, w2200, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w2201 : FermatFails 3761 2100 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2204 : FermatFails 3758 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2205 : FermatFails 3757 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2206 : FermatFails 3756 1102 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2217 : FermatFails 3745 1476 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2223 : FermatFails 3739 1296 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2227 : FermatFails 3735 2080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2228 : FermatFails 3734 1112 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2233 : FermatFails 3729 1680 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2240 : FermatFails 3722 768 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2246 : FermatFails 3716 1122 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2248 : FermatFails 3714 1120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2257 : FermatFails 3705 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2263 : FermatFails 3699 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2265 : FermatFails 3697 1200 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2269 : FermatFails 3693 2268 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2271 : FermatFails 3691 1512 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2284 : FermatFails 3678 1140 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2286 : FermatFails 3676 756 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2289 : FermatFails 3673 1296 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2294 : FermatFails 3668 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2296 : FermatFails 3666 960 := by decide +kernel
 
 private def rows22 : List Row := [
@@ -3823,44 +3412,31 @@ private def rows22 : List Row := [
   ([(11, 2), (19, 1)], 1980, 17),
   ([(2, 2), (5, 2), (23, 1)], 880, 204667)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block22 : CompositeOn 2201 2301 :=
   checkBlock_sound 2201 rows22 (by decide +kernel)
     ⟨w2201, w2204, w2205, w2206, w2217, w2223, w2227, w2228, w2233, w2240, w2246, w2248, w2257,
      w2263, w2265, w2269, w2271, w2284, w2286, w2289, w2294, w2296, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w2312 : FermatFails 3650 1088 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2326 : FermatFails 3636 1162 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2335 : FermatFails 3627 1864 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2344 : FermatFails 3618 1168 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2345 : FermatFails 3617 1584 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2353 : FermatFails 3609 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2365 : FermatFails 3597 1680 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2366 : FermatFails 3596 936 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2374 : FermatFails 3588 1186 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2378 : FermatFails 3584 1120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2394 : FermatFails 3568 648 := by decide +kernel
 
 private def rows23 : List Row := [
@@ -3965,61 +3541,42 @@ private def rows23 : List Row := [
   ([(2399, 1)], 2398, 5),
   ([(2, 5), (3, 1), (5, 2)], 640, 61)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block23 : CompositeOn 2301 2401 :=
   checkBlock_sound 2301 rows23 (by decide +kernel)
     ⟨w2312, w2326, w2335, w2344, w2345, w2353, w2365, w2366, w2374, w2378, w2394, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w2403 : FermatFails 3559 1584 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2404 : FermatFails 3558 1200 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2426 : FermatFails 3536 1212 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2433 : FermatFails 3529 1620 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2434 : FermatFails 3528 1216 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2438 : FermatFails 3524 1144 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2445 : FermatFails 3517 1296 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2449 : FermatFails 3513 2340 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2454 : FermatFails 3508 816 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2468 : FermatFails 3494 1232 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2474 : FermatFails 3488 1236 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2476 : FermatFails 3486 1236 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2480 : FermatFails 3482 960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2483 : FermatFails 3479 2280 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2484 : FermatFails 3478 792 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2486 : FermatFails 3476 1120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2494 : FermatFails 3468 1176 := by decide +kernel
 
 private def rows24 : List Row := [
@@ -4124,68 +3681,47 @@ private def rows24 : List Row := [
   ([(3, 1), (7, 2), (17, 1)], 1344, 11),
   ([(2, 2), (5, 4)], 1000, 827)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block24 : CompositeOn 2401 2501 :=
   checkBlock_sound 2401 rows24 (by decide +kernel)
     ⟨w2403, w2404, w2426, w2433, w2434, w2438, w2445, w2449, w2454, w2468, w2474, w2476, w2480,
      w2483, w2484, w2486, w2494, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w2501 : FermatFails 3461 2400 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2506 : FermatFails 3456 1068 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2513 : FermatFails 3449 2148 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2537 : FermatFails 3425 2436 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2540 : FermatFails 3422 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2541 : FermatFails 3421 1320 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2542 : FermatFails 3420 1200 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2550 : FermatFails 3412 640 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2553 : FermatFails 3409 1584 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2554 : FermatFails 3408 1276 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2556 : FermatFails 3406 840 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2562 : FermatFails 3400 720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2572 : FermatFails 3390 1284 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2573 : FermatFails 3389 2460 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2575 : FermatFails 3387 2040 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2577 : FermatFails 3385 1716 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2593 : FermatFails 3369 2592 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2594 : FermatFails 3368 1296 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2596 : FermatFails 3366 1160 := by decide +kernel
 
 private def rows25 : List Row := [
@@ -4290,47 +3826,33 @@ private def rows25 : List Row := [
   ([(23, 1), (113, 1)], 2464, 11),
   ([(2, 3), (5, 2), (13, 1)], 960, 23)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block25 : CompositeOn 2501 2601 :=
   checkBlock_sound 2501 rows25 (by decide +kernel)
     ⟨w2501, w2506, w2513, w2537, w2540, w2541, w2542, w2550, w2553, w2554, w2556, w2562, w2572,
      w2573, w2575, w2577, w2593, w2594, w2596, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w2604 : FermatFails 3358 720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2605 : FermatFails 3357 2080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2611 : FermatFails 3351 2232 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2619 : FermatFails 3343 1728 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2620 : FermatFails 3342 1040 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2624 : FermatFails 3338 1280 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2639 : FermatFails 3323 2016 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2654 : FermatFails 3308 1326 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2665 : FermatFails 3297 1920 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2672 : FermatFails 3290 1328 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2689 : FermatFails 3273 2688 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2695 : FermatFails 3267 1680 := by decide +kernel
 
 private def rows26 : List Row := [
@@ -4435,65 +3957,45 @@ private def rows26 : List Row := [
   ([(2699, 1)], 2698, 5),
   ([(2, 2), (3, 3), (5, 2)], 720, 53)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block26 : CompositeOn 2601 2701 :=
   checkBlock_sound 2601 rows26 (by decide +kernel)
     ⟨w2604, w2605, w2611, w2619, w2620, w2624, w2639, w2654, w2665, w2672, w2689, w2695,
      True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w2705 : FermatFails 3257 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2714 : FermatFails 3248 1276 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2715 : FermatFails 3247 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2717 : FermatFails 3245 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2718 : FermatFails 3244 900 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2721 : FermatFails 3241 1812 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2722 : FermatFails 3240 1360 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2737 : FermatFails 3225 2112 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2738 : FermatFails 3224 1332 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2746 : FermatFails 3216 1372 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2747 : FermatFails 3215 2640 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2749 : FermatFails 3213 2748 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2759 : FermatFails 3203 2640 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2769 : FermatFails 3193 1680 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2773 : FermatFails 3189 2668 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2780 : FermatFails 3182 1104 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2782 : FermatFails 3180 1272 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2788 : FermatFails 3174 1280 := by decide +kernel
 
 private def rows27 : List Row := [
@@ -4598,50 +4100,35 @@ private def rows27 : List Row := [
   ([(3, 2), (311, 1)], 1860, 19),
   ([(2, 4), (5, 2), (7, 1)], 960, 1601)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block27 : CompositeOn 2701 2801 :=
   checkBlock_sound 2701 rows27 (by decide +kernel)
     ⟨w2705, w2714, w2715, w2717, w2718, w2721, w2722, w2737, w2738, w2746, w2747, w2749, w2759,
      w2769, w2773, w2780, w2782, w2788, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w2804 : FermatFails 3158 1400 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2813 : FermatFails 3149 2688 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2814 : FermatFails 3148 792 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2825 : FermatFails 3137 2240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2826 : FermatFails 3136 936 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2827 : FermatFails 3135 2560 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2832 : FermatFails 3130 928 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2836 : FermatFails 3126 1416 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2866 : FermatFails 3096 1432 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2870 : FermatFails 3092 960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2876 : FermatFails 3086 1436 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2880 : FermatFails 3082 768 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2894 : FermatFails 3068 1446 := by decide +kernel
 
 private def rows28 : List Row := [
@@ -4746,62 +4233,43 @@ private def rows28 : List Row := [
   ([(13, 1), (223, 1)], 2664, 11),
   ([(2, 2), (5, 2), (29, 1)], 1120, 7477)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block28 : CompositeOn 2801 2901 :=
   checkBlock_sound 2801 rows28 (by decide +kernel)
     ⟨w2804, w2813, w2814, w2825, w2826, w2827, w2832, w2836, w2866, w2870, w2876, w2880, w2894,
      True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w2902 : FermatFails 3060 1450 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2906 : FermatFails 3056 1452 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2908 : FermatFails 3054 1452 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2917 : FermatFails 3045 2916 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2920 : FermatFails 3042 1152 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2924 : FermatFails 3038 1344 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2926 : FermatFails 3036 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2928 : FermatFails 3034 960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2929 : FermatFails 3033 2800 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2940 : FermatFails 3022 672 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2942 : FermatFails 3020 1470 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2966 : FermatFails 2996 1482 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2974 : FermatFails 2988 1486 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2977 : FermatFails 2985 2736 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2981 : FermatFails 2981 2700 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2988 : FermatFails 2974 984 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w2997 : FermatFails 2965 1944 := by decide +kernel
 
 private def rows29 : List Row := [
@@ -4906,44 +4374,31 @@ private def rows29 : List Row := [
   ([(2999, 1)], 2998, 5),
   ([(2, 3), (3, 1), (5, 3)], 800, 7)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block29 : CompositeOn 2901 3001 :=
   checkBlock_sound 2901 rows29 (by decide +kernel)
     ⟨w2902, w2906, w2908, w2917, w2920, w2924, w2926, w2928, w2929, w2940, w2942, w2966, w2974,
      w2977, w2981, w2988, w2997, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w3010 : FermatFails 2952 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3012 : FermatFails 2950 1000 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3026 : FermatFails 2936 1408 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3044 : FermatFails 2918 1520 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3047 : FermatFails 2915 2760 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3049 : FermatFails 2913 3048 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3060 : FermatFails 2902 768 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3061 : FermatFails 2901 3060 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3078 : FermatFails 2884 972 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3085 : FermatFails 2877 2464 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3088 : FermatFails 2874 1536 := by decide +kernel
 
 private def rows30 : List Row := [
@@ -5048,52 +4503,36 @@ private def rows30 : List Row := [
   ([(3, 1), (1033, 1)], 2064, 11),
   ([(2, 2), (5, 2), (31, 1)], 1200, 173)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block30 : CompositeOn 3001 3101 :=
   checkBlock_sound 3001 rows30 (by decide +kernel)
     ⟨w3010, w3012, w3026, w3044, w3047, w3049, w3060, w3061, w3078, w3085, w3088, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w3107 : FermatFails 2855 2856 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3109 : FermatFails 2853 3108 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3117 : FermatFails 2845 2076 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3127 : FermatFails 2835 3016 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3132 : FermatFails 2830 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3133 : FermatFails 2829 2880 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3135 : FermatFails 2827 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3140 : FermatFails 2822 1248 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3142 : FermatFails 2820 1570 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3150 : FermatFails 2812 720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3165 : FermatFails 2797 1680 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3172 : FermatFails 2790 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3197 : FermatFails 2765 3036 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3200 : FermatFails 2762 1280 := by decide +kernel
 
 private def rows31 : List Row := [
@@ -5198,56 +4637,39 @@ private def rows31 : List Row := [
   ([(7, 1), (457, 1)], 2736, 67),
   ([(2, 7), (5, 2)], 1280, 0)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block31 : CompositeOn 3101 3201 :=
   checkBlock_sound 3101 rows31 (by decide +kernel)
     ⟨w3107, w3109, w3117, w3127, w3132, w3133, w3135, w3140, w3142, w3150, w3165, w3172, w3197,
      w3200, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w3201 : FermatFails 2761 1920 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3208 : FermatFails 2754 1600 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3212 : FermatFails 2750 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3213 : FermatFails 2749 1728 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3214 : FermatFails 2748 1606 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3223 : FermatFails 2739 2920 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3226 : FermatFails 2736 1612 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3239 : FermatFails 2723 3120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3242 : FermatFails 2720 1620 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3246 : FermatFails 2716 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3252 : FermatFails 2710 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3256 : FermatFails 2706 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3258 : FermatFails 2704 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3266 : FermatFails 2696 1540 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3274 : FermatFails 2688 1636 := by decide +kernel
 
 private def rows32 : List Row := [
@@ -5352,80 +4774,55 @@ private def rows32 : List Row := [
   ([(3299, 1)], 3298, 5),
   ([(2, 2), (3, 1), (5, 2), (11, 1)], 800, 7)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block32 : CompositeOn 3201 3301 :=
   checkBlock_sound 3201 rows32 (by decide +kernel)
     ⟨w3201, w3208, w3212, w3213, w3214, w3223, w3226, w3239, w3242, w3246, w3252, w3256, w3258,
      w3266, w3274, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w3301 : FermatFails 2661 3300 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3302 : FermatFails 2660 1512 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3303 : FermatFails 2659 2196 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3305 : FermatFails 2657 2640 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3308 : FermatFails 2654 1652 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3311 : FermatFails 2651 2520 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3322 : FermatFails 2640 1500 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3326 : FermatFails 2636 1662 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3330 : FermatFails 2632 864 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3332 : FermatFails 2630 1344 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3337 : FermatFails 2625 3220 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3340 : FermatFails 2622 1328 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3341 : FermatFails 2621 3072 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3345 : FermatFails 2617 1776 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3346 : FermatFails 2616 1428 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3348 : FermatFails 2614 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3353 : FermatFails 2609 2868 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3364 : FermatFails 2598 1624 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3365 : FermatFails 2597 2688 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3366 : FermatFails 2596 960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3388 : FermatFails 2574 1320 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3394 : FermatFails 2568 1696 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3400 : FermatFails 2562 1280 := by decide +kernel
 
 private def rows33 : List Row := [
@@ -5530,56 +4927,39 @@ private def rows33 : List Row := [
   ([(3, 1), (11, 1), (103, 1)], 2040, 22963),
   ([(2, 3), (5, 2), (17, 1)], 1280, 0)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block33 : CompositeOn 3301 3401 :=
   checkBlock_sound 3301 rows33 (by decide +kernel)
     ⟨w3301, w3302, w3303, w3305, w3308, w3311, w3322, w3326, w3330, w3332, w3337, w3340, w3341,
      w3345, w3346, w3348, w3353, w3364, w3365, w3366, w3388, w3394, w3400, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w3409 : FermatFails 2553 2916 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3412 : FermatFails 2550 1704 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3429 : FermatFails 2533 2268 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3436 : FermatFails 2526 1716 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3437 : FermatFails 2525 2940 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3446 : FermatFails 2516 1722 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3452 : FermatFails 2510 1724 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3464 : FermatFails 2498 1728 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3466 : FermatFails 2496 1732 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3474 : FermatFails 2488 1152 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3481 : FermatFails 2481 3422 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3487 : FermatFails 2475 3160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3494 : FermatFails 2468 1746 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3497 : FermatFails 2465 3216 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3500 : FermatFails 2462 1200 := by decide +kernel
 
 private def rows34 : List Row := [
@@ -5684,68 +5064,47 @@ private def rows34 : List Row := [
   ([(3499, 1)], 3498, 5),
   ([(2, 2), (5, 3), (7, 1)], 1200, 0)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block34 : CompositeOn 3401 3501 :=
   checkBlock_sound 3401 rows34 (by decide +kernel)
     ⟨w3409, w3412, w3429, w3436, w3437, w3446, w3452, w3464, w3466, w3474, w3481, w3487, w3494,
      w3497, w3500, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w3502 : FermatFails 2460 1632 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3503 : FermatFails 2459 3360 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3507 : FermatFails 2455 1992 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3509 : FermatFails 2453 3080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3510 : FermatFails 2452 864 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3513 : FermatFails 2449 2340 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3514 : FermatFails 2448 1500 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3524 : FermatFails 2438 1760 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3526 : FermatFails 2436 1680 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3532 : FermatFails 2430 1764 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3534 : FermatFails 2428 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3536 : FermatFails 2426 1536 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3565 : FermatFails 2397 2640 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3573 : FermatFails 2389 2376 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3582 : FermatFails 2380 1188 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3589 : FermatFails 2373 3456 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3592 : FermatFails 2370 1792 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3596 : FermatFails 2366 1680 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3597 : FermatFails 2365 2160 := by decide +kernel
 
 private def rows35 : List Row := [
@@ -5850,50 +5209,35 @@ private def rows35 : List Row := [
   ([(59, 1), (61, 1)], 3480, 13967),
   ([(2, 4), (3, 2), (5, 2)], 960, 491)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block35 : CompositeOn 3501 3601 :=
   checkBlock_sound 3501 rows35 (by decide +kernel)
     ⟨w3502, w3503, w3507, w3509, w3510, w3513, w3514, w3524, w3526, w3532, w3534, w3536, w3565,
      w3573, w3582, w3589, w3592, w3596, w3597, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w3601 : FermatFails 2361 3312 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3612 : FermatFails 2350 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3620 : FermatFails 2342 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3638 : FermatFails 2324 1696 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3654 : FermatFails 2308 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3663 : FermatFails 2299 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3664 : FermatFails 2298 1824 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3665 : FermatFails 2297 2928 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3668 : FermatFails 2294 1560 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3680 : FermatFails 2282 1408 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3681 : FermatFails 2281 2448 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3685 : FermatFails 2277 2640 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3690 : FermatFails 2272 960 := by decide +kernel
 
 private def rows36 : List Row := [
@@ -5998,56 +5342,39 @@ private def rows36 : List Row := [
   ([(3, 3), (137, 1)], 2448, 3001),
   ([(2, 2), (5, 2), (37, 1)], 1440, 197)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block36 : CompositeOn 3601 3701 :=
   checkBlock_sound 3601 rows36 (by decide +kernel)
     ⟨w3601, w3612, w3620, w3638, w3654, w3663, w3664, w3665, w3668, w3680, w3681, w3685, w3690,
      True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w3703 : FermatFails 2259 3036 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3705 : FermatFails 2257 1728 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3708 : FermatFails 2254 1224 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3711 : FermatFails 2251 2472 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3717 : FermatFails 2245 2088 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3726 : FermatFails 2236 1188 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3740 : FermatFails 2222 1280 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3742 : FermatFails 2220 1870 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3753 : FermatFails 2209 2484 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3757 : FermatFails 2205 3264 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3760 : FermatFails 2202 1472 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3790 : FermatFails 2172 1512 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3794 : FermatFails 2168 1620 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3796 : FermatFails 2166 1728 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3799 : FermatFails 2163 3640 := by decide +kernel
 
 private def rows37 : List Row := [
@@ -6152,65 +5479,45 @@ private def rows37 : List Row := [
   ([(29, 1), (131, 1)], 3640, 0),
   ([(2, 3), (5, 2), (19, 1)], 1440, 542063)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block37 : CompositeOn 3701 3801 :=
   checkBlock_sound 3701 rows37 (by decide +kernel)
     ⟨w3703, w3705, w3708, w3711, w3717, w3726, w3740, w3742, w3753, w3757, w3760, w3790, w3794,
      w3796, w3799, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w3802 : FermatFails 2160 1900 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3806 : FermatFails 2156 1720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3810 : FermatFails 2152 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3813 : FermatFails 2149 2400 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3816 : FermatFails 2146 1248 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3817 : FermatFails 2145 3460 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3824 : FermatFails 2138 1904 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3829 : FermatFails 2133 3276 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3834 : FermatFails 2128 1260 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3843 : FermatFails 2119 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3844 : FermatFails 2118 1860 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3861 : FermatFails 2101 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3862 : FermatFails 2100 1930 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3865 : FermatFails 2097 3088 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3868 : FermatFails 2094 1932 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3872 : FermatFails 2090 1760 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3874 : FermatFails 2088 1776 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3878 : FermatFails 2084 1656 := by decide +kernel
 
 private def rows38 : List Row := [
@@ -6315,47 +5622,33 @@ private def rows38 : List Row := [
   ([(7, 1), (557, 1)], 3336, 97),
   ([(2, 2), (3, 1), (5, 2), (13, 1)], 960, 317)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block38 : CompositeOn 3801 3901 :=
   checkBlock_sound 3801 rows38 (by decide +kernel)
     ⟨w3802, w3806, w3810, w3813, w3816, w3817, w3824, w3829, w3834, w3843, w3844, w3861, w3862,
      w3865, w3868, w3872, w3874, w3878, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w3901 : FermatFails 2061 3772 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3906 : FermatFails 2056 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3922 : FermatFails 2040 1872 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3934 : FermatFails 2028 1680 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3937 : FermatFails 2025 3780 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3940 : FermatFails 2022 1568 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3944 : FermatFails 2018 1792 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3976 : FermatFails 1986 1680 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3980 : FermatFails 1982 1584 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3984 : FermatFails 1978 1312 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3988 : FermatFails 1974 1992 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w3990 : FermatFails 1972 864 := by decide +kernel
 
 private def rows39 : List Row := [
@@ -6460,59 +5753,41 @@ private def rows39 : List Row := [
   ([(3, 1), (31, 1), (43, 1)], 2520, 642077),
   ([(2, 5), (5, 3)], 1600, 523)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block39 : CompositeOn 3901 4001 :=
   checkBlock_sound 3901 rows39 (by decide +kernel)
     ⟨w3901, w3906, w3922, w3934, w3937, w3940, w3944, w3976, w3980, w3984, w3988, w3990,
      True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w4004 : FermatFails 1958 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4006 : FermatFails 1956 2002 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4010 : FermatFails 1952 1600 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4012 : FermatFails 1950 1856 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4021 : FermatFails 1941 4020 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4028 : FermatFails 1934 1872 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4029 : FermatFails 1933 2496 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4032 : FermatFails 1930 1152 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4037 : FermatFails 1925 3660 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4039 : FermatFails 1923 3456 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4048 : FermatFails 1914 1760 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4050 : FermatFails 1912 1080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4056 : FermatFails 1906 1248 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4066 : FermatFails 1896 1908 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4090 : FermatFails 1872 1632 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4100 : FermatFails 1862 1600 := by decide +kernel
 
 private def rows40 : List Row := [
@@ -6617,80 +5892,55 @@ private def rows40 : List Row := [
   ([(4099, 1)], 4098, 5),
   ([(2, 2), (5, 2), (41, 1)], 1600, 0)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block40 : CompositeOn 4001 4101 :=
   checkBlock_sound 4001 rows40 (by decide +kernel)
     ⟨w4004, w4006, w4010, w4012, w4021, w4028, w4029, w4032, w4037, w4039, w4048, w4050, w4056,
      w4066, w4090, w4100, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w4103 : FermatFails 1859 3720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4118 : FermatFails 1844 1960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4121 : FermatFails 1841 3792 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4124 : FermatFails 1838 2060 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4128 : FermatFails 1834 1344 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4130 : FermatFails 1832 1392 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4131 : FermatFails 1831 2592 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4141 : FermatFails 1821 4000 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4142 : FermatFails 1820 1944 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4147 : FermatFails 1815 3360 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4151 : FermatFails 1811 3552 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4163 : FermatFails 1799 3960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4165 : FermatFails 1797 2688 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4169 : FermatFails 1793 3780 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4170 : FermatFails 1792 1104 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4174 : FermatFails 1788 2086 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4177 : FermatFails 1785 4176 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4188 : FermatFails 1774 1392 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4191 : FermatFails 1771 2520 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4194 : FermatFails 1768 1392 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4196 : FermatFails 1766 2096 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4199 : FermatFails 1763 3456 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4200 : FermatFails 1762 960 := by decide +kernel
 
 private def rows41 : List Row := [
@@ -6795,74 +6045,51 @@ private def rows41 : List Row := [
   ([(13, 1), (17, 1), (19, 1)], 3456, 0),
   ([(2, 3), (3, 1), (5, 2), (7, 1)], 960, 0)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block41 : CompositeOn 4101 4201 :=
   checkBlock_sound 4101 rows41 (by decide +kernel)
     ⟨w4103, w4118, w4121, w4124, w4128, w4130, w4131, w4141, w4142, w4147, w4151, w4163, w4165,
      w4169, w4170, w4174, w4177, w4188, w4191, w4194, w4196, w4199, w4200, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w4205 : FermatFails 1757 3248 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4207 : FermatFails 1755 3600 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4216 : FermatFails 1746 1920 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4222 : FermatFails 1740 2110 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4225 : FermatFails 1737 3120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4238 : FermatFails 1724 1944 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4240 : FermatFails 1722 1664 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4244 : FermatFails 1718 2120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4251 : FermatFails 1711 2592 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4255 : FermatFails 1707 3168 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4262 : FermatFails 1700 2130 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4270 : FermatFails 1692 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4273 : FermatFails 1689 4272 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4274 : FermatFails 1688 2136 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4276 : FermatFails 1686 2136 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4277 : FermatFails 1685 3312 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4278 : FermatFails 1684 1320 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4284 : FermatFails 1678 1152 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4287 : FermatFails 1675 2856 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4288 : FermatFails 1674 2112 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4297 : FermatFails 1665 4296 := by decide +kernel
 
 private def rows42 : List Row := [
@@ -6967,62 +6194,43 @@ private def rows42 : List Row := [
   ([(3, 1), (1433, 1)], 2864, 7),
   ([(2, 2), (5, 2), (43, 1)], 1680, 9473)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block42 : CompositeOn 4201 4301 :=
   checkBlock_sound 4201 rows42 (by decide +kernel)
     ⟨w4205, w4207, w4216, w4222, w4225, w4238, w4240, w4244, w4251, w4255, w4262, w4270, w4273,
      w4274, w4276, w4277, w4278, w4284, w4287, w4288, w4297, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w4305 : FermatFails 1657 1920 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4318 : FermatFails 1644 2016 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4325 : FermatFails 1637 3440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4334 : FermatFails 1628 1960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4340 : FermatFails 1622 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4342 : FermatFails 1620 1992 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4348 : FermatFails 1614 2172 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4350 : FermatFails 1612 1120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4354 : FermatFails 1608 1860 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4355 : FermatFails 1607 3168 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4362 : FermatFails 1600 1452 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4365 : FermatFails 1597 2304 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4367 : FermatFails 1595 3960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4372 : FermatFails 1590 2184 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4375 : FermatFails 1587 3000 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4381 : FermatFails 1581 4032 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4382 : FermatFails 1580 1872 := by decide +kernel
 
 private def rows43 : List Row := [
@@ -7127,65 +6335,45 @@ private def rows43 : List Row := [
   ([(53, 1), (83, 1)], 4264, 11),
   ([(2, 4), (5, 2), (11, 1)], 1600, 71)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block43 : CompositeOn 4301 4401 :=
   checkBlock_sound 4301 rows43 (by decide +kernel)
     ⟨w4305, w4318, w4325, w4334, w4340, w4342, w4348, w4350, w4354, w4355, w4362, w4365, w4367,
      w4372, w4375, w4381, w4382, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w4401 : FermatFails 1561 2916 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4406 : FermatFails 1556 2202 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4410 : FermatFails 1552 1008 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4411 : FermatFails 1551 4000 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4417 : FermatFails 1545 3780 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4428 : FermatFails 1534 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4433 : FermatFails 1529 3600 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4442 : FermatFails 1520 2220 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4446 : FermatFails 1516 1296 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4452 : FermatFails 1510 1248 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4454 : FermatFails 1508 2080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4467 : FermatFails 1495 2976 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4473 : FermatFails 1489 2520 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4486 : FermatFails 1476 2242 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4489 : FermatFails 1473 4422 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4492 : FermatFails 1470 2244 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4496 : FermatFails 1466 2240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4500 : FermatFails 1462 1200 := by decide +kernel
 
 private def rows44 : List Row := [
@@ -7290,65 +6478,45 @@ private def rows44 : List Row := [
   ([(11, 1), (409, 1)], 4080, 53),
   ([(2, 2), (3, 2), (5, 3)], 1200, 0)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block44 : CompositeOn 4401 4501 :=
   checkBlock_sound 4401 rows44 (by decide +kernel)
     ⟨w4401, w4406, w4410, w4411, w4417, w4428, w4433, w4442, w4446, w4452, w4454, w4467, w4473,
      w4486, w4489, w4492, w4496, w4500, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w4502 : FermatFails 1460 2250 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4510 : FermatFails 1452 1600 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4511 : FermatFails 1451 4152 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4516 : FermatFails 1446 2256 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4524 : FermatFails 1438 1344 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4535 : FermatFails 1427 3624 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4546 : FermatFails 1416 2272 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4549 : FermatFails 1413 4548 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4554 : FermatFails 1408 1320 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4564 : FermatFails 1398 1944 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4574 : FermatFails 1388 2286 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4578 : FermatFails 1384 1296 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4580 : FermatFails 1382 1824 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4588 : FermatFails 1374 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4590 : FermatFails 1372 1152 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4593 : FermatFails 1369 3060 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4597 : FermatFails 1365 4596 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4598 : FermatFails 1364 1980 := by decide +kernel
 
 private def rows45 : List Row := [
@@ -7453,62 +6621,43 @@ private def rows45 : List Row := [
   ([(3, 2), (7, 1), (73, 1)], 2592, 1171),
   ([(2, 3), (5, 2), (23, 1)], 1760, 149)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block45 : CompositeOn 4501 4601 :=
   checkBlock_sound 4501 rows45 (by decide +kernel)
     ⟨w4502, w4510, w4511, w4516, w4524, w4535, w4546, w4549, w4554, w4564, w4574, w4578, w4580,
      w4588, w4590, w4593, w4597, w4598, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w4609 : FermatFails 1353 4180 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4612 : FermatFails 1350 2304 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4617 : FermatFails 1345 2916 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4622 : FermatFails 1340 2310 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4623 : FermatFails 1339 2904 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4627 : FermatFails 1335 3960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4634 : FermatFails 1328 1980 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4636 : FermatFails 1326 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4644 : FermatFails 1318 1512 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4646 : FermatFails 1316 2200 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4654 : FermatFails 1308 2136 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4664 : FermatFails 1298 2080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4670 : FermatFails 1292 1864 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4676 : FermatFails 1286 1992 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4680 : FermatFails 1282 1152 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4682 : FermatFails 1280 2340 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4692 : FermatFails 1270 1408 := by decide +kernel
 
 private def rows46 : List Row := [
@@ -7613,59 +6762,41 @@ private def rows46 : List Row := [
   ([(37, 1), (127, 1)], 4536, 257),
   ([(2, 2), (5, 2), (47, 1)], 1840, 977)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block46 : CompositeOn 4601 4701 :=
   checkBlock_sound 4601 rows46 (by decide +kernel)
     ⟨w4609, w4612, w4617, w4622, w4623, w4627, w4634, w4636, w4644, w4646, w4654, w4664, w4670,
      w4676, w4680, w4682, w4692, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w4701 : FermatFails 1261 3132 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4712 : FermatFails 1250 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4714 : FermatFails 1248 2356 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4716 : FermatFails 1246 1560 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4722 : FermatFails 1240 1572 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4726 : FermatFails 1236 2208 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4732 : FermatFails 1230 1872 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4742 : FermatFails 1220 2370 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4744 : FermatFails 1218 2368 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4753 : FermatFails 1209 4032 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4758 : FermatFails 1204 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4763 : FermatFails 1199 4320 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4764 : FermatFails 1198 1584 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4767 : FermatFails 1195 2712 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4771 : FermatFails 1191 4392 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4775 : FermatFails 1187 3800 := by decide +kernel
 
 private def rows47 : List Row := [
@@ -7770,74 +6901,51 @@ private def rows47 : List Row := [
   ([(4799, 1)], 4798, 5),
   ([(2, 6), (3, 1), (5, 2)], 1280, 7)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block47 : CompositeOn 4701 4801 :=
   checkBlock_sound 4701 rows47 (by decide +kernel)
     ⟨w4701, w4712, w4714, w4716, w4722, w4726, w4732, w4742, w4744, w4753, w4758, w4763, w4764,
      w4767, w4771, w4775, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w4801 : FermatFails 1161 4800 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4809 : FermatFails 1153 2736 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4818 : FermatFails 1144 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4823 : FermatFails 1139 3744 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4827 : FermatFails 1135 3216 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4829 : FermatFails 1133 4380 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4832 : FermatFails 1130 2400 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4840 : FermatFails 1122 1760 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4844 : FermatFails 1118 2064 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4847 : FermatFails 1115 4680 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4851 : FermatFails 1111 2520 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4852 : FermatFails 1110 2424 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4853 : FermatFails 1109 4620 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4855 : FermatFails 1107 3880 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4858 : FermatFails 1104 2076 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4880 : FermatFails 1082 1920 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4881 : FermatFails 1081 3252 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4882 : FermatFails 1080 2440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4887 : FermatFails 1075 3240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4896 : FermatFails 1066 1536 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4898 : FermatFails 1064 2340 := by decide +kernel
 
 private def rows48 : List Row := [
@@ -7942,56 +7050,39 @@ private def rows48 : List Row := [
   ([(3, 1), (23, 1), (71, 1)], 3080, 7),
   ([(2, 2), (5, 2), (7, 2)], 1680, 48733)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block48 : CompositeOn 4801 4901 :=
   checkBlock_sound 4801 rows48 (by decide +kernel)
     ⟨w4801, w4809, w4818, w4823, w4827, w4829, w4832, w4840, w4844, w4847, w4851, w4852, w4853,
      w4855, w4858, w4880, w4881, w4882, w4887, w4896, w4898, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w4901 : FermatFails 1061 4368 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4910 : FermatFails 1052 1960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4915 : FermatFails 1047 3928 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4924 : FermatFails 1038 2460 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4934 : FermatFails 1028 2466 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4953 : FermatFails 1009 3024 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4954 : FermatFails 1008 2476 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4961 : FermatFails 1001 4400 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4963 : FermatFails 999 4248 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4964 : FermatFails 998 2304 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4970 : FermatFails 992 1680 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4988 : FermatFails 974 2352 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4990 : FermatFails 972 1992 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4996 : FermatFails 966 2496 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w4997 : FermatFails 965 4716 := by decide +kernel
 
 private def rows49 : List Row := [
@@ -8096,47 +7187,33 @@ private def rows49 : List Row := [
   ([(4999, 1)], 4998, 5),
   ([(2, 3), (5, 4)], 2000, 23)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block49 : CompositeOn 4901 5001 :=
   checkBlock_sound 4901 rows49 (by decide +kernel)
     ⟨w4901, w4910, w4915, w4924, w4934, w4953, w4954, w4961, w4963, w4964, w4970, w4988, w4990,
      w4996, w4997, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w5025 : FermatFails 937 2640 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5032 : FermatFails 930 2304 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5035 : FermatFails 927 3744 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5036 : FermatFails 926 2516 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5048 : FermatFails 914 2520 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5053 : FermatFails 909 4860 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5055 : FermatFails 907 2688 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5062 : FermatFails 900 2530 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5066 : FermatFails 896 2368 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5084 : FermatFails 878 2400 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5089 : FermatFails 873 4356 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5094 : FermatFails 868 1692 := by decide +kernel
 
 private def rows50 : List Row := [
@@ -8241,50 +7318,35 @@ private def rows50 : List Row := [
   ([(5099, 1)], 5098, 5),
   ([(2, 2), (3, 1), (5, 2), (17, 1)], 1280, 7)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block50 : CompositeOn 5001 5101 :=
   checkBlock_sound 5001 rows50 (by decide +kernel)
     ⟨w5025, w5032, w5035, w5036, w5048, w5053, w5055, w5062, w5066, w5084, w5089, w5094,
      True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w5101 : FermatFails 861 5100 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5108 : FermatFails 854 2552 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5109 : FermatFails 853 3120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5123 : FermatFails 839 4968 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5138 : FermatFails 824 2196 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5143 : FermatFails 819 4968 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5149 : FermatFails 813 4860 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5174 : FermatFails 788 2376 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5177 : FermatFails 785 4980 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5182 : FermatFails 780 2590 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5185 : FermatFails 777 3840 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5187 : FermatFails 775 2592 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5194 : FermatFails 768 2184 := by decide +kernel
 
 private def rows51 : List Row := [
@@ -8389,56 +7451,39 @@ private def rows51 : List Row := [
   ([(3, 1), (1733, 1)], 3464, 7),
   ([(2, 4), (5, 2), (13, 1)], 1920, 29)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block51 : CompositeOn 5101 5201 :=
   checkBlock_sound 5101 rows51 (by decide +kernel)
     ⟨w5101, w5108, w5109, w5123, w5138, w5143, w5149, w5174, w5177, w5182, w5185, w5187, w5194,
      True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w5209 : FermatFails 753 5208 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5210 : FermatFails 752 2080 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5216 : FermatFails 746 2592 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5219 : FermatFails 743 4896 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5221 : FermatFails 741 4972 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5253 : FermatFails 709 3264 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5255 : FermatFails 707 4200 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5256 : FermatFails 706 1728 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5266 : FermatFails 696 2632 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5277 : FermatFails 685 3516 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5278 : FermatFails 684 2016 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5287 : FermatFails 675 4960 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5288 : FermatFails 674 2640 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5289 : FermatFails 673 3360 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5292 : FermatFails 670 1512 := by decide +kernel
 
 private def rows52 : List Row := [
@@ -8543,71 +7588,49 @@ private def rows52 : List Row := [
   ([(7, 1), (757, 1)], 4536, 47),
   ([(2, 2), (5, 2), (53, 1)], 2080, 4230451)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block52 : CompositeOn 5201 5301 :=
   checkBlock_sound 5201 rows52 (by decide +kernel)
     ⟨w5209, w5210, w5216, w5219, w5221, w5253, w5255, w5256, w5266, w5277, w5278, w5287, w5288,
      w5289, w5292, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w5305 : FermatFails 657 4240 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5306 : FermatFails 656 2268 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5319 : FermatFails 643 3528 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5320 : FermatFails 642 1728 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5329 : FermatFails 633 5256 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5334 : FermatFails 628 1512 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5335 : FermatFails 627 3840 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5340 : FermatFails 622 1408 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5341 : FermatFails 621 4536 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5348 : FermatFails 614 2280 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5350 : FermatFails 612 2120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5355 : FermatFails 607 2304 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5368 : FermatFails 594 2400 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5373 : FermatFails 589 3564 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5380 : FermatFails 582 2144 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5386 : FermatFails 576 2692 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5388 : FermatFails 574 1792 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5390 : FermatFails 572 1680 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5396 : FermatFails 566 2520 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5397 : FermatFails 565 3072 := by decide +kernel
 
 private def rows53 : List Row := [
@@ -8712,59 +7735,41 @@ private def rows53 : List Row := [
   ([(5399, 1)], 5398, 5),
   ([(2, 3), (3, 3), (5, 2)], 1440, 23)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block53 : CompositeOn 5301 5401 :=
   checkBlock_sound 5301 rows53 (by decide +kernel)
     ⟨w5305, w5306, w5319, w5320, w5329, w5334, w5335, w5340, w5341, w5348, w5350, w5355, w5368,
      w5373, w5380, w5386, w5388, w5390, w5396, w5397, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w5404 : FermatFails 558 2304 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5410 : FermatFails 552 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5413 : FermatFails 549 5412 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5414 : FermatFails 548 2706 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5418 : FermatFails 544 1512 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5430 : FermatFails 532 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5432 : FermatFails 530 2304 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5446 : FermatFails 516 2328 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5462 : FermatFails 500 2730 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5464 : FermatFails 498 2728 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5472 : FermatFails 490 1728 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5474 : FermatFails 488 2112 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5485 : FermatFails 477 4384 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5487 : FermatFails 475 3480 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5497 : FermatFails 465 5236 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5499 : FermatFails 463 3312 := by decide +kernel
 
 private def rows54 : List Row := [
@@ -8869,56 +7874,39 @@ private def rows54 : List Row := [
   ([(3, 2), (13, 1), (47, 1)], 3312, 0),
   ([(2, 2), (5, 3), (11, 1)], 2000, 103)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block54 : CompositeOn 5401 5501 :=
   checkBlock_sound 5401 rows54 (by decide +kernel)
     ⟨w5404, w5410, w5413, w5414, w5418, w5430, w5432, w5446, w5462, w5464, w5472, w5474, w5485,
      w5487, w5497, w5499, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w5505 : FermatFails 457 2928 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5506 : FermatFails 456 2752 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5524 : FermatFails 438 2760 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5535 : FermatFails 427 2880 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5542 : FermatFails 420 2592 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5548 : FermatFails 414 2592 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5554 : FermatFails 408 2776 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5560 : FermatFails 402 2208 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5562 : FermatFails 400 1836 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5566 : FermatFails 396 2420 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5567 : FermatFails 395 5256 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5580 : FermatFails 382 1440 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5582 : FermatFails 380 2790 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5596 : FermatFails 366 2796 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5600 : FermatFails 362 1920 := by decide +kernel
 
 private def rows55 : List Row := [
@@ -9023,65 +8011,45 @@ private def rows55 : List Row := [
   ([(11, 1), (509, 1)], 5080, 263),
   ([(2, 5), (5, 2), (7, 1)], 1920, 0)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block55 : CompositeOn 5501 5601 :=
   checkBlock_sound 5501 rows55 (by decide +kernel)
     ⟨w5505, w5506, w5524, w5535, w5542, w5548, w5554, w5560, w5562, w5566, w5567, w5580, w5582,
      w5596, w5600, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w5603 : FermatFails 359 5160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5604 : FermatFails 358 1864 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5605 : FermatFails 357 4176 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5609 : FermatFails 353 5460 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5612 : FermatFails 350 2640 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5616 : FermatFails 346 1728 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5624 : FermatFails 338 2592 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5634 : FermatFails 328 1872 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5655 : FermatFails 307 2688 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5661 : FermatFails 301 3456 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5674 : FermatFails 288 2836 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5677 : FermatFails 285 4860 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5684 : FermatFails 278 2352 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5687 : FermatFails 275 5060 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5689 : FermatFails 273 5688 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5690 : FermatFails 272 2272 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5695 : FermatFails 267 4224 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5696 : FermatFails 266 2816 := by decide +kernel
 
 private def rows56 : List Row := [
@@ -9186,68 +8154,47 @@ private def rows56 : List Row := [
   ([(41, 1), (139, 1)], 5520, 157),
   ([(2, 2), (3, 1), (5, 2), (19, 1)], 1440, 8287)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block56 : CompositeOn 5601 5701 :=
   checkBlock_sound 5601 rows56 (by decide +kernel)
     ⟨w5603, w5604, w5605, w5609, w5612, w5616, w5624, w5634, w5655, w5661, w5674, w5677, w5684,
      w5687, w5689, w5690, w5695, w5696, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w5701 : FermatFails 261 5700 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5708 : FermatFails 254 2852 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5726 : FermatFails 236 2448 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5729 : FermatFails 233 5376 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5733 : FermatFails 229 3024 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5734 : FermatFails 228 2760 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5738 : FermatFails 224 2700 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5751 : FermatFails 211 3780 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5752 : FermatFails 210 2872 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5756 : FermatFails 206 2876 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5762 : FermatFails 200 2772 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5765 : FermatFails 197 4608 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5770 : FermatFails 192 2304 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5773 : FermatFails 189 5500 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5774 : FermatFails 188 2886 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5785 : FermatFails 177 4224 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5794 : FermatFails 168 2896 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5795 : FermatFails 167 4320 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5797 : FermatFails 165 4800 := by decide +kernel
 
 private def rows57 : List Row := [
@@ -9352,47 +8299,33 @@ private def rows57 : List Row := [
   ([(3, 1), (1933, 1)], 3864, 11),
   ([(2, 3), (5, 2), (29, 1)], 2240, 31513)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block57 : CompositeOn 5701 5801 :=
   checkBlock_sound 5701 rows57 (by decide +kernel)
     ⟨w5701, w5708, w5726, w5729, w5733, w5734, w5738, w5751, w5752, w5756, w5762, w5765, w5770,
      w5773, w5774, w5785, w5794, w5795, w5797, True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w5805 : FermatFails 157 3024 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5809 : FermatFails 153 5616 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5811 : FermatFails 151 3552 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5828 : FermatFails 134 2760 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5845 : FermatFails 117 3984 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5852 : FermatFails 110 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5854 : FermatFails 108 2926 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5868 : FermatFails 94 1944 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5873 : FermatFails 89 5028 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5881 : FermatFails 81 5880 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5890 : FermatFails 72 2160 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5891 : FermatFails 71 5712 := by decide +kernel
 
 private def rows58 : List Row := [
@@ -9497,47 +8430,33 @@ private def rows58 : List Row := [
   ([(17, 1), (347, 1)], 5536, 641),
   ([(2, 2), (5, 2), (59, 1)], 2320, 5381)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block58 : CompositeOn 5801 5901 :=
   checkBlock_sound 5801 rows58 (by decide +kernel)
     ⟨w5805, w5809, w5811, w5828, w5845, w5852, w5854, w5868, w5873, w5881, w5890, w5891,
      True.intro⟩
 
-set_option maxRecDepth 100000 in
 private def w5902 : FermatFails 60 2712 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5905 : FermatFails 57 4720 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5908 : FermatFails 54 2520 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5922 : FermatFails 40 1656 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5925 : FermatFails 37 3120 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5929 : FermatFails 33 4620 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5942 : FermatFails 20 2970 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5943 : FermatFails 19 3384 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5951 : FermatFails 11 5400 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5957 : FermatFails 5 4752 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5958 : FermatFails 4 1980 := by decide +kernel
 
-set_option maxRecDepth 100000 in
 private def w5959 : FermatFails 3 5800 := by decide +kernel
 
 private def rows59 : List Row := [
@@ -9603,13 +8522,10 @@ private def rows59 : List Row := [
   ([(2, 3), (5, 1), (149, 1)], 2368, 59),
   ([(3, 1), (1987, 1)], 3972, 233)]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 private theorem block59 : CompositeOn 5901 5962 :=
   checkBlock_sound 5901 rows59 (by decide +kernel)
     ⟨w5902, w5905, w5908, w5922, w5925, w5929, w5942, w5943, w5951, w5957, w5958, w5959,
      True.intro⟩
-
 
 private theorem allComposite : CompositeOn 1 5962 := by
   refine block00.append ?_

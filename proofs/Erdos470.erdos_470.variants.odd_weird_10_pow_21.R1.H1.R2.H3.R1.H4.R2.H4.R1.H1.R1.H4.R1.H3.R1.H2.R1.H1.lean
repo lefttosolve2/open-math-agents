@@ -7,11 +7,6 @@ private def sigmaPE (p : ℕ) : ℕ → ℕ
   | 0 => 1
   | e + 1 => sigmaPE p e + p ^ (e + 1)
 
-private lemma sigmaPE_pos (p e : ℕ) : 0 < sigmaPE p e := by
-  induction e with
-  | zero => simp [sigmaPE]
-  | succ e ih => simp only [sigmaPE]; exact Nat.add_pos_left ih _
-
 private lemma sigmaPE_ge_pow (p e : ℕ) : p ^ e ≤ sigmaPE p e := by
   cases e with
   | zero => simp [sigmaPE]
@@ -352,7 +347,7 @@ private lemma ndvd315 {p : ℕ} (hp : p.Prime) (h7 : 7 < p) : ¬ p ∣ 315 := by
     · have := Nat.le_of_dvd (by norm_num) h; omega
   · have := Nat.le_of_dvd (by norm_num) h; omega
 
-private lemma cop315 {p : ℕ} (hp : p.Prime) (h7 : 7 < p) : Nat.Coprime 315 p :=
+private lemma cop315 {p : ℕ} (hp : p.Prime) (h7 : 7 < p := by omega) : Nat.Coprime 315 p :=
   ((Nat.Prime.coprime_iff_not_dvd hp).mpr (ndvd315 hp h7)).symm
 
 private lemma pp_base {p e : ℕ} (hp : p.Prime) (h7 : 7 < p) (hok : baseOK p e = true) :
@@ -482,80 +477,79 @@ private lemma baseRange_ok {lo n p e : ℕ} (h : baseRange lo n = true) (hp : p.
   · omega
   · exact hx
 
-
 private lemma br_app {lo n mid m k : ℕ} (h1 : baseRange lo n = true) (h2 : baseRange mid m = true)
-    (hmid : lo + n = mid) (hk : n + m = k) : baseRange lo k = true := by
+    (hmid : lo + n = mid := by norm_num) (hk : n + m = k := by norm_num) : baseRange lo k = true := by
   subst hmid hk
   unfold baseRange at *
   rw [← List.range'_append_1, List.all_append, h1, h2]; rfl
 
 private lemma A67 : baseRange 305 3 = true := B67.down
-private lemma A66 : baseRange 302 6 = true := br_app B66.down A67 (by norm_num) (by norm_num)
-private lemma A65 : baseRange 299 9 = true := br_app B65.down A66 (by norm_num) (by norm_num)
-private lemma A64 : baseRange 296 12 = true := br_app B64.down A65 (by norm_num) (by norm_num)
-private lemma A63 : baseRange 293 15 = true := br_app B63.down A64 (by norm_num) (by norm_num)
-private lemma A62 : baseRange 290 18 = true := br_app B62.down A63 (by norm_num) (by norm_num)
-private lemma A61 : baseRange 287 21 = true := br_app B61.down A62 (by norm_num) (by norm_num)
-private lemma A60 : baseRange 284 24 = true := br_app B60.down A61 (by norm_num) (by norm_num)
-private lemma A59 : baseRange 281 27 = true := br_app B59.down A60 (by norm_num) (by norm_num)
-private lemma A58 : baseRange 278 30 = true := br_app B58.down A59 (by norm_num) (by norm_num)
-private lemma A57 : baseRange 275 33 = true := br_app B57.down A58 (by norm_num) (by norm_num)
-private lemma A56 : baseRange 272 36 = true := br_app B56.down A57 (by norm_num) (by norm_num)
-private lemma A55 : baseRange 269 39 = true := br_app B55.down A56 (by norm_num) (by norm_num)
-private lemma A54 : baseRange 266 42 = true := br_app B54.down A55 (by norm_num) (by norm_num)
-private lemma A53 : baseRange 263 45 = true := br_app B53.down A54 (by norm_num) (by norm_num)
-private lemma A52 : baseRange 260 48 = true := br_app B52.down A53 (by norm_num) (by norm_num)
-private lemma A51 : baseRange 257 51 = true := br_app B51.down A52 (by norm_num) (by norm_num)
-private lemma A50 : baseRange 254 54 = true := br_app B50.down A51 (by norm_num) (by norm_num)
-private lemma A49 : baseRange 251 57 = true := br_app B49.down A50 (by norm_num) (by norm_num)
-private lemma A48 : baseRange 248 60 = true := br_app B48.down A49 (by norm_num) (by norm_num)
-private lemma A47 : baseRange 245 63 = true := br_app B47.down A48 (by norm_num) (by norm_num)
-private lemma A46 : baseRange 242 66 = true := br_app B46.down A47 (by norm_num) (by norm_num)
-private lemma A45 : baseRange 239 69 = true := br_app B45.down A46 (by norm_num) (by norm_num)
-private lemma A44 : baseRange 236 72 = true := br_app B44.down A45 (by norm_num) (by norm_num)
-private lemma A43 : baseRange 233 75 = true := br_app B43.down A44 (by norm_num) (by norm_num)
-private lemma A42 : baseRange 230 78 = true := br_app B42.down A43 (by norm_num) (by norm_num)
-private lemma A41 : baseRange 227 81 = true := br_app B41.down A42 (by norm_num) (by norm_num)
-private lemma A40 : baseRange 224 84 = true := br_app B40.down A41 (by norm_num) (by norm_num)
-private lemma A39 : baseRange 221 87 = true := br_app B39.down A40 (by norm_num) (by norm_num)
-private lemma A38 : baseRange 218 90 = true := br_app B38.down A39 (by norm_num) (by norm_num)
-private lemma A37 : baseRange 215 93 = true := br_app B37.down A38 (by norm_num) (by norm_num)
-private lemma A36 : baseRange 212 96 = true := br_app B36.down A37 (by norm_num) (by norm_num)
-private lemma A35 : baseRange 209 99 = true := br_app B35.down A36 (by norm_num) (by norm_num)
-private lemma A34 : baseRange 206 102 = true := br_app B34.down A35 (by norm_num) (by norm_num)
-private lemma A33 : baseRange 203 105 = true := br_app B33.down A34 (by norm_num) (by norm_num)
-private lemma A32 : baseRange 200 108 = true := br_app B32.down A33 (by norm_num) (by norm_num)
-private lemma A31 : baseRange 197 111 = true := br_app B31.down A32 (by norm_num) (by norm_num)
-private lemma A30 : baseRange 194 114 = true := br_app B30.down A31 (by norm_num) (by norm_num)
-private lemma A29 : baseRange 191 117 = true := br_app B29.down A30 (by norm_num) (by norm_num)
-private lemma A28 : baseRange 188 120 = true := br_app B28.down A29 (by norm_num) (by norm_num)
-private lemma A27 : baseRange 185 123 = true := br_app B27.down A28 (by norm_num) (by norm_num)
-private lemma A26 : baseRange 182 126 = true := br_app B26.down A27 (by norm_num) (by norm_num)
-private lemma A25 : baseRange 179 129 = true := br_app B25.down A26 (by norm_num) (by norm_num)
-private lemma A24 : baseRange 176 132 = true := br_app B24.down A25 (by norm_num) (by norm_num)
-private lemma A23 : baseRange 173 135 = true := br_app B23.down A24 (by norm_num) (by norm_num)
-private lemma A22 : baseRange 170 138 = true := br_app B22.down A23 (by norm_num) (by norm_num)
-private lemma A21 : baseRange 167 141 = true := br_app B21.down A22 (by norm_num) (by norm_num)
-private lemma A20 : baseRange 164 144 = true := br_app B20.down A21 (by norm_num) (by norm_num)
-private lemma A19 : baseRange 161 147 = true := br_app B19.down A20 (by norm_num) (by norm_num)
-private lemma A18 : baseRange 158 150 = true := br_app B18.down A19 (by norm_num) (by norm_num)
-private lemma A17 : baseRange 155 153 = true := br_app B17.down A18 (by norm_num) (by norm_num)
-private lemma A16 : baseRange 152 156 = true := br_app B16.down A17 (by norm_num) (by norm_num)
-private lemma A15 : baseRange 149 159 = true := br_app B15.down A16 (by norm_num) (by norm_num)
-private lemma A14 : baseRange 146 162 = true := br_app B14.down A15 (by norm_num) (by norm_num)
-private lemma A13 : baseRange 143 165 = true := br_app B13.down A14 (by norm_num) (by norm_num)
-private lemma A12 : baseRange 140 168 = true := br_app B12.down A13 (by norm_num) (by norm_num)
-private lemma A11 : baseRange 137 171 = true := br_app B11.down A12 (by norm_num) (by norm_num)
-private lemma A10 : baseRange 134 174 = true := br_app B10.down A11 (by norm_num) (by norm_num)
-private lemma A9 : baseRange 131 177 = true := br_app B9.down A10 (by norm_num) (by norm_num)
-private lemma A8 : baseRange 128 180 = true := br_app B8.down A9 (by norm_num) (by norm_num)
-private lemma A7 : baseRange 125 183 = true := br_app B7.down A8 (by norm_num) (by norm_num)
-private lemma A6 : baseRange 122 186 = true := br_app B6.down A7 (by norm_num) (by norm_num)
-private lemma A5 : baseRange 119 189 = true := br_app B5.down A6 (by norm_num) (by norm_num)
-private lemma A4 : baseRange 116 192 = true := br_app B4.down A5 (by norm_num) (by norm_num)
-private lemma A3 : baseRange 113 195 = true := br_app B3.down A4 (by norm_num) (by norm_num)
-private lemma A2 : baseRange 110 198 = true := br_app B2.down A3 (by norm_num) (by norm_num)
-private lemma A1 : baseRange 107 201 = true := br_app B1.down A2 (by norm_num) (by norm_num)
+private lemma A66 : baseRange 302 6 = true := br_app B66.down A67
+private lemma A65 : baseRange 299 9 = true := br_app B65.down A66
+private lemma A64 : baseRange 296 12 = true := br_app B64.down A65
+private lemma A63 : baseRange 293 15 = true := br_app B63.down A64
+private lemma A62 : baseRange 290 18 = true := br_app B62.down A63
+private lemma A61 : baseRange 287 21 = true := br_app B61.down A62
+private lemma A60 : baseRange 284 24 = true := br_app B60.down A61
+private lemma A59 : baseRange 281 27 = true := br_app B59.down A60
+private lemma A58 : baseRange 278 30 = true := br_app B58.down A59
+private lemma A57 : baseRange 275 33 = true := br_app B57.down A58
+private lemma A56 : baseRange 272 36 = true := br_app B56.down A57
+private lemma A55 : baseRange 269 39 = true := br_app B55.down A56
+private lemma A54 : baseRange 266 42 = true := br_app B54.down A55
+private lemma A53 : baseRange 263 45 = true := br_app B53.down A54
+private lemma A52 : baseRange 260 48 = true := br_app B52.down A53
+private lemma A51 : baseRange 257 51 = true := br_app B51.down A52
+private lemma A50 : baseRange 254 54 = true := br_app B50.down A51
+private lemma A49 : baseRange 251 57 = true := br_app B49.down A50
+private lemma A48 : baseRange 248 60 = true := br_app B48.down A49
+private lemma A47 : baseRange 245 63 = true := br_app B47.down A48
+private lemma A46 : baseRange 242 66 = true := br_app B46.down A47
+private lemma A45 : baseRange 239 69 = true := br_app B45.down A46
+private lemma A44 : baseRange 236 72 = true := br_app B44.down A45
+private lemma A43 : baseRange 233 75 = true := br_app B43.down A44
+private lemma A42 : baseRange 230 78 = true := br_app B42.down A43
+private lemma A41 : baseRange 227 81 = true := br_app B41.down A42
+private lemma A40 : baseRange 224 84 = true := br_app B40.down A41
+private lemma A39 : baseRange 221 87 = true := br_app B39.down A40
+private lemma A38 : baseRange 218 90 = true := br_app B38.down A39
+private lemma A37 : baseRange 215 93 = true := br_app B37.down A38
+private lemma A36 : baseRange 212 96 = true := br_app B36.down A37
+private lemma A35 : baseRange 209 99 = true := br_app B35.down A36
+private lemma A34 : baseRange 206 102 = true := br_app B34.down A35
+private lemma A33 : baseRange 203 105 = true := br_app B33.down A34
+private lemma A32 : baseRange 200 108 = true := br_app B32.down A33
+private lemma A31 : baseRange 197 111 = true := br_app B31.down A32
+private lemma A30 : baseRange 194 114 = true := br_app B30.down A31
+private lemma A29 : baseRange 191 117 = true := br_app B29.down A30
+private lemma A28 : baseRange 188 120 = true := br_app B28.down A29
+private lemma A27 : baseRange 185 123 = true := br_app B27.down A28
+private lemma A26 : baseRange 182 126 = true := br_app B26.down A27
+private lemma A25 : baseRange 179 129 = true := br_app B25.down A26
+private lemma A24 : baseRange 176 132 = true := br_app B24.down A25
+private lemma A23 : baseRange 173 135 = true := br_app B23.down A24
+private lemma A22 : baseRange 170 138 = true := br_app B22.down A23
+private lemma A21 : baseRange 167 141 = true := br_app B21.down A22
+private lemma A20 : baseRange 164 144 = true := br_app B20.down A21
+private lemma A19 : baseRange 161 147 = true := br_app B19.down A20
+private lemma A18 : baseRange 158 150 = true := br_app B18.down A19
+private lemma A17 : baseRange 155 153 = true := br_app B17.down A18
+private lemma A16 : baseRange 152 156 = true := br_app B16.down A17
+private lemma A15 : baseRange 149 159 = true := br_app B15.down A16
+private lemma A14 : baseRange 146 162 = true := br_app B14.down A15
+private lemma A13 : baseRange 143 165 = true := br_app B13.down A14
+private lemma A12 : baseRange 140 168 = true := br_app B12.down A13
+private lemma A11 : baseRange 137 171 = true := br_app B11.down A12
+private lemma A10 : baseRange 134 174 = true := br_app B10.down A11
+private lemma A9 : baseRange 131 177 = true := br_app B9.down A10
+private lemma A8 : baseRange 128 180 = true := br_app B8.down A9
+private lemma A7 : baseRange 125 183 = true := br_app B7.down A8
+private lemma A6 : baseRange 122 186 = true := br_app B6.down A7
+private lemma A5 : baseRange 119 189 = true := br_app B5.down A6
+private lemma A4 : baseRange 116 192 = true := br_app B4.down A5
+private lemma A3 : baseRange 113 195 = true := br_app B3.down A4
+private lemma A2 : baseRange 110 198 = true := br_app B2.down A3
+private lemma A1 : baseRange 107 201 = true := br_app B1.down A2
 
 private lemma base_all {p e : ℕ} (hp : p.Prime) (h107 : 107 ≤ p) (h308 : p < 308) (he : 0 < e)
     (hsz : 315 * p ^ (e + 4) < 10 ^ 21) : PP (315 * p ^ e) := by
@@ -597,9 +591,9 @@ private lemma grow {m q : ℕ} (hm : 0 < m) (hc : Nat.Coprime 315 m) (hP : PP (3
     (cond2 hm hc h11) e
   rwa [mul_assoc] at this
 
-private lemma cop_grow {m q e : ℕ} (hc : Nat.Coprime 315 m) (hq : q.Prime) (h11 : 11 ≤ q) :
+private lemma cop_grow {m q e : ℕ} (hc : Nat.Coprime 315 m) (hq : q.Prime) (h11 : 11 ≤ q := by omega) :
     Nat.Coprime 315 (m * q ^ e) :=
-  Nat.Coprime.mul_right hc (Nat.Coprime.pow_right _ (cop315 hq (by omega)))
+  Nat.Coprime.mul_right hc (Nat.Coprime.pow_right _ (cop315 hq))
 
 private lemma finish {m r e : ℕ} (hm : 0 < m) (hc : Nat.Coprime 315 m) (hP : PP (315 * m))
     (hr : r.Prime) (h11 : 11 ≤ r) (hrm : ¬ r ∣ m) (he : 0 < e)
@@ -650,8 +644,8 @@ private lemma finish {m r e : ℕ} (hm : 0 < m) (hc : Nat.Coprime 315 m) (hP : P
     (by rw [F1, F2]; omega) (by rw [F1, F2]; omega)
   exact pseudoperfect_of_complement hNpos (by rw [F1, F2]; omega) hT hTs
 
-private lemma size_ok {m q k M : ℕ} (h : 315 * m * q ^ k < 10 ^ 21) (hM : M ≤ m) (h4 : 4 ≤ M)
-    (hbig : 10 ^ 21 ≤ 315 * M * (154 * M) ^ k) : 2 * q + 5 ≤ 309 * m := by
+private lemma size_ok {m q k M : ℕ} (h : 315 * m * q ^ k < 10 ^ 21) (hM : M ≤ m) (h4 : 4 ≤ M := by norm_num)
+    (hbig : 10 ^ 21 ≤ 315 * M * (154 * M) ^ k := by norm_num) : 2 * q + 5 ≤ 309 * m := by
   by_contra hc
   have hq : 154 * M ≤ q := by omega
   have : 315 * M * (154 * M) ^ k ≤ 315 * m * q ^ k :=
@@ -661,7 +655,7 @@ private lemma size_ok {m q k M : ℕ} (h : 315 * m * q ^ k < 10 ^ 21) (hM : M �
 private lemma ndvd_mul2 {q a b : ℕ} (hq : q.Prime) (h1 : ¬ q ∣ a) (h2 : ¬ q ∣ b) : ¬ q ∣ a * b :=
   fun h => ((Nat.Prime.dvd_mul hq).mp h).elim h1 h2
 
-private lemma ndvd_pow {q p e : ℕ} (hq : q.Prime) (hp : p.Prime) (hne : q ≠ p) : ¬ q ∣ p ^ e :=
+private lemma ndvd_pow {q p e : ℕ} (hq : q.Prime) (hp : p.Prime) (hne : q ≠ p := by omega) : ¬ q ∣ p ^ e :=
   fun h => hne ((Nat.prime_dvd_prime_iff_eq hq hp).mp (hq.dvd_of_dvd_pow h))
 
 private lemma mainD {p1 e1 p2 e2 p3 e3 p4 e4 p5 e5 p6 e6 : ℕ}
@@ -724,20 +718,20 @@ private lemma mainD {p1 e1 p2 e2 p3 e3 p4 e4 p5 e5 p6 e6 : ℕ}
   have M3 : 107 * 109 * 111 ≤ p1 ^ e1 * p2 ^ e2 * p3 ^ e3 := (Nat.mul_le_mul (Nat.mul_le_mul (show 107 ≤ p1 ^ e1 by omega) (show 109 ≤ p2 ^ e2 by omega)) (show 111 ≤ p3 ^ e3 by omega))
   have M4 : 107 * 109 * 111 * 113 ≤ p1 ^ e1 * p2 ^ e2 * p3 ^ e3 * p4 ^ e4 := (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (show 107 ≤ p1 ^ e1 by omega) (show 109 ≤ p2 ^ e2 by omega)) (show 111 ≤ p3 ^ e3 by omega)) (show 113 ≤ p4 ^ e4 by omega))
   have P1 : PP (315 * (p1 ^ e1)) := base_all hp1 h107 h308 he1 (lt_of_le_of_lt (Nat.mul_le_mul_left 315 (Nat.pow_le_pow_right hq1 (by omega))) s1)
-  have c1 : Nat.Coprime 315 (p1 ^ e1) := Nat.Coprime.pow_right _ (cop315 hp1 (by omega))
-  have P2 : PP (315 * (p1 ^ e1 * p2 ^ e2)) := grow m1pos c1 P1 hp2 (by omega) (ndvd_pow hp2 hp1 (by omega))
-      (size_ok s2 M1 (by norm_num) (by norm_num)) e2
-  have c2 : Nat.Coprime 315 (p1 ^ e1 * p2 ^ e2) := cop_grow c1 hp2 (by omega)
-  have P3 : PP (315 * (p1 ^ e1 * p2 ^ e2 * p3 ^ e3)) := grow m2pos c2 P2 hp3 (by omega) (ndvd_mul2 hp3 (ndvd_pow hp3 hp1 (by omega)) (ndvd_pow hp3 hp2 (by omega)))
-      (size_ok s3 M2 (by norm_num) (by norm_num)) e3
-  have c3 : Nat.Coprime 315 (p1 ^ e1 * p2 ^ e2 * p3 ^ e3) := cop_grow c2 hp3 (by omega)
-  have P4 : PP (315 * (p1 ^ e1 * p2 ^ e2 * p3 ^ e3 * p4 ^ e4)) := grow m3pos c3 P3 hp4 (by omega) (ndvd_mul2 hp4 (ndvd_mul2 hp4 (ndvd_pow hp4 hp1 (by omega)) (ndvd_pow hp4 hp2 (by omega))) (ndvd_pow hp4 hp3 (by omega)))
-      (size_ok s4 M3 (by norm_num) (by norm_num)) e4
-  have c4 : Nat.Coprime 315 (p1 ^ e1 * p2 ^ e2 * p3 ^ e3 * p4 ^ e4) := cop_grow c3 hp4 (by omega)
-  have P5 : PP (315 * (p1 ^ e1 * p2 ^ e2 * p3 ^ e3 * p4 ^ e4 * p5 ^ e5)) := grow m4pos c4 P4 hp5 (by omega) (ndvd_mul2 hp5 (ndvd_mul2 hp5 (ndvd_mul2 hp5 (ndvd_pow hp5 hp1 (by omega)) (ndvd_pow hp5 hp2 (by omega))) (ndvd_pow hp5 hp3 (by omega))) (ndvd_pow hp5 hp4 (by omega)))
-      (size_ok s5 M4 (by norm_num) (by norm_num)) e5
-  have c5 : Nat.Coprime 315 (p1 ^ e1 * p2 ^ e2 * p3 ^ e3 * p4 ^ e4 * p5 ^ e5) := cop_grow c4 hp5 (by omega)
-  exact finish m5pos c5 P5 hp6 (by omega) (ndvd_mul2 hp6 (ndvd_mul2 hp6 (ndvd_mul2 hp6 (ndvd_mul2 hp6 (ndvd_pow hp6 hp1 (by omega)) (ndvd_pow hp6 hp2 (by omega))) (ndvd_pow hp6 hp3 (by omega))) (ndvd_pow hp6 hp4 (by omega))) (ndvd_pow hp6 hp5 (by omega))) he6 hab hdef
+  have c1 : Nat.Coprime 315 (p1 ^ e1) := Nat.Coprime.pow_right _ (cop315 hp1)
+  have P2 : PP (315 * (p1 ^ e1 * p2 ^ e2)) := grow m1pos c1 P1 hp2 (by omega) (ndvd_pow hp2 hp1)
+      (size_ok s2 M1) e2
+  have c2 : Nat.Coprime 315 (p1 ^ e1 * p2 ^ e2) := cop_grow c1 hp2
+  have P3 : PP (315 * (p1 ^ e1 * p2 ^ e2 * p3 ^ e3)) := grow m2pos c2 P2 hp3 (by omega) (ndvd_mul2 hp3 (ndvd_pow hp3 hp1) (ndvd_pow hp3 hp2))
+      (size_ok s3 M2) e3
+  have c3 : Nat.Coprime 315 (p1 ^ e1 * p2 ^ e2 * p3 ^ e3) := cop_grow c2 hp3
+  have P4 : PP (315 * (p1 ^ e1 * p2 ^ e2 * p3 ^ e3 * p4 ^ e4)) := grow m3pos c3 P3 hp4 (by omega) (ndvd_mul2 hp4 (ndvd_mul2 hp4 (ndvd_pow hp4 hp1) (ndvd_pow hp4 hp2)) (ndvd_pow hp4 hp3))
+      (size_ok s4 M3) e4
+  have c4 : Nat.Coprime 315 (p1 ^ e1 * p2 ^ e2 * p3 ^ e3 * p4 ^ e4) := cop_grow c3 hp4
+  have P5 : PP (315 * (p1 ^ e1 * p2 ^ e2 * p3 ^ e3 * p4 ^ e4 * p5 ^ e5)) := grow m4pos c4 P4 hp5 (by omega) (ndvd_mul2 hp5 (ndvd_mul2 hp5 (ndvd_mul2 hp5 (ndvd_pow hp5 hp1) (ndvd_pow hp5 hp2)) (ndvd_pow hp5 hp3)) (ndvd_pow hp5 hp4))
+      (size_ok s5 M4) e5
+  have c5 : Nat.Coprime 315 (p1 ^ e1 * p2 ^ e2 * p3 ^ e3 * p4 ^ e4 * p5 ^ e5) := cop_grow c4 hp5
+  exact finish m5pos c5 P5 hp6 (by omega) (ndvd_mul2 hp6 (ndvd_mul2 hp6 (ndvd_mul2 hp6 (ndvd_mul2 hp6 (ndvd_pow hp6 hp1) (ndvd_pow hp6 hp2)) (ndvd_pow hp6 hp3)) (ndvd_pow hp6 hp4)) (ndvd_pow hp6 hp5)) he6 hab hdef
 
 end Erdos470S185D
 
