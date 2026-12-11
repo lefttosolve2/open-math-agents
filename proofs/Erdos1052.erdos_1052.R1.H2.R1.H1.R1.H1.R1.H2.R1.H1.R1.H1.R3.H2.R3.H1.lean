@@ -1,6 +1,10 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3_H2_R3
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
-/-! Composite-exponent exclusion by @ryansolves. Divisor forest from @wtho704, commit 6828895afecb0787ff4acc0b1ff3f6c0f678aed1, building on @CataP97 (#50118), @ChristFollower873461, and @studer. Finite prime-window bounds adapt @aroth01 (#42246). -/
+/-! Composite-exponent exclusion. Divisor forest from , commit 6828895afecb0787ff4acc0b1ff3f6c0f678aed1, building on  (#50118), , and . Finite prime-window bounds adapt  (#42246). -/
 
 /-!
 Odd binary exponents in the exponent-eleven branch of Erdős 1052.
@@ -23,19 +27,14 @@ charges are a-12 and 8. The required vertex 5 occurs in precisely one stage. Wit
 the inequality is an equality at every stage; its ternary charge equals two
 or four according as it omits or contains 5.
 
-The divisor-prefix decomposition and charge allowance are adapted from @CataP97
-in PR #50118. The exact ternary ledger is due to @ChristFollower873461. The
-mandatory-five estimate is reproduced from @studer's merged sibling reduction.
 The path inequality and normalized support use the existing reduction chain.
 -/
 -- uses note #240556
 -- uses note #229452
--- Credit: @wtho704
 
 namespace E1052ForestStages
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (path_bound two_mul_le B_step one_add_le_B two_pow_of_no_odd_prime)
-
 
 /-- A finite product over distinct Mersenne leaves, keeping the gap between odd exponents. -/
 theorem tail_product (L : Finset ℕ) (d : ℕ) (hd : 1 ≤ d)
@@ -139,7 +138,6 @@ theorem pure_upper (C : Finset ℕ) (d : ℕ) (hd : 5 ≤ d) (ho : Odd d)
 
 end E1052ForestStages
 
-
 namespace E1052ForestStages
 open Finset
 
@@ -211,61 +209,7 @@ theorem no_free_stage {C : Finset ℕ} {d e x : ℕ} (hd : 5 ≤ d) (ho : Odd d)
   rw [exactG,div_le_div_iff₀ den (by linarith)] at upper
   nlinarith [mul_nonneg (show 0 ≤ X-2 by linarith) (show 0 ≤ Z-8 by linarith)]
 
-/-- Every divisor stage of total gain below two needs at least one factor of three:
-a forest with only Mersenne leaves cannot balance an odd binary seed quotient at
-any dyadic power. -/
-theorem positive_ternary_stage {C : Finset ℕ} {d e x alpha : ℕ}
-    (hd : 5 ≤ d) (ho : Odd d) (he : 3 ≤ e)
-    (pr : ∀ p ∈ C, Nat.Prime p ∧ 3 < p)
-    (closed : ∀ p ∈ C, (p+1).primeFactors.filter (3 < ·) ⊆ C)
-    (unique : ∀ p ∈ C, ∀ t ∈ C, ∀ z ∈ (p+1).primeFactors.filter (3 < ·),
-      z ∈ (t+1).primeFactors.filter (3 < ·) → p=t)
-    (hx : (2^d+1)*x=2^(d+e)+1)
-    (bal : x*(∏ p ∈ C,(p+1))=2^alpha*(∏ p ∈ C,p))
-    (cap : (∏ p ∈ C,(1+1/(p:ℚ))) < 2) :
-    ∃ p ∈ C, 3 ∣ p+1 := by
-  by_contra! pure
-  let X : ℚ := 2^d
-  let Z : ℚ := 2^e
-  let A : ℚ := 2^alpha
-  let G : ℚ := ∏ p ∈ C,(1+1/(p:ℚ))
-  have hX : 32 ≤ X := pow_le_pow_right₀ (by norm_num : (1:ℚ) ≤ 2) hd
-  have hZ : 8 ≤ Z := pow_le_pow_right₀ (by norm_num : (1:ℚ) ≤ 2) he
-  have hqx : (X+1)*(x:ℚ)=X*Z+1 := by
-    dsimp only [X,Z]
-    rw [← pow_add]
-    exact_mod_cast hx
-  have hg : G*(x:ℚ)=A := by
-    simpa only [G,A,Nat.cast_pow,Nat.cast_ofNat] using (balance_ratio (fun p hp => (pr p hp).1.pos) bal)
-  have xx : 0 ≤ (x:ℚ) := by positivity
-  have lo : Z < 2*(x:ℚ) := by
-    by_contra! bad
-    nlinarith [mul_le_mul_of_nonneg_left bad (show 0 ≤ X by linarith),
-      mul_nonneg (show 0 ≤ X-1 by linarith) xx]
-  have hi : (x:ℚ) < Z := by
-    by_contra! bad
-    nlinarith [mul_le_mul_of_nonneg_left bad (show 0 ≤ X by linarith)]
-  have one : 1 ≤ G := Finset.one_le_prod fun p _ => le_add_of_nonneg_right (by positivity)
-  have lower : (x:ℚ) ≤ A := by rw [← hg]; exact le_mul_of_one_le_left xx one
-  have upper : A < 2*(x:ℚ) := by
-    rw [← hg]
-    exact mul_lt_mul_of_pos_right cap (by linarith)
-  have eq : alpha=e := by
-    rcases lt_trichotomy alpha e with lt | same | gt
-    · have pw := pow_le_pow_right₀ (by norm_num : (1:ℚ) ≤ 2) (show alpha+1 ≤ e by omega)
-      rw [pow_succ] at pw
-      change A*2 ≤ Z at pw
-      linarith
-    · exact same
-    · have pw := pow_le_pow_right₀ (by norm_num : (1:ℚ) ≤ 2) (show e+1 ≤ alpha by omega)
-      rw [pow_succ] at pw
-      change Z*2 ≤ A at pw
-      linarith
-  rw [eq] at bal
-  exact no_free_stage hd ho he pr closed unique pure hx bal
-
 end E1052ForestStages
-
 
 namespace E1052DivisorForestFive
 
@@ -458,7 +402,6 @@ theorem five_after_strip {a : ℕ} {Q : Finset ℕ} (ha : 10 ≤ a)
 
 end E1052DivisorForestFive
 
-
 namespace E1052DivisorForest
 
 open Finset Function Relation
@@ -498,7 +441,6 @@ theorem exists_large_prime_of_not_dvd_27 {a : ℕ} (hOdd : Odd a) (hLarge : 10 �
     exact pow_dvd_pow 3 hg
   interval_cases len <;> omega
 
-set_option maxHeartbeats 2500000 in
 theorem prime_factor_profile {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
     (hFive : 5 ≤ p) (hDvd : p ∣ a)
     (hBalance :
@@ -558,7 +500,6 @@ theorem prime_factor_profile {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
           ac_rfl
         _ ≤ _ := Nat.mul_le_mul_left _ hPow
     exact (not_lt_of_ge (hNear.trans (Nat.mul_le_mul_left _ hCost))) hGap
-
 
   -- The affine allowance is tight at beta = 2 or 4. A group containing five
   -- then has weight at least 6/5, which makes its binary allowance smaller.
@@ -848,7 +789,6 @@ theorem prime_factor_profile {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
     calc
       _ ≤ x*(∏ p ∈ S, (p+1)) := Nat.mul_le_mul_left _ (prod_le_prod' fun p _ => Nat.le_succ p)
       _ = _ := region_balance forest hSimpleShift hOdd hSimple hRoots
-
 
   have marked_cost {Q roots : Finset ℕ} (forest : RootedSupport Q roots children)
       (hPrimes : ∀ p ∈ Q, p.Prime) (hSimpleShift : ∀ p ∈ Q, SimpleAboveThree (p+1))
@@ -1189,7 +1129,6 @@ theorem all_prime_factors {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
 
 end E1052DivisorForest
 
-
 namespace E1052DivisorForest
 open Finset Function
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts prime_dvd_prime_pow)
@@ -1256,54 +1195,14 @@ theorem three_factor_seed {a p : ℕ} (ho : Odd a) (pr : p.Prime) (large : 5 ≤
   have five := five_of_stripped (primes_in_support a) dis bal
   exact (prime_factor_profile ho pr large dv bal five).2 three
 
-/-- If 3 is the sole repeated odd prime and occurs eleven times, the odd two-adic exponent
-of a unitary perfect number has at most three prime factors, counted with multiplicity. -/
-theorem unitary_omega {n : ℕ} (hp : Erdos1052.IsUnitaryPerfect n)
-    (rep : ∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=3) (e : n.factorization 3=11)
-    (ho : Odd (padicValNat 2 n)) : (padicValNat 2 n).primeFactorsList.length ≤ 3 := by
-  obtain ⟨_,dis,bal⟩ := unitary_support hp rep e
-  exact stripped_omega ho dis bal
-
-/-- For every smoothness bound B≥1 the exponents in this family are at most B cubed. -/
-theorem smooth_cube {a B : ℕ} (ha : 0 < a) (hB : 1 ≤ B) (h : a.primeFactorsList.length ≤ 3)
-    (smooth : ∀ p ∈ a.primeFactorsList, p ≤ B) : a ≤ B^3 := by
-  have aux (L : List ℕ) (hyp : ∀ p ∈ L, p ≤ B) : L.prod ≤ B^L.length := by
-    induction L with
-    | nil => simp
-    | cons q L ih =>
-      simp only [List.prod_cons,List.length_cons,pow_succ]
-      rw [Nat.mul_comm _ B]
-      exact Nat.mul_le_mul (hyp _ List.mem_cons_self) (ih (fun p hp => hyp _ (List.mem_cons_of_mem _ hp)))
-  have le := aux a.primeFactorsList smooth
-  rw [Nat.prod_primeFactorsList ha.ne'] at le
-  exact le.trans (Nat.pow_le_pow_right (by omega) h)
-
 end E1052DivisorForest
-
 
 namespace E1052DivisorForest
 
-/-- The previously proposed saturated ternary-ledger case is empty. -/
-theorem saturated_impossible {a : ℕ} (h : a.primeFactorsList.length ≤ 3)
-    (sat : padicValNat 3 a + (a.primeFactorsList.filter (fun q => q%3=2)).length = 4) : False := by
-  have counted (L : List ℕ) :
-      L.count 3+(L.filter (fun q => q%3=2)).length ≤ L.length := by
-    induction L with
-    | nil => simp
-    | cons q L ih =>
-      by_cases hq : q=3
-      · subst q
-        simp [List.count_cons] at *
-        omega
-      · by_cases hr : q%3=2 <;> simp [List.count_cons,hq,hr] at * <;> omega
-  have le := counted a.primeFactorsList
-  rw [Nat.primeFactorsList_count_eq,Nat.factorization_def _ Nat.prime_three] at le
-  omega
 end E1052DivisorForest
 
-
 /-! A finite prime-window checker for one of the two components.
-The path bound and enumeration adapt @aroth01's #42246. -/
+The path bound and enumeration adapt 's #42246. -/
 namespace OddStageSearch
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts path_bound tail_bound exists_child two_mul_le B_step B_anti
   B_nonneg one_add_le_B kernel_balance_one two_pow_of_no_odd_prime three_dvd_two_pow_add_one prime_dvd_prime_pow)
@@ -1314,7 +1213,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts path_bound tail_bound exis
 def subProdsLe (N : ℕ) : List ℕ → List ℕ
   | [] => [1]
   | c :: t => subProdsLe N t ++ ((subProdsLe N t).map (fun d => c * d)).filter (fun d => decide (d ≤ N))
-
 
 def divisorOffset (i : ℕ) : ℕ :=
   let page := i/64
@@ -1446,7 +1344,6 @@ theorem mem_subProdsLe (N : ℕ) : ∀ (l : List ℕ), (∀ c ∈ l, c.Prime) �
     · have hcop : Nat.Coprime d c := ((Nat.Prime.coprime_iff_not_dvd hc).mpr hcd).symm
       rw [mul_comm] at hd
       exact Or.inl (mem_subProdsLe N t ht d (Nat.Coprime.dvd_of_dvd_mul_right hcop hd) hdN)
-
 
 theorem not_comp {p : ℕ} (hp : p.Prime) (_hp2 : p≠2) : comp p=false  := by
   by_contra h
@@ -1580,7 +1477,7 @@ theorem prod_mul_dvd {P : Finset ℕ} {X : List ℕ} (hXP : ∀ x ∈ X, x ∈ P
   exact Finset.prod_dvd_prod_of_subset _ _ _
     (Finset.union_subset hT fun x hx => hXP x (List.mem_toFinset.mp hx))
 
-theorem pow_mul_dvd {a b s : ℕ} (hab : a ≤ b) (h : 3 ^ 6 ∣ 3 ^ a * s) : 3 ^ 6 ∣ 3 ^ b * s :=
+theorem pow_mul_dvd {a b s : ℕ} (h : 3 ^ 6 ∣ 3 ^ a * s) (hab : a ≤ b := by omega) : 3 ^ 6 ∣ 3 ^ b * s :=
   h.trans (Nat.mul_dvd_mul_right (pow_dvd_pow 3 hab) s)
 
 /-- The only `2 ^ i * w` in `(N, 2 * N)` is the one given by the binary logarithm of `N / w`. -/
@@ -1603,7 +1500,6 @@ theorem pow_window {N w i t : ℕ} (hw : 0 < w) (hwN : w ≤ N) (ht : t = 2 ^ i 
   rw [ht, hi]
 
 -- Section 4. The window lemma: a simple prime of the window `[N, 2 * N - 1)` outside `X` is a candidate.
-
 
 def reserveOk (m : Spec) (X : List ℕ) (S : ℕ) : Bool :=
   ((padding m*S)%729 == 0) ||
@@ -1729,7 +1625,6 @@ theorem weight_list : ∀ X : List ℕ, (∀ x ∈ X, 0 < x) →
     rw [List.map_cons, List.prod_cons, ih, List.map_cons, List.prod_cons, List.prod_cons]
     push_cast
     field_simp
-
 
 theorem partial_weight {m : Spec} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : ℕ}
     (h : St P X Y N) : (succProd X:ℚ)/X.prod ≤ weight P := by
@@ -1868,12 +1763,12 @@ theorem low_kill {m : Spec} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N :
     by_contra hlt
     apply hledB
     split_ifs at hlt with h1 h2 h3 h4 h5
-    · exact pow_mul_dvd (by omega) (Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp h1))
-    · exact pow_mul_dvd (by omega) (Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp h2))
-    · exact pow_mul_dvd (by omega) (Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp h3))
-    · exact pow_mul_dvd (by omega) (Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp h4))
-    · exact pow_mul_dvd (by omega) (Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp h5))
-    · exact pow_mul_dvd (by omega : 6 ≤ _) (Dvd.intro _ rfl)
+    · exact pow_mul_dvd (Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp h1))
+    · exact pow_mul_dvd (Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp h2))
+    · exact pow_mul_dvd (Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp h3))
+    · exact pow_mul_dvd (Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp h4))
+    · exact pow_mul_dvd (Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp h5))
+    · exact pow_mul_dvd (Dvd.intro _ rfl) (by omega : 6 ≤ _)
   have hpow : ∀ q ∈ (R.filter (fun q => ¬ g q ≠ 1)).filter (fun q => ¬ 3 ∣ q + 1), ∃ k, q + 1 = 2 ^ k :=
     fun q hq => by
       obtain ⟨hq1, hzq⟩ := Finset.mem_filter.mp hq
@@ -2016,10 +1911,9 @@ theorem sound {m : Spec} {P : Finset ℕ} (C : Ctx P m) (holes : List (List ℕ 
 
 /-- One evaluation of the search, started at a state with the candidates of its window. -/
 theorem chunk_sound {m : Spec} {P : Finset ℕ} (C : Ctx P m) (holes : List (List ℕ × List ℕ × ℕ))
-    (hh : ∀ X Y N, (X, Y, N) ∈ holes → St P X Y N → False) (f : ℕ) (X Y : List ℕ) (N : ℕ) (hN : 1 ≤ N)
-    (h : search m holes f X Y N (opens X) (succProd X) X.prod (cands X N) = true) : St P X Y N → False :=
+    (f : ℕ) (X Y : List ℕ) (N : ℕ) (hh : ∀ X Y N, (X, Y, N) ∈ holes → St P X Y N → False := by simp) (hN : 1 ≤ N := by decide)
+    (h : search m holes f X Y N (opens X) (succProd X) X.prod (cands X N) = true := by decide +kernel) : St P X Y N → False :=
   sound C holes hh f X Y N _ _ _ _ rfl rfl rfl hN (fun v hv _ => hv) (fun v hv => hv) h
-
 
 end OddStageSearch
 
@@ -2027,10 +1921,8 @@ namespace OddStageTwoParts
 open OddStageSearch
 def x0 : List ℕ := []
 def y0 : List ℕ := [3,7,17,67,83,331,661,5]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d0 {P : Finset ℕ} (C : Ctx P ⟨1,8,false⟩) : St P x0 y0 5 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 end OddStageTwoParts
 namespace OddStageTwoNoSmall
@@ -2043,50 +1935,38 @@ namespace OddStageFourParts
 open OddStageSearch
 def x0 : List ℕ := [607,19,5]
 def y0 : List ℕ := [1213,1151,383,227,191,151,127,113,71,47,37,31,23,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d0 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x0 y0 4849 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x1 : List ℕ := [367,127,23,5]
 def y1 : List ℕ := [2539,1523,1279,761,733,479,383,239,229,191,137,79,59,47,31,29,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d1 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x1 y1 2929 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x2 : List ℕ := [10159,8191,383,127,23,5]
 def y2 : List ℕ := [94207,16381,5119,2539,1531,1471,1279,919,367,239,229,191,137,79,59,47,31,29,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d2 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x2 y2 81265 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x3 : List ℕ := [8191,383,127,23,5]
 def y3 : List ℕ := [15319,10159,5119,2539,1531,1471,1279,919,367,239,229,191,137,79,59,47,31,29,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d3 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x3 y3 16381 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x4 : List ℕ := [1279,127,23,5]
 def y4 : List ℕ := [1103,919,761,479,383,367,239,229,191,137,79,59,47,31,29,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d4 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x4 y4 1279 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x5 : List ℕ := [127,23,5]
 def y5 : List ℕ := [367,239,229,191,137,79,59,47,31,29,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d5 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x5 y5 253 → False := by
-  apply chunk_sound C [(x2,y2,81265),(x3,y3,16381),(x4,y4,1279)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x2,y2,81265),(x3,y3,16381),(x4,y4,1279)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2096,50 +1976,38 @@ theorem d5 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x5 y5 253 → Fa
 
 def x6 : List ℕ := [6143,3967,47,31,5]
 def y6 : List ℕ := [24571,20479,8191,7933,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d6 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x6 y6 49137 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x7 : List ℕ := [20479,7933,3967,47,31,5]
 def y7 : List ℕ := [63463,18047,15359,11279,8191,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d7 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x7 y7 81913 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x8 : List ℕ := [327619,16381,8191,3967,47,31,5]
 def y8 : List ℕ := [288767,245759,238019,144383,131071,126943,120319,90239,81919,45119,23801,20479,18047,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d8 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x8 y8 327619 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x9 : List ℕ := [16381,8191,3967,47,31,5]
 def y9 : List ℕ := [360959,327619,288767,245759,238019,144383,131071,126943,120319,90239,81919,45119,23801,20479,18047,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d9 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x9 y9 262081 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x10 : List ℕ := [1048447,524287,131071,18047,8191,3967,47,31,5]
 def y10 : List ℕ := [288751,262111,163819,126943,81919,20479,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d10 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x10 y10 1048447 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x11 : List ℕ := [131071,18047,8191,3967,47,31,5]
 def y11 : List ℕ := [163819,126943,81919,20479,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d11 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x11 y11 131071 → False := by
-  apply chunk_sound C [(x10,y10,1048447)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x10,y10,1048447)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2147,10 +2015,8 @@ theorem d11 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x11 y11 131071 
 
 def x12 : List ℕ := [18047,8191,3967,47,31,5]
 def y12 : List ℕ := [20479,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d12 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x12 y12 72185 → False := by
-  apply chunk_sound C [(x11,y11,131071)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x11,y11,131071)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2158,18 +2024,14 @@ theorem d12 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x12 y12 72185 �
 
 def x13 : List ℕ := [1048447,524287,131071,126943,20479,8191,3967,47,31,5]
 def y13 : List ℕ := [1155071,1048573,786431,770047,288767,262111,245747,196583,144383,23801,18047,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d13 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x13 y13 1048447 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x14 : List ℕ := [524287,131071,126943,20479,8191,3967,47,31,5]
 def y14 : List ℕ := [288767,262111,245747,196583,144383,23801,18047,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d14 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x14 y14 524287 → False := by
-  apply chunk_sound C [(x13,y13,1048447)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x13,y13,1048447)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2177,26 +2039,20 @@ theorem d14 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x14 y14 524287 
 
 def x15 : List ℕ := [126943,20479,8191,3967,47,31,5]
 def y15 : List ℕ := [131071,23801,18047,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d15 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x15 y15 126943 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x16 : List ℕ := [262111,131071,20479,8191,3967,47,31,5]
 def y16 : List ℕ := [245747,196583,144383,126943,23801,18047,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d16 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x16 y16 262111 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x17 : List ℕ := [131071,20479,8191,3967,47,31,5]
 def y17 : List ℕ := [196583,144383,126943,23801,18047,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d17 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x17 y17 131071 → False := by
-  apply chunk_sound C [(x16,y16,262111)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x16,y16,262111)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2204,10 +2060,8 @@ theorem d17 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x17 y17 131071 
 
 def x18 : List ℕ := [131071,20479,8191,3967,47,31,5]
 def y18 : List ℕ := [126943,23801,18047,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d18 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x18 y18 131071 → False := by
-  apply chunk_sound C [(x17,y17,131071)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x17,y17,131071)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2215,10 +2069,8 @@ theorem d18 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x18 y18 131071 
 
 def x19 : List ℕ := [20479,8191,3967,47,31,5]
 def y19 : List ℕ := [23801,18047,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d19 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x19 y19 81913 → False := by
-  apply chunk_sound C [(x14,y14,524287),(x15,y15,126943),(x18,y18,131071)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x14,y14,524287),(x15,y15,126943),(x18,y18,131071)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2228,18 +2080,14 @@ theorem d19 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x19 y19 81913 �
 
 def x20 : List ℕ := [131071,81919,23801,8191,3967,47,31,5]
 def y20 : List ℕ := [262111,95203,20479,18047,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d20 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x20 y20 524281 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x21 : List ℕ := [81919,23801,8191,3967,47,31,5]
 def y21 : List ℕ := [20479,18047,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d21 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x21 y21 81919 → False := by
-  apply chunk_sound C [(x20,y20,524281)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x20,y20,524281)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2247,18 +2095,14 @@ theorem d21 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x21 y21 81919 �
 
 def x22 : List ℕ := [262111,131071,95203,23801,8191,3967,47,31,5]
 def y22 : List ℕ := [163819,120319,81919,20479,18047,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d22 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x22 y22 524221 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x23 : List ℕ := [95203,23801,8191,3967,47,31,5]
 def y23 : List ℕ := [120319,81919,20479,18047,16381,15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d23 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x23 y23 95203 → False := by
-  apply chunk_sound C [(x22,y22,524221)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x22,y22,524221)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2266,10 +2110,8 @@ theorem d23 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x23 y23 95203 �
 
 def x24 : List ℕ := [8191,3967,47,31,5]
 def y24 : List ℕ := [15359,11279,7933,6143,5639,5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d24 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x24 y24 16381 → False := by
-  apply chunk_sound C [(x8,y8,327619),(x9,y9,262081),(x12,y12,72185),(x19,y19,81913),(x21,y21,81919),(x23,y23,95203)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x8,y8,327619),(x9,y9,262081),(x12,y12,72185),(x19,y19,81913),(x21,y21,81919),(x23,y23,95203)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2282,10 +2124,8 @@ theorem d24 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x24 y24 16381 �
 
 def x25 : List ℕ := [3967,47,31,5]
 def y25 : List ℕ := [5119,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d25 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x25 y25 3967 → False := by
-  apply chunk_sound C [(x6,y6,49137),(x7,y7,81913),(x24,y24,16381)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x6,y6,49137),(x7,y7,81913),(x24,y24,16381)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2295,18 +2135,14 @@ theorem d25 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x25 y25 3967 �
 
 def x26 : List ℕ := [16381,8191,5119,47,31,5]
 def y26 : List ℕ := [11903,8741,6143,5827,3967,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d26 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x26 y26 16381 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x27 : List ℕ := [5119,47,31,5]
 def y27 : List ℕ := [3967,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d27 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x27 y27 5119 → False := by
-  apply chunk_sound C [(x26,y26,16381)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x26,y26,16381)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2314,34 +2150,26 @@ theorem d27 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x27 y27 5119 �
 
 def x28 : List ℕ := [131071,24571,23311,16381,8191,6143,47,31,5]
 def y28 : List ℕ := [81919,49141,20479,5827,5639,5119,3967,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d28 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x28 y28 262141 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x29 : List ℕ := [524287,131071,49141,39679,24571,16381,8191,6143,47,31,5]
 def y29 : List ℕ := [1048573,770047,317431,79357,23311,20479,5827,5639,5119,3967,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d29 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x29 y29 1048573 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x30 : List ℕ := [49141,24571,16381,8191,6143,47,31,5]
 def y30 : List ℕ := [39679,23311,20479,5827,5639,5119,3967,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d30 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x30 y30 49141 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x31 : List ℕ := [16381,8191,6143,47,31,5]
 def y31 : List ℕ := [20479,5827,5639,5119,3967,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d31 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x31 y31 16381 → False := by
-  apply chunk_sound C [(x28,y28,262141),(x29,y29,1048573),(x30,y30,49141)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x28,y28,262141),(x29,y29,1048573),(x30,y30,49141)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2351,18 +2179,14 @@ theorem d31 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x31 y31 16381 �
 
 def x32 : List ℕ := [8191,6143,47,31,5]
 def y32 : List ℕ := [16381,5827,5639,5119,3967,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d32 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x32 y32 16381 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x33 : List ℕ := [47,31,5]
 def y33 : List ℕ := [5827,5639,5119,3967,3719,2819,1879,1487,1409,1279,991,929,751,743,619,563,479,383,281,239,191,127,79,61,59,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d33 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x33 y33 5889 → False := by
-  apply chunk_sound C [(x31,y31,16381),(x32,y32,16381)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x31,y31,16381),(x32,y32,16381)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2371,18 +2195,14 @@ theorem d33 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x33 y33 5889 �
 
 def x34 : List ℕ := [499711,131071,191,61,31,5]
 def y34 : List ℕ := [488959,374783,349529,245759,234239,117119,81919,78079,36671,31231,30559,20479,15359,14639,8191,7639,6143,5119,4583,3659,2927,1951,1279,487,479,383,239,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d34 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x34 y34 499711 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x35 : List ℕ := [131071,191,61,31,5]
 def y35 : List ℕ := [349529,245759,234239,117119,81919,78079,36671,31231,30559,20479,15359,14639,8191,7639,6143,5119,4583,3659,2927,1951,1279,487,479,383,239,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d35 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x35 y35 262141 → False := by
-  apply chunk_sound C [(x34,y34,499711)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x34,y34,499711)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2390,18 +2210,14 @@ theorem d35 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x35 y35 262141 
 
 def x36 : List ℕ := [8191,6143,487,383,61,31,5]
 def y36 : List ℕ := [5843,5119,2297,1531,1279,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d36 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x36 y36 8191 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x37 : List ℕ := [487,383,61,31,5]
 def y37 : List ℕ := [2297,1531,1279,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d37 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x37 y37 3889 → False := by
-  apply chunk_sound C [(x36,y36,8191)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x36,y36,8191)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2409,18 +2225,14 @@ theorem d37 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x37 y37 3889 �
 
 def x38 : List ℕ := [131071,48991,15607,5113,2557,1951,1531,1279,383,61,31,5]
 def y38 : List ℕ := [40903,30677,18371,8191,6143,3061,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d38 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x38 y38 262141 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x39 : List ℕ := [5113,2557,1951,1531,1279,383,61,31,5]
 def y39 : List ℕ := [8191,6143,3061,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d39 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x39 y39 10225 → False := by
-  apply chunk_sound C [(x38,y38,262141)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x38,y38,262141)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2428,42 +2240,32 @@ theorem d39 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x39 y39 10225 �
 
 def x40 : List ℕ := [6143,2557,1951,1531,1279,383,61,31,5]
 def y40 : List ℕ := [5113,3061,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d40 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x40 y40 6143 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x41 : List ℕ := [499423,15607,8191,6121,3061,1951,1531,1279,383,61,31,5]
 def y41 : List ℕ := [262111,196583,131071,40927,16381,12241,7673,6143,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d41 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x41 y41 499423 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x42 : List ℕ := [524287,15607,8191,6121,3061,1951,1531,1279,383,61,31,5]
 def y42 : List ℕ := [783487,499423,262111,196583,131071,40927,16381,12241,7673,6143,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d42 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x42 y42 524287 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x43 : List ℕ := [67108351,33548287,131071,16381,8191,6121,3061,1951,1531,1279,383,61,31,5]
 def y43 : List ℕ := [479103167,383582207,286609703,255721471,250520287,143304851,95895551,75214847,31432703,15657517,14971973,12535807,10477567,4194271,3995647,2619391,2350463,982271,786431,783487,749183,524287,393143,249727,40927,15607,12241,7673,6143,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d43 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x43 y43 536866801 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x44 : List ℕ := [131071,16381,8191,6121,3061,1951,1531,1279,383,61,31,5]
 def y44 : List ℕ := [15657517,14971973,12535807,10477567,4194271,3995647,2619391,2350463,982271,786431,783487,749183,524287,393143,249727,40927,15607,12241,7673,6143,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d44 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x44 y44 16776961 → False := by
-  apply chunk_sound C [(x43,y43,536866801)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x43,y43,536866801)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2471,18 +2273,14 @@ theorem d44 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x44 y44 1677696
 
 def x45 : List ℕ := [524287,249727,16381,8191,6121,3061,1951,1531,1279,383,61,31,5]
 def y45 : List ℕ := [393143,131071,40927,15607,12241,7673,6143,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d45 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x45 y45 524287 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x46 : List ℕ := [8191,6121,3061,1951,1531,1279,383,61,31,5]
 def y46 : List ℕ := [15607,12241,7673,6143,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d46 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x46 y46 16381 → False := by
-  apply chunk_sound C [(x44,y44,16776961),(x45,y45,524287)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x44,y44,16776961),(x45,y45,524287)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2491,18 +2289,14 @@ theorem d46 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x46 y46 16381 �
 
 def x47 : List ℕ := [40927,15607,12241,6121,3061,1951,1531,1279,383,61,31,5]
 def y47 : List ℕ := [81853,24481,8191,7673,6143,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d47 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x47 y47 81853 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x48 : List ℕ := [15607,12241,6121,3061,1951,1531,1279,383,61,31,5]
 def y48 : List ℕ := [8191,7673,6143,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d48 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x48 y48 15607 → False := by
-  apply chunk_sound C [(x47,y47,81853)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x47,y47,81853)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2510,10 +2304,8 @@ theorem d48 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x48 y48 15607 �
 
 def x49 : List ℕ := [6121,3061,1951,1531,1279,383,61,31,5]
 def y49 : List ℕ := [7673,6143,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d49 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x49 y49 6121 → False := by
-  apply chunk_sound C [(x41,y41,499423),(x42,y42,524287),(x46,y46,16381),(x48,y48,15607)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x41,y41,499423),(x42,y42,524287),(x46,y46,16381),(x48,y48,15607)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2524,34 +2316,26 @@ theorem d49 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x49 y49 6121 �
 
 def x50 : List ℕ := [131071,16381,8191,6143,3061,1951,1531,1279,383,61,31,5]
 def y50 : List ℕ := [1572607,524287,249727,40927,24571,15607,6121,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d50 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x50 y50 2097121 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x51 : List ℕ := [131071,49141,24571,8191,6143,3061,1951,1531,1279,383,61,31,5]
 def y51 : List ℕ := [2619391,1572511,1048447,524287,262111,249727,40927,16381,15607,6121,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d51 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x51 y51 2097121 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x52 : List ℕ := [49141,24571,8191,6143,3061,1951,1531,1279,383,61,31,5]
 def y52 : List ℕ := [249727,131071,40927,16381,15607,6121,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d52 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x52 y52 196561 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x53 : List ℕ := [49141,24571,8191,6143,3061,1951,1531,1279,383,61,31,5]
 def y53 : List ℕ := [40927,16381,15607,6121,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d53 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x53 y53 98281 → False := by
-  apply chunk_sound C [(x51,y51,2097121),(x52,y52,196561)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x51,y51,2097121),(x52,y52,196561)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2560,10 +2344,8 @@ theorem d53 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x53 y53 98281 �
 
 def x54 : List ℕ := [8191,6143,3061,1951,1531,1279,383,61,31,5]
 def y54 : List ℕ := [15607,6121,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d54 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x54 y54 16381 → False := by
-  apply chunk_sound C [(x50,y50,2097121),(x53,y53,98281)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x50,y50,2097121),(x53,y53,98281)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2572,10 +2354,8 @@ theorem d54 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x54 y54 16381 �
 
 def x55 : List ℕ := [6143,3061,1951,1531,1279,383,61,31,5]
 def y55 : List ℕ := [6121,2557,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d55 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x55 y55 6143 → False := by
-  apply chunk_sound C [(x54,y54,16381)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x54,y54,16381)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2583,10 +2363,8 @@ theorem d55 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x55 y55 6143 �
 
 def x56 : List ℕ := [1951,1531,1279,383,61,31,5]
 def y56 : List ℕ := [487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d56 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x56 y56 1951 → False := by
-  apply chunk_sound C [(x39,y39,10225),(x40,y40,6143),(x49,y49,6121),(x55,y55,6143)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x39,y39,10225),(x40,y40,6143),(x49,y49,6121),(x55,y55,6143)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2597,18 +2375,14 @@ theorem d56 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x56 y56 1951 �
 
 def x57 : List ℕ := [524287,131071,40903,12241,6121,5113,3061,2557,1531,1279,383,61,31,5]
 def y57 : List ℕ := [786431,499711,391711,374783,245417,146891,97927,31231,30677,24481,8191,6143,2927,1951,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d57 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x57 y57 1048573 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x58 : List ℕ := [40903,12241,6121,5113,3061,2557,1531,1279,383,61,31,5]
 def y58 : List ℕ := [97927,31231,30677,24481,8191,6143,2927,1951,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d58 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x58 y58 81805 → False := by
-  apply chunk_sound C [(x57,y57,1048573)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x57,y57,1048573)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2616,10 +2390,8 @@ theorem d58 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x58 y58 81805 �
 
 def x59 : List ℕ := [5113,3061,2557,1531,1279,383,61,31,5]
 def y59 : List ℕ := [2927,1951,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d59 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x59 y59 5113 → False := by
-  apply chunk_sound C [(x58,y58,81805)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x58,y58,81805)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2627,26 +2399,20 @@ theorem d59 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x59 y59 5113 �
 
 def x60 : List ℕ := [391711,49141,24571,12241,6143,6121,3061,2557,1531,1279,383,61,31,5]
 def y60 : List ℕ := [131071,97927,31231,24481,8191,5113,2927,1951,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d60 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x60 y60 391711 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x61 : List ℕ := [524287,391711,131071,31231,16381,12241,8191,6121,3061,2557,1531,1279,383,61,31,5]
 def y61 : List ℕ := [393143,374771,245471,146891,97927,24481,6143,5113,2927,1951,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d61 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x61 y61 524287 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x62 : List ℕ := [31231,16381,12241,8191,6121,3061,2557,1531,1279,383,61,31,5]
 def y62 : List ℕ := [97927,24481,6143,5113,2927,1951,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d62 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x62 y62 124921 → False := by
-  apply chunk_sound C [(x61,y61,524287)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x61,y61,524287)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2654,10 +2420,8 @@ theorem d62 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x62 y62 124921 
 
 def x63 : List ℕ := [16381,12241,8191,6121,3061,2557,1531,1279,383,61,31,5]
 def y63 : List ℕ := [6143,5113,2927,1951,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d63 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x63 y63 16381 → False := by
-  apply chunk_sound C [(x62,y62,124921)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x62,y62,124921)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2665,10 +2429,8 @@ theorem d63 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x63 y63 16381 �
 
 def x64 : List ℕ := [6121,3061,2557,1531,1279,383,61,31,5]
 def y64 : List ℕ := [5113,2927,1951,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d64 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x64 y64 6121 → False := by
-  apply chunk_sound C [(x60,y60,391711),(x63,y63,16381)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x60,y60,391711),(x63,y63,16381)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2677,10 +2439,8 @@ theorem d64 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x64 y64 6121 �
 
 def x65 : List ℕ := [2557,1531,1279,383,61,31,5]
 def y65 : List ℕ := [1951,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d65 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x65 y65 2557 → False := by
-  apply chunk_sound C [(x59,y59,5113),(x64,y64,6121)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x59,y59,5113),(x64,y64,6121)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2689,26 +2449,20 @@ theorem d65 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x65 y65 2557 �
 
 def x66 : List ℕ := [1531,1279,383,61,31,5]
 def y66 : List ℕ := [2557,1951,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d66 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x66 y66 1531 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x67 : List ℕ := [131071,15607,9187,8191,5113,2557,2297,1951,1279,383,61,31,5]
 def y67 : List ℕ := [40903,16381,1531,487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d67 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x67 y67 131071 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x68 : List ℕ := [383,61,31,5]
 def y68 : List ℕ := [487,479,359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d68 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x68 y68 765 → False := by
-  apply chunk_sound C [(x56,y56,1951),(x65,y65,2557),(x66,y66,1531),(x67,y67,131071)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x56,y56,1951),(x65,y65,2557),(x66,y66,1531),(x67,y67,131071)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2719,10 +2473,8 @@ theorem d68 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x68 y68 765 →
 
 def x69 : List ℕ := [383,61,31,5]
 def y69 : List ℕ := [359,239,191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d69 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x69 y69 383 → False := by
-  apply chunk_sound C [(x37,y37,3889),(x68,y68,765)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x37,y37,3889),(x68,y68,765)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2731,10 +2483,8 @@ theorem d69 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x69 y69 383 →
 
 def x70 : List ℕ := [61,31,5]
 def y70 : List ℕ := [191,179,127,89,79,71,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d70 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x70 y70 121 → False := by
-  apply chunk_sound C [(x69,y69,383)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x69,y69,383)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2742,58 +2492,44 @@ theorem d70 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x70 y70 121 →
 
 def x71 : List ℕ := [947,127,79,31,5]
 def y71 : List ℕ := [95231,90911,63487,60607,48767,22727,11903,8191,7873,6143,3967,1523,1487,991,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d71 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x71 y71 60545 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x72 : List ℕ := [991,127,79,31,5]
 def y72 : List ℕ := [10111,8191,7927,7583,6143,2843,1523,1151,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d72 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x72 y72 15841 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x73 : List ℕ := [16381,8191,1151,127,79,31,5]
 def y73 : List ℕ := [63487,10111,7873,4603,3967,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d73 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x73 y73 65521 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x74 : List ℕ := [1487,127,79,31,5]
 def y74 : List ℕ := [1523,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d74 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x74 y74 5945 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x75 : List ℕ := [126943,36551,8191,3967,1523,127,79,31,5]
 def y75 : List ℕ := [23801,16381,10111,9137,7933,7583,6143,6091,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d75 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x75 y75 126943 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x76 : List ℕ := [524221,262111,131071,36551,8191,3967,1523,127,79,31,5]
 def y76 : List ℕ := [146203,126943,23801,16381,10111,9137,7933,7583,6143,6091,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d76 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x76 y76 524221 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x77 : List ℕ := [131071,36551,8191,3967,1523,127,79,31,5]
 def y77 : List ℕ := [126943,23801,16381,10111,9137,7933,7583,6143,6091,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d77 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x77 y77 131071 → False := by
-  apply chunk_sound C [(x76,y76,524221)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x76,y76,524221)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2801,10 +2537,8 @@ theorem d77 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x77 y77 131071 
 
 def x78 : List ℕ := [3967,1523,127,79,31,5]
 def y78 : List ℕ := [7933,7583,6143,6091,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d78 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x78 y78 7933 → False := by
-  apply chunk_sound C [(x75,y75,126943),(x77,y77,131071)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x75,y75,126943),(x77,y77,131071)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2813,10 +2547,8 @@ theorem d78 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x78 y78 7933 �
 
 def x79 : List ℕ := [3967,1523,127,79,31,5]
 def y79 : List ℕ := [6143,6091,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d79 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x79 y79 3967 → False := by
-  apply chunk_sound C [(x78,y78,7933)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x78,y78,7933)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2824,34 +2556,26 @@ theorem d79 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x79 y79 3967 �
 
 def x80 : List ℕ := [49141,24571,6143,6091,1523,127,79,31,5]
 def y80 : List ℕ := [10111,8191,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d80 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x80 y80 49141 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x81 : List ℕ := [1048447,524287,194911,131071,63487,10111,8191,6091,1523,127,79,31,5]
 def y81 : List ℕ := [786431,262111,196583,73091,16381,11903,7583,6143,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d81 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x81 y81 1048447 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x82 : List ℕ := [131071,63487,10111,8191,6091,1523,127,79,31,5]
 def y82 : List ℕ := [196583,194911,73091,16381,11903,7583,6143,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d82 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x82 y82 131071 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x83 : List ℕ := [63487,10111,8191,6091,1523,127,79,31,5]
 def y83 : List ℕ := [16381,11903,7583,6143,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d83 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x83 y83 63487 → False := by
-  apply chunk_sound C [(x81,y81,1048447),(x82,y82,131071)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x81,y81,1048447),(x82,y82,131071)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2860,26 +2584,20 @@ theorem d83 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x83 y83 63487 �
 
 def x84 : List ℕ := [253951,131071,73091,10111,8191,6091,1523,127,79,31,5]
 def y84 : List ℕ := [63487,16381,11903,7583,6143,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d84 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x84 y84 253951 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x85 : List ℕ := [10111,8191,6091,1523,127,79,31,5]
 def y85 : List ℕ := [95231,73091,63487,16381,11903,7583,6143,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d85 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x85 y85 80881 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x86 : List ℕ := [8191,6091,1523,127,79,31,5]
 def y86 : List ℕ := [7583,6143,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d86 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x86 y86 8191 → False := by
-  apply chunk_sound C [(x83,y83,63487),(x84,y84,253951),(x85,y85,80881)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x83,y83,63487),(x84,y84,253951),(x85,y85,80881)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2889,26 +2607,20 @@ theorem d86 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x86 y86 8191 �
 
 def x87 : List ℕ := [1048573,524287,131071,49141,24571,16381,8191,6143,1523,127,79,31,5]
 def y87 : List ℕ := [30801151,24952831,20709217,16249951,8126401,6290047,4194271,2588671,1925071,1572511,1253887,313471,253951,78367,63487,10111,6091,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d87 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x87 y87 16777153 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x88 : List ℕ := [4194271,1572511,524287,131071,49141,24571,16381,8191,6143,1523,127,79,31,5]
 def y88 : List ℕ := [16777183,16249951,2588671,1925071,1253887,1048573,313471,253951,78367,63487,10111,6091,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d88 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x88 y88 16777081 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x89 : List ℕ := [4194271,1572511,524287,131071,49141,24571,16381,8191,6143,1523,127,79,31,5]
 def y89 : List ℕ := [2588671,1925071,1253887,1048573,313471,253951,78367,63487,10111,6091,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d89 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x89 y89 8388541 → False := by
-  apply chunk_sound C [(x88,y88,16777081)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x88,y88,16777081)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2916,18 +2628,14 @@ theorem d89 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x89 y89 8388541
 
 def x90 : List ℕ := [6290047,4194271,2588671,524287,131071,49141,24571,16381,8191,6143,1523,127,79,31,5]
 def y90 : List ℕ := [1925071,1572511,1253887,1048573,313471,253951,78367,63487,10111,6091,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d90 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x90 y90 12580093 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x91 : List ℕ := [524287,131071,49141,24571,16381,8191,6143,1523,127,79,31,5]
 def y91 : List ℕ := [1925071,1572511,1253887,1048573,313471,253951,78367,63487,10111,6091,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d91 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x91 y91 2097145 → False := by
-  apply chunk_sound C [(x90,y90,12580093)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x90,y90,12580093)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -2935,10 +2643,8 @@ theorem d91 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x91 y91 2097145
 
 def x92 : List ℕ := [524287,131071,49141,24571,16381,8191,6143,1523,127,79,31,5]
 def y92 : List ℕ := [1253887,1048573,313471,253951,78367,63487,10111,6091,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d92 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x92 y92 1048573 → False := by
-  apply chunk_sound C [(x89,y89,8388541),(x91,y91,2097145)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x89,y89,8388541),(x91,y91,2097145)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2947,10 +2653,8 @@ theorem d92 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x92 y92 1048573
 
 def x93 : List ℕ := [24571,16381,8191,6143,1523,127,79,31,5]
 def y93 : List ℕ := [10111,6091,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d93 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x93 y93 49141 → False := by
-  apply chunk_sound C [(x87,y87,16777153),(x92,y92,1048573)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x87,y87,16777153),(x92,y92,1048573)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2959,18 +2663,14 @@ theorem d93 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x93 y93 49141 �
 
 def x94 : List ℕ := [8191,1523,127,79,31,5]
 def y94 : List ℕ := [7583,6143,6091,3967,1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d94 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x94 y94 8191 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x95 : List ℕ := [1523,127,79,31,5]
 def y95 : List ℕ := [1487,1151,991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d95 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x95 y95 3045 → False := by
-  apply chunk_sound C [(x79,y79,3967),(x80,y80,49141),(x86,y86,8191),(x93,y93,49141),(x94,y94,8191)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x79,y79,3967),(x80,y80,49141),(x86,y86,8191),(x93,y93,49141),(x94,y94,8191)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2982,10 +2682,8 @@ theorem d95 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x95 y95 3045 �
 
 def x96 : List ℕ := [127,79,31,5]
 def y96 : List ℕ := [991,947,761,743,631,557,383,191,157,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d96 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x96 y96 1009 → False := by
-  apply chunk_sound C [(x73,y73,65521),(x74,y74,5945),(x95,y95,3045)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x73,y73,65521),(x74,y74,5945),(x95,y95,3045)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -2995,26 +2693,20 @@ theorem d96 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x96 y96 1009 �
 
 def x97 : List ℕ := [157,79,31,5]
 def y97 : List ℕ := [743,557,383,313,191,127,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d97 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x97 y97 625 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x98 : List ℕ := [79,31,5]
 def y98 : List ℕ := [157,127,71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d98 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x98 y98 157 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x99 : List ℕ := [79,31,5]
 def y99 : List ℕ := [71,61,59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d99 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x99 y99 79 → False := by
-  apply chunk_sound C [(x71,y71,60545),(x72,y72,15841),(x96,y96,1009),(x97,y97,625),(x98,y98,157)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x71,y71,60545),(x72,y72,15841),(x96,y96,1009),(x97,y97,625),(x98,y98,157)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -3026,10 +2718,8 @@ theorem d99 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x99 y99 79 → 
 
 def x100 : List ℕ := [31,5]
 def y100 : List ℕ := [59,47,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d100 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x100 y100 61 → False := by
-  apply chunk_sound C [(x35,y35,262141),(x70,y70,121),(x99,y99,79)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x35,y35,262141),(x70,y70,121),(x99,y99,79)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -3039,10 +2729,8 @@ theorem d100 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x100 y100 61 �
 
 def x101 : List ℕ := [31,5]
 def y101 : List ℕ := [29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d101 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x101 y101 31 → False := by
-  apply chunk_sound C [(x25,y25,3967),(x27,y27,5119),(x33,y33,5889),(x100,y100,61)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x25,y25,3967),(x27,y27,5119),(x33,y33,5889),(x100,y100,61)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -3053,26 +2741,20 @@ theorem d101 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x101 y101 31 �
 
 def x102 : List ℕ := [2503,751,313,157,127,79,47,5]
 def y102 : List ℕ := [1877,1523,761,563,383,281,191,59,31,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d102 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x102 y102 5005 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x103 : List ℕ := [8191,6121,5023,3061,1531,751,383,157,127,79,47,5]
 def y103 : List ℕ := [16381,12241,6007,313,281,191,59,31,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d103 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x103 y103 131041 → False := by
-  apply chunk_sound C [] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [] 1024 _ _ _ ?_
   simp
 
 def x104 : List ℕ := [3061,1531,751,383,157,127,79,47,5]
 def y104 : List ℕ := [313,281,191,59,31,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d104 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x104 y104 3061 → False := by
-  apply chunk_sound C [(x103,y103,131041)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x103,y103,131041)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -3080,10 +2762,8 @@ theorem d104 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x104 y104 3061
 
 def x105 : List ℕ := [157,127,79,47,5]
 def y105 : List ℕ := [281,191,59,31,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d105 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x105 y105 313 → False := by
-  apply chunk_sound C [(x102,y102,5005),(x104,y104,3061)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x102,y102,5005),(x104,y104,3061)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -3092,10 +2772,8 @@ theorem d105 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x105 y105 313 
 
 def x106 : List ℕ := [127,79,47,5]
 def y106 : List ℕ := [59,31,29,23,19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d106 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x106 y106 127 → False := by
-  apply chunk_sound C [(x105,y105,313)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x105,y105,313)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩
@@ -3103,10 +2781,8 @@ theorem d106 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x106 y106 127 
 
 def x107 : List ℕ := [5]
 def y107 : List ℕ := [19,11,3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d107 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x107 y107 17 → False := by
-  apply chunk_sound C [(x1,y1,2929),(x5,y5,253),(x101,y101,31),(x106,y106,127)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x1,y1,2929),(x5,y5,253),(x101,y101,31),(x106,y106,127)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -3117,10 +2793,8 @@ theorem d107 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x107 y107 17 �
 
 def x108 : List ℕ := [5]
 def y108 : List ℕ := [3,7,17,67,83,331,661]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem d108 {P : Finset ℕ} (C : Ctx P ⟨3,64,false⟩) : St P x108 y108 5 → False := by
-  apply chunk_sound C [(x0,y0,4849),(x107,y107,17)] ?_ 1024 _ _ _ (by decide) (by decide +kernel)
+  apply chunk_sound C [(x0,y0,4849),(x107,y107,17)] 1024 _ _ _ ?_
   intro X Y N h
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩
@@ -3313,35 +2987,27 @@ open OddStageSearch
 private def composites : List ℕ := [703,8083,10921,88063,123943,174751,186181,
   258343,495553,516601,1398013,2017207,4034431,17612521,22544383,23831263,33062527,70450087]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem composite {q : ℕ} (hq : q∈composites) : ¬q.Prime := by
   simp only [composites,List.mem_cons,List.not_mem_nil,or_false] at hq
   rcases hq with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem first81 {T : Finset ℕ} (ctx : Ctx T ⟨3,64,false⟩) :
     St T [] [3,7,17,67,83,331,661,5] 5 → False := by
   intro state
-  apply chunk_sound ctx [] (by simp) 1024 [] ([3,7,17,67,83,331,661,5]++composites) 5 (by decide) (by decide +kernel)
+  apply chunk_sound ctx [] 1024 [] ([3,7,17,67,83,331,661,5]++composites) 5
   refine ⟨state.1,state.2.1,?_,state.2.2.2⟩
   intro q hq mem
   rcases List.mem_append.mp hq with known|comp
   · exact state.2.2.1 q known mem
   · exact composite comp (ctx.hP q mem).1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem second9 {T : Finset ℕ} (ctx : Ctx T ⟨2,24,false⟩) :
     St T [] [3,7,17,67,83,331,661,5] 5 → False :=
-  chunk_sound ctx [] (by simp) 1024 _ _ _ (by decide) (by decide +kernel)
+  chunk_sound ctx [] 1024 _ _ _
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem second3 {T : Finset ℕ} (ctx : Ctx T ⟨1,6,false⟩) :
     St T [5] [3,7,17,67,83,331,661] 5 → False :=
-  chunk_sound ctx [] (by simp) 1024 _ _ _ (by decide) (by decide +kernel)
+  chunk_sound ctx [] 1024 _ _ _
 
 end OddSemiLeaves
 
@@ -3547,7 +3213,6 @@ private theorem odd_dvd_of_odd {a p : ℕ} (ha : Odd a) (hp : p ∣ a) : Odd p :
   obtain ⟨k,hk⟩ := hp
   exact (Nat.odd_mul.mp (hk ▸ ha)).1
 
-set_option maxHeartbeats 2500000 in
 theorem profile {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
     (hFive : 5 ≤ p) (hDvd : p ∣ a)
     (hBalance :
@@ -3608,7 +3273,6 @@ theorem profile {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
           ac_rfl
         _ ≤ _ := Nat.mul_le_mul_left _ hPow
     exact (not_lt_of_ge (hNear.trans (Nat.mul_le_mul_left _ hCost))) hGap
-
 
   -- The affine allowance is tight at beta = 2 or 4. A group containing five
   -- then has weight at least 6/5, which makes its binary allowance smaller.
@@ -3898,7 +3562,6 @@ theorem profile {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
     calc
       _ ≤ x*(∏ p ∈ S, (p+1)) := Nat.mul_le_mul_left _ (prod_le_prod' fun p _ => Nat.le_succ p)
       _ = _ := region_balance forest hSimpleShift hOdd hSimple hRoots
-
 
   have marked_cost {Q roots : Finset ℕ} (forest : RootedSupport Q roots children)
       (hPrimes : ∀ p ∈ Q, p.Prime) (hSimpleShift : ∀ p ∈ Q, SimpleAboveThree (p+1))

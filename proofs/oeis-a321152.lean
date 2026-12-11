@@ -41,7 +41,6 @@ theorem practical_one : practical 1 := by
   · exact ⟨∅, by simp, by simp⟩
   · exact ⟨{1}, by simp, by simp⟩
 
-
 lemma covered_digit_split {m a b p : ℕ} (hp : 0 < p) (hg : p ≤ a + 1)
     (hm : m ≤ a + p * b) : ∃ x ≤ a, ∃ y ≤ b, m = x + p * y := by
   by_cases h : m / p ≤ b
@@ -665,29 +664,6 @@ private theorem lcm_estimate (n : ℕ) (hn : 0<n) :
         intro p hp _
         exact (Nat.mem_primesLE.mp hp).2.one_lt.le
 
-private theorem primes_estimate (n : ℕ) :
-    10*(n.primesLE.card) ≤ 2*n + 10240 := by
-  let S := n.primesLE
-  let T := S.filter (1024 ≤ ·)
-  have ht : (1024:ℕ)^T.card ≤ primorial n := calc
-    _ = ∏ _p ∈ T, 1024 := by simp
-    _ ≤ ∏ p ∈ T, p := Finset.prod_le_prod' (fun p hp => (Finset.mem_filter.mp hp).2)
-    _ ≤ primorial n := by
-      rw [primorial_eq_prod_primesLE]
-      exact Finset.prod_le_prod_of_subset_of_one_le' (Finset.filter_subset _ _)
-        (fun p hp _ => (Nat.mem_primesLE.mp hp).2.one_lt.le)
-  have hpow : (2:ℕ)^(10*T.card) ≤ 2^(2*n) := by
-    simpa only [pow_mul,show (2:ℕ)^10=1024 by decide,show (2:ℕ)^2=4 by decide]
-      using ht.trans (primorial_le_four_pow n)
-  have hl : 10*T.card ≤ 2*n := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp hpow
-  have hrem : (S.filter (fun p => ¬1024≤p)).card ≤ 1024 := by
-    calc _ ≤ (Finset.range 1024).card := Finset.card_le_card (fun p hp =>
-             Finset.mem_range.mpr (not_le.mp (Finset.mem_filter.mp hp).2))
-         _ = _ := Finset.card_range _
-  have hc := Finset.card_filter_add_card_filter_not (s:=S) (1024 ≤ ·)
-  change T.card + _ = n.primesLE.card at hc
-  omega
-
 private theorem exp_room (b : ℕ) (hb : 16 ≤ b) : 8*b ≤ 2^(b/2) := by
   induction b using Nat.strong_induction_on with
   | h b ih =>
@@ -707,55 +683,6 @@ private theorem root_room (b : ℕ) (hb : 16≤b) : 8*(b*((2^b : ℕ).sqrt)) ≤
   have := Nat.mul_le_mul h1 h2
   rw [←pow_add,show b/2+(b+1)/2=b by omega] at this
   simpa [Nat.mul_assoc] using this
-
-theorem large_dyadic (b : ℕ) (hb : 16≤b) :
-    let C := 2^b; let k := (Nat.primesLE (2*C)).card-1; let H:=(k+1)*2^k+1
-    4*(2*C)^2*(H+3)^2 < primorial C := by
-  let C := 2^b
-  let k := (Nat.primesLE (2*C)).card-1
-  change 4*(2*C)^2*((k+1)*2^k+1+3)^2 < primorial C
-  have hC : 65536≤C := Nat.pow_le_pow_right (by decide : 0<2) hb
-  have hk : 10*k≤4*C+10240 := by
-    have := primes_estimate (2*C)
-    dsimp [k]
-    omega
-  have hbC : 256*b ≤ C := by
-    have h8 := exp_room b hb
-    have hthirty : 32 ≤ (2:ℕ)^((b+1)/2) := Nat.pow_le_pow_right (by decide : 0<2) (by omega : 5≤(b+1)/2)
-    have hh := Nat.mul_le_mul h8 hthirty
-    rw [←pow_add,show b/2+(b+1)/2=b by omega] at hh
-    dsimp [C]
-    omega
-  have hroot : 8*(b*C.sqrt) ≤ C := root_room b hb
-  have he : (2*k + 4*b+10) + (b+1+b*C.sqrt) < C := by omega
-  have hplus : C+1 ≤ 2^(b+1) := by dsimp [C] at *; rw [pow_succ]; omega
-  have hcost : (C+1)*C^C.sqrt ≤ 2^(b+1+b*C.sqrt) := by
-    rw [pow_add,pow_mul]
-    exact Nat.mul_le_mul_right _ hplus
-  have hbound : 2^C ≤ 2^(b+1+b*C.sqrt)*primorial C := calc
-    _ ≤ (C+1)*Nat.lcmUpto C := Chebyshev.two_pow_le_mul_lcmUpto _
-    _ ≤ (C+1)*(C^C.sqrt*primorial C) := Nat.mul_le_mul_left _ (lcm_estimate _ (by omega))
-    _ ≤ _ := by rw [←Nat.mul_assoc]; exact Nat.mul_le_mul_right _ hcost
-  have hfinal : 2^(2*k+4*b+10) < primorial C := by
-    by_contra! hn
-    have ht := Nat.mul_le_mul_left (2^(b+1+b*C.sqrt)) hn
-    rw [←pow_add] at ht
-    have ht' := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp (hbound.trans ht)
-    omega
-  apply lt_of_le_of_lt _ hfinal
-  have hk1 : k+1+4 ≤ 2^(b+1) := by rw [pow_succ]; change k+1+4≤C*2; omega
-  have ha : (k+1)*2^k+1+3 ≤ 2^(b+1+k) := by
-    rw [pow_add]
-    have hp : 0 < (2:ℕ)^k := by positivity
-    nlinarith only [Nat.mul_le_mul_right (2^k) hk1,hp]
-  calc
-    _ ≤ 4*(2*C)^2*(2^(b+1+k))^2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ha 2)
-    _ = 2^(2+2*(b+1)+2*(b+1+k)) := by
-      dsimp [C]
-      rw [show 2+2*(b+1)+2*(b+1+k)=2+(b+1)*2+(b+1+k)*2 by omega]
-      simp only [pow_add,pow_mul,pow_one]
-      ring
-    _ ≤ _ := Nat.pow_le_pow_right (by decide) (by omega)
 
 private theorem wheel_estimate (b : ℕ)
     (he : let C := 2^b; 4*(C/8)+4*b+20+(b+1+b*C.sqrt)<C) :
@@ -900,7 +827,7 @@ private theorem interval_count (a : ℕ) (ha : 7≤a) :
   change (residues (a+1)).card+(band a (2*a)).card≤(residues (2*a+1)).card at hh
   simpa only [size_residues] using hh
 
-private theorem card_band (a : ℕ) (ha : 7≤a) : 210*(band a (2*a)).card ≤ 48*a+588 := by
+private theorem card_band (a : ℕ) (ha : 7≤a := by omega) : 210*(band a (2*a)).card ≤ 48*a+588 := by
   have hh := interval_count a ha
   have h1 := discrepancy (a+1)
   have h2 := discrepancy (2*a+1)
@@ -915,7 +842,7 @@ private theorem evalCount_eq (n : ℕ) : wheelCount n=evalCount n := by
 
 private def allowance (a : ℕ) := evalCount (2*a+1)-evalCount (a+1)
 
-private theorem allowance_le (a : ℕ) (ha : 7≤a) : (band a (2*a)).card ≤ allowance a := by
+private theorem allowance_le (a : ℕ) (ha : 7≤a := by omega) : (band a (2*a)).card ≤ allowance a := by
   have hh := interval_count a ha
   simp only [evalCount_eq] at hh
   dsimp [allowance]
@@ -924,9 +851,9 @@ private theorem allowance_le (a : ℕ) (ha : 7≤a) : (band a (2*a)).card ≤ al
 private theorem small_scores (a : ℕ) (ha : 7≤a) :
     score a≤8*allowance a+4*allowance (2*a)+2*allowance (4*a)+allowance (8*a) := by
   have h0 := allowance_le a ha
-  have h1 := allowance_le (2*a) (by omega)
-  have h2 := allowance_le (4*a) (by omega)
-  have h3 := allowance_le (8*a) (by omega)
+  have h1 := allowance_le (2*a)
+  have h2 := allowance_le (4*a)
+  have h3 := allowance_le (8*a)
   rw [show 2*(2*a)=4*a by omega] at h1
   rw [show 2*(4*a)=8*a by omega] at h2
   rw [show 2*(8*a)=16*a by omega] at h3
@@ -934,17 +861,17 @@ private theorem small_scores (a : ℕ) (ha : 7≤a) :
   omega
 
 private theorem score_bound (a : ℕ) (ha : 228≤a) : 16*score a ≤15*(8*a) := by
-  have h0 := card_band a (by omega)
-  have h1 := card_band (2*a) (by omega)
-  have h2 := card_band (4*a) (by omega)
-  have h3 := card_band (8*a) (by omega)
+  have h0 := card_band a
+  have h1 := card_band (2*a)
+  have h2 := card_band (4*a)
+  have h3 := card_band (8*a)
   rw [show 2*(2*a)=4*a by omega] at h1
   rw [show 2*(4*a)=8*a by omega] at h2
   rw [show 2*(8*a)=16*a by omega] at h3
   dsimp [score]
   omega
 
-private theorem mass_split (a b c : ℕ) (hab : a≤b) (hbc : b≤c) :
+private theorem mass_split (a b c : ℕ) (hab : a≤b := by omega) (hbc : b≤c := by omega) :
     mass a c=mass a b+mass b c := by
   have hs : band a c=band a b ∪ band b c := by
     ext p
@@ -960,7 +887,7 @@ private theorem mass_split (a b c : ℕ) (hab : a≤b) (hbc : b≤c) :
     omega
   simp only [mass,hs,Finset.sum_union hd]
 
-private theorem mass_bound (a b m : ℕ) (ha : 0<a) :
+private theorem mass_bound (a b m : ℕ) (ha : 0<a := by omega) :
     mass a b*(m*a:ℕ) ≤ (m*(band a b).card:ℕ) := by
   rw [mass,Finset.sum_mul]
   push_cast
@@ -977,13 +904,13 @@ private theorem mass_bound (a b m : ℕ) (ha : 0<a) :
     _ = _ := by simp [mul_comm]
 
 private theorem mass_score (a : ℕ) (ha : 0<a) : mass a (16*a)*(8*a:ℕ) ≤ (score a:ℕ) := by
-  rw [mass_split a (2*a) (16*a) (by omega) (by omega),
-      mass_split (2*a) (4*a) (16*a) (by omega) (by omega),
-      mass_split (4*a) (8*a) (16*a) (by omega) (by omega)]
+  rw [mass_split a (2*a) (16*a),
+      mass_split (2*a) (4*a) (16*a),
+      mass_split (4*a) (8*a) (16*a)]
   have h0 := mass_bound a (2*a) 8 ha
-  have h1 := mass_bound (2*a) (4*a) 4 (by omega)
-  have h2 := mass_bound (4*a) (8*a) 2 (by omega)
-  have h3 := mass_bound (8*a) (16*a) 1 (by omega)
+  have h1 := mass_bound (2*a) (4*a) 4
+  have h2 := mass_bound (4*a) (8*a) 2
+  have h3 := mass_bound (8*a) (16*a) 1
   dsimp [score]
   push_cast at *
   linarith
@@ -1207,8 +1134,8 @@ def checkAccept (n start : ℕ) : List Accept → Bool
   | row::rows => (chain start 0 0 row.2 || misses (n-start) row.1) &&
       checkAccept n (start+1) rows
 
-theorem checked_accept {n : ℕ} (hn : 2≤n) (rows : List Accept) (hlen : rows.length=n/2)
-    (hr : checkAccept n 1 rows = true) : qualifies n := by
+theorem checked_accept {n : ℕ} (rows : List Accept) (hn : 2≤n := by decide +kernel) (hlen : rows.length=n/2 := by decide +kernel)
+    (hr : checkAccept n 1 rows = true := by decide +kernel) : qualifies n := by
   have go (rs : List Accept) (lo : ℕ) (hh : checkAccept n lo rs = true) :
       ∀ t, lo≤t → t<lo+rs.length → 0<t → practical (n-t) → practical t := by
     induction rs generalizing lo with
@@ -1229,87 +1156,65 @@ end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
 
-
-
 private theorem accepted_2 : qualifies 2 :=
-  checked_accept (by decide +kernel) [(0,[1])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1])]
 
 private theorem accepted_3 : qualifies 3 :=
-  checked_accept (by decide +kernel) [(0,[1])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1])]
 
 private theorem accepted_4 : qualifies 4 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2])]
 
 private theorem accepted_5 : qualifies 5 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2])]
 
 private theorem accepted_6 : qualifies 6 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[])]
 
 private theorem accepted_8 : qualifies 8 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4])]
 
 private theorem accepted_10 : qualifies 10 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[])]
 
 private theorem accepted_12 : qualifies 12 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3])]
 
 private theorem accepted_14 : qualifies 14 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[])]
 
 private theorem accepted_16 : qualifies 16 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8])]
 
 private theorem accepted_18 : qualifies 18 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[])]
 
 private theorem accepted_20 : qualifies 20 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[])]
 
 private theorem accepted_24 : qualifies 24 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6])]
 
 private theorem accepted_36 : qualifies 36 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9])]
 
 private theorem accepted_48 : qualifies 48 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12])]
 
 private theorem accepted_60 : qualifies 60 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15])]
 
 private theorem accepted_72 : qualifies 72 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18])]
 
 private theorem accepted_84 : qualifies 84 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,10,20]),(2,[]),(0,[1,2,3,7,14,21])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,10,20]),(2,[]),(0,[1,2,3,7,14,21])]
 
 private theorem accepted_96 : qualifies 96 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,10,20]),(2,[]),(0,[1,2,3,7,14,21]),(2,[]),(8,[]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16,24])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,10,20]),(2,[]),(0,[1,2,3,7,14,21]),(2,[]),(8,[]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16,24])]
 
 private theorem accepted_120 : qualifies 120 :=
-  checked_accept (by decide +kernel) [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,10,20]),(2,[]),(0,[1,2,3,7,14,21]),(2,[]),(8,[]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16,24]),(2,[]),(4,[]),(2,[]),(8,[]),(2,[]),(0,[1,2,3,6,9,18,27]),(2,[]),(0,[1,2,4,8,14,28]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,20,30])]
-    (by decide +kernel) (by decide +kernel)
+  checked_accept [(0,[1]),(0,[1,2]),(2,[]),(0,[1,2,4]),(2,[]),(0,[1,2,3]),(2,[]),(0,[1,2,4,8]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16]),(2,[]),(0,[1,2,3,6,9]),(2,[]),(0,[1,2,4,5,10]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,12]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,7,14]),(2,[]),(0,[1,2,3,6,10,15]),(2,[]),(0,[1,2,4,8,16,32]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,18]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,10,20]),(2,[]),(0,[1,2,3,7,14,21]),(2,[]),(8,[]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,8,16,24]),(2,[]),(4,[]),(2,[]),(8,[]),(2,[]),(0,[1,2,3,6,9,18,27]),(2,[]),(0,[1,2,4,8,14,28]),(2,[]),(4,[]),(2,[]),(0,[1,2,4,6,12,20,30])]
 
 theorem known_qualifies : ∀ n∈known, qualifies n := by
   simp only [known, List.forall_mem_cons, List.not_mem_nil, forall_false, implies_true, and_true]
@@ -1345,14 +1250,13 @@ private theorem length_expand (s j : ℕ) (cs : List ℕ) : (expandRows s j cs).
   | nil => rfl
   | cons c cs ih => simp only [expandRows, List.length_cons, ih]
 
-theorem checked_packed {p stride lo hi : ℕ} (cs : List ℕ) (hlen : hi=lo+cs.length)
-    (h : checkBlock p stride lo (expandRows stride lo cs) = true) : Block p stride lo hi :=
+theorem checked_packed {p stride lo hi : ℕ} (cs : List ℕ) (hlen : hi=lo+cs.length := by decide +kernel)
+    (h : checkBlock p stride lo (expandRows stride lo cs) = true := by decide +kernel) : Block p stride lo hi :=
   checked_block _ (by simpa only [length_expand] using hlen) h
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_0_0 : Block 0 1 0 32 :=
   checked_packed [
@@ -1364,18 +1268,14 @@ theorem block_0_0 : Block 0 1 0 32 :=
     0,381683715,96473098,1371539459,
     0,1371539461,130027530,197134339,
     381685770,197134341,1371541514,1639974915]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_0_32 : Block 0 1 32 36 :=
   checked_packed [
     381685774,8166311939,197136394,264243203]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_3_0 : Block 3 2 0 32 :=
   checked_packed [
@@ -1387,7 +1287,6 @@ theorem block_3_0 : Block 3 2 0 32 :=
     8166313994,0,8166313998,767561738,
     0,2747273226,12662607882,0,
     12662607886,398462986,0,398462990]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_32 : Block 3 2 32 64 :=
   checked_packed [
@@ -1399,7 +1298,6 @@ theorem block_3_32 : Block 3 2 32 64 :=
     18194668457998,801116170,0,197597859850,
     18194668458006,0,18194668458010,6136270858,
     0,6572478474,18194668458018,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_64 : Block 3 2 64 96 :=
   checked_packed [
@@ -1411,7 +1309,6 @@ theorem block_3_64 : Block 3 2 64 96 :=
     0,11001663498,24540876810,0,
     24540876814,54018445322,0,54018445326,
     24540876822,0,24540876826,971967041546]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_96 : Block 3 2 96 128 :=
   checked_packed [
@@ -1423,7 +1320,6 @@ theorem block_3_96 : Block 3 2 96 128 :=
     2091426779158,0,2091426779162,249338793994,
     0,249338793998,345321246730,0,
     345321246734,30194798602,0,30194798606]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_128 : Block 3 2 128 160 :=
   checked_packed [
@@ -1435,7 +1331,6 @@ theorem block_3_128 : Block 3 2 128 160 :=
     111780884457197594,6169825290,0,6169825294,
     5578940223498,0,5578940223502,320205754378,
     0,83881889802,1740380311562,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_160 : Block 3 2 160 192 :=
   checked_packed [
@@ -1447,7 +1342,6 @@ theorem block_3_160 : Block 3 2 160 192 :=
     0,47508885514,2263829450774,0,
     2263829450778,109047713802,0,13127865339914,
     2263829450786,0,2263829450790,98914275342]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_192 : Block 3 2 192 224 :=
   checked_packed [
@@ -1459,7 +1353,6 @@ theorem block_3_192 : Block 3 2 192 224 :=
     4716792647690,0,4716792647694,15148781670410,
     0,15148781670414,4716792647702,0,
     4716792647706,113946660874,0,113946660878]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_224 : Block 3 2 224 256 :=
   checked_packed [
@@ -1471,7 +1364,6 @@ theorem block_3_224 : Block 3 2 224 256 :=
     11596862448472090,60393787402,0,60393787406,
     196339568650,0,196339568654,60393787414,
     0,128979046410,196339568662,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_256 : Block 3 2 256 288 :=
   checked_packed [
@@ -1483,7 +1375,6 @@ theorem block_3_256 : Block 3 2 256 288 :=
     0,152735584266,13354637943902218,0,
     13354637943902222,593171058698,0,593171058702,
     6262980874250,0,6262980874254,2902991048718]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_288 : Block 3 2 288 320 :=
   checked_packed [
@@ -1495,7 +1386,6 @@ theorem block_3_288 : Block 3 2 288 320 :=
     2749429190678,0,2749429190682,3480764813322,
     0,42584932093962,2749429190690,0,
     2749429190694,421573693450,0,421573693454]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_320 : Block 3 2 320 352 :=
   checked_packed [
@@ -1507,7 +1397,6 @@ theorem block_3_320 : Block 3 2 320 352 :=
     7422622044174,272994668554,0,272994668558,
     7422622044182,0,7422622044186,2658815447050,
     0,2658815447054,702769505767434,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_352 : Block 3 2 352 384 :=
   checked_packed [
@@ -1519,7 +1408,6 @@ theorem block_3_352 : Block 3 2 352 384 :=
     0,197832740874,31852127588374,0,
     31852127588378,1632553144330,0,1632553144334,
     3042845929771018,0,3042845929771022,52768265998346]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_384 : Block 3 2 384 416 :=
   checked_packed [
@@ -1531,7 +1419,6 @@ theorem block_3_384 : Block 3 2 384 416 :=
     892558406324234,0,892558406324238,212865126414,
     0,3324770258970,2103266196623502348298,0,
     2103266196623502348302,560891695114,0,132705928876042]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_416 : Block 3 2 416 448 :=
   checked_packed [
@@ -1543,18 +1430,14 @@ theorem block_3_416 : Block 3 2 416 448 :=
     31853201330190,227897511946,0,121148440317962,
     3510413249482762,0,3510413249482766,227897511958,
     0,5805315198986,134221800673290,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_3_448 : Block 3 2 448 450 :=
   checked_packed [
     134221800673294,1928905887754]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_5_0 : Block 5 6 0 32 :=
   checked_packed [
@@ -1566,7 +1449,6 @@ theorem block_5_0 : Block 5 6 0 32 :=
     0,6572478478,11874082860,1069551626,
     197597863980,0,6572482604,197866295318,
     197597864004,11001663502,0,23752347658]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_32 : Block 5 6 32 64 :=
   checked_packed [
@@ -1578,7 +1460,6 @@ theorem block_5_32 : Block 5 6 32 64 :=
     11089769144372,11272439468042,747655667756,0,
     11089769144396,22007517206,83881893932,28376878288910,
     0,47508885518,22007521332,98914275338]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_64 : Block 5 6 64 96 :=
   checked_packed [
@@ -1590,7 +1471,6 @@ theorem block_5_64 : Block 5 6 64 96 :=
     38028475113516,0,121462857780,4290777098,
     34020733755444,1495785279502,0,37770240200718,
     82300192694324,152735584270,1495785283628,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_96 : Block 5 6 96 128 :=
   checked_packed [
@@ -1602,7 +1482,6 @@ theorem block_5_96 : Block 5 6 96 128 :=
     45269253103668,4543333011478,44019228740,95021961226,
     0,95021961238,4543333015604,49594318721034,
     49018759553068,0,95021965364,120104494829590]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_128 : Block 5 6 128 160 :=
   checked_packed [
@@ -1614,7 +1493,6 @@ theorem block_5_128 : Block 5 6 128 160 :=
     132705928880196,5805315198990,0,52609159178,
     121148440322092,52609159190,5805315203116,0,
     121148440322116,242929897486,52609163316,242929897498]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_160 : Block 5 6 160 192 :=
   checked_packed [
@@ -1626,7 +1504,6 @@ theorem block_5_160 : Block 5 6 160 192 :=
     0,142687734861846,5807462686772,305475358730,
     143761443135556,0,142687734865972,4608825415962646,
     143761443135580,6322456104974,0,6322456104986]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_192 : Block 5 6 192 224 :=
   checked_packed [
@@ -1638,7 +1515,6 @@ theorem block_5_192 : Block 5 6 192 224 :=
     166374445948996,382320066433062,382320066437164,0,
     166374445949020,171017339146254,382320066437188,95692464223948814,
     0,181449781153802,171017339150380,181449781153814]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_224 : Block 5 6 224 256 :=
   checked_packed [
@@ -1650,7 +1526,6 @@ theorem block_5_224 : Block 5 6 224 256 :=
     188987448762460,0,190048116804,395669671946,
     629414851277501542,204062783967242,0,464260794683402,
     11240426669356134,807718096910,453728192700460,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_256 : Block 5 6 256 288 :=
   checked_packed [
@@ -1662,7 +1537,6 @@ theorem block_5_256 : Block 5 6 256 288 :=
     6781955001562214,562583601942550,221785194766380,215817916426,
     0,515662963281934,562583601946676,515662963281946,
     12644571737502834,0,515662963286060,1038779622008819734]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_288 : Block 5 6 288 320 :=
   checked_packed [
@@ -1674,7 +1548,6 @@ theorem block_5_288 : Block 5 6 288 320 :=
     1788495361870935178,11616942821390,0,485863985162,
     26402482821275700,485863985174,11616942825516,0,
     26402482821275724,1000991625230,485863989300,498971713736714]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_320 : Block 5 6 320 352 :=
   checked_packed [
@@ -1686,7 +1559,6 @@ theorem block_5_320 : Block 5 6 320 352 :=
     0,723630916898838,11618016567348,17175678986,
     16147787956084552818,0,723630916902964,543098945933322,
     8926466532193394,22878481289230,0,22878481289242]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_352 : Block 5 6 352 384 :=
   checked_packed [
@@ -1698,7 +1570,6 @@ theorem block_5_352 : Block 5 6 352 384 :=
     10460876331032652,723667424120870,723667424124972,0,
     7107891479721074,12644916400150,723667424124996,12644916400162,
     0,12644916400174,12644916404276,25083275907082]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_384 : Block 5 6 384 416 :=
   checked_packed [
@@ -1710,7 +1581,6 @@ theorem block_5_384 : Block 5 6 384 416 :=
     60457723040374828,0,702872534655020,671084449802,
     60457723040374852,1483231853547534,0,1483231853547546,
     1783211098300751924,651300916170766,1483231853551660,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_416 : Block 5 6 416 448 :=
   checked_packed [
@@ -1722,7 +1592,6 @@ theorem block_5_416 : Block 5 6 416 448 :=
     1218181484267970628,761284089876502,663949997514804,1422166855690,
     0,685477111795726,761284089880628,685477111795738,
     22135397932872806,0,685477111799852,62206519906668566]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_448 : Block 5 6 448 480 :=
   checked_packed [
@@ -1734,7 +1603,6 @@ theorem block_5_448 : Block 5 6 448 480 :=
     11976615739274342,718942758768654,0,380100415498,
     28168351596786234470,380100415510,718942758772780,0,
     1994459995483056125030,1721989085532182,380100419636,1783211107964424206]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_480 : Block 5 6 480 512 :=
   checked_packed [
@@ -1746,13 +1614,10 @@ theorem block_5_480 : Block 5 6 480 512 :=
     0,1802424494854158,770904011317292,1615440384010,
     57939407352635516,0,1802424494858284,880539493994522,
     758503299891336,331421415641102,0,331421415641114]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_5_512 : Block 5 6 512 544 :=
   checked_packed [
@@ -1764,7 +1629,6 @@ theorem block_5_512 : Block 5 6 512 544 :=
     57939446007341148,1912994871119910,1912994871124012,0,
     12225161201726578,851473076246,1912994871124036,1877674939125770,
     0,1877674939125782,851473080372,13887906779146]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_544 : Block 5 6 544 576 :=
   checked_packed [
@@ -1776,7 +1640,6 @@ theorem block_5_544 : Block 5 6 544 576 :=
     31571293425901620,0,2001985855299636,1808713912330,
     31571293425901644,23155913049247758,0,1774122472312842,
     3263694654381498412,1774122472312854,23155913049251884,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_576 : Block 5 6 576 608 :=
   checked_packed [
@@ -1788,7 +1651,6 @@ theorem block_5_576 : Block 5 6 576 608 :=
     52805038359191628,2203805243265001721878,2048476728795188,210449207306,
     0,210449207318,2203805243265001726004,2168271889502218,
     15545064621094002,0,210449211444,2168271889502242]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_608 : Block 5 6 608 640 :=
   checked_packed [
@@ -1800,7 +1662,6 @@ theorem block_5_608 : Block 5 6 608 640 :=
     35050835410952236,2463488144314382,0,2001987440650,
     1087507725849468980,2271368284475406,2463488144318508,0,
     1087507725849469004,297937850601486,2271368284479532,297937850601498]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_640 : Block 5 6 640 672 :=
   checked_packed [
@@ -1812,7 +1673,6 @@ theorem block_5_640 : Block 5 6 640 672 :=
     0,2275251002019854,1669126963601460,1031861702666,
     52882224319713775727730,0,2275251002023980,2059608948477978,
     12998662464484454,3263694809000316938,0,3263694809000316950]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_672 : Block 5 6 672 704 :=
   checked_packed [
@@ -1824,7 +1684,6 @@ theorem block_5_672 : Block 5 6 672 704 :=
     57939639280869428,2108502117978126,34355552324,0,
     57939639280869452,46433424117782,2108502117982252,287728862972950351886,
     0,287728862972950351898,46433424121908,287728862972950351910]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_704 : Block 5 6 704 736 :=
   checked_packed [
@@ -1836,7 +1695,6 @@ theorem block_5_704 : Block 5 6 704 736 :=
     57939677935575084,0,53144456773247020,1221914005514,
     57939677935575108,1221914005526,0,1221914005538,
     110423452711657524,1221914005550,1221914009652,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_736 : Block 5 6 736 768 :=
   checked_packed [
@@ -1848,7 +1706,6 @@ theorem block_5_736 : Block 5 6 736 768 :=
     81542196737619058,42009919381049378,25289836994628,4931155136522,
     0,4931155136534,25289836994652,4931155136546,
     42009919381053516,0,4931155140660,2329607034376202]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_768 : Block 5 6 768 800 :=
   checked_packed [
@@ -1860,7 +1717,6 @@ theorem block_5_768 : Block 5 6 768 800 :=
     2329607034388616,5573041782263822,0,2586639863818,
     11124111134431387700,2586639863830,5573041782267948,0,
     4483121820601425964,2459290015109142,2586639867956,2728799548477450]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_800 : Block 5 6 800 832 :=
   checked_packed [
@@ -1872,7 +1728,6 @@ theorem block_5_800 : Block 5 6 800 832 :=
     0,4548740966604869658,2814596284948524,1563072275681290,
     4548740966604873772,0,2814596284948548,1413460603267190806,
     4548740966604873796,45781394395150,0,45781394395162]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_832 : Block 5 6 832 864 :=
   checked_packed [
@@ -1884,7 +1739,6 @@ theorem block_5_832 : Block 5 6 832 864 :=
     178321110722265751604,50171790495758,5463731085380,0,
     178321110722265751628,352183128086,50171790499884,352183128098,
     0,2615561259323406,352183132212,161285815668746]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_864 : Block 5 6 864 896 :=
   checked_packed [
@@ -1896,7 +1750,6 @@ theorem block_5_864 : Block 5 6 864 896 :=
     307254171634809970756,0,2661264408977460,5730019053578,
     307254171634809970780,2744776491274254,0,2744776491274266,
     15991301312734044212,2744776491274278,2744776491278380,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_896 : Block 5 6 896 928 :=
   checked_packed [
@@ -1908,7 +1761,6 @@ theorem block_5_896 : Block 5 6 896 928 :=
     2569829407648322172018,2771816867172366,50172864241716,2973186920458,
     0,3287300922413070,2771816867176492,3287300922413082,
     464893833891993886764,0,3287300922417196,3287300922413106]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_928 : Block 5 6 928 960 :=
   checked_packed [
@@ -1920,7 +1772,6 @@ theorem block_5_928 : Block 5 6 928 960 :=
     1428093749732324454,45357037592252426,0,6129451012106,
     34686282631787623494758,6129451012118,6685369592455212,0,
     45357037592256564,3287373936857110,6129451016244,105610052798255118]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_960 : Block 5 6 960 992 :=
   checked_packed [
@@ -1932,7 +1783,6 @@ theorem block_5_960 : Block 5 6 960 992 :=
     0,341384389149534982178,6870757560819764,1582691258378,
     341384389149534986292,0,6870757560819788,15991321722418630678,
     341384389149534986316,6939373555683342,0,2992921783570442]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_992 : Block 5 6 992 1024 :=
   checked_packed [
@@ -1944,13 +1794,10 @@ theorem block_5_992 : Block 5 6 992 1024 :=
     105610091452964916,56975018692654,56975018696756,0,
     105610091452964940,6528882970646,56975018696780,3144457557905418,
     0,3144457557905430,6528882974772,3144457557905442]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_5_1024 : Block 5 6 1024 1056 :=
   checked_packed [
@@ -1962,7 +1809,6 @@ theorem block_5_1024 : Block 5 6 1024 1056 :=
     385916096734442823756,0,6662026960964,41997259771914,
     214755180690814066,41997259771926,0,41997259771938,
     411326990028491155038024806,41997259771950,41997259776052,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1056 : Block 5 6 1056 1088 :=
   checked_packed [
@@ -1974,7 +1820,6 @@ theorem block_5_1056 : Block 5 6 1056 1088 :=
     510921207384683585612,56976092434446,7646399596339244,6928314929162,
     0,6928314929174,56976092438572,6928314929186,
     13744522695922425900,0,6928314933300,7617483796123658]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1088 : Block 5 6 1088 1120 :=
   checked_packed [
@@ -1986,7 +1831,6 @@ theorem block_5_1088 : Block 5 6 1088 1120 :=
     105610168762376260,8645514283192334,0,863284236298,
     105610168762376284,236482338463158286,8645514283196460,0,
     105610168762376308,7886611412946958,236482338463162412,15991348935331418126]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1120 : Block 5 6 1120 1152 :=
   checked_packed [
@@ -1998,7 +1842,6 @@ theorem block_5_1120 : Block 5 6 1120 1152 :=
     0,6887769926275086,1664802468405300,7327746887690,
     924168143673007022124,0,6887769926279212,105610207417077782,
     924168143673007022148,91545344675854,0,91545344675866]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1152 : Block 5 6 1152 1184 :=
   checked_packed [
@@ -2010,7 +1853,6 @@ theorem block_5_1152 : Block 5 6 1152 1184 :=
     2952468905110649451622,395532038360272934,395532038360277036,0,
     107938104739902578,3746281033750,395532038360277060,3746281033762,
     0,8069757408382990,3746281037876,6527389613407866894]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1184 : Block 5 6 1184 1216 :=
   checked_packed [
@@ -2022,7 +1864,6 @@ theorem block_5_1184 : Block 5 6 1184 1216 :=
     384597938810289523799154,0,420902608964,7727178846218,
     384597938810289523799178,7727178846230,0,133410671730626574,
     17035584336155385908,133410671730626586,7727178850356,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1216 : Block 5 6 1216 1248 :=
   checked_packed [
@@ -2034,7 +1875,6 @@ theorem block_5_1216 : Block 5 6 1216 1248 :=
     34299974703411896436,98005648146436118,8450435190890540,1943468511242,
     0,1943468511254,98005648146440244,262545574404821002,
     105610284726493228,0,1943468515380,262545574404821026]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1248 : Block 5 6 1248 1280 :=
   checked_packed [
@@ -2046,7 +1886,6 @@ theorem block_5_1248 : Block 5 6 1248 1280 :=
     723509909685543116868,1848489629716494,0,8126610804746,
     723509909685543116892,8126610804758,1848489629720620,0,
     723509909685543116916,8126610804782,8126610808884,8126610804794]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1280 : Block 5 6 1280 1312 :=
   checked_packed [
@@ -2058,7 +1897,6 @@ theorem block_5_1280 : Block 5 6 1280 1312 :=
     0,18218542193184814,18218542193188916,4132828090378,
     26853590980473402470,0,18218542193188940,9718166192132106,
     105610323381198996,6575349307543566,0,6575349307543578]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1312 : Block 5 6 1312 1344 :=
   checked_packed [
@@ -2070,7 +1908,6 @@ theorem block_5_1312 : Block 5 6 1312 1344 :=
     37080998325725962332,7996129186680878,7996129186684980,0,
     37080998325725962356,24446449671542411278,7996129186685004,24446449671542411290,
     0,147400582804541450,24446449671542415404,147400582804541462]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1344 : Block 5 6 1344 1376 :=
   checked_packed [
@@ -2082,7 +1919,6 @@ theorem block_5_1344 : Block 5 6 1344 1376 :=
     1096787932723407757356,0,8659186753604,68715286538,
     1096787932723407757380,19617652652843733006,0,9388524767809546,
     1096787932723407757404,9388524767809558,19617652652843737132,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1376 : Block 5 6 1376 1408 :=
   checked_packed [
@@ -2094,7 +1930,6 @@ theorem block_5_1376 : Block 5 6 1376 1408 :=
     38935014073935339596,94671599352926177333258,92866852429892,94671599352926177333270,
     0,94671599352926177333282,40953555049716391988,94671599352926177333294,
     94671599352926177337396,0,40953555049716392012,161292258119690]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1408 : Block 5 6 1408 1440 :=
   checked_packed [
@@ -2106,7 +1941,6 @@ theorem block_5_1408 : Block 5 6 1408 1440 :=
     20137107961514303556,20075256555245582,0,9329738518538,
     26190893216937549876,9329738518550,20075256555249708,0,
     26190893216937549900,20551807627406872598,9329738522676,206325538388709386]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1440 : Block 5 6 1440 1472 :=
   checked_packed [
@@ -2118,7 +1952,6 @@ theorem block_5_1440 : Block 5 6 1440 1472 :=
     0,9292136963769372698,20446599427661876,9292136963769372710,
     9292136963769376812,0,20446599427661900,9292136963769372734,
     9292136963769376836,91558229577742,0,177165383503882]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1472 : Block 5 6 1472 1504 :=
   checked_packed [
@@ -2130,7 +1963,6 @@ theorem block_5_1472 : Block 5 6 1472 1504 :=
     41716037696249405492,10017891625734158,21089234915958860,0,
     3376236117035589676,50579678171158,10017891625738284,50579678171170,
     0,50579678171182,50579678175284,50579678171194]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1504 : Block 5 6 1504 1536 :=
   checked_packed [
@@ -2142,13 +1974,10 @@ theorem block_5_1504 : Block 5 6 1504 1536 :=
     102559311415614011088940,0,9862314467396,392214798667786,
     102559311415614011088964,392214798667798,0,392214798667810,
     102559311415614011088988,9177240495460366,392214798671924,0]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_5_1536 : Block 5 6 1536 1568 :=
   checked_packed [
@@ -2160,7 +1989,6 @@ theorem block_5_1536 : Block 5 6 1536 1568 :=
     1904017272519799910,11038107956678670,9326160299171892,10128602435594,
     0,10128602435606,11038107956682796,10128602435618,
     346758930129286355498086,0,10128602439732,28725434644728647702]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1568 : Block 5 6 1568 1600 :=
   checked_packed [
@@ -2172,7 +2000,6 @@ theorem block_5_1568 : Block 5 6 1568 1600 :=
     1269407721773808492612,9547832151248910,0,9547832151248922,
     22359042367919497268,1092563839857947840522,9547832151253036,0,
     22359042367919497292,10749817001086990,9547832151253060,10749817001087002]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1600 : Block 5 6 1600 1632 :=
   checked_packed [
@@ -2184,7 +2011,6 @@ theorem block_5_1600 : Block 5 6 1600 1632 :=
     0,45424069192668155930,10404539614109748,2684350369802,
     45424069192668160044,0,10404539614109772,2684350369826,
     45424069192668160068,91564672028686,0,10927256461381642]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1632 : Block 5 6 1632 1664 :=
   checked_packed [
@@ -2196,7 +2022,6 @@ theorem block_5_1632 : Block 5 6 1632 1664 :=
     23333924481536106548,11264703921655846,11264703921659948,0,
     23333924481536106572,181718451490838,11264703921659972,23568805435281418,
     0,23568805435281430,181718451494964,9991175855411210]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1664 : Block 5 6 1664 1696 :=
   checked_packed [
@@ -2208,7 +2033,6 @@ theorem block_5_1664 : Block 5 6 1664 1696 :=
     194114928102077269816434,0,32257728353148980,10927466352650,
     194114928102077269816458,300155281776578574,0,300155281776578586,
     37574158829689511980,300155281776578598,300155281776582700,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1696 : Block 5 6 1696 1728 :=
   checked_packed [
@@ -2220,7 +2044,6 @@ theorem block_5_1696 : Block 5 6 1696 1728 :=
     39286971160753872972,704370446398,704370450500,10381767563284490,
     0,10381767563284502,704370450524,10381767563284514,
     55158480163800358956,0,10381767563288628,874554862196309889046]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1728 : Block 5 6 1728 1760 :=
   checked_packed [
@@ -2232,7 +2055,6 @@ theorem block_5_1728 : Block 5 6 1728 1760 :=
     16584368305974800299122,24531371024191502,0,5688679993354,
     175380482261786748,11968271104348174,24531371024195628,0,
     11643170198667400,10483769546903566,11968271104352300,513679384502084883714062]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1760 : Block 5 6 1760 1792 :=
   checked_packed [
@@ -2244,7 +2066,6 @@ theorem block_5_1760 : Block 5 6 1760 1792 :=
     0,208913781755918,25221852448170028,208913781755930,
     1648000316300551266348,0,208913781760044,12202793498578954,
     1648000316300551266372,1175012048375822,0,24876139860201482]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1792 : Block 5 6 1792 1824 :=
   checked_packed [
@@ -2256,7 +2077,6 @@ theorem block_5_1792 : Block 5 6 1792 1824 :=
     175380520916492380,10877863263735822,445403673665604,0,
     175380520916492404,11726330269718,10877863263739948,55158520983169536014,
     0,197651437981710,11726330273844,197651437981722]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1824 : Block 5 6 1824 1856 :=
   checked_packed [
@@ -2268,7 +2088,6 @@ theorem block_5_1824 : Block 5 6 1824 1856 :=
     25908014389095571500,0,13446169418014772,39286998064429010966,
     25908014389095571524,39286998064429010978,0,39286998064429010990,
     39286998064429015092,39286998064429011002,5946378035316,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1856 : Block 5 6 1856 1888 :=
   checked_packed [
@@ -2280,7 +2099,6 @@ theorem block_5_1856 : Block 5 6 1856 1888 :=
     1726247971343260721228,26908177471639566,11241654375686212,1520414232586,
     0,1520414232598,26908177471643692,1372234242130263937038,
     1726247971343260721276,0,1520414236724,11321206967898122]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1888 : Block 5 6 1888 1920 :=
   checked_packed [
@@ -2292,7 +2110,6 @@ theorem block_5_1888 : Block 5 6 1888 1920 :=
     1297389051744129916980,13446311151931406,0,13446311151931418,
     1297389051744129917004,13446311151931430,13446311151935532,0,
     26336304857890952,791063840165990422,13446311151935556,29417340237982470158]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1920 : Block 5 6 1920 1952 :=
   checked_packed [
@@ -2304,7 +2121,6 @@ theorem block_5_1920 : Block 5 6 1920 1952 :=
     0,39287016000212439066,224787980886068,4294178091569162,
     39287016000212443180,0,224787980886092,2503630853120737677334,
     39287016000212443204,27066621096890382,0,32258153554907146]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1952 : Block 5 6 1952 1984 :=
   checked_packed [
@@ -2316,7 +2132,6 @@ theorem block_5_1952 : Block 5 6 1952 1984 :=
     27682500399683608628,310064126468558886,310064126468562988,0,
     27682500399683608652,5189411947941910,310064126468563012,5189411947941922,
     0,11790298598346766,5189411947946036,11790298598346778]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_1984 : Block 5 6 1984 2016 :=
   checked_packed [
@@ -2328,18 +2143,14 @@ theorem block_5_1984 : Block 5 6 1984 2016 :=
     43494153577241256004,0,11986222524145716,6461774106634,
     43494153577241256028,791064132223766542,0,28527946473934858,
     5135911508712930423910,224447738941454,791064132223770668,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_5_2016 : Block 5 6 2016 2017 :=
   checked_packed [
     1465060117996126344]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_7_0 : Block 7 30 0 32 :=
   checked_packed [
@@ -2351,7 +2162,6 @@ theorem block_7_0 : Block 7 30 0 32 :=
     37770240204868,0,42584932098092,4543333011466,
     45269253103692,120104494829578,197832745004,212865126410,
     0,139451175014410,107906867268,161583711916042]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_32 : Block 7 30 32 64 :=
   checked_packed [
@@ -2363,7 +2173,6 @@ theorem block_7_32 : Block 7 30 32 64 :=
     204062783971404,10499311800342,10499311804468,562583601942538,
     0,1038779622008819722,904354865196,936567115786,
     215817928840,26402482821271562,105222512708,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_64 : Block 7 30 64 96 :=
   checked_packed [
@@ -2375,7 +2184,6 @@ theorem block_7_64 : Block 7 30 64 96 :=
     0,57939330043220018,21421540008539238,761284089876490,
     1218181484267970652,62206519906668554,685477111799876,0,
     8247380374049535090,1486591365158,1486591369284,1721989085532170]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_96 : Block 7 30 96 128 :=
   checked_packed [
@@ -2387,7 +2195,6 @@ theorem block_7_96 : Block 7 30 96 128 :=
     3263694654381498460,52805038359187466,13888980525124,0,
     55033065881220198,2168271889502230,2168271889506356,45764214525962,
     427558470431846,1087507725849464842,0,25710834474815498]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_128 : Block 7 30 128 160 :=
   checked_packed [
@@ -2399,7 +2206,6 @@ theorem block_7_128 : Block 7 30 128 160 :=
     4664867176600,2287998129410094,2287998129414220,42009919381049366,
     42009919381053492,98813503082510,0,45777099427850,
     4931155148936,11124111134431383562,5064299126852,2459290015109130]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_160 : Block 7 30 160 192 :=
   checked_packed [
@@ -2411,7 +2217,6 @@ theorem block_7_160 : Block 7 30 160 192 :=
     2661264408985736,112213801046038,0,50172864237602,
     214754768373953638,3287300922413094,3287300922417220,2832199409733642,
     84458059698549862,0,2916068376977452,3287373936857098]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_192 : Block 7 30 192 224 :=
   checked_packed [
@@ -2423,7 +2228,6 @@ theorem block_7_192 : Block 7 30 192 224 :=
     6662026969240,510921207384683581450,7277823219736652,395531454244720650,
     7277823219744904,0,54710631407660,91543197192202,
     22420756163998822,3389014941896726,3389014941900852,236482338463158298]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_224 : Block 7 30 224 256 :=
   checked_packed [
@@ -2435,7 +2239,6 @@ theorem block_7_224 : Block 7 30 224 256 :=
     133410671730630724,0,8678823834951756,98005648146436106,
     280025215444989042,262545574404821014,262545574404825140,91549639643146,
     0,8818253572870166,8818253572874292,8126610804770]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_256 : Block 7 30 256 288 :=
   checked_packed [
@@ -2447,7 +2250,6 @@ theorem block_7_256 : Block 7 30 256 288 :=
     8659186761880,38935014073935335434,8306221127835700,40953555049716387850,
     0,94671599352926177333306,253407160996738162,91556082094090,
     154395538341503068,26190893216937545738,20262711409516588,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_288 : Block 7 30 288 320 :=
   checked_packed [
@@ -2459,7 +2261,6 @@ theorem block_7_288 : Block 7 30 288 320 :=
     0,10561136738963470,10561136738967596,9326160299167778,
     168385449415418004,28725434644728647690,10128602439756,0,
     10128602448008,22359042367919493130,5173283921988,1092563839857947840534]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_320 : Block 7 30 320 352 :=
   checked_packed [
@@ -2471,7 +2272,6 @@ theorem block_7_320 : Block 7 30 320 352 :=
     37574158829689512028,39286971160753868810,197647143018548,0,
     309711502187705446,874554862196309889034,1191760273350700,11643170198654986,
     175380482261786676,11643170198655046,0,11968271104348186]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_352 : Block 7 30 352 384 :=
   checked_packed [
@@ -2483,7 +2283,6 @@ theorem block_7_352 : Block 7 30 352 384 :=
     13446169418023048,1726247971343260717066,26461637707833388,11241654375682098,
     2414998752080998,55158548196082323466,0,26336304857878538,
     84859165299647952467058,208914855497750,208914855501876,791063840165990410]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_384 : Block 7 30 384 416 :=
   checked_packed [
@@ -2495,7 +2294,6 @@ theorem block_7_384 : Block 7 30 384 416 :=
     304959491375068361842,3918904627056909226034,0,320378438890295306,
     2706129262330356184166,37574158984308330530,28941208227160132,12225808282161162,
     370707871811253362,0,3153461724838874849324,13324058103842]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_416 : Block 7 30 416 448 :=
   checked_packed [
@@ -2507,7 +2305,6 @@ theorem block_7_416 : Block 7 30 416 448 :=
     3573482295505466470,122368199118420971530,36850191927615556,791064716339318794,
     47703179745879400516,0,109429588500524,38452756565987338,
     234345315262681231401036,34086704987135545354,958015922667266100,351321376155504650]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_448 : Block 7 30 448 480 :=
   checked_packed [
@@ -2519,7 +2316,6 @@ theorem block_7_448 : Block 7 30 448 480 :=
     50509197191638163580,0,11965382792736850113999986,7492566257714,
     1906556539058009190,48892899252559155222,48892899252559159348,38454431603232778,
     0,308975600049827965046794,36850475395457076,33900349265809434]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_480 : Block 7 30 480 512 :=
   checked_packed [
@@ -2531,13 +2327,10 @@ theorem block_7_480 : Block 7 30 480 512 :=
     1800992732135584440396,29753398018445334,29753398018449460,378896760291987466,
     0,34738575148847118,34738575148851244,7281929409794058,
     123358136038863974,92936418170700304394,16253225803844,0]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_7_512 : Block 7 30 512 544 :=
   checked_packed [
@@ -2549,7 +2342,6 @@ theorem block_7_512 : Block 7 30 512 544 :=
     0,15959999377900820238346,37633285731393628,118843492659156226082,
     37633285731401880,54444449339384270858,1104092532851089476,0,
     71064529009655960,784456981942310,784456981946436,295958648478333145098]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_544 : Block 7 30 544 576 :=
   checked_packed [
@@ -2561,7 +2353,6 @@ theorem block_7_544 : Block 7 30 544 576 :=
     36267773411480,13054779628097376266,822981496414260,0,
     214783237688777920118535282,37673248992792590,37673248992796716,601655764091670538,
     378717438851119086313524,38983912889782294,0,39541775454441522]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_576 : Block 7 30 576 608 :=
   checked_packed [
@@ -2573,7 +2364,6 @@ theorem block_7_576 : Block 7 30 576 608 :=
     394495759192995372474412,166865230185352925194,39464422153920564,85015683372421154,
     13179825431190192264,1733750071055730801119242,0,635076107212689418,
     53934852270726714906129510,83480281419354134,83480281419358260,1229139944452134669389834]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_608 : Block 7 30 608 640 :=
   checked_packed [
@@ -2585,7 +2375,6 @@ theorem block_7_608 : Block 7 30 608 640 :=
     4233831783949053993012,17497282731076134899722,0,3902018385046671370,
     42724875508400264,4156724805334502215690,10346572030028,44318754179387402,
     68748310589070123076,0,1334468787888493436972,42668505606131746]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_640 : Block 7 30 640 672 :=
   checked_packed [
@@ -2597,7 +2386,6 @@ theorem block_7_640 : Block 7 30 640 672 :=
     38843155028996273254,75062859850831630370,6252289115299988,1582129269138526218,
     75062859850831634556,0,39359178275299372,885520515207178,
     8431346458550423527500,1926378642123526321999882,39983774296973364,43302929829922]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_672 : Block 7 30 672 704 :=
   checked_packed [
@@ -2609,7 +2397,6 @@ theorem block_7_672 : Block 7 30 672 704 :=
     131472566211589234,0,1313673777116094508,46214430605709362,
     11098484121705520313518,1311099936722759293341706,44926427471948,96638734740492298,
     0,46465052819066902,46465052819071028,38199168074495561738]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_704 : Block 7 30 704 736 :=
   checked_packed [
@@ -2621,7 +2408,6 @@ theorem block_7_704 : Block 7 30 704 736 :=
     102010147408199816,49295591355715598,49295591355719724,229463174742427045898,
     0,784525701419054,784525701423180,101027332323545098,
     4916655668232714199132,137715879303400394762,43341140434362436,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_736 : Block 7 30 736 768 :=
   checked_packed [
@@ -2633,7 +2419,6 @@ theorem block_7_736 : Block 7 30 736 768 :=
     0,50595356437647398,50595356437651524,11087275668541474,
     5485693035750634598,277121202230963212298,822998676283436,0,
     75148318137970073644,177831598864021327882,49255754506308,222835771648983961610]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_768 : Block 7 30 768 800 :=
   checked_packed [
@@ -2645,7 +2430,6 @@ theorem block_7_768 : Block 7 30 768 800 :=
     87307881940474929244,12267458610324547047434,47086344534499396,0,
     6370731681769832063020,109119919392039112714,46798417308950604,109804527489650698,
     10012101377955050037300,109804527489650758,0,51420418019362]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_800 : Block 7 30 800 832 :=
   checked_packed [
@@ -2657,7 +2441,6 @@ theorem block_7_800 : Block 7 30 800 832 :=
     746856535532650361719370866,55384228329689126,55384228329693252,113625527830450210,
     33639003845531622008019760314,53043915657262,0,885533400109066,
     64259905667955597561050214,1516271528518331182092298,26648120401988,1582130583398518794]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_832 : Block 7 30 832 864 :=
   checked_packed [
@@ -2669,7 +2452,6 @@ theorem block_7_832 : Block 7 30 832 864 :=
     50637629653270664,1270775860432918,0,6811813941298,
     2931044876083023671473254,116944936389054478,116944936389058604,52965296440348682,
     185201280964859273340,0,890903451410500,27713272287266]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_864 : Block 7 30 864 896 :=
   checked_packed [
@@ -2681,7 +2463,6 @@ theorem block_7_864 : Block 7 30 864 896 :=
     2802108885282497163703398,32238475431095841067058,3493481088660133512224860,16903514011625964179466,
     6346621900662817955908,0,52966413131849772,135511742854729738,
     3453149528200,4156724837804454973450,3111502323639287415369419989044,7804030893978292234]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_896 : Block 7 30 896 928 :=
   checked_packed [
@@ -2693,7 +2474,6 @@ theorem block_7_896 : Block 7 30 896 928 :=
     5326350052610260607044,0,241680421216067652,1414547858568253450,
     5326350052610260607164,61196896039044386838,61196896039044390964,135515092929220618,
     0,3186787742879094690287626,44945357921302518711650890866,261571597769052786698]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_928 : Block 7 30 928 960 :=
   checked_packed [
@@ -2705,7 +2485,6 @@ theorem block_7_928 : Block 7 30 928 960 :=
     63621467186675848,112044627812421654,112044627812425780,269106029474305019914,
     0,1395845308092430,1395845308096556,135518443003711498,
     6812881057323431026,175735642134360887306,131613120912171060,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_960 : Block 7 30 960 992 :=
   checked_packed [
@@ -2717,7 +2496,6 @@ theorem block_7_960 : Block 7 30 960 992 :=
     0,134821976878354470,134821976878358596,7804032646324949002,
     610594070309752733788345233261164313314342002,358229110673092120586,129241951743516716,0,
     213261814138115465260,260629679487062038,260629679487066164,7773886615586]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_992 : Block 7 30 992 1024 :=
   checked_packed [
@@ -2729,13 +2507,10 @@ theorem block_7_992 : Block 7 30 992 1024 :=
     108888898770812543068,218873920772766699530,132828764831752244,0,
     16630518226391938162,4035720510322648700424202,32506455793740,281263573315883018,
     38408374718477091395032638920816177399006262863532934699451790603072614,65490730881062,0,47175618603681583114]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_7_1024 : Block 7 30 1024 1056 :=
   checked_packed [
@@ -2747,7 +2522,6 @@ theorem block_7_1024 : Block 7 30 1024 1056 :=
     93506037596651795558,172349096458194966,172349096458199092,295202028493801000970,
     23149950496748058189876,2037140362255228687355914,0,290047468630970378,
     24564689904347528574054,108888898809467244578,2522011771347012,1582132335745175562]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_1056 : Block 7 30 1056 1088 :=
   checked_packed [
@@ -2759,7 +2533,6 @@ theorem block_7_1056 : Block 7 30 1056 1088 :=
     8535680246882517128,19791234467458421570408458,0,726855028052018,
     110531453043980528149862560954,7718775336595177345058,69278892040268,26301427575951370,
     23921584058364139151428,0,441389934255628361772,306412172068717072394]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_7_1088 : Block 7 30 1088 1105 :=
   checked_packed [
@@ -2768,13 +2541,10 @@ theorem block_7_1088 : Block 7 30 1088 1105 :=
     73652796311929369738,5115514070991109972037642,143589204096458828,0,
     2300983022406531576504364,2128243003785324661837834,2866146932459361542220,1629070282922659890,
     2866146932459361550472]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_11_0 : Block 11 210 0 32 :=
   checked_packed [
@@ -2786,7 +2556,6 @@ theorem block_11_0 : Block 11 210 0 32 :=
     50168569282712,2696147059609610,0,2440159492575246,
     2814596284956824,307254171634809966606,112213801050164,2916068376973326,
     1356323673355366,6528882970634,161287963156524,1000057379423768285194]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_32 : Block 11 210 32 64 :=
   checked_packed [
@@ -2798,7 +2567,6 @@ theorem block_11_32 : Block 11 210 32 64 :=
     24876139860213944,26016742513840138,1520414236748,0,
     351939758080930954,1465060117996113930,43143051809405603427430,3153461724838874845198,
     36850050193703048,3405904875530,13856634052700,109429588496398]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_64 : Block 11 210 64 96 :=
   checked_packed [
@@ -2810,7 +2578,6 @@ theorem block_11_64 : Block 11 210 64 96 :=
     4887668605160,394495759192995372470286,40847528123441220,2596355370809632493578,
     0,28160922142208167950,697929228623924,177989487952085913610,
     4671040680401843314,363442812751882,205484876906902666,39359178275295246]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_96 : Block 11 210 96 128 :=
   checked_packed [
@@ -2822,7 +2589,6 @@ theorem block_11_96 : Block 11 210 96 128 :=
     213256533809578136,448903803572250,53043915661388,49749808373567502,
     4319655383960391791934,0,1270775860437044,890903451406374,
     6958931997628576870,56290910933002,116675501682073644,15649001272998675615754]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_128 : Block 11 210 128 160 :=
   checked_packed [
@@ -2834,7 +2600,6 @@ theorem block_11_128 : Block 11 210 128 160 :=
     81634089978836106,143688993232392202,138541077106794588,144755581922578494,
     1738760715891972093346067570,7804034398671605770,0,441389934255628357646,
     179530510628000777967695218881758,726859323019274,311776350144831532,131280755539054606]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_160 : Block 11 210 160 192 :=
   checked_packed [
@@ -2846,7 +2611,6 @@ theorem block_11_160 : Block 11 210 160 192 :=
     172354121569943688,172586839943680010,82276536819788,32107205055470643449866,
     2680464780276105491594,7651770638078857351008270,1645990645866548,0,
     804214217389170,878408854671370,374114330112696396,157511838802645006]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_192 : Block 11 210 192 224 :=
   checked_packed [
@@ -2858,7 +2622,6 @@ theorem block_11_192 : Block 11 210 192 224 :=
     413016138264363144,21182509908305645578,1645999235801132,37816732390222968771317770,
     3083209060405769588,162352346927418314762,3266673201127572,295223597875123591017664522,
     0,3514870771224586,4351359333840908722244,183742922066235406]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_224 : Block 11 210 224 256 :=
   checked_packed [
@@ -2870,7 +2633,6 @@ theorem block_11_224 : Block 11 210 224 256 :=
     266552826527748207754,3813666657186057195360270,3549804424601676,215695980786911923899732006,
     3098275969576744122,473933901396447266,474232614224404532,4012433231067808802973683722,
     503234268147761304,0,6906303225948,420215746845478926]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_256 : Block 11 210 256 288 :=
   checked_packed [
@@ -2882,7 +2644,6 @@ theorem block_11_256 : Block 11 210 256 288 :=
     502699322454851720,139601881725796456861710,61071264861252498546,62912049595466207530586122,
     12687844730097120574,1106075325776214888458,6184214152093748,15547777421350,
     455271201195966616,52063003536789514,0,78296751390934081474570]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_288 : Block 11 210 288 320 :=
   checked_packed [
@@ -2894,7 +2655,6 @@ theorem block_11_288 : Block 11 210 288 320 :=
     0,931619175760348057614,2290826692488339500,755976777264644755470,
     1158892119581390271573231940854,2324614524733466087434,582047518251032628,52602863477592134,
     64260755670305879178,742934848737290,608261037111648428,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_320 : Block 11 210 320 352 :=
   checked_packed [
@@ -2906,7 +2666,6 @@ theorem block_11_320 : Block 11 210 320 352 :=
     1094267262736141399142,0,5540484722204748,9976139594560013921685514,
     918903693752880084214,6343796855081927398395918,638062438104703044,648481725432729622,
     6184224889520280,20614058692201943050,645353230989008972,7364712567783004036927498]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_352 : Block 11 210 352 384 :=
   checked_packed [
@@ -2918,7 +2677,6 @@ theorem block_11_352 : Block 11 210 352 384 :=
     688620772867981560,16480798509537169418,0,194903432431928952754186,
     151359446606141207654,10993585867803144612745230,1463145004091318324,78296751546789854711818,
     360167102659191387250,2896359510249482,344750578212956,630198415933837326]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_384 : Block 11 210 384 416 :=
   checked_packed [
@@ -2930,7 +2688,6 @@ theorem block_11_384 : Block 11 210 384 416 :=
     743778934927147192,150127632226391439708210,3138126977441868,0,
     41252166623446464124,641343289263741493841930,1609947944985829444,535448961060032221286414,
     27163691690218647217300845742,1581270797719179274,6533343722086492,682694083205926926]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_416 : Block 11 210 416 448 :=
   checked_packed [
@@ -2942,7 +2699,6 @@ theorem block_11_416 : Block 11 210 416 448 :=
     812620944395747480,810629867350528010,57327462387873226796,17447507833481524661981194,
     0,4741067171746725481272920936397410314,1608858185215516724,48276451063578151675236366,
     317464594211140616398330410098,401478506254346,153007098593026140,3105170501572017539518474]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_448 : Block 11 210 448 480 :=
   checked_packed [
@@ -2954,7 +2710,6 @@ theorem block_11_448 : Block 11 210 448 480 :=
     421115096744168,6940774749194686490,808872385051272318539538484,18714211257686716313614946314,
     39025244007066121380312202,0,1723743406422761588,64951613454086044383186958,
     1664731638487852502042617757840486,1825327950627606538,1738104059073667196,787685417750106126]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_480 : Block 11 210 480 512 :=
   checked_packed [
@@ -2966,13 +2721,10 @@ theorem block_11_480 : Block 11 210 480 512 :=
     921423464475148424,157735521960018841610,2195126020745469996,305076330259189427444125710,
     132451050094527005000,18230231148414365601802,0,80653297374567360458919986,
     955016637237726032998,5792391533432842,229492983341148,417963919088620968873994]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_11_512 : Block 11 210 512 544 :=
   checked_packed [
@@ -2984,7 +2736,6 @@ theorem block_11_512 : Block 11 210 512 544 :=
     17579761048962934694229094,1939153196186341402,978473003966799916,225048287854951167407689738,
     11443877247297989394568,1953513848837247010,23482796500590740,0,
     8022640811851960,418139846612094986,49717333361497743484,1966838112189419566]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_544 : Block 11 210 544 576 :=
   checked_packed [
@@ -2996,7 +2747,6 @@ theorem block_11_544 : Block 11 210 544 576 :=
     1138624941684879010051174,92650058950772546743570446,2150187224950382636,778280747517262723813446,
     228382138286966060206,1663370062886699484284194826,2195129370819960948,49425331302124626536805961738,
     0,257633609060362,4583112872447451180,5943175873103392673806]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_576 : Block 11 210 576 608 :=
   checked_packed [
@@ -3008,7 +2758,6 @@ theorem block_11_576 : Block 11 210 576 608 :=
     66125312311528,4133044808784286317916721166,12714349189521148485684,114383180639250522231017482,
     6012863078883367463016860775796,2112412470137845714994,2359187481473065012,32455707134233619147526154,
     4465856971160961176,0,2231320457473171580,2723868964030517294]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_608 : Block 11 210 608 640 :=
   checked_packed [
@@ -3020,7 +2769,6 @@ theorem block_11_608 : Block 11 210 608 640 :=
     2369852724935147656,1569958416159195795466,41169673998077070942324,192217030594862873822766305290,
     323077770984661069686912186,373410880357851073613838,2422159601660818633830,679588500124127675289650,
     232278715639680247776763982950,230333371962626058,0,290142216523822]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_640 : Block 11 210 640 672 :=
   checked_packed [
@@ -3032,7 +2780,6 @@ theorem block_11_640 : Block 11 210 640 672 :=
     0,2503093887833214986,2671588696616083500,772482824756671811598,
     28146444639489138639032,2517478179984117810,5245297582594334772,1875067728384245528268814,
     5238306835991117960,5116948074048000010,18813613890887762321484,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_672 : Block 11 210 672 704 :=
   checked_packed [
@@ -3044,7 +2791,6 @@ theorem block_11_672 : Block 11 210 672 704 :=
     2513579302222577800,0,2554624979673030700,3746252314343347211735078,
     3746252314343347211747576,5489236606722248738,5404385924312211508,4043192675288530963862588289394380115978,
     2542300607524389016,11562560910266378,175222234127026626612,26338758020630358998695022602]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_704 : Block 11 210 704 736 :=
   checked_packed [
@@ -3056,7 +2802,6 @@ theorem block_11_704 : Block 11 210 704 736 :=
     9327990550148178523238,120859189744320385034,0,231171876260352358615093258,
     8783021345646013194305263986816114,973091082019880422084618,730179422609583468510384764018,563180936172988972780228618,
     2725350819686793352,2650634289107963914,143938032941151270477876,8163747824828988526606]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_736 : Block 11 210 736 768 :=
   checked_packed [
@@ -3068,7 +2813,6 @@ theorem block_11_736 : Block 11 210 736 768 :=
     5776031727075999896,1352325767993249406914610,12503789034545228,0,
     4882122000410154644654,479155246817294468901769226,5895631914122879092,2824287900684783638,
     689501160620216,5792752310685706,4966204923176820780,1224536306839719982]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_768 : Block 11 210 768 800 :=
   checked_packed [
@@ -3080,7 +2824,6 @@ theorem block_11_768 : Block 11 210 768 800 :=
     6016682318083670264,22349348588395836739594,354581595676880104600750,43581548027358799846543724554,
     0,1326318512901853068398602,6057812373522096244,252747917540002726179508234,
     115726789945659867807880,6093549007806664714,2971593664272277580,159683644813020762126]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_800 : Block 11 210 800 832 :=
   checked_packed [
@@ -3092,7 +2835,6 @@ theorem block_11_800 : Block 11 210 800 832 :=
     6342219177587130504,6214957869469536266,53387619539957189713972,1948177249348126848487157260702473191287897275985786048582,
     26299594658400974010,0,146892077268761321660,315587335105328744524419082,
     3094407968620298392,187621347168266,5331051489723374646458,1141453427048299457511690250]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_832 : Block 11 210 832 864 :=
   checked_packed [
@@ -3104,7 +2846,6 @@ theorem block_11_832 : Block 11 210 832 864 :=
     7575335393495629960,3136573119632773146,6205696398621417516,37373847543256071540750,
     5499400048215832147082,51194419213100157767690,0,967126635476675770990989322,
     2707446475006714852466,14059558796267530,6476403655292493916,12043342863773158539792394]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_864 : Block 11 210 864 896 :=
   checked_packed [
@@ -3116,7 +2857,6 @@ theorem block_11_864 : Block 11 210 864 896 :=
     3227721950675615880,70373912183092285450,3988311062922743788682,3212722533308567614,
     58426823089401572114616,299241179768539081347082,113988190392656880214092,0,
     2812163981402676671662,6809943203207188490,138139477167537620263036,222981951600174567446]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_896 : Block 11 210 896 928 :=
   checked_packed [
@@ -3128,7 +2868,6 @@ theorem block_11_896 : Block 11 210 896 928 :=
     44151839670681832,3414830784526159882,7392482326640336940,3399548467327012910,
     5910918746752950482034,201944296336541093962,6952361553052049460,192315967778613891142,
     0,7070149941565329418,3447663163804229676,13170077393278122732818446]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_928 : Block 11 210 928 960 :=
   checked_packed [
@@ -3140,7 +2879,6 @@ theorem block_11_928 : Block 11 210 928 960 :=
     3504141297625612472,31682946557696075108362,7163014237038583852,28068586805209862206,
     6116678096021509649510,525817879148300865570,7209945986779586612,1219911727932728674357258,
     6898936112601907448,0,3575675203214123132,713986856294813710]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_960 : Block 11 210 960 992 :=
   checked_packed [
@@ -3152,7 +2890,6 @@ theorem block_11_960 : Block 11 210 960 992 :=
     4769815758694867072463986,80930358352196669450,15452384943195299884,8703384546848614125582,
     9609910610537133922858242,7426330092021747746,3621529902932566132,1866903439683259593658378,
     3605369147883536536,30929307719176202,0,243813569021470963214061666]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_992 : Block 11 210 992 1024 :=
   checked_packed [
@@ -3164,13 +2901,10 @@ theorem block_11_992 : Block 11 210 992 1024 :=
     0,7636982776008282138,3262845215927938942930788404,2449364758459747412217870,
     3988311239944115860594,1282686585833364834488330,775520395002091917025348,388627197175189697032359986,
     458985970876600,1573674742718664714,182680346838865813580,0]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_11_1024 : Block 11 210 1024 1056 :=
   checked_packed [
@@ -3182,7 +2916,6 @@ theorem block_11_1024 : Block 11 210 1024 1056 :=
     8898000641364869256,0,7894620749992829004,1103632336888538186681159694,
     135392643835489530426470,1718699011747016840581190,8022103909814247492,23709172797982476603406,
     279819371302419799433822614630,215663992677960536503409097538917233221355410821130,323785405310013616605134481749193830,1379988561732939952618697920522]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1056 : Block 11 210 1056 1088 :=
   checked_packed [
@@ -3194,7 +2927,6 @@ theorem block_11_1056 : Block 11 210 1056 1088 :=
     5800016424936169436886190,241718338533313220618,0,47123493731644609662990,
     453108694868270649110563927394,5467892861936412137623562,3948684781708910644,4159209364072569235312654,
     3988311332303092593802,977504487608330,7836858837024907356,2968358965474056187416646]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1088 : Block 11 210 1088 1120 :=
   checked_packed [
@@ -3206,7 +2938,6 @@ theorem block_11_1088 : Block 11 210 1088 1120 :=
     25492123495377661867110,13304182756034374258397194,8333528684946268236,0,
     1747058989841814703277346725573818,320907437229542247902482446,270741669657438068780,331978226629077403455983626,
     8101597355096162456,228753425759570858080834039292065323442478224773130,18972291379849653570819334196,1235727595795233490872569866]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1120 : Block 11 210 1120 1152 :=
   checked_packed [
@@ -3218,7 +2949,6 @@ theorem block_11_1120 : Block 11 210 1120 1152 :=
     42710607023063272,8631709441210716170,8528076920636579884,16668399977038018000883552306,
     0,1884495460615989314004717582,238821510654703182036,255206861540459226526126094,
     288814068913072181887112,1527473951314284554,8724504363432681564,17352664353508153177935886]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1152 : Block 11 210 1152 1184 :=
   checked_packed [
@@ -3230,7 +2960,6 @@ theorem block_11_1152 : Block 11 210 1152 1184 :=
     8265181024452773688542,383835962909700826796658702,27768020299509224276243594,17331347693932359294138716170,
     2456701361926457178207550,0,8794546312407162932,318497300509640135502991406,
     697725700777381863373157478,17038161565716490,8900898879927492796,853746163161464049726]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1184 : Block 11 210 1184 1216 :=
   checked_packed [
@@ -3242,7 +2971,6 @@ theorem block_11_1184 : Block 11 210 1184 1216 :=
     8494769145849145472102,10497616792877710497026098,18363716935893393452,6986969375340008065697058826,
     19047120404475034798288552088,144343458238674950426634,0,1482794101876145151302176782,
     9252095819409015016,23125042367827978,25007516869992540,4140249404786801119246]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1216 : Block 11 210 1216 1248 :=
   checked_packed [
@@ -3254,7 +2982,6 @@ theorem block_11_1216 : Block 11 210 1216 1248 :=
     13301898483985650040968,7610010502881704153098,8996016146129887308,12611086729318093557774,
     11222207457734403373692052364604530,2968196737536248053239822,9119484553193332788,0,
     18931621563587379352,103590926843289538570,9280581055457271900,107306861296767169728526]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1248 : Block 11 210 1248 1280 :=
   checked_packed [
@@ -3266,7 +2993,6 @@ theorem block_11_1248 : Block 11 210 1248 1280 :=
     2649354304122206266864742,2125713141687400023428435982,9221902465740316716,299089334584274169219948474273802,
     25428698390543082733720,4272411578262529771430744074,9250628237808115764,28753666436655109640206,
     0,603826363767870984202,9449396244641226796,11886351867656385073166]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1280 : Block 11 210 1280 1312 :=
   checked_packed [
@@ -3278,7 +3004,6 @@ theorem block_11_1280 : Block 11 210 1280 1312 :=
     2723463773996878574258844881400970,9840085227081306122,2696867687272191562364018,56873139920033147785230,
     4487802296847053108338,285648259440264240697354,307388686759984101335092,91790009805486070580645902,
     10192036851640975512,0,9509160186418307196,4527345704387502673966]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1312 : Block 11 210 1312 1344 :=
   checked_packed [
@@ -3290,7 +3015,6 @@ theorem block_11_1312 : Block 11 210 1312 1344 :=
     19983292948933525736,772970594723818785057357989919975649841166,2409515303575628,20635754202759434302,
     15646948960591950986,2814894542918152397787150,22644311703473383844398243916,11550959478178320422,
     10106417603086925976,12438096436006922,0,769187285935023290643910706]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1344 : Block 11 210 1344 1376 :=
   checked_packed [
@@ -3302,7 +3026,6 @@ theorem block_11_1344 : Block 11 210 1344 1376 :=
     0,460885035398241206560362510,9958557614772068524,2756623090742602128743731210,
     11042640655626456373993293146502258,9940046767435288610,307388686831452357140596,4500924651947993886581854222,
     20585710147111764152,10272588998979358730,26297326200734450937604612140,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1376 : Block 11 210 1376 1408 :=
   checked_packed [
@@ -3314,7 +3037,6 @@ theorem block_11_1376 : Block 11 210 1376 1408 :=
     32017717696812359365734,0,2732828253922065915996,2381267692270052938159755274,
     6956560504629687062901862,1382810815646492861745074190,22039462210739118196,29470449335001863426150450,
     49093284907204984,21407599983526416394,21174035247011995772,48436481994682103937672155146]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1408 : Block 11 210 1408 1440 :=
   checked_packed [
@@ -3326,7 +3048,6 @@ theorem block_11_1408 : Block 11 210 1408 1440 :=
     10477551150604238984,562125116161036128266,0,3942266551433670062369673226,
     31413921951140163481002587238,213253063892550272684090,10599992213435850820,35864823185282315073489997834,
     26874725562010583224,2193881497331568650,76554994366582540027830324,2575714805323511585979764746]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1440 : Block 11 210 1440 1472 :=
   checked_packed [
@@ -3338,7 +3059,6 @@ theorem block_11_1440 : Block 11 210 1440 1472 :=
     10865392627709132936,245800789657804982980618,10954656470620184620,0,
     1375791765756106068367258978,11077231864996433970,107479069921756022060146,26821013428654944817222,
     5533587528262577304678,23125763922333706,10713950278039642300,319367283772810596366]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1472 : Block 11 210 1472 1504 :=
   checked_packed [
@@ -3350,7 +3070,6 @@ theorem block_11_1472 : Block 11 210 1472 1504 :=
     1606240359384726659678360,128678998525458430038066,4845404539194449996,419940292344344861541820010546,
     0,34200838547436976402862090,10919966458930798708,2434987744075466743727788046,
     9401836101695537208636530,11133464225085657098,10831987474008383580,26863675086534667527390989635233014353930]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1504 : Block 11 210 1504 1536 :=
   checked_packed [
@@ -3362,13 +3081,10 @@ theorem block_11_1504 : Block 11 210 1504 1536 :=
     11060351878079463560,4440249118500023263301738,11125982639821955116,69060431151664975581198,
     3148306063151392981267642,0,11015539256343928980,4217308402195380423272435722,
     9462206185787662425666662,23353231301169647626,31551585313070845534260,199506804662451432335215693874]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_11_1536 : Block 11 210 1536 1568 :=
   checked_packed [
@@ -3380,7 +3096,6 @@ theorem block_11_1536 : Block 11 210 1536 1568 :=
     49629809576664222413938,85855934985741189255178,23932905970521350220,64276436359785750728718,
     401234819069742797570200,2035816354230517225733754890,0,2821316767911974,
     284165816030740968951633695224934,11287993428954058762,23497393271639908444,4323034970389873692686]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1568 : Block 11 210 1568 1600 :=
   checked_packed [
@@ -3392,7 +3107,6 @@ theorem block_11_1568 : Block 11 210 1568 1600 :=
     46965772857131240,105979197960008002179082,718822902341708,9072213119937239834750886088714,
     49629809777874850297054,88312864599097487659058,20526801862538177819786,0,
     11706278072071241880,2882648900898826,72667582699075752242795930076591206,97806040011116590]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1600 : Block 11 210 1600 1632 :=
   checked_packed [
@@ -3404,7 +3118,6 @@ theorem block_11_1600 : Block 11 210 1600 1632 :=
     366721483423976,84533467580687664025610,11900287585987076140,14040681385942528823310,
     123542149305768635362519411602534,2591026903273452434255515658,24515114788957724724,80392013505105958,
     0,1065475700935874767522631694,3747668916701314601202802,2259270067658491647802478602]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1632 : Block 11 210 1632 1664 :=
   checked_packed [
@@ -3416,7 +3129,6 @@ theorem block_11_1632 : Block 11 210 1632 1664 :=
     331146786293549959660130608422555844883678,170199224318936699941949454,25548705445124776108,234737573334630872911886,
     502150873427183861441246346,4114966972787089892970510,535344993274486981664820,384632020156008108102,
     12346353677584318600,0,12245865998367858780,33273223307071534]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1664 : Block 11 210 1664 1696 :=
   checked_packed [
@@ -3428,7 +3140,6 @@ theorem block_11_1664 : Block 11 210 1664 1696 :=
     13274416283092057669093838117151482852574,3509064319557213760786482,85182457678881318124920876,1628648329984776081454,
     51469710025307322,4991378387349331142250510,108898133252275049757353110212190260,315248487672106043473368453130,
     12266493691740307640,12617509209789960202,0,27264244908788143333571513290762]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1696 : Block 11 210 1696 1728 :=
   checked_packed [
@@ -3440,7 +3151,6 @@ theorem block_11_1696 : Block 11 210 1696 1728 :=
     0,26531295693597839386,12791587188965908652,2880452738741012352668274702,
     38293364832888435814,104066309367101997726044170,984488296441460304126068,118420694265434772206129908813838,
     26121399568017932440,2547571819544580106,12838873382896279628,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1728 : Block 11 210 1728 1760 :=
   checked_packed [
@@ -3452,7 +3162,6 @@ theorem block_11_1728 : Block 11 210 1728 1760 :=
     279781786434051953237166930545095794,0,112723594607916139672281878768918700,20773232267520646890655758,
     9717523776950164864682648536436717042,185219264170349453251711002,55141735859295887412,12970917240042950678,
     25315956401283023032,4265440321862747100953972786,31238654968378765090892,7756777448215218936683020947466]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1760 : Block 11 210 1760 1792 :=
   checked_packed [
@@ -3464,7 +3173,6 @@ theorem block_11_1760 : Block 11 210 1760 1792 :=
     882653220888178027675800,104887565385673318862858,0,19952092863041689580736582,
     301064635212063746048136,13483485465206067234,22497283315357779506278,3365205948739688291851309066,
     10577593960587501850604682,27244493936456110090,1727305806301116768300,46374110691895912783941646]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1792 : Block 11 210 1792 1824 :=
   checked_packed [
@@ -3476,7 +3184,6 @@ theorem block_11_1792 : Block 11 210 1792 1824 :=
     26114090929812947240,13642071673298603948342513714,27212299327072378956,0,
     47729561685762067152111031825582,19773452674062033763700786,154052626239987860,4448382389137299376263139342,
     53348437856370872,5581290319997046794,27490359680228663388,723582190729851581542]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1824 : Block 11 210 1824 1856 :=
   checked_packed [
@@ -3488,7 +3195,6 @@ theorem block_11_1824 : Block 11 210 1824 1856 :=
     6826186621630779698222744332815840370,13725408852457820170,3329497298378828,25382249281214610281405528150026,
     0,159316838849796007530506,13753371243615100980,915117122331309663132671088267274,
     271423658563579055810996614258,417848774103050,13791078146499420204,252657343123163768164366]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1856 : Block 11 210 1856 1888 :=
   checked_packed [
@@ -3500,7 +3206,6 @@ theorem block_11_1856 : Block 11 210 1856 1888 :=
     13666848870812893320,331860058777409556490,13919785650904637516,3949842279649505921231491086,
     278191180287320063603868972350,0,28170662478656577588,3143165902802406471131729934,
     15303531955760675541759078,1564339867537457025050,28222624232370085980,1427973714472865806]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1888 : Block 11 210 1888 1920 :=
   checked_packed [
@@ -3512,7 +3217,6 @@ theorem block_11_1888 : Block 11 210 1888 1920 :=
     14185093910749004024,227752891676408078667826,28398668428091468,14121513208837574702,
     48632709168452377523302,245044365919502576128010,0,10769951551167279587752153102,
     5278382264256618411881225178354562162,829779676837711882,56686724272627804,329586604901555593285646]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1920 : Block 11 210 1920 1952 :=
   checked_packed [
@@ -3524,7 +3228,6 @@ theorem block_11_1920 : Block 11 210 1920 1952 :=
     394457348162608497248226917009485056717938,29245777311359307802,29058753347270484044,1112440241897688209555460106,
     1812731593459352121573914026,1312350615002383078203068430,61159890076500500596,0,
     665478406959062335720,5204863862561996047126542,164678696007826885582900,103617452133581213427839635820554]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1952 : Block 11 210 1952 1984 :=
   checked_packed [
@@ -3536,7 +3239,6 @@ theorem block_11_1952 : Block 11 210 1952 1984 :=
     907571002735571484241852127640312362086,672741027482265718810,20690862197674701060317332,26735503666451361577308174,
     191343277746175843358555815143431746842,1012908478393324010131689542,61105020327400841332,8018132309680323647508494,
     0,56686861711577098,3016389124971162161389612,11954054647665941748127895566]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_1984 : Block 11 210 1984 2016 :=
   checked_packed [
@@ -3548,7 +3250,6 @@ theorem block_11_1984 : Block 11 210 1984 2016 :=
     14628975263078170856,19773452694462647383363594,26648763012312492684402,25164617541546998054785038,
     9328887070930487717877352973218918,43214260247142018478084460554,32022331093533860044852,728611085691820910021779132426,
     51023965354737230951538,0,32068106832943995953228,30224385317963567150]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2016 : Block 11 210 2016 2048 :=
   checked_packed [
@@ -3560,13 +3261,10 @@ theorem block_11_2016 : Block 11 210 2016 2048 :=
     3457840130675912227176584,175471336475355821117490,30870465166289412140,13051463107939610015991599126,
     1443005970218462373565536946631782,344383263636395609034778,2908600481028158179865490633842,20466430430002333528100878,
     45498904334355674214,123237743961575434,0,68422399903192649306126]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_11_2048 : Block 11 210 2048 2080 :=
   checked_packed [
@@ -3578,7 +3276,6 @@ theorem block_11_2048 : Block 11 210 2048 2080 :=
     0,1778767446052457994575130136646,31181048343250870316,4898729534006867999592462,
     222989887819646171624562,15403644738418511906,15108962137050980404,14146011511338074944573454,
     2194942503129380510320571566,15724393579252027402,115949859473661138984530616396,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2080 : Block 11 210 2080 2112 :=
   checked_packed [
@@ -3590,7 +3287,6 @@ theorem block_11_2080 : Block 11 210 2080 2112 :=
     31602227524011049096,0,1893917364592716,1564339890214884347950,
     14479916356676907440690705510,29927956824080847810334730,33320199597930324084,15264431441883172902,
     1338751813777770254845229538489530,3802630895702026,26850106647568430675082,875292209962354312076722498965514]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2112 : Block 11 210 2112 2144 :=
   checked_packed [
@@ -3602,7 +3298,6 @@ theorem block_11_2112 : Block 11 210 2112 2144 :=
     18786456941709243506,563687244493353419542538,0,7638326690602847937234997258,
     179868075744571359312392254836,296114024841241782390794,4076626923979370668148,5933650631082134361935450122,
     25287995264111969294103726,6557518931630755850,26962694062223353387687988,309214457552723714773006]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2144 : Block 11 210 2144 2176 :=
   checked_packed [
@@ -3614,7 +3309,6 @@ theorem block_11_2144 : Block 11 210 2144 2176 :=
     9909951682346869663108969610,159010639101754850923807510598,16091258694586605612,0,
     3158542064173948459075952981214,123536075769439588454410,31821831619922108468,1462888156861569983292124921073674,
     31286448124621504696,15746339698735321098,68316614010473554044,45232176965098269095276917374849034]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2176 : Block 11 210 2176 2208 :=
   checked_packed [
@@ -3626,7 +3320,6 @@ theorem block_11_2176 : Block 11 210 2176 2208 :=
     48696415176907921619431718219953254,222741931452264731381770,55735936399368951706738,16248372423882182670,
     0,1206661610571015721284800526,130090012699578663360786341956,1910731423777789391201636366,
     4331210760219954890781242482,1966899380127417357557567502,7597262525064507627151404,31815051847883821102]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2208 : Block 11 210 2208 2240 :=
   checked_packed [
@@ -3638,7 +3331,6 @@ theorem block_11_2208 : Block 11 210 2208 2240 :=
     33546379604451672200,162846550303707194,20690862201501826158698548,6142601357527352949591773194,
     1594225718390263283663779002,0,1004558486610068,9006553049955983680411275274,
     88304253797417144,46250804146868234,26962694063499061753815188,5102542148393095045058630]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2240 : Block 11 210 2240 2272 :=
   checked_packed [
@@ -3650,7 +3342,6 @@ theorem block_11_2240 : Block 11 210 2240 2272 :=
     70767314527742880396390,7564226001216303247468269582,39639082400357556300,16482403342992019518,
     640449447212340075315352,4679280718588111786646441994,0,45775509001205866041406,
     42220218837421277368,13015305076460305663719433572366,16771370591516106796,169705857259483770079998969384970]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2272 : Block 11 210 2272 2304 :=
   checked_packed [
@@ -3662,7 +3353,6 @@ theorem block_11_2272 : Block 11 210 2272 2304 :=
     527930849870703188945294865522,615931533247542644969482,34269114915606241356,4821130944823802948071985166,
     286149402143056017241190,22146220445594190463635466,72220281610822492212,0,
     396801651658529139740647634022,7038947921672278026,256254924562524,15587112321861011116046]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2304 : Block 11 210 2304 2336 :=
   checked_packed [
@@ -3674,7 +3364,6 @@ theorem block_11_2304 : Block 11 210 2304 2336 :=
     170180267628052712,28537641728106888695818,33525340123305091148,4459773696198051075855487046,
     78337446249233927700035420344,16963107765071384610,59243471805318627865786,105829603392012488161007505418,
     0,26962694064774770119938082,16899670214688383068,23772703716059241254926]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2336 : Block 11 210 2336 2368 :=
   checked_packed [
@@ -3686,7 +3375,6 @@ theorem block_11_2336 : Block 11 210 2336 2368 :=
     1287520506553087049864,2058781669209260691466,4249479293182028,561507410863480057624844393215168522,
     12232895764188156748005127390,3004139854001075462483218442,45939108212226913042702380,58866472779423753826240782154076170,
     33205710358963242829624506,0,35396748163709283225051188,8467292374569023144890208266]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2368 : Block 11 210 2368 2400 :=
   checked_packed [
@@ -3698,7 +3386,6 @@ theorem block_11_2368 : Block 11 210 2368 2400 :=
     36502737039145870311608,927505531016555216371050268856334,774149604237857797306,35055546856818872382,
     2908600481097941983857177801902,412218503970135352545290,36026309096071241780,4164735942570464447041558,
     34913891135862620344,1533417519795146762,0,19841431682552364430708969486]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2400 : Block 11 210 2400 2432 :=
   checked_packed [
@@ -3710,7 +3397,6 @@ theorem block_11_2400 : Block 11 210 2400 2432 :=
     0,1844068115845044244490,36447650198172213292,124150733910390770890119843850,
     52200145969290743562384498,18391630441949834992685066,2318775674856523440196,5931176486134030060258070542,
     76286602027852644504,73959390452266307594,1401647940547469675339852,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2432 : Block 11 210 2432 2464 :=
   checked_packed [
@@ -3722,7 +3408,6 @@ theorem block_11_2432 : Block 11 210 2432 2464 :=
     32629066725186418521190,0,189228219415666764,7660268855937116147758,
     615058825634953532847174758,73093640014044610240045912090,137135234996205047002214,5913094973570202734662,
     2097271367432564392072,396790275613227225098,39639100129982554204,253818840259123486539619766370]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2464 : Block 11 210 2464 2496 :=
   checked_packed [
@@ -3734,7 +3419,6 @@ theorem block_11_2464 : Block 11 210 2464 2496 :=
     75200008726473883784,9768920582349167756578826,0,6371105388831944946487366,
     2841702012690441506452943986,141265811077128725205002,739923754498279652466780,37406664161318932518,
     814190794278726211645971903662,46251164924121098,640449457843243126366260,35488255068378289448968005881866]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2496 : Block 11 210 2496 2528 :=
   checked_packed [
@@ -3746,7 +3430,6 @@ theorem block_11_2496 : Block 11 210 2496 2528 :=
     79051699911433142408,7542023679278806893116526606,1287520506557382008876,0,
     20543977897663775555732024,1495878933948358557611862559559694,42335737454475691958324,503955791095940174057542,
     36995775998956945560,1702931153090899410230972430,23503258692039455314818186,89436201950126188815655997804554]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2528 : Block 11 210 2528 2560 :=
   checked_packed [
@@ -3758,13 +3441,10 @@ theorem block_11_2528 : Block 11 210 2528 2560 :=
     37668653794825617640,77178875394406748186,37383821827384549420,389437282699113717198899495571466,
     0,353691701788582883627018,2274880621620668407876,1440231549156302435204993038,
     2154811854076483209143530610,77851394845584658442,29794841384004429490237218932,174958177552826952821130661950]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_11_2560 : Block 11 210 2560 2592 :=
   checked_packed [
@@ -3776,7 +3456,6 @@ theorem block_11_2560 : Block 11 210 2560 2592 :=
     4227443317451858048370881674,2421915628147851661322,339193579908688623266238046260,7163321644962441235791876106,
     88592644498794670867357817022461030,0,55106458136532350394179660,94552662044733360574478,
     37287974329231884472,7883354816393138084515910,37737475753776259164,444558117416871800082446]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2592 : Block 11 210 2592 2624 :=
   checked_packed [
@@ -3788,7 +3467,6 @@ theorem block_11_2592 : Block 11 210 2592 2624 :=
     36128708789691161881097318,28631958865835617738865774602,82142103428376043564,8660471961536544495552978539778098,
     670113480726131425427608,1710717188889584828430684174,0,115158391851991407039352846,
     144537246755274381866086,92411121926934538,1796749867989606492,1339655675430754964213798]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2624 : Block 11 210 2624 2656 :=
   checked_packed [
@@ -3800,7 +3478,6 @@ theorem block_11_2624 : Block 11 210 2624 2656 :=
     66221626672902371975115890,330279474018294010220554,327107168611276721199064817780,230742771274940021739534,
     254318759054076503277755843947010209026,32501171180750149521458,7660268928504883585188,0,
     24148843942687495176328,7531935551479412573866037298,2908600481150279836850943177842,247497163287704894141632526]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2656 : Block 11 210 2656 2688 :=
   checked_packed [
@@ -3812,7 +3489,6 @@ theorem block_11_2656 : Block 11 210 2656 2688 :=
     254026141105511430688304283800,61701112355499446976385074,104128416554426444,12320676814301774275940422,
     182421742124143104680277166,8818081255336759500541530122,39979380175949275284,14571025965930468587142756962314,
     0,81743399238903009290,44407988229149639007281220,12120437593367491121166]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2688 : Block 11 210 2688 2720 :=
   checked_packed [
@@ -3824,7 +3500,6 @@ theorem block_11_2688 : Block 11 210 2688 2720 :=
     3091521763934695605602890890,906641618041619792007178,84574641570367676492,129181682308424966351097870,
     914023812896405793554760,83795056987067125794,39534302328812216468,9710740900518285956373024778,
     40195976370434621624,0,82684526153883983964,81540568671225647150]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2720 : Block 11 210 2720 2752 :=
   checked_packed [
@@ -3836,7 +3511,6 @@ theorem block_11_2720 : Block 11 210 2720 2752 :=
     69467966300867109336166,42336186388239618106,84688365516975251500,70117577771896245497163157518,
     443423557595486149849122511601546354,2594834552949609173046267918,84015796744271962164,116632475011548966817862,
     23503258722133088567047282,46251525701373962,0,346514366110499666589722991625506826]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2752 : Block 11 210 2752 2784 :=
   checked_packed [
@@ -3848,7 +3522,6 @@ theorem block_11_2752 : Block 11 210 2752 2784 :=
     0,61511762976546247151626,85099083894985072716,338215908801588520069472458257731598,
     149192875754526217355400,77788939311275864119622766602,847533415678914328535084,158224541182365815355215886,
     412792464646284001432,1718940324362981386,110967631660957091122705866804,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2784 : Block 11 210 2784 2816 :=
   checked_packed [
@@ -3860,7 +3533,6 @@ theorem block_11_2784 : Block 11 210 2784 2816 :=
     71447483372172845528250,0,85192646649851158700,47694547302803239518343182,
     149192875754818275131736,307943587724533088391218,43313521665306009748,64451732389550415566344206,
     102467988641302702096402887818,40434581168124334090,5081882609852508,4558617661173047024947214]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2816 : Block 11 210 2816 2848 :=
   checked_packed [
@@ -3872,7 +3544,6 @@ theorem block_11_2816 : Block 11 210 2816 2848 :=
     85328479892218593416,1311079810488314401656842,0,4318920071113790705373230,
     156581968584489629136058,4989287070001269732960613961738,89298827362349097012,113646355066392614,
     4291024025451690763548899685514,7242708735813718286115278898,196980688607575015432268,535403589182964109326]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2848 : Block 11 210 2848 2880 :=
   checked_packed [
@@ -3884,7 +3555,6 @@ theorem block_11_2848 : Block 11 210 2848 2880 :=
     41757545083992817800,35196371208547566882826,87803274827745206316,0,
     37046361407956558296166,1937279475944009209447714830,2937496066800445283480122470,104847210966326303526982,
     42834512806120800440,26678017556221962,72026984616056687977553736818,59888825729903033739187557765130]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2880 : Block 11 210 2880 2912 :=
   checked_packed [
@@ -3896,7 +3566,6 @@ theorem block_11_2880 : Block 11 210 2880 2912 :=
     43338459743564873864,19414420426399340105968839036998,377057041250374700451601061007125515351214,42685213435769769132171028598794,
     0,1191120886601651064882,87435274738043199604,2520539303528770227358666766,
     1945407550147611005244421234,8778167792047230986,607489983655316750868596,2958654750749600843305022]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2912 : Block 11 210 2912 2944 :=
   checked_packed [
@@ -3908,7 +3577,6 @@ theorem block_11_2912 : Block 11 210 2912 2944 :=
     73129235226004140605624,90584201814368849946,5610084108060968703536166698702950661476265058240683441926860017013634222,16681224660668075802103878,
     565456075222709229397750970,0,89869171964185157748,126393264562445760860174,
     3329215260537817220195038310,43465201351647039498,176265417021464668,1571847322998323286030]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2944 : Block 11 210 2944 2976 :=
   checked_packed [
@@ -3920,7 +3588,6 @@ theorem block_11_2944 : Block 11 210 2944 2976 :=
     29638310974510296219800,34290153986054439871451146,90200823375488622668,16548793106441820520779370991686,
     760973551097974016196760,464883637762108476767604746,0,18632135390856338965464843680747530,
     43268428679379697816,218608519873491762911372236591992902,89171860240566591580,107384598005836081893296050214]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_2976 : Block 11 210 2976 3008 :=
   checked_packed [
@@ -3932,7 +3599,6 @@ theorem block_11_2976 : Block 11 210 2976 3008 :=
     95120586857854825149554,16877706108244872592718528941073109006,51937825008768442423058548,1401218067975076878014713172018,
     41795541636728214765942358200,9221217648570764442740985866,66544768554115333766520908,0,
     75629209730982749418634,46251886478626826,2561297426379478814668034508301808742,74376899660380976975934]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_3008 : Block 11 210 3008 3040 :=
   checked_packed [
@@ -3944,7 +3610,6 @@ theorem block_11_3008 : Block 11 210 3008 3040 :=
     27486895402474347796957556696429670,11968721814425551507482,45038457283787366444,57169786755219509612093761006866442,
     3442236984714545102204187966,112142749404532773827964071604236849166,91822488737110040628,7525180265860700230880595982,
     0,3110345242601057308077199430,1551180190735772369821764,638734652144401518606]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_3040 : Block 11 210 3040 3072 :=
   checked_packed [
@@ -3956,13 +3621,10 @@ theorem block_11_3040 : Block 11 210 3040 3072 :=
     43976432989295886632,45746046611010621466,1764574354817456638271580,10954189426467548767855841290,
     152496788488387076390347879562,67509733621664936104018,11246348100089497526324,13823932801920562775461902,
     50623824998922231961220534218614256972914,0,10313022431973590758057849958,99836285010579502]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_11_3072 : Block 11 210 3072 3104 :=
   checked_packed [
@@ -3974,7 +3636,6 @@ theorem block_11_3072 : Block 11 210 3072 3104 :=
     92425107921963073768,2058781859699650203658,389533193350570611310399717383166266192998,539483823136621316804622,
     23503258769236166700971194,175806281920861416984586,45403435614888534068,45475834721908822054,
     11971630964441060541883079472266,20917633152551227402,0,12499859892074788392418676746]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_3104 : Block 11 210 3104 3136 :=
   checked_packed [
@@ -3986,7 +3647,6 @@ theorem block_11_3104 : Block 11 210 3104 3136 :=
     0,906641698619054555664394,5642633540018252,231183152706859481419946819325966,
     1510761326924956643052500082,10462925733075722980370157582,39127675174513549364,5640820252858158243080931643402,
     93625272417558479032,18518513256394395658,46641356313016148060,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_11_3136 : Block 11 210 3136 3156 :=
   checked_packed [
@@ -3995,13 +3655,10 @@ theorem block_11_3136 : Block 11 210 3136 3156 :=
     1035570367833027255484568,58845186275649258189230090,0,8392767017834694751354320978972722,
     94079032613025104024,39869328303557228167380769280675024910,135631151622934260296463474,35866889588929745741960192200714,
     3583511606649201419343236183178,32445384895187419486731487940622,238593872820084481728564,5695203939717142]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_13_0 : Block 13 2310 0 32 :=
   checked_packed [
@@ -4013,7 +3670,6 @@ theorem block_13_0 : Block 13 2310 0 32 :=
     44332898446762587238,40109816124424708658565130,952434081700782132,89854986099363850,
     780903861874032654894003572,524466733986091030,0,77588838601841958719502,
     266553074467620271218,29667057542796839248465930,6533292182478964,647304764807188490]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_32 : Block 13 2310 32 64 :=
   checked_packed [
@@ -4025,7 +3681,6 @@ theorem block_13_32 : Block 13 2310 32 64 :=
     0,51438643054301417494,174374596887774765100,4628647607168667658,
     12714349190105264046376,616789946518995325685770,87981320493966926906980244141170,1228264378202102874247182,
     5264340521484042392,32161724103609290766,5214513681391427652,190383924688852094986]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_64 : Block 13 2310 64 96 :=
   checked_packed [
@@ -4037,7 +3692,6 @@ theorem block_13_64 : Block 13 2310 64 96 :=
     6670933135129067704,4504239362805187680931862,11580869059701424411136499756,1412576503408889866,
     3079009674396436542686,373467980519180820096749578,3661030543073484876,0,
     14527802652457581195200312458,331978226398410859064856586,115757954375732,84337963437695963146]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_96 : Block 13 2310 96 128 :=
   checked_packed [
@@ -4049,7 +3703,6 @@ theorem block_13_96 : Block 13 2310 96 128 :=
     32850779303393011709030,0,20181657234619100045356,267436090744795028151135637574,
     7293506786035091681602188510,1859056663777379538896586316713994,9775258185655918684,11550961694381445154,
     20542023593860546696,20690862188744742497423382,10315301462774653140,78373070968454672329740298]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_128 : Block 13 2310 128 160 :=
   checked_packed [
@@ -4061,7 +3714,6 @@ theorem block_13_128 : Block 13 2310 128 160 :=
     4065414238964797161608,142995675150376903905294,105345304484272907755564,56020225878921226,
     2071042533007626871173726352522,3496421686276266019681996810,58852325063711791259692,1115109661547698618361712654,
     0,286760904979290110562326,10736469309992522649444396,26335463747748892698]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_160 : Block 13 2310 160 192 :=
   checked_packed [
@@ -4073,7 +3725,6 @@ theorem block_13_160 : Block 13 2310 160 192 :=
     28710460752601014306092170,2769421948503256780312154122,0,3395619705211404321105645582,
     4017365475479282699405898866,1165055658505104000045551626,3688728363016284,243372687307701227554,
     15158638587060965454248964797722,60076186168262261837223956502,3767583962570868,66039474576936669210]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_192 : Block 13 2310 192 224 :=
   checked_packed [
@@ -4085,7 +3736,6 @@ theorem block_13_192 : Block 13 2310 192 224 :=
     1047851756962040,25222173463103359946766,67954985606953225065789923372,2129556450316298,
     34209455433473622608,4302049692880918,186970564334651994808436,607746825990986919523127310,
     615100813132737557618,0,74719259630292181140,307197632757936970272778]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_224 : Block 13 2310 224 256 :=
   checked_packed [
@@ -4097,7 +3747,6 @@ theorem block_13_224 : Block 13 2310 224 256 :=
     39024960700648800440,2317689251471567097870,1381960578491758445338668,0,
     69348960030905532953846,957476971457141542934,8880498372672155012833324,63258612764462771385405450,
     40943811961435472296,90128055325619684528959262742,345279730457144915866062692396,310811781984515331723274]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_256 : Block 13 2310 256 288 :=
   checked_packed [
@@ -4109,7 +3758,6 @@ theorem block_13_256 : Block 13 2310 256 288 :=
     90734232479423545528,1353719227800357465773844044365959178,180434389841223748,45689645436292304906,
     77543871747820716307570,39193033962385219648491534,2388382373701725695516844,551409740968936623709360138,
     212566492418425128,95291781833633566766,0,3233122027668252939666853958]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_288 : Block 13 2310 288 320 :=
   checked_packed [
@@ -4121,7 +3769,6 @@ theorem block_13_288 : Block 13 2310 288 320 :=
     2214717861245520887955784,6133290603909182,873458179501709162717228,20932840716918329354,
     0,4023272516721503520165910,3128679762149720989740,753477956679447594668082,
     100124034713746686248,857968237279818611848279756810,41795541646193970842605461548,405293538564559861714954]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_320 : Block 13 2310 320 352 :=
   checked_packed [
@@ -4133,7 +3780,6 @@ theorem block_13_320 : Block 13 2310 320 352 :=
     111719965846640017560,15741283529443754136777527310,293476606385831853560963116,114683963328274894858,
     95254495403571910030438,16787708099956136837386254,416939366502366489637560364,57602586542893662618047746058,
     55705741504135839976,5797525007353516046,909900670448552648820,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_352 : Block 13 2310 352 384 :=
   checked_packed [
@@ -4145,7 +3791,6 @@ theorem block_13_352 : Block 13 2310 352 384 :=
     7377456730226872,225932152402156073829535758,1948694159664615530564,14709245975771449172955186,
     105191257971602271253690,0,2083961266013102388813868,59855913657646994734190602,
     7535167929336040,124163576025639223403299125862600714,203226653804206170891880505388,725281641159622574215218]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_384 : Block 13 2310 384 416 :=
   checked_packed [
@@ -4157,7 +3802,6 @@ theorem block_13_384 : Block 13 2310 384 416 :=
     114557058960460081018030,133153322123321675838,1046654518374562398651451187292,6109896098401226762,
     1557306111030819494576264,66336798287643807766,8589757642858670596172,2227890558988550609904290762762,
     40809483973301895658276402362,219664062140868534181948297238,65707769832876810292,4117563554709723156490]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_13_416 : Block 13 2310 416 446 :=
   checked_packed [
@@ -4169,13 +3813,10 @@ theorem block_13_416 : Block 13 2310 416 446 :=
     19373808422570761366333938480242,180231540718563082899502,2164972750643268,320943744029298762,
     12803036980531386183192452085593226,6032379574820270063216852855278276618,0,6967890167619635447021508235278,
     296577984379404435752,80734106033336841966784090126]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_17_0 : Block 17 30030 0 32 :=
   checked_packed [
@@ -4187,7 +3828,6 @@ theorem block_17_0 : Block 17 30030 0 32 :=
     41911023159040032952,44426690405930635302,45204085313166647348,49430363854533213897290158090,
     50014336153322291792,58562971504781073523304042518,111463264561536180268,3442073901634383187009343502,
     7219745531117704,124315966152005128214,391861935736688892952191020,38711104544853412030713866]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_32 : Block 17 30030 32 64 :=
   checked_packed [
@@ -4199,7 +3839,6 @@ theorem block_17_32 : Block 17 30030 32 64 :=
     214812069978112540824,609190292660393449508311054,475996649366233332,55315679459884511036794998854,
     14667659649812403336474,6160329019603009146894,495336485289711378476,243706926318420496442,
     247146240166066143560,520942255124986728470,7583555843824736027030630,369650900106481714]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_64 : Block 17 30030 64 96 :=
   checked_packed [
@@ -4211,7 +3850,6 @@ theorem block_17_64 : Block 17 30030 64 96 :=
     706694331125534310552,0,218533988436849729588,689880881479477023532388402,
     1755507848408353454559060364987761416525476467330876975363546,2795044706034999899967725768718,70282095085605625900,2440747763003886654939641942066,
     780859912372738867336,41582478283920291935334,4423999692520477719273524,1091308584297993296312012810]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_96 : Block 17 30030 96 128 :=
   checked_packed [
@@ -4223,7 +3861,6 @@ theorem block_17_96 : Block 17 30030 96 128 :=
     4023676277411922591896,6001244345408574993510,14127732514671486465313087532,0,
     987621427576538432144,56357662023787354381770289057814,2079714995171990970412,308227025547385068695718989838,
     4270716200374159556744,1027666044862228074518,27791526378055442532251486277083180,111016378530539946119218]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_128 : Block 17 30030 128 160 :=
   checked_packed [
@@ -4235,7 +3872,6 @@ theorem block_17_128 : Block 17 30030 128 160 :=
     9850219505732931515637664144998440204832355730,14926934200078178694526871905055905308217394,1994268060839113602309132656684,18791483711454185020045922330,
     2526163000210598429328,0,3367154765888035429891973172,88986311209361575849163231242,
     2580862546168166498440,10798593848719799186624534,289173485364825772305429642,8307058728412217160069027991562]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_160 : Block 17 30030 160 192 :=
   checked_packed [
@@ -4247,7 +3883,6 @@ theorem block_17_160 : Block 17 30030 160 192 :=
     3070369287557395529976,12199477535056200207069591113742,213915826803893224263888412716,13441681824878044465115776946202,
     54655066358562853585172074,391104615673829455223877527408690,9405132655525470848224094855220,0,
     422680073376560951869592,2418632972535192087061627670542,4686869328727063651190457770028,49446841892492636029160787994]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_192 : Block 17 30030 192 224 :=
   checked_packed [
@@ -4259,7 +3894,6 @@ theorem block_17_192 : Block 17 30030 192 224 :=
     1465344158660134197803464755196736650,19593554783516581024344088893558603387010,178309263750360690036522126155820,443610233898341880928110358736932934,
     933120099882211028796080,7402620102972798585796562958,191053799613910128533548,7461159662629215539258,
     3300716963288080147865561311753402,0,7992472779721592569721492873260,3525498010025546460210059530779758602]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_224 : Block 17 30030 224 256 :=
   checked_packed [
@@ -4271,7 +3905,6 @@ theorem block_17_224 : Block 17 30030 224 256 :=
     489497222943356756512748658,25184917355227603631771127648278,109015556351949262457185247276,35364069036851562508992909338,
     60785935789214919410349572,21969994168393755630267438993430,4106657684159641690156,164662412906022664916482148806955078,
     300474333227668704206554507788472,18338230244264657293334,419401753972501224768943278,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_256 : Block 17 30030 256 288 :=
   checked_packed [
@@ -4283,7 +3916,6 @@ theorem block_17_256 : Block 17 30030 256 288 :=
     18935804822442127409304,2480924898418499267012984602181505034,1422762628911427164839988,83463422857023234397704290,
     6398547682799319997494386,26302016893528125888349568241678,2432884651723099178278956,37641524654499647207130659819530,
     70744468649084388770857192,9251710749643779067163145408526,920027784718792013602644033544244,44183655797051947601780281370]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_288 : Block 17 30030 288 320 :=
   checked_packed [
@@ -4295,7 +3927,6 @@ theorem block_17_288 : Block 17 30030 288 320 :=
     618823052369061494636164378,30621604981651670044710,168884457807053604765686978060332,54018851934254930421987938330,
     10596647392556907266640,3324569221700851069037460852750,11479942235914640564268,424056237637328660591796543295498,
     43657301100933440094344,216371880456204187382575245962360480895252566026,555482384226063634340519988,2955797807363002418]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_320 : Block 17 30030 320 352 :=
   checked_packed [
@@ -4307,7 +3938,6 @@ theorem block_17_320 : Block 17 30030 320 352 :=
     0,7976407827407963266399184141422606,11191839166595418038324,218094174266342980374621711241286,
     435285349734454074112243132,376541157479484765935060914222,945324632650549544624396,2198313293735029540059615242,
     24289971213783808360584,1379118934422694248086623460790286,183113415451562296007004182814764,35150495783310003223590493753370]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_352 : Block 17 30030 352 384 :=
   checked_packed [
@@ -4319,7 +3949,6 @@ theorem block_17_352 : Block 17 30030 352 384 :=
     2572621772318921388474744,1147798333522505331829116950,0,31130934216892197209287192383944308822042,
     1661577953899301351816098248172,466880320364209538883596750688278,12496007759681955045420,249921918070440979363046363146,
     68634371597836328904260698537399812720763880376759108971279678,27011764533231357974,227512904883399311515661958651948,199089437261390635587570289864609806]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_384 : Block 17 30030 384 416 :=
   checked_packed [
@@ -4331,7 +3960,6 @@ theorem block_17_384 : Block 17 30030 384 416 :=
     19889111919220572602455246076811625467424239512799716324454,97076826612502096350532929064982,13783538910037763170356,5673088707373601806571971605983924234,
     0,4852105386816196888021890687307846,736683644411645646606442588,20510373785240604730,
     13529446216682075865224,1827096295224137104194801686,28229394661063922819428,94114645298006097880935232693349048089841774]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_416 : Block 17 30030 416 448 :=
   checked_packed [
@@ -4343,7 +3971,6 @@ theorem block_17_416 : Block 17 30030 416 448 :=
     14790758719302343344472,492258511420537929222590486,626731830575827737409422134091820,1082470610251123110364394199491547206,
     1131767146876050674643121470,196674038990101544139516433661159280654,0,13502354360992976042477673790473998917984324778944932612778346520983991880217209048848322793482,
     3119445719248374807833740862046392,61334007130648201982957397741582,77101847479893869176935032037428,3171366006042061802200274558389325834]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_448 : Block 17 30030 448 480 :=
   checked_packed [
@@ -4355,7 +3982,6 @@ theorem block_17_448 : Block 17 30030 448 480 :=
     1999972494206005516714360,258286323257062381802332379680790,30779536043735854882868,3252192845508879067689183827233607750,
     25688049582634546980820173657269630396,78098310350623953924570569581298681122970,67839807520327199662790418484,6850147426148873566818356330237962,
     0,32345353265134241321046,32423534179690148274340,738727101845965539332436529202]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_480 : Block 17 30030 480 512 :=
   checked_packed [
@@ -4367,13 +3993,10 @@ theorem block_17_480 : Block 17 30030 480 512 :=
     1331059816273314391848400010,175875741289731225768796622870,280324359085372324267492909100,6350797701575870846037832527118518987226460192772106,
     31668209092484965219858837523166916,10557132837219929555996734,73317139064406348406828,53477735554510179432249954314,
     1331059816367749246534825362,33604245485961351190,0,4367010181224315842728018]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_17_512 : Block 17 30030 512 544 :=
   checked_packed [
@@ -4385,7 +4008,6 @@ theorem block_17_512 : Block 17 30030 512 544 :=
     2901504676288509090184911531346841368703022194,1204704207792714340742167404582193336330,185754035957469673194136805420,3453801093668340563305304114,
     17732051503336826187490312666243431216985262,241763826704307526380194746919678119812009994,838808290841160277041196,234485180468551423862051812451291162,
     557057704963621000,31179795799218681556462202788331558660841934858,161355486171524651952542937260084,146501633516160699517944597581850]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_544 : Block 17 30030 544 576 :=
   checked_packed [
@@ -4397,7 +4019,6 @@ theorem block_17_544 : Block 17 30030 544 576 :=
     4897453320033106301236440102617384,13995326348380195481886426047451988570264537420404134560274348680050504250354440520070351067713966244450249639269801292205456437064765450,7730435413927865836093055028,88818431184772267649676611610,
     4864914407190272851683980435535070,3401778832238866476342183964184646,18559635604520786339100106828,1036201684777346384053407754,
     38504633153195448746120,89351913173244693970325453410318,684268230502281633390034690100,21072326725520305958742085366896922634]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_576 : Block 17 30030 576 608 :=
   checked_packed [
@@ -4409,7 +4030,6 @@ theorem block_17_576 : Block 17 30030 576 608 :=
     43789415742267474072,7359923778433820736715269861514182297391114,83324770202616596537396,56233739732541201410686837348896818,
     40766301075428066984642752837052,31701021071120876188123395943728314060822,435764609133895105918270,3889225486694478409329807386,
     43488545601050236652896392,4675009989559542560373870614,2160987027779889058051444,178216767447979653164907846701082]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_608 : Block 17 30030 608 640 :=
   checked_packed [
@@ -4421,7 +4041,6 @@ theorem block_17_608 : Block 17 30030 608 640 :=
     590666230117975295953815394290449218490254497613828206462911702458644215366058180325786252173755723472518090568805678711862644,0,42182544458245405155444,45564569619769366040920723490,
     457479037307585262793902,517538868505606095680699262570510,45672807759196238565613740,5393522338350914618105482294070970683406,
     446482236295026463031181640,4252924698465919227030224148495339618,3482103453421654051797390598260,93236919572488335115838952298254346]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_640 : Block 17 30030 640 672 :=
   checked_packed [
@@ -4433,7 +4052,6 @@ theorem block_17_640 : Block 17 30030 640 672 :=
     5505345936193655615514493064,82431100715956310428635203899462,400111098746341080420405223468,0,
     3920863225731854822768402480789044,207671410887472812710467372847118,14459334044315029983994508,621095437450003717206052874,
     47358022639012149731573331306673757864565185456604460134,317232288771288562137839717998137358,260657856190157568924392846537842,2318924802214350680423697642101705543694]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_672 : Block 17 30030 672 704 :=
   checked_packed [
@@ -4445,7 +4063,6 @@ theorem block_17_672 : Block 17 30030 672 704 :=
     17135462448471593801169780968,15357362061113102545047087090539433994,451212702833983845778333748,30242970960212459604932363087253530,
     156355325323047791560728019632,0,15981665917588824846770252,3216010478210525170118098245862297670,
     7803309544954209918630510888,8421900973379179994825252418662,582220234786627839972155479564340,254846593203623848725086780526618]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_704 : Block 17 30030 704 736 :=
   checked_packed [
@@ -4457,7 +4074,6 @@ theorem block_17_704 : Block 17 30030 704 736 :=
     85054984227594474609638925131071894642,3888213485633090801215840718870,47540413960654080188468,331111268630643818883053595549241394,
     600046377437737868169683505634510278505646,776508396016156065166776707584014,741811537235269847665143952973876,0,
     237168912088625606301722214672659948,109949240193347296764892373472776206,4992788439437278131863434378,1039744502799589065095952805662746]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_736 : Block 17 30030 736 768 :=
   checked_packed [
@@ -4469,7 +4085,6 @@ theorem block_17_736 : Block 17 30030 736 768 :=
     114046249667594181153210916206636745925346,8572864693123488418345294965117412544876554,51469484913804026322996,173234133121486391220411851345946,
     111042067430524353727158162008472205452669646460,155431388519707383865746879680526,107941749121137778732,14922509396696950623236898701784911886,
     159186301737676183985031120913708314,0,217989847682167662796890563420204,34390396839696096229116689403208536074]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_768 : Block 17 30030 768 800 :=
   checked_packed [
@@ -4481,7 +4096,6 @@ theorem block_17_768 : Block 17 30030 768 800 :=
     231033557833911759844013670221875909735915959437265308102216922250,209376349874052852409941199163462,1239790550247703447633921589649452,2619272694578089027963537244540343685134,
     52937998559201460257360,3614750423979675326399522713636878,53768396597343943663660,425772321639576261643030499338,
     979429668154954195341335086891170751531475479311834,132337198526638935952093833958874969771347978,176212753596941227170159687028,0]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_800 : Block 17 30030 800 832 :=
   checked_packed [
@@ -4493,7 +4107,6 @@ theorem block_17_800 : Block 17 30030 800 832 :=
     5801254563379437004621103288,631653537971220316653480841238,10034593950946065129588,1060027240197037891701012697114,
     1179310375378967485310057958663533922,5871946520474839426378902802478,56012885015230253375532,1047566792568078341861686644746,
     13216349328250634516477131704254840,206685171901903146114217351843854,31411151725556660582366438236404,454264701028574853197058805786]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_832 : Block 17 30030 832 864 :=
   checked_packed [
@@ -4505,7 +4118,6 @@ theorem block_17_832 : Block 17 30030 832 864 :=
     1035592668341506954407985288,57533168470586826962022,4095982930079314652115229210583084,232625217149969780183637430370,
     52585186668954383382754958,47122401511891124050368305713261842442,116341778079378038595820,1194293316067428067804231095029770,
     117070399223200489685128,107622726027137090347601942,1225672902406525208604755107892,4429752584961732809633152592052819595278]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_864 : Block 17 30030 864 896 :=
   checked_packed [
@@ -4517,19 +4129,15 @@ theorem block_17_864 : Block 17 30030 864 896 :=
     0,121228071128898730015777099798,7627034168975267238780980,58971710487820679482203473944132980750,
     15071700844902184066424814520176485030983028,121873911172532388499550,1150188927687257716083477232754740,73972826612060836873134674050,
     31224732842647194628538504,12523211512541119254550,325016502121794275265525191811116,4770637095040578127168548567519258]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_17_896 : Block 17 30030 896 902 :=
   checked_packed [
     33028281098834783215668782606097331338,20667841980505960562991046398580594053130,3518809527926602809589757219184692,1584456834457863002016190522,
     1297807065491207072187135587022388,0]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_19_0 : Block 19 510510 0 32 :=
   checked_packed [
@@ -4541,7 +4149,6 @@ theorem block_19_0 : Block 19 510510 0 32 :=
     669280305582121407741965570,1351188950294758945466658661924039898959882,18343257154496077606214581746671660,34289574772870800740386,
     27819680756987729052304,5639214907080814702609311993870,14920200370315444887596,157675354003895725194069777813530597371391512646,
     7221903521139825619240088212119393983154488357990,976931791154261327460962326,486985211805754727617239537688620,45282858840606028767832144802222090]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_19_32 : Block 19 510510 32 64 :=
   checked_packed [
@@ -4553,30 +4160,23 @@ theorem block_19_32 : Block 19 510510 32 64 :=
     39427775759654612367608660104,99060777793119322385965883760150843406,814893432082614512921682158559300,33421315238737585891184674,
     13009908672062132598313472727289655799592194,0,7749986942571705398143754284,705492754409932449170591770,
     1056628600668459433036103816,13850279768265984695689924442136227352586,364357403193613182981809635336244,1234792807874149668506600214562]
-    (by decide +kernel) (by decide +kernel)
 
 theorem block_19_64 : Block 19 510510 64 67 :=
   checked_packed [
     86882982122699709314620487226895835870562,168422699207539073433601419750936598,7453186852121080473152212099407924]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 theorem block_23_0 : Block 23 9699690 0 6 :=
   checked_packed [
     0,190441407911158761951287296508563526,5922964987760320066428623938134084,188230168334064848983368136658966,
     17617464873217246432049787635350123622,67570836634413038389083295426937884686]
-    (by decide +kernel) (by decide +kernel)
-
 
 end PracticalComplements.FiniteProof
 
 namespace PracticalComplements.FiniteProof
-
 
 private theorem all_0 : Block 0 1 0 36 := (join_blocks block_0_0 block_0_32)
 
