@@ -1,0 +1,18 @@
+{
+  "id": "mse5122960-difference-thresholds",
+  "title": "Characterization of uniform difference thresholds for real functions",
+  "statement": "For $f:\\mathbb R\\to\\mathbb R$, let $M_f$ consist of the numbers $a$ such that $x_1-x_2\\ge a$ implies $f(x_1)-f(x_2)\\ge a$ for every $x_1,x_2$. The source conjectures that a set containing only positive or only negative numbers is of the form $M_f$ whenever it is closed under addition and under limits from below, as in the source's proof of condition (2).",
+  "why_open": "The source asks which sets occur and conjectures sufficiency of its two conditions for one-sided sets. It has no answers. The author's comment reiterates the conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/5122960"
+  ],
+  "fields": [
+    "Real Functions",
+    "Order & Lattices"
+  ],
+  "authors": [
+    "szxz"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
