@@ -1,37 +1,16 @@
-"""One-buffer positive transfer for wider weighted dimer slabs.
-
-Weights and the slab inequality follow rough93's Left to Solve PR #250782.
-The in-place occupancy update follows the independent mentor implementation.
-"""
+"""Verified lower bound for simple-cubic dimer entropy from weighted slabs."""
 
 import argparse
 import itertools
 import json
 import math
-import time
+import os
 from fractions import Fraction
 
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["OMP_NUM_THREADS"] = "1"
 import numpy as np
 
-
-def section(height,width,periodic):
-    result = []
-    for y in range(width):
-        side = not periodic and y in (0,width-1)
-        for z in range(height):
-            i = height*y+z
-            top = z in (0,height-1)
-            monomer = 31*top+(41 if top else 23)*side
-            bond = 128+17*top+21*side
-            edges = []
-            if z+1<height:
-                edges.append((i+1,128+21*side))
-            if y+1<width:
-                edges.append((i+height,128+17*top))
-            if periodic and y==0 and width>2:
-                edges.append((i+height*(width-1),128+17*top))
-            result.append((monomer,bond,edges))
-    return result
 
 
 class Transfer:
@@ -146,32 +125,6 @@ def compare(values,witness,bound,upper,n):
     return True
 
 
-def bound_radius(height,width,periodic,bound,upper,prep,dtype,packed=False,bench=None):
-    t = Transfer(section(height,width,periodic),dtype)
-    q = np.ones(1 << t.n,dtype=dtype)
-    now = time.perf_counter()
-    for i in range(bench if bench is not None else prep):
-        t.apply(q)
-        maximum = float(q.max())
-        q /= maximum
-        print(f"{height}x{width} step {i+1}: {maximum:.12g}, {time.perf_counter()-now:.3f}s",flush=True)
-    if bench is not None:
-        return
-    # Every old component survives in either its copy or a longitudinal term
-    # with weight at least one. At any positive term the weight is >= 1/128.
-    # This guard therefore also bounds every nonzero intermediate away from
-    # subnormal arithmetic in the proof application.
-    if q.min() < 128*np.finfo(dtype).tiny or not np.isfinite(q.max()):
-        raise ArithmeticError("witness outside safe normal range")
-    witness = PackedWitness(q) if packed else q.copy()
-    print(f"{height}x{width}: proof witness retained",flush=True)
-    t.apply(q)
-    if not compare(q,witness,bound,upper,t.n):
-        raise ArithmeticError(f"radius comparison failed for {height}x{width}")
-    print(f"{height}x{width}: radius {'<=' if upper else '>='} {bound}, "
-          f"{time.perf_counter()-now:.3f}s",flush=True)
-
-
 def exp_upper(x):
     term = total = Fraction(1)
     for i in range(1,101):
@@ -180,47 +133,229 @@ def exp_upper(x):
     return total + term*x/101/(1-x/102)
 
 
-def endpoint(p,q,c):
-    compare_to = (p/q)**7/c
+def section(height,width,outer,weights):
+    a,bx,by,c,d,ex,ez = weights
+    result = []
+    for y in range(width):
+        side = y in outer
+        for z in range(height):
+            i = y*height+z
+            top = z in (0,height-1)
+            edges = []
+            if z+1<height:
+                edges.append((i+1,128+ez*side))
+            if y+1<width:
+                edges.append((i+height,128+by*top))
+            result.append((a*top+(c if top else d)*side,128+bx*top+ex*side,edges))
+    return result
+
+
+def products(sites):
+    weights = np.array([long/128 for _,long,_ in sites])
+    groups = np.ones(1 << len(sites),dtype=np.float64)
+    for i,w in enumerate(weights):
+        groups.reshape(-1,2,1 << i)[:,1,:] *= w
+    return groups
+
+
+def cut(sites,removed):
+    remaining = [i for i in range(len(sites)) if i not in removed]
+    lookup = {i:j for j,i in enumerate(remaining)}
+    sub = [(sites[i][0],sites[i][1],[(lookup[j],v) for j,v in sites[i][2] if j in lookup])
+           for i in remaining]
+    words = np.arange(1 << len(remaining),dtype=np.int32)
+    old = np.zeros_like(words)
+    for j,i in enumerate(remaining):
+        old |= ((words >> j)&1) << i
+    return sub,old
+
+
+def tensor_power(h,w,weights,half,q,keep,steps,denominator):
+    """Low-rank PSD power iteration for the sum of half-transfer channels."""
+    root = np.sqrt(products(half))
+    sources = []
+    for seam in range(1 << h):
+        rows = [z for z in range(h) if seam >> z & 1]
+        remaining,masks = cut(half,{h*(w-1)+z for z in rows})
+        weight = math.prod(1+weights[2]/128 if z in (0,h-1) else 1 for z in rows)
+        sources.append((Transfer(remaining,np.float64,exterior_bits=14),masks,root[masks],weight))
+    basis = (root*q).reshape(-1,1)
+    basis /= np.linalg.norm(basis)
+    amplitudes = np.ones(1)
+    best = 0.0
+    best_factors = None
+    for i in range(steps+1):
+        r = len(amplitudes)
+        image = np.zeros((len(q),len(sources)*r),order="F")
+        numerator = 0.0
+        for s,(operator,masks,scale,weight) in enumerate(sources):
+            block = image[:,s*r:(s+1)*r]
+            for j in range(r):
+                state = basis[masks,j]/scale
+                operator.apply(state)
+                block[masks,j] = scale*state
+            coupled = basis.T@block
+            numerator += weight*np.sum(coupled**2*amplitudes[:,None]*amplitudes[None,:])
+            block *= np.sqrt(weight*amplitudes)[None,:]
+        rayleigh = numerator/np.dot(amplitudes,amplitudes)
+        if rayleigh>best:
+            best = rayleigh
+            best_factors = basis*np.sqrt(amplitudes)[None,:]/root[:,None]
+        indicative = ""
+        if denominator is not None:
+            pressure = math.log(rayleigh/denominator)/4 - math.log(1501970)/28
+            indicative = f", slab expression at baseline denominator {pressure:.12f}"
+        print(f"tensor step {i}, rank {r}: {rayleigh:.12f}{indicative}",flush=True)
+        if i==steps:
+            break
+        levels,rotation = np.linalg.eigh(image.T@image)
+        retained = min(keep,np.count_nonzero(levels>levels[-1]*1e-14))
+        amplitudes = levels[-retained:]
+        basis = np.asfortranarray((image@rotation[:,-retained:])/np.sqrt(amplitudes)[None,:])
+        amplitudes /= amplitudes[-1]
+    return best,best_factors
+
+
+def positive_radius(sites, steps, denominator, upper, packed=False):
+    dtype = np.float32 if packed else np.float64
+    t = Transfer(sites,dtype)
+    q = np.ones(1 << len(sites),dtype=dtype)
+    for _ in range(steps):
+        t.apply(q)
+        q /= q.max()
+    if q.min()<512*np.finfo(dtype).tiny:
+        raise ArithmeticError("witness outside safe normal range")
+    saved = PackedWitness(q) if packed else q.copy()
+    t.apply(q)
+    lowest,highest = math.inf,0.0
+    for i in range(0,len(q),1 << 17):
+        selection = slice(i,i+(1 << 17))
+        ratios = q[selection]/saved[selection]
+        lowest = min(lowest,float(ratios.min()))
+        highest = max(highest,float(ratios.max()))
+    value = highest if upper else lowest
+    unit = max(1,math.ceil(value*denominator*(1e-5 if packed else 1e-10)))
+    scaled = math.ceil(value*denominator)+unit if upper else math.floor(value*denominator)-unit
+    bound = Fraction(scaled,denominator)
+    if not compare(q,saved,bound,upper,len(sites)):
+        raise ArithmeticError("directed positive radius comparison failed")
+    return bound
+
+
+def squared_interval_sum(center,absolute,lower):
+    total = Fraction()
+    for x,r in zip(center.flat,absolute.flat,strict=True):
+        if not (math.isfinite(x) and math.isfinite(r) and r>=0):
+            raise ArithmeticError("invalid Rayleigh contraction")
+        magnitude = abs(Fraction(float(x)))
+        delta = Fraction(float(r)) / (1 << 32)
+        if lower:
+            base = max(Fraction(),magnitude-delta)
+        else:
+            base = magnitude+delta
+        total += base*base
+    return total
+
+
+def contraction(left,diagonal,right):
+    # Use explicit multiply and sum for the proof, and leave the BLAS
+    # matrix routines to the numerical trial-vector construction.
+    weighted = diagonal*right
+    result = np.empty((left.shape[1],right.shape[1]))
+    for i,vector in enumerate(left.T):
+        result[i] = np.sum(vector[:,None]*weighted,axis=0,dtype=np.float64)
+    return result
+
+
+def wide_lower(weights,rank,steps):
+    h,w = 4,4
+    half = section(h,w,{0},weights)
+    t = Transfer(half,np.float64)
+    start = np.ones(1 << len(half))
+    for _ in range(24):
+        t.apply(start)
+        start /= start.max()
+    _,raw = tensor_power(h,w,weights,half,start,rank,steps,None)
+    # From here on only the chosen dyadic factors matter. No property of
+    # the power iteration, SVD, or vector orthogonality is assumed.
+    q = np.asfortranarray(np.rint(raw*(1 << 24))/(1 << 24))
+    absolute = np.abs(q)
+    d = products(half)[:,None]
+    gram = contraction(q,d,q)
+    gram_abs = contraction(absolute,d,absolute)
+    denominator = squared_interval_sum(gram,gram_abs,False)
+    numerator = Fraction()
+    for seam in range(1 << h):
+        rows = [z for z in range(h) if seam >> z & 1]
+        sites,masks = cut(half,{h*(w-1)+z for z in rows})
+        operator = Transfer(sites,np.float64,exterior_bits=14)
+        left = q[masks]
+        left_abs = absolute[masks]
+        values = left.copy(order="F")
+        vals_abs = left_abs.copy(order="F")
+        for j in range(values.shape[1]):
+            operator.apply(values[:,j])
+            operator.apply(vals_abs[:,j])
+        block = contraction(left,d[masks],values)
+        block_abs = contraction(left_abs,d[masks],vals_abs)
+        weight = math.prod(1+Fraction(weights[2])/128 if z in (0,h-1) else 1 for z in rows)
+        numerator += weight*squared_interval_sum(block,block_abs,True)
+    if not denominator:
+        raise ArithmeticError("zero compressed trial norm")
+    return numerator/denominator
+
+
+def cyclic(height,width,weights):
+    sites = section(height,width,set(),weights)
+    for z in range(height):
+        sites[z][2].append((height*(width-1)+z,128+weights[2]*(z in (0,height-1))))
+    return sites
+
+
+def endpoint(p,q,c,width):
+    limit = (p/q)**(width//2)/c
+    sites = 2*width
     scale = 10**10
     low,high = 4400000000,4576000000
-    if exp_upper(Fraction(28*low,scale)) >= compare_to:
-        raise ArithmeticError("radii do not certify the initial lower endpoint")
+    if exp_upper(Fraction(sites*low,scale)) >= limit:
+        raise ArithmeticError("the initial lower endpoint failed")
     while high-low>1:
         mid = (low+high)//2
-        if exp_upper(Fraction(28*mid,scale)) < compare_to:
-            low = mid
+        if exp_upper(Fraction(sites*mid,scale))<limit:
+            low=mid
         else:
-            high = mid
+            high=mid
     return f"0.{low:010d}"
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--section",nargs=3,type=int,metavar=("HEIGHT","WIDTH","PERIODIC"))
-    p.add_argument("--bench",type=int)
-    p.add_argument("--cylinder-only",action="store_true")
-    p.add_argument("--cylinder-prep",type=int,default=17)
-    p.add_argument("--cylinder-bound",type=int,default=1501970)
-    args = p.parse_args()
-    if args.section:
-        h,w,s = args.section
-        bound_radius(h,w,s,Fraction(0),False,0,np.float32,bench=args.bench or 1)
-        return
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--weight",nargs=7,type=float,default=(24.75,20.75,19.5,39.5,22.75,25.25,18))
+    parser.add_argument("--rank",type=int,default=32)
+    parser.add_argument("--steps",type=int,default=10)
+    parser.add_argument("--cyclic-width",type=int,choices=(12,14),default=14)
+    parser.add_argument("--legacy",action="store_true",help="Use 4x6/4x4 instead of 4x8/4x6")
+    args = parser.parse_args()
+    if any(not (0 <= x <= 128 and (4*x).is_integer()) for x in map(float,args.weight)):
+        parser.error("weights must be nonnegative multiples of 1/4 at most 128")
+    if not 1<=args.rank<=32 or args.steps<1:
+        parser.error("require rank 1..32 and at least one step")
     np.seterr(divide="raise",over="raise",invalid="raise")
-    for dtype in (np.float32,np.float64):
-        half = dtype(2.0**(-np.finfo(dtype).nmant-1))
+    for dtype,mantissa in ((np.float32,23),(np.float64,52)):
+        half = dtype(2.0**(-mantissa-1))
         two_ulps = np.nextafter(np.nextafter(dtype(1),dtype(2)),dtype(2))
-        if dtype(1)+half != dtype(1) or dtype(1)+dtype(3)*half != two_ulps:
-            raise ArithmeticError("IEEE round-to-nearest ties-to-even required")
-    lower,upper,cylinder = Fraction(634055,4),Fraction(343913,100),Fraction(args.cylinder_bound)
-    # Keep the effective precisions of the two published, close thresholds.
-    if not args.cylinder_only:
-        bound_radius(4,6,False,lower,False,25,np.float64)
-        bound_radius(4,4,False,upper,True,25,np.float64)
-    bound_radius(2,14,True,cylinder,True,args.cylinder_prep,np.float32,packed=True)
-    if not args.cylinder_only:
-        print(json.dumps({"interval":[endpoint(lower,upper,cylinder),"0.4576"]}),flush=True)
+        if (np.finfo(dtype).nmant!=mantissa or dtype(1)+half!=dtype(1)
+                or dtype(1)+dtype(3)*half!=two_ulps):
+            raise ArithmeticError("binary32/64 ties-to-even required")
+    old = args.legacy
+    w = args.weight
+    p = positive_radius(section(4,6,{0,5},w),25,1000,False) if old else wide_lower(w,args.rank,args.steps)
+    width = 4 if old else 6
+    q = positive_radius(section(4,width,{0,width-1},w),25,1000,True)
+    c = positive_radius(cyclic(2,args.cyclic_width,w),20 if args.cyclic_width==14 else 24,
+                        1000,True,packed=args.cyclic_width==14)
+    print(f"Radii bounds P >= {float(p):.12f}, Q <= {q}, C <= {c}",flush=True)
+    print(json.dumps({"interval":[endpoint(p,q,c,args.cyclic_width),"0.4576"]}),flush=True)
 
 
 if __name__ == "__main__":
