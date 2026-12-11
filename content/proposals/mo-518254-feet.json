@@ -1,0 +1,17 @@
+{
+  "id": "mo-518254-feet",
+  "title": "Are perpendicular feet necessary for a cyclic quadrilateral dissection?",
+  "statement": "If a strictly convex quadrilateral can be partitioned into exactly four strictly convex cyclic quadrilaterals with pairwise disjoint interiors, must it contain an interior point whose perpendicular projection onto the supporting line of each edge lies on that edge?",
+  "why_open": "In the discussion of cyclic quadrilateral dissections, Edward H gives a sufficient condition involving four perpendicular feet. Nandakumar asks whether it is necessary. The source discussion contains no resolution of this question.",
+  "references": [
+    "https://mathoverflow.net/questions/518254/to-cut-an-n-gon-into-least-number-of-cyclic-quadrilaterals"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Nandakumar R"
+  ],
+  "year": 2026
+}
