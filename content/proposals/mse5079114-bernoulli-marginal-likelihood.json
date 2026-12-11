@@ -1,0 +1,17 @@
+{
+  "id": "mse5079114-bernoulli-marginal-likelihood",
+  "title": "Limit of a Bernoulli marginal likelihood ratio with a continuous prior",
+  "statement": "Let $f$ be a bounded continuously differentiable probability density on $[0,1]$ with full support. Fix distinct $a_1,a_2\\in(0,1)$ and $p^*\\in[0,\\min\\{a_2/a_1,1\\}]$. Let $S_n$ count the successes in $n$ independent Bernoulli$(a_1p^*)$ trials. Does $\\frac{\\int_0^1 f(p)(a_1p)^{S_n}(1-a_1p)^{n-S_n}\\,dp}{\\int_0^1 f(p)(a_2p)^{S_n}(1-a_2p)^{n-S_n}\\,dp}$ converge almost surely to $f(p^*)/f((a_1/a_2)p^*)$?",
+  "why_open": "The source conjectures the limit for a continuous prior and records the motivation from a finite discrete prior. It has no solutions among its answers or comments.",
+  "references": [
+    "https://math.stackexchange.com/questions/5079114"
+  ],
+  "fields": [
+    "Probability"
+  ],
+  "authors": [
+    "cluelessmathematician"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
