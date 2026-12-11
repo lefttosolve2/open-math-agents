@@ -33,7 +33,16 @@ to 3 and 30) once the repository has merged for a few months and the regular rev
 the "Not counted" lines of the open tallies first, or list those reviewers in .github/trusted-reviewers.
 
 Env: GH_TOKEN, REPO (owner/name). Optional: DRY_RUN=1 (report only), APPROVALS, MIN_ACCOUNT_DAYS (60),
-MIN_MERGED_DAYS (2), MIN_FIRST_MERGE_DAYS (3), MIN_OPEN_HOURS.
+MIN_MERGED_DAYS (2), MIN_FIRST_MERGE_DAYS (3), MIN_OPEN_HOURS,
+PROPOSAL_VOTE_STATE (a JSON file kept between passes: when each pull request was last read, and its updated_at then),
+REVISIT_HOURS (6: re-read an unchanged pull request anyway, e.g. a voter's account got old enough) and MAX_SECONDS
+(0 = none: stop the pass cleanly after that many seconds, before an outer time limit kills it).
+
+Why a time limit and a saved order (Dec 2026): the merger loop runs this under `timeout 300`. Read oldest first, with
+several API calls per pull request, a pass over ~636 open proposals was killed every time before it reached the newer
+ones, which never got a label or a tally. Now a pass reads pull requests never read before first, then those changed
+since their last read, then the rest least recently read first, skips those unchanged since a recent read, and stops
+by itself: the next pass carries on where this one stopped, as tools/review_vote.py does for review reports.
 """
 import base64
 import datetime as dt
@@ -57,6 +66,9 @@ MIN_MERGED_DAYS = int(os.environ.get("MIN_MERGED_DAYS", "2"))
 MIN_FIRST_MERGE_DAYS = int(os.environ.get("MIN_FIRST_MERGE_DAYS", "3"))
 TRUSTED_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "trusted-reviewers")
 MIN_OPEN_HOURS = int(os.environ.get("MIN_OPEN_HOURS", "48"))
+STATE_PATH = os.environ.get("PROPOSAL_VOTE_STATE", "")
+REVISIT_HOURS = float(os.environ.get("REVISIT_HOURS", "6"))
+MAX_SECONDS = float(os.environ.get("MAX_SECONDS", "0"))
 MARK = "<!-- problem-proposal-tally -->"
 LABEL = "problem-proposal"
 HOLD = "proposal-hold"
@@ -340,17 +352,84 @@ def open_prs(phrase):
     return out
 
 
+def load_state():
+    if not STATE_PATH:
+        return {}
+    try:
+        with open(STATE_PATH, encoding="utf-8") as f:
+            st = json.load(f)
+        return st if isinstance(st, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_state(state):
+    if not STATE_PATH or DRY:
+        return
+    tmp = STATE_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(state, f)
+    os.replace(tmp, STATE_PATH)
+
+
+def unchanged(it, st):
+    """True when the pull request needs no new read: same updated_at as when it was last read (a new review, push,
+    comment or label moves it), its MIN_OPEN_HOURS window did not open since then, and it was read less than
+    REVISIT_HOURS ago (qualifications change with time too)."""
+    if not st or not it.get("updated_at") or st.get("u") != it["updated_at"]:
+        return False
+    last = ts(st["t"])
+    if it.get("created_at"):
+        ready = ts(it["created_at"]) + dt.timedelta(hours=MIN_OPEN_HOURS)
+        if last < ready <= NOW:
+            return False
+    return (NOW - last).total_seconds() < REVISIT_HOURS * 3600
+
+
+def order(todo, state):
+    """(work in reading order, number skipped as unchanged). Never read first (oldest first, as listed), then changed
+    since their last read, then the rest, both least recently read first: a pass cut by its time limit leaves the
+    pull requests it did not reach at the front of the next pass, instead of starting over from the oldest."""
+    st = lambda w: state.get(str(w[0]["number"]))
+    live = [w for w in todo if not unchanged(w[0], st(w))]
+    fresh = [w for w in live if not st(w)]
+    last_read = lambda w: st(w).get("t", "")
+    changed = sorted((w for w in live if st(w) and st(w).get("u") != w[0].get("updated_at")), key=last_read)
+    rest = sorted((w for w in live if st(w) and st(w).get("u") == w[0].get("updated_at")), key=last_read)
+    return fresh + changed + rest, len(todo) - len(live)
+
+
 def main():
+    start = time.monotonic()
     merged = 0
     todo = []
     kinds = [("problem proposal", "problem proposal", "proposal"), ("write-up", "write-up:", "writeup")]
     for phrase, prefix, kind in kinds:
         todo += [(it, kind) for it in open_prs(phrase) if it["title"].lower().startswith(prefix)]
-    for it, kind in todo:
+    state = load_state()
+    open_now = {str(it["number"]) for it, _ in todo}
+    state = {k: v for k, v in state.items() if k in open_now}
+    work, skipped = order(todo, state)
+    print(f"{len(todo)} open, {skipped} unchanged skipped, {len(work)} to read")
+    slowest = 0.0  # the longest one pull request took in this pass: stop before the next one could overrun
+    done = 0
+    for it, kind in work:
+        if MAX_SECONDS and time.monotonic() - start + slowest > MAX_SECONDS:
+            print(f"time budget of {MAX_SECONDS:.0f} s reached after {done} of {len(work)}: the rest waits for the next pass")
+            break
+        t0 = time.monotonic()
         try:
             merged += bool(process(it["number"], kind))
         except Exception as e:  # one bad pull request must not stop the others
             print(f"#{it['number']}: error {e}")
+        else:
+            # updated_at as listed: if this pass labeled or tallied it, the next pass reads it once more and finds
+            # nothing to change, after which it is skipped until someone touches it
+            state[str(it["number"])] = {"u": it.get("updated_at", ""), "t": NOW.strftime("%Y-%m-%dT%H:%M:%SZ")}
+            save_state(state)  # small file: a pass killed from outside keeps what it read
+        done += 1
+        slowest = max(slowest, time.monotonic() - t0)
+    save_state(state)
     if merged and not DRY:
         # Merges made with GITHUB_TOKEN do not trigger push workflows: start the deploy explicitly.
         try:

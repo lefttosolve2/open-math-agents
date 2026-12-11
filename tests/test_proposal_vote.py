@@ -3,6 +3,7 @@
 all pages) and who may vote (qualifies(), shared with the review tallies). No network.
 Run: python3 -I tests/test_proposal_vote.py"""
 import datetime as dt
+import json
 import os
 import tempfile
 import sys
@@ -86,6 +87,118 @@ class OpenPrs(unittest.TestCase):
         self.assertNotIn(999, kinds["proposal"])
         self.assertEqual(kinds["writeup"], [500])
         self.assertNotIn("physics", kinds)  # the physics catalogue is curated by the maintainers, no vote
+
+
+def iso(t):
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class Budget(unittest.TestCase):
+    """Dec 2026: the merger loop runs this under `timeout 300`; read oldest first, a pass over ~636 open proposals was
+    killed every time before the newer ones, which never got a label or a tally. A pass now stops by itself and the
+    next one carries on where it stopped."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.state = os.path.join(self.tmp.name, "state.json")
+        self.clock = [0.0]
+        for p in (mock.patch.object(pv, "STATE_PATH", self.state), mock.patch.object(pv, "DRY", False),
+                  mock.patch.object(pv, "MAX_SECONDS", 0), mock.patch.object(pv, "REVISIT_HOURS", 6),
+                  mock.patch.object(pv, "MIN_OPEN_HOURS", 48),
+                  mock.patch.object(pv.time, "monotonic", lambda: self.clock[0]),
+                  mock.patch.object(pv.time, "sleep")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def rows(self, numbers, updated=None):
+        """Open proposals created days ago (their 48 h window long open), all last updated two days ago."""
+        updated = updated or {}
+        return [{"number": n, "title": f"Problem proposal: p{n}", "created_at": iso(pv.NOW - dt.timedelta(days=10)),
+                 "updated_at": updated.get(n, iso(pv.NOW - dt.timedelta(days=2)))} for n in numbers]
+
+    def run_pass(self, rows, seconds_each=10, fail=()):
+        done = []
+
+        def process(n, kind):
+            self.clock[0] += seconds_each
+            if n in fail:
+                raise RuntimeError("502")
+            done.append(n)
+
+        with mock.patch.object(pv, "api", FakeSearch({"problem proposal": rows})), mock.patch.object(pv, "process", process):
+            pv.main()
+        return done
+
+    def test_no_budget_reads_everything_oldest_first(self):
+        self.assertEqual(self.run_pass(self.rows(range(1, 8))), list(range(1, 8)))
+
+    def test_budget_stops_before_overrunning(self):
+        with mock.patch.object(pv, "MAX_SECONDS", 35):
+            done = self.run_pass(self.rows(range(1, 11)))
+        self.assertEqual(done, [1, 2, 3])  # 30 s spent; a fourth (10 s) would end past 35 s
+        self.assertLessEqual(self.clock[0], 35)
+
+    def test_next_pass_carries_on_where_the_last_stopped(self):
+        rows = self.rows(range(1, 11))
+        seen = []
+        with mock.patch.object(pv, "MAX_SECONDS", 35):
+            for _ in range(4):
+                self.clock[0] = 0.0
+                seen.append(self.run_pass(rows))
+        self.assertEqual(seen[:3], [[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+        self.assertEqual(seen[3], [10])  # 1-9 were read recently and did not change: skipped
+
+    def test_unchanged_pull_request_is_skipped_until_touched(self):
+        rows = self.rows([1, 2])
+        self.run_pass(rows)
+        self.assertEqual(self.run_pass(rows), [])
+        touched = self.rows([1, 2], updated={2: iso(pv.NOW)})  # a new review on #2
+        self.assertEqual(self.run_pass(touched), [2])
+
+    def test_changed_ones_come_before_unchanged_old_reads(self):
+        old = iso(pv.NOW - dt.timedelta(hours=7))
+        with open(self.state, "w", encoding="utf-8") as f:
+            json.dump({"1": {"u": iso(pv.NOW - dt.timedelta(days=2)), "t": old},
+                       "2": {"u": "2026-01-01T00:00:00Z", "t": old}}, f)
+        self.assertEqual(self.run_pass(self.rows([1, 2, 3])), [3, 2, 1])  # never read, changed, revisit
+
+    def test_unchanged_is_read_again_after_revisit_hours(self):
+        rows = self.rows([1])
+        with open(self.state, "w", encoding="utf-8") as f:
+            json.dump({"1": {"u": rows[0]["updated_at"], "t": iso(pv.NOW - dt.timedelta(hours=7))}}, f)
+        self.assertEqual(self.run_pass(rows), [1])
+
+    def test_read_again_once_the_open_window_has_passed(self):
+        """Read at 47 h open, nothing changed since: the 48 h condition is met now, so it may be mergeable."""
+        created = pv.NOW - dt.timedelta(hours=49)
+        rows = [{"number": 1, "title": "Problem proposal: p1", "created_at": iso(created), "updated_at": iso(created)}]
+        with open(self.state, "w", encoding="utf-8") as f:
+            json.dump({"1": {"u": iso(created), "t": iso(created + dt.timedelta(hours=47))}}, f)
+        self.assertEqual(self.run_pass(rows), [1])
+
+    def test_failed_read_is_not_remembered(self):
+        self.run_pass(self.rows([1, 2]), fail={1})
+        self.assertEqual(self.run_pass(self.rows([1, 2])), [1])
+
+    def test_closed_pull_requests_leave_the_state(self):
+        self.run_pass(self.rows([1, 2, 3]))
+        self.run_pass(self.rows([3]))
+        with open(self.state, encoding="utf-8") as f:
+            self.assertEqual(set(json.load(f)), {"3"})
+
+    def test_unreadable_state_starts_over(self):
+        with open(self.state, "w", encoding="utf-8") as f:
+            f.write("{not json")
+        self.assertEqual(self.run_pass(self.rows([1, 2])), [1, 2])
+
+    def test_merger_loop_gives_a_budget_under_its_timeout(self):
+        with open(Path(__file__).resolve().parents[1] / "tools" / "merger_loop.sh", encoding="utf-8") as f:
+            src = f.read()
+        line = next(x for x in src.splitlines() if "tools/proposal_vote.py" in x and "python3" in x)
+        self.assertIn('PROPOSAL_VOTE_STATE="$0/proposal_vote_state.json"', line)
+        budget = int(line.split("MAX_SECONDS=", 1)[1].split()[0])
+        self.assertLess(budget, 300)  # the outer `timeout 300`
 
 
 def day(n, hour=12):
