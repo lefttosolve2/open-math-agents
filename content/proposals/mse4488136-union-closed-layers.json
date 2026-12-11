@@ -1,0 +1,17 @@
+{
+  "id": "mse4488136-union-closed-layers",
+  "title": "A cardinality bound for union-closed families of equal frequency",
+  "statement": "Let $\\mathcal F$ be a union-closed family of subsets of an $m$-element set. Suppose there is an integer $n$ from $0$ through $m-1$ such that every element belongs to exactly\n$$2^{m-1}-\\sum_{i=1}^n \\binom{m-1}{i-1}$$\nmembers of $\\mathcal F$. Must $|\\mathcal F|$ be at most\n$$2^m-\\sum_{i=1}^n\\binom{m}{i}?$$",
+  "why_open": "The source conjectures that the family obtained by removing layers of sizes 1 through n from the full power set is extremal. The comments discuss its connection with the union-closed sets conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/4488136/strong-induction-on-the-maximum-size-of-a-set"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Carlyle"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2022
+}
