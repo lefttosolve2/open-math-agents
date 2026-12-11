@@ -1,0 +1,13 @@
+{
+  "id": "nandakumar-joint-max-triangles",
+  "title": "Can arbitrarily many noncongruent inscribed triangles maximize both area and perimeter?",
+  "statement": "For each positive integer $n$, is there a convex polygon whose maximum-area inscribed triangles are exactly the same as its maximum-perimeter inscribed triangles, with exactly $n$ such triangles, pairwise noncongruent? An inscribed triangle has all three vertices on the boundary of the polygon. The maxima are taken over all such triangles, and triangles with the same three vertices count once. This asks for a prescribed number of simultaneous maximizers in the existence question posed by Nandakumar.",
+  "why_open": "Nandakumar asks in question 4 of his June 15, 2026 note whether one convex region can have several noncongruent inscribed triangles which simultaneously maximize area and perimeter. The preceding questions in the note ask about prescribed multiplicities for each objective on its own. The note gives no construction for the simultaneous problem.",
+  "references": [
+    "https://nandacumar.blogspot.com/2026/06/mutually-non-congruent-inscribed.html"
+  ],
+  "fields": ["Convex & Discrete Geometry", "Geometry"],
+  "proposer": "JJYYY-JJY",
+  "authors": ["R. Nandakumar"],
+  "year": 2026
+}
