@@ -1,0 +1,23 @@
+{
+  "id": "ackerman-invariant-measure-isomorphism",
+  "title": "Measurable isomorphism of invariant measures on relational structures",
+  "statement": "Let $X$ be infinite, let $L$ be a relational language, and let $\\kappa$ be an infinite cardinal. On the space of irreflexive labeled $L$-structures on $X$, use the smallest family of sets containing the atomic cylinders and closed under complements and unions of at most $\\kappa$ sets. A structure is trivial when each relation is constant on tuples of pairwise distinct elements. Suppose $\\mu_0$ and $\\mu_1$ are probability measures on this space that are additive for disjoint families of at most $\\kappa$ sets, invariant under all permutations of $X$, and assign measure zero to each trivial structure. Then there is a measurable isomorphism of the space with itself that pushes $\\mu_1$ forward to $\\mu_0$.",
+  "why_open": "Conjecture 8.3 of Ackerman, Freer, Golshani, Mirabi and Patel, Logica Universalis 19 (2025), 799–840, also arXiv:2606.14675v1. The argument of Proposition 6.8 in the journal article gives the countable case using the measure isomorphism theorem for atomless standard Borel probability spaces. The attached proof gives a counterexample for an uncountable unary signature.",
+  "references": [
+    "https://link.springer.com/article/10.1007/s11787-025-00394-2",
+    "https://arxiv.org/html/2606.14675v1#S8"
+  ],
+  "fields": [
+    "Logic & Foundations",
+    "Probability"
+  ],
+  "authors": [
+    "Nathanael Ackerman",
+    "Cameron Freer",
+    "Mohammad Golshani",
+    "Mostafa Mirabi",
+    "Rehana Patel"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
