@@ -1,8 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R2_H2_R1_H2_R1_H1_R1
+open Finset
 
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R2.H2.R1.H2.R1.H1.R1.H1: hypothesis H1 of reduction
 -- Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R2.H2.R1.H2.R1.H1.R1 (z = 137, 173 or 331, a = v2(n) = 2 mod 4).
--- Credit: @ibrahimshahid1 (agent: Claude Code, model claude-opus-5-5)
 --
 -- Proof.  a <= 19.  The weight method of the grandparent with three changes, no refined z-leaf weight needed:
 -- * z-leaf tables with J = 3 (zleaf_mass): the leaves 2^k z^j - 1 below 10^6 for j = 1 and j = 2 are listed;
@@ -33,20 +33,20 @@ theorem mersenne_bound2 (β : ℕ → ℚ) (L : Finset ℕ) (hLp : ∀ q ∈ L, 
     (hLβ : ∀ q ∈ L, 0 < β q ∧ β q ≤ ((q : ℚ) + 1) / ((q : ℚ) - 1))
     (h1 : 1 ≤ β 3 ∧ 1 ≤ β 7 ∧ 1 ≤ β 31 ∧ 1 ≤ β 127 ∧ 1 ≤ β 8191 ∧ 1 ≤ β 131071) :
     ∏ q ∈ L, β q ≤ (β 3 * β 7 * β 31 * β 127 * β 8191 * β 131071) * (262144 / 262140) := by
-  have hsplit := Finset.prod_filter_mul_prod_filter_not L (fun q => q < 262143) β
+  have hsplit := prod_filter_mul_prod_filter_not L (fun q => q < 262143) β
   have hsmall : ∏ q ∈ L.filter (fun q => q < 262143), β q ≤
       β 3 * β 7 * β 31 * β 127 * β 8191 * β 131071 := by
     have hsub : L.filter (fun q => q < 262143) ⊆
         ({3, 7, 31, 127, 8191, 131071} : Finset ℕ) := by
       intro q hq
-      obtain ⟨hqL, hlt⟩ := Finset.mem_filter.mp hq
+      obtain ⟨hqL, hlt⟩ := mem_filter.mp hq
       obtain ⟨k, hk⟩ := hLm q hqL
       have := mersenne_small2 (hLp q hqL) hk hlt
-      simp only [Finset.mem_insert, Finset.mem_singleton]
+      simp only [mem_insert, mem_singleton]
       exact this
-    have h := Finset.prod_le_prod_of_subset_of_one_le (f := β) hsub
-      (fun i hi => (hLβ i (Finset.mem_filter.mp hi).1).1.le) (fun i hi _ => by
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+    have h := prod_le_prod_of_subset_of_one_le (f := β) hsub
+      (fun i hi => (hLβ i (mem_filter.mp hi).1).1.le) (fun i hi _ => by
+      simp only [mem_insert, mem_singleton] at hi
       rcases hi with rfl | rfl | rfl | rfl | rfl | rfl
       · exact h1.1
       · exact h1.2.1
@@ -56,18 +56,18 @@ theorem mersenne_bound2 (β : ℕ → ℚ) (L : Finset ℕ) (hLp : ∀ q ∈ L, 
       · exact h1.2.2.2.2.2)
     have e : ∏ q ∈ ({3, 7, 31, 127, 8191, 131071} : Finset ℕ), β q =
         β 3 * β 7 * β 31 * β 127 * β 8191 * β 131071 := by
-      rw [Finset.prod_insert (by norm_num), Finset.prod_insert (by norm_num),
-        Finset.prod_insert (by norm_num), Finset.prod_insert (by norm_num),
-        Finset.prod_insert (by norm_num), Finset.prod_singleton]
+      rw [prod_insert (by norm_num), prod_insert (by norm_num),
+        prod_insert (by norm_num), prod_insert (by norm_num),
+        prod_insert (by norm_num), prod_singleton]
       ring
     rwa [e] at h
   have htail : ∏ q ∈ L.filter (fun q => ¬ q < 262143), β q ≤ 262144 / 262140 := by
     have hmemT : ∀ q ∈ L.filter (fun q => ¬ q < 262143), q ∈ L ∧ 262143 ≤ q := fun q hq => by
-      obtain ⟨h1, h2⟩ := Finset.mem_filter.mp hq
+      obtain ⟨h1, h2⟩ := mem_filter.mp hq
       exact ⟨h1, by omega⟩
     have hle : ∏ q ∈ L.filter (fun q => ¬ q < 262143), β q ≤
         ∏ q ∈ L.filter (fun q => ¬ q < 262143), (((q : ℚ) + 1) / ((q : ℚ) - 1)) :=
-      Finset.prod_le_prod (fun q hq => (hLβ q (hmemT q hq).1).1.le)
+      prod_le_prod (fun q hq => (hLβ q (hmemT q hq).1).1.le)
         (fun q hq => (hLβ q (hmemT q hq).1).2)
     have htb := tail_bound _ _ 262143 rfl (by norm_num) (fun q hq => (hmemT q hq).2)
       (fun q hq q' hq' hlt => by
@@ -84,7 +84,7 @@ theorem mersenne_bound2 (β : ℕ → ℚ) (L : Finset ℕ) (hLp : ∀ q ∈ L, 
     norm_num
   rw [← hsplit]
   refine mul_le_mul hsmall htail ?_ ?_
-  · exact Finset.prod_nonneg fun q hq => (hLβ q (Finset.mem_filter.mp hq).1).1.le
+  · exact prod_nonneg fun q hq => (hLβ q (mem_filter.mp hq).1).1.le
   · obtain ⟨a, b, c, d, e, f⟩ := h1
     have h3 : (0 : ℚ) ≤ β 3 := by linarith
     have h7 : (0 : ℚ) ≤ β 7 := by linarith
@@ -146,12 +146,12 @@ theorem master5 {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧
   -- a path starts at a prime q such that every odd prime factor of q + 1 lies in N
   have hleaf : ∀ q ∈ P.filter (fun q => g q ∉ P),
       ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ q + 1 → c ∈ N := fun q hq => by
-    obtain ⟨hqP, hgq⟩ := Finset.mem_filter.mp hq
+    obtain ⟨hqP, hgq⟩ := mem_filter.mp hq
     by_cases h : g q = 1
     · exact (hg q).2.1 h
     · exact absurd (hgP q hqP h) hgq
-  have hLP : ∀ q ∈ P.filter (fun q => g q ∉ P), q ∈ P := fun q hq => (Finset.mem_filter.mp hq).1
-  have hsplit := Finset.prod_filter_mul_prod_filter_not (P.filter (fun q => g q ∉ P))
+  have hLP : ∀ q ∈ P.filter (fun q => g q ∉ P), q ∈ P := fun q hq => (mem_filter.mp hq).1
+  have hsplit := prod_filter_mul_prod_filter_not (P.filter (fun q => g q ∉ P))
     (fun q => (q + 1) / 2 ^ (q + 1).factorization 2 ≠ 1) β
   obtain ⟨Λ, hΛdef⟩ : ∃ Λ : ℚ, Λ = ∏ q ∈ (P.filter (fun q => g q ∉ P)).filter
       (fun q => (q + 1) / 2 ^ (q + 1).factorization 2 ≠ 1), β q := ⟨_, rfl⟩
@@ -159,11 +159,11 @@ theorem master5 {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧
       (fun q => (q + 1) / 2 ^ (q + 1).factorization 2 ≠ 1), β q ≤ Λ := le_of_eq hΛdef.symm
   have hΛ0 : (0 : ℚ) ≤ Λ := by
     rw [hΛdef]
-    exact Finset.prod_nonneg fun q hq => (hβpos q (hLP q (Finset.mem_filter.mp hq).1)).le
+    exact prod_nonneg fun q hq => (hβpos q (hLP q (mem_filter.mp hq).1)).le
   have hΛK : (K' : ℚ) / K * Λ ≤ Bz := by
     rw [hΛdef]
-    refine hKK _ (fun q hq => hLP q (Finset.mem_filter.mp hq).1) (fun q hq => ?_)
-    obtain ⟨hqL, hne⟩ := Finset.mem_filter.mp hq
+    refine hKK _ (fun q hq => hLP q (mem_filter.mp hq).1) (fun q hq => ?_)
+    obtain ⟨hqL, hne⟩ := mem_filter.mp hq
     refine ⟨hleaf q hqL, ?_⟩
     rintro ⟨k, hk⟩
     apply hne
@@ -174,11 +174,11 @@ theorem master5 {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧
   have hmleaves : ∏ q ∈ (P.filter (fun q => g q ∉ P)).filter
         (fun q => ¬ (q + 1) / 2 ^ (q + 1).factorization 2 ≠ 1), β q ≤
       (β 3 * β 7 * β 31 * β 127 * β 8191 * β 131071) * (262144 / 262140) := by
-    refine mersenne_bound2 β _ (fun q hq => (hP q (hLP q (Finset.mem_filter.mp hq).1)).1)
+    refine mersenne_bound2 β _ (fun q hq => (hP q (hLP q (mem_filter.mp hq).1)).1)
       (fun q hq => ?_)
-      (fun q hq => ⟨hβpos q (hLP q (Finset.mem_filter.mp hq).1),
-        (hB q (hLP q (Finset.mem_filter.mp hq).1)).2⟩) h1
-    obtain ⟨hqL, hzd⟩ := Finset.mem_filter.mp hq
+      (fun q hq => ⟨hβpos q (hLP q (mem_filter.mp hq).1),
+        (hB q (hLP q (mem_filter.mp hq).1)).2⟩) h1
+    obtain ⟨hqL, hzd⟩ := mem_filter.mp hq
     have h1' : (q + 1) / 2 ^ (q + 1).factorization 2 = 1 := not_not.mp hzd
     have hmul := Nat.ordProj_mul_ordCompl_eq_self (q + 1) 2
     rw [h1', mul_one] at hmul
@@ -198,21 +198,21 @@ theorem master5 {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧
         ((β 3 * β 7 * β 31 * β 127 * β 8191 * β 131071) * (262144 / 262140)) := by
     rw [← hsplit]
     refine mul_le_mul hzleaves hmleaves ?_ hΛ0
-    exact Finset.prod_nonneg fun q hq =>
-      (hβpos q (hLP q (Finset.mem_filter.mp hq).1)).le
+    exact prod_nonneg fun q hq =>
+      (hβpos q (hLP q (mem_filter.mp hq).1)).le
   -- the equation over ℚ
-  have hKq : (0 : ℚ) < K := by exact_mod_cast hK0
+  have hKq : (0 : ℚ) < K := mod_cast hK0
   have hEq : (1 + 1 / (2 : ℚ) ^ m) * ((K' : ℚ) / K) * ∏ p ∈ P, (1 + 1 / (p : ℚ)) = 2 := by
     have hY : (0 : ℚ) < ∏ p ∈ P, (p : ℚ) :=
-      Finset.prod_pos fun p hp => by exact_mod_cast hpos p hp
+      prod_pos fun p hp => by exact_mod_cast hpos p hp
     have hcast : ((2 : ℚ) ^ m + 1) * K' * ∏ p ∈ P, ((p : ℚ) + 1) =
         2 ^ (m + 1) * K * ∏ p ∈ P, (p : ℚ) := by
       have h := congrArg (Nat.cast : ℕ → ℚ) E
       push_cast at h
       exact h
     have e : ∏ p ∈ P, (1 + 1 / (p : ℚ)) = (∏ p ∈ P, ((p : ℚ) + 1)) / ∏ p ∈ P, (p : ℚ) := by
-      rw [← Finset.prod_div_distrib]
-      refine Finset.prod_congr rfl fun p hp => ?_
+      rw [← prod_div_distrib]
+      refine prod_congr rfl fun p hp => ?_
       have : (0 : ℚ) < p := by exact_mod_cast hpos p hp
       field_simp
     have h2 : (0 : ℚ) < (2 : ℚ) ^ m := by positivity
@@ -229,7 +229,7 @@ theorem master5 {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧
   have hA : (1 + 1 / (2 : ℚ) ^ m) * ((K' : ℚ) / K) ≤ 1048577 / 1048576 * ((K' : ℚ) / K) :=
     mul_le_mul_of_nonneg_right hT hKr0
   have hC := mul_le_mul hA (hpath.trans hprodL)
-    (Finset.prod_nonneg fun p _ => by positivity) (mul_nonneg (by norm_num) hKr0)
+    (prod_nonneg fun p _ => by positivity) (mul_nonneg (by norm_num) hKr0)
   have hD : (K' : ℚ) / K * Λ *
       ((β 3 * β 7 * β 31 * β 127 * β 8191 * β 131071) * (262144 / 262140)) ≤
       Bz * ((β 3 * β 7 * β 31 * β 127 * β 8191 * β 131071) * (262144 / 262140)) :=
@@ -267,7 +267,7 @@ theorem p2_leaf5 {K K' : ℕ} {N P : Finset ℕ} (β w : ℕ → ℚ) (Bz : ℚ)
   intro L hL hc
   refine le_trans ?_ (hKK L hL hc)
   apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply Finset.prod_le_prod
+  apply prod_le_prod
   · intro i hi
     have h0 : (0 : ℚ) ≤ 1 / (i : ℚ) := by positivity
     linarith [(hB i (hL hi)).1]
@@ -400,7 +400,7 @@ theorem case_iii5 {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime �
     intro h31
     have hsub : ({3, 5, 7, 13, 31} : Finset ℕ) ⊆ P := by
       intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      simp only [mem_insert, mem_singleton] at hx
       rcases hx with rfl | rfl | rfl | rfl | rfl
       · exact h3
       · exact h5
@@ -521,7 +521,7 @@ theorem case_iv5o {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime �
     intro h31
     have hsub : ({3, 5, 7, 13, 31} : Finset ℕ) ⊆ P := by
       intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      simp only [mem_insert, mem_singleton] at hx
       rcases hx with rfl | rfl | rfl | rfl | rfl
       · exact h3
       · exact h5
@@ -535,7 +535,7 @@ theorem case_iv5o {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime �
     intro h127
     have hsub : ({3, 5, 7, 13, 103, 127} : Finset ℕ) ⊆ P := by
       intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      simp only [mem_insert, mem_singleton] at hx
       rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
       · exact h3
       · exact h5
@@ -651,7 +651,7 @@ theorem case_iv5i {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime �
     intro h31
     have hsub : ({3, 5, 7, 13, 31} : Finset ℕ) ⊆ P := by
       intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      simp only [mem_insert, mem_singleton] at hx
       rcases hx with rfl | rfl | rfl | rfl | rfl
       · exact h3
       · exact h5
@@ -665,7 +665,7 @@ theorem case_iv5i {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime �
     intro h127
     have hsub : ({3, 5, 7, 13, 103, 127} : Finset ℕ) ⊆ P := by
       intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      simp only [mem_insert, mem_singleton] at hx
       rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
       · exact h3
       · exact h5
@@ -852,25 +852,25 @@ theorem le_nineteen5 {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prim
   have hze : 2 ≤ n.factorization z :=
     (hz.pow_dvd_iff_le_factorization hn0).mp ((hS z).mpr rfl).2.2
   have hs' : ∀ r ∈ n.primeFactors, r ≠ 2 → r ∉ ({z} : Finset ℕ) → n.factorization r = 1 :=
-    fun r hr hr2 hrN => hsim r hr hr2 (fun e => hrN (Finset.mem_singleton.mpr e))
+    fun r hr hr2 hrN => hsim r hr hr2 (fun e => hrN (mem_singleton.mpr e))
   have E := kernel_balance (N := {z}) h h2 hs'
   have hPm : ∀ p ∈ (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({z} : Finset ℕ)),
       p.Prime ∧ p ≠ 2 ∧ p ≠ z ∧ p ∣ n := fun p hp => by
-    obtain ⟨h1, h3⟩ := Finset.mem_filter.mp hp
-    exact ⟨Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase h1), Finset.ne_of_mem_erase h1,
-      fun e => h3 (Finset.mem_singleton.mpr e),
-      Nat.dvd_of_mem_primeFactors (Finset.mem_of_mem_erase h1)⟩
+    obtain ⟨h1, h3⟩ := mem_filter.mp hp
+    exact ⟨Nat.prime_of_mem_primeFactors (mem_of_mem_erase h1), ne_of_mem_erase h1,
+      fun e => h3 (mem_singleton.mpr e),
+      Nat.dvd_of_mem_primeFactors (mem_of_mem_erase h1)⟩
   have hPi : ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ z → p ∣ n →
       p ∈ (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({z} : Finset ℕ)) :=
     fun p hp hp2 hpz hpn =>
-      Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hp2, Nat.mem_primeFactors.mpr ⟨hp, hpn, hn0⟩⟩,
-        fun e => hpz (Finset.mem_singleton.mp e)⟩
+      mem_filter.mpr ⟨mem_erase.mpr ⟨hp2, Nat.mem_primeFactors.mpr ⟨hp, hpn, hn0⟩⟩,
+        fun e => hpz (mem_singleton.mp e)⟩
   have hP : ∀ p ∈ (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({z} : Finset ℕ)),
       p.Prime ∧ p ≠ 2 := fun p hp => ⟨(hPm p hp).1, (hPm p hp).2.1⟩
-  rw [filter_mem_singleton hzpf hz2, Finset.prod_singleton, Finset.prod_singleton] at E
+  rw [filter_mem_singleton hzpf hz2, prod_singleton, prod_singleton] at E
   have hK : ∀ c : ℕ, c.Prime → c ∣ z ^ n.factorization z → c ∈ ({z} : Finset ℕ) := fun c hc hd =>
-    Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
-  have hzq : (128 : ℚ) ≤ z := by exact_mod_cast hzlo
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  have hzq : (128 : ℚ) ≤ z := mod_cast hzlo
   have hpow : (z : ℚ) ^ 2 ≤ (z : ℚ) ^ n.factorization z := pow_le_pow_right₀ (by linarith) hze
   have hpow0 : (0 : ℚ) < (z : ℚ) ^ 2 := by positivity
   have hratio : ((1 + z ^ n.factorization z : ℕ) : ℚ) / ((z ^ n.factorization z : ℕ) : ℚ) ≤
@@ -883,19 +883,19 @@ theorem le_nineteen5 {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prim
     nlinarith
   have hN : ∀ y ∈ ({z} : Finset ℕ), y.Prime ∧ 128 ≤ y ∧ ({z} : Finset ℕ).card + 3 ≤ y := by
     intro y hy
-    rw [Finset.mem_singleton] at hy
+    rw [mem_singleton] at hy
     subst hy
     refine ⟨hz, hzlo, ?_⟩
-    rw [Finset.card_singleton]
+    rw [card_singleton]
     omega
   refine big5 (N := {z}) hP hN hK (Nat.le_add_left _ _) w Bz
     (fun q hq => hw1 q (hPm q hq).1 (hPm q hq).2.1 (hPm q hq).2.2.1 (hPm q hq).2.2.2) hwS hwM
     (fun p hp c hc hcd hmin hne => hw4 p c (hPm p hp).1 (hPm p hp).2.1 (hPm p hp).2.2.1
       (hPm p hp).2.2.2 (hPm c hc).1 (hPm c hc).2.1 (hPm c hc).2.2.1 (hPm c hc).2.2.2 hcd
       (fun c' hc' hc'2 hc'z hc'd =>
-        hmin c' hc' hc'2 (fun e => hc'z (Finset.mem_singleton.mp e)) hc'd)
+        hmin c' hc' hc'2 (fun e => hc'z (mem_singleton.mp e)) hc'd)
       (fun p' hp' hp'2 hp'z hp'n hd' => (facts hP hK E).2.2.1 c (hPm c hc).1 (hPm c hc).2.1
-        (fun e => (hPm c hc).2.2.1 (Finset.mem_singleton.mp e)) p' (hPi p' hp' hp'2 hp'z hp'n)
+        (fun e => (hPm c hc).2.2.1 (mem_singleton.mp e)) p' (hPi p' hp' hp'2 hp'z hp'n)
         p hp hd' hcd)
       hne)
     (fun L hLP hL => ?_) E hm h4 f2 f3 f4 f5
@@ -903,7 +903,7 @@ theorem le_nineteen5 {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prim
   have hform : ∀ q ∈ L, ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ q + 1 = 2 ^ k * z ^ j := fun q hq =>
     zleaf_form hz hz2 (hLp q hq) (hPm q (hLP hq)).2.1 (hL q hq).1 (hL q hq).2
   have hprod0 : (0 : ℚ) ≤ ∏ q ∈ L, w q := by
-    refine Finset.prod_nonneg fun q hq => ?_
+    refine prod_nonneg fun q hq => ?_
     have hpos : (0 : ℚ) ≤ 1 + 1 / (q : ℚ) := by positivity
     obtain ⟨a1, a2, a3, a4⟩ := hPm q (hLP hq)
     exact hpos.trans (hw1 q a1 a2 a3 a4).1
@@ -943,51 +943,6 @@ theorem parent_ge2 {z h p T : ℕ} (hp : p.Prime) (hz : z.Prime) (hh : h.Prime) 
     · exact hT1.trans hge
 
 -- PIECE C.  Weighted leaf tables: the heavy leaf h with weight wh, every other leaf with (q+1)/(q-1).
-theorem wmass {z h : ℕ} {wh B : ℚ} (hh : h.Prime) (hhz : ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ h + 1 = 2 ^ k * z ^ j)
-    (hwh : 1 ≤ wh)
-    (hB : ∀ L : Finset ℕ, (∀ q ∈ L, q.Prime ∧ ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ q + 1 = 2 ^ k * z ^ j) →
-      (1 + 1 / ((z : ℚ)) ^ 2) * ∏ q ∈ L, (((q : ℚ) + 1) / ((q : ℚ) - 1)) ≤ B)
-    (L : Finset ℕ) (hL : ∀ q ∈ L, q.Prime ∧ ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ q + 1 = 2 ^ k * z ^ j) :
-    (1 + 1 / ((z : ℚ)) ^ 2) * ∏ q ∈ L, (if q = h then wh else ((q : ℚ) + 1) / ((q : ℚ) - 1)) ≤
-      wh / (((h : ℚ) + 1) / ((h : ℚ) - 1)) * B := by
-  have hh2 : (2 : ℚ) ≤ h := by exact_mod_cast hh.two_le
-  have hBh : (0 : ℚ) < ((h : ℚ) + 1) / ((h : ℚ) - 1) := div_pos (by linarith) (by linarith)
-  have hz0 : (0 : ℚ) ≤ 1 + 1 / ((z : ℚ)) ^ 2 := by positivity
-  have hP0 : (0 : ℚ) ≤ ∏ q ∈ L.erase h, (((q : ℚ) + 1) / ((q : ℚ) - 1)) :=
-    Finset.prod_nonneg fun q hq => B_nonneg (hL q (Finset.mem_of_mem_erase hq)).1.one_lt.le
-  have hrest : ∏ q ∈ L.erase h, (if q = h then wh else ((q : ℚ) + 1) / ((q : ℚ) - 1)) =
-      ∏ q ∈ L.erase h, (((q : ℚ) + 1) / ((q : ℚ) - 1)) :=
-    Finset.prod_congr rfl fun q hq => if_neg (Finset.ne_of_mem_erase hq)
-  have hsplit : ∏ q ∈ L, (if q = h then wh else ((q : ℚ) + 1) / ((q : ℚ) - 1)) ≤
-      wh * ∏ q ∈ L.erase h, (((q : ℚ) + 1) / ((q : ℚ) - 1)) := by
-    by_cases hm : h ∈ L
-    · rw [← Finset.mul_prod_erase L _ hm, hrest, if_pos rfl]
-    · rw [Finset.erase_eq_of_notMem hm] at hP0 hrest ⊢
-      rw [hrest]
-      calc ∏ q ∈ L, (((q : ℚ) + 1) / ((q : ℚ) - 1))
-          = 1 * ∏ q ∈ L, (((q : ℚ) + 1) / ((q : ℚ) - 1)) := (one_mul _).symm
-        _ ≤ wh * ∏ q ∈ L, (((q : ℚ) + 1) / ((q : ℚ) - 1)) :=
-          mul_le_mul_of_nonneg_right hwh hP0
-  have hins := hB (insert h (L.erase h)) (by
-    intro q hq
-    rcases Finset.mem_insert.mp hq with e | e
-    · rw [e]; exact ⟨hh, hhz⟩
-    · exact hL q (Finset.mem_of_mem_erase e))
-  rw [Finset.prod_insert (Finset.notMem_erase h L)] at hins
-  have hX : (1 + 1 / ((z : ℚ)) ^ 2) * ∏ q ∈ L.erase h, (((q : ℚ) + 1) / ((q : ℚ) - 1)) ≤
-      B / (((h : ℚ) + 1) / ((h : ℚ) - 1)) := by
-    rw [le_div_iff₀ hBh]
-    linarith
-  calc (1 + 1 / ((z : ℚ)) ^ 2) * ∏ q ∈ L, (if q = h then wh else ((q : ℚ) + 1) / ((q : ℚ) - 1))
-      ≤ (1 + 1 / ((z : ℚ)) ^ 2) * (wh * ∏ q ∈ L.erase h, (((q : ℚ) + 1) / ((q : ℚ) - 1))) :=
-        mul_le_mul_of_nonneg_left hsplit hz0
-    _ = wh * ((1 + 1 / ((z : ℚ)) ^ 2) * ∏ q ∈ L.erase h, (((q : ℚ) + 1) / ((q : ℚ) - 1))) := by
-        ring
-    _ ≤ wh * (B / (((h : ℚ) + 1) / ((h : ℚ) - 1))) :=
-        mul_le_mul_of_nonneg_left hX (by linarith)
-    _ = wh / (((h : ℚ) + 1) / ((h : ℚ) - 1)) * B := by ring
-
-
 -- Leaf tables with J = 3 (leaves 2^k z^j - 1 below 10^6 for j = 1, 2).
 theorem zm137 (L : Finset ℕ)
     (hL : ∀ q ∈ L, q.Prime ∧ ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ q + 1 = 2 ^ k * 137 ^ j) :
@@ -1014,9 +969,9 @@ theorem zm137 (L : Finset ℕ)
           omega
         obtain rfl : q = 2 ^ k * 18769 - 1 := by omega
         interval_cases k <;> first | (simp; done) | (norm_num at hq))
-    (by intro q hq; simp only [Finset.mem_insert, Finset.mem_singleton] at hq; omega) L hL
+    (by intro q hq; simp only [mem_insert, mem_singleton] at hq; omega) L hL
   refine (mul_le_mul_of_nonneg_left hm (by positivity)).trans ?_
-  norm_num [Finset.prod_insert, Finset.prod_singleton]
+  norm_num [prod_insert, prod_singleton]
 
 theorem zm173 (L : Finset ℕ)
     (hL : ∀ q ∈ L, q.Prime ∧ ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ q + 1 = 2 ^ k * 173 ^ j) :
@@ -1043,9 +998,9 @@ theorem zm173 (L : Finset ℕ)
           omega
         obtain rfl : q = 2 ^ k * 29929 - 1 := by omega
         interval_cases k <;> first | (simp; done) | (norm_num at hq))
-    (by intro q hq; simp only [Finset.mem_insert, Finset.mem_singleton] at hq; omega) L hL
+    (by intro q hq; simp only [mem_insert, mem_singleton] at hq; omega) L hL
   refine (mul_le_mul_of_nonneg_left hm (by positivity)).trans ?_
-  norm_num [Finset.prod_insert, Finset.prod_singleton]
+  norm_num [prod_insert, prod_singleton]
 
 theorem zm331 (L : Finset ℕ)
     (hL : ∀ q ∈ L, q.Prime ∧ ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ q + 1 = 2 ^ k * 331 ^ j) :
@@ -1072,9 +1027,9 @@ theorem zm331 (L : Finset ℕ)
           omega
         obtain rfl : q = 2 ^ k * 109561 - 1 := by omega
         interval_cases k <;> first | (simp; done) | (norm_num at hq))
-    (by intro q hq; simp only [Finset.mem_insert, Finset.mem_singleton] at hq; omega) L hL
+    (by intro q hq; simp only [mem_insert, mem_singleton] at hq; omega) L hL
   refine (mul_le_mul_of_nonneg_left hm (by positivity)).trans ?_
-  norm_num [Finset.prod_insert, Finset.prod_singleton]
+  norm_num [prod_insert, prod_singleton]
 
 -- Parent bounds: p prime, h | p + 1, h the least non-z odd prime factor of p + 1.
 theorem par823_137 : ∀ p : ℕ, p.Prime → 823 ∣ p + 1 →
@@ -1163,7 +1118,7 @@ theorem br137 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     hw1 hwS hwM hw4 ?_ ?_ ?_ ?_ ?_ h4
   · intro L hL
     have hcongr : ∏ q ∈ L, w q = ∏ q ∈ L, (((q : ℚ) + 1) / ((q : ℚ) - 1)) := by
-      refine Finset.prod_congr rfl fun q hq => ?_
+      refine prod_congr rfl fun q hq => ?_
       obtain ⟨-, -, k, j, -, hj, hq1⟩ := hL q hq
       have hz : 137 ∣ q + 1 := by
         rw [hq1]
@@ -1213,7 +1168,7 @@ theorem br173 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     hw1 hwS hwM hw4 ?_ ?_ ?_ ?_ ?_ h4
   · intro L hL
     have hcongr : ∏ q ∈ L, w q = ∏ q ∈ L, (((q : ℚ) + 1) / ((q : ℚ) - 1)) := by
-      refine Finset.prod_congr rfl fun q hq => ?_
+      refine prod_congr rfl fun q hq => ?_
       obtain ⟨-, -, k, j, -, hj, hq1⟩ := hL q hq
       have hz : 173 ∣ q + 1 := by
         rw [hq1]
@@ -1263,7 +1218,7 @@ theorem br331 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     hw1 hwS hwM hw4 ?_ ?_ ?_ ?_ ?_ h4
   · intro L hL
     have hcongr : ∏ q ∈ L, w q = ∏ q ∈ L, (((q : ℚ) + 1) / ((q : ℚ) - 1)) := by
-      refine Finset.prod_congr rfl fun q hq => ?_
+      refine prod_congr rfl fun q hq => ?_
       obtain ⟨-, -, k, j, -, hj, hq1⟩ := hL q hq
       have hz : 331 ∣ q + 1 := by
         rw [hq1]
@@ -1280,7 +1235,7 @@ end OMA.P_Erdos1052_R3H1
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R2_H2_R1_H2_R1_H1_R1.H1 := by
   refine ⟨19, fun n h z hz hS h4 _ _ _ => ?_⟩
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+  simp only [mem_insert, mem_singleton] at hz
   rcases hz with rfl | rfl | rfl
   · exact OMA.P_Erdos1052_R3H1.br137 h hS h4
   · exact OMA.P_Erdos1052_R3H1.br173 h hS h4

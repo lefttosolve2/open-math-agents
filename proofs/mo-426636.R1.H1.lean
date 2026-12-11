@@ -362,44 +362,6 @@ end SobolevSharp
 
 open scoped Topology
 
-namespace SobolevSharp
-
-/-- Uniform angular Hölder errors can be integrated before the radial limit. -/
-theorem tendsto_integrated_radial {X : Type*} [MeasurableSpace X] (μ : Measure X)
-    [IsFiniteMeasure μ] {δ α C : ℝ} (hδ : 0 < δ) (hα : 0 < α)
-    {F : X → ℝ → ℝ} {L : X → ℝ}
-    (hL : Integrable L μ)
-    (hF : ∀ r ∈ Ioo (0 : ℝ) δ, Integrable (fun x => F x r) μ)
-    (hprod : ∀ u : ℝ, 0 < u →
-      Integrable (fun z : X × ℝ => z.2 ^ (u - 1) * F z.1 z.2)
-        (μ.prod (volume.restrict (Ioc 0 δ))))
-    (herror : ∀ r ∈ Ioo (0 : ℝ) δ, ∀ᵐ x ∂μ, |F x r - L x| ≤ C * r ^ α) :
-    Tendsto (fun u : ℝ => u * (∫ x, (∫ r in (0 : ℝ)..δ, r ^ (u - 1) * F x r) ∂μ))
-      (𝓝[>] (0 : ℝ)) (𝓝 (∫ x, L x ∂μ)) := by
-  let A (r : ℝ) := ∫ x, F x r ∂μ
-  let K (u : ℝ) (z : X × ℝ) := z.2 ^ (u - 1) * F z.1 z.2
-  have hradial (u : ℝ) (hu : 0 < u) :
-      IntervalIntegrable (fun r : ℝ => r ^ (u - 1) * A r) volume 0 δ := by
-    rw [intervalIntegrable_iff, uIoc_of_le hδ.le]
-    simpa only [IntegrableOn, A, ← integral_const_mul] using (hprod u hu).integral_prod_right
-  have hA (r : ℝ) (hr : r ∈ Ioo (0 : ℝ) δ) :
-      |A r - (∫ x, L x ∂μ)| ≤ (C * μ.real univ) * r ^ α := by
-    change |(∫ x, F x r ∂μ) - (∫ x, L x ∂μ)| ≤ _
-    rw [← integral_sub (hF r hr) hL]
-    rw [← Real.norm_eq_abs, mul_right_comm C]
-    apply norm_integral_le_of_norm_le_const
-    simpa only [Real.norm_eq_abs] using herror r hr
-  have hswap (u : ℝ) (hu : 0 < u) :
-      (∫ x, (∫ r in (0 : ℝ)..δ, r ^ (u - 1) * F x r) ∂μ) =
-        ∫ r in (0 : ℝ)..δ, r ^ (u - 1) * A r := by
-    simpa only [K, A, intervalIntegral.integral_of_le hδ.le, integral_const_mul] using
-      (integral_prod (K u) (hprod u hu)).symm.trans (integral_prod_symm (K u) (hprod u hu))
-  refine (tendsto_radial_integral hδ hα hradial hA).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with u hu
-  rw [hswap u hu]
-
-end SobolevSharp
-
 open Metric Set
 open scoped ContDiff NNReal
 
@@ -610,22 +572,6 @@ theorem translated_power_integral_bound {E : Type*} [NormedAddCommGroup E] [Meas
       rw [integral_const_mul, integral_add hshift hI,
         integral_add_right_eq_self (μ := μ) (fun x => |f x| ^ p) z, two_mul]
 
-/-- The spatially integrated difference quotient decays like (r^{-p}) on each ray. -/
-theorem ray_profile_decay {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [MeasurableSpace E] [BorelSpace E] [MeasurableAdd E]
-    (μ : Measure E) [μ.IsAddRightInvariant] {f : E → ℝ} (hf : Continuous f)
-    {p : ℝ} (hp : 0 ≤ p) (hI : Integrable (fun x => |f x| ^ p) μ)
-    (v : E) {r : ℝ} (hr : 0 < r) :
-    (∫ x, |(f (x + r • v) - f x) / r| ^ p ∂μ) ≤
-      ((2 : ℝ) ^ p * (2 * ∫ x, |f x| ^ p ∂μ)) * r ^ (-p) := by
-  have hbound := (translated_power_integral_bound μ hf hp hI (r • v)).2
-  have heq (x : E) : |(f (x + r • v) - f x) / r| ^ p =
-      |f (x + r • v) - f x| ^ p * r ^ (-p) := by
-    rw [abs_div, abs_of_pos hr, Real.div_rpow (abs_nonneg _) hr.le,
-      Real.rpow_neg hr.le, div_eq_mul_inv]
-  simp only [heq, integral_mul_const]
-  exact mul_le_mul_of_nonneg_right hbound (Real.rpow_nonneg hr.le _)
-
 end SobolevSharp
 
 open Filter MeasureTheory Set
@@ -703,40 +649,6 @@ theorem finite_difference_outside_support_ball {E : Type*} [NormedAddCommGroup E
   constructor
   · rw [hzero _ hxShifted, hzero x (by linarith), sub_self]
   · rw [hderiv, zero_apply]
-
-/-- Measurability and a uniform bound supply the product-integrability hypotheses
-for the finite-measure, near-field calculation. -/
-theorem tendsto_bounded_radial_profile {X : Type*} [MeasurableSpace X] (μ : Measure X)
-    [IsFiniteMeasure μ] {B C : ℝ} {F : X → ℝ → ℝ} {L : X → ℝ}
-    (hF : Measurable (uncurry F)) (hL : Integrable L μ)
-    (hB : ∀ r ∈ Ioc (0 : ℝ) 1, ∀ x, |F x r| ≤ B)
-    (hC : ∀ r ∈ Ioo (0 : ℝ) 1, ∀ᵐ x ∂μ, |F x r - L x| ≤ C * r) :
-    Tendsto (fun u : ℝ => u * (∫ x, (∫ r in (0 : ℝ)..1, r ^ (u - 1) * F x r) ∂μ))
-      (𝓝[>] (0 : ℝ)) (𝓝 (∫ x, L x ∂μ)) := by
-  refine tendsto_integrated_radial (α := 1) (C := C) μ zero_lt_one zero_lt_one hL ?_ ?_ ?_
-  · intro r hr
-    exact (integrable_const B).mono' (hF.comp measurable_prodMk_right).aestronglyMeasurable
-      (Eventually.of_forall fun x => by
-        simpa only [Real.norm_eq_abs] using hB r ⟨hr.1, hr.2.le⟩ x)
-  · intro u hu
-    let ν := (volume : Measure ℝ).restrict (Ioc 0 1)
-    have hI : Integrable (fun r : ℝ => r ^ (u - 1)) ν :=
-      (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := 1)
-        (by linarith : -1 < u - 1)).1
-    have hdom := (integrable_const (μ := μ) B).mul_prod hI
-    refine hdom.mono' ?_ ?_
-    · have hkernel : Measurable (fun z : X × ℝ => z.2 ^ (u - 1)) :=
-        measurable_snd.pow measurable_const
-      exact (hkernel.mul hF).aestronglyMeasurable
-    · have hr : ∀ᵐ z ∂μ.prod ν, z.2 ∈ Ioc (0 : ℝ) 1 :=
-        (Measure.quasiMeasurePreserving_snd (μ := μ) (ν := ν)).ae (ae_restrict_mem measurableSet_Ioc)
-      filter_upwards [hr] with z hz
-      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.rpow_nonneg hz.1.le _)]
-      calc
-        _ ≤ z.2 ^ (u - 1) * B :=
-          mul_le_mul_of_nonneg_left (hB z.2 hz z.1) (Real.rpow_nonneg hz.1.le _)
-        _ = _ := mul_comm _ _
-  · simpa only [Real.rpow_one] using hC
 
 end SobolevSharp
 
