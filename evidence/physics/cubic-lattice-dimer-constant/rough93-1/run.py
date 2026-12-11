@@ -105,29 +105,32 @@ def compare(image, exponent, initial, bound, upward):
     return True
 
 
-def certify(sites, bound, upward, label):
+def certify(sites, upward, label):
     size = 1 << len(sites)
     vector = np.full(size, 1 << (BITS - 1), dtype=np.uint64)
     scratch = np.empty_like(vector)
     work = np.empty(size // 2, dtype=np.uint64)
     initial = np.empty_like(vector)
-    for iteration in range(1, 36):
-        test = iteration >= 11 and iteration % 2 == 1
+    for iteration in range(1, 38):
+        test = iteration >= 25 and iteration % 2 == 1
         if test:
             np.copyto(initial, vector)
         vector, scratch, exponent = multiply(sites, vector, scratch, work, upward)
-        if test and compare(vector, exponent, initial, bound, upward):
+        if test:
+            estimate = float(vector[0]) / float(initial[0]) * 2.0**exponent
             grid = 100
-            good = int(bound * grid)
-            low, high = (good - max(1, good // 1000), good) if upward else (good, good + max(1, good // 1000))
-            while high - low > 1:
-                mid = (low + high) // 2
+            guess = int(estimate * grid)
+            lo, hi = guess - guess // 30, guess + guess // 30 + 1
+            while hi - lo > 1:
+                mid = (lo + hi) // 2
                 passed = compare(vector, exponent, initial, Fraction(mid, grid), upward)
                 if passed == upward:
-                    high = mid
+                    hi = mid
                 else:
-                    low = mid
-            result = Fraction(high if upward else low, grid)
+                    lo = mid
+            result = Fraction(hi if upward else lo, grid)
+            if not compare(vector, exponent, initial, result, upward):
+                continue
             print(f"{label}: {result} certified at step {iteration}", file=sys.stderr, flush=True)
             return result
     raise ArithmeticError("radius bound not certified")
@@ -177,12 +180,11 @@ def direct_transfer_check(sites):
 def main():
     direct_transfer_check(section(2, 2, False))
     direct_transfer_check(section(2, 3, True))
-    lower, upper, cylinder = Fraction(2334835, 100), Fraction(343913, 100), Fraction(196925)
-    lower = certify(section(4, 5, False), lower, False, "open 4x5 lower")
-    upper = certify(section(4, 4, False), upper, True, "open 4x4 upper")
-    cylinder = certify(section(2, 12, True), cylinder, True, "cyclic 2x12 upper")
+    lower = certify(section(4, 6, False), False, "open 4x6 lower")
+    upper = certify(section(4, 4, False), True, "open 4x4 upper")
+    cylinder = certify(section(2, 12, True), True, "cyclic 2x12 upper")
     from math import floor, log
-    estimate = log(float(lower / upper)) / 2 - log(float(cylinder)) / 24
+    estimate = log(float(lower / upper)) / 4 - log(float(cylinder)) / 24
     endpoint = f"{floor(estimate * 10**10 - 1) / 10**10:.10f}"
     x = 24 * Fraction(endpoint)
     term = total = Fraction(1)
@@ -191,10 +193,11 @@ def main():
         total += term
     # Bound the positive Taylor tail by its first term times a geometric sum.
     exp_upper = total + (term * x / 101) / (1 - x / 102)
-    if not (0 < x < 102 and exp_upper < (lower / upper)**12 / cylinder):
+    if not (0 < x < 102 and exp_upper < (lower / upper)**6 / cylinder):
         raise ArithmeticError("claimed logarithmic lower bound failed")
     print(json.dumps({"interval": [endpoint, CLAIM_HI]}))
 
 
 if __name__ == "__main__":
     main()
+

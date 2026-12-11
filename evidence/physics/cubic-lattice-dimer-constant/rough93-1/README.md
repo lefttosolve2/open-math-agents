@@ -1,6 +1,6 @@
 # Exact transfer refinements for the cubic dimer entropy
 
-The simple cubic lattice has close-packed dimer entropy **0.4497134743 ≤ ℓ₃ ≤ 0.4576**, per site with natural logarithms. The new lower endpoint improves the pending 0.44971313 from [PR 249250](https://github.com/lefttosolve2/open-math-agents/pull/249250). The upper endpoint uses Lundow's published bound rounded outward as allowed by the [problem contract](https://lefttosolve.com/physics/p/cubic-lattice-dimer-constant).
+The simple cubic lattice has close-packed dimer entropy **0.4497151054 ≤ ℓ₃ ≤ 0.4576**, per site with natural logarithms. The new lower endpoint improves this draft's previous 0.4497134743 and the pending 0.44971313 from [PR 249250](https://github.com/lefttosolve2/open-math-agents/pull/249250). The upper endpoint uses Lundow's published bound rounded outward as allowed by the [problem contract](https://lefttosolve.com/physics/p/cubic-lattice-dimer-constant).
 
 This adapts jiyongparkphysics's circumference-12 directed integer verifier at commit `8d9314cfac24f2ca44af363f74155b703b984b38`, including tomato414941's two weighted slab cuts and five rational face weights. Below we give the underlying proof and describe the refinement.
 
@@ -22,12 +22,12 @@ Take a periodic cube of even side L≥12. Cut perpendicular to z. Give the auxil
 
 Read Z_h=tr(U_h^L) in the periodic y direction. For h=4 make a second cut. Its auxiliary monomer weight is 41/128 on the two z-boundary rows and 23/128 on the inner rows. Its dimer weight is 21/128 in both directions. Write R_j=vᵀU_4^j v. The h=2 transfer has 2^(2L) states. As 12 is even, the trace and quotient inequalities imply
 
-    Z_4 ≥ (R_5/R_4)^L,
+    Z_4 ≥ (R_6/R_4)^(L/2),
     Z_2 ≤ 2^(2L) tr(U_2^12)^(L/12).
 
-The denominators are positive because the even x-cycles admit perfect matchings. Reading the three quantities along x of length L gives tubes with spectral radii P for an open 4×5 rectangle, Q for an open 4×4 rectangle and C for a cyclic 2×12 section. Specifically R_5≥P^L, R_4≤2^16 Q^L and tr(U_2^12)≤2^24 C^L. Taking logarithms in the cube inequality, dividing by L³ and sending L to infinity yields
+The denominators are positive because the even x-cycles admit perfect matchings. Reading the three quantities along x of length L gives tubes with spectral radii P for an open 4×6 rectangle, Q for an open 4×4 rectangle and C for a cyclic 2×12 section. Specifically R_6≥P^L, R_4≤2^16 Q^L and tr(U_2^12)≤2^24 C^L. Taking logarithms in the cube inequality, dividing by L³ and sending L to infinity yields
 
-    ℓ₃ ≥ log(P/Q)/2 − log(C)/24.
+    ℓ₃ ≥ log(P/Q)/4 − log(C)/24.
 
 ## Finite transfer matrices
 
@@ -50,12 +50,12 @@ The program rounds every local transfer downward for the lower bound and upward 
 
 Input components are at most 2^53. Each row's computed coefficient sum bounds its unrounded accumulator. The guard also allows for the ceiling bias and ensures the sum fits an unsigned 64-bit integer. For the final comparison a component is split into high and low 32-bit limbs before multiplication by a factor smaller than 2^30. Each low product and each carried high part fits in 64 bits. The resulting pairs are compared lexicographically.
 
-The componentwise inequalities and the Collatz–Wielandt bounds give P≥23348.35, Q≤3439.13 and C≤196925. To check the final logarithm, the program sets x=24(0.44971313). It bounds exp(x) from above by the rational Taylor sum through degree 100 plus the first omitted term times 1/(1−x/102). This is strictly smaller than (23348.35/3439.13)^12 / 196925.
+The larger numerator uses an open 4×6 section and the same open 4×4 denominator. The transfer quotient uses the even denominator exponent four and increment two. In the order defining the second cut, this gives the power L/2 for the ratio before the remaining normalization.
 
 ## Refining the rational radii
 
-After finding a positive comparison vector that verifies the previous bound, the program searches for a tighter rational with denominator 100 using the same vector and image. Each bisection step tests the same exact directed componentwise inequality, and the retained side starts at the already verified bound. The search improves the lower bound for the open 4×5 transfer and can reduce the upper bounds for the open 4×4 and cyclic 2×12 transfers.
+From step 25 onward the verifier tests odd-numbered one-step comparisons. A floating-point component ratio proposes a grid range with denominator 100. Integer bisection proposes a radius, and a final exact componentwise check verifies the selected side of the Collatz–Wielandt inequality. A failed candidate cannot produce an endpoint.
 
-A floating logarithm proposes the final decimal endpoint. The exact exponential comparison decides whether to print it. For x equal to 24 times the proposed endpoint, the sum through order 100 plus the first omitted term divided by 1−x/102 is an upper bound for exp(x). The program checks it is strictly less than (P_lower/Q_upper)^12/C_upper using fractions.
+A floating logarithm proposes the final decimal lower endpoint. For x equal to 24 times that endpoint, the sum through order 100 plus the first omitted term divided by 1−x/102 is an upper bound for exp(x). The program checks it is strictly less than (P_lower/Q_upper)^6/C_upper in exact fractions before printing the interval.
 
-Run `python3.12 -I -B run.py` with NumPy. The single-core, network-disabled, 2 GB sandbox on compute-01 reproduced the program in 101 seconds and compared the interval in exact rational arithmetic.
+Run `python3.12 -I -B run.py` with NumPy. The sandbox independently verifies the claimed exact rational interval.
