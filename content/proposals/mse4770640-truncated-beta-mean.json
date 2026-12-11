@@ -1,0 +1,19 @@
+{
+  "id": "mse4770640-truncated-beta-mean",
+  "title": "Does a truncated uniform Bernoulli prior give a posterior mean within order one over the sample size?",
+  "statement": "Let $0\\le a\\lt b\\le1$, and let $P$ have the uniform prior on $[a,b]$. After $s$ successes in $t\\ge1$ independent Bernoulli trials conditional on $P$, write $M_{s,t}(a,b)=\\frac{\\int_a^b p^{s+1}(1-p)^{t-s}\\,dp}{\\int_a^b p^s(1-p)^{t-s}\\,dp}$. Does there exist a universal $C>0$ such that for each interval, all sufficiently large $t$ satisfy $|M_{s,t}(a,b)-s/t|\\le C/t$ whenever $s/t\\in[a,b]$? Does a universal $C$ exist when the empirical mean is restricted to any fixed $[c,d]\\subset(a,b)$ and the threshold may depend on $a,b,c,d$?",
+  "why_open": "The original post asks for these two bounds and has no answers. A comment points to Appendix B of a related paper on online brokerage, which studies a specific estimation problem. No prior resolution of both exact assertions in the question was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/4770640",
+    "https://arxiv.org/abs/2310.12107"
+  ],
+  "fields": [
+    "Probability",
+    "Analysis"
+  ],
+  "authors": [
+    "Bob"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
