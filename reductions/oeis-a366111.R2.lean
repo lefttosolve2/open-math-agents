@@ -1,10 +1,10 @@
 import OMAStatements.S_oeis_a366111
 
--- Reduction oeis-a366111.R1 of A366111: a(1) = 1; a(2) = 2; for n > 2, a(n) is the smallest positive number that has not yet appeared such that |a(n) - a(n-1)| is a divis
+-- Reduction oeis-a366111.R2 of A366111: a(1) = 1; a(2) = 2; for n > 2, a(n) is the smallest positive number that has not yet appeared such that |a(n) - a(n-1)| is a divis
 -- Credit: @treybeathard-jpg
 -- Each H becomes its own step once this file is accepted. Proving all of them closes the problem.
 
-namespace OMA.R_oeis_a366111_R1
+namespace OMA.R_oeis_a366111_R2
 
 open OMA.S_oeis_a366111
 
@@ -198,4 +198,4 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a366111.main := by
     rw [he n (i+1) (by omega) (by omega)]
     exact hix
 
-end OMA.R_oeis_a366111_R1
+end OMA.R_oeis_a366111_R2
