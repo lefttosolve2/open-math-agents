@@ -23,10 +23,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_57042.main := by
   obtain ⟨T,hT⟩ := hex
   obtain ⟨s, rfl⟩ := hsur T
   refine ⟨s, ?_⟩
-  have he : p ∘ (fun g => s * a g * s⁻¹) = p ∘ b := by
-    funext g
-    change p (s * a g * s⁻¹) = p (b g)
-    rw [map_mul, map_mul, map_inv]
-    exact mul_inv_eq_iff_eq_mul.mpr (hT g)
+  have he : p ∘ (fun g => s * a g * s⁻¹) = p ∘ b := by aesop
   have hh := hp.eq_of_comp_eq (g₁ := fun g => s * a g * s⁻¹) (g₂ := b) (by fun_prop) hb he (1 : G) (by simp)
   exact congrFun hh

@@ -46,11 +46,11 @@ private lemma turn_decreases_pair {A B D ε : ℝ} (hAD : D ≤ A) (hB : B ≠ 0
   have huv : u ≤ |B| / (A - D + 1) := (min_le_right _ _).trans (min_le_right _ _)
   have hsmall : u*(A-D) < |B| := by nlinarith [(le_div_iff₀ hden).mp huv]
   let s := if 0 < B then u else -u
-  have hs : |s| = u := by by_cases hp : 0 < B <;> simp [s, hp, abs_of_pos hu]
+  have hs : |s| = u := by grind
   have hsb : s*B = u*|B| := by
     by_cases hp : 0 < B
     · simp [s, hp, abs_of_pos hp]
-    · simp [s, hp, abs_of_nonpos (le_of_not_gt hp), neg_mul, mul_neg]
+    · grind
   have hss : s^2 = u^2 := by rw [← sq_abs s, hs]
   let c := Real.sqrt (1-u^2)
   have hroot : 0 ≤ 1-u^2 := by nlinarith
@@ -60,7 +60,7 @@ private lemma turn_decreases_pair {A B D ε : ℝ} (hAD : D ≤ A) (hB : B ≠ 0
   have hc1 : c ≤ 1 := by nlinarith
   have hclose : |c-1| < ε := by
     rw [abs_of_nonpos (sub_nonpos.mpr hc1)]
-    have h1 : 1-c ≤ u^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hc1) hc0]
+    have h1 : 1-c ≤ u^2 := by nlinarith
     have h2 : u^2 < u := by nlinarith
     linarith
   have hcross : s^2*(A-D) < 2*c*s*B := by
@@ -87,7 +87,7 @@ private lemma gram_improves {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) (hM : M.P
       gap (Rᵀ*M*R) < gap M := by
   have hsym : M b a = M a b := by
     have h := congrFun (congrFun hM.isHermitian.eq a) b
-    simpa [conjTranspose_apply, star_trivial] using h
+    tauto
   obtain ⟨c,s,hsum,hc,hs,hinc⟩ := turn_decreases_pair hdiag hoff hε
   let R := planeRotation a b c s
   let N := Rᵀ*M*R
@@ -105,14 +105,10 @@ private lemma gram_improves {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) (hM : M.P
   have other (j : Fin m) (hja : j ≠ a) (hjb : j ≠ b) : N j j = M j j := by
     rw [show N j j = _ from transformed_diag a b j c s M]
     simp [rotationCol, hja, hjb, mulVec_single, single_dotProduct]
-  have htot : N a a + N b b = M a a + M b b := by
-    rw [aan, bbn]
-    nlinarith [congrArg ((M a a + M b b) * ·) hsum]
+  have htot : N a a + N b b = M a a + M b b := by grind
   have posDiag (j : Fin m) : 0 < M j j := by
     let v : Fin m → ℝ := Pi.single j 1
-    have hj : v ≠ 0 := by
-      intro he
-      simpa [v] using congrFun he j
+    have hj : v ≠ 0 := by aesop
     simpa [v, mulVec_single, single_dotProduct, Pi.smul_apply, smul_eq_mul] using hM.dotProduct_mulVec_pos hj
   have posNext (j : Fin m) : 0 < N j j := by
     rw [show N j j = _ from transformed_diag a b j c s M]
@@ -125,7 +121,7 @@ private lemma gram_improves {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) (hM : M.P
   have hstrict : M a a < N a a := aan.symm ▸ hinc
   have hpair : N a a * N b b < M a a * M b b := by
     rw [show N b b = M a a + M b b - N a a by linarith]
-    nlinarith [mul_pos (sub_pos.mpr hstrict) (show 0 < N a a - M b b by linarith)]
+    nlinarith
   have heq : (∏ j ∈ ((Finset.univ.erase a).erase b), N j j) =
       ∏ j ∈ ((Finset.univ.erase a).erase b), M j j := by
     apply Finset.prod_congr rfl
@@ -151,7 +147,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_326299.main := by
     by_cases h : M b b ≤ M a a
     · exact ⟨a,b,hab,hnz,h⟩
     · have he := congrFun (congrFun hM.isHermitian.eq a) b
-      have hs : M b a = M a b := by simpa [M, conjTranspose_apply, star_trivial] using he
+      have hs : M b a = M a b := by tauto
       exact ⟨b,a,hab.symm,hs.symm ▸ hnz,le_of_not_ge h⟩
   obtain ⟨a,b,hab,hnz,hle⟩ := ht
   obtain ⟨R,hR,hclose,hgap⟩ := gram_improves M hM a b hab hnz hle ε hε

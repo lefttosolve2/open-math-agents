@@ -17,8 +17,8 @@ private def fiberEquiv {α β : Type} (a b : α → β) :
   toFun r := toFiber r r.property
   invFun e := ⟨((sigmaFiberEquiv b).symm.trans (sigmaCongrRight e)).trans (sigmaFiberEquiv a),
     fun k => (e (b k) ⟨k,rfl⟩).property⟩
-  left_inv r := by apply Subtype.ext; ext k; rfl
-  right_inv e := by funext j; ext k; rcases k with ⟨k,hk⟩; subst j; rfl
+  left_inv r := by rfl
+  right_inv e := by aesop
 
 private abbrev Ways {p q} (c d : Cols p q) :=
   {r : Rows p q // ∀ i k, c (r i k) i = d k i}
@@ -71,7 +71,7 @@ private theorem waysCard {p q} (c d : Cols p q) : Nat.card (Ways c d) = term c d
     { toFun := fun r i => fiberEquiv (fun k => c k i) (fun k => d k i) ⟨r.val i, r.property i⟩
       invFun := fun f => ⟨fun i => ((fiberEquiv (fun k => c k i) (fun k => d k i)).symm (f i)).val,
         fun i => ((fiberEquiv (fun k => c k i) (fun k => d k i)).symm (f i)).property⟩
-      left_inv := by intro r; apply Subtype.ext; funext i; exact congrArg Subtype.val ((fiberEquiv (fun k => c k i) (fun k => d k i)).symm_apply_apply ⟨r.val i,r.property i⟩)
+      left_inv := by tauto
       right_inv := by intro f; funext i; exact (fiberEquiv (fun k => c k i) (fun k => d k i)).apply_symm_apply (f i) }
   rw [Nat.card_congr e]
   unfold term
@@ -84,7 +84,7 @@ private theorem waysCard {p q} (c d : Cols p q) : Nat.card (Ways c d) = term c d
     exact (Fintype.card_equiv (Fintype.equivOfCardEq h')).trans (congrArg Nat.factorial h')
   · have hEmpty : IsEmpty (∀ i j : Fin p, Fiber (fun k => d k i) j ≃ Fiber (fun k => c k i) j) :=
       ⟨fun f => h (fun i j => (Fintype.card_congr (f i j)).symm)⟩
-    exact Nat.card_eq_zero.mpr (Or.inl hEmpty)
+    simp
 
 end OMA.S_mo_364633
 

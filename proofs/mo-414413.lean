@@ -27,9 +27,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_414413.main := by
     rcases hdc (p⁻¹ * q) hab (r⁻¹ * s) with h | ⟨h₁, hh₁, h₂, hh₂, he⟩
     · exact absurd h hcd
     refine ⟨r * h₁ * p⁻¹, ?_, ?_⟩
-    · rw [MulAction.Quotient.smul_mk, QuotientGroup.eq, smul_eq_mul]
-      have : (r * h₁ * p⁻¹ * p)⁻¹ * r = h₁⁻¹ := by group
-      rw [this]; exact H.inv_mem hh₁
+    · simp_all
     · rw [MulAction.Quotient.smul_mk, QuotientGroup.eq, smul_eq_mul]
       have : (r * h₁ * p⁻¹ * q)⁻¹ * s = h₂ := by
         rw [show s = r * (r⁻¹ * s) by group, he]; group

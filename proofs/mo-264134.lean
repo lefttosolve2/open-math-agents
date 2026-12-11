@@ -27,8 +27,8 @@ private theorem signedAmalgam {L : Type u} [Group L] (H A B : Subgroup L)
   have hs : s * s = 1 := by
     rw [← map_mul]
     exact (congrArg a (Subtype.ext ht)).trans (map_one a)
-  have htt (g : L) : g * t * t = g := by rw [mul_assoc, ht, mul_one]
-  have hss (d : D) : d * s * s = d := by rw [mul_assoc, hs, mul_one]
+  have htt (g : L) : g * t * t = g := by grind
+  have hss (d : D) : d * s * s = d := by grind
   have hshift (h : H) : (h : L) * t ∉ H := by
     intro hmem
     apply hout
@@ -82,14 +82,14 @@ private theorem signedAmalgam {L : Type u} [Group L] (H A B : Subgroup L)
       rcases decompose g with ⟨x, rfl⟩ | ⟨x, rfl⟩ <;>
         rcases decompose h with ⟨y, rfl⟩ | ⟨y, rfl⟩
       · change eval ((x * y : H) : L) = _
-        rw [even (x * y), even x, even y, map_mul]
+        grind
       · rw [even, odd, ← mul_assoc]
         change eval (((x * y : H) : L) * t) = _
         rw [odd, map_mul, mul_assoc]
       · rw [odd, even]
         have he : (x : L) * t * (y : L) = ((x * c y : H) : L) * t := by
           change _ = (x : L) * (t * (y : L) * t) * t
-          rw [mul_assoc (x : L) t, mul_assoc (x : L), htt]
+          grind
         rw [he, odd, map_mul, hFC, mul_assoc (F x), hss, ← mul_assoc]
       · rw [odd, odd]
         have he : (x : L) * t * ((y : L) * t) = (x * c y : H) := by
@@ -193,10 +193,8 @@ private theorem flipLinear_mul (a b : Weyl k) :
 private theorem flipLinear_involutive : Involutive (flipLinear k) := by
   have he : (flipOp k).op.comp (flipOp k) = (AlgEquiv.opOp k (Weyl k)).toAlgHom := by
     apply weylHomExt k
-    · change op (flipOp k (unop (flipOp k (x k)))) = op (op (x k))
-      simp
-    · change op (flipOp k (unop (flipOp k (y k)))) = op (op (y k))
-      simp
+    · simp
+    · simp
   intro a
   exact congrArg (fun b => unop (unop b)) (DFunLike.congr_fun he a)
 
@@ -224,7 +222,7 @@ private theorem weyl_one_ne_zero : (1 : Weyl k) ≠ 0 := by
   intro h
   have h' : (1 : Module.End k k[X]) = 0 := by
     simpa using congrArg repr h
-  exact one_ne_zero (congrArg (fun f : Module.End k k[X] => f 1) h')
+  simp_all
 
 private theorem flip_outside : flip k ∉ ordinary k := by
   intro hf
@@ -258,8 +256,7 @@ private theorem flip_affine : flip k ∈ affine k := by
   apply flip_span_stable k
   intro a ha
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with rfl | rfl | rfl <;> simp only [flipLinear_one, flipLinear_x, flipLinear_y,
-    Submodule.neg_mem_iff] <;> apply Submodule.subset_span <;> simp
+  aesop
 
 private theorem flip_polynomial (p : k[X]) : flipLinear k (aeval (x k) p) = aeval (x k) p := by
   have power (n : ℕ) : flipLinear k (x k ^ n) = x k ^ n := by
@@ -278,8 +275,7 @@ private theorem flip_triangular : flip k ∈ triangular k := by
   · apply flip_span_stable k
     intro a ha
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-    rcases ha with rfl | rfl <;> simp only [flipLinear_one, flipLinear_x] <;>
-      apply Submodule.subset_span <;> simp
+    aesop
   · intro a ha
     rw [Submodule.mem_sup] at ha ⊢
     obtain ⟨p, hp, q, hq, rfl⟩ := ha
@@ -290,7 +286,7 @@ private theorem flip_triangular : flip k ∈ triangular k := by
       obtain ⟨p', rfl⟩ := hp
       exact ⟨p', (flip_polynomial k p').symm⟩
     · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hq
-      simp [map_smul, flipLinear_y, Submodule.mem_span_singleton.mpr ⟨c, rfl⟩]
+      simp_all
 
 private theorem flip_cover (g : G k) : g ∈ ordinary k ∨ g * flip k ∈ ordinary k := by
   rcases g.property.2 with hg | hg

@@ -18,9 +18,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_185077.main := by
       _ = S.card*S.card := Finset.card_product _ _
       _ ≤ (2^xs.length)*(2^xs.length) := Nat.mul_le_mul hS hS
       _ = 4^xs.length := by rw [← mul_pow]; rfl
-    have hcnt : P.card - 4^xs.length ≤ (P \ D).card := by
-      have : P.card ≤ (P \ D).card + D.card := Finset.card_le_card_sdiff_add_card
-      omega
+    have hcnt : P.card - 4^xs.length ≤ (P \ D).card := by grind
     have safe (x : ℚ) (hx : x ∉ D) : (sums (x::xs)).Nodup := by
       have split : sums (x::xs) = sums xs ++ (sums xs).map (x+·) := by
         simp [sums,List.map_map,Function.comp_def]
@@ -43,6 +41,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_185077.main := by
       _ ≤ ∑ x ∈ P \ D, goodDraws P (x::xs) n := by
         apply Finset.sum_le_sum
         intro x hx
-        simpa [T,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using
-          ih (x::xs) (safe x (Finset.mem_sdiff.mp hx).2)
+        grind
       _ ≤ _ := Finset.sum_le_sum_of_subset Finset.sdiff_subset

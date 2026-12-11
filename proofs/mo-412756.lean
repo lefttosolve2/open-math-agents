@@ -20,9 +20,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_412756.main) := by
   have he : f =ᶠ[𝓝 0] (fun x : ℝ => x * x) := by
     filter_upwards [b.eventuallyEq_one] with x hx
     simp [f, show b x = 1 from hx]
-  have hd : deriv (fun x : ℝ => x*x) = fun x => x+x := by
-    funext x
-    simpa using ((hasDerivAt_id x).mul (hasDerivAt_id x)).deriv
+  have hd : deriv (fun x : ℝ => x*x) = fun x => x+x := by aesop
   have h1 := he.deriv.self_of_nhds
   have h2 := he.deriv.deriv.self_of_nhds
   rw [hd] at h1 h2
@@ -42,4 +40,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_412756.main) := by
   have bad := ha 0 le_rfl
   rw [hl, show lap g 0 = 0 by simp [lap, hg.2]] at bad
   norm_num at bad
-  linarith [abs_nonneg (f 0 - g 0)]
+  grind

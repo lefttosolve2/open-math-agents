@@ -3,9 +3,7 @@ import OMAStatements.S_oeis_a351652
 namespace OMA.S_oeis_a351652
 
 private theorem periodicCoeffs_square (t : ℕ) : periodicCoeffs (t ^ 2) = ∅ := by
-  have hs : Real.sqrt (↑(t ^ 2) : ℝ) = ((t : ℤ) : ℝ) := by
-    push_cast
-    exact Real.sqrt_sq (by positivity)
+  have hs : Real.sqrt (↑(t ^ 2) : ℝ) = ((t : ℤ) : ℝ) := by simp
   apply Set.eq_empty_iff_forall_notMem.mpr
   intro b hb
   obtain ⟨j, _, p, hj, _⟩ := hb 0
@@ -41,13 +39,8 @@ private theorem seen_iff (n m : ℕ) :
   | succ n ih =>
     rw [(next_spec n).2.1, Finset.mem_insert, ih]
     constructor
-    · rintro (rfl | ⟨i, hi, he⟩)
-      · exact ⟨n + 1, le_rfl, rfl⟩
-      · exact ⟨i, by omega, he⟩
-    · rintro ⟨i, hi, he⟩
-      by_cases h : i = n + 1
-      · exact Or.inl (by simpa only [h] using he.symm)
-      · exact Or.inr ⟨i, by omega, he⟩
+    · grind
+    · grind
 
 private theorem a_pos (n : ℕ) : 0 < a n := by
   cases n with

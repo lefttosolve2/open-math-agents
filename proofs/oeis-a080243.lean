@@ -15,8 +15,7 @@ theorem OMA.a080243_large (n : ℕ) :
   have cG : ∀ k, coeff k G = (Nat.largeSchroder k : ℤ) := by
     intro k; simp [hGdef, coeff_map, coeff_largeSchroderSeries]
   set Q : ℤ⟦X⟧ := 1 - X - X * (G + G) with hQdef
-  have hQ2 : Q ^ 2 = 1 - 6 * X + X ^ 2 := by
-    rw [hQdef]; linear_combination (-4 * X) * hG
+  have hQ2 : Q ^ 2 = 1 - 6 * X + X ^ 2 := by grind
   set dQ := d⁄dX ℤ Q with hdQ
   have hd : (Q + Q) * dQ = 2 * X - 6 := by
     have h := congrArg (d⁄dX ℤ) hQ2
@@ -25,17 +24,14 @@ theorem OMA.a080243_large (n : ℕ) :
     simp only [Derivation.leibniz_pow, map_add, map_sub, Derivation.leibniz, derivative_X,
       smul_eq_mul, derivative_one, h6, nsmul_eq_mul] at h
     norm_num at h
-    rw [hdQ]; linear_combination h
-  have key : dQ + dQ - 12 * (X * dQ) + X * (X * (dQ + dQ)) = X * (Q + Q) - 6 * Q := by
-    linear_combination (-2 * dQ) * hQ2 + Q * hd
+    grind
+  have key : dQ + dQ - 12 * (X * dQ) + X * (X * (dQ + dQ)) = X * (Q + Q) - 6 * Q := by grind
   have cQ : ∀ k, coeff (k + 1) Q = -(if k = 0 then 1 else 0) - 2 * (Nat.largeSchroder k : ℤ) := by
     intro k
     rw [hQdef, map_sub, map_sub, coeff_succ_X_mul, map_add, cG, coeff_one, coeff_X]
     by_cases hk : k = 0
     · subst hk; simp
-    · have hk1 : k + 1 ≠ 1 := by omega
-      simp only [Nat.add_one_ne_zero, hk, hk1, if_false]
-      ring
+    · omega
   have cdQ : ∀ k, coeff k dQ = coeff (k + 1) Q * ((k : ℤ) + 1) := by
     intro k; rw [hdQ, coeff_derivative]
   have h := congrArg (coeff (n + 2)) key
@@ -51,7 +47,7 @@ theorem OMA.a080243_large (n : ℕ) :
   rw [if_neg e2, if_neg e1] at h
   by_cases hn : n = 0
   · subst hn; simp at h ⊢
-  · rw [if_neg hn] at h; push_cast at h ⊢; linarith
+  · grind
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a080243.main := by
   intro n hn
@@ -76,4 +72,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a080243.main := by
       + (m : ℤ) * (Nat.smallSchroder (m + 1) : ℤ) = 0 := by linarith
   push_cast
   rw [pow_succ, pow_succ]
-  linear_combination (-1 : ℤ) ^ m * hE
+  grind
