@@ -42,7 +42,6 @@ theorem scalarDeriv_series {c : ℕ → ℝ} {f : ℝ → ℝ} {R : ℝ≥0∞}
   rw [hp] at H
   exact H.congr (fun r _ => by simp [L])
 
-
 theorem ofScalars_coeff_self (p : FormalMultilinearSeries ℝ ℝ ℝ) :
     ofScalars ℝ p.coeff = p := by
   ext n
@@ -233,7 +232,6 @@ theorem exclude_eventuallyEq_of_wick_dichotomy (f w : ℝ → ℂ) {c : ℂ}
     exact hc (tendsto_nhds_unique hwtrace hzero)
   · exact short_distance_excludes_leading_wick w u n ha hc hlead hwtrace
 
-
 end YMAux.Wick
 
 end
@@ -363,61 +361,6 @@ theorem lower_monomial_tendsto_zero (v u : ℝ) (k n : ℕ)
     conv_rhs => rw [he, pow_add]
     have htk : t^k ≠ 0 := pow_ne_zero _ ht.ne'
     field_simp
-
-/-- A finite jet with its leading exponent selected and like terms combined
-has the claimed complex leading coefficient, provided the normalized
-remainder vanishes. -/
-theorem finite_jet_leading_limit {ι : Type*} (s : Finset ι)
-    (v : ι → ℝ) (k : ι → ℕ) (c : ι → ℂ) (u : ℝ) (n : ℕ) (a : ℂ)
-    (R : ℝ → ℂ)
-    (hlower : ∀ i ∈ s, v i < u ∨ v i = u ∧ k i < n)
-    (hR : Tendsto (fun t => (Real.exp (-(u*t)) / t^n) • R t) atTop (𝓝 0)) :
-    Tendsto (fun t =>
-      (Real.exp (-(u*t)) / t^n) •
-        ((Real.exp (u*t)*t^n) • a +
-          (∑ i ∈ s, (Real.exp (v i*t)*t^(k i)) • c i) + R t)) atTop (𝓝 a) := by
-  have hsub (i) (hi : i ∈ s) :
-      Tendsto (fun t : ℝ => (Real.exp ((v i-u)*t)*t^(k i)/t^n) • c i) atTop (𝓝 0) := by
-    simpa only [zero_smul] using (lower_monomial_tendsto_zero (v i) u (k i) n (hlower i hi)).smul
-      (tendsto_const_nhds (x := c i))
-  have hsum : Tendsto (fun t : ℝ => ∑ i ∈ s, (Real.exp ((v i-u)*t)*t^(k i)/t^n) • c i)
-      atTop (𝓝 0) := by
-    simpa only [Finset.sum_const_zero] using tendsto_finsetSum s hsub
-  have H := ((tendsto_const_nhds (x := a)).add hsum).add hR
-  simp only [add_zero] at H
-  apply H.congr'
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
-  rw [smul_add, smul_add, Finset.smul_sum, smul_smul]
-  congr 2
-  · have he : Real.exp (-(u*t)) * Real.exp (u*t) = 1 := by
-      rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-    rw [div_mul_eq_mul_div, ← mul_assoc, he, one_mul, div_self (pow_ne_zero _ ht.ne'), one_smul]
-  · apply Finset.sum_congr rfl
-    intro i _
-    rw [smul_smul, div_mul_eq_mul_div, ← mul_assoc, ← Real.exp_add]
-    have he : -(u*t) + v i*t = (v i-u)*t := by ring
-    rw [he]
-
-/-- Direct Wick exclusion for a candidate with a finite Laurent-log jet
-written in the coordinate t = log(1/r) after collecting like terms. -/
-theorem exclude_eventuallyEq_of_finite_jet {ι : Type*} (s : Finset ι)
-    (v : ι → ℝ) (k : ι → ℕ) (c : ι → ℂ) (u : ℝ) (n : ℕ)
-    (a b : ℂ) (f w : ℝ → ℂ) (R : ℝ → ℂ)
-    (ha : a ≠ 0) (hb : b ≠ 0)
-    (hlower : ∀ i ∈ s, v i < u ∨ v i = u ∧ k i < n)
-    (hR : Tendsto (fun t => (Real.exp (-(u*t)) / t^n) • R t) atTop (𝓝 0))
-    (hjet : (fun t => w (Real.exp (-t))) =ᶠ[atTop] (fun t =>
-      (Real.exp (u*t)*t^n) • a +
-        (∑ i ∈ s, (Real.exp (v i*t)*t^(k i)) • c i) + R t))
-    (htrace : Tendsto (fun r => (r^8 * (Real.log r⁻¹)^2) • f r)
-      (𝓝[>] 0) (𝓝 b)) :
-    ¬ f =ᶠ[𝓝[>] 0] w := by
-  apply exclude_eventuallyEq_of_wick_dichotomy f w hb htrace
-  refine Or.inr ⟨u, n, a, ha, ?_⟩
-  apply (finite_jet_leading_limit s v k c u n a R hlower hR).congr'
-  filter_upwards [hjet] with t ht
-  rw [ht]
-
 
 end YMAux.Wick
 
@@ -716,100 +659,8 @@ theorem massless_mode_integral (m : Hierarchy.Mode) (hm : m.mass = 0)
       rw [h]
       field_simp
 
-
 open Polynomial
 open scoped BigOperators
-
-def modeDegree (m : Hierarchy.Mode) := m.spatialOrder + m.timeOrder + 2
-
-def trackDegree (t : Hierarchy.Track) := ∑ i, modeDegree (t.modes i)
-
-def trackCoefficient (t : Hierarchy.Track) : ℝ :=
-  ∏ i, ∫ p : Space, (t.modes i).kernel 1 p
-
-/-- Collect all massless monomials before looking for the largest power. -/
-def profilePolynomial (terms : List (ℂ × Hierarchy.Track)) : ℂ[X] :=
-  (terms.map fun (c,t) => C (c * (trackCoefficient t : ℂ)) * X ^ trackDegree t).sum
-
-theorem wickProfile_eq_polynomial_of_massless (terms : List (ℂ × Hierarchy.Track))
-    (hm : ∀ ct ∈ terms, ∀ i, (ct.2.modes i).mass = 0)
-    {r : ℝ} (hr : 0 < r) :
-    Hierarchy.wickProfile terms r = (profilePolynomial terms).eval ((r⁻¹ : ℝ) : ℂ) := by
-  induction terms with
-  | nil => simp [Hierarchy.wickProfile, profilePolynomial]
-  | cons ct terms ih =>
-    rcases ct with ⟨c,t⟩
-    have hmt (i : Fin t.n) : (t.modes i).mass = 0 := hm (c,t) (by simp) i
-    have htail := ih (fun ct hct => hm ct (List.mem_cons_of_mem _ hct))
-    change c * (((∏ i, ∫ p : Space, (t.modes i).kernel r p) : ℝ) : ℂ)
-      + Hierarchy.wickProfile terms r = _
-    rw [htail]
-    simp only [profilePolynomial, List.map_cons, List.sum_cons, eval_add, eval_mul,
-      eval_C, eval_pow, eval_X]
-    have hprod : (∏ i, ∫ p : Space, (t.modes i).kernel r p) =
-         r⁻¹ ^ trackDegree t * trackCoefficient t := by
-      simp only [massless_mode_integral _ (hmt _) hr, ← inv_pow, modeDegree,
-        Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, trackCoefficient, trackDegree]
-    rw [hprod]
-    push_cast
-    ring
-
-theorem polynomial_leading_at_exp (P : ℂ[X]) :
-    Tendsto (fun t : ℝ =>
-      (Real.exp (-(P.natDegree * t))) • P.eval (Real.exp t : ℂ))
-      atTop (𝓝 P.leadingCoeff) := by
-  let d := P.natDegree
-  have h := finite_jet_leading_limit (Finset.range d) (fun i : ℕ => (i : ℝ))
-    (fun _ => 0) P.coeff (d : ℝ) 0 P.leadingCoeff (fun _ => 0)
-    (fun i hi => Or.inl (by exact_mod_cast Finset.mem_range.mp hi))
-    (by simpa only [smul_zero] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℝ => (0 : ℂ)) atTop (𝓝 0)))
-  apply h.congr
-  intro t
-  simp only [pow_zero, mul_one, div_one, add_zero]
-  congr 1
-  rw [Polynomial.eval_eq_sum_range, Finset.sum_range_succ, add_comm]
-  simp only [Polynomial.coeff_natDegree, ← Complex.ofReal_pow, ← Real.exp_nat_mul,
-    Complex.real_smul, mul_comm, d]
-
-/-- Exact Wick exclusion for all finite OMA profiles whose modes are massless,
-including arbitrary cancellations and the identically zero polynomial. -/
-theorem trace_excludes_massless_wick_profile (f : ℝ → ℂ)
-    (terms : List (ℂ × Hierarchy.Track))
-    (hm : ∀ ct ∈ terms, ∀ i, (ct.2.modes i).mass = 0)
-    {b : ℂ} (hb : b ≠ 0)
-    (htrace : Tendsto (fun r : ℝ => (r^8 * (Real.log r⁻¹)^2) • f r)
-      (𝓝[>] 0) (𝓝 b)) :
-    ¬ f =ᶠ[𝓝[>] 0] Hierarchy.wickProfile terms := by
-  apply exclude_eventuallyEq_of_wick_dichotomy f (Hierarchy.wickProfile terms) hb htrace
-  let P := profilePolynomial terms
-  by_cases hP : P = 0
-  · left
-    apply (tendsto_const_nhds (x := (0 : ℂ))).congr'
-    filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
-    rw [wickProfile_eq_polynomial_of_massless terms hm hr]
-    change 0 = (r ^ 8 * (Real.log r⁻¹)^2) • P.eval _
-    rw [hP, eval_zero, smul_zero]
-  · right
-    refine ⟨(P.natDegree : ℝ), 0, P.leadingCoeff, leadingCoeff_ne_zero.mpr hP, ?_⟩
-    apply (polynomial_leading_at_exp P).congr
-    intro t
-    rw [wickProfile_eq_polynomial_of_massless terms hm (Real.exp_pos _)]
-    simp [← Real.exp_neg, P]
-
-/-- The massless subfamily of the exact hierarchy TraceTest exclusion,
-without assuming the TraceTest record or a general radial dichotomy. -/
-theorem hierarchy_trace_excludes_massless
-    {g : GaugeGroup} {C : WilsonFamily g} (T : Hierarchy C)
-    (terms : List (ℂ × Hierarchy.Track))
-    (hm : ∀ ct ∈ terms, ∀ i, (ct.2.modes i).mass = 0)
-    (hpos : 0 < 3 * (Module.finrank ℝ g.lieAlgebra : ℝ) / Real.pi^4)
-    (htrace : Tendsto (fun r : ℝ => (r^8 * (Real.log r⁻¹)^2) • T.traceTwo r)
-      (𝓝[>] 0) (𝓝 ((3 * (Module.finrank ℝ g.lieAlgebra : ℝ) / Real.pi^4 : ℝ) : ℂ))) :
-    ¬ T.traceTwo =ᶠ[𝓝[>] 0] Hierarchy.wickProfile terms := by
-  have hn : ((3 * (Module.finrank ℝ g.lieAlgebra : ℝ) / Real.pi^4 : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast hpos.ne'
-  exact trace_excludes_massless_wick_profile T.traceTwo terms hm hn htrace
 
 end YMAux.Wick
 
@@ -908,7 +759,7 @@ theorem odd_mode_laplace (m : Hierarchy.Mode) (k : ℕ)
   ring
 
 theorem poleGerm_of_odd_mode (m : Hierarchy.Mode) (k : ℕ)
-    (hs : m.spatialOrder = 2*k+1) :
+    (hs : m.spatialOrder = 2*k+1 := by omega) :
     PoleGerm (fun r => ((∫ p : Space, m.kernel r p : ℝ) : ℂ)) := by
   let P := shiftedShellPoly m k
   let G : ℝ → ℝ := fun r =>
@@ -943,63 +794,6 @@ theorem poleGerm_of_massless_mode (m : Hierarchy.Mode) (hm : m.mass = 0) :
   rw [massless_mode_integral m hm hr, Complex.real_smul, ← Complex.ofReal_mul,
     Complex.ofReal_inj]
   rw [← mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hr.ne'), one_mul]
-
-theorem poleGerm_of_angular_zero (m : Hierarchy.Mode) (hm : angularCoefficient m = 0) :
-    PoleGerm (fun r => ((∫ p : Space, m.kernel r p : ℝ) : ℂ)) := by
-  have h : (fun r => ((∫ p : Space, m.kernel r p : ℝ) : ℂ)) = fun _ => (0 : ℂ) := by
-    funext r
-    rw [mode_integral_polar, hm, zero_mul, Complex.ofReal_zero]
-  rw [h]
-  exact PoleGerm.const 0
-
-/-- Closed under arbitrarily many tracks and cancellations. -/
-theorem wickProfile_poleGerm (terms : List (ℂ × Hierarchy.Track))
-    (h : ∀ ct ∈ terms, ∀ i, PoleGerm (fun r => ((∫ p : Space, (ct.2.modes i).kernel r p : ℝ) : ℂ))) :
-    PoleGerm (Hierarchy.wickProfile terms) := by
-  induction terms with
-  | nil =>
-    exact PoleGerm.const 0
-  | cons ct terms ih =>
-    rcases ct with ⟨c,t⟩
-    have hT := PoleGerm.prod Finset.univ
-      (fun i r => ((∫ p : Space, (t.modes i).kernel r p : ℝ) : ℂ))
-      (fun i _ => h (c,t) (by simp) i)
-    have hTail := ih (fun ct hm => h ct (List.mem_cons_of_mem _ hm))
-    have H := ((PoleGerm.const c).mul hT).add hTail
-    change PoleGerm (fun r => c * ((∏ i, ∫ p : Space, (t.modes i).kernel r p : ℝ) : ℂ) +
-      Hierarchy.wickProfile terms r)
-    simpa only [Complex.ofReal_prod] using H
-
-theorem trace_excludes_elementary_wick_profile (f : ℝ → ℂ)
-    (terms : List (ℂ × Hierarchy.Track))
-    (hm : ∀ ct ∈ terms, ∀ i,
-      (ct.2.modes i).mass = 0 ∨ Odd (ct.2.modes i).spatialOrder ∨
-      angularCoefficient (ct.2.modes i) = 0)
-    {b : ℂ} (hb : b ≠ 0)
-    (htrace : Tendsto (fun r : ℝ => (r^8 * (Real.log r⁻¹)^2) • f r)
-      (𝓝[>] 0) (𝓝 b)) :
-    ¬ f =ᶠ[𝓝[>] 0] Hierarchy.wickProfile terms := by
-  apply exclude_eventuallyEq_of_wick_dichotomy f (Hierarchy.wickProfile terms) hb htrace
-  apply PoleGerm.dichotomy (wickProfile_poleGerm terms _)
-  intro ct hct i
-  rcases hm ct hct i with hz | ⟨k,hk⟩ | hz
-  · exact poleGerm_of_massless_mode _ hz
-  · exact poleGerm_of_odd_mode _ k (by omega)
-  · exact poleGerm_of_angular_zero _ hz
-
-theorem hierarchy_trace_excludes_elementary
-    {g : GaugeGroup} {C : WilsonFamily g} (T : Hierarchy C)
-    (terms : List (ℂ × Hierarchy.Track))
-    (hm : ∀ ct ∈ terms, ∀ i,
-      (ct.2.modes i).mass = 0 ∨ Odd (ct.2.modes i).spatialOrder ∨
-      angularCoefficient (ct.2.modes i) = 0)
-    (hpos : 0 < 3 * (Module.finrank ℝ g.lieAlgebra : ℝ) / Real.pi^4)
-    (htrace : Tendsto (fun r : ℝ => (r^8 * (Real.log r⁻¹)^2) • T.traceTwo r)
-      (𝓝[>] 0) (𝓝 ((3 * (Module.finrank ℝ g.lieAlgebra : ℝ) / Real.pi^4 : ℝ) : ℂ))) :
-    ¬ T.traceTwo =ᶠ[𝓝[>] 0] Hierarchy.wickProfile terms := by
-  have hn : ((3 * (Module.finrank ℝ g.lieAlgebra : ℝ) / Real.pi^4 : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast hpos.ne'
-  exact trace_excludes_elementary_wick_profile T.traceTwo terms hm hn htrace
 
 end YMAux.Wick
 
@@ -1181,7 +975,6 @@ theorem even_mode_cosh_laplace (m : Hierarchy.Mode) (hm : 0 < (m.mass : ℝ))
   dsimp only [M]
   ring
 
-
 def coshMoment (n : ℕ) (z : ℝ) : ℝ :=
   ∫ u in Ioi (0 : ℝ), Real.cosh u ^ n * Real.exp (-(z*Real.cosh u))
 
@@ -1224,7 +1017,6 @@ theorem integrable_cosh_moment {z : ℝ} (hz : 0 < z) (n : ℕ) :
     have hu' : 0 ≤ u := le_of_lt (show 0 < u from hu)
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     exact cosh_integrand_bound hz n hu'
-
 
 theorem cosh_laplace_eq_moments (P : ℝ[X]) {z : ℝ} (hz : 0 < z) :
     coshLaplace P z = ∑ i ∈ Finset.range (P.natDegree+1), P.coeff i * coshMoment i z := by
@@ -1281,7 +1073,7 @@ theorem mode_polyLogGerm_of_coshMomentGerms (hG : CoshMomentGerms) (m : Hierarch
     rw [even_mode_cosh_laplace m hp k (by omega)]
     push_cast
     rfl
-  · exact (poleGerm_of_odd_mode m k (by omega)).toPolyLogGerm
+  · exact (poleGerm_of_odd_mode m k).toPolyLogGerm
 
 /-- The remaining scalar analytic lemma suffices for every exact OMA profile. -/
 theorem trace_excludes_full_wick_of_coshMomentGerms (hG : CoshMomentGerms)
@@ -1377,7 +1169,6 @@ theorem coshMoment_recurrence {z : ℝ} (hz : 0 < z) (n : ℕ) :
     z*(coshMoment (n+2) z - coshMoment n z) = 0 at ht
   field_simp
   nlinarith
-
 
 theorem PolyLogGerm.div_scaled {f : ℝ → ℂ} (hf : PolyLogGerm f) {M : ℝ} (hm : 0 < M) :
     PolyLogGerm (fun r => f r / ((r*M : ℝ) : ℂ)) := by
@@ -1559,22 +1350,6 @@ theorem coshMoment_hasDerivAt {z : ℝ} (hz : 0 < z) (n : ℕ) :
 theorem coshMoment_deriv {z : ℝ} (hz : 0 < z) (n : ℕ) :
     deriv (coshMoment n) z = -coshMoment (n+1) z :=
   (coshMoment_hasDerivAt hz n).deriv
-
-/-- Derivative of the function r ↦ r K₀'(r) on the positive axis. -/
-theorem bessel_zero_flux_hasDerivAt {z : ℝ} (hz : 0 < z) :
-    HasDerivAt (fun r => r * deriv (coshMoment 0) r) (z * coshMoment 0 z) z := by
-  have H := (hasDerivAt_id z).mul (coshMoment_hasDerivAt hz 1).neg
-  have hrec := coshMoment_recurrence hz 0
-  simp only [Nat.cast_zero, zero_add, one_mul, zero_mul, sub_zero] at hrec
-  have H' : HasDerivAt (fun r => r * (-coshMoment 1 r)) (z*coshMoment 0 z) z := by
-    convert H using 1 <;> try rfl
-    simp only [one_mul, neg_neg, id_eq, Pi.neg_apply]
-    rw [hrec]
-    field_simp
-    ring
-  apply H'.congr_of_eventuallyEq
-  filter_upwards [Ioi_mem_nhds hz] with r hr
-  rw [coshMoment_deriv hr 0]
 
 theorem bessel_zero_second_hasDerivAt {z : ℝ} (hz : 0 < z) :
     HasDerivAt (deriv (coshMoment 0))
@@ -1888,13 +1663,6 @@ theorem unit_bessel_expansions_proved : UnitBesselExpansions :=
     (realK0Expansion_of_analytic_regular_solution regularSol_series.analyticAt
       regularSol_zero regularSol_ode_on_positive)
 
-/-- Exact unconditional Wick exclusion from the UV limit. -/
-theorem full_wick_excludes (f : ℝ → ℂ) (terms : List (ℂ × Hierarchy.Track)) {b : ℂ} (hb : b ≠ 0)
-    (htrace : Tendsto (fun r : ℝ => (r^8 * (Real.log r⁻¹)^2) • f r)
-      (𝓝[>] 0) (𝓝 b)) :
-    ¬ f =ᶠ[𝓝[>] 0] Hierarchy.wickProfile terms :=
-  full_wick_excludes_of_base (coshBaseGerms_of_unit unit_bessel_expansions_proved) f terms hb htrace
-
 theorem traceTest_of_centered_uv_limit
     {g : GaugeGroup} {C : WilsonFamily g} (T : Hierarchy C)
     (hcenter : ∀ f : TestFunction, inner ℂ T.theory.fields.vacuum.1
@@ -1930,5 +1698,4 @@ theorem OMA.solution : OMA.R_wpc_yang_mills_existence_and_mass_gap_R1_H2_R2_H2_R
   obtain ⟨C,hC,o,ho,T,hconv,hrec,hop,hcenter,huv⟩ := h
   exact ⟨C,hC,o,ho,T,hconv,hrec,hop,hcenter,huv,
     (traceTest_of_centered_uv_limit T hcenter (amplitude_positive_of_simple g hg) huv).excludes⟩
-
 

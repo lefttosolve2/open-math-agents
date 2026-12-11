@@ -3,7 +3,6 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_
 /-! An exhaustive bound on odd indices in the four-threes case of #52040. -/
 /- ## OddIndexData -/
 
-
 /- Least-step interface for the odd-index balance of PR #52040 H1. -/
 
 namespace OddIndexData
@@ -190,7 +189,6 @@ end OddIndexFactorHints
 
 /- ## OddIndexFactorSound -/
 
-
 /- The contents of the lookup tables are arbitrary. A proper gcd certifies every rejection. -/
 
 namespace OddIndexFactorHints
@@ -203,7 +201,6 @@ theorem keep_of_prime {p : ℕ} (hp : p.Prime) : keep p = true := by
   simp [keep, compatible_of_prime hp]
 
 end OddIndexFactorHints
-
 
 /- ## OddIndexFast -/
 
@@ -237,9 +234,6 @@ chunk files.
 namespace OddIndexFast
 
 noncomputable section
-
-/-- A node `(num, den, tops, H, sp)`. -/
-abbrev State := Nat × Nat × List Nat × Nat × Nat
 
 /-- Above 3, outside the six exclusions, and accepted by a prime-safe filter. -/
 def eligible (keep : Nat → Bool) (r : Nat) : Bool :=
@@ -320,19 +314,6 @@ def lenL (ts : List Nat) : Nat :=
 def update (tops g : List Nat) (p : Nat) : List Nat :=
   List.rec (motive := fun _ => List Nat) [p] (fun t _ ih => (Bool.rec (motive := fun _ => _) (t :: ih) ih (memNat g t))) tops
 
-def eqList (a b : List Nat) : Bool :=
-  List.rec (motive := fun _ => List Nat → Bool)
-    (fun b => List.rec (motive := fun _ => Bool) true (fun _ _ _ => false) b)
-    (fun x _ ih b => List.rec (motive := fun _ => Bool) false
-      (fun y ys _ => (Bool.rec (motive := fun _ => _) false (ih ys) (Nat.beq x y))) b)
-    a b
-
-def eqState (a b : State) : Bool :=
-  (Bool.rec (motive := fun _ => _) false ((Bool.rec (motive := fun _ => _) false ((Bool.rec (motive := fun _ => _) false ((Bool.rec (motive := fun _ => _) false (eqList a.2.2.1 b.2.2.1) (Nat.beq a.2.2.2.2 b.2.2.2.2))) (Nat.beq a.2.2.2.1 b.2.2.2.1))) (Nat.beq a.2.1 b.2.1))) (Nat.beq a.1 b.1))
-
-def memState (fr : List State) (st : State) : Bool :=
-  List.rec (motive := fun _ => Bool) false (fun x _ ih => (Bool.rec (motive := fun _ => _) ih true (eqState x st))) fr
-
 /-- The first doubling `N = D·2^i` with the envelope below the floor, and `N < 2^bits`. -/
 def findN (s v bits num den T f : Nat) (k : Nat) : Nat → Option Nat :=
   Nat.rec (motive := fun _ => Nat → Option Nat)
@@ -385,14 +366,6 @@ def closed (keep : Nat → Bool) (s v bits : Nat) (fuel : Nat) :
   Nat.rec (motive := fun _ => Nat → Nat → List Nat → Nat → Nat → Bool)
     (fun _ _ _ _ _ => false) (fun _ ih => node keep s v bits ih) fuel
 
-/-- A chunk: the node `(num, den, tops, H, sp)`, whose children in `fr` are refuted
-separately. Only the chunk root consults `fr`. -/
-def chunk (keep : Nat → Bool) (s v bits : Nat) (fr : List State) (num den : Nat)
-    (tops : List Nat) (H sp : Nat) : Bool :=
-  node keep s v bits
-    (fun n d t h p => (Bool.rec (motive := fun _ => _) (closed keep s v bits 64 n d t h p) true (memState fr (n, d, t, h, p))))
-    num den tops H sp
-
 /-- The root: `K = ∅`, weight 1, no tops, nothing spent. -/
 def root (keep : Nat → Bool) (s v bits : Nat) : Bool :=
   closed keep s v bits 64 1 1 [] 3 0
@@ -402,7 +375,6 @@ end
 end OddIndexFast
 
 /- ## OddIndexSound -/
-
 
 /-
 # Soundness of the fast ternary search
@@ -417,9 +389,6 @@ namespace OddIndexFast
 open OddIndexData
 
 /- ## Recursor and comparison basics -/
-
-theorem sel_true {α : Sort _} (t e : α) : Bool.rec (motive := fun _ => α) e t true = t := rfl
-theorem sel_false {α : Sort _} (t e : α) : Bool.rec (motive := fun _ => α) e t false = e := rfl
 
 theorem sel_and {c t : Bool} (h : Bool.rec (motive := fun _ => Bool) false t c = true) :
     c = true ∧ t = true := by
@@ -720,44 +689,6 @@ theorem update_eq (ts g : List ℕ) (p : ℕ) :
       (memNat g t) = _
     rw [ih]
     cases h : memNat g t <;> simp [List.filter_cons, h]
-
-theorem eqList_eq : ∀ a b : List ℕ, eqList a b = true → a = b := by
-  intro a
-  induction a with
-  | nil =>
-    intro b h
-    cases b with
-    | nil => rfl
-    | cons y b => change false = true at h; exact absurd h (by simp)
-  | cons x a ih =>
-    intro b h
-    cases b with
-    | nil => change false = true at h; exact absurd h (by simp)
-    | cons y b =>
-      change Bool.rec (motive := fun _ => Bool) false (eqList a b) (Nat.beq x y) = true at h
-      obtain ⟨hxy, hab⟩ := sel_and h
-      rw [Nat.eq_of_beq_eq_true hxy, ih b hab]
-
-theorem eqState_eq {a b : State} (h : eqState a b = true) : a = b := by
-  obtain ⟨a1, a2, a3, a4, a5⟩ := a
-  obtain ⟨b1, b2, b3, b4, b5⟩ := b
-  unfold eqState at h
-  dsimp only at h
-  obtain ⟨h1, h⟩ := sel_and h
-  obtain ⟨h2, h⟩ := sel_and h
-  obtain ⟨h4, h⟩ := sel_and h
-  obtain ⟨h5, h3⟩ := sel_and h
-  rw [Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, eqList_eq _ _ h3,
-    Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5]
-
-theorem memState_mem {fr : List State} {st : State} (h : memState fr st = true) : st ∈ fr := by
-  induction fr with
-  | nil => exact absurd h (by simp [memState])
-  | cons x fr ih =>
-    change Bool.rec (motive := fun _ => Bool) (memState fr st) true (eqState x st) = true at h
-    rcases sel_or h with hx | hr
-    · rw [eqState_eq hx]; exact List.mem_cons_self ..
-    · exact List.mem_cons_of_mem _ (ih hr)
 
 /- ## The envelope and the window -/
 
@@ -1067,23 +998,6 @@ theorem closed_sound {keep : ℕ → Bool} (hkeep : ∀ r, r.Prime → keep r = 
     intro num den ts H sp h hI
     exact node_sound hkeep c gap ih h hI
 
-/-- No admissible `X` reaches the state `st`. -/
-def Refuted (s v bits : ℕ) (st : State) : Prop :=
-  ∀ X : Finset ℕ, Steps s v bits X → Gap s v bits X →
-    Inv X st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2 → False
-
-/-- A chunk check refutes its root once every frontier state is refuted. -/
-theorem chunk_refuted {keep : ℕ → Bool} (hkeep : ∀ r, r.Prime → keep r = true) {s v bits : ℕ}
-    {fr : List State} (hfr : ∀ st ∈ fr, Refuted s v bits st) {num den : ℕ} {ts : List ℕ}
-    {H sp : ℕ} (h : chunk keep s v bits fr num den ts H sp = true) :
-    Refuted s v bits (num, den, ts, H, sp) := by
-  intro X c gap hI
-  refine node_sound hkeep c gap ?_ h hI
-  intro n d t q r hr hI'
-  rcases sel_or hr with hm | hc
-  · exact hfr _ (memState_mem hm) X c gap hI'
-  · exact closed_sound hkeep c gap 64 n d t q r hc hI'
-
 theorem root_inv {s v bits : ℕ} {X : Finset ℕ} (c : Steps s v bits X) : Inv X 1 1 [] 3 0 := by
   have hK : Kset X 3 = ∅ := by
     ext x
@@ -1093,10 +1007,6 @@ theorem root_inv {s v bits : ℕ} {X : Finset ℕ} (c : Steps s v bits X) : Inv 
   · rw [hK]; simp [weight]
   · intro t; rw [hK]; simp [tops]
 
-theorem finite_of_refuted {s v bits : ℕ} (h : Refuted s v bits (1, 1, [], 3, 0)) :
-    Finite s v bits :=
-  fun X c gap => h X c gap (root_inv c)
-
 /-- A whole search in one check. -/
 theorem finite_of_root {keep : ℕ → Bool} (hkeep : ∀ r, r.Prime → keep r = true) {s v bits : ℕ}
     (h : root keep s v bits = true) : Finite s v bits :=
@@ -1104,9 +1014,7 @@ theorem finite_of_root {keep : ℕ → Bool} (hkeep : ∀ r, r.Prime → keep r 
 
 end OddIndexFast
 
-
 /- ## OddIndexRoots -/
-
 
 namespace OddIndexFast
 
@@ -1116,7 +1024,6 @@ theorem root_52040 : root OddIndexFactorHints.keep 6 4 56 = true := by decide +k
 end OddIndexFast
 
 /- ## OddIndexCert -/
-
 
 namespace OddIndexCert
 

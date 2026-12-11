@@ -1,6 +1,5 @@
 import OMAReductions.R_arxiv_2504_17184_R1
 
-
 open Polynomial
 noncomputable section
 
@@ -87,14 +86,6 @@ theorem jet_remainder (s l P : K[X]) (N c : K)
     linear_combination (companion s l (j+1)) * hh -
       (((j:K[X])+1)*(C N-(j:K[X]))) * ih
 
-/-- At a root of the companion the numerator in the first-order equation agrees with the
-derivative of its leading polynomial. -/
-theorem companion_root {s l : K[X]} {j : ℕ} {a : K}
-    (h : (companion s l j).eval a = 0) :
-    (companion s l (j+1)).eval a = (derivative (s * companion s l j)).eval a := by
-  simp [companion, derivative_mul, h]
-
-
 /-- Signed coefficients of the expansion at infinity of X^(N-i)(X-1)^i. -/
 def signedBinom (i r : ℕ) : K := (-1)^r * (i.choose r : K)
 
@@ -103,7 +94,7 @@ def truncBinom (i : ℕ) : ℕ → K[X]
   | 0 => 1
   | N+1 => X * truncBinom i N + C (signedBinom i (N+1))
 
-theorem signedBinom_step {i r : ℕ} (hr : r ≤ i) :
+theorem signedBinom_step {i r : ℕ} (hr : r ≤ i := by omega) :
     ((r:K)+1) * signedBinom i (r+1) = ((r:K) - (i:K)) * signedBinom i r := by
   have h := congrArg (fun t : ℕ => (t:K)) (Nat.choose_succ_right_eq i r)
   simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_sub hr] at h
@@ -118,7 +109,7 @@ theorem truncBinom_equation {i N : ℕ} (hN : N ≤ i) :
   | zero => simp [truncBinom, signedBinom]
   | succ N ih =>
     have h := ih (by omega)
-    have hb := congrArg (fun t : K => C t) (signedBinom_step (K:=K) (i:=i) (r:=N) (by omega))
+    have hb := congrArg (fun t : K => C t) (signedBinom_step (K:=K) (i:=i) (r:=N))
     simp only [map_mul, map_sub, map_add, map_one, C_eq_natCast] at h hb ⊢
     simp only [truncBinom, derivative_add, derivative_mul, derivative_X, derivative_C,
       one_mul, add_zero, Nat.cast_succ]
@@ -171,7 +162,7 @@ private theorem cast_diff_ne_zero {a b : ℕ} (hab : a < b) (hbp : b < p) :
   intro hz
   exact hab.ne (CharP.natCast_injOn_Iio F p (lt_trans hab hbp) hbp (sub_eq_zero.mp hz))
 
-private theorem stepScalar_ne_zero {N j : ℕ} (hj : j < N) (hN : N < p) :
+private theorem stepScalar_ne_zero {N j : ℕ} (hN : N < p) (hj : j < N := by omega) :
     (((j:F)+1)*((N:F)-(j:F))) ≠ 0 := by
   apply mul_ne_zero
   · rw [← Nat.cast_succ]
@@ -184,7 +175,7 @@ theorem remainderScalar_ne_zero {N j : ℕ} (hj : j ≤ N) (hN : N < p) :
   induction j with
   | zero => simp [remainderScalar]
   | succ j ih =>
-    exact mul_ne_zero (neg_ne_zero.mpr (stepScalar_ne_zero (by omega) hN)) (ih (by omega))
+    exact mul_ne_zero (neg_ne_zero.mpr (stepScalar_ne_zero hN)) (ih (by omega))
 
 theorem signedBinom_ne_zero {i N : ℕ} (hNi : N ≤ i) (hip : i < p) :
     (signedBinom i N : F) ≠ 0 := by
@@ -192,7 +183,7 @@ theorem signedBinom_ne_zero {i N : ℕ} (hNi : N ≤ i) (hip : i < p) :
   | zero => simp [signedBinom]
   | succ N ih =>
     intro hz
-    have h := signedBinom_step (K:=F) (i:=i) (r:=N) (by omega)
+    have h := signedBinom_step (K:=F) (i:=i) (r:=N)
     rw [hz, mul_zero] at h
     exact mul_ne_zero (cast_diff_ne_zero (by omega) hip) (ih (by omega)) h.symm
 
@@ -211,62 +202,9 @@ theorem companion_ne_zero {N j : ℕ} (s l : F[X]) (hs : derivative (derivative 
     have hd := companion_derivative s l (N:F) hs hl j
     rw [hz, derivative_zero] at hd
     have hn : (C (((j:F)+1)*((N:F)-(j:F))) : F[X]) ≠ 0 :=
-      C_ne_zero.mpr (stepScalar_ne_zero (by omega) hN)
+      C_ne_zero.mpr (stepScalar_ne_zero hN)
     simp only [map_mul, map_sub, map_add, map_one, C_eq_natCast] at hn
     exact mul_ne_zero hn (ih (by omega)) hd.symm
-
-/-- Positive companion index gives an algebraic root with the two local values used by
-the finite-field obstruction. This theorem can be applied in an algebraic closure. -/
-theorem generic_eval_witness [IsAlgClosed F] {i N j : ℕ}
-    (hNi : N < i) (hip : i < p) (hpos : 0 < j) (hj : j ≤ N) :
-    let s : F[X] := X*(X-1)
-    let l : F[X] := (N:F[X])*X + ((i:F[X])-(N:F[X]))
-    let A := s * companion s l j
-    let B := companion s l (j+1)
-    ∃ a : F, A.eval a = 0 ∧ B.eval a = (derivative A).eval a ∧ B.eval a ≠ 0 := by
-  let s : F[X] := X*(X-1)
-  let l : F[X] := (N:F[X])*X + ((i:F[X])-(N:F[X]))
-  have hs : derivative (derivative s) = 2 := by simp [s, derivative_mul]; norm_num
-  have hl : derivative l = C (N:F) := by simp [l, derivative_mul]
-  have hd : derivative (companion s l j) ≠ 0 := by
-    obtain ⟨t,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hpos)
-    rw [companion_derivative s l (N:F) hs hl t]
-    have hn : (C (((t:F)+1)*((N:F)-(t:F))) : F[X]) ≠ 0 :=
-      C_ne_zero.mpr (stepScalar_ne_zero (by omega) (lt_trans hNi hip))
-    simp only [map_mul, map_sub, map_add, map_one, C_eq_natCast] at hn
-    exact mul_ne_zero hn (companion_ne_zero s l hs hl (lt_trans hNi hip) (by omega))
-  have hdeg : (companion s l j).degree ≠ 0 := fun he =>
-    hd (derivative_of_natDegree_zero (natDegree_eq_zero_iff_degree_le_zero.mpr he.le))
-  obtain ⟨a, ha⟩ := IsAlgClosed.exists_root (companion s l j) hdeg
-  change (companion s l j).eval a = 0 at ha
-  refine ⟨a, by simp [s,l] at ha ⊢; exact Or.inr ha, companion_root ha, ?_⟩
-  intro hzero
-  have hrem := congrArg (fun T : F[X] => T.eval a)
-    (truncBinom_jet_remainder (K:=F) hNi.le j)
-  change ((s * companion s l j) * jet (truncBinom i N) (j+1) -
-    companion s l (j+1) * jet (truncBinom i N) j).eval a = _ at hrem
-  change (companion s l (j+1)).eval a = 0 at hzero
-  simp only [eval_sub, eval_mul, eval_C, ha, hzero, mul_zero, zero_mul, sub_zero] at hrem
-  exact genericScalar_ne_zero hNi hip hj hrem.symm
-
-
-/-- A nonconstant common divisor of A and A'-B detects the obstruction over the base field. -/
-theorem divisor_pole_obstruction (A B R f g : F[X]) (c : F) (hc : c ≠ 0)
-    (h6 : (6:F) ≠ 0) (hr : R.natDegree ≠ 0) (hRA : R ∣ A) (hRB : R ∣ derivative A-B)
-    (ode : A*g-B*f = C c) : ¬ A ∣ (2*B+derivative A)*(B+derivative A) := by
-  obtain ⟨s,hs⟩ := hRA
-  obtain ⟨v,hv⟩ := hRB
-  rintro ⟨u,hu⟩
-  have dA : derivative A = B + R*v := by linear_combination hv
-  rw [dA,hs] at hu
-  have rel : 6*B^2 = R*(s*u-5*B*v-R*v^2) := by linear_combination hu
-  have divis : R ∣ C (6*c^2) := by
-    refine ⟨6*R*(s*g)^2-12*s*g*B*f+(s*u-5*B*v-R*v^2)*f^2, ?_⟩
-    rw [map_mul, map_pow, map_ofNat, ← ode, hs]
-    linear_combination (f^2)*rel
-  have hd := natDegree_le_of_dvd divis (C_ne_zero.mpr (mul_ne_zero h6 (pow_ne_zero 2 hc)))
-  rw [natDegree_C] at hd
-  exact hr (Nat.eq_zero_of_le_zero hd)
 
 theorem companion_dvd_difference (s l : F[X]) (j : ℕ) :
     companion s l j ∣ derivative (s*companion s l j)-companion s l (j+1) := by
@@ -283,7 +221,7 @@ theorem companion_natDegree_eq {N j : ℕ} (s l : F[X])
   induction j with
   | zero => simp [companion]
   | succ j ih =>
-    have hn := stepScalar_ne_zero (F:=F) (j:=j) (by omega) hNp
+    have hn := stepScalar_ne_zero (F:=F) (j:=j) hNp
     have hh : derivative (companion s l (j+1)) =
         C (((j:F)+1)*((N:F)-(j:F))) * companion s l j := by
       simpa only [map_mul,map_sub,map_add,map_one,C_eq_natCast] using
@@ -507,14 +445,5 @@ theorem normalized_H4 (m p : ℕ) (_hm : 11 ≤ m) (hp : p.Prime) (_hp3 : 3 < p)
   have e : N-k=n := by omega
   simpa only [e] using node_polynomial_data (p:=p) hNi hip (j:=k) hk (by omega) (by omega)
 end StiffArithmetic
-
-
-
-
-
-
-
-
-
 
 theorem OMA.solution : OMA.R_arxiv_2504_17184_R1.H4 := StiffArithmetic.normalized_H4
