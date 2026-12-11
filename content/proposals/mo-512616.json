@@ -1,0 +1,10 @@
+{
+  "id": "mo-512616",
+  "title": "The gamma-ratio moment sign implication",
+  "statement": "For $0<\\alpha<1$ let $d\\nu_\\alpha(a)=2(2a)^{-1-\\alpha}\\,\\frac{\\Gamma(2a+1)}{2^{2a}\\Gamma(a)\\Gamma(a+2)}\\,da$ on $(0,\\infty)$. For each positive integer $k$, put $q_k(a)=\\prod_{j=1}^{k-1}(a-j)/(a+j+1)$, with $q_1=1$, and $M_k(\\alpha)=\\int_0^\\infty q_k(a)\\,d\\nu_\\alpha(a)$. Does $M_2(\\alpha)\\le0$ imply $(-1)^k M_k(\\alpha)\\le0$ for every $k\\ge1$?",
+  "why_open": "The source asks for the full implication. Its discussion gives numerical evidence for the ordering of the even-mode thresholds. Both the MathOverflow question and its Mathematics Stack Exchange cross-post have no posted answer.",
+  "references": ["https://mathoverflow.net/questions/512616", "https://math.stackexchange.com/questions/5141806"],
+  "fields": ["Special Functions", "Harmonic Analysis", "Complex Analysis"],
+  "proposer": "JJYYY-JJY",
+  "authors": ["user672587"]
+}
