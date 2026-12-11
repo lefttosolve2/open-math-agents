@@ -1,0 +1,18 @@
+{
+  "id": "mse4610592-collision-marginals",
+  "title": "Equal marginals in a minimum common-set probability",
+  "statement": "Let $\\Omega$ be a nonempty finite set and let $E_1,\\ldots,E_n\\subseteq\\Omega$ be such that each point belongs to exactly $k$ sets. Fix $1\\le d,k\\lt n$. If $\\mu$ minimizes the probability that $d$ independent samples from $\\mu$ all belong to some common $E_i$, must $\\mu(E_1)=\\cdots=\\mu(E_n)$?",
+  "why_open": "The source explicitly conjectures that an optimizing distribution gives all the sets the same mass. No answer to the source post resolves it.",
+  "references": [
+    "https://math.stackexchange.com/questions/4610592"
+  ],
+  "fields": [
+    "Probability",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Davide Maran"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
