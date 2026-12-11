@@ -1,0 +1,18 @@
+{
+  "id": "mse4718048-primorial-divisor-maximizer",
+  "title": "Do distinct primorial products maximize the divisor count on every interval [n, 2n]?",
+  "statement": "Every interval $[n,2n]$ with positive integer $n$ contains a maximizer of the positive-divisor count that is a product of pairwise distinct primorials. Here the $i$th primorial is the product of the first $i$ primes.",
+  "why_open": "The conjecture was proposed by user213498 in the Math Stack Exchange collection of original open conjectures. The source post has no published resolution.",
+  "references": [
+    "https://math.stackexchange.com/a/4718048",
+    "https://math.stackexchange.com/posts/4718048/revisions"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "user213498"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
