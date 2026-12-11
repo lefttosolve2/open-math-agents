@@ -19,13 +19,13 @@ private lemma one_add_pow_dvd_of_mod {b m e : ℕ} (h : e % (2 * m) = m) :
   rw [ht, pow_mul, add_comm 1 (b ^ m), add_comm 1 ((b ^ m) ^ (2 * t + 1))]
   simpa [one_pow] using h1
 
-private lemma dvd_one_add_pow_zmod {p b e : ℕ} (h : (1 : ZMod p) + (b : ZMod p) ^ e = 0) :
+private lemma dvd_one_add_pow_zmod {p b e : ℕ} (h : (1 : ZMod p) + (b : ZMod p) ^ e = 0 := by reduce_mod_char) :
     p ∣ 1 + b ^ e := by
   rw [← ZMod.natCast_eq_zero_iff]
   simpa using h
 
-private lemma zmod_ne_one_of_eq {p r : ℕ} {x : ZMod p} (hx : x = (r : ZMod p))
-    (hr : r % p ≠ 1 % p) : x ≠ 1 := by
+private lemma zmod_ne_one_of_eq {p r : ℕ} {x : ZMod p} (hx : x = (r : ZMod p) := by reduce_mod_char)
+    (hr : r % p ≠ 1 % p := by norm_num) : x ≠ 1 := by
   intro h1
   have hcast : ((r : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by simpa [hx] using h1
   exact hr ((ZMod.natCast_eq_natCast_iff' r 1 p).mp hcast)
@@ -80,8 +80,8 @@ private lemma pr_1409 : Nat.Prime 1409 := by
     · exact pr_11
   simp at hcov
   rcases hcov with rfl | rfl
-  · rw [show (1409 - 1) / 2 = 704 by norm_num]; exact zmod_ne_one_of_eq (r := 1408) (by reduce_mod_char) (by norm_num)
-  · rw [show (1409 - 1) / 11 = 128 by norm_num]; exact zmod_ne_one_of_eq (r := 992) (by reduce_mod_char) (by norm_num)
+  · rw [show (1409 - 1) / 2 = 704 by norm_num]; exact zmod_ne_one_of_eq (r := 1408)
+  · rw [show (1409 - 1) / 11 = 128 by norm_num]; exact zmod_ne_one_of_eq (r := 992)
 private lemma pr_1783 : Nat.Prime 1783 := by
   refine lucas_primality 1783 (10 : ZMod 1783) (by rw [show 1783 - 1 = 1782 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -95,9 +95,9 @@ private lemma pr_1783 : Nat.Prime 1783 := by
     · exact pr_11
   simp at hcov
   rcases hcov with rfl | rfl | rfl
-  · rw [show (1783 - 1) / 2 = 891 by norm_num]; exact zmod_ne_one_of_eq (r := 1782) (by reduce_mod_char) (by norm_num)
-  · rw [show (1783 - 1) / 3 = 594 by norm_num]; exact zmod_ne_one_of_eq (r := 1589) (by reduce_mod_char) (by norm_num)
-  · rw [show (1783 - 1) / 11 = 162 by norm_num]; exact zmod_ne_one_of_eq (r := 367) (by reduce_mod_char) (by norm_num)
+  · rw [show (1783 - 1) / 2 = 891 by norm_num]; exact zmod_ne_one_of_eq (r := 1782)
+  · rw [show (1783 - 1) / 3 = 594 by norm_num]; exact zmod_ne_one_of_eq (r := 1589)
+  · rw [show (1783 - 1) / 11 = 162 by norm_num]; exact zmod_ne_one_of_eq (r := 367)
 private lemma pr_2203 : Nat.Prime 2203 := by
   refine lucas_primality 2203 (5 : ZMod 2203) (by rw [show 2203 - 1 = 2202 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -111,9 +111,9 @@ private lemma pr_2203 : Nat.Prime 2203 := by
     · exact pr_367
   simp at hcov
   rcases hcov with rfl | rfl | rfl
-  · rw [show (2203 - 1) / 2 = 1101 by norm_num]; exact zmod_ne_one_of_eq (r := 2202) (by reduce_mod_char) (by norm_num)
-  · rw [show (2203 - 1) / 3 = 734 by norm_num]; exact zmod_ne_one_of_eq (r := 285) (by reduce_mod_char) (by norm_num)
-  · rw [show (2203 - 1) / 367 = 6 by norm_num]; exact zmod_ne_one_of_eq (r := 204) (by reduce_mod_char) (by norm_num)
+  · rw [show (2203 - 1) / 2 = 1101 by norm_num]; exact zmod_ne_one_of_eq (r := 2202)
+  · rw [show (2203 - 1) / 3 = 734 by norm_num]; exact zmod_ne_one_of_eq (r := 285)
+  · rw [show (2203 - 1) / 367 = 6 by norm_num]; exact zmod_ne_one_of_eq (r := 204)
 private lemma pr_12497 : Nat.Prime 12497 := by
   refine lucas_primality 12497 (3 : ZMod 12497) (by rw [show 12497 - 1 = 12496 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -127,9 +127,9 @@ private lemma pr_12497 : Nat.Prime 12497 := by
     · exact pr_71
   simp at hcov
   rcases hcov with rfl | rfl | rfl
-  · rw [show (12497 - 1) / 2 = 6248 by norm_num]; exact zmod_ne_one_of_eq (r := 12496) (by reduce_mod_char) (by norm_num)
-  · rw [show (12497 - 1) / 11 = 1136 by norm_num]; exact zmod_ne_one_of_eq (r := 5687) (by reduce_mod_char) (by norm_num)
-  · rw [show (12497 - 1) / 71 = 176 by norm_num]; exact zmod_ne_one_of_eq (r := 9013) (by reduce_mod_char) (by norm_num)
+  · rw [show (12497 - 1) / 2 = 6248 by norm_num]; exact zmod_ne_one_of_eq (r := 12496)
+  · rw [show (12497 - 1) / 11 = 1136 by norm_num]; exact zmod_ne_one_of_eq (r := 5687)
+  · rw [show (12497 - 1) / 71 = 176 by norm_num]; exact zmod_ne_one_of_eq (r := 9013)
 private lemma pr_52673 : Nat.Prime 52673 := by
   refine lucas_primality 52673 (3 : ZMod 52673) (by rw [show 52673 - 1 = 52672 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -142,8 +142,8 @@ private lemma pr_52673 : Nat.Prime 52673 := by
     · exact pr_823
   simp at hcov
   rcases hcov with rfl | rfl
-  · rw [show (52673 - 1) / 2 = 26336 by norm_num]; exact zmod_ne_one_of_eq (r := 52672) (by reduce_mod_char) (by norm_num)
-  · rw [show (52673 - 1) / 823 = 64 by norm_num]; exact zmod_ne_one_of_eq (r := 26011) (by reduce_mod_char) (by norm_num)
+  · rw [show (52673 - 1) / 2 = 26336 by norm_num]; exact zmod_ne_one_of_eq (r := 52672)
+  · rw [show (52673 - 1) / 823 = 64 by norm_num]; exact zmod_ne_one_of_eq (r := 26011)
 private lemma pr_1896229 : Nat.Prime 1896229 := by
   refine lucas_primality 1896229 (2 : ZMod 1896229) (by rw [show 1896229 - 1 = 1896228 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -157,9 +157,9 @@ private lemma pr_1896229 : Nat.Prime 1896229 := by
     · exact pr_52673
   simp at hcov
   rcases hcov with rfl | rfl | rfl
-  · rw [show (1896229 - 1) / 2 = 948114 by norm_num]; exact zmod_ne_one_of_eq (r := 1896228) (by reduce_mod_char) (by norm_num)
-  · rw [show (1896229 - 1) / 3 = 632076 by norm_num]; exact zmod_ne_one_of_eq (r := 1634291) (by reduce_mod_char) (by norm_num)
-  · rw [show (1896229 - 1) / 52673 = 36 by norm_num]; exact zmod_ne_one_of_eq (r := 137776) (by reduce_mod_char) (by norm_num)
+  · rw [show (1896229 - 1) / 2 = 948114 by norm_num]; exact zmod_ne_one_of_eq (r := 1896228)
+  · rw [show (1896229 - 1) / 3 = 632076 by norm_num]; exact zmod_ne_one_of_eq (r := 1634291)
+  · rw [show (1896229 - 1) / 52673 = 36 by norm_num]; exact zmod_ne_one_of_eq (r := 137776)
 private lemma pr_6939437 : Nat.Prime 6939437 := by
   refine lucas_primality 6939437 (2 : ZMod 6939437) (by rw [show 6939437 - 1 = 6939436 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -174,10 +174,10 @@ private lemma pr_6939437 : Nat.Prime 6939437 := by
     · exact pr_1783
   simp at hcov
   rcases hcov with rfl | rfl | rfl | rfl
-  · rw [show (6939437 - 1) / 2 = 3469718 by norm_num]; exact zmod_ne_one_of_eq (r := 6939436) (by reduce_mod_char) (by norm_num)
-  · rw [show (6939437 - 1) / 7 = 991348 by norm_num]; exact zmod_ne_one_of_eq (r := 4173844) (by reduce_mod_char) (by norm_num)
-  · rw [show (6939437 - 1) / 139 = 49924 by norm_num]; exact zmod_ne_one_of_eq (r := 4771566) (by reduce_mod_char) (by norm_num)
-  · rw [show (6939437 - 1) / 1783 = 3892 by norm_num]; exact zmod_ne_one_of_eq (r := 1814079) (by reduce_mod_char) (by norm_num)
+  · rw [show (6939437 - 1) / 2 = 3469718 by norm_num]; exact zmod_ne_one_of_eq (r := 6939436)
+  · rw [show (6939437 - 1) / 7 = 991348 by norm_num]; exact zmod_ne_one_of_eq (r := 4173844)
+  · rw [show (6939437 - 1) / 139 = 49924 by norm_num]; exact zmod_ne_one_of_eq (r := 4771566)
+  · rw [show (6939437 - 1) / 1783 = 3892 by norm_num]; exact zmod_ne_one_of_eq (r := 1814079)
 private lemma pr_55515497 : Nat.Prime 55515497 := by
   refine lucas_primality 55515497 (3 : ZMod 55515497) (by rw [show 55515497 - 1 = 55515496 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -190,8 +190,8 @@ private lemma pr_55515497 : Nat.Prime 55515497 := by
     · exact pr_6939437
   simp at hcov
   rcases hcov with rfl | rfl
-  · rw [show (55515497 - 1) / 2 = 27757748 by norm_num]; exact zmod_ne_one_of_eq (r := 55515496) (by reduce_mod_char) (by norm_num)
-  · rw [show (55515497 - 1) / 6939437 = 8 by norm_num]; exact zmod_ne_one_of_eq (r := 6561) (by reduce_mod_char) (by norm_num)
+  · rw [show (55515497 - 1) / 2 = 27757748 by norm_num]; exact zmod_ne_one_of_eq (r := 55515496)
+  · rw [show (55515497 - 1) / 6939437 = 8 by norm_num]; exact zmod_ne_one_of_eq (r := 6561)
 private lemma pr_18533742247 : Nat.Prime 18533742247 := by
   refine lucas_primality 18533742247 (6 : ZMod 18533742247) (by rw [show 18533742247 - 1 = 18533742246 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -206,10 +206,10 @@ private lemma pr_18533742247 : Nat.Prime 18533742247 := by
     · exact pr_1896229
   simp at hcov
   rcases hcov with rfl | rfl | rfl | rfl
-  · rw [show (18533742247 - 1) / 2 = 9266871123 by norm_num]; exact zmod_ne_one_of_eq (r := 18533742246) (by reduce_mod_char) (by norm_num)
-  · rw [show (18533742247 - 1) / 3 = 6177914082 by norm_num]; exact zmod_ne_one_of_eq (r := 17436423204) (by reduce_mod_char) (by norm_num)
-  · rw [show (18533742247 - 1) / 181 = 102396366 by norm_num]; exact zmod_ne_one_of_eq (r := 4318986892) (by reduce_mod_char) (by norm_num)
-  · rw [show (18533742247 - 1) / 1896229 = 9774 by norm_num]; exact zmod_ne_one_of_eq (r := 16378712013) (by reduce_mod_char) (by norm_num)
+  · rw [show (18533742247 - 1) / 2 = 9266871123 by norm_num]; exact zmod_ne_one_of_eq (r := 18533742246)
+  · rw [show (18533742247 - 1) / 3 = 6177914082 by norm_num]; exact zmod_ne_one_of_eq (r := 17436423204)
+  · rw [show (18533742247 - 1) / 181 = 102396366 by norm_num]; exact zmod_ne_one_of_eq (r := 4318986892)
+  · rw [show (18533742247 - 1) / 1896229 = 9774 by norm_num]; exact zmod_ne_one_of_eq (r := 16378712013)
 private lemma pr_733803839347 : Nat.Prime 733803839347 := by
   refine lucas_primality 733803839347 (2 : ZMod 733803839347) (by rw [show 733803839347 - 1 = 733803839346 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -224,10 +224,10 @@ private lemma pr_733803839347 : Nat.Prime 733803839347 := by
     · exact pr_55515497
   simp at hcov
   rcases hcov with rfl | rfl | rfl | rfl
-  · rw [show (733803839347 - 1) / 2 = 366901919673 by norm_num]; exact zmod_ne_one_of_eq (r := 733803839346) (by reduce_mod_char) (by norm_num)
-  · rw [show (733803839347 - 1) / 3 = 244601279782 by norm_num]; exact zmod_ne_one_of_eq (r := 401179229705) (by reduce_mod_char) (by norm_num)
-  · rw [show (733803839347 - 1) / 2203 = 333092982 by norm_num]; exact zmod_ne_one_of_eq (r := 589562106673) (by reduce_mod_char) (by norm_num)
-  · rw [show (733803839347 - 1) / 55515497 = 13218 by norm_num]; exact zmod_ne_one_of_eq (r := 232562832822) (by reduce_mod_char) (by norm_num)
+  · rw [show (733803839347 - 1) / 2 = 366901919673 by norm_num]; exact zmod_ne_one_of_eq (r := 733803839346)
+  · rw [show (733803839347 - 1) / 3 = 244601279782 by norm_num]; exact zmod_ne_one_of_eq (r := 401179229705)
+  · rw [show (733803839347 - 1) / 2203 = 333092982 by norm_num]; exact zmod_ne_one_of_eq (r := 589562106673)
+  · rw [show (733803839347 - 1) / 55515497 = 13218 by norm_num]; exact zmod_ne_one_of_eq (r := 232562832822)
 private lemma pr_116503103764643 : Nat.Prime 116503103764643 := by
   refine lucas_primality 116503103764643 (2 : ZMod 116503103764643) (by rw [show 116503103764643 - 1 = 116503103764642 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -242,10 +242,10 @@ private lemma pr_116503103764643 : Nat.Prime 116503103764643 := by
     · exact pr_18533742247
   simp at hcov
   rcases hcov with rfl | rfl | rfl | rfl
-  · rw [show (116503103764643 - 1) / 2 = 58251551882321 by norm_num]; exact zmod_ne_one_of_eq (r := 116503103764642) (by reduce_mod_char) (by norm_num)
-  · rw [show (116503103764643 - 1) / 7 = 16643300537806 by norm_num]; exact zmod_ne_one_of_eq (r := 10593569056013) (by reduce_mod_char) (by norm_num)
-  · rw [show (116503103764643 - 1) / 449 = 259472391458 by norm_num]; exact zmod_ne_one_of_eq (r := 12829831376547) (by reduce_mod_char) (by norm_num)
-  · rw [show (116503103764643 - 1) / 18533742247 = 6286 by norm_num]; exact zmod_ne_one_of_eq (r := 65489195555553) (by reduce_mod_char) (by norm_num)
+  · rw [show (116503103764643 - 1) / 2 = 58251551882321 by norm_num]; exact zmod_ne_one_of_eq (r := 116503103764642)
+  · rw [show (116503103764643 - 1) / 7 = 16643300537806 by norm_num]; exact zmod_ne_one_of_eq (r := 10593569056013)
+  · rw [show (116503103764643 - 1) / 449 = 259472391458 by norm_num]; exact zmod_ne_one_of_eq (r := 12829831376547)
+  · rw [show (116503103764643 - 1) / 18533742247 = 6286 by norm_num]; exact zmod_ne_one_of_eq (r := 65489195555553)
 private lemma pr_59649589127497217 : Nat.Prime 59649589127497217 := by
   refine lucas_primality 59649589127497217 (3 : ZMod 59649589127497217) (by rw [show 59649589127497217 - 1 = 59649589127497216 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -258,8 +258,8 @@ private lemma pr_59649589127497217 : Nat.Prime 59649589127497217 := by
     · exact pr_116503103764643
   simp at hcov
   rcases hcov with rfl | rfl
-  · rw [show (59649589127497217 - 1) / 2 = 29824794563748608 by norm_num]; exact zmod_ne_one_of_eq (r := 59649589127497216) (by reduce_mod_char) (by norm_num)
-  · rw [show (59649589127497217 - 1) / 116503103764643 = 512 by norm_num]; exact zmod_ne_one_of_eq (r := 20416608684428934) (by reduce_mod_char) (by norm_num)
+  · rw [show (59649589127497217 - 1) / 2 = 29824794563748608 by norm_num]; exact zmod_ne_one_of_eq (r := 59649589127497216)
+  · rw [show (59649589127497217 - 1) / 116503103764643 = 512 by norm_num]; exact zmod_ne_one_of_eq (r := 20416608684428934)
 private lemma pr_5704689200685129054721 : Nat.Prime 5704689200685129054721 := by
   refine lucas_primality 5704689200685129054721 (21 : ZMod 5704689200685129054721) (by rw [show 5704689200685129054721 - 1 = 5704689200685129054720 by norm_num]; reduce_mod_char) ?_
   intro q hq hqdvd
@@ -275,11 +275,11 @@ private lemma pr_5704689200685129054721 : Nat.Prime 5704689200685129054721 := by
     · exact pr_733803839347
   simp at hcov
   rcases hcov with rfl | rfl | rfl | rfl | rfl
-  · rw [show (5704689200685129054721 - 1) / 2 = 2852344600342564527360 by norm_num]; exact zmod_ne_one_of_eq (r := 5704689200685129054720) (by reduce_mod_char) (by norm_num)
-  · rw [show (5704689200685129054721 - 1) / 3 = 1901563066895043018240 by norm_num]; exact zmod_ne_one_of_eq (r := 2079877874432748107725) (by reduce_mod_char) (by norm_num)
-  · rw [show (5704689200685129054721 - 1) / 5 = 1140937840137025810944 by norm_num]; exact zmod_ne_one_of_eq (r := 10029027896913374990) (by reduce_mod_char) (by norm_num)
-  · rw [show (5704689200685129054721 - 1) / 12497 = 456484692380981760 by norm_num]; exact zmod_ne_one_of_eq (r := 1509085296944985134886) (by reduce_mod_char) (by norm_num)
-  · rw [show (5704689200685129054721 - 1) / 733803839347 = 7774133760 by norm_num]; exact zmod_ne_one_of_eq (r := 5188443542004454288865) (by reduce_mod_char) (by norm_num)
+  · rw [show (5704689200685129054721 - 1) / 2 = 2852344600342564527360 by norm_num]; exact zmod_ne_one_of_eq (r := 5704689200685129054720)
+  · rw [show (5704689200685129054721 - 1) / 3 = 1901563066895043018240 by norm_num]; exact zmod_ne_one_of_eq (r := 2079877874432748107725)
+  · rw [show (5704689200685129054721 - 1) / 5 = 1140937840137025810944 by norm_num]; exact zmod_ne_one_of_eq (r := 10029027896913374990)
+  · rw [show (5704689200685129054721 - 1) / 12497 = 456484692380981760 by norm_num]; exact zmod_ne_one_of_eq (r := 1509085296944985134886)
+  · rw [show (5704689200685129054721 - 1) / 733803839347 = 7774133760 by norm_num]; exact zmod_ne_one_of_eq (r := 5188443542004454288865)
 
 theorem OMA.solution :
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H3_R2_H2_R1_H1_R1.H1 := by
@@ -407,34 +407,34 @@ theorem OMA.solution :
     exact one_le_padicValNat_of_dvd hn0 hQn
   have he1 : n.factorization 59649589127497217 % 2 ≠ 1 := fun h =>
     kill_small 59649589127497217 1 733 pr_59649589127497217 hPn h pr_733 (by decide) (by decide) (by decide)
-      (dvd_one_add_pow_zmod (by reduce_mod_char))
+      (dvd_one_add_pow_zmod)
   have he2 : n.factorization 59649589127497217 % 4 ≠ 2 := fun h =>
     kill_small 59649589127497217 2 17 pr_59649589127497217 hPn h pr_17 (by decide) (by decide) (by decide)
-      (dvd_one_add_pow_zmod (by reduce_mod_char))
+      (dvd_one_add_pow_zmod)
   have he4 : n.factorization 59649589127497217 % 8 ≠ 4 := fun h =>
     kill_small 59649589127497217 4 97 pr_59649589127497217 hPn h pr_97 (by decide) (by decide) (by decide)
-      (dvd_one_add_pow_zmod (by reduce_mod_char))
+      (dvd_one_add_pow_zmod)
   have he8 : n.factorization 59649589127497217 % 16 ≠ 8 := fun h =>
     kill_small 59649589127497217 8 113 pr_59649589127497217 hPn h pr_113 (by decide) (by decide) (by decide)
-      (dvd_one_add_pow_zmod (by reduce_mod_char))
+      (dvd_one_add_pow_zmod)
   have he64 : n.factorization 59649589127497217 % 128 ≠ 64 := fun h =>
     kill_small 59649589127497217 64 1409 pr_59649589127497217 hPn h pr_1409 (by decide) (by decide) (by decide)
-      (dvd_one_add_pow_zmod (by reduce_mod_char))
+      (dvd_one_add_pow_zmod)
   have he128 : n.factorization 59649589127497217 % 256 ≠ 128 := fun h =>
     kill_small 59649589127497217 128 257 pr_59649589127497217 hPn h pr_257 (by decide) (by decide) (by decide)
-      (dvd_one_add_pow_zmod (by reduce_mod_char))
+      (dvd_one_add_pow_zmod)
   have hf2 : n.factorization 5704689200685129054721 % 4 ≠ 2 := fun h =>
     kill_small 5704689200685129054721 2 277 pr_5704689200685129054721 hQn h pr_277 (by decide) (by decide) (by decide)
-      (dvd_one_add_pow_zmod (by reduce_mod_char))
+      (dvd_one_add_pow_zmod)
   have hf4 : n.factorization 5704689200685129054721 % 8 ≠ 4 := fun h =>
     kill_small 5704689200685129054721 4 17 pr_5704689200685129054721 hQn h pr_17 (by decide) (by decide) (by decide)
-      (dvd_one_add_pow_zmod (by reduce_mod_char))
+      (dvd_one_add_pow_zmod)
   have hf64 : n.factorization 5704689200685129054721 % 128 ≠ 64 := fun h =>
     kill_small 5704689200685129054721 64 769 pr_5704689200685129054721 hQn h pr_769 (by decide) (by decide) (by decide)
-      (dvd_one_add_pow_zmod (by reduce_mod_char))
+      (dvd_one_add_pow_zmod)
   have hf128 : n.factorization 5704689200685129054721 % 256 ≠ 128 := fun h =>
     kill_small 5704689200685129054721 128 257 pr_5704689200685129054721 hQn h pr_257 (by decide) (by decide) (by decide)
-      (dvd_one_add_pow_zmod (by reduce_mod_char))
+      (dvd_one_add_pow_zmod)
   have he16 : n.factorization 59649589127497217 % 16 = 0 := by
     clear * - he1 he2 he4 he8; omega
   have hf8 : n.factorization 5704689200685129054721 % 8 = 0 := by

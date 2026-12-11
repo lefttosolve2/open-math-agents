@@ -1,11 +1,12 @@
 import OMAReductions.R_oeis_a000215_R2_H4_R1_H2_R2
+set_option maxRecDepth 8192 in
+section
 
 -- Source for pow_period and mersenne_dvd_iff: merged A000215 reductions, Apache-2.0.
 open OMA.R_oeis_a000215_R2 OMA.R_oeis_a000215_R2_H4_R1
 
 -- The order, geometric-sum and factor-exclusion lemmas below are adapted from
 -- the merged proofs/oeis-a000215.R2.H4.R1.H2.R1.H1.lean, Apache-2.0.
--- Order argument by @liangzhang44, modular certificates there by @BAIPIAOKER.
 -- The fixed factorization data for 2^1620+1 use FactorDB record 1000000000012151644.
 -- The certificate checks require only modular powers, gcds and product identities.
 
@@ -88,7 +89,6 @@ theorem split_test (t p j k v : ℕ) (ht : 0 < t) (hp : p.Prime) (hn : ¬ p ∣ 
     exact hn (eq ▸ hqw.trans hwv)
   have hgd : v.gcd (2 ^ (t * p ^ j) - 1) = d := hwd ▸ Nat.gcd_mul_of_coprime_of_dvd cop hd
   exact ⟨w, d, hwd, hd, geom_divisor t p j k w ht hp (fun h => hn (h.trans hwv)) hw, hgd.symm⟩
-
 
 /-- If v divides 2^(t p^(j+k)) - 1 and p does not divide v, then the part of v inside
     2^(t p^j) - 1 is congruent to v modulo p^(j+1). -/
@@ -207,13 +207,13 @@ private theorem adjacent {x : Nat} (hx : 0 < x) : Nat.Coprime (x-1) x := by
 
 private theorem classFails {k r j F Q B : ℕ} (L : List (ℕ × ℕ))
     (hk : k % 48 = r) (hj : j + 1 ≤ k)
-    (hb : B ∣ (40*3^r)^5)
-    (hF : Cong F (40*3^r) 1) (hS : Cong F (3^48) 1)
-    (hsplit : 2^(40*3^j)-1 = (B*(L.map Prod.fst).prod)*(F*Q))
-    (hcert : L.all (factorOK (40*3^r) (3^48)) = true)
-    (hposQ : 0 < Q)
+    
+    
+    
+    (hcert : L.all (factorOK (40*3^r) (3^48)) = true) (hb : B ∣ (40*3^r)^5 := by decide +kernel) (hF : Cong F (40*3^r) 1 := by decide +kernel) (hS : Cong F (3^48) 1 := by decide +kernel) (hsplit : 2^(40*3^j)-1 = (B*(L.map Prod.fst).prod)*(F*Q) := by decide +kernel)
+    (hposQ : 0 < Q := by decide)
     (hres : ∀ i : Fin (Q+1), i.val ∣ Q →
-      (F*i.val) % (3^(j+1)) ≠ 3^(j+1)-1) :
+      (F*i.val) % (3^(j+1)) ≠ 3^(j+1)-1 := by decide +kernel) :
     ¬ (40*3^k)^4-1 ∣ 2^(40*3^k)-1 := by
   intro hd
   let x := 40*3^k
@@ -264,15 +264,14 @@ private def factors1 : List (ℕ × ℕ) :=
    (61681, 257),
    (4562284561, 19009519)]
 
-set_option maxRecDepth 8192 in
 private theorem checked1 : (factors1.all (factorOK (40*3^1) (3^48))) = true := by
   decide +kernel
 
 private theorem case1 {k : ℕ} (hk : k % 48 = 1) (hj : 2 ≤ k) :
     ¬ (40*3^k)^4-1 ∣ 2^(40*3^k)-1 :=
   classFails (r := 1) (j := 1) (F := 119) (Q := 331) (B := 225)
-    factors1 hk hj (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) checked1 (by decide) (by decide +kernel)
+    factors1 hk hj
+    checked1
 
 private def factors4 : List (ℕ × ℕ) :=
   [(7, 1),
@@ -287,15 +286,14 @@ private def factors4 : List (ℕ × ℕ) :=
    (61681, 257),
    (4562284561, 19009519)]
 
-set_option maxRecDepth 8192 in
 private theorem checked4 : (factors4.all (factorOK (40*3^4) (3^48))) = true := by
   decide +kernel
 
 private theorem case4 {k : ℕ} (hk : k % 48 = 4) (hj : 2 ≤ k) :
     ¬ (40*3^k)^4-1 ∣ 2^(40*3^k)-1 :=
   classFails (r := 4) (j := 1) (F := 41) (Q := 31) (B := 225)
-    factors4 hk hj (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) checked4 (by decide) (by decide +kernel)
+    factors4 hk hj
+    checked4
 
 private def factors12 : List (ℕ × ℕ) :=
   [(7, 1),
@@ -310,15 +308,14 @@ private def factors12 : List (ℕ × ℕ) :=
    (61681, 257),
    (4562284561, 19009519)]
 
-set_option maxRecDepth 8192 in
 private theorem checked12 : (factors12.all (factorOK (40*3^12) (3^48))) = true := by
   decide +kernel
 
 private theorem case12 {k : ℕ} (hk : k % 48 = 12) (hj : 2 ≤ k) :
     ¬ (40*3^k)^4-1 ∣ 2^(40*3^k)-1 :=
   classFails (r := 12) (j := 1) (F := 533) (Q := 1) (B := 225)
-    factors12 hk hj (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) checked12 (by decide) (by decide +kernel)
+    factors12 hk hj
+    checked12
 
 private def factors17 : List (ℕ × ℕ) :=
   [(7, 1),
@@ -407,15 +404,14 @@ private def factors17 : List (ℕ × ℕ) :=
    (47322686948898415351505582462576221839235677646571281, 985889311435383653156366301303671288317409950970235),
    (2758029162764413473796132384610604416245159688696894373040788827898314390726309349568814020307648994986010744826621927581701469367190614346905485042449945153642200926361673974732311475333676695258995643201, 28729470445462640352043045673027129335887080090592649719174883623940774903399055724675146044871343697770945258610645078976056972574902232780265469192186928683772926316267437236794911201392465575614537950)]
 
-set_option maxRecDepth 8192 in
 private theorem checked17 : (factors17.all (factorOK (40*3^17) (3^48))) = true := by
   decide +kernel
 
 private theorem case17 {k : ℕ} (hk : k % 48 = 17) (hj : 5 ≤ k) :
     ¬ (40*3^k)^4-1 ∣ 2^(40*3^k)-1 :=
   classFails (r := 17) (j := 4) (F := 17) (Q := 703) (B := 6075)
-    factors17 hk hj (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) checked17 (by decide) (by decide +kernel)
+    factors17 hk hj
+    checked17
 
 private def factors20 : List (ℕ × ℕ) :=
   [(7, 1),
@@ -431,15 +427,14 @@ private def factors20 : List (ℕ × ℕ) :=
    (61681, 257),
    (4562284561, 19009519)]
 
-set_option maxRecDepth 8192 in
 private theorem checked20 : (factors20.all (factorOK (40*3^20) (3^48))) = true := by
   decide +kernel
 
 private theorem case20 {k : ℕ} (hk : k % 48 = 20) (hj : 2 ≤ k) :
     ¬ (40*3^k)^4-1 ∣ 2^(40*3^k)-1 :=
   classFails (r := 20) (j := 1) (F := 41) (Q := 1) (B := 225)
-    factors20 hk hj (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) checked20 (by decide) (by decide +kernel)
+    factors20 hk hj
+    checked20
 
 private def factors28 : List (ℕ × ℕ) :=
   [(7, 1),
@@ -454,15 +449,14 @@ private def factors28 : List (ℕ × ℕ) :=
    (61681, 257),
    (4562284561, 19009519)]
 
-set_option maxRecDepth 8192 in
 private theorem checked28 : (factors28.all (factorOK (40*3^28) (3^48))) = true := by
   decide +kernel
 
 private theorem case28 {k : ℕ} (hk : k % 48 = 28) (hj : 2 ≤ k) :
     ¬ (40*3^k)^4-1 ∣ 2^(40*3^k)-1 :=
   classFails (r := 28) (j := 1) (F := 41) (Q := 31) (B := 225)
-    factors28 hk hj (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) checked28 (by decide) (by decide +kernel)
+    factors28 hk hj
+    checked28
 
 private def factors33 : List (ℕ × ℕ) :=
   [(7, 1),
@@ -477,15 +471,14 @@ private def factors33 : List (ℕ × ℕ) :=
    (61681, 257),
    (4562284561, 19009519)]
 
-set_option maxRecDepth 8192 in
 private theorem checked33 : (factors33.all (factorOK (40*3^33) (3^48))) = true := by
   decide +kernel
 
 private theorem case33 {k : ℕ} (hk : k % 48 = 33) (hj : 2 ≤ k) :
     ¬ (40*3^k)^4-1 ∣ 2^(40*3^k)-1 :=
   classFails (r := 33) (j := 1) (F := 221) (Q := 1) (B := 225)
-    factors33 hk hj (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) checked33 (by decide) (by decide +kernel)
+    factors33 hk hj
+    checked33
 
 private def factors36 : List (ℕ × ℕ) :=
   [(7, 1),
@@ -500,15 +493,14 @@ private def factors36 : List (ℕ × ℕ) :=
    (61681, 257),
    (4562284561, 19009519)]
 
-set_option maxRecDepth 8192 in
 private theorem checked36 : (factors36.all (factorOK (40*3^36) (3^48))) = true := by
   decide +kernel
 
 private theorem case36 {k : ℕ} (hk : k % 48 = 36) (hj : 2 ≤ k) :
     ¬ (40*3^k)^4-1 ∣ 2^(40*3^k)-1 :=
   classFails (r := 36) (j := 1) (F := 533) (Q := 1) (B := 225)
-    factors36 hk hj (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) checked36 (by decide) (by decide +kernel)
+    factors36 hk hj
+    checked36
 
 private def factors44 : List (ℕ × ℕ) :=
   [(7, 1),
@@ -524,19 +516,18 @@ private def factors44 : List (ℕ × ℕ) :=
    (61681, 257),
    (4562284561, 19009519)]
 
-set_option maxRecDepth 8192 in
 private theorem checked44 : (factors44.all (factorOK (40*3^44) (3^48))) = true := by
   decide +kernel
 
 private theorem case44 {k : ℕ} (hk : k % 48 = 44) (hj : 2 ≤ k) :
     ¬ (40*3^k)^4-1 ∣ 2^(40*3^k)-1 :=
   classFails (r := 44) (j := 1) (F := 41) (Q := 1) (B := 225)
-    factors44 hk hj (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) checked44 (by decide) (by decide +kernel)
+    factors44 hk hj
+    checked44
 
-private theorem badMod {x q a b c : ℕ} (hx : 0 < x)
+private theorem badMod {x q a b c : ℕ}
     (hfour : x ^ 4 ≡ 1 [MOD q]) (he : x ≡ a [MOD b])
-    (hper : 2 ^ b ≡ 1 [MOD q]) (ha : a < b) (hc : 2 ^ a % q = c) (hn : c ≠ 1 % q) :
+    (hc : 2 ^ a % q = c) (hx : 0 < x := by positivity) (hper : 2 ^ b ≡ 1 [MOD q] := by decide) (ha : a < b := by decide) (hn : c ≠ 1 % q := by decide) :
     ¬ x ^ 4 - 1 ∣ 2 ^ x - 1 := by
   intro hd
   have hq := ((Nat.modEq_iff_dvd' (Nat.pow_pos hx : 0 < x ^ 4)).mp hfour.symm).trans hd
@@ -547,7 +538,7 @@ private theorem badMod {x q a b c : ℕ} (hx : 0 < x)
   exact hn (hc.symm.trans (hpow.symm.trans hh.symm))
 
 private theorem fromPeriod {p k q r P : ℕ} (hk : k % P = r)
-    (hp : (p ^ P : ℕ) ≡ 1 [MOD q]) :
+    (hp : (p ^ P : ℕ) ≡ 1 [MOD q] := by decide) :
     40 * p ^ k ≡ 40 * p ^ r [MOD q] := by
   simpa only [hk] using (pow_period p k P q hp).mul_left 40
 
@@ -574,16 +565,16 @@ theorem OMA.solution : OMA.R_oeis_a000215_R2_H4_R1_H2_R2.H2 := by
       rw [mul_pow, ← pow_mul, mul_comm k 4, pow_mul]
       exact ((show (31 : ℕ) ^ 4 ≡ 1 [MOD 13] by decide).pow k |>.mul_left (40 ^ 4)).trans
         (by simp; decide)
-    exact badMod (by positivity) x4
-      ((fromPeriod (q := 12) (p := 31) h4 (by decide)).trans (by decide : 40*31^1 ≡ 4 [MOD 12]))
-      (by decide) (by decide) (by decide : 2^4%13=3) (by decide)
+    exact badMod x4
+      ((fromPeriod (q := 12) (p := 31) h4).trans (by decide : 40*31^1 ≡ 4 [MOD 12]))
+      (by decide : 2^4%13=3)
   · have h6 : k % 6 = 2 := by omega
-    have x4 := (fromPeriod (q := 7) (p := 173) h6 (by decide)).pow 4
-    exact badMod (by positivity) (x4.trans (by decide : (40*173^2)^4 ≡ 1 [MOD 7]))
-      ((fromPeriod (q := 3) (p := 173) he (by decide)).trans (by decide : 40*173^0 ≡ 1 [MOD 3]))
-      (by decide) (by decide) (by decide : 2^1%7=2) (by decide)
+    have x4 := (fromPeriod (q := 7) (p := 173) h6).pow 4
+    exact badMod (x4.trans (by decide : (40*173^2)^4 ≡ 1 [MOD 7]))
+      ((fromPeriod (q := 3) (p := 173) he).trans (by decide : 40*173^0 ≡ 1 [MOD 3]))
+      (by decide : 2^1%7=2)
   · have h6 : k % 6 = 1 := by omega
-    have x4 := (fromPeriod (q := 223) (p := 38317) h6 (by decide)).pow 4
+    have x4 := (fromPeriod (q := 223) (p := 38317) h6).pow 4
     intro hd
     have hx : 0 < 40 * 38317 ^ k := by positivity
     have hq := ((Nat.modEq_iff_dvd' (Nat.pow_pos hx : 0 < (40 * 38317 ^ k) ^ 4)).mp

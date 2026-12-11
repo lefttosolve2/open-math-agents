@@ -1,7 +1,8 @@
 import OMAStatements.S_oeis_a382374
 import Mathlib
+set_option maxHeartbeats 4000000 in
+section
 
--- Credit: @jsnider3
 
 /-!
 The greedy sequence of A382374 (each term the least unused positive integer whose Omega differs by
@@ -132,8 +133,8 @@ lemma finite_near_missing {x i : ℕ} (hx : 0 < x) (hm : ∀ n, term n ≠ x)
     exact Nat.succ.inj (term_inj he)
   · exact Set.finite_Iic _
 
-lemma finite_neighbor {i j : ℕ} (hi : 0 < i) (hf : (visits i).Finite)
-    (ha : Adj i j) : (visits j).Finite := by
+lemma finite_neighbor {i j : ℕ} (hf : (visits i).Finite)
+    (ha : Adj i j) (hi : 0 < i := by omega) : (visits j).Finite := by
   obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
   obtain ⟨B,hB⟩ := (hf.image term).bddAbove
   obtain ⟨x,hx,hl⟩ := many k B
@@ -150,18 +151,18 @@ lemma finite_all {x : ℕ} (hx : 0 < x) (hm : ∀ n, term n ≠ x) :
     | zero => exact hk
     | succ j ih =>
       by_cases h : j < k+1
-      · exact finite_neighbor (i := k+1-j) (by omega) ih (Or.inr (by omega))
+      · exact finite_neighbor (i := k+1-j) ih (Or.inr (by omega))
       · simpa [Nat.sub_eq_zero_of_le (show k+1 ≤ j by omega),
           Nat.sub_eq_zero_of_le (show k+1 ≤ j+1 by omega)] using ih
   have base := down k
   have h1 : (visits 1).Finite := by convert base using 1; congr 1; omega
   intro i
   cases i with
-  | zero => exact finite_neighbor (by decide : 0 < 1) h1 (Or.inr rfl)
+  | zero => exact finite_neighbor h1 (Or.inr rfl) (by decide : 0 < 1)
   | succ i =>
     induction i with
     | zero => exact h1
-    | succ i ih => exact finite_neighbor (by omega) ih (Or.inl rfl)
+    | succ i ih => exact finite_neighbor ih (Or.inl rfl)
 
 def rises (i : ℕ) : Set ℕ := {n | height n = i ∧ height (n+1) = i+1}
 
@@ -938,7 +939,6 @@ lemma factorial_bounds {n : ℕ} (hn : 0 < n) :
   dsimp [logMain]
   constructor <;> linarith
 
-set_option maxHeartbeats 3000000 in
 lemma ratio_bounds {m : ℕ} (hm : 0 < m) :
     27.4*m-13 ≤ factorialRatio m ∧ factorialRatio m ≤ 28*m+10 := by
   have hf (k : ℕ) (hk : 0 < k) := factorial_bounds (Nat.mul_pos hk hm)
@@ -1210,7 +1210,7 @@ lemma trialPrimes_mem (p : ℕ) : p ∈ trialPrimes ↔ p ≤ 281 ∧ p.Prime :=
     simp [h,show p < 282 by omega]
   · simp [h,show ¬ p < 282 by omega]
 
-lemma sieve_count {n : ℕ} (hn0 : 1 ≤ n) (hn : n ≤ 77908) :
+lemma sieve_count {n : ℕ} (hn0 : 1 ≤ n := by decide) (hn : n ≤ 77908 := by decide) :
     n.primeCounting = phi trialPrimes n + (trialPrimes.filter fun p ↦ decide (p ≤ n)).length - 1 := by
   have hnod : trialPrimes.Nodup := by decide
   rw [phi_correct _ hnod (fun p hp ↦ ((trialPrimes_mem p).mp hp).2)]
@@ -1256,177 +1256,137 @@ lemma sieve_count {n : ℕ} (hn0 : 1 ≤ n) (hn : n ≤ 77908) :
   omega
 
 lemma prime_interval {a b n v w : ℕ} (ha : (4*a).primeCounting = v)
-    (hb : b.primeCounting = w) (hvw : 21*w ≤ 10*v) (hl : a ≤ n) (hu : n ≤ b) :
+    (hb : b.primeCounting = w) (hu : n ≤ b) (hvw : 21*w ≤ 10*v := by decide) (hl : a ≤ n := by omega) :
     21*n.primeCounting ≤ 10*(4*n).primeCounting := by
   have h1 := Nat.monotone_primeCounting hu
   have h2 := Nat.monotone_primeCounting (Nat.mul_le_mul_left 4 hl)
   omega
 
 lemma pi0 : Nat.primeCounting 0 = 0 := rfl
-set_option maxHeartbeats 4000000 in
 lemma pi1 : Nat.primeCounting 1 = 0 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi2 : Nat.primeCounting 2 = 1 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi4 : Nat.primeCounting 4 = 2 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi6 : Nat.primeCounting 6 = 3 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi8 : Nat.primeCounting 8 = 4 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi10 : Nat.primeCounting 10 = 4 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi12 : Nat.primeCounting 12 = 5 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi16 : Nat.primeCounting 16 = 6 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi20 : Nat.primeCounting 20 = 8 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi28 : Nat.primeCounting 28 = 9 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi44 : Nat.primeCounting 44 = 14 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi46 : Nat.primeCounting 46 = 14 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi68 : Nat.primeCounting 68 = 19 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi72 : Nat.primeCounting 72 = 20 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi112 : Nat.primeCounting 112 = 29 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi116 : Nat.primeCounting 116 = 30 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi180 : Nat.primeCounting 180 = 41 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi188 : Nat.primeCounting 188 = 42 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi282 : Nat.primeCounting 282 = 60 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi292 : Nat.primeCounting 292 = 61 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi452 : Nat.primeCounting 452 = 87 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi466 : Nat.primeCounting 466 = 90 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi724 : Nat.primeCounting 724 = 128 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi768 : Nat.primeCounting 768 = 135 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi1132 : Nat.primeCounting 1132 = 189 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi1290 : Nat.primeCounting 1290 = 209 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi1868 : Nat.primeCounting 1868 = 285 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi2202 : Nat.primeCounting 2202 = 327 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi3076 : Nat.primeCounting 3076 = 439 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi3760 : Nat.primeCounting 3760 = 522 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi5164 : Nat.primeCounting 5164 = 687 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi6448 : Nat.primeCounting 6448 = 836 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi8812 : Nat.primeCounting 8812 = 1097 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi11160 : Nat.primeCounting 11160 = 1351 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi15044 : Nat.primeCounting 15044 = 1757 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi19476 : Nat.primeCounting 19476 = 2209 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi25796 : Nat.primeCounting 25796 = 2839 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi32768 : Nat.primeCounting 32768 = 3512 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi44644 : Nat.primeCounting 44644 = 4640 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
-set_option maxHeartbeats 4000000 in
+  (sieve_count).trans (by decide)
 lemma pi77908 : Nat.primeCounting 77908 = 7655 :=
-  (sieve_count (by decide) (by decide)).trans (by decide)
+  (sieve_count).trans (by decide)
 
 lemma prime_four (n : ℕ) : 21*n.primeCounting ≤ 10*(4*n).primeCounting := by
   by_cases h1 : n ≤ 1
-  · exact prime_interval (a := 0) pi0 pi1 (by decide) (by omega) h1
+  · exact prime_interval (a := 0) pi0 pi1 h1
   by_cases h2 : n ≤ 2
-  · exact prime_interval (a := 2) pi8 pi2 (by decide) (by omega) h2
+  · exact prime_interval (a := 2) pi8 pi2 h2
   by_cases h4 : n ≤ 4
-  · exact prime_interval (a := 3) pi12 pi4 (by decide) (by omega) h4
+  · exact prime_interval (a := 3) pi12 pi4 h4
   by_cases h6 : n ≤ 6
-  · exact prime_interval (a := 5) pi20 pi6 (by decide) (by omega) h6
+  · exact prime_interval (a := 5) pi20 pi6 h6
   by_cases h10 : n ≤ 10
-  · exact prime_interval (a := 7) pi28 pi10 (by decide) (by omega) h10
+  · exact prime_interval (a := 7) pi28 pi10 h10
   by_cases h16 : n ≤ 16
-  · exact prime_interval (a := 11) pi44 pi16 (by decide) (by omega) h16
+  · exact prime_interval (a := 11) pi44 pi16 h16
   by_cases h28 : n ≤ 28
-  · exact prime_interval (a := 17) pi68 pi28 (by decide) (by omega) h28
+  · exact prime_interval (a := 17) pi68 pi28 h28
   by_cases h46 : n ≤ 46
-  · exact prime_interval (a := 29) pi116 pi46 (by decide) (by omega) h46
+  · exact prime_interval (a := 29) pi116 pi46 h46
   by_cases h72 : n ≤ 72
-  · exact prime_interval (a := 47) pi188 pi72 (by decide) (by omega) h72
+  · exact prime_interval (a := 47) pi188 pi72 h72
   by_cases h112 : n ≤ 112
-  · exact prime_interval (a := 73) pi292 pi112 (by decide) (by omega) h112
+  · exact prime_interval (a := 73) pi292 pi112 h112
   by_cases h180 : n ≤ 180
-  · exact prime_interval (a := 113) pi452 pi180 (by decide) (by omega) h180
+  · exact prime_interval (a := 113) pi452 pi180 h180
   by_cases h282 : n ≤ 282
-  · exact prime_interval (a := 181) pi724 pi282 (by decide) (by omega) h282
+  · exact prime_interval (a := 181) pi724 pi282 h282
   by_cases h466 : n ≤ 466
-  · exact prime_interval (a := 283) pi1132 pi466 (by decide) (by omega) h466
+  · exact prime_interval (a := 283) pi1132 pi466 h466
   by_cases h768 : n ≤ 768
-  · exact prime_interval (a := 467) pi1868 pi768 (by decide) (by omega) h768
+  · exact prime_interval (a := 467) pi1868 pi768 h768
   by_cases h1290 : n ≤ 1290
-  · exact prime_interval (a := 769) pi3076 pi1290 (by decide) (by omega) h1290
+  · exact prime_interval (a := 769) pi3076 pi1290 h1290
   by_cases h2202 : n ≤ 2202
-  · exact prime_interval (a := 1291) pi5164 pi2202 (by decide) (by omega) h2202
+  · exact prime_interval (a := 1291) pi5164 pi2202 h2202
   by_cases h3760 : n ≤ 3760
-  · exact prime_interval (a := 2203) pi8812 pi3760 (by decide) (by omega) h3760
+  · exact prime_interval (a := 2203) pi8812 pi3760 h3760
   by_cases h6448 : n ≤ 6448
-  · exact prime_interval (a := 3761) pi15044 pi6448 (by decide) (by omega) h6448
+  · exact prime_interval (a := 3761) pi15044 pi6448 h6448
   by_cases h11160 : n ≤ 11160
-  · exact prime_interval (a := 6449) pi25796 pi11160 (by decide) (by omega) h11160
+  · exact prime_interval (a := 6449) pi25796 pi11160 h11160
   by_cases h19476 : n ≤ 19476
-  · exact prime_interval (a := 11161) pi44644 pi19476 (by decide) (by omega) h19476
+  · exact prime_interval (a := 11161) pi44644 pi19476 h19476
   by_cases h32768 : n ≤ 32768
-  · exact prime_interval (a := 19477) pi77908 pi32768 (by decide) (by omega) h32768
+  · exact prime_interval (a := 19477) pi77908 pi32768 h32768
   exact prime_large (by omega)
 
 end OMAproof

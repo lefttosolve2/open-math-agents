@@ -60,15 +60,6 @@ theorem join [Fintype V] [DecidableEq V] {m r : Multiset ℕ} (hg : G ≤ K) (hh
     split_ifs <;> tauto
   · simp [lengths, Multiset.map_map]
 
-theorem join_complement [Fintype V] [DecidableEq V] {m r : Multiset ℕ}
-    (a : Realizes G m) (b : Realizes Gᶜ r) : Realizes (completeGraph V) (m + r) := by
-  apply join (K := completeGraph V) le_top le_top _ a b
-  intro e he
-  induction e using Sym2.ind with
-  | h u v =>
-    change u ≠ v at he
-    exact and_iff_right he
-
 end TwoHams
 end
 
@@ -124,38 +115,6 @@ def shiftCycle (t : Fin n) (c : Cycle (Circulant n S)) : Cycle (Circulant n S) :
 @[simp] theorem shift_length (t : Fin n) (c : Cycle (Circulant n S)) :
     (shiftCycle t c).length = c.length := c.walk.length_map _
 
-private theorem step_shift (p t : Fin n) (d : ℕ) :
-    Sym2.map (fun x => x+t) (stepEdge p d) = stepEdge (p+t) d := by
-  simp [stepEdge, add_right_comm]
-
-theorem develop (short : Short n S) (c : Cycle (Circulant n S)) (origin : ℕ → Fin n)
-    (starter : ∀ e, e ∈ c.edges ↔ ∃ d ∈ S, e = stepEdge (origin d) d) :
-    Realizes (Circulant n S) (Multiset.replicate n c.length) := by
-  classical
-  have shifted (t : Fin n) (e : Sym2 (Fin n)) :
-      e ∈ (shiftCycle t c).edges ↔ ∃ d ∈ S, e = stepEdge (origin d+t) d := by
-    change e ∈ (c.walk.map (shift t)).edges ↔ _
-    rw [Walk.edges_map, List.mem_map]
-    constructor
-    · rintro ⟨f,hf,rfl⟩
-      obtain ⟨d,hd,rfl⟩ := (starter f).mp hf
-      exact ⟨d,hd,step_shift ..⟩
-    · rintro ⟨d,hd,rfl⟩
-      exact ⟨_,(starter _).mpr ⟨d,hd,rfl⟩,step_shift ..⟩
-  refine ⟨Finset.univ.val.map (fun t => shiftCycle t c), ?_, ?_⟩
-  · intro e he
-    obtain ⟨d,hd,p,rfl⟩ := (circulant_edge_iff short e).mp (mem_edgeFinset.mp he)
-    rw [Multiset.filter_map, Multiset.card_map]
-    change (Finset.univ.filter _).card = 1
-    apply Finset.card_eq_one_iff_existsUnique.mpr
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Function.comp_apply, shifted]
-    refine ⟨p-origin d, ⟨d, hd, by simp⟩, ?_⟩
-    rintro t ⟨f,hf,ht⟩
-    obtain ⟨hpos,rfl⟩ := step_unique (short d hd) (short f hf) ht
-    rw [hpos]
-    abel
-  · simp [lengths, Function.comp_def]; rfl
-
 end TwoHams
 end
 
@@ -172,30 +131,6 @@ def relabelCycle (f : G ≃g H) (c : Cycle G) : Cycle H :=
 
 @[simp] theorem relabel_length (f : G ≃g H) (c : Cycle G) :
     (relabelCycle f c).length = c.length := c.walk.length_map _
-
-theorem relabel_edges (f : G ≃g H) (c : Cycle G) (e : Sym2 V) :
-    Sym2.map f e ∈ (relabelCycle f c).edges ↔ e ∈ c.edges := by
-  change _ ∈ (c.walk.map f.toHom).edges ↔ _
-  rw [Walk.edges_map, List.mem_map]
-  exact ⟨fun ⟨d,hd,he⟩ => (Sym2.map.injective f.injective he) ▸ hd,
-    fun h => ⟨e,h,rfl⟩⟩
-
-theorem relabel [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
-    (f : G ≃g H) {m : Multiset ℕ} (hm : Realizes G m) : Realizes H m := by
-  classical
-  obtain ⟨C,hC,rfl⟩ := hm
-  refine ⟨C.map (relabelCycle f), ?_, ?_⟩
-  · intro e he
-    induction e using Sym2.ind with
-    | h x y =>
-      obtain ⟨u,rfl⟩ := f.surjective x
-      obtain ⟨v,rfl⟩ := f.surjective y
-      have hg : s(u,v) ∈ G.edgeFinset :=
-        mem_edgeFinset.mpr (f.map_rel_iff.mp (mem_edgeFinset.mp he))
-      change (Multiset.filter (fun c : Cycle H => Sym2.map f s(u,v) ∈ c.edges) _).card = 1
-      rw [Multiset.filter_map, Multiset.card_map]
-      simpa only [Function.comp_def, relabel_edges] using hC s(u,v) hg
-  · simp [lengths, Multiset.map_map]
 
 end TwoHams
 end
@@ -628,17 +563,6 @@ def Marked.extend {a u v b : V} (p : Marked K B u v) (q : Extension K T a u v b)
       split_ifs <;> simp_all
     omega
 
-def Marked.extend_block {n : ℕ} [NeZero n] {S : Finset ℕ} {o : ℕ → ℕ}
-    {a t u : ℕ} {G : SimpleGraph (Fin n)} {i j f g : Fin n}
-    (hs : Short n S) (room : a+t+u≤n)
-    (p : Marked G (block n S o a t) i j)
-    (q : Extension G (block n S o (a+t) u) f i j g)
-    (first : q.arms.left.support.Disjoint p.piece.path.support.tail)
-    (last : (q.arms.left.append p.piece.path).support.Disjoint q.arms.right.support.tail) :
-    Marked G (block n S o a (t+u)) f g := by
-  obtain ⟨eq,dis⟩ := split_block hs o room
-  exact eq.symm ▸ p.extend q dis first last
-
 theorem Marked.finish [Fintype V] {u v : V} (p : Marked K K u v)
     (long : 1<p.piece.path.length) :
     Realizes K (lengths p.piece.cycles+{p.piece.path.length+1}) := by
@@ -898,8 +822,6 @@ section
 namespace TwoHams
 
 def smallList (n x y z l : ℕ) (E : Multiset ℕ) := parts x y z + E + rep l n
-
-def bulk (n t q r h : ℕ) := parts (t*n) (q*n) (r*n) + rep h n
 
 end TwoHams
 end
@@ -1321,10 +1243,10 @@ def makeArms {k : ℕ} (a u v b : Fin k)
 
 set_option maxRecDepth 10000 in
 def certify {k t : ℕ} {a u v b : Fin k}
-    (q : Arms (completeGraph (Fin k)) a u v b) (ne : b ≠ a)
+    (q : Arms (completeGraph (Fin k)) a u v b) (ne : b ≠ a := by decide)
     (cover : ∀ i j : Fin k,
       q.uses s(i,j) + (if s(i,j)=s(a,b) then 1 else 0) =
-      (if (window k S o t).Adj i j then 1 else 0) + (if s(i,j)=s(u,v) then 1 else 0)) :
+      (if (window k S o t).Adj i j then 1 else 0) + (if s(i,j)=s(u,v) then 1 else 0) := by decide +kernel) :
     Extension (completeGraph (Fin k)) (window k S o t) a u v b :=
   ⟨q,ne,by
     intro e
@@ -1352,21 +1274,21 @@ theorem pentagon_extension :
     ∃ q : Extension (completeGraph (Fin 8)) (window 8 S o 5) 7 0 2 5,
       lengths q.arms.cycles = parts 0 0 2 ∧ q.arms.left.length+q.arms.right.length=5 ∧
       q.arms.left.support = [7,4,6,3,0] ∧ q.arms.right.support = [2,5] := by
-  exact ⟨certify five (by decide) (by decide +kernel),by decide,by decide,by decide,by decide⟩
+  exact ⟨certify five,by decide,by decide,by decide,by decide⟩
 
 set_option maxRecDepth 10000 in
 theorem triangle_extension :
     ∃ q : Extension (completeGraph (Fin 9)) (window 9 S o 6) 6 0 2 8,
       lengths q.arms.cycles = parts 4 0 0 ∧ q.arms.left.length+q.arms.right.length=6 ∧
       q.arms.left.support = [6,3,0] ∧ q.arms.right.support = [2,4,7,5,8] := by
-  exact ⟨certify triangles (by decide) (by decide +kernel),by decide,by decide,by decide,by decide⟩
+  exact ⟨certify triangles,by decide,by decide,by decide,by decide⟩
 
 set_option maxRecDepth 10000 in
 theorem square_extension :
     ∃ q : Extension (completeGraph (Fin 9)) (window 9 S o 6) 6 0 2 8,
       lengths q.arms.cycles = parts 0 3 0 ∧ q.arms.left.length+q.arms.right.length=6 ∧
       q.arms.left.support = [6,3,0] ∧ q.arms.right.support = [2,4,7,5,8] := by
-  exact ⟨certify squares (by decide) (by decide +kernel),by decide,by decide,by decide,by decide⟩
+  exact ⟨certify squares,by decide,by decide,by decide,by decide⟩
 
 end TwoHams.JGraph.Width3
 end
@@ -1380,8 +1302,8 @@ namespace TwoHams.JGraph.Width3
 def Band {n : ℕ} [NeZero n] (a b : ℕ) (v : Fin n) : Prop :=
   ∃ i, a ≤ i ∧ i<b ∧ (i : Fin n)=v
 
-theorem band_disjoint {n a b c : ℕ} [NeZero n] {v : Fin n} (room : c ≤ a+n)
-    (h : Band a b v) (g : Band b c v) : False := by
+theorem band_disjoint {n a b c : ℕ} [NeZero n] {v : Fin n}
+    (h : Band a b v) (g : Band b c v) (room : c ≤ a+n := by omega) : False := by
   obtain ⟨i,il,ih,eq⟩ := h
   obtain ⟨j,jl,jh,eq'⟩ := g
   have p : ((a+(i-a) : ℕ) : Fin n) = ((a+(j-a) : ℕ) : Fin n) := by
@@ -1409,7 +1331,7 @@ private theorem bound (t : ℕ) : ∀ d ∈ S, t+o d+d ≤ t+3 := by
   rcases hd with rfl|rfl|rfl <;> simp [o]
 
 private theorem embed_nat {n k : ℕ} [NeZero n] [NeZero k] (start v : ℕ)
-    (hk : k ≤ n) (hv : v<k) : windowEmbedding start hk (v : Fin k) = ((start+v : ℕ) : Fin n) := by
+    (hk : k ≤ n) (hv : v<k := by omega) : windowEmbedding start hk (v : Fin k) = ((start+v : ℕ) : Fin n) := by
   change (start : Fin n)+(((v : Fin k).val : ℕ) : Fin n) = _
   simp only [Fin.val_natCast,Nat.mod_eq_of_lt hv,Nat.cast_add]
 
@@ -1418,9 +1340,9 @@ private theorem base_in {n : ℕ} [NeZero n] (t x y z : ℕ)
   let f := windowEmbedding 0 space
   obtain ⟨p,size,len,verts⟩ := star_base t x y z lo hi sum
   have eq := map_window (short (by omega : 7 ≤ n)) o space (bound t) 0
-  have e₁ : f (t : Fin (t+3))=(t : Fin n) := by simpa [f] using embed_nat 0 t space (by omega)
+  have e₁ : f (t : Fin (t+3))=(t : Fin n) := by simpa [f] using embed_nat 0 t space
   have e₂ : f ((t+2 : ℕ) : Fin (t+3))=((t+2 : ℕ) : Fin n) := by
-    simpa [f] using embed_nat 0 (t+2) space (by omega)
+    simpa [f] using embed_nat 0 (t+2) space
   have build {B : SimpleGraph (Fin n)} {u v : Fin n} (q : Marked (completeGraph (Fin n)) B u v)
       (hB : B=block n S o 0 t) (hu : u=(t:Fin n)) (hv : v=((t+2:ℕ):Fin n))
       (sz : lengths q.piece.cycles = parts x y z) (l : q.piece.path.length+1=t)
@@ -1463,14 +1385,6 @@ private theorem growth4 : Nonempty (Growth 6 0 3 0) := by
   obtain ⟨q,sz,len,l,r⟩ := square_extension
   exact ⟨⟨⟨6,8,q,sz,len,by rw [l]; decide,by rw [r]; decide,by rw [l,r]; change ∀ v, v ∈ _ → v ∈ _ → False; decide⟩,Or.inl ⟨rfl,rfl⟩⟩⟩
 
-private def mixedArms := (makeArms (6 : Fin 9) 0 2 8 [3] [4,7,5]
-  [[0,1,3,2],[1,2,5,3,4],[4,5,6]]).get (by decide)
-
-private theorem growthMixed : Nonempty (Growth 6 1 1 1) := by
-  let q := certify (t:=6) mixedArms (by decide) (by decide +kernel)
-  exact ⟨⟨⟨6,8,q,by decide,by decide,by decide,by decide,by
-    change ∀ v : Fin 9, v ∈ [6,3,0] → v ∈ [4,7,5,8] → False; decide⟩,Or.inl ⟨rfl,rfl⟩⟩⟩
-
 private def flip {V : Type*} [DecidableEq V] {K B : SimpleGraph V} {u v : V}
     (p : Marked K B u v) : Marked K B v u where
   piece := ⟨p.piece.cycles,p.piece.path.reverse,p.piece.simple.reverse⟩
@@ -1492,7 +1406,7 @@ theorem Star.attach {n t x y z d gain i j l : ℕ} [NeZero n] {extra : Multiset 
     rw [Nat.cast_add]
   have f₀ : f 0 = (t:Fin n) := by simp [fv]
   have f₂ : f 2 = ((t+2:ℕ):Fin n) := by
-    exact embed_nat t 2 hk (by omega)
+    exact embed_nat t 2 hk
   have old : ∃ P : Marked (completeGraph (Fin n)) (block n S o 0 t) (f 0) (f 2),
       lengths P.piece.cycles = parts x y z + extra ∧ P.piece.path.length+1=t ∧
       ∀ v ∈ P.piece.path.support, Band 3 (t+3) v := by
@@ -1516,7 +1430,7 @@ theorem Star.attach {n t x y z d gain i j l : ℕ} [NeZero n] {extra : Multiset 
     · have nd := P.piece.simple.support_nodup
       rw [←P.piece.path.cons_tail_support] at nd
       exact (List.nodup_cons.mp nd).1 hp
-    · exact band_disjoint (by omega) (supp _ (List.mem_of_mem_tail hp)) (newBand s fresh)
+    · exact band_disjoint (supp _ (List.mem_of_mem_tail hp)) (newBand s fresh)
   have right : (Q.arms.left.append P.piece.path).support.Disjoint Q.arms.right.support.tail := by
     intro v hv hr
     rw [rst,List.mem_map] at hr
@@ -1525,7 +1439,7 @@ theorem Star.attach {n t x y z d gain i j l : ℕ} [NeZero n] {extra : Multiset 
     · rw [ls,List.mem_map] at h
       obtain ⟨s',h',he⟩ := h
       exact g.separate (f.injective he ▸ h') hs
-    · exact band_disjoint (by omega) (supp _ h) (newBand s (g.rightFresh _ hs))
+    · exact band_disjoint (supp _ h) (newBand s (g.rightFresh _ hs))
   have eqT := map_window (short (by omega : 7 ≤ n)) o hk (bound d) t
   obtain ⟨split,dis⟩ := split_block (short (by omega : 7 ≤ n)) o (a:=0) (t:=t) (u:=d) (by omega)
   simp only [Nat.zero_add] at split dis
@@ -1607,37 +1521,6 @@ theorem Star.finish {n t x y z : ℕ} [NeZero n] (s : Star n t x y z) (lo : 3 �
     Realizes (block n S o 0 t) (parts x y z+{t}) := by
   have len := s.length
   simpa only [s.sizes,len,add_zero] using s.mark.finish_block (by omega)
-
-theorem hamilton_middle_of_near {n k : ℕ} [NeZero n] (hn : 15 ≤ n) (hk : 6 ≤ k) (kn : k<n)
-    (near : ∀ t x y z, k<t → t ≤ k+6 → t ≤ n → 3*x+4*y+5*z+k=2*t →
-      Nonempty (Star n t x y z {k}))
-    (x y z : ℕ) (weight : 3*x+4*y+5*z+k=2*n) :
-    Realizes (Circulant n (jumps 3)) (parts x y z+{k}+{n}) := by
-  have solve (t i j l : ℕ) (kt : k<t) (room : t ≤ n) (wt : 3*i+4*j+5*l+k=2*t) :
-      Nonempty (Star n t i j l {k}) := by
-    induction t using Nat.strong_induction_on generalizing i j l with
-    | h t ih =>
-      by_cases close : t ≤ k+6
-      · exact near t i j l kt close room wt
-      have extend (d a b c : ℕ) (g : Nonempty (Growth d a b c))
-          (dp : 0<d) (ds : d ≤ 6) (ai : a ≤ i) (bj : b ≤ j) (cl : c ≤ l)
-          (sz : 3*a+4*b+5*c=2*d) : Nonempty (Star n t i j l {k}) := by
-        obtain ⟨p⟩ := ih (t-d) (by omega) (i-a) (j-b) (l-c) (by omega) (by omega) (by
-          rw [Nat.mul_sub,Nat.mul_sub,Nat.mul_sub,Nat.mul_sub]; omega)
-        obtain ⟨G⟩ := g
-        simpa only [Nat.sub_add_cancel (by omega : d ≤ t),Nat.sub_add_cancel ai,
-          Nat.sub_add_cancel bj,Nat.sub_add_cancel cl] using p.grow G (by omega) (by omega)
-      by_cases quint : 2 ≤ l
-      · exact extend 5 0 0 2 growth5 (by decide) (by decide) (by omega) (by omega) quint rfl
-      by_cases square : 3 ≤ j
-      · exact extend 6 0 3 0 growth4 (by decide) (by decide) (by omega) square (by omega) rfl
-      by_cases tri : 4 ≤ i
-      · exact extend 6 4 0 0 growth3 (by decide) (by decide) tri (by omega) (by omega) rfl
-      exact extend 6 1 1 1 growthMixed (by decide) (by decide) (by omega) (by omega) (by omega) rfl
-  obtain ⟨p⟩ := solve n x y z kn le_rfl weight
-  have len := p.length
-  have h := p.mark.finish_block (by omega)
-  simpa only [full (short (by omega : 7 ≤ n)),show jumps 3=S by decide,p.sizes,len] using h
 
 end TwoHams.JGraph.Width3
 end
@@ -1735,7 +1618,7 @@ private def arms3_1 := (makeArms (3 : Fin 6) 0 2 2 [] []
 
 set_option maxRecDepth 10000 in
 private theorem cap3_1 : Nonempty (Bridge 3 1 0 2 0) := by
-  let q := certify (t := 3) arms3_1 (by decide) (by decide +kernel)
+  let q := certify (t := 3) arms3_1
   exact ⟨⟨3,2,q,by decide,by decide,by decide,by decide,by
     change ∀ v : Fin 6, v ∈ [3,0] → v ∈ ([] : List (Fin 6)) → False
     decide⟩⟩
@@ -1746,7 +1629,7 @@ private def arms4_3 := (makeArms (4 : Fin 7) 0 2 2 [6,3] []
 
 set_option maxRecDepth 10000 in
 private theorem cap4_3 : Nonempty (Bridge 4 3 0 1 1) := by
-  let q := certify (t := 4) arms4_3 (by decide) (by decide +kernel)
+  let q := certify (t := 4) arms4_3
   exact ⟨⟨4,2,q,by decide,by decide,by decide,by decide,by
     change ∀ v : Fin 7, v ∈ [4,6,3,0] → v ∈ ([] : List (Fin 7)) → False
     decide⟩⟩
@@ -1757,7 +1640,7 @@ private def arms4_2 := (makeArms (4 : Fin 7) 0 2 2 [3] []
 
 set_option maxRecDepth 10000 in
 private theorem cap4_2 : Nonempty (Bridge 4 2 0 0 2) := by
-  let q := certify (t := 4) arms4_2 (by decide) (by decide +kernel)
+  let q := certify (t := 4) arms4_2
   exact ⟨⟨4,2,q,by decide,by decide,by decide,by decide,by
     change ∀ v : Fin 7, v ∈ [4,3,0] → v ∈ ([] : List (Fin 7)) → False
     decide⟩⟩
@@ -1768,7 +1651,7 @@ private def arms6_3 := (makeArms (5 : Fin 9) 0 2 2 [6,3] []
 
 set_option maxRecDepth 10000 in
 private theorem cap6_3 : Nonempty (Bridge 6 3 0 0 3) := by
-  let q := certify (t := 6) arms6_3 (by decide) (by decide +kernel)
+  let q := certify (t := 6) arms6_3
   exact ⟨⟨5,2,q,by decide,by decide,by decide,by decide,by
     change ∀ v : Fin 9, v ∈ [5,6,3,0] → v ∈ ([] : List (Fin 9)) → False
     decide⟩⟩
@@ -1779,7 +1662,7 @@ private def arms7_6 := (makeArms (4 : Fin 10) 0 2 2 [6,9,7,5,3] []
 
 set_option maxRecDepth 10000 in
 private theorem cap7_6 : Nonempty (Bridge 7 6 0 0 3) := by
-  let q := certify (t := 7) arms7_6 (by decide) (by decide +kernel)
+  let q := certify (t := 7) arms7_6
   exact ⟨⟨4,2,q,by decide,by decide,by decide,by decide,by
     change ∀ v : Fin 10, v ∈ [4,6,9,7,5,3,0] → v ∈ ([] : List (Fin 10)) → False
     decide⟩⟩
@@ -1790,7 +1673,7 @@ private def arms8_4 := (makeArms (5 : Fin 11) 0 2 2 [7,6,3] []
 
 set_option maxRecDepth 10000 in
 private theorem cap8_4 : Nonempty (Bridge 8 4 0 0 4) := by
-  let q := certify (t := 8) arms8_4 (by decide) (by decide +kernel)
+  let q := certify (t := 8) arms8_4
   exact ⟨⟨5,2,q,by decide,by decide,by decide,by decide,by
     change ∀ v : Fin 11, v ∈ [5,7,6,3,0] → v ∈ ([] : List (Fin 11)) → False
     decide⟩⟩

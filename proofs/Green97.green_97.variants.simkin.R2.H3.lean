@@ -1,6 +1,8 @@
 import OMAReductions.R_Green97_green_97_variants_simkin_R2
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
+set_option maxHeartbeats 1200000 in
+section
 
 /-!
 Proof of `Green97.green_97.variants.simkin.R2.H3` via an explicit 8-fold symmetric
@@ -39,8 +41,8 @@ private lemma exp_le_poly8_add {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
   unfold poly8
   linarith
 
-private lemma log_le_of_scale {x y q : ℝ} {s : ℕ} (hx : 0 < x) (hq : 0 ≤ q)
-    (hmul : x * (2 : ℝ) ^ s = y) (hpoly : y ≤ poly8 q) :
+private lemma log_le_of_scale {x y q : ℝ} {s : ℕ} (hx : 0 < x := by norm_num) (hq : 0 ≤ q := by norm_num)
+    (hmul : x * (2 : ℝ) ^ s = y := by norm_num) (hpoly : y ≤ poly8 q := by unfold poly8; norm_num) :
     Real.log x ≤ q - (s : ℝ) * (6931471803 / 10000000000 : ℝ) := by
   have hy_pos : 0 < y := by rw [← hmul]; positivity
   have hly : Real.log y ≤ q := by
@@ -54,8 +56,8 @@ private lemma log_le_of_scale {x y q : ℝ} {s : ℕ} (hx : 0 < x) (hq : 0 ≤ q
     mul_le_mul_of_nonneg_left hl2 (Nat.cast_nonneg s)
   linarith
 
-private lemma le_log_of_scale {x y q : ℝ} {s : ℕ} (hx : 0 < x) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
-    (hmul : x * (2 : ℝ) ^ s = y) (hpoly : poly8 q + q ^ 9 / 300000 ≤ y) :
+private lemma le_log_of_scale {x y q : ℝ} {s : ℕ} (hx : 0 < x := by norm_num) (hq0 : 0 ≤ q := by norm_num) (hq1 : q ≤ 1 := by norm_num)
+    (hmul : x * (2 : ℝ) ^ s = y := by norm_num) (hpoly : poly8 q + q ^ 9 / 300000 ≤ y := by unfold poly8; norm_num) :
     q - (s : ℝ) * (6931471808 / 10000000000 : ℝ) ≤ Real.log x := by
   have hly : q ≤ Real.log y := by
     have := Real.log_le_log (Real.exp_pos q) ((exp_le_poly8_add hq0 hq1).trans hpoly)
@@ -68,7 +70,7 @@ private lemma le_log_of_scale {x y q : ℝ} {s : ℕ} (hx : 0 < x) (hq0 : 0 ≤ 
     mul_le_mul_of_nonneg_left hl2 (Nat.cast_nonneg s)
   linarith
 
-private lemma integral_mul_log_linear {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b) :
+private lemma integral_mul_log_linear {a b : ℝ} (ha : 0 < a := by norm_num) (hb : 0 < b := by norm_num) (hab : a ≠ b := by norm_num) :
     ∫ t in (0 : ℝ)..1, ((1 - t) * a + t * b) * Real.log ((1 - t) * a + t * b) =
       ((b ^ 2 * Real.log b - a ^ 2 * Real.log a) / 2 - (b ^ 2 - a ^ 2) / 4) / (b - a) := by
   let L : ℝ → ℝ := fun t => (1 - t) * a + t * b
@@ -150,139 +152,139 @@ private def d_table : Fin 25 → ℕ :=
 private lemma d_nat_eq_table : ∀ (b : Bool) (k : Fin 25), d_nat b k.val = d_table k := by decide
 
 private lemma log_A_582 : Real.log (((291 : ℝ) / 500)) ≤ ((-5412831803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((291 : ℝ) / 500)) (y := ((291 : ℝ) / 250)) (q := ((18983 : ℝ) / 125000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((291 : ℝ) / 500)) (y := ((291 : ℝ) / 250)) (q := ((18983 : ℝ) / 125000)) (s := 1)
   linarith
 private lemma log_A_760 : Real.log (((19 : ℝ) / 25)) ≤ ((-2744351803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((19 : ℝ) / 25)) (y := ((38 : ℝ) / 25)) (q := ((52339 : ℝ) / 125000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((19 : ℝ) / 25)) (y := ((38 : ℝ) / 25)) (q := ((52339 : ℝ) / 125000)) (s := 1)
   linarith
 private lemma log_A_765 : Real.log (((153 : ℝ) / 200)) ≤ ((-2678781803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((153 : ℝ) / 200)) (y := ((153 : ℝ) / 100)) (q := ((425269 : ℝ) / 1000000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((153 : ℝ) / 200)) (y := ((153 : ℝ) / 100)) (q := ((425269 : ℝ) / 1000000)) (s := 1)
   linarith
 private lemma log_A_826 : Real.log (((413 : ℝ) / 500)) ≤ ((-1911591803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((413 : ℝ) / 500)) (y := ((413 : ℝ) / 250)) (q := ((125497 : ℝ) / 250000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((413 : ℝ) / 500)) (y := ((413 : ℝ) / 250)) (q := ((125497 : ℝ) / 250000)) (s := 1)
   linarith
 private lemma log_A_839 : Real.log (((839 : ℝ) / 1000)) ≤ ((-1755431803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((839 : ℝ) / 1000)) (y := ((839 : ℝ) / 500)) (q := ((129401 : ℝ) / 250000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((839 : ℝ) / 1000)) (y := ((839 : ℝ) / 500)) (q := ((129401 : ℝ) / 250000)) (s := 1)
   linarith
 private lemma log_A_861 : Real.log (((861 : ℝ) / 1000)) ≤ ((-1496591803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((861 : ℝ) / 1000)) (y := ((861 : ℝ) / 500)) (q := ((8492 : ℝ) / 15625)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((861 : ℝ) / 1000)) (y := ((861 : ℝ) / 500)) (q := ((8492 : ℝ) / 15625)) (s := 1)
   linarith
 private lemma log_A_911 : Real.log (((911 : ℝ) / 1000)) ≤ ((-932111803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((911 : ℝ) / 1000)) (y := ((911 : ℝ) / 500)) (q := ((9374 : ℝ) / 15625)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((911 : ℝ) / 1000)) (y := ((911 : ℝ) / 500)) (q := ((9374 : ℝ) / 15625)) (s := 1)
   linarith
 private lemma log_A_922 : Real.log (((461 : ℝ) / 500)) ≤ ((-812081803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((461 : ℝ) / 500)) (y := ((461 : ℝ) / 250)) (q := ((611939 : ℝ) / 1000000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((461 : ℝ) / 500)) (y := ((461 : ℝ) / 250)) (q := ((611939 : ℝ) / 1000000)) (s := 1)
   linarith
 private lemma log_A_939 : Real.log (((939 : ℝ) / 1000)) ≤ ((-629381803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((939 : ℝ) / 1000)) (y := ((939 : ℝ) / 500)) (q := ((630209 : ℝ) / 1000000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((939 : ℝ) / 1000)) (y := ((939 : ℝ) / 500)) (q := ((630209 : ℝ) / 1000000)) (s := 1)
   linarith
 private lemma log_A_955 : Real.log (((191 : ℝ) / 200)) ≤ ((-460421803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((191 : ℝ) / 200)) (y := ((191 : ℝ) / 100)) (q := ((129421 : ℝ) / 200000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((191 : ℝ) / 200)) (y := ((191 : ℝ) / 100)) (q := ((129421 : ℝ) / 200000)) (s := 1)
   linarith
 private lemma log_A_987 : Real.log (((987 : ℝ) / 1000)) ≤ ((-130841803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((987 : ℝ) / 1000)) (y := ((987 : ℝ) / 500)) (q := ((680063 : ℝ) / 1000000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((987 : ℝ) / 1000)) (y := ((987 : ℝ) / 500)) (q := ((680063 : ℝ) / 1000000)) (s := 1)
   linarith
 private lemma log_A_993 : Real.log (((993 : ℝ) / 1000)) ≤ ((-70231803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((993 : ℝ) / 1000)) (y := ((993 : ℝ) / 500)) (q := ((171531 : ℝ) / 250000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((993 : ℝ) / 1000)) (y := ((993 : ℝ) / 500)) (q := ((171531 : ℝ) / 250000)) (s := 1)
   linarith
 private lemma log_A_1018 : Real.log (((509 : ℝ) / 500)) ≤ ((17841 : ℝ) / 1000000) := by
-  have h := log_le_of_scale (x := ((509 : ℝ) / 500)) (y := ((509 : ℝ) / 500)) (q := ((17841 : ℝ) / 1000000)) (s := 0) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((509 : ℝ) / 500)) (y := ((509 : ℝ) / 500)) (q := ((17841 : ℝ) / 1000000)) (s := 0)
   linarith
 private lemma log_A_1023 : Real.log (((1023 : ℝ) / 1000)) ≤ ((22741 : ℝ) / 1000000) := by
-  have h := log_le_of_scale (x := ((1023 : ℝ) / 1000)) (y := ((1023 : ℝ) / 1000)) (q := ((22741 : ℝ) / 1000000)) (s := 0) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((1023 : ℝ) / 1000)) (y := ((1023 : ℝ) / 1000)) (q := ((22741 : ℝ) / 1000000)) (s := 0)
   linarith
 private lemma log_A_1024 : Real.log (((128 : ℝ) / 125)) ≤ ((11859 : ℝ) / 500000) := by
-  have h := log_le_of_scale (x := ((128 : ℝ) / 125)) (y := ((128 : ℝ) / 125)) (q := ((11859 : ℝ) / 500000)) (s := 0) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((128 : ℝ) / 125)) (y := ((128 : ℝ) / 125)) (q := ((11859 : ℝ) / 500000)) (s := 0)
   linarith
 private lemma log_A_1083 : Real.log (((1083 : ℝ) / 1000)) ≤ ((9967 : ℝ) / 125000) := by
-  have h := log_le_of_scale (x := ((1083 : ℝ) / 1000)) (y := ((1083 : ℝ) / 1000)) (q := ((9967 : ℝ) / 125000)) (s := 0) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((1083 : ℝ) / 1000)) (y := ((1083 : ℝ) / 1000)) (q := ((9967 : ℝ) / 125000)) (s := 0)
   linarith
 private lemma log_A_1127 : Real.log (((1127 : ℝ) / 1000)) ≤ ((119561 : ℝ) / 1000000) := by
-  have h := log_le_of_scale (x := ((1127 : ℝ) / 1000)) (y := ((1127 : ℝ) / 1000)) (q := ((119561 : ℝ) / 1000000)) (s := 0) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((1127 : ℝ) / 1000)) (y := ((1127 : ℝ) / 1000)) (q := ((119561 : ℝ) / 1000000)) (s := 0)
   linarith
 private lemma log_A_1137 : Real.log (((1137 : ℝ) / 1000)) ≤ ((25679 : ℝ) / 200000) := by
-  have h := log_le_of_scale (x := ((1137 : ℝ) / 1000)) (y := ((1137 : ℝ) / 1000)) (q := ((25679 : ℝ) / 200000)) (s := 0) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((1137 : ℝ) / 1000)) (y := ((1137 : ℝ) / 1000)) (q := ((25679 : ℝ) / 200000)) (s := 0)
   linarith
 private lemma log_A_1161 : Real.log (((1161 : ℝ) / 1000)) ≤ ((149283 : ℝ) / 1000000) := by
-  have h := log_le_of_scale (x := ((1161 : ℝ) / 1000)) (y := ((1161 : ℝ) / 1000)) (q := ((149283 : ℝ) / 1000000)) (s := 0) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((1161 : ℝ) / 1000)) (y := ((1161 : ℝ) / 1000)) (q := ((149283 : ℝ) / 1000000)) (s := 0)
   linarith
 private lemma log_A_1252 : Real.log (((313 : ℝ) / 250)) ≤ ((28093 : ℝ) / 125000) := by
-  have h := log_le_of_scale (x := ((313 : ℝ) / 250)) (y := ((313 : ℝ) / 250)) (q := ((28093 : ℝ) / 125000)) (s := 0) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((313 : ℝ) / 250)) (y := ((313 : ℝ) / 250)) (q := ((28093 : ℝ) / 125000)) (s := 0)
   linarith
 private lemma log_A_1319 : Real.log (((1319 : ℝ) / 1000)) ≤ ((443 : ℝ) / 1600) := by
-  have h := log_le_of_scale (x := ((1319 : ℝ) / 1000)) (y := ((1319 : ℝ) / 1000)) (q := ((443 : ℝ) / 1600)) (s := 0) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((1319 : ℝ) / 1000)) (y := ((1319 : ℝ) / 1000)) (q := ((443 : ℝ) / 1600)) (s := 0)
   linarith
 private lemma log_d_ub_0 : Real.log ((1 : ℝ)) ≤ ((1 : ℝ) / 1000000) := by
-  have h := log_le_of_scale (x := (1 : ℝ)) (y := (1 : ℝ)) (q := ((1 : ℝ) / 1000000)) (s := 0) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := (1 : ℝ)) (y := (1 : ℝ)) (q := ((1 : ℝ) / 1000000)) (s := 0)
   linarith
 private lemma log_d_ub_1 : Real.log (((1903 : ℝ) / 2000)) ≤ ((-497141803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((1903 : ℝ) / 2000)) (y := ((1903 : ℝ) / 1000)) (q := ((643433 : ℝ) / 1000000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((1903 : ℝ) / 2000)) (y := ((1903 : ℝ) / 1000)) (q := ((643433 : ℝ) / 1000000)) (s := 1)
   linarith
 private lemma log_d_lb_1 : ((-15536619 : ℝ) / 312500000) ≤ Real.log (((1903 : ℝ) / 2000)) := by
-  have h := le_log_of_scale (x := ((1903 : ℝ) / 2000)) (y := ((1903 : ℝ) / 1000)) (q := ((64343 : ℝ) / 100000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((1903 : ℝ) / 2000)) (y := ((1903 : ℝ) / 1000)) (q := ((64343 : ℝ) / 100000)) (s := 1)
   linarith
 private lemma log_d_ub_2 : Real.log (((349 : ℝ) / 400)) ≤ ((-1363911803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((349 : ℝ) / 400)) (y := ((349 : ℝ) / 200)) (q := ((139189 : ℝ) / 250000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((349 : ℝ) / 400)) (y := ((349 : ℝ) / 200)) (q := ((139189 : ℝ) / 250000)) (s := 1)
   linarith
 private lemma log_d_lb_2 : ((-85246363 : ℝ) / 625000000) ≤ Real.log (((349 : ℝ) / 400)) := by
-  have h := le_log_of_scale (x := ((349 : ℝ) / 400)) (y := ((349 : ℝ) / 200)) (q := ((556753 : ℝ) / 1000000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((349 : ℝ) / 400)) (y := ((349 : ℝ) / 200)) (q := ((556753 : ℝ) / 1000000)) (s := 1)
   linarith
 private lemma log_d_ub_3 : Real.log (((9229 : ℝ) / 12000)) ≤ ((-2625541803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((9229 : ℝ) / 12000)) (y := ((9229 : ℝ) / 6000)) (q := ((430593 : ℝ) / 1000000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((9229 : ℝ) / 12000)) (y := ((9229 : ℝ) / 6000)) (q := ((430593 : ℝ) / 1000000)) (s := 1)
   linarith
 private lemma log_d_lb_3 : ((-82049119 : ℝ) / 312500000) ≤ Real.log (((9229 : ℝ) / 12000)) := by
-  have h := le_log_of_scale (x := ((9229 : ℝ) / 12000)) (y := ((9229 : ℝ) / 6000)) (q := ((43059 : ℝ) / 100000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((9229 : ℝ) / 12000)) (y := ((9229 : ℝ) / 6000)) (q := ((43059 : ℝ) / 100000)) (s := 1)
   linarith
 private lemma log_d_ub_4 : Real.log (((97 : ℝ) / 150)) ≤ ((-4359231803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((97 : ℝ) / 150)) (y := ((97 : ℝ) / 75)) (q := ((32153 : ℝ) / 125000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((97 : ℝ) / 150)) (y := ((97 : ℝ) / 75)) (q := ((32153 : ℝ) / 125000)) (s := 1)
   linarith
 private lemma log_d_lb_4 : ((-272453863 : ℝ) / 625000000) ≤ Real.log (((97 : ℝ) / 150)) := by
-  have h := le_log_of_scale (x := ((97 : ℝ) / 150)) (y := ((97 : ℝ) / 75)) (q := ((257221 : ℝ) / 1000000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((97 : ℝ) / 150)) (y := ((97 : ℝ) / 75)) (q := ((257221 : ℝ) / 1000000)) (s := 1)
   linarith
 private lemma log_d_ub_5 : Real.log (((6343 : ℝ) / 12000)) ≤ ((-6375531803 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((6343 : ℝ) / 12000)) (y := ((6343 : ℝ) / 6000)) (q := ((27797 : ℝ) / 500000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((6343 : ℝ) / 12000)) (y := ((6343 : ℝ) / 6000)) (q := ((27797 : ℝ) / 500000)) (s := 1)
   linarith
 private lemma log_d_lb_5 : ((-398472613 : ℝ) / 625000000) ≤ Real.log (((6343 : ℝ) / 12000)) := by
-  have h := le_log_of_scale (x := ((6343 : ℝ) / 12000)) (y := ((6343 : ℝ) / 6000)) (q := ((55591 : ℝ) / 1000000)) (s := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((6343 : ℝ) / 12000)) (y := ((6343 : ℝ) / 6000)) (q := ((55591 : ℝ) / 1000000)) (s := 1)
   linarith
 private lemma log_d_ub_6 : Real.log (((421 : ℝ) / 1000)) ≤ ((-4325606803 : ℝ) / 5000000000) := by
-  have h := log_le_of_scale (x := ((421 : ℝ) / 1000)) (y := ((421 : ℝ) / 250)) (q := ((521173 : ℝ) / 1000000)) (s := 2) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((421 : ℝ) / 1000)) (y := ((421 : ℝ) / 250)) (q := ((521173 : ℝ) / 1000000)) (s := 2)
   linarith
 private lemma log_d_lb_6 : ((-270351363 : ℝ) / 312500000) ≤ Real.log (((421 : ℝ) / 1000)) := by
-  have h := le_log_of_scale (x := ((421 : ℝ) / 1000)) (y := ((421 : ℝ) / 250)) (q := ((52117 : ℝ) / 100000)) (s := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((421 : ℝ) / 1000)) (y := ((421 : ℝ) / 250)) (q := ((52117 : ℝ) / 100000)) (s := 2)
   linarith
 private lemma log_d_ub_7 : Real.log (((1351 : ℝ) / 4000)) ≤ ((-5427236803 : ℝ) / 5000000000) := by
-  have h := log_le_of_scale (x := ((1351 : ℝ) / 4000)) (y := ((1351 : ℝ) / 1000)) (q := ((300847 : ℝ) / 1000000)) (s := 2) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((1351 : ℝ) / 4000)) (y := ((1351 : ℝ) / 1000)) (q := ((300847 : ℝ) / 1000000)) (s := 2)
   linarith
 private lemma log_d_lb_7 : ((-169601619 : ℝ) / 156250000) ≤ Real.log (((1351 : ℝ) / 4000)) := by
-  have h := le_log_of_scale (x := ((1351 : ℝ) / 4000)) (y := ((1351 : ℝ) / 1000)) (q := ((75211 : ℝ) / 250000)) (s := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((1351 : ℝ) / 4000)) (y := ((1351 : ℝ) / 1000)) (q := ((75211 : ℝ) / 250000)) (s := 2)
   linarith
 private lemma log_d_ub_8 : Real.log (((821 : ℝ) / 3000)) ≤ ((-6479216803 : ℝ) / 5000000000) := by
-  have h := log_le_of_scale (x := ((821 : ℝ) / 3000)) (y := ((821 : ℝ) / 750)) (q := ((90451 : ℝ) / 1000000)) (s := 2) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((821 : ℝ) / 3000)) (y := ((821 : ℝ) / 750)) (q := ((90451 : ℝ) / 1000000)) (s := 2)
   linarith
 private lemma log_d_lb_8 : ((-101237997 : ℝ) / 78125000) ≤ Real.log (((821 : ℝ) / 3000)) := by
-  have h := le_log_of_scale (x := ((821 : ℝ) / 3000)) (y := ((821 : ℝ) / 750)) (q := ((5653 : ℝ) / 62500)) (s := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((821 : ℝ) / 3000)) (y := ((821 : ℝ) / 750)) (q := ((5653 : ℝ) / 62500)) (s := 2)
   linarith
 private lemma log_d_ub_9 : Real.log (((553 : ℝ) / 2400)) ≤ ((-14678645409 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((553 : ℝ) / 2400)) (y := ((553 : ℝ) / 300)) (q := ((611577 : ℝ) / 1000000)) (s := 3) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((553 : ℝ) / 2400)) (y := ((553 : ℝ) / 300)) (q := ((611577 : ℝ) / 1000000)) (s := 3)
   linarith
 private lemma log_d_lb_9 : ((-458708607 : ℝ) / 312500000) ≤ Real.log (((553 : ℝ) / 2400)) := by
-  have h := le_log_of_scale (x := ((553 : ℝ) / 2400)) (y := ((553 : ℝ) / 300)) (q := ((305787 : ℝ) / 500000)) (s := 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((553 : ℝ) / 2400)) (y := ((553 : ℝ) / 300)) (q := ((305787 : ℝ) / 500000)) (s := 3)
   linarith
 private lemma log_d_ub_10 : Real.log (((1201 : ℝ) / 6000)) ≤ ((-16086035409 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((1201 : ℝ) / 6000)) (y := ((1201 : ℝ) / 750)) (q := ((235419 : ℝ) / 500000)) (s := 3) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((1201 : ℝ) / 6000)) (y := ((1201 : ℝ) / 750)) (q := ((235419 : ℝ) / 500000)) (s := 3)
   linarith
 private lemma log_d_lb_10 : ((-1005379089 : ℝ) / 625000000) ≤ Real.log (((1201 : ℝ) / 6000)) := by
-  have h := le_log_of_scale (x := ((1201 : ℝ) / 6000)) (y := ((1201 : ℝ) / 750)) (q := ((94167 : ℝ) / 200000)) (s := 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((1201 : ℝ) / 6000)) (y := ((1201 : ℝ) / 750)) (q := ((94167 : ℝ) / 200000)) (s := 3)
   linarith
 private lemma log_d_ub_11 : Real.log (((137 : ℝ) / 750)) ≤ ((-17000905409 : ℝ) / 10000000000) := by
-  have h := log_le_of_scale (x := ((137 : ℝ) / 750)) (y := ((548 : ℝ) / 375)) (q := ((379351 : ℝ) / 1000000)) (s := 3) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := log_le_of_scale (x := ((137 : ℝ) / 750)) (y := ((548 : ℝ) / 375)) (q := ((379351 : ℝ) / 1000000)) (s := 3)
   linarith
 private lemma log_d_lb_11 : ((-16602476 : ℝ) / 9765625) ≤ Real.log (((137 : ℝ) / 750)) := by
-  have h := le_log_of_scale (x := ((137 : ℝ) / 750)) (y := ((548 : ℝ) / 375)) (q := ((94837 : ℝ) / 250000)) (s := 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((137 : ℝ) / 750)) (y := ((548 : ℝ) / 375)) (q := ((94837 : ℝ) / 250000)) (s := 3)
   linarith
 private lemma log_d_lb_12 : ((-1100164089 : ℝ) / 625000000) ≤ Real.log (((43 : ℝ) / 250)) := by
-  have h := le_log_of_scale (x := ((43 : ℝ) / 250)) (y := ((172 : ℝ) / 125)) (q := ((319179 : ℝ) / 1000000)) (s := 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by unfold poly8; norm_num)
+  have h := le_log_of_scale (x := ((43 : ℝ) / 250)) (y := ((172 : ℝ) / 125)) (q := ((319179 : ℝ) / 1000000)) (s := 3)
   linarith
 
 private def log_A_ub_int : ℕ → ℤ
@@ -366,7 +368,7 @@ private lemma sum_A_bound :
 
 private lemma int_d_0 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * ((1 : ℝ)) + t * (((1903 : ℝ) / 2000))) * Real.log ((1 - t) * ((1 : ℝ)) + t * (((1903 : ℝ) / 2000))) ≤ ((-2889141873829 : ℝ) / 121250000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_0
   have hb := log_d_lb_1
   ring_nf
@@ -374,7 +376,7 @@ private lemma int_d_0 :
 
 private lemma int_d_rev_0 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((1903 : ℝ) / 2000)) + t * ((1 : ℝ))) * Real.log ((1 - t) * (((1903 : ℝ) / 2000)) + t * ((1 : ℝ))) ≤ ((-2889141873829 : ℝ) / 121250000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_0
   have hb := log_d_lb_1
   ring_nf
@@ -382,7 +384,7 @@ private lemma int_d_rev_0 :
 
 private lemma int_d_1 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((1903 : ℝ) / 2000)) + t * (((349 : ℝ) / 400))) * Real.log ((1 - t) * (((1903 : ℝ) / 2000)) + t * (((349 : ℝ) / 400))) ≤ ((-529036895755227 : ℝ) / 6320000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_1
   have hb := log_d_lb_2
   ring_nf
@@ -390,7 +392,7 @@ private lemma int_d_1 :
 
 private lemma int_d_rev_1 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((349 : ℝ) / 400)) + t * (((1903 : ℝ) / 2000))) * Real.log ((1 - t) * (((349 : ℝ) / 400)) + t * (((1903 : ℝ) / 2000))) ≤ ((-529036895755227 : ℝ) / 6320000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_1
   have hb := log_d_lb_2
   ring_nf
@@ -398,7 +400,7 @@ private lemma int_d_rev_1 :
 
 private lemma int_d_2 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((349 : ℝ) / 400)) + t * (((9229 : ℝ) / 12000))) * Real.log ((1 - t) * (((349 : ℝ) / 400)) + t * (((9229 : ℝ) / 12000))) ≤ ((-12028480828430843 : ℝ) / 74460000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_2
   have hb := log_d_lb_3
   ring_nf
@@ -406,7 +408,7 @@ private lemma int_d_2 :
 
 private lemma int_d_rev_2 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((9229 : ℝ) / 12000)) + t * (((349 : ℝ) / 400))) * Real.log ((1 - t) * (((9229 : ℝ) / 12000)) + t * (((349 : ℝ) / 400))) ≤ ((-12028480828430843 : ℝ) / 74460000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_2
   have hb := log_d_lb_3
   ring_nf
@@ -414,7 +416,7 @@ private lemma int_d_rev_2 :
 
 private lemma int_d_3 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((9229 : ℝ) / 12000)) + t * (((97 : ℝ) / 150))) * Real.log ((1 - t) * (((9229 : ℝ) / 12000)) + t * (((97 : ℝ) / 150))) ≤ ((-85908976543236323 : ℝ) / 352560000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_3
   have hb := log_d_lb_4
   ring_nf
@@ -422,7 +424,7 @@ private lemma int_d_3 :
 
 private lemma int_d_rev_3 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((97 : ℝ) / 150)) + t * (((9229 : ℝ) / 12000))) * Real.log ((1 - t) * (((97 : ℝ) / 150)) + t * (((9229 : ℝ) / 12000))) ≤ ((-85908976543236323 : ℝ) / 352560000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_3
   have hb := log_d_lb_4
   ring_nf
@@ -430,7 +432,7 @@ private lemma int_d_rev_3 :
 
 private lemma int_d_4 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((97 : ℝ) / 150)) + t * (((6343 : ℝ) / 12000))) * Real.log ((1 - t) * (((97 : ℝ) / 150)) + t * (((6343 : ℝ) / 12000))) ≤ ((-6619382253715963 : ℝ) / 21255000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_4
   have hb := log_d_lb_5
   ring_nf
@@ -438,7 +440,7 @@ private lemma int_d_4 :
 
 private lemma int_d_rev_4 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((6343 : ℝ) / 12000)) + t * (((97 : ℝ) / 150))) * Real.log ((1 - t) * (((6343 : ℝ) / 12000)) + t * (((97 : ℝ) / 150))) ≤ ((-6619382253715963 : ℝ) / 21255000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_4
   have hb := log_d_lb_5
   ring_nf
@@ -446,7 +448,7 @@ private lemma int_d_rev_4 :
 
 private lemma int_d_5 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((6343 : ℝ) / 12000)) + t * (((421 : ℝ) / 1000))) * Real.log ((1 - t) * (((6343 : ℝ) / 12000)) + t * (((421 : ℝ) / 1000))) ≤ ((-109262503707181483 : ℝ) / 309840000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_5
   have hb := log_d_lb_6
   ring_nf
@@ -454,7 +456,7 @@ private lemma int_d_5 :
 
 private lemma int_d_rev_5 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((421 : ℝ) / 1000)) + t * (((6343 : ℝ) / 12000))) * Real.log ((1 - t) * (((421 : ℝ) / 1000)) + t * (((6343 : ℝ) / 12000))) ≤ ((-109262503707181483 : ℝ) / 309840000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_5
   have hb := log_d_lb_6
   ring_nf
@@ -462,7 +464,7 @@ private lemma int_d_rev_5 :
 
 private lemma int_d_6 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((421 : ℝ) / 1000)) + t * (((1351 : ℝ) / 4000))) * Real.log ((1 - t) * (((421 : ℝ) / 1000)) + t * (((1351 : ℝ) / 4000))) ≤ ((-61095125983937 : ℝ) / 166500000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_6
   have hb := log_d_lb_7
   ring_nf
@@ -470,7 +472,7 @@ private lemma int_d_6 :
 
 private lemma int_d_rev_6 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((1351 : ℝ) / 4000)) + t * (((421 : ℝ) / 1000))) * Real.log ((1 - t) * (((1351 : ℝ) / 4000)) + t * (((421 : ℝ) / 1000))) ≤ ((-61095125983937 : ℝ) / 166500000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_6
   have hb := log_d_lb_7
   ring_nf
@@ -478,7 +480,7 @@ private lemma int_d_rev_6 :
 
 private lemma int_d_7 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((1351 : ℝ) / 4000)) + t * (((821 : ℝ) / 3000))) * Real.log ((1 - t) * (((1351 : ℝ) / 4000)) + t * (((821 : ℝ) / 3000))) ≤ ((-33381278667113579 : ℝ) / 92280000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_7
   have hb := log_d_lb_8
   ring_nf
@@ -486,7 +488,7 @@ private lemma int_d_7 :
 
 private lemma int_d_rev_7 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((821 : ℝ) / 3000)) + t * (((1351 : ℝ) / 4000))) * Real.log ((1 - t) * (((821 : ℝ) / 3000)) + t * (((1351 : ℝ) / 4000))) ≤ ((-33381278667113579 : ℝ) / 92280000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_7
   have hb := log_d_lb_8
   ring_nf
@@ -494,7 +496,7 @@ private lemma int_d_rev_7 :
 
 private lemma int_d_8 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((821 : ℝ) / 3000)) + t * (((553 : ℝ) / 2400))) * Real.log ((1 - t) * (((821 : ℝ) / 3000)) + t * (((553 : ℝ) / 2400))) ≤ ((-337715839227337 : ℝ) / 973125000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_8
   have hb := log_d_lb_9
   ring_nf
@@ -502,7 +504,7 @@ private lemma int_d_8 :
 
 private lemma int_d_rev_8 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((553 : ℝ) / 2400)) + t * (((821 : ℝ) / 3000))) * Real.log ((1 - t) * (((553 : ℝ) / 2400)) + t * (((821 : ℝ) / 3000))) ≤ ((-337715839227337 : ℝ) / 973125000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_8
   have hb := log_d_lb_9
   ring_nf
@@ -510,7 +512,7 @@ private lemma int_d_rev_8 :
 
 private lemma int_d_9 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((553 : ℝ) / 2400)) + t * (((1201 : ℝ) / 6000))) * Real.log ((1 - t) * (((553 : ℝ) / 2400)) + t * (((1201 : ℝ) / 6000))) ≤ ((-3198824936938881 : ℝ) / 9680000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_9
   have hb := log_d_lb_10
   ring_nf
@@ -518,7 +520,7 @@ private lemma int_d_9 :
 
 private lemma int_d_rev_9 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((1201 : ℝ) / 6000)) + t * (((553 : ℝ) / 2400))) * Real.log ((1 - t) * (((1201 : ℝ) / 6000)) + t * (((553 : ℝ) / 2400))) ≤ ((-3198824936938881 : ℝ) / 9680000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_9
   have hb := log_d_lb_10
   ring_nf
@@ -526,7 +528,7 @@ private lemma int_d_rev_9 :
 
 private lemma int_d_10 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((1201 : ℝ) / 6000)) + t * (((137 : ℝ) / 750))) * Real.log ((1 - t) * (((1201 : ℝ) / 6000)) + t * (((137 : ℝ) / 750))) ≤ ((-159465716548057 : ℝ) / 504000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_10
   have hb := log_d_lb_11
   ring_nf
@@ -534,7 +536,7 @@ private lemma int_d_10 :
 
 private lemma int_d_rev_10 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((137 : ℝ) / 750)) + t * (((1201 : ℝ) / 6000))) * Real.log ((1 - t) * (((137 : ℝ) / 750)) + t * (((1201 : ℝ) / 6000))) ≤ ((-159465716548057 : ℝ) / 504000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_10
   have hb := log_d_lb_11
   ring_nf
@@ -542,7 +544,7 @@ private lemma int_d_rev_10 :
 
 private lemma int_d_11 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((137 : ℝ) / 750)) + t * (((43 : ℝ) / 250))) * Real.log ((1 - t) * (((137 : ℝ) / 750)) + t * (((43 : ℝ) / 250))) ≤ ((-36804703940737 : ℝ) / 120000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_11
   have hb := log_d_lb_12
   ring_nf
@@ -550,7 +552,7 @@ private lemma int_d_11 :
 
 private lemma int_d_rev_11 :
     ∫ t in (0 : ℝ)..1, ((1 - t) * (((43 : ℝ) / 250)) + t * (((137 : ℝ) / 750))) * Real.log ((1 - t) * (((43 : ℝ) / 250)) + t * (((137 : ℝ) / 750))) ≤ ((-36804703940737 : ℝ) / 120000000000000) := by
-  rw [integral_mul_log_linear (by norm_num) (by norm_num) (by norm_num)]
+  rw [integral_mul_log_linear]
   have ha := log_d_ub_11
   have hb := log_d_lb_12
   ring_nf
@@ -583,7 +585,6 @@ private noncomputable def dUB : ℕ → ℝ
   | 12 => ((-36804703940737 : ℝ) / 120000000000000)
   | _ => 0
 
-set_option maxHeartbeats 1200000 in
 theorem OMA.solution :
     OMA.R_Green97_green_97_variants_simkin_R2.H3 := by
   let A : Fin 12 → Fin 12 → ℝ := fun i j => (A_nat i j : ℝ) / 1000
