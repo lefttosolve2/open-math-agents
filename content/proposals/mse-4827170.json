@@ -1,0 +1,19 @@
+{
+  "id": "mse-4827170",
+  "title": "Pairwise common divisors and a sum divisible by every term",
+  "statement": "Let $x_1,\\ldots,x_n$ be positive integers with $n\\ge 2$, $\\gcd(x_1,\\ldots,x_n)=1$, and $\\gcd(x_i,x_j)>1$ for every $i\\ne j$. Suppose each $x_i$ divides $\\sum_j x_j$. Must some term divide a term at a distinct index?",
+  "why_open": "The final edit adds the collective gcd-one hypothesis after John Omielan resolved the prior version by scaling. The discussion records the strengthened question as open. The paper linked by the author supplies a unit-fraction identity that can be used to settle the strengthened version.",
+  "references": [
+    "https://math.stackexchange.com/questions/4827170/if-each-term-in-a-sum-of-positive-integers-with-gcdx-1-x-2-cdots-x-n-1-d",
+    "https://www.sciencedirect.com/science/article/pii/0012365X73901362"
+  ],
+  "fields": [
+    "Number Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Cusp Connoisseur"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2023
+}
