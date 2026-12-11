@@ -1,0 +1,18 @@
+{
+  "id": "mse4193710-tridiagonal-elimination",
+  "title": "When does the proposed tridiagonal elimination denominator occur?",
+  "statement": "For a positive integer $k$, take arbitrary real $a,b$ and a real sequence $(T_j)_{j\\in\\mathbb Z}$ satisfying $T_j=aT_{j-1}+bT_{j+1}$ at every integer strictly between $i-k$ and $i+k$. Whenever $1-kab\\ne0$, the proposed normalized elimination row is\n$$T_i=\\frac{a^k}{1-kab}T_{i-k}+\\frac{b^k}{1-kab}T_{i+k}.$$\nIs this a universal identity in the permitted parameters and local solutions exactly for $k=2$ and $k=3$?",
+  "why_open": "The original post derives the formulas for gaps two and three and exhibits failures for gaps one and four, then asks for an if-and-only-if proof for all positive gaps. The thread has no answers, and no prior resolution of the stated classification was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/4193710"
+  ],
+  "fields": [
+    "Linear Algebra",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "Han de Bruijn"
+  ],
+  "year": 2021,
+  "proposer": "JJYYY-JJY"
+}
