@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos985_erdos_985_R1_H2_R1_H2_R1_H1_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 # Prime primitive roots for group orders with three prime factors: a range check
@@ -222,7 +226,6 @@ namespace E985
 
 theorem cnd_eq (c : Bool) (x y : Nat) : cnd c x y = if c = true then x else y := by cases c <;> rfl
 theorem cb_eq (c x y : Bool) : cb c x y = if c = true then x else y := by cases c <;> rfl
-theorem cl_eq (c : Bool) (x y : List Nat) : cl c x y = if c = true then x else y := by cases c <;> rfl
 theorem rdiv (a b : Nat) : Nat.div a b = a / b := rfl
 theorem rmod (a b : Nat) : Nat.mod a b = a % b := rfl
 theorem rshl (a b : Nat) : Nat.shiftLeft a b = a <<< b := rfl
@@ -629,9 +632,7 @@ theorem cmask_sound (lo N d i : Nat) (h : (cmask lo N d).testBit i = true) : ¬ 
     have h2 : d ∣ 2*(i - st) := Dvd.dvd.mul_left hdv 2
     have := Nat.dvd_add h1 h2
     rwa [show lo + 2*st + 2*(i - st) = lo + 2*i by omega] at this
-  rcases (Nat.dvd_prime hp).mp hdvd with h1 | h1
-  · omega
-  · omega
+  rcases (Nat.dvd_prime hp).mp hdvd with h1 | h1 <;> omega
 
 theorem comp_sound (lo N k j i : Nat) (h : (comp lo N k j).testBit i = true) : ¬ (lo + 2*i).Prime := by
   induction k generalizing j with
@@ -831,1521 +832,510 @@ theorem cover32768 {lo0 B : Nat} (hodd : lo0 % 2 = 1)
     ⟨_, _, hb, hi, he⟩
   exact block_sound (by omega) (hall b hb') hi' hp hlt h4
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk0 : PLift (blockOK (30000001 + 65536*0) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk1 : PLift (blockOK (30000001 + 65536*1) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk2 : PLift (blockOK (30000001 + 65536*2) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk3 : PLift (blockOK (30000001 + 65536*3) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk4 : PLift (blockOK (30000001 + 65536*4) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk5 : PLift (blockOK (30000001 + 65536*5) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk6 : PLift (blockOK (30000001 + 65536*6) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk7 : PLift (blockOK (30000001 + 65536*7) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk8 : PLift (blockOK (30000001 + 65536*8) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk9 : PLift (blockOK (30000001 + 65536*9) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk10 : PLift (blockOK (30000001 + 65536*10) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk11 : PLift (blockOK (30000001 + 65536*11) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk12 : PLift (blockOK (30000001 + 65536*12) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk13 : PLift (blockOK (30000001 + 65536*13) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk14 : PLift (blockOK (30000001 + 65536*14) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk15 : PLift (blockOK (30000001 + 65536*15) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk16 : PLift (blockOK (30000001 + 65536*16) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk17 : PLift (blockOK (30000001 + 65536*17) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk18 : PLift (blockOK (30000001 + 65536*18) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk19 : PLift (blockOK (30000001 + 65536*19) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk20 : PLift (blockOK (30000001 + 65536*20) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk21 : PLift (blockOK (30000001 + 65536*21) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk22 : PLift (blockOK (30000001 + 65536*22) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk23 : PLift (blockOK (30000001 + 65536*23) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk24 : PLift (blockOK (30000001 + 65536*24) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk25 : PLift (blockOK (30000001 + 65536*25) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk26 : PLift (blockOK (30000001 + 65536*26) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk27 : PLift (blockOK (30000001 + 65536*27) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk28 : PLift (blockOK (30000001 + 65536*28) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk29 : PLift (blockOK (30000001 + 65536*29) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk30 : PLift (blockOK (30000001 + 65536*30) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk31 : PLift (blockOK (30000001 + 65536*31) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk32 : PLift (blockOK (30000001 + 65536*32) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk33 : PLift (blockOK (30000001 + 65536*33) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk34 : PLift (blockOK (30000001 + 65536*34) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk35 : PLift (blockOK (30000001 + 65536*35) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk36 : PLift (blockOK (30000001 + 65536*36) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk37 : PLift (blockOK (30000001 + 65536*37) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk38 : PLift (blockOK (30000001 + 65536*38) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk39 : PLift (blockOK (30000001 + 65536*39) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk40 : PLift (blockOK (30000001 + 65536*40) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk41 : PLift (blockOK (30000001 + 65536*41) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk42 : PLift (blockOK (30000001 + 65536*42) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk43 : PLift (blockOK (30000001 + 65536*43) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk44 : PLift (blockOK (30000001 + 65536*44) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk45 : PLift (blockOK (30000001 + 65536*45) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk46 : PLift (blockOK (30000001 + 65536*46) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk47 : PLift (blockOK (30000001 + 65536*47) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk48 : PLift (blockOK (30000001 + 65536*48) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk49 : PLift (blockOK (30000001 + 65536*49) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk50 : PLift (blockOK (30000001 + 65536*50) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk51 : PLift (blockOK (30000001 + 65536*51) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk52 : PLift (blockOK (30000001 + 65536*52) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk53 : PLift (blockOK (30000001 + 65536*53) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk54 : PLift (blockOK (30000001 + 65536*54) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk55 : PLift (blockOK (30000001 + 65536*55) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk56 : PLift (blockOK (30000001 + 65536*56) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk57 : PLift (blockOK (30000001 + 65536*57) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk58 : PLift (blockOK (30000001 + 65536*58) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk59 : PLift (blockOK (30000001 + 65536*59) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk60 : PLift (blockOK (30000001 + 65536*60) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk61 : PLift (blockOK (30000001 + 65536*61) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk62 : PLift (blockOK (30000001 + 65536*62) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk63 : PLift (blockOK (30000001 + 65536*63) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk64 : PLift (blockOK (30000001 + 65536*64) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk65 : PLift (blockOK (30000001 + 65536*65) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk66 : PLift (blockOK (30000001 + 65536*66) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk67 : PLift (blockOK (30000001 + 65536*67) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk68 : PLift (blockOK (30000001 + 65536*68) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk69 : PLift (blockOK (30000001 + 65536*69) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk70 : PLift (blockOK (30000001 + 65536*70) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk71 : PLift (blockOK (30000001 + 65536*71) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk72 : PLift (blockOK (30000001 + 65536*72) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk73 : PLift (blockOK (30000001 + 65536*73) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk74 : PLift (blockOK (30000001 + 65536*74) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk75 : PLift (blockOK (30000001 + 65536*75) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk76 : PLift (blockOK (30000001 + 65536*76) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk77 : PLift (blockOK (30000001 + 65536*77) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk78 : PLift (blockOK (30000001 + 65536*78) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk79 : PLift (blockOK (30000001 + 65536*79) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk80 : PLift (blockOK (30000001 + 65536*80) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk81 : PLift (blockOK (30000001 + 65536*81) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk82 : PLift (blockOK (30000001 + 65536*82) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk83 : PLift (blockOK (30000001 + 65536*83) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk84 : PLift (blockOK (30000001 + 65536*84) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk85 : PLift (blockOK (30000001 + 65536*85) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk86 : PLift (blockOK (30000001 + 65536*86) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk87 : PLift (blockOK (30000001 + 65536*87) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk88 : PLift (blockOK (30000001 + 65536*88) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk89 : PLift (blockOK (30000001 + 65536*89) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk90 : PLift (blockOK (30000001 + 65536*90) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk91 : PLift (blockOK (30000001 + 65536*91) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk92 : PLift (blockOK (30000001 + 65536*92) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk93 : PLift (blockOK (30000001 + 65536*93) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk94 : PLift (blockOK (30000001 + 65536*94) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk95 : PLift (blockOK (30000001 + 65536*95) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk96 : PLift (blockOK (30000001 + 65536*96) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk97 : PLift (blockOK (30000001 + 65536*97) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk98 : PLift (blockOK (30000001 + 65536*98) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk99 : PLift (blockOK (30000001 + 65536*99) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk100 : PLift (blockOK (30000001 + 65536*100) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk101 : PLift (blockOK (30000001 + 65536*101) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk102 : PLift (blockOK (30000001 + 65536*102) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk103 : PLift (blockOK (30000001 + 65536*103) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk104 : PLift (blockOK (30000001 + 65536*104) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk105 : PLift (blockOK (30000001 + 65536*105) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk106 : PLift (blockOK (30000001 + 65536*106) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk107 : PLift (blockOK (30000001 + 65536*107) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk108 : PLift (blockOK (30000001 + 65536*108) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk109 : PLift (blockOK (30000001 + 65536*109) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk110 : PLift (blockOK (30000001 + 65536*110) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk111 : PLift (blockOK (30000001 + 65536*111) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk112 : PLift (blockOK (30000001 + 65536*112) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk113 : PLift (blockOK (30000001 + 65536*113) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk114 : PLift (blockOK (30000001 + 65536*114) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk115 : PLift (blockOK (30000001 + 65536*115) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk116 : PLift (blockOK (30000001 + 65536*116) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk117 : PLift (blockOK (30000001 + 65536*117) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk118 : PLift (blockOK (30000001 + 65536*118) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk119 : PLift (blockOK (30000001 + 65536*119) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk120 : PLift (blockOK (30000001 + 65536*120) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk121 : PLift (blockOK (30000001 + 65536*121) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk122 : PLift (blockOK (30000001 + 65536*122) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk123 : PLift (blockOK (30000001 + 65536*123) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk124 : PLift (blockOK (30000001 + 65536*124) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk125 : PLift (blockOK (30000001 + 65536*125) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk126 : PLift (blockOK (30000001 + 65536*126) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk127 : PLift (blockOK (30000001 + 65536*127) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk128 : PLift (blockOK (30000001 + 65536*128) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk129 : PLift (blockOK (30000001 + 65536*129) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk130 : PLift (blockOK (30000001 + 65536*130) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk131 : PLift (blockOK (30000001 + 65536*131) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk132 : PLift (blockOK (30000001 + 65536*132) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk133 : PLift (blockOK (30000001 + 65536*133) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk134 : PLift (blockOK (30000001 + 65536*134) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk135 : PLift (blockOK (30000001 + 65536*135) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk136 : PLift (blockOK (30000001 + 65536*136) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk137 : PLift (blockOK (30000001 + 65536*137) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk138 : PLift (blockOK (30000001 + 65536*138) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk139 : PLift (blockOK (30000001 + 65536*139) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk140 : PLift (blockOK (30000001 + 65536*140) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk141 : PLift (blockOK (30000001 + 65536*141) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk142 : PLift (blockOK (30000001 + 65536*142) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk143 : PLift (blockOK (30000001 + 65536*143) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk144 : PLift (blockOK (30000001 + 65536*144) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk145 : PLift (blockOK (30000001 + 65536*145) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk146 : PLift (blockOK (30000001 + 65536*146) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk147 : PLift (blockOK (30000001 + 65536*147) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk148 : PLift (blockOK (30000001 + 65536*148) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk149 : PLift (blockOK (30000001 + 65536*149) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk150 : PLift (blockOK (30000001 + 65536*150) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk151 : PLift (blockOK (30000001 + 65536*151) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk152 : PLift (blockOK (30000001 + 65536*152) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk153 : PLift (blockOK (30000001 + 65536*153) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk154 : PLift (blockOK (30000001 + 65536*154) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk155 : PLift (blockOK (30000001 + 65536*155) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk156 : PLift (blockOK (30000001 + 65536*156) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk157 : PLift (blockOK (30000001 + 65536*157) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk158 : PLift (blockOK (30000001 + 65536*158) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk159 : PLift (blockOK (30000001 + 65536*159) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk160 : PLift (blockOK (30000001 + 65536*160) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk161 : PLift (blockOK (30000001 + 65536*161) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk162 : PLift (blockOK (30000001 + 65536*162) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk163 : PLift (blockOK (30000001 + 65536*163) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk164 : PLift (blockOK (30000001 + 65536*164) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk165 : PLift (blockOK (30000001 + 65536*165) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk166 : PLift (blockOK (30000001 + 65536*166) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk167 : PLift (blockOK (30000001 + 65536*167) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk168 : PLift (blockOK (30000001 + 65536*168) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk169 : PLift (blockOK (30000001 + 65536*169) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk170 : PLift (blockOK (30000001 + 65536*170) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk171 : PLift (blockOK (30000001 + 65536*171) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk172 : PLift (blockOK (30000001 + 65536*172) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk173 : PLift (blockOK (30000001 + 65536*173) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk174 : PLift (blockOK (30000001 + 65536*174) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk175 : PLift (blockOK (30000001 + 65536*175) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk176 : PLift (blockOK (30000001 + 65536*176) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk177 : PLift (blockOK (30000001 + 65536*177) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk178 : PLift (blockOK (30000001 + 65536*178) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk179 : PLift (blockOK (30000001 + 65536*179) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk180 : PLift (blockOK (30000001 + 65536*180) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk181 : PLift (blockOK (30000001 + 65536*181) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk182 : PLift (blockOK (30000001 + 65536*182) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk183 : PLift (blockOK (30000001 + 65536*183) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk184 : PLift (blockOK (30000001 + 65536*184) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk185 : PLift (blockOK (30000001 + 65536*185) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk186 : PLift (blockOK (30000001 + 65536*186) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk187 : PLift (blockOK (30000001 + 65536*187) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk188 : PLift (blockOK (30000001 + 65536*188) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk189 : PLift (blockOK (30000001 + 65536*189) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk190 : PLift (blockOK (30000001 + 65536*190) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk191 : PLift (blockOK (30000001 + 65536*191) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk192 : PLift (blockOK (30000001 + 65536*192) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk193 : PLift (blockOK (30000001 + 65536*193) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk194 : PLift (blockOK (30000001 + 65536*194) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk195 : PLift (blockOK (30000001 + 65536*195) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk196 : PLift (blockOK (30000001 + 65536*196) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk197 : PLift (blockOK (30000001 + 65536*197) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk198 : PLift (blockOK (30000001 + 65536*198) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk199 : PLift (blockOK (30000001 + 65536*199) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk200 : PLift (blockOK (30000001 + 65536*200) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk201 : PLift (blockOK (30000001 + 65536*201) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk202 : PLift (blockOK (30000001 + 65536*202) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk203 : PLift (blockOK (30000001 + 65536*203) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk204 : PLift (blockOK (30000001 + 65536*204) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk205 : PLift (blockOK (30000001 + 65536*205) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk206 : PLift (blockOK (30000001 + 65536*206) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk207 : PLift (blockOK (30000001 + 65536*207) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk208 : PLift (blockOK (30000001 + 65536*208) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk209 : PLift (blockOK (30000001 + 65536*209) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk210 : PLift (blockOK (30000001 + 65536*210) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk211 : PLift (blockOK (30000001 + 65536*211) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk212 : PLift (blockOK (30000001 + 65536*212) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk213 : PLift (blockOK (30000001 + 65536*213) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk214 : PLift (blockOK (30000001 + 65536*214) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk215 : PLift (blockOK (30000001 + 65536*215) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk216 : PLift (blockOK (30000001 + 65536*216) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk217 : PLift (blockOK (30000001 + 65536*217) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk218 : PLift (blockOK (30000001 + 65536*218) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk219 : PLift (blockOK (30000001 + 65536*219) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk220 : PLift (blockOK (30000001 + 65536*220) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk221 : PLift (blockOK (30000001 + 65536*221) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk222 : PLift (blockOK (30000001 + 65536*222) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk223 : PLift (blockOK (30000001 + 65536*223) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk224 : PLift (blockOK (30000001 + 65536*224) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk225 : PLift (blockOK (30000001 + 65536*225) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk226 : PLift (blockOK (30000001 + 65536*226) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk227 : PLift (blockOK (30000001 + 65536*227) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk228 : PLift (blockOK (30000001 + 65536*228) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk229 : PLift (blockOK (30000001 + 65536*229) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk230 : PLift (blockOK (30000001 + 65536*230) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk231 : PLift (blockOK (30000001 + 65536*231) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk232 : PLift (blockOK (30000001 + 65536*232) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk233 : PLift (blockOK (30000001 + 65536*233) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk234 : PLift (blockOK (30000001 + 65536*234) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk235 : PLift (blockOK (30000001 + 65536*235) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk236 : PLift (blockOK (30000001 + 65536*236) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk237 : PLift (blockOK (30000001 + 65536*237) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk238 : PLift (blockOK (30000001 + 65536*238) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk239 : PLift (blockOK (30000001 + 65536*239) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk240 : PLift (blockOK (30000001 + 65536*240) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk241 : PLift (blockOK (30000001 + 65536*241) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk242 : PLift (blockOK (30000001 + 65536*242) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk243 : PLift (blockOK (30000001 + 65536*243) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk244 : PLift (blockOK (30000001 + 65536*244) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk245 : PLift (blockOK (30000001 + 65536*245) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk246 : PLift (blockOK (30000001 + 65536*246) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk247 : PLift (blockOK (30000001 + 65536*247) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk248 : PLift (blockOK (30000001 + 65536*248) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk249 : PLift (blockOK (30000001 + 65536*249) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk250 : PLift (blockOK (30000001 + 65536*250) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk251 : PLift (blockOK (30000001 + 65536*251) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk252 : PLift (blockOK (30000001 + 65536*252) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk253 : PLift (blockOK (30000001 + 65536*253) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk254 : PLift (blockOK (30000001 + 65536*254) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk255 : PLift (blockOK (30000001 + 65536*255) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk256 : PLift (blockOK (30000001 + 65536*256) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk257 : PLift (blockOK (30000001 + 65536*257) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk258 : PLift (blockOK (30000001 + 65536*258) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk259 : PLift (blockOK (30000001 + 65536*259) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk260 : PLift (blockOK (30000001 + 65536*260) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk261 : PLift (blockOK (30000001 + 65536*261) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk262 : PLift (blockOK (30000001 + 65536*262) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk263 : PLift (blockOK (30000001 + 65536*263) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk264 : PLift (blockOK (30000001 + 65536*264) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk265 : PLift (blockOK (30000001 + 65536*265) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk266 : PLift (blockOK (30000001 + 65536*266) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk267 : PLift (blockOK (30000001 + 65536*267) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk268 : PLift (blockOK (30000001 + 65536*268) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk269 : PLift (blockOK (30000001 + 65536*269) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk270 : PLift (blockOK (30000001 + 65536*270) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk271 : PLift (blockOK (30000001 + 65536*271) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk272 : PLift (blockOK (30000001 + 65536*272) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk273 : PLift (blockOK (30000001 + 65536*273) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk274 : PLift (blockOK (30000001 + 65536*274) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk275 : PLift (blockOK (30000001 + 65536*275) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk276 : PLift (blockOK (30000001 + 65536*276) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk277 : PLift (blockOK (30000001 + 65536*277) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk278 : PLift (blockOK (30000001 + 65536*278) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk279 : PLift (blockOK (30000001 + 65536*279) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk280 : PLift (blockOK (30000001 + 65536*280) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk281 : PLift (blockOK (30000001 + 65536*281) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk282 : PLift (blockOK (30000001 + 65536*282) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk283 : PLift (blockOK (30000001 + 65536*283) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk284 : PLift (blockOK (30000001 + 65536*284) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk285 : PLift (blockOK (30000001 + 65536*285) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk286 : PLift (blockOK (30000001 + 65536*286) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk287 : PLift (blockOK (30000001 + 65536*287) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk288 : PLift (blockOK (30000001 + 65536*288) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk289 : PLift (blockOK (30000001 + 65536*289) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk290 : PLift (blockOK (30000001 + 65536*290) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk291 : PLift (blockOK (30000001 + 65536*291) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk292 : PLift (blockOK (30000001 + 65536*292) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk293 : PLift (blockOK (30000001 + 65536*293) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk294 : PLift (blockOK (30000001 + 65536*294) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk295 : PLift (blockOK (30000001 + 65536*295) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk296 : PLift (blockOK (30000001 + 65536*296) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk297 : PLift (blockOK (30000001 + 65536*297) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk298 : PLift (blockOK (30000001 + 65536*298) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk299 : PLift (blockOK (30000001 + 65536*299) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk300 : PLift (blockOK (30000001 + 65536*300) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk301 : PLift (blockOK (30000001 + 65536*301) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk302 : PLift (blockOK (30000001 + 65536*302) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk303 : PLift (blockOK (30000001 + 65536*303) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk304 : PLift (blockOK (30000001 + 65536*304) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk305 : PLift (blockOK (30000001 + 65536*305) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk306 : PLift (blockOK (30000001 + 65536*306) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk307 : PLift (blockOK (30000001 + 65536*307) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk308 : PLift (blockOK (30000001 + 65536*308) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk309 : PLift (blockOK (30000001 + 65536*309) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk310 : PLift (blockOK (30000001 + 65536*310) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk311 : PLift (blockOK (30000001 + 65536*311) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk312 : PLift (blockOK (30000001 + 65536*312) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk313 : PLift (blockOK (30000001 + 65536*313) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk314 : PLift (blockOK (30000001 + 65536*314) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk315 : PLift (blockOK (30000001 + 65536*315) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk316 : PLift (blockOK (30000001 + 65536*316) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk317 : PLift (blockOK (30000001 + 65536*317) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk318 : PLift (blockOK (30000001 + 65536*318) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk319 : PLift (blockOK (30000001 + 65536*319) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk320 : PLift (blockOK (30000001 + 65536*320) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk321 : PLift (blockOK (30000001 + 65536*321) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk322 : PLift (blockOK (30000001 + 65536*322) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk323 : PLift (blockOK (30000001 + 65536*323) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk324 : PLift (blockOK (30000001 + 65536*324) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk325 : PLift (blockOK (30000001 + 65536*325) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk326 : PLift (blockOK (30000001 + 65536*326) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk327 : PLift (blockOK (30000001 + 65536*327) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk328 : PLift (blockOK (30000001 + 65536*328) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk329 : PLift (blockOK (30000001 + 65536*329) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk330 : PLift (blockOK (30000001 + 65536*330) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk331 : PLift (blockOK (30000001 + 65536*331) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk332 : PLift (blockOK (30000001 + 65536*332) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk333 : PLift (blockOK (30000001 + 65536*333) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk334 : PLift (blockOK (30000001 + 65536*334) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk335 : PLift (blockOK (30000001 + 65536*335) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk336 : PLift (blockOK (30000001 + 65536*336) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk337 : PLift (blockOK (30000001 + 65536*337) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk338 : PLift (blockOK (30000001 + 65536*338) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk339 : PLift (blockOK (30000001 + 65536*339) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk340 : PLift (blockOK (30000001 + 65536*340) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk341 : PLift (blockOK (30000001 + 65536*341) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk342 : PLift (blockOK (30000001 + 65536*342) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk343 : PLift (blockOK (30000001 + 65536*343) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk344 : PLift (blockOK (30000001 + 65536*344) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk345 : PLift (blockOK (30000001 + 65536*345) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk346 : PLift (blockOK (30000001 + 65536*346) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk347 : PLift (blockOK (30000001 + 65536*347) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk348 : PLift (blockOK (30000001 + 65536*348) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk349 : PLift (blockOK (30000001 + 65536*349) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk350 : PLift (blockOK (30000001 + 65536*350) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk351 : PLift (blockOK (30000001 + 65536*351) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk352 : PLift (blockOK (30000001 + 65536*352) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk353 : PLift (blockOK (30000001 + 65536*353) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk354 : PLift (blockOK (30000001 + 65536*354) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk355 : PLift (blockOK (30000001 + 65536*355) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk356 : PLift (blockOK (30000001 + 65536*356) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk357 : PLift (blockOK (30000001 + 65536*357) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk358 : PLift (blockOK (30000001 + 65536*358) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk359 : PLift (blockOK (30000001 + 65536*359) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk360 : PLift (blockOK (30000001 + 65536*360) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk361 : PLift (blockOK (30000001 + 65536*361) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk362 : PLift (blockOK (30000001 + 65536*362) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk363 : PLift (blockOK (30000001 + 65536*363) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk364 : PLift (blockOK (30000001 + 65536*364) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk365 : PLift (blockOK (30000001 + 65536*365) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk366 : PLift (blockOK (30000001 + 65536*366) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk367 : PLift (blockOK (30000001 + 65536*367) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk368 : PLift (blockOK (30000001 + 65536*368) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk369 : PLift (blockOK (30000001 + 65536*369) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk370 : PLift (blockOK (30000001 + 65536*370) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk371 : PLift (blockOK (30000001 + 65536*371) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk372 : PLift (blockOK (30000001 + 65536*372) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk373 : PLift (blockOK (30000001 + 65536*373) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk374 : PLift (blockOK (30000001 + 65536*374) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk375 : PLift (blockOK (30000001 + 65536*375) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk376 : PLift (blockOK (30000001 + 65536*376) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk377 : PLift (blockOK (30000001 + 65536*377) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk378 : PLift (blockOK (30000001 + 65536*378) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk379 : PLift (blockOK (30000001 + 65536*379) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk380 : PLift (blockOK (30000001 + 65536*380) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk381 : PLift (blockOK (30000001 + 65536*381) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk382 : PLift (blockOK (30000001 + 65536*382) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk383 : PLift (blockOK (30000001 + 65536*383) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk384 : PLift (blockOK (30000001 + 65536*384) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk385 : PLift (blockOK (30000001 + 65536*385) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk386 : PLift (blockOK (30000001 + 65536*386) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk387 : PLift (blockOK (30000001 + 65536*387) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk388 : PLift (blockOK (30000001 + 65536*388) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk389 : PLift (blockOK (30000001 + 65536*389) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk390 : PLift (blockOK (30000001 + 65536*390) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk391 : PLift (blockOK (30000001 + 65536*391) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk392 : PLift (blockOK (30000001 + 65536*392) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk393 : PLift (blockOK (30000001 + 65536*393) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk394 : PLift (blockOK (30000001 + 65536*394) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk395 : PLift (blockOK (30000001 + 65536*395) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk396 : PLift (blockOK (30000001 + 65536*396) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk397 : PLift (blockOK (30000001 + 65536*397) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk398 : PLift (blockOK (30000001 + 65536*398) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk399 : PLift (blockOK (30000001 + 65536*399) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk400 : PLift (blockOK (30000001 + 65536*400) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk401 : PLift (blockOK (30000001 + 65536*401) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk402 : PLift (blockOK (30000001 + 65536*402) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk403 : PLift (blockOK (30000001 + 65536*403) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk404 : PLift (blockOK (30000001 + 65536*404) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk405 : PLift (blockOK (30000001 + 65536*405) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk406 : PLift (blockOK (30000001 + 65536*406) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk407 : PLift (blockOK (30000001 + 65536*407) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk408 : PLift (blockOK (30000001 + 65536*408) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk409 : PLift (blockOK (30000001 + 65536*409) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk410 : PLift (blockOK (30000001 + 65536*410) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk411 : PLift (blockOK (30000001 + 65536*411) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk412 : PLift (blockOK (30000001 + 65536*412) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk413 : PLift (blockOK (30000001 + 65536*413) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk414 : PLift (blockOK (30000001 + 65536*414) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk415 : PLift (blockOK (30000001 + 65536*415) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk416 : PLift (blockOK (30000001 + 65536*416) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk417 : PLift (blockOK (30000001 + 65536*417) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk418 : PLift (blockOK (30000001 + 65536*418) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk419 : PLift (blockOK (30000001 + 65536*419) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk420 : PLift (blockOK (30000001 + 65536*420) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk421 : PLift (blockOK (30000001 + 65536*421) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk422 : PLift (blockOK (30000001 + 65536*422) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk423 : PLift (blockOK (30000001 + 65536*423) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk424 : PLift (blockOK (30000001 + 65536*424) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk425 : PLift (blockOK (30000001 + 65536*425) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk426 : PLift (blockOK (30000001 + 65536*426) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk427 : PLift (blockOK (30000001 + 65536*427) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk428 : PLift (blockOK (30000001 + 65536*428) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk429 : PLift (blockOK (30000001 + 65536*429) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk430 : PLift (blockOK (30000001 + 65536*430) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk431 : PLift (blockOK (30000001 + 65536*431) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk432 : PLift (blockOK (30000001 + 65536*432) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk433 : PLift (blockOK (30000001 + 65536*433) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk434 : PLift (blockOK (30000001 + 65536*434) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk435 : PLift (blockOK (30000001 + 65536*435) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk436 : PLift (blockOK (30000001 + 65536*436) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk437 : PLift (blockOK (30000001 + 65536*437) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk438 : PLift (blockOK (30000001 + 65536*438) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk439 : PLift (blockOK (30000001 + 65536*439) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk440 : PLift (blockOK (30000001 + 65536*440) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk441 : PLift (blockOK (30000001 + 65536*441) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk442 : PLift (blockOK (30000001 + 65536*442) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk443 : PLift (blockOK (30000001 + 65536*443) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk444 : PLift (blockOK (30000001 + 65536*444) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk445 : PLift (blockOK (30000001 + 65536*445) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk446 : PLift (blockOK (30000001 + 65536*446) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk447 : PLift (blockOK (30000001 + 65536*447) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk448 : PLift (blockOK (30000001 + 65536*448) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk449 : PLift (blockOK (30000001 + 65536*449) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk450 : PLift (blockOK (30000001 + 65536*450) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk451 : PLift (blockOK (30000001 + 65536*451) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk452 : PLift (blockOK (30000001 + 65536*452) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk453 : PLift (blockOK (30000001 + 65536*453) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk454 : PLift (blockOK (30000001 + 65536*454) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk455 : PLift (blockOK (30000001 + 65536*455) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk456 : PLift (blockOK (30000001 + 65536*456) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk457 : PLift (blockOK (30000001 + 65536*457) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk458 : PLift (blockOK (30000001 + 65536*458) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk459 : PLift (blockOK (30000001 + 65536*459) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk460 : PLift (blockOK (30000001 + 65536*460) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk461 : PLift (blockOK (30000001 + 65536*461) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk462 : PLift (blockOK (30000001 + 65536*462) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk463 : PLift (blockOK (30000001 + 65536*463) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk464 : PLift (blockOK (30000001 + 65536*464) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk465 : PLift (blockOK (30000001 + 65536*465) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk466 : PLift (blockOK (30000001 + 65536*466) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk467 : PLift (blockOK (30000001 + 65536*467) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk468 : PLift (blockOK (30000001 + 65536*468) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk469 : PLift (blockOK (30000001 + 65536*469) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk470 : PLift (blockOK (30000001 + 65536*470) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk471 : PLift (blockOK (30000001 + 65536*471) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk472 : PLift (blockOK (30000001 + 65536*472) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk473 : PLift (blockOK (30000001 + 65536*473) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk474 : PLift (blockOK (30000001 + 65536*474) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk475 : PLift (blockOK (30000001 + 65536*475) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk476 : PLift (blockOK (30000001 + 65536*476) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk477 : PLift (blockOK (30000001 + 65536*477) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk478 : PLift (blockOK (30000001 + 65536*478) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk479 : PLift (blockOK (30000001 + 65536*479) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk480 : PLift (blockOK (30000001 + 65536*480) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk481 : PLift (blockOK (30000001 + 65536*481) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk482 : PLift (blockOK (30000001 + 65536*482) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk483 : PLift (blockOK (30000001 + 65536*483) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk484 : PLift (blockOK (30000001 + 65536*484) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk485 : PLift (blockOK (30000001 + 65536*485) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk486 : PLift (blockOK (30000001 + 65536*486) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk487 : PLift (blockOK (30000001 + 65536*487) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk488 : PLift (blockOK (30000001 + 65536*488) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk489 : PLift (blockOK (30000001 + 65536*489) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk490 : PLift (blockOK (30000001 + 65536*490) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk491 : PLift (blockOK (30000001 + 65536*491) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk492 : PLift (blockOK (30000001 + 65536*492) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk493 : PLift (blockOK (30000001 + 65536*493) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk494 : PLift (blockOK (30000001 + 65536*494) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk495 : PLift (blockOK (30000001 + 65536*495) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk496 : PLift (blockOK (30000001 + 65536*496) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk497 : PLift (blockOK (30000001 + 65536*497) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk498 : PLift (blockOK (30000001 + 65536*498) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk499 : PLift (blockOK (30000001 + 65536*499) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk500 : PLift (blockOK (30000001 + 65536*500) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk501 : PLift (blockOK (30000001 + 65536*501) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk502 : PLift (blockOK (30000001 + 65536*502) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blk503 : PLift (blockOK (30000001 + 65536*503) 32768 9 = true) := ⟨by decide +kernel⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem all_blk : ∀ b, b < 504 → blockOK (30000001 + 65536*b) 32768 9 = true := by
   intro b hb
   interval_cases b

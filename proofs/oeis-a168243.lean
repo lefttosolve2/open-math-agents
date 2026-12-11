@@ -3,7 +3,6 @@ import OMAStatements.S_oeis_a168243
 /-! ## LTSDevelopment.ArcErrors -/
 section
 
-
 /-!
 # Combining the arc errors for A168243
 
@@ -72,7 +71,6 @@ theorem normalized_limit_of_error (coeff model : ℕ → ℝ) {B : ℝ}
   simpa only [Pi.add_apply, Pi.mul_apply, Pi.sub_apply, sub_mul, sub_add_cancel,
     zero_add, Pi.add_def] using htotal
 
-
 end
 
 end A168243.ArcErrors
@@ -80,7 +78,6 @@ end
 
 /-! ## MajorTransfer -/
 section
-
 
 namespace A168243.MajorTransfer
 
@@ -159,7 +156,6 @@ theorem time_bounds {n : ℕ} (hn : 0 < n) {θ : ℝ} (hθ : |θ| ≤ width n) :
     one_div, abs_inv, abs_of_nonneg hn0.le]
   linarith only [hsmall,hθ]
 
-
 private theorem eventual_bounds (B : ℝ) :
     ∀ᶠ n : ℕ in atTop, 2*width n ≤ 1/2 ∧ B*(n:ℝ)*(2*width n)^2 ≤ 1 := by
   have hw : Tendsto width atTop (𝓝 0) :=
@@ -237,7 +233,6 @@ end
 
 /-! ## ContourRotation -/
 section
-
 
 open Complex Filter Set MeasureTheory
 open scoped Topology Interval
@@ -322,7 +317,6 @@ theorem triangle_rotation {g : ℂ → ℂ} {η : ℝ} (hη : 0 < η)
     edge_primitive hd.continuousOn hG hu' hv']
   abel
 
-
 /-- Decay of the vertical side connecting a complex endpoint to its projection
 on the real axis. -/
 theorem vertical_bound (g : ℂ → ℂ)
@@ -404,7 +398,6 @@ end
 /-! ## CentralArc -/
 section
 
-
 /-! A right-endpoint mesh estimate with an integrable derivative, for complex
 functions on a ray parametrized by its length. -/
 
@@ -485,9 +478,6 @@ theorem infinite_right_sum_error (g D : ℝ → ℂ) {h : ℝ} (hh : 0 < h)
   exact le_of_tendsto_of_tendsto'
     ((hs.hasSum.tendsto_sum_nat.const_smul h).sub hgLim).norm
     (hdLim.const_mul h) (fun n => right_sum_error g D hh.le n hg hD)
-
-
-
 
 noncomputable def logFactor (u : ℂ) : ℂ := Complex.log (1 + Complex.exp (-u))
 
@@ -575,8 +565,6 @@ theorem remainderKernel_deriv_tail {u : ℂ} (hu : 0 < u.re) (hr : 1 ≤ ‖u‖
       field_simp [hu.ne', huNorm.ne']
       nlinarith
 
-
-
 noncomputable def regularizedKernel : ℂ → ℂ :=
   dslope (fun u : ℂ => logFactor u - (Real.log 2 : ℂ) * Complex.exp (-u)) 0
 
@@ -658,13 +646,11 @@ theorem regularizedKernel_deriv_tail {u : ℂ} (hu : 0 < u.re) (hr : 1 ≤ ‖u�
   rw [(regularized_eq_eventually hu0).deriv_eq]
   exact remainderKernel_deriv_tail hu hr
 
-
 end A168243.CentralArc
 end
 
 /-! ## CentralArcMesh -/
 section
-
 
 open Set Filter MeasureTheory
 open scoped Topology Interval
@@ -789,8 +775,6 @@ theorem regularizedKernel_integrable {w : ℂ} (hwr : 0 < w.re) (hw : ‖w‖ = 
   obtain ⟨C,hC,H⟩ := regularizedKernel_mesh_integrable
   exact (H w hwr hw).1
 
-
-
 /-- Splitting off the geometric logarithm isolates a summable ray mesh. -/
 theorem logarithmic_sum_decomposition {w : ℂ} (hwr : 0 < w.re) (hw : ‖w‖ = 1)
     {h : ℝ} (hh : 0 < h) :
@@ -828,7 +812,6 @@ end
 
 /-! ## InsideDisk -/
 section
-
 
 open Finset
 open OMA.S_oeis_a168243
@@ -925,7 +908,6 @@ end
 /-! ## LambertSeries -/
 section
 
-
 open Finset Nat
 open OMA.S_oeis_a168243
 
@@ -991,7 +973,6 @@ theorem logarithm_lambert_series {z : ℂ} (hz : ‖z‖ < 1) :
       refine Finset.sum_congr rfl fun d hd => ?_
       rw [Nat.div_mul_cancel (Nat.dvd_of_mem_divisors hd)]
 
-
 /-- The logarithmic coefficient series, with ordinary natural indexing. -/
 theorem logarithm_lambert_series_succ {z : ℂ} (hz : ‖z‖ < 1) :
     (∑' j : ℕ, Complex.log (1 + z ^ (j+1)) / ((j+1:ℕ):ℂ)) =
@@ -1026,7 +1007,6 @@ end
 /-! ## Model -/
 section
 
-
 open Filter Finset
 open scoped Topology
 
@@ -1035,30 +1015,6 @@ namespace A168243
 /-- Coefficients of the generalized binomial series (1-z)^{-r}. -/
 noncomputable def binomialModel (r : ℝ) (n : ℕ) : ℝ :=
   (∏ j ∈ range n, (r + j)) / n.factorial
-
-
-/-- The scaled Taylor coefficients used below are precisely those of the real analytic model. -/
-theorem binomialModel_coeff (r : ℝ) (n : ℕ) :
-    iteratedDeriv n (fun z : ℝ => (1-z) ^ (-r)) 0 / n.factorial = binomialModel r n := by
-  have hd : ∀ k : ℕ, ∀ x : ℝ, x < 1 →
-      iteratedDeriv k (fun z : ℝ => (1-z) ^ (-r)) x =
-      (∏ j ∈ range k, (r + (j : ℝ))) * (1-x) ^ (-r - (k : ℝ)) := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      intro x hx
-      have heq : iteratedDeriv k (fun z : ℝ => (1-z) ^ (-r)) =ᶠ[𝓝 x]
-          (fun z => (∏ j ∈ range k, (r + (j : ℝ))) * (1-z) ^ (-r - (k : ℝ))) :=
-        (gt_mem_nhds hx).mono fun z hz => ih z hz
-      have hbase : HasDerivAt (fun z : ℝ => 1-z) (-1) x := by
-        simpa using (hasDerivAt_id x).const_sub 1
-      have hpow := hbase.rpow_const (p := -r-(k:ℝ)) (Or.inl (sub_pos.mpr hx).ne')
-      rw [iteratedDeriv_succ, heq.deriv_eq, (hpow.const_mul (∏ j ∈ range k, (r + (j : ℝ)))).deriv,
-        prod_range_succ, Nat.cast_succ]
-      rw [show -r - ((k : ℝ) + 1) = -r - k - 1 by ring]
-      ring
-  simpa [binomialModel] using congrArg (fun y : ℝ => y / n.factorial) (hd n 0 (by norm_num))
 
 /-- Euler's limit for Γ gives the normalized binomial-coefficient asymptotic. -/
 theorem binomialModel_limit {r : ℝ} (hr : 0 < r) :
@@ -1113,7 +1069,6 @@ end
 /-! ## LTSDevelopment.CauchyDefinitions -/
 section
 
-
 /-!
 # Cauchy arcs for the exact A168243 target
 
@@ -1128,7 +1083,6 @@ open scoped Topology Interval
 noncomputable section
 
 namespace A168243.SeriesArc
-
 
 /-- Radial multiplier in front of the binomial model. -/
 def amplitude : ℝ :=
@@ -1158,13 +1112,11 @@ def outer (n : ℕ) : ℝ :=
 
 end A168243.SeriesArc
 
-
 end
 end
 
 /-! ## AnalyticProduct -/
 section
-
 
 /-! The analytic generating function of the recurrence on the open unit disc. -/
 noncomputable section
@@ -1305,7 +1257,6 @@ end
 /-! ## CentralArcProduct -/
 section
 
-
 open Set Filter MeasureTheory
 open scoped Topology Interval
 namespace A168243.CentralArc
@@ -1326,9 +1277,6 @@ theorem rayConstant_one : rayConstant 1 = (radialLogAmplitude : ℂ) := by
   rw [mul_one, regularizedKernel_eq hx0, remainderKernel, logFactor, Complex.ofReal_div,
     Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_log (by positivity : 0 ≤ 1+Real.exp (-x)),
     Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_neg]
-
-theorem rayConstant_one_exp : Complex.exp (rayConstant 1) = (Real.exp radialLogAmplitude : ℂ) := by
-  rw [rayConstant_one, Complex.ofReal_exp]
 
 /-- Uniform relative-error expansion of the actual recurrence generating series
 at e^(-hw), with an explicit mesh error and the integral along the ray w. -/
@@ -1395,13 +1343,11 @@ theorem product_factorization_at :
   field_simp [hr.ne', ht.ne']
   nlinarith [mul_nonneg (mul_nonneg hC hr.le) (sub_nonneg.mpr hre)]
 
-
 end A168243.CentralArc
 end
 
 /-! ## KernelRotation -/
 section
-
 
 open Complex Filter Set MeasureTheory
 open scoped Topology Interval
@@ -1443,33 +1389,12 @@ theorem product_factorization_radial :
   rw [rayConstant_eq_radialLogAmplitude hwpos hwn, ← Complex.ofReal_exp] at hF
   exact hF
 
-/-- The exact model and uniform error in the usual Cauchy-circle coordinates. -/
-theorem circle_major_expansion :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (n : ℕ), 0 < n → ∀ θ : ℝ,
-      let t : ℂ := ((1/(n:ℝ):ℝ):ℂ) - (θ:ℂ)*Complex.I
-      let z := ((Real.exp (-1 / (n:ℝ))) : ℂ) * Complex.exp ((θ:ℂ)*Complex.I)
-      ∃ E : ℂ, ‖E‖ ≤ C * (n:ℝ) * ‖t‖^2 ∧
-        A168243.SeriesArc.productValue z = (Real.exp radialLogAmplitude : ℂ) *
-         (1-z) ^ (-(Real.log 2 : ℂ)) * Complex.exp E := by
-  obtain ⟨C,hC,H⟩ := product_factorization_radial
-  refine ⟨C,hC,?_⟩
-  intro n hn θ t z
-  have hr : t.re = 1/(n:ℝ) := by simp [t,Complex.mul_re]
-  have hp : 0 < t.re := hr ▸ (by positivity)
-  have hz : Complex.exp (-t) = z := by
-    dsimp [t,z]
-    rw [neg_sub,sub_eq_neg_add,Complex.exp_add,← Complex.ofReal_neg,← Complex.ofReal_exp]
-    simp only [neg_div]
-  obtain ⟨E,hE,hF⟩ := H t hp
-  exact ⟨E,by simpa [hr] using hE,hz ▸ hF⟩
-
 end A168243.CentralArc
 end
 end
 
 /-! ## LTSDevelopment.MinorArcParts -/
 section
-
 
 /-! Angular integration by parts on the two outer arcs. -/
 
@@ -1607,7 +1532,6 @@ end
 /-! ## MajorMain -/
 section
 
-
 open Filter Asymptotics A168243.ArcErrors
 open scoped Topology Interval
 
@@ -1670,7 +1594,6 @@ end
 
 /-! ## LTSDevelopment.FourierExtraction -/
 section
-
 
 /-! Fourier extraction for an absolutely convergent power series on a circle. -/
 open MeasureTheory
@@ -1786,12 +1709,10 @@ theorem normalized_fourier_coefficient_integral (c : ℕ → ℂ) (n : ℕ) (hn 
 
 end A168243Proof
 
-
 end
 
 /-! ## ModelSeries -/
 section
-
 
 namespace A168243
 theorem binomialModel_hasSum (r : ℝ) {z : ℂ} (hz : ‖z‖ < 1) :
@@ -1839,7 +1760,6 @@ end
 
 /-! ## LTSDevelopment.SeriesArcIdentity -/
 section
-
 
 /-! Cauchy extraction and subdivision on the circle of radius `exp (−1/n)`. -/
 
@@ -1935,7 +1855,6 @@ end
 /-! ## LogScale -/
 section
 
-
 open Filter
 open scoped Topology
 
@@ -1981,7 +1900,6 @@ end
 /-! ## ArcReductionTwo -/
 section
 
-
 open Asymptotics Filter A168243 A168243.ArcErrors
 open scoped Topology Interval
 noncomputable section
@@ -2020,7 +1938,6 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a168243.main := by
   exact kotesovec_log_ratio _ (mul_pos (Real.exp_pos _) (inv_pos.mpr (Real.Gamma_pos_of_pos hr)))
     (normalized_limit_of_error _ _ he hm)
 
-
 end OMA.R_oeis_a168243_R1
 
 end
@@ -2028,7 +1945,6 @@ end
 
 /-! ## DivisorGrowth -/
 section
-
 
 open Finset
 
@@ -2099,7 +2015,6 @@ end
 
 /-! ## DerivativeEnergy -/
 section
-
 
 open Finset
 open OMA.S_oeis_a168243
@@ -2188,7 +2103,6 @@ end
 /-! ## LTSDevelopment.CircleParseval -/
 section
 
-
 /-! Parseval on a centered circle, in the interval integral convention of A168243. -/
 open MeasureTheory
 open scoped ComplexConjugate Real
@@ -2263,7 +2177,6 @@ end
 /-! ## LTSDevelopment.DivisorCircleEnergy -/
 section
 
-
 /-! Unconditional mean-square estimate for the A168243 divisor series. -/
 open OMA.S_oeis_a168243
 open scoped Real
@@ -2318,7 +2231,6 @@ end
 /-! ## LTSDevelopment.AngularDerivative -/
 section
 
-
 /-! Angular differentiation gives the full divisor series with no shifted indices. -/
 open OMA.S_oeis_a168243
 
@@ -2363,7 +2275,6 @@ end
 
 /-! ## AngularMass -/
 section
-
 
 /-! Integration of finitely many power singularities on the complementary arcs. -/
 open Set Filter MeasureTheory intervalIntegral
@@ -2511,7 +2422,6 @@ end
 /-! ## LTSDevelopment.MinorArcSchwarz -/
 section
 
-
 open MeasureTheory Set Filter A168243.AngularMass
 open scoped Real Topology
 noncomputable section
@@ -2590,7 +2500,6 @@ end
 /-! ## LTSDevelopment.ExtractionRadius -/
 section
 
-
 /-! # The extraction radii and the polynomial loss from logarithmic smoothing -/
 
 open Filter Topology
@@ -2638,7 +2547,6 @@ end
 
 /-! ## FiniteCover -/
 section
-
 
 /-! A local bound at each direction of approach yields a single minor-arc L² estimate. -/
 noncomputable section
@@ -2711,7 +2619,6 @@ end
 /-! ## LTSDevelopment.DiskSmoothing -/
 section
 
-
 /-! # Smoothing the logarithm on the unit disk
 
 These inequalities uniformly bound the logarithmic factors in the generating
@@ -2720,149 +2627,11 @@ function for A168243 by functions whose Taylor coefficients decay geometrically.
 
 namespace A168243
 
-/-- Sharp norm bound after radially smoothing the zero of `1 + w` at `-1`. -/
-theorem disk_smoothing (q : ℝ) (hq : 0 ≤ q) (hq' : q ≤ 1)
-    (w : ℂ) (hw : ‖w‖ ≤ 1) :
-    ‖1 + w‖ ≤ 2 / (1 + q) * ‖1 + (q : ℂ) * w‖ := by
-  have hsq : 0 ≤ 1 - ‖w‖ ^ 2 := by nlinarith [norm_nonneg w]
-  have hre : 0 ≤ 1 - w.re := by linarith [Complex.re_le_norm w]
-  have hid : (2 * ‖1 + (q : ℂ) * w‖) ^ 2 - ((1 + q) * ‖1 + w‖) ^ 2 =
-      (1 - q) * ((1 + 3*q) * (1 - ‖w‖ ^ 2) + 2*(1 - q)*(1 - w.re)) := by
-    simp [mul_pow, Complex.sq_norm, Complex.normSq_apply, Complex.add_re,
-      Complex.add_im, Complex.mul_re, Complex.mul_im]
-    ring
-  have hpos : 0 ≤ (1 - q) * ((1 + 3*q) * (1 - ‖w‖ ^ 2) + 2*(1 - q)*(1 - w.re)) := by
-    have : 0 ≤ 1 - q := sub_nonneg.mpr hq'
-    positivity
-  have hineq : (1 + q) * ‖1 + w‖ ≤ 2 * ‖1 + (q : ℂ) * w‖ := by
-    apply le_of_sq_le_sq _ (by positivity)
-    linarith
-  have hden : 0 < 1 + q := by linarith
-  rw [div_mul_eq_mul_div, le_div_iff₀ hden]
-  linarith [hineq]
-
-/-- The additive smoothing inequality, used before truncating the Fourier series. -/
-theorem log_disk_smoothing (q : ℝ) (hq : 0 ≤ q) (hq' : q ≤ 1)
-    (w : ℂ) (hw : ‖w‖ < 1) :
-    Real.log ‖1 + w‖ ≤ Real.log (2 / (1 + q)) + Real.log ‖1 + (q : ℂ) * w‖ := by
-  have h1 : ‖1 + w‖ ≠ 0 := by
-    apply norm_ne_zero_iff.mpr
-    intro he
-    have h : w = -1 := by linear_combination he
-    simp [h] at hw
-  have h2 : ‖1 + (q : ℂ) * w‖ ≠ 0 := by
-    apply norm_ne_zero_iff.mpr
-    intro he
-    have h : (q : ℂ) * w = -1 := by linear_combination he
-    have hh : ‖(q : ℂ) * w‖ = 1 := by simp [h]
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hq] at hh
-    nlinarith [mul_nonneg (sub_nonneg.mpr hq') (norm_nonneg w)]
-  have hden : 0 < 2 / (1 + q) := by positivity
-  rw [← Real.log_mul hden.ne' h2]
-  apply Real.log_le_log (lt_of_le_of_ne (norm_nonneg _) (Ne.symm h1))
-  exact disk_smoothing q hq hq' w hw.le
-
-/-- A finite logarithmic Taylor polynomial gives a uniform upper bound after smoothing. -/
-theorem log_disk_truncation (q : ℝ) (hq : 0 ≤ q) (hq' : q < 1)
-    (n : ℕ) (w : ℂ) (hw : ‖w‖ < 1) :
-    Real.log ‖1 + w‖ ≤ Real.log (2 / (1 + q)) +
-      (Complex.logTaylor (n + 1) ((q : ℂ) * w)).re + q ^ n / (1 - q) := by
-  let z := (q : ℂ) * w
-  have hz : ‖z‖ ≤ q := by
-    dsimp [z]
-    rw [norm_mul, Complex.norm_of_nonneg hq]
-    nlinarith [mul_nonneg hq (sub_nonneg.mpr hw.le)]
-  have hzn : ‖z‖ < 1 := hz.trans_lt hq'
-  have herr := Complex.norm_log_sub_logTaylor_le n hzn
-  have hpow : ‖z‖ ^ (n+1) ≤ q ^ n := by
-    calc ‖z‖ ^ (n+1) ≤ q ^ (n+1) := by gcongr
-         _ ≤ q ^ n := by rw [pow_succ]; nlinarith [mul_nonneg (pow_nonneg hq n) (sub_nonneg.mpr hq'.le)]
-  have hi : (1 - ‖z‖)⁻¹ ≤ (1 - q)⁻¹ := inv_anti₀ (by linarith) (by linarith)
-  have hprod : ‖z‖ ^ (n+1) * (1 - ‖z‖)⁻¹ ≤ q ^ n * (1-q)⁻¹ := by
-    gcongr
-  have hquot : ‖z‖ ^ (n+1) * (1 - ‖z‖)⁻¹ / (n+1) ≤ q ^ n / (1-q) := by
-    rw [div_le_iff₀ (by positivity : 0 < (n:ℝ)+1), div_eq_mul_inv]
-    exact hprod.trans (le_mul_of_one_le_right (by positivity) (by linarith [Nat.cast_nonneg (α := ℝ) n]))
-  have hre := Complex.re_le_norm (Complex.log (1+z) - Complex.logTaylor (n+1) z)
-  rw [Complex.sub_re, Complex.log_re] at hre
-  have hs := log_disk_smoothing q hq hq'.le w hw
-  change Real.log ‖1+w‖ ≤ Real.log (2/(1+q)) + Real.log ‖1+z‖ at hs
-  linarith
-
-/-- Approximate the log modulus by a real part of a polynomial, with
-arbitrarily small positive additive error uniform on the open unit disk. -/
-theorem exists_uniform_log_majorant (ε : ℝ) (hε : 0 < ε) :
-    ∃ q : ℝ, 0 < q ∧ q < 1 ∧ ∃ n : ℕ, ∀ w : ℂ, ‖w‖ < 1 →
-      Real.log ‖1 + w‖ ≤ ε + (Complex.logTaylor (n+1) ((q : ℂ) * w)).re := by
-  let q := Real.exp (-(ε/2))
-  have hq : 0 < q := Real.exp_pos _
-  have hq' : q < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-  have hr : 2 / (1+q) ≤ q⁻¹ := by
-    rw [div_le_iff₀ (by positivity)]
-    apply (mul_le_mul_iff_right₀ hq).mp
-    field_simp
-    linarith
-  have hl := Real.log_le_log (by positivity : 0 < 2/(1+q)) hr
-  rw [Real.log_inv, show Real.log q = -(ε/2) from Real.log_exp _] at hl
-  have ht := tendsto_pow_atTop_nhds_zero_of_lt_one hq.le hq'
-  obtain ⟨n, hn⟩ := (ht.eventually_lt_const (by nlinarith [mul_pos hε (sub_pos.mpr hq')] :
-      0 < ε / 2 * (1-q))).exists
-  have hb : q ^ n / (1-q) ≤ ε / 2 := (div_le_iff₀ (sub_pos.mpr hq')).mpr (le_of_lt hn)
-  refine ⟨q, hq, hq', n, ?_⟩
-  intro w hw
-  linarith [log_disk_truncation q hq.le hq' n w hw]
-
-/-- The local exponent at an order-`m` root sums exactly over those Taylor
-coefficients whose indices are multiples of `m`. The expression is negative
-for even orders and is `log (1 + q^m) / m` for odd orders. -/
-theorem hasSum_root_exponent (q : ℝ) (hq : 0 ≤ q) (hq' : q < 1)
-    (m : ℕ) (hm : 0 < m) :
-    HasSum (fun j : ℕ => (-1 : ℝ) ^ (m*j+1) * q ^ (m*j) / (m*j : ℕ))
-      (Real.log (1 - (-q)^m) / m) := by
-  let x := (-q)^m
-  have hx : |x| < 1 := by
-    dsimp [x]
-    rw [abs_pow, abs_neg, abs_of_nonneg hq]
-    exact pow_lt_one₀ hq hq' hm.ne'
-  have hposs : 0 < 1 - x := by linarith [le_abs_self x]
-  have hseries : HasSum (fun j : ℕ => x^j / (j:ℝ)) (-Real.log (1-x)) := by
-    apply Complex.hasSum_ofReal.mp
-    have hc := Complex.hasSum_taylorSeries_neg_log (z := (x:ℂ)) (by simpa using hx)
-    simpa [Complex.ofReal_log hposs.le] using hc
-  have h := hseries.neg.div_const (m:ℝ)
-  simp only [neg_neg] at h
-  apply h.congr_fun
-  intro j
-  push_cast
-  dsimp [x]
-  rw [show -q = (-1)*q by ring]
-  simp only [pow_succ, pow_mul, mul_pow, div_eq_mul_inv, mul_inv_rev]
-  ring
-
-/-- All nontrivial roots have exponent at most `log 2 / 3`, uniformly in
-the smoothing parameter. The parity distinction is essential at order two. -/
-theorem root_exponent_le (q : ℝ) (hq : 0 ≤ q) (hq' : q < 1) (m : ℕ) (hm : 2 ≤ m) :
-    Real.log (1 - (-q)^m) / m ≤ Real.log 2 / 3 := by
-  have hmpos : 0 < (m:ℝ) := by exact_mod_cast (show 0 < m by omega)
-  have hpql := pow_lt_one₀ hq hq' (show m ≠ 0 by omega)
-  have hpqn := pow_nonneg hq m
-  have hl : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  rcases Nat.even_or_odd m with he | ho
-  · rw [he.neg_pow]
-    have hh : Real.log (1 - q^m) ≤ 0 := Real.log_nonpos (by linarith) (by linarith)
-    exact (div_nonpos_of_nonpos_of_nonneg hh hmpos.le).trans (by positivity)
-  · rw [ho.neg_pow, sub_neg_eq_add]
-    have hh : Real.log (1 + q^m) ≤ Real.log 2 := Real.log_le_log (by positivity) (by linarith)
-    have hm3 : 3 ≤ m := by obtain ⟨k, hk⟩ := ho; omega
-    exact (div_le_div_of_nonneg_right hh hmpos.le).trans
-      (div_le_div_of_nonneg_left hl (by norm_num) (by exact_mod_cast hm3))
-
 end A168243
 end
 
 /-! ## LTSDevelopment.WeightedSmoothing -/
 section
-
 
 /-! # A finite set of majorants for the logarithm of the A168243 product -/
 
@@ -2967,7 +2736,6 @@ end
 /-! ## LTSDevelopment.TruncatedExponents -/
 section
 
-
 /-! # Exponents of the finite product at roots of unity -/
 
 namespace A168243
@@ -3034,7 +2802,6 @@ end
 
 /-! ## LTSDevelopment.ProductMajorant -/
 section
-
 
 /-! # Bounding the A168243 Euler product by finitely many poles -/
 
@@ -3131,32 +2898,12 @@ theorem finite_pole_majorant (ε : ℝ) (hε : 0 < ε) :
     Complex.norm_exp, Real.log_exp]
   exact hpoint
 
-/-- A pole majorant for the analytic function whose Taylor coefficients are the
-OEIS recurrence. Both the primary and all secondary exponents are controlled
-for the same finite polynomial and the same smoothing radius. -/
-theorem productValue_finite_pole_majorant (ε : ℝ) (hε : 0 < ε) :
-    ∃ q : ℝ, 0 ≤ q ∧ q < 1 ∧ ∃ n : ℕ,
-      (∑ l ∈ Finset.range n, smoothingCoeff q (l+1)) ≤ Real.log 2 + ε/2 ∧
-      (∀ m : ℕ, 2 ≤ m → ∀ k : ℕ,
-        (∑ j ∈ Finset.range k, smoothingCoeff q (m*(j+1))) ≤ 1/3) ∧
-      ∀ z : ℂ, ‖z‖ < 1 → Real.log ‖SeriesArc.productValue z‖ ≤
-        ε * (-Real.log (1-‖z‖)) +
-        ∑ l ∈ Finset.range n, smoothingCoeff q (l+1) * (-Real.log ‖1-z^(l+1)‖) := by
-  obtain ⟨q,hq,hq',n,ht,h⟩ := finite_pole_majorant ε hε
-  refine ⟨q,hq,hq',n,(primary_truncated_exponent_le q hq hq' n).trans (by linarith),
-    (fun m hm k => secondary_truncated_exponent_le q hq hq'.le m hm k), ?_⟩
-  intro z hz
-  rw [SeriesArc.productValue_eq_tprod hz]
-  exact h z hz
-
 end A168243
-
 
 end
 
 /-! ## CircleGeometry -/
 section
-
 
 open Filter
 open scoped Topology
@@ -3188,19 +2935,11 @@ theorem root_gap_limit {ζ : ℂ} (hζ : ‖ζ‖ = 1) {m : ℕ} (hroot : ζ^m =
   simpa [slope_def_field, norm_div, norm_mul, norm_pow, hζ, hroot, norm_sub_rev (1:ℂ),
     Complex.norm_natCast] using h
 
-/-- Every other factor stays uniformly away from zero near a nonroot. -/
-theorem nonroot_gap {ζ : ℂ} {m : ℕ} (h : ζ^m ≠ 1) :
-    ∀ᶠ z in 𝓝 ζ, ‖1-ζ^m‖/2 < ‖1-z^m‖ := by
-  have hpos := norm_pos_iff.mpr (sub_ne_zero.mpr (Ne.symm h))
-  have hc : Continuous (fun z : ℂ => ‖1-z^m‖) := by fun_prop
-  exact hc.continuousAt.tendsto (lt_mem_nhds (by linarith))
-
 end A168243
 end
 
 /-! ## LTSDevelopment.LocalPotential -/
 section
-
 
 /-! # Local singularities of a finite logarithmic potential -/
 
@@ -3342,7 +3081,6 @@ end
 /-! ## LTSDevelopment.AngularPotential -/
 section
 
-
 /-! # Local angular bounds for the coefficient-generating function -/
 
 open Filter Topology
@@ -3431,7 +3169,6 @@ end
 /-! ## ProductMinorL2 -/
 section
 
-
 /-! The Euler product has uniformly controlled L² mass off a shrinking arc. -/
 open Filter Topology Set
 
@@ -3468,7 +3205,6 @@ end
 /-! ## LTSDevelopment.IndexedMinorMass -/
 section
 
-
 /-! # Product mass on the minor arcs of the Cauchy extraction circle -/
 
 open Filter Topology
@@ -3499,7 +3235,6 @@ end
 
 /-! ## LTSDevelopment.ProductDerivativeGrowth -/
 section
-
 
 open Filter A168243.AngularMass A168243.ArcErrors
 open scoped Real Topology
@@ -3544,7 +3279,6 @@ end
 
 /-! ## ModelArc -/
 section
-
 
 noncomputable section
 open MeasureTheory Filter
@@ -3675,7 +3409,6 @@ end
 /-! ## LTSDevelopment.MinorMagnitude -/
 section
 
-
 /-! Bounds for each of the two terms in the Cauchy integration by parts. -/
 noncomputable section
 open MeasureTheory A168243.ArcErrors
@@ -3762,7 +3495,6 @@ end
 /-! ## LTSDevelopment.OuterEstimate -/
 section
 
-
 /-! Comparing the endpoint and differentiated outer-arc terms on their
 respective power scales. -/
 
@@ -3838,7 +3570,6 @@ end
 
 /-! ## Main -/
 section
-
 
 /-- Kotešovec's logarithmic asymptotic for the coefficients in OEIS A168243. -/
 theorem OMA.solution : type_of% @OMA.S_oeis_a168243.main :=

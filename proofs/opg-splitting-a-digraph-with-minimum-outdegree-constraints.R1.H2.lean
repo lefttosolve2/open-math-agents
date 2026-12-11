@@ -1,4 +1,3 @@
--- Credit: @MBimrose
 import OMAReductions.R_opg_splitting_a_digraph_with_minimum_outdegree_constraints_R1
 import Mathlib
 
@@ -22,7 +21,6 @@ The engine in `namespace OAI.GeneralizedStarHeight.FiniteAvoidance` below (weigh
 `mass`, the cylinder sets `avoids`, and `local_lemma`) is copied verbatim from
 `proofs/wp-generalized-star-height-problem.lean` (lefttosolve main, Apache-2.0, itself OpenAI's
 `OAI.Computability.StarHeight`, https://github.com/openai/math): only the weighted form of the
-local lemma is reused, no statement of that problem.  Credits: @perturbedmuffin (reduction
 `opg-splitting-a-digraph-with-minimum-outdegree-constraints.R1`), and the local lemma engine as
 credited above; the probabilistic instantiation below is new.
 -/
@@ -208,52 +206,11 @@ noncomputable def probability (E : Set Ω) : ℝ :=
 @[simp] lemma probability_univ [Nonempty Ω] :
     probability (Set.univ : Set Ω) = 1 := by
   simp [probability, ne_of_gt Fintype.card_pos]
-lemma probability_compl [Nonempty Ω] (E : Set Ω) :
-    probability Eᶜ = 1 - probability E := by
-  have hd := mass_diff (fun _ : Ω => (1 : ℝ)) Set.univ E
-  simp only [← Set.compl_eq_univ_sdiff, Set.inter_univ, mass_one_univ] at hd
-  unfold probability
-  rw [hd, sub_div, div_self (by exact_mod_cast ne_of_gt Fintype.card_pos)]
-lemma probability_eq_of_equiv (E F : Set Ω) (e : E ≃ F) :
-    probability E = probability F := by
-  unfold probability
-  rw [mass_one_eq_card, mass_one_eq_card, Nat.card_congr e]
-lemma probability_inter_of_independent [Nonempty Ω] (E F : Set Ω)
-    (hind : mass (fun _ : Ω => (1 : ℝ)) (E ∩ F) *
-        mass (fun _ : Ω => (1 : ℝ)) Set.univ =
-      mass (fun _ : Ω => (1 : ℝ)) E * mass (fun _ : Ω => (1 : ℝ)) F) :
-    probability (E ∩ F) = probability E * probability F := by
-  have hp : (Fintype.card Ω : ℝ) ≠ 0 := by
-    exact_mod_cast ne_of_gt Fintype.card_pos
-  simp only [mass_one_univ] at hind
-  unfold probability
-  field_simp
-  exact hind
 lemma nonempty_of_mass_pos {w : Ω → ℝ} {E : Set Ω} (h : 0 < mass w E) :
     E.Nonempty := by
   by_contra hn
   have he := Set.not_nonempty_iff_eq_empty.mp hn
   simp [he] at h
-lemma local_parameter (D : ℕ) (p : ℝ)
-    (hp : 4 * ((D : ℝ) + 1) * p ≤ 1) :
-    ∃ s : ℝ, 0 < s ∧ s < 1 ∧ p ≤ s * (1 - s) ^ D := by
-  let s : ℝ := (2 * ((D : ℝ) + 1))⁻¹
-  have hD : (0 : ℝ) ≤ D := Nat.cast_nonneg D
-  have hden : 0 < 2 * ((D : ℝ) + 1) := by positivity
-  have hs0 : 0 < s := inv_pos.mpr hden
-  have heq : s * (2 * ((D : ℝ) + 1)) = 1 := inv_mul_cancel₀ hden.ne'
-  have hsD : 0 ≤ s * D := mul_nonneg hs0.le hD
-  have hshalf : s ≤ 1 / 2 := by nlinarith
-  have hs1 : s < 1 := by linarith
-  have hbern : 1 - (D : ℝ) * s ≤ (1 - s) ^ D := by
-    simpa only [sub_eq_add_neg, mul_neg] using
-      (one_add_mul_le_pow (a := -s) (by linarith) D)
-  have hhalf : (1 : ℝ) / 2 ≤ (1 - s) ^ D := by nlinarith
-  have hp' : p ≤ s / 2 := by
-    apply (mul_le_mul_iff_right₀ (show 0 < 4 * ((D : ℝ) + 1) by positivity)).mp
-    nlinarith [heq]
-  refine ⟨s, hs0, hs1, hp'.trans ?_⟩
-  nlinarith
 end FiniteAvoidance
 end GeneralizedStarHeight
 end OAI
@@ -393,7 +350,6 @@ lemma budget (r M : ℕ) (h : 6 * (r + 1) * (r * M + 1) ≤ 2 ^ r) :
     exact_mod_cast h
   push_cast
   nlinarith
-
 
 /-! ## 2b. Independence: swapping the `U`-parts of two subsets -/
 

@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a402459_R1_H2_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 65536 in
+section
 
 /-! The divisor-window and Lucas verifiers are adapted from the accepted proof for lengths
 1 through 128. This file supplies separate factorizations, primality certificates and
@@ -183,7 +187,6 @@ lemma certify (p a : ℕ) (fs : List ℕ) (hfs : ∀ q ∈ fs, q.Prime)
 
 end OMA.TernaryRepunitExtension
 
-
 namespace OMA.TernaryRepunitExtension
 
 abbrev Certificate := ℕ × ℕ × List ℕ
@@ -233,10 +236,7 @@ lemma block_point {P : ℕ → Prop} [DecidablePred P] {size : ℕ} (hs : 0 < si
 
 end OMA.TernaryRepunitExtension
 
-
 namespace OMA.TernaryRepunitExtension
-
-
 
 def certificates : Array Certificate := #[
 (2, 0, []),
@@ -842,156 +842,80 @@ def certificates : Array Certificate := #[
 (46509804063632583432467217805311362636553293639540930405531, 2, [0, 2, 34, 440, 594]),
 (605199588591144003100881306574406851660288427740394885828171, 2, [0, 2, 15, 31, 159, 515, 591])]
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_0 : blockCheck (certificateValid certificates) 16 0 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_1 : blockCheck (certificateValid certificates) 16 1 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_2 : blockCheck (certificateValid certificates) 16 2 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_3 : blockCheck (certificateValid certificates) 16 3 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_4 : blockCheck (certificateValid certificates) 16 4 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_5 : blockCheck (certificateValid certificates) 16 5 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_6 : blockCheck (certificateValid certificates) 16 6 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_7 : blockCheck (certificateValid certificates) 16 7 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_8 : blockCheck (certificateValid certificates) 16 8 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_9 : blockCheck (certificateValid certificates) 16 9 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_10 : blockCheck (certificateValid certificates) 16 10 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_11 : blockCheck (certificateValid certificates) 16 11 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_12 : blockCheck (certificateValid certificates) 16 12 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_13 : blockCheck (certificateValid certificates) 16 13 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_14 : blockCheck (certificateValid certificates) 16 14 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_15 : blockCheck (certificateValid certificates) 16 15 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_16 : blockCheck (certificateValid certificates) 16 16 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_17 : blockCheck (certificateValid certificates) 16 17 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_18 : blockCheck (certificateValid certificates) 16 18 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_19 : blockCheck (certificateValid certificates) 16 19 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_20 : blockCheck (certificateValid certificates) 16 20 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_21 : blockCheck (certificateValid certificates) 16 21 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_22 : blockCheck (certificateValid certificates) 16 22 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_23 : blockCheck (certificateValid certificates) 16 23 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_24 : blockCheck (certificateValid certificates) 16 24 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_25 : blockCheck (certificateValid certificates) 16 25 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_26 : blockCheck (certificateValid certificates) 16 26 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_27 : blockCheck (certificateValid certificates) 16 27 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_28 : blockCheck (certificateValid certificates) 16 28 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_29 : blockCheck (certificateValid certificates) 16 29 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_30 : blockCheck (certificateValid certificates) 16 30 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_31 : blockCheck (certificateValid certificates) 16 31 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_32 : blockCheck (certificateValid certificates) 16 32 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_33 : blockCheck (certificateValid certificates) 16 33 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_34 : blockCheck (certificateValid certificates) 16 34 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_35 : blockCheck (certificateValid certificates) 16 35 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_36 : blockCheck (certificateValid certificates) 16 36 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma certBlock_37 : blockCheck (certificateValid certificates) 16 37 = true := by decide +kernel
 
 private lemma certBlock (b : ℕ) (hi : b < 38) : blockCheck (certificateValid certificates) 16 b = true := by
@@ -1040,7 +964,6 @@ private lemma allCertificates (i : ℕ) (hi : i < certificates.size) :
   have hsize : certificates.size = 602 := by decide +kernel
   rw [hsize] at hi
   exact block_point (by decide : 0 < 16) i (certBlock _ (by omega))
-
 
 -- The row at index i describes the scaled repunit for length 129 + i.
 def table : Array (List (ℕ × ℕ)) := #[
@@ -1091,42 +1014,22 @@ def rowValid (L : ℕ) : Prop :=
 
 instance (L : ℕ) : Decidable (rowValid L) := by unfold rowValid; infer_instance
 
-
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_32 : blockCheck rowValid 4 32 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_33 : blockCheck rowValid 4 33 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_34 : blockCheck rowValid 4 34 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_35 : blockCheck rowValid 4 35 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_36 : blockCheck rowValid 4 36 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_37 : blockCheck rowValid 4 37 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_38 : blockCheck rowValid 4 38 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_39 : blockCheck rowValid 4 39 = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private lemma lengthBlock_40 : blockCheck rowValid 4 40 = true := by decide +kernel
 
 private lemma lengthBlock (b : ℕ) (hlo : 32 ≤ b) (hhi : b ≤ 40) :
@@ -1142,8 +1045,6 @@ private lemma lengthBlock (b : ℕ) (hlo : 32 ≤ b) (hhi : b ≤ 40) :
   · exact lengthBlock_39
   · exact lengthBlock_40
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 2000000 in
 lemma finiteRows (L : ℕ) (hpos : 128 < L) (hmax : L ≤ 160) :
     ∃ ps : List (ℕ × ℕ), (∀ pe ∈ ps, pe.1.Prime) ∧
       scale L * scale L * primePowerProduct ps = (3 ^ L - 1) / 2 ∧
@@ -1157,8 +1058,6 @@ lemma finiteRows (L : ℕ) (hpos : 128 < L) (hmax : L ≤ 160) :
   obtain ⟨entry, he, rfl⟩ := List.mem_map.mp hpe
   change (primeAt certificates entry.1).Prime
   exact prime_of_certificates (table := certificates) allCertificates entry.1 (hrefs entry he)
-
-
 
 end OMA.TernaryRepunitExtension
 

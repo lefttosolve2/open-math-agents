@@ -29,14 +29,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_312885.main := by
       simp only [rim, hderiv, hfa]; field_simp
     refine ⟨e1, e2, ?_⟩
     rw [e1, e2]; ring
-  · refine ⟨R * Real.log 2, by positivity, ?_, ?_⟩
-    · have : Real.cosh (R * Real.log 2 / R) = 5 / 4 := by
+  · refine ⟨R * Real.log 2, by positivity, ?_, ?_⟩ <;> (
+      have : Real.cosh (R * Real.log 2 / R) = 5 / 4 := by
         rw [mul_div_cancel_left₀ _ hR.ne', Real.cosh_eq, Real.exp_log (by norm_num), Real.exp_neg,
           Real.exp_log (by norm_num)]
         norm_num
-      rw [this]; ring
-    · have : Real.cosh (R * Real.log 2 / R) = 5 / 4 := by
-        rw [mul_div_cancel_left₀ _ hR.ne', Real.cosh_eq, Real.exp_log (by norm_num), Real.exp_neg,
-          Real.exp_log (by norm_num)]
-        norm_num
-      rw [this]; ring
+      rw [this]; ring)
