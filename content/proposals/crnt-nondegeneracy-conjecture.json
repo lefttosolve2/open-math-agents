@@ -1,0 +1,21 @@
+{
+  "id": "crnt-nondegeneracy-conjecture",
+  "title": "Nondegeneracy Conjecture for mass-action reaction networks",
+  "statement": "Notation. A *reaction network* has species $1,\\dots,n$ and finitely many reactions $y \\to y'$, where the complexes $y \\neq y'$ lie in $\\mathbb{Z}_{\\ge 0}^n$. With rate constants $k_{y \\to y'} > 0$, the *mass-action system* is $\\dot x = \\sum_{y \\to y'} k_{y \\to y'}\\, x^{y}\\,(y' - y)$ on $\\mathbb{R}^n_{\\ge 0}$, where $x^y = \\prod_i x_i^{y_i}$. The *stoichiometric subspace* is $S = \\operatorname{span}\\{y' - y\\}$, and the *stoichiometric compatibility class* of $x_0$ is $(x_0 + S) \\cap \\mathbb{R}^n_{\\ge 0}$; solutions stay in their class. A positive steady state $c$ is *nondegenerate* if the Jacobian of the vector field at $c$ is injective on $S$. A network is *multistationary* if for some rate constants some compatibility class contains two distinct positive steady states, and *nondegenerately multistationary* if both can be taken nondegenerate. **Conjecture.** If there is $M$ such that, for all positive rate constants, every compatibility class contains at most $M$ positive steady states, then for all positive rate constants $k$ and every class $P$ there are positive rate constants $k'$ and a class $P'$ such that $P'$ contains at least as many nondegenerate positive steady states for $k'$ as $P$ contains positive steady states for $k$. That is, $\\mathrm{cap}_{pos} < \\infty$ implies $\\mathrm{cap}_{pos} = \\mathrm{cap}_{nondeg}$.",
+  "why_open": "Conjecture 2.3 of Joshi and Shiu (2017). Known for networks with at most two species and two (possibly reversible) reactions, and for one-dimensional stoichiometric subspace. Feliu, Henriksson and Pascual-Escudero (preprint, 2024) prove the case of two steady states for nondegenerate networks; the general conjecture is open. A Lean 4 statement (Mathlib, statement only, not yet checked by an expert) is in `Crn/Problems/NondegeneracyConjecture.lean` of github.com/elie-baaklini/crnt-open-problems.",
+  "references": [
+    "https://arxiv.org/abs/1603.06441",
+    "https://arxiv.org/abs/2412.17798",
+    "https://github.com/elie-baaklini/crnt-open-problems/blob/main/Crn/Problems/NondegeneracyConjecture.lean"
+  ],
+  "fields": [
+    "Dynamical Systems",
+    "Algebraic Geometry"
+  ],
+  "authors": [
+    "Badal Joshi",
+    "Anne Shiu"
+  ],
+  "year": 2017,
+  "proposer": "elie-baaklini"
+}
