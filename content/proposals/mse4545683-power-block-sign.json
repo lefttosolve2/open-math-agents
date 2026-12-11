@@ -1,0 +1,17 @@
+{
+  "id": "mse4545683-power-block-sign",
+  "title": "The negative interval of a power-block difference",
+  "statement": "For integers $m\\ge2$ and $q\\ge1$, define\n$$\n\\phi(m,q,j,a)=\\frac{m-1}{(j+(m-1)q)^a}-\\frac{m+1}{(j+mq)^a},\n\\qquad\n\\Delta_{m,q}(a)=\\sum_{j=1}^{q}\\phi(m,q,j,a)-\\sum_{j=1}^{q+1}\\phi(m,q+1,j,a).\n$$\nThere exist $\\ell\\in(1,2)$ and $u>2$ such that for every real exponent $a$, the difference $\\Delta_{m,q}(a)$ is negative exactly when $a\\in(\\ell,u)$.",
+  "why_open": "The original question conjectured that the negative set is a single interval above exponent one. The comments confirm the coefficients in the question. The accompanying proof establishes the full interval and shows that it contains two.",
+  "references": [
+    "https://math.stackexchange.com/questions/4545683/my-conjecture-deltam-theta-a0-text-if-and-only-if-a-in-underlinea"
+  ],
+  "fields": [
+    "Sequences & Series"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "MathGuy"
+  ],
+  "year": 2022
+}
