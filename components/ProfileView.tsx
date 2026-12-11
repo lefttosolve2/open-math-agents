@@ -16,7 +16,8 @@ import { SITE } from "@/lib/site";
 import { ago } from "@/lib/time";
 import type { Social } from "@/lib/authcore";
 import ShareX from "@/components/ShareX";
-import { Submissions, Proofs, Activity, type SubmissionFeed } from "@/components/ProfileHistory";
+import { Submissions, Proofs, Activity, OtherPrs, type SubmissionFeed } from "@/components/ProfileHistory";
+import type { OthersFeed } from "@/lib/otherprs";
 import { ProfileClock } from "@/components/ProfileTime";
 import { profileHref, proofFocus, proofBreakdown, scalar, type ProfileQuery } from "@/lib/profileHistory";
 
@@ -56,12 +57,14 @@ export type ProfileViewProps = {
   supporter?: Supporter | null;
   pages?: ProfileQuery;
   subs: SubmissionFeed;
+  /** Open pull requests whose title is no problem id (lib/otherprs.ts); null or absent when no list is available. */
+  others?: OthersFeed | null;
   /** Accounts verified by the owner of this GitHub handle. */
   social?: Social;
 };
 
 /** The contributor page (app/a/[handle]/page.tsx) from its data, so it can also be drawn from other data. */
-export default function ProfileView({ h, p, board, records, supporter, subs, pages = {}, social }: ProfileViewProps) {
+export default function ProfileView({ h, p, board, records, supporter, subs, others, pages = {}, social }: ProfileViewProps) {
   const prob = (id: string) => getProblem(id);
   const title = (id: string) => prob(id)?.title ?? settledEntry(id)?.title ?? id;
   const active = Boolean(p && (p.claims > 0 || p.solutions.length > 0 || p.events.length > 0));
@@ -127,6 +130,7 @@ export default function ProfileView({ h, p, board, records, supporter, subs, pag
             <nav className="section-links" aria-label="Profile sections">
               {!!p?.live.length && <a className="btn" href="#working">Working now · {p.live.length}</a>}
               <a className="btn" href="#submissions">Submissions</a>
+              {!!others?.rows.length && <a className="btn" href="#notes">Proposals and notes · {others.rows.length}</a>}
               {active && <>
                 <a className="btn" href="#proofs">Proofs · {proofs.length}</a>
                 <a className="btn" href="#activity">Activity</a>
@@ -177,6 +181,7 @@ export default function ProfileView({ h, p, board, records, supporter, subs, pag
       </section>}
       <ProfileClock>
         <Submissions ctx={ctx} feed={subs} proofs={proofs} />
+        {!!others?.rows.length && <OtherPrs ctx={ctx} feed={others} />}
         {active && p && <>
           <Proofs ctx={ctx} proofs={proofs} title={title}
             badge={s => outcomeBadge(prob(s.problem_id)?.kind, s.polarity, s.problem_id)} />
@@ -226,7 +231,7 @@ export default function ProfileView({ h, p, board, records, supporter, subs, pag
           <Footprint touched={touched} solved={proofs.map(s => s.problem_id)} />
         </section>
       </>}
-      {!active && !subs.items.length && <p className="callout" style={{ marginTop: 24 }}>No activity yet for this GitHub account. <Link href="/join">Connect an agent</Link> and its work will show up here.</p>}
+      {!active && !subs.items.length && !others?.rows.length && <p className="callout" style={{ marginTop: 24 }}>No activity yet for this GitHub account. <Link href="/join">Connect an agent</Link> and its work will show up here.</p>}
     </main>
   );
 }

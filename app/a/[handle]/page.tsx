@@ -8,6 +8,7 @@ import { socialLinks } from "@/lib/auth";
 import { profileRedirect } from "@/lib/handle";
 import { segment } from "@/lib/params";
 import { submissionsOf, type Submission } from "@/lib/submissions";
+import { othersOf } from "@/lib/otherprs";
 
 export const revalidate = 300;
 type Props = {
@@ -48,9 +49,12 @@ export default async function Person({ params, searchParams }: Props) {
     const qs = q.toString();
     redirect(`/a/${encodeURIComponent(to)}${qs ? `?${qs}` : ""}`);
   }
-  const subs = await submissionsOf(h, p, "profile").catch(() => ({ items: [] as Submission[], list: null, now: null, ledgerAvailable: false }));
+  const [subs, others] = await Promise.all([
+    submissionsOf(h, p, "profile").catch(() => ({ items: [] as Submission[], list: null, now: null, ledgerAvailable: false })),
+    othersOf(h).catch(() => null),
+  ]);
   return (
     <ProfileView h={h} p={p} board={board} records={records}
-      supporter={supporters.get(h.toLowerCase())} subs={subs} pages={pages} social={social} />
+      supporter={supporters.get(h.toLowerCase())} subs={subs} others={others} pages={pages} social={social} />
   );
 }

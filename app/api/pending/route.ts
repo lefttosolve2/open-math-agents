@@ -6,6 +6,8 @@ import { PRS_KEY, getPrList, openRejections, submissionsOf, submissionMeaning, t
 import { getProfile } from "@/lib/db";
 import { HANDLE_RE } from "@/lib/params";
 import { openPrNumbers } from "@/lib/submitcore";
+import { normalizeOthers, othersRows } from "@/lib/otherprs-core";
+import { OTHERS_KEY } from "@/lib/otherprs";
 import { NextResponse } from "next/server";
 
 const ID_RE = /^[A-Za-z0-9_.'-]{1,200}$/;
@@ -49,10 +51,13 @@ function recoveredReasons(kv: PendingKv): Response {
  * those problems out (lib/pendingprs.ts). `prs` lists every open pull request with its author and the state the merger
  * knows (check running, waiting for its verdict, rejected with the reason, labelled for review), and `queue` the checks
  * running and waiting in GitHub's queue: the submission status of each contributor (lib/submissions.ts).
+ * `others` (optional, [{ pr, title, by, since }]): the open pull requests whose title is no problem id (proposals,
+ * research notes, [batch] pull requests), for the "Proposals and notes" section of /a/<handle> (lib/otherprs.ts).
+ * Without it they come from the `prs` rows the problem-id filter leaves out, so an older merger's post still fills it.
  * Only a request proved by the workflow's GitHub OIDC token is accepted.
  */
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown }; listedFrom?: unknown } | null;
+  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; others?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown }; listedFrom?: unknown } | null;
   if (!b || typeof b.oidc !== "string" || (b.recoverReasons !== true && !Array.isArray(b.items))) return json({ error: "bad_request" }, 400);
   if (!(await verifyWorkflowToken(b.oidc))) return json({ error: "unauthorized" }, 401);
   const kv = pendingKv();
@@ -71,6 +76,7 @@ export async function POST(req: Request) {
   // kept two hours: if the merger stops posting, the list fades out instead of blocking problems forever
   await writeSnapshot(kv, PENDING_KEY, "items", { at }, items);
   let prs = 0;
+  let listed = new Set<number>();
   if (Array.isArray(b.prs)) {
     const list: PublishedPr[] = b.prs
       .map((x) => x as { pr?: unknown; id?: unknown; by?: unknown; since?: unknown; st?: unknown; reason?: unknown; reasonHead?: unknown; f?: unknown; kind?: unknown })
@@ -95,8 +101,21 @@ export async function POST(req: Request) {
     const open = openPrNumbers(b.prs);
     await writeSnapshot(kv, PRS_KEY, "prs", { at, queue, open, ...(listedFrom ? { listedFrom } : {}) }, list);
     prs = list.length;
+    listed = new Set(list.map((p) => p.pr));
   }
-  return json({ ok: true, items: items.length, prs });
+  // Display only, after the lists above: a failure here never fails the post (the merger would retry it all).
+  let others: number | null | undefined;
+  const rows = othersRows(b.others, b.prs);
+  if (rows) {
+    try {
+      const list = normalizeOthers(rows, listed, (by) => HANDLE_RE.test(by.replace(/\[bot\]$/, "")));
+      await writeSnapshot(kv, OTHERS_KEY, "others", { at }, list);
+      others = list.length;
+    } catch {
+      others = null;
+    }
+  }
+  return json({ ok: true, items: items.length, prs, ...(others !== undefined ? { others } : {}) });
 }
 
 /** GET ?handle=<GitHub handle>: where each recent submission of that person stands (also on /a/<handle>). */

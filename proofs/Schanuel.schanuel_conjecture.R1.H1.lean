@@ -1,80 +1,86 @@
 import OMAReductions.R_Schanuel_schanuel_conjecture_R1
 
+-- Step Schanuel.schanuel_conjecture.R1.H1: hypothesis H1 of reduction Schanuel.schanuel_conjecture.R1
+-- Credit: @ryanchard
+
 open IntermediateField
+open scoped Real Complex
+
+/-- A positive integer dilation making a finite tuple of distinct nonzero complex numbers
+1-separated. -/
+lemma schH1_dilate (n : ℕ) (z : Fin n → ℂ) (h0 : ∀ i, z i ≠ 0) (hinj : Function.Injective z) :
+    ∃ m : ℕ, 0 < m ∧ (∀ i, 1 ≤ (m : ℝ) * ‖z i‖) ∧
+      (∀ i j, i ≠ j → 1 ≤ (m : ℝ) * ‖z i - z j‖) := by
+  set c : ℝ := (∑ i, 1 / ‖z i‖) + ∑ i, ∑ j, (if i = j then 0 else 1 / ‖z i - z j‖) with hc
+  have hA : ∀ i, 1 / ‖z i‖ ≤ ∑ i, 1 / ‖z i‖ := fun i =>
+    Finset.single_le_sum (f := fun i => 1 / ‖z i‖) (fun _ _ => by positivity) (Finset.mem_univ i)
+  have hB0 : 0 ≤ ∑ i, 1 / ‖z i‖ := Finset.sum_nonneg (fun _ _ => by positivity)
+  have hterm : ∀ i j, 0 ≤ (if i = j then (0 : ℝ) else 1 / ‖z i - z j‖) := by
+    intro i j
+    split_ifs <;> positivity
+  have hC0 : 0 ≤ ∑ i, ∑ j, (if i = j then (0 : ℝ) else 1 / ‖z i - z j‖) :=
+    Finset.sum_nonneg (fun i _ => Finset.sum_nonneg (fun j _ => hterm i j))
+  have hD : ∀ i j, (if i = j then (0 : ℝ) else 1 / ‖z i - z j‖) ≤
+      ∑ i, ∑ j, (if i = j then (0 : ℝ) else 1 / ‖z i - z j‖) := by
+    intro i j
+    refine le_trans ?_ (Finset.single_le_sum
+      (f := fun i => ∑ j, (if i = j then (0 : ℝ) else 1 / ‖z i - z j‖))
+      (fun i _ => Finset.sum_nonneg (fun j _ => hterm i j)) (Finset.mem_univ i))
+    exact Finset.single_le_sum (f := fun j => (if i = j then (0 : ℝ) else 1 / ‖z i - z j‖))
+      (fun j _ => hterm i j) (Finset.mem_univ j)
+  have hcm : c ≤ ((⌈c⌉₊ + 1 : ℕ) : ℝ) := by
+    push_cast
+    linarith [Nat.le_ceil c]
+  have key : ∀ x : ℝ, 0 < x → 1 / x ≤ c → 1 ≤ ((⌈c⌉₊ + 1 : ℕ) : ℝ) * x := by
+    intro x hx hle
+    have h1 : 1 / x ≤ ((⌈c⌉₊ + 1 : ℕ) : ℝ) := le_trans hle hcm
+    rw [div_le_iff₀ hx] at h1
+    exact h1
+  refine ⟨⌈c⌉₊ + 1, Nat.succ_pos _, ?_, ?_⟩
+  · intro i
+    exact key _ (norm_pos_iff.mpr (h0 i)) (by linarith [hA i])
+  · intro i j hij
+    have hne : z i - z j ≠ 0 := sub_ne_zero.mpr (fun e => hij (hinj e))
+    apply key _ (norm_pos_iff.mpr hne)
+    have := hD i j
+    rw [if_neg hij] at this
+    linarith
 
 theorem OMA.solution : OMA.R_Schanuel_schanuel_conjecture_R1.H1 := by
-  intro h n z hli
-  by_cases hn0 : n = 0
-  · subst hn0
+  intro h n z hz
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · subst hn
     simp
-  have hn1 : 1 ≤ n := Nat.pos_of_ne_zero hn0
-  have hz_ne : ∀ i : Fin n, z i ≠ 0 := fun i => hli.ne_zero i
-  have hz_inj : Function.Injective z := hli.injective
-  have hnorm_pos : ∀ i : Fin n, 0 < ‖z i‖ := fun i => norm_pos_iff.mpr (hz_ne i)
-  have hdiff_pos : ∀ i j : Fin n, i ≠ j → 0 < ‖z i - z j‖ := fun i j hij =>
-    norm_pos_iff.mpr (sub_ne_zero.mpr (fun heq => hij (hz_inj heq)))
-  have hex_m : ∃ m : ℕ, 1 ≤ m ∧
-      (∀ i : Fin n, 1 ≤ (m : ℝ) * ‖z i‖) ∧
-      (∀ i j : Fin n, i ≠ j → 1 ≤ (m : ℝ) * ‖z i - z j‖) := by
-    let S1 : Finset ℝ := Finset.univ.image (fun i : Fin n => (‖z i‖)⁻¹)
-    let S2 : Finset ℝ := (Finset.univ.filter (fun p : Fin n × Fin n => p.1 ≠ p.2)).image
-      (fun p => (‖z p.1 - z p.2‖)⁻¹)
-    let M : ℝ := (S1 ∪ S2).sup' (by
-      refine Finset.Nonempty.mono Finset.subset_union_left ?_
-      exact (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn1⟩⟩).image _) id
-    obtain ⟨m, hm⟩ := exists_nat_gt (max M 1)
-    have hm1 : 1 ≤ m := by
-      have : (1 : ℝ) < (m : ℝ) := lt_of_le_of_lt (le_max_right _ _) hm
-      exact_mod_cast this.le
-    refine ⟨m, hm1, ?_, ?_⟩
-    · intro i
-      have hiM : (‖z i‖)⁻¹ ≤ M := Finset.le_sup' id (Finset.mem_union_left S2 (Finset.mem_image_of_mem (fun k : Fin n => (‖z k‖)⁻¹) (Finset.mem_univ i)))
-      have hi_lt : (‖z i‖)⁻¹ ≤ (m : ℝ) := le_trans hiM (le_trans (le_max_left _ _) hm.le)
-      have hpos := hnorm_pos i
-      calc (1 : ℝ) = (‖z i‖)⁻¹ * ‖z i‖ := (inv_mul_cancel₀ hpos.ne').symm
-        _ ≤ (m : ℝ) * ‖z i‖ := mul_le_mul_of_nonneg_right hi_lt hpos.le
-    · intro i j hij
-      have hijM : (‖z i - z j‖)⁻¹ ≤ M := Finset.le_sup' id
-        (Finset.mem_union_right S1 (Finset.mem_image_of_mem (fun p : Fin n × Fin n => (‖z p.1 - z p.2‖)⁻¹) (Finset.mem_filter.mpr ⟨Finset.mem_univ (i, j), hij⟩)))
-      have hij_lt : (‖z i - z j‖)⁻¹ ≤ (m : ℝ) := le_trans hijM (le_trans (le_max_left _ _) hm.le)
-      have hpos := hdiff_pos i j hij
-      calc (1 : ℝ) = (‖z i - z j‖)⁻¹ * ‖z i - z j‖ := (inv_mul_cancel₀ hpos.ne').symm
-        _ ≤ (m : ℝ) * ‖z i - z j‖ := mul_le_mul_of_nonneg_right hij_lt hpos.le
-  obtain ⟨m, hm1, hm_norm, hm_diff⟩ := hex_m
-  let w : Fin n → ℂ := fun i => (m : ℂ) * z i
-  have hm_ne_q : (m : ℚ) ≠ 0 := by exact_mod_cast (Nat.pos_of_ne_zero (by omega)).ne'
-  have hw_li : LinearIndependent ℚ w := by
-    have hsmul : w = fun i => (Units.mk0 (m : ℚ) hm_ne_q) • z i := by
-      ext i
-      simp [w, Algebra.smul_def]
-    rw [hsmul]
-    exact hli.units_smul (fun _ => Units.mk0 (m : ℚ) hm_ne_q)
-  have hw_norm : ∀ i : Fin n, 1 ≤ ‖w i‖ := by
+  obtain ⟨m, hm, hm1, hm2⟩ := schH1_dilate n z (fun i => hz.ne_zero i) hz.injective
+  set w : Fin n → ℂ := fun i => (m : ℂ) * z i with hw
+  have hmq : (m : ℚ) ≠ 0 := by exact_mod_cast hm.ne'
+  have hwlin : LinearIndependent ℚ w := by
+    have := hz.units_smul (fun _ => Units.mk0 (m : ℚ) hmq)
+    convert this using 1
+    funext i
+    simp [hw, Rat.smul_def]
+  have hnorm : ∀ i, 1 ≤ ‖w i‖ := by
     intro i
-    simpa [w, norm_mul] using hm_norm i
-  have hw_diff : ∀ i j : Fin n, i ≠ j → 1 ≤ ‖w i - w j‖ := by
+    simp only [hw, norm_mul, Complex.norm_natCast]
+    exact hm1 i
+  have hsep : ∀ i j, i ≠ j → 1 ≤ ‖w i - w j‖ := by
     intro i j hij
-    have heq : w i - w j = (m : ℂ) * (z i - z j) := by simp [w, mul_sub]
-    rw [heq, norm_mul, Complex.norm_natCast]
-    exact hm_diff i j hij
-  obtain ⟨t, ht_mem, ht_indep⟩ := h n w hn1 hw_li hw_norm hw_diff
-  set L : IntermediateField ℚ ℂ := adjoin ℚ (Set.range z ∪ Set.range (Complex.exp ∘ z))
-  have hsub : adjoin ℚ (Set.range w ∪ Set.range (Complex.exp ∘ w)) ≤ L := by
+    simp only [hw, ← mul_sub, norm_mul, Complex.norm_natCast]
+    exact hm2 i j hij
+  obtain ⟨t, ht, hti⟩ := h n w hn hwlin hnorm hsep
+  set L := adjoin ℚ (Set.range z ∪ Set.range (Complex.exp ∘ z)) with hL
+  have hzL : ∀ i, z i ∈ L := fun i => subset_adjoin ℚ _ (Or.inl ⟨i, rfl⟩)
+  have hezL : ∀ i, Complex.exp (z i) ∈ L := fun i => subset_adjoin ℚ _ (Or.inr ⟨i, rfl⟩)
+  have hle : adjoin ℚ (Set.range w ∪ Set.range (Complex.exp ∘ w)) ≤ L := by
     rw [adjoin_le_iff]
     rintro x (⟨i, rfl⟩ | ⟨i, rfl⟩)
-    · have hzi : z i ∈ L := subset_adjoin ℚ _ (Or.inl ⟨i, rfl⟩)
-      have hwi : w i = algebraMap ℚ ℂ (m : ℚ) * z i := by simp [w]
-      rw [hwi]
-      exact L.mul_mem (L.algebraMap_mem (m : ℚ)) hzi
-    · have hezi : Complex.exp (z i) ∈ L := subset_adjoin ℚ _ (Or.inr ⟨i, rfl⟩)
-      have hewi : (Complex.exp ∘ w) i = (Complex.exp (z i)) ^ m := by
-        simp only [Function.comp_apply, w, Complex.exp_nat_mul]
-      rw [hewi]
-      exact pow_mem hezi m
-  let tL : Fin n → L := fun i => ⟨t i, hsub (ht_mem i)⟩
-  have htL_indep : AlgebraicIndependent ℚ tL := by
-    have hcomp : (L.val ∘ tL) = t := rfl
-    rw [← hcomp] at ht_indep
-    exact AlgebraicIndependent.of_comp L.val ht_indep
-  calc (n : Cardinal) = Cardinal.mk (Fin n) := by simp
-    _ ≤ Algebra.trdeg ℚ L := AlgebraicIndependent.cardinalMk_le_trdeg htL_indep
+    · exact mul_mem (IntermediateField.natCast_mem L m) (hzL i)
+    · show Complex.exp ((m : ℂ) * z i) ∈ L
+      rw [Complex.exp_nat_mul]
+      exact pow_mem (hezL i) m
+  let t' : Fin n → L := fun i => ⟨t i, hle (ht i)⟩
+  have ht' : AlgebraicIndependent ℚ t' := by
+    apply AlgebraicIndependent.of_comp L.val
+    exact hti
+  have := ht'.cardinalMk_le_trdeg
+  simpa using this

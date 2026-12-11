@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { etaMinutes, queuePlace } from "../lib/queueplace.ts";
 
@@ -87,4 +88,23 @@ test("a nested reduction depends on the step it was cut from, not a statement", 
   const row = queuePlace(list([statement, step, reduction]), reduction, now, () => true);
   assert.match(row.blocker, /step PR #20/);
   assert.doesNotMatch(row.blocker, /PR #21/);
+});
+
+test("pending_index publishes kind from the Lean path, not the title", () => {
+  const script = `
+import importlib.util
+spec = importlib.util.spec_from_file_location("pending_index", "tools/pending_index.py")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+assert mod.file_kind("statements/Gold.lean", "Gold") == "statement"
+assert mod.file_kind("proofs/Gold.lean", "Gold") == "proof"
+assert mod.file_kind("proofs/Gold.lean", "disproof: Gold") == "disproof"
+assert mod.file_kind("proofs/X.R1.H2.lean", "X.R1.H2") == "step"
+assert mod.file_kind("reductions/X.R1.H2.R3.lean", "X.R1.H2.R3") == "reduction"
+assert mod.file_kind("notes/Gold.lean", "statement: Gold") is None
+print("ok")
+`;
+  const run = spawnSync("python3", ["-c", script], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /ok/);
 });

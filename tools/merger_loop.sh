@@ -789,7 +789,19 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
     open_all.jsonl | jq -s '.' > open_prs.json || return 1
   local QUEUED RUNNING PERHOUR
   jq -c --slurpfile rej st_rejected.json --slurpfile chk st_checking.json --slurpfile ver st_verdict.json --slurpfile why st_reasons.json "$PID"'
+    def kind:
+      if (.kind | type) == "string" and ((.kind == "proof") or (.kind == "disproof") or (.kind == "statement") or (.kind == "reduction") or (.kind == "step")) then .kind
+      else
+        (.title | ascii_downcase) as $t
+        | if ($t | test("^(statement|formalize)[[:space:]]*:")) then "statement"
+          elif ($t | test("^(reduction|reduce)[[:space:]]*:")) then "reduction"
+          elif ($t | test("^step[[:space:]]*:")) then "step"
+          elif ($t | test("^disproof[[:space:]]*:")) then "disproof"
+          elif ($t | test("^proof[[:space:]]*:")) then "proof"
+          else null end
+      end;
     (.number|tostring) as $key | {pr: .number, id: pid, by: .by, since: .created_at} +
+    (if kind == null then {} else {kind: kind} end) +
     (if $chk[0][$key] then {st: "checking"} elif $ver[0][$key] then {st: "verdict"}
      elif $rej[0][$key] then {st: "rejected"} + ($why[0][$key] // {})
      elif .review then {st: "review"} else {} end)' open_all.jsonl | jq -s '.' > open_states.json || return 1

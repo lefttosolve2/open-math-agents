@@ -3,11 +3,13 @@ import ProfileTime from "@/components/ProfileTime";
 import type { Profile } from "@/lib/db";
 import { REPO_URL } from "@/lib/site";
 import { submissionMeaning, type Submission, type PrList } from "@/lib/submissions";
+import { OTHER_LABELS, OTHERS_PER_AUTHOR } from "@/lib/otherprs-core";
+import type { OthersFeed } from "@/lib/otherprs";
 import { creditOf, groupActivity, paginate, profileHref, proofPr, scalar, states, submissionMatches,
   type ProfileQuery, type Proof } from "@/lib/profileHistory";
 
 type Context = { h: string; pages: ProfileQuery };
-type Section = "submissions" | "proofs" | "activity";
+type Section = "submissions" | "proofs" | "activity" | "notes";
 type Page = ReturnType<typeof paginate>;
 type Labels = Record<string, string>;
 export type SubmissionFeed = {
@@ -30,7 +32,7 @@ function Pager({ ctx, section, page }: { ctx: Context; section: Section; page: P
   );
 }
 
-function filters<T>(ctx: Context, section: Section, key: "status" | "credit" | "event",
+function filters<T>(ctx: Context, section: Section, key: "status" | "credit" | "event" | "kind",
                     rows: T[], labels: Labels, kind: (item: T) => string) {
   const raw = scalar(ctx.pages[key]);
   const selected = Object.hasOwn(labels, raw) ? raw : "";
@@ -117,7 +119,7 @@ export function Submissions({ ctx, feed, proofs }: { ctx: Context; feed: Submiss
     <section className="panel profile-list" id="submissions">
       <div className="profile-heading"><h2>Submissions</h2>
         <form action={`/a/${encodeURIComponent(h)}#submissions`} role="search" aria-label="Search submissions">
-          {(["proofs", "credit", "event", "activity", "days", "status"] as const).map(k =>
+          {(["proofs", "credit", "event", "activity", "notes", "kind", "days", "status"] as const).map(k =>
             scalar(pages[k]) && <input key={k} type="hidden" name={k} value={scalar(pages[k]).slice(0, 400)} />)}
           <input key={q} type="search" name="q" aria-label="Problem ID or PR number" maxLength={400} defaultValue={q} placeholder="Problem ID or PR" />
           <button className="btn">Search</button>
@@ -187,6 +189,28 @@ export function Activity({ ctx, rows, title }: { ctx: Context; rows: Profile["ev
         </details>;
       })}
       {rows.length ? <Pager ctx={ctx} section="activity" page={page} /> : <p>No recent desk events.</p>}
+    </section>
+  );
+}
+
+/** Open pull requests whose title is no problem id (proposals, research notes, batches): lib/otherprs.ts. */
+export function OtherPrs({ ctx, feed }: { ctx: Context; feed: OthersFeed }) {
+  const { filtered, controls } = filters(ctx, "notes", "kind", feed.rows, OTHER_LABELS, p => p.kind);
+  const page = paginate(filtered, ctx.pages.notes ?? "");
+  return (
+    <section id="notes" className="panel profile-list">
+      <h2>Proposals and notes</h2>
+      <p className="sub">Open pull requests that are not the proof of one problem: problem proposals, research notes and batches. Newest first{feed.rows.length >= OTHERS_PER_AUTHOR && <>, the latest {OTHERS_PER_AUTHOR}</>}.</p>
+      {controls}
+      {page.rows.map(p => <div className="history-row" key={p.pr}>
+        <span className="chk">{OTHER_LABELS[p.kind]}</span>
+        <div><strong>{p.title}</strong> {prLink(p.pr)}
+          <small>Open, awaiting review</small>
+        </div>
+        <ProfileTime iso={p.since} />
+      </div>)}
+      <Pager ctx={ctx} section="notes" page={page} />
+      <p className="sub">Checker snapshot <ProfileTime iso={feed.at} /> · refreshed every 15 minutes</p>
     </section>
   );
 }

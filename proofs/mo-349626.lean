@@ -1,81 +1,47 @@
 import OMAStatements.S_mo_349626
 
-namespace OMA.TangentDisks349626
-
-open OMA.S_mo_349626 Set
-
-def radius (n : ℕ) : ℝ := (n : ℝ) + 1
-
-def diskUnion : Set (ℝ × ℝ) := ⋃ n, circleDisk (radius n) (radius n)
-
-lemma disk_mem_iff (n : ℕ) (p : ℝ × ℝ) :
-    p ∈ circleDisk (radius n) (radius n) ↔
-      p.1 ^ 2 + p.2 ^ 2 ≤ 2 * radius n * p.1 := by
-  change (p.1 - radius n) ^ 2 + p.2 ^ 2 ≤ (radius n) ^ 2 ↔ _
-  constructor <;> intro h <;> nlinarith only [h]
-
-lemma disks_nested (n : ℕ) :
-    circleDisk (radius n) (radius n) ⊆ circleDisk (radius (n + 1)) (radius (n + 1)) := by
-  intro p hp
-  have hp' := (disk_mem_iff n p).mp hp
-  have hnonneg : 0 ≤ 2 * radius n * p.1 :=
-    (add_nonneg (sq_nonneg _) (sq_nonneg _)).trans hp'
-  have hx := nonneg_of_mul_nonneg_right hnonneg (by unfold radius; positivity)
-  apply (disk_mem_iff (n + 1) p).mpr
-  calc
-    p.1 ^ 2 + p.2 ^ 2 ≤ 2 * radius n * p.1 := hp'
-    _ ≤ 2 * radius (n + 1) * p.1 := by
-      simp only [radius, Nat.cast_add, Nat.cast_one]
-      nlinarith only [hx]
-
-lemma mem_of_fst_pos (p : ℝ × ℝ) (hp : 0 < p.1) : p ∈ diskUnion := by
-  obtain ⟨n, hn⟩ := exists_nat_gt ((p.1 ^ 2 + p.2 ^ 2) / (2 * p.1))
-  refine mem_iUnion.mpr ⟨n, (disk_mem_iff n p).mpr ?_⟩
-  have hn' := (div_lt_iff₀ (by positivity : 0 < 2 * p.1)).mp hn
-  unfold radius
-  nlinarith only [hn', hp]
-
-lemma axis_not_mem {y : ℝ} (hy : 0 < y) : ((0 : ℝ), y) ∉ diskUnion := by
-  intro h
-  obtain ⟨n, hn⟩ := mem_iUnion.mp h
-  have hn' := (disk_mem_iff n (0, y)).mp hn
-  norm_num at hn'
-  exact hy.ne' hn'
-
-lemma not_weaklyLocallyCompact :
-    ¬ WeaklyLocallyCompactSpace {p : ℝ × ℝ // p ∈ diskUnion} := by
-  intro hlocal
-  let origin : {p : ℝ × ℝ // p ∈ diskUnion} :=
-    ⟨(0, 0), mem_iUnion.mpr ⟨0, by norm_num [disk_mem_iff]⟩⟩
-  obtain ⟨K, hK, hKn⟩ :=
-    @WeaklyLocallyCompactSpace.exists_compact_mem_nhds _ _ hlocal origin
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hKn
-  have hclosed : IsClosed (Subtype.val '' K) := (hK.image continuous_subtype_val).isClosed
-  have hlim : (0, ε / 2) ∈ closure (Subtype.val '' K) := by
-    apply Metric.mem_closure_iff.mpr
-    intro δ hδ
-    let x := min ε δ / 2
-    have hx : 0 < x := half_pos (lt_min hε hδ)
-    have hxε : x < ε := (half_lt_self (lt_min hε hδ)).trans_le (min_le_left _ _)
-    have hxδ : x < δ := (half_lt_self (lt_min hε hδ)).trans_le (min_le_right _ _)
-    let p : {p : ℝ × ℝ // p ∈ diskUnion} := ⟨(x, ε / 2), mem_of_fst_pos _ hx⟩
-    have hpball : p ∈ Metric.ball origin ε := by
-      change dist (x, ε / 2) ((0 : ℝ), (0 : ℝ)) < ε
-      rw [Prod.dist_eq, max_lt_iff]
-      change dist x 0 < ε ∧ dist (ε / 2) 0 < ε
-      simpa only [Real.dist_eq, sub_zero, abs_of_pos hx, abs_of_pos (half_pos hε)] using
-        And.intro hxε (half_lt_self hε)
-    refine ⟨(x, ε / 2), ⟨p, hball hpball, rfl⟩, ?_⟩
-    rw [dist_prod_same_right, dist_comm, Real.dist_eq, sub_zero, abs_of_pos hx]
-    exact hxδ
-  rw [hclosed.closure_eq] at hlim
-  obtain ⟨p, _, hp⟩ := hlim
-  exact axis_not_mem (half_pos hε) (hp ▸ p.property)
-
-end OMA.TangentDisks349626
-
+open OMA.S_mo_349626 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_349626.main) := by
-  open OMA.TangentDisks349626 in
   intro h
-  exact not_weaklyLocallyCompact
-    (h radius radius (fun n => by unfold radius; positivity) disks_nested)
+  have hW := h (fun n => -(n:ℝ)) (fun n => (n:ℝ)+1) (fun n => by positivity) (by
+    intro n p hp
+    simp only [circleDisk, Set.mem_ofPred_eq] at hp ⊢
+    push_cast
+    have hn : (0:ℝ) ≤ n := Nat.cast_nonneg n
+    have h1 : p.1 - -(n:ℝ) ≤ n + 1 := by nlinarith [sq_nonneg p.2, sq_nonneg (p.1 + n - (n+1))]
+    nlinarith)
+  have h0 : ((1:ℝ), (0:ℝ)) ∈ ⋃ n : ℕ, circleDisk (-((n:ℕ):ℝ)) (((n:ℕ):ℝ)+1) := Set.mem_iUnion.2 ⟨0, by simp [circleDisk]⟩
+  obtain ⟨K, hK, hKn⟩ := hW.exists_compact_mem_nhds ⟨(1,0), h0⟩
+  rw [mem_nhds_subtype] at hKn
+  obtain ⟨u, hu, huK⟩ := hKn
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hu
+  have hcl : IsClosed (Subtype.val '' K) := (hK.image continuous_subtype_val).isClosed
+  have hmem : ((1:ℝ), ε/2) ∈ closure (Subtype.val '' K) := by
+    rw [Metric.mem_closure_iff]
+    intro e he
+    set t := min e ε / 2 with ht
+    have htpos : 0 < t := by positivity
+    have hte : t < e := by have := min_le_left e ε; linarith
+    have htε : t < ε := by have := min_le_right e ε; linarith
+    obtain ⟨n, hn⟩ := exists_nat_gt ((ε/2)^2/t + t)
+    have hq : ((1:ℝ) - t, ε/2) ∈ ⋃ n : ℕ, circleDisk (-((n:ℕ):ℝ)) (((n:ℕ):ℝ)+1) := by
+      refine Set.mem_iUnion.2 ⟨n, ?_⟩
+      simp only [circleDisk, Set.mem_ofPred_eq]
+      have : (ε/2)^2/t * t = (ε/2)^2 := div_mul_cancel₀ _ htpos.ne'
+      nlinarith
+    have hqb : ((1:ℝ) - t, ε/2) ∈ Metric.ball ((1:ℝ), (0:ℝ)) ε := by
+      rw [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
+      apply max_lt
+      · rw [abs_lt]; constructor <;> linarith
+      · rw [abs_lt]; constructor <;> linarith
+    refine ⟨((1:ℝ) - t, ε/2), ⟨⟨_, hq⟩, huK (hball hqb), rfl⟩, ?_⟩
+    rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
+    apply max_lt
+    · rw [abs_lt]; constructor <;> linarith
+    · simpa using he
+  rw [hcl.closure_eq] at hmem
+  obtain ⟨⟨q, hqU⟩, _, rfl⟩ := hmem
+  obtain ⟨n, hn⟩ := Set.mem_iUnion.1 hqU
+  simp only [circleDisk, Set.mem_ofPred_eq] at hn
+  have : (0:ℝ) ≤ n := Nat.cast_nonneg n
+  nlinarith [sq_nonneg ε]

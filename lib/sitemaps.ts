@@ -39,7 +39,7 @@ function pageEntries(): SitemapEntry[] {
     { url: `${SITE}/contributors/hardest`, changefreq: "hourly", priority: 0.5 },
     { url: `${SITE}/graveyard`, changefreq: "hourly", priority: 0.4 },
     ...["solved", "feed", "board", "map", "calendar", "programs", "news", "papers", "papers/how", "papers/wanted", "review", "letters",
-      "sponsors", "prizes", "impact", "status", "propose", "support"].map((p) => daily(p)),
+      "sponsors", "prizes", "impact", "status", "propose", "support", "faq"].map((p) => daily(p)),
     ...["open", "pending", "misstated", "known", "warmup", "step"].map((k) => daily(`solved/${k}`, 0.4)),
     ...SOURCES.map((s) => daily(`programs/${encodeURIComponent(s)}`)),
     ...docs("news"),
