@@ -1,0 +1,18 @@
+{
+  "id": "mse4851258-binary-row-products",
+  "title": "Must pairwise products of the extended rows of a binary matrix have full column rank?",
+  "statement": "Let $m\\ge2n$ and $n\\ge2$, and let $A$ be an $m\\times n$ binary matrix with distinct columns, each containing at least one zero. Suppose there are two row-disjoint $n\\times n$ submatrices with all diagonal entries equal to one. Extend each row of $A$ by prepending a one. Form a matrix $B$ whose rows are the entrywise products of pairs of distinct extended rows, using each unordered pair once. Must $B$ have full column rank $n+1$ over $\\mathbb R$?",
+  "why_open": "The original post explicitly conjectures full column rank under these conditions. There are no answers or comments. No prior solution of this exact binary-matrix rank claim was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/4851258"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Linear Algebra"
+  ],
+  "authors": [
+    "HenryYRZ"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
