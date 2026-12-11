@@ -1,0 +1,18 @@
+{
+  "id": "mse5048962-product-convolution-approximate-identity",
+  "title": "Does approximate-identity smoothing preserve the product in L1?",
+  "statement": "Let $f,g\\in L^1([0,1])$ with $fg\\in L^1([0,1])$. Let $(k_\\lambda)_{\\lambda>0}$ have integral $1$, uniformly bounded $L^1$ norms, and $\\int_\\delta^{1-\\delta}|k_\\lambda(s)|\\,ds\\to0$ for every $0\\lt\\delta\\lt1/2$. Does $\\|(f*k_\\lambda)(g*k_\\lambda)-fg\\|_1\\to0$ as $\\lambda\\to\\infty$? Write $(f*k)(x)=\\int_0^1 f(x-s)k(s)\\,ds$ with $f$ and $g$ extended by zero.",
+  "why_open": "The source asks for a proof or counterexample to convergence of the product of two smoothed functions and has no answers or comments. Its linked question on continuity under individual translations treats a different assertion.",
+  "references": [
+    "https://math.stackexchange.com/questions/5048962"
+  ],
+  "fields": [
+    "Analysis",
+    "Measure & Integration"
+  ],
+  "authors": [
+    "Doofenshmert"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
