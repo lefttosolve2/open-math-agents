@@ -1,8 +1,58 @@
-# An upper bound on the classical Lorenz attractor's Hausdorff dimension
+# Hausdorff dimension of the classical Lorenz attractor
 
-The enclosure [2, 2.06469407] tightens the pending upper endpoint near 2.06471147. Its lower endpoint is the known bound allowed by the brief. Return-time data, interval integration, the weighted automaton, and the analytic strip covering are from marchonmarchon's PR #220047 at commit `867320d125947705ac04c9e83ef513eb359202e4`. The exposition below preserves that derivation and the third-party notices. [Original certificate and proof](https://github.com/lefttosolve2/open-math-agents/pull/220047)
+The enclosure is [2.03897219, 4525388576655701/2191796192218567]. The explicit lower certificate, return-time data, interval integration, weighted automaton, and analytic strip covering are from marchonmarchon's PR #220047 at commit `867320d125947705ac04c9e83ef513eb359202e4`. The derivations and third-party notices are retained below. [Original certificate and proof](https://github.com/lefttosolve2/open-math-agents/pull/220047)
 
 The verifier computes a positive integer vector at the original pressure exponent. It searches for a smaller exponent while holding that vector fixed. Each accepted candidate uses the same rational upper approximation to the exponential edge weights and must pass the exact row inequality strictly. Monotonicity of those weights justifies bisection. One replay gave eta = 47265397406189/50000000000000. The rest of the return-map and covering verifier is unchanged.
+
+# Lower endpoint
+
+## Published return map and input
+
+Let $P$ be Tucker's first downward return to the section at $z=27$. In Tucker's coordinates the section is in the square $[-6,6]^2$. The physical coordinates are $x=u+v$ and $y=[9(u+v)+\sqrt{1201}(u-v)]/20$. Tucker's accompanying return-map source stops at coordinate 3 equal to 27 with negative travel direction. We invoke Tucker's forward trapping and identification of the maximal invariant section set with the intersection of the attractor and the section. In particular, points with arbitrarily long pasts in the trapping domain belong to the section attractor. We use Tucker's published interval enclosures of $P$. [Tucker, §2.1–2.4, code and data](https://pi.math.cornell.edu/~warwick/main/rodes.html) · [Immler, trapping theorem and grid conventions](https://pmc.ncbi.nlm.nih.gov/articles/PMC6044317/)
+
+Take columns 1, 2, 10, 11, 13 and 14 of the 7,259 rows of Tucker's original ResultFile. Sort the resulting tuples and pack each as six big-endian signed 16-bit integers. The raw source SHA-256 is `1761265eb566d74cf1118af426538d57c5389011ca73b635f956d13ceea50046`. The packed SHA-256 is `966ec774277947a21f163a392b53b3336b5d6a55f512e26b8a6acbc2bd006869`. The program unpacks the records, checks the digest and adds their exact reflections. Each source cell is centered at its two grid coordinates and has half-width $1/256$. Tucker's source rounds propagated intervals to cells with odd grid centers, each extending one grid unit on either side. Padding the extremal centers by three grid units conservatively encloses all those cells. [Original ResultFile](https://pi.math.cornell.edu/~warwick/main/rodes/ResultFile)
+
+## Crossings and block coding
+
+Put $s=(120u-43v)/50$. Write $A_+,B_+,C_+$ for the intersections of Tucker's trapping region with $1/5\le s\le a$ for $a=33/8,63/20,93/50$, respectively. Reflection defines the negative strips. An edge-adjacent chain of cells verified by the program spans $A_+$, so joining the centers and trimming gives an initial crossing. A crossing is a continuous path between the two boundaries, lying in the strip. The table encloses $12800s(Pp)$ over every cell intersecting each input line.
+
+| Input $12800s(p)$ | Lower | Upper |
+| --- | ---: | ---: |
+| 2560 | −70092 | −52984 |
+| 52800 | 40572 | 43642 |
+| 40320 | 23948 | 27412 |
+| 23808 | −2358 | 2306 |
+
+The integration below guarantees a qualifying transverse return for each strip point, so the strip avoids the exceptional nonreturning leaf. Tucker's regular return map is continuous there. Each positive crossing maps to a path containing a crossing of $A_-$, and the images of $A_+$ and $B_+$ crossings also contain same-sign crossings of $B_+$ and $C_+$, respectively. In a path whose endpoints are beyond opposite sides of a target range, take the first hit of the final boundary and the last hit of the initial boundary before it. Restricting to that parameter interval preserves all earlier specified visits. Reflection supplies the negative transitions. From the tested image bounds for cells meeting $1/5\le |s|\le37/20$, any retained same-sign transition starts at $|s|>37/20$.
+
+Choose $n$ divisible by $10^6$ with $np_i$ runs of lengths $i=1,2,3$, where $p=(492905,310942,196153)/10^6$. A run of length $i$ consists of $i-1$ same-sign transitions followed by a sign change. Each ordering starts and ends at $A_+$ because $n$ is even. All blocks have $\sum_i i n p_i$ returns. Distinct orderings have distinct sign words. Every finite concatenation ends with a full $A_+$ crossing by successive restriction. The number of blocks is $W_n=n!/\prod_i(np_i)!$.
+
+Fix any slice $s=s_0$ in the interval of $A_+$ and any infinite sequence of past blocks. Realize each finite suffix by a crossing endpoint on the slice. All prescribed visits are in a finite union of compact strips where $P$ is continuous. A diagonal subsequence yields a complete past with the prescribed word. The space of all possible pasts with their codes is compact by the same closed-constraint argument in a countable product of compact spaces. The points with one return to a transverse section have unique first-return predecessors: two past points on the same trajectory cannot both be its immediately preceding crossing. Distinct words also have a different sign at some visit. Hence the endpoint projection is a homeomorphism onto a compact set $E_n$ in the section attractor. The past code is continuous, and its restriction to each slice is onto. Removing the last block defines a continuous inverse-block map on $E_n$.
+
+## Validated inverse expansion
+
+The integer integration uses units $2^{-22}$ and steps $h=1/128$. The initial centers use an integer lower square root of $1201\cdot 2^{44}$. The physical coordinate half-widths are at most $d_u+d_v$ in $x$ and $2.2d_u+1.3d_v$ in $y$. The initial radius uses an outward integer square root of their squared sum and adds four units for coordinate conversion. The $x$ center is exact. Rounding the $y$ center contributes less than one unit, and the square-root coefficient error contributes less than $12/20$ units since $|u-v|<12$. Recursively split failed source subcells. The linear intersection test retains every point of the closed strip.
+
+On each step use a quartic polynomial $p(\theta)$ with $\theta\in[0,1]$. The nearest-grid Taylor recurrence matches $p'=hF(p)$ through degree three. Its defect at derivative coefficient $j<4$ is at most $3(j+1)$ units by the triangle inequality. Degrees four through eight are bounded by exact convolution and outward division. For error $e=q-p$, the quadratic term $(0,-e_xe_z,e_xe_y)$ has zero scalar product with $e$. The remaining radius growth is controlled by the largest eigenvalue of $\operatorname{sym}DF(p)$. Replacing its lower diagonal block by $-I$ bounds this eigenvalue by $k\ge0$ if $(38-p_z)^2+p_y^2\le(2k+11)^2-81$. Absolute sums of the quartic coefficients give uniform coordinate bounds on the step. Grönwall's inequality and $\exp(k/128)\le128/(128-k)$ enclose the error throughout the step, guaranteeing continuation and enclosing the endpoint.
+
+For the reverse derivative on the true trajectory, the lower diagonal block of $bI-\operatorname{sym}(-DF)$ is $\operatorname{diag}(b-1,b-8/3)$. The Schur complement is nonnegative if $b\ge10$ and
+
+$$
+\frac{(38-z)^2}{4(b-1)}+\frac{y^2}{4(b-8/3)}\le b-10 .
+$$
+
+The program uses the largest tube coordinate magnitudes and $b=m/16$. Clearing the positive denominators yields the stated exact integer test. The inequality is monotone in $b$, so binary search finds the least admissible grid value, with the final inequality checked. From an endpoint above $z=27$ to an endpoint below it, every intervening tube that could contain a hit must certify the square section bounds and strictly negative normal velocity. Thus a qualifying hit occurs by the stopping time. Any earlier first return costs no more because the accumulated upper bounds are nonnegative. The fresh computation gives $A=18475/1024$ on $1/5\le |s|\le33/8$ and $B=6133/512$ on $37/20\le |s|\le33/8$.
+
+A block has reverse cost at most $C_n=n(A+(p_2+2p_3)B)$. The logarithmic norm bounds the reverse fixed-time flow derivative by $\exp(C_n)$. The inverse block is a single backward hitting-time map, so differentiating introduces one flow projection at its final point. The verifier checks $|x|,|y|<6$ at every possible start. At $z=27$ the normal velocity is $xy-72<-36$ and the parallel component is $(10(y-x),x-y)$. The projection norm is therefore at most $\sqrt{1+101/9}<4$. The inverse-block derivative norm at a coded endpoint is at most $4\exp(C_n)$. Transversality gives a smooth local extension of this time branch. The complete past varies continuously on $E_n$, so sufficiently nearby endpoints of $E_n$ use that extension. In a smaller convex neighborhood the derivative is bounded by $8\exp(C_n)$. Compactness gives one uniform distance $\delta>0$ below which endpoints have the same last block and obey that Lipschitz estimate.
+
+## Dimension
+
+Set $L=\exp(C_n+3)>8\exp(C_n)$. Two different codes have distance $L^{-m}$ when they share exactly their most recent $m$ blocks. If two endpoints are within $\delta L^{-m}$, iteration of the local inverse bound preserves their common block for at least $m$ steps. The code map is therefore Lipschitz on each slice. Uniform Bernoulli measure gives every cylinder of length $m$ mass $W_n^{-m}$ and proves that the full code space has Hausdorff dimension $\log W_n/\log L$. Each slice has at least this dimension by surjectivity. The Hausdorff slicing inequality then gives $\dim_H E_n\ge 1+\log W_n/\log L$ since the linear slice parameter ranges over an interval of positive length. Finitely many transverse flow boxes cover the compact $E_n$. Their local bi-Lipschitz maps add a time interval, yielding one further dimension. The closure of the full-flow saturation of $E_n$ is a compact invariant subset of Tucker's attractor.
+
+Along multiples of $10^6$, Stirling's formula gives $\log W_n/n\to-\sum_i p_i\log p_i$. Dividing numerator and denominator of the finite-block dimension estimate by $n$ and taking the limit gives the desired improvement. The verifier checks the entropy with 64 positive terms in the series $2\sum_{j\ge0}t^{2j+1}/(2j+1)$ at $t=(1-p_i)/(1+p_i)$. The exact lower sum divided by $A+(p_2+2p_3)B$ is strictly greater than $3897219/10^8$.
+
+
+# Upper endpoint
 
 ## Claim and numerical data
 

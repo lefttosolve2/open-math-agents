@@ -1,7 +1,6 @@
 # Development candidate; see README.md for provenance, original PRs, and unresolved review gates.
-"""Lorenz Hausdorff-dimension upper certificate.
-Return enclosures and strip-cover verifier by marchonmarchon, PR 220047.
-This refinement searches the pressure exponent with exact rational tests.
+"""Combined Lorenz Hausdorff-dimension certificate.
+Recompute the lower and upper numerical premises of README.md.
 Any unresolved required source, exit cell or arithmetic check fails closed.
 Mathematical correctness and acceptance remain subject to review.
 """
@@ -12,7 +11,6 @@ os.environ['OMP_NUM_THREADS']='1'
 import sys, json, time, math
 import numpy as np
 from fractions import Fraction
-from fractions import Fraction as F
 
 
 def require(test, label):
@@ -708,8 +706,165 @@ def main_replay():
     return pressure['entropy_pressure_upper']
 
 
+from fractions import Fraction as F
+
+from collections import deque
+from fractions import Fraction as F
+from math import isqrt
+import hashlib
+import struct
+
+if not __debug__:
+    raise RuntimeError("The verifier requires assertions")
+
+S=2**22; H=128; D=4; REVERSE_DENOMINATOR=16
+
+def ceildiv(x,y): return -((-x)//y)
+
+def step(c,r):
+    assert np.max(np.abs(c))<85*S and np.max(r)<100*S
+    coeff=[c]; residual=np.zeros(len(c),dtype=object)
+    for m in range(2*D+1):
+        xm,ym,zm=coeff[m].T if m<=D else (0,0,0)
+        xz=xy=0
+        for i in range(max(0,m-D),min(D,m)+1):
+            xz=xz+coeff[i][:,0]*coeff[m-i][:,2]
+            xy=xy+coeff[i][:,0]*coeff[m-i][:,1]
+        f0=30*S*(ym-xm); f1=3*((28*xm-ym)*S-xz); f2=3*xy-8*S*zm; den=3*S*H
+        if m<D:
+            out=np.column_stack([(f+(m+1)*den//2)//((m+1)*den) for f in (f0,f1,f2)])
+            assert np.max(np.abs(out))<10*S
+            coeff.append(out); residual+=(m+1)*3
+        else: residual+=ceildiv(abs(f0)+abs(f1)+abs(f2),den)
+    delta=sum(abs(p) for p in coeff[1:]); x,y,z=c.T
+    yy=abs(y)+delta[:,1]; zz=abs(z-38*S)+delta[:,2]
+    k=np.searchsorted(MU_LIMITS,yy*yy+zz*zz)
+    assert np.max(k)<H//2
+    rnew=ceildiv((r+residual)*H,H-k)
+    return sum(coeff),rnew,delta
+MU_LIMITS=np.array([((2*k+11)**2-81)*S**2 for k in range(64)],dtype=object)
+# For b=m/REVERSE_DENOMINATOR >10, exact equivalent sufficient inequality:
+# 3 REVERSE_DENOMINATOR^2(3m-8Q)? derive: ZÂ²/(4(b-1))+YÂ²/(4(b-8/3)) <= b-10
+# multiply 4(b-1)(b-8/3): ZÂ²(b-8/3)+YÂ²(b-1) <=4(b-10)(b-1)(b-8/3)
+# multiply by 3 QÂ³ SÂ² with integer scaled coordinates:
+# QÂ²[(3m-8Q)ZintÂ²+3(m-REVERSE_DENOMINATOR)YintÂ²] <= 4(m-10Q)(m-REVERSE_DENOMINATOR)(3m-8Q)SÂ²
+# binary search for first m satisfying this monotone predicate.
+def reverse_cost(yy,zz):
+    lo=np.full(len(yy),10*REVERSE_DENOMINATOR,dtype=object); hi=np.full(len(yy),160*REVERSE_DENOMINATOR,dtype=object)
+    y2=yy*yy; z2=zz*zz
+    def ok(m): return REVERSE_DENOMINATOR*REVERSE_DENOMINATOR*((3*m-8*REVERSE_DENOMINATOR)*z2+3*(m-REVERSE_DENOMINATOR)*y2)<=4*(m-10*REVERSE_DENOMINATOR)*(m-REVERSE_DENOMINATOR)*(3*m-8*REVERSE_DENOMINATOR)*S*S
+    assert np.all(ok(hi))
+    for _ in range(12):
+        m=(lo+hi)//2; yes=ok(m); hi=np.where(yes,m,hi); lo=np.where(yes,lo,m+1)
+    assert np.all(lo==hi) and np.all(ok(hi)); return hi
+
+def batch(nums,sub,limit):
+    den=256*sub
+    assert S%(2*den)==0
+    uc=(nums[:,0]+nums[:,1])*S//(2*den); vc=(nums[:,2]+nums[:,3])*S//(2*den)
+    root=isqrt(1201*S*S)
+    x=uc+vc; y=(9*S*(uc+vc)+root*(uc-vc))//(20*S)
+    c=np.column_stack((x,y,np.full(len(x),27*S,dtype=object)))
+    du=(nums[:,1]-nums[:,0])*S//(2*den); dv=(nums[:,3]-nums[:,2])*S//(2*den)
+    # |dx|<=du+dv; |dy|<=2.2du+1.3dv; center error < 2 grid units (|u-v|<12)
+    r=np.array([ceildiv(isqrt(100*(a+b)**2+(22*a+13*b)**2)+1,10)+4 for a,b in zip(du,dv)],dtype=object)
+    crossed=np.zeros(len(c),dtype=bool); ids=np.arange(len(c)); budget=np.zeros(len(c),dtype=object)
+    maxima=[]
+    for k in range(3*H//2):
+        old=c; c,r,delta=step(c,r)
+        dx,dy,dz=(delta+r[:,None]).T; x,y,z=old.T
+        extent=44*dx+20*dy+ceildiv(35*abs(x),100)
+        insection=(abs(26*x+20*y)+extent<12*34*S)&(abs(44*x-20*y)+extent<12*34*S)
+        budget+=reverse_cost(abs(y)+dy,abs(z-38*S)+dz)
+        possible=abs(z-27*S)<=dz
+        strict_down=x*y+abs(x)*dy+abs(y)*dx+dx*dy<72*S*S
+        crossed&=(~possible)|(insection&strict_down)
+        done=crossed&(c[:,2]+r<27*S)&(budget<=limit)
+        if np.any(done): maxima.extend(int(v) for v in budget[done])
+        crossed|=c[:,2]-r>27*S
+        keep=~done; c,r,ids,crossed,budget=c[keep],r[keep],ids[keep],crossed[keep],budget[keep]
+        if not len(c) or np.max(r)>=95*S: break
+    return ids,max(maxima,default=0)
+
+def load():
+    data=DATA['fine']
+    assert len(data)==7259
+    raw=b''.join(struct.pack('>6h',*row) for row in sorted(data))
+    assert hashlib.sha256(raw).hexdigest()=='966ec774277947a21f163a392b53b3336b5d6a55f512e26b8a6acbc2bd006869'
+    rows={}
+    for x,y,lx,ly,rx,ry in data:
+        lo=120*(x-1)-43*(y+1); hi=120*(x+1)-43*(y-1)
+        a=120*(lx-3)-43*(ry+3); b=120*(rx+3)-43*(ly-3)
+        rows[x,y]=(lo,hi,a,b);rows[-x,-y]=(-hi,-lo,-b,-a)
+    assert len(rows)==14518; return rows
+
+def check_reverse_cost(low,high,cost,maxsub=32):
+    rows=load(); cells=[p for p,(a,b,c,d) in rows.items() if b>=low and a<=high]
+    boxes=np.array([[x-1,x+1,y-1,y+1] for x,y in cells],dtype=object); sub=1; peak=0; results=[]
+    limit=int(cost*H*REVERSE_DENOMINATOR)
+    for x,y in cells:
+        for i in (x-1,x+1):
+            for j in (y-1,y+1):
+                assert abs(i+j)<6*256
+                assert all(abs(900*(i+j)+t*(i-j))<6*2000*256 for t in (3465,3466))
+    while len(boxes):
+        x0,x1,y0,y1=boxes.T; boxes=boxes[(120*x1-43*y0>=low*sub)&(120*x0-43*y1<=high*sub)]
+        failed=[]
+        for i in range(0,len(boxes),1024):
+            part=boxes[i:i+1024]; ids,m=batch(part,sub,limit); failed.extend(part[ids].tolist());peak=max(peak,m)
+        results.append([sub,len(boxes),len(failed)]);print(low,high,cost,results[-1], 'peak',peak/(H*REVERSE_DENOMINATOR),flush=True)
+        if not failed: return {'passed':True,'low':low,'high':high,'cost':cost,'peak_units':peak,'results':results}
+        if sub>=maxsub: return {'passed':False,'low':low,'high':high,'cost':cost,'peak_units':peak,'results':results}
+        a,b,c,d=np.array(failed,dtype=object).T
+        boxes=np.concatenate([np.column_stack((lo,hi,bot,top)) for lo,hi in [(2*a,a+b),(a+b,2*b)] for bot,top in [(2*c,c+d),(c+d,2*d)]])
+        sub*=2
+def geometry():
+    rows=load(); low,large,middle,small,same=2560,52800,40320,23808,23680
+    def endpoint(s):
+        vals=[(c,d) for a,b,c,d in rows.values() if a<=s<=b]; return min(c for c,d in vals),max(d for c,d in vals)
+    ends=[endpoint(s) for s in (low,large,middle,small)]
+    assert ends[0][1]<-large and ends[1][0]>middle and ends[2][0]>small and ends[3][0]>-low
+    assert all(d<low for a,b,c,d in rows.values() if b>=low and a<=same)
+    starts={pt for pt in rows if 120*pt[0]-43*pt[1]<low}; seen=set(starts);todo=deque(starts); found=False
+    while todo:
+        x,y=todo.popleft()
+        if 120*x-43*y>large: found=True;break
+        for pt in [(x+2,y),(x-2,y),(x,y+2),(x,y-2)]:
+            if pt in rows and pt not in seen: seen.add(pt);todo.append(pt)
+    assert found
+    print('crossing endpoints in grid units',ends)
+    return low,large,same
+
+def logarithm_lower(x):
+    assert x>=1
+    t=(x-1)/(x+1)
+    return 2*sum(t**(2*k+1)/(2*k+1) for k in range(64))
+
+def endpoint_bound(a,b):
+    p=[F(492905,1000000),F(310942,1000000),F(196153,1000000)]
+    assert sum(p)==1
+    entropy=sum(x*logarithm_lower(1/x) for x in p)
+    cost=sum(x*(a+i*b) for i,x in enumerate(p))
+    assert entropy/cost>F(3897219,100000000)
+    print('exact lower excess > 0.03897219; diagnostic:',float(entropy/cost))
+    return {'lower':'2.03897219','general_cost':str(a),'same_sign_cost':str(b)}
+
+
+def verify_lower():
+    low, high, same = geometry()
+    general = check_reverse_cost(low, high, 18.125, 32)
+    fast = check_reverse_cost(same, high, 12, 4)
+    assert general["passed"] and fast["passed"]
+    assert 0 < general["peak_units"] <= 36950
+    assert 0 < fast["peak_units"] <= 24532
+    result = endpoint_bound(F(general["peak_units"], H*REVERSE_DENOMINATOR), F(fast["peak_units"], H*REVERSE_DENOMINATOR))
+    assert F(result["lower"]) == F(203897219, 100000000)
+    print(json.dumps(result))
+    return "203897219/100000000"
+
+
+
 if __name__ == "__main__":
-    if not __debug__:
-        raise RuntimeError("The verifier requires assertions")
+    lower = verify_lower()
     upper = main_replay()
-    print(json.dumps({"interval": ["2", upper]}), flush=True)
+    print(json.dumps({"interval": [lower, upper]}), flush=True)
