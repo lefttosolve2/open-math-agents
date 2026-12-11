@@ -1,0 +1,18 @@
+{
+  "id": "mse4746555-product-support",
+  "title": "Monomial count in the product over all subsets of a fixed size",
+  "statement": "For integers $1\\leq t\\lt n$, put $k=n-t$. Multiply the polynomials $\\sum_{j\\in S}x^j$ over all $k$-element subsets $S$ of $\\{0,1,\\ldots,n-1\\}$. Is the number of nonzero monomials $(n-1)\\binom{n}{k}+1-2\\binom{n}{k+1}$?",
+  "why_open": "Fabius Wiesner conjectures the count for t=1 and asks for a formula for arbitrary t. The answer and its discussion identify the highest degree when t=1 and leave the general count open.",
+  "references": [
+    "https://math.stackexchange.com/questions/4746555/computing-the-number-of-monomials-of-a-certain-polynomial"
+  ],
+  "fields": [
+    "Combinatorics",
+    "General Algebra"
+  ],
+  "authors": [
+    "Fabius Wiesner"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2023
+}
