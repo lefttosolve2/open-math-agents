@@ -202,7 +202,7 @@ def verify_upper():
         require(value <= table[w], 'failed upper inequality ' + str(w))
     return UPPER
 
-UPPER = Fraction("3.114749")
+UPPER = Fraction("3.114747")
 
 SITE_WEIGHTS = {
     (0, 0, 5): 3343330221,
@@ -1137,7 +1137,7 @@ def verify_lower():
 
 WIDTH = 17
 COST_LIMIT = 168
-LOWER = Fraction("2.98465")
+LOWER = Fraction("2.984675")
 COST_DATA = (
     'c-rlq*N^N*c87<Z7`vG>**WJl@n%U^y3(!|yV{ii?Slco`ptm<fB1I}d#2f~9!Ym>$P0t@Fwk6z6;7S>6{~8>w)S8DRWC|W'
     'ic*xK6s0IdDN0d_Qj}*($=3h#KLyAA_kWi<L$Q!YQHoNOq7<blMJY;Aic*wwXt4D04A8LJsgtcJYs)vHbQSepzb#qzYAd+j'
