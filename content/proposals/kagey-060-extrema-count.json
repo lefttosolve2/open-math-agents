@@ -1,0 +1,17 @@
+{
+  "id": "kagey-060-extrema-count",
+  "title": "Do local extrema counts determine subsequence sign patterns?",
+  "statement": "For a real sequence of distinct entries, associate to each subsequence of length at least two the word of signs of its successive differences. For two sequences of the same length, does equality of their numbers of interior local minima and of their numbers of interior local maxima imply equality of their numbers of distinct such sign words?",
+  "why_open": "Related question 4 of Peter Kagey's Problem 60 asks if local extrema counts determine the number of equivalence classes of subsequences.",
+  "references": [
+    "https://peterkagey.com/problems/060/"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
