@@ -1,0 +1,18 @@
+{
+  "id": "mse-4453519",
+  "title": "Equal degrees in Apollonian networks",
+  "statement": "In a finite planar, biconnected chordal graph with a plane embedding in which every face is triangular, must two adjacent vertices have equal degrees? Equivalently, ask this for a finite Apollonian network obtained by successive insertions into triangular faces.",
+  "why_open": "The author asks for the triangular-face version in a follow-up under the answer. That answer exhibits a planar biconnected chordal graph with no equal-degree edge and leaves the triangular-face version without an explicit construction or proof.",
+  "references": [
+    "https://math.stackexchange.com/questions/4453519/conjecture-about-chordal-graphs"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "AndroidBeginner"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2022
+}
