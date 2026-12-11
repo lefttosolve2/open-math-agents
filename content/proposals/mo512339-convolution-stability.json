@@ -1,0 +1,19 @@
+{
+  "id": "mo512339-convolution-stability",
+  "title": "Existence of the ordinary convolution dispersion bound in degrees two and three",
+  "statement": "For a finite nonnegative vector $x$ let $F(x)=(\\sum_i x_i)(\\sum_i x_i^3)-(\\sum_i x_i^2)^2$. For ordinary convolution $z=x*y$, and each of $n=2,3$, there exists a constant $C_n>0$ such that $C_n F(x)F(y)\\le F(z)$ for all nonnegative $x$ and $y$ of length $n+1$. In every fixed length the existence of such a constant is equivalent to the following zero-set assertion for nonnegative inputs with coordinate sums one: $F(x*y)=0$ implies $F(x)=F(y)=0$.",
+  "why_open": "Veronica Phan asked for a positive constant in each fixed size, and Peter Mueller explicitly asked about n=2 and n=3. The public answer gives a counterexample for cyclic convolution. The existing small-degree binary polynomial results address the zero set, and the original discussion has no positive constant theorem for the two requested degrees.",
+  "references": [
+    "https://mathoverflow.net/questions/512339/an-inequality-related-to-the-unfair-0-1-polynomial-conjecture",
+    "https://mathoverflow.net/questions/512339/an-inequality-related-to-the-unfair-0-1-polynomial-conjecture#comment1337075_512339"
+  ],
+  "fields": [
+    "Analysis",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Veronica Phan"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
