@@ -1,0 +1,18 @@
+{
+  "id": "circular-descent-bottom-bijection",
+  "title": "A bijection preserving descent bottoms in circular permutations",
+  "statement": "Give a bijective proof that the number of ordinary permutations on $n$ letters with $k$ descents equals the number of circular permutations on $n+1$ letters with $k$ large circular descents. A large circular descent is an adjacent ordered pair $(a,b)$ in the cyclic word with $a$ at least $b+2$. The bijection should preserve the number of descents.",
+  "why_open": "After Theorem 27 in Section 5.2 of An order on circular permutations, the authors explicitly leave a bijective proof open. Their proof equates the two counting recurrences.",
+  "references": [
+    "https://doi.org/10.37236/9982"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Antoine Abram",
+    "Nathan Chapelier-Laget",
+    "Christophe Reutenauer"
+  ],
+  "proposer": "JJYYY-JJY"
+}
