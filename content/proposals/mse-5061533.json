@@ -1,0 +1,18 @@
+{
+  "id": "mse-5061533",
+  "title": "Intermediate plateaux at extreme points of Dirac-constrained monotone functions",
+  "statement": "For $0lt mlt 1$, consider functions $f:[0,1]\times[0,1]\to[0,1]$ nondecreasing in their first argument, with $f(t,t)=m$ at each Dirac anchor $t$. In this one-dimensional case of the original conjecture, must each anchored slice of every extreme point take its intermediate value $m$ at at most one point?",
+  "why_open": "The author confirms that the Dirac constraint evaluates a slice at its anchor. The original discussion gives neither a proof of the conjectured singleton plateau nor a counterexample.",
+  "references": [
+    "https://math.stackexchange.com/questions/5061533/extreme-points-of-monotone-functions"
+  ],
+  "fields": [
+    "Analysis",
+    "Real Functions"
+  ],
+  "authors": [
+    "Jancsi"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2025
+}
