@@ -1,0 +1,18 @@
+{
+  "id": "mse4662615-chromatic-triple",
+  "title": "Must a 3-colorable graph with a chromatic triple contain a uniquely 3-colorable subgraph?",
+  "statement": "Call three vertices a chromatic triple if they receive pairwise distinct colors in every proper 3-coloring. Call a graph uniquely 3-colorable if its chromatic number is 3 and its proper 3-colorings all induce the same partition into color classes. If a simple 3-colorable graph contains a chromatic triple, must it have a uniquely 3-colorable subgraph?",
+  "why_open": "This is the explicit conjecture of the linked post. The thread has no answers. The proposed six-cycle in the comments does not have the required triple, as the author points out. No proof or counterexample for this exact conjecture was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/4662615"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "AndroidBeginner"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
