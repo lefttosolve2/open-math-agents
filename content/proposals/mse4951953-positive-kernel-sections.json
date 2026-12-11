@@ -1,0 +1,18 @@
+{
+  "id": "mse4951953-positive-kernel-sections",
+  "title": "Linear independence of a kernel section and a derivative section",
+  "statement": "Let $\\Omega\\subseteq\\mathbb R$ be open and let $k:\\Omega\\times\\Omega\\to\\mathbb R$ be a symmetric $C^1$ kernel. Assume $k$ is strictly positive definite, meaning that every matrix $(k(x_i,x_j))_{i,j=1}^n$ for pairwise distinct $x_i\\in\\Omega$ is positive definite. Is it true that for all $x_1,x_2\\in\\Omega$, the functions $k(\\cdot,x_1)$ and $\\partial_1 k(\\cdot,x_2)$ are linearly independent? Here $\\partial_1$ is differentiation in the first variable.",
+  "why_open": "The original post explicitly conjectures this for arbitrary symmetric strictly positive definite kernels and treats a translation-invariant special case. It has no answers, and no prior disproof of the exact assertion was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/4951953"
+  ],
+  "fields": [
+    "Functional Analysis",
+    "Analysis"
+  ],
+  "authors": [
+    "amsmath"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
