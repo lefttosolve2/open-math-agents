@@ -1,0 +1,18 @@
+import CodedRank5Branch0
+import CodedRank5Branch1
+import CodedRank5Branch2
+import CodedRank5Branch3
+import CodedRank5Branch4
+import CodedRank5Branch5
+import CodedRank5Branch6
+import CodedRank5Branch7
+import CodedRank5Branch8
+import CodedRank5Branch9
+import CodedRank5Branch10
+import CodedRank5Branch11
+import CodedRank5Branch12
+import CodedRank5Branch13
+namespace TriLower
+theorem sharded14r5 : codedRowTest rowHeights14 14 5=true :=
+  assembleCoded5 coded5branch0 coded5branch1 coded5branch2 coded5branch3 coded5branch4 coded5branch5 coded5branch6 coded5branch7 coded5branch8 coded5branch9 coded5branch10 coded5branch11 coded5branch12 coded5branch13
+end TriLower
