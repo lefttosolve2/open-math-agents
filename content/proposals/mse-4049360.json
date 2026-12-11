@@ -1,0 +1,18 @@
+{
+  "id": "mse-4049360",
+  "title": "Uniqueness of a positive initial value for a nonlinear recurrence converging to zero",
+  "statement": "Fix real $A,B$ and $0lt\\rho\\lt 1$. For $x_0>0$, define $x_{n+1}=x_n-\\rho^{4n}/(x_nD_n^2)$, where $D_n=A\\sum_{k=0}^n x_k-\\sum_{k=0}^{n-1}\\rho^{2k}/x_k+Bx_0$. Is there exactly one initial value for which every step is defined, all $x_n$ are positive, and $x_n\\to0$?",
+  "why_open": "The original post conjectures existence and uniqueness using an asserted monotonic dependence on the initial value. It has no answers or comments giving a proof or counterexample.",
+  "references": [
+    "https://math.stackexchange.com/questions/4049360/uniqueness-of-the-solution-to-a-difference-equation"
+  ],
+  "fields": [
+    "Analysis",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "Dr. Kandy Junior"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2021
+}
