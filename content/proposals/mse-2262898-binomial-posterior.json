@@ -1,0 +1,18 @@
+{
+  "id": "mse-2262898-binomial-posterior",
+  "title": "Log-concavity of posterior means in two Bernoulli trials",
+  "statement": "Let the prior distribution of $\\theta\\in[0,1]$ have a density, and let $X\\mid\\theta$ have the binomial distribution with two trials and success probability $\\theta$. With $m_k=\\mathbb E[\\theta\\mid X=k]$ for $k=0,1,2$ and positive probabilities for these events, is $m_1^2\\ge m_0m_2$ for every such prior?",
+  "why_open": "The original question establishes the inequality for Beta priors and asks whether it holds for every density on the unit interval. The thread has no answers.",
+  "references": [
+    "https://math.stackexchange.com/questions/2262898/conditional-expectations-of-binomial-probability-log-concave"
+  ],
+  "fields": [
+    "Probability",
+    "Measure & Integration"
+  ],
+  "authors": [
+    "ks11469"
+  ],
+  "year": 2017,
+  "proposer": "JJYYY-JJY"
+}
