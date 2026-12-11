@@ -1,13 +1,5 @@
 import OMAStatements.S_mo_409747
-import Mathlib
 
-open OMA.S_mo_409747
-
+open OMA.S_mo_409747 in
 theorem OMA.solution : type_of% @OMA.S_mo_409747.main := by
-  refine ⟨?_, ?_, by decide, by decide, by decide⟩
-  · rintro ⟨a, b, c⟩ ⟨d, e, f⟩ ⟨g, h, i⟩
-    simp only [fmul, Prod.mk.injEq]
-    refine ⟨by ring, by ring, by ring⟩
-  · rintro ⟨a, b, c⟩ ⟨d, e, f⟩
-    simp only [fmul, Prod.mk.injEq]
-    refine ⟨by ring, by ring, by ring⟩
+  refine ⟨fun _ _ _ => ?_, fun _ _ => ?_, rfl, rfl, rfl⟩ <;> simp only [fmul, Prod.mk.injEq] <;> exact ⟨by ring, by ring, by ring⟩
