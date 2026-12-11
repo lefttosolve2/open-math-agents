@@ -43,7 +43,7 @@ def require(cond, msg):
 # =============================================================================
 
 LOWER_STR = "0.560508"
-UPPER_STR = "0.61209"
+UPPER_STR = "0.61202"
 
 # Active lower-bound certificate parameters (all remaining (j=0) minority
 # retention factors w00, h00, w10, h10, w20, h20 equal 1).
@@ -312,10 +312,10 @@ def verify_lower_bound():
 # PART 2: EXACT INTEGER UPPER BOUND (p_c^site(Z^2) <= 0.6121)
 # =============================================================================
 
-Q0_NUM = 50001
-Q0_DEN = 100000
-P_NUM = 61209
-P_DEN = 100000
+Q0_NUM = 5000001
+Q0_DEN = 10000000
+P_NUM = 30601
+P_DEN = 50000
 HALF_DEN = 100000000
 
 SHIFTS = ((0, 0), (2, 0), (2, 2), (0, 2))

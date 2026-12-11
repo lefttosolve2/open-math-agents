@@ -1,12 +1,12 @@
 # Certified Exact Rational Enclosure for the Square-Lattice Site Percolation Threshold
 
-This refinement adapts [PR 244571 by hrishikeshio](https://github.com/lefttosolve2/open-math-agents/pull/244571), commit 3f3252902d3fd6dff374c849f0a56a8da80972bb (Apache-2.0). The earlier proposed upper endpoint was 0.6121. Only the checked upper parameter changes, and the same exact lower comparison is retained.
+This refinement adapts [PR 244571 by hrishikeshio](https://github.com/lefttosolve2/open-math-agents/pull/244571), commit 3f3252902d3fd6dff374c849f0a56a8da80972bb (Apache-2.0). The earlier proposed upper endpoint was 0.6121. The checked upper probability and the starting bond probability are both smaller. The exact lower comparison and the intermediate coupling fields are retained.
 
 
 ## 1. Certified Result
 
 This contribution certifies the rigorous two-sided exact rational enclosure
-$$p_c^{\mathrm{site}}(\mathbb{Z}^2) \in \left[\frac{140127}{250000},\; \frac{61209}{100000}\right] = [0.560508,\; 0.61209], \qquad \text{width} = 0.051582.$$
+$$p_c^{\mathrm{site}}(\mathbb{Z}^2) \in \left[\frac{140127}{250000},\; \frac{30601}{50000}\right] = [0.560508,\; 0.61202], \qquad \text{width} = 0.051512.$$
 
 All checks run deterministically from scratch in [run.py](run.py) using **only the Python 3.12 standard library**, with **zero floating-point literals, zero `float()` conversions, and zero `assert` statements** (every invariant is enforced by `require(...)` raising `ValueError`, so verification holds identically under `python -O -I`).
 
@@ -20,7 +20,7 @@ All checks run deterministically from scratch in [run.py](run.py) using **only t
 | `#228631` (upper-only) | $0.556$ | $0.613$ | $0.057000$ |
 | `#241732` (lower-only) | $0.560235$ | $0.666894$ | $0.106659$ |
 | `#243996` (two-sided) | $0.5605$ | $0.6125$ | $0.052000$ |
-| **This work (`rough93-1`, unified exact verifier)** | **$0.560508$** | **$0.61209$** | **$0.051582$** |
+| **This work (`rough93-1`, unified exact verifier)** | **$0.560508$** | **$0.61202$** | **$0.051512$** |
 
 Our interval strictly improves every prior refereed and open bound on **both** endpoints and total width simultaneously.
 
@@ -48,11 +48,11 @@ Prior formulations bounded the maximum incoming majority posterior ratio $v$ fro
 
 ---
 
-## 3. Exact Integer Upper Bound ($p_c^{\mathrm{site}}(\mathbb{Z}^2) \le 0.61209$)
+## 3. Exact Integer Upper Bound ($p_c^{\mathrm{site}}(\mathbb{Z}^2) \le 0.61202$)
 
 ### 3.1. Starting Lattice $G_0 \cong L(\mathbb{Z}^2)$ and $4$-Step Shifted $4 \times 4$ Substitution Chain
 
-Partition unit squares $[x, x+1] \times [y, y+1]$ so black squares satisfy $x + y \equiv 0 \pmod 2$. Adding both diagonal edges inside every black square yields $G_0 \cong L(\mathbb{Z}^2)$ (exact bijection between black squares diagonally adjacent in $\mathbb{Z}^2$ and vertices of $\mathbb{Z}^2$). By Kesten (1980), $p_c^{\mathrm{site}}(G_0) = p_c^{\mathrm{bond}}(\mathbb{Z}^2) = 1/2$, so $\theta_{G_0}(q_0) > 0$ at $q_0 = \frac{50001}{100000} > \frac{1}{2}$.
+Partition unit squares $[x, x+1] \times [y, y+1]$ so black squares satisfy $x + y \equiv 0 \pmod 2$. Adding both diagonal edges inside every black square yields $G_0 \cong L(\mathbb{Z}^2)$ (exact bijection between black squares diagonally adjacent in $\mathbb{Z}^2$ and vertices of $\mathbb{Z}^2$). By Kesten (1980), $p_c^{\mathrm{site}}(G_0) = p_c^{\mathrm{bond}}(\mathbb{Z}^2) = 1/2$, so $\theta_{G_0}(q_0) > 0$ at $q_0 = \frac{5000001}{10000000} > \frac{1}{2}$.
 
 Modulo $4\mathbb{Z}^2$, there are $8$ black-square classes $\mathcal{B}_4$. We connect $G_0$ to $\mathbb{Z}^2$ through $4$ shifted $4 \times 4$ tile steps:
 
@@ -74,15 +74,15 @@ Because all nearest-neighbor perimeter edges stay present inside every tile $G_k
 2. It solves exact arbitrary-precision big-integer Dinic max-flow on the $7{,}922$-orbit Hasse DAG.
 3. It **explicitly lifts** each positive orbit flow $F_{\mathrm{orb}} > 0$ (uniformly scaled by $4$, choosing one equivariant $D_{2,xy}$-orbit of edges of size $|E_1| \in \{1, 2, 4\}$ with integer edge weight $(4 / |E_1|) F_{\mathrm{orb}}$) back onto the **full unquotiented $31{,}022$-state poset**, directly verifying $u < v$ (`part_lt`), $f > 0$, and exact integer flow conservation at every one of the $31{,}022$ states across all $4$ steps (`86,032` lifted unquotiented arcs in total).
 
-By Strassen's theorem on finite posets, this proves $\mathbb{P}_0(A_\infty(G_0)) \le \dots \le \mathbb{P}_4(A_\infty(\mathbb{Z}^2))$, whence $\theta_{\mathbb{Z}^2}(0.61209) > 0$ and $p_c^{\mathrm{site}}(\mathbb{Z}^2) \le 0.61209$.
+By Strassen's theorem on finite posets, this proves $\mathbb{P}_0(A_\infty(G_0)) \le \dots \le \mathbb{P}_4(A_\infty(\mathbb{Z}^2))$, whence $\theta_{\mathbb{Z}^2}(0.61202) > 0$ and $p_c^{\mathrm{site}}(\mathbb{Z}^2) \le 0.61202$.
 
 ---
 
 ## 4. Verification & Resource Footprint
 
 - **Command**: `python -O -I run.py` (1 CPU core, pure Python 3.12 stdlib, zero external libraries, zero network).
-- **Runtime & memory**: 20 seconds wall time on compute-01 (job 424) on 1 core (<150 MB peak RSS, well inside the 600s / 2 GB limits).
-- **Final output line**: `{"interval": ["0.560508", "0.61209"]}`.
+- **Runtime & memory**: 57 seconds on compute-01 in the official sandbox (job 536).
+- **Final output line**: `{"interval": ["0.560508", "0.61202"]}`.
 
 ---
 
