@@ -15,22 +15,8 @@ theorem col_sum (q : ℂ) (f : ℕ → ℂ) (i j : ℕ) (hj : 1 ≤ j) :
     intro k
     unfold T
     by_cases h1 : k = j
-    · subst h1
-      have h2 : k ≠ k - 1 := by omega
-      have h3 : k ≠ k + 1 := by omega
-      simp [h2, h3]
-    · by_cases h2 : j = k + 1
-      · have h4 : k = j - 1 := by omega
-        have h3 : k ≠ j + 1 := by omega
-        rw [if_neg h1, if_pos h2, if_neg h1, if_pos h4, if_neg h3, h4]
-        ring
-      · by_cases h3 : k = j + 1
-        · have h4 : k ≠ j - 1 := by omega
-          rw [if_neg h1, if_neg h2, if_pos h3, if_neg h1, if_neg h4, if_pos h3, h3]
-          ring
-        · have h4 : k ≠ j - 1 := by omega
-          rw [if_neg h1, if_neg h2, if_neg h3, if_neg h1, if_neg h4, if_neg h3]
-          ring
+    · grind
+    · grind
   rw [Finset.sum_congr rfl (fun k _ => hT k), Finset.sum_add_distrib, Finset.sum_add_distrib,
     Finset.sum_ite_eq', Finset.sum_ite_eq', Finset.sum_ite_eq']
   have m1 : j ∈ Finset.Icc 1 (i + j + 1) :=
@@ -39,13 +25,8 @@ theorem col_sum (q : ℂ) (f : ℕ → ℂ) (i j : ℕ) (hj : 1 ≤ j) :
     Finset.mem_Icc.2 ⟨by omega, by omega⟩
   rw [if_pos m1, if_pos m3]
   by_cases hj2 : 2 ≤ j
-  · have m2 : j - 1 ∈ Finset.Icc 1 (i + j + 1) :=
-    Finset.mem_Icc.2 ⟨by omega, by omega⟩
-    rw [if_pos m2]
-    ring
-  · have hj1 : j = 1 := by omega
-    subst hj1
-    simp
+  · grind
+  · simp_all
 
 theorem row_sum (q : ℂ) (g : ℕ → ℂ) (i j : ℕ) (hi : 1 ≤ i) :
     ∑ k ∈ Finset.Icc 1 (i + j + 1), T q i k * g k =
@@ -58,23 +39,8 @@ theorem row_sum (q : ℂ) (g : ℕ → ℂ) (i j : ℕ) (hi : 1 ≤ i) :
     intro k
     unfold T
     by_cases h1 : i = k
-    · subst h1
-      have h2 : i ≠ i - 1 := by omega
-      have h3 : i ≠ i + 1 := by omega
-      simp [h2, h3]
-    · have h1' : k ≠ i := fun h => h1 h.symm
-      by_cases h2 : k = i + 1
-      · have h4 : k ≠ i - 1 := by omega
-        rw [if_neg h1, if_pos h2, if_neg h1', if_neg h4, if_pos h2, h2]
-        ring
-      · by_cases h3 : i = k + 1
-        · have h4 : k = i - 1 := by omega
-          have h5 : k ≠ i + 1 := by omega
-          rw [if_neg h1, if_neg h2, if_pos h3, if_neg h1', if_pos h4, if_neg h5, h4]
-          ring
-        · have h4 : k ≠ i - 1 := by omega
-          rw [if_neg h1, if_neg h2, if_neg h3, if_neg h1', if_neg h4, if_neg h2]
-          ring
+    · grind
+    · grind
   rw [Finset.sum_congr rfl (fun k _ => hT k), Finset.sum_add_distrib, Finset.sum_add_distrib,
     Finset.sum_ite_eq', Finset.sum_ite_eq', Finset.sum_ite_eq']
   have m1 : i ∈ Finset.Icc 1 (i + j + 1) :=
@@ -83,13 +49,8 @@ theorem row_sum (q : ℂ) (g : ℕ → ℂ) (i j : ℕ) (hi : 1 ≤ i) :
     Finset.mem_Icc.2 ⟨by omega, by omega⟩
   rw [if_pos m1, if_pos m3]
   by_cases hi2 : 2 ≤ i
-  · have m2 : i - 1 ∈ Finset.Icc 1 (i + j + 1) :=
-    Finset.mem_Icc.2 ⟨by omega, by omega⟩
-    rw [if_pos m2]
-    ring
-  · have hi1 : i = 1 := by omega
-    subst hi1
-    simp
+  · grind
+  · simp_all
 
 end OMA.P182626
 
@@ -106,36 +67,26 @@ theorem OMA.solution : type_of% @OMA.S_mo_182626.main := by
   have e0 : q + ((a + b + 1 : ℕ) : ℂ) ≠ 0 := hq _ (by omega)
   have e1 : q + ((a + b + 2 : ℕ) : ℂ) ≠ 0 := hq _ (by omega)
   push_cast at e0 e1
-  have d0 : q + (a + 1) + (b + 1) - 1 ≠ 0 := by
-    intro h; apply e0; linear_combination h
-  have d1 : q + (a + 1) + (b + 1 + 1) - 1 ≠ 0 := by
-    intro h; apply e1; linear_combination h
-  have d1' : q + (a + 1 + 1) + (b + 1) - 1 ≠ 0 := by
-    intro h; apply e1; linear_combination h
+  have d0 : q + (a + 1) + (b + 1) - 1 ≠ 0 := by grind
+  have d1 : q + (a + 1) + (b + 1 + 1) - 1 ≠ 0 := by grind
+  have d1' : q + (a + 1 + 1) + (b + 1) - 1 ≠ 0 := by grind
   rcases Nat.eq_zero_or_pos a with ha | ha <;> rcases Nat.eq_zero_or_pos b with hb | hb
-  · subst ha; subst hb
-    simp only [Nat.cast_zero, zero_add, zero_mul, neg_zero, mul_zero, add_zero] at *
-    field_simp
-    ring
+  · grind
   · subst ha
     have e2 : q + ((b : ℕ) : ℂ) ≠ 0 := hq _ hb
-    have d2 : q + (0 + 1) + (b : ℂ) - 1 ≠ 0 := by
-      intro h; apply e2; linear_combination h
+    have d2 : q + (0 + 1) + (b : ℂ) - 1 ≠ 0 := by grind
     simp only [Nat.cast_zero, zero_add, zero_mul, neg_zero, mul_zero, add_zero] at *
     field_simp
     ring
   · subst hb
     have e2 : q + ((a : ℕ) : ℂ) ≠ 0 := hq _ ha
-    have d2 : q + (a : ℂ) + (0 + 1) - 1 ≠ 0 := by
-      intro h; apply e2; linear_combination h
+    have d2 : q + (a : ℂ) + (0 + 1) - 1 ≠ 0 := by grind
     simp only [Nat.cast_zero, zero_add, zero_mul, neg_zero, mul_zero, add_zero] at *
     field_simp
     ring
   · have e2 : q + ((a + b : ℕ) : ℂ) ≠ 0 := hq _ (by omega)
     push_cast at e2
-    have d2 : q + (a + 1) + (b : ℂ) - 1 ≠ 0 := by
-      intro h; apply e2; linear_combination h
-    have d3 : q + (a : ℂ) + (b + 1) - 1 ≠ 0 := by
-      intro h; apply e2; linear_combination h
+    have d2 : q + (a + 1) + (b : ℂ) - 1 ≠ 0 := by grind
+    have d3 : q + (a : ℂ) + (b + 1) - 1 ≠ 0 := by grind
     field_simp
     ring

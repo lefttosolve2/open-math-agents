@@ -17,8 +17,7 @@ theorem OMA.natDeg (k : ℕ) (z y : ℂ) (hz : z ≠ 0) :
     (C z * X ^ (k + 2) + (X - C y)).natDegree = k + 2 := by
   rw [natDegree_add_eq_left_of_natDegree_lt]
   · exact natDegree_C_mul_X_pow _ _ hz
-  · rw [natDegree_C_mul_X_pow _ _ hz, natDegree_X_sub_C]
-    omega
+  · simp_all
 
 theorem OMA.ne0 (k : ℕ) (z y : ℂ) (hz : z ≠ 0) :
     (C z * X ^ (k + 2) + (X - C y)) ≠ 0 := by
@@ -64,13 +63,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_313576.main := by
         simp at h2
       · have e1 : a * (z * a ^ (k + 1) + 1) = 0 := by
           rw [← h1]; ring
-        have e2 : z * a ^ (k + 1) = -1 := by
-          have := (mul_eq_zero.mp e1).resolve_left ha
-          linear_combination this
+        have e2 : z * a ^ (k + 1) = -1 := by grind
         have : z * (((k:ℂ) + 2) * a ^ (k + 1)) + 1 = 0 := by
           simpa using h2
-        have h3 : ((k:ℂ) + 1) = 0 := by
-          linear_combination -this + ((k:ℂ) + 2) * e2
+        have h3 : ((k:ℂ) + 1) = 0 := by grind
         have : ((k + 1 : ℕ) : ℂ) = 0 := by push_cast; exact h3
         exact absurd (Nat.cast_eq_zero.mp this) (by omega)
     rw [Multiset.toFinset_card_of_nodup hnd, IsAlgClosed.card_roots_eq_natDegree, hdeg]
