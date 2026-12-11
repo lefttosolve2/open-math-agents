@@ -265,10 +265,46 @@ theorem ninePositionUnique (m A i j : ℕ) (hm : 1 ≤ m) (hi : i < m) (hj : j <
   have := hmle.trans (Nat.le_of_dvd hdpos hdvd)
   omega
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+/-- Fixed modulus excludes every one-nine length from 17 through 999. -/
+private lemma oneNineLongBounded (n j : ℕ) (hn : 17 ≤ n) (hnmax : n < 1000)
+    (hnmod : n % 18 = 7) (hj : j < n) :
+    ¬ 3^13 ∣ Nat.ofDigits 10 (List.replicate n 1) + 2*10^j := by
+  let rep : ℕ → ℕ := Nat.rec 0 (fun _ x => (1 + 10*x) % (3^13))
+  let p10 : ℕ → ℕ := Nat.rec 1 (fun _ x => (10*x) % (3^13))
+  have rep_eq (l : ℕ) : rep l = Nat.ofDigits 10 (List.replicate l 1) % (3^13) := by
+    induction l with
+    | zero => rfl
+    | succ l ih =>
+        change (1 + 10*rep l) % (3^13) = _
+        rw [ih, List.replicate_succ, Nat.ofDigits_cons, Nat.add_mod 1, Nat.mul_mod_mod,
+          ← Nat.add_mod]
+  have p10_eq (l : ℕ) : p10 l = 10 ^ l % (3^13) := by
+    induction l with
+    | zero => rfl
+    | succ l ih =>
+        change (10*p10 l) % (3^13) = _
+        rw [ih, Nat.mul_mod_mod, pow_succ' (10 : ℕ) l]
+  have bounded :
+      ∀ a : Fin 56, 1 ≤ a.val → ∀ b : Fin 1000, b.val < 18*a.val+7 →
+      (rep (18*a.val+7) + 2*p10 b.val) % (3^13) ≠ 0 := by
+    dsimp only [rep, p10]
+    decide +kernel
+  have hnform : n = 18 * (n / 18) + 7 := by omega
+  have ha0 : 1 ≤ n / 18 := by omega
+  have ha1 : n / 18 < 56 := by omega
+  have hb : j < 1000 := by omega
+  have hj' : j < 18 * (n / 18) + 7 := by omega
+  have h := bounded ⟨n / 18, ha1⟩ ha0 ⟨j, hb⟩ hj'
+  change (rep (18*(n/18)+7) + 2*p10 j) % (3^13) ≠ 0 at h
+  rw [← hnform, rep_eq, p10_eq, Nat.add_mod, Nat.mod_mod, Nat.mul_mod_mod, ← Nat.add_mod] at h
+  exact fun hd => h (Nat.mod_eq_zero_of_dvd hd)
+
 /-- The arithmetic obstruction for words with just one nine. The length residue
 and the position bounds follow from the digit conditions. -/
 def H1 : Prop := ∀ n j : ℕ,
-  17 ≤ n → n % 18 = 7 → j < n →
+  1000 ≤ n → n % 18 = 7 → j < n →
   ¬ (3 ^ (n + 1) * (n + 2)) ∣ Nat.ofDigits 10 (List.replicate n 1) + 2 * 10 ^ j
 
 /-- The remaining mixed family, with two or more nines and at least three threes. -/
@@ -309,7 +345,12 @@ theorem main : H1 → H2 → OMA.R_oeis_a398768_R1_H2_R1_H2_R1.H1 := by
       · have hkDigits : Nat.ofDigits 10 ds = k := Nat.ofDigits_digits _ _
         obtain ⟨j, hj, hResidue, hDiv⟩ :=
           oneNineObstruction ds hd hOneNine hOdd hSum (hkDigits.symm ▸ hCounter)
-        exact hOne ds.length j hLen hResidue hj hDiv
+        have hLong : 1000 ≤ ds.length := by
+          by_contra! hShort
+          have hPow : 3 ^ 13 ∣ 3 ^ (ds.length + 1) := pow_dvd_pow _ (by omega)
+          have hMod := hPow.trans ((dvd_mul_right _ _).trans hDiv)
+          exact oneNineLongBounded ds.length j hLen hShort hResidue hj hMod
+        exact hOne ds.length j hLong hResidue hj hDiv
       · have hk81 : 81 ∣ k := by
           have hp : 3 ^ 4 ∣ 3 ^ ds.length := pow_dvd_pow _ (by omega)
           exact hp.trans ((power_three_dvd_digit_prod ds hThree).trans hProd)
