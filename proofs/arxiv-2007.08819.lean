@@ -1,8 +1,6 @@
 import OMAStatements.S_arxiv_2007_08819
 
-namespace OMA.P_arxiv_2007_08819
-
-theorem pow_expand (y : ℤ) : ∀ i : ℕ, ∃ c : ℤ, (1 + y) ^ i = 1 + i * y + y ^ 2 * c := by
+private theorem pow_expand (y : ℤ) : ∀ i : ℕ, ∃ c : ℤ, (1 + y) ^ i = 1 + i * y + y ^ 2 * c := by
   intro i
   induction i with
   | zero => exact ⟨0, by simp⟩
@@ -13,7 +11,7 @@ theorem pow_expand (y : ℤ) : ∀ i : ℕ, ∃ c : ℤ, (1 + y) ^ i = 1 + i * y
     push_cast
     ring
 
-theorem sum_expand (y : ℤ) : ∀ m : ℕ, ∃ c : ℤ,
+private theorem sum_expand (y : ℤ) : ∀ m : ℕ, ∃ c : ℤ,
     (∑ i ∈ Finset.range (2 * m + 1), (1 + y) ^ i) =
       (2 * m + 1) + y * (m * (2 * m + 1)) + y ^ 2 * c := by
   intro m
@@ -29,14 +27,12 @@ theorem sum_expand (y : ℤ) : ∀ m : ℕ, ∃ c : ℤ,
     push_cast
     ring
 
-end OMA.P_arxiv_2007_08819
-
 theorem OMA.solution : type_of% @OMA.S_arxiv_2007_08819.main := by
   intro n k hn hk x hx
   obtain ⟨m, rfl⟩ := hn
   obtain ⟨a, ha⟩ := hx
   obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  obtain ⟨c, hc⟩ := OMA.P_arxiv_2007_08819.sum_expand (x - 1) m
+  obtain ⟨c, hc⟩ := sum_expand (x - 1) m
   have hx1 : (1 : ℤ) + (x - 1) = x := by ring
   rw [hx1] at hc
   set N : ℤ := ((2 * m + 1 : ℕ) : ℤ) with hN
