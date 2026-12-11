@@ -1,0 +1,18 @@
+{
+  "id": "mse2847069-fixed-product-minimum",
+  "title": "Equal entries minimize the fixed-product power sum for large products",
+  "statement": "Let $k\\geq 1$ be an integer and let $P\\in[2^{-k},1]$. Among all real $k$-tuples with $0\\leq x_i\\leq 1$ and $\\prod_{i=1}^k x_i=P$, is the minimum of $\\sum_{i=1}^k(1-x_i)^k$ attained when every $x_i=P^{1/k}$?",
+  "why_open": "Calvin ODowd asks whether equality of all coordinates is optimal under this explicit product cutoff. The original post and its discussion identify the possible shape of a stationary tuple, leaving the cutoff conjecture open.",
+  "references": [
+    "https://math.stackexchange.com/questions/2847069/an-annoying-optimization-problem"
+  ],
+  "fields": [
+    "Real Functions",
+    "Analysis"
+  ],
+  "authors": [
+    "Calvin ODowd"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2018
+}
