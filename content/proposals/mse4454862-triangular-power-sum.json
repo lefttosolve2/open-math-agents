@@ -1,0 +1,18 @@
+{
+  "id": "mse4454862-triangular-power-sum",
+  "title": "A triangular power sum bounds the triangular integral",
+  "statement": "For every integer $n\\ge1$ and real $a\\ge0$, prove\n$$\n\\int_1^n x^{-a}\\left(\\int_{n-x+1}^n y^{-a}\\,dy\\right)dx\n\\ \\le\\ \\sum_{i=1}^n\\sum_{j=n-i+1}^n i^{-a}j^{-a}.\n$$\nThis includes the conjectured case $a\\ge2$.",
+  "why_open": "The source conjectures the inequality for a at least two and has no posted answer. Slicing by x+y and comparing each unit cell with a distinct endpoint proves the inequality for all nonnegative exponents.",
+  "references": [
+    "https://math.stackexchange.com/questions/4454862"
+  ],
+  "fields": [
+    "Analysis",
+    "Real Functions"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "River Li"
+  ],
+  "year": 2022
+}
