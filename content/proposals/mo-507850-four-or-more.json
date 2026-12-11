@@ -1,0 +1,17 @@
+{
+  "id": "mo-507850-four-or-more",
+  "title": "Four or more equal-diameter quadrilaterals in a triangle",
+  "statement": "For every integer n at least four, can every nondegenerate plane triangle be partitioned into exactly n strictly convex quadrilaterals with pairwise disjoint interiors and the same diameter?",
+  "why_open": "Nandakumar asks for a dissection of an arbitrary triangle into a prescribed number of strictly convex quadrilaterals of equal diameter. The source has no posted solution. This proposal covers every admissible count beyond the three-piece case.",
+  "references": [
+    "https://mathoverflow.net/questions/507850/cutting-triangles-into-convex-quadrilaterals-with-equal-diameter"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Nandakumar R"
+  ],
+  "year": 2026
+}
