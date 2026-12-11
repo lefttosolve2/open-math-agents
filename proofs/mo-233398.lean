@@ -42,9 +42,7 @@ def OMA.fin233398 : Ideal (ℕ → ZMod 2) where
   add_mem' := by
     intro a b ha hb
     exact (Set.Finite.union ha hb).subset (Function.support_add a b)
-  zero_mem' := by
-    show (Function.support (0 : ℕ → ZMod 2)).Finite
-    simp
+  zero_mem' := by simp
   smul_mem' := by
     intro c x hx
     show (Function.support (c * x)).Finite
@@ -71,7 +69,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_233398.main) := by
     funext i
     have hi := congrFun hn i
     simp only [Pi.pow_apply, Pi.zero_apply] at hi
-    exact IsReduced.eq_zero (x i) ⟨n, hi⟩
+    simp_all
   have hsurj := (h (ℕ → ZMod 2) hred).2
   obtain ⟨M, hM, hIM⟩ := Ideal.exists_le_maximal OMA.fin233398 OMA.fin233398_ne_top
   classical
@@ -99,7 +97,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_233398.main) := by
       have hmem : (Pi.single i (1 : ZMod 2) : ℕ → ZMod 2) ∈ M := by
         apply hIM
         show (Function.support (Pi.single i (1 : ZMod 2) : ℕ → ZMod 2)).Finite
-        exact Set.Finite.subset (Set.finite_singleton i) Pi.support_single_subset
+        simp
       rw [← hEq, RingHom.mem_ker] at hmem
       simp at hmem
     have h1 := congrFun hv ⟨_, hker⟩
@@ -110,8 +108,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_233398.main) := by
     simpa using h2
   have h3 := congrFun hv ⟨M, hM.isPrime⟩
   rw [hg1 ⟨M, hM.isPrime⟩ rfl, hr0, map_zero] at h3
-  have h4 : (1 : ℕ → ZMod 2) ∈ M := by
-    apply Ideal.Quotient.eq_zero_iff_mem.mp
-    rw [map_one]
-    exact h3.symm
-  exact hM.ne_top ((Ideal.eq_top_iff_one M).mpr h4)
+  have h4 : (1 : ℕ → ZMod 2) ∈ M := by simp_all
+  simp_all

@@ -29,13 +29,8 @@ private lemma tot_v (w : List ℕ) : tot (v w) = (support w).card := by
     ext x
     simp only [B, Finset.mem_union, Finset.mem_filter]
     constructor
-    · rintro ((⟨h, _⟩ | ⟨h, _⟩) | ⟨h, _⟩) <;> exact h
-    · intro h
-      have hmod : x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2 := by omega
-      rcases hmod with h0 | h1 | h2
-      · exact Or.inl (Or.inl ⟨h, h0⟩)
-      · exact Or.inl (Or.inr ⟨h, h1⟩)
-      · exact Or.inr ⟨h, h2⟩
+    · grind
+    · grind
   have hd01 : Disjoint (B 0 w) (B 1 w) := by
     rw [Finset.disjoint_left]
     intro x hx0 hx1
@@ -70,8 +65,7 @@ private lemma support_cons (d : ℕ) (w : List ℕ) :
     rcases hu with hu | ⟨u', rfl, hu'⟩
     · left
       exact ⟨u, hu, rfl⟩
-    · right
-      exact ⟨Nat.ofDigits 3 u', ⟨u', hu', rfl⟩, by simp [Nat.ofDigits_cons]⟩
+    · tauto
   · rintro (⟨u, hu, rfl⟩ | ⟨x, ⟨u, hu, rfl⟩, rfl⟩)
     · exact ⟨u, hu.cons d, rfl⟩
     · exact ⟨d :: u, hu.cons_cons d, by simp [Nat.ofDigits_cons]⟩
@@ -81,11 +75,8 @@ private lemma B_cons_ne {d r : ℕ} (hd : d < 3) (hne : r ≠ d) (w : List ℕ) 
   ext y
   simp only [B, support_cons, Finset.mem_filter, Finset.mem_union, Finset.mem_image]
   constructor
-  · rintro ⟨hy | ⟨x, _, rfl⟩, hmod⟩
-    · exact ⟨hy, hmod⟩
-    · omega
-  · rintro ⟨hy, hmod⟩
-    exact ⟨Or.inl hy, hmod⟩
+  · grind
+  · grind
 
 private lemma B_cons_eq {d : ℕ} (hd : d < 3) {w : List ℕ} (hw : ∀ c ∈ w, c < 3) :
     B d (d :: w) = (support w).image (fun x => d + 3 * x) := by
@@ -112,8 +103,7 @@ private lemma B_cons_eq {d : ℕ} (hd : d < 3) {w : List ℕ} (hw : ∀ c ∈ w,
         simp only [support, List.mem_toFinset, List.mem_map, List.mem_sublists']
         exact ⟨u', hu', rfl⟩
     · exact himg
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨Or.inr ⟨x, hx, rfl⟩, by omega⟩
+  · grind
 
 private lemma card_image_affine (d : ℕ) (s : Finset ℕ) :
     (s.image (fun x => d + 3 * x)).card = s.card :=
@@ -135,19 +125,12 @@ private lemma v_cons {d : ℕ} (hd : d < 3) {w : List ℕ} (hw : ∀ c ∈ w, c 
     rw [B_cons_ne (by omega) (by omega), B_cons_ne (by omega) (by omega),
       B_cons_eq (by omega) hw, card_image_affine, htot]
 
-private lemma vN_zero : vN 0 = (1, 0, 0) := by
-  have h0 : B 0 [] = {0} := by decide
-  have h1 : B 1 [] = ∅ := by decide
-  have h2 : B 2 [] = ∅ := by decide
-  simp [vN, v, h0, h1, h2]
+private lemma vN_zero : vN 0 = (1, 0, 0) := by rfl
 
 private lemma vN_mul_three_add (n : ℕ) {d : ℕ} (hd : d < 3) :
     vN (3 * n + d) = T d (vN n) := by
   by_cases h0 : 3 * n + d = 0
-  · have hn : n = 0 := by omega
-    have hd0 : d = 0 := by omega
-    subst hn; subst hd0
-    simp [vN_zero, T]
+  · aesop
   · have hdig : Nat.digits 3 (3 * n + d) = d :: Nat.digits 3 n := by
       rw [Nat.digits_def' (by norm_num : 1 < 3) (by omega : 0 < 3 * n + d)]
       have hmod : (3 * n + d) % 3 = d := by omega
@@ -155,29 +138,21 @@ private lemma vN_mul_three_add (n : ℕ) {d : ℕ} (hd : d < 3) :
       rw [hmod, hdiv]
     rw [vN, hdig, v_cons hd (fun c hc => Nat.digits_lt_base (by norm_num) hc), ← vN]
 
-private lemma vN_1 : vN 1 = (1, 1, 0) := by
-  simpa [vN_zero, T] using vN_mul_three_add 0 (d := 1) (by omega)
+private lemma vN_1 : vN 1 = (1, 1, 0) := by rfl
 
-private lemma vN_2 : vN 2 = (1, 0, 1) := by
-  simpa [vN_zero, T] using vN_mul_three_add 0 (d := 2) (by omega)
+private lemma vN_2 : vN 2 = (1, 0, 1) := by rfl
 
-private lemma vN_3 : vN 3 = (2, 1, 0) := by
-  simpa [vN_1, T] using vN_mul_three_add 1 (d := 0) (by omega)
+private lemma vN_3 : vN 3 = (2, 1, 0) := by rfl
 
-private lemma vN_4 : vN 4 = (1, 2, 0) := by
-  simpa [vN_1, T] using vN_mul_three_add 1 (d := 1) (by omega)
+private lemma vN_4 : vN 4 = (1, 2, 0) := by rfl
 
-private lemma vN_5 : vN 5 = (1, 1, 2) := by
-  simpa [vN_1, T] using vN_mul_three_add 1 (d := 2) (by omega)
+private lemma vN_5 : vN 5 = (1, 1, 2) := by rfl
 
-private lemma vN_6 : vN 6 = (2, 0, 1) := by
-  simpa [vN_2, T] using vN_mul_three_add 2 (d := 0) (by omega)
+private lemma vN_6 : vN 6 = (2, 0, 1) := by rfl
 
-private lemma vN_7 : vN 7 = (1, 2, 1) := by
-  simpa [vN_2, T] using vN_mul_three_add 2 (d := 1) (by omega)
+private lemma vN_7 : vN 7 = (1, 2, 1) := by rfl
 
-private lemma vN_8 : vN 8 = (1, 0, 2) := by
-  simpa [vN_2, T] using vN_mul_three_add 2 (d := 2) (by omega)
+private lemma vN_8 : vN 8 = (1, 0, 2) := by rfl
 
 private def M : ℕ → ℕ → ℤ × ℤ × ℤ → ℤ × ℤ × ℤ
   | 0, _, p => p
@@ -297,7 +272,7 @@ end OMA.S_oeis_a282715
 open OMA.S_oeis_a282715 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a282715.main := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simp [S_eq_tot, vN_zero, vN_1, vN_2, tot]
+  · tauto
   · intro n
     have h30 : vN (3 * n) = T 0 (vN n) := by simpa using vN_mul_three_add n (d := 0) (by omega)
     have h31 : vN (3 * n + 1) = T 1 (vN n) := vN_mul_three_add n (d := 1) (by omega)

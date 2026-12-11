@@ -10,8 +10,7 @@ noncomputable def baseH : Matrix (Fin 3) (Fin 3) ℂ :=
 private def swapGroup (a b : Fin 3) : Subgroup (Equiv.Perm (Fin 3)) where
   carrier := {p | p=1 ∨ p=Equiv.swap a b}
   one_mem' := Or.inl rfl
-  mul_mem' := by
-    rintro p q (rfl | rfl) (rfl | rfl) <;> simp
+  mul_mem' := by aesop
   inv_mem' := by
     rintro p (rfl | rfl) <;> simp
 
@@ -101,17 +100,11 @@ def blockActionHom (ι : Type) {α : Type} (G : Subgroup (Equiv.Perm α)) :
       invFun := fun p => (p.1, (σ p.1).val.symm p.2)
       left_inv := by intro p; simp
       right_inv := by intro p; simp }
-  map_one' := by apply Equiv.ext; intro p; rfl
-  map_mul' := by intros; apply Equiv.ext; intro p; rfl
-
-@[simp] lemma blockActionHom_apply (ι : Type) {α : Type} (G : Subgroup (Equiv.Perm α))
-    (σ : ι → G) (p : ι × α) : blockActionHom ι G σ p = (p.1, (σ p.1).val p.2) := rfl
+  map_one' := by rfl
+  map_mul' := by tauto
 
 def blockGroup (ι : Type) {α : Type} (G : Subgroup (Equiv.Perm α)) :
     Subgroup (Equiv.Perm (ι × α)) := (blockActionHom ι G).range
-
-lemma blockGroup_mem {ι α : Type} {G : Subgroup (Equiv.Perm α)} {π : Equiv.Perm (ι × α)} :
-    π ∈ blockGroup ι G ↔ ∃ σ : ι → G, blockActionHom ι G σ = π := Iff.rfl
 
 lemma blockActionHom_injective (ι : Type) {α : Type} (G : Subgroup (Equiv.Perm α)) :
     Function.Injective (blockActionHom ι G) := by
@@ -177,7 +170,7 @@ lemma block_partition {α : Type} [Fintype α] (ι : Type) [Fintype ι]
   constructor
   · rintro ⟨s,rfl⟩ ⟨b,x⟩
     change (b,c ((s b).val x))=(b,c x)
-    rw [(hc _).mp (s b).property x]
+    grind
   · intro h
     have hfst (b : ι) (x : α) : (π (b,x)).1=b := congrArg Prod.fst (h (b,x))
     have hcolor (b : ι) (x : α) : c (π (b,x)).2=c x := congrArg Prod.snd (h (b,x))
@@ -185,12 +178,12 @@ lemma block_partition {α : Type} [Fintype α] (ι : Type) [Fintype ι]
     have hinj (b : ι) : Function.Injective (F b) := by
       intro x y he
       have he' : π (b,x)=π (b,y) := Prod.ext ((hfst b x).trans (hfst b y).symm) he
-      exact congrArg Prod.snd (π.injective he')
+      simp_all
     let s (b : ι) : Equiv.Perm α := Equiv.ofBijective (F b) (Finite.injective_iff_bijective.mp (hinj b))
     have hs (b : ι) : s b ∈ G := (hc _).mpr (hcolor b)
     refine ⟨fun b => ⟨s b,hs b⟩,?_⟩
     ext ⟨b,x⟩ : 1
-    exact Prod.ext (hfst b x).symm rfl
+    aesop
 
 end OMA.S_mo_456248
 

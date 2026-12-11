@@ -29,11 +29,10 @@ private lemma halfTwist (m p q : ℕ) (h : Odd m ∨ p%2 = q%2) :
     ∃ t : ZMod m, (p : ZMod m) = q + 2*t := by
   rcases h with ⟨k,hk⟩ | he
   · have zero : (m : ZMod m) = 0 := ZMod.natCast_self m
-    have hmk : (m : ZMod m) = 2*(k : ZMod m)+1 := by
-      simpa using congrArg (fun u : ℕ => (u : ZMod m)) hk
-    have inv : (2 : ZMod m)*(k+1) = 1 := by linear_combination zero - hmk
+    have hmk : (m : ZMod m) = 2*(k : ZMod m)+1 := by simp_all
+    have inv : (2 : ZMod m)*(k+1) = 1 := by grind
     refine ⟨((p : ZMod m)-q)*(k+1), ?_⟩
-    linear_combination -((p : ZMod m)-q)*inv
+    grind
   · have heq : p + 2*(q/2) = q + 2*(p/2) := by omega
     have hc : (p : ZMod m) + 2*((q/2 : ℕ) : ZMod m) =
         q + 2*((p/2 : ℕ) : ZMod m) := by

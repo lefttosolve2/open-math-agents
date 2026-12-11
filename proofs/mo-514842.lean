@@ -38,16 +38,12 @@ private theorem level_exists {ι : Type} [Fintype ι] (x : ι → ℝ) (r : ℝ)
   have htop : f u = u := by
     have hi (i : ι) : x i ≤ u :=
       single_le_sum (fun j _ => (hx j).le) (mem_univ i)
-    simp [f, min_eq_left (hi _), u]
+    grind
   have hf : Continuous f :=
     continuous_finsetSum _ fun _ _ => continuous_const.min continuous_id
-  have hmem : r ∈ Set.Icc (f 0) (f u) := by rw [hzero, htop]; exact ⟨hr.le, hrx⟩
+  have hmem : r ∈ Set.Icc (f 0) (f u) := by grind
   obtain ⟨t, ⟨ht, _⟩, htr⟩ := intermediate_value_Icc hu hf.continuousOn hmem
-  have htpos : 0 < t := by
-    by_contra! h
-    have : t = 0 := le_antisymm h ht
-    rw [this, hzero] at htr
-    linarith
+  have htpos : 0 < t := by grind
   exact ⟨t, htpos, htr⟩
 
 private theorem waterLevel_spec {ι : Type} [Fintype ι] (x : ι → ℝ) (r : ℝ)
@@ -110,7 +106,7 @@ private theorem online_feasible {ι : Type} [Fintype ι] [Nonempty ι]
       have hw := waterLevel_spec cap (s.remaining (k+1)) hcap hrpos hrcap
       refine ⟨fun i => ?_, ?_, ?_⟩
       · rw [online_eq]
-        exact ⟨lt_min (hcap i) hw.1, min_le_left _ _⟩
+        grind
       · simp only [online_eq]
         exact hw.2
       · refine ⟨waterLevel cap (s.remaining (k+1)), hw.1, fun i => ?_, ?_⟩
@@ -118,10 +114,7 @@ private theorem online_feasible {ι : Type} [Fintype ι] [Nonempty ι]
           exact min_le_right _ _
         · intro i hi
           rw [online_eq] at hi ⊢
-          rw [one_mul, min_eq_right (by
-            by_contra! hlt
-            rw [min_eq_left hlt.le] at hi
-            exact (lt_irrefl _ hi))]
+          grind
   exact ⟨fun k hk => ⟨(h k hk).1, (h k hk).2.1⟩, fun k hk => (h k hk).2.2⟩
 
 private theorem adjust_clip {ι : Type} [Fintype ι] (x z : ι → ℝ)
@@ -152,8 +145,7 @@ private theorem adjust_clip {ι : Type} [Fintype ι] (x z : ι → ℝ)
       change (∑ i, m i) + t*d = _
       rw [htd]
       simp [w]
-  · have h0 : w = 0 := le_antisymm (hwd.trans (le_of_not_gt hd)) hw
-    exact ⟨m, fun i => ⟨hm i, hmx i, le_rfl⟩, (sub_eq_zero.mp h0).symm⟩
+  · grind
 
 private theorem near_cost {ι : Type} [Fintype ι] (x g v : ι → ℝ) (rho : ℝ)
     (hr : 0 < rho) (hr1 : rho ≤ 1) (hg : ∀ i, 0 < g i ∧ g i ≤ x i)
@@ -161,7 +153,7 @@ private theorem near_cost {ι : Type} [Fintype ι] (x g v : ι → ℝ) (rho : �
     (hs : (∑ i, g i) = ∑ i, v i) :
     rho ^ 2 * (potential g - potential x) ≤ potential v - potential x := by
   obtain ⟨M, hM, hgM, hfloor⟩ := hm
-  have hr2 : 0 ≤ 1-rho^2 := by nlinarith [mul_nonneg hr.le (sub_nonneg.mpr hr1)]
+  have hr2 : 0 ≤ 1-rho^2 := by nlinarith
   have hM2 : 0 < M^2 := sq_pos_of_pos hM
   have hi (i : ι) :
       rho^2 * ((g i)⁻¹ - (x i)⁻¹) - ((v i)⁻¹ - (x i)⁻¹) ≤ (v i - g i)/M^2 := by
@@ -178,17 +170,16 @@ private theorem near_cost {ι : Type} [Fintype ι] (x g v : ι → ℝ) (rho : �
         rw [inv_gap _ _ hgi hvi]
         rw [← mul_div_assoc]
         apply (div_le_div_iff₀ hd hM2).2
-        simpa only [mul_assoc, mul_left_comm, mul_comm] using
-          mul_le_mul_of_nonneg_left hprod (sub_nonneg.mpr h.le)
+        nlinarith
       have hx := sub_nonneg.mpr (inv_le_inv hvi (hv i).2)
-      nlinarith [mul_nonneg hr2 hx]
+      nlinarith
     · have hprod : g i * v i ≤ M^2 := by
         rw [pow_two]
         exact mul_le_mul (hgM i) (h.trans (hgM i)) hvi.le hM.le
       have hgap : (g i)⁻¹ - (v i)⁻¹ ≤ (v i - g i)/M^2 := by
         rw [inv_gap _ _ hgi hvi]
         apply (div_le_div_iff₀ hd hM2).2
-        exact mul_le_mul_of_nonpos_left hprod (sub_nonpos.mpr h)
+        nlinarith
       have hx := sub_nonneg.mpr (inv_le_inv hgi (hg i).2)
       nlinarith [mul_nonneg hr2 hx]
   have h := sum_le_sum (fun i (_ : i ∈ (univ : Finset ι)) => hi i)
@@ -299,4 +290,3 @@ theorem OMA.solution : type_of% @OMA.S_mo_514842.main := by
   obtain ⟨hg, hm⟩ := online_feasible s o n ha hb ho
   refine ⟨⟨hg, ?_⟩, fun g rho hr hr1 hfg hmg => bound s o g n rho hr hr1 hb ho hfg hmg⟩
   simpa using bound s o (onlinePlan s) n 1 zero_lt_one le_rfl hb ho hg hm
-

@@ -25,8 +25,7 @@ lemma mem_zp (x : F) : x ∈ Subgroup.zpowers c ↔ ∃ i : Fin 6, x = c ^ (i:�
     rw [← zpow_mod_orderOf, orderOf_c, ← zpow_natCast]
     congr 1
     omega
-  · rintro ⟨i, rfl⟩
-    exact pow_mem (Subgroup.mem_zpowers c) _
+  · simp_all
 
 universe u
 
@@ -80,9 +79,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_165316.main) := by
       exact hne i hi
     · intro N hN
       obtain ⟨hMN, y, hyN, hyM⟩ := SetLike.lt_iff_le_and_exists.1 hN
-      have hg : ∀ i : Fin 6, y.down.1 ≠ c ^ (i:ℕ) := by
-        intro i hi
-        exact hyM ((hM y).2 ⟨i, hi⟩)
+      have hg : ∀ i : Fin 6, y.down.1 ≠ c ^ (i:ℕ) := by grind
       rw [eq_top_iff]
       intro x _
       rcases key y.down.1 x.down.1 hg with ⟨i, hi⟩ | ⟨i, j, hij⟩
@@ -90,10 +87,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_165316.main) := by
       · have h1 : (⟨(c ^ (i:ℕ), x.down.2 * y.down.2⁻¹)⟩ : G) ∈ N :=
           hMN ((hM _).2 ⟨i, rfl⟩)
         have h2 : (⟨(c ^ (j:ℕ), 1)⟩ : G) ∈ N := hMN ((hM _).2 ⟨j, rfl⟩)
-        have : x = (⟨(c ^ (i:ℕ), x.down.2 * y.down.2⁻¹)⟩ : G) * y * ⟨(c ^ (j:ℕ), 1)⟩ := by
-          apply ULift.ext
-          show x.down = (c ^ (i:ℕ) * y.down.1 * c ^ (j:ℕ), x.down.2 * y.down.2⁻¹ * y.down.2 * 1)
-          rw [← hij, inv_mul_cancel_right, mul_one]
+        have : x = (⟨(c ^ (i:ℕ), x.down.2 * y.down.2⁻¹)⟩ : G) * y * ⟨(c ^ (j:ℕ), 1)⟩ := by aesop
         rw [this]
         exact N.mul_mem (N.mul_mem h1 hyN) h2
   have hinf : Infinite G := inferInstance

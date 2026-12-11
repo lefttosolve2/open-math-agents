@@ -12,9 +12,9 @@ instance : Category.{v} (Obj.{u}) where
   Hom _ _ := ULift.{v} ℕ
   id _ := ⟨1⟩
   comp f g := ⟨f.down * g.down⟩
-  id_comp := by intros; apply ULift.ext; simp
-  comp_id := by intros; apply ULift.ext; simp
-  assoc := by intros; apply ULift.ext; simp [Nat.mul_assoc]
+  id_comp := by simp
+  comp_id := by simp
+  assoc := by grind
 
 noncomputable def bad : DerivedGeomMorphism (Obj.{u}) (Obj.{u}) where
   iStar := 𝟭 _
