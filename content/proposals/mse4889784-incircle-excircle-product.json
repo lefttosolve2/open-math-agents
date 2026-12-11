@@ -1,0 +1,18 @@
+{
+  "id": "mse4889784-incircle-excircle-product",
+  "title": "A polynomial for the incircle and three excircles",
+  "statement": "Let three pairwise nonparallel, nonconcurrent real lines have equations $a_iX+b_iY+c_i=0$. Find a degree-eight polynomial in $X,Y$, with coefficients polynomial in the nine line coefficients, equal to a nonzero scalar multiple of the product of the four monic circle equations for the incircle and excircles. The normalization should also be polynomial in the line data, giving a rational monic product for rational line coefficients.",
+  "why_open": "The source asks for the radical-free polynomial with symbolic line coefficients. It supplies one numerical example and has no posted answer. A four-sign product applied to the signed tangency equations yields an explicit radical-free formula.",
+  "references": [
+    "https://math.stackexchange.com/questions/4889784"
+  ],
+  "fields": [
+    "Geometry",
+    "General Algebra"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "MvG"
+  ],
+  "year": 2024
+}
