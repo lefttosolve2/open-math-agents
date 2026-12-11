@@ -1,0 +1,11 @@
+{
+  "id": "mse2853255-shifted-sine-classification",
+  "title": "Classification of polynomial phases giving zero-mean periodic alternating sine sums",
+  "statement": "Let $P_k$ be the polynomial with $P_k(n)=\\sum_{j=1}^n j^{2k}$, for $k\\ge1$. For a polynomial $G$, consider $F_c(m)=\\sum_{n=1}^m(-1)^n\\sin(\\pi cG(n))$ for rational $c$. Suppose that for every rational $c$, $F_c$ is periodic and has zero sum over a period. The conjecture is that $G$ is a rational combination of the $P_k$ as a polynomial, including a pointwise convergent expression if an infinite sum is used.",
+  "why_open": "The final paragraph of the source explicitly conjectures that there is no polynomial outside the indicated family. The public discussion supplies no counterexample to this classification.",
+  "references": ["https://math.stackexchange.com/questions/2853255"],
+  "fields": ["Sequences & Series", "Number Theory"],
+  "authors": ["Mathlover"],
+  "year": 2018,
+  "proposer": "JJYYY-JJY"
+}
