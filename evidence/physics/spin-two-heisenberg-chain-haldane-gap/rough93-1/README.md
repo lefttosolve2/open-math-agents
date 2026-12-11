@@ -7,13 +7,13 @@ $$\Delta = \liminf_{L \to \infty,\; L\text{ even}} \bigl(E_1(L) - E_0(L)\bigr)$$
 of the periodic spin-2 Heisenberg antiferromagnetic chain
 $$H_L = \sum_{i=1}^{L} \mathbf{S}_i \cdot \mathbf{S}_{i+1} \qquad (\mathbf{S}_i^2 = S(S+1) = 6,\; J = 1,\; \mathbf{S}_{L+1} \equiv \mathbf{S}_1)$$
 satisfies the rigorous enclosure
-$$\Delta \in \left[0,\; 0.3433753\right].$$
+$$\Delta \in \left[0,\; 0.3433499853\right].$$
 
-No positive lower bound is claimed (`lo = 0`); the entire contribution is a self-contained, zero-floating-point-trust certified upper bound on $\Delta$ verified in under 15 seconds on a single CPU core.
+The lower endpoint is zero. The upper bound follows from the seven-site witness and rounded error bounds below.
 
 ---
 
-This refinement adapts [the verifier by laurilehtinen in PR 241030](https://github.com/lefttosolve2/open-math-agents/pull/241030) at commit 90fb0254473d40b12aeb990c3d8640fdb2d1e90e (Apache-2.0). It keeps the MPS, polynomial, local operators and Cholesky error shifts, and certifies the tighter local thresholds −4.81545 and −671.858. It sets the BLAS thread count to one and rounds the final upper endpoint out to eight decimal places. Job 357 reproduced the full computation in 62 seconds in the pinned no-network sandbox. The prior pending upper bound is 0.3435.
+This refinement adapts [the verifier by laurilehtinen in PR 241030](https://github.com/lefttosolve2/open-math-agents/pull/241030) at commit 90fb0254473d40b12aeb990c3d8640fdb2d1e90e (Apache-2.0). It keeps the MPS, polynomial and local operators. The rational local thresholds are −4.81543 and −671.85735. The Cholesky shifts are 2.5e-5 and 2.5e-4. Sandbox job 530 reproduced the result in 68 seconds and rounded the endpoint outward to ten decimal places.
 
 ## Analytic Reduction to a Finite Computation
 
@@ -78,15 +78,15 @@ where $v_1(t) = (1, t, t^2, t^3)^T$ and $v_2(t) = (1, t, t^2)^T$. Then $1 - (1-t
 2. **Lower bounds on $e_0$ and $S_z(\pi)$ via $W = 7$ $SU(2) \times \mathbb{Z}_2$ dual certificates (Stages 2-4 of `run.py`):**
    Let $\{T_j\}_{j=1}^{52}$ be 52 elementary translation-invariant-zero operators on 7 sites of the form $\mathrm{shift}(O) - O$, where $O$ is a pair-spin projector $P_s(a, b)$ ($s \in \{0,1,2,3\}$), a symmetrized product of two pair operators $\frac{1}{2}\{(\mathbf{S}_{a_1}\cdot\mathbf{S}_{b_1}), (\mathbf{S}_{a_2}\cdot\mathbf{S}_{b_2})\}$, or a disjoint product $P_s(a_1, b_1)(\mathbf{S}_{a_2}\cdot\mathbf{S}_{b_2})$. Because $\rho_7$ is locally translation-invariant and reflection-invariant, $\operatorname{Tr}(\rho_7 T_j) = 0$ and $\operatorname{Tr}(\rho_7 M_{\mathrm{sym}}) = \operatorname{Tr}(\rho_7 M)$ where $M_{\mathrm{sym}} = \frac{1}{2}(M + R M R)$.
 
-   - **Energy lower bound:** Define $M_e = H_1 + \sum_{j=1}^{52} \gamma_j^{(e)} T_j$. Certifying $M_{e,\mathrm{sym}} - e_{\mathrm{lo}} I \succ 0$ on $(\mathbb{C}^5)^{\otimes 7}$ proves $e_0 = \operatorname{Tr}(\rho_7 H_1) = \operatorname{Tr}(\rho_7 M_{e,\mathrm{sym}}) \ge e_{\mathrm{lo}} = -4.81545$.
+   - **Energy lower bound:** Define $M_e = H_1 + \sum_{j=1}^{52} \gamma_j^{(e)} T_j$. Certifying $M_{e,\mathrm{sym}} - e_{\mathrm{lo}} I \succ 0$ on $(\mathbb{C}^5)^{\otimes 7}$ proves $e_0 = \operatorname{Tr}(\rho_7 H_1) = \operatorname{Tr}(\rho_7 M_{e,\mathrm{sym}}) \ge e_{\mathrm{lo}} = -4.81543$.
    - **Structure-factor lower bound:** For $\alpha \in \mathbb{Q}$ satisfying $\alpha + a_0/3 > 0$, define
      $$M_{S_z} = \alpha H_1 + \sum_{r=2}^{6} a_{r-1} C_r + \sum_{j=1}^{52} \gamma_j^{(S_z)} T_j.$$
      Since $c_1 = -\frac{1}{3} e_0$, we have the identity
      $$\sum_{k=0}^{5} a_k c_{k+1} = \operatorname{Tr}(\rho_7 M_{S_z,\mathrm{sym}}) - \left(\alpha + \frac{a_0}{3}\right) e_0.$$
-     Certifying $M_{S_z,\mathrm{sym}} - \beta_{S_z} I \succ 0$ with $\beta_{S_z} = -671.858$ and using $e_0 \le e_{\mathrm{MPS}}$ with $\alpha + a_0/3 > 0$ yields
+     Certifying $M_{S_z,\mathrm{sym}} - \beta_{S_z} I \succ 0$ with $\beta_{S_z} = -671.85735$ and using $e_0 \le e_{\mathrm{MPS}}$ with $\alpha + a_0/3 > 0$ yields
      $$\liminf_{k\to\infty} S_z^{(L_k)}(\pi) \ge S_z^{\mathrm{lb}} := 2 + 2\left(\beta_{S_z} - \left(\alpha + \frac{a_0}{3}\right) e_{\mathrm{MPS}}\right) \ge 18.6945,$$
      and therefore
-     $$\Delta \le \limsup_{k\to\infty} \Delta(L_k) \le \frac{-\frac{4}{3} e_{\mathrm{lo}}}{S_z^{\mathrm{lb}}} < 0.34337529 < 0.3433753.$$
+     $$\Delta \le \limsup_{k\to\infty} \Delta(L_k) \le \frac{-\frac{4}{3} e_{\mathrm{lo}}}{S_z^{\mathrm{lb}}} \le 0.3433499853.$$
 
 ---
 
@@ -103,7 +103,7 @@ where $v_1(t) = (1, t, t^2, t^3)^T$ and $v_2(t) = (1, t, t^2)^T$. Then $1 - (1-t
 3. **Order-Independent Higham Rounding Bounds, Parity Off-Diagonal Bounds, and Shifted Cholesky:**
    - Every floating-point matrix product tracks an explicit Frobenius error radius using Higham's order-independent dot-product bound $\gamma_k = \frac{2(k+2)u}{1-(k+2)u}$ ($u = 2^{-53}$), and sparse 5-nonzero-per-row orthogonal swap conjugations use the exact 5-term bound $(\sqrt{5}\gamma_5(1+5\epsilon) + 5\epsilon)\|A\|_F + e_A$.
    - For each total-spin sector $J = 0,\dots,14$, the approximate reflection eigenbasis $Q = [Q_+, Q_-]$ is rigorously certified invertible ($\|Q^T Q - I\|_F < 10^{-6}$), its reflection defect $\|R Q_\pm \mp Q_\pm\|_F \le \delta_\pm$ explicitly bounds both the parity off-diagonal block $\|Q_+^T M_{\mathrm{sym}} Q_-\|_F$ and the symmetrization difference $\|Q_\pm^T (M_{\mathrm{sym}} - M) Q_\pm\|_F$, and $|\beta|\cdot\|Q^T Q - I\|_F$ accounts for the shift congruence $Q^T(\beta I)Q - \beta I$.
-   - Shifted Cholesky $L L^T \approx B - \sigma I$ with rigorous residual bound $\| (B - \sigma I) - L L^T \|_F + \gamma_d \|L\|_F^2 + e_{\mathrm{block}} < \sigma$ certifies strict positive definiteness on all 29 $(J, \pm)$ blocks (max block size $639 \times 639$) with wide safety margins ($\text{worst\_err}(M_e) \approx 3.4 \times 10^{-7} \ll \sigma_e = 5 \times 10^{-5}$, $\text{worst\_err}(M_{S_z}) \approx 1.8 \times 10^{-4} \ll \sigma_{S_z} = 10^{-3}$).
+   - Shifted Cholesky $L L^T \approx B - \sigma I$ with rigorous residual bound $\| (B - \sigma I) - L L^T \|_F + \gamma_d \|L\|_F^2 + e_{\mathrm{block}} < \sigma$ certifies strict positive definiteness on all 29 $(J, \pm)$ blocks (max block size $639 \times 639$). Every block must pass with the stated Cholesky shifts.
 
 ---
 

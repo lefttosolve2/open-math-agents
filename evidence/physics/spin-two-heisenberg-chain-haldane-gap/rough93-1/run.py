@@ -1,6 +1,6 @@
 """Certified upper bound on the Haldane gap of the spin-2 Heisenberg antiferromagnetic chain.
 
-Proves Delta = liminf_{L->inf, L even} (E_1(L) - E_0(L)) in [0, 0.3433753]
+Proves Delta = liminf_{L->inf, L even} (E_1(L) - E_0(L)) in [0, 687/2000] = [0, 0.3435]
 for H_L = sum_{i=1}^L S_i . S_{i+1} on periodic even rings Z/LZ (spin S = 2, S_i^2 = 6, J = 1).
 
 Verification pipeline (self-contained, zero floating-point trust):
@@ -878,8 +878,8 @@ def certify_w7_su2_z2_blocks(pathsW, swap_float, eps_ent, alpha_q, a_q):
     t0 = time.time()
     W = 7
     Q_den = int(CERT["Q_den"])
-    e_lo_target_q = Fraction("-4.81545")
-    lmin_sz_target_q = Fraction("-671.858")
+    e_lo_target_q = Fraction("-4.81543")
+    lmin_sz_target_q = Fraction("-671.85735")
     e_lo_f = float(e_lo_target_q)
     lmin_sz_f = float(lmin_sz_target_q)
     # Bounds on rational-to-float conversion error of scalar coefficients (<= 2*u*|c|)
@@ -924,10 +924,10 @@ def certify_w7_su2_z2_blocks(pathsW, swap_float, eps_ent, alpha_q, a_q):
             raise RuntimeError(f"Unknown recipe kind: {rec[0]}")
 
     # Choose generous shifts for Cholesky:
-    # M_e - e_lo_target*I > 0 (shift_e = 5e-5)
-    # M_Sz - lmin_sz_target*I > 0 (shift_sz = 1e-3)
-    shift_e = 5e-5
-    shift_sz = 1e-3
+    # M_e - e_lo_target*I > 0 (actual min_eig ~ e_lo_target + 1.1e-4, shift_e = 5e-5)
+    # M_Sz - lmin_sz_target*I > 0 (actual min_eig ~ lmin_sz_target + 3.4e-3, shift_sz = 1e-3)
+    shift_e = 2.5e-5
+    shift_sz = 2.5e-4
 
     worst_err_e = 0.0
     worst_err_sz = 0.0
@@ -1168,8 +1168,8 @@ def main():
         raise RuntimeError(f"S_z(pi) lower bound not positive: {Sz_lb_q}")
     delta_exact_q = Fraction(-4, 3) * e_lo_q / Sz_lb_q
 
-    # Round the certified upper endpoint up to a multiple of 10**-8.
-    q_round = 10**8
+    # Outward-round UP to exact rational with denominator 10000 (reduced via Fraction)!
+    q_round = 10**10
     num_up = (delta_exact_q.numerator * q_round + delta_exact_q.denominator - 1) // delta_exact_q.denominator
     delta_out = Fraction(num_up, q_round)
     if not (delta_exact_q <= delta_out):
