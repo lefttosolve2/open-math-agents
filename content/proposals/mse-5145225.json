@@ -1,0 +1,11 @@
+{
+  "id": "mse-5145225",
+  "title": "Coplanarity of the contact normals of a smallest sphere tangent to three ellipsoids",
+  "statement": "Let a sphere of positive radius in Euclidean three-space be externally tangent to three nondegenerate ellipsoids. Assume its radius is minimum among all positive radii of spheres externally tangent to all three ellipsoids. Must the three outward ellipsoid normals at the contact points be linearly dependent, so that their translated directions lie in a common plane?",
+  "why_open": "The first update of the source explicitly conjectures that the three contact normals are coplanar. The second update reports a numerical implementation using that constraint, and the source has no posted proof of its necessity.",
+  "references": [
+    "https://math.stackexchange.com/questions/5145225/determine-the-smallest-sphere-that-is-externally-tangent-to-three-given-ellipsoi"
+  ],
+  "fields": ["Geometry", "Convex & Discrete Geometry"],
+  "proposer": "JJYYY-JJY"
+}
