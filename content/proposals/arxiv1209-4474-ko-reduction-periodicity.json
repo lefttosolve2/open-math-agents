@@ -1,0 +1,19 @@
+{
+  "id": "arxiv1209-4474-ko-reduction-periodicity",
+  "title": "Periodicity of the balanced real KO-reduction at the prime 7",
+  "statement": "Let $\\omega$ be the class of $X$ in $\\mathbb Z[X]/(X^4+7X^3+14X^2+7X)$. Is the balanced complete reduction $7\\omega=\\sum_{n\\geq0}b_n\\omega^{4+n}$ periodic? The integer digits satisfy $|b_n|\\leq3$, and the equality means agreement of each truncation with $7\\omega$ modulo the next power of $\\omega$.",
+  "why_open": "Section 3 of Complete Reduction in K-Theory gives the first sixteen digits for the prime 7 without deciding whether they are periodic, and conjectures periodicity in the real case.",
+  "references": [
+    "https://arxiv.org/abs/1209.4474",
+    "https://arxiv.org/pdf/1209.4474#page=3"
+  ],
+  "fields": [
+    "Number Theory",
+    "K-Theory"
+  ],
+  "authors": [
+    "Mehmet Kırdar"
+  ],
+  "year": 2012,
+  "proposer": "JJYYY-JJY"
+}
