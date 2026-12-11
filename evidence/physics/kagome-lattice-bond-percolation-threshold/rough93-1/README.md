@@ -9,7 +9,7 @@ Problem: https://lefttosolve.com/physics/p/kagome-lattice-bond-percolation-thres
 
 `run.py` certifies the closed exact rational enclosure
 
-$$0.5241635 \le p_c^{\mathrm{bond}}(\mathcal{K}) \le 0.5246925$$
+$$0.52416354 \le p_c^{\mathrm{bond}}(\mathcal{K}) \le 0.52469235$$
 
 (width $0.000530$), improving on the published substitution bounds $0.522551 < p_c^{\mathrm{bond}}(\mathcal{K}) < 0.526490$ of Wierman (2017), the Physics Commons PC-842 claim $[0.523680100, 0.525533999]$, the 4-hexagon 1-orbit Bollobás–Riordan enclosure $[0.523888, 0.525125]$, and the 7-hexagon 12-triangle periodic self-dual enclosure $[0.52409445426, 0.52476107531]$, while enclosing the numerical critical-polynomial estimate $0.52440499916744820(1)$ of Scullard and Jacobsen (2020).
 
@@ -65,8 +65,8 @@ across all $\sum_{q \in \mathrm{NC}_{12}} \binom{b(q)}{2} = 3{,}879{,}876$ two-t
 3. **Exact 64-Bit Zeta–Möbius Partition Transform:** Extending the signed difference $d(\sigma)$ by zero to the full partition lattice $\Pi_{12}$ ($|\Pi_{12}| = \mathrm{Bell}_{12} = 4{,}213{,}597$), define $H(q) = \sum_{\sigma} d(\sigma) b(q \vee \sigma)$ and $Z(m) = \sum_{\sigma \le m} d(\sigma)$. Using $\sum_{j=1}^k S(k, j) c_j = k$ with $c_1 = 1$ and $c_j = (-1)^j (j - 2)!$ ($j \ge 2$), we have $H(q) = \sum_{m \ge q} c_{b(m)} Z(m)$ and
    $$\sum_{\sigma :\, i \leftrightarrow j \text{ in } q \vee \sigma} d(\sigma) = \sum_\sigma d(\sigma) + H(q|_{i=j}) - H(q).$$
    `run.py` evaluates $Z$ and $H$ exactly modulo $2^{64}$ in `uint64` and verifies $12 \sum_\sigma |d(\sigma)| < 2^{62}$, guaranteeing that every signed 64-bit output is its exact mathematical integer value:
-   - **Lower endpoint (`0.5241635`):** strict positive integer slack after subtracting $\ell_{\mathcal{K}} + \ell_{\mathrm{ref}}$.
-   - **Upper endpoint (`0.5246925`):** strict positive integer slack after subtracting $\ell_{\mathcal{K}} + \ell_{\mathrm{ref}}$.
+   - **Lower endpoint (`0.52416354`):** strict positive integer slack after subtracting $\ell_{\mathcal{K}} + \ell_{\mathrm{ref}}$.
+   - **Upper endpoint (`0.52469235`):** strict positive integer slack after subtracting $\ell_{\mathcal{K}} + \ell_{\mathrm{ref}}$.
 4. **Direct Exact `Fraction` Cross-Check:** `run.py` also audits the 8 tightest binding events at each endpoint directly via 12-terminal union-find against the unrounded exact `Fraction` histograms.
 
 ## References
@@ -74,3 +74,5 @@ across all $\sum_{q \in \mathrm{NC}_{12}} \binom{b(q)}{2} = 3{,}879{,}876$ two-t
 1. B. Bollobás and O. Riordan, *Percolation on self-dual polygon configurations*, in *An Irregular Mind* (Szemerédi Festschrift), Bolyai Soc. Math. Stud. **21** (2010), 131–217, [arXiv:1001.4674](https://arxiv.org/abs/1001.4674).
 2. J. C. Wierman, *Improving bond percolation threshold bounds using larger substitution regions*, J. Phys. A: Math. Theor. **50** (2017), 295001, [doi:10.1088/1751-8121/aa76f0](https://doi.org/10.1088/1751-8121/aa76f0).
 3. C. R. Scullard and J. L. Jacobsen, *Bond percolation thresholds on Archimedean lattices from critical polynomial roots*, Phys. Rev. Research **2** (2020), 012050, [arXiv:1910.12376](https://arxiv.org/abs/1910.12376).
+
+Official job 806 reproduced both fixed endpoints in 101 seconds. Jobs 803 and 804 located them by exact signed-margin search with the same witness laws and spoke parameters.
