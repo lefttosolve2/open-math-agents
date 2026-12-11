@@ -1,0 +1,11 @@
+{
+  "id": "mse1273316-nonlinear-functional-ode",
+  "title": "Affine-only conjecture for a functional differential equation",
+  "statement": "For real parameters $a_0,a_1,a_2,b_1,b_2,c_0,c_1,c_2$, let $f:\\mathbb R\\to\\mathbb R$ be differentiable and satisfy $f(a_0+a_1x+a_2 f(x))(b_1+b_2 f'(x))=c_0+c_1x+c_2 f(x)$ for all real $x$. The conjecture is that every such solution is affine.",
+  "why_open": "The author explicitly conjectures affine-only solutions. The original thread has no solution or comments, and there is no exact catalogue entry.",
+  "references": ["https://math.stackexchange.com/questions/1273316"],
+  "fields": ["Analysis", "Dynamical Systems"],
+  "authors": ["George"],
+  "year": 2015,
+  "proposer": "JJYYY-JJY"
+}
