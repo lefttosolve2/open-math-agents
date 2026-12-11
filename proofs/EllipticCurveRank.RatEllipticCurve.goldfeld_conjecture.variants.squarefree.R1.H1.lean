@@ -1,12 +1,5 @@
 import OMAReductions.R_EllipticCurveRank_RatEllipticCurve_goldfeld_conjecture_variants_squarefree_R1
-import Mathlib
-
-namespace GoldfeldSquarefreeR1H1
-
-open Filter
-
-private theorem solve_H1 :
-    OMA.R_EllipticCurveRank_RatEllipticCurve_goldfeld_conjecture_variants_squarefree_R1.H1 := by
+theorem OMA.solution : OMA.R_EllipticCurveRank_RatEllipticCurve_goldfeld_conjecture_variants_squarefree_R1.H1 := by
   intro hcore E r hr
   rw [Metric.tendsto_atTop]
   intro ε hε
@@ -33,9 +26,3 @@ private theorem solve_H1 :
     rw [div_lt_div_iff₀ (by linarith : (0 : ℝ) < 2 * (d : ℝ)) hk1_pos]
     linarith
   linarith
-
-end GoldfeldSquarefreeR1H1
-
-theorem OMA.solution :
-    OMA.R_EllipticCurveRank_RatEllipticCurve_goldfeld_conjecture_variants_squarefree_R1.H1 :=
-  GoldfeldSquarefreeR1H1.solve_H1
