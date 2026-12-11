@@ -1134,7 +1134,11 @@ def verify_local():
 
 def endpoint(delta, cap):
     gamma = Q(GAIN+delta,UNIT)
-    u = (1+gamma+gamma**2/2+gamma**3/6)/Q(cap,GRID)
+    exp_lower = term = Q(1)
+    for k in range(1, 9):
+        term *= gamma / k
+        exp_lower += term
+    u = exp_lower / Q(cap, GRID)
     require(0<U0<=u<1,"prism reference coverage")
     report("fixed Lambda",str(Q(cap,GRID)),"u prime",str(u),"effective gamma",str(gamma))
     partial = sum(u**(2*k+1)/(2*k+1) for k in range(12))
