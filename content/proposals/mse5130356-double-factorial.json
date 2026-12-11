@@ -1,0 +1,18 @@
+{
+  "id": "mse5130356-double-factorial",
+  "title": "Refutation of the even-integer center for signed double-factorial valuations",
+  "statement": "Let $S_N=\\sum_{k=1}^N(-1)^{\\lfloor k/2\\rfloor}(2k)!/(2^k k!)$. For every positive integer $b$, there exist $m>b$ and $r\\ge 1$ such that $2^r$ divides $2m(m-b)$ and $2^r$ does not divide $S_{2m}$. In particular the proposed identity\n$$\nv_2(S_N)=v_2\\!\\left(\\frac{N(N-A)}{\\gcd(N,2)}\\right)\n$$\ncannot hold for all positive $N\\ne A$ with any positive even integer $A$, including $A=7117590610544$.",
+  "why_open": "The source conjectures an exact valuation formula with integer center 7117590610544 and reports numerical evidence. Its comments explain how the center was approximated and have no proof or refutation. The proof rules out every positive even integer center by modular periodicity.",
+  "references": [
+    "https://math.stackexchange.com/questions/5130356"
+  ],
+  "fields": [
+    "Number Theory",
+    "Sequences & Series"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "John C"
+  ],
+  "year": 2026
+}
