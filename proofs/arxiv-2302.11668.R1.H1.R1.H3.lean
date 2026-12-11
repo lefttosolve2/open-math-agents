@@ -796,206 +796,20 @@ namespace OMA.FDN1.Small
 
 open SimpleGraph
 
-theorem sorted_root {k : Nat} (G : SimpleGraph (Fin (k+1))) [DecidableRel G.Adj] :
-    ∃ (p : Equiv.Perm (Fin (k+1))) (d : Nat), d = G.maxDegree ∧ d ≤ k ∧
-      (∀ i : Fin k, G.Adj (p 0) (p i.succ) ↔ i.val < d) ∧
-      (∀ v, G.degree (p v) ≤ d) ∧
-      (∀ a b, InBlock d a b → G.degree (p b) ≤ G.degree (p a)) := by
-  obtain ⟨r, hr⟩ := G.exists_maximal_degree_vertex
-  let all := List.finRange (k+1)
-  let rest := all.erase r
-  let p₀ := fun v => decide (G.Adj r v)
-  let left₀ := rest.filter p₀
-  let right₀ := rest.filter fun v => !p₀ v
-  let le := fun a b => decide (G.degree b ≤ G.degree a)
-  let left := left₀.mergeSort le
-  let right := right₀.mergeSort le
-  let l := r :: (left ++ right)
-  have perm : l.Perm all := by
-    have h₁ := (List.mergeSort_perm left₀ le).append (List.mergeSort_perm right₀ le)
-    have h₂ := List.filter_append_perm p₀ rest
-    exact ((h₁.trans h₂).cons r).trans
-      (List.perm_cons_erase (l := all) (List.mem_finRange r)).symm
-  have llen : l.length = k+1 := by simpa [all] using perm.length_eq
-  have nd : l.Nodup := perm.nodup_iff.mpr (List.nodup_finRange _)
-  have allmem (v) : v ∈ l := perm.mem_iff.mpr (List.mem_finRange v)
-  let p := (finCongr llen.symm).trans (List.Nodup.getEquivOfForallMemList l nd allmem)
-  have hget (v : Fin (k+1)) : p v = l[v.val]'(by rw [llen]; exact v.isLt) := rfl
-  have root : p 0 = r := by rw [hget]; rfl
-  let d := G.degree r
-  have leftMem (v) : v ∈ left ↔ G.Adj r v := by
-    rw [List.mem_mergeSort]
-    simp only [left₀, List.mem_filter, p₀, decide_eq_true_eq]
-    refine ⟨And.right, fun ha => ⟨?_, ha⟩⟩
-    exact (List.mem_erase_of_ne ha.ne.symm).mpr (List.mem_finRange v)
-  have rightMem (v) : v ∈ right → ¬ G.Adj r v := by
-    rw [List.mem_mergeSort]
-    simp only [right₀, List.mem_filter, p₀, Bool.not_eq_true', decide_eq_false_iff_not]
-    exact And.right
-  have leftLen : left.length = d := by
-    have ndl : left.Nodup := (List.nodup_cons.mp nd).2.of_append_left
-    have ce : left.toFinset = G.neighborFinset r := by
-      ext v
-      simp [G.mem_neighborFinset, leftMem]
-    rw [← List.toFinset_card_of_nodup ndl, ce, G.card_neighborFinset_eq_degree]
-  have dmax : d ≤ k := by
-    have h := G.degree_lt_card_verts r
-    simp only [Fintype.card_fin] at h
-    omega
-  have tailGet (v : Fin (k+1)) (vp : 0 < v.val) :
-      p v = (left ++ right)[v.val-1]'(by
-        have h : (left ++ right).length + 1 = k+1 := llen
-        have hv := v.isLt
-        omega) := by
-    have eq : (⟨v.val, by rw [llen]; exact v.isLt⟩ : Fin l.length) =
-        ⟨(v.val-1)+1, by rw [llen]; have h := v.isLt; omega⟩ := Fin.ext (by change v.val = v.val - 1 + 1; omega)
-    exact congrArg l.get eq
-  have leftGet (v : Fin (k+1)) (vp : 0 < v.val) (hv : v.val ≤ d) :
-      p v = left[v.val-1]'(by rw [leftLen]; omega) := by
-    rw [tailGet v vp, List.getElem_append_left (by rw [leftLen]; omega)]
-  have rightGet (v : Fin (k+1)) (hv : d < v.val) :
-      p v = right[v.val-1-d]'(by
-        have h : left.length + right.length + 1 = k+1 := by simpa [l, Nat.add_comm, Nat.add_assoc] using llen
-        rw [leftLen] at h
-        have hvmax := v.isLt
-        omega) := by
-    rw [tailGet v (by omega), List.getElem_append_right (by rw [leftLen]; omega)]
-    exact congrArg right.get (Fin.ext (by simp [leftLen]))
-  have orderedL : left.Pairwise fun a b => G.degree b ≤ G.degree a := by
-    have h := List.pairwise_mergeSort (le := le)
-      (fun _ _ _ hab hbc => by simpa [le] using (of_decide_eq_true hbc : _ ≤ _).trans (of_decide_eq_true hab))
-      (fun a b => by simpa [le] using le_total (G.degree b) (G.degree a)) left₀
-    simpa [left, le] using h
-  have orderedR : right.Pairwise fun a b => G.degree b ≤ G.degree a := by
-    have h := List.pairwise_mergeSort (le := le)
-      (fun _ _ _ hab hbc => by simpa [le] using (of_decide_eq_true hbc : _ ≤ _).trans (of_decide_eq_true hab))
-      (fun a b => by simpa [le] using le_total (G.degree b) (G.degree a)) right₀
-    simpa [right, le] using h
-  refine ⟨p,d,hr.symm,dmax,?_,?_,?_⟩
-  · intro i
-    rw [root]
-    by_cases hi : i.val < d
-    · have h := leftGet i.succ (by simp) (by simpa using hi)
-      exact iff_of_true ((leftMem _).mp (h ▸ List.getElem_mem _)) hi
-    · have h := rightGet i.succ (by simpa using Nat.lt_succ_of_le (Nat.le_of_not_gt hi))
-      exact iff_of_false (rightMem _ (h ▸ List.getElem_mem _)) hi
-  · intro v
-    change G.degree (p v) ≤ G.degree r
-    rw [← hr]
-    exact G.degree_le_maxDegree _
-  · intro a b hab
-    obtain ⟨hp, hlt, leftBlock | rightBlock⟩ := hab
-    · rw [leftGet a hp (by omega), leftGet b (by omega) leftBlock]
-      exact List.pairwise_iff_getElem.mp orderedL _ _ _ _ (by omega)
-    · rw [rightGet a rightBlock, rightGet b (by omega)]
-      exact List.pairwise_iff_getElem.mp orderedR _ _ _ _ (by omega)
 def starYes (d : Nat) : Nat := 2 ^ d - 1
 
 def starNo (k d : Nat) : Nat := (2 ^ k - 1) ^^^ starYes d
 
-theorem starLabelled {k d : Nat} (G : SimpleGraph (Fin (k + 1)))
-    (dmax : d ≤ k)
-    (rootSlots : ∀ a b : Fin (k + 1), a ≠ b →
-      slot (k + 1) a.val b.val < k → a = 0 ∨ b = 0)
-    (ordered : ∀ i : Fin k, G.Adj 0 i.succ ↔ i.val < d) :
-    labelled (k + 1) G (starYes d) (starNo k d) := by
-  have hroot (i : Fin k) : slot (k + 1) 0 i.succ.val = i.val := by
-    simp [slot, Fin.val_succ]
-  have onRoot (a b : Fin (k + 1)) (hne : a ≠ b)
-      (hsmall : slot (k + 1) a.val b.val < k) :
-      G.Adj a b ↔ slot (k + 1) a.val b.val < d := by
-    rcases rootSlots a b hne hsmall with h | h
-    · subst a
-      revert hne
-      refine Fin.cases (fun h => False.elim (h rfl)) (fun i _ => ?_) b
-      rw [Fin.val_zero, hroot]
-      exact ordered i
-    · subst b
-      revert hne
-      refine Fin.cases (fun h => False.elim (h rfl)) (fun i _ => ?_) a
-      rw [G.adj_comm, Fin.val_zero, slot_comm (k + 1) _ 0, hroot]
-      exact ordered i
-  intro a b hne
-  let j := slot (k + 1) a.val b.val
-  refine ⟨?_, ?_⟩
-  · intro hj
-    have hd : j < d := by simpa [starYes, j] using hj
-    exact (onRoot a b hne (lt_of_lt_of_le hd dmax)).2 hd
-  · intro hj adj
-    have hx : (decide (j < k) ^^ decide (j < d)) = true := by
-      simpa [starNo, starYes, j] using hj
-    have hk : j < k := by
-      by_contra hn
-      have hd : ¬ j < d := fun h => hn (lt_of_lt_of_le h dmax)
-      simp [hn, hd] at hx
-    have hd : j < d := (onRoot a b hne hk).1 adj
-    simp [hk, hd] at hx
-
 def RootSlots (k : Nat) : Prop :=
   ∀ a b : Fin (k+1), a ≠ b → slot (k+1) a.val b.val < k → a = 0 ∨ b = 0
-
-theorem classify_range {k : Nat} (kpos : 0 < k) (good bad : List Nat)
-    (unique : UniqueSlots (k+1)) (rootSlots : RootSlots k)
-    (goodCerts : ∀ r ∈ good, Good (graph (k+1) r))
-    (P : Nat → Prop)
-    (trees : ∀ d : Nat, 1 ≤ d → d ≤ k → P d →
-      ∃ t : Tree (k+1), check good bad d t (starYes d) (starNo k d) = true)
-    (G : SimpleGraph (Fin (k+1))) [DecidableRel G.Adj]
-    (hc : G.Connected) (hrange : P G.maxDegree) : Classified bad G := by
-  obtain ⟨p,d,hdeg,dmax,hadj,hd,hs⟩ := sorted_root G
-  let H := G.comap p
-  let : DecidableRel H.Adj := decidableComap G p
-  let iso : H ≃g G := Iso.comap p G
-  have hcH : H.Connected := iso.connected_iff.mpr hc
-  have ordered : Ordered d H := by
-    refine ⟨fun v => ?_, fun a b h => ?_⟩
-    · rw [← iso.degree_eq v]
-      exact hd v
-    · rw [← iso.degree_eq a, ← iso.degree_eq b]
-      exact hs a b h
-  have dpos : 1 ≤ d := by
-    let a : Fin (k+1) := ⟨1, by omega⟩
-    let : Nontrivial (Fin (k+1)) := nontrivial_of_ne 0 a (by intro h; have := congrArg Fin.val h; contradiction)
-    exact (hcH.preconnected.degree_pos_of_nontrivial 0).trans_le (ordered.1 0)
-  obtain ⟨t,ht⟩ := trees d dpos dmax (hdeg ▸ hrange)
-  have orderedAdj (i : Fin k) : H.Adj 0 i.succ ↔ i.val < d := hadj i
-  rcases check_sound good bad t unique goodCerts H hcH ordered _ _
-      (starLabelled H dmax rootSlots orderedAdj) ht with h | ⟨m,hm,q,hq⟩
-  · refine Or.inl (good_of_embedding p (fun _ _ h => h) ?_ h)
-    intro a h
-    calc
-      G.degree (p a) = H.degree a := iso.degree_eq a
-      _ ≤ 1 := h.le
-  · exact Or.inr ⟨m,hm,q.trans p,hq⟩
 
 end OMA.FDN1.Small
 
 -- ===== SmallCert.lean =====
 namespace OMA.FDN1.Small
 
-theorem sameMaskGraph (n m : Nat) : graph n m = maskGraph n m := by
-  ext a b
-  simp [graph, slot, maskGraph, maskAdj, edgeIdx, Fin.ext_iff]
-
 def leafNums (n m : Nat) : List Nat :=
   List.ofFn fun a : Fin n => if degreeB (graph n m) a = 1 then 4 else 5
-
-theorem good_of_cert (n m : Nat) (L : List (Nat × Nat))
-    (hc : certCol n m 2 5 (leafNums n m) 5 5 L = true) :
-    Good (graph n m) := by
-  have h := hasCol_of_cert n m 2 5 (leafNums n m) 5 5 L hc
-  rw [← sameMaskGraph] at h
-  have hEq : (fun v : Fin n => ((leafNums n m).getD v.val 0 : ℝ) / 5) =
-      leafDemand (graph n m) := by
-    funext v
-    have hv : v.val < (leafNums n m).length := by simpa [leafNums] using v.isLt
-    rw [List.getD_eq_getElem (leafNums n m) 0 hv]
-    by_cases h1 : (graph n m).degree v = 1 <;>
-      norm_num [leafNums, degreeB_eq, leafDemand, h1]
-  change HasFDomColOn (graph n m) Finset.univ
-    (fun v => ((leafNums n m).getD v.val 0 : ℝ) / 5) (2/5) at h
-  rw [hEq] at h
-  exact h
 
 def quasiNums (n d : Nat) (v : Fin n) : List Nat :=
   List.ofFn fun a : Fin n => if a = v then d else 5
@@ -1017,14 +831,6 @@ theorem quasi_of_cert (n m d : Nat) (v : Fin n) (L : List (Nat × Nat))
 
 def tableOk (n : Nat) (L : List (Nat × List (Nat × Nat))) : Bool :=
   L.all fun (m,w) => certCol n m 2 5 (leafNums n m) 5 5 w
-
-theorem good_in_table (n : Nat) (L : List (Nat × List (Nat × Nat)))
-    (h : tableOk n L = true) : ∀ m ∈ L.map Prod.fst, Good (graph n m) := by
-  intro m hm
-  obtain ⟨⟨r,w⟩, hr, he⟩ := List.mem_map.mp hm
-  change r = m at he
-  subst m
-  exact good_of_cert n r w (List.all_eq_true.mp h _ hr)
 
 end OMA.FDN1.Small
 
@@ -2050,84 +1856,8 @@ lemma two_neighbors {x a b : V} (hx : G.degree x = 2) (ha : G.Adj x a)
     · exact (neighbor_mem G).mpr hb
   · simpa [hab, G.card_neighborFinset_eq_degree, hx]
 
-lemma other_eq {x a b : V} (hx : G.degree x = 2) (ha : G.Adj x a)
-    (hb : G.Adj x b) (hab : a ≠ b) : other G x a = b := by
-  obtain ⟨hne, hadj⟩ := other_spec G hx ha
-  rw [← neighbor_mem G, two_neighbors G hx ha hb hab, Finset.mem_insert,
-    Finset.mem_singleton] at hadj
-  exact hadj.resolve_left hne
-
-lemma short_neighbors (hG : Shape G) {x a : V} (hx : Short G x) (ha : G.Adj x a) :
-    Branch G a := by
-  have hmin := hG.minDegree a
-  have hne : G.degree a ≠ 2 := fun h => hx.2 ⟨hx.1, a, ha, h⟩
-  unfold Branch
-  omega
-
-lemma short_pair (hG : Shape G) {x a : V} (hx : Short G x) (ha : G.Adj x a) :
-    ∃ b, a ≠ b ∧ Branch G a ∧ Branch G b ∧ G.neighborFinset x = {a, b} := by
-  obtain ⟨hne, hadj⟩ := other_spec G hx.1 ha
-  exact ⟨_, hne.symm, short_neighbors G hG hx ha, short_neighbors G hG hx hadj,
-    two_neighbors G hx.1 ha hadj hne.symm⟩
-
-lemma unmarked_short (hG : Shape G) {b x : V} (hb : Branch G b) (hu : ¬Marked G b)
-    (hx : G.Adj b x) : Short G x :=
-  ⟨hG.branchNeighbors b x hx hb, fun hl => hu ⟨x, hx, hl⟩⟩
-
-lemma other_is_branch (hG : Shape G) {x a : V} (hx : Short G x) (ha : G.Adj x a) :
-    Branch G (other G x a) :=
-  short_neighbors G hG hx (other_spec G hx.1 ha).2
-
-lemma other_inj_on (hG : Shape G) {b : V} (hb : Branch G b) (hu : ¬Marked G b) :
-    Set.InjOn (fun x => other G x b) ↑(G.neighborFinset b) := by
-  intro x hx y hy he
-  have hx' := (neighbor_mem G).mp hx
-  have hy' := (neighbor_mem G).mp hy
-  have hox := other_spec G (unmarked_short G hG hb hu hx').1 hx'.symm
-  have hoy := other_spec G (unmarked_short G hG hb hu hy').1 hy'.symm
-  change other G x b = other G y b at he
-  have hoy' : G.Adj (other G x b) y := by rw [he]; exact hoy.2.symm
-  exact hG.noSquare b (other G x b) x y hox.1.symm hx' hox.2.symm hy' hoy' 
-
-lemma long_edge (hG : Shape G) {x y : V} (hx : G.degree x = 2) (hy : G.degree y = 2)
-    (hxy : G.Adj x y) :
-    let a := other G x y
-    let b := other G y x
-    a ≠ b ∧ Branch G a ∧ Branch G b ∧ G.Adj a x ∧ G.Adj y b ∧
-      G.neighborFinset x = {a,y} ∧ G.neighborFinset y = {x,b} ∧
-      ∃ z, Short G z ∧ G.neighborFinset z = {a,b} := by
-  obtain ⟨a, b, z, hab, ha, hb, hax, hyb, haz, hzb, hz⟩ := hG.hammock x y hxy hx hy
-  have hay : a ≠ y := by intro he; subst a; omega
-  have hbx : b ≠ x := by intro he; subst b; omega
-  dsimp
-  rw [other_eq G hx hxy hax.symm hay.symm, other_eq G hy hxy.symm hyb hbx.symm]
-  have hnx := two_neighbors G hx hax.symm hxy hay
-  have hny := two_neighbors G hy hxy.symm hyb hbx.symm
-  have hnz := two_neighbors G hz haz.symm hzb hab
-  refine ⟨hab, ha, hb, hax, hyb, hnx, hny, z, ⟨hz, ?_⟩, hnz⟩
-  rintro ⟨_, w, hzw, hw⟩
-  rw [← neighbor_mem G, hnz, Finset.mem_insert, Finset.mem_singleton] at hzw
-  rcases hzw with rfl | rfl <;> omega
-
-lemma long_unique_low (hG : Shape G) {x y z : V} (hx : G.degree x = 2)
-    (hy : G.degree y = 2) (hxy : G.Adj x y) (hz : G.degree z = 2) (hxz : G.Adj x z) :
-    z = y := by
-  obtain ⟨_, ha, _, _, _, hpair, _, _⟩ := long_edge G hG hx hy hxy
-  have hmem := (neighbor_mem G).mpr hxz
-  rw [hpair, Finset.mem_insert, Finset.mem_singleton] at hmem
-  rcases hmem with rfl | h
-  · unfold Branch at ha
-    omega
-  · exact h
-
 def mate (x : V) : V :=
   if h : Long G x then h.2.choose else x
-
-lemma mate_spec (hG : Shape G) {x y : V} (hx : G.degree x = 2) (hy : G.degree y = 2)
-    (hxy : G.Adj x y) : mate G x = y := by
-  have h : Long G x := ⟨hx, y, hxy, hy⟩
-  rw [mate, dif_pos h]
-  exact long_unique_low G hG hx hy hxy h.2.choose_spec.2 h.2.choose_spec.1
 
 end
 end OMA.FDN1.Hammock
@@ -3117,27 +2847,6 @@ theorem claim5_core (h : MinCtx G)
   unfold f5
   split_ifs <;> norm_num
 
-/-- The claim-6 endpoint bound and claim 5 give the hammock premise of the base case. -/
-lemma hammock_premise_core (h : MinCtx G)
-    (hconn : ∀ v : V, (G.induce {w | w ≠ v}).Connected)
-    (hmin : ∀ v, 2 ≤ G.degree v)
-    (hind : ∀ a b, G.Adj a b → 3 ≤ G.degree a → G.degree b = 2)
-    (hc4 : ∀ a b x y, a ≠ b → G.Adj a x → G.Adj b x → G.Adj a y → G.Adj b y → x = y)
-    (h6 : ∀ x y z, G.Adj x y → G.Adj y z → x ≠ z → G.degree x = 2 → G.degree y = 2 →
-      3 ≤ G.degree z) :
-    ∀ x y, G.Adj x y → G.degree x = 2 → G.degree y = 2 →
-      ∃ a b z, a ≠ b ∧ 3 ≤ G.degree a ∧ 3 ≤ G.degree b ∧
-        G.Adj a x ∧ G.Adj y b ∧ G.Adj a z ∧ G.Adj z b ∧ G.degree z = 2 := by
-  classical
-  intro x y hxy hx hy
-  obtain ⟨a, hay, hxa⟩ := Hammock.exists_other G hx hxy
-  obtain ⟨b, hbx, hyb⟩ := Hammock.exists_other G hy hxy.symm
-  have ha := h6 y x a hxy.symm hxa hay.symm hy hx
-  have hb := h6 x y b hxy hyb hbx.symm hx hy
-  obtain ⟨hab,z,haz,hzb,hz⟩ :=
-    claim5_core G h hconn hmin hind hc4 a x y b hxa.symm hxy hyb hay hbx.symm hx hy ha hb
-  exact ⟨a,b,z,hab,ha,hb,hxa.symm,hyb,haz,hzb,hz⟩
-
 end OMA.FDN1
 
 -- ===== D_Claims.lean =====
@@ -4015,8 +3724,6 @@ include h2 h01
 lemma nbw_adj : ∀ k, Γ.Adj (nbw Γ v₀ v₁ k).1 (nbw Γ v₀ v₁ k).2
   | 0 => h01
   | k + 1 => (oth_spec (h2 _) (nbw_adj k).symm).1
-
-lemma nbw_succ (k : ℕ) : (nbw Γ v₀ v₁ (k + 1)).1 = (nbw Γ v₀ v₁ k).2 := rfl
 
 lemma nbw_nb (k : ℕ) : (nbw Γ v₀ v₁ (k + 2)).1 ≠ (nbw Γ v₀ v₁ k).1 :=
   (oth_spec (h2 _) (nbw_adj h2 h01 k).symm).2
@@ -5086,92 +4793,6 @@ private theorem embed_C4_C7XC4 :
     decide +kernel
   · decide +kernel
 
-private theorem embed_C7_C7 :
-    Embeds 7 1345633 7 1345633 := by
-  refine ⟨⟨(![0, 1, 2, 3, 4, 5, 6] : Fin 7 → Fin 7), ?_⟩, ?_⟩
-  · unfold Function.Injective
-    decide +kernel
-  · decide +kernel
-
-private theorem embed_C7_C7C4 :
-    Embeds 7 1345633 7 1353825 := by
-  refine ⟨⟨(![0, 1, 2, 3, 4, 5, 6] : Fin 7 → Fin 7), ?_⟩, ?_⟩
-  · unfold Function.Injective
-    decide +kernel
-  · decide +kernel
-
-private theorem embed_C7_C4C4edge :
-    Embeds 7 1345633 7 1345645 := by
-  refine ⟨⟨(![0, 1, 2, 3, 4, 5, 6] : Fin 7 → Fin 7), ?_⟩, ?_⟩
-  · unfold Function.Injective
-    decide +kernel
-  · decide +kernel
-
-private theorem embed_C7_C7X :
-    Embeds 7 1345633 7 1362529 := by
-  refine ⟨⟨(![0, 1, 2, 3, 4, 5, 6] : Fin 7 → Fin 7), ?_⟩, ?_⟩
-  · unfold Function.Injective
-    decide +kernel
-  · decide +kernel
-
-private theorem embed_C7_C7XC4 :
-    Embeds 7 1345633 7 1370721 := by
-  refine ⟨⟨(![0, 1, 2, 3, 4, 5, 6] : Fin 7 → Fin 7), ?_⟩, ?_⟩
-  · unfold Function.Injective
-    decide +kernel
-  · decide +kernel
-
-private theorem degree_lt_four_C4 (v : Fin 4) :
-    (maskGraph 4 45).degree v < 4 := by
-  have h : ∀ w : Fin 4, degreeB (graph 4 45) w < 4 := by
-    decide +kernel
-  simpa [degreeB_eq, sameMaskGraph] using h v
-
-private theorem degree_lt_four_K23 (v : Fin 5) :
-    (maskGraph 5 413).degree v < 4 := by
-  have h : ∀ w : Fin 5, degreeB (graph 5 413) w < 4 := by
-    decide +kernel
-  simpa [degreeB_eq, sameMaskGraph] using h v
-
-private theorem degree_lt_four_C7 (v : Fin 7) :
-    (maskGraph 7 1345633).degree v < 4 := by
-  have h : ∀ w : Fin 7, degreeB (graph 7 1345633) w < 4 := by
-    decide +kernel
-  simpa [degreeB_eq, sameMaskGraph] using h v
-
-private theorem embed_vertexgluedC4_vertexgluedC4 :
-    Embeds 7 1312877 7 1312877 := by
-  refine ⟨⟨(![0, 1, 2, 3, 4, 5, 6] : Fin 7 → Fin 7), ?_⟩, ?_⟩
-  · unfold Function.Injective
-    decide +kernel
-  · decide +kernel
-
-private theorem degree_lt_four_C7C4 (v : Fin 7) :
-    (maskGraph 7 1353825).degree v < 4 := by
-  have h : ∀ w : Fin 7, degreeB (graph 7 1353825) w < 4 := by
-    decide +kernel
-  simpa [degreeB_eq, sameMaskGraph] using h v
-
-private theorem embed_vertexgluedC4_C4C4edge :
-    Embeds 7 1312877 7 1345645 := by
-  refine ⟨⟨(![0, 1, 2, 3, 4, 5, 6] : Fin 7 → Fin 7), ?_⟩, ?_⟩
-  · unfold Function.Injective
-    decide +kernel
-  · decide +kernel
-
-private theorem degree_lt_four_C7X (v : Fin 7) :
-    (maskGraph 7 1362529).degree v < 4 := by
-  have h : ∀ w : Fin 7, degreeB (graph 7 1362529) w < 4 := by
-    decide +kernel
-  simpa [degreeB_eq, sameMaskGraph] using h v
-
-private theorem embed_vertexgluedC4_C7XC4 :
-    Embeds 7 1312877 7 1370721 := by
-  refine ⟨⟨(![2, 1, 0, 6, 3, 4, 5] : Fin 7 → Fin 7), ?_⟩, ?_⟩
-  · unfold Function.Injective
-    decide +kernel
-  · decide +kernel
-
 theorem exception_has_c4 {n m : Nat} (hm : m ∈ paperExceptions n)
     (notC7 : ¬(n = 7 ∧ m = 1345633)) : Embeds 4 45 n m := by
   rcases mask_order hm with rfl | rfl | rfl
@@ -5192,39 +4813,6 @@ theorem exception_has_c4 {n m : Nat} (hm : m ∈ paperExceptions n)
     · exact embed_C4_C7C4
     · exact embed_C4_C7X
     · exact embed_C4_C7XC4
-
-theorem exception_has_c7 {m : Nat} (hm : m ∈ paperExceptions 7)
-    (notVC4 : m ≠ 1312877) : Embeds 7 1345633 7 m := by
-    simp [paperExceptions] at hm
-    rcases hm with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (notVC4 rfl).elim
-    · exact embed_C7_C7
-    · exact embed_C7_C4C4edge
-    · exact embed_C7_C7C4
-    · exact embed_C7_C7X
-    · exact embed_C7_C7XC4
-
-theorem exception_degree_four {n m : Nat} (hm : m ∈ paperExceptions n)
-    {v : Fin n} (hv : 4 ≤ (maskGraph n m).degree v) :
-    n = 7 ∧ Embeds 7 1312877 n m := by
-  rcases mask_order hm with rfl | rfl | rfl
-  ·
-    simp [paperExceptions] at hm
-    subst m
-    exact (Nat.not_le_of_lt (degree_lt_four_C4 v) hv).elim
-  ·
-    simp [paperExceptions] at hm
-    subst m
-    exact (Nat.not_le_of_lt (degree_lt_four_K23 v) hv).elim
-  ·
-    simp [paperExceptions] at hm
-    rcases hm with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨rfl,embed_vertexgluedC4_vertexgluedC4⟩
-    · exact (Nat.not_le_of_lt (degree_lt_four_C7 v) hv).elim
-    · exact ⟨rfl,embed_vertexgluedC4_C4C4edge⟩
-    · exact (Nat.not_le_of_lt (degree_lt_four_C7C4 v) hv).elim
-    · exact (Nat.not_le_of_lt (degree_lt_four_C7X v) hv).elim
-    · exact ⟨rfl,embed_vertexgluedC4_C7XC4⟩
 
 end OMA.FDN1.Small
 
@@ -5255,148 +4843,6 @@ lemma event_mono {P Q : α → Prop} (h : ∀ x, P x → Q x) : event P ≤ even
 
 lemma event_congr {P Q : α → Prop} (h : ∀ x, P x ↔ Q x) : event P = event Q :=
   le_antisymm (event_mono fun x => (h x).mp) (event_mono fun x => (h x).mpr)
-
-lemma event_disj (P Q : α → Prop) :
-    event (fun x => P x ∨ Q x) ≤ event P + event Q := by
-  unfold event
-  rw [← add_div, ← Nat.cast_add]
-  gcongr
-  have h : @Finset.filter _ (fun x => P x ∨ Q x) (Classical.decPred _) Finset.univ =
-      Finset.univ.filter P ∪ Finset.univ.filter Q := by
-    ext x
-    simp
-  rw [h]
-  exact Finset.card_union_le _ _
-
-lemma event_not [Nonempty α] (P : α → Prop) :
-    event (fun x => ¬P x) = 1 - event P := by
-  let p : Finset α := Finset.univ.filter P
-  let q := @Finset.filter α (fun x => ¬P x) (Classical.decPred _) Finset.univ
-  have hu : p ∪ q = Finset.univ := by
-    ext x
-    by_cases hx : P x <;> simp [p, q, hx]
-  have hd : Disjoint p q := by
-    rw [Finset.disjoint_left]
-    intro a ha hb
-    have h₁ : P a := by simpa [p] using ha
-    have h₂ : ¬P a := by simpa [q] using hb
-    exact h₂ h₁
-  have h : p.card + q.card = Fintype.card α := calc
-    _ = (p ∪ q).card := (Finset.card_union_of_disjoint hd).symm
-    _ = _ := by rw [hu]; rfl
-  have hR := congrArg (fun n : ℕ => (n : ℝ)) h
-  push_cast at hR
-  have hpos : 0 < (Fintype.card α : ℝ) := by exact_mod_cast Fintype.card_pos
-  unfold event
-  apply (eq_sub_iff_add_eq.mpr ?_)
-  rw [← add_div]
-  change ((q.card : ℝ) + p.card) / Fintype.card α = 1
-  rw [add_comm, hR]
-  exact div_self hpos.ne'
-
-lemma event_prod (P : α → Prop) (Q : β → Prop) :
-    event (fun x : α × β => P x.1 ∧ Q x.2) = event P * event Q := by
-  unfold event
-  have h : @Finset.filter (α × β) (fun x => P x.1 ∧ Q x.2) (Classical.decPred _) Finset.univ =
-      (Finset.univ.filter P) ×ˢ (Finset.univ.filter Q) := by
-    ext x
-    simp
-  rw [h, Finset.card_product, Fintype.card_prod]
-  push_cast
-  exact mul_div_mul_comm _ _ _ _
-
-lemma event_prod_left [Nonempty β] (P : α → Prop) :
-    event (fun x : α × β => P x.1) = event P := by
-  simpa using event_prod P (fun _ : β => True)
-
-lemma event_prod_right [Nonempty α] (Q : β → Prop) :
-    event (fun x : α × β => Q x.2) = event Q := by
-  simpa using event_prod (fun _ : α => True) Q
-
-lemma event_pi {A : ι → Type} [∀ i, Fintype (A i)] [DecidableEq ι]
-    (P : ∀ i, A i → Prop) :
-    event (fun x : ∀ i, A i => ∀ i, P i (x i)) = ∏ i, event (P i) := by
-  have h : @Finset.filter _ (fun x : ∀ i, A i => ∀ i, P i (x i))
-      (Classical.decPred _) Finset.univ = Fintype.piFinset (fun i => Finset.univ.filter (P i)) := by
-    ext f
-    simp
-  unfold event
-  rw [h, Fintype.card_piFinset, Fintype.card_pi]
-  push_cast
-  rw [Finset.prod_div_distrib]
-
-lemma event_coord {A : ι → Type} [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)] [DecidableEq ι]
-    (i : ι) (P : A i → Prop) :
-    event (fun x : ∀ j, A j => P (x i)) = event P := by
-  let Q : ∀ j, A j → Prop := fun j a => ∃ h : j = i, P (h ▸ a)
-  let R : ∀ j, A j → Prop := fun j a => j ≠ i ∨ Q j a
-  have he (x : ∀ j, A j) : P (x i) ↔ ∀ j, R j (x j) := by
-    constructor
-    · intro hx j
-      by_cases h : j = i
-      · subst j
-        exact Or.inr ⟨rfl, hx⟩
-      · exact Or.inl h
-    · intro hx
-      simpa [R, Q] using hx i
-  rw [event_congr he, event_pi]
-  rw [Finset.prod_eq_single i]
-  · apply event_congr
-    intro x
-    simp [R, Q]
-  · intro j _ h
-    exact (event_congr (fun _ => by simp [R, h])).trans event_true
-  · simp
-
-lemma event_on {A : ι → Type} [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)] [DecidableEq ι]
-    (K : Finset ι) (P : ∀ i, A i → Prop) :
-    event (fun x : ∀ i, A i => ∀ i ∈ K, P i (x i)) = ∏ i ∈ K, event (P i) := by
-  rw [event_pi (fun i a => i ∈ K → P i a)]
-  have h : K = Finset.univ.filter (fun i => i ∈ K) := by ext i; simp
-  conv_rhs => rw [h, Finset.prod_filter]
-  apply Finset.prod_congr rfl
-  intro i _
-  by_cases hi : i ∈ K
-  · simp [hi]
-  · simp [hi]
-
-lemma event_on_insert {A : Type} [Fintype A] [Nonempty A] [DecidableEq ι]
-    (K : Finset ι) (i : ι) (hi : i ∉ K) (P : A → Prop) (Q : ι → A → Prop) :
-    event (fun x : ι → A => P (x i) ∧ ∀ j ∈ K, Q j (x j)) =
-      event P * ∏ j ∈ K, event (Q j) := by
-  let R (j : ι) (a : A) : Prop := if j = i then P a else Q j a
-  have h (x : ι → A) : (P (x i) ∧ ∀ j ∈ K, Q j (x j)) ↔
-      ∀ j ∈ insert i K, R j (x j) := by
-    constructor
-    · rintro ⟨hp,hq⟩ j hj
-      rcases Finset.mem_insert.mp hj with rfl | hj
-      · simpa [R] using hp
-      · have hji : j ≠ i := fun he => hi (he ▸ hj)
-        simpa [R, hji] using hq j hj
-    · intro hx
-      refine ⟨by simpa [R] using hx i (Finset.mem_insert_self _ _), ?_⟩
-      intro j hj
-      have hji : j ≠ i := fun he => hi (he ▸ hj)
-      simpa [R, hji] using hx j (Finset.mem_insert_of_mem hj)
-  rw [event_congr h, event_on, Finset.prod_insert hi]
-  have hm : event (R i) = event P := event_congr (fun a => by simp [R])
-  rw [hm]
-  congr 1
-  apply Finset.prod_congr rfl
-  intro j hj
-  apply event_congr
-  intro a
-  have hji : j ≠ i := fun he => hi (he ▸ hj)
-  simp [R, hji]
-
-lemma event_pair {A : Type} [Fintype A] [Nonempty A] [DecidableEq ι]
-    {i j : ι} (hij : i ≠ j) (P Q : A → Prop) :
-    event (fun x : ι → A => P (x i) ∧ Q (x j)) = event P * event Q := by
-  simpa using event_on_insert {j} i (by simpa using hij) P (fun _ => Q)
-
-lemma event_single (x : α) : event (fun a => a = x) = 1 / (Fintype.card α : ℝ) := by
-  have h : Finset.univ.filter (fun a : α => a = x) = {x} := by ext a; simp
-  simp [event, h]
 
 /-- Push forward uniform weights on a finite sample space. -/
 def sampleWeights {V : Type} [DecidableEq V] (choose : α → Finset V) (S : Finset V) : ℝ :=

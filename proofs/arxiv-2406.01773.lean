@@ -26,20 +26,6 @@ theorem normal_coordinates (P : Set Space) (y z : Space) :
     ne_eq, coordinates.injective.eq_iff, Set.forall_mem_image, coordinate_inner,
     map_sub, Pi.sub_apply]
 
-theorem normal_convexHull {s : Set Space} {y z : Space} :
-    Normal (convexHull ℝ s) y z ↔
-      z ∈ convexHull ℝ s ∧ z ≠ y ∧ ∀ x ∈ s, ⟪z - y, x - z⟫ ≤ 0 := by
-  refine ⟨fun h ↦ ⟨h.1, h.2.1, fun x hx ↦ h.2.2 x (subset_convexHull ℝ s hx)⟩, ?_⟩
-  rintro ⟨hz, hne, h⟩
-  refine ⟨hz, hne, convexHull_min (t := {x | ⟪z - y, x - z⟫ ≤ 0}) h ?_⟩
-  intro u hu v hv a b ha hb hab
-  change ⟪z - y, a • u + b • v - z⟫ ≤ 0
-  have heq : a • u + b • v - z = a • (u - z) + b • (v - z) := by
-    conv_lhs => rw [← one_smul ℝ z, ← hab]
-    module
-  rw [heq, inner_add_right, real_inner_smul_right, real_inner_smul_right]
-  exact add_nonpos (mul_nonpos_of_nonneg_of_nonpos ha hu) (mul_nonpos_of_nonneg_of_nonpos hb hv)
-
 theorem farthest_support {y v w : Space} (h : ‖w - y‖ ≤ ‖v - y‖) :
     ⟪v - y, w - v⟫ ≤ -(‖w - v‖ ^ 2) / 2 := by
   have heq : (v - y) + (w - v) = w - y := by abel
@@ -1038,54 +1024,9 @@ theorem polygon_edges_eq_vertices (hs : s.Finite) (hd : affineDim (convexHull �
   change (markedEdges P 0 0).ncard + 1 = (markedVertices P 0 0).ncard + (if markedVertices P 0 0 = polygonVertices P then 1 else 0) at h
   simpa only [hv,he,if_true,add_left_inj] using h
 
-theorem polygon_halfplane_empty {f : StrongDual ℝ Space} {c : ℝ} (hs : s.Finite)
-    (h : markedVertices (convexHull ℝ s) f c = ∅) : markedEdges (convexHull ℝ s) f c = ∅ := by
-  apply eq_empty_iff_forall_notMem.mpr
-  intro E he
-  obtain ⟨a,b,_,_,hp⟩ := affineDim_one_vertices hs he.1
-  have ha := hp.symm ▸ mem_insert a {b}
-  exact (h ▸ (show a ∈ markedVertices _ f c from ⟨ha.2,he.2 a ha.1⟩) : a ∈ (∅ : Set Space))
-
 def boundaryAdjacent {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (P : Set E) (v w : E) : Prop :=
   v ∈ polygonVertices P ∧ w ∈ polygonVertices P ∧ v ≠ w ∧ ∃ E ∈ polygonEdges P, v ∈ E ∧ w ∈ E
-
-theorem polygon_boundary_connected (hs : s.Finite) {a b : Space}
-    (ha : a ∈ polygonVertices (convexHull ℝ s)) (hb : b ∈ polygonVertices (convexHull ℝ s)) :
-    Relation.ReflTransGen (boundaryAdjacent (convexHull ℝ s)) a b := by
-  let P := convexHull ℝ s
-  let T := {v ∈ polygonVertices P | ¬ Relation.ReflTransGen (boundaryAdjacent P) a v}
-  by_contra hn
-  have hfin : T.Finite := (finite_vertices hs).sep _
-  obtain ⟨f,h⟩ := (finite_vertex_iff_exposed hs).mp ha (singleton_nonempty a)
-  change ({a} : Set Space) = f.toExposed P at h
-  have hm := (h ▸ mem_singleton a : a ∈ f.toExposed _).2
-  obtain ⟨v,hv,hmax⟩ := Set.exists_max_image T f hfin ⟨b,hb,hn⟩
-  have hvP : v ∈ P := extremePoints_subset hv.1
-  have hlt : f v < f a := lt_of_le_of_ne (hm v hvP) (fun he ↦ by
-    have hg : v ∈ f.toExposed P := ⟨hvP,fun x hx ↦ (hm x hx).trans he.ge⟩
-    have hva : v = a := mem_singleton_iff.mp (h.symm ▸ hg)
-    exact hv.2 (hva.symm ▸ Relation.ReflTransGen.refl))
-  obtain ⟨E,hE,w,hw,hgt⟩ := upward_edge hs hv.1 f ⟨a,extremePoints_subset ha,hlt⟩
-  have hpath : Relation.ReflTransGen (boundaryAdjacent P) a w := by
-    by_contra hno
-    exact hgt.not_ge (hmax w ⟨hw.2,hno⟩)
-  exact hv.2 (hpath.tail ⟨hw.2,hv.1,fun e ↦ hgt.ne (congrArg f e.symm),E,hE.1,hw.1,hE.2⟩)
-
-theorem polygon_three_vertices (hs : s.Finite) (hd : affineDim (convexHull ℝ s) = 2) :
-    3 ≤ (polygonVertices (convexHull ℝ s)).ncard := by
-  let V := polygonVertices (convexHull ℝ s)
-  have gen : convexHull ℝ V = convexHull ℝ s := (finite_hull_extreme_generators hs).2
-  have hdim : Module.finrank ℝ (vectorSpan ℝ V) = 2 := by
-    rw [←gen] at hd
-    unfold affineDim at hd
-    rwa [affineSpan_convexHull,direction_affineSpan] at hd
-  let := (finite_vertices hs).fintype
-  let := (vertices_nonempty_of_dim_pos hs (by omega)).to_subtype
-  have h := finrank_vectorSpan_range_add_one_le ℝ (fun x : V ↦ x.val)
-  rw [Subtype.range_coe,hdim] at h
-  change 3 ≤ Nat.card V
-  rwa [Nat.card_eq_fintype_card]
 
 end OMA.TenNormals
 
@@ -1097,121 +1038,6 @@ open Set
 open scoped Classical
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-
-theorem plane_embedding (hd : Module.finrank ℝ E = 2) :
-    ∃ (e : E →L[ℝ] Space) (p : Space →L[ℝ] E), Function.LeftInverse p e := by
-  let a : (E × ℝ) ≃ₗ[ℝ] Space := LinearEquiv.ofFinrankEq _ _ (by
-    simp [Module.finrank_prod,hd])
-  let A := a.toContinuousLinearEquiv
-  exact ⟨A.toContinuousLinearMap.comp (ContinuousLinearMap.inl ℝ E ℝ),
-    (ContinuousLinearMap.fst ℝ E ℝ).comp A.symm.toContinuousLinearMap,fun x ↦ by simp [A]⟩
-
-omit [FiniteDimensional ℝ E] in
-theorem affineDim_linear_image (e : E →L[ℝ] Space) (hi : Function.Injective e) (P : Set E) :
-    affineDim (e '' P) = affineDim P := by
-  unfold affineDim
-  rw [direction_affineSpan,direction_affineSpan]
-  have h := e.toLinearMap.toAffineMap.map_vectorSpan (s := P)
-  change Submodule.map e.toLinearMap (vectorSpan ℝ P) = vectorSpan ℝ (e '' P) at h
-  rw [← h]
-  exact (Submodule.equivMapOfInjective _ hi _).finrank_eq.symm
-
-omit [FiniteDimensional ℝ E] in
-private theorem map_exposed_iff (e : E →L[ℝ] Space) (p : Space →L[ℝ] E)
-    (hi : Function.LeftInverse p e) (P F : Set E) :
-    IsExposed ℝ (e '' P) (e '' F) ↔ IsExposed ℝ P F := by
-  have hpe (x : E) : p (e x) = x := hi x
-  constructor
-  · intro h hn
-    obtain ⟨g,hg⟩ := h (hn.image e)
-    refine ⟨g.comp e,Set.ext fun x ↦ ?_⟩
-    change e '' F = g.toExposed (e '' P) at hg
-    have hh := Set.ext_iff.mp hg (e x)
-    simpa only [hi.injective.mem_set_image,ContinuousLinearMap.toExposed,mem_ofPred_eq,
-      forall_mem_image,ContinuousLinearMap.comp_apply] using hh
-  · intro h hn
-    obtain ⟨g,hg⟩ := h (image_nonempty.mp hn)
-    change F = g.toExposed P at hg
-    refine ⟨g.comp p,Set.ext fun y ↦ ?_⟩
-    change y ∈ e '' F ↔ y ∈ e '' P ∧ ∀ z ∈ e '' P, g (p z) ≤ g (p y)
-    constructor
-    · rintro ⟨x,hx,rfl⟩
-      have hh := (hg ▸ hx : x ∈ g.toExposed P)
-      exact ⟨mem_image_of_mem _ hh.1,by simpa only [forall_mem_image,hpe] using hh.2⟩
-    · rintro ⟨⟨x,hx,rfl⟩,hh⟩
-      exact ⟨x,hg.symm ▸ ⟨hx,by simpa only [forall_mem_image,hpe] using hh⟩,rfl⟩
-
-omit [FiniteDimensional ℝ E] in
-theorem polygonVertices_linear_image (e : E →L[ℝ] Space) (hi : Function.Injective e) (P : Set E) :
-    polygonVertices (e '' P) = e '' polygonVertices P := by
-  have seg (x a b : E) : e x ∈ segment ℝ (e a) (e b) ↔ x ∈ segment ℝ a b := by
-    have h := image_segment ℝ e.toLinearMap.toAffineMap a b
-    change e '' segment ℝ a b = segment ℝ (e a) (e b) at h
-    rw [←h,hi.mem_set_image]
-  have pt (x : E) : e x ∈ polygonVertices (e '' P) ↔ x ∈ polygonVertices P := by
-    simp only [polygonVertices,mem_extremePoints_iff_forall_segment,hi.mem_set_image,
-      forall_mem_image,seg,hi.eq_iff]
-  apply Subset.antisymm
-  · intro z hz
-    obtain ⟨x,_,rfl⟩ := extremePoints_subset hz
-    exact ⟨x,(pt x).mp hz,rfl⟩
-  · rintro _ ⟨x,hx,rfl⟩
-    exact (pt x).mpr hx
-
-theorem polygonEdges_linear_image (e : E →L[ℝ] Space) (p : Space →L[ℝ] E)
-    (hi : Function.LeftInverse p e) (P : Set E) :
-    polygonEdges (e '' P) = Set.image e '' polygonEdges P := by
-  apply Subset.antisymm
-  · rintro F ⟨hF,hd⟩
-    have he := image_preimage_eq_of_subset (hF.subset.trans (image_subset_range _ _))
-    exact ⟨e ⁻¹' F,⟨(map_exposed_iff e p hi P _).mp (he.symm ▸ hF),
-      (affineDim_linear_image e hi.injective _).symm.trans ((congrArg affineDim he).trans hd)⟩,he⟩
-  · rintro _ ⟨F,⟨hF,hd⟩,rfl⟩
-    exact ⟨(map_exposed_iff e p hi P F).mpr hF,(affineDim_linear_image e hi.injective _).trans hd⟩
-
-private theorem marks_image (e : E →L[ℝ] Space) (p : Space →L[ℝ] E)
-    (hi : Function.LeftInverse p e) (P : Set E) (f : StrongDual ℝ E) (c : ℝ) :
-    markedVertices (e '' P) (f.comp p) c = e '' markedVertices P f c ∧
-    markedEdges (e '' P) (f.comp p) c = Set.image e '' markedEdges P f c := by
-  have hpe (x : E) : p (e x) = x := hi x
-  constructor
-  · ext z
-    constructor
-    · rintro ⟨hz,hle⟩
-      obtain ⟨x,hx,rfl⟩ := polygonVertices_linear_image e hi.injective P ▸ hz
-      exact ⟨x,⟨hx,by simpa only [ContinuousLinearMap.comp_apply,hpe] using hle⟩,rfl⟩
-    · rintro ⟨x,hx,rfl⟩
-      exact ⟨(polygonVertices_linear_image e hi.injective P).symm ▸ mem_image_of_mem _ hx.1,
-        by simpa only [ContinuousLinearMap.comp_apply,hpe] using hx.2⟩
-  · ext F
-    constructor
-    · rintro ⟨hF,hle⟩
-      obtain ⟨G,hG,rfl⟩ := polygonEdges_linear_image e p hi P ▸ hF
-      exact ⟨G,⟨hG,by simpa only [forall_mem_image,ContinuousLinearMap.comp_apply,hpe] using hle⟩,rfl⟩
-    · rintro ⟨G,hG,rfl⟩
-      exact ⟨(polygonEdges_linear_image e p hi P).symm ▸ mem_image_of_mem _ hG.1,
-        by simpa only [forall_mem_image,ContinuousLinearMap.comp_apply,hpe] using hG.2⟩
-
-theorem plane_polygon_halfplane_block (hplane : Module.finrank ℝ E = 2) {s : Set E}
-    (hs : s.Finite) (hn : (interior (convexHull ℝ s)).Nonempty) (f : StrongDual ℝ E) (c : ℝ)
-    (hmark : (markedVertices (convexHull ℝ s) f c).Nonempty)
-    (habove : ∃ v ∈ polygonVertices (convexHull ℝ s), c < f v) :
-    (markedVertices (convexHull ℝ s) f c).ncard = (markedEdges (convexHull ℝ s) f c).ncard + 1 := by
-  obtain ⟨e,p,hi⟩ := plane_embedding hplane
-  have hpe (x : E) : p (e x) = x := hi x
-  let P := convexHull ℝ s
-  have himg : e '' P = convexHull ℝ (e '' s) := e.toLinearMap.image_convexHull s
-  have hd : affineDim P = 2 := by
-    unfold P affineDim
-    rw [affineSpan_convexHull,affineSpan_eq_top_of_nonempty_interior hn,
-      AffineSubspace.direction_top,finrank_top,hplane]
-  obtain ⟨hV,hE⟩ := marks_image e p hi P f c
-  obtain ⟨v,hv,hlt⟩ := habove
-  have hu : ∃ w ∈ polygonVertices (e '' P), c < f.comp p w :=
-    ⟨e v,(polygonVertices_linear_image e hi.injective P).symm ▸ mem_image_of_mem _ hv,by simpa only [ContinuousLinearMap.comp_apply,hpe] using hlt⟩
-  have h := polygon_halfplane_block (hs.image e) (himg ▸ (affineDim_linear_image e hi.injective P).trans hd)
-    (f.comp p) c (himg ▸ hV.symm ▸ hmark.image e) (himg ▸ hu)
-  rwa [←himg,hV,hE,ncard_image_of_injective _ hi.injective,ncard_image_of_injective _ hi.injective.image_injective] at h
 
 end OMA.TenNormals
 
@@ -1232,12 +1058,6 @@ structure PolygonBoundary (P : Set E) : Prop where
   degree_two : ∀ v ∈ polygonVertices P, (incidentEdges P v).ncard = 2
   connected : ∀ a ∈ polygonVertices P, ∀ b ∈ polygonVertices P, Relation.ReflTransGen (boundaryAdjacent P) a b
 
-theorem embedded_polygon_boundary {s : Set Space} (hs : s.Finite) (hd : affineDim (convexHull ℝ s) = 2) :
-    PolygonBoundary (convexHull ℝ s) :=
-  ⟨finite_vertices hs,polygon_three_vertices hs hd,polygon_edges_eq_vertices hs hd,
-    fun _ he ↦ affineDim_one_vertices hs he,fun _ hv ↦ polygon_vertex_degree_two hs hd hv,
-    fun _ ha _ hb ↦ polygon_boundary_connected hs ha hb⟩
-
 def boundaryGraph (P : Set E) : SimpleGraph (polygonVertices P) where
   Adj v w := boundaryAdjacent P v.val w.val
   symm := by
@@ -1245,145 +1065,6 @@ def boundaryGraph (P : Set E) : SimpleGraph (polygonVertices P) where
     rintro v w ⟨hv,hw,hne,F,hF,hvF,hwF⟩
     exact ⟨hw,hv,hne.symm,F,hF,hwF,hvF⟩
   loopless := ⟨fun _ h ↦ h.2.2.1 rfl⟩
-
-theorem PolygonBoundary.spanning_cycle {P : Set E} (h : PolygonBoundary P) :
-    ∃ (v : polygonVertices P) (p : (boundaryGraph P).Walk v v), p.IsCycle ∧ p.toSubgraph.verts = univ := by
-  let G := boundaryGraph P
-  let V := polygonVertices P
-  let := h.finite_vertices.fintype
-  have hn := (ncard_pos h.finite_vertices).mp (by have := h.three_vertices; omega)
-  obtain ⟨x,hx⟩ := hn
-  let v : V := ⟨x,hx⟩
-  have edges (F : Set E) (hF : F ∈ polygonEdges P) {a b : E} (ha : a ∈ F ∩ V) (hb : b ∈ F ∩ V)
-      (hab : a ≠ b) : F = segment ℝ a b ∧ F ∩ V = {a,b} := by
-    obtain ⟨u,w,_,hs,he⟩ := h.endpoints F hF
-    rcases (he ▸ ha : a ∈ ({u,w} : Set E)) with e | e <;> rcases (he ▸ hb : b ∈ ({u,w} : Set E)) with g | g
-    · exact (hab (e.trans g.symm)).elim
-    · change b = w at g
-      simpa only [e,g] using And.intro hs he
-    · change a = w at e
-      exact ⟨by rw [e,g,segment_symm]; exact hs,by rw [e,g,pair_comm]; exact he⟩
-    · change a = w at e
-      change b = w at g
-      exact (hab (e.trans g.symm)).elim
-  have ncard (a : V) : (G.neighborSet a).ncard = 2 := by
-    rw [← h.degree_two a.val a.property]
-    apply ncard_congr (fun w _ ↦ segment ℝ a.val w.val)
-    · intro w hw
-      obtain ⟨_,_,hne,F,hF,ha,hb⟩ := hw
-      have he := (edges F hF ⟨ha,a.property⟩ ⟨hb,w.property⟩ hne).1
-      exact he ▸ (show F ∈ incidentEdges P a.val from ⟨hF,ha⟩)
-    · intro w u hw hu heq
-      obtain ⟨_,_,hne,F,hF,ha,hb⟩ := hw
-      obtain ⟨_,_,hn',J,hJ,haj,hc⟩ := hu
-      obtain ⟨he,hp⟩ := edges F hF ⟨ha,a.property⟩ ⟨hb,w.property⟩ hne
-      have hj := (edges J hJ ⟨haj,a.property⟩ ⟨hc,u.property⟩ hn').1
-      have hwj : u.val ∈ F := (he.trans (heq.trans hj.symm)).symm ▸ hc
-      rcases (hp ▸ (show u.val ∈ F ∩ V from ⟨hwj,u.property⟩) : u.val ∈ ({a.val,w.val} : Set E)) with hu | hu
-      · exact (hn' hu.symm).elim
-      · exact Subtype.ext (mem_singleton_iff.mp hu).symm
-    · rintro F ⟨hF,ha⟩
-      obtain ⟨u,w,hne,hs,he⟩ := h.endpoints F hF
-      have hu := he.symm ▸ mem_insert u {w}
-      have hw := he.symm ▸ mem_insert_of_mem u (mem_singleton w)
-      rcases (he ▸ (show a.val ∈ F ∩ V from ⟨ha,a.property⟩) : a.val ∈ ({u,w} : Set E)) with e | e
-      · exact ⟨⟨w,hw.2⟩,⟨a.property,hw.2,e.symm ▸ hne,F,hF,ha,hw.1⟩,e.symm ▸ hs.symm⟩
-      · change a.val = w at e
-        exact ⟨⟨u,hu.2⟩,⟨a.property,hu.2,e.symm ▸ hne.symm,F,hF,ha,hu.1⟩,e.symm ▸ (segment_symm ℝ w u).trans hs.symm⟩
-  have hcycles : G.IsCycles := fun {w} _ ↦ ncard w
-  have hreach (a b : V) : G.Reachable a b := by
-    let pick (z : E) : V := if hz : z ∈ V then ⟨z,hz⟩ else a
-    have hu (z : E) (hz : z ∈ V) : (pick z).val = z := by simp [pick,hz]
-    have rel (z t : E) (hz : boundaryAdjacent P z t) : G.Adj (pick z) (pick t) := by
-      change boundaryAdjacent P (pick z).val (pick t).val
-      rwa [hu z hz.1,hu t hz.2.1]
-    have path := Relation.ReflTransGen.lift pick rel a.val b.val (h.connected _ a.property _ b.property)
-    change Relation.ReflTransGen G.Adj (pick a.val) (pick b.val) at path
-    exact (G.reachable_iff_reflTransGen a b).mpr (by simpa [pick,a.property,b.property] using path)
-  have hc : (G.connectedComponentMk v).supp = univ := eq_univ_of_forall (fun a ↦
-    (G.connectedComponentMk v).mem_supp_iff a |>.mpr (SimpleGraph.ConnectedComponent.sound (hreach a v)))
-  have hnn := nonempty_of_ncard_ne_zero (show (G.neighborSet v).ncard ≠ 0 by rw [ncard]; decide)
-  obtain ⟨p,hp,he⟩ := hcycles.exists_cycle_toSubgraph_verts_eq_connectedComponentSupp
-    (show v ∈ (G.connectedComponentMk v).supp from rfl) hnn
-  exact ⟨v,p,hp,he.trans hc⟩
-
-
-
-theorem plane_polygon_boundary (hplane : Module.finrank ℝ E = 2) {s : Set E} (hs : s.Finite)
-    (hn : (interior (convexHull ℝ s)).Nonempty) : PolygonBoundary (convexHull ℝ s) := by
-  obtain ⟨e,p,hi⟩ := plane_embedding hplane
-  let P := convexHull ℝ s
-  let Q := e '' P
-  have himg : Q = convexHull ℝ (e '' s) := e.toLinearMap.image_convexHull s
-  have hd : affineDim P = 2 := by
-    unfold P affineDim
-    rw [affineSpan_convexHull,affineSpan_eq_top_of_nonempty_interior hn,AffineSubspace.direction_top,finrank_top,hplane]
-  have hB : PolygonBoundary Q := himg.symm ▸ embedded_polygon_boundary (hs.image e)
-    (himg ▸ (affineDim_linear_image e hi.injective P).trans hd)
-  have he : polygonEdges Q = Set.image e '' polygonEdges P := polygonEdges_linear_image e p hi P
-  have hv : polygonVertices Q = e '' polygonVertices P := polygonVertices_linear_image e hi.injective P
-  have cardV : (polygonVertices Q).ncard = (polygonVertices P).ncard := hv ▸ ncard_image_of_injective _ hi.injective
-  have cardE : (polygonEdges Q).ncard = (polygonEdges P).ncard := he ▸ ncard_image_of_injective _ hi.injective.image_injective
-  have hpe (x : E) : p (e x) = x := hi x
-  refine ⟨hs.subset extremePoints_convexHull_subset,cardV ▸ hB.three_vertices,cardE.symm.trans (hB.edge_count.trans cardV),?_,?_,?_⟩
-  · intro F hF
-    obtain ⟨a,b,hab,hseg,hpair⟩ := hB.endpoints _ (he.symm ▸ mem_image_of_mem _ hF)
-    have ha := hpair.symm ▸ mem_insert a {b}
-    have hb := hpair.symm ▸ mem_insert_of_mem a (mem_singleton b)
-    obtain ⟨u,_,rfl⟩ := ha.1
-    obtain ⟨w,_,rfl⟩ := hb.1
-    refine ⟨u,w,fun h ↦ hab (congrArg e h),hi.injective.image_injective ?_,hi.injective.image_injective ?_⟩
-    · exact hseg.trans (image_segment ℝ e.toLinearMap.toAffineMap u w).symm
-    · rw [image_inter hi.injective,← hv,hpair,image_pair]
-  · intro v hvin
-    have hu := hB.degree_two (e v) (hv.symm ▸ mem_image_of_mem _ hvin)
-    have hf : incidentEdges Q (e v) = Set.image e '' incidentEdges P v := by
-      ext F
-      constructor
-      · rintro ⟨hF,hvF⟩
-        obtain ⟨D,hD,rfl⟩ := he ▸ hF
-        exact ⟨D,⟨hD,hi.injective.mem_set_image.mp hvF⟩,rfl⟩
-      · rintro ⟨D,⟨hD,hvD⟩,rfl⟩
-        exact ⟨he.symm ▸ mem_image_of_mem _ hD,mem_image_of_mem _ hvD⟩
-    rwa [hf,ncard_image_of_injective _ hi.injective.image_injective] at hu
-  · intro u hu v hvin
-    have path := hB.connected (e u) (hv.symm ▸ mem_image_of_mem _ hu) (e v) (hv.symm ▸ mem_image_of_mem _ hvin)
-    have rel (z t : Space) (h : boundaryAdjacent Q z t) : boundaryAdjacent P (p z) (p t) := by
-      obtain ⟨hz,ht,hne,F,hF,hzF,htF⟩ := h
-      obtain ⟨a,ha,rfl⟩ := hv ▸ hz
-      obtain ⟨b,hb,rfl⟩ := hv ▸ ht
-      obtain ⟨D,hD,rfl⟩ := he ▸ hF
-      rw [hpe,hpe]
-      exact ⟨ha,hb,fun h ↦ hne (congrArg e h),D,hD,hi.injective.mem_set_image.mp hzF,hi.injective.mem_set_image.mp htF⟩
-    have path' : Relation.ReflTransGen (boundaryAdjacent P) (p (e u)) (p (e v)) := Relation.ReflTransGen.lift p rel (e u) (e v) path
-    simpa only [hpe] using path'
-
-theorem PolygonBoundary.all_marked {P : Set E} (h : PolygonBoundary P) (f : StrongDual ℝ E) (c : ℝ)
-    (hm : ∀ v ∈ polygonVertices P, f v ≤ c) :
-    (1 : ℤ) - (markedVertices P f c).ncard + (markedEdges P f c).ncard = 1 := by
-  have hV : markedVertices P f c = polygonVertices P :=
-    Subset.antisymm (fun _ hx ↦ hx.1) (fun x hx ↦ ⟨hx,hm x hx⟩)
-  have hE : markedEdges P f c = polygonEdges P := by
-    refine Subset.antisymm (fun _ hx ↦ hx.1) (fun F hF ↦ ⟨hF,?_⟩)
-    obtain ⟨a,b,_,hseg,hep⟩ := h.endpoints F hF
-    have ha := hm _ (hep.symm ▸ mem_insert a {b}).2
-    have hb := hm _ (hep.symm ▸ mem_insert_of_mem a (mem_singleton b)).2
-    rw [hseg]
-    exact (convex_halfSpace_le f.toLinearMap.isLinear c).segment_subset ha hb
-  rw [hV,hE,h.edge_count]
-  ring
-
-theorem PolygonBoundary.none_marked {P : Set E} (h : PolygonBoundary P) (f : StrongDual ℝ E) (c : ℝ)
-    (hm : ∀ v ∈ polygonVertices P, c < f v) :
-    (1 : ℤ) - (markedVertices P f c).ncard + (markedEdges P f c).ncard = 1 := by
-  have hV : markedVertices P f c = ∅ := eq_empty_iff_forall_notMem.mpr fun x hx ↦ (hm x hx.1).not_ge hx.2
-  have hE : markedEdges P f c = ∅ := by
-    apply eq_empty_iff_forall_notMem.mpr
-    intro F hF
-    obtain ⟨a,b,_,_,hp⟩ := h.endpoints F hF.1
-    have ha := hp.symm ▸ mem_insert a {b}
-    exact (hm a ha.2).not_ge (hF.2 a ha.1)
-  simp [hV,hE]
 
 end OMA.TenNormals
 
@@ -1458,42 +1139,6 @@ namespace OMA.TenNormals
 
 open Set
 open scoped Pointwise
-
-/-- Slice a cone of generators by a strictly positive linear functional.
-The slice is the finite planar hull of the normalized generators when the input is finite. -/
-theorem cone_slice {s : Set Space} (l : StrongDual ℝ Space) (hpos : ∀ x ∈ s, 0 < l x) :
-    {x ∈ ConvexCone.hull ℝ s | l x = 1} =
-    convexHull ℝ ((fun x ↦ (l x)⁻¹ • x) '' s) := by
-  let S := (fun x ↦ (l x)⁻¹ • x) '' s
-  let H := convexHull ℝ S
-  let C := ConvexCone.hull ℝ s
-  have hc : Convex ℝ H := convex_convexHull _ _
-  have normed : ∀ u ∈ S, l u = 1 := by
-    rintro u ⟨x, hx, rfl⟩
-    simp [map_smul, (hpos x hx).ne']
-  have level : H ⊆ {u | l u = 1} := by
-    refine convexHull_min normed ?_
-    intro u hu v hv a b _ _ hab
-    change l (a • u + b • v) = 1
-    change l u = 1 at hu
-    change l v = 1 at hv
-    simpa [map_add, map_smul, hu, hv] using hab
-  have inside : H ⊆ C := by
-    apply convexHull_min _ C.convex
-    rintro u ⟨x, hx, rfl⟩
-    exact C.smul_mem (inv_pos.mpr (hpos _ hx)) (ConvexCone.subset_hull hx)
-  have gen : C ≤ ConvexCone.hull ℝ H := by
-    apply ConvexCone.hull_min
-    intro x hx
-    have hu : (l x)⁻¹ • x ∈ H := subset_convexHull ℝ S ⟨x, hx, rfl⟩
-    have := (ConvexCone.hull ℝ H).smul_mem (hpos x hx) (ConvexCone.subset_hull hu)
-    simpa [smul_smul, (hpos x hx).ne'] using this
-  refine Subset.antisymm ?_ (fun u hu ↦ ⟨inside hu, level hu⟩)
-  rintro x ⟨hx, hx1⟩
-  obtain ⟨r, _, u, hu, rfl⟩ := (ConvexCone.mem_hull_of_convex hc).mp (gen hx)
-  have hu1 : l u = 1 := level hu
-  have hr : r = 1 := by simpa [map_smul, hu1] using hx1
-  simpa [hr] using hu
 
 end OMA.TenNormals
 
@@ -1821,8 +1466,6 @@ theorem side_short_maximum {G : Set Space} (hG : G.Finite) (hunit : ∀ w ∈ G,
 
 private noncomputable def tangentMap (u : Space) : Space →L[ℝ] Space :=
   ContinuousLinearMap.id ℝ Space - (innerSL ℝ u).smulRight u
-
-private theorem tangentMap_apply (u x : Space) : tangentMap u x = cornerTangent u x := rfl
 
 theorem exposed_ray_has_short_direction {G : Set Space} (hG : G.Finite) {u : Space}
     (hu : u ∈ G) (hu1 : ‖u‖ = 1) (hne : (G \ {u}).Nonempty)
@@ -2857,13 +2500,6 @@ theorem vertexLinkRays_spec {s : Set Space} (hs : s.Finite) {v : Space}
   · rw [show vertexLinkRays s v = unitVectors V from rfl, hcone]
     exact cone_full_of_interior hn
 
-theorem finite_vertex_figure_section (hs : s.Finite) (hv : IsExposed ℝ (convexHull ℝ s) {v}) :
-    (sectionGenerators s v).Finite ∧ (∀ r ∈ sectionGenerators s v, vertexForm s v r = 1) ∧
-    {x ∈ ConvexCone.hull ℝ (outgoingVectors s v) | vertexForm s v x = 1} = vertexSection s v := by
-  refine ⟨(hs.sdiff (t := {v})).image _,?_,cone_slice _ (vertexForm_pos hv)⟩
-  rintro _ ⟨x,⟨hx,he⟩,rfl⟩
-  exact radialPoint_level hv hx he
-
 def facetsOver (P D : Set Space) := {F | IsExposed ℝ P F ∧ affineDim F = 2 ∧ D ⊆ F}
 
 noncomputable def facetSectionEdgeEquiv (hv : IsExposed ℝ (convexHull ℝ s) {v})
@@ -3034,12 +2670,6 @@ noncomputable def edgeLinkUnitEquiv (hs : s.Finite) (hv : IsExposed ℝ (convexH
     exact Subtype.ext ((smul_right_injective _ (inv_ne_zero (nonzero x))) eq)
   · rintro ⟨w,x,hx,rfl⟩
     exact ⟨⟨x,hx⟩,rfl⟩
-
-theorem polytope_edge_incidence (hs : s.Finite) (hn : (interior (convexHull ℝ s)).Nonempty)
-    {F : Set Space} (h : F ∈ polygonEdges (convexHull ℝ s)) :
-    (F ∩ polygonVertices (convexHull ℝ s)).ncard = 2 ∧ (facetsOver (convexHull ℝ s) F).ncard = 2 := by
-  obtain ⟨a,b,hab,_,he⟩ := affineDim_one_vertices hs h
-  exact ⟨he ▸ ncard_pair hab,edge_two_facets hs (affineDim_full hn) h⟩
 
 end OMA.TenNormals
 
