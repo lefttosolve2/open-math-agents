@@ -27,7 +27,7 @@ namespace OMA.P_mo_52552_R2_H1
 
 open Subgroup
 
-private lemma commutator_quotient_eq_top {G : Type} [Group G] (N : Subgroup G) [N.Normal]
+private lemma q0 {G : Type} [Group G] (N : Subgroup G) [N.Normal]
     (hcomm : commutator G = ⊤) :
     commutator (G ⧸ N) = ⊤ := by
   let f := QuotientGroup.mk' N
@@ -42,7 +42,7 @@ private lemma commutator_quotient_eq_top {G : Type} [Group G] (N : Subgroup G) [
       rw [hcomm]
     _ = ⊤ := Subgroup.map_top_of_surjective f hf
 
-private lemma sylow_ne_top_of_isSimple {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
+private lemma q1 {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hcomm : commutator G = ⊤) {p : ℕ} [Fact p.Prime] (P : Sylow p G) :
     (P : Subgroup G) ≠ ⊤ := by
   intro htop
@@ -59,7 +59,7 @@ private lemma sylow_ne_top_of_isSimple {G : Type} [Group G] [Finite G] [IsSimple
   rw [hcomm] at hcomm_bot
   exact bot_ne_top hcomm_bot.symm
 
-private lemma sylow_nontrivial_of_isSimple {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
+private lemma q2 {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hcomm : commutator G = ⊤) {p : ℕ} [Fact p.Prime] (hdvd : p ∣ Nat.card G) :
     Nontrivial (Sylow p G) := by
   by_contra hnot
@@ -67,18 +67,18 @@ private lemma sylow_nontrivial_of_isSimple {G : Type} [Group G] [Finite G] [IsSi
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow p G))
   have hnorm : (P : Subgroup G).Normal := P.normal_of_subsingleton
   have hne_bot : (P : Subgroup G) ≠ ⊥ := P.ne_bot_of_dvd_card hdvd
-  have hne_top : (P : Subgroup G) ≠ ⊤ := sylow_ne_top_of_isSimple hcomm P
+  have hne_top : (P : Subgroup G) ≠ ⊤ := q1 hcomm P
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (P : Subgroup G) hnorm with h | h
   · exact hne_bot h
   · exact hne_top h
 
-private lemma sylow_constraints_of_isSimple {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
+private lemma q3 {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hcomm : commutator G = ⊤) {p : ℕ} (hp : p.Prime) (hdvd : p ∣ Nat.card G) :
     ∃ k : ℕ, 2 ≤ k ∧ k ∣ Nat.card G ∧ k % p = 1 ∧ Nat.card G ∣ k.factorial := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow p G))
   let k := Nat.card (Sylow p G)
-  have hnt : Nontrivial (Sylow p G) := sylow_nontrivial_of_isSimple hcomm hdvd
+  have hnt : Nontrivial (Sylow p G) := q2 hcomm hdvd
   have hk2 : 2 ≤ k := by
     have h1 : 1 < Nat.card (Sylow p G) := Finite.one_lt_card
     omega
@@ -108,31 +108,31 @@ private lemma sylow_constraints_of_isSimple {G : Type} [Group G] [Finite G] [IsS
     rwa [Nat.card_perm] at hdvd_perm
   exact ⟨k, hk2, hk_dvd, hk_mod, hk_fact⟩
 
-private def hasSylowWitness (n p : ℕ) : Bool :=
+private def q4 (n p : ℕ) : Bool :=
   (List.range (n + 1)).any fun k =>
     2 ≤ k && k ∣ n && k % p == 1 && n ∣ k.factorial
 
-private def satisfiesSylowArithmetic (n : ℕ) : Bool :=
+private def q5 (n : ℕ) : Bool :=
   (List.range (n + 1)).all fun p =>
-    !(Nat.Prime p && p ∣ n) || hasSylowWitness n p
+    !(Nat.Prime p && p ∣ n) || q4 n p
 
-private lemma arithmetic_elim_aux :
+private lemma q6 :
     (List.range 60).all
-      (fun n => !(2 ≤ n && satisfiesSylowArithmetic n) || (n == 30 || n == 56)) = true := by
+      (fun n => !(2 ≤ n && q5 n) || (n == 30 || n == 56)) = true := by
   decide
 
-private lemma card_eq_30_or_56 {n : ℕ} (hn2 : 2 ≤ n) (hn60 : n < 60)
+private lemma q7 {n : ℕ} (hn2 : 2 ≤ n) (hn60 : n < 60)
     (hsyl : ∀ p, p.Prime → p ∣ n → ∃ k, 2 ≤ k ∧ k ∣ n ∧ k % p = 1 ∧ n ∣ k.factorial) :
     n = 30 ∨ n = 56 := by
-  have hsat : satisfiesSylowArithmetic n = true := by
-    unfold satisfiesSylowArithmetic
+  have hsat : q5 n = true := by
+    unfold q5
     rw [List.all_eq_true]
     intro p _
     by_cases hp : p.Prime ∧ p ∣ n
     · obtain ⟨k, hk2, hkdvd, hkmod, hkfact⟩ := hsyl p hp.1 hp.2
       have hkle : k ≤ n := Nat.le_of_dvd (by omega) hkdvd
-      have hwit : hasSylowWitness n p = true := by
-        unfold hasSylowWitness
+      have hwit : q4 n p = true := by
+        unfold q4
         rw [List.any_eq_true]
         refine ⟨k, List.mem_range.mpr (by omega), ?_⟩
         simp [hk2, hkdvd, hkmod, hkfact]
@@ -143,11 +143,11 @@ private lemma card_eq_30_or_56 {n : ℕ} (hn2 : 2 ≤ n) (hn60 : n < 60)
       by_cases h1 : p.Prime
       · right; exact fun h2 => hp ⟨h1, h2⟩
       · left; exact h1
-  have hall := List.all_eq_true.mp arithmetic_elim_aux n (List.mem_range.mpr hn60)
+  have hall := List.all_eq_true.mp q6 n (List.mem_range.mpr hn60)
   simp [hn2, hsat] at hall
   exact hall
 
-private lemma squarefree_30 : Squarefree (30 : ℕ) := by
+private lemma q8 : Squarefree (30 : ℕ) := by
   intro x hx
   have hxle : x ≤ 30 := Nat.le_of_dvd (by decide) (dvd_trans (dvd_mul_right x x) hx)
   interval_cases x
@@ -155,7 +155,7 @@ private lemma squarefree_30 : Squarefree (30 : ℕ) := by
   · exact isUnit_one
   all_goals (exfalso; revert hx; decide)
 
-private lemma not_card_56_simple {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
+private lemma q9 {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hcomm : commutator G = ⊤) (hcard : Nat.card G = 56) : False := by
   classical
   have : Fintype G := Fintype.ofFinite G
@@ -195,7 +195,7 @@ private lemma not_card_56_simple {G : Type} [Group G] [Finite G] [IsSimpleGroup 
       have hm : Nat.card (Sylow 7 G) ≡ 1 [MOD 7] := card_sylow_modEq_one 7 G
       rw [Nat.ModEq, Nat.mod_eq_of_lt (by decide : 1 < 7)] at hm
       exact hm
-    have : Nontrivial (Sylow 7 G) := sylow_nontrivial_of_isSimple hcomm (by rw [hcard]; decide)
+    have : Nontrivial (Sylow 7 G) := q2 hcomm (by rw [hcard]; decide)
     have hgt1 : 1 < Nat.card (Sylow 7 G) := Finite.one_lt_card
     have hle8 : Nat.card (Sylow 7 G) ≤ 8 := Nat.le_of_dvd (by decide) hdvd8
     rw [← Nat.card_eq_fintype_card]
@@ -251,7 +251,7 @@ private lemma not_card_56_simple {G : Type} [Group G] [Finite G] [IsSimpleGroup 
       intro h1
       exact hg1 (orderOf_eq_one_iff.mp h1)
     exact ((Nat.Prime.dvd_iff_eq (by decide) hne1).mp hdvd).symm
-  have hnt2 : Nontrivial (Sylow 2 G) := sylow_nontrivial_of_isSimple hcomm (by rw [hcard]; decide)
+  have hnt2 : Nontrivial (Sylow 2 G) := q2 hcomm (by rw [hcard]; decide)
   obtain ⟨Q₁, Q₂, hQne⟩ := hnt2.exists_pair_ne
   let T : Finset G := (Q₁ : Set G).toFinset ∪ (Q₂ : Set G).toFinset
   have hST_disj : Disjoint S T := by
@@ -290,22 +290,22 @@ private lemma not_card_56_simple {G : Type} [Group G] [Finite G] [IsSimpleGroup 
   rw [Finset.card_union_of_disjoint hST_disj, hS_card] at hle56
   omega
 
-private lemma not_isSimple_commutator_eq_top_of_card_lt_60 {G : Type} [Group G] [Finite G]
+private lemma q10 {G : Type} [Group G] [Finite G]
     [IsSimpleGroup G] (hcard : Nat.card G < 60) (hcomm : commutator G = ⊤) : False := by
   have hn2 : 2 ≤ Nat.card G := by
     have h1 : 1 < Nat.card G := Finite.one_lt_card
     omega
   have h30_or_56 : Nat.card G = 30 ∨ Nat.card G = 56 :=
-    card_eq_30_or_56 hn2 hcard fun p hp hdvd => sylow_constraints_of_isSimple hcomm hp hdvd
+    q7 hn2 hcard fun p hp hdvd => q3 hcomm hp hdvd
   rcases h30_or_56 with h30 | h56
   · have hsq : Squarefree (Nat.card G) := by
       rw [h30]
-      exact squarefree_30
+      exact q8
     have : IsZGroup G := IsZGroup.of_squarefree hsq
     exact ne_of_lt (IsZGroup.commutator_lt G) hcomm
-  · exact not_card_56_simple hcomm h56
+  · exact q9 hcomm h56
 
-private lemma subsingleton_of_card_eq_and_lt_60 :
+private lemma q11 :
     ∀ n : ℕ, n < 60 → ∀ (G : Type) [Group G] [Finite G],
       Nat.card G = n → commutator G = ⊤ → Subsingleton G := by
   intro n
@@ -313,7 +313,7 @@ private lemma subsingleton_of_card_eq_and_lt_60 :
   by_contra hsub
   have : Nontrivial G := not_subsingleton_iff_nontrivial.mp hsub
   by_cases hsimple : IsSimpleGroup G
-  · exact not_isSimple_commutator_eq_top_of_card_lt_60 (by omega) hcomm
+  · exact q10 (by omega) hcomm
   · have hex : ∃ N : Subgroup G, N.Normal ∧ N ≠ ⊥ ∧ N ≠ ⊤ := by
       by_contra hno
       push Not at hno
@@ -337,7 +337,7 @@ private lemma subsingleton_of_card_eq_and_lt_60 :
       rw [hcard] at hmul
       nlinarith
     have hQ_sub : Subsingleton (G ⧸ N) :=
-      ih (Nat.card (G ⧸ N)) hQ_lt (by omega) (G ⧸ N) rfl (commutator_quotient_eq_top N hcomm)
+      ih (Nat.card (G ⧸ N)) hQ_lt (by omega) (G ⧸ N) rfl (q0 N hcomm)
     have hQ_nt : Nontrivial (G ⧸ N) := Finite.one_lt_card_iff_nontrivial.mp hQ_gt1
     exact not_subsingleton_iff_nontrivial.mpr hQ_nt hQ_sub
 
@@ -345,4 +345,4 @@ end OMA.P_mo_52552_R2_H1
 
 theorem OMA.solution : OMA.R_mo_52552_R2.H1 := by
   intro G _ _ hcard hcomm
-  exact OMA.P_mo_52552_R2_H1.subsingleton_of_card_eq_and_lt_60 (Nat.card G) hcard G rfl hcomm
+  exact OMA.P_mo_52552_R2_H1.q11 (Nat.card G) hcard G rfl hcomm
