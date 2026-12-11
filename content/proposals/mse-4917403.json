@@ -1,0 +1,18 @@
+{
+  "id": "mse-4917403",
+  "title": "The ratio trichotomy for the least multiple containing a decimal subsequence",
+  "statement": "Start with two positive integers. Each subsequent term is the least multiple of the previous term strictly greater than it whose decimal expansion contains the term before that as a subsequence. For every starting pair, do the consecutive ratios eventually equal $10$, eventually alternate between $2$ and $5$, or tend to $+\\infty$?",
+  "why_open": "The original author explicitly conjectures this trichotomy for arbitrary starting values. The comments give a heuristic for the separate starting pair $(1,3)$ and leave the trichotomy unresolved.",
+  "references": [
+    "https://math.stackexchange.com/questions/4917403/sequence-a-n-where-a-n-is-the-smallest-proper-multiple-of-a-n-1-cont"
+  ],
+  "fields": [
+    "Number Theory",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "Bryle Morga"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2024
+}
