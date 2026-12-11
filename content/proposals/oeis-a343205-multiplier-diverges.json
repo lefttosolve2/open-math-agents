@@ -1,0 +1,18 @@
+{
+  "id": "oeis-a343205-multiplier-diverges",
+  "title": "Divergence of the multipliers for the least radicands in A343205",
+  "statement": "For each positive integer $n$, let $k_n$ be the least positive integer $k$ for which there is a positive integer $m$ with $n\\lt m\\sqrt{k}\\lt n+1$. Let $m_n$ be that unique multiplier for $k=k_n$. Does $m_n$ tend to positive infinity?",
+  "why_open": "Peter Kagey explicitly asks in the Related Ideas section whether A343205 has an infinite limit inferior. The OEIS entry defines this multiplier sequence in terms of A261865 and gives initial terms.",
+  "references": [
+    "https://peterkagey.com/blog/2021/05/my-favorite-sequences-a261865/",
+    "https://oeis.org/A343205"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "year": 2021,
+  "proposer": "JJYYY-JJY"
+}
