@@ -1,0 +1,17 @@
+{
+  "id": "reservoir-width-direct",
+  "title": "A direct proof of the reservoir width and capacity identity",
+  "statement": "For each $n\\geq 1$, draw the permutations of $1,\\dots,n+1$ as bargraphs. A column contributes one unit to the total reservoir width if there is a taller column on each side. Sum this width over all such permutations.\n\nSeparately, prepend a new tallest column of height $n+1$ to each permutation of $1,\\dots,n$, and sum the number of unit water cells retained in these modified bargraphs.\n\nGive a direct proof that the first total equals twice the second total.",
+  "why_open": "Remark 3.1 of Blecher and Knopfmacher’s Reservoirs in Permutations explicitly asks for a direct proof. Their equality follows by comparing two evaluated totals; the direct argument is the open question.",
+  "references": [
+    "https://doi.org/10.47443/dml.2026.111#page=4"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Aubrey Blecher",
+    "Arnold Knopfmacher"
+  ],
+  "proposer": "JJYYY-JJY"
+}
