@@ -66,9 +66,9 @@ theorem main_proof :
     induction n using Nat.strong_induction_on with
     | h N ih =>
       by_cases hN0 : N = 0
-      · subst hN0; exact ⟨1, by simp [hA0], fun h => by omega⟩
+      · aesop
       by_cases hN1 : N = 1
-      · subst hN1; exact ⟨1, by simp [hA1], fun _ => by norm_num⟩
+      · simp_all
       have hN2 : 2 ≤ N := by omega
       -- Lift the first `N` coefficients of `A` to an integer power series `B` with `B(0) = 1`.
       have hA_int' : ∀ j, ∃ z : ℤ, j < N → coeff j A = (z : ℚ) := fun j =>
@@ -77,8 +77,8 @@ theorem main_proof :
       set B : PowerSeries ℤ := mk fun j => if j < N then z_prev j else 0
       have hB0 : coeff 0 B = 1 := by
         have h0 : ((coeff 0 B : ℤ) : ℚ) = 1 := by
-          have : coeff 0 B = z_prev 0 := by simp [B, show 0 < N by omega]
-          rw [this, ← hz_prev 0 (by omega), hA0]
+          have : coeff 0 B = z_prev 0 := by aesop
+          grind
         exact_mod_cast h0
       have hB_unit : IsUnit B := by
         rw [isUnit_iff_constantCoeff, ← coeff_zero_eq_constantCoeff, hB0]
@@ -88,10 +88,7 @@ theorem main_proof :
       have hBBinv : B * Binv = 1 := by
         rw [← huB]
         exact Units.mul_inv uB
-      have hB_agree : ∀ j < N, coeff j A = ((coeff j B : ℤ) : ℚ) := by
-        intro j hj
-        simp only [B, coeff_mk, hj, ↓reduceIte]
-        exact hz_prev j hj
+      have hB_agree : ∀ j < N, coeff j A = ((coeff j B : ℤ) : ℚ) := by aesop
       -- `invA` agrees with `Binv` on all coefficients `j < N`!
       have hBinv_agree : ∀ j < N, coeff j invA = ((coeff j Binv : ℤ) : ℚ) := by
         intro j
@@ -158,12 +155,12 @@ theorem main_proof :
           ∑ k ∈ Finset.Icc 1 (N - 1),
             ((z_prev k * coeff (N - k) ((Binv ^ k) ^ N) : ℤ) : ℚ) := by
         refine Finset.sum_nbij (fun x => x + 1) ?_ ?_ ?_ ?_
-        · intro x hx; simp only [Finset.mem_range, Finset.mem_Icc] at hx ⊢; omega
-        · intro a _ b _ hab; dsimp only at hab; omega
+        · simp
+        · simp
         · intro k hk; simp only [Finset.mem_coe, Finset.mem_Icc] at hk
           exact ⟨k - 1, Finset.mem_coe.mpr (Finset.mem_range.mpr (by omega)), by dsimp only; omega⟩
         · intro x hx
-          have hxk : x + 1 < N := by simp only [Finset.mem_range] at hx; omega
+          have hxk : x + 1 < N := by grind
           rw [coeff_C_mul_X_mul_pow _ _ (x + 1) N (by omega), ← pow_mul,
               hBinv_pow (N * (x + 1)) (N - (x + 1)) (by omega)]
           rw [hz_prev (x + 1) hxk, mul_comm N (x + 1), pow_mul]
@@ -174,12 +171,8 @@ theorem main_proof :
       · intro _
         refine dvd_neg.mpr (Finset.dvd_sum fun k hk => ?_)
         have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
-        have hkN : k < N := by have := (Finset.mem_Icc.mp hk).2; omega
-        have hzk_dvd : ((k : ℕ) : ℤ) ∣ z_prev k := by
-          obtain ⟨zk, hzk_eq, hzk_d⟩ := ih k hkN
-          have hEqz : z_prev k = zk := by exact_mod_cast ((hz_prev k hkN).symm.trans hzk_eq)
-          rw [hEqz]
-          exact hzk_d hk1
+        have hkN : k < N := by grind
+        have hzk_dvd : ((k : ℕ) : ℤ) ∣ z_prev k := by simp_all
         have hpow_dvd : ((N : ℕ) : ℤ) ∣ ((N - k : ℕ) : ℤ) * coeff (N - k) ((Binv ^ k) ^ N) :=
           dvd_mul_coeff_pow_int (Binv ^ k) N (N - k) (by omega) (by omega)
         exact dvd_mul_of_add (by omega : k + (N - k) = N) hzk_dvd hpow_dvd

@@ -36,15 +36,15 @@ private theorem subset_mean_prime_iff (n : ℕ) (hn : 1 ≤ n) : a n = 2 ↔ n.P
     by_contra hnp
     by_cases h1 : n = 1
     · subst n
-      exact (by decide : (meanPrimeFamily 1).card ≠ 2) hc
+      tauto
     obtain ⟨d, hdvd, hd, hdn⟩ := Nat.exists_dvd_of_not_prime2 (by omega) hnp
     have hsub : ({{1}, {d}, {n}} : Finset (Finset ℕ)) ⊆ meanPrimeFamily n := by
       intro S hS
       simp only [mem_insert, mem_singleton] at hS
       rcases hS with rfl | rfl | rfl
-      · exact mean_singleton_mem (by omega) hn (one_dvd _)
+      · simp_all
       · exact mean_singleton_mem (by omega) hdn.le hdvd
-      · exact mean_singleton_mem hn le_rfl (dvd_refl _)
+      · simp_all
     have hcnt := card_le_card hsub
     have hd1 : d ≠ 1 := by omega
     have hdn' : d ≠ n := by omega
@@ -56,8 +56,8 @@ private theorem subset_mean_prime_iff (n : ℕ) (hn : 1 ≤ n) : a n = 2 ↔ n.P
       simp only [mem_insert, mem_singleton]
       refine ⟨mean_prime_endpoints hp, ?_⟩
       rintro (rfl | rfl)
-      · exact mean_singleton_mem le_rfl hn (one_dvd _)
-      · exact mean_singleton_mem hn le_rfl (dvd_refl _)
+      · simp_all
+      · simp_all
     simp [hfamily, Ne.symm hp.ne_one]
 
 /- Partition the subsets by their mean. -/
@@ -69,7 +69,7 @@ private lemma subset_mean_partition {n : ℕ} (hn : 1 ≤ n) :
     (fun S => S.Nonempty ∧ S.card ∣ ∑ x ∈ S, x ∧ mean S ∣ n)
   have maps : (good : Set (Finset ℕ)).MapsTo mean n.divisors := by
     intro S hS
-    exact Nat.mem_divisors.mpr ⟨(mem_filter.mp hS).2.2.2, by omega⟩
+    grind
   change good.card = _
   rw [card_eq_sum_card_fiberwise maps]
   apply sum_congr rfl
@@ -82,10 +82,7 @@ private lemma subset_mean_partition {n : ℕ} (hn : 1 ≤ n) :
     refine ⟨hsub, hne, ?_⟩
     rw [← hm]
     exact (Nat.mul_div_cancel' hdvd).symm
-  · rintro ⟨hsub, hne, hs⟩
-    have hm : mean S = d := by
-      simp [mean, hs, hne.card_pos]
-    exact ⟨⟨hsub, hne, ⟨d, hs⟩, hm ▸ (Nat.mem_divisors.mp hd).1⟩, hm⟩
+  · aesop
 
 /- Insertion and removal of d preserve mean d. The unpaired nonempty subset is the singleton {d}. -/
 private lemma oma_subset_mean_odd {n d : ℕ} (hd₁ : 1 ≤ d) (hdn : d ≤ n) :
@@ -108,19 +105,13 @@ private lemma oma_subset_mean_odd {n d : ℕ} (hd₁ : 1 ≤ d) (hdn : d ≤ n) 
         have hcard := card_erase_add_one h
         rw [← hcard, Nat.add_mul] at hmean
         omega
-      · exact Or.inl ⟨hne.ne_empty, memA.mpr ⟨hsub,h,hmean⟩⟩
-    · rintro (⟨hne, h⟩ | ⟨U, hU,rfl⟩)
-      · have hU := memA.mp h
-        exact ⟨hU.1, nonempty_iff_ne_empty.mpr hne, hU.2.2⟩
-      · obtain ⟨hsub,hd,hmean⟩ := memA.mp hU
-        refine ⟨insert_subset (mem_Icc.mpr ⟨hd₁,hdn⟩) hsub, insert_nonempty .., ?_⟩
-        rw [sum_insert hd, card_insert_of_notMem hd, hmean, Nat.add_mul]
-        omega
+      · grind
+    · grind
   have disj : Disjoint (A.erase ∅) (A.image (insert d)) := by
     apply disjoint_left.mpr
     intro S hS him
     obtain ⟨U,_,rfl⟩ := mem_image.mp him
-    exact (memA.mp (mem_of_mem_erase hS)).2.1 (mem_insert_self ..)
+    grind
   have injective : Set.InjOn (insert d) (A : Set (Finset ℕ)) := by
     intro S hS U hU heq
     have hs := (memA.mp hS).2.1
@@ -152,10 +143,7 @@ private lemma oma_divisors_odd_iff_square {n : ℕ} (hn : n ≠ 0) :
         intro p hp
         rcases h p hp with ⟨k,hk⟩
         rw [←pow_mul,show n.factorization p / 2 * 2 = n.factorization p by omega]
-  · rintro ⟨m, rfl⟩ p _
-    rw [←sq, Nat.factorization_pow]
-    simp only [Finsupp.smul_apply, smul_eq_mul]
-    exact ⟨m.factorization p, rfl⟩
+  · aesop
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a114976.main := by
   refine ⟨subset_mean_prime_iff, ?_⟩

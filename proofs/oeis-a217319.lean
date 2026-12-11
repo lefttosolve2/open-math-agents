@@ -58,7 +58,7 @@ theorem key (n : ℕ) : IsP n ↔ n = 0 ∨ trailing n := by
             rw [v_four (n / 4) hq]
             omega
     obtain ⟨m, hm, hmove, hlm⟩ := win
-    exact hl m hm hmove ((ih m hm).mpr hlm)
+    grind
   · rintro (rfl | ⟨hpos, hv⟩) m hm hmove hlm
     · omega
     · rw [ih m hm] at hlm
@@ -90,8 +90,7 @@ theorem trailing_infinite : {n | trailing n}.Infinite := by
   apply Set.infinite_of_forall_exists_gt
   intro N
   refine ⟨2 ^ (4 * N + 2), ⟨by positivity, ?_⟩, ?_⟩
-  · rw [Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
-    omega
+  · norm_num
   · calc N < 2 ^ N := Nat.lt_two_pow_self
       _ ≤ 2 ^ (4 * N + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
 
@@ -107,7 +106,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a217319.main := by
     funext m
     apply propext
     unfold InA217319 trailing
-    constructor <;> intro h <;> omega
+    omega
   rw [hT]
   have hL : IsP = fun n => n = 0 ∨ trailing n := by
     funext n
@@ -120,14 +119,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a217319.main := by
   have hc : Nat.count (fun n => n = 0 ∨ trailing n) t = k + 1 := by
     rw [← ct, hs, Nat.count_succ', Nat.count_succ']
     have h0 : ¬ trailing 0 := fun h => by have := h.1; omega
-    have hsame : (fun n => n + 1 = 0 ∨ trailing (n + 1)) = fun n => trailing (n + 1) := by
-      funext n
-      apply propext
-      constructor
-      · rintro (h | h)
-        · omega
-        · exact h
-      · exact Or.inr
-    simp only [hsame, h0, if_true, if_false, true_or]
+    have hsame : (fun n => n + 1 = 0 ∨ trailing (n + 1)) = fun n => trailing (n + 1) := by simp
+    grind
   rw [← hc]
   exact (Nat.nth_count (p := fun n => n = 0 ∨ trailing n) (Or.inr pt)).symm

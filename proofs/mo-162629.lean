@@ -14,7 +14,7 @@ open OMA.S_mo_162629
   let f : K ≃ T := {
     toFun := fun k => ⟨b k, fun i => by dsimp [b]; have := (k i).2; have := H i; omega⟩
     invFun := fun t i => ⟨(t.val i - a i.succ).toNat, by have := t.2 i; have := H i; omega⟩
-    left_inv := by intro k; funext i; apply Fin.ext; dsimp [b]; omega
+    left_inv := by grind
     right_inv := by intro t; apply Subtype.ext; funext i; have := t.2 i; dsimp [b]; omega }
   refine ⟨b, ?_, ?_⟩
   · intro k i
@@ -29,4 +29,4 @@ open OMA.S_mo_162629
     apply congrArg (gaps (d := d))
     funext i
     change Fin.lastCases ((∑ j, a j) - ∑ j, b k j) (diag q) i.castSucc = diag q i
-    rw [Fin.lastCases_castSucc]
+    simp

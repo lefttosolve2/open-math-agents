@@ -34,7 +34,7 @@ theorem odd_mul_of_dvd {b r s : ℕ} (hb : 2 ≤ b) (hr : 1 ≤ r)
       have h1 : (1 : ℤ) ≤ (b : ℤ) ^ e := by exact_mod_cast hpos
       have h2 : (b : ℤ) ^ e < (b : ℤ) ^ r := by exact_mod_cast hlt
       rw [abs_lt]; constructor <;> linarith)
-    have hbe : b ^ e = 1 := by exact_mod_cast (by linarith : (b : ℤ) ^ e = 1)
+    have hbe : b ^ e = 1 := by grind
     have := (Nat.pow_eq_one.1 hbe).resolve_left (by omega)
     exact ⟨q, hodd, by omega⟩
 
@@ -54,7 +54,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a079665.main := by
       have hdvd : 2 ^ t ∣ r * q := ⟨k, by rw [← hsq, hk, mul_comm]⟩
       obtain ⟨u, rfl⟩ := hcop.dvd_of_dvd_mul_right hdvd
       refine ⟨u, rfl, q, ?_⟩
-      exact Nat.eq_of_mul_eq_mul_left (by positivity : 0 < 2 ^ t) (by rw [mul_comm (2 ^ t) k, ← hk, hsq]; ring)
+      nlinarith
   · rintro ⟨_, _, h3⟩
     obtain ⟨t, m, hm, hsm⟩ := Nat.exists_eq_two_pow_mul_odd (n := s) (by omega)
     have hcop : Nat.Coprime m (2 ^ t) := Nat.Coprime.pow_right t (Nat.coprime_two_right.2 hm)

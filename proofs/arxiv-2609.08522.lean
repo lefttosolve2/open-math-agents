@@ -11,9 +11,7 @@ theorem ball_iff {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (d : ℝ) (hd : 0 < 
   constructor
   · rintro ⟨l, ⟨hl0, hl1⟩, rfl⟩
     refine ⟨fun i => ?_, ?_⟩
-    · have := mul_nonneg hnd.le (hl0 i)
-      simp only
-      linarith
+    · simp_all
     · simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hl1,
         Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       ring
@@ -48,29 +46,18 @@ theorem lemma25 (n : ℕ) (x : Fin n → ℝ) (d : ℝ) (hx : x ∈ simplex n) (
     rw [ball_iff hn _ _ (by positivity)]
     simp only [simplex, Set.mem_ofPred_eq, sub_self, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul]
-    rw [mul_one_div_cancel hn'.ne']
+    grind
   · have hpos : 0 < ∑ j, min d (x j) := by
       apply Finset.sum_pos'
       · intro i _
         exact le_min hd.le (hx0 i)
       · by_contra hcon
         push Not at hcon
-        have h0 : ∀ i, x i ≤ 0 := by
-          intro i
-          have := hcon i (Finset.mem_univ i)
-          rcases min_le_iff.mp this with h | h
-          · linarith
-          · exact h
+        have h0 : ∀ i, x i ≤ 0 := by grind
         have : ∑ i, x i ≤ 0 := Finset.sum_nonpos (fun i _ => h0 i)
         linarith
     have hsum : ∑ i, (max (x i) d + ((∑ j, min d (x j)) / (n : ℝ) - d)) = 1 := by
-      have h2 : ∀ i, max (x i) d = x i + d - min d (x i) := by
-        intro i
-        rcases le_total (x i) d with h | h
-        · rw [max_eq_right h, min_eq_right h]
-          ring
-        · rw [max_eq_left h, min_eq_left h]
-          ring
+      have h2 : ∀ i, max (x i) d = x i + d - min d (x i) := by grind
       simp only [h2, Finset.sum_add_distrib, Finset.sum_sub_distrib, hx1, Finset.sum_const,
         Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       field_simp
@@ -79,23 +66,8 @@ theorem lemma25 (n : ℕ) (x : Fin n → ℝ) (d : ℝ) (hx : x ∈ simplex n) (
     rw [ball_iff hn _ _ (div_pos hpos hn'), hsum, Set.mem_inter_iff, ball_iff hn _ _ hd, hx1]
     simp only [simplex, Set.mem_ofPred_eq]
     constructor
-    · rintro ⟨⟨h0, h1⟩, h2, -⟩
-      refine ⟨fun i => ?_, h1⟩
-      have : max (x i) d - d ≤ z i := by
-        rcases le_total (x i) d with h | h
-        · rw [max_eq_right h]
-          linarith [h0 i]
-        · rw [max_eq_left h]
-          exact h2 i
-      linarith
-    · rintro ⟨h, h1⟩
-      refine ⟨⟨fun i => ?_, h1⟩, fun i => ?_, h1⟩
-      · have := h i
-        have := le_max_right (x i) d
-        linarith
-      · have := h i
-        have := le_max_left (x i) d
-        linarith
+    · grind
+    · grind
   · rintro y ⟨-, hy1⟩ hy
     rw [ball_iff hn _ _ hd, hy1, hx1]
     refine ⟨fun i => ?_, rfl⟩
@@ -106,9 +78,7 @@ theorem lemma25 (n : ℕ) (x : Fin n → ℝ) (d : ℝ) (hx : x ∈ simplex n) (
     have := abs_le_of_sq_le_sq' (h1.trans h) hd.le
     linarith [this.2]
 
-theorem antitone10 : Antitone (![1, 0] : Fin 2 → ℝ) := by
-  intro a b hab
-  fin_cases a <;> fin_cases b <;> simp at hab ⊢
+theorem antitone10 : Antitone (![1, 0] : Fin 2 → ℝ) := by simp
 
 theorem mem_ball10 (d : ℝ) (hd : 0 < d) :
     (![1, 0] : Fin 2 → ℝ) ∈ simplexBall (![1, 0] : Fin 2 → ℝ) d := by
@@ -156,10 +126,7 @@ theorem example32 (d : ℝ) (hd : 0 < d) :
       rw [hP, one_mul] at this
       exact this
     have h10 : l 1 ≤ l 0 := hl (by decide)
-    have hl1 : l 1 = 0 := by
-      rcases mul_eq_zero.mp hdet with h | h
-      · linarith
-      · exact h
+    have hl1 : l 1 = 0 := by grind
     -- so the second coordinate of every point of the simplex ball is at most d
     rw [ball_iff (by norm_num) _ _ hd] at hμ
     obtain ⟨hμ1, hμ2⟩ := hμ

@@ -1,10 +1,10 @@
--- Credit: @zhibuzhibu
 import OMAStatements.S_mo_9907
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic
+-- Credit: @zhibuzhibu
 
 open Matrix Polynomial
 
@@ -38,21 +38,19 @@ lemma gram_H : Hᴴ * H = (2 : Mat) := by
 
 lemma diagonalizes_one : DiagonalizesOver Qfield (1 : Mat) (1 : Mat) := by
   refine ⟨entries_one, isUnit_one, fun _ => 1, ?_, ?_⟩
-  · intro i
-    exact IntermediateField.one_mem _
+  · simp
   · simp
 
 lemma diagonalizes_H : DiagonalizesOver Qfield (1 : Mat) H := by
   refine ⟨entries_H, unit_H, fun _ => 1, ?_, ?_⟩
-  · intro i
-    exact IntermediateField.one_mem _
+  · simp
   · simp
 
 lemma conjugation_Qfield (z : ℂ) (hz : z ∈ Qfield) : star z ∈ Qfield := by
   rcases IntermediateField.mem_bot.mp hz with ⟨q, hq⟩
   have hzq : z = (q : ℂ) := hq.symm
   rw [hzq, star_ratCast]
-  exact IntermediateField.algebraMap_mem Qfield q
+  simp
 
 lemma normalization_one (E : IntermediateField ℚ ℂ) :
     normalizationField E (1 : Mat) = ⊥ := by
@@ -64,10 +62,8 @@ lemma normalization_one (E : IntermediateField ℚ ℂ) :
     simpa [Polynomial.IsRoot, Matrix.charpoly_one] using hz
   have hzsq : z ^ 2 = 1 := sub_eq_zero.mp (eq_zero_of_pow_eq_zero hz')
   rcases sq_eq_one_iff.mp hzsq with hpos | hneg
-  · rw [hpos]
-    exact IntermediateField.one_mem _
-  · rw [hneg]
-    exact IntermediateField.neg_mem _ (IntermediateField.one_mem _)
+  · simp_all
+  · simp_all
 
 lemma sqrt_two_sq : (Real.sqrt 2 : ℂ) ^ 2 = 2 := by
   exact_mod_cast (Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2))

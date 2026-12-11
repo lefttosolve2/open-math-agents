@@ -49,7 +49,7 @@ private def fixedEquiv (l : ℕ) : ↥(fixed l) ≃ ↥((univ : Finset (Half l))
   left_inv w := by
     obtain ⟨he,_,hc⟩ := fixed_info w.property
     apply Subtype.ext
-    exact Prod.ext rfl (Prod.ext he hc.symm)
+    grind
   right_inv _ := rfl
 
 private theorem fixed_count (l : ℕ) : (fixed l).card = (l/2).choose 2 := by
@@ -85,12 +85,10 @@ private theorem reversal_count (n : ℕ) :
       apply sum_congr rfl
       intro w _
       rcases lt_trichotomy (halfKey w.1) (halfKey w.2.1) with h|h|h
-      · have hh : w.1 ≠ w.2.1 := fun e => (ne_of_lt h) (congrArg halfKey e)
-        simp [h,hh,not_lt_of_gt h]
+      · grind
       · have hh := key_injective h
         simp [hh]
-      · have hh : w.1 ≠ w.2.1 := fun e => (ne_of_gt h) (congrArg halfKey e)
-        simp [h,hh,not_lt_of_gt h]
+      · grind
     _ = _ := by simp
 
 private theorem choose_four (m : ℕ) (hm : 3 ≤ m) :
@@ -129,13 +127,13 @@ private theorem polynomial (n : ℕ) (hn : 6 ≤ n) :
     have hc : 2*((l/2:ℕ):ℚ)+2=n := by exact_mod_cast hh
     have hdiv : ((l/2:ℕ):ℚ)=((n:ℚ)-2)/2 := by linarith
     rw [hdiv] at h2
-    linear_combination h / 2 + h4 / 48 - h2 / 4
+    grind
   · rw [Nat.even_iff] at he
     have hh : 2*(l/2)+1=n := by dsimp [l]; omega
     have hc : 2*((l/2:ℕ):ℚ)+1=n := by exact_mod_cast hh
     have hdiv : ((l/2:ℕ):ℚ)=((n:ℚ)-1)/2 := by linarith
     rw [hdiv] at h2
-    linear_combination h / 2 + h4 / 48 - h2 / 4
+    grind
 
 end OMA.S_oeis_a032091
 
