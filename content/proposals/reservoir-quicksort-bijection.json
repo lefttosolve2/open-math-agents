@@ -1,0 +1,17 @@
+{
+  "id": "reservoir-quicksort-bijection",
+  "title": "A direct bijection between reservoirs and quicksort comparisons",
+  "statement": "For each $n\\geq 1$, consider all permutations of $1,\\ldots,n+1$ as bargraphs. A column is wet when there is a taller column on each side. A reservoir is a maximal nonempty run of wet columns.\n\nOn permutations of $1,\\ldots,n$, run quicksort with the first key as the pivot at each recursive call, preserving the relative order of keys in both partitions. A comparison is the comparison of a pivot with one other key in its subproblem.\n\nGive a direct bijection between permutations with a marked reservoir and permutations with a marked quicksort comparison.",
+  "why_open": "Remark 2.2 of Blecher and Knopfmacher’s Reservoirs in Permutations explicitly asks for a direct relationship. The paper equates the totals by solving recurrences and leaves the direct correspondence open.",
+  "references": [
+    "https://doi.org/10.47443/dml.2026.111#page=3"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Aubrey Blecher",
+    "Arnold Knopfmacher"
+  ],
+  "proposer": "JJYYY-JJY"
+}
