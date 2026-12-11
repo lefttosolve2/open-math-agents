@@ -717,7 +717,7 @@ import struct
 if not __debug__:
     raise RuntimeError("The verifier requires assertions")
 
-S=2**22; H=128; D=4; REVERSE_DENOMINATOR=512
+S=2**22; H=128; D=4; REVERSE_DENOMINATOR=2048
 
 def ceildiv(x,y): return -((-x)//y)
 
@@ -857,8 +857,8 @@ def verify_lower():
     general = check_reverse_cost(low, high, 18.125, 32)
     fast = check_reverse_cost(same, high, 12, 4)
     assert general["passed"] and fast["passed"]
-    assert 0 < general["peak_units"] <= 36950 * 32
-    assert 0 < fast["peak_units"] <= 24532 * 32
+    assert 0 < general["peak_units"] <= 36950 * (REVERSE_DENOMINATOR // 16)
+    assert 0 < fast["peak_units"] <= 24532 * (REVERSE_DENOMINATOR // 16)
     result = endpoint_bound(F(general["peak_units"], H*REVERSE_DENOMINATOR), F(fast["peak_units"], H*REVERSE_DENOMINATOR))
     assert F(result["lower"]) >= F(203897219, 100000000)
     print(json.dumps(result))
