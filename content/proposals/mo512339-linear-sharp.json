@@ -1,0 +1,18 @@
+{
+  "id": "mo512339-linear-sharp",
+  "title": "Mueller's conjectured sharp constant for ordinary convolution of two-term vectors",
+  "statement": "For a nonnegative vector $x$, let $F(x)=(\\sum_i x_i)(\\sum_i x_i^3)-(\\sum_i x_i^2)^2$. For nonnegative $x=(a,b)$ and $y=(c,d)$ let $x*y=(ac,ad+bc,bd)$. The unique real root $r$ of $4r^3-59r^2+362r-1251=0$ is positive and is the greatest constant $C$ for which $C F(x)F(y)\\leq F(x*y)$ for all such $x,y$.",
+  "why_open": "Veronica Phan asked for positive constants in the ordinary convolution inequality and noted a nonsharp value of 8 for two-term vectors. Peter Mueller proposed the specific real root as a possible constant for that case. The public answer addresses cyclic convolution, and the proposed exact value for ordinary convolution has no proof in the source discussion.",
+  "references": [
+    "https://mathoverflow.net/questions/512339/an-inequality-related-to-the-unfair-0-1-polynomial-conjecture",
+    "https://mathoverflow.net/questions/512339/an-inequality-related-to-the-unfair-0-1-polynomial-conjecture#comment1337097_512339"
+  ],
+  "fields": [
+    "Analysis"
+  ],
+  "authors": [
+    "Peter Mueller"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
