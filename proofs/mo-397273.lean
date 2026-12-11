@@ -33,7 +33,7 @@ lemma card_dvd_set (m : ℕ) (hm : m ∣ Fintype.card G) :
   · intro y hy
     simp only [coe_filter, mem_univ, true_and, Set.mem_setOf_eq] at hy
     simp only [mem_coe, Nat.mem_divisors]
-    exact ⟨hy, by rintro rfl; simp at hm⟩
+    aesop
 
 lemma mem_mult_iff (x y : G) : (∃ k : ℕ, y = k • x) ↔ addOrderOf y ∣ addOrderOf x := by
   classical
@@ -52,16 +52,16 @@ lemma mem_mult_iff (x y : G) : (∃ k : ℕ, y = k • x) ↔ addOrderOf y ∣ a
     refine Nat.card_congr (Equiv.subtypeEquivRight fun y => ?_)
     simp only [A, mem_filter, mem_univ, true_and]
     rw [← mem_multiples_iff_mem_zmultiples, AddSubmonoid.mem_multiples_iff]
-    exact ⟨fun ⟨k, hk⟩ => ⟨k, hk.symm⟩, fun ⟨k, hk⟩ => ⟨k, hk.symm⟩⟩
+    grind
   have hB : B.card = addOrderOf x := card_dvd_set _ hcard
   have hEq : A = B := eq_of_subset_of_card_le hAB (by rw [hA, hB])
   constructor
   · intro h
-    have : y ∈ A := by simp only [A, mem_filter, mem_univ, true_and]; exact h
+    have : y ∈ A := by grind
     rw [hEq] at this
     simpa [B] using this
   · intro h
-    have : y ∈ B := by simp only [B, mem_filter, mem_univ, true_and]; exact h
+    have : y ∈ B := by grind
     rw [← hEq] at this
     simpa [A] using this
 
@@ -110,7 +110,7 @@ lemma degree_formula (n : ℕ) (hn : 0 < n) (x : ZMod n) :
     ext y
     simp only [PowAdj, mem_filter, mem_univ, true_and, mem_erase,
       mem_union, B, D, mem_mult_iff, ← ho]
-    exact ⟨fun ⟨h1, h2⟩ => ⟨Ne.symm h1, h2⟩, fun ⟨h1, h2⟩ => ⟨Ne.symm h1, h2⟩⟩
+    grind
   rw [hN, card_erase_of_mem hx]
   have hpos : 0 < o.totient := Nat.totient_pos.mpr (addOrderOf_pos x)
   omega

@@ -13,13 +13,11 @@ private theorem initial_good : Good initial := by
     unfold initial at h
     by_cases ht : n + 2 * k ≤ 4
     · omega
-    · rw [if_neg ht] at h
-      split at h <;> omega
+    · grind
   refine ⟨fun n hn => ?_, ?_⟩
   · unfold initial
     split <;> omega
-  · intro n m k l hn hm hk hl h₁ h₂ h₃ h₄ _
-    rw [step n k hk h₁ h₂ hn, step m l hl h₃ h₄ hm]
+  · grind
 
 private def Achievable (b : ℕ → ℕ) (n t : ℕ) : Prop :=
   ∃ c : ℕ → ℕ, Good c ∧ (∀ i, i < n → c i = b i) ∧ c n = t
@@ -117,16 +115,8 @@ private theorem greedy_spec : IsA092482 greedySet := by
   change greedyRule n (fun i _ => i ∈ greedySet) ↔ _
   unfold greedyRule
   constructor
-  · rintro ⟨hn, hsmall | h⟩
-    · exact ⟨hn, Or.inl hsmall⟩
-    · exact ⟨hn, Or.inr (by
-        rintro ⟨x, y, hx, hy, hxy, hyn, he⟩
-        exact h ⟨x, y, hxy.trans hyn, hyn, hx, hy, hxy, he⟩)⟩
-  · rintro ⟨hn, hsmall | h⟩
-    · exact ⟨hn, Or.inl hsmall⟩
-    · exact ⟨hn, Or.inr (by
-        rintro ⟨x, y, _, hyn, hx, hy, hxy, he⟩
-        exact h ⟨x, y, hx, hy, hxy, hyn, he⟩)⟩
+  · grind
+  · grind
 
 end OMA.S_oeis_a381658
 
@@ -139,4 +129,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a381658.main) := by
   have h₃ : 3 ∈ greedySet := (greedy_spec 3).mpr ⟨by decide, Or.inl (by decide)⟩
   rcases ((greedy_spec 4).mp hm).2 with hsmall | hno
   · omega
-  · exact hno ⟨2, 3, h₂, h₃, by decide, by decide, by decide⟩
+  · grind

@@ -32,8 +32,7 @@ lemma memV {t i v : ℕ} (hi : i = 0 ∨ i = 6 ∨ i = 10) (hv : v ≤ t) :
   refine ⟨(i, v), ?_, rfl⟩
   rw [mem_product]
   refine ⟨?_, ?_⟩
-  · simp only [mem_insert, mem_singleton]
-    exact hi
+  · grind
   · rw [mem_range]
     omega
 
@@ -46,8 +45,7 @@ lemma memH {t j a : ℕ} (hj : j = 0 ∨ j = 1 ∨ j = 2) (ha : a < t) :
   refine ⟨(j, a), ?_, rfl⟩
   rw [mem_product]
   refine ⟨?_, ?_⟩
-  · simp only [mem_insert, mem_singleton]
-    exact hj
+  · grind
   · rw [mem_range]
     exact ha
 
@@ -55,7 +53,7 @@ lemma memS {t c : ℕ} (hc : c < t) : (t + 1) * c + 3 * (t * t) ∈ A t := by
   unfold A
   apply mem_union_right
   rw [mem_image]
-  exact ⟨c, mem_range.mpr hc, rfl⟩
+  grind
 
 lemma card_A (t : ℕ) : (A t).card ≤ 7 * t + 3 := by
   unfold A
@@ -69,9 +67,7 @@ lemma card_A (t : ℕ) : (A t).card ≤ 7 * t + 3 := by
     refine card_image_le.trans ?_
     rw [card_product, card_range]
     exact Nat.mul_le_mul_right _ (card_le_three)
-  have h3 : ((range t).image (fun c => (t + 1) * c + 3 * (t * t))).card ≤ t := by
-    refine card_image_le.trans ?_
-    rw [card_range]
+  have h3 : ((range t).image (fun c => (t + 1) * c + 3 * (t * t))).card ≤ t := by grind
   have h4 := card_union_le
     (((({0, 6, 10} : Finset ℕ) ×ˢ range (t + 1)).image (fun p => p.2 + p.1 * (t * t))) ∪
       ((({0, 1, 2} : Finset ℕ) ×ˢ range t).image (fun p => t * p.2 + p.1 * (t * t))))
@@ -83,10 +79,7 @@ lemma card_A (t : ℕ) : (A t).card ≤ 7 * t + 3 := by
 
 /-- `V + H` contains `[0, t^2 - 1]`. -/
 lemma coverVH {t r : ℕ} (hr : r < t * t) : ∃ v ≤ t, ∃ a < t, v + t * a = r := by
-  have ht : 0 < t := by
-    rcases Nat.eq_zero_or_pos t with h | h
-    · rw [h] at hr; omega
-    · exact h
+  have ht : 0 < t := by grind
   refine ⟨r % t, (Nat.mod_lt r ht).le, r / t, ?_, Nat.mod_add_div r t⟩
   exact (Nat.div_lt_iff_lt_mul ht).mpr hr
 
@@ -100,24 +93,13 @@ lemma coverVS {t r : ℕ} (hr : r < t * t) : ∃ v ≤ t, ∃ c < t, v + (t + 1)
 /-- `(H + S) ∪ (H + S + t^2)` contains `[t^2, 2 t^2 - 1]`. -/
 lemma coverHS {t r : ℕ} (hr : r < t * t) :
     ∃ a < t, ∃ c < t, ∃ e, (e = 0 ∨ e = 1) ∧ t * a + (t + 1) * c + e * (t * t) = r + t * t := by
-  have ht : 0 < t := by
-    rcases Nat.eq_zero_or_pos t with h | h
-    · rw [h] at hr; omega
-    · exact h
+  have ht : 0 < t := by grind
   have hx : t * ((r + t * t) / t) + (r + t * t) % t = r + t * t := Nat.div_add_mod _ _
   have hw : (r + t * t) % t < t := Nat.mod_lt _ ht
   generalize (r + t * t) / t = u at hx
   generalize (r + t * t) % t = w at hx hw
-  have hu1 : t ≤ u := by
-    by_contra hcon
-    have h1 : u + 1 ≤ t := by omega
-    have h2 : t * (u + 1) ≤ t * t := Nat.mul_le_mul_left t h1
-    nlinarith
-  have hu2 : u < 2 * t := by
-    by_contra hcon
-    have h1 : 2 * t ≤ u := by omega
-    have h2 : t * (2 * t) ≤ t * u := Nat.mul_le_mul_left t h1
-    nlinarith
+  have hu1 : t ≤ u := by nlinarith
+  have hu2 : u < 2 * t := by nlinarith
   by_cases hlt : u < w + t
   · obtain ⟨a, ha⟩ : ∃ a, u = a + w := ⟨u - w, by omega⟩
     refine ⟨a, by omega, w, hw, 0, Or.inl rfl, ?_⟩
@@ -180,15 +162,12 @@ lemma subset_A {t : ℕ} (ht : 1 ≤ t) : A t ⊆ range (14 * (t * t)) := by
   unfold A at hx
   rw [mem_union, mem_union, mem_image, mem_image, mem_image] at hx
   rcases hx with (⟨p, hp, rfl⟩ | ⟨p, hp, rfl⟩) | ⟨c, hc, rfl⟩
-  · rw [mem_product, mem_range] at hp
-    obtain ⟨hp1, hp2⟩ := hp
-    simp only [mem_insert, mem_singleton] at hp1
-    rcases hp1 with h | h | h <;> rw [h] <;> omega
+  · grind
   · rw [mem_product, mem_range] at hp
     obtain ⟨hp1, hp2⟩ := hp
     have h1 : t * p.2 < t * t := (Nat.mul_lt_mul_left (by omega : 0 < t)).mpr hp2
     simp only [mem_insert, mem_singleton] at hp1
-    rcases hp1 with h | h | h <;> rw [h] <;> omega
+    grind
   · rw [mem_range] at hc
     have h1 : (t + 1) * c < t * t + t := by nlinarith
     omega
@@ -234,4 +213,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_erdos_791.main) := by
   have h5 : ((19 / 10 : ℝ) * Real.sqrt ((14 * (t * t) - 1 : ℕ) : ℝ)) ^ 2 < (7 * (t : ℝ) + 3) ^ 2 :=
     pow_lt_pow_left₀ h4 (by positivity) (by norm_num)
   rw [mul_pow, Real.sq_sqrt hnpos.le, hcast] at h5
-  nlinarith [mul_nonneg (sub_nonneg.mpr ht') (by positivity : (0 : ℝ) ≤ (t : ℝ))]
+  nlinarith

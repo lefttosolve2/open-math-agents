@@ -8,14 +8,8 @@ private lemma exists_jump_interval (f : ℝ → ℝ) (k : ℕ) {x a b : ℝ}
     ∃ u v : ℝ, a ≤ u ∧ u < v ∧ v ≤ b ∧ (1 : ℝ) / 2 ^ k < |f v - f u| := by
   rcases hx with ⟨hxIcc, hR | hL⟩
   · rcases hR with ⟨hx1, L, hLim, hgap⟩
-    have hxb : x < b := by
-      rcases hb with h | ⟨_, rfl⟩
-      · exact h
-      · exact absurd rfl hx1.ne
-    have hax : a ≤ x := by
-      rcases ha with h | ⟨rfl, rfl⟩
-      · exact h.le
-      · exact le_rfl
+    have hxb : x < b := by grind
+    have hax : a ≤ x := by grind
     have hε : 0 < |f x - L| - (1 : ℝ) / 2 ^ k := sub_pos.mpr hgap
     have hev1 : ∀ᶠ y in nhdsWithin x (Set.Ioi x), x < y := self_mem_nhdsWithin
     have hev2 : ∀ᶠ y in nhdsWithin x (Set.Ioi x), y < b :=
@@ -25,18 +19,11 @@ private lemma exists_jump_interval (f : ℝ → ℝ) (k : ℕ) {x a b : ℝ}
     have : (nhdsWithin x (Set.Ioi x)).NeBot := nhdsWithin_Ioi_neBot le_rfl
     obtain ⟨y, hxy, hyb, hyL⟩ := (hev1.and (hev2.and hev3)).exists
     refine ⟨x, y, hax, hxy, hyb.le, ?_⟩
-    have htri : |f x - L| ≤ |f y - f x| + |f y - L| := by
-      simpa [abs_sub_comm (f y) (f x)] using abs_sub_le (f x) (f y) L
+    have htri : |f x - L| ≤ |f y - f x| + |f y - L| := by grind
     linarith
   · rcases hL with ⟨hx0, L, hLim, hgap⟩
-    have hax : a < x := by
-      rcases ha with h | ⟨_, rfl⟩
-      · exact h
-      · exact absurd rfl hx0.ne'
-    have hxb : x ≤ b := by
-      rcases hb with h | ⟨rfl, rfl⟩
-      · exact h.le
-      · exact le_rfl
+    have hax : a < x := by grind
+    have hxb : x ≤ b := by grind
     have hε : 0 < |f x - L| - (1 : ℝ) / 2 ^ k := sub_pos.mpr hgap
     have hev1 : ∀ᶠ y in nhdsWithin x (Set.Iio x), y < x := self_mem_nhdsWithin
     have hev2 : ∀ᶠ y in nhdsWithin x (Set.Iio x), a < y :=
@@ -138,8 +125,7 @@ private lemma finset_card_le_of_subset (f : ℝ → ℝ) (K k : ℕ)
             ext; exact hj1
           rw [heq]
           linarith
-        · simp only [dif_neg hnext]
-          exact (hv_le ⟨j / 2, hj⟩).trans (hb1 ⟨j / 2, hj⟩)
+        · grind
     · have hj1 : ¬ (j + 1) / 2 < m := by omega
       simp only [seq, dif_neg hj, dif_neg hj1, le_rfl]
   have hseq_mem : ∀ j : ℕ, seq j ∈ Set.Icc (0 : ℝ) 1 := by
@@ -240,19 +226,11 @@ private lemma indicator_variation_le (ε : ℝ) :
         dsimp [f]
         by_cases hmem1 : u i ∈ Set.Icc (1 / 2 : ℝ) (1 / 2 + ε)
         · by_cases hmem2 : u (i + 1) ∈ Set.Icc (1 / 2 : ℝ) (1 / 2 + ε)
-          · rw [Set.indicator_of_mem hmem1, Set.indicator_of_mem hmem2]
-          · exfalso
-            rw [Set.mem_Icc, not_and_or, not_le, not_le] at hmem2
-            rcases hmem2 with hlt | hgt
-            · linarith [hmem1.1]
-            · exact h2 ⟨hmem1.2, hgt⟩
+          · simp_all
+          · grind
         · by_cases hmem2 : u (i + 1) ∈ Set.Icc (1 / 2 : ℝ) (1 / 2 + ε)
-          · exfalso
-            rw [Set.mem_Icc, not_and_or, not_le, not_le] at hmem1
-            rcases hmem1 with hlt | hgt
-            · exact h1 ⟨hlt, hmem2.1⟩
-            · linarith [hmem2.2]
-          · rw [Set.indicator_of_notMem hmem1, Set.indicator_of_notMem hmem2]
+          · grind
+          · simp_all
       rw [heq, edist_self]
     have hbound_each : ∀ i, edist (f (u (i + 1))) (f (u i)) ≤ ENNReal.ofReal (5 / 4) := by
       intro i
@@ -273,8 +251,7 @@ private lemma indicator_variation_le (ε : ℝ) :
               (Finset.filter_subset _ _)) fun i hi hnot => hzero_out i hi hnot
       _ ≤ ∑ _i ∈ A ∪ B, ENNReal.ofReal (5 / 4) :=
           Finset.sum_le_sum fun i _ => hbound_each i
-      _ = ((A ∪ B).card : ENNReal) * ENNReal.ofReal (5 / 4) := by
-          rw [Finset.sum_const, nsmul_eq_mul]
+      _ = ((A ∪ B).card : ENNReal) * ENNReal.ofReal (5 / 4) := by simp
       _ ≤ ((2 : ℕ) : ENNReal) * ENNReal.ofReal (5 / 4) := by
           have hcard2 : (A ∪ B).card ≤ 2 := (Finset.card_union_le A B).trans (by omega)
           gcongr
@@ -311,7 +288,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_485533.main := by
         rw [Finset.lt_min'_iff]
         intro r hr
         rcases Finset.mem_image.mp hr with ⟨p, hp, rfl⟩
-        exact abs_pos.mpr (sub_ne_zero.mpr (Finset.mem_offDiag.mp hp).2.2)
+        grind
       refine ⟨m / 2, half_pos hm_pos, fun x hx y hy hxy => ?_⟩
       have hxS : x ∈ S := (Set.Finite.mem_toFinset hfin).mpr hx
       have hyS : y ∈ S := (Set.Finite.mem_toFinset hfin).mpr hy
@@ -339,11 +316,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_485533.main := by
       refine ⟨⟨by norm_num, by norm_num⟩, Or.inr ⟨by norm_num, 0, ?_, ?_⟩⟩
       · refine tendsto_const_nhds.congr' ?_
         filter_upwards [self_mem_nhdsWithin] with t ht
-        have ht_not : t ∉ Set.Icc (1 / 2 : ℝ) (1 / 2 + ε) := fun h => by
-          rw [Set.mem_Icc] at h
-          linarith [Set.mem_Iio.mp ht]
+        have ht_not : t ∉ Set.Icc (1 / 2 : ℝ) (1 / 2 + ε) := fun h => by grind
         dsimp [f]
-        rw [Set.indicator_of_notMem ht_not]
+        simp_all
       · have hmem : (1 / 2 : ℝ) ∈ Set.Icc (1 / 2 : ℝ) (1 / 2 + ε) := ⟨le_rfl, by linarith⟩
         dsimp [f]
         rw [Set.indicator_of_mem hmem, sub_zero, abs_of_pos (by norm_num)]
@@ -352,16 +327,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_485533.main := by
       refine ⟨⟨by linarith, by linarith⟩, Or.inl ⟨by linarith, 0, ?_, ?_⟩⟩
       · refine tendsto_const_nhds.congr' ?_
         filter_upwards [self_mem_nhdsWithin] with t ht
-        have ht_not : t ∉ Set.Icc (1 / 2 : ℝ) (1 / 2 + ε) := fun h => by
-          rw [Set.mem_Icc] at h
-          linarith [Set.mem_Ioi.mp ht]
+        have ht_not : t ∉ Set.Icc (1 / 2 : ℝ) (1 / 2 + ε) := fun h => by grind
         dsimp [f]
-        rw [Set.indicator_of_notMem ht_not]
+        simp_all
       · have hmem : (1 / 2 + ε) ∈ Set.Icc (1 / 2 : ℝ) (1 / 2 + ε) := ⟨by linarith, le_rfl⟩
         dsimp [f]
         rw [Set.indicator_of_mem hmem, sub_zero, abs_of_pos (by norm_num)]
         linarith
     have hdist := hsep f hvar (1 / 2) hx_mem (1 / 2 + ε) hy_mem (by linarith)
-    have habs : |(1 / 2 : ℝ) - (1 / 2 + ε)| = ε := by
-      rw [show (1 / 2 : ℝ) - (1 / 2 + ε) = -ε by ring, abs_neg, abs_of_pos hε_pos]
+    have habs : |(1 / 2 : ℝ) - (1 / 2 + ε)| = ε := by grind
     linarith

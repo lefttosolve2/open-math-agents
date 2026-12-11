@@ -28,47 +28,32 @@ private theorem tag_high {n : ℕ} (hn : 0 < n) (x : Fin (n + 1)) :
   by_cases h₀ : x.val = 0
   · have hₙ : x.val ≠ n := by omega
     rw [tag, if_pos h₀]
-    exact iff_of_false (by decide) hₙ
+    omega
   · by_cases hₙ : x.val = n
     · rw [tag, if_neg h₀, if_pos hₙ]
       exact iff_of_true rfl hₙ
     · rw [tag, if_neg h₀, if_neg hₙ]
-      exact iff_of_false (by decide) hₙ
+      omega
 
 private theorem tag_interior {n : ℕ} (x : Fin (n + 1)) :
     tag n x = 2 ↔ x.val ≠ 0 ∧ x.val ≠ n := by
   by_cases h₀ : x.val = 0
   · rw [tag, if_pos h₀]
-    exact iff_of_false (by decide) (fun h => h.1 h₀)
+    omega
   · by_cases hₙ : x.val = n
     · rw [tag, if_neg h₀, if_pos hₙ]
-      exact iff_of_false (by decide) (fun h => h.2 hₙ)
+      omega
     · rw [tag, if_neg h₀, if_neg hₙ]
-      exact iff_of_true rfl ⟨h₀, hₙ⟩
+      omega
 
 private def letters (n : ℕ) (c : Fin 3) : Finset (Fin (n + 1)) :=
   univ.filter fun x => tag n x = c
 
 private theorem card_letters {n : ℕ} (hn : 0 < n) (c : Fin 3) :
     (letters n c).card = if c = 2 then n - 1 else 1 := by
-  have zero_iff (x : Fin (n + 1)) : x.val = 0 ↔ x = 0 := by
-    constructor
-    · intro h
-      apply Fin.ext
-      simpa only [Fin.val_zero] using h
-    · rintro rfl
-      simp only [Fin.val_zero]
-  have last_iff (x : Fin (n + 1)) : x.val = n ↔ x = Fin.last n := by
-    constructor
-    · intro h
-      apply Fin.ext
-      simpa only [Fin.val_last] using h
-    · rintro rfl
-      simp only [Fin.val_last]
-  have hlast : Fin.last n ≠ (0 : Fin (n + 1)) := by
-    intro h
-    have hv : n = 0 := by simpa only [Fin.val_last, Fin.val_zero] using congrArg Fin.val h
-    omega
+  have zero_iff (x : Fin (n + 1)) : x.val = 0 ↔ x = 0 := by simp
+  have last_iff (x : Fin (n + 1)) : x.val = n ↔ x = Fin.last n := by grind
+  have hlast : Fin.last n ≠ (0 : Fin (n + 1)) := by grind
   have low : letters n 0 = {0} := by
     ext x
     simp [letters, tag_low, zero_iff]
@@ -80,17 +65,9 @@ private theorem card_letters {n : ℕ} (hn : 0 < n) (c : Fin 3) :
     ext x
     simp [letters, tag_interior, zero_iff, last_iff, and_comm]
   fin_cases c
-  · change (letters n 0).card = if (0 : Fin 3) = 2 then n - 1 else 1
-    rw [low, if_neg (by decide), card_singleton]
-  · change (letters n 1).card = if (1 : Fin 3) = 2 then n - 1 else 1
-    rw [high, if_neg (by decide), card_singleton]
-  · change (letters n 2).card = if (2 : Fin 3) = 2 then n - 1 else 1
-    rw [interior, if_pos rfl,
-      card_erase_of_mem (s := (univ : Finset (Fin (n + 1))).erase 0)
-        (a := Fin.last n) (by simp [hlast]),
-      card_erase_of_mem (s := (univ : Finset (Fin (n + 1)))) (a := 0) (mem_univ _),
-      card_univ, Fintype.card_fin]
-    omega
+  · grind
+  · grind
+  · simp_all
 
 private def validTags {m : ℕ} (w : Fin m → Fin 3) : Prop :=
   ∀ i j : Fin m, j.val = i.val + 1 →
@@ -139,11 +116,6 @@ private def populations (j : Fin 7) : ℕ :=
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 2000000 in
-private theorem tag_populations : ∀ j : Fin 7,
-    ((validWords 6).filter fun w => interiorNumber w = j).card = populations j := by
-  intro j
-  fin_cases j <;> decide
-
 private theorem count_shifted (n : ℕ) (hn : 0 < n) :
     a n = 2 + 20 * (n - 1) + 66 * (n - 1) ^ 2 + 88 * (n - 1) ^ 3 + 50 * (n - 1) ^ 4 + 12 * (n - 1) ^ 5 + (n - 1) ^ 6 := by
   unfold a
@@ -155,8 +127,7 @@ private theorem count_shifted (n : ℕ) (hn : 0 < n) :
       symm
       exact Finset.sum_fiberwise_of_maps_to' (fun _ _ => mem_univ _)
         (fun j : Fin 7 => (n - 1) ^ j.val)
-    _ = ∑ j : Fin 7, populations j * (n - 1) ^ j.val := by
-      simp only [sum_const, Nat.nsmul_eq_mul, tag_populations]
+    _ = ∑ j : Fin 7, populations j * (n - 1) ^ j.val := by aesop
     _ = _ := by
       norm_num [Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, populations] <;> ring
 

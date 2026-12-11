@@ -12,4 +12,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_496987.main := by
     ext x; rw [deriv_fun_sub (by fun_prop) (by fun_prop)]; simp
   have hp : 0 < secondNorm r fun x => x ^ 2 - r * x := by
     simp [secondNorm, hd, hr.le, measureReal_def, hr]
-  simpa using mul_lt_mul_of_pos_right h.2 hp
+  simp_all

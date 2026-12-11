@@ -19,14 +19,8 @@ theorem decomp (s : Finset ℕ) : v s = (if 0 ∈ s then 1 else 0) + b * v (sh s
   rw [← Finset.sum_filter_add_sum_filter_not s (fun n => 0 < n), add_comm]
   congr 1
   · rw [Finset.sum_filter]
-    have : ∀ n ∈ s, (if ¬ 0 < n then b ^ n else 0) = if n = 0 then (1 : GaussianInt) else 0 := by
-      intro n _
-      by_cases h : n = 0
-      · subst h
-        simp
-      · have h' : 0 < n := Nat.pos_of_ne_zero h
-        simp [h, h']
-    rw [Finset.sum_congr rfl this, Finset.sum_ite_eq']
+    have : ∀ n ∈ s, (if ¬ 0 < n then b ^ n else 0) = if n = 0 then (1 : GaussianInt) else 0 := by simp_all
+    simp
   · rw [Finset.sum_image, Finset.mul_sum]
     · apply Finset.sum_congr rfl
       intro n hn
@@ -49,12 +43,8 @@ theorem recon (s s' : Finset ℕ) (h0 : 0 ∈ s ↔ 0 ∈ s') (h : sh s = sh s')
       unfold sh
       simp only [Finset.mem_image, Finset.mem_filter]
       constructor
-      · intro hm
-        exact ⟨m + 1, ⟨hm, by omega⟩, by omega⟩
-      · rintro ⟨a, ⟨ha, hpos⟩, ham⟩
-        have : a = m + 1 := by omega
-        rw [← this]
-        exact ha
+      · grind
+      · grind
     rw [key s, key s', h]
 
 theorem bound_sh (s : Finset ℕ) (k : ℕ) (hs : ∀ n ∈ s, n < k + 1) : ∀ n ∈ sh s, n < k := by
@@ -92,13 +82,10 @@ theorem uniq : ∀ k : ℕ, ∀ s s' : Finset ℕ, (∀ n ∈ s, n < k) → (∀
         have him := congrArg Zsqrtd.im hv
         simp [b_re, b_im] at hre him
         omega
-      · exact ⟨fun h => absurd h h1, fun h => absurd h h2⟩
+      · grind
     apply recon s s' h0
     apply ih _ _ (bound_sh s k hs) (bound_sh s' k hs')
-    have hif : (if 0 ∈ s then (1 : GaussianInt) else 0) = (if 0 ∈ s' then 1 else 0) := by
-      by_cases h : 0 ∈ s
-      · rw [if_pos h, if_pos (h0.mp h)]
-      · rw [if_neg h, if_neg (fun h' => h (h0.mpr h'))]
+    have hif : (if 0 ∈ s then (1 : GaussianInt) else 0) = (if 0 ∈ s' then 1 else 0) := by grind
     rw [hif] at hv
     have hm : b * v (sh s) = b * v (sh s') := add_left_cancel hv
     have hre := congrArg Zsqrtd.re hm
@@ -123,8 +110,8 @@ theorem exist : ∀ N : ℕ, ∀ z : GaussianInt, z.re ^ 2 + z.im ^ 2 ≤ (N : �
     intro z hz
     refine ⟨∅, ?_⟩
     have hz0 : z.re ^ 2 + z.im ^ 2 ≤ 0 := by simpa using hz
-    have h2 : z.re = 0 := by nlinarith [sq_nonneg z.re, sq_nonneg z.im, hz0]
-    have h3 : z.im = 0 := by nlinarith [sq_nonneg z.re, sq_nonneg z.im, hz0]
+    have h2 : z.re = 0 := by nlinarith
+    have h3 : z.im = 0 := by simp_all
     rw [v, Finset.sum_empty]
     exact Zsqrtd.ext_iff.mpr ⟨by simp [h2], by simp [h3]⟩
   | succ N ih =>
@@ -133,8 +120,7 @@ theorem exist : ∀ N : ℕ, ∀ z : GaussianInt, z.re ^ 2 + z.im ^ 2 ≤ (N : �
     change x ^ 2 + y ^ 2 ≤ ((N + 1 : ℕ) : ℤ) at hz
     push_cast at hz
     by_cases h00 : x = 0 ∧ y = 0
-    · obtain ⟨rfl, rfl⟩ := h00
-      exact ⟨∅, by rw [v, Finset.sum_empty]; rfl⟩
+    · simp_all
     by_cases hex : (x = -1 ∧ y = 0) ∨ (x = 0 ∧ y = 1) ∨ (x = 0 ∧ y = -1) ∨ (x = -2 ∧ y = 1) ∨
         (x = -2 ∧ y = -1)
     · rcases hex with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -168,8 +154,8 @@ theorem exist : ∀ N : ℕ, ∀ z : GaussianInt, z.re ^ 2 + z.im ^ 2 ≤ (N : �
       have hbig : 2 < (x + 1) ^ 2 + y ^ 2 := by
         by_contra hle
         replace hle := not_lt.mp hle
-        have hx1 : -2 ≤ x := by nlinarith [sq_nonneg (x + 1), sq_nonneg y]
-        have hx2 : x ≤ 0 := by nlinarith [sq_nonneg (x + 1), sq_nonneg y]
+        have hx1 : -2 ≤ x := by nlinarith
+        have hx2 : x ≤ 0 := by nlinarith
         have hy1 : -1 ≤ y := by nlinarith [sq_nonneg (x + 1), sq_nonneg y]
         have hy2 : y ≤ 1 := by nlinarith [sq_nonneg (x + 1), sq_nonneg y]
         interval_cases x <;> interval_cases y <;> first | omega | exact hex (by decide)

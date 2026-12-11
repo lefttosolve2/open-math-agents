@@ -74,13 +74,8 @@ lemma used_iff (m n : ℕ) : m ∈ (state n).1 ↔ ∃ i < n, a i = m := by
     change m ∈ insert (a n) (state n).1 ↔ ∃ i < n + 1, a i = m
     rw [Finset.mem_insert, ih]
     constructor
-    · rintro (h | ⟨i, hi, rfl⟩)
-      · exact ⟨n, by omega, h.symm⟩
-      · exact ⟨i, by omega, rfl⟩
-    · rintro ⟨i, hi, h⟩
-      rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hi | rfl
-      · exact Or.inr ⟨i, hi, h⟩
-      · exact Or.inl h.symm
+    · grind
+    · grind
 
 /-- No later step selects an already used term. -/
 lemma injective : Function.Injective a := by
@@ -91,7 +86,7 @@ lemma injective : Function.Injective a := by
   rcases lt_trichotomy i j with hij | rfl | hji
   · exact False.elim (unequal i j hij h)
   · rfl
-  · exact False.elim (unequal j i hji h.symm)
+  · grind
 
 /-- Only finitely many indices can map into the finite interval ending at m. -/
 lemma eventually_gt (m : ℕ) : ∃ N, ∀ i ≥ N, m < a i := by

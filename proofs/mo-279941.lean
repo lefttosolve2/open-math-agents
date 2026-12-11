@@ -30,15 +30,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_279941.main := by
     have he' := congrArg (p.comp (U j).subtype) he
     simp only [map_sum,map_smul,LinearMap.comp_apply,Submodule.subtype_apply] at he'
     have hc' := (Fintype.linearIndependent_iff.mp lind') ((b j).repr y) (he'.trans hz)
-    have hy : y = 0 := by apply (b j).repr.injective; ext a; simpa using hc' a
-    exact congrArg Subtype.val hy
+    have hy : y = 0 := by simp_all
+    aesop
   have e := congrFun hc f
   simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul,Pi.zero_apply] at e
   rw [Finset.sum_eq_single i] at e
-  · rw [fi,mul_one] at e
-    exact (hs i).1 hi e
-  · intro j _ hji
-    by_cases hj : j ∈ s
-    · simp [fj j hj hji]
-    · simp [not_ne_iff.mp (hj ∘ (hs j).2)]
+  · grind
+  · grind
   · simp

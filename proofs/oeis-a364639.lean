@@ -35,10 +35,7 @@ lemma ceil_step (a b : ℕ) (hb : 1 ≤ b) :
       · rw [div_le_iff₀ hbq]; push_cast at hdq; linarith
     rw [h2]; ring
   · rw [if_neg h]
-    have h0 : 1 ≤ v := by
-      rcases Nat.eq_zero_or_pos v with h' | h'
-      · exact absurd (hvd.mpr h') h
-      · exact h'
+    have h0 : 1 ≤ v := by omega
     have h0q : (1 : ℚ) ≤ (v : ℚ) := by exact_mod_cast h0
     have h2 : ⌈(a : ℚ) / b⌉ = (u : ℤ) + 1 := by
       rw [Int.ceil_eq_iff]
@@ -70,7 +67,7 @@ lemma A_formula (k t i : ℕ) (hk : 1 ≤ k) (ht : k * (k + 1) = 2 * t) :
         = ((i : ℚ) + 1) / ((k + 1 : ℕ) : ℚ) - ((1 : ℤ) : ℚ) := by
       push_cast
       rw [htq]; field_simp; ring
-    rw [e, Int.ceil_sub_intCast]
+    simp_all
   rw [h1, h2]; ring
 
 lemma S_eq (k j : ℕ) (hk : 1 ≤ k) (hj : j < k * (k + 1)) :
@@ -86,9 +83,7 @@ lemma S_eq (k j : ℕ) (hk : 1 ≤ k) (hj : j < k * (k + 1)) :
     constructor
     · intro h
       have h' : (k + 1) ∣ r + 1 := by
-        have h2 : (k + 1) ∣ (k + 1) * q + (r + 1) := by
-          have : (k + 1) * q + (r + 1) = j + 1 := by omega
-          rw [this]; exact h
+        have h2 : (k + 1) ∣ (k + 1) * q + (r + 1) := by grind
         exact (Nat.dvd_add_right (dvd_mul_right _ _)).mp h2
       have := Nat.le_of_dvd (by omega) h'
       omega
@@ -100,14 +95,8 @@ lemma S_eq (k j : ℕ) (hk : 1 ≤ k) (hj : j < k * (k + 1)) :
     rw [hj1, Nat.dvd_add_right (dvd_mul_right _ _)]
     constructor
     · rintro ⟨m, hm⟩
-      have hm1 : 1 ≤ m := by
-        rcases Nat.eq_zero_or_pos m with h | h
-        · rw [h] at hm; omega
-        · exact h
-      have hm2 : m ≤ 2 := by
-        by_contra hc
-        have : k * 3 ≤ k * m := Nat.mul_le_mul_left k (by omega)
-        omega
+      have hm1 : 1 ≤ m := by grind
+      have hm2 : m ≤ 2 := by nlinarith
       interval_cases m <;> omega
     · rintro (h | ⟨h1, h2⟩)
       · exact ⟨1, by omega⟩

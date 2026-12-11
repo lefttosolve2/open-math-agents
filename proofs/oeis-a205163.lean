@@ -41,11 +41,8 @@ def Blk {L : ℕ} (y : Fin (L + 1) → R) : Prop := ∀ i : Fin L, BlockOK (y i.
 lemma RGc_zero_iff {L : ℕ} (x : Fin L → R) : RowMajorNew x ↔ RGc 0 x := by
   unfold RowMajorNew RGc
   constructor
-  · intro h i j v hv; exact Or.inr (h i j v hv)
-  · intro h i j v hv
-    rcases h i j v hv with h1 | h1
-    · omega
-    · exact h1
+  · simp
+  · simp
 
 lemma lt_nm (m : ℕ) (s : R) (j : Fin 2) : (s j : ℕ) < nm m s := by
   have h0 : (s 0 : ℕ) < nm m s := by
@@ -70,24 +67,9 @@ lemma RGc_cons {L : ℕ} (m : ℕ) (s : R) (y : Fin L → R) :
       intro v hv
       rcases h 0 1 v (by simpa using hv) with h1 | ⟨i', j', hlt, hval⟩
       · exact Or.inl h1
-      · right
-        have hi' : i' = 0 := by
-          rcases hlt with h' | ⟨h', -⟩
-          · simp at h'
-          · exact h'
-        have hj' : j' = 0 := by
-          rcases hlt with h' | ⟨-, h'⟩
-          · simp at h'
-          · apply Fin.ext
-            simp only [Fin.val_one, Fin.val_zero] at h' ⊢
-            omega
-        subst hi' hj'
-        simpa using hval.symm
+      · simp_all
     refine ⟨⟨?_, ?_⟩, ?_⟩
-    · by_contra hc
-      push_neg at hc
-      have := c00 m hc
-      omega
+    · grind
     · by_cases h1 : (s 1 : ℕ) ≤ m
       · exact Or.inl h1
       · right
@@ -110,7 +92,7 @@ lemma RGc_cons {L : ℕ} (m : ℕ) (s : R) (y : Fin L → R) :
           refine ⟨i'', j', ?_, by simpa using hval⟩
           rcases hlt with h' | ⟨h', h''⟩
           · left; simpa using h'
-          · right; exact ⟨Fin.succ_injective _ h', h''⟩
+          · grind
   · rintro ⟨⟨h0, h1⟩, hy⟩ i j v hv
     rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i'', rfl⟩
     · simp only [Fin.cons_zero] at hv
@@ -166,9 +148,7 @@ lemma N_zero (s : R) (m : ℕ) : N 0 s m = if rowOK m s then 1 else 0 := by
     · intro h; exact ⟨h, fun i => i.elim0⟩
   have hB : Blk (fun _ : Fin (0 + 1) => s) := fun i => i.elim0
   rw [Finset.sum_eq_single (fun _ => s)]
-  · by_cases h : rowOK m s
-    · rw [if_pos ⟨rfl, hB, hR.mpr h⟩, if_pos h]
-    · rw [if_neg (fun hh => h (hR.mp hh.2.2)), if_neg h]
+  · grind
   · intro y _ hy
     rw [if_neg]
     rintro ⟨h0, -, -⟩
@@ -176,7 +156,7 @@ lemma N_zero (s : R) (m : ℕ) : N 0 s m = if rowOK m s then 1 else 0 := by
     funext i
     have hi : i = 0 := Fin.ext (by have := i.isLt; omega)
     rw [hi, h0]
-  · intro h; exact absurd (Finset.mem_univ _) h
+  · simp
 
 lemma N_succ (L : ℕ) (s : R) (m : ℕ) :
     N (L + 1) s m = if rowOK m s then ∑ t : R, (if BlockOK s t then N L t (nm m s) else 0) else 0 := by
@@ -191,13 +171,10 @@ lemma N_succ (L : ℕ) (s : R) (m : ℕ) :
           RGc m (Fin.cons s y : Fin (L + 2) → R) then 1 else 0) = _
       rw [Fin.cons_zero, Blk_cons, RGc_cons]
       by_cases h : BlockOK s (y 0) ∧ Blk y ∧ rowOK m s ∧ RGc (nm m s) y
-      · rw [if_pos ⟨rfl, ⟨h.1, h.2.1⟩, ⟨h.2.2.1, h.2.2.2⟩⟩, if_pos h]
-      · rw [if_neg (fun hh => h ⟨hh.2.1.1, hh.2.1.2, hh.2.2.1, hh.2.2.2⟩), if_neg h]
-    · intro r _ hr
-      show (if (Fin.cons r y : Fin (L + 2) → R) 0 = s ∧ Blk (Fin.cons r y : Fin (L + 2) → R) ∧
-          RGc m (Fin.cons r y : Fin (L + 2) → R) then 1 else 0) = 0
-      rw [Fin.cons_zero, if_neg (fun h => hr h.1)]
-    · intro h; exact absurd (Finset.mem_univ s) h
+      · grind
+      · grind
+    · simp_all
+    · simp
   rw [lhs]
   split_ifs with hrow
   · unfold N
@@ -206,21 +183,16 @@ lemma N_succ (L : ℕ) (s : R) (m : ℕ) :
         ∑ y : Fin (L + 1) → R, if y 0 = t ∧ BlockOK s t ∧ Blk y ∧ RGc (nm m s) y then 1 else 0 := by
       intro t
       split_ifs with hb
-      · apply Finset.sum_congr rfl; intro y _
-        by_cases hy : y 0 = t ∧ Blk y ∧ RGc (nm m s) y
-        · rw [if_pos hy, if_pos ⟨hy.1, hb, hy.2⟩]
-        · rw [if_neg hy, if_neg (fun h => hy ⟨h.1, h.2.2⟩)]
-      · symm; apply Finset.sum_eq_zero; intro y _; rw [if_neg (fun h => hb h.2.1)]
+      · grind
+      · simp_all
     rw [Finset.sum_congr rfl (fun t _ => e t), Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro y _
     rw [Finset.sum_eq_single (y 0)]
-    · by_cases h : BlockOK s (y 0) ∧ Blk y ∧ RGc (nm m s) y
-      · rw [if_pos ⟨h.1, h.2.1, hrow, h.2.2⟩, if_pos ⟨rfl, h⟩]
-      · rw [if_neg (fun hh => h ⟨hh.1, hh.2.1, hh.2.2.2⟩), if_neg (fun hh => h hh.2)]
-    · intro t _ ht; rw [if_neg (fun h => ht h.1.symm)]
-    · intro h; exact absurd (Finset.mem_univ _) h
-  · apply Finset.sum_eq_zero; intro y _; rw [if_neg (fun h => hrow h.2.2.1)]
+    · grind
+    · grind
+    · simp
+  · simp_all
 
 /-- Index of a row in the class table. -/
 def code (r : R) : ℕ := (r 0 : ℕ) + 4 * (r 1 : ℕ)
@@ -271,8 +243,8 @@ theorem regroup (s : R) (m : ℕ) (hm : m < 5) (g : ℕ → ℕ) :
         ∑ c ∈ Finset.range 4, if BlockOK s t ∧ cls t (nm m s) = c then g c else 0 := by
       intro t
       rw [Finset.sum_eq_single (cls t (nm m s))]
-      · by_cases hb : BlockOK s t <;> simp [hb]
-      · intro c _ hc; rw [if_neg (fun h => hc h.2.symm)]
+      · simp
+      · grind
       · intro h; exact absurd (Finset.mem_range.mpr (cls_lt t (nm m s) (nm_lt s m hm))) h
     rw [Finset.sum_congr rfl (fun t _ => h1 t), Finset.sum_comm]
     apply Finset.sum_congr rfl; intro c _
@@ -310,8 +282,8 @@ theorem a_eq (n : ℕ) : a n = U n := by
     · by_cases hg : Good y
       · rw [if_pos hg, if_pos ⟨rfl, hg.1, (RGc_zero_iff y).mp hg.2⟩]
       · rw [if_neg hg, if_neg (fun h => hg ⟨h.2.1, (RGc_zero_iff y).mpr h.2.2⟩)]
-    · intro b _ hb; rw [if_neg (fun h => hb h.1.symm)]
-    · intro h; exact absurd (Finset.mem_univ _) h
+    · grind
+    · simp
   rw [h1]
   simp only [fun s => N_eq n s 0 (by norm_num)]
   have h2 : (∑ s : R, V n (cls s 0)) =
@@ -320,7 +292,7 @@ theorem a_eq (n : ℕ) : a n = U n := by
       intro s
       rw [Finset.sum_eq_single (cls s 0)]
       · simp
-      · intro c _ hc; rw [if_neg (fun h => hc h.symm)]
+      · grind
       · intro h; exact absurd (Finset.mem_range.mpr (cls_lt s 0 (by norm_num))) h
     rw [Finset.sum_congr rfl (fun s _ => h3 s), Finset.sum_comm]
     apply Finset.sum_congr rfl
