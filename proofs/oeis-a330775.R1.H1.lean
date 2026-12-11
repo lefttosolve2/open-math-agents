@@ -1,413 +1,83 @@
 import OMAReductions.R_oeis_a330775_R1
--- Step oeis-a330775.R1.H1: hypothesis H1 of reduction oeis-a330775.R1
--- Credit: @muhuuh
-
-/-!
-A finite check: every prime `p ≤ 400` has an explicit even `0 < m ≤ p` with `m * p + 1` prime;
-the other values are not prime (all facts by `norm_num`).
--/
 
 theorem OMA.solution : OMA.R_oeis_a330775_R1.H1 := by
   intro p hp hprime
-  interval_cases p
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨10, ⟨5, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨10, ⟨5, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨12, ⟨6, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨8, ⟨4, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨10, ⟨5, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨8, ⟨4, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨10, ⟨5, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨14, ⟨7, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨18, ⟨9, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨10, ⟨5, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨12, ⟨6, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨24, ⟨12, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨12, ⟨6, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨8, ⟨4, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨26, ⟨13, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨10, ⟨5, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact ⟨10, ⟨5, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨14, ⟨7, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨2, ⟨1, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨4, ⟨2, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨12, ⟨6, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨12, ⟨6, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨24, ⟨12, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact ⟨6, ⟨3, by norm_num⟩, by norm_num, by norm_num, by norm_num⟩
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
-  · exact absurd hprime (by norm_num)
+  interval_cases p <;> try norm_num at hprime
+  exacts [⟨2,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨10,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨10,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨12,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨8,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨10,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨8,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨10,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨14,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨18,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨10,by norm_num⟩,
+    ⟨12,by norm_num⟩,
+    ⟨24,by norm_num⟩,
+    ⟨12,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨8,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨26,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨10,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨10,by norm_num⟩,
+    ⟨14,by norm_num⟩,
+    ⟨2,by norm_num⟩,
+    ⟨6,by norm_num⟩,
+    ⟨4,by norm_num⟩,
+    ⟨12,by norm_num⟩,
+    ⟨12,by norm_num⟩,
+    ⟨24,by norm_num⟩,
+    ⟨6,by norm_num⟩]

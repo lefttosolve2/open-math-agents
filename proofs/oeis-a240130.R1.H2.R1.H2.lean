@@ -8,1519 +8,205 @@ set_option maxHeartbeats 8000000 in
 theorem C2001 : ∀ p : ℕ, 2001 ≤ p → p ≤ 2500 → p.Prime → 
     ∃ k : ℕ, (p ^ 2 + k ^ 2).Prime := by
   intro p h1 h2 x0
-  interval_cases p
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨24, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨18, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨24, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨18, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨34, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨40, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨18, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨30, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨28, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨44, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
+  interval_cases p <;> try norm_num at x0
+  exacts [⟨2,by norm_num⟩,
+⟨24,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨14,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨18,by norm_num⟩,
+⟨24,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨18,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨14,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨34,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨40,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨14,by norm_num⟩,
+⟨18,by norm_num⟩,
+⟨14,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨30,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨14,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨28,by norm_num⟩,
+⟨44,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨2,by norm_num⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 8000000 in
 theorem C2501 : ∀ p : ℕ, 2501 ≤ p → p ≤ 3000 → p.Prime → 
     ∃ k : ℕ, (p ^ 2 + k ^ 2).Prime := by
   intro p h1 h2 x0
-  interval_cases p
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨30, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨16, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨26, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨24, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨38, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨30, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨26, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨24, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨26, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨34, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨30, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨16, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨18, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨18, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨26, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
+  interval_cases p <;> try norm_num at x0
+  exacts [⟨10,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨30,by norm_num⟩,
+⟨16,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨26,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨24,by norm_num⟩,
+⟨38,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨30,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨26,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨24,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨26,by norm_num⟩,
+⟨14,by norm_num⟩,
+⟨34,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨30,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨16,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨14,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨18,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨18,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨26,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨4,by norm_num⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 8000000 in
 theorem C3001 : ∀ p : ℕ, 3001 ≤ p → p ≤ 3500 → p.Prime → 
     ∃ k : ℕ, (p ^ 2 + k ^ 2).Prime := by
   intro p h1 h2 x0
-  interval_cases p
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨30, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨24, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨24, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨30, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨22, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨8, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨4, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨16, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨20, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨16, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨44, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨12, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨50, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨10, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨2, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨22, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨6, by norm_num⟩
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact absurd x0 (by norm_num)
-  · exact ⟨14, by norm_num⟩
-  · exact absurd x0 (by norm_num)
+  interval_cases p <;> try norm_num at x0
+  exacts [⟨14,by norm_num⟩,
+⟨30,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨14,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨24,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨14,by norm_num⟩,
+⟨24,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨30,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨22,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨8,by norm_num⟩,
+⟨4,by norm_num⟩,
+⟨16,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨20,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨16,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨14,by norm_num⟩,
+⟨44,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨12,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨50,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨10,by norm_num⟩,
+⟨2,by norm_num⟩,
+⟨22,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨6,by norm_num⟩,
+⟨14,by norm_num⟩]
 
 end OMA.Sol_oeis_a240130_R1_H2_R1_H2
 
