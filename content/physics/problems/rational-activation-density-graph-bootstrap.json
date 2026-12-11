@@ -1,0 +1,20 @@
+{
+  "id": "rational-activation-density-graph-bootstrap",
+  "title": "Is the critical activation density in graph bootstrap percolation always rational?",
+  "statement": "Let $H$ be any finite simple undirected graph without isolated vertices and with at least two edges. On a finite vertex set $V$, start with the active edge set $A$ of a simple graph. In each round, add every edge that is the only inactive edge in some copy of $H$ in the complete graph on $V$. Copies need not be induced. A witness is a pair $(e,A)$ on such a vertex set where $e$ is absent from $A$ and eventually becomes active. For a witness, let $d(e,A)$ be the maximum of $|A[S]|/(|S|-2)$ over subsets $S$ of $V$ containing the endpoints of $e$ and having at least three vertices, where $A[S]$ consists of the edges of $A$ with both endpoints in $S$. Define $\\rho(H)$ as the infimum of $d(e,A)$ over all witnesses on all finite vertex sets. Is $\\rho(H)\\in\\mathbb Q$ for every such $H$?",
+  "why_open": "Kolesnik et al., Question 6, ask: “Is $\\rho(H)$ rational for all $H$?” Definition 1 gives the rooted density in terms of all subgraphs of $A\\cup\\{e\\}$ containing $e$. For a fixed vertex set, including every available edge maximizes the numerator, which gives the induced-set formula above. Theorem 2 identifies $-1/\\rho(H)$ as the logarithmic exponent of the Erdős–Rényi threshold. Proposition 4 gives rational values for balanced graphs. I found no result settling rationality for arbitrary $H$.",
+  "references": [
+    "https://arxiv.org/html/2605.15066v1#S1.SS1",
+    "https://arxiv.org/html/2605.15066v1#S1.SS5",
+    "https://arxiv.org/html/2605.15066v1#S1.SS6"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib. Represent edges as two-element finsets and copy the edge set of $H$ along an injective vertex map. Define eventual activity as the least relation containing the initial edges and closed under the single-missing-edge rule. Use the real supremum over the finite set of rooted ratios and the real infimum over all finite witnesses. Check universal rationality of this infimum or its negation.",
+  "authors": ["Brett Kolesnik", "Tamás Makai", "Rajko Nenadov", "Xavier Pérez-Giménez", "Paweł Prałat", "Maksim Zhukovskii"],
+  "year": 2026,
+  "proposer": "rpinho"
+}
