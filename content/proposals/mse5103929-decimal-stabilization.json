@@ -1,0 +1,18 @@
+{
+  "id": "mse5103929-decimal-stabilization",
+  "title": "No uniform threshold for decimal stabilization of powers with exponents 10^b",
+  "statement": "For each natural number $b\\ge3$ there exists an even integer $a>1$ with $10\\nmid a$ for which\n$$\n\\nu_{10}(a^{10^{b+1}}-a^{10^b})\n-\n\\nu_{10}(a^{10^b}-a^{10^{b-1}})=9\\cdot10^{b-1}>1,\n$$\nwhere $\\nu_{10}(m)$ is the largest $r$ such that $10^r$ divides the positive integer $m$. Thus the proposed uniform threshold $b\\ge3$ fails, and no larger uniform threshold works either.",
+  "why_open": "The source conjectures that the increment is one for all eligible bases at every stage b at least three, and has no answers or comments. The source's cited tetration paper treats a base-dependent bound. The construction here gives a failure at every prescribed stage in the power sequence of the source.",
+  "references": [
+    "https://math.stackexchange.com/questions/5103929"
+  ],
+  "fields": [
+    "Number Theory",
+    "Sequences & Series"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Marco Ripà"
+  ],
+  "year": 2025
+}
