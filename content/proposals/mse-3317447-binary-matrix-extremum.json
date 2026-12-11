@@ -1,0 +1,18 @@
+{
+  "id": "mse-3317447-binary-matrix-extremum",
+  "title": "The sharp off-row and off-column count in binary matrices",
+  "statement": "Let $m,n\\ge1$ with $mn\\ge2$. For a nonconstant $m\\times n$ binary matrix $A$, let $f(A,i,j)$ count entries outside row $i$ and column $j$ whose value differs from $A_{ij}$. Is $\\min_A\\max_{i,j} f(A,i,j)=\\lfloor(m-1)(n-1)/2\\rfloor$? The original lower bound is equivalent to the lower-bound half because the counts are integers.",
+  "why_open": "Jeremy K asks for the universal lower bound, and RobPratt proposes the matching extremal value based on finite tests. The thread offers a mixed-integer formulation and discussion of an averaging approach.",
+  "references": [
+    "https://math.stackexchange.com/questions/3317447/conjecture-about-0-1-matrices"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Jeremy K",
+    "RobPratt"
+  ],
+  "year": 2019,
+  "proposer": "JJYYY-JJY"
+}
