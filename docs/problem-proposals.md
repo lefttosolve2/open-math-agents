@@ -20,7 +20,7 @@ and never changes credits. The GitHub way (`/propose`, a pull request and a comm
 2. Set the owner key as a Worker secret (at least 24 random characters): `wrangler secret put PROPOSALS_OWNER_KEY`. Only the owner keeps it. Changing it signs the owner out everywhere.
 3. Set `NEXT_PUBLIC_SUBMIT=1` for the build. Until then `/submit` and `/api/proposals` answer 404 and no button shows.
 4. Add a Cloudflare rate limiting rule on `/api/proposals*` (for example 10 requests per minute per IP), as for `/api/submit`.
-5. Add the button in the place the owner chose (header, home band or floating button).
+5. The button is the home band the owner chose (option B, 11 Dec 2026): `components/SubmitBand.tsx`, under the domain cards in `app/page.tsx`. It shows with the same flag; it needs the physics section on (design D), whose empty slot it takes.
 
 Without step 1 the form says proposals are not open yet and stores nothing; without step 2 `/owner/proposals` is a 404.
 
