@@ -1,0 +1,18 @@
+{
+  "id": "kagey-096-maximum-chain-count",
+  "title": "Count maximum-length centered-square chains and bound distinct orientations",
+  "statement": "Among chains of maximum length of distinct centered squares with lattice vertices inside a square of side \\(L\\) lattice spacings, how many configurations are there on the fixed board? What is the maximum length if all the squares must have pairwise distinct edge orientations? Containment includes boundary contact, and the board itself counts as a square. Reflected configurations are distinguished in the count.",
+  "why_open": "These are related questions 2 and 4 in Peter Kagey's Open Problem Collection, Problem 96, with maximal interpreted as attaining the maximum chain length. The source illustrates particular configurations. Targeted searches found no previous formulas for the maximum-length configuration count or the pairwise-nonparallel maximum.",
+  "references": [
+    "https://peterkagey.com/problems/096/",
+    "https://www.gathering4gardner.org/g4g14gift/G4G14-PeterKagey-OpenishProblems.pdf#page=97"
+  ],
+  "fields": [
+    "Geometry",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
