@@ -12,11 +12,11 @@ open scoped commutatorElement IsMulCommutative
 
 section GroupHelpers
 
-private lemma isMulCommutative_center (G : Type*) [Group G] :
+private lemma imc (G : Type*) [Group G] :
     IsMulCommutative (Subgroup.center G) :=
   ⟨⟨fun a b => Subtype.ext (Subgroup.mem_center_iff.mp b.2 a)⟩⟩
 
-private lemma isMulCommutative_quotCenter {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma imq {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) :
     IsMulCommutative (G ⧸ Subgroup.center G) :=
   ⟨⟨fun qa qb => by
@@ -30,11 +30,11 @@ private lemma isMulCommutative_quotCenter {G : Type*} [Group G] [Group.IsNilpote
     rw [hcomm]
     exact (class2Comm hclass y⁻¹ x⁻¹).2⟩⟩
 
-private lemma isAddCommutative_additive {M : Type*} [Mul M] [IsMulCommutative M] :
+private lemma ica {M : Type*} [Mul M] [IsMulCommutative M] :
     IsAddCommutative (Additive M) :=
   ⟨⟨fun a b => congrArg Additive.ofMul (mul_comm' a.toMul b.toMul)⟩⟩
 
-private lemma class2Comm_mul_left {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma c2m {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (a b c : G) :
     class2Comm hclass (a * b) c = class2Comm hclass a c * class2Comm hclass b c := by
   ext
@@ -54,7 +54,7 @@ private lemma class2Comm_mul_left {G : Type*} [Group G] [Group.IsNilpotent G]
         group
     _ = (a * c * a⁻¹ * c⁻¹) * (b * c * b⁻¹ * c⁻¹) := hcom
 
-private lemma class2Comm_pow_left {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma c2p {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (x y : G) (n : ℕ) :
     class2Comm hclass (x ^ n) y = (class2Comm hclass x y) ^ n := by
   induction n with
@@ -62,24 +62,24 @@ private lemma class2Comm_pow_left {G : Type*} [Group G] [Group.IsNilpotent G]
     ext
     simp [class2Comm]
   | succ n ih =>
-    rw [pow_succ, pow_succ, class2Comm_mul_left hclass (x ^ n) x y, ih]
+    rw [pow_succ, pow_succ, c2m hclass (x ^ n) x y, ih]
 
-private lemma class2Comm_eq_quot {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma c2q {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (x y : G) :
     class2Comm hclass x y = class2QuotComm hclass (QuotientGroup.mk x) (QuotientGroup.mk y) :=
   rfl
 
-private lemma class2Comm_eq_of_mk_eq {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma c2e {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) {x₁ x₂ : G} (y : G)
     (hx : (QuotientGroup.mk x₁ : G ⧸ Subgroup.center G) = QuotientGroup.mk x₂) :
     class2Comm hclass y x₁ = class2Comm hclass y x₂ := by
-  rw [class2Comm_eq_quot, class2Comm_eq_quot, hx]
+  rw [c2q, c2q, hx]
 
-private lemma isMulTorsionFree_quotCenter {G : Type*} [Group G] [IsMulTorsionFree G]
+private lemma imtf {G : Type*} [Group G] [IsMulTorsionFree G]
     [Group.IsNilpotent G] (hclass : Group.nilpotencyClass G ≤ 2) :
     IsMulTorsionFree (G ⧸ Subgroup.center G) where
   pow_left_injective {n} hn := by
-    let := isMulCommutative_quotCenter hclass
+    let := imq hclass
     refine (injective_iff_map_eq_one
       (powMonoidHom n : (G ⧸ Subgroup.center G) →* G ⧸ Subgroup.center G)).mpr ?_
     intro qa hqa
@@ -93,7 +93,7 @@ private lemma isMulTorsionFree_quotCenter {G : Type*} [Group G] [IsMulTorsionFre
       change ⁅x ^ n, y⁆ = 1
       rw [commutatorElement_eq_one_iff_mul_comm]
       exact (Subgroup.mem_center_iff.mp hqa y).symm
-    rw [class2Comm_pow_left] at hcomm1
+    rw [c2p] at hcomm1
     have hpow1 : ⁅x, y⁆ ^ n = 1 := by
       have h := congrArg Subtype.val hcomm1
       simpa [class2Comm] using h
@@ -101,13 +101,13 @@ private lemma isMulTorsionFree_quotCenter {G : Type*} [Group G] [IsMulTorsionFre
     rw [commutatorElement_eq_one_iff_mul_comm] at hx1
     exact hx1.symm
 
-private lemma projective_additive_subgroup_quot {G : Type*} [Group G] [Group.FG G] [IsMulTorsionFree G]
+private lemma pas {G : Type*} [Group G] [Group.FG G] [IsMulTorsionFree G]
     [Group.IsNilpotent G] (hclass : Group.nilpotencyClass G ≤ 2)
     [IsMulCommutative (G ⧸ Subgroup.center G)]
     [IsAddCommutative (Additive (G ⧸ Subgroup.center G))]
     (A : Subgroup (G ⧸ Subgroup.center G)) :
     Module.Projective ℤ (Additive A) := by
-  let : IsMulTorsionFree (G ⧸ Subgroup.center G) := isMulTorsionFree_quotCenter hclass
+  let : IsMulTorsionFree (G ⧸ Subgroup.center G) := imtf hclass
   let : Group.FG (G ⧸ Subgroup.center G) := QuotientGroup.fg (Subgroup.center G)
   let : AddGroup.FG (Additive (G ⧸ Subgroup.center G)) := AddGroup.fg_of_group_fg
   let : Module.Finite ℤ (Additive (G ⧸ Subgroup.center G)) :=
@@ -136,7 +136,7 @@ end GroupHelpers
 
 section IndexFormulas
 
-private lemma normal_index_eq_comap_mul_map {G : Type*} [Group G] (N : Subgroup G) [N.Normal] :
+private lemma nim {G : Type*} [Group G] (N : Subgroup G) [N.Normal] :
     (N.comap (Subgroup.center G).subtype).index *
       (N.map (QuotientGroup.mk' (Subgroup.center G))).index = N.index := by
   let π := QuotientGroup.mk' (Subgroup.center G)
@@ -149,72 +149,66 @@ private lemma normal_index_eq_comap_mul_map {G : Type*} [Group G] (N : Subgroup 
   rw [hmap, hcomap, ← Subgroup.relIndex_sup_right (H := Subgroup.center G) (K := N)]
   exact Subgroup.relIndex_mul_index le_sup_right
 
-private def quotProj {G : Type*} [Group G] [Group.IsNilpotent G]
+private def qp {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) :
     AssocLieRing G hclass →+ Additive (G ⧸ Subgroup.center G) where
   toFun u := u.quot
   map_zero' := rfl
   map_add' _ _ := rfl
 
-private def centIncl {G : Type*} [Group G] [Group.IsNilpotent G]
+private def ci {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) :
     Additive (Subgroup.center G) →+ AssocLieRing G hclass where
   toFun z := ⟨0, z⟩
   map_zero' := rfl
   map_add' _ _ := congrArg₂ AssocLieRing.mk (zero_add 0).symm rfl
 
-private lemma centIncl_apply {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma cia {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (z : Additive (Subgroup.center G)) :
-    centIncl hclass z = ⟨0, z⟩ := rfl
+    ci hclass z = ⟨0, z⟩ := rfl
 
-private lemma quotProj_surjective {G : Type*} [Group G] [Group.IsNilpotent G]
-    (hclass : Group.nilpotencyClass G ≤ 2) : Function.Surjective (quotProj hclass) :=
+private lemma qps {G : Type*} [Group G] [Group.IsNilpotent G]
+    (hclass : Group.nilpotencyClass G ≤ 2) : Function.Surjective (qp hclass) :=
   fun q => ⟨⟨q, 0⟩, rfl⟩
 
-private lemma centIncl_injective {G : Type*} [Group G] [Group.IsNilpotent G]
-    (hclass : Group.nilpotencyClass G ≤ 2) : Function.Injective (centIncl hclass) := by
-  intro a b h
-  rw [centIncl_apply, centIncl_apply] at h
-  exact congrArg AssocLieRing.cent h
-
-private lemma centIncl_range_eq_quotProj_ker {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma crk {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) :
-    (centIncl hclass).range = (quotProj hclass).ker := by
+    (ci hclass).range = (qp hclass).ker := by
   ext u
   constructor
   · rintro ⟨z, rfl⟩
-    rw [centIncl_apply]
+    rw [cia]
     rfl
   · intro hu
     refine ⟨u.cent, ?_⟩
-    rw [centIncl_apply]
+    rw [cia]
     cases u with | mk uq uc =>
     change AssocLieRing.mk 0 uc = AssocLieRing.mk uq uc
     congr 1
     exact hu.symm
 
-private lemma toAddSubgroup_symm_index {G : Type*} [Group G] (H : AddSubgroup (Additive G)) :
+private lemma tsi {G : Type*} [Group G] (H : AddSubgroup (Additive G)) :
     (Subgroup.toAddSubgroup.symm H).index = H.index := by
   have h : (Subgroup.toAddSubgroup.symm H).toAddSubgroup = H :=
     Subgroup.toAddSubgroup.apply_symm_apply H
   rw [← Subgroup.index_toAddSubgroup, h]
 
-private lemma lieIdeal_index_eq_comap_mul_map {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma lil {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (I : LieIdeal ℤ (AssocLieRing G hclass)) :
-    (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)).index *
-      (I.toSubmodule.toAddSubgroup.map (quotProj hclass)).index =
+    (I.toSubmodule.toAddSubgroup.comap (ci hclass)).index *
+      (I.toSubmodule.toAddSubgroup.map (qp hclass)).index =
       I.toSubmodule.toAddSubgroup.index := by
   let Iadd := I.toSubmodule.toAddSubgroup
   let : AddSubgroup.Normal Iadd := AddSubgroup.normal_of_isAddCommutative Iadd
-  have hmap : (Iadd.map (quotProj hclass)).index =
-      ((centIncl hclass).range ⊔ Iadd).index := by
-    rw [← AddSubgroup.index_comap_of_surjective (Iadd.map (quotProj hclass))
-        (quotProj_surjective hclass),
-      AddSubgroup.comap_map_eq, ← centIncl_range_eq_quotProj_ker hclass, sup_comm]
-  have hcomap : (Iadd.comap (centIncl hclass)).index =
-      Iadd.relIndex (centIncl hclass).range := by
+  have hmap : (Iadd.map (qp hclass)).index =
+      ((ci hclass).range ⊔ Iadd).index := by
+    rw [← AddSubgroup.index_comap_of_surjective (Iadd.map (qp hclass))
+        (qps hclass),
+      AddSubgroup.comap_map_eq, ← crk hclass, sup_comm]
+  have hcomap : (Iadd.comap (ci hclass)).index =
+      Iadd.relIndex (ci hclass).range := by
     rw [AddSubgroup.index_comap]
-  rw [hmap, hcomap, ← AddSubgroup.relIndex_sup_right (H := (centIncl hclass).range) (K := Iadd)]
+  rw [hmap, hcomap, ← AddSubgroup.relIndex_sup_right (H := (ci hclass).range) (K := Iadd)]
   exact AddSubgroup.relIndex_mul_index le_sup_right
 
 end IndexFormulas
@@ -227,14 +221,14 @@ private structure AdmissiblePair (G : Type*) [Group G] [Group.IsNilpotent G]
   K : Subgroup (Subgroup.center G)
   hadm : ∀ g x : G, QuotientGroup.mk' (Subgroup.center G) x ∈ A → class2Comm hclass g x ∈ K
 
-private lemma admissiblePair_ext {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma ape {G : Type*} [Group G] [Group.IsNilpotent G]
     {hclass : Group.nilpotencyClass G ≤ 2} {P₁ P₂ : AdmissiblePair G hclass}
     (hA : P₁.A = P₂.A) (hK : P₁.K = P₂.K) : P₁ = P₂ := by
   cases P₁; cases P₂
   simp only [AdmissiblePair.mk.injEq]
   exact ⟨hA, hK⟩
 
-private def normalAdmissible {G : Type*} [Group G] [Group.IsNilpotent G]
+private def na {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (N : Subgroup G) [N.Normal] :
     AdmissiblePair G hclass where
   A := N.map (QuotientGroup.mk' (Subgroup.center G))
@@ -245,39 +239,39 @@ private def normalAdmissible {G : Type*} [Group G] [Group.IsNilpotent G]
     obtain ⟨n, hn, hnx⟩ := hx
     rw [Subgroup.mem_comap, Subgroup.coe_subtype]
     have hcomm_eq : class2Comm hclass g x = class2Comm hclass g n :=
-      class2Comm_eq_of_mk_eq hclass g hnx.symm
+      c2e hclass g hnx.symm
     have hval : (class2Comm hclass g x).1 = ⁅g, n⁆ := by
       have := congrArg Subtype.val hcomm_eq
       simpa only [class2Comm] using this
     rw [hval, commutatorElement_def]
     exact N.mul_mem (Subgroup.Normal.conj_mem inferInstance n hn g) (N.inv_mem hn)
 
-private def lieIdealAdmissible {G : Type*} [Group G] [Group.IsNilpotent G]
+private def lia {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (I : LieIdeal ℤ (AssocLieRing G hclass)) :
     AdmissiblePair G hclass where
-  A := Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (quotProj hclass))
-  K := Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (centIncl hclass))
+  A := Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (qp hclass))
+  K := Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (ci hclass))
   hadm := by
     intro g x hx
-    change Additive.ofMul (QuotientGroup.mk x) ∈ I.toSubmodule.toAddSubgroup.map (quotProj hclass) at hx
+    change Additive.ofMul (QuotientGroup.mk x) ∈ I.toSubmodule.toAddSubgroup.map (qp hclass) at hx
     rw [AddSubgroup.mem_map] at hx
     obtain ⟨u, huI, huq⟩ := hx
     have hu_mem : u ∈ I := huI
     let v : AssocLieRing G hclass := ⟨Additive.ofMul (QuotientGroup.mk g), 0⟩
     have hbr : ⁅v, u⁆ ∈ I := I.lie_mem hu_mem
-    have hbr_eq : ⁅v, u⁆ = centIncl hclass (Additive.ofMul (class2Comm hclass g x)) := by
-      rw [centIncl_apply]
+    have hbr_eq : ⁅v, u⁆ = ci hclass (Additive.ofMul (class2Comm hclass g x)) := by
+      rw [cia]
       change AssocLieRing.mk 0 (Additive.ofMul (class2QuotComm hclass v.quot.toMul u.quot.toMul)) =
         AssocLieRing.mk 0 (Additive.ofMul (class2Comm hclass g x))
       congr 2
       have h1 : v.quot.toMul = QuotientGroup.mk g := rfl
       have h2 : u.quot.toMul = QuotientGroup.mk x := by
-        change (quotProj hclass u).toMul = QuotientGroup.mk x
+        change (qp hclass u).toMul = QuotientGroup.mk x
         rw [huq]
         rfl
       rw [h1, h2]
       rfl
-    change Additive.ofMul (class2Comm hclass g x) ∈ I.toSubmodule.toAddSubgroup.comap (centIncl hclass)
+    change Additive.ofMul (class2Comm hclass g x) ∈ I.toSubmodule.toAddSubgroup.comap (ci hclass)
     rw [AddSubgroup.mem_comap, ← hbr_eq]
     exact hbr
 
@@ -285,7 +279,7 @@ end AdmissiblePairs
 
 section SectionBijection
 
-private noncomputable def sectionEquivHom {E A M : Type*}
+private noncomputable def seh {E A M : Type*}
     [AddCommGroup E] [AddCommGroup A] [AddCommGroup M] [Module.Projective ℤ A]
     (p : E →+ A) (hp : Function.Surjective p)
     (j : M →+ E) (hj : Function.Injective j) (hj_range : j.range = p.ker) :
@@ -350,7 +344,7 @@ end SectionBijection
 
 section FiberEquivalences
 
-private noncomputable def groupFiberEquivHom {G : Type*} [Group G] [Group.FG G] [IsMulTorsionFree G]
+private noncomputable def gfe {G : Type*} [Group G] [Group.FG G] [IsMulTorsionFree G]
     [Group.IsNilpotent G] (hclass : Group.nilpotencyClass G ≤ 2) (P : AdmissiblePair G hclass)
     [IsMulCommutative (G ⧸ Subgroup.center G)] [IsMulCommutative (Subgroup.center G)]
     [IsAddCommutative (Additive (G ⧸ Subgroup.center G))]
@@ -455,9 +449,9 @@ private noncomputable def groupFiberEquivHom {G : Type*} [Group G] [Group.FG G] 
       have hh₁ : π h₁.1⁻¹ ∈ P.A := P.A.inv_mem h₁.2
       exact ⟨class2Comm hclass h₂.1⁻¹ h₁.1⁻¹, P.hadm h₂.1⁻¹ h₁.1⁻¹ hh₁, rfl⟩⟩⟩
   let := hquot_comm
-  let : IsAddCommutative (Additive (H ⧸ KH)) := isAddCommutative_additive
-  let : IsAddCommutative (Additive P.A) := isAddCommutative_additive
-  let : IsAddCommutative (Additive (Subgroup.center G ⧸ P.K)) := isAddCommutative_additive
+  let : IsAddCommutative (Additive (H ⧸ KH)) := ica
+  let : IsAddCommutative (Additive P.A) := ica
+  let : IsAddCommutative (Additive (Subgroup.center G ⧸ P.K)) := ica
   -- Step A: Fiber of N bijects with multiplicative sections of πG
   have hNbar_bij : ∀ (N : Subgroup G), N.map π = P.A → N.comap ι = P.K →
       Function.Bijective (πG.comp ((N.subgroupOf H).map (QuotientGroup.mk' KH)).subtype) := by
@@ -735,7 +729,7 @@ private noncomputable def groupFiberEquivHom {G : Type*} [Group G] [Group.FG G] 
       left_inv := fun ⟨_, _⟩ => rfl
       right_inv := fun ⟨_, _⟩ => rfl }
   -- Step C: Additive sections ≃ (Additive P.A →+ Additive (Z ⧸ P.K))
-  let : Module.Projective ℤ (Additive P.A) := projective_additive_subgroup_quot hclass P.A
+  let : Module.Projective ℤ (Additive P.A) := pas hclass P.A
   have hjG_range_add : jG_add.range = πG_add.ker := by
     ext x
     constructor
@@ -756,7 +750,7 @@ private noncomputable def groupFiberEquivHom {G : Type*} [Group G] [Group.FG G] 
   have hjG_add_inj : Function.Injective jG_add := by
     intro x y h
     exact Additive.toMul.injective (hjG_inj (congrArg Additive.toMul h))
-  let eHom1 := sectionEquivHom πG_add hπG_add_surj jG_add hjG_add_inj hjG_range_add
+  let eHom1 := seh πG_add hπG_add_surj jG_add hjG_add_inj hjG_range_add
   -- Step D: Additive P.A ≃+ P.A.toAddSubgroup and Additive (Z ⧸ P.K) ≃+ (Additive Z ⧸ P.K.toAddSubgroup)
   let eA : Additive P.A ≃+ P.A.toAddSubgroup :=
     { toFun := fun a => ⟨Additive.ofMul a.toMul.1, a.toMul.2⟩
@@ -810,26 +804,26 @@ private noncomputable def groupFiberEquivHom {G : Type*} [Group G] [Group.FG G] 
         rw [eA.apply_symm_apply, eZK.apply_symm_apply] }
   exact eSec.trans (eAddSec.trans (eHom1.trans eHom2))
 
-private lemma lieLift_exists {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma ll {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (P : AdmissiblePair G hclass)
     (I : LieIdeal ℤ (AssocLieRing G hclass))
-    (hA : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (quotProj hclass)) = P.A)
+    (hA : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (qp hclass)) = P.A)
     (a : P.A.toAddSubgroup) : ∃ u ∈ I, u.quot = a.1 := by
   have ha : a.1 ∈ P.A.toAddSubgroup := a.2
-  have hA' : I.toSubmodule.toAddSubgroup.map (quotProj hclass) = P.A.toAddSubgroup := by
+  have hA' : I.toSubmodule.toAddSubgroup.map (qp hclass) = P.A.toAddSubgroup := by
     rw [← hA]
     exact (Subgroup.toAddSubgroup.apply_symm_apply _).symm
-  have ha' : a.1 ∈ I.toSubmodule.toAddSubgroup.map (quotProj hclass) := by
+  have ha' : a.1 ∈ I.toSubmodule.toAddSubgroup.map (qp hclass) := by
     rw [hA']
     exact ha
   rw [AddSubgroup.mem_map] at ha'
   obtain ⟨u, huI, huq⟩ := ha'
   exact ⟨u, huI, huq⟩
 
-private lemma assocLieRing_sub_eq_centIncl {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma ase {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) {u₁ u₂ : AssocLieRing G hclass}
     (hq : u₁.quot = u₂.quot) :
-    u₁ - u₂ = centIncl hclass (u₁.cent - u₂.cent) := by
+    u₁ - u₂ = ci hclass (u₁.cent - u₂.cent) := by
   cases u₁ with | mk q₁ c₁ =>
   cases u₂ with | mk q₂ c₂ =>
   dsimp only at hq
@@ -841,21 +835,21 @@ private lemma assocLieRing_sub_eq_centIncl {G : Type*} [Group G] [Group.IsNilpot
   have h1 : (AssocLieRing.mk (q₁ - q₁) (c₁ - c₂) : AssocLieRing G hclass) =
       AssocLieRing.mk 0 (c₁ - c₂) :=
     congrArg (fun q => (AssocLieRing.mk q (c₁ - c₂) : AssocLieRing G hclass)) (sub_self q₁)
-  have h2 : (AssocLieRing.mk 0 (c₁ - c₂) : AssocLieRing G hclass) = centIncl hclass (c₁ - c₂) :=
-    (centIncl_apply hclass (c₁ - c₂)).symm
+  have h2 : (AssocLieRing.mk 0 (c₁ - c₂) : AssocLieRing G hclass) = ci hclass (c₁ - c₂) :=
+    (cia hclass (c₁ - c₂)).symm
   exact hsub.trans (h1.trans h2)
 
-private lemma lieIdeal_cent_eq_of_quot_eq {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma lce {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (P : AdmissiblePair G hclass)
     [IsAddCommutative (Additive (Subgroup.center G))]
     (I : LieIdeal ℤ (AssocLieRing G hclass))
-    (hK : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)) = P.K)
+    (hK : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (ci hclass)) = P.K)
     {u₁ u₂ : AssocLieRing G hclass} (hu₁ : u₁ ∈ I) (hu₂ : u₂ ∈ I) (hq : u₁.quot = u₂.quot) :
     QuotientAddGroup.mk' P.K.toAddSubgroup u₁.cent =
       QuotientAddGroup.mk' P.K.toAddSubgroup u₂.cent := by
   have hsub : u₁ - u₂ ∈ I := I.sub_mem hu₁ hu₂
-  rw [assocLieRing_sub_eq_centIncl hclass hq] at hsub
-  have hK' : I.toSubmodule.toAddSubgroup.comap (centIncl hclass) = P.K.toAddSubgroup := by
+  rw [ase hclass hq] at hsub
+  have hK' : I.toSubmodule.toAddSubgroup.comap (ci hclass) = P.K.toAddSubgroup := by
     rw [← hK]
     exact (Subgroup.toAddSubgroup.apply_symm_apply _).symm
   have hmemK : u₁.cent - u₂.cent ∈ P.K.toAddSubgroup := by
@@ -867,61 +861,61 @@ private lemma lieIdeal_cent_eq_of_quot_eq {G : Type*} [Group G] [Group.IsNilpote
   rw [hneg]
   exact P.K.toAddSubgroup.neg_mem hmemK
 
-private noncomputable def lieToHom {G : Type*} [Group G] [Group.IsNilpotent G]
+private noncomputable def lth {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (P : AdmissiblePair G hclass)
     [IsAddCommutative (Additive (G ⧸ Subgroup.center G))]
     [IsAddCommutative (Additive (Subgroup.center G))]
     (I : LieIdeal ℤ (AssocLieRing G hclass))
-    (hA : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (quotProj hclass)) = P.A)
-    (hK : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)) = P.K) :
+    (hA : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (qp hclass)) = P.A)
+    (hK : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (ci hclass)) = P.K) :
     P.A.toAddSubgroup →+ (Additive (Subgroup.center G) ⧸ P.K.toAddSubgroup) := by
   classical
   exact
     { toFun := fun a =>
-        QuotientAddGroup.mk' P.K.toAddSubgroup (Classical.choose (lieLift_exists hclass P I hA a)).cent
+        QuotientAddGroup.mk' P.K.toAddSubgroup (Classical.choose (ll hclass P I hA a)).cent
       map_zero' := by
-        apply lieIdeal_cent_eq_of_quot_eq hclass P I hK
-          (Classical.choose_spec (lieLift_exists hclass P I hA 0)).1 I.zero_mem
-        exact (Classical.choose_spec (lieLift_exists hclass P I hA 0)).2
+        apply lce hclass P I hK
+          (Classical.choose_spec (ll hclass P I hA 0)).1 I.zero_mem
+        exact (Classical.choose_spec (ll hclass P I hA 0)).2
       map_add' := fun a b => by
-        let ua := Classical.choose (lieLift_exists hclass P I hA a)
-        let ub := Classical.choose (lieLift_exists hclass P I hA b)
-        let uab := Classical.choose (lieLift_exists hclass P I hA (a + b))
-        have hua : ua ∈ I ∧ ua.quot = a.1 := Classical.choose_spec (lieLift_exists hclass P I hA a)
-        have hub : ub ∈ I ∧ ub.quot = b.1 := Classical.choose_spec (lieLift_exists hclass P I hA b)
+        let ua := Classical.choose (ll hclass P I hA a)
+        let ub := Classical.choose (ll hclass P I hA b)
+        let uab := Classical.choose (ll hclass P I hA (a + b))
+        have hua : ua ∈ I ∧ ua.quot = a.1 := Classical.choose_spec (ll hclass P I hA a)
+        have hub : ub ∈ I ∧ ub.quot = b.1 := Classical.choose_spec (ll hclass P I hA b)
         have huab : uab ∈ I ∧ uab.quot = (a + b).1 :=
-          Classical.choose_spec (lieLift_exists hclass P I hA (a + b))
-        have hsum := lieIdeal_cent_eq_of_quot_eq hclass P I hK huab.1 (I.add_mem hua.1 hub.1) (by
+          Classical.choose_spec (ll hclass P I hA (a + b))
+        have hsum := lce hclass P I hK huab.1 (I.add_mem hua.1 hub.1) (by
           rw [huab.2]
           change a.1 + b.1 = ua.quot + ub.quot
           rw [hua.2, hub.2])
         rw [← map_add]
         exact hsum }
 
-private lemma lieToHom_apply_of_mem {G : Type*} [Group G] [Group.IsNilpotent G]
+private lemma lta {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (P : AdmissiblePair G hclass)
     [IsAddCommutative (Additive (G ⧸ Subgroup.center G))]
     [IsAddCommutative (Additive (Subgroup.center G))]
     (I : LieIdeal ℤ (AssocLieRing G hclass))
-    (hA : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (quotProj hclass)) = P.A)
-    (hK : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)) = P.K)
+    (hA : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (qp hclass)) = P.A)
+    (hK : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (ci hclass)) = P.K)
     {u : AssocLieRing G hclass} (huI : u ∈ I) (hq : u.quot ∈ P.A.toAddSubgroup) :
-    lieToHom hclass P I hA hK ⟨u.quot, hq⟩ = QuotientAddGroup.mk' P.K.toAddSubgroup u.cent := by
+    lth hclass P I hA hK ⟨u.quot, hq⟩ = QuotientAddGroup.mk' P.K.toAddSubgroup u.cent := by
   classical
   change QuotientAddGroup.mk' P.K.toAddSubgroup
-      (Classical.choose (lieLift_exists hclass P I hA ⟨u.quot, hq⟩)).cent =
+      (Classical.choose (ll hclass P I hA ⟨u.quot, hq⟩)).cent =
     QuotientAddGroup.mk' P.K.toAddSubgroup u.cent
-  have hspec := Classical.choose_spec (lieLift_exists hclass P I hA ⟨u.quot, hq⟩)
-  exact lieIdeal_cent_eq_of_quot_eq hclass P I hK hspec.1 huI hspec.2
+  have hspec := Classical.choose_spec (ll hclass P I hA ⟨u.quot, hq⟩)
+  exact lce hclass P I hK hspec.1 huI hspec.2
 
-private noncomputable def homToLie {G : Type*} [Group G] [Group.IsNilpotent G]
+private noncomputable def htl {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (P : AdmissiblePair G hclass)
     [IsAddCommutative (Additive (G ⧸ Subgroup.center G))]
     [IsAddCommutative (Additive (Subgroup.center G))]
     (φ : P.A.toAddSubgroup →+ (Additive (Subgroup.center G) ⧸ P.K.toAddSubgroup)) :
     { I : LieIdeal ℤ (AssocLieRing G hclass) //
-        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (quotProj hclass)) = P.A ∧
-        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)) = P.K } := by
+        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (qp hclass)) = P.A ∧
+        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (ci hclass)) = P.K } := by
   classical
   let L := AssocLieRing G hclass
   let A_add := P.A.toAddSubgroup
@@ -965,11 +959,11 @@ private noncomputable def homToLie {G : Type*} [Group G] [Group.IsNilpotent G]
           rw [hce]
           exact hadm
         exact (QuotientAddGroup.eq_zero_iff _).mpr hmemK }
-  have hIA : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (quotProj hclass)) = P.A := by
+  have hIA : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (qp hclass)) = P.A := by
     apply Subgroup.toAddSubgroup.injective
     rw [Subgroup.toAddSubgroup.apply_symm_apply]
     ext q
-    change q ∈ I.toSubmodule.toAddSubgroup.map (quotProj hclass) ↔ q ∈ A_add
+    change q ∈ I.toSubmodule.toAddSubgroup.map (qp hclass) ↔ q ∈ A_add
     constructor
     · rintro ⟨u, huI, rfl⟩
       exact huI.1
@@ -978,11 +972,11 @@ private noncomputable def homToLie {G : Type*} [Group G] [Group.IsNilpotent G]
       exact ⟨⟨q, z⟩, ⟨hq, by change QuotientAddGroup.mk' K_add z = φ ⟨q, hq⟩; exact hz⟩, rfl⟩
   have hmemI : ∀ u : L, u ∈ I.toSubmodule.toAddSubgroup ↔ ∃ hq : u.quot ∈ A_add, mkZ u.cent = φ ⟨u.quot, hq⟩ :=
     fun _ => Iff.rfl
-  have hIK : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)) = P.K := by
+  have hIK : Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (ci hclass)) = P.K := by
     apply Subgroup.toAddSubgroup.injective
     rw [Subgroup.toAddSubgroup.apply_symm_apply]
     ext z
-    rw [AddSubgroup.mem_comap, hmemI (centIncl hclass z), centIncl_apply hclass z]
+    rw [AddSubgroup.mem_comap, hmemI (ci hclass z), cia hclass z]
     constructor
     · rintro ⟨hq, hz⟩
       have h0 : (⟨0, hq⟩ : A_add) = 0 := rfl
@@ -999,45 +993,45 @@ private noncomputable def homToLie {G : Type*} [Group G] [Group.IsNilpotent G]
       exact (QuotientAddGroup.eq_zero_iff _).mpr hz
   exact ⟨I, hIA, hIK⟩
 
-private noncomputable def lieFiberEquivHom {G : Type*} [Group G] [Group.IsNilpotent G]
+private noncomputable def lfe {G : Type*} [Group G] [Group.IsNilpotent G]
     (hclass : Group.nilpotencyClass G ≤ 2) (P : AdmissiblePair G hclass)
     [IsAddCommutative (Additive (G ⧸ Subgroup.center G))]
     [IsAddCommutative (Additive (Subgroup.center G))] :
     { I : LieIdeal ℤ (AssocLieRing G hclass) //
-        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (quotProj hclass)) = P.A ∧
-        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)) = P.K } ≃
+        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (qp hclass)) = P.A ∧
+        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (ci hclass)) = P.K } ≃
       (P.A.toAddSubgroup →+ (Additive (Subgroup.center G) ⧸ P.K.toAddSubgroup)) :=
-  { toFun := fun I => lieToHom hclass P I.1 I.2.1 I.2.2
-    invFun := fun φ => homToLie hclass P φ
+  { toFun := fun I => lth hclass P I.1 I.2.1 I.2.2
+    invFun := fun φ => htl hclass P φ
     left_inv := fun ⟨I, hA, hK⟩ => by
       apply Subtype.ext
       apply LieSubmodule.toSubmodule_injective
       apply Submodule.toAddSubgroup_injective
       ext u
       change (∃ hq : u.quot ∈ P.A.toAddSubgroup,
-        QuotientAddGroup.mk' P.K.toAddSubgroup u.cent = lieToHom hclass P I hA hK ⟨u.quot, hq⟩) ↔ u ∈ I
-      have hA' : I.toSubmodule.toAddSubgroup.map (quotProj hclass) = P.A.toAddSubgroup := by
+        QuotientAddGroup.mk' P.K.toAddSubgroup u.cent = lth hclass P I hA hK ⟨u.quot, hq⟩) ↔ u ∈ I
+      have hA' : I.toSubmodule.toAddSubgroup.map (qp hclass) = P.A.toAddSubgroup := by
         rw [← hA]; exact (Subgroup.toAddSubgroup.apply_symm_apply _).symm
-      have hK' : I.toSubmodule.toAddSubgroup.comap (centIncl hclass) = P.K.toAddSubgroup := by
+      have hK' : I.toSubmodule.toAddSubgroup.comap (ci hclass) = P.K.toAddSubgroup := by
         rw [← hK]; exact (Subgroup.toAddSubgroup.apply_symm_apply _).symm
       constructor
       · rintro ⟨hq, hφ⟩
-        obtain ⟨ua, huaI, huaq⟩ := lieLift_exists hclass P I hA ⟨u.quot, hq⟩
+        obtain ⟨ua, huaI, huaq⟩ := ll hclass P I hA ⟨u.quot, hq⟩
         have hmk : QuotientAddGroup.mk' P.K.toAddSubgroup u.cent =
             QuotientAddGroup.mk' P.K.toAddSubgroup ua.cent := by
           rw [hφ]
           have heq : (⟨u.quot, hq⟩ : P.A.toAddSubgroup) = ⟨ua.quot, huaq ▸ hq⟩ :=
             Subtype.ext huaq.symm
           rw [heq]
-          exact lieToHom_apply_of_mem hclass P I hA hK huaI (huaq ▸ hq)
+          exact lta hclass P I hA hK huaI (huaq ▸ hq)
         have hsub_K : u.cent - ua.cent ∈ P.K.toAddSubgroup := by
           rw [← QuotientAddGroup.eq_zero_iff]
           change QuotientAddGroup.mk' P.K.toAddSubgroup (u.cent - ua.cent) = 0
           rw [map_sub, hmk, sub_self]
         have hsub_I : u - ua ∈ I := by
           change u - ua ∈ I.toSubmodule.toAddSubgroup
-          rw [assocLieRing_sub_eq_centIncl hclass huaq.symm]
-          change u.cent - ua.cent ∈ I.toSubmodule.toAddSubgroup.comap (centIncl hclass)
+          rw [ase hclass huaq.symm]
+          change u.cent - ua.cent ∈ I.toSubmodule.toAddSubgroup.comap (ci hclass)
           rw [hK']
           exact hsub_K
         have hu_eq : u = (u - ua) + ua := by abel
@@ -1047,15 +1041,15 @@ private noncomputable def lieFiberEquivHom {G : Type*} [Group G] [Group.IsNilpot
         have hq : u.quot ∈ P.A.toAddSubgroup := by
           rw [← hA']
           exact AddSubgroup.mem_map_of_mem _ huI
-        exact ⟨hq, (lieToHom_apply_of_mem hclass P I hA hK huI hq).symm⟩
+        exact ⟨hq, (lta hclass P I hA hK huI hq).symm⟩
     right_inv := fun φ => by
       ext a
-      let res := homToLie hclass P φ
-      obtain ⟨ua, huaI, huaq⟩ := lieLift_exists hclass P res.1 res.2.1 a
-      have h1 := lieToHom_apply_of_mem hclass P res.1 res.2.1 res.2.2 huaI (huaq ▸ a.2)
+      let res := htl hclass P φ
+      obtain ⟨ua, huaI, huaq⟩ := ll hclass P res.1 res.2.1 a
+      have h1 := lta hclass P res.1 res.2.1 res.2.2 huaI (huaq ▸ a.2)
       have heq : (⟨ua.quot, huaq ▸ a.2⟩ : P.A.toAddSubgroup) = a := Subtype.ext huaq
       rw [heq] at h1
-      change lieToHom hclass P res.1 res.2.1 res.2.2 a = φ a
+      change lth hclass P res.1 res.2.1 res.2.2 a = φ a
       rw [h1]
       obtain ⟨hq, hφ⟩ := huaI
       exact hφ.trans (congrArg φ (Subtype.ext huaq)) }
@@ -1069,11 +1063,11 @@ private noncomputable def fiberEquiv {G : Type*} [Group G] [Group.FG G] [IsMulTo
     { N : Subgroup G // N.Normal ∧ N.map (QuotientGroup.mk' (Subgroup.center G)) = P.A ∧
         N.comap (Subgroup.center G).subtype = P.K } ≃
       { I : LieIdeal ℤ (AssocLieRing G hclass) //
-        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (quotProj hclass)) = P.A ∧
-        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)) = P.K } :=
-  (groupFiberEquivHom hclass P).trans (lieFiberEquivHom hclass P).symm
+        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (qp hclass)) = P.A ∧
+        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (ci hclass)) = P.K } :=
+  (gfe hclass P).trans (lfe hclass P).symm
 
-private lemma main_of_comm {G : Type*} [Group G] [Group.FG G] [IsMulTorsionFree G]
+private lemma moc {G : Type*} [Group G] [Group.FG G] [IsMulTorsionFree G]
     [Group.IsNilpotent G] (hclass : Group.nilpotencyClass G ≤ 2)
     [IsMulCommutative (G ⧸ Subgroup.center G)] [IsMulCommutative (Subgroup.center G)]
     [IsAddCommutative (Additive (G ⧸ Subgroup.center G))]
@@ -1092,53 +1086,53 @@ private lemma main_of_comm {G : Type*} [Group G] [Group.FG G] [IsMulTorsionFree 
       { N : Subgroup G // N.Normal ∧ N.index = p ^ k } ≃
         Σ P : Pair, { N : Subgroup G // N.Normal ∧ N.map π = P.1.A ∧ N.comap ι = P.1.K } :=
     { toFun := fun ⟨N, hN_norm, hN_idx⟩ =>
-        let P : AdmissiblePair G hclass := normalAdmissible hclass N
+        let P : AdmissiblePair G hclass := na hclass N
         have hP_idx : P.K.index * P.A.index = p ^ k := by
           rw [← hN_idx]
-          exact normal_index_eq_comap_mul_map N
+          exact nim N
         ⟨⟨P, hP_idx⟩, ⟨N, hN_norm, rfl, rfl⟩⟩
       invFun := fun ⟨⟨P, hP_idx⟩, ⟨N, hN_norm, hNA, hNK⟩⟩ =>
         ⟨N, hN_norm, by
-          rw [← normal_index_eq_comap_mul_map N, hNA, hNK, hP_idx]⟩
+          rw [← nim N, hNA, hNK, hP_idx]⟩
       left_inv := fun ⟨N, _, _⟩ => rfl
       right_inv := fun ⟨⟨P, _⟩, ⟨N, hN_norm, hNA, hNK⟩⟩ => by
-        have hP : normalAdmissible hclass N = P := admissiblePair_ext hNA hNK
+        have hP : na hclass N = P := ape hNA hNK
         cases hP
         rfl }
   have eLie :
       { I : LieIdeal ℤ L // I.toSubmodule.toAddSubgroup.index = p ^ k } ≃
         Σ P : Pair, { I : LieIdeal ℤ L //
-          Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (quotProj hclass)) = P.1.A ∧
-          Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)) = P.1.K } :=
+          Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (qp hclass)) = P.1.A ∧
+          Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (ci hclass)) = P.1.K } :=
     { toFun := fun ⟨I, hI_idx⟩ =>
-        let P : AdmissiblePair G hclass := lieIdealAdmissible hclass I
+        let P : AdmissiblePair G hclass := lia hclass I
         have hP_idx : P.K.index * P.A.index = p ^ k := by
-          have h1 : P.K.index = (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)).index :=
-            toAddSubgroup_symm_index _
-          have h2 : P.A.index = (I.toSubmodule.toAddSubgroup.map (quotProj hclass)).index :=
-            toAddSubgroup_symm_index _
-          rw [h1, h2, lieIdeal_index_eq_comap_mul_map hclass I, hI_idx]
+          have h1 : P.K.index = (I.toSubmodule.toAddSubgroup.comap (ci hclass)).index :=
+            tsi _
+          have h2 : P.A.index = (I.toSubmodule.toAddSubgroup.map (qp hclass)).index :=
+            tsi _
+          rw [h1, h2, lil hclass I, hI_idx]
         ⟨⟨P, hP_idx⟩, ⟨I, rfl, rfl⟩⟩
       invFun := fun ⟨⟨P, hP_idx⟩, ⟨I, hIA, hIK⟩⟩ =>
         ⟨I, by
           dsimp only at hIA hIK
-          have h1 : P.K.index = (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)).index := by
+          have h1 : P.K.index = (I.toSubmodule.toAddSubgroup.comap (ci hclass)).index := by
             rw [← hIK]
-            exact toAddSubgroup_symm_index _
-          have h2 : P.A.index = (I.toSubmodule.toAddSubgroup.map (quotProj hclass)).index := by
+            exact tsi _
+          have h2 : P.A.index = (I.toSubmodule.toAddSubgroup.map (qp hclass)).index := by
             rw [← hIA]
-            exact toAddSubgroup_symm_index _
-          rw [← lieIdeal_index_eq_comap_mul_map hclass I, ← h1, ← h2, hP_idx]⟩
+            exact tsi _
+          rw [← lil hclass I, ← h1, ← h2, hP_idx]⟩
       left_inv := fun ⟨I, _⟩ => rfl
       right_inv := fun ⟨⟨P, _⟩, ⟨I, hIA, hIK⟩⟩ => by
-        have hP : lieIdealAdmissible hclass I = P := admissiblePair_ext hIA hIK
+        have hP : lia hclass I = P := ape hIA hIK
         cases hP
         rfl }
   have eFib : ∀ P : Pair,
       { N : Subgroup G // N.Normal ∧ N.map π = P.1.A ∧ N.comap ι = P.1.K } ≃
       { I : LieIdeal ℤ L //
-        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (quotProj hclass)) = P.1.A ∧
-        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (centIncl hclass)) = P.1.K } :=
+        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.map (qp hclass)) = P.1.A ∧
+        Subgroup.toAddSubgroup.symm (I.toSubmodule.toAddSubgroup.comap (ci hclass)) = P.1.K } :=
     fun P => fiberEquiv hclass P.1
   exact ⟨eGroup.trans ((Equiv.sigmaCongrRight eFib).trans eLie.symm)⟩
 
@@ -1150,8 +1144,8 @@ open OMA.S_mo_221874 OMA.P_mo_221874
 
 theorem OMA.solution : type_of% @OMA.S_mo_221874.main := by
   intro G _ _ _ _ hclass p _ k
-  have h1 : IsMulCommutative (G ⧸ Subgroup.center G) := isMulCommutative_quotCenter hclass
-  have h2 : IsMulCommutative (Subgroup.center G) := isMulCommutative_center G
-  have h3 : IsAddCommutative (Additive (G ⧸ Subgroup.center G)) := @isAddCommutative_additive _ _ h1
-  have h4 : IsAddCommutative (Additive (Subgroup.center G)) := @isAddCommutative_additive _ _ h2
-  exact @main_of_comm G _ _ _ _ hclass h1 h2 h3 h4 p k
+  have h1 : IsMulCommutative (G ⧸ Subgroup.center G) := imq hclass
+  have h2 : IsMulCommutative (Subgroup.center G) := imc G
+  have h3 : IsAddCommutative (Additive (G ⧸ Subgroup.center G)) := @ica _ _ h1
+  have h4 : IsAddCommutative (Additive (Subgroup.center G)) := @ica _ _ h2
+  exact @moc G _ _ _ _ hclass h1 h2 h3 h4 p k
