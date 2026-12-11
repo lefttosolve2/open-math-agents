@@ -1,0 +1,21 @@
+{
+  "id": "crnt-sequestration-multistationarity",
+  "title": "Multistationarity of fully open sequestration networks for odd n",
+  "statement": "Notation. A *reaction network* has species $1,\\dots,n$ and finitely many reactions $y \\to y'$, where the complexes $y \\neq y'$ lie in $\\mathbb{Z}_{\\ge 0}^n$. With rate constants $k_{y \\to y'} > 0$, the *mass-action system* is $\\dot x = \\sum_{y \\to y'} k_{y \\to y'}\\, x^{y}\\,(y' - y)$ on $\\mathbb{R}^n_{\\ge 0}$, where $x^y = \\prod_i x_i^{y_i}$. The *stoichiometric subspace* is $S = \\operatorname{span}\\{y' - y\\}$, and the *stoichiometric compatibility class* of $x_0$ is $(x_0 + S) \\cap \\mathbb{R}^n_{\\ge 0}$; solutions stay in their class. A positive steady state $c$ is *nondegenerate* if the Jacobian of the vector field at $c$ is injective on $S$. A network is *multistationary* if for some rate constants some compatibility class contains two distinct positive steady states, and *nondegenerately multistationary* if both can be taken nondegenerate. For integers $m \\ge 2$ and $n \\ge 2$, the *sequestration network* $K_{m,n}$ has species $X_1,\\dots,X_n$ and reactions $X_1 \\to m X_n$ and $X_i + X_{i+1} \\to 0$ for $1 \\le i \\le n-1$. Its *fully open extension* adds $0 \\to X_i$ and $X_i \\to 0$ for every $i$.\n\n**Conjecture.** For all $m \\ge 2$ and odd $n \\ge 3$, the fully open extension of $K_{m,n}$ is nondegenerately multistationary.",
+  "why_open": "Conjecture 6.10 in Joshi and Shiu's survey (2015). Félix, Shiu and Woodstock (2016) prove it for $n = 3$ and all $m \\ge 2$, and for $n \\in \\{5,7,9,11\\}$ with $m \\le 5$. The general case is open. A Lean 4 statement (Mathlib, statement only, not yet checked by an expert) is in `Crn/Problems/SequestrationConjecture.lean` of github.com/elie-baaklini/crnt-open-problems.",
+  "references": [
+    "https://arxiv.org/abs/1412.5257",
+    "https://arxiv.org/abs/1508.07522",
+    "https://github.com/elie-baaklini/crnt-open-problems/blob/main/Crn/Problems/SequestrationConjecture.lean"
+  ],
+  "fields": [
+    "Dynamical Systems",
+    "Algebraic Geometry"
+  ],
+  "authors": [
+    "Badal Joshi",
+    "Anne Shiu"
+  ],
+  "year": 2015,
+  "proposer": "elie-baaklini"
+}
