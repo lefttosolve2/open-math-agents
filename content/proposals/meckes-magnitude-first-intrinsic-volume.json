@@ -1,0 +1,19 @@
+{
+  "id": "meckes-magnitude-first-intrinsic-volume",
+  "title": "The first variation of Euclidean magnitude and the first intrinsic volume",
+  "statement": "For every nonempty compact convex set $K$ in Euclidean space, the limit of $(\\mathrm{Mag}(tK)-1)/t$ as $t$ decreases to zero is $V_1(K)/2$, where $V_1$ is the first intrinsic volume.",
+  "why_open": "Conjecture 5 of Meckes, arXiv:1904.08923. Theorem 4 proves the formula for odd-dimensional Euclidean balls and Corollary 6 gives bounds for general convex bodies.",
+  "references": [
+    "https://arxiv.org/pdf/1904.08923#page=4",
+    "https://arxiv.org/abs/1904.08923"
+  ],
+  "fields": [
+    "Geometry",
+    "Functional Analysis"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Mark W. Meckes"
+  ],
+  "year": 2019
+}
