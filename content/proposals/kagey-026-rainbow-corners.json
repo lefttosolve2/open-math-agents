@@ -1,0 +1,17 @@
+{
+  "id": "kagey-026-rainbow-corners",
+  "title": "Maximum side length of a rainbow-corner triangular grid",
+  "statement": "For each integer $n\\ge3$, what is the largest side length (number of grid points on the side) of an $n$-colored triangular grid such that the three vertices of every upright subtriangle have pairwise different colors?",
+  "why_open": "Peter Kagey's Open Problem Collection, Problem 26, related question 6, explicitly asks for this pairwise-distinct variant. Its two references concern monochromatic rectangles in square grids. No earlier solution was found for the exact rainbow-corner question.",
+  "references": [
+    "https://peterkagey.com/problems/026/"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Graph Theory"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
