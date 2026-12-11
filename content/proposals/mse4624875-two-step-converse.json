@@ -1,0 +1,18 @@
+{
+  "id": "mse4624875-two-step-converse",
+  "title": "Converse of the two-step walk majority conjecture for simple graphs",
+  "statement": "Let $G$ be a finite undirected simple graph. Write $N(v)$ for the neighbors of $v$ and $N_2(v)$ for the vertices at distance exactly two from $v$. Suppose that at every vertex $v$, more than half of the walks of length two starting at $v$ end within $N(v)$. Must $|N(v)|>|N_2(v)|$ hold at every vertex? This is the converse direction of the equivalence proposed in the source.",
+  "why_open": "The existing answer uses a complete bipartite graph to refute the forward implication. The author separately asks whether the converse is true. The answer and its public comments do not settle the converse.",
+  "references": [
+    "https://math.stackexchange.com/questions/4624875"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "AndroidBeginner"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
