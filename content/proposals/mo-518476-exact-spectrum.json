@@ -1,0 +1,18 @@
+{
+  "id": "mo-518476-exact-spectrum",
+  "title": "Exact spectrum of the triangular lattice with a binary line defect",
+  "statement": "Let H0 be the nearest-neighbor adjacency on the triangular lattice Z², with step vectors (±1,0), (0,±1), (1,−1), and (−1,1). For any A>0 put H_A=H0+A·1_{n₂=0} on ℓ²(Z²). Is the spectrum of H0 exactly [−3,6], and is the spectrum of H_A exactly [−3,6] ∪ [A−2,2+sqrt(A²+16)]? In particular, the binary defect would add a nonempty interval at every positive strength, with an open spectral gap (6,A−2) precisely when A>8.",
+  "why_open": "The MathOverflow question and its earlier Mathematics Stack Exchange version ask whether the binary line defect adds more than a point. The exact spectra state the full comparison and identify when the guided band separates from the bulk spectrum.",
+  "references": [
+    "https://mathoverflow.net/questions/518476/spectrum-of-discrete-schrodinger-operator-on-the-triangular-lattice-with-a-binar",
+    "https://math.stackexchange.com/questions/5156223/spectrum-of-discrete-schrodinger-operator-on-the-triangular-lattice-with-a-binar"
+  ],
+  "fields": [
+    "Analysis"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Keen-ameteur"
+  ],
+  "year": 2026
+}
