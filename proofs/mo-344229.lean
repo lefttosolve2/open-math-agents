@@ -25,34 +25,12 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_344229.main) := by
     have h1 := congr_fun hc 1
     simp only [Fin.sum_univ_two, Pi.add_apply, Pi.smul_apply, Pi.zero_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h1
-    fin_cases i <;> fin_cases j
-    · exact (hij rfl).elim
-    · simp only [v, Fin.val_zero, Fin.val_one] at h0 h1
-      have hc0 : c 0 = 0 := by linarith
-      have hc1 : c 1 = 0 := by linarith
-      intro k; fin_cases k <;> first | exact hc0 | exact hc1
-    · simp only [v, Fin.val_zero, Fin.val_one] at h0 h1
-      have hc0 : c 0 = 0 := by linarith
-      have hc1 : c 1 = 0 := by linarith
-      intro k; fin_cases k <;> first | exact hc0 | exact hc1
-    · simp only [v, Fin.val_zero, Fin.val_one] at h0 h1
-      have hc0 : c 0 = 0 := by linarith
-      have hc1 : c 1 = 0 := by linarith
-      intro k; fin_cases k <;> first | exact hc0 | exact hc1
-    · exact (hij rfl).elim
-    · simp only [v, Fin.val_zero, Fin.val_one] at h0 h1
-      have hc0 : c 0 = 0 := by linarith
-      have hc1 : c 1 = 0 := by linarith
-      intro k; fin_cases k <;> first | exact hc0 | exact hc1
-    · simp only [v, Fin.val_zero, Fin.val_one] at h0 h1
-      have hc0 : c 0 = 0 := by linarith
-      have hc1 : c 1 = 0 := by linarith
-      intro k; fin_cases k <;> first | exact hc0 | exact hc1
-    · simp only [v, Fin.val_zero, Fin.val_one] at h0 h1
-      have hc0 : c 0 = 0 := by linarith
-      have hc1 : c 1 = 0 := by linarith
-      intro k; fin_cases k <;> first | exact hc0 | exact hc1
-    · exact (hij rfl).elim
+    fin_cases i <;> fin_cases j <;> first
+      | exact (hij rfl).elim
+      | (simp only [v, Fin.val_zero, Fin.val_one] at h0 h1
+         have hc0 : c 0 = 0 := by linarith
+         have hc1 : c 1 = 0 := by linarith
+         intro k; fin_cases k <;> first | exact hc0 | exact hc1)
   obtain ⟨_, φ, hφ⟩ := hmain 2 3 v hv_ne hv_nonneg hv_indep
   have htri : ‖φ 0 - φ 2‖ ≤ ‖φ 0 - φ 1‖ + ‖φ 1 - φ 2‖ := by
     calc ‖φ 0 - φ 2‖ = ‖(φ 0 - φ 1) + (φ 1 - φ 2)‖ := by rw [sub_add_sub_cancel]
