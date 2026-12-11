@@ -1,0 +1,17 @@
+{
+  "id": "nonnesting-trigonometric-count-counterexample",
+  "title": "The trigonometric generating function for nonnesting words avoiding 1231 and 3213",
+  "statement": "For each $n\\ge0$, let $c_n$ count permutations of $\\{1,1,2,2,\\ldots,n,n\\}$ avoiding the subsequence patterns $1231$, $3213$, $1221$, and $2112$. A pattern occurrence preserves both equalities and strict order among its letters. The last two patterns impose the nonnesting condition. Decide whether $\\sum_{n\\ge0}c_n x^n/n!=1/\\bigl(\\cos(\\log(1-x))+\\sin(\\log(1-x))\\bigr)$ as formal power series.",
+  "why_open": "Table 3 of Amya Luo’s thesis Pattern Avoidance in Nonnesting Permutations states this generating function as a conjecture and associates it with OEIS A184942.",
+  "references": [
+    "https://math.dartmouth.edu/theses/undergrad/2024/Luo-thesis.pdf#page=16"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Amya Luo"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
