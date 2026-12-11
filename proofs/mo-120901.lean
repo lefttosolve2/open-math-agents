@@ -24,32 +24,23 @@ lemma tr_mk {y x : M} (h : y = x) (v : E y) :
   subst h
   rfl
 
-noncomputable def sec (L : ∀ (g : G) (x : M), E x →ₗ[ℂ] E (g • x))
+variable (L : ∀ (g : G) (x : M), E x →ₗ[ℂ] E (g • x))
     (lift_hol : ∀ g : G, ContMDiff ((𝓘(ℂ, V)).prod (𝓘(ℂ, F))) ((𝓘(ℂ, V)).prod (𝓘(ℂ, F))) ⊤
       (fun p : TotalSpace F E => TotalSpace.mk (g • p.proj) (L g p.proj p.snd) :
         TotalSpace F E → TotalSpace F E))
     (base_hol : ∀ g : G, ContMDiff (𝓘(ℂ, V)) (𝓘(ℂ, V)) ⊤ (fun x : M => g • x))
-    (g : G) (s : ContMDiffSection (𝓘(ℂ, V)) F ⊤ E) : ContMDiffSection (𝓘(ℂ, V)) F ⊤ E where
+
+noncomputable def sec (g : G) (s : ContMDiffSection (𝓘(ℂ, V)) F ⊤ E) : ContMDiffSection (𝓘(ℂ, V)) F ⊤ E where
   toFun x := tr (smul_inv_smul g x) (L g (g⁻¹ • x) (s (g⁻¹ • x)))
   contMDiff_toFun := by
     convert (lift_hol g).comp (s.contMDiff.comp (base_hol g⁻¹)) using 1
     funext x
     exact tr_mk (F := F) _ _
 
-lemma sec_apply (L : ∀ (g : G) (x : M), E x →ₗ[ℂ] E (g • x))
-    (lift_hol : ∀ g : G, ContMDiff ((𝓘(ℂ, V)).prod (𝓘(ℂ, F))) ((𝓘(ℂ, V)).prod (𝓘(ℂ, F))) ⊤
-      (fun p : TotalSpace F E => TotalSpace.mk (g • p.proj) (L g p.proj p.snd) :
-        TotalSpace F E → TotalSpace F E))
-    (base_hol : ∀ g : G, ContMDiff (𝓘(ℂ, V)) (𝓘(ℂ, V)) ⊤ (fun x : M => g • x))
-    (g : G) (s : ContMDiffSection (𝓘(ℂ, V)) F ⊤ E) (x : M) :
+lemma sec_apply (g : G) (s : ContMDiffSection (𝓘(ℂ, V)) F ⊤ E) (x : M) :
     sec L lift_hol base_hol g s x = tr (smul_inv_smul g x) (L g (g⁻¹ • x) (s (g⁻¹ • x))) := rfl
 
-noncomputable def rho (L : ∀ (g : G) (x : M), E x →ₗ[ℂ] E (g • x))
-    (lift_hol : ∀ g : G, ContMDiff ((𝓘(ℂ, V)).prod (𝓘(ℂ, F))) ((𝓘(ℂ, V)).prod (𝓘(ℂ, F))) ⊤
-      (fun p : TotalSpace F E => TotalSpace.mk (g • p.proj) (L g p.proj p.snd) :
-        TotalSpace F E → TotalSpace F E))
-    (base_hol : ∀ g : G, ContMDiff (𝓘(ℂ, V)) (𝓘(ℂ, V)) ⊤ (fun x : M => g • x))
-    (lift_one : ∀ p : TotalSpace F E,
+noncomputable def rho (lift_one : ∀ p : TotalSpace F E,
       (TotalSpace.mk ((1 : G) • p.proj) (L 1 p.proj p.snd) : TotalSpace F E) = p)
     (lift_mul : ∀ (g h : G) (p : TotalSpace F E),
       (TotalSpace.mk ((g * h) • p.proj) (L (g * h) p.proj p.snd) : TotalSpace F E) =

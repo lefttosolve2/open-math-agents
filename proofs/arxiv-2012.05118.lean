@@ -25,6 +25,11 @@ theorem step_ineq (y : ℝ) (hy0 : 0 < y) (hy1 : y ≤ 1/4) :
     nlinarith [mul_le_mul_of_nonneg_left h3 (le_of_lt (pow_pos hy0 3))]
   linarith
 
+theorem hlog (m : ℝ) (hm0 : 0 < m) : Real.log (m + 1) = Real.log m + Real.log (1 + 1 / m) := by
+  rw [← Real.log_mul hm0.ne' (by positivity)]
+  congr 1
+  field_simp
+
 noncomputable def a (m : ℕ) : ℝ := (harmonic m : ℝ) - Real.log m - 1 / (2 * m)
 
 theorem a_step (m : ℕ) (hm : 4 ≤ m) : a m ≤ a (m + 1) := by
@@ -33,10 +38,6 @@ theorem a_step (m : ℕ) (hm : 4 ≤ m) : a m ≤ a (m + 1) := by
   unfold a
   rw [harmonic_succ]
   push_cast
-  have hlog : Real.log ((m : ℝ) + 1) = Real.log m + Real.log (1 + 1 / m) := by
-    rw [← Real.log_mul hm0.ne' (by positivity)]
-    congr 1
-    field_simp
   have hs := step_ineq (1 / (m : ℝ)) (by positivity)
     (by rw [div_le_div_iff₀ hm0 (by norm_num)]; linarith)
   have e : (1 / (m : ℝ)) * (2 + 1 / m) / (2 * (1 + 1 / m)) = 1 / (2 * m) + 1 / (2 * ((m : ℝ) + 1)) := by
@@ -46,17 +47,11 @@ theorem a_step (m : ℕ) (hm : 4 ≤ m) : a m ≤ a (m + 1) := by
   have e2 : ((m : ℝ) + 1)⁻¹ = 1 / (2 * ((m : ℝ) + 1)) + 1 / (2 * ((m : ℝ) + 1)) := by
     field_simp
     ring
-  rw [hlog, e2]
+  rw [hlog _ hm0, e2]
   linarith
 
-theorem a_mono (n : ℕ) (hn : 4 ≤ n) : ∀ k, a n ≤ a (n + k) := by
-  intro k
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc a n ≤ a (n + k) := ih
-      _ ≤ a (n + k + 1) := a_step _ (by omega)
-      _ = a (n + (k + 1)) := by rw [Nat.add_assoc]
+theorem a_mono (n : ℕ) (hn : 4 ≤ n) : ∀ k, a n ≤ a (n + k) := fun k => by
+  simpa using monotone_nat_of_le_succ (f := fun k => a (n + k)) (fun k => a_step _ (by omega)) k.zero_le
 
 theorem big (n : ℕ) (hn : 7 ≤ n) :
     ((n : ℝ) + 1) * ((harmonic (2 * n) : ℝ) - (harmonic (n + 1) : ℝ)) > ((n : ℝ) - 1) * Real.log 2 := by
@@ -69,13 +64,9 @@ theorem big (n : ℕ) (hn : 7 ≤ n) :
   set y : ℝ := 1 / (n : ℝ) with hy
   have hy0 : 0 < y := by positivity
   have hy7 : y ≤ 1 / 7 := by rw [hy, div_le_div_iff₀ hn0 (by norm_num)]; linarith
-  have hlog1 : Real.log ((n : ℝ) + 1) = Real.log n + Real.log (1 + y) := by
-    rw [← Real.log_mul hn0.ne' (by positivity)]
-    congr 1
-    rw [hy]
-    field_simp
   have hlog2 : Real.log (2 * (n : ℝ)) = Real.log 2 + Real.log n := by
     rw [Real.log_mul (by norm_num) hn0.ne']
+  have hlog1 : Real.log ((n : ℝ) + 1) = Real.log n + Real.log (1 + y) := hlog _ hn0
   set L := Real.log (1 + y) with hLdef
   have hL : L ≤ y - y^2/2 + y^3/3 := by
     have := log_bound y hy0 (by linarith)
@@ -99,16 +90,10 @@ theorem big (n : ℕ) (hn : 7 ≤ n) :
       rw [hy]
       field_simp
       ring
-    have hy2 : y^3/3 ≤ 1/1029 := by
-      have : y^3 ≤ (1/7)^3 := by
-        apply pow_le_pow_left₀ hy0.le hy7
-      linarith
+    have hy2 : y^3 ≤ (1/7)^3 := pow_le_pow_left₀ hy0.le hy7 3
     have hl2 := Real.log_two_gt_d9
     nlinarith [sq_nonneg y]
-  calc ((n : ℝ) + 1) * ((harmonic (2 * n) : ℝ) - (harmonic (n + 1) : ℝ))
-      ≥ ((n : ℝ) + 1) * (Real.log 2 - L + 1 / (2 * (2 * (n : ℝ))) - 1 / (2 * ((n : ℝ) + 1))) :=
-        mul_le_mul_of_nonneg_left hD hn1.le
-    _ > ((n : ℝ) - 1) * Real.log 2 := hkey
+  exact lt_of_lt_of_le hkey (mul_le_mul_of_nonneg_left hD hn1.le)
 
 end OMA.X2012
 
