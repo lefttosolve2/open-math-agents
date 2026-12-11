@@ -1,0 +1,20 @@
+{
+  "id": "mse-5149864-product-overlap",
+  "title": "The sharp product overlap of two capped four-point distributions",
+  "statement": "Let $n\\ge1$ and $1/3\\lt r\\lt1/2$. Among probability vectors $p,q$ on four points with all coordinates at most $r$, is the smallest value of $\\sum_{i_1,\\ldots,i_n}\\min(\\prod_{j=1}^n p_{i_j},\\prod_{j=1}^n q_{i_j})$ equal to $\\sum_{k=0}^n\\binom nk\\min((1-2r)^kr^{n-k},r^k(1-2r)^{n-k})$? Determine all equality cases.",
+  "why_open": "The cited original revisions ask for the exact constant and the equality cases. The archived discussion suggests a vertex-optimization approach and leaves the exact characterization open. A later revision of the post poses a different question.",
+  "references": [
+    "https://math.stackexchange.com/revisions/EBC6D587-CA85-4216-92E5-D50211DEAC5D/view-source",
+    "https://math.stackexchange.com/revisions/10F4A277-C0FF-42CC-8640-7DBBFB277C3E/view-source",
+    "https://math.stackexchange.com/posts/5149864/revisions"
+  ],
+  "fields": [
+    "Probability",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Dang Dang"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
