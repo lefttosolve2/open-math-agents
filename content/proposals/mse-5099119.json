@@ -1,0 +1,13 @@
+{
+  "id": "mse-5099119",
+  "title": "Uniqueness of the power-of-two solution for Fermat moduli",
+  "statement": "For nonnegative integers $k$ and $x$ with $x<2^{2^k}+1$, does $2^x\\equiv x\\pmod{2^{2^k}+1}$ hold if and only if $(k,x)=(1,3)$?",
+  "why_open": "The original post and its clarification ask for the complete classification over the least nonnegative residues. The discussion points out the short period of powers of two and states the expected outcome, with no proof in the thread.",
+  "references": [
+    "https://math.stackexchange.com/questions/5099119/please-find-the-counter-example-of-the-problem-related-to-22n-1"
+  ],
+  "fields": ["Number Theory"],
+  "authors": ["Jayendra Jha"],
+  "proposer": "JJYYY-JJY",
+  "year": 2025
+}
