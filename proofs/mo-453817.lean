@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_453817
 import Mathlib
+open OMA.S_mo_453817
 
 open scoped InnerProductSpace
 open Filter Topology
@@ -123,35 +124,35 @@ end OMA.Aux453817
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_453817.main) := by
   intro h
   have hPS := (h OMA.Aux453817.H).2.1
-  have hU : @Tendsto ℕ (OMA.S_mo_453817.U OMA.Aux453817.H) (fun m => OMA.Aux453817.W ⟨m⟩) atTop
-      (@nhds _ (OMA.S_mo_453817.strong OMA.Aux453817.H) 1) := by
+  have hU : @Tendsto ℕ (U OMA.Aux453817.H) (fun m => OMA.Aux453817.W ⟨m⟩) atTop
+      (@nhds _ (strong OMA.Aux453817.H) 1) := by
     rw [nhds_induced, tendsto_comap_iff, PointwiseConvergenceCLM.tendsto_iff_forall_tendsto]
     intro x
     convert OMA.Aux453817.W_tendsto x using 2
     all_goals rfl
-  have hq : @Tendsto ℕ (OMA.S_mo_453817.PU OMA.Aux453817.H)
-      (fun m => OMA.S_mo_453817.project OMA.Aux453817.H (OMA.Aux453817.W ⟨m⟩)) atTop
-      (@nhds _ (OMA.S_mo_453817.quotientStrong OMA.Aux453817.H)
-        (OMA.S_mo_453817.project OMA.Aux453817.H 1)) := by
-    letI : TopologicalSpace (OMA.S_mo_453817.U OMA.Aux453817.H) :=
-      OMA.S_mo_453817.strong OMA.Aux453817.H
-    letI : TopologicalSpace (OMA.S_mo_453817.PU OMA.Aux453817.H) :=
-      OMA.S_mo_453817.quotientStrong OMA.Aux453817.H
+  have hq : @Tendsto ℕ (PU OMA.Aux453817.H)
+      (fun m => project OMA.Aux453817.H (OMA.Aux453817.W ⟨m⟩)) atTop
+      (@nhds _ (quotientStrong OMA.Aux453817.H)
+        (project OMA.Aux453817.H 1)) := by
+    letI : TopologicalSpace (U OMA.Aux453817.H) :=
+      strong OMA.Aux453817.H
+    letI : TopologicalSpace (PU OMA.Aux453817.H) :=
+      quotientStrong OMA.Aux453817.H
     exact (continuous_coinduced_rng.tendsto 1).comp hU
   rw [← hPS] at hq
-  have ha : Tendsto (fun m => (OMA.S_mo_453817.project OMA.Aux453817.H
+  have ha : Tendsto (fun m => (project OMA.Aux453817.H
       (OMA.Aux453817.W ⟨m⟩)).val OMA.Aux453817.a) atTop
-      (𝓝 ((OMA.S_mo_453817.project OMA.Aux453817.H 1).val OMA.Aux453817.a)) := by
+      (𝓝 ((project OMA.Aux453817.H 1).val OMA.Aux453817.a)) := by
     simp only [nhds_iInf, nhds_induced, tendsto_iInf,
       tendsto_comap_iff] at hq
     exact hq OMA.Aux453817.a
-  have h1 : (OMA.S_mo_453817.project OMA.Aux453817.H 1).val OMA.Aux453817.a =
+  have h1 : (project OMA.Aux453817.H 1).val OMA.Aux453817.a =
       OMA.Aux453817.a := by
-    simp [OMA.S_mo_453817.project, OMA.S_mo_453817.conjugation]
+    simp [project, conjugation]
   rw [h1] at ha
   obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp ha 1 one_pos
   have hd := hN N le_rfl
-  simp only [OMA.S_mo_453817.project, OMA.S_mo_453817.conjugation,
+  simp only [project, conjugation,
     Unitary.conjStarAlgAut_apply, dist_eq_norm] at hd
   have hk := OMA.Aux453817.key ⟨N⟩
   rw [Unitary.coe_star] at hk

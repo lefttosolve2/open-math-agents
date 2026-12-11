@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a077866
 import Mathlib
+open OMA.S_oeis_a077866
 
 namespace OMA.Helpers
 
@@ -34,8 +35,8 @@ theorem key {x y : ℕ} {T S : Finset ℕ} (hxy : x < y) (hT : T ⊆ Ioo y (x + 
       simp only [mem_Ioo] at this
       omega
 
-theorem b_eq_card (n : ℕ) : OMA.S_oeis_a077866.b n = (G n).card := by
-  unfold OMA.S_oeis_a077866.b
+theorem b_eq_card (n : ℕ) : b n = (G n).card := by
+  unfold b
   congr 1
   ext S
   simp only [mem_filter, mem_powerset, G, mem_biUnion, mem_image, mem_Icc, mem_Ioc]
@@ -160,7 +161,7 @@ theorem card_G (n : ℕ) :
 /-- Explicit sum: `c n = ∑_{j} 2^j (n + 1 - 2 j)`. -/
 def c (n : ℕ) : ℕ := ∑ j ∈ range (n + 3), 2 ^ j * (n + 1 - 2 * j)
 
-theorem b_eq_c (n : ℕ) : OMA.S_oeis_a077866.b (n + 3) = c n := by
+theorem b_eq_c (n : ℕ) : b (n + 3) = c n := by
   rw [b_eq_card, card_G]
   simp only [sum_const, Nat.card_Ioc, smul_eq_mul]
   have e : Icc 1 (n + 3) = Ico 1 (n + 3 + 1) := by
@@ -189,21 +190,21 @@ theorem c_rec (n : ℕ) : c (n + 2) = 2 * c n + (n + 3) := by
   ring
 
 theorem a_rec (n : ℕ) :
-    OMA.S_oeis_a077866.a (n + 2) = 2 * OMA.S_oeis_a077866.a n + (n + 3) ∧
-    OMA.S_oeis_a077866.a (n + 3) = 2 * OMA.S_oeis_a077866.a (n + 1) + (n + 4) := by
+    a (n + 2) = 2 * a n + (n + 3) ∧
+    a (n + 3) = 2 * a (n + 1) + (n + 4) := by
   induction n with
   | zero => exact ⟨rfl, rfl⟩
   | succ k ih =>
     refine ⟨by push_cast; linarith [ih.2], ?_⟩
-    have e : OMA.S_oeis_a077866.a (k + 4) = 2 * OMA.S_oeis_a077866.a (k + 3) +
-        OMA.S_oeis_a077866.a (k + 2) - 4 * OMA.S_oeis_a077866.a (k + 1) +
-        2 * OMA.S_oeis_a077866.a k := rfl
+    have e : a (k + 4) = 2 * a (k + 3) +
+        a (k + 2) - 4 * a (k + 1) +
+        2 * a k := rfl
     rw [show k + 1 + 3 = k + 4 by omega, e]
     push_cast
     linarith [ih.1, ih.2]
 
-theorem c_eq_a (n : ℕ) : ((c n : ℕ) : ℤ) = OMA.S_oeis_a077866.a n ∧
-    ((c (n + 1) : ℕ) : ℤ) = OMA.S_oeis_a077866.a (n + 1) := by
+theorem c_eq_a (n : ℕ) : ((c n : ℕ) : ℤ) = a n ∧
+    ((c (n + 1) : ℕ) : ℤ) = a (n + 1) := by
   induction n with
   | zero => exact ⟨by decide, by decide⟩
   | succ k ih =>

@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a186864
 import Mathlib
+open OMA.S_oeis_a186864
 
 namespace OMA.S_oeis_a186864
 
@@ -176,29 +177,29 @@ end OMA.S_oeis_a186864
 
 open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a186864.main := by
-  have p4 : ((OMA.S_oeis_a186864.a 4 : ℕ) : ℤ) = 6712 := by
-    rw [OMA.S_oeis_a186864.a_poly 4 (by omega)]; norm_num
-  have p5 : ((OMA.S_oeis_a186864.a 5 : ℕ) : ℤ) = 17280 := by
-    rw [OMA.S_oeis_a186864.a_poly 5 (by omega)]; norm_num
-  have p6 : ((OMA.S_oeis_a186864.a 6 : ℕ) : ℤ) = 32520 := by
-    rw [OMA.S_oeis_a186864.a_poly 6 (by omega)]; norm_num
-  have a3 := OMA.S_oeis_a186864.a_three
-  refine ⟨fun n hn => OMA.S_oeis_a186864.a_poly n hn, ?_, ?_⟩
+  have p4 : ((a 4 : ℕ) : ℤ) = 6712 := by
+    rw [a_poly 4 (by omega)]; norm_num
+  have p5 : ((a 5 : ℕ) : ℤ) = 17280 := by
+    rw [a_poly 5 (by omega)]; norm_num
+  have p6 : ((a 6 : ℕ) : ℤ) = 32520 := by
+    rw [a_poly 6 (by omega)]; norm_num
+  have a3 := a_three
+  refine ⟨fun n hn => a_poly n hn, ?_, ?_⟩
   · intro n hn
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
-    simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg, OMA.S_oeis_a186864.a_poly]
+    simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg, a_poly]
     push_cast
     ring
   · ext n
-    show coeff n (mk (fun n => ((OMA.S_oeis_a186864.a n : ℕ) : ℤ)) * (1 - PowerSeries.X) ^ 3) = coeff n (8 * PowerSeries.X ^ 3 * (151 + 386 * PowerSeries.X + 96 * PowerSeries.X ^ 2 - 49 * PowerSeries.X ^ 3))
-    rw [OMA.S_oeis_a186864.gf3, OMA.S_oeis_a186864.rhs_coeff]
+    show coeff n (mk (fun n => ((a n : ℕ) : ℤ)) * (1 - PowerSeries.X) ^ 3) = coeff n (8 * PowerSeries.X ^ 3 * (151 + 386 * PowerSeries.X + 96 * PowerSeries.X ^ 2 - 49 * PowerSeries.X ^ 3))
+    rw [gf3, rhs_coeff]
     rcases Nat.lt_or_ge n 7 with h | h
-    · have z0 := OMA.S_oeis_a186864.a_le_two 0 (by omega)
-      have z1 := OMA.S_oeis_a186864.a_le_two 1 (by omega)
-      have z2 := OMA.S_oeis_a186864.a_le_two 2 (by omega)
-      have a3' : ((OMA.S_oeis_a186864.a 3 : ℕ) : ℤ) = 1208 := by rw [a3]; rfl
+    · have z0 := a_le_two 0 (by omega)
+      have z1 := a_le_two 1 (by omega)
+      have z2 := a_le_two 2 (by omega)
+      have a3' : ((a 3 : ℕ) : ℤ) = 1208 := by rw [a3]; rfl
       interval_cases n <;> simp only [z0, z1, z2, a3', p4, p5, p6] <;> norm_num
     · obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
-      simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg, OMA.S_oeis_a186864.a_poly]
+      simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg, a_poly]
       push_cast
       ring
