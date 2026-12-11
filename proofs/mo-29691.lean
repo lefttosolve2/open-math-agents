@@ -25,10 +25,8 @@ theorem key (A : Set ℝ) (hA : MeasurableSet A) (hs : A ⊆ Set.Icc (0 : ℝ) 1
     ext ⟨x, y⟩
     simp only [hatA, Set.mem_ofPred_eq, Set.mem_prod, Set.mem_sdiff]
     constructor
-    · rintro ⟨_, h2, h3, h4⟩
-      exact ⟨h3, h2, h4⟩
-    · rintro ⟨h3, h2, h4⟩
-      exact ⟨hs h3, h2, h3, h4⟩
+    · grind
+    · grind
   have hdiff : volume (Set.Icc (0 : ℝ) 1 \ A) = 1 - volume A := by
     rw [measure_sdiff hs hA.nullMeasurableSet hfin, hI]
   refine ⟨?_, hr0, hr1⟩
@@ -40,9 +38,7 @@ end OMA.Q29691
 
 open MeasureTheory in
 theorem OMA.solution : type_of% @OMA.S_mo_29691.main := by
-  have hq : (1 / 4 : ENNReal) = ENNReal.ofReal (1 / 4) := by
-    rw [ENNReal.ofReal_div_of_pos (by norm_num)]
-    simp
+  have hq : (1 / 4 : ENNReal) = ENNReal.ofReal (1 / 4) := by simp
   rw [hq]
   unfold OMA.S_mo_29691.lambda1
   apply le_antisymm
@@ -57,8 +53,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_29691.main := by
     refine le_iSup_of_le (Set.Icc (0 : ℝ) (1 / 2)) (le_iSup_of_le hA (le_iSup_of_le hs ?_))
     obtain ⟨h1, _, _⟩ := OMA.Q29691.key _ hA hs
     rw [h1]
-    have hv : (volume (Set.Icc (0 : ℝ) (1 / 2))).toReal = 1 / 2 := by
-      rw [Real.volume_Icc, ENNReal.toReal_ofReal (by norm_num)]
-      norm_num
+    have hv : (volume (Set.Icc (0 : ℝ) (1 / 2))).toReal = 1 / 2 := by simp
     rw [hv]
     norm_num
