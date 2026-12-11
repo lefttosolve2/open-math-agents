@@ -1,0 +1,18 @@
+{
+  "id": "oeis-a280523-weighted-compositions",
+  "title": "George Beck's weighted Fibonacci composition conjecture for A280523",
+  "statement": "Set $C_1=\\{(1)\\}$ and $C_2=\\{(2)\\}$. For $k\\ge3$, form $C_k$ by appending $1$ to all compositions in $C_{k-1}$ and appending $2$ to all compositions in $C_{k-2}$. Let $s(k)$ be the sum over $C_k$ of $2$ raised to the number of parts equal to $1$. Does $F_{2n+1}-n=s(2n+4)-s(2n+3)$ hold for every $n\\ge1$, with $F_0=0$ and $F_1=1$?",
+  "why_open": "George Beck's 2020 comment in A280523 conjectures this weighted identity. The same entry and Nathan Fox's note establish the formula for A280523, which supplies the left-hand side.",
+  "references": [
+    "https://oeis.org/A280523",
+    "https://oeis.org/A280523/a280523.pdf"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "George Beck"
+  ],
+  "year": 2020,
+  "proposer": "JJYYY-JJY"
+}
