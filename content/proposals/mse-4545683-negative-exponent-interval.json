@@ -1,0 +1,17 @@
+{
+  "id": "mse-4545683-negative-exponent-interval",
+  "title": "A single negative interval for a difference of power sums",
+  "statement": "For integers $m\\ge 2$ and $\\theta\\ge 1$ and real $a\\ge 0$, let $\\Phi(m,\\theta,a)=\\sum_{j=1}^{\\theta}\\left(\\frac{m-1}{(j+(m-1)\\theta)^a}-\\frac{m+1}{(j+m\\theta)^a}\\right)$ and $\\Delta(m,\\theta,a)=\\Phi(m,\\theta,a)-\\Phi(m,\\theta+1,a)$. Does every pair $(m,\\theta)$ admit real endpoints $1\\lt \\ell\\lt r$ such that $\\Delta(m,\\theta,a)\\lt 0$ holds exactly for $a\\in(\\ell,r)$?",
+  "why_open": "The author conjectures this sign pattern for all m and theta. The discussion clarifies a coefficient and gives partial observations.",
+  "references": [
+    "https://math.stackexchange.com/questions/4545683/my-conjecture-deltam-theta-a0-text-if-and-only-if-a-in-underlinea"
+  ],
+  "fields": [
+    "Analysis"
+  ],
+  "authors": [
+    "MathGuy"
+  ],
+  "year": 2022,
+  "proposer": "JJYYY-JJY"
+}
