@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_314833
-import Mathlib
 open OMA.S_mo_314833 MvPolynomial
 
 theorem OMA.solution : type_of% @OMA.S_mo_314833.main := by
@@ -9,14 +8,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_314833.main := by
   · intro B _ _ v
     constructor
     · intro hv
-      have hi : I ≤ RingHom.ker (aeval v : R k →ₐ[k] B) := Ideal.span_le.2 hv
-      let φ := Ideal.Quotient.liftₐ I (aeval v) (fun a ha => hi ha)
+      have hi : I ≤ RingHom.ker (aeval v) := Ideal.span_le.2 hv
+      let φ := Ideal.Quotient.liftₐ I (aeval v) hi
       refine ⟨φ, fun j => aeval_X v j, fun ψ hψ => ?_⟩
       apply Ideal.Quotient.algHom_ext
-      exact MvPolynomial.algHom_ext fun j => (hψ j).trans (aeval_X v j).symm
+      exact algHom_ext fun j => (hψ j).trans (aeval_X v j).symm
     · rintro ⟨φ, hφ, _⟩ h hh
       have he : φ.comp (Ideal.Quotient.mkₐ k I) = aeval v :=
-        MvPolynomial.algHom_ext fun j => (hφ j).trans (aeval_X v j).symm
+        algHom_ext fun j => (hφ j).trans (aeval_X v j).symm
       rw [← he]
       exact (congrArg φ (Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span hh))).trans (map_zero φ)
   · refine ⟨RingHom.ker (restrictCharts I), ?_, ⟨RingHom.quotientKerEquivRange _⟩⟩
