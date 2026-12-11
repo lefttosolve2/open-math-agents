@@ -1,0 +1,17 @@
+{
+  "id": "mo-506867-mixed-mersenne-order",
+  "title": "The parity-dependent multiplicative order for a mixed Mersenne product",
+  "statement": "For an odd positive integer $N$, write $a((N-1)/2)$ for the least positive $q$ such that $N\\mid 2^q-1$. For every $n\\ge0$ and $m>0$, does $a((2^m-1)2^{nm}+2^{m-1}-1)=(3-(m\\bmod2))m(nm+1)$? Equivalently, is the order of $2$ modulo $(2^m-1)(2^{nm+1}+1)$ equal to this value?",
+  "why_open": "The MathOverflow post states two initial order formulas. Its public answer proves the first formula, involving a product of two Mersenne numbers with coprime exponents. The second formula is the conjecture proposed here and involves a sum-of-powers factor and a parity-dependent correction.",
+  "references": [
+    "https://mathoverflow.net/questions/506867/conjecture-on-a-multiplicative-order-a002326"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "user580209"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
