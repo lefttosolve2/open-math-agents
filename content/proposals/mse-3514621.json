@@ -1,0 +1,18 @@
+{
+  "id": "mse-3514621",
+  "title": "The twice-the-vertex-count bound for walks with decreasing Euclidean step lengths",
+  "statement": "Let $S$ be a set of $n$ distinct points of the Euclidean plane. Consider a walk on $S$ in which every step joins different points and each step is strictly shorter than the preceding step. Vertices may be revisited. Must the walk have at most $2n$ steps?",
+  "why_open": "The original discussion gives a construction with $2n-3$ steps and suggests perturbing a regular polygon with a center point. It gives neither a walk exceeding the claimed upper bound nor a proof that the bound holds.",
+  "references": [
+    "https://math.stackexchange.com/questions/3514621/longest-possible-walk-between-points-on-a-plane-such-that-the-distance-between-p"
+  ],
+  "fields": [
+    "Geometry",
+    "Graph Theory"
+  ],
+  "authors": [
+    "Kasper"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2020
+}
