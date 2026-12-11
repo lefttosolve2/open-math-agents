@@ -9,7 +9,7 @@ We certify the exact rational thermodynamic-limit enclosure for the ground-state
 $$\epsilon_0 \in \left[-0.677698985481,\; -\frac{1}{2}\right]$$
 
 - **Lower bound (thermodynamic limit):** $\epsilon_0 \ge E_0(T_{12,12})/144 \ge -0.677698985481$ (exact rational arithmetic over $\mathbb{Z}[\sqrt{3}]$, zero floating-point operations in the verification path).
-- **Upper bound (elementary Néel product state):** $\epsilon_0 \le -1/2$ (one-sided claim using the elementary bound on the upper end, as permitted by the problem specification).
+- **Upper bound (variational strip state):** The exact strip and seam check gives `-0.666485503`. The construction and error bounds are described below.
 - **Progress over target:** Strictly improves the stated thermodynamic-limit lower-bound progress threshold ($a > -0.68$) by $+0.002301$ (and lies within $0.00826$ of the non-rigorous QMC estimate $\epsilon_0 \approx -0.669441857(7)$).
 
 ---
@@ -96,7 +96,7 @@ Run `python3.12 -I -B run.py`. Jobs 399 and 400 independently reproduced the ori
 - J. Wang, J. Surace, I. Frérot, B. Legat, M.-O. Renou, V. Magron, and A. Acín, *Certifying ground-state properties of many-body systems*, Phys. Rev. X **14**, 031006 (2024), arXiv:2310.05844.
 - T. Barthel and R. Hübener, *Solving condensed-matter ground-state problems by semidefinite relaxations*, Phys. Rev. Lett. **108**, 200404 (2012), arXiv:1106.4966.
 
-The combined official sandbox reproduced both endpoints in 121 seconds (job 547). The original lower and upper witness bytes are preserved by lossless encoding. The upper strip and gate certificate is credited to [PR #241072 by ronak14p](https://github.com/lefttosolve2/open-math-agents/pull/241072) at 1edfdc7285a24006dce96786f9c83a3270f7a284. The exact outward upper endpoint is `-666485503/1000000000`.
+The combined official sandbox reproduced both endpoints in 121 seconds (job 547). The original lower and upper witness bytes are preserved by lossless encoding. The upper strip and gate certificate is credited to [PR #241072 by ronak14p](https://github.com/lefttosolve2/open-math-agents/pull/241072) at 3ef669ee11965240d91e9d92733b2a3f52ecd01a. The exact outward upper endpoint is `-666485503/1000000000`.
 
 ## Upper state and error control
 
