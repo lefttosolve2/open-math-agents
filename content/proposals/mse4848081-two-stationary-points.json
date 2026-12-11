@@ -1,0 +1,18 @@
+{
+  "id": "mse4848081-two-stationary-points",
+  "title": "Two interior stationary points for the square-root objective",
+  "statement": "Set $C=840/2197$. The objective\n$$\nF(a,b)=Ca+b\\sqrt{1-a}+\\sqrt{1-b}\n$$\non $[0,1]^2$ has two distinct interior stationary points,\n$(87/256,105/169)$ and $(27/196,120/169)$.\nThis is a counterexample to the conjecture of a unique critical point for the original objective.",
+  "why_open": "The source conjectures uniqueness of the critical point and gives no answer. The author's later question studies a recurrence relevant to sublinear growth. Equating the two-variable stationarity equations yields an exact rational counterexample to uniqueness.",
+  "references": [
+    "https://math.stackexchange.com/questions/4848081"
+  ],
+  "fields": [
+    "Analysis",
+    "Real Functions"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "dawo"
+  ],
+  "year": 2024
+}
