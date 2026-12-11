@@ -1,0 +1,11 @@
+{
+  "id": "mse4619639-sine-lobe-integrals",
+  "title": "Strict growth of consecutive sine-lobe integrals for an increasing curved phase",
+  "statement": "Let $f:\\mathbb R\\to\\mathbb R$ be strictly increasing, continuous, and convex (the post says concave-up). Suppose $f(a_n)=n\\pi$ for all $n\\ge0$, using zero-based indexing. The conjecture is that the integrals $\\int_{a_n}^{a_{n+1}}|\\sin(f(x))|\\,dx$ strictly increase with $n$. The same strict claim is considered with concavity in place of convexity, as suggested by the decreasing derivative in the post.",
+  "why_open": "The author explicitly asks whether the strict inequality holds without differentiability. The original public thread has no posted solution or comments.",
+  "references": ["https://math.stackexchange.com/questions/4619639"],
+  "fields": ["Analysis"],
+  "authors": ["Vue"],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
