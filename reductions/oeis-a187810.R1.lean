@@ -1,0 +1,4300 @@
+import OMAStatements.S_oeis_a187810
+
+/-!
+Each first count-three gap at a scale from 5 through 55 is certified by its
+three prime witnesses and a complete check between the scaled endpoints.
+Earlier intervals are discarded by at most two possible primes or at least
+four verified primes. The exact indexing starts at the prime 2.
+-/
+
+namespace OMA.R_oeis_a187810_R1
+open OMA.S_oeis_a187810 (pr cnt a)
+
+private def blocker : ℕ := 349146993849472677016987554420149237452050393422779748910912646336045602258312706888564244993551583793186191882502982965482817667948134171392939213732399181162752896329117249357055153285114664006559601649560285791485980648185099900320649299161371200510978968519359173253265604632081099845407960876005857906246892570604682655868661364353130768890011979252894014613485060580829508882991798872324160000
+private abbrev cap : ℕ := 920 ^ 2
+
+private def smallBlocker : ℕ := 1749342047920660916901891145781670987072592322134428432000
+
+private theorem smallBlocker_dvd (d : ℕ) (hl : 1 ≤ d) (hu : d ≤ 133) :
+    d ∣ smallBlocker := by
+  have h : ∀ j : Fin 133, j.val + 1 ∣ smallBlocker := by decide +kernel
+  simpa only [show d - 1 + 1 = d by omega] using h ⟨d - 1, by omega⟩
+
+private theorem smallBlocker_dvd_factorial : smallBlocker ∣ Nat.factorial 133 := by decide +kernel
+
+set_option maxRecDepth 12000 in
+private theorem blocker_dvd (d : ℕ) (hl : 1 ≤ d) (hu : d ≤ 919) : d ∣ blocker := by
+  have h : ∀ j : Fin 919, j.val + 1 ∣ blocker := by decide +kernel
+  simpa only [show d - 1 + 1 = d by omega] using h ⟨d - 1, by omega⟩
+
+private theorem blocker_dvd_factorial : blocker ∣ Nat.factorial 919 := by decide +kernel
+
+private theorem gcd_prime {n b B : ℕ} (hl : 1 < n) (hu : n < (b + 1) ^ 2)
+    (hblock : ∀ d, 1 ≤ d → d ≤ b → d ∣ B) (hg : n.gcd B = 1) : n.Prime := by
+  by_contra hp
+  have hfac := Nat.minFac_sq_le_self (by omega : 0 < n) hp
+  have hlo := (Nat.minFac_prime (by omega : n ≠ 1)).two_le
+  have hhi : n.minFac ≤ b := by
+    by_contra! hbad
+    have hs := Nat.pow_le_pow_left (show b + 1 ≤ n.minFac by omega) 2
+    exact (not_lt_of_ge (hs.trans hfac)) hu
+  have hd := Nat.dvd_gcd (Nat.minFac_dvd n) (hblock n.minFac (by omega) hhi)
+  rw [hg] at hd
+  have := Nat.dvd_one.mp hd
+  omega
+
+private def primeTest (n : ℕ) : Bool :=
+  if n ≤ 133 then decide n.Prime
+  else if n < 134 ^ 2 then decide (n.gcd smallBlocker = 1)
+  else decide (n < cap ∧ n.gcd blocker = 1)
+
+private theorem primeTest_sound {n : ℕ} (h : primeTest n = true) : n.Prime := by
+  unfold primeTest at h
+  split at h
+  · exact of_decide_eq_true h
+  · rename_i hn
+    split at h
+    · rename_i hb
+      exact gcd_prime (by omega) hb smallBlocker_dvd (of_decide_eq_true h)
+    · obtain ⟨hb, hg⟩ : n < cap ∧ n.gcd blocker = 1 := of_decide_eq_true h
+      exact gcd_prime (by omega) hb blocker_dvd hg
+
+private theorem primeTest_complete {n : ℕ} (hb : n < cap) (hp : n.Prime) : primeTest n = true := by
+  unfold primeTest
+  split
+  · exact decide_eq_true hp
+  · rename_i hn
+    split
+    · have hc := (hp.coprime_factorial_of_lt (by omega : 133 < n)).coprime_dvd_right
+          smallBlocker_dvd_factorial
+      exact decide_eq_true hc
+    · rename_i hsmall
+      have hc := (hp.coprime_factorial_of_lt (by omega : 919 < n)).coprime_dvd_right
+          blocker_dvd_factorial
+      exact decide_eq_true ⟨hb, hc⟩
+
+private def span (l len : ℕ) (allowed : List ℕ) : Bool :=
+  (List.range len).all fun i => decide (l + i ∈ allowed) || !primeTest (l + i)
+
+private theorem span_sound {l len p : ℕ} {ws : List ℕ} (h : span l len ws = true)
+    (hl : l ≤ p) (hu : p < l + len) (hb : p < cap) (hp : p.Prime) : p ∈ ws := by
+  have hh := List.all_eq_true.mp h (p - l) (List.mem_range.mpr (by omega))
+  simpa only [show l + (p - l) = p by omega, primeTest_complete hb hp,
+    Bool.not_true, Bool.or_false, decide_eq_true_eq] using hh
+
+private theorem pr_prime (m : ℕ) : (pr m).Prime :=
+  Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime m
+
+private theorem pr_mono : StrictMono pr := Nat.nth_strictMono Nat.infinite_setOfPred_prime
+
+private def checkNext (q r : ℕ) : Bool :=
+  decide (q < r ∧ r < cap) && (primeTest r && span (q + 1) (r - (q + 1)) [])
+
+private theorem next_sound {m q r : ℕ} (hq : pr m = q) (h : checkNext q r = true) :
+    pr (m + 1) = r := by
+  obtain ⟨hb, ht⟩ := Bool.and_eq_true_iff.mp h
+  obtain ⟨hr, hs⟩ := Bool.and_eq_true_iff.mp ht
+  obtain ⟨hqr, hcap⟩ : q < r ∧ r < cap := of_decide_eq_true hb
+  obtain ⟨j, _, hj⟩ := Nat.exists_lt_card_nth_eq (primeTest_sound hr)
+  change pr j = r at hj
+  have hmj : m < j := pr_mono.lt_iff_lt.mp (by omega)
+  have hu : pr (m + 1) ≤ r := hj ▸ pr_mono.monotone (by omega : m + 1 ≤ j)
+  have hl : q < pr (m + 1) := hq ▸ pr_mono (Nat.lt_succ_self m)
+  by_contra! he
+  have hlt : pr (m + 1) < r := lt_of_le_of_ne hu he
+  have hz := span_sound hs (by omega : q + 1 ≤ pr (m + 1)) (by omega)
+    (hlt.trans hcap) (pr_prime (m + 1))
+  simp at hz
+
+private def primesIn (l u : ℕ) : Finset ℕ := (Finset.Ioo l u).filter Nat.Prime
+
+private theorem mem_primesIn {l u p : ℕ} : p ∈ primesIn l u ↔ l < p ∧ p < u ∧ p.Prime := by
+  simp only [primesIn, Finset.mem_filter, Finset.mem_Ioo, and_assoc]
+
+private theorem span_subset {l u : ℕ} {ws : List ℕ} (hb : u < cap)
+    (h : span (l + 1) (u - (l + 1)) ws = true) : primesIn l u ⊆ ws.toFinset := by
+  intro p hp
+  obtain ⟨hl, hu, hp'⟩ := mem_primesIn.mp hp
+  exact List.mem_toFinset.mpr (span_sound h (by omega : l + 1 ≤ p) (by omega) (hu.trans hb) hp')
+
+private def checkWitness (l u p : ℕ) : Bool := decide (l < p ∧ p < u) && primeTest p
+
+private theorem witness_subset {l u : ℕ} {ws : List ℕ}
+    (h : ws.all (checkWitness l u) = true) : ws.toFinset ⊆ primesIn l u := by
+  intro p hp
+  obtain ⟨hb, hpr⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp h p (List.mem_toFinset.mp hp))
+  obtain ⟨hl, hu⟩ : l < p ∧ p < u := of_decide_eq_true hb
+  exact mem_primesIn.mpr ⟨hl, hu, primeTest_sound hpr⟩
+
+private def checkExcluded (n q r : ℕ) (ws : List ℕ) : Bool :=
+  if ws.length ≤ 2 then decide (n * r < cap) && span (n * q + 1) (n * r - (n * q + 1)) ws
+  else decide (4 ≤ ws.toFinset.card) && ws.all (checkWitness (n * q) (n * r))
+
+private theorem excluded_sound {n q r : ℕ} {ws : List ℕ} (h : checkExcluded n q r ws = true) :
+    (primesIn (n * q) (n * r)).card ≠ 3 := by
+  unfold checkExcluded at h
+  split at h
+  · rename_i hw
+    obtain ⟨hb, hs⟩ := Bool.and_eq_true_iff.mp h
+    have hle := Finset.card_le_card (span_subset (of_decide_eq_true hb) hs)
+    have hsize : ws.toFinset.card ≤ ws.length := List.toFinset_card_le ws
+    omega
+  · obtain ⟨hb, hp⟩ := Bool.and_eq_true_iff.mp h
+    have hsize : 4 ≤ ws.toFinset.card := of_decide_eq_true hb
+    have hle := Finset.card_le_card (witness_subset hp)
+    omega
+
+private def unpackOffsets : ℕ → ℕ → List ℕ
+  | 0, _ => []
+  | len + 1, packed => (packed % 256) :: unpackOffsets len (packed / 256)
+
+/-- The header gives the witness count and the prime gap. The other digits are witness offsets. -/
+private def decodeRow (n q code : ℕ) : ℕ × List ℕ :=
+  (q + code / 5 % 64, (unpackOffsets (code % 5) (code / 320)).map (fun x => n * q + x))
+
+private def checkPath (n : ℕ) : ℕ → List ℕ → ℕ → Bool
+  | q, [], e => decide (q = e)
+  | q, code :: rest, e =>
+      let (r, ws) := decodeRow n q code
+      checkNext q r && (checkExcluded n q r ws && checkPath n r rest e)
+
+private def Prefix (n q : ℕ) : Prop := ∃ m, pr m = q ∧ ∀ k < m, cnt n k ≠ 3
+
+private theorem prefix_start (n : ℕ) : Prefix n 2 :=
+  ⟨0, Nat.nth_prime_zero_eq_two, fun _ h => False.elim (Nat.not_lt_zero _ h)⟩
+
+private theorem path_sound {n q e : ℕ} {rows : List ℕ}
+    (hprev : Prefix n q) (h : checkPath n q rows e = true) : Prefix n e := by
+  induction rows generalizing q with
+  | nil =>
+    have he : q = e := of_decide_eq_true h
+    exact he ▸ hprev
+  | cons row rows ih =>
+    cases hrow : decodeRow n q row with
+    | mk r ws =>
+      have hchecked : (checkNext q r && (checkExcluded n q r ws && checkPath n r rows e)) = true := by
+        simpa only [checkPath, hrow] using h
+      obtain ⟨hn, ht⟩ := Bool.and_eq_true_iff.mp hchecked
+      obtain ⟨he, hs⟩ := Bool.and_eq_true_iff.mp ht
+      obtain ⟨m, hm, hprev⟩ := hprev
+      have hr := next_sound hm hn
+      apply ih (q := r) _ hs
+      refine ⟨m + 1, hr, ?_⟩
+      intro k hk
+      by_cases hlt : k < m
+      · exact hprev k hlt
+      · obtain rfl : k = m := by omega
+        simpa only [cnt, hm, hr, Nat.mul_comm q n, Nat.mul_comm r n, primesIn] using
+          excluded_sound he
+
+private def Good (q : ℕ) : Prop := q = 2 ∨ q.Prime ∧ (q + 2).Prime
+
+private def winner (n q r : ℕ) (ws : List ℕ) : Bool :=
+  checkNext q r && (decide (q = 2 ∨ r = q + 2) &&
+    (decide (n * r < cap ∧ ws.toFinset.card = 3) &&
+      (ws.all (checkWitness (n * q) (n * r)) && span (n * q + 1) (n * r - (n * q + 1)) ws)))
+
+private theorem winner_sound {n q r : ℕ} {ws : List ℕ} (hp : Prefix n q)
+    (h : winner n q r ws = true) : Good (a n) := by
+  obtain ⟨hn, ht⟩ := Bool.and_eq_true_iff.mp h
+  obtain ⟨hg, ht⟩ := Bool.and_eq_true_iff.mp ht
+  obtain ⟨hb, ht⟩ := Bool.and_eq_true_iff.mp ht
+  obtain ⟨hw, hs⟩ := Bool.and_eq_true_iff.mp ht
+  obtain ⟨hcap, hcount⟩ : n * r < cap ∧ ws.toFinset.card = 3 := of_decide_eq_true hb
+  obtain ⟨m, hm, hprev⟩ := hp
+  have hr := next_sound hm hn
+  have he := Finset.Subset.antisymm (span_subset hcap hs) (witness_subset hw)
+  have hc : cnt n m = 3 := by
+    change (primesIn (pr m * n) (pr (m + 1) * n)).card = 3
+    rw [hm, hr, Nat.mul_comm q n, Nat.mul_comm r n, he, hcount]
+  have hi : sInf {k : ℕ | cnt n k = 3} = m := by
+    refine le_antisymm (Nat.sInf_le hc) ?_
+    by_contra! hbad
+    have hs' : {k : ℕ | cnt n k = 3}.Nonempty := ⟨m, hc⟩
+    exact hprev _ hbad (Nat.sInf_mem hs')
+  have hfirst : a n = q := by unfold a; rw [hi, hm]
+  rw [hfirst]
+  rcases (of_decide_eq_true hg : q = 2 ∨ r = q + 2) with h | h
+  · exact Or.inl h
+  · exact Or.inr ⟨hm ▸ pr_prime m, h ▸ (hr ▸ pr_prime (m + 1))⟩
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path5_0 : checkPath 5 2 [
+    246087] 3 = true := by
+  decide +kernel
+
+private theorem cert5 : Good (a 5) := by
+  have h0 := prefix_start 5
+  have h1 := path_sound h0 path5_0
+  exact winner_sound (r := 5) (ws := [17, 19, 23]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path6_0 : checkPath 6 2 [
+    409927] 3 = true := by
+  decide +kernel
+
+private theorem cert6 : Good (a 6) := by
+  have h0 := prefix_start 6
+  have h1 := path_sound h0 path6_0
+  exact winner_sound (r := 5) (ws := [19, 23, 29]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path7_0 : checkPath 7 2 [
+    410567] 3 = true := by
+  decide +kernel
+
+private theorem cert7 : Good (a 7) := by
+  have h0 := prefix_start 7
+  have h1 := path_sound h0 path7_0
+  exact winner_sound (r := 5) (ws := [23, 29, 31]) h1 (by decide +kernel)
+
+private theorem cert8 : Good (a 8) := by
+  have h0 := prefix_start 8
+  exact winner_sound (r := 3) (ws := [17, 19, 23]) h0 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path9_0 : checkPath 9 2 [
+    409927, 75371971214, 86193603214, 86109717784, 53855191694, 118532181144] 17 = true := by
+  decide +kernel
+
+private theorem cert9 : Good (a 9) := by
+  have h0 := prefix_start 9
+  have h1 := path_sound h0 path9_0
+  exact winner_sound (r := 19) (ws := [157, 163, 167]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path10_0 : checkPath 10 2 [
+    738247, 70024479054, 91499480014, 69982208344, 1393612, 102194790744] 17 = true := by
+  decide +kernel
+
+private theorem cert10 : Good (a 10) := by
+  have h0 := prefix_start 10
+  have h1 := path_sound h0 path10_0
+  exact winner_sound (r := 19) (ws := [173, 179, 181]) h1 (by decide +kernel)
+
+private theorem cert11 : Good (a 11) := by
+  have h0 := prefix_start 11
+  exact winner_sound (r := 3) (ws := [23, 29, 31]) h0 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path12_0 : checkPath 12 2 [
+    575047, 59203010894, 70024479054, 102363055704, 102362564174, 91499315544] 17 = true := by
+  decide +kernel
+
+private theorem cert12 : Good (a 12) := by
+  have h0 := prefix_start 12
+  have h1 := path_sound h0 path12_0
+  exact winner_sound (r := 19) (ws := [211, 223, 227]) h1 (by decide +kernel)
+
+private theorem cert13 : Good (a 13) := by
+  have h0 := prefix_start 13
+  exact winner_sound (r := 3) (ws := [29, 31, 37]) h0 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path14_0 : checkPath 14 2 [
+    69982208329, 91499151694, 69982208334, 59244954584, 102278841294, 91583531864, 102278349134,
+    80761734104, 145480665954, 134533366734, 123795621474, 156175320024, 134617252814, 91583530584,
+    102320292194, 102320783714, 145228022094, 123669464034, 156007875544, 134617416654, 145312566114,
+    123837727704, 134616924514, 177818584044, 123795620824, 102321113934, 91499480664] 107 = true := by
+  decide +kernel
+
+private theorem cert14 : Good (a 14) := by
+  have h0 := prefix_start 14
+  have h1 := path_sound h0 path14_0
+  exact winner_sound (r := 109) (ws := [1499, 1511, 1523]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path15_0 : checkPath 15 2 [
+    70024479049, 86193603214, 118405858574, 118279701144, 86193603214, 150659728024, 86193603214,
+    150870919704, 75330028194, 118405858574, 140048958114, 86193603224, 139922309774, 86193603224,
+    150786376994, 139923128994] 59 = true := by
+  decide +kernel
+
+private theorem cert15 : Good (a 15) := by
+  have h0 := prefix_start 15
+  have h1 := path_sound h0 path15_0
+  exact winner_sound (r := 61) (ws := [887, 907, 911]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path16_0 : checkPath 16 2 [
+    80762062409, 102279005774, 113100145614, 134617416024, 91583038414, 113142580184, 112974317134,
+    69982536664, 113058367074, 145438720974, 134490932194, 80719954264, 113099817934, 166871450584,
+    113100146274, 80762062434, 145438229454, 113058038114, 134659691224] 71 = true := by
+  decide +kernel
+
+private theorem cert16 : Good (a 16) := by
+  have h0 := prefix_start 16
+  have h1 := path_sound h0 path16_0
+  exact winner_sound (r := 73) (ws := [1151, 1153, 1163]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path17_0 : checkPath 17 2 [
+    69982536649, 86109717134, 96973292814, 107752655384, 64634717454, 64592773784, 129311868174,
+    140090903064, 150702163874, 150660220814, 193904316834, 96931349144, 161523631374, 107626496664,
+    129311378594, 150702163874, 96973129614, 129143603874, 172303159064, 118447966094, 204767398434,
+    204642064024, 118490402594, 193904151724, 107752819224, 129185056014, 172344607384] 107 = true := by
+  decide +kernel
+
+private theorem cert17 : Good (a 17) := by
+  have h0 := prefix_start 17
+  have h1 := path_sound h0 path17_0
+  exact winner_sound (r := 109) (ws := [1823, 1831, 1847]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path18_0 : checkPath 18 2 [
+    59203010889, 91541259854, 91541588174, 70024315224, 156217917774, 123837400664, 59203010894,
+    91499316824, 102362564194, 188430664014, 102279005794, 134575147224, 102278512974, 199378128984,
+    91541588194, 156176306274, 156217426254, 134617089634, 123837728984, 70024315214, 252602533474,
+    59203010904, 199251805794, 91499316844, 166703186264] 101 = true := by
+  decide +kernel
+
+private theorem cert18 : Good (a 18) := by
+  have h0 := prefix_start 18
+  have h1 := path_sound h0 path18_0
+  exact winner_sound (r := 103) (ws := [1823, 1831, 1847]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path19_0 : checkPath 19 2 [
+    80719791049, 75371971214, 64592773774, 96972801304, 107752817294, 118447965464, 140090903054,
+    118490072984, 107626332834, 107752654734, 96889242914, 161565902744, 172429314574, 64634717464,
+    193820266914, 75414078114, 172428493454, 150786213154, 86109553944, 172303486734, 215505145634,
+    226116734104, 129268941474, 96805028524, 150828647704, 172428988174, 193904481304, 193904314254,
+    96973294744, 301319948234, 150827992344, 269318885794, 161439909774, 118490400694, 107626332814,
+    183124790434, 193862210594, 215253487384, 161439910434, 140007018274] 179 = true := by
+  decide +kernel
+
+private theorem cert19 : Good (a 19) := by
+  have h0 := prefix_start 19
+  have h1 := path_sound h0 path19_0
+  exact winner_sound (r := 181) (ws := [3407, 3413, 3433]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path20_0 : checkPath 20 2 [
+    69940265289, 70024479054, 48465428814, 123837729624, 69982536654, 91499480024, 102278842574,
+    113100145624, 102152520034, 113142417614, 145439215074, 113100309464, 48465428814, 123922105304,
+    145228349794, 145144136034, 113016095054, 91499480034, 220811352664, 69982536654, 145439215074,
+    145396941784, 177356719074, 112932209644, 210072619864, 177566599374, 123921449944, 113015767374,
+    220811353304, 113016260874, 91499480024, 199209533794, 145228513614, 113100311414, 210031499214,
+    156134360034, 220727467234, 253192359384, 113141924834, 48465428834, 145228022094, 123837727734,
+    145228022094, 156134360024] 197 = true := by
+  decide +kernel
+
+private theorem cert20 : Good (a 20) := by
+  have h0 := prefix_start 20
+  have h1 := path_sound h0 path20_0
+  exact winner_sound (r := 199) (ws := [3943, 3947, 3967]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path21_0 : checkPath 21 2 [
+    91499151689, 86109717774, 118279701134, 86109389464, 107584553614, 107584554264, 118447964814,
+    118531850904, 107710383394, 118321972494, 118321971874, 183208840344, 118532342414, 139922638104,
+    140048631074, 204347311394, 215546924174, 86109717154, 118532342424, 172218778254, 140007181474,
+    182746481944, 182872474914, 53855191724, 172345262744, 107710548494, 269361484824, 140049450254,
+    118531687704, 86109717834, 107710547224, 204557517474, 140006687374, 204725619254, 215548070414,
+    172219436194, 86109389474, 204726111384, 118531851554, 204557026594, 107584553614, 172261704374,
+    86109717134, 204557845784, 118532342414, 215547911104, 140007181504, 215546923544, 140049454094,
+    279634904344, 204557520034, 172218450574, 204557849654, 139796808354, 107710546594, 215462053154,
+    53855191694, 140006687394, 140048631064, 204558008974, 344523246774, 247885008074, 140048138904,
+    172261708814, 183082026264, 118447473354, 107710548514, 236896420534, 182999125134, 118531359384,
+    237021758754, 107584553644, 182956854434, 215463037474, 280224236824, 204557520034, 215210558124,
+    215421588504, 118321971884, 182956362294] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path21_1 : checkPath 21 419 [
+    118531687694, 140049451574] 431 = true := by
+  decide +kernel
+
+private theorem cert21 : Good (a 21) := by
+  have h0 := prefix_start 21
+  have h1 := path_sound h0 path21_0
+  have h2 := path_sound h1 path21_1
+  exact winner_sound (r := 433) (ws := [9059, 9067, 9091]) h2 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path22_0 : checkPath 22 2 [
+    91583366089, 69940429134, 145396941774, 102278841304, 145396779854, 145481156824, 123795621454,
+    80803512664, 188262564834, 80719791054, 145354342754, 80804006104, 145312400974, 134658703704,
+    145312892514, 145396778594, 112932045774, 210031826914, 80804006104, 113100146254, 69940265314,
+    113058202584, 220852799074, 188514718444, 102194791384, 156134363854, 80677683544, 145438884814,
+    134617252184, 285488174474, 134407046104, 145396778594, 145438230094, 134658868214, 188514884174,
+    112932208994, 69982536674, 166997936344, 145438884834, 220684702434] 179 = true := by
+  decide +kernel
+
+private theorem cert22 : Good (a 22) := by
+  have h0 := prefix_start 22
+  have h1 := path_sound h0 path22_0
+  exact winner_sound (r := 181) (ws := [3943, 3947, 3967]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path23_0 : checkPath 23 2 [
+    80803840329, 75371971214, 129311706894, 96888914584, 96973128974, 96931351064, 150702163854,
+    107626332824, 183124791074, 129185384334, 140007016354, 64592773784, 150827992334, 129269105304,
+    86151825314, 96889242914, 129185383694, 140091393954, 96889078424, 183167223054, 161482183074,
+    236853495704, 215253484834, 182998796204, 107626497944, 129227820174, 75414241944, 225822312334,
+    193946587544, 182998961354, 193946093464, 150827992994, 161440075534, 129269434294, 183167059854,
+    237022254754, 107626332834, 161482182424, 118364080034, 150828977314, 118448131214, 290920042934,
+    161649788174, 96889078424, 193904153614, 140007016384, 193778321984, 226284672664, 86151825294,
+    161355859864, 215463697314, 118321808654, 161608176054, 150702163874, 226074300194, 161566065954,
+    129185549454, 193904644514, 139964580504, 150702163854, 226284343094, 226326617034, 258580318744,
+    215463364494, 107668769304, 161440073674, 193904806434, 204179210934, 193904971534, 226159005464,
+    258581136674, 161397802924, 140006359714, 161482179234, 129269596824, 150786215074, 129311704364,
+    140006359704, 182914909484, 129143605174] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path23_1 : checkPath 23 419 [
+    215252666254, 204767070134, 150702656654, 269443238434, 193567621784, 290625127714, 86109553964,
+    258118943384, 150827992334, 96931021464, 258539360064, 226327104684, 269319376664, 150828648364,
+    107668768664, 150828649634, 193777831104] 521 = true := by
+  decide +kernel
+
+private theorem cert23 : Good (a 23) := by
+  have h0 := prefix_start 23
+  have h1 := path_sound h0 path23_0
+  have h2 := path_sound h1 path23_1
+  exact winner_sound (r := 523) (ws := [11987, 12007, 12011]) h2 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path24_0 : checkPath 24 2 [
+    102279005769, 91499315534, 102362892494, 123753842264, 91541259854, 134616596824, 123753840974,
+    59203010904, 102362891874, 166913394254, 134575311074, 220769081304, 156217919694, 102362562904,
+    188430991714, 91499316834, 91541588174, 123880163554, 70024315224, 156092417614, 166954844514,
+    188262237784, 59203010914, 91415265644, 102279005784, 188388560974, 263717273944, 220643249614,
+    166786908504, 102362562954, 166829506904, 199168415714, 134617255374, 134700976374, 166787073614,
+    188304345314, 156217753954, 91499316824, 102279005794, 134364938594, 231716864334, 156092089974,
+    199041763534, 91499316824, 166912737614, 91541588224, 188388561024, 253192037464, 167040041294,
+    123711571544, 296310466274, 69940429134, 156176304374, 123879835234, 188557313634, 134575146594,
+    188430504014, 253233157474, 134491260504, 199377802574, 188555837814, 199167428874, 263970570584,
+    134701469774, 134575146584, 220853620874, 263465780834, 123753349494, 220853125454, 231128023384,
+    296309974114, 134491261164, 156175977954, 252729183714, 199293421784, 156049983714, 69940429164,
+    123879671384, 134616761964, 123837890934] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path24_1 : checkPath 24 419 [
+    123753842254, 199378618614] 431 = true := by
+  decide +kernel
+
+private theorem cert24 : Good (a 24) := by
+  have h0 := prefix_start 24
+  have h1 := path_sound h0 path24_0
+  have h2 := path_sound h1 path24_1
+  exact winner_sound (r := 433) (ws := [10357, 10369, 10391]) h2 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path25_0 : checkPath 25 2 [
+    91499480009, 118405858574, 75414078094, 96972801304, 96805028494, 129311377304, 96931022734,
+    129185547544, 129227489954, 96931021454, 193988366114, 118448129304, 129143277454, 118490402584,
+    139964909474, 258581791394, 75414243214, 150828648354, 183041234584, 75414241934, 226242561954,
+    118490072344, 75414243234, 139965075244, 182998798104, 129227655054, 182914909464, 75414241934,
+    129185056024, 139964910154, 150660384664, 204684172834, 193946585614, 226242729014, 193567785614,
+    150786704674, 118489580834, 129227818264, 226242888354, 129143603874, 172176836494, 226242730934,
+    96931351054, 280140515224, 96889079694, 150828650304, 150785721664, 344605329304, 139965073934,
+    129227820824, 129227653794, 193945601934, 118490072374, 140090737314, 236770427554, 172302500514,
+    204766906894, 96972801314, 193988533144, 172177326734, 247675946294, 140090410954, 129185548184,
+    258580320654, 226074297624, 129101333194, 118490402594, 118489580854, 96930857614, 118448129944,
+    129143605154, 193946754604, 150828156834, 129227820834, 193736213784, 237022252834, 129227655724,
+    129185056024, 226241908524, 183125120694] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path25_1 : checkPath 25 419 [
+    140090737294, 226199307574] 431 = true := by
+  decide +kernel
+
+private theorem cert25 : Good (a 25) := by
+  have h0 := prefix_start 25
+  have h1 := path_sound h0 path25_0
+  have h2 := path_sound h1 path25_1
+  exact winner_sound (r := 433) (ws := [10781, 10789, 10799]) h2 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path26_0 : checkPath 26 2 [
+    80719954249, 102236569934, 102194790734, 91583531864, 145481156814, 113058368344, 102320619854,
+    145270457944, 80719626594, 102320620494, 91583038434, 113058203224, 145481155534, 188597782104,
+    80719954274, 242243748834, 134617418574, 123921944034, 188262237784, 134659359054, 177482712034,
+    156260027224, 264012186594, 177735686124, 145396943704, 177819240654, 80762062424, 102320785614,
+    123837563864, 134617416074, 113100310104, 231421296994, 166871944014, 123837563894, 177482548174,
+    113099817954, 156049984354, 113057874904, 166871615714, 113142582114, 134616925134, 145438888694,
+    112889938254, 177608213464, 264013012814, 188388394624, 177609200384, 123795620824, 199168246094,
+    307130622424, 166871616354, 177482548174, 112973988854, 145481155554, 113142089954, 166955828194,
+    134616761294, 306710367714, 91499480664, 134532546894, 317868199414, 166955992074, 188515208664,
+    80677683534, 177777462104, 166997934474, 123922105314, 242453468534, 145397106894, 285277967704,
+    134658868194, 80719954924, 317698295394, 220852968034, 156049490904, 274833001314, 199210522604,
+    113058368344, 145102193004, 156176303734] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path26_1 : checkPath 26 419 [
+    242494917454, 177734534134, 242370562254, 156134196194, 177777462104, 177818255714, 134532875244,
+    145396778584, 274330173774, 177398498264, 102320619904, 177693246444, 220853291864, 231548605164,
+    156259534424, 166955995874, 177692920064, 242243750094, 188514718494, 113100637794, 317364230774,
+    274581833954, 166829670754, 177735189454, 177651467874, 274413571574, 80719954274, 177693412194,
+    177734371534, 113100637154, 113058203234, 285278296664, 134659691214, 177524655104, 113058367094,
+    177735682254, 220727135704, 112932208994, 80719626594, 263760856014, 113099817984, 285403139544,
+    295805012194, 177819567084, 113058367094, 145480008684, 123837564534, 199168084204, 91583531874,
+    123921944034, 188388558424, 328645919084, 145312892514, 145312892504, 177734863084, 156260189144,
+    102320784394, 242033709814, 145481157504] 809 = true := by
+  decide +kernel
+
+private theorem cert26 : Good (a 26) := by
+  have h0 := prefix_start 26
+  have h1 := path_sound h0 path26_0
+  have h2 := path_sound h1 path26_1
+  exact winner_sound (r := 811) (ws := [21059, 21061, 21067]) h2 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path27_0 : checkPath 27 2 [
+    91541259849, 107710382734, 86193275534, 53855191704, 107710876814, 118447800984, 107542282894,
+    183124134424, 140049452194, 150870263054, 118532342434, 118532181144, 118447964814, 140006687384,
+    107668605474, 107710382754, 86193603854, 118532344994, 204473467544, 183208513934, 118447800994,
+    107584554264, 150869934754, 182956689964, 204599296664, 118405530254, 107710548504, 150744435214,
+    140007017624, 172387208394, 172387534104, 107584225954, 150744105614, 139923130934, 183125443854,
+    118448292514, 107668112034, 215211379224, 75372299554, 172218778274] 179 = true := by
+  decide +kernel
+
+private theorem cert27 : Good (a 27) := by
+  have h0 := prefix_start 27
+  have h1 := path_sound h0 path27_0
+  exact winner_sound (r := 181) (ws := [4861, 4871, 4877]) h1 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path28_0 : checkPath 28 2 [
+    80761734089, 102363055694, 123837729614, 145269965144, 123669464014, 102320784344, 123795784654,
+    166955502424, 91583366114, 91583531854, 102321113954, 134533366744, 123795293134, 134617254744,
+    241823007714, 80719791074, 91583530574, 134533366114, 134490603864, 80762062414, 199168084834,
+    145480171864, 123838057314, 253149597164, 134533366744, 123795621454, 134617252824, 123795293134,
+    166997445464, 123837236234, 134532546904, 123669464034, 145312894414, 145480995574, 242412176974,
+    80803512674, 145480499554, 177735189464, 242159371234, 242286187874, 209946790734, 166829509494,
+    242412504014, 80804004824, 80761734094, 274203361664, 242243588864, 134617252824, 91499152334,
+    210156833624, 156260681314, 145312566094, 177818751094, 220726480354, 123838057954, 285529622114,
+    91583366734, 102320292194, 199334543704, 80762062414, 134491096054, 145312892554, 145228022104,
+    156175812174, 231673942744, 285528641034, 134533368674, 145479680374, 123837236174, 166829673304,
+    209863394274, 145312893804, 199210520674, 102321113954, 145354834264, 156007876194, 253274443244,
+    177482219864, 156176141804, 199293915894] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path28_1 : checkPath 28 419 [
+    274793516494, 134617252214, 177775985614, 199336351714, 274582653784, 156049819234, 156049983084,
+    145480500184, 80762061774, 102320784344, 177735521664, 209988568684, 242496393304, 80762061804,
+    210157821784, 350205297634, 371513844864, 210072126414, 209905011614, 209905008994, 177483039734,
+    177650648674, 145438229474, 220937176654, 241991435234, 199336845814, 220474822114, 156260025314] 599 = true := by
+  decide +kernel
+
+private theorem cert28 : Good (a 28) := by
+  have h0 := prefix_start 28
+  have h1 := path_sound h0 path28_0
+  have h2 := path_sound h1 path28_1
+  exact winner_sound (r := 601) (ws := [16787, 16811, 16823]) h2 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path29_0 : checkPath 29 2 [
+    69982208329, 86193767054, 96888915214, 140091394584, 161649954574, 107626332824, 150660220814,
+    107752654744, 129185384354, 118490402574, 161481689634, 129269928344, 150828156174, 172428821144,
+    193651836194, 118448129954, 161523633294, 107752819234, 193903331224, 129311212814, 129269600034,
+    107752161944, 161397638434, 193861717164, 161566230424, 183125281934, 172303159064, 182914910094,
+    107542446744, 193904647114, 139965073944, 183041230114, 183167554574, 226032686774, 150702655374,
+    226116407074, 204641241634, 172302500504, 247675950754, 182997976354, 215504816014, 172429807414,
+    183167227534, 269361651864, 161650443534, 161481689664, 129143603904, 129143112344, 290667238414,
+    172219600664, 129310885154, 161649955854, 129101333174, 161649952034, 150827664674, 225948471074,
+    215337374734, 107752819234, 193820428184, 161524125454, 129143603894, 161565902154, 204642228504,
+    161566395534, 269108679064, 150660220874, 129269596834, 161439910454, 150659892494, 161482182424,
+    118447966114, 225948636204, 129269598754, 193904316834, 301403669144, 129101498274, 193904150444,
+    204767070104, 280181802284, 193819280054] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path29_1 : checkPath 29 419 [
+    247213098894, 172429312694, 150702327054, 172345593634, 172344936984, 280141006754, 150786543404,
+    237021267864, 226117226254, 193904644504, 258413038784, 118448131244, 193904810264, 225738261804,
+    258370603544, 215461889314, 118489909184, 161650282254, 172345591774, 258624237474, 140091232694,
+    215506134434, 182998468514, 280139863694, 236517458594, 161607682614, 96846972194, 182788589474,
+    96973293454, 204431524514, 290415249314, 161355859864, 150702656654, 140006524864, 75414241974] 641 = true := by
+  decide +kernel
+
+private theorem cert29 : Good (a 29) := by
+  have h0 := prefix_start 29
+  have h1 := path_sound h0 path29_0
+  have h2 := path_sound h1 path29_1
+  exact winner_sound (r := 643) (ws := [18593, 18617, 18637]) h2 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path30_0 : checkPath 30 2 [
+    70024479049, 91541588174, 91541258574, 102363054424, 102362562894, 156091926744, 199293423054,
+    123837399384, 156091924834, 91541588174, 123837728994, 220516600024, 156091597134, 70024479064,
+    123880165474, 102362892514, 102363056334, 199293747554, 102362562904, 70024479054, 166913724514,
+    70024479064, 263929122914, 91541258604, 231464061144, 166829344974, 252981827544, 220516436174,
+    199294730584, 231338230154, 199125650904, 198999818594, 123880161614, 253191702774, 199125650894,
+    199293916514, 123879837154, 220726808664, 155966095714, 220894578914, 156176305614, 70024479094,
+    102279006414, 123837727064, 231464063054, 220894416384, 156175976704, 102279004504, 123880165454,
+    199251476824, 123711570274, 199125977294, 123837892854, 102362892514, 166787565794, 199251807714,
+    123880164814, 220895565154, 231253524824, 166787563854, 199294242294, 167039553674, 167039552984,
+    102279006414, 123753513304, 156175810954, 199041597794, 167040041334, 231338399054, 167039551704,
+    123837728994, 156091924844, 264055444834, 285571074274, 220727136344, 155965768034, 156091926764,
+    156176306264, 102279006444, 166829345014] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path30_1 : checkPath 30 419 [
+    166829508814, 123837729014, 199252299214, 102363057634, 91541258584, 123879342434, 231464061164,
+    102279004504, 231463567694, 123837894104, 220600975744, 199293916524, 123880164824, 91499315564,
+    328480444504, 166787400034, 102362562944, 102363057614, 253234474654, 199126139234, 91499315574,
+    263845238754, 199293423074, 199252297934, 285319907554, 123837729014, 264053805154, 253106667874,
+    91499315534, 102363057634, 102278676834, 199125485784, 155966097614, 252813070464, 263970903414,
+    156091597134, 231464226264, 91541588194, 381577873634, 231506495694, 166913396224, 231716703704,
+    166913724514, 231506171244, 102363054454, 199294730604, 253232171254, 156092418284, 167039060194,
+    123753513314, 317237739864, 284899164524, 102279004514, 156049983704, 220769574124, 156049981784,
+    102279006474, 123880165494, 252728361344] 809 = true := by
+  decide +kernel
+
+private theorem cert30 : Good (a 30) := by
+  have h0 := prefix_start 30
+  have h1 := path_sound h0 path30_0
+  have h2 := path_sound h1 path30_1
+  exact winner_sound (r := 811) (ws := [24281, 24317, 24329]) h2 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path31_0 : checkPath 31 2 [
+    91499480649, 75372299534, 96889078414, 86151825304, 96889079694, 150702655384, 193904316814,
+    96889242904, 140007016354, 161481689614, 118447966114, 129185056024, 96889079694, 258539692824,
+    140090901154, 140091396514, 204683510414, 215211052194, 64634717464, 107626332814, 96846972194,
+    150828649624, 193694435234, 172429314604, 161397802264, 204768544654, 150828485784, 75414078094,
+    183124298904, 140090903114, 279802840984, 172429315874, 129143605134, 215379809974, 129269924494,
+    226326449314, 193735722274, 183125280664, 172219105954, 193904645794, 129269598734, 193904971574,
+    172176671374, 247549789464, 140090902414, 183167550784, 118364080064, 247718380824, 172218614414,
+    150786049304, 129269598114, 225989755534, 96973129654, 226241743394, 269361651874, 139965073954,
+    204642062734, 161650284194, 193735888024, 140006523534, 183166076854, 236770101834, 161523959064,
+    193693614734, 193904153624, 129101169354, 150576334754, 86151825334, 226158842254, 183124791064,
+    193903822754, 172429476524, 182998796194, 183167226914, 215463863064, 193904644514, 226283851564,
+    215505146904, 140006359724, 183040904374] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path31_1 : checkPath 31 419 [
+    107752820494, 280182951734, 204767561614, 215463696034, 129227326744, 161608504994, 236517786284,
+    215378331544, 172428821134, 258455802904, 226032026304, 161482179244, 183040247064, 204431361964,
+    226074952984, 193819937314, 129227491904, 226285660174, 96973129054, 312478929954, 161566394294,
+    269108682274, 161566069154, 226116572814, 193861715874, 129311704374, 140007015074, 236853825954,
+    258202833294, 258539358114, 441328114594, 183124133784, 193903824654, 161566398144, 193736215734,
+    258580485774, 161649788184, 236895438754, 236769937314, 257992622734, 226116408384, 183040740504,
+    161608503714, 107752818604, 355596865334, 140006524844, 183040905014, 290288927404, 161313424674,
+    150702654754, 279888203544, 129269106604, 161397804194, 344480647064, 96889078444, 215463859864,
+    161439910474, 129311706294, 301530645184, 204683512334, 150786213814, 96888914574, 258287209624,
+    161481196174, 226200290614, 172219107914, 247716906904, 322753660814, 215126836504, 258329151434,
+    279677011224, 301698422414, 290668060184, 226159333224, 344564860824, 258581966124, 150827992374,
+    204389583404, 290540752664, 161481360034] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path31_2 : checkPath 31 947 [
+    172429969314, 204642229834, 193987544984, 96889078434, 172345591714, 193778489004, 280056629154,
+    183167223104, 258582127384, 463350846114, 290708688654, 193610057654, 161481687694, 183123805474,
+    226074953014, 225864421134, 161650280374, 226032686734, 161440072994, 215210724574, 225990412184,
+    193903331214, 215336388504, 172345921314, 204515907234, 269318226604, 215253484834, 183167551394,
+    291003113074, 4111372, 150660220214, 161481853484, 215126837174, 226159007394, 269192400674,
+    193904316844, 247843229504, 215378822424, 387725891874, 290962485154, 290960511374, 150786541474,
+    247591732544, 150702163254, 268814094174, 236980803854, 161524124824, 258244773794, 161566232334,
+    225864584354, 183167223704, 161608175374, 215506134424, 139881022144, 237021268494, 323005156514,
+    129101170094, 161439253154, 140007015074, 139880695724, 161649954014, 183167556534, 226285326154,
+    96973129624, 161608175374, 441748865304, 366332977314, 129143605804, 193904479384, 172344443534,
+    215462874274, 183166731584, 312226451254, 258581964814, 290918238104, 236978668174, 150828977944,
+    236770432674, 161481360064, 193820430144] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path31_3 : checkPath 31 1523 [
+    301446597164, 247802439104, 193777665314, 290540258584, 236979818914, 225990085164, 226200129304,
+    301698917804, 226326611224, 236980636234, 161566397464, 193945272994, 193819936654, 258582122264,
+    236853991074, 226285328014, 193735888034, 322627667254, 161608173544, 280140846114, 215337536664,
+    193567621774, 258329480444, 183124789144, 172303647374, 215337370934, 204515902144, 161607189134,
+    215337535414, 290961820204, 215379317794, 193777665954, 150828647714, 161439747294, 215379317794,
+    323342177944, 237105152654, 280055975104, 215126837174, 204642224704, 107752818604, 118490073044,
+    139881022154, 150786705314, 215253484824, 226117062414, 247716414744, 107626332814, 387894156214,
+    225906362944, 193945601954, 172302500514, 290920048094, 322669281934, 258413365204, 204642060814,
+    215336882034, 366334445474, 172428986924, 161397802914, 323257968024, 226032681614, 118490074264,
+    204768053164, 323004172194, 193735886774, 193946587534, 161650279734, 365871760074, 129185056054,
+    323258621474, 172177329984] 2081 = true := by
+  decide +kernel
+
+private theorem cert31 : Good (a 31) := by
+  have h0 := prefix_start 31
+  have h1 := path_sound h0 path31_0
+  have h2 := path_sound h1 path31_1
+  have h3 := path_sound h2 path31_2
+  have h4 := path_sound h3 path31_3
+  exact winner_sound (r := 2083) (ws := [64513, 64553, 64567]) h4 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path32_0 : checkPath 32 2 [
+    80719954889, 59203010894, 102278677454, 80719791064, 113058038094, 91583038424, 134617252814,
+    123711735384, 113058038754, 102278840654, 145396942434, 156049818584, 263382059214, 253023274584,
+    209947445474, 134490603874, 134617252174, 220853295714, 317489236824, 113058201934, 80761734114,
+    113058366424, 80677683554, 166703350764, 177525147224, 145481160654, 91499152344, 199336348494,
+    156175811544, 113058038154, 156260027224, 145480993634, 199167592654, 177482712054, 134659691214,
+    306963342434, 285277803234, 113100639704, 231631012834, 199336516194, 113058532174, 156134198134,
+    113142088014, 188472941144, 134617254094, 156133869184, 156259699584, 274665886424, 242496395214,
+    123921122264, 134658376034, 177693409614, 156008040054, 199210191074, 102278842594, 80803840994,
+    113142579534, 113100146274, 317363897304, 102320785614, 253064233974, 145396777354, 145270457944,
+    307171578574, 274749774424, 134617417994, 113058203234, 285528475254, 145270786894, 155881718744,
+    134659359714, 80719626604, 242412677474, 123837236194, 177777300184, 134659197154, 166955009004,
+    210115054424, 328688356204, 113058367094] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path32_1 : checkPath 32 419 [
+    177440768974, 220684535414, 210156832974, 123922105314, 177650484184, 242243748194, 177609359724,
+    80719791064, 102320619854, 145270621784, 134490932224, 166870630764, 242327803224, 134659691244,
+    177650156504, 166745129314, 274750427264, 145397104974, 145438394014, 113058203234, 253064562294,
+    145270784994, 177819737954, 113058202574, 188514390754, 285361853814, 102278841314, 199336346594,
+    231673614414, 188472444514, 91457209314, 436359755864, 102320785614, 188597782144, 220937177974,
+    199294077774, 274540057944, 145270784994, 134364774754, 177566925134, 145312564864, 177735522904,
+    263844252514, 134532875244, 188346617334, 113058201964, 112974316534, 102278841324, 156260025954,
+    285402809314, 156176634584, 231632490604, 209989225954, 145438721624, 145397106924, 274287739864,
+    242244243594, 285488170614, 306795075584, 166955499854, 253275428214, 242369911374, 188346123224,
+    199336350414, 242286349814, 166745620874, 349828629464, 134490932174, 274667199064, 199293583754,
+    177651140184, 199210027854, 177735522904, 134616925224, 210114397144, 145396777324, 156134196214,
+    177819570284, 242202297944, 134658703714] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path32_2 : checkPath 32 947 [
+    102320784354, 177608868234, 210073929304, 263465945314, 231127696354, 177693413484, 91583531874,
+    371682591744, 113058368344, 145480501474, 134490603854, 220852802294, 166870958414, 188472447714,
+    339343536374, 102278840654, 252644640374] 1061 = true := by
+  decide +kernel
+
+private theorem cert32 : Good (a 32) := by
+  have h0 := prefix_start 32
+  have h1 := path_sound h0 path32_0
+  have h2 := path_sound h1 path32_1
+  have h3 := path_sound h2 path32_2
+  exact winner_sound (r := 1063) (ws := [33961, 33967, 33997]) h3 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path33_0 : checkPath 33 2 [
+    69940429129, 53855191694, 86193603214, 107584553624, 107710547214, 75371971224, 86109717134,
+    107710874904, 150618276514, 140007017614, 139922803234, 86109717144, 150744435214, 75372299544,
+    107710382754, 183124133154, 172344279694, 139923129634, 150869934744, 150618113294, 150618112674,
+    139880858264, 150618276514, 140007178924, 107710382744, 150870264974, 269149637144, 86109717134,
+    140007181464, 204682855754, 150870756504, 139923129634, 215337697934, 182872474934, 107710874254,
+    107710547234, 247549135394, 107668439704, 107710548514, 172386550434, 247633351694, 204725127734,
+    140007016974, 150744106264, 269402446094, 75371971264, 107668440384, 312478436504, 172345264654,
+    107710055064, 150618276514, 215421096334, 312562814134, 75372299554, 247802108194, 107668603554,
+    280138878094, 150870755874, 172219436184, 107584554254, 172008735414, 150744107594, 107584553624,
+    139796808974, 75330028184, 204557517514, 183082684834, 215547579574, 204683678734, 183208018584,
+    215421749794, 269275960364, 204682691234, 204725621154, 172218942744, 107668439714, 301739541804,
+    140006523544, 183082682924, 215294935734] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path33_1 : checkPath 33 419 [
+    172092621454, 107668605494, 311974467854, 183208346914, 247633019544, 75372298914, 139880858924,
+    140006687384, 150744433934, 150744107544, 172387205824, 279509238444, 140007178904, 150870757804,
+    140007017624, 172218778914, 183209333184, 204347640974, 312226785374, 269234670754, 204557027894,
+    247633351714, 204305204514, 140007181454, 366248760354, 204684332214, 86109717154, 150618112674,
+    247675784334, 150744107554, 215421096994, 172218450584, 204684331534, 268772148544, 301699080374,
+    139922801934, 269023314584, 215421755554, 107668605474, 140006688014, 150869771584, 333911660824,
+    150869770914, 150533898924, 268729713974, 215463529644, 269150126774, 140007182764, 150660219554,
+    215462545954, 172345591064, 172387043884, 204557520034, 280224074264, 182830368044, 247676277144,
+    279846261194, 172388027574, 204431690304, 86193275534, 269234016694, 182872804494, 279972419864] 827 = true := by
+  decide +kernel
+
+private theorem cert33 : Good (a 33) := by
+  have h0 := prefix_start 33
+  have h1 := path_sound h0 path33_0
+  have h2 := path_sound h1 path33_1
+  exact winner_sound (r := 829) (ws := [27299, 27329, 27337]) h2 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path34_0 : checkPath 34 2 [
+    80761734089, 59203010894, 112974316494, 102278349144, 123795621454, 102320619864, 123921943374,
+    80803840344, 156260025954, 145438393934, 177482713314, 134659686744, 177776805454, 134659689304,
+    80762061794, 242201807714, 123921614414, 80804006114, 102320784344, 145438229454, 307047225954,
+    69940265304, 156134198754, 188388396524, 80719626584, 156260684494, 145480665944, 188598601294,
+    145396614104, 112974317194, 166871944024, 156259533794, 177609033294, 177692263414, 177609035214,
+    199335858274, 263969590114, 166997938904, 123795785314, 242453467874, 145270129614, 242495245174,
+    307130786254, 80719954264, 112973988814, 145480667264, 177566925824, 112932208984, 188387903054,
+    199292928984, 145270621794, 242454616654, 199210521334, 155881718754, 123795620834, 156260518754,
+    145270621774, 145480501474, 80803512664, 350207273294, 112932209014, 253273949834, 134659691224,
+    177735520974, 134659361624, 284982887434, 134616761314, 166955338614, 123795620814, 199294075224,
+    210114397794, 188598601324, 102278840674, 166871615714, 113016095704, 145396780514, 177650975724,
+    209905172824, 253275919084, 134532874614] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path34_1 : checkPath 34 419 [
+    253063742414, 145228515574, 242201314254, 102320783714, 134659195864, 156134198754, 112973988844,
+    166871450584, 307128649294, 166955829464, 123711734784, 285529953004, 241907221464, 253064070764,
+    145396781144, 188346451554, 145396780544, 188598768334, 134407045534, 177566434274, 393240172534,
+    220852800354, 220936688354, 220853789134, 69982536674, 425580230134, 113057874914, 209821289954,
+    177735517134, 242494425314, 231379026274, 199293585624, 177650156494, 231296127104, 199336513654,
+    145438230094, 166829179224, 177776805474, 371640000994, 220853289934, 199209208064, 296098944984,
+    112974316514, 307004458604, 231631668214, 242412674284, 80677683574, 285277805804, 264013009634,
+    242243748194, 199210189144, 253276418284, 231421297634, 134658868184, 242412180204, 166955501784,
+    188472282634, 231380337014, 155923990144, 177651467214, 231631177974, 156259206094, 199041925464,
+    339175097934, 231548605174, 123921944074, 113142581464, 188514224974, 134532546904, 242453464714,
+    177567088984, 306752800334, 263844743384, 156175811624, 80803512664, 242410537964, 69940265334,
+    306877977324, 177692918104, 188598111074] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path34_2 : checkPath 34 947 [
+    210114889314, 145396452234, 210074258264, 188388395874, 382627759714, 253150086764, 242159700834,
+    210073768064, 166871451864, 220727464674, 145395958734, 177692920054, 156260025934, 166997772514,
+    199209533814, 350288201294, 199168086134, 188598766414, 264012024674, 231632652574, 242411524824,
+    242201969614, 199210027864, 123795786594, 145270457954, 414966828524, 102321113954, 102320619874,
+    339511626034, 156260681294, 145480665334, 209947609964, 134533368054, 188388395874, 371806454754,
+    188514718444, 102321113344, 145396777304, 112974316514, 145396780514, 306584539854, 210073766754,
+    134533366784, 134658703734, 188598768414, 210073602894, 295930184024, 156259698274, 350290665934,
+    307047225314, 134659195864, 177777464014, 425579576664, 285486534144, 220810856014, 209905009634,
+    69982208494, 188599092834, 177777298914, 220558214764, 339133645854, 177692918774, 177734534794,
+    145480663384, 113058203214, 177692263384, 188513897314, 339216554604, 69982208344, 188599256654,
+    145270458594, 177735354624, 177566599414, 156175648334, 210157158744, 188599262414, 242117919064,
+    145270621794, 145437901824, 242412505984] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path34_3 : checkPath 34 1523 [
+    188346451564, 145270785024, 296309809634, 166954844504, 188220294754, 339175755244, 166870630744,
+    209947772524, 177818585304, 210115873674, 177693413464, 188220130274, 220853455694, 113058038744,
+    210115873634, 80761734094, 263759872994, 113142583414, 80719791144, 242412345954, 296308818264,
+    177650484174, 177735352764, 210031823704, 156134198734, 134659361014, 220599829504, 285277969614,
+    263718590454, 242453467884, 134533366754, 113142088034, 134617418594, 393113355294, 210031823714,
+    134533038424, 113057874894, 339511470464, 307046242294, 210116037504, 156133705324, 264013994004,
+    285151478794, 199167099874, 231296125784, 188598109134, 113058203864, 188388886094, 231422448374,
+    285486204544, 242286354914, 210072948194, 252939226654, 242285855694, 296097630484] 1949 = true := by
+  decide +kernel
+
+private theorem cert34 : Good (a 34) := by
+  have h0 := prefix_start 34
+  have h1 := path_sound h0 path34_0
+  have h2 := path_sound h1 path34_1
+  have h3 := path_sound h2 path34_2
+  have h4 := path_sound h3 path34_3
+  exact winner_sound (r := 1951) (ws := [66271, 66293, 66301]) h4 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path35_0 : checkPath 35 2 [
+    69982208329, 118279701134, 96972801294, 129227491224, 129185547534, 64592773784, 96888915214,
+    139964910104, 96972801314, 96972801294, 64592773794, 64592773784, 96973292814, 204557682584,
+    129311870754, 96973293474, 118490400014, 96805028514, 139838587544, 290877937294, 204767888034,
+    140090737304, 182998467874, 258159904044, 290708688664, 118363751694, 96889078424, 183041233934,
+    172176836504, 258665516874, 96888914584, 193652000674, 118489580814, 204515248054, 118490402574,
+    204515741474, 129101334434, 193945601944, 86151496994, 183040904994, 118363751694, 129227162294,
+    96972801294, 140090410904, 118448129294, 96888914624, 258371258944, 193778323224, 258076017934,
+    237022085784, 129185548194, 129311376654, 172344937014, 193988368034, 86151496994, 182998795554,
+    96972801294, 193819772834, 204558172824, 129311704334, 140091228854, 96973292874, 236980308504,
+    129226999054, 172303483544, 193778652874, 172051006114, 139964909494, 96973292814, 193820757784,
+    193778652834, 129227490604, 290920532514, 258623900194, 236896420504, 193610057634, 182914581804,
+    96889079704, 247717401644, 139838752694] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path35_1 : checkPath 35 419 [
+    258412545294, 96888914614, 193736214414, 204683511714, 139964910104, 247717398434, 118490402604,
+    333657868184, 280180000014, 140091232024, 129227818304, 344817507244, 258369782424, 118489580844,
+    96888914584, 279635723554, 193778650944, 182998963214, 129017283294, 237022088994, 204767399734,
+    247716579234, 182998467874, 182998467854, 139838752674, 204767889334, 258076017954, 182914909474,
+    247717073934, 290583518754, 204684001954, 193946750744, 96972801294, 258454489664, 140090410934,
+    182914582414, 204768053144, 247675619234, 118447637794, 182998796174, 204684003904, 64592773784,
+    280183283234, 129101169964, 237021597494, 312141418284, 193946748854, 129226999084, 96889078434,
+    129227489954, 204514919064, 193778159404, 172302993954, 236601180824, 247674636204, 193945601944,
+    96888915274, 355134670774, 247465740224] 809 = true := by
+  decide +kernel
+
+private theorem cert35 : Good (a 35) := by
+  have h0 := prefix_start 35
+  have h1 := path_sound h0 path35_0
+  have h2 := path_sound h1 path35_1
+  exact winner_sound (r := 811) (ws := [28319, 28349, 28351]) h2 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path36_0 : checkPath 36 2 [
+    91499315529, 123879178574, 91541586254, 102362891864, 123753349454, 166913887704, 102152683854,
+    188430502104, 156217753954, 102362564174, 188178022754, 263929455704, 70024480334, 102236569944,
+    91415265634, 220643247714, 91541259854, 134575147234, 156217755224, 199378125134, 167039714914,
+    188262402264, 166913396194, 134575310444, 188430665944, 188387737934, 134617088344, 156217753934,
+    123879343704, 134700975754, 166955830744, 91541259874, 102236569934, 102362564214, 188514882894,
+    69940429154, 91415265634, 155966095704, 188556989794, 188514550114, 156217427534, 188556002934,
+    188556822734, 102279004504, 188514389454, 231464554624, 231379683584, 220769242584, 253106833614,
+    231464720344, 220853616994, 134701631054, 91541094774, 123753514594, 167040206434, 156175812194,
+    199377307214, 166955339234, 349744906584, 188430996814, 296014890614, 263928139274, 102362564184,
+    253232496974, 166829344344, 188556987914, 123837728994, 156218248694, 134617089614, 134617253464,
+    188556002914, 231590876524, 156049655394, 188514881634, 199378290264, 220516434274, 156217427564,
+    167039058264, 134491259244, 123837892854] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path36_1 : checkPath 36 419 [
+    199125977294, 199293748854, 231590546894, 220768751714, 295678527064, 231380667874, 156218742764,
+    188515041624, 188388067534, 166956156504, 166829837824, 296310460524, 220894578904, 199292929644,
+    123837892824, 123879837154, 231464060544, 199293747534, 382040722974, 134490931554, 134574818934,
+    263844253154, 295888732514, 263844748494, 296183810274, 199377633654, 134575147234, 231591044194,
+    134701139534, 199167593954, 156091926754, 134700975704, 317742372174, 317237741824, 123711406454,
+    220600321614, 220642921944, 156091433314, 167040041314, 156176471374, 166913721984, 123879670104,
+    188303851874, 231590381164, 220768256374, 91499315564, 285318926454, 188514551404, 166787401314,
+    156091926114, 231632821464, 285277965804, 166956157154, 134616760664, 166703513964, 91541259864,
+    350121416714, 328646251894, 166829344384, 123753514574, 134491260534, 134575312334, 188177858904,
+    328479462734, 156176468214, 263844251914, 296308164184, 102362562894, 134575311064, 123753841034,
+    188513894744, 70024480334, 317362914904, 263929126824, 296141701464, 188052029804, 188514879734,
+    188430504044, 134617581784, 253064728674] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path36_2 : checkPath 36 947 [
+    263845570274, 156091926154, 188557314264, 360228374114, 425285477474, 166829508204, 382336123234,
+    166829016704, 263676482904, 134448824674, 156217919694, 134700975734, 231337410894, 155966095714,
+    231631996534, 253064893774, 188430503414, 188387574094, 166829508194, 414926362014, 156217426264,
+    220895073614, 134701632984, 102362892514, 134617088354, 252938569324, 156218409314, 231505019234,
+    350123883954, 231506004174, 166703515254, 156218412524, 134701138294, 296393856354, 188304180834,
+    166829508204, 253065380224, 263970406744, 425747346274, 166955336034, 123879835214, 350122896354,
+    91499151744, 231338395894, 102363055774, 296308000974, 156049655384, 263929122274, 231633307854,
+    166913392994, 296015547864, 220769244494, 457369931224, 220851652224, 123837892814, 188430174434,
+    134616762094, 188388231394, 349997059554, 166912737644, 166956158494, 252813234294, 263970903434,
+    155966095704, 253192031694, 188514387544, 134617089634, 188430995564, 296015384024, 123837890894,
+    296391558754, 156092417664, 91499315574, 231631341774, 166913888344, 317531346254, 102278678104,
+    188515044834, 253107657984, 91541259904] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path36_3 : checkPath 36 1523 [
+    220599828844, 252980347264, 328648058594, 231590878424, 134701633634, 253233154284, 166955828824,
+    231717195884, 264054788184, 263297843594, 199377142104, 91541094754, 252938076494, 285571078104,
+    231716865634, 285319913294, 123753842914, 167038730614, 188555839144, 102362892514, 328604306904,
+    134574653774, 102362564284, 317866395224, 263845071054, 360944682614, 188514883584, 134700975694,
+    156218412534, 381914730604, 252854520034, 188513896034, 220600976994, 156175976734, 220853126754,
+    231590871384, 360734474574, 264055284864, 220852473974, 328394426624, 123879178604, 188178351764,
+    199293749514, 253107325154, 102152683864, 285446230094, 134616596824, 156049655374, 350122395894,
+    296309643264, 70024479074, 188556331234, 156175978014, 3366092, 393281783444, 188304674894,
+    188177858994, 285403958754, 102363055724, 166829835874, 317616050264, 220642756814, 156176468184,
+    317867868524, 382544371554, 166661079414, 199166935374, 253064893814, 263676317834, 285446235894,
+    156218412514, 199168411264, 134575311054, 220727303384, 188514386254, 102278678134, 252728854784,
+    188052029774, 166913396244, 156175484494] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path36_4 : checkPath 36 2131 [
+    220894413154, 167039552984, 328016938574, 231338395254, 102278513004, 231211418014, 285446233404,
+    156217753944, 458000393314, 134701629804, 166913723924, 360439563854, 134701467864, 167039222124,
+    70024480404, 188430502094, 123880162904, 220642921964, 199168413794, 156092418274, 102279004504,
+    188557314304, 4345932, 134700976434, 350205795554, 134617581774, 220895567074, 156049983704,
+    199125979234, 102362564234, 134490932834, 188515042904, 349701488974, 220769568354, 134701140184,
+    188556824674, 134574818944, 296268027234, 199252459874, 263676976394, 188304181464, 188135915874,
+    414168596864, 447013281004, 166577193314, 220727136344, 220895565254, 296140394654, 349954795254,
+    123753842284, 263676479704, 188515048674, 231631833294, 199292764514, 317909819314, 102363055744,
+    166661244494, 317490224404, 231380177004, 263927974104, 349871234304, 166912737674, 253065385974,
+    350249876814, 263550159064, 123753349484, 134700974434, 317741876834, 393070264664, 134574818894,
+    231338399064, 166955173474, 123753514604, 252560589144, 284899167694, 328394589794, 317743033334,
+    285066938574, 59203010934, 220895891564] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path36_5 : checkPath 36 2749 [
+    263803131224, 134700974474, 296309149174, 252981007744, 296181844174, 188430502114, 220348334424] 2801 = true := by
+  decide +kernel
+
+private theorem cert36 : Good (a 36) := by
+  have h0 := prefix_start 36
+  have h1 := path_sound h0 path36_0
+  have h2 := path_sound h1 path36_1
+  have h3 := path_sound h2 path36_2
+  have h4 := path_sound h3 path36_3
+  have h5 := path_sound h4 path36_4
+  have h6 := path_sound h5 path36_5
+  exact winner_sound (r := 2803) (ws := [100847, 100853, 100907]) h6 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path37_0 : checkPath 37 2 [
+    123795621449, 140007178894, 75414243214, 96889242904, 129143603854, 118489909144, 96931349134,
+    161565902744, 64592773794, 129269928334, 129185056034, 215378494744, 172345100174, 96973129624,
+    107668439714, 172345429794, 204642064654, 129185549474, 323216514584, 172429477774, 96889243554,
+    183166567704, 204389419554, 107668441004, 150828647704, 172429804174, 193735888024, 237106465294,
+    215253160984, 204768385354, 161566393624, 226116899234, 161439746574, 150827992374, 96931022734,
+    291003761954, 161439745314, 118448129944, 172303652514, 269444225314, 204768383374, 118363751734,
+    226241741454, 247717072024, 172219599374, 290919385024, 182998797504, 193736380184, 172429809934,
+    290920211224, 107542446754, 129269925774, 129185548214, 193946584994, 161565573794, 96889078434,
+    301781815694, 215462382754, 118489908504, 193947075214, 161649788854, 107752654794, 215463365784,
+    237105647374, 193610057624, 269443236554, 118447637794, 118489908534, 290960016014, 150534063384,
+    226285322914, 161607682604, 215462874914, 215379806114, 183124133784, 193819280034, 139965073964,
+    183125281944, 172428986284, 150659892534] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path37_1 : checkPath 37 419 [
+    258496924174, 161565082934, 236770430734, 226327596834, 161565411224, 193904810274, 193694435244,
+    150786707224, 269319215374, 279930144664, 204431527744, 140090902444, 161650449304, 172303155884,
+    290751616664, 323173255074, 355091908544, 226158841614, 193904974814, 161313424674, 258328988854,
+    172429312674, 258580977314, 193567786894, 161523961634, 226201281334, 172219599394, 269192069794,
+    354966080014, 193988365474, 225990904994, 150702656664, 226159336974, 215462872384, 279677996214,
+    161608499854, 193862536344, 226285328034, 193694435874, 193904642574, 225990414144, 118490400664,
+    258496924194, 204768552364, 118448131254, 172092785324, 150702654774, 237022584364, 258287043874,
+    377027790754, 344731817624, 258497910444, 86151496994, 225948634264, 236770428844, 247801449624,
+    107752161994, 96889242934, 258581958464, 301698421134, 215210231094, 268981866254, 226326123544,
+    269361326094, 161565902134, 193820428874, 215210723224, 107752820494, 344311729304, 269318889674,
+    258581304984, 129143605134, 226242565144, 129269600104, 118489908504, 226158020524, 193904972854,
+    301656803884, 129227326744, 161608499874] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path37_2 : checkPath 37 947 [
+    161481854754, 161482180554, 161566398104, 226242725794, 226283684514, 333238436524, 129185383714,
+    161565576384, 150827664664, 107626496674, 3608972, 182997976374, 161481196174, 215127166114,
+    86109553974, 204557847054, 183166567734, 323300568334, 193861717154, 290498809054, 182998961944,
+    334122850574, 247843886744, 204431032994, 96889078434, 129227655084, 150786213154, 280141013794,
+    215505634674, 301782139534, 150786541494, 172219598764, 388020307254, 301152670114, 226158842274,
+    258497418924, 290876297024, 193861715864, 290919554594, 204641077794, 161566067214, 215210559394,
+    291004746944, 258202666934, 193651673054, 204641731214, 215379809304, 193904810274, 107752327054,
+    161565576354, 322964202264, 269318396174, 258455309464, 258496925504, 107752818574, 376439768994,
+    118489908654, 140006359714, 75414241954, 258497583404, 215506128734, 183039919414, 236853989834,
+    247801287704, 204389583374, 150660220824, 301656809634, 204768058924, 279803006104, 172428822414,
+    161523961634, 150702163264, 225948470454, 290667889294, 247716415384, 204684493454, 183040740504,
+    268813599394, 258496923584, 140091396544] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path37_3 : checkPath 37 1523 [
+    172345428524, 183040741184, 215336880034, 193988039704, 226159003554, 161607681964, 280182296344,
+    140091392684, 150702654744, 172428493514, 161566065944, 193819280034, 204305533454, 183125280664,
+    226032520994, 290919061134, 215505143074, 279677668534, 226285328744, 183167228834, 150786543384,
+    204514919054, 355595388284, 247842901784, 204641075854, 215462217654, 258621934144, 140007018254,
+    226116734134, 193947075244, 193988367394, 215337540514, 161440074914, 150702655454, 322963705634,
+    311847488664, 290962314894, 538510467904, 323088549814, 226242892224, 204642222764, 86151824724,
+    323173748554, 183041230754, 344607303064, 161481688974, 215504654104, 129227655694, 538341708854,
+    204767397824, 237106958754, 161565740834, 323004334814, 172345919374, 161649788884, 301784113294,
+    215506132594, 193652001314, 290666910124, 183124133154, 226116242584, 290960345614, 312520543384,
+    258497583404, 182788261154, 420232076854, 161439911694, 322878343094, 420190301514, 150786705334,
+    204766904994, 269360335424, 172345591694, 354965752984, 161566234254, 290877447734, 193820759744,
+    269109006734, 258160397524, 96931022734] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path37_4 : checkPath 37 2131 [
+    215378331554, 344480978584, 225990250254, 226074463414, 172429969964, 161523961054, 183123805564,
+    193736214424, 161439746594, 204431852204, 161397802964, 161566068494, 258666005784, 172177164204,
+    291002781524, 226158841614, 312100623384, 193904810284, 183040247074, 183166241954, 161649955864,
+    204683674304, 107752818574, 129185384434, 172429476514, 236980639374, 387806334114, 118490072344,
+    268982683554, 225780368074, 215252995874, 150828158104] 2381 = true := by
+  decide +kernel
+
+private theorem cert37 : Good (a 37) := by
+  have h0 := prefix_start 37
+  have h1 := path_sound h0 path37_0
+  have h2 := path_sound h1 path37_1
+  have h3 := path_sound h2 path37_2
+  have h4 := path_sound h3 path37_3
+  have h5 := path_sound h4 path37_4
+  exact winner_sound (r := 2383) (ws := [88117, 88129, 88169]) h5 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path38_0 : checkPath 38 2 [
+    113016095689, 134701469774, 48465428814, 80761734104, 80803512654, 145270457944, 80803840334,
+    113100310104, 69982536674, 113058038094, 123795620834, 123922105304, 113016258894, 177777460184,
+    134532546914, 134533366754, 145480171854, 156176634594, 177398498264, 80804004174, 123838055394,
+    188346616664, 145270786914, 166955010284, 123795785304, 134533368654, 80719791064, 145480501454,
+    188262567384, 242496390154, 274750752344, 134659361634, 145481155534, 220685030134, 166997936334,
+    220348171234, 242453467874, 91457209304, 113058531554, 177692263394, 145481154894, 177777297014,
+    274834972494, 317489238744, 113015767374, 145396780544, 274666871424, 285530448344, 113057710414,
+    156049983064, 177440770274, 242159864654, 156176139254, 263340114274, 113057710434, 242494918754,
+    166955991374, 123795293154, 220809544664, 177818585934, 242328130934, 199210521354, 177650978264,
+    80804004814, 156007875544, 274372445194, 177650648674, 123838055414, 231549092174, 253065709144,
+    199209042914, 210157816044, 285612856674, 253023273954, 113100146264, 198831555554, 210031001964,
+    188346451544, 166955992044, 209947282294] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path38_1 : checkPath 38 419 [
+    263843922254, 317488579574, 231675085774, 210073935074, 113100311384, 264013499234, 242370401004,
+    123922107864, 274497945934, 156007547864, 198957056384, 145396779884, 177525149144, 177608868844,
+    253148614104, 231422773474, 242412840704, 231296123854, 242411197214, 285404284514, 338712740854,
+    134659195874, 134490932194, 274624274254, 209989059554, 188262237174, 328396063074, 177482713314,
+    134659360974, 177651471074, 177609033314, 177735025624, 274371461454, 145312893824, 156176139254,
+    113058529614, 210114397784, 242369906914, 199336511714, 296225264334, 188513731584, 80719791064,
+    177609033954, 242495902444, 188093973494, 231505347564, 91499480694, 242411030764, 252897281634,
+    339217540194, 145312892504, 296310306284, 112974316514, 220685190744, 166745293804, 252939225944,
+    134533368714, 220558708214, 177735354624, 210031497934, 177651469814, 210073770574, 253275751384,
+    339386299854, 156008041334, 403178209674, 156260027224, 113016095694, 274748786264, 198831555594,
+    113099817944, 134533038414, 145438722904, 231547783464, 113099817944, 263761350764, 220937180534,
+    134659361644, 661845528024, 231673446754] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path38_2 : checkPath 38 947 [
+    134659197154, 199209698314, 177609032664, 113057710434, 296225427554, 80719954924, 220853782114,
+    349407396864, 274540546904, 361028733154, 134532874574, 220852962934, 166871450574, 339469856994,
+    156260521334, 113058038094, 242454450934, 231675092814, 210116371554, 381536093854, 274750759384,
+    263760530254, 241907222104, 274708644194, 210073931874, 210157818604, 91583530594, 123795620834,
+    220853295794, 231674106574, 414967820534, 145228515564, 177608541174, 166745293154, 134659362914,
+    145144464364, 188514714624, 253147956824, 177735684834, 177692918754, 242117919054, 220937675874,
+    274750754304, 242412676214, 209947115934, 80803840334, 242033707864, 134490932194, 145396287694,
+    274749771234, 253274770904, 209905668174, 123838057304, 166744801664, 134407045454, 177777462114,
+    381915059054, 263717110114, 166998262754, 80719954924, 210073603614, 188471954294, 263633717514,
+    252896955224, 328564334414, 156134361944, 242496885474, 242412347884, 338964566744, 338922785614,
+    156007547874, 317699773184, 156175320054] 1481 = true := by
+  decide +kernel
+
+private theorem cert38 : Good (a 38) := by
+  have h0 := prefix_start 38
+  have h1 := path_sound h0 path38_0
+  have h2 := path_sound h1 path38_1
+  have h3 := path_sound h2 path38_2
+  exact winner_sound (r := 1483) (ws := [56299, 56311, 56333]) h3 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path39_0 : checkPath 39 2 [
+    102236569929, 118532181134, 150659728014, 107584554264, 75371971214, 182872801944, 150744435854,
+    107710546584, 172261215394, 215421262094, 107668440354, 86109717784, 75372298894, 172261708824,
+    204726276514, 107710874274, 204682856974, 75371971234, 182956197144, 150786869774, 172093113634,
+    204598805144, 118532346274, 247801780524, 204431527064, 269023315214, 172008735384, 237022414094,
+    107584553624, 182872801994, 107710874904, 237020939554, 237020775694, 118532345014, 150660219534,
+    204725127714, 150744107554, 86109389464, 204725291554, 183208513954, 107710546574, 269359844534,
+    150534226574, 107668603544, 107710383374, 334037001024, 75330028224, 118447964824, 182830533134,
+    172218942104, 215211050274, 118532342414, 118532179254, 150786376354, 237021434274, 86193767074,
+    204473141774, 204684335394, 269360997144, 183124955534, 172261706934, 215169109194, 204725127704,
+    172387537294, 183208838424, 150660549834, 75372298914, 107710383414, 236937872654, 118447800984,
+    215421260194, 172386716204, 150618278434, 75371971234, 215420764824, 107668603554, 150786540204,
+    236811553944, 53855191724, 215211379254] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path39_1 : checkPath 39 419 [
+    150786869774, 150618112694, 118532178574, 182872801954, 247758848664, 215211053474, 312226286124,
+    150660547864, 182746481294, 172218450584, 107710547264, 204683676844, 204431690264, 183208348204,
+    86109717144, 430969992994, 204347310784, 118405858574, 182830531294, 215210394274, 247884515894,
+    150660547874, 215463036194, 366249738894, 53855191714, 215547578934, 236811553314, 215420765474,
+    301445450254, 312099801634, 247297312034, 118321644184, 150744435214, 215547579584, 268897977014,
+    204726604174, 215463038104, 107668604194, 376984371874, 215420764814, 215211381184, 86193275544,
+    150744433954, 236895110444, 172008735414, 366290869164, 215547085494, 215336881324, 301699574434,
+    107710547234, 247759344664, 237064684204, 204473469474, 236517459224, 333785826604, 301446437144,
+    215463203274, 107668604214, 301489687104, 269108352014, 183124955574, 204682856974, 236686213784,
+    247884023054, 172387699894, 334080418634, 236938041624, 247760323854, 172387533464, 344775564234,
+    150618278424, 118321971854, 183208837784, 204431527144, 183124953624, 75330028204, 204599954614,
+    204683676844, 150744599064, 215210888354] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path39_2 : checkPath 39 947 [
+    247800630434, 172261213514, 377238488344, 150744105634, 269401459874, 301489361324, 118531359394,
+    204725619264, 118532344344, 182830039714, 204599790094, 107584553654, 172387697934, 377156403874,
+    204473141814, 204599956494, 183125116214, 107584553614, 269150293154, 366040032094, 86193767704,
+    150786869774, 215211053464, 204305368354, 183208837794, 215421095084, 150660549794, 495393834274,
+    215337372914, 204599788814, 215169107254, 247633347884, 150785885494, 183208346274, 182872803874,
+    247802108844, 204599955904, 236895109784, 237022913314, 86193275554, 107710382734, 215168944674,
+    204599461184, 247801289014, 107710382814, 150743942414, 247802596504, 172135386274, 215169106574,
+    183124462754, 86109717784, 183124460174, 172261377304, 311973975104, 204683676174, 236895928994,
+    236937548334, 118406023714, 247800630434, 236684903084, 172387697374, 118532342454, 172387699274,
+    236895438104, 107668605454, 334036992664, 86193767074, 247548641964, 182956360984, 118321971854,
+    182956688674, 118531852864, 150744433974, 172387701134, 118447964824, 269235165454, 215547576984,
+    86109389474, 409072112704, 204725127744] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path39_3 : checkPath 39 1523 [
+    118531850924, 204725621184, 398252451874, 204683346584, 237064854434, 366290209964, 204599462424,
+    333448974764, 172387697304, 408946282954, 150744600984, 204726278434, 269023808654, 215210558104,
+    172261708194, 312562649614, 334078614434, 182956690614, 311805709544, 215546103074, 182999126424,
+    215169110414, 150744107644, 107668603544] 1697 = true := by
+  decide +kernel
+
+private theorem cert39 : Good (a 39) := by
+  have h0 := prefix_start 39
+  have h1 := path_sound h0 path39_0
+  have h2 := path_sound h1 path39_1
+  have h3 := path_sound h2 path39_2
+  have h4 := path_sound h3 path39_3
+  exact winner_sound (r := 1699) (ws := [66191, 66221, 66239]) h4 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path40_0 : checkPath 40 2 [
+    113100145609, 102362892494, 156260683214, 145228022104, 113100145614, 145395794264, 156133868494,
+    145228513624, 145396943714, 145396450254, 210157161314, 48465428824, 156260685134, 113015767384,
+    177735355234, 113100311394, 123922107854, 145354178914, 69982536664, 113100309454, 199335856354,
+    112932209624, 123711734754, 177651469804, 166996951384, 177524820814, 102278842584, 252686582734,
+    199293420504, 220727460874, 113141924184, 220937673314, 145439212494, 113016259574, 274792045134,
+    145228350434, 166871943394, 166996951384, 123921615714, 220937347554, 253023606094, 231127696374,
+    177776313294, 177608377304, 209947608014, 274834473984, 145396122624, 113016259544, 252939390414,
+    145396613464, 123922105314, 317868696014, 199083377654, 209990048354, 177651469154, 253148121954,
+    209989553614, 113142417634, 177440605144, 113100309454, 177818255734, 317951102474, 231295631704,
+    210073112014, 145397106904, 177651141514, 145354342754, 231548111094, 145439212494, 210156176344,
+    210074098914, 220727462764, 199335855074, 145354343394, 177734697304, 209988733794, 220601142124,
+    112932208984, 145439217004, 112931881334] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path40_1 : checkPath 40 419 [
+    339300434894, 231674921974, 317869512014, 113016095074, 113142418264, 156260191074, 145396944364,
+    145396287704, 113100309454, 113141596504, 210073439744, 252813394924, 145396286424, 307005446764,
+    102278349144, 145438229474, 210074094464, 210073111374, 145354342814, 177608542434, 263717929334,
+    145438393314, 156176633314, 145438886734, 166871945314, 199041270134, 307088348514, 177735522914,
+    177609199054, 166871122914, 307047055714, 166997280984, 156049982414, 177608377344, 113016095734,
+    177735025614, 209947611224, 210073602914, 274666707554, 210073931214, 263886195584, 166996787544,
+    156260683234, 253190556524, 263759874294, 220726644204, 263971234294, 253023768044, 274835298914,
+    145354672354, 113016260824, 210073437164, 263718422754, 210073931864, 274414553964, 231295960024,
+    156134362634, 177818255734, 413957735424, 91499480014, 209946132854, 371428967374, 199084200024,
+    177734534094, 166871941494, 113100145674, 112932209624, 123922105294, 112932208984, 338838738314,
+    102194463064, 209947282894, 177566434264, 220727463464, 177735192664, 156260191724, 113141924214,
+    209989553644, 113016259544, 123837563874] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path40_2 : checkPath 40 947 [
+    381745974114, 307004793994, 166997774424, 177735355874, 145438886754, 209863721964, 210031990754,
+    263507723264, 361026928984, 209862904674, 220684207054, 69982536054, 156176303054, 199294079074,
+    231633147894, 209863723854, 177819239414, 113100309454, 274834804834, 177734699294, 199041270104,
+    156133870414, 306837012824, 285234547554, 209611080674, 156176633324, 113141924834, 210073274594,
+    166871941554, 177608706894, 177735356534, 253149594604, 199210193014, 253149597154, 145396944354,
+    306500490604, 274624760704, 102278677464, 414883938274, 371555131874, 177524820814, 210157326434,
+    263970079104, 328311858934, 145438884894, 307132097614, 210158308184, 145439214434, 177609196494,
+    210073274594, 177735192664, 156260191694, 177734205784, 177608706944, 285529131854, 231674107874,
+    113016260974, 285150495714, 253191873634, 285361855084, 274203362334, 231632652534, 177651141514,
+    112931881304, 209947282254, 166829507544, 156259699554, 220811349484, 199084196184, 113100145614,
+    177819732834, 102194791424, 360987458934, 220811019214, 199294079064, 317448279374, 274245140824,
+    145438229474, 285361196544, 284898837504] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path40_3 : checkPath 40 1523 [
+    177651139564, 274707665024, 199293092834, 113141924184, 113100311394, 339427417324, 231295468504,
+    177777298924, 274625091544, 177735028234, 263761025624, 274666216674, 209863721934, 231674105944,
+    317953075554, 177651467214, 199293422434, 166871944054, 306879452584, 339425775714, 113016259544,
+    177609196494, 263845233724, 166871450584, 252770632654, 145354178934, 414210870784, 274667199694,
+    392819755254, 317825111404, 274581835874, 274834315234, 113141596514, 177609363614, 263885373794,
+    102278842584, 307003966414, 199335035904, 177440605174, 220727466624, 156049982444, 274581668884,
+    317321462794, 166703350114, 177735190744, 156134360014, 113016259544, 371554796494, 112932209014,
+    274287906304, 317826756834, 285024666594, 220601144734, 123921449934, 166997771284, 209863396174,
+    209778852274, 317950937954, 220811352684, 307087032674, 436064841304, 145439214414, 145354672344,
+    177777793644, 177818257634, 112889938294, 209821451214, 199083705334, 317824123914, 177609362294,
+    209988733794, 177735353344, 156260189134, 339006347224] 2087 = true := by
+  decide +kernel
+
+private theorem cert40 : Good (a 40) := by
+  have h0 := prefix_start 40
+  have h1 := path_sound h0 path40_0
+  have h2 := path_sound h1 path40_1
+  have h3 := path_sound h2 path40_2
+  have h4 := path_sound h3 path40_3
+  exact winner_sound (r := 2089) (ws := [83497, 83537, 83557]) h4 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path41_0 : checkPath 41 2 [
+    102320619849, 86193603854, 129311868814, 140091393944, 86151825294, 161565739544, 161523631374,
+    172429314584, 150827992354, 150828156174, 96889079714, 172345100184, 150702657294, 140091396504,
+    129310885154, 215463856034, 150786704654, 204641731234, 161481196184, 226074298254, 139964581794,
+    107752820504, 247590585634, 150828977324, 161608503064, 193652330254, 107752327064, 182998304014,
+    204515413784, 86109553994, 140091392664, 150786542754, 161566394254, 204389417654, 129311376654,
+    107626497954, 193945767714, 107752327064, 129311706274, 183124626594, 290540424334, 204768382774,
+    226242563214, 129269598104, 86151824654, 107626496704, 161608011584, 161439910424, 161397802254,
+    129143276184, 355597036194, 161439745294, 140006359734, 161523633314, 323215530914, 290918238114,
+    215379809934, 107542446754, 226242891544, 312016570254, 290540917174, 193904975434, 140090901144,
+    215378495374, 323298593304, 64634717514, 226032682914, 225990250294, 290415416334, 172177329944,
+    247591077794, 118490072364, 161607681954, 140007016354, 161481687704, 183167557154, 225990905004,
+    334037818904, 193526007724, 323258455734] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path41_1 : checkPath 41 419 [
+    129101497614, 301447259574, 226241744014, 204768381474, 258624229784, 193862207394, 161566065964,
+    193693943704, 96973294734, 258329319064, 193987873984, 312395209644, 140090738584, 161440075564,
+    258202998424, 215127164194, 150702163264, 161524126734, 258623905374, 355342420514, 140007016374,
+    183041233954, 258412381474, 215336387854, 258454652834, 107668768694, 129185383714, 247465248034,
+    344690691854, 226243221154, 172429476514, 193904316824, 64634717454, 236896751424, 226158346934,
+    193862045454, 193904642584, 247676112674, 215336387874, 226326613774, 139754701504, 290709182104,
+    118447966114, 258287211564, 334036014774, 161439747244, 323257633334, 280181310764, 236854480674,
+    204767397794, 129269598744, 161648969004, 204557684514, 172345098904, 193904481964, 96931349144,
+    183167551434, 226243388854, 193903987904, 161523633294, 323174247734, 323216512654, 129143277464,
+    161565902094, 237106465334, 215379313994, 419895872024, 118448129294, 204682691224, 193778322634,
+    140006852504, 215378824334, 204557354904, 354797488104, 161355858584, 96889243564, 204431527734,
+    344858140204, 193947079064, 161650282274] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path41_2 : checkPath 41 947 [
+    183040411554, 161565902794, 172303650584, 150702656674, 226243217314, 312521536044, 355635693474,
+    140006359744, 161482182424, 247296984994, 344312880014, 172345426614, 150786215054, 204557846434,
+    269361647414, 215336387854, 226032026294, 387431142414, 140090903074, 334121377374, 290960510744,
+    226326449294, 204642224024, 193903495074, 215505308834, 183125118764, 161608505634, 161439418274,
+    204431855474, 323089699854, 129269598134, 161649955884, 204389418934, 280055976994, 343849863074,
+    409283472044, 204767563584, 129143277464, 215379483554, 182872474914, 279888206734, 301531144354,
+    269192398784, 172429478454, 215337045854, 118363751694, 333910020504, 193862698914, 183166241934,
+    172345591714, 290415251224, 215504817934, 301278335384, 118321808704, 225948140814, 172218614434,
+    75414078254, 96973293474, 247802267554, 355175139244, 226283686494, 161565739574, 118490072394,
+    193820760344, 226243216654, 225990250264, 182914417954, 129311378604, 161565738904, 258160887694,
+    258623900194, 366334120384, 172345591734, 193610057614, 355510684184, 344858962574, 269316915864,
+    258538376354, 129101497664, 161649790144] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path41_3 : checkPath 41 1523 [
+    183167226924, 258328822464, 258454491554, 172303486744, 161566069794, 419978120364, 290667896344,
+    226326944684, 237105973784, 183040906314, 237105644184, 193609893794, 226327432974, 322627014424,
+    215505634594, 279887873294, 204640584354, 172345100214, 129311376744, 129268941474, 193904811544,
+    280055645454, 107752819324, 236769939864] 1697 = true := by
+  decide +kernel
+
+private theorem cert41 : Good (a 41) := by
+  have h0 := prefix_start 41
+  have h1 := path_sound h0 path41_0
+  have h2 := path_sound h1 path41_1
+  have h3 := path_sound h2 path41_2
+  have h4 := path_sound h3 path41_3
+  exact winner_sound (r := 1699) (ws := [69593, 69623, 69653]) h4 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path42_0 : checkPath 42 2 [
+    102363055689, 70024315214, 102363054414, 123880165464, 134574653774, 123837727064, 134617253454,
+    134701141464, 91499151714, 102279005774, 102362399074, 134575310424, 134617088334, 220642756184,
+    123879835234, 134575312354, 328606277454, 252981826914, 156176467544, 199251973454, 123837890914,
+    70024315224, 166955337314, 167040041324, 134617581144, 102362890574, 123753840984, 134701633614,
+    134617253464, 220894086794, 285528641624, 102362399074, 253107658574, 70024315254, 102279005774,
+    102362890594, 231379846754, 134701469144, 156217919074, 231716869474, 123879671374, 199041106294,
+    253107819854, 220474492504, 123880165454, 156091926144, 166954680704, 166955173464, 284899165774,
+    70024315224, 134574653794, 167040041294, 156092419574, 296266716514, 285446391394, 123753840994,
+    123879833934, 156049981794, 296268192984, 134617089614, 123837727094, 220894909834, 123837892184,
+    220895560014, 91541094744, 134701469834, 102236569954, 231338395254, 285528806734, 296140885464,
+    134574653794, 156175976044, 199252463714, 91541094754, 220515942744, 91499151714, 134700974444,
+    156218414424, 220895396204, 134491260534] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path42_1 : checkPath 42 419 [
+    156217753934, 252981494134, 156218414414, 166955337314, 102278512984, 350122069474, 285402317164,
+    134617583704, 134617583054, 123837727064, 447139281664, 156217755244, 285151812824, 220516927084,
+    134700482904, 166913724514, 102278513024, 296267042254, 199294406174, 156092417634, 231632820214,
+    285319415394, 166956160354, 102279004494, 199168085474, 252686911094, 156176303714, 91541586274,
+    134491260494, 102236569954, 360692704354, 134575309144, 134617581134, 123879178624, 317910306294,
+    167040206414, 199167428184, 199125976674, 123711406434, 123879837134, 91499151744, 123837894104,
+    231463732834, 134575145324, 198873334134, 220768092524, 296140885494, 231379846764, 134701631074,
+    231506498914, 166955336024, 166955667564, 166954680674, 296392377944, 156091924844, 123711406424,
+    166955336074, 199251973494, 156092089984, 296393856974, 425538456694, 102362399054, 199168415064,
+    134701139534, 156218737014, 220726808714, 134491260504, 102363055694, 167039714904, 166913721994,
+    231632326744, 102362890574, 199293256024, 296392382504, 317909325784, 199168085484, 166703515254,
+    134700482924, 102363055704, 253191542754] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path42_2 : checkPath 42 947 [
+    252855010914, 198915769994, 424654196824, 199293912674, 123837892194, 350123380844, 156218410594,
+    123879835264, 134617252184, 166956158434, 231716871374, 253190722934, 156092419534, 91541587554,
+    166913396214, 167039222094, 253107656054, 295804682574, 198873334114, 220726808094, 123879835224,
+    102236569934, 285530779224, 156218414434, 134700974434, 220600487404, 425031353954, 382335147234,
+    220600484274, 296141213134, 253107162614, 123753841004, 134617583094, 166955172194, 349743928674,
+    123837892204, 328646251904, 134700975704, 199126144354, 285530608994, 220726808654, 252729183714,
+    199126144384, 317868861174, 123711406494, 252813231694, 296139899224, 70024315234, 156217917774,
+    350123385954, 156218742744, 199294404174, 253191209304, 252855505024, 231715389774, 252939060834,
+    350207763694, 156049981794, 393030783074, 166913393004, 220727299614, 167039223414, 167039714954,
+    166955337304, 253107164494, 317237743064, 349744585954, 295678363244, 253106832984, 317153198414,
+    134574653794, 284941108864, 328647730934, 166787401294, 134575312344, 123879835214, 231379681624,
+    253107328354, 134701141504, 134448824704] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path42_3 : checkPath 42 1523 [
+    253191704044, 166955663744, 253232006754, 220768257624, 231716868194, 231715881324, 134701469784,
+    296265564524, 220727302104, 199125649034, 296267040344, 167039714914, 199251805774, 156175810904,
+    91541587554, 328648220494, 167039551074, 350122562934, 199125979304, 447012791394, 166703513944,
+    253107324494, 123879834044, 220894908504, 285444919374, 167038566774, 231506988544, 295931168334,
+    295636582774, 392694255084, 317153199714, 253232170594, 252855012834, 328100988574, 393283262434,
+    91499151704, 425283837774, 167040044544, 220894416374, 199251973504, 220895563884, 220474492564,
+    231631835274, 91499151714, 285067759704, 220642263374, 253191708504, 231338395214, 317237084534,
+    220726808064, 134616596834, 285528641634, 220600811934, 328647071054, 198999821844, 231716376014,
+    156217754034, 199168415074, 479602530284, 231338231394, 295930187224, 253107656014, 285151808984,
+    91499151724, 199041106274, 199125976694, 350205464654, 134617089654, 156175319434, 166913724534,
+    349955286754, 220769574784, 134616596814, 166956156504, 199252464974, 155965604214, 350079143424,
+    317152706894, 253233152404, 220769243214] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path42_4 : checkPath 42 2131 [
+    134617583074, 156217919064, 220894413134, 70024315254, 253232172524, 317616218014, 296392379964,
+    231716872024, 156175976034, 220390606444, 199166935444, 156218249294, 220642921944, 252812738924,
+    102362399124, 134617581134, 220726808664, 91541094764, 295636418914, 446506681954, 166956160344,
+    123879835264, 123879670094, 296140394034, 166956155234, 317405515854, 252854026594, 350081440984,
+    350206453474, 156176467594, 328353472354, 231632488024, 253190553934, 349869757794, 134701631064,
+    91541587554, 231716703744, 102362891874, 123880165474, 220769076874, 285444425304, 134575145314,
+    296056838144, 220726316524, 231632815714, 253107159384, 285067432134, 253190557214, 166955663734,
+    102362399084, 134701632984, 296394347874, 166829510094, 317910639714, 393157606194, 317616054144,
+    296268023374, 123837727124, 102236569964, 252939388504, 425116713344, 123837727114, 231631835254,
+    231464060494, 296394020824, 123837727084, 220769244514, 393324715874, 382332191064, 296266548814,
+    220726313304, 134575146594, 123753349484, 199252466904, 253192201294, 123837727074, 123879178614,
+    220769246414, 296268025334, 155923661164] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path42_5 : checkPath 42 2749 [
+    220390605144, 199293257354, 296183160694, 252939388544, 296392875854, 156092416354, 199252466904,
+    167039549774, 166954680724, 134491259274, 328606610264, 156218410594, 220600487404, 167039551074,
+    285529134424, 166828851614, 123879670124, 156050146934, 253107163234, 134700975714, 167040212204,
+    253232664694, 156176467584, 220516434314, 511521354584, 285319087714, 166955336034, 123879178574,
+    198999654864, 285443768654, 296056997494, 156218412524, 285403799384, 361068544394, 231632822104,
+    134575146604, 328649044864, 220895396194, 123880162944, 328395414744, 123753842274, 166955830824,
+    231715225974, 231379848654, 252981827604, 134701467334, 91541587544, 296057001934, 123879671424,
+    296267211874, 511392405464, 166955666944, 361071674594, 328730955244, 317531178584, 253106831724,
+    167039714994, 317405349454, 349618265304, 296266224974, 102236569984, 91499151824, 70024315214,
+    220894578274, 231464552034, 285403962594, 220769242584, 166956156514, 285444919374, 220894578304,
+    70024315224, 199251972224, 231464550734, 253106836854, 199293912654, 70024315284, 285445904334,
+    252980348564, 231254347874, 360860306984] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path42_6 : checkPath 42 3433 [
+    328647726484, 220769574764, 317279686744, 296057329614, 134575310424, 252939392974, 134700975794,
+    296266716524, 167040210944, 296140888034, 252939554934, 102363055694, 328143424984, 134575309154,
+    167040205134, 220641771874, 253107164534, 134701467214, 134617255424, 317363572214, 156217755214,
+    199293750774, 285024993674, 156175976034, 220895075544, 296392547554, 199294244204, 199294735714,
+    199252299874, 361071674004, 296140721664, 252981821774, 134491259224, 317867378314, 317741549154,
+    231464719704, 166829343084, 166913885814, 231506991084, 317910795874, 199293423074, 123879837234,
+    253192201314, 156092420174, 285445899894, 220769570954, 220768257624, 252939556194, 231631506974,
+    317279519054, 199167922294, 252981333514, 285319583064, 156091924814, 253232170614, 123837728394,
+    134617253464, 134617579884, 295889227934, 296392382424, 199251805794, 393325368654, 134701629784,
+    231337247074, 167040047054, 382418207104, 328477820504, 231632488104, 156050146994, 393157592704,
+    220727296334, 360229192024, 317868368994, 382336127074, 382545839694, 102362891874, 253233157554,
+    231716210254, 296267702114, 425243367444] 4073 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path42_7 : checkPath 42 4073 [
+    199167593954, 446967893504, 220725657934, 166913723874, 220600487424, 134617088404] 4127 = true := by
+  decide +kernel
+
+private theorem cert42 : Good (a 42) := by
+  have h0 := prefix_start 42
+  have h1 := path_sound h0 path42_0
+  have h2 := path_sound h1 path42_1
+  have h3 := path_sound h2 path42_2
+  have h4 := path_sound h3 path42_3
+  have h5 := path_sound h4 path42_4
+  have h6 := path_sound h5 path42_5
+  have h7 := path_sound h6 path42_6
+  have h8 := path_sound h7 path42_7
+  exact winner_sound (r := 4129) (ws := [173347, 173357, 173359]) h8 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path43_0 : checkPath 43 2 [
+    91583529929, 107584553614, 96931351054, 86151825304, 139965073294, 96889242904, 107626496654,
+    64634717464, 129269105314, 172428821134, 258539692834, 96973129624, 140091396494, 129311870744,
+    172176836514, 96931021474, 75414078094, 193988529314, 150786541464, 161607682574, 226117230114,
+    279929162904, 129143603874, 140091393964, 247801939864, 161481852814, 150786707224, 204767560334,
+    193987872024, 161439744714, 118490401944, 96931022754, 193945601934, 183166076214, 237105648014,
+    312520549154, 161649462434, 161439581464, 161607518114, 204431855394, 140006359694, 215462217654,
+    107752327054, 290540916504, 301699736974, 215252993984, 290667730624, 183167225624, 140006524814,
+    129101497624, 258580485794, 193820757774, 344354654134, 290836154274, 107752327074, 107626496674,
+    161608175374, 193862698274, 150786543384, 140091232654, 312268727094, 107668767434, 215337047064,
+    204558174734, 150702163224, 258496430794, 258076839074, 247843721014, 139964580494, 247464757144,
+    204431526434, 129143112364, 118447966114, 150828979874, 226242561304, 129227491874, 172219269804,
+    193862535064, 301700223404, 193735888054] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path43_1 : checkPath 43 419 [
+    172429975054, 150828651574, 268855543694, 323216512674, 215506131864, 161566229154, 354881045164,
+    247718055064, 204641736334, 150702163224, 172345592384, 226116076204, 215211214744, 193904806444,
+    183167224984, 236895934114, 269318227904, 237022578574, 280055484254, 161649788834, 150702656694,
+    161608173474, 204641735074, 172092785294, 377029269154, 215505800374, 107626332834, 333743889954,
+    193567621774, 161565082914, 96889243554, 215463694104, 226117061134, 161565904064, 344817503414,
+    290918569614, 226326611224, 161607025314, 107752325794, 301697437454, 129185384384, 376650304664,
+    140007345954, 161482183084, 215336387894, 237022254764, 118321808694, 172303651244, 247296984994,
+    150828977954, 376650306584, 172303157804, 86109553954, 118490074264, 323300892844, 129185056024,
+    333912476234, 161523961014, 161607516864, 301782800654, 215252501814, 129269598734, 161439745304,
+    172428823054, 452693696054, 172429477834, 161439745304, 193820428174, 226241578904, 269065751114,
+    388018014104, 365576685454, 150828979864, 193819773544, 226326451864, 193820265004, 247675618614,
+    193946585004, 377198690584, 161566231074] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path43_2 : checkPath 43 947 [
+    226285164194, 237022745034, 150786543384, 129227163554, 64592773794, 161565740844, 290667733794,
+    312478114624, 86151824664, 172219601314, 398798531854, 258539359414, 258496927374, 387892028834,
+    129311213494, 129269600014, 355470542134, 236979653134, 290920375074, 290372650334, 150660220824,
+    430421116814, 312479094424, 355386332834, 333490094754, 140090904364, 323132626594, 258203159714,
+    247843394674, 204768380814, 258413041334, 204515413804, 161565411254, 301699401634, 107752161954,
+    237106465324, 193903985984, 129311868184, 258497586594, 269319379234, 193945767694, 161566065954,
+    226325465024, 279677177014, 161607680734, 204640749454, 279677175064, 237022741154, 226116079374,
+    355050132514, 193862538264, 290835007374, 279677176984, 204766578624, 269066244494, 96846972194,
+    193862045614, 236770103714, 580869818274, 161565740844, 129185383774, 279425353014, 129269596874,
+    344480979864, 225906688654, 193778652184, 129227491874, 301698908844, 420357410584, 354965916174,
+    150786704674, 193778157504, 312352120374, 107668440974, 161565574424, 355512158734, 215504160664,
+    204684007074, 301531144384, 290709675584] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path43_3 : checkPath 43 1523 [
+    258371586604, 96846972224, 150828158114, 247717399704, 226116407074, 129269434284, 161649953944,
+    140090902444, 193989018904, 226116403914, 215336881944, 258497911074, 226032519694, 86109553944,
+    161566232354, 323048245134, 312142890914, 226327602614, 258497577704, 193526007714, 226326943384,
+    161608011534, 226326449404, 377069901464, 204556698254, 182997976374, 323006309824, 236727996814,
+    225738261814, 172051006124, 150827992994, 247801777954, 129311378594, 225948468574, 279803006114,
+    258286060824, 226159331214, 193988367424, 193988855094, 323299088704, 269445205804, 290920695124,
+    161313424074, 290919224354, 258455308184, 204767565454, 344857974424, 204768051854, 182998468534,
+    301781157824, 161608009634, 64592773794, 225905869534, 204642226574, 474212767444, 269192562574,
+    215337045234, 172429481634, 193777829804, 150576334754, 182914581784, 322922092174, 323258460824,
+    172092949164, 193862206754, 215505145654, 268982359694, 161271481654, 107668275914, 258580647094,
+    204683677474, 193904804544, 193904151054, 183167556504, 204557684494, 215210723254, 172303157184,
+    258328826254, 258581136724, 193904811534] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path43_4 : checkPath 43 2131 [
+    377029265314, 280181970584, 258622427534, 161650443574, 258621932204, 183124788574, 225947649404,
+    280182953624, 258369618594, 236896753324, 193862698324, 172429478414, 247297148184, 107626496684,
+    161648969044, 226116572814, 86151824664, 269445212204, 323090519714, 247717889954, 226326944664,
+    193903329984, 334120714894, 150828647794, 226284671394, 236980801934, 193903495074, 118447966104,
+    129269928354, 172344937034, 183040247074, 161524123544, 268982686094, 183167553314, 355218565784,
+    172428988194, 322669449664, 161607682594, 204768549154, 269361649354, 215504325784, 301404654114,
+    161439418304, 172429808044, 215337371554, 150828649624, 172429973894, 312267411294, 290666745014,
+    258623743404, 279887879064, 161439910434, 172093276814, 312394063394, 387934129394, 129269433024,
+    161608012174, 215463202004, 193820430124, 226326941464, 366251061184, 366331660874, 420229125174,
+    161608010254, 376651286424, 366376071084, 258455472034, 118448129954, 484446381464, 161481688974,
+    193903494424, 172302993954, 269361653804, 226242563224, 452357326734, 161650279714, 86151825334,
+    140090902414, 355677799734, 140007346604] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path43_5 : checkPath 43 2749 [
+    215000515864, 172429478474, 355555424694, 193651673024, 236980306574, 193988855074, 150786213784] 2801 = true := by
+  decide +kernel
+
+private theorem cert43 : Good (a 43) := by
+  have h0 := prefix_start 43
+  have h1 := path_sound h0 path43_0
+  have h2 := path_sound h1 path43_1
+  have h3 := path_sound h2 path43_2
+  have h4 := path_sound h3 path43_3
+  have h5 := path_sound h4 path43_4
+  have h6 := path_sound h5 path43_5
+  exact winner_sound (r := 2803) (ws := [120473, 120503, 120511]) h6 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path44_0 : checkPath 44 2 [
+    80804004169, 102362564174, 69982536654, 123669464024, 102320620494, 145396778584, 113016259534,
+    123922105304, 102194790754, 69940265294, 188262073314, 210116037464, 231422281934, 209821289304,
+    102321111394, 80719954274, 199168249934, 80719791074, 113058203224, 242496884814, 209736910434,
+    220852966104, 134659688674, 69940265324, 113057874904, 102278677454, 188514390744, 134659362894,
+    113099817944, 145396777354, 285613999064, 199210029794, 102320783694, 145312892534, 113058531534,
+    156050312034, 220935701474, 188346451544, 242032558434, 199294569314, 134364774734, 285530940534,
+    145480995534, 188514716504, 113016258894, 252897445504, 210115873664, 145396942424, 274833496014,
+    123838055384, 102320619874, 274707173454, 145438229494, 134533366754, 113016259554, 134659360994,
+    274456495054, 91583366114, 209863232344, 145270786894, 188472772214, 102320619914, 242201314904,
+    69982536654, 188472445784, 274833330954, 339426435554, 209863230454, 102194463054, 113099817944,
+    199210027874, 113016095084, 242454948834, 113058203234, 145438888664, 199294572514, 231295467884,
+    113058202584, 199167758444, 274793518454] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path44_1 : checkPath 44 419 [
+    113058038734, 317363409654, 242369088334, 156260521314, 339425444824, 263885867874, 199083213804,
+    113058203224, 231673447374, 188472776024, 241906729344, 242244079724, 317868525144, 231127861484,
+    220852799064, 134659359074, 242368921984, 210157162574, 91583366814, 145438722914, 123795620854,
+    134616924514, 199210191714, 274581832014, 209989714914, 188388885494, 209821618274, 113142581474,
+    199293583694, 242327144034, 80719791074, 209821289304, 339259811534, 123837236224, 145270457334,
+    392441284814, 145312892504, 242244078434, 209947613154, 145481158734, 253276247424, 274414064984,
+    242243256674, 210157160684, 339174612214, 134533040364, 220853296374, 145396615404, 209821287394,
+    253273785954, 242033709784, 134659359084, 156259534434, 123921449944, 199041434604, 188472775384,
+    145397106954, 209863721974, 113058529664, 403094159694, 371765999734, 199209535694, 209989224024,
+    371765821774, 252771124214, 80803841034, 156050310744, 404187302734, 188262564824, 134659691274,
+    123921942104, 209947444174, 209821289304, 274203857064, 339174775384, 145270457324, 274792701174,
+    145396122604, 156007547864, 263885375714] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path44_2 : checkPath 44 947 [
+    274203689314, 134659361674, 156176632664, 145354671074, 166955499874, 210031332204, 123669464034,
+    349911702144, 468277418584, 264011696354, 166745129934, 188514223094, 263886688334, 274751087714,
+    253192034934, 166998266574, 188515210614, 209778688974, 253276253154, 123921942174, 220726479704,
+    242117759054, 209990047064, 231505675234, 166619300194, 134659195884, 156176632674, 209821451874,
+    274539890354, 209946461134, 220852800374, 166998268524, 285361689334, 145228515554, 166955993954,
+    199168084844, 210115056384, 188513732184, 231295140194, 199041270114, 242117429454, 285151151074,
+    220558707584, 145438884854, 242494915614, 263508708174, 446801108184, 134659359074, 274456007374,
+    91457209314, 156133705304, 145480665294, 220852474584, 274833496064, 134659197134, 156260681314,
+    123795293294, 360650261474, 113142415714, 199293583724, 252938734494, 252895970294, 231296125194,
+    145396778584, 210030838734, 274750102104, 145396779234, 166871613804, 156176630744, 306415946574,
+    404020024674, 220853295744, 317952417014, 80719954894, 188262565464, 274246126414, 123921122264,
+    113058203874, 145480008064, 209905174784] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path44_3 : checkPath 44 1523 [
+    199294077804, 242328127104, 220937833314, 285612361304, 360902088674, 231631667564, 339343856344,
+    145480991724, 113100637784, 209904681354, 220726969304, 198957877474, 242033049934, 285530939864,
+    134616926434, 134659195214, 80719791074, 317698295414, 134617416744, 156176139234, 382542891864,
+    113058530254, 220852966844, 188514390744, 242412345294, 123795293174, 145396781184, 263970080974,
+    306877975414, 166619300204, 253275259874, 209694639074, 188345960034, 274540059294, 220432057314,
+    242328130264, 338754687694, 350289020544, 210116039414, 69982536704, 145397107564, 253150086164,
+    166955503754, 242327311074, 188388394584, 199210521294, 307089656664, 134659195854, 274793520374,
+    468358676864, 306961697634, 166955336674, 145354344734, 145270784974, 210116037524, 339510976334,
+    317698294834, 210031821154, 231506823404, 285486532194, 156259534424, 102278840654, 113099817944,
+    490212978284, 209989061474, 274751249654, 134659359054, 285403633014, 339301756554, 220937181814,
+    263718589154, 339511637504, 102278842574, 317826587224, 242410867534, 188472936054, 113016095104,
+    231631670094, 403263083284, 231422773454] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path44_4 : checkPath 44 2131 [
+    339218029794, 188514715224, 263592264654, 188514390774, 264013665004, 91457209374, 220852307644,
+    253191379544, 263970081634, 80719954284, 339344017044, 166955499854, 242159535064, 199168251884,
+    242412669844, 242411360334, 220852962264, 242370398444, 209990046434, 349913176674, 210115384024,
+    231674105984, 166745129934, 210115054514, 134659359074, 274581344334, 339175588834, 274623945304,
+    209946953954, 500951700234, 306962023394, 274538907224, 199167757134, 317573944674, 307088185944,
+    242412347874, 274748457344, 199168082914, 102320783714, 134533040394, 242453631704, 339259977314,
+    166955828224, 145396779244, 209862739554, 307087199064, 263592100934, 544110273694, 123795620854,
+    361028406124, 188262565464, 306584371554, 274707990734, 91457209314, 350291487794, 199168249984,
+    210157816654, 371808262804, 166702858604, 188219802584, 102278677504, 112932209034, 209863230454,
+    113142580174, 242453961304, 199294081004, 209737401954, 242075978594, 220725986904, 166955997134,
+    307131605464, 307088998754, 242496225644, 350037531224, 80804006094, 307005773154, 188388889974,
+    113057710414, 188514386934, 199041926124] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path44_5 : checkPath 44 2749 [
+    274751248984, 199168084234, 510890398454, 113142583424, 199210517454, 188514882274, 242075487064,
+    339174445774, 253276408724, 457623725834, 220685030744, 425577109474, 113058201964, 339342379874,
+    156175647704, 198957876254, 199209699564, 123669464054, 209905504354, 166745129314, 274582159724,
+    242454119414, 242496233344, 339174940554, 188472772184, 339048124514, 210157816034, 80803840974,
+    339469682384, 339173458894, 145270129654, 209947117804, 145439216344, 209947607434, 156133376984,
+    209946626284, 188346451584, 307003970274, 317826745344, 306752144344, 264012024674, 339509661864,
+    285486699254, 231631668174, 188514390804, 231506661574, 156260025944, 209821618254, 252813394944,
+    123837236194, 220852800344, 80803841024, 307089656034, 145480500204, 350080779224, 242496719084,
+    253065222834, 339257838414, 242158880344, 425157679694, 252813067904, 285529627984, 307089005134,
+    209863232354, 123669464034, 253065545314, 145439216344, 199209206114, 242496717134, 285488502144,
+    253274277464, 166955995904, 306667766734, 500657449974, 231631669454, 306962355604, 231632651214,
+    253275917204, 166702858594, 199294409384] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path44_6 : checkPath 44 3433 [
+    479265343124, 166997446764, 403472303064, 145228514254, 113100146264, 274833330894, 188345631794,
+    199041270764, 382125435904, 209736909794, 220936685174, 113058530254, 220685193944, 263507886434,
+    80677683534, 242201478754, 274665718774, 371092112334, 188472936064, 209736909814, 393238202574,
+    371008557814, 274834807434, 274667199714, 242453465944, 113142418274, 242117757804, 123795621474,
+    242032722914, 274372122004, 199083704704, 199041270734, 252939719384, 435938514954, 253064563554,
+    123795620824, 198957548524, 252896789494, 199167099244, 123669464034, 253149434594, 382545842994,
+    263971725794, 339300761934, 274793192054, 145481158794, 306836526424, 102278841314, 328519600414,
+    371008717774, 274666869494, 328437029514, 274751083224, 242412015694, 317826259574, 263718425354,
+    242411524824, 198915605484, 274793517854, 156134198104, 339131517794, 274329191374, 382290248664,
+    199294077154] 3929 = true := by
+  decide +kernel
+
+private theorem cert44 : Good (a 44) := by
+  have h0 := prefix_start 44
+  have h1 := path_sound h0 path44_0
+  have h2 := path_sound h1 path44_1
+  have h3 := path_sound h2 path44_2
+  have h4 := path_sound h3 path44_3
+  have h5 := path_sound h4 path44_4
+  have h6 := path_sound h5 path44_5
+  have h7 := path_sound h6 path44_6
+  exact winner_sound (r := 3931) (ws := [172877, 172883, 172933]) h7 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path45_0 : checkPath 45 2 [
+    91541588169, 86193275534, 75330028174, 172261376664, 139880695054, 86193603224, 172260721934,
+    118279701144, 139923129634, 118448292494, 172387042594, 172386222744, 140049121934, 237021434264,
+    140049125794, 139880695074, 86067446414, 172260721954, 140048467224, 140048960014, 150786544034,
+    139922309784, 183209329954, 86193603244, 236896422424, 118447473294, 75330028184, 301613712014,
+    150870263064, 118448292554, 150870917784, 172386550434, 204726602254, 86193603254, 172387042574,
+    183209495074, 237021267234, 312099475864, 118405857954, 204682691874, 172345099534, 140049121974,
+    150617784974, 118405858584, 311974134414, 236559895104, 204557517504, 172344279704, 204684331534,
+    150870428184, 150660547234, 236938368014, 86193603254, 140049122594, 172387701154, 279846257954,
+    75330028174, 172134892194, 140048960024, 139880694414, 150785885494, 236938855114, 236769776024,
+    86193275534, 344815534744, 301446927434, 236938527394, 183125117494, 150870263054, 172388031384,
+    118447473314, 204726608684, 204683183394, 237022249634, 280098741144, 312561337634, 247674799404,
+    237022254104, 86193275564, 183125117494] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path45_1 : checkPath 45 419 [
+    301571605774, 183124460214, 150870919694, 247423304994, 204472976664, 150870262434, 236812538284,
+    333827449624, 75330028174, 237021925784, 86067446464, 75330028204, 247549628824, 183124627884,
+    247549956504, 86067446434, 204683346624, 279761224334, 118405530334, 183125447074, 301571770934,
+    247633512994, 118405858594, 183124624654, 247759342114, 183208510774, 118447800994, 86193603234,
+    204684166414, 150786544034, 280139370914, 333827285144, 139880694414, 333827777344, 182872803894,
+    183083176334, 398209356184, 118448294434, 86193275554, 150660549134, 236559895104, 183125117464,
+    150869443234, 247759838124, 280097923254, 204599952044, 366292828854, 86193603884, 301361070754,
+    150618112674, 301615196184, 236938369964, 172135383714, 409369168024, 118448294444, 236769116824,
+    312562326474, 172260721974, 183208346944, 333954261774, 183209493174, 279888200334, 140048958744,
+    204598805134, 86067446454, 301572759754, 344901388824, 204598477454, 204473635224, 172345263434,
+    247886490264, 183083176334, 236938367384, 301446435304, 139880695064, 236812211244, 183209329334,
+    237020775724, 118448293144, 183124460834] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path45_2 : checkPath 45 947 [
+    279888208034, 237021434314, 311974462104, 311932195874, 140048467234, 172387701164, 204600286114,
+    150786376384, 183125117464, 150617784994, 204683184654, 139880695094, 247884678414, 140048958754,
+    279509566134, 247633019534, 118405857974, 280140359694, 182998139554, 139923129694, 398503946264,
+    140048960014, 118448294424, 150869443234, 183209493794, 172261380524, 247507683874, 86193603874,
+    236938531954, 172260721294, 150786378294, 236938535084, 139923129014, 139922309794, 204558009634,
+    183208348204, 247758685504, 237022745624, 118405857954, 140049125794, 172388026894, 247884678434,
+    139922637504, 183207527094, 139922638174, 204599952014, 172134564504, 247758848674, 204558010894,
+    182872802594, 139880366744, 183125116174, 280097758104, 463434716224, 118405530254, 140048466594,
+    172387044014, 247758850594, 204684330274, 312478442284, 301616013534, 150870430134, 182872802634,
+    247634002584, 118447800974, 365661229464, 365660570914, 204600281644, 139880695064, 312058515854,
+    183125117474, 236896092864, 527730942134, 301741345294, 150660547864, 150660056334, 237022417944,
+    150869443234, 204726115264, 344817509184] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path45_3 : checkPath 45 1523 [
+    247632364844, 75330028224, 172387697954, 301363365144, 247885500834, 140048466604, 301362549144,
+    312099967404, 183082517784, 140048958154, 118448292504, 172386550434, 279971928974, 334036505624,
+    312184677154, 150660547854, 150618113314, 333785013174, 150660549224, 172260721314, 183083174424,
+    140048958094, 301572752764, 312352119704, 118405530254, 172345264694, 204305203904, 183209329294,
+    118448294454, 247633514924, 441410355874, 204726274594, 86067446434, 204684166494, 118405857954,
+    204599461144, 301363368334, 279845767744, 172344279734, 204683841984, 172134564524, 398715625684,
+    473748439754, 247634007074, 237022741144, 150870426894, 172387701144, 204725289614, 409576572214,
+    172261377344, 279846094114, 86193275554, 247634010334, 236938863374, 279762209364, 204725293454,
+    204347146994, 86193603874, 150660547244, 183124624034, 441791612184, 183209329294, 150785885464,
+    279972090284, 172387206434, 301446929334, 183125119374, 344899749174, 247507190474, 150660547254,
+    150870921634, 183125445184, 398505422734, 279762208024, 183083174414, 236810732214, 311974136384,
+    139880695054, 86067446484, 344689052174] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path45_4 : checkPath 45 2131 [
+    183125120034, 182872801944, 398461504014, 140049123894, 247507683884, 312562651614, 366039040764,
+    204304876184, 279888528034, 312184183724, 247885501524, 183123969294, 247885992344, 247422649004,
+    280140686164, 150660056334, 236937544344, 172135385644, 150785884834, 279971107234, 559440046104,
+    183125449664, 312350968334, 139880694514, 204725125794, 344059906574, 150786544034, 279972578584,
+    409450748834, 301573577674, 172344608034, 366248923544, 301741351054, 204725291554, 409238569624,
+    150618112674, 280097756224, 118279701154, 183125443874, 204599296714, 409200560664, 150617784994,
+    366038058304, 409578381484, 183124627874, 279972418584, 150870917894, 279761881694, 280097425974,
+    139880695084, 140048958744, 237022745634, 280098736654, 172092621474, 279887053554, 280141179584,
+    463140140814, 182997811924, 172345756204, 172261214744, 183209497024, 344817338954, 312309191094,
+    280139695374, 118447473304, 182872802604, 204599297314, 398252280354, 150617784984, 118405530254,
+    86193603224, 441789646114, 247760163244, 366165861144, 172345262734, 333827281314, 204726602294,
+    183125119374, 312310669494, 279888536364] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path45_5 : checkPath 45 2749 [
+    140048958104, 247759667914, 247549956534, 140049125824, 182997811854, 172345754274, 301363370904,
+    279887708814, 344395614804, 366288896714, 236685230744, 139923129634, 333785830444, 236896424994,
+    301447422104, 118447473374, 204726608044, 204472648374, 182830039714, 86193603874, 366418664364,
+    204684329654, 236938531904, 172386550474, 236769116824, 172260721954, 236559893154, 280097923214,
+    118448292624, 333954099854, 236895438134, 344395612844, 237022741784, 183209003594, 247885668504,
+    182872802604, 247674799424, 312352448674, 301573578944, 86193603864, 334078608674, 398587008104,
+    204725289654, 280139696654, 172386551124, 236937548294, 301615192984, 172387701134, 279466803904,
+    505751802274, 280139859224, 301362549184, 172388025634, 118279701164, 279719283224, 204599956524,
+    409199903474, 118405530254, 204683838744, 280098739214, 150870921664, 139923129104, 150660547214,
+    344312710434, 237021266594, 139923128994, 204558013464, 150870428194, 301363370894, 139923129664,
+    366375568664, 441159680704, 86193603214, 183123968694, 204725783054, 172387042004, 183125447054,
+    150785557204, 204599952674, 204558009704] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path45_6 : checkPath 45 3433 [
+    204347146964, 247507027244, 150660547864, 204684329614, 150870430104, 247885497614, 140048958834,
+    204683184684, 183125115584, 118405858594, 344396596534, 236938859534, 334079930264, 204684331554,
+    344774912014, 236559073954, 86193603254, 118448294414, 150618113344, 150660547254, 301110232334,
+    247634002614, 301616015434, 409577399074, 204557519384, 301194776994, 441788342444, 118448294434,
+    344269621794, 280141180884, 247549626944, 204725291534, 150869770904, 312350967114, 334038631714,
+    237022913304, 279719941164, 236769609014, 312478769324, 301573083554, 237022413474, 140048960114,
+    333658031394, 279971105294, 183125115574, 236769116874, 140049122584, 182998796834, 183209500894,
+    409368658574, 312310665654, 183209002314, 333575134104, 333951632014, 527982769974, 172345263434,
+    118447473304, 150618113324, 334037158494, 204599955864, 247549959074, 301741353614, 183124460184,
+    118448292514, 236517130894, 150869771584, 280140687384, 344900242024, 247885173874, 236812210624,
+    172388026894, 247885496984, 172261376674, 333785835554] 4019 = true := by
+  decide +kernel
+
+private theorem cert45 : Good (a 45) := by
+  have h0 := prefix_start 45
+  have h1 := path_sound h0 path45_0
+  have h2 := path_sound h1 path45_1
+  have h3 := path_sound h2 path45_2
+  have h4 := path_sound h3 path45_3
+  have h5 := path_sound h4 path45_4
+  have h6 := path_sound h5 path45_5
+  have h7 := path_sound h6 path45_6
+  exact winner_sound (r := 4021) (ws := [180871, 180883, 180907]) h7 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path46_0 : checkPath 46 2 [
+    80762062409, 102279004494, 112974316494, 145480665944, 188262564814, 80719626584, 156260025934,
+    69982536664, 155923661794, 253149929934, 69940265314, 166871943384, 145396777934, 102320783704,
+    274751247714, 156133704674, 145312892494, 199294570594, 199209042264, 220853782094, 80803512674,
+    199167263704, 156007547874, 188598273644, 166871941464, 91499152334, 264012189784, 113058368334,
+    199167264984, 188599258634, 80719954264, 113100309474, 145396779854, 295973274614, 91583366094,
+    80803512674, 134659360994, 134616924504, 113100146274, 285613999714, 188513731534, 231632651254,
+    188598605134, 274749115224, 253191538254, 145354179584, 177734865024, 80804004184, 113100639694,
+    339384819544, 113058367074, 339342871374, 166996787574, 220809544674, 91499480674, 80762061794,
+    145312072654, 134659197154, 209821286744, 220811350734, 166955832054, 242327636874, 199294573144,
+    188346618574, 113016259544, 242410703754, 177482547554, 263886687094, 209988733774, 69982536664,
+    188514225634, 210072946284, 113141924194, 166955008354, 199335529304, 220935702114, 145312893804,
+    209947936984, 188220294764, 457497403254] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path46_1 : checkPath 46 419 [
+    242328130254, 113058531574, 188472447694, 166829179234, 210157652184, 156134198754, 285361687404,
+    210156339544, 220558706254, 134659691224, 91499480704, 156049490924, 242412341464, 274540880364,
+    209778854104, 188514715234, 242285364224, 145270621774, 134617252894, 177819239394, 112932209014,
+    188346617314, 177609033314, 156007875534, 231506821474, 263718425334, 220726479714, 274244977634,
+    339426435534, 231421296994, 166955997154, 166871450584, 145396450894, 209905501184, 199334871414,
+    274751247054, 177608541144, 382377091554, 274497948514, 177734370894, 328395086464, 295804850264,
+    91499480674, 382504402924, 328142440694, 274119640684, 210073274614, 210073111404, 199210029794,
+    177819239394, 210157650904, 210116363884, 242496717794, 145481160664, 253274772844, 177735190744,
+    188598111754, 209947117814, 156134198144, 209988568014, 80677683574, 242285368014, 166871450584,
+    220684207694, 231548113654, 188262566794, 295551877464, 209989555534, 263844907224, 156133869194,
+    102320783704, 177524327374, 403095145304, 145396944424, 210156832984, 220852799084, 134616926454,
+    177524655084, 263718093144, 188599092834] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path46_2 : checkPath 46 947 [
+    156050312674, 285613511434, 102320783704, 188598605154, 156134362594, 242454123244, 145228022114,
+    166954844544, 199336517464, 220852798434, 242159371214, 403725279734, 349659383374, 134533039074,
+    134533366774, 242159535694, 274582161654, 91583529934, 403810634594, 145480991774, 242243753944,
+    242454616654, 231547620184, 350039010274, 188514223074, 242286351724, 199294402914, 134659359074,
+    210156833074, 113100310094, 210030840694, 274413078124, 166955995894, 220852799074, 156260520674,
+    220937339884, 360648295424, 102320783704, 145396778594, 220348499554, 339426921294, 199334872034,
+    113142089984, 210072781814, 177776313374, 242201809614, 393326036184, 177398498274, 339427913934,
+    113016095074, 166619300184, 403515725134, 231548112984, 145312564864, 242201314894, 242159208674,
+    263382057454, 177735355874, 242411524834, 285404617324, 177482547614, 264012683254, 306837177354,
+    339511138904, 188220130894, 403810148824, 177398825954, 533120705004, 166955010264, 241948836814,
+    134533366754, 145480665344, 306920902774, 242327638734, 231295631704, 253276416974, 199209535704,
+    177608541794, 307005279104, 629967677824] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path46_3 : checkPath 46 1523 [
+    220558214124, 166955336704, 102278349154, 177356719064, 188598109794, 339216549484, 113142089944,
+    112973988844, 145270786904, 285614491274, 295720635224, 188599092834, 209989555534, 177440605144,
+    112973988834, 253066040014, 166870958434, 145354834294, 188472772264, 166997936994, 209821125464,
+    382250767054, 242158715964, 296350274264, 403893704014, 102278841334, 210116037504, 188472775374,
+    134659359094, 446844367084, 328646744674, 242116772194, 177819078754, 102320784414, 166997772514,
+    113142416344, 113100637774, 296223787264, 242496717174, 274540873344, 242285202924, 199083705364,
+    156050310794, 113058529634, 263634700504, 241949328334, 134659195864, 145270623054, 177735190774,
+    242328626304, 339175268834, 242201810274, 112932045854, 220853294414, 274497782164, 91583038414,
+    177608870194, 339175269474, 350291163244, 274456005474, 295973113944, 317740402254, 80803840984,
+    210114889324, 328564490594, 145354344694, 113058368334, 263971554294, 306709877514, 134406717814,
+    274538907234, 156050310144, 252770633294, 296351744344, 274665229774, 339385631734, 188599092224,
+    274749607374, 328395739924, 210073930574] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path46_4 : checkPath 46 2131 [
+    295930843874, 134659691224, 253023110734, 328522389494, 242452972524, 338922783774, 242370561084,
+    134658868184, 80762062434, 220937833324, 177819570964, 156259699534, 296307673304, 317868525164,
+    113058038804, 156260025934, 134616926424, 210115380204, 177735354594, 199210519394, 166955995224,
+    156133869184, 252937913294, 134533366194, 177777296994, 145270457934, 145228349794, 242369416024,
+    242454450914, 220937835914, 242370398434, 199168250584, 220558708174, 231295140194, 134616925144,
+    446675764834, 447222990464, 91583529954, 188513732194, 188599257994, 145354342744, 91499152354,
+    113058368384, 156049818604, 166829672674, 113141596504, 145396778694, 242117431454, 231296127094,
+    188346617324, 177692427224, 209695130594, 285109044814, 145480665314, 274834807474, 253150093824,
+    274793186894, 113142583444, 188599092204, 102320783704, 220558377984, 210073437834, 435433718134,
+    242454121294, 177440770264, 155923661804, 134658376034, 328521072994, 113058201944, 274540549454,
+    177692756184, 285488008034, 209990047084, 209821616344, 253022621134, 263592755554, 210073933814,
+    339425445454, 134533366134, 242453466604] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path46_5 : checkPath 46 2749 [
+    145354179544, 285486531594, 102320785654, 349785704064, 242286187854, 134490932194, 113058038104,
+    177734864334, 113015767444, 339469691274, 242244081624, 156134198754, 177776313964, 360900936674,
+    134617418584, 177608705694, 306750833644, 296309150454, 113100639074, 177608213474, 317574108524,
+    199294405494, 220937839104, 145312891914, 263508214744, 188346123874, 156133869154, 253023773134,
+    242495905744, 242412176334, 166955337974, 285402318444, 134617418584, 274497948554, 145354178904,
+    188346451564, 231421954944, 166955993314, 263886690304, 177567089624, 188598111714, 156049490984,
+    500950724854, 145270457294, 145102193044, 209820796614, 102321112024, 209947608654, 242286019584,
+    296183487074, 198957384024, 253023113984, 209694966754, 253022618604, 424948454104, 188599092844,
+    242411029554, 177525147214, 425706880984, 209737401934, 296098941184, 274582653264, 177776972494,
+    199166771554, 360984822114, 134659689314, 296310130904, 274667199074] 3329 = true := by
+  decide +kernel
+
+private theorem cert46 : Good (a 46) := by
+  have h0 := prefix_start 46
+  have h1 := path_sound h0 path46_0
+  have h2 := path_sound h1 path46_1
+  have h3 := path_sound h2 path46_2
+  have h4 := path_sound h3 path46_3
+  have h5 := path_sound h4 path46_4
+  have h6 := path_sound h5 path46_5
+  exact winner_sound (r := 3331) (ws := [153137, 153151, 153191]) h6 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path47_0 : checkPath 47 2 [
+    69982536649, 118447966734, 118447637774, 107752325784, 161565082894, 107542446744, 129311378574,
+    193820266904, 86151825314, 193651836174, 140090901154, 107668439704, 129310885134, 172176836504,
+    161649460514, 258539360034, 129227818254, 193904316194, 172219601304, 129311213454, 161608008354,
+    140007016344, 96973129634, 193988859564, 172302664344, 215504323854, 258455476504, 258328988814,
+    258623249944, 215505145674, 226284179224, 226325956514, 183166241934, 161482183094, 193778158734,
+    161565575074, 290709836194, 140006853144, 150828647714, 215505802274, 96973129614, 161481852854,
+    183167228814, 301447256344, 183041234574, 237022090944, 129143605184, 172219598744, 226326451854,
+    193820264984, 193862535074, 129227327374, 226033009334, 129185383714, 161650284194, 161440075554,
+    150660220174, 140006359714, 161566069144, 182998469774, 161607518774, 193862208714, 107752325784,
+    86151824654, 107626332824, 258539363914, 140090737314, 258581961014, 215379479694, 129227655704,
+    215336881954, 150660220844, 269361646114, 226284341794, 204558176664, 247844704034, 129226999084,
+    172219105944, 344689708844, 193819937334] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path47_1 : checkPath 47 419 [
+    129185056014, 172345100214, 215378494734, 96805028514, 258327840664, 312478606114, 215504815404,
+    75414241944, 247674963854, 204557191064, 258581139264, 193904973484, 258370604824, 215210558764,
+    301572097944, 193904974754, 290919712704, 215379316494, 269318721374, 161608175394, 204684003894,
+    161565410594, 215505639074, 312226780174, 140090737314, 387807316534, 312268233634, 247591571234,
+    258329480334, 226243388834, 107752655394, 172344443544, 129311870094, 204768381504, 139881023414,
+    182788589454, 204683674264, 312225797794, 118448129954, 247800300814, 129143603904, 172345429784,
+    290751619874, 226326123564, 140007015094, 193778650284, 129269106614, 182914909484, 237105152674,
+    172219598754, 140090902424, 226326943404, 161608176034, 129227656984, 193989018924, 258622261784,
+    225948142794, 161565739574, 183167223104, 247591736334, 269193052854, 129311704974, 161608011544,
+    258412872974, 301278005814, 150702163914, 172218778264, 387890054414, 301784273304, 193904481354,
+    75414241944, 247716087054, 107752654744, 376819557864, 204431527704, 129311376684, 236853496374,
+    290919221164, 172219269784, 215505804194] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path47_2 : checkPath 47 947 [
+    150828977314, 258286716874, 290920376344, 193904477474, 215463861794, 322879821484, 225990250274,
+    161439417024, 365828672024, 226074464034, 215253159054, 333743728054, 129311704974, 226284343074,
+    193820758454, 193904968974, 172219273014, 279677011214, 322922096034, 236853991134, 258624231704,
+    279802840974, 258581794584, 182998959394, 161649954594, 215379477804, 161439744674, 193946747554,
+    140090902514, 226242725134, 420019733174, 258076510124, 129269600054, 215463200034, 129227326754,
+    150786542764, 161608173504, 258455478424, 225990903074, 247422977954, 150828649614, 237105971874,
+    161355860544, 204642060854, 193988529374, 311847980174, 193820430744, 226243220514, 150828648334,
+    226032026274, 366082294424, 344059249934, 269317902104, 226327433024, 247465413774, 237106630434,
+    290919551534, 247801941154, 279888370594, 258665683884, 161481854814, 301404654134, 420231255114,
+    226283356824, 279886726414, 140091230104, 312395044514, 409409787564, 269360828824, 118448131214,
+    430758140194, 322921433664, 139881023414, 376945873934, 322922416664, 226326449294, 107752819224,
+    150576334754, 183123805504, 280055482304] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path47_3 : checkPath 47 1523 [
+    355426635564, 161607681984, 204642225954, 355510849944, 150786705314, 193904149804, 172429804184,
+    161523633324, 355259025304, 215126838474, 398335023384, 226116732834, 129101497614, 193904150424,
+    312267738274, 193903495054, 301572593954, 129227489974, 129311212904, 290960511394, 96888914584,
+    474086446734, 290835996284, 204641569304, 280055155854, 193694108214, 215253157824, 161566395534,
+    193946257974, 355552135084, 226032684834, 236896753954, 387933635234, 290962809054, 237107123874,
+    301531139864, 344816032654, 258623899584, 139838587574, 226116240704, 193904479404, 290457194324,
+    226201109834, 225990248354, 258622259864, 193778648974, 333869713304, 215211214094, 140090903094,
+    96973129664, 215463367714, 161650443554, 258286225374, 344565032334, 301699239764, 376566912654,
+    301403834354, 193904478114, 344565361324, 398083856034, 258371587864, 183167553294, 161608012184,
+    322710736044, 140090904354, 204515905334, 225864090894, 204641732534, 258539855434, 193819280054,
+    193862209314, 323342177344, 193988364174, 226117064344, 290751942414, 237022584374, 312141417664,
+    183040739214, 301447579604, 355302770574] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path47_4 : checkPath 47 2131 [
+    193946750754, 236853987864, 355302939534, 258244939574, 96973293484, 193945765854, 258496928124,
+    140006853144, 441748861474, 226242563244, 387177187284, 322837873934, 161482180504, 376776627244,
+    398671223124, 420275008654, 107752818584, 193904974764, 236979815074, 495474775714, 301067633304,
+    258538704704, 161439582094, 172345594354, 354797161634, 290498315534, 193946586914, 161355858584,
+    193903166754, 226327438154, 269065093794, 172093276824, 247842408334, 355595556514, 107668440984,
+    387304492194, 182914090304, 215252667554, 312393735074, 150786706634, 204683184664, 183167063074,
+    257950516544, 161650447404, 204684497314, 204557191704, 150828647814, 172429312734, 334037813174,
+    409491213484, 452148437144, 193904971554, 150827992974, 301320936994, 161481851634, 312521364544,
+    409406999694, 269233852244, 376650965804, 172176835224, 161523959104, 280014686154, 204515907254,
+    215379809934, 96931022744, 247802436524, 323256156834, 420188979874, 226117060504, 183125120654,
+    323174240664, 226327105314, 377068422444, 172219600664, 344354817934, 365871601314, 236770431414,
+    258287209614, 226243385654, 161271481644] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path47_5 : checkPath 47 2749 [
+    140007344024, 258286226634, 129269105334, 183124297024, 247592064654, 290835996834, 204641736344,
+    323258293774, 161439417044, 183166732234, 172176671384, 258537884834, 193861717164, 269319209634,
+    257992624664, 215505143134, 193987872684, 172428823094, 183166731554, 161523632034, 150660220204,
+    236895934134, 150828647744, 161565411274, 161229537944, 538720842914, 193903658914, 258665022734,
+    323047431824, 376567078414, 172345594294, 376524476204, 237022089624, 226116408394, 258370770584,
+    226242563884, 452106494144, 225780369314, 107752820544, 204515739544, 322963870754, 193904643304,
+    366123914934, 247465249934, 334036996564, 225864256774, 161229537944, 96889242894, 258076673984,
+    140090904354, 258496103064, 344312386624, 226116406434, 247464756524, 226283848344, 226241578284,
+    129269106674, 193778650894, 258076182424, 290625621134, 517205694144, 107626332944, 183167554574,
+    129269598114, 236896260514, 107626497954, 258244776344, 323132960034, 161650443534, 236980803904,
+    225906198424, 226326122304, 150828483854, 226243386934, 376901142414, 193946257364, 193861551374,
+    236854480724, 215463857954, 376692903784] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path47_6 : checkPath 47 3433 [
+    301404819284, 569923340204, 237021761944, 129185383694, 322753828504, 258538871694, 398670239474,
+    215504654124, 323173095104, 172429809954, 172177329974, 258581302414, 204515905944, 516405169954,
+    161566069774, 323047752354, 387220607414, 226200293134, 301573582144, 226242895414, 247801451534,
+    269444713014, 161650283594, 290709176994, 140006852504, 258328986914, 323088715564, 269360828194,
+    365744787874, 226159333204, 290919883584, 193778156814, 139964908184, 215463857354, 129269598114,
+    129269928344, 247676115884, 129143277494, 312142399404, 528067802274, 226115912354, 258245269874,
+    129311378594, 344859948174, 366458805814, 355679767754, 301405148824, 161650281634, 280013049694,
+    193609565454, 193525843894, 322753989834, 398587822744, 182997976334, 495309465654, 312395543754,
+    225990742424, 193778158764, 204641732574, 333995051544, 323255994274, 290624802574, 258496432024,
+    355596051234, 215379478414, 398799837504, 226283192984, 129311870184, 172429476594, 344606481984,
+    7392012, 161439253144, 215379313954, 355217411234, 247802271374, 172429807394, 365956137714,
+    193862208654, 592110880674, 204684499284] 4073 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path47_7 : checkPath 47 4073 [
+    118490401954, 322880308544, 247844709774, 107626332834, 451896283584, 355260014804, 258413038734,
+    129269106584, 311763930914, 312394714314, 204263096984, 183125118094, 204515903454, 366331989884,
+    398545389494, 161397638434, 280055651214, 236853987894, 323258943374, 387473244854, 247591079054,
+    193946749494, 226327107234, 150702163214, 301278988214, 323216517774, 204768382774, 312142399394,
+    215336880044, 204431524634, 129227657014, 183166731534, 204767564214, 193988861484, 96931349154,
+    193693614774, 150786705374, 183167059874, 668243898944, 182914909504, 183040412814, 355597202654,
+    322794619554, 290541080344, 129185056034, 344733128354, 215336388574, 279929818894, 161439746614,
+    150786541514, 258623907234, 161481688984] 4517 = true := by
+  decide +kernel
+
+private theorem cert47 : Good (a 47) := by
+  have h0 := prefix_start 47
+  have h1 := path_sound h0 path47_0
+  have h2 := path_sound h1 path47_1
+  have h3 := path_sound h2 path47_2
+  have h4 := path_sound h3 path47_3
+  have h5 := path_sound h4 path47_4
+  have h6 := path_sound h5 path47_5
+  have h7 := path_sound h6 path47_6
+  have h8 := path_sound h7 path47_7
+  exact winner_sound (r := 4519) (ws := [212353, 212369, 212383]) h8 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_0 : checkPath 48 2 [
+    59203010889, 102278678094, 123837727054, 91541586264, 188514553934, 123880163544, 70024480334,
+    156218247384, 134617253474, 188556331214, 123711406434, 70024479064, 134617089614, 123880162904,
+    134575312354, 188178024034, 102236569934, 188515044834, 188177858904, 263928628814, 134701140194,
+    155923661144, 123880162914, 134575145324, 123837399384, 220727136334, 134701140184, 188556332494,
+    220725657944, 102363056394, 188430501464, 156175977954, 166912737614, 102362562934, 220853127374,
+    317784311394, 70024315234, 231464060504, 231632322914, 263592102114, 166787073614, 102236569974,
+    166829508174, 156092420184, 91499316814, 360986799104, 123753842304, 134616761944, 231715391694,
+    296013906264, 317909651554, 134617583054, 156218412534, 263592919394, 220893923554, 156176306274,
+    155923826254, 188515041634, 166787563864, 263802801614, 188514060534, 123880163594, 91499151704,
+    123879670094, 263845071064, 134575145354, 134617252194, 91541588214, 188261744974, 317488744664,
+    231633311714, 328730626284, 231715227874, 102362564194, 166955829464, 231464063074, 220726806764,
+    134701469784, 134617088364, 350123549814] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_1 : checkPath 48 419 [
+    91499151694, 220643249654, 167039714894, 349492266594, 263803131224, 263466272354, 91499316844,
+    220641935704, 134616596814, 253065217624, 199294408064, 134617088364, 382335147224, 188556988524,
+    156218410584, 199378290914, 220893923584, 156218738254, 123837892894, 167039222114, 198873499254,
+    253191045474, 199377799394, 296308659534, 156176466274, 220893430134, 188429682274, 263803129954,
+    199041270094, 166913887714, 166787400034, 156092089944, 252855013454, 220726150784, 166955828854,
+    220852143694, 156049655384, 134701140194, 253233975394, 166955666894, 220600484224, 123880162904,
+    188136079714, 102363055724, 166913396214, 393283430124, 156217426294, 166954844524, 231338230114,
+    360608322914, 263845566424, 361067727084, 188430667874, 198999328344, 166913393004, 91499315544,
+    296014565514, 188387739254, 166955665024, 156091597134, 231506658934, 188555837774, 198999328344,
+    166913394894, 199378618614, 381535766154, 263676315224, 134490932814, 166955172184, 296183158794,
+    328395900504, 188304180814, 123879835864, 349701161384, 220893595224, 285571735404, 102362892534,
+    220769574764, 199293257944, 156175977954] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_2 : checkPath 48 947 [
+    253192036194, 123879835914, 188556991704, 188556987874, 328269088354, 285319415404, 166913392994,
+    252854681984, 220768585304, 263844748514, 414673234894, 134700974454, 231717195214, 231464226914,
+    264053966454, 166955174094, 296307674614, 220727132494, 188388722914, 188557317534, 69940429144,
+    123879670094, 285530283864, 220852473314, 123879835874, 199376814444, 91541258594, 188388724834,
+    414629970354, 349868769614, 296057325814, 134617253484, 220769567094, 231380668514, 123837892834,
+    123879343724, 166828851584, 102278678104, 134700974434, 199252297954, 156092417614, 166955828834,
+    123837727104, 252939060854, 328016940574, 231633305934, 263592431064, 231464720354, 328647723214,
+    123879837154, 253234468184, 156218412494, 253106832984, 199167920384, 134616596814, 166703513954,
+    123753513454, 285445742434, 166787563874, 252855506284, 296307672734, 156049490294, 414799550474,
+    360691222744, 188430009934, 253190719064, 199378618594, 296267694444, 91499315544, 231463732814,
+    188388726114, 188514552064, 166829510134, 296141373774, 285571238104, 188388232654, 166661243224,
+    231590873314, 188556496384, 166913885824] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_3 : checkPath 48 1523 [
+    199252301164, 317616546944, 188514060514, 134448824664, 156176304354, 199252463084, 123711570264,
+    511518727404, 220725657944, 91541259914, 220600815064, 317489896674, 166786908494, 91499316824,
+    285529131234, 102236733774, 296141375074, 231716374134, 166787072424, 134701138274, 123880162904,
+    296014890574, 220895896764, 188514555224, 328603320654, 91499315574, 188303853184, 134448824654,
+    134701634934, 199378130924, 220727135714, 188262400354, 253108148194, 134575146654, 188261908834,
+    188388560984, 231715718734, 317532329344, 156092089974, 166913229184, 102278678124, 296183160084,
+    59203010954, 285446226274, 220894416344, 134491259214, 188304344664, 285193752014, 134448989814,
+    166954845824, 231588905314, 220895888994, 263969919134, 156091926094, 134574818964, 59203010894,
+    382336134194, 231338395234, 91499315564, 199167920354, 285572722264, 134575309134, 188303853144,
+    188388230764, 317867712354, 166661244534, 381829039694, 263845234294, 296265566474, 285151319414,
+    317909652834, 296057816704, 220852637774, 188303853144, 166787565774, 220642920694, 264055281024,
+    166829508174, 285445408404, 134448989774] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_4 : checkPath 48 2131 [
+    155966096994, 188556332504, 231464714574, 252686911734, 253232170604, 447138624414, 252979855804,
+    134701467864, 188556331234, 285572225004, 156092091924, 414926848334, 489331343704, 188514879724,
+    317616214164, 285528147534, 166787401304, 188514388204, 263719245794, 231506006114, 350121084504,
+    134575310464, 264054953294, 123879671474, 414379135074, 134617581774, 489834669154, 188555510104,
+    328605126114, 91541588234, 188513894754, 350249211224, 220769078734, 447010823394, 220516927704,
+    263844747234, 263717765504, 156175976034, 392567934434, 296267702154, 220474656344, 220853132514,
+    296268198784, 102236569964, 220894087394, 231589561944, 59203011014, 199126143134, 166703515254,
+    188304344684, 263844089304, 285276980834, 220895890894, 156175319394, 134574818994, 199252463104,
+    425496185294, 156217919764, 296057327084, 123711406424, 425282520704, 317784477834, 360691227894,
+    253232170574, 134575146584, 188430667884, 167039223394, 285067759714, 264055284824, 91499316814,
+    220642758104, 134701469794, 199378616684, 166913720664, 382335309774, 199378621794, 102236569974,
+    263718425934, 220643250294, 263970410604] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_5 : checkPath 48 2749 [
+    360732510424, 156217919754, 220852470134, 166956157184, 414376673614, 166955339234, 166703186264,
+    317910637774, 264055942804, 199377635594, 317784974424, 166787563874, 199042091244, 166703513954,
+    220474493144, 166955339294, 264053802604, 123711406454, 285277474274, 231380669794, 349996246124,
+    296393862774, 285320077184, 188513567114, 156218742104, 134700482914, 392902494434, 188556989774,
+    349994598864, 156218409294, 295805177974, 220852145644, 263676479064, 188514387594, 231506493784,
+    220600975724, 167039551744, 263592101474, 198915769984, 188303851864, 414168928354, 317406333224,
+    134617581814, 102362399054, 285194082324, 166703515974, 252855506264, 123753840974, 414882450944,
+    349828801634, 134575310424, 544154508544, 392315291234, 188515044844, 231337410904, 188178351724,
+    188430503474, 220600487374, 447134845144, 188430503374, 317910140544, 220726150864, 102236735054,
+    382419026274, 134701141474, 393073224674, 199378290904, 263845565794, 220516106574, 263970409984,
+    231590057304, 166955337984, 188555346254, 188178351734, 350247902414, 231254346004, 166829344334,
+    285025488404, 199294404834, 188514882984] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_6 : checkPath 48 3433 [
+    253107324564, 188261908844, 252854519384, 220727138254, 263802638424, 296139899214, 317911295154,
+    285445742444, 328226816384, 381829531234, 382293699574, 134701469134, 349701490904, 263970408674,
+    220894582094, 285277476834, 199125485814, 134701139534, 134617089664, 317616216054, 220853453134,
+    231632491894, 296394022794, 220390113634, 317782017624, 188556001634, 156092089964, 220600320354,
+    220894906594, 231632818324, 220768584064, 156092089934, 134701469784, 70024479114, 263971882594,
+    166955666904, 489456854124, 199376815734, 252855173484, 70024479074, 263676975074, 252854520114,
+    102279005794, 489962137294, 490422857334, 156049655434, 231633313624, 285403301474, 231589889694,
+    285445907534, 123879343734, 252939393034, 253107818584, 296393035214, 134701139574, 285444753034,
+    91499315544, 156175977964, 188514388254, 328269090264, 350206287074, 488825569614, 253065879384,
+    156092090594, 220726644174, 123879835264, 392904952024, 123837729064, 608915555634, 188430664064,
+    296310130254, 231464060504, 198873499234, 231127696994, 199041599054, 188387574114, 328353629874,
+    328017101134, 317490388194, 392652312724] 4073 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_7 : checkPath 48 4073 [
+    199378127074, 414881633664, 382459170254, 296057819234, 349953316224, 166829510164, 231505674574,
+    167038566744, 156217919714, 252938895754, 296015384664, 349954301134, 220895069854, 447223649724,
+    134617253494, 393157591394, 414758264654, 296056342774, 166955829454, 511814296694, 263549993294,
+    555015292534, 156092418274, 155923826254, 317910148214, 188430994894, 199252461814, 188388722274,
+    349826828524, 134701467994, 252855505014, 220895563854, 102236735094, 296267532524, 231632326114,
+    188430502134, 188430995614, 231717193314, 91499316864, 156217755904, 188556493134, 576113966494,
+    188430173794, 188430009944, 393279816034, 91541588194, 317489402014, 350123879374, 350120593654,
+    156218742154, 231633309154, 156218742104, 231590547534, 296013579864, 284899166524, 2546892,
+    156091926144, 220852637794, 328225833364, 199378624364, 166912737634, 134575147234, 619567932574,
+    220600977044, 231632489934, 317616539864, 296308166754, 361071510734, 156217755234, 220390607074,
+    91541259894, 252812740194, 199168085504, 317911629184, 134700648094, 156175974734, 393282940514,
+    479097247704, 188387739294, 263675986284] 4759 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_8 : checkPath 48 4759 [
+    156218412604, 156049655384, 199124992334, 361069207384, 199167922274, 166786908494, 123879178624,
+    231464061144, 296392542474, 188556003034, 134617252214, 382293369954, 231590545664, 263927480714,
+    511140906594, 253191709814, 296141378944, 134617255374, 458083294424, 188261910114, 123879835884,
+    231717199714, 199378787574, 188387737934, 188304672984, 134701631114, 220390607074, 253065382114,
+    252854519384, 285151807714, 253189570894, 328732105974, 220726806094, 349743927444, 166661079424,
+    166828851564, 296141711134, 70024480344, 231464550754, 231716209024, 188513567054, 156217920994,
+    220895891554, 285573042274, 188513896784, 166787567074, 253107329034, 188430501464, 317784317164,
+    156049490294, 166955665644, 253234465024, 102362891934, 360861293784, 328647069134, 102363056344,
+    285402811964, 295930185344, 285571565154, 220853624654, 231254017684, 188430991714, 447263625314,
+    220895068554, 252728854774, 253108143754, 349870409304, 285403799514, 220769570274, 199378781794,
+    296392378594, 91499316844, 253190062434, 231212074584, 349616783694, 414800535424, 317490224994,
+    188388067544, 393199534414, 317531179234] 5449 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_9 : checkPath 48 5449 [
+    156217755314, 220852637794, 220390113614, 382334326104, 156218247454, 188388066894, 360439569624,
+    123837892864, 253106833614, 447094214754, 231717360984, 285067757254, 350247902434, 575984848994,
+    328353465944, 102363056364, 102279005814, 640790621284, 263971395604, 199251806414, 285194083554,
+    220600320344, 156217919054, 123879835864, 199377637454, 134616761974, 360943212554, 424738249954,
+    220851978584, 102362564204, 382461625974, 231590055394, 199378290984, 231338233944, 123753842254,
+    253064398434, 188514389594, 199378622424, 284941439084, 328521408374, 231716867554, 166787073634,
+    457369765484, 188388230754, 296014073344, 263718913624, 263971396834, 317153691854, 188556824034,
+    285193590104, 188515044834, 134448989774, 188429682294, 264055448654, 134701633044, 231717362914,
+    360945180584, 350080616664, 166955339264, 220726806794, 123879835344, 156091926114, 327848675624,
+    252855504984, 166913229214, 252981495404, 361071661154, 296310134744, 511941610594, 360819019914,
+    296141865314, 231589889634, 328354127734, 253107654094, 393155137654, 328142930304, 188514388204,
+    296392382454, 134700482894, 252728854774] 6143 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_10 : checkPath 48 6143 [
+    252939388524, 188514881024, 123879835894, 350207440444, 134491259214, 296309646424, 285572059244,
+    220769574754, 360985644504, 317657501804, 134616760734, 188429517174, 328142276834, 199168411874,
+    263928141134, 231506167394, 199378127094, 296056344704, 414758599374, 350206283254, 231716868194,
+    360860303714, 253233979234, 253065383404, 253192033634, 199167922294, 199377634914, 263801652814,
+    134700974434, 252813067874, 231464554594, 296266056054, 188557317484, 199378128444, 296139736674,
+    123753842354, 166955829454, 317363902494, 296268032984, 134701467884, 263802637814, 457202975194,
+    392525824364, 457998420254, 59203010904, 263970080334, 253107324534, 231590383714, 328521892174,
+    220726313314, 231001702744, 263466108574, 134574817644, 285446233344, 156092417694, 285066938004,
+    253232171234, 264055769294, 156091433344, 392651821154, 296014566774, 199041106254, 166955827574,
+    328731119694, 296014072034, 134616761974, 134448988554, 317783332184, 198789448124, 328730952014,
+    199125979284, 296267044814, 285571571574, 295931172814, 199378130934, 123880162984, 263592102104,
+    231716376014, 166787073624, 360945179884] 6841 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_11 : checkPath 48 6841 [
+    155966097044, 296141375714, 349997549794, 263424165454, 446970856704, 231464715924, 166829015404,
+    70024479064, 263928630754, 350080621914, 199378125134, 381956673014, 199167921614, 263970899554,
+    70024480344, 231590874594, 414798561634, 349744422124, 349827812834, 220894904664, 296393035264,
+    156218411234, 382545515884, 231506003584, 167039713624, 479435916554, 199167921664, 328100990454,
+    156218411324, 393072070754, 263929610624, 166829508194, 253064234574, 220516435634, 220516599404,
+    188514388254, 490045358454, 220853128674, 349955279114, 328394424664, 102279005774, 425242553314,
+    220853622134, 317784804844, 360985648994, 350081108184, 231591040354, 253106833114, 425241069194,
+    489330524534, 166661079374, 263844253184, 263676479094, 231716872014, 317531670804, 327890125134,
+    317489399454, 350122401724, 102363055774, 296309481314, 414671751444, 253108148254, 70024315234,
+    285530613454, 253192198174, 70024480344, 263928467554, 220768256334, 155923826294, 382334657644,
+    457833759094, 59203010914, 576113133794, 220726809964, 123837894104, 188430009954, 253108150094,
+    102236569974, 349702641614, 220643250304] 7573 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_12 : checkPath 48 7573 [
+    199252465624, 328647564514, 457329460834, 220768752974, 231379682944, 285572060504, 199125483914,
+    231506985374, 156217755224, 199167919714, 263845072424, 199251805784, 317909161964, 263928955234,
+    285530285784, 156175974764, 456948859224, 414422059274, 123711571554, 522635761624, 704414269834,
+    317783000704, 188514879064, 220853622094, 220726808154, 382544537304, 156218410684, 166787401954,
+    123879343714, 349997058304, 263718913664, 360229357194, 198999327074, 511647008984, 285403956814,
+    253107814744, 350121416094, 220853460834, 199377307264, 156092417644, 360985807074, 285277147224,
+    188429681024, 414545430734, 317783494144, 156049655514, 317363574164, 253192193614, 285570745954,
+    134448824754, 188515042954, 349869917794, 317908830454, 317363405184, 349576322274, 59203010894,
+    220725657944, 102363056364, 263971065334, 382293206114, 231589561954, 199126141244, 91499315594,
+    134700975714, 285446395224, 134490767724, 199041270144, 188388724894, 220768585974, 317531180494,
+    156218740214, 123879178574, 252686419544, 285192274274, 199125649704, 123753514594, 166955829464,
+    414422064394, 285278133464, 296181843534] 8293 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_13 : checkPath 48 8293 [
+    285571076184, 166787401354, 263927645794, 134700975744, 425412116924, 393028814454, 511772360034,
+    522048890604, 220895890934, 91499316814, 425535166554, 263298007384, 284941436514, 6473292,
+    456865465984, 188388230744, 220853622154, 296310141794, 446968547694, 231464550784, 188304345324,
+    188430667874, 285404456694, 220893430094, 134617581784, 296392875304, 231380175094, 317867384044,
+    285572065044, 446883023054, 425284818934, 166829343114, 414377822424, 70024315214, 134575147264,
+    134448824674, 166787565204, 414548061794, 253192203244, 91415265624, 586722756204, 253191214424,
+    252939061474, 156217426284, 123837728354, 350123551714, 479601554304, 447138628194, 253191211224,
+    167040044514, 382544532834, 264053966444, 231716707614, 166955664984, 263844748584, 102278678104,
+    134701469824, 414126984654, 166913885814, 479351043554, 296266550734, 360944189814, 134617581184,
+    263801160014, 264053970264, 457706463144, 328647559394, 263676971354, 522131958754, 349955124824,
+    134701469804, 263970902134, 156217921024, 296394025954, 220767600974, 479560266704, 296309974734,
+    134617089634, 123753513304, 220769570254] 9013 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_14 : checkPath 48 9013 [
+    199377307924, 199250985344, 328396394574, 253232993634, 166955172214, 188430502124, 220767766204,
+    382419691264, 156176470114, 220768093854, 392904469474, 188430502104, 253065384074, 220769240674,
+    199294240344, 188556984704, 188515043564, 231590878434, 188178352384, 188262237784, 296394016994,
+    349744415104, 446128046434, 361068546304, 382459991374, 220852967444, 70024480424, 231379681624,
+    285570747854, 253064398454, 317741389214, 296140719724, 220516436184, 199125976714, 123837727064,
+    156091926094, 716078056674, 296309970354, 382082175074, 166787073674, 188557318114, 220894085474,
+    360818529654, 263801817314, 317785298894, 166955828854, 382081188174, 199252299864, 285528312014,
+    328479785394, 295931007054, 156175484504, 360482324834, 102362564194, 296140393984, 167039059554,
+    349869918474, 156217753974, 220852143744, 317531839714, 382040724844, 382588453464, 285277962744,
+    220852143754, 317910801664, 231254347874, 576367576664, 285151154274, 382166386894, 263970412544,
+    188388559074, 296057325184, 188430667924, 285446725454, 295889227254, 188261910124, 393321924914,
+    220853126734, 231716703744, 285151809634] 9739 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_15 : checkPath 48 9739 [
+    102152683864, 134574818914, 263591936414, 188429517134, 328648049024, 296393855074, 188430503384,
+    285066772864, 285572057324, 156092089954, 231632486784, 296308657624, 360608157794, 199251804544,
+    328731446754, 166913230414, 328648548224, 285571735424, 263675496024, 285443933834, 220853132514,
+    414673719444, 317743026274, 220516436174, 263718916214, 489836147564, 134616596894, 91499151714,
+    188430993774, 166703187534, 167039718864, 199294406094, 360480360754, 231464226914, 123837892174,
+    188430009974, 199377802624, 231463076174, 360313740514, 188430503384, 414547560684, 231590385714,
+    123753514594, 134448989774, 263675986294, 317910143084, 134617581144, 263465780834, 220895561964,
+    382081517784, 156175974784, 393281787934, 296141380864, 361069700264, 296181843544, 231211909474,
+    608958818274, 317910148844, 360859983064, 188304344654, 102362564244, 252854026624, 393408765134,
+    231338399094, 231254347884, 156217919094, 231589398094, 360859819224, 285276982754, 123837892874,
+    188261745024, 156218247474, 123879837164, 167038731984, 166913394254, 458000059864, 252855503144,
+    393155960664, 188556332494, 166955174104] 10463 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_16 : checkPath 48 10463 [
+    199378129034, 349827980534, 166703187584, 166787401934, 393071251584, 253234137364, 199042091214,
+    134701139664, 220726150764, 522553344434, 295889224044, 382292870744, 328649037794, 359977042274,
+    285067265674, 220769240664, 231506497004, 188304180864, 263929122914, 199125648994, 231590054104,
+    414294918824, 134701138264, 381912760734, 156218414414, 393157105664, 199378618594, 640918420824,
+    264055933154, 360692041354, 102363056414, 350207765494, 123879837164, 252937912694, 350206454884,
+    167039713634, 554343224694, 253233978594, 134701633634, 263802310094, 188557312354, 285446725524,
+    295889225954, 91415265614, 328732104704, 231127696994, 188429682384, 134700648014, 382546011254,
+    253191706604, 91541586324, 188514059874, 350245765484, 123837235554, 349744908534, 285529135164,
+    166787401384, 199125485174, 166787073614, 102236569974, 188556990414, 608536591744, 134575310424,
+    123837728994, 350206451624, 457076661464, 414546089294, 134448988544, 188388724894, 220726642934,
+    220895561294, 231464554614, 134617089614, 285570746584, 199377637544, 608578368404, 231590550854,
+    188557314264, 264054296684, 382292381794] 11257 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_17 : checkPath 48 11257 [
+    166703515864, 167039225344, 263845076834, 414547894124, 220599828864, 511897851904, 123879671394,
+    91499315544, 511898343404, 188303688114, 188557316174, 424863585684, 199377800714, 511774312694,
+    295888569954, 457960904704, 188430667904, 253232662154, 231633313634, 317911291224, 296394350504,
+    166956158424, 156175974784, 253065220194, 252980841934, 156092088674, 328649033314, 511562312724,
+    382416077164, 393325367474, 361069207374, 425283012304, 328270079724, 231588905314, 263550652504,
+    199378787624, 296266552664, 296394513664, 231632819644, 134491260584, 253063906904, 263717929324,
+    134617090294, 296265236814, 457707935764, 123711406414, 349490955904, 167040208384, 608411257454,
+    220894906574, 263845560664, 156092089954, 199377802624, 490424976994, 295931003234, 231590873324,
+    317658982114, 350122892504, 317911289294, 231589562594, 166787072444, 296056834264, 253231677864,
+    328269254134, 296183812194, 296393531234, 253191209354, 134617581784, 285067755874, 156176304354,
+    253108151374, 457999404544, 231254347874, 263676477814, 457076823374, 123879837174, 231717201634,
+    296393858984, 296184137304, 123711406534] 12037 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_18 : checkPath 48 12037 [
+    220769076824, 328603815374, 360817381474, 252728689074, 231380336974, 156218249404, 188556331224,
+    231716212194, 188178022734, 167038731864, 188388722274, 220768753084, 393323732194, 156092416364,
+    360563917144, 263928628814, 199378621934, 253106177634, 253064398444, 134617088404, 123753513344,
+    253191209294, 263803293174, 188556988494, 156218738934, 134701467874, 199378624364, 285278126424,
+    231715882604, 263717273984, 640875983794, 296308164194, 382335806474, 231380338264, 199167100614,
+    393282774104, 220600322254, 188304179584, 296392541814, 123879835244, 425748661464, 554092550124,
+    188388721024, 253106832984, 295510262154, 156218740194, 608158115604, 134701467874, 156049983724,
+    166913231064, 231590878434, 231589560674, 393155140844, 263928955234, 134575147254, 123837890944,
+    134575145294, 350246420834, 123753840994, 317869345044, 425745860844, 285446233314, 156176303714,
+    220894578304, 188304346614, 220515942734, 393031112674, 522385082654, 166703515224, 350248885474,
+    188430010594, 392315291234, 349996739584, 479183259294, 220853455084, 285529785954, 199377307894,
+    296266221164, 231506660894, 382417718744] 12743 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_19 : checkPath 48 12743 [
+    349870246154, 199377307234, 252855177374, 188304180854, 166955336044, 350248230774, 166829837824,
+    156176467534, 285276980834, 188513567104, 220643252224, 285528639864, 253065873624, 349995255394,
+    188514388204, 199167099224, 188430175714, 446338256974, 317785294424, 252854683934, 382420188544,
+    188430173794, 188304674284, 361071659234, 252855174754, 134575146584, 425745866654, 263928136014,
+    296266221144, 446970514894, 199377800764, 199167100504, 231589560674, 511772360034, 220895071754,
+    264055281114, 188514881634, 155839775064, 317869352034, 263718260224, 285572058594, 295930021544,
+    447222990424, 134700974444, 264055279064, 188514883564, 123879833954, 134364938594, 360945345624,
+    134575145434, 360858994254, 156091926774, 317741878784, 382208829164, 156218247414, 543648083564,
+    188177859004, 490299655394, 328477985024, 328101480664, 317364066314, 91415265624, 285571078114,
+    285530772814, 328227801424, 349449832714, 619190130964, 166955664974, 328479794944, 639989760354,
+    199378784344, 285571733544, 479179820534, 231589560674, 231630848354, 231590875234, 166955174124,
+    166787563894, 285403471104, 296013906314] 13513 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_20 : checkPath 48 13513 [
+    156217427574, 253234141194, 91499315604, 199126140554, 166912902774, 199378780554, 231127531874,
+    360606187924, 360734148834, 263845233004, 350080126434, 231632818324, 360943208104, 156049654134,
+    91499316814, 285570748514, 220474655064, 349576320974, 188430501464, 199377637504, 199168085454,
+    220769242614, 188556985934, 554637818594, 295930676914, 123879835234, 166703513934, 414884582744,
+    317532657694, 317867712364, 59203010934, 263423672684, 285320399154, 188557313614, 382207510134,
+    188178350494, 188303851914, 263970084184, 253232992334, 414253469144, 264055937054, 393197903694,
+    123880163544, 123837894114, 199377307244, 349701161334, 263718915534, 199251970394, 199167592664,
+    382335149914, 296267704014, 252939064694, 328351992014, 350207435934, 102236735064, 285277970334,
+    285276651874, 134701139594, 263927481974, 231717192014, 285529300184, 349871238184, 414252977784,
+    231631997154, 102362399064, 156218414434, 263843266954, 231632328024, 188178352424, 220895567734,
+    220852144394, 382545519794, 188514882914, 350122067534, 350248879834, 166956156544, 285277641974,
+    360732674334, 156218738254, 199042093144] 14327 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_21 : checkPath 48 14327 [
+    285403467274, 188515044834, 123753349554, 317782344094, 188556003534, 264053801344, 328522225634,
+    285530281304, 188555837804, 199378617944, 231464552044, 156176466274, 350248880374, 360692213454,
+    296308168064, 425664285854, 134448989814, 199293912714, 587184621204, 414420260234, 284941437144,
+    543396580834, 575439097954, 220852635854, 317658488034, 490338643544, 393073216974, 263803130064,
+    295805179854, 393155955024, 393071578594, 188556330574, 102236733784, 252939389154, 188513896714,
+    263801816664, 510553538944, 220726806154, 188388561044, 490214279434, 317657990744, 349952655714,
+    231464715884, 231464553954, 296393033944, 425496004194, 166787563874, 296014566754, 253191210604,
+    231716210904, 587059784684, 220727301464, 134701631114, 198999163284, 393280968044, 295888732514,
+    91541587544, 188430008704, 156218413164, 328396401684, 349954788814, 220853624694, 296015546604,
+    521668608344, 156092089954, 166787565894, 458000880994, 360566383734, 199293916524, 382334650584,
+    166829344354, 382293370624, 253065707914, 231254017754, 317868368984, 285403959434, 393156447794,
+    360859981804, 263971391104, 296310464344] 15077 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_22 : checkPath 48 15077 [
+    349870415714, 199125979244, 393281789814, 296393033314, 134701141514, 317911619574, 231254016354,
+    188430995534, 156218247414, 166787073664, 166828851584, 414756130954, 328480445794, 199250986594,
+    102362564254, 231591036534, 252686911074, 134574818924, 188515047454, 188514388184, 349996075234,
+    296267206094, 490423828834, 188430009974, 253107819854, 264053311734, 317784482924, 188387737954,
+    253234141154, 252939556854, 328269583694, 328521404574, 382544866294, 264054953934, 446129032704,
+    349492270424, 295804358114, 199042091244, 231464554614, 285277636224, 188514879114, 199294408064,
+    252938077784, 425748813804, 167039717494, 382543551714, 490296532194, 284941109544, 156217427544,
+    350248230794, 381830024724, 253190063754, 166955337334, 263803298924, 220893923574, 263717767424,
+    285194076494, 199377799454, 156175974754, 91541258624, 263803131254, 199293750784, 156176466254,
+    522426876504, 252979855694, 220895569024, 166955830754, 360480852184, 393283433964, 253064233304,
+    134617253664, 188430010584, 317911291854, 296308987864, 134701469134, 360480358774, 317279521024,
+    231589561954, 285319417954, 285527819914] 15787 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_23 : checkPath 48 15787 [
+    231591040344, 328227643234, 123837894114, 188514388194, 296014562924, 382165076194, 285572716664,
+    167039718814, 619312006744, 447262975714, 381661266254, 479309430144, 295762907234, 231632326754,
+    317910144994, 317532329944, 188388561034, 123837890994, 253064726784, 231506985294, 317868201374,
+    263803131894, 285066772834, 123837729094, 188178024124, 188556985944, 285445243214, 134701140184,
+    284899000654, 479433780824, 263550158474, 296393033304, 134701141474, 69940429154, 253232662124,
+    317658484884, 188556824064, 328142932174, 156175812374, 285277967704, 134448988494, 349744586584,
+    285570254524, 489665904994, 156175976034, 156091924814, 263970410654, 220769572824, 253065713674,
+    134574817634, 134701140304, 263928631454, 134575146634, 522384105314, 220895890934, 425116713344,
+    102278512974, 317532653794, 220642920064, 220769081434, 220727138274, 134575147224, 285024338274,
+    188556984674, 349702473354, 296057820504, 188430992974, 458001041084, 350247895384, 156175812194,
+    231589396834, 641165152454, 252938897654, 328648542494, 684076996834, 188430174444, 382543880034,
+    188388557154, 188514881754, 199168411864] 16607 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_24 : checkPath 48 16607 [
+    349702146304, 296015549824, 457244591694, 317279686804, 382588770254, 296394018274, 392693106904,
+    166955339264, 252939553054, 263676480974, 199252463714, 295678854744, 361070515654, 350249380864,
+    231716214754, 220893921664, 328352484824, 425664275644, 188556824764, 123879833984, 188303853154,
+    413916284494, 231590056064, 479056778704, 166955831404, 252980838744, 134574818914, 490340441984,
+    156217755214, 360608155934, 220642428514, 166912902744, 123753840994, 349955124834, 123879835304,
+    295678857364, 328648060494, 382461963234, 199378292834, 123837400734, 285193260534, 220768749154,
+    188430993614, 349827321304, 457749714924, 263970082274, 253065879394, 199378294204, 231716210324,
+    414923576674, 198873497964, 166787401974, 253065879394, 360482326794, 123753842354, 166829344364,
+    252812738964, 317784479074, 199378616654, 188556991744, 253064889944, 188430994894, 156091598514,
+    317910807404, 349996073374, 231590547694, 188430667214, 360818863074, 166661243294, 199124992344,
+    156218736994, 91541586274, 522763556844, 166661079414, 220853620844, 328521898014, 220895890914,
+    554764139864, 188556825934, 478845757144] 17393 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path48_25 : checkPath 48 17393 [
+    447221687404, 349448847764, 489709823694, 199168083584, 134617255424, 231464224994, 360944854814,
+    166955337304, 134700482914, 123837890914, 231632328674, 134617088334, 231717201634, 220769080704,
+    188430665974, 167039553064, 220474163584, 188515041694, 317784315864, 296309480674, 166828851534,
+    123879834004] 17597 = true := by
+  decide +kernel
+
+private theorem cert48 : Good (a 48) := by
+  have h0 := prefix_start 48
+  have h1 := path_sound h0 path48_0
+  have h2 := path_sound h1 path48_1
+  have h3 := path_sound h2 path48_2
+  have h4 := path_sound h3 path48_3
+  have h5 := path_sound h4 path48_4
+  have h6 := path_sound h5 path48_5
+  have h7 := path_sound h6 path48_6
+  have h8 := path_sound h7 path48_7
+  have h9 := path_sound h8 path48_8
+  have h10 := path_sound h9 path48_9
+  have h11 := path_sound h10 path48_10
+  have h12 := path_sound h11 path48_11
+  have h13 := path_sound h12 path48_12
+  have h14 := path_sound h13 path48_13
+  have h15 := path_sound h14 path48_14
+  have h16 := path_sound h15 path48_15
+  have h17 := path_sound h16 path48_16
+  have h18 := path_sound h17 path48_17
+  have h19 := path_sound h18 path48_18
+  have h20 := path_sound h19 path48_19
+  have h21 := path_sound h20 path48_20
+  have h22 := path_sound h21 path48_21
+  have h23 := path_sound h22 path48_22
+  have h24 := path_sound h23 path48_23
+  have h25 := path_sound h24 path48_24
+  have h26 := path_sound h25 path48_25
+  exact winner_sound (r := 17599) (ws := [844709, 844717, 844733]) h26 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path49_0 : checkPath 49 2 [
+    59244954569, 86109389454, 129227491214, 86109553944, 129227162254, 86109553944, 140091393934,
+    118447966104, 193820754594, 64592773774, 161565574434, 258412547224, 107752325774, 129310885144,
+    193903331234, 193778487074, 139964909454, 161523633314, 161566069784, 204683677454, 161397310754,
+    193651836824, 140090738594, 193903657644, 193989019544, 107752325774, 183166240024, 204768384654,
+    247800301464, 193946753354, 215463364504, 172428493474, 258202994574, 118490402614, 161481361294,
+    279887384354, 161565411234, 161566394264, 204768053794, 269361159714, 193945602574, 323256981174,
+    204683513614, 86109553944, 193820756494, 193904153664, 279803495744, 161523633304, 204768053774,
+    193904481944, 161608173474, 172218779534, 118490072374, 236854313634, 140007344674, 107626332834,
+    204766413454, 183166734114, 215253157144, 204641734414, 86151825334, 236896751434, 183166733464,
+    161566229134, 193778650904, 193820265034, 161313752354, 215462709174, 140091230734, 193736214424,
+    161566229154, 172176836524, 312014767394, 161565576354, 247423307544, 161608173474, 107752655404,
+    96973128984, 258497580844, 161523468214] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path49_1 : checkPath 49 419 [
+    107752653454, 279886892214, 161566229134, 279802840354, 96889243544, 172429477794, 161607516844,
+    258538210584, 258371591694, 118364079384, 290709182144, 322921595564, 129185384344, 129227489964,
+    258328991384, 193904643874, 161607516864, 258370112014, 161397802974, 280181966114, 193904151734,
+    365997918114, 323047759394, 193693942414, 215211214114, 86109553974, 236854479394, 236643123874,
+    204768546574, 279887873314, 247339420834, 279887711384, 193820428814, 312141417664, 161524125494,
+    431012268814, 129059226904, 140091397794, 172428822434, 96889079694, 183041232704, 118447966104,
+    139964581794, 140006851244, 183166240054, 107752653484, 118490400694, 258455148844, 582048005154,
+    247674963874, 215378986904, 323174736044, 258412874914, 247591732504, 172303652524, 193652001944,
+    161481687754, 215378003254, 269361160384, 204642227854, 215379315894, 129101333134, 183167226904,
+    193693616014, 386925856694, 161481196234, 247297148184, 140091393934, 355344714904, 193693943754,
+    215378823064, 204683676174, 247465248024, 290667239144, 258537719704, 96889078444, 280140028854,
+    172219105964, 247802439064, 237022748194] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path49_2 : checkPath 49 947 [
+    237023070754, 269066733514, 183039919384, 161481687714, 237022579234, 161608175404, 183166240034,
+    96972801344, 193736379544, 172429968034, 139838752654, 129311868214, 161566231054, 290625784994,
+    247800958774, 107752654734, 118490072374, 204683674254, 322964198434, 387638396894, 96972801304,
+    366082464014, 215506128664, 161566230434, 236979159714, 161608173484, 247802271394, 183167228834,
+    96973294834, 204683510414, 118363751734, 268687606444, 182914417974, 258371587874, 161607190434,
+    430631164204, 312479593024, 86109553944, 193904809634, 236854313634, 204768379534, 183040904994,
+    129227326784, 279803825334, 204684169054, 161566067214, 279803334424, 193903166114, 269235328654,
+    280013543074, 193988528024, 236896259854, 290246657944, 258496928064, 193947075214, 291003602594,
+    161271481774, 172302993954, 323174242594, 355637497644, 290751614174, 323089699894, 365745445194,
+    193987546264, 193651672974, 247801943704, 129269434274, 322921600684, 182914911384, 258623248654,
+    280014688034, 312352771904, 129311378614, 290920532494, 118363751704, 140006524814, 258454327064,
+    463389335074, 140006523584, 204683020864] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path49_3 : checkPath 49 1523 [
+    431011602604, 322585398464, 118364079394, 215505800984, 172344443554, 269109006124, 258665682584,
+    237022089004, 258663712664, 129268941514, 258329151384, 258497418914, 258623909134, 247716908824,
+    268981207714, 139964416654, 344689706274, 419895552694, 140007344744, 161271481634, 247801944984,
+    129269925774, 355554105084, 247801448344, 355471367694, 118490400694, 269193058624, 323130824334,
+    118447965494, 269360661164, 279677994274, 129227818274, 193987544994, 258076346334, 247676112034,
+    290752107544, 268982688014, 161524124864, 280012721334, 269107200704, 290835989164, 323132467924,
+    140091394634, 258537719074, 247591079064, 290583351054, 183167223064, 322879987214, 215504324534,
+    172218779584, 204641731234, 237023074594, 268982682334, 365745767054, 290540259284, 204642224014,
+    161524122994, 323257145634, 139964580524, 86109553954, 387681981464, 139964581774, 193736215704,
+    398673520684, 183041230114, 193987872054, 258622922254, 355342912694, 323172601674, 279677505334,
+    140091392674, 204641567424, 172429314574, 182788588824, 290710168974, 258665678774, 161608174144,
+    236895768334, 161565904724, 258243789454] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path49_4 : checkPath 49 2131 [
+    323259281954, 161397638424, 204514919054, 161565904694, 107626332844, 215253159134, 161397804284,
+    279887873304, 258623739554, 140091392684, 280182794964, 258243954574, 215378331544, 193903658924,
+    215253487444, 193820428814, 193903495064, 333996533804, 118364079394, 183039919394, 247799973144,
+    129269925824, 64592773774, 485033259634, 290456535714, 172428329614, 258539685154, 290289093784,
+    204515246754, 290541078474, 322584906914, 312099638424, 204431855374, 193904647074, 312395041944,
+    268939756194, 354881703744, 172429806114, 204642064674, 161566232394, 182872147224, 129227162274,
+    268982359744, 323130822444, 183040739234, 441325651224, 355343894534, 247296656734, 279677998774,
+    420189307564, 193736381464, 355637993634, 268813600654, 290540913954, 193651836914, 387851395264,
+    387176858254, 355301465044, 139964580524, 215252174104, 172218778304, 236895930314, 183166567734,
+    161439418254, 280138878744, 193904804524, 506552499234, 312395048354, 161523633304, 237022087694,
+    118490401944, 333783696034, 193945601964, 193778320664, 129269927694, 129185549474, 215379315894,
+    323130163854, 290625294134, 172429809324] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path49_5 : checkPath 49 2749 [
+    280014194584, 140091395914, 96973129654, 322921601344, 269444720014, 291002289314, 344355151384,
+    290541404814, 118448130004, 172344937034, 247464920344, 355468904994, 172344443564, 161523467554,
+    344856987544, 172176835294, 193903329964, 247718385334, 204389091234, 431010782754, 96888914604,
+    193903986614, 290836158784, 268982354634, 182998467864, 258496923554, 172345591714, 172429477774,
+    290415414544, 193946747534, 258539691574, 96889078444, 355300968344, 140091395914, 247800792344,
+    129227489964, 118490401984, 279635232034, 215127164224, 118490074264, 463265308194, 193904318184,
+    258539854774, 64592773774, 129227492564, 161608173574, 161523959064, 140007344654, 193736379584,
+    279677998754, 420148691864, 334119240384, 322795608354, 96888914604, 182872147224, 204263260844,
+    118364080114, 258496597774, 183040247704, 204768386574, 161397639104, 344439039504, 420146055694,
+    129311376674, 258454326434, 291002615714, 247800958104, 140006851234, 161607190414, 215379477824,
+    215462380824, 258454653504, 172429969934, 290750631734, 269108511374, 193987874004, 462507541134,
+    258329152724, 193904641954, 172429807464] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path49_6 : checkPath 49 3433 [
+    247718055124, 96805028524, 344311728024, 237021594254, 247422485784, 161607190414, 215210559474,
+    236895934124, 161524126784, 290751614114, 215253159094, 193904805774, 323217002264, 322795608354,
+    387848935054, 215463861154, 193778156854, 204767397774, 280013542464, 183040412854, 269066571534,
+    344732633014, 172429805514, 193987380514, 387893659544, 269192398754, 333406209964, 183167224994,
+    193988037794, 279803987924, 322879987904, 161566234254, 129311376664, 258495612874, 484192423714,
+    247801939224, 269445205804, 118490401974, 161313587884, 161440072994, 86151824674, 387641519474,
+    236895928994, 258622922254, 161523632054, 268813928394, 215504654104, 290962478754, 269360834014,
+    398294714894, 182998469814, 290835171274, 322753664024, 107626496654, 193989018934, 323173095754,
+    129185383704, 431051738924, 118490402654, 86109553944, 204684498594, 355260504334, 118448129944,
+    129101169314, 172345428494, 258076511424, 409157643544, 237022583144, 473708635634, 193946094144,
+    204684001934, 161566396184, 517203242274, 140091393954, 387852215694, 258413528354, 193778324594,
+    193819773454, 290625783074, 183167227604] 4073 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path49_7 : checkPath 49 4073 [
+    236770428834, 204388926144, 290414264974, 161523961634, 161440074944, 279886892244, 355468904974,
+    193736378264, 269107528354, 258328168394, 387935447704, 420316780814, 279803499614, 323090024444,
+    473791374774, 161313587874, 354712946574, 387641513654, 193694435214, 129311378614, 204515246734,
+    215463367734, 323048247074, 204640749454, 290918403254, 258497583374, 290414921014, 334122359074,
+    161607518764, 355345204634, 312099473334, 355597039374, 312225797174, 204684498604, 323090523554,
+    215462380854, 397957203934, 172303647394, 161439418304, 333911005504, 129269927694, 161565902174,
+    312478436514, 183165748504, 172177164834, 161608501794, 193947082334, 204641569294, 118448131254,
+    172219107274, 183166735394, 322880314264, 420190800654, 215379317784, 236896755964, 290710165774,
+    215378988864, 290750629154, 290920706644, 193777828524, 344311893154, 193987380514, 290668059614,
+    183041230164, 204431853454, 409410945304, 161608503074, 387977060494, 484823874594, 96846972194,
+    183167228854, 268981700514, 387598749504, 431136124864, 129268941534, 161482179214, 182872147234,
+    538722814104, 161607025374, 129269433004] 4759 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path49_8 : checkPath 49 4759 [
+    258539359484, 506551342104, 193820756494, 323214872344, 269191415714, 161608174094, 323342179904,
+    280014524184, 236980640074, 161439581594, 183040905014, 161565573794, 290962478784, 193820264394,
+    129185549474, 258665188534, 161482180544, 236896262414, 344731651224, 139964581794, 290961824044,
+    161524122914, 419474806454, 204431854094, 247802431384, 172429975114, 161440072994, 183166241954,
+    420273031064, 161608499874, 322880152974, 280181480374, 484613495054, 215252174164, 96889078464,
+    172429476524, 280181312734, 129185384344, 258076508834, 355471203904, 64592773774, 215253489314,
+    193778158754, 570806601634, 193735723024, 269066241954, 333785665354, 484530928024, 237020775084,
+    161440073654, 204641736364, 323088058304, 96889243614, 215252502424, 269360666254, 291002779544,
+    258497421564, 366079509184, 193904807714, 140006359694, 215462874324, 355385843234, 484992293154,
+    269445211594, 193989024694, 161481689034, 258664695064, 290709837594, 366334937634, 355386988834,
+    172344936354, 161607189164, 182914910114, 129101497624, 269234509454, 161397804224, 215462874274,
+    344355144984, 290709839374, 323214050594] 5449 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path49_9 : checkPath 49 5449 [
+    516405662834, 398420545314] 5477 = true := by
+  decide +kernel
+
+private theorem cert49 : Good (a 49) := by
+  have h0 := prefix_start 49
+  have h1 := path_sound h0 path49_0
+  have h2 := path_sound h1 path49_1
+  have h3 := path_sound h2 path49_2
+  have h4 := path_sound h3 path49_3
+  have h5 := path_sound h4 path49_4
+  have h6 := path_sound h5 path49_5
+  have h7 := path_sound h6 path49_6
+  have h8 := path_sound h7 path49_7
+  have h9 := path_sound h8 path49_8
+  have h10 := path_sound h9 path49_9
+  exact winner_sound (r := 5479) (ws := [268403, 268439, 268459]) h10 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path50_0 : checkPath 50 2 [
+    48465428809, 91541258574, 102278676814, 123837563864, 113142417614, 123711734744, 69982536654,
+    145396941784, 113015767394, 112931881294, 113100145634, 123922107864, 166829507534, 285150659544,
+    145396121954, 113016260834, 102278677454, 177776971234, 123921615704, 166871124174, 145439214434,
+    285614331224, 145144464354, 166703186284, 209947610584, 166996951374, 156134360024, 231632978254,
+    177777793624, 48465428874, 91499480024, 102278349154, 113142417614, 113100311414, 145144463694,
+    145438395234, 145438884834, 156134362584, 145354671074, 166997774434, 113142415694, 285402811254,
+    339301253454, 209990045144, 112932208974, 317951104384, 253148613504, 123921615704, 177566105934,
+    210073441624, 210031986914, 113142088654, 274791717494, 177735189474, 263971718114, 113016258914,
+    102278676814, 220684698594, 156260682584, 166870958414, 145438229494, 177566434314, 145438395224,
+    166829179214, 156134362584, 199294569354, 123837727714, 210074098294, 177734369614, 177735357784,
+    166829181154, 145396287724, 156134360034, 220726971874, 274414226264, 177818585314, 113142417644,
+    209737073624, 209821122924, 306710864374] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path50_1 : checkPath 50 419 [
+    177818585934, 209737075574, 102278842574, 274498112994, 253191376344, 112932209634, 177819075564,
+    112974316504, 69982536654, 209863396184, 263508707584, 166997936364, 156176632664, 328394752364,
+    145396941784, 113142416354, 102278677504, 307046728654, 145396450334, 123837729634, 307003477494,
+    274708644194, 177818583394, 263970738254, 156176632674, 156134361974, 210158309474, 177609363554,
+    328311851854, 220936686434, 285404616034, 209947610584, 102194463054, 338922953344, 274498114934,
+    69982536014, 210073602904, 102278841314, 306921227234, 177609361614, 177651467264, 382503904344,
+    113016095074, 177608542444, 285404621174, 102194463084, 317952577014, 145354670444, 210073600994,
+    177735353314, 285529627864, 210031496044, 123922107874, 156133868504, 338922292204, 274035590104,
+    113141596554, 123922107254, 145354672384, 199336020814, 220811348854, 166996787534, 177777790424,
+    199292928334, 220726641654, 102194791434, 210073933144, 263340114894, 156049982424, 209946624394,
+    220936356824, 199083377614, 209989552984, 166870958504, 285361688024, 199041270764, 156133704694,
+    145396121964, 145312564184, 198831554914] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path50_2 : checkPath 50 947 [
+    166702858594, 166619300874, 253023110104, 231674105954, 113142089954, 145397106924, 339344018274,
+    220685026304, 285528148824, 306710200674, 113141924174, 317195144054, 166997279054, 177777462114,
+    220685195894, 274622628814, 113100309494, 199210025294, 209863724514, 307130287134, 145396944344,
+    166997281614, 317363901784, 166997770594, 307087691874, 274581670124, 274793028194, 252939228514,
+    145438884914, 199083378894, 209989223414, 113141596524, 274414228854, 102278349154, 102194790754,
+    102278840684, 220937675264, 209988733784, 210157161314, 327889961314, 177609363534, 177398825954,
+    317363736064, 145438886774, 177819244574, 274077369294, 339427910104, 112889938274, 210071961934,
+    156260189154, 156260516824, 209821123534, 156176635224, 166870959104, 166703186254, 210073441634,
+    145438395374, 199083377634, 263886356834, 199335857004, 317237579294, 274793188214, 166619300234,
+    113100309464, 198915605454, 156176630744, 263970246754, 199336022124, 177776968664, 338795643214,
+    156176633314, 145438229504, 177608705014, 231422443854, 145312566104, 145228350414, 306836030424,
+    307047056354, 361029716864, 145396122624] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path50_3 : checkPath 50 1523 [
+    306289789164, 285529624064, 220558869474, 209990048344, 210158144354, 177735188844, 468696683864,
+    145397105644, 435685712344, 166618972554, 209863396824, 306584371554, 306793926734, 220936854104,
+    113141924194, 274623120334, 253023607394, 123921449974, 263760364584, 285404621154, 371640656344,
+    263887341774, 252897283004, 220600157144, 113142089934, 156260191734, 199040942464, 328185534414,
+    177777298934, 328396235244, 307130620514, 307130616674, 220811516514, 145438395294, 123837727714,
+    317868524504, 199294079054, 274666212224, 113100145654, 371850045824, 69982208364, 177735522964,
+    102278677514, 177734370274, 306710698584, 69982536654, 371556608344, 210157322574, 177777300854,
+    338922950784, 199336022114, 274708649954, 339428229534, 199292928974, 252771126804, 263340114894,
+    145396450354, 328310706274, 231505675244, 220685030754, 209989225944, 166997936974, 220936687064,
+    177566105964, 339469355874, 414716478454, 177734699854, 210073933174, 199209535754, 145438884854,
+    360397789794, 177608376704, 210156340174, 177777462744, 231549097934, 156176632694, 199083377664,
+    307087034574, 177651139604, 274580357454] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path50_4 : checkPath 50 2131 [
+    414885245794, 91499480024, 113141924814, 274792536694, 263971560044, 306836688414, 113100311484,
+    447094541784, 468782041954, 425409823084, 317868688404, 113142417614, 145438229464, 263717929964,
+    145439214484, 113016260814, 253148611544, 371848726764, 177735521634, 371638524514, 156133870424,
+    274624760704, 263508708174, 209820959794, 199293421794, 166829179854, 317825106914, 123921613784,
+    360271466594, 177819730314, 285362182754, 253191048664, 199335856334, 177777462114, 446928416984,
+    112932209634, 166871450624, 102278676834, 145396613474, 113141924234, 210073109464, 166828687714,
+    231675416704, 113016095724, 252939721954, 145312564184, 328268268614, 307089828254, 307004462454,
+    328563507564, 435684724184, 306835376354, 231632978894, 253191873634, 145438886834, 113142088064,
+    210158142414, 447054568084, 177735190764, 576068569944, 274245634944, 307089005194, 177609199094,
+    69982536014, 113100309464, 177566434284, 253023112034, 371009045474, 145396450264, 102278841294,
+    307131112024, 177819736034, 307047219564, 220936356824, 210031496014, 274791550434, 414714192374,
+    166871450574, 285613017974, 360524440044] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path50_5 : checkPath 50 2749 [
+    220811346904, 307044762634, 274623945334, 210073276544, 199335037134, 253192362594, 220810857944,
+    113141924814, 145396943764, 392736367114, 145396941784, 113015767394, 102194790764, 123837563874,
+    252813399384, 306919261214, 166997935084, 317951927414, 263887677794, 339427582434, 113016258924,
+    285529624054, 177819077504, 199336510474, 209863724504, 166703350754, 112889938274, 177609361614,
+    414630305104, 231296451534, 145312564214, 177608540524, 156049984344, 102278677514, 274792536664,
+    177819734124, 371511380864, 123922107234, 156133704704, 274793186264, 166619300834, 274708974504,
+    274287412214, 490004580174, 209820961684, 339302248134, 317826584024, 69982536014, 414842319104,
+    252939389794, 307131108824, 113142416384, 177566927714, 263761347564, 177777790424, 199083377644,
+    112974316594, 145228350414, 220811352664, 210030511054, 253149108864, 274287906384, 263843759054,
+    210074094434, 220811515234, 274287903714, 382502260184, 177566433634, 489330198734, 252771126784,
+    220685192024, 339427583744, 339006342094, 210073441654, 360777075534, 339216555284, 210073438414,
+    220810527764, 102278349154, 307089168424] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path50_6 : checkPath 50 3433 [
+    123921450004, 371850703084, 113100145624, 199293092814, 220937675224, 436522928334, 253191871794,
+    263760533484, 285404613504, 436358601954, 220600157174, 177566434254, 209737075544, 328521072994,
+    210073928014, 339470185314, 382418379894, 231675423054, 274413732864, 113100311414, 210072289614,
+    285025324534, 112932209034, 220726971874, 435937367384, 532700289634, 263971227884, 317953557474,
+    220936854114, 156260191124, 166829016064, 166997940174, 253191867864, 306668755594, 113100145634,
+    285613509464, 102278676844, 220811351414, 112932209004, 253191545314, 209989551074, 414632266674,
+    522722281314, 209778852174, 220811021174, 263759381514, 220558377944, 145144136034, 500487867294,
+    263886358734, 414210379254, 145397106954, 220811353304, 166870959054, 468065572214, 177818584074,
+    123921615704, 177609361644, 306710862494, 274622792664, 586220431074, 199335858254, 145439216984,
+    145397107554, 263633716174, 253023768064, 307128814424, 166871944104, 317742866994, 199334872064,
+    436273565774, 145396286424, 113016095074, 263886358754, 210158312014, 371640491234, 285614328754,
+    371345250894, 339090724194, 209990044564] 4073 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path50_7 : checkPath 50 4073 [
+    69982536674, 145397105664, 199335364814, 371638687074, 371135372544, 285360210964, 263760363854,
+    177735028184, 694643671394, 339130696074, 123921613784, 436398577614, 123922105374, 306879455804,
+    274791547894, 371514493154, 274203198414, 479011884534, 263970080974, 177651469174, 360733657294,
+    285235039734, 145397104994, 263845238734, 253191542134, 263885210574, 414884744054, 328311361634,
+    102278676844, 220810527834, 252939393654, 263633715534, 274665887094, 263885703404, 317953395554,
+    414715173494, 166996787614, 307047064034, 210031493504, 339509663744, 145397107534, 252813396894,
+    306500160354, 209989225944, 274580685794, 177734699234, 360987443614, 274246125774, 252897281014,
+    263761025034, 177651467234, 253149928024, 371260541774, 210073931224, 263887345724, 199210192974,
+    113100145664, 285529460194, 317446636564, 166870959084, 210072617954, 479643990754, 382503907614,
+    306625987604, 231422446414, 307129306584, 210157323234, 198831554894, 253190886754, 145396450274,
+    177650649974, 199335858274, 306920904704, 263887673984, 166997937054, 145354671054, 317950608354,
+    156260519384, 263717602334, 306668261484] 4759 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path50_8 : checkPath 50 4759 [
+    123922107324, 274414064984, 210158307534, 382418865624, 328522062434, 263634045134, 274623941504,
+    307088182104, 166829179914, 209737075674, 274666216694, 199336510434, 113016095104, 113016095114,
+    177735522914, 274372287094, 177819734144, 263634536654, 306837016024, 339428077794, 392988846444,
+    274666374114, 209989714934, 209820631374, 177735519704, 307088673034, 253023606114, 285109537634,
+    209863726424, 554006201314, 274834964814, 662307236214, 69982536014, 156260518804, 274497951744,
+    306837015404, 285236026014, 156134360024, 371134710754, 210073933824, 145396616014, 177735353314,
+    338922458594, 156049818594, 145439215184, 166870630754, 210157324554, 285361357784, 166829506924,
+    145396943734, 263255736684, 468823004544, 177524818974, 306836685784, 166997280974, 339427908824,
+    586597427004, 177735356544, 392482570594, 177314447694, 177608541204, 231674927714, 102278676834,
+    177608540554, 177734370294, 166997938314, 220936848344, 166829015514, 209779181794, 199336509794,
+    274497290594, 274582651884, 382376106594, 156049818584, 393240988494, 123837727744, 252813394914,
+    156049982424, 435767952334, 210074098274] 5449 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path50_9 : checkPath 50 5449 [
+    446800446514, 339299778914, 274834311374, 252939228504, 199210193054, 199335035854, 91499480024,
+    231674104064, 199293915214, 339091219554, 209863723864, 199292929094, 220937669474, 317952582114,
+    220937341784, 210157322604, 382630223094, 112889938404, 209736909844, 231674104654, 209820795874,
+    220937675224, 145396616014, 156260519384, 210031329614, 220685192054, 274625089674, 123711734754,
+    210073933144, 166619300204, 274666379894, 102194791394, 555060353704, 661967915864, 231631177934,
+    156176304994, 468193375194, 220937346264, 166871941484, 209947773814, 339426756834, 177566597474,
+    102278842604, 285614334434, 123922107264, 253023771224, 392610367714, 145397107534, 274372283874,
+    382418048344, 231632984674, 339256852814, 123837563894, 263887341774, 284898837524, 231631997794,
+    274834801704, 339300928344, 145354671104, 177819244554, 306878958544, 198915605474, 113016260904,
+    414715663704, 177819076894, 199083707244, 274792043874, 209863726424, 425538125154, 393197572234,
+    145396944354, 220937675874, 317742205814, 166996953294, 252560753654, 328564332544, 490005057644,
+    447095204214, 210157817934, 274622956534] 6143 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path50_10 : checkPath 50 6143 [
+    199084200044, 317574439424, 532954399734, 339300765884, 145102192974, 382628585944, 392694257644,
+    113100145634, 210073112024, 468613627244, 468820214814, 253023110134, 263843760354, 306289295714,
+    360901106254, 113100309474, 210074092534, 263256064384, 210072290254, 253022784374, 209778852194,
+    177818091874, 231674594274, 231296451564, 155923989474, 209989553014, 231295959394, 102278842574,
+    414590329314, 371640656354, 156260516834, 436484433014, 177735189484, 371514337724, 220685190114,
+    177609198514, 339299289934, 177651469214, 306500490584, 328690647404, 209863394294, 231675414874,
+    199335364844, 285529626014, 371682934744, 112932209614, 209863396854, 500613372514, 371767142094,
+    371303965794, 274793195864, 177818256414, 145354178924, 317574433664, 414715668894, 253149928084,
+    425411309154, 231675412814, 285614987904, 220727137634, 253149105014, 328690167374, 468529073654,
+    166996787534, 306500488674, 145438229494, 425156199434, 177609196504, 199083706684] 6761 = true := by
+  decide +kernel
+
+private theorem cert50 : Good (a 50) := by
+  have h0 := prefix_start 50
+  have h1 := path_sound h0 path50_0
+  have h2 := path_sound h1 path50_1
+  have h3 := path_sound h2 path50_2
+  have h4 := path_sound h3 path50_3
+  have h5 := path_sound h4 path50_4
+  have h6 := path_sound h5 path50_5
+  have h7 := path_sound h6 path50_6
+  have h8 := path_sound h7 path50_7
+  have h9 := path_sound h8 path50_8
+  have h10 := path_sound h9 path50_9
+  have h11 := path_sound h10 path50_10
+  exact winner_sound (r := 6763) (ws := [338119, 338137, 338141]) h11 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_0 : checkPath 51 2 [
+    59203010889, 107668604174, 86193603214, 118447964824, 86109717134, 150744435864, 107710876814,
+    118405857944, 150744435234, 53855191694, 140007178914, 140007015064, 204473960974, 150744435864,
+    140007015074, 86109717794, 150618276494, 279718955554, 237064688664, 118447964814, 204347311394,
+    236812212504, 140006689314, 150786050604, 118531851544, 150744597134, 150870755864, 140049453454,
+    118406022424, 204599792714, 280096769304, 118531852834, 139880858894, 204683678134, 215210394894,
+    140049121954, 172008735394, 269275628824, 118531851554, 139923130914, 150785885454, 247506700854,
+    150869770894, 150660549144, 172261708174, 107668603584, 204599790784, 204557847704, 107710546574,
+    118531850904, 140007015714, 204473469454, 279972416694, 150786869794, 215168942754, 204598805794,
+    172008735374, 204431198754, 172345758744, 301445942414, 150660547894, 139880695114, 118406022424,
+    150870758414, 204598970904, 140049454154, 118531687074, 107710055094, 215420767374, 215547578904,
+    237065178274, 172218450604, 172345098914, 247548971554, 280225056024, 140006689314, 118405530284,
+    215210885784, 301321101484, 204599792054] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_1 : checkPath 51 419 [
+    118406023694, 118532345014, 172261379214, 150869936674, 236643287704, 236812540194, 204472976044,
+    140007015704, 204600285454, 107710876824, 86193767104, 237063212204, 118406022424, 301615027244,
+    107668440344, 140007015714, 215547088064, 301194609294, 107668605534, 301488707874, 236686214454,
+    140048138914, 215546596514, 75330028174, 86109717154, 139922801334, 280139369634, 150870428834,
+    150534227214, 204557847714, 301194613154, 236517459224, 118406021774, 204683183424, 118321971894,
+    140049121934, 204221318424, 172345262754, 150870264354, 75372299534, 204598969024, 204599297304,
+    301110398114, 86193769004, 204557520054, 247380705964, 269108839094, 118405857964, 247801121954,
+    312226124194, 150533898904, 344814880044, 140007178914, 172260393624, 215337372844, 107668605464,
+    204599792714, 172345266614, 333954595264, 215210558734, 204600285494, 140049123854, 215294446104,
+    86109389454, 107668112054, 215420110154, 376651616664, 247255041294, 441916634904, 86193603914,
+    236769608344, 172387699214, 269360503064, 236770266344, 118448293144, 204599463084, 269108185654,
+    150534226604, 118531851544, 312184676514] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_2 : checkPath 51 947 [
+    215085056674, 236643945034, 247423308184, 86109717154, 236769772834, 236770103724, 214958736034,
+    140006687424, 118532178584, 150744599714, 118279701134, 301698911414, 269402440334, 150870264354,
+    311973481654, 269023315214, 118447966774, 215337372814, 344774903074, 150786867934, 172218450584,
+    172345760014, 301699897624, 269275955874, 247297313954, 215547907244, 172345758754, 301236063394,
+    311847651954, 215421586574, 528111870774, 237022419244, 140048466614, 215337703714, 377156076194,
+    247885501484, 215420273344, 344563386904, 279845111074, 269360499874, 236685231374, 247759178914,
+    215294938304, 150744106294, 150786378334, 215168942734, 215547579544, 247297312034, 376861334414,
+    215294444194, 172345758104, 140048632334, 204305368344, 301573742784, 204430705294, 215547582754,
+    247633511214, 247549465634, 247885175074, 237022417964, 150870755934, 204305368374, 118531687114,
+    269361480984, 441202120974, 118406022424, 269361318434, 344522761004, 280223587224, 247507522574,
+    301615686434, 172008735424, 311805872694, 118321971854, 247507520024, 408989209614, 237064356504,
+    107710874914, 204683841984, 215421094464] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_3 : checkPath 51 1523 [
+    139923130924, 312562817344, 150744433954, 344523417624, 301446930594, 269276617644, 301698423704,
+    172388030764, 376608852504, 150660547914, 377111186584, 204557849634, 247297313934, 430965885464,
+    237021431074, 215421256334, 301742334754, 172345591094, 398756580584, 139923128994, 301616009624,
+    172218942734, 215336715004, 139880860184, 215421587854, 333785998134, 279761885504, 215421590414,
+    204305204534, 237064360364, 86109717154, 118447965474, 215336717474, 377030096734, 172219270434,
+    301573575064, 86193275534, 236517623104, 377027793974, 107710382784, 397873320364, 247759667924,
+    172260885834, 269277436834, 118448292504, 215211379214, 139922638104, 247380870414, 280098906934,
+    430800081344, 150785884834, 247885496994, 107710876254, 279971925134, 301573575124, 215420273294,
+    269024795634, 376861991074, 150618112684, 140048631074, 269234015384, 172345758734, 204599298584,
+    237022415404, 247633838754, 236517623094, 118448295054, 376860837174, 75330028234, 107668440374,
+    204557521314, 118406023744, 312563640334, 237064359064, 268772148494, 430587577014, 118531687744,
+    204684168334, 344185736404, 344817994254] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_4 : checkPath 51 2131 [
+    312352120994, 268981863704, 204431198734, 150744106294, 150870426924, 215295429854, 334077956604,
+    269359024664, 107710874274, 269403263404, 312560847444, 376986174094, 75372299544, 398502957484,
+    247633840724, 247801123214, 172261214744, 301487393324, 215337208994, 236770099874, 204557520024,
+    247885009984, 150744433934, 150786872434, 344775898914, 53855191694, 301446930594, 215293952664,
+    279761885474, 215294935754, 118532344354, 237064684184, 118447966734, 204557848994, 236811552024,
+    204557027874, 237065179584, 247800300194, 237063864994, 150744107594, 86193767704, 269234176674,
+    268982518464, 236895932844, 430968505634, 150743942424, 172261215494, 139922802014, 269108844854,
+    172134892204, 107584553624, 237064196514, 236812207374, 376776464674, 172134564594, 333953110464,
+    172387208334, 215168943444, 204599299244, 279846097304, 204557845184, 236433573194, 118531850934,
+    344690033934, 150618113304, 247759836204, 215294935714, 107668604194, 150870428184, 430591357454,
+    204305204504, 140007181474, 312434525484, 118532178584, 312436005774, 204557027874, 334077463734,
+    333322979854, 118532345014, 247801285804] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_5 : checkPath 51 2749 [
+    204599953944, 86193603914, 237063210294, 140048630464, 474128885774, 269276615714, 280223583384,
+    247423636494, 140007181524, 204599954634, 312561832344, 236896096674, 204599464364, 215421260834,
+    247297311384, 279971600734, 107668440364, 280139699254, 172345758114, 140006689314, 150785884844,
+    268982030774, 247633349824, 118531851594, 247254877464, 333700962594, 237064358434, 172093113614,
+    150660219664, 215420273934, 118532344374, 269402440364, 312058518424, 215546104394, 269403425944,
+    377113649964, 204473139904, 150744599074, 268855214784, 150786869784, 140007017634, 172261705064,
+    118405858614, 236811224334, 150786869844, 236896096774, 150870756504, 139880858894, 215211379264,
+    204684171554, 215295267864, 247758359104, 269275466914, 204431524524, 247507682584, 204599790124,
+    269024462194, 172387208334, 312310997784, 333912158734, 269234670784, 140049449744, 150744433934,
+    441453773474, 301488215074, 237064360354, 269361320344, 150744599714, 237020939534, 172386716224,
+    236559566104, 236517623104, 397957204494, 301446927414, 139922637454, 247506535764, 150744435854,
+    247802110804, 140049454114, 86193603944] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_6 : checkPath 51 3433 [
+    688414890324, 215546924204, 118532181144, 204557847694, 344396600344, 376651121294, 75330028274,
+    280223752364, 215547910464, 247759838114, 139923129014, 172345760014, 118531850904, 301699408674,
+    118405857934, 301447258274, 559650245814, 269107692174, 215336715584, 107584553654, 140048632334,
+    301615681974, 215169107274, 118448292514, 150660221464, 236686216354, 312563631404, 280012391074,
+    237064684834, 150870754644, 215546924224, 301739541134, 204557521304, 247633347914, 215421094434,
+    334036997144, 215336878764, 344438541494, 172387697324, 280097264674, 140006524194, 150786870514,
+    140049454114, 236895601934, 172219272374, 150744435274, 140006524184, 301320110754, 269276448094,
+    247801780494, 268771657014, 236811553994, 431052719384, 312478769934, 215546926134, 269401787594,
+    215421587864, 150870426284, 279970613854, 301319619864, 204600286114, 215420767374, 215168451864,
+    430716686754, 150785557134, 495769354944, 150870264344, 333701450984, 215295429874, 494384254144,
+    301697600014, 429916981784, 75371971234, 301571769634, 268729877774, 215421586594, 215211381234,
+    236812042894, 204558008994, 86109389524] 4073 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_7 : checkPath 51 4073 [
+    398252448034, 204599790144, 247633843214, 344775398434, 398125142464, 247801612884, 118406022414,
+    280013543704, 215337703714, 333699482954, 344772938264, 398335679374, 172261214814, 280013046524,
+    312352442934, 140048630434, 398460521614, 150786378934, 75372298894, 280139207734, 301446930574,
+    204598805814, 236559895074, 172219272334, 140048466614, 204598805134, 301613550774, 140007015714,
+    312309681324, 409493183514, 172260885814, 118448295054, 204599955894, 172387043884, 463433740834,
+    237063705014, 204600283614, 377028287394, 236643779904, 172260885824, 172387699214, 204598970974,
+    312562817314, 118532342424, 430589381794, 430969996834, 215546597854, 269402442254, 398208369974,
+    204599299274, 441915650594, 312436990104, 118532342414, 204682855064, 301614042364, 247507682574,
+    268729713984, 279845768354, 247885005524, 236769610924, 215295265314, 107710876834, 247759836254,
+    279760732884, 215421096974, 344691022104, 409575428514, 312479264654, 301320110754, 344775066274,
+    247886481974, 215546595874, 236812045504, 172260885184, 215295264094, 377029271694, 140006689314,
+    376860509464, 247758359134, 376986339884] 4759 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_8 : checkPath 51 4759 [
+    204473959804, 376987326744, 118531851534, 118405858584, 150744435234, 204682855694, 140048632384,
+    204305369624, 236559893834, 473664556314, 247634002614, 215295265954, 279719939264, 237022413514,
+    301446268194, 344649564854, 430546944704, 172218942094, 215547584664, 236684903074, 312437475884,
+    312226613794, 118532345014, 236896421134, 107668440344, 150660549834, 280140851234, 301068453154,
+    150786378904, 204600285474, 150618278414, 279762209974, 269401950734, 139923130964, 430841205184,
+    301446761644, 279635397854, 237064690584, 172388030754, 333322654144, 473749923854, 215547582754,
+    172344771874, 247885663394, 172218778384, 118448293154, 398334362954, 107710055064, 204347146924,
+    204221318454, 495139226924, 376777943104, 312479758174, 301194775704, 301488215054, 139923130904,
+    280141171964, 797260851264, 269401294114, 150785884814, 247380869844, 236643945634, 301487393314,
+    204682363594, 150870428854, 247549958474, 333700634904, 139922801434, 140049452194, 247800627874,
+    215084729634, 237063866924, 301194284194, 269024302104, 301740362894, 172218450624, 376650636194,
+    236685724824, 215210394254, 236433573154] 5449 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_9 : checkPath 51 5449 [
+    505960531314, 279718789794, 376355717774, 268897976984, 139922638174, 215547907214, 247885666584,
+    140048958144, 377114636814, 269233195554, 247884680344, 107710548614, 430674412834, 301698583074,
+    204683838744, 75372299564, 150870753974, 269234015524, 215336879444, 430337395214, 495098924194,
+    301740362904, 215294280334, 247255041304, 236896098574, 280098910134, 118531852874, 75372299554,
+    269360005784, 139922638124, 280013049014, 204684168354, 441916130024, 398210503064, 150660219534,
+    408863052834, 118405858074, 172387697304, 247381365164, 376776135734, 118531850914, 301572588194,
+    139923131564, 312436993954, 398757073344, 118531687704, 269234673954, 215336224014, 268981537314,
+    268982026904, 474168696994, 377155427214, 215546432694, 279846261134, 204431196884, 172093112994,
+    376356537704, 506130771864, 118531850944, 172219269834, 215085059344, 333658194594, 139923129064,
+    172218942104, 150870426334, 269360825004, 279845274914, 376986179864, 269276451234, 377027628234,
+    237063705634, 301613550114, 312477290934, 150744435214, 301740032694, 172345754304, 312311161644,
+    204684337334, 247549630734, 398505415734] 6143 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_10 : checkPath 51 6143 [
+    150618113324, 140007181504, 237022254134, 430673429884, 215295264014, 237064357144, 269234015404,
+    172261378594, 118531851544, 301742328364, 204683842014, 301573080374, 140049452194, 150870757794,
+    150618278414, 333447989794, 140049125814, 172261706944, 344901890574, 172219435574, 462760846114,
+    247506207394, 269403431714, 376397169324, 301614043554, 301571772854, 344648256034, 279845604494,
+    140007180834, 247801615394, 215337207074, 268856034614, 237021924524, 409322947964, 118531687074,
+    172261704434, 172261704334, 312477780574, 204684336024, 139922803244, 301447258294, 312225792794,
+    280140841644, 215042787934, 236896424344, 376986673294, 462928945974, 204305204514, 150618276494,
+    215336387234, 172345754264, 172260885214, 150786376364, 172345591104, 312227107294, 409199906004,
+    204599788834, 150785885454, 269277434944, 312351134114, 150744433974, 280014357134, 247802110774,
+    333407033614, 398502956194, 204684335414, 150786049354, 215336389144, 215042294524, 247632529934,
+    236811060564, 107584225934, 301699406774, 172387535374, 311931209014, 430546127464, 86193768984,
+    215420601614, 398209518104, 377155421484] 6841 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_11 : checkPath 51 6841 [
+    172388030804, 247422812834, 397831377954, 334078944014, 86109717184, 107668440404, 204305367724,
+    236559895704, 150786867874, 280225219994, 107710547214, 237063865014, 333954089614, 150870758434,
+    140048958744, 204599790114, 215295267234, 204221318444, 140049451554, 430464703384, 279846263744,
+    107668440354, 150744435244, 344692011584, 150618277144, 269233689034, 431050425664, 398755109814,
+    344900896124, 269277438754, 215210558144, 215336223394, 247381198094, 215420273394, 269403264044,
+    204599790814, 268981043894, 377114463394, 139922803274, 215084237464, 150744599694, 140007179554,
+    311973970614, 312436821164, 269402770594, 408568467864, 344901726754, 301571607834, 247759180234,
+    172345590454, 172218942734, 204305368384, 441829788214, 334036671374, 247507191124, 215546923534,
+    204598805214, 430295454204, 301236226654, 269234012834, 118447964884, 215168943454, 377029767714,
+    118531359374, 204683184734, 247885009944, 204598968994, 397747160334, 269233194294, 312309025324,
+    86193767734, 269108675874, 268855708194, 204472976684, 441284367384, 172387535394, 236685888654,
+    215336714934, 269024464014, 247549463744] 7573 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_12 : checkPath 51 7573 [
+    139880858904, 236433244834, 570680611234, 237022743054, 172387536064, 247759834264, 107710876874,
+    140049449694, 333701448344, 301614531874, 75372298984, 237064688024, 236811553324, 118531687074,
+    269108352024, 140049452204, 398334693784, 312226121034, 86193767714, 312563311384, 409116187594,
+    150870923584, 215337698584, 268856034574, 215421750554, 269359845784, 269402281084, 139923128994,
+    312435016994, 538423132864, 247423633984, 506257086794, 333406867874, 236811719064, 441202447374,
+    312184671384, 107710547294, 462803612194, 236895110464, 344270113324, 247885992354, 625084338584,
+    301699573824, 204305203854, 215337703744, 312560354714, 301194119764, 172218942094, 377113641634,
+    301616005874, 215168615754, 237022417314, 172260393654, 237020940864, 215294935714, 269360339214,
+    269108845464, 473792684844, 247633021494, 269024467234, 280225223074, 215546103164, 247507520714,
+    204684331554, 334036504984, 603398812204, 237064684864, 279845768414, 333911820854, 118532178574,
+    172345593014, 118531852814, 247886482584, 409323441314, 247549953384, 215168615714, 344060398104,
+    398630754634, 377156081944, 150870758414] 8293 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_13 : checkPath 51 8293 [
+    377029599384, 333785342154, 376356702754, 301320438464, 269277440124, 377026643254, 215547580834,
+    280098905004, 107710876854, 280225059214, 215546924314, 237064362264, 139923130914, 107584553614,
+    172388027584, 376984865304, 140048958154, 301109904034, 247800795694, 409198434624, 204599461164,
+    215295427234, 247885989174, 172135386254, 344691184024, 247802598504, 139923129654, 269275959724,
+    247423634644, 376902785294, 280013374134, 398628455754, 204557355544, 247632856334, 279635397184,
+    215421589794, 247885992404, 150870430114, 172387533484, 247884186904, 172261376684, 118532180504,
+    140006688034, 280014851244, 301740858274, 430716366754, 236894945984, 215294935714, 236895109784,
+    301445941794, 236896424354, 312310993324, 279761390174, 269024301464, 312436002024, 247886648344,
+    236559893824, 204599297294, 377030085174, 172260885154, 215421093134, 107668605494, 75371971264,
+    150870920334, 150744433944, 279635561704, 279844782754, 150870428954, 409072605474, 150786376344,
+    236643946924, 118447801014, 150786540224, 215547413794, 269275464334, 269235003664, 118406023694,
+    409325416354, 215295267864, 312437483534] 9013 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_14 : checkPath 51 9013 [
+    215336716884, 495646163264, 279760896654, 344565354914, 377111677494, 344816354604, 140006195964,
+    204472976064, 150869935394, 236896584414, 398630926754, 204557521304, 215421256394, 172387701794,
+    300942131864, 269024789184, 247884186924, 215210560034, 237063705024, 312309515544, 139923131554,
+    312058515904, 172388026914, 118532342464, 279761716494, 333322160724, 140007179624, 215421096344,
+    269401954574, 204431198774, 204598970974, 301700067244, 107668112024, 301699402954, 301700065304,
+    172387208334, 462255886754, 280224073074, 301740366114, 172345266634, 268982518434, 280013378594,
+    215336880694, 237022415394, 118406022414, 247760167734, 150786869774, 139880858904, 107710876814,
+    312310176114, 150660055694, 150744435224, 236643451554, 237063374114, 279970940224, 269234510114,
+    268982522314, 280013374134, 204683842624, 215546924194, 118532178604, 247633841304, 441830608184,
+    301572263114, 140048466624, 107668440354, 53855191704, 409368661154, 312434033294, 376609184064,
+    237064193314, 818729289024, 247380871764, 247800628494, 430841205174, 279760732844, 215169110514,
+    237022743694, 140007178944, 376987653154] 9739 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_15 : checkPath 51 9739 [
+    312309682584, 140006524194, 377114636894, 269402276494, 280014850624, 269024789154, 107668112024,
+    268898470464, 140007179564, 172386550434, 172344771904, 333658524184, 430085573794, 204684333504,
+    215337208354, 344899423374, 204683676864, 172218942144, 376650797464, 333953109194, 204683346594,
+    236770269524, 247801777314, 237021266574, 268982357174, 312182702764, 333532857054, 247632858274,
+    376608199214, 236770264334, 495391049104, 247422813454, 118531687154, 301614536994, 118406021774,
+    602848464054, 172387703104, 150534226574, 139880695074, 505962180504, 377029271724, 140007178994,
+    247759834274, 430800241294, 204557849654, 150744599724, 118532179224, 409576083874, 430967849644,
+    301487392024, 279971927104, 344565193054, 409114542784, 150870754664, 301614044184, 333700957474,
+    301573739554, 473537742124, 215211381144, 301614533134, 247507027284, 344901715264, 118321971854,
+    204305204534, 398628295724, 107710546614, 301698917134, 398753631384, 268898472994, 377155097034,
+    301487885504, 236517130994, 204683678764, 237062882704, 247885173774, 526974983064, 377027300584,
+    344564206104, 247381200014, 269361317144] 10463 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_16 : checkPath 51 10463 [
+    430715377994, 237063209654, 107668112064, 269277440014, 301446437184, 269276618964, 150786870414,
+    333954256144, 75371971244, 118406022514, 333700629164, 344899424664, 215547584674, 269360825634,
+    204431033674, 118448295064, 139922637484, 528105966784, 140049121954, 247885988514, 237064360344,
+    441913017704, 280223586584, 473497113694, 279971434894, 301236716224, 344563714594, 334080423704,
+    150660547874, 312478767434, 204431525214, 377026806454, 247632364204, 237064356534, 280012884644,
+    472909419554, 236686218294, 279845112994, 139880858914, 312226284174, 268897651234, 280139207764,
+    215168616994, 280097426574, 430549080384, 269275632034, 441160176144, 236559893134, 204305367734,
+    150786376364, 334036179284, 139922803234, 333785828524, 398460192034, 247801613494, 204599790204,
+    215421590504, 107710874934, 344438381454, 215420110134, 473999443214, 269402774464, 139880695064,
+    172345099554, 269360505064, 377028281624, 172218942734, 279972422464, 376987159134, 236812045494,
+    172386550414, 204684165814, 204557027854, 150744599064, 107710874344, 280139367124, 75372299654,
+    398631406104, 344817341484, 247549135394] 11257 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_17 : checkPath 51 11257 [
+    280223089304, 441538986304, 215294938274, 118532178604, 215420603584, 344649576384, 204599957794,
+    279718953624, 301237048364, 204599788274, 312561341454, 268856035924, 312436329674, 236812047414,
+    247549953314, 150743614144, 280223258944, 376860512714, 280222598434, 150870756504, 334037976424,
+    301742008344, 107710546624, 237021760674, 377030087054, 172345265314, 107710874274, 312226124244,
+    269360497964, 268856036594, 344648260494, 204473141904, 237021268524, 269402282914, 247885665304,
+    333952290024, 215211049624, 301740035264, 204305369724, 139923129704, 269360011544, 409490719404,
+    215168451894, 118532179214, 279972090964, 140048960654, 53855191744, 441326803904, 376651615534,
+    247632856334, 528109902744, 150870430114, 150743941824, 247760165794, 344523414434, 204557521324,
+    204431688354, 215421587864, 268855708174, 215546922274, 172386222844, 204557027864, 118532343144,
+    333154387254, 441579932834, 204599299234, 344902370634, 236769776024, 333407033634, 150869936674,
+    279467297294, 409200560704, 86193767714, 107668112054, 204599790734, 172261704374, 215547413154,
+    441790644584, 140007182744, 280223751174] 12037 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_18 : checkPath 51 12037 [
+    430966047384, 204473139854, 527943114914, 236896585074, 312562811534, 140007180924, 269359351064,
+    215546102434, 118448295054, 495769032984, 204599297314, 495225573884, 204431690914, 118405858604,
+    494846122904, 150870922254, 247758849454, 140006195874, 376777937324, 279845606484, 301573738944,
+    107668603534, 204599957814, 204598805134, 398757237174, 409495154594, 495394010924, 269402773784,
+    172135056044, 172260885184, 172388025074, 140007015714, 107542282954, 398208865304, 215294772614,
+    592616330264, 172261704334, 312058514624, 280225230774, 247633513004, 344691022744, 376398153004,
+    472992973504, 311805708824, 215295267274, 269234012834, 172344771284, 376356048034, 559817372204,
+    430337724824, 301447258274, 333532856994, 247758849324, 334036009634, 377156404534, 441412326464,
+    150785557134, 247800302114, 237063212194, 150870758484, 344816855084, 215294774434, 301236228514,
+    215547907264, 462760188854, 279971928974, 569925143714, 344647602654, 140006195864, 215547415714,
+    118448292514, 269360336034, 204683674304, 247760163934, 333910346284, 215420273954, 301489687094,
+    107710876204, 473917033054, 269024299544] 12743 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_19 : checkPath 51 12743 [
+    236811552074, 333280707234, 215168943454, 140048632374, 150744597164, 333657703734, 279635397184,
+    150786050574, 204599788834, 236812210624, 280014364864, 150618113464, 344521935384, 247802597794,
+    430800572844, 247423632664, 462675809314, 344649241614, 150617784984, 463053456734, 204473141824,
+    215085057314, 215420602924, 236769281314, 398462988834, 118531850904, 236559567454, 408988222094,
+    204305369624, 280222597774, 430969488764, 150534227224, 430800733474, 150744435234, 150491955914,
+    344773432474, 312184179874, 237063701144, 828756629794, 215211379264, 409490719394, 398333379304,
+    236643781784, 204600282284, 269108351384, 237064195244, 301320604194, 172135383714, 247884679704,
+    301699570074, 269107856654, 311805707574, 118532179264, 269024463404, 280098902454, 172009063084,
+    463012833404, 570890818594, 236896095424, 75330028184, 398754613834, 172261213464, 139922801314,
+    140049121934, 53855191824, 247255040714, 215420766804, 279718954254, 172386550464, 409200073634,
+    140049449624, 409198101224, 150786867894, 139796808354, 172345101474, 398505418914, 280225063724,
+    172135384374, 344772608704, 333447496394] 13513 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path51_20 : checkPath 51 13513 [
+    376987157814, 269276453194, 215421095124, 463054283594, 172092621494, 172345099594, 150870428194,
+    409200079444, 268729879074, 215337370284, 118531850914, 215294774484, 268855708264, 118405857974,
+    280096770574, 301237043874, 215085056664, 118531852814, 269360501784, 505583045824, 204684332174,
+    204600282294, 280139372814, 431054375074, 236896098674, 312562819874, 107668112014, 172260885144,
+    301699903454, 204473963564, 204598969654, 376649647404, 172345591154] 13829 = true := by
+  decide +kernel
+
+private theorem cert51 : Good (a 51) := by
+  have h0 := prefix_start 51
+  have h1 := path_sound h0 path51_0
+  have h2 := path_sound h1 path51_1
+  have h3 := path_sound h2 path51_2
+  have h4 := path_sound h3 path51_3
+  have h5 := path_sound h4 path51_4
+  have h6 := path_sound h5 path51_5
+  have h7 := path_sound h6 path51_6
+  have h8 := path_sound h7 path51_7
+  have h9 := path_sound h8 path51_8
+  have h10 := path_sound h9 path51_9
+  have h11 := path_sound h10 path51_10
+  have h12 := path_sound h11 path51_11
+  have h13 := path_sound h12 path51_12
+  have h14 := path_sound h13 path51_13
+  have h15 := path_sound h14 path51_14
+  have h16 := path_sound h15 path51_15
+  have h17 := path_sound h16 path51_16
+  have h18 := path_sound h17 path51_17
+  have h19 := path_sound h18 path51_18
+  have h20 := path_sound h19 path51_19
+  have h21 := path_sound h20 path51_20
+  exact winner_sound (r := 13831) (ws := [705293, 705307, 705317]) h21 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_0 : checkPath 52 2 [
+    123669464009, 91499315534, 91499480014, 102320784344, 145396778574, 134532874584, 188472935374,
+    134658868184, 145396942434, 188388393934, 80719954274, 145480173784, 112974317134, 80677683544,
+    156176139234, 188598603234, 220558708174, 166829673314, 177734863064, 145312400974, 145480008034,
+    134659687384, 177651469794, 113058368364, 199335528664, 156260518734, 231632985944, 145312400974,
+    134659359064, 145395958794, 263760036824, 113100639714, 188471460814, 102320783734, 220348499534,
+    134659359074, 145270293474, 274750922584, 123795621474, 80761734114, 156008039374, 102194790774,
+    220852472654, 166954516824, 123795620814, 274707663744, 113058038144, 199168246104, 123837563854,
+    134617416024, 220811346914, 156175648334, 113058203894, 274793188834, 188598272994, 80761734114,
+    123921615694, 328690815714, 102320620504, 113100639054, 113058038134, 177735517834, 199209208024,
+    113100639694, 339427581784, 242326651914, 425073956834, 264012681974, 91583038414, 231548272984,
+    220600651234, 177650648044, 307172885474, 145481156834, 166829179224, 177608704994, 177608213484,
+    339259316184, 188472772204, 241907220854] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_1 : checkPath 52 419 [
+    177776807374, 242369413494, 220853459534, 177735684834, 231549099864, 113099817954, 274288233324,
+    199167263704, 156133705294, 113058038104, 403768371584, 188220296044, 177693250264, 242200823404,
+    263760528344, 145396778594, 177777298944, 188262567374, 242494914974, 274834315234, 263760364534,
+    307131601634, 188472774114, 242453630414, 328521408354, 231379519734, 177776805474, 91583038434,
+    155923661774, 102320619874, 199041434594, 435516786904, 188598109774, 134532546944, 166997940214,
+    113100639694, 231548607064, 371681117154, 339089409634, 177776805454, 307046566784, 307172401624,
+    285529134434, 91583530604, 199293911414, 113100637804, 166829179894, 285277309804, 231421462754,
+    274582815714, 134659687384, 177525146604, 274750923234, 102194791384, 274792696684, 231380500824,
+    242454615434, 134533039094, 253065218944, 113057874894, 113058203894, 91499480654, 231548600664,
+    242285202254, 274707991414, 177651467914, 145480663384, 307129799374, 177819079384, 177524818954,
+    296057162584, 80762062414, 231633150424, 156176305064, 393114672984, 188262566764, 113142088694,
+    177775985644, 177734371544, 306877977314] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_2 : checkPath 52 947 [
+    188598274914, 307005441034, 199209042904, 188346123874, 242328294754, 188346618604, 242243586274,
+    145480665984, 263971232344, 188598604514, 317363244494, 134658867574, 113100310094, 231169311074,
+    295930841974, 177776807374, 306584376054, 242454619214, 307172889314, 166871613854, 102194791384,
+    220852307534, 296056670424, 177776804834, 177735028194, 220726971884, 242160194274, 166871615714,
+    177693246514, 371177147854, 231380009334, 242285696364, 134658869494, 307088344674, 306710693474,
+    113100309484, 134659361024, 199210189784, 177777791714, 80761734114, 371302483534, 134658703714,
+    307044762624, 296308327414, 285613510174, 285487516494, 134659359064, 177651140194, 156134196814,
+    134658869474, 199335035864, 382377583054, 112889938264, 156176139264, 274749770574, 199084198114,
+    145480665454, 371512200674, 317700425314, 123838055404, 199294405534, 371470095094, 220852964234,
+    166955992024, 285109044814, 241907221464, 188220294754, 177776804844, 242286021464, 371682435534,
+    145396777314, 339173622144, 145354834294, 156049983054, 274582166104, 188472939214, 263970079704,
+    242075158114, 188514714624, 188346123904] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_3 : checkPath 52 1523 [
+    242328618604, 102320783744, 199209698274, 296350108504, 145439213154, 156007875564, 263971233624,
+    188220296044, 242286516824, 242328624394, 145354834904, 113100637794, 242286187214, 274834479704,
+    242328130274, 177650648014, 134659360994, 264012685174, 371176819624, 177567090914, 177692918104,
+    188471789134, 339386130364, 306920898904, 306961535694, 403978413814, 188514223744, 156260518734,
+    80677683574, 253022291564, 360774287714, 306919752674, 199209042914, 328437522334, 295846464354,
+    199083213144, 177735025614, 263718918144, 360777082614, 307004957824, 220685193964, 113141924244,
+    285276818314, 145480665314, 360607995864, 403388091214, 242286182744, 241781064654, 371763856374,
+    371303144704, 188346618594, 317321464674, 274791550494, 307004950094, 112889938324, 188514225614,
+    199294407474, 274791058914, 123921122284, 338922785634, 177609033944, 371681942734, 113142580184,
+    145438885484, 274330175714, 263761021174, 339175097294, 113142088054, 403890914314, 166998262774,
+    339217040354, 177609035264, 188346123854, 328395579864, 156049819214, 113058202614, 274288233984,
+    253065057614, 145396779284, 220601140174] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_4 : checkPath 52 2131 [
+    198831554914, 338754520024, 220432385614, 274454856694, 220558869484, 468275617694, 263760533564,
+    231632163544, 177524655714, 253191046124, 295930841364, 188472444494, 177567091544, 242159862764,
+    307045581204, 177734862414, 264010711384, 274287907564, 263507888354, 263969096674, 295929692504,
+    371681936384, 156175813454, 199210191794, 145312564834, 177356555214, 597126604514, 199167264984,
+    145396780514, 242328621834, 263718425314, 263761023704, 113100146254, 199167756514, 263508706264,
+    220852964834, 123921614464, 188472282594, 145438229474, 123838056074, 145354836824, 188514389474,
+    145312072704, 285486040684, 199209042914, 177692263384, 156260027334, 242495902494, 199084198774,
+    156260025964, 231506335704, 145396450914, 382504399694, 199209700194, 263591609394, 339343858304,
+    306961861454, 113057710484, 274498601964, 263634209624, 188472446464, 253066043914, 339383339894,
+    177735029454, 274707665624, 220852802924, 166954844514, 468529901154, 393071745624, 156176139854,
+    231547290584, 188598605154, 285234873324, 263760038744, 274161583694, 242244076514, 274329684854,
+    177777462094, 199210027254, 113058367084] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_5 : checkPath 52 2749 [
+    134659359064, 446464410634, 468529897334, 123669464064, 188220130254, 328435548514, 145354836184,
+    188515208014, 113057710484, 274414064394, 166955500504, 177735521634, 242160031084, 425201590754,
+    339173624664, 242033216414, 112932045804, 371386861814, 339341395554, 123711407074, 188346123884,
+    177566598134, 188472281984, 80762062474, 274496799064, 608914408034, 112973988834, 274540550734,
+    274455019984, 500784105934, 199041435894, 156134360684, 263718918104, 123921944074, 360270481624,
+    306625497964, 134617416704, 145397106914, 199041927424, 296351255384, 274666210274, 123921615784,
+    339511956214, 339091216974, 522174054804, 145437901894, 296057160024, 317699446094, 231548273024,
+    242370404194, 468655071064, 274413570944, 220432549474, 339301581804, 242286190424, 543312864364,
+    339173131314, 145312894414, 231380501464, 242326652494, 134659359744, 166829181264, 188388066894,
+    113141924194, 339427749474, 166870959074, 102320783704, 285234546274, 371303474254, 296351582464,
+    166955500504, 123837236224, 285276489294, 307046236534, 220852473294, 274581342484, 381871639374,
+    134659359124, 253273785314, 188262237864] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_6 : checkPath 52 3433 [
+    242495410964, 177608541164, 263971558104, 156260191054, 457621258584, 145437901774, 263718913074,
+    381620143724, 263760366464, 145396779234, 198957548534, 307004959054, 102320292184, 500992505954,
+    156008039374, 263592755554, 231548109814, 177775985614, 112931881344, 102320619894, 188472447694,
+    339510149494, 188598765194, 371848727394, 166870958424, 339470343394, 188346123884, 166871945954,
+    145480664034, 166996459924, 177776804864, 156134361934, 199294402904, 242286189834, 360650267234,
+    145354836184, 253273951084, 113142582134, 285488170604, 231631177954, 274498274274, 274707170354,
+    467645647714, 156175647694, 241907221494, 188598111754, 177693411544, 414714678114, 123837727774,
+    371302976334, 166997938934, 220685026954, 468612143064, 242453464654, 134532874614, 145438721674,
+    263592593624, 91583531884, 328520090654, 242495245144, 113058368354, 468824646734, 177609359704,
+    123837727714, 123921613774, 145480995584, 242286184664, 339342052264, 306416109874, 188514223744,
+    252770960974, 328690821464, 145438720994, 242075979234, 177356555214, 436275046114, 296225759794,
+    382294018894, 328688191714, 457916662804] 4073 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_7 : checkPath 52 4073 [
+    338670306914, 177650977664, 511479248974, 166745129314, 242286018944, 296308824084, 253065544654,
+    177693414104, 382250114274, 242285694474, 360271791064, 285528476494, 328564824734, 134617416764,
+    145144463734, 156134363874, 156260191054, 242033869174, 156175647694, 241781227894, 145396450894,
+    242370404854, 220474819554, 156133704654, 263718095734, 188346618574, 392985559414, 382504227554,
+    177651469164, 263844747354, 339426760694, 306960548814, 296181514614, 274666871404, 306963171554,
+    199294574454, 188388066334, 145396287074, 371764839424, 403768038144, 253273949774, 339299944734,
+    145144463714, 242286190424, 156259699554, 306963010274, 145270129694, 382420339534, 231422771574,
+    253023602314, 522720630754, 274750916824, 253023275854, 113142579544, 242327143484, 177735026254,
+    328016773504, 242242601314, 425451275284, 242075485804, 307046240994, 231632489314, 177819730334,
+    307173876244, 285486695374, 166955991384, 177735026274, 242328624334, 134659361634, 199335037154,
+    177482548214, 414125835234, 446843044864, 382377089664, 177734534814, 156260518734, 231549099874,
+    295971307864, 91583038494, 188346618604] 4759 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_8 : checkPath 52 4759 [
+    339512125884, 177608377304, 500615838414, 328563346264, 403724457314, 242454614734, 274330011904,
+    360355677144, 317111584394, 113142090074, 296352237814, 307088347874, 155881718784, 285613513354,
+    113058038754, 500993652854, 317869511424, 317951593934, 274749931864, 414967327074, 306878961004,
+    242369579234, 392610043894, 242328621774, 134617416024, 113100639754, 339428561634, 166870959074,
+    242495242584, 188598768354, 382417392334, 198957547894, 414966336334, 296225432084, 274665888384,
+    242454120044, 113058202654, 145480172504, 382377904994, 188513403904, 113058202574, 134659689314,
+    231169639394, 435810388194, 436400548304, 123837236194, 307002491914, 264013499224, 156134360684,
+    177693248374, 339470179564, 296182996864, 339385804574, 199167099864, 253191378254, 339384160984,
+    123837564604, 306963506304, 145312072674, 404143885134, 360860963604, 80719791074, 306584047074,
+    242075487754, 166998268534, 511226598154, 231422281944, 371008555994, 242326816354, 339467224674,
+    339300438754, 123921613804, 231422772194, 339386296664, 339343042894, 102320784384, 263634207074,
+    392947070424, 317700923854, 328690160354] 5449 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_9 : checkPath 52 5449 [
+    339386129074, 188514390754, 145270457294, 328520420184, 188387574814, 274245471054, 467980699864,
+    156049490944, 371679481294, 134532874594, 522593003864, 371682923974, 145480665954, 177609033954,
+    263466434904, 274793526124, 199294077174, 317490218724, 393240667924, 220853789774, 360229357794,
+    199335528664, 253190064974, 231548764504, 91583038414, 134658867574, 113058367114, 274582159714,
+    102320784344, 253064234604, 199210523254, 252644805474, 468653262504, 134617416664, 307089826254,
+    242496230114, 371766327514, 393199043544, 123837236204, 242159864694, 156134360674, 177777791714,
+    123921613804, 360859490274, 80719954944, 274246128344, 285277471714, 113057874894, 263633551714,
+    425536809304, 220852472674, 156260191054, 263971068534, 188597783374, 242370071444, 306961533794,
+    403978742824, 242243750104, 317698788224, 317363903114, 145396778064, 156134198114, 188388558504,
+    199335856344, 156049984414, 242454612844, 199167264994, 134658704344, 285529131874, 123921942154,
+    231633144674, 295972292834, 242244075894, 177608541774, 242370075254, 91583530624, 253275262444,
+    145396287734, 156133869134, 338920980854] 6143 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_10 : checkPath 52 6143 [
+    177524327404, 360734811904, 242368430454, 220852801084, 145312072654, 296306852184, 145312891884,
+    199294574434, 403853081944, 306961535724, 231380341534, 242160190454, 403852415714, 113100637794,
+    371175835214, 145396287714, 339175434614, 145438888704, 123711735374, 199083871094, 414882940514,
+    317490225634, 274666706274, 317489071084, 338922949474, 296057496054, 285235856354, 156134198734,
+    263508710114, 339427578594, 296350761954, 328437515254, 317700431084, 457749886524, 263845238754,
+    457539183154, 371765012814, 134658703774, 263718095704, 253064725484, 145354342774, 274035590874,
+    188514225644, 263718423454, 177356719064, 220851816014, 177819238774, 145312564834, 188514224974,
+    307089001314, 296226253144, 242202303134, 156134196844, 145480995584, 134659686814, 306416110484,
+    446801599714, 285404285774, 134659686784, 296225753314, 274497948534, 339469687374, 145480991094,
+    188136244814, 145270293474, 263970247414, 113058368394, 403977919064, 307130129724, 436356633294,
+    296351093524, 220852306894, 263592757494, 156050310734, 436063027574, 220685028904, 231633142744,
+    145437901774, 166828687704, 145438721644] 6841 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_11 : checkPath 52 6841 [
+    274750429844, 306583880674, 285612527074, 220600322894, 307172065664, 393325871124, 242327635564,
+    242494260184, 242327307874, 253065713114, 414840512974, 80719626614, 177356555214, 166870958434,
+    134616926424, 479435580514, 500616002274, 220853781484, 134616924514, 306963669464, 274372121984,
+    220600651234, 156007876204, 102320785664, 263591280984, 220811019274, 177566598144, 177692920694,
+    177608541244, 339344344674, 339091375744, 641128146274, 145270457934, 501076710194, 242033706604,
+    112931881374, 134407046134, 317868041314, 145186243594, 177693247704, 91583366734, 134659360994,
+    295804847094, 339467883244, 404104241634, 274707661784, 253273785314, 220684702554, 242453632394,
+    307171084534, 188599259854, 339511952384, 328268927734, 145396452174, 166996788244, 435727160014,
+    274203853214, 425661654844, 231633142174, 134659688674, 468277583764, 177735354014, 307089329634,
+    403389404494, 457371579934, 295972621144, 156050312674, 403852257614, 274497784694, 177650484844,
+    145480172534, 404100957794, 188388885474, 382124445164, 339133485784, 145396944354, 242286353614,
+    274749604214, 80762062414, 166829673344] 7573 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_12 : checkPath 52 7573 [
+    328690811224, 242327143394, 253190063074, 80719791054, 145270292864, 392987531864, 307004790154,
+    102194790814, 295931169624, 307130621154, 59244954664, 242286518104, 339217211884, 371722410594,
+    177482548184, 252770469484, 371723725144, 242453627914, 199210517474, 393071912664, 188387903114,
+    263634537344, 338753536984, 371009046094, 371345249114, 113142088024, 91499152444, 156176306914,
+    220558708194, 242454121984, 307087199104, 253023274634, 425578091234, 242370560344, 468192052814,
+    113057710424, 242328130974, 414464001634, 253023765504, 188598603244, 241907222754, 296352242264,
+    447053746944, 436317636174, 404102269824, 134658703834, 177692920084, 156175648334, 263507722594,
+    425664103474, 220600648714, 166997444834, 500952684534, 80762061824, 274666376034, 253275759054,
+    339386136024, 123922109164, 328563022454, 317490220514, 91583038434, 339426922044, 339342050954,
+    328690818914, 231379518424, 252771126764, 134658867584, 296224934174, 242117919734, 188599259854,
+    199294409334, 145396780494, 177819736664, 414336701154, 188472771624, 134364774754, 134659687384,
+    447307386634, 307172564824, 220558707534] 8293 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_13 : checkPath 52 8293 [
+    166871613784, 371175343114, 371596911074, 145354836224, 231547784124, 166997936374, 253275752034,
+    317490545644, 199335858934, 177735517134, 274749932634, 328521407064, 274497947234, 371134711374,
+    295931332864, 522593001944, 242328292234, 199041433954, 264012683374, 306961533824, 242160030444,
+    296057495394, 102320784374, 317363409614, 274203853144, 274750756264, 166870959094, 274497127404,
+    263466437524, 306752310094, 264013012854, 188598111114, 661506703704, 156260680654, 328185370624,
+    166871613794, 177735191444, 91499152354, 113058368364, 404187792344, 468527112684, 242242765784,
+    274793186914, 285487682284, 263971228514, 328690165474, 747786660224, 145397107554, 199336511704,
+    241907387234, 241906893794, 113058366444, 145480008094, 166871616344, 274791550504, 306920898904,
+    242075652864, 177650648654, 296057162614, 242033708514, 511858710094, 231296451574, 220811021184,
+    220558706254, 199294571224, 317489236904, 360900937954, 242242601434, 199167756514, 231253197144,
+    177651467884, 113142089974, 414880976384, 241907385314, 339343039054, 328648384464, 285150987854,
+    145354836194, 403850610904, 145396287054] 9013 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_14 : checkPath 52 9013 [
+    145396779284, 285278296704, 188514719054, 231421954274, 264013005814, 177651467884, 199168083004,
+    328142932864, 295847287394, 393199550494, 296182829794, 113058038104, 188472939914, 199210518754,
+    371595920344, 253065710464, 123922109164, 457539674594, 231169639424, 296352072664, 177651143394,
+    177776477184, 220558870114, 188514388864, 188598770254, 166871122324, 242075487144, 177566598104,
+    156134198094, 145269965174, 241907385374, 188514716524, 134659689304, 704794552714, 371765663704,
+    511855581774, 468613793634, 242286514994, 306458054114, 253275751434, 113058038114, 306963663074,
+    242369905654, 284899001314, 80761734094, 263508708214, 253189899854, 145481155544, 253274442574,
+    166871122354, 220851979854, 199209042264, 500025183074, 177651467874, 500783760384, 253192031074,
+    177776806794, 242369417974, 220685030784, 285404293474, 242327801324, 177734863704, 274540549624,
+    285235856394, 166955499904, 145396122594, 242495408984, 253065057634, 113058367054, 328521078784,
+    360901104354, 371596909184, 307047062164, 145438229454, 274708482934, 274666380524, 296224769074,
+    220601142734, 113142088064, 295930348514] 9739 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_15 : checkPath 52 9739 [
+    274498771544, 274792041954, 274750755614, 188598768974, 242286516864, 166955010274, 177735190744,
+    381536093824, 242453958124, 242244241634, 457792813184, 231169311064, 188346617314, 339088917504,
+    371681121634, 91583366734, 242494915584, 145397109504, 145396121944, 339342050314, 113058038114,
+    361026931604, 307130128994, 274665229774, 134659689334, 220684702444, 242286024734, 231421954274,
+    328016773614, 156050310734, 533207387344, 404104889934, 177819077554, 253192029794, 145144300494,
+    263969753974, 220432549504, 382630055374, 199336516194, 231254182744, 113099817964, 242368594354,
+    188472775394, 285487188814, 242033541494, 306962519404, 264013011544, 188598111714, 177650648044,
+    199336348504, 414628825984, 274371626654, 241949329024, 188472447784, 274498438104, 338711758434,
+    188598603234, 565419307884, 199167263704, 403598625614, 177482548244, 381871146624, 145396944334,
+    199209697654, 91499152364, 199210518774, 306626317134, 306668753624, 317699441634, 220474492554,
+    177692918784, 264013010994, 188262567404, 166955992144, 253022618574, 715993830104, 123922105384,
+    296352247384, 145438230094, 102320784344] 10463 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_16 : checkPath 52 10463 [
+    253023279754, 306709218294, 565039515264, 382629727694, 241991598464, 177482547604, 274414061134,
+    166997444944, 156176630764, 177735686194, 156175647724, 263592596184, 317699937634, 177651140194,
+    274666875274, 393072888024, 188514716524, 263592755584, 264012190434, 134532875234, 500447568344,
+    252897448744, 231631999704, 403388910494, 382501442254, 242159373184, 360608322274, 533164939224,
+    274498111074, 242454119434, 242159862174, 134659359094, 156259534444, 177819572214, 274035262564,
+    403725764834, 339006838774, 241949656674, 91583529954, 188597781454, 295805012194, 425032015764,
+    306457232354, 446546985934, 436149211904, 166871615714, 532659817424, 446928904654, 339258328054,
+    404147821164, 242284710164, 253190555234, 274666376684, 306961369314, 339133487734, 145439213244,
+    285529949864, 307047721334, 339172803534, 296350108534, 188387574734, 134616760704, 339509986264,
+    145270457954, 339344029864, 177693410264, 446591224654, 134659359744, 145270458654, 166955502454,
+    338965388494, 198831554934, 188472773454, 274750587224, 306753133864, 393069773844, 382503734854,
+    242495242584, 306878471404, 134659689314] 11257 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_17 : checkPath 52 11257 [
+    263634535384, 113058203264, 436483609954, 339468872044, 199209700224, 166744801664, 306584207714,
+    177693248344, 274751245804, 166744801714, 145312894414, 145396122004, 447095522954, 554175945334,
+    177735029474, 510972317184, 156260027264, 511100281354, 263635030754, 112889938264, 123837563944,
+    306709219544, 414335553024, 113100639714, 242074994254, 242159700194, 242117430114, 177818092564,
+    177609035244, 134533039154, 285151480654, 242369579344, 188599256044, 393365018594, 274582651864,
+    307004785704, 824336166104, 252897285504, 220811023164, 414629317544, 264011696984, 316985263724,
+    295972293494, 123921615694, 242243586324, 285151643214, 102320784384, 597377931264, 166955500654,
+    500907623374, 436441990104, 188346123234, 382628092544, 252770962274, 156049490914, 113100637164,
+    199167263074, 263970738904, 253190886734, 274372450914, 435939011004, 306710200664, 242327798824,
+    403683821814, 339468870114, 220852966114, 188136244874, 199334872024, 188599262434, 242285200354,
+    317615391694, 263592264064, 339512451554, 134532546934, 478550018894, 199210189174, 242200987234,
+    156260189224, 425284493784, 156260517574] 12037 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path52_18 : checkPath 52 12037 [
+    241991599064, 242453959374, 435390956514, 328564828594, 306878633294, 241906729404, 500740018904,
+    468317392354, 156259206094, 177609364184, 145439216354, 317614409404, 177651471714, 371301172204,
+    339427745624, 403094981454, 145481156974, 156176303074, 220558872044, 360733657364, 177524655744] 12239 = true := by
+  decide +kernel
+
+private theorem cert52 : Good (a 52) := by
+  have h0 := prefix_start 52
+  have h1 := path_sound h0 path52_0
+  have h2 := path_sound h1 path52_1
+  have h3 := path_sound h2 path52_2
+  have h4 := path_sound h3 path52_3
+  have h5 := path_sound h4 path52_4
+  have h6 := path_sound h5 path52_5
+  have h7 := path_sound h6 path52_6
+  have h8 := path_sound h7 path52_7
+  have h9 := path_sound h8 path52_8
+  have h10 := path_sound h9 path52_9
+  have h11 := path_sound h10 path52_10
+  have h12 := path_sound h11 path52_11
+  have h13 := path_sound h12 path52_12
+  have h14 := path_sound h13 path52_13
+  have h15 := path_sound h14 path52_14
+  have h16 := path_sound h15 path52_15
+  have h17 := path_sound h16 path52_16
+  have h18 := path_sound h17 path52_17
+  have h19 := path_sound h18 path52_18
+  exact winner_sound (r := 12241) (ws := [636469, 636473, 636499]) h19 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path53_0 : checkPath 53 2 [
+    112889938249, 107668440334, 86151496974, 96889078424, 96973128974, 161481687704, 150702163854,
+    75414078104, 96889242914, 118448129934, 140091396514, 172345429784, 215463856014, 96931021464,
+    258539360034, 183125281954, 226327596174, 140091397794, 161481361304, 161397310734, 204431362594,
+    172429808024, 225990904994, 86151497004, 161607518104, 247802274574, 129269927704, 161524125454,
+    129143112344, 258538706634, 172428329624, 96972801314, 258665683854, 269360333494, 161523467534,
+    193567786914, 258581465634, 161565246104, 193610058914, 161439745314, 183040247054, 161608174134,
+    150702656654, 161566069144, 118490402574, 269317902144, 323299414464, 75414241944, 96889243534,
+    129269434264, 226117230114, 193904477454, 193820265014, 150827992994, 258286225314, 323341196834,
+    344565030414, 204558174114, 193946092184, 247718053134, 290582860214, 215379316554, 333869056664,
+    247716414734, 226116407704, 161650281674, 193904806434, 226116567734, 193735722894, 140091393944,
+    182998304034, 225989920044, 107752654754, 236896258594, 140007015064, 226201116194, 247465741484,
+    258244941464, 322753664044, 269192398774] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path53_1 : checkPath 53 419 [
+    344691186574, 301783131574, 150702656654, 236727668514, 140090737304, 312478111394, 161523959084,
+    139964580504, 215504160654, 290582366744, 226116243264, 193778648364, 204768381464, 322753169324,
+    226157855384, 150828977314, 182872474944, 215462872334, 129269928414, 204642062754, 172429973174,
+    247296984994, 183125282594, 161565574414, 236853004194, 334038470454, 193861717154, 323217011234,
+    247465739534, 204641732514, 107752653474, 96931021464, 96973293454, 193946754624, 193820266934,
+    323342671374, 333912487704, 118364080034, 226326447394, 193988366094, 193820432064, 334118912664,
+    226116408354, 226116406444, 161481852854, 193862207404, 161355858614, 247842408364, 193904807714,
+    129227489954, 226158842264, 215378986284, 193820759714, 161229537944, 150828649644, 161355367064,
+    258580809034, 258244774454, 280056960064, 280139537294, 193904314294, 322753987854, 172428986904,
+    323341851534, 140090902454, 183167226954, 290961989144, 322501019534, 161607681944, 150828650314,
+    161608010264, 290625784974, 107752655384, 247801939944, 204431032984, 290541737004, 269360340534,
+    226326615084, 107542446744, 258664203554] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path53_2 : checkPath 53 947 [
+    215505802274, 183166731594, 193945601944, 129227820194, 193736214434, 258287043884, 161482180514,
+    226284345024, 269066732184, 161649296674, 226115421454, 204557847094, 193904641294, 161566065314,
+    226241742774, 129311377294, 161439910454, 161397310734, 237022583074, 129143112414, 226285166744,
+    161565902734, 258622263704, 150576334754, 419851638434, 602428869804, 107752327074, 258581960994,
+    452023591154, 215337534734, 226158513974, 150702327084, 301404162614, 183040247074, 150702656674,
+    280180985644, 193652164544, 204641242904, 409410277154, 312478442914, 183166076174, 236770431394,
+    140007342784, 516951416374, 129311377374, 280055977614, 172219269784, 323258457634, 387682307854,
+    140091396514, 161607189144, 312395041934, 268729713304, 377197540544, 183041230094, 258497087394,
+    269445536174, 193988855714, 161440074914, 484320224044, 452359796574, 107668767414, 193904479434,
+    452231335704, 258287045774, 236980635544, 215463859874, 355091584044, 333742901144, 215084729614,
+    172219271714, 172303650624, 193694107574, 129227818254, 269360171544, 247843720974, 322626847384,
+    118489908514, 451939042624, 344816033344] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path53_3 : checkPath 53 1523 [
+    226117228204, 204641735104, 366333630754, 301573908504, 280056964514, 387178170284, 140006853144,
+    193483736364, 172428984984, 182998467914, 172177164824, 96972801314, 226117229454, 290667403544,
+    226201116194, 129311378574, 463346407074, 139964910134, 279635068904, 301656968994, 452484638104,
+    387809125134, 193568114684, 269234839064, 226242565774, 129269434294, 226326448064, 193904645134,
+    290962804534, 387807319724, 323048414754, 258455634594, 226158350114, 129143603934, 258497091874,
+    226159333784, 322878836494, 129268941504, 139965073974, 161439253824, 280182955564, 398545888724,
+    280014693194, 193903331234, 226115912344, 322711227534, 419767585304, 247842736014, 301404657974,
+    279930638144, 258665518114, 215504817314, 215379315934, 344731816974, 258370110164, 279929654414,
+    258118944754, 290499464354, 247591732524, 140006853154, 237022091544, 312268397454, 161566230424,
+    161650279724, 237023070754, 193693450934, 193736379534, 355638649014, 226326449994, 323256487734,
+    215337539234, 322458584384, 247592064654, 226285328664, 193904152334, 193945767734, 129311705024,
+    355092237454, 387430320724, 344438048654] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path53_4 : checkPath 53 2131 [
+    290667235874, 366458476184, 215337538574, 365998411574, 280182293804, 237021762014, 322879655804,
+    237022750104, 247423470754, 226327107244, 204389583444, 226074791054, 107668275864, 129311870764,
+    323298429524, 161397802894, 226242894104, 376693228844, 140090902434, 323300890274, 161566065304,
+    548618738624, 118448131214, 107752818674, 150702327074, 118448129934, 269444059554, 301531639064,
+    377197045154, 355597854154, 161566230434, 204684499224, 183166732174, 129227491874, 355091747224,
+    161650281634, 323004665024, 290668060194, 247339093154, 226116407114, 193946749464, 247592060834,
+    247843722304, 193736215724, 301405312674, 237106627224, 161523961734, 161481360094, 236979820214,
+    183124790444, 140091396504, 323341192354, 290625127694, 204389091234, 323174240114, 129310885184,
+    193904153614, 129227655764, 226199799724, 333659349144, 247464756544, 258582125514, 226117060534,
+    96973129614, 301697270424, 226326451884, 301699407394, 301699244194, 172303486744, 225948470414,
+    161608175384, 226117223714, 323088549804, 161439745944, 193862042894, 129227162274, 323301386294,
+    344312880014, 161481853494, 183166569644] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path53_5 : checkPath 53 2749 [
+    140090738584, 290751126474, 172429973174, 215379809344, 247844375694, 398419071394, 322920120984,
+    161440072974, 366122439124, 86151824714, 258622423704, 118490402594, 344480487084, 290961987234,
+    161313587864, 182914418014, 193903660204, 334122859574, 355343242274, 161649954594, 193987052844,
+    225906691894, 193904478144, 161397639114, 365702349464, 322710734754, 118490074274, 376945051534,
+    268982358544, 355302280974, 236770101174, 247802267564, 140090737304, 483898822474, 193693616024,
+    344859616044, 226116076224, 193904645794, 139838587584, 193777829784, 96889242914, 193778159464,
+    290835664694, 129059226894, 236980641364, 215505637254, 237022085784, 150786215054, 355511669184,
+    193777502114, 355008021144, 290667562944, 161566067874, 183041230124, 204766577304, 258665685804,
+    172429975154, 150702163214, 96931349144, 193862536974, 322795606464, 646557553424, 247590749454,
+    269235324834, 204683675554, 237106630434, 172428821144, 215462216994, 279803992974, 161355532224,
+    237022750104, 215505802944, 226325630094, 269191907894, 183167555214, 204642062164, 215462709134,
+    301194613204, 409242515874, 602768348904] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path53_6 : checkPath 53 3433 [
+    258370603604, 225990412204, 333743890584, 150701835534, 226285331864, 312350805134, 268940415474,
+    215463691564, 236980640064, 161566232994, 366123751094, 420271559694, 172428822424, 473581166114,
+    355679438734, 258497089954, 204642228534, 312266917774, 290961000384, 398294714934, 161565082894,
+    258328330934, 538848638154, 323298427554, 107752325784, 258664040354, 150828649644, 301781816994,
+    204641732514, 366334939604, 129185549504, 247549298574, 96931349144, 193904151754, 398714973474,
+    193947082904, 129227818924, 193693450934, 215378824364, 204767562274, 323048746914, 161607518194,
+    215252501794, 150786705294, 269318396214, 226241578954, 236643287704, 247800301474, 215379318494,
+    290666579854, 107752325814, 323341688394, 161482180504, 215463855374, 495812124214, 280054664394,
+    139838587544, 377196055724, 334121207774, 269316915864, 129227326754, 280055977614, 193568113304,
+    150786213154, 226326615054, 258623741504, 225864421144, 161523633384, 172344936434, 215252995264,
+    344564368654, 236727173784, 280182787874, 603441729314, 193736216334, 140007344034, 269192894194,
+    226199635854, 204642228514, 355512657364] 4073 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path53_7 : checkPath 53 4073 [
+    280014200354, 387514211904, 193862207374, 333785831074, 334120224704, 268982687444, 279803496334,
+    107626332824, 182998304034, 215210558794, 226285326744, 193903658894, 451897760094, 161482182524,
+    323257141174, 193988861474, 247843719054, 322753827254, 215462711054, 258202831414, 484403453454,
+    161439744694, 280181315234, 215253485454, 301446760374, 182914909454, 333742248374, 441368907554,
+    377072368044, 462887322394, 333742411574, 420356599054, 269191581494, 290791916844, 107752655394,
+    204684493494, 280014195934, 290541737634, 387430327104, 86151825344, 96846972174, 237107122014,
+    398715952674, 323299576344, 344605987874, 387934456994, 376524639454, 420231746574, 397957204534,
+    161650282314, 139838752674, 258624229144, 161650283534, 129269596824, 322837057404, 247717398414,
+    387472267584, 269445203874, 172176836564, 387136229164, 420188985634, 172428329634, 269360665054,
+    451896778964, 322711555214, 226159333784, 280056960674, 409535285134, 129269106594, 420186853154,
+    333996032694, 226074958754, 64634717504, 182914909504, 377030255454, 355471045134, 484948876834,
+    269361153944, 215211214174, 215379806124] 4759 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path53_8 : checkPath 53 4759 [
+    301698418684, 204682691224, 215379314574, 269190922904, 129227492514, 226243222414, 355134671424,
+    204683512344, 323131477834, 269191579674, 290709178294, 376819059874, 215126673344, 215461889354,
+    420315138594, 129143603894, 215084730304, 247716414734, 322501182104, 280140517154, 376818566444,
+    355511667234, 107752653494, 118490400654, 226117062424, 215337370954, 204683677474, 161355530914,
+    161355858584, 258411889954, 193987872654, 204768386614, 215252993294, 269317898964, 387936429504,
+    129227820204, 333784844254, 323174074904, 258539691554, 215378495424, 280013708174, 366206817954,
+    204641569314, 204684005794, 301699899664, 387009909794, 215211214154, 269444548504, 215378986924,
+    494804501174, 193904479404, 96889079744, 193567621854, 301531142424, 161440072974, 387849261464,
+    193652328444, 247674965184, 290792082594, 377070888334, 301656480084, 161649953954, 311847322914,
+    280141006154, 258496924214, 161650282314, 301068126104, 183123805594, 312100456354, 150786049954,
+    580702375074, 516488565804, 226284344994, 528069767064, 215504652174, 172429971264, 107668440994,
+    204641736344, 215378824334, 258118615714] 5449 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path53_9 : checkPath 53 5449 [
+    193820428274, 193777665314, 377197538574, 226157856664, 129311870814, 354671167374, 172429312664,
+    161649788864, 226200784014, 290918404514, 258581955224, 183165748614, 226115584674, 290919389474,
+    333786162584, 323132626604, 269361324214, 247801945764, 161565573844] 5639 = true := by
+  decide +kernel
+
+private theorem cert53 : Good (a 53) := by
+  have h0 := prefix_start 53
+  have h1 := path_sound h0 path53_0
+  have h2 := path_sound h1 path53_1
+  have h3 := path_sound h2 path53_2
+  have h4 := path_sound h3 path53_3
+  have h5 := path_sound h4 path53_4
+  have h6 := path_sound h5 path53_5
+  have h7 := path_sound h6 path53_6
+  have h8 := path_sound h7 path53_7
+  have h9 := path_sound h8 path53_8
+  have h10 := path_sound h9 path53_9
+  exact winner_sound (r := 5641) (ws := [298897, 298937, 298943]) h10 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path54_0 : checkPath 54 2 [
+    123879178569, 91499151694, 70024479054, 102236569944, 102278678094, 166955665624, 123879670094,
+    123753514584, 199377635554, 91541094734, 188430997474, 102278512984, 156218738894, 134617583064,
+    70024315234, 220853130594, 123837235534, 102278678114, 134617253464, 156092420174, 252854026594,
+    123837400664, 166955172194, 295804193004, 231717199064, 156218742094, 102236733784, 123753349454,
+    220894416344, 167039716874, 134491260504, 253065709154, 285277147214, 123837727094, 188388231374,
+    134575311074, 263971396834, 102362399064, 166956158434, 188513567074, 166913396174, 156050147574,
+    123880163534, 166661244504, 134617252174, 231590545664, 231464060544, 167038730584, 123879671374,
+    134491261144, 156091597154, 70024315214, 188514883574, 231632326754, 134700482914, 253190719074,
+    123837728974, 188388722274, 317909323224, 231380340814, 134574818934, 317910303114, 285403799384,
+    199378621774, 156218409304, 263928137354, 188514388194, 134617252214, 188304180814, 350079471704,
+    102362892514, 166786908524, 188430991714, 102152683874, 220474658264, 199378292194, 70024480364,
+    285572719704, 252939061484, 134700648054] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path54_1 : checkPath 54 419 [
+    134575312334, 188261910134, 123880162894, 349996569954, 220895891544, 296309475554, 381912760684,
+    166829508184, 156218740814, 188557315544, 134617088384, 199125156204, 220600978904, 317743030124,
+    69940429144, 263803131234, 231716209024, 264054789454, 253192203294, 199251806434, 231591044214,
+    134617255394, 252939551074, 253107814734, 102362564194, 134701629814, 156218736994, 188513568354,
+    123837892814, 231632490594, 102236569954, 252686747224, 156217920974, 231591035264, 360861302134,
+    285320402254, 188430502104, 134700974434, 156092417634, 91499316814, 317868370944, 220768092504,
+    134490767714, 166829835884, 231380666614, 188430502124, 166787563894, 188430174444, 317910805474,
+    263929618274, 349954301144, 155839775084, 199252297314, 134616596824, 253107165164, 285025325144,
+    188514555274, 317488742774, 156217921024, 188556985934, 511563122934, 253107164494, 263927482584,
+    231716708174, 123711571574, 123753841034, 199294733784, 167040041294, 296392544344, 220895565194,
+    167040042584, 188430502094, 167039718744, 188304344744, 166955339224, 91541259884, 198915441014,
+    328648052204, 285571563864, 188430665954] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path54_2 : checkPath 54 947 [
+    295930679394, 134617583114, 188556494424, 360858834914, 296308657634, 102236735084, 296057819234,
+    231338397184, 91541588184, 134617090274, 188556991694, 360481837174, 199125977294, 134575146594,
+    231380175094, 188430504014, 156218413174, 285320399054, 350121577954, 134448824734, 188514058584,
+    263676807374, 167038730584, 188429517154, 296308164194, 349870735724, 188430667874, 102362564194,
+    350248725554, 253108147534, 220895890934, 317783496044, 253232171254, 156218411234, 296392543714,
+    167039553004, 199168415104, 199377802584, 231128023394, 220727297634, 198999656654, 263802803554,
+    285445246464, 188555510134, 296055521694, 285446227534, 285443932504, 317910148834, 382335636814,
+    264054463714, 156175974744, 296183649614, 166829837784, 220726150784, 166913231054, 102278678114,
+    220852143854, 285277969634, 167038566754, 102362562924, 199378129054, 166955174134, 198999819914,
+    220769568344, 231590383054, 188429517144, 263845560674, 91541259884, 156218409304, 447137632334,
+    188430501474, 91499151744, 522005960054, 134701139534, 350205796184, 231506169294, 231716208984,
+    188513568354, 296182171904, 231590548864] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path54_3 : checkPath 54 1523 [
+    317531838444, 285573046144, 328226821474, 296182171864, 220726151394, 188430173804, 188556004824,
+    199378296044, 349954795224, 220853618314, 102236569944, 199125649634, 350206281294, 285446729304,
+    102362399074, 252686418254, 102278678114, 156176469494, 349576319144, 220852965474, 166829836504,
+    188177858894, 253107159484, 188555837784, 350080450894, 188430010614, 252981497344, 134701467854,
+    188262237814, 296266717164, 263971395554, 220390606434, 328479465314, 123837892894, 167039222114,
+    253190064344, 317909653454, 350249873024, 264054785654, 264055281664, 134575145324, 134701633684,
+    296308989194, 134701467874, 188513896024, 296267044174, 166829836504, 134616596814, 123837727094,
+    134575311104, 134701633634, 349576152674, 252980840094, 188388231374, 188262236564, 123837400654,
+    102278678194, 425746841954, 198873334124, 263928630754, 349995751384, 156091433294, 285277636184,
+    167040210284, 296310140514, 156217755254, 263550160334, 123837890934, 414545924234, 199042089334,
+    199252461794, 220641937024, 457496091854, 414671919064, 393199875534, 285319577974, 134575312384,
+    253106833614, 317910634004, 188555510094] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path54_4 : checkPath 54 2131 [
+    263970571874, 328143257944, 263970411854, 156091926134, 166787401964, 253107327134, 188178024124,
+    382542399064, 263339786594, 252980347244, 253107656724, 166955831374, 123753840984, 188514386284,
+    134701467284, 285278134094, 188555510104, 188304179564, 231590876514, 156091433314, 220768094424,
+    446844200064, 166787565774, 285151807154, 199294736354, 91499151694, 231464224994, 102278512984,
+    414125672674, 123879837194, 414755311714, 220853622744, 252939556174, 349700997474, 231506003544,
+    296139407714, 231717193984, 156049655394, 188514059874, 456991785354, 220726808664, 253065387234,
+    188556497024, 382545356524, 285446233314, 220726640984, 285445246534, 188556496414, 296183154294,
+    199377802604, 199167593944, 199293916514, 328603814094, 263844582754, 188514877874, 166954844544,
+    285151807694, 264055285524, 123711571564, 285404283224, 360816395904, 155923825034, 166955172214,
+    134700975694, 231506495704, 134617089644, 134617254114, 134617089634, 91415265624, 220852964814,
+    252602532184, 156091924834, 134491261164, 188430667864, 231464554574, 134617583074, 123837729014,
+    188556987854, 231463733494, 317785295084] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path54_5 : checkPath 54 2749 [
+    199168413144, 155839775114, 220599828854, 231589563904, 231085588814, 296392870114, 284941110744,
+    263802804174, 188514555284, 220600485514, 413789964504, 393409756514, 188136079724, 392904961634,
+    188430172504, 414420584734, 296183646444, 651992521974, 296394515554, 296057821154, 253191050604,
+    220641771894, 382333341824, 285446725514, 155923824984, 156176467554, 167039551714, 253191705934,
+    264053967184, 134700974414, 296056997494, 188514388204, 446381670744, 349323182474, 285403467864,
+    188430669164, 199293749504, 199126144354, 446760315904, 188556822744, 458001860194, 199377633704,
+    134490767734, 166956157134, 361068710164, 317362913734, 188430010584, 156217755214, 220895889024,
+    199252465634, 317911295064, 199251806464, 134617090274, 123711571564, 295805177304, 317743033324,
+    253191045554, 414799550414, 156217753944, 220768751694, 188555511424, 349869263184, 220894905934,
+    253063906914, 166956160994, 102152683874, 231589890264, 199251971554, 253192032334, 188515048704,
+    134617583064, 220852145664, 123753840974, 156091598454, 134701140174, 199378294164, 220853622094,
+    414505125524, 188515041634, 188556495144] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path54_6 : checkPath 54 3433 [
+    457581451284, 134490931564, 156175810904] 3461 = true := by
+  decide +kernel
+
+private theorem cert54 : Good (a 54) := by
+  have h0 := prefix_start 54
+  have h1 := path_sound h0 path54_0
+  have h2 := path_sound h1 path54_1
+  have h3 := path_sound h2 path54_2
+  have h4 := path_sound h3 path54_3
+  have h5 := path_sound h4 path54_4
+  have h6 := path_sound h5 path54_5
+  have h7 := path_sound h6 path54_6
+  exact winner_sound (r := 3463) (ws := [186917, 186947, 186959]) h7 (by decide +kernel)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path55_0 : checkPath 55 2 [
+    145396941769, 86193603214, 96805028494, 129185547544, 75414241934, 129227490584, 96888914574,
+    96972801304, 129227656994, 75414078094, 150702654754, 183124788504, 139965075214, 96973293464,
+    172302665634, 204515246754, 75414243214, 96972801314, 129185548184, 75414078094, 182788261154,
+    150702327064, 172345426594, 193777994284, 280138878744, 96931021454, 150828647704, 226284179214,
+    226200129304, 172092785354, 150660384664, 75330192034, 75414078094, 193862698294, 193820758414,
+    258202339234, 183124297634, 193987052824, 129227653794, 172303484834, 139881023374, 291002289974,
+    290457520654, 193778159384, 129227489934, 183124297024, 279761391424, 129185547544, 96888914574,
+    129227818904, 139880695714, 96930857614, 226241742134, 193820754594, 129227655714, 290709180834,
+    172345426574, 226200786594, 183125280664, 204389418894, 193652327734, 365619449674, 193652327704,
+    172177162894, 408904668184, 193945766474, 129227491234, 258076017974, 301783122574, 129227820824,
+    64592773794, 96931022764, 258665518114, 183124789154, 183124296984, 226242724514, 129101169324,
+    129185056024, 129227491884, 247716906934] 419 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path55_1 : checkPath 55 419 [
+    96931351054, 182914581814, 226285654414, 96973292834, 193988528024, 139880695714, 290708357804,
+    183124791064, 193651999374, 387763897624, 258370603584, 226032026284, 258455311384, 204557191084,
+    193987544344, 172345920034, 172302500544, 75330192014, 226074953694, 258411562274, 96888915254,
+    139880694434, 258076510114, 172345921294, 452571320354, 193987872694, 129227656994, 204683511714,
+    204558176014, 193862210594, 150828648354, 193988528024, 172344443534, 441871241024, 226200785974,
+    140090737294, 226243056664, 96889079714, 258454489634, 172303484814, 419474642624, 183039919384,
+    226284177954, 75330192044, 258581628854, 75414078124, 258665029174, 193778321324, 247549789474,
+    247844381474, 344734120984, 172177326764, 280140522274, 129185548184, 204684003884, 193861715224,
+    301783619274, 193988855734, 301782800064, 129101169294, 150702657334, 193820755854, 226074956824,
+    204389418894, 247717070134, 193819443914, 419641591064, 75414241934, 226200782744, 226243387594,
+    193777829144, 140091230734, 247549790104, 172303155944, 226243544984, 129227655084, 226241250614,
+    226285654444, 226074297624, 226158022434] 947 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path55_2 : checkPath 55 947 [
+    333743724194, 398168397514, 247297148184, 172092785314, 258581962274, 301404821164, 193987874594,
+    247844213824, 247674963864, 258076017314, 258581793294, 225990414134, 172344608654, 226073970594,
+    183124788534, 129227653774, 226200782134, 129143605774, 387513061154, 571229973854, 258202339224,
+    172302993934, 183040904984, 204389089954, 290709180834, 193945601964, 193988855714, 387683456034,
+    193988527474, 139838752654, 150827664694, 258581466924, 258665521974, 301657788834, 204514919074,
+    172177326764, 183124627264, 183040903064, 129143605794, 225989756834, 193777829774, 193862206754,
+    193778321344, 182914909494, 96931349214, 193567621774, 193988855704, 129227163554, 140091230094,
+    290624800674, 96888915224, 226283850254, 226201110424, 172303155904, 172092785294, 129227818914,
+    183125282734, 96930857634, 172345920034, 129227491244, 183125282654, 247339418934, 172345430474,
+    226242236184, 140090737294, 290919223064, 226284669474, 75330192044, 150828483864, 96889079694,
+    312477949474, 183124789184, 96888915254, 333993083534, 344733615384, 333995053454, 183039919384,
+    204558176674, 140091232064, 527646068544] 1523 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path55_3 : checkPath 55 1523 [
+    258244282924, 129227818944, 290917418274, 150701835544, 172303159074, 387556640684, 290414923544,
+    258454489644, 129185548184, 226284177354, 247844214424, 333658853794, 226284834574, 279761552664,
+    172345100194, 140090738574, 312521534114, 183124625334, 193946588904, 96972801314, 344606810904,
+    258244773774, 96973293564, 193778324504, 258581791374, 226243548854, 204305531584, 366207805454,
+    129185548214, 290414592684, 193988859554, 387893497634, 193862042914, 129227490654, 291004263714,
+    344816686104, 193945767694, 183040741184, 258413370934, 204388926144, 139880530604, 344481145684,
+    226032521674, 280054662434, 452613575704, 140090410894, 291003605784, 387725886094, 247842407734,
+    301152504384, 226284668834, 258371258274, 193777995614, 75414241934, 182872147284, 172092785294,
+    226200290674, 139965072034, 193946588844, 193862209314, 247464428824, 75414243214, 420272706584,
+    387977713324, 193778320674, 182872638774, 64592773774, 226074297654, 290666744394, 129101169974,
+    193946583714, 225990247104, 172303486734, 183124297624, 225990250254, 387513223094, 290457522624,
+    193819443854, 290793397844, 172303157134] 2131 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path55_4 : checkPath 55 2131 [
+    193988035874, 193861223704, 129227162254, 129227820854, 226283850284, 226242234334, 193777337724,
+    129185056024, 301783127714, 387554674604, 258664206164, 258580812174, 344817507864, 172093278764,
+    150828486484, 172177328654, 279762044184, 258496103084, 291004257314, 150701835554, 193862045464,
+    129143112384, 301531639054, 279888205554, 140090738594, 129227656974, 344814716834, 183124296984,
+    301531466274, 387302688714, 182914090274, 387641518744, 139965072014, 258665678754, 247844378264,
+    140090737314, 301152174784, 96930857634, 139965075234, 96931350474, 129227490584, 172092949154,
+    64592773824, 193946750764, 193987874594, 226074464024, 204557189894, 312395213534, 387136227254,
+    463140138284, 279929328664, 193820264354, 172344935054, 183124627234, 226074953074, 139964581824,
+    226285329934, 441453938004, 96931022764, 226242236184, 75414243264, 172303155914, 258076837174,
+    301446760334, 280139859224, 301784108844, 193862045474, 290919224994, 258580318104, 139880694414,
+    441370058264, 193946585634, 204558176044, 226243053464, 204305205134, 226243550754, 182914910134,
+    301403669134, 86151497014, 193777995564] 2749 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path55_5 : checkPath 55 2749 [
+    247842899864, 193652165194, 150702327094, 258581468864, 172345102094, 96972801314, 280056629144,
+    96888914574, 258664207444, 204767888074, 193988036504, 193820755874, 387725887404, 193862209314,
+    247843719064, 387724577374, 96931350444, 344815208374, 139881022114, 96805028514, 193777993644,
+    258664204214, 258371096384, 452484633034, 226242725144, 226241906594, 172302665634, 172345102094,
+    150576006544, 290792573454, 183125280054, 333867583404, 548743747224, 193946585674, 193610056984,
+    290204878764, 344690693184, 506298871074, 247675948864, 290499466264, 226032517794, 204515742184,
+    258413367094, 204557355534, 129227818324, 204557682694, 150660384024, 387724414734, 193987872064,
+    258455799074, 225990576024, 365870617024, 226242892194, 75414241964, 290920371224, 301781651244,
+    441326962674, 75414241934, 129227818904, 204684167694, 226242729024, 182914581904, 301781323534,
+    344734120994, 150701835554, 247549793954, 226200126744, 204515412514, 516910620174, 419980096704,
+    225822312344, 258371257024, 452609968654, 258664695094, 387850247694, 96973292884, 301530481294,
+    420358404564, 172302664354, 387556640744] 3433 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path55_6 : checkPath 55 3433 [
+    150702657364, 204388926124, 387513716504, 172093276814, 344817174424, 172345921934, 183124627314,
+    172302664364, 291002291264, 258581635874, 150660384694, 226158348814, 247465412504, 334037486114,
+    139880694414, 312518905634, 226242233654, 334037818894, 226242070464, 290919718454, 258497906574,
+    193778323254, 193946748874, 150828156834, 290876458264, 96805028514, 301656310444, 193988531234,
+    441326962594, 193652328404, 226241249984, 96930857614, 247674963864, 301783616074, 182914582434,
+    96972801304, 193777994284, 129227490614, 226284179244, 312395541154, 225990083874, 96973293554,
+    290793725474, 75414078094, 193987545014, 419432366794, 280054992664, 290791752354, 193777994334,
+    172177326734, 279887384374, 204515248714, 312520380184, 333993412494, 150702657334, 226241905354,
+    247549300504, 193819772844, 258413037534, 312519886744, 258497910434, 140090739214, 387430160024,
+    193945109154, 129227491854, 290498480064, 247718383384, 387304661224, 258581137394, 226283851584,
+    463135703694, 279677175064, 139965073314, 301531137954, 140090901134, 225864582434, 279677175154,
+    419515764494, 279930640034, 441833886804] 4073 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path55_7 : checkPath 55 4073 [
+    172345429794, 301026346944, 334036997774, 183124788514, 258412384064, 193862702804, 365955155854,
+    279929328664, 387851893794, 139964581834, 150576006424, 387428844174, 258286225374, 129227818364,
+    291002781494, 139754701474, 172344936974, 183123805494, 204557189774, 247716087094, 226284670734,
+    291004254134, 129017283234, 226242892174, 549204461494, 226032026254, 290794054454, 226242891554,
+    301320767404, 280141006234, 183040741174, 495098760974, 193861715254, 226285651884, 344732796834,
+    247844212534, 387724411614, 172051007394, 204684169024, 204558176704, 225737933454, 549247888734,
+    247844374434, 182914581784, 204768545314, 226285654434, 193525843934, 290792575374, 226199799094,
+    463350341834, 290498807074, 280055976984, 204557191054, 258581634584, 172303487484, 333658851214,
+    387893986624, 344311729954, 96973293524, 420314157484, 290667562274, 280141015714, 581546659934,
+    280055646164, 193652165134, 193988855064, 290918401954, 258496434574, 247844383394, 247675948834,
+    129226999094, 333995541154, 193819445184, 301194449344, 172344937054, 193819771534, 193652328354,
+    452568847384, 258202501854, 226158843564] 4759 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path55_8 : checkPath 55 4759 [
+    226074300284, 129227491224, 204389089934, 150659892504, 226243381154, 204263262094, 193862042944,
+    183125283864, 226033013194, 129101170074, 247718385334, 193777500834, 193946092224, 139965072074,
+    290919880354, 226243545014, 96805028544, 193819772814, 258581796504, 204767400354, 204683182764,
+    193862700834, 312393733174, 366079509134, 290498974744, 193525678794, 387893171234, 344691674914,
+    150660384664, 226242232994, 258455144974, 280140519094, 193946752654, 312519888724, 172303486784,
+    290793065004, 408736896094, 506384558744, 366248762914, 387850414144, 290792572814, 193988855714,
+    193862700834, 183124791074, 96888915344, 139881024034, 398798366794, 247842736024, 129227162284,
+    291003764534, 334037491884, 548363797824, 247465411934, 279551674264, 452610793614, 226243544984,
+    226032521724, 226032191424, 96889079714, 129143112334, 226200294484, 172303155874, 193820757794,
+    226159002314, 226243055414, 226242728394, 344565520024, 75414243354, 301446104994, 366373601954,
+    290919878434, 204768058924, 193652000674, 344479171864, 290667894414, 258580317504, 279761552674,
+    279762048664, 301320931214, 193862698914] 5449 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path55_9 : checkPath 55 5449 [
+    150659892594, 301656481314, 64592773774, 193652327704, 139965075294, 129227491854, 441454269464,
+    193778321344, 139754701454, 193988861474, 193862700824, 258076510214, 452693525794, 312352606114,
+    279930636184, 139965072044, 409368505654, 172303484964, 129101170004, 419643072014, 312142403234,
+    419979102104, 140091232654, 290624638744, 226284176014, 290920704694, 172344937034, 193778324514,
+    226243544344, 172177329964, 150660384694, 129101333154, 301320275944, 183040741144, 398462819854,
+    183124792354, 150828648474, 409241685784, 333743886124, 344734111414, 204305040034, 139880530594,
+    172177329964, 344818163234, 290919883584, 258580813464, 172176671394, 204557356814, 129227820834,
+    312142890264, 333996373154, 387850739214, 409368497974, 172345921934, 279551676244, 334036502434,
+    226158840424, 96973292824, 204305203904, 193652166474, 150701835664, 387681650594, 129143605864,
+    226074952984, 193651507934, 301026347564, 247675127074, 280140358424, 301447258274, 193946093514,
+    183124625314, 183124625314, 226200290614, 420188324494, 150828483894, 193777828544, 129101334444,
+    183124627254, 96931351054, 183125282614] 6143 = true := by
+  decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem path55_10 : checkPath 55 6143 [
+    139754701484, 182914909504, 452190708534, 225990083324, 290793066894, 387682307864, 204557354924,
+    193778323234, 129227820824, 226243386924, 312476632414, 225821820214, 193946752674, 419431879074,
+    129101169294, 193610056994, 387304332854, 172345427904, 301151683214, 247674144054, 204768058914,
+    398417592994, 193567786914, 463139472044, 150828650274, 280139536054, 366377044514, 258579991054,
+    312479585314, 279888201634, 258665514914, 226242725814, 172176671404, 150828486524, 247465412514,
+    247842735474, 226157528974, 226201116254, 247465248024, 420061514284, 290876952374, 398713987354,
+    193819938604, 226200127454, 441870419224, 172177162894, 247843391414, 129143605794, 226159007374,
+    150659892514, 279888203544, 129227491294, 172302665644, 247339421504, 312100462174, 290625619284,
+    290457031074, 226158842254, 344733295424, 96888915234, 280139534134] 6689 = true := by
+  decide +kernel
+
+private theorem cert55 : Good (a 55) := by
+  have h0 := prefix_start 55
+  have h1 := path_sound h0 path55_0
+  have h2 := path_sound h1 path55_1
+  have h3 := path_sound h2 path55_2
+  have h4 := path_sound h3 path55_3
+  have h5 := path_sound h4 path55_4
+  have h6 := path_sound h5 path55_5
+  have h7 := path_sound h6 path55_6
+  have h8 := path_sound h7 path55_7
+  have h9 := path_sound h8 path55_8
+  have h10 := path_sound h9 path55_9
+  have h11 := path_sound h10 path55_10
+  exact winner_sound (r := 6691) (ws := [367909, 367949, 367957]) h11 (by decide +kernel)
+
+private theorem small {n : ℕ} (hl : 5 ≤ n) (hu : n ≤ 55) : Good (a n) := by
+  interval_cases n
+  · exact cert5
+  · exact cert6
+  · exact cert7
+  · exact cert8
+  · exact cert9
+  · exact cert10
+  · exact cert11
+  · exact cert12
+  · exact cert13
+  · exact cert14
+  · exact cert15
+  · exact cert16
+  · exact cert17
+  · exact cert18
+  · exact cert19
+  · exact cert20
+  · exact cert21
+  · exact cert22
+  · exact cert23
+  · exact cert24
+  · exact cert25
+  · exact cert26
+  · exact cert27
+  · exact cert28
+  · exact cert29
+  · exact cert30
+  · exact cert31
+  · exact cert32
+  · exact cert33
+  · exact cert34
+  · exact cert35
+  · exact cert36
+  · exact cert37
+  · exact cert38
+  · exact cert39
+  · exact cert40
+  · exact cert41
+  · exact cert42
+  · exact cert43
+  · exact cert44
+  · exact cert45
+  · exact cert46
+  · exact cert47
+  · exact cert48
+  · exact cert49
+  · exact cert50
+  · exact cert51
+  · exact cert52
+  · exact cert53
+  · exact cert54
+  · exact cert55
+
+private def Twins : Prop := Set.Infinite {p : ℕ | p.Prime ∧ (p + 2).Prime}
+
+/-- A gap of width four with count three has an earlier count-three interval. -/
+def H1 : Prop := Twins → ∀ n m : ℕ, 55 < n → cnt n m = 3 →
+  pr (m + 1) = pr m + 4 → ∃ j < m, cnt n j = 3
+
+/-- The same exclusion for gaps of width at least six. -/
+def H2 : Prop := Twins → ∀ n m : ℕ, 55 < n → cnt n m = 3 →
+  pr m + 6 ≤ pr (m + 1) → ∃ j < m, cnt n j = 3
+
+theorem main : H1 → H2 → type_of% @OMA.S_oeis_a187810.main := by
+  intro h₁ h₂ ht n hn
+  change Good (a n)
+  by_cases hsmall : n ≤ 55
+  · exact small hn hsmall
+  have hlarge : 55 < n := by omega
+  let I : Set ℕ := {m : ℕ | cnt n m = 3}
+  change Good (pr (sInf I))
+  by_cases hI : I.Nonempty
+  · let m := sInf I
+    change Good (pr m)
+    have hc : cnt n m = 3 := Nat.sInf_mem hI
+    by_cases hq : pr m = 2
+    · exact Or.inl hq
+    have hr : pr m < pr (m + 1) := pr_mono (Nat.lt_succ_self m)
+    have hq' := pr_prime m
+    have hr' := pr_prime (m + 1)
+    by_cases hg : pr (m + 1) = pr m + 2
+    · exact Or.inr ⟨hq', hg ▸ hr'⟩
+    obtain ⟨u, hu⟩ := hq'.odd_of_ne_two hq
+    obtain ⟨v, hv⟩ := hr'.odd_of_ne_two (by have := hq'.two_le; omega)
+    have hbefore : ∃ j < m, cnt n j = 3 := by
+      by_cases h4 : pr (m + 1) = pr m + 4
+      · exact h₁ ht n m hlarge hc h4
+      · exact h₂ ht n m hlarge hc (by omega)
+    obtain ⟨j, hj, hcnt⟩ := hbefore
+    exact False.elim ((not_le_of_gt hj) (Nat.sInf_le (show j ∈ I from hcnt)))
+  · rw [Set.not_nonempty_iff_eq_empty.mp hI, Nat.sInf_empty]
+    exact Or.inl Nat.nth_prime_zero_eq_two
+
+end OMA.R_oeis_a187810_R1
