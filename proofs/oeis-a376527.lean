@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a376527
+open Finset Nat Polynomial
 
 -- Problem: A376527: a(n) = Sum_{k=0..n*(n-1)/2} A227543(n,k)^2 for n >= 0.
 -- Upstream: formal-conjectures statements/oeis-a376527.lean:0 (declaration OMA.S_oeis_a376527.main)
@@ -31,7 +32,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376527.main := by
       · rw [Rsucc]
         have hs : (∑ i : Fin n.succ, Polynomial.X ^ (i : ℕ) * R i * R (n - i)).natDegree ≤
             n * (n + 1) / 2 := by
-          apply Polynomial.natDegree_sum_le_of_forall_le
+          apply natDegree_sum_le_of_forall_le
           intro i _
           have hi := i.2
           have h1 := ih i (by omega)
@@ -63,14 +64,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376527.main := by
     | _ n ih =>
       rcases n with _ | n
       · simp [R0]
-      · rw [Rsucc, catalan_succ, Polynomial.eval_finsetSum]
-        refine Finset.sum_congr rfl ?_
+      · rw [Rsucc, catalan_succ, eval_finsetSum]
+        refine sum_congr rfl ?_
         intro i _
-        simp only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X, one_pow, one_mul]
-        rw [ih i i.2, ih (n - i) (Nat.lt_succ_of_le (Nat.sub_le n i))]
+        simp only [eval_mul, eval_pow, eval_X, one_pow, one_mul]
+        rw [ih i i.2, ih (n - i) (lt_succ_of_le (sub_le n i))]
   have sqmod : ∀ c : ℕ, c ^ 2 % 2 = c % 2 := by
     intro c
-    rcases Nat.even_or_odd' c with ⟨m, rfl | rfl⟩
+    rcases even_or_odd' c with ⟨m, rfl | rfl⟩
     · rw [show (2 * m) ^ 2 = 2 * (2 * m * m) by ring]
       omega
     · rw [show (2 * m + 1) ^ 2 = 2 * (2 * m * m + 2 * m) + 1 by ring]
@@ -84,30 +85,30 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376527.main := by
       · rw [show m + 1 - 1 = m by omega]
         ring
     have hlt : (R n).natDegree < n * (n - 1) / 2 + 1 := by omega
-    have hev : (R n).eval 1 = ∑ k ∈ Finset.range (n * (n - 1) / 2 + 1), (R n).coeff k := by
-      rw [Polynomial.eval_eq_sum_range' hlt]
+    have hev : (R n).eval 1 = ∑ k ∈ range (n * (n - 1) / 2 + 1), (R n).coeff k := by
+      rw [eval_eq_sum_range' hlt]
       simp
     unfold a T
-    rw [Finset.sum_nat_mod]
+    rw [sum_nat_mod]
     simp only [sqmod]
-    rw [← Finset.sum_nat_mod, ← hev, ev]
+    rw [← sum_nat_mod, ← hev, ev]
   have csum : ∀ N : ℕ,
-      catalan (N + 1) = ∑ i ∈ Finset.range (N + 1), catalan i * catalan (N - i) := by
+      catalan (N + 1) = ∑ i ∈ range (N + 1), catalan i * catalan (N - i) := by
     intro N
     exact (catalan_succ N).trans
       (Fin.sum_univ_eq_sum_range (fun i => catalan i * catalan (N - i)) (N + 1))
   have ceven : ∀ m : ℕ, catalan (2 * m + 1 + 1) % 2 = 0 := by
     intro m
-    have h1 : ∑ i ∈ Finset.range (2 * m + 1 + 1), catalan i * catalan (2 * m + 1 - i) =
-        ∑ i ∈ Finset.range (m + 1), catalan i * catalan (2 * m + 1 - i) +
-        ∑ i ∈ Finset.range (m + 1), catalan (m + 1 + i) * catalan (2 * m + 1 - (m + 1 + i)) := by
-      rw [show 2 * m + 1 + 1 = (m + 1) + (m + 1) by ring, Finset.sum_range_add]
-    have h2 : ∑ i ∈ Finset.range (m + 1), catalan (m + 1 + i) * catalan (2 * m + 1 - (m + 1 + i)) =
-        ∑ i ∈ Finset.range (m + 1), catalan i * catalan (2 * m + 1 - i) := by
-      rw [← Finset.sum_range_reflect (fun i => catalan i * catalan (2 * m + 1 - i)) (m + 1)]
-      refine Finset.sum_congr rfl ?_
+    have h1 : ∑ i ∈ range (2 * m + 1 + 1), catalan i * catalan (2 * m + 1 - i) =
+        ∑ i ∈ range (m + 1), catalan i * catalan (2 * m + 1 - i) +
+        ∑ i ∈ range (m + 1), catalan (m + 1 + i) * catalan (2 * m + 1 - (m + 1 + i)) := by
+      rw [show 2 * m + 1 + 1 = (m + 1) + (m + 1) by ring, sum_range_add]
+    have h2 : ∑ i ∈ range (m + 1), catalan (m + 1 + i) * catalan (2 * m + 1 - (m + 1 + i)) =
+        ∑ i ∈ range (m + 1), catalan i * catalan (2 * m + 1 - i) := by
+      rw [← sum_range_reflect (fun i => catalan i * catalan (2 * m + 1 - i)) (m + 1)]
+      refine sum_congr rfl ?_
       intro i hi
-      rw [Finset.mem_range] at hi
+      rw [mem_range] at hi
       show catalan (m + 1 + i) * catalan (2 * m + 1 - (m + 1 + i)) =
         catalan (m + 1 - 1 - i) * catalan (2 * m + 1 - (m + 1 - 1 - i))
       rw [show m + 1 - 1 - i = m - i by omega, show 2 * m + 1 - (m + 1 + i) = m - i by omega,
@@ -116,16 +117,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376527.main := by
     omega
   have codd : ∀ m : ℕ, catalan (2 * m + 1) % 2 = catalan m % 2 := by
     intro m
-    have h1 : ∑ i ∈ Finset.range (2 * m + 1), catalan i * catalan (2 * m - i) =
-        (∑ i ∈ Finset.range m, catalan i * catalan (2 * m - i) + catalan m * catalan (2 * m - m)) +
-        ∑ i ∈ Finset.range m, catalan (m + 1 + i) * catalan (2 * m - (m + 1 + i)) := by
-      rw [show 2 * m + 1 = (m + 1) + m by ring, Finset.sum_range_add, Finset.sum_range_succ]
-    have h2 : ∑ i ∈ Finset.range m, catalan (m + 1 + i) * catalan (2 * m - (m + 1 + i)) =
-        ∑ i ∈ Finset.range m, catalan i * catalan (2 * m - i) := by
-      rw [← Finset.sum_range_reflect (fun i => catalan i * catalan (2 * m - i)) m]
-      refine Finset.sum_congr rfl ?_
+    have h1 : ∑ i ∈ range (2 * m + 1), catalan i * catalan (2 * m - i) =
+        (∑ i ∈ range m, catalan i * catalan (2 * m - i) + catalan m * catalan (2 * m - m)) +
+        ∑ i ∈ range m, catalan (m + 1 + i) * catalan (2 * m - (m + 1 + i)) := by
+      rw [show 2 * m + 1 = (m + 1) + m by ring, sum_range_add, sum_range_succ]
+    have h2 : ∑ i ∈ range m, catalan (m + 1 + i) * catalan (2 * m - (m + 1 + i)) =
+        ∑ i ∈ range m, catalan i * catalan (2 * m - i) := by
+      rw [← sum_range_reflect (fun i => catalan i * catalan (2 * m - i)) m]
+      refine sum_congr rfl ?_
       intro i hi
-      rw [Finset.mem_range] at hi
+      rw [mem_range] at hi
       show catalan (m + 1 + i) * catalan (2 * m - (m + 1 + i)) =
         catalan (m - 1 - i) * catalan (2 * m - (m - 1 - i))
       rw [show 2 * m - (m + 1 + i) = m - 1 - i by omega,
@@ -138,7 +139,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376527.main := by
     intro n
     induction n using Nat.strong_induction_on with
     | _ n ih =>
-      rcases Nat.even_or_odd' n with ⟨m, rfl | rfl⟩
+      rcases even_or_odd' n with ⟨m, rfl | rfl⟩
       · rcases m with _ | m
         · constructor
           · intro _
@@ -171,5 +172,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a376527.main := by
             rw [pow_succ] at hk
             omega
   intro n
-  rw [Nat.odd_iff, amod n]
+  rw [odd_iff, amod n]
   exact cpar n
