@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a253257_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 50000 in
+section
 
 /-!
 The OEIS B-file gives the witness multiplicities. This proof independently
@@ -224,20 +228,6 @@ theorem dsum_one_eq_count (L : ℕ) :
     rw [Nat.testBit_zero]
     rcases Nat.mod_two_eq_zero_or_one x with h | h <;> simp [h, add_comm]
 
-theorem count_lt_and {len M : ℕ} (q : ℕ → Prop) [DecidablePred q] (h : len ≤ M) :
-    Nat.count (fun i => i < len ∧ q i) M = Nat.count q len := by
-  induction M, h using Nat.le_induction with
-  | base =>
-    rw [Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range]
-    congr 1
-    apply Finset.filter_congr
-    intro i hi
-    rw [Finset.mem_range] at hi
-    simp [hi]
-  | succ M hM ih =>
-    rw [Nat.count_succ, ih]
-    simp only [show ¬ M < len by omega, false_and, if_false, add_zero]
-
 /-- The number of set bits of `B` at positions `a, ..., a + len - 1`. -/
 def segCount (B a len : ℕ) : ℕ := dsum 1 len ((B >>> a) % 2^len)
 
@@ -280,7 +270,6 @@ theorem testBit_smallSieve {i : ℕ} (hi : i < 1031) : smallSieve.testBit i = tr
     omega
   rw [smallSieve, testBit_sieveW hi _ hpos,
     sieve_cond_iff_prime (by omega : 0 + i < 1031) _ hall h2, zero_add]
-
 
 /-- The primes below `1031`. -/
 def ds : List ℕ := (List.range 1031).filter (fun p => smallSieve.testBit p)
@@ -337,20 +326,6 @@ private theorem kept_succ_subset (p v : ℕ) : kept (p + 1) v ⊆ kept p v := by
   intro n hn
   obtain ⟨hl, hu, hs⟩ := mem_kept.mp hn
   exact mem_kept.mpr ⟨hl, hu, hs.imp_right (fun hs' => (Nat.le_succ p).trans hs')⟩
-
-/-- Before the first prime, every integer from 2 through the bound survives. -/
-theorem count_two (v : ℕ) : count 2 v = v - 1 := by
-  have heq : kept 2 v = Icc 2 v := by
-    ext n
-    constructor
-    · intro hn
-      obtain ⟨hl, hu, _⟩ := mem_kept.mp hn
-      exact mem_Icc.mpr ⟨hl, hu⟩
-    · intro hn
-      obtain ⟨hl, hu⟩ := mem_Icc.mp hn
-      exact mem_kept.mpr ⟨hl, hu, Or.inr (Nat.minFac_prime (by omega)).two_le⟩
-  rw [count, heq, Nat.card_Icc]
-  omega
 
 /-- The excluded numbers at this step are precisely the composites of least prime factor `p`. -/
 private theorem mem_discarded {p v n : ℕ} :
@@ -481,40 +456,6 @@ theorem count_eq_primeCounting {p v : ℕ} (h : v < p ^ 2) : count p v = Nat.pri
   · rintro ⟨hnv, hp⟩
     exact ⟨hp.two_le, hnv, Or.inl hp⟩
 
-theorem count_mono (p : ℕ) {u v : ℕ} (h : u ≤ v) : count p u ≤ count p v :=
-  card_le_card (kept_mono_right p h)
-
-/-- The jump at the sieve threshold is one exactly when that threshold is prime. -/
-theorem count_primeJump {p : ℕ} (h2 : 2 ≤ p) :
-    count p (p - 1) < count p p ↔ p.Prime := by
-  have hp : p ∉ kept p (p - 1) := by
-    intro h
-    have := (mem_kept.mp h).2.1
-    omega
-  by_cases prime : p.Prime
-  · have eq : kept p p = insert p (kept p (p - 1)) := by
-      ext n
-      simp only [mem_insert, mem_kept]
-      constructor
-      · intro ⟨hl, hh, hf⟩
-        rcases eq_or_lt_of_le hh with rfl | hlt
-        · exact Or.inl rfl
-        · exact Or.inr ⟨hl, by omega, hf⟩
-      · rintro (rfl | ⟨hl, hh, hf⟩)
-        · exact ⟨h2, le_rfl, Or.inl prime⟩
-        · exact ⟨hl, by omega, hf⟩
-    simp [count, eq, card_insert_of_notMem hp, prime]
-  · have eq : kept p p = kept p (p - 1) := by
-      apply Subset.antisymm ?_ (kept_mono_right p (Nat.sub_le _ _))
-      intro n hn
-      obtain ⟨hl, hh, hf⟩ := mem_kept.mp hn
-      have hnp : n ≠ p := by
-        rintro rfl
-        exact prime (hf.resolve_right
-          (fun h => (Nat.not_prime_iff_minFac_lt h2).mp prime |>.not_ge h))
-      exact mem_kept.mpr ⟨hl, by omega, hf⟩
-    simp [count, eq, prime]
-
 end A247893.QuotientSieve
 
 namespace A253257
@@ -583,8 +524,6 @@ def primeMask : ℕ := [
   0x800028808220a00200220020008200800008008020000008800800200a00000800008000800008208000000a00200000820020000008200800200000200008000020a00000a08028228020000800000008800000820820000000200220020008020808000800000200000a00000200000008008828008200200820000000000a00800000208800000028008000820000208000008a00000220000028200000800000020a20800000820000800800000020000000800a00000008000200000020008800008000008000a00200020020200000000020008220020208200000020000000800000228000800808000200200000028000000220200808020020020808800000200000008200808000220800200020028200800820020020000008208000020000000008008000800208208028020220000800000000020000208000200220000228000200000200008820000020800a00000000800200000008200220a00208000020200000220000020000008000800200000808000820020000000008000020000008800000020000000008008208220800820008008000000800020000000008820000200820a08000008000000a00008000208000008000000008800000000008200800800800008008000008020808208000808000008200020000008000028200000a08800220020a00000000208200000800800008020200a28000028000a08a00000008000800008000000220200220020200200200208028008820008000820020020200000020000200800800020000200a00820008220000000008800000a20000200000008000000800008208020008800000200000208000000000800208000028020820808820008208020800008808000220200008800008a00000800028000020000008000000a00000020800008a00200820020008020000000820028020800200000200000800000800008200200000820200820200008020020800000020008208000000a08008000020000220008200000000228800200020000000800220200a00020000000020008000820008000008820800000200808000000000200008200800200000008a20000020000800020000200200800a00000020800800a08020200020200800808208a00a00020000008000208000820200200000800800000000000008020200800800020008000000000800020020a20000008028008000000028008008200a00a00020008000008008000000800800008800008800000008020220820200200000000000000800008200200000228000008000000000000000000000000000200800008200828208000200220800000820200008000000800000800000208020800220008000020208020000008020800800800000020200028008208000800028020000000000a0880,
   0x8220020008000800000820008800000200000000800020008200000000808020020].foldr (fun h t => h + (t <<< 8192)) 0
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 30000 in
 def primeMask_checked : sieveW 0 500001 ds = primeMask := by decide +kernel
 end A253257
 
@@ -890,11 +829,6 @@ inductive Stack : Nat → List Nat → Prop
       (quiet : ∀ i ∈ List.range' q (r-q), ¬ i.Prime) (rest : Stack q ps) :
       Stack (r+1) (r::ps)
 
-theorem Stack.lower {q : Nat} {ps : List Nat} (h : Stack q ps) : 13 ≤ q := by
-  induction h with
-  | empty => decide
-  | cons h1 h2 h3 h4 h5 ih => omega
-
 def core (π : Pi) : List Nat → Nat → Nat
   | [],v => wheelBase π v
   | p::tail,v =>
@@ -1011,332 +945,168 @@ end A253257
 namespace A253257
 open A247893.QuotientSieve
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck0 : (List.range' 0 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck48 : (List.range' 48 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck96 : (List.range' 96 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck144 : (List.range' 144 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck192 : (List.range' 192 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck240 : (List.range' 240 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck288 : (List.range' 288 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck336 : (List.range' 336 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck384 : (List.range' 384 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck432 : (List.range' 432 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck480 : (List.range' 480 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck528 : (List.range' 528 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck576 : (List.range' 576 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck624 : (List.range' 624 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck672 : (List.range' 672 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck720 : (List.range' 720 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck768 : (List.range' 768 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck816 : (List.range' 816 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck864 : (List.range' 864 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck912 : (List.range' 912 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck960 : (List.range' 960 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1008 : (List.range' 1008 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1056 : (List.range' 1056 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1104 : (List.range' 1104 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1152 : (List.range' 1152 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1200 : (List.range' 1200 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1248 : (List.range' 1248 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1296 : (List.range' 1296 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1344 : (List.range' 1344 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1392 : (List.range' 1392 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1440 : (List.range' 1440 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1488 : (List.range' 1488 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1536 : (List.range' 1536 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1584 : (List.range' 1584 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1632 : (List.range' 1632 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1680 : (List.range' 1680 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1728 : (List.range' 1728 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1776 : (List.range' 1776 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1824 : (List.range' 1824 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1872 : (List.range' 1872 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1920 : (List.range' 1920 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck1968 : (List.range' 1968 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2016 : (List.range' 2016 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2064 : (List.range' 2064 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2112 : (List.range' 2112 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2160 : (List.range' 2160 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2208 : (List.range' 2208 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2256 : (List.range' 2256 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2304 : (List.range' 2304 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2352 : (List.range' 2352 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2400 : (List.range' 2400 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2448 : (List.range' 2448 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2496 : (List.range' 2496 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2544 : (List.range' 2544 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2592 : (List.range' 2592 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2640 : (List.range' 2640 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2688 : (List.range' 2688 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2736 : (List.range' 2736 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2784 : (List.range' 2784 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2832 : (List.range' 2832 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2880 : (List.range' 2880 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2928 : (List.range' 2928 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck2976 : (List.range' 2976 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3024 : (List.range' 3024 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3072 : (List.range' 3072 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3120 : (List.range' 3120 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3168 : (List.range' 3168 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3216 : (List.range' 3216 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3264 : (List.range' 3264 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3312 : (List.range' 3312 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3360 : (List.range' 3360 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3408 : (List.range' 3408 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3456 : (List.range' 3456 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3504 : (List.range' 3504 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3552 : (List.range' 3552 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3600 : (List.range' 3600 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3648 : (List.range' 3648 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3696 : (List.range' 3696 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3744 : (List.range' 3744 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3792 : (List.range' 3792 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3840 : (List.range' 3840 48).all checkPi = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def pcheck3888 : (List.range' 3888 18).all checkPi = true := by decide +kernel
 
 theorem pcheck_all : ∀ i < 3906, checkPi i = true := by
@@ -1504,200 +1274,102 @@ theorem pcheck_all : ∀ i < 3906, checkPi i = true := by
   by_cases h3840 : i < 3888
   · exact List.all_eq_true.mp pcheck3840 i (List.mem_range'_1.mpr ⟨by omega,by omega⟩)
   exact List.all_eq_true.mp pcheck3888 i (List.mem_range'_1.mpr ⟨by omega,by omega⟩)
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck0 : (List.range' 0 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck48 : (List.range' 48 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck96 : (List.range' 96 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck144 : (List.range' 144 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck192 : (List.range' 192 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck240 : (List.range' 240 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck288 : (List.range' 288 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck336 : (List.range' 336 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck384 : (List.range' 384 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck432 : (List.range' 432 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck480 : (List.range' 480 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck528 : (List.range' 528 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck576 : (List.range' 576 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck624 : (List.range' 624 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck672 : (List.range' 672 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck720 : (List.range' 720 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck768 : (List.range' 768 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck816 : (List.range' 816 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck864 : (List.range' 864 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck912 : (List.range' 912 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck960 : (List.range' 960 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1008 : (List.range' 1008 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1056 : (List.range' 1056 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1104 : (List.range' 1104 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1152 : (List.range' 1152 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1200 : (List.range' 1200 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1248 : (List.range' 1248 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1296 : (List.range' 1296 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1344 : (List.range' 1344 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1392 : (List.range' 1392 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1440 : (List.range' 1440 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1488 : (List.range' 1488 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1536 : (List.range' 1536 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1584 : (List.range' 1584 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1632 : (List.range' 1632 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1680 : (List.range' 1680 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1728 : (List.range' 1728 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1776 : (List.range' 1776 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1824 : (List.range' 1824 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1872 : (List.range' 1872 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1920 : (List.range' 1920 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck1968 : (List.range' 1968 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck2016 : (List.range' 2016 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck2064 : (List.range' 2064 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck2112 : (List.range' 2112 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck2160 : (List.range' 2160 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck2208 : (List.range' 2208 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck2256 : (List.range' 2256 48).all checkWheel = true := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 15000 in
 def wcheck2304 : (List.range' 2304 6).all checkWheel = true := by decide +kernel
 
 theorem wcheck_all : ∀ i < 2310, checkWheel i = true := by
@@ -1802,782 +1474,522 @@ theorem wcheck_all : ∀ i < 2310, checkWheel i = true := by
 
 def localPi : Pi := ⟨piLocal,fun _ h => local_sound pcheck_all h⟩
 def denseData0 : Nat := 0x1f01e01e01e01e01e01e01e01e01e01e01e01e01e01e01d01d01d01d01c01c01b01b01b01b01a01a01901901901901801801801801801801801801701701701701701701601601601601501501501501501501401401301301301301201201201201201201101101001001001001001000f00f00f00f00f00f00e00e00e00e00d00d00c00c00c00c00b00b00b00b00b00b00a00a009009009009009009008008008008007007006006006006005005004004004004003003002002001000000
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK0 : denseValid localPi denseData0 0 128 = true := by decide +kernel
 def dense0 : Pi := Pi.dense localPi denseData0 0 128 denseOK0
 
 def denseData128 : Nat := 0x3603603603603603503503503503503503503503503503403403303303303303303303203203203203103103003003003002f02f02f02f02f02f02f02f02f02f02f02f02e02e02e02e02e02e02e02e02e02e02e02e02d02d02c02c02c02c02b02b02a02a02a02a02a02a02a02a02a02a02902902802802802802802802702702702702702702602602602602502502502502502502402402402402402402302302202202202202202202202202202202102102002002002002002001f01f01f
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK128 : denseValid localPi denseData128 128 128 = true := by decide +kernel
 def dense128 : Pi := Pi.dense localPi denseData128 128 128 denseOK128
 
 def denseData256 : Nat := 0x4c04b04b04b04b04a04a04a04a04a04a04904904904904904904804804804804804804804804704704704704704704604604604604504504404404404404404404404404404404304304304304304304204204204204204204204204204204204204204204104104104104004003f03f03f03f03e03e03e03e03e03e03e03e03e03e03e03e03e03e03d03d03d03d03d03d03d03d03d03d03c03c03b03b03b03b03a03a03a03a03a03a039039038038038038038038037037037037037037036
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK256 : denseValid localPi denseData256 256 128 = true := by decide +kernel
 def dense256 : Pi := Pi.dense localPi denseData256 256 128 denseOK256
 
 def denseData384 : Nat := 0x6106106106006006006006006005f05f05f05f05e05e05e05e05e05e05e05e05d05d05d05d05c05c05c05c05c05c05c05c05b05b05b05b05b05b05b05b05b05b05b05b05a05a05a05a05905905805805805805705705705705705705705705605605605605605605505505505505405405405405405405305305205205205205205205205205205205105105005005005005005005005005005004f04f04f04f04f04f04f04f04e04e04e04e04d04d04d04d04d04d04d04d04c04c04c04c04c
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK384 : denseValid localPi denseData384 384 128 = true := by decide +kernel
 def dense384 : Pi := Pi.dense localPi denseData384 384 128 denseOK384
 
 def denseData512 : Nat := 0x7307307307307307307307307307207207207207207207207207207207207207107107007007007006f06f06f06f06f06f06e06e06e06e06e06e06d06d06c06c06c06c06c06c06b06b06b06b06b06b06a06a06a06a06a06a06a06a06a06a069069069069069069068068067067067067067067066066066066066066065065065065065065065065065065064064064064064064063063063063063063063063063063063063063063063063063063062062061061061061061061061061061
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK512 : denseValid localPi denseData512 512 128 = true := by decide +kernel
 def dense512 : Pi := Pi.dense localPi denseData512 512 128 denseOK512
 
 def denseData640 : Nat := 0x8708708708708708708708608608608608508508508508508508408408408408408408408408308308308308208208208208208208108108108108108108008008008008008008008007f07f07f07f07f07f07f07f07f07f07e07e07e07e07e07e07e07e07d07d07d07d07d07d07d07d07d07d07c07c07c07c07c07c07c07c07b07b07b07b07b07b07a07a07a07a079079079079079079079079079079079079078078077077077077077077076076076076076076075075075075074074073
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK640 : denseValid localPi denseData640 640 128 = true := by decide +kernel
 def dense640 : Pi := Pi.dense localPi denseData640 640 128 denseOK640
 
 def denseData768 : Nat := 0x9a09a09a09a09a09a09a09a09a09909909909909809809709709709709609609609609609609609609609609609609609609509509509509409409309309309309209209209209209209209209209209209209209209109109109109109109109109109109009008f08f08f08f08e08e08d08d08d08d08d08d08d08d08d08d08c08c08b08b08b08b08b08b08b08b08b08b08b08b08a08a08a08a08a08a08a08a08a08a089089089089089089089089089089089089089089088088088088087
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK768 : denseValid localPi denseData768 768 128 = true := by decide +kernel
 def dense768 : Pi := Pi.dense localPi denseData768 768 128 denseOK768
 
 def denseData896 : Nat := 0xac0ac0ac0ab0ab0aa0aa0aa0aa0aa0aa0a90a90a90a90a80a80a80a80a80a80a80a80a80a80a80a80a70a70a70a70a70a70a60a60a60a60a60a60a60a60a50a50a50a50a50a50a40a40a40a40a40a40a30a30a30a30a20a20a20a20a20a20a20a20a20a20a20a20a20a20a10a10a10a10a10a10a00a00a00a00a00a009f09f09f09f09e09e09e09e09e09e09e09e09d09d09d09d09d09d09d09d09d09d09c09c09c09c09c09c09c09c09b09b09b09b09a09a09a09a09a09a09a09a09a09a09a
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK896 : denseValid localPi denseData896 896 128 = true := by decide +kernel
 def dense896 : Pi := Pi.dense localPi denseData896 896 128 denseOK896
 
 def denseData1024 : Nat := 0xbe0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bd0bc0bc0bc0bc0bc0bc0bb0bb0bb0bb0bb0bb0ba0ba0ba0ba0ba0ba0ba0ba0b90b90b90b90b90b90b80b80b80b80b80b80b70b70b70b70b60b60b50b50b50b50b40b40b40b40b40b40b40b40b40b40b40b40b40b40b40b40b40b40b30b30b30b30b30b30b20b20b10b10b10b10b10b10b10b10b10b10b00b00af0af0af0af0af0af0af0af0af0af0ae0ae0ae0ae0ae0ae0ad0ad0ac0ac0ac0ac0ac0ac0ac
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK1024 : denseValid localPi denseData1024 1024 128 = true := by decide +kernel
 def dense1024 : Pi := Pi.dense localPi denseData1024 1024 128 denseOK1024
 
 def denseData1152 : Nat := 0xcf0ce0ce0cd0cd0cd0cd0cd0cd0cd0cd0cd0cd0cd0cd0cd0cd0cd0cd0cd0cd0cc0cc0cc0cc0cc0cc0cc0cc0cc0cc0cb0cb0cb0cb0cb0cb0cb0cb0cb0cb0cb0cb0ca0ca0ca0ca0ca0ca0c90c90c80c80c80c80c80c80c70c70c70c70c70c70c60c60c60c60c50c50c50c50c50c50c50c50c50c50c50c50c40c40c40c40c40c40c40c40c30c30c30c30c30c30c20c20c20c20c20c20c10c10c10c10c10c10c10c10c10c10c00c00c00c00c00c00c00c00bf0bf0bf0bf0bf0bf0bf0bf0bf0bf0be
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK1152 : denseValid localPi denseData1152 1152 128 = true := by decide +kernel
 def dense1152 : Pi := Pi.dense localPi denseData1152 1152 128 denseOK1152
 
 def denseData1280 : Nat := 0xde0de0de0de0de0de0de0de0de0dd0dd0dd0dd0dd0dd0dd0dd0dd0dd0dd0dd0dd0dd0dd0dd0dd0dd0dc0dc0dc0dc0dc0dc0dc0dc0db0db0db0db0db0db0da0da0da0da0da0da0d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d90d80d80d80d80d80d80d70d70d60d60d60d60d60d60d60d60d60d60d60d60d50d50d50d50d40d40d30d30d30d30d20d20d20d20d20d20d10d10d00d00d00d00d00d00cf0cf0cf
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK1280 : denseValid localPi denseData1280 1280 128 = true := by decide +kernel
 def dense1280 : Pi := Pi.dense localPi denseData1280 1280 128 denseOK1280
 
 def denseData1408 : Nat := 0xf20f20f20f20f20f10f10f10f10f10f10f10f10f00f00f00f00f00f00f00f00f00f00f00f00ef0ef0ef0ef0ef0ef0ef0ef0ef0ef0ef0ef0ee0ee0ee0ee0ee0ee0ed0ed0ed0ed0ec0ec0eb0eb0eb0eb0ea0ea0e90e90e90e90e90e90e90e90e90e90e80e80e80e80e80e80e80e80e80e80e80e80e70e70e70e70e70e70e60e60e50e50e50e50e40e40e40e40e40e40e40e40e30e30e30e30e30e30e20e20e20e20e10e10e00e00e00e00df0df0df0df0df0df0df0df0df0df0df0df0df0df0de
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK1408 : denseValid localPi denseData1408 1408 128 = true := by decide +kernel
 def dense1408 : Pi := Pi.dense localPi denseData1408 1408 128 denseOK1408
 
 def denseData1536 : Nat := 0x1051041041041041041041031031031031031031031031031031031031031031031031031031031031021021021021021021021021021021011011011011011011001000ff0ff0ff0ff0ff0ff0fe0fe0fe0fe0fd0fd0fc0fc0fc0fc0fc0fc0fb0fb0fb0fb0fa0fa0fa0fa0fa0fa0fa0fa0fa0fa0fa0fa0fa0fa0f90f90f90f90f80f80f80f80f80f80f80f80f70f70f70f70f60f60f60f60f60f60f60f60f50f50f50f50f50f50f40f40f40f40f30f30f30f30f30f30f20f20f20f20f20f20f2
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK1536 : denseValid localPi denseData1536 1536 128 = true := by decide +kernel
 def dense1536 : Pi := Pi.dense localPi denseData1536 1536 128 denseOK1536
 
 def denseData1664 : Nat := 0x11611611611511511411411411411311311311311311311211211211211211211211211211211211211211211211211211211111111111111111111011011011011011010f10f10f10f10f10f10e10e10e10e10e10e10e10e10d10d10d10d10d10d10d10d10d10d10c10c10b10b10b10b10b10b10b10b10b10b10b10b10a10a10a10a10a10a10a10a10a10a109109108108108108107107107107107107107107107107107107107107107107107107107107107107107107106106105105105
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK1664 : denseValid localPi denseData1664 1664 128 = true := by decide +kernel
 def dense1664 : Pi := Pi.dense localPi denseData1664 1664 128 denseOK1664
 
 def denseData1792 : Nat := 0x12512512512512512512512412412412412412412312312312312312312212212212212212212212212212212212212112112112112112112112112112112012011f11f11f11f11e11e11d11d11d11d11c11c11c11c11c11c11b11b11b11b11b11b11b11b11b11b11b11b11b11b11a11a11a11a11a11a11a11a11a11a11a11a11a11a11a11a119119119119119119119119118118118118118118118118118118118118117117117117117117117117117117116116116116116116116116116
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK1792 : denseValid localPi denseData1792 1792 128 = true := by decide +kernel
 def dense1792 : Pi := Pi.dense localPi denseData1792 1792 128 denseOK1792
 
 def denseData1920 : Nat := 0x13513513513513513513513513513413413413413413413413413413413313313213213213213213213213213213213113113113113113113013013013013013013013012f12f12f12f12e12e12d12d12d12d12c12c12c12c12c12c12b12b12b12b12b12b12b12b12a12a12a12a12a12a129129129129129129129129129129129129129129129129129129129129129129128128127127127127127127127127127127127127127127127127126126125125125125125125125125125125125
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK1920 : denseValid localPi denseData1920 1920 128 = true := by decide +kernel
 def dense1920 : Pi := Pi.dense localPi denseData1920 1920 128 denseOK1920
 
 def denseData2048 : Nat := 0x14614614614614614614614614614614614614614614614514514514514514514514514414414414414414414414414414414314314214214214214114114114114114114014013f13f13f13f13f13f13f13f13f13f13f13f13f13f13f13f13e13e13d13d13d13d13d13d13d13d13d13d13d13d13c13c13c13c13c13c13c13c13c13c13b13b13a13a13a13a139139138138138138138138138138138138138138137137137137137137136136136136136136136136136136135135135135135
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK2048 : denseValid localPi denseData2048 2048 128 = true := by decide +kernel
 def dense2048 : Pi := Pi.dense localPi denseData2048 2048 128 denseOK2048
 
 def denseData2176 : Nat := 0x15615615615615615615615515515515515415415415415415415315315315315315315215215215215215215215215115115115115015014f14f14f14f14f14f14f14f14f14f14f14f14f14f14f14f14e14e14e14e14e14e14e14e14d14d14d14d14c14c14b14b14b14b14b14b14b14b14b14b14b14b14b14b14b14b14a14a14a14a14a14a14a14a149149149149149149148148148148147147147147147147147147147147147147147147147147147147147147147147147147146146146
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK2176 : denseValid localPi denseData2176 2176 128 = true := by decide +kernel
 def dense2176 : Pi := Pi.dense localPi denseData2176 2176 128 denseOK2176
 
 def denseData2304 : Nat := 0x16816816816816816816816816816716716716716716716616616616616616616516516516516516516516516516516516516416416416416416416316316316316216216216216216216116116016016016015f15f15f15f15f15f15e15e15e15e15e15e15e15e15e15e15e15e15e15e15d15d15d15d15d15d15c15c15c15c15b15b15b15b15b15b15a15a159159159159159159158158158158158158158158158158158158158158158158158158158158158158157157156156156156156
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK2304 : denseValid localPi denseData2304 2304 128 = true := by decide +kernel
 def dense2304 : Pi := Pi.dense localPi denseData2304 2304 128 denseOK2304
 
 def denseData2432 : Nat := 0x17717717717617617617617617617517517417417417417417417317317317317217217217217217217217217117117117117117117117117117117017017017017017017017017017017017017017017017017017016f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16f16e16e16e16e16d16d16d16d16d16d16c16c16c16c16c16c16c16c16b16b16b16b16b16b16b16b16b16b16b16b16a16a16a16a16a16a169169169169168168168168168
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK2432 : denseValid localPi denseData2432 2432 128 = true := by decide +kernel
 def dense2432 : Pi := Pi.dense localPi denseData2432 2432 128 denseOK2432
 
 def denseData2560 : Nat := 0x18618518518518518418418418418418418318318318318318318218218218218218218218218118118118118018017f17f17f17f17f17f17f17f17f17f17e17e17e17e17e17e17e17e17e17e17e17e17e17e17d17d17d17d17d17d17d17d17d17d17d17d17c17c17c17c17b17b17b17b17b17b17b17b17a17a17a17a17a17a17a17a17a17a17a17a17a17a17a17a179179178178178178178178178178178178178178177177177177177177177177177177177177177177177177177177177
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK2560 : denseValid localPi denseData2560 2560 128 = true := by decide +kernel
 def dense2560 : Pi := Pi.dense localPi denseData2560 2560 128 denseOK2560
 
 def denseData2688 : Nat := 0x19919919919919919919919919919919919919919819819719719719719619619619619619619519519419419419419419419419419419419419419319319319319319319319319319319219219219219219219219219219219219219219219119119119119019019019019019019019018f18f18f18f18f18f18f18f18f18f18e18e18d18d18d18d18d18d18d18d18d18d18c18c18c18c18c18c18b18b18a18a18a18a189189189189189189189189188188188188188188187187187187186
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK2688 : denseValid localPi denseData2688 2688 128 = true := by decide +kernel
 def dense2688 : Pi := Pi.dense localPi denseData2688 2688 128 denseOK2688
 
 def denseData2816 : Nat := 0x1a81a81a81a81a81a71a71a71a71a71a71a71a71a71a71a71a71a61a61a61a61a61a61a61a61a61a61a51a51a51a51a51a51a51a51a41a41a41a41a41a41a31a31a31a31a31a31a21a21a21a21a21a21a21a21a21a21a11a11a11a11a11a11a11a11a01a01a01a01a01a01a01a01a01a01a01a01a01a01a01a01a01a019f19f19f19f19e19e19e19e19e19e19d19d19d19d19d19d19d19d19c19c19c19c19c19c19b19b19b19b19a19a19a19a19a19a19a19a19a19a19a19a19a19a199199199
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK2816 : denseValid localPi denseData2816 2816 128 = true := by decide +kernel
 def dense2816 : Pi := Pi.dense localPi denseData2816 2816 128 denseOK2816
 
 def denseData2944 : Nat := 0x1b71b71b71b71b71b61b61b61b61b61b61b51b51b51b51b51b51b51b51b51b51b51b51b41b41b41b41b41b41b41b41b31b31b31b31b21b21b21b21b21b21b21b21b21b21b21b21b21b21b11b11b11b11b01b01b01b01b01b01b01b01af1af1af1af1af1af1af1af1af1af1ae1ae1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ad1ac1ac1ab1ab1ab1ab1ab1ab1aa1aa1aa1aa1aa1aa1a91a91a91a91a81a81a81a81a81a81a81a81a8
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK2944 : denseValid localPi denseData2944 2944 128 = true := by decide +kernel
 def dense2944 : Pi := Pi.dense localPi denseData2944 2944 128 denseOK2944
 
 def denseData3072 : Nat := 0x1c41c41c41c41c41c41c41c41c41c31c31c31c31c21c21c21c21c21c21c11c11c11c11c11c11c11c11c11c11c11c11c01c01bf1bf1bf1bf1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1be1bd1bd1bd1bd1bd1bd1bd1bd1bd1bd1bd1bd1bd1bd1bd1bd1bc1bc1bb1bb1bb1bb1bb1bb1bb1bb1bb1bb1ba1ba1ba1ba1ba1ba1ba1ba1ba1ba1ba1ba1ba1ba1ba1ba1ba1ba1ba1ba1b91b91b91b91b91b91b81b81b81b81b71b71b71b71b71b71b7
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK3072 : denseValid localPi denseData3072 3072 128 = true := by decide +kernel
 def dense3072 : Pi := Pi.dense localPi denseData3072 3072 128 denseOK3072
 
 def denseData3200 : Nat := 0x1d41d41d41d41d41d31d31d31d31d21d21d21d21d21d21d11d11d11d11d11d11d01d01d01d01d01d01cf1cf1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1ce1cd1cd1cd1cd1cd1cd1cd1cd1cd1cd1cd1cd1cc1cc1cb1cb1cb1cb1ca1ca1c91c91c91c91c91c91c91c91c91c91c91c91c91c91c91c91c91c91c91c91c91c91c81c81c81c81c81c81c81c81c71c71c71c71c61c61c61c61c61c61c61c61c51c51c51c51c51c51c41c41c4
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK3200 : denseValid localPi denseData3200 3200 128 = true := by decide +kernel
 def dense3200 : Pi := Pi.dense localPi denseData3200 3200 128 denseOK3200
 
 def denseData3328 : Nat := 0x1e21e21e21e21e21e21e21e11e11e11e11e11e11e11e11e11e11e11e11e11e11e11e11e01e01e01e01e01e01e01e01e01e01e01e01e01e01e01e01e01e01e01e01df1df1df1df1df1df1de1de1de1de1de1de1de1de1de1de1de1de1de1de1de1de1dd1dd1dc1dc1dc1dc1dc1dc1dc1dc1dc1dc1dc1dc1dc1dc1dc1dc1db1db1da1da1da1da1da1da1da1da1da1da1d91d91d81d81d81d81d81d81d81d81d81d81d81d81d71d71d71d71d61d61d61d61d61d61d61d61d61d61d61d61d51d51d4
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK3328 : denseValid localPi denseData3328 3328 128 = true := by decide +kernel
 def dense3328 : Pi := Pi.dense localPi denseData3328 3328 128 denseOK3328
 
 def denseData3456 : Nat := 0x1f61f51f51f41f41f41f41f41f41f41f41f41f41f31f31f31f31f31f31f31f31f31f31f31f31f21f21f11f11f11f11f11f11f11f11f11f11f01f01f01f01f01f01ef1ef1ee1ee1ee1ee1ee1ee1ed1ed1ed1ed1ec1ec1eb1eb1eb1eb1eb1eb1eb1eb1eb1eb1ea1ea1ea1ea1ea1ea1e91e91e91e91e91e91e91e91e91e91e91e91e81e81e81e81e81e81e81e81e71e71e71e71e71e71e71e71e71e71e71e71e71e71e71e71e71e71e71e71e71e71e61e61e51e51e51e51e41e41e31e31e31e31e2
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK3456 : denseValid localPi denseData3456 3456 128 = true := by decide +kernel
 def dense3456 : Pi := Pi.dense localPi denseData3456 3456 128 denseOK3456
 
 def denseData3584 : Nat := 0x2062062062052052052052052052052052042042042042032032032032032032022022022022022022022022022022022022022022012012012012002001ff1ff1ff1ff1ff1ff1ff1ff1ff1ff1ff1ff1fe1fe1fe1fe1fe1fe1fe1fe1fe1fe1fe1fe1fe1fe1fe1fe1fd1fd1fd1fd1fd1fd1fc1fc1fc1fc1fc1fc1fb1fb1fb1fb1fb1fb1fb1fb1fa1fa1fa1fa1fa1fa1f91f91f91f91f81f81f81f81f81f81f71f71f71f71f71f71f71f71f71f71f71f71f71f71f61f61f61f61f61f61f61f61f6
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK3584 : denseValid localPi denseData3584 3584 128 = true := by decide +kernel
 def dense3584 : Pi := Pi.dense localPi denseData3584 3584 128 denseOK3584
 
 def denseData3712 : Nat := 0x21421421421421421421421321321321321321321321321321321221221121121121121121121121121121121121121121121121121121121021021021021021020f20f20f20f20e20e20e20e20e20e20e20e20e20e20e20e20e20e20d20d20d20d20d20d20d20d20d20d20c20c20b20b20b20b20b20b20a20a20a20a20a20a20a20a20a20a20a20a20a20a20a20a20a20a20a20a20a20a209209209209209209208208208208208208207207207207207207207207206206206206206206206
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK3712 : denseValid localPi denseData3712 3712 128 = true := by decide +kernel
 def dense3712 : Pi := Pi.dense localPi denseData3712 3712 128 denseOK3712
 
 def denseData3840 : Nat := 0x22522422422422422422422422422422422422422422422422422422422422422322322322322222222222222222222222222222222222222122122022022022022022021f21f21f21f21e21e21d21d21d21d21d21d21c21c21c21c21b21b21b21b21b21b21b21b21b21b21b21b21b21b21b21b21b21b21a21a21a21a21a21a21a21a219219219219218218218218218218218218218218218218218218217217217217217217217217217217216216215215215215214214214214214214214
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK3840 : denseValid localPi denseData3840 3840 128 = true := by decide +kernel
 def dense3840 : Pi := Pi.dense localPi denseData3840 3840 128 denseOK3840
 
 def denseData3968 : Nat := 0x23423423423323323223223223223223223223223223223223223123123123123123123023023023023023023023023023023023023023023023022f22f22f22f22f22f22e22e22d22d22d22d22d22d22d22d22d22d22d22d22d22d22d22d22d22d22d22d22d22d22c22c22c22c22c22c22b22b22a22a22a22a22a22a229229229229229229228228228228227227226226226226226226226226226226226226225225225225225225225225225225225225225225225225225225225225225
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def denseOK3968 : denseValid localPi denseData3968 3968 128 = true := by decide +kernel
 def dense3968 : Pi := Pi.dense localPi denseData3968 3968 128 denseOK3968
 
 def tileData32 : Nat := 0x1061023e01060023e0105f023e0105d023e0105b023e0105a023e01059023e01058023e01056023e01055023e01054023e01053023e01051023e01050023d0104f023d0104c023d0104b023d01048023d01047023d01046023d01045023d01044023d01041023d01040023d0103e023c0103c023b0103b023b0103a023b01038023a01037023a01036023a01035023a01033023a01032023a01031023a01030023a0102d023a0102c023a0102a02390102802390102602390102402380102102380102002370101f02370101e02360101c02360101a02360101902360101802360101702360101202360101102360101002360100f02360100e02350100b02350100a0235010090235010070235010040235010020234010010234010000234
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK32 : tileValid localPi tileData32 64 = true := by decide +kernel
 def tile32 : Pi := Pi.tile localPi tileData32 64 tileOK32
 
 def tileData33 : Nat := 0x10c0024c010bf024c010be024c010bd024c010bb024c010ba024b010b9024b010b7024b010b6024b010b4024b010b2024b010b0024a010ae0249010ac0249010aa0249010a90249010a80249010a70249010a40248010a30248010a20247010a10247010a002470109d02470109c02460109b02460109902460109702460109602460109402460109302460109202450109102450109002440108f02440108d02440108c02440108b02440108a02440108902440108802440108702440108602430108402420108302420108202420108002420107e02420107d02420107a024101078024001077024001075024001073024001072023f01071023f01070023f0106e023f0106d023f0106c023f0106a023f01068023e01064023e01063023e
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK33 : tileValid localPi tileData33 64 = true := by decide +kernel
 def tile33 : Pi := Pi.tile localPi tileData33 64 tileOK33
 
 def tileData34 : Nat := 0x112402550112302550112202550111f02550111c02550111902550111702550111502550111402540111102540111002540110e02540110d02540110b02540110a0253011080253011070253011060253011050253011040252011030252011010252010ff0252010fe0252010fd0252010fc0251010fb0251010f90251010f80251010f70251010f60251010f40251010f30251010f20250010f10250010f0024f010ef024f010eb024f010ea024f010e8024f010e7024f010e6024e010e5024e010e4024e010e3024e010e2024e010e0024e010dd024e010dc024e010db024e010da024e010d8024e010d6024e010d3024e010d2024e010d1024e010cb024e010ca024e010c9024e010c8024d010c7024d010c4024d010c3024d010c1024d
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK34 : tileValid localPi tileData34 64 = true := by decide +kernel
 def tile34 : Pi := Pi.tile localPi tileData34 64 tileOK34
 
 def tileData35 : Nat := 0x119202620118f02620118c02610118b026101188026101187026101185026101183026101182026001180025f0117f025f0117e025f0117a025f01179025f01178025f01177025f01176025f01175025f01174025f01172025f01171025f0116f025f0116e025e0116b025e0116a025e01169025e01168025d01162025c01161025c01160025c0115e025b0115b025b0115a025b01159025b01158025a01157025a01156025a01152025a01151025a01150025a0114e025a0114d025a0114a025a0114602590114502590114402580114302580114002580113e02580113b02580113a02580113902580113802570113702570113602570113502570113102570112d02570112c02560112b0256011280256011270256011260255011250255
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK35 : tileValid localPi tileData35 64 = true := by decide +kernel
 def tile35 : Pi := Pi.tile localPi tileData35 64 tileOK35
 
 def tileData36 : Nat := 0x11ff026f011fe026f011fc026f011fa026e011f9026e011f8026e011f7026e011f4026d011f1026d011ee026c011ec026c011ea026c011e9026c011e8026c011e7026c011e6026b011e2026b011e1026b011e0026b011dd026b011dc026b011da026b011d9026b011d8026b011d7026b011d6026a011d5026a011d4026a011d3026a011d1026a011d00269011cf0269011ce0269011cc0269011c90269011c80269011c50269011c40268011c30268011c20267011c10267011c00267011bf0267011be0267011bd0267011b90267011b80267011b60267011b40267011b30267011b20267011ab0267011aa0266011a90266011a70266011a60265011a40264011a20264011a002630119e02630119d02630119b02630119a0262011980262
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK36 : tileValid localPi tileData36 64 = true := by decide +kernel
 def tile36 : Pi := Pi.tile localPi tileData36 64 tileOK36
 
 def tileData37 : Nat := 0x126f027b0126e027b0126c027b0126a027b01268027b01266027b01265027b01264027b01263027b01260027b0125e027a0125d027a01259027a01257027a01255027a0125202790125002790124d02790124c02790124b02790124a02790124702790124602780124502780124302780124002770123c02770123b02770123702770123602760123502760123402760123002750122e02750122b02750122a02740122902740122802730122702730122602730122502730122202720122102720122002720121e02710121c02700121b02700121902700121802700121602700121502700121402700121202700121002700120e02700120d02700120c026f0120b026f0120a026f01205026f01203026f01202026f01201026f01200026f
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK37 : tileValid localPi tileData37 64 = true := by decide +kernel
 def tile37 : Pi := Pi.tile localPi tileData37 64 tileOK37
 
 def tileData38 : Nat := 0x12da0289012d90289012d80289012d40289012d30289012d10289012d00288012cf0288012cc0287012ca0287012c70287012c50287012c40287012c30287012c20287012c10287012c00286012bf0286012be0285012bc0285012bb0285012ba0285012b80284012b40283012b30283012b20282012b10282012b00282012ae0281012ad0281012aa0281012a70281012a60281012a50281012a30281012a20281012a102810129f02810129d02810129a02810129802810129602800129502800129202800129102800128f02800128e027f0128b027f0128a027f01288027f01286027f01283027f01281027f01280027f0127f027f0127e027f0127c027e0127b027e01278027d01276027d01274027d01272027c01271027c01270027b
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK38 : tileValid localPi tileData38 64 = true := by decide +kernel
 def tile38 : Pi := Pi.tile localPi tileData38 64 tileOK38
 
 def tileData39 : Nat := 0x134e02940134d02940134b02940134902940134802930134602930134502930134402920134202910133f02910133c02910133b02910133902910133702910133602900133502900133302900133202900132f02900132e02900132c028f0132b028f0132a028f01328028f01327028f01326028e01325028e01324028e01322028e01321028e0131c028e0131a028e01318028d01316028d01314028d01313028d01312028d0130f028d0130d028d0130c028c01309028c01306028b01300028b012ff028b012fc028a012fb028a012fa028a012f6028a012f4028a012f2028a012f1028a012f0028a012ef028a012ed028a012ec028a012eb028a012e7028a012e3028a012e2028a012e1028a012df028a012de0289012dd0289012dc0289
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK39 : tileValid localPi tileData39 64 = true := by decide +kernel
 def tile39 : Pi := Pi.tile localPi tileData39 64 tileOK39
 
 def tileData40 : Nat := 0x13b602a3013b202a3013b102a3013af02a3013ae02a2013ad02a2013ac02a2013ab02a2013a802a2013a702a2013a402a2013a202a2013a002a20139f02a20139e02a10139d02a10139c02a00139b02a00139a02a00139702a00139602a00139502a00139402a001392029f01391029f01390029e0138d029e0138a029d01389029d01388029d01387029d01386029c01385029c01382029c01381029c01380029b0137f029b0137e029b0137d029b0137c029b0137b029b0137a029a01377029a01376029a01374029a0136f029a0136e029a0136c02990136a02990136802980136702980136602970136102970135e02970135c02960135b02960135a02960135902960135602950135502950135202950135102950135002950134f0295
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK40 : tileValid localPi tileData40 64 = true := by decide +kernel
 def tile40 : Pi := Pi.tile localPi tileData40 64 tileOK40
 
 def tileData41 : Nat := 0x141e02ae0141d02ae0141a02ad0141902ad0141802ad0141702ad0141602ad0141502ad0141302ad0141102ad0141002ad0140d02ad0140c02ad0140b02ad0140802ad0140702ad0140602ad0140502ad0140402ad0140302ad0140202ad0140102ad013fe02ac013fc02ac013f802ab013f602ab013f202aa013f102aa013ee02aa013ec02a9013ea02a8013e902a8013e802a8013e702a8013e602a8013e502a8013e402a8013e302a8013e202a8013e002a8013de02a7013dd02a7013dc02a7013da02a7013d902a7013d802a6013d602a6013d402a5013d202a5013d002a5013cf02a5013ce02a5013c502a5013c402a5013c302a5013c202a4013bf02a4013be02a4013bd02a4013bc02a4013ba02a3013b902a3013b802a3013b702a3
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK41 : tileValid localPi tileData41 64 = true := by decide +kernel
 def tile41 : Pi := Pi.tile localPi tileData41 64 tileOK41
 
 def tileData42 : Nat := 0x149102ba0149002ba0148f02ba0148d02ba0148c02b90148a02b90148702b90148602b90148202b90148102b90148002b90147902b90147802b90147702b90147602b90147502b90147402b80147202b80147002b70146f02b70146e02b60146d02b60146c02b60146a02b50146802b50146702b50146602b50146502b50146402b50146302b50146202b50146002b50145a02b50145902b50145802b40145202b40145002b40144d02b40144c02b30144b02b30144a02b30144702b30144402b20144302b20143d02b20143b02b20143a02b10143902b10143602b10143502b10143402b10143302b10143202b00142f02b00142e02af0142d02af0142c02af0142b02af0142902af0142502af0142402af0142302af0142002ae0141f02ae
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK42 : tileValid localPi tileData42 64 = true := by decide +kernel
 def tile42 : Pi := Pi.tile localPi tileData42 64 tileOK42
 
 def tileData43 : Nat := 0x14fe02c4014fd02c4014fb02c4014fa02c4014f902c4014f702c4014ef02c4014ed02c4014ec02c4014eb02c4014e802c4014e702c4014e602c3014e502c3014e402c3014e302c3014e202c2014e002c2014df02c2014dd02c2014db02c2014da02c2014d902c2014d802c2014d502c2014d402c1014d302c1014cf02c1014cd02c1014cc02c1014cb02c1014ca02c0014c802c0014c302c0014c202c0014c102c0014c002c0014bf02c0014be02c0014bc02bf014bb02bf014ba02bf014b902bf014b602be014b502be014b202be014b102be014b002bd014ac02bd014a802bd014a702bd014a602bd014a402bd014a302bd014a202bd014a002bc0149e02bb0149b02bb0149a02bb0149902bb0149802ba0149702ba0149502ba0149202ba
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK43 : tileValid localPi tileData43 64 = true := by decide +kernel
 def tile43 : Pi := Pi.tile localPi tileData43 64 tileOK43
 
 def tileData44 : Nat := 0x157002d50156a02d40156802d40156702d40156602d30156402d20156202d20156002d20155f02d20155e02d10155c02d10155b02d10155802d10155602d10155502d10155402d10155302d10155202d10155002d10154e02d10154d02d10154c02d10154b02d10154802d00154602d00154402d00154302d00154202cf0154002ce0153f02ce0153c02cd0153b02cd0153902cd0153602cc0153502cc0153302cc0153002cc0152f02cc0152c02cc0152a02cb0152902cb0152802ca0152502ca0152402c90152302c90152202c90152102c90151e02c80151d02c80151a02c80151602c70151502c70151202c70151002c60150e02c60150d02c60150b02c60150a02c50150802c50150702c50150602c50150402c40150302c4014ff02c4
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK44 : tileValid localPi tileData44 64 = true := by decide +kernel
 def tile44 : Pi := Pi.tile localPi tileData44 64 tileOK44
 
 def tileData45 : Nat := 0x15f502e2015f402e2015f302e2015f202e2015ec02e2015eb02e2015e802e2015e702e2015e402e2015e202e2015e102e2015e002e2015dd02e2015da02e2015d902e2015d602e1015d402e1015d202e1015cc02e0015cb02e0015c702e0015c402df015c302df015c202df015c102df015c002de015bf02de015bc02de015bb02de015ba02dd015b802dd015b402dc015b102dc015b002dc015ae02dc015ac02dc015ab02dc015a902dc015a502dc015a202dc015a002dc0159e02dc0159c02dc0159a02db0159902db0159602da0159502da0159202da0159002d90158e02d80158b02d80158a02d80158902d80158702d80158402d80158302d80158202d70158002d70157e02d60157d02d60157c02d50157a02d50157602d50157202d5
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK45 : tileValid localPi tileData45 64 = true := by decide +kernel
 def tile45 : Pi := Pi.tile localPi tileData45 64 tileOK45
 
 def tileData46 : Nat := 0x166002f10165e02f10165d02f10165b02f10165802f10165602f10165502f10165402f00165302f00165102f00164f02f00164e02ef0164d02ef0164c02ef0164b02ef0164802ef0164702ef0164502ef0164402ee0164302ee0164202ee0164102ee0163c02ed0163b02ed0163a02ed0163902ed0163802ec0163402ec0163202eb0163102eb0163002eb0162d02eb0162c02eb0162802eb0162602eb0162402ea0162302ea0162202ea0162102ea0161f02ea0161d02ea0161a02e90161902e90161802e80161502e80161402e70161302e70161202e60161002e60160e02e50160b02e50160802e40160602e30160502e30160402e30160202e3015ff02e3015fd02e3015fc02e3015fa02e3015f902e3015f802e3015f702e3015f602e2
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK46 : tileValid localPi tileData46 64 = true := by decide +kernel
 def tile46 : Pi := Pi.tile localPi tileData46 64 tileOK46
 
 def tileData47 : Nat := 0x16dc0301016db0301016da0300016d90300016d802ff016d702ff016d502ff016d302ff016d202fe016ce02fd016cd02fd016cc02fd016c802fd016c702fd016c602fd016c402fd016c302fd016c202fc016bf02fc016bc02fb016bb02fb016b602fb016b402fa016b302fa016ae02f9016ac02f9016a902f9016a802f8016a702f8016a602f8016a502f8016a302f8016a102f80169e02f70169a02f70169802f70169602f60169202f50169102f50168f02f50168b02f50168902f50168602f50168302f50168202f50168002f50167c02f50167a02f50167902f50167802f50167602f50167402f40167302f40167202f40167102f40166f02f40166e02f30166d02f30166c02f20166a02f20166902f20166802f10166702f10166502f1
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK47 : tileValid localPi tileData47 64 = true := by decide +kernel
 def tile47 : Pi := Pi.tile localPi tileData47 64 tileOK47
 
 def tileData48 : Nat := 0x1765030f01762030e01761030e01760030e0175f030e0175c030d01755030d01753030d01752030d01751030d0174f030d0174d030d0174b030d0174a030d01747030d01745030d01744030d01743030d01740030c0173e030c0173b030c01739030c01738030c01737030c01736030c01732030b01730030b0172c030b01727030b01726030a01725030a01724030a0172203090171f03090171b03090171903090171803090171303090171103090170e03080170c0308017080307017060307017050307017040307017030307017020307017000307016ff0307016fd0307016fc0307016f90307016f80306016f70306016f60305016ef0305016ee0305016ec0304016ea0303016e70303016e60303016e40302016e00301016df0301
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK48 : tileValid localPi tileData48 64 = true := by decide +kernel
 def tile48 : Pi := Pi.tile localPi tileData48 64 tileOK48
 
 def tileData49 : Nat := 0x17eb031e017e9031e017e8031d017e6031d017e5031d017e4031d017e1031d017e0031c017df031c017dd031c017db031c017da031c017d4031b017d3031b017d2031b017cd031b017ca031a017c80319017c50319017c20319017c00319017bf0319017be0318017ba0318017b80317017b60317017b40317017b20316017ad0316017ab0316017a90316017a70316017a60316017a40315017a30315017a003150179f03150179e03140179c03140179a03130179703130179503130179403120179303120179203120179103120179003120178c03110178b03110178a03110178903110178703110178603110178503110177e03110177c03110177a031001777031001776030f01775030f01774030f01769030f01768030f01767030f
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK49 : tileValid localPi tileData49 64 = true := by decide +kernel
 def tile49 : Pi := Pi.tile localPi tileData49 64 tileOK49
 
 def tileData50 : Nat := 0x1876032d01870032c0186f032c0186d032c0186c032c0186a032c01866032b01862032b01860032b0185d032b01859032b01855032b01854032a01851032a0184f032a0184e032a0184d032a0184c03290184903290184803280184503280184403280184303280184203270183f03270183e03270183a03260183703260183603250183403240183103240182f03240182e03240182d03240182203240182103240181f03240181d03240181c03230181b03230181903230181703230181603230181503230181203220181103220180f03220180c0322018080322018060321018050321018020321018010321017ff0321017fe0320017fd0320017fb0320017f90320017f80320017f70320017f4031f017f2031e017f0031e017ef031e
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK50 : tileValid localPi tileData50 64 = true := by decide +kernel
 def tile50 : Pi := Pi.tile localPi tileData50 64 tileOK50
 
 def tileData51 : Nat := 0x19060342019050342019020342019010342018fd0342018fc0341018fb0341018f80341018f70341018f60341018f40340018f10340018ef0340018ed0340018ec0340018ea033f018e9033f018e8033f018e7033f018e6033f018e4033e018df033e018de033d018db033d018da033d018d8033c018d7033c018d6033b018d2033b018d0033a018cd033a018cc033a018ca033a018c60339018c40339018c20339018c00338018bb0338018b80337018b30337018b20336018ae0336018ad0336018ac0335018a60334018a503340189f03340189d03340189c03330189b03330189a03320189103320188e03310188a03310188903310188503310188403300188103300187f03300187e032f0187c032e0187b032e0187a032e01879032e
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK51 : tileValid localPi tileData51 64 = true := by decide +kernel
 def tile51 : Pi := Pi.tile localPi tileData51 64 tileOK51
 
 def tileData52 : Nat := 0x1997034e01996034d01995034d01994034d01992034c01991034c0198f034c0198d034c0198b034c01986034c01981034c01980034b0197d034b0197c034b0197a034b01979034b01978034a01975034a01974034a01973034a01972034a01970034a0196d034a0196c034a0196b034a0196a034a01966034a01963034a0195d034a0195a03490195803490195703490195403490195203490195003480194e03480194803470194703470194603470194403460194303460193f03460193d03460193c03460193b03460193a03460193803460193603460193203450193103450193003440192e03440192903440192703440192603440192403440192203440192103440191f03440191b03440191a0343019180343019140342019090342
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK52 : tileValid localPi tileData52 64 = true := by decide +kernel
 def tile52 : Pi := Pi.tile localPi tileData52 64 tileOK52
 
 def tileData53 : Nat := 0x1a27035f01a26035f01a25035f01a24035f01a22035e01a21035e01a20035d01a1e035d01a17035d01a16035c01a10035b01a0f035b01a0e035b01a0d035b01a0a035b01a04035a01a02035901a010359019fc0358019fb0358019fa0358019f90358019f50358019ef0358019ec0357019eb0357019ea0357019e70357019e30357019dc0357019db0357019da0356019d20356019d10356019ce0355019cd0355019cb0355019ca0355019c60354019c50354019c00354019bf0354019be0354019bd0354019bb0354019b60354019b40353019b00352019af0352019ae0352019ad0352019ab0352019aa0351019a90351019a80350019a70350019a60350019a40350019a30350019a2034f0199e034f0199c034f0199a034f01998034e
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK53 : tileValid localPi tileData53 64 = true := by decide +kernel
 def tile53 : Pi := Pi.tile localPi tileData53 64 tileOK53
 
 def tileData54 : Nat := 0x1ab0036f01aaf036f01aac036e01aaa036d01aa9036d01aa8036d01aa7036d01aa6036c01aa1036c01aa0036c01a9f036c01a9e036c01a9d036c01a9b036c01a99036c01a98036c01a97036c01a94036c01a92036b01a91036b01a90036b01a8f036b01a8a036b01a89036b01a88036a01a86036901a85036901a7f036901a7c036801a7a036701a78036701a76036701a75036701a6d036701a6b036701a6a036601a68036501a66036501a65036501a63036501a61036501a5f036501a5e036501a5d036501a5b036501a56036501a52036501a50036401a4e036401a4c036301a4b036301a43036301a42036301a40036301a3f036301a3e036201a3d036201a35036201a34036101a32036101a30036101a2e036001a2c035f01a28035f
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK54 : tileValid localPi tileData54 64 = true := by decide +kernel
 def tile54 : Pi := Pi.tile localPi tileData54 64 tileOK54
 
 def tileData55 : Nat := 0x1b40038001b3a037f01b39037f01b37037f01b36037e01b32037e01b30037d01b2e037c01b2d037c01b2c037c01b2a037c01b28037c01b26037c01b25037c01b24037b01b22037a01b1f037a01b1e037a01b1d037a01b17037a01b16037a01b15037a01b13037a01b11037a01b0a037a01b09037a01b04037901afe037801afc037801afa037701af6037701af5037701af3037701af2037601af1037601aed037601aeb037601aea037601ae6037601ae2037501adb037501ada037501ad8037501ad7037501ad6037401ad4037301ad3037301ad2037301acf037301ace037201acd037201aca037201ac9037201ac8037101ac7037101ac6037101ac4037101ac0037101ab9037101ab8037001ab6037001ab5037001ab4037001ab30370
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK55 : tileValid localPi tileData55 64 = true := by decide +kernel
 def tile55 : Pi := Pi.tile localPi tileData55 64 tileOK55
 
 def tileData56 : Nat := 0x1bd8039101bd6039001bd4039001bd3039001bd0038f01bcc038f01bca038f01bc4038e01bc3038e01bc2038e01bc1038e01bbe038d01bbb038d01bb6038d01bb5038d01bb4038d01bb2038d01baf038d01bae038d01ba9038d01ba8038d01ba7038d01ba6038c01b9f038c01b9e038c01b9c038b01b99038b01b98038b01b94038b01b93038b01b91038b01b90038a01b8d038a01b86038a01b82038901b7e038801b7c038801b7b038801b76038801b75038801b73038801b72038701b6f038701b6c038701b6b038701b6a038601b67038601b65038601b64038501b60038501b5f038501b5d038501b58038401b55038401b54038301b50038301b4e038201b4d038201b4a038201b48038201b46038101b45038101b44038101b430381
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK56 : tileValid localPi tileData56 64 = true := by decide +kernel
 def tile56 : Pi := Pi.tile localPi tileData56 64 tileOK56
 
 def tileData57 : Nat := 0x1c7903a101c7703a101c7603a101c7203a001c6c03a001c6b03a001c6903a001c6703a001c6303a001c6003a001c5f03a001c5d03a001c5c03a001c5a03a001c5703a001c54039f01c53039f01c4f039f01c4e039e01c4c039e01c4a039d01c49039d01c48039d01c44039c01c42039c01c41039c01c40039c01c3d039c01c3c039b01c3a039b01c33039b01c32039a01c31039a01c30039a01c2f039a01c2e039a01c2c039901c2a039801c26039701c25039701c24039701c1f039701c19039701c18039601c16039601c13039601c12039501c0f039501c0e039501c0c039501c08039401c07039401c04039401c02039401c01039401bf9039401bf8039401bf6039301bee039201bed039201beb039201be3039201be2039201bde0392
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK57 : tileValid localPi tileData57 64 = true := by decide +kernel
 def tile57 : Pi := Pi.tile localPi tileData57 64 tileOK57
 
 def tileData58 : Nat := 0x1d0703ad01d0503ad01d0103ad01cfd03ad01cfc03ad01cfb03ad01cfa03ad01cf803ac01cf703ac01cf203ab01cf103ab01cef03ab01cec03ab01ce803ab01ce303ab01ce003aa01cdc03aa01cdb03aa01cda03aa01cd703aa01cd503aa01cd403aa01cd203aa01cd103aa01ccd03aa01ccb03aa01cc803a901cc603a901cc403a901cc203a901cc103a901cc003a901cbd03a901cbc03a901cb803a901cb603a801cb403a701cb303a701cb203a701cb103a701cb003a701cae03a701caa03a701ca803a701ca503a701ca403a601ca203a501c9d03a501c9903a501c9803a401c9503a401c9303a401c9103a401c8d03a401c8c03a301c8a03a201c8803a201c8603a201c8503a201c8103a201c8003a101c7f03a101c7d03a101c7a03a1
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK58 : tileValid localPi tileData58 64 = true := by decide +kernel
 def tile58 : Pi := Pi.tile localPi tileData58 64 tileOK58
 
 def tileData59 : Nat := 0x1da003c301d9f03c301d9e03c201d9c03c201d9803c101d9403c001d9303c001d9003c001d8e03c001d8b03c001d8a03c001d8803bf01d8603be01d8403be01d8203be01d8103be01d7c03bd01d7a03bc01d7703bc01d7403bb01d7203bb01d7103bb01d7003ba01d6f03ba01d6b03ba01d6a03ba01d6903ba01d6803b901d6303b901d6203b801d5f03b801d5c03b701d5903b701d5703b701d5603b701d5503b701d5203b601d5103b601d4d03b601d4a03b501d4803b501d4503b501d4303b501d4103b501d4003b401d3e03b301d3b03b301d3a03b301d3803b201d3403b101d3003b101d2e03b101d2d03b101d2703b101d2503b101d2403b101d2203b001d2103b001d2003af01d1a03ae01d1503ae01d0b03ae01d0a03ae01d0803ad
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK59 : tileValid localPi tileData59 64 = true := by decide +kernel
 def tile59 : Pi := Pi.tile localPi tileData59 64 tileOK59
 
 def tileData60 : Nat := 0x1e3c03d501e3803d501e3603d501e3403d501e3203d501e2f03d501e2e03d401e2d03d401e2a03d301e2403d201e2303d201e1c03d201e1903d201e1603d101e1503d101e1403d101e1203d001e1103d001e0d03d001e0b03d001e0a03cf01e0703cf01e0603ce01e0403ce01e0303ce01e0203ce01e0003cd01dfd03cd01df803cc01df703cc01df403cb01df203cb01df103cb01de803cb01de603cb01de403cb01de303cb01de203cb01de103cb01de003ca01ddf03ca01dda03c901dd903c901dd803c901dd703c901dd603c801dd103c801dcb03c801dc403c701dbe03c701dba03c701db903c701db603c601db503c601db403c601db303c601db203c501dad03c501da703c501da603c401da503c401da403c301da203c301da103c3
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK60 : tileValid localPi tileData60 64 = true := by decide +kernel
 def tile60 : Pi := Pi.tile localPi tileData60 64 tileOK60
 
 def tileData61 : Nat := 0x1edc03e501eda03e501ed703e501ecd03e501ecc03e501eca03e401ec603e301ec403e201ec303e201ec103e201ec003e101ebf03e101ebc03e101ebb03e101eba03e001eb703e001eb603e001eb103e001eac03df01ea903df01ea003de01e9e03de01e9d03de01e9a03de01e9903de01e9603de01e9503de01e9403dd01e9303dd01e9103dd01e8e03dc01e8b03dc01e8903dc01e8803db01e8503db01e8403db01e8303db01e8103db01e8003db01e7d03db01e7b03db01e7903db01e7803db01e7503db01e7403db01e7303db01e7103db01e7003da01e6e03da01e6c03d901e6b03d901e6303d901e6103d901e5e03d901e5d03d901e5a03d901e5803d901e5403d901e4e03d801e4c03d701e4803d601e4403d601e4203d601e3f03d6
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK61 : tileValid localPi tileData61 64 = true := by decide +kernel
 def tile61 : Pi := Pi.tile localPi tileData61 64 tileOK61
 
 def tileData62 : Nat := 0x1f7e03f501f7c03f501f7a03f401f7903f401f7703f401f7603f401f7403f301f7203f301f7003f301f6d03f301f6803f301f6703f301f6603f201f6303f201f6203f201f5f03f201f5903f201f5603f201f5003f101f4e03f101f4b03f101f4a03f001f4803ef01f4603ef01f4403ef01f4003ef01f3e03ef01f3b03ef01f3803ee01f3303ee01f2f03ee01f2403ee01f2203ee01f2003ee01f1e03ee01f1c03ee01f1a03ed01f1903ed01f1603ed01f1503ed01f1303ed01f0f03ed01f0e03ec01f0d03ec01f0c03eb01f0903eb01f0703eb01f0303eb01f0203eb01f0003ea01efc03e901ef603e801ef303e801ef203e801ef103e801ef003e801eef03e801eee03e701eec03e701eea03e701ee903e701ee503e701ee203e601edf03e6
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK62 : tileValid localPi tileData62 64 = true := by decide +kernel
 def tile62 : Pi := Pi.tile localPi tileData62 64 tileOK62
 
 def tileData63 : Nat := 0x2030040a0202e040a0202d040a0202c04090202804080202604070201e04070201d04070201c04060201a04050201804050201404050201304050201004040200f04040200e040402009040402003040401ffe040301ffd040301ff8040301ff5040301ff4040301ff2040201fee040201fea040101fe6040001fe5040001fe4040001fe2040001fe003ff01fdf03ff01fd203fe01fd103fe01fcd03fe01fc703fe01fc603fe01fc403fe01fbe03fe01fba03fd01fb703fd01fb403fc01fb303fc01faf03fc01fae03fb01fac03fb01fa603fb01fa403fa01fa303fa01f9d03fa01f9c03f901f9a03f901f9903f901f9803f801f9603f701f9503f701f9203f701f9003f601f8d03f601f8a03f601f8703f601f8603f601f8403f501f8103f5
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK63 : tileValid localPi tileData63 64 = true := by decide +kernel
 def tile63 : Pi := Pi.tile localPi tileData63 64 tileOK63
 
 def tileData64 : Nat := 0x20fa041f020f8041f020ee041e020ec041d020e6041c020e5041c020e2041b020dc041b020d6041b020d3041b020d1041b020ce041b020cd041b020cc041b020c9041b020c4041a020c20419020bf0419020bb0419020b80418020b00417020af0417020aa0416020a80416020a70416020a10416020a004150209e04150209d04150209b04150209804150209504150208804140208204140208104140207d04140207c04130207a04130207804130207704130207604120207104120206e041202068041102064041002063041002062040f0205f040f0205e040e0205c040e02058040e02053040e02052040e02050040d0204e040d0204d040d0204c040c0204a040c02049040c02046040b02044040b0203e040b02032040a02031040a
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK64 : tileValid localPi tileData64 64 = true := by decide +kernel
 def tile64 : Pi := Pi.tile localPi tileData64 64 tileOK64
 
 def tileData65 : Nat := 0x21b20431021b10431021b00431021ae0430021a80430021a70430021a50430021a40430021a10430021a0042f0219e042f02199042f02196042e02194042d02192042d02190042d02188042d02184042c02180042c0217e042c0217d042c0217c042b02176042b02172042a02170042a0216d042a0216b042a02169042a02168042a02165042a02163042a02160042a0215f042a0215e04290215b04290215a04280215804270215504270215104270214e04260214b04260214804250214004240213e04240213b04240213904240213404230213304230212b04230212a04230212604230212304230212204230212104230211904230211704230211204220210c04210210b0421021050421021010421020ff0421020fe0420020fb0420
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK65 : tileValid localPi tileData65 64 = true := by decide +kernel
 def tile65 : Pi := Pi.tile localPi tileData65 64 tileOK65
 
 def tileData66 : Nat := 0x226c04490226704490226604480226204470226004470225f04470225204470225104470224f04470224e04460224c04460224a04450224704450224304450224204450224104450223c04450223804440223004430222e04430222d04430222c04430222a04420222804420222704420222504420222404410222104410222004400221d04400221b04400221a043f02218043f0220e043e0220c043e02208043d02205043d02202043c02200043c021fe043c021fa043b021f9043b021f5043b021f4043a021f00439021e90439021e80438021e70438021e60438021e40437021e20437021dc0436021d80436021d60435021d40435021d30435021d20435021ce0435021cc0435021c90435021c60434021c00433021ba0433021b40432
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK66 : tileValid localPi tileData66 64 = true := by decide +kernel
 def tile66 : Pi := Pi.tile localPi tileData66 64 tileOK66
 
 def tileData67 : Nat := 0x232f045f0232e045e02329045e02328045d02326045c02323045c02321045c0231f045c0231e045c02318045c02317045c02310045c0230a045b02308045a02306045a023020459022fb0459022f80459022f60458022f40458022f20458022f10458022ef0458022ec0457022e60457022e40456022e00455022da0454022d50454022d40454022ce0454022cd0454022c40454022bf0454022bc0453022b60452022ad0452022ac0452022a90452022a70452022a60452022a30452022a204510229e04500229d04500229c044f0229b044f0229a044f02293044f02290044e0228d044e0228b044e0228a044e02286044d02284044c0227f044c0227e044b0227a044b02279044b02276044b02274044a02273044a0227204490226e0449
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK67 : tileValid localPi tileData67 64 = true := by decide +kernel
 def tile67 : Pi := Pi.tile localPi tileData67 64 tileOK67
 
 def tileData68 : Nat := 0x24020476024010476024000476023fb0476023f80475023f40475023f20474023ef0474023ee0473023ed0473023e70473023e30473023e20472023dc0471023d60471023d40470023d30470023ca0470023c8046f023c7046f023c5046f023c4046e023be046d023bd046d023ba046d023b8046d023b6046d023b1046d023b0046c023ac046b023ab046b023a7046b023a6046a023a1046a02395046a0239404690239104690238f04690238e04680238d04680238504680238204670237b04670237a04670237404670236a04660236904660236204650236104650235f04650235804640235504640235204630235104630235004620234c046202344046102342046102341046102338046102334046002333046002332045f02330045f
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK68 : tileValid localPi tileData68 64 = true := by decide +kernel
 def tile68 : Pi := Pi.tile localPi tileData68 64 tileOK68
 
 def tileData69 : Nat := 0x24c1048b024bf048b024ba048a024b5048a024b40489024b30489024b10489024ae0488024ad0488024ac0488024ab0488024a30488024a20488024a004870249a04860249904860249804860249704860248d04860248b04860248904860248404850247e04840247c04830247904830247804820247704820247004820246e04820246a04810246604800246504800245f04800245e047f0245a047f02456047f02452047f0244f047f0244d047f0244c047e02444047e02443047e02442047d02440047c0243c047b0243b047b02439047b02437047b02430047b02429047b02428047a02425047a02421047a02420047a0241b047a0241a047a0241804790241704790241604780241404780241004780240a0477024060477024040476
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK69 : tileValid localPi tileData69 64 = true := by decide +kernel
 def tile69 : Pi := Pi.tile localPi tileData69 64 tileOK69
 
 def tileData70 : Nat := 0x259904a40259604a30259204a20258c04a10258a04a10258204a10258004a00257e04a00257b04a002572049f02571049f02570049f02568049f02563049f0255c049f0255b049f0255a049f02558049f02556049f02554049f02552049f0254e049e0254a049d02547049d02546049d02542049c02540049c0253c049b0253a049b02538049b02536049b02530049a0252e049a0252c049a0252a049a0252604990251f0499025180498025170498025120497025070497025060496025040496025010496025000495024fe0495024fd0495024fb0495024fa0494024f60493024f40492024f20492024e80492024df0492024de0491024dd0491024dc0490024d8048f024d6048e024d2048e024cc048d024ca048c024c4048b024c3048b
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK70 : tileValid localPi tileData70 64 = true := by decide +kernel
 def tile70 : Pi := Pi.tile localPi tileData70 64 tileOK70
 
 def tileData71 : Nat := 0x266a04bd0266804bc0266704bc0266404bb0265d04bb0265804ba0265204b90265004b90264a04b80264804b80264604b80264404b80263e04b70263c04b70263b04b70263a04b60263604b60263404b50263304b50262f04b50262804b40262604b30261804b30261604b30261404b20261204b20261004b20260e04b10260a04b00260704b00260504b00260404af0260204af025fd04af025fb04af025f904af025f804ae025f604ad025f304ad025ec04ad025e404ad025e004ac025d804ab025d404ab025d004ab025cf04ab025ce04aa025cd04aa025cc04a9025c704a9025c104a9025bf04a9025bc04a8025bb04a8025ba04a8025b004a7025ac04a7025aa04a6025a904a6025a504a6025a104a60259e04a50259c04a40259b04a4
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK71 : tileValid localPi tileData71 64 = true := by decide +kernel
 def tile71 : Pi := Pi.tile localPi tileData71 64 tileOK71
 
 def tileData72 : Nat := 0x276604d50275e04d40275d04d40275904d40275404d30275204d20275004d20274c04d10274b04d10274a04d10274604d10273f04d10273b04d10273604d00273404cf0272c04cf0272404cf0271e04cf0271d04cf0271b04cf0271804ce0271604cd0271104cd0270d04cd026fb04cd026f804cd026f504cd026f404cc026ee04cb026ea04cb026e004cb026dd04cb026dc04ca026d404c9026d004c9026ce04c9026ca04c8026c904c8026c804c7026c204c6026c104c6026be04c6026b204c5026ac04c4026ab04c4026a904c40269e04c30269c04c30269a04c20269904c20268e04c10268b04c10268804c10268704c10268604c10268304c10268204c00268004bf0267e04bf0267a04be0267804be0267304be0267004be0266e04bd
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK72 : tileValid localPi tileData72 64 = true := by decide +kernel
 def tile72 : Pi := Pi.tile localPi tileData72 64 tileOK72
 
 def tileData73 : Nat := 0x284d04f10284a04f10284804f00284104f00284004f00283e04ef0283c04ee0283b04ee0283004ed0282e04ed0282d04ed0282804ed0282304ed0282004ec0281e04eb0281a04ea0281604ea0281504ea0281204e90280c04e80280904e80280804e80280604e70280204e6027fb04e6027f904e6027ee04e5027ea04e5027e304e5027e204e4027df04e4027da04e4027d804e4027d204e4027d004e3027c904e3027c404e2027c304e2027c004e1027b804e0027b204df027b004df027ae04de027a804de027a604dd027a404dd0279c04dc0279a04db0279604db0279404da0279304da0279004da0278d04da0278904da0278204da0278104da0278004da0277e04d90277904d90277604d80277304d80277204d70276c04d60276a04d5
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK73 : tileValid localPi tileData73 64 = true := by decide +kernel
 def tile73 : Pi := Pi.tile localPi tileData73 64 tileOK73
 
 def tileData74 : Nat := 0x295c050a02954050a02952050a02950050a0294c050a0294b050a0294a050a0294605090294005090293e05080293205080292d05080292205070292005060291405060291005050290e0505029040504029020503029010503028f60502028f50502028f30502028f00502028ec0501028ea0501028e50501028e20501028de0500028db0500028da04ff028d804fe028d404fd028d104fd028c204fd028c004fc028bc04fb028ba04fa028b004fa028a904fa028a204fa0289e04f90289b04f90289a04f90289604f80289004f80288504f80288304f80288004f70287d04f70287404f60287104f60286b04f60286904f60286604f50286404f50286004f40285f04f40285c04f30285a04f20285904f20285404f20285204f20285004f1
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK74 : tileValid localPi tileData74 64 = true := by decide +kernel
 def tile74 : Pi := Pi.tile localPi tileData74 64 tileOK74
 
 def tileData75 : Nat := 0x2a52052402a4e052302a49052302a41052302a3f052302a3e052302a3a052302a2f052302a2e052202a24052102a20052102a1c052002a1b052002a12051f02a0a051f02a02051f02a00051e029fc051e029f3051e029f2051d029ef051d029ee051d029ec051c029e8051b029e6051b029e4051b029e3051b029e2051a029da051a029d60519029d50519029d40518029d10518029cf0518029ce0518029c30518029c20517029be0516029bc0516029b70516029b40516029aa0515029a80515029a60514029a005130299f05130299b05130299a05120299905120299405120299205120298e05110298b051102986051002982050f0297d050f02979050f02978050f02974050e02971050e0296e050d02968050c02967050c02964050b
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK75 : tileValid localPi tileData75 64 = true := by decide +kernel
 def tile75 : Pi := Pi.tile localPi tileData75 64 tileOK75
 
 def tileData76 : Nat := 0x2b6d054302b6c054202b6a054202b68054102b54054002b4e053f02b4a053e02b45053e02b41053e02b3e053d02b3c053c02b3b053c02b3a053c02b32053b02b30053a02b2b053a02b2a053a02b26053902b21053902b1b053902b12053802b10053802b05053802afd053802afc053802afa053702af8053702af5053702af4053702af0053602aea053502ae2053402adc053302adb053302ad8053302ad6053302acc053202ac8053202ac6053202ac4053102ac3053102aba053002ab8052f02aaa052f02a9c052e02a96052d02a92052d02a8a052c02a88052b02a87052b02a82052a02a7f052a02a7e052a02a74052a02a72052902a6d052902a6c052802a6a052702a64052602a5e052502a5d052502a59052502a58052502a540524
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK76 : tileValid localPi tileData76 64 = true := by decide +kernel
 def tile76 : Pi := Pi.tile localPi tileData76 64 tileOK76
 
 def tileData77 : Nat := 0x2c5d055c02c58055b02c56055a02c54055a02c4a055a02c40055902c38055802c34055702c2e055602c2a055602c23055602c22055502c20055502c1e055502c1c055502c1b055502c1a055502c19055502c16055402c11055402c0e055302c0b055302c09055302c08055202c01055202bfc055102bf8055002bf7055002bf2054f02bea054e02be6054d02bdf054d02bdd054d02bdc054d02bd5054d02bcf054d02bcd054d02bcc054c02bc3054c02bbf054c02bbc054b02bb9054b02bac054b02ba8054a02ba6054a02ba4054902ba2054802b9f054802b9c054802b98054702b96054602b95054602b90054602b8c054502b89054502b87054502b84054502b7c054502b7a054402b77054402b75054402b70054402b6f054402b6e0543
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK77 : tileValid localPi tileData77 64 = true := by decide +kernel
 def tile77 : Pi := Pi.tile localPi tileData77 64 tileOK77
 
 def tileData78 : Nat := 0x2d79057702d73057702d70057602d65057602d64057502d60057402d5a057402d4f057402d4e057402d4c057302d48057202d44057202d42057102d3a057002d35057002d2d057002d26057002d24057002d1e056f02d1c056e02d13056e02d09056e02d08056e02d06056d02cfe056c02cfb056c02cee056b02ce8056a02ce6056a02ce4056a02ce2056902ce0056802cdc056802cda056702cd9056702cd8056702cce056602cca056502cc1056502cb6056402cb2056302cac056202ca7056202ca3056202ca2056202ca1056202c9e056102c9b056102c98056102c96056102c93056102c92056002c90056002c8f056002c8c056002c86055f02c85055f02c80055e02c76055d02c74055d02c73055d02c6e055d02c6c055d02c68055c
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK78 : tileValid localPi tileData78 64 = true := by decide +kernel
 def tile78 : Pi := Pi.tile localPi tileData78 64 tileOK78
 
 def tileData79 : Nat := 0x2e84059202e7e059102e7c059102e78059002e76059002e75059002e71059002e6e058f02e6a058f02e67058f02e64058f02e62058f02e61058f02e5e058f02e5c058f02e5a058e02e56058d02e41058d02e40058d02e3e058c02e38058b02e36058a02e32058902e2c058802e24058702e1e058602e1b058602e18058502e17058502e16058502e15058502e0c058402e09058402e06058302e02058202e01058202e00058102df5058102df0058102dde058002ddc058002dd2057f02dcf057f02dc6057e02dc4057d02dc1057d02dbf057d02dba057d02db7057d02db4057c02db2057b02db1057b02dae057b02da8057a02da2057a02da0057902d9d057902d9c057802d96057802d92057802d8a057802d88057702d81057702d7c0577
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK79 : tileValid localPi tileData79 64 = true := by decide +kernel
 def tile79 : Pi := Pi.tile localPi tileData79 64 tileOK79
 
 def tileData80 : Nat := 0x2fce05b502fc805b502fc405b502fc305b502fc205b402fb205b302faa05b202fa605b202fa505b202fa405b102f8a05b102f8205b002f8105b002f8005af02f7c05ae02f7405ad02f7305ad02f7205ad02f7005ad02f6e05ac02f6d05ac02f6705ac02f6405ac02f5d05ac02f5605ab02f5005aa02f4c05a902f4a05a802f4705a802f4605a802f4405a702f4005a602f3a05a602f2c05a602f2805a502f2605a402f1e05a402f1a05a402f1005a302f0d05a302f0a05a202f0805a102f0405a002f0205a002efa05a002ef905a002eed05a002eea059f02ee6059e02ed8059e02ed2059d02ecc059c02ec2059b02ec0059a02ebb059a02eb6059902eb0059802ea9059802ea4059702ea3059702ea2059602e9c059502e96059402e920593
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK80 : tileValid localPi tileData80 64 = true := by decide +kernel
 def tile80 : Pi := Pi.tile localPi tileData80 64 tileOK80
 
 def tileData81 : Nat := 0x30de05d5030da05d5030d605d4030d405d4030d005d3030ca05d2030c805d2030c605d1030c405d1030c005d1030bf05d1030be05d0030b805cf030ab05cf030a805ce030a405ce030a205cd0309605cd0309405cc0309005cb0308405ca0308205ca0307d05ca0307c05c90307805c80307105c80307005c70306705c70306605c60305b05c60305a05c50305805c40305405c30305305c30305205c30304605c30303f05c30303a05c20303605c10303205c10302b05c10302805c00302205bf0301805bf0301405bf0300d05bf0300c05be0300a05be0300805be0300005bd02fff05bd02ff805bc02ff605bc02ff405bb02ff305bb02ff005bb02fec05ba02feb05ba02fe605b902fdc05b802fda05b702fd605b702fd005b602fcf05b6
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK81 : tileValid localPi tileData81 64 = true := by decide +kernel
 def tile81 : Pi := Pi.tile localPi tileData81 64 tileOK81
 
 def tileData82 : Nat := 0x321c05f90321a05f90321605f80321405f70320d05f70320805f6031fe05f5031f605f4031ec05f3031e405f3031dd05f3031db05f3031da05f2031d405f1031c605f0031c205ef031c105ef031bd05ef031b905ef031b405ef031b005ee031a805ed0319e05ec0319d05ec0319805eb0319005ea0318805ea0317e05e90317905e90317705e90317305e90317205e80316c05e70316605e60316505e60316005e50315c05e40315205e40315005e40314a05e30314405e20314205e10313905e10313805e00313405e00313005e00312c05df0312b05df0312605de0312405de0312005dd0311f05dd0311805dc0310b05dc0310a05dc0310805db0310205da030ff05da030fc05d9030fa05d8030f305d8030ef05d8030ee05d7030e405d6
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK82 : tileValid localPi tileData82 64 = true := by decide +kernel
 def tile82 : Pi := Pi.tile localPi tileData82 64 tileOK82
 
 def tileData83 : Nat := 0x335a061a0334606190334106190334006180333406170332e06160332d06160332a06150332406140331b06140331a06140330f0614033060613033010613032f80612032f20611032ec0610032eb0610032e8060f032e6060f032e3060f032d3060f032d0060e032ce060d032cc060d032ca060c032c8060b032bf060b032b6060a032b20609032ac0608032a80608032a60607032a006070329e06060329806050329106050328f06050328c06040327f06040327c06040327a06030327606020327406010327206010327106010326e06000326d06000326a05ff0326205fe0325e05fe0325c05fd0325805fc0325505fc0325405fc0325005fc0323a05fc0323505fc0323405fb0323305fb0323205fb0322905fb0322805fa0322605fa
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK83 : tileValid localPi tileData83 64 = true := by decide +kernel
 def tile83 : Pi := Pi.tile localPi tileData83 64 tileOK83
 
 def tileData84 : Nat := 0x349c063c03499063c03496063b03490063a0348a06390348406390348206390348006380347706380347506380347006380346c06370346b06370346806360346706360346206350345906350345606340345406330344406320343606310341a063003419063003418062f03412062e0340e062d0340b062d03408062d03400062c033fc062b033f0062a033ef062a033ea0629033e50629033e10629033e00629033db0629033d20628033cd0628033cb0628033ca0627033c00626033bc0626033b90626033b80625033b20625033ae0625033ac0624033a20623033a006220339f06220339706220338806220338306220338206210338006210337f06210337e062003378061f03372061e0336a061d03366061c0335e061b0335c061b
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK84 : tileValid localPi tileData84 64 = true := by decide +kernel
 def tile84 : Pi := Pi.tile localPi tileData84 64 tileOK84
 
 def tileData85 : Nat := 0x35ed0660035ea0660035e6065f035dc065e035d8065e035d4065d035c4065d035c2065c035be065b035bd065b035bc065a035b60659035ad0659035ab0659035aa0659035a30659035a10659035a006580359b06580359a06570359806560358e06550358c06540358906540358806540358106540358006530357c06520357a065103576065003571065003570064f0356e064e03564064d03561064d0355d064d03550064c03540064b0353a064a0353206490353006490352c06480352806480351c0647035160646035100646035080645035070645035020645035000645034fe0644034f80644034f40644034f00643034e00642034d30642034d20641034d10641034c80640034ba063f034b8063f034b0063f034ae063e034a4063d
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK85 : tileValid localPi tileData85 64 = true := by decide +kernel
 def tile85 : Pi := Pi.tile localPi tileData85 64 tileOK85
 
 def tileData86 : Nat := 0x377406850376b06850376006840375c06830375406830375106830374e06820374806810374406800373e067f0371a067e03706067d03702067c03700067b036f6067a036f4067a036f3067a036ef067a036ec067a036e80679036e20678036db0678036d30678036d20678036d00677036cc0676036c30676036ba0675036b80674036b50674036ae0673036ac0672036a606720369e06720368e06710368a06700368806700367906700366e06700366c066f0366a066e03664066e03660066d0365b066d03658066c03652066b0364e066a0364c06690363a06680363606670363406660363006650362f06650362806650362206640362106640361f06640361006630360b0663036060662036040661035ff0661035fd0661035ee0660
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK86 : tileValid localPi tileData86 64 = true := by decide +kernel
 def tile86 : Pi := Pi.tile localPi tileData86 64 tileOK86
 
 def tileData87 : Nat := 0x390006ad038fe06ac038f806ac038f406ac038e206ab038e006aa038dc06a9038d606a8038d506a8038d406a7038ce06a6038c806a5038c406a4038bf06a4038b606a3038a606a20389806a10388e06a00388506a00387f06a00387c069f03878069f03870069e0386e069d0386a069d03864069c03860069c0385e069b03856069a0385206990384a06980384606970384306970384006960383406950383206940383106940382a06940382606940382406940382006930380f06930380a0692038040691037fd0691037f60690037f2068f037f0068e037ef068e037e7068e037de068d037d5068d037d4068c037c8068b037c7068b037c2068b037ad068b037aa068a037a80689037a206880378c06870378906870377e0686037770686
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK87 : tileValid localPi tileData87 64 = true := by decide +kernel
 def tile87 : Pi := Pi.tile localPi tileData87 64 tileOK87
 
 def tileData88 : Nat := 0x3a5a06d403a5006d303a4a06d203a4006d203a3906d203a3806d203a3106d203a3006d103a2d06d103a2a06d003a2606cf03a1e06ce03a1406cd03a1206cc03a1106cc03a0606cc03a0306cc03a0206cb039fa06ca039f406ca039f306ca039ee06c9039ea06c8039e406c7039e006c7039dc06c6039d606c6039cc06c5039ca06c5039be06c4039bc06c4039ba06c3039b206c2039ae06c1039a606c0039a006bf0399f06bf0399a06be0399806be0399406bd0399006bc0398a06bb0398206ba0397e06ba0397c06b90397806b80397706b80396a06b70396806b70396206b70395a06b60394c06b50394806b50394706b50394006b40393e06b40393c06b30393706b30392e06b20392806b10392406b00392206af0391c06ae0391a06ae
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK88 : tileValid localPi tileData88 64 = true := by decide +kernel
 def tile88 : Pi := Pi.tile localPi tileData88 64 tileOK88
 
 def tileData89 : Nat := 0x3bf7070103bf4070003bf1070003bef070003be5070003bd906fe03bd006fc03bcd06fc03bc606fb03bbf06fa03bb906fa03bb306f803bad06f803bac06f703ba106f503b9706f303b9306f303b9106f303b8806f203b8006f103b7a06f003b7006ef03b6f06ef03b6806ef03b5e06ee03b5806ed03b5606ed03b5206ec03b4406eb03b3806ea03b2e06ea03b2d06ea03b2c06e903b2206e803b2006e703b1a06e603b1006e503b0206e403aff06e403afd06e403afc06e303af206e203aea06e103ae406e003ae006df03ad406de03acc06dd03acb06dd03ac006dd03abb06dd03ab606dc03ab506dc03aa806db03aa406da03a9e06da03a9906da03a9706da03a8606d903a7806d803a6c06d703a6606d603a6406d603a6206d503a5e06d5
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK89 : tileValid localPi tileData89 64 = true := by decide +kernel
 def tile89 : Pi := Pi.tile localPi tileData89 64 tileOK89
 
 def tileData90 : Nat := 0x3d6c072703d6a072703d67072703d65072703d61072703d54072703d52072703d41072603d3f072603d38072503d34072403d32072303d2e072303d21072203d19071f03d11071e03d0a071d03d08071d03d06071d03d02071c03cfb071c03cf3071b03cef071a03ce8071a03ce4071a03ccd071703cca071703cc7071703cc1071603cc0071603cbd071503cbb071503cb4071403cb0071403caa071403ca1071303c9d071303c98071303c8f071203c8c071203c80071003c75071003c70070f03c6c070f03c6b070f03c5d070d03c52070b03c51070b03c4c070a03c47070a03c3f070903c33070803c32070803c2e070803c2d070803c28070703c23070703c22070703c20070703c1e070603c16070503c10070403c04070303c010703
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK90 : tileValid localPi tileData90 64 = true := by decide +kernel
 def tile90 : Pi := Pi.tile localPi tileData90 64 tileOK90
 
 def tileData91 : Nat := 0x3ef6075403eed075303eeb075303ee9075303ee2075203ee0075103ed9075003ed7075003ece074f03ecc074f03ec8074e03ebf074c03eb9074a03eae074903eab074903eaa074903ea0074803e99074803e90074803e8c074803e89074803e87074803e7e074603e72074503e6f074503e6e074503e6b074503e64074403e5d074303e5b074303e55074203e50074203e4e074203e49074203e2f074003e2d073f03e0f073b03e0e073a03e08073903e06073903e02073803dff073803dfb073803dec073703de8073703de2073703ddb073703dcf073703dcc073603dc6073503dba073303dac073103dab073103da7073003da1073003d98072f03d92072e03d8d072d03d8b072d03d87072d03d81072c03d7a072b03d72072803d6d0727
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK91 : tileValid localPi tileData91 64 = true := by decide +kernel
 def tile91 : Pi := Pi.tile localPi tileData91 64 tileOK91
 
 def tileData92 : Nat := 0x40c2077f040b7077e040b2077d040b1077d040ad077c040aa077c040a9077c040a8077b04093077a04091077a0408c07790408a07790407c07780407007780406e077804069077704056077404052077404050077404040077204028076f04021076e0401c076d04018076c04015076c04010076c0400f076c04005076c04003076c04000076c03fef076a03fe9076903fe0076803fde076803fce076603fc9076503fc6076503fc5076503fbd076403fb4076403fb2076403fae076403fab076303f9d076303f89076103f7b076003f75075f03f70075f03f65075e03f60075d03f5c075c03f59075c03f55075b03f45075b03f3f075a03f3e075a03f39075803f25075703f11075703f10075703f0f075703f01075503efb075403efa0754
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK92 : tileValid localPi tileData92 64 = true := by decide +kernel
 def tile92 : Pi := Pi.tile localPi tileData92 64 tileOK92
 
 def tileData93 : Nat := 0x425207a40424e07a40424b07a40424607a40424407a40423f07a30423307a30423207a30423007a30422d07a20422307a10422107a00421e079f04217079e04214079e04209079e04200079c041fc079c041f9079c041f5079b041f2079a041ed0799041e90799041e70799041da0798041d70798041d20798041cd0798041c10797041b70795041b50794041b20794041a80793041a507930419d07930419a07930419807930418e07920418107920417807910416b079004167078f04163078e04160078e0415b078e04152078d04146078d04143078d0413e078c04137078b0412e07890412b07890412707890412207890411f0788041110787041030784040fe0784040fb0784040f70783040e50781040d3077f040d1077f040c5077f
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK93 : tileValid localPi tileData93 64 = true := by decide +kernel
 def tile93 : Pi := Pi.tile localPi tileData93 64 tileOK93
 
 def tileData94 : Nat := 0x443d07d80442d07d70442a07d70442807d60441507d40441007d40440e07d40440807d20440607d2043fc07d2043e107cd043db07cc043d607cc043cf07cc043c807cb043be07ca043ba07c9043b807c9043a807c6043a007c50439b07c50438207c20437f07c20437507c20437007c20436d07c20436507c10435e07c10435307c00434707bf0433e07bf0433b07bf0433707be0433507bd0433207bc0433107bc0432507bb0432207ba0431907b90431707b90430b07b80430707b8042f707b7042f307b7042e307b6042e107b5042db07b4042d407b4042c307b1042bd07b1042bb07b1042a707b0042a007b00429707af0429607ae0428e07ad0428907ad0427e07aa0427a07a90427107a80426107a80425807a60425607a60425507a6
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK94 : tileValid localPi tileData94 64 = true := by decide +kernel
 def tile94 : Pi := Pi.tile localPi tileData94 64 tileOK94
 
 def tileData95 : Nat := 0x4647081004641080e0463f080e0463c080d04636080c04631080b04628080b0461d08090461708090460d0808046090808046040807045f90805045f10803045e90802045e30802045df0801045ca0800045c80800045c207ff045bf07ff0459f07fb0459907fb0459507fb0459307fb0459107fb0458907fa0457607f70455507f60454d07f40454607f30454507f30453f07f20453707f20452707f00451f07f00451d07f00450507ee0450407ed044ff07ed044f407eb044ef07eb044e707eb044e407eb044e307eb044dc07eb044d607e9044d407e9044ce07e9044be07e7044b007e6044a607e4044a407e3044a307e30449707e20448f07e20448707e10447c07e00447a07e00446f07e00446407de0445007db0444907da0444507da
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK95 : tileValid localPi tileData95 64 = true := by decide +kernel
 def tile95 : Pi := Pi.tile localPi tileData95 64 tileOK95
 
 def tileData96 : Nat := 0x483f08460483108450482508440482108440481c084304813084204808084004807084004803083f04802083f047f3083d047f0083d047ee083d047e7083c047e5083c047cd083a047cb083a047c70839047bf0838047bb0837047b60837047ad0836047a108350479c08350479108340478208310477608300476e082e04761082e0475f082e04754082d04750082c0473e082a0473a082a047340828047300828047210825047200825047180825047140824047100824046fe0822046f00821046e40820046de081f046d6081f046c7081b046c5081a046c2081a046bd081a046ba081a046ae0819046a908190469808170469708170468b08160467208110466e08110466608110466008110465e08110465808100464f08100464d0810
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK96 : tileValid localPi tileData96 64 = true := by decide +kernel
 def tile96 : Pi := Pi.tile localPi tileData96 64 tileOK96
 
 def tileData97 : Nat := 0x4a31086e04a25086e04a23086e04a20086d04a1e086d04a1d086d04a1a086c04a10086c04a0d086b049fe086a049f4086a049f2086a049eb086a049e8086a049e20868049de0866049d60866049d40866049c30865049bc0865049a108630499808630499708630498308620497d086204955085e04950085d0494f085d0494c085d0493a085b04937085b04931085a0492b085a0492a08590491f08590491908580490d0857049050856049030856048fe0855048fb0855048f50854048e00852048d70852048bf0851048b60850048aa0850048a80850048a50850048a408500489b084f0489a084e04892084d04887084d04886084d0487f084d0487d084d0486e084c0486b084b04867084a0485d084a0485a0849048510847048480847
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK97 : tileValid localPi tileData97 64 = true := by decide +kernel
 def tile97 : Pi := Pi.tile localPi tileData97 64 tileOK97
 
 def tileData98 : Nat := 0x4c5308a704c5108a704c4b08a704c4408a604c3b08a604c3108a504c1f08a304c1a08a204c1308a104c0a089f04c00089d04bfe089d04bfc089d04be9089b04bdf089804bdb089604bcf089504bcd089504bcc089504bbc089304bb5089204bb2089004b92088f04b8b088f04b77088e04b61088b04b5b088b04b5a088b04b58088a04b4e088a04b35088704b2f088604b2b088604b29088604b28088604b24088504b09088104b02088004afb088004af9088004af3088004af2088004af1088004aef088004ae8087e04ae1087e04adf087e04ac9087c04ac2087a04ab9087a04aaf087904aa9087904aa3087904a9d087904a99087904a8d087804a85087604a79087404a6a087304a64087304a5b087204a4e087104a4b087104a35086e
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK98 : tileValid localPi tileData98 64 = true := by decide +kernel
 def tile98 : Pi := Pi.tile localPi tileData98 64 tileOK98
 
 def tileData99 : Nat := 0x4eeb08ed04ee108ec04ecf08ea04ec508e904ebd08e804eb708e804ead08e504e9a08e304e9108e204e8e08e104e8d08e104e5d08dc04e5608dc04e5308dc04e5108db04e4f08db04e4408da04e4008da04e3e08da04e1f08d604e1b08d504e1a08d504e1408d304e0708d204e0008d104dea08ce04dd608cc04dd408cc04dc808ca04db408ca04dad08c804da008c804d9a08c704d8f08c604d8b08c504d7c08c304d7008c304d6e08c304d6d08c304d6b08c304d6008c104d5908c104d4f08bf04d4408bf04d2208ba04d0b08b804d0808b804d0508b804d0108b704cf708b604ce308b304cd908b204ccf08b204cc208b104cb808b104cb108b104cae08b104ca408b104c9408b004c7c08ad04c7708ac04c7608ac04c6208aa04c5508a8
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK99 : tileValid localPi tileData99 64 = true := by decide +kernel
 def tile99 : Pi := Pi.tile localPi tileData99 64 tileOK99
 
 def tileData100 : Nat := 0x5184092a0516209280515009280514d09280514c09280513f09260513909260513609260513109250512e092505119092305109091f050f4091d050f2091d050eb091b050bc0918050bb0918050b40917050a50917050a209170509a09150509309150507d09130507209120507109120506409110504e091005038090d0502d090c0502b090c05028090b05026090b0501f090b05017090905008090904ff0090604fec090604fde090604fcf090404fcb090304fc9090304fc8090304fb6090104fa708ff04fa408fe04f9908fe04f8408fb04f8008fa04f6f08f804f6908f704f5f08f504f5608f504f4b08f504f4908f504f4408f404f2f08f304f2108f104f1a08f104f0808ef04f0408ee04efa08ed04ef608ed04ef008ed04eec08ed
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK100 : tileValid localPi tileData100 64 = true := by decide +kernel
 def tile100 : Pi := Pi.tile localPi tileData100 64 tileOK100
 
 def tileData101 : Nat := 0x548e097d0548a097d0547e097d05462097a0543e09740542a09710542509710541b09710541a097105406096d053eb0968053d70966053c60966053ba0966053b20965053a609640539b09630539a09630539209610538f09610538b09600537f095d05378095d05372095d05360095c0535f095c05354095b05350095b05349095a0533809570533609570532d0957053260957052fb0953052f80953052f60953052f20953052df0951052cf0950052bf094d052bb094d052b2094c052b1094c052ad094b052a5094a0529609470528a094605277094505249094105225093e05223093e0521009390520c0939051fe0938051f90938051f50937051f40936051f00936051de0934051d70934051cc0933051a6092f0519e092d0519b092d
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK101 : tileValid localPi tileData101 64 = true := by decide +kernel
 def tile101 : Pi := Pi.tile localPi tileData101 64 tileOK101
 
 def tileData102 : Nat := 0x578209cb0576909c80575209c60574f09c60574809c50574109c40572309c40570609bf0570509bf0570109be056f809bc056ce09b9056c509b9056c109b9056b809b9056b709b9056ac09b70569b09b70569a09b60568609b30567009b00566c09b00566a09af0566809af0565d09ae0565a09ad0564f09ad0563b09aa0563309a90562d09a70562909a7055ef09a0055de099e055da099e055cc099d055c5099c055b0099a055a009990559b09990559709990558b09980558609980557f09970556209930555a09920554e09900554d09900554909900553a098f05531098e05524098c0551e098c05518098b05510098b055010989054f90988054e70985054df0985054cb0983054ba0982054b60982054a209800549e098005492097f
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK102 : tileValid localPi tileData102 64 = true := by decide +kernel
 def tile102 : Pi := Pi.tile localPi tileData102 64 tileOK102
 
 def tileData103 : Nat := 0x5a2f0a1305a2e0a1205a220a1105a1d0a1005a060a0c059eb0a07059ea0a07059e60a06059d90a04059cf0a03059bd0a03059a50a000598b09fe0597e09fd0597909fc0597709fc0596309fb0596109fb0596009fb0595309f90595109f90594809f70593a09f60593209f60592809f60591f09f50591409f30590f09f30590709f30590409f3058ee09ef058dc09ee058d709ee058c609eb058c209eb0589709e50589509e40589409e40589109e40588c09e30587f09e30587209e10586009df0585a09dd0585709dd0585309dc0583009dc0582709da0582509d90582409d90581609d90581109d80580e09d70580309d6057fb09d5057ea09d4057d409d3057d109d2057d009d1057c709d1057ba09d0057a609cd0579f09cc0579c09cc
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK103 : tileValid localPi tileData103 64 = true := by decide +kernel
 def tile103 : Pi := Pi.tile localPi tileData103 64 tileOK103
 
 def tileData104 : Nat := 0x5dbf0a6c05db40a6b05db00a6b05da60a6905d920a6705d750a6605d650a6405d630a6305d5c0a6305d570a6205d4f0a6105d3a0a5d05d2b0a5c05d210a5c05d120a5905ce60a5505ce20a5505ccd0a5205cc70a5105cc40a5105cba0a4e05cb60a4e05cac0a4e05c8f0a4d05c860a4b05c7c0a4a05c6d0a4705c500a4605c4c0a4505c470a4405c380a4205c1c0a3e05c0d0a3d05c090a3c05bfa0a3905bec0a3705bcf0a3505bc60a3405bbe0a3405bab0a3305ba50a3305ba30a3305b960a3105b930a3105b710a2f05b620a2e05b5e0a2e05b460a2c05b410a2c05b330a2b05b260a2a05b090a2605afb0a2405af60a2305af10a2305aac0a1f05aaa0a1f05aa70a1e05a8e0a1a05a830a1905a670a1705a620a1605a470a1405a3a0a13
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK104 : tileValid localPi tileData104 64 = true := by decide +kernel
 def tile104 : Pi := Pi.tile localPi tileData104 64 tileOK104
 
 def tileData105 : Nat := 0x61230abd0611e0abd0610e0aba060d30ab5060c40ab4060bb0ab30609f0ab10608f0ab00607f0aaf060790aaf060670aac060650aac060550aaa060500aa90604b0aa9060360aa8060310aa8060260aa7060210aa60600f0aa5060010aa505ffc0aa505fe80aa405fe20aa205fd80aa205fc90aa005fc00a9f05fb90a9e05fb20a9d05f9a0a9c05f8b0a9a05f7d0a9a05f670a9805f630a9705f4f0a9405f4d0a9405f2f0a9005f2e0a9005f2b0a9005f2a0a9005f1f0a8f05f150a8f05f0c0a8e05f0b0a8e05f090a8e05f000a8d05ea50a8805e940a8605e820a8405e810a8405e630a8105e540a8005e4a0a8005e3b0a7e05e360a7d05e2a0a7a05e180a7705e090a7505e080a7505dff0a7405dfc0a7305deb0a7205dd20a6e05dc40a6d
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK105 : tileValid localPi tileData105 64 = true := by decide +kernel
 def tile105 : Pi := Pi.tile localPi tileData105 64 tileOK105
 
 def tileData106 : Nat := 0x650f0b1e0650b0b1e064d40b19064ce0b19064bd0b16064b20b16064ac0b160648a0b110647e0b10064730b0f0645c0b0d064570b0d064520b0d064460b0b064410b0a064340b09064290b08064130b05063fa0b02063de0afe063cf0afd063ad0afa0639c0afa0636a0af5063590af30634e0af2063480af2063330af0063270aef063170aee0630c0aec062fa0ae9062eb0ae9062e60ae8062d40ae4062c40ae4062b30ae4062a70ae3062a30ae2062980ae0062960ae0062880ade062840ade062670add062580adb062560adb062360ad6062300ad6062050ad1062010ad1061d00ace061cf0ace061c80acc061c40acb061be0acb061a40aca061940ac9061930ac9061730ac4061640ac30615e0ac3061530ac00613f0abf0612e0abe
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK106 : tileValid localPi tileData106 64 = true := by decide +kernel
 def tile106 : Pi := Pi.tile localPi tileData106 64 tileOK106
 
 def tileData107 : Nat := 0x691e0b88069020b85068ef0b83068c50b7e068bd0b7d068ab0b7b068a70b7b068920b790688b0b79068860b780686d0b77068610b740684e0b71068360b6b068330b6b068230b6a068210b6a068110b69067ec0b66067da0b64067d00b64067ce0b64067bc0b61067b10b61067aa0b60067910b600675b0b5b0674f0b590674a0b590671d0b53067180b52067130b52067070b51066e30b4e066dd0b4d066bf0b4a066b20b48066ad0b48066ab0b48066a70b48066a30b480669f0b480668a0b44066660b41066600b40066540b3f0664e0b3f066440b3d066190b38066150b38066080b38065eb0b33065e10b32065b00b300659f0b2d065930b2d065920b2c0657c0b29065720b290655f0b280654b0b240653c0b220652a0b20065250b20
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK107 : tileValid localPi tileData107 64 = true := by decide +kernel
 def tile107 : Pi := Pi.tile localPi tileData107 64 tileOK107
 
 def tileData108 : Nat := 0x6dcf0bfc06dbb0bf806dad0bf606d7e0bf206d700bf006d6a0bf006d5c0bee06d3e0bec06d2d0bea06d240be706d190be706d090be506cf80be406cf10be306cc70be106ca80bdd06ca00bdc06c7f0bd706c6b0bd406c510bce06c300bcc06c290bcb06c160bc906be80bc606bd20bc406bc60bc406bb90bc206ba60bc206b9f0bc206b780bbd06b6f0bbc06b6b0bbc06b680bbc06b3d0bb806b390bb806b2d0bb706b2a0bb606b0c0bb206abc0bad06a960bac06a7c0ba806a690ba606a5f0ba406a490ba306a430ba306a360ba106a110ba0069f60b9e069da0b9b069d70b9b069be0b98069b70b97069900b930698b0b93069880b92069850b920696a0b8f069660b8f0694a0b8d069480b8c0693a0b8a0692d0b89069280b88069270b88
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK108 : tileValid localPi tileData108 64 = true := by decide +kernel
 def tile108 : Pi := Pi.tile localPi tileData108 64 tileOK108
 
 def tileData109 : Nat := 0x730f0c810730b0c80072d70c7a072c10c760729a0c73072950c73072920c72072770c70072610c6d072520c6c0723f0c6b072260c690721e0c68072040c64071f20c62071ba0c5b071850c580714b0c51071440c510712e0c50071260c50070df0c49070dd0c49070db0c49070ac0c45070970c43070730c3e0705c0c3d070590c3d070480c3a070330c390702c0c380701e0c36070020c3406ff10c3106fe00c2e06fde0c2e06fc90c2a06fb40c2706fb30c2706f980c2306f610c1d06f600c1c06f2f0c1906f2d0c1806f1b0c1706f1a0c1706f0c0c1406f0a0c1406ef00c1106ed30c0f06ec60c0f06ec30c0f06e880c0906e660c0506e5f0c0506e5a0c0506e3d0c0406e380c0306e360c0306e2e0c0206e280c0106e140bff06dde0bfd
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK109 : tileValid localPi tileData109 64 = true := by decide +kernel
 def tile109 : Pi := Pi.tile localPi tileData109 64 tileOK109
 
 def tileData110 : Nat := 0x78260cf40780a0cf3078010cf2077ff0cf2077fd0cf2077d10cec077c00cea077ab0ce7077a80ce7077900ce6077880ce6077700ce4077580ce1077480ce0077300cde0772a0cdd077290cdd077250cdd0770f0cda076c80cd5076b80cd4076a00cd20769c0cd1076510cca076410cca0763e0cc9076210cc60760a0cc4075fa0cc2075db0cbf075cb0cbd075940cb60757d0cb30756d0cb20754f0cb0075420caf075370cad075140cab075090cab074f90ca9074f10ca9074b70ca5074b20ca40747e0c9e0746f0c9d074580c9b0742f0c98074130c95074100c95074090c95073fc0c95073ec0c94073e60c93073ca0c91073b80c8e073900c8b0738b0c8a073660c87073570c85073560c84073400c84073310c83073290c820731a0c81
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK110 : tileValid localPi tileData110 64 = true := by decide +kernel
 def tile110 : Pi := Pi.tile localPi tileData110 64 tileOK110
 
 def tileData111 : Nat := 0x7e6d0d9007e400d8907e360d8907e250d8507de60d8007de50d8007dd50d8007dcc0d7f07db10d7b07d8e0d7807d840d7707d610d7407d460d7107d340d6d07d330d6d07d1a0d6a07d070d6907cad0d6307c960d6207c5f0d5c07c590d5c07c2d0d5907c280d5907c250d5907c240d5907bf10d5507bcb0d5007bc50d4f07bbd0d4f07b910d4a07b790d4907b780d4907b6f0d4707b220d4007b210d4007af60d3b07abc0d3907a740d3307a6f0d3307a560d2e07a120d2807a000d25079e10d22079c70d1d079ae0d1a079a50d19079750d160795b0d120794a0d10079310d0e079290d0d079180d0c078ff0d0a078de0d08078c70d05078b50d04078a30d030789d0d02078840cfe078790cfd078630cfa078530cf80783a0cf6078320cf5
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK111 : tileValid localPi tileData111 64 = true := by decide +kernel
 def tile111 : Pi := Pi.tile localPi tileData111 64 tileOK111
 
 def tileData112 : Nat := 0x862a0e56085d90e4c085cf0e4a0859d0e45085930e450856e0e42085600e400851b0e3c084fc0e3a084e80e37084de0e36084cb0e35084a30e330846b0e2e084540e2c084360e28084180e260840f0e24083e00e1f083d40e1c083850e170835e0e140834b0e0f083460e0f0832e0e0b082d10e01082b20dfd0829d0dfc082930dfc082630df7082590df60823d0df10822a0def082200dee082100dec0820d0dec081f00dea081ca0de9081ae0de50819b0de3081620ddf0815f0ddf081460ddc081200dd8080e80dd2080d50dce080930dc70806e0dc40805c0dc30802d0dbf080130dbb07fbe0db307fb50db307fb20db207fa30db107f6c0dad07f570daa07f500daa07f470da907f170da307ee30d9d07ecd0d9b07ebf0d9b07e860d94
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK112 : tileValid localPi tileData112 64 = true := by decide +kernel
 def tile112 : Pi := Pi.tile localPi tileData112 64 tileOK112
 
 def tileData113 : Nat := 0x8e3e0f1508e050f1208dfc0f1108de80f0f08dd80f0d08d500f0008d2e0efe08d2c0efe08ccc0ef508cb30ef408ca80ef108c430ee608c310ee408c2d0ee408c010ee008be80edd08bca0ed908bb30ed808bb00ed808ba50ed608b410ed108b250ed108af90ecc08a9b0ec108a980ec108a820ec008a770ebf08a640ebd08a410eb908a210eb608a160eb5089f60eb2089e00eb0089c40ead089c00eac0898b0ea8089800ea7089550ea5089540ea50891e0e9e089160e9d088b60e94088b20e94088620e8e0884c0e8c088430e8c088380e8a087fa0e84087da0e82087a60e7c0879c0e7b087740e77087680e750875e0e750873f0e72087370e720870b0e6c086c60e66086c30e65086af0e62086a30e60086810e5e086430e5a086350e57
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK113 : tileValid localPi tileData113 64 = true := by decide +kernel
 def tile113 : Pi := Pi.tile localPi tileData113 64 tileOK113
 
 def tileData114 : Nat := 0x964d0fda096270fd50960d0fd4095e70fd2095de0fd1095c20fd00958f0fc9095690fc5095430fc10950a0fbb095040fb9094f80fb9094c30fb7094b90fb60946f0fb10943d0fa9094220fa9093ff0fa6093f30fa5093b50fa0093840f9b0934a0f990933a0f96092fd0f91092ce0f8d0926b0f7e0925f0f7d092470f7c092170f78092160f78092050f77091f30f75091db0f72091ca0f70091ab0f6c0915f0f660913f0f63091230f60091040f5f090e00f5c090c30f5a090bd0f59090b10f580908e0f540906f0f510905f0f50090530f500900c0f45090010f4408fc60f3f08fa30f3a08f810f3608f720f3608f5e0f3308f2f0f2e08f0d0f2a08f0b0f2a08ee60f2608ed30f2508eb10f2108ea50f1e08e830f1c08e600f1608e5d0f16
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK114 : tileValid localPi tileData114 64 = true := by decide +kernel
 def tile114 : Pi := Pi.tile localPi tileData114 64 tileOK114
 
 def tileData115 : Nat := 0xa00f10c209ff310bf09fb010b909faa10b809f7f10b309f6210af09f3010aa09f2910a909f1810a809ee110a409ec510a409eb710a209e40109709e35109609e29109409e27109409e0d109109dff109009dd4108c09d09107f09d03107f09ce7107b09cc0107709caf107509c6a107009c41106b09c18106709be1106409bb8105f09b66105509b53105309b4a105209b39105109b22104e09b14104c09af4104a09aeb104909adb104809ad0104809aa8104409a9a104309a57103e09a4a103a09a31103a099de1033099b6102e0999f102c0994f102609931102109917101e098c810150989310100986c100c098181006097b50ffb097ad0ffa097920ff80978e0ff8097480ff1097320fed0970d0fe9096f30fe6096840fdb096800fdb
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK115 : tileValid localPi tileData115 64 = true := by decide +kernel
 def tile115 : Pi := Pi.tile localPi tileData115 64 tileOK115
 
 def tileData116 : Nat := 0xaa5111be0aa5011be0aa2411b90a9fe11b70a9b211b10a99211ae0a8fb11a20a8c911a00a8a1119c0a8a0119c0a87011990a86411980a84011960a81311910a81011910a7d0118a0a7a111850a78111830a77111830a72111790a71211780a6fb11760a6e311730a6c4116e0a6b4116b0a68511670a5e6115b0a5da11580a5ab11530a59c114f0a57d114c0a55d11490a53611450a4f2113f0a4e3113d0a4c411380a46811310a45d11300a45911300a42b112c0a40d11270a3fe11260a3c3111e0a37611150a34811110a31b110d0a2ee110a0a2dd110a0a2d011080a29511020a24a10f90a23710f70a1fb10f10a1a510e90a15e10e40a11a10de0a0e910d70a0da10d40a0ae10cf0a09110cc0a08310cc0a07010ca0a06610ca0a05710c8
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK116 : tileValid localPi tileData116 64 = true := by decide +kernel
 def tile116 : Pi := Pi.tile localPi tileData116 64 tileOK116
 
 def tileData117 : Nat := 0xb69c12de0b69b12de0b67512db0b5f212cd0b5cf12c90b5c112c90b5ba12c80b58212c20b55d12bd0b52612ba0b51312ba0b4b712b00b4a412af0b44912a70b41212a10b3e5129d0b3a412980b35b12920b34312910b33312900b2b912830b29512810b25f127b0b1f312720b1e112700b1ac126b0b17612680b16612670b14112640b112125f0b10f125e0b05f124f0b04a124c0b01612480af9c123e0af79123b0af5512370af3312350aefd12300aedd122b0ae9812250ae60121f0ae48121b0ae31121b0ad98120b0ad76120a0ad65120a0ad4a12060ad4312050acf512010acec11ff0ac9d11f70ac7811f30ac1411e80ac0b11e80abf511e50abe211e30abd111e00ab4c11d40ab1b11d40aaf111cd0aae911cc0aae211cb0aa7611c3
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK117 : tileValid localPi tileData117 64 = true := by decide +kernel
 def tile117 : Pi := Pi.tile localPi tileData117 64 tileOK117
 
 def tileData118 : Nat := 0xc45b14270c41e14210c3c7141a0c3b714180c3ae14170c39814140c36d140f0c32d140a0c31714090c2d714020c29713fc0c26913f60c23f13f20c22c13f00c21113ef0c1ec13eb0c16d13de0c12913d80c0ef13d20c05113c50c03313c20c01e13bf0bfdf13b80bfb613b40befc13a50bebc139e0bead139b0beaa139b0be6913920bddd13870bdb513840bd8c137f0bd78137e0bd5013780bd3413750bd1313720bd1013720bcff13710bca913690bc8613670bc5e13640bbd213580bb7913520bb2113480baaa133d0ba4713330ba0d132e0b9f3132b0b99813210b91013140b8d613100b8c3130d0b87613060b86713050b80312fa0b80012fa0b7f012f90b7ca12f50b7c512f50b79112f20b74512ee0b70c12e90b6de12e40b6ae12e0
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK118 : tileValid localPi tileData118 64 = true := by decide +kernel
 def tile118 : Pi := Pi.tile localPi tileData118 64 tileOK118
 
 def tileData119 : Nat := 0xd5b115bd0d55915b60d52b15b10d50c15ad0d4f315aa0d4f215aa0d473159c0d45915990d40f15920d3da158e0d38f15890d32a15810d22f15690d1b3155f0d17415580d13715510d11e154f0d0a315470d07a15420d07815420d041153e0d031153c0cffd15380cff815380cf7e152c0cf0715200cea415150ce5c150f0cdcc15010cd3d14f40cd2614f20cd2114f10cc5114e30cc0a14db0cbdb14d80cbb814d30cb9514d00cb7f14cf0cb7114cf0cb4f14ca0cacc14c00ca7e14b70ca6714b40ca5614b30c9f314ab0c96d149d0c953149b0c91914950c90e14920c8e1148c0c8ca14880c89d14860c78e146d0c777146c0c6f114600c6e7145e0c6ae14590c5fc144c0c5a414460c56f14400c562143e0c520143a0c4fb14370c477142a
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK119 : tileValid localPi tileData119 64 = true := by decide +kernel
 def tile119 : Pi := Pi.tile localPi tileData119 64 tileOK119
 
 def tileData120 : Nat := 0xe9cc179f0e95117960e92a17910e855177f0e83e177c0e80117740e7a6176b0e78817690e74b17630e721175f0e70f175d0e6f1175a0e6d317560e61f17420e5e3173d0e4bb17260e3f917120e378170b0e30516fd0e2c916f70e2ac16f30e27216ee0e21b16e80e1c516e00e1a816db0e15216d20e02b16bb0e01916b90dffc16b60dffb16b60dfa816ae0df1f16a00dec716960de73168f0de0916830de0316830ddcc167d0ddb0167a0dd5d16710dd14166a0dcd816670dcb816620dc4d16550dbdc164d0dbc1164a0db8b16450db39163e0db2f163d0da7c162e0da4616270da2b16260d99e16150d93b16090d91616050d80a15f00d7fd15f00d78415e60d77a15e40d72b15df0d71115dc0d68f15d00d67515cd0d5f415c30d5da15c1
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK120 : tileValid localPi tileData120 64 = true := by decide +kernel
 def tile120 : Pi := Pi.tile localPi tileData120 64 tileOK120
 
 def tileData121 : Nat := 0x101ff19c3101d519bf1014319b31011e19ad100d419a910064199c1003f19980ffd0198b0ff43197e0ff18197b0fef319780fedf19760fe1819620fd6219510fd3e194f0fc8a19410fbfe19350fb8f192d0fb2419250fadd191f0fa7219170fa4419140f9e5190b0f97c19060f91218fa0f87d18e90f7fc18da0f72c18c20f70a18c10f6c518bc0f5d518a90f5c118a60f56f18a00f52b189b0f4a4188f0f44b18870f3fb187e0f3be187a0f37518760f32218700f311186f0f2ad18630f1c3184e0f14218460f0df183c0f0bf18380f07618300f01c18250ef3918130eef818100ee9818080ede717f90ed7e17f10ed7817f00ed5817ec0ecba17da0ec6517d50ec0417ce0ebdd17cb0eb9e17c60eb7f17c30eae317b60eac617b30ea0a17a2
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK121 : tileValid localPi tileData121 64 = true := by decide +kernel
 def tile121 : Pi := Pi.tile localPi tileData121 64 tileOK121
 
 def tileData122 : Nat := 0x121911c8f1213f1c89120a21c7d11edf1c5411e821c4b11e541c4711d3f1c3511d201c3111cb61c2411c5a1c1d11b4a1c0511b251c0211ac21bfc11a0e1be9119b41be4119021bd01171b1ba5116ef1b9f116e81b9f116ba1b9a116971b931166b1b90115dc1b82115661b7a114241b5b1130b1b40112e11b3c1126c1b34112611b33111e21b221119b1b1c111631b151110f1b10110911b05110671b0010f6c1af210f1d1aea10f191ae910e4b1ad710e211ad410e141ad110df81acf10d2b1ac010d021aba10bbd1aa010b951a9c10b421a9210a531a83109db1a7a109791a721084f1a54107e81a4b107221a35107151a35106791a271062b1a1d106051a1b105b71a13105961a11105911a11103eb19ea1035219dd1028f19d01027019cb
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK122 : tileValid localPi tileData122 64 = true := by decide +kernel
 def tile122 : Pi := Pi.tile localPi tileData122 64 tileOK122
 
 def tileData123 : Nat := 0x14998201e149212016147ed1ffb147071fea146bf1fe4146a01fe0145571fc41451b1fbd144691fae143f21fa6143b71fa1142e61f91141e01f78140c31f5c140491f5113fd61f4513f291f3813e441f2213d981f1413d581f1013d271f0a13b2b1ed913a4c1ec3139ff1ebe139361eab138e51ea2138901e9d137eb1e8e137101e7a136001e61135a41e571353e1e4f134bc1e43133451e26132db1e1c1323c1e0e1319d1e03131691dfe1305e1de712fbd1ddb12e8f1db812e5b1db412d5a1d9b12d4a1d9912c8e1d8a12c281d8312ac61d6312a611d5b12a451d58129991d4b129471d451286e1d32127d91d26126fc1d0d126b21d0a126571d00126501cff125be1cf11254b1ce9123da1cc6123751cc0122eb1cb2122bb1cae121f81c9d
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK123 : tileValid localPi tileData123 64 = true := by decide +kernel
 def tile123 : Pi := Pi.tile localPi tileData123 64 tileOK123
 
 def tileData124 : Nat := 0x180f824f717eb224c817eaf24c817e9424c517dbb24b217d1724a517cc5249e17bd0248b17b2d247d17a3b246b17859244117769242c1767b2416174fe23f61745523e6173b923d5172cf23bf17100239716fce237c16ee9236616ede236516e51235916be1232616a832306167ed22c11668122a31660b229b16560228e164d02280163f9226c163b1226516332225c162db225515fd5221315f0221fc15e3321e915dee21e215bc921af15ab9219315a3121881589d216c156ed214c156cb214b1559d21291558021261553f2122154bb2116153b620ff152f320f11523120e2151b020d61517020d1150f020c11503020ae14f32209b14eb3209314e74208c14db7207b14d6b207414c7e206114c40205a14b09204214a3f203214a13202d
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK124 : tileValid localPi tileData124 64 = true := by decide +kernel
 def tile124 : Pi := Pi.tile localPi tileData124 64 tileOK124
 
 def tileData125 : Nat := 0x1ca802b461c8a72b1a1c7472b021c65e2aec1c5ea2ae51c5022ad11c3342aa11c2092a891c1dd2a871bfa42a531bf342a4c1bd8c2a2a1bd022a1e1b9f929df1b7d529af1b68e29951b4d5296d1b407295a1b39c29511b2c629401b25b29371b04a290b1add428d71ad6c28d11aa68288c1aa3228851a9cc287e1a89a285d1a861285a1a7cf284d1a76928461a57228191a3e327fa1a06b27ad19e89278219c9e275d19be1274c19b22273819a0527251988b2700196fb26e01959f26bd1954226b71948926a71934e269019319268d19040265318fe6264c18f32263a18dea261918dcc261618cc025ff18bb725e618b0625d5188f925aa188a225a2186f3257e184ee2551183ee253c1839a25351838f25341829c251e181f3250b181e2250a
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK125 : tileValid localPi tileData125 64 = true := by decide +kernel
 def tile125 : Pi := Pi.tile localPi tileData125 64 tileOK125
 
 def tileData126 : Nat := 0x253c836f3250ab36b124c0f3647249c836152484535f72460635bd2430d357d24194356323ea6352023d3335002382c3491236c13476234a33449233ef343a23289341f2307433f022fc333e622db233bd22a4a33772239932de221a032b422050329821fa93289217f531e8216b131cc2161031be212f0317520f3c311e20ea0311120b9630d12092e30a420763307b2059c304f203d8302b1fe9f2fc21fce72f991fbc32f7f1fb322f741f7d12f281f76f2f201f5092ee71f1bc2e9e1ef902e761eb452e191e7922dc91e6d32db51e6012da41e4f72d8d1e4732d841e36a2d6e1e2e72d611e0582d2a1defe2d0e1dd502ce51dbd02cc41da522ca31d7692c5c1d5e62c3e1d5692c341d27c2bf11d18f2be01d1152bd31cbe52b641cb4a2b57
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK126 : tileValid localPi tileData126 64 = true := by decide +kernel
 def tile126 : Pi := Pi.tile localPi tileData126 64 tileOK126
 
 def tileData127 : Nat := 0x355994c1c353e74bfb350ce4bb9342c04a9f33fb04a6033e2b4a4433b244a0c336a449ab33231494632c5548c6327fe4867323b2480d3145646d0312f846af30c334629306df45bb3004f452f2fc6d44dc2f895448c2f38444272ec0a43842e99543542e5ed430a2e24d42ba2e11a429e2dd8742582d67b41c22d0b6413f2c68d40622c570404b2c33a40222bfef3fe32bed83fcd2bb983f802b9713f4d2b85f3f362b63e3f072b4573ee82afed3e822aee23e672abc73e2f29ab23cc4297c53c82294de3c432910a3bf8288963b49283fc3aee27da63a6827bdc3a4127af83a29279333a0b2768f39d22731239852715839652707b395326dea3918268d738b4264ad3858263d9384426234382426162381525fc037f225d5237be258833757
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK127 : tileValid localPi tileData127 64 = true := by decide +kernel
 def tile127 : Pi := Pi.tile localPi tileData127 64 tileOK127
 
 def tileData128 : Nat := 0x57a6f77e056d8c76e4560e575e055cbb758954441739853c4972f35308372085212270d650e666f624ffcb6e3a4f0af6cff4edff6ccc4e01b6bb14d5e46ad54cbd76a094c53b697d4b839687c4aea567be4a858673c49bf16637495d665b6480f4641c47747635e4727d63014619961a845ed5617145135606544e85602f449305fb94468a5f804397f5e8142c775d75427be5d17422c75cb3420505c7d41b6b5c1740aa25ab1405f05a544039a5a1e3fef859c33e86958053e40557a43db5956f53d0b856213c862556c3c44455183be2854963b82054173aa5752fa3a67952a43a0bc522c39b1151bf3939d512d38e1b50c3383484fe737fbb4f9637a744f21378b64eff370174e4e36e634e27369504dc4360fd4d1135f584cf0357354c3f
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK128 : tileValid localPi tileData128 64 = true := by decide +kernel
 def tile128 : Pi := Pi.tile localPi tileData128 64 tileOK128
 
 def tileData129 : Nat := 0x681a78c285be9f7d165b9df7cbd59dfe7aa15878f78db58328787a
-set_option maxHeartbeats 20000000 in
-set_option maxRecDepth 15000 in
 def tileOK129 : tileValid localPi tileData129 6 = true := by decide +kernel
 def tile129 : Pi := Pi.tile localPi tileData129 6 tileOK129
 
@@ -2586,433 +1998,325 @@ def memoPi : Pi := (Pi.route 8443 (Pi.route 4096 (Pi.route 2048 (Pi.route 1024 (
 def bs0 : List Nat := []
 theorem bs0_ok : Stack 13 bs0 := Stack.empty
 def bs1 : List Nat := 13 :: bs0
-set_option maxRecDepth 8192 in
 theorem bs1_ok : Stack 14 bs1 := Stack.cons (ps := bs0) (by decide : Nat.Prime 13) (by decide : 13 ≤ 13) (by decide) (by decide +kernel) bs0_ok
 
 def bs2 : List Nat := 17 :: bs1
-set_option maxRecDepth 8192 in
 theorem bs2_ok : Stack 18 bs2 := Stack.cons (ps := bs1) (by decide : Nat.Prime 17) (by decide : 14 ≤ 17) (by decide) (by decide +kernel) bs1_ok
 
 def bs3 : List Nat := 19 :: bs2
-set_option maxRecDepth 8192 in
 theorem bs3_ok : Stack 20 bs3 := Stack.cons (ps := bs2) (by decide : Nat.Prime 19) (by decide : 18 ≤ 19) (by decide) (by decide +kernel) bs2_ok
 
 def bs4 : List Nat := 23 :: bs3
-set_option maxRecDepth 8192 in
 theorem bs4_ok : Stack 24 bs4 := Stack.cons (ps := bs3) (by decide : Nat.Prime 23) (by decide : 20 ≤ 23) (by decide) (by decide +kernel) bs3_ok
 
 def bs5 : List Nat := 29 :: bs4
-set_option maxRecDepth 8192 in
 theorem bs5_ok : Stack 30 bs5 := Stack.cons (ps := bs4) (by decide : Nat.Prime 29) (by decide : 24 ≤ 29) (by decide) (by decide +kernel) bs4_ok
 
 def bs6 : List Nat := 31 :: bs5
-set_option maxRecDepth 8192 in
 theorem bs6_ok : Stack 32 bs6 := Stack.cons (ps := bs5) (by decide : Nat.Prime 31) (by decide : 30 ≤ 31) (by decide) (by decide +kernel) bs5_ok
 
 def bs7 : List Nat := 37 :: bs6
-set_option maxRecDepth 8192 in
 theorem bs7_ok : Stack 38 bs7 := Stack.cons (ps := bs6) (by decide : Nat.Prime 37) (by decide : 32 ≤ 37) (by decide) (by decide +kernel) bs6_ok
 
 def bs8 : List Nat := 41 :: bs7
-set_option maxRecDepth 8192 in
 theorem bs8_ok : Stack 42 bs8 := Stack.cons (ps := bs7) (by decide : Nat.Prime 41) (by decide : 38 ≤ 41) (by decide) (by decide +kernel) bs7_ok
 
 def bs9 : List Nat := 43 :: bs8
-set_option maxRecDepth 8192 in
 theorem bs9_ok : Stack 44 bs9 := Stack.cons (ps := bs8) (by decide : Nat.Prime 43) (by decide : 42 ≤ 43) (by decide) (by decide +kernel) bs8_ok
 
 def bs10 : List Nat := 47 :: bs9
-set_option maxRecDepth 8192 in
 theorem bs10_ok : Stack 48 bs10 := Stack.cons (ps := bs9) (by decide : Nat.Prime 47) (by decide : 44 ≤ 47) (by decide) (by decide +kernel) bs9_ok
 
 def bs11 : List Nat := 53 :: bs10
-set_option maxRecDepth 8192 in
 theorem bs11_ok : Stack 54 bs11 := Stack.cons (ps := bs10) (by decide : Nat.Prime 53) (by decide : 48 ≤ 53) (by decide) (by decide +kernel) bs10_ok
 
 def bs12 : List Nat := 59 :: bs11
-set_option maxRecDepth 8192 in
 theorem bs12_ok : Stack 60 bs12 := Stack.cons (ps := bs11) (by decide : Nat.Prime 59) (by decide : 54 ≤ 59) (by decide) (by decide +kernel) bs11_ok
 
 def bs13 : List Nat := 61 :: bs12
-set_option maxRecDepth 8192 in
 theorem bs13_ok : Stack 62 bs13 := Stack.cons (ps := bs12) (by decide : Nat.Prime 61) (by decide : 60 ≤ 61) (by decide) (by decide +kernel) bs12_ok
 
 def bs14 : List Nat := 67 :: bs13
-set_option maxRecDepth 8192 in
 theorem bs14_ok : Stack 68 bs14 := Stack.cons (ps := bs13) (by decide : Nat.Prime 67) (by decide : 62 ≤ 67) (by decide) (by decide +kernel) bs13_ok
 
 def bs15 : List Nat := 71 :: bs14
-set_option maxRecDepth 8192 in
 theorem bs15_ok : Stack 72 bs15 := Stack.cons (ps := bs14) (by decide : Nat.Prime 71) (by decide : 68 ≤ 71) (by decide) (by decide +kernel) bs14_ok
 
 def bs16 : List Nat := 73 :: bs15
-set_option maxRecDepth 8192 in
 theorem bs16_ok : Stack 74 bs16 := Stack.cons (ps := bs15) (by decide : Nat.Prime 73) (by decide : 72 ≤ 73) (by decide) (by decide +kernel) bs15_ok
 
 def bs17 : List Nat := 79 :: bs16
-set_option maxRecDepth 8192 in
 theorem bs17_ok : Stack 80 bs17 := Stack.cons (ps := bs16) (by decide : Nat.Prime 79) (by decide : 74 ≤ 79) (by decide) (by decide +kernel) bs16_ok
 
 def bs18 : List Nat := 83 :: bs17
-set_option maxRecDepth 8192 in
 theorem bs18_ok : Stack 84 bs18 := Stack.cons (ps := bs17) (by decide : Nat.Prime 83) (by decide : 80 ≤ 83) (by decide) (by decide +kernel) bs17_ok
 
 def bs19 : List Nat := 89 :: bs18
-set_option maxRecDepth 8192 in
 theorem bs19_ok : Stack 90 bs19 := Stack.cons (ps := bs18) (by decide : Nat.Prime 89) (by decide : 84 ≤ 89) (by decide) (by decide +kernel) bs18_ok
 
 def bs20 : List Nat := 97 :: bs19
-set_option maxRecDepth 8192 in
 theorem bs20_ok : Stack 98 bs20 := Stack.cons (ps := bs19) (by decide : Nat.Prime 97) (by decide : 90 ≤ 97) (by decide) (by decide +kernel) bs19_ok
 
 def bs21 : List Nat := 101 :: bs20
-set_option maxRecDepth 8192 in
 theorem bs21_ok : Stack 102 bs21 := Stack.cons (ps := bs20) (by decide : Nat.Prime 101) (by decide : 98 ≤ 101) (by decide) (by decide +kernel) bs20_ok
 
 def bs22 : List Nat := 103 :: bs21
-set_option maxRecDepth 8192 in
 theorem bs22_ok : Stack 104 bs22 := Stack.cons (ps := bs21) (by decide : Nat.Prime 103) (by decide : 102 ≤ 103) (by decide) (by decide +kernel) bs21_ok
 
 def bs23 : List Nat := 107 :: bs22
-set_option maxRecDepth 8192 in
 theorem bs23_ok : Stack 108 bs23 := Stack.cons (ps := bs22) (by decide : Nat.Prime 107) (by decide : 104 ≤ 107) (by decide) (by decide +kernel) bs22_ok
 
 def bs24 : List Nat := 109 :: bs23
-set_option maxRecDepth 8192 in
 theorem bs24_ok : Stack 110 bs24 := Stack.cons (ps := bs23) (by decide : Nat.Prime 109) (by decide : 108 ≤ 109) (by decide) (by decide +kernel) bs23_ok
 
 def bs25 : List Nat := 113 :: bs24
-set_option maxRecDepth 8192 in
 theorem bs25_ok : Stack 114 bs25 := Stack.cons (ps := bs24) (by decide : Nat.Prime 113) (by decide : 110 ≤ 113) (by decide) (by decide +kernel) bs24_ok
 
 def bs26 : List Nat := 127 :: bs25
-set_option maxRecDepth 8192 in
 theorem bs26_ok : Stack 128 bs26 := Stack.cons (ps := bs25) (by decide : Nat.Prime 127) (by decide : 114 ≤ 127) (by decide) (by decide +kernel) bs25_ok
 
 def bs27 : List Nat := 131 :: bs26
-set_option maxRecDepth 8192 in
 theorem bs27_ok : Stack 132 bs27 := Stack.cons (ps := bs26) (by decide : Nat.Prime 131) (by decide : 128 ≤ 131) (by decide) (by decide +kernel) bs26_ok
 
 def bs28 : List Nat := 137 :: bs27
-set_option maxRecDepth 8192 in
 theorem bs28_ok : Stack 138 bs28 := Stack.cons (ps := bs27) (by decide : Nat.Prime 137) (by decide : 132 ≤ 137) (by decide) (by decide +kernel) bs27_ok
 
 def bs29 : List Nat := 139 :: bs28
-set_option maxRecDepth 8192 in
 theorem bs29_ok : Stack 140 bs29 := Stack.cons (ps := bs28) (by decide : Nat.Prime 139) (by decide : 138 ≤ 139) (by decide) (by decide +kernel) bs28_ok
 
 def bs30 : List Nat := 149 :: bs29
-set_option maxRecDepth 8192 in
 theorem bs30_ok : Stack 150 bs30 := Stack.cons (ps := bs29) (by decide : Nat.Prime 149) (by decide : 140 ≤ 149) (by decide) (by decide +kernel) bs29_ok
 
 def bs31 : List Nat := 151 :: bs30
-set_option maxRecDepth 8192 in
 theorem bs31_ok : Stack 152 bs31 := Stack.cons (ps := bs30) (by decide : Nat.Prime 151) (by decide : 150 ≤ 151) (by decide) (by decide +kernel) bs30_ok
 
 def bs32 : List Nat := 157 :: bs31
-set_option maxRecDepth 8192 in
 theorem bs32_ok : Stack 158 bs32 := Stack.cons (ps := bs31) (by decide : Nat.Prime 157) (by decide : 152 ≤ 157) (by decide) (by decide +kernel) bs31_ok
 
 def bs33 : List Nat := 163 :: bs32
-set_option maxRecDepth 8192 in
 theorem bs33_ok : Stack 164 bs33 := Stack.cons (ps := bs32) (by decide : Nat.Prime 163) (by decide : 158 ≤ 163) (by decide) (by decide +kernel) bs32_ok
 
 def bs34 : List Nat := 167 :: bs33
-set_option maxRecDepth 8192 in
 theorem bs34_ok : Stack 168 bs34 := Stack.cons (ps := bs33) (by decide : Nat.Prime 167) (by decide : 164 ≤ 167) (by decide) (by decide +kernel) bs33_ok
 
 def bs35 : List Nat := 173 :: bs34
-set_option maxRecDepth 8192 in
 theorem bs35_ok : Stack 174 bs35 := Stack.cons (ps := bs34) (by decide : Nat.Prime 173) (by decide : 168 ≤ 173) (by decide) (by decide +kernel) bs34_ok
 
 def bs36 : List Nat := 179 :: bs35
-set_option maxRecDepth 8192 in
 theorem bs36_ok : Stack 180 bs36 := Stack.cons (ps := bs35) (by decide : Nat.Prime 179) (by decide : 174 ≤ 179) (by decide) (by decide +kernel) bs35_ok
 
 def bs37 : List Nat := 181 :: bs36
-set_option maxRecDepth 8192 in
 theorem bs37_ok : Stack 182 bs37 := Stack.cons (ps := bs36) (by decide : Nat.Prime 181) (by decide : 180 ≤ 181) (by decide) (by decide +kernel) bs36_ok
 
 def bs38 : List Nat := 191 :: bs37
-set_option maxRecDepth 8192 in
 theorem bs38_ok : Stack 192 bs38 := Stack.cons (ps := bs37) (by decide : Nat.Prime 191) (by decide : 182 ≤ 191) (by decide) (by decide +kernel) bs37_ok
 
 def bs39 : List Nat := 193 :: bs38
-set_option maxRecDepth 8192 in
 theorem bs39_ok : Stack 194 bs39 := Stack.cons (ps := bs38) (by decide : Nat.Prime 193) (by decide : 192 ≤ 193) (by decide) (by decide +kernel) bs38_ok
 
 def bs40 : List Nat := 197 :: bs39
-set_option maxRecDepth 8192 in
 theorem bs40_ok : Stack 198 bs40 := Stack.cons (ps := bs39) (by decide : Nat.Prime 197) (by decide : 194 ≤ 197) (by decide) (by decide +kernel) bs39_ok
 
 def bs41 : List Nat := 199 :: bs40
-set_option maxRecDepth 8192 in
 theorem bs41_ok : Stack 200 bs41 := Stack.cons (ps := bs40) (by decide : Nat.Prime 199) (by decide : 198 ≤ 199) (by decide) (by decide +kernel) bs40_ok
 
 def bs42 : List Nat := 211 :: bs41
-set_option maxRecDepth 8192 in
 theorem bs42_ok : Stack 212 bs42 := Stack.cons (ps := bs41) (by decide : Nat.Prime 211) (by decide : 200 ≤ 211) (by decide) (by decide +kernel) bs41_ok
 
 def bs43 : List Nat := 223 :: bs42
-set_option maxRecDepth 8192 in
 theorem bs43_ok : Stack 224 bs43 := Stack.cons (ps := bs42) (by decide : Nat.Prime 223) (by decide : 212 ≤ 223) (by decide) (by decide +kernel) bs42_ok
 
 def bs44 : List Nat := 227 :: bs43
-set_option maxRecDepth 8192 in
 theorem bs44_ok : Stack 228 bs44 := Stack.cons (ps := bs43) (by decide : Nat.Prime 227) (by decide : 224 ≤ 227) (by decide) (by decide +kernel) bs43_ok
 
 def bs45 : List Nat := 229 :: bs44
-set_option maxRecDepth 8192 in
 theorem bs45_ok : Stack 230 bs45 := Stack.cons (ps := bs44) (by decide : Nat.Prime 229) (by decide : 228 ≤ 229) (by decide) (by decide +kernel) bs44_ok
 
 def bs46 : List Nat := 233 :: bs45
-set_option maxRecDepth 8192 in
 theorem bs46_ok : Stack 234 bs46 := Stack.cons (ps := bs45) (by decide : Nat.Prime 233) (by decide : 230 ≤ 233) (by decide) (by decide +kernel) bs45_ok
 
 def bs47 : List Nat := 239 :: bs46
-set_option maxRecDepth 8192 in
 theorem bs47_ok : Stack 240 bs47 := Stack.cons (ps := bs46) (by decide : Nat.Prime 239) (by decide : 234 ≤ 239) (by decide) (by decide +kernel) bs46_ok
 
 def bs48 : List Nat := 241 :: bs47
-set_option maxRecDepth 8192 in
 theorem bs48_ok : Stack 242 bs48 := Stack.cons (ps := bs47) (by decide : Nat.Prime 241) (by decide : 240 ≤ 241) (by decide) (by decide +kernel) bs47_ok
 
 def bs49 : List Nat := 251 :: bs48
-set_option maxRecDepth 8192 in
 theorem bs49_ok : Stack 252 bs49 := Stack.cons (ps := bs48) (by decide : Nat.Prime 251) (by decide : 242 ≤ 251) (by decide) (by decide +kernel) bs48_ok
 
 def bs50 : List Nat := 257 :: bs49
-set_option maxRecDepth 8192 in
 theorem bs50_ok : Stack 258 bs50 := Stack.cons (ps := bs49) (by decide : Nat.Prime 257) (by decide : 252 ≤ 257) (by decide) (by decide +kernel) bs49_ok
 
 def bs51 : List Nat := 263 :: bs50
-set_option maxRecDepth 8192 in
 theorem bs51_ok : Stack 264 bs51 := Stack.cons (ps := bs50) (by decide : Nat.Prime 263) (by decide : 258 ≤ 263) (by decide) (by decide +kernel) bs50_ok
 
 def bs52 : List Nat := 269 :: bs51
-set_option maxRecDepth 8192 in
 theorem bs52_ok : Stack 270 bs52 := Stack.cons (ps := bs51) (by decide : Nat.Prime 269) (by decide : 264 ≤ 269) (by decide) (by decide +kernel) bs51_ok
 
 def bs53 : List Nat := 271 :: bs52
-set_option maxRecDepth 8192 in
 theorem bs53_ok : Stack 272 bs53 := Stack.cons (ps := bs52) (by decide : Nat.Prime 271) (by decide : 270 ≤ 271) (by decide) (by decide +kernel) bs52_ok
 
 def bs54 : List Nat := 277 :: bs53
-set_option maxRecDepth 8192 in
 theorem bs54_ok : Stack 278 bs54 := Stack.cons (ps := bs53) (by decide : Nat.Prime 277) (by decide : 272 ≤ 277) (by decide) (by decide +kernel) bs53_ok
 
 def bs55 : List Nat := 281 :: bs54
-set_option maxRecDepth 8192 in
 theorem bs55_ok : Stack 282 bs55 := Stack.cons (ps := bs54) (by decide : Nat.Prime 281) (by decide : 278 ≤ 281) (by decide) (by decide +kernel) bs54_ok
 
 def bs56 : List Nat := 283 :: bs55
-set_option maxRecDepth 8192 in
 theorem bs56_ok : Stack 284 bs56 := Stack.cons (ps := bs55) (by decide : Nat.Prime 283) (by decide : 282 ≤ 283) (by decide) (by decide +kernel) bs55_ok
 
 def bs57 : List Nat := 293 :: bs56
-set_option maxRecDepth 8192 in
 theorem bs57_ok : Stack 294 bs57 := Stack.cons (ps := bs56) (by decide : Nat.Prime 293) (by decide : 284 ≤ 293) (by decide) (by decide +kernel) bs56_ok
 
 def bs58 : List Nat := 307 :: bs57
-set_option maxRecDepth 8192 in
 theorem bs58_ok : Stack 308 bs58 := Stack.cons (ps := bs57) (by decide : Nat.Prime 307) (by decide : 294 ≤ 307) (by decide) (by decide +kernel) bs57_ok
 
 def bs59 : List Nat := 311 :: bs58
-set_option maxRecDepth 8192 in
 theorem bs59_ok : Stack 312 bs59 := Stack.cons (ps := bs58) (by decide : Nat.Prime 311) (by decide : 308 ≤ 311) (by decide) (by decide +kernel) bs58_ok
 
 def bs60 : List Nat := 313 :: bs59
-set_option maxRecDepth 8192 in
 theorem bs60_ok : Stack 314 bs60 := Stack.cons (ps := bs59) (by decide : Nat.Prime 313) (by decide : 312 ≤ 313) (by decide) (by decide +kernel) bs59_ok
 
 def bs61 : List Nat := 317 :: bs60
-set_option maxRecDepth 8192 in
 theorem bs61_ok : Stack 318 bs61 := Stack.cons (ps := bs60) (by decide : Nat.Prime 317) (by decide : 314 ≤ 317) (by decide) (by decide +kernel) bs60_ok
 
 def bs62 : List Nat := 331 :: bs61
-set_option maxRecDepth 8192 in
 theorem bs62_ok : Stack 332 bs62 := Stack.cons (ps := bs61) (by decide : Nat.Prime 331) (by decide : 318 ≤ 331) (by decide) (by decide +kernel) bs61_ok
 
 def bs63 : List Nat := 337 :: bs62
-set_option maxRecDepth 8192 in
 theorem bs63_ok : Stack 338 bs63 := Stack.cons (ps := bs62) (by decide : Nat.Prime 337) (by decide : 332 ≤ 337) (by decide) (by decide +kernel) bs62_ok
 
 def bs64 : List Nat := 347 :: bs63
-set_option maxRecDepth 8192 in
 theorem bs64_ok : Stack 348 bs64 := Stack.cons (ps := bs63) (by decide : Nat.Prime 347) (by decide : 338 ≤ 347) (by decide) (by decide +kernel) bs63_ok
 
 def bs65 : List Nat := 349 :: bs64
-set_option maxRecDepth 8192 in
 theorem bs65_ok : Stack 350 bs65 := Stack.cons (ps := bs64) (by decide : Nat.Prime 349) (by decide : 348 ≤ 349) (by decide) (by decide +kernel) bs64_ok
 
 def bs66 : List Nat := 353 :: bs65
-set_option maxRecDepth 8192 in
 theorem bs66_ok : Stack 354 bs66 := Stack.cons (ps := bs65) (by decide : Nat.Prime 353) (by decide : 350 ≤ 353) (by decide) (by decide +kernel) bs65_ok
 
 def bs67 : List Nat := 359 :: bs66
-set_option maxRecDepth 8192 in
 theorem bs67_ok : Stack 360 bs67 := Stack.cons (ps := bs66) (by decide : Nat.Prime 359) (by decide : 354 ≤ 359) (by decide) (by decide +kernel) bs66_ok
 
 def bs68 : List Nat := 367 :: bs67
-set_option maxRecDepth 8192 in
 theorem bs68_ok : Stack 368 bs68 := Stack.cons (ps := bs67) (by decide : Nat.Prime 367) (by decide : 360 ≤ 367) (by decide) (by decide +kernel) bs67_ok
 
 def bs69 : List Nat := 373 :: bs68
-set_option maxRecDepth 8192 in
 theorem bs69_ok : Stack 374 bs69 := Stack.cons (ps := bs68) (by decide : Nat.Prime 373) (by decide : 368 ≤ 373) (by decide) (by decide +kernel) bs68_ok
 
 def bs70 : List Nat := 379 :: bs69
-set_option maxRecDepth 8192 in
 theorem bs70_ok : Stack 380 bs70 := Stack.cons (ps := bs69) (by decide : Nat.Prime 379) (by decide : 374 ≤ 379) (by decide) (by decide +kernel) bs69_ok
 
 def bs71 : List Nat := 383 :: bs70
-set_option maxRecDepth 8192 in
 theorem bs71_ok : Stack 384 bs71 := Stack.cons (ps := bs70) (by decide : Nat.Prime 383) (by decide : 380 ≤ 383) (by decide) (by decide +kernel) bs70_ok
 
 def bs72 : List Nat := 389 :: bs71
-set_option maxRecDepth 8192 in
 theorem bs72_ok : Stack 390 bs72 := Stack.cons (ps := bs71) (by decide : Nat.Prime 389) (by decide : 384 ≤ 389) (by decide) (by decide +kernel) bs71_ok
 
 def bs73 : List Nat := 397 :: bs72
-set_option maxRecDepth 8192 in
 theorem bs73_ok : Stack 398 bs73 := Stack.cons (ps := bs72) (by decide : Nat.Prime 397) (by decide : 390 ≤ 397) (by decide) (by decide +kernel) bs72_ok
 
 def bs74 : List Nat := 401 :: bs73
-set_option maxRecDepth 8192 in
 theorem bs74_ok : Stack 402 bs74 := Stack.cons (ps := bs73) (by decide : Nat.Prime 401) (by decide : 398 ≤ 401) (by decide) (by decide +kernel) bs73_ok
 
 def bs75 : List Nat := 409 :: bs74
-set_option maxRecDepth 8192 in
 theorem bs75_ok : Stack 410 bs75 := Stack.cons (ps := bs74) (by decide : Nat.Prime 409) (by decide : 402 ≤ 409) (by decide) (by decide +kernel) bs74_ok
 
 def bs76 : List Nat := 419 :: bs75
-set_option maxRecDepth 8192 in
 theorem bs76_ok : Stack 420 bs76 := Stack.cons (ps := bs75) (by decide : Nat.Prime 419) (by decide : 410 ≤ 419) (by decide) (by decide +kernel) bs75_ok
 
 def bs77 : List Nat := 421 :: bs76
-set_option maxRecDepth 8192 in
 theorem bs77_ok : Stack 422 bs77 := Stack.cons (ps := bs76) (by decide : Nat.Prime 421) (by decide : 420 ≤ 421) (by decide) (by decide +kernel) bs76_ok
 
 def bs78 : List Nat := 431 :: bs77
-set_option maxRecDepth 8192 in
 theorem bs78_ok : Stack 432 bs78 := Stack.cons (ps := bs77) (by decide : Nat.Prime 431) (by decide : 422 ≤ 431) (by decide) (by decide +kernel) bs77_ok
 
 def bs79 : List Nat := 433 :: bs78
-set_option maxRecDepth 8192 in
 theorem bs79_ok : Stack 434 bs79 := Stack.cons (ps := bs78) (by decide : Nat.Prime 433) (by decide : 432 ≤ 433) (by decide) (by decide +kernel) bs78_ok
 
 def bs80 : List Nat := 439 :: bs79
-set_option maxRecDepth 8192 in
 theorem bs80_ok : Stack 440 bs80 := Stack.cons (ps := bs79) (by decide : Nat.Prime 439) (by decide : 434 ≤ 439) (by decide) (by decide +kernel) bs79_ok
 
 def bs81 : List Nat := 443 :: bs80
-set_option maxRecDepth 8192 in
 theorem bs81_ok : Stack 444 bs81 := Stack.cons (ps := bs80) (by decide : Nat.Prime 443) (by decide : 440 ≤ 443) (by decide) (by decide +kernel) bs80_ok
 
 def bs82 : List Nat := 449 :: bs81
-set_option maxRecDepth 8192 in
 theorem bs82_ok : Stack 450 bs82 := Stack.cons (ps := bs81) (by decide : Nat.Prime 449) (by decide : 444 ≤ 449) (by decide) (by decide +kernel) bs81_ok
 
 def bs83 : List Nat := 457 :: bs82
-set_option maxRecDepth 8192 in
 theorem bs83_ok : Stack 458 bs83 := Stack.cons (ps := bs82) (by decide : Nat.Prime 457) (by decide : 450 ≤ 457) (by decide) (by decide +kernel) bs82_ok
 
 def bs84 : List Nat := 461 :: bs83
-set_option maxRecDepth 8192 in
 theorem bs84_ok : Stack 462 bs84 := Stack.cons (ps := bs83) (by decide : Nat.Prime 461) (by decide : 458 ≤ 461) (by decide) (by decide +kernel) bs83_ok
 
 def bs85 : List Nat := 463 :: bs84
-set_option maxRecDepth 8192 in
 theorem bs85_ok : Stack 464 bs85 := Stack.cons (ps := bs84) (by decide : Nat.Prime 463) (by decide : 462 ≤ 463) (by decide) (by decide +kernel) bs84_ok
 
 def bs86 : List Nat := 467 :: bs85
-set_option maxRecDepth 8192 in
 theorem bs86_ok : Stack 468 bs86 := Stack.cons (ps := bs85) (by decide : Nat.Prime 467) (by decide : 464 ≤ 467) (by decide) (by decide +kernel) bs85_ok
 
 def bs87 : List Nat := 479 :: bs86
-set_option maxRecDepth 8192 in
 theorem bs87_ok : Stack 480 bs87 := Stack.cons (ps := bs86) (by decide : Nat.Prime 479) (by decide : 468 ≤ 479) (by decide) (by decide +kernel) bs86_ok
 
 def bs88 : List Nat := 487 :: bs87
-set_option maxRecDepth 8192 in
 theorem bs88_ok : Stack 488 bs88 := Stack.cons (ps := bs87) (by decide : Nat.Prime 487) (by decide : 480 ≤ 487) (by decide) (by decide +kernel) bs87_ok
 
 def bs89 : List Nat := 491 :: bs88
-set_option maxRecDepth 8192 in
 theorem bs89_ok : Stack 492 bs89 := Stack.cons (ps := bs88) (by decide : Nat.Prime 491) (by decide : 488 ≤ 491) (by decide) (by decide +kernel) bs88_ok
 
 def bs90 : List Nat := 499 :: bs89
-set_option maxRecDepth 8192 in
 theorem bs90_ok : Stack 500 bs90 := Stack.cons (ps := bs89) (by decide : Nat.Prime 499) (by decide : 492 ≤ 499) (by decide) (by decide +kernel) bs89_ok
 
 def bs91 : List Nat := 503 :: bs90
-set_option maxRecDepth 8192 in
 theorem bs91_ok : Stack 504 bs91 := Stack.cons (ps := bs90) (by decide : Nat.Prime 503) (by decide : 500 ≤ 503) (by decide) (by decide +kernel) bs90_ok
 
 def bs92 : List Nat := 509 :: bs91
-set_option maxRecDepth 8192 in
 theorem bs92_ok : Stack 510 bs92 := Stack.cons (ps := bs91) (by decide : Nat.Prime 509) (by decide : 504 ≤ 509) (by decide) (by decide +kernel) bs91_ok
 
 def bs93 : List Nat := 521 :: bs92
-set_option maxRecDepth 8192 in
 theorem bs93_ok : Stack 522 bs93 := Stack.cons (ps := bs92) (by decide : Nat.Prime 521) (by decide : 510 ≤ 521) (by decide) (by decide +kernel) bs92_ok
 
 def bs94 : List Nat := 523 :: bs93
-set_option maxRecDepth 8192 in
 theorem bs94_ok : Stack 524 bs94 := Stack.cons (ps := bs93) (by decide : Nat.Prime 523) (by decide : 522 ≤ 523) (by decide) (by decide +kernel) bs93_ok
 
 def bs95 : List Nat := 541 :: bs94
-set_option maxRecDepth 8192 in
 theorem bs95_ok : Stack 542 bs95 := Stack.cons (ps := bs94) (by decide : Nat.Prime 541) (by decide : 524 ≤ 541) (by decide) (by decide +kernel) bs94_ok
 
 def bs96 : List Nat := 547 :: bs95
-set_option maxRecDepth 8192 in
 theorem bs96_ok : Stack 548 bs96 := Stack.cons (ps := bs95) (by decide : Nat.Prime 547) (by decide : 542 ≤ 547) (by decide) (by decide +kernel) bs95_ok
 
 def bs97 : List Nat := 557 :: bs96
-set_option maxRecDepth 8192 in
 theorem bs97_ok : Stack 558 bs97 := Stack.cons (ps := bs96) (by decide : Nat.Prime 557) (by decide : 548 ≤ 557) (by decide) (by decide +kernel) bs96_ok
 
 def bs98 : List Nat := 563 :: bs97
-set_option maxRecDepth 8192 in
 theorem bs98_ok : Stack 564 bs98 := Stack.cons (ps := bs97) (by decide : Nat.Prime 563) (by decide : 558 ≤ 563) (by decide) (by decide +kernel) bs97_ok
 
 def bs99 : List Nat := 569 :: bs98
-set_option maxRecDepth 8192 in
 theorem bs99_ok : Stack 570 bs99 := Stack.cons (ps := bs98) (by decide : Nat.Prime 569) (by decide : 564 ≤ 569) (by decide) (by decide +kernel) bs98_ok
 
 def bs100 : List Nat := 571 :: bs99
-set_option maxRecDepth 8192 in
 theorem bs100_ok : Stack 572 bs100 := Stack.cons (ps := bs99) (by decide : Nat.Prime 571) (by decide : 570 ≤ 571) (by decide) (by decide +kernel) bs99_ok
 
 def bs101 : List Nat := 577 :: bs100
-set_option maxRecDepth 8192 in
 theorem bs101_ok : Stack 578 bs101 := Stack.cons (ps := bs100) (by decide : Nat.Prime 577) (by decide : 572 ≤ 577) (by decide) (by decide +kernel) bs100_ok
 
 def bs102 : List Nat := 587 :: bs101
-set_option maxRecDepth 8192 in
 theorem bs102_ok : Stack 588 bs102 := Stack.cons (ps := bs101) (by decide : Nat.Prime 587) (by decide : 578 ≤ 587) (by decide) (by decide +kernel) bs101_ok
 
 def bs103 : List Nat := 593 :: bs102
-set_option maxRecDepth 8192 in
 theorem bs103_ok : Stack 594 bs103 := Stack.cons (ps := bs102) (by decide : Nat.Prime 593) (by decide : 588 ≤ 593) (by decide) (by decide +kernel) bs102_ok
 
 def bs104 : List Nat := 599 :: bs103
-set_option maxRecDepth 8192 in
 theorem bs104_ok : Stack 600 bs104 := Stack.cons (ps := bs103) (by decide : Nat.Prime 599) (by decide : 594 ≤ 599) (by decide) (by decide +kernel) bs103_ok
 
 def bs105 : List Nat := 601 :: bs104
-set_option maxRecDepth 8192 in
 theorem bs105_ok : Stack 602 bs105 := Stack.cons (ps := bs104) (by decide : Nat.Prime 601) (by decide : 600 ≤ 601) (by decide) (by decide +kernel) bs104_ok
 
 def bs106 : List Nat := 607 :: bs105
-set_option maxRecDepth 8192 in
 theorem bs106_ok : Stack 608 bs106 := Stack.cons (ps := bs105) (by decide : Nat.Prime 607) (by decide : 602 ≤ 607) (by decide) (by decide +kernel) bs105_ok
 
 def bs107 : List Nat := 613 :: bs106
-set_option maxRecDepth 8192 in
 theorem bs107_ok : Stack 614 bs107 := Stack.cons (ps := bs106) (by decide : Nat.Prime 613) (by decide : 608 ≤ 613) (by decide) (by decide +kernel) bs106_ok
-
 
 theorem witnessRank {k n p q : Nat} (hk : 1 ≤ k) (pp : p.Prime) (hq : q.Prime)
     (val : q=p^2-2) (ct : Nat.primeCounting q=k*n) :
@@ -3022,458 +2326,287 @@ theorem witnessRank {k n p q : Nat} (hk : 1 ≤ k) (pp : p.Prime) (hq : q.Prime)
   rw [Nat.count_succ, if_pos hq] at ct
   rw [← val, show k*n-1 = Nat.count Nat.Prime q by omega, Nat.nth_count hq]
 def cut232288079_0 : core memoPi bs0 232288079 = 48267657 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run11 : replay memoPi 232288079 11 bs11 48267657 = 31611643 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_11 : core memoPi bs11 232288079 = 31611643 := by
   have t := replay_sound memoPi 232288079 11 bs11 48267657 (show core memoPi bs0 232288079 = 48267657 from cut232288079_0)
   rw [cut232288079_run11] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run13 : replay memoPi 232288079 2 bs13 31611643 = 30566590 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_13 : core memoPi bs13 232288079 = 30566590 := by
   have t := replay_sound memoPi 232288079 2 bs13 31611643 (show core memoPi bs11 232288079 = 31611643 from cut232288079_11)
   rw [cut232288079_run13] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run15 : replay memoPi 232288079 2 bs15 30566590 = 29686212 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_15 : core memoPi bs15 232288079 = 29686212 := by
   have t := replay_sound memoPi 232288079 2 bs15 30566590 (show core memoPi bs13 232288079 = 30566590 from cut232288079_13)
   rw [cut232288079_run15] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run17 : replay memoPi 232288079 2 bs17 29686212 = 28908474 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_17 : core memoPi bs17 232288079 = 28908474 := by
   have t := replay_sound memoPi 232288079 2 bs17 29686212 (show core memoPi bs15 232288079 = 29686212 from cut232288079_15)
   rw [cut232288079_run17] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run19 : replay memoPi 232288079 2 bs19 28908474 = 28238336 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_19 : core memoPi bs19 232288079 = 28238336 := by
   have t := replay_sound memoPi 232288079 2 bs19 28908474 (show core memoPi bs17 232288079 = 28908474 from cut232288079_17)
   rw [cut232288079_run19] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run21 : replay memoPi 232288079 2 bs21 28238336 = 27669139 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_21 : core memoPi bs21 232288079 = 27669139 := by
   have t := replay_sound memoPi 232288079 2 bs21 28238336 (show core memoPi bs19 232288079 = 28238336 from cut232288079_19)
   rw [cut232288079_run21] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run22 : replay memoPi 232288079 1 bs22 27669139 = 27399683 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_22 : core memoPi bs22 232288079 = 27399683 := by
   have t := replay_sound memoPi 232288079 1 bs22 27669139 (show core memoPi bs21 232288079 = 27669139 from cut232288079_21)
   rw [cut232288079_run22] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run23 : replay memoPi 232288079 1 bs23 27399683 = 27142699 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_23 : core memoPi bs23 232288079 = 27142699 := by
   have t := replay_sound memoPi 232288079 1 bs23 27399683 (show core memoPi bs22 232288079 = 27399683 from cut232288079_22)
   rw [cut232288079_run23] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run24 : replay memoPi 232288079 1 bs24 27142699 = 26892713 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_24 : core memoPi bs24 232288079 = 26892713 := by
   have t := replay_sound memoPi 232288079 1 bs24 27142699 (show core memoPi bs23 232288079 = 27142699 from cut232288079_23)
   rw [cut232288079_run24] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run25 : replay memoPi 232288079 1 bs25 26892713 = 26653700 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_25 : core memoPi bs25 232288079 = 26653700 := by
   have t := replay_sound memoPi 232288079 1 bs25 26892713 (show core memoPi bs24 232288079 = 26892713 from cut232288079_24)
   rw [cut232288079_run25] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run26 : replay memoPi 232288079 1 bs26 26653700 = 26442893 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_26 : core memoPi bs26 232288079 = 26442893 := by
   have t := replay_sound memoPi 232288079 1 bs26 26653700 (show core memoPi bs25 232288079 = 26653700 from cut232288079_25)
   rw [cut232288079_run26] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run27 : replay memoPi 232288079 1 bs27 26442893 = 26240156 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_27 : core memoPi bs27 232288079 = 26240156 := by
   have t := replay_sound memoPi 232288079 1 bs27 26442893 (show core memoPi bs26 232288079 = 26442893 from cut232288079_26)
   rw [cut232288079_run27] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run28 : replay memoPi 232288079 1 bs28 26240156 = 26047818 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_28 : core memoPi bs28 232288079 = 26047818 := by
   have t := replay_sound memoPi 232288079 1 bs28 26240156 (show core memoPi bs27 232288079 = 26240156 from cut232288079_27)
   rw [cut232288079_run28] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run29 : replay memoPi 232288079 1 bs29 26047818 = 25859670 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_29 : core memoPi bs29 232288079 = 25859670 := by
   have t := replay_sound memoPi 232288079 1 bs29 26047818 (show core memoPi bs28 232288079 = 26047818 from cut232288079_28)
   rw [cut232288079_run29] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run30 : replay memoPi 232288079 1 bs30 25859670 = 25685506 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_30 : core memoPi bs30 232288079 = 25685506 := by
   have t := replay_sound memoPi 232288079 1 bs30 25859670 (show core memoPi bs29 232288079 = 25859670 from cut232288079_29)
   rw [cut232288079_run30] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run31 : replay memoPi 232288079 1 bs31 25685506 = 25514891 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_31 : core memoPi bs31 232288079 = 25514891 := by
   have t := replay_sound memoPi 232288079 1 bs31 25685506 (show core memoPi bs30 232288079 = 25685506 from cut232288079_30)
   rw [cut232288079_run31] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run32 : replay memoPi 232288079 1 bs32 25514891 = 25352021 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_32 : core memoPi bs32 232288079 = 25352021 := by
   have t := replay_sound memoPi 232288079 1 bs32 25514891 (show core memoPi bs31 232288079 = 25514891 from cut232288079_31)
   rw [cut232288079_run32] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run33 : replay memoPi 232288079 1 bs33 25352021 = 25196294 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_33 : core memoPi bs33 232288079 = 25196294 := by
   have t := replay_sound memoPi 232288079 1 bs33 25352021 (show core memoPi bs32 232288079 = 25352021 from cut232288079_32)
   rw [cut232288079_run33] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run34 : replay memoPi 232288079 1 bs34 25196294 = 25045340 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_34 : core memoPi bs34 232288079 = 25045340 := by
   have t := replay_sound memoPi 232288079 1 bs34 25196294 (show core memoPi bs33 232288079 = 25196294 from cut232288079_33)
   rw [cut232288079_run34] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run35 : replay memoPi 232288079 1 bs35 25045340 = 24900628 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_35 : core memoPi bs35 232288079 = 24900628 := by
   have t := replay_sound memoPi 232288079 1 bs35 25045340 (show core memoPi bs34 232288079 = 25045340 from cut232288079_34)
   rw [cut232288079_run35] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run36 : replay memoPi 232288079 1 bs36 24900628 = 24761718 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_36 : core memoPi bs36 232288079 = 24761718 := by
   have t := replay_sound memoPi 232288079 1 bs36 24900628 (show core memoPi bs35 232288079 = 24900628 from cut232288079_35)
   rw [cut232288079_run36] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run37 : replay memoPi 232288079 1 bs37 24761718 = 24625238 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_37 : core memoPi bs37 232288079 = 24625238 := by
   have t := replay_sound memoPi 232288079 1 bs37 24761718 (show core memoPi bs36 232288079 = 24761718 from cut232288079_36)
   rw [cut232288079_run37] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run39 : replay memoPi 232288079 2 bs39 24625238 = 24370483 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_39 : core memoPi bs39 232288079 = 24370483 := by
   have t := replay_sound memoPi 232288079 2 bs39 24625238 (show core memoPi bs37 232288079 = 24625238 from cut232288079_37)
   rw [cut232288079_run39] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run41 : replay memoPi 232288079 2 bs41 24370483 = 24126556 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_41 : core memoPi bs41 232288079 = 24126556 := by
   have t := replay_sound memoPi 232288079 2 bs41 24370483 (show core memoPi bs39 232288079 = 24370483 from cut232288079_39)
   rw [cut232288079_run41] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run43 : replay memoPi 232288079 2 bs43 24126556 = 23906772 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_43 : core memoPi bs43 232288079 = 23906772 := by
   have t := replay_sound memoPi 232288079 2 bs43 24126556 (show core memoPi bs41 232288079 = 24126556 from cut232288079_41)
   rw [cut232288079_run43] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run45 : replay memoPi 232288079 2 bs45 23906772 = 23700212 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_45 : core memoPi bs45 232288079 = 23700212 := by
   have t := replay_sound memoPi 232288079 2 bs45 23906772 (show core memoPi bs43 232288079 = 23906772 from cut232288079_43)
   rw [cut232288079_run45] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run47 : replay memoPi 232288079 2 bs47 23700212 = 23502913 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_47 : core memoPi bs47 232288079 = 23502913 := by
   have t := replay_sound memoPi 232288079 2 bs47 23700212 (show core memoPi bs45 232288079 = 23700212 from cut232288079_45)
   rw [cut232288079_run47] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run49 : replay memoPi 232288079 2 bs49 23502913 = 23315687 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_49 : core memoPi bs49 232288079 = 23315687 := by
   have t := replay_sound memoPi 232288079 2 bs49 23502913 (show core memoPi bs47 232288079 = 23502913 from cut232288079_47)
   rw [cut232288079_run49] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run51 : replay memoPi 232288079 2 bs51 23315687 = 23140582 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_51 : core memoPi bs51 232288079 = 23140582 := by
   have t := replay_sound memoPi 232288079 2 bs51 23315687 (show core memoPi bs49 232288079 = 23315687 from cut232288079_49)
   rw [cut232288079_run51] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run53 : replay memoPi 232288079 2 bs53 23140582 = 22973739 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_53 : core memoPi bs53 232288079 = 22973739 := by
   have t := replay_sound memoPi 232288079 2 bs53 23140582 (show core memoPi bs51 232288079 = 23140582 from cut232288079_51)
   rw [cut232288079_run53] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run55 : replay memoPi 232288079 2 bs55 22973739 = 22813878 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_55 : core memoPi bs55 232288079 = 22813878 := by
   have t := replay_sound memoPi 232288079 2 bs55 22973739 (show core memoPi bs53 232288079 = 22973739 from cut232288079_53)
   rw [cut232288079_run55] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run57 : replay memoPi 232288079 2 bs57 22813878 = 22660519 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_57 : core memoPi bs57 232288079 = 22660519 := by
   have t := replay_sound memoPi 232288079 2 bs57 22813878 (show core memoPi bs55 232288079 = 22813878 from cut232288079_55)
   rw [cut232288079_run57] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run59 : replay memoPi 232288079 2 bs59 22660519 = 22519107 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_59 : core memoPi bs59 232288079 = 22519107 := by
   have t := replay_sound memoPi 232288079 2 bs59 22660519 (show core memoPi bs57 232288079 = 22660519 from cut232288079_57)
   rw [cut232288079_run59] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run61 : replay memoPi 232288079 2 bs61 22519107 = 22381573 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_61 : core memoPi bs61 232288079 = 22381573 := by
   have t := replay_sound memoPi 232288079 2 bs61 22519107 (show core memoPi bs59 232288079 = 22519107 from cut232288079_59)
   rw [cut232288079_run61] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run63 : replay memoPi 232288079 2 bs63 22381573 = 22253080 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_63 : core memoPi bs63 232288079 = 22253080 := by
   have t := replay_sound memoPi 232288079 2 bs63 22381573 (show core memoPi bs61 232288079 = 22381573 from cut232288079_61)
   rw [cut232288079_run63] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run65 : replay memoPi 232288079 2 bs65 22253080 = 22130801 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_65 : core memoPi bs65 232288079 = 22130801 := by
   have t := replay_sound memoPi 232288079 2 bs65 22253080 (show core memoPi bs63 232288079 = 22253080 from cut232288079_63)
   rw [cut232288079_run65] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run67 : replay memoPi 232288079 2 bs67 22130801 = 22012204 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_67 : core memoPi bs67 232288079 = 22012204 := by
   have t := replay_sound memoPi 232288079 2 bs67 22130801 (show core memoPi bs65 232288079 = 22130801 from cut232288079_65)
   rw [cut232288079_run67] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run69 : replay memoPi 232288079 2 bs69 22012204 = 21898930 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_69 : core memoPi bs69 232288079 = 21898930 := by
   have t := replay_sound memoPi 232288079 2 bs69 22012204 (show core memoPi bs67 232288079 = 22012204 from cut232288079_67)
   rw [cut232288079_run69] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run71 : replay memoPi 232288079 2 bs71 21898930 = 21789715 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_71 : core memoPi bs71 232288079 = 21789715 := by
   have t := replay_sound memoPi 232288079 2 bs71 21898930 (show core memoPi bs69 232288079 = 21898930 from cut232288079_69)
   rw [cut232288079_run71] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run73 : replay memoPi 232288079 2 bs73 21789715 = 21684566 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_73 : core memoPi bs73 232288079 = 21684566 := by
   have t := replay_sound memoPi 232288079 2 bs73 21789715 (show core memoPi bs71 232288079 = 21789715 from cut232288079_71)
   rw [cut232288079_run73] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run75 : replay memoPi 232288079 2 bs75 21684566 = 21583217 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_75 : core memoPi bs75 232288079 = 21583217 := by
   have t := replay_sound memoPi 232288079 2 bs75 21684566 (show core memoPi bs73 232288079 = 21684566 from cut232288079_73)
   rw [cut232288079_run75] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run77 : replay memoPi 232288079 2 bs77 21583217 = 21486066 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_77 : core memoPi bs77 232288079 = 21486066 := by
   have t := replay_sound memoPi 232288079 2 bs77 21583217 (show core memoPi bs75 232288079 = 21583217 from cut232288079_75)
   rw [cut232288079_run77] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run79 : replay memoPi 232288079 2 bs79 21486066 = 21392114 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_79 : core memoPi bs79 232288079 = 21392114 := by
   have t := replay_sound memoPi 232288079 2 bs79 21486066 (show core memoPi bs77 232288079 = 21486066 from cut232288079_77)
   rw [cut232288079_run79] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run81 : replay memoPi 232288079 2 bs81 21392114 = 21300549 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_81 : core memoPi bs81 232288079 = 21300549 := by
   have t := replay_sound memoPi 232288079 2 bs81 21392114 (show core memoPi bs79 232288079 = 21392114 from cut232288079_79)
   rw [cut232288079_run81] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run83 : replay memoPi 232288079 2 bs83 21300549 = 21211854 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_83 : core memoPi bs83 232288079 = 21211854 := by
   have t := replay_sound memoPi 232288079 2 bs83 21300549 (show core memoPi bs81 232288079 = 21300549 from cut232288079_81)
   rw [cut232288079_run83] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run85 : replay memoPi 232288079 2 bs85 21211854 = 21125282 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_85 : core memoPi bs85 232288079 = 21125282 := by
   have t := replay_sound memoPi 232288079 2 bs85 21211854 (show core memoPi bs83 232288079 = 21211854 from cut232288079_83)
   rw [cut232288079_run85] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run87 : replay memoPi 232288079 2 bs87 21125282 = 21041064 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_87 : core memoPi bs87 232288079 = 21041064 := by
   have t := replay_sound memoPi 232288079 2 bs87 21125282 (show core memoPi bs85 232288079 = 21125282 from cut232288079_85)
   rw [cut232288079_run87] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run89 : replay memoPi 232288079 2 bs89 21041064 = 20959905 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_89 : core memoPi bs89 232288079 = 20959905 := by
   have t := replay_sound memoPi 232288079 2 bs89 21041064 (show core memoPi bs87 232288079 = 21041064 from cut232288079_87)
   rw [cut232288079_run89] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run91 : replay memoPi 232288079 2 bs91 20959905 = 20880958 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_91 : core memoPi bs91 232288079 = 20880958 := by
   have t := replay_sound memoPi 232288079 2 bs91 20959905 (show core memoPi bs89 232288079 = 20959905 from cut232288079_89)
   rw [cut232288079_run91] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run93 : replay memoPi 232288079 2 bs93 20880958 = 20804293 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_93 : core memoPi bs93 232288079 = 20804293 := by
   have t := replay_sound memoPi 232288079 2 bs93 20880958 (show core memoPi bs91 232288079 = 20880958 from cut232288079_91)
   rw [cut232288079_run93] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run95 : replay memoPi 232288079 2 bs95 20804293 = 20730209 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_95 : core memoPi bs95 232288079 = 20730209 := by
   have t := replay_sound memoPi 232288079 2 bs95 20804293 (show core memoPi bs93 232288079 = 20804293 from cut232288079_93)
   rw [cut232288079_run95] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run97 : replay memoPi 232288079 2 bs97 20730209 = 20658914 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_97 : core memoPi bs97 232288079 = 20658914 := by
   have t := replay_sound memoPi 232288079 2 bs97 20730209 (show core memoPi bs95 232288079 = 20730209 from cut232288079_95)
   rw [cut232288079_run97] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run99 : replay memoPi 232288079 2 bs99 20658914 = 20589443 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_99 : core memoPi bs99 232288079 = 20589443 := by
   have t := replay_sound memoPi 232288079 2 bs99 20658914 (show core memoPi bs97 232288079 = 20658914 from cut232288079_97)
   rw [cut232288079_run99] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run101 : replay memoPi 232288079 2 bs101 20589443 = 20520989 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_101 : core memoPi bs101 232288079 = 20520989 := by
   have t := replay_sound memoPi 232288079 2 bs101 20589443 (show core memoPi bs99 232288079 = 20589443 from cut232288079_99)
   rw [cut232288079_run101] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run103 : replay memoPi 232288079 2 bs103 20520989 = 20454347 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_103 : core memoPi bs103 232288079 = 20454347 := by
   have t := replay_sound memoPi 232288079 2 bs103 20520989 (show core memoPi bs101 232288079 = 20520989 from cut232288079_101)
   rw [cut232288079_run103] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run105 : replay memoPi 232288079 2 bs105 20454347 = 20388814 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_105 : core memoPi bs105 232288079 = 20388814 := by
   have t := replay_sound memoPi 232288079 2 bs105 20454347 (show core memoPi bs103 232288079 = 20454347 from cut232288079_103)
   rw [cut232288079_run105] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut232288079_run107 : replay memoPi 232288079 2 bs107 20388814 = 20324317 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut232288079_107 : core memoPi bs107 232288079 = 20324317 := by
   have t := replay_sound memoPi 232288079 2 bs107 20388814 (show core memoPi bs105 232288079 = 20388814 from cut232288079_105)
   rw [cut232288079_run107] at t
@@ -3483,262 +2616,183 @@ theorem cut232288079_start : 20324317 = count 617 232288079 :=
   cut232288079_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 232288079).trans
     (quiet 232288079 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun1129 : correctRange memoPi 232288079 617 1129 20324317 = 18512000 := by decide +kernel
 
 theorem cut232288079_outer1129 : 18512000 = count 1129 232288079 :=
   cut232288079_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun1641 : correctRange memoPi 232288079 1129 1641 18512000 = 17438020 := by decide +kernel
 
 theorem cut232288079_outer1641 : 17438020 = count 1641 232288079 :=
   cut232288079_outerRun1641.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer1129)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun2153 : correctRange memoPi 232288079 1641 2153 17438020 = 16708682 := by decide +kernel
 
 theorem cut232288079_outer2153 : 16708682 = count 2153 232288079 :=
   cut232288079_outerRun2153.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer1641)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun2665 : correctRange memoPi 232288079 2153 2665 16708682 = 16153315 := by decide +kernel
 
 theorem cut232288079_outer2665 : 16153315 = count 2665 232288079 :=
   cut232288079_outerRun2665.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer2153)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun3177 : correctRange memoPi 232288079 2665 3177 16153315 = 15683421 := by decide +kernel
 
 theorem cut232288079_outer3177 : 15683421 = count 3177 232288079 :=
   cut232288079_outerRun3177.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer2665)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun3689 : correctRange memoPi 232288079 3177 3689 15683421 = 15276114 := by decide +kernel
 
 theorem cut232288079_outer3689 : 15276114 = count 3689 232288079 :=
   cut232288079_outerRun3689.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer3177)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun4201 : correctRange memoPi 232288079 3689 4201 15276114 = 14950236 := by decide +kernel
 
 theorem cut232288079_outer4201 : 14950236 = count 4201 232288079 :=
   cut232288079_outerRun4201.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer3689)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun4713 : correctRange memoPi 232288079 4201 4713 14950236 = 14661157 := by decide +kernel
 
 theorem cut232288079_outer4713 : 14661157 = count 4713 232288079 :=
   cut232288079_outerRun4713.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer4201)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun5225 : correctRange memoPi 232288079 4713 5225 14661157 = 14418978 := by decide +kernel
 
 theorem cut232288079_outer5225 : 14418978 = count 5225 232288079 :=
   cut232288079_outerRun5225.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer4713)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun5737 : correctRange memoPi 232288079 5225 5737 14418978 = 14196383 := by decide +kernel
 
 theorem cut232288079_outer5737 : 14196383 = count 5737 232288079 :=
   cut232288079_outerRun5737.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer5225)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun6249 : correctRange memoPi 232288079 5737 6249 14196383 = 14001021 := by decide +kernel
 
 theorem cut232288079_outer6249 : 14001021 = count 6249 232288079 :=
   cut232288079_outerRun6249.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer5737)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun6761 : correctRange memoPi 232288079 6249 6761 14001021 = 13831794 := by decide +kernel
 
 theorem cut232288079_outer6761 : 13831794 = count 6761 232288079 :=
   cut232288079_outerRun6761.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer6249)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun7273 : correctRange memoPi 232288079 6761 7273 13831794 = 13675038 := by decide +kernel
 
 theorem cut232288079_outer7273 : 13675038 = count 7273 232288079 :=
   cut232288079_outerRun7273.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer6761)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun7785 : correctRange memoPi 232288079 7273 7785 13675038 = 13540064 := by decide +kernel
 
 theorem cut232288079_outer7785 : 13540064 = count 7785 232288079 :=
   cut232288079_outerRun7785.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer7273)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun8297 : correctRange memoPi 232288079 7785 8297 13540064 = 13420956 := by decide +kernel
 
 theorem cut232288079_outer8297 : 13420956 = count 8297 232288079 :=
   cut232288079_outerRun8297.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer7785)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun8809 : correctRange memoPi 232288079 8297 8809 13420956 = 13314554 := by decide +kernel
 
 theorem cut232288079_outer8809 : 13314554 = count 8809 232288079 :=
   cut232288079_outerRun8809.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer8297)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun9321 : correctRange memoPi 232288079 8809 9321 13314554 = 13219403 := by decide +kernel
 
 theorem cut232288079_outer9321 : 13219403 = count 9321 232288079 :=
   cut232288079_outerRun9321.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer8809)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun9833 : correctRange memoPi 232288079 9321 9833 13219403 = 13130159 := by decide +kernel
 
 theorem cut232288079_outer9833 : 13130159 = count 9833 232288079 :=
   cut232288079_outerRun9833.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer9321)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun10345 : correctRange memoPi 232288079 9833 10345 13130159 = 13053281 := by decide +kernel
 
 theorem cut232288079_outer10345 : 13053281 = count 10345 232288079 :=
   cut232288079_outerRun10345.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer9833)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun10857 : correctRange memoPi 232288079 10345 10857 13053281 = 12996376 := by decide +kernel
 
 theorem cut232288079_outer10857 : 12996376 = count 10857 232288079 :=
   cut232288079_outerRun10857.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer10345)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun11369 : correctRange memoPi 232288079 10857 11369 12996376 = 12942912 := by decide +kernel
 
 theorem cut232288079_outer11369 : 12942912 = count 11369 232288079 :=
   cut232288079_outerRun11369.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer10857)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun11881 : correctRange memoPi 232288079 11369 11881 12942912 = 12898889 := by decide +kernel
 
 theorem cut232288079_outer11881 : 12898889 = count 11881 232288079 :=
   cut232288079_outerRun11881.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer11369)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun12393 : correctRange memoPi 232288079 11881 12393 12898889 = 12858318 := by decide +kernel
 
 theorem cut232288079_outer12393 : 12858318 = count 12393 232288079 :=
   cut232288079_outerRun12393.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer11881)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun12905 : correctRange memoPi 232288079 12393 12905 12858318 = 12824767 := by decide +kernel
 
 theorem cut232288079_outer12905 : 12824767 = count 12905 232288079 :=
   cut232288079_outerRun12905.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer12393)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun13417 : correctRange memoPi 232288079 12905 13417 12824767 = 12799043 := by decide +kernel
 
 theorem cut232288079_outer13417 : 12799043 = count 13417 232288079 :=
   cut232288079_outerRun13417.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer12905)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun13929 : correctRange memoPi 232288079 13417 13929 12799043 = 12779985 := by decide +kernel
 
 theorem cut232288079_outer13929 : 12779985 = count 13929 232288079 :=
   cut232288079_outerRun13929.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer13417)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun14441 : correctRange memoPi 232288079 13929 14441 12779985 = 12769226 := by decide +kernel
 
 theorem cut232288079_outer14441 : 12769226 = count 14441 232288079 :=
   cut232288079_outerRun14441.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer13929)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun14953 : correctRange memoPi 232288079 14441 14953 12769226 = 12762303 := by decide +kernel
 
 theorem cut232288079_outer14953 : 12762303 = count 14953 232288079 :=
   cut232288079_outerRun14953.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer14441)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut232288079_outerRun15241 : correctRange memoPi 232288079 14953 15241 12762303 = 12761448 := by decide +kernel
 
 theorem cut232288079_outer15241 : 12761448 = count 15241 232288079 :=
   cut232288079_outerRun15241.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut232288079_outer14953)
 theorem primeCount232288079 : Nat.primeCounting 232288079 = 12761448 := (count_eq_primeCounting (p := 15241) (v := 232288079) (by decide)).symm.trans cut232288079_outer15241.symm
 def cut45738167_0 : core memoPi bs0 45738167 = 9504039 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut45738167_run16 : replay memoPi 45738167 16 bs16 9504039 = 5764339 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut45738167_16 : core memoPi bs16 45738167 = 5764339 := by
   have t := replay_sound memoPi 45738167 16 bs16 9504039 (show core memoPi bs0 45738167 = 9504039 from cut45738167_0)
   rw [cut45738167_run16] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut45738167_run22 : replay memoPi 45738167 6 bs22 5764339 = 5394013 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut45738167_22 : core memoPi bs22 45738167 = 5394013 := by
   have t := replay_sound memoPi 45738167 6 bs22 5764339 (show core memoPi bs16 45738167 = 5764339 from cut45738167_16)
   rw [cut45738167_run22] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut45738167_run29 : replay memoPi 45738167 7 bs29 5394013 = 5093690 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut45738167_29 : core memoPi bs29 45738167 = 5093690 := by
   have t := replay_sound memoPi 45738167 7 bs29 5394013 (show core memoPi bs22 45738167 = 5394013 from cut45738167_22)
   rw [cut45738167_run29] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut45738167_run38 : replay memoPi 45738167 9 bs38 5093690 = 4831441 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut45738167_38 : core memoPi bs38 45738167 = 4831441 := by
   have t := replay_sound memoPi 45738167 9 bs38 5093690 (show core memoPi bs29 45738167 = 5093690 from cut45738167_29)
   rw [cut45738167_run38] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut45738167_run48 : replay memoPi 45738167 10 bs48 4831441 = 4623054 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut45738167_48 : core memoPi bs48 45738167 = 4623054 := by
   have t := replay_sound memoPi 45738167 10 bs48 4831441 (show core memoPi bs38 45738167 = 4831441 from cut45738167_38)
   rw [cut45738167_run48] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut45738167_run58 : replay memoPi 45738167 10 bs58 4623054 = 4465325 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut45738167_58 : core memoPi bs58 45738167 = 4465325 := by
   have t := replay_sound memoPi 45738167 10 bs58 4623054 (show core memoPi bs48 45738167 = 4623054 from cut45738167_48)
   rw [cut45738167_run58] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut45738167_run107 : replay memoPi 45738167 49 bs107 4465325 = 3985206 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut45738167_107 : core memoPi bs107 45738167 = 3985206 := by
   have t := replay_sound memoPi 45738167 49 bs107 4465325 (show core memoPi bs58 45738167 = 4465325 from cut45738167_58)
   rw [cut45738167_run107] at t
@@ -3748,134 +2802,93 @@ theorem cut45738167_start : 3985206 = count 617 45738167 :=
   cut45738167_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 45738167).trans
     (quiet 45738167 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun1129 : correctRange memoPi 45738167 617 1129 3985206 = 3578261 := by decide +kernel
 
 theorem cut45738167_outer1129 : 3578261 = count 1129 45738167 :=
   cut45738167_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun1641 : correctRange memoPi 45738167 1129 1641 3578261 = 3342353 := by decide +kernel
 
 theorem cut45738167_outer1641 : 3342353 = count 1641 45738167 :=
   cut45738167_outerRun1641.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer1129)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun2153 : correctRange memoPi 45738167 1641 2153 3342353 = 3187447 := by decide +kernel
 
 theorem cut45738167_outer2153 : 3187447 = count 2153 45738167 :=
   cut45738167_outerRun2153.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer1641)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun2665 : correctRange memoPi 45738167 2153 2665 3187447 = 3074983 := by decide +kernel
 
 theorem cut45738167_outer2665 : 3074983 = count 2665 45738167 :=
   cut45738167_outerRun2665.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer2153)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun3177 : correctRange memoPi 45738167 2665 3177 3074983 = 2985209 := by decide +kernel
 
 theorem cut45738167_outer3177 : 2985209 = count 3177 45738167 :=
   cut45738167_outerRun3177.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer2665)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun3689 : correctRange memoPi 45738167 3177 3689 2985209 = 2913593 := by decide +kernel
 
 theorem cut45738167_outer3689 : 2913593 = count 3689 45738167 :=
   cut45738167_outerRun3689.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer3177)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun4201 : correctRange memoPi 45738167 3689 4201 2913593 = 2862176 := by decide +kernel
 
 theorem cut45738167_outer4201 : 2862176 = count 4201 45738167 :=
   cut45738167_outerRun4201.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer3689)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun4713 : correctRange memoPi 45738167 4201 4713 2862176 = 2822061 := by decide +kernel
 
 theorem cut45738167_outer4713 : 2822061 = count 4713 45738167 :=
   cut45738167_outerRun4713.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer4201)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun5225 : correctRange memoPi 45738167 4713 5225 2822061 = 2794236 := by decide +kernel
 
 theorem cut45738167_outer5225 : 2794236 = count 5225 45738167 :=
   cut45738167_outerRun5225.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer4713)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun5737 : correctRange memoPi 45738167 5225 5737 2794236 = 2774857 := by decide +kernel
 
 theorem cut45738167_outer5737 : 2774857 = count 5737 45738167 :=
   cut45738167_outerRun5737.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer5225)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun6249 : correctRange memoPi 45738167 5737 6249 2774857 = 2763838 := by decide +kernel
 
 theorem cut45738167_outer6249 : 2763838 = count 6249 45738167 :=
   cut45738167_outerRun6249.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer5737)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun6761 : correctRange memoPi 45738167 6249 6761 2763838 = 2760200 := by decide +kernel
 
 theorem cut45738167_outer6761 : 2760200 = count 6761 45738167 :=
   cut45738167_outerRun6761.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer6249)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut45738167_outerRun6763 : correctRange memoPi 45738167 6761 6763 2760200 = 2760198 := by decide +kernel
 
 theorem cut45738167_outer6763 : 2760198 = count 6763 45738167 :=
   cut45738167_outerRun6763.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut45738167_outer6761)
 theorem primeCount45738167 : Nat.primeCounting 45738167 = 2760198 := (count_eq_primeCounting (p := 6763) (v := 45738167) (by decide)).symm.trans cut45738167_outer6763.symm
 def cut26204159_0 : core memoPi bs0 26204159 = 5445025 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut26204159_run17 : replay memoPi 26204159 17 bs17 5445025 = 3260303 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut26204159_17 : core memoPi bs17 26204159 = 3260303 := by
   have t := replay_sound memoPi 26204159 17 bs17 5445025 (show core memoPi bs0 26204159 = 5445025 from cut26204159_0)
   rw [cut26204159_run17] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut26204159_run27 : replay memoPi 26204159 10 bs27 3260303 = 2961879 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut26204159_27 : core memoPi bs27 26204159 = 2961879 := by
   have t := replay_sound memoPi 26204159 10 bs27 3260303 (show core memoPi bs17 26204159 = 3260303 from cut26204159_17)
   rw [cut26204159_run27] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut26204159_run39 : replay memoPi 26204159 12 bs39 2961879 = 2757565 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut26204159_39 : core memoPi bs39 26204159 = 2757565 := by
   have t := replay_sound memoPi 26204159 12 bs39 2961879 (show core memoPi bs27 26204159 = 2961879 from cut26204159_27)
   rw [cut26204159_run39] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut26204159_run52 : replay memoPi 26204159 13 bs52 2757565 = 2613435 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut26204159_52 : core memoPi bs52 26204159 = 2613435 := by
   have t := replay_sound memoPi 26204159 13 bs52 2757565 (show core memoPi bs39 26204159 = 2757565 from cut26204159_39)
   rw [cut26204159_run52] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut26204159_run107 : replay memoPi 26204159 55 bs107 2613435 = 2271834 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut26204159_107 : core memoPi bs107 26204159 = 2271834 := by
   have t := replay_sound memoPi 26204159 55 bs107 2613435 (show core memoPi bs52 26204159 = 2613435 from cut26204159_52)
   rw [cut26204159_run107] at t
@@ -3885,90 +2898,63 @@ theorem cut26204159_start : 2271834 = count 617 26204159 :=
   cut26204159_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 26204159).trans
     (quiet 26204159 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut26204159_outerRun1129 : correctRange memoPi 26204159 617 1129 2271834 = 2029240 := by decide +kernel
 
 theorem cut26204159_outer1129 : 2029240 = count 1129 26204159 :=
   cut26204159_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut26204159_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut26204159_outerRun1641 : correctRange memoPi 26204159 1129 1641 2029240 = 1891754 := by decide +kernel
 
 theorem cut26204159_outer1641 : 1891754 = count 1641 26204159 :=
   cut26204159_outerRun1641.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut26204159_outer1129)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut26204159_outerRun2153 : correctRange memoPi 26204159 1641 2153 1891754 = 1804669 := by decide +kernel
 
 theorem cut26204159_outer2153 : 1804669 = count 2153 26204159 :=
   cut26204159_outerRun2153.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut26204159_outer1641)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut26204159_outerRun2665 : correctRange memoPi 26204159 2153 2665 1804669 = 1744429 := by decide +kernel
 
 theorem cut26204159_outer2665 : 1744429 = count 2665 26204159 :=
   cut26204159_outerRun2665.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut26204159_outer2153)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut26204159_outerRun3177 : correctRange memoPi 26204159 2665 3177 1744429 = 1699751 := by decide +kernel
 
 theorem cut26204159_outer3177 : 1699751 = count 3177 26204159 :=
   cut26204159_outerRun3177.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut26204159_outer2665)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut26204159_outerRun3689 : correctRange memoPi 26204159 3177 3689 1699751 = 1668054 := by decide +kernel
 
 theorem cut26204159_outer3689 : 1668054 = count 3689 26204159 :=
   cut26204159_outerRun3689.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut26204159_outer3177)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut26204159_outerRun4201 : correctRange memoPi 26204159 3689 4201 1668054 = 1648995 := by decide +kernel
 
 theorem cut26204159_outer4201 : 1648995 = count 4201 26204159 :=
   cut26204159_outerRun4201.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut26204159_outer3689)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut26204159_outerRun4713 : correctRange memoPi 26204159 4201 4713 1648995 = 1638716 := by decide +kernel
 
 theorem cut26204159_outer4713 : 1638716 = count 4713 26204159 :=
   cut26204159_outerRun4713.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut26204159_outer4201)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut26204159_outerRun5119 : correctRange memoPi 26204159 4713 5119 1638716 = 1636443 := by decide +kernel
 
 theorem cut26204159_outer5119 : 1636443 = count 5119 26204159 :=
   cut26204159_outerRun5119.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut26204159_outer4713)
 theorem primeCount26204159 : Nat.primeCounting 26204159 = 1636443 := (count_eq_primeCounting (p := 5119) (v := 26204159) (by decide)).symm.trans cut26204159_outer5119.symm
 def cut13697399_0 : core memoPi bs0 13697399 = 2846217 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut13697399_run21 : replay memoPi 13697399 21 bs21 2846217 = 1631887 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut13697399_21 : core memoPi bs21 13697399 = 1631887 := by
   have t := replay_sound memoPi 13697399 21 bs21 2846217 (show core memoPi bs0 13697399 = 2846217 from cut13697399_0)
   rw [cut13697399_run21] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut13697399_run38 : replay memoPi 13697399 17 bs38 1631887 = 1450899 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut13697399_38 : core memoPi bs38 13697399 = 1450899 := by
   have t := replay_sound memoPi 13697399 17 bs38 1631887 (show core memoPi bs21 13697399 = 1631887 from cut13697399_21)
   rw [cut13697399_run38] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut13697399_run107 : replay memoPi 13697399 69 bs107 1450899 = 1177570 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut13697399_107 : core memoPi bs107 13697399 = 1177570 := by
   have t := replay_sound memoPi 13697399 69 bs107 1450899 (show core memoPi bs38 13697399 = 1450899 from cut13697399_38)
   rw [cut13697399_run107] at t
@@ -3978,76 +2964,53 @@ theorem cut13697399_start : 1177570 = count 617 13697399 :=
   cut13697399_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 13697399).trans
     (quiet 13697399 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut13697399_outerRun1129 : correctRange memoPi 13697399 617 1129 1177570 = 1046351 := by decide +kernel
 
 theorem cut13697399_outer1129 : 1046351 = count 1129 13697399 :=
   cut13697399_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut13697399_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut13697399_outerRun1641 : correctRange memoPi 13697399 1129 1641 1046351 = 975785 := by decide +kernel
 
 theorem cut13697399_outer1641 : 975785 = count 1641 13697399 :=
   cut13697399_outerRun1641.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut13697399_outer1129)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut13697399_outerRun2153 : correctRange memoPi 13697399 1641 2153 975785 = 934791 := by decide +kernel
 
 theorem cut13697399_outer2153 : 934791 = count 2153 13697399 :=
   cut13697399_outerRun2153.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut13697399_outer1641)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut13697399_outerRun2665 : correctRange memoPi 13697399 2153 2665 934791 = 910254 := by decide +kernel
 
 theorem cut13697399_outer2665 : 910254 = count 2665 13697399 :=
   cut13697399_outerRun2665.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut13697399_outer2153)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut13697399_outerRun3177 : correctRange memoPi 13697399 2665 3177 910254 = 896288 := by decide +kernel
 
 theorem cut13697399_outer3177 : 896288 = count 3177 13697399 :=
   cut13697399_outerRun3177.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut13697399_outer2665)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut13697399_outerRun3689 : correctRange memoPi 13697399 3177 3689 896288 = 891690 := by decide +kernel
 
 theorem cut13697399_outer3689 : 891690 = count 3689 13697399 :=
   cut13697399_outerRun3689.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut13697399_outer3177)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut13697399_outerRun3701 : correctRange memoPi 13697399 3689 3701 891690 = 891684 := by decide +kernel
 
 theorem cut13697399_outer3701 : 891684 = count 3701 13697399 :=
   cut13697399_outerRun3701.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut13697399_outer3689)
 theorem primeCount13697399 : Nat.primeCounting 13697399 = 891684 := (count_eq_primeCounting (p := 3701) (v := 13697399) (by decide)).symm.trans cut13697399_outer3701.symm
 def cut11377127_0 : core memoPi bs0 11377127 = 2364082 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut11377127_run23 : replay memoPi 11377127 23 bs23 2364082 = 1330489 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut11377127_23 : core memoPi bs23 11377127 = 1330489 := by
   have t := replay_sound memoPi 11377127 23 bs23 2364082 (show core memoPi bs0 11377127 = 2364082 from cut11377127_0)
   rw [cut11377127_run23] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut11377127_run42 : replay memoPi 11377127 19 bs42 1330489 = 1182464 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut11377127_42 : core memoPi bs42 11377127 = 1182464 := by
   have t := replay_sound memoPi 11377127 19 bs42 1330489 (show core memoPi bs23 11377127 = 1330489 from cut11377127_23)
   rw [cut11377127_run42] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut11377127_run107 : replay memoPi 11377127 65 bs107 1182464 = 975277 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut11377127_107 : core memoPi bs107 11377127 = 975277 := by
   have t := replay_sound memoPi 11377127 65 bs107 1182464 (show core memoPi bs42 11377127 = 1182464 from cut11377127_42)
   rw [cut11377127_run107] at t
@@ -4057,61 +3020,43 @@ theorem cut11377127_start : 975277 = count 617 11377127 :=
   cut11377127_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 11377127).trans
     (quiet 11377127 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut11377127_outerRun1129 : correctRange memoPi 11377127 617 1129 975277 = 865618 := by decide +kernel
 
 theorem cut11377127_outer1129 : 865618 = count 1129 11377127 :=
   cut11377127_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut11377127_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut11377127_outerRun1641 : correctRange memoPi 11377127 1129 1641 865618 = 808030 := by decide +kernel
 
 theorem cut11377127_outer1641 : 808030 = count 1641 11377127 :=
   cut11377127_outerRun1641.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut11377127_outer1129)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut11377127_outerRun2153 : correctRange memoPi 11377127 1641 2153 808030 = 776021 := by decide +kernel
 
 theorem cut11377127_outer2153 : 776021 = count 2153 11377127 :=
   cut11377127_outerRun2153.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut11377127_outer1641)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut11377127_outerRun2665 : correctRange memoPi 11377127 2153 2665 776021 = 758410 := by decide +kernel
 
 theorem cut11377127_outer2665 : 758410 = count 2665 11377127 :=
   cut11377127_outerRun2665.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut11377127_outer2153)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut11377127_outerRun3177 : correctRange memoPi 11377127 2665 3177 758410 = 750367 := by decide +kernel
 
 theorem cut11377127_outer3177 : 750367 = count 3177 11377127 :=
   cut11377127_outerRun3177.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut11377127_outer2665)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut11377127_outerRun3373 : correctRange memoPi 11377127 3177 3373 750367 = 749730 := by decide +kernel
 
 theorem cut11377127_outer3373 : 749730 = count 3373 11377127 :=
   cut11377127_outerRun3373.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut11377127_outer3177)
 theorem primeCount11377127 : Nat.primeCounting 11377127 = 749730 := (count_eq_primeCounting (p := 3373) (v := 11377127) (by decide)).symm.trans cut11377127_outer3373.symm
 def cut5331479_0 : core memoPi bs0 5331479 = 1107844 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut5331479_run32 : replay memoPi 5331479 32 bs32 1107844 = 584774 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut5331479_32 : core memoPi bs32 5331479 = 584774 := by
   have t := replay_sound memoPi 5331479 32 bs32 1107844 (show core memoPi bs0 5331479 = 1107844 from cut5331479_0)
   rw [cut5331479_run32] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut5331479_run107 : replay memoPi 5331479 75 bs107 584774 = 450611 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut5331479_107 : core memoPi bs107 5331479 = 450611 := by
   have t := replay_sound memoPi 5331479 75 bs107 584774 (show core memoPi bs32 5331479 = 584774 from cut5331479_32)
   rw [cut5331479_run107] at t
@@ -4121,47 +3066,33 @@ theorem cut5331479_start : 450611 = count 617 5331479 :=
   cut5331479_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 5331479).trans
     (quiet 5331479 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut5331479_outerRun1129 : correctRange memoPi 5331479 617 1129 450611 = 399847 := by decide +kernel
 
 theorem cut5331479_outer1129 : 399847 = count 1129 5331479 :=
   cut5331479_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut5331479_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut5331479_outerRun1641 : correctRange memoPi 5331479 1129 1641 399847 = 377780 := by decide +kernel
 
 theorem cut5331479_outer1641 : 377780 = count 1641 5331479 :=
   cut5331479_outerRun1641.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut5331479_outer1129)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut5331479_outerRun2153 : correctRange memoPi 5331479 1641 2153 377780 = 370299 := by decide +kernel
 
 theorem cut5331479_outer2153 : 370299 = count 2153 5331479 :=
   cut5331479_outerRun2153.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut5331479_outer1641)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut5331479_outerRun2309 : correctRange memoPi 5331479 2153 2309 370299 = 369931 := by decide +kernel
 
 theorem cut5331479_outer2309 : 369931 = count 2309 5331479 :=
   cut5331479_outerRun2309.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut5331479_outer2153)
 theorem primeCount5331479 : Nat.primeCounting 5331479 = 369931 := (count_eq_primeCounting (p := 2309) (v := 5331479) (by decide)).symm.trans cut5331479_outer2309.symm
 def cut5148359_0 : core memoPi bs0 5148359 = 1069793 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut5148359_run32 : replay memoPi 5148359 32 bs32 1069793 = 564727 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut5148359_32 : core memoPi bs32 5148359 = 564727 := by
   have t := replay_sound memoPi 5148359 32 bs32 1069793 (show core memoPi bs0 5148359 = 1069793 from cut5148359_0)
   rw [cut5148359_run32] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut5148359_run107 : replay memoPi 5148359 75 bs107 564727 = 434831 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut5148359_107 : core memoPi bs107 5148359 = 434831 := by
   have t := replay_sound memoPi 5148359 75 bs107 564727 (show core memoPi bs32 5148359 = 564727 from cut5148359_32)
   rw [cut5148359_run107] at t
@@ -4171,47 +3102,33 @@ theorem cut5148359_start : 434831 = count 617 5148359 :=
   cut5148359_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 5148359).trans
     (quiet 5148359 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut5148359_outerRun1129 : correctRange memoPi 5148359 617 1129 434831 = 385928 := by decide +kernel
 
 theorem cut5148359_outer1129 : 385928 = count 1129 5148359 :=
   cut5148359_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut5148359_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut5148359_outerRun1641 : correctRange memoPi 5148359 1129 1641 385928 = 365006 := by decide +kernel
 
 theorem cut5148359_outer1641 : 365006 = count 1641 5148359 :=
   cut5148359_outerRun1641.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut5148359_outer1129)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut5148359_outerRun2153 : correctRange memoPi 5148359 1641 2153 365006 = 358277 := by decide +kernel
 
 theorem cut5148359_outer2153 : 358277 = count 2153 5148359 :=
   cut5148359_outerRun2153.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut5148359_outer1641)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut5148359_outerRun2269 : correctRange memoPi 5148359 2153 2269 358277 = 358094 := by decide +kernel
 
 theorem cut5148359_outer2269 : 358094 = count 2269 5148359 :=
   cut5148359_outerRun2269.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut5148359_outer2153)
 theorem primeCount5148359 : Nat.primeCounting 5148359 = 358094 := (count_eq_primeCounting (p := 2269) (v := 5148359) (by decide)).symm.trans cut5148359_outer2269.symm
 def cut4355567_0 : core memoPi bs0 4355567 = 905056 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut4355567_run102 : replay memoPi 4355567 102 bs102 905056 = 370617 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut4355567_102 : core memoPi bs102 4355567 = 370617 := by
   have t := replay_sound memoPi 4355567 102 bs102 905056 (show core memoPi bs0 4355567 = 905056 from cut4355567_0)
   rw [cut4355567_run102] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut4355567_run107 : replay memoPi 4355567 5 bs107 370617 = 366546 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut4355567_107 : core memoPi bs107 4355567 = 366546 := by
   have t := replay_sound memoPi 4355567 5 bs107 370617 (show core memoPi bs102 4355567 = 370617 from cut4355567_102)
   rw [cut4355567_run107] at t
@@ -4221,40 +3138,28 @@ theorem cut4355567_start : 366546 = count 617 4355567 :=
   cut4355567_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 4355567).trans
     (quiet 4355567 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut4355567_outerRun1129 : correctRange memoPi 4355567 617 1129 366546 = 325781 := by decide +kernel
 
 theorem cut4355567_outer1129 : 325781 = count 1129 4355567 :=
   cut4355567_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut4355567_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut4355567_outerRun1641 : correctRange memoPi 4355567 1129 1641 325781 = 309776 := by decide +kernel
 
 theorem cut4355567_outer1641 : 309776 = count 1641 4355567 :=
   cut4355567_outerRun1641.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut4355567_outer1129)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut4355567_outerRun2087 : correctRange memoPi 4355567 1641 2087 309776 = 306446 := by decide +kernel
 
 theorem cut4355567_outer2087 : 306446 = count 2087 4355567 :=
   cut4355567_outerRun2087.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut4355567_outer1641)
 theorem primeCount4355567 : Nat.primeCounting 4355567 = 306446 := (count_eq_primeCounting (p := 2087) (v := 4355567) (by decide)).symm.trans cut4355567_outer2087.symm
 def cut4330559_0 : core memoPi bs0 4330559 = 899861 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut4330559_run102 : replay memoPi 4330559 102 bs102 899861 = 368460 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut4330559_102 : core memoPi bs102 4330559 = 368460 := by
   have t := replay_sound memoPi 4330559 102 bs102 899861 (show core memoPi bs0 4330559 = 899861 from cut4330559_0)
   rw [cut4330559_run102] at t
   exact t.symm
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut4330559_run107 : replay memoPi 4330559 5 bs107 368460 = 364411 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut4330559_107 : core memoPi bs107 4330559 = 364411 := by
   have t := replay_sound memoPi 4330559 5 bs107 368460 (show core memoPi bs102 4330559 = 368460 from cut4330559_102)
   rw [cut4330559_run107] at t
@@ -4264,32 +3169,23 @@ theorem cut4330559_start : 364411 = count 617 4330559 :=
   cut4330559_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 4330559).trans
     (quiet 4330559 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut4330559_outerRun1129 : correctRange memoPi 4330559 617 1129 364411 = 323910 := by decide +kernel
 
 theorem cut4330559_outer1129 : 323910 = count 1129 4330559 :=
   cut4330559_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut4330559_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut4330559_outerRun1641 : correctRange memoPi 4330559 1129 1641 323910 = 308074 := by decide +kernel
 
 theorem cut4330559_outer1641 : 308074 = count 1641 4330559 :=
   cut4330559_outerRun1641.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut4330559_outer1129)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut4330559_outerRun2081 : correctRange memoPi 4330559 1641 2081 308074 = 304827 := by decide +kernel
 
 theorem cut4330559_outer2081 : 304827 = count 2081 4330559 :=
   cut4330559_outerRun2081.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut4330559_outer1641)
 theorem primeCount4330559 : Nat.primeCounting 4330559 = 304827 := (count_eq_primeCounting (p := 2081) (v := 4330559) (by decide)).symm.trans cut4330559_outer2081.symm
 def cut4214807_0 : core memoPi bs0 4214807 = 875809 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut4214807_run107 : replay memoPi 4214807 107 bs107 875809 = 354507 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut4214807_107 : core memoPi bs107 4214807 = 354507 := by
   have t := replay_sound memoPi 4214807 107 bs107 875809 (show core memoPi bs0 4214807 = 875809 from cut4214807_0)
   rw [cut4214807_run107] at t
@@ -4299,32 +3195,23 @@ theorem cut4214807_start : 354507 = count 617 4214807 :=
   cut4214807_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 4214807).trans
     (quiet 4214807 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut4214807_outerRun1129 : correctRange memoPi 4214807 617 1129 354507 = 315204 := by decide +kernel
 
 theorem cut4214807_outer1129 : 315204 = count 1129 4214807 :=
   cut4214807_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut4214807_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut4214807_outerRun1641 : correctRange memoPi 4214807 1129 1641 315204 = 300124 := by decide +kernel
 
 theorem cut4214807_outer1641 : 300124 = count 1641 4214807 :=
   cut4214807_outerRun1641.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut4214807_outer1129)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut4214807_outerRun2053 : correctRange memoPi 4214807 1641 2053 300124 = 297297 := by decide +kernel
 
 theorem cut4214807_outer2053 : 297297 = count 2053 4214807 :=
   cut4214807_outerRun2053.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut4214807_outer1641)
 theorem primeCount4214807 : Nat.primeCounting 4214807 = 297297 := (count_eq_primeCounting (p := 2053) (v := 4214807) (by decide)).symm.trans cut4214807_outer2053.symm
 def cut2866247_0 : core memoPi bs0 2866247 = 595588 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut2866247_run107 : replay memoPi 2866247 107 bs107 595588 = 239139 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut2866247_107 : core memoPi bs107 2866247 = 239139 := by
   have t := replay_sound memoPi 2866247 107 bs107 595588 (show core memoPi bs0 2866247 = 595588 from cut2866247_0)
   rw [cut2866247_run107] at t
@@ -4334,32 +3221,23 @@ theorem cut2866247_start : 239139 = count 617 2866247 :=
   cut2866247_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 2866247).trans
     (quiet 2866247 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut2866247_outerRun1129 : correctRange memoPi 2866247 617 1129 239139 = 214263 := by decide +kernel
 
 theorem cut2866247_outer1129 : 214263 = count 1129 2866247 :=
   cut2866247_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut2866247_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut2866247_outerRun1641 : correctRange memoPi 2866247 1129 1641 214263 = 207902 := by decide +kernel
 
 theorem cut2866247_outer1641 : 207902 = count 1641 2866247 :=
   cut2866247_outerRun1641.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut2866247_outer1129)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut2866247_outerRun1693 : correctRange memoPi 2866247 1641 1693 207902 = 207872 := by decide +kernel
 
 theorem cut2866247_outer1693 : 207872 = count 1693 2866247 :=
   cut2866247_outerRun1693.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut2866247_outer1641)
 theorem primeCount2866247 : Nat.primeCounting 2866247 = 207872 := (count_eq_primeCounting (p := 1693) (v := 2866247) (by decide)).symm.trans cut2866247_outer1693.symm
 def cut2563199_0 : core memoPi bs0 2563199 = 532617 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut2563199_run107 : replay memoPi 2563199 107 bs107 532617 = 213326 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut2563199_107 : core memoPi bs107 2563199 = 213326 := by
   have t := replay_sound memoPi 2563199 107 bs107 532617 (show core memoPi bs0 2563199 = 532617 from cut2563199_0)
   rw [cut2563199_run107] at t
@@ -4369,25 +3247,18 @@ theorem cut2563199_start : 213326 = count 617 2563199 :=
   cut2563199_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 2563199).trans
     (quiet 2563199 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut2563199_outerRun1129 : correctRange memoPi 2563199 617 1129 213326 = 191777 := by decide +kernel
 
 theorem cut2563199_outer1129 : 191777 = count 1129 2563199 :=
   cut2563199_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut2563199_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut2563199_outerRun1601 : correctRange memoPi 2563199 1129 1601 191777 = 187359 := by decide +kernel
 
 theorem cut2563199_outer1601 : 187359 = count 1601 2563199 :=
   cut2563199_outerRun1601.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut2563199_outer1129)
 theorem primeCount2563199 : Nat.primeCounting 2563199 = 187359 := (count_eq_primeCounting (p := 1601) (v := 2563199) (by decide)).symm.trans cut2563199_outer1601.symm
 def cut2042039_0 : core memoPi bs0 2042039 = 424324 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut2042039_run107 : replay memoPi 2042039 107 bs107 424324 = 169251 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut2042039_107 : core memoPi bs107 2042039 = 169251 := by
   have t := replay_sound memoPi 2042039 107 bs107 424324 (show core memoPi bs0 2042039 = 424324 from cut2042039_0)
   rw [cut2042039_run107] at t
@@ -4397,25 +3268,18 @@ theorem cut2042039_start : 169251 = count 617 2042039 :=
   cut2042039_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 2042039).trans
     (quiet 2042039 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut2042039_outerRun1129 : correctRange memoPi 2042039 617 1129 169251 = 153571 := by decide +kernel
 
 theorem cut2042039_outer1129 : 153571 = count 1129 2042039 :=
   cut2042039_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut2042039_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut2042039_outerRun1429 : correctRange memoPi 2042039 1129 1429 153571 = 151844 := by decide +kernel
 
 theorem cut2042039_outer1429 : 151844 = count 1429 2042039 :=
   cut2042039_outerRun1429.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut2042039_outer1129)
 theorem primeCount2042039 : Nat.primeCounting 2042039 = 151844 := (count_eq_primeCounting (p := 1429) (v := 2042039) (by decide)).symm.trans cut2042039_outer1429.symm
 def cut1745039_0 : core memoPi bs0 1745039 = 362609 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut1745039_run107 : replay memoPi 1745039 107 bs107 362609 = 144199 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut1745039_107 : core memoPi bs107 1745039 = 144199 := by
   have t := replay_sound memoPi 1745039 107 bs107 362609 (show core memoPi bs0 1745039 = 362609 from cut1745039_0)
   rw [cut1745039_run107] at t
@@ -4425,25 +3289,18 @@ theorem cut1745039_start : 144199 = count 617 1745039 :=
   cut1745039_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 1745039).trans
     (quiet 1745039 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut1745039_outerRun1129 : correctRange memoPi 1745039 617 1129 144199 = 131899 := by decide +kernel
 
 theorem cut1745039_outer1129 : 131899 = count 1129 1745039 :=
   cut1745039_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut1745039_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut1745039_outerRun1321 : correctRange memoPi 1745039 1129 1321 131899 = 131240 := by decide +kernel
 
 theorem cut1745039_outer1321 : 131240 = count 1321 1745039 :=
   cut1745039_outerRun1321.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut1745039_outer1129)
 theorem primeCount1745039 : Nat.primeCounting 1745039 = 131240 := (count_eq_primeCounting (p := 1321) (v := 1745039) (by decide)).symm.trans cut1745039_outer1321.symm
 def cut1682207_0 : core memoPi bs0 1682207 = 349553 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut1682207_run107 : replay memoPi 1682207 107 bs107 349553 = 138968 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut1682207_107 : core memoPi bs107 1682207 = 138968 := by
   have t := replay_sound memoPi 1682207 107 bs107 349553 (show core memoPi bs0 1682207 = 349553 from cut1682207_0)
   rw [cut1682207_run107] at t
@@ -4453,25 +3310,18 @@ theorem cut1682207_start : 138968 = count 617 1682207 :=
   cut1682207_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 1682207).trans
     (quiet 1682207 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut1682207_outerRun1129 : correctRange memoPi 1682207 617 1129 138968 = 127403 := by decide +kernel
 
 theorem cut1682207_outer1129 : 127403 = count 1129 1682207 :=
   cut1682207_outerRun1129.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut1682207_start)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut1682207_outerRun1297 : correctRange memoPi 1682207 1129 1297 127403 = 126905 := by decide +kernel
 
 theorem cut1682207_outer1297 : 126905 = count 1297 1682207 :=
   cut1682207_outerRun1297.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut1682207_outer1129)
 theorem primeCount1682207 : Nat.primeCounting 1682207 = 126905 := (count_eq_primeCounting (p := 1297) (v := 1682207) (by decide)).symm.trans cut1682207_outer1297.symm
 def cut657719_0 : core memoPi bs0 657719 = 136673 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut657719_run107 : replay memoPi 657719 107 bs107 136673 = 54343 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut657719_107 : core memoPi bs107 657719 = 54343 := by
   have t := replay_sound memoPi 657719 107 bs107 136673 (show core memoPi bs0 657719 = 136673 from cut657719_0)
   rw [cut657719_run107] at t
@@ -4481,18 +3331,13 @@ theorem cut657719_start : 54343 = count 617 657719 :=
   cut657719_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 657719).trans
     (quiet 657719 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut657719_outerRun811 : correctRange memoPi 657719 617 811 54343 = 53397 := by decide +kernel
 
 theorem cut657719_outer811 : 53397 = count 811 657719 :=
   cut657719_outerRun811.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut657719_start)
 theorem primeCount657719 : Nat.primeCounting 657719 = 53397 := (count_eq_primeCounting (p := 811) (v := 657719) (by decide)).symm.trans cut657719_outer811.symm
 def cut635207_0 : core memoPi bs0 635207 = 131995 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut635207_run107 : replay memoPi 635207 107 bs107 131995 = 52542 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut635207_107 : core memoPi bs107 635207 = 52542 := by
   have t := replay_sound memoPi 635207 107 bs107 131995 (show core memoPi bs0 635207 = 131995 from cut635207_0)
   rw [cut635207_run107] at t
@@ -4502,18 +3347,13 @@ theorem cut635207_start : 52542 = count 617 635207 :=
   cut635207_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 635207).trans
     (quiet 635207 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut635207_outerRun797 : correctRange memoPi 635207 617 797 52542 = 51730 := by decide +kernel
 
 theorem cut635207_outer797 : 51730 = count 797 635207 :=
   cut635207_outerRun797.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut635207_start)
 theorem primeCount635207 : Nat.primeCounting 635207 = 51730 := (count_eq_primeCounting (p := 797) (v := 635207) (by decide)).symm.trans cut635207_outer797.symm
 def cut579119_0 : core memoPi bs0 579119 = 120341 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut579119_run107 : replay memoPi 579119 107 bs107 120341 = 48045 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut579119_107 : core memoPi bs107 579119 = 48045 := by
   have t := replay_sound memoPi 579119 107 bs107 120341 (show core memoPi bs0 579119 = 120341 from cut579119_0)
   rw [cut579119_run107] at t
@@ -4523,18 +3363,13 @@ theorem cut579119_start : 48045 = count 617 579119 :=
   cut579119_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 579119).trans
     (quiet 579119 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut579119_outerRun761 : correctRange memoPi 579119 617 761 48045 = 47520 := by decide +kernel
 
 theorem cut579119_outer761 : 47520 = count 761 579119 :=
   cut579119_outerRun761.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut579119_start)
 theorem primeCount579119 : Nat.primeCounting 579119 = 47520 := (count_eq_primeCounting (p := 761) (v := 579119) (by decide)).symm.trans cut579119_outer761.symm
 def cut528527_0 : core memoPi bs0 528527 = 109828 := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 0 in
 def cut528527_run107 : replay memoPi 528527 107 bs107 109828 = 44027 := by decide +kernel
-set_option maxRecDepth 10000 in
 theorem cut528527_107 : core memoPi bs107 528527 = 44027 := by
   have t := replay_sound memoPi 528527 107 bs107 109828 (show core memoPi bs0 528527 = 109828 from cut528527_0)
   rw [cut528527_run107] at t
@@ -4544,118 +3379,63 @@ theorem cut528527_start : 44027 = count 617 528527 :=
   cut528527_107.symm.trans ((core_sound memoPi wcheck_all bs107_ok 528527).trans
     (quiet 528527 (a := 614) (b := 617) (by decide) (by decide +kernel)).symm)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 def cut528527_outerRun727 : correctRange memoPi 528527 617 727 44027 = 43715 := by decide +kernel
 
 theorem cut528527_outer727 : 43715 = count 727 528527 :=
   cut528527_outerRun727.symm.trans (correctRange_sound memoPi (by decide) (by decide) (by decide) (by decide) cut528527_start)
 theorem primeCount528527 : Nat.primeCounting 528527 = 43715 := (count_eq_primeCounting (p := 727) (v := 528527) (by decide)).symm.trans cut528527_outer727.symm
-set_option maxRecDepth 10000 in
 def primeCount426407 : Nat.primeCounting 426407 = 35880 := (memoPi.valid 426407 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount323759 : Nat.primeCounting 323759 = 27903 := (memoPi.valid 323759 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount292679 : Nat.primeCounting 292679 = 25438 := (memoPi.valid 292679 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount273527 : Nat.primeCounting 273527 = 23925 := (memoPi.valid 273527 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount218087 : Nat.primeCounting 218087 = 19451 := (memoPi.valid 218087 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount177239 : Nat.primeCounting 177239 = 16104 := (memoPi.valid 177239 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount128879 : Nat.primeCounting 128879 = 12064 := (memoPi.valid 128879 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount97967 : Nat.primeCounting 97967 = 9416 := (memoPi.valid 97967 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount57119 : Nat.primeCounting 57119 = 5792 := (memoPi.valid 57119 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount54287 : Nat.primeCounting 54287 = 5522 := (memoPi.valid 54287 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount49727 : Nat.primeCounting 49727 = 5106 := (memoPi.valid 49727 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount19319 : Nat.primeCounting 19319 = 2190 := (memoPi.valid 19319 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount17159 : Nat.primeCounting 17159 = 1976 := (memoPi.valid 17159 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount7919 : Nat.primeCounting 7919 = 1000 := (memoPi.valid 7919 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount5039 : Nat.primeCounting 5039 = 675 := (memoPi.valid 5039 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount2207 : Nat.primeCounting 2207 = 329 := (memoPi.valid 2207 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount839 : Nat.primeCounting 839 = 146 := (memoPi.valid 839 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount359 : Nat.primeCounting 359 = 72 := (memoPi.valid 359 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount167 : Nat.primeCounting 167 = 39 := (memoPi.valid 167 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount47 : Nat.primeCounting 47 = 15 := (memoPi.valid 47 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount23 : Nat.primeCounting 23 = 9 := (memoPi.valid 23 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount7 : Nat.primeCounting 7 = 4 := (memoPi.valid 7 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 10000 in
 def primeCount2 : Nat.primeCounting 2 = 1 := (memoPi.valid 2 (by decide)).symm.trans (by decide +kernel)
-set_option maxRecDepth 8192 in
 def primeTest232288079_2 : noDivisors 232288079 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_514 : noDivisors 232288079 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_1026 : noDivisors 232288079 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_1538 : noDivisors 232288079 1538 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_2050 : noDivisors 232288079 2050 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_2562 : noDivisors 232288079 2562 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_3074 : noDivisors 232288079 3074 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_3586 : noDivisors 232288079 3586 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_4098 : noDivisors 232288079 4098 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_4610 : noDivisors 232288079 4610 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_5122 : noDivisors 232288079 5122 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_5634 : noDivisors 232288079 5634 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_6146 : noDivisors 232288079 6146 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_6658 : noDivisors 232288079 6658 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_7170 : noDivisors 232288079 7170 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_7682 : noDivisors 232288079 7682 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_8194 : noDivisors 232288079 8194 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_8706 : noDivisors 232288079 8706 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_9218 : noDivisors 232288079 9218 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_9730 : noDivisors 232288079 9730 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_10242 : noDivisors 232288079 10242 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_10754 : noDivisors 232288079 10754 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_11266 : noDivisors 232288079 11266 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_11778 : noDivisors 232288079 11778 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_12290 : noDivisors 232288079 12290 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_12802 : noDivisors 232288079 12802 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_13314 : noDivisors 232288079 13314 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_13826 : noDivisors 232288079 13826 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_14338 : noDivisors 232288079 14338 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest232288079_14850 : noDivisors 232288079 14850 391 = true := by decide +kernel
 theorem isPrime232288079 : Nat.Prime 232288079 := by
   refine primeOfChecks (root := 15240) (by decide) (by decide +kernel) ?_
@@ -4719,33 +3499,19 @@ theorem isPrime232288079 : Nat.Prime 232288079 := by
   by_cases z14338 : j < 14850
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest232288079_14338 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest232288079_14850 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest45738167_2 : noDivisors 45738167 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_514 : noDivisors 45738167 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_1026 : noDivisors 45738167 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_1538 : noDivisors 45738167 1538 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_2050 : noDivisors 45738167 2050 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_2562 : noDivisors 45738167 2562 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_3074 : noDivisors 45738167 3074 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_3586 : noDivisors 45738167 3586 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_4098 : noDivisors 45738167 4098 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_4610 : noDivisors 45738167 4610 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_5122 : noDivisors 45738167 5122 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_5634 : noDivisors 45738167 5634 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_6146 : noDivisors 45738167 6146 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest45738167_6658 : noDivisors 45738167 6658 105 = true := by decide +kernel
 theorem isPrime45738167 : Nat.Prime 45738167 := by
   refine primeOfChecks (root := 6762) (by decide) (by decide +kernel) ?_
@@ -4777,25 +3543,15 @@ theorem isPrime45738167 : Nat.Prime 45738167 := by
   by_cases z6146 : j < 6658
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest45738167_6146 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest45738167_6658 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest26204159_2 : noDivisors 26204159 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest26204159_514 : noDivisors 26204159 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest26204159_1026 : noDivisors 26204159 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest26204159_1538 : noDivisors 26204159 1538 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest26204159_2050 : noDivisors 26204159 2050 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest26204159_2562 : noDivisors 26204159 2562 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest26204159_3074 : noDivisors 26204159 3074 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest26204159_3586 : noDivisors 26204159 3586 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest26204159_4098 : noDivisors 26204159 4098 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest26204159_4610 : noDivisors 26204159 4610 509 = true := by decide +kernel
 theorem isPrime26204159 : Nat.Prime 26204159 := by
   refine primeOfChecks (root := 5118) (by decide) (by decide +kernel) ?_
@@ -4819,21 +3575,13 @@ theorem isPrime26204159 : Nat.Prime 26204159 := by
   by_cases z4098 : j < 4610
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest26204159_4098 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest26204159_4610 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest13697399_2 : noDivisors 13697399 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest13697399_514 : noDivisors 13697399 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest13697399_1026 : noDivisors 13697399 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest13697399_1538 : noDivisors 13697399 1538 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest13697399_2050 : noDivisors 13697399 2050 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest13697399_2562 : noDivisors 13697399 2562 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest13697399_3074 : noDivisors 13697399 3074 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest13697399_3586 : noDivisors 13697399 3586 115 = true := by decide +kernel
 theorem isPrime13697399 : Nat.Prime 13697399 := by
   refine primeOfChecks (root := 3700) (by decide) (by decide +kernel) ?_
@@ -4853,19 +3601,12 @@ theorem isPrime13697399 : Nat.Prime 13697399 := by
   by_cases z3074 : j < 3586
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest13697399_3074 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest13697399_3586 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest11377127_2 : noDivisors 11377127 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest11377127_514 : noDivisors 11377127 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest11377127_1026 : noDivisors 11377127 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest11377127_1538 : noDivisors 11377127 1538 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest11377127_2050 : noDivisors 11377127 2050 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest11377127_2562 : noDivisors 11377127 2562 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest11377127_3074 : noDivisors 11377127 3074 299 = true := by decide +kernel
 theorem isPrime11377127 : Nat.Prime 11377127 := by
   refine primeOfChecks (root := 3372) (by decide) (by decide +kernel) ?_
@@ -4883,15 +3624,10 @@ theorem isPrime11377127 : Nat.Prime 11377127 := by
   by_cases z2562 : j < 3074
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest11377127_2562 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest11377127_3074 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest5331479_2 : noDivisors 5331479 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest5331479_514 : noDivisors 5331479 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest5331479_1026 : noDivisors 5331479 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest5331479_1538 : noDivisors 5331479 1538 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest5331479_2050 : noDivisors 5331479 2050 259 = true := by decide +kernel
 theorem isPrime5331479 : Nat.Prime 5331479 := by
   refine primeOfChecks (root := 2308) (by decide) (by decide +kernel) ?_
@@ -4905,15 +3641,10 @@ theorem isPrime5331479 : Nat.Prime 5331479 := by
   by_cases z1538 : j < 2050
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest5331479_1538 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest5331479_2050 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest5148359_2 : noDivisors 5148359 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest5148359_514 : noDivisors 5148359 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest5148359_1026 : noDivisors 5148359 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest5148359_1538 : noDivisors 5148359 1538 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest5148359_2050 : noDivisors 5148359 2050 219 = true := by decide +kernel
 theorem isPrime5148359 : Nat.Prime 5148359 := by
   refine primeOfChecks (root := 2268) (by decide) (by decide +kernel) ?_
@@ -4927,15 +3658,10 @@ theorem isPrime5148359 : Nat.Prime 5148359 := by
   by_cases z1538 : j < 2050
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest5148359_1538 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest5148359_2050 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest4355567_2 : noDivisors 4355567 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4355567_514 : noDivisors 4355567 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4355567_1026 : noDivisors 4355567 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4355567_1538 : noDivisors 4355567 1538 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4355567_2050 : noDivisors 4355567 2050 37 = true := by decide +kernel
 theorem isPrime4355567 : Nat.Prime 4355567 := by
   refine primeOfChecks (root := 2086) (by decide) (by decide +kernel) ?_
@@ -4949,15 +3675,10 @@ theorem isPrime4355567 : Nat.Prime 4355567 := by
   by_cases z1538 : j < 2050
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest4355567_1538 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest4355567_2050 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest4330559_2 : noDivisors 4330559 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4330559_514 : noDivisors 4330559 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4330559_1026 : noDivisors 4330559 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4330559_1538 : noDivisors 4330559 1538 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4330559_2050 : noDivisors 4330559 2050 31 = true := by decide +kernel
 theorem isPrime4330559 : Nat.Prime 4330559 := by
   refine primeOfChecks (root := 2080) (by decide) (by decide +kernel) ?_
@@ -4971,15 +3692,10 @@ theorem isPrime4330559 : Nat.Prime 4330559 := by
   by_cases z1538 : j < 2050
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest4330559_1538 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest4330559_2050 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest4214807_2 : noDivisors 4214807 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4214807_514 : noDivisors 4214807 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4214807_1026 : noDivisors 4214807 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4214807_1538 : noDivisors 4214807 1538 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest4214807_2050 : noDivisors 4214807 2050 3 = true := by decide +kernel
 theorem isPrime4214807 : Nat.Prime 4214807 := by
   refine primeOfChecks (root := 2052) (by decide) (by decide +kernel) ?_
@@ -4993,13 +3709,9 @@ theorem isPrime4214807 : Nat.Prime 4214807 := by
   by_cases z1538 : j < 2050
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest4214807_1538 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest4214807_2050 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest2866247_2 : noDivisors 2866247 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest2866247_514 : noDivisors 2866247 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest2866247_1026 : noDivisors 2866247 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest2866247_1538 : noDivisors 2866247 1538 155 = true := by decide +kernel
 theorem isPrime2866247 : Nat.Prime 2866247 := by
   refine primeOfChecks (root := 1692) (by decide) (by decide +kernel) ?_
@@ -5011,13 +3723,9 @@ theorem isPrime2866247 : Nat.Prime 2866247 := by
   by_cases z1026 : j < 1538
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest2866247_1026 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest2866247_1538 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest2563199_2 : noDivisors 2563199 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest2563199_514 : noDivisors 2563199 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest2563199_1026 : noDivisors 2563199 1026 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest2563199_1538 : noDivisors 2563199 1538 63 = true := by decide +kernel
 theorem isPrime2563199 : Nat.Prime 2563199 := by
   refine primeOfChecks (root := 1600) (by decide) (by decide +kernel) ?_
@@ -5029,11 +3737,8 @@ theorem isPrime2563199 : Nat.Prime 2563199 := by
   by_cases z1026 : j < 1538
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest2563199_1026 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest2563199_1538 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest2042039_2 : noDivisors 2042039 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest2042039_514 : noDivisors 2042039 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest2042039_1026 : noDivisors 2042039 1026 403 = true := by decide +kernel
 theorem isPrime2042039 : Nat.Prime 2042039 := by
   refine primeOfChecks (root := 1428) (by decide) (by decide +kernel) ?_
@@ -5043,11 +3748,8 @@ theorem isPrime2042039 : Nat.Prime 2042039 := by
   by_cases z514 : j < 1026
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest2042039_514 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest2042039_1026 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest1745039_2 : noDivisors 1745039 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest1745039_514 : noDivisors 1745039 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest1745039_1026 : noDivisors 1745039 1026 295 = true := by decide +kernel
 theorem isPrime1745039 : Nat.Prime 1745039 := by
   refine primeOfChecks (root := 1320) (by decide) (by decide +kernel) ?_
@@ -5057,11 +3759,8 @@ theorem isPrime1745039 : Nat.Prime 1745039 := by
   by_cases z514 : j < 1026
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest1745039_514 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest1745039_1026 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest1682207_2 : noDivisors 1682207 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest1682207_514 : noDivisors 1682207 514 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest1682207_1026 : noDivisors 1682207 1026 271 = true := by decide +kernel
 theorem isPrime1682207 : Nat.Prime 1682207 := by
   refine primeOfChecks (root := 1296) (by decide) (by decide +kernel) ?_
@@ -5071,9 +3770,7 @@ theorem isPrime1682207 : Nat.Prime 1682207 := by
   by_cases z514 : j < 1026
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest1682207_514 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest1682207_1026 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest657719_2 : noDivisors 657719 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest657719_514 : noDivisors 657719 514 297 = true := by decide +kernel
 theorem isPrime657719 : Nat.Prime 657719 := by
   refine primeOfChecks (root := 810) (by decide) (by decide +kernel) ?_
@@ -5081,9 +3778,7 @@ theorem isPrime657719 : Nat.Prime 657719 := by
   by_cases z2 : j < 514
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest657719_2 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest657719_514 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest635207_2 : noDivisors 635207 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest635207_514 : noDivisors 635207 514 283 = true := by decide +kernel
 theorem isPrime635207 : Nat.Prime 635207 := by
   refine primeOfChecks (root := 796) (by decide) (by decide +kernel) ?_
@@ -5091,9 +3786,7 @@ theorem isPrime635207 : Nat.Prime 635207 := by
   by_cases z2 : j < 514
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest635207_2 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest635207_514 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest579119_2 : noDivisors 579119 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest579119_514 : noDivisors 579119 514 247 = true := by decide +kernel
 theorem isPrime579119 : Nat.Prime 579119 := by
   refine primeOfChecks (root := 760) (by decide) (by decide +kernel) ?_
@@ -5101,9 +3794,7 @@ theorem isPrime579119 : Nat.Prime 579119 := by
   by_cases z2 : j < 514
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest579119_2 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest579119_514 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
-set_option maxRecDepth 8192 in
 def primeTest528527_2 : noDivisors 528527 2 512 = true := by decide +kernel
-set_option maxRecDepth 8192 in
 def primeTest528527_514 : noDivisors 528527 514 213 = true := by decide +kernel
 theorem isPrime528527 : Nat.Prime 528527 := by
   refine primeOfChecks (root := 726) (by decide) (by decide +kernel) ?_
@@ -5112,511 +3803,426 @@ theorem isPrime528527 : Nat.Prime 528527 := by
   · exact bne_iff_ne.mp (List.all_eq_true.mp primeTest528527_2 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
   exact bne_iff_ne.mp (List.all_eq_true.mp primeTest528527_514 _ (List.mem_range'_1.mpr ⟨by omega,by omega⟩))
 
-set_option maxRecDepth 10000 in
 theorem sample1 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*1-1) = p^2-2 :=
   witnessRank (k := 1) (n := 1) (p := 2) (q := 2) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 2 = 1*1 from primeCount2)
 
-set_option maxRecDepth 10000 in
 theorem sample2 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*2-1) = p^2-2 :=
   witnessRank (k := 2) (n := 2) (p := 3) (q := 7) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 7 = 2*2 from primeCount7)
 
-set_option maxRecDepth 10000 in
 theorem sample3 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*3-1) = p^2-2 :=
   witnessRank (k := 3) (n := 3) (p := 5) (q := 23) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 23 = 3*3 from primeCount23)
 
-set_option maxRecDepth 10000 in
 theorem sample4 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*4-1) = p^2-2 :=
   witnessRank (k := 1) (n := 4) (p := 3) (q := 7) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 7 = 1*4 from primeCount7)
 
-set_option maxRecDepth 10000 in
 theorem sample5 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*5-1) = p^2-2 :=
   witnessRank (k := 3) (n := 5) (p := 7) (q := 47) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 47 = 3*5 from primeCount47)
 
-set_option maxRecDepth 10000 in
 theorem sample6 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*6-1) = p^2-2 :=
   witnessRank (k := 12) (n := 6) (p := 19) (q := 359) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 359 = 12*6 from primeCount359)
 
-set_option maxRecDepth 10000 in
 theorem sample7 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*7-1) = p^2-2 :=
   witnessRank (k := 47) (n := 7) (p := 47) (q := 2207) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 2207 = 47*7 from primeCount2207)
 
-set_option maxRecDepth 10000 in
 theorem sample8 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*8-1) = p^2-2 :=
   witnessRank (k := 9) (n := 8) (p := 19) (q := 359) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 359 = 9*8 from primeCount359)
 
-set_option maxRecDepth 10000 in
 theorem sample9 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*9-1) = p^2-2 :=
   witnessRank (k := 1) (n := 9) (p := 5) (q := 23) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 23 = 1*9 from primeCount23)
 
-set_option maxRecDepth 10000 in
 theorem sample10 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*10-1) = p^2-2 :=
   witnessRank (k := 100) (n := 10) (p := 89) (q := 7919) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 7919 = 100*10 from primeCount7919)
 
-set_option maxRecDepth 10000 in
 theorem sample11 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*11-1) = p^2-2 :=
   witnessRank (k := 502) (n := 11) (p := 233) (q := 54287) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 54287 = 502*11 from primeCount54287)
 
-set_option maxRecDepth 10000 in
 theorem sample12 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*12-1) = p^2-2 :=
   witnessRank (k := 6) (n := 12) (p := 19) (q := 359) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 359 = 6*12 from primeCount359)
 
-set_option maxRecDepth 10000 in
 theorem sample13 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*13-1) = p^2-2 :=
   witnessRank (k := 3) (n := 13) (p := 13) (q := 167) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 167 = 3*13 from primeCount167)
 
-set_option maxRecDepth 10000 in
 theorem sample14 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*14-1) = p^2-2 :=
   witnessRank (k := 1817) (n := 14) (p := 541) (q := 292679) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 292679 = 1817*14 from primeCount292679)
 
-set_option maxRecDepth 10000 in
 theorem sample15 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*15-1) = p^2-2 :=
   witnessRank (k := 1) (n := 15) (p := 7) (q := 47) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 47 = 1*15 from primeCount47)
 
-set_option maxRecDepth 10000 in
 theorem sample16 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*16-1) = p^2-2 :=
   witnessRank (k := 362) (n := 16) (p := 239) (q := 57119) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 57119 = 362*16 from primeCount57119)
 
-set_option maxRecDepth 10000 in
 theorem sample17 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*17-1) = p^2-2 :=
   witnessRank (k := 3141) (n := 17) (p := 811) (q := 657719) (by decide) (by norm_num)
     (isPrime657719) (by decide) (show Nat.primeCounting 657719 = 3141*17 from primeCount657719)
 
-set_option maxRecDepth 10000 in
 theorem sample18 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*18-1) = p^2-2 :=
   witnessRank (k := 4) (n := 18) (p := 19) (q := 359) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 359 = 4*18 from primeCount359)
 
-set_option maxRecDepth 10000 in
 theorem sample19 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*19-1) = p^2-2 :=
   witnessRank (k := 104) (n := 19) (p := 131) (q := 17159) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 17159 = 104*19 from primeCount17159)
 
-set_option maxRecDepth 10000 in
 theorem sample20 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*20-1) = p^2-2 :=
   witnessRank (k := 50) (n := 20) (p := 89) (q := 7919) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 7919 = 50*20 from primeCount7919)
 
-set_option maxRecDepth 10000 in
 theorem sample21 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*21-1) = p^2-2 :=
   witnessRank (k := 14157) (n := 21) (p := 2053) (q := 4214807) (by decide) (by norm_num)
     (isPrime4214807) (by decide) (show Nat.primeCounting 4214807 = 14157*21 from primeCount4214807)
 
-set_option maxRecDepth 10000 in
 theorem sample22 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*22-1) = p^2-2 :=
   witnessRank (k := 251) (n := 22) (p := 233) (q := 54287) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 54287 = 251*22 from primeCount54287)
 
-set_option maxRecDepth 10000 in
 theorem sample23 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*23-1) = p^2-2 :=
   witnessRank (k := 222) (n := 23) (p := 223) (q := 49727) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 49727 = 222*23 from primeCount49727)
 
-set_option maxRecDepth 10000 in
 theorem sample24 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*24-1) = p^2-2 :=
   witnessRank (k := 3) (n := 24) (p := 19) (q := 359) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 359 = 3*24 from primeCount359)
 
-set_option maxRecDepth 10000 in
 theorem sample25 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*25-1) = p^2-2 :=
   witnessRank (k := 27) (n := 25) (p := 71) (q := 5039) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 5039 = 27*25 from primeCount5039)
 
-set_option maxRecDepth 10000 in
 theorem sample26 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*26-1) = p^2-2 :=
   witnessRank (k := 76) (n := 26) (p := 131) (q := 17159) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 17159 = 76*26 from primeCount17159)
 
-set_option maxRecDepth 10000 in
 theorem sample27 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*27-1) = p^2-2 :=
   witnessRank (k := 25) (n := 27) (p := 71) (q := 5039) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 5039 = 25*27 from primeCount5039)
 
-set_option maxRecDepth 10000 in
 theorem sample28 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*28-1) = p^2-2 :=
   witnessRank (k := 5423) (n := 28) (p := 1429) (q := 2042039) (by decide) (by norm_num)
     (isPrime2042039) (by decide) (show Nat.primeCounting 2042039 = 5423*28 from primeCount2042039)
 
-set_option maxRecDepth 10000 in
 theorem sample29 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*29-1) = p^2-2 :=
   witnessRank (k := 416) (n := 29) (p := 359) (q := 128879) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 128879 = 416*29 from primeCount128879)
 
-set_option maxRecDepth 10000 in
 theorem sample30 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*30-1) = p^2-2 :=
   witnessRank (k := 73) (n := 30) (p := 139) (q := 19319) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 19319 = 73*30 from primeCount19319)
 
-set_option maxRecDepth 10000 in
 theorem sample31 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*31-1) = p^2-2 :=
   witnessRank (k := 28764) (n := 31) (p := 3701) (q := 13697399) (by decide) (by norm_num)
     (isPrime13697399) (by decide) (show Nat.primeCounting 13697399 = 28764*31 from primeCount13697399)
 
-set_option maxRecDepth 10000 in
 theorem sample32 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*32-1) = p^2-2 :=
   witnessRank (k := 181) (n := 32) (p := 239) (q := 57119) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 57119 = 181*32 from primeCount57119)
 
-set_option maxRecDepth 10000 in
 theorem sample33 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*33-1) = p^2-2 :=
   witnessRank (k := 488) (n := 33) (p := 421) (q := 177239) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 177239 = 488*33 from primeCount177239)
 
-set_option maxRecDepth 10000 in
 theorem sample34 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*34-1) = p^2-2 :=
   witnessRank (k := 3860) (n := 34) (p := 1321) (q := 1745039) (by decide) (by norm_num)
     (isPrime1745039) (by decide) (show Nat.primeCounting 1745039 = 3860*34 from primeCount1745039)
 
-set_option maxRecDepth 10000 in
 theorem sample35 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*35-1) = p^2-2 :=
   witnessRank (k := 1249) (n := 35) (p := 727) (q := 528527) (by decide) (by norm_num)
     (isPrime528527) (by decide) (show Nat.primeCounting 528527 = 1249*35 from primeCount528527)
 
-set_option maxRecDepth 10000 in
 theorem sample36 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*36-1) = p^2-2 :=
   witnessRank (k := 2) (n := 36) (p := 19) (q := 359) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 359 = 2*36 from primeCount359)
 
-set_option maxRecDepth 10000 in
 theorem sample37 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*37-1) = p^2-2 :=
   witnessRank (k := 138) (n := 37) (p := 223) (q := 49727) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 49727 = 138*37 from primeCount49727)
 
-set_option maxRecDepth 10000 in
 theorem sample38 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*38-1) = p^2-2 :=
   witnessRank (k := 52) (n := 38) (p := 131) (q := 17159) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 17159 = 52*38 from primeCount17159)
 
-set_option maxRecDepth 10000 in
 theorem sample39 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*39-1) = p^2-2 :=
   witnessRank (k := 1) (n := 39) (p := 13) (q := 167) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 167 = 1*39 from primeCount167)
 
-set_option maxRecDepth 10000 in
 theorem sample40 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*40-1) = p^2-2 :=
   witnessRank (k := 25) (n := 40) (p := 89) (q := 7919) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 7919 = 25*40 from primeCount7919)
 
-set_option maxRecDepth 10000 in
 theorem sample41 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*41-1) = p^2-2 :=
   witnessRank (k := 8734) (n := 41) (p := 2269) (q := 5148359) (by decide) (by norm_num)
     (isPrime5148359) (by decide) (show Nat.primeCounting 5148359 = 8734*41 from primeCount5148359)
 
-set_option maxRecDepth 10000 in
 theorem sample42 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*42-1) = p^2-2 :=
   witnessRank (k := 65719) (n := 42) (p := 6763) (q := 45738167) (by decide) (by norm_num)
     (isPrime45738167) (by decide) (show Nat.primeCounting 45738167 = 65719*42 from primeCount45738167)
 
-set_option maxRecDepth 10000 in
 theorem sample43 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*43-1) = p^2-2 :=
   witnessRank (k := 7089) (n := 43) (p := 2081) (q := 4330559) (by decide) (by norm_num)
     (isPrime4330559) (by decide) (show Nat.primeCounting 4330559 = 7089*43 from primeCount4330559)
 
-set_option maxRecDepth 10000 in
 theorem sample44 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*44-1) = p^2-2 :=
   witnessRank (k := 214) (n := 44) (p := 313) (q := 97967) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 97967 = 214*44 from primeCount97967)
 
-set_option maxRecDepth 10000 in
 theorem sample45 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*45-1) = p^2-2 :=
   witnessRank (k := 15) (n := 45) (p := 71) (q := 5039) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 5039 = 15*45 from primeCount5039)
 
-set_option maxRecDepth 10000 in
 theorem sample46 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*46-1) = p^2-2 :=
   witnessRank (k := 111) (n := 46) (p := 223) (q := 49727) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 49727 = 111*46 from primeCount49727)
 
-set_option maxRecDepth 10000 in
 theorem sample47 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*47-1) = p^2-2 :=
   witnessRank (k := 7) (n := 47) (p := 47) (q := 2207) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 2207 = 7*47 from primeCount2207)
 
-set_option maxRecDepth 10000 in
 theorem sample48 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*48-1) = p^2-2 :=
   witnessRank (k := 990) (n := 48) (p := 761) (q := 579119) (by decide) (by norm_num)
     (isPrime579119) (by decide) (show Nat.primeCounting 579119 = 990*48 from primeCount579119)
 
-set_option maxRecDepth 10000 in
 theorem sample49 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*49-1) = p^2-2 :=
   witnessRank (k := 6254) (n := 49) (p := 2087) (q := 4355567) (by decide) (by norm_num)
     (isPrime4355567) (by decide) (show Nat.primeCounting 4355567 = 6254*49 from primeCount4355567)
 
-set_option maxRecDepth 10000 in
 theorem sample50 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*50-1) = p^2-2 :=
   witnessRank (k := 20) (n := 50) (p := 89) (q := 7919) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 7919 = 20*50 from primeCount7919)
 
-set_option maxRecDepth 10000 in
 theorem sample51 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*51-1) = p^2-2 :=
   witnessRank (k := 1047) (n := 51) (p := 811) (q := 657719) (by decide) (by norm_num)
     (isPrime657719) (by decide) (show Nat.primeCounting 657719 = 1047*51 from primeCount657719)
 
-set_option maxRecDepth 10000 in
 theorem sample52 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*52-1) = p^2-2 :=
   witnessRank (k := 38) (n := 52) (p := 131) (q := 17159) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 17159 = 38*52 from primeCount17159)
 
-set_option maxRecDepth 10000 in
 theorem sample53 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*53-1) = p^2-2 :=
   witnessRank (k := 367) (n := 53) (p := 467) (q := 218087) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 218087 = 367*53 from primeCount218087)
 
-set_option maxRecDepth 10000 in
 theorem sample54 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*54-1) = p^2-2 :=
   witnessRank (k := 880) (n := 54) (p := 761) (q := 579119) (by decide) (by norm_num)
     (isPrime579119) (by decide) (show Nat.primeCounting 579119 = 880*54 from primeCount579119)
 
-set_option maxRecDepth 10000 in
 theorem sample55 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*55-1) = p^2-2 :=
   witnessRank (k := 435) (n := 55) (p := 523) (q := 273527) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 273527 = 435*55 from primeCount273527)
 
-set_option maxRecDepth 10000 in
 theorem sample56 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*56-1) = p^2-2 :=
   witnessRank (k := 3712) (n := 56) (p := 1693) (q := 2866247) (by decide) (by norm_num)
     (isPrime2866247) (by decide) (show Nat.primeCounting 2866247 = 3712*56 from primeCount2866247)
 
-set_option maxRecDepth 10000 in
 theorem sample57 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*57-1) = p^2-2 :=
   witnessRank (k := 3287) (n := 57) (p := 1601) (q := 2563199) (by decide) (by norm_num)
     (isPrime2563199) (by decide) (show Nat.primeCounting 2563199 = 3287*57 from primeCount2563199)
 
-set_option maxRecDepth 10000 in
 theorem sample58 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*58-1) = p^2-2 :=
   witnessRank (k := 208) (n := 58) (p := 359) (q := 128879) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 128879 = 208*58 from primeCount128879)
 
-set_option maxRecDepth 10000 in
 theorem sample59 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*59-1) = p^2-2 :=
   witnessRank (k := 5194) (n := 59) (p := 2087) (q := 4355567) (by decide) (by norm_num)
     (isPrime4355567) (by decide) (show Nat.primeCounting 4355567 = 5194*59 from primeCount4355567)
 
-set_option maxRecDepth 10000 in
 theorem sample60 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*60-1) = p^2-2 :=
   witnessRank (k := 598) (n := 60) (p := 653) (q := 426407) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 426407 = 598*60 from primeCount426407)
 
-set_option maxRecDepth 10000 in
 theorem sample61 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*61-1) = p^2-2 :=
   witnessRank (k := 264) (n := 61) (p := 421) (q := 177239) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 177239 = 264*61 from primeCount177239)
 
-set_option maxRecDepth 10000 in
 theorem sample62 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*62-1) = p^2-2 :=
   witnessRank (k := 14382) (n := 62) (p := 3701) (q := 13697399) (by decide) (by norm_num)
     (isPrime13697399) (by decide) (show Nat.primeCounting 13697399 = 14382*62 from primeCount13697399)
 
-set_option maxRecDepth 10000 in
 theorem sample63 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*63-1) = p^2-2 :=
   witnessRank (k := 4719) (n := 63) (p := 2053) (q := 4214807) (by decide) (by norm_num)
     (isPrime4214807) (by decide) (show Nat.primeCounting 4214807 = 4719*63 from primeCount4214807)
 
-set_option maxRecDepth 10000 in
 theorem sample64 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*64-1) = p^2-2 :=
   witnessRank (k := 3248) (n := 64) (p := 1693) (q := 2866247) (by decide) (by norm_num)
     (isPrime2866247) (by decide) (show Nat.primeCounting 2866247 = 3248*64 from primeCount2866247)
 
-set_option maxRecDepth 10000 in
 theorem sample65 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*65-1) = p^2-2 :=
   witnessRank (k := 552) (n := 65) (p := 653) (q := 426407) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 426407 = 552*65 from primeCount426407)
 
-set_option maxRecDepth 10000 in
 theorem sample66 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*66-1) = p^2-2 :=
   witnessRank (k := 244) (n := 66) (p := 421) (q := 177239) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 177239 = 244*66 from primeCount177239)
 
-set_option maxRecDepth 10000 in
 theorem sample67 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*67-1) = p^2-2 :=
   witnessRank (k := 11190) (n := 67) (p := 3373) (q := 11377127) (by decide) (by norm_num)
     (isPrime11377127) (by decide) (show Nat.primeCounting 11377127 = 11190*67 from primeCount11377127)
 
-set_option maxRecDepth 10000 in
 theorem sample68 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*68-1) = p^2-2 :=
   witnessRank (k := 1930) (n := 68) (p := 1321) (q := 1745039) (by decide) (by norm_num)
     (isPrime1745039) (by decide) (show Nat.primeCounting 1745039 = 1930*68 from primeCount1745039)
 
-set_option maxRecDepth 10000 in
 theorem sample69 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*69-1) = p^2-2 :=
   witnessRank (k := 74) (n := 69) (p := 223) (q := 49727) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 49727 = 74*69 from primeCount49727)
 
-set_option maxRecDepth 10000 in
 theorem sample70 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*70-1) = p^2-2 :=
   witnessRank (k := 739) (n := 70) (p := 797) (q := 635207) (by decide) (by norm_num)
     (isPrime635207) (by decide) (show Nat.primeCounting 635207 = 739*70 from primeCount635207)
 
-set_option maxRecDepth 10000 in
 theorem sample71 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*71-1) = p^2-2 :=
   witnessRank (k := 393) (n := 71) (p := 569) (q := 323759) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 323759 = 393*71 from primeCount323759)
 
-set_option maxRecDepth 10000 in
 theorem sample72 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*72-1) = p^2-2 :=
   witnessRank (k := 1) (n := 72) (p := 19) (q := 359) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 359 = 1*72 from primeCount359)
 
-set_option maxRecDepth 10000 in
 theorem sample73 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*73-1) = p^2-2 :=
   witnessRank (k := 2) (n := 73) (p := 29) (q := 839) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 839 = 2*73 from primeCount839)
 
-set_option maxRecDepth 10000 in
 theorem sample74 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*74-1) = p^2-2 :=
   witnessRank (k := 69) (n := 74) (p := 223) (q := 49727) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 49727 = 69*74 from primeCount49727)
 
-set_option maxRecDepth 10000 in
 theorem sample75 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*75-1) = p^2-2 :=
   witnessRank (k := 9) (n := 75) (p := 71) (q := 5039) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 5039 = 9*75 from primeCount5039)
 
-set_option maxRecDepth 10000 in
 theorem sample76 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*76-1) = p^2-2 :=
   witnessRank (k := 26) (n := 76) (p := 131) (q := 17159) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 17159 = 26*76 from primeCount17159)
 
-set_option maxRecDepth 10000 in
 theorem sample77 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*77-1) = p^2-2 :=
   witnessRank (k := 1972) (n := 77) (p := 1429) (q := 2042039) (by decide) (by norm_num)
     (isPrime2042039) (by decide) (show Nat.primeCounting 2042039 = 1972*77 from primeCount2042039)
 
-set_option maxRecDepth 10000 in
 theorem sample78 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*78-1) = p^2-2 :=
   witnessRank (k := 460) (n := 78) (p := 653) (q := 426407) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 426407 = 460*78 from primeCount426407)
 
-set_option maxRecDepth 10000 in
 theorem sample79 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*79-1) = p^2-2 :=
   witnessRank (k := 322) (n := 79) (p := 541) (q := 292679) (by decide) (by norm_num)
     (by norm_num) (by decide) (show Nat.primeCounting 292679 = 322*79 from primeCount292679)
 
-set_option maxRecDepth 10000 in
 theorem sample80 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*80-1) = p^2-2 :=
   witnessRank (k := 594) (n := 80) (p := 761) (q := 579119) (by decide) (by norm_num)
     (isPrime579119) (by decide) (show Nat.primeCounting 579119 = 594*80 from primeCount579119)
 
-set_option maxRecDepth 10000 in
 theorem sample81 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*81-1) = p^2-2 :=
   witnessRank (k := 20203) (n := 81) (p := 5119) (q := 26204159) (by decide) (by norm_num)
     (isPrime26204159) (by decide) (show Nat.primeCounting 26204159 = 20203*81 from primeCount26204159)
 
-set_option maxRecDepth 10000 in
 theorem sample82 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*82-1) = p^2-2 :=
   witnessRank (k := 4367) (n := 82) (p := 2269) (q := 5148359) (by decide) (by norm_num)
     (isPrime5148359) (by decide) (show Nat.primeCounting 5148359 = 4367*82 from primeCount5148359)
 
-set_option maxRecDepth 10000 in
 theorem sample83 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*83-1) = p^2-2 :=
   witnessRank (k := 4457) (n := 83) (p := 2309) (q := 5331479) (by decide) (by norm_num)
     (isPrime5331479) (by decide) (show Nat.primeCounting 5331479 = 4457*83 from primeCount5331479)
 
-set_option maxRecDepth 10000 in
 theorem sample84 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*84-1) = p^2-2 :=
   witnessRank (k := 151922) (n := 84) (p := 15241) (q := 232288079) (by decide) (by norm_num)
     (isPrime232288079) (by decide) (show Nat.primeCounting 232288079 = 151922*84 from primeCount232288079)
 
-set_option maxRecDepth 10000 in
 theorem sample85 :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ p : ℕ, p.Prime ∧ Nat.nth Nat.Prime (k*85-1) = p^2-2 :=
   witnessRank (k := 1493) (n := 85) (p := 1297) (q := 1682207) (by decide) (by norm_num)

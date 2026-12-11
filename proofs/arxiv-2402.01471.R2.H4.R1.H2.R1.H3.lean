@@ -1,8 +1,9 @@
 import OMAReductions.R_arxiv_2402_01471_R2_H4_R1_H2_R1
+set_option maxHeartbeats 4000000 in
+section
 
-/- Step H3, the first root family for eleven elements. Credit: @lxc83683625.
+/- Step H3, the first root family for eleven elements..
 The primitive-scaling and nested-collision arguments follow the registered
-parent reduction by @gityosnax. The explicit list check follows the companion
 H4 proof in PR 208453. The cases below were generated separately for H3 using
 the positive consecutive gaps of the increasing sequence. -/
 
@@ -62,7 +63,6 @@ private theorem allDifferent_sound {α : Type*} [BEq α] [LawfulBEq α] (xs : Li
 
 /- With fewer than 26 sums, two of any 26 different pairs give the same sum.
 Strict increase forces the two index intervals to be nested. -/
-set_option maxHeartbeats 2000000 in
 private theorem collision_cases {a : Index → ℕ} (H : Assumptions a)
     (ps : List Pair) (cs : List Crossing)
     (hlen : ps.length = 26) (hn : allDifferent ps = true)
@@ -242,7 +242,7 @@ private theorem transfer (a : Index → ℕ) (hs : List Crossing) (hh : facts a 
 
 private theorem carry_new {a : Index → ℕ} {hs es : List Crossing} {e : Crossing}
     (hh : facts a hs) (he : sameSum a e) (ws : List Weights)
-    (h : carries (e :: hs) es ws = true) : facts a es :=
+    (h : carries (e :: hs) es ws = true := by decide +kernel) : facts a es :=
   transfer a _ (add_fact he hh) es ws h
 
 private def unitGap (j : Gap) (k : Gap) : ℤ := if k = j then 1 else 0
@@ -304,19 +304,19 @@ private theorem from_witness {a : Index → ℕ} {hs : List Crossing}
 private theorem split_left {a : Index → ℕ} {hs : List Crossing} (H : Assumptions a) (hh : facts a hs)
     (i : Index) (cs : List Choice) (v : (3 ≤ i.val) ∧
       (∀ p q : Index, 0 < p.val → p.val < q.val → q.val < i.val → (0,p,q,i) ∈ cs.map Prod.fst) ∧
-      cs.all (validChoice hs) = true) : alternatives a cs :=
+      cs.all (validChoice hs) = true := by decide +kernel) : alternatives a cs :=
   from_witness H hh cs v.2.2 (left_witness H i v.1 _ v.2.1)
 private theorem split_right {a : Index → ℕ} {hs : List Crossing} (H : Assumptions a) (hh : facts a hs)
     (i : Index) (cs : List Choice) (v : (i.val + 3 < 11) ∧
       (∀ p q : Index, i.val < p.val → p.val < q.val → q.val < 10 → (i,p,q,10) ∈ cs.map Prod.fst) ∧
-      cs.all (validChoice hs) = true) : alternatives a cs :=
+      cs.all (validChoice hs) = true := by decide +kernel) : alternatives a cs :=
   from_witness H hh cs v.2.2 (right_witness H i v.1 _ v.2.1)
 private theorem split_collision {a : Index → ℕ} {hs : List Crossing}
     (H : Assumptions a) (hh : facts a hs) (ps : List Pair) (cs : List Choice)
     (v : ps.length = 26 ∧ allDifferent ps = true ∧
       ps.all (fun p => decide (p.1 < p.2)) = true ∧
       ps.all (fun p => ps.all (fun q => !(decide (p.1 < q.1) && decide (q.2 < p.2)) ||
-        (cs.map Prod.fst).contains (p.1,q.1,q.2,p.2))) = true ∧ cs.all (validChoice hs) = true) :
+        (cs.map Prod.fst).contains (p.1,q.1,q.2,p.2))) = true ∧ cs.all (validChoice hs) = true := by decide +kernel) :
     alternatives a cs := by
   obtain ⟨hl,hn,hv,hc,hs⟩ := v
   exact from_witness H hh cs hs (from_cases (sameSum a) _
@@ -834,9 +834,8 @@ private def choices6 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_6 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history6) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(2,9),(3,6),(3,7),(3,8),(3,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices6 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(2,9),(3,6),(3,7),(3,8),(3,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices6
 
 private def choices7 : List Choice :=
   [
@@ -865,9 +864,8 @@ private def choices7 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_7 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history7) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(2,8),(2,9),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices7 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(2,8),(2,9),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices7
 
 private def choices8 : List Choice :=
   [
@@ -882,11 +880,9 @@ private def choices8 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_8 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history8) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(2,6),(2,7),(2,8),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices8 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(2,6),(2,7),(2,8),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices8
 
-set_option maxHeartbeats 4000000 in
 private theorem case_11 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history11) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,8,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[-1,0,0,1]),(1,[-1,0,0,1,0,0,0,1]),(1,[-1,0,0,1,0,0,0,1,1]),(1,[-1,0,0,2,0,0,0,1,1]),(1,[-1,1,2,5,-1,0,-1,1,1]),(1,[-1,2,3,7,-1,-1,-1,1,1]),(1,[-1,2,4,8,-1,-1,-2,1,1]),(1,[-1,3,4,9,-1,-1,-2,1,1]),(1,[-1,3,5,10,-1,-1,-2,1,1])]
@@ -905,9 +901,8 @@ private def choices10 : List Choice :=
     ((5,6,9,10),(-1,[0,0,0,-1,1,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1,1,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_10 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history10) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices10 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices10 with he | doneFalse
   · exact case_11 a H (add_fact he hh)
   · exact doneFalse
 
@@ -926,9 +921,8 @@ private def choices9 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_9 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history9) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,5),(2,6),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(5,6),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices9 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,5),(2,6),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(5,6),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices9 with he | doneFalse
   · exact case_10 a H (add_fact he hh)
   · exact doneFalse
 
@@ -944,9 +938,8 @@ private def choices5 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_5 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history5) : False := by
-  rcases split_right H hh 4 choices5 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices5 with he | he | he | he | doneFalse
   · exact case_6 a H (add_fact he hh)
   · exact case_7 a H (add_fact he hh)
   · exact case_8 a H (add_fact he hh)
@@ -983,9 +976,8 @@ private def choices13 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_13 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history13) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,7),(1,8),(1,9),(2,6),(3,6),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices13 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,7),(1,8),(1,9),(2,6),(3,6),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices13
 
 private def choices14 : List Choice :=
   [
@@ -1007,9 +999,8 @@ private def choices14 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_14 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history14) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,9),(2,6),(2,7),(3,7),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices14 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,9),(2,6),(2,7),(3,7),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices14
 
 private def choices16 : List Choice :=
   [
@@ -1023,9 +1014,8 @@ private def choices16 : List Choice :=
     ((0,3,4,6),(-1,[-2,-2,-1,1,0,1,1,1])),
     ((0,3,5,6),(-1,[-2,-2,0,1,0,1,1])),
     ((0,4,5,6),(-1,[-3,-2,1,1,0,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_16 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history16) : False := by
-  exact split_left H hh 6 choices16 (by decide +kernel)
+  exact split_left H hh 6 choices16
 
 private def choices15 : List Choice :=
   [
@@ -1043,9 +1033,8 @@ private def choices15 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_15 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history15) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,8),(2,5),(2,7),(3,7),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices15 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,8),(2,5),(2,7),(3,7),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices15 with he | doneFalse
   · exact case_16 a H (add_fact he hh)
   · exact doneFalse
 
@@ -1062,10 +1051,9 @@ private def choices18 : List Choice :=
     ((5,6,7,9),(-1,[0,0,0,-1])),
     ((5,6,8,9),(-1,[0,0,0,-1,0,1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_18 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history18) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(1,6),(2,5),(2,6),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(5,8),(5,9),(6,7),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices18 (by decide +kernel) with he | doneFalse
-  · exact case_11 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,0,-1]),(1,[1,-2,-2,-1,1,0,1,1,2])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(1,6),(2,5),(2,6),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(5,8),(5,9),(6,7),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices18 with he | doneFalse
+  · exact case_11 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,0,-1]),(1,[1,-2,-2,-1,1,0,1,1,2])])
   · exact doneFalse
 
 private def choices19 : List Choice :=
@@ -1082,11 +1070,10 @@ private def choices19 : List Choice :=
     ((5,6,9,10),(-1,[0,0,0,-1,1,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1,1,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_19 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history19) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,7),(3,8),(3,9),(4,8),(4,9),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices19 (by decide +kernel) with he | he | doneFalse
-  · exact case_11 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,0,-1])] (by decide +kernel))
-  · exact case_11 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,0,-1]),(1,[1,-1,0,0,0,0,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,7),(3,8),(3,9),(4,8),(4,9),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices19 with he | he | doneFalse
+  · exact case_11 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,0,-1])])
+  · exact case_11 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,0,-1]),(1,[1,-1,0,0,0,0,0,0,1])])
   · exact doneFalse
 
 private def choices17 : List Choice :=
@@ -1102,9 +1089,8 @@ private def choices17 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_17 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history17) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,7),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices17 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,7),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices17 with he | he | doneFalse
   · exact case_18 a H (add_fact he hh)
   · exact case_19 a H (add_fact he hh)
   · exact doneFalse
@@ -1121,9 +1107,8 @@ private def choices12 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_12 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history12) : False := by
-  rcases split_right H hh 4 choices12 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices12 with he | he | he | he | doneFalse
   · exact case_13 a H (add_fact he hh)
   · exact case_14 a H (add_fact he hh)
   · exact case_15 a H (add_fact he hh)
@@ -1142,9 +1127,8 @@ private def choices22 : List Choice :=
     ((4,7,8,10),(-1,[1,-1,1,0,-1,0,1,1])),
     ((4,7,9,10),(-1,[0,0,0,-1,1,-1])),
     ((4,8,9,10),(-1,[1,-1,1,0,0,-1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_22 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history22) : False := by
-  exact split_right H hh 4 choices22 (by decide +kernel)
+  exact split_right H hh 4 choices22
 
 private def choices23 : List Choice :=
   [
@@ -1158,9 +1142,8 @@ private def choices23 : List Choice :=
     ((0,3,4,6),(1,[1,0,1,-1,1,0,-1,1])),
     ((0,3,5,6),(-1,[-2,0,0,1,-2,1,1,-2])),
     ((0,4,5,6),(-1,[-2,-1,0,1,-2,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_23 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history23) : False := by
-  exact split_left H hh 6 choices23 (by decide +kernel)
+  exact split_left H hh 6 choices23
 
 private def choices24 : List Choice :=
   [
@@ -1174,9 +1157,8 @@ private def choices24 : List Choice :=
     ((0,3,4,6),(1,[1,0,2,-1,1,-1,-1])),
     ((0,3,5,6),(1,[2,0,2,-1,0,-1,-1])),
     ((0,4,5,6),(1,[2,-1,2,-1,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_24 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history24) : False := by
-  exact split_left H hh 6 choices24 (by decide +kernel)
+  exact split_left H hh 6 choices24
 
 private def choices21 : List Choice :=
   [
@@ -1193,9 +1175,8 @@ private def choices21 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_21 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history21) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices21 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices21 with he | he | he | doneFalse
   · exact case_22 a H (add_fact he hh)
   · exact case_23 a H (add_fact he hh)
   · exact case_24 a H (add_fact he hh)
@@ -1231,9 +1212,8 @@ private def choices26 : List Choice :=
     ((0,6,7,9),(-1,[-1,2,0,1,-1,1,1,3])),
     ((0,6,8,9),(-1,[-2,4,-1,3,-2,1,1,5])),
     ((0,7,8,9),(-1,[-1,3,0,2,-2,1,1,4]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_26 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history26) : False := by
-  exact split_left H hh 9 choices26 (by decide +kernel)
+  exact split_left H hh 9 choices26
 
 private def choices25 : List Choice :=
   [
@@ -1247,9 +1227,8 @@ private def choices25 : List Choice :=
     ((4,7,8,10),(-1,[0,0,0,-1])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_25 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history25) : False := by
-  rcases split_right H hh 4 choices25 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 4 choices25 with he | doneFalse
   · exact case_26 a H (add_fact he hh)
   · exact doneFalse
 
@@ -1270,9 +1249,8 @@ private def choices28 : List Choice :=
     ((0,4,5,7),(1,[1])),
     ((0,4,6,7),(-1,[-1,0,0,-1,1])),
     ((0,5,6,7),(-1,[-1,1,0,-1,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_28 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history28) : False := by
-  exact split_left H hh 7 choices28 (by decide +kernel)
+  exact split_left H hh 7 choices28
 
 private def choices27 : List Choice :=
   [
@@ -1286,9 +1264,8 @@ private def choices27 : List Choice :=
     ((0,3,4,6),(1,[1,2,-1,0,0,-1])),
     ((0,3,5,6),(1,[2,2,-1,0,-1,-1])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_27 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history27) : False := by
-  rcases split_left H hh 6 choices27 (by decide +kernel) with he | doneFalse
+  rcases split_left H hh 6 choices27 with he | doneFalse
   · exact case_28 a H (add_fact he hh)
   · exact doneFalse
 
@@ -1307,9 +1284,8 @@ private def choices20 : List Choice :=
     ((5,6,9,10),(-1,[0,-1])),
     ((5,7,9,10),(-1,[0,0,-1])),
     ((6,7,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_20 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history20) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices20 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices20 with he | he | he | doneFalse
   · exact case_21 a H (add_fact he hh)
   · exact case_25 a H (add_fact he hh)
   · exact case_27 a H (add_fact he hh)
@@ -1327,9 +1303,8 @@ private def choices31 : List Choice :=
     ((4,7,8,10),(-1,[1,-1,1,0,-1,0,1,2])),
     ((4,7,9,10),(-1,[0,0,0,-1,1,-1])),
     ((4,8,9,10),(-1,[1,-1,1,0,0,-1,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_31 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history31) : False := by
-  exact split_right H hh 4 choices31 (by decide +kernel)
+  exact split_right H hh 4 choices31
 
 private def choices32 : List Choice :=
   [
@@ -1343,9 +1318,8 @@ private def choices32 : List Choice :=
     ((0,3,4,6),(1,[0,0,1])),
     ((0,3,5,6),(1,[1,0,1,-1])),
     ((0,4,5,6),(1,[2,-1,2,-1,0,-1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_32 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history32) : False := by
-  exact split_left H hh 6 choices32 (by decide +kernel)
+  exact split_left H hh 6 choices32
 
 private def choices30 : List Choice :=
   [
@@ -1363,9 +1337,8 @@ private def choices30 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_30 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history30) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices30 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices30 with he | he | doneFalse
   · exact case_31 a H (add_fact he hh)
   · exact case_32 a H (add_fact he hh)
   · exact doneFalse
@@ -1382,9 +1355,8 @@ private def choices33 : List Choice :=
     ((0,3,4,6),(1,[0,1])),
     ((0,3,5,6),(1,[1,1,-1])),
     ((0,4,5,6),(1,[2,2,-1,0,-1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_33 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history33) : False := by
-  exact split_left H hh 6 choices33 (by decide +kernel)
+  exact split_left H hh 6 choices33
 
 private def choices29 : List Choice :=
   [
@@ -1403,9 +1375,8 @@ private def choices29 : List Choice :=
     ((5,6,9,10),(-1,[0,-1])),
     ((5,7,9,10),(-1,[0,0,-1])),
     ((6,7,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_29 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history29) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices29 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices29 with he | he | doneFalse
   · exact case_30 a H (add_fact he hh)
   · exact case_33 a H (add_fact he hh)
   · exact doneFalse
@@ -1418,9 +1389,8 @@ private def choices4 : List Choice :=
     ((0,2,3,5),(0,[])),
     ((0,2,4,5),(0,[])),
     ((0,3,4,5),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_4 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history4) : False := by
-  rcases split_left H hh 5 choices4 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_left H hh 5 choices4 with he | he | he | he | doneFalse
   · exact case_5 a H (add_fact he hh)
   · exact case_12 a H (add_fact he hh)
   · exact case_20 a H (add_fact he hh)
@@ -1457,9 +1427,8 @@ private def choices36 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_36 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history36) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(2,9),(3,6),(3,7),(3,8),(3,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices36 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(2,9),(3,6),(3,7),(3,8),(3,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices36
 
 private def choices37 : List Choice :=
   [
@@ -1484,9 +1453,8 @@ private def choices37 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_37 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history37) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(2,8),(2,9),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices37 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(2,8),(2,9),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices37
 
 private def choices39 : List Choice :=
   [
@@ -1510,9 +1478,8 @@ private def choices39 : List Choice :=
     ((5,6,9,10),(-1,[0,0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_39 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history39) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,7),(2,3),(2,4),(2,5),(2,6),(2,7),(3,7),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10)] choices39 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,7),(2,3),(2,4),(2,5),(2,6),(2,7),(3,7),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10)] choices39
 
 private def choices38 : List Choice :=
   [
@@ -1528,25 +1495,21 @@ private def choices38 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_38 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history38) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,7),(1,8),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices38 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,7),(1,8),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices38 with he | doneFalse
   · exact case_39 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_42 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history42) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,9,11,12,13,14] 0 ![(1,[]),(1,[]),(1,[-1,1,0,1,0,0,0,1,2]),(1,[-1,1,0,1,0,0,0,2,2]),(1,[-1,1,0,1,0,0,0,2,3]),(1,[-1,1,0,2,0,0,0,2,3]),(1,[-1,2,0,2,0,0,0,3,4]),(1,[-1,3,0,2,1,-1,0,4,5]),(1,[-1,3,1,3,1,-1,-1,4,5]),(1,[-1,4,0,2,2,-1,-1,5,6]),(1,[-1,4,1,3,2,-1,-1,5,6])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_43 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history43) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,8,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[-1,1,0,1,0,0,0,1,1]),(1,[-1,1,0,1,0,0,0,2,1]),(1,[-1,1,0,1,0,0,0,2,2]),(1,[-1,1,0,2,0,0,0,2,2]),(1,[-1,2,0,2,0,0,0,3,3]),(1,[-1,3,0,2,1,-1,0,4,4]),(1,[-1,3,1,3,1,-1,-1,4,4]),(1,[-1,4,0,2,2,-1,-1,5,5]),(1,[-1,4,1,3,2,-1,-1,5,5])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_44 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history44) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,7,9,10,11,12] 0 ![(1,[]),(1,[]),(1,[-1,1,0,0,0,0,0,1,1]),(1,[-1,1,0,0,0,0,0,2,1]),(1,[-1,1,0,0,0,0,0,2,2]),(1,[-1,1,0,1,0,0,0,2,2]),(1,[-1,2,0,1,0,0,0,3,3]),(1,[-1,3,0,1,1,-1,0,4,4]),(1,[-1,3,1,2,1,-1,-1,4,4]),(1,[-1,4,0,1,2,-1,-1,5,5]),(1,[-1,4,1,2,2,-1,-1,5,5])]
@@ -1564,13 +1527,12 @@ private def choices41 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(-1,[-1,0,0,0,0,0,0,-1])),
     ((0,4,5,6),(-1,[-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_41 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history41) : False := by
-  rcases split_left H hh 6 choices41 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices41 with he | he | he | he | doneFalse
   · exact case_42 a H (add_fact he hh)
   · exact case_43 a H (add_fact he hh)
   · exact case_44 a H (add_fact he hh)
-  · exact case_44 a H (carry_new hh he [(1,[1,0,0,-1,0,0,0,1])] (by decide +kernel))
+  · exact case_44 a H (carry_new hh he [(1,[1,0,0,-1,0,0,0,1])])
   · exact doneFalse
 
 private def choices40 : List Choice :=
@@ -1588,12 +1550,11 @@ private def choices40 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_40 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history40) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,5),(2,6),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(4,9),(5,6),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices40 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,5),(2,6),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(4,9),(5,6),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices40 with he | he | he | doneFalse
   · exact case_41 a H (add_fact he hh)
-  · exact case_41 a H (carry_new hh he [(1,[1,0,1,-1,1,0,-1])] (by decide +kernel))
-  · exact case_41 a H (carry_new hh he [(1,[1,1,2,-1,0,0,-1,-1])] (by decide +kernel))
+  · exact case_41 a H (carry_new hh he [(1,[1,0,1,-1,1,0,-1])])
+  · exact case_41 a H (carry_new hh he [(1,[1,1,2,-1,0,0,-1,-1])])
   · exact doneFalse
 
 private def choices35 : List Choice :=
@@ -1608,14 +1569,13 @@ private def choices35 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,1,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_35 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history35) : False := by
-  rcases split_right H hh 4 choices35 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices35 with he | he | he | he | he | doneFalse
   · exact case_36 a H (add_fact he hh)
   · exact case_37 a H (add_fact he hh)
   · exact case_38 a H (add_fact he hh)
   · exact case_40 a H (add_fact he hh)
-  · exact case_40 a H (carry_new hh he [(1,[1,0,-1,0,1])] (by decide +kernel))
+  · exact case_40 a H (carry_new hh he [(1,[1,0,-1,0,1])])
   · exact doneFalse
 
 private def choices46 : List Choice :=
@@ -1644,9 +1604,8 @@ private def choices46 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_46 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history46) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,9),(2,5),(2,6),(3,6),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10)] choices46 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,9),(2,5),(2,6),(3,6),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10)] choices46
 
 private def choices47 : List Choice :=
   [
@@ -1667,9 +1626,8 @@ private def choices47 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_47 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history47) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,9),(2,5),(2,6),(2,7),(3,7),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices47 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,9),(2,5),(2,6),(2,7),(3,7),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices47
 
 private def choices49 : List Choice :=
   [
@@ -1694,11 +1652,9 @@ private def choices49 : List Choice :=
     ((0,5,6,8),(-1,[0,-2,-1,0,1,1,1,2])),
     ((0,5,7,8),(-1,[1,-2,-1,1,0,1,1,2])),
     ((0,6,7,8),(-1,[2,-2,-1,1,0,1,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_49 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history49) : False := by
-  exact split_left H hh 8 choices49 (by decide +kernel)
+  exact split_left H hh 8 choices49
 
-set_option maxHeartbeats 4000000 in
 private theorem case_51 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history51) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,7,9,11,12,13,14] 0 ![(1,[]),(1,[]),(1,[1,0,-1,-2,1,0,0,1,2]),(1,[1,0,-1,-2,1,0,0,2,2]),(1,[1,0,-1,-2,1,0,0,2,3]),(1,[2,0,-2,-3,2,0,0,3,4]),(1,[3,0,-2,-4,2,0,0,4,5]),(1,[4,0,-2,-5,3,-1,0,5,6]),(1,[4,1,-2,-5,3,-1,0,6,6]),(1,[5,0,-2,-6,4,-1,-1,6,7]),(1,[5,1,-2,-6,4,-1,0,7,7])]
@@ -1716,9 +1672,8 @@ private def choices50 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(-1,[0,-1,-1,1,0,0,1,1])),
     ((0,4,5,6),(-1,[0,-1,-1,1,0,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_50 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history50) : False := by
-  rcases split_left H hh 6 choices50 (by decide +kernel) with he | doneFalse
+  rcases split_left H hh 6 choices50 with he | doneFalse
   · exact case_51 a H (add_fact he hh)
   · exact doneFalse
 
@@ -1734,10 +1689,9 @@ private def choices52 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(-1,[0,-1,-1,1,0,0,1,1])),
     ((0,4,5,6),(-1,[0,-1,-1,1,0,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_52 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history52) : False := by
-  rcases split_left H hh 6 choices52 (by decide +kernel) with he | doneFalse
-  · exact case_51 a H (carry_new hh he [(1,[1,-1,0,-1,1,0,-1])] (by decide +kernel))
+  rcases split_left H hh 6 choices52 with he | doneFalse
+  · exact case_51 a H (carry_new hh he [(1,[1,-1,0,-1,1,0,-1])])
   · exact doneFalse
 
 private def choices48 : List Choice :=
@@ -1752,9 +1706,8 @@ private def choices48 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_48 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history48) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices48 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices48 with he | he | he | doneFalse
   · exact case_49 a H (add_fact he hh)
   · exact case_50 a H (add_fact he hh)
   · exact case_52 a H (add_fact he hh)
@@ -1775,12 +1728,11 @@ private def choices54 : List Choice :=
     ((5,6,9,10),(-1,[0,0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_54 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history54) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,5),(2,6),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(4,9),(5,6),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices54 (by decide +kernel) with he | he | he | doneFalse
-  · exact case_44 a H (carry_new hh he [(1,[1,-1,0,1,0,0,0,1])] (by decide +kernel))
-  · exact case_44 a H (carry_new hh he [(1,[1,0,0,1,-1,1]),(1,[1,1,0,0,-1,1,0,-1])] (by decide +kernel))
-  · exact case_44 a H (carry_new hh he [(1,[1,1,1,1,-1,0,0,0,-1]),(1,[1,2,1,0,-1,0,0,-1,-1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,5),(2,6),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(4,9),(5,6),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices54 with he | he | he | doneFalse
+  · exact case_44 a H (carry_new hh he [(1,[1,-1,0,1,0,0,0,1])])
+  · exact case_44 a H (carry_new hh he [(1,[1,0,0,1,-1,1]),(1,[1,1,0,0,-1,1,0,-1])])
+  · exact case_44 a H (carry_new hh he [(1,[1,1,1,1,-1,0,0,0,-1]),(1,[1,2,1,0,-1,0,0,-1,-1])])
   · exact doneFalse
 
 private def choices55 : List Choice :=
@@ -1794,12 +1746,11 @@ private def choices55 : List Choice :=
     ((5,6,9,10),(-1,[0,0,0,-1])),
     ((5,7,9,10),(-1,[2,1,0,-1,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_55 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history55) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices55 (by decide +kernel) with he | he | he | doneFalse
-  · exact case_44 a H (carry_new hh he [(1,[1,1,1,1,-1,0,0,0,-1]),(1,[2,1,1,0,-1,0,0,-1,-1])] (by decide +kernel))
-  · exact case_44 a H (carry_new hh he [(1,[1,1,0,1,-1,0,1,1,-1]),(1,[2,1,-1,0,-1,0,2,1,-1]),(1,[1,0,-1,0,0,0,1,1])] (by decide +kernel))
-  · exact case_44 a H (carry_new hh he [(1,[1,0,1,1,-1]),(1,[2,-1,1,0,-1,0,0,-1,1]),(1,[1,-1,0,0,0,0,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices55 with he | he | he | doneFalse
+  · exact case_44 a H (carry_new hh he [(1,[1,1,1,1,-1,0,0,0,-1]),(1,[2,1,1,0,-1,0,0,-1,-1])])
+  · exact case_44 a H (carry_new hh he [(1,[1,1,0,1,-1,0,1,1,-1]),(1,[2,1,-1,0,-1,0,2,1,-1]),(1,[1,0,-1,0,0,0,1,1])])
+  · exact case_44 a H (carry_new hh he [(1,[1,0,1,1,-1]),(1,[2,-1,1,0,-1,0,0,-1,1]),(1,[1,-1,0,0,0,0,0,0,1])])
   · exact doneFalse
 
 private def choices53 : List Choice :=
@@ -1813,11 +1764,10 @@ private def choices53 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_53 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history53) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices53 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices53 with he | he | he | doneFalse
   · exact case_54 a H (add_fact he hh)
-  · exact case_54 a H (carry_new hh he [(1,[1,-1,0,0,0,1,0,1])] (by decide +kernel))
+  · exact case_54 a H (carry_new hh he [(1,[1,-1,0,0,0,1,0,1])])
   · exact case_55 a H (add_fact he hh)
   · exact doneFalse
 
@@ -1833,14 +1783,13 @@ private def choices45 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,1,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_45 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history45) : False := by
-  rcases split_right H hh 4 choices45 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices45 with he | he | he | he | he | doneFalse
   · exact case_46 a H (add_fact he hh)
   · exact case_47 a H (add_fact he hh)
   · exact case_48 a H (add_fact he hh)
   · exact case_53 a H (add_fact he hh)
-  · exact case_53 a H (carry_new hh he [(1,[1,0,-1,0,1])] (by decide +kernel))
+  · exact case_53 a H (carry_new hh he [(1,[1,0,-1,0,1])])
   · exact doneFalse
 
 private def choices58 : List Choice :=
@@ -1855,11 +1804,9 @@ private def choices58 : List Choice :=
     ((4,7,8,10),(-1,[1,-1,1,0,-1,0,0,1])),
     ((4,7,9,10),(-1,[1,-1,1,0,-1,0,0,1])),
     ((4,8,9,10),(-1,[2,-1,1,1,-1,-1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_58 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history58) : False := by
-  exact split_right H hh 4 choices58 (by decide +kernel)
+  exact split_right H hh 4 choices58
 
-set_option maxHeartbeats 4000000 in
 private theorem case_60 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history60) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,8,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[0,0,-1,0,0,0,0,0,1]),(1,[0,0,-1,0,0,0,0,1,1]),(1,[0,0,-1,0,0,0,0,1,2]),(1,[0,0,-2,1,0,0,0,1,3]),(1,[1,0,-2,1,0,0,0,2,4]),(1,[2,0,-2,1,1,-1,0,3,5]),(1,[3,-1,-2,1,2,-1,-1,4,5]),(1,[3,0,-2,1,2,-1,-1,4,6]),(1,[4,-1,-2,1,3,-1,-1,5,6])]
@@ -1877,9 +1824,8 @@ private def choices59 : List Choice :=
     ((5,6,9,10),(-1,[0,0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_59 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history59) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,5),(2,6),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices59 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,5),(2,6),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices59 with he | doneFalse
   · exact case_60 a H (add_fact he hh)
   · exact doneFalse
 
@@ -1903,9 +1849,8 @@ private def choices62 : List Choice :=
     ((5,6,9,10),(-1,[0,0,0,0,-1])),
     ((5,7,9,10),(-1,[2,-1,-1,1,-1,-1,0,0,3])),
     ((6,7,9,10),(-1,[0,0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_62 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history62) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10)] choices62 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10)] choices62
 
 private def choices61 : List Choice :=
   [
@@ -1924,9 +1869,8 @@ private def choices61 : List Choice :=
     ((3,7,8,10),(-1,[0,-1,1,0,-1,0,0,2])),
     ((3,7,9,10),(-1,[-1,0,0,1,-1])),
     ((3,8,9,10),(-1,[0,-1,1,1,-1,-1,0,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_61 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history61) : False := by
-  rcases split_right H hh 3 choices61 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 3 choices61 with he | doneFalse
   · exact case_62 a H (add_fact he hh)
   · exact doneFalse
 
@@ -1943,11 +1887,10 @@ private def choices57 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_57 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history57) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,6),(2,7),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices57 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,6),(2,7),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices57 with he | he | he | he | doneFalse
   · exact case_58 a H (add_fact he hh)
-  · exact case_58 a H (carry_new hh he [(1,[1,-1,0,-1,1,0,0,1])] (by decide +kernel))
+  · exact case_58 a H (carry_new hh he [(1,[1,-1,0,-1,1,0,0,1])])
   · exact case_59 a H (add_fact he hh)
   · exact case_61 a H (add_fact he hh)
   · exact doneFalse
@@ -1975,9 +1918,8 @@ private def choices63 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_63 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history63) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,7),(2,3),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices63 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,7),(2,3),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices63
 
 private def choices65 : List Choice :=
   [
@@ -2002,10 +1944,9 @@ private def choices65 : List Choice :=
     ((2,7,8,10),(-1,[-1,0,0,1,-1])),
     ((2,7,9,10),(-1,[0,-1,0,1,-1,0,1,1])),
     ((2,8,9,10),(-1,[-1,0,0,2,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_65 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history65) : False := by
-  rcases split_right H hh 2 choices65 (by decide +kernel) with he | doneFalse
-  · exact case_62 a H (carry_new hh he [(1,[-1,0,1,1,0,0,0,-1])] (by decide +kernel))
+  rcases split_right H hh 2 choices65 with he | doneFalse
+  · exact case_62 a H (carry_new hh he [(1,[-1,0,1,1,0,0,0,-1])])
   · exact doneFalse
 
 private def choices64 : List Choice :=
@@ -2025,9 +1966,8 @@ private def choices64 : List Choice :=
     ((3,7,8,10),(-1,[0,0,0,-1])),
     ((3,7,9,10),(-1,[-1,0,1,-1])),
     ((3,8,9,10),(-1,[0,0,1,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_64 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history64) : False := by
-  rcases split_right H hh 3 choices64 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 3 choices64 with he | doneFalse
   · exact case_65 a H (add_fact he hh)
   · exact doneFalse
 
@@ -2044,12 +1984,11 @@ private def choices56 : List Choice :=
     ((5,6,9,10),(-1,[0,-1])),
     ((5,7,9,10),(-1,[0,0,-1])),
     ((6,7,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_56 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history56) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices56 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices56 with he | he | he | he | doneFalse
   · exact case_57 a H (add_fact he hh)
   · exact case_63 a H (add_fact he hh)
-  · exact case_63 a H (carry_new hh he [(1,[1,0,-1,1,0,-1,1])] (by decide +kernel))
+  · exact case_63 a H (carry_new hh he [(1,[1,0,-1,1,0,-1,1])])
   · exact case_64 a H (add_fact he hh)
   · exact doneFalse
 
@@ -2065,9 +2004,8 @@ private def choices68 : List Choice :=
     ((4,7,8,10),(-1,[1,-1,1,0,-1,0,2,1])),
     ((4,7,9,10),(-1,[1,-1,1,0,-1,0,2,1])),
     ((4,8,9,10),(-1,[2,-1,1,1,-1,-1,3,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_68 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history68) : False := by
-  exact split_right H hh 4 choices68 (by decide +kernel)
+  exact split_right H hh 4 choices68
 
 private def choices70 : List Choice :=
   [
@@ -2092,9 +2030,8 @@ private def choices70 : List Choice :=
     ((2,7,8,10),(-1,[1,0,1,-2,0,-1,0,0,1])),
     ((2,7,9,10),(-2,[-1,-2,1,0,2,-2,0,1])),
     ((2,8,9,10),(-1,[2,0,-3,1,1,-1,-1,4,6]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_70 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history70) : False := by
-  exact split_right H hh 2 choices70 (by decide +kernel)
+  exact split_right H hh 2 choices70
 
 private def choices69 : List Choice :=
   [
@@ -2108,9 +2045,8 @@ private def choices69 : List Choice :=
     ((0,3,4,6),(1,[0,0,1])),
     ((0,3,5,6),(1,[1,0,1,-1])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_69 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history69) : False := by
-  rcases split_left H hh 6 choices69 (by decide +kernel) with he | doneFalse
+  rcases split_left H hh 6 choices69 with he | doneFalse
   · exact case_70 a H (add_fact he hh)
   · exact doneFalse
 
@@ -2127,11 +2063,10 @@ private def choices67 : List Choice :=
     ((5,6,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_67 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history67) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices67 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices67 with he | he | he | doneFalse
   · exact case_68 a H (add_fact he hh)
-  · exact case_68 a H (carry_new hh he [(1,[1,0,0,-1,1,0,-1,1])] (by decide +kernel))
+  · exact case_68 a H (carry_new hh he [(1,[1,0,0,-1,1,0,-1,1])])
   · exact case_69 a H (add_fact he hh)
   · exact doneFalse
 
@@ -2161,9 +2096,8 @@ private def choices72 : List Choice :=
     ((4,5,9,10),(-1,[-1,0,0,0,1,-1])),
     ((4,6,9,10),(-1,[0,0,0,-1])),
     ((5,6,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_72 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history72) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,3),(2,4),(2,5),(2,6),(2,7),(3,7),(3,8),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10)] choices72 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,3),(2,4),(2,5),(2,6),(2,7),(3,7),(3,8),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10)] choices72
 
 private def choices71 : List Choice :=
   [
@@ -2177,9 +2111,8 @@ private def choices71 : List Choice :=
     ((4,7,8,10),(-1,[0,0,0,-1])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,0,1,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_71 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history71) : False := by
-  rcases split_right H hh 4 choices71 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 4 choices71 with he | doneFalse
   · exact case_72 a H (add_fact he hh)
   · exact doneFalse
 
@@ -2206,9 +2139,8 @@ private def choices74 : List Choice :=
     ((2,7,8,10),(-1,[-1,0,1,0,-1])),
     ((2,7,9,10),(-1,[0,-1,0,1,-1,0,1,1])),
     ((2,8,9,10),(-1,[-1,0,1,1,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_74 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history74) : False := by
-  exact split_right H hh 2 choices74 (by decide +kernel)
+  exact split_right H hh 2 choices74
 
 private def choices73 : List Choice :=
   [
@@ -2222,9 +2154,8 @@ private def choices73 : List Choice :=
     ((0,3,4,6),(1,[0,1])),
     ((0,3,5,6),(1,[1,1,-1])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_73 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history73) : False := by
-  rcases split_left H hh 6 choices73 (by decide +kernel) with he | doneFalse
+  rcases split_left H hh 6 choices73 with he | doneFalse
   · exact case_74 a H (add_fact he hh)
   · exact doneFalse
 
@@ -2242,9 +2173,8 @@ private def choices66 : List Choice :=
     ((5,6,9,10),(-1,[0,-1])),
     ((5,7,9,10),(-1,[0,0,-1])),
     ((6,7,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_66 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history66) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices66 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices66 with he | he | he | doneFalse
   · exact case_67 a H (add_fact he hh)
   · exact case_71 a H (add_fact he hh)
   · exact case_73 a H (add_fact he hh)
@@ -2258,9 +2188,8 @@ private def choices34 : List Choice :=
     ((0,2,3,5),(0,[])),
     ((0,2,4,5),(0,[])),
     ((0,3,4,5),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_34 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history34) : False := by
-  rcases split_left H hh 5 choices34 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_left H hh 5 choices34 with he | he | he | he | doneFalse
   · exact case_35 a H (add_fact he hh)
   · exact case_45 a H (add_fact he hh)
   · exact case_56 a H (add_fact he hh)
@@ -2292,9 +2221,8 @@ private def choices77 : List Choice :=
     ((4,6,9,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_77 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history77) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(3,5),(3,6),(3,7),(3,8),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices77 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(3,5),(3,6),(3,7),(3,8),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices77
 
 private def choices78 : List Choice :=
   [
@@ -2319,11 +2247,9 @@ private def choices78 : List Choice :=
     ((4,6,9,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_78 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history78) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(2,7),(2,8),(2,9),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices78 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(2,7),(2,8),(2,9),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices78
 
-set_option maxHeartbeats 4000000 in
 private theorem case_81 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history81) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,9,10,12,13,14,15] 5 ![(1,[]),(1,[0,1,-1,-1,1]),(1,[-1,1,0,0,2,-1,-1]),(1,[-1,2,-1,-1,3,-1,-1,1]),(1,[-1,3,-2,-2,4,-1,-1,1,1]),(1,[-1,4,-3,-2,5,-1,-1,1,1]),(1,[-1,4,-3,-2,5,-1,-1,1,1]),(1,[-1,5,-3,-2,6,-2,-1,1,1]),(1,[-1,5,-3,-2,7,-2,-2,1,1]),(1,[-1,6,-3,-2,7,-2,-2,1,1]),(1,[-1,6,-3,-2,8,-2,-2,1,1])]
@@ -2349,9 +2275,8 @@ private def choices80 : List Choice :=
     ((4,7,9,10),(-1,[0,1,0,-1,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_80 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history80) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,8),(1,5),(1,6),(2,6),(2,7),(2,8),(3,5),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices80 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,8),(1,5),(1,6),(2,6),(2,7),(2,8),(3,5),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices80 with he | doneFalse
   · exact case_81 a H (add_fact he hh)
   · exact doneFalse
 
@@ -2371,25 +2296,21 @@ private def choices79 : List Choice :=
     ((4,6,8,9),(-1,[-1,0,1])),
     ((5,6,8,9),(0,[])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_79 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history79) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,5),(1,7),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices79 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,5),(1,7),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices79 with he | doneFalse
   · exact case_80 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_84 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history84) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,6,8,9,10,11] 0 ![(1,[]),(1,[]),(1,[0,-1,1,1,-1]),(1,[0,-1,1,1,-1,0,0,1]),(1,[0,-1,1,1,-1,0,0,1,1]),(1,[0,-1,1,2,-1,0,0,1,1]),(1,[0,-1,2,3,-2,0,0,1,1]),(1,[1,-2,3,4,-3,0,0,1,1]),(1,[1,-2,4,5,-3,0,-1,1,1]),(1,[2,-3,4,5,-4,1,-1,1,1]),(1,[2,-3,5,6,-4,1,-1,1,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_85 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history85) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,6,9,10,12,13] 0 ![(1,[]),(1,[]),(1,[0,-1,1,1,-1]),(1,[0,-1,1,1,-1,0,0,1]),(1,[0,-1,1,1,-1,0,0,1,1]),(1,[0,-1,1,2,-1,0,0,1,1]),(1,[0,-1,2,3,-2,0,0,1,1]),(1,[1,-2,3,4,-3,0,0,2,1]),(1,[1,-2,4,5,-3,0,-1,2,1]),(1,[2,-3,4,5,-4,1,-1,3,1]),(1,[2,-3,5,6,-4,1,-1,3,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_86 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history86) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,6,10,11,14,15] 0 ![(1,[]),(1,[]),(1,[0,-1,1,1,-1]),(1,[0,-1,1,1,-1,0,0,1]),(1,[0,-1,1,1,-1,0,0,1,1]),(1,[0,-1,1,2,-1,0,0,1,1]),(1,[0,-1,2,3,-2,0,0,1,1]),(1,[1,-2,3,4,-3,0,0,2,2]),(1,[1,-2,4,5,-3,0,-1,2,2]),(1,[2,-3,4,5,-4,1,-1,3,3]),(1,[2,-3,5,6,-4,1,-1,3,3])]
@@ -2416,9 +2337,8 @@ private def choices87 : List Choice :=
     ((4,6,8,9),(1,[1,-1,-1,-1,0,1,0,1,1])),
     ((5,6,8,9),(1,[1,-1,-1,0,0,1,0,1,1])),
     ((6,7,9,10),(-1,[0,0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_87 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history87) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(2,6),(2,7),(3,6),(3,7),(3,8),(3,9),(4,6),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10)] choices87 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(2,6),(2,7),(3,6),(3,7),(3,8),(3,9),(4,6),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10)] choices87
 
 private def choices83 : List Choice :=
   [
@@ -2437,30 +2357,26 @@ private def choices83 : List Choice :=
     ((0,4,5,7),(0,[])),
     ((0,4,6,7),(0,[])),
     ((0,5,6,7),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_83 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history83) : False := by
-  rcases split_left H hh 7 choices83 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 7 choices83 with he | he | he | he | he | he | doneFalse
   · exact case_84 a H (add_fact he hh)
-  · exact case_84 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,0,1])] (by decide +kernel))
+  · exact case_84 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,0,1])])
   · exact case_85 a H (add_fact he hh)
-  · exact case_85 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,0,0,1])] (by decide +kernel))
+  · exact case_85 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,0,0,1])])
   · exact case_86 a H (add_fact he hh)
   · exact case_87 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_89 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history89) : False := by
   exact finish_shape H _ hh
     ![0,1,5,6,7,8,9,11,12,13,14] 0 ![(1,[]),(1,[]),(1,[-1,1,1,2,-1,0,0,1,2]),(1,[-1,1,1,2,-1,0,0,2,2]),(1,[-1,1,1,2,-1,0,0,2,3]),(1,[-1,1,1,3,-1,0,0,2,3]),(1,[-1,1,2,4,-2,0,0,2,3]),(1,[-1,2,2,4,-2,0,0,3,4]),(1,[-1,2,3,5,-2,0,-1,3,4]),(1,[-1,3,2,4,-2,1,-1,4,5]),(1,[-1,3,3,5,-2,1,-1,4,5])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_90 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history90) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,8,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[-1,1,1,2,-1,0,0,1,1]),(1,[-1,1,1,2,-1,0,0,2,1]),(1,[-1,1,1,2,-1,0,0,2,2]),(1,[-1,1,1,3,-1,0,0,2,2]),(1,[-1,1,2,4,-2,0,0,2,2]),(1,[-1,2,2,4,-2,0,0,3,3]),(1,[-1,2,3,5,-2,0,-1,3,3]),(1,[-1,3,2,4,-2,1,-1,4,4]),(1,[-1,3,3,5,-2,1,-1,4,4])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_91 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history91) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,7,9,10,11,12] 0 ![(1,[]),(1,[]),(1,[-1,1,1,1,-1,0,0,1,1]),(1,[-1,1,1,1,-1,0,0,2,1]),(1,[-1,1,1,1,-1,0,0,2,2]),(1,[-1,1,1,2,-1,0,0,2,2]),(1,[-1,1,2,3,-2,0,0,2,2]),(1,[-1,2,2,3,-2,0,0,3,3]),(1,[-1,2,3,4,-2,0,-1,3,3]),(1,[-1,3,2,3,-2,1,-1,4,4]),(1,[-1,3,3,4,-2,1,-1,4,4])]
@@ -2483,24 +2399,21 @@ private def choices88 : List Choice :=
     ((0,4,5,7),(-1,[-1,-1,-1,1])),
     ((0,4,6,7),(-1,[-1])),
     ((0,5,6,7),(-1,[-1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_88 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history88) : False := by
-  rcases split_left H hh 7 choices88 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 7 choices88 with he | he | he | he | he | he | doneFalse
   · exact case_89 a H (add_fact he hh)
   · exact case_90 a H (add_fact he hh)
   · exact case_91 a H (add_fact he hh)
-  · exact case_84 a H (carry_new hh he [(1,[1,-1,1,1,-1,0,0,-1,-1])] (by decide +kernel))
-  · exact case_91 a H (carry_new hh he [(1,[1,0,0,-1,0,0,0,1])] (by decide +kernel))
-  · exact case_84 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,0,1]),(1,[1,-1,0,0,0,0,0,0,-1])] (by decide +kernel))
+  · exact case_84 a H (carry_new hh he [(1,[1,-1,1,1,-1,0,0,-1,-1])])
+  · exact case_91 a H (carry_new hh he [(1,[1,0,0,-1,0,0,0,1])])
+  · exact case_84 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,0,1]),(1,[1,-1,0,0,0,0,0,0,-1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_93 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history93) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,7,10,11,13,14] 0 ![(1,[]),(1,[]),(1,[-1,0,0,1,0,0,0,0,1]),(1,[-1,0,0,1,0,0,0,1,1]),(1,[-1,0,0,1,0,0,0,1,2]),(1,[-1,0,0,2,0,0,0,1,2]),(1,[-1,0,1,3,-1,0,0,1,2]),(1,[-1,1,1,4,-1,0,0,2,3]),(1,[-1,1,2,5,-1,0,-1,2,3]),(1,[-1,2,1,5,-1,1,-1,3,4]),(1,[-1,2,2,6,-1,1,-1,3,4])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_94 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history94) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,8,11,12,14,15] 0 ![(1,[]),(1,[]),(1,[-1,0,1,2,-1,0,0,0,1]),(1,[-1,0,1,2,-1,0,0,1,1]),(1,[-1,0,1,2,-1,0,0,1,2]),(1,[-1,0,1,3,-1,0,0,1,2]),(1,[-1,0,2,4,-2,0,0,1,2]),(1,[-1,1,2,5,-2,0,0,2,3]),(1,[-1,1,3,6,-2,0,-1,2,3]),(1,[-1,2,2,6,-2,1,-1,3,4]),(1,[-1,2,3,7,-2,1,-1,3,4])]
@@ -2520,15 +2433,14 @@ private def choices92 : List Choice :=
     ((3,4,6,7),(1,[1,0,1,0,0,0,1])),
     ((4,5,8,9),(1,[1,-1,-1,0,1,0,0,1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_92 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history92) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(2,3),(2,4),(2,5),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices92 (by decide +kernel) with he | he | he | he | he | he | doneFalse
-  · exact case_85 a H (carry_new hh he [(1,[1,1,0,1]),(1,[1,0,1,1,-1,0,0,0,-1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(2,3),(2,4),(2,5),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices92 with he | he | he | he | he | he | doneFalse
+  · exact case_85 a H (carry_new hh he [(1,[1,1,0,1]),(1,[1,0,1,1,-1,0,0,0,-1])])
   · exact case_93 a H (add_fact he hh)
-  · exact case_85 a H (carry_new hh he [(1,[1,1,0,0,0,0,0,0,1]),(1,[1,0,1,0,-1])] (by decide +kernel))
+  · exact case_85 a H (carry_new hh he [(1,[1,1,0,0,0,0,0,0,1]),(1,[1,0,1,0,-1])])
   · exact case_94 a H (add_fact he hh)
-  · exact case_93 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,0,0,1])] (by decide +kernel))
-  · exact case_85 a H (carry_new hh he [(1,[1,1,-1,0,1,0,0,0,1])] (by decide +kernel))
+  · exact case_93 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,0,0,1])])
+  · exact case_85 a H (carry_new hh he [(1,[1,1,-1,0,1,0,0,0,1])])
   · exact doneFalse
 
 private def choices82 : List Choice :=
@@ -2546,16 +2458,15 @@ private def choices82 : List Choice :=
     ((4,6,8,9),(0,[])),
     ((5,6,8,9),(0,[])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_82 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history82) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(1,6),(2,5),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(5,6),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices82 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(1,6),(2,5),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(5,6),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices82 with he | he | he | he | he | he | he | doneFalse
   · exact case_83 a H (add_fact he hh)
   · exact case_88 a H (add_fact he hh)
   · exact case_92 a H (add_fact he hh)
-  · exact case_88 a H (carry_new hh he [(1,[1,0,1,0,0,0,-1])] (by decide +kernel))
-  · exact case_88 a H (carry_new hh he [(1,[1,1,2,0,-1,0,-1,-1])] (by decide +kernel))
-  · exact case_92 a H (carry_new hh he [(1,[1,2,2,-1,-1,0,-1,-1])] (by decide +kernel))
-  · exact case_88 a H (carry_new hh he [(1,[1,2,2,-1,-1,0,-1,-1])] (by decide +kernel))
+  · exact case_88 a H (carry_new hh he [(1,[1,0,1,0,0,0,-1])])
+  · exact case_88 a H (carry_new hh he [(1,[1,1,2,0,-1,0,-1,-1])])
+  · exact case_92 a H (carry_new hh he [(1,[1,2,2,-1,-1,0,-1,-1])])
+  · exact case_88 a H (carry_new hh he [(1,[1,2,2,-1,-1,0,-1,-1])])
   · exact doneFalse
 
 private def choices97 : List Choice :=
@@ -2570,11 +2481,9 @@ private def choices97 : List Choice :=
     ((0,3,4,6),(-2,[-1,-2,1,0,1,0,-1,2,-1])),
     ((0,3,5,6),(-2,[-1,-2,1,2,1,0,-1,2,-1])),
     ((0,4,5,6),(-2,[-1,-2,1,2,1,0,-1,2,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_97 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history97) : False := by
-  exact split_left H hh 6 choices97 (by decide +kernel)
+  exact split_left H hh 6 choices97
 
-set_option maxHeartbeats 4000000 in
 private theorem case_98 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history98) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,7,10,12,13,15] 0 ![(1,[]),(1,[]),(1,[0,-1,0,1]),(1,[0,-1,0,1,0,0,0,1]),(1,[0,-1,0,1,0,0,0,1,1]),(1,[0,-1,0,2,0,0,0,1,1]),(1,[1,-1,0,3,-1,0,0,1,2]),(1,[2,-1,1,5,-2,-1,0,1,3]),(1,[3,-1,1,6,-2,-1,-1,1,4]),(1,[3,-1,2,7,-3,-1,-1,1,4]),(1,[4,-1,2,8,-3,-1,-1,1,5])]
@@ -2597,14 +2506,13 @@ private def choices96 : List Choice :=
     ((3,7,8,10),(-1,[0,-1])),
     ((3,7,9,10),(-1,[0,0,1,-1,0,0,0,1])),
     ((3,8,9,10),(-1,[0,-1,0,0,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_96 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history96) : False := by
-  rcases split_right H hh 3 choices96 (by decide +kernel) with he | he | he | he | he | doneFalse
-  · exact case_84 a H (carry_new hh he [(1,[1,1,1,0,-1,-1,0,0,1]),(1,[1,1,0,-1,-1,0,0,0,1]),(1,[1,0,0,-1,0,0,0,0,1])] (by decide +kernel))
+  rcases split_right H hh 3 choices96 with he | he | he | he | he | doneFalse
+  · exact case_84 a H (carry_new hh he [(1,[1,1,1,0,-1,-1,0,0,1]),(1,[1,1,0,-1,-1,0,0,0,1]),(1,[1,0,0,-1,0,0,0,0,1])])
   · exact case_97 a H (add_fact he hh)
-  · exact case_84 a H (carry_new hh he [(1,[1,1,0,0,0,-1,0,0,1]),(1,[1,1,-1,-1,0,0,0,0,1]),(1,[1,0,-1,-1,1,0,0,0,1])] (by decide +kernel))
+  · exact case_84 a H (carry_new hh he [(1,[1,1,0,0,0,-1,0,0,1]),(1,[1,1,-1,-1,0,0,0,0,1]),(1,[1,0,-1,-1,1,0,0,0,1])])
   · exact case_98 a H (add_fact he hh)
-  · exact case_84 a H (carry_new hh he [(1,[1,1,0,0,-1,-1,1,0,1]),(1,[1,1,-1,-1,-1,0,1,0,1]),(1,[1,0,-1,-1,0,0,1,0,1])] (by decide +kernel))
+  · exact case_84 a H (carry_new hh he [(1,[1,1,0,0,-1,-1,1,0,1]),(1,[1,1,-1,-1,-1,0,1,0,1]),(1,[1,0,-1,-1,0,0,1,0,1])])
   · exact doneFalse
 
 private def choices95 : List Choice :=
@@ -2621,14 +2529,13 @@ private def choices95 : List Choice :=
     ((5,6,8,10),(1,[1])),
     ((5,7,9,10),(-1,[0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_95 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history95) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,4),(2,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(5,9),(5,10),(6,8),(6,10),(7,9),(7,10),(8,10),(9,10)] choices95 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,4),(2,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(5,9),(5,10),(6,8),(6,10),(7,9),(7,10),(8,10),(9,10)] choices95 with he | he | he | he | he | doneFalse
   · exact case_96 a H (add_fact he hh)
-  · exact case_88 a H (carry_new hh he [(1,[1,1,1,0,-1,0,-1]),(1,[1,0,-1,1,0,0,0,1])] (by decide +kernel))
-  · exact case_88 a H (carry_new hh he [(1,[1,0,1,0,0,0,-1]),(1,[1,-1,-1,1,1,0,0,1])] (by decide +kernel))
-  · exact case_88 a H (carry_new hh he [(1,[1,1,2,-1,-1,1,-1,-1]),(1,[1,0,0,0,0,1])] (by decide +kernel))
-  · exact case_88 a H (carry_new hh he [(1,[-1,2,2,-1,-1,0,-1,-1]),(1,[-1,1])] (by decide +kernel))
+  · exact case_88 a H (carry_new hh he [(1,[1,1,1,0,-1,0,-1]),(1,[1,0,-1,1,0,0,0,1])])
+  · exact case_88 a H (carry_new hh he [(1,[1,0,1,0,0,0,-1]),(1,[1,-1,-1,1,1,0,0,1])])
+  · exact case_88 a H (carry_new hh he [(1,[1,1,2,-1,-1,1,-1,-1]),(1,[1,0,0,0,0,1])])
+  · exact case_88 a H (carry_new hh he [(1,[-1,2,2,-1,-1,0,-1,-1]),(1,[-1,1])])
   · exact doneFalse
 
 private def choices76 : List Choice :=
@@ -2643,14 +2550,13 @@ private def choices76 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,-1])),
     ((4,8,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_76 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history76) : False := by
-  rcases split_right H hh 4 choices76 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices76 with he | he | he | he | he | he | doneFalse
   · exact case_77 a H (add_fact he hh)
   · exact case_78 a H (add_fact he hh)
   · exact case_79 a H (add_fact he hh)
   · exact case_82 a H (add_fact he hh)
-  · exact case_79 a H (carry_new hh he [(1,[1,0,-1,0,1])] (by decide +kernel))
+  · exact case_79 a H (carry_new hh he [(1,[1,0,-1,0,1])])
   · exact case_95 a H (add_fact he hh)
   · exact doneFalse
 
@@ -2679,9 +2585,8 @@ private def choices100 : List Choice :=
     ((4,6,9,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_100 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history100) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,8),(2,5),(3,5),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices100 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,8),(2,5),(3,5),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices100
 
 private def choices102 : List Choice :=
   [
@@ -2695,9 +2600,8 @@ private def choices102 : List Choice :=
     ((0,3,4,6),(-1,[-2,-1,0,1,1,-1,1])),
     ((0,3,5,6),(-1,[0,-1,-1,1,1,-1,1,1])),
     ((0,4,5,6),(-1,[0,-1,-1,1,1,-1,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_102 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history102) : False := by
-  exact split_left H hh 6 choices102 (by decide +kernel)
+  exact split_left H hh 6 choices102
 
 private def choices104 : List Choice :=
   [
@@ -2711,11 +2615,9 @@ private def choices104 : List Choice :=
     ((0,3,4,6),(-3,[-1,1,-1,-3,2,0,-1,3,3])),
     ((0,3,5,6),(-3,[2,1,-1,-3,2,0,-1,3,3])),
     ((0,4,5,6),(-3,[2,1,-1,-3,2,0,-1,3,6]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_104 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history104) : False := by
-  exact split_left H hh 6 choices104 (by decide +kernel)
+  exact split_left H hh 6 choices104
 
-set_option maxHeartbeats 4000000 in
 private theorem case_105 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history105) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,9,10,12,13,14,15] 0 ![(1,[]),(1,[]),(1,[3,1,-1,-1,-1,0,2,0,4]),(1,[3,1,-1,-1,-1,0,2,1,4]),(1,[3,1,-1,-1,-1,0,2,1,5]),(1,[6,2,-2,-1,-2,0,4,1,8]),(1,[7,2,-2,-1,-3,0,5,1,9]),(1,[9,3,-2,-1,-4,-1,7,1,11]),(1,[10,3,-2,-1,-4,-1,7,1,12]),(1,[11,4,-2,-1,-5,-1,8,1,13]),(1,[12,4,-2,-1,-5,-1,9,1,14])]
@@ -2739,9 +2641,8 @@ private def choices103 : List Choice :=
     ((4,7,9,10),(-3,[1,2,0,-4,-3,2])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_103 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history103) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,9),(2,6),(2,7),(3,7),(3,8),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices103 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,9),(2,6),(2,7),(3,7),(3,8),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices103 with he | he | doneFalse
   · exact case_104 a H (add_fact he hh)
   · exact case_105 a H (add_fact he hh)
   · exact doneFalse
@@ -2764,9 +2665,8 @@ private def choices101 : List Choice :=
     ((4,6,8,9),(-1,[-1,0,2,0,-1])),
     ((5,6,8,9),(0,[])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_101 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history101) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,9),(2,6),(2,7),(3,7),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices101 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,9),(2,6),(2,7),(3,7),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices101 with he | he | doneFalse
   · exact case_102 a H (add_fact he hh)
   · exact case_103 a H (add_fact he hh)
   · exact doneFalse
@@ -2783,11 +2683,9 @@ private def choices107 : List Choice :=
     ((0,3,4,6),(-1,[-2,-1,0,1,0,0,1])),
     ((0,3,5,6),(-1,[0,-1,-1,1,0,0,1,1])),
     ((0,4,5,6),(-1,[0,-1,-1,1,0,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_107 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history107) : False := by
-  exact split_left H hh 6 choices107 (by decide +kernel)
+  exact split_left H hh 6 choices107
 
-set_option maxHeartbeats 4000000 in
 private theorem case_109 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history109) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,7,8,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[1,0,-1,-1,0,1,0,1,2]),(1,[1,0,-1,-1,0,1,0,2,2]),(1,[1,0,-1,-1,0,1,0,2,3]),(1,[2,0,-2,-1,0,2,0,3,4]),(1,[2,1,-2,-1,-1,2,1,3,5]),(1,[3,1,-2,-1,-1,2,1,4,6]),(1,[3,2,-2,-1,-1,2,1,4,7]),(1,[4,1,-2,-1,-1,3,0,5,7]),(1,[4,2,-2,-1,-1,3,1,5,8])]
@@ -2814,11 +2712,10 @@ private def choices108 : List Choice :=
     ((4,6,9,10),(-1,[0,0,0,-1])),
     ((4,7,9,10),(-1,[0,1,0,-1,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_108 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history108) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,6),(1,7),(1,8),(2,7),(2,8),(3,8),(3,9),(4,6),(4,8),(4,9),(4,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices108 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,6),(1,7),(1,8),(2,7),(2,8),(3,8),(3,9),(4,6),(4,8),(4,9),(4,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices108 with he | he | doneFalse
   · exact case_109 a H (add_fact he hh)
-  · exact case_109 a H (carry_new hh he [(1,[1,1,0,0,0,-1,1,-1,1])] (by decide +kernel))
+  · exact case_109 a H (carry_new hh he [(1,[1,1,0,0,0,-1,1,-1,1])])
   · exact doneFalse
 
 private def choices110 : List Choice :=
@@ -2836,12 +2733,11 @@ private def choices110 : List Choice :=
     ((4,7,9,10),(-1,[0,1,0,-1,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_110 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history110) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,5),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices110 (by decide +kernel) with he | he | he | doneFalse
-  · exact case_109 a H (carry_new hh he [(1,[2,1,0,0,1,-1,0,-1,-1]),(1,[1,0,0,0,1,0,-1,0,-1])] (by decide +kernel))
-  · exact case_109 a H (carry_new hh he [(1,[2,1,0,0,-1,-1,2,1,-1]),(1,[1,0,0,0,0,0,0,1,-1])] (by decide +kernel))
-  · exact case_109 a H (carry_new hh he [(1,[2,-1,0,0,1,-1,0,-1,1]),(1,[1,-1,0,0,1,0,-1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,5),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices110 with he | he | he | doneFalse
+  · exact case_109 a H (carry_new hh he [(1,[2,1,0,0,1,-1,0,-1,-1]),(1,[1,0,0,0,1,0,-1,0,-1])])
+  · exact case_109 a H (carry_new hh he [(1,[2,1,0,0,-1,-1,2,1,-1]),(1,[1,0,0,0,0,0,0,1,-1])])
+  · exact case_109 a H (carry_new hh he [(1,[2,-1,0,0,1,-1,0,-1,1]),(1,[1,-1,0,0,1,0,-1])])
   · exact doneFalse
 
 private def choices106 : List Choice :=
@@ -2858,15 +2754,13 @@ private def choices106 : List Choice :=
     ((4,6,8,9),(-1,[-1,0,1])),
     ((5,6,8,9),(0,[])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_106 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history106) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,8),(2,5),(2,7),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices106 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,8),(2,5),(2,7),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices106 with he | he | he | doneFalse
   · exact case_107 a H (add_fact he hh)
   · exact case_108 a H (add_fact he hh)
   · exact case_110 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_113 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history113) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,8,9,11,12,13,14] 4 ![(1,[]),(1,[0,-1,1,0,-1]),(1,[0,-1,1,-1,-1,0,0,0,1]),(1,[0,-2,2,-1,-2,0,0,1,1]),(1,[0,-3,3,-1,-3,0,0,1,2]),(1,[0,-3,3,-1,-3,0,0,1,2]),(1,[0,-3,4,-1,-4,0,0,1,2]),(1,[1,-4,4,-1,-5,0,1,1,3]),(1,[1,-4,5,-1,-5,0,0,1,3]),(1,[2,-5,4,-1,-6,1,1,1,4]),(1,[2,-5,5,-1,-6,1,1,1,4])]
@@ -2886,11 +2780,10 @@ private def choices112 : List Choice :=
     ((4,5,6,8),(1,[0,1,0,0,0,-1])),
     ((5,6,8,9),(0,[])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_112 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history112) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,5),(2,6),(3,5),(3,6),(3,8),(4,5),(4,6),(4,7),(4,8),(5,6),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices112 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,5),(2,6),(3,5),(3,6),(3,8),(4,5),(4,6),(4,7),(4,8),(5,6),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices112 with he | he | doneFalse
   · exact case_113 a H (add_fact he hh)
-  · exact case_113 a H (carry_new hh he [(1,[1,1,2,0,0,-1,-1,0,-1])] (by decide +kernel))
+  · exact case_113 a H (carry_new hh he [(1,[1,1,2,0,0,-1,-1,0,-1])])
   · exact doneFalse
 
 private def choices114 : List Choice :=
@@ -2915,9 +2808,8 @@ private def choices114 : List Choice :=
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_114 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history114) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(2,6),(2,7),(3,5),(3,6),(3,7),(3,8),(3,10),(4,6),(4,7),(4,8),(4,9),(4,10),(5,10),(6,10),(7,9),(7,10),(8,10)] choices114 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(2,6),(2,7),(3,5),(3,6),(3,7),(3,8),(3,10),(4,6),(4,7),(4,8),(4,9),(4,10),(5,10),(6,10),(7,9),(7,10),(8,10)] choices114
 
 private def choices111 : List Choice :=
   [
@@ -2931,12 +2823,11 @@ private def choices111 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(-1,[-1,-1,1,0,0,1,1])),
     ((0,4,5,6),(-1,[-1,-1,1,0,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_111 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history111) : False := by
-  rcases split_left H hh 6 choices111 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices111 with he | he | he | he | doneFalse
   · exact case_112 a H (add_fact he hh)
-  · exact case_83 a H (carry_new hh he [(1,[0,1,1,-1,0,0,0,-1]),(1,[1,-1,0,1])] (by decide +kernel))
-  · exact case_83 a H (carry_new hh he [(1,[0,1,1,-1,0,0,0,-1]),(1,[1,-1,-1,1,0,0,0,1])] (by decide +kernel))
+  · exact case_83 a H (carry_new hh he [(1,[0,1,1,-1,0,0,0,-1]),(1,[1,-1,0,1])])
+  · exact case_83 a H (carry_new hh he [(1,[0,1,1,-1,0,0,0,-1]),(1,[1,-1,-1,1,0,0,0,1])])
   · exact case_114 a H (add_fact he hh)
   · exact doneFalse
 
@@ -2957,14 +2848,13 @@ private def choices116 : List Choice :=
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((5,7,9,10),(-1,[0,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_116 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history116) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,6),(1,7),(1,8),(2,5),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices116 (by decide +kernel) with he | he | he | he | he | doneFalse
-  · exact case_84 a H (carry_new hh he [(1,[0,1,1,1,0,-1]),(1,[-1,1,0,1]),(1,[-1,1,0,0,1,0,0,0,1])] (by decide +kernel))
-  · exact case_84 a H (carry_new hh he [(1,[0,1,1,1,0,-1]),(1,[1,0,0,-1,1,0,0,0,1]),(1,[-1,1,0,1])] (by decide +kernel))
-  · exact case_84 a H (carry_new hh he [(1,[0,1,1,1,0,-1]),(1,[1,0,0,0,-1,0,1]),(1,[1,0,0,-1,0,0,1,0,1]),(1,[-1,1,0,1,1,0,-1])] (by decide +kernel))
-  · exact case_84 a H (carry_new hh he [(1,[0,1,1,1,0,-1]),(1,[-1,1,1,1,-1,0,0,0,-1]),(1,[-1,1,1]),(1,[1,0,-1,0,1,0,0,0,1])] (by decide +kernel))
-  · exact case_84 a H (carry_new hh he [(1,[0,1,1,1,0,-1]),(1,[1,0,0,1,-1,0,0,0,-1]),(1,[-1,1,0,0,1,0,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,6),(1,7),(1,8),(2,5),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices116 with he | he | he | he | he | doneFalse
+  · exact case_84 a H (carry_new hh he [(1,[0,1,1,1,0,-1]),(1,[-1,1,0,1]),(1,[-1,1,0,0,1,0,0,0,1])])
+  · exact case_84 a H (carry_new hh he [(1,[0,1,1,1,0,-1]),(1,[1,0,0,-1,1,0,0,0,1]),(1,[-1,1,0,1])])
+  · exact case_84 a H (carry_new hh he [(1,[0,1,1,1,0,-1]),(1,[1,0,0,0,-1,0,1]),(1,[1,0,0,-1,0,0,1,0,1]),(1,[-1,1,0,1,1,0,-1])])
+  · exact case_84 a H (carry_new hh he [(1,[0,1,1,1,0,-1]),(1,[-1,1,1,1,-1,0,0,0,-1]),(1,[-1,1,1]),(1,[1,0,-1,0,1,0,0,0,1])])
+  · exact case_84 a H (carry_new hh he [(1,[0,1,1,1,0,-1]),(1,[1,0,0,1,-1,0,0,0,-1]),(1,[-1,1,0,0,1,0,0,0,1])])
   · exact doneFalse
 
 private def choices118 : List Choice :=
@@ -2984,9 +2874,8 @@ private def choices118 : List Choice :=
     ((3,7,8,10),(-1,[2,-1,0,-2,1,-1,-1,2,3])),
     ((3,7,9,10),(-1,[3,-2,1,-3,1,-1,-2,3,4])),
     ((3,8,9,10),(-1,[4,-2,1,-4,2,-1,-3,4,5]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_118 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history118) : False := by
-  exact split_right H hh 3 choices118 (by decide +kernel)
+  exact split_right H hh 3 choices118
 
 private def choices117 : List Choice :=
   [
@@ -3000,12 +2889,11 @@ private def choices117 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(-1,[-1,0,-1,1,0,-1,1,1])),
     ((0,4,5,6),(-1,[-1,0,-1,1,0,-1,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_117 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history117) : False := by
-  rcases split_left H hh 6 choices117 (by decide +kernel) with he | he | he | he | doneFalse
-  · exact case_113 a H (carry_new hh he [(1,[1,1,1,0,0,-1,0,0,-1]),(1,[0,1,0,0,0,0,1])] (by decide +kernel))
-  · exact case_84 a H (carry_new hh he [(1,[1,0,1,1,0,-1,0,0,-1]),(1,[0,1,0,1,-1,0,1,0,-1]),(1,[0,1,0,0,0,0,1]),(1,[1,-1,0,0,1,0,-1])] (by decide +kernel))
-  · exact case_84 a H (carry_new hh he [(1,[1,0,1,0,0,-1]),(1,[0,1,0,1,-1,0,1,0,-1]),(1,[0,1,0,0,0,0,1]),(1,[1,-1,0,-1,1,0,-1,0,1])] (by decide +kernel))
+  rcases split_left H hh 6 choices117 with he | he | he | he | doneFalse
+  · exact case_113 a H (carry_new hh he [(1,[1,1,1,0,0,-1,0,0,-1]),(1,[0,1,0,0,0,0,1])])
+  · exact case_84 a H (carry_new hh he [(1,[1,0,1,1,0,-1,0,0,-1]),(1,[0,1,0,1,-1,0,1,0,-1]),(1,[0,1,0,0,0,0,1]),(1,[1,-1,0,0,1,0,-1])])
+  · exact case_84 a H (carry_new hh he [(1,[1,0,1,0,0,-1]),(1,[0,1,0,1,-1,0,1,0,-1]),(1,[0,1,0,0,0,0,1]),(1,[1,-1,0,-1,1,0,-1,0,1])])
   · exact case_118 a H (add_fact he hh)
   · exact doneFalse
 
@@ -3021,14 +2909,13 @@ private def choices115 : List Choice :=
     ((4,5,7,8),(0,[])),
     ((5,6,8,9),(0,[])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_115 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history115) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices115 (by decide +kernel) with he | he | he | he | he | doneFalse
-  · exact case_96 a H (carry_new hh he [(1,[0,0,1,0,0,0,0,-1])] (by decide +kernel))
-  · exact case_96 a H (carry_new hh he [(1,[0,0,1,0,0,0,0,-1]),(1,[1,0,0,0,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices115 with he | he | he | he | he | doneFalse
+  · exact case_96 a H (carry_new hh he [(1,[0,0,1,0,0,0,0,-1])])
+  · exact case_96 a H (carry_new hh he [(1,[0,0,1,0,0,0,0,-1]),(1,[1,0,0,0,0,0,1])])
   · exact case_116 a H (add_fact he hh)
   · exact case_117 a H (add_fact he hh)
-  · exact case_117 a H (carry_new hh he [(1,[-1,1,0,0,0,-1])] (by decide +kernel))
+  · exact case_117 a H (carry_new hh he [(1,[-1,1,0,0,0,-1])])
   · exact doneFalse
 
 private def choices99 : List Choice :=
@@ -3043,24 +2930,21 @@ private def choices99 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,-1])),
     ((4,8,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_99 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history99) : False := by
-  rcases split_right H hh 4 choices99 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices99 with he | he | he | he | he | he | doneFalse
   · exact case_100 a H (add_fact he hh)
   · exact case_101 a H (add_fact he hh)
   · exact case_106 a H (add_fact he hh)
   · exact case_111 a H (add_fact he hh)
-  · exact case_106 a H (carry_new hh he [(1,[1,0,-1,0,1])] (by decide +kernel))
+  · exact case_106 a H (carry_new hh he [(1,[1,0,-1,0,1])])
   · exact case_115 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_122 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history122) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,7,9,10,11,12] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,1,0,0,0,1,3]),(1,[0,-2,1,1,0,0,0,1,3]),(1,[1,-3,1,2,0,-1,0,1,4]),(1,[1,-3,2,2,1,-1,-1,1,4]),(1,[2,-4,1,3,0,-1,-1,1,5]),(1,[2,-4,2,3,1,-1,-1,1,5])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_123 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history123) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,7,10,11,13,14] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,1,0,0,0,1,3]),(1,[0,-2,1,1,0,0,0,1,3]),(1,[1,-3,2,2,0,-1,0,1,4]),(1,[1,-3,3,2,1,-1,-1,1,4]),(1,[2,-4,3,3,0,-1,-1,1,5]),(1,[2,-4,4,3,1,-1,-1,1,5])]
@@ -3078,15 +2962,13 @@ private def choices121 : List Choice :=
     ((4,7,8,10),(-1,[-1,1,1,0,-1,0,0,1])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[-1,1,1,0,0,-1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_121 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history121) : False := by
-  rcases split_right H hh 4 choices121 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_right H hh 4 choices121 with he | he | he | doneFalse
   · exact case_122 a H (add_fact he hh)
-  · exact case_122 a H (carry_new hh he [(1,[1,0,0,0,-1,0,1])] (by decide +kernel))
+  · exact case_122 a H (carry_new hh he [(1,[1,0,0,0,-1,0,1])])
   · exact case_123 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_125 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history125) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,8,9,11,12,13,14] 0 ![(1,[]),(1,[]),(1,[-1,1,1,0,0,0,0,1,1]),(1,[-1,1,1,0,0,0,0,2,1]),(1,[-1,1,1,0,0,0,0,2,2]),(1,[-2,2,2,1,0,0,0,3,3]),(1,[-2,2,3,1,0,0,0,3,3]),(1,[-2,3,3,1,0,0,0,4,4]),(1,[-2,3,4,1,1,0,-1,4,4]),(1,[-2,4,3,1,0,1,-1,5,5]),(1,[-2,4,4,1,1,1,-1,5,5])]
@@ -3109,12 +2991,11 @@ private def choices124 : List Choice :=
     ((0,4,5,7),(-1,[-1,-1])),
     ((0,4,6,7),(-1,[-1])),
     ((0,5,6,7),(-1,[-1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_124 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history124) : False := by
-  rcases split_left H hh 7 choices124 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_left H hh 7 choices124 with he | he | he | doneFalse
   · exact case_125 a H (add_fact he hh)
-  · exact case_122 a H (carry_new hh he [(1,[1,0,0,-1,0,1]),(1,[1,-1,0,0,0,0,0,-1])] (by decide +kernel))
-  · exact case_122 a H (carry_new hh he [(1,[1,0,-1,-1,0,1,0,1]),(1,[1,-1,-1])] (by decide +kernel))
+  · exact case_122 a H (carry_new hh he [(1,[1,0,0,-1,0,1]),(1,[1,-1,0,0,0,0,0,-1])])
+  · exact case_122 a H (carry_new hh he [(1,[1,0,-1,-1,0,1,0,1]),(1,[1,-1,-1])])
   · exact doneFalse
 
 private def choices120 : List Choice :=
@@ -3131,12 +3012,11 @@ private def choices120 : List Choice :=
     ((4,5,7,8),(-1,[-1,1,-1,0,1])),
     ((5,6,8,9),(0,[])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_120 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history120) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices120 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices120 with he | he | he | doneFalse
   · exact case_121 a H (add_fact he hh)
   · exact case_124 a H (add_fact he hh)
-  · exact case_124 a H (carry_new hh he [(1,[1,2,0,1,-1,0,-1,-1])] (by decide +kernel))
+  · exact case_124 a H (carry_new hh he [(1,[1,2,0,1,-1,0,-1,-1])])
   · exact doneFalse
 
 private def choices126 : List Choice :=
@@ -3155,9 +3035,8 @@ private def choices126 : List Choice :=
     ((4,7,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_126 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history126) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,6),(2,7),(3,6),(3,7),(3,8),(3,9),(3,10),(4,7),(4,9),(4,10),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices126 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,6),(2,7),(3,6),(3,7),(3,8),(3,9),(3,10),(4,7),(4,9),(4,10),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices126
 
 private def choices128 : List Choice :=
   [
@@ -3176,9 +3055,8 @@ private def choices128 : List Choice :=
     ((0,4,5,7),(1,[1,2,-1,0,-1,0,1,-1])),
     ((0,4,6,7),(1,[1,1,1,0,-1,0,0,-1])),
     ((0,5,6,7),(-1,[-1,-1,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_128 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history128) : False := by
-  exact split_left H hh 7 choices128 (by decide +kernel)
+  exact split_left H hh 7 choices128
 
 private def choices127 : List Choice :=
   [
@@ -3192,9 +3070,8 @@ private def choices127 : List Choice :=
     ((4,7,8,10),(-1,[0,0,0,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_127 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history127) : False := by
-  rcases split_right H hh 4 choices127 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 4 choices127 with he | doneFalse
   · exact case_128 a H (add_fact he hh)
   · exact doneFalse
 
@@ -3215,9 +3092,8 @@ private def choices130 : List Choice :=
     ((3,7,8,10),(-1,[-1])),
     ((3,7,9,10),(-2,[-1,-1,1,-2,1,0,-1,1])),
     ((3,8,9,10),(-1,[-1,0,0,0,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_130 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history130) : False := by
-  exact split_right H hh 3 choices130 (by decide +kernel)
+  exact split_right H hh 3 choices130
 
 private def choices129 : List Choice :=
   [
@@ -3231,9 +3107,8 @@ private def choices129 : List Choice :=
     ((4,7,8,10),(-1,[0,0,0,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_129 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history129) : False := by
-  rcases split_right H hh 4 choices129 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 4 choices129 with he | doneFalse
   · exact case_130 a H (add_fact he hh)
   · exact doneFalse
 
@@ -3249,17 +3124,15 @@ private def choices119 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_119 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history119) : False := by
-  rcases split_left H hh 6 choices119 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices119 with he | he | he | he | he | doneFalse
   · exact case_120 a H (add_fact he hh)
   · exact case_126 a H (add_fact he hh)
-  · exact case_120 a H (carry_new hh he [(1,[1,-1,0,0,0,1])] (by decide +kernel))
+  · exact case_120 a H (carry_new hh he [(1,[1,-1,0,0,0,1])])
   · exact case_127 a H (add_fact he hh)
   · exact case_129 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_134 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history134) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,7,8,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,1,0,0,0,2,3]),(1,[0,-2,1,1,0,0,0,2,3]),(1,[1,-2,1,1,0,0,0,3,4]),(1,[1,-2,2,1,1,0,-1,3,4]),(1,[2,-2,1,1,0,1,-1,4,5]),(1,[2,-2,2,1,1,1,-1,4,5])]
@@ -3276,11 +3149,10 @@ private def choices133 : List Choice :=
     ((4,5,7,8),(-1,[-1,-1,1,-1,0,1,1,1])),
     ((5,6,8,9),(0,[])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_133 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history133) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices133 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices133 with he | he | doneFalse
   · exact case_134 a H (add_fact he hh)
-  · exact case_134 a H (carry_new hh he [(1,[1,0,2,0,1,-1,0,-1,-1])] (by decide +kernel))
+  · exact case_134 a H (carry_new hh he [(1,[1,0,2,0,1,-1,0,-1,-1])])
   · exact doneFalse
 
 private def choices135 : List Choice :=
@@ -3306,10 +3178,9 @@ private def choices135 : List Choice :=
     ((4,5,7,9),(-1,[-1,-2,1,-1,0,1,1])),
     ((4,5,8,9),(-1,[-1,-1,1])),
     ((6,7,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_135 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history135) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,6),(1,7),(2,3),(2,4),(2,7),(3,7),(3,8),(4,8),(4,9),(5,7),(5,8),(5,9),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices135 (by decide +kernel) with he | doneFalse
-  · exact case_134 a H (carry_new hh he [(1,[0,1,2,0,1,-1,0,-1,-1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,6),(1,7),(2,3),(2,4),(2,7),(3,7),(3,8),(4,8),(4,9),(5,7),(5,8),(5,9),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices135 with he | doneFalse
+  · exact case_134 a H (carry_new hh he [(1,[0,1,2,0,1,-1,0,-1,-1])])
   · exact doneFalse
 
 private def choices132 : List Choice :=
@@ -3327,9 +3198,8 @@ private def choices132 : List Choice :=
     ((4,5,7,8),(-1,[-1,1,-1,0,1])),
     ((5,6,8,9),(0,[])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_132 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history132) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,4),(2,6),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices132 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,4),(2,6),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices132 with he | he | doneFalse
   · exact case_133 a H (add_fact he hh)
   · exact case_135 a H (add_fact he hh)
   · exact doneFalse
@@ -3354,9 +3224,8 @@ private def choices136 : List Choice :=
     ((4,7,9,10),(-1,[0,0,-1])),
     ((5,7,9,10),(-1,[0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_136 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history136) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(3,8),(3,10),(4,10),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices136 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(3,8),(3,10),(4,10),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)] choices136
 
 private def choices137 : List Choice :=
   [
@@ -3382,9 +3251,8 @@ private def choices137 : List Choice :=
     ((2,4,7,8),(1,[1,0,1,0,-1,0,-1])),
     ((3,4,6,7),(1,[1,0,1,-1,0,0,-1])),
     ((6,7,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_137 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history137) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(4,6),(4,7),(5,9),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices137 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(4,6),(4,7),(5,9),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)] choices137
 
 private def choices139 : List Choice :=
   [
@@ -3409,9 +3277,8 @@ private def choices139 : List Choice :=
     ((2,7,8,10),(-1,[-1,0,0,0,0,0,1,1])),
     ((2,7,9,10),(-1,[1,-2,2,-1,-1,0,1,-1])),
     ((2,8,9,10),(-1,[-1,0,0,0,1,-1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_139 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history139) : False := by
-  exact split_right H hh 2 choices139 (by decide +kernel)
+  exact split_right H hh 2 choices139
 
 private def choices138 : List Choice :=
   [
@@ -3425,9 +3292,8 @@ private def choices138 : List Choice :=
     ((4,7,8,10),(-1,[0,0,0,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_138 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history138) : False := by
-  rcases split_right H hh 4 choices138 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 4 choices138 with he | doneFalse
   · exact case_139 a H (add_fact he hh)
   · exact doneFalse
 
@@ -3443,9 +3309,8 @@ private def choices131 : List Choice :=
     ((0,3,4,6),(1,[1])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_131 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history131) : False := by
-  rcases split_left H hh 6 choices131 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices131 with he | he | he | he | doneFalse
   · exact case_132 a H (add_fact he hh)
   · exact case_136 a H (add_fact he hh)
   · exact case_137 a H (add_fact he hh)
@@ -3460,9 +3325,8 @@ private def choices75 : List Choice :=
     ((0,2,3,5),(0,[])),
     ((0,2,4,5),(0,[])),
     ((0,3,4,5),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_75 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history75) : False := by
-  rcases split_left H hh 5 choices75 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_left H hh 5 choices75 with he | he | he | he | doneFalse
   · exact case_76 a H (add_fact he hh)
   · exact case_99 a H (add_fact he hh)
   · exact case_119 a H (add_fact he hh)
@@ -3477,9 +3341,8 @@ private def choices3 : List Choice :=
     ((5,7,8,10),(-1,[-1])),
     ((5,7,9,10),(-1,[-1])),
     ((5,8,9,10),(-1,[0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_3 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history3) : False := by
-  rcases split_right H hh 5 choices3 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_right H hh 5 choices3 with he | he | he | doneFalse
   · exact case_4 a H (add_fact he hh)
   · exact case_34 a H (add_fact he hh)
   · exact case_75 a H (add_fact he hh)
@@ -3523,9 +3386,8 @@ private def choices143 : List Choice :=
     ((5,6,8,10),(-1,[0,-1])),
     ((5,7,8,10),(-1,[0,-1,0,1,-1])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_143 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history143) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(2,9),(3,6),(3,7),(3,8),(3,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,10),(7,8),(7,10),(8,10),(9,10)] choices143 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(2,9),(3,6),(3,7),(3,8),(3,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,10),(7,8),(7,10),(8,10),(9,10)] choices143
 
 private def choices144 : List Choice :=
   [
@@ -3554,9 +3416,8 @@ private def choices144 : List Choice :=
     ((5,6,8,10),(-1,[0,-1])),
     ((5,7,8,10),(-1,[0,-1,0,1,-1])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_144 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history144) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(2,8),(3,6),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,8),(6,10),(7,8),(7,10),(8,10),(9,10)] choices144 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(2,8),(3,6),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,8),(6,10),(7,8),(7,10),(8,10),(9,10)] choices144
 
 private def choices145 : List Choice :=
   [
@@ -3578,17 +3439,14 @@ private def choices145 : List Choice :=
     ((5,6,8,10),(-1,[0,-1])),
     ((5,7,8,10),(-1,[0,-1,0,1,-1])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_145 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history145) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,6),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,10),(7,8),(7,10),(8,10),(9,10)] choices145 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,6),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,10),(7,8),(7,10),(8,10),(9,10)] choices145
 
-set_option maxHeartbeats 4000000 in
 private theorem case_148 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history148) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,8,9,10,11,12] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,1]),(1,[0,-1,0,0,1,0,0,1]),(1,[0,-1,0,0,1,0,0,1,1]),(1,[0,-1,0,0,2,0,0,1,1]),(1,[1,-2,0,0,3,0,0,2,1]),(1,[1,-2,1,0,4,-1,0,2,1]),(1,[1,-2,2,0,5,-1,-1,2,1]),(1,[2,-3,0,1,4,-1,0,3,1]),(1,[2,-3,1,1,5,-1,0,3,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_149 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history149) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,9,10,11,13,14] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,1]),(1,[0,-1,0,0,1,0,0,1]),(1,[0,-1,0,0,1,0,0,1,1]),(1,[0,-1,0,0,2,0,0,1,1]),(1,[1,-2,0,0,3,0,0,2,2]),(1,[1,-2,1,0,4,-1,0,2,2]),(1,[1,-2,2,0,5,-1,-1,2,2]),(1,[2,-3,0,1,4,-1,0,3,3]),(1,[2,-3,1,1,5,-1,0,3,3])]
@@ -3606,26 +3464,22 @@ private def choices147 : List Choice :=
     ((0,3,4,6),(1,[1,2,-1,2,0,-1,-1])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_147 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history147) : False := by
-  rcases split_left H hh 6 choices147 (by decide +kernel) with he | he | doneFalse
+  rcases split_left H hh 6 choices147 with he | he | doneFalse
   · exact case_148 a H (add_fact he hh)
   · exact case_149 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_151 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history151) : False := by
   exact finish_shape H _ hh
     ![0,1,5,6,7,8,11,12,13,14,15] 0 ![(1,[]),(1,[]),(1,[-1,1,2,-1,4,0,-1,0,1]),(1,[-1,1,2,-1,4,0,-1,1,1]),(1,[-1,1,2,-1,4,0,-1,1,2]),(1,[-1,1,2,-1,5,0,-1,1,2]),(1,[-1,2,4,-2,8,0,-2,1,2]),(1,[-1,2,5,-2,9,-1,-2,1,2]),(1,[-1,2,6,-2,10,-1,-3,1,2]),(1,[-1,3,6,-2,11,-1,-3,1,2]),(1,[-1,3,7,-2,12,-1,-3,1,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_152 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history152) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,10,11,12,13,14] 0 ![(1,[]),(1,[]),(1,[-1,1,2,-1,4,0,-1]),(1,[-1,1,2,-1,4,0,-1,1]),(1,[-1,1,2,-1,4,0,-1,1,1]),(1,[-1,1,2,-1,5,0,-1,1,1]),(1,[-1,2,4,-2,8,0,-2,1,1]),(1,[-1,2,5,-2,9,-1,-2,1,1]),(1,[-1,2,6,-2,10,-1,-3,1,1]),(1,[-1,3,6,-2,11,-1,-3,1,1]),(1,[-1,3,7,-2,12,-1,-3,1,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_153 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history153) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,9,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[-1,1,2,-1,3,0,-1]),(1,[-1,1,2,-1,3,0,-1,1]),(1,[-1,1,2,-1,3,0,-1,1,1]),(1,[-1,1,2,-1,4,0,-1,1,1]),(1,[-1,2,4,-2,7,0,-2,1,1]),(1,[-1,2,5,-2,8,-1,-2,1,1]),(1,[-1,2,6,-2,9,-1,-3,1,1]),(1,[-1,3,6,-2,10,-1,-3,1,1]),(1,[-1,3,7,-2,11,-1,-3,1,1])]
@@ -3643,14 +3497,13 @@ private def choices150 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(-1,[-1,-2,1,-3,0,1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_150 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history150) : False := by
-  rcases split_left H hh 6 choices150 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices150 with he | he | he | he | he | doneFalse
   · exact case_151 a H (add_fact he hh)
   · exact case_152 a H (add_fact he hh)
   · exact case_153 a H (add_fact he hh)
-  · exact case_153 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,1])] (by decide +kernel))
-  · exact case_148 a H (carry_new hh he [(1,[1,-1,-2,1,-2,0,1,1])] (by decide +kernel))
+  · exact case_153 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,1])])
+  · exact case_148 a H (carry_new hh he [(1,[1,-1,-2,1,-2,0,1,1])])
   · exact doneFalse
 
 private def choices146 : List Choice :=
@@ -3670,12 +3523,11 @@ private def choices146 : List Choice :=
     ((5,7,8,10),(-1,[0,-1,0,1,-1])),
     ((6,7,8,9),(0,[])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_146 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history146) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,5),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices146 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,5),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices146 with he | he | he | doneFalse
   · exact case_147 a H (add_fact he hh)
   · exact case_150 a H (add_fact he hh)
-  · exact case_150 a H (carry_new hh he [(1,[1,1,0,0,-1])] (by decide +kernel))
+  · exact case_150 a H (carry_new hh he [(1,[1,1,0,0,-1])])
   · exact doneFalse
 
 private def choices142 : List Choice :=
@@ -3690,9 +3542,8 @@ private def choices142 : List Choice :=
     ((4,7,8,10),(-1,[-1,0,1,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_142 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history142) : False := by
-  rcases split_right H hh 4 choices142 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices142 with he | he | he | he | doneFalse
   · exact case_143 a H (add_fact he hh)
   · exact case_144 a H (add_fact he hh)
   · exact case_145 a H (add_fact he hh)
@@ -3733,9 +3584,8 @@ private def choices155 : List Choice :=
     ((5,7,8,9),(-1,[0,-1,0,1])),
     ((5,7,8,10),(-1,[0,-1])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_155 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history155) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(2,9),(3,6),(3,7),(3,8),(3,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,10),(7,8),(7,10),(8,10),(9,10)] choices155 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(2,9),(3,6),(3,7),(3,8),(3,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,10),(7,8),(7,10),(8,10),(9,10)] choices155
 
 private def choices156 : List Choice :=
   [
@@ -3761,17 +3611,14 @@ private def choices156 : List Choice :=
     ((5,7,8,9),(-1,[0,-1,0,1])),
     ((5,7,8,10),(-1,[0,-1])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_156 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history156) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,6),(2,8),(3,6),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,8),(7,10),(8,10),(9,10)] choices156 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,6),(2,8),(3,6),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,8),(7,10),(8,10),(9,10)] choices156
 
-set_option maxHeartbeats 4000000 in
 private theorem case_159 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history159) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,9,11,12,13,14,15] 8 ![(1,[]),(1,[0,1,-2,0,-1,1,1]),(1,[-1,2,-3,0,-1,1,2]),(1,[-1,3,-5,0,-2,2,3,1]),(1,[-1,4,-7,0,-3,3,4,1,1]),(1,[-1,5,-9,0,-3,4,5,1,1]),(1,[-1,6,-10,-1,-3,5,6,1,1]),(1,[-1,7,-11,-1,-3,5,7,1,1]),(1,[-1,8,-12,-1,-3,6,7,1,1]),(1,[-1,8,-12,-1,-3,6,7,1,1]),(1,[-1,9,-13,-1,-3,7,8,1,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_160 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history160) : False := by
   exact finish_shape H _ hh
     ![0,2,4,6,8,10,12,13,14,15,16] 8 ![(1,[]),(1,[0,1,-2,0,-1,1,1]),(1,[-1,3,-4,0,-1,2,2]),(1,[-1,4,-6,0,-2,3,3,1]),(1,[-1,5,-8,0,-3,4,4,1,1]),(1,[-1,6,-10,0,-3,5,5,1,1]),(1,[-1,7,-11,-1,-3,6,6,1,1]),(1,[-1,8,-12,-1,-3,6,7,1,1]),(1,[-1,9,-13,-1,-3,7,7,1,1]),(1,[-1,9,-13,-1,-3,7,7,1,1]),(1,[-1,10,-14,-1,-3,8,8,1,1])]
@@ -3790,12 +3637,11 @@ private def choices158 : List Choice :=
     ((4,5,9,10),(-1,[0,-1])),
     ((4,6,9,10),(-2,[-1,2,-2,0,-1,-1])),
     ((5,6,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_158 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history158) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices158 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices158 with he | he | he | doneFalse
   · exact case_159 a H (add_fact he hh)
   · exact case_160 a H (add_fact he hh)
-  · exact case_159 a H (carry_new hh he [(1,[1,0,0,0,0,-1,1])] (by decide +kernel))
+  · exact case_159 a H (carry_new hh he [(1,[1,0,0,0,0,-1,1])])
   · exact doneFalse
 
 private def choices157 : List Choice :=
@@ -3821,14 +3667,12 @@ private def choices157 : List Choice :=
     ((5,7,8,10),(-1,[0,-1])),
     ((6,7,8,9),(0,[])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_157 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history157) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,6),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices157 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,6),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices157 with he | he | doneFalse
   · exact case_158 a H (add_fact he hh)
-  · exact case_158 a H (carry_new hh he [(1,[-1,1,0,0,0,-1])] (by decide +kernel))
+  · exact case_158 a H (carry_new hh he [(1,[-1,1,0,0,0,-1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_163 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history163) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,9,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[1,-1,0,0,1,0,0,1,2]),(1,[1,-1,0,0,1,0,0,2,2]),(1,[1,-1,0,0,1,0,0,2,3]),(1,[1,-1,0,0,2,0,0,2,3]),(1,[2,-1,0,0,2,0,0,3,4]),(1,[2,-1,1,0,3,-1,0,3,4]),(1,[2,-1,2,0,4,-1,-1,3,4]),(1,[3,-1,1,1,3,-1,-1,4,5]),(1,[3,-1,2,1,4,-1,-1,4,5])]
@@ -3855,15 +3699,13 @@ private def choices162 : List Choice :=
     ((5,7,8,10),(-1,[0,0,-1])),
     ((6,7,8,9),(0,[])),
     ((6,7,8,10),(1,[0,0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_162 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history162) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(3,8),(4,5),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices162 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(3,8),(4,5),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices162 with he | he | he | doneFalse
   · exact case_163 a H (add_fact he hh)
-  · exact case_163 a H (carry_new hh he [(1,[1,0,1,-1,2,0,0,-1,-1])] (by decide +kernel))
-  · exact case_163 a H (carry_new hh he [(1,[1,0,2,-1,2,-1,0,-1,-1])] (by decide +kernel))
+  · exact case_163 a H (carry_new hh he [(1,[1,0,1,-1,2,0,0,-1,-1])])
+  · exact case_163 a H (carry_new hh he [(1,[1,0,2,-1,2,-1,0,-1,-1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_165 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history165) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,8,9,10,11,12] 0 ![(1,[]),(1,[]),(1,[-1,0,0,0,1,0,0,0,1]),(1,[-1,0,0,0,1,0,0,1,1]),(1,[-1,0,0,0,1,0,0,1,2]),(1,[-1,0,0,0,2,0,0,1,2]),(1,[-2,1,0,0,2,0,0,1,3]),(1,[-2,1,1,0,3,-1,0,1,3]),(1,[-2,1,2,0,4,-1,-1,1,3]),(1,[-3,2,1,1,3,-1,-1,1,4]),(1,[-3,2,2,1,4,-1,-1,1,4])]
@@ -3889,22 +3731,19 @@ private def choices164 : List Choice :=
     ((5,7,8,10),(-1,[0,0,-1])),
     ((6,7,8,9),(0,[])),
     ((6,7,8,10),(1,[0,0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_164 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history164) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,3),(2,6),(2,7),(2,8),(3,8),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices164 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,3),(2,6),(2,7),(2,8),(3,8),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices164 with he | he | he | he | doneFalse
   · exact case_165 a H (add_fact he hh)
-  · exact case_165 a H (carry_new hh he [(1,[1,0,-2,0,-1,1,1,0,1])] (by decide +kernel))
-  · exact case_165 a H (carry_new hh he [(1,[-1,1,-1,1,-2,0,0,0,1])] (by decide +kernel))
-  · exact case_165 a H (carry_new hh he [(1,[-1,1,-2,1,-2,1,0,0,1])] (by decide +kernel))
+  · exact case_165 a H (carry_new hh he [(1,[1,0,-2,0,-1,1,1,0,1])])
+  · exact case_165 a H (carry_new hh he [(1,[-1,1,-1,1,-2,0,0,0,1])])
+  · exact case_165 a H (carry_new hh he [(1,[-1,1,-2,1,-2,1,0,0,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_167 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history167) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,7,8,9,10,11] 0 ![(1,[]),(1,[]),(1,[-1,0,0,0,1,0,0,0,1]),(1,[-1,0,0,0,1,0,0,1,1]),(1,[-1,0,0,0,1,0,0,1,2]),(1,[-1,0,0,0,2,0,0,1,2]),(1,[-2,1,0,0,3,0,0,1,3]),(1,[-2,1,1,0,4,-1,0,1,3]),(1,[-2,1,2,0,5,-1,-1,1,3]),(1,[-3,2,1,1,5,-1,-1,1,4]),(1,[-3,2,2,1,6,-1,-1,1,4])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_168 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history168) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,9,10,11,13,14] 0 ![(1,[]),(1,[]),(1,[-1,0,0,0,1,0,0,0,1]),(1,[-1,0,0,0,1,0,0,1,1]),(1,[-1,0,0,0,1,0,0,1,2]),(1,[-1,0,0,0,2,0,0,1,2]),(1,[-2,1,0,0,3,0,0,1,3]),(1,[-2,1,1,0,4,-1,0,1,3]),(1,[-2,1,2,0,5,-1,-1,1,3]),(1,[-3,2,1,1,5,-1,-1,1,4]),(1,[-3,2,2,1,6,-1,-1,1,4])]
@@ -3932,18 +3771,16 @@ private def choices166 : List Choice :=
     ((5,7,8,10),(-1,[0,0,-1])),
     ((6,7,8,9),(0,[])),
     ((6,7,8,10),(1,[0,0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_166 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history166) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(1,6),(1,7),(2,3),(2,4),(2,5),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices166 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(1,6),(1,7),(2,3),(2,4),(2,5),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices166 with he | he | he | he | he | he | doneFalse
   · exact case_167 a H (add_fact he hh)
   · exact case_168 a H (add_fact he hh)
-  · exact case_167 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,0,1])] (by decide +kernel))
-  · exact case_167 a H (carry_new hh he [(1,[1,0,-1,0,0,1,0,0,1])] (by decide +kernel))
-  · exact case_167 a H (carry_new hh he [(1,[-1,1,-1,1])] (by decide +kernel))
-  · exact case_167 a H (carry_new hh he [(1,[-1,1,-2,1,-1,1,0,0,1])] (by decide +kernel))
+  · exact case_167 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,0,1])])
+  · exact case_167 a H (carry_new hh he [(1,[1,0,-1,0,0,1,0,0,1])])
+  · exact case_167 a H (carry_new hh he [(1,[-1,1,-1,1])])
+  · exact case_167 a H (carry_new hh he [(1,[-1,1,-2,1,-1,1,0,0,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_170 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history170) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,8,9,10,12,13] 0 ![(1,[]),(1,[]),(1,[-1,0,0,0,1]),(1,[-1,0,0,0,1,0,0,1]),(1,[-1,0,0,0,1,0,0,1,1]),(1,[-1,0,0,0,2,0,0,1,1]),(1,[-2,1,0,0,3,0,0,2,1]),(1,[-2,1,1,0,4,-1,0,2,1]),(1,[-2,1,2,0,5,-1,-1,2,1]),(1,[-3,2,1,1,5,-1,-1,3,1]),(1,[-3,2,2,1,6,-1,-1,3,1])]
@@ -3971,11 +3808,10 @@ private def choices169 : List Choice :=
     ((5,7,8,10),(-1,[0,0,-1])),
     ((6,7,8,9),(1,[1,-2,1,-2,1,0,1])),
     ((6,7,8,10),(1,[0,0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_169 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history169) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,7),(1,8),(2,4),(2,5),(2,7),(2,8),(3,8),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices169 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,7),(1,8),(2,4),(2,5),(2,7),(2,8),(3,8),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices169 with he | he | doneFalse
   · exact case_170 a H (add_fact he hh)
-  · exact case_170 a H (carry_new hh he [(1,[1,0,-1,0,0,0,1])] (by decide +kernel))
+  · exact case_170 a H (carry_new hh he [(1,[1,0,-1,0,0,0,1])])
   · exact doneFalse
 
 private def choices171 : List Choice :=
@@ -4001,9 +3837,8 @@ private def choices171 : List Choice :=
     ((5,7,8,10),(-1,[0,0,-1])),
     ((6,7,8,9),(1,[1,-2,1,-2,1,0,0,1])),
     ((6,7,8,10),(1,[0,0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_171 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history171) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,7),(1,8),(2,5),(2,8),(3,5),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices171 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,7),(1,8),(2,5),(2,8),(3,5),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices171
 
 private def choices161 : List Choice :=
   [
@@ -4017,13 +3852,12 @@ private def choices161 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_161 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history161) : False := by
-  rcases split_left H hh 6 choices161 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices161 with he | he | he | he | he | he | doneFalse
   · exact case_162 a H (add_fact he hh)
   · exact case_164 a H (add_fact he hh)
   · exact case_166 a H (add_fact he hh)
-  · exact case_166 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_166 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])])
   · exact case_169 a H (add_fact he hh)
   · exact case_171 a H (add_fact he hh)
   · exact doneFalse
@@ -4040,53 +3874,45 @@ private def choices154 : List Choice :=
     ((4,7,8,10),(-1,[-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_154 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history154) : False := by
-  rcases split_right H hh 4 choices154 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices154 with he | he | he | he | he | doneFalse
   · exact case_155 a H (add_fact he hh)
   · exact case_156 a H (add_fact he hh)
   · exact case_157 a H (add_fact he hh)
   · exact case_161 a H (add_fact he hh)
-  · exact case_161 a H (carry_new hh he [(1,[1,-1,0,0,1])] (by decide +kernel))
+  · exact case_161 a H (carry_new hh he [(1,[1,-1,0,0,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_175 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history175) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,6,7,8,9,10] 0 ![(1,[]),(1,[]),(1,[0,-1,1]),(1,[0,-1,1,0,0,0,0,1]),(1,[0,-1,1,0,0,0,0,1,1]),(1,[0,-1,1,0,1,0,0,1,1]),(1,[0,-1,2,0,1,0,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[1,-1,4,2,1,-1,-1,1,1]),(1,[1,-1,5,3,1,-1,-1,1,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_176 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history176) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,6,7,8,10,11] 0 ![(1,[]),(1,[]),(1,[0,-1,1]),(1,[0,-1,1,0,0,0,0,1]),(1,[0,-1,1,0,0,0,0,1,1]),(1,[0,-1,1,0,1,0,0,1,1]),(1,[0,-1,2,0,1,0,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[1,-2,5,2,1,-1,-1,1,1]),(1,[1,-2,6,3,1,-1,-1,1,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_177 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history177) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,6,7,8,11,12] 0 ![(1,[]),(1,[]),(1,[0,-1,1]),(1,[0,-1,1,0,0,0,0,1]),(1,[0,-1,1,0,0,0,0,1,1]),(1,[0,-1,1,0,1,0,0,1,1]),(1,[0,-1,2,0,1,0,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[1,-2,5,2,1,-1,-1,2,1]),(1,[1,-2,6,3,1,-1,-1,2,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_178 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history178) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,6,7,8,12,13] 0 ![(1,[]),(1,[]),(1,[0,-1,1]),(1,[0,-1,1,0,0,0,0,1]),(1,[0,-1,1,0,0,0,0,1,1]),(1,[0,-1,1,0,1,0,0,1,1]),(1,[0,-1,2,0,1,0,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[1,-2,5,2,1,-1,-1,2,2]),(1,[1,-2,6,3,1,-1,-1,2,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_179 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history179) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,6,7,8,13,14] 0 ![(1,[]),(1,[]),(1,[0,-1,1]),(1,[0,-1,1,0,0,0,0,1]),(1,[0,-1,1,0,0,0,0,1,1]),(1,[0,-1,1,0,1,0,0,1,1]),(1,[0,-1,2,0,1,0,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[1,-2,5,2,2,-1,-1,2,2]),(1,[1,-2,6,3,2,-1,-1,2,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_180 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history180) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,6,7,8,14,15] 0 ![(1,[]),(1,[]),(1,[0,-1,1]),(1,[0,-1,1,0,0,0,0,1]),(1,[0,-1,1,0,0,0,0,1,1]),(1,[0,-1,1,0,1,0,0,1,1]),(1,[0,-1,2,0,1,0,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[1,-2,6,2,2,-1,-1,2,2]),(1,[1,-2,7,3,2,-1,-1,2,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_181 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history181) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,6,7,8,15,16] 0 ![(1,[]),(1,[]),(1,[0,-1,1]),(1,[0,-1,1,0,0,0,0,1]),(1,[0,-1,1,0,0,0,0,1,1]),(1,[0,-1,1,0,1,0,0,1,1]),(1,[0,-1,2,0,1,0,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[1,-2,7,3,2,-2,-1,2,2]),(1,[1,-2,8,4,2,-2,-1,2,2])]
@@ -4122,58 +3948,51 @@ private def choices174 : List Choice :=
     ((0,6,7,9),(0,[])),
     ((0,6,8,9),(0,[])),
     ((0,7,8,9),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_174 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history174) : False := by
-  rcases split_left H hh 9 choices174 (by decide +kernel) with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 9 choices174 with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
   · exact case_175 a H (add_fact he hh)
-  · exact case_175 a H (carry_new hh he [(1,[1,-1,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_175 a H (carry_new hh he [(1,[1,-1,0,-1,0,0,1])])
   · exact case_176 a H (add_fact he hh)
-  · exact case_175 a H (carry_new hh he [(1,[1,-1,-1,-2,0,1,1,1])] (by decide +kernel))
-  · exact case_176 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,1])] (by decide +kernel))
+  · exact case_175 a H (carry_new hh he [(1,[1,-1,-1,-2,0,1,1,1])])
+  · exact case_176 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,1])])
   · exact case_177 a H (add_fact he hh)
-  · exact case_175 a H (carry_new hh he [(1,[1,-1,-2,-2,0,1,1,1,1])] (by decide +kernel))
-  · exact case_176 a H (carry_new hh he [(1,[1,0,-2,-2,0,1,1,1,1])] (by decide +kernel))
-  · exact case_177 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,0,1])] (by decide +kernel))
+  · exact case_175 a H (carry_new hh he [(1,[1,-1,-2,-2,0,1,1,1,1])])
+  · exact case_176 a H (carry_new hh he [(1,[1,0,-2,-2,0,1,1,1,1])])
+  · exact case_177 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,0,1])])
   · exact case_178 a H (add_fact he hh)
-  · exact case_177 a H (carry_new hh he [(1,[1,0,-2,-2,1,1,1,0,1])] (by decide +kernel))
-  · exact case_178 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,1])] (by decide +kernel))
+  · exact case_177 a H (carry_new hh he [(1,[1,0,-2,-2,1,1,1,0,1])])
+  · exact case_178 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,1])])
   · exact case_179 a H (add_fact he hh)
-  · exact case_179 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_179 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])])
   · exact case_180 a H (add_fact he hh)
   · exact case_181 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_183 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history183) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,7,8,9,10,11] 0 ![(1,[]),(1,[]),(1,[0,-1,2,1,0,-1]),(1,[0,-1,2,1,0,-1,0,1]),(1,[0,-1,2,1,0,-1,0,1,1]),(1,[0,-1,2,1,1,-1,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-2,0,1,1]),(1,[0,-1,5,3,1,-2,-1,1,1]),(1,[1,-2,6,3,1,-3,-1,1,1]),(1,[1,-2,7,4,1,-3,-1,1,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_184 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history184) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,7,8,9,11,12] 0 ![(1,[]),(1,[]),(1,[0,-1,2,1,0,-1]),(1,[0,-1,2,1,0,-1,0,1]),(1,[0,-1,2,1,0,-1,0,1,1]),(1,[0,-1,2,1,1,-1,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-2,0,1,1]),(1,[0,-1,5,3,1,-2,-1,1,1]),(1,[1,-2,6,3,1,-3,-1,2,1]),(1,[1,-2,7,4,1,-3,-1,2,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_185 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history185) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,7,8,9,12,13] 0 ![(1,[]),(1,[]),(1,[0,-1,2,1,0,-1]),(1,[0,-1,2,1,0,-1,0,1]),(1,[0,-1,2,1,0,-1,0,1,1]),(1,[0,-1,2,1,1,-1,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-2,0,1,1]),(1,[0,-1,5,3,1,-2,-1,1,1]),(1,[1,-2,6,3,1,-3,-1,2,2]),(1,[1,-2,7,4,1,-3,-1,2,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_186 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history186) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,7,8,9,13,14] 0 ![(1,[]),(1,[]),(1,[0,-1,2,1,0,-1]),(1,[0,-1,2,1,0,-1,0,1]),(1,[0,-1,2,1,0,-1,0,1,1]),(1,[0,-1,2,1,1,-1,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-2,0,1,1]),(1,[0,-1,5,3,1,-2,-1,1,1]),(1,[1,-2,6,3,2,-3,-1,2,2]),(1,[1,-2,7,4,2,-3,-1,2,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_187 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history187) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,7,8,9,14,15] 0 ![(1,[]),(1,[]),(1,[0,-1,2,1,0,-1]),(1,[0,-1,2,1,0,-1,0,1]),(1,[0,-1,2,1,0,-1,0,1,1]),(1,[0,-1,2,1,1,-1,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-2,0,1,1]),(1,[0,-1,5,3,1,-2,-1,1,1]),(1,[1,-2,7,3,2,-3,-1,2,2]),(1,[1,-2,8,4,2,-3,-1,2,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_188 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history188) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,7,8,9,15,16] 0 ![(1,[]),(1,[]),(1,[0,-1,2,1,0,-1]),(1,[0,-1,2,1,0,-1,0,1]),(1,[0,-1,2,1,0,-1,0,1,1]),(1,[0,-1,2,1,1,-1,0,1,1]),(1,[0,-1,3,1,1,-1,0,1,1]),(1,[0,-1,4,2,1,-2,0,1,1]),(1,[0,-1,5,3,1,-2,-1,1,1]),(1,[1,-2,8,4,2,-4,-1,2,2]),(1,[1,-2,9,5,2,-4,-1,2,2])]
@@ -4209,48 +4028,42 @@ private def choices182 : List Choice :=
     ((1,7,8,10),(0,[])),
     ((1,7,9,10),(-1,[-1,3,1,1,-2,0,1,1])),
     ((1,8,9,10),(-1,[-1,4,2,1,-2,-1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_182 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history182) : False := by
-  rcases split_right H hh 1 choices182 (by decide +kernel) with he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 1 choices182 with he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
   · exact case_183 a H (add_fact he hh)
-  · exact case_183 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,1])] (by decide +kernel))
+  · exact case_183 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,1])])
   · exact case_184 a H (add_fact he hh)
-  · exact case_183 a H (carry_new hh he [(1,[1,0,-2,-2,0,1,1,1,1])] (by decide +kernel))
-  · exact case_184 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,0,1])] (by decide +kernel))
+  · exact case_183 a H (carry_new hh he [(1,[1,0,-2,-2,0,1,1,1,1])])
+  · exact case_184 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,0,1])])
   · exact case_185 a H (add_fact he hh)
-  · exact case_184 a H (carry_new hh he [(1,[1,0,-2,-2,1,1,1,0,1])] (by decide +kernel))
-  · exact case_185 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,1])] (by decide +kernel))
+  · exact case_184 a H (carry_new hh he [(1,[1,0,-2,-2,1,1,1,0,1])])
+  · exact case_185 a H (carry_new hh he [(1,[1,0,-1,-1,1,0,1])])
   · exact case_186 a H (add_fact he hh)
-  · exact case_186 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_186 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])])
   · exact case_187 a H (add_fact he hh)
   · exact case_188 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_190 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history190) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,8,9,10,11,12] 0 ![(1,[]),(1,[]),(1,[0,-1,3,2,0,-1,-1]),(1,[0,-1,3,2,0,-1,-1,1]),(1,[0,-1,3,2,0,-1,-1,1,1]),(1,[0,-1,3,2,1,-1,-1,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[0,-1,5,3,1,-2,-1,1,1]),(1,[0,-1,6,4,1,-2,-2,1,1]),(1,[1,-1,6,4,1,-2,-2,2,1]),(1,[1,-1,7,5,1,-2,-2,2,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_191 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history191) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,8,9,10,12,13] 0 ![(1,[]),(1,[]),(1,[0,-1,3,2,0,-1,-1]),(1,[0,-1,3,2,0,-1,-1,1]),(1,[0,-1,3,2,0,-1,-1,1,1]),(1,[0,-1,3,2,1,-1,-1,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[0,-1,5,3,1,-2,-1,1,1]),(1,[0,-1,6,4,1,-2,-2,1,1]),(1,[1,-1,6,4,1,-2,-2,2,2]),(1,[1,-1,7,5,1,-2,-2,2,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_192 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history192) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,8,9,10,13,14] 0 ![(1,[]),(1,[]),(1,[0,-1,3,2,0,-1,-1]),(1,[0,-1,3,2,0,-1,-1,1]),(1,[0,-1,3,2,0,-1,-1,1,1]),(1,[0,-1,3,2,1,-1,-1,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[0,-1,5,3,1,-2,-1,1,1]),(1,[0,-1,6,4,1,-2,-2,1,1]),(1,[1,-1,6,4,2,-2,-2,2,2]),(1,[1,-1,7,5,2,-2,-2,2,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_193 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history193) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,8,9,10,14,15] 0 ![(1,[]),(1,[]),(1,[0,-1,3,2,0,-1,-1]),(1,[0,-1,3,2,0,-1,-1,1]),(1,[0,-1,3,2,0,-1,-1,1,1]),(1,[0,-1,3,2,1,-1,-1,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[0,-1,5,3,1,-2,-1,1,1]),(1,[0,-1,6,4,1,-2,-2,1,1]),(1,[1,-1,7,4,2,-2,-2,2,2]),(1,[1,-1,8,5,2,-2,-2,2,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_194 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history194) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,8,9,10,15,16] 0 ![(1,[]),(1,[]),(1,[0,-1,3,2,0,-1,-1]),(1,[0,-1,3,2,0,-1,-1,1]),(1,[0,-1,3,2,0,-1,-1,1,1]),(1,[0,-1,3,2,1,-1,-1,1,1]),(1,[0,-1,4,2,1,-1,-1,1,1]),(1,[0,-1,5,3,1,-2,-1,1,1]),(1,[0,-1,6,4,1,-2,-2,1,1]),(1,[1,-1,8,5,2,-3,-2,2,2]),(1,[1,-1,9,6,2,-3,-2,2,2])]
@@ -4279,45 +4092,40 @@ private def choices189 : List Choice :=
     ((5,6,8,10),(1,[0,0,1])),
     ((5,7,8,10),(0,[])),
     ((6,7,8,10),(1,[0,0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_189 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history189) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,10),(6,8),(6,10),(7,8),(7,10),(8,10),(9,10)] choices189 (by decide +kernel) with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,10),(6,8),(6,10),(7,8),(7,10),(8,10),(9,10)] choices189 with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
   · exact case_190 a H (add_fact he hh)
   · exact case_191 a H (add_fact he hh)
   · exact case_192 a H (add_fact he hh)
   · exact case_193 a H (add_fact he hh)
   · exact case_194 a H (add_fact he hh)
-  · exact case_190 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,-1,1])] (by decide +kernel))
-  · exact case_191 a H (carry_new hh he [(1,[1,0,0,0,1,0,0,-1])] (by decide +kernel))
-  · exact case_192 a H (carry_new hh he [(1,[1,0,1,0,0,0,0,-1])] (by decide +kernel))
-  · exact case_193 a H (carry_new hh he [(1,[1,0,1,1,0,-1,0,-1])] (by decide +kernel))
-  · exact case_190 a H (carry_new hh he [(1,[1,0,0,0,1,0,0,-1])] (by decide +kernel))
-  · exact case_191 a H (carry_new hh he [(1,[1,0,1,0,1,0,0,-1,-1])] (by decide +kernel))
-  · exact case_192 a H (carry_new hh he [(1,[1,0,2,1,0,-1,0,-1,-1])] (by decide +kernel))
-  · exact case_190 a H (carry_new hh he [(1,[1,0,0,-1,1,0,0,-1])] (by decide +kernel))
-  · exact case_191 a H (carry_new hh he [(1,[1,0,1,0,1,-1,0,-1,-1])] (by decide +kernel))
-  · exact case_190 a H (carry_new hh he [(1,[1,0,1,0,0,-1,0,-1])] (by decide +kernel))
+  · exact case_190 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,-1,1])])
+  · exact case_191 a H (carry_new hh he [(1,[1,0,0,0,1,0,0,-1])])
+  · exact case_192 a H (carry_new hh he [(1,[1,0,1,0,0,0,0,-1])])
+  · exact case_193 a H (carry_new hh he [(1,[1,0,1,1,0,-1,0,-1])])
+  · exact case_190 a H (carry_new hh he [(1,[1,0,0,0,1,0,0,-1])])
+  · exact case_191 a H (carry_new hh he [(1,[1,0,1,0,1,0,0,-1,-1])])
+  · exact case_192 a H (carry_new hh he [(1,[1,0,2,1,0,-1,0,-1,-1])])
+  · exact case_190 a H (carry_new hh he [(1,[1,0,0,-1,1,0,0,-1])])
+  · exact case_191 a H (carry_new hh he [(1,[1,0,1,0,1,-1,0,-1,-1])])
+  · exact case_190 a H (carry_new hh he [(1,[1,0,1,0,0,-1,0,-1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_196 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history196) : False := by
   exact finish_shape H _ hh
     ![0,1,8,9,10,11,12,13,14,15,16] 0 ![(1,[]),(1,[]),(1,[-1,1,4,3,1,-1,-1,1,1]),(1,[-1,1,4,3,1,-1,-1,2,1]),(1,[-1,1,4,3,1,-1,-1,2,2]),(1,[-1,1,4,3,2,-1,-1,2,2]),(1,[-1,1,5,3,2,-1,-1,2,2]),(1,[-1,1,6,4,2,-2,-1,2,2]),(1,[-1,1,7,5,2,-2,-2,2,2]),(1,[-1,2,7,5,2,-2,-2,3,2]),(1,[-1,2,8,6,2,-2,-2,3,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_197 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history197) : False := by
   exact finish_shape H _ hh
     ![0,1,7,8,9,10,11,12,13,14,15] 0 ![(1,[]),(1,[]),(1,[-1,1,4,3,1,-1,-1,1]),(1,[-1,1,4,3,1,-1,-1,2]),(1,[-1,1,4,3,1,-1,-1,2,1]),(1,[-1,1,4,3,2,-1,-1,2,1]),(1,[-1,1,5,3,2,-1,-1,2,1]),(1,[-1,1,6,4,2,-2,-1,2,1]),(1,[-1,1,7,5,2,-2,-2,2,1]),(1,[-1,2,7,5,2,-2,-2,3,1]),(1,[-1,2,8,6,2,-2,-2,3,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_198 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history198) : False := by
   exact finish_shape H _ hh
     ![0,1,6,7,8,9,10,11,12,13,14] 0 ![(1,[]),(1,[]),(1,[-1,1,4,3,0,-1,-1,1]),(1,[-1,1,4,3,0,-1,-1,2]),(1,[-1,1,4,3,0,-1,-1,2,1]),(1,[-1,1,4,3,1,-1,-1,2,1]),(1,[-1,1,5,3,1,-1,-1,2,1]),(1,[-1,1,6,4,1,-2,-1,2,1]),(1,[-1,1,7,5,1,-2,-2,2,1]),(1,[-1,2,7,5,1,-2,-2,3,1]),(1,[-1,2,8,6,1,-2,-2,3,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_199 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history199) : False := by
   exact finish_shape H _ hh
     ![0,1,5,6,7,8,9,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[-1,1,3,3,0,-1,-1,1]),(1,[-1,1,3,3,0,-1,-1,2]),(1,[-1,1,3,3,0,-1,-1,2,1]),(1,[-1,1,3,3,1,-1,-1,2,1]),(1,[-1,1,4,3,1,-1,-1,2,1]),(1,[-1,1,5,4,1,-2,-1,2,1]),(1,[-1,1,6,5,1,-2,-2,2,1]),(1,[-1,2,6,5,1,-2,-2,3,1]),(1,[-1,2,7,6,1,-2,-2,3,1])]
@@ -4353,40 +4161,36 @@ private def choices195 : List Choice :=
     ((1,7,8,10),(-1,[-1,1,0,1,-1,0,0,1])),
     ((1,7,9,10),(-1,[0,1,0,1,-1,0,1,1])),
     ((1,8,9,10),(-1,[0,2,1,1,-1,-1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_195 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history195) : False := by
-  rcases split_right H hh 1 choices195 (by decide +kernel) with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 1 choices195 with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
   · exact case_196 a H (add_fact he hh)
   · exact case_197 a H (add_fact he hh)
   · exact case_198 a H (add_fact he hh)
   · exact case_199 a H (add_fact he hh)
-  · exact case_190 a H (carry_new hh he [(1,[1,-1,1,0,0,-1,0,-1])] (by decide +kernel))
-  · exact case_183 a H (carry_new hh he [(1,[1,-1,1,0,0,-1,0,-1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,1]),(1,[1,0,0,-1])] (by decide +kernel))
-  · exact case_198 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,1])] (by decide +kernel))
-  · exact case_199 a H (carry_new hh he [(1,[1,0,-1,0,0,0,0,1])] (by decide +kernel))
-  · exact case_190 a H (carry_new hh he [(1,[1,-1,0,-1])] (by decide +kernel))
-  · exact case_183 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,1]),(1,[1,-1,0,-1,0,-1,1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,1]),(1,[1,-1,0,-1])] (by decide +kernel))
-  · exact case_190 a H (carry_new hh he [(1,[1,-1,-1,-1,0,0,0,0,1])] (by decide +kernel))
-  · exact case_183 a H (carry_new hh he [(1,[1,0,-2,-2,0,1,1,1,1]),(1,[1,-1,-1,-2,0,0,1,0,1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,1]),(1,[1,-1,-1,-2,0,0,1,0,1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,1]),(1,[1,-1,-2,-3,1,1,1,0,1])] (by decide +kernel))
+  · exact case_190 a H (carry_new hh he [(1,[1,-1,1,0,0,-1,0,-1])])
+  · exact case_183 a H (carry_new hh he [(1,[1,-1,1,0,0,-1,0,-1])])
+  · exact case_175 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,1]),(1,[1,0,0,-1])])
+  · exact case_198 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,1])])
+  · exact case_199 a H (carry_new hh he [(1,[1,0,-1,0,0,0,0,1])])
+  · exact case_190 a H (carry_new hh he [(1,[1,-1,0,-1])])
+  · exact case_183 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,1]),(1,[1,-1,0,-1,0,-1,1])])
+  · exact case_175 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,1]),(1,[1,-1,0,-1])])
+  · exact case_190 a H (carry_new hh he [(1,[1,-1,-1,-1,0,0,0,0,1])])
+  · exact case_183 a H (carry_new hh he [(1,[1,0,-2,-2,0,1,1,1,1]),(1,[1,-1,-1,-2,0,0,1,0,1])])
+  · exact case_175 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,1]),(1,[1,-1,-1,-2,0,0,1,0,1])])
+  · exact case_175 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,1]),(1,[1,-1,-2,-3,1,1,1,0,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_201 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history201) : False := by
   exact finish_shape H _ hh
     ![0,1,7,8,9,10,11,12,13,15,16] 0 ![(1,[]),(1,[]),(1,[-1,1,3,2,1,-1,-1,1,2]),(1,[-1,1,3,2,1,-1,-1,2,2]),(1,[-1,1,3,2,1,-1,-1,2,3]),(1,[-1,1,3,2,2,-1,-1,2,3]),(1,[-1,1,4,2,2,-1,-1,2,3]),(1,[-1,1,5,3,2,-2,-1,2,3]),(1,[-1,1,6,4,2,-2,-2,2,3]),(1,[-1,2,6,4,2,-2,-2,3,4]),(1,[-1,2,7,5,2,-2,-2,3,4])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_202 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history202) : False := by
   exact finish_shape H _ hh
     ![0,1,6,7,8,9,10,11,12,14,15] 0 ![(1,[]),(1,[]),(1,[-1,1,3,2,1,-1,-1,1,1]),(1,[-1,1,3,2,1,-1,-1,2,1]),(1,[-1,1,3,2,1,-1,-1,2,2]),(1,[-1,1,3,2,2,-1,-1,2,2]),(1,[-1,1,4,2,2,-1,-1,2,2]),(1,[-1,1,5,3,2,-2,-1,2,2]),(1,[-1,1,6,4,2,-2,-2,2,2]),(1,[-1,2,6,4,2,-2,-2,3,3]),(1,[-1,2,7,5,2,-2,-2,3,3])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_203 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history203) : False := by
   exact finish_shape H _ hh
     ![0,1,5,6,7,8,9,10,11,13,14] 0 ![(1,[]),(1,[]),(1,[-1,1,3,2,0,-1,-1,1,1]),(1,[-1,1,3,2,0,-1,-1,2,1]),(1,[-1,1,3,2,0,-1,-1,2,2]),(1,[-1,1,3,2,1,-1,-1,2,2]),(1,[-1,1,4,2,1,-1,-1,2,2]),(1,[-1,1,5,3,1,-2,-1,2,2]),(1,[-1,1,6,4,1,-2,-2,2,2]),(1,[-1,2,6,4,1,-2,-2,3,3]),(1,[-1,2,7,5,1,-2,-2,3,3])]
@@ -4422,30 +4226,27 @@ private def choices200 : List Choice :=
     ((0,6,7,9),(-1,[-1,0,-1,1,0,1])),
     ((0,6,8,9),(-1,[-1,1,0,1])),
     ((0,7,8,9),(-1,[-1,2,1,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_200 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history200) : False := by
-  rcases split_left H hh 9 choices200 (by decide +kernel) with he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 9 choices200 with he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
   · exact case_201 a H (add_fact he hh)
   · exact case_202 a H (add_fact he hh)
   · exact case_203 a H (add_fact he hh)
-  · exact case_191 a H (carry_new hh he [(1,[1,-1,1,0,0,0,0,-1,-1])] (by decide +kernel))
-  · exact case_184 a H (carry_new hh he [(1,[1,0,0,0,0,0,1,-1]),(1,[1,-1,1,0,0,-1,1,-1,-1])] (by decide +kernel))
-  · exact case_176 a H (carry_new hh he [(1,[1,-1,1,0,0,0,0,-1,-1])] (by decide +kernel))
-  · exact case_203 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,1])] (by decide +kernel))
-  · exact case_191 a H (carry_new hh he [(1,[1,-1,0,0,0,0,0,0,-1])] (by decide +kernel))
-  · exact case_184 a H (carry_new hh he [(1,[1,0,-1,-1,0,1,1]),(1,[1,-1,0,-1,0,0,1,0,-1])] (by decide +kernel))
-  · exact case_176 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,1]),(1,[1,-1,0,-1,0,0,1,0,-1])] (by decide +kernel))
-  · exact case_184 a H (carry_new hh he [(1,[1,0,-2,-1,0,1,1,0,1]),(1,[1,-1,-1,-1,0,0,1])] (by decide +kernel))
-  · exact case_176 a H (carry_new hh he [(1,[1,0,-2,-2,0,1,1,1,1]),(1,[1,-1,-1,-2,0,1,1])] (by decide +kernel))
+  · exact case_191 a H (carry_new hh he [(1,[1,-1,1,0,0,0,0,-1,-1])])
+  · exact case_184 a H (carry_new hh he [(1,[1,0,0,0,0,0,1,-1]),(1,[1,-1,1,0,0,-1,1,-1,-1])])
+  · exact case_176 a H (carry_new hh he [(1,[1,-1,1,0,0,0,0,-1,-1])])
+  · exact case_203 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,1])])
+  · exact case_191 a H (carry_new hh he [(1,[1,-1,0,0,0,0,0,0,-1])])
+  · exact case_184 a H (carry_new hh he [(1,[1,0,-1,-1,0,1,1]),(1,[1,-1,0,-1,0,0,1,0,-1])])
+  · exact case_176 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,1]),(1,[1,-1,0,-1,0,0,1,0,-1])])
+  · exact case_184 a H (carry_new hh he [(1,[1,0,-2,-1,0,1,1,0,1]),(1,[1,-1,-1,-1,0,0,1])])
+  · exact case_176 a H (carry_new hh he [(1,[1,0,-2,-2,0,1,1,1,1]),(1,[1,-1,-1,-2,0,1,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_205 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history205) : False := by
   exact finish_shape H _ hh
     ![0,1,5,6,7,8,9,10,11,14,15] 0 ![(1,[]),(1,[]),(1,[-1,0,2,1,1,-1,0,0,1]),(1,[-1,0,2,1,1,-1,0,1,1]),(1,[-1,0,2,1,1,-1,0,1,2]),(1,[-1,0,2,1,2,-1,0,1,2]),(1,[-1,0,3,1,2,-1,0,1,2]),(1,[-1,0,4,2,2,-2,0,1,2]),(1,[-1,0,5,3,2,-2,-1,1,2]),(1,[-1,1,5,3,3,-2,-1,2,3]),(1,[-1,1,6,4,3,-2,-1,2,3])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_206 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history206) : False := by
   exact finish_shape H _ hh
     ![0,1,6,7,8,9,10,11,12,15,16] 0 ![(1,[]),(1,[]),(1,[-1,0,3,2,1,-1,-1,0,1]),(1,[-1,0,3,2,1,-1,-1,1,1]),(1,[-1,0,3,2,1,-1,-1,1,2]),(1,[-1,0,3,2,2,-1,-1,1,2]),(1,[-1,0,4,2,2,-1,-1,1,2]),(1,[-1,0,5,3,2,-2,-1,1,2]),(1,[-1,0,6,4,2,-2,-2,1,2]),(1,[-1,1,6,4,3,-2,-2,2,3]),(1,[-1,1,7,5,3,-2,-2,2,3])]
@@ -4474,27 +4275,25 @@ private def choices204 : List Choice :=
     ((2,3,8,9),(1,[1,0,0,1,0,0,0,1])),
     ((2,4,8,9),(1,[1])),
     ((3,4,8,9),(1,[1,0,0,1,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_204 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history204) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,6),(1,7),(1,8),(2,3),(2,4),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices204 (by decide +kernel) with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
-  · exact case_177 a H (carry_new hh he [(1,[1,1]),(1,[1,0,1,0,-1,0,0,0,-1])] (by decide +kernel))
-  · exact case_185 a H (carry_new hh he [(1,[1,1,0,1,0,0,0,0,-1]),(1,[1,0,1,1,-1,-1,0,0,-1])] (by decide +kernel))
-  · exact case_177 a H (carry_new hh he [(1,[1,1,-1,0,0,0,0,0,1]),(1,[1,0,0,0,-1])] (by decide +kernel))
-  · exact case_192 a H (carry_new hh he [(1,[1,0,2,2,-1,-1,-1,0,-1])] (by decide +kernel))
-  · exact case_185 a H (carry_new hh he [(1,[1,1,0,1]),(1,[1,0,1,1,-1,-1])] (by decide +kernel))
-  · exact case_177 a H (carry_new hh he [(1,[1,1,-1,0,1,0,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,6),(1,7),(1,8),(2,3),(2,4),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices204 with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
+  · exact case_177 a H (carry_new hh he [(1,[1,1]),(1,[1,0,1,0,-1,0,0,0,-1])])
+  · exact case_185 a H (carry_new hh he [(1,[1,1,0,1,0,0,0,0,-1]),(1,[1,0,1,1,-1,-1,0,0,-1])])
+  · exact case_177 a H (carry_new hh he [(1,[1,1,-1,0,0,0,0,0,1]),(1,[1,0,0,0,-1])])
+  · exact case_192 a H (carry_new hh he [(1,[1,0,2,2,-1,-1,-1,0,-1])])
+  · exact case_185 a H (carry_new hh he [(1,[1,1,0,1]),(1,[1,0,1,1,-1,-1])])
+  · exact case_177 a H (carry_new hh he [(1,[1,1,-1,0,1,0,0,0,1])])
   · exact case_205 a H (add_fact he hh)
-  · exact case_192 a H (carry_new hh he [(1,[1,0,1,1,-1,0,-1])] (by decide +kernel))
-  · exact case_185 a H (carry_new hh he [(1,[1,1,-1,0,1,1])] (by decide +kernel))
-  · exact case_177 a H (carry_new hh he [(1,[1,1,-1,-1,1,1,0,0,1]),(1,[1,0,0,-1,0,1])] (by decide +kernel))
+  · exact case_192 a H (carry_new hh he [(1,[1,0,1,1,-1,0,-1])])
+  · exact case_185 a H (carry_new hh he [(1,[1,1,-1,0,1,1])])
+  · exact case_177 a H (carry_new hh he [(1,[1,1,-1,-1,1,1,0,0,1]),(1,[1,0,0,-1,0,1])])
   · exact case_206 a H (add_fact he hh)
-  · exact case_205 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,0,1])] (by decide +kernel))
-  · exact case_192 a H (carry_new hh he [] (by decide +kernel))
-  · exact case_185 a H (carry_new hh he [(1,[1,1,-1,-1,1,1,1]),(1,[1,0,0,-1,0,0,1])] (by decide +kernel))
-  · exact case_177 a H (carry_new hh he [(1,[1,1,-1,-1,1,0,1,0,1]),(1,[1,0,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_205 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,0,1])])
+  · exact case_192 a H (carry_new hh he [])
+  · exact case_185 a H (carry_new hh he [(1,[1,1,-1,-1,1,1,1]),(1,[1,0,0,-1,0,0,1])])
+  · exact case_177 a H (carry_new hh he [(1,[1,1,-1,-1,1,0,1,0,1]),(1,[1,0,0,-1,0,0,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_208 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history208) : False := by
   exact finish_shape H _ hh
     ![0,1,5,6,7,8,9,10,11,15,16] 0 ![(1,[]),(1,[]),(1,[-1,0,3,2,1,-1,-1]),(1,[-1,0,3,2,1,-1,-1,1]),(1,[-1,0,3,2,1,-1,-1,1,1]),(1,[-1,0,3,2,2,-1,-1,1,1]),(1,[-1,0,4,2,2,-1,-1,1,1]),(1,[-1,0,5,3,2,-2,-1,1,1]),(1,[-1,0,6,4,2,-2,-2,1,1]),(1,[-1,1,7,4,3,-2,-2,2,2]),(1,[-1,1,8,5,3,-2,-2,2,2])]
@@ -4520,19 +4319,18 @@ private def choices207 : List Choice :=
     ((3,4,8,9),(1,[1,1,0,1,0,0,1])),
     ((3,5,8,9),(1,[1,1,0,0,0,0,1])),
     ((4,5,8,9),(1,[1,1,0,0,0,0,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_207 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history207) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,6),(1,7),(1,8),(2,4),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices207 (by decide +kernel) with he | he | he | he | he | he | he | he | he | he | doneFalse
-  · exact case_178 a H (carry_new hh he [(1,[1,1]),(1,[1,0,0,0,-1])] (by decide +kernel))
-  · exact case_186 a H (carry_new hh he [(1,[1,1,1,1,-1]),(1,[1,0,1,1,-1,-1])] (by decide +kernel))
-  · exact case_178 a H (carry_new hh he [(1,[1,1,0,0,1])] (by decide +kernel))
-  · exact case_193 a H (carry_new hh he [(1,[1,0,1,1,-1,0,-1])] (by decide +kernel))
-  · exact case_186 a H (carry_new hh he [(1,[1,1,0,0,0,1])] (by decide +kernel))
-  · exact case_178 a H (carry_new hh he [(1,[1,1,0,-1,1,1]),(1,[1,0,0,-1,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,6),(1,7),(1,8),(2,4),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices207 with he | he | he | he | he | he | he | he | he | he | doneFalse
+  · exact case_178 a H (carry_new hh he [(1,[1,1]),(1,[1,0,0,0,-1])])
+  · exact case_186 a H (carry_new hh he [(1,[1,1,1,1,-1]),(1,[1,0,1,1,-1,-1])])
+  · exact case_178 a H (carry_new hh he [(1,[1,1,0,0,1])])
+  · exact case_193 a H (carry_new hh he [(1,[1,0,1,1,-1,0,-1])])
+  · exact case_186 a H (carry_new hh he [(1,[1,1,0,0,0,1])])
+  · exact case_178 a H (carry_new hh he [(1,[1,1,0,-1,1,1]),(1,[1,0,0,-1,0,1])])
   · exact case_208 a H (add_fact he hh)
-  · exact case_193 a H (carry_new hh he [] (by decide +kernel))
-  · exact case_186 a H (carry_new hh he [(1,[1,1,0,-1,0,1,1]),(1,[1,0,0,-1,0,0,1])] (by decide +kernel))
-  · exact case_178 a H (carry_new hh he [(1,[1,1,0,-1,1,0,1]),(1,[1,0,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_193 a H (carry_new hh he [])
+  · exact case_186 a H (carry_new hh he [(1,[1,1,0,-1,0,1,1]),(1,[1,0,0,-1,0,0,1])])
+  · exact case_178 a H (carry_new hh he [(1,[1,1,0,-1,1,0,1]),(1,[1,0,0,-1,0,0,1])])
   · exact doneFalse
 
 private def choices173 : List Choice :=
@@ -4556,25 +4354,24 @@ private def choices173 : List Choice :=
     ((4,5,8,10),(1,[1,1,-1])),
     ((4,6,8,10),(0,[])),
     ((5,6,8,10),(1,[0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_173 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history173) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,6),(1,7),(1,8),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices173 (by decide +kernel) with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,6),(1,7),(1,8),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices173 with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | doneFalse
   · exact case_174 a H (add_fact he hh)
   · exact case_182 a H (add_fact he hh)
-  · exact case_174 a H (carry_new hh he [(1,[1,0,-1,0,1])] (by decide +kernel))
+  · exact case_174 a H (carry_new hh he [(1,[1,0,-1,0,1])])
   · exact case_189 a H (add_fact he hh)
-  · exact case_182 a H (carry_new hh he [(1,[1,0,-1,0,0,1])] (by decide +kernel))
-  · exact case_174 a H (carry_new hh he [(1,[1,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_182 a H (carry_new hh he [(1,[1,0,-1,0,0,1])])
+  · exact case_174 a H (carry_new hh he [(1,[1,0,-1,0,0,1])])
   · exact case_195 a H (add_fact he hh)
   · exact case_200 a H (add_fact he hh)
   · exact case_204 a H (add_fact he hh)
   · exact case_207 a H (add_fact he hh)
-  · exact case_195 a H (carry_new hh he [(1,[1,0,0,0,0,0,-1,1])] (by decide +kernel))
-  · exact case_200 a H (carry_new hh he [(1,[1,0,0,1,0,0,-1])] (by decide +kernel))
-  · exact case_204 a H (carry_new hh he [(1,[1,1,0,0,0,0,-1])] (by decide +kernel))
-  · exact case_195 a H (carry_new hh he [(1,[1,0,0,1,0,0,-1])] (by decide +kernel))
-  · exact case_200 a H (carry_new hh he [(1,[1,1,0,1,0,0,-1,-1])] (by decide +kernel))
-  · exact case_195 a H (carry_new hh he [(1,[1,0,-1,1,0,0,-1])] (by decide +kernel))
+  · exact case_195 a H (carry_new hh he [(1,[1,0,0,0,0,0,-1,1])])
+  · exact case_200 a H (carry_new hh he [(1,[1,0,0,1,0,0,-1])])
+  · exact case_204 a H (carry_new hh he [(1,[1,1,0,0,0,0,-1])])
+  · exact case_195 a H (carry_new hh he [(1,[1,0,0,1,0,0,-1])])
+  · exact case_200 a H (carry_new hh he [(1,[1,1,0,1,0,0,-1,-1])])
+  · exact case_195 a H (carry_new hh he [(1,[1,0,-1,1,0,0,-1])])
   · exact doneFalse
 
 private def choices210 : List Choice :=
@@ -4594,9 +4391,8 @@ private def choices210 : List Choice :=
     ((0,4,5,7),(-3,[-1,-3,0,2,2,-1,3,6])),
     ((0,4,6,7),(-1,[0,-1,-1,1,1,0,1,2])),
     ((0,5,6,7),(-1,[0,-1,-1,2,1,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_210 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history210) : False := by
-  exact split_left H hh 7 choices210 (by decide +kernel)
+  exact split_left H hh 7 choices210
 
 private def choices211 : List Choice :=
   [
@@ -4615,11 +4411,9 @@ private def choices211 : List Choice :=
     ((0,4,5,7),(-2,[-1,-2,0,1,2,-1,2,4])),
     ((0,4,6,7),(-1,[0,-1,-1,1,1,0,1,2])),
     ((0,5,6,7),(-1,[0,-1,-1,2,1,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_211 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history211) : False := by
-  exact split_left H hh 7 choices211 (by decide +kernel)
+  exact split_left H hh 7 choices211
 
-set_option maxHeartbeats 4000000 in
 private theorem case_213 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history213) : False := by
   exact finish_shape H _ hh
     ![0,2,5,7,9,11,12,13,14,15,16] 5 ![(1,[]),(1,[-1,0,0,1,0,-1]),(1,[-2,0,-1,2,1,-2,0,0,1]),(1,[-3,0,-1,3,1,-3,0,1,1]),(1,[-4,0,-1,4,1,-4,0,1,2]),(1,[-5,0,-1,5,2,-5,0,1,2]),(1,[-5,0,-1,5,2,-5,0,1,2]),(1,[-5,0,-1,6,2,-6,0,1,2]),(1,[-5,0,-1,7,2,-6,-1,1,2]),(1,[-6,1,-1,7,3,-7,-1,1,2]),(1,[-6,1,-1,8,3,-7,-1,1,2])]
@@ -4642,9 +4436,8 @@ private def choices212 : List Choice :=
     ((0,4,5,7),(-1,[-1,-1,0,0,1,0,1,2])),
     ((0,4,6,7),(-1,[0,-1,-1,1,1,0,1,2])),
     ((0,5,6,7),(-1,[0,-1,-1,2,1,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_212 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history212) : False := by
-  rcases split_left H hh 7 choices212 (by decide +kernel) with he | doneFalse
+  rcases split_left H hh 7 choices212 with he | doneFalse
   · exact case_213 a H (add_fact he hh)
   · exact doneFalse
 
@@ -4665,9 +4458,8 @@ private def choices215 : List Choice :=
     ((0,4,5,7),(-3,[-1,1,-3,-1,3,2,-1,3,5])),
     ((0,4,6,7),(-1,[0,0,-1,-1,1,1,0,1,2])),
     ((0,5,6,7),(-1,[0,0,-1,-1,2,1,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_215 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history215) : False := by
-  exact split_left H hh 7 choices215 (by decide +kernel)
+  exact split_left H hh 7 choices215
 
 private def choices216 : List Choice :=
   [
@@ -4686,11 +4478,9 @@ private def choices216 : List Choice :=
     ((3,4,9,10),(-1,[-1,1,0,0,0,0,-1])),
     ((3,5,9,10),(-1,[-1,1,1,0,0,0,-1,0,-1])),
     ((4,5,9,10),(-2,[-1,0,0,0,1,0,-1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_216 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history216) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,9),(2,10),(3,7),(3,9),(3,10),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices216 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,9),(2,10),(3,7),(3,9),(3,10),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices216
 
-set_option maxHeartbeats 4000000 in
 private theorem case_217 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history217) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,9,11,13,14,16] 0 ![(1,[]),(1,[]),(1,[1,0,-1,-1,2,0,0,0,2]),(1,[1,0,-1,-1,2,0,0,1,2]),(1,[1,0,-1,-1,2,0,0,1,3]),(1,[1,0,-1,-1,3,0,0,1,3]),(1,[2,0,-1,-2,4,0,0,1,4]),(1,[3,0,-1,-2,5,-1,0,1,5]),(1,[4,0,-1,-2,6,-1,-1,1,6]),(1,[4,1,-1,-3,7,-1,-1,1,6]),(1,[5,1,-1,-3,8,-1,-1,1,7])]
@@ -4713,15 +4503,14 @@ private def choices214 : List Choice :=
     ((3,7,8,10),(-1,[-1])),
     ((3,7,9,10),(-1,[0,1,0,0,-1])),
     ((3,8,9,10),(-1,[0,2,1,-1,-1,-1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_214 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history214) : False := by
-  rcases split_right H hh 3 choices214 (by decide +kernel) with he | he | he | he | he | he | doneFalse
-  · exact case_183 a H (carry_new hh he [(1,[0,1,1,0,0,0,0,0,-1]),(1,[1,0,1,0,-1,-1]),(1,[1,0,0,-1,0,0,0,0,1])] (by decide +kernel))
+  rcases split_right H hh 3 choices214 with he | he | he | he | he | he | doneFalse
+  · exact case_183 a H (carry_new hh he [(1,[0,1,1,0,0,0,0,0,-1]),(1,[1,0,1,0,-1,-1]),(1,[1,0,0,-1,0,0,0,0,1])])
   · exact case_215 a H (add_fact he hh)
   · exact case_216 a H (add_fact he hh)
-  · exact case_183 a H (carry_new hh he [(1,[0,1,1,0,0,0,0,0,-1]),(1,[1,-1,1,1,-1,-1]),(1,[1,-1,0,0,0,0,0,0,1])] (by decide +kernel))
+  · exact case_183 a H (carry_new hh he [(1,[0,1,1,0,0,0,0,0,-1]),(1,[1,-1,1,1,-1,-1]),(1,[1,-1,0,0,0,0,0,0,1])])
   · exact case_217 a H (add_fact he hh)
-  · exact case_183 a H (carry_new hh he [(1,[0,1,1,0,0,0,0,0,-1]),(1,[1,-1,1,0,-1,-1,1]),(1,[1,-1,0,-1,0,0,1,0,1])] (by decide +kernel))
+  · exact case_183 a H (carry_new hh he [(1,[0,1,1,0,0,0,0,0,-1]),(1,[1,-1,1,0,-1,-1,1]),(1,[1,-1,0,-1,0,0,1,0,1])])
   · exact doneFalse
 
 private def choices218 : List Choice :=
@@ -4738,14 +4527,13 @@ private def choices218 : List Choice :=
     ((4,5,8,9),(1,[1,0,0,0,-1])),
     ((4,5,8,10),(1,[1,0,1,0,-1])),
     ((4,5,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_218 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history218) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices218 (by decide +kernel) with he | he | he | he | he | doneFalse
-  · exact case_184 a H (carry_new hh he [(1,[1,1,1,1,0,-1,0,-1,-1]),(1,[1,0,1,1,-1,-1,0,0,-1])] (by decide +kernel))
-  · exact case_184 a H (carry_new hh he [(1,[1,1,0,0,1,0,0,-1]),(1,[1,0,-1,-1,1,1,0,0,1])] (by decide +kernel))
-  · exact case_184 a H (carry_new hh he [(1,[1,1,1,0,0,0,0,0,-1]),(1,[1,0,1,0,-1,0,0,1,-1]),(1,[1,0,0,-1,0,1,0,1])] (by decide +kernel))
-  · exact case_184 a H (carry_new hh he [(1,[1,0,1,1,0,0,0,-1]),(1,[1,-1,1,1,-1]),(1,[1,-1,0,0,0,1,0,0,1])] (by decide +kernel))
-  · exact case_184 a H (carry_new hh he [(1,[1,1,1,0,1,-1,0,-1,-1]),(1,[1,0,1,0,0,-1,0,0,-1]),(1,[1,0,0,-1,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices218 with he | he | he | he | he | doneFalse
+  · exact case_184 a H (carry_new hh he [(1,[1,1,1,1,0,-1,0,-1,-1]),(1,[1,0,1,1,-1,-1,0,0,-1])])
+  · exact case_184 a H (carry_new hh he [(1,[1,1,0,0,1,0,0,-1]),(1,[1,0,-1,-1,1,1,0,0,1])])
+  · exact case_184 a H (carry_new hh he [(1,[1,1,1,0,0,0,0,0,-1]),(1,[1,0,1,0,-1,0,0,1,-1]),(1,[1,0,0,-1,0,1,0,1])])
+  · exact case_184 a H (carry_new hh he [(1,[1,0,1,1,0,0,0,-1]),(1,[1,-1,1,1,-1]),(1,[1,-1,0,0,0,1,0,0,1])])
+  · exact case_184 a H (carry_new hh he [(1,[1,1,1,0,1,-1,0,-1,-1]),(1,[1,0,1,0,0,-1,0,0,-1]),(1,[1,0,0,-1,1])])
   · exact doneFalse
 
 private def choices209 : List Choice :=
@@ -4760,25 +4548,22 @@ private def choices209 : List Choice :=
     ((4,7,8,10),(0,[])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[1,0,0,0,-1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_209 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history209) : False := by
-  rcases split_right H hh 4 choices209 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices209 with he | he | he | he | he | he | he | doneFalse
   · exact case_210 a H (add_fact he hh)
   · exact case_211 a H (add_fact he hh)
   · exact case_212 a H (add_fact he hh)
-  · exact case_182 a H (carry_new hh he [(1,[1,1,0,0,-1,0,0,-1]),(1,[1,0,-1,1])] (by decide +kernel))
-  · exact case_212 a H (carry_new hh he [(1,[1,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_182 a H (carry_new hh he [(1,[1,1,0,0,-1,0,0,-1]),(1,[1,0,-1,1])])
+  · exact case_212 a H (carry_new hh he [(1,[1,0,-1,0,0,1])])
   · exact case_214 a H (add_fact he hh)
   · exact case_218 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_221 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history221) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,9,10,11,12,13,14] 5 ![(1,[]),(1,[0,-1,0,1,0,-1]),(1,[0,-1,-1,1,1,-1]),(1,[0,-2,-1,2,1,-2,0,1]),(1,[0,-3,-1,3,1,-3,0,1,1]),(1,[0,-4,-1,4,2,-4,0,1,1]),(1,[0,-4,-1,4,2,-4,0,1,1]),(1,[0,-4,-1,5,2,-5,0,1,1]),(1,[0,-4,-1,6,2,-5,-1,1,1]),(1,[1,-4,-1,6,2,-5,-1,1,1]),(1,[1,-4,-1,7,2,-5,-1,1,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_222 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history222) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,9,10,11,12,14,15] 5 ![(1,[]),(1,[0,-1,0,1,0,-1]),(1,[0,-1,-1,1,1,-1]),(1,[0,-2,-1,2,1,-2,0,1]),(1,[0,-3,-1,3,1,-3,0,1,1]),(1,[0,-4,-1,4,2,-4,0,1,1]),(1,[0,-4,-1,4,2,-4,0,1,1]),(1,[0,-4,-1,5,2,-5,0,1,1]),(1,[0,-4,-1,6,2,-5,-1,1,1]),(1,[1,-4,-1,7,2,-6,-1,1,1]),(1,[1,-4,-1,8,2,-6,-1,1,1])]
@@ -4802,15 +4587,13 @@ private def choices220 : List Choice :=
     ((5,6,8,9),(0,[])),
     ((5,7,8,9),(0,[])),
     ((6,7,8,9),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_220 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history220) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(2,3),(2,7),(2,8),(3,7),(3,8),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)] choices220 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(2,3),(2,7),(2,8),(3,7),(3,8),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)] choices220 with he | he | he | doneFalse
   · exact case_221 a H (add_fact he hh)
   · exact case_222 a H (add_fact he hh)
-  · exact case_221 a H (carry_new hh he [(1,[1,0,0,1,0,-1])] (by decide +kernel))
+  · exact case_221 a H (carry_new hh he [(1,[1,0,0,1,0,-1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_224 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history224) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,8,10,12,13,15] 0 ![(1,[]),(1,[]),(1,[0,1,-2,-1,2,1,0,1]),(1,[0,1,-2,-1,2,1,0,2]),(1,[0,1,-2,-1,2,1,0,2,1]),(1,[0,1,-2,-1,3,1,0,2,1]),(1,[0,2,-3,-2,4,2,0,3,1]),(1,[0,3,-4,-2,5,2,0,4,1]),(1,[0,4,-5,-2,6,3,-1,5,1]),(1,[1,4,-5,-3,7,3,-1,5,1]),(1,[1,5,-6,-3,8,4,-1,6,1])]
@@ -4832,9 +4615,8 @@ private def choices225 : List Choice :=
     ((2,4,8,9),(1,[1,1,-1,-1,2,0,0,0,-1])),
     ((3,4,8,9),(1,[1,0,1,0,0,-1,0,0,-1])),
     ((4,5,9,10),(1,[0,1,-1,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_225 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history225) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,5),(1,6),(1,7),(1,8),(2,8),(2,9),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices225 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,5),(1,6),(1,7),(1,8),(2,8),(2,9),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices225
 
 private def choices223 : List Choice :=
   [
@@ -4848,9 +4630,8 @@ private def choices223 : List Choice :=
     ((4,7,8,10),(0,[])),
     ((4,7,9,10),(-1,[1,-1,-1,2,0,0,1])),
     ((4,8,9,10),(-1,[2,-2,-1,3,1,-1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_223 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history223) : False := by
-  rcases split_right H hh 4 choices223 (by decide +kernel) with he | he | doneFalse
+  rcases split_right H hh 4 choices223 with he | he | doneFalse
   · exact case_224 a H (add_fact he hh)
   · exact case_225 a H (add_fact he hh)
   · exact doneFalse
@@ -4883,9 +4664,8 @@ private def choices226 : List Choice :=
     ((3,5,9,10),(1,[1,-1,0,0,1])),
     ((4,5,7,10),(1,[2,-2,0,1,2,-1,2,2])),
     ((4,5,9,10),(1,[1,-1,0,0,1,0,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_226 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history226) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,6),(2,3),(2,6),(2,7),(3,5),(3,6),(3,7),(3,10),(4,6),(4,7),(4,10),(5,7),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices226 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,6),(2,3),(2,6),(2,7),(3,5),(3,6),(3,7),(3,10),(4,6),(4,7),(4,10),(5,7),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices226
 
 private def choices219 : List Choice :=
   [
@@ -4904,18 +4684,16 @@ private def choices219 : List Choice :=
     ((0,4,5,7),(0,[])),
     ((0,4,6,7),(-1,[-1,-1,1,1,0,1,1])),
     ((0,5,6,7),(-1,[-1,-1,2,1,0,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_219 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history219) : False := by
-  rcases split_left H hh 7 choices219 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 7 choices219 with he | he | he | he | he | he | doneFalse
   · exact case_220 a H (add_fact he hh)
-  · exact case_174 a H (carry_new hh he [(1,[0,1,0,-1]),(1,[1,0,-1,0,1])] (by decide +kernel))
-  · exact case_174 a H (carry_new hh he [(1,[0,1,0,-1]),(1,[1,-1,-1,1,1])] (by decide +kernel))
-  · exact case_174 a H (carry_new hh he [(1,[0,1,0,-1]),(1,[1,-1,-1,0,1,0,1])] (by decide +kernel))
+  · exact case_174 a H (carry_new hh he [(1,[0,1,0,-1]),(1,[1,0,-1,0,1])])
+  · exact case_174 a H (carry_new hh he [(1,[0,1,0,-1]),(1,[1,-1,-1,1,1])])
+  · exact case_174 a H (carry_new hh he [(1,[0,1,0,-1]),(1,[1,-1,-1,0,1,0,1])])
   · exact case_223 a H (add_fact he hh)
   · exact case_226 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_229 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history229) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,7,9,11,12,14] 0 ![(1,[]),(1,[]),(1,[1,0,-1,-1,1,0,0,0,1]),(1,[1,0,-1,-1,1,0,0,1,1]),(1,[1,0,-1,-1,1,0,0,1,2]),(1,[1,0,-1,-1,2,0,0,1,2]),(1,[2,0,-1,-2,3,0,0,1,3]),(1,[3,0,-1,-2,4,-1,0,1,4]),(1,[4,0,-1,-2,5,-1,-1,1,5]),(1,[4,1,-1,-3,6,-1,-1,1,5]),(1,[5,1,-1,-3,7,-1,-1,1,6])]
@@ -4938,13 +4716,11 @@ private def choices228 : List Choice :=
     ((3,7,8,10),(-1,[-1])),
     ((3,7,9,10),(-1,[0,0,0,1,-1,0,0,1])),
     ((3,8,9,10),(-1,[0,0,1,1,-1,-1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_228 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history228) : False := by
-  rcases split_right H hh 3 choices228 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 3 choices228 with he | doneFalse
   · exact case_229 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_231 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history231) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,7,9,11,14,16] 0 ![(1,[]),(1,[]),(1,[1,0,-1,-1,1,0,0,0,1]),(1,[1,0,-1,-1,1,0,0,1,1]),(1,[1,0,-1,-1,1,0,0,1,2]),(1,[1,0,-1,-1,2,0,0,1,2]),(1,[2,0,-1,-2,3,0,0,1,3]),(1,[3,0,-1,-2,4,-1,0,1,4]),(1,[4,0,-1,-2,5,-1,-1,1,5]),(1,[5,1,-1,-3,7,-2,-1,1,6]),(1,[6,1,-1,-3,8,-2,-1,1,7])]
@@ -4967,9 +4743,8 @@ private def choices230 : List Choice :=
     ((3,7,8,10),(-1,[-1])),
     ((3,7,9,10),(-1,[-1])),
     ((3,8,9,10),(-1,[0,0,1,1,-1,-1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_230 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history230) : False := by
-  rcases split_right H hh 3 choices230 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 3 choices230 with he | doneFalse
   · exact case_231 a H (add_fact he hh)
   · exact doneFalse
 
@@ -4985,9 +4760,8 @@ private def choices227 : List Choice :=
     ((4,7,8,10),(0,[])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,1,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_227 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history227) : False := by
-  rcases split_right H hh 4 choices227 (by decide +kernel) with he | he | doneFalse
+  rcases split_right H hh 4 choices227 with he | he | doneFalse
   · exact case_228 a H (add_fact he hh)
   · exact case_230 a H (add_fact he hh)
   · exact doneFalse
@@ -5013,9 +4787,8 @@ private def choices232 : List Choice :=
     ((4,5,6,7),(1,[1,1,-1,-1])),
     ((4,5,6,8),(1,[2,2,-1,-1,-1,2])),
     ((4,5,7,8),(1,[1,1,-1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_232 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history232) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(2,5),(2,6),(3,6),(3,7),(3,8),(3,10),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices232 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(2,5),(2,6),(3,6),(3,7),(3,8),(3,10),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices232
 
 private def choices233 : List Choice :=
   [
@@ -5049,9 +4822,8 @@ private def choices233 : List Choice :=
     ((3,4,6,7),(1,[1,1,0,-1,0,1])),
     ((3,5,6,7),(1,[1,1,-1,-1])),
     ((4,5,6,7),(1,[1,1,-1,-1,0,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_233 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history233) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,6),(2,4),(2,5),(2,6),(2,7),(2,8),(2,10),(3,5),(3,6),(3,7),(4,6),(4,7),(5,6),(5,7),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices233 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,6),(2,4),(2,5),(2,6),(2,7),(2,8),(2,10),(3,5),(3,6),(3,7),(4,6),(4,7),(5,6),(5,7),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices233
 
 private def choices172 : List Choice :=
   [
@@ -5065,19 +4837,17 @@ private def choices172 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_172 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history172) : False := by
-  rcases split_left H hh 6 choices172 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices172 with he | he | he | he | he | he | he | doneFalse
   · exact case_173 a H (add_fact he hh)
   · exact case_209 a H (add_fact he hh)
   · exact case_219 a H (add_fact he hh)
   · exact case_227 a H (add_fact he hh)
-  · exact case_227 a H (carry_new hh he [(1,[1,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_227 a H (carry_new hh he [(1,[1,0,-1,0,0,1])])
   · exact case_232 a H (add_fact he hh)
   · exact case_233 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_237 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history237) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,9,11,12,13,15,16] 1 ![(1,[]),(1,[2,-1,0,1,-1,1,-1]),(1,[2,-1,0,1,-1,1,-1]),(1,[4,-2,0,2,-2,2,-2,1]),(1,[6,-3,0,3,-3,3,-3,1,1]),(1,[8,-4,0,4,-3,4,-4,1,1]),(1,[10,-5,1,5,-4,5,-5,1,1]),(1,[11,-5,1,5,-4,5,-5,1,1]),(1,[12,-5,1,5,-4,6,-6,1,1]),(1,[14,-6,2,7,-5,6,-7,1,1]),(1,[15,-6,2,7,-5,7,-7,1,1])]
@@ -5099,31 +4869,26 @@ private def choices236 : List Choice :=
     ((4,5,9,10),(-1,[-1,0,1,0,0,-1])),
     ((4,6,9,10),(-2,[-1,2,1,1,-1,-1])),
     ((5,6,9,10),(-2,[-1,1,0,-1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_236 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history236) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(3,10),(4,7),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices236 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(3,10),(4,7),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices236 with he | doneFalse
   · exact case_237 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_239 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history239) : False := by
   exact finish_shape H _ hh
     ![0,1,5,6,7,8,9,11,13,14,16] 0 ![(1,[]),(1,[]),(1,[-1,1,2,0,2,-1,0,0,1]),(1,[-1,1,2,0,2,-1,0,1,1]),(1,[-1,1,2,0,2,-1,0,1,2]),(1,[-1,1,2,0,3,-1,0,1,2]),(1,[-1,1,3,0,3,-1,0,1,2]),(1,[-1,2,4,0,4,-2,0,1,2]),(1,[-1,3,5,0,5,-2,-1,1,2]),(1,[-1,3,6,1,5,-3,-1,1,2]),(1,[-1,4,7,1,6,-3,-1,1,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_240 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history240) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,8,10,12,13,15] 0 ![(1,[]),(1,[]),(1,[-1,1,2,0,2,-1]),(1,[-1,1,2,0,2,-1,0,1]),(1,[-1,1,2,0,2,-1,0,1,1]),(1,[-1,1,2,0,3,-1,0,1,1]),(1,[-1,1,3,0,3,-1,0,1,1]),(1,[-1,2,4,0,4,-2,0,1,1]),(1,[-1,3,5,0,5,-2,-1,1,1]),(1,[-1,3,6,1,5,-3,-1,1,1]),(1,[-1,4,7,1,6,-3,-1,1,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_241 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history241) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,7,9,11,12,14] 0 ![(1,[]),(1,[]),(1,[-1,1,2,0,1,-1]),(1,[-1,1,2,0,1,-1,0,1]),(1,[-1,1,2,0,1,-1,0,1,1]),(1,[-1,1,2,0,2,-1,0,1,1]),(1,[-1,1,3,0,2,-1,0,1,1]),(1,[-1,2,4,0,3,-2,0,1,1]),(1,[-1,3,5,0,4,-2,-1,1,1]),(1,[-1,3,6,1,4,-3,-1,1,1]),(1,[-1,4,7,1,5,-3,-1,1,1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_242 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history242) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,6,8,10,11,13] 0 ![(1,[]),(1,[]),(1,[-1,1,1,0,1,-1]),(1,[-1,1,1,0,1,-1,0,1]),(1,[-1,1,1,0,1,-1,0,1,1]),(1,[-1,1,1,0,2,-1,0,1,1]),(1,[-1,1,2,0,2,-1,0,1,1]),(1,[-1,2,3,0,3,-2,0,1,1]),(1,[-1,3,4,0,4,-2,-1,1,1]),(1,[-1,3,5,1,4,-3,-1,1,1]),(1,[-1,4,6,1,5,-3,-1,1,1])]
@@ -5146,15 +4911,14 @@ private def choices238 : List Choice :=
     ((0,4,5,7),(-1,[-1,-2,0,-1,1,0,1,1])),
     ((0,4,6,7),(-1,[-1,-1,0,-1,1,0,0,1])),
     ((0,5,6,7),(-1,[-1,-1,0,0,1,0,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_238 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history238) : False := by
-  rcases split_left H hh 7 choices238 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 7 choices238 with he | he | he | he | he | he | doneFalse
   · exact case_239 a H (add_fact he hh)
   · exact case_240 a H (add_fact he hh)
   · exact case_241 a H (add_fact he hh)
   · exact case_242 a H (add_fact he hh)
-  · exact case_241 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,1])] (by decide +kernel))
-  · exact case_242 a H (carry_new hh he [(1,[1,0,-1,0,0,0,0,1])] (by decide +kernel))
+  · exact case_241 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,1])])
+  · exact case_242 a H (carry_new hh he [(1,[1,0,-1,0,0,0,0,1])])
   · exact doneFalse
 
 private def choices235 : List Choice :=
@@ -5169,12 +4933,11 @@ private def choices235 : List Choice :=
     ((4,7,8,10),(-1,[0,-1])),
     ((4,7,9,10),(-1,[1,0,1,-1])),
     ((4,8,9,10),(-1,[1,0,1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_235 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history235) : False := by
-  rcases split_right H hh 4 choices235 (by decide +kernel) with he | he | he | he | doneFalse
-  · exact case_195 a H (carry_new hh he [(1,[0,1,1,0,-1,0,-1]),(1,[1,-1,0,1])] (by decide +kernel))
+  rcases split_right H hh 4 choices235 with he | he | he | he | doneFalse
+  · exact case_195 a H (carry_new hh he [(1,[0,1,1,0,-1,0,-1]),(1,[1,-1,0,1])])
   · exact case_236 a H (add_fact he hh)
-  · exact case_195 a H (carry_new hh he [(1,[0,1,1,0,-1,0,-1]),(1,[1,-1,-1,1,1])] (by decide +kernel))
+  · exact case_195 a H (carry_new hh he [(1,[0,1,1,0,-1,0,-1]),(1,[1,-1,-1,1,1])])
   · exact case_238 a H (add_fact he hh)
   · exact doneFalse
 
@@ -5195,9 +4958,8 @@ private def choices244 : List Choice :=
     ((0,4,5,7),(-3,[-1,-3,0,2,2,-1,3,6])),
     ((0,4,6,7),(-3,[-1,1,1,-2,1,-1,3,2])),
     ((0,5,6,7),(-3,[-1,1,1,1,1,-1,3,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_244 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history244) : False := by
-  exact split_left H hh 7 choices244 (by decide +kernel)
+  exact split_left H hh 7 choices244
 
 private def choices245 : List Choice :=
   [
@@ -5216,9 +4978,8 @@ private def choices245 : List Choice :=
     ((0,4,5,7),(-2,[-1,-1,1,0,1,-1,2,3])),
     ((0,4,6,7),(-2,[-1,1,1,-2,1,-1,2,1])),
     ((0,5,6,7),(-2,[-1,1,1,0,1,-1,2,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_245 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history245) : False := by
-  exact split_left H hh 7 choices245 (by decide +kernel)
+  exact split_left H hh 7 choices245
 
 private def choices246 : List Choice :=
   [
@@ -5249,13 +5010,11 @@ private def choices246 : List Choice :=
     ((3,4,6,7),(-1,[-1,0,1,-1,0,0,0,1])),
     ((3,5,6,7),(-1,[-1,0,1])),
     ((4,5,6,7),(-1,[-1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_246 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history246) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,8),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(5,6),(5,7),(6,7),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices246 (by decide +kernel) with he | doneFalse
-  · exact case_213 a H (carry_new hh he [(1,[0,1,0,-1,1]),(1,[1,-1,0,1,-1,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,8),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,6),(3,7),(4,6),(4,7),(5,6),(5,7),(6,7),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices246 with he | doneFalse
+  · exact case_213 a H (carry_new hh he [(1,[0,1,0,-1,1]),(1,[1,-1,0,1,-1,0,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_248 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history248) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,7,9,10,11,13,14] 0 ![(1,[]),(1,[]),(1,[1,0,-1,0,1,0,0,1,2]),(1,[1,0,-1,0,1,0,0,2,2]),(1,[1,0,-1,0,1,0,0,2,3]),(1,[1,0,-1,0,2,0,0,2,3]),(1,[2,0,-1,0,2,0,0,3,4]),(1,[2,1,-1,0,3,-1,0,3,4]),(1,[2,2,-1,0,4,-1,-1,3,4]),(1,[3,2,-1,1,4,-2,-1,4,5]),(1,[3,3,-1,1,5,-2,-1,4,5])]
@@ -5280,17 +5039,16 @@ private def choices247 : List Choice :=
     ((3,5,8,9),(0,[])),
     ((4,5,8,9),(0,[])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_247 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history247) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(3,8),(3,9),(4,5),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices247 (by decide +kernel) with he | he | he | he | he | he | he | he | doneFalse
-  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[-1,1,0,0,1])] (by decide +kernel))
-  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[-1,2,1,0,1,-1,-1,0,-1]),(1,[1,-1,-1,0,0,1,1,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(3,8),(3,9),(4,5),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices247 with he | he | he | he | he | he | he | he | doneFalse
+  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[-1,1,0,0,1])])
+  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[-1,2,1,0,1,-1,-1,0,-1]),(1,[1,-1,-1,0,0,1,1,0,1])])
   · exact case_248 a H (add_fact he hh)
-  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[1,-1,0,0,-1,1,0,1,1]),(1,[-1,2,0,0,2,-1,0,-1,-1])] (by decide +kernel))
-  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[1,0,0,-1,0,1,0,0,1]),(1,[-1,1,0,1,1,-1,0,0,-1])] (by decide +kernel))
-  · exact case_248 a H (carry_new hh he [(1,[1,0,0,-1,1,1,0,-1])] (by decide +kernel))
-  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[1,0,0,-1,1,1]),(1,[-1,1,0,1,0,-1])] (by decide +kernel))
-  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[-1,1,0,0,1])] (by decide +kernel))
+  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[1,-1,0,0,-1,1,0,1,1]),(1,[-1,2,0,0,2,-1,0,-1,-1])])
+  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[1,0,0,-1,0,1,0,0,1]),(1,[-1,1,0,1,1,-1,0,0,-1])])
+  · exact case_248 a H (carry_new hh he [(1,[1,0,0,-1,1,1,0,-1])])
+  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[1,0,0,-1,1,1]),(1,[-1,1,0,1,0,-1])])
+  · exact case_183 a H (carry_new hh he [(1,[0,1,1,1,0,-1,0,0,-1]),(1,[0,1,1,0,0,-1,0,0,-1]),(1,[-1,1,0,0,1])])
   · exact doneFalse
 
 private def choices249 : List Choice :=
@@ -5310,10 +5068,9 @@ private def choices249 : List Choice :=
     ((0,4,5,7),(-2,[-1,-2,1,1,1,-1,2,4])),
     ((0,4,6,7),(-2,[-1,0,1,-1,1,-1,2,2])),
     ((0,5,6,7),(-2,[-1,0,1,1,1,-1,2,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_249 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history249) : False := by
-  rcases split_left H hh 7 choices249 (by decide +kernel) with he | doneFalse
-  · exact case_213 a H (carry_new hh he [(1,[1,0,0,1,-1]),(1,[-1,1,0,-1,1,0,1])] (by decide +kernel))
+  rcases split_left H hh 7 choices249 with he | doneFalse
+  · exact case_213 a H (carry_new hh he [(1,[1,0,0,1,-1]),(1,[-1,1,0,-1,1,0,1])])
   · exact doneFalse
 
 private def choices250 : List Choice :=
@@ -5332,12 +5089,11 @@ private def choices250 : List Choice :=
     ((3,4,9,10),(1,[1,0,0,1,0,0,0,-1])),
     ((3,5,9,10),(0,[])),
     ((4,5,9,10),(1,[1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_250 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history250) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,6),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(3,8),(3,9),(3,10),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices250 (by decide +kernel) with he | he | he | doneFalse
-  · exact case_241 a H (carry_new hh he [(1,[1,1,1,0,0,-1,0,0,-1])] (by decide +kernel))
-  · exact case_241 a H (carry_new hh he [(1,[1,-1,-1,0,0,1,0,0,1])] (by decide +kernel))
-  · exact case_241 a H (carry_new hh he [(1,[1,0,1,0,0,-1]),(1,[1,-1,0,0,0,0,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,6),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(3,8),(3,9),(3,10),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices250 with he | he | he | doneFalse
+  · exact case_241 a H (carry_new hh he [(1,[1,1,1,0,0,-1,0,0,-1])])
+  · exact case_241 a H (carry_new hh he [(1,[1,-1,-1,0,0,1,0,0,1])])
+  · exact case_241 a H (carry_new hh he [(1,[1,0,1,0,0,-1]),(1,[1,-1,0,0,0,0,0,0,1])])
   · exact doneFalse
 
 private def choices243 : List Choice :=
@@ -5352,15 +5108,14 @@ private def choices243 : List Choice :=
     ((4,7,8,10),(-1,[0,-1])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_243 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history243) : False := by
-  rcases split_right H hh 4 choices243 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices243 with he | he | he | he | he | he | he | doneFalse
   · exact case_244 a H (add_fact he hh)
   · exact case_245 a H (add_fact he hh)
   · exact case_246 a H (add_fact he hh)
   · exact case_247 a H (add_fact he hh)
   · exact case_249 a H (add_fact he hh)
-  · exact case_247 a H (carry_new hh he [(1,[1,0,-1,0,1])] (by decide +kernel))
+  · exact case_247 a H (carry_new hh he [(1,[1,0,-1,0,1])])
   · exact case_250 a H (add_fact he hh)
   · exact doneFalse
 
@@ -5381,9 +5136,8 @@ private def choices252 : List Choice :=
     ((0,4,5,7),(-3,[-1,-3,0,2,2,-1,3,3])),
     ((0,4,6,7),(-3,[-1,1,1,-2,1,-1,3,3])),
     ((0,5,6,7),(-3,[-1,1,1,1,1,-1,3,3]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_252 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history252) : False := by
-  exact split_left H hh 7 choices252 (by decide +kernel)
+  exact split_left H hh 7 choices252
 
 private def choices253 : List Choice :=
   [
@@ -5402,9 +5156,8 @@ private def choices253 : List Choice :=
     ((0,4,5,7),(-2,[-1,-1,1,0,1,-1,2,2])),
     ((0,4,6,7),(-2,[-1,1,1,-2,1,-1,2,2])),
     ((0,5,6,7),(-2,[-1,1,1,0,1,-1,2,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_253 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history253) : False := by
-  exact split_left H hh 7 choices253 (by decide +kernel)
+  exact split_left H hh 7 choices253
 
 private def choices254 : List Choice :=
   [
@@ -5432,14 +5185,12 @@ private def choices254 : List Choice :=
     ((3,4,6,7),(-1,[-1,0,1,-1,0,0,0,1])),
     ((3,5,6,7),(-1,[-1,0,1])),
     ((4,5,6,7),(-1,[-1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_254 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history254) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(2,3),(2,6),(2,7),(2,8),(3,6),(3,7),(4,6),(4,7),(5,6),(5,7),(6,7),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices254 (by decide +kernel) with he | he | doneFalse
-  · exact case_221 a H (carry_new hh he [(1,[0,0,0,1,0,-1]),(1,[0,1,0,-1,1]),(1,[1,0,-1,0,1,1])] (by decide +kernel))
-  · exact case_221 a H (carry_new hh he [(1,[0,0,0,1,0,-1]),(1,[0,1,0,-1,1]),(1,[1,-1,0,1,-1,0,1,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(2,3),(2,6),(2,7),(2,8),(3,6),(3,7),(4,6),(4,7),(5,6),(5,7),(6,7),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices254 with he | he | doneFalse
+  · exact case_221 a H (carry_new hh he [(1,[0,0,0,1,0,-1]),(1,[0,1,0,-1,1]),(1,[1,0,-1,0,1,1])])
+  · exact case_221 a H (carry_new hh he [(1,[0,0,0,1,0,-1]),(1,[0,1,0,-1,1]),(1,[1,-1,0,1,-1,0,1,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_256 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history256) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,8,9,10,12,13] 0 ![(1,[]),(1,[]),(1,[-1,0,0,0,1,0,0,0,1]),(1,[-1,0,0,0,1,0,0,1,1]),(1,[-1,0,0,0,1,0,0,1,2]),(1,[-1,0,0,0,2,0,0,1,2]),(1,[-2,0,1,0,2,0,0,1,3]),(1,[-2,1,1,0,3,-1,0,1,3]),(1,[-2,2,1,0,4,-1,-1,1,3]),(1,[-3,2,2,1,4,-2,-1,1,4]),(1,[-3,3,2,1,5,-2,-1,1,4])]
@@ -5462,19 +5213,18 @@ private def choices255 : List Choice :=
     ((3,5,8,9),(0,[])),
     ((4,5,8,9),(0,[])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_255 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history255) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,3),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices255 (by decide +kernel) with he | he | he | he | he | he | he | he | he | he | doneFalse
-  · exact case_175 a H (carry_new hh he [(1,[-1,0,1,1,0,-1,0,0,1]),(1,[0,0,1,0,-1]),(1,[-1,0,1,0,0,0,0,0,1]),(1,[1,1,-1,0,1,0,0,0,-1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[1,0,0,1,0,-1]),(1,[0,0,1,0,-1]),(1,[-1,1,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(1,8),(2,3),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices255 with he | he | he | he | he | he | he | he | he | he | doneFalse
+  · exact case_175 a H (carry_new hh he [(1,[-1,0,1,1,0,-1,0,0,1]),(1,[0,0,1,0,-1]),(1,[-1,0,1,0,0,0,0,0,1]),(1,[1,1,-1,0,1,0,0,0,-1])])
+  · exact case_175 a H (carry_new hh he [(1,[1,0,0,1,0,-1]),(1,[0,0,1,0,-1]),(1,[-1,1,0,0,1])])
   · exact case_256 a H (add_fact he hh)
-  · exact case_175 a H (carry_new hh he [(1,[-1,1,1,1,0,-2]),(1,[0,0,1,0,-1]),(1,[-1,1,1,0,0,-1]),(1,[1,0,-1,0,1,1])] (by decide +kernel))
-  · exact case_256 a H (carry_new hh he [(1,[1,-2,0,0,-1,1,1,0,1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[-1,1,1,1,0,-1,-1]),(1,[0,0,1,0,-1]),(1,[-1,1,1,0,0,0,-1]),(1,[1,0,-1,0,1,0,1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,0,1]),(1,[0,0,1,0,-1]),(1,[1,0,0,-1,0,1,0,0,1]),(1,[-1,1,0,1,1,-1,0,0,-1])] (by decide +kernel))
-  · exact case_256 a H (carry_new hh he [(1,[-1,0,1,1,-1,-1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[1,0,0,0,1]),(1,[0,0,1,0,-1]),(1,[1,0,0,-1,1,1]),(1,[-1,1,0,1,0,-1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[-1,1,0,1,1,-1]),(1,[0,0,1,0,-1]),(1,[-1,1,0,0,1])] (by decide +kernel))
+  · exact case_175 a H (carry_new hh he [(1,[-1,1,1,1,0,-2]),(1,[0,0,1,0,-1]),(1,[-1,1,1,0,0,-1]),(1,[1,0,-1,0,1,1])])
+  · exact case_256 a H (carry_new hh he [(1,[1,-2,0,0,-1,1,1,0,1])])
+  · exact case_175 a H (carry_new hh he [(1,[-1,1,1,1,0,-1,-1]),(1,[0,0,1,0,-1]),(1,[-1,1,1,0,0,0,-1]),(1,[1,0,-1,0,1,0,1])])
+  · exact case_175 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,0,1]),(1,[0,0,1,0,-1]),(1,[1,0,0,-1,0,1,0,0,1]),(1,[-1,1,0,1,1,-1,0,0,-1])])
+  · exact case_256 a H (carry_new hh he [(1,[-1,0,1,1,-1,-1])])
+  · exact case_175 a H (carry_new hh he [(1,[1,0,0,0,1]),(1,[0,0,1,0,-1]),(1,[1,0,0,-1,1,1]),(1,[-1,1,0,1,0,-1])])
+  · exact case_175 a H (carry_new hh he [(1,[-1,1,0,1,1,-1]),(1,[0,0,1,0,-1]),(1,[-1,1,0,0,1])])
   · exact doneFalse
 
 private def choices257 : List Choice :=
@@ -5494,10 +5244,9 @@ private def choices257 : List Choice :=
     ((0,4,5,7),(-2,[-1,-2,1,1,1,-1,2,2])),
     ((0,4,6,7),(-2,[-1,0,1,-1,1,-1,2,2])),
     ((0,5,6,7),(-2,[-1,0,1,1,1,-1,2,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_257 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history257) : False := by
-  rcases split_left H hh 7 choices257 (by decide +kernel) with he | doneFalse
-  · exact case_221 a H (carry_new hh he [(1,[0,0,0,1,0,-1]),(1,[-1,1,0,-1,1,0,1])] (by decide +kernel))
+  rcases split_left H hh 7 choices257 with he | doneFalse
+  · exact case_221 a H (carry_new hh he [(1,[0,0,0,1,0,-1]),(1,[-1,1,0,-1,1,0,1])])
   · exact doneFalse
 
 private def choices259 : List Choice :=
@@ -5539,9 +5288,8 @@ private def choices259 : List Choice :=
     ((3,4,9,10),(1,[0,1,1,0,0,0,0,0,-1])),
     ((3,5,9,10),(-1,[-1])),
     ((4,5,9,10),(1,[0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_259 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history259) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,9),(1,5),(1,6),(1,7),(1,8),(2,3),(2,7),(2,8),(2,9),(3,5),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10)] choices259 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,9),(1,5),(1,6),(1,7),(1,8),(2,3),(2,7),(2,8),(2,9),(3,5),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10)] choices259
 
 private def choices258 : List Choice :=
   [
@@ -5560,12 +5308,11 @@ private def choices258 : List Choice :=
     ((3,7,8,10),(-1,[0,0,-1,1,0,0,0,1])),
     ((3,7,9,10),(-1,[-1])),
     ((3,8,9,10),(-1,[-1,0,0,0,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_258 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history258) : False := by
-  rcases split_right H hh 3 choices258 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_right H hh 3 choices258 with he | he | he | doneFalse
   · exact case_259 a H (add_fact he hh)
-  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,0,-1]),(1,[1,-1,0,0,0,0,0,0,1])] (by decide +kernel))
-  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,0,-1]),(1,[1,-1,0,-1,0,1,0,0,1])] (by decide +kernel))
+  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,0,-1]),(1,[1,-1,0,0,0,0,0,0,1])])
+  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,0,-1]),(1,[1,-1,0,-1,0,1,0,0,1])])
   · exact doneFalse
 
 private def choices251 : List Choice :=
@@ -5580,25 +5327,22 @@ private def choices251 : List Choice :=
     ((4,7,8,10),(-1,[0,-1])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_251 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history251) : False := by
-  rcases split_right H hh 4 choices251 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices251 with he | he | he | he | he | he | he | doneFalse
   · exact case_252 a H (add_fact he hh)
   · exact case_253 a H (add_fact he hh)
   · exact case_254 a H (add_fact he hh)
   · exact case_255 a H (add_fact he hh)
   · exact case_257 a H (add_fact he hh)
-  · exact case_255 a H (carry_new hh he [(1,[1,0,-1,0,1])] (by decide +kernel))
+  · exact case_255 a H (carry_new hh he [(1,[1,0,-1,0,1])])
   · exact case_258 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_262 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history262) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,7,8,9,11,12] 0 ![(1,[]),(1,[]),(1,[-1,0,0,0,0,0,0,0,1]),(1,[-1,0,0,0,0,0,0,1,1]),(1,[-1,0,0,0,0,0,0,1,2]),(1,[-1,0,0,0,1,0,0,1,2]),(1,[-2,0,1,0,1,0,0,1,3]),(1,[-2,1,1,0,2,-1,0,1,3]),(1,[-2,2,1,0,3,-1,-1,1,3]),(1,[-3,2,2,1,3,-2,-1,1,4]),(1,[-3,3,2,1,4,-2,-1,1,4])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_263 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history263) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,6,9,10,11,14,15] 0 ![(1,[]),(1,[]),(1,[-1,0,0,0,1,0,0,0,1]),(1,[-1,0,0,0,1,0,0,1,1]),(1,[-1,0,0,0,1,0,0,1,2]),(1,[-1,0,0,0,2,0,0,1,2]),(1,[-2,0,1,0,3,0,0,1,3]),(1,[-2,1,1,0,4,-1,0,1,3]),(1,[-2,2,1,0,5,-1,-1,1,3]),(1,[-3,2,2,1,6,-2,-1,1,4]),(1,[-3,3,2,1,7,-2,-1,1,4])]
@@ -5621,14 +5365,13 @@ private def choices261 : List Choice :=
     ((2,4,8,9),(0,[])),
     ((3,4,8,9),(1,[0,1,1,0,-1,0,0,-1])),
     ((5,6,9,10),(-1,[-1,1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_261 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history261) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(2,3),(2,4),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices261 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(2,3),(2,4),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices261 with he | he | he | he | he | doneFalse
   · exact case_262 a H (add_fact he hh)
   · exact case_263 a H (add_fact he hh)
-  · exact case_262 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,0,1])] (by decide +kernel))
-  · exact case_262 a H (carry_new hh he [(1,[1,-1,0,0,-1,1,0,0,1])] (by decide +kernel))
-  · exact case_262 a H (carry_new hh he [(1,[-1,0,1,1,0,-1,0,-1])] (by decide +kernel))
+  · exact case_262 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,0,1])])
+  · exact case_262 a H (carry_new hh he [(1,[1,-1,0,0,-1,1,0,0,1])])
+  · exact case_262 a H (carry_new hh he [(1,[-1,0,1,1,0,-1,0,-1])])
   · exact doneFalse
 
 private def choices264 : List Choice :=
@@ -5648,9 +5391,8 @@ private def choices264 : List Choice :=
     ((0,4,5,7),(-2,[-1,-2,1,-1,1,-1,2,2])),
     ((0,4,6,7),(-2,[-1,0,1,-1,1,-1,2,2])),
     ((0,5,6,7),(-2,[-1,0,1,1,1,-1,2,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_264 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history264) : False := by
-  exact split_left H hh 7 choices264 (by decide +kernel)
+  exact split_left H hh 7 choices264
 
 private def choices265 : List Choice :=
   [
@@ -5669,9 +5411,8 @@ private def choices265 : List Choice :=
     ((3,7,8,10),(-1,[0,0,-1,1,0,0,0,1])),
     ((3,7,9,10),(-1,[-1])),
     ((3,8,9,10),(-1,[-1,0,0,0,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_265 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history265) : False := by
-  exact split_right H hh 3 choices265 (by decide +kernel)
+  exact split_right H hh 3 choices265
 
 private def choices260 : List Choice :=
   [
@@ -5685,16 +5426,14 @@ private def choices260 : List Choice :=
     ((4,7,8,10),(-1,[0,-1])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_260 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history260) : False := by
-  rcases split_right H hh 4 choices260 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices260 with he | he | he | he | doneFalse
   · exact case_261 a H (add_fact he hh)
   · exact case_264 a H (add_fact he hh)
-  · exact case_261 a H (carry_new hh he [(1,[1,0,-1,0,1])] (by decide +kernel))
+  · exact case_261 a H (carry_new hh he [(1,[1,0,-1,0,1])])
   · exact case_265 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_268 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history268) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,8,9,10,13,14] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,1]),(1,[0,-1,0,0,1,0,0,1]),(1,[0,-1,0,0,1,0,0,1,1]),(1,[0,-1,0,0,2,0,0,1,1]),(1,[0,-2,1,0,3,0,0,2,1]),(1,[1,-2,1,0,3,0,0,2,2]),(1,[2,-2,1,0,3,1,-1,2,3]),(1,[2,-3,2,1,4,0,-1,3,3]),(1,[3,-3,2,1,4,1,-1,3,4])]
@@ -5717,12 +5456,11 @@ private def choices267 : List Choice :=
     ((4,5,7,10),(1,[-1,1,1,0,1,-1,1])),
     ((4,5,8,10),(1,[-1,1,1,0,0,0,1])),
     ((4,5,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_267 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history267) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(2,5),(2,6),(3,6),(3,7),(3,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices267 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(2,5),(2,6),(3,6),(3,7),(3,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices267 with he | he | he | doneFalse
   · exact case_268 a H (add_fact he hh)
-  · exact case_268 a H (carry_new hh he [(1,[1,0,0,0,1,-1,1,0,-1])] (by decide +kernel))
-  · exact case_268 a H (carry_new hh he [(1,[1,0,0,0,1,-1,0,0,-1])] (by decide +kernel))
+  · exact case_268 a H (carry_new hh he [(1,[1,0,0,0,1,-1,1,0,-1])])
+  · exact case_268 a H (carry_new hh he [(1,[1,0,0,0,1,-1,0,0,-1])])
   · exact doneFalse
 
 private def choices269 : List Choice :=
@@ -5744,11 +5482,10 @@ private def choices269 : List Choice :=
     ((3,5,8,9),(1,[0,1,1,-1,-1,0,1,-1])),
     ((4,5,8,9),(1,[0,1,1,-1,-1])),
     ((5,6,9,10),(-1,[-1,1,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_269 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history269) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,7),(1,8),(2,4),(2,5),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices269 (by decide +kernel) with he | he | doneFalse
-  · exact case_268 a H (carry_new hh he [(1,[0,1,0,0,1,0,0,0,-1])] (by decide +kernel))
-  · exact case_268 a H (carry_new hh he [(1,[0,1,0,0,1,0,0,0,-1]),(1,[1,-1,0,0,0,-1,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,5),(1,7),(1,8),(2,4),(2,5),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices269 with he | he | doneFalse
+  · exact case_268 a H (carry_new hh he [(1,[0,1,0,0,1,0,0,0,-1])])
+  · exact case_268 a H (carry_new hh he [(1,[0,1,0,0,1,0,0,0,-1]),(1,[1,-1,0,0,0,-1,1])])
   · exact doneFalse
 
 private def choices270 : List Choice :=
@@ -5763,9 +5500,8 @@ private def choices270 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,0,0,-1])),
     ((4,8,9,10),(-1,[1,0,0,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_270 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history270) : False := by
-  exact split_right H hh 4 choices270 (by decide +kernel)
+  exact split_right H hh 4 choices270
 
 private def choices266 : List Choice :=
   [
@@ -5784,9 +5520,8 @@ private def choices266 : List Choice :=
     ((4,5,7,9),(1,[1,1,-1,0,-1])),
     ((4,5,8,9),(1,[1,1,-1,-1])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_266 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history266) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(3,5),(3,6),(3,9),(4,6),(4,7),(4,9),(5,6),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices266 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(3,5),(3,6),(3,9),(4,6),(4,7),(4,9),(5,6),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices266 with he | he | he | doneFalse
   · exact case_267 a H (add_fact he hh)
   · exact case_269 a H (add_fact he hh)
   · exact case_270 a H (add_fact he hh)
@@ -5804,9 +5539,8 @@ private def choices273 : List Choice :=
     ((4,7,8,10),(-1,[0,0,0,-1])),
     ((4,7,9,10),(-1,[0,-1,1,0,2,-1,0,1,1])),
     ((4,8,9,10),(-1,[1,-2,2,0,3,-1,-1,2,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_273 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history273) : False := by
-  exact split_right H hh 4 choices273 (by decide +kernel)
+  exact split_right H hh 4 choices273
 
 private def choices272 : List Choice :=
   [
@@ -5830,9 +5564,8 @@ private def choices272 : List Choice :=
     ((4,5,7,9),(1,[-1,1,1,0,0,-1,1,1])),
     ((4,5,8,9),(1,[-1,1,1,0,-1,0,1,1])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_272 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history272) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,9),(5,6),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices272 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,9),(5,6),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices272 with he | doneFalse
   · exact case_273 a H (add_fact he hh)
   · exact doneFalse
 
@@ -5861,9 +5594,8 @@ private def choices271 : List Choice :=
     ((4,5,6,9),(1,[1,1,-1,0,-1,1,1])),
     ((4,5,7,9),(1,[1,1,-1,0,-1,1,1])),
     ((4,5,8,9),(1,[1,1,-1,-1,0,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_271 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history271) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(2,4),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,9),(5,6),(5,7),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices271 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(2,4),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,9),(5,6),(5,7),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices271 with he | doneFalse
   · exact case_272 a H (add_fact he hh)
   · exact doneFalse
 
@@ -5879,14 +5611,13 @@ private def choices234 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_234 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history234) : False := by
-  rcases split_left H hh 6 choices234 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices234 with he | he | he | he | he | he | he | doneFalse
   · exact case_235 a H (add_fact he hh)
   · exact case_243 a H (add_fact he hh)
   · exact case_251 a H (add_fact he hh)
   · exact case_260 a H (add_fact he hh)
-  · exact case_260 a H (carry_new hh he [(1,[1,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_260 a H (carry_new hh he [(1,[1,0,-1,0,0,1])])
   · exact case_266 a H (add_fact he hh)
   · exact case_271 a H (add_fact he hh)
   · exact doneFalse
@@ -5899,9 +5630,8 @@ private def choices141 : List Choice :=
     ((5,7,8,10),(0,[])),
     ((5,7,9,10),(-1,[0,-1])),
     ((5,8,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_141 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history141) : False := by
-  rcases split_right H hh 5 choices141 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 5 choices141 with he | he | he | he | doneFalse
   · exact case_142 a H (add_fact he hh)
   · exact case_154 a H (add_fact he hh)
   · exact case_172 a H (add_fact he hh)
@@ -5936,9 +5666,8 @@ private def choices276 : List Choice :=
     ((4,6,8,10),(-1,[0,-1])),
     ((5,6,8,9),(-1,[0,-1,0,0,1])),
     ((5,6,8,10),(-1,[0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_276 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history276) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,8),(1,9),(2,6),(3,6),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices276 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,8),(1,9),(2,6),(3,6),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices276
 
 private def choices278 : List Choice :=
   [
@@ -5957,9 +5686,8 @@ private def choices278 : List Choice :=
     ((0,4,5,7),(-2,[-1,-3,2,-2,2,-1,2,4])),
     ((0,4,6,7),(-2,[1,-1,0,-2,2,-1,2,4])),
     ((0,5,6,7),(-2,[3,-1,0,-2,2,-1,2,4]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_278 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history278) : False := by
-  exact split_left H hh 7 choices278 (by decide +kernel)
+  exact split_left H hh 7 choices278
 
 private def choices277 : List Choice :=
   [
@@ -5979,9 +5707,8 @@ private def choices277 : List Choice :=
     ((5,6,8,9),(-1,[0,-1,0,0,1])),
     ((5,6,8,10),(-1,[0,-1])),
     ((5,6,9,10),(-1,[0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_277 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history277) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,8),(2,6),(3,6),(4,6),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices277 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,8),(2,6),(3,6),(4,6),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices277 with he | doneFalse
   · exact case_278 a H (add_fact he hh)
   · exact doneFalse
 
@@ -5997,9 +5724,8 @@ private def choices280 : List Choice :=
     ((0,3,4,6),(-1,[-2,-2,1,-1,0,1,1,1])),
     ((0,3,5,6),(-1,[-2,-2,1,0,0,1,1])),
     ((0,4,5,6),(-1,[-3,-2,1,1,0,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_280 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history280) : False := by
-  exact split_left H hh 6 choices280 (by decide +kernel)
+  exact split_left H hh 6 choices280
 
 private def choices282 : List Choice :=
   [
@@ -6013,11 +5739,9 @@ private def choices282 : List Choice :=
     ((0,3,4,6),(-1,[-2,0,-2,1,-1,0,1,1,1])),
     ((0,3,5,6),(-2,[-1,1,-3,2,-2,-1,2,2,2])),
     ((0,4,5,6),(-2,[-1,1,-3,2,-2,-1,2,2,4]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_282 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history282) : False := by
-  exact split_left H hh 6 choices282 (by decide +kernel)
+  exact split_left H hh 6 choices282
 
-set_option maxHeartbeats 4000000 in
 private theorem case_283 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history283) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,7,10,11,12,13,14] 0 ![(1,[]),(1,[]),(1,[2,1,-1,0,-1,1,0,0,3]),(1,[2,1,-1,0,-1,1,0,1,3]),(1,[2,1,-1,0,-1,1,0,1,4]),(1,[4,2,-2,0,-1,2,0,1,6]),(1,[7,3,-2,-1,-1,4,-1,1,9]),(1,[8,3,-2,-1,-1,4,-1,1,10]),(1,[9,3,-2,-1,-1,5,-2,1,11]),(1,[10,4,-2,-1,-1,5,-2,1,12]),(1,[11,4,-2,-1,-1,6,-2,1,13])]
@@ -6036,9 +5760,8 @@ private def choices281 : List Choice :=
     ((5,6,8,9),(-1,[0,0,-1,0,0,1])),
     ((5,6,8,10),(-1,[0,0,-1])),
     ((5,6,9,10),(-1,[0,1,-1,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_281 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history281) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices281 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices281 with he | he | doneFalse
   · exact case_282 a H (add_fact he hh)
   · exact case_283 a H (add_fact he hh)
   · exact doneFalse
@@ -6058,14 +5781,12 @@ private def choices279 : List Choice :=
     ((5,7,8,10),(-1,[0,-1,0,1,-1])),
     ((6,7,8,9),(0,[])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_279 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history279) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,7),(3,8),(4,8),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices279 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,7),(3,8),(4,8),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices279 with he | he | doneFalse
   · exact case_280 a H (add_fact he hh)
   · exact case_281 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_286 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history286) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,8,11,12,13,14,15] 4 ![(1,[]),(1,[-1,1,1,0,0,0,-1,0,-1]),(1,[-1,1,1,0,-1,0,-1]),(1,[-2,2,2,0,-1,0,-2,1,-1]),(1,[-3,3,3,0,-1,0,-3,1,-1]),(1,[-3,3,3,0,-1,0,-3,1,-1]),(1,[-3,4,5,-1,-1,0,-4,1,-1]),(1,[-3,4,6,-1,-1,-1,-4,1,-1]),(1,[-3,4,7,-1,-1,-1,-5,1,-1]),(1,[-3,5,7,-1,-1,-1,-5,1,-1]),(1,[-3,5,8,-1,-1,-1,-5,1,-1])]
@@ -6084,14 +5805,13 @@ private def choices285 : List Choice :=
     ((5,6,8,9),(-1,[0,0,-1,0,0,1])),
     ((5,6,8,10),(-1,[0,0,-1])),
     ((5,6,9,10),(-1,[1,1,-1,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_285 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history285) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices285 (by decide +kernel) with he | he | he | he | he | doneFalse
-  · exact case_148 a H (carry_new hh he [(1,[2,1,2,-1,1,0,-1,-1,-1]),(1,[0,0,0,0,1,0,0,0,-1])] (by decide +kernel))
-  · exact case_148 a H (carry_new hh he [(1,[2,1,0,-1,1,2,-1,1,-1]),(1,[0,0,0,0,1,0,0,0,-1]),(1,[1,0,-1,0,0,1,0,1])] (by decide +kernel))
-  · exact case_148 a H (carry_new hh he [(1,[2,1,0,-1,1,0,1,-1,1]),(1,[0,0,0,0,1,0,0,0,-1]),(1,[1,0,-1,0,0,0,1,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices285 with he | he | he | he | he | doneFalse
+  · exact case_148 a H (carry_new hh he [(1,[2,1,2,-1,1,0,-1,-1,-1]),(1,[0,0,0,0,1,0,0,0,-1])])
+  · exact case_148 a H (carry_new hh he [(1,[2,1,0,-1,1,2,-1,1,-1]),(1,[0,0,0,0,1,0,0,0,-1]),(1,[1,0,-1,0,0,1,0,1])])
+  · exact case_148 a H (carry_new hh he [(1,[2,1,0,-1,1,0,1,-1,1]),(1,[0,0,0,0,1,0,0,0,-1]),(1,[1,0,-1,0,0,0,1,0,1])])
   · exact case_286 a H (add_fact he hh)
-  · exact case_148 a H (carry_new hh he [(1,[2,-1,2,-1,1,0,-1,-1,1]),(1,[0,0,0,0,1,0,0,0,-1]),(1,[1,-1,0,0,0,0,0,0,1])] (by decide +kernel))
+  · exact case_148 a H (carry_new hh he [(1,[2,-1,2,-1,1,0,-1,-1,1]),(1,[0,0,0,0,1,0,0,0,-1]),(1,[1,-1,0,0,0,0,0,0,1])])
   · exact doneFalse
 
 private def choices284 : List Choice :=
@@ -6109,13 +5829,12 @@ private def choices284 : List Choice :=
     ((5,7,8,10),(-1,[0,-1,0,1,-1])),
     ((6,7,8,9),(0,[])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_284 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history284) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,5),(2,6),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices284 (by decide +kernel) with he | he | he | he | doneFalse
-  · exact case_147 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,-1])] (by decide +kernel))
-  · exact case_147 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,-1]),(1,[1,-1,0,0,1,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,5),(2,6),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices284 with he | he | he | he | doneFalse
+  · exact case_147 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,-1])])
+  · exact case_147 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,-1]),(1,[1,-1,0,0,1,0,0,1])])
   · exact case_285 a H (add_fact he hh)
-  · exact case_285 a H (carry_new hh he [(1,[1,1,0,0,-1])] (by decide +kernel))
+  · exact case_285 a H (carry_new hh he [(1,[1,1,0,0,-1])])
   · exact doneFalse
 
 private def choices275 : List Choice :=
@@ -6130,9 +5849,8 @@ private def choices275 : List Choice :=
     ((4,7,8,10),(-1,[-1,0,1,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_275 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history275) : False := by
-  rcases split_right H hh 4 choices275 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices275 with he | he | he | he | doneFalse
   · exact case_276 a H (add_fact he hh)
   · exact case_277 a H (add_fact he hh)
   · exact case_279 a H (add_fact he hh)
@@ -6162,9 +5880,8 @@ private def choices288 : List Choice :=
     ((4,5,9,10),(-3,[-1,0,0,-1,-1])),
     ((4,6,9,10),(-1,[0,-1])),
     ((5,6,9,10),(-1,[0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_288 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history288) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,9),(2,5),(2,6),(3,6),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices288 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(1,6),(1,7),(1,9),(2,5),(2,6),(3,6),(4,6),(4,7),(4,8),(4,9),(4,10),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices288
 
 private def choices290 : List Choice :=
   [
@@ -6178,11 +5895,9 @@ private def choices290 : List Choice :=
     ((0,3,4,6),(-1,[-2,-1,1,0,0,0,1])),
     ((0,3,5,6),(-1,[0,-1,1,-1,0,0,1,1])),
     ((0,4,5,6),(-1,[0,-1,1,-1,0,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_290 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history290) : False := by
-  exact split_left H hh 6 choices290 (by decide +kernel)
+  exact split_left H hh 6 choices290
 
-set_option maxHeartbeats 4000000 in
 private theorem case_292 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history292) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,9,11,12,13,14,15] 0 ![(1,[]),(1,[]),(1,[3,1,-1,0,-1,2,-1,0,1]),(1,[3,1,-1,0,-1,2,-1,1,1]),(1,[3,1,-1,0,-1,2,-1,1,2]),(1,[6,2,-2,0,-1,4,-2,1,2]),(1,[8,3,-2,-1,-1,5,-2,1,2]),(1,[9,3,-2,-1,-1,5,-2,1,2]),(1,[10,3,-2,-1,-1,6,-3,1,2]),(1,[11,4,-2,-1,-1,6,-3,1,2]),(1,[12,4,-2,-1,-1,7,-3,1,2])]
@@ -6203,11 +5918,10 @@ private def choices291 : List Choice :=
     ((4,5,9,10),(-1,[0,-1,1,0,0,-1])),
     ((4,6,9,10),(-1,[0,-1,1,0,0,-1])),
     ((5,6,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_291 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history291) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(1,8),(2,6),(2,7),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices291 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,6),(1,7),(1,8),(2,6),(2,7),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices291 with he | he | doneFalse
   · exact case_292 a H (add_fact he hh)
-  · exact case_292 a H (carry_new hh he [(1,[1,-1,0,0,0,0,0,0,1])] (by decide +kernel))
+  · exact case_292 a H (carry_new hh he [(1,[1,-1,0,0,0,0,0,0,1])])
   · exact doneFalse
 
 private def choices289 : List Choice :=
@@ -6229,9 +5943,8 @@ private def choices289 : List Choice :=
     ((5,7,8,10),(-1,[0,-1])),
     ((6,7,8,9),(0,[])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_289 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history289) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,8),(2,5),(2,6),(3,6),(4,6),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices289 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,8),(2,5),(2,6),(3,6),(4,6),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices289 with he | he | doneFalse
   · exact case_290 a H (add_fact he hh)
   · exact case_291 a H (add_fact he hh)
   · exact doneFalse
@@ -6253,9 +5966,8 @@ private def choices294 : List Choice :=
     ((0,4,5,7),(-2,[-1,-3,1,-2,2,0,2,4])),
     ((0,4,6,7),(-1,[0,-1,0,-1,1,0,1,2])),
     ((0,5,6,7),(-2,[1,-3,1,-2,2,0,2,4]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_294 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history294) : False := by
-  exact split_left H hh 7 choices294 (by decide +kernel)
+  exact split_left H hh 7 choices294
 
 private def choices295 : List Choice :=
   [
@@ -6274,11 +5986,9 @@ private def choices295 : List Choice :=
     ((0,4,5,7),(-1,[-1,-1,0,-1,1,0,1])),
     ((0,4,6,7),(-1,[0,-1,0,-1,1,0,1,2])),
     ((0,5,6,7),(-1,[1,-2,1,-1,1,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_295 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history295) : False := by
-  exact split_left H hh 7 choices295 (by decide +kernel)
+  exact split_left H hh 7 choices295
 
-set_option maxHeartbeats 4000000 in
 private theorem case_297 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history297) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,7,9,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[0,1,-1,1,-2,0,0,1,2]),(1,[0,1,-1,1,-2,0,0,2,2]),(1,[0,1,-1,1,-2,0,0,2,3]),(1,[0,2,-2,2,-3,0,0,3,4]),(1,[0,3,-2,2,-4,0,0,4,5]),(1,[1,3,-2,2,-4,0,0,4,5]),(1,[2,3,-2,2,-4,1,-1,4,5]),(1,[1,4,-2,3,-5,0,-1,5,6]),(1,[2,4,-2,3,-5,1,-1,5,6])]
@@ -6301,11 +6011,10 @@ private def choices296 : List Choice :=
     ((0,4,5,7),(-1,[-1,-1,0,0,1])),
     ((0,4,6,7),(-1,[0,-1,0,-1,1,0,1,2])),
     ((0,5,6,7),(-1,[1,-2,1,-2,1,0,2,3]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_296 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history296) : False := by
-  rcases split_left H hh 7 choices296 (by decide +kernel) with he | he | doneFalse
+  rcases split_left H hh 7 choices296 with he | he | doneFalse
   · exact case_297 a H (add_fact he hh)
-  · exact case_297 a H (carry_new hh he [(1,[1,0,-1,1,-1,0,0,0,1])] (by decide +kernel))
+  · exact case_297 a H (carry_new hh he [(1,[1,0,-1,1,-1,0,0,0,1])])
   · exact doneFalse
 
 private def choices293 : List Choice :=
@@ -6320,16 +6029,14 @@ private def choices293 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(-1,[-1,1,-1,0,0,1,1])),
     ((0,4,5,6),(-1,[-1,1,-1,0,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_293 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history293) : False := by
-  rcases split_left H hh 6 choices293 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices293 with he | he | he | he | doneFalse
   · exact case_294 a H (add_fact he hh)
   · exact case_295 a H (add_fact he hh)
-  · exact case_295 a H (carry_new hh he [(1,[1,0,0,-1,0,0,0,1])] (by decide +kernel))
+  · exact case_295 a H (carry_new hh he [(1,[1,0,0,-1,0,0,0,1])])
   · exact case_296 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_300 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history300) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,9,10,11,14,15] 0 ![(1,[]),(1,[]),(1,[0,1,0,0,-1,0,0,0,1]),(1,[0,1,0,0,-1,0,0,1,1]),(1,[0,1,0,0,-1,0,0,1,2]),(1,[0,2,0,0,-1,0,0,1,2]),(1,[1,3,0,0,-2,0,0,2,4]),(1,[1,4,1,0,-2,-1,0,2,4]),(1,[1,5,2,0,-2,-1,-1,2,4]),(1,[2,5,1,1,-3,-1,-1,3,6]),(1,[2,6,2,1,-3,-1,-1,3,6])]
@@ -6347,12 +6054,11 @@ private def choices299 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_299 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history299) : False := by
-  rcases split_left H hh 6 choices299 (by decide +kernel) with he | he | he | he | doneFalse
-  · exact case_167 a H (carry_new hh he [] (by decide +kernel))
-  · exact case_167 a H (carry_new hh he [(1,[1,-1,0,0,0,0,0,1])] (by decide +kernel))
-  · exact case_170 a H (carry_new hh he [(1,[0,0,0,0,1,0,0,0,-1])] (by decide +kernel))
+  rcases split_left H hh 6 choices299 with he | he | he | he | doneFalse
+  · exact case_167 a H (carry_new hh he [])
+  · exact case_167 a H (carry_new hh he [(1,[1,-1,0,0,0,0,0,1])])
+  · exact case_170 a H (carry_new hh he [(1,[0,0,0,0,1,0,0,0,-1])])
   · exact case_300 a H (add_fact he hh)
   · exact doneFalse
 
@@ -6373,11 +6079,9 @@ private def choices302 : List Choice :=
     ((3,6,9,10),(-3,[2,1,-2,-1,0,0,0,0,3])),
     ((4,6,9,10),(-1,[0,0,-1])),
     ((5,6,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_302 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history302) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,6),(1,7),(1,8),(2,8),(2,9),(3,7),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices302 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,6),(1,7),(1,8),(2,8),(2,9),(3,7),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices302
 
-set_option maxHeartbeats 4000000 in
 private theorem case_303 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history303) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,8,10,11,12,13,14] 4 ![(1,[]),(1,[-1,1,1,-1]),(1,[-1,1,1,-1,-1,0,0,0,1]),(1,[-2,2,2,-2,-1,0,0,1,1]),(1,[-3,3,3,-3,-1,0,0,1,2]),(1,[-3,3,3,-3,-1,0,0,1,2]),(1,[-3,4,4,-4,-1,0,0,1,2]),(1,[-3,4,5,-4,-1,-1,0,1,2]),(1,[-3,4,6,-4,-1,-1,-1,1,2]),(1,[-3,5,6,-4,-1,-1,-1,1,2]),(1,[-3,5,7,-4,-1,-1,-1,1,2])]
@@ -6400,9 +6104,8 @@ private def choices304 : List Choice :=
     ((0,4,5,7),(1,[2,-1,0,1,-1,-1])),
     ((0,4,6,7),(-1,[0,0,-1,0,-1,1,0,1,2])),
     ((0,5,6,7),(-1,[1,-1,-2,1,-2,1,0,2,3]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_304 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history304) : False := by
-  exact split_left H hh 7 choices304 (by decide +kernel)
+  exact split_left H hh 7 choices304
 
 private def choices305 : List Choice :=
   [
@@ -6421,9 +6124,8 @@ private def choices305 : List Choice :=
     ((0,4,5,7),(1,[1])),
     ((0,4,6,7),(-1,[-1,0,0,-1,0,1])),
     ((0,5,6,7),(-1,[-1,0,-1,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_305 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history305) : False := by
-  exact split_left H hh 7 choices305 (by decide +kernel)
+  exact split_left H hh 7 choices305
 
 private def choices301 : List Choice :=
   [
@@ -6437,14 +6139,13 @@ private def choices301 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_301 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history301) : False := by
-  rcases split_left H hh 6 choices301 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices301 with he | he | he | he | he | he | he | doneFalse
   · exact case_302 a H (add_fact he hh)
   · exact case_303 a H (add_fact he hh)
-  · exact case_303 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,0,1])] (by decide +kernel))
-  · exact case_167 a H (carry_new hh he [(1,[1,-1,-1,1,-1,0,0,0,1])] (by decide +kernel))
-  · exact case_167 a H (carry_new hh he [(2,[1,1,1,-1,1,0,0,1,-1]),(2,[1,-1,-1,1,-1,0,0,1,1])] (by decide +kernel))
+  · exact case_303 a H (carry_new hh he [(1,[1,0,0,0,-1,0,0,0,1])])
+  · exact case_167 a H (carry_new hh he [(1,[1,-1,-1,1,-1,0,0,0,1])])
+  · exact case_167 a H (carry_new hh he [(2,[1,1,1,-1,1,0,0,1,-1]),(2,[1,-1,-1,1,-1,0,0,1,1])])
   · exact case_304 a H (add_fact he hh)
   · exact case_305 a H (add_fact he hh)
   · exact doneFalse
@@ -6462,14 +6163,13 @@ private def choices298 : List Choice :=
     ((5,7,8,10),(-1,[0,-1])),
     ((6,7,8,9),(0,[])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_298 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history298) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices298 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices298 with he | he | he | he | he | doneFalse
   · exact case_299 a H (add_fact he hh)
-  · exact case_299 a H (carry_new hh he [(1,[1,-1,0,0,1,0,1])] (by decide +kernel))
-  · exact case_299 a H (carry_new hh he [(1,[1,-1,0,0,0,1,0,1])] (by decide +kernel))
+  · exact case_299 a H (carry_new hh he [(1,[1,-1,0,0,1,0,1])])
+  · exact case_299 a H (carry_new hh he [(1,[1,-1,0,0,0,1,0,1])])
   · exact case_301 a H (add_fact he hh)
-  · exact case_301 a H (carry_new hh he [(1,[1,1,0,0,-1])] (by decide +kernel))
+  · exact case_301 a H (carry_new hh he [(1,[1,1,0,0,-1])])
   · exact doneFalse
 
 private def choices287 : List Choice :=
@@ -6484,35 +6184,30 @@ private def choices287 : List Choice :=
     ((4,7,8,10),(-1,[-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_287 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history287) : False := by
-  rcases split_right H hh 4 choices287 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices287 with he | he | he | he | he | doneFalse
   · exact case_288 a H (add_fact he hh)
   · exact case_289 a H (add_fact he hh)
   · exact case_293 a H (add_fact he hh)
   · exact case_298 a H (add_fact he hh)
-  · exact case_298 a H (carry_new hh he [(1,[1,-1,0,0,1])] (by decide +kernel))
+  · exact case_298 a H (carry_new hh he [(1,[1,-1,0,0,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_309 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history309) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,8,9,10,11,12,13] 5 ![(1,[]),(1,[0,-1,0,1,0,-1]),(1,[0,-2,1,2,-1,-2,0,0,1]),(1,[0,-3,1,3,-1,-3,0,1,1]),(1,[0,-4,1,4,-1,-4,0,1,2]),(1,[0,-5,2,5,-1,-5,0,1,2]),(1,[0,-5,2,5,-1,-5,0,1,2]),(1,[0,-5,2,6,-1,-6,0,1,2]),(1,[0,-5,2,7,-1,-6,-1,1,2]),(1,[1,-6,2,7,-1,-7,-1,1,3]),(1,[1,-6,2,8,-1,-7,-1,1,3])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_310 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history310) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,8,9,10,11,13,14] 5 ![(1,[]),(1,[0,-1,0,1,0,-1]),(1,[0,-2,1,2,-1,-2,0,0,1]),(1,[0,-3,1,3,-1,-3,0,1,1]),(1,[0,-4,1,4,-1,-4,0,1,2]),(1,[0,-5,2,5,-1,-5,0,1,2]),(1,[0,-5,2,5,-1,-5,0,1,2]),(1,[0,-5,2,6,-1,-6,0,1,2]),(1,[0,-5,2,7,-1,-6,-1,1,2]),(1,[1,-7,3,8,-1,-8,-1,1,3]),(1,[1,-7,3,9,-1,-8,-1,1,3])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_311 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history311) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,8,9,10,11,14,15] 5 ![(1,[]),(1,[0,-1,0,1,0,-1]),(1,[0,-2,1,2,-1,-2,0,0,1]),(1,[0,-3,1,3,-1,-3,0,1,1]),(1,[0,-4,1,4,-1,-4,0,1,2]),(1,[0,-5,2,5,-1,-5,0,1,2]),(1,[0,-5,2,5,-1,-5,0,1,2]),(1,[0,-5,2,6,-1,-6,0,1,2]),(1,[0,-5,2,7,-1,-6,-1,1,2]),(1,[1,-7,3,8,-1,-8,-1,1,3]),(1,[1,-7,3,9,-1,-8,-1,1,3])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_312 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history312) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,8,9,10,11,15,16] 6 ![(1,[]),(1,[0,-1,0,-1,0,1]),(1,[0,-2,1,-1,-1,1,0,0,1]),(1,[0,-3,1,-2,-1,2,0,1,1]),(1,[0,-4,1,-3,-1,3,0,1,2]),(1,[0,-5,2,-3,-1,3,0,1,2]),(1,[0,-5,2,-4,-1,4,0,1,2]),(1,[0,-5,2,-4,-1,4,0,1,2]),(1,[0,-5,2,-4,-1,5,-1,1,2]),(1,[1,-7,3,-6,-1,6,-1,1,3]),(1,[1,-7,3,-6,-1,7,-1,1,3])]
@@ -6535,13 +6230,12 @@ private def choices308 : List Choice :=
     ((3,7,8,10),(0,[])),
     ((3,7,9,10),(-1,[0,1,0,0,-1,0,0,1])),
     ((3,8,9,10),(-2,[1,2,1,0,-1,-2,0,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_308 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history308) : False := by
-  rcases split_right H hh 3 choices308 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 3 choices308 with he | he | he | he | he | he | doneFalse
   · exact case_309 a H (add_fact he hh)
-  · exact case_309 a H (carry_new hh he [(1,[1,-1,1,0,0,-1,1])] (by decide +kernel))
+  · exact case_309 a H (carry_new hh he [(1,[1,-1,1,0,0,-1,1])])
   · exact case_310 a H (add_fact he hh)
-  · exact case_310 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_310 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])])
   · exact case_311 a H (add_fact he hh)
   · exact case_312 a H (add_fact he hh)
   · exact doneFalse
@@ -6567,9 +6261,8 @@ private def choices313 : List Choice :=
     ((3,4,7,8),(-1,[0,-1,-1,1,0,1])),
     ((3,5,7,8),(-1,[0,-1,-1,0,0,1,0,1])),
     ((4,5,7,8),(1,[1,-1,0,0,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_313 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history313) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(3,8),(4,6),(4,7),(4,8),(5,7),(5,8),(6,8),(7,8),(7,9),(7,10),(8,10)] choices313 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(3,8),(4,6),(4,7),(4,8),(5,7),(5,8),(6,8),(7,8),(7,9),(7,10),(8,10)] choices313
 
 private def choices307 : List Choice :=
   [
@@ -6588,15 +6281,13 @@ private def choices307 : List Choice :=
     ((0,4,5,7),(-1,[-2,-1,2,1,0,0,-1])),
     ((0,4,6,7),(-1,[-1,-1,1,1,0,1])),
     ((0,5,6,7),(-1,[-1,-1,-1,1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_307 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history307) : False := by
-  rcases split_left H hh 7 choices307 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_left H hh 7 choices307 with he | he | he | doneFalse
   · exact case_308 a H (add_fact he hh)
-  · exact case_308 a H (carry_new hh he [(1,[1,0,0,-1,0,0,0,1])] (by decide +kernel))
+  · exact case_308 a H (carry_new hh he [(1,[1,0,0,-1,0,0,0,1])])
   · exact case_313 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_316 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history316) : False := by
   exact finish_shape H _ hh
     ![0,1,5,6,7,11,12,13,14,15,16] 0 ![(1,[]),(1,[]),(1,[1,-1,3,3,-1,-1,-1,0,1]),(1,[1,-1,3,3,-1,-1,-1,1,1]),(1,[1,-1,3,3,-1,-1,-1,1,2]),(1,[2,-2,6,6,-1,-2,-2,1,2]),(1,[2,-2,7,6,-1,-2,-2,1,2]),(1,[2,-2,8,7,-1,-3,-2,1,2]),(1,[2,-2,9,8,-1,-3,-3,1,2]),(1,[3,-2,9,8,-1,-3,-3,1,2]),(1,[3,-2,10,9,-1,-3,-3,1,2])]
@@ -6632,13 +6323,11 @@ private def choices315 : List Choice :=
     ((0,6,7,9),(-1,[-1,3,2,0,-1,0,1,1])),
     ((0,6,8,9),(-1,[-1,4,3,0,-1,-1,1,1])),
     ((0,7,8,9),(-1,[-1,5,4,0,-2,-1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_315 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history315) : False := by
-  rcases split_left H hh 9 choices315 (by decide +kernel) with he | doneFalse
+  rcases split_left H hh 9 choices315 with he | doneFalse
   · exact case_316 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_318 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history318) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,9,10,11,12,13,14] 0 ![(1,[]),(1,[]),(1,[-1,0,3,2,0,-1,-1]),(1,[-1,0,3,2,0,-1,-1,1]),(1,[-1,0,3,2,0,-1,-1,1,1]),(1,[-2,0,6,4,1,-2,-2,1]),(1,[-2,0,7,4,1,-2,-2,1]),(1,[-2,0,8,5,1,-3,-2,1]),(1,[-2,0,9,6,1,-3,-3,1]),(1,[-3,1,10,6,2,-4,-3,1,-1]),(1,[-3,1,11,7,2,-4,-3,1,-1])]
@@ -6665,20 +6354,17 @@ private def choices317 : List Choice :=
     ((4,5,8,10),(-1,[-1])),
     ((4,6,8,10),(-1,[-1,0,1,0,0,-1])),
     ((5,6,8,10),(1,[0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_317 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history317) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,7),(1,8),(2,5),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices317 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,7),(1,8),(2,5),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices317 with he | he | doneFalse
   · exact case_318 a H (add_fact he hh)
-  · exact case_318 a H (carry_new hh he [(1,[-1,1,1,0,1,-1,0,0,-2])] (by decide +kernel))
+  · exact case_318 a H (carry_new hh he [(1,[-1,1,1,0,1,-1,0,0,-2])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_320 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history320) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,7,8,9,10,11,12] 0 ![(1,[]),(1,[]),(1,[-1,0,2,1,0,-1]),(1,[-1,0,2,1,0,-1,0,1]),(1,[-1,0,2,1,0,-1,0,1,1]),(1,[-2,0,4,2,1,-2,0,1]),(1,[-2,0,5,2,1,-2,0,1]),(1,[-2,0,6,3,1,-3,0,1]),(1,[-2,0,7,4,1,-3,-1,1]),(1,[-3,1,8,4,2,-4,-1,1,-1]),(1,[-3,1,9,5,2,-4,-1,1,-1])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_321 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history321) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,9,10,11,12,14,15] 0 ![(1,[]),(1,[]),(1,[-1,0,3,2,0,-1,-1]),(1,[-1,0,3,2,0,-1,-1,1]),(1,[-1,0,3,2,0,-1,-1,1,1]),(1,[-2,0,6,4,1,-2,-2,1]),(1,[-2,0,7,4,1,-2,-2,1]),(1,[-2,0,8,5,1,-3,-2,1]),(1,[-2,0,9,6,1,-3,-3,1]),(1,[-3,1,11,7,2,-4,-4,1,-1]),(1,[-3,1,12,8,2,-4,-4,1,-1])]
@@ -6702,17 +6388,15 @@ private def choices319 : List Choice :=
     ((4,6,8,10),(-1,[-1])),
     ((5,6,8,9),(0,[])),
     ((5,6,8,10),(1,[0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_319 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history319) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,6),(1,7),(1,8),(2,5),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices319 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,6),(1,7),(1,8),(2,5),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices319 with he | he | he | he | he | doneFalse
   · exact case_320 a H (add_fact he hh)
   · exact case_321 a H (add_fact he hh)
-  · exact case_320 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])] (by decide +kernel))
-  · exact case_320 a H (carry_new hh he [(1,[-1,1,1,0,1,-1,0,0,-2])] (by decide +kernel))
-  · exact case_320 a H (carry_new hh he [(1,[-1,1,0,0,1,-1,0,0,-1])] (by decide +kernel))
+  · exact case_320 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])])
+  · exact case_320 a H (carry_new hh he [(1,[-1,1,1,0,1,-1,0,0,-2])])
+  · exact case_320 a H (carry_new hh he [(1,[-1,1,0,0,1,-1,0,0,-1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_323 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history323) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,7,8,9,10,12,13] 0 ![(1,[]),(1,[]),(1,[-1,0,2,1,0,-1]),(1,[-1,0,2,1,0,-1,0,1]),(1,[-1,0,2,1,0,-1,0,1,1]),(1,[-2,0,4,2,1,-2,0,1]),(1,[-2,0,5,2,1,-2,0,1]),(1,[-2,0,6,3,1,-3,0,1]),(1,[-2,0,7,4,1,-3,-1,1]),(1,[-3,1,9,4,2,-4,-1,1,-1]),(1,[-3,1,10,5,2,-4,-1,1,-1])]
@@ -6735,22 +6419,20 @@ private def choices322 : List Choice :=
     ((5,7,8,9),(0,[])),
     ((5,7,8,10),(0,[])),
     ((6,7,8,10),(1,[0,0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_322 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history322) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,8),(7,10),(8,10),(9,10)] choices322 (by decide +kernel) with he | he | he | he | he | he | he | he | he | he | doneFalse
-  · exact case_175 a H (carry_new hh he [(1,[1,1,0,-1]),(1,[-1,0,1,0,1,0,0,0,-1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[-1,1,1,-1,1,0,0,0,-1]),(1,[-1,0,1,0,1,0,0,0,-1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,8),(7,10),(8,10),(9,10)] choices322 with he | he | he | he | he | he | he | he | he | he | doneFalse
+  · exact case_175 a H (carry_new hh he [(1,[1,1,0,-1]),(1,[-1,0,1,0,1,0,0,0,-1])])
+  · exact case_175 a H (carry_new hh he [(1,[-1,1,1,-1,1,0,0,0,-1]),(1,[-1,0,1,0,1,0,0,0,-1])])
   · exact case_323 a H (add_fact he hh)
-  · exact case_175 a H (carry_new hh he [(1,[-1,1,1,0,1,-1,0,0,-1]),(1,[1,0,0,-1,0,1]),(1,[-1,0,1,1,1,-1,0,0,-1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,1]),(1,[-1,1,1,-1,1,0,0,-1,-1]),(1,[1,-1,0,1,0,0,0,1])] (by decide +kernel))
-  · exact case_323 a H (carry_new hh he [(1,[-1,1,2,0,1,-1,0,-1,-2])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,0,1]),(1,[-1,1,1,-1,1,0,0,0,-2]),(1,[1,-1,0,1,0,0,0,0,1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[-1,1,1]),(1,[1,0,0,-1,1,0,0,0,-1]),(1,[-1,0,1,1])] (by decide +kernel))
-  · exact case_323 a H (carry_new hh he [(1,[-1,1,0,-1,1,0,0,0,-1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[1,0,1,0,0,-1]),(1,[-1,1,0,-1,1,1,0,0,-1]),(1,[1,-1,1,1,0,-1])] (by decide +kernel))
+  · exact case_175 a H (carry_new hh he [(1,[-1,1,1,0,1,-1,0,0,-1]),(1,[1,0,0,-1,0,1]),(1,[-1,0,1,1,1,-1,0,0,-1])])
+  · exact case_175 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,1]),(1,[-1,1,1,-1,1,0,0,-1,-1]),(1,[1,-1,0,1,0,0,0,1])])
+  · exact case_323 a H (carry_new hh he [(1,[-1,1,2,0,1,-1,0,-1,-2])])
+  · exact case_175 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,0,1]),(1,[-1,1,1,-1,1,0,0,0,-2]),(1,[1,-1,0,1,0,0,0,0,1])])
+  · exact case_175 a H (carry_new hh he [(1,[-1,1,1]),(1,[1,0,0,-1,1,0,0,0,-1]),(1,[-1,0,1,1])])
+  · exact case_323 a H (carry_new hh he [(1,[-1,1,0,-1,1,0,0,0,-1])])
+  · exact case_175 a H (carry_new hh he [(1,[1,0,1,0,0,-1]),(1,[-1,1,0,-1,1,1,0,0,-1]),(1,[1,-1,1,1,0,-1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_325 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history325) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,7,8,9,10,13,14] 0 ![(1,[]),(1,[]),(1,[-1,0,2,1,0,-1]),(1,[-1,0,2,1,0,-1,0,1]),(1,[-1,0,2,1,0,-1,0,1,1]),(1,[-2,0,4,2,1,-2,0,1]),(1,[-2,0,5,2,1,-2,0,1]),(1,[-2,0,6,3,1,-3,0,1]),(1,[-2,0,7,4,1,-3,-1,1]),(1,[-3,1,10,5,2,-5,-1,1,-1]),(1,[-3,1,11,6,2,-5,-1,1,-1])]
@@ -6775,17 +6457,16 @@ private def choices324 : List Choice :=
     ((4,5,6,9),(1,[1,0,2,0,-2,-1])),
     ((4,5,6,10),(1,[1,0,3,0,-2,-1])),
     ((4,5,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_324 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history324) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,6),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices324 (by decide +kernel) with he | he | he | he | he | he | he | he | doneFalse
-  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[-1,0,1,0,1,0,0,0,-1])] (by decide +kernel))
-  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[-1,0,1,0,1,0,0,0,-1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,6),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices324 with he | he | he | he | he | he | he | he | doneFalse
+  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[-1,0,1,0,1,0,0,0,-1])])
+  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[-1,0,1,0,1,0,0,0,-1])])
   · exact case_325 a H (add_fact he hh)
-  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[1,0,0,-1,0,1]),(1,[-1,0,1,1,1,-1,0,0,-1])] (by decide +kernel))
-  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[-1,1,2,0,1,-1,0,-1,-2]),(1,[1,-1,-1,0,0,1,0,1,1])] (by decide +kernel))
-  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[1,0,-1,-2,1,1,1]),(1,[-1,0,2,2,0,-1,-1,0,-1])] (by decide +kernel))
-  · exact case_325 a H (carry_new hh he [(1,[1,0,0,-1,1,0,1,0,-1])] (by decide +kernel))
-  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[1,0,0,-1,1,0,0,0,-1]),(1,[-1,0,1,1])] (by decide +kernel))
+  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[1,0,0,-1,0,1]),(1,[-1,0,1,1,1,-1,0,0,-1])])
+  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[-1,1,2,0,1,-1,0,-1,-2]),(1,[1,-1,-1,0,0,1,0,1,1])])
+  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[1,0,-1,-2,1,1,1]),(1,[-1,0,2,2,0,-1,-1,0,-1])])
+  · exact case_325 a H (carry_new hh he [(1,[1,0,0,-1,1,0,1,0,-1])])
+  · exact case_176 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[1,0,0,-1,1,0,0,0,-1]),(1,[-1,0,1,1])])
   · exact doneFalse
 
 private def choices314 : List Choice :=
@@ -6800,14 +6481,13 @@ private def choices314 : List Choice :=
     ((4,7,8,10),(0,[])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,1,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_314 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history314) : False := by
-  rcases split_right H hh 4 choices314 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices314 with he | he | he | he | he | he | he | doneFalse
   · exact case_315 a H (add_fact he hh)
   · exact case_317 a H (add_fact he hh)
   · exact case_319 a H (add_fact he hh)
-  · exact case_174 a H (carry_new hh he [(1,[1,0,-1,1,0,0,0,-1]),(1,[-1,1,1])] (by decide +kernel))
-  · exact case_319 a H (carry_new hh he [(1,[1,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_174 a H (carry_new hh he [(1,[1,0,-1,1,0,0,0,-1]),(1,[-1,1,1])])
+  · exact case_319 a H (carry_new hh he [(1,[1,0,-1,0,0,1])])
   · exact case_322 a H (add_fact he hh)
   · exact case_324 a H (add_fact he hh)
   · exact doneFalse
@@ -6830,11 +6510,10 @@ private def choices327 : List Choice :=
     ((5,7,8,9),(-1,[-1,1,1,-1])),
     ((5,7,8,10),(-1,[-1,1,1,-1,-1])),
     ((6,7,8,10),(1,[0,0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_327 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history327) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,5),(3,4),(3,5),(3,6),(3,7),(3,8),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,8),(7,10),(8,10),(9,10)] choices327 (by decide +kernel) with he | he | doneFalse
-  · exact case_229 a H (carry_new hh he [(1,[0,0,1,1,-1])] (by decide +kernel))
-  · exact case_229 a H (carry_new hh he [(1,[0,0,1,1,-1]),(1,[1,0,0,0,0,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,5),(3,4),(3,5),(3,6),(3,7),(3,8),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,8),(7,10),(8,10),(9,10)] choices327 with he | he | doneFalse
+  · exact case_229 a H (carry_new hh he [(1,[0,0,1,1,-1])])
+  · exact case_229 a H (carry_new hh he [(1,[0,0,1,1,-1]),(1,[1,0,0,0,0,0,0,1])])
   · exact doneFalse
 
 private def choices328 : List Choice :=
@@ -6856,10 +6535,9 @@ private def choices328 : List Choice :=
     ((4,5,8,9),(1,[1,0,0,0,-1])),
     ((4,5,8,10),(1,[1,0,1,0,-1])),
     ((4,5,9,10),(1,[0,1,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_328 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history328) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(3,4),(3,5),(3,6),(3,7),(3,8),(3,9),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices328 (by decide +kernel) with he | doneFalse
-  · exact case_231 a H (carry_new hh he [(1,[0,0,1,1,-1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(3,4),(3,5),(3,6),(3,7),(3,8),(3,9),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices328 with he | doneFalse
+  · exact case_231 a H (carry_new hh he [(1,[0,0,1,1,-1])])
   · exact doneFalse
 
 private def choices326 : List Choice :=
@@ -6874,9 +6552,8 @@ private def choices326 : List Choice :=
     ((4,7,8,10),(0,[])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,1,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_326 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history326) : False := by
-  rcases split_right H hh 4 choices326 (by decide +kernel) with he | he | doneFalse
+  rcases split_right H hh 4 choices326 with he | he | doneFalse
   · exact case_327 a H (add_fact he hh)
   · exact case_328 a H (add_fact he hh)
   · exact doneFalse
@@ -6893,11 +6570,10 @@ private def choices330 : List Choice :=
     ((4,7,8,10),(0,[])),
     ((4,7,9,10),(-1,[1,1,0,-1,-1,0,1,1])),
     ((4,8,9,10),(-1,[1,2,1,-2,-1,-1,2,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_330 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history330) : False := by
-  rcases split_right H hh 4 choices330 (by decide +kernel) with he | he | doneFalse
-  · exact case_229 a H (carry_new hh he [(1,[0,-1,1,1,-1,0,0,1]),(1,[0,-1,1,0,0,0,0,1])] (by decide +kernel))
-  · exact case_231 a H (carry_new hh he [(1,[0,-1,1,1,-1,0,0,1]),(1,[0,-1,1,0,0,0,0,1])] (by decide +kernel))
+  rcases split_right H hh 4 choices330 with he | he | doneFalse
+  · exact case_229 a H (carry_new hh he [(1,[0,-1,1,1,-1,0,0,1]),(1,[0,-1,1,0,0,0,0,1])])
+  · exact case_231 a H (carry_new hh he [(1,[0,-1,1,1,-1,0,0,1]),(1,[0,-1,1,0,0,0,0,1])])
   · exact doneFalse
 
 private def choices331 : List Choice :=
@@ -6915,11 +6591,10 @@ private def choices331 : List Choice :=
     ((5,6,8,9),(-1,[-1,1,0,-1])),
     ((5,7,8,9),(-1,[-1,2,1,-2,-1,0,2,1])),
     ((6,7,8,9),(-1,[-1,1,1,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_331 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history331) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,5),(1,6),(1,7),(2,7),(2,8),(3,7),(3,8),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)] choices331 (by decide +kernel) with he | he | doneFalse
-  · exact case_229 a H (carry_new hh he [(1,[-1,0,1,1,-1,0,0,1]),(1,[-1,1,0,1,0,0,0,0,1]),(1,[-1,0,1,0,0,0,0,1])] (by decide +kernel))
-  · exact case_229 a H (carry_new hh he [(1,[1,-1,1,1,-1,0,0,1,-1]),(1,[1,0,0,1]),(1,[1,-1,1,0,0,0,0,1,-1]),(1,[-1,1,0,0,0,0,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,5),(1,6),(1,7),(2,7),(2,8),(3,7),(3,8),(4,8),(4,9),(5,8),(5,9),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)] choices331 with he | he | doneFalse
+  · exact case_229 a H (carry_new hh he [(1,[-1,0,1,1,-1,0,0,1]),(1,[-1,1,0,1,0,0,0,0,1]),(1,[-1,0,1,0,0,0,0,1])])
+  · exact case_229 a H (carry_new hh he [(1,[1,-1,1,1,-1,0,0,1,-1]),(1,[1,0,0,1]),(1,[1,-1,1,0,0,0,0,1,-1]),(1,[-1,1,0,0,0,0,0,0,1])])
   · exact doneFalse
 
 private def choices329 : List Choice :=
@@ -6940,11 +6615,10 @@ private def choices329 : List Choice :=
     ((3,4,8,9),(0,[])),
     ((3,4,8,10),(1,[1,1,-1])),
     ((3,4,9,10),(1,[1,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_329 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history329) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,4),(1,5),(1,6),(1,7),(1,8),(2,8),(3,7),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices329 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,4),(1,5),(1,6),(1,7),(1,8),(2,8),(3,7),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices329 with he | he | he | doneFalse
   · exact case_330 a H (add_fact he hh)
-  · exact case_330 a H (carry_new hh he [(1,[-1,1,1,0,0,-1])] (by decide +kernel))
+  · exact case_330 a H (carry_new hh he [(1,[-1,1,1,0,0,-1])])
   · exact case_331 a H (add_fact he hh)
   · exact doneFalse
 
@@ -6969,9 +6643,8 @@ private def choices332 : List Choice :=
     ((3,5,8,10),(1,[1,1,-1])),
     ((3,5,9,10),(1,[1,1,-1])),
     ((4,5,7,8),(1,[1,1,-1,0,-1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_332 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history332) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,6),(1,4),(1,5),(1,6),(1,7),(2,6),(2,7),(3,4),(3,6),(3,7),(3,8),(3,10),(4,7),(4,8),(5,7),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices332 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,6),(1,4),(1,5),(1,6),(1,7),(2,6),(2,7),(3,4),(3,6),(3,7),(3,8),(3,10),(4,7),(4,8),(5,7),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices332
 
 private def choices333 : List Choice :=
   [
@@ -7016,9 +6689,8 @@ private def choices333 : List Choice :=
     ((2,3,7,10),(1,[2,2,0,0,-1,1,2])),
     ((2,4,7,10),(1,[2,2,0,0,-1,1,1])),
     ((3,4,7,10),(1,[2,2,0,0,-1,2,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_333 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history333) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,6),(0,7),(1,4),(1,5),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,10),(3,4),(3,5),(3,6),(3,7),(3,10),(4,7),(5,10),(6,10),(7,10),(8,10),(9,10)] choices333 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,6),(0,7),(1,4),(1,5),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,10),(3,4),(3,5),(3,6),(3,7),(3,10),(4,7),(5,10),(6,10),(7,10),(8,10),(9,10)] choices333
 
 private def choices306 : List Choice :=
   [
@@ -7032,12 +6704,11 @@ private def choices306 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_306 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history306) : False := by
-  rcases split_left H hh 6 choices306 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices306 with he | he | he | he | he | he | he | doneFalse
   · exact case_307 a H (add_fact he hh)
   · exact case_314 a H (add_fact he hh)
-  · exact case_314 a H (carry_new hh he [(1,[1,0,-1,0,0,0,1])] (by decide +kernel))
+  · exact case_314 a H (carry_new hh he [(1,[1,0,-1,0,0,0,1])])
   · exact case_326 a H (add_fact he hh)
   · exact case_329 a H (add_fact he hh)
   · exact case_332 a H (add_fact he hh)
@@ -7061,11 +6732,9 @@ private def choices337 : List Choice :=
     ((0,4,5,7),(-4,[-2,-3,-1,2,-1,2,-2,4,5])),
     ((0,4,6,7),(-4,[-2,-1,1,2,-3,2,-2,4,7])),
     ((0,5,6,7),(-4,[-2,-3,3,2,-1,2,-2,4,5]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_337 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history337) : False := by
-  exact split_left H hh 7 choices337 (by decide +kernel)
+  exact split_left H hh 7 choices337
 
-set_option maxHeartbeats 4000000 in
 private theorem case_338 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history338) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,8,9,11,13,14,16] 1 ![(1,[]),(1,[0,1,-1,0,1,0,0,0,-1]),(1,[0,1,-1,0,1,0,0,0,-1]),(1,[0,2,-2,0,2,0,0,1,-2]),(1,[0,3,-3,0,3,0,0,1,-2]),(1,[0,3,-3,0,4,0,0,1,-3]),(1,[0,4,-3,0,4,0,0,1,-3]),(1,[1,5,-3,0,5,-1,0,1,-4]),(1,[2,6,-3,0,6,-1,-1,1,-5]),(1,[2,7,-3,1,6,-2,-1,1,-5]),(1,[3,8,-3,1,7,-2,-1,1,-6])]
@@ -7083,12 +6752,11 @@ private def choices336 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,1,0,0,-1])),
     ((4,8,9,10),(-1,[0,1,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_336 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history336) : False := by
-  rcases split_right H hh 4 choices336 (by decide +kernel) with he | he | he | he | doneFalse
-  · exact case_309 a H (carry_new hh he [(1,[1,0,1,1,0,-1,0,0,-1]),(1,[1,0,1,0,0,-1]),(1,[1,-1,0,0,1,0,0,0,-1])] (by decide +kernel))
+  rcases split_right H hh 4 choices336 with he | he | he | he | doneFalse
+  · exact case_309 a H (carry_new hh he [(1,[1,0,1,1,0,-1,0,0,-1]),(1,[1,0,1,0,0,-1]),(1,[1,-1,0,0,1,0,0,0,-1])])
   · exact case_337 a H (add_fact he hh)
-  · exact case_309 a H (carry_new hh he [(1,[1,0,1,0,0,0,0,0,-1]),(1,[1,0,1,-1]),(1,[1,-1,0,-1,1,1,0,0,-1])] (by decide +kernel))
+  · exact case_309 a H (carry_new hh he [(1,[1,0,1,0,0,0,0,0,-1]),(1,[1,0,1,-1]),(1,[1,-1,0,-1,1,1,0,0,-1])])
   · exact case_338 a H (add_fact he hh)
   · exact doneFalse
 
@@ -7116,13 +6784,12 @@ private def choices339 : List Choice :=
     ((3,4,8,9),(-1,[0,-1,-1,1,1])),
     ((3,5,8,9),(-1,[0,-1,-1,0,1,0,0,1])),
     ((4,5,8,9),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_339 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history339) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,6),(1,7),(1,8),(1,9),(2,8),(2,9),(3,8),(3,9),(4,6),(4,8),(4,9),(5,8),(5,9),(6,9),(6,10),(7,10),(8,10),(9,10)] choices339 (by decide +kernel) with he | he | he | he | doneFalse
-  · exact case_309 a H (carry_new hh he [(1,[0,1,1,1,0,0,0,0,-1]),(1,[0,1,1]),(1,[1,-1,-1,0,0,0,1])] (by decide +kernel))
-  · exact case_309 a H (carry_new hh he [(1,[0,1,1,1,0,0,0,0,-1]),(1,[0,1,1]),(1,[-1,1,0,1,1,0,0,0,-1])] (by decide +kernel))
-  · exact case_309 a H (carry_new hh he [(1,[0,1,1,1,0,0,0,0,-1]),(1,[0,1,1]),(1,[1,-1,-1,0,0,0,1,0,1])] (by decide +kernel))
-  · exact case_309 a H (carry_new hh he [(1,[0,1,1,1,0,0,0,0,-1]),(1,[0,1,1]),(1,[-1,1,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,6),(1,7),(1,8),(1,9),(2,8),(2,9),(3,8),(3,9),(4,6),(4,8),(4,9),(5,8),(5,9),(6,9),(6,10),(7,10),(8,10),(9,10)] choices339 with he | he | he | he | doneFalse
+  · exact case_309 a H (carry_new hh he [(1,[0,1,1,1,0,0,0,0,-1]),(1,[0,1,1]),(1,[1,-1,-1,0,0,0,1])])
+  · exact case_309 a H (carry_new hh he [(1,[0,1,1,1,0,0,0,0,-1]),(1,[0,1,1]),(1,[-1,1,0,1,1,0,0,0,-1])])
+  · exact case_309 a H (carry_new hh he [(1,[0,1,1,1,0,0,0,0,-1]),(1,[0,1,1]),(1,[1,-1,-1,0,0,0,1,0,1])])
+  · exact case_309 a H (carry_new hh he [(1,[0,1,1,1,0,0,0,0,-1]),(1,[0,1,1]),(1,[-1,1,0,1])])
   · exact doneFalse
 
 private def choices341 : List Choice :=
@@ -7137,9 +6804,8 @@ private def choices341 : List Choice :=
     ((4,7,8,10),(-1,[0,0,0,-1])),
     ((4,7,9,10),(-1,[0,0,1,0,0,-1])),
     ((4,8,9,10),(-3,[1,2,4,0,-1,-2,-1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_341 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history341) : False := by
-  exact split_right H hh 4 choices341 (by decide +kernel)
+  exact split_right H hh 4 choices341
 
 private def choices340 : List Choice :=
   [
@@ -7158,11 +6824,10 @@ private def choices340 : List Choice :=
     ((0,4,5,7),(-1,[-1,-2,0,2,1,-1,0,-1])),
     ((0,4,6,7),(-1,[-1,-1,0,1,1,-1,1])),
     ((0,5,6,7),(-1,[-1,-1,0,-1,1,-1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_340 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history340) : False := by
-  rcases split_left H hh 7 choices340 (by decide +kernel) with he | he | he | doneFalse
-  · exact case_309 a H (carry_new hh he [(1,[1,0,0,1,0,0,0,0,-1]),(1,[0,1,0,0,0,0,1])] (by decide +kernel))
-  · exact case_309 a H (carry_new hh he [(1,[1,0,0,1,-1]),(1,[1,0,0,0,-1,0,0,0,1]),(1,[0,1,0,0,0,0,1])] (by decide +kernel))
+  rcases split_left H hh 7 choices340 with he | he | he | doneFalse
+  · exact case_309 a H (carry_new hh he [(1,[1,0,0,1,0,0,0,0,-1]),(1,[0,1,0,0,0,0,1])])
+  · exact case_309 a H (carry_new hh he [(1,[1,0,0,1,-1]),(1,[1,0,0,0,-1,0,0,0,1]),(1,[0,1,0,0,0,0,1])])
   · exact case_341 a H (add_fact he hh)
   · exact doneFalse
 
@@ -7180,13 +6845,12 @@ private def choices335 : List Choice :=
     ((5,6,7,9),(1,[0,1,0,0,-1])),
     ((5,6,7,10),(1,[0,1,0,1,-1])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_335 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history335) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,5),(2,6),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(5,8),(5,9),(5,10),(6,7),(6,9),(6,10),(7,10),(8,10),(9,10)] choices335 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,5),(2,6),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(5,8),(5,9),(5,10),(6,7),(6,9),(6,10),(7,10),(8,10),(9,10)] choices335 with he | he | he | he | doneFalse
   · exact case_336 a H (add_fact he hh)
   · exact case_339 a H (add_fact he hh)
   · exact case_340 a H (add_fact he hh)
-  · exact case_340 a H (carry_new hh he [(1,[1,0,0,0,0,-1])] (by decide +kernel))
+  · exact case_340 a H (carry_new hh he [(1,[1,0,0,0,0,-1])])
   · exact doneFalse
 
 private def choices343 : List Choice :=
@@ -7206,10 +6870,9 @@ private def choices343 : List Choice :=
     ((3,7,8,10),(-1,[0,0,-1])),
     ((3,7,9,10),(-1,[0,1,0,1,-1])),
     ((3,8,9,10),(-1,[-1,-1,-2,0,0,2,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_343 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history343) : False := by
-  rcases split_right H hh 3 choices343 (by decide +kernel) with he | doneFalse
-  · exact case_316 a H (carry_new hh he [(1,[0,0,1,1,0,-1]),(1,[1,0,-1,0,0,0,0,0,1])] (by decide +kernel))
+  rcases split_right H hh 3 choices343 with he | doneFalse
+  · exact case_316 a H (carry_new hh he [(1,[0,0,1,1,0,-1]),(1,[1,0,-1,0,0,0,0,0,1])])
   · exact doneFalse
 
 private def choices344 : List Choice :=
@@ -7229,11 +6892,10 @@ private def choices344 : List Choice :=
     ((0,4,5,7),(-1,[-1,0,1,-1,0,0,1,2])),
     ((0,4,6,7),(-1,[-1,1,1,-1,0,0,1,2])),
     ((0,5,6,7),(-2,[-1,1,1,1,1,-1,2,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_344 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history344) : False := by
-  rcases split_left H hh 7 choices344 (by decide +kernel) with he | he | doneFalse
-  · exact case_318 a H (carry_new hh he [(1,[0,1,0,-1,1,0,0,0,-1]),(1,[1,0,-1,0,0,1])] (by decide +kernel))
-  · exact case_318 a H (carry_new hh he [(1,[0,1,0,-1,1,0,0,0,-1]),(1,[1,0,-2,0,-1,1,0,1,1])] (by decide +kernel))
+  rcases split_left H hh 7 choices344 with he | he | doneFalse
+  · exact case_318 a H (carry_new hh he [(1,[0,1,0,-1,1,0,0,0,-1]),(1,[1,0,-1,0,0,1])])
+  · exact case_318 a H (carry_new hh he [(1,[0,1,0,-1,1,0,0,0,-1]),(1,[1,0,-2,0,-1,1,0,1,1])])
   · exact doneFalse
 
 private def choices345 : List Choice :=
@@ -7253,20 +6915,17 @@ private def choices345 : List Choice :=
     ((0,4,5,7),(-1,[-1,0,1,-1,0,0,1,2])),
     ((0,4,6,7),(-1,[-1,1,1,-1,0,0,1,2])),
     ((0,5,6,7),(-1,[-1,1,1,0,0,0,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_345 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history345) : False := by
-  rcases split_left H hh 7 choices345 (by decide +kernel) with he | he | doneFalse
-  · exact case_320 a H (carry_new hh he [(1,[0,1,0,-1,1,0,0,0,-1]),(1,[1,0,-1,0,0,1])] (by decide +kernel))
-  · exact case_320 a H (carry_new hh he [(1,[0,1,0,-1,1,0,0,0,-1]),(1,[1,0,-2,0,-1,1,0,1,1])] (by decide +kernel))
+  rcases split_left H hh 7 choices345 with he | he | doneFalse
+  · exact case_320 a H (carry_new hh he [(1,[0,1,0,-1,1,0,0,0,-1]),(1,[1,0,-1,0,0,1])])
+  · exact case_320 a H (carry_new hh he [(1,[0,1,0,-1,1,0,0,0,-1]),(1,[1,0,-2,0,-1,1,0,1,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_347 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history347) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,8,10,11,12,14,15] 6 ![(1,[]),(1,[-1,0,0,0,0,1,-1]),(1,[-1,-1,0,0,-1,2,-1,0,1]),(1,[-2,-1,0,0,-1,3,-2,1,1]),(1,[-3,-1,0,0,-1,4,-3,1,2]),(1,[-3,-2,0,0,-1,5,-3,1,2]),(1,[-4,-2,1,0,-1,6,-4,1,2]),(1,[-4,-2,1,0,-1,6,-4,1,2]),(1,[-4,-2,1,0,-1,7,-5,1,2]),(1,[-5,-2,2,1,-1,7,-6,1,2]),(1,[-5,-2,2,1,-1,8,-6,1,2])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_348 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history348) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,7,8,10,12,13,15] 0 ![(1,[]),(1,[]),(1,[1,-2,0,0,-2,1,1,1,2]),(1,[1,-2,0,0,-2,1,1,2,2]),(1,[1,-2,0,0,-2,1,1,2,3]),(1,[2,-4,0,0,-3,2,2,3,4]),(1,[2,-4,1,0,-3,2,2,3,4]),(1,[3,-5,1,0,-4,2,3,4,5]),(1,[4,-6,1,0,-5,3,3,5,6]),(1,[4,-6,2,1,-5,2,3,5,6]),(1,[5,-7,2,1,-6,3,4,6,7])]
@@ -7295,9 +6954,8 @@ private def choices349 : List Choice :=
     ((2,7,8,10),(-1,[1,-2,0,-1,-1,1,1,2,3])),
     ((2,7,9,10),(-1,[-1,0,1,0,1,0,-1,0,-1])),
     ((2,8,9,10),(-1,[-1,0,1,0,1,1,-2,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_349 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history349) : False := by
-  exact split_right H hh 2 choices349 (by decide +kernel)
+  exact split_right H hh 2 choices349
 
 private def choices346 : List Choice :=
   [
@@ -7322,16 +6980,15 @@ private def choices346 : List Choice :=
     ((0,5,6,8),(-1,[-2,0,0,-1,1,1,1,2])),
     ((0,5,7,8),(-1,[-1,0,0,0,0,1,1,1])),
     ((0,6,7,8),(-1,[-1,1,0,0,0,1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_346 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history346) : False := by
-  rcases split_left H hh 8 choices346 (by decide +kernel) with he | he | he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 8 choices346 with he | he | he | he | he | he | he | he | doneFalse
   · exact case_347 a H (add_fact he hh)
-  · exact case_175 a H (carry_new hh he [(1,[0,0,1,1,0,-1]),(1,[-1,1,1,0,1,0,-1,0,-1]),(1,[1,0,-1,0,0,0,1]),(1,[1,-1,0,0,0,0,1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[0,0,1,1,0,-1]),(1,[-1,2,1,0,2,-1,-1,0,-2]),(1,[1,-1,-1,0,-1,1,1,0,1]),(1,[1,-2,0,0,-1,1,1,0,1])] (by decide +kernel))
-  · exact case_347 a H (carry_new hh he [(1,[1,0,-1,0,-1,0,0,1,1])] (by decide +kernel))
-  · exact case_175 a H (carry_new hh he [(1,[0,0,1,1,0,-1]),(1,[-1,2,2,0,2,-1,-1,-1,-2]),(1,[1,-1,-2,0,-1,1,1,1,1]),(1,[1,-2,-1,0,-1,1,1,1,1])] (by decide +kernel))
+  · exact case_175 a H (carry_new hh he [(1,[0,0,1,1,0,-1]),(1,[-1,1,1,0,1,0,-1,0,-1]),(1,[1,0,-1,0,0,0,1]),(1,[1,-1,0,0,0,0,1])])
+  · exact case_175 a H (carry_new hh he [(1,[0,0,1,1,0,-1]),(1,[-1,2,1,0,2,-1,-1,0,-2]),(1,[1,-1,-1,0,-1,1,1,0,1]),(1,[1,-2,0,0,-1,1,1,0,1])])
+  · exact case_347 a H (carry_new hh he [(1,[1,0,-1,0,-1,0,0,1,1])])
+  · exact case_175 a H (carry_new hh he [(1,[0,0,1,1,0,-1]),(1,[-1,2,2,0,2,-1,-1,-1,-2]),(1,[1,-1,-2,0,-1,1,1,1,1]),(1,[1,-2,-1,0,-1,1,1,1,1])])
   · exact case_348 a H (add_fact he hh)
-  · exact case_348 a H (carry_new hh he [(1,[1,0,-1,0,0,0,0,0,1])] (by decide +kernel))
+  · exact case_348 a H (carry_new hh he [(1,[1,0,-1,0,0,0,0,0,1])])
   · exact case_349 a H (add_fact he hh)
   · exact doneFalse
 
@@ -7352,11 +7009,10 @@ private def choices350 : List Choice :=
     ((0,4,5,7),(-1,[-1,-1,1,-1,0,0,1])),
     ((0,4,6,7),(-1,[-1,0,1,-1,0,0,1,2])),
     ((0,5,6,7),(-2,[-1,0,1,1,1,-1,2,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_350 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history350) : False := by
-  rcases split_left H hh 7 choices350 (by decide +kernel) with he | he | doneFalse
-  · exact case_320 a H (carry_new hh he [(1,[-1,1,1,-1,1,-1,1,0,-1]),(1,[-1,1,1,0,0,-1,1]),(1,[1,0,-1,0,0,1])] (by decide +kernel))
-  · exact case_320 a H (carry_new hh he [(1,[-1,1,2,-1,2,-1,1,-1,-2]),(1,[-1,1,2,0,1,-1,1,-1,-1]),(1,[1,0,-2,0,-1,1,0,1,1])] (by decide +kernel))
+  rcases split_left H hh 7 choices350 with he | he | doneFalse
+  · exact case_320 a H (carry_new hh he [(1,[-1,1,1,-1,1,-1,1,0,-1]),(1,[-1,1,1,0,0,-1,1]),(1,[1,0,-1,0,0,1])])
+  · exact case_320 a H (carry_new hh he [(1,[-1,1,2,-1,2,-1,1,-1,-2]),(1,[-1,1,2,0,1,-1,1,-1,-1]),(1,[1,0,-2,0,-1,1,0,1,1])])
   · exact doneFalse
 
 private def choices351 : List Choice :=
@@ -7378,13 +7034,12 @@ private def choices351 : List Choice :=
     ((2,4,7,9),(1,[1,2,1,0,-1,-1,-1,-1])),
     ((2,4,8,9),(-1,[0,-1,-1,0,1,0,0,1])),
     ((4,5,9,10),(1,[1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_351 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history351) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,8),(2,5),(2,6),(2,7),(2,8),(2,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices351 (by decide +kernel) with he | he | he | he | doneFalse
-  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1])] (by decide +kernel))
-  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[-1,0,1,0,1,0,0,0,-1])] (by decide +kernel))
-  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[1,-1,-1,0,0,1,0,1,1])] (by decide +kernel))
-  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[1,-1,-1,0,0,0,1,1,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,8),(2,5),(2,6),(2,7),(2,8),(2,9),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices351 with he | he | he | he | doneFalse
+  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1])])
+  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[-1,0,1,0,1,0,0,0,-1])])
+  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[1,-1,-1,0,0,1,0,1,1])])
+  · exact case_242 a H (carry_new hh he [(1,[0,1,1,0,1,-1,0,0,-1]),(1,[1,-1,-1,0,0,0,1,1,1])])
   · exact doneFalse
 
 private def choices342 : List Choice :=
@@ -7399,15 +7054,14 @@ private def choices342 : List Choice :=
     ((4,7,8,10),(-1,[0,-1])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_342 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history342) : False := by
-  rcases split_right H hh 4 choices342 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices342 with he | he | he | he | he | he | he | doneFalse
   · exact case_343 a H (add_fact he hh)
   · exact case_344 a H (add_fact he hh)
   · exact case_345 a H (add_fact he hh)
   · exact case_346 a H (add_fact he hh)
   · exact case_350 a H (add_fact he hh)
-  · exact case_346 a H (carry_new hh he [(1,[1,0,-1,0,1])] (by decide +kernel))
+  · exact case_346 a H (carry_new hh he [(1,[1,0,-1,0,1])])
   · exact case_351 a H (add_fact he hh)
   · exact doneFalse
 
@@ -7428,14 +7082,12 @@ private def choices353 : List Choice :=
     ((3,7,8,10),(-1,[0,0,-1])),
     ((3,7,9,10),(-1,[0,-1,0,1,-1])),
     ((3,8,9,10),(-1,[0,-1,0,1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_353 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history353) : False := by
-  rcases split_right H hh 3 choices353 (by decide +kernel) with he | he | doneFalse
-  · exact case_262 a H (carry_new hh he [(1,[-1,1,0,0,1,0,0,0,-1]),(1,[1,-1,0,0,0,0,0,0,1])] (by decide +kernel))
-  · exact case_262 a H (carry_new hh he [(1,[-1,2,0,1,1,-1,-1,0,-1]),(1,[1,-2,0,-1,0,1,1,0,1])] (by decide +kernel))
+  rcases split_right H hh 3 choices353 with he | he | doneFalse
+  · exact case_262 a H (carry_new hh he [(1,[-1,1,0,0,1,0,0,0,-1]),(1,[1,-1,0,0,0,0,0,0,1])])
+  · exact case_262 a H (carry_new hh he [(1,[-1,2,0,1,1,-1,-1,0,-1]),(1,[1,-2,0,-1,0,1,1,0,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_355 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history355) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,7,10,11,12,15,16] 0 ![(1,[]),(1,[]),(1,[2,-1,0,1,-1,-1,-1,0,3]),(1,[2,-1,0,1,-1,-1,-1,1,3]),(1,[2,-1,0,1,-1,-1,-1,1,4]),(1,[4,-2,0,2,-1,-2,-2,1,6]),(1,[6,-3,1,3,-2,-3,-3,1,9]),(1,[7,-3,1,3,-2,-4,-3,1,10]),(1,[8,-3,1,3,-2,-4,-4,1,11]),(1,[10,-4,2,5,-3,-6,-5,1,14]),(1,[11,-4,2,5,-3,-6,-5,1,15])]
@@ -7458,9 +7110,8 @@ private def choices354 : List Choice :=
     ((3,7,8,10),(-1,[0,0,-1])),
     ((3,7,9,10),(-1,[0,-1,0,1,-1])),
     ((3,8,9,10),(-1,[0,-1,0,1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_354 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history354) : False := by
-  rcases split_right H hh 3 choices354 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 3 choices354 with he | doneFalse
   · exact case_355 a H (add_fact he hh)
   · exact doneFalse
 
@@ -7481,9 +7132,8 @@ private def choices356 : List Choice :=
     ((3,7,8,10),(-1,[0,0,-1])),
     ((3,7,9,10),(-1,[-1])),
     ((3,8,9,10),(-1,[-1,0,0,0,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_356 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history356) : False := by
-  exact split_right H hh 3 choices356 (by decide +kernel)
+  exact split_right H hh 3 choices356
 
 private def choices352 : List Choice :=
   [
@@ -7497,12 +7147,11 @@ private def choices352 : List Choice :=
     ((4,7,8,10),(-1,[0,-1])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_352 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history352) : False := by
-  rcases split_right H hh 4 choices352 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices352 with he | he | he | he | doneFalse
   · exact case_353 a H (add_fact he hh)
   · exact case_354 a H (add_fact he hh)
-  · exact case_353 a H (carry_new hh he [(1,[1,0,-1,0,1])] (by decide +kernel))
+  · exact case_353 a H (carry_new hh he [(1,[1,0,-1,0,1])])
   · exact case_356 a H (add_fact he hh)
   · exact doneFalse
 
@@ -7523,9 +7172,8 @@ private def choices359 : List Choice :=
     ((0,4,5,7),(-2,[-1,1,-2,1,0,1,-1,0,2])),
     ((0,4,6,7),(-2,[-1,1,0,1,-2,1,-1,2,4])),
     ((0,5,6,7),(-2,[-1,3,0,1,-2,1,-1,2,4]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_359 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history359) : False := by
-  exact split_left H hh 7 choices359 (by decide +kernel)
+  exact split_left H hh 7 choices359
 
 private def choices360 : List Choice :=
   [
@@ -7544,9 +7192,8 @@ private def choices360 : List Choice :=
     ((3,7,8,10),(-1,[0,1,0,-1,0,0,0,0,1])),
     ((3,7,9,10),(-1,[0,1,-1,0,1,-1,0,-1])),
     ((3,8,9,10),(-1,[1,2,2,0,-2,-1,-1,2,3]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_360 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history360) : False := by
-  exact split_right H hh 3 choices360 (by decide +kernel)
+  exact split_right H hh 3 choices360
 
 private def choices358 : List Choice :=
   [
@@ -7560,16 +7207,14 @@ private def choices358 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[1,1,0,-1,-1,0,1,1])),
     ((4,8,9,10),(-1,[1,1,0,-1,0,-1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_358 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history358) : False := by
-  rcases split_right H hh 4 choices358 (by decide +kernel) with he | he | he | he | doneFalse
-  · exact case_262 a H (carry_new hh he [(1,[0,-1,0,0,1]),(1,[0,-1,1,0,0,0,0,1])] (by decide +kernel))
+  rcases split_right H hh 4 choices358 with he | he | he | he | doneFalse
+  · exact case_262 a H (carry_new hh he [(1,[0,-1,0,0,1]),(1,[0,-1,1,0,0,0,0,1])])
   · exact case_359 a H (add_fact he hh)
-  · exact case_262 a H (carry_new hh he [(1,[0,-1,0,0,1]),(1,[1,0,0,-1,0,1]),(1,[0,-1,1,0,0,0,0,1])] (by decide +kernel))
+  · exact case_262 a H (carry_new hh he [(1,[0,-1,0,0,1]),(1,[1,0,0,-1,0,1]),(1,[0,-1,1,0,0,0,0,1])])
   · exact case_360 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_362 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history362) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,7,9,10,11,13,14] 0 ![(1,[]),(1,[]),(1,[-1,0,1,1,-2,-1,0,1,2]),(1,[-1,0,1,1,-2,-1,0,2,2]),(1,[-1,0,1,1,-2,-1,0,2,3]),(1,[-2,0,2,2,-3,-2,0,3,4]),(1,[-2,0,3,2,-4,-2,0,4,5]),(1,[-2,1,3,2,-4,-2,0,4,5]),(1,[-2,2,3,2,-4,-1,-1,4,5]),(1,[-2,2,4,3,-5,-2,-1,5,6]),(1,[-2,3,4,3,-5,-1,-1,5,6])]
@@ -7594,14 +7239,13 @@ private def choices361 : List Choice :=
     ((5,6,7,9),(1,[0,0,1,0,0,-1])),
     ((5,6,7,10),(1,[0,0,1,0,1,-1])),
     ((5,6,9,10),(-1,[-1,1,0,-1,-1,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_361 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history361) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(1,8),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,7),(6,9),(6,10),(7,10),(8,10),(9,10)] choices361 (by decide +kernel) with he | he | he | he | he | doneFalse
-  · exact case_262 a H (carry_new hh he [(1,[-1,0,0,0,1]),(1,[-1,1,0,0,0,1]),(1,[-1,0,1,0,0,0,0,1])] (by decide +kernel))
-  · exact case_262 a H (carry_new hh he [(1,[1,-1,0,0,0,-1,1,0,1]),(1,[1,0,0,0,-1,0,1,0,1]),(1,[1,-1,1,0,-1,-1,1,1,1]),(1,[-1,1,0,0,1,1,-1,0,-1])] (by decide +kernel))
-  · exact case_262 a H (carry_new hh he [(1,[1,0,-1,-1,2,1,0,-1]),(1,[1,1,-1,-1,1,2,0,-1]),(1,[1,0,0,-1,1,1]),(1,[-1,0,1,1,-1,-1,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(1,8),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,7),(6,9),(6,10),(7,10),(8,10),(9,10)] choices361 with he | he | he | he | he | doneFalse
+  · exact case_262 a H (carry_new hh he [(1,[-1,0,0,0,1]),(1,[-1,1,0,0,0,1]),(1,[-1,0,1,0,0,0,0,1])])
+  · exact case_262 a H (carry_new hh he [(1,[1,-1,0,0,0,-1,1,0,1]),(1,[1,0,0,0,-1,0,1,0,1]),(1,[1,-1,1,0,-1,-1,1,1,1]),(1,[-1,1,0,0,1,1,-1,0,-1])])
+  · exact case_262 a H (carry_new hh he [(1,[1,0,-1,-1,2,1,0,-1]),(1,[1,1,-1,-1,1,2,0,-1]),(1,[1,0,0,-1,1,1]),(1,[-1,0,1,1,-1,-1,0,1])])
   · exact case_362 a H (add_fact he hh)
-  · exact case_262 a H (carry_new hh he [(1,[1,-1,0,-1,1,0,1]),(1,[1,0,0,-1,0,1,1]),(1,[1,-1,1,-1,0,0,1,1]),(1,[-1,1,0,1,0,0,-1])] (by decide +kernel))
+  · exact case_262 a H (carry_new hh he [(1,[1,-1,0,-1,1,0,1]),(1,[1,0,0,-1,0,1,1]),(1,[1,-1,1,-1,0,0,1,1]),(1,[-1,1,0,1,0,0,-1])])
   · exact doneFalse
 
 private def choices363 : List Choice :=
@@ -7621,11 +7265,10 @@ private def choices363 : List Choice :=
     ((3,7,8,10),(-1,[0,0,-1])),
     ((3,7,9,10),(-1,[0,1,0,0,-1,0,1,1])),
     ((3,8,9,10),(-1,[1,1,0,1,-1,-1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_363 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history363) : False := by
-  rcases split_right H hh 3 choices363 (by decide +kernel) with he | he | doneFalse
-  · exact case_262 a H (carry_new hh he [(1,[-1,1,0,0,1,0,0,0,-1]),(1,[-1,1,1,0,0,0,0,1,-1]),(1,[1,-1,0,0,0,0,0,0,1])] (by decide +kernel))
-  · exact case_262 a H (carry_new hh he [(1,[-1,2,0,1,1,-1,-1,0,-1]),(1,[-1,2,1,1,0,-1,-1,1,-1]),(1,[1,-2,0,-1,0,1,1,0,1])] (by decide +kernel))
+  rcases split_right H hh 3 choices363 with he | he | doneFalse
+  · exact case_262 a H (carry_new hh he [(1,[-1,1,0,0,1,0,0,0,-1]),(1,[-1,1,1,0,0,0,0,1,-1]),(1,[1,-1,0,0,0,0,0,0,1])])
+  · exact case_262 a H (carry_new hh he [(1,[-1,2,0,1,1,-1,-1,0,-1]),(1,[-1,2,1,1,0,-1,-1,1,-1]),(1,[1,-2,0,-1,0,1,1,0,1])])
   · exact doneFalse
 
 private def choices364 : List Choice :=
@@ -7645,11 +7288,9 @@ private def choices364 : List Choice :=
     ((3,7,8,10),(-1,[0,0,-1])),
     ((3,7,9,10),(-1,[-1])),
     ((3,8,9,10),(-1,[-1,0,0,0,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_364 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history364) : False := by
-  exact split_right H hh 3 choices364 (by decide +kernel)
+  exact split_right H hh 3 choices364
 
-set_option maxHeartbeats 4000000 in
 private theorem case_366 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history366) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,5,7,9,11,13,15] 0 ![(1,[]),(1,[]),(1,[1,0,0,0,-1,0,0,0,1]),(1,[1,0,0,0,-1,0,0,1,1]),(1,[1,0,0,0,-1,0,0,1,2]),(1,[2,0,0,0,-1,0,0,1,2]),(1,[2,0,1,0,-2,0,0,2,3]),(1,[2,1,2,0,-3,-1,0,3,4]),(1,[2,2,3,0,-4,-1,-1,4,5]),(1,[2,2,4,1,-5,-2,-1,5,6]),(1,[2,3,5,1,-6,-2,-1,6,7])]
@@ -7673,11 +7314,10 @@ private def choices365 : List Choice :=
     ((2,3,7,9),(1,[1,2,1,-2,-1,-1,1,2])),
     ((2,3,8,9),(1,[0,1,1,-1,-1])),
     ((3,4,9,10),(1,[1,1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_365 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history365) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,4),(1,5),(1,6),(1,7),(2,7),(2,8),(2,9),(3,7),(3,8),(3,9),(3,10),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices365 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,4),(1,5),(1,6),(1,7),(2,7),(2,8),(2,9),(3,7),(3,8),(3,9),(3,10),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices365 with he | he | doneFalse
   · exact case_366 a H (add_fact he hh)
-  · exact case_366 a H (carry_new hh he [(1,[-1,1,1,0,0,0,-1,1])] (by decide +kernel))
+  · exact case_366 a H (carry_new hh he [(1,[-1,1,1,0,0,0,-1,1])])
   · exact doneFalse
 
 private def choices357 : List Choice :=
@@ -7694,12 +7334,11 @@ private def choices357 : List Choice :=
     ((4,5,9,10),(0,[])),
     ((4,6,9,10),(0,[])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_357 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history357) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,5),(1,6),(1,7),(2,7),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices357 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,5),(1,6),(1,7),(2,7),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices357 with he | he | he | he | he | he | doneFalse
   · exact case_358 a H (add_fact he hh)
   · exact case_361 a H (add_fact he hh)
-  · exact case_361 a H (carry_new hh he [(1,[1,0,0,0,-1,1,0,1])] (by decide +kernel))
+  · exact case_361 a H (carry_new hh he [(1,[1,0,0,0,-1,1,0,1])])
   · exact case_363 a H (add_fact he hh)
   · exact case_364 a H (add_fact he hh)
   · exact case_365 a H (add_fact he hh)
@@ -7717,9 +7356,8 @@ private def choices368 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,0,0,-1])),
     ((4,8,9,10),(-1,[1,0,0,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_368 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history368) : False := by
-  exact split_right H hh 4 choices368 (by decide +kernel)
+  exact split_right H hh 4 choices368
 
 private def choices367 : List Choice :=
   [
@@ -7740,11 +7378,10 @@ private def choices367 : List Choice :=
     ((4,5,7,9),(1,[1,1,-1,0,-1,1,1])),
     ((4,5,8,9),(1,[1,1,-1,-1,0,1,1])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_367 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history367) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,5),(2,6),(3,4),(3,5),(3,6),(3,9),(4,6),(4,9),(5,6),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices367 (by decide +kernel) with he | he | he | doneFalse
-  · exact case_267 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,-1])] (by decide +kernel))
-  · exact case_267 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,-1]),(1,[1,0,0,0,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,5),(2,6),(3,4),(3,5),(3,6),(3,9),(4,6),(4,9),(5,6),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices367 with he | he | he | doneFalse
+  · exact case_267 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,-1])])
+  · exact case_267 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,-1]),(1,[1,0,0,0,0,0,1])])
   · exact case_368 a H (add_fact he hh)
   · exact doneFalse
 
@@ -7776,10 +7413,9 @@ private def choices369 : List Choice :=
     ((3,4,8,10),(1,[1,1,0,0,0,1])),
     ((3,5,8,10),(1,[1,1,-1,0,0,1,1])),
     ((4,5,8,10),(1,[1,1,-1,0,0,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_369 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history369) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(2,6),(2,7),(2,9),(3,4),(3,5),(3,7),(3,9),(3,10),(4,7),(4,8),(4,10),(5,8),(5,10),(6,10),(7,10),(8,10),(9,10)] choices369 (by decide +kernel) with he | doneFalse
-  · exact case_272 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,-1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(2,6),(2,7),(2,9),(3,4),(3,5),(3,7),(3,9),(3,10),(4,7),(4,8),(4,10),(5,8),(5,10),(6,10),(7,10),(8,10),(9,10)] choices369 with he | doneFalse
+  · exact case_272 a H (carry_new hh he [(1,[0,0,0,1,0,0,0,-1])])
   · exact doneFalse
 
 private def choices334 : List Choice :=
@@ -7794,12 +7430,11 @@ private def choices334 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_334 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history334) : False := by
-  rcases split_left H hh 6 choices334 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices334 with he | he | he | he | he | he | he | doneFalse
   · exact case_335 a H (add_fact he hh)
   · exact case_342 a H (add_fact he hh)
-  · exact case_342 a H (carry_new hh he [(1,[1,0,-1,0,0,0,1])] (by decide +kernel))
+  · exact case_342 a H (carry_new hh he [(1,[1,0,-1,0,0,0,1])])
   · exact case_352 a H (add_fact he hh)
   · exact case_357 a H (add_fact he hh)
   · exact case_367 a H (add_fact he hh)
@@ -7814,9 +7449,8 @@ private def choices274 : List Choice :=
     ((5,7,8,10),(0,[])),
     ((5,7,9,10),(-1,[0,-1])),
     ((5,8,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_274 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history274) : False := by
-  rcases split_right H hh 5 choices274 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 5 choices274 with he | he | he | he | doneFalse
   · exact case_275 a H (add_fact he hh)
   · exact case_287 a H (add_fact he hh)
   · exact case_306 a H (add_fact he hh)
@@ -7859,9 +7493,8 @@ private def choices372 : List Choice :=
     ((4,6,8,10),(-1,[0,-1])),
     ((5,6,8,9),(-1,[0,-1,0,0,1])),
     ((5,6,8,10),(-1,[0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_372 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history372) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,8),(0,9),(1,4),(1,5),(2,5),(2,6),(2,7),(2,8),(2,9),(2,10),(3,10),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices372 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,8),(0,9),(1,4),(1,5),(2,5),(2,6),(2,7),(2,8),(2,9),(2,10),(3,10),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices372
 
 private def choices373 : List Choice :=
   [
@@ -7892,11 +7525,9 @@ private def choices373 : List Choice :=
     ((5,6,8,9),(-1,[0,-1,0,0,1])),
     ((5,6,8,10),(-1,[0,-1])),
     ((5,6,9,10),(-1,[0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_373 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history373) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,4),(1,5),(2,6),(2,7),(2,8),(2,9),(2,10),(3,10),(4,10),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices373 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,4),(1,5),(2,6),(2,7),(2,8),(2,9),(2,10),(3,10),(4,10),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices373
 
-set_option maxHeartbeats 4000000 in
 private theorem case_376 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history376) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,9,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,1,3]),(1,[1,-3,0,0,1,0,0,2,4]),(1,[2,-3,-1,1,0,-1,1,3,4]),(1,[3,-3,-2,2,-1,-1,1,4,4]),(1,[2,-4,0,1,1,-1,0,3,5]),(1,[3,-4,-1,2,0,-1,1,4,5])]
@@ -7914,9 +7545,8 @@ private def choices375 : List Choice :=
     ((0,3,4,6),(1,[0,1,-1,2,0,0,-1])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(-1,[1,-2,1,-2,0,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_375 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history375) : False := by
-  rcases split_left H hh 6 choices375 (by decide +kernel) with he | doneFalse
+  rcases split_left H hh 6 choices375 with he | doneFalse
   · exact case_376 a H (add_fact he hh)
   · exact doneFalse
 
@@ -7939,9 +7569,8 @@ private def choices374 : List Choice :=
     ((5,6,8,9),(-1,[0,-1,0,0,1])),
     ((5,6,8,10),(-1,[0,-1])),
     ((5,6,9,10),(-1,[0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_374 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history374) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,3),(2,5),(3,5),(3,6),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices374 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,3),(2,5),(3,5),(3,6),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices374 with he | doneFalse
   · exact case_375 a H (add_fact he hh)
   · exact doneFalse
 
@@ -7962,9 +7591,8 @@ private def choices378 : List Choice :=
     ((3,7,8,10),(-1,[0,2,-1,0,-1,-1])),
     ((3,7,9,10),(-1,[1,0,0,1,-1,0,1,2])),
     ((3,8,9,10),(-1,[-1,1,0,2,-1,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_378 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history378) : False := by
-  exact split_right H hh 3 choices378 (by decide +kernel)
+  exact split_right H hh 3 choices378
 
 private def choices377 : List Choice :=
   [
@@ -7978,9 +7606,8 @@ private def choices377 : List Choice :=
     ((0,3,4,6),(1,[1,-1,2,0,0,-1])),
     ((0,3,5,6),(1,[2,-1,2,0,-1,-1])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_377 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history377) : False := by
-  rcases split_left H hh 6 choices377 (by decide +kernel) with he | doneFalse
+  rcases split_left H hh 6 choices377 with he | doneFalse
   · exact case_378 a H (add_fact he hh)
   · exact doneFalse
 
@@ -7996,16 +7623,14 @@ private def choices371 : List Choice :=
     ((4,7,8,10),(-1,[-1,0,1,-1])),
     ((4,7,9,10),(-1,[0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_371 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history371) : False := by
-  rcases split_right H hh 4 choices371 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices371 with he | he | he | he | doneFalse
   · exact case_372 a H (add_fact he hh)
   · exact case_373 a H (add_fact he hh)
   · exact case_374 a H (add_fact he hh)
   · exact case_377 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_382 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history382) : False := by
   exact finish_shape H _ hh
     ![0,2,3,5,7,10,12,13,14,15,16] 6 ![(1,[]),(1,[-1,0,0,0,0,1,-1]),(1,[-1,-1,1,0,0,1,-1]),(1,[-2,-1,1,0,0,2,-2,1]),(1,[-3,-1,1,0,0,3,-3,1,1]),(1,[-4,-2,2,0,1,4,-4,1,1]),(1,[-5,-2,3,0,1,5,-5,1,1]),(1,[-5,-2,3,0,1,5,-5,1,1]),(1,[-5,-2,3,0,1,6,-6,1,1]),(1,[-6,-2,4,1,1,6,-7,1,1]),(1,[-6,-2,4,1,1,7,-7,1,1])]
@@ -8034,9 +7659,8 @@ private def choices381 : List Choice :=
     ((0,5,6,8),(-1,[-2,2,0,1,-1,1,1,1])),
     ((0,5,7,8),(-1,[-1,1,0,0,-1,1,1,1])),
     ((0,6,7,8),(-1,[-1,2,0,0,-1,1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_381 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history381) : False := by
-  rcases split_left H hh 8 choices381 (by decide +kernel) with he | doneFalse
+  rcases split_left H hh 8 choices381 with he | doneFalse
   · exact case_382 a H (add_fact he hh)
   · exact doneFalse
 
@@ -8057,13 +7681,11 @@ private def choices380 : List Choice :=
     ((0,4,5,7),(-1,[-2,-1,0,1,0,0,1])),
     ((0,4,6,7),(-1,[-1,-1,0,1,0,1,1])),
     ((0,5,6,7),(-1,[-1,-1,-1,1,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_380 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history380) : False := by
-  rcases split_left H hh 7 choices380 (by decide +kernel) with he | doneFalse
+  rcases split_left H hh 7 choices380 with he | doneFalse
   · exact case_381 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_385 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history385) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,8,9,10,11,12] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,1,3]),(1,[0,-3,1,0,1,0,0,1,4]),(1,[1,-3,1,0,1,0,0,1,4]),(1,[2,-3,1,0,1,1,-1,1,4]),(1,[1,-4,2,1,1,0,-1,1,5]),(1,[2,-4,2,1,1,1,-1,1,5])]
@@ -8086,11 +7708,10 @@ private def choices384 : List Choice :=
     ((0,4,5,7),(-1,[1,-2,-1,0,1,0,1])),
     ((0,4,6,7),(-1,[0,-1,-1,0,1,0,1,1])),
     ((0,5,6,7),(-1,[1,-1,-1,-1,1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_384 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history384) : False := by
-  rcases split_left H hh 7 choices384 (by decide +kernel) with he | he | doneFalse
+  rcases split_left H hh 7 choices384 with he | he | doneFalse
   · exact case_385 a H (add_fact he hh)
-  · exact case_385 a H (carry_new hh he [(1,[1,0,-1,0,0,0,0,1])] (by decide +kernel))
+  · exact case_385 a H (carry_new hh he [(1,[1,0,-1,0,0,0,0,1])])
   · exact doneFalse
 
 private def choices386 : List Choice :=
@@ -8111,12 +7732,11 @@ private def choices386 : List Choice :=
     ((4,5,9,10),(-1,[0,-1,-1,1])),
     ((4,6,9,10),(-1,[0,0,-1])),
     ((5,6,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_386 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history386) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(1,8),(2,3),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices386 (by decide +kernel) with he | he | he | doneFalse
-  · exact case_385 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,0,1])] (by decide +kernel))
-  · exact case_385 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,0,1]),(1,[1,-1,0,0,0,-1,1])] (by decide +kernel))
-  · exact case_385 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,0,1]),(1,[-1,-1,1,1,0,-1,0,0,-1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(1,8),(2,3),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices386 with he | he | he | doneFalse
+  · exact case_385 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,0,1])])
+  · exact case_385 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,0,1]),(1,[1,-1,0,0,0,-1,1])])
+  · exact case_385 a H (carry_new hh he [(1,[0,1,0,0,0,0,0,0,1]),(1,[-1,-1,1,1,0,-1,0,0,-1])])
   · exact doneFalse
 
 private def choices387 : List Choice :=
@@ -8136,11 +7756,10 @@ private def choices387 : List Choice :=
     ((3,7,8,10),(-2,[-1,1,-1,-1,-1])),
     ((3,7,9,10),(-1,[0,1,0,-1,-1])),
     ((3,8,9,10),(-2,[-1,3,1,-3,-1,-2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_387 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history387) : False := by
-  rcases split_right H hh 3 choices387 (by decide +kernel) with he | he | doneFalse
-  · exact case_385 a H (carry_new hh he [(1,[1,0,0,0,0,-1,0,0,1]),(1,[-2,-1,1,1,0,1,0,0,-1])] (by decide +kernel))
-  · exact case_385 a H (carry_new hh he [(1,[1,0,-1,-1,1,-1,1,0,1]),(1,[-2,-1,3,3,-2,1,-2,0,-1])] (by decide +kernel))
+  rcases split_right H hh 3 choices387 with he | he | doneFalse
+  · exact case_385 a H (carry_new hh he [(1,[1,0,0,0,0,-1,0,0,1]),(1,[-2,-1,1,1,0,1,0,0,-1])])
+  · exact case_385 a H (carry_new hh he [(1,[1,0,-1,-1,1,-1,1,0,1]),(1,[-2,-1,3,3,-2,1,-2,0,-1])])
   · exact doneFalse
 
 private def choices383 : List Choice :=
@@ -8155,15 +7774,13 @@ private def choices383 : List Choice :=
     ((5,6,8,9),(-1,[0,-1])),
     ((5,7,8,9),(-1,[0,-1,0,1])),
     ((6,7,8,9),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_383 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history383) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)] choices383 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(5,7),(5,8),(5,9),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)] choices383 with he | he | he | doneFalse
   · exact case_384 a H (add_fact he hh)
   · exact case_386 a H (add_fact he hh)
   · exact case_387 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_390 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history390) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,9,11,13,14,16] 0 ![(1,[]),(1,[]),(1,[1,-1,0,0,-1,0,0,1,1]),(1,[1,-1,0,0,-1,0,0,2,1]),(1,[1,-1,0,0,-1,0,0,2,2]),(1,[2,-2,0,0,-1,0,0,3,3]),(1,[3,-3,1,0,-2,0,0,5,4]),(1,[4,-3,1,0,-2,-1,0,6,5]),(1,[5,-3,1,0,-2,-1,-1,7,6]),(1,[5,-4,2,1,-3,-1,-1,8,6]),(1,[6,-4,2,1,-3,-1,-1,9,7])]
@@ -8192,9 +7809,8 @@ private def choices389 : List Choice :=
     ((2,7,8,10),(-1,[1,0,-1,0,-1,0,1,1])),
     ((2,7,9,10),(-1,[0,-1,0,1,-1])),
     ((2,8,9,10),(-1,[1,-2,0,2,-1,-1,-1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_389 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history389) : False := by
-  rcases split_right H hh 2 choices389 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 2 choices389 with he | doneFalse
   · exact case_390 a H (add_fact he hh)
   · exact doneFalse
 
@@ -8210,11 +7826,10 @@ private def choices388 : List Choice :=
     ((4,7,8,10),(-1,[0,-1])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_388 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history388) : False := by
-  rcases split_right H hh 4 choices388 (by decide +kernel) with he | he | doneFalse
+  rcases split_right H hh 4 choices388 with he | he | doneFalse
   · exact case_389 a H (add_fact he hh)
-  · exact case_389 a H (carry_new hh he [(1,[1,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_389 a H (carry_new hh he [(1,[1,0,-1,0,0,1])])
   · exact doneFalse
 
 private def choices391 : List Choice :=
@@ -8241,9 +7856,8 @@ private def choices391 : List Choice :=
     ((3,4,7,9),(1,[1,1,0,0,-1,1])),
     ((4,6,9,10),(-1,[0,-1])),
     ((5,6,9,10),(-1,[0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_391 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history391) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,9),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,7),(4,9),(4,10),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices391 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,9),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,7),(4,9),(4,10),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices391
 
 private def choices379 : List Choice :=
   [
@@ -8257,12 +7871,11 @@ private def choices379 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_379 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history379) : False := by
-  rcases split_left H hh 6 choices379 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices379 with he | he | he | he | he | doneFalse
   · exact case_380 a H (add_fact he hh)
   · exact case_383 a H (add_fact he hh)
-  · exact case_380 a H (carry_new hh he [(1,[1,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_380 a H (carry_new hh he [(1,[1,0,-1,0,0,1])])
   · exact case_388 a H (add_fact he hh)
   · exact case_391 a H (add_fact he hh)
   · exact doneFalse
@@ -8292,11 +7905,9 @@ private def choices394 : List Choice :=
     ((4,5,8,10),(-1,[-1,0,0,0,1,-1])),
     ((4,6,8,10),(-1,[-1,0,2,0,-1,-1])),
     ((5,6,8,10),(1,[0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_394 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history394) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,6),(1,7),(1,8),(2,3),(2,6),(2,7),(2,8),(3,8),(4,8),(4,9),(4,10),(5,7),(5,8),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices394 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,6),(1,7),(1,8),(2,3),(2,6),(2,7),(2,8),(3,8),(4,8),(4,9),(4,10),(5,7),(5,8),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices394
 
-set_option maxHeartbeats 4000000 in
 private theorem case_396 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history396) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,8,9,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[-1,0,2,2,0,-1,-1]),(1,[-1,0,2,2,0,-1,-1,1]),(1,[-1,0,2,2,0,-1,-1,1,1]),(1,[-2,0,4,4,1,-2,-2,1,1]),(1,[-2,0,5,4,1,-2,-2,1,1]),(1,[-2,0,6,5,1,-3,-2,1,1]),(1,[-2,0,7,6,1,-3,-3,1,1]),(1,[-3,1,7,6,2,-4,-3,1,1]),(1,[-3,1,8,7,2,-4,-3,1,1])]
@@ -8324,20 +7935,17 @@ private def choices395 : List Choice :=
     ((4,5,8,10),(-1,[-1])),
     ((4,6,8,10),(-1,[-1,0,1,0,0,-1])),
     ((5,6,8,10),(1,[0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_395 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history395) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,6),(1,7),(1,8),(2,3),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices395 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,6),(1,7),(1,8),(2,3),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices395 with he | he | doneFalse
   · exact case_396 a H (add_fact he hh)
-  · exact case_396 a H (carry_new hh he [(1,[-1,1,0,0,1,-1,0,0,-1])] (by decide +kernel))
+  · exact case_396 a H (carry_new hh he [(1,[-1,1,0,0,1,-1,0,0,-1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_398 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history398) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,7,8,9,10,11] 0 ![(1,[]),(1,[]),(1,[-1,0,0,0,0,0,0,0,1]),(1,[-1,0,0,0,0,0,0,1,1]),(1,[-1,0,0,0,0,0,0,1,2]),(1,[-2,0,0,0,1,0,0,1,3]),(1,[-2,0,1,0,1,0,0,1,3]),(1,[-2,0,2,1,1,-1,0,1,3]),(1,[-2,0,3,2,1,-1,-1,1,3]),(1,[-3,1,2,1,2,-1,-1,1,4]),(1,[-3,1,3,2,2,-1,-1,1,4])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_399 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history399) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,8,9,10,11,13,14] 0 ![(1,[]),(1,[]),(1,[-1,0,2,2,0,-1,-1]),(1,[-1,0,2,2,0,-1,-1,1]),(1,[-1,0,2,2,0,-1,-1,1,1]),(1,[-2,0,4,4,1,-2,-2,1,1]),(1,[-2,0,5,4,1,-2,-2,1,1]),(1,[-2,0,6,5,1,-3,-2,1,1]),(1,[-2,0,7,6,1,-3,-3,1,1]),(1,[-3,1,8,7,2,-4,-4,1,1]),(1,[-3,1,9,8,2,-4,-4,1,1])]
@@ -8364,18 +7972,16 @@ private def choices397 : List Choice :=
     ((4,6,8,10),(-1,[-1])),
     ((5,6,8,9),(0,[])),
     ((5,6,8,10),(1,[0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_397 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history397) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,6),(1,7),(1,8),(2,3),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices397 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,6),(1,7),(1,8),(2,3),(2,6),(2,7),(2,8),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,10),(7,10),(8,10),(9,10)] choices397 with he | he | he | he | he | he | doneFalse
   · exact case_398 a H (add_fact he hh)
-  · exact case_398 a H (carry_new hh he [(1,[1,0,-1,-1,0,1,0,0,1])] (by decide +kernel))
+  · exact case_398 a H (carry_new hh he [(1,[1,0,-1,-1,0,1,0,0,1])])
   · exact case_399 a H (add_fact he hh)
-  · exact case_398 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,0,1])] (by decide +kernel))
-  · exact case_398 a H (carry_new hh he [(1,[-1,1,-1,-1,1])] (by decide +kernel))
-  · exact case_398 a H (carry_new hh he [(1,[-1,1,-2,-1,1,0,0,0,1])] (by decide +kernel))
+  · exact case_398 a H (carry_new hh he [(1,[1,0,-1,-1,0,0,1,0,1])])
+  · exact case_398 a H (carry_new hh he [(1,[-1,1,-1,-1,1])])
+  · exact case_398 a H (carry_new hh he [(1,[-1,1,-2,-1,1,0,0,0,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_401 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history401) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,7,8,9,11,12] 0 ![(1,[]),(1,[]),(1,[-1,0,0,0,0,0,0,0,1]),(1,[-1,0,0,0,0,0,0,1,1]),(1,[-1,0,0,0,0,0,0,1,2]),(1,[-2,0,0,0,1,0,0,1,3]),(1,[-2,0,1,0,1,0,0,1,3]),(1,[-2,0,2,1,1,-1,0,1,3]),(1,[-2,0,3,2,1,-1,-1,1,3]),(1,[-3,1,3,1,2,-1,-1,1,4]),(1,[-3,1,4,2,2,-1,-1,1,4])]
@@ -8402,16 +8008,14 @@ private def choices400 : List Choice :=
     ((5,7,8,9),(0,[])),
     ((5,7,8,10),(1,[1,-1,-1,1,1])),
     ((6,7,8,10),(1,[0,0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_400 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history400) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,3),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,8),(7,10),(8,10),(9,10)] choices400 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,3),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,8),(7,10),(8,10),(9,10)] choices400 with he | he | he | he | doneFalse
   · exact case_401 a H (add_fact he hh)
-  · exact case_401 a H (carry_new hh he [(1,[1,0,-1,-1,0,1,0,0,1])] (by decide +kernel))
-  · exact case_401 a H (carry_new hh he [(1,[-1,1,0,-1,1,0,0,-1])] (by decide +kernel))
-  · exact case_401 a H (carry_new hh he [(1,[-1,1,-2,-2,1,1,0,0,1])] (by decide +kernel))
+  · exact case_401 a H (carry_new hh he [(1,[1,0,-1,-1,0,1,0,0,1])])
+  · exact case_401 a H (carry_new hh he [(1,[-1,1,0,-1,1,0,0,-1])])
+  · exact case_401 a H (carry_new hh he [(1,[-1,1,-2,-2,1,1,0,0,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_403 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history403) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,7,8,9,12,13] 0 ![(1,[]),(1,[]),(1,[-1,0,0,0,0,0,0,0,1]),(1,[-1,0,0,0,0,0,0,1,1]),(1,[-1,0,0,0,0,0,0,1,2]),(1,[-2,0,0,0,1,0,0,1,3]),(1,[-2,0,1,0,1,0,0,1,3]),(1,[-2,0,2,1,1,-1,0,1,3]),(1,[-2,0,3,2,1,-1,-1,1,3]),(1,[-3,1,4,2,2,-2,-1,1,4]),(1,[-3,1,5,3,2,-2,-1,1,4])]
@@ -8440,12 +8044,11 @@ private def choices402 : List Choice :=
     ((4,5,6,9),(1,[1,0,2,0,-2,-1])),
     ((4,5,6,10),(1,[1,0,3,0,-2,-1])),
     ((4,5,9,10),(-1,[0,-1,-1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_402 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history402) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,3),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,6),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices402 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,3),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,9),(4,10),(5,6),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices402 with he | he | he | doneFalse
   · exact case_403 a H (add_fact he hh)
-  · exact case_403 a H (carry_new hh he [(1,[1,0,-1,-1,0,1,0,0,1])] (by decide +kernel))
-  · exact case_403 a H (carry_new hh he [(1,[1,0,-2,-2,1,1,1,0,1])] (by decide +kernel))
+  · exact case_403 a H (carry_new hh he [(1,[1,0,-1,-1,0,1,0,0,1])])
+  · exact case_403 a H (carry_new hh he [(1,[1,0,-2,-2,1,1,1,0,1])])
   · exact doneFalse
 
 private def choices393 : List Choice :=
@@ -8460,24 +8063,21 @@ private def choices393 : List Choice :=
     ((4,7,8,10),(0,[])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,1,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_393 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history393) : False := by
-  rcases split_right H hh 4 choices393 (by decide +kernel) with he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices393 with he | he | he | he | he | he | doneFalse
   · exact case_394 a H (add_fact he hh)
   · exact case_395 a H (add_fact he hh)
   · exact case_397 a H (add_fact he hh)
-  · exact case_397 a H (carry_new hh he [(1,[1,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_397 a H (carry_new hh he [(1,[1,0,-1,0,0,1])])
   · exact case_400 a H (add_fact he hh)
   · exact case_402 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_406 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history406) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,8,10,12,13,15] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,1,3]),(1,[0,-3,1,0,1,0,0,1,4]),(1,[0,-4,2,1,1,-1,0,1,5]),(1,[0,-5,3,2,1,-1,-1,1,6]),(1,[1,-5,3,2,1,-1,-1,2,6]),(1,[1,-6,4,3,1,-1,-1,2,7])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_407 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history407) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,8,10,12,14,16] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,1,3]),(1,[0,-3,1,0,1,0,0,1,4]),(1,[0,-4,2,1,1,-1,0,1,5]),(1,[0,-5,3,2,1,-1,-1,1,6]),(1,[1,-5,3,2,1,-1,-1,2,7]),(1,[1,-6,4,3,1,-1,-1,2,8])]
@@ -8496,12 +8096,11 @@ private def choices405 : List Choice :=
     ((3,4,8,9),(0,[])),
     ((3,4,8,10),(1,[-1,1,1])),
     ((3,4,9,10),(1,[-1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_405 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history405) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices405 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,9),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices405 with he | he | he | doneFalse
   · exact case_406 a H (add_fact he hh)
   · exact case_407 a H (add_fact he hh)
-  · exact case_406 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,-1,1])] (by decide +kernel))
+  · exact case_406 a H (carry_new hh he [(1,[1,0,0,0,0,0,0,-1,1])])
   · exact doneFalse
 
 private def choices404 : List Choice :=
@@ -8524,11 +8123,10 @@ private def choices404 : List Choice :=
     ((3,4,7,10),(1,[1,1,0,0,0,0,-1])),
     ((3,4,8,10),(1,[1,1,0,0,0,0,-1])),
     ((3,4,9,10),(1,[1,1,0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_404 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history404) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,3),(2,5),(2,6),(3,5),(3,6),(3,7),(3,8),(3,10),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices404 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,3),(2,5),(2,6),(3,5),(3,6),(3,7),(3,8),(3,10),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices404 with he | he | doneFalse
   · exact case_405 a H (add_fact he hh)
-  · exact case_405 a H (carry_new hh he [(1,[-1,1,0,0,0,0,-1])] (by decide +kernel))
+  · exact case_405 a H (carry_new hh he [(1,[-1,1,0,0,0,0,-1])])
   · exact doneFalse
 
 private def choices408 : List Choice :=
@@ -8547,9 +8145,8 @@ private def choices408 : List Choice :=
     ((2,4,7,8),(1,[1,1,0,0,-1,0,-1])),
     ((3,4,7,8),(1,[1,1,0,0,-1,0,-1])),
     ((4,5,9,10),(1,[1,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_408 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history408) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(3,8),(4,7),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices408 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(3,8),(4,7),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices408
 
 private def choices409 : List Choice :=
   [
@@ -8579,9 +8176,8 @@ private def choices409 : List Choice :=
     ((2,3,6,7),(1,[1,1,0,-1,0,0,1])),
     ((2,4,6,7),(1,[1,1,0,-1])),
     ((3,4,6,7),(1,[1,1,0,-1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_409 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history409) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(1,8),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices409 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(1,8),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices409
 
 private def choices392 : List Choice :=
   [
@@ -8595,12 +8191,11 @@ private def choices392 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_392 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history392) : False := by
-  rcases split_left H hh 6 choices392 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices392 with he | he | he | he | he | doneFalse
   · exact case_393 a H (add_fact he hh)
   · exact case_404 a H (add_fact he hh)
-  · exact case_393 a H (carry_new hh he [(1,[1,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_393 a H (carry_new hh he [(1,[1,0,-1,0,0,1])])
   · exact case_408 a H (add_fact he hh)
   · exact case_409 a H (add_fact he hh)
   · exact doneFalse
@@ -8622,9 +8217,8 @@ private def choices413 : List Choice :=
     ((0,4,5,7),(-3,[-1,-2,-2,1,-1,1,-1,3,5])),
     ((0,4,6,7),(-3,[-1,-2,1,1,-1,1,-1,3,5])),
     ((0,5,6,7),(-3,[-1,-5,1,1,2,1,-1,3,8]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_413 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history413) : False := by
-  exact split_left H hh 7 choices413 (by decide +kernel)
+  exact split_left H hh 7 choices413
 
 private def choices414 : List Choice :=
   [
@@ -8643,11 +8237,9 @@ private def choices414 : List Choice :=
     ((0,4,5,7),(-2,[-1,-1,-1,1,-1,1,-1,2,3])),
     ((0,4,6,7),(-2,[-1,-1,1,1,-1,1,-1,2,3])),
     ((0,5,6,7),(-2,[-1,-3,1,1,1,1,-1,2,5]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_414 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history414) : False := by
-  exact split_left H hh 7 choices414 (by decide +kernel)
+  exact split_left H hh 7 choices414
 
-set_option maxHeartbeats 4000000 in
 private theorem case_415 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history415) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,7,9,11,12,14] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,1,3]),(1,[0,-2,1,0,1,0,0,1,3]),(1,[1,-3,1,0,2,-1,0,1,4]),(1,[2,-4,1,0,3,-1,-1,1,5]),(1,[2,-4,2,1,3,-2,-1,1,5]),(1,[3,-5,2,1,4,-2,-1,1,6])]
@@ -8670,9 +8262,8 @@ private def choices416 : List Choice :=
     ((2,3,9,10),(1,[1,0,1,0,0,0,0,-1])),
     ((2,4,9,10),(1,[1,-1,0,0,1,0,0,-1])),
     ((3,4,9,10),(1,[1,0,1,0,0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_416 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history416) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,9),(2,10),(3,7),(3,9),(3,10),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices416 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(1,4),(1,6),(1,7),(1,8),(2,6),(2,7),(2,8),(2,9),(2,10),(3,7),(3,9),(3,10),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices416
 
 private def choices412 : List Choice :=
   [
@@ -8686,19 +8277,17 @@ private def choices412 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[-1,1,0,1,-1,0,0,1])),
     ((4,8,9,10),(-1,[-1,1,0,1,0,-1,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_412 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history412) : False := by
-  rcases split_right H hh 4 choices412 (by decide +kernel) with he | he | he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices412 with he | he | he | he | he | he | he | doneFalse
   · exact case_413 a H (add_fact he hh)
   · exact case_414 a H (add_fact he hh)
-  · exact case_398 a H (carry_new hh he [(1,[1,-1,-2,-1,1,1,0,0,1])] (by decide +kernel))
+  · exact case_398 a H (carry_new hh he [(1,[1,-1,-2,-1,1,1,0,0,1])])
   · exact case_415 a H (add_fact he hh)
-  · exact case_398 a H (carry_new hh he [(2,[1,1,2,1,-1,-1,1,0,-1]),(2,[1,-1,-2,-1,1,1,1,0,1])] (by decide +kernel))
-  · exact case_415 a H (carry_new hh he [(1,[1,0,0,-1,0,1])] (by decide +kernel))
+  · exact case_398 a H (carry_new hh he [(2,[1,1,2,1,-1,-1,1,0,-1]),(2,[1,-1,-2,-1,1,1,1,0,1])])
+  · exact case_415 a H (carry_new hh he [(1,[1,0,0,-1,0,1])])
   · exact case_416 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_418 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history418) : False := by
   exact finish_shape H _ hh
     ![0,1,4,5,6,10,11,12,13,14,15] 0 ![(1,[]),(1,[]),(1,[-1,3,1,1,-1,1,-1,3]),(1,[-1,3,1,1,-1,1,-1,4]),(1,[-1,3,1,1,-1,1,-1,4,1]),(1,[-2,6,2,2,-1,2,-2,7,1]),(1,[-2,6,3,2,-1,2,-2,7,1]),(1,[-2,7,3,2,-1,2,-2,8,1]),(1,[-2,8,3,2,-1,3,-3,9,1]),(1,[-2,8,4,3,-1,2,-3,9,1]),(1,[-2,9,4,3,-1,3,-3,10,1])]
@@ -8716,13 +8305,12 @@ private def choices417 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,0,0,-1])),
     ((4,8,9,10),(-1,[1,1,0,0,0,-1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_417 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history417) : False := by
-  rcases split_right H hh 4 choices417 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices417 with he | he | he | he | doneFalse
   · exact case_418 a H (add_fact he hh)
-  · exact case_396 a H (carry_new hh he [(1,[1,0,-1,-1,1]),(1,[0,1,-1,0,0,1,0,1])] (by decide +kernel))
-  · exact case_398 a H (carry_new hh he [(1,[1,-1,-1,-1,1,0,0,-1,1]),(1,[0,1,-1,0,0,1,0,1])] (by decide +kernel))
-  · exact case_398 a H (carry_new hh he [(1,[1,-2,0,-1,1,-1,1,-2,1]),(1,[1,-1,1,0,0,-1,1,-1]),(1,[0,1,-1,0,0,1,0,1])] (by decide +kernel))
+  · exact case_396 a H (carry_new hh he [(1,[1,0,-1,-1,1]),(1,[0,1,-1,0,0,1,0,1])])
+  · exact case_398 a H (carry_new hh he [(1,[1,-1,-1,-1,1,0,0,-1,1]),(1,[0,1,-1,0,0,1,0,1])])
+  · exact case_398 a H (carry_new hh he [(1,[1,-2,0,-1,1,-1,1,-2,1]),(1,[1,-1,1,0,0,-1,1,-1]),(1,[0,1,-1,0,0,1,0,1])])
   · exact doneFalse
 
 private def choices411 : List Choice :=
@@ -8738,14 +8326,13 @@ private def choices411 : List Choice :=
     ((3,4,7,8),(0,[])),
     ((4,5,8,9),(-1,[-1,-1,1,1])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_411 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history411) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices411 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices411 with he | he | he | he | he | doneFalse
   · exact case_412 a H (add_fact he hh)
-  · exact case_412 a H (carry_new hh he [(1,[1,-1,0,0,0,0,0,1])] (by decide +kernel))
+  · exact case_412 a H (carry_new hh he [(1,[1,-1,0,0,0,0,0,1])])
   · exact case_417 a H (add_fact he hh)
-  · exact case_417 a H (carry_new hh he [(1,[1,0,0,0,-1,1,-1,1])] (by decide +kernel))
-  · exact case_417 a H (carry_new hh he [(1,[1,1,0,0,-1,0,-1])] (by decide +kernel))
+  · exact case_417 a H (carry_new hh he [(1,[1,0,0,0,-1,1,-1,1])])
+  · exact case_417 a H (carry_new hh he [(1,[1,1,0,0,-1,0,-1])])
   · exact doneFalse
 
 private def choices420 : List Choice :=
@@ -8765,11 +8352,9 @@ private def choices420 : List Choice :=
     ((3,7,8,10),(-1,[0,0,-1])),
     ((3,7,9,10),(-1,[0,1,0,-1,-1])),
     ((3,8,9,10),(-1,[1,1,0,-1,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_420 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history420) : False := by
-  exact split_right H hh 3 choices420 (by decide +kernel)
+  exact split_right H hh 3 choices420
 
-set_option maxHeartbeats 4000000 in
 private theorem case_422 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history422) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,8,9,10,12,13] 0 ![(1,[]),(1,[]),(1,[2,-1,0,1,-1,-1,-1,0,2]),(1,[2,-1,0,1,-1,-1,-1,1,2]),(1,[2,-1,0,1,-1,-1,-1,1,3]),(1,[4,-2,0,2,-1,-2,-2,1,5]),(1,[6,-3,1,3,-2,-3,-3,1,7]),(1,[7,-3,1,3,-2,-4,-3,1,8]),(1,[8,-3,1,3,-2,-4,-4,1,9]),(1,[10,-4,2,5,-3,-6,-5,1,11]),(1,[11,-4,2,5,-3,-6,-5,1,12])]
@@ -8792,11 +8377,10 @@ private def choices421 : List Choice :=
     ((3,7,8,10),(-1,[0,0,-1])),
     ((3,7,9,10),(-1,[0,1,0,-1,-1])),
     ((3,8,9,10),(-2,[1,2,-1,-2,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_421 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history421) : False := by
-  rcases split_right H hh 3 choices421 (by decide +kernel) with he | he | doneFalse
+  rcases split_right H hh 3 choices421 with he | he | doneFalse
   · exact case_422 a H (add_fact he hh)
-  · exact case_422 a H (carry_new hh he [(1,[1,0,-1,-1,1,1])] (by decide +kernel))
+  · exact case_422 a H (carry_new hh he [(1,[1,0,-1,-1,1,1])])
   · exact doneFalse
 
 private def choices423 : List Choice :=
@@ -8816,9 +8400,8 @@ private def choices423 : List Choice :=
     ((3,7,8,10),(-1,[0,0,-1])),
     ((3,7,9,10),(-1,[-1])),
     ((3,8,9,10),(-1,[-1,0,0,0,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_423 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history423) : False := by
-  exact split_right H hh 3 choices423 (by decide +kernel)
+  exact split_right H hh 3 choices423
 
 private def choices419 : List Choice :=
   [
@@ -8832,16 +8415,14 @@ private def choices419 : List Choice :=
     ((4,7,8,10),(-1,[0,-1])),
     ((4,7,9,10),(-1,[1,0,-1,-1])),
     ((4,8,9,10),(-1,[1,0,-1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_419 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history419) : False := by
-  rcases split_right H hh 4 choices419 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices419 with he | he | he | he | doneFalse
   · exact case_420 a H (add_fact he hh)
   · exact case_421 a H (add_fact he hh)
-  · exact case_420 a H (carry_new hh he [(1,[1,0,-1,0,1])] (by decide +kernel))
+  · exact case_420 a H (carry_new hh he [(1,[1,0,-1,0,1])])
   · exact case_423 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_426 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history426) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,6,9,10,11,14,15] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,1,3]),(1,[0,-3,1,0,1,0,0,2,4]),(1,[1,-4,1,0,1,0,0,2,5]),(1,[2,-5,1,0,1,1,-1,2,6]),(1,[2,-6,2,1,1,0,-1,3,7]),(1,[3,-7,2,1,1,1,-1,3,8])]
@@ -8862,11 +8443,10 @@ private def choices425 : List Choice :=
     ((3,4,8,9),(1,[-1,1,1,0,-1,0,1])),
     ((3,4,8,10),(1,[-1,1,1,0,0,0,1])),
     ((3,4,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_425 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history425) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,9),(3,7),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices425 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(2,9),(3,7),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices425 with he | he | doneFalse
   · exact case_426 a H (add_fact he hh)
-  · exact case_426 a H (carry_new hh he [(1,[1,1,0,0,0,-1])] (by decide +kernel))
+  · exact case_426 a H (carry_new hh he [(1,[1,1,0,0,0,-1])])
   · exact doneFalse
 
 private def choices427 : List Choice :=
@@ -8881,9 +8461,8 @@ private def choices427 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,0,0,-1])),
     ((4,8,9,10),(-1,[1,0,0,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_427 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history427) : False := by
-  exact split_right H hh 4 choices427 (by decide +kernel)
+  exact split_right H hh 4 choices427
 
 private def choices424 : List Choice :=
   [
@@ -8904,9 +8483,8 @@ private def choices424 : List Choice :=
     ((2,5,8,9),(-1,[-1,-1,1,1])),
     ((4,5,8,9),(1,[1,1,-1,-1])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_424 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history424) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,5),(2,6),(2,9),(3,5),(3,6),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices424 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,5),(2,6),(2,9),(3,5),(3,6),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices424 with he | he | doneFalse
   · exact case_425 a H (add_fact he hh)
   · exact case_427 a H (add_fact he hh)
   · exact doneFalse
@@ -8934,9 +8512,8 @@ private def choices428 : List Choice :=
     ((3,4,8,9),(1,[1,1,0,-1,0,1])),
     ((3,5,8,9),(1,[1,1,-1,-1])),
     ((4,5,8,9),(1,[1,1,-1,-1,0,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_428 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history428) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,9),(2,5),(2,6),(3,5),(3,6),(3,9),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(6,9),(6,10),(7,10),(8,10),(9,10)] choices428 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,9),(2,5),(2,6),(3,5),(3,6),(3,9),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(6,9),(6,10),(7,10),(8,10),(9,10)] choices428
 
 private def choices410 : List Choice :=
   [
@@ -8950,12 +8527,11 @@ private def choices410 : List Choice :=
     ((0,3,4,6),(0,[])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_410 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history410) : False := by
-  rcases split_left H hh 6 choices410 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices410 with he | he | he | he | he | doneFalse
   · exact case_411 a H (add_fact he hh)
   · exact case_419 a H (add_fact he hh)
-  · exact case_411 a H (carry_new hh he [(1,[1,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_411 a H (carry_new hh he [(1,[1,0,-1,0,0,1])])
   · exact case_424 a H (add_fact he hh)
   · exact case_428 a H (add_fact he hh)
   · exact doneFalse
@@ -8968,9 +8544,8 @@ private def choices370 : List Choice :=
     ((5,7,8,10),(0,[])),
     ((5,7,9,10),(-1,[0,-1])),
     ((5,8,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_370 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history370) : False := by
-  rcases split_right H hh 5 choices370 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 5 choices370 with he | he | he | he | doneFalse
   · exact case_371 a H (add_fact he hh)
   · exact case_379 a H (add_fact he hh)
   · exact case_392 a H (add_fact he hh)
@@ -8989,9 +8564,8 @@ private def choices432 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1,0,1,-1])),
     ((4,7,9,10),(-1,[1,-1,0,1,-1,0,1,2])),
     ((4,8,9,10),(-1,[1,-1,0,1,0,-1,1,2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_432 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history432) : False := by
-  exact split_right H hh 4 choices432 (by decide +kernel)
+  exact split_right H hh 4 choices432
 
 private def choices433 : List Choice :=
   [
@@ -9005,9 +8579,8 @@ private def choices433 : List Choice :=
     ((0,3,4,6),(1,[0,0,0,1])),
     ((0,3,5,6),(1,[1,0,-1,1])),
     ((0,4,5,6),(1,[2,-1,-1,2,0,-1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_433 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history433) : False := by
-  exact split_left H hh 6 choices433 (by decide +kernel)
+  exact split_left H hh 6 choices433
 
 private def choices435 : List Choice :=
   [
@@ -9021,11 +8594,9 @@ private def choices435 : List Choice :=
     ((4,7,8,10),(-3,[2,-2,-3,-1,3,-1,-1,5,3])),
     ((4,7,9,10),(-1,[1,0,-1,0,1,-1,0,2,1])),
     ((4,8,9,10),(-3,[4,-1,-3,1,3,-2,-2,7,3]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_435 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history435) : False := by
-  exact split_right H hh 4 choices435 (by decide +kernel)
+  exact split_right H hh 4 choices435
 
-set_option maxHeartbeats 4000000 in
 private theorem case_436 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history436) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,7,10,11,12,13,14] 0 ![(1,[]),(1,[]),(1,[0,0,-1,0,0,0,0,0,1]),(1,[0,0,-1,0,0,0,0,1,1]),(1,[0,0,-1,0,0,0,0,1,2]),(1,[0,0,-2,0,1,0,0,2,3]),(1,[3,1,-2,-1,1,2,-1,2,6]),(1,[4,1,-2,-1,1,2,-1,2,7]),(1,[5,1,-2,-1,1,3,-2,2,8]),(1,[6,2,-2,-1,1,3,-2,2,9]),(1,[7,2,-2,-1,1,4,-2,2,10])]
@@ -9043,9 +8614,8 @@ private def choices437 : List Choice :=
     ((0,3,4,6),(1,[0,0,0,0,1])),
     ((0,3,5,6),(1,[3,1,0,-1,1,-1,-1])),
     ((0,4,5,6),(1,[3,1,-2,-1,3,-1,-1,2,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_437 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history437) : False := by
-  exact split_left H hh 6 choices437 (by decide +kernel)
+  exact split_left H hh 6 choices437
 
 private def choices434 : List Choice :=
   [
@@ -9061,9 +8631,8 @@ private def choices434 : List Choice :=
     ((5,6,8,9),(-1,[0,0,-1,0,0,1])),
     ((5,6,8,10),(-1,[0,0,-1])),
     ((5,6,9,10),(-3,[1,0,-1,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_434 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history434) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices434 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices434 with he | he | he | doneFalse
   · exact case_435 a H (add_fact he hh)
   · exact case_436 a H (add_fact he hh)
   · exact case_437 a H (add_fact he hh)
@@ -9088,9 +8657,8 @@ private def choices431 : List Choice :=
     ((5,7,8,10),(-1,[0,-1,0,1,-1])),
     ((6,7,8,9),(0,[])),
     ((6,7,8,10),(1,[0,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_431 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history431) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices431 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices431 with he | he | he | doneFalse
   · exact case_432 a H (add_fact he hh)
   · exact case_433 a H (add_fact he hh)
   · exact case_434 a H (add_fact he hh)
@@ -9108,9 +8676,8 @@ private def choices438 : List Choice :=
     ((0,3,4,6),(1,[0,0,1])),
     ((0,3,5,6),(1,[1,-1,1])),
     ((0,4,5,6),(1,[2,-1,2,0,-1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_438 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history438) : False := by
-  exact split_left H hh 6 choices438 (by decide +kernel)
+  exact split_left H hh 6 choices438
 
 private def choices440 : List Choice :=
   [
@@ -9124,9 +8691,8 @@ private def choices440 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1,0,1,-1])),
     ((4,7,9,10),(-1,[0,0,0,0,-1])),
     ((4,8,9,10),(-3,[0,-1,1,0,-2,-2]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_440 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history440) : False := by
-  exact split_right H hh 4 choices440 (by decide +kernel)
+  exact split_right H hh 4 choices440
 
 private def choices441 : List Choice :=
   [
@@ -9140,9 +8706,8 @@ private def choices441 : List Choice :=
     ((0,3,4,6),(1,[0,0,0,1])),
     ((0,3,5,6),(1,[3,1,-1,1,-1,-1])),
     ((0,4,5,6),(1,[3,1,-1,3,-1,-1,2,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_441 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history441) : False := by
-  exact split_left H hh 6 choices441 (by decide +kernel)
+  exact split_left H hh 6 choices441
 
 private def choices439 : List Choice :=
   [
@@ -9159,10 +8724,9 @@ private def choices439 : List Choice :=
     ((5,6,8,9),(-1,[0,-1,0,0,1])),
     ((5,6,8,10),(-1,[0,-1])),
     ((5,6,9,10),(-3,[1,-1,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_439 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history439) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices439 (by decide +kernel) with he | he | he | doneFalse
-  · exact case_434 a H (carry_new hh he [] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)] choices439 with he | he | he | doneFalse
+  · exact case_434 a H (carry_new hh he [])
   · exact case_440 a H (add_fact he hh)
   · exact case_441 a H (add_fact he hh)
   · exact doneFalse
@@ -9187,9 +8751,8 @@ private def choices430 : List Choice :=
     ((5,7,8,10),(-1,[-1,0,1,-1])),
     ((6,7,8,9),(0,[])),
     ((6,7,8,10),(1,[0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_430 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history430) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices430 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(6,10),(7,8),(7,10),(8,10),(9,10)] choices430 with he | he | he | doneFalse
   · exact case_431 a H (add_fact he hh)
   · exact case_438 a H (add_fact he hh)
   · exact case_439 a H (add_fact he hh)
@@ -9212,9 +8775,8 @@ private def choices444 : List Choice :=
     ((0,4,5,7),(-1,[-1,0,1,-1])),
     ((0,4,6,7),(-1,[-1,1,1,-1,0,0,0,1])),
     ((0,5,6,7),(-1,[0,-1,-1,-1,1,0,0,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_444 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history444) : False := by
-  exact split_left H hh 7 choices444 (by decide +kernel)
+  exact split_left H hh 7 choices444
 
 private def choices443 : List Choice :=
   [
@@ -9228,13 +8790,11 @@ private def choices443 : List Choice :=
     ((4,7,8,10),(-1,[0,-1])),
     ((4,7,9,10),(-1,[0,0,0,-1])),
     ((4,8,9,10),(-1,[0,0,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_443 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history443) : False := by
-  rcases split_right H hh 4 choices443 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 4 choices443 with he | doneFalse
   · exact case_444 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_447 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history447) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,7,9,10,11,12,13] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,2,3]),(1,[0,-3,1,0,1,0,0,2,4]),(1,[-1,-4,2,1,1,-1,0,1,5]),(1,[-2,-5,3,2,1,-1,-1,0,6]),(1,[-1,-5,3,2,1,-1,-1,1,6]),(1,[-2,-6,4,3,1,-1,-1,0,7])]
@@ -9266,9 +8826,8 @@ private def choices446 : List Choice :=
     ((4,5,9,10),(-1,[0,-1,-1,1])),
     ((4,6,9,10),(-1,[0,0,-1])),
     ((5,6,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_446 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history446) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,4),(1,5),(1,8),(2,4),(2,8),(2,9),(3,8),(3,10),(4,8),(4,10),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices446 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(1,4),(1,5),(1,8),(2,4),(2,8),(2,9),(3,8),(3,10),(4,8),(4,10),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices446 with he | doneFalse
   · exact case_447 a H (add_fact he hh)
   · exact doneFalse
 
@@ -9285,9 +8844,8 @@ private def choices445 : List Choice :=
     ((4,5,7,9),(-1,[-1,-1,1,0,1])),
     ((4,5,8,9),(-1,[-1,-1,1])),
     ((5,6,9,10),(-1,[0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_445 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history445) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices445 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices445 with he | doneFalse
   · exact case_446 a H (add_fact he hh)
   · exact doneFalse
 
@@ -9309,9 +8867,8 @@ private def choices448 : List Choice :=
     ((4,5,9,10),(-1,[-1,-1,1])),
     ((4,6,9,10),(-1,[0,-1])),
     ((5,6,9,10),(-1,[0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_448 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history448) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,7),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices448 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,7),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices448
 
 private def choices449 : List Choice :=
   [
@@ -9340,9 +8897,8 @@ private def choices449 : List Choice :=
     ((2,4,7,9),(1,[1,1,0,0,-1])),
     ((3,4,6,9),(1,[1,1,-1,0,-1])),
     ((3,4,7,9),(1,[1,1,-1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_449 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history449) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,9),(2,4),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,7),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices449 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,9),(2,4),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,7),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices449
 
 private def choices442 : List Choice :=
   [
@@ -9356,34 +8912,29 @@ private def choices442 : List Choice :=
     ((0,3,4,6),(1,[0,1])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_442 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history442) : False := by
-  rcases split_left H hh 6 choices442 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices442 with he | he | he | he | doneFalse
   · exact case_443 a H (add_fact he hh)
   · exact case_445 a H (add_fact he hh)
   · exact case_448 a H (add_fact he hh)
   · exact case_449 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_453 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history453) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,7,8,9,10,11,12] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,2,3]),(1,[0,-2,1,0,1,0,0,2,3]),(1,[0,-2,2,1,1,-1,0,2,3]),(1,[0,-2,3,2,1,-1,-1,2,3]),(1,[1,-3,1,0,2,-1,0,3,4]),(1,[1,-3,2,1,2,-1,0,3,4])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_454 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history454) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,7,8,9,10,12,13] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,2,3]),(1,[0,-2,1,0,1,0,0,2,3]),(1,[0,-2,2,1,1,-1,0,2,3]),(1,[0,-2,3,2,1,-1,-1,2,3]),(1,[1,-3,2,1,2,-1,-1,3,4]),(1,[1,-3,3,2,2,-1,-1,3,4])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_455 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history455) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,7,8,9,10,13,14] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,2,3]),(1,[0,-2,1,0,1,0,0,2,3]),(1,[0,-2,2,1,1,-1,0,2,3]),(1,[0,-2,3,2,1,-1,-1,2,3]),(1,[1,-3,3,1,2,-1,-1,3,4]),(1,[1,-3,4,2,2,-1,-1,3,4])]
     (by decide +kernel) (by decide +kernel)
 
-set_option maxHeartbeats 4000000 in
 private theorem case_456 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history456) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,7,8,9,10,14,15] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,2,3]),(1,[0,-2,1,0,1,0,0,2,3]),(1,[0,-2,2,1,1,-1,0,2,3]),(1,[0,-2,3,2,1,-1,-1,2,3]),(1,[1,-3,4,2,2,-2,-1,3,4]),(1,[1,-3,5,3,2,-2,-1,3,4])]
@@ -9401,17 +8952,15 @@ private def choices452 : List Choice :=
     ((4,7,8,10),(0,[])),
     ((4,7,9,10),(-1,[-1,1,0,1,-1,0,1,1])),
     ((4,8,9,10),(-1,[-1,2,1,1,-1,-1,1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_452 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history452) : False := by
-  rcases split_right H hh 4 choices452 (by decide +kernel) with he | he | he | he | he | doneFalse
+  rcases split_right H hh 4 choices452 with he | he | he | he | he | doneFalse
   · exact case_453 a H (add_fact he hh)
   · exact case_454 a H (add_fact he hh)
-  · exact case_454 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])] (by decide +kernel))
+  · exact case_454 a H (carry_new hh he [(1,[1,0,0,-1,0,0,1])])
   · exact case_455 a H (add_fact he hh)
   · exact case_456 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_458 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history458) : False := by
   exact finish_shape H _ hh
     ![0,1,3,4,5,9,10,11,12,13,14] 0 ![(1,[]),(1,[]),(1,[-1,1,4,4,-1,-2,-1,-1]),(1,[-1,1,4,4,-1,-2,-1]),(1,[-1,1,4,4,-1,-2,-1,0,1]),(1,[-2,2,8,8,-1,-4,-2,0,1]),(1,[-2,2,9,8,-1,-4,-2,0,1]),(1,[-2,2,10,9,-1,-5,-2,0,1]),(1,[-2,2,11,10,-1,-5,-3,0,1]),(1,[-2,3,12,11,-1,-6,-3,0,1]),(1,[-2,3,13,12,-1,-6,-3,0,1])]
@@ -9429,11 +8978,10 @@ private def choices457 : List Choice :=
     ((4,7,8,10),(-1,[-1,0,-1])),
     ((4,7,9,10),(-1,[0,0,0,0,-1])),
     ((4,8,9,10),(-1,[0,0,1,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_457 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history457) : False := by
-  rcases split_right H hh 4 choices457 (by decide +kernel) with he | he | doneFalse
+  rcases split_right H hh 4 choices457 with he | he | doneFalse
   · exact case_458 a H (add_fact he hh)
-  · exact case_453 a H (carry_new hh he [(1,[1,-1,-3,-3,1,1,1,1,1])] (by decide +kernel))
+  · exact case_453 a H (carry_new hh he [(1,[1,-1,-3,-3,1,1,1,1,1])])
   · exact doneFalse
 
 private def choices451 : List Choice :=
@@ -9463,11 +9011,10 @@ private def choices451 : List Choice :=
     ((4,5,6,8),(-1,[-2,-2,1,1,1,1])),
     ((4,5,7,8),(-1,[-1,-1,1,0,1])),
     ((6,7,8,9),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_451 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history451) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,8),(2,3),(2,4),(2,7),(2,8),(3,8),(4,8),(5,6),(5,7),(5,8),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)] choices451 (by decide +kernel) with he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(1,8),(2,3),(2,4),(2,7),(2,8),(3,8),(4,8),(5,6),(5,7),(5,8),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)] choices451 with he | he | he | doneFalse
   · exact case_452 a H (add_fact he hh)
-  · exact case_452 a H (carry_new hh he [(1,[1,-1,-1,0,0,1,0,1])] (by decide +kernel))
+  · exact case_452 a H (carry_new hh he [(1,[1,-1,-1,0,0,1,0,1])])
   · exact case_457 a H (add_fact he hh)
   · exact doneFalse
 
@@ -9489,9 +9036,8 @@ private def choices459 : List Choice :=
     ((3,4,9,10),(1,[1,1,0,0,0,0,-1])),
     ((3,5,9,10),(-1,[-1,-1,1,0,0,1,1])),
     ((4,5,9,10),(-1,[-1,-1,1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_459 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history459) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(2,7),(3,5),(3,6),(3,7),(3,8),(3,10),(4,5),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices459 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(2,7),(3,5),(3,6),(3,7),(3,8),(3,10),(4,5),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)] choices459
 
 private def choices460 : List Choice :=
   [
@@ -9513,9 +9059,8 @@ private def choices460 : List Choice :=
     ((2,3,7,8),(1,[1,1,0,0,-1])),
     ((2,4,7,8),(1,[1,1,0,0,-1,0,-1])),
     ((3,4,7,8),(1,[1,1,0,0,-1,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_460 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history460) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(3,8),(4,7),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices460 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(3,8),(4,7),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices460
 
 private def choices461 : List Choice :=
   [
@@ -9555,9 +9100,8 @@ private def choices461 : List Choice :=
     ((2,4,6,8),(1,[2,2,0,-1,-1,1,1])),
     ((2,4,7,8),(1,[1,1,0,0,-1])),
     ((3,4,6,7),(1,[1,1,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_461 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history461) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(1,8),(2,4),(2,5),(2,6),(2,7),(2,8),(3,5),(3,6),(3,7),(4,6),(4,7),(5,10),(6,10),(7,10),(8,10),(9,10)] choices461 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,7),(1,8),(2,4),(2,5),(2,6),(2,7),(2,8),(3,5),(3,6),(3,7),(4,6),(4,7),(5,10),(6,10),(7,10),(8,10),(9,10)] choices461
 
 private def choices450 : List Choice :=
   [
@@ -9571,16 +9115,14 @@ private def choices450 : List Choice :=
     ((0,3,4,6),(1,[0,1])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_450 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history450) : False := by
-  rcases split_left H hh 6 choices450 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices450 with he | he | he | he | doneFalse
   · exact case_451 a H (add_fact he hh)
   · exact case_459 a H (add_fact he hh)
   · exact case_460 a H (add_fact he hh)
   · exact case_461 a H (add_fact he hh)
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_465 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history465) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,7,8,10,12,13,15] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,2,3]),(1,[0,-2,1,0,1,0,0,2,3]),(1,[1,-3,1,0,1,0,0,3,4]),(1,[2,-4,1,0,1,1,-1,4,5]),(1,[2,-4,2,1,1,0,-1,4,5]),(1,[3,-5,2,1,1,1,-1,5,6])]
@@ -9599,14 +9141,13 @@ private def choices464 : List Choice :=
     ((3,4,7,8),(0,[])),
     ((4,5,8,9),(-1,[-1,-1,-1,1,1,0,1,1])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_464 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history464) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,4),(2,6),(2,7),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices464 (by decide +kernel) with he | he | he | he | he | doneFalse
-  · exact case_453 a H (carry_new hh he [(1,[2,-1,1,1,-1,1,-1,-1,1]),(1,[1,-1,-1,0,0,1,0,0,1])] (by decide +kernel))
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(1,7),(2,4),(2,6),(2,7),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices464 with he | he | he | he | he | doneFalse
+  · exact case_453 a H (carry_new hh he [(1,[2,-1,1,1,-1,1,-1,-1,1]),(1,[1,-1,-1,0,0,1,0,0,1])])
   · exact case_465 a H (add_fact he hh)
-  · exact case_453 a H (carry_new hh he [(1,[2,1,1,1,-1,1,-1,1,-1]),(1,[1,0,-1,0,0,1,0,1])] (by decide +kernel))
-  · exact case_453 a H (carry_new hh he [(1,[2,1,1,1,-1,-1,1,-1,1]),(1,[1,0,-1,0,0,0,1,0,1])] (by decide +kernel))
-  · exact case_453 a H (carry_new hh he [(1,[2,1,3,1,-1,-1,-1,-1,-1])] (by decide +kernel))
+  · exact case_453 a H (carry_new hh he [(1,[2,1,1,1,-1,1,-1,1,-1]),(1,[1,0,-1,0,0,1,0,1])])
+  · exact case_453 a H (carry_new hh he [(1,[2,1,1,1,-1,-1,1,-1,1]),(1,[1,0,-1,0,0,0,1,0,1])])
+  · exact case_453 a H (carry_new hh he [(1,[2,1,3,1,-1,-1,-1,-1,-1])])
   · exact doneFalse
 
 private def choices463 : List Choice :=
@@ -9624,16 +9165,14 @@ private def choices463 : List Choice :=
     ((3,4,6,7),(0,[])),
     ((4,5,8,9),(-1,[-1,-1,1,1])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_463 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history463) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,4),(2,5),(2,6),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices463 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,4),(2,5),(2,6),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices463 with he | he | he | he | doneFalse
   · exact case_464 a H (add_fact he hh)
-  · exact case_464 a H (carry_new hh he [(1,[1,-1,0,0,0,0,0,1])] (by decide +kernel))
-  · exact case_457 a H (carry_new hh he [(1,[-1,1,1,0,-1,0,0,-1]),(1,[1,-1,0,0,1,0,0,1])] (by decide +kernel))
-  · exact case_457 a H (carry_new hh he [(1,[-1,0,1])] (by decide +kernel))
+  · exact case_464 a H (carry_new hh he [(1,[1,-1,0,0,0,0,0,1])])
+  · exact case_457 a H (carry_new hh he [(1,[-1,1,1,0,-1,0,0,-1]),(1,[1,-1,0,0,1,0,0,1])])
+  · exact case_457 a H (carry_new hh he [(1,[-1,0,1])])
   · exact doneFalse
 
-set_option maxHeartbeats 4000000 in
 private theorem case_468 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history468) : False := by
   exact finish_shape H _ hh
     ![0,1,2,3,4,7,9,10,11,13,14] 0 ![(1,[]),(1,[]),(1,[0,-1,0,0,0,0,0,0,1]),(1,[0,-1,0,0,0,0,0,1,1]),(1,[0,-1,0,0,0,0,0,1,2]),(1,[0,-2,0,0,1,0,0,2,3]),(1,[0,-3,1,0,1,0,0,2,4]),(1,[1,-3,1,0,1,0,0,2,5]),(1,[2,-3,1,0,1,1,-1,2,6]),(1,[2,-4,2,1,1,0,-1,2,7]),(1,[3,-4,2,1,1,1,-1,2,8])]
@@ -9651,9 +9190,8 @@ private def choices469 : List Choice :=
     ((4,7,8,10),(-1,[0,0,0,-1])),
     ((4,7,9,10),(-1,[0,-2,1,0,1,-1,0,1,2])),
     ((4,8,9,10),(-1,[1,-3,2,0,1,-1,-1,1,3]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_469 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history469) : False := by
-  exact split_right H hh 4 choices469 (by decide +kernel)
+  exact split_right H hh 4 choices469
 
 private def choices467 : List Choice :=
   [
@@ -9668,9 +9206,8 @@ private def choices467 : List Choice :=
     ((3,5,8,9),(-1,[0,-1,-1,1,1,0,1,1])),
     ((4,5,8,9),(-1,[0,-1,-1,1,1])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_467 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history467) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(3,9),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices467 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(2,4),(2,5),(2,6),(3,5),(3,6),(3,7),(3,9),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices467 with he | he | doneFalse
   · exact case_468 a H (add_fact he hh)
   · exact case_469 a H (add_fact he hh)
   · exact doneFalse
@@ -9687,9 +9224,8 @@ private def choices470 : List Choice :=
     ((4,7,8,10),(-1,[0,0,-1])),
     ((4,7,9,10),(-1,[0,0,0,0,-1])),
     ((4,8,9,10),(-1,[1,0,0,0,-1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_470 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history470) : False := by
-  exact split_right H hh 4 choices470 (by decide +kernel)
+  exact split_right H hh 4 choices470
 
 private def choices466 : List Choice :=
   [
@@ -9707,9 +9243,8 @@ private def choices466 : List Choice :=
     ((3,5,8,9),(-1,[-1,-1,1,1,0,1,1])),
     ((4,5,8,9),(-1,[-1,-1,1,1])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_466 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history466) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,9),(4,5),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices466 (by decide +kernel) with he | he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,9),(4,5),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices466 with he | he | doneFalse
   · exact case_467 a H (add_fact he hh)
   · exact case_470 a H (add_fact he hh)
   · exact doneFalse
@@ -9731,9 +9266,8 @@ private def choices473 : List Choice :=
     ((3,7,8,10),(-1,[0,-1,0,-1,1,0,0,1,2])),
     ((3,7,9,10),(-1,[0,-2,1,0,1,-1,0,2,3])),
     ((3,8,9,10),(-1,[1,-3,2,0,1,-1,-1,3,4]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_473 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history473) : False := by
-  exact split_right H hh 3 choices473 (by decide +kernel)
+  exact split_right H hh 3 choices473
 
 private def choices472 : List Choice :=
   [
@@ -9753,9 +9287,8 @@ private def choices472 : List Choice :=
     ((3,4,7,9),(1,[-1,1,1,0,0,-1,1])),
     ((3,4,8,9),(1,[-1,1,1,0,-1,0,1])),
     ((5,6,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_472 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history472) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,7),(4,8),(4,9),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices472 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(2,9),(3,5),(3,6),(3,9),(4,6),(4,7),(4,8),(4,9),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)] choices472 with he | doneFalse
   · exact case_473 a H (add_fact he hh)
   · exact doneFalse
 
@@ -9779,9 +9312,8 @@ private def choices471 : List Choice :=
     ((2,3,8,9),(1,[1,1,0,-1])),
     ((2,4,8,9),(1,[1,1,0,-1,0,0,-1])),
     ((3,4,8,9),(1,[1,1,0,-1,0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_471 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history471) : False := by
-  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,4),(2,5),(2,6),(2,7),(2,9),(3,5),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices471 (by decide +kernel) with he | doneFalse
+  rcases split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(1,5),(1,6),(2,3),(2,4),(2,5),(2,6),(2,7),(2,9),(3,5),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices471 with he | doneFalse
   · exact case_472 a H (add_fact he hh)
   · exact doneFalse
 
@@ -9812,9 +9344,8 @@ private def choices474 : List Choice :=
     ((3,4,8,9),(1,[1,1,-1,-1])),
     ((3,4,7,10),(1,[1,1,-1,1,-1])),
     ((3,4,8,10),(1,[1,1,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_474 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history474) : False := by
-  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,9),(2,4),(2,5),(2,6),(2,7),(3,5),(3,7),(3,9),(3,10),(4,7),(4,8),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices474 (by decide +kernel)
+  exact split_collision H hh [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,4),(1,5),(1,6),(1,9),(2,4),(2,5),(2,6),(2,7),(3,5),(3,7),(3,9),(3,10),(4,7),(4,8),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)] choices474
 
 private def choices462 : List Choice :=
   [
@@ -9828,9 +9359,8 @@ private def choices462 : List Choice :=
     ((0,3,4,6),(1,[0,1])),
     ((0,3,5,6),(0,[])),
     ((0,4,5,6),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_462 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history462) : False := by
-  rcases split_left H hh 6 choices462 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_left H hh 6 choices462 with he | he | he | he | doneFalse
   · exact case_463 a H (add_fact he hh)
   · exact case_466 a H (add_fact he hh)
   · exact case_471 a H (add_fact he hh)
@@ -9845,9 +9375,8 @@ private def choices429 : List Choice :=
     ((5,7,8,10),(0,[])),
     ((5,7,9,10),(-1,[0,-1])),
     ((5,8,9,10),(-1,[0,0,-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_429 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history429) : False := by
-  rcases split_right H hh 5 choices429 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_right H hh 5 choices429 with he | he | he | he | doneFalse
   · exact case_430 a H (add_fact he hh)
   · exact case_442 a H (add_fact he hh)
   · exact case_450 a H (add_fact he hh)
@@ -9862,9 +9391,8 @@ private def choices140 : List Choice :=
     ((0,2,3,5),(0,[])),
     ((0,2,4,5),(0,[])),
     ((0,3,4,5),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_140 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history140) : False := by
-  rcases split_left H hh 5 choices140 (by decide +kernel) with he | he | he | he | doneFalse
+  rcases split_left H hh 5 choices140 with he | he | he | he | doneFalse
   · exact case_141 a H (add_fact he hh)
   · exact case_274 a H (add_fact he hh)
   · exact case_370 a H (add_fact he hh)
@@ -9876,9 +9404,8 @@ private def choices2 : List Choice :=
     ((6,7,8,10),(0,[])),
     ((6,7,9,10),(0,[])),
     ((6,8,9,10),(-1,[-1]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_2 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history2) : False := by
-  rcases split_right H hh 6 choices2 (by decide +kernel) with he | he | doneFalse
+  rcases split_right H hh 6 choices2 with he | he | doneFalse
   · exact case_3 a H (add_fact he hh)
   · exact case_140 a H (add_fact he hh)
   · exact doneFalse
@@ -9886,18 +9413,16 @@ private theorem case_2 (a : Index → ℕ) (H : Assumptions a) (hh : facts a his
 private def choices1 : List Choice :=
   [
     ((7,8,9,10),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_1 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history1) : False := by
-  rcases split_right H hh 7 choices1 (by decide +kernel) with he | doneFalse
+  rcases split_right H hh 7 choices1 with he | doneFalse
   · exact case_2 a H (add_fact he hh)
   · exact doneFalse
 
 private def choices0 : List Choice :=
   [
     ((0,1,2,3),(0,[]))]
-set_option maxHeartbeats 4000000 in
 private theorem case_0 (a : Index → ℕ) (H : Assumptions a) (hh : facts a history0) : False := by
-  rcases split_left H hh 3 choices0 (by decide +kernel) with he | doneFalse
+  rcases split_left H hh 3 choices0 with he | doneFalse
   · exact case_1 a H (add_fact he hh)
   · exact doneFalse
 

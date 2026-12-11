@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a381616_R1_H1_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 namespace A381616Certificate
 
@@ -104,10 +108,6 @@ theorem build_succ_of_classified {n m : ℕ} (h : Eligible (build n) m)
 An expired deadline remains a valid record but cannot justify skipping a candidate. -/
 def Covered (history : List ℕ) (frontier : ℕ) (due : ℕ → ℕ) : Prop :=
   ∀ k, 0 < k → k < frontier → k ∈ history ∨ BlockedUntil history k (due k)
-
-theorem covered_one (history : List ℕ) (due : ℕ → ℕ) : Covered history 1 due := by
-  intro k hk hf
-  omega
 
 theorem Covered.defer {history : List ℕ} {frontier m deadline : ℕ} {due : ℕ → ℕ}
     (h : Covered history frontier due) (hm : m ≤ frontier)
@@ -1243,12 +1243,6 @@ def savedQueuesProtected (depth limit : ℕ) (history : List ℕ) (trees : LaneT
     let i := lane.index m
     i < 2 ^ depth && limit ≤ (trees.get lane).lookup depth i
 
-theorem savedQueuesProtected_append (depth limit : ℕ) (left right : List ℕ)
-    (trees : LaneTrees) :
-    savedQueuesProtected depth limit (left ++ right) trees =
-      (savedQueuesProtected depth limit left trees && savedQueuesProtected depth limit right trees) := by
-  simp only [savedQueuesProtected, List.all_append]
-
 theorem LaneValid.of_saved {depth limit : ℕ} {history : List ℕ} {trees : LaneTrees}
     {used : ℕ → Bool} {last : ℕ → ℕ} {factor : ℕ → List ℕ}
     (usedSound : ∀ k, used k = true → k ∈ history) (lastValid : LastFactors history last)
@@ -1315,83 +1309,6 @@ theorem ComputedHistoryIndex.index_eq {depth : ℕ} {factor : ℕ → List ℕ}
   rw [indexHistory_append, olderEq]
   exact checked.property
 
-theorem indexHistory_sound {depth : ℕ} {factor : ℕ → List ℕ} {history : List ℕ}
-    (bounds : ∀ m ∈ history, 0 < m ∧ m ≤ 2 ^ depth)
-    (factors : ∀ m ∈ history, 0 < m → Factors m (factor m)) :
-    let index := indexHistory depth factor history
-    index.size = history.length ∧ LastFactors history (lastAt depth index.lastPositions) ∧
-      ∀ m, index.contains depth m = true ↔ m ∈ history := by
-  induction history with
-  | nil =>
-    refine ⟨rfl, (initial_sound depth 1).2.2, fun m => ?_⟩
-    cases depth <;> simp [HistoryIndex.contains, indexHistory, HistoryIndex.extend, lastAt, DeadlineTree.lookup]
-  | cons m history ih =>
-    have head := bounds m List.mem_cons_self
-    have tailBounds : ∀ a ∈ history, 0 < a ∧ a ≤ 2 ^ depth :=
-      fun a ha => bounds a (List.mem_cons_of_mem _ ha)
-    have tailFactors : ∀ a ∈ history, 0 < a → Factors a (factor a) :=
-      fun a ha => factors a (List.mem_cons_of_mem _ ha)
-    obtain ⟨size, lastValid, usedValid⟩ := ih tailBounds tailFactors
-    have mFactors := factors m List.mem_cons_self head.1
-    have factorBounds : ∀ p ∈ factor m, 0 < p ∧ p ≤ 2 ^ depth := by
-      intro p hp
-      have prime := mFactors.2 p hp
-      exact ⟨prime.pos, (Nat.le_of_dvd head.1 ((mFactors.mem_iff prime).mp hp)).trans head.2⟩
-    change ((indexHistory depth factor history).size + 1 = history.length + 1) ∧ _
-    simp only [size, true_and]
-    refine ⟨?_, ?_⟩
-    · change LastFactors (m :: history) (lastAt depth (writeFactors depth
-        ((indexHistory depth factor history).size + 1) (factor m)
-        (indexHistory depth factor history).lastPositions))
-      rw [size]
-      have eq := funext (lastAt_writeFactors
-        (position := history.length + 1) (indexHistory depth factor history).lastPositions factorBounds)
-      exact eq ▸ lastFactors_mark lastValid mFactors
-    · intro a
-      change (lastAt depth (writeFactors depth 1 [m] (indexHistory depth factor history).used) a != 0) = true ↔ _
-      rw [lastAt_writeFactors _ (ps := [m]) (by simpa using head)]
-      by_cases eq : a = m
-      · subst a
-        simp [markFactors]
-      · simpa only [markFactors, List.contains_iff_mem, List.mem_singleton, if_neg eq,
-          List.mem_cons, or_iff_right eq, List.not_mem_nil, if_false, HistoryIndex.contains] using usedValid a
-
-theorem LaneReplayState.sound_of_saved_index {depth limit n : ℕ} {state : LaneReplayState}
-    {factor historyFactor : ℕ → List ℕ} {index : HistoryIndex}
-    (history : state.history = build n)
-    (bounds : ∀ m ∈ state.history, 0 < m ∧ m ≤ 2 ^ (depth + 1))
-    (factors : ∀ m, 0 < m → Factors m (factor m))
-    (historyFactors : ∀ m ∈ state.history, 0 < m → Factors m (historyFactor m))
-    (indexEq : indexHistory (depth + 1) historyFactor state.history = index)
-    (lastEq : state.lastPositions = index.lastPositions)
-    (checks : ∀ lane, (state.queues.get lane).checkLeaves
-      (fun i d => checkSavedDeadline state.history.length
-        (index.contains (depth + 1))
-        (lastAt (depth + 1) state.lastPositions) factor (lane.value i) d) depth 0 = true)
-    (checkedUsed : savedQueuesProtected depth limit state.history state.queues = true) :
-    state.Sound depth limit n := by
-  have indexSound := indexHistory_sound bounds historyFactors
-  rw [indexEq] at indexSound
-  obtain ⟨_, lastValid, usedValid⟩ := indexSound
-  have indexed : LastFactors state.history (lastAt (depth + 1) state.lastPositions) := by
-    simpa only [lastEq] using lastValid
-  exact ⟨history, LaneValid.of_saved (fun k => (usedValid k).mp) indexed factors checks checkedUsed,
-    indexed⟩
-
-theorem LaneReplayState.sound_of_saved {depth limit n : ℕ} {state : LaneReplayState}
-    {factor : ℕ → List ℕ}
-    (history : state.history = build n)
-    (bounds : ∀ m ∈ state.history, 0 < m ∧ m ≤ 2 ^ (depth + 1))
-    (factors : ∀ m, 0 < m → Factors m (factor m))
-    (lastEq : state.lastPositions = (indexHistory (depth + 1) factor state.history).lastPositions)
-    (checks : ∀ lane, (state.queues.get lane).checkLeaves
-      (fun i d => checkSavedDeadline state.history.length
-        ((indexHistory (depth + 1) factor state.history).contains (depth + 1))
-        (lastAt (depth + 1) state.lastPositions) factor (lane.value i) d) depth 0 = true)
-    (checkedUsed : savedQueuesProtected depth limit state.history state.queues = true) :
-    state.Sound depth limit n :=
-  sound_of_saved_index history bounds factors (fun m _ => factors m) rfl lastEq checks checkedUsed
-
 theorem factors_primeFactorsList {m : ℕ} (hm : 0 < m) : Factors m m.primeFactorsList :=
   ⟨Nat.prod_primeFactorsList hm.ne', fun _ => Nat.prime_of_mem_primeFactorsList⟩
 
@@ -1420,32 +1337,6 @@ theorem ReplayState.run_sound {depth limit : ℕ} {factor : ℕ → List ℕ}
       · exact sound
       · exact ih _ _ (step_sound sound ht hf (by assumption))
     · exact sound
-
-/-- Run from a checkpoint without separately passing its index and state. -/
-def advance (depth limit : ℕ) (factor : ℕ → List ℕ) (fuel : ℕ)
-    (prior : ℕ × ReplayState) : ℕ × ReplayState :=
-  prior.2.run depth limit factor fuel prior.1
-
-theorem advance_add (depth limit : ℕ) (factor : ℕ → List ℕ) (a b : ℕ)
-    (prior : ℕ × ReplayState) :
-    advance depth limit factor (a + b) prior =
-      advance depth limit factor b (advance depth limit factor a prior) := by
-  induction a generalizing prior with
-  | zero =>
-    cases prior
-    simp [advance, ReplayState.run]
-  | succ a ih =>
-    rcases prior with ⟨index, state⟩
-    simp only [advance, Nat.succ_add, ReplayState.run]
-    split
-    · rename_i h
-      split
-      · rename_i hn
-        cases b <;> simp [ReplayState.run, h, hn]
-      · rename_i taken next hs
-        exact ih (if taken then index + 1 else index, next)
-    · rename_i ht
-      cases b <;> simp [ReplayState.run, ht]
 
 theorem ReplayState.checkpoint {depth limit fuel n nextIndex : ℕ} {factor : ℕ → List ℕ}
     {state next : ReplayState}
@@ -1487,19 +1378,6 @@ theorem ComputedCheckpoint.sound {depth limit fuel : ℕ} {prior : ℕ × Replay
     checked.Valid := by
   obtain ⟨⟨index, state⟩, h⟩ := checked
   exact ReplayState.checkpoint (fun _ hm _ => factors_primeFactorsList hm) previous h
-
-theorem term_of_build {j n : ℕ} (hj : 0 < j) (hn : j ≤ n) :
-    (build n).getD (n - j) 0 = A j := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    by_cases h : j = n + 1
-    · subst j
-      simp [A, build, List.getD]
-    · have hle : j ≤ n := by omega
-      have hidx : n + 1 - j = (n - j) + 1 := by omega
-      rw [hidx, build]
-      simpa using ih hle
 
 /-- Test divisors from the square root down to two. -/
 def noDivisors (n : ℕ) : ℕ → Bool
@@ -1776,26 +1654,6 @@ theorem PrefixTrace.large_prime {label : ℕ → Option ℕ} {n cut : ℕ} {hist
     · exact prime
     · exact ih x old larger
 
-/-- Only marked nonprime values need to be factored when indexing a known prefix. -/
-def historyFactors (cut m : ℕ) : List ℕ :=
-  if cut < m then [m] else m.primeFactorsList
-
-theorem historyFactors_spec {cut m : ℕ} (positive : 0 < m) (large : cut < m → m.Prime) :
-    Factors m (historyFactors cut m) := by
-  unfold historyFactors
-  split
-  · rename_i h
-    exact ⟨by simp, by simpa using large h⟩
-  · exact factors_primeFactorsList positive
-
-theorem PrefixTrace.historyIndex {label : ℕ → Option ℕ} {n depth cut : ℕ} {history : List ℕ}
-    (trace : PrefixTrace label n history) (small : ∀ i m, label i = some m → m ≤ cut)
-    (bounds : ∀ m ∈ history, 0 < m ∧ m ≤ 2 ^ depth) :
-    let index := indexHistory depth (historyFactors cut) history
-    index.size = history.length ∧ LastFactors history (lastAt depth index.lastPositions) ∧
-      ∀ m, index.contains depth m = true ↔ m ∈ history :=
-  indexHistory_sound bounds (fun m mem pos => historyFactors_spec pos (trace.large_prime small m mem))
-
 def PrimePool (bound : ℕ) (history primes : List ℕ) : Prop :=
   primes.Pairwise (· < ·) ∧
   ∀ p : ℕ, p ∈ primes ↔ p.Prime ∧ p ≤ bound ∧ p ∉ history
@@ -1931,46 +1789,6 @@ private theorem PrimePool.take {bound p : ℕ} {history rest : List ℕ}
       · exact (unused (List.mem_cons.mpr (.inl eq))).elim
       · exact inRest
 
-/-- Append the requested prefix positions, using the next unused prime at
-every unmarked position. A marked prime or exhausted pool is rejected. -/
-def reconstructPrefix (label : ℕ → Option ℕ) :
-    ℕ → ℕ → List ℕ → List ℕ → Option (List ℕ × List ℕ)
-  | 0, _, history, primes => some (history, primes)
-  | fuel + 1, n, history, primes =>
-    match label (n + 1) with
-    | some m =>
-      if primeTest m then none else reconstructPrefix label fuel (n + 1) (m :: history) primes
-    | none =>
-      match primes with
-      | [] => none
-      | p :: rest => reconstructPrefix label fuel (n + 1) (p :: history) rest
-
-theorem reconstructPrefix_sound {label : ℕ → Option ℕ} {bound fuel n : ℕ}
-    {history primes next rest : List ℕ} (trace : PrefixTrace label n history)
-    (pool : PrimePool bound history primes)
-    (result : reconstructPrefix label fuel n history primes = some (next, rest)) :
-    PrefixTrace label (n + fuel) next ∧ PrimePool bound next rest := by
-  induction fuel generalizing n history primes with
-  | zero =>
-    simp only [reconstructPrefix, Option.some.injEq, Prod.mk.injEq] at result
-    obtain ⟨rfl, rfl⟩ := result
-    exact ⟨trace, pool⟩
-  | succ fuel ih =>
-    simp only [reconstructPrefix] at result
-    rw [show n + (fuel + 1) = n + 1 + fuel by omega]
-    split at result
-    · rename_i m mark
-      split at result
-      · contradiction
-      · rename_i hn
-        have hcomposite : ¬ m.Prime := fun hp => hn ((primeTest_spec m).mpr hp)
-        exact ih (trace.marked mark) (pool.marked hcomposite) result
-    · rename_i mark
-      split at result
-      · contradiction
-      · obtain ⟨prime, unused, least, more⟩ := pool.take
-        exact ih (trace.prime mark prime unused least) more result
-
 /-- The scan retains precisely the future part of the ordered nonprime table. -/
 def MarkCursor (label : ℕ → Option ℕ) (n : ℕ) (marks : List (ℕ × ℕ)) : Prop :=
   marks.Pairwise (fun a b => a.1 < b.1) ∧
@@ -2039,29 +1857,6 @@ def verifyPrefix : ℕ → List ℕ → List (ℕ × ℕ) → List ℕ →
       | [] => none
       | p :: rest => if m == p then verifyPrefix (n + 1) terms more rest else none
 
-theorem verifyPrefix_append (n : ℕ) (front back : List ℕ)
-    (marks : List (ℕ × ℕ)) (primes : List ℕ) :
-    verifyPrefix n (front ++ back) marks primes =
-      (verifyPrefix n front marks primes).bind
-        (fun (more, rest) => verifyPrefix (n + front.length) back more rest) := by
-  induction front generalizing n marks primes with
-  | nil => simp [verifyPrefix]
-  | cons m front ih =>
-    simp only [List.cons_append, List.length_cons, verifyPrefix]
-    rw [show n + (front.length + 1) = n + 1 + front.length by omega]
-    cases (nextMark (n + 1) marks).1 with
-    | some expected =>
-      by_cases good : (m == expected && !primeTest m) = true
-      · simp [good, ih]
-      · simp [good]
-    | none =>
-      cases primes with
-      | nil => simp
-      | cons p rest =>
-        by_cases good : (m == p) = true
-        · simp [good, ih]
-        · simp [good]
-
 theorem verifyPrefix_sound {label : ℕ → Option ℕ} {bound n : ℕ}
     {terms history primes remaining : List ℕ} {marks unmarked : List (ℕ × ℕ)}
     (trace : PrefixTrace label n history) (pool : PrimePool bound history primes)
@@ -2117,164 +1912,7 @@ theorem verifyPrefix_trace {bound : ℕ} {terms primes : List ℕ} {marks : List
       ⟨ordered, positive, fun _ _ => rfl⟩
     simpa using (verifyPrefix_sound .empty pool cursor h).1
 
-private theorem history_lt_unused_prime {n p : ℕ} (prime : p.Prime) (unused : p ∉ build n) :
-    ∀ a ∈ build n, a < p := by
-  induction n with
-  | zero => simp [build]
-  | succ n ih =>
-    rw [build_cons] at unused ⊢
-    intro a ha
-    have oldUnused : p ∉ build n := fun h => unused (List.mem_cons_of_mem _ h)
-    rcases List.mem_cons.mp ha with rfl | ha
-    · exact lt_of_le_of_ne
-        (Nat.sInf_le (s := {m | Eligible (build n) m}) (unused_prime_eligible prime oldUnused))
-        (fun he => unused (List.mem_cons.mpr (.inl he.symm)))
-    · exact ih oldUnused _ ha
-
-theorem link_iff_prime_pair {j : ℕ} (hj : 0 < j) : Link j ↔ (A j).Prime ∧ (A (j + 1)).Prime := by
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj.ne'
-  constructor
-  · exact fun h => ⟨h.1, h.2.1⟩
-  · rintro ⟨prime, nextPrime⟩
-    have unused := (next_eligible_and_closed n).1.2.1
-    have nextUnused := (next_eligible_and_closed (n + 1)).1.2.1
-    refine ⟨prime, nextPrime, history_lt_unused_prime nextPrime nextUnused _ ?_, ?_⟩
-    · rw [build_cons]
-      exact List.mem_cons_self
-    · intro q low high qp
-      have qUnused : q ∉ build (n + 1) := by
-        rw [build_cons]
-        rintro h
-        rcases List.mem_cons.mp h with eq | old
-        · exact (ne_of_lt low eq.symm).elim
-        · exact (not_lt_of_ge low.le) (history_lt_unused_prime prime unused q old)
-      exact (not_le_of_gt high) (Nat.sInf_le (s := {m | Eligible (build (n + 1)) m})
-        (unused_prime_eligible qp qUnused))
-
-def primePair (a b : ℕ) : Bool := primeTest a && primeTest b
-
-def replayTerm (history : List ℕ) (j : ℕ) : ℕ :=
-  history.getD (history.length - j) 0
-
-def replayLink (history : List ℕ) (j : ℕ) : Bool :=
-  primePair (replayTerm history j) (replayTerm history (j + 1))
-
-theorem replayTerm_spec {j n : ℕ} (hj : 0 < j) (hn : j ≤ n) :
-    replayTerm (build n) j = A j := by
-  rw [replayTerm, build_length]
-  exact term_of_build hj hn
-
-theorem replayLink_spec {j n : ℕ} (hj : 0 < j) (hn : j + 1 ≤ n) :
-    replayLink (build n) j = true ↔ Link j := by
-  rw [replayLink, replayTerm_spec hj (by omega), replayTerm_spec (by omega) hn]
-  simpa only [primePair, Bool.and_eq_true, primeTest_spec] using (link_iff_prime_pair hj).symm
-
-def runBy (term : ℕ → ℕ) (len j : ℕ) : Bool :=
-  let link := fun i => primePair (term i) (term (i + 1))
-  primeTest (term j) &&
-    (j == 1 || !link (j - 1)) &&
-    (List.range (len - 1)).all (fun i => link (j + i)) &&
-    !link (j + len - 1)
-
-def replayRun (history : List ℕ) (len j : ℕ) : Bool :=
-  runBy (replayTerm history) len j
-
-theorem replayRun_sound {len j n : ℕ} (hlen : 0 < len) (hj : 0 < j) (hn : j + len ≤ n)
-    (h : replayRun (build n) len j = true) : IsRunStart len j := by
-  simp only [replayRun, runBy, Bool.and_eq_true] at h
-  change ((primeTest (replayTerm (build n) j) = true ∧
-      (j == 1 || !replayLink (build n) (j - 1)) = true) ∧
-      (List.range (len - 1)).all (fun i => replayLink (build n) (j + i)) = true) ∧
-      (!replayLink (build n) (j + len - 1)) = true at h
-  obtain ⟨⟨⟨hprime, hprev⟩, hlinks⟩, hnext⟩ := h
-  have negLink : ∀ k, 0 < k → k + 1 ≤ n → (!replayLink (build n) k) = true → ¬ Link k := by
-    intro k hk hkn hno hlink
-    have he := (replayLink_spec hk hkn).mpr hlink
-    simp [he] at hno
-  refine ⟨?_, ?_, ?_, negLink _ (by omega) (by omega) hnext⟩
-  · rw [replayTerm_spec hj (by omega)] at hprime
-    exact (primeTest_spec _).mp hprime
-  · intro htwo
-    have hne : j ≠ 1 := by omega
-    exact negLink _ (by omega) (by omega) (by simpa [hne] using hprev)
-  · intro i hi
-    have hmem : i ∈ List.range (len - 1) := List.mem_range.mpr (by omega)
-    exact (replayLink_spec (by omega) (by omega)).mp (List.all_eq_true.mp hlinks _ hmem)
-
-theorem runBy_congr {f g : ℕ → ℕ} {len j : ℕ} (hj : 0 < j) (hlen : 0 < len)
-    (same : ∀ i, j - 1 ≤ i → i ≤ j + len → f i = g i) : runBy f len j = runBy g len j := by
-  have links : ∀ i, j - 1 ≤ i → i + 1 ≤ j + len →
-      primePair (f i) (f (i + 1)) = primePair (g i) (g (i + 1)) := by
-    intro i hlo hi
-    rw [same i hlo (by omega), same (i + 1) (by omega) hi]
-  have middle :
-      (List.range (len - 1)).all (fun i => primePair (f (j + i)) (f (j + i + 1))) =
-      (List.range (len - 1)).all (fun i => primePair (g (j + i)) (g (j + i + 1))) := by
-    apply Bool.eq_iff_iff.mpr
-    simp only [List.all_eq_true, List.mem_range]
-    refine ⟨fun h i hi => ?_, fun h i hi => ?_⟩
-    · rw [← links (j + i) (by omega) (by omega)]
-      exact h i hi
-    · rw [links (j + i) (by omega) (by omega)]
-      exact h i hi
-  simp only [runBy]
-  rw [same j (by omega) (by omega), links (j - 1) le_rfl (by omega), middle,
-    links (j + len - 1) (by omega) (by omega)]
-
-private theorem getD_drop_nat (history : List ℕ) (offset i : ℕ) :
-    (history.drop offset).getD i 0 = history.getD (offset + i) 0 := by
-  induction offset generalizing history with
-  | zero => simp
-  | succ offset ih =>
-    cases history with
-    | nil => simp
-    | cons x xs =>
-      simpa only [List.drop_succ_cons, Nat.succ_add, List.getD_cons_succ] using ih xs
-
-private theorem getD_take_nat (history : List ℕ) {size i : ℕ} (hi : i < size) :
-    (history.take size).getD i 0 = history.getD i 0 := by
-  induction size generalizing history i with
-  | zero => omega
-  | succ size ih =>
-    cases history with
-    | nil => simp
-    | cons x xs =>
-      cases i with
-      | zero => simp
-      | succ i =>
-        simpa only [List.take_succ_cons, List.getD_cons_succ] using ih xs (by omega : i < size)
-
-def witnessSlice (history : List ℕ) (tick len j : ℕ) : List ℕ :=
-  (history.drop (tick - (j + len))).take (len + 2)
-
-def sliceRun (window : List ℕ) (len j : ℕ) : Bool :=
-  runBy (fun i => window.getD (j + len - i) 0) len j
-
-def windowRun (history : List ℕ) (tick len j : ℕ) : Bool :=
-  sliceRun (witnessSlice history tick len j) len j
-
-theorem windowRun_sound {history : List ℕ} {tick len j : ℕ}
-    (correct : history = build tick) (hj : 0 < j) (hlen : 0 < len) (bound : j + len ≤ tick)
-    (checked : windowRun history tick len j = true) : IsRunStart len j := by
-  rw [correct] at checked
-  apply replayRun_sound hlen hj bound
-  unfold windowRun sliceRun witnessSlice at checked
-  rw [runBy_congr hj hlen (g := replayTerm (build tick))] at checked
-  · exact checked
-  · intro i hlo hi
-    rw [getD_take_nat _ (by omega), getD_drop_nat, replayTerm, build_length]
-    congr 1
-    omega
-
-theorem sliceRun_sound {history window : List ℕ} {tick len j : ℕ}
-    (correct : history = build tick) (hj : 0 < j) (hlen : 0 < len) (bound : j + len ≤ tick)
-    (slice : witnessSlice history tick len j = window)
-    (checked : sliceRun window len j = true) : IsRunStart len j := by
-  apply windowRun_sound correct hj hlen bound
-  simpa only [windowRun, slice] using checked
-
 end A381616Certificate
-
 
 namespace A381616Certificate
 
@@ -2342,7 +1980,6 @@ theorem shortHistoryIndex_sound {depth cap : ℕ} {history : List ℕ}
             List.mem_cons, or_iff_right eq, List.not_mem_nil, if_false, HistoryIndex.contains]
             using usedValid a ha bound
 
-
 theorem HistoryIndex.extendShort_append (depth cap : ℕ)
     (newer older : List ℕ) (index : HistoryIndex) :
     HistoryIndex.extendShort depth cap (newer ++ older) index =
@@ -2365,14 +2002,11 @@ theorem ComputedShortHistoryIndex.index_eq {depth cap : ℕ} {terms older : List
 
 end A381616Certificate
 
-
 open A381616Certificate
 def emptyIndex := shortHistoryIndex 14 12110 []
 
 def indexTerms1 : List ℕ := [613, 607, 601, 599, 593, 22, 587, 577, 571, 569, 563, 557, 547, 541, 523, 21, 521, 509, 503, 499, 491, 487, 479, 467, 463, 461, 457, 449, 20, 443, 439, 433, 431, 421, 419, 409, 401, 27, 397, 389, 383, 379, 373, 367, 359, 353, 349, 347, 337, 14, 331, 317, 313, 311, 307, 293, 283, 281, 277, 271, 269, 263, 257, 251, 16, 15, 241, 239, 233, 229, 227, 223, 211, 49, 199, 197, 193, 191, 181, 179, 173, 10, 167, 163, 157, 151, 149, 139, 137, 131, 127, 113, 12, 109, 107, 103, 101, 97, 25, 89, 83, 79, 73, 71, 67, 6, 61, 59, 53, 47, 43, 41, 8, 37, 31, 9, 29, 23, 19, 17, 13, 4, 11, 7, 5, 3, 2, 1]
 def indexHistory1 := indexTerms1 ++ []
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint1 : ComputedShortHistoryIndex 14 12110 indexTerms1 emptyIndex := by
   refine ⟨?_, ?_⟩
   swap
@@ -2383,8 +2017,6 @@ theorem indexEq1 : shortHistoryIndex 14 12110 indexHistory1 = indexState1 :=
 
 def indexTerms2 : List ℕ := [32, 1453, 1451, 1447, 1439, 1433, 1429, 1427, 1423, 1409, 1399, 1381, 1373, 1367, 1361, 1327, 1321, 1319, 1307, 1303, 1301, 85, 1297, 1291, 1289, 1283, 1279, 1277, 1259, 1249, 1237, 1231, 1229, 26, 1223, 1217, 1213, 1201, 1193, 1187, 1181, 1171, 1163, 1153, 1151, 1129, 1123, 1117, 1109, 1103, 1097, 1093, 1091, 1087, 1069, 33, 1063, 1061, 1051, 1049, 28, 1039, 1033, 1031, 1021, 1019, 1013, 1009, 997, 991, 983, 977, 971, 967, 953, 947, 941, 937, 169, 929, 919, 911, 907, 887, 883, 881, 877, 863, 859, 24, 857, 853, 839, 829, 827, 823, 821, 811, 809, 797, 787, 773, 769, 761, 757, 751, 743, 35, 739, 733, 727, 719, 709, 701, 18, 691, 683, 677, 673, 661, 659, 653, 647, 643, 641, 631, 619, 617]
 def indexHistory2 := indexTerms2 ++ indexHistory1
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint2 : ComputedShortHistoryIndex 14 12110 indexTerms2 indexState1 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2395,8 +2027,6 @@ theorem indexEq2 : shortHistoryIndex 14 12110 indexHistory2 = indexState2 :=
 
 def indexTerms3 : List ℕ := [2371, 2357, 51, 2351, 2347, 2341, 2339, 2333, 2311, 2309, 2297, 2293, 2287, 2281, 2273, 2269, 2267, 2251, 2243, 2239, 38, 2237, 2221, 2213, 2207, 2203, 2179, 2161, 2153, 2143, 2141, 2137, 2131, 2129, 2113, 2111, 2099, 2089, 55, 2087, 2083, 2081, 2069, 2063, 2053, 2039, 2029, 2027, 2017, 2011, 2003, 1999, 1997, 1993, 39, 1987, 1979, 1973, 1951, 34, 1949, 1933, 1931, 1913, 1907, 1901, 1889, 1879, 1877, 1873, 1871, 1867, 1861, 1847, 1831, 1823, 1811, 1801, 1789, 1787, 1783, 1777, 1759, 1753, 1747, 1741, 1733, 1723, 1721, 1709, 1699, 1697, 1693, 1669, 30, 1667, 1663, 1657, 1637, 1627, 1621, 1619, 1613, 1609, 1607, 77, 1601, 1597, 1583, 1579, 1571, 1567, 1559, 1553, 1549, 1543, 1531, 1523, 1511, 1499, 1493, 1489, 1487, 1483, 1481, 57, 1471, 1459]
 def indexHistory3 := indexTerms3 ++ indexHistory2
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint3 : ComputedShortHistoryIndex 14 12110 indexTerms3 indexState2 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2407,8 +2037,6 @@ theorem indexEq3 : shortHistoryIndex 14 12110 indexHistory3 = indexState3 :=
 
 def indexTerms4 : List ℕ := [3359, 3347, 3343, 3331, 3329, 3323, 3319, 3313, 3307, 3301, 3299, 3271, 3259, 3257, 3253, 3251, 3229, 3221, 3217, 3209, 3203, 3191, 3187, 3181, 65, 3169, 3167, 42, 3163, 3137, 3121, 3119, 3109, 3089, 3083, 3079, 3067, 3061, 3049, 3041, 3037, 3023, 3019, 3011, 121, 3001, 2999, 2971, 2969, 2963, 2957, 2953, 2939, 2927, 2917, 2909, 2903, 2897, 2887, 2879, 2861, 2857, 2851, 2843, 2837, 2833, 2819, 2803, 2801, 2797, 36, 2791, 2789, 2777, 2767, 2753, 2749, 2741, 2731, 2729, 2719, 2713, 2711, 2707, 2699, 2693, 2689, 2687, 2683, 2677, 91, 2671, 2663, 2659, 2657, 2647, 2633, 2621, 2617, 2609, 2593, 2591, 2579, 2557, 2551, 2549, 2543, 40, 2539, 2531, 2521, 2503, 2477, 2473, 2467, 2459, 2447, 2441, 2437, 2423, 2417, 2411, 2399, 2393, 2389, 2383, 2381, 2377]
 def indexHistory4 := indexTerms4 ++ indexHistory3
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint4 : ComputedShortHistoryIndex 14 12110 indexTerms4 indexState3 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2419,8 +2047,6 @@ theorem indexEq4 : shortHistoryIndex 14 12110 indexHistory4 = indexState4 :=
 
 def indexTerms5 : List ℕ := [4349, 4339, 4337, 4327, 4297, 4289, 4283, 4273, 4271, 95, 46, 4261, 4259, 4253, 4243, 4241, 4231, 4229, 4219, 4217, 4211, 4201, 4177, 4159, 4157, 4153, 4139, 4133, 4129, 4127, 4111, 4099, 4093, 4091, 4079, 119, 4073, 4057, 4051, 4049, 4027, 4021, 4019, 4013, 4007, 4003, 4001, 3989, 3967, 3947, 3943, 3931, 3929, 3923, 3919, 3917, 3911, 48, 3907, 3889, 3881, 3877, 3863, 3853, 3851, 3847, 3833, 3823, 3821, 3803, 3797, 3793, 3779, 3769, 3767, 3761, 3739, 3733, 3727, 3719, 3709, 3701, 3697, 3691, 3677, 3673, 3671, 3659, 3643, 3637, 3631, 3623, 3617, 3613, 3607, 3593, 3583, 3581, 3571, 529, 3559, 3557, 3547, 3541, 3539, 3533, 45, 3529, 3527, 3517, 44, 3511, 3499, 3491, 3469, 3467, 3463, 3461, 3457, 3449, 3433, 3413, 3407, 3391, 3389, 3373, 3371, 3361]
 def indexHistory5 := indexTerms5 ++ indexHistory4
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint5 : ComputedShortHistoryIndex 14 12110 indexTerms5 indexState4 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2431,8 +2057,6 @@ theorem indexEq5 : shortHistoryIndex 14 12110 indexHistory5 = indexState5 :=
 
 def indexTerms6 : List ℕ := [5431, 5419, 5417, 5413, 5407, 5399, 5393, 5387, 5381, 5351, 5347, 5333, 5323, 5309, 5303, 5297, 5281, 5279, 5273, 5261, 5237, 5233, 5231, 5227, 5209, 5197, 5189, 5179, 5171, 5167, 5153, 5147, 5119, 52, 5113, 5107, 5101, 5099, 5087, 63, 5081, 5077, 5059, 5051, 5039, 5023, 5021, 5011, 5009, 5003, 4999, 4993, 4987, 4973, 4969, 4967, 4957, 4951, 4943, 4937, 4933, 4931, 4919, 4909, 4903, 4889, 4877, 4871, 4861, 4831, 4817, 4813, 4801, 4799, 4793, 4789, 4787, 4783, 4759, 4751, 4733, 4729, 4723, 4721, 4703, 4691, 50, 4679, 4673, 4663, 4657, 4651, 4649, 4643, 143, 4639, 4637, 4621, 4603, 4597, 4591, 4583, 4567, 81, 4561, 4549, 4547, 4523, 4519, 4517, 4513, 4507, 4493, 4483, 4481, 4463, 4457, 4451, 4447, 4441, 4423, 4421, 4409, 4397, 4391, 4373, 4363, 4357]
 def indexHistory6 := indexTerms6 ++ indexHistory5
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint6 : ComputedShortHistoryIndex 14 12110 indexTerms6 indexState5 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2443,8 +2067,6 @@ theorem indexEq6 : shortHistoryIndex 14 12110 indexHistory6 = indexState6 :=
 
 def indexTerms7 : List ℕ := [6469, 6451, 6449, 6427, 6421, 6397, 6389, 6379, 6373, 6367, 6361, 6359, 6353, 6343, 6337, 6329, 6323, 6317, 6311, 6301, 6299, 6287, 6277, 6271, 6269, 6263, 6257, 6247, 69, 6229, 6221, 6217, 6211, 6203, 187, 6199, 6197, 6173, 6163, 6151, 6143, 6133, 841, 6131, 6121, 6113, 6101, 6091, 6089, 56, 6079, 6073, 6067, 6053, 6047, 6043, 6037, 6029, 6011, 6007, 5987, 5981, 5953, 5939, 5927, 5923, 5903, 5897, 5881, 5879, 5869, 5867, 5861, 5857, 5851, 5849, 5843, 5839, 5827, 5821, 5813, 5807, 5801, 5791, 5783, 5779, 5749, 5743, 5741, 5737, 5717, 5711, 5701, 5693, 5689, 5683, 5669, 5659, 115, 5657, 5653, 5651, 5647, 5641, 5639, 5623, 54, 5591, 5581, 5573, 5569, 5563, 5557, 5531, 5527, 5521, 5519, 5507, 5503, 5501, 5483, 5479, 5477, 5471, 5449, 5443, 5441, 5437]
 def indexHistory7 := indexTerms7 ++ indexHistory6
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint7 : ComputedShortHistoryIndex 14 12110 indexTerms7 indexState6 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2455,8 +2077,6 @@ theorem indexEq7 : shortHistoryIndex 14 12110 indexHistory7 = indexState7 :=
 
 def indexTerms8 : List ℕ := [7577, 7573, 7561, 7559, 7549, 7547, 7541, 7537, 7529, 7523, 7517, 7507, 7499, 7489, 7487, 7481, 7477, 7459, 7457, 7451, 7433, 7417, 7411, 7393, 7369, 7351, 7349, 7333, 7331, 7321, 7309, 7307, 7297, 7283, 7253, 7247, 7243, 7237, 7229, 7219, 7213, 7211, 7207, 133, 7193, 7187, 7177, 7159, 7151, 64, 7129, 7127, 7121, 7109, 7103, 7079, 7069, 7057, 7043, 7039, 7027, 7019, 7013, 7001, 6997, 6991, 6983, 6977, 87, 6971, 6967, 6961, 6959, 6949, 6947, 6917, 6911, 6907, 6899, 6883, 6871, 6869, 6863, 6857, 6841, 6833, 6829, 6827, 6823, 6803, 6793, 6791, 6781, 6779, 6763, 6761, 6737, 6733, 6719, 6709, 125, 6703, 6701, 6691, 6689, 6679, 6673, 6661, 6659, 6653, 6637, 6619, 6607, 6599, 62, 6581, 6577, 6571, 6569, 6563, 6553, 6551, 6547, 6529, 6521, 6491, 6481, 6473]
 def indexHistory8 := indexTerms8 ++ indexHistory7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint8 : ComputedShortHistoryIndex 14 12110 indexTerms8 indexState7 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2467,8 +2087,6 @@ theorem indexEq8 : shortHistoryIndex 14 12110 indexHistory8 = indexState8 :=
 
 def indexTerms9 : List ℕ := [8707, 8699, 8693, 8689, 8681, 8677, 8669, 8663, 8647, 8641, 8629, 8627, 8623, 8609, 8599, 8597, 8581, 8573, 8563, 8543, 8539, 8537, 8527, 8521, 8513, 8501, 8467, 8461, 8447, 8443, 253, 8431, 8429, 8423, 8419, 8389, 8387, 8377, 8369, 8363, 8353, 8329, 8317, 8311, 8297, 8293, 8291, 8287, 8273, 8269, 8263, 8243, 8237, 8233, 8231, 8221, 8219, 60, 8209, 8191, 8179, 8171, 8167, 8161, 8147, 8123, 8117, 8111, 221, 8101, 8093, 8089, 8087, 8081, 8069, 8059, 8053, 8039, 8017, 8011, 8009, 7993, 7963, 7951, 7949, 7937, 7933, 7927, 7919, 7907, 7901, 7883, 7879, 7877, 7873, 7867, 7853, 7841, 7829, 7823, 7817, 7793, 7789, 7759, 7757, 7753, 7741, 7727, 7723, 7717, 7703, 7699, 7691, 7687, 7681, 7673, 7669, 7649, 58, 7643, 75, 7639, 7621, 7607, 7603, 7591, 7589, 7583]
 def indexHistory9 := indexTerms9 ++ indexHistory8
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint9 : ComputedShortHistoryIndex 14 12110 indexTerms9 indexState8 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2479,8 +2097,6 @@ theorem indexEq9 : shortHistoryIndex 14 12110 indexHistory9 = indexState9 :=
 
 def indexTerms10 : List ℕ := [9811, 9803, 9791, 9787, 9781, 9769, 9767, 9749, 9743, 9739, 9733, 9721, 9719, 9697, 9689, 9679, 9677, 9661, 9649, 9643, 9631, 9629, 9623, 9619, 9613, 9601, 9587, 9551, 9547, 9539, 9533, 9521, 9511, 9497, 9491, 9479, 9473, 9467, 9463, 9461, 9439, 9437, 9433, 9431, 9421, 70, 9419, 9413, 9403, 9397, 9391, 9377, 9371, 9349, 9343, 9341, 9337, 9323, 9319, 9311, 9293, 9283, 9281, 9277, 9257, 9241, 9239, 9227, 9221, 9209, 9203, 9199, 9187, 9181, 9173, 9161, 9157, 9151, 9137, 9133, 9127, 9109, 9103, 9091, 9067, 9059, 9049, 9043, 9041, 9029, 9013, 93, 9011, 9007, 9001, 8999, 8971, 8969, 8963, 8951, 8941, 8933, 8929, 8923, 8893, 8887, 8867, 8863, 8861, 8849, 8839, 8837, 8831, 8821, 8819, 8807, 68, 8803, 8783, 8779, 8761, 8753, 8747, 8741, 8737, 8731, 8719, 8713]
 def indexHistory10 := indexTerms10 ++ indexHistory9
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint10 : ComputedShortHistoryIndex 14 12110 indexTerms10 indexState9 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2491,8 +2107,6 @@ theorem indexEq10 : shortHistoryIndex 14 12110 indexHistory10 = indexState10 :=
 
 def indexTerms11 : List ℕ := [10973, 10957, 10949, 10939, 10937, 10909, 10903, 10891, 10889, 10883, 10867, 161, 10861, 10859, 10853, 10847, 10837, 10831, 10799, 10789, 10781, 10771, 10753, 10739, 10733, 10729, 10723, 145, 10711, 10709, 10691, 66, 10687, 10667, 10663, 10657, 10651, 10639, 10631, 10627, 10613, 10607, 10601, 10597, 10589, 10567, 10559, 10531, 10529, 10513, 10501, 10499, 10487, 10477, 10463, 10459, 10457, 10453, 10433, 10429, 10427, 10399, 10391, 10369, 10357, 10343, 10337, 10333, 10331, 10321, 10313, 10303, 10301, 10289, 10273, 10271, 247, 10267, 10259, 10253, 10247, 10243, 10223, 10211, 10193, 10181, 10177, 10169, 10163, 10159, 10151, 10141, 10139, 10133, 10111, 10103, 10099, 10093, 74, 10091, 10079, 10069, 10067, 10061, 10039, 10037, 10009, 10007, 9973, 9967, 9949, 9941, 9931, 9929, 9923, 9907, 9901, 9887, 9883, 99, 9871, 9859, 9857, 9851, 9839, 9833, 9829, 9817]
 def indexHistory11 := indexTerms11 ++ indexHistory10
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint11 : ComputedShortHistoryIndex 14 12110 indexTerms11 indexState10 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2503,8 +2117,6 @@ theorem indexEq11 : shortHistoryIndex 14 12110 indexHistory11 = indexState11 :=
 
 def indexTerms12 : List ℕ := [12163, 12161, 12157, 12149, 12143, 12119, 12113, 12109, 12107, 76, 12101, 12097, 12073, 12071, 12049, 12043, 12041, 12037, 12011, 12007, 11987, 11981, 11971, 11969, 11959, 11953, 11941, 11939, 11933, 11927, 11923, 11909, 11903, 11897, 11887, 11867, 11863, 11839, 11833, 11831, 11827, 11821, 11813, 11807, 11801, 11789, 11783, 11779, 11777, 11743, 11731, 11719, 11717, 11701, 11699, 11689, 11681, 11677, 11657, 11633, 11621, 11617, 11597, 11593, 11587, 11579, 11551, 11549, 11527, 11519, 11503, 11497, 11491, 11489, 11483, 11471, 11467, 11447, 11443, 11437, 11423, 11411, 289, 11399, 11393, 11383, 72, 11369, 11353, 11351, 11329, 11321, 11317, 11311, 11299, 11287, 11279, 11273, 11261, 11257, 11251, 11243, 11239, 11213, 11197, 11177, 11173, 11171, 11161, 11159, 11149, 11131, 11119, 11117, 11113, 11093, 11087, 11083, 11071, 11069, 11059, 11057, 11047, 11027, 11003, 10993, 10987, 10979]
 def indexHistory12 := indexTerms12 ++ indexHistory11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint12 : ComputedShortHistoryIndex 14 12110 indexTerms12 indexState11 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2515,8 +2127,6 @@ theorem indexEq12 : shortHistoryIndex 14 12110 indexHistory12 = indexState12 :=
 
 def indexTerms13 : List ℕ := [13313, 13309, 13297, 13291, 13267, 13259, 13249, 13241, 13229, 13219, 13217, 13187, 13183, 13177, 13171, 13163, 13159, 13151, 13147, 13127, 13121, 13109, 13103, 13099, 13093, 13063, 13049, 13043, 13037, 13033, 13009, 13007, 13003, 13001, 12983, 12979, 12973, 12967, 12959, 12953, 12941, 12923, 12919, 12917, 12911, 12907, 12899, 12893, 12889, 12853, 12841, 12829, 12823, 12821, 82, 12809, 12799, 12791, 12781, 12763, 12757, 12743, 12739, 203, 12721, 12713, 12703, 12697, 12689, 12671, 12659, 12653, 12647, 12641, 12637, 12619, 12613, 12611, 12601, 12589, 12583, 12577, 12569, 12553, 12547, 12541, 12539, 12527, 12517, 12511, 12503, 12497, 12491, 12487, 12479, 12473, 12457, 12451, 12437, 12433, 12421, 12413, 111, 12409, 12401, 12391, 12379, 12377, 12373, 12347, 12343, 12329, 12323, 12301, 12289, 12281, 12277, 12269, 12263, 12253, 12251, 12241, 12239, 12227, 12211, 12203, 12197, 155]
 def indexHistory13 := indexTerms13 ++ indexHistory12
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint13 : ComputedShortHistoryIndex 14 12110 indexTerms13 indexState12 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2527,8 +2137,6 @@ theorem indexEq13 : shortHistoryIndex 14 12110 indexHistory13 = indexState13 :=
 
 def indexTerms14 : List ℕ := [14551, 14549, 14543, 14537, 14533, 14519, 14503, 14489, 14479, 14461, 14449, 14447, 14437, 14431, 14423, 14419, 14411, 14407, 14401, 14389, 14387, 14369, 78, 14347, 14341, 14327, 14323, 14321, 14303, 14293, 14281, 14251, 14249, 14243, 14221, 14207, 14197, 14177, 14173, 14159, 14153, 14149, 14143, 14107, 14087, 14083, 14081, 14071, 14057, 14051, 14033, 14029, 14011, 14009, 13999, 209, 13997, 13967, 13963, 13933, 13931, 13921, 13913, 13907, 13903, 13901, 13883, 13879, 13877, 13873, 13859, 13841, 13831, 13829, 13807, 13799, 13789, 13781, 13763, 13759, 13757, 13751, 13729, 13723, 13721, 13711, 13709, 13697, 13693, 13691, 13687, 13681, 13679, 13669, 13649, 13633, 13627, 13619, 13613, 13597, 13591, 80, 13577, 13567, 13553, 13537, 13523, 13513, 13499, 13487, 13477, 13469, 117, 13463, 13457, 13451, 13441, 13421, 13417, 13411, 13399, 13397, 13381, 13367, 13339, 13337, 13331, 13327]
 def indexHistory14 := indexTerms14 ++ indexHistory13
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint14 : ComputedShortHistoryIndex 14 12110 indexTerms14 indexState13 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2539,8 +2147,6 @@ theorem indexEq14 : shortHistoryIndex 14 12110 indexHistory14 = indexState14 :=
 
 def indexTerms15 : List ℕ := [15667, 15661, 15649, 15647, 15643, 15641, 15629, 15619, 15607, 15601, 15583, 15581, 15569, 15559, 15551, 15541, 15527, 15511, 15497, 15493, 15473, 15467, 15461, 15451, 15443, 15439, 123, 15427, 15413, 15401, 15391, 15383, 15377, 15373, 15361, 15359, 15349, 15331, 15329, 15319, 15313, 15307, 15299, 185, 15289, 15287, 15277, 15271, 15269, 15263, 15259, 15241, 15233, 15227, 15217, 15199, 15193, 15187, 15173, 15161, 15149, 15139, 15137, 86, 15131, 15121, 15107, 15101, 15091, 15083, 15077, 15073, 15061, 15053, 391, 15031, 15017, 15013, 14983, 14969, 14957, 14951, 14947, 14939, 14929, 14923, 14897, 14891, 14887, 14879, 14869, 14867, 14851, 14843, 14831, 14827, 14821, 14813, 14797, 14783, 14779, 217, 14771, 14767, 14759, 14753, 14747, 14741, 14737, 14731, 14723, 14717, 14713, 14699, 14683, 14669, 14657, 14653, 14639, 14633, 14629, 14627, 14621, 14593, 14591, 14563, 14561, 14557]
 def indexHistory15 := indexTerms15 ++ indexHistory14
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint15 : ComputedShortHistoryIndex 14 12110 indexTerms15 indexState14 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2551,8 +2157,6 @@ theorem indexEq15 : shortHistoryIndex 14 12110 indexHistory15 = indexState15 :=
 
 def indexTerms16 : List ℕ := [16931, 16927, 16921, 16903, 16901, 16889, 16883, 16879, 16871, 92, 16843, 16831, 16829, 16823, 16811, 16787, 16763, 16759, 16747, 16741, 16729, 16703, 16699, 16693, 16691, 16673, 16661, 16657, 16651, 16649, 16633, 16631, 16619, 16607, 16603, 16573, 16567, 16561, 16553, 16547, 16529, 16519, 16493, 16487, 16481, 16477, 16453, 16451, 105, 16447, 16433, 16427, 16421, 16417, 16411, 16381, 16369, 16363, 16361, 16349, 16339, 16333, 16319, 16301, 16273, 16267, 16253, 16249, 16231, 16229, 16223, 16217, 16193, 16189, 16187, 16183, 16141, 16139, 16127, 16111, 16103, 16097, 16091, 16087, 16073, 16069, 16067, 16063, 16061, 16057, 16033, 16007, 16001, 15991, 15973, 15971, 15959, 15937, 15923, 15919, 15913, 15907, 88, 15901, 15889, 15887, 15881, 15877, 15859, 15823, 15817, 15809, 15803, 15797, 15791, 15787, 15773, 15767, 15761, 15749, 15739, 15737, 15733, 15731, 15727, 15683, 15679, 15671]
 def indexHistory16 := indexTerms16 ++ indexHistory15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint16 : ComputedShortHistoryIndex 14 12110 indexTerms16 indexState15 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2563,8 +2167,6 @@ theorem indexEq16 : shortHistoryIndex 14 12110 indexHistory16 = indexState16 :=
 
 def indexTerms17 : List ℕ := [18131, 18127, 18121, 18119, 18097, 18089, 18077, 18061, 18059, 18049, 18047, 18043, 18041, 18013, 17989, 17987, 17981, 17977, 17971, 17959, 17957, 17939, 17929, 17923, 17921, 17911, 17909, 17903, 377, 17891, 17881, 17863, 17851, 17839, 17837, 17827, 17807, 17791, 17789, 17783, 17761, 17749, 17747, 17737, 17729, 17713, 17707, 17683, 17681, 17669, 17659, 17657, 84, 17627, 17623, 17609, 17599, 17597, 17581, 17579, 17573, 17569, 17551, 17539, 17519, 17509, 17497, 17491, 17489, 17483, 17477, 17471, 17467, 17449, 17443, 17431, 17419, 361, 17417, 17401, 17393, 17389, 17387, 17383, 17377, 17359, 17351, 17341, 17333, 17327, 17321, 17317, 17299, 17293, 17291, 17257, 17239, 17231, 17209, 17207, 17203, 17191, 17189, 17183, 17167, 17159, 17137, 17123, 17117, 17107, 17099, 17093, 17077, 17053, 17047, 17041, 17033, 17029, 17027, 17021, 17011, 16993, 16987, 16981, 16979, 16963, 16943, 16937]
 def indexHistory17 := indexTerms17 ++ indexHistory16
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint17 : ComputedShortHistoryIndex 14 12110 indexTerms17 indexState16 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2575,8 +2177,6 @@ theorem indexEq17 : shortHistoryIndex 14 12110 indexHistory17 = indexState17 :=
 
 def indexTerms18 : List ℕ := [19429, 19427, 19423, 19421, 19417, 19403, 19391, 19387, 19381, 19379, 19373, 19333, 19319, 19309, 19301, 19289, 341, 19273, 19267, 19259, 19249, 19237, 19231, 19219, 19213, 19211, 19207, 19183, 19181, 19163, 19157, 19141, 19139, 19121, 19087, 19081, 19079, 19073, 19069, 19051, 19037, 19031, 19013, 19009, 19001, 18979, 18973, 18959, 18947, 18919, 129, 18917, 18913, 18911, 18899, 18869, 18859, 18839, 18803, 18797, 18793, 18787, 18773, 18757, 18749, 18743, 18731, 18719, 18713, 18701, 18691, 18679, 18671, 18661, 18637, 18617, 18593, 18587, 18583, 18553, 18541, 18539, 18523, 18521, 18517, 94, 18503, 18493, 18481, 18461, 18457, 18451, 18443, 18439, 18433, 18427, 18413, 18401, 205, 18397, 18379, 18371, 18367, 18353, 18341, 18329, 18313, 18311, 18307, 18301, 18289, 18287, 18269, 18257, 18253, 18251, 18233, 18229, 18223, 18217, 18211, 18199, 18191, 18181, 18169, 18149, 18143, 18133]
 def indexHistory18 := indexTerms18 ++ indexHistory17
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint18 : ComputedShortHistoryIndex 14 12110 indexTerms18 indexState17 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2587,8 +2187,6 @@ theorem indexEq18 : shortHistoryIndex 14 12110 indexHistory18 = indexState18 :=
 
 def indexTerms19 : List ℕ := [20639, 20627, 20611, 20599, 20593, 20563, 20551, 20549, 323, 104, 20543, 20533, 20521, 20509, 20507, 20483, 20479, 20477, 20443, 20441, 20431, 20411, 20407, 20399, 20393, 20389, 20369, 20359, 20357, 20353, 20347, 20341, 20333, 20327, 20323, 20297, 20287, 20269, 20261, 20249, 20233, 20231, 135, 20219, 20201, 20183, 20177, 20173, 20161, 20149, 20147, 20143, 20129, 20123, 20117, 20113, 20107, 20101, 20089, 20071, 20063, 20051, 20047, 20029, 20023, 20021, 20011, 19997, 19993, 19991, 19979, 19973, 19963, 19961, 19949, 19937, 19927, 19919, 19913, 19891, 19889, 19867, 19861, 19853, 19843, 19841, 19819, 19813, 19801, 19793, 19777, 19763, 19759, 19753, 19751, 19739, 19727, 19717, 19709, 19699, 19697, 19687, 19681, 19661, 19609, 19603, 19597, 19583, 19577, 19571, 19559, 19553, 19543, 19541, 98, 19531, 19507, 19501, 19489, 19483, 19477, 19471, 19469, 19463, 19457, 19447, 19441, 19433]
 def indexHistory19 := indexTerms19 ++ indexHistory18
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint19 : ComputedShortHistoryIndex 14 12110 indexTerms19 indexState18 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2599,8 +2197,6 @@ theorem indexEq19 : shortHistoryIndex 14 12110 indexHistory19 = indexState19 :=
 
 def indexTerms20 : List ℕ := [21863, 21859, 21851, 21841, 21839, 21821, 21817, 21803, 21799, 21787, 21773, 21767, 21757, 21751, 21739, 21737, 21727, 21713, 21701, 21683, 21673, 21661, 21649, 21647, 21617, 21613, 21611, 21601, 21599, 21589, 21587, 21577, 21569, 21563, 21559, 21557, 21529, 21523, 21521, 21517, 21503, 21499, 21493, 21491, 21487, 21481, 90, 21467, 21433, 21419, 21407, 21401, 21397, 21391, 21383, 21379, 21377, 21347, 21341, 21323, 21319, 21317, 21313, 21283, 21277, 21269, 21247, 21227, 21221, 21211, 21193, 21191, 21187, 21179, 21169, 21163, 21157, 21149, 21143, 21139, 21121, 21107, 21101, 21089, 21067, 21061, 21059, 21031, 21023, 21019, 21017, 21013, 21011, 21001, 20983, 20981, 20963, 20959, 20947, 20939, 20929, 20921, 20903, 20899, 20897, 20887, 20879, 20873, 20857, 20849, 20809, 20807, 20789, 20773, 20771, 20759, 20753, 20749, 20747, 20743, 20731, 20719, 20717, 20707, 20693, 20681, 20663, 20641]
 def indexHistory20 := indexTerms20 ++ indexHistory19
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint20 : ComputedShortHistoryIndex 14 12110 indexTerms20 indexState19 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2611,8 +2207,6 @@ theorem indexEq20 : shortHistoryIndex 14 12110 indexHistory20 = indexState20 :=
 
 def indexTerms21 : List ℕ := [23081, 23071, 23063, 23059, 23057, 23053, 23041, 23039, 23029, 23027, 23021, 23017, 23011, 23003, 22993, 22973, 22963, 22961, 22943, 22937, 22921, 22907, 22901, 22877, 22871, 22861, 22859, 22853, 22817, 22811, 22807, 22787, 22783, 22777, 22769, 22751, 22741, 22739, 22727, 22721, 22717, 22709, 22699, 22697, 22691, 22679, 22669, 22651, 22643, 22639, 22637, 22621, 22619, 22613, 22573, 22571, 22567, 22549, 22543, 22541, 22531, 22511, 22501, 22483, 22481, 22469, 22453, 22447, 22441, 22433, 22409, 22397, 22391, 22381, 22369, 22367, 22349, 96, 22343, 22307, 319, 22303, 22291, 22283, 22279, 22277, 22273, 22271, 22259, 22247, 22229, 22193, 22189, 22171, 22159, 22157, 22153, 22147, 22133, 22129, 22123, 22111, 22109, 22093, 22091, 22079, 22073, 22067, 22063, 22051, 259, 22039, 22037, 22031, 22027, 22013, 22003, 21997, 21991, 21977, 21961, 21943, 21937, 21929, 21911, 21893, 21881, 21871]
 def indexHistory21 := indexTerms21 ++ indexHistory20
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint21 : ComputedShortHistoryIndex 14 12110 indexTerms21 indexState20 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2623,8 +2217,6 @@ theorem indexEq21 : shortHistoryIndex 14 12110 indexHistory21 = indexState21 :=
 
 def indexTerms22 : List ℕ := [24337, 24329, 24317, 24281, 24251, 24247, 24239, 24229, 24223, 24203, 24197, 24181, 24179, 24169, 24151, 24137, 24133, 24121, 24113, 24109, 24107, 24103, 24097, 24091, 24083, 24077, 24071, 24061, 24049, 24043, 24029, 24023, 24019, 24007, 24001, 23993, 23981, 23977, 23971, 23957, 23929, 23917, 23911, 23909, 23899, 23893, 23887, 23879, 23873, 23869, 23857, 23833, 23831, 23827, 23819, 23813, 23801, 23789, 23773, 23767, 23761, 23753, 23747, 141, 23743, 23741, 23719, 23689, 23687, 23677, 23671, 23669, 23663, 23633, 23629, 23627, 23623, 23609, 23603, 23599, 23593, 23581, 23567, 23563, 23561, 23557, 23549, 23539, 23537, 23531, 23509, 23497, 23473, 299, 23459, 23447, 23431, 23417, 23399, 23371, 23369, 23357, 23339, 23333, 100, 23327, 23321, 23311, 23297, 23293, 23291, 23279, 23269, 23251, 23227, 23209, 23203, 23201, 23197, 23189, 23173, 23167, 23159, 23143, 23131, 23117, 23099, 23087]
 def indexHistory22 := indexTerms22 ++ indexHistory21
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint22 : ComputedShortHistoryIndex 14 12110 indexTerms22 indexState21 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2635,8 +2227,6 @@ theorem indexEq22 : shortHistoryIndex 14 12110 indexHistory22 = indexState22 :=
 
 def indexTerms23 : List ℕ := [25657, 25643, 25639, 25633, 25621, 25609, 25603, 25601, 116, 25589, 25583, 25579, 25577, 25561, 25541, 25537, 215, 25523, 25471, 25469, 25463, 25457, 25453, 25447, 25439, 25423, 25411, 25409, 25391, 25373, 25367, 25357, 25349, 25343, 25339, 25321, 25309, 153, 25307, 25303, 25301, 25261, 25253, 25247, 25243, 25237, 25229, 25219, 25189, 25183, 25171, 25169, 25163, 25153, 25147, 25127, 25121, 25117, 25111, 25097, 25087, 25073, 25057, 25037, 25033, 25031, 25013, 24989, 24979, 24977, 24971, 24967, 24953, 24943, 24923, 24919, 24917, 24907, 287, 24889, 24877, 24859, 24851, 24847, 24841, 24821, 24809, 24799, 24793, 24781, 24767, 24763, 24749, 24733, 24709, 24697, 24691, 24683, 24677, 24671, 24659, 24631, 24623, 24611, 24593, 24571, 24551, 24547, 24533, 24527, 24517, 24509, 24499, 24481, 24473, 24469, 24443, 24439, 24421, 24419, 24413, 24407, 24391, 24379, 24373, 106, 24371, 24359]
 def indexHistory23 := indexTerms23 ++ indexHistory22
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint23 : ComputedShortHistoryIndex 14 12110 indexTerms23 indexState22 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2647,8 +2237,6 @@ theorem indexEq23 : shortHistoryIndex 14 12110 indexHistory23 = indexState23 :=
 
 def indexTerms24 : List ℕ := [26893, 26891, 26881, 26879, 26863, 26861, 26849, 26839, 26833, 26821, 26813, 26801, 26783, 26777, 26759, 26737, 26731, 26729, 26723, 26717, 26713, 26711, 26701, 26699, 26693, 26687, 26683, 26681, 26669, 26647, 26641, 26633, 26627, 102, 26597, 26591, 26573, 26561, 26557, 26539, 26513, 26501, 26497, 26489, 26479, 26459, 26449, 26437, 26431, 26423, 26417, 26407, 26399, 26393, 26387, 26371, 407, 26357, 589, 26347, 26339, 26321, 26317, 26309, 26297, 26293, 26267, 26263, 26261, 26251, 26249, 26237, 26227, 26209, 26203, 26189, 26183, 26177, 26171, 26161, 26153, 26141, 26119, 26113, 26111, 26107, 26099, 26083, 26053, 26041, 26029, 26021, 26017, 26003, 25999, 25997, 25981, 25969, 25951, 25943, 25939, 25933, 25931, 25919, 25913, 25903, 25889, 25873, 25867, 25849, 25847, 25841, 25819, 25801, 25799, 25793, 25771, 25763, 25759, 25747, 25741, 25733, 25717, 25703, 25693, 25679, 25673, 25667]
 def indexHistory24 := indexTerms24 ++ indexHistory23
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint24 : ComputedShortHistoryIndex 14 12110 indexTerms24 indexState23 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2659,8 +2247,6 @@ theorem indexEq24 : shortHistoryIndex 14 12110 indexHistory24 = indexState24 :=
 
 def indexTerms25 : List ℕ := [28229, 28219, 28211, 28201, 28183, 28181, 28163, 28151, 28123, 28111, 28109, 28099, 28097, 28087, 28081, 28069, 28057, 28051, 28031, 28027, 28019, 28001, 27997, 27983, 27967, 27961, 27953, 27947, 27943, 27941, 27919, 27917, 27901, 27893, 27883, 27851, 27847, 27827, 27823, 27817, 27809, 27803, 27799, 27793, 27791, 27779, 27773, 27767, 27763, 27751, 27749, 27743, 108, 27739, 27737, 27733, 27701, 27697, 27691, 27689, 27673, 27653, 27647, 27631, 27617, 27611, 27583, 27581, 27551, 27541, 27539, 27529, 27527, 27509, 27487, 27481, 27479, 27457, 27449, 27437, 27431, 27427, 27409, 27407, 27397, 27367, 27361, 27337, 27329, 27299, 27283, 27281, 27277, 27271, 27259, 27253, 175, 27241, 27239, 27211, 27197, 27191, 27179, 27143, 27127, 27109, 27107, 27103, 27091, 27077, 27073, 27067, 27061, 27059, 27043, 27031, 27017, 27011, 26993, 26987, 26981, 26959, 26953, 26951, 26947, 26927, 26921, 26903]
 def indexHistory25 := indexTerms25 ++ indexHistory24
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint25 : ComputedShortHistoryIndex 14 12110 indexTerms25 indexState24 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2671,8 +2257,6 @@ theorem indexEq25 : shortHistoryIndex 14 12110 indexHistory25 = indexState25 :=
 
 def indexTerms26 : List ℕ := [29483, 29473, 29453, 29443, 29437, 29429, 29423, 29411, 29401, 29399, 29389, 29387, 29383, 29363, 29347, 29339, 29333, 29327, 29311, 29303, 29297, 29287, 29269, 29251, 29243, 29231, 29221, 29209, 29207, 29201, 29191, 29179, 147, 29173, 29167, 29153, 29147, 29137, 29131, 29129, 29123, 29101, 29077, 29063, 29059, 29033, 29027, 29023, 29021, 29017, 29009, 28979, 28961, 28949, 28933, 28927, 28921, 28909, 28901, 28879, 28871, 28867, 28859, 28843, 28837, 28817, 28813, 28807, 28793, 110, 28789, 28771, 28759, 28753, 28751, 28729, 28723, 28711, 28703, 28697, 28687, 28669, 28663, 28661, 28657, 28649, 28643, 28631, 28627, 28621, 28619, 28607, 28603, 28597, 28591, 28579, 28573, 28571, 28559, 28549, 28547, 28541, 28537, 28517, 28513, 28499, 28493, 28477, 28463, 28447, 28439, 28433, 28429, 28411, 28409, 28403, 28393, 28387, 28351, 28349, 28319, 28309, 28307, 28297, 28289, 28283, 28279, 28277]
 def indexHistory26 := indexTerms26 ++ indexHistory25
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint26 : ComputedShortHistoryIndex 14 12110 indexTerms26 indexState25 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2683,8 +2267,6 @@ theorem indexEq26 : shortHistoryIndex 14 12110 indexHistory26 = indexState26 :=
 
 def indexTerms27 : List ℕ := [159, 30853, 30851, 30841, 437, 30839, 30829, 30817, 30809, 30803, 30781, 30773, 30763, 30757, 30727, 30713, 30707, 30703, 30697, 30689, 30677, 30671, 30661, 30649, 30643, 30637, 30631, 30593, 30577, 30559, 30557, 30553, 30539, 30529, 30517, 30509, 30497, 30493, 30491, 30469, 30467, 30449, 30431, 30427, 30403, 30391, 30389, 30367, 30347, 30341, 30323, 30319, 30313, 30307, 30293, 30271, 30269, 30259, 30253, 30241, 30223, 30211, 30203, 30197, 30187, 30181, 30169, 30161, 30139, 30137, 30133, 30119, 30113, 30109, 30103, 30097, 30091, 30089, 118, 30071, 30059, 30047, 30029, 30013, 30011, 29989, 29983, 29959, 29947, 29927, 29921, 611, 29917, 29881, 29879, 29873, 29867, 29863, 29851, 29837, 29833, 29819, 29803, 29789, 29761, 29759, 29753, 29741, 29723, 29717, 29683, 29671, 29669, 29663, 29641, 29633, 29629, 29611, 29599, 29587, 29581, 29573, 29569, 29567, 29537, 29531, 29527, 29501]
 def indexHistory27 := indexTerms27 ++ indexHistory26
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint27 : ComputedShortHistoryIndex 14 12110 indexTerms27 indexState26 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2695,8 +2277,6 @@ theorem indexEq27 : shortHistoryIndex 14 12110 indexHistory27 = indexState27 :=
 
 def indexTerms28 : List ℕ := [32183, 32173, 32159, 32143, 32141, 32119, 32117, 32099, 32089, 32083, 32077, 32069, 32063, 32059, 32057, 32051, 32029, 32027, 32009, 32003, 31991, 31981, 31973, 31963, 31957, 31907, 31891, 31883, 31873, 31859, 31849, 31847, 31817, 31799, 31793, 31771, 31769, 31751, 31741, 31729, 31727, 31723, 31721, 31699, 31687, 31667, 31663, 31657, 31649, 275, 31643, 493, 31627, 31607, 31601, 31583, 31573, 31567, 31547, 31543, 31541, 31531, 31517, 31513, 31511, 31489, 31481, 31477, 31469, 31397, 31393, 31391, 31387, 31379, 31357, 31337, 31333, 31327, 31321, 31319, 31307, 31277, 31271, 31267, 31259, 31253, 31249, 31247, 31237, 31231, 31223, 31219, 31193, 112, 31189, 31183, 31181, 31177, 31159, 31153, 31151, 31147, 31139, 31123, 31121, 31091, 31081, 31079, 31069, 31063, 31051, 31039, 31033, 31019, 31013, 30983, 30977, 30971, 30949, 30941, 30937, 30931, 30911, 30893, 30881, 30871, 30869, 30859]
 def indexHistory28 := indexTerms28 ++ indexHistory27
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint28 : ComputedShortHistoryIndex 14 12110 indexTerms28 indexState27 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2707,8 +2287,6 @@ theorem indexEq28 : shortHistoryIndex 14 12110 indexHistory28 = indexState28 :=
 
 def indexTerms29 : List ℕ := [33413, 33409, 33403, 33391, 33377, 33359, 33353, 33349, 33347, 33343, 33331, 33329, 33317, 33311, 33301, 33289, 33287, 33247, 33223, 33211, 33203, 33199, 33191, 33181, 33179, 33161, 33151, 33149, 33119, 33113, 33107, 33091, 33083, 33073, 33071, 33053, 33049, 33037, 33029, 33023, 33013, 32999, 32993, 32987, 32983, 32971, 32969, 32957, 32941, 32939, 32933, 32917, 32911, 32909, 32887, 32869, 32843, 32839, 32833, 32831, 32803, 32801, 32797, 32789, 32783, 32779, 32771, 32749, 32719, 32717, 32713, 32707, 32693, 32687, 32653, 32647, 32633, 32621, 32611, 32609, 32603, 32587, 32579, 32573, 32569, 32563, 32561, 32537, 32533, 32531, 32507, 32503, 32497, 32491, 32479, 32467, 32443, 32441, 32429, 32423, 32413, 32411, 32401, 32381, 32377, 32371, 114, 32369, 32363, 32359, 32353, 32341, 32327, 32323, 32321, 32309, 32303, 32299, 32297, 32261, 32257, 32251, 32237, 32233, 32213, 32203, 32191, 32189]
 def indexHistory29 := indexTerms29 ++ indexHistory28
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint29 : ComputedShortHistoryIndex 14 12110 indexTerms29 indexState28 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2719,8 +2297,6 @@ theorem indexEq29 : shortHistoryIndex 14 12110 indexHistory29 = indexState29 :=
 
 def indexTerms30 : List ℕ := [34673, 34667, 34651, 34649, 34631, 34613, 34607, 34603, 34591, 34589, 34583, 34549, 34543, 34537, 34519, 34513, 34511, 34501, 34499, 34487, 34483, 34471, 34469, 34457, 34439, 34429, 34421, 34403, 34381, 34369, 34367, 34361, 34351, 34337, 34327, 34319, 34313, 34303, 34301, 34297, 34283, 34273, 34267, 34261, 34259, 34253, 34231, 301, 34217, 34213, 34211, 34183, 34171, 34159, 34157, 34147, 34141, 34129, 34127, 34123, 34061, 34057, 34039, 34033, 34031, 34019, 33997, 33967, 33961, 33941, 33937, 403, 33931, 33923, 33911, 33893, 33889, 33871, 33863, 33857, 33851, 33829, 33827, 33811, 33809, 33797, 33791, 33773, 33769, 33767, 33757, 33751, 33749, 33739, 33721, 33713, 3721, 33703, 33679, 33647, 33641, 33637, 33629, 33623, 33619, 33617, 33613, 33601, 33599, 33589, 33587, 33581, 33577, 120, 33569, 33563, 33547, 33533, 33529, 33521, 33503, 33493, 33487, 33479, 33469, 33461, 33457, 33427]
 def indexHistory30 := indexTerms30 ++ indexHistory29
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint30 : ComputedShortHistoryIndex 14 12110 indexTerms30 indexState29 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2731,8 +2307,6 @@ theorem indexEq30 : shortHistoryIndex 14 12110 indexHistory30 = indexState30 :=
 
 def indexTerms31 : List ℕ := [36037, 36017, 36013, 36011, 36007, 35999, 35993, 35983, 35977, 35969, 35963, 35951, 35933, 35923, 35911, 35899, 35897, 35879, 35869, 35863, 35851, 35839, 35837, 35831, 35809, 35803, 35801, 35797, 35771, 35759, 35753, 35747, 35731, 35729, 35677, 35671, 35617, 35603, 35597, 35593, 35591, 35573, 35569, 35543, 35537, 35533, 35531, 35527, 35521, 35509, 35507, 35491, 35461, 35449, 35447, 35437, 35423, 35419, 35407, 35401, 35393, 35381, 35363, 35353, 35339, 35327, 35323, 35317, 35311, 35291, 35281, 35279, 35267, 35257, 35251, 165, 35227, 35221, 35201, 35171, 35159, 35153, 35149, 35141, 35129, 35117, 35111, 35107, 35099, 35089, 35083, 35081, 35069, 35059, 35053, 35051, 35027, 35023, 34981, 34963, 34961, 34949, 34939, 34919, 34913, 34897, 34883, 34877, 34871, 34849, 34847, 34843, 128, 34841, 34819, 34807, 34781, 34763, 34759, 34757, 34747, 34739, 34729, 34721, 34703, 34693, 34687, 34679]
 def indexHistory31 := indexTerms31 ++ indexHistory30
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint31 : ComputedShortHistoryIndex 14 12110 indexTerms31 indexState30 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2743,8 +2317,6 @@ theorem indexEq31 : shortHistoryIndex 14 12110 indexHistory31 = indexState31 :=
 
 def indexTerms32 : List ℕ := [37357, 37339, 37337, 37321, 37313, 37309, 37307, 37277, 37273, 37253, 37243, 37223, 37217, 37201, 37199, 37189, 37181, 37171, 37159, 37139, 37123, 37117, 37097, 37087, 37061, 37057, 37049, 37039, 37021, 37019, 37013, 171, 37003, 36997, 36979, 36973, 36947, 36943, 36931, 36929, 36923, 36919, 36913, 36901, 36899, 36887, 36877, 36871, 36857, 36847, 36833, 36821, 36809, 36793, 36791, 36787, 36781, 36779, 36767, 36761, 36749, 36739, 36721, 36713, 36709, 36697, 36691, 36683, 36677, 36671, 36653, 36643, 36637, 36629, 36607, 36599, 36587, 36583, 36571, 36563, 36559, 36551, 36541, 36529, 36527, 36523, 36497, 36493, 36479, 36473, 36469, 36467, 36457, 36451, 36433, 36389, 36383, 36373, 36353, 36343, 36341, 36319, 36313, 36307, 36299, 36293, 36277, 36269, 36263, 36251, 36241, 36229, 36217, 36209, 36191, 36187, 36161, 122, 36151, 36137, 36131, 36109, 36107, 36097, 36083, 36073, 36067, 36061]
 def indexHistory32 := indexTerms32 ++ indexHistory31
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint32 : ComputedShortHistoryIndex 14 12110 indexTerms32 indexState31 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2755,8 +2327,6 @@ theorem indexEq32 : shortHistoryIndex 14 12110 indexHistory32 = indexState32 :=
 
 def indexTerms33 : List ℕ := [38707, 38699, 38693, 38677, 38671, 38669, 38653, 38651, 38639, 38629, 38611, 38609, 38603, 38593, 38569, 38567, 38561, 38557, 38543, 38501, 38461, 38459, 38453, 667, 38449, 38447, 38431, 38393, 38377, 38371, 38351, 38333, 38329, 38327, 38321, 38317, 38303, 38299, 38287, 38281, 38273, 38261, 38239, 38237, 38231, 38219, 38201, 38197, 38189, 38183, 38177, 38167, 38153, 38149, 38119, 38113, 38083, 38069, 38053, 38047, 38039, 629, 38011, 37997, 37993, 265, 37991, 37987, 37967, 37963, 37957, 37951, 37907, 37897, 37889, 37879, 37871, 37861, 37853, 37847, 37831, 37813, 37811, 37799, 37783, 37781, 37747, 37717, 37699, 37693, 37691, 37663, 37657, 37649, 37643, 37633, 37619, 37607, 37591, 37589, 37579, 329, 37573, 37571, 37567, 37561, 37549, 37547, 37537, 37529, 37517, 37511, 37507, 37501, 37493, 37489, 37483, 37463, 37447, 37441, 124, 37423, 37409, 37397, 37379, 37369, 37363, 37361]
 def indexHistory33 := indexTerms33 ++ indexHistory32
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint33 : ComputedShortHistoryIndex 14 12110 indexTerms33 indexState32 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2767,8 +2337,6 @@ theorem indexEq33 : shortHistoryIndex 14 12110 indexHistory33 = indexState33 :=
 
 def indexTerms34 : List ℕ := [40009, 39989, 39983, 39979, 39971, 39953, 39937, 39929, 39901, 39887, 39883, 39877, 39869, 39863, 39857, 39847, 39841, 39839, 39829, 39827, 39821, 39799, 39791, 39779, 39769, 39761, 39749, 39733, 39727, 39719, 39709, 39703, 39679, 39671, 39667, 39659, 39631, 39623, 39619, 39607, 39581, 39569, 39563, 39551, 39541, 39521, 39511, 39509, 39503, 533, 39499, 39461, 39451, 39443, 39439, 39419, 39409, 39397, 39383, 39373, 39371, 39367, 39359, 39343, 39341, 39323, 39317, 39313, 39301, 39293, 39251, 39241, 39239, 39233, 39229, 39227, 39217, 39209, 39199, 39191, 39181, 39163, 39161, 39157, 39139, 39133, 39119, 39113, 39107, 39103, 39097, 39089, 39079, 39047, 39043, 39041, 39023, 39019, 38993, 38977, 38971, 38959, 38953, 38933, 38923, 38921, 38917, 38903, 38891, 38873, 38867, 38861, 38851, 38839, 38833, 132, 38821, 38803, 38791, 38783, 38767, 38749, 38747, 38737, 38729, 38723, 38713, 38711]
 def indexHistory34 := indexTerms34 ++ indexHistory33
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint34 : ComputedShortHistoryIndex 14 12110 indexTerms34 indexState33 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2779,8 +2347,6 @@ theorem indexEq34 : shortHistoryIndex 14 12110 indexHistory34 = indexState34 :=
 
 def indexTerms35 : List ℕ := [41387, 41381, 41357, 41351, 41341, 41333, 41299, 41281, 41269, 41263, 41257, 41243, 41233, 41231, 41227, 41221, 41213, 41203, 41201, 41189, 41183, 41179, 41177, 41161, 41149, 41143, 41141, 41131, 41117, 41113, 41081, 41077, 41057, 41051, 41047, 41039, 41023, 41017, 41011, 40993, 40973, 40961, 40949, 40939, 40933, 40927, 40903, 40897, 40883, 40879, 40867, 40853, 40849, 40847, 40841, 40829, 40823, 40819, 40813, 40801, 40787, 40771, 40763, 40759, 40751, 40739, 40709, 40699, 40697, 40693, 40639, 40637, 40627, 40609, 40597, 40591, 40583, 40577, 40559, 40543, 40531, 40529, 40519, 40507, 40499, 235, 40493, 40487, 40483, 40471, 40459, 40433, 40429, 40427, 40423, 40387, 40361, 40357, 40351, 40343, 40289, 40283, 40277, 40253, 40241, 40237, 40231, 40213, 40193, 40189, 40177, 40169, 40163, 40153, 40151, 40129, 126, 40127, 40123, 40111, 40099, 40093, 40087, 40063, 40039, 40037, 40031, 40013]
 def indexHistory35 := indexTerms35 ++ indexHistory34
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint35 : ComputedShortHistoryIndex 14 12110 indexTerms35 indexState34 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2791,8 +2357,6 @@ theorem indexEq35 : shortHistoryIndex 14 12110 indexHistory35 = indexState35 :=
 
 def indexTerms36 : List ℕ := [42641, 42611, 42589, 42577, 42571, 42569, 42557, 42533, 42509, 42499, 42491, 42487, 42473, 42467, 42463, 42461, 42457, 42451, 42443, 42437, 42433, 42409, 42407, 42403, 42397, 42391, 42379, 42373, 42359, 42349, 42337, 42331, 42323, 42307, 42299, 42293, 42283, 42281, 42257, 42239, 42227, 42223, 42221, 42209, 42197, 42193, 42187, 42181, 42179, 42169, 42157, 42139, 42131, 42101, 42089, 42083, 42073, 42071, 42061, 42043, 42023, 42019, 42017, 42013, 41999, 41983, 177, 41981, 41969, 41959, 41957, 41953, 41947, 41941, 41927, 41911, 41903, 41897, 41893, 41887, 41879, 41863, 41851, 41849, 41843, 41813, 41809, 41801, 41777, 41771, 41761, 41759, 41737, 41729, 41719, 41687, 41681, 41669, 41659, 41651, 41647, 41641, 41627, 41621, 41617, 41611, 41609, 41603, 41597, 134, 41593, 41579, 41549, 41543, 41539, 41521, 41519, 41513, 41507, 41491, 41479, 41467, 41453, 41443, 41413, 41411, 41399, 41389]
 def indexHistory36 := indexTerms36 ++ indexHistory35
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint36 : ComputedShortHistoryIndex 14 12110 indexTerms36 indexState35 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2803,8 +2367,6 @@ theorem indexEq36 : shortHistoryIndex 14 12110 indexHistory36 = indexState36 :=
 
 def indexTerms37 : List ℕ := [43997, 43991, 43987, 43973, 43969, 43963, 43961, 43951, 43943, 43933, 183, 43913, 43891, 43889, 43867, 43853, 43801, 43793, 43789, 43787, 43783, 43781, 43777, 43759, 43753, 473, 43721, 43717, 343, 43711, 43691, 43669, 43661, 43651, 43649, 43633, 43627, 43613, 43609, 43607, 43597, 43591, 43579, 43577, 43573, 527, 43543, 43541, 43517, 43499, 43487, 43481, 43457, 43451, 43441, 43427, 43411, 43403, 43399, 43397, 43391, 43331, 43321, 43319, 43313, 43291, 43283, 43271, 43261, 43237, 43223, 43207, 43201, 43189, 43177, 43159, 43151, 43133, 43117, 43103, 43093, 43067, 43063, 43051, 43049, 43037, 43019, 43013, 43003, 42989, 42979, 42967, 42961, 42953, 42943, 42937, 42929, 42923, 42901, 42899, 42863, 42859, 42853, 42841, 42839, 42829, 130, 42821, 42797, 42793, 42787, 42773, 42767, 42751, 42743, 42737, 42727, 42719, 42709, 42703, 42701, 42697, 42689, 42683, 42677, 42667, 42649, 42643]
 def indexHistory37 := indexTerms37 ++ indexHistory36
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint37 : ComputedShortHistoryIndex 14 12110 indexTerms37 indexState36 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2815,8 +2377,6 @@ theorem indexEq37 : shortHistoryIndex 14 12110 indexHistory37 = indexState37 :=
 
 def indexTerms38 : List ℕ := [45341, 45337, 45329, 45319, 45317, 45307, 45293, 45289, 45281, 45263, 45259, 45247, 45233, 45197, 45191, 45181, 45179, 45161, 45139, 45137, 45131, 45127, 45121, 45119, 45083, 45077, 45061, 45053, 45013, 45007, 44987, 44983, 44971, 44963, 44959, 44953, 44939, 44927, 44917, 44909, 44893, 44887, 44879, 44867, 44851, 44843, 44839, 44819, 44809, 44797, 44789, 44777, 44773, 44771, 44753, 44741, 44729, 44711, 44701, 44699, 44687, 44683, 44657, 44651, 44647, 44641, 44633, 44623, 44621, 44617, 44587, 44579, 44563, 44549, 44543, 44537, 44533, 44531, 44519, 44507, 44501, 44497, 44491, 44483, 44453, 44449, 44417, 44389, 44383, 44381, 44371, 142, 44357, 44351, 44293, 44281, 44279, 44273, 44269, 44267, 44263, 44257, 44249, 44221, 44207, 44203, 44201, 44189, 44179, 44171, 44159, 551, 44131, 44129, 44123, 44119, 44111, 44101, 44089, 44087, 44071, 44059, 44053, 44041, 44029, 44027, 44021, 44017]
 def indexHistory38 := indexTerms38 ++ indexHistory37
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint38 : ComputedShortHistoryIndex 14 12110 indexTerms38 indexState37 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2827,8 +2387,6 @@ theorem indexEq38 : shortHistoryIndex 14 12110 indexHistory38 = indexState38 :=
 
 def indexTerms39 : List ℕ := [46747, 46727, 46723, 46703, 46691, 46687, 46681, 46679, 46663, 46649, 46643, 46639, 46633, 46619, 46601, 46591, 46589, 46573, 46567, 46559, 46549, 46523, 46511, 46507, 46499, 46489, 46477, 46471, 46457, 46451, 46447, 46441, 46439, 46411, 46399, 46381, 46351, 46349, 46337, 46327, 46309, 46307, 46301, 46279, 46273, 46271, 46261, 46237, 46229, 46219, 46199, 46187, 46183, 46181, 46171, 46153, 46147, 46141, 46133, 46103, 46099, 46093, 46091, 46073, 46061, 46051, 295, 46049, 46027, 46021, 45989, 45979, 45971, 45959, 45953, 45949, 189, 45943, 45893, 45887, 45869, 45863, 136, 45853, 45841, 45833, 45827, 45823, 45821, 45817, 45779, 45767, 45763, 45757, 45751, 45737, 45707, 45697, 45691, 45677, 45673, 45667, 45659, 45641, 45631, 45613, 45599, 45589, 45587, 45569, 45557, 45553, 45541, 45533, 45523, 45503, 45497, 45491, 45481, 45439, 45433, 45427, 45413, 45403, 45389, 45377, 45361, 45343]
 def indexHistory39 := indexTerms39 ++ indexHistory38
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint39 : ComputedShortHistoryIndex 14 12110 indexTerms39 indexState38 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2839,8 +2397,6 @@ theorem indexEq39 : shortHistoryIndex 14 12110 indexHistory39 = indexState39 :=
 
 def indexTerms40 : List ℕ := [48119, 48109, 201, 48091, 48079, 48073, 48049, 48029, 48023, 48017, 47981, 47977, 47969, 47963, 47951, 47947, 47939, 47933, 47917, 47911, 47903, 47881, 47869, 47857, 47843, 47837, 47819, 47809, 47807, 47797, 47791, 47779, 47777, 47743, 47741, 47737, 47717, 47713, 47711, 47701, 47699, 47681, 47659, 47657, 47653, 47639, 47629, 47623, 47609, 47599, 47591, 47581, 47569, 47563, 47543, 47533, 47527, 47521, 47513, 47507, 47501, 47497, 47491, 146, 47459, 47441, 47431, 851, 47419, 47417, 47407, 47389, 47387, 47381, 47363, 47353, 47351, 47339, 47317, 47309, 47303, 47297, 47293, 47287, 47279, 47269, 47251, 47237, 47221, 47207, 47189, 47161, 47149, 47147, 47143, 47137, 47129, 47123, 47119, 47111, 47093, 47087, 47059, 47057, 47051, 47041, 47017, 46997, 46993, 46957, 46933, 46919, 46901, 46889, 46877, 46867, 46861, 46853, 46831, 46829, 46819, 46817, 46811, 46807, 46771, 46769, 46757, 46751]
 def indexHistory40 := indexTerms40 ++ indexHistory39
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint40 : ComputedShortHistoryIndex 14 12110 indexTerms40 indexState39 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2851,8 +2407,6 @@ theorem indexEq40 : shortHistoryIndex 14 12110 indexHistory40 = indexState40 :=
 
 def indexTerms41 : List ℕ := [49433, 49429, 49417, 49411, 49409, 49393, 49391, 49369, 49367, 49363, 49339, 49333, 49331, 49307, 49297, 49279, 49277, 49261, 49253, 49223, 49211, 49207, 49201, 49199, 49193, 49177, 49171, 49169, 49157, 49139, 49123, 49121, 49117, 49109, 49103, 49081, 49069, 49057, 49043, 49037, 49033, 49031, 148, 49019, 49009, 49003, 48991, 48989, 48973, 48953, 48947, 48907, 48889, 48883, 48871, 48869, 48859, 48857, 48847, 48823, 48821, 48817, 48809, 48799, 48787, 48781, 48779, 48767, 48761, 48757, 48751, 48733, 48731, 48679, 48677, 48673, 245, 48661, 48649, 48647, 48623, 48619, 48611, 48593, 48589, 451, 48571, 48563, 48541, 48539, 48533, 48527, 48523, 48497, 48491, 48487, 48481, 48479, 48473, 48463, 48449, 48437, 48413, 48409, 48407, 48397, 48383, 48371, 48353, 48341, 48337, 48313, 48311, 48299, 48281, 48271, 48259, 48247, 48239, 48221, 48197, 48193, 48187, 48179, 48163, 48157, 48131, 48121]
 def indexHistory41 := indexTerms41 ++ indexHistory40
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint41 : ComputedShortHistoryIndex 14 12110 indexTerms41 indexState40 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2863,8 +2417,6 @@ theorem indexEq41 : shortHistoryIndex 14 12110 indexHistory41 = indexState41 :=
 
 def indexTerms42 : List ℕ := [50821, 50789, 50777, 50773, 50767, 50753, 50741, 50723, 50707, 50683, 50671, 50651, 50647, 50627, 50599, 50593, 50591, 50587, 50581, 50551, 50549, 50543, 50539, 50527, 50513, 50503, 50497, 50461, 50459, 140, 50441, 50423, 50417, 50411, 50387, 50383, 50377, 50363, 50359, 50341, 50333, 50329, 50321, 50311, 50291, 50287, 50273, 50263, 50261, 50231, 207, 50227, 50221, 50207, 50177, 50159, 50153, 50147, 50131, 50129, 50123, 50119, 50111, 50101, 50093, 50087, 50077, 50069, 50053, 50051, 50047, 50033, 50023, 50021, 49999, 49993, 49991, 49957, 49943, 49939, 49937, 49927, 49921, 49919, 49891, 49877, 49871, 49853, 49843, 49831, 49823, 49811, 49807, 49801, 49789, 49787, 49783, 49757, 49747, 49741, 49739, 49727, 49711, 49697, 49681, 559, 49669, 49667, 49663, 49639, 49633, 49627, 49613, 49603, 49597, 49559, 49549, 49547, 49537, 49531, 49529, 49523, 49499, 49481, 49477, 49463, 49459, 49451]
 def indexHistory42 := indexTerms42 ++ indexHistory41
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint42 : ComputedShortHistoryIndex 14 12110 indexTerms42 indexState41 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2875,8 +2427,6 @@ theorem indexEq42 : shortHistoryIndex 14 12110 indexHistory42 = indexState42 :=
 
 def indexTerms43 : List ℕ := [52153, 52147, 52127, 52121, 52103, 52081, 52069, 52067, 52057, 52051, 52027, 52021, 52009, 51991, 51977, 51973, 51971, 51949, 138, 51941, 51929, 51913, 51907, 51899, 51893, 51871, 51869, 51859, 51853, 51839, 51829, 51827, 51817, 51803, 51797, 51787, 51769, 51767, 51749, 51721, 51719, 51713, 51691, 51683, 51679, 51673, 51659, 51647, 51637, 51631, 51613, 51607, 51599, 51593, 51581, 51577, 51563, 51551, 51539, 51521, 51517, 51511, 51503, 51487, 51481, 51479, 51473, 51461, 51449, 51439, 51437, 51431, 51427, 51421, 51419, 51413, 51407, 51383, 51361, 51349, 51347, 51343, 51341, 51329, 51307, 51287, 51283, 51263, 51257, 51241, 51239, 51229, 51217, 51203, 51199, 51197, 51193, 51169, 51157, 51151, 51137, 51133, 51131, 51109, 51071, 51061, 51059, 51047, 51043, 51031, 51001, 50993, 50989, 50971, 50969, 50957, 50951, 50929, 50923, 50909, 50893, 50891, 50873, 50867, 50857, 50849, 50839, 50833]
 def indexHistory43 := indexTerms43 ++ indexHistory42
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint43 : ComputedShortHistoryIndex 14 12110 indexTerms43 indexState42 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2887,8 +2437,6 @@ theorem indexEq43 : shortHistoryIndex 14 12110 indexHistory43 = indexState43 :=
 
 def indexTerms44 : List ℕ := [53591, 144, 53569, 53551, 53549, 53527, 53507, 53503, 53479, 53453, 53441, 53437, 53419, 53411, 53407, 53401, 53381, 53377, 53359, 53353, 53327, 53323, 53309, 53299, 53281, 53279, 53269, 53267, 53239, 53233, 53231, 53201, 53197, 53189, 53173, 53171, 53161, 53149, 53147, 53129, 53117, 53113, 53101, 53093, 53089, 53087, 53077, 53069, 53051, 53047, 53017, 53003, 52999, 52981, 52973, 52967, 52963, 52957, 52951, 52937, 52919, 52903, 52901, 52889, 52883, 52879, 52861, 52859, 52837, 52817, 52813, 52807, 52783, 52769, 52757, 52747, 52733, 52727, 52721, 52711, 52709, 52697, 52691, 52673, 52667, 52639, 52631, 52627, 52609, 52583, 52579, 52571, 52567, 52561, 52553, 52543, 52541, 52529, 52517, 52511, 52501, 52489, 52457, 52453, 52433, 52391, 52387, 52379, 52369, 52363, 52361, 52321, 52313, 52301, 52291, 52289, 52267, 52259, 52253, 52249, 52237, 52223, 52201, 52189, 52183, 52181, 52177, 52163]
 def indexHistory44 := indexTerms44 ++ indexHistory43
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint44 : ComputedShortHistoryIndex 14 12110 indexTerms44 indexState43 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2899,8 +2447,6 @@ theorem indexEq44 : shortHistoryIndex 14 12110 indexHistory44 = indexState44 :=
 
 def indexTerms45 : List ℕ := [54907, 54881, 54877, 54869, 54851, 54833, 54829, 481, 54799, 54787, 54779, 54773, 54767, 54751, 54727, 54721, 54713, 54709, 54679, 54673, 54667, 54647, 54631, 54629, 54623, 54617, 54601, 54583, 54581, 54577, 54563, 54559, 54547, 54541, 54539, 54521, 54517, 54503, 54499, 54497, 54493, 371, 54469, 54449, 54443, 54437, 54421, 54419, 54413, 54409, 54403, 54401, 54377, 54371, 54367, 54361, 54347, 54331, 54323, 54319, 54311, 54293, 54287, 54277, 54269, 54251, 54217, 54193, 54181, 54167, 54163, 54151, 54139, 54133, 54121, 54101, 54091, 54083, 54059, 54049, 54037, 54013, 54011, 54001, 53993, 53987, 53959, 53951, 53939, 53927, 53923, 53917, 53899, 53897, 53891, 53887, 53881, 53861, 53857, 53849, 53831, 53819, 53813, 53791, 53783, 53777, 899, 305, 53773, 53759, 53731, 53719, 53717, 893, 53699, 53693, 53681, 53657, 53653, 53639, 53633, 53629, 53623, 53617, 53611, 53609, 53597, 53593]
 def indexHistory45 := indexTerms45 ++ indexHistory44
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint45 : ComputedShortHistoryIndex 14 12110 indexTerms45 indexState44 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2911,8 +2457,6 @@ theorem indexEq45 : shortHistoryIndex 14 12110 indexHistory45 = indexState45 :=
 
 def indexTerms46 : List ℕ := [56249, 56239, 56237, 56209, 56207, 56197, 56179, 56171, 56167, 56149, 56131, 56123, 56113, 56101, 56099, 56093, 56087, 56081, 56053, 56041, 56039, 56009, 56003, 55997, 55987, 55967, 55949, 697, 55933, 55931, 55927, 55921, 55903, 55901, 55897, 55889, 55871, 55849, 55843, 55837, 55829, 55823, 55819, 213, 55817, 55813, 55807, 55799, 55793, 55787, 55763, 55733, 55721, 55717, 55711, 55697, 55691, 55681, 55673, 55667, 55663, 55661, 55639, 55633, 55631, 55621, 55619, 55609, 55603, 55589, 55579, 55547, 55541, 55529, 55511, 649, 55501, 55487, 55469, 55457, 55441, 55439, 55411, 55399, 55381, 55373, 55351, 55343, 55339, 55337, 55333, 55331, 55313, 55291, 55259, 55249, 55243, 55229, 158, 55219, 55217, 55213, 55207, 55201, 55171, 55163, 55147, 55127, 55117, 55109, 55103, 55079, 55073, 55061, 55057, 55051, 55049, 55021, 55009, 55001, 54983, 54979, 54973, 54959, 54949, 54941, 54919, 54917]
 def indexHistory46 := indexTerms46 ++ indexHistory45
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint46 : ComputedShortHistoryIndex 14 12110 indexTerms46 indexState45 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2923,8 +2467,6 @@ theorem indexEq46 : shortHistoryIndex 14 12110 indexHistory46 = indexState46 :=
 
 def indexTerms47 : List ℕ := [57559, 57557, 57529, 57527, 57503, 57493, 57487, 57467, 57457, 57427, 57413, 57397, 57389, 57383, 57373, 57367, 57349, 57347, 57331, 57329, 57301, 57287, 57283, 57271, 57269, 57259, 57251, 335, 57241, 57223, 57221, 57203, 57193, 57191, 57179, 57173, 57163, 57149, 57143, 57139, 57131, 57119, 57107, 57097, 57089, 57077, 57073, 57059, 57047, 57041, 57037, 56999, 56993, 56989, 56983, 56963, 56957, 56951, 56941, 56929, 56923, 56921, 56911, 56909, 56897, 56893, 56891, 56873, 56857, 56843, 56827, 56821, 56813, 152, 56809, 56807, 56783, 56779, 56773, 56767, 56747, 56737, 56731, 56713, 56711, 56701, 56687, 56681, 56671, 56663, 56659, 56633, 56629, 56611, 56599, 56597, 56591, 56569, 56543, 56533, 56531, 56527, 56519, 56509, 56503, 56501, 56489, 56479, 56477, 56473, 56467, 56453, 56443, 56437, 56431, 56417, 56401, 56393, 56383, 56377, 56369, 56359, 56333, 56311, 56299, 56269, 56267, 56263]
 def indexHistory47 := indexTerms47 ++ indexHistory46
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint47 : ComputedShortHistoryIndex 14 12110 indexTerms47 indexState46 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2935,8 +2477,6 @@ theorem indexEq47 : shortHistoryIndex 14 12110 indexHistory47 = indexState47 :=
 
 def indexTerms48 : List ℕ := [58943, 58937, 58921, 58913, 58909, 58907, 58901, 58897, 58889, 58831, 58789, 58787, 58771, 58763, 58757, 58741, 58733, 58727, 58711, 58699, 58693, 58687, 58679, 58661, 58657, 58631, 58613, 58603, 58601, 58579, 58573, 58567, 58549, 58543, 58537, 58511, 58481, 58477, 58453, 58451, 58441, 58439, 58427, 58417, 58411, 58403, 154, 58393, 58391, 58379, 58369, 58367, 58363, 58337, 58321, 58313, 58309, 58271, 58243, 58237, 58231, 58229, 58217, 58211, 58207, 58199, 58193, 58189, 58171, 58169, 58153, 58151, 58147, 58129, 58111, 58109, 58099, 58073, 58067, 219, 58061, 58057, 58049, 58043, 58031, 58027, 58013, 57991, 57977, 57973, 57947, 57943, 57923, 57917, 57901, 57899, 57881, 57859, 57853, 57847, 57839, 57829, 57809, 57803, 57793, 57791, 57787, 57781, 57773, 57751, 57737, 57731, 57727, 57719, 57713, 57709, 57697, 57689, 57679, 57667, 57653, 57649, 57641, 57637, 57601, 57593, 57587, 57571]
 def indexHistory48 := indexTerms48 ++ indexHistory47
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint48 : ComputedShortHistoryIndex 14 12110 indexTerms48 indexState47 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2947,8 +2487,6 @@ theorem indexEq48 : shortHistoryIndex 14 12110 indexHistory48 = indexState48 :=
 
 def indexTerms49 : List ℕ := [60293, 60289, 60271, 60259, 60257, 60251, 60223, 60217, 60209, 60169, 60167, 60161, 60149, 60139, 60133, 60127, 60107, 60103, 60101, 60091, 60089, 60083, 60077, 150, 60041, 60037, 60029, 60017, 60013, 59999, 59981, 59971, 59957, 59951, 59929, 59921, 59887, 59879, 59863, 59833, 59809, 59797, 59791, 59779, 59771, 59753, 59747, 59743, 59729, 59723, 59707, 59699, 59693, 59671, 59669, 59663, 59659, 59651, 59629, 59627, 59621, 59617, 59611, 59581, 59567, 59561, 59557, 59539, 59513, 59509, 59497, 59473, 59471, 59467, 59453, 59447, 59443, 59441, 59419, 59417, 59407, 59399, 59393, 59387, 59377, 59369, 59359, 59357, 59351, 59341, 59333, 59281, 59273, 59263, 59243, 59239, 59233, 59221, 59219, 59209, 59207, 59197, 59183, 59167, 59159, 59149, 59141, 59123, 59119, 59113, 59107, 59093, 59083, 59077, 59069, 59063, 59053, 59051, 59029, 59023, 59021, 59011, 59009, 58997, 58991, 58979, 58967, 58963]
 def indexHistory49 := indexTerms49 ++ indexHistory48
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint49 : ComputedShortHistoryIndex 14 12110 indexTerms49 indexState48 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2959,8 +2497,6 @@ theorem indexEq49 : shortHistoryIndex 14 12110 indexHistory49 = indexState49 :=
 
 def indexTerms50 : List ℕ := [61729, 61723, 61717, 61703, 61687, 61681, 61673, 61667, 61657, 61651, 61643, 61637, 61631, 61627, 61613, 61609, 61603, 61583, 61561, 61559, 61553, 61547, 61543, 61519, 61511, 61507, 61493, 61487, 61483, 61471, 61469, 61463, 713, 61441, 61417, 61409, 61403, 61381, 61379, 61363, 61357, 61343, 61339, 61333, 61331, 61297, 61291, 61283, 61261, 61253, 61231, 61223, 61211, 61169, 61153, 61151, 61141, 61129, 61121, 61099, 61091, 61057, 61051, 61043, 61031, 61027, 61007, 61001, 60961, 60953, 60943, 60937, 60923, 60919, 60917, 60913, 60901, 60899, 60889, 60887, 60869, 60859, 60821, 60811, 60793, 60779, 60773, 60763, 60761, 60757, 60737, 60733, 60727, 60719, 60703, 60689, 60679, 60661, 60659, 60649, 60647, 60637, 60631, 60623, 60617, 60611, 60607, 60601, 60589, 60539, 60527, 60521, 60509, 60497, 60493, 60457, 60449, 60443, 60427, 60413, 60397, 60383, 60373, 60353, 60343, 60337, 60331, 60317]
 def indexHistory50 := indexTerms50 ++ indexHistory49
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint50 : ComputedShortHistoryIndex 14 12110 indexTerms50 indexState49 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2971,8 +2507,6 @@ theorem indexEq50 : shortHistoryIndex 14 12110 indexHistory50 = indexState50 :=
 
 def indexTerms51 : List ℕ := [63247, 63241, 63211, 63199, 63197, 63179, 63149, 63131, 63127, 63113, 63103, 63097, 63079, 63073, 63067, 63059, 413, 63031, 63029, 62989, 62987, 62983, 62981, 62971, 62969, 62939, 62929, 62927, 62921, 62903, 62897, 62873, 62869, 62861, 62851, 62827, 62819, 62801, 62791, 62773, 62761, 62753, 62743, 62731, 62723, 62701, 62687, 62683, 62659, 62653, 62639, 62633, 62627, 62617, 62603, 62597, 62591, 62581, 62563, 62549, 62539, 62533, 62507, 62501, 62497, 62483, 62477, 62473, 62467, 62459, 62423, 62417, 62401, 62383, 62351, 62347, 62327, 62323, 62311, 62303, 62299, 62297, 62273, 62233, 62219, 62213, 62207, 62201, 62191, 62189, 62171, 62143, 62141, 62137, 62131, 62129, 62119, 62099, 62081, 62071, 62057, 62053, 62047, 62039, 62017, 62011, 62003, 61991, 61987, 61981, 61979, 61967, 61961, 61949, 61933, 61927, 61909, 61879, 61871, 61861, 61843, 61837, 156, 61819, 61813, 61781, 61757, 61751]
 def indexHistory51 := indexTerms51 ++ indexHistory50
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint51 : ComputedShortHistoryIndex 14 12110 indexTerms51 indexState50 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2983,8 +2517,6 @@ theorem indexEq51 : shortHistoryIndex 14 12110 indexHistory51 = indexState51 :=
 
 def indexTerms52 : List ℕ := [64609, 64601, 64591, 64579, 64577, 64567, 64553, 64513, 64499, 703, 64489, 64483, 237, 64453, 64451, 64439, 64433, 64403, 64399, 64381, 64373, 64333, 64327, 64319, 64303, 64301, 64283, 64279, 64271, 64237, 64231, 64223, 64217, 64189, 64187, 64171, 64157, 64153, 64151, 64123, 517, 64109, 64091, 64081, 64067, 64063, 64037, 64033, 64019, 64013, 64007, 63997, 63977, 63949, 63929, 63913, 63907, 63901, 63863, 63857, 63853, 63841, 63839, 731, 63823, 63809, 63803, 63799, 63793, 63781, 63773, 63761, 63743, 63737, 63727, 63719, 63709, 63703, 63697, 63691, 63689, 63671, 63667, 63659, 63649, 63647, 63629, 63617, 63611, 160, 63607, 63601, 63599, 63589, 63587, 63577, 63559, 63541, 63533, 63527, 63521, 63499, 63493, 63487, 63473, 63467, 63463, 63443, 63439, 63421, 63419, 63409, 63397, 63391, 63389, 63377, 63367, 63361, 63353, 63347, 63337, 63331, 63317, 63313, 63311, 63299, 63281, 63277]
 def indexHistory52 := indexTerms52 ++ indexHistory51
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint52 : ComputedShortHistoryIndex 14 12110 indexTerms52 indexState51 := by
   refine ⟨?_, ?_⟩
   swap
@@ -2995,8 +2527,6 @@ theorem indexEq52 : shortHistoryIndex 14 12110 indexHistory52 = indexState52 :=
 
 def indexTerms53 : List ℕ := [65963, 65957, 65951, 65929, 65927, 65921, 65899, 65881, 65867, 65851, 65843, 65839, 65837, 65831, 65827, 65809, 65789, 65777, 65761, 65731, 65729, 65719, 65717, 65713, 65707, 65701, 65699, 65687, 65677, 65657, 65651, 65647, 65633, 65629, 65617, 65609, 65599, 65587, 65581, 65579, 65563, 65557, 65551, 65543, 65539, 65537, 65521, 65519, 65497, 65479, 65449, 65447, 164, 65437, 65423, 65419, 65413, 65407, 65393, 65381, 65371, 65357, 65353, 65327, 65323, 65309, 65293, 65287, 65269, 65267, 65257, 65239, 65213, 65203, 65183, 65179, 65173, 65171, 65167, 65147, 65141, 65129, 65123, 65119, 65111, 65101, 65099, 65089, 65071, 65063, 65053, 65033, 65029, 65027, 65011, 65003, 64997, 64969, 64951, 64937, 64927, 64921, 64919, 64901, 64891, 64879, 64877, 64871, 64853, 64849, 64817, 64811, 64793, 64783, 64781, 64763, 64747, 64717, 64709, 64693, 64679, 64667, 64663, 64661, 64633, 64627, 64621, 64613]
 def indexHistory53 := indexTerms53 ++ indexHistory52
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint53 : ComputedShortHistoryIndex 14 12110 indexTerms53 indexState52 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3007,8 +2537,6 @@ theorem indexEq53 : shortHistoryIndex 14 12110 indexHistory53 = indexState53 :=
 
 def indexTerms54 : List ℕ := [67411, 67409, 67399, 67391, 67369, 67349, 67343, 67339, 67307, 67289, 67273, 67271, 67261, 166, 67247, 67231, 67219, 67217, 67213, 67211, 67189, 67187, 67181, 67169, 67157, 67153, 67141, 67139, 67129, 67121, 67103, 67079, 67073, 67061, 67057, 67049, 67043, 67033, 67021, 67003, 66977, 66973, 66959, 66949, 66947, 66943, 66931, 66923, 66919, 66889, 66883, 66877, 66863, 66853, 66851, 66841, 66821, 66809, 66797, 66791, 66763, 66751, 66749, 66739, 66733, 66721, 66713, 66701, 66697, 66683, 66653, 66643, 195, 66629, 66617, 66601, 66593, 66587, 66571, 66569, 66553, 66541, 66533, 66529, 66523, 66509, 66499, 66491, 66467, 66463, 66457, 66449, 66431, 66413, 66403, 66383, 66377, 66373, 66361, 66359, 66347, 66343, 66337, 66301, 66293, 66271, 66239, 66221, 66191, 66179, 66173, 66169, 66161, 66137, 66109, 66107, 66103, 66089, 66083, 66071, 66067, 66047, 66041, 66037, 66029, 65993, 65983, 65981]
 def indexHistory54 := indexTerms54 ++ indexHistory53
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint54 : ComputedShortHistoryIndex 14 12110 indexTerms54 indexState53 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3019,8 +2547,6 @@ theorem indexEq54 : shortHistoryIndex 14 12110 indexHistory54 = indexState54 :=
 
 def indexTerms55 : List ℕ := [68821, 68819, 68813, 68791, 68777, 68771, 68767, 68749, 68743, 68737, 68729, 68713, 68711, 68699, 68687, 68683, 68669, 68659, 68639, 68633, 68611, 68597, 68581, 68567, 68543, 68539, 68531, 68521, 68507, 68501, 68491, 68489, 68483, 68477, 68473, 68449, 68447, 68443, 68437, 68399, 68389, 68371, 68351, 68329, 68311, 68281, 68279, 68261, 68239, 68227, 68219, 68213, 68209, 68207, 68171, 68161, 68147, 68141, 68113, 68111, 68099, 68087, 68071, 68059, 68053, 68041, 68023, 67993, 67987, 67979, 67967, 67961, 67957, 67943, 67939, 67933, 67931, 67927, 67901, 67891, 67883, 67867, 67853, 67843, 67829, 67819, 67807, 67801, 67789, 67783, 67777, 67763, 67759, 67757, 67751, 67741, 67733, 67723, 67709, 67699, 427, 67679, 67651, 67631, 67619, 67607, 67601, 67589, 67579, 67577, 67567, 67559, 67547, 67537, 67531, 67523, 67511, 67499, 67493, 67489, 67481, 67477, 67453, 67447, 67433, 67429, 67427, 67421]
 def indexHistory55 := indexTerms55 ++ indexHistory54
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint55 : ComputedShortHistoryIndex 14 12110 indexTerms55 indexState54 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3031,8 +2557,6 @@ theorem indexEq55 : shortHistoryIndex 14 12110 indexHistory55 = indexState55 :=
 
 def indexTerms56 : List ℕ := [70297, 70289, 325, 70271, 70249, 70241, 70237, 70229, 70223, 70207, 70201, 70199, 70183, 70181, 70177, 70163, 70157, 70141, 70139, 70123, 70121, 70117, 70111, 70099, 70079, 70067, 70061, 70051, 70039, 70019, 70009, 70003, 70001, 69997, 69991, 69959, 69941, 69931, 69929, 69911, 69899, 69877, 69859, 69857, 69847, 69833, 69829, 69827, 69821, 69809, 69779, 69767, 69763, 69761, 69739, 69737, 69709, 69697, 69691, 69677, 69661, 69653, 69623, 69593, 69557, 69539, 69499, 69497, 69493, 69491, 69481, 69473, 69467, 69463, 69457, 69439, 69431, 69427, 69403, 69401, 69389, 69383, 69379, 69371, 69341, 69337, 69317, 69313, 69263, 69259, 69257, 69247, 69239, 69233, 69221, 69203, 69197, 69193, 69191, 69163, 69151, 69149, 69143, 69127, 69119, 69109, 162, 69073, 69067, 69061, 69031, 69029, 69019, 69011, 69001, 68993, 68963, 68947, 68927, 68917, 68909, 68903, 68899, 68897, 68891, 68881, 68879, 68863]
 def indexHistory56 := indexTerms56 ++ indexHistory55
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint56 : ComputedShortHistoryIndex 14 12110 indexTerms56 indexState55 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3043,8 +2567,6 @@ theorem indexEq56 : shortHistoryIndex 14 12110 indexHistory56 = indexState56 :=
 
 def indexTerms57 : List ℕ := [71647, 71633, 71597, 71593, 71569, 71563, 71551, 71549, 71537, 71527, 71503, 71483, 71479, 71473, 71471, 71453, 71443, 71437, 71429, 71419, 71413, 71411, 71399, 71389, 71387, 71363, 71359, 71353, 71347, 71341, 71339, 71333, 71329, 71327, 71317, 71293, 71287, 71263, 71261, 71257, 71249, 71237, 71233, 71209, 71191, 71171, 71167, 71161, 71153, 71147, 71143, 71129, 71119, 71089, 71081, 71069, 71059, 71039, 71023, 71011, 70999, 70997, 70991, 70981, 70979, 168, 70969, 70957, 70951, 70949, 70937, 70921, 70919, 70913, 70901, 70891, 70879, 70877, 70867, 70853, 70849, 70843, 70841, 70823, 70793, 70783, 70769, 70753, 70729, 70717, 70709, 70687, 70667, 70663, 70657, 70639, 583, 70627, 70621, 70619, 70607, 70589, 70583, 70573, 70571, 70549, 70537, 70529, 70507, 70501, 70489, 70487, 70481, 70459, 70457, 70451, 70439, 70429, 70423, 70393, 70381, 70379, 70373, 70351, 70327, 70321, 70313, 70309]
 def indexHistory57 := indexTerms57 ++ indexHistory56
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint57 : ComputedShortHistoryIndex 14 12110 indexTerms57 indexState56 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3055,8 +2577,6 @@ theorem indexEq57 : shortHistoryIndex 14 12110 indexHistory57 = indexState57 :=
 
 def indexTerms58 : List ℕ := [73009, 72997, 72977, 72973, 72959, 72953, 72949, 72937, 72931, 72923, 72911, 72907, 72901, 72893, 72889, 72883, 72871, 72869, 72859, 72823, 72817, 72797, 170, 72767, 72763, 72739, 72733, 72727, 72719, 72707, 72701, 72689, 72679, 72673, 72671, 72661, 72649, 72647, 72643, 72623, 72617, 72613, 72577, 72559, 72551, 72547, 72533, 72503, 72497, 72493, 72481, 72469, 72467, 72461, 72431, 72421, 72383, 72379, 72367, 72353, 72341, 72337, 72313, 72307, 72287, 72277, 72271, 72269, 72253, 72251, 72229, 72227, 72223, 72221, 72211, 72173, 72169, 72167, 72161, 72139, 72109, 72103, 72101, 72091, 72089, 72077, 72073, 72053, 72047, 72043, 72031, 72019, 71999, 71993, 961, 71987, 71983, 71971, 71963, 71947, 71941, 71933, 71917, 71909, 71899, 71887, 71881, 71879, 71867, 71861, 71849, 71843, 71837, 71821, 71809, 71807, 71789, 71777, 71761, 71741, 71719, 71713, 71711, 71707, 71699, 71693, 71671, 71663]
 def indexHistory58 := indexTerms58 ++ indexHistory57
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint58 : ComputedShortHistoryIndex 14 12110 indexTerms58 indexState57 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3067,8 +2587,6 @@ theorem indexEq58 : shortHistoryIndex 14 12110 indexHistory58 = indexState58 :=
 
 def indexTerms59 : List ℕ := [74453, 74449, 74441, 74419, 74413, 74411, 74383, 74381, 74377, 74363, 74357, 74353, 74323, 74317, 74311, 74297, 74293, 74287, 74279, 74257, 74231, 74219, 74209, 74203, 74201, 74197, 74189, 74177, 74167, 74161, 74159, 74149, 74143, 74131, 74101, 74099, 74093, 74077, 74071, 74051, 74047, 74027, 74021, 74017, 73999, 73973, 73961, 73951, 73943, 73939, 73907, 73897, 73883, 73877, 73867, 73859, 73849, 73847, 73823, 73819, 73783, 73771, 73757, 73751, 73727, 73721, 73709, 73699, 73693, 73681, 73679, 73673, 73651, 73643, 73637, 73613, 73609, 73607, 73597, 73589, 73583, 73571, 73561, 73553, 73547, 73529, 73523, 817, 73517, 231, 73483, 73477, 73471, 73459, 73453, 73433, 73421, 73417, 73387, 73379, 73369, 73363, 73361, 73351, 73331, 73327, 73309, 73303, 73291, 73277, 73259, 73243, 73237, 73189, 73181, 73141, 73133, 73127, 73121, 73091, 73079, 73063, 73061, 73043, 73039, 73037, 73019, 73013]
 def indexHistory59 := indexTerms59 ++ indexHistory58
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint59 : ComputedShortHistoryIndex 14 12110 indexTerms59 indexState58 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3079,8 +2597,6 @@ theorem indexEq59 : shortHistoryIndex 14 12110 indexHistory59 = indexState59 :=
 
 def indexTerms60 : List ℕ := [75833, 75821, 75797, 75793, 943, 75787, 75781, 75773, 75767, 75743, 75731, 75721, 75709, 75707, 75703, 75689, 75683, 75679, 75659, 75653, 75641, 75629, 75619, 75617, 75611, 75583, 75577, 75571, 75557, 75553, 75541, 75539, 75533, 75527, 75521, 75511, 75503, 75479, 75437, 75431, 75407, 75403, 75401, 75391, 75389, 75377, 75367, 75353, 75347, 75337, 75329, 75323, 75307, 75289, 75277, 75269, 75253, 75239, 75227, 75223, 75217, 75211, 75209, 75193, 75181, 75169, 75167, 75161, 75149, 75133, 75109, 75083, 75079, 75041, 75037, 75029, 75017, 75013, 75011, 74959, 74941, 74933, 74929, 74923, 74903, 74897, 74891, 74887, 74873, 74869, 74861, 74857, 74843, 74831, 74827, 74821, 74797, 74779, 74771, 178, 74761, 74759, 74747, 74731, 74729, 74719, 74717, 74713, 74707, 74699, 74687, 74653, 74623, 74611, 74609, 74597, 74587, 74573, 74567, 74561, 74551, 74531, 74527, 74521, 74509, 74507, 74489, 74471]
 def indexHistory60 := indexTerms60 ++ indexHistory59
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint60 : ComputedShortHistoryIndex 14 12110 indexTerms60 indexState59 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3091,8 +2607,6 @@ theorem indexEq60 : shortHistoryIndex 14 12110 indexHistory60 = indexState60 :=
 
 def indexTerms61 : List ℕ := [77317, 77291, 77279, 77269, 77267, 77263, 77261, 77249, 77243, 77239, 77237, 77213, 77201, 77191, 77171, 77167, 77153, 77141, 77137, 77101, 77093, 77081, 77069, 77047, 77041, 77029, 77023, 77017, 77003, 76991, 76963, 76961, 76949, 76943, 76919, 76913, 76907, 76883, 76873, 76871, 76847, 76837, 76831, 76829, 76819, 76801, 76781, 76777, 76771, 76757, 76753, 76733, 76717, 76697, 172, 76679, 76673, 76667, 76651, 76649, 76631, 76607, 76603, 76597, 76579, 76561, 76543, 76541, 76537, 76519, 76511, 76507, 76493, 76487, 76481, 76471, 76463, 76441, 76423, 76421, 76403, 76387, 76379, 76369, 76367, 76343, 76333, 1073, 76303, 76289, 76283, 76261, 76259, 76253, 76249, 76243, 76231, 76213, 76207, 76163, 76159, 76157, 76147, 76129, 76123, 76103, 76099, 76091, 76081, 76079, 76039, 76031, 76003, 76001, 75997, 75991, 75989, 75983, 75979, 225, 75967, 75941, 75937, 75931, 75913, 75883, 75869, 75853]
 def indexHistory61 := indexTerms61 ++ indexHistory60
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint61 : ComputedShortHistoryIndex 14 12110 indexTerms61 indexState60 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3103,8 +2617,6 @@ theorem indexEq61 : shortHistoryIndex 14 12110 indexHistory61 = indexState61 :=
 
 def indexTerms62 : List ℕ := [78707, 78697, 78691, 469, 78653, 78649, 78643, 174, 78623, 78607, 78593, 78583, 78577, 78571, 78569, 78553, 78541, 78539, 78517, 78511, 78509, 78497, 78487, 78479, 78467, 78439, 78437, 78427, 78401, 78367, 78347, 78341, 78317, 78311, 78307, 78301, 78283, 78277, 78259, 78241, 78233, 78229, 78203, 78193, 78191, 78179, 689, 78173, 78167, 78163, 78157, 78139, 78137, 78121, 78101, 78079, 78059, 78049, 78041, 78031, 78017, 78007, 77999, 77983, 77977, 77969, 77951, 77933, 77929, 77899, 77893, 77867, 77863, 77849, 77839, 77813, 77801, 77797, 77783, 77773, 77761, 77747, 77743, 77731, 77723, 77719, 77713, 77711, 77699, 77689, 77687, 77681, 77659, 77647, 77641, 77621, 77617, 77611, 77591, 77587, 77573, 77569, 77563, 77557, 77551, 77549, 77543, 77527, 77521, 77513, 77509, 77491, 77489, 77479, 77477, 77471, 77447, 77431, 77419, 77417, 77383, 77377, 77369, 77359, 77351, 77347, 77339, 77323]
 def indexHistory62 := indexTerms62 ++ indexHistory61
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint62 : ComputedShortHistoryIndex 14 12110 indexTerms62 indexState61 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3115,8 +2627,6 @@ theorem indexEq62 : shortHistoryIndex 14 12110 indexHistory62 = indexState62 :=
 
 def indexTerms63 : List ℕ := [80153, 80149, 80147, 80141, 80111, 80107, 80077, 80071, 80051, 80039, 80021, 79999, 79997, 79987, 79979, 79973, 79967, 79943, 79939, 355, 79907, 79903, 79901, 79889, 79873, 79867, 79861, 79847, 79843, 79841, 79829, 79823, 79817, 79813, 79811, 79801, 79777, 79769, 79757, 79699, 79697, 79693, 79691, 79687, 79669, 79657, 79633, 79631, 79627, 79621, 79613, 79609, 79601, 79589, 79579, 79561, 79559, 79549, 79537, 79531, 79493, 79481, 79451, 79433, 79427, 79423, 79411, 79399, 79397, 79393, 79379, 79367, 79357, 79349, 79337, 79333, 79319, 79309, 79301, 79283, 79279, 79273, 79259, 79241, 79231, 79229, 79201, 79193, 79187, 79181, 79159, 79153, 79151, 79147, 79139, 79133, 79111, 79103, 79087, 79063, 79043, 79039, 79031, 78989, 78979, 78977, 78941, 78929, 78919, 78901, 78893, 78889, 78887, 78877, 78857, 78853, 78839, 78823, 78809, 78803, 78797, 78791, 78787, 78781, 78779, 78737, 78721, 78713]
 def indexHistory63 := indexTerms63 ++ indexHistory62
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint63 : ComputedShortHistoryIndex 14 12110 indexTerms63 indexState62 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3127,8 +2637,6 @@ theorem indexEq63 : shortHistoryIndex 14 12110 indexHistory63 = indexState63 :=
 
 def indexTerms64 : List ℕ := [81533, 81527, 81517, 81509, 81463, 81457, 81439, 81421, 81409, 81401, 81373, 81371, 81359, 81353, 81349, 81343, 81331, 81307, 81299, 243, 81293, 81283, 81281, 81239, 81233, 81223, 81203, 81199, 81197, 81181, 81173, 81163, 81157, 81131, 81119, 81101, 81097, 81083, 81077, 81071, 81049, 81047, 81043, 81041, 81031, 81023, 81019, 81017, 81013, 81001, 80989, 80963, 80953, 80933, 80929, 80923, 80917, 80911, 80909, 80897, 80863, 80849, 80833, 80831, 80819, 80809, 80803, 80789, 80783, 80779, 80777, 80761, 80749, 80747, 80737, 80713, 80701, 80687, 80683, 80681, 80677, 80671, 80669, 80657, 80651, 80629, 176, 80627, 80621, 80611, 80603, 80599, 80567, 80557, 80537, 80527, 80513, 80491, 80489, 80473, 80471, 80449, 80447, 80429, 80407, 80387, 80369, 80363, 80347, 80341, 80329, 80317, 80309, 80287, 80279, 80273, 80263, 80251, 80239, 80233, 80231, 80221, 80209, 80207, 80191, 80177, 80173, 80167]
 def indexHistory64 := indexTerms64 ++ indexHistory63
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint64 : ComputedShortHistoryIndex 14 12110 indexTerms64 indexState63 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3139,8 +2647,6 @@ theorem indexEq64 : shortHistoryIndex 14 12110 indexHistory64 = indexState64 :=
 
 def indexTerms65 : List ℕ := [82891, 82889, 82883, 82847, 82837, 82813, 82811, 82799, 82793, 82787, 82781, 82763, 82759, 82757, 82729, 82727, 82723, 82721, 82699, 82657, 82651, 82633, 82619, 82613, 82609, 82601, 82591, 82571, 82567, 82561, 82559, 182, 82549, 82531, 82529, 82507, 82499, 82493, 82487, 82483, 82471, 82469, 82463, 82457, 82421, 82393, 82387, 82373, 82361, 82351, 82349, 82339, 82307, 82301, 82279, 82267, 82261, 82241, 82237, 82231, 82223, 82219, 82217, 82207, 82193, 82189, 82183, 82171, 82163, 82153, 82141, 82139, 82129, 82073, 82067, 82051, 82039, 82037, 82031, 82021, 82013, 82009, 82007, 82003, 81973, 81971, 81967, 81953, 81943, 81937, 81931, 81929, 81919, 81901, 81899, 81883, 81869, 81853, 81847, 81839, 81817, 81799, 81773, 81769, 81761, 81749, 81737, 81727, 81707, 81703, 81701, 81689, 81677, 81671, 81667, 81649, 81647, 81637, 799, 81629, 81619, 81611, 81569, 81563, 81559, 81553, 81551, 81547]
 def indexHistory65 := indexTerms65 ++ indexHistory64
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint65 : ComputedShortHistoryIndex 14 12110 indexTerms65 indexState64 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3151,8 +2657,6 @@ theorem indexEq65 : shortHistoryIndex 14 12110 indexHistory65 = indexState65 :=
 
 def indexTerms66 : List ℕ := [84401, 84391, 84389, 84377, 84349, 84347, 84319, 84317, 84313, 84307, 84299, 84263, 84247, 84239, 84229, 84223, 84221, 84211, 84199, 84191, 84181, 84179, 84163, 84143, 84137, 249, 84131, 84127, 84121, 84089, 84067, 84061, 84059, 84053, 84047, 84017, 84011, 365, 83987, 83983, 83969, 83939, 83933, 83921, 83911, 83903, 83891, 83873, 83869, 83857, 83843, 83833, 83813, 83791, 83777, 83773, 83761, 83737, 83719, 83717, 83701, 83689, 83663, 83653, 83641, 83639, 83621, 83617, 83609, 83597, 83591, 83579, 83563, 83561, 83557, 83537, 83497, 83477, 83471, 83459, 83449, 83443, 83437, 83431, 83423, 83417, 83407, 83401, 83399, 83389, 83383, 83357, 83341, 83339, 83311, 83299, 83273, 83269, 83267, 83257, 83243, 83233, 83231, 83227, 83221, 83219, 83207, 83203, 83177, 83137, 83117, 83101, 83093, 83089, 83077, 83071, 83063, 83059, 83047, 83023, 83009, 83003, 82997, 82981, 82963, 82939, 82913, 82903]
 def indexHistory66 := indexTerms66 ++ indexHistory65
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint66 : ComputedShortHistoryIndex 14 12110 indexTerms66 indexState65 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3163,8 +2667,6 @@ theorem indexEq66 : shortHistoryIndex 14 12110 indexHistory66 = indexState66 :=
 
 def indexTerms67 : List ℕ := [85837, 85831, 85829, 85819, 85817, 85793, 85781, 85751, 85733, 85717, 85711, 85703, 85691, 85669, 85667, 85661, 85643, 85639, 85627, 85621, 85619, 85607, 85601, 85597, 85577, 85571, 85549, 85531, 85523, 85517, 85513, 85487, 85469, 85453, 85451, 85447, 85439, 85429, 85427, 85411, 85381, 85369, 85363, 85361, 85333, 85331, 85313, 85303, 85297, 85259, 85247, 85243, 85237, 85229, 85223, 85213, 85201, 85199, 85193, 85159, 85147, 85133, 85121, 85109, 85103, 85093, 85091, 85087, 85081, 85061, 85049, 85037, 85027, 85021, 85009, 84991, 84979, 84977, 84967, 84961, 84947, 84919, 84913, 84871, 84869, 84859, 84857, 84827, 84811, 84809, 84793, 84787, 84761, 84751, 84737, 84731, 84719, 84713, 84701, 84697, 84691, 84673, 184, 84659, 84653, 84649, 84631, 84629, 84589, 84559, 84551, 84533, 84523, 84521, 84509, 84503, 84499, 84481, 84467, 84463, 779, 84457, 84449, 84443, 84437, 84431, 84421, 84407]
 def indexHistory67 := indexTerms67 ++ indexHistory66
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint67 : ComputedShortHistoryIndex 14 12110 indexTerms67 indexState66 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3175,8 +2677,6 @@ theorem indexEq67 : shortHistoryIndex 14 12110 indexHistory67 = indexState67 :=
 
 def indexTerms68 : List ℕ := [87317, 87313, 87299, 87293, 87281, 87277, 87257, 87253, 87251, 87223, 87221, 87211, 87187, 87181, 87179, 87151, 87149, 87133, 87121, 87119, 87107, 87103, 87083, 87071, 87049, 87041, 87037, 87013, 87011, 86993, 86981, 86969, 86959, 86951, 86939, 86929, 86927, 86923, 86869, 86861, 86857, 86851, 86843, 86837, 86813, 86783, 86771, 86767, 86753, 180, 86743, 86729, 86719, 86711, 86693, 86689, 86677, 86629, 86627, 86599, 86587, 86579, 86573, 86561, 86539, 86533, 86531, 86509, 86501, 86491, 86477, 86467, 86461, 86453, 86441, 86423, 86413, 86399, 86389, 86381, 86371, 86369, 86357, 86353, 86351, 86341, 86323, 86311, 86297, 86293, 86291, 86287, 86269, 86263, 86257, 86249, 86243, 86239, 86209, 86201, 86197, 86183, 86179, 86171, 86161, 86143, 86137, 86131, 86117, 86113, 86111, 86083, 86077, 86069, 86029, 86027, 86017, 86011, 85999, 85991, 85933, 85931, 85909, 85903, 85889, 85853, 85847, 85843]
 def indexHistory68 := indexTerms68 ++ indexHistory67
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint68 : ComputedShortHistoryIndex 14 12110 indexTerms68 indexState67 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3187,8 +2687,6 @@ theorem indexEq68 : shortHistoryIndex 14 12110 indexHistory68 = indexState68 :=
 
 def indexTerms69 : List ℕ := [88819, 88817, 88813, 88811, 88807, 88801, 88799, 88793, 88789, 88771, 88747, 88741, 88729, 88721, 88681, 88667, 88663, 88661, 88657, 88651, 88643, 88609, 88607, 88591, 88589, 88547, 88523, 88513, 88499, 88493, 88471, 88469, 88463, 88427, 88423, 88411, 88397, 88379, 88339, 88337, 88327, 88321, 88301, 88289, 88261, 497, 88259, 88241, 88237, 88223, 88211, 88177, 88169, 88129, 671, 88117, 88093, 88079, 88069, 88037, 88019, 88007, 88003, 88001, 87991, 87977, 87973, 87961, 87959, 87943, 87931, 87917, 87911, 87887, 87881, 87877, 87869, 87853, 87833, 87811, 87803, 87797, 87793, 87767, 87751, 87743, 87739, 87721, 87719, 87701, 87697, 87691, 87683, 87679, 87671, 87649, 87643, 87641, 87631, 87629, 87623, 87613, 87589, 87587, 87583, 87559, 87557, 87553, 87547, 87541, 87539, 87523, 87517, 87511, 87509, 87491, 87481, 87473, 87443, 87433, 87427, 87421, 87407, 87403, 87383, 87359, 87337, 87323]
 def indexHistory69 := indexTerms69 ++ indexHistory68
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint69 : ComputedShortHistoryIndex 14 12110 indexTerms69 indexState68 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3199,8 +2697,6 @@ theorem indexEq69 : shortHistoryIndex 14 12110 indexHistory69 = indexState69 :=
 
 def indexTerms70 : List ℕ := [90173, 90163, 90149, 90127, 90121, 90107, 90089, 90073, 90071, 90067, 90059, 90053, 90031, 90023, 90019, 90017, 90011, 90007, 90001, 89989, 89983, 89977, 89963, 89959, 89939, 89923, 89917, 89909, 89899, 89897, 89891, 89867, 89849, 89839, 89833, 89821, 89819, 89809, 89797, 89783, 89779, 89767, 89759, 89753, 89689, 89681, 89671, 89669, 89659, 89657, 89653, 89633, 89627, 89611, 89603, 89599, 89597, 89591, 89567, 89563, 89561, 89533, 89527, 89521, 89519, 89513, 89501, 89491, 89477, 89459, 89449, 89443, 89431, 89417, 89413, 89399, 89393, 89387, 89381, 89371, 89363, 89329, 89317, 89303, 89293, 89273, 89269, 89261, 89237, 89231, 89227, 89213, 89209, 89203, 89189, 89153, 89137, 89123, 89119, 89113, 89107, 89101, 89087, 89083, 89071, 89069, 89057, 89051, 89041, 89021, 89017, 89009, 89003, 88997, 88993, 88969, 88951, 88937, 186, 88919, 88903, 88897, 88883, 88873, 88867, 88861, 88853, 88843]
 def indexHistory70 := indexTerms70 ++ indexHistory69
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint70 : ComputedShortHistoryIndex 14 12110 indexTerms70 indexState69 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3211,8 +2707,6 @@ theorem indexEq70 : shortHistoryIndex 14 12110 indexHistory70 = indexState70 :=
 
 def indexTerms71 : List ℕ := [91621, 91591, 91583, 91577, 91573, 91571, 91541, 91529, 91513, 91499, 91493, 91463, 91459, 91457, 91453, 91433, 91423, 91411, 91397, 91393, 91387, 91381, 91373, 91369, 91367, 91331, 91309, 91303, 91297, 91291, 91283, 767, 91253, 91249, 91243, 91237, 91229, 395, 91199, 91193, 91183, 91163, 91159, 91153, 91151, 91141, 91139, 91129, 91127, 91121, 91099, 91097, 91081, 91079, 91033, 91019, 91009, 188, 90997, 90989, 90977, 90971, 90947, 90931, 90917, 90911, 90907, 90901, 90887, 90863, 90847, 90841, 90833, 90823, 90821, 90803, 90793, 90787, 90749, 90731, 90709, 90703, 90697, 90679, 90677, 90659, 90647, 90641, 90631, 90619, 90617, 90599, 90583, 90547, 90533, 90529, 90527, 90523, 90511, 90499, 90481, 90473, 90469, 90439, 90437, 90407, 90403, 90401, 90397, 90379, 90373, 90371, 90359, 90353, 90313, 90289, 90281, 90271, 90263, 90247, 90239, 90227, 90217, 90203, 90199, 90197, 90191, 90187]
 def indexHistory71 := indexTerms71 ++ indexHistory70
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint71 : ComputedShortHistoryIndex 14 12110 indexTerms71 indexState70 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3223,8 +2717,6 @@ theorem indexEq71 : shortHistoryIndex 14 12110 indexHistory71 = indexState71 :=
 
 def indexTerms72 : List ℕ := [92959, 92957, 92951, 92941, 92927, 92921, 92899, 92893, 92867, 92863, 92861, 92857, 92849, 92831, 92821, 92809, 92801, 92791, 92789, 92779, 92767, 92761, 92753, 92737, 92723, 92717, 92707, 92699, 92693, 92683, 92681, 92671, 92669, 92657, 92647, 92641, 92639, 92627, 92623, 92593, 92581, 92569, 92567, 92557, 92551, 92507, 92503, 92489, 92479, 92467, 92461, 92459, 92431, 92419, 92413, 92401, 92399, 92387, 92383, 92381, 92377, 92369, 92363, 92357, 92353, 92347, 92333, 92317, 92311, 92297, 92269, 92251, 92243, 92237, 92233, 92227, 92221, 92219, 92203, 92189, 92179, 92177, 92173, 92153, 92143, 92119, 92111, 92107, 92083, 92077, 92051, 92041, 92033, 92009, 92003, 91997, 91969, 91967, 91961, 91957, 91951, 91943, 91939, 91921, 91909, 91873, 91867, 91841, 91837, 91823, 91813, 901, 261, 91811, 91807, 91801, 91781, 91771, 91757, 91753, 91733, 91711, 91703, 91691, 91673, 1369, 91639, 91631]
 def indexHistory72 := indexTerms72 ++ indexHistory71
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint72 : ComputedShortHistoryIndex 14 12110 indexTerms72 indexState71 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3235,8 +2727,6 @@ theorem indexEq72 : shortHistoryIndex 14 12110 indexHistory72 = indexState72 :=
 
 def indexTerms73 : List ℕ := [94439, 94433, 94427, 94421, 94399, 94397, 94379, 94351, 94349, 94343, 94331, 94327, 94321, 94309, 94307, 94291, 94273, 94261, 94253, 94229, 94219, 94207, 94201, 94169, 94153, 94151, 94121, 94117, 94111, 94109, 94099, 94079, 94063, 94057, 94049, 94033, 94009, 94007, 93997, 93983, 93979, 93971, 93967, 93949, 93941, 511, 93937, 93923, 93913, 93911, 93901, 93893, 93889, 93887, 93871, 93851, 93827, 93811, 93809, 93787, 93763, 93761, 93739, 93719, 93703, 93701, 93683, 93637, 93629, 93607, 93601, 93581, 93563, 93559, 93557, 93553, 93529, 93523, 93503, 93497, 93493, 93491, 93487, 93481, 93479, 93463, 93427, 93419, 93407, 93383, 93377, 93371, 93337, 93329, 93323, 93319, 93307, 93287, 93283, 93281, 93263, 93257, 93253, 93251, 93241, 93239, 93229, 93199, 93187, 93179, 93169, 93151, 93139, 93133, 93131, 93113, 93103, 93097, 194, 93089, 93083, 93077, 93059, 93053, 93047, 93001, 92993, 92987]
 def indexHistory73 := indexTerms73 ++ indexHistory72
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint73 : ComputedShortHistoryIndex 14 12110 indexTerms73 indexState72 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3247,8 +2737,6 @@ theorem indexEq73 : shortHistoryIndex 14 12110 indexHistory73 = indexState73 :=
 
 def indexTerms74 : List ℕ := [95791, 95789, 95783, 95773, 95747, 95737, 95731, 95723, 989, 95717, 95713, 95707, 95701, 95651, 95633, 95629, 95621, 95617, 95603, 95597, 95581, 95569, 95561, 95549, 95539, 95531, 95527, 95507, 95483, 95479, 95471, 95467, 95461, 95443, 95441, 95429, 95419, 95413, 95401, 95393, 95383, 95369, 95339, 202, 95327, 95317, 95311, 95287, 95279, 95273, 95267, 95261, 95257, 95239, 95233, 95231, 95219, 95213, 95203, 95191, 95189, 95177, 95153, 95143, 95131, 95111, 95107, 95101, 95093, 95089, 95087, 95083, 95071, 95063, 95027, 95021, 95009, 95003, 94999, 94993, 94961, 94951, 94949, 94933, 94907, 94903, 94889, 94873, 94849, 94847, 94841, 94837, 94823, 94819, 94811, 94793, 94789, 94781, 94777, 94771, 94747, 94727, 94723, 94709, 94693, 94687, 94651, 94649, 94621, 94613, 94603, 255, 94597, 94583, 94573, 94561, 94559, 94547, 94543, 94541, 94531, 94529, 94513, 94483, 94477, 94463, 94447, 94441]
 def indexHistory74 := indexTerms74 ++ indexHistory73
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint74 : ComputedShortHistoryIndex 14 12110 indexTerms74 indexState73 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3259,8 +2747,6 @@ theorem indexEq74 : shortHistoryIndex 14 12110 indexHistory74 = indexState74 :=
 
 def indexTerms75 : List ℕ := [96137, 96097, 96079, 96059, 96053, 96043, 96017, 96013, 96001, 95989, 95987, 95971, 95959, 95957, 95947, 95929, 95923, 95917, 95911, 95891, 95881, 95873, 95869, 95857, 95819, 95813, 95803, 95801]
 def indexHistory75 := indexTerms75 ++ indexHistory74
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def indexCheckpoint75 : ComputedShortHistoryIndex 14 12110 indexTerms75 indexState74 := by
   refine ⟨?_, ?_⟩
   swap
@@ -3386,7 +2872,6 @@ theorem ShortReplayState.take_sound {depth limit primeBound n m : ℕ} {factor :
         (b := lastAt (depth + 1) state.lastPositions) (fun p hp => by simp [hp.not_dvd_one])
       simpa only [shortHistory, List.map_cons, if_pos (lt_of_not_ge largeValue)] using extended
 
-
 private theorem shortHistory_one {limit n : ℕ} (started : 0 < n) :
     1 ∈ shortHistory limit (build n) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero started.ne'
@@ -3502,7 +2987,6 @@ theorem ShortReplayState.step_sound {depth limit primeBound n : ℕ} {factor : �
       exact take_sound initialSound cap prime.pos (fun _ => prime)
         (fun h => factorSpec _ prime.pos h) actual restPool
 
-
 def ShortReplayState.run (depth limit : ℕ) (factor : ℕ → List ℕ) :
     ℕ → ℕ → ShortReplayState → ℕ × ShortReplayState
   | 0, n, state => (n, state)
@@ -3529,7 +3013,6 @@ theorem ShortReplayState.run_sound {depth limit bound : ℕ} {factor : ℕ → L
       · exact ih _ _ (step_sound sound cap ht factorSpec (by assumption))
     · exact sound
 
-
 def ShortReplayState.initial (depth limit : ℕ) (primes : List ℕ) : ShortReplayState :=
   ⟨[1], LaneTrees.initial.set .coprimeToSix ((DeadlineTree.uniform 0).set depth 0 limit),
     .uniform 0, primes⟩
@@ -3552,7 +3035,6 @@ theorem ShortReplayState.initial_sound {depth limit bound : ℕ} {primes : List 
     have eq : a = 1 := by simpa [initial] using ha
     subst a
     omega
-
 
 theorem verifyPrefix_remaining {bound : ℕ} {terms primes rest : List ℕ}
     {marks remaining : List (ℕ × ℕ)}
@@ -3788,14 +3270,6 @@ def Cursor.check (depth limit fuel tick : ℕ) (state : ReplayState) (cursor : C
   | none => false
   | some (result, _) => decide (state.run depth limit Nat.primeFactorsList fuel tick = result)
 
-theorem Cursor.apply_sound {depth limit fuel tick nextTick : ℕ} {state next : ReplayState}
-    {cursor rest : Cursor} (sound : state.Sound depth limit tick)
-    (applied : cursor.apply depth limit tick state = some ((nextTick, next), rest))
-    (checked : cursor.check depth limit fuel tick state = true) :
-    next.Sound depth limit nextTick := by
-  simp only [Cursor.check, applied, decide_eq_true_eq] at checked
-  exact ReplayState.checkpoint (fun _ hm _ => factors_primeFactorsList hm) sound checked
-
 end Packed
 
 end A381616Certificate
@@ -3906,25 +3380,6 @@ def checkLeaves (check : ℕ → ℕ → Bool) : ℕ → ℕ → PackedDeadlineT
   | depth + 1, start, .split due left right =>
       due == min left.least right.least && left.checkLeaves check depth start &&
         right.checkLeaves check depth (start + 2 ^ depth)
-
-theorem checkLeaves_expand (check : ℕ → ℕ → Bool) (depth start : ℕ)
-    (tree : PackedDeadlineTree) :
-    tree.checkLeaves check depth start = tree.expand.checkLeaves check depth start := by
-  induction depth generalizing tree start with
-  | zero => cases tree <;> rfl
-  | succ depth ih =>
-    cases tree with
-    | plain => rfl
-    | block => rfl
-    | split => simp only [checkLeaves, expand, DeadlineTree.checkLeaves, least_expand, ih]
-
-theorem checkLeaves_split {check : ℕ → ℕ → Bool} {depth start due : ℕ}
-    {left right : PackedDeadlineTree}
-    (minimum : due = min left.least right.least)
-    (checkedLeft : left.checkLeaves check depth start = true)
-    (checkedRight : right.checkLeaves check depth (start + 2 ^ depth) = true) :
-    (PackedDeadlineTree.split due left right).checkLeaves check (depth + 1) start = true := by
-  simp [checkLeaves, minimum, checkedLeft, checkedRight]
 
 end PackedDeadlineTree
 
@@ -4198,656 +3653,438 @@ theorem smallPrimesComplete (p : ℕ) : p ∈ smallPrimes ↔ p.Prime ∧ p ≤ 
   simpa using (initialPrimes_spec 333).2 p
 
 def primeValues0 : List ℕ := unpackPrimeGaps 32 172 0 0x1188c320c6238c62214825082238822394220942629c4410c8218c85214831182318825304431846328c231946909862208861044418861284a41106218c83104a33882239422184631942310446304412846310c6128462388220888310c22184631044308c41104410822
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck0 : primeSegment smallPrimes 0 1024 = primeValues0 := by
   decide +kernel
 
 def primeValues1 : List ℕ := unpackPrimeGaps 64 137 1024 0xa08a18810210620658240248618c28210210639020c28c08419218618828230a08460210650a18218408610e10810818418c20c30610210228c18210818408438a48818688608c10210608610248a306086184308186288282586188186102112182282286087
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck1 : primeSegment smallPrimes 1024 1024 = primeValues1 := by
   decide +kernel
 
 def primeValues2 : List ℕ := unpackPrimeGaps 32 130 2048 0xcc411c44285c118c47314831948910c8311d0110c2629c44284a308883104431904129cc22202658c23110a96886430c4718cc310c2219c621846b098431904141041410626248508861404c5088261945
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck2 : primeSegment smallPrimes 2048 1024 = primeValues2 := by
   decide +kernel
 
 def primeValues3 : List ℕ := unpackPrimeGaps 32 125 3072 0x261a06158c23188265a84608c411892411ca111ca148c472846b18c8520867104c818c8310ce5094c128c23104a33116110444428680a0250984608c4318c2e3044159044198433044d404aa1887
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck3 : primeSegment smallPrimes 3072 1024 = primeValues3 := by
   decide +kernel
 
 def primeValues4 : List ℕ := unpackPrimeGaps 32 121 4096 0x63184c312486404a1188633882519062098a33986579c4608c411308910c293186518c231050918c881982c104433942918c43484c61a4a3214257906509423284a1284656242238c414183
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck4 : primeSegment smallPrimes 4096 1024 = primeValues4 := by
   decide +kernel
 
 def primeValues5 : List ℕ := unpackPrimeGaps 64 116 5120 0x28228830a08a18638610621211419c38c11419008a08610608610c18818628811e18211418a20418e28210210609080a20418668418230409210219618210630210620618678438a38619008631810211230828810e19b
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck5 : primeSegment smallPrimes 5120 1024 = primeValues5 := by
   decide +kernel
 
 def primeValues6 : List ℕ := unpackPrimeGaps 32 115 6144 0x22c2330d8531c4620cc21906310c250bc62220c118d041044a284a14058239461284a3304684988910c232844923ca41242b1b08518c611946418c65098a308c65490432082c2987
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck6 : primeSegment smallPrimes 6144 1024 = primeValues6 := by
   decide +kernel
 
 def primeValues7 : List ℕ := unpackPrimeGaps 32 112 7168 0x62086760c65208233146758c287982610c861a44110ce630c6c13c2231c43388821904a1892711823188c12846220c6521423124234a06962428094c129de310c85184471949
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck7 : primeSegment smallPrimes 7168 1024 = primeValues7 := by
   decide +kernel
 
 def primeValues8 : List ℕ := unpackPrimeGaps 64 114 8192 0x18430620c10638419218c60828608c40210609c08630a20419e19410230a08628230450448818610630618818420420640630210e28240829410228620c88638430218478228818a60c18e10210e106506102282291
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck8 : primeSegment smallPrimes 8192 1024 = primeValues8 := by
   decide +kernel
 
 def primeValues9 : List ℕ := unpackPrimeGaps 64 112 9216 0x31230420610828219620418230a08658270288648828219018e10c30218c18430620c10630248610630258828240c18c08610630e90420630a38630618409608408a08628618e19618210e10848a08451008c185
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck9 : primeSegment smallPrimes 9216 1024 = primeValues9 := by
   decide +kernel
 
 def primeValues10 : List ℕ := unpackPrimeGaps 64 108 10240 0x10620469050408a08a48c08450610c08a08a51828620640828270630219018218628680a20a48e18418c09211410618c20438618421621c09030230a38408450409c21630e18408a20a08c402108186103
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck10 : primeSegment smallPrimes 10240 1024 = primeValues10 := by
   decide +kernel
 
 def primeValues11 : List ℕ := unpackPrimeGaps 64 107 11264 0x420628228231020688210819818408611809618211a11418a08a18c08618438618a50460608418818630610288c30240228811460c11410621c09621018608630450418e30c18a39009620418c308189
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck11 : primeSegment smallPrimes 11264 1024 = primeValues11 := by
   decide +kernel
 
 def primeValues12 : List ℕ := unpackPrimeGaps 64 111 12288 0xc19820a20c28278418620420450630610678e18611808409210618818c48408610818490c30608c28829218e11220a18848c18618448608a30618840618230a18818610819018e10c20420a30211a10e196301
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck12 : primeSegment smallPrimes 12288 1024 = primeValues12 := by
   decide +kernel
 
 def primeValues13 : List ℕ := unpackPrimeGaps 64 101 13312 0x409228c78219638a50438610691410228e19211208a09e11e08a20610248408439228258828848408658608a08c10210608a51018819018e28e40e28e30a20618629410630240e702184381
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck13 : primeSegment smallPrimes 13312 1024 = primeValues13 := by
   decide +kernel
 
 def primeValues14 : List ℕ := unpackPrimeGaps 32 113 14336 0xa90946321425184624906548c67318a1194e3290623116713ce6188851b4622142821843220e22088318c4320c4741cc238c411b82e0886118c4741ca9304a3208821982958c5
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck14 : primeSegment smallPrimes 14336 1024 = primeValues14 := by
   decide +kernel
 
 def primeValues15 : List ℕ := unpackPrimeGaps 64 106 15360 0x30608c286392706384482186604084a8231020618438408408461a18a48231638418618c08611290620618610e18630a084084b0420418c08408c28c19208c28828e40e11418628810c38c288184301
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck15 : primeSegment smallPrimes 15360 1024 = primeValues15 := by
   decide +kernel
 
 def primeValues16 : List ℕ := unpackPrimeGaps 64 102 16384 0x20408419220a2061844860a248858210c08640858e18a20641818620408629218609050618419208c18421c30218c61810c18c68418248c10609008c30478618819229a18611808438618419b
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck16 : primeSegment smallPrimes 16384 1024 = primeValues16 := by
   decide +kernel
 
 def primeValues17 : List ℕ := unpackPrimeGaps 32 108 17408 0x73092411cc640443305261052218c66214ca1942218564320250882e604621982928c2508cc5498c12a9011acc129103604c50bc472850118926514c308c63124663049
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck17 : primeSegment smallPrimes 17408 1024 = primeValues17 := by
   decide +kernel
 
 def primeValues18 : List ℕ := unpackPrimeGaps 64 95 18432 0x620408408438c106086a0e28831018828c18c18211809219009288608611238648421618e31c08408c78a52418418e40818c30630a30829851818478c09008438a314106204181
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck18 : primeSegment smallPrimes 18432 1024 = primeValues18 := by
   decide +kernel
 
 def primeValues19 : List ℕ := unpackPrimeGaps 64 107 19456 0x288229410818450a08418620611a29220c40231248610c30210e18610618c48830448608a38408c18a08c30a20658258620a09618c21038418230c28828228653418638618c18a08a606306186086181
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck19 : primeSegment smallPrimes 19456 1024 = primeValues19 := by
   decide +kernel
 
 def primeValues20 : List ℕ := unpackPrimeGaps 64 101 20480 0x41821063a238c18418810278648408478621650629208420a18620611238631618270810210229209210c20a21210228819022809240230610210c30228e31258231030678c08628c302603
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck20 : primeSegment smallPrimes 20480 1024 = primeValues20 := by
   decide +kernel
 
 def primeValues21 : List ℕ := unpackPrimeGaps 64 104 21504 0x29208c40618860c18a30248690430810210230c4a411230210638418c09008c18610c30218438a18639048621248c28810828248438430e18a18c08a38c48a30c09e10228228228818409c18210d
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck21 : primeSegment smallPrimes 21504 1024 = primeValues21 := by
   decide +kernel
 
 def primeValues22 : List ℕ := unpackPrimeGaps 64 101 22528 0xa08658c60e31039270231218618a38408c29261218210840621030e48c18a20408430228218418829428248640e19818a08690611410621228230610828218c292204090086a02112182283
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck22 : primeSegment smallPrimes 22528 1024 = primeValues22 := by
   decide +kernel
 
 def primeValues23 : List ℕ := unpackPrimeGaps 64 107 23552 0x1410e18a20a48811a11208619030608c58832478420a19419008a48e10c20408418620618a30638610c18830418e70c18228618818431808420630c40618818409678228608678408438610630e102105
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck23 : primeSegment smallPrimes 23552 1024 = primeValues23 := by
   decide +kernel
 
 def primeValues24 : List ℕ := unpackPrimeGaps 64 93 24576 0x610241410ed0218610621030249218a206112302102a0818418829e18c08628650610638a39050409260a08610e29410229231220419430a18c38439060c18818631c20c491
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck24 : primeSegment smallPrimes 24576 1024 = primeValues24 := by
   decide +kernel
 
 def primeValues25 : List ℕ := unpackPrimeGaps 32 100 25600 0x349849698442a8a61906520c6839489110c268825098a919c631948658c22221e6310471050649043098653a06908d6908d641186441ca718ca710cc61841
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck25 : primeSegment smallPrimes 25600 1024 = primeValues25 := by
   decide +kernel
 
 def primeValues26 : List ℕ := unpackPrimeGaps 64 98 26624 0x40e19c09e28228249618258830611208a78660879008418c18c09c38632441208430e10618240c38648619618211419228228240230a18c20c486496182186102282186102316188183
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck26 : primeSegment smallPrimes 26624 1024 = primeValues26 := by
   decide +kernel
 
 def primeValues27 : List ℕ := unpackPrimeGaps 64 108 27648 0x18210818c10608c10618c18230a08611410e19039020611208628690278a08a206102c0a20a48248c70c08a08a18c30650421210e4062061025824082a011410620610608c18610c086102120106090505
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck27 : primeSegment smallPrimes 27648 1024 = primeValues27 := by
   decide +kernel
 
 def primeValues28 : List ℕ := unpackPrimeGaps 32 97 28672 0xc11ac82498c32082f189a92a8a320cc509422520831a0832a524314c1194c319c651846b61c4d1882223d2640c6622c822206a10ce24986158cc4194f
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck28 : primeSegment smallPrimes 28672 1024 = primeValues28 := by
   decide +kernel
 
 def primeValues29 : List ℕ := unpackPrimeGaps 64 93 29696 0x610620c18a30618699048210e28c20c10258249211830259419210618e58228631230818a18c21608438610618609230c49009619831418490218610c38439039c086312195
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck29 : primeSegment smallPrimes 29696 1024 = primeValues29 := by
   decide +kernel
 
 def primeValues30 : List ℕ := unpackPrimeGaps 128 100 30720 0x18082022c30a040c20310281890a0c5020214382022c2020890101041058a040c1810c3c182080c1010a0c2021a08181042418104104011e1408506183030e0c783062c20206284860a0428302140850c1018b081418f07
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck30 : primeSegment smallPrimes 30720 1024 = primeValues30 := by
   decide +kernel
 
 def primeValues31 : List ℕ := unpackPrimeGaps 64 98 31744 0x78210638688638c28219020610609810260418630c60230628229410608610630e10230610290418e11428c08628e40258248a18620610219609218c288286c9020a38a09e486582487
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck31 : primeSegment smallPrimes 31744 1024 = primeValues31 := by
   decide +kernel
 
 def primeValues32 : List ℕ := unpackPrimeGaps 64 107 32768 0x1210228608a48829880610818408430228218420640e10848a18828811e38418c39218408430230628c0a860c20420a09228278619020a09210c20628e18610c08c402190182592684182702108184203
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck32 : primeSegment smallPrimes 32768 1024 = primeValues32 := by
   decide +kernel
 
 def primeValues33 : List ℕ := unpackPrimeGaps 64 97 33792 0x1a48408a20a21228620619009248610c08688619218228230430231228849630218a38a20628210e28618219638409c30c08a18c084f8448608c59e19410620c484488186582402305
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck33 : primeSegment smallPrimes 33792 1024 = primeValues33 := by
   decide +kernel
 
 def primeValues34 : List ℕ := unpackPrimeGaps 64 92 34816 0x8658608468c186402d06d8e18409211a18408418c09078c08a38430620c48a38c10619428230a19819478c18420c30610828608c28609812a48230a50640e186582102583
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck34 : primeSegment smallPrimes 34816 1024 = primeValues34 := by
   decide +kernel
 
 def primeValues35 : List ℕ := unpackPrimeGaps 64 100 35840 0x28e30c40210608c18c29220430620619228621620c10c20420a30211a10e18408a192b0629428258618819020630a30c21211a28e19608a38a18661410210818a18818c48a30c09228630b
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck35 : primeSegment smallPrimes 35840 1024 = primeValues35 := by
   decide +kernel
 
 def primeValues36 : List ℕ := unpackPrimeGaps 64 98 36864 0x20a20641208c40289e48609c18818a38c40228608418c08a20c18418810651019238c48a18211209020409e11429419008a20a31440650a68420a48218a19219a10c08610630230a187
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck36 : primeSegment smallPrimes 36864 1024 = primeValues36 := by
   decide +kernel
 
 def primeValues37 : List ℕ := unpackPrimeGaps 64 92 37888 0x31218628c18c48c21048228818a08420640609008c29208629808610eaa808610242640651210218438430620c58218c48420618a38478678e40621c384084504186b0a201
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck37 : primeSegment smallPrimes 37888 1024 = primeValues37 := by
   decide +kernel
 
 def primeValues38 : List ℕ := unpackPrimeGaps 64 99 38912 0x1c38418818628608a08658830a20c40620a19820421c20431a30630a50a08612628811428c38a084210092184308a8a0861022882882920844863861841882a010248469018c194282105
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck38 : primeSegment smallPrimes 38912 1024 = primeValues38 := by
   decide +kernel
 
 def primeValues39 : List ℕ := unpackPrimeGaps 64 91 39936 0xa18660638430e10218c18418c39020420c78a084d8229230620649030228c20618430c68408491a10623618660c10649410c20628258210c306198602192114184212401
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck39 : primeSegment smallPrimes 39936 1024 = primeValues39 := by
   decide +kernel
 
 def primeValues40 : List ℕ := unpackPrimeGaps 64 103 40960 0x230a08418639020610621030219e1086062825882a018c28810638610608618439e18448218640c30e29e08c28219818a22248c18638a08418828230610240c18228e120114184210186494301
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck40 : primeSegment smallPrimes 40960 1024 = primeValues40 := by
   decide +kernel
 
 def primeValues41 : List ℕ := unpackPrimeGaps 64 104 41984 0x38a30620a1881960a410630228860418e19020628828608420618a48609e58c18231860a20438610210620611808418630638a30621020628261230408c30418608a31221e30628229250408438f
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck41 : primeSegment smallPrimes 41984 1024 = primeValues41 := by
   decide +kernel
 
 def primeValues42 : List ℕ := unpackPrimeGaps 64 88 43008 0x8611418438418228829458258ed081021021121a010651620a09018e10228630211e09848c19818a390204086f0a08658830a60e40630c48849038a684302312185
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck42 : primeSegment smallPrimes 43008 1024 = primeValues42 := by
   decide +kernel
 
 def primeValues43 : List ℕ := unpackPrimeGaps 64 95 44032 0x2819410c20418e30a21018831020450a30830409230c48a08c11a18418828211e21038618408c30610621e12070608a386e8c08610210621c38408c28831c08610828c090306309
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck43 : primeSegment smallPrimes 44032 1024 = primeValues43 := by
   decide +kernel
 
 def primeValues44 : List ℕ := unpackPrimeGaps 64 89 45056 0xc28258680a20c1841b219218a30818408498c10618e78a18e10621229238a0923043082941862aa18638a38c41208420a08a38421210c3a418a092582184182906405
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck44 : primeSegment smallPrimes 45056 1024 = primeValues44 := by
   decide +kernel
 
 def primeValues45 : List ℕ := unpackPrimeGaps 64 91 46080 0x670218a61412460e48c30a18858228218490230611411430418240e18418e48a09018829a30420a30638610609c31278230a48219618229820a50c10229218621e10608b
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck45 : primeSegment smallPrimes 46080 1024 = primeValues45 := by
   decide +kernel
 
 def primeValues46 : List ℕ := unpackPrimeGaps 64 98 47104 0x8a48c1985061a410818c10819018858c30e19228228630288211410228249608438a18e28828c19428618818610681228c08a48219228231620618418829239039270c084188184207
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck46 : primeSegment smallPrimes 47104 1024 = primeValues46 := by
   decide +kernel
 
 def primeValues47 : List ℕ := unpackPrimeGaps 64 95 48128 0x1008420658c30e18408c2863024141a848630228229808420a30608c1841920b408430c09810848448858218611a18418218a38c60408a38c48c11808c48a30c212604188406683
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck47 : primeSegment smallPrimes 48128 1024 = primeValues47 := by
   decide +kernel
 
 def primeValues48 : List ℕ := unpackPrimeGaps 64 101 49152 0x619008610828818a21008438a09618288e10228609c38648a30830418c08468a18231039030211818638a1a628228608661210e10848430609009608460609829209021e304182190182305
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck48 : primeSegment smallPrimes 49152 1024 = primeValues48 := by
   decide +kernel
 
 def primeValues49 : List ℕ := unpackPrimeGaps 64 87 50176 0x211830638409698a08c10c78811208c19618e40248628828632030418e31241831411470608419e08610c38a1a409248619810638448810829410e28278418e781
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck49 : primeSegment smallPrimes 50176 1024 = primeValues49 := by
   decide +kernel
 
 def primeValues50 : List ℕ := unpackPrimeGaps 32 100 51200 0xb30c223946a1a5660946c1992710564320641ac2519ca129c654852e08d6410ce628d2320cc2398c910c88184663142310c231b166088265a84a1a02531c3
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck50 : primeSegment smallPrimes 51200 1024 = primeValues50 := by
   decide +kernel
 
 def primeValues51 : List ℕ := unpackPrimeGaps 64 93 52224 0x609e10840228c09230430810228848478e11220610618e49008c18448259410660e30a38618a08c19219c20449a10810620a08c30628c80452a1082860a820c28258818430d
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck51 : primeSegment smallPrimes 52224 1024 = primeValues51 := by
   decide +kernel
 
 def primeValues52 : List ℕ := unpackPrimeGaps 64 88 53248 0x4a260c38430c18c50a21828c60228819c20c30419208610650421230658818439c30248631810e18418618230409648259411868c11220419411219a10e29208a093
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck52 : primeSegment smallPrimes 53248 1024 = primeValues52 := by
   decide +kernel
 
 def primeValues53 : List ℕ := unpackPrimeGaps 64 96 54272 0x80a18e28210619e21050a20660630418270c21210638a21608a68421248478c20619060620478619440218641208438430609210e10211850619008610609818418e408108486285
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck53 : primeSegment smallPrimes 54272 1024 = primeValues53 := by
   decide +kernel
 
 def primeValues54 : List ℕ := unpackPrimeGaps 64 95 55296 0xc78210e28270229220449220a30218619c30278618a51240210648210849618620610210620619878c10638628818409618228228638a80631228e48c40270c488588102102491
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck54 : primeSegment smallPrimes 55296 1024 = primeValues54 := by
   decide +kernel
 
 def primeValues55 : List ℕ := unpackPrimeGaps 64 103 56320 0x270e10c08a20a48248a08c18a38610830c28830438c18498610650618a30608a08c10249039018810260418650a19208a38628811a11230219668a08420a18230a08418e28618e40828620a68d
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck55 : primeSegment smallPrimes 56320 1024 = primeValues55 := by
   decide +kernel
 
 def primeValues56 : List ℕ := unpackPrimeGaps 64 94 57344 0x11a40812670618230610818448240211248229a18610818c10e58e11a11419009258618829418a08418858e18420610c20a30e10812420640c09c09828650a78e40818a192083
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck56 : primeSegment smallPrimes 57344 1024 = primeValues56 := by
   decide +kernel
 
 def primeValues57 : List ℕ := unpackPrimeGaps 64 95 58368 0xa20a086288d0829410630228228e40828848418638a18818a09618228230630c114190204086108eaa09020640819030618848469228258619218669e11808a08c28620a08c281
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck57 : primeSegment smallPrimes 58368 1024 = primeValues57 := by
   decide +kernel
 
 def primeValues58 : List ℕ := unpackPrimeGaps 64 91 59392 0x1038a50a18639811230219c188a0218c28619410228218690420c10e48a38658888841e60c18c21218438640819608610858218419e386112684318084386102582288181
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck58 : primeSegment smallPrimes 59392 1024 = primeValues58 := by
   decide +kernel
 
 def primeValues59 : List ℕ := unpackPrimeGaps 64 85 60416 0x819609018e1060a218858858832a40228c216222188304506a0828638408430228248a98a48e18a08450418840e29208a08a18818610633230630c12420640b
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck59 : primeSegment smallPrimes 60416 1024 = primeValues59 := by
   decide +kernel
 
 def primeValues60 : List ℕ := unpackPrimeGaps 64 91 61440 0x241904a011410c204098a0e18618a09270210608a51228e1062161883041823063101927882921921a060658618e40620628620618438419458218611820438610c086581
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck60 : primeSegment smallPrimes 61440 1024 = primeValues60 := by
   decide +kernel
 
 def primeValues61 : List ℕ := unpackPrimeGaps 64 93 62464 0xe18450448228c18230a18818a18e10231211e19e30249e48438a19218621c0a808408a09e28219219810829821229230828c21638460638618a38618a48e28668610e184183
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck61 : primeSegment smallPrimes 62464 1024 = primeValues61 := by
   decide +kernel
 
 def primeValues62 : List ℕ := unpackPrimeGaps 64 90 63488 0x286782306784488a0621009210888620670240e10270e48a38468438618a51c51018698610c09038610630831218a20a18618248420a09230610608a08a492206196185
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck62 : primeSegment smallPrimes 63488 1024 = primeValues62 := by
   decide +kernel
 
 def primeValues63 : List ℕ := unpackPrimeGaps 64 89 64512 0x259278228e10618e30a38468439019208a49a29410608450630610828229220a50409020671238a18248a30219212019228249078840e30409c18620420a30228ea01
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck63 : primeSegment smallPrimes 64512 1024 = primeValues63 := by
   decide +kernel
 
 def primeValues64 : List ℕ := unpackPrimeGaps 64 94 65536 0x30810638a21810621248a50610c08c1069085a049e30610861c08438630450610890a09218658219648e40810218449431078228210618230a50610e10c20a306090186204081
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck64 : primeSegment smallPrimes 65536 1024 = primeValues64 := by
   decide +kernel
 
 def primeValues65 : List ℕ := unpackPrimeGaps 64 98 66560 0x8a20c28620c30610811818e10218a08a21650612049008a39030210258218c30430228849818c10818a31268438a08430811e18638a08a50c30670c08a18c20c10e78a38c408190089
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck65 : primeSegment smallPrimes 66560 1024 = primeValues65 := by
   decide +kernel
 
 def primeValues66 : List ℕ := unpackPrimeGaps 64 86 67584 0x40e60420a3862821861180841a629251649e09258c20610290a38670230c40c18c49e18830610e10608468a21038a38a30630618e10218a20a38a51c50c306305
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck66 : primeSegment smallPrimes 67584 1024 = primeValues66 := by
   decide +kernel
 
 def primeValues67 : List ℕ := unpackPrimeGaps 64 86 68608 0x7a44a808408a20610648811808c18421e11413210228818c48610270c0864082a418678228828879050a20610218a090a8219638611218621008c30438a506583
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck67 : primeSegment smallPrimes 68608 1024 = primeValues67 := by
   decide +kernel
 
 def primeValues68 : List ℕ := unpackPrimeGaps 64 93 69632 0xc18231218a09630858630219608630a19e30219660620430849620420640609008438640240210631430628c50a18210681228248c59208a38408631e30409609c306390215
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck68 : primeSegment smallPrimes 69632 1024 = primeValues68 := by
   decide +kernel
 
 def primeValues69 : List ℕ := unpackPrimeGaps 64 96 70656 0x2103a411818c08c29850418248a18828608c28260418618218408a60660210830461250418818438a78830a51030c08628228c18231008630a30228e10609278a39060c216504181
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck69 : primeSegment smallPrimes 70656 1024 = primeValues69 := by
   decide +kernel
 
 def primeValues70 : List ℕ := unpackPrimeGaps 64 95 71680 0xc28608a30211418491220439e18430c08678a98430e30460650a1824025821022a610219678608a08c11418430c50618430840621020a30608c18c18640c09231051618210818d
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck70 : primeSegment smallPrimes 71680 1024 = primeValues70 := by
   decide +kernel
 
 def primeValues71 : List ℕ := unpackPrimeGaps 64 91 72704 0x630a18c08658819810228818c28819218688618c19430478828608a50448630e4901b022820619e31009210248610c50438610c1883041881063022a4194784606188303
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck71 : primeSegment smallPrimes 72704 1024 = primeValues71 := by
   decide +kernel
 
 def primeValues72 : List ℕ := unpackPrimeGaps 64 90 73728 0x40228210620c89e30230a38618a50418c09249210858609c08438611e18638418859a30a18210830a18228631e08640650450611268c28812028e18a20a09812430e197
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck72 : primeSegment smallPrimes 73728 1024 = primeValues72 := by
   decide +kernel
 
 def primeValues73 : List ℕ := unpackPrimeGaps 64 94 74752 0x19830a30210e18450630c28219c18638430218618a218a8660408a08c28e18a20641230840e30418609030c08631061a1261083040b448810650618438420438c10661220a087
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck73 : primeSegment smallPrimes 74752 1024 = primeValues73 := by
   decide +kernel
 
 def primeValues74 : List ℕ := unpackPrimeGaps 64 85 75776 0x418e11441448619009260419249208448810e18628859209240828260a78e1960861063121ac102292194108282a0870210608610c68419278e414318106185
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck74 : primeSegment smallPrimes 75776 1024 = primeValues74 := by
   decide +kernel
 
 def primeValues75 : List ℕ := unpackPrimeGaps 64 99 76800 0xc10e28c38430810608c28219630650419410e10618608640620448228219840c0a218828810840668c28210230610260c29410e30490830c58630618e31c08c19818660a09828608a481
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck75 : primeSegment smallPrimes 76800 1024 = primeValues75 := by
   decide +kernel
 
 def primeValues76 : List ℕ := unpackPrimeGaps 64 84 77824 0x40e186184182a9020628698419440e28618240c09618230a20c70229a89419818419219248811a28230618419209051650a20a38a21018849211e19a10e28f
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck76 : primeSegment smallPrimes 77824 1024 = primeValues76 := by
   decide +kernel
 
 def primeValues77 : List ℕ := unpackPrimeGaps 64 91 78848 0x638408c18610229820ce8210211231808418810830a48228c1a631e48610c30210e30a20c10e28848418e48a09c206196182108196210614108a8a0a430a488102294105
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck77 : primeSegment smallPrimes 78848 1024 = primeValues77 := by
   decide +kernel
 
 def primeValues78 : List ℕ := unpackPrimeGaps 64 91 79872 0xe40230a18e18409030229830e10210608c19608628812029428e58240258249651219018c30858818a30c18228c09038418e10219e11e19431258228818660480408c401
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck78 : primeSegment smallPrimes 79872 1024 = primeValues78 := by
   decide +kernel
 
 def primeValues79 : List ℕ := unpackPrimeGaps 64 94 80896 0x48240e40621649a10830c29410230c184482288288a86106084386288b86492308702306106318206282a8629410240828668c48438619608408a20408430c68a504186182301
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck79 : primeSegment smallPrimes 80896 1024 = primeValues79 := by
   decide +kernel
 
 def primeValues80 : List ℕ := unpackPrimeGaps 64 94 81920 0x68a3021a429808c1861921027021025aa19238610829410608a48258818610c0861a470638c2822a019630650418810228e10630828c08ae0640c08628810211e08438a186089
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck80 : primeSegment smallPrimes 81920 1024 = primeValues80 := by
   decide +kernel
 
 def primeValues81 : List ℕ := unpackPrimeGaps 64 84 82944 0x18c28831210c38a51638431848240c68a30248420c18c402114a1418c28618620628608a19a40270c68408a38a0841823046a8510204306204318386190493
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck81 : primeSegment smallPrimes 82944 1024 = primeValues81 := by
   decide +kernel
 
 def primeValues82 : List ℕ := unpackPrimeGaps 64 90 83968 0x30228639c1aa08a09e40240668a3863063041923861120a878848a08c18448e10620618628e18a08c70270210622440828608a308282414186106816182186786604381
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck82 : primeSegment smallPrimes 83968 1024 = primeValues82 := by
   decide +kernel
 
 def primeValues83 : List ℕ := unpackPrimeGaps 64 86 84992 0x308e825863a418418608a09831e49018831608648430608c18450659220611a49008420a09078c18270248a1a630418818a3021a230e30c18a08419430c286311
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck83 : primeSegment smallPrimes 84992 1024 = primeValues83 := by
   decide +kernel
 
 def primeValues84 : List ℕ := unpackPrimeGaps 64 90 86016 0x60248c30a20c28213620418819878c10e28e28848433009c30818c58609620a38a18831228e28828230408a48c38408448618818478810e10829218638409c188a02281
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck84 : primeSegment smallPrimes 86016 1024 = primeValues84 := by
   decide +kernel
 
 def primeValues85 : List ℕ := unpackPrimeGaps 32 95 87040 0x4984129c460a0c71b0622214b20c4d410490a4432088b184a1195811302218c2818c29291e518ce253167188e3309420b82560c2e0a0c1309465901
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck85 : primeSegment smallPrimes 87040 1024 = primeValues85 := by
   decide +kernel
 
 def primeValues86 : List ℕ := unpackPrimeGaps 64 82 88064 0x10c08c18a50420618461239240638a18620a602102106086112606308a0e1021062220900aa60a3865821a410c392a0228650c70248438c888a0c60e285
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck86 : primeSegment smallPrimes 88064 1024 = primeValues86 := by
   decide +kernel
 
 def primeValues87 : List ℕ := unpackPrimeGaps 128 97 89088 0x1220082080c584040418206181830e085080610281063048506180850c1c106080d0040a0428104281880808083180808e060c0830c143890a0c307041c18306142110c1c28a0410603041c1030e48407040c1830d
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck87 : primeSegment smallPrimes 89088 1024 = primeValues87 := by
   decide +kernel
 
 def primeValues88 : List ℕ := unpackPrimeGaps 64 85 90112 0x21960900ae38a30830661038610639840620a09228699258619209230628c09242438408430c48811e09e102112182306a1820a21020c28e10218438a396189
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck88 : primeSegment smallPrimes 90112 1024 = primeValues88 := by
   decide +kernel
 
 def primeValues89 : List ℕ := unpackPrimeGaps 64 87 91136 0xa60811819a28860619c08610620448c90668438a08419428e11458831288829e20610278c40e19e10211428c3841862040a458618621e10618878629410608a083
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck89 : primeSegment smallPrimes 91136 1024 = primeValues89 := by
   decide +kernel
 
 def primeValues90 : List ℕ := unpackPrimeGaps 64 101 92160 0xa48c18248a1881864861ae20670218a38658668408421228c20a08a30621038628818a08a08c28608c11e30c08a1ac10e28c18270c18c08c10210818610639018e71220610618240e28210d
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck90 : primeSegment smallPrimes 92160 1024 = primeValues90 := by
   decide +kernel
 
 def primeValues91 : List ℕ := unpackPrimeGaps 64 87 93184 0x681009e10608a51018841808a38420448810e2822881024146100966025944024ae21619448408460650610210609090831818688818431410248610228229e303
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck91 : primeSegment smallPrimes 93184 1024 = primeValues91 := by
   decide +kernel
 
 def primeValues92 : List ℕ := unpackPrimeGaps 64 93 94208 0xc18a30231828c50418810210c22418c1841a028241a10e41808610e1084842041985043901a409c20a18e28c08c10228241e18e40608618658249c08630418c09048c21828b
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck92 : primeSegment smallPrimes 94208 1024 = primeValues92 := by
   decide +kernel
 
 def primeValues93 : List ℕ := unpackPrimeGaps 64 91 95232 0xa08a31208c28832849418a68430c09030229218619428810c98628228218a68a188184186c9210810e19030830a20451810810648230a18c20a39e30a198206186112181
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck93 : primeSegment smallPrimes 95232 1024 = primeValues93 := by
   decide +kernel
 
 def primeValues94 : List ℕ := unpackPrimeGaps 64 86 96256 0x48a49a28608a08660a39622248e10210828638659410e90611410258228828618828219c19a1064aa30219811a29410620a20418830c49861018219e108306103
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck94 : primeSegment smallPrimes 96256 1024 = primeValues94 := by
   decide +kernel
 
 def primeValues95 : List ℕ := unpackPrimeGaps 64 82 97280 0x9c30660620672438659460a19818258e18648c10890420a08a08408c41808a1aa4983960a410260408628810260c28290418c30668a1821840a8602483
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck95 : primeSegment smallPrimes 97280 1024 = primeValues95 := by
   decide +kernel
 
 def primeValues96 : List ℕ := unpackPrimeGaps 64 94 98304 0x70c48218a20a80a21828210230a18e18468c48610e18c48a18828240228210638409231c08658690608c10259419608c19860a09228e31030618818a38a20448228859410210d
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck96 : primeSegment smallPrimes 98304 1024 = primeValues96 := by
   decide +kernel
 
 def primeValues97 : List ℕ := unpackPrimeGaps 64 85 99328 0xa51018c20479818e10639009650688c20661030248a80640650418c50610618840650670c08610248a30649430468418810858211a292788588106386112093
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck97 : primeSegment smallPrimes 99328 1024 = primeValues97 := by
   decide +kernel
 
 def primeValues98 : List ℕ := unpackPrimeGaps 64 90 100352 0x10c18829e1860861ae30210638a30228858210211221231818c28c198386184386d8648630a08c49618878419411470811280a08a38408628828e28c78620a08c402105
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck98 : primeSegment smallPrimes 100352 1024 = primeValues98 := by
   decide +kernel
 
 def primeValues99 : List ℕ := unpackPrimeGaps 64 97 101376 0x1e21620c4021a218228810c38408629430a48e10258218a09030810630230a38648a20468c18419808468a21258218438448831228c39020448831810210e28230618a494288310181
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck99 : primeSegment smallPrimes 101376 1024 = primeValues99 := by
   decide +kernel
 
 def primeValues100 : List ℕ := unpackPrimeGaps 64 81 102400 0x230a18211e21038c402d063a218679260608420a0921a419240e58240278418c48c48e118182f1608418e18480438660420420629410241428e118087
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck100 : primeSegment smallPrimes 102400 1024 = primeValues100 := by
   decide +kernel
 
 def primeValues101 : List ℕ := unpackPrimeGaps 64 85 103424 0x1218a08c59410c08c28698418261810630c09810619209c18638c30618408a08a08432018a39660211808a392b9410c18c30621819620610618811449c30e19b
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck101 : primeSegment smallPrimes 103424 1024 = primeValues101 := by
   decide +kernel
 
 def primeValues102 : List ℕ := unpackPrimeGaps 64 91 104448 0x1231e18420a18618248418812a20628230a09031a19819e29a88620450c40c18639019430a48248460230a18c09038618610620a08448831068439228218628e58c18230b
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck102 : primeSegment smallPrimes 104448 1024 = primeValues102 := by
   decide +kernel
 
 def primeValues103 : List ℕ := unpackPrimeGaps 64 89 105472 0x2208a20628638648610621228230418630210c4980841920864a218230643608c19038618438a39018840c22233008629219a288286384786186986408102288184213
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck103 : primeSegment smallPrimes 105472 1024 = primeValues103 := by
   decide +kernel
 
 def primeValues104 : List ℕ := unpackPrimeGaps 128 85 106496 0x244187041100a06082080e3c18212104090808386221c1090214303021810a0c383880208206101c10d0608181063c5870404583020820606241030c1818104103050604718020818f05
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck104 : primeSegment smallPrimes 106496 1024 = primeValues104 := by
   decide +kernel
 
 def primeValues105 : List ℕ := unpackPrimeGaps 64 88 107520 0x20430e102882112488316092304a8810240840e28618828210849620448248a49410e28210848a50a38450640818a38408a90e10c38658210e1864181943061124ab
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck105 : primeSegment smallPrimes 107520 1024 = primeValues105 := by
   decide +kernel
 
 def primeValues106 : List ℕ := unpackPrimeGaps 64 92 108544 0x50611208a68a09008a20a68610830419a28828648c39848a09c08a30608630a20660a38c60c29410608a08438618a3861021081a419210609620a30c48279c1861ac40e109
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck106 : primeSegment smallPrimes 108544 1024 = primeValues106 := by
   decide +kernel
 
 def primeValues107 : List ℕ := unpackPrimeGaps 64 83 109568 0x620408418e28660228c09248418cf1440229428810828e10c99680a90e18420c40679a48648628618828e28210228228c38498a504b0a09648228c20610b
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck107 : primeSegment smallPrimes 109568 1024 = primeValues107 := by
   decide +kernel
 
 def primeValues108 : List ℕ := unpackPrimeGaps 64 45 110592 0x6326106302a0c21210818610210829209039c08619e19211209279e106306386185
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem primeCheck108 : primeSegment smallPrimes 110592 518 = primeValues108 := by
   decide +kernel
 
@@ -5288,7 +4525,6 @@ theorem primeCertificate0 : PrimeChunks smallPrimes 0 primeBlocks0 :=
   ⟨primeCheck0, primeCertificate1⟩
 
 def verifiedPrimes : List ℕ := primeBlocks0.flatMap Prod.snd
-set_option maxRecDepth 10000 in
 theorem verifiedPrimePool : PrimePool 111109 [] verifiedPrimes :=
   PrimeChunks.pool smallPrimesComplete (Nat.le_of_lt_succ (Nat.sqrt_lt'.mpr (by decide)))
     (by decide +kernel) primeCertificate0
@@ -5302,15 +4538,10 @@ def packedTable : List (ℕ × ℕ) :=
   (List.range 239).map fun k =>
     let word := data / (2 ^ (26 * k))
     (word % 16384, word / 16384 % 4096)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem marksEq : packedTable = prefixTable := by decide +kernel
-
 
 def prefixRemainingPrimes : List ℕ := unpackPrimeGaps 128 1283 96137 0x18626081860250304120820306080820814481101c701060c7831208481123c7820618187060c2830808082061c283180428602244820618f0a100428a0a101040a1c106262c805241c18208184031e34483120c28306102870a041010a042860e089851408b05022c4810a18203041850304240851a1408802142051a0c1040c0818d0a10283121838c121408e0214303020c305080c6050e186060a2810302140820e0c1850e0c10104101920624103022c2050c184811e38183065840704182020c1c1012204109121030b02243022a1010110104070a0c1840a04104122c202120448512281070a0410412145050e0850310101850e08085241c1060e0c581041c183103018a0c0c109126c091061c1044028182082038f060848410242020e1888704240850c0c086042830e0e2008208184070434182060418f161c101160c0820818189040c30606041040c141811c60082063c39102142030a0c383120c10308242810c081830c041061230082062408312441810c0c41b02181880e0c1820e1438806104060844318020c28906342840a0c3821e0c183260c4040404284060820c12187830410283060c089040c2022a1018502182811018683180c7851a4418404283080c0c187100c5060a2408904300860a0c301101c18306081840a04109081840d041c485020c1850e2c3030218a89061408616281060218283260818118301030c1808c040c18902381830e18303060808502140820c401850e2c60104300850e24b8a04181860c0c20c062c203040c184042848e0c1c18e02182830208784101c3080268187220c18f12301810410281120c903122038b022008f040c3090c24382180c09e16041030e0c110041c18c0410104061450202205050e086010a3c20b081840106441810a101060e080830a28305121c10116041850220304040c3010c1438312142021a1818206300821a1420916041820e084840c242860e20202121030c04041070a04303061448a0a10308061c106061028f060c083065c301040c3850c04284160410104242090c301860a1818c0e0c1820e0cd83120c305021848b0610782062810a1c1010920140850e080830a102870a18783081408610041070a284030c1010f180c382061c40116281910c1018c10180890a4018806281030c28182060c208062818e0c04182022428606245060434103080820b0208685123c20b080818706084811e38309020c2840a40284181408202182830e0c10d0c241820e0c3090a0c2050220085020818704044861c0418b06481810c0808b140c5810c0c60c0a044850e18406060c2030a1c2840424085082c50202084811c1818c061018e241c18b1430283180c08b0e0c1890c0821204102810a041010c206010a0ca89181c581240808c0404185080808c0c14092040c3060634283020c101283008918242891a141810a0418c0a1c58422243820208205061c18b14083920608502022c085081418308140831c0c6820624a86020c6021a145020610284040c2060c2460c100c0831e082060608685021430902182840c
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem checkedPrefixExact :
     verifyPrefix 0 proposedTerms0 prefixTable verifiedPrimes = some ([], prefixRemainingPrimes) := by
   decide +kernel
@@ -5319,9 +4550,6 @@ theorem checkedPrefix : (verifyPrefix 0 proposedTerms0 prefixTable verifiedPrime
   rw [checkedPrefixExact]
   rfl
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem prefixTrace : PrefixTrace (fun i => prefixTable.lookup i) 9500 proposedTerms0.reverse := by
   have ht := verifyPrefix_trace verifiedPrimePool (marks := prefixTable) (by decide)
     (fun e he => of_decide_eq_true (List.all_eq_true.mp
@@ -5334,11 +4562,7 @@ theorem fromPackedProfile (known : PrefixProfile (fun i => packedTable.lookup i)
   rw [marksEq] at known
   exact prefixTrace.build_eq known
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def startPackedQueues : PackedLaneTrees := ⟨(.split 0 (.split 0 (.split 0 (.split 0 (.split 0 (.split 0 (.block (.bounded 7 0x3d03b035033000000113fffffffffffffffffffffff0000001dffffffffffffffffffffffff 9500 12110 4096) 0 (by decide +kernel)) (.plain (.uniform 0))) (.plain (.uniform 0))) (.plain (.uniform 0))) (.plain (.uniform 0))) (.plain (.uniform 0))) (.plain (.uniform 0))), (.split 0 (.split 0 (.split 0 (.split 0 (.split 0 (.split 0 (.block (.bounded 7 0xfffffffffff000000000000000000000fffffffffff 9500 12110 4096) 0 (by decide +kernel)) (.plain (.uniform 0))) (.plain (.uniform 0))) (.plain (.uniform 0))) (.plain (.uniform 0))) (.plain (.uniform 0))) (.plain (.uniform 0))), (.split 0 (.split 0 (.split 0 (.split 0 (.split 0 (.split 9506 (.block (.bounded 7 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 9500 12110 4096) 12110 (by decide +kernel)) (.block (.bounded 7 0x3213202412800f1140082401fa0f60ec1de0d80ce1b40ba0b01a609c09217c07e07416006015205604203802401a00613211e1140f6b4dcb76bdbe67dbd6ed3f6fdbf6fdbfeffffffffffffffffffffffffffffffff 9500 12110 4096) 9506 (by decide +kernel))) (.split 0 (.block (.bounded 7 0x1e92b83ac2e82ae19b19e04d29a1852903820f003727c0e615935839438a34a28224837623626426012009608c1011040780f606e1fa05a0da0501e00cc0bf1c81be0b01aa1ac0931a00862b80782a429a05115e04e15003b1468152bc36659b16ad2f24daf0f99f664bfffffffffffffffffffffffffdffffff 9500 12110 4096) 0 (by decide +kernel)) (.block (.bounded 7 0x2b20872a81344540d70710321c90284fc4021023f84ee09f3e42cf3da4c40ce3c60713bc1792a32a83b415721c29a2123c714b1fe08c1311f402d3802702a32611e00e23662540ce0c40e50e322a33003232621c35320944e31217c0c142c0741dd06a3193d61c70563c804c0732ca488be45cbc2413a0058f6e0916b12a49fffffffffffffffffffffffffff7ffff 9500 12110 4096) 0 (by decide +kernel)))) (.split 9514 (.split 9514 (.block (.bounded 7 0x36b5ba0551fd4a05a64d159c4923fc1d13f222b06731f2761bb17c4931725906f525a0c515e24c15442f0ab1400cc0c61362cf0be54c1225321180a23ed52a10408c0fa1ec2873ce60a27d28d6003c03ab4b61b815f4ac3d939525f39649830237a2ee49e36c2e42150b32d03502c61502034752a27d084891d055262701d025bb0ccb4ffffffffffffffffffffffffffffffff 9500 12110 4096) 9585 (by decide +kernel)) (.block (.bounded 7 0x6363892d05a00f459605d41a1de58240e5783fe4b53a15643f055a38f01f3da4523d409844819426215d3c008243435d2bc2460702a829e05668c15204628a04028003858b1080240fe11801400e0df0ea63e0e03dd71e11375471074a4f57366f472c4df4e65f00b63915e25d81744ca5d60675c426f35384e12c041276189e290994f4a0618ffffffffffffffffffffffffffffffff 9500 12110 4096) 9514 (by decide +kernel))) (.split 9697 (.block (.bounded 7 0x28436023b35626826622363d25a21925035036d20523e1fb6176252300fd1e73f21dd77b12c1d51070e31c91bf3171b31021ab0db1a19088125c95b10c57fe7e65a57f47f82bc8de7e059b7d66c31178c27c26ad8b47b825317a3447a489879a68a5fa53f5f042966e4765dc5d20e745c51139f6445be5b4d4e423218816c9040348b0a8b742da06ffffffffffffffffffffffffffffffff 9500 12110 4096) 9697 (by decide +kernel)) (.block (.bounded 7 0x50c7388a251b9156d188e71c71a88470e7c33458707724916f25883b463355775e75461d53d6c874034b7366ba54e4784495b443f5aa50935869059634e58c4ef34295e51057850256e2e531c31655a4e65504da4af4d853c5322ea4bc9002a151e2d424d5146a746d2bc5004f62ae2a837e39a3747130c9806b0892a4834b0876243265cbffffffffffffffffffffffffffffffff 9500 12110 4096) 10089 (by decide +kernel))))) (.split 9502 (.split 9510 (.split 9510 (.block (.bounded 7 0x20a1cf20022f95b1c12239611ec2191451e21a59379356731ce1c40f71ed17b1b01a616d7f719218814303602c5eaa078c36aa01800e8048936579c57d09b687b9e799985163698c84d73b97e5717823c15ed9577685fc9548059416f3938210286999e6f58667f5bb8f5c923d0bcffffffffffffffffffffffffffffffff 9500 12110 4096) 9514 (by decide +kernel)) (.block (.bounded 7 0x6036c97007005ed6b53be5c36ab3745ee6973a068d5e05b74496795ab26966f37a37449365b56533d57f4775514695473fb32e53344d5293e100a43f2f55153083c54231df3b13ad2633a72a83f939371f3893eb29d37536b35f3c124627123c1733453a525b2281ed1eb21e155260f09a055934b8854b43646db94481fffffffffffffffffffffffffffffffff 9500 12110 4096) 9510 (by decide +kernel))) (.split 9627 (.block (.bounded 7 0x5afa1d4b1a11962979854407a1883e91e55d9149fc9cf3d99008188f68127cf5f78e27fc8d86c77ee7ad7638c48ba6ad7d27d049c0b98a689c7b67a888867987e79a34f4b907f78e86a7474528603c57787706e784c84275482e3f974682470361162f6f172a6216e73b871c6d32c57f65970b8458a1605ae2040c6ec1309cffffffffffffffffffffffffffffffff 9500 12110 4096) 9627 (by decide +kernel)) (.block (.bounded 7 0x76590ca256eb8e685b52781d89affffffffffffeffffffffb77c7ffff6fffffffffffffffffffffffffffffffff 9500 12110 4096) 10819 (by decide +kernel)))) (.split 9502 (.split 9502 (.block (.bounded 7 0x19719b18706d19117b0ac17d16d17309603915f15102d14307301f01900f08805705403a04606002d02801f02d0020120169cf9914394b89562b7ad33ffdffffffefffff7ffffffffffffffffffffffffffffffff 9500 12110 4096) 9502 (by decide +kernel)) (.block (.bounded 7 0x4c640a4c04bc22a4a13fc00c4a83f52503ef3763e72db4403db0ce3d13cb38f3ba2b93bd3b33a43342043a139f2a51f63953931713813062753771573663623693631bc3591c817034d24f12323f2451922b815c2312232aa22701221516c2132091301f90d51f511a26e1eb1210bb0f41cf1d713a1cd1c10ee10e1b91af0fa00c242a1a203c1124c2a0558b048966dffffffffffffffffffffffffffffffff 9500 12110 4096) 9512 (by decide +kernel))) (.split 9618 (.block (.bounded 7 0x7dc7745887ae76057247375647d79274b5c67425527385465ac5f472414a71a5e65d45ca57c57840d5bc5005b63223725ac55e4ee3525a050d59859258e33449b57a5762e45705f93185684ac55c5524c354c5cb53e3854805344dc5225204d00765165144c250228f4f843e4ea4e44284da31f4ce276170293427d840093500d8e0e817474aaffffffffffffffffffffffffffffffff 9500 12110 4096) 9618 (by decide +kernel)) (.block (.bounded 7 0x9c28e1a2c9a68d59a0a18a0e8fe9569149fa9466509f07f38d49dc8ec9d29a28e091a8b89be93a8aa9b48c68a08596d485088e84484662d8e08808d89568328928288f686481b81681476980880a8d48be67e83a7f67ec82c8807d87ce82a7bc8027ba8547b080e7e65b479c7d87927cc6df78552c77e7bcdf236542d20c0a0108c0a19b6c52a4c0ffffffffffffffffffffffffffffffff 9500 12110 4096) 10824 (by decide +kernel)))))) (.split 0 (.split 11673 (.split 11673 (.split 11673 (.block (.bounded 7 0x8d8a1a882a189849ca9e3a288ab9b09f887d98091390a900ffeffffbff7fffffbfffbfee57ff36cfffffffffffffffffffffffffffffffff 9500 12110 4096) 11673 (by decide +kernel)) (.block (.bounded 7 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 9500 12110 4096) 12110 (by decide +kernel))) (.split 12110 (.block (.bounded 7 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 9500 12110 4096) 12110 (by decide +kernel)) (.block (.bounded 7 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 9500 12110 4096) 12110 (by decide +kernel)))) (.split 12110 (.split 12110 (.block (.bounded 7 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 9500 12110 4096) 12110 (by decide +kernel)) (.block (.bounded 7 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 9500 12110 4096) 12110 (by decide +kernel))) (.split 12110 (.block (.bounded 7 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 9500 12110 4096) 12110 (by decide +kernel)) (.block (.bounded 7 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 9500 12110 4096) 12110 (by decide +kernel))))) (.split 0 (.split 0 (.split 0 (.block (.bounded 7 0x800ca243fffffffffffffffffffffff0800ca243fffffffffffffffffffffff 9500 12110 4096) 0 (by decide +kernel)) (.block (.bounded 7 0x14126850c468b148d182d181261146d114126850c468b148d182d181261146d1 9500 12110 4096) 0 (by decide +kernel))) (.split 0 (.block (.bounded 7 0x10b92621cac088232c9a04d89a06018010b92621cac088232c9a04d89a060180 9500 12110 4096) 0 (by decide +kernel)) (.block (.bounded 7 0xb460c0d44c2b20480611890f03804810b460c0d44c2b20480611890f0380481 9500 12110 4096) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.bounded 7 0x4702c66408094a126014685a940092414702c66408094a126014685a94009241 9500 12110 4096) 0 (by decide +kernel)) (.block (.bounded 7 0x8568c0d088a421813444a34c021039908568c0d088a421813444a34c02103990 9500 12110 4096) 0 (by decide +kernel))) (.split 0 (.block (.bounded 7 0xa40c05d2a2e004461930202303480604a40c05d2a2e004461930202303480604 9500 12110 4096) 0 (by decide +kernel)) (.block (.bounded 7 0x1b0181700c0a651ac2000000000000001b0181700c0a651ac2 9500 12110 4096) 0 (by decide +kernel))))))) (.plain (.uniform 0)))⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def startPackedLast : PackedDeadlineTree := (.split 0 (.split 0 (.split 0 (.split 0 (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0x2600094002300088002109354240a0767420e708d6c24530894c1efd08928236108e442347093e0210808e0c228a08e4024f808420249108d84224a0914c24910924424d540011451010441441410451050451456) 0 (by decide +kernel)) (.block (.absolute 7 0x41000f8003d000f0003b000e80039000e00036000d40034000cc0032000c40030000b8002d000b0002b000a80029000a0002704014114400400514014104410500504) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x160005700158005500150005300148005100140004e00134004c0012c004a0012400480011c00460011400440010c004244104041140104001144001005105041) 0 (by decide +kernel)) (.block (.absolute 7 0x6f001b8006d001b0006b001a80069001a000670019800650018c00620018400600017c005e00174005c00168005910440440400451010441401401011010) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0x20c0082002040080001fc007e001f4007c001e80079001e00077001d80075001d00073001c8007000400510414104010504100410000500) 0 (by decide +kernel)) (.block (.absolute 7 0x26400980025c009600250009300248009100240008f00234008c0022c008a0022400880021c008600214008401104044104040101004041100141045) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0xad002b000ab002a800a9002a000a60029400a40028c00a20028400a00027c009e00274009c0026c009a00451000451000401450050010040011) 0 (by decide +kernel)) (.block (.absolute 7 0x30000bf002f800bd002f000bb002e800b9002e000b7002d800b5002d000b3002c400b0002bc00ae14110010404104400104110100404400) 0 (by decide +kernel))))) (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0x35000d30034800d10034000cf0033800cd0033000cb0032800c80031c00c60031400c30030800c140000104101041144000105005004140) 0 (by decide +kernel)) (.block (.absolute 7 0xe60039400e40038c00e20038400e00037800dd0037000db0036800d90036000d70035800d550000401001050411001010410040401) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0xf6003d400f4003cc00f2003c400f0003bc00ee003b400ec003a800e9003a000e700400010104100000000414004510504) 0 (by decide +kernel)) (.block (.absolute 7 0x430010b0042801090042001070041801050041001020040400ff003f800fd003f000fb003e800f9003e000f704040040041145004004144041144001) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0x1200047c011e00474011c0046c011a00464011800458011500450011300448011100440010f00438010d41000010041411411000440440411040) 0 (by decide +kernel)) (.block (.absolute 7 0x132004c40130004bc012e004b4012c004ac012a004a401280049c01260049401240048c012114410000410410100500100510000014) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x14100500013f004f8013d004f0013b004e80139004e00137004d80135004d0013301041001005144100040004040040100) 0 (by decide +kernel)) (.block (.absolute 7 0x54c01520054401500053c014e00534014c0052c01490052001470051801440050c014200401401040451040410000050001400) 0 (by decide +kernel)))))) (.split 0 (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0x16500590016300588016100580015f00578015d00570015b0056401580055c015600554015400010100510500014004014500104010) 0 (by decide +kernel)) (.block (.absolute 7 0x5d80175005d00173005c80171005c0016f005b8016d005ac016a005a401680059c016601104101140004045000101044000004) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x62401880061c01860061401840060c0182006040180005fc017d005f0017b005e80179005e0017700410400411051040010441410000050) 0 (by decide +kernel)) (.block (.absolute 7 0x1990066001970065801940064c01920064401900063c018e00634018c0062c018a10504404010000400000110404004110) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0x1a9006a001a70069401a40068c01a20068401a00067c019e00674019c0066c019a44104045004001001101000140040000) 0 (by decide +kernel)) (.block (.absolute 7 0x1bd006f001bb006e401b8006dc01b6006d401b4006cc01b2006c401b0006bc01ae006b401ac006ac01aa00051050010040011010050041440411) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x1cc0072c01ca0072401c80071c01c60071401c40070c01c20070401c0006fc01be04004010104100404000110404110004) 0 (by decide +kernel)) (.block (.absolute 7 0x1dc0076c01da0076401d80075c01d60075401d30074801d10074001cf0073801cd04100101100044040140000005041100) 0 (by decide +kernel))))) (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0x1eb007a801e90079c01e60079001e30078801e10078001df0077801dd00441001440000010001401000010440) 0 (by decide +kernel)) (.block (.absolute 7 0x7ec01fa007e401f8007dc01f6007d401f4007cc01f2007c401f0007bc01ee007b401ec04410414000000400514000010110104) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x82402080081c02060081402040080c0202008040200007fc01fe007f401fc01000100001040005000140140044005) 0 (by decide +kernel)) (.block (.absolute 7 0x880021f00878021c0086c021a0086402180085c02150085002130084402100083c020e00834020c0082c020a50040050041411401040040400001451) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0x8c0022f008b8022d008b0022b008a80229008a0022700898022500890022300888022110110400114004000410404110400100) 0 (by decide +kernel)) (.block (.absolute 7 0x8f8023d008f0023b008e80239008e00237008d80235008d00233008c8023101005000041100040141000004104040) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x2500093c024e00934024c0092c024a00924024800918024500910024300908024100900023f40000440050450440001011000401440) 0 (by decide +kernel)) (.block (.absolute 7 0x2600097c025e00970025b00968025900960025700958025500950025300948025114004100010500000414104500100000) 0 (by decide +kernel))))))) (.split 0 (.split 0 (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0x9b8026d009b0026b009a80269009a0026700998026500990026300988026105040100000100005100041140004004) 0 (by decide +kernel)) (.block (.absolute 7 0xa00027f009f8027d009f0027b009e80279009e00275009d00273009c80271009c0026f10050040000001010401401410050050) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x28d00a30028b00a28028900a20028700a18028500a10028300a08028100004104410000500100104000100410) 0 (by decide +kernel)) (.block (.absolute 7 0xa78029d00a70029b00a68029800a5c029600a54029400a4c029200a44029000a3c028e04104040004100140000045104001005) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0xac002af00ab802ad00ab002ab00aa402a800a9c02a600a9402a400a8c02a100a80029f11050000400400410041050450001000) 0 (by decide +kernel)) (.block (.absolute 7 0xaf002bb00ae802b900ae002b700ad802b500ad002b300ac802b110000000400110014114400000404000) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0xb3002cb00b2802c900b2002c700b1802c500b1002c300b0802c100b0002bf00af802bd04001140104041140040104001001040) 0 (by decide +kernel)) (.block (.absolute 7 0xb8002de00b7402dc00b6c02da00b6002d700b5802d500b5002d300b4802d100b4002cf00b3802cd41041400411000040400400050050441) 0 (by decide +kernel))))) (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0xbb002eb00ba802e900ba002e700b9802e500b9002e300b8802e100114400010010100404400104000000) 0 (by decide +kernel)) (.block (.absolute 7 0x2f700bd802f500bd002f300bc802f100bc002ef00bb802ed00000044001004001041000141001000) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x30a00c24030800c1c030600c14030400c0c030200c04030000bfc02fe00bf402fc00bec02fa00be402f850000450400001051040051040410410) 0 (by decide +kernel)) (.block (.absolute 7 0xc5c031500c50031300c48031100c40030f00c38030d00c30030b00400000004010110410000004414004) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0xca8032900ca0032700c98032500c90032300c88032100c80031f00c74031c00c6c031a00c64031800105100001040101104001005144140) 0 (by decide +kernel)) (.block (.absolute 7 0xcf0033b00ce8033900ce0033700cd8033500cd0033300cc8033100cc0032f00cb8032d00cb0032b01401411050440041010410040440000) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0xd18034500d10034300d08034100d00033f00cf8033d04400004100000010004004400004100) 0 (by decide +kernel)) (.block (.absolute 7 0xd60035700d54035400d4c035200d44035000d38034d00d30034b00d28034900d20034740140101001005004104001044101000) 0 (by decide +kernel)))))) (.split 0 (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0x36900da0036700d98036500d8c036200d84036000d7c035d00d70035b00d68035950410040001011040450000010040040) 0 (by decide +kernel)) (.block (.absolute 7 0xdec037a00de4037800ddc037600dd4037400dcc037200dc4037000dbc036e00db4036c00dac036a10100410414100410104104014004010) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x38400e0c038200e04038000dfc037e00df4037c01000000040101100005000004100000) 0 (by decide +kernel)) (.block (.absolute 7 0xe4c039200e44039000e3c038d00e30038b00e28038900e20038700e18038510001000040040400011050401440001) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0xe9003a300e8803a100e80039f00e78039d00e6c039a00e64039800e5c039600e54039414000500000110004010500500410014) 0 (by decide +kernel)) (.block (.absolute 7 0xed003b300ec803b100ec003af00eb803ad00eb003ab00ea803a900ea003a700e9803a544040004005041000101144000040140) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0xf1403c400f0c03c200f0403c000efc03be00ef403bb00ee803b900ee003b700ed803b540040410011040410441401400000010) 0 (by decide +kernel)) (.block (.absolute 7 0x3d100f4003ce00f3403cc00f2c03ca00f2403c800f1c03c600404000014100104000004010010004) 0 (by decide +kernel))))) (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0x3df00f7803dd00f7003db00f6803d900f6003d700f5803d400f4c03d200040000001044101004144001040100) 0 (by decide +kernel)) (.block (.absolute 7 0xfac03ea00fa403e800f9c03e600f9403e400f8c03e200f8403e001040001000001000050001401001401) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x3fc00fec03fa00fe403f800fdc03f600fd403f400fcc03f200fc403f000fbc03ee00fb403ec14110104100404014110000504000100) 0 (by decide +kernel)) (.block (.absolute 7 0x40d01030040b0102404070101804050101004030100804010100003ff00ff803fd01100001044000100044005041100140) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0x106c041a0106404180105c04160105404140104c04120104404100103c040e00011000000051001000441000440441) 0 (by decide +kernel)) (.block (.absolute 7 0x42a010a404280109c04260109404240108c04220108404200107c041e01074041c10404004100004510400100100104100) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x435010d00433010c80431010c0042f010b8042d010b0042b04100040000105000100000004005001) 0 (by decide +kernel)) (.block (.absolute 7 0x44501110044301108044101100043f010f8043d010ec043a010e40438010dc043640040441000400000410401011410010) 0 (by decide +kernel)))))))) (.split 0 (.split 0 (.split 0 (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0x1158045501150045301148045101140044f01138044d01130044b01128044901120044610400114400110400004114014010000) 0 (by decide +kernel)) (.block (.absolute 7 0x4640118c046101180045f01178045d01170045b01168045901160045744005044000000140101040100000100) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x46f011b8046d011b0046b011a80469011a0046701198046510040000450041010010000000041000) 0 (by decide +kernel)) (.block (.absolute 7 0x11fc047e011f4047c011ec047a011e40478011dc0476011d40474011cc0472011c4047004110110104000410014400100500010) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0x1240048f01238048d0122c048a0122404880121c04860121404840120c048201204048040140044000044000101041104004104) 0 (by decide +kernel)) (.block (.absolute 7 0x49d01270049b01268049901260049701258049501250049301248049100401011040000001040000450010050) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x12b004ab012a804a9012a004a70129804a40128c04a20128404a00127c049e00000404010500100014414000000504) 0 (by decide +kernel)) (.block (.absolute 7 0x4bb012e804b9012e004b7012d804b5012d004b3012c804b1012c004af012b804ad01044004101001104001104000104004) 0 (by decide +kernel))))) (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0x4ca0132404c80131c04c60131404c40130c04c20130404c0012fc04be012f404bc51000440400010051000010001400410) 0 (by decide +kernel)) (.block (.absolute 7 0x136c04da0136404d80135c04d60135404d40134804d10134004cf0133804cd0133004cb04500000514014100410400104000010) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x4e60139404e40138c04e20138404e00137c04de0137404dc00040000000044041001004001040041) 0 (by decide +kernel)) (.block (.absolute 7 0x4f5013d004f3013c804f1013c004ef013b804ed013b004eb013a804e9013a004e701400001010050001001040050441001) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0x141405040140c0502014040500013fc04fe013f404fc013ec04fa013e404f8013dc04f604004110010404004410014000104410) 0 (by decide +kernel)) (.block (.absolute 7 0x1450051301448051101440050f01438050d01430050b0142805080141c050600104000101005040004100044004005) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x5220148405200147c051d01470051b01468051901460051701458051540441400401410000050000001400000) 0 (by decide +kernel)) (.block (.absolute 7 0x14b8052d014b0052b014a80529014a0052701498052501490052300004004000100110104404014100000) 0 (by decide +kernel)))))) (.split 0 (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0x540014fc053e014f4053c014ec053a014e40538014dc0536014d40533014c80531014c0052f00100041140101005001000144041044) 0 (by decide +kernel)) (.block (.absolute 7 0x1530054b01528054901520054701518054501510054301508054100401000451000011400000040400001) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x1560055701558055501550055301548055101540054f01538054d00104110100000404000000500010014) 0 (by decide +kernel)) (.block (.absolute 7 0x569015a005670159805640158c056201580055f01578055d01570055b01568055900041104005000044000044104004044) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0x15d80574015cc0572015c40570015bc056e015b4056c015ac056a00041410401040000000401010040001) 0 (by decide +kernel)) (.block (.absolute 7 0x1610058301608058101600057f015f8057d015f0057b015e80579015e0057704010404100010100500000010400504) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x59101640058f01638058d01630058b01628058901620058701618058504005100001044005005004000040000) 0 (by decide +kernel)) (.block (.absolute 7 0x59e01674059c0166c059a0166405980165c05960165405940164c059211040440000010001000011401401000) 0 (by decide +kernel))))) (.split 0 (.split 0 (.split 0 (.block (.absolute 7 0x16ac05a9016a005a70169805a50169005a30168805a101680059f00400100014000010110400400404100) 0 (by decide +kernel)) (.block (.absolute 7 0x5bb016e805b9016e005b7016d805b5016d005b3016c805b1016c005af016b405ac40004105040044000044100040040041) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x171405c40170c05c20170405c0016fc05be016f405bc00010011000011040400000050000040) 0 (by decide +kernel)) (.block (.absolute 7 0x173c05ce0173405cc0172c05ca0172405c80171c05c600000000400400500014010110000100) 0 (by decide +kernel)))) (.split 0 (.split 0 (.block (.absolute 7 0x5e00177c05de0177405dc0176c05da0176405d80175c05d60175405d40174c05d20174405d041004000044000004144101041001045) 0 (by decide +kernel)) (.block (.absolute 7 0x17b805ed017b005eb017a805e9017a005e70179805e50179005e30178805e100000440000410050041001410440010) 0 (by decide +kernel))) (.split 0 (.block (.absolute 7 0x17e405f8017d805f5017d005f3017c805f1017c005ef00000000000014110000014000010510) 0 (by decide +kernel)) (.plain (.uniform 0))))))) (.plain (.uniform 0))))
 def startQueues := startPackedQueues.expand
 def startLast := startPackedLast.expand
@@ -5346,34 +4570,24 @@ def startPacked : PackedShortReplayState :=
   ⟨[], startPackedQueues, startPackedLast, prefixRemainingPrimes⟩
 def startState : ShortReplayState := startPacked.expand indexedPrefix
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem startLastEq : startLast = verifiedIndex.lastPositions := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem startPool : PrimePool 111109 indexedPrefix prefixRemainingPrimes := by
   have pool := verifyPrefix_remaining verifiedPrimePool (marks := prefixTable) (by decide)
     (fun e he => of_decide_eq_true (List.all_eq_true.mp
       (show prefixTable.all (fun e => 0 < e.1) = true by decide) e he)) checkedPrefixExact
   simpa only [proposedTerms0, List.reverse_reverse] using pool
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem startGuard (lane : ResidueLane) : (startQueues.get lane).checkLeaves
     (fun i d => checkSavedDeadline (shortHistory 12110 indexedPrefix).length
       (verifiedIndex.usedShort 14 12110) (lastAt 14 startLast)
       Nat.primeFactorsList (lane.value i) d) 13 0 = true := by
   cases lane <;> decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem startProtected : savedQueuesProtected 13 12110
     (shortHistory 12110 indexedPrefix) startQueues = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem startPositive : ∀ a ∈ indexedPrefix, 0 < a := by
   have check : indexedPrefix.all (fun a => decide (0 < a)) = true := by decide +kernel
   exact fun a h => of_decide_eq_true (List.all_eq_true.mp check a h)
@@ -5388,8 +4602,6 @@ theorem startLarge (a : ℕ) (member : a ∈ indexedPrefix) (above : 12110 < a) 
     exact of_decide_eq_true (List.all_eq_true.mp checked _ mem)
   exact trace.large_prime markBound a member above
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem startSound (profile : PrefixProfile (fun i => packedTable.lookup i) 9500) :
     startState.Sound 13 12110 111109 9500 := by
   have eq : indexedPrefix = build 9500 := by
@@ -5494,19 +4706,11 @@ def packedTable : List (ℕ × ℕ) :=
     let word := data / (2 ^ (20 * k))
     let i := acc.1 + word % 256
     (i, (i, word / 256 % 4096) :: acc.2)) (0, [])).2.reverse
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 theorem marksEq : packedTable = prefixTable := by decide +kernel
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem checkedPrefix : (verifyPrefix 0 proposedTerms0 prefixTable verifiedPrimes).isSome = true := by
   decide +kernel
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem prefixTrace : PrefixTrace (fun i => prefixTable.lookup i) 10800 proposedTerms0.reverse := by
   have ht := verifyPrefix_trace verifiedPrimePool (marks := prefixTable) (by decide)
     (fun e he => of_decide_eq_true (List.all_eq_true.mp
@@ -5521,8 +4725,6 @@ theorem fromPackedProfile (known : PrefixProfile (fun i => packedTable.lookup i)
 
 end NextProfile
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem prefixHandover (known : PrefixProfile (fun i => NextProfile.packedTable.lookup i) 9500) :
     PrefixProfile (fun i => packedTable.lookup i) 9500 := by
   have split : NextProfile.packedTable =
@@ -5548,8 +4750,6 @@ theorem rangeSound0 (known : PrefixProfile (fun i => NextProfile.packedTable.loo
     (rangeState0.2.expand indexedPrefix).Sound 13 12110 111109 rangeState0.1 :=
   startSound (prefixHandover known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint1 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState0 := by
   refine ⟨?_, ?_⟩
@@ -5560,8 +4760,6 @@ theorem rangeSound1 (known : PrefixProfile (fun i => NextProfile.packedTable.loo
     (rangeState1.2.expand indexedPrefix).Sound 13 12110 111109 rangeState1.1 :=
   rangeCheckpoint1.sound (by decide) (rangeSound0 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint2 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState1 := by
   refine ⟨?_, ?_⟩
@@ -5572,8 +4770,6 @@ theorem rangeSound2 (known : PrefixProfile (fun i => NextProfile.packedTable.loo
     (rangeState2.2.expand indexedPrefix).Sound 13 12110 111109 rangeState2.1 :=
   rangeCheckpoint2.sound (by decide) (rangeSound1 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint3 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState2 := by
   refine ⟨?_, ?_⟩
@@ -5584,8 +4780,6 @@ theorem rangeSound3 (known : PrefixProfile (fun i => NextProfile.packedTable.loo
     (rangeState3.2.expand indexedPrefix).Sound 13 12110 111109 rangeState3.1 :=
   rangeCheckpoint3.sound (by decide) (rangeSound2 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint4 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState3 := by
   refine ⟨?_, ?_⟩
@@ -5596,8 +4790,6 @@ theorem rangeSound4 (known : PrefixProfile (fun i => NextProfile.packedTable.loo
     (rangeState4.2.expand indexedPrefix).Sound 13 12110 111109 rangeState4.1 :=
   rangeCheckpoint4.sound (by decide) (rangeSound3 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint5 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState4 := by
   refine ⟨?_, ?_⟩
@@ -5608,8 +4800,6 @@ theorem rangeSound5 (known : PrefixProfile (fun i => NextProfile.packedTable.loo
     (rangeState5.2.expand indexedPrefix).Sound 13 12110 111109 rangeState5.1 :=
   rangeCheckpoint5.sound (by decide) (rangeSound4 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint6 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState5 := by
   refine ⟨?_, ?_⟩
@@ -5620,8 +4810,6 @@ theorem rangeSound6 (known : PrefixProfile (fun i => NextProfile.packedTable.loo
     (rangeState6.2.expand indexedPrefix).Sound 13 12110 111109 rangeState6.1 :=
   rangeCheckpoint6.sound (by decide) (rangeSound5 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint7 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState6 := by
   refine ⟨?_, ?_⟩
@@ -5632,8 +4820,6 @@ theorem rangeSound7 (known : PrefixProfile (fun i => NextProfile.packedTable.loo
     (rangeState7.2.expand indexedPrefix).Sound 13 12110 111109 rangeState7.1 :=
   rangeCheckpoint7.sound (by decide) (rangeSound6 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint8 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState7 := by
   refine ⟨?_, ?_⟩
@@ -5644,8 +4830,6 @@ theorem rangeSound8 (known : PrefixProfile (fun i => NextProfile.packedTable.loo
     (rangeState8.2.expand indexedPrefix).Sound 13 12110 111109 rangeState8.1 :=
   rangeCheckpoint8.sound (by decide) (rangeSound7 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint9 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState8 := by
   refine ⟨?_, ?_⟩
@@ -5656,8 +4840,6 @@ theorem rangeSound9 (known : PrefixProfile (fun i => NextProfile.packedTable.loo
     (rangeState9.2.expand indexedPrefix).Sound 13 12110 111109 rangeState9.1 :=
   rangeCheckpoint9.sound (by decide) (rangeSound8 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint10 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState9 := by
   refine ⟨?_, ?_⟩
@@ -5668,8 +4850,6 @@ theorem rangeSound10 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState10.2.expand indexedPrefix).Sound 13 12110 111109 rangeState10.1 :=
   rangeCheckpoint10.sound (by decide) (rangeSound9 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint11 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState10 := by
   refine ⟨?_, ?_⟩
@@ -5680,8 +4860,6 @@ theorem rangeSound11 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState11.2.expand indexedPrefix).Sound 13 12110 111109 rangeState11.1 :=
   rangeCheckpoint11.sound (by decide) (rangeSound10 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint12 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState11 := by
   refine ⟨?_, ?_⟩
@@ -5692,8 +4870,6 @@ theorem rangeSound12 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState12.2.expand indexedPrefix).Sound 13 12110 111109 rangeState12.1 :=
   rangeCheckpoint12.sound (by decide) (rangeSound11 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint13 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState12 := by
   refine ⟨?_, ?_⟩
@@ -5704,8 +4880,6 @@ theorem rangeSound13 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState13.2.expand indexedPrefix).Sound 13 12110 111109 rangeState13.1 :=
   rangeCheckpoint13.sound (by decide) (rangeSound12 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint14 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState13 := by
   refine ⟨?_, ?_⟩
@@ -5716,8 +4890,6 @@ theorem rangeSound14 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState14.2.expand indexedPrefix).Sound 13 12110 111109 rangeState14.1 :=
   rangeCheckpoint14.sound (by decide) (rangeSound13 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint15 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState14 := by
   refine ⟨?_, ?_⟩
@@ -5728,8 +4900,6 @@ theorem rangeSound15 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState15.2.expand indexedPrefix).Sound 13 12110 111109 rangeState15.1 :=
   rangeCheckpoint15.sound (by decide) (rangeSound14 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint16 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState15 := by
   refine ⟨?_, ?_⟩
@@ -5740,8 +4910,6 @@ theorem rangeSound16 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState16.2.expand indexedPrefix).Sound 13 12110 111109 rangeState16.1 :=
   rangeCheckpoint16.sound (by decide) (rangeSound15 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint17 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState16 := by
   refine ⟨?_, ?_⟩
@@ -5752,8 +4920,6 @@ theorem rangeSound17 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState17.2.expand indexedPrefix).Sound 13 12110 111109 rangeState17.1 :=
   rangeCheckpoint17.sound (by decide) (rangeSound16 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint18 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState17 := by
   refine ⟨?_, ?_⟩
@@ -5764,8 +4930,6 @@ theorem rangeSound18 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState18.2.expand indexedPrefix).Sound 13 12110 111109 rangeState18.1 :=
   rangeCheckpoint18.sound (by decide) (rangeSound17 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint19 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState18 := by
   refine ⟨?_, ?_⟩
@@ -5776,8 +4940,6 @@ theorem rangeSound19 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState19.2.expand indexedPrefix).Sound 13 12110 111109 rangeState19.1 :=
   rangeCheckpoint19.sound (by decide) (rangeSound18 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint20 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState19 := by
   refine ⟨?_, ?_⟩
@@ -5788,8 +4950,6 @@ theorem rangeSound20 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState20.2.expand indexedPrefix).Sound 13 12110 111109 rangeState20.1 :=
   rangeCheckpoint20.sound (by decide) (rangeSound19 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint21 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState20 := by
   refine ⟨?_, ?_⟩
@@ -5800,8 +4960,6 @@ theorem rangeSound21 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState21.2.expand indexedPrefix).Sound 13 12110 111109 rangeState21.1 :=
   rangeCheckpoint21.sound (by decide) (rangeSound20 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint22 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState21 := by
   refine ⟨?_, ?_⟩
@@ -5812,8 +4970,6 @@ theorem rangeSound22 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState22.2.expand indexedPrefix).Sound 13 12110 111109 rangeState22.1 :=
   rangeCheckpoint22.sound (by decide) (rangeSound21 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint23 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState22 := by
   refine ⟨?_, ?_⟩
@@ -5824,8 +4980,6 @@ theorem rangeSound23 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState23.2.expand indexedPrefix).Sound 13 12110 111109 rangeState23.1 :=
   rangeCheckpoint23.sound (by decide) (rangeSound22 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint24 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState23 := by
   refine ⟨?_, ?_⟩
@@ -5836,8 +4990,6 @@ theorem rangeSound24 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState24.2.expand indexedPrefix).Sound 13 12110 111109 rangeState24.1 :=
   rangeCheckpoint24.sound (by decide) (rangeSound23 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint25 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState24 := by
   refine ⟨?_, ?_⟩
@@ -5848,8 +5000,6 @@ theorem rangeSound25 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState25.2.expand indexedPrefix).Sound 13 12110 111109 rangeState25.1 :=
   rangeCheckpoint25.sound (by decide) (rangeSound24 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint26 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState25 := by
   refine ⟨?_, ?_⟩
@@ -5860,8 +5010,6 @@ theorem rangeSound26 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState26.2.expand indexedPrefix).Sound 13 12110 111109 rangeState26.1 :=
   rangeCheckpoint26.sound (by decide) (rangeSound25 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint27 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState26 := by
   refine ⟨?_, ?_⟩
@@ -5872,8 +5020,6 @@ theorem rangeSound27 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState27.2.expand indexedPrefix).Sound 13 12110 111109 rangeState27.1 :=
   rangeCheckpoint27.sound (by decide) (rangeSound26 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint28 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState27 := by
   refine ⟨?_, ?_⟩
@@ -5884,8 +5030,6 @@ theorem rangeSound28 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState28.2.expand indexedPrefix).Sound 13 12110 111109 rangeState28.1 :=
   rangeCheckpoint28.sound (by decide) (rangeSound27 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint29 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState28 := by
   refine ⟨?_, ?_⟩
@@ -5896,8 +5040,6 @@ theorem rangeSound29 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState29.2.expand indexedPrefix).Sound 13 12110 111109 rangeState29.1 :=
   rangeCheckpoint29.sound (by decide) (rangeSound28 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint30 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState29 := by
   refine ⟨?_, ?_⟩
@@ -5908,8 +5050,6 @@ theorem rangeSound30 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState30.2.expand indexedPrefix).Sound 13 12110 111109 rangeState30.1 :=
   rangeCheckpoint30.sound (by decide) (rangeSound29 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint31 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState30 := by
   refine ⟨?_, ?_⟩
@@ -5920,8 +5060,6 @@ theorem rangeSound31 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState31.2.expand indexedPrefix).Sound 13 12110 111109 rangeState31.1 :=
   rangeCheckpoint31.sound (by decide) (rangeSound30 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint32 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState31 := by
   refine ⟨?_, ?_⟩
@@ -5932,8 +5070,6 @@ theorem rangeSound32 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState32.2.expand indexedPrefix).Sound 13 12110 111109 rangeState32.1 :=
   rangeCheckpoint32.sound (by decide) (rangeSound31 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint33 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState32 := by
   refine ⟨?_, ?_⟩
@@ -5944,8 +5080,6 @@ theorem rangeSound33 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState33.2.expand indexedPrefix).Sound 13 12110 111109 rangeState33.1 :=
   rangeCheckpoint33.sound (by decide) (rangeSound32 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint34 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState33 := by
   refine ⟨?_, ?_⟩
@@ -5956,8 +5090,6 @@ theorem rangeSound34 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState34.2.expand indexedPrefix).Sound 13 12110 111109 rangeState34.1 :=
   rangeCheckpoint34.sound (by decide) (rangeSound33 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint35 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState34 := by
   refine ⟨?_, ?_⟩
@@ -5968,8 +5100,6 @@ theorem rangeSound35 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState35.2.expand indexedPrefix).Sound 13 12110 111109 rangeState35.1 :=
   rangeCheckpoint35.sound (by decide) (rangeSound34 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint36 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState35 := by
   refine ⟨?_, ?_⟩
@@ -5980,8 +5110,6 @@ theorem rangeSound36 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState36.2.expand indexedPrefix).Sound 13 12110 111109 rangeState36.1 :=
   rangeCheckpoint36.sound (by decide) (rangeSound35 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint37 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState36 := by
   refine ⟨?_, ?_⟩
@@ -5992,8 +5120,6 @@ theorem rangeSound37 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState37.2.expand indexedPrefix).Sound 13 12110 111109 rangeState37.1 :=
   rangeCheckpoint37.sound (by decide) (rangeSound36 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint38 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState37 := by
   refine ⟨?_, ?_⟩
@@ -6004,8 +5130,6 @@ theorem rangeSound38 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState38.2.expand indexedPrefix).Sound 13 12110 111109 rangeState38.1 :=
   rangeCheckpoint38.sound (by decide) (rangeSound37 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint39 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState38 := by
   refine ⟨?_, ?_⟩
@@ -6016,8 +5140,6 @@ theorem rangeSound39 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState39.2.expand indexedPrefix).Sound 13 12110 111109 rangeState39.1 :=
   rangeCheckpoint39.sound (by decide) (rangeSound38 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint40 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState39 := by
   refine ⟨?_, ?_⟩
@@ -6028,8 +5150,6 @@ theorem rangeSound40 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState40.2.expand indexedPrefix).Sound 13 12110 111109 rangeState40.1 :=
   rangeCheckpoint40.sound (by decide) (rangeSound39 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint41 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState40 := by
   refine ⟨?_, ?_⟩
@@ -6040,8 +5160,6 @@ theorem rangeSound41 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState41.2.expand indexedPrefix).Sound 13 12110 111109 rangeState41.1 :=
   rangeCheckpoint41.sound (by decide) (rangeSound40 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint42 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState41 := by
   refine ⟨?_, ?_⟩
@@ -6052,8 +5170,6 @@ theorem rangeSound42 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState42.2.expand indexedPrefix).Sound 13 12110 111109 rangeState42.1 :=
   rangeCheckpoint42.sound (by decide) (rangeSound41 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint43 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState42 := by
   refine ⟨?_, ?_⟩
@@ -6064,8 +5180,6 @@ theorem rangeSound43 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState43.2.expand indexedPrefix).Sound 13 12110 111109 rangeState43.1 :=
   rangeCheckpoint43.sound (by decide) (rangeSound42 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint44 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState43 := by
   refine ⟨?_, ?_⟩
@@ -6076,8 +5190,6 @@ theorem rangeSound44 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState44.2.expand indexedPrefix).Sound 13 12110 111109 rangeState44.1 :=
   rangeCheckpoint44.sound (by decide) (rangeSound43 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint45 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState44 := by
   refine ⟨?_, ?_⟩
@@ -6088,8 +5200,6 @@ theorem rangeSound45 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState45.2.expand indexedPrefix).Sound 13 12110 111109 rangeState45.1 :=
   rangeCheckpoint45.sound (by decide) (rangeSound44 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint46 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState45 := by
   refine ⟨?_, ?_⟩
@@ -6100,8 +5210,6 @@ theorem rangeSound46 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState46.2.expand indexedPrefix).Sound 13 12110 111109 rangeState46.1 :=
   rangeCheckpoint46.sound (by decide) (rangeSound45 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint47 : ComputedPackedShortCheckpoint 13 12110 50
     rangeState46 := by
   refine ⟨?_, ?_⟩
@@ -6112,8 +5220,6 @@ theorem rangeSound47 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
     (rangeState47.2.expand indexedPrefix).Sound 13 12110 111109 rangeState47.1 :=
   rangeCheckpoint47.sound (by decide) (rangeSound46 known)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rangeCheckpoint48 : ComputedPackedShortCheckpoint 13 12110 3
     rangeState47 := by
   refine ⟨?_, ?_⟩
@@ -6125,14 +5231,10 @@ theorem rangeSound48 (known : PrefixProfile (fun i => NextProfile.packedTable.lo
   rangeCheckpoint48.sound (by decide) (rangeSound47 known)
 
 def rangeEnd := rangeState48
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem rangeEndIndex : rangeEnd.1 = 10800 := rfl
 theorem rangeEndCorrect (known : PrefixProfile (fun i => NextProfile.packedTable.lookup i) 9500) :
     (rangeEnd.2.expand indexedPrefix).history = build 10800 := rangeEndIndex ▸ (rangeSound48 known).1
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem rangeEndHistory : (rangeEnd.2.expand indexedPrefix).history = NextProfile.proposedTerms0.reverse := by
   decide +kernel
 theorem rangeEndProfile (known : PrefixProfile (fun i => NextProfile.packedTable.lookup i) 9500) :
@@ -6140,8 +5242,6 @@ theorem rangeEndProfile (known : PrefixProfile (fun i => NextProfile.packedTable
   rw [NextProfile.marksEq]
   exact NextProfile.prefixTrace.profile ((rangeEndCorrect known).symm.trans rangeEndHistory)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem OMA.solution : OMA.R_oeis_a381616_R1_H1_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1.H1 := by
   intro known
   refine ⟨rangeEndProfile known, ?_⟩

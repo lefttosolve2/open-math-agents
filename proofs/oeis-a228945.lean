@@ -1,5 +1,9 @@
 import OMAStatements.S_oeis_a228945
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 namespace OMA.S_oeis_a228945
 
 namespace Records
@@ -110,7 +114,6 @@ theorem support_small {m q : ℕ} (hm : 0 < m) (hbound : m ≤ bound)
   have hmul := Nat.le_of_dvd hm (hc.mul_dvd_of_dvd_of_dvd hd hd')
   unfold bound at hbound
   omega
-
 
 theorem powerCard (p e : ℕ) (hp : p.Prime) : τ (p ^ e) = e + 1 := by
   rw [τ, ← ArithmeticFunction.sigma_zero_apply]
@@ -250,7 +253,6 @@ theorem tableCandidates_complete {n : ℕ} (hn : 0 < n) (hb : n ≤ bound) (hg :
     (fun _ hq hd => support_small hn hb hg hq hd)
     (fun p hp q hq hl hd => hg p q (firstPrime p hp) (firstPrime q hq) hl hd)
 
-
 def table : List (ℕ × ℕ) := [
   (1, 1), (2, 2), (4, 3), (6, 4), (12, 6),
   (24, 8), (36, 9), (48, 10), (60, 12), (120, 16),
@@ -267,8 +269,7 @@ def table : List (ℕ × ℕ) := [
   (245044800, 1008), (294053760, 1024), (367567200, 1152), (551350800, 1200), (698377680, 1280),
   (735134400, 1344)]
 
-
-theorem candidate_one (ps : List ℕ) (b : ℕ) (hb : b ≠ 0) :
+theorem candidate_one (ps : List ℕ) (b : ℕ) (hb : b ≠ 0 := by decide) :
     (1, 1) ∈ candidates ps b := by
   cases ps <;> simp [candidates, hb]
 
@@ -289,146 +290,146 @@ theorem candidates_branches :
   rfl
 
 theorem record0_valid : (1, 1) ∈ tableCandidates := by
-  exact candidate_one [2, 3, 5, 7, 11, 13, 17, 19, 23] 735134400 (by decide)
+  exact candidate_one [2, 3, 5, 7, 11, 13, 17, 19, 23] 735134400
 
 theorem record1_valid : (2, 2) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 0 (1, 1) (by decide) (by decide)
-    (candidate_one [3, 5, 7, 11, 13, 17, 19, 23] 367567200 (by decide))
+    (candidate_one [3, 5, 7, 11, 13, 17, 19, 23] 367567200)
 
 theorem record2_valid : (4, 3) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 1 (1, 1) (by decide) (by decide)
-    (candidate_one [3, 5, 7, 11, 13, 17, 19, 23] 183783600 (by decide))
+    (candidate_one [3, 5, 7, 11, 13, 17, 19, 23] 183783600)
 
 theorem record3_valid : (6, 4) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 0 (3, 2) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 367567200 0 (1, 1) (by decide) (by decide)
-    (candidate_one [5, 7, 11, 13, 17, 19, 23] 122522400 (by decide)))
+    (candidate_one [5, 7, 11, 13, 17, 19, 23] 122522400))
 
 theorem record4_valid : (12, 6) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 1 (3, 2) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 183783600 0 (1, 1) (by decide) (by decide)
-    (candidate_one [5, 7, 11, 13, 17, 19, 23] 61261200 (by decide)))
+    (candidate_one [5, 7, 11, 13, 17, 19, 23] 61261200))
 
 theorem record5_valid : (24, 8) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 2 (3, 2) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 91891800 0 (1, 1) (by decide) (by decide)
-    (candidate_one [5, 7, 11, 13, 17, 19, 23] 30630600 (by decide)))
+    (candidate_one [5, 7, 11, 13, 17, 19, 23] 30630600))
 
 theorem record6_valid : (36, 9) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 1 (9, 3) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 183783600 1 (1, 1) (by decide) (by decide)
-    (candidate_one [5, 7, 11, 13, 17, 19, 23] 20420400 (by decide)))
+    (candidate_one [5, 7, 11, 13, 17, 19, 23] 20420400))
 
 theorem record7_valid : (48, 10) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (3, 2) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 45945900 0 (1, 1) (by decide) (by decide)
-    (candidate_one [5, 7, 11, 13, 17, 19, 23] 15315300 (by decide)))
+    (candidate_one [5, 7, 11, 13, 17, 19, 23] 15315300))
 
 theorem record8_valid : (60, 12) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 1 (15, 4) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 183783600 0 (5, 2) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 61261200 0 (1, 1) (by decide) (by decide)
-    (candidate_one [7, 11, 13, 17, 19, 23] 12252240 (by decide))))
+    (candidate_one [7, 11, 13, 17, 19, 23] 12252240)))
 
 theorem record9_valid : (120, 16) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 2 (15, 4) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 91891800 0 (5, 2) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 30630600 0 (1, 1) (by decide) (by decide)
-    (candidate_one [7, 11, 13, 17, 19, 23] 6126120 (by decide))))
+    (candidate_one [7, 11, 13, 17, 19, 23] 6126120)))
 
 theorem record10_valid : (180, 18) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 1 (45, 6) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 183783600 1 (5, 2) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 20420400 0 (1, 1) (by decide) (by decide)
-    (candidate_one [7, 11, 13, 17, 19, 23] 4084080 (by decide))))
+    (candidate_one [7, 11, 13, 17, 19, 23] 4084080)))
 
 theorem record11_valid : (240, 20) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (15, 4) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 45945900 0 (5, 2) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 15315300 0 (1, 1) (by decide) (by decide)
-    (candidate_one [7, 11, 13, 17, 19, 23] 3063060 (by decide))))
+    (candidate_one [7, 11, 13, 17, 19, 23] 3063060)))
 
 theorem record12_valid : (360, 24) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 2 (45, 6) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 91891800 1 (5, 2) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 10210200 0 (1, 1) (by decide) (by decide)
-    (candidate_one [7, 11, 13, 17, 19, 23] 2042040 (by decide))))
+    (candidate_one [7, 11, 13, 17, 19, 23] 2042040)))
 
 theorem record13_valid : (720, 30) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (45, 6) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 45945900 1 (5, 2) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 5105100 0 (1, 1) (by decide) (by decide)
-    (candidate_one [7, 11, 13, 17, 19, 23] 1021020 (by decide))))
+    (candidate_one [7, 11, 13, 17, 19, 23] 1021020)))
 
 theorem record14_valid : (840, 32) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 2 (105, 8) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 91891800 0 (35, 4) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 30630600 0 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 6126120 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 875160 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 875160))))
 
 theorem record15_valid : (1260, 36) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 1 (315, 12) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 183783600 1 (35, 4) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 20420400 0 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 4084080 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 583440 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 583440))))
 
 theorem record16_valid : (1680, 40) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (105, 8) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 45945900 0 (35, 4) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 15315300 0 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 3063060 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 437580 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 437580))))
 
 theorem record17_valid : (2520, 48) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 2 (315, 12) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 91891800 1 (35, 4) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 10210200 0 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 2042040 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 291720 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 291720))))
 
 theorem record18_valid : (5040, 60) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (315, 12) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 45945900 1 (35, 4) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 5105100 0 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 1021020 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 145860 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 145860))))
 
 theorem record19_valid : (7560, 64) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 2 (945, 16) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 91891800 2 (35, 4) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 3403400 0 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 680680 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 97240 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 97240))))
 
 theorem record20_valid : (10080, 72) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (315, 12) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 22972950 1 (35, 4) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 2552550 0 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 510510 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 72930 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 72930))))
 
 theorem record21_valid : (15120, 80) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (945, 16) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 45945900 2 (35, 4) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 1701700 0 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 340340 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 48620 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 48620))))
 
 theorem record22_valid : (20160, 84) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 5 (315, 12) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 11486475 1 (35, 4) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 1276275 0 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 255255 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 36465 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 36465))))
 
 theorem record23_valid : (25200, 90) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (1575, 18) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 45945900 1 (175, 6) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 5105100 1 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 204204 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 29172 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 29172))))
 
 theorem record24_valid : (27720, 96) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 2 (3465, 24) (by decide) (by decide)
@@ -436,21 +437,21 @@ theorem record24_valid : (27720, 96) ∈ tableCandidates := by
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 10210200 0 (77, 4) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 2042040 0 (11, 2) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 291720 0 (1, 1) (by decide) (by decide)
-    (candidate_one [13, 17, 19, 23] 26520 (by decide))))))
+    (candidate_one [13, 17, 19, 23] 26520)))))
 
 theorem record25_valid : (45360, 100) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (2835, 20) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 45945900 3 (35, 4) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 567233 0 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 113446 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 16206 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 16206))))
 
 theorem record26_valid : (50400, 108) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (1575, 18) (by decide) (by decide)
     (candidate_extend 3 [5, 7, 11, 13, 17, 19, 23] 22972950 1 (175, 6) (by decide) (by decide)
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 2552550 1 (7, 2) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 102102 0 (1, 1) (by decide) (by decide)
-    (candidate_one [11, 13, 17, 19, 23] 14586 (by decide)))))
+    (candidate_one [11, 13, 17, 19, 23] 14586))))
 
 theorem record27_valid : (55440, 120) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (3465, 24) (by decide) (by decide)
@@ -458,7 +459,7 @@ theorem record27_valid : (55440, 120) ∈ tableCandidates := by
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 5105100 0 (77, 4) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 1021020 0 (11, 2) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 145860 0 (1, 1) (by decide) (by decide)
-    (candidate_one [13, 17, 19, 23] 13260 (by decide))))))
+    (candidate_one [13, 17, 19, 23] 13260)))))
 
 theorem record28_valid : (83160, 128) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 2 (10395, 32) (by decide) (by decide)
@@ -466,7 +467,7 @@ theorem record28_valid : (83160, 128) ∈ tableCandidates := by
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 3403400 0 (77, 4) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 680680 0 (11, 2) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 97240 0 (1, 1) (by decide) (by decide)
-    (candidate_one [13, 17, 19, 23] 8840 (by decide))))))
+    (candidate_one [13, 17, 19, 23] 8840)))))
 
 theorem record29_valid : (110880, 144) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (3465, 24) (by decide) (by decide)
@@ -474,7 +475,7 @@ theorem record29_valid : (110880, 144) ∈ tableCandidates := by
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 2552550 0 (77, 4) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 510510 0 (11, 2) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 72930 0 (1, 1) (by decide) (by decide)
-    (candidate_one [13, 17, 19, 23] 6630 (by decide))))))
+    (candidate_one [13, 17, 19, 23] 6630)))))
 
 theorem record30_valid : (166320, 160) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (10395, 32) (by decide) (by decide)
@@ -482,7 +483,7 @@ theorem record30_valid : (166320, 160) ∈ tableCandidates := by
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 1701700 0 (77, 4) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 340340 0 (11, 2) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 48620 0 (1, 1) (by decide) (by decide)
-    (candidate_one [13, 17, 19, 23] 4420 (by decide))))))
+    (candidate_one [13, 17, 19, 23] 4420)))))
 
 theorem record31_valid : (221760, 168) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 5 (3465, 24) (by decide) (by decide)
@@ -490,7 +491,7 @@ theorem record31_valid : (221760, 168) ∈ tableCandidates := by
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 1276275 0 (77, 4) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 255255 0 (11, 2) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 36465 0 (1, 1) (by decide) (by decide)
-    (candidate_one [13, 17, 19, 23] 3315 (by decide))))))
+    (candidate_one [13, 17, 19, 23] 3315)))))
 
 theorem record32_valid : (277200, 180) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (17325, 36) (by decide) (by decide)
@@ -498,7 +499,7 @@ theorem record32_valid : (277200, 180) ∈ tableCandidates := by
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 5105100 1 (77, 4) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 204204 0 (11, 2) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 29172 0 (1, 1) (by decide) (by decide)
-    (candidate_one [13, 17, 19, 23] 2652 (by decide))))))
+    (candidate_one [13, 17, 19, 23] 2652)))))
 
 theorem record33_valid : (332640, 192) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (10395, 32) (by decide) (by decide)
@@ -506,7 +507,7 @@ theorem record33_valid : (332640, 192) ∈ tableCandidates := by
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 850850 0 (77, 4) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 170170 0 (11, 2) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 24310 0 (1, 1) (by decide) (by decide)
-    (candidate_one [13, 17, 19, 23] 2210 (by decide))))))
+    (candidate_one [13, 17, 19, 23] 2210)))))
 
 theorem record34_valid : (498960, 200) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (31185, 40) (by decide) (by decide)
@@ -514,7 +515,7 @@ theorem record34_valid : (498960, 200) ∈ tableCandidates := by
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 567233 0 (77, 4) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 113446 0 (11, 2) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 16206 0 (1, 1) (by decide) (by decide)
-    (candidate_one [13, 17, 19, 23] 1473 (by decide))))))
+    (candidate_one [13, 17, 19, 23] 1473)))))
 
 theorem record35_valid : (554400, 216) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (17325, 36) (by decide) (by decide)
@@ -522,7 +523,7 @@ theorem record35_valid : (554400, 216) ∈ tableCandidates := by
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 2552550 1 (77, 4) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 102102 0 (11, 2) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 14586 0 (1, 1) (by decide) (by decide)
-    (candidate_one [13, 17, 19, 23] 1326 (by decide))))))
+    (candidate_one [13, 17, 19, 23] 1326)))))
 
 theorem record36_valid : (665280, 224) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 5 (10395, 32) (by decide) (by decide)
@@ -530,7 +531,7 @@ theorem record36_valid : (665280, 224) ∈ tableCandidates := by
     (candidate_extend 5 [7, 11, 13, 17, 19, 23] 425425 0 (77, 4) (by decide) (by decide)
     (candidate_extend 7 [11, 13, 17, 19, 23] 85085 0 (11, 2) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 12155 0 (1, 1) (by decide) (by decide)
-    (candidate_one [13, 17, 19, 23] 1105 (by decide))))))
+    (candidate_one [13, 17, 19, 23] 1105)))))
 
 theorem record37_valid : (720720, 240) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (45045, 48) (by decide) (by decide)
@@ -539,7 +540,7 @@ theorem record37_valid : (720720, 240) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 1021020 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 145860 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 13260 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 1020 (by decide)))))))
+    (candidate_one [17, 19, 23] 1020))))))
 
 theorem record38_valid : (1081080, 256) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 2 (135135, 64) (by decide) (by decide)
@@ -548,7 +549,7 @@ theorem record38_valid : (1081080, 256) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 680680 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 97240 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 8840 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 680 (by decide)))))))
+    (candidate_one [17, 19, 23] 680))))))
 
 theorem record39_valid : (1441440, 288) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (45045, 48) (by decide) (by decide)
@@ -557,7 +558,7 @@ theorem record39_valid : (1441440, 288) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 510510 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 72930 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 6630 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 510 (by decide)))))))
+    (candidate_one [17, 19, 23] 510))))))
 
 theorem record40_valid : (2162160, 320) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (135135, 64) (by decide) (by decide)
@@ -566,7 +567,7 @@ theorem record40_valid : (2162160, 320) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 340340 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 48620 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 4420 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 340 (by decide)))))))
+    (candidate_one [17, 19, 23] 340))))))
 
 theorem record41_valid : (2882880, 336) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 5 (45045, 48) (by decide) (by decide)
@@ -575,7 +576,7 @@ theorem record41_valid : (2882880, 336) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 255255 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 36465 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 3315 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 255 (by decide)))))))
+    (candidate_one [17, 19, 23] 255))))))
 
 theorem record42_valid : (3603600, 360) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (225225, 72) (by decide) (by decide)
@@ -584,7 +585,7 @@ theorem record42_valid : (3603600, 360) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 204204 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 29172 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 2652 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 204 (by decide)))))))
+    (candidate_one [17, 19, 23] 204))))))
 
 theorem record43_valid : (4324320, 384) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (135135, 64) (by decide) (by decide)
@@ -593,7 +594,7 @@ theorem record43_valid : (4324320, 384) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 170170 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 24310 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 2210 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 170 (by decide)))))))
+    (candidate_one [17, 19, 23] 170))))))
 
 theorem record44_valid : (6486480, 400) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (405405, 80) (by decide) (by decide)
@@ -602,7 +603,7 @@ theorem record44_valid : (6486480, 400) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 113446 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 16206 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 1473 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 113 (by decide)))))))
+    (candidate_one [17, 19, 23] 113))))))
 
 theorem record45_valid : (7207200, 432) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (225225, 72) (by decide) (by decide)
@@ -611,7 +612,7 @@ theorem record45_valid : (7207200, 432) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 102102 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 14586 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 1326 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 102 (by decide)))))))
+    (candidate_one [17, 19, 23] 102))))))
 
 theorem record46_valid : (8648640, 448) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 5 (135135, 64) (by decide) (by decide)
@@ -620,7 +621,7 @@ theorem record46_valid : (8648640, 448) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 85085 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 12155 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 1105 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 85 (by decide)))))))
+    (candidate_one [17, 19, 23] 85))))))
 
 theorem record47_valid : (10810800, 480) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (675675, 96) (by decide) (by decide)
@@ -629,7 +630,7 @@ theorem record47_valid : (10810800, 480) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 68068 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 9724 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 884 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 68 (by decide)))))))
+    (candidate_one [17, 19, 23] 68))))))
 
 theorem record48_valid : (14414400, 504) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 5 (225225, 72) (by decide) (by decide)
@@ -638,7 +639,7 @@ theorem record48_valid : (14414400, 504) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 51051 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 7293 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 663 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 51 (by decide)))))))
+    (candidate_one [17, 19, 23] 51))))))
 
 theorem record49_valid : (17297280, 512) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 6 (135135, 64) (by decide) (by decide)
@@ -647,7 +648,7 @@ theorem record49_valid : (17297280, 512) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 42542 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 6077 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 552 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 42 (by decide)))))))
+    (candidate_one [17, 19, 23] 42))))))
 
 theorem record50_valid : (21621600, 576) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (675675, 96) (by decide) (by decide)
@@ -656,7 +657,7 @@ theorem record50_valid : (21621600, 576) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 34034 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 4862 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 442 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 34 (by decide)))))))
+    (candidate_one [17, 19, 23] 34))))))
 
 theorem record51_valid : (32432400, 600) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (2027025, 120) (by decide) (by decide)
@@ -665,7 +666,7 @@ theorem record51_valid : (32432400, 600) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 22689 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 3241 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 294 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 22 (by decide)))))))
+    (candidate_one [17, 19, 23] 22))))))
 
 theorem record52_valid : (36756720, 640) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (2297295, 128) (by decide) (by decide)
@@ -675,7 +676,7 @@ theorem record52_valid : (36756720, 640) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 48620 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 4420 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 340 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 20 (by decide))))))))
+    (candidate_one [19, 23] 20)))))))
 
 theorem record53_valid : (43243200, 672) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 5 (675675, 96) (by decide) (by decide)
@@ -684,7 +685,7 @@ theorem record53_valid : (43243200, 672) ∈ tableCandidates := by
     (candidate_extend 7 [11, 13, 17, 19, 23] 17017 0 (143, 4) (by decide) (by decide)
     (candidate_extend 11 [13, 17, 19, 23] 2431 0 (13, 2) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 221 0 (1, 1) (by decide) (by decide)
-    (candidate_one [17, 19, 23] 17 (by decide)))))))
+    (candidate_one [17, 19, 23] 17))))))
 
 theorem record54_valid : (61261200, 720) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (3828825, 144) (by decide) (by decide)
@@ -694,7 +695,7 @@ theorem record54_valid : (61261200, 720) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 29172 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 2652 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 204 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 12 (by decide))))))))
+    (candidate_one [19, 23] 12)))))))
 
 theorem record55_valid : (73513440, 768) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (2297295, 128) (by decide) (by decide)
@@ -704,7 +705,7 @@ theorem record55_valid : (73513440, 768) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 24310 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 2210 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 170 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 10 (by decide))))))))
+    (candidate_one [19, 23] 10)))))))
 
 theorem record56_valid : (110270160, 800) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (6891885, 160) (by decide) (by decide)
@@ -714,7 +715,7 @@ theorem record56_valid : (110270160, 800) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 16206 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 1473 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 113 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 6 (by decide))))))))
+    (candidate_one [19, 23] 6)))))))
 
 theorem record57_valid : (122522400, 864) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (3828825, 144) (by decide) (by decide)
@@ -724,7 +725,7 @@ theorem record57_valid : (122522400, 864) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 14586 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 1326 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 102 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 6 (by decide))))))))
+    (candidate_one [19, 23] 6)))))))
 
 theorem record58_valid : (147026880, 896) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 5 (2297295, 128) (by decide) (by decide)
@@ -734,7 +735,7 @@ theorem record58_valid : (147026880, 896) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 12155 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 1105 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 85 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 5 (by decide))))))))
+    (candidate_one [19, 23] 5)))))))
 
 theorem record59_valid : (183783600, 960) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (11486475, 192) (by decide) (by decide)
@@ -744,7 +745,7 @@ theorem record59_valid : (183783600, 960) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 9724 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 884 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 68 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 4 (by decide))))))))
+    (candidate_one [19, 23] 4)))))))
 
 theorem record60_valid : (245044800, 1008) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 5 (3828825, 144) (by decide) (by decide)
@@ -754,7 +755,7 @@ theorem record60_valid : (245044800, 1008) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 7293 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 663 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 51 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 3 (by decide))))))))
+    (candidate_one [19, 23] 3)))))))
 
 theorem record61_valid : (294053760, 1024) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 6 (2297295, 128) (by decide) (by decide)
@@ -764,7 +765,7 @@ theorem record61_valid : (294053760, 1024) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 6077 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 552 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 42 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 2 (by decide))))))))
+    (candidate_one [19, 23] 2)))))))
 
 theorem record62_valid : (367567200, 1152) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 4 (11486475, 192) (by decide) (by decide)
@@ -774,7 +775,7 @@ theorem record62_valid : (367567200, 1152) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 4862 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 442 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 34 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 2 (by decide))))))))
+    (candidate_one [19, 23] 2)))))))
 
 theorem record63_valid : (551350800, 1200) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (34459425, 240) (by decide) (by decide)
@@ -784,7 +785,7 @@ theorem record63_valid : (551350800, 1200) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 3241 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 294 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 22 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 1 (by decide))))))))
+    (candidate_one [19, 23] 1)))))))
 
 theorem record64_valid : (698377680, 1280) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 3 (43648605, 256) (by decide) (by decide)
@@ -795,7 +796,7 @@ theorem record64_valid : (698377680, 1280) ∈ tableCandidates := by
     (candidate_extend 13 [17, 19, 23] 4420 0 (323, 4) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 340 0 (19, 2) (by decide) (by decide)
     (candidate_extend 19 [23] 20 0 (1, 1) (by decide) (by decide)
-    (candidate_one [23] 1 (by decide)))))))))
+    (candidate_one [23] 1))))))))
 
 theorem record65_valid : (735134400, 1344) ∈ tableCandidates := by
   exact candidate_extend 2 [3, 5, 7, 11, 13, 17, 19, 23] 735134400 5 (11486475, 192) (by decide) (by decide)
@@ -805,7 +806,7 @@ theorem record65_valid : (735134400, 1344) ∈ tableCandidates := by
     (candidate_extend 11 [13, 17, 19, 23] 2431 0 (221, 4) (by decide) (by decide)
     (candidate_extend 13 [17, 19, 23] 221 0 (17, 2) (by decide) (by decide)
     (candidate_extend 17 [19, 23] 17 0 (1, 1) (by decide) (by decide)
-    (candidate_one [19, 23] 1 (by decide))))))))
+    (candidate_one [19, 23] 1)))))))
 
 theorem valid_record (r : ℕ × ℕ) (hr : r ∈ table) : r ∈ tableCandidates := by
   simp only [table, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hr
@@ -877,124 +878,64 @@ theorem valid_record (r : ℕ × ℕ) (hr : r ∈ table) : r ∈ tableCandidates
   · exact record64_valid
   · exact record65_valid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch0 : PLift ((firstBranch 0).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch1 : PLift ((firstBranch 1).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch2 : PLift ((firstBranch 2).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch3 : PLift ((firstBranch 3).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch4 : PLift ((firstBranch 4).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch5 : PLift ((firstBranch 5).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch6 : PLift ((firstBranch 6).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch7 : PLift ((firstBranch 7).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch8 : PLift ((firstBranch 8).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch9 : PLift ((firstBranch 9).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch10 : PLift ((firstBranch 10).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch11 : PLift ((firstBranch 11).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch12 : PLift ((firstBranch 12).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch13 : PLift ((firstBranch 13).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch14 : PLift ((firstBranch 14).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch15 : PLift ((firstBranch 15).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch16 : PLift ((firstBranch 16).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch17 : PLift ((firstBranch 17).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch18 : PLift ((firstBranch 18).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch19 : PLift ((firstBranch 19).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch20 : PLift ((firstBranch 20).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch21 : PLift ((firstBranch 21).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch22 : PLift ((firstBranch 22).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch23 : PLift ((firstBranch 23).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch24 : PLift ((firstBranch 24).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch25 : PLift ((firstBranch 25).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch26 : PLift ((firstBranch 26).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch27 : PLift ((firstBranch 27).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch28 : PLift ((firstBranch 28).all covers = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def branch29 : PLift ((firstBranch 29).all covers = true) := ⟨by decide +kernel⟩
 
 theorem branches_cover (i : Fin 30) : (firstBranch i).all covers = true := by
@@ -1115,7 +1056,6 @@ theorem H66 : H 66 = 735134400 := by
 end
 end Records
 end OMA.S_oeis_a228945
-
 
 namespace OMA.S_oeis_a228945.Sieve
 
@@ -1288,7 +1228,6 @@ theorem test_edge {lo w p k i : ℕ} (hp : 1 < p) (hodd : p%2 = 1)
       rw [test_full hp hodd hi hsize]
       have h : p*p/2 ≤ lo+i := by omega
       simp [h]
-
 
 inductive StrikeTree where
   | leaf (p residue depth : ℕ)
@@ -1690,7 +1629,6 @@ abbrev pairs (s i : ℕ) : Prop := (2*i+1).Prime ∧ (2*(i+s)+1).Prime
 noncomputable def piece (gap j : ℕ) : ℕ :=
   ((range width).filter fun i => pairs (width*gap) (width*(j-gap)+i)).card
 
-set_option maxRecDepth 8192 in
 theorem piece_eq {plan : Plan} {gap j : ℕ}
     (hv : plan.valid width = true)
     (hp : ∀ p, p ∈ plan.values ↔ p.Prime ∧ p ≠ 2 ∧ p ≤ 38344)
@@ -2087,23 +2025,17 @@ def factorPlan : Plan :=
 def block (lo : ℕ) : ℕ := sieved factorPlan lo width
 theorem block_eq (lo : ℕ) : block lo = sieved factorPlan lo width := rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def checkedPlan : factorPlan.valid width = true := by
   decide +kernel
 
 def bootPlan : Plan := Plan.group 4 18624
   (fork (fork (fork (fork (fork (leaf 3 4 13) (leaf 5 7 12)) (fork (leaf 7 10 12) (fork (leaf 11 16 11) (leaf 13 19 11)))) (fork (fork (leaf 17 25 11) (leaf 19 28 10)) (fork (leaf 23 34 10) (fork (leaf 29 43 10) (leaf 31 46 10))))) (fork (fork (fork (leaf 37 55 10) (leaf 41 61 9)) (fork (leaf 43 64 9) (fork (leaf 47 70 9) (leaf 53 79 9)))) (fork (fork (leaf 59 88 9) (fork (leaf 61 91 9) (leaf 67 100 9))) (fork (leaf 71 106 9) (fork (leaf 73 109 9) (leaf 79 118 8)))))) (fork (fork (fork (fork (leaf 83 124 8) (leaf 89 133 8)) (fork (leaf 97 145 8) (fork (leaf 101 151 8) (leaf 103 154 8)))) (fork (fork (leaf 107 160 8) (fork (leaf 109 163 8) (leaf 113 169 8))) (fork (leaf 127 190 8) (fork (leaf 131 196 8) (leaf 137 205 8))))) (fork (fork (fork (leaf 139 208 8) (leaf 149 223 8)) (fork (leaf 151 226 7) (fork (leaf 157 235 7) (leaf 163 244 7)))) (fork (fork (leaf 167 250 7) (fork (leaf 173 259 7) (leaf 179 268 7))) (fork (leaf 181 271 7) (fork (leaf 191 286 7) (leaf 193 289 7)))))))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def bootValid : bootPlan.valid 19172 = true := by
   decide +kernel
 
 def trialRoster : List ℕ := (List.range 197).filter fun p => decide (p.Prime ∧ p ≠ 2)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def bootValues : bootPlan.values = trialRoster := by
   decide +kernel
 
@@ -2113,13 +2045,9 @@ theorem bootComplete (p : ℕ) : p ∈ bootPlan.values ↔ p.Prime ∧ p ≠ 2 �
   exact ⟨fun ⟨hl,hp,hn⟩ => ⟨hp,hn,by omega⟩,
     fun ⟨hp,hn,hl⟩ => ⟨by omega,hp,hn⟩⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def rosterMaskEq : factorPlan.rosterBits = sieved bootPlan 0 19172 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def rosterBounds :
     factorPlan.values.all (fun p => decide (1<p ∧ p%2=1 ∧ p≤38344)) = true := by
   decide +kernel
@@ -2186,2323 +2114,1564 @@ theorem piece_left {gap j m c : ℕ} (hg : gap ≤ j) (hj : j < 720)
   rw [← block_eq, ← block_eq, hm]
   exact hc
 
-theorem piece_both {gap j b m c : ℕ} (hg : gap ≤ j) (hj : j < 720)
+theorem piece_both {gap j b m c : ℕ}
     (hb : block (width*j) = b) (hm : block (width*(j-gap)) = m)
-    (hc : bitCount (Nat.land b m) = c) : piece gap j = c := by
+    (hc : bitCount (Nat.land b m) = c) (hg : gap ≤ j := by decide) (hj : j < 720 := by decide) : piece gap j = c := by
   apply piece_left hg hj hm
   rwa [hb]
 
 -- Each generated mask is only data. Its defining sieve equality is checked in the kernel.
 noncomputable def mask0 : ℕ := eval% (block (width*0))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof0 : PLift (block (width*0) = mask0) :=
   ⟨by decide +kernel⟩
 noncomputable def mask1 : ℕ := eval% (block (width*1))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof1 : PLift (block (width*1) = mask1) :=
   ⟨by decide +kernel⟩
 noncomputable def mask2 : ℕ := eval% (block (width*2))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof2 : PLift (block (width*2) = mask2) :=
   ⟨by decide +kernel⟩
 noncomputable def mask3 : ℕ := eval% (block (width*3))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof3 : PLift (block (width*3) = mask3) :=
   ⟨by decide +kernel⟩
 noncomputable def mask4 : ℕ := eval% (block (width*4))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof4 : PLift (block (width*4) = mask4) :=
   ⟨by decide +kernel⟩
 noncomputable def mask5 : ℕ := eval% (block (width*5))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof5 : PLift (block (width*5) = mask5) :=
   ⟨by decide +kernel⟩
 noncomputable def mask6 : ℕ := eval% (block (width*6))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof6 : PLift (block (width*6) = mask6) :=
   ⟨by decide +kernel⟩
 noncomputable def mask7 : ℕ := eval% (block (width*7))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof7 : PLift (block (width*7) = mask7) :=
   ⟨by decide +kernel⟩
 noncomputable def mask8 : ℕ := eval% (block (width*8))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof8 : PLift (block (width*8) = mask8) :=
   ⟨by decide +kernel⟩
 noncomputable def mask9 : ℕ := eval% (block (width*9))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof9 : PLift (block (width*9) = mask9) :=
   ⟨by decide +kernel⟩
 noncomputable def mask10 : ℕ := eval% (block (width*10))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof10 : PLift (block (width*10) = mask10) :=
   ⟨by decide +kernel⟩
 noncomputable def mask11 : ℕ := eval% (block (width*11))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof11 : PLift (block (width*11) = mask11) :=
   ⟨by decide +kernel⟩
 noncomputable def mask12 : ℕ := eval% (block (width*12))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof12 : PLift (block (width*12) = mask12) :=
   ⟨by decide +kernel⟩
 noncomputable def mask13 : ℕ := eval% (block (width*13))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof13 : PLift (block (width*13) = mask13) :=
   ⟨by decide +kernel⟩
 noncomputable def mask14 : ℕ := eval% (block (width*14))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof14 : PLift (block (width*14) = mask14) :=
   ⟨by decide +kernel⟩
 noncomputable def mask15 : ℕ := eval% (block (width*15))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof15 : PLift (block (width*15) = mask15) :=
   ⟨by decide +kernel⟩
 noncomputable def mask16 : ℕ := eval% (block (width*16))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof16 : PLift (block (width*16) = mask16) :=
   ⟨by decide +kernel⟩
 noncomputable def mask17 : ℕ := eval% (block (width*17))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof17 : PLift (block (width*17) = mask17) :=
   ⟨by decide +kernel⟩
 noncomputable def mask18 : ℕ := eval% (block (width*18))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof18 : PLift (block (width*18) = mask18) :=
   ⟨by decide +kernel⟩
 noncomputable def mask19 : ℕ := eval% (block (width*19))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof19 : PLift (block (width*19) = mask19) :=
   ⟨by decide +kernel⟩
 noncomputable def mask20 : ℕ := eval% (block (width*20))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof20 : PLift (block (width*20) = mask20) :=
   ⟨by decide +kernel⟩
 noncomputable def mask21 : ℕ := eval% (block (width*21))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof21 : PLift (block (width*21) = mask21) :=
   ⟨by decide +kernel⟩
 noncomputable def mask22 : ℕ := eval% (block (width*22))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof22 : PLift (block (width*22) = mask22) :=
   ⟨by decide +kernel⟩
 noncomputable def mask23 : ℕ := eval% (block (width*23))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof23 : PLift (block (width*23) = mask23) :=
   ⟨by decide +kernel⟩
 noncomputable def mask24 : ℕ := eval% (block (width*24))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof24 : PLift (block (width*24) = mask24) :=
   ⟨by decide +kernel⟩
 noncomputable def mask25 : ℕ := eval% (block (width*25))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof25 : PLift (block (width*25) = mask25) :=
   ⟨by decide +kernel⟩
 noncomputable def mask26 : ℕ := eval% (block (width*26))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof26 : PLift (block (width*26) = mask26) :=
   ⟨by decide +kernel⟩
 noncomputable def mask27 : ℕ := eval% (block (width*27))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof27 : PLift (block (width*27) = mask27) :=
   ⟨by decide +kernel⟩
 noncomputable def mask28 : ℕ := eval% (block (width*28))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof28 : PLift (block (width*28) = mask28) :=
   ⟨by decide +kernel⟩
 noncomputable def mask29 : ℕ := eval% (block (width*29))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof29 : PLift (block (width*29) = mask29) :=
   ⟨by decide +kernel⟩
 noncomputable def mask30 : ℕ := eval% (block (width*30))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof30 : PLift (block (width*30) = mask30) :=
   ⟨by decide +kernel⟩
 noncomputable def mask31 : ℕ := eval% (block (width*31))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof31 : PLift (block (width*31) = mask31) :=
   ⟨by decide +kernel⟩
 noncomputable def mask32 : ℕ := eval% (block (width*32))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof32 : PLift (block (width*32) = mask32) :=
   ⟨by decide +kernel⟩
 noncomputable def mask33 : ℕ := eval% (block (width*33))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof33 : PLift (block (width*33) = mask33) :=
   ⟨by decide +kernel⟩
 noncomputable def mask34 : ℕ := eval% (block (width*34))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof34 : PLift (block (width*34) = mask34) :=
   ⟨by decide +kernel⟩
 noncomputable def mask35 : ℕ := eval% (block (width*35))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof35 : PLift (block (width*35) = mask35) :=
   ⟨by decide +kernel⟩
 noncomputable def mask36 : ℕ := eval% (block (width*36))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof36 : PLift (block (width*36) = mask36) :=
   ⟨by decide +kernel⟩
 noncomputable def mask37 : ℕ := eval% (block (width*37))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof37 : PLift (block (width*37) = mask37) :=
   ⟨by decide +kernel⟩
 noncomputable def mask38 : ℕ := eval% (block (width*38))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof38 : PLift (block (width*38) = mask38) :=
   ⟨by decide +kernel⟩
 noncomputable def mask39 : ℕ := eval% (block (width*39))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof39 : PLift (block (width*39) = mask39) :=
   ⟨by decide +kernel⟩
 noncomputable def mask40 : ℕ := eval% (block (width*40))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof40 : PLift (block (width*40) = mask40) :=
   ⟨by decide +kernel⟩
 noncomputable def mask41 : ℕ := eval% (block (width*41))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof41 : PLift (block (width*41) = mask41) :=
   ⟨by decide +kernel⟩
 noncomputable def mask42 : ℕ := eval% (block (width*42))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof42 : PLift (block (width*42) = mask42) :=
   ⟨by decide +kernel⟩
 noncomputable def mask43 : ℕ := eval% (block (width*43))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof43 : PLift (block (width*43) = mask43) :=
   ⟨by decide +kernel⟩
 noncomputable def mask44 : ℕ := eval% (block (width*44))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof44 : PLift (block (width*44) = mask44) :=
   ⟨by decide +kernel⟩
 noncomputable def mask45 : ℕ := eval% (block (width*45))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof45 : PLift (block (width*45) = mask45) :=
   ⟨by decide +kernel⟩
 noncomputable def mask46 : ℕ := eval% (block (width*46))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof46 : PLift (block (width*46) = mask46) :=
   ⟨by decide +kernel⟩
 noncomputable def mask47 : ℕ := eval% (block (width*47))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof47 : PLift (block (width*47) = mask47) :=
   ⟨by decide +kernel⟩
 noncomputable def mask48 : ℕ := eval% (block (width*48))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof48 : PLift (block (width*48) = mask48) :=
   ⟨by decide +kernel⟩
 noncomputable def mask49 : ℕ := eval% (block (width*49))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof49 : PLift (block (width*49) = mask49) :=
   ⟨by decide +kernel⟩
 noncomputable def mask50 : ℕ := eval% (block (width*50))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof50 : PLift (block (width*50) = mask50) :=
   ⟨by decide +kernel⟩
 noncomputable def mask51 : ℕ := eval% (block (width*51))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof51 : PLift (block (width*51) = mask51) :=
   ⟨by decide +kernel⟩
 noncomputable def mask52 : ℕ := eval% (block (width*52))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof52 : PLift (block (width*52) = mask52) :=
   ⟨by decide +kernel⟩
 noncomputable def mask53 : ℕ := eval% (block (width*53))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof53 : PLift (block (width*53) = mask53) :=
   ⟨by decide +kernel⟩
 noncomputable def mask54 : ℕ := eval% (block (width*54))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof54 : PLift (block (width*54) = mask54) :=
   ⟨by decide +kernel⟩
 noncomputable def mask55 : ℕ := eval% (block (width*55))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof55 : PLift (block (width*55) = mask55) :=
   ⟨by decide +kernel⟩
 noncomputable def mask56 : ℕ := eval% (block (width*56))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof56 : PLift (block (width*56) = mask56) :=
   ⟨by decide +kernel⟩
 noncomputable def mask57 : ℕ := eval% (block (width*57))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof57 : PLift (block (width*57) = mask57) :=
   ⟨by decide +kernel⟩
 noncomputable def mask58 : ℕ := eval% (block (width*58))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof58 : PLift (block (width*58) = mask58) :=
   ⟨by decide +kernel⟩
 noncomputable def mask59 : ℕ := eval% (block (width*59))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof59 : PLift (block (width*59) = mask59) :=
   ⟨by decide +kernel⟩
 noncomputable def mask60 : ℕ := eval% (block (width*60))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof60 : PLift (block (width*60) = mask60) :=
   ⟨by decide +kernel⟩
 noncomputable def mask61 : ℕ := eval% (block (width*61))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof61 : PLift (block (width*61) = mask61) :=
   ⟨by decide +kernel⟩
 noncomputable def mask62 : ℕ := eval% (block (width*62))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof62 : PLift (block (width*62) = mask62) :=
   ⟨by decide +kernel⟩
 noncomputable def mask63 : ℕ := eval% (block (width*63))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof63 : PLift (block (width*63) = mask63) :=
   ⟨by decide +kernel⟩
 noncomputable def mask64 : ℕ := eval% (block (width*64))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof64 : PLift (block (width*64) = mask64) :=
   ⟨by decide +kernel⟩
 noncomputable def mask65 : ℕ := eval% (block (width*65))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof65 : PLift (block (width*65) = mask65) :=
   ⟨by decide +kernel⟩
 noncomputable def mask66 : ℕ := eval% (block (width*66))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof66 : PLift (block (width*66) = mask66) :=
   ⟨by decide +kernel⟩
 noncomputable def mask67 : ℕ := eval% (block (width*67))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof67 : PLift (block (width*67) = mask67) :=
   ⟨by decide +kernel⟩
 noncomputable def mask68 : ℕ := eval% (block (width*68))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof68 : PLift (block (width*68) = mask68) :=
   ⟨by decide +kernel⟩
 noncomputable def mask69 : ℕ := eval% (block (width*69))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof69 : PLift (block (width*69) = mask69) :=
   ⟨by decide +kernel⟩
 noncomputable def mask70 : ℕ := eval% (block (width*70))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof70 : PLift (block (width*70) = mask70) :=
   ⟨by decide +kernel⟩
 noncomputable def mask71 : ℕ := eval% (block (width*71))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof71 : PLift (block (width*71) = mask71) :=
   ⟨by decide +kernel⟩
 noncomputable def mask72 : ℕ := eval% (block (width*72))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof72 : PLift (block (width*72) = mask72) :=
   ⟨by decide +kernel⟩
 noncomputable def mask73 : ℕ := eval% (block (width*73))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof73 : PLift (block (width*73) = mask73) :=
   ⟨by decide +kernel⟩
 noncomputable def mask74 : ℕ := eval% (block (width*74))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof74 : PLift (block (width*74) = mask74) :=
   ⟨by decide +kernel⟩
 noncomputable def mask75 : ℕ := eval% (block (width*75))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof75 : PLift (block (width*75) = mask75) :=
   ⟨by decide +kernel⟩
 noncomputable def mask76 : ℕ := eval% (block (width*76))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof76 : PLift (block (width*76) = mask76) :=
   ⟨by decide +kernel⟩
 noncomputable def mask77 : ℕ := eval% (block (width*77))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof77 : PLift (block (width*77) = mask77) :=
   ⟨by decide +kernel⟩
 noncomputable def mask78 : ℕ := eval% (block (width*78))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof78 : PLift (block (width*78) = mask78) :=
   ⟨by decide +kernel⟩
 noncomputable def mask79 : ℕ := eval% (block (width*79))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof79 : PLift (block (width*79) = mask79) :=
   ⟨by decide +kernel⟩
 noncomputable def mask80 : ℕ := eval% (block (width*80))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof80 : PLift (block (width*80) = mask80) :=
   ⟨by decide +kernel⟩
 noncomputable def mask81 : ℕ := eval% (block (width*81))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof81 : PLift (block (width*81) = mask81) :=
   ⟨by decide +kernel⟩
 noncomputable def mask82 : ℕ := eval% (block (width*82))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof82 : PLift (block (width*82) = mask82) :=
   ⟨by decide +kernel⟩
 noncomputable def mask83 : ℕ := eval% (block (width*83))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof83 : PLift (block (width*83) = mask83) :=
   ⟨by decide +kernel⟩
 noncomputable def mask84 : ℕ := eval% (block (width*84))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof84 : PLift (block (width*84) = mask84) :=
   ⟨by decide +kernel⟩
 noncomputable def mask85 : ℕ := eval% (block (width*85))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof85 : PLift (block (width*85) = mask85) :=
   ⟨by decide +kernel⟩
 noncomputable def mask86 : ℕ := eval% (block (width*86))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof86 : PLift (block (width*86) = mask86) :=
   ⟨by decide +kernel⟩
 noncomputable def mask87 : ℕ := eval% (block (width*87))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof87 : PLift (block (width*87) = mask87) :=
   ⟨by decide +kernel⟩
 noncomputable def mask88 : ℕ := eval% (block (width*88))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof88 : PLift (block (width*88) = mask88) :=
   ⟨by decide +kernel⟩
 noncomputable def mask89 : ℕ := eval% (block (width*89))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof89 : PLift (block (width*89) = mask89) :=
   ⟨by decide +kernel⟩
 noncomputable def mask90 : ℕ := eval% (block (width*90))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof90 : PLift (block (width*90) = mask90) :=
   ⟨by decide +kernel⟩
 noncomputable def mask91 : ℕ := eval% (block (width*91))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof91 : PLift (block (width*91) = mask91) :=
   ⟨by decide +kernel⟩
 noncomputable def mask92 : ℕ := eval% (block (width*92))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof92 : PLift (block (width*92) = mask92) :=
   ⟨by decide +kernel⟩
 noncomputable def mask93 : ℕ := eval% (block (width*93))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof93 : PLift (block (width*93) = mask93) :=
   ⟨by decide +kernel⟩
 noncomputable def mask94 : ℕ := eval% (block (width*94))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof94 : PLift (block (width*94) = mask94) :=
   ⟨by decide +kernel⟩
 noncomputable def mask95 : ℕ := eval% (block (width*95))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof95 : PLift (block (width*95) = mask95) :=
   ⟨by decide +kernel⟩
 noncomputable def mask96 : ℕ := eval% (block (width*96))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof96 : PLift (block (width*96) = mask96) :=
   ⟨by decide +kernel⟩
 noncomputable def mask97 : ℕ := eval% (block (width*97))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof97 : PLift (block (width*97) = mask97) :=
   ⟨by decide +kernel⟩
 noncomputable def mask98 : ℕ := eval% (block (width*98))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof98 : PLift (block (width*98) = mask98) :=
   ⟨by decide +kernel⟩
 noncomputable def mask99 : ℕ := eval% (block (width*99))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof99 : PLift (block (width*99) = mask99) :=
   ⟨by decide +kernel⟩
 noncomputable def mask100 : ℕ := eval% (block (width*100))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof100 : PLift (block (width*100) = mask100) :=
   ⟨by decide +kernel⟩
 noncomputable def mask101 : ℕ := eval% (block (width*101))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof101 : PLift (block (width*101) = mask101) :=
   ⟨by decide +kernel⟩
 noncomputable def mask102 : ℕ := eval% (block (width*102))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof102 : PLift (block (width*102) = mask102) :=
   ⟨by decide +kernel⟩
 noncomputable def mask103 : ℕ := eval% (block (width*103))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof103 : PLift (block (width*103) = mask103) :=
   ⟨by decide +kernel⟩
 noncomputable def mask104 : ℕ := eval% (block (width*104))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof104 : PLift (block (width*104) = mask104) :=
   ⟨by decide +kernel⟩
 noncomputable def mask105 : ℕ := eval% (block (width*105))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof105 : PLift (block (width*105) = mask105) :=
   ⟨by decide +kernel⟩
 noncomputable def mask106 : ℕ := eval% (block (width*106))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof106 : PLift (block (width*106) = mask106) :=
   ⟨by decide +kernel⟩
 noncomputable def mask107 : ℕ := eval% (block (width*107))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof107 : PLift (block (width*107) = mask107) :=
   ⟨by decide +kernel⟩
 noncomputable def mask108 : ℕ := eval% (block (width*108))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof108 : PLift (block (width*108) = mask108) :=
   ⟨by decide +kernel⟩
 noncomputable def mask109 : ℕ := eval% (block (width*109))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof109 : PLift (block (width*109) = mask109) :=
   ⟨by decide +kernel⟩
 noncomputable def mask110 : ℕ := eval% (block (width*110))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof110 : PLift (block (width*110) = mask110) :=
   ⟨by decide +kernel⟩
 noncomputable def mask111 : ℕ := eval% (block (width*111))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof111 : PLift (block (width*111) = mask111) :=
   ⟨by decide +kernel⟩
 noncomputable def mask112 : ℕ := eval% (block (width*112))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof112 : PLift (block (width*112) = mask112) :=
   ⟨by decide +kernel⟩
 noncomputable def mask113 : ℕ := eval% (block (width*113))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof113 : PLift (block (width*113) = mask113) :=
   ⟨by decide +kernel⟩
 noncomputable def mask114 : ℕ := eval% (block (width*114))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof114 : PLift (block (width*114) = mask114) :=
   ⟨by decide +kernel⟩
 noncomputable def mask115 : ℕ := eval% (block (width*115))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof115 : PLift (block (width*115) = mask115) :=
   ⟨by decide +kernel⟩
 noncomputable def mask116 : ℕ := eval% (block (width*116))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof116 : PLift (block (width*116) = mask116) :=
   ⟨by decide +kernel⟩
 noncomputable def mask117 : ℕ := eval% (block (width*117))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof117 : PLift (block (width*117) = mask117) :=
   ⟨by decide +kernel⟩
 noncomputable def mask118 : ℕ := eval% (block (width*118))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof118 : PLift (block (width*118) = mask118) :=
   ⟨by decide +kernel⟩
 noncomputable def mask119 : ℕ := eval% (block (width*119))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof119 : PLift (block (width*119) = mask119) :=
   ⟨by decide +kernel⟩
 noncomputable def mask120 : ℕ := eval% (block (width*120))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof120 : PLift (block (width*120) = mask120) :=
   ⟨by decide +kernel⟩
 noncomputable def mask121 : ℕ := eval% (block (width*121))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof121 : PLift (block (width*121) = mask121) :=
   ⟨by decide +kernel⟩
 noncomputable def mask122 : ℕ := eval% (block (width*122))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof122 : PLift (block (width*122) = mask122) :=
   ⟨by decide +kernel⟩
 noncomputable def mask123 : ℕ := eval% (block (width*123))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof123 : PLift (block (width*123) = mask123) :=
   ⟨by decide +kernel⟩
 noncomputable def mask124 : ℕ := eval% (block (width*124))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof124 : PLift (block (width*124) = mask124) :=
   ⟨by decide +kernel⟩
 noncomputable def mask125 : ℕ := eval% (block (width*125))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof125 : PLift (block (width*125) = mask125) :=
   ⟨by decide +kernel⟩
 noncomputable def mask126 : ℕ := eval% (block (width*126))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof126 : PLift (block (width*126) = mask126) :=
   ⟨by decide +kernel⟩
 noncomputable def mask127 : ℕ := eval% (block (width*127))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof127 : PLift (block (width*127) = mask127) :=
   ⟨by decide +kernel⟩
 noncomputable def mask128 : ℕ := eval% (block (width*128))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof128 : PLift (block (width*128) = mask128) :=
   ⟨by decide +kernel⟩
 noncomputable def mask129 : ℕ := eval% (block (width*129))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof129 : PLift (block (width*129) = mask129) :=
   ⟨by decide +kernel⟩
 noncomputable def mask130 : ℕ := eval% (block (width*130))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof130 : PLift (block (width*130) = mask130) :=
   ⟨by decide +kernel⟩
 noncomputable def mask131 : ℕ := eval% (block (width*131))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof131 : PLift (block (width*131) = mask131) :=
   ⟨by decide +kernel⟩
 noncomputable def mask132 : ℕ := eval% (block (width*132))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof132 : PLift (block (width*132) = mask132) :=
   ⟨by decide +kernel⟩
 noncomputable def mask133 : ℕ := eval% (block (width*133))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof133 : PLift (block (width*133) = mask133) :=
   ⟨by decide +kernel⟩
 noncomputable def mask134 : ℕ := eval% (block (width*134))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof134 : PLift (block (width*134) = mask134) :=
   ⟨by decide +kernel⟩
 noncomputable def mask135 : ℕ := eval% (block (width*135))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof135 : PLift (block (width*135) = mask135) :=
   ⟨by decide +kernel⟩
 noncomputable def mask136 : ℕ := eval% (block (width*136))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof136 : PLift (block (width*136) = mask136) :=
   ⟨by decide +kernel⟩
 noncomputable def mask137 : ℕ := eval% (block (width*137))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof137 : PLift (block (width*137) = mask137) :=
   ⟨by decide +kernel⟩
 noncomputable def mask138 : ℕ := eval% (block (width*138))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof138 : PLift (block (width*138) = mask138) :=
   ⟨by decide +kernel⟩
 noncomputable def mask139 : ℕ := eval% (block (width*139))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof139 : PLift (block (width*139) = mask139) :=
   ⟨by decide +kernel⟩
 noncomputable def mask140 : ℕ := eval% (block (width*140))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof140 : PLift (block (width*140) = mask140) :=
   ⟨by decide +kernel⟩
 noncomputable def mask141 : ℕ := eval% (block (width*141))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof141 : PLift (block (width*141) = mask141) :=
   ⟨by decide +kernel⟩
 noncomputable def mask142 : ℕ := eval% (block (width*142))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof142 : PLift (block (width*142) = mask142) :=
   ⟨by decide +kernel⟩
 noncomputable def mask143 : ℕ := eval% (block (width*143))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof143 : PLift (block (width*143) = mask143) :=
   ⟨by decide +kernel⟩
 noncomputable def mask144 : ℕ := eval% (block (width*144))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof144 : PLift (block (width*144) = mask144) :=
   ⟨by decide +kernel⟩
 noncomputable def mask145 : ℕ := eval% (block (width*145))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof145 : PLift (block (width*145) = mask145) :=
   ⟨by decide +kernel⟩
 noncomputable def mask146 : ℕ := eval% (block (width*146))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof146 : PLift (block (width*146) = mask146) :=
   ⟨by decide +kernel⟩
 noncomputable def mask147 : ℕ := eval% (block (width*147))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof147 : PLift (block (width*147) = mask147) :=
   ⟨by decide +kernel⟩
 noncomputable def mask148 : ℕ := eval% (block (width*148))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof148 : PLift (block (width*148) = mask148) :=
   ⟨by decide +kernel⟩
 noncomputable def mask149 : ℕ := eval% (block (width*149))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof149 : PLift (block (width*149) = mask149) :=
   ⟨by decide +kernel⟩
 noncomputable def mask150 : ℕ := eval% (block (width*150))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof150 : PLift (block (width*150) = mask150) :=
   ⟨by decide +kernel⟩
 noncomputable def mask151 : ℕ := eval% (block (width*151))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof151 : PLift (block (width*151) = mask151) :=
   ⟨by decide +kernel⟩
 noncomputable def mask152 : ℕ := eval% (block (width*152))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof152 : PLift (block (width*152) = mask152) :=
   ⟨by decide +kernel⟩
 noncomputable def mask153 : ℕ := eval% (block (width*153))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof153 : PLift (block (width*153) = mask153) :=
   ⟨by decide +kernel⟩
 noncomputable def mask154 : ℕ := eval% (block (width*154))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof154 : PLift (block (width*154) = mask154) :=
   ⟨by decide +kernel⟩
 noncomputable def mask155 : ℕ := eval% (block (width*155))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof155 : PLift (block (width*155) = mask155) :=
   ⟨by decide +kernel⟩
 noncomputable def mask156 : ℕ := eval% (block (width*156))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof156 : PLift (block (width*156) = mask156) :=
   ⟨by decide +kernel⟩
 noncomputable def mask157 : ℕ := eval% (block (width*157))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof157 : PLift (block (width*157) = mask157) :=
   ⟨by decide +kernel⟩
 noncomputable def mask158 : ℕ := eval% (block (width*158))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof158 : PLift (block (width*158) = mask158) :=
   ⟨by decide +kernel⟩
 noncomputable def mask159 : ℕ := eval% (block (width*159))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof159 : PLift (block (width*159) = mask159) :=
   ⟨by decide +kernel⟩
 noncomputable def mask160 : ℕ := eval% (block (width*160))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof160 : PLift (block (width*160) = mask160) :=
   ⟨by decide +kernel⟩
 noncomputable def mask161 : ℕ := eval% (block (width*161))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof161 : PLift (block (width*161) = mask161) :=
   ⟨by decide +kernel⟩
 noncomputable def mask162 : ℕ := eval% (block (width*162))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof162 : PLift (block (width*162) = mask162) :=
   ⟨by decide +kernel⟩
 noncomputable def mask163 : ℕ := eval% (block (width*163))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof163 : PLift (block (width*163) = mask163) :=
   ⟨by decide +kernel⟩
 noncomputable def mask164 : ℕ := eval% (block (width*164))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof164 : PLift (block (width*164) = mask164) :=
   ⟨by decide +kernel⟩
 noncomputable def mask165 : ℕ := eval% (block (width*165))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof165 : PLift (block (width*165) = mask165) :=
   ⟨by decide +kernel⟩
 noncomputable def mask166 : ℕ := eval% (block (width*166))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof166 : PLift (block (width*166) = mask166) :=
   ⟨by decide +kernel⟩
 noncomputable def mask167 : ℕ := eval% (block (width*167))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof167 : PLift (block (width*167) = mask167) :=
   ⟨by decide +kernel⟩
 noncomputable def mask168 : ℕ := eval% (block (width*168))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof168 : PLift (block (width*168) = mask168) :=
   ⟨by decide +kernel⟩
 noncomputable def mask169 : ℕ := eval% (block (width*169))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof169 : PLift (block (width*169) = mask169) :=
   ⟨by decide +kernel⟩
 noncomputable def mask170 : ℕ := eval% (block (width*170))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof170 : PLift (block (width*170) = mask170) :=
   ⟨by decide +kernel⟩
 noncomputable def mask171 : ℕ := eval% (block (width*171))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof171 : PLift (block (width*171) = mask171) :=
   ⟨by decide +kernel⟩
 noncomputable def mask172 : ℕ := eval% (block (width*172))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof172 : PLift (block (width*172) = mask172) :=
   ⟨by decide +kernel⟩
 noncomputable def mask173 : ℕ := eval% (block (width*173))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof173 : PLift (block (width*173) = mask173) :=
   ⟨by decide +kernel⟩
 noncomputable def mask174 : ℕ := eval% (block (width*174))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof174 : PLift (block (width*174) = mask174) :=
   ⟨by decide +kernel⟩
 noncomputable def mask175 : ℕ := eval% (block (width*175))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof175 : PLift (block (width*175) = mask175) :=
   ⟨by decide +kernel⟩
 noncomputable def mask176 : ℕ := eval% (block (width*176))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof176 : PLift (block (width*176) = mask176) :=
   ⟨by decide +kernel⟩
 noncomputable def mask177 : ℕ := eval% (block (width*177))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof177 : PLift (block (width*177) = mask177) :=
   ⟨by decide +kernel⟩
 noncomputable def mask178 : ℕ := eval% (block (width*178))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof178 : PLift (block (width*178) = mask178) :=
   ⟨by decide +kernel⟩
 noncomputable def mask179 : ℕ := eval% (block (width*179))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof179 : PLift (block (width*179) = mask179) :=
   ⟨by decide +kernel⟩
 noncomputable def mask180 : ℕ := eval% (block (width*180))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof180 : PLift (block (width*180) = mask180) :=
   ⟨by decide +kernel⟩
 noncomputable def mask181 : ℕ := eval% (block (width*181))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof181 : PLift (block (width*181) = mask181) :=
   ⟨by decide +kernel⟩
 noncomputable def mask182 : ℕ := eval% (block (width*182))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof182 : PLift (block (width*182) = mask182) :=
   ⟨by decide +kernel⟩
 noncomputable def mask183 : ℕ := eval% (block (width*183))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof183 : PLift (block (width*183) = mask183) :=
   ⟨by decide +kernel⟩
 noncomputable def mask184 : ℕ := eval% (block (width*184))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof184 : PLift (block (width*184) = mask184) :=
   ⟨by decide +kernel⟩
 noncomputable def mask185 : ℕ := eval% (block (width*185))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof185 : PLift (block (width*185) = mask185) :=
   ⟨by decide +kernel⟩
 noncomputable def mask186 : ℕ := eval% (block (width*186))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof186 : PLift (block (width*186) = mask186) :=
   ⟨by decide +kernel⟩
 noncomputable def mask187 : ℕ := eval% (block (width*187))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof187 : PLift (block (width*187) = mask187) :=
   ⟨by decide +kernel⟩
 noncomputable def mask188 : ℕ := eval% (block (width*188))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof188 : PLift (block (width*188) = mask188) :=
   ⟨by decide +kernel⟩
 noncomputable def mask189 : ℕ := eval% (block (width*189))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof189 : PLift (block (width*189) = mask189) :=
   ⟨by decide +kernel⟩
 noncomputable def mask190 : ℕ := eval% (block (width*190))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof190 : PLift (block (width*190) = mask190) :=
   ⟨by decide +kernel⟩
 noncomputable def mask191 : ℕ := eval% (block (width*191))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof191 : PLift (block (width*191) = mask191) :=
   ⟨by decide +kernel⟩
 noncomputable def mask192 : ℕ := eval% (block (width*192))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof192 : PLift (block (width*192) = mask192) :=
   ⟨by decide +kernel⟩
 noncomputable def mask193 : ℕ := eval% (block (width*193))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof193 : PLift (block (width*193) = mask193) :=
   ⟨by decide +kernel⟩
 noncomputable def mask194 : ℕ := eval% (block (width*194))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof194 : PLift (block (width*194) = mask194) :=
   ⟨by decide +kernel⟩
 noncomputable def mask195 : ℕ := eval% (block (width*195))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof195 : PLift (block (width*195) = mask195) :=
   ⟨by decide +kernel⟩
 noncomputable def mask196 : ℕ := eval% (block (width*196))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof196 : PLift (block (width*196) = mask196) :=
   ⟨by decide +kernel⟩
 noncomputable def mask197 : ℕ := eval% (block (width*197))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof197 : PLift (block (width*197) = mask197) :=
   ⟨by decide +kernel⟩
 noncomputable def mask198 : ℕ := eval% (block (width*198))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof198 : PLift (block (width*198) = mask198) :=
   ⟨by decide +kernel⟩
 noncomputable def mask199 : ℕ := eval% (block (width*199))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof199 : PLift (block (width*199) = mask199) :=
   ⟨by decide +kernel⟩
 noncomputable def mask200 : ℕ := eval% (block (width*200))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof200 : PLift (block (width*200) = mask200) :=
   ⟨by decide +kernel⟩
 noncomputable def mask201 : ℕ := eval% (block (width*201))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof201 : PLift (block (width*201) = mask201) :=
   ⟨by decide +kernel⟩
 noncomputable def mask202 : ℕ := eval% (block (width*202))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof202 : PLift (block (width*202) = mask202) :=
   ⟨by decide +kernel⟩
 noncomputable def mask203 : ℕ := eval% (block (width*203))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof203 : PLift (block (width*203) = mask203) :=
   ⟨by decide +kernel⟩
 noncomputable def mask204 : ℕ := eval% (block (width*204))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof204 : PLift (block (width*204) = mask204) :=
   ⟨by decide +kernel⟩
 noncomputable def mask205 : ℕ := eval% (block (width*205))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof205 : PLift (block (width*205) = mask205) :=
   ⟨by decide +kernel⟩
 noncomputable def mask206 : ℕ := eval% (block (width*206))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof206 : PLift (block (width*206) = mask206) :=
   ⟨by decide +kernel⟩
 noncomputable def mask207 : ℕ := eval% (block (width*207))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof207 : PLift (block (width*207) = mask207) :=
   ⟨by decide +kernel⟩
 noncomputable def mask208 : ℕ := eval% (block (width*208))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof208 : PLift (block (width*208) = mask208) :=
   ⟨by decide +kernel⟩
 noncomputable def mask209 : ℕ := eval% (block (width*209))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof209 : PLift (block (width*209) = mask209) :=
   ⟨by decide +kernel⟩
 noncomputable def mask210 : ℕ := eval% (block (width*210))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof210 : PLift (block (width*210) = mask210) :=
   ⟨by decide +kernel⟩
 noncomputable def mask211 : ℕ := eval% (block (width*211))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof211 : PLift (block (width*211) = mask211) :=
   ⟨by decide +kernel⟩
 noncomputable def mask212 : ℕ := eval% (block (width*212))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof212 : PLift (block (width*212) = mask212) :=
   ⟨by decide +kernel⟩
 noncomputable def mask213 : ℕ := eval% (block (width*213))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof213 : PLift (block (width*213) = mask213) :=
   ⟨by decide +kernel⟩
 noncomputable def mask214 : ℕ := eval% (block (width*214))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof214 : PLift (block (width*214) = mask214) :=
   ⟨by decide +kernel⟩
 noncomputable def mask215 : ℕ := eval% (block (width*215))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof215 : PLift (block (width*215) = mask215) :=
   ⟨by decide +kernel⟩
 noncomputable def mask216 : ℕ := eval% (block (width*216))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof216 : PLift (block (width*216) = mask216) :=
   ⟨by decide +kernel⟩
 noncomputable def mask217 : ℕ := eval% (block (width*217))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof217 : PLift (block (width*217) = mask217) :=
   ⟨by decide +kernel⟩
 noncomputable def mask218 : ℕ := eval% (block (width*218))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof218 : PLift (block (width*218) = mask218) :=
   ⟨by decide +kernel⟩
 noncomputable def mask219 : ℕ := eval% (block (width*219))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof219 : PLift (block (width*219) = mask219) :=
   ⟨by decide +kernel⟩
 noncomputable def mask220 : ℕ := eval% (block (width*220))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof220 : PLift (block (width*220) = mask220) :=
   ⟨by decide +kernel⟩
 noncomputable def mask221 : ℕ := eval% (block (width*221))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof221 : PLift (block (width*221) = mask221) :=
   ⟨by decide +kernel⟩
 noncomputable def mask222 : ℕ := eval% (block (width*222))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof222 : PLift (block (width*222) = mask222) :=
   ⟨by decide +kernel⟩
 noncomputable def mask223 : ℕ := eval% (block (width*223))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof223 : PLift (block (width*223) = mask223) :=
   ⟨by decide +kernel⟩
 noncomputable def mask224 : ℕ := eval% (block (width*224))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof224 : PLift (block (width*224) = mask224) :=
   ⟨by decide +kernel⟩
 noncomputable def mask225 : ℕ := eval% (block (width*225))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof225 : PLift (block (width*225) = mask225) :=
   ⟨by decide +kernel⟩
 noncomputable def mask226 : ℕ := eval% (block (width*226))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof226 : PLift (block (width*226) = mask226) :=
   ⟨by decide +kernel⟩
 noncomputable def mask227 : ℕ := eval% (block (width*227))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof227 : PLift (block (width*227) = mask227) :=
   ⟨by decide +kernel⟩
 noncomputable def mask228 : ℕ := eval% (block (width*228))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof228 : PLift (block (width*228) = mask228) :=
   ⟨by decide +kernel⟩
 noncomputable def mask229 : ℕ := eval% (block (width*229))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof229 : PLift (block (width*229) = mask229) :=
   ⟨by decide +kernel⟩
 noncomputable def mask230 : ℕ := eval% (block (width*230))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof230 : PLift (block (width*230) = mask230) :=
   ⟨by decide +kernel⟩
 noncomputable def mask231 : ℕ := eval% (block (width*231))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof231 : PLift (block (width*231) = mask231) :=
   ⟨by decide +kernel⟩
 noncomputable def mask232 : ℕ := eval% (block (width*232))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof232 : PLift (block (width*232) = mask232) :=
   ⟨by decide +kernel⟩
 noncomputable def mask233 : ℕ := eval% (block (width*233))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof233 : PLift (block (width*233) = mask233) :=
   ⟨by decide +kernel⟩
 noncomputable def mask234 : ℕ := eval% (block (width*234))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof234 : PLift (block (width*234) = mask234) :=
   ⟨by decide +kernel⟩
 noncomputable def mask235 : ℕ := eval% (block (width*235))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof235 : PLift (block (width*235) = mask235) :=
   ⟨by decide +kernel⟩
 noncomputable def mask236 : ℕ := eval% (block (width*236))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof236 : PLift (block (width*236) = mask236) :=
   ⟨by decide +kernel⟩
 noncomputable def mask237 : ℕ := eval% (block (width*237))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof237 : PLift (block (width*237) = mask237) :=
   ⟨by decide +kernel⟩
 noncomputable def mask238 : ℕ := eval% (block (width*238))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof238 : PLift (block (width*238) = mask238) :=
   ⟨by decide +kernel⟩
 noncomputable def mask239 : ℕ := eval% (block (width*239))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof239 : PLift (block (width*239) = mask239) :=
   ⟨by decide +kernel⟩
 noncomputable def mask240 : ℕ := eval% (block (width*240))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof240 : PLift (block (width*240) = mask240) :=
   ⟨by decide +kernel⟩
 noncomputable def mask241 : ℕ := eval% (block (width*241))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof241 : PLift (block (width*241) = mask241) :=
   ⟨by decide +kernel⟩
 noncomputable def mask242 : ℕ := eval% (block (width*242))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof242 : PLift (block (width*242) = mask242) :=
   ⟨by decide +kernel⟩
 noncomputable def mask243 : ℕ := eval% (block (width*243))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof243 : PLift (block (width*243) = mask243) :=
   ⟨by decide +kernel⟩
 noncomputable def mask244 : ℕ := eval% (block (width*244))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof244 : PLift (block (width*244) = mask244) :=
   ⟨by decide +kernel⟩
 noncomputable def mask245 : ℕ := eval% (block (width*245))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof245 : PLift (block (width*245) = mask245) :=
   ⟨by decide +kernel⟩
 noncomputable def mask246 : ℕ := eval% (block (width*246))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof246 : PLift (block (width*246) = mask246) :=
   ⟨by decide +kernel⟩
 noncomputable def mask247 : ℕ := eval% (block (width*247))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof247 : PLift (block (width*247) = mask247) :=
   ⟨by decide +kernel⟩
 noncomputable def mask248 : ℕ := eval% (block (width*248))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof248 : PLift (block (width*248) = mask248) :=
   ⟨by decide +kernel⟩
 noncomputable def mask249 : ℕ := eval% (block (width*249))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof249 : PLift (block (width*249) = mask249) :=
   ⟨by decide +kernel⟩
 noncomputable def mask250 : ℕ := eval% (block (width*250))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof250 : PLift (block (width*250) = mask250) :=
   ⟨by decide +kernel⟩
 noncomputable def mask251 : ℕ := eval% (block (width*251))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof251 : PLift (block (width*251) = mask251) :=
   ⟨by decide +kernel⟩
 noncomputable def mask252 : ℕ := eval% (block (width*252))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof252 : PLift (block (width*252) = mask252) :=
   ⟨by decide +kernel⟩
 noncomputable def mask253 : ℕ := eval% (block (width*253))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof253 : PLift (block (width*253) = mask253) :=
   ⟨by decide +kernel⟩
 noncomputable def mask254 : ℕ := eval% (block (width*254))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof254 : PLift (block (width*254) = mask254) :=
   ⟨by decide +kernel⟩
 noncomputable def mask255 : ℕ := eval% (block (width*255))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof255 : PLift (block (width*255) = mask255) :=
   ⟨by decide +kernel⟩
 noncomputable def mask256 : ℕ := eval% (block (width*256))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof256 : PLift (block (width*256) = mask256) :=
   ⟨by decide +kernel⟩
 noncomputable def mask257 : ℕ := eval% (block (width*257))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof257 : PLift (block (width*257) = mask257) :=
   ⟨by decide +kernel⟩
 noncomputable def mask258 : ℕ := eval% (block (width*258))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof258 : PLift (block (width*258) = mask258) :=
   ⟨by decide +kernel⟩
 noncomputable def mask259 : ℕ := eval% (block (width*259))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof259 : PLift (block (width*259) = mask259) :=
   ⟨by decide +kernel⟩
 noncomputable def mask260 : ℕ := eval% (block (width*260))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof260 : PLift (block (width*260) = mask260) :=
   ⟨by decide +kernel⟩
 noncomputable def mask261 : ℕ := eval% (block (width*261))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof261 : PLift (block (width*261) = mask261) :=
   ⟨by decide +kernel⟩
 noncomputable def mask262 : ℕ := eval% (block (width*262))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof262 : PLift (block (width*262) = mask262) :=
   ⟨by decide +kernel⟩
 noncomputable def mask263 : ℕ := eval% (block (width*263))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof263 : PLift (block (width*263) = mask263) :=
   ⟨by decide +kernel⟩
 noncomputable def mask264 : ℕ := eval% (block (width*264))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof264 : PLift (block (width*264) = mask264) :=
   ⟨by decide +kernel⟩
 noncomputable def mask265 : ℕ := eval% (block (width*265))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof265 : PLift (block (width*265) = mask265) :=
   ⟨by decide +kernel⟩
 noncomputable def mask266 : ℕ := eval% (block (width*266))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof266 : PLift (block (width*266) = mask266) :=
   ⟨by decide +kernel⟩
 noncomputable def mask267 : ℕ := eval% (block (width*267))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof267 : PLift (block (width*267) = mask267) :=
   ⟨by decide +kernel⟩
 noncomputable def mask268 : ℕ := eval% (block (width*268))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof268 : PLift (block (width*268) = mask268) :=
   ⟨by decide +kernel⟩
 noncomputable def mask269 : ℕ := eval% (block (width*269))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof269 : PLift (block (width*269) = mask269) :=
   ⟨by decide +kernel⟩
 noncomputable def mask270 : ℕ := eval% (block (width*270))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof270 : PLift (block (width*270) = mask270) :=
   ⟨by decide +kernel⟩
 noncomputable def mask271 : ℕ := eval% (block (width*271))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof271 : PLift (block (width*271) = mask271) :=
   ⟨by decide +kernel⟩
 noncomputable def mask272 : ℕ := eval% (block (width*272))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof272 : PLift (block (width*272) = mask272) :=
   ⟨by decide +kernel⟩
 noncomputable def mask273 : ℕ := eval% (block (width*273))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof273 : PLift (block (width*273) = mask273) :=
   ⟨by decide +kernel⟩
 noncomputable def mask274 : ℕ := eval% (block (width*274))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof274 : PLift (block (width*274) = mask274) :=
   ⟨by decide +kernel⟩
 noncomputable def mask275 : ℕ := eval% (block (width*275))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof275 : PLift (block (width*275) = mask275) :=
   ⟨by decide +kernel⟩
 noncomputable def mask276 : ℕ := eval% (block (width*276))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof276 : PLift (block (width*276) = mask276) :=
   ⟨by decide +kernel⟩
 noncomputable def mask277 : ℕ := eval% (block (width*277))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof277 : PLift (block (width*277) = mask277) :=
   ⟨by decide +kernel⟩
 noncomputable def mask278 : ℕ := eval% (block (width*278))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof278 : PLift (block (width*278) = mask278) :=
   ⟨by decide +kernel⟩
 noncomputable def mask279 : ℕ := eval% (block (width*279))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof279 : PLift (block (width*279) = mask279) :=
   ⟨by decide +kernel⟩
 noncomputable def mask280 : ℕ := eval% (block (width*280))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof280 : PLift (block (width*280) = mask280) :=
   ⟨by decide +kernel⟩
 noncomputable def mask281 : ℕ := eval% (block (width*281))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof281 : PLift (block (width*281) = mask281) :=
   ⟨by decide +kernel⟩
 noncomputable def mask282 : ℕ := eval% (block (width*282))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof282 : PLift (block (width*282) = mask282) :=
   ⟨by decide +kernel⟩
 noncomputable def mask283 : ℕ := eval% (block (width*283))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof283 : PLift (block (width*283) = mask283) :=
   ⟨by decide +kernel⟩
 noncomputable def mask284 : ℕ := eval% (block (width*284))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof284 : PLift (block (width*284) = mask284) :=
   ⟨by decide +kernel⟩
 noncomputable def mask285 : ℕ := eval% (block (width*285))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof285 : PLift (block (width*285) = mask285) :=
   ⟨by decide +kernel⟩
 noncomputable def mask286 : ℕ := eval% (block (width*286))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof286 : PLift (block (width*286) = mask286) :=
   ⟨by decide +kernel⟩
 noncomputable def mask287 : ℕ := eval% (block (width*287))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof287 : PLift (block (width*287) = mask287) :=
   ⟨by decide +kernel⟩
 noncomputable def mask288 : ℕ := eval% (block (width*288))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof288 : PLift (block (width*288) = mask288) :=
   ⟨by decide +kernel⟩
 noncomputable def mask289 : ℕ := eval% (block (width*289))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof289 : PLift (block (width*289) = mask289) :=
   ⟨by decide +kernel⟩
 noncomputable def mask290 : ℕ := eval% (block (width*290))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof290 : PLift (block (width*290) = mask290) :=
   ⟨by decide +kernel⟩
 noncomputable def mask291 : ℕ := eval% (block (width*291))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof291 : PLift (block (width*291) = mask291) :=
   ⟨by decide +kernel⟩
 noncomputable def mask292 : ℕ := eval% (block (width*292))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof292 : PLift (block (width*292) = mask292) :=
   ⟨by decide +kernel⟩
 noncomputable def mask293 : ℕ := eval% (block (width*293))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof293 : PLift (block (width*293) = mask293) :=
   ⟨by decide +kernel⟩
 noncomputable def mask294 : ℕ := eval% (block (width*294))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof294 : PLift (block (width*294) = mask294) :=
   ⟨by decide +kernel⟩
 noncomputable def mask295 : ℕ := eval% (block (width*295))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof295 : PLift (block (width*295) = mask295) :=
   ⟨by decide +kernel⟩
 noncomputable def mask296 : ℕ := eval% (block (width*296))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof296 : PLift (block (width*296) = mask296) :=
   ⟨by decide +kernel⟩
 noncomputable def mask297 : ℕ := eval% (block (width*297))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof297 : PLift (block (width*297) = mask297) :=
   ⟨by decide +kernel⟩
 noncomputable def mask298 : ℕ := eval% (block (width*298))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof298 : PLift (block (width*298) = mask298) :=
   ⟨by decide +kernel⟩
 noncomputable def mask299 : ℕ := eval% (block (width*299))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof299 : PLift (block (width*299) = mask299) :=
   ⟨by decide +kernel⟩
 noncomputable def mask300 : ℕ := eval% (block (width*300))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof300 : PLift (block (width*300) = mask300) :=
   ⟨by decide +kernel⟩
 noncomputable def mask301 : ℕ := eval% (block (width*301))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof301 : PLift (block (width*301) = mask301) :=
   ⟨by decide +kernel⟩
 noncomputable def mask302 : ℕ := eval% (block (width*302))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof302 : PLift (block (width*302) = mask302) :=
   ⟨by decide +kernel⟩
 noncomputable def mask303 : ℕ := eval% (block (width*303))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof303 : PLift (block (width*303) = mask303) :=
   ⟨by decide +kernel⟩
 noncomputable def mask304 : ℕ := eval% (block (width*304))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof304 : PLift (block (width*304) = mask304) :=
   ⟨by decide +kernel⟩
 noncomputable def mask305 : ℕ := eval% (block (width*305))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof305 : PLift (block (width*305) = mask305) :=
   ⟨by decide +kernel⟩
 noncomputable def mask306 : ℕ := eval% (block (width*306))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof306 : PLift (block (width*306) = mask306) :=
   ⟨by decide +kernel⟩
 noncomputable def mask307 : ℕ := eval% (block (width*307))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof307 : PLift (block (width*307) = mask307) :=
   ⟨by decide +kernel⟩
 noncomputable def mask308 : ℕ := eval% (block (width*308))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof308 : PLift (block (width*308) = mask308) :=
   ⟨by decide +kernel⟩
 noncomputable def mask309 : ℕ := eval% (block (width*309))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof309 : PLift (block (width*309) = mask309) :=
   ⟨by decide +kernel⟩
 noncomputable def mask310 : ℕ := eval% (block (width*310))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof310 : PLift (block (width*310) = mask310) :=
   ⟨by decide +kernel⟩
 noncomputable def mask311 : ℕ := eval% (block (width*311))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof311 : PLift (block (width*311) = mask311) :=
   ⟨by decide +kernel⟩
 noncomputable def mask312 : ℕ := eval% (block (width*312))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof312 : PLift (block (width*312) = mask312) :=
   ⟨by decide +kernel⟩
 noncomputable def mask313 : ℕ := eval% (block (width*313))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof313 : PLift (block (width*313) = mask313) :=
   ⟨by decide +kernel⟩
 noncomputable def mask314 : ℕ := eval% (block (width*314))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof314 : PLift (block (width*314) = mask314) :=
   ⟨by decide +kernel⟩
 noncomputable def mask315 : ℕ := eval% (block (width*315))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof315 : PLift (block (width*315) = mask315) :=
   ⟨by decide +kernel⟩
 noncomputable def mask316 : ℕ := eval% (block (width*316))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof316 : PLift (block (width*316) = mask316) :=
   ⟨by decide +kernel⟩
 noncomputable def mask317 : ℕ := eval% (block (width*317))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof317 : PLift (block (width*317) = mask317) :=
   ⟨by decide +kernel⟩
 noncomputable def mask318 : ℕ := eval% (block (width*318))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof318 : PLift (block (width*318) = mask318) :=
   ⟨by decide +kernel⟩
 noncomputable def mask319 : ℕ := eval% (block (width*319))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof319 : PLift (block (width*319) = mask319) :=
   ⟨by decide +kernel⟩
 noncomputable def mask320 : ℕ := eval% (block (width*320))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof320 : PLift (block (width*320) = mask320) :=
   ⟨by decide +kernel⟩
 noncomputable def mask321 : ℕ := eval% (block (width*321))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof321 : PLift (block (width*321) = mask321) :=
   ⟨by decide +kernel⟩
 noncomputable def mask322 : ℕ := eval% (block (width*322))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof322 : PLift (block (width*322) = mask322) :=
   ⟨by decide +kernel⟩
 noncomputable def mask323 : ℕ := eval% (block (width*323))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof323 : PLift (block (width*323) = mask323) :=
   ⟨by decide +kernel⟩
 noncomputable def mask324 : ℕ := eval% (block (width*324))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof324 : PLift (block (width*324) = mask324) :=
   ⟨by decide +kernel⟩
 noncomputable def mask325 : ℕ := eval% (block (width*325))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof325 : PLift (block (width*325) = mask325) :=
   ⟨by decide +kernel⟩
 noncomputable def mask326 : ℕ := eval% (block (width*326))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof326 : PLift (block (width*326) = mask326) :=
   ⟨by decide +kernel⟩
 noncomputable def mask327 : ℕ := eval% (block (width*327))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof327 : PLift (block (width*327) = mask327) :=
   ⟨by decide +kernel⟩
 noncomputable def mask328 : ℕ := eval% (block (width*328))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof328 : PLift (block (width*328) = mask328) :=
   ⟨by decide +kernel⟩
 noncomputable def mask329 : ℕ := eval% (block (width*329))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof329 : PLift (block (width*329) = mask329) :=
   ⟨by decide +kernel⟩
 noncomputable def mask330 : ℕ := eval% (block (width*330))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof330 : PLift (block (width*330) = mask330) :=
   ⟨by decide +kernel⟩
 noncomputable def mask331 : ℕ := eval% (block (width*331))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof331 : PLift (block (width*331) = mask331) :=
   ⟨by decide +kernel⟩
 noncomputable def mask332 : ℕ := eval% (block (width*332))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof332 : PLift (block (width*332) = mask332) :=
   ⟨by decide +kernel⟩
 noncomputable def mask333 : ℕ := eval% (block (width*333))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof333 : PLift (block (width*333) = mask333) :=
   ⟨by decide +kernel⟩
 noncomputable def mask334 : ℕ := eval% (block (width*334))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof334 : PLift (block (width*334) = mask334) :=
   ⟨by decide +kernel⟩
 noncomputable def mask335 : ℕ := eval% (block (width*335))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof335 : PLift (block (width*335) = mask335) :=
   ⟨by decide +kernel⟩
 noncomputable def mask336 : ℕ := eval% (block (width*336))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof336 : PLift (block (width*336) = mask336) :=
   ⟨by decide +kernel⟩
 noncomputable def mask337 : ℕ := eval% (block (width*337))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof337 : PLift (block (width*337) = mask337) :=
   ⟨by decide +kernel⟩
 noncomputable def mask338 : ℕ := eval% (block (width*338))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof338 : PLift (block (width*338) = mask338) :=
   ⟨by decide +kernel⟩
 noncomputable def mask339 : ℕ := eval% (block (width*339))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof339 : PLift (block (width*339) = mask339) :=
   ⟨by decide +kernel⟩
 noncomputable def mask340 : ℕ := eval% (block (width*340))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof340 : PLift (block (width*340) = mask340) :=
   ⟨by decide +kernel⟩
 noncomputable def mask341 : ℕ := eval% (block (width*341))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof341 : PLift (block (width*341) = mask341) :=
   ⟨by decide +kernel⟩
 noncomputable def mask342 : ℕ := eval% (block (width*342))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof342 : PLift (block (width*342) = mask342) :=
   ⟨by decide +kernel⟩
 noncomputable def mask343 : ℕ := eval% (block (width*343))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof343 : PLift (block (width*343) = mask343) :=
   ⟨by decide +kernel⟩
 noncomputable def mask344 : ℕ := eval% (block (width*344))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof344 : PLift (block (width*344) = mask344) :=
   ⟨by decide +kernel⟩
 noncomputable def mask345 : ℕ := eval% (block (width*345))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof345 : PLift (block (width*345) = mask345) :=
   ⟨by decide +kernel⟩
 noncomputable def mask346 : ℕ := eval% (block (width*346))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof346 : PLift (block (width*346) = mask346) :=
   ⟨by decide +kernel⟩
 noncomputable def mask347 : ℕ := eval% (block (width*347))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof347 : PLift (block (width*347) = mask347) :=
   ⟨by decide +kernel⟩
 noncomputable def mask348 : ℕ := eval% (block (width*348))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof348 : PLift (block (width*348) = mask348) :=
   ⟨by decide +kernel⟩
 noncomputable def mask349 : ℕ := eval% (block (width*349))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof349 : PLift (block (width*349) = mask349) :=
   ⟨by decide +kernel⟩
 noncomputable def mask350 : ℕ := eval% (block (width*350))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof350 : PLift (block (width*350) = mask350) :=
   ⟨by decide +kernel⟩
 noncomputable def mask351 : ℕ := eval% (block (width*351))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof351 : PLift (block (width*351) = mask351) :=
   ⟨by decide +kernel⟩
 noncomputable def mask352 : ℕ := eval% (block (width*352))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof352 : PLift (block (width*352) = mask352) :=
   ⟨by decide +kernel⟩
 noncomputable def mask353 : ℕ := eval% (block (width*353))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof353 : PLift (block (width*353) = mask353) :=
   ⟨by decide +kernel⟩
 noncomputable def mask354 : ℕ := eval% (block (width*354))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof354 : PLift (block (width*354) = mask354) :=
   ⟨by decide +kernel⟩
 noncomputable def mask355 : ℕ := eval% (block (width*355))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof355 : PLift (block (width*355) = mask355) :=
   ⟨by decide +kernel⟩
 noncomputable def mask356 : ℕ := eval% (block (width*356))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof356 : PLift (block (width*356) = mask356) :=
   ⟨by decide +kernel⟩
 noncomputable def mask357 : ℕ := eval% (block (width*357))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof357 : PLift (block (width*357) = mask357) :=
   ⟨by decide +kernel⟩
 noncomputable def mask358 : ℕ := eval% (block (width*358))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof358 : PLift (block (width*358) = mask358) :=
   ⟨by decide +kernel⟩
 noncomputable def mask359 : ℕ := eval% (block (width*359))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def maskProof359 : PLift (block (width*359) = mask359) :=
   ⟨by decide +kernel⟩
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap342 : PLift (bitCount (Nat.land mask342 mask0) = 43142) :=
   ⟨by decide +kernel⟩
 
 theorem part65_342 : piece 342 342 = 43142 :=
-  piece_both (by decide) (by decide) maskProof342.down maskProof0.down overlap342.down
+  piece_both maskProof342.down maskProof0.down overlap342.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap343 : PLift (bitCount (Nat.land mask343 mask1) = 38873) :=
   ⟨by decide +kernel⟩
 
 theorem part65_343 : piece 342 343 = 38873 :=
-  piece_both (by decide) (by decide) maskProof343.down maskProof1.down overlap343.down
+  piece_both maskProof343.down maskProof1.down overlap343.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap344 : PLift (bitCount (Nat.land mask344 mask2) = 37461) :=
   ⟨by decide +kernel⟩
 
 theorem part65_344 : piece 342 344 = 37461 :=
-  piece_both (by decide) (by decide) maskProof344.down maskProof2.down overlap344.down
+  piece_both maskProof344.down maskProof2.down overlap344.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap345 : PLift (bitCount (Nat.land mask345 mask3) = 36479) :=
   ⟨by decide +kernel⟩
 
 theorem part65_345 : piece 342 345 = 36479 :=
-  piece_both (by decide) (by decide) maskProof345.down maskProof3.down overlap345.down
+  piece_both maskProof345.down maskProof3.down overlap345.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap346 : PLift (bitCount (Nat.land mask346 mask4) = 36206) :=
   ⟨by decide +kernel⟩
 
 theorem part65_346 : piece 342 346 = 36206 :=
-  piece_both (by decide) (by decide) maskProof346.down maskProof4.down overlap346.down
+  piece_both maskProof346.down maskProof4.down overlap346.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap347 : PLift (bitCount (Nat.land mask347 mask5) = 35518) :=
   ⟨by decide +kernel⟩
 
 theorem part65_347 : piece 342 347 = 35518 :=
-  piece_both (by decide) (by decide) maskProof347.down maskProof5.down overlap347.down
+  piece_both maskProof347.down maskProof5.down overlap347.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap348 : PLift (bitCount (Nat.land mask348 mask6) = 35537) :=
   ⟨by decide +kernel⟩
 
 theorem part65_348 : piece 342 348 = 35537 :=
-  piece_both (by decide) (by decide) maskProof348.down maskProof6.down overlap348.down
+  piece_both maskProof348.down maskProof6.down overlap348.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap349 : PLift (bitCount (Nat.land mask349 mask7) = 35036) :=
   ⟨by decide +kernel⟩
 
 theorem part65_349 : piece 342 349 = 35036 :=
-  piece_both (by decide) (by decide) maskProof349.down maskProof7.down overlap349.down
+  piece_both maskProof349.down maskProof7.down overlap349.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap350 : PLift (bitCount (Nat.land mask350 mask8) = 34737) :=
   ⟨by decide +kernel⟩
 
 theorem part65_350 : piece 342 350 = 34737 :=
-  piece_both (by decide) (by decide) maskProof350.down maskProof8.down overlap350.down
+  piece_both maskProof350.down maskProof8.down overlap350.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap351 : PLift (bitCount (Nat.land mask351 mask9) = 34494) :=
   ⟨by decide +kernel⟩
 
 theorem part65_351 : piece 342 351 = 34494 :=
-  piece_both (by decide) (by decide) maskProof351.down maskProof9.down overlap351.down
+  piece_both maskProof351.down maskProof9.down overlap351.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap352 : PLift (bitCount (Nat.land mask352 mask10) = 34254) :=
   ⟨by decide +kernel⟩
 
 theorem part65_352 : piece 342 352 = 34254 :=
-  piece_both (by decide) (by decide) maskProof352.down maskProof10.down overlap352.down
+  piece_both maskProof352.down maskProof10.down overlap352.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap353 : PLift (bitCount (Nat.land mask353 mask11) = 33988) :=
   ⟨by decide +kernel⟩
 
 theorem part65_353 : piece 342 353 = 33988 :=
-  piece_both (by decide) (by decide) maskProof353.down maskProof11.down overlap353.down
+  piece_both maskProof353.down maskProof11.down overlap353.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap354 : PLift (bitCount (Nat.land mask354 mask12) = 34107) :=
   ⟨by decide +kernel⟩
 
 theorem part65_354 : piece 342 354 = 34107 :=
-  piece_both (by decide) (by decide) maskProof354.down maskProof12.down overlap354.down
+  piece_both maskProof354.down maskProof12.down overlap354.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap355 : PLift (bitCount (Nat.land mask355 mask13) = 33847) :=
   ⟨by decide +kernel⟩
 
 theorem part65_355 : piece 342 355 = 33847 :=
-  piece_both (by decide) (by decide) maskProof355.down maskProof13.down overlap355.down
+  piece_both maskProof355.down maskProof13.down overlap355.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap356 : PLift (bitCount (Nat.land mask356 mask14) = 33810) :=
   ⟨by decide +kernel⟩
 
 theorem part65_356 : piece 342 356 = 33810 :=
-  piece_both (by decide) (by decide) maskProof356.down maskProof14.down overlap356.down
+  piece_both maskProof356.down maskProof14.down overlap356.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap357 : PLift (bitCount (Nat.land mask357 mask15) = 33576) :=
   ⟨by decide +kernel⟩
 
 theorem part65_357 : piece 342 357 = 33576 :=
-  piece_both (by decide) (by decide) maskProof357.down maskProof15.down overlap357.down
+  piece_both maskProof357.down maskProof15.down overlap357.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap358 : PLift (bitCount (Nat.land mask358 mask16) = 33335) :=
   ⟨by decide +kernel⟩
 
 theorem part65_358 : piece 342 358 = 33335 :=
-  piece_both (by decide) (by decide) maskProof358.down maskProof16.down overlap358.down
+  piece_both maskProof358.down maskProof16.down overlap358.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def overlap359 : PLift (bitCount (Nat.land mask359 mask17) = 33126) :=
   ⟨by decide +kernel⟩
 
 theorem part65_359 : piece 342 359 = 33126 :=
-  piece_both (by decide) (by decide) maskProof359.down maskProof17.down overlap359.down
+  piece_both maskProof359.down maskProof17.down overlap359.down
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof360 : PLift (checked 360 mask18 mask0 = 556970057208) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_360 : piece 342 360 = 33198 :=
   piece_left (by decide) (by decide) maskProof18.down (checked_decode (c := 33198) (d := 40440) (by decide) countProof360.down).1
@@ -4510,11 +3679,8 @@ theorem part65_360 : piece 342 360 = 33198 :=
 theorem part66_360 : piece 360 360 = 40440 :=
   piece_left (by decide) (by decide) maskProof0.down (checked_decode (c := 33198) (d := 40440) (by decide) countProof360.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof361 : PLift (checked 361 mask19 mask1 = 554755461068) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_361 : piece 342 361 = 33066 :=
   piece_left (by decide) (by decide) maskProof19.down (checked_decode (c := 33066) (d := 36812) (by decide) countProof361.down).1
@@ -4522,11 +3688,8 @@ theorem part65_361 : piece 342 361 = 33066 :=
 theorem part66_361 : piece 360 361 = 36812 :=
   piece_left (by decide) (by decide) maskProof1.down (checked_decode (c := 33066) (d := 36812) (by decide) countProof361.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof362 : PLift (checked 362 mask20 mask2 = 548145236498) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_362 : piece 342 362 = 32672 :=
   piece_left (by decide) (by decide) maskProof20.down (checked_decode (c := 32672) (d := 35346) (by decide) countProof362.down).1
@@ -4534,11 +3697,8 @@ theorem part65_362 : piece 342 362 = 32672 :=
 theorem part66_362 : piece 360 362 = 35346 :=
   piece_left (by decide) (by decide) maskProof2.down (checked_decode (c := 32672) (d := 35346) (by decide) countProof362.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof363 : PLift (checked 363 mask21 mask3 = 550645041207) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_363 : piece 342 363 = 32821 :=
   piece_left (by decide) (by decide) maskProof21.down (checked_decode (c := 32821) (d := 34871) (by decide) countProof363.down).1
@@ -4546,11 +3706,8 @@ theorem part65_363 : piece 342 363 = 32821 :=
 theorem part66_363 : piece 360 363 = 34871 :=
   piece_left (by decide) (by decide) maskProof3.down (checked_decode (c := 32821) (d := 34871) (by decide) countProof363.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof364 : PLift (checked 364 mask22 mask4 = 545829979315) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_364 : piece 342 364 = 32534 :=
   piece_left (by decide) (by decide) maskProof22.down (checked_decode (c := 32534) (d := 33971) (by decide) countProof364.down).1
@@ -4558,11 +3715,8 @@ theorem part65_364 : piece 342 364 = 32534 :=
 theorem part66_364 : piece 360 364 = 33971 :=
   piece_left (by decide) (by decide) maskProof4.down (checked_decode (c := 32534) (d := 33971) (by decide) countProof364.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof365 : PLift (checked 365 mask23 mask5 = 543732826951) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_365 : piece 342 365 = 32409 :=
   piece_left (by decide) (by decide) maskProof23.down (checked_decode (c := 32409) (d := 33607) (by decide) countProof365.down).1
@@ -4570,11 +3724,8 @@ theorem part65_365 : piece 342 365 = 32409 :=
 theorem part66_365 : piece 360 365 = 33607 :=
   piece_left (by decide) (by decide) maskProof5.down (checked_decode (c := 32409) (d := 33607) (by decide) countProof365.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof366 : PLift (checked 366 mask24 mask6 = 549688738426) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_366 : piece 342 366 = 32764 :=
   piece_left (by decide) (by decide) maskProof24.down (checked_decode (c := 32764) (d := 33402) (by decide) countProof366.down).1
@@ -4582,11 +3733,8 @@ theorem part65_366 : piece 342 366 = 32764 :=
 theorem part66_366 : piece 360 366 = 33402 :=
   piece_left (by decide) (by decide) maskProof6.down (checked_decode (c := 32764) (d := 33402) (by decide) countProof366.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof367 : PLift (checked 367 mask25 mask7 = 545024672104) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_367 : piece 342 367 = 32486 :=
   piece_left (by decide) (by decide) maskProof25.down (checked_decode (c := 32486) (d := 33128) (by decide) countProof367.down).1
@@ -4594,11 +3742,8 @@ theorem part65_367 : piece 342 367 = 32486 :=
 theorem part66_367 : piece 360 367 = 33128 :=
   piece_left (by decide) (by decide) maskProof7.down (checked_decode (c := 32486) (d := 33128) (by decide) countProof367.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof368 : PLift (checked 368 mask26 mask8 = 544991117166) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_368 : piece 342 368 = 32484 :=
   piece_left (by decide) (by decide) maskProof26.down (checked_decode (c := 32484) (d := 32622) (by decide) countProof368.down).1
@@ -4606,11 +3751,8 @@ theorem part65_368 : piece 342 368 = 32484 :=
 theorem part66_368 : piece 360 368 = 32622 :=
   piece_left (by decide) (by decide) maskProof8.down (checked_decode (c := 32484) (d := 32622) (by decide) countProof368.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof369 : PLift (checked 369 mask27 mask9 = 548950540099) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_369 : piece 342 369 = 32720 :=
   piece_left (by decide) (by decide) maskProof27.down (checked_decode (c := 32720) (d := 32579) (by decide) countProof369.down).1
@@ -4618,11 +3760,8 @@ theorem part65_369 : piece 342 369 = 32720 :=
 theorem part66_369 : piece 360 369 = 32579 :=
   piece_left (by decide) (by decide) maskProof9.down (checked_decode (c := 32720) (d := 32579) (by decide) countProof369.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof370 : PLift (checked 370 mask28 mask10 = 542306762329) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_370 : piece 342 370 = 32324 :=
   piece_left (by decide) (by decide) maskProof28.down (checked_decode (c := 32324) (d := 32345) (by decide) countProof370.down).1
@@ -4630,11 +3769,8 @@ theorem part65_370 : piece 342 370 = 32324 :=
 theorem part66_370 : piece 360 370 = 32345 :=
   piece_left (by decide) (by decide) maskProof10.down (checked_decode (c := 32324) (d := 32345) (by decide) countProof370.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof371 : PLift (checked 371 mask29 mask11 = 541920886177) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_371 : piece 342 371 = 32301 :=
   piece_left (by decide) (by decide) maskProof29.down (checked_decode (c := 32301) (d := 32161) (by decide) countProof371.down).1
@@ -4642,11 +3778,8 @@ theorem part65_371 : piece 342 371 = 32301 :=
 theorem part66_371 : piece 360 371 = 32161 :=
   piece_left (by decide) (by decide) maskProof11.down (checked_decode (c := 32301) (d := 32161) (by decide) countProof371.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof372 : PLift (checked 372 mask30 mask12 = 540310273494) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_372 : piece 342 372 = 32205 :=
   piece_left (by decide) (by decide) maskProof30.down (checked_decode (c := 32205) (d := 32214) (by decide) countProof372.down).1
@@ -4654,11 +3787,8 @@ theorem part65_372 : piece 342 372 = 32205 :=
 theorem part66_372 : piece 360 372 = 32214 :=
   piece_left (by decide) (by decide) maskProof12.down (checked_decode (c := 32205) (d := 32214) (by decide) countProof372.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof373 : PLift (checked 373 mask31 mask13 = 538884209825) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_373 : piece 342 373 = 32120 :=
   piece_left (by decide) (by decide) maskProof31.down (checked_decode (c := 32120) (d := 31905) (by decide) countProof373.down).1
@@ -4666,11 +3796,8 @@ theorem part65_373 : piece 342 373 = 32120 :=
 theorem part66_373 : piece 360 373 = 31905 :=
   piece_left (by decide) (by decide) maskProof13.down (checked_decode (c := 32120) (d := 31905) (by decide) countProof373.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof374 : PLift (checked 374 mask32 mask14 = 536787057539) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_374 : piece 342 374 = 31995 :=
   piece_left (by decide) (by decide) maskProof32.down (checked_decode (c := 31995) (d := 31619) (by decide) countProof374.down).1
@@ -4678,11 +3805,8 @@ theorem part65_374 : piece 342 374 = 31995 :=
 theorem part66_374 : piece 360 374 = 31619 :=
   piece_left (by decide) (by decide) maskProof14.down (checked_decode (c := 31995) (d := 31619) (by decide) countProof374.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof375 : PLift (checked 375 mask33 mask15 = 538716437326) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_375 : piece 342 375 = 32110 :=
   piece_left (by decide) (by decide) maskProof33.down (checked_decode (c := 32110) (d := 31566) (by decide) countProof375.down).1
@@ -4690,11 +3814,8 @@ theorem part65_375 : piece 342 375 = 32110 :=
 theorem part66_375 : piece 360 375 = 31566 :=
   piece_left (by decide) (by decide) maskProof15.down (checked_decode (c := 32110) (d := 31566) (by decide) countProof375.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof376 : PLift (checked 376 mask34 mask16 = 537860799373) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_376 : piece 342 376 = 32059 :=
   piece_left (by decide) (by decide) maskProof34.down (checked_decode (c := 32059) (d := 31629) (by decide) countProof376.down).1
@@ -4702,11 +3823,8 @@ theorem part65_376 : piece 342 376 = 32059 :=
 theorem part66_376 : piece 360 376 = 31629 :=
   piece_left (by decide) (by decide) maskProof16.down (checked_decode (c := 32059) (d := 31629) (by decide) countProof376.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof377 : PLift (checked 377 mask35 mask17 = 535579097723) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_377 : piece 342 377 = 31923 :=
   piece_left (by decide) (by decide) maskProof35.down (checked_decode (c := 31923) (d := 31355) (by decide) countProof377.down).1
@@ -4714,11 +3832,8 @@ theorem part65_377 : piece 342 377 = 31923 :=
 theorem part66_377 : piece 360 377 = 31355 :=
   piece_left (by decide) (by decide) maskProof17.down (checked_decode (c := 31923) (d := 31355) (by decide) countProof377.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof378 : PLift (checked 378 mask36 mask18 = 531854555693) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_378 : piece 342 378 = 31701 :=
   piece_left (by decide) (by decide) maskProof36.down (checked_decode (c := 31701) (d := 31277) (by decide) countProof378.down).1
@@ -4726,11 +3841,8 @@ theorem part65_378 : piece 342 378 = 31701 :=
 theorem part66_378 : piece 360 378 = 31277 :=
   piece_left (by decide) (by decide) maskProof18.down (checked_decode (c := 31701) (d := 31277) (by decide) countProof378.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof379 : PLift (checked 379 mask37 mask19 = 534673128053) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_379 : piece 342 379 = 31869 :=
   piece_left (by decide) (by decide) maskProof37.down (checked_decode (c := 31869) (d := 31349) (by decide) countProof379.down).1
@@ -4738,11 +3850,8 @@ theorem part65_379 : piece 342 379 = 31869 :=
 theorem part66_379 : piece 360 379 = 31349 :=
   piece_left (by decide) (by decide) maskProof19.down (checked_decode (c := 31869) (d := 31349) (by decide) countProof379.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof380 : PLift (checked 380 mask38 mask20 = 531938441551) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_380 : piece 342 380 = 31706 :=
   piece_left (by decide) (by decide) maskProof38.down (checked_decode (c := 31706) (d := 31055) (by decide) countProof380.down).1
@@ -4750,11 +3859,8 @@ theorem part65_380 : piece 342 380 = 31706 :=
 theorem part66_380 : piece 360 380 = 31055 :=
   piece_left (by decide) (by decide) maskProof20.down (checked_decode (c := 31706) (d := 31055) (by decide) countProof380.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof381 : PLift (checked 381 mask39 mask21 = 534589241401) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_381 : piece 342 381 = 31864 :=
   piece_left (by decide) (by decide) maskProof39.down (checked_decode (c := 31864) (d := 30777) (by decide) countProof381.down).1
@@ -4762,11 +3868,8 @@ theorem part65_381 : piece 342 381 = 31864 :=
 theorem part66_381 : piece 360 381 = 30777 :=
   piece_left (by decide) (by decide) maskProof21.down (checked_decode (c := 31864) (d := 30777) (by decide) countProof381.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof382 : PLift (checked 382 mask40 mask22 = 529790957750) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_382 : piece 342 382 = 31578 :=
   piece_left (by decide) (by decide) maskProof40.down (checked_decode (c := 31578) (d := 30902) (by decide) countProof382.down).1
@@ -4774,11 +3877,8 @@ theorem part65_382 : piece 342 382 = 31578 :=
 theorem part66_382 : piece 360 382 = 30902 :=
   piece_left (by decide) (by decide) maskProof22.down (checked_decode (c := 31578) (d := 30902) (by decide) countProof382.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof383 : PLift (checked 383 mask41 mask23 = 528348116979) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_383 : piece 342 383 = 31492 :=
   piece_left (by decide) (by decide) maskProof41.down (checked_decode (c := 31492) (d := 30707) (by decide) countProof383.down).1
@@ -4786,11 +3886,8 @@ theorem part65_383 : piece 342 383 = 31492 :=
 theorem part66_383 : piece 360 383 = 30707 :=
   piece_left (by decide) (by decide) maskProof23.down (checked_decode (c := 31492) (d := 30707) (by decide) countProof383.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof384 : PLift (checked 384 mask42 mask24 = 529858066578) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_384 : piece 342 384 = 31582 :=
   piece_left (by decide) (by decide) maskProof42.down (checked_decode (c := 31582) (d := 30866) (by decide) countProof384.down).1
@@ -4798,11 +3895,8 @@ theorem part65_384 : piece 342 384 = 31582 :=
 theorem part66_384 : piece 360 384 = 30866 :=
   piece_left (by decide) (by decide) maskProof24.down (checked_decode (c := 31582) (d := 30866) (by decide) countProof384.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof385 : PLift (checked 385 mask43 mask25 = 527140157239) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_385 : piece 342 385 = 31420 :=
   piece_left (by decide) (by decide) maskProof43.down (checked_decode (c := 31420) (d := 30519) (by decide) countProof385.down).1
@@ -4810,11 +3904,8 @@ theorem part65_385 : piece 342 385 = 31420 :=
 theorem part66_385 : piece 360 385 = 30519 :=
   piece_left (by decide) (by decide) maskProof25.down (checked_decode (c := 31420) (d := 30519) (by decide) countProof385.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof386 : PLift (checked 386 mask44 mask26 = 531686782826) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_386 : piece 342 386 = 31691 :=
   piece_left (by decide) (by decide) maskProof44.down (checked_decode (c := 31691) (d := 30570) (by decide) countProof386.down).1
@@ -4822,11 +3913,8 @@ theorem part65_386 : piece 342 386 = 31691 :=
 theorem part66_386 : piece 360 386 = 30570 :=
   piece_left (by decide) (by decide) maskProof26.down (checked_decode (c := 31691) (d := 30570) (by decide) countProof386.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof387 : PLift (checked 387 mask45 mask27 = 528331339792) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_387 : piece 342 387 = 31491 :=
   piece_left (by decide) (by decide) maskProof45.down (checked_decode (c := 31491) (d := 30736) (by decide) countProof387.down).1
@@ -4834,11 +3922,8 @@ theorem part65_387 : piece 342 387 = 31491 :=
 theorem part66_387 : piece 360 387 = 30736 :=
   piece_left (by decide) (by decide) maskProof27.down (checked_decode (c := 31491) (d := 30736) (by decide) countProof387.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof388 : PLift (checked 388 mask46 mask28 = 529757402806) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_388 : piece 342 388 = 31576 :=
   piece_left (by decide) (by decide) maskProof46.down (checked_decode (c := 31576) (d := 30390) (by decide) countProof388.down).1
@@ -4846,11 +3931,8 @@ theorem part65_388 : piece 342 388 = 31576 :=
 theorem part66_388 : piece 360 388 = 30390 :=
   piece_left (by decide) (by decide) maskProof28.down (checked_decode (c := 31576) (d := 30390) (by decide) countProof388.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof389 : PLift (checked 389 mask47 mask29 = 526720726549) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_389 : piece 342 389 = 31395 :=
   piece_left (by decide) (by decide) maskProof47.down (checked_decode (c := 31395) (d := 30229) (by decide) countProof389.down).1
@@ -4858,11 +3940,8 @@ theorem part65_389 : piece 342 389 = 31395 :=
 theorem part66_389 : piece 360 389 = 30229 :=
   piece_left (by decide) (by decide) maskProof29.down (checked_decode (c := 31395) (d := 30229) (by decide) countProof389.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof390 : PLift (checked 390 mask48 mask30 = 526334850636) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_390 : piece 342 390 = 31372 :=
   piece_left (by decide) (by decide) maskProof48.down (checked_decode (c := 31372) (d := 30284) (by decide) countProof390.down).1
@@ -4870,11 +3949,8 @@ theorem part65_390 : piece 342 390 = 31372 :=
 theorem part66_390 : piece 360 390 = 30284 :=
   piece_left (by decide) (by decide) maskProof30.down (checked_decode (c := 31372) (d := 30284) (by decide) countProof390.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof391 : PLift (checked 391 mask49 mask31 = 521435903445) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_391 : piece 342 391 = 31080 :=
   piece_left (by decide) (by decide) maskProof49.down (checked_decode (c := 31080) (d := 30165) (by decide) countProof391.down).1
@@ -4882,11 +3958,8 @@ theorem part65_391 : piece 342 391 = 31080 :=
 theorem part66_391 : piece 360 391 = 30165 :=
   piece_left (by decide) (by decide) maskProof31.down (checked_decode (c := 31080) (d := 30165) (by decide) countProof391.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof392 : PLift (checked 392 mask50 mask32 = 526838167114) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_392 : piece 342 392 = 31402 :=
   piece_left (by decide) (by decide) maskProof50.down (checked_decode (c := 31402) (d := 30282) (by decide) countProof392.down).1
@@ -4894,11 +3967,8 @@ theorem part65_392 : piece 342 392 = 31402 :=
 theorem part66_392 : piece 360 392 = 30282 :=
   piece_left (by decide) (by decide) maskProof32.down (checked_decode (c := 31402) (d := 30282) (by decide) countProof392.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof393 : PLift (checked 393 mask51 mask33 = 523986040180) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_393 : piece 342 393 = 31232 :=
   piece_left (by decide) (by decide) maskProof51.down (checked_decode (c := 31232) (d := 30068) (by decide) countProof393.down).1
@@ -4906,11 +3976,8 @@ theorem part65_393 : piece 342 393 = 31232 :=
 theorem part66_393 : piece 360 393 = 30068 :=
   piece_left (by decide) (by decide) maskProof33.down (checked_decode (c := 31232) (d := 30068) (by decide) countProof393.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof394 : PLift (checked 394 mask52 mask34 = 522274764065) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_394 : piece 342 394 = 31130 :=
   piece_left (by decide) (by decide) maskProof52.down (checked_decode (c := 31130) (d := 29985) (by decide) countProof394.down).1
@@ -4918,11 +3985,8 @@ theorem part65_394 : piece 342 394 = 31130 :=
 theorem part66_394 : piece 360 394 = 29985 :=
   piece_left (by decide) (by decide) maskProof34.down (checked_decode (c := 31130) (d := 29985) (by decide) countProof394.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof395 : PLift (checked 395 mask53 mask35 = 522056660325) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_395 : piece 342 395 = 31117 :=
   piece_left (by decide) (by decide) maskProof53.down (checked_decode (c := 31117) (d := 30053) (by decide) countProof395.down).1
@@ -4930,11 +3994,8 @@ theorem part65_395 : piece 342 395 = 31117 :=
 theorem part66_395 : piece 360 395 = 30053 :=
   piece_left (by decide) (by decide) maskProof35.down (checked_decode (c := 31117) (d := 30053) (by decide) countProof395.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof396 : PLift (checked 396 mask54 mask36 = 521687561573) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_396 : piece 342 396 = 31095 :=
   piece_left (by decide) (by decide) maskProof54.down (checked_decode (c := 31095) (d := 30053) (by decide) countProof396.down).1
@@ -4942,11 +4003,8 @@ theorem part65_396 : piece 342 396 = 31095 :=
 theorem part66_396 : piece 360 396 = 30053 :=
   piece_left (by decide) (by decide) maskProof36.down (checked_decode (c := 31095) (d := 30053) (by decide) countProof396.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof397 : PLift (checked 397 mask55 mask37 = 520529933719) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_397 : piece 342 397 = 31026 :=
   piece_left (by decide) (by decide) maskProof55.down (checked_decode (c := 31026) (d := 30103) (by decide) countProof397.down).1
@@ -4954,11 +4012,8 @@ theorem part65_397 : piece 342 397 = 31026 :=
 theorem part66_397 : piece 360 397 = 30103 :=
   piece_left (by decide) (by decide) maskProof37.down (checked_decode (c := 31026) (d := 30103) (by decide) countProof397.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof398 : PLift (checked 398 mask56 mask38 = 523482723405) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_398 : piece 342 398 = 31202 :=
   piece_left (by decide) (by decide) maskProof56.down (checked_decode (c := 31202) (d := 29773) (by decide) countProof398.down).1
@@ -4966,11 +4021,8 @@ theorem part65_398 : piece 342 398 = 31202 :=
 theorem part66_398 : piece 360 398 = 29773 :=
   piece_left (by decide) (by decide) maskProof38.down (checked_decode (c := 31202) (d := 29773) (by decide) countProof398.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof399 : PLift (checked 399 mask57 mask39 = 521805001826) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_399 : piece 342 399 = 31102 :=
   piece_left (by decide) (by decide) maskProof57.down (checked_decode (c := 31102) (d := 29794) (by decide) countProof399.down).1
@@ -4978,11 +4030,8 @@ theorem part65_399 : piece 342 399 = 31102 :=
 theorem part66_399 : piece 360 399 = 29794 :=
   piece_left (by decide) (by decide) maskProof39.down (checked_decode (c := 31102) (d := 29794) (by decide) countProof399.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof400 : PLift (checked 400 mask58 mask40 = 519556854715) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_400 : piece 342 400 = 30968 :=
   piece_left (by decide) (by decide) maskProof58.down (checked_decode (c := 30968) (d := 29627) (by decide) countProof400.down).1
@@ -4990,11 +4039,8 @@ theorem part65_400 : piece 342 400 = 30968 :=
 theorem part66_400 : piece 360 400 = 29627 :=
   piece_left (by decide) (by decide) maskProof40.down (checked_decode (c := 30968) (d := 29627) (by decide) countProof400.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof401 : PLift (checked 401 mask59 mask41 = 516520178769) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_401 : piece 342 401 = 30787 :=
   piece_left (by decide) (by decide) maskProof59.down (checked_decode (c := 30787) (d := 29777) (by decide) countProof401.down).1
@@ -5002,11 +4048,8 @@ theorem part65_401 : piece 342 401 = 30787 :=
 theorem part66_401 : piece 360 401 = 29777 :=
   piece_left (by decide) (by decide) maskProof41.down (checked_decode (c := 30787) (d := 29777) (by decide) countProof401.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof402 : PLift (checked 402 mask60 mask42 = 520731259912) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_402 : piece 342 402 = 31038 :=
   piece_left (by decide) (by decide) maskProof60.down (checked_decode (c := 31038) (d := 29704) (by decide) countProof402.down).1
@@ -5014,11 +4057,8 @@ theorem part65_402 : piece 342 402 = 31038 :=
 theorem part66_402 : piece 360 402 = 29704 :=
   piece_left (by decide) (by decide) maskProof42.down (checked_decode (c := 31038) (d := 29704) (by decide) countProof402.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof403 : PLift (checked 403 mask61 mask43 = 516234966122) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_403 : piece 342 403 = 30770 :=
   piece_left (by decide) (by decide) maskProof61.down (checked_decode (c := 30770) (d := 29802) (by decide) countProof403.down).1
@@ -5026,11 +4066,8 @@ theorem part65_403 : piece 342 403 = 30770 :=
 theorem part66_403 : piece 360 403 = 29802 :=
   piece_left (by decide) (by decide) maskProof43.down (checked_decode (c := 30770) (d := 29802) (by decide) countProof403.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof404 : PLift (checked 404 mask62 mask44 = 517744915424) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_404 : piece 342 404 = 30860 :=
   piece_left (by decide) (by decide) maskProof62.down (checked_decode (c := 30860) (d := 29664) (by decide) countProof404.down).1
@@ -5038,11 +4075,8 @@ theorem part65_404 : piece 342 404 = 30860 :=
 theorem part66_404 : piece 360 404 = 29664 :=
   piece_left (by decide) (by decide) maskProof44.down (checked_decode (c := 30860) (d := 29664) (by decide) countProof404.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof405 : PLift (checked 405 mask63 mask45 = 516755059833) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_405 : piece 342 405 = 30801 :=
   piece_left (by decide) (by decide) maskProof63.down (checked_decode (c := 30801) (d := 29817) (by decide) countProof405.down).1
@@ -5050,11 +4084,8 @@ theorem part65_405 : piece 342 405 = 30801 :=
 theorem part66_405 : piece 360 405 = 29817 :=
   piece_left (by decide) (by decide) maskProof45.down (checked_decode (c := 30801) (d := 29817) (by decide) countProof405.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof406 : PLift (checked 406 mask64 mask46 = 516922831896) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_406 : piece 342 406 = 30811 :=
   piece_left (by decide) (by decide) maskProof64.down (checked_decode (c := 30811) (d := 29720) (by decide) countProof406.down).1
@@ -5062,11 +4093,8 @@ theorem part65_406 : piece 342 406 = 30811 :=
 theorem part66_406 : piece 360 406 = 29720 :=
   piece_left (by decide) (by decide) maskProof46.down (checked_decode (c := 30811) (d := 29720) (by decide) countProof406.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof407 : PLift (checked 407 mask65 mask47 = 514976674690) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_407 : piece 342 407 = 30695 :=
   piece_left (by decide) (by decide) maskProof65.down (checked_decode (c := 30695) (d := 29570) (by decide) countProof407.down).1
@@ -5074,11 +4102,8 @@ theorem part65_407 : piece 342 407 = 30695 :=
 theorem part66_407 : piece 360 407 = 29570 :=
   piece_left (by decide) (by decide) maskProof47.down (checked_decode (c := 30695) (d := 29570) (by decide) countProof407.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof408 : PLift (checked 408 mask66 mask48 = 518466335574) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_408 : piece 342 408 = 30903 :=
   piece_left (by decide) (by decide) maskProof66.down (checked_decode (c := 30903) (d := 29526) (by decide) countProof408.down).1
@@ -5086,11 +4111,8 @@ theorem part65_408 : piece 342 408 = 30903 :=
 theorem part66_408 : piece 360 408 = 29526 :=
   piece_left (by decide) (by decide) maskProof48.down (checked_decode (c := 30903) (d := 29526) (by decide) countProof408.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof409 : PLift (checked 409 mask67 mask49 = 514574021381) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_409 : piece 342 409 = 30671 :=
   piece_left (by decide) (by decide) maskProof67.down (checked_decode (c := 30671) (d := 29445) (by decide) countProof409.down).1
@@ -5098,11 +4120,8 @@ theorem part65_409 : piece 342 409 = 30671 :=
 theorem part66_409 : piece 360 409 = 29445 :=
   piece_left (by decide) (by decide) maskProof49.down (checked_decode (c := 30671) (d := 29445) (by decide) countProof409.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof410 : PLift (checked 410 mask68 mask50 = 515379327723) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_410 : piece 342 410 = 30719 :=
   piece_left (by decide) (by decide) maskProof68.down (checked_decode (c := 30719) (d := 29419) (by decide) countProof410.down).1
@@ -5110,11 +4129,8 @@ theorem part65_410 : piece 342 410 = 30719 :=
 theorem part66_410 : piece 360 410 = 29419 :=
   piece_left (by decide) (by decide) maskProof50.down (checked_decode (c := 30719) (d := 29419) (by decide) countProof410.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof411 : PLift (checked 411 mask69 mask51 = 516620841647) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_411 : piece 342 411 = 30793 :=
   piece_left (by decide) (by decide) maskProof69.down (checked_decode (c := 30793) (d := 29359) (by decide) countProof411.down).1
@@ -5122,11 +4138,8 @@ theorem part65_411 : piece 342 411 = 30793 :=
 theorem part66_411 : piece 360 411 = 29359 :=
   piece_left (by decide) (by decide) maskProof51.down (checked_decode (c := 30793) (d := 29359) (by decide) countProof411.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof412 : PLift (checked 412 mask70 mask52 = 512158102326) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_412 : piece 342 412 = 30527 :=
   piece_left (by decide) (by decide) maskProof70.down (checked_decode (c := 30527) (d := 29494) (by decide) countProof412.down).1
@@ -5134,11 +4147,8 @@ theorem part65_412 : piece 342 412 = 30527 :=
 theorem part66_412 : piece 360 412 = 29494 :=
   piece_left (by decide) (by decide) maskProof52.down (checked_decode (c := 30527) (d := 29494) (by decide) countProof412.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof413 : PLift (checked 413 mask71 mask53 = 513802269317) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_413 : piece 342 413 = 30625 :=
   piece_left (by decide) (by decide) maskProof71.down (checked_decode (c := 30625) (d := 29317) (by decide) countProof413.down).1
@@ -5146,11 +4156,8 @@ theorem part65_413 : piece 342 413 = 30625 :=
 theorem part66_413 : piece 360 413 = 29317 :=
   piece_left (by decide) (by decide) maskProof53.down (checked_decode (c := 30625) (d := 29317) (by decide) countProof413.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof414 : PLift (checked 414 mask72 mask54 = 511000474034) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_414 : piece 342 414 = 30458 :=
   piece_left (by decide) (by decide) maskProof72.down (checked_decode (c := 30458) (d := 29106) (by decide) countProof414.down).1
@@ -5158,11 +4165,8 @@ theorem part65_414 : piece 342 414 = 30458 :=
 theorem part66_414 : piece 360 414 = 29106 :=
   piece_left (by decide) (by decide) maskProof54.down (checked_decode (c := 30458) (d := 29106) (by decide) countProof414.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof415 : PLift (checked 415 mask73 mask55 = 513617719909) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_415 : piece 342 415 = 30614 :=
   piece_left (by decide) (by decide) maskProof73.down (checked_decode (c := 30614) (d := 29285) (by decide) countProof415.down).1
@@ -5170,11 +4174,8 @@ theorem part65_415 : piece 342 415 = 30614 :=
 theorem part66_415 : piece 360 415 = 29285 :=
   piece_left (by decide) (by decide) maskProof55.down (checked_decode (c := 30614) (d := 29285) (by decide) countProof415.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof416 : PLift (checked 416 mask74 mask56 = 512174879326) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_416 : piece 342 416 = 30528 :=
   piece_left (by decide) (by decide) maskProof74.down (checked_decode (c := 30528) (d := 29278) (by decide) countProof416.down).1
@@ -5182,11 +4183,8 @@ theorem part65_416 : piece 342 416 = 30528 :=
 theorem part66_416 : piece 360 416 = 29278 :=
   piece_left (by decide) (by decide) maskProof56.down (checked_decode (c := 30528) (d := 29278) (by decide) countProof416.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof417 : PLift (checked 417 mask75 mask57 = 507796025806) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_417 : piece 342 417 = 30267 :=
   piece_left (by decide) (by decide) maskProof75.down (checked_decode (c := 30267) (d := 29134) (by decide) countProof417.down).1
@@ -5194,11 +4192,8 @@ theorem part65_417 : piece 342 417 = 30267 :=
 theorem part66_417 : piece 360 417 = 29134 :=
   piece_left (by decide) (by decide) maskProof57.down (checked_decode (c := 30267) (d := 29134) (by decide) countProof417.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof418 : PLift (checked 418 mask76 mask58 = 509003985321) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_418 : piece 342 418 = 30339 :=
   piece_left (by decide) (by decide) maskProof76.down (checked_decode (c := 30339) (d := 29097) (by decide) countProof418.down).1
@@ -5206,11 +4201,8 @@ theorem part65_418 : piece 342 418 = 30339 :=
 theorem part66_418 : piece 360 418 = 29097 :=
   piece_left (by decide) (by decide) maskProof58.down (checked_decode (c := 30339) (d := 29097) (by decide) countProof418.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof419 : PLift (checked 419 mask77 mask59 = 508634886363) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_419 : piece 342 419 = 30317 :=
   piece_left (by decide) (by decide) maskProof77.down (checked_decode (c := 30317) (d := 28891) (by decide) countProof419.down).1
@@ -5218,11 +4210,8 @@ theorem part65_419 : piece 342 419 = 30317 :=
 theorem part66_419 : piece 360 419 = 28891 :=
   piece_left (by decide) (by decide) maskProof59.down (checked_decode (c := 30317) (d := 28891) (by decide) countProof419.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof420 : PLift (checked 420 mask78 mask60 = 509977063917) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_420 : piece 342 420 = 30397 :=
   piece_left (by decide) (by decide) maskProof78.down (checked_decode (c := 30397) (d := 29165) (by decide) countProof420.down).1
@@ -5230,11 +4219,8 @@ theorem part65_420 : piece 342 420 = 30397 :=
 theorem part66_420 : piece 360 420 = 29165 :=
   piece_left (by decide) (by decide) maskProof60.down (checked_decode (c := 30397) (d := 29165) (by decide) countProof420.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof421 : PLift (checked 421 mask79 mask61 = 508651663696) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_421 : piece 342 421 = 30318 :=
   piece_left (by decide) (by decide) maskProof79.down (checked_decode (c := 30318) (d := 29008) (by decide) countProof421.down).1
@@ -5242,11 +4228,8 @@ theorem part65_421 : piece 342 421 = 30318 :=
 theorem part66_421 : piece 360 421 = 29008 :=
   piece_left (by decide) (by decide) maskProof61.down (checked_decode (c := 30318) (d := 29008) (by decide) countProof421.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof422 : PLift (checked 422 mask80 mask62 = 506034418073) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_422 : piece 342 422 = 30162 :=
   piece_left (by decide) (by decide) maskProof80.down (checked_decode (c := 30162) (d := 29081) (by decide) countProof422.down).1
@@ -5254,11 +4237,8 @@ theorem part65_422 : piece 342 422 = 30162 :=
 theorem part66_422 : piece 360 422 = 29081 :=
   piece_left (by decide) (by decide) maskProof62.down (checked_decode (c := 30162) (d := 29081) (by decide) countProof422.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof423 : PLift (checked 423 mask81 mask63 = 512309096809) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_423 : piece 342 423 = 30536 :=
   piece_left (by decide) (by decide) maskProof81.down (checked_decode (c := 30536) (d := 29033) (by decide) countProof423.down).1
@@ -5266,11 +4246,8 @@ theorem part65_423 : piece 342 423 = 30536 :=
 theorem part66_423 : piece 360 423 = 29033 :=
   piece_left (by decide) (by decide) maskProof63.down (checked_decode (c := 30536) (d := 29033) (by decide) countProof423.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof424 : PLift (checked 424 mask82 mask64 = 509658296879) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_424 : piece 342 424 = 30378 :=
   piece_left (by decide) (by decide) maskProof82.down (checked_decode (c := 30378) (d := 29231) (by decide) countProof424.down).1
@@ -5278,11 +4255,8 @@ theorem part65_424 : piece 342 424 = 30378 :=
 theorem part66_424 : piece 360 424 = 29231 :=
   piece_left (by decide) (by decide) maskProof64.down (checked_decode (c := 30378) (d := 29231) (by decide) countProof424.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof425 : PLift (checked 425 mask83 mask65 = 509943509077) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_425 : piece 342 425 = 30395 :=
   piece_left (by decide) (by decide) maskProof83.down (checked_decode (c := 30395) (d := 28757) (by decide) countProof425.down).1
@@ -5290,11 +4264,8 @@ theorem part65_425 : piece 342 425 = 30395 :=
 theorem part66_425 : piece 360 425 = 28757 :=
   piece_left (by decide) (by decide) maskProof65.down (checked_decode (c := 30395) (d := 28757) (by decide) countProof425.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof426 : PLift (checked 426 mask84 mask66 = 505363329291) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_426 : piece 342 426 = 30122 :=
   piece_left (by decide) (by decide) maskProof84.down (checked_decode (c := 30122) (d := 28939) (by decide) countProof426.down).1
@@ -5302,11 +4273,8 @@ theorem part65_426 : piece 342 426 = 30122 :=
 theorem part66_426 : piece 360 426 = 28939 :=
   piece_left (by decide) (by decide) maskProof66.down (checked_decode (c := 30122) (d := 28939) (by decide) countProof426.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof427 : PLift (checked 427 mask85 mask67 = 506084749500) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_427 : piece 342 427 = 30165 :=
   piece_left (by decide) (by decide) maskProof85.down (checked_decode (c := 30165) (d := 28860) (by decide) countProof427.down).1
@@ -5314,11 +4282,8 @@ theorem part65_427 : piece 342 427 = 30165 :=
 theorem part66_427 : piece 360 427 = 28860 :=
   piece_left (by decide) (by decide) maskProof67.down (checked_decode (c := 30165) (d := 28860) (by decide) countProof427.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof428 : PLift (checked 428 mask86 mask68 = 507846357038) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_428 : piece 342 428 = 30270 :=
   piece_left (by decide) (by decide) maskProof86.down (checked_decode (c := 30270) (d := 28718) (by decide) countProof428.down).1
@@ -5326,11 +4291,8 @@ theorem part65_428 : piece 342 428 = 30270 :=
 theorem part66_428 : piece 360 428 = 28718 :=
   piece_left (by decide) (by decide) maskProof68.down (checked_decode (c := 30270) (d := 28718) (by decide) countProof428.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof429 : PLift (checked 429 mask87 mask69 = 505749205277) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_429 : piece 342 429 = 30145 :=
   piece_left (by decide) (by decide) maskProof87.down (checked_decode (c := 30145) (d := 28957) (by decide) countProof429.down).1
@@ -5338,11 +4300,8 @@ theorem part65_429 : piece 342 429 = 30145 :=
 theorem part66_429 : piece 360 429 = 28957 :=
   piece_left (by decide) (by decide) maskProof69.down (checked_decode (c := 30145) (d := 28957) (by decide) countProof429.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof430 : PLift (checked 430 mask88 mask70 = 505413660727) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_430 : piece 342 430 = 30125 :=
   piece_left (by decide) (by decide) maskProof88.down (checked_decode (c := 30125) (d := 28727) (by decide) countProof430.down).1
@@ -5350,11 +4309,8 @@ theorem part65_430 : piece 342 430 = 30125 :=
 theorem part66_430 : piece 360 430 = 28727 :=
   piece_left (by decide) (by decide) maskProof70.down (checked_decode (c := 30125) (d := 28727) (by decide) countProof430.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof431 : PLift (checked 431 mask89 mask71 = 503383617722) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_431 : piece 342 431 = 30004 :=
   piece_left (by decide) (by decide) maskProof89.down (checked_decode (c := 30004) (d := 28858) (by decide) countProof431.down).1
@@ -5362,11 +4318,8 @@ theorem part65_431 : piece 342 431 = 30004 :=
 theorem part66_431 : piece 360 431 = 28858 :=
   piece_left (by decide) (by decide) maskProof71.down (checked_decode (c := 30004) (d := 28858) (by decide) countProof431.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof432 : PLift (checked 432 mask90 mask72 = 504574799947) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_432 : piece 342 432 = 30075 :=
   piece_left (by decide) (by decide) maskProof90.down (checked_decode (c := 30075) (d := 28747) (by decide) countProof432.down).1
@@ -5374,11 +4327,8 @@ theorem part65_432 : piece 342 432 = 30075 :=
 theorem part66_432 : piece 360 432 = 28747 :=
   piece_left (by decide) (by decide) maskProof72.down (checked_decode (c := 30075) (d := 28747) (by decide) countProof432.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof433 : PLift (checked 433 mask91 mask73 = 504960675864) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_433 : piece 342 433 = 30098 :=
   piece_left (by decide) (by decide) maskProof91.down (checked_decode (c := 30098) (d := 28696) (by decide) countProof433.down).1
@@ -5386,11 +4336,8 @@ theorem part65_433 : piece 342 433 = 30098 :=
 theorem part66_433 : piece 360 433 = 28696 :=
   piece_left (by decide) (by decide) maskProof73.down (checked_decode (c := 30098) (d := 28696) (by decide) countProof433.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof434 : PLift (checked 434 mask92 mask74 = 503316508589) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_434 : piece 342 434 = 30000 :=
   piece_left (by decide) (by decide) maskProof92.down (checked_decode (c := 30000) (d := 28589) (by decide) countProof434.down).1
@@ -5398,11 +4345,8 @@ theorem part65_434 : piece 342 434 = 30000 :=
 theorem part66_434 : piece 360 434 = 28589 :=
   piece_left (by decide) (by decide) maskProof74.down (checked_decode (c := 30000) (d := 28589) (by decide) countProof434.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof435 : PLift (checked 435 mask93 mask75 = 504272809968) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_435 : piece 342 435 = 30057 :=
   piece_left (by decide) (by decide) maskProof93.down (checked_decode (c := 30057) (d := 28656) (by decide) countProof435.down).1
@@ -5410,11 +4354,8 @@ theorem part65_435 : piece 342 435 = 30057 :=
 theorem part66_435 : piece 360 435 = 28656 :=
   piece_left (by decide) (by decide) maskProof75.down (checked_decode (c := 30057) (d := 28656) (by decide) countProof435.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof436 : PLift (checked 436 mask94 mask76 = 499088650217) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_436 : piece 342 436 = 29748 :=
   piece_left (by decide) (by decide) maskProof94.down (checked_decode (c := 29748) (d := 28649) (by decide) countProof436.down).1
@@ -5422,11 +4363,8 @@ theorem part65_436 : piece 342 436 = 29748 :=
 theorem part66_436 : piece 360 436 = 28649 :=
   piece_left (by decide) (by decide) maskProof76.down (checked_decode (c := 29748) (d := 28649) (by decide) countProof436.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof437 : PLift (checked 437 mask95 mask77 = 505329774517) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_437 : piece 342 437 = 30120 :=
   piece_left (by decide) (by decide) maskProof95.down (checked_decode (c := 30120) (d := 28597) (by decide) countProof437.down).1
@@ -5434,11 +4372,8 @@ theorem part65_437 : piece 342 437 = 30120 :=
 theorem part66_437 : piece 360 437 = 28597 :=
   piece_left (by decide) (by decide) maskProof77.down (checked_decode (c := 30120) (d := 28597) (by decide) countProof437.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof438 : PLift (checked 438 mask96 mask78 = 498937655256) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_438 : piece 342 438 = 29739 :=
   piece_left (by decide) (by decide) maskProof96.down (checked_decode (c := 29739) (d := 28632) (by decide) countProof438.down).1
@@ -5446,11 +4381,8 @@ theorem part65_438 : piece 342 438 = 29739 :=
 theorem part66_438 : piece 360 438 = 28632 :=
   piece_left (by decide) (by decide) maskProof78.down (checked_decode (c := 29739) (d := 28632) (by decide) countProof438.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof439 : PLift (checked 439 mask97 mask79 = 502645420051) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_439 : piece 342 439 = 29960 :=
   piece_left (by decide) (by decide) maskProof97.down (checked_decode (c := 29960) (d := 28691) (by decide) countProof439.down).1
@@ -5458,11 +4390,8 @@ theorem part65_439 : piece 342 439 = 29960 :=
 theorem part66_439 : piece 360 439 = 28691 :=
   piece_left (by decide) (by decide) maskProof79.down (checked_decode (c := 29960) (d := 28691) (by decide) countProof439.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof440 : PLift (checked 440 mask98 mask80 = 500414050283) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_440 : piece 342 440 = 29827 :=
   piece_left (by decide) (by decide) maskProof98.down (checked_decode (c := 29827) (d := 28651) (by decide) countProof440.down).1
@@ -5470,11 +4399,8 @@ theorem part65_440 : piece 342 440 = 29827 :=
 theorem part66_440 : piece 360 440 = 28651 :=
   piece_left (by decide) (by decide) maskProof80.down (checked_decode (c := 29827) (d := 28651) (by decide) countProof440.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof441 : PLift (checked 441 mask99 mask81 = 502829969192) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_441 : piece 342 441 = 29971 :=
   piece_left (by decide) (by decide) maskProof99.down (checked_decode (c := 29971) (d := 28456) (by decide) countProof441.down).1
@@ -5482,11 +4408,8 @@ theorem part65_441 : piece 342 441 = 29971 :=
 theorem part66_441 : piece 360 441 = 28456 :=
   piece_left (by decide) (by decide) maskProof81.down (checked_decode (c := 29971) (d := 28456) (by decide) countProof441.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof442 : PLift (checked 442 mask100 mask82 = 500112060178) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_442 : piece 342 442 = 29809 :=
   piece_left (by decide) (by decide) maskProof100.down (checked_decode (c := 29809) (d := 28434) (by decide) countProof442.down).1
@@ -5494,11 +4417,8 @@ theorem part65_442 : piece 342 442 = 29809 :=
 theorem part66_442 : piece 360 442 = 28434 :=
   piece_left (by decide) (by decide) maskProof82.down (checked_decode (c := 29809) (d := 28434) (by decide) countProof442.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof443 : PLift (checked 443 mask101 mask83 = 506336407388) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_443 : piece 342 443 = 30180 :=
   piece_left (by decide) (by decide) maskProof101.down (checked_decode (c := 30180) (d := 28508) (by decide) countProof443.down).1
@@ -5506,11 +4426,8 @@ theorem part65_443 : piece 342 443 = 30180 :=
 theorem part66_443 : piece 360 443 = 28508 :=
   piece_left (by decide) (by decide) maskProof83.down (checked_decode (c := 30180) (d := 28508) (by decide) countProof443.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof444 : PLift (checked 444 mask102 mask84 = 503735939004) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_444 : piece 342 444 = 30025 :=
   piece_left (by decide) (by decide) maskProof102.down (checked_decode (c := 30025) (d := 28604) (by decide) countProof444.down).1
@@ -5518,11 +4435,8 @@ theorem part65_444 : piece 342 444 = 30025 :=
 theorem part66_444 : piece 360 444 = 28604 :=
   piece_left (by decide) (by decide) maskProof84.down (checked_decode (c := 30025) (d := 28604) (by decide) countProof444.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof445 : PLift (checked 445 mask103 mask85 = 501907222430) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_445 : piece 342 445 = 29916 :=
   piece_left (by decide) (by decide) maskProof103.down (checked_decode (c := 29916) (d := 28574) (by decide) countProof445.down).1
@@ -5530,11 +4444,8 @@ theorem part65_445 : piece 342 445 = 29916 :=
 theorem part66_445 : piece 360 445 = 28574 :=
   piece_left (by decide) (by decide) maskProof85.down (checked_decode (c := 29916) (d := 28574) (by decide) countProof445.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof446 : PLift (checked 446 mask104 mask86 = 501554900772) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_446 : piece 342 446 = 29895 :=
   piece_left (by decide) (by decide) maskProof104.down (checked_decode (c := 29895) (d := 28452) (by decide) countProof446.down).1
@@ -5542,11 +4453,8 @@ theorem part65_446 : piece 342 446 = 29895 :=
 theorem part66_446 : piece 360 446 = 28452 :=
   piece_left (by decide) (by decide) maskProof86.down (checked_decode (c := 29895) (d := 28452) (by decide) countProof446.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof447 : PLift (checked 447 mask105 mask87 = 497931022195) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_447 : piece 342 447 = 29679 :=
   piece_left (by decide) (by decide) maskProof105.down (checked_decode (c := 29679) (d := 28531) (by decide) countProof447.down).1
@@ -5554,11 +4462,8 @@ theorem part65_447 : piece 342 447 = 29679 :=
 theorem part66_447 : piece 360 447 = 28531 :=
   piece_left (by decide) (by decide) maskProof87.down (checked_decode (c := 29679) (d := 28531) (by decide) countProof447.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof448 : PLift (checked 448 mask106 mask88 = 501034807025) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_448 : piece 342 448 = 29864 :=
   piece_left (by decide) (by decide) maskProof106.down (checked_decode (c := 29864) (d := 28401) (by decide) countProof448.down).1
@@ -5566,11 +4471,8 @@ theorem part65_448 : piece 342 448 = 29864 :=
 theorem part66_448 : piece 360 448 = 28401 :=
   piece_left (by decide) (by decide) maskProof88.down (checked_decode (c := 29864) (d := 28401) (by decide) countProof448.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof449 : PLift (checked 449 mask107 mask89 = 496068750936) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_449 : piece 342 449 = 29568 :=
   piece_left (by decide) (by decide) maskProof107.down (checked_decode (c := 29568) (d := 28248) (by decide) countProof449.down).1
@@ -5578,11 +4480,8 @@ theorem part65_449 : piece 342 449 = 29568 :=
 theorem part66_449 : piece 360 449 = 28248 :=
   piece_left (by decide) (by decide) maskProof89.down (checked_decode (c := 29568) (d := 28248) (by decide) countProof449.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof450 : PLift (checked 450 mask108 mask90 = 503467503566) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_450 : piece 342 450 = 30009 :=
   piece_left (by decide) (by decide) maskProof108.down (checked_decode (c := 30009) (d := 28622) (by decide) countProof450.down).1
@@ -5590,11 +4489,8 @@ theorem part65_450 : piece 342 450 = 30009 :=
 theorem part66_450 : piece 360 450 = 28622 :=
   piece_left (by decide) (by decide) maskProof90.down (checked_decode (c := 30009) (d := 28622) (by decide) countProof450.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof451 : PLift (checked 451 mask109 mask91 = 497327042298) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_451 : piece 342 451 = 29643 :=
   piece_left (by decide) (by decide) maskProof109.down (checked_decode (c := 29643) (d := 28410) (by decide) countProof451.down).1
@@ -5602,11 +4498,8 @@ theorem part65_451 : piece 342 451 = 29643 :=
 theorem part66_451 : piece 360 451 = 28410 :=
   piece_left (by decide) (by decide) maskProof91.down (checked_decode (c := 29643) (d := 28410) (by decide) countProof451.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof452 : PLift (checked 452 mask110 mask92 = 501353573863) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_452 : piece 342 452 = 29883 :=
   piece_left (by decide) (by decide) maskProof110.down (checked_decode (c := 29883) (d := 28135) (by decide) countProof452.down).1
@@ -5614,11 +4507,8 @@ theorem part65_452 : piece 342 452 = 29883 :=
 theorem part66_452 : piece 360 452 = 28135 :=
   piece_left (by decide) (by decide) maskProof92.down (checked_decode (c := 29883) (d := 28135) (by decide) countProof452.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof453 : PLift (checked 453 mask111 mask93 = 499289976381) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_453 : piece 342 453 = 29760 :=
   piece_left (by decide) (by decide) maskProof111.down (checked_decode (c := 29760) (d := 28221) (by decide) countProof453.down).1
@@ -5626,11 +4516,8 @@ theorem part65_453 : piece 342 453 = 29760 :=
 theorem part66_453 : piece 360 453 = 28221 :=
   piece_left (by decide) (by decide) maskProof93.down (checked_decode (c := 29760) (d := 28221) (by decide) countProof453.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof454 : PLift (checked 454 mask112 mask94 = 496689507946) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_454 : piece 342 454 = 29605 :=
   piece_left (by decide) (by decide) maskProof112.down (checked_decode (c := 29605) (d := 28266) (by decide) countProof454.down).1
@@ -5638,11 +4525,8 @@ theorem part65_454 : piece 342 454 = 29605 :=
 theorem part66_454 : piece 360 454 = 28266 :=
   piece_left (by decide) (by decide) maskProof94.down (checked_decode (c := 29605) (d := 28266) (by decide) countProof454.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof455 : PLift (checked 455 mask113 mask95 = 499457748539) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_455 : piece 342 455 = 29770 :=
   piece_left (by decide) (by decide) maskProof113.down (checked_decode (c := 29770) (d := 28219) (by decide) countProof455.down).1
@@ -5650,11 +4534,8 @@ theorem part65_455 : piece 342 455 = 29770 :=
 theorem part66_455 : piece 360 455 = 28219 :=
   piece_left (by decide) (by decide) maskProof95.down (checked_decode (c := 29770) (d := 28219) (by decide) countProof455.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof456 : PLift (checked 456 mask114 mask96 = 493938044332) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_456 : piece 342 456 = 29441 :=
   piece_left (by decide) (by decide) maskProof114.down (checked_decode (c := 29441) (d := 28076) (by decide) countProof456.down).1
@@ -5662,11 +4543,8 @@ theorem part65_456 : piece 342 456 = 29441 :=
 theorem part66_456 : piece 360 456 = 28076 :=
   piece_left (by decide) (by decide) maskProof96.down (checked_decode (c := 29441) (d := 28076) (by decide) countProof456.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof457 : PLift (checked 457 mask115 mask97 = 499860401782) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_457 : piece 342 457 = 29794 :=
   piece_left (by decide) (by decide) maskProof115.down (checked_decode (c := 29794) (d := 28278) (by decide) countProof457.down).1
@@ -5674,11 +4552,8 @@ theorem part65_457 : piece 342 457 = 29794 :=
 theorem part66_457 : piece 360 457 = 28278 :=
   piece_left (by decide) (by decide) maskProof97.down (checked_decode (c := 29794) (d := 28278) (by decide) countProof457.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof458 : PLift (checked 458 mask116 mask98 = 493988376089) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_458 : piece 342 458 = 29444 :=
   piece_left (by decide) (by decide) maskProof116.down (checked_decode (c := 29444) (d := 28185) (by decide) countProof458.down).1
@@ -5686,11 +4561,8 @@ theorem part65_458 : piece 342 458 = 29444 :=
 theorem part66_458 : piece 360 458 = 28185 :=
   piece_left (by decide) (by decide) maskProof98.down (checked_decode (c := 29444) (d := 28185) (by decide) countProof458.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof459 : PLift (checked 459 mask117 mask99 = 494676241767) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_459 : piece 342 459 = 29485 :=
   piece_left (by decide) (by decide) maskProof117.down (checked_decode (c := 29485) (d := 28007) (by decide) countProof459.down).1
@@ -5698,11 +4570,8 @@ theorem part65_459 : piece 342 459 = 29485 :=
 theorem part66_459 : piece 360 459 = 28007 :=
   piece_left (by decide) (by decide) maskProof99.down (checked_decode (c := 29485) (d := 28007) (by decide) countProof459.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof460 : PLift (checked 460 mask118 mask100 = 491069140609) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_460 : piece 342 460 = 29270 :=
   piece_left (by decide) (by decide) maskProof118.down (checked_decode (c := 29270) (d := 28289) (by decide) countProof460.down).1
@@ -5710,11 +4579,8 @@ theorem part65_460 : piece 342 460 = 29270 :=
 theorem part66_460 : piece 360 460 = 28289 :=
   piece_left (by decide) (by decide) maskProof100.down (checked_decode (c := 29270) (d := 28289) (by decide) countProof460.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof461 : PLift (checked 461 mask119 mask101 = 498132348425) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_461 : piece 342 461 = 29691 :=
   piece_left (by decide) (by decide) maskProof119.down (checked_decode (c := 29691) (d := 28169) (by decide) countProof461.down).1
@@ -5722,11 +4588,8 @@ theorem part65_461 : piece 342 461 = 29691 :=
 theorem part66_461 : piece 360 461 = 28169 :=
   piece_left (by decide) (by decide) maskProof101.down (checked_decode (c := 29691) (d := 28169) (by decide) countProof461.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof462 : PLift (checked 462 mask120 mask102 = 496739839494) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_462 : piece 342 462 = 29608 :=
   piece_left (by decide) (by decide) maskProof120.down (checked_decode (c := 29608) (d := 28166) (by decide) countProof462.down).1
@@ -5734,11 +4597,8 @@ theorem part65_462 : piece 342 462 = 29608 :=
 theorem part66_462 : piece 360 462 = 28166 :=
   piece_left (by decide) (by decide) maskProof102.down (checked_decode (c := 29608) (d := 28166) (by decide) countProof462.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof463 : PLift (checked 463 mask121 mask103 = 497729695267) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_463 : piece 342 463 = 29667 :=
   piece_left (by decide) (by decide) maskProof121.down (checked_decode (c := 29667) (d := 28195) (by decide) countProof463.down).1
@@ -5746,11 +4606,8 @@ theorem part65_463 : piece 342 463 = 29667 :=
 theorem part66_463 : piece 360 463 = 28195 :=
   piece_left (by decide) (by decide) maskProof103.down (checked_decode (c := 29667) (d := 28195) (by decide) countProof463.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof464 : PLift (checked 464 mask122 mask104 = 495229889902) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_464 : piece 342 464 = 29518 :=
   piece_left (by decide) (by decide) maskProof122.down (checked_decode (c := 29518) (d := 28014) (by decide) countProof464.down).1
@@ -5758,11 +4615,8 @@ theorem part65_464 : piece 342 464 = 29518 :=
 theorem part66_464 : piece 360 464 = 28014 :=
   piece_left (by decide) (by decide) maskProof104.down (checked_decode (c := 29518) (d := 28014) (by decide) countProof464.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof465 : PLift (checked 465 mask123 mask105 = 494944677301) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_465 : piece 342 465 = 29501 :=
   piece_left (by decide) (by decide) maskProof123.down (checked_decode (c := 29501) (d := 28085) (by decide) countProof465.down).1
@@ -5770,11 +4624,8 @@ theorem part65_465 : piece 342 465 = 29501 :=
 theorem part66_465 : piece 360 465 = 28085 :=
   piece_left (by decide) (by decide) maskProof105.down (checked_decode (c := 29501) (d := 28085) (by decide) countProof465.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof466 : PLift (checked 466 mask124 mask106 = 499424194099) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_466 : piece 342 466 = 29768 :=
   piece_left (by decide) (by decide) maskProof124.down (checked_decode (c := 29768) (d := 28211) (by decide) countProof466.down).1
@@ -5782,11 +4633,8 @@ theorem part65_466 : piece 342 466 = 29768 :=
 theorem part66_466 : piece 360 466 = 28211 :=
   piece_left (by decide) (by decide) maskProof106.down (checked_decode (c := 29768) (d := 28211) (by decide) countProof466.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof467 : PLift (checked 467 mask125 mask107 = 494625910331) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_467 : piece 342 467 = 29482 :=
   piece_left (by decide) (by decide) maskProof125.down (checked_decode (c := 29482) (d := 28219) (by decide) countProof467.down).1
@@ -5794,11 +4642,8 @@ theorem part65_467 : piece 342 467 = 29482 :=
 theorem part66_467 : piece 360 467 = 28219 :=
   piece_left (by decide) (by decide) maskProof107.down (checked_decode (c := 29482) (d := 28219) (by decide) countProof467.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof468 : PLift (checked 468 mask126 mask108 = 496773393776) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_468 : piece 342 468 = 29610 :=
   piece_left (by decide) (by decide) maskProof126.down (checked_decode (c := 29610) (d := 28016) (by decide) countProof468.down).1
@@ -5806,11 +4651,8 @@ theorem part65_468 : piece 342 468 = 29610 :=
 theorem part66_468 : piece 360 468 = 28016 :=
   piece_left (by decide) (by decide) maskProof108.down (checked_decode (c := 29610) (d := 28016) (by decide) countProof468.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof469 : PLift (checked 469 mask127 mask109 = 497561922932) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_469 : piece 342 469 = 29657 :=
   piece_left (by decide) (by decide) maskProof127.down (checked_decode (c := 29657) (d := 28020) (by decide) countProof469.down).1
@@ -5818,11 +4660,8 @@ theorem part65_469 : piece 342 469 = 29657 :=
 theorem part66_469 : piece 360 469 = 28020 :=
   piece_left (by decide) (by decide) maskProof109.down (checked_decode (c := 29657) (d := 28020) (by decide) countProof469.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof470 : PLift (checked 470 mask128 mask110 = 497142492489) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_470 : piece 342 470 = 29632 :=
   piece_left (by decide) (by decide) maskProof128.down (checked_decode (c := 29632) (d := 27977) (by decide) countProof470.down).1
@@ -5830,11 +4669,8 @@ theorem part65_470 : piece 342 470 = 29632 :=
 theorem part66_470 : piece 360 470 = 27977 :=
   piece_left (by decide) (by decide) maskProof110.down (checked_decode (c := 29632) (d := 27977) (by decide) countProof470.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof471 : PLift (checked 471 mask129 mask111 = 496270077482) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_471 : piece 342 471 = 29580 :=
   piece_left (by decide) (by decide) maskProof129.down (checked_decode (c := 29580) (d := 28202) (by decide) countProof471.down).1
@@ -5842,11 +4678,8 @@ theorem part65_471 : piece 342 471 = 29580 :=
 theorem part66_471 : piece 360 471 = 28202 :=
   piece_left (by decide) (by decide) maskProof111.down (checked_decode (c := 29580) (d := 28202) (by decide) countProof471.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof472 : PLift (checked 472 mask130 mask112 = 491891223912) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_472 : piece 342 472 = 29319 :=
   piece_left (by decide) (by decide) maskProof130.down (checked_decode (c := 29319) (d := 28008) (by decide) countProof472.down).1
@@ -5854,11 +4687,8 @@ theorem part65_472 : piece 342 472 = 29319 :=
 theorem part66_472 : piece 360 472 = 28008 :=
   piece_left (by decide) (by decide) maskProof112.down (checked_decode (c := 29319) (d := 28008) (by decide) countProof472.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof473 : PLift (checked 473 mask131 mask113 = 492797193519) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_473 : piece 342 473 = 29373 :=
   piece_left (by decide) (by decide) maskProof131.down (checked_decode (c := 29373) (d := 27951) (by decide) countProof473.down).1
@@ -5866,11 +4696,8 @@ theorem part65_473 : piece 342 473 = 29373 :=
 theorem part66_473 : piece 360 473 = 27951 :=
   piece_left (by decide) (by decide) maskProof113.down (checked_decode (c := 29373) (d := 27951) (by decide) countProof473.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof474 : PLift (checked 474 mask132 mask114 = 491270466969) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_474 : piece 342 474 = 29282 :=
   piece_left (by decide) (by decide) maskProof132.down (checked_decode (c := 29282) (d := 28057) (by decide) countProof474.down).1
@@ -5878,11 +4705,8 @@ theorem part65_474 : piece 342 474 = 29282 :=
 theorem part66_474 : piece 360 474 = 28057 :=
   piece_left (by decide) (by decide) maskProof114.down (checked_decode (c := 29282) (d := 28057) (by decide) countProof474.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof475 : PLift (checked 475 mask133 mask115 = 495246667036) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_475 : piece 342 475 = 29519 :=
   piece_left (by decide) (by decide) maskProof133.down (checked_decode (c := 29519) (d := 27932) (by decide) countProof475.down).1
@@ -5890,11 +4714,8 @@ theorem part65_475 : piece 342 475 = 29519 :=
 theorem part66_475 : piece 360 475 = 27932 :=
   piece_left (by decide) (by decide) maskProof115.down (checked_decode (c := 29519) (d := 27932) (by decide) countProof475.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof476 : PLift (checked 476 mask134 mask116 = 496370740482) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_476 : piece 342 476 = 29586 :=
   piece_left (by decide) (by decide) maskProof134.down (checked_decode (c := 29586) (d := 27906) (by decide) countProof476.down).1
@@ -5902,11 +4723,8 @@ theorem part65_476 : piece 342 476 = 29586 :=
 theorem part66_476 : piece 360 476 = 27906 :=
   piece_left (by decide) (by decide) maskProof116.down (checked_decode (c := 29586) (d := 27906) (by decide) countProof476.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof477 : PLift (checked 477 mask135 mask117 = 491085917508) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_477 : piece 342 477 = 29271 :=
   piece_left (by decide) (by decide) maskProof135.down (checked_decode (c := 29271) (d := 27972) (by decide) countProof477.down).1
@@ -5914,11 +4732,8 @@ theorem part65_477 : piece 342 477 = 29271 :=
 theorem part66_477 : piece 360 477 = 27972 :=
   piece_left (by decide) (by decide) maskProof117.down (checked_decode (c := 29271) (d := 27972) (by decide) countProof477.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof478 : PLift (checked 478 mask136 mask118 = 492562312315) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_478 : piece 342 478 = 29359 :=
   piece_left (by decide) (by decide) maskProof136.down (checked_decode (c := 29359) (d := 27771) (by decide) countProof478.down).1
@@ -5926,11 +4741,8 @@ theorem part65_478 : piece 342 478 = 29359 :=
 theorem part66_478 : piece 360 478 = 27771 :=
   piece_left (by decide) (by decide) maskProof118.down (checked_decode (c := 29359) (d := 27771) (by decide) countProof478.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof479 : PLift (checked 479 mask137 mask119 = 492327431562) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_479 : piece 342 479 = 29345 :=
   piece_left (by decide) (by decide) maskProof137.down (checked_decode (c := 29345) (d := 28042) (by decide) countProof479.down).1
@@ -5938,11 +4750,8 @@ theorem part65_479 : piece 342 479 = 29345 :=
 theorem part66_479 : piece 360 479 = 28042 :=
   piece_left (by decide) (by decide) maskProof119.down (checked_decode (c := 29345) (d := 28042) (by decide) countProof479.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof480 : PLift (checked 480 mask138 mask120 = 491689897120) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_480 : piece 342 480 = 29307 :=
   piece_left (by decide) (by decide) maskProof138.down (checked_decode (c := 29307) (d := 27808) (by decide) countProof480.down).1
@@ -5950,11 +4759,8 @@ theorem part65_480 : piece 342 480 = 29307 :=
 theorem part66_480 : piece 360 480 = 27808 :=
   piece_left (by decide) (by decide) maskProof120.down (checked_decode (c := 29307) (d := 27808) (by decide) countProof480.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof481 : PLift (checked 481 mask139 mask121 = 491991887131) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_481 : piece 342 481 = 29325 :=
   piece_left (by decide) (by decide) maskProof139.down (checked_decode (c := 29325) (d := 27931) (by decide) countProof481.down).1
@@ -5962,11 +4768,8 @@ theorem part65_481 : piece 342 481 = 29325 :=
 theorem part66_481 : piece 360 481 = 27931 :=
   piece_left (by decide) (by decide) maskProof121.down (checked_decode (c := 29325) (d := 27931) (by decide) countProof481.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof482 : PLift (checked 482 mask140 mask122 = 489508858980) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_482 : piece 342 482 = 29177 :=
   piece_left (by decide) (by decide) maskProof140.down (checked_decode (c := 29177) (d := 27748) (by decide) countProof482.down).1
@@ -5974,11 +4777,8 @@ theorem part65_482 : piece 342 482 = 29177 :=
 theorem part66_482 : piece 360 482 = 27748 :=
   piece_left (by decide) (by decide) maskProof122.down (checked_decode (c := 29177) (d := 27748) (by decide) countProof482.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof483 : PLift (checked 483 mask141 mask123 = 491354352685) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_483 : piece 342 483 = 29287 :=
   piece_left (by decide) (by decide) maskProof141.down (checked_decode (c := 29287) (d := 27693) (by decide) countProof483.down).1
@@ -5986,11 +4786,8 @@ theorem part65_483 : piece 342 483 = 29287 :=
 theorem part66_483 : piece 360 483 = 27693 :=
   piece_left (by decide) (by decide) maskProof123.down (checked_decode (c := 29287) (d := 27693) (by decide) countProof483.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof484 : PLift (checked 484 mask142 mask124 = 492310654176) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_484 : piece 342 484 = 29344 :=
   piece_left (by decide) (by decide) maskProof142.down (checked_decode (c := 29344) (d := 27872) (by decide) countProof484.down).1
@@ -5998,11 +4795,8 @@ theorem part65_484 : piece 342 484 = 29344 :=
 theorem part66_484 : piece 360 484 = 27872 :=
   piece_left (by decide) (by decide) maskProof124.down (checked_decode (c := 29344) (d := 27872) (by decide) countProof484.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof485 : PLift (checked 485 mask143 mask125 = 491220135075) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_485 : piece 342 485 = 29279 :=
   piece_left (by decide) (by decide) maskProof143.down (checked_decode (c := 29279) (d := 27811) (by decide) countProof485.down).1
@@ -6010,11 +4804,8 @@ theorem part65_485 : piece 342 485 = 29279 :=
 theorem part66_485 : piece 360 485 = 27811 :=
   piece_left (by decide) (by decide) maskProof125.down (checked_decode (c := 29279) (d := 27811) (by decide) countProof485.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof486 : PLift (checked 486 mask144 mask126 = 487713697067) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_486 : piece 342 486 = 29070 :=
   piece_left (by decide) (by decide) maskProof144.down (checked_decode (c := 29070) (d := 27947) (by decide) countProof486.down).1
@@ -6022,11 +4813,8 @@ theorem part65_486 : piece 342 486 = 29070 :=
 theorem part66_486 : piece 360 486 = 27947 :=
   piece_left (by decide) (by decide) maskProof126.down (checked_decode (c := 29070) (d := 27947) (by decide) countProof486.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof487 : PLift (checked 487 mask145 mask127 = 492579089559) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_487 : piece 342 487 = 29360 :=
   piece_left (by decide) (by decide) maskProof145.down (checked_decode (c := 29360) (d := 27799) (by decide) countProof487.down).1
@@ -6034,11 +4822,8 @@ theorem part65_487 : piece 342 487 = 29360 :=
 theorem part66_487 : piece 360 487 = 27799 :=
   piece_left (by decide) (by decide) maskProof127.down (checked_decode (c := 29360) (d := 27799) (by decide) countProof487.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof488 : PLift (checked 488 mask146 mask128 = 487462038568) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_488 : piece 342 488 = 29055 :=
   piece_left (by decide) (by decide) maskProof146.down (checked_decode (c := 29055) (d := 27688) (by decide) countProof488.down).1
@@ -6046,11 +4831,8 @@ theorem part65_488 : piece 342 488 = 29055 :=
 theorem part66_488 : piece 360 488 = 27688 :=
   piece_left (by decide) (by decide) maskProof128.down (checked_decode (c := 29055) (d := 27688) (by decide) countProof488.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof489 : PLift (checked 489 mask147 mask129 = 488871324566) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_489 : piece 342 489 = 29139 :=
   piece_left (by decide) (by decide) maskProof147.down (checked_decode (c := 29139) (d := 27542) (by decide) countProof489.down).1
@@ -6058,11 +4840,8 @@ theorem part65_489 : piece 342 489 = 29139 :=
 theorem part66_489 : piece 360 489 = 27542 :=
   piece_left (by decide) (by decide) maskProof129.down (checked_decode (c := 29139) (d := 27542) (by decide) countProof489.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof490 : PLift (checked 490 mask148 mask130 = 488686775317) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_490 : piece 342 490 = 29128 :=
   piece_left (by decide) (by decide) maskProof148.down (checked_decode (c := 29128) (d := 27669) (by decide) countProof490.down).1
@@ -6070,11 +4849,8 @@ theorem part65_490 : piece 342 490 = 29128 :=
 theorem part66_490 : piece 360 490 = 27669 :=
   piece_left (by decide) (by decide) maskProof130.down (checked_decode (c := 29128) (d := 27669) (by decide) countProof490.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof491 : PLift (checked 491 mask149 mask131 = 490448383097) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_491 : piece 342 491 = 29233 :=
   piece_left (by decide) (by decide) maskProof149.down (checked_decode (c := 29233) (d := 27769) (by decide) countProof491.down).1
@@ -6082,11 +4858,8 @@ theorem part65_491 : piece 342 491 = 29233 :=
 theorem part66_491 : piece 360 491 = 27769 :=
   piece_left (by decide) (by decide) maskProof131.down (checked_decode (c := 29233) (d := 27769) (by decide) countProof491.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof492 : PLift (checked 492 mask150 mask132 = 490079284122) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_492 : piece 342 492 = 29211 :=
   piece_left (by decide) (by decide) maskProof150.down (checked_decode (c := 29211) (d := 27546) (by decide) countProof492.down).1
@@ -6094,11 +4867,8 @@ theorem part65_492 : piece 342 492 = 29211 :=
 theorem part66_492 : piece 360 492 = 27546 :=
   piece_left (by decide) (by decide) maskProof132.down (checked_decode (c := 29211) (d := 27546) (by decide) countProof492.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof493 : PLift (checked 493 mask151 mask133 = 489324309592) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_493 : piece 342 493 = 29166 :=
   piece_left (by decide) (by decide) maskProof151.down (checked_decode (c := 29166) (d := 27736) (by decide) countProof493.down).1
@@ -6106,11 +4876,8 @@ theorem part65_493 : piece 342 493 = 29166 :=
 theorem part66_493 : piece 360 493 = 27736 :=
   piece_left (by decide) (by decide) maskProof133.down (checked_decode (c := 29166) (d := 27736) (by decide) countProof493.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof494 : PLift (checked 494 mask152 mask134 = 487680142535) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_494 : piece 342 494 = 29068 :=
   piece_left (by decide) (by decide) maskProof152.down (checked_decode (c := 29068) (d := 27847) (by decide) countProof494.down).1
@@ -6118,11 +4885,8 @@ theorem part65_494 : piece 342 494 = 29068 :=
 theorem part66_494 : piece 360 494 = 27847 :=
   piece_left (by decide) (by decide) maskProof134.down (checked_decode (c := 29068) (d := 27847) (by decide) countProof494.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof495 : PLift (checked 495 mask153 mask135 = 489341086773) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_495 : piece 342 495 = 29167 :=
   piece_left (by decide) (by decide) maskProof153.down (checked_decode (c := 29167) (d := 27701) (by decide) countProof495.down).1
@@ -6130,11 +4894,8 @@ theorem part65_495 : piece 342 495 = 29167 :=
 theorem part66_495 : piece 360 495 = 27701 :=
   piece_left (by decide) (by decide) maskProof135.down (checked_decode (c := 29167) (d := 27701) (by decide) countProof495.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof496 : PLift (checked 496 mask154 mask136 = 489760516982) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_496 : piece 342 496 = 29192 :=
   piece_left (by decide) (by decide) maskProof154.down (checked_decode (c := 29192) (d := 27510) (by decide) countProof496.down).1
@@ -6142,11 +4903,8 @@ theorem part65_496 : piece 342 496 = 29192 :=
 theorem part66_496 : piece 360 496 = 27510 :=
   piece_left (by decide) (by decide) maskProof136.down (checked_decode (c := 29192) (d := 27510) (by decide) countProof496.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof497 : PLift (checked 497 mask155 mask137 = 488485448834) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_497 : piece 342 497 = 29116 :=
   piece_left (by decide) (by decide) maskProof155.down (checked_decode (c := 29116) (d := 27778) (by decide) countProof497.down).1
@@ -6154,11 +4912,8 @@ theorem part65_497 : piece 342 497 = 29116 :=
 theorem part66_497 : piece 360 497 = 27778 :=
   piece_left (by decide) (by decide) maskProof137.down (checked_decode (c := 29116) (d := 27778) (by decide) countProof497.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof498 : PLift (checked 498 mask156 mask138 = 482932190126) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_498 : piece 342 498 = 28785 :=
   piece_left (by decide) (by decide) maskProof156.down (checked_decode (c := 28785) (d := 27566) (by decide) countProof498.down).1
@@ -6166,11 +4921,8 @@ theorem part65_498 : piece 342 498 = 28785 :=
 theorem part66_498 : piece 360 498 = 27566 :=
   piece_left (by decide) (by decide) maskProof138.down (checked_decode (c := 28785) (d := 27566) (by decide) countProof498.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof499 : PLift (checked 499 mask157 mask139 = 485364886465) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_499 : piece 342 499 = 28930 :=
   piece_left (by decide) (by decide) maskProof157.down (checked_decode (c := 28930) (d := 27585) (by decide) countProof499.down).1
@@ -6178,11 +4930,8 @@ theorem part65_499 : piece 342 499 = 28930 :=
 theorem part66_499 : piece 360 499 = 27585 :=
   piece_left (by decide) (by decide) maskProof139.down (checked_decode (c := 28930) (d := 27585) (by decide) countProof499.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof500 : PLift (checked 500 mask158 mask140 = 487411706841) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_500 : piece 342 500 = 29052 :=
   piece_left (by decide) (by decide) maskProof158.down (checked_decode (c := 29052) (d := 27609) (by decide) countProof500.down).1
@@ -6190,11 +4939,8 @@ theorem part65_500 : piece 342 500 = 29052 :=
 theorem part66_500 : piece 360 500 = 27609 :=
   piece_left (by decide) (by decide) maskProof140.down (checked_decode (c := 29052) (d := 27609) (by decide) countProof500.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof501 : PLift (checked 501 mask159 mask141 = 487025830818) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_501 : piece 342 501 = 29029 :=
   piece_left (by decide) (by decide) maskProof159.down (checked_decode (c := 29029) (d := 27554) (by decide) countProof501.down).1
@@ -6202,11 +4948,8 @@ theorem part65_501 : piece 342 501 = 29029 :=
 theorem part66_501 : piece 360 501 = 27554 :=
   piece_left (by decide) (by decide) maskProof141.down (checked_decode (c := 29029) (d := 27554) (by decide) countProof501.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof502 : PLift (checked 502 mask160 mask142 = 488250567602) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_502 : piece 342 502 = 29102 :=
   piece_left (by decide) (by decide) maskProof160.down (checked_decode (c := 29102) (d := 27570) (by decide) countProof502.down).1
@@ -6214,11 +4957,8 @@ theorem part65_502 : piece 342 502 = 29102 :=
 theorem part66_502 : piece 360 502 = 27570 :=
   piece_left (by decide) (by decide) maskProof142.down (checked_decode (c := 29102) (d := 27570) (by decide) countProof502.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof503 : PLift (checked 503 mask161 mask143 = 483821382461) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_503 : piece 342 503 = 28838 :=
   piece_left (by decide) (by decide) maskProof161.down (checked_decode (c := 28838) (d := 27453) (by decide) countProof503.down).1
@@ -6226,11 +4966,8 @@ theorem part65_503 : piece 342 503 = 28838 :=
 theorem part66_503 : piece 360 503 = 27453 :=
   piece_left (by decide) (by decide) maskProof143.down (checked_decode (c := 28838) (d := 27453) (by decide) countProof503.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof504 : PLift (checked 504 mask162 mask144 = 486740618128) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_504 : piece 342 504 = 29012 :=
   piece_left (by decide) (by decide) maskProof162.down (checked_decode (c := 29012) (d := 27536) (by decide) countProof504.down).1
@@ -6238,11 +4975,8 @@ theorem part65_504 : piece 342 504 = 29012 :=
 theorem part66_504 : piece 360 504 = 27536 :=
   piece_left (by decide) (by decide) maskProof144.down (checked_decode (c := 29012) (d := 27536) (by decide) countProof504.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof505 : PLift (checked 505 mask163 mask145 = 485750762332) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_505 : piece 342 505 = 28953 :=
   piece_left (by decide) (by decide) maskProof163.down (checked_decode (c := 28953) (d := 27484) (by decide) countProof505.down).1
@@ -6250,11 +4984,8 @@ theorem part65_505 : piece 342 505 = 28953 :=
 theorem part66_505 : piece 360 505 = 27484 :=
   piece_left (by decide) (by decide) maskProof145.down (checked_decode (c := 28953) (d := 27484) (by decide) countProof505.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof506 : PLift (checked 506 mask164 mask146 = 483955600356) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_506 : piece 342 506 = 28846 :=
   piece_left (by decide) (by decide) maskProof164.down (checked_decode (c := 28846) (d := 27620) (by decide) countProof506.down).1
@@ -6262,11 +4993,8 @@ theorem part65_506 : piece 342 506 = 28846 :=
 theorem part66_506 : piece 360 506 = 27620 :=
   piece_left (by decide) (by decide) maskProof146.down (checked_decode (c := 28846) (d := 27620) (by decide) countProof506.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof507 : PLift (checked 507 mask165 mask147 = 483435506541) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_507 : piece 342 507 = 28815 :=
   piece_left (by decide) (by decide) maskProof165.down (checked_decode (c := 28815) (d := 27501) (by decide) countProof507.down).1
@@ -6274,11 +5002,8 @@ theorem part65_507 : piece 342 507 = 28815 :=
 theorem part66_507 : piece 360 507 = 27501 :=
   piece_left (by decide) (by decide) maskProof147.down (checked_decode (c := 28815) (d := 27501) (by decide) countProof507.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof508 : PLift (checked 508 mask166 mask148 = 486287633284) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_508 : piece 342 508 = 28985 :=
   piece_left (by decide) (by decide) maskProof166.down (checked_decode (c := 28985) (d := 27524) (by decide) countProof508.down).1
@@ -6286,11 +5011,8 @@ theorem part65_508 : piece 342 508 = 28985 :=
 theorem part66_508 : piece 360 508 = 27524 :=
   piece_left (by decide) (by decide) maskProof148.down (checked_decode (c := 28985) (d := 27524) (by decide) countProof508.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof509 : PLift (checked 509 mask167 mask149 = 488250567312) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_509 : piece 342 509 = 29102 :=
   piece_left (by decide) (by decide) maskProof167.down (checked_decode (c := 29102) (d := 27280) (by decide) countProof509.down).1
@@ -6298,11 +5020,8 @@ theorem part65_509 : piece 342 509 = 29102 :=
 theorem part66_509 : piece 360 509 = 27280 :=
   piece_left (by decide) (by decide) maskProof149.down (checked_decode (c := 29102) (d := 27280) (by decide) countProof509.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof510 : PLift (checked 510 mask168 mask150 = 485683653460) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_510 : piece 342 510 = 28949 :=
   piece_left (by decide) (by decide) maskProof168.down (checked_decode (c := 28949) (d := 27476) (by decide) countProof510.down).1
@@ -6310,11 +5029,8 @@ theorem part65_510 : piece 342 510 = 28949 :=
 theorem part66_510 : piece 360 510 = 27476 :=
   piece_left (by decide) (by decide) maskProof150.down (checked_decode (c := 28949) (d := 27476) (by decide) countProof510.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof511 : PLift (checked 511 mask169 mask151 = 484895124421) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_511 : piece 342 511 = 28902 :=
   piece_left (by decide) (by decide) maskProof169.down (checked_decode (c := 28902) (d := 27589) (by decide) countProof511.down).1
@@ -6322,11 +5038,8 @@ theorem part65_511 : piece 342 511 = 28902 :=
 theorem part66_511 : piece 360 511 = 27589 :=
   piece_left (by decide) (by decide) maskProof151.down (checked_decode (c := 28902) (d := 27589) (by decide) countProof511.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof512 : PLift (checked 512 mask170 mask152 = 482932189863) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_512 : piece 342 512 = 28785 :=
   piece_left (by decide) (by decide) maskProof170.down (checked_decode (c := 28785) (d := 27303) (by decide) countProof512.down).1
@@ -6334,11 +5047,8 @@ theorem part65_512 : piece 342 512 = 28785 :=
 theorem part66_512 : piece 360 512 = 27303 :=
   piece_left (by decide) (by decide) maskProof152.down (checked_decode (c := 28785) (d := 27303) (by decide) countProof512.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof513 : PLift (checked 513 mask171 mask153 = 484022708893) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_513 : piece 342 513 = 28850 :=
   piece_left (by decide) (by decide) maskProof171.down (checked_decode (c := 28850) (d := 27293) (by decide) countProof513.down).1
@@ -6346,11 +5056,8 @@ theorem part65_513 : piece 342 513 = 28850 :=
 theorem part66_513 : piece 360 513 = 27293 :=
   piece_left (by decide) (by decide) maskProof153.down (checked_decode (c := 28850) (d := 27293) (by decide) countProof513.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof514 : PLift (checked 514 mask172 mask154 = 483250957125) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_514 : piece 342 514 = 28804 :=
   piece_left (by decide) (by decide) maskProof172.down (checked_decode (c := 28804) (d := 27461) (by decide) countProof514.down).1
@@ -6358,11 +5065,8 @@ theorem part65_514 : piece 342 514 = 28804 :=
 theorem part66_514 : piece 360 514 = 27461 :=
   piece_left (by decide) (by decide) maskProof154.down (checked_decode (c := 28804) (d := 27461) (by decide) countProof514.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof515 : PLift (checked 515 mask173 mask155 = 480533048161) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_515 : piece 342 515 = 28642 :=
   piece_left (by decide) (by decide) maskProof173.down (checked_decode (c := 28642) (d := 27489) (by decide) countProof515.down).1
@@ -6370,11 +5074,8 @@ theorem part65_515 : piece 342 515 = 28642 :=
 theorem part66_515 : piece 360 515 = 27489 :=
   piece_left (by decide) (by decide) maskProof155.down (checked_decode (c := 28642) (d := 27489) (by decide) countProof515.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof516 : PLift (checked 516 mask174 mask156 = 482797972343) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_516 : piece 342 516 = 28777 :=
   piece_left (by decide) (by decide) maskProof174.down (checked_decode (c := 28777) (d := 27511) (by decide) countProof516.down).1
@@ -6382,11 +5083,8 @@ theorem part65_516 : piece 342 516 = 28777 :=
 theorem part66_516 : piece 360 516 = 27511 :=
   piece_left (by decide) (by decide) maskProof156.down (checked_decode (c := 28777) (d := 27511) (by decide) countProof516.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof517 : PLift (checked 517 mask175 mask157 = 484609911598) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_517 : piece 342 517 = 28885 :=
   piece_left (by decide) (by decide) maskProof175.down (checked_decode (c := 28885) (d := 27438) (by decide) countProof517.down).1
@@ -6394,11 +5092,8 @@ theorem part65_517 : piece 342 517 = 28885 :=
 theorem part66_517 : piece 360 517 = 27438 :=
   piece_left (by decide) (by decide) maskProof157.down (checked_decode (c := 28885) (d := 27438) (by decide) countProof517.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof518 : PLift (checked 518 mask176 mask158 = 483099962045) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_518 : piece 342 518 = 28795 :=
   piece_left (by decide) (by decide) maskProof176.down (checked_decode (c := 28795) (d := 27325) (by decide) countProof518.down).1
@@ -6406,11 +5101,8 @@ theorem part65_518 : piece 342 518 = 28795 :=
 theorem part66_518 : piece 360 518 = 27325 :=
   piece_left (by decide) (by decide) maskProof158.down (checked_decode (c := 28795) (d := 27325) (by decide) countProof518.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof519 : PLift (checked 519 mask177 mask159 = 482378541752) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_519 : piece 342 519 = 28752 :=
   piece_left (by decide) (by decide) maskProof177.down (checked_decode (c := 28752) (d := 27320) (by decide) countProof519.down).1
@@ -6418,11 +5110,8 @@ theorem part65_519 : piece 342 519 = 28752 :=
 theorem part66_519 : piece 360 519 = 27320 :=
   piece_left (by decide) (by decide) maskProof159.down (checked_decode (c := 28752) (d := 27320) (by decide) countProof519.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof520 : PLift (checked 520 mask178 mask160 = 483083184784) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_520 : piece 342 520 = 28794 :=
   piece_left (by decide) (by decide) maskProof178.down (checked_decode (c := 28794) (d := 27280) (by decide) countProof520.down).1
@@ -6430,11 +5119,8 @@ theorem part65_520 : piece 342 520 = 28794 :=
 theorem part66_520 : piece 360 520 = 27280 :=
   piece_left (by decide) (by decide) maskProof160.down (checked_decode (c := 28794) (d := 27280) (by decide) countProof520.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof521 : PLift (checked 521 mask179 mask161 = 486623177469) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_521 : piece 342 521 = 29005 :=
   piece_left (by decide) (by decide) maskProof179.down (checked_decode (c := 29005) (d := 27389) (by decide) countProof521.down).1
@@ -6442,11 +5128,8 @@ theorem part65_521 : piece 342 521 = 29005 :=
 theorem part66_521 : piece 360 521 = 27389 :=
   piece_left (by decide) (by decide) maskProof161.down (checked_decode (c := 29005) (d := 27389) (by decide) countProof521.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof522 : PLift (checked 522 mask180 mask162 = 478637222823) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_522 : piece 342 522 = 28529 :=
   piece_left (by decide) (by decide) maskProof180.down (checked_decode (c := 28529) (d := 27559) (by decide) countProof522.down).1
@@ -6454,11 +5137,8 @@ theorem part65_522 : piece 342 522 = 28529 :=
 theorem part66_522 : piece 360 522 = 27559 :=
   piece_left (by decide) (by decide) maskProof162.down (checked_decode (c := 28529) (d := 27559) (by decide) countProof522.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof523 : PLift (checked 523 mask181 mask163 = 481757784801) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_523 : piece 342 523 = 28715 :=
   piece_left (by decide) (by decide) maskProof181.down (checked_decode (c := 28715) (d := 27361) (by decide) countProof523.down).1
@@ -6466,11 +5146,8 @@ theorem part65_523 : piece 342 523 = 28715 :=
 theorem part66_523 : piece 360 523 = 27361 :=
   piece_left (by decide) (by decide) maskProof163.down (checked_decode (c := 28715) (d := 27361) (by decide) countProof523.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof524 : PLift (checked 524 mask182 mask164 = 484123372326) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_524 : piece 342 524 = 28856 :=
   piece_left (by decide) (by decide) maskProof182.down (checked_decode (c := 28856) (d := 27430) (by decide) countProof524.down).1
@@ -6478,11 +5155,8 @@ theorem part65_524 : piece 342 524 = 28856 :=
 theorem part66_524 : piece 360 524 = 27430 :=
   piece_left (by decide) (by decide) maskProof164.down (checked_decode (c := 28856) (d := 27430) (by decide) countProof524.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof525 : PLift (checked 525 mask183 mask165 = 477798361706) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_525 : piece 342 525 = 28479 :=
   piece_left (by decide) (by decide) maskProof183.down (checked_decode (c := 28479) (d := 27242) (by decide) countProof525.down).1
@@ -6490,11 +5164,8 @@ theorem part65_525 : piece 342 525 = 28479 :=
 theorem part66_525 : piece 360 525 = 27242 :=
   piece_left (by decide) (by decide) maskProof165.down (checked_decode (c := 28479) (d := 27242) (by decide) countProof525.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof526 : PLift (checked 526 mask184 mask166 = 482495982226) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_526 : piece 342 526 = 28759 :=
   piece_left (by decide) (by decide) maskProof184.down (checked_decode (c := 28759) (d := 27282) (by decide) countProof526.down).1
@@ -6502,11 +5173,8 @@ theorem part65_526 : piece 342 526 = 28759 :=
 theorem part66_526 : piece 360 526 = 27282 :=
   piece_left (by decide) (by decide) maskProof166.down (checked_decode (c := 28759) (d := 27282) (by decide) countProof526.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof527 : PLift (checked 527 mask185 mask167 = 482529536554) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_527 : piece 342 527 = 28761 :=
   piece_left (by decide) (by decide) maskProof185.down (checked_decode (c := 28761) (d := 27178) (by decide) countProof527.down).1
@@ -6514,11 +5182,8 @@ theorem part65_527 : piece 342 527 = 28761 :=
 theorem part66_527 : piece 360 527 = 27178 :=
   piece_left (by decide) (by decide) maskProof167.down (checked_decode (c := 28761) (d := 27178) (by decide) countProof527.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof528 : PLift (checked 528 mask186 mask168 = 479660632795) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_528 : piece 342 528 = 28590 :=
   piece_left (by decide) (by decide) maskProof186.down (checked_decode (c := 28590) (d := 27355) (by decide) countProof528.down).1
@@ -6526,11 +5191,8 @@ theorem part65_528 : piece 342 528 = 28590 :=
 theorem part66_528 : piece 360 528 = 27355 :=
   piece_left (by decide) (by decide) maskProof168.down (checked_decode (c := 28590) (d := 27355) (by decide) countProof528.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof529 : PLift (checked 529 mask187 mask169 = 483099962055) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_529 : piece 342 529 = 28795 :=
   piece_left (by decide) (by decide) maskProof187.down (checked_decode (c := 28795) (d := 27335) (by decide) countProof529.down).1
@@ -6538,11 +5200,8 @@ theorem part65_529 : piece 342 529 = 28795 :=
 theorem part66_529 : piece 360 529 = 27335 :=
   piece_left (by decide) (by decide) maskProof169.down (checked_decode (c := 28795) (d := 27335) (by decide) countProof529.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof530 : PLift (checked 530 mask188 mask170 = 482781194948) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_530 : piece 342 530 = 28776 :=
   piece_left (by decide) (by decide) maskProof188.down (checked_decode (c := 28776) (d := 27332) (by decide) countProof530.down).1
@@ -6550,11 +5209,8 @@ theorem part65_530 : piece 342 530 = 28776 :=
 theorem part66_530 : piece 360 530 = 27332 :=
   piece_left (by decide) (by decide) maskProof170.down (checked_decode (c := 28776) (d := 27332) (by decide) countProof530.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof531 : PLift (checked 531 mask189 mask171 = 483083184834) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_531 : piece 342 531 = 28794 :=
   piece_left (by decide) (by decide) maskProof189.down (checked_decode (c := 28794) (d := 27330) (by decide) countProof531.down).1
@@ -6562,11 +5218,8 @@ theorem part65_531 : piece 342 531 = 28794 :=
 theorem part66_531 : piece 360 531 = 27330 :=
   piece_left (by decide) (by decide) maskProof171.down (checked_decode (c := 28794) (d := 27330) (by decide) countProof531.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof532 : PLift (checked 532 mask190 mask172 = 480382052985) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_532 : piece 342 532 = 28633 :=
   piece_left (by decide) (by decide) maskProof190.down (checked_decode (c := 28633) (d := 27257) (by decide) countProof532.down).1
@@ -6574,11 +5227,8 @@ theorem part65_532 : piece 342 532 = 28633 :=
 theorem part66_532 : piece 360 532 = 27257 :=
   piece_left (by decide) (by decide) maskProof172.down (checked_decode (c := 28633) (d := 27257) (by decide) countProof532.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof533 : PLift (checked 533 mask191 mask173 = 478167460504) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_533 : piece 342 533 = 28501 :=
   piece_left (by decide) (by decide) maskProof191.down (checked_decode (c := 28501) (d := 27288) (by decide) countProof533.down).1
@@ -6586,11 +5236,8 @@ theorem part65_533 : piece 342 533 = 28501 :=
 theorem part66_533 : piece 360 533 = 27288 :=
   piece_left (by decide) (by decide) maskProof173.down (checked_decode (c := 28501) (d := 27288) (by decide) countProof533.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof534 : PLift (checked 534 mask192 mask174 = 482697308503) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_534 : piece 342 534 = 28771 :=
   piece_left (by decide) (by decide) maskProof192.down (checked_decode (c := 28771) (d := 26967) (by decide) countProof534.down).1
@@ -6598,11 +5245,8 @@ theorem part65_534 : piece 342 534 = 28771 :=
 theorem part66_534 : piece 360 534 = 26967 :=
   piece_left (by decide) (by decide) maskProof174.down (checked_decode (c := 28771) (d := 26967) (by decide) countProof534.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof535 : PLift (checked 535 mask193 mask175 = 483552946737) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_535 : piece 342 535 = 28822 :=
   piece_left (by decide) (by decide) maskProof193.down (checked_decode (c := 28822) (d := 27185) (by decide) countProof535.down).1
@@ -6610,11 +5254,8 @@ theorem part65_535 : piece 342 535 = 28822 :=
 theorem part66_535 : piece 360 535 = 27185 :=
   piece_left (by decide) (by decide) maskProof175.down (checked_decode (c := 28822) (d := 27185) (by decide) countProof535.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof536 : PLift (checked 536 mask194 mask176 = 481388685706) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_536 : piece 342 536 = 28693 :=
   piece_left (by decide) (by decide) maskProof194.down (checked_decode (c := 28693) (d := 27018) (by decide) countProof536.down).1
@@ -6622,11 +5263,8 @@ theorem part65_536 : piece 342 536 = 28693 :=
 theorem part66_536 : piece 360 536 = 27018 :=
   piece_left (by decide) (by decide) maskProof176.down (checked_decode (c := 28693) (d := 27018) (by decide) countProof536.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof537 : PLift (checked 537 mask195 mask177 = 481959111267) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_537 : piece 342 537 = 28727 :=
   piece_left (by decide) (by decide) maskProof195.down (checked_decode (c := 28727) (d := 27235) (by decide) countProof537.down).1
@@ -6634,11 +5272,8 @@ theorem part65_537 : piece 342 537 = 28727 :=
 theorem part66_537 : piece 360 537 = 27235 :=
   piece_left (by decide) (by decide) maskProof177.down (checked_decode (c := 28727) (d := 27235) (by decide) countProof537.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof538 : PLift (checked 538 mask196 mask178 = 478989543933) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_538 : piece 342 538 = 28550 :=
   piece_left (by decide) (by decide) maskProof196.down (checked_decode (c := 28550) (d := 27133) (by decide) countProof538.down).1
@@ -6646,11 +5281,8 @@ theorem part65_538 : piece 342 538 = 28550 :=
 theorem part66_538 : piece 360 538 = 27133 :=
   piece_left (by decide) (by decide) maskProof178.down (checked_decode (c := 28550) (d := 27133) (by decide) countProof538.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof539 : PLift (checked 539 mask197 mask179 = 478888880646) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_539 : piece 342 539 = 28544 :=
   piece_left (by decide) (by decide) maskProof197.down (checked_decode (c := 28544) (d := 27142) (by decide) countProof539.down).1
@@ -6658,11 +5290,8 @@ theorem part65_539 : piece 342 539 = 28544 :=
 theorem part66_539 : piece 360 539 = 27142 :=
   piece_left (by decide) (by decide) maskProof179.down (checked_decode (c := 28544) (d := 27142) (by decide) countProof539.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof540 : PLift (checked 540 mask198 mask180 = 480835037722) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_540 : piece 342 540 = 28660 :=
   piece_left (by decide) (by decide) maskProof198.down (checked_decode (c := 28660) (d := 27162) (by decide) countProof540.down).1
@@ -6670,11 +5299,8 @@ theorem part65_540 : piece 342 540 = 28660 :=
 theorem part66_540 : piece 360 540 = 27162 :=
   piece_left (by decide) (by decide) maskProof180.down (checked_decode (c := 28660) (d := 27162) (by decide) countProof540.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof541 : PLift (checked 541 mask199 mask181 = 478737885631) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_541 : piece 342 541 = 28535 :=
   piece_left (by decide) (by decide) maskProof199.down (checked_decode (c := 28535) (d := 27071) (by decide) countProof541.down).1
@@ -6682,11 +5308,8 @@ theorem part65_541 : piece 342 541 = 28535 :=
 theorem part66_541 : piece 360 541 = 27071 :=
   piece_left (by decide) (by decide) maskProof181.down (checked_decode (c := 28535) (d := 27071) (by decide) countProof541.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof542 : PLift (checked 542 mask200 mask182 = 484962233063) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_542 : piece 342 542 = 28906 :=
   piece_left (by decide) (by decide) maskProof200.down (checked_decode (c := 28906) (d := 27367) (by decide) countProof542.down).1
@@ -6694,11 +5317,8 @@ theorem part65_542 : piece 342 542 = 28906 :=
 theorem part66_542 : piece 360 542 = 27367 :=
   piece_left (by decide) (by decide) maskProof182.down (checked_decode (c := 28906) (d := 27367) (by decide) countProof542.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof543 : PLift (checked 543 mask201 mask183 = 478687553908) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_543 : piece 342 543 = 28532 :=
   piece_left (by decide) (by decide) maskProof201.down (checked_decode (c := 28532) (d := 26996) (by decide) countProof543.down).1
@@ -6706,11 +5326,8 @@ theorem part65_543 : piece 342 543 = 28532 :=
 theorem part66_543 : piece 360 543 = 26996 :=
   piece_left (by decide) (by decide) maskProof183.down (checked_decode (c := 28532) (d := 26996) (by decide) countProof543.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof544 : PLift (checked 544 mask202 mask184 = 479710964345) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_544 : piece 342 544 = 28593 :=
   piece_left (by decide) (by decide) maskProof202.down (checked_decode (c := 28593) (d := 27257) (by decide) countProof544.down).1
@@ -6718,11 +5335,8 @@ theorem part65_544 : piece 342 544 = 28593 :=
 theorem part66_544 : piece 360 544 = 27257 :=
   piece_left (by decide) (by decide) maskProof184.down (checked_decode (c := 28593) (d := 27257) (by decide) countProof544.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof545 : PLift (checked 545 mask203 mask185 = 479157316304) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_545 : piece 342 545 = 28560 :=
   piece_left (by decide) (by decide) maskProof203.down (checked_decode (c := 28560) (d := 27344) (by decide) countProof545.down).1
@@ -6730,11 +5344,8 @@ theorem part65_545 : piece 342 545 = 28560 :=
 theorem part66_545 : piece 360 545 = 27344 :=
   piece_left (by decide) (by decide) maskProof185.down (checked_decode (c := 28560) (d := 27344) (by decide) countProof545.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof546 : PLift (checked 546 mask204 mask186 = 478888880597) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_546 : piece 342 546 = 28544 :=
   piece_left (by decide) (by decide) maskProof204.down (checked_decode (c := 28544) (d := 27093) (by decide) countProof546.down).1
@@ -6742,11 +5353,8 @@ theorem part65_546 : piece 342 546 = 28544 :=
 theorem part66_546 : piece 360 546 = 27093 :=
   piece_left (by decide) (by decide) maskProof186.down (checked_decode (c := 28544) (d := 27093) (by decide) countProof546.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof547 : PLift (checked 547 mask205 mask187 = 477060164083) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_547 : piece 342 547 = 28435 :=
   piece_left (by decide) (by decide) maskProof205.down (checked_decode (c := 28435) (d := 27123) (by decide) countProof547.down).1
@@ -6754,11 +5362,8 @@ theorem part65_547 : piece 342 547 = 28435 :=
 theorem part66_547 : piece 360 547 = 27123 :=
   piece_left (by decide) (by decide) maskProof187.down (checked_decode (c := 28435) (d := 27123) (by decide) countProof547.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof548 : PLift (checked 548 mask206 mask188 = 480046508738) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_548 : piece 342 548 = 28613 :=
   piece_left (by decide) (by decide) maskProof206.down (checked_decode (c := 28613) (d := 27330) (by decide) countProof548.down).1
@@ -6766,11 +5371,8 @@ theorem part65_548 : piece 342 548 = 28613 :=
 theorem part66_548 : piece 360 548 = 27330 :=
   piece_left (by decide) (by decide) maskProof188.down (checked_decode (c := 28613) (d := 27330) (by decide) countProof548.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof549 : PLift (checked 549 mask207 mask189 = 480700819928) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_549 : piece 342 549 = 28652 :=
   piece_left (by decide) (by decide) maskProof207.down (checked_decode (c := 28652) (d := 27096) (by decide) countProof549.down).1
@@ -6778,11 +5380,8 @@ theorem part65_549 : piece 342 549 = 28652 :=
 theorem part66_549 : piece 360 549 = 27096 :=
   piece_left (by decide) (by decide) maskProof189.down (checked_decode (c := 28652) (d := 27096) (by decide) countProof549.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof550 : PLift (checked 550 mask208 mask190 = 480499493217) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_550 : piece 342 550 = 28640 :=
   piece_left (by decide) (by decide) maskProof208.down (checked_decode (c := 28640) (d := 26977) (by decide) countProof550.down).1
@@ -6790,11 +5389,8 @@ theorem part65_550 : piece 342 550 = 28640 :=
 theorem part66_550 : piece 360 550 = 26977 :=
   piece_left (by decide) (by decide) maskProof190.down (checked_decode (c := 28640) (d := 26977) (by decide) countProof550.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof551 : PLift (checked 551 mask209 mask191 = 479090207008) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_551 : piece 342 551 = 28556 :=
   piece_left (by decide) (by decide) maskProof209.down (checked_decode (c := 28556) (d := 26912) (by decide) countProof551.down).1
@@ -6802,11 +5398,8 @@ theorem part65_551 : piece 342 551 = 28556 :=
 theorem part66_551 : piece 360 551 = 26912 :=
   piece_left (by decide) (by decide) maskProof191.down (checked_decode (c := 28556) (d := 26912) (by decide) countProof551.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof552 : PLift (checked 552 mask210 mask192 = 480163948948) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_552 : piece 342 552 = 28620 :=
   piece_left (by decide) (by decide) maskProof210.down (checked_decode (c := 28620) (d := 27028) (by decide) countProof552.down).1
@@ -6814,11 +5407,8 @@ theorem part65_552 : piece 342 552 = 28620 :=
 theorem part66_552 : piece 360 552 = 27028 :=
   piece_left (by decide) (by decide) maskProof192.down (checked_decode (c := 28620) (d := 27028) (by decide) countProof552.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof553 : PLift (checked 553 mask211 mask193 = 474929457620) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_553 : piece 342 553 = 28308 :=
   piece_left (by decide) (by decide) maskProof211.down (checked_decode (c := 28308) (d := 27092) (by decide) countProof553.down).1
@@ -6826,11 +5416,8 @@ theorem part65_553 : piece 342 553 = 28308 :=
 theorem part66_553 : piece 360 553 = 27092 :=
   piece_left (by decide) (by decide) maskProof193.down (checked_decode (c := 28308) (d := 27092) (by decide) countProof553.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof554 : PLift (checked 554 mask212 mask194 = 476405852567) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_554 : piece 342 554 = 28396 :=
   piece_left (by decide) (by decide) maskProof212.down (checked_decode (c := 28396) (d := 27031) (by decide) countProof554.down).1
@@ -6838,11 +5425,8 @@ theorem part65_554 : piece 342 554 = 28396 :=
 theorem part66_554 : piece 360 554 = 27031 :=
   piece_left (by decide) (by decide) maskProof194.down (checked_decode (c := 28396) (d := 27031) (by decide) countProof554.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof555 : PLift (checked 555 mask213 mask195 = 474275146012) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_555 : piece 342 555 = 28269 :=
   piece_left (by decide) (by decide) maskProof213.down (checked_decode (c := 28269) (d := 26908) (by decide) countProof555.down).1
@@ -6850,11 +5434,8 @@ theorem part65_555 : piece 342 555 = 28269 :=
 theorem part66_555 : piece 360 555 = 26908 :=
   piece_left (by decide) (by decide) maskProof195.down (checked_decode (c := 28269) (d := 26908) (by decide) countProof555.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof556 : PLift (checked 556 mask214 mask196 = 475181115688) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_556 : piece 342 556 = 28323 :=
   piece_left (by decide) (by decide) maskProof214.down (checked_decode (c := 28323) (d := 26920) (by decide) countProof556.down).1
@@ -6862,11 +5443,8 @@ theorem part65_556 : piece 342 556 = 28323 :=
 theorem part66_556 : piece 360 556 = 26920 :=
   piece_left (by decide) (by decide) maskProof196.down (checked_decode (c := 28323) (d := 26920) (by decide) countProof556.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof557 : PLift (checked 557 mask215 mask197 = 479727741230) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_557 : piece 342 557 = 28594 :=
   piece_left (by decide) (by decide) maskProof215.down (checked_decode (c := 28594) (d := 26926) (by decide) countProof557.down).1
@@ -6874,11 +5452,8 @@ theorem part65_557 : piece 342 557 = 28594 :=
 theorem part66_557 : piece 360 557 = 26926 :=
   piece_left (by decide) (by decide) maskProof197.down (checked_decode (c := 28594) (d := 26926) (by decide) countProof557.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof558 : PLift (checked 558 mask216 mask198 = 478553336246) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_558 : piece 342 558 = 28524 :=
   piece_left (by decide) (by decide) maskProof216.down (checked_decode (c := 28524) (d := 27062) (by decide) countProof558.down).1
@@ -6886,11 +5461,8 @@ theorem part65_558 : piece 342 558 = 28524 :=
 theorem part66_558 : piece 360 558 = 27062 :=
   piece_left (by decide) (by decide) maskProof198.down (checked_decode (c := 28524) (d := 27062) (by decide) countProof558.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof559 : PLift (checked 559 mask217 mask199 = 474325477630) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_559 : piece 342 559 = 28272 :=
   piece_left (by decide) (by decide) maskProof217.down (checked_decode (c := 28272) (d := 26878) (by decide) countProof559.down).1
@@ -6898,11 +5470,8 @@ theorem part65_559 : piece 342 559 = 28272 :=
 theorem part66_559 : piece 360 559 = 26878 :=
   piece_left (by decide) (by decide) maskProof199.down (checked_decode (c := 28272) (d := 26878) (by decide) countProof559.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof560 : PLift (checked 560 mask218 mask200 = 476556847400) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_560 : piece 342 560 = 28405 :=
   piece_left (by decide) (by decide) maskProof218.down (checked_decode (c := 28405) (d := 26920) (by decide) countProof560.down).1
@@ -6910,11 +5479,8 @@ theorem part65_560 : piece 342 560 = 28405 :=
 theorem part66_560 : piece 360 560 = 26920 :=
   piece_left (by decide) (by decide) maskProof200.down (checked_decode (c := 28405) (d := 26920) (by decide) countProof560.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof561 : PLift (checked 561 mask219 mask201 = 477345376526) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_561 : piece 342 561 = 28452 :=
   piece_left (by decide) (by decide) maskProof219.down (checked_decode (c := 28452) (d := 26894) (by decide) countProof561.down).1
@@ -6922,11 +5488,8 @@ theorem part65_561 : piece 342 561 = 28452 :=
 theorem part66_561 : piece 360 561 = 26894 :=
   piece_left (by decide) (by decide) maskProof201.down (checked_decode (c := 28452) (d := 26894) (by decide) countProof561.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof562 : PLift (checked 562 mask220 mask202 = 478435895627) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_562 : piece 342 562 = 28517 :=
   piece_left (by decide) (by decide) maskProof220.down (checked_decode (c := 28517) (d := 26955) (by decide) countProof562.down).1
@@ -6934,11 +5497,8 @@ theorem part65_562 : piece 342 562 = 28517 :=
 theorem part66_562 : piece 360 562 = 26955 :=
   piece_left (by decide) (by decide) maskProof202.down (checked_decode (c := 28517) (d := 26955) (by decide) countProof562.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof563 : PLift (checked 563 mask221 mask203 = 476724619537) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_563 : piece 342 563 = 28415 :=
   piece_left (by decide) (by decide) maskProof221.down (checked_decode (c := 28415) (d := 26897) (by decide) countProof563.down).1
@@ -6946,11 +5506,8 @@ theorem part65_563 : piece 342 563 = 28415 :=
 theorem part66_563 : piece 360 563 = 26897 :=
   piece_left (by decide) (by decide) maskProof203.down (checked_decode (c := 28415) (d := 26897) (by decide) countProof563.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof564 : PLift (checked 564 mask222 mask204 = 481942333791) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_564 : piece 342 564 = 28726 :=
   piece_left (by decide) (by decide) maskProof222.down (checked_decode (c := 28726) (d := 26975) (by decide) countProof564.down).1
@@ -6958,11 +5515,8 @@ theorem part65_564 : piece 342 564 = 28726 :=
 theorem part66_564 : piece 360 564 = 26975 :=
   piece_left (by decide) (by decide) maskProof204.down (checked_decode (c := 28726) (d := 26975) (by decide) countProof564.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof565 : PLift (checked 565 mask223 mask205 = 474442918214) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_565 : piece 342 565 = 28279 :=
   piece_left (by decide) (by decide) maskProof223.down (checked_decode (c := 28279) (d := 26950) (by decide) countProof565.down).1
@@ -6970,11 +5524,8 @@ theorem part65_565 : piece 342 565 = 28279 :=
 theorem part66_565 : piece 360 565 = 26950 :=
   piece_left (by decide) (by decide) maskProof205.down (checked_decode (c := 28279) (d := 26950) (by decide) countProof565.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof566 : PLift (checked 566 mask224 mask206 = 474744908051) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_566 : piece 342 566 = 28297 :=
   piece_left (by decide) (by decide) maskProof224.down (checked_decode (c := 28297) (d := 26899) (by decide) countProof566.down).1
@@ -6982,11 +5533,8 @@ theorem part65_566 : piece 342 566 = 28297 :=
 theorem part66_566 : piece 360 566 = 26899 :=
   piece_left (by decide) (by decide) maskProof206.down (checked_decode (c := 28297) (d := 26899) (by decide) countProof566.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof567 : PLift (checked 567 mask225 mask207 = 475449551147) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_567 : piece 342 567 = 28339 :=
   piece_left (by decide) (by decide) maskProof225.down (checked_decode (c := 28339) (d := 26923) (by decide) countProof567.down).1
@@ -6994,11 +5542,8 @@ theorem part65_567 : piece 342 567 = 28339 :=
 theorem part66_567 : piece 360 567 = 26923 :=
   piece_left (by decide) (by decide) maskProof207.down (checked_decode (c := 28339) (d := 26923) (by decide) countProof567.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof568 : PLift (checked 568 mask226 mask208 = 474828794257) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_568 : piece 342 568 = 28302 :=
   piece_left (by decide) (by decide) maskProof226.down (checked_decode (c := 28302) (d := 27025) (by decide) countProof568.down).1
@@ -7006,11 +5551,8 @@ theorem part65_568 : piece 342 568 = 28302 :=
 theorem part66_568 : piece 360 568 = 27025 :=
   piece_left (by decide) (by decide) maskProof208.down (checked_decode (c := 28302) (d := 27025) (by decide) countProof568.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof569 : PLift (checked 569 mask227 mask209 = 473117518078) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_569 : piece 342 569 = 28200 :=
   piece_left (by decide) (by decide) maskProof227.down (checked_decode (c := 28200) (d := 26878) (by decide) countProof569.down).1
@@ -7018,11 +5560,8 @@ theorem part65_569 : piece 342 569 = 28200 :=
 theorem part66_569 : piece 360 569 = 26878 :=
   piece_left (by decide) (by decide) maskProof209.down (checked_decode (c := 28200) (d := 26878) (by decide) countProof569.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof570 : PLift (checked 570 mask228 mask210 = 478335232295) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_570 : piece 342 570 = 28511 :=
   piece_left (by decide) (by decide) maskProof228.down (checked_decode (c := 28511) (d := 26919) (by decide) countProof570.down).1
@@ -7030,11 +5569,8 @@ theorem part65_570 : piece 342 570 = 28511 :=
 theorem part66_570 : piece 360 570 = 26919 :=
   piece_left (by decide) (by decide) maskProof210.down (checked_decode (c := 28511) (d := 26919) (by decide) countProof570.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof571 : PLift (checked 571 mask229 mask211 = 473906047266) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_571 : piece 342 571 = 28247 :=
   piece_left (by decide) (by decide) maskProof229.down (checked_decode (c := 28247) (d := 26914) (by decide) countProof571.down).1
@@ -7042,11 +5578,8 @@ theorem part65_571 : piece 342 571 = 28247 :=
 theorem part66_571 : piece 360 571 = 26914 :=
   piece_left (by decide) (by decide) maskProof211.down (checked_decode (c := 28247) (d := 26914) (by decide) countProof571.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof572 : PLift (checked 572 mask230 mask212 = 480482715875) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_572 : piece 342 572 = 28639 :=
   piece_left (by decide) (by decide) maskProof230.down (checked_decode (c := 28639) (d := 26851) (by decide) countProof572.down).1
@@ -7054,11 +5587,8 @@ theorem part65_572 : piece 342 572 = 28639 :=
 theorem part66_572 : piece 360 572 = 26851 :=
   piece_left (by decide) (by decide) maskProof212.down (checked_decode (c := 28639) (d := 26851) (by decide) countProof572.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof573 : PLift (checked 573 mask231 mask213 = 472731642137) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_573 : piece 342 573 = 28177 :=
   piece_left (by decide) (by decide) maskProof231.down (checked_decode (c := 28177) (d := 26905) (by decide) countProof573.down).1
@@ -7066,11 +5596,8 @@ theorem part65_573 : piece 342 573 = 28177 :=
 theorem part66_573 : piece 360 573 = 26905 :=
   piece_left (by decide) (by decide) maskProof213.down (checked_decode (c := 28177) (d := 26905) (by decide) countProof573.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof574 : PLift (checked 574 mask232 mask214 = 470802262278) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_574 : piece 342 574 = 28062 :=
   piece_left (by decide) (by decide) maskProof232.down (checked_decode (c := 28062) (d := 26886) (by decide) countProof574.down).1
@@ -7078,11 +5605,8 @@ theorem part65_574 : piece 342 574 = 28062 :=
 theorem part66_574 : piece 360 574 = 26886 :=
   piece_left (by decide) (by decide) maskProof214.down (checked_decode (c := 28062) (d := 26886) (by decide) countProof574.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof575 : PLift (checked 575 mask233 mask215 = 475667654777) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_575 : piece 342 575 = 28352 :=
   piece_left (by decide) (by decide) maskProof233.down (checked_decode (c := 28352) (d := 26745) (by decide) countProof575.down).1
@@ -7090,11 +5614,8 @@ theorem part65_575 : piece 342 575 = 28352 :=
 theorem part66_575 : piece 360 575 = 26745 :=
   piece_left (by decide) (by decide) maskProof215.down (checked_decode (c := 28352) (d := 26745) (by decide) countProof575.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof576 : PLift (checked 576 mask234 mask216 = 475013343493) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_576 : piece 342 576 = 28313 :=
   piece_left (by decide) (by decide) maskProof234.down (checked_decode (c := 28313) (d := 26885) (by decide) countProof576.down).1
@@ -7102,11 +5623,8 @@ theorem part65_576 : piece 342 576 = 28313 :=
 theorem part66_576 : piece 360 576 = 26885 :=
   piece_left (by decide) (by decide) maskProof216.down (checked_decode (c := 28313) (d := 26885) (by decide) countProof576.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof577 : PLift (checked 577 mask235 mask217 = 473453062364) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_577 : piece 342 577 = 28220 :=
   piece_left (by decide) (by decide) maskProof235.down (checked_decode (c := 28220) (d := 26844) (by decide) countProof577.down).1
@@ -7114,11 +5632,8 @@ theorem part65_577 : piece 342 577 = 28220 :=
 theorem part66_577 : piece 360 577 = 26844 :=
   piece_left (by decide) (by decide) maskProof217.down (checked_decode (c := 28220) (d := 26844) (by decide) countProof577.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof578 : PLift (checked 578 mask236 mask218 = 472714864677) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_578 : piece 342 578 = 28176 :=
   piece_left (by decide) (by decide) maskProof236.down (checked_decode (c := 28176) (d := 26661) (by decide) countProof578.down).1
@@ -7126,11 +5641,8 @@ theorem part65_578 : piece 342 578 = 28176 :=
 theorem part66_578 : piece 360 578 = 26661 :=
   piece_left (by decide) (by decide) maskProof218.down (checked_decode (c := 28176) (d := 26661) (by decide) countProof578.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof579 : PLift (checked 579 mask237 mask219 = 476875614469) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_579 : piece 342 579 = 28424 :=
   piece_left (by decide) (by decide) maskProof237.down (checked_decode (c := 28424) (d := 26885) (by decide) countProof579.down).1
@@ -7138,11 +5650,8 @@ theorem part65_579 : piece 342 579 = 28424 :=
 theorem part66_579 : piece 360 579 = 26885 :=
   piece_left (by decide) (by decide) maskProof219.down (checked_decode (c := 28424) (d := 26885) (by decide) countProof579.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof580 : PLift (checked 580 mask238 mask220 = 471674677407) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_580 : piece 342 580 = 28114 :=
   piece_left (by decide) (by decide) maskProof238.down (checked_decode (c := 28114) (d := 26783) (by decide) countProof580.down).1
@@ -7150,11 +5659,8 @@ theorem part65_580 : piece 342 580 = 28114 :=
 theorem part66_580 : piece 360 580 = 26783 :=
   piece_left (by decide) (by decide) maskProof220.down (checked_decode (c := 28114) (d := 26783) (by decide) countProof580.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof581 : PLift (checked 581 mask239 mask221 = 474174482512) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_581 : piece 342 581 = 28263 :=
   piece_left (by decide) (by decide) maskProof239.down (checked_decode (c := 28263) (d := 26704) (by decide) countProof581.down).1
@@ -7162,11 +5668,8 @@ theorem part65_581 : piece 342 581 = 28263 :=
 theorem part66_581 : piece 360 581 = 26704 :=
   piece_left (by decide) (by decide) maskProof221.down (checked_decode (c := 28263) (d := 26704) (by decide) countProof581.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof582 : PLift (checked 582 mask240 mask222 = 474493249776) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_582 : piece 342 582 = 28282 :=
   piece_left (by decide) (by decide) maskProof240.down (checked_decode (c := 28282) (d := 26864) (by decide) countProof582.down).1
@@ -7174,11 +5677,8 @@ theorem part65_582 : piece 342 582 = 28282 :=
 theorem part66_582 : piece 360 582 = 26864 :=
   piece_left (by decide) (by decide) maskProof222.down (checked_decode (c := 28282) (d := 26864) (by decide) countProof582.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof583 : PLift (checked 583 mask241 mask223 = 471339133118) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_583 : piece 342 583 = 28094 :=
   piece_left (by decide) (by decide) maskProof241.down (checked_decode (c := 28094) (d := 26814) (by decide) countProof583.down).1
@@ -7186,11 +5686,8 @@ theorem part65_583 : piece 342 583 = 28094 :=
 theorem part66_583 : piece 360 583 = 26814 :=
   piece_left (by decide) (by decide) maskProof223.down (checked_decode (c := 28094) (d := 26814) (by decide) countProof583.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof584 : PLift (checked 584 mask242 mask224 = 474560358573) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_584 : piece 342 584 = 28286 :=
   piece_left (by decide) (by decide) maskProof242.down (checked_decode (c := 28286) (d := 26797) (by decide) countProof584.down).1
@@ -7198,11 +5695,8 @@ theorem part65_584 : piece 342 584 = 28286 :=
 theorem part66_584 : piece 360 584 = 26797 :=
   piece_left (by decide) (by decide) maskProof224.down (checked_decode (c := 28286) (d := 26797) (by decide) countProof584.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof585 : PLift (checked 585 mask243 mask225 = 475063674906) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_585 : piece 342 585 = 28316 :=
   piece_left (by decide) (by decide) maskProof243.down (checked_decode (c := 28316) (d := 26650) (by decide) countProof585.down).1
@@ -7210,11 +5704,8 @@ theorem part65_585 : piece 342 585 = 28316 :=
 theorem part66_585 : piece 360 585 = 26650 :=
   piece_left (by decide) (by decide) maskProof225.down (checked_decode (c := 28316) (d := 26650) (by decide) countProof585.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof586 : PLift (checked 586 mask244 mask226 = 473805384032) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_586 : piece 342 586 = 28241 :=
   piece_left (by decide) (by decide) maskProof244.down (checked_decode (c := 28241) (d := 26976) (by decide) countProof586.down).1
@@ -7222,11 +5713,8 @@ theorem part65_586 : piece 342 586 = 28241 :=
 theorem part66_586 : piece 360 586 = 26976 :=
   piece_left (by decide) (by decide) maskProof226.down (checked_decode (c := 28241) (d := 26976) (by decide) countProof586.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof587 : PLift (checked 587 mask245 mask227 = 469476862038) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_587 : piece 342 587 = 27983 :=
   piece_left (by decide) (by decide) maskProof245.down (checked_decode (c := 27983) (d := 26710) (by decide) countProof587.down).1
@@ -7234,11 +5722,8 @@ theorem part65_587 : piece 342 587 = 27983 :=
 theorem part66_587 : piece 360 587 = 26710 :=
   piece_left (by decide) (by decide) maskProof227.down (checked_decode (c := 27983) (d := 26710) (by decide) countProof587.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof588 : PLift (checked 588 mask246 mask228 = 471423019109) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_588 : piece 342 588 = 28099 :=
   piece_left (by decide) (by decide) maskProof246.down (checked_decode (c := 28099) (d := 26725) (by decide) countProof588.down).1
@@ -7246,11 +5731,8 @@ theorem part65_588 : piece 342 588 = 28099 :=
 theorem part66_588 : piece 360 588 = 26725 :=
   piece_left (by decide) (by decide) maskProof228.down (checked_decode (c := 28099) (d := 26725) (by decide) countProof588.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof589 : PLift (checked 589 mask247 mask229 = 472614201274) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_589 : piece 342 589 = 28170 :=
   piece_left (by decide) (by decide) maskProof247.down (checked_decode (c := 28170) (d := 26554) (by decide) countProof589.down).1
@@ -7258,11 +5740,8 @@ theorem part65_589 : piece 342 589 = 28170 :=
 theorem part66_589 : piece 360 589 = 26554 :=
   piece_left (by decide) (by decide) maskProof229.down (checked_decode (c := 28170) (d := 26554) (by decide) countProof589.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof590 : PLift (checked 590 mask248 mask230 = 470433163456) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_590 : piece 342 590 = 28040 :=
   piece_left (by decide) (by decide) maskProof248.down (checked_decode (c := 28040) (d := 26816) (by decide) countProof590.down).1
@@ -7270,11 +5749,8 @@ theorem part65_590 : piece 342 590 = 28040 :=
 theorem part66_590 : piece 360 590 = 26816 :=
   piece_left (by decide) (by decide) maskProof230.down (checked_decode (c := 28040) (d := 26816) (by decide) countProof590.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof591 : PLift (checked 591 mask249 mask231 = 471574013921) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_591 : piece 342 591 = 28108 :=
   piece_left (by decide) (by decide) maskProof249.down (checked_decode (c := 28108) (d := 26593) (by decide) countProof591.down).1
@@ -7282,11 +5758,8 @@ theorem part65_591 : piece 342 591 = 28108 :=
 theorem part66_591 : piece 360 591 = 26593 :=
   piece_left (by decide) (by decide) maskProof231.down (checked_decode (c := 28108) (d := 26593) (by decide) countProof591.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof592 : PLift (checked 592 mask250 mask232 = 472328988719) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_592 : piece 342 592 = 28153 :=
   piece_left (by decide) (by decide) maskProof250.down (checked_decode (c := 28153) (d := 26671) (by decide) countProof592.down).1
@@ -7294,11 +5767,8 @@ theorem part65_592 : piece 342 592 = 28153 :=
 theorem part66_592 : piece 360 592 = 26671 :=
   piece_left (by decide) (by decide) maskProof232.down (checked_decode (c := 28153) (d := 26671) (by decide) countProof592.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof593 : PLift (checked 593 mask251 mask233 = 472966523000) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_593 : piece 342 593 = 28191 :=
   piece_left (by decide) (by decide) maskProof251.down (checked_decode (c := 28191) (d := 26744) (by decide) countProof593.down).1
@@ -7306,11 +5776,8 @@ theorem part65_593 : piece 342 593 = 28191 :=
 theorem part66_593 : piece 360 593 = 26744 :=
   piece_left (by decide) (by decide) maskProof233.down (checked_decode (c := 28191) (d := 26744) (by decide) countProof593.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof594 : PLift (checked 594 mask252 mask234 = 471087474819) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_594 : piece 342 594 = 28079 :=
   piece_left (by decide) (by decide) maskProof252.down (checked_decode (c := 28079) (d := 26755) (by decide) countProof594.down).1
@@ -7318,11 +5785,8 @@ theorem part65_594 : piece 342 594 = 28079 :=
 theorem part66_594 : piece 360 594 = 26755 :=
   piece_left (by decide) (by decide) maskProof234.down (checked_decode (c := 28079) (d := 26755) (by decide) countProof594.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof595 : PLift (checked 595 mask253 mask235 = 473536948460) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_595 : piece 342 595 = 28225 :=
   piece_left (by decide) (by decide) maskProof253.down (checked_decode (c := 28225) (d := 26860) (by decide) countProof595.down).1
@@ -7330,11 +5794,8 @@ theorem part65_595 : piece 342 595 = 28225 :=
 theorem part66_595 : piece 360 595 = 26860 :=
   piece_left (by decide) (by decide) maskProof235.down (checked_decode (c := 28225) (d := 26860) (by decide) countProof595.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof596 : PLift (checked 596 mask254 mask236 = 471339132951) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_596 : piece 342 596 = 28094 :=
   piece_left (by decide) (by decide) maskProof254.down (checked_decode (c := 28094) (d := 26647) (by decide) countProof596.down).1
@@ -7342,11 +5803,8 @@ theorem part65_596 : piece 342 596 = 28094 :=
 theorem part66_596 : piece 360 596 = 26647 :=
   piece_left (by decide) (by decide) maskProof236.down (checked_decode (c := 28094) (d := 26647) (by decide) countProof596.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof597 : PLift (checked 597 mask255 mask237 = 471607568474) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_597 : piece 342 597 = 28110 :=
   piece_left (by decide) (by decide) maskProof255.down (checked_decode (c := 28110) (d := 26714) (by decide) countProof597.down).1
@@ -7354,11 +5812,8 @@ theorem part65_597 : piece 342 597 = 28110 :=
 theorem part66_597 : piece 360 597 = 26714 :=
   piece_left (by decide) (by decide) maskProof237.down (checked_decode (c := 28110) (d := 26714) (by decide) countProof597.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof598 : PLift (checked 598 mask256 mask238 = 468419897405) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_598 : piece 342 598 = 27920 :=
   piece_left (by decide) (by decide) maskProof256.down (checked_decode (c := 27920) (d := 26685) (by decide) countProof598.down).1
@@ -7366,11 +5821,8 @@ theorem part65_598 : piece 342 598 = 27920 :=
 theorem part66_598 : piece 360 598 = 26685 :=
   piece_left (by decide) (by decide) maskProof238.down (checked_decode (c := 27920) (d := 26685) (by decide) countProof598.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof599 : PLift (checked 599 mask257 mask239 = 474208036766) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_599 : piece 342 599 = 28265 :=
   piece_left (by decide) (by decide) maskProof257.down (checked_decode (c := 28265) (d := 26526) (by decide) countProof599.down).1
@@ -7378,11 +5830,8 @@ theorem part65_599 : piece 342 599 = 28265 :=
 theorem part66_599 : piece 360 599 = 26526 :=
   piece_left (by decide) (by decide) maskProof239.down (checked_decode (c := 28265) (d := 26526) (by decide) countProof599.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof600 : PLift (checked 600 mask258 mask240 = 471037143008) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_600 : piece 342 600 = 28076 :=
   piece_left (by decide) (by decide) maskProof258.down (checked_decode (c := 28076) (d := 26592) (by decide) countProof600.down).1
@@ -7390,11 +5839,8 @@ theorem part65_600 : piece 342 600 = 28076 :=
 theorem part66_600 : piece 360 600 = 26592 :=
   piece_left (by decide) (by decide) maskProof240.down (checked_decode (c := 28076) (d := 26592) (by decide) countProof600.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof601 : PLift (checked 601 mask259 mask241 = 475415996159) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_601 : piece 342 601 = 28337 :=
   piece_left (by decide) (by decide) maskProof259.down (checked_decode (c := 28337) (d := 26367) (by decide) countProof601.down).1
@@ -7402,11 +5848,8 @@ theorem part65_601 : piece 342 601 = 28337 :=
 theorem part66_601 : piece 360 601 = 26367 :=
   piece_left (by decide) (by decide) maskProof241.down (checked_decode (c := 28337) (d := 26367) (by decide) countProof601.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof602 : PLift (checked 602 mask260 mask242 = 471137806667) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_602 : piece 342 602 = 28082 :=
   piece_left (by decide) (by decide) maskProof260.down (checked_decode (c := 28082) (d := 26955) (by decide) countProof602.down).1
@@ -7414,11 +5857,8 @@ theorem part65_602 : piece 342 602 = 28082 :=
 theorem part66_602 : piece 360 602 = 26955 :=
   piece_left (by decide) (by decide) maskProof242.down (checked_decode (c := 28082) (d := 26955) (by decide) countProof602.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof603 : PLift (checked 603 mask261 mask243 = 467883026499) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_603 : piece 342 603 = 27888 :=
   piece_left (by decide) (by decide) maskProof261.down (checked_decode (c := 27888) (d := 26691) (by decide) countProof603.down).1
@@ -7426,11 +5866,8 @@ theorem part65_603 : piece 342 603 = 27888 :=
 theorem part66_603 : piece 360 603 = 26691 :=
   piece_left (by decide) (by decide) maskProof243.down (checked_decode (c := 27888) (d := 26691) (by decide) countProof603.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof604 : PLift (checked 604 mask262 mask244 = 472530315120) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_604 : piece 342 604 = 28165 :=
   piece_left (by decide) (by decide) maskProof262.down (checked_decode (c := 28165) (d := 26480) (by decide) countProof604.down).1
@@ -7438,11 +5875,8 @@ theorem part65_604 : piece 342 604 = 28165 :=
 theorem part66_604 : piece 360 604 = 26480 :=
   piece_left (by decide) (by decide) maskProof244.down (checked_decode (c := 28165) (d := 26480) (by decide) countProof604.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof605 : PLift (checked 605 mask263 mask245 = 468436674311) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_605 : piece 342 605 = 27921 :=
   piece_left (by decide) (by decide) maskProof263.down (checked_decode (c := 27921) (d := 26375) (by decide) countProof605.down).1
@@ -7450,11 +5884,8 @@ theorem part65_605 : piece 342 605 = 27921 :=
 theorem part66_605 : piece 360 605 = 26375 :=
   piece_left (by decide) (by decide) maskProof245.down (checked_decode (c := 27921) (d := 26375) (by decide) countProof605.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof606 : PLift (checked 606 mask264 mask246 = 468973545320) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_606 : piece 342 606 = 27953 :=
   piece_left (by decide) (by decide) maskProof264.down (checked_decode (c := 27953) (d := 26472) (by decide) countProof606.down).1
@@ -7462,11 +5893,8 @@ theorem part65_606 : piece 342 606 = 27953 :=
 theorem part66_606 : piece 360 606 = 26472 :=
   piece_left (by decide) (by decide) maskProof246.down (checked_decode (c := 27953) (d := 26472) (by decide) countProof606.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof607 : PLift (checked 607 mask265 mask247 = 470416385957) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_607 : piece 342 607 = 28039 :=
   piece_left (by decide) (by decide) maskProof265.down (checked_decode (c := 28039) (d := 26533) (by decide) countProof607.down).1
@@ -7474,11 +5902,8 @@ theorem part65_607 : piece 342 607 = 28039 :=
 theorem part66_607 : piece 360 607 = 26533 :=
   piece_left (by decide) (by decide) maskProof247.down (checked_decode (c := 28039) (d := 26533) (by decide) countProof607.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof608 : PLift (checked 608 mask266 mask248 = 470869370590) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_608 : piece 342 608 = 28066 :=
   piece_left (by decide) (by decide) maskProof266.down (checked_decode (c := 28066) (d := 26334) (by decide) countProof608.down).1
@@ -7486,11 +5911,8 @@ theorem part65_608 : piece 342 608 = 28066 :=
 theorem part66_608 : piece 360 608 = 26334 :=
   piece_left (by decide) (by decide) maskProof248.down (checked_decode (c := 28066) (d := 26334) (by decide) countProof608.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof609 : PLift (checked 609 mask267 mask249 = 471506905131) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_609 : piece 342 609 = 28104 :=
   piece_left (by decide) (by decide) maskProof267.down (checked_decode (c := 28104) (d := 26667) (by decide) countProof609.down).1
@@ -7498,11 +5920,8 @@ theorem part65_609 : piece 342 609 = 28104 :=
 theorem part66_609 : piece 360 609 = 26667 :=
   piece_left (by decide) (by decide) maskProof249.down (checked_decode (c := 28104) (d := 26667) (by decide) countProof609.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof610 : PLift (checked 610 mask268 mask250 = 471926335230) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_610 : piece 342 610 = 28129 :=
   piece_left (by decide) (by decide) maskProof268.down (checked_decode (c := 28129) (d := 26366) (by decide) countProof610.down).1
@@ -7510,11 +5929,8 @@ theorem part65_610 : piece 342 610 = 28129 :=
 theorem part66_610 : piece 360 610 = 26366 :=
   piece_left (by decide) (by decide) maskProof250.down (checked_decode (c := 28129) (d := 26366) (by decide) countProof610.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof611 : PLift (checked 611 mask269 mask251 = 474912679911) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_611 : piece 342 611 = 28307 :=
   piece_left (by decide) (by decide) maskProof269.down (checked_decode (c := 28307) (d := 26599) (by decide) countProof611.down).1
@@ -7522,11 +5938,8 @@ theorem part65_611 : piece 342 611 = 28307 :=
 theorem part66_611 : piece 360 611 = 26599 :=
   piece_left (by decide) (by decide) maskProof251.down (checked_decode (c := 28307) (d := 26599) (by decide) countProof611.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof612 : PLift (checked 612 mask270 mask252 = 472714864682) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_612 : piece 342 612 = 28176 :=
   piece_left (by decide) (by decide) maskProof270.down (checked_decode (c := 28176) (d := 26666) (by decide) countProof612.down).1
@@ -7534,11 +5947,8 @@ theorem part65_612 : piece 342 612 = 28176 :=
 theorem part66_612 : piece 360 612 = 26666 :=
   piece_left (by decide) (by decide) maskProof252.down (checked_decode (c := 28176) (d := 26666) (by decide) countProof612.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof613 : PLift (checked 613 mask271 mask253 = 467832694812) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_613 : piece 342 613 = 27885 :=
   piece_left (by decide) (by decide) maskProof271.down (checked_decode (c := 27885) (d := 26652) (by decide) countProof613.down).1
@@ -7546,11 +5956,8 @@ theorem part65_613 : piece 342 613 = 27885 :=
 theorem part66_613 : piece 360 613 = 26652 :=
   piece_left (by decide) (by decide) maskProof253.down (checked_decode (c := 27885) (d := 26652) (by decide) countProof613.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof614 : PLift (checked 614 mask272 mask254 = 472328988694) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_614 : piece 342 614 = 28153 :=
   piece_left (by decide) (by decide) maskProof272.down (checked_decode (c := 28153) (d := 26646) (by decide) countProof614.down).1
@@ -7558,11 +5965,8 @@ theorem part65_614 : piece 342 614 = 28153 :=
 theorem part66_614 : piece 360 614 = 26646 :=
   piece_left (by decide) (by decide) maskProof254.down (checked_decode (c := 28153) (d := 26646) (by decide) countProof614.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof615 : PLift (checked 615 mask273 mask255 = 469342644013) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_615 : piece 342 615 = 27975 :=
   piece_left (by decide) (by decide) maskProof273.down (checked_decode (c := 27975) (d := 26413) (by decide) countProof615.down).1
@@ -7570,11 +5974,8 @@ theorem part65_615 : piece 342 615 = 27975 :=
 theorem part66_615 : piece 360 615 = 26413 :=
   piece_left (by decide) (by decide) maskProof255.down (checked_decode (c := 27975) (d := 26413) (by decide) countProof615.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof616 : PLift (checked 616 mask274 mask256 = 469963400965) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_616 : piece 342 616 = 28012 :=
   piece_left (by decide) (by decide) maskProof274.down (checked_decode (c := 28012) (d := 26373) (by decide) countProof616.down).1
@@ -7582,11 +5983,8 @@ theorem part65_616 : piece 342 616 = 28012 :=
 theorem part66_616 : piece 360 616 = 26373 :=
   piece_left (by decide) (by decide) maskProof256.down (checked_decode (c := 28012) (d := 26373) (by decide) countProof616.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof617 : PLift (checked 617 mask275 mask257 = 471792117771) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_617 : piece 342 617 = 28121 :=
   piece_left (by decide) (by decide) maskProof275.down (checked_decode (c := 28121) (d := 26635) (by decide) countProof617.down).1
@@ -7594,11 +5992,8 @@ theorem part65_617 : piece 342 617 = 28121 :=
 theorem part66_617 : piece 360 617 = 26635 :=
   piece_left (by decide) (by decide) maskProof257.down (checked_decode (c := 28121) (d := 26635) (by decide) countProof617.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof618 : PLift (checked 618 mask276 mask258 = 471238469511) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_618 : piece 342 618 = 28088 :=
   piece_left (by decide) (by decide) maskProof276.down (checked_decode (c := 28088) (d := 26503) (by decide) countProof618.down).1
@@ -7606,11 +6001,8 @@ theorem part65_618 : piece 342 618 = 28088 :=
 theorem part66_618 : piece 360 618 = 26503 :=
   piece_left (by decide) (by decide) maskProof258.down (checked_decode (c := 28088) (d := 26503) (by decide) countProof618.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof619 : PLift (checked 619 mask277 mask259 = 468772218713) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_619 : piece 342 619 = 27941 :=
   piece_left (by decide) (by decide) maskProof277.down (checked_decode (c := 27941) (d := 26457) (by decide) countProof619.down).1
@@ -7618,11 +6010,8 @@ theorem part65_619 : piece 342 619 = 27941 :=
 theorem part66_619 : piece 360 619 = 26457 :=
   piece_left (by decide) (by decide) maskProof259.down (checked_decode (c := 27941) (d := 26457) (by decide) countProof619.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof620 : PLift (checked 620 mask278 mask260 = 473453062214) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_620 : piece 342 620 = 28220 :=
   piece_left (by decide) (by decide) maskProof278.down (checked_decode (c := 28220) (d := 26694) (by decide) countProof620.down).1
@@ -7630,11 +6019,8 @@ theorem part65_620 : piece 342 620 = 28220 :=
 theorem part66_620 : piece 360 620 = 26694 :=
   piece_left (by decide) (by decide) maskProof260.down (checked_decode (c := 28220) (d := 26694) (by decide) countProof620.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof621 : PLift (checked 621 mask279 mask261 = 470567380850) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_621 : piece 342 621 = 28048 :=
   piece_left (by decide) (by decide) maskProof279.down (checked_decode (c := 28048) (d := 26482) (by decide) countProof621.down).1
@@ -7642,11 +6028,8 @@ theorem part65_621 : piece 342 621 = 28048 :=
 theorem part66_621 : piece 360 621 = 26482 :=
   piece_left (by decide) (by decide) maskProof261.down (checked_decode (c := 28048) (d := 26482) (by decide) countProof621.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof622 : PLift (checked 622 mask280 mask262 = 469560747698) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_622 : piece 342 622 = 27988 :=
   piece_left (by decide) (by decide) maskProof280.down (checked_decode (c := 27988) (d := 26290) (by decide) countProof622.down).1
@@ -7654,11 +6037,8 @@ theorem part65_622 : piece 342 622 = 27988 :=
 theorem part66_622 : piece 360 622 = 26290 :=
   piece_left (by decide) (by decide) maskProof262.down (checked_decode (c := 27988) (d := 26290) (by decide) countProof622.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof623 : PLift (checked 623 mask281 mask263 = 469258757816) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_623 : piece 342 623 = 27970 :=
   piece_left (by decide) (by decide) maskProof281.down (checked_decode (c := 27970) (d := 26296) (by decide) countProof623.down).1
@@ -7666,11 +6046,8 @@ theorem part65_623 : piece 342 623 = 27970 :=
 theorem part66_623 : piece 360 623 = 26296 :=
   piece_left (by decide) (by decide) maskProof263.down (checked_decode (c := 27970) (d := 26296) (by decide) countProof623.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof624 : PLift (checked 624 mask282 mask264 = 468856104981) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_624 : piece 342 624 = 27946 :=
   piece_left (by decide) (by decide) maskProof282.down (checked_decode (c := 27946) (d := 26645) (by decide) countProof624.down).1
@@ -7678,11 +6055,8 @@ theorem part65_624 : piece 342 624 = 27946 :=
 theorem part66_624 : piece 360 624 = 26645 :=
   piece_left (by decide) (by decide) maskProof264.down (checked_decode (c := 27946) (d := 26645) (by decide) countProof624.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof625 : PLift (checked 625 mask283 mask265 = 465802651520) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_625 : piece 342 625 = 27764 :=
   piece_left (by decide) (by decide) maskProof283.down (checked_decode (c := 27764) (d := 26496) (by decide) countProof625.down).1
@@ -7690,11 +6064,8 @@ theorem part65_625 : piece 342 625 = 27764 :=
 theorem part66_625 : piece 360 625 = 26496 :=
   piece_left (by decide) (by decide) maskProof265.down (checked_decode (c := 27764) (d := 26496) (by decide) countProof625.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof626 : PLift (checked 626 mask284 mask266 = 467094497116) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_626 : piece 342 626 = 27841 :=
   piece_left (by decide) (by decide) maskProof284.down (checked_decode (c := 27841) (d := 26460) (by decide) countProof626.down).1
@@ -7702,11 +6073,8 @@ theorem part65_626 : piece 342 626 = 27841 :=
 theorem part66_626 : piece 360 626 = 26460 :=
   piece_left (by decide) (by decide) maskProof266.down (checked_decode (c := 27841) (d := 26460) (by decide) countProof626.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof627 : PLift (checked 627 mask285 mask267 = 468621223728) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_627 : piece 342 627 = 27932 :=
   piece_left (by decide) (by decide) maskProof285.down (checked_decode (c := 27932) (d := 26416) (by decide) countProof627.down).1
@@ -7714,11 +6082,8 @@ theorem part65_627 : piece 342 627 = 27932 :=
 theorem part66_627 : piece 360 627 = 26416 :=
   piece_left (by decide) (by decide) maskProof267.down (checked_decode (c := 27932) (d := 26416) (by decide) countProof627.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof628 : PLift (checked 628 mask286 mask268 = 465718765295) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_628 : piece 342 628 = 27759 :=
   piece_left (by decide) (by decide) maskProof286.down (checked_decode (c := 27759) (d := 26351) (by decide) countProof628.down).1
@@ -7726,11 +6091,8 @@ theorem part65_628 : piece 342 628 = 27759 :=
 theorem part66_628 : piece 360 628 = 26351 :=
   piece_left (by decide) (by decide) maskProof268.down (checked_decode (c := 27759) (d := 26351) (by decide) countProof628.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof629 : PLift (checked 629 mask287 mask269 = 466440185748) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_629 : piece 342 629 = 27802 :=
   piece_left (by decide) (by decide) maskProof287.down (checked_decode (c := 27802) (d := 26516) (by decide) countProof629.down).1
@@ -7738,11 +6100,8 @@ theorem part65_629 : piece 342 629 = 27802 :=
 theorem part66_629 : piece 360 629 = 26516 :=
   piece_left (by decide) (by decide) maskProof269.down (checked_decode (c := 27802) (d := 26516) (by decide) countProof629.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof630 : PLift (checked 630 mask288 mask270 = 468990322717) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_630 : piece 342 630 = 27954 :=
   piece_left (by decide) (by decide) maskProof288.down (checked_decode (c := 27954) (d := 26653) (by decide) countProof630.down).1
@@ -7750,11 +6109,8 @@ theorem part65_630 : piece 342 630 = 27954 :=
 theorem part66_630 : piece 360 630 = 26653 :=
   piece_left (by decide) (by decide) maskProof270.down (checked_decode (c := 27954) (d := 26653) (by decide) countProof630.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof631 : PLift (checked 631 mask289 mask271 = 470533826383) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_631 : piece 342 631 = 28046 :=
   piece_left (by decide) (by decide) maskProof289.down (checked_decode (c := 28046) (d := 26447) (by decide) countProof631.down).1
@@ -7762,11 +6118,8 @@ theorem part65_631 : piece 342 631 = 28046 :=
 theorem part66_631 : piece 360 631 = 26447 :=
   piece_left (by decide) (by decide) maskProof271.down (checked_decode (c := 28046) (d := 26447) (by decide) countProof631.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof632 : PLift (checked 632 mask290 mask272 = 466960279444) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_632 : piece 342 632 = 27833 :=
   piece_left (by decide) (by decide) maskProof290.down (checked_decode (c := 27833) (d := 26516) (by decide) countProof632.down).1
@@ -7774,11 +6127,8 @@ theorem part65_632 : piece 342 632 = 27833 :=
 theorem part66_632 : piece 360 632 = 26516 :=
   piece_left (by decide) (by decide) maskProof272.down (checked_decode (c := 27833) (d := 26516) (by decide) countProof632.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof633 : PLift (checked 633 mask291 mask273 = 466842838794) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_633 : piece 342 633 = 27826 :=
   piece_left (by decide) (by decide) maskProof291.down (checked_decode (c := 27826) (d := 26378) (by decide) countProof633.down).1
@@ -7786,11 +6136,8 @@ theorem part65_633 : piece 342 633 = 27826 :=
 theorem part66_633 : piece 360 633 = 26378 :=
   piece_left (by decide) (by decide) maskProof273.down (checked_decode (c := 27826) (d := 26378) (by decide) countProof633.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof634 : PLift (checked 634 mask292 mask274 = 461977445913) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_634 : piece 342 634 = 27536 :=
   piece_left (by decide) (by decide) maskProof292.down (checked_decode (c := 27536) (d := 26137) (by decide) countProof634.down).1
@@ -7798,11 +6145,8 @@ theorem part65_634 : piece 342 634 = 27536 :=
 theorem part66_634 : piece 360 634 = 26137 :=
   piece_left (by decide) (by decide) maskProof274.down (checked_decode (c := 27536) (d := 26137) (by decide) countProof634.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof635 : PLift (checked 635 mask293 mask275 = 465668433808) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_635 : piece 342 635 = 27756 :=
   piece_left (by decide) (by decide) maskProof293.down (checked_decode (c := 27756) (d := 26512) (by decide) countProof635.down).1
@@ -7810,11 +6154,8 @@ theorem part65_635 : piece 342 635 = 27756 :=
 theorem part66_635 : piece 360 635 = 26512 :=
   piece_left (by decide) (by decide) maskProof275.down (checked_decode (c := 27756) (d := 26512) (by decide) countProof635.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof636 : PLift (checked 636 mask294 mask276 = 471188137496) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_636 : piece 342 636 = 28085 :=
   piece_left (by decide) (by decide) maskProof294.down (checked_decode (c := 28085) (d := 26136) (by decide) countProof636.down).1
@@ -7822,11 +6163,8 @@ theorem part65_636 : piece 342 636 = 28085 :=
 theorem part66_636 : piece 360 636 = 26136 :=
   piece_left (by decide) (by decide) maskProof276.down (checked_decode (c := 28085) (d := 26136) (by decide) countProof636.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof637 : PLift (checked 637 mask295 mask277 = 467849471755) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_637 : piece 342 637 = 27886 :=
   piece_left (by decide) (by decide) maskProof295.down (checked_decode (c := 27886) (d := 26379) (by decide) countProof637.down).1
@@ -7834,11 +6172,8 @@ theorem part65_637 : piece 342 637 = 27886 :=
 theorem part66_637 : piece 360 637 = 26379 :=
   piece_left (by decide) (by decide) maskProof277.down (checked_decode (c := 27886) (d := 26379) (by decide) countProof637.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof638 : PLift (checked 638 mask296 mask278 = 464359810911) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_638 : piece 342 638 = 27678 :=
   piece_left (by decide) (by decide) maskProof296.down (checked_decode (c := 27678) (d := 26463) (by decide) countProof638.down).1
@@ -7846,11 +6181,8 @@ theorem part65_638 : piece 342 638 = 27678 :=
 theorem part66_638 : piece 360 638 = 26463 :=
   piece_left (by decide) (by decide) maskProof278.down (checked_decode (c := 27678) (d := 26463) (by decide) countProof638.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof639 : PLift (checked 639 mask297 mask279 = 469241980652) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_639 : piece 342 639 = 27969 :=
   piece_left (by decide) (by decide) maskProof297.down (checked_decode (c := 27969) (d := 26348) (by decide) countProof639.down).1
@@ -7858,11 +6190,8 @@ theorem part65_639 : piece 342 639 = 27969 :=
 theorem part66_639 : piece 360 639 = 26348 :=
   piece_left (by decide) (by decide) maskProof279.down (checked_decode (c := 27969) (d := 26348) (by decide) countProof639.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof640 : PLift (checked 640 mask298 mask280 = 465181894689) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_640 : piece 342 640 = 27727 :=
   piece_left (by decide) (by decide) maskProof298.down (checked_decode (c := 27727) (d := 26657) (by decide) countProof640.down).1
@@ -7870,11 +6199,8 @@ theorem part65_640 : piece 342 640 = 27727 :=
 theorem part66_640 : piece 360 640 = 26657 :=
   piece_left (by decide) (by decide) maskProof280.down (checked_decode (c := 27727) (d := 26657) (by decide) countProof640.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof641 : PLift (checked 641 mask299 mask281 = 469090985596) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_641 : piece 342 641 = 27960 :=
   piece_left (by decide) (by decide) maskProof299.down (checked_decode (c := 27960) (d := 26236) (by decide) countProof641.down).1
@@ -7882,11 +6208,8 @@ theorem part65_641 : piece 342 641 = 27960 :=
 theorem part66_641 : piece 360 641 = 26236 :=
   piece_left (by decide) (by decide) maskProof281.down (checked_decode (c := 27960) (d := 26236) (by decide) countProof641.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof642 : PLift (checked 642 mask300 mask282 = 466423408402) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_642 : piece 342 642 = 27801 :=
   piece_left (by decide) (by decide) maskProof300.down (checked_decode (c := 27801) (d := 26386) (by decide) countProof642.down).1
@@ -7894,11 +6217,8 @@ theorem part65_642 : piece 342 642 = 27801 :=
 theorem part66_642 : piece 360 642 = 26386 :=
   piece_left (by decide) (by decide) maskProof282.down (checked_decode (c := 27801) (d := 26386) (by decide) countProof642.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof643 : PLift (checked 643 mask301 mask283 = 464661800756) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_643 : piece 342 643 = 27696 :=
   piece_left (by decide) (by decide) maskProof301.down (checked_decode (c := 27696) (d := 26420) (by decide) countProof643.down).1
@@ -7906,11 +6226,8 @@ theorem part65_643 : piece 342 643 = 27696 :=
 theorem part66_643 : piece 360 643 = 26420 :=
   piece_left (by decide) (by decide) maskProof283.down (checked_decode (c := 27696) (d := 26420) (by decide) countProof643.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof644 : PLift (checked 644 mask302 mask284 = 465467107030) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_644 : piece 342 644 = 27744 :=
   piece_left (by decide) (by decide) maskProof302.down (checked_decode (c := 27744) (d := 26326) (by decide) countProof644.down).1
@@ -7918,11 +6235,8 @@ theorem part65_644 : piece 342 644 = 27744 :=
 theorem part66_644 : piece 360 644 = 26326 :=
   piece_left (by decide) (by decide) maskProof284.down (checked_decode (c := 27744) (d := 26326) (by decide) countProof644.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof645 : PLift (checked 645 mask303 mask285 = 464896681601) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_645 : piece 342 645 = 27710 :=
   piece_left (by decide) (by decide) maskProof303.down (checked_decode (c := 27710) (d := 26241) (by decide) countProof645.down).1
@@ -7930,11 +6244,8 @@ theorem part65_645 : piece 342 645 = 27710 :=
 theorem part66_645 : piece 360 645 = 26241 :=
   piece_left (by decide) (by decide) maskProof285.down (checked_decode (c := 27710) (d := 26241) (by decide) countProof645.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof646 : PLift (checked 646 mask304 mask286 = 462480762687) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_646 : piece 342 646 = 27566 :=
   piece_left (by decide) (by decide) maskProof304.down (checked_decode (c := 27566) (d := 26431) (by decide) countProof646.down).1
@@ -7942,11 +6253,8 @@ theorem part65_646 : piece 342 646 = 27566 :=
 theorem part66_646 : piece 360 646 = 26431 :=
   piece_left (by decide) (by decide) maskProof286.down (checked_decode (c := 27566) (d := 26431) (by decide) countProof646.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof647 : PLift (checked 647 mask305 mask287 = 464376588030) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_647 : piece 342 647 = 27679 :=
   piece_left (by decide) (by decide) maskProof305.down (checked_decode (c := 27679) (d := 26366) (by decide) countProof647.down).1
@@ -7954,11 +6262,8 @@ theorem part65_647 : piece 342 647 = 27679 :=
 theorem part66_647 : piece 360 647 = 26366 :=
   piece_left (by decide) (by decide) maskProof287.down (checked_decode (c := 27679) (d := 26366) (by decide) countProof647.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof648 : PLift (checked 648 mask306 mask288 = 460652045952) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_648 : piece 342 648 = 27457 :=
   piece_left (by decide) (by decide) maskProof306.down (checked_decode (c := 27457) (d := 26240) (by decide) countProof648.down).1
@@ -7966,11 +6271,8 @@ theorem part65_648 : piece 342 648 = 27457 :=
 theorem part66_648 : piece 360 648 = 26240 :=
   piece_left (by decide) (by decide) maskProof288.down (checked_decode (c := 27457) (d := 26240) (by decide) countProof648.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof649 : PLift (checked 649 mask307 mask289 = 468906436211) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_649 : piece 342 649 = 27949 :=
   piece_left (by decide) (by decide) maskProof307.down (checked_decode (c := 27949) (d := 26227) (by decide) countProof649.down).1
@@ -7978,11 +6280,8 @@ theorem part65_649 : piece 342 649 = 27949 :=
 theorem part66_649 : piece 360 649 = 26227 :=
   piece_left (by decide) (by decide) maskProof289.down (checked_decode (c := 27949) (d := 26227) (by decide) countProof649.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof650 : PLift (checked 650 mask308 mask290 = 467161605729) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_650 : piece 342 650 = 27845 :=
   piece_left (by decide) (by decide) maskProof308.down (checked_decode (c := 27845) (d := 26209) (by decide) countProof650.down).1
@@ -7990,11 +6289,8 @@ theorem part65_650 : piece 342 650 = 27845 :=
 theorem part66_650 : piece 360 650 = 26209 :=
   piece_left (by decide) (by decide) maskProof290.down (checked_decode (c := 27845) (d := 26209) (by decide) countProof650.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof651 : PLift (checked 651 mask309 mask291 = 465802651379) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_651 : piece 342 651 = 27764 :=
   piece_left (by decide) (by decide) maskProof309.down (checked_decode (c := 27764) (d := 26355) (by decide) countProof651.down).1
@@ -8002,11 +6298,8 @@ theorem part65_651 : piece 342 651 = 27764 :=
 theorem part66_651 : piece 360 651 = 26355 :=
   piece_left (by decide) (by decide) maskProof291.down (checked_decode (c := 27764) (d := 26355) (by decide) countProof651.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof652 : PLift (checked 652 mask310 mask292 = 467899803248) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_652 : piece 342 652 = 27889 :=
   piece_left (by decide) (by decide) maskProof310.down (checked_decode (c := 27889) (d := 26224) (by decide) countProof652.down).1
@@ -8014,11 +6307,8 @@ theorem part65_652 : piece 342 652 = 27889 :=
 theorem part66_652 : piece 360 652 = 26224 :=
   piece_left (by decide) (by decide) maskProof292.down (checked_decode (c := 27889) (d := 26224) (by decide) countProof652.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof653 : PLift (checked 653 mask311 mask293 = 466708620930) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_653 : piece 342 653 = 27818 :=
   piece_left (by decide) (by decide) maskProof311.down (checked_decode (c := 27818) (d := 26242) (by decide) countProof653.down).1
@@ -8026,11 +6316,8 @@ theorem part65_653 : piece 342 653 = 27818 :=
 theorem part66_653 : piece 360 653 = 26242 :=
   piece_left (by decide) (by decide) maskProof293.down (checked_decode (c := 27818) (d := 26242) (by decide) countProof653.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof654 : PLift (checked 654 mask312 mask294 = 466222081651) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_654 : piece 342 654 = 27789 :=
   piece_left (by decide) (by decide) maskProof312.down (checked_decode (c := 27789) (d := 26227) (by decide) countProof654.down).1
@@ -8038,11 +6325,8 @@ theorem part65_654 : piece 342 654 = 27789 :=
 theorem part66_654 : piece 360 654 = 26227 :=
   piece_left (by decide) (by decide) maskProof294.down (checked_decode (c := 27789) (d := 26227) (by decide) countProof654.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof655 : PLift (checked 655 mask313 mask295 = 463218960006) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_655 : piece 342 655 = 27610 :=
   piece_left (by decide) (by decide) maskProof313.down (checked_decode (c := 27610) (d := 26246) (by decide) countProof655.down).1
@@ -8050,11 +6334,8 @@ theorem part65_655 : piece 342 655 = 27610 :=
 theorem part66_655 : piece 360 655 = 26246 :=
   piece_left (by decide) (by decide) maskProof295.down (checked_decode (c := 27610) (d := 26246) (by decide) countProof655.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof656 : PLift (checked 656 mask314 mask296 = 470634489477) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_656 : piece 342 656 = 28052 :=
   piece_left (by decide) (by decide) maskProof314.down (checked_decode (c := 28052) (d := 26245) (by decide) countProof656.down).1
@@ -8062,11 +6343,8 @@ theorem part65_656 : piece 342 656 = 28052 :=
 theorem part66_656 : piece 360 656 = 26245 :=
   piece_left (by decide) (by decide) maskProof296.down (checked_decode (c := 28052) (d := 26245) (by decide) countProof656.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof657 : PLift (checked 657 mask315 mask297 = 466725398101) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_657 : piece 342 657 = 27819 :=
   piece_left (by decide) (by decide) maskProof315.down (checked_decode (c := 27819) (d := 26197) (by decide) countProof657.down).1
@@ -8074,11 +6352,8 @@ theorem part65_657 : piece 342 657 = 27819 :=
 theorem part66_657 : piece 360 657 = 26197 :=
   piece_left (by decide) (by decide) maskProof297.down (checked_decode (c := 27819) (d := 26197) (by decide) countProof657.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof658 : PLift (checked 658 mask316 mask298 = 466473739977) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_658 : piece 342 658 = 27804 :=
   piece_left (by decide) (by decide) maskProof316.down (checked_decode (c := 27804) (d := 26313) (by decide) countProof658.down).1
@@ -8086,11 +6361,8 @@ theorem part65_658 : piece 342 658 = 27804 :=
 theorem part66_658 : piece 360 658 = 26313 :=
   piece_left (by decide) (by decide) maskProof298.down (checked_decode (c := 27804) (d := 26313) (by decide) countProof658.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof659 : PLift (checked 659 mask317 mask299 = 465601324794) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_659 : piece 342 659 = 27752 :=
   piece_left (by decide) (by decide) maskProof317.down (checked_decode (c := 27752) (d := 26362) (by decide) countProof659.down).1
@@ -8098,11 +6370,8 @@ theorem part65_659 : piece 342 659 = 27752 :=
 theorem part66_659 : piece 360 659 = 26362 :=
   piece_left (by decide) (by decide) maskProof299.down (checked_decode (c := 27752) (d := 26362) (by decide) countProof659.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof660 : PLift (checked 660 mask318 mask300 = 467782362701) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_660 : piece 342 660 = 27882 :=
   piece_left (by decide) (by decide) maskProof318.down (checked_decode (c := 27882) (d := 26189) (by decide) countProof660.down).1
@@ -8110,11 +6379,8 @@ theorem part65_660 : piece 342 660 = 27882 :=
 theorem part66_660 : piece 360 660 = 26189 :=
   piece_left (by decide) (by decide) maskProof300.down (checked_decode (c := 27882) (d := 26189) (by decide) countProof660.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof661 : PLift (checked 661 mask319 mask301 = 463990711930) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_661 : piece 342 661 = 27656 :=
   piece_left (by decide) (by decide) maskProof319.down (checked_decode (c := 27656) (d := 26234) (by decide) countProof661.down).1
@@ -8122,11 +6388,8 @@ theorem part65_661 : piece 342 661 = 27656 :=
 theorem part66_661 : piece 360 661 = 26234 :=
   piece_left (by decide) (by decide) maskProof301.down (checked_decode (c := 27656) (d := 26234) (by decide) countProof661.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof662 : PLift (checked 662 mask320 mask302 = 466255636107) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_662 : piece 342 662 = 27791 :=
   piece_left (by decide) (by decide) maskProof320.down (checked_decode (c := 27791) (d := 26251) (by decide) countProof662.down).1
@@ -8134,11 +6397,8 @@ theorem part65_662 : piece 342 662 = 27791 :=
 theorem part66_662 : piece 360 662 = 26251 :=
   piece_left (by decide) (by decide) maskProof302.down (checked_decode (c := 27791) (d := 26251) (by decide) countProof662.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof663 : PLift (checked 663 mask321 mask303 = 464645023290) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_663 : piece 342 663 = 27695 :=
   piece_left (by decide) (by decide) maskProof321.down (checked_decode (c := 27695) (d := 26170) (by decide) countProof663.down).1
@@ -8146,11 +6406,8 @@ theorem part65_663 : piece 342 663 = 27695 :=
 theorem part66_663 : piece 360 663 = 26170 :=
   piece_left (by decide) (by decide) maskProof303.down (checked_decode (c := 27695) (d := 26170) (by decide) countProof663.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof664 : PLift (checked 664 mask322 mask304 = 467362932404) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_664 : piece 342 664 = 27857 :=
   piece_left (by decide) (by decide) maskProof322.down (checked_decode (c := 27857) (d := 26292) (by decide) countProof664.down).1
@@ -8158,11 +6415,8 @@ theorem part65_664 : piece 342 664 = 27857 :=
 theorem part66_664 : piece 360 664 = 26292 :=
   piece_left (by decide) (by decide) maskProof304.down (checked_decode (c := 27857) (d := 26292) (by decide) countProof664.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof665 : PLift (checked 665 mask323 mask305 = 464947013070) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_665 : piece 342 665 = 27713 :=
   piece_left (by decide) (by decide) maskProof323.down (checked_decode (c := 27713) (d := 26062) (by decide) countProof665.down).1
@@ -8170,11 +6424,8 @@ theorem part65_665 : piece 342 665 = 27713 :=
 theorem part66_665 : piece 360 665 = 26062 :=
   piece_left (by decide) (by decide) maskProof305.down (checked_decode (c := 27713) (d := 26062) (by decide) countProof665.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof666 : PLift (checked 666 mask324 mask306 = 463369954998) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_666 : piece 342 666 = 27619 :=
   piece_left (by decide) (by decide) maskProof324.down (checked_decode (c := 27619) (d := 26294) (by decide) countProof666.down).1
@@ -8182,11 +6433,8 @@ theorem part65_666 : piece 342 666 = 27619 :=
 theorem part66_666 : piece 360 666 = 26294 :=
   piece_left (by decide) (by decide) maskProof306.down (checked_decode (c := 27619) (d := 26294) (by decide) countProof666.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof667 : PLift (checked 667 mask325 mask307 = 462178772599) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_667 : piece 342 667 = 27548 :=
   piece_left (by decide) (by decide) maskProof325.down (checked_decode (c := 27548) (d := 26231) (by decide) countProof667.down).1
@@ -8194,11 +6442,8 @@ theorem part65_667 : piece 342 667 = 27548 :=
 theorem part66_667 : piece 360 667 = 26231 :=
   piece_left (by decide) (by decide) maskProof307.down (checked_decode (c := 27548) (d := 26231) (by decide) countProof667.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof668 : PLift (checked 668 mask326 mask308 = 465181894430) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_668 : piece 342 668 = 27727 :=
   piece_left (by decide) (by decide) maskProof326.down (checked_decode (c := 27727) (d := 26398) (by decide) countProof668.down).1
@@ -8206,11 +6451,8 @@ theorem part65_668 : piece 342 668 = 27727 :=
 theorem part66_668 : piece 360 668 = 26398 :=
   piece_left (by decide) (by decide) maskProof308.down (checked_decode (c := 27727) (d := 26398) (by decide) countProof668.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof669 : PLift (checked 669 mask327 mask309 = 462480762436) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_669 : piece 342 669 = 27566 :=
   piece_left (by decide) (by decide) maskProof327.down (checked_decode (c := 27566) (d := 26180) (by decide) countProof669.down).1
@@ -8218,11 +6460,8 @@ theorem part65_669 : piece 342 669 = 27566 :=
 theorem part66_669 : piece 360 669 = 26180 :=
   piece_left (by decide) (by decide) maskProof309.down (checked_decode (c := 27566) (d := 26180) (by decide) countProof669.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof670 : PLift (checked 670 mask328 mask310 = 462363321914) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_670 : piece 342 670 = 27559 :=
   piece_left (by decide) (by decide) maskProof328.down (checked_decode (c := 27559) (d := 26170) (by decide) countProof670.down).1
@@ -8230,11 +6469,8 @@ theorem part65_670 : piece 342 670 = 27559 :=
 theorem part66_670 : piece 360 670 = 26170 :=
   piece_left (by decide) (by decide) maskProof310.down (checked_decode (c := 27559) (d := 26170) (by decide) countProof670.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof671 : PLift (checked 671 mask329 mask311 = 466020754970) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_671 : piece 342 671 = 27777 :=
   piece_left (by decide) (by decide) maskProof329.down (checked_decode (c := 27777) (d := 26138) (by decide) countProof671.down).1
@@ -8242,11 +6478,8 @@ theorem part65_671 : piece 342 671 = 27777 :=
 theorem part66_671 : piece 360 671 = 26138 :=
   piece_left (by decide) (by decide) maskProof311.down (checked_decode (c := 27777) (d := 26138) (by decide) countProof671.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof672 : PLift (checked 672 mask330 mask312 = 460249392784) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_672 : piece 342 672 = 27433 :=
   piece_left (by decide) (by decide) maskProof330.down (checked_decode (c := 27433) (d := 26256) (by decide) countProof672.down).1
@@ -8254,11 +6487,8 @@ theorem part65_672 : piece 342 672 = 27433 :=
 theorem part66_672 : piece 360 672 = 26256 :=
   piece_left (by decide) (by decide) maskProof312.down (checked_decode (c := 27433) (d := 26256) (by decide) countProof672.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof673 : PLift (checked 673 mask331 mask313 = 459829962214) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_673 : piece 342 673 = 27408 :=
   piece_left (by decide) (by decide) maskProof331.down (checked_decode (c := 27408) (d := 26086) (by decide) countProof673.down).1
@@ -8266,11 +6496,8 @@ theorem part65_673 : piece 342 673 = 27408 :=
 theorem part66_673 : piece 360 673 = 26086 :=
   piece_left (by decide) (by decide) maskProof313.down (checked_decode (c := 27408) (d := 26086) (by decide) countProof673.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof674 : PLift (checked 674 mask332 mask314 = 462396876292) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_674 : piece 342 674 = 27561 :=
   piece_left (by decide) (by decide) maskProof332.down (checked_decode (c := 27561) (d := 26116) (by decide) countProof674.down).1
@@ -8278,11 +6505,8 @@ theorem part65_674 : piece 342 674 = 27561 :=
 theorem part66_674 : piece 360 674 = 26116 :=
   piece_left (by decide) (by decide) maskProof314.down (checked_decode (c := 27561) (d := 26116) (by decide) countProof674.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof675 : PLift (checked 675 mask333 mask315 = 462581425689) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_675 : piece 342 675 = 27572 :=
   piece_left (by decide) (by decide) maskProof333.down (checked_decode (c := 27572) (d := 26137) (by decide) countProof675.down).1
@@ -8290,11 +6514,8 @@ theorem part65_675 : piece 342 675 = 27572 :=
 theorem part66_675 : piece 360 675 = 26137 :=
   piece_left (by decide) (by decide) maskProof315.down (checked_decode (c := 27572) (d := 26137) (by decide) countProof675.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof676 : PLift (checked 676 mask334 mask316 = 463604835795) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_676 : piece 342 676 = 27633 :=
   piece_left (by decide) (by decide) maskProof334.down (checked_decode (c := 27633) (d := 26067) (by decide) countProof676.down).1
@@ -8302,11 +6523,8 @@ theorem part65_676 : piece 342 676 = 27633 :=
 theorem part66_676 : piece 360 676 = 26067 :=
   piece_left (by decide) (by decide) maskProof316.down (checked_decode (c := 27633) (d := 26067) (by decide) countProof676.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof677 : PLift (checked 677 mask335 mask317 = 463604835854) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_677 : piece 342 677 = 27633 :=
   piece_left (by decide) (by decide) maskProof335.down (checked_decode (c := 27633) (d := 26126) (by decide) countProof677.down).1
@@ -8314,11 +6532,8 @@ theorem part65_677 : piece 342 677 = 27633 :=
 theorem part66_677 : piece 360 677 = 26126 :=
   piece_left (by decide) (by decide) maskProof317.down (checked_decode (c := 27633) (d := 26126) (by decide) countProof677.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof678 : PLift (checked 678 mask336 mask318 = 465165116921) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_678 : piece 342 678 = 27726 :=
   piece_left (by decide) (by decide) maskProof336.down (checked_decode (c := 27726) (d := 26105) (by decide) countProof678.down).1
@@ -8326,11 +6541,8 @@ theorem part65_678 : piece 342 678 = 27726 :=
 theorem part66_678 : piece 360 678 = 26105 :=
   piece_left (by decide) (by decide) maskProof318.down (checked_decode (c := 27726) (d := 26105) (by decide) countProof678.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof679 : PLift (checked 679 mask337 mask319 = 463319623111) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_679 : piece 342 679 = 27616 :=
   piece_left (by decide) (by decide) maskProof337.down (checked_decode (c := 27616) (d := 26055) (by decide) countProof679.down).1
@@ -8338,11 +6550,8 @@ theorem part65_679 : piece 342 679 = 27616 :=
 theorem part66_679 : piece 360 679 = 26055 :=
   piece_left (by decide) (by decide) maskProof319.down (checked_decode (c := 27616) (d := 26055) (by decide) countProof679.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof680 : PLift (checked 680 mask338 mask320 = 463755830756) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_680 : piece 342 680 = 27642 :=
   piece_left (by decide) (by decide) maskProof338.down (checked_decode (c := 27642) (d := 26084) (by decide) countProof680.down).1
@@ -8350,11 +6559,8 @@ theorem part65_680 : piece 342 680 = 27642 :=
 theorem part66_680 : piece 360 680 = 26084 :=
   piece_left (by decide) (by decide) maskProof320.down (checked_decode (c := 27642) (d := 26084) (by decide) countProof680.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof681 : PLift (checked 681 mask339 mask321 = 462312990080) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_681 : piece 342 681 = 27556 :=
   piece_left (by decide) (by decide) maskProof339.down (checked_decode (c := 27556) (d := 25984) (by decide) countProof681.down).1
@@ -8362,11 +6568,8 @@ theorem part65_681 : piece 342 681 = 27556 :=
 theorem part66_681 : piece 360 681 = 25984 :=
   piece_left (by decide) (by decide) maskProof321.down (checked_decode (c := 27556) (d := 25984) (by decide) countProof681.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof682 : PLift (checked 682 mask340 mask322 = 464292701731) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_682 : piece 342 682 = 27674 :=
   piece_left (by decide) (by decide) maskProof340.down (checked_decode (c := 27674) (d := 26147) (by decide) countProof682.down).1
@@ -8374,11 +6577,8 @@ theorem part65_682 : piece 342 682 = 27674 :=
 theorem part66_682 : piece 360 682 = 26147 :=
   piece_left (by decide) (by decide) maskProof322.down (checked_decode (c := 27674) (d := 26147) (by decide) countProof682.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof683 : PLift (checked 683 mask341 mask323 = 458957547029) :=
   ⟨by decide +kernel⟩
-
 
 theorem part65_683 : piece 342 683 = 27356 :=
   piece_left (by decide) (by decide) maskProof341.down (checked_decode (c := 27356) (d := 26133) (by decide) countProof683.down).1
@@ -8386,326 +6586,218 @@ theorem part65_683 : piece 342 683 = 27356 :=
 theorem part66_683 : piece 360 683 = 26133 :=
   piece_left (by decide) (by decide) maskProof323.down (checked_decode (c := 27356) (d := 26133) (by decide) countProof683.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof684 : PLift (checked 684 0 mask324 = 26141) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_684 : piece 360 684 = 26141 :=
   piece_left (by decide) (by decide) maskProof324.down (checked_decode (c := 0) (d := 26141) (by decide) countProof684.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof685 : PLift (checked 685 0 mask325 = 25837) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_685 : piece 360 685 = 25837 :=
   piece_left (by decide) (by decide) maskProof325.down (checked_decode (c := 0) (d := 25837) (by decide) countProof685.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof686 : PLift (checked 686 0 mask326 = 26156) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_686 : piece 360 686 = 26156 :=
   piece_left (by decide) (by decide) maskProof326.down (checked_decode (c := 0) (d := 26156) (by decide) countProof686.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof687 : PLift (checked 687 0 mask327 = 25983) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_687 : piece 360 687 = 25983 :=
   piece_left (by decide) (by decide) maskProof327.down (checked_decode (c := 0) (d := 25983) (by decide) countProof687.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof688 : PLift (checked 688 0 mask328 = 26137) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_688 : piece 360 688 = 26137 :=
   piece_left (by decide) (by decide) maskProof328.down (checked_decode (c := 0) (d := 26137) (by decide) countProof688.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof689 : PLift (checked 689 0 mask329 = 26150) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_689 : piece 360 689 = 26150 :=
   piece_left (by decide) (by decide) maskProof329.down (checked_decode (c := 0) (d := 26150) (by decide) countProof689.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof690 : PLift (checked 690 0 mask330 = 25840) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_690 : piece 360 690 = 25840 :=
   piece_left (by decide) (by decide) maskProof330.down (checked_decode (c := 0) (d := 25840) (by decide) countProof690.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof691 : PLift (checked 691 0 mask331 = 26123) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_691 : piece 360 691 = 26123 :=
   piece_left (by decide) (by decide) maskProof331.down (checked_decode (c := 0) (d := 26123) (by decide) countProof691.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof692 : PLift (checked 692 0 mask332 = 25976) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_692 : piece 360 692 = 25976 :=
   piece_left (by decide) (by decide) maskProof332.down (checked_decode (c := 0) (d := 25976) (by decide) countProof692.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof693 : PLift (checked 693 0 mask333 = 25941) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_693 : piece 360 693 = 25941 :=
   piece_left (by decide) (by decide) maskProof333.down (checked_decode (c := 0) (d := 25941) (by decide) countProof693.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof694 : PLift (checked 694 0 mask334 = 26154) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_694 : piece 360 694 = 26154 :=
   piece_left (by decide) (by decide) maskProof334.down (checked_decode (c := 0) (d := 26154) (by decide) countProof694.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof695 : PLift (checked 695 0 mask335 = 26184) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_695 : piece 360 695 = 26184 :=
   piece_left (by decide) (by decide) maskProof335.down (checked_decode (c := 0) (d := 26184) (by decide) countProof695.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof696 : PLift (checked 696 0 mask336 = 26175) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_696 : piece 360 696 = 26175 :=
   piece_left (by decide) (by decide) maskProof336.down (checked_decode (c := 0) (d := 26175) (by decide) countProof696.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof697 : PLift (checked 697 0 mask337 = 26043) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_697 : piece 360 697 = 26043 :=
   piece_left (by decide) (by decide) maskProof337.down (checked_decode (c := 0) (d := 26043) (by decide) countProof697.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof698 : PLift (checked 698 0 mask338 = 25775) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_698 : piece 360 698 = 25775 :=
   piece_left (by decide) (by decide) maskProof338.down (checked_decode (c := 0) (d := 25775) (by decide) countProof698.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof699 : PLift (checked 699 0 mask339 = 25911) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_699 : piece 360 699 = 25911 :=
   piece_left (by decide) (by decide) maskProof339.down (checked_decode (c := 0) (d := 25911) (by decide) countProof699.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof700 : PLift (checked 700 0 mask340 = 26176) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_700 : piece 360 700 = 26176 :=
   piece_left (by decide) (by decide) maskProof340.down (checked_decode (c := 0) (d := 26176) (by decide) countProof700.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof701 : PLift (checked 701 0 mask341 = 25826) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_701 : piece 360 701 = 25826 :=
   piece_left (by decide) (by decide) maskProof341.down (checked_decode (c := 0) (d := 25826) (by decide) countProof701.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof702 : PLift (checked 702 0 mask342 = 26021) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_702 : piece 360 702 = 26021 :=
   piece_left (by decide) (by decide) maskProof342.down (checked_decode (c := 0) (d := 26021) (by decide) countProof702.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof703 : PLift (checked 703 0 mask343 = 26255) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_703 : piece 360 703 = 26255 :=
   piece_left (by decide) (by decide) maskProof343.down (checked_decode (c := 0) (d := 26255) (by decide) countProof703.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof704 : PLift (checked 704 0 mask344 = 25947) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_704 : piece 360 704 = 25947 :=
   piece_left (by decide) (by decide) maskProof344.down (checked_decode (c := 0) (d := 25947) (by decide) countProof704.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof705 : PLift (checked 705 0 mask345 = 25918) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_705 : piece 360 705 = 25918 :=
   piece_left (by decide) (by decide) maskProof345.down (checked_decode (c := 0) (d := 25918) (by decide) countProof705.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof706 : PLift (checked 706 0 mask346 = 25987) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_706 : piece 360 706 = 25987 :=
   piece_left (by decide) (by decide) maskProof346.down (checked_decode (c := 0) (d := 25987) (by decide) countProof706.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof707 : PLift (checked 707 0 mask347 = 25897) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_707 : piece 360 707 = 25897 :=
   piece_left (by decide) (by decide) maskProof347.down (checked_decode (c := 0) (d := 25897) (by decide) countProof707.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof708 : PLift (checked 708 0 mask348 = 26082) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_708 : piece 360 708 = 26082 :=
   piece_left (by decide) (by decide) maskProof348.down (checked_decode (c := 0) (d := 26082) (by decide) countProof708.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof709 : PLift (checked 709 0 mask349 = 25727) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_709 : piece 360 709 = 25727 :=
   piece_left (by decide) (by decide) maskProof349.down (checked_decode (c := 0) (d := 25727) (by decide) countProof709.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof710 : PLift (checked 710 0 mask350 = 25695) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_710 : piece 360 710 = 25695 :=
   piece_left (by decide) (by decide) maskProof350.down (checked_decode (c := 0) (d := 25695) (by decide) countProof710.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof711 : PLift (checked 711 0 mask351 = 25917) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_711 : piece 360 711 = 25917 :=
   piece_left (by decide) (by decide) maskProof351.down (checked_decode (c := 0) (d := 25917) (by decide) countProof711.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof712 : PLift (checked 712 0 mask352 = 26111) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_712 : piece 360 712 = 26111 :=
   piece_left (by decide) (by decide) maskProof352.down (checked_decode (c := 0) (d := 26111) (by decide) countProof712.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof713 : PLift (checked 713 0 mask353 = 25860) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_713 : piece 360 713 = 25860 :=
   piece_left (by decide) (by decide) maskProof353.down (checked_decode (c := 0) (d := 25860) (by decide) countProof713.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof714 : PLift (checked 714 0 mask354 = 26047) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_714 : piece 360 714 = 26047 :=
   piece_left (by decide) (by decide) maskProof354.down (checked_decode (c := 0) (d := 26047) (by decide) countProof714.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof715 : PLift (checked 715 0 mask355 = 25952) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_715 : piece 360 715 = 25952 :=
   piece_left (by decide) (by decide) maskProof355.down (checked_decode (c := 0) (d := 25952) (by decide) countProof715.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof716 : PLift (checked 716 0 mask356 = 26151) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_716 : piece 360 716 = 26151 :=
   piece_left (by decide) (by decide) maskProof356.down (checked_decode (c := 0) (d := 26151) (by decide) countProof716.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof717 : PLift (checked 717 0 mask357 = 25823) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_717 : piece 360 717 = 25823 :=
   piece_left (by decide) (by decide) maskProof357.down (checked_decode (c := 0) (d := 25823) (by decide) countProof717.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof718 : PLift (checked 718 0 mask358 = 25788) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_718 : piece 360 718 = 25788 :=
   piece_left (by decide) (by decide) maskProof358.down (checked_decode (c := 0) (d := 25788) (by decide) countProof718.down).2
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def countProof719 : PLift (checked 719 0 mask359 = 25727) :=
   ⟨by decide +kernel⟩
-
 
 theorem part66_719 : piece 360 719 = 25727 :=
   piece_left (by decide) (by decide) maskProof359.down (checked_decode (c := 0) (d := 25727) (by decide) countProof719.down).2
@@ -9139,115 +7231,87 @@ theorem pieces65_678 : sumPieces 342 678 6 = 165570 :=
     (sumPieces_step part65_683
     (rfl : sumPieces 342 684 0 = 0)))))))
 
-set_option maxRecDepth 10000 in
 theorem join65_354_24 : sumPieces 342 354 24 = 785992 :=
   @sumPieces_join 342 354 12 12 398501 387491 pieces65_354 pieces65_366
 
-set_option maxRecDepth 10000 in
 theorem join65_342_36 : sumPieces 342 342 36 = 1221717 :=
   @sumPieces_join 342 342 12 24 435725 785992 pieces65_342 join65_354_24
 
-set_option maxRecDepth 10000 in
 theorem join65_378_24 : sumPieces 342 378 24 = 752878 :=
   @sumPieces_join 342 378 12 12 379365 373513 pieces65_378 pieces65_390
 
-set_option maxRecDepth 10000 in
 theorem join65_402_24 : sumPieces 342 402 24 = 733922 :=
   @sumPieces_join 342 402 12 12 369213 364709 pieces65_402 pieces65_414
 
-set_option maxRecDepth 10000 in
 theorem join65_378_48 : sumPieces 342 378 48 = 1486800 :=
   @sumPieces_join 342 378 24 24 752878 733922 join65_378_24 join65_402_24
 
-set_option maxRecDepth 10000 in
 theorem join65_342_84 : sumPieces 342 342 84 = 2708517 :=
   @sumPieces_join 342 342 36 48 1221717 1486800 join65_342_36 join65_378_48
 
-set_option maxRecDepth 10000 in
 theorem join65_438_24 : sumPieces 342 438 24 = 714228 :=
   @sumPieces_join 342 438 12 12 358433 355795 pieces65_438 pieces65_450
 
-set_option maxRecDepth 10000 in
 theorem join65_426_36 : sumPieces 342 426 36 = 1075157 :=
   @sumPieces_join 342 426 12 24 360929 714228 pieces65_426 join65_438_24
 
-set_option maxRecDepth 10000 in
 theorem join65_462_24 : sumPieces 342 462 24 = 706796 :=
   @sumPieces_join 342 462 12 12 354715 352081 pieces65_462 pieces65_474
 
-set_option maxRecDepth 10000 in
 theorem join65_486_24 : sumPieces 342 486 24 = 697354 :=
   @sumPieces_join 342 486 12 12 349905 347449 pieces65_486 pieces65_498
 
-set_option maxRecDepth 10000 in
 theorem join65_462_48 : sumPieces 342 462 48 = 1404150 :=
   @sumPieces_join 342 462 24 24 706796 697354 join65_462_24 join65_486_24
 
-set_option maxRecDepth 10000 in
 theorem join65_426_84 : sumPieces 342 426 84 = 2479307 :=
   @sumPieces_join 342 426 36 48 1075157 1404150 join65_426_36 join65_462_48
 
-set_option maxRecDepth 10000 in
 theorem join65_342_168 : sumPieces 342 342 168 = 5187824 :=
   @sumPieces_join 342 342 84 84 2708517 2479307 join65_342_84 join65_426_84
 
-set_option maxRecDepth 10000 in
 theorem join65_522_24 : sumPieces 342 522 24 = 688081 :=
   @sumPieces_join 342 522 12 12 344188 343893 pieces65_522 pieces65_534
 
-set_option maxRecDepth 10000 in
 theorem join65_510_36 : sumPieces 342 510 36 = 1034021 :=
   @sumPieces_join 342 510 12 24 345940 688081 pieces65_510 join65_522_24
 
-set_option maxRecDepth 10000 in
 theorem join65_546_24 : sumPieces 342 546 24 = 682678 :=
   @sumPieces_join 342 546 12 12 341950 340728 pieces65_546 pieces65_558
 
-set_option maxRecDepth 10000 in
 theorem join65_570_24 : sumPieces 342 570 24 = 677461 :=
   @sumPieces_join 342 570 12 12 339498 337963 pieces65_570 pieces65_582
 
-set_option maxRecDepth 10000 in
 theorem join65_546_48 : sumPieces 342 546 48 = 1360139 :=
   @sumPieces_join 342 546 24 24 682678 677461 join65_546_24 join65_570_24
 
-set_option maxRecDepth 10000 in
 theorem join65_510_84 : sumPieces 342 510 84 = 2394160 :=
   @sumPieces_join 342 510 36 48 1034021 1360139 join65_510_36 join65_546_48
 
-set_option maxRecDepth 10000 in
 theorem join65_594_24 : sumPieces 342 594 24 = 674082 :=
   @sumPieces_join 342 594 12 12 337162 336920 pieces65_594 pieces65_606
 
-set_option maxRecDepth 10000 in
 theorem join65_618_24 : sumPieces 342 618 24 = 669555 :=
   @sumPieces_join 342 618 12 12 335299 334256 pieces65_618 pieces65_630
 
-set_option maxRecDepth 10000 in
 theorem join65_594_48 : sumPieces 342 594 48 = 1343637 :=
   @sumPieces_join 342 594 24 24 674082 669555 join65_594_24 join65_618_24
 
-set_option maxRecDepth 10000 in
 theorem join65_642_24 : sumPieces 342 642 24 = 666338 :=
   @sumPieces_join 342 642 12 12 332918 333420 pieces65_642 pieces65_654
 
-set_option maxRecDepth 10000 in
 theorem join65_666_18 : sumPieces 342 666 18 = 496606 :=
   @sumPieces_join 342 666 12 6 331036 165570 pieces65_666 pieces65_678
 
-set_option maxRecDepth 10000 in
 theorem join65_642_42 : sumPieces 342 642 42 = 1162944 :=
   @sumPieces_join 342 642 24 18 666338 496606 join65_642_24 join65_666_18
 
-set_option maxRecDepth 10000 in
 theorem join65_594_90 : sumPieces 342 594 90 = 2506581 :=
   @sumPieces_join 342 594 48 42 1343637 1162944 join65_594_48 join65_642_42
 
-set_option maxRecDepth 10000 in
 theorem join65_510_174 : sumPieces 342 510 174 = 4900741 :=
   @sumPieces_join 342 510 84 90 2394160 2506581 join65_510_84 join65_594_90
 
-set_option maxRecDepth 10000 in
 theorem total65 : sumPieces 342 342 342 = 10088565 :=
   @sumPieces_join 342 342 168 174 5187824 4900741 join65_342_168 join65_510_174
 
@@ -9701,119 +7765,90 @@ theorem pieces66_708 : sumPieces 360 708 12 = 310880 :=
     (sumPieces_step part66_719
     (rfl : sumPieces 360 720 0 = 0)))))))))))))
 
-set_option maxRecDepth 10000 in
 theorem join66_372_24 : sumPieces 360 372 24 = 740502 :=
   @sumPieces_join 360 372 12 12 376355 364147 pieces66_372 pieces66_384
 
-set_option maxRecDepth 10000 in
 theorem join66_360_36 : sumPieces 360 360 36 = 1151786 :=
   @sumPieces_join 360 360 12 24 411284 740502 pieces66_360 join66_372_24
 
-set_option maxRecDepth 10000 in
 theorem join66_396_24 : sumPieces 360 396 24 = 708755 :=
   @sumPieces_join 360 396 12 12 357404 351351 pieces66_396 pieces66_408
 
-set_option maxRecDepth 10000 in
 theorem join66_420_24 : sumPieces 360 420 24 = 690640 :=
   @sumPieces_join 360 420 12 12 347334 343306 pieces66_420 pieces66_432
 
-set_option maxRecDepth 10000 in
 theorem join66_396_48 : sumPieces 360 396 48 = 1399395 :=
   @sumPieces_join 360 396 24 24 708755 690640 join66_396_24 join66_420_24
 
-set_option maxRecDepth 10000 in
 theorem join66_360_84 : sumPieces 360 360 84 = 2551181 :=
   @sumPieces_join 360 360 36 48 1151786 1399395 join66_360_36 join66_396_48
 
-set_option maxRecDepth 10000 in
 theorem join66_444_24 : sumPieces 360 444 24 = 678577 :=
   @sumPieces_join 360 444 12 12 340683 337894 pieces66_444 pieces66_456
 
-set_option maxRecDepth 10000 in
 theorem join66_468_24 : sumPieces 360 468 24 = 669131 :=
   @sumPieces_join 360 468 12 12 335854 333277 pieces66_468 pieces66_480
 
-set_option maxRecDepth 10000 in
 theorem join66_444_48 : sumPieces 360 444 48 = 1347708 :=
   @sumPieces_join 360 444 24 24 678577 669131 join66_444_24 join66_468_24
 
-set_option maxRecDepth 10000 in
 theorem join66_492_24 : sumPieces 360 492 24 = 661011 :=
   @sumPieces_join 360 492 12 12 331455 329556 pieces66_492 pieces66_504
 
-set_option maxRecDepth 10000 in
 theorem join66_516_24 : sumPieces 360 516 24 = 654892 :=
   @sumPieces_join 360 516 12 12 328315 326577 pieces66_516 pieces66_528
 
-set_option maxRecDepth 10000 in
 theorem join66_492_48 : sumPieces 360 492 48 = 1315903 :=
   @sumPieces_join 360 492 24 24 661011 654892 join66_492_24 join66_516_24
 
-set_option maxRecDepth 10000 in
 theorem join66_444_96 : sumPieces 360 444 96 = 2663611 :=
   @sumPieces_join 360 444 48 48 1347708 1315903 join66_444_48 join66_492_48
 
-set_option maxRecDepth 10000 in
 theorem join66_360_180 : sumPieces 360 360 180 = 5214792 :=
   @sumPieces_join 360 360 84 96 2551181 2663611 join66_360_84 join66_444_96
 
-set_option maxRecDepth 10000 in
 theorem join66_552_24 : sumPieces 360 552 24 = 646381 :=
   @sumPieces_join 360 552 12 12 323511 322870 pieces66_552 pieces66_564
 
-set_option maxRecDepth 10000 in
 theorem join66_540_36 : sumPieces 360 540 36 = 972109 :=
   @sumPieces_join 360 540 12 24 325728 646381 pieces66_540 join66_552_24
 
-set_option maxRecDepth 10000 in
 theorem join66_576_24 : sumPieces 360 576 24 = 641863 :=
   @sumPieces_join 360 576 12 12 321573 320290 pieces66_576 pieces66_588
 
-set_option maxRecDepth 10000 in
 theorem join66_600_24 : sumPieces 360 600 24 = 636538 :=
   @sumPieces_join 360 600 12 12 318431 318107 pieces66_600 pieces66_612
 
-set_option maxRecDepth 10000 in
 theorem join66_576_48 : sumPieces 360 576 48 = 1278401 :=
   @sumPieces_join 360 576 24 24 641863 636538 join66_576_24 join66_600_24
 
-set_option maxRecDepth 10000 in
 theorem join66_540_84 : sumPieces 360 540 84 = 2250510 :=
   @sumPieces_join 360 540 36 48 972109 1278401 join66_540_36 join66_576_48
 
-set_option maxRecDepth 10000 in
 theorem join66_624_24 : sumPieces 360 624 24 = 633916 :=
   @sumPieces_join 360 624 12 12 317527 316389 pieces66_624 pieces66_636
 
-set_option maxRecDepth 10000 in
 theorem join66_648_24 : sumPieces 360 648 24 = 629696 :=
   @sumPieces_join 360 648 12 12 315087 314609 pieces66_648 pieces66_660
 
-set_option maxRecDepth 10000 in
 theorem join66_624_48 : sumPieces 360 624 48 = 1263612 :=
   @sumPieces_join 360 624 24 24 633916 629696 join66_624_24 join66_648_24
 
-set_option maxRecDepth 10000 in
 theorem join66_672_24 : sumPieces 360 672 24 = 625918 :=
   @sumPieces_join 360 672 12 12 313296 312622 pieces66_672 pieces66_684
 
-set_option maxRecDepth 10000 in
 theorem join66_696_24 : sumPieces 360 696 24 = 622811 :=
   @sumPieces_join 360 696 12 12 311931 310880 pieces66_696 pieces66_708
 
-set_option maxRecDepth 10000 in
 theorem join66_672_48 : sumPieces 360 672 48 = 1248729 :=
   @sumPieces_join 360 672 24 24 625918 622811 join66_672_24 join66_696_24
 
-set_option maxRecDepth 10000 in
 theorem join66_624_96 : sumPieces 360 624 96 = 2512341 :=
   @sumPieces_join 360 624 48 48 1263612 1248729 join66_624_48 join66_672_48
 
-set_option maxRecDepth 10000 in
 theorem join66_540_180 : sumPieces 360 540 180 = 4762851 :=
   @sumPieces_join 360 540 84 96 2250510 2512341 join66_540_84 join66_624_96
 
-set_option maxRecDepth 10000 in
 theorem total66 : sumPieces 360 360 360 = 9977643 :=
   @sumPieces_join 360 360 180 180 5214792 4762851 join66_360_180 join66_540_180
 
