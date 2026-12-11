@@ -573,40 +573,6 @@ private lemma swarPopcount_eq {d x : ℕ} (hd : 2 ^ d < 2 ^ 25) (hx : x < 2 ^ (2
       omega
     rw [hmod, Finset.filter_singleton, if_neg htb, Finset.card_empty]
 
-private lemma swarPopcount_slice_eq {d pm A B : ℕ}
-    (hd : 2 ^ d < 2 ^ 25) (hAB : B - A ≤ 2 ^ d) :
-    swarPopcount d ((pm >>> (A + 1)) &&& (fastPow2 (B - A) - 1)) =
-      #{i ∈ Finset.Ioc A B | pm.testBit i = true} := by
-  have hBA25 : B - A < 2 ^ 25 := by omega
-  rw [fastPow2_eq hBA25]
-  set s := (pm >>> (A + 1)) &&& (2 ^ (B - A) - 1)
-  have hs_lt : s < 2 ^ (2 ^ d) := by
-    have h1 : s ≤ 2 ^ (B - A) - 1 := Nat.and_le_right
-    have h2 : 2 ^ (B - A) ≤ 2 ^ (2 ^ d) := Nat.pow_le_pow_right (by omega) hAB
-    have h3 : 1 ≤ 2 ^ (B - A) := Nat.one_le_pow _ _ (by omega)
-    omega
-  rw [swarPopcount_eq hd hs_lt]
-  unfold bitCount
-  rw [zero_add]
-  refine Finset.card_bij (fun j _ => A + 1 + j) ?_ ?_ ?_
-  · intro j hj
-    simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_Ioc] at hj ⊢
-    dsimp [s] at hj
-    rw [Nat.testBit_and, Nat.testBit_two_pow_sub_one, Nat.testBit_shiftRight] at hj
-    simp only [Bool.and_eq_true, decide_eq_true_eq] at hj
-    exact ⟨⟨by omega, by omega⟩, hj.2.1⟩
-  · intro a _ b _ hab; omega
-  · intro i hi
-    simp only [Finset.mem_filter, Finset.mem_Ioc] at hi
-    refine ⟨i - (A + 1), ?_, by omega⟩
-    simp only [Finset.mem_filter, Finset.mem_Ico]
-    refine ⟨⟨by omega, by omega⟩, ?_⟩
-    dsimp [s]
-    rw [Nat.testBit_and, Nat.testBit_two_pow_sub_one, Nat.testBit_shiftRight]
-    have h1 : A + 1 + (i - (A + 1)) = i := by omega
-    have h2 : i - (A + 1) < B - A := by omega
-    simp [h1, h2, hi.2]
-
 private lemma piFastD_eq_primeCounting {d N B : ℕ} {ps : List ℕ}
     (hd : 2 ^ d < 2 ^ 25) (hN : 2 ≤ N) (hN25 : N + 1 < 2 ^ 25)
     (hBN : B ≤ N) (hB_pow : B + 1 ≤ 2 ^ d)
@@ -703,23 +669,11 @@ private lemma pm1M_piFastD {d B : ℕ} (hd : 2 ^ d < 2 ^ 25) (hBN : B ≤ 100000
   exact piFastD_eq_primeCounting hd (by omega) (by norm_num) hBN hBd primes1021_ge hcov
 
 
-theorem pc1000 : Nat.primeCounting 1000 = 168 := by
-  rw [← pm1M_piFastD (d := 20) (B := 1000) (by norm_num) (by norm_num) (by norm_num)]
-  decide +kernel
-
-theorem pc10000 : Nat.primeCounting 10000 = 1229 := by
-  rw [← pm1M_piFastD (d := 20) (B := 10000) (by norm_num) (by norm_num) (by norm_num)]
-  decide +kernel
-
-theorem pc100000 : Nat.primeCounting 100000 = 9592 := by
-  rw [← pm1M_piFastD (d := 20) (B := 100000) (by norm_num) (by norm_num) (by norm_num)]
-  decide +kernel
-
-theorem pc1000000 : Nat.primeCounting 1000000 = 78498 := by
-  rw [← pm1M_piFastD (d := 20) (B := 1000000) (by norm_num) (by norm_num) (by norm_num)]
-  decide +kernel
+theorem pcs : Nat.primeCounting 1000 = 168 ∧ Nat.primeCounting 10000 = 1229 ∧
+    Nat.primeCounting 100000 = 9592 ∧ Nat.primeCounting 1000000 = 78498 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [← pm1M_piFastD (d := 20)] <;> decide +kernel
 
 end OMA.A111499H1
 
 theorem OMA.solution : OMA.R_oeis_a111499_R1.H1 :=
-  ⟨OMA.A111499H1.pc1000, OMA.A111499H1.pc10000, OMA.A111499H1.pc100000, OMA.A111499H1.pc1000000⟩
+  ⟨OMA.A111499H1.pcs.1, OMA.A111499H1.pcs.2.1, OMA.A111499H1.pcs.2.2.1, OMA.A111499H1.pcs.2.2.2⟩

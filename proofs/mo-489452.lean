@@ -4,7 +4,7 @@ import Mathlib
 /-!
 The example is the two-dimensional range of an injective linear map into a finite
 complex ℓ¹⁰ space. Six equally spaced phases and positive quadrature weights realize
-a perturbation of the Euclidean tenth power. The perturbation is odd on orthogonal
+a pert of the Euclidean tenth power. The pert is odd on orthogonal
 equal-length pairs and has a nonzero higher harmonic on every phase circle.
 Compactness turns these facts into a strict uniform bound below √2.
 -/
@@ -16,15 +16,12 @@ namespace MO489452
 
 abbrev E := EuclideanSpace ℂ (Fin 2)
 
-noncomputable def perturbation (z : E) : ℝ :=
+noncomputable def pert (z : E) : ℝ :=
   (‖z‖ ^ 2) ^ 2 * (‖z 0‖ ^ 2 - ‖z 1‖ ^ 2) ^ 3 +
     (2 * (z 0 * star (z 1)).re) ^ 5
 
 private lemma coord_sq (z : ℂ) : z * star z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
   rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-
-private lemma star_coord_sq (z : ℂ) : star z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
-  rw [mul_comm, coord_sq]
 
 private lemma star_mul_complex (a b : ℂ) : star (a * b) = star a * star b := by
   simp only [star_mul, mul_comm (star b) (star a)]
@@ -96,19 +93,19 @@ private lemma coord_rows (u v : E) (hn : ‖u‖ = ‖v‖) (hi : ⟪u, v⟫_ℂ
   refine ⟨diag 0, diag 1, ?_⟩
   simpa only [Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1), mul_zero] using rows 0 1
 
-theorem perturbation_odd (u v : E) (hn : ‖u‖ = ‖v‖) (hi : ⟪u, v⟫_ℂ = 0) :
-    perturbation u + perturbation v = 0 := by
+theorem pertOdd (u v : E) (hn : ‖u‖ = ‖v‖) (hi : ⟪u, v⟫_ℂ = 0) :
+    pert u + pert v = 0 := by
   obtain ⟨h0, h1, h01⟩ := coord_rows u v hn hi
   have ha : ‖v 0‖ ^ 2 - ‖v 1‖ ^ 2 = -(‖u 0‖ ^ 2 - ‖u 1‖ ^ 2) := by linarith
   have hb : 2 * (v 0 * star (v 1)).re = -(2 * (u 0 * star (u 1)).re) := by
     have h := congrArg Complex.re h01
     simp only [Complex.add_re, Complex.zero_re] at h
     linarith
-  unfold perturbation
+  unfold pert
   rw [← hn, ha, hb]
   ring
 
-private lemma phase_poly_ne (a b c : ℂ) (hab : a ≠ 0 ∨ b ≠ 0) :
+private lemma phPoly (a b c : ℂ) (hab : a ≠ 0 ∨ b ≠ 0) :
     let q (z : ℂ) : ℂ[X] := C z * X ^ 2 + C (star z)
     C 8 * X ^ 2 * q a ^ 3 + C 2 * q b ^ 5 -
       (C c * X ^ 6 + C (star c) * X ^ 4) ≠ 0 := by
@@ -164,7 +161,7 @@ private lemma phase_poly_ne (a b c : ℂ) (hab : a ≠ 0 ∨ b ≠ 0) :
     rw [hsum] at hleft
     omega
 
-private lemma phase_norm_infinite : Set.Infinite {z : ℂ | ‖z‖ = 1} := by
+private lemma phInf : Set.Infinite {z : ℂ | ‖z‖ = 1} := by
   have h : Set.InjOn (circleMap 0 1) (Set.Ioc (0 : ℝ) 1) := by
     rw [← Set.uIoc_of_le (show (0 : ℝ) ≤ 1 by norm_num)]
     exact injOn_circleMap_of_abs_sub_le one_ne_zero (by
@@ -174,15 +171,15 @@ private lemma phase_norm_infinite : Set.Infinite {z : ℂ | ‖z‖ = 1} := by
   rintro _ ⟨t, _, rfl⟩
   simp [norm_circleMap_zero]
 
-private lemma coord_pair_expand (a b c d α : ℂ) (hα : α * star α = 1) :
+private lemma cpExpand (a b c d α : ℂ) (hα : α * star α = 1) :
     (a + α * b) * star (c + α * d) =
       a * star c + b * star d + α * (b * star c) + star α * (a * star d) := by
   rw [star_add, star_mul_complex]
   linear_combination (b * star d) * hα
 
-theorem perturbation_nonlinear (x y : E) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
+theorem pertNL (x y : E) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
     (hxy : ⟪x, y⟫_ℂ = 0) (c : ℂ) :
-    ∃ α : ℂ, ‖α‖ = 1 ∧ perturbation (x + α • y) ≠ (α*c).re := by
+    ∃ α : ℂ, ‖α‖ = 1 ∧ pert (x + α • y) ≠ (α*c).re := by
   let a := y 0 * star (x 0) - y 1 * star (x 1)
   let b := y 0 * star (x 1) + y 1 * star (x 0)
   have hab : a ≠ 0 ∨ b ≠ 0 := by
@@ -217,14 +214,14 @@ theorem perturbation_nonlinear (x y : E) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
   let q (z : ℂ) : ℂ[X] := C z * X ^ 2 + C (star z)
   let p : ℂ[X] := C 8 * X ^ 2 * q a ^ 3 + C 2 * q b ^ 5 -
     (C c * X ^ 6 + C (star c) * X ^ 4)
-  have hp : p ≠ 0 := phase_poly_ne a b c hab
+  have hp : p ≠ 0 := phPoly a b c hab
   by_contra h
-  have hlin (α : ℂ) (hα : ‖α‖ = 1) : perturbation (x + α • y) = (α*c).re := by
+  have hlin (α : ℂ) (hα : ‖α‖ = 1) : pert (x + α • y) = (α*c).re := by
     by_contra hne
     exact h ⟨α, hα, hne⟩
   apply hp
   apply eq_zero_of_infinite_isRoot
-  apply phase_norm_infinite.mono
+  apply phInf.mono
   intro α hα
   change ‖α‖ = 1 at hα
   change p.eval α = 0
@@ -241,7 +238,7 @@ theorem perturbation_nonlinear (x y : E) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
       ((‖(x + α • y) 0‖ ^ 2 - ‖(x + α • y) 1‖ ^ 2 : ℝ) : ℂ) =
         α * a + star (α * a) := by
     rw [Complex.ofReal_sub, ← coord_sq, ← coord_sq, hz, hz,
-      coord_pair_expand _ _ _ _ α hα', coord_pair_expand _ _ _ _ α hα']
+      cpExpand _ _ _ _ α hα', cpExpand _ _ _ _ α hα']
     dsimp only [a]
     simp only [star_mul_complex, star_sub, star_star]
     linear_combination const0 - const1
@@ -251,7 +248,7 @@ theorem perturbation_nonlinear (x y : E) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
     dsimp only [z, b]
     simp only [star_mul_complex, star_add, star_star]
     rw [mul_comm (star ((x + α • y) 0)) ((x + α • y) 1)]
-    rw [hz, hz, coord_pair_expand _ _ _ _ α hα', coord_pair_expand _ _ _ _ α hα']
+    rw [hz, hz, cpExpand _ _ _ _ α hα', cpExpand _ _ _ _ α hα']
     have h10 : x 1 * star (x 0) + y 1 * star (y 0) = 0 := by
       simpa only [star_add, star_mul_complex, star_star, star_zero,
         mul_comm (star (x 0)), mul_comm (star (y 0))] using congrArg star h01
@@ -264,8 +261,8 @@ theorem perturbation_nonlinear (x y : E) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
       norm_smul, hx, hy, hα]
     norm_num
   have hpR := hlin α hα
-  change perturbation z = _ at hpR
-  unfold perturbation at hpR
+  change pert z = _ at hpR
+  unfold pert at hpR
   rw [hnorm] at hpR
   have hpC : (2:ℂ) ^ 2 *
       ((‖(x + α • y) 0‖ ^ 2 - ‖(x + α • y) 1‖ ^ 2 : ℝ) : ℂ)^3 +
@@ -292,24 +289,24 @@ open Complex Finset
 
 noncomputable section
 
-private def sixPhases : Fin 6 → ℂ :=
+private def sPh : Fin 6 → ℂ :=
   ![1, -1, (1 + (Real.sqrt 3 : ℂ) * I) / 2, -(1 + (Real.sqrt 3 : ℂ) * I) / 2,
     (-1 + (Real.sqrt 3 : ℂ) * I) / 2, -(-1 + (Real.sqrt 3 : ℂ) * I) / 2]
 
-private def momentPolynomial (u v : ℝ) : ℝ :=
+private def mPoly (u v : ℝ) : ℝ :=
   v^5 + 25*u*v^4 + 100*u^2*v^3 + 100*u^3*v^2 + 25*u^4*v + u^5
 
-private lemma complexPowTen (z : ℂ) : ‖z‖ ^ (10 : ℕ) = normSq z ^ 5 := by
+private lemma cPow10 (z : ℂ) : ‖z‖ ^ (10 : ℕ) = normSq z ^ 5 := by
   rw [← Complex.sq_norm, ← pow_mul]
 
-private lemma sixPhases_norm (j : Fin 6) : normSq (sixPhases j) = 1 := by
+private lemma sPh_norm (j : Fin 6) : normSq (sPh j) = 1 := by
   fin_cases j <;>
-    norm_num [sixPhases, normSq_apply, Complex.div_ofNat_re, Complex.div_ofNat_im,
+    norm_num [sPh, normSq_apply, Complex.div_ofNat_re, Complex.div_ofNat_im,
       Complex.mul_re, Complex.mul_im]
 
-private lemma sixPhaseAverage (u v : ℂ) :
-    (∑ j : Fin 6, ‖u + sixPhases j * v‖ ^ (10 : ℕ)) / 6 =
-      momentPolynomial (normSq u) (normSq v) := by
+private lemma sPhAvg (u v : ℂ) :
+    (∑ j : Fin 6, ‖u + sPh j * v‖ ^ (10 : ℕ)) / 6 =
+      mPoly (normSq u) (normSq v) := by
   let S := normSq u + normSq v
   let d := v * star u
   let A := d.re
@@ -318,8 +315,8 @@ private lemma sixPhaseAverage (u v : ℂ) :
   let h := Real.sqrt 3
   have hs : h^2 = 3 := Real.sq_sqrt (by norm_num)
   have step (j : Fin 6) :
-      normSq (u + sixPhases j * v) = S + 2 * (sixPhases j * d).re := by
-    rw [add_comm, normSq_add, normSq_mul, sixPhases_norm, one_mul]
+      normSq (u + sPh j * v) = S + 2 * (sPh j * d).re := by
+    rw [add_comm, normSq_add, normSq_mul, sPh_norm, one_mul]
     simp only [S, d, mul_assoc, star_def]
     ring
   have moment2 : (2*A)^2 + (A-h*B)^2 + (-A-h*B)^2 = 6*T := by
@@ -337,8 +334,8 @@ private lemma sixPhaseAverage (u v : ℂ) :
   calc
     _ = ((S+2*A)^5 + (S-2*A)^5 + ((S+(A-h*B))^5 + (S-(A-h*B))^5) +
       ((S+(-A-h*B))^5 + (S-(-A-h*B))^5)) / 6 := by
-      simp only [complexPowTen, step, Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
-      simp [sixPhases, A, B, h, Complex.mul_re, Complex.mul_im,
+      simp only [cPow10, step, Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+      simp [sPh, A, B, h, Complex.mul_re, Complex.mul_im,
         Complex.div_ofNat_re, Complex.div_ofNat_im]
       ring
     _ = S^5 + 20*S^3*T + 30*S*T^2 := by
@@ -346,10 +343,10 @@ private lemma sixPhaseAverage (u v : ℂ) :
       linear_combination (10/3*S^3)*moment2 + (5/3*S)*moment4
     _ = _ := by
       rw [hT]
-      dsimp [S, momentPolynomial]
+      dsimp [S, mPoly]
       ring
 
-private def latitude (j : Fin 6) : ℝ := (j.val : ℝ) / 5
+private def lat (j : Fin 6) : ℝ := (j.val : ℝ) / 5
 
 private def baseWeights : Fin 6 → ℝ :=
   ![19/48, 25/16, 25/24, 25/24, 25/16, 19/48]
@@ -360,42 +357,42 @@ private def cubicWeights : Fin 6 → ℝ :=
 private def fifthWeights : Fin 6 → ℝ :=
   ![-1019/240, 775/48, -725/24, 725/24, -775/48, 1019/240]
 
-private lemma latitudeBounds (j : Fin 6) :
-    0 ≤ latitude j ∧ 0 ≤ 1-latitude j := by
-  fin_cases j <;> norm_num [latitude]
+private lemma latBnd (j : Fin 6) :
+    0 ≤ lat j ∧ 0 ≤ 1-lat j := by
+  fin_cases j <;> norm_num [lat]
 
-private lemma momentsCubic (u v η : ℝ) :
+private lemma momC (u v η : ℝ) :
     ∑ j : Fin 6, (baseWeights j + η*cubicWeights j) *
-        momentPolynomial (latitude j*u) ((1-latitude j)*v) =
+        mPoly (lat j*u) ((1-lat j)*v) =
       (u+v)^5 + η*(u+v)^2*(u-v)^3 := by
-  simp [Fin.sum_univ_succ, latitude, baseWeights, cubicWeights, momentPolynomial]
+  simp [Fin.sum_univ_succ, lat, baseWeights, cubicWeights, mPoly]
   ring
 
-private lemma momentsFifth (u v η : ℝ) :
+private lemma momF (u v η : ℝ) :
     ∑ j : Fin 6, (baseWeights j + η*fifthWeights j) *
-        momentPolynomial (latitude j*u) ((1-latitude j)*v) =
+        mPoly (lat j*u) ((1-lat j)*v) =
       (u+v)^5 + η*(u-v)^5 := by
-  simp [Fin.sum_univ_succ, latitude, baseWeights, fifthWeights, momentPolynomial]
+  simp [Fin.sum_univ_succ, lat, baseWeights, fifthWeights, mPoly]
   ring
 
-private def frameWeight (ε : ℝ) (b : Bool) (j : Fin 6) : ℝ :=
+private def fWt (ε : ℝ) (b : Bool) (j : Fin 6) : ℝ :=
   if b then (baseWeights j + (2*ε)*fifthWeights j) / (12*32)
   else (baseWeights j + (2*ε)*cubicWeights j) / 12
 
-private lemma frameWeight_pos {ε : ℝ} (hpos : 0 < ε) (hsmall : ε < 1/1000)
-    (b : Bool) (j : Fin 6) : 0 < frameWeight ε b j := by
+private lemma fWtPos {ε : ℝ} (hpos : 0 < ε) (hsmall : ε < 1/1000)
+    (b : Bool) (j : Fin 6) : 0 < fWt ε b j := by
   cases b <;> fin_cases j <;>
-    norm_num [frameWeight, baseWeights, cubicWeights, fifthWeights] <;> linarith
+    norm_num [fWt, baseWeights, cubicWeights, fifthWeights] <;> linarith
 
-private def latitudeForm (j k : Fin 6) (u v : ℂ) : ℂ :=
-  (Real.sqrt (latitude j) : ℂ) * u + sixPhases k * (Real.sqrt (1-latitude j) : ℂ) * v
+private def lForm (j k : Fin 6) (u v : ℂ) : ℂ :=
+  (Real.sqrt (lat j) : ℂ) * u + sPh k * (Real.sqrt (1-lat j) : ℂ) * v
 
-private lemma latitudePhaseAverage (j : Fin 6) (u v : ℂ) :
-    (∑ k : Fin 6, ‖latitudeForm j k u v‖ ^ (10 : ℕ)) / 6 =
-      momentPolynomial (latitude j * normSq u) ((1-latitude j) * normSq v) := by
-  have lh := latitudeBounds j
-  simp only [latitudeForm, mul_assoc]
-  rw [sixPhaseAverage, normSq_mul, normSq_mul, normSq_ofReal, normSq_ofReal,
+private lemma latAvg (j : Fin 6) (u v : ℂ) :
+    (∑ k : Fin 6, ‖lForm j k u v‖ ^ (10 : ℕ)) / 6 =
+      mPoly (lat j * normSq u) ((1-lat j) * normSq v) := by
+  have lh := latBnd j
+  simp only [lForm, mul_assoc]
+  rw [sPhAvg, normSq_mul, normSq_mul, normSq_ofReal, normSq_ofReal,
     Real.mul_self_sqrt lh.1, Real.mul_self_sqrt lh.2]
 
 abbrev FrameIndex := Bool × Fin 6 × Fin 6
@@ -404,57 +401,57 @@ private instance frameExponent : Fact (1 ≤ (10 : ℝ≥0∞)) := ⟨by norm_nu
 
 abbrev FrameSpace := PiLp (10 : ℝ≥0∞) (fun _ : FrameIndex => ℂ)
 
-private def frameForm (b : Bool) (j k : Fin 6) (z : E) : ℂ :=
-  if b then latitudeForm j k (z 0 + z 1) (z 0 - z 1)
-  else latitudeForm j k (z 0) (z 1)
+private def fForm (b : Bool) (j k : Fin 6) (z : E) : ℂ :=
+  if b then lForm j k (z 0 + z 1) (z 0 - z 1)
+  else lForm j k (z 0) (z 1)
 
 def frame (ε : ℝ) : E →ₗ[ℂ] FrameSpace where
-  toFun z := WithLp.toLp _ (fun i => ((frameWeight ε i.1 i.2.1 ^ (1/10 : ℝ) : ℝ) : ℂ) *
-    frameForm i.1 i.2.1 i.2.2 z)
+  toFun z := WithLp.toLp _ (fun i => ((fWt ε i.1 i.2.1 ^ (1/10 : ℝ) : ℝ) : ℂ) *
+    fForm i.1 i.2.1 i.2.2 z)
   map_add' x y := by
     ext i
     rcases i with ⟨b, j, k⟩
     cases b <;>
-      simp [frameForm, latitudeForm, PiLp.add_apply] <;> ring
+      simp [fForm, lForm, PiLp.add_apply] <;> ring
   map_smul' c x := by
     ext i
     rcases i with ⟨b, j, k⟩
     cases b <;>
-      simp [frameForm, latitudeForm, PiLp.smul_apply, smul_eq_mul] <;> ring
+      simp [fForm, lForm, PiLp.smul_apply, smul_eq_mul] <;> ring
 
-private lemma rpowToTen (a : ℝ) (ha : 0 ≤ a) :
+private lemma rpow10 (a : ℝ) (ha : 0 ≤ a) :
     (a ^ (1/10 : ℝ)) ^ (10 : ℕ) = a := by
   rw [← Real.rpow_mul_natCast ha]
   norm_num
 
-private lemma normCoordTen {ε : ℝ} (hpos : 0 < ε) (hsmall : ε < 1/1000) (z : E)
+private lemma normC10 {ε : ℝ} (hpos : 0 < ε) (hsmall : ε < 1/1000) (z : E)
     (i : FrameIndex) : ‖frame ε z i‖ ^ (10 : ℕ) =
-      frameWeight ε i.1 i.2.1 * ‖frameForm i.1 i.2.1 i.2.2 z‖ ^ (10 : ℕ) := by
-  have h := (frameWeight_pos hpos hsmall i.1 i.2.1).le
-  change ‖((frameWeight ε i.1 i.2.1 ^ (1/10 : ℝ) : ℝ) : ℂ) *
-    frameForm i.1 i.2.1 i.2.2 z‖ ^ (10 : ℕ) = _
+      fWt ε i.1 i.2.1 * ‖fForm i.1 i.2.1 i.2.2 z‖ ^ (10 : ℕ) := by
+  have h := (fWtPos hpos hsmall i.1 i.2.1).le
+  change ‖((fWt ε i.1 i.2.1 ^ (1/10 : ℝ) : ℝ) : ℂ) *
+    fForm i.1 i.2.1 i.2.2 z‖ ^ (10 : ℕ) = _
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg h _),
-    mul_pow, rpowToTen _ h]
+    mul_pow, rpow10 _ h]
 
-private lemma frameNormSum (z : FrameSpace) :
+private lemma fNormSum (z : FrameSpace) :
     ‖z‖ ^ (10 : ℕ) = ∑ i : FrameIndex, ‖z i‖ ^ (10 : ℕ) := by
   rw [PiLp.norm_eq_sum (by norm_num : 0 < (10 : ℝ≥0∞).toReal)]
   have same (v : ℝ) : v ^ (10 : ℝ) = v ^ (10 : ℕ) := Real.rpow_natCast v 10
   simp only [ENNReal.toReal_ofNat, same]
-  exact rpowToTen _ (sum_nonneg (f := fun i : FrameIndex => ‖z i‖ ^ (10 : ℕ))
+  exact rpow10 _ (sum_nonneg (f := fun i : FrameIndex => ‖z i‖ ^ (10 : ℕ))
     (fun _ _ => by positivity))
 
-theorem euclideanSq (z : E) :
+theorem euSq (z : E) :
     ‖z‖ ^ 2 = normSq (z 0) + normSq (z 1) := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Complex.sq_norm, Complex.sq_norm]
 
-theorem perturbation_continuous : Continuous perturbation := by
-  unfold perturbation
+theorem pertCont : Continuous pert := by
+  unfold pert
   fun_prop
 
-theorem perturbation_bound (z : E) : |perturbation z| ≤ 2 * (‖z‖ ^ 2)^5 := by
+theorem pertBound (z : E) : |pert z| ≤ 2 * (‖z‖ ^ 2)^5 := by
   have h₁ : |‖z 0‖ ^ 2 - ‖z 1‖ ^ 2| ≤ ‖z‖ ^ 2 := by
-    rw [euclideanSq, Complex.sq_norm, Complex.sq_norm]
+    rw [euSq, Complex.sq_norm, Complex.sq_norm]
     apply abs_le.mpr
     constructor <;> linarith only [normSq_nonneg (z 0), normSq_nonneg (z 1)]
   have h₂ : |2 * (z 0 * star (z 1)).re| ≤ ‖z‖ ^ 2 := by
@@ -465,7 +462,7 @@ theorem perturbation_bound (z : E) : |perturbation z| ≤ 2 * (‖z‖ ^ 2)^5 :=
       _ ≤ _ := by
         rw [norm_mul, norm_star, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
         nlinarith [sq_nonneg (‖z 0‖ - ‖z 1‖)]
-  unfold perturbation
+  unfold pert
   calc
     _ ≤ |(‖z‖ ^ 2)^2 * (‖z 0‖^2 - ‖z 1‖^2)^3| + |(2*(z 0*star (z 1)).re)^5| :=
       abs_add_le _ _
@@ -475,7 +472,7 @@ theorem perturbation_bound (z : E) : |perturbation z| ≤ 2 * (‖z‖ ^ 2)^5 :=
     _ = _ := by ring
 
 private lemma frameAxis (ε : ℝ) (b : Bool) (z : E) :
-    ∑ j : Fin 6, ∑ k : Fin 6, frameWeight ε b j * ‖frameForm b j k z‖ ^ (10 : ℕ) =
+    ∑ j : Fin 6, ∑ k : Fin 6, fWt ε b j * ‖fForm b j k z‖ ^ (10 : ℕ) =
       if b then
         (1/64) * ((normSq (z 0 + z 1) + normSq (z 0 - z 1))^5 +
           (2*ε) * (normSq (z 0 + z 1) - normSq (z 0 - z 1))^5)
@@ -483,44 +480,44 @@ private lemma frameAxis (ε : ℝ) (b : Bool) (z : E) :
         (1/2) * ((normSq (z 0) + normSq (z 1))^5 +
           (2*ε) * (normSq (z 0) + normSq (z 1))^2 * (normSq (z 0) - normSq (z 1))^3) := by
   have phaseSum (j : Fin 6) (u v : ℂ) :
-      ∑ k : Fin 6, ‖latitudeForm j k u v‖ ^ (10 : ℕ) =
-        6 * momentPolynomial (latitude j * normSq u) ((1-latitude j) * normSq v) := by
-    linarith [latitudePhaseAverage j u v]
+      ∑ k : Fin 6, ‖lForm j k u v‖ ^ (10 : ℕ) =
+        6 * mPoly (lat j * normSq u) ((1-lat j) * normSq v) := by
+    linarith [latAvg j u v]
   cases b
-  · simp only [Bool.false_eq_true, if_false, frameForm, frameWeight, ← mul_sum, phaseSum]
-    rw [← momentsCubic (normSq (z 0)) (normSq (z 1)) (2*ε), mul_sum]
+  · simp only [Bool.false_eq_true, if_false, fForm, fWt, ← mul_sum, phaseSum]
+    rw [← momC (normSq (z 0)) (normSq (z 1)) (2*ε), mul_sum]
     apply Finset.sum_congr rfl
     intro j _
     ring
-  · simp only [if_true, frameForm, frameWeight, ← mul_sum, phaseSum]
-    rw [← momentsFifth (normSq (z 0 + z 1)) (normSq (z 0 - z 1)) (2*ε), mul_sum]
+  · simp only [if_true, fForm, fWt, ← mul_sum, phaseSum]
+    rw [← momF (normSq (z 0 + z 1)) (normSq (z 0 - z 1)) (2*ε), mul_sum]
     apply Finset.sum_congr rfl
     intro j _
     ring
 
-theorem frame_norm_pow {ε : ℝ} (hpos : 0 < ε) (hsmall : ε < 1/1000) (z : E) :
-    ‖frame ε z‖ ^ (10 : ℕ) = (‖z‖ ^ 2)^5 + ε * perturbation z := by
-  rw [frameNormSum]
-  simp_rw [normCoordTen hpos hsmall]
+theorem frNorm {ε : ℝ} (hpos : 0 < ε) (hsmall : ε < 1/1000) (z : E) :
+    ‖frame ε z‖ ^ (10 : ℕ) = (‖z‖ ^ 2)^5 + ε * pert z := by
+  rw [fNormSum]
+  simp_rw [normC10 hpos hsmall]
   simp only [Fintype.sum_prod_type, Fintype.sum_bool, frameAxis, Bool.false_eq_true,
     if_false, if_true, normSq_add, normSq_sub]
-  rw [euclideanSq]
-  unfold perturbation
-  rw [euclideanSq, Complex.sq_norm, Complex.sq_norm]
+  rw [euSq]
+  unfold pert
+  rw [euSq, Complex.sq_norm, Complex.sq_norm]
   simp only [star_def]
   ring
 
-theorem frame_injective {ε : ℝ} (hpos : 0 < ε) (hsmall : ε < 1/1000) :
+theorem frInj {ε : ℝ} (hpos : 0 < ε) (hsmall : ε < 1/1000) :
     Function.Injective (frame ε) := by
   intro x y hxy
   have hz : frame ε (x-y) = 0 := by rw [map_sub, hxy, sub_self]
-  have hEq : (‖x-y‖ ^ 2)^5 + ε * perturbation (x-y) = 0 := by
-    rw [← frame_norm_pow hpos hsmall, hz, norm_zero, zero_pow (by decide)]
+  have hEq : (‖x-y‖ ^ 2)^5 + ε * pert (x-y) = 0 := by
+    rw [← frNorm hpos hsmall, hz, norm_zero, zero_pow (by decide)]
   by_contra h
   have hQ : 0 < (‖x-y‖ ^ 2)^5 := by
     have := norm_pos_iff.mpr (sub_ne_zero.mpr h)
     positivity
-  have hL := (abs_le.mp (perturbation_bound (x-y))).1
+  have hL := (abs_le.mp (pertBound (x-y))).1
   have hL' := mul_le_mul_of_nonneg_left hL hpos.le
   have hε : 2*ε < 1 := by linarith
   have hG := mul_lt_mul_of_pos_right hε hQ
@@ -535,35 +532,35 @@ open scoped InnerProductSpace
 
 namespace MO489452
 
-private def radiusSq {E : Type*} [Norm E] (x : E) : ℝ := ‖x‖ ^ 2
+private def rSq {E : Type*} [Norm E] (x : E) : ℝ := ‖x‖ ^ 2
 
-private def fifthDifference (s t : ℝ) : ℝ :=
+private def fDiff (s t : ℝ) : ℝ :=
   s ^ 4 + s ^ 3 * t + s ^ 2 * t ^ 2 + s * t ^ 3 + t ^ 4
 
-private lemma fifthDifference_pos {s t : ℝ} (hs : 0 ≤ s) (ht : 0 < t) :
-    0 < fifthDifference s t := by
-  unfold fifthDifference
+private lemma fDiff_pos {s t : ℝ} (hs : 0 ≤ s) (ht : 0 < t) :
+    0 < fDiff s t := by
+  unfold fDiff
   positivity
 
-private lemma fifthDifference_mul (s t : ℝ) :
-    (s - t) * fifthDifference s t = s ^ 5 - t ^ 5 := by
-  unfold fifthDifference
+private lemma fDiff_mul (s t : ℝ) :
+    (s - t) * fDiff s t = s ^ 5 - t ^ 5 := by
+  unfold fDiff
   ring
 
 private lemma phase_radiusSq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (x y : E) (a : ℂ) (ha : ‖a‖ = 1) :
-    radiusSq (x + a • y) = radiusSq x + radiusSq y + 2 * (a * ⟪x,y⟫_ℂ).re := by
-  simp only [radiusSq, @norm_add_sq ℂ, norm_smul, ha, one_mul, inner_smul_right]
+    rSq (x + a • y) = rSq x + rSq y + 2 * (a * ⟪x,y⟫_ℂ).re := by
+  simp only [rSq, @norm_add_sq ℂ, norm_smul, ha, one_mul, inner_smul_right]
   change ‖x‖ ^ 2 + 2 * (a * ⟪x,y⟫_ℂ).re + ‖y‖ ^ 2 = _
   ring
 
-private lemma orthogonal_of_phase_lower {E : Type*} [NormedAddCommGroup E]
+private lemma orthLower {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] (x y : E) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
-    (h : ∀ a : ℂ, ‖a‖ = 1 → 2 ≤ radiusSq (x + a • y)) : ⟪x,y⟫_ℂ = 0 := by
+    (h : ∀ a : ℂ, ‖a‖ = 1 → 2 ≤ rSq (x + a • y)) : ⟪x,y⟫_ℂ = 0 := by
   have hl (a : ℂ) (ha : ‖a‖ = 1) : 0 ≤ (a * ⟪x,y⟫_ℂ).re := by
     have hh := h a ha
     rw [phase_radiusSq x y a ha] at hh
-    simp only [radiusSq, hx, hy, one_pow] at hh
+    simp only [rSq, hx, hy, one_pow] at hh
     linarith
   have h₁ := hl 1 (by simp)
   have h₂ := hl (-1) (by simp)
@@ -574,13 +571,13 @@ private lemma orthogonal_of_phase_lower {E : Type*} [NormedAddCommGroup E]
   · simp only [Complex.zero_re]; linarith
   · simp only [Complex.zero_im]; linarith
 
-private lemma phase_opposites {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+private lemma phOpp {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (x y : E) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) (hxy : ⟪x,y⟫_ℂ = 0)
     (a : ℂ) (ha : ‖a‖ = 1) :
     ‖x + a • y‖ = ‖x + (-a) • y‖ ∧ ⟪x + a • y,x + (-a) • y⟫_ℂ = 0 := by
-  have hqa (b : ℂ) (hb : ‖b‖ = 1) : radiusSq (x + b • y) = 2 := by
+  have hqa (b : ℂ) (hb : ‖b‖ = 1) : rSq (x + b • y) = 2 := by
     rw [phase_radiusSq x y b hb]
-    norm_num [radiusSq, hx, hy, hxy]
+    norm_num [rSq, hx, hy, hxy]
   have har := hqa a ha
   have hbr := hqa (-a) (by simp [ha])
   have hyx := inner_eq_zero_symm.mp hxy
@@ -597,10 +594,10 @@ private lemma phase_opposites {E : Type*} [NormedAddCommGroup E] [InnerProductSp
       norm_num
     norm_num [mul_neg, hconj]
 
-/-- A small continuous perturbation with a nonzero higher phase harmonic strictly lowers
+/-- A small continuous pert with a nonzero higher phase harmonic strictly lowers
 the worst best-phase radius. The hypotheses express the needed algebraic properties without
 using a chosen coordinate system. -/
-theorem smallPerturbation {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+theorem smallPert {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [ProperSpace E] (P : E → ℝ) (C upper : ℝ) (hC : 0 < C) (hu : 0 < upper)
     (hP : Continuous P) (hbound : ∀ x, |P x| ≤ C * (‖x‖ ^ 2) ^ 5)
     (hodd : ∀ u v, ‖u‖ = ‖v‖ → ⟪u,v⟫_ℂ = 0 → P u + P v = 0)
@@ -611,8 +608,8 @@ theorem smallPerturbation {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
         ∃ a : ℂ, ‖a‖ = 1 ∧ (‖x + a • y‖ ^ 2) ^ 5 + e * P (x + a • y) < 32 := by
   classical
   change ∃ e : ℝ, 0 < e ∧ e < upper ∧
-      ∀ x y, radiusSq x ^ 5 + e * P x = 1 → radiusSq y ^ 5 + e * P y = 1 →
-        ∃ a : ℂ, ‖a‖ = 1 ∧ radiusSq (x + a • y) ^ 5 + e * P (x + a • y) < 32
+      ∀ x y, rSq x ^ 5 + e * P x = 1 → rSq y ^ 5 + e * P y = 1 →
+        ∃ a : ℂ, ‖a‖ = 1 ∧ rSq (x + a • y) ^ 5 + e * P (x + a • y) < 32
   by_contra! h
   let r := min (upper / 2) (1 / (2 * C))
   let e : ℕ → ℝ := fun n => r / ((n : ℝ) + 1)
@@ -632,13 +629,13 @@ theorem smallPerturbation {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
     simpa [e, div_eq_mul_inv] using
       h₀.mul (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   choose x y hx hy hphase using fun n => h (e n) (hePos n) (heUpper n)
-  have hbounded (n : ℕ) (w : E) (hw : radiusSq w ^ 5 + e n * P w = 1) :
+  have hbounded (n : ℕ) (w : E) (hw : rSq w ^ 5 + e n * P w = 1) :
       w ∈ Metric.closedBall (0 : E) 2 := by
     have hL := mul_le_mul_of_nonneg_left (abs_le.mp (hbound w)).1 (hePos n).le
-    change e n * -(C * radiusSq w ^ 5) ≤ e n * P w at hL
-    have hR := mul_le_mul_of_nonneg_right (heC n) (show 0 ≤ radiusSq w ^ 5 by
-      unfold radiusSq; positivity)
-    have hW : radiusSq w ^ 5 ≤ 2 := by nlinarith only [hL, hR, hw]
+    change e n * -(C * rSq w ^ 5) ≤ e n * P w at hL
+    have hR := mul_le_mul_of_nonneg_right (heC n) (show 0 ≤ rSq w ^ 5 by
+      unfold rSq; positivity)
+    have hW : rSq w ^ 5 ≤ 2 := by nlinarith only [hL, hR, hw]
     rw [Metric.mem_closedBall, dist_zero_right]
     apply (pow_le_pow_iff_left₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 2)
       (by decide : 10 ≠ 0)).mp
@@ -658,16 +655,16 @@ theorem smallPerturbation {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
   have hε : Tendsto ε atTop (𝓝 0) := helim.comp hφ.tendsto_atTop
   have hεpos (n : ℕ) : 0 < ε n := hePos (φ n)
   have hnormLim {w : ℕ → E} {w₀ : E} (hw : Tendsto w atTop (𝓝 w₀))
-      (heq : ∀ n, radiusSq (w n) ^ 5 + ε n * P (w n) = 1) : ‖w₀‖ = 1 := by
-    have ht : Tendsto (fun n => radiusSq (w n) ^ 5 + ε n * P (w n)) atTop
-        (𝓝 (radiusSq w₀ ^ 5)) := by
-      simpa only [radiusSq, zero_mul, add_zero, Function.comp_apply] using
+      (heq : ∀ n, rSq (w n) ^ 5 + ε n * P (w n) = 1) : ‖w₀‖ = 1 := by
+    have ht : Tendsto (fun n => rSq (w n) ^ 5 + ε n * P (w n)) atTop
+        (𝓝 (rSq w₀ ^ 5)) := by
+      simpa only [rSq, zero_mul, add_zero, Function.comp_apply] using
         ((hw.norm.pow 2).pow 5).add (hε.mul ((hP.tendsto w₀).comp hw))
-    have ht' : Tendsto (fun n => radiusSq (w n) ^ 5 + ε n * P (w n)) atTop
+    have ht' : Tendsto (fun n => rSq (w n) ^ 5 + ε n * P (w n)) atTop
         (𝓝 1) := by simpa only [heq] using tendsto_const_nhds (x := (1 : ℝ))
     have he := tendsto_nhds_unique ht ht'
     have he' : ‖w₀‖ ^ (10 : ℕ) = 1 ^ (10 : ℕ) := by
-      simpa only [radiusSq, ← pow_mul, one_pow] using he
+      simpa only [rSq, ← pow_mul, one_pow] using he
     exact le_antisymm
       ((pow_le_pow_iff_left₀ (norm_nonneg _) (by norm_num) (by decide : 10 ≠ 0)).mp he'.le)
       ((pow_le_pow_iff_left₀ (by norm_num) (norm_nonneg _) (by decide : 10 ≠ 0)).mp he'.ge)
@@ -675,49 +672,49 @@ theorem smallPerturbation {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
   have hYu : ‖p.2‖ = 1 := hnormLim hY (fun n => hy (φ n))
   have hzLim (a : ℂ) : Tendsto (fun n => X n + a • Y n) atTop (𝓝 (p.1 + a • p.2)) :=
     hX.add (hY.const_smul a)
-  have hzLower (a : ℂ) (ha : ‖a‖ = 1) : 2 ≤ radiusSq (p.1 + a • p.2) := by
-    have ht : Tendsto (fun n => radiusSq (X n + a • Y n) ^ 5 +
-        ε n * P (X n + a • Y n)) atTop (𝓝 (radiusSq (p.1 + a • p.2) ^ 5)) := by
-      simpa only [radiusSq, zero_mul, add_zero, Function.comp_apply] using
+  have hzLower (a : ℂ) (ha : ‖a‖ = 1) : 2 ≤ rSq (p.1 + a • p.2) := by
+    have ht : Tendsto (fun n => rSq (X n + a • Y n) ^ 5 +
+        ε n * P (X n + a • Y n)) atTop (𝓝 (rSq (p.1 + a • p.2) ^ 5)) := by
+      simpa only [rSq, zero_mul, add_zero, Function.comp_apply] using
         (((hzLim a).norm.pow 2).pow 5).add (hε.mul ((hP.tendsto _).comp (hzLim a)))
     apply (pow_le_pow_iff_left₀ (by norm_num : (0 : ℝ) ≤ 2)
-      (by unfold radiusSq; positivity) (by decide : 5 ≠ 0)).mp
+      (by unfold rSq; positivity) (by decide : 5 ≠ 0)).mp
     have hlim := le_of_tendsto_of_tendsto' (tendsto_const_nhds (x := (32 : ℝ))) ht
       (fun n => hphase (φ n) a ha)
     norm_num at *
     exact hlim
-  have hOrth := orthogonal_of_phase_lower p.1 p.2 hXu hYu hzLower
-  have hzTwo (a : ℂ) (ha : ‖a‖ = 1) : radiusSq (p.1 + a • p.2) = 2 := by
+  have hOrth := orthLower p.1 p.2 hXu hYu hzLower
+  have hzTwo (a : ℂ) (ha : ‖a‖ = 1) : rSq (p.1 + a • p.2) = 2 := by
     rw [phase_radiusSq p.1 p.2 a ha]
-    norm_num [hXu, hYu, hOrth, radiusSq]
-  -- Factor the fifth-power differences before dividing by the perturbation size.
+    norm_num [hXu, hYu, hOrth, rSq]
+  -- Factor the fifth-power differences before dividing by the pert size.
   let d : ℕ → ℂ := fun n =>
     ⟨(⟪X n,Y n⟫_ℂ).re / ε n, (⟪X n,Y n⟫_ℂ).im / ε n⟩
   let L : ℂ → ℕ → ℝ := fun a n =>
-    P (X n) / fifthDifference (radiusSq (X n)) 1 +
-    P (Y n) / fifthDifference (radiusSq (Y n)) 1 -
-    P (X n + a • Y n) / fifthDifference (radiusSq (X n + a • Y n)) 2
+    P (X n) / fDiff (rSq (X n)) 1 +
+    P (Y n) / fDiff (rSq (Y n)) 1 -
+    P (X n + a • Y n) / fDiff (rSq (X n + a • Y n)) 2
   let k : ℂ → ℝ := fun a => -P (p.1 + a • p.2) / 80
-  have hSpos (w : E) (t : ℝ) (ht : 0 < t) : 0 < fifthDifference (radiusSq w) t :=
-    fifthDifference_pos (sq_nonneg _) ht
-  have hfract (n : ℕ) (w : E) (heq : radiusSq w ^ 5 + ε n * P w = 1) :
-      radiusSq w - 1 = -ε n * (P w / fifthDifference (radiusSq w) 1) := by
+  have hSpos (w : E) (t : ℝ) (ht : 0 < t) : 0 < fDiff (rSq w) t :=
+    fDiff_pos (sq_nonneg _) ht
+  have hfract (n : ℕ) (w : E) (heq : rSq w ^ 5 + ε n * P w = 1) :
+      rSq w - 1 = -ε n * (P w / fDiff (rSq w) 1) := by
     have hs := hSpos w 1 (by norm_num)
-    rw [← mul_div_assoc, eq_div_iff hs.ne', fifthDifference_mul]
+    rw [← mul_div_assoc, eq_div_iff hs.ne', fDiff_mul]
     norm_num at *
     linarith
   have hlower (a : ℂ) (ha : ‖a‖ = 1) (n : ℕ) : L a n ≤ 2 * (a * d n).re := by
     let W := X n + a • Y n
-    have hz : 32 ≤ radiusSq W ^ 5 + ε n * P W := hphase (φ n) a ha
+    have hz : 32 ≤ rSq W ^ 5 + ε n * P W := hphase (φ n) a ha
     have hs := hSpos W 2 (by norm_num)
-    have hz' : -ε n * (P W / fifthDifference (radiusSq W) 2) ≤ radiusSq W - 2 := by
+    have hz' : -ε n * (P W / fDiff (rSq W) 2) ≤ rSq W - 2 := by
       rw [← mul_div_assoc, div_le_iff₀ hs]
-      rw [fifthDifference_mul]
+      rw [fDiff_mul]
       norm_num
       linarith
     have hx' := hfract n (X n) (hx (φ n))
     have hy' := hfract n (Y n) (hy (φ n))
-    have hW : radiusSq W = radiusSq (X n) + radiusSq (Y n) + 2 * (a * ⟪X n,Y n⟫_ℂ).re :=
+    have hW : rSq W = rSq (X n) + rSq (Y n) + 2 * (a * ⟪X n,Y n⟫_ℂ).re :=
       phase_radiusSq (X n) (Y n) a ha
     have hd : ε n * (2 * (a * d n).re) = 2 * (a * ⟪X n,Y n⟫_ℂ).re := by
       simp only [d, Complex.mul_re]
@@ -725,19 +722,19 @@ theorem smallPerturbation {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
     apply (mul_le_mul_iff_right₀ (hεpos n)).mp
     rw [hd]
     dsimp only [L]
-    change ε n * (P (X n) / fifthDifference (radiusSq (X n)) 1 +
-      P (Y n) / fifthDifference (radiusSq (Y n)) 1 -
-      P W / fifthDifference (radiusSq W) 2) ≤ _
+    change ε n * (P (X n) / fDiff (rSq (X n)) 1 +
+      P (Y n) / fDiff (rSq (Y n)) 1 -
+      P W / fDiff (rSq W) 2) ≤ _
     nlinarith only [hx', hy', hz', hW]
-  have hnums : radiusSq p.1 = 1 ∧ radiusSq p.2 = 1 := by
-    norm_num [radiusSq, hXu, hYu]
+  have hnums : rSq p.1 = 1 ∧ rSq p.2 = 1 := by
+    norm_num [rSq, hXu, hYu]
   have hoddXY := hodd p.1 p.2 (hXu.trans hYu.symm) hOrth
   have hterm {w : ℕ → E} {w₀ : E} (hw : Tendsto w atTop (𝓝 w₀))
       (t : ℝ) (ht : 0 < t) :
-      Tendsto (fun n => P (w n) / fifthDifference (radiusSq (w n)) t) atTop
-        (𝓝 (P w₀ / fifthDifference (radiusSq w₀) t)) := by
-    have hcont : Continuous fun s : ℝ => fifthDifference s t := by
-      unfold fifthDifference
+      Tendsto (fun n => P (w n) / fDiff (rSq (w n)) t) atTop
+        (𝓝 (P w₀ / fDiff (rSq w₀) t)) := by
+    have hcont : Continuous fun s : ℝ => fDiff s t := by
+      unfold fDiff
       fun_prop
     exact ((hP.tendsto w₀).comp hw).div
       ((hcont.tendsto _).comp (hw.norm.pow 2)) (hSpos w₀ t ht).ne'
@@ -745,15 +742,15 @@ theorem smallPerturbation {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
     have h := ((hterm hX 1 (by norm_num)).add (hterm hY 1 (by norm_num))).sub
       (hterm (hzLim a) 2 (by norm_num))
     rw [hnums.1, hnums.2, hzTwo a ha] at h
-    have hval : P p.1 / fifthDifference 1 1 + P p.2 / fifthDifference 1 1 -
-        P (p.1 + a • p.2) / fifthDifference 2 2 = k a := by
+    have hval : P p.1 / fDiff 1 1 + P p.2 / fDiff 1 1 -
+        P (p.1 + a • p.2) / fDiff 2 2 = k a := by
       dsimp only [k]
-      norm_num [fifthDifference]
+      norm_num [fDiff]
       linarith only [hoddXY]
     rw [hval] at h
     exact h
   have hkOpp (a : ℂ) (ha : ‖a‖ = 1) : -k (-a) = k a := by
-    obtain ⟨hn, hi⟩ := phase_opposites p.1 p.2 hXu hYu hOrth a ha
+    obtain ⟨hn, hi⟩ := phOpp p.1 p.2 hXu hYu hOrth a ha
     have haOdd := hodd _ _ hn hi
     dsimp only [k]
     linarith only [haOdd]
@@ -797,13 +794,13 @@ private abbrev Phase := {a : ℂ // ‖a‖ = 1}
 
 private instance : Nonempty Phase := ⟨⟨1, by simp⟩⟩
 
-private lemma normPhaseBddBelow {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X]
+private lemma phBdd {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X]
     (x y : X) : BddBelow (Set.range fun a : Phase => ‖x + (a : ℂ) • y‖) := by
   exact ⟨0, fun _ ⟨a, ha⟩ => ha ▸ norm_nonneg (x + (a : ℂ) • y)⟩
 
 /-- A pointwise strict best-phase bound becomes a strict bound on the James constant
 by upper semicontinuity on the compact product of spheres. -/
-theorem mu_pos_and_lt {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] [ProperSpace X]
+theorem muPos {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] [ProperSpace X]
     (r : ℝ) (u v : X) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
     (hpos : ∀ a : ℂ, ‖a‖ = 1 → u + a • v ≠ 0)
     (hbound : ∀ x y : X, ‖x‖ = 1 → ‖y‖ = 1 →
@@ -817,7 +814,7 @@ theorem mu_pos_and_lt {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] [Pro
   let best : X × X → ℝ := fun p => ⨅ a : Phase, ‖p.1 + (a : ℂ) • p.2‖
   have hbest : UpperSemicontinuous best := by
     apply upperSemicontinuous_ciInf (f := fun (a : Phase) (p : X × X) => ‖p.1 + (a : ℂ) • p.2‖)
-      (fun p => normPhaseBddBelow p.1 p.2)
+      (fun p => phBdd p.1 p.2)
     intro a
     have hcont : Continuous fun p : X × X => ‖p.1 + (a : ℂ) • p.2‖ := by
       fun_prop
@@ -825,7 +822,7 @@ theorem mu_pos_and_lt {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] [Pro
   obtain ⟨p, hp, hmax⟩ := (hbest.upperSemicontinuousOn S).exists_isMaxOn hSnon hS
   have hPcap : best p < r := by
     obtain ⟨a, ha, hlt⟩ := hbound _ _ ((hmem _).mp hp).1 ((hmem _).mp hp).2
-    exact (ciInf_le (normPhaseBddBelow p.1 p.2) (⟨a, ha⟩ : Phase)).trans_lt hlt
+    exact (ciInf_le (phBdd p.1 p.2) (⟨a, ha⟩ : Phase)).trans_lt hlt
   let values : Set ℝ := {s | ∃ x y : X, ‖x‖ = 1 ∧ ‖y‖ = 1 ∧ s = best (x,y)}
   have hvalues : ∀ s ∈ values, s ≤ best p := by
     rintro _ ⟨x, y, hx, hy, rfl⟩
@@ -854,7 +851,7 @@ theorem mu_pos_and_lt {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] [Pro
 
 /-- Normalizing the two coordinate vectors in an injective image preserves their
 noncancellation under multiplication by a phase. -/
-theorem range_unit_pair {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℂ Y]
+theorem rangePair {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℂ Y]
     (L : EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] Y) (hL : Function.Injective L) :
     ∃ u v : L.range, ‖u‖ = 1 ∧ ‖v‖ = 1 ∧
       ∀ a : ℂ, ‖a‖ = 1 → u + a • v ≠ 0 := by
@@ -890,25 +887,25 @@ end MO489452
 
 open MO489452 in
 theorem OMA.solution : type_of% @OMA.S_mo_489452.main := by
-  obtain ⟨ε, hε, hupper, hbest⟩ := smallPerturbation perturbation 2 (1/1000)
-    (by norm_num) (by norm_num) perturbation_continuous perturbation_bound
-    perturbation_odd perturbation_nonlinear
+  obtain ⟨ε, hε, hupper, hbest⟩ := smallPert pert 2 (1/1000)
+    (by norm_num) (by norm_num) pertCont pertBound
+    pertOdd pertNL
   let L := frame ε
   let X := L.range
   letI : ProperSpace X := FiniteDimensional.proper ℂ X
-  obtain ⟨u, v, hu, hv, hnoncancel⟩ := range_unit_pair L (frame_injective hε hupper)
+  obtain ⟨u, v, hu, hv, hnoncancel⟩ := rangePair L (frInj hε hupper)
   refine ⟨X, inferInstance, inferInstance,
-    mu_pos_and_lt (Real.sqrt 2) u v hu hv hnoncancel ?_⟩
+    muPos (Real.sqrt 2) u v hu hv hnoncancel ?_⟩
   intro x y hx hy
   obtain ⟨p, hp⟩ := x.property
   obtain ⟨q, hq⟩ := y.property
-  have hx' : (‖p‖ ^ 2)^5 + ε * perturbation p = 1 := by
-    rw [← frame_norm_pow hε hupper]
+  have hx' : (‖p‖ ^ 2)^5 + ε * pert p = 1 := by
+    rw [← frNorm hε hupper]
     change ‖L p‖ ^ (10 : ℕ) = 1
     rw [hp, show ‖(x : FrameSpace)‖ = 1 from hx]
     simp
-  have hy' : (‖q‖ ^ 2)^5 + ε * perturbation q = 1 := by
-    rw [← frame_norm_pow hε hupper]
+  have hy' : (‖q‖ ^ 2)^5 + ε * pert q = 1 := by
+    rw [← frNorm hε hupper]
     change ‖L q‖ ^ (10 : ℕ) = 1
     rw [hq, show ‖(y : FrameSpace)‖ = 1 from hy]
     simp
@@ -920,7 +917,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_489452.main := by
   have hp10 : ‖x + a • y‖ ^ (10 : ℕ) < (Real.sqrt 2) ^ (10 : ℕ) := by
     rw [hz]
     change ‖frame ε (p + a • q)‖ ^ (10 : ℕ) < Real.sqrt 2 ^ (10 : ℕ)
-    rw [frame_norm_pow hε hupper]
+    rw [frNorm hε hupper]
     have hs : (Real.sqrt 2) ^ (10 : ℕ) = 32 := by
       rw [show (10 : ℕ) = 2 * 5 by decide, pow_mul, Real.sq_sqrt (by norm_num)]
       norm_num
