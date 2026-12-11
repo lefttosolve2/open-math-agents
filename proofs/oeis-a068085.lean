@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a068085
 import Mathlib
 
+-- Adapted from the upstream Pell-orbit proofs (PRs #49677 and #50153).
 -- Problem: A068085: Numbers k such that k and 10*k are both triangular numbers.
 -- With x = 2t+1, y = 2s+1 the condition becomes the Pell-type equation y^2 + 9 = 10 x^2,
 -- whose positive solutions form three orbits of (x, y) -> (19x + 6y, 60x + 19y).
@@ -72,30 +73,23 @@ lemma g_surj (x : ℕ) : ∀ y : ℕ, y ^ 2 + 9 = 10 * x ^ 2 → ∃ n, g n = (x
 
 def kk (n : ℕ) : ℕ := ((g n).1 ^ 2 - 1) / 8
 
-lemma odd_of_eq {x y : ℕ} (h : y ^ 2 + 9 = 10 * x ^ 2) : x % 2 = 1 ∧ y % 2 = 1 := by
-  have key : ∀ a < 8, ∀ b < 8, (b ^ 2 + 9) % 8 = (10 * a ^ 2) % 8 → a % 2 = 1 ∧ b % 2 = 1 := by
-    decide
-  have h' : ((y % 8) ^ 2 + 9) % 8 = (10 * (x % 8) ^ 2) % 8 := by
-    have := congrArg (· % 8) h
-    simpa [Nat.add_mod, Nat.mul_mod, Nat.pow_mod] using this
-  have := key (x % 8) (Nat.mod_lt _ (by norm_num)) (y % 8) (Nat.mod_lt _ (by norm_num)) h'
-  omega
-
-lemma odd_form {x : ℕ} (h : x % 2 = 1) : ∃ t, x = 2 * t + 1 := ⟨x / 2, by omega⟩
-
-lemma sq_form (t : ℕ) : 8 ∣ (2 * t + 1) ^ 2 - 1 := by
-  have h : (2 * t + 1) ^ 2 - 1 = 4 * (t * (t + 1)) := by
-    have : (2 * t + 1) ^ 2 = 4 * (t * (t + 1)) + 1 := by ring
-    omega
-  rw [h]
-  obtain ⟨c, hc⟩ := (Nat.even_mul_succ_self t).two_dvd
-  exact ⟨c, by omega⟩
+-- The Pell step preserves odd coordinates in each of the three orbits.
+lemma g_odd (n : ℕ) : Odd (g n).1 ∧ Odd (g n).2 := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    match n, ih with
+    | 0, _ => decide
+    | 1, _ => decide
+    | 2, _ => decide
+    | m + 3, ih =>
+      obtain ⟨⟨t, ht⟩, ⟨s, hs⟩⟩ := ih m (by omega)
+      rw [g_add]
+      exact ⟨⟨19*t + 6*s + 12, by dsimp; omega⟩, ⟨60*t + 19*s + 39, by dsimp; omega⟩⟩
 
 lemma kk_eq (n : ℕ) : 8 * kk n + 1 = (g n).1 ^ 2 := by
-  obtain ⟨t, ht⟩ := odd_form (odd_of_eq (g_eq n)).1
-  have hd : 8 ∣ (g n).1 ^ 2 - 1 := by rw [ht]; exact sq_form t
-  have hpos : 1 ≤ (g n).1 ^ 2 := by rw [ht]; exact Nat.one_le_pow _ _ (by omega)
-  have := Nat.mul_div_cancel' hd
+  have hx := (g_odd n).1
+  have hpos := pow_pos hx.pos 2
+  have hd := Nat.mul_div_cancel' (Nat.eight_dvd_sq_sub_one_of_odd hx)
   unfold kk
   omega
 
@@ -115,8 +109,7 @@ lemma range_kk : Set.range kk = {k | P k} := by
   · rintro ⟨n, rfl⟩
     have hk := kk_eq n
     have he := g_eq n
-    obtain ⟨t, ht⟩ := odd_form (odd_of_eq he).1
-    obtain ⟨s, hs⟩ := odd_form (odd_of_eq he).2
+    obtain ⟨⟨t, ht⟩, ⟨s, hs⟩⟩ := g_odd n
     rw [ht] at hk he
     rw [hs] at he
     refine ⟨⟨t, ?_⟩, ⟨s, ?_⟩⟩ <;> nlinarith
