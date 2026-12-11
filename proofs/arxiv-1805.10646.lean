@@ -8,7 +8,6 @@ open OMA.S_arxiv_1805_10646
 The statement and the attaining construction are from Amy Glen, Jamie Simpson
 and W. F. Smyth, *Palindromes in starlike trees*, arXiv:1805.10646.
 The upper bound follows by comparing palindromic factors on the three leaf paths.
-Lean proof by @DrSubspace.
 -/
 
 namespace StarlikePalindromes
@@ -68,7 +67,7 @@ private lemma paths (t : ℕ) : leafPaths (x t) (y t) (z t) =
   simp [leafPaths,x,y,z,block,List.append_assoc]
   rfl
 
-private lemma block_infix {i a b c : ℕ} (ha : i ≤ a) (hc : i ≤ c) :
+private lemma block_infix {i a b c : ℕ} (ha : i ≤ a := by have := i.isLt; omega) (hc : i ≤ c := by have := i.isLt; omega) :
     block i b i <:+: block a b c := by
   refine ⟨zeros (a-i), zeros (c-i), ?_⟩
   simp only [block, List.append_assoc]
@@ -117,9 +116,9 @@ private lemma encoded_pal (t : ℕ) (q : Index t) :
       apply List.infix_replicate_iff.mpr
       simp [encode]
       omega
-    · exact ⟨_, List.mem_cons_self, block_infix (by have := i.isLt; omega) (by have := i.isLt; omega)⟩
-    · exact ⟨block (t+2) 2 t, by simp, block_infix (by have := i.isLt; omega) (by have := i.isLt; omega)⟩
-    · exact ⟨block (t+1) 3 t, by simp, block_infix (by have := i.isLt; omega) (by have := i.isLt; omega)⟩
+    · exact ⟨_, List.mem_cons_self, block_infix⟩
+    · exact ⟨block (t+2) 2 t, by simp, block_infix⟩
+    · exact ⟨block (t+1) 3 t, by simp, block_infix⟩
 
 /-- The explicit construction of Glen, Simpson and Smyth attains the proposed maximum. -/
 theorem attainable (n : ℕ) (hn : 2 ≤ n) :
@@ -284,38 +283,6 @@ private lemma swap_last (x y z : List Bool) :
   simp only [Finset.mem_union]
   tauto
 
-private lemma middle_shared {x z y : List Bool} {a : Bool} (n : ℕ)
-    (hx : x.length+1 = n) (hy : y.length = n) (hz : z.length+1 = n) :
-    (palindromes (a::x) y (a::z)).ncard ≤ 4*n-1 := by
-  have h := prefix_bound (x := a::x) (y := y) (z := a::z)
-    (p := [a]) (q := []) (a := x) (b := z) (c := y) (d := a::z) rfl rfl rfl rfl
-  simp only [List.length_cons] at h
-  omega
-
-/-- The upper estimate of Glen, Simpson and Smyth, one above the sharp bound. -/
-theorem upper_within_one {x y z : List Bool} {n : ℕ} (hn : 2 ≤ n)
-    (hx : x.length = n) (hy : y.length = n) (hz : z.length = n) :
-    (palindromes x y z).ncard ≤ 4*n-1 := by
-  cases x with
-  | nil => simp at hx; omega
-  | cons a x =>
-    cases y with
-    | nil => simp at hy; omega
-    | cons b y =>
-      cases z with
-      | nil => simp at hz; omega
-      | cons c z =>
-        by_cases hac : a = c
-        · subst c; exact middle_shared n hx hy hz
-        by_cases hab : a = b
-        · subst b
-          rw [swap_last]
-          exact middle_shared n hx hz hy
-        have hbc : b = c := by cases a <;> cases b <;> cases c <;> simp_all
-        subst c
-        rw [swap_first]
-        exact middle_shared n hy hx hz
-
 /-- Two shared prefix letters, counted across the two pairs, suffice for the conjectured bound. -/
 theorem upper_of_prefixes {x y z p q a b c d : List Bool} {n : ℕ}
     (hxn : x.length = n) (hyn : y.length = n) (hzn : z.length = n)
@@ -418,17 +385,6 @@ theorem upper_of_distinct_factors {a : Bool} {u v w : List Bool} {n : ℕ}
     have hc := Finset.card_pos.mpr ⟨p,hm⟩
     have h := improved hu hv hw
     omega
-
-/-- The only remaining pairs of same-initial-letter branches must contribute one
-new palindrome per letter when joined, even after discarding the palindromes
-already inside either branch. -/
-theorem upper_of_fewer_crossing {a : Bool} {u v w : List Bool} {n : ℕ}
-    (hu : (a::u).length = n) (hv : (a::v).length = n) (hw : w.length = n)
-    (hcross : (pairPals (a::u) (a::v) \ (pals (a::u) ∪ pals (a::v))).card < n) :
-    (palindromes (a::u) w (a::v)).ncard ≤ 4*n-2 := by
-  have h := tree_via_crossing hu hv hw
-  simp only [List.length_cons] at hv
-  omega
 
 private def Rich (w : List Bool) := (pals w).card = w.length
 
