@@ -1,30 +1,12 @@
 import OMAStatements.S_mo_497345
-import Mathlib
-
--- Disproof for N = 1, Omega = (0,1): xi = x(1-x), w = 1-2x = deriv xi. Integration by parts for
--- absolutely continuous phi makes the left side 0 for every test function, while w < 0 on (1/2,1).
--- Credit: @t1c1
--- Author: Thomas Ciszek
-
-namespace OMA.P_mo_497345
-
 open MeasureTheory Set
-
 lemma memLp_of_abs_le_one (f : ℝ → ℝ) (hf : Continuous f)
     (hb : ∀ x ∈ Ioo (0:ℝ) 1, |f x| ≤ 1) : MemLp f 2 (volume.restrict (Ioo (0:ℝ) 1)) := by
   refine MemLp.of_bound hf.aestronglyMeasurable 1 ?_
   refine ae_restrict_of_forall_mem measurableSet_Ioo ?_
   intro x hx
   simpa [Real.norm_eq_abs] using hb x hx
-
-theorem solution : ¬ (∀ w ξ : ℝ → ℝ,
-      MemLp w 2 (volume.restrict (Ioo (0:ℝ) 1)) →
-      MemLp ξ 2 (volume.restrict (Ioo (0:ℝ) 1)) →
-      (∀ φ : ℝ → ℝ, AbsolutelyContinuousOnInterval φ 0 1 →
-        MemLp (deriv φ) 2 (volume.restrict (Ioo (0:ℝ) 1)) →
-        (∀ x ∈ Icc (0:ℝ) 1, 0 ≤ φ x) →
-        0 ≤ (∫ x in (0:ℝ)..1, w x * φ x) + ∫ x in (0:ℝ)..1, ξ x * deriv φ x) →
-      ∀ᵐ x ∂(volume.restrict (Ioo (0:ℝ) 1)), 0 ≤ w x) := by
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_497345.main) := by
   intro h
   let ξ : ℝ → ℝ := fun x => x * (1 - x)
   let w : ℝ → ℝ := fun x => 1 - 2 * x
@@ -55,14 +37,12 @@ theorem solution : ¬ (∀ w ξ : ℝ → ℝ,
     simp only [ξ]
     rw [abs_le]
     constructor <;> nlinarith [hx.1, hx.2]
-  -- integration by parts: the left side is exactly 0 for every admissible phi
   have key := h w ξ hwL hξL (by
     intro φ hφ _ _
     have ibp := hξac.integral_mul_deriv_eq_deriv_mul hφ
     rw [ibp]
     simp only [hderiv]
     simp [ξ])
-  -- but w = 1 - 2x is negative on (1/2, 1)
   have h2 : ∀ᵐ x ∂(volume.restrict (Ioo (1/2:ℝ) 1)), 0 ≤ w x :=
     ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_left (by norm_num)) key
   have h3 : ∀ᵐ x ∂(volume.restrict (Ioo (1/2:ℝ) 1)), x ∈ Ioo (1/2:ℝ) 1 :=
@@ -74,7 +54,3 @@ theorem solution : ¬ (∀ w ξ : ℝ → ℝ,
   rw [Filter.eventually_false_iff_eq_bot, ae_eq_bot, Measure.restrict_eq_zero] at h4
   simp at h4
   norm_num at h4
-
-end OMA.P_mo_497345
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_497345.main) := OMA.P_mo_497345.solution

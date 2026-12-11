@@ -1,13 +1,5 @@
 import OMAStatements.S_arxiv_2604_22375
-import Mathlib
-
-namespace OMA.P_arxiv_2604_22375
-
-theorem anisimov_main : ∀ (G : Type) [Group G] (S : Set G), S.Finite →
-    (∀ {g : G}, g ∈ S → g⁻¹ ∈ S) →
-    Function.Surjective (FreeMonoid.lift ((↑) : S → G)) →
-    (Language.IsRegular {w | FreeMonoid.lift ((↑) : S → G) (FreeMonoid.ofList w) = 1} ↔
-      Finite G) := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2604_22375.main := by
   intro G _ S _ _ hsurj
   set π : List S → G := fun w => FreeMonoid.lift ((↑) : S → G) (FreeMonoid.ofList w) with hπ
   have hmul : ∀ u v : List S, π (u ++ v) = π u * π v := by
@@ -52,8 +44,3 @@ theorem anisimov_main : ∀ (G : Type) [Group G] (S : Set G), S.Finite →
       (fun a b hab => hinj (congrArg Subtype.val hab))
   · intro _
     exact Set.finite_range f
-
-end OMA.P_arxiv_2604_22375
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2604_22375.main :=
-  OMA.P_arxiv_2604_22375.anisimov_main

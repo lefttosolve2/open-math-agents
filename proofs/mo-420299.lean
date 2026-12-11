@@ -1,22 +1,13 @@
 import OMAStatements.S_mo_420299
-
-namespace LeGenAI420299
-
 open CategoryTheory OMA.S_mo_420299
-
 universe v₁ v₂ u₁ u₂
-
 section
-
 variable {C : Type u₁} [Category.{v₁} C] {C' : Type u₂} [Category.{v₂} C']
   (T : Monad C) (T' : Monad C') (F : C ⥤ C')
   (α : F ⋙ T'.toFunctor ≅ T.toFunctor ⋙ F)
-
 lemma α_nat {X Y : C} (f : X ⟶ Y) :
     T'.map (F.map f) ≫ α.hom.app Y = α.hom.app X ≫ F.map (T.map f) :=
   α.hom.naturality f
-
-/-- The algebra `(F A, F a ∘ α_A)` induced by a `T`-algebra `(A, a)`. -/
 def ΦObj (hη : ∀ X : C, T'.η.app (F.obj X) ≫ α.hom.app X = F.map (T.η.app X))
     (hμ : ∀ X : C, T'.μ.app (F.obj X) ≫ α.hom.app X =
       T'.map (α.hom.app X) ≫ α.hom.app (T.obj X) ≫ F.map (T.μ.app X))
@@ -43,8 +34,6 @@ def ΦObj (hη : ∀ X : C, T'.η.app (F.obj X) ≫ α.hom.app X = F.map (T.η.a
             rw [h2]
       _ = T'.map (α.hom.app d.A ≫ F.map d.a) ≫ α.hom.app d.A ≫ F.map d.a := by
             simp only [Category.assoc, CategoryTheory.Functor.map_comp]
-
-/-- The functor on Eilenberg–Moore categories. -/
 def Φ (hη : ∀ X : C, T'.η.app (F.obj X) ≫ α.hom.app X = F.map (T.η.app X))
     (hμ : ∀ X : C, T'.μ.app (F.obj X) ≫ α.hom.app X =
       T'.map (α.hom.app X) ≫ α.hom.app (T.obj X) ≫ F.map (T.μ.app X)) :
@@ -66,21 +55,8 @@ def Φ (hη : ∀ X : C, T'.η.app (F.obj X) ≫ α.hom.app X = F.map (T.η.app 
     ext
     change F.map (f.f ≫ g.f) = F.map f.f ≫ F.map g.f
     exact F.map_comp _ _
-
 end
-
-theorem main_proof : ∀ {C : Type u₁} [Category.{v₁} C] {C' : Type u₂} [Category.{v₂} C']
-    (T : Monad C) (T' : Monad C') (F : C ⥤ C')
-    (α : F ⋙ T'.toFunctor ≅ T.toFunctor ⋙ F)
-    (_hη : ∀ X : C, T'.η.app (F.obj X) ≫ α.hom.app X = F.map (T.η.app X))
-    (_hμ : ∀ X : C, T'.μ.app (F.obj X) ≫ α.hom.app X =
-      T'.map (α.hom.app X) ≫ α.hom.app (T.obj X) ≫ F.map (T.μ.app X)),
-    ∃ (Φ : T.Algebra ⥤ T'.Algebra) (Γ : T.forget ⋙ F ≅ Φ ⋙ T'.forget)
-      (Ϝ : F ⋙ T'.free ≅ T.free ⋙ Φ),
-      ∀ d : T.Algebra, Γ.hom.app d =
-        T'.adj.unit.app (F.obj (T.forget.obj d)) ≫
-          T'.forget.map (Ϝ.hom.app (T.forget.obj d)) ≫
-          T'.forget.map (Φ.map (T.adj.counit.app d)) := by
+theorem OMA.solution : type_of% @OMA.S_mo_420299.main := by
   intro C _ C' _ T T' F α hη hμ
   let Φ' := Φ T T' F α hη hμ
   let Γ : T.forget ⋙ F ≅ Φ' ⋙ T'.forget :=
@@ -104,7 +80,3 @@ theorem main_proof : ∀ {C : Type u₁} [Category.{v₁} C] {C' : Type u₂} [C
   rw [Category.comp_id, CategoryTheory.Functor.map_id, Category.id_comp, ← Category.assoc, hη,
     ← F.map_comp, d.unit]
   exact (F.map_id _).symm
-
-end LeGenAI420299
-
-theorem OMA.solution : type_of% @OMA.S_mo_420299.main := LeGenAI420299.main_proof
