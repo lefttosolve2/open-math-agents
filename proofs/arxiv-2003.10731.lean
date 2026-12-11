@@ -39,7 +39,6 @@ open scoped ENNReal NNReal ContDiff
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-
 /-!  Small tools in the extended nonnegative reals -/
 
 theorem tendsto_zero_const_mul {b : ℕ → ℝ≥0∞} {C : ℝ≥0∞} (hC : C ≠ ⊤)
@@ -86,21 +85,6 @@ theorem integrable_of_bilin_bound {E₁ E₂ : Type*} [NormedAddCommGroup E₁]
   refine (eLpNorm_one_le_of_bilin_bound ha.1 hb.1 h).trans_lt ?_
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.mul_lt_top ha.2 hb.2)
 
-/-- A function bounded by `M` has `L2` norm at most `(M * L1 norm)^(1/2)`. -/
-theorem eLpNorm_two_le_of_bound {w : X → ℝ} {M : ℝ} (h : ∀ᵐ x ∂μ, |w x| ≤ M) :
-    eLpNorm w 2 μ ≤ (ENNReal.ofReal M * eLpNorm w 1 μ) ^ (1 / 2 : ℝ) := by
-  have h2 : (2 : ℝ≥0∞).toReal = 2 := by simp
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num),
-    eLpNorm_one_eq_lintegral_enorm, h2]
-  refine ENNReal.rpow_le_rpow ?_ (by norm_num)
-  rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono_ae (h.mono fun x hx => ?_)
-  have h3 : ‖w x‖ₑ ≤ ENNReal.ofReal M := by
-    rw [Real.enorm_eq_ofReal_abs]
-    exact ENNReal.ofReal_le_ofReal hx
-  calc ‖w x‖ₑ ^ (2 : ℝ) = ‖w x‖ₑ * ‖w x‖ₑ := by rw [ENNReal.rpow_two, sq]
-    _ ≤ ENNReal.ofReal M * ‖w x‖ₑ := mul_le_mul' h3 le_rfl
-
 /-- Bounds pass to an `L1` limit. -/
 theorem ae_mem_Icc_of_tendsto_eLpNorm {u : ℕ → X → ℝ} {v : X → ℝ} {a b : ℝ}
     (hu : ∀ k, AEStronglyMeasurable (u k) μ) (hv : AEStronglyMeasurable v μ)
@@ -121,82 +105,6 @@ theorem aestronglyMeasurable_clm_apply {ℓ : X → E →L[ℝ] ℝ} {g : X → 
     (hℓ.prodMk hg)
 
 /-!  The three terms -/
-
-/-- Quadratic gradient term. -/
-theorem term1_bound {g g' : X → E} {ζ : X → ℝ} {B : ℝ}
-    (hg : AEStronglyMeasurable g μ) (hg' : AEStronglyMeasurable g' μ)
-    (hζ : ∀ᵐ x ∂μ, |ζ x| ≤ B) :
-    eLpNorm (fun x => ‖g x‖ ^ 2 * ζ x - ‖g' x‖ ^ 2 * ζ x) 1 μ
-      ≤ ENNReal.ofReal B * (eLpNorm (fun x => g x - g' x) 2 μ
-          * (eLpNorm (fun x => g x - g' x) 2 μ + eLpNorm g' 2 μ + eLpNorm g' 2 μ)) := by
-  have hd : AEStronglyMeasurable (fun x => g x - g' x) μ := hg.sub hg'
-  have hs : AEStronglyMeasurable (fun x => ‖g x‖ + ‖g' x‖) μ := hg.norm.add hg'.norm
-  have h1 : eLpNorm (fun x => ‖g x‖ ^ 2 * ζ x - ‖g' x‖ ^ 2 * ζ x) 1 μ
-      ≤ ENNReal.ofReal B * (eLpNorm (fun x => g x - g' x) 2 μ
-          * eLpNorm (fun x => ‖g x‖ + ‖g' x‖) 2 μ) := by
-    refine eLpNorm_one_le_of_bilin_bound hd hs (hζ.mono fun x hx => ?_)
-    have h1 : |‖g x‖ - ‖g' x‖| ≤ ‖g x - g' x‖ := abs_norm_sub_norm_le _ _
-    have h0 : 0 ≤ ‖g x‖ + ‖g' x‖ := add_nonneg (norm_nonneg _) (norm_nonneg _)
-    have e : ‖g x‖ ^ 2 * ζ x - ‖g' x‖ ^ 2 * ζ x
-        = (‖g x‖ - ‖g' x‖) * (‖g x‖ + ‖g' x‖) * ζ x := by ring
-    rw [e, abs_mul, abs_mul, abs_of_nonneg h0, Real.norm_eq_abs, abs_of_nonneg h0]
-    calc |‖g x‖ - ‖g' x‖| * (‖g x‖ + ‖g' x‖) * |ζ x|
-        ≤ ‖g x - g' x‖ * (‖g x‖ + ‖g' x‖) * B := by
-          apply mul_le_mul _ hx (abs_nonneg _) (mul_nonneg (norm_nonneg _) h0)
-          exact mul_le_mul_of_nonneg_right h1 h0
-      _ = B * (‖g x - g' x‖ * (‖g x‖ + ‖g' x‖)) := by ring
-  have h2 : eLpNorm (fun x => ‖g x‖ + ‖g' x‖) 2 μ ≤ eLpNorm g 2 μ + eLpNorm g' 2 μ := by
-    have := eLpNorm_add_le (μ := μ) (p := 2) hg.norm hg'.norm (by norm_num)
-    rw [eLpNorm_norm, eLpNorm_norm] at this
-    exact this
-  have h3 : eLpNorm g 2 μ ≤ eLpNorm (fun x => g x - g' x) 2 μ + eLpNorm g' 2 μ := by
-    have e : g = (fun x => g x - g' x) + g' := by
-      ext x; simp
-    have := eLpNorm_add_le (μ := μ) (p := 2) hd hg' (by norm_num)
-    rw [← e] at this
-    exact this
-  refine h1.trans (mul_le_mul' le_rfl (mul_le_mul' le_rfl ?_))
-  exact h2.trans (add_le_add h3 le_rfl)
-
-/-- Transport term `p * ell(g)`. -/
-theorem term2_bound {p p' : X → ℝ} {g g' : X → E} {ℓ : X → E →L[ℝ] ℝ} {P B : ℝ}
-    (hp : AEStronglyMeasurable p μ) (hp' : AEStronglyMeasurable p' μ)
-    (hg : AEStronglyMeasurable g μ) (hg' : AEStronglyMeasurable g' μ)
-    (hℓ : AEStronglyMeasurable ℓ μ) (hℓB : ∀ᵐ x ∂μ, ‖ℓ x‖ ≤ B)
-    (hpB : ∀ᵐ x ∂μ, |p x| ≤ P) :
-    eLpNorm (fun x => p x * ℓ x (g x) - p' x * ℓ x (g' x)) 1 μ
-      ≤ ENNReal.ofReal (P * B) * (eLpNorm (fun x => g x - g' x) 2 μ
-            * eLpNorm (fun _ : X => (1 : ℝ)) 2 μ)
-        + ENNReal.ofReal B * (eLpNorm (fun x => p x - p' x) 2 μ * eLpNorm g' 2 μ) := by
-  have hd : AEStronglyMeasurable (fun x => g x - g' x) μ := hg.sub hg'
-  have hw1 : AEStronglyMeasurable (fun x => p x * ℓ x (g x - g' x)) μ :=
-    hp.mul (aestronglyMeasurable_clm_apply hℓ hd)
-  have hw2 : AEStronglyMeasurable (fun x => (p x - p' x) * ℓ x (g' x)) μ :=
-    (hp.sub hp').mul (aestronglyMeasurable_clm_apply hℓ hg')
-  have e : (fun x => p x * ℓ x (g x) - p' x * ℓ x (g' x))
-      = (fun x => p x * ℓ x (g x - g' x)) + (fun x => (p x - p' x) * ℓ x (g' x)) := by
-    ext x
-    simp only [Pi.add_apply, map_sub]
-    ring
-  rw [e]
-  refine (eLpNorm_add_le hw1 hw2 le_rfl).trans (add_le_add ?_ ?_)
-  · refine eLpNorm_one_le_of_bilin_bound hd aestronglyMeasurable_const ?_
-    filter_upwards [hℓB, hpB] with x h1 h2
-    have h3 : |ℓ x (g x - g' x)| ≤ B * ‖g x - g' x‖ :=
-      ((ℓ x).le_opNorm _).trans (mul_le_mul_of_nonneg_right h1 (norm_nonneg _))
-    have hP : 0 ≤ P := (abs_nonneg _).trans h2
-    rw [abs_mul, norm_one, mul_one]
-    calc |p x| * |ℓ x (g x - g' x)| ≤ P * (B * ‖g x - g' x‖) :=
-          mul_le_mul h2 h3 (abs_nonneg _) hP
-      _ = P * B * ‖g x - g' x‖ := by ring
-  · refine eLpNorm_one_le_of_bilin_bound (hp.sub hp') hg' ?_
-    filter_upwards [hℓB] with x h1
-    have h3 : |ℓ x (g' x)| ≤ B * ‖g' x‖ :=
-      ((ℓ x).le_opNorm _).trans (mul_le_mul_of_nonneg_right h1 (norm_nonneg _))
-    rw [abs_mul, Real.norm_eq_abs]
-    calc |p x - p' x| * |ℓ x (g' x)| ≤ |p x - p' x| * (B * ‖g' x‖) :=
-          mul_le_mul_of_nonneg_left h3 (abs_nonneg _)
-      _ = B * (|p x - p' x| * ‖g' x‖) := by ring
 
 /-- Reaction term `F(p,c) * zeta` with `F` Lipschitz on the box of admissible values. -/
 theorem term3_bound {p p' c c' : X → ℝ} {ζ : X → ℝ} {F : ℝ × ℝ → ℝ} {K : ℝ≥0}
@@ -238,241 +146,9 @@ theorem term3_bound {p p' c c' : X → ℝ} {ζ : X → ℝ} {F : ℝ × ℝ →
   rw [eLpNorm_norm, eLpNorm_norm] at h2
   exact h1.trans (mul_le_mul' le_rfl h2)
 
-theorem eLpNorm_one_three {A B C : X → ℝ} (hA : AEStronglyMeasurable A μ)
-    (hB : AEStronglyMeasurable B μ) (hC : AEStronglyMeasurable C μ) :
-    eLpNorm (fun x => -(A x) - B x + C x) 1 μ
-      ≤ eLpNorm A 1 μ + eLpNorm B 1 μ + eLpNorm C 1 μ := by
-  have e : (fun x => -(A x) - B x + C x) = (-A - B) + C := by
-    ext x; simp
-  rw [e]
-  refine (eLpNorm_add_le (hA.neg.sub hB) hC le_rfl).trans (add_le_add ?_ le_rfl)
-  refine (eLpNorm_sub_le hA.neg hB le_rfl).trans ?_
-  rw [eLpNorm_neg]
-
 /-!  Integrability of the integrand -/
 
-theorem integrable_integrand [IsFiniteMeasure μ] {p c : X → ℝ} {g : X → E} {ζ : X → ℝ}
-    {ℓ : X → E →L[ℝ] ℝ} {F : ℝ × ℝ → ℝ} {P cB Bζ Bℓ : ℝ}
-    (hFc : Continuous F)
-    (hp : AEStronglyMeasurable p μ) (hc : AEStronglyMeasurable c μ) (hg : MemLp g 2 μ)
-    (hζ : AEStronglyMeasurable ζ μ) (hζB : ∀ᵐ x ∂μ, |ζ x| ≤ Bζ)
-    (hℓ : AEStronglyMeasurable ℓ μ) (hℓB : ∀ᵐ x ∂μ, ‖ℓ x‖ ≤ Bℓ)
-    (hpB : ∀ᵐ x ∂μ, 0 ≤ p x ∧ p x ≤ P) (hcB : ∀ᵐ x ∂μ, 0 ≤ c x ∧ c x ≤ cB) :
-    Integrable (fun x => ‖g x‖ ^ 2 * ζ x) μ ∧ Integrable (fun x => p x * ℓ x (g x)) μ
-      ∧ Integrable (fun x => F (p x, c x) * ζ x) μ := by
-  have hone : MemLp (fun _ : X => (1 : ℝ)) 2 μ := memLp_const 1
-  refine ⟨?_, ?_, ?_⟩
-  · refine integrable_of_bilin_bound (C := Bζ) ((hg.1.norm.pow 2).mul hζ) hg hg ?_
-    filter_upwards [hζB] with x h1
-    rw [abs_mul, abs_of_nonneg (sq_nonneg _)]
-    calc ‖g x‖ ^ 2 * |ζ x| ≤ ‖g x‖ ^ 2 * Bζ := mul_le_mul_of_nonneg_left h1 (sq_nonneg _)
-      _ = Bζ * (‖g x‖ * ‖g x‖) := by ring
-  · refine integrable_of_bilin_bound (C := P * Bℓ)
-      (hp.mul (aestronglyMeasurable_clm_apply hℓ hg.1)) hg hone ?_
-    filter_upwards [hℓB, hpB] with x h1 h2
-    have h3 : |ℓ x (g x)| ≤ Bℓ * ‖g x‖ :=
-      ((ℓ x).le_opNorm _).trans (mul_le_mul_of_nonneg_right h1 (norm_nonneg _))
-    have h4 : |p x| ≤ P := by rw [abs_of_nonneg h2.1]; exact h2.2
-    have hP : 0 ≤ P := h2.1.trans h2.2
-    rw [abs_mul, norm_one, mul_one]
-    calc |p x| * |ℓ x (g x)| ≤ P * (Bℓ * ‖g x‖) := mul_le_mul h4 h3 (abs_nonneg _) hP
-      _ = P * Bℓ * ‖g x‖ := by ring
-  · obtain ⟨M, hM⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn
-      (hFc.continuousOn (s := Icc (0 : ℝ) P ×ˢ Icc (0 : ℝ) cB))
-    refine integrable_of_bilin_bound (C := M * Bζ)
-      ((hFc.comp_aestronglyMeasurable (hp.prodMk hc)).mul hζ) hone hone ?_
-    filter_upwards [hζB, hpB, hcB] with x h1 h2 h3
-    have h4 := hM (p x, c x) ⟨⟨h2.1, h2.2⟩, ⟨h3.1, h3.2⟩⟩
-    rw [Real.norm_eq_abs] at h4
-    have hM0 : 0 ≤ M := (abs_nonneg _).trans h4
-    rw [abs_mul, norm_one, mul_one, mul_one]
-    exact mul_le_mul h4 h1 (abs_nonneg _) hM0
-
 /-!  Convergence of the integrals -/
-
-/-- TG-1, main statement: the integrals of the complementarity integrand converge. -/
-theorem tendsto_integral_complementarity [IsFiniteMeasure μ]
-    {p : ℕ → X → ℝ} {pInf : X → ℝ} {c : ℕ → X → ℝ} {cInf : X → ℝ}
-    {g : ℕ → X → E} {gInf : X → E} {ζ : X → ℝ} {ℓ : X → E →L[ℝ] ℝ}
-    {F : ℝ × ℝ → ℝ} {K : ℝ≥0} {P cB Bζ Bℓ : ℝ}
-    (hFc : Continuous F) (hF : LipschitzOnWith K F (Icc 0 P ×ˢ Icc 0 cB))
-    (hp : ∀ k, AEStronglyMeasurable (p k) μ) (hpInf : AEStronglyMeasurable pInf μ)
-    (hc : ∀ k, AEStronglyMeasurable (c k) μ) (hcInf : AEStronglyMeasurable cInf μ)
-    (hg : ∀ k, MemLp (g k) 2 μ) (hgInf : MemLp gInf 2 μ)
-    (hζ : AEStronglyMeasurable ζ μ) (hζB : ∀ᵐ x ∂μ, |ζ x| ≤ Bζ)
-    (hℓ : AEStronglyMeasurable ℓ μ) (hℓB : ∀ᵐ x ∂μ, ‖ℓ x‖ ≤ Bℓ)
-    (hpB : ∀ k, ∀ᵐ x ∂μ, 0 ≤ p k x ∧ p k x ≤ P)
-    (hcB : ∀ k, ∀ᵐ x ∂μ, 0 ≤ c k x ∧ c k x ≤ cB)
-    (hpc : Tendsto (fun k => eLpNorm (fun x => p k x - pInf x) 1 μ) atTop (𝓝 0))
-    (hcc : Tendsto (fun k => eLpNorm (fun x => c k x - cInf x) 1 μ) atTop (𝓝 0))
-    (hgc : Tendsto (fun k => eLpNorm (fun x => g k x - gInf x) 2 μ) atTop (𝓝 0)) :
-    Tendsto (fun k => ∫ x, (-(‖g k x‖ ^ 2 * ζ x) - p k x * ℓ x (g k x)
-        + F (p k x, c k x) * ζ x) ∂μ) atTop
-      (𝓝 (∫ x, (-(‖gInf x‖ ^ 2 * ζ x) - pInf x * ℓ x (gInf x)
-        + F (pInf x, cInf x) * ζ x) ∂μ)) := by
-  have hpInfB : ∀ᵐ x ∂μ, 0 ≤ pInf x ∧ pInf x ≤ P :=
-    ae_mem_Icc_of_tendsto_eLpNorm hp hpInf hpB hpc
-  have hcInfB : ∀ᵐ x ∂μ, 0 ≤ cInf x ∧ cInf x ≤ cB :=
-    ae_mem_Icc_of_tendsto_eLpNorm hc hcInf hcB hcc
-  obtain ⟨i1, i2, i3⟩ := integrable_integrand hFc hpInf hcInf hgInf hζ hζB hℓ hℓB hpInfB hcInfB
-  have hint : ∀ k, Integrable (fun x => -(‖g k x‖ ^ 2 * ζ x) - p k x * ℓ x (g k x)
-      + F (p k x, c k x) * ζ x) μ := by
-    intro k
-    obtain ⟨j1, j2, j3⟩ :=
-      integrable_integrand hFc (hp k) (hc k) (hg k) hζ hζB hℓ hℓB (hpB k) (hcB k)
-    exact (j1.neg.sub j2).add j3
-  have hlim : Integrable (fun x => -(‖gInf x‖ ^ 2 * ζ x) - pInf x * ℓ x (gInf x)
-      + F (pInf x, cInf x) * ζ x) μ := (i1.neg.sub i2).add i3
-  refine tendsto_integral_of_L1' (fun x => -(‖gInf x‖ ^ 2 * ζ x) - pInf x * ℓ x (gInf x)
-      + F (pInf x, cInf x) * ζ x) hlim.aestronglyMeasurable
-    (Filter.Eventually.of_forall hint) ?_
-  -- the three error terms
-  have hone : eLpNorm (fun _ : X => (1 : ℝ)) 2 μ ≠ ⊤ := (memLp_const (1 : ℝ)).2.ne
-  have hM : eLpNorm gInf 2 μ ≠ ⊤ := hgInf.2.ne
-  have hpabs : ∀ k, ∀ᵐ x ∂μ, |p k x| ≤ P := fun k =>
-    (hpB k).mono fun x hx => by rw [abs_of_nonneg hx.1]; exact hx.2
-  have hpdiff : ∀ k, ∀ᵐ x ∂μ, |p k x - pInf x| ≤ P := fun k => by
-    filter_upwards [hpB k, hpInfB] with x h1 h2
-    rw [abs_le]; constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
-  have hp2 : Tendsto (fun k => eLpNorm (fun x => p k x - pInf x) 2 μ) atTop (𝓝 0) := by
-    refine tendsto_zero_of_le (fun k => eLpNorm_two_le_of_bound (hpdiff k)) ?_
-    have h1 := tendsto_zero_const_mul (C := ENNReal.ofReal P) ENNReal.ofReal_ne_top hpc
-    have h2 := (ENNReal.continuous_rpow_const (y := (1 / 2 : ℝ))).tendsto 0
-    rw [ENNReal.zero_rpow_of_pos (by norm_num)] at h2
-    exact h2.comp h1
-  have e1 : Tendsto (fun k => ENNReal.ofReal Bζ * (eLpNorm (fun x => g k x - gInf x) 2 μ
-      * (eLpNorm (fun x => g k x - gInf x) 2 μ + eLpNorm gInf 2 μ + eLpNorm gInf 2 μ)))
-      atTop (𝓝 0) := by
-    refine tendsto_zero_const_mul ENNReal.ofReal_ne_top ?_
-    refine tendsto_zero_mul_of_tendsto (m := 0 + eLpNorm gInf 2 μ + eLpNorm gInf 2 μ)
-      ?_ hgc ((hgc.add tendsto_const_nhds).add tendsto_const_nhds)
-    simp [hM]
-  have e2a : Tendsto (fun k => ENNReal.ofReal (P * Bℓ)
-      * (eLpNorm (fun x => g k x - gInf x) 2 μ * eLpNorm (fun _ : X => (1 : ℝ)) 2 μ))
-      atTop (𝓝 0) :=
-    tendsto_zero_const_mul ENNReal.ofReal_ne_top
-      (tendsto_zero_mul_of_tendsto hone hgc tendsto_const_nhds)
-  have e2b : Tendsto (fun k => ENNReal.ofReal Bℓ
-      * (eLpNorm (fun x => p k x - pInf x) 2 μ * eLpNorm gInf 2 μ)) atTop (𝓝 0) :=
-    tendsto_zero_const_mul ENNReal.ofReal_ne_top
-      (tendsto_zero_mul_of_tendsto hM hp2 tendsto_const_nhds)
-  have e3 : Tendsto (fun k => ENNReal.ofReal (Bζ * K)
-      * (eLpNorm (fun x => p k x - pInf x) 1 μ + eLpNorm (fun x => c k x - cInf x) 1 μ))
-      atTop (𝓝 0) := by
-    refine tendsto_zero_const_mul ENNReal.ofReal_ne_top ?_
-    have := hpc.add hcc
-    rwa [add_zero] at this
-  have etot := (e1.add (e2a.add e2b)).add e3
-  simp only [add_zero] at etot
-  refine tendsto_zero_of_le (fun k => ?_) etot
-  have hA : AEStronglyMeasurable (fun x => ‖g k x‖ ^ 2 * ζ x - ‖gInf x‖ ^ 2 * ζ x) μ :=
-    (((hg k).1.norm.pow 2).mul hζ).sub ((hgInf.1.norm.pow 2).mul hζ)
-  have hB : AEStronglyMeasurable (fun x => p k x * ℓ x (g k x) - pInf x * ℓ x (gInf x)) μ :=
-    ((hp k).mul (aestronglyMeasurable_clm_apply hℓ (hg k).1)).sub
-      (hpInf.mul (aestronglyMeasurable_clm_apply hℓ hgInf.1))
-  have hC : AEStronglyMeasurable
-      (fun x => F (p k x, c k x) * ζ x - F (pInf x, cInf x) * ζ x) μ :=
-    ((hFc.comp_aestronglyMeasurable ((hp k).prodMk (hc k))).mul hζ).sub
-      ((hFc.comp_aestronglyMeasurable (hpInf.prodMk hcInf)).mul hζ)
-  have e : ((fun x => -(‖g k x‖ ^ 2 * ζ x) - p k x * ℓ x (g k x) + F (p k x, c k x) * ζ x)
-      - fun x => -(‖gInf x‖ ^ 2 * ζ x) - pInf x * ℓ x (gInf x) + F (pInf x, cInf x) * ζ x)
-      = fun x => -(‖g k x‖ ^ 2 * ζ x - ‖gInf x‖ ^ 2 * ζ x)
-          - (p k x * ℓ x (g k x) - pInf x * ℓ x (gInf x))
-          + (F (p k x, c k x) * ζ x - F (pInf x, cInf x) * ζ x) := by
-    ext x
-    simp only [Pi.sub_apply]
-    ring
-  rw [e]
-  refine (eLpNorm_one_three hA hB hC).trans ?_
-  exact add_le_add (add_le_add (term1_bound (hg k).1 hgInf.1 hζB)
-    (term2_bound (hp k) hpInf (hg k).1 hgInf.1 hℓ hℓB (hpabs k)))
-    (term3_bound hF (hp k) hpInf (hc k) hcInf hζB (hpB k) hpInfB (hcB k) hcInfB)
-
-/-- TG-1, consequence: if the k-th integral is `eps k` times the integral of
-`-(p * tau) - |g|^2 * zeta` (the right side of the pressure equation tested against `zeta`,
-`tau` being the time derivative of `zeta`) and `eps k -> 0`, the limit integral vanishes. -/
-theorem limit_relation [IsFiniteMeasure μ]
-    {p : ℕ → X → ℝ} {pInf : X → ℝ} {c : ℕ → X → ℝ} {cInf : X → ℝ}
-    {g : ℕ → X → E} {gInf : X → E} {ζ τ : X → ℝ} {ℓ : X → E →L[ℝ] ℝ}
-    {F : ℝ × ℝ → ℝ} {K : ℝ≥0} {P cB Bζ Bℓ Bτ : ℝ} {ε : ℕ → ℝ}
-    (hFc : Continuous F) (hF : LipschitzOnWith K F (Icc 0 P ×ˢ Icc 0 cB))
-    (hp : ∀ k, AEStronglyMeasurable (p k) μ) (hpInf : AEStronglyMeasurable pInf μ)
-    (hc : ∀ k, AEStronglyMeasurable (c k) μ) (hcInf : AEStronglyMeasurable cInf μ)
-    (hg : ∀ k, MemLp (g k) 2 μ) (hgInf : MemLp gInf 2 μ)
-    (hζ : AEStronglyMeasurable ζ μ) (hζB : ∀ᵐ x ∂μ, |ζ x| ≤ Bζ)
-    (hτ : AEStronglyMeasurable τ μ) (hτB : ∀ᵐ x ∂μ, |τ x| ≤ Bτ)
-    (hℓ : AEStronglyMeasurable ℓ μ) (hℓB : ∀ᵐ x ∂μ, ‖ℓ x‖ ≤ Bℓ)
-    (hpB : ∀ k, ∀ᵐ x ∂μ, 0 ≤ p k x ∧ p k x ≤ P)
-    (hcB : ∀ k, ∀ᵐ x ∂μ, 0 ≤ c k x ∧ c k x ≤ cB)
-    (hpc : Tendsto (fun k => eLpNorm (fun x => p k x - pInf x) 1 μ) atTop (𝓝 0))
-    (hcc : Tendsto (fun k => eLpNorm (fun x => c k x - cInf x) 1 μ) atTop (𝓝 0))
-    (hgc : Tendsto (fun k => eLpNorm (fun x => g k x - gInf x) 2 μ) atTop (𝓝 0))
-    (hε : Tendsto ε atTop (𝓝 0))
-    (hrel : ∀ k, ∫ x, (-(‖g k x‖ ^ 2 * ζ x) - p k x * ℓ x (g k x)
-        + F (p k x, c k x) * ζ x) ∂μ
-      = ε k * ∫ x, (-(p k x * τ x) - ‖g k x‖ ^ 2 * ζ x) ∂μ) :
-    ∫ x, (-(‖gInf x‖ ^ 2 * ζ x) - pInf x * ℓ x (gInf x) + F (pInf x, cInf x) * ζ x) ∂μ
-      = 0 := by
-  have hmain := tendsto_integral_complementarity hFc hF hp hpInf hc hcInf hg hgInf hζ hζB hℓ
-    hℓB hpB hcB hpc hcc hgc
-  -- the right side: a convergent sequence times `eps k`
-  have hF1c : Continuous (fun y : ℝ × ℝ => y.1) := continuous_fst
-  have hF1 : LipschitzOnWith 1 (fun y : ℝ × ℝ => y.1) (Icc 0 P ×ˢ Icc 0 cB) :=
-    LipschitzWith.prod_fst.lipschitzOnWith
-  have h0c : Continuous (fun _ : ℝ × ℝ => (0 : ℝ)) := continuous_const
-  have h0 : LipschitzOnWith 0 (fun _ : ℝ × ℝ => (0 : ℝ)) (Icc 0 P ×ˢ Icc 0 cB) :=
-    (LipschitzWith.const (0 : ℝ)).lipschitzOnWith
-  have hℓ0 : AEStronglyMeasurable (fun _ : X => (0 : E →L[ℝ] ℝ)) μ := aestronglyMeasurable_const
-  have hℓ0B : ∀ᵐ x ∂μ, ‖(0 : E →L[ℝ] ℝ)‖ ≤ 0 := Filter.Eventually.of_forall fun _ => by simp
-  have hz : ∀ _ : ℕ, MemLp (fun _ : X => (0 : E)) 2 μ := fun _ => MemLp.zero'
-  have hzc : Tendsto (fun _ : ℕ => eLpNorm (fun _ : X => (0 : E) - 0) 2 μ) atTop (𝓝 0) := by
-    simp
-  -- A k := - ∫ |g k|^2 zeta
-  have hA := tendsto_integral_complementarity (ℓ := fun _ => (0 : E →L[ℝ] ℝ)) h0c h0 hp hpInf
-    hc hcInf hg hgInf hζ hζB hℓ0 hℓ0B hpB hcB hpc hcc hgc
-  -- B k := ∫ p k * tau
-  have hB := tendsto_integral_complementarity (g := fun _ _ => (0 : E))
-    (gInf := fun _ => (0 : E)) (ℓ := fun _ => (0 : E →L[ℝ] ℝ)) hF1c hF1 hp hpInf
-    hc hcInf hz (hz 0) hτ hτB hℓ0 hℓ0B hpB hcB hpc hcc hzc
-  have hsplit : ∀ k, ∫ x, (-(p k x * τ x) - ‖g k x‖ ^ 2 * ζ x) ∂μ
-      = (∫ x, (-(‖g k x‖ ^ 2 * ζ x) - p k x * (0 : E →L[ℝ] ℝ) (g k x)
-          + (0 : ℝ) * ζ x) ∂μ)
-        - ∫ x, (-(‖(0 : E)‖ ^ 2 * τ x) - p k x * (0 : E →L[ℝ] ℝ) (0 : E)
-          + p k x * τ x) ∂μ := by
-    intro k
-    obtain ⟨j1, -, -⟩ := integrable_integrand (ℓ := fun _ => (0 : E →L[ℝ] ℝ)) h0c (hp k)
-      (hc k) (hg k) hζ hζB hℓ0 hℓ0B (hpB k) (hcB k)
-    obtain ⟨-, -, j3⟩ := integrable_integrand (g := fun _ => (0 : E))
-      (ℓ := fun _ => (0 : E →L[ℝ] ℝ)) hF1c (hp k) (hc k) (hz 0) hτ hτB hℓ0 hℓ0B (hpB k)
-      (hcB k)
-    have ea : (fun x => -(‖g k x‖ ^ 2 * ζ x) - p k x * (0 : E →L[ℝ] ℝ) (g k x)
-        + (0 : ℝ) * ζ x) = fun x => -(‖g k x‖ ^ 2 * ζ x) := by
-      ext x; simp
-    have eb : (fun x => -(‖(0 : E)‖ ^ 2 * τ x) - p k x * (0 : E →L[ℝ] ℝ) (0 : E)
-        + p k x * τ x) = fun x => p k x * τ x := by
-      ext x; simp
-    have j1' : Integrable (fun x => -(‖g k x‖ ^ 2 * ζ x)) μ := j1.neg
-    have j3' : Integrable (fun x => p k x * τ x) μ := j3
-    rw [ea, eb, ← integral_sub j1' j3']
-    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-    show -(p k x * τ x) - ‖g k x‖ ^ 2 * ζ x = -(‖g k x‖ ^ 2 * ζ x) - p k x * τ x
-    ring
-  have hR := hε.mul (hA.sub hB)
-  rw [zero_mul] at hR
-  have hL : Tendsto (fun k => ∫ x, (-(‖g k x‖ ^ 2 * ζ x) - p k x * ℓ x (g k x)
-      + F (p k x, c k x) * ζ x) ∂μ) atTop (𝓝 0) := by
-    refine hR.congr fun k => ?_
-    rw [hrel k, hsplit k]
-  exact tendsto_nhds_unique hmain hL
-
-/-- The reaction term `p * G(p,c)` is Lipschitz on every box when `G` is smooth. -/
-theorem exists_lipschitzOnWith_mul_reaction {G : ℝ → ℝ → ℝ}
-    (hG : ContDiff ℝ ∞ (fun y : ℝ × ℝ => G y.1 y.2)) (P cB : ℝ) :
-    ∃ K : ℝ≥0, LipschitzOnWith K (fun y : ℝ × ℝ => y.1 * G y.1 y.2)
-      (Icc 0 P ×ˢ Icc 0 cB) := by
-  have h : ContDiff ℝ ∞ (fun y : ℝ × ℝ => y.1 * G y.1 y.2) := contDiff_fst.mul hG
-  exact h.contDiffOn.exists_lipschitzOnWith (by simp)
-    ((convex_Icc 0 P).prod (convex_Icc 0 cB)) (isCompact_Icc.prod isCompact_Icc)
 
 end OMA.TG
 
@@ -496,7 +172,6 @@ namespace OMA.TG
 
 open MeasureTheory Filter Topology Set Metric
 open scoped ENNReal NNReal Convolution
-
 
 section L2tools
 
@@ -838,15 +513,6 @@ theorem eLpNorm_steklov_sub_le (e : V) {h : ℝ} (hh : 0 < h) {f : V → F}
       simpa only [sub_neg_eq_add] using H s hs)
   simpa only [sub_neg_eq_add, integral_smul] using key
 
-theorem eLpNorm_steklov_le (e : V) {h : ℝ} (hh : 0 < h) {f : V → F}
-    (hf : AEStronglyMeasurable f μ) :
-    eLpNorm (fun x => h⁻¹ • ∫ s in Ioc (0 : ℝ) h, f (x + s • e)) 2 μ ≤ eLpNorm f 2 μ := by
-  have key := eLpNorm_average_le (μ := μ) (ν := volume.restrict (Ioc (0 : ℝ) h))
-    (k := fun _ => h⁻¹) (τ := fun s => -(s • e)) (f := f) measurable_const
-    (fun _ => inv_nonneg.mpr hh.le) (setLIntegral_ofReal_inv hh)
-    ((measurable_id.smul_const e).neg) hf
-  simpa only [sub_neg_eq_add, integral_smul] using key
-
 /-- Steklov averages converge in `L²`. -/
 theorem tendsto_eLpNorm_steklov_sub (e : V) {f : V → F} (hf : MemLp f 2 μ) :
     Tendsto (fun h : ℝ => eLpNorm
@@ -893,7 +559,6 @@ namespace OMA.TG
 
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution
-
 
 section WeakDeriv
 
@@ -984,20 +649,6 @@ theorem fderiv_normed_convolution_eq_of_weakDeriv (φ : ContDiffBump (0 : V)) {U
   rw [fderiv_normed_convolution_apply φ hf x v, convolution_lsmul_swap, e2]
   exact integral_congr_ae (Eventually.of_forall q2)
 
-/-- Derivatives of mollifications converge in `L²` to the weak derivative. -/
-theorem tendsto_eLpNorm_fderiv_normed_convolution_sub {ι : Type*} {l : Filter ι}
-    {φ : ι → ContDiffBump (0 : V)} (hφ : Tendsto (fun i => (φ i).rOut) l (𝓝 0)) {v : V}
-    {f g : V → ℝ} (hf : LocallyIntegrable f μ) (hg : MemLp g 2 μ)
-    (hw : IsWeakDerivOn μ univ v f g) :
-    Tendsto (fun i => eLpNorm
-      (fun x => fderiv ℝ ((φ i).normed μ ⋆[lsmul ℝ ℝ, μ] f) x v - g x) 2 μ) l (𝓝 0) := by
-  have h := tendsto_eLpNorm_normed_convolution_sub (μ := μ) hφ hg
-  refine h.congr fun i => ?_
-  have q : ∀ x, ((φ i).normed μ ⋆[lsmul ℝ ℝ, μ] g) x - g x
-      = fderiv ℝ ((φ i).normed μ ⋆[lsmul ℝ ℝ, μ] f) x v - g x := fun x => by
-    rw [fderiv_normed_convolution_eq_of_weakDeriv (φ i) hf hw (subset_univ _)]
-  exact eLpNorm_congr_ae (Eventually.of_forall q)
-
 /-!  Product rule with a smooth factor -/
 
 theorem IsWeakDerivOn.mul_smooth {U W : Set V} {v : V} {f g ζ : V → ℝ}
@@ -1072,7 +723,6 @@ namespace OMA.TG
 
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution
-
 
 section Bilin
 
@@ -1322,7 +972,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution
 
-
 section WeakAvg
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
@@ -1458,7 +1107,6 @@ namespace OMA.TG
 
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution
-
 
 section Steklov
 
@@ -1600,7 +1248,6 @@ namespace OMA.TG
 
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution
-
 
 section WeakDir
 
@@ -1767,7 +1414,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution
 
-
 section SteklovTotal
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
@@ -1888,7 +1534,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution Pointwise
 
-
 section SteklovTest
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
@@ -1924,29 +1569,6 @@ theorem hasCompactSupport_steklov (e : V) {h : ℝ} {u : V → ℝ} {K : Set V} 
   (isCompact_steklovHull e h hK).of_isClosed_subset (isClosed_tsupport _)
     (tsupport_steklov_subset e hK hu)
 
-/-- A distributional identity can be tested with a Steklov average of a compactly supported
-`L²` function having spatial weak derivatives in `L²`. -/
-theorem integral_steklov_test_eq_zero (e : V) (ℓ : V →L[ℝ] ℝ) (hℓ : ℓ e = 1) {h δ : ℝ}
-    (hh : 0 < h) (hδ : 0 < δ) {A : V → V} {r u : V → ℝ} {Gu : V → V →L[ℝ] ℝ} {K : Set V}
-    (hK : IsCompact K) (huK : tsupport u ⊆ K) (hu : MemLp u 2 μ) (hG : MemLp Gu 2 μ)
-    (hw : ∀ v : V, ℓ v = 0 → IsWeakDerivOn μ univ v u (fun z => Gu z v))
-    (hA : MemLp A 2 (μ.restrict (cthickening δ (steklovHull e h K))))
-    (hr : MemLp r 2 (μ.restrict (cthickening δ (steklovHull e h K))))
-    (heq : ∀ φ : V → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ →
-      tsupport φ ⊆ cthickening δ (steklovHull e h K) →
-        ∫ z, (fderiv ℝ φ z (A z) - r z * φ z) ∂μ = 0) :
-    ∫ z in cthickening δ (steklovHull e h K),
-      (steklovFDeriv e ℓ h u Gu z (A z)
-        - r z * ∫ s in Ioc (0 : ℝ) h, h⁻¹ • u (z - -(s • e))) ∂μ = 0 := by
-  have hk0 : ∀ _ : ℝ, 0 ≤ h⁻¹ := fun _ => inv_nonneg.mpr hh.le
-  have hτ : Measurable fun s : ℝ => -(s • e) := (measurable_id.smul_const e).neg
-  have m0 : MemLp (fun x => ∫ s in Ioc (0 : ℝ) h, h⁻¹ • u (x - -(s • e))) 2 μ :=
-    memLp_average (ν := volume.restrict (Ioc (0 : ℝ) h)) (k := fun _ => h⁻¹)
-      (τ := fun s => -(s • e)) measurable_const hk0 (setLIntegral_ofReal_inv hh) hτ hu
-  exact integral_weak_test_eq_zero hδ (tsupport_steklov_subset e hK huK) hA hr heq m0
-    (memLp_steklovFDeriv e ℓ hh hu hG) (hasCompactSupport_steklov e hK huK)
-    (isWeakFDerivOn_steklov e ℓ hℓ hh hu hG hw)
-
 end SteklovTest
 
 end OMA.TG
@@ -1972,35 +1594,10 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution
 
-
 section ShiftIneq
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V] {μ : Measure V} [μ.IsAddHaarMeasure]
-
-theorem integral_mul_shift_sub_le (a : V) {u n Φ : V → ℝ} (hΦ : Integrable Φ μ)
-    (hint : Integrable (fun z => n z * (u (z + a) - u z)) μ)
-    (hle : ∀ᵐ z ∂μ, n z * (u (z + a) - u z) ≤ Φ (z + a) - Φ z) :
-    ∫ z, n z * (u (z + a) - u z) ∂μ ≤ 0 := by
-  have hΦa : Integrable (fun z => Φ (z + a)) μ := hΦ.comp_add_right a
-  have h1 : ∫ z, n z * (u (z + a) - u z) ∂μ ≤ ∫ z, (Φ (z + a) - Φ z) ∂μ :=
-    integral_mono_ae hint (hΦa.sub hΦ) hle
-  have h2 : ∫ z, (Φ (z + a) - Φ z) ∂μ = 0 := by
-    rw [integral_sub hΦa hΦ, integral_add_right_eq_self (μ := μ) Φ a, sub_self]
-  exact h1.trans h2.le
-
-theorem integral_mul_shift_sub_le_of_saturated (a : V) {u n : V → ℝ} (hu : Integrable u μ)
-    (hint : Integrable (fun z => n z * u (z + a)) μ)
-    (hn1 : ∀ᵐ z ∂μ, n z * u (z + a) ≤ u (z + a)) (hnu : ∀ᵐ z ∂μ, n z * u z = u z) :
-    ∫ z, n z * (u (z + a) - u z) ∂μ ≤ 0 := by
-  have i2 : Integrable (fun z => n z * u z) μ := hu.congr (hnu.mono fun z hz => hz.symm)
-  have q : ∀ z, n z * u (z + a) - n z * u z = n z * (u (z + a) - u z) := fun z => by ring
-  have hint' : Integrable (fun z => n z * (u (z + a) - u z)) μ :=
-    (hint.sub i2).congr (Eventually.of_forall q)
-  refine integral_mul_shift_sub_le a hu hint' ?_
-  filter_upwards [hn1, hnu] with z h1 h2
-  rw [← q z, h2]
-  linarith
 
 end ShiftIneq
 
@@ -2022,7 +1619,6 @@ namespace OMA.TG
 
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution
-
 
 section SteklovLimit
 
@@ -2125,7 +1721,6 @@ namespace OMA.TG
 
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution Pointwise
-
 
 section SteklovPass
 
@@ -2485,7 +2080,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution Pointwise
 
-
 section Localize
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
@@ -2642,7 +2236,6 @@ namespace OMA.TG
 
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution Pointwise
-
 
 section WeakChain
 
@@ -2966,7 +2559,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open scoped ENNReal NNReal ContDiff Convolution Pointwise
 
-
 section ChainRule
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
@@ -3227,7 +2819,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
-
 
 instance instHaarST (d : ℕ) : (volume : Measure (ST d)).IsAddHaarMeasure := by
   rw [Measure.volume_eq_prod]
@@ -3510,7 +3101,6 @@ open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
 
-
 section Fubini
 
 variable {d : ℕ}
@@ -3719,7 +3309,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
-
 
 section TimeCut
 
@@ -4056,7 +3645,6 @@ open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
 
-
 section Entropy
 
 variable {d : ℕ}
@@ -4390,7 +3978,6 @@ open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
 
-
 section Generic
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
@@ -4682,7 +4269,6 @@ open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
 
-
 section EntropyCut
 
 variable {d : ℕ}
@@ -4863,7 +4449,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
-
 
 section Reaction
 
@@ -5088,7 +4673,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
-
 
 section MaxC
 
@@ -5365,7 +4949,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
-
 
 section Prim
 
@@ -5867,7 +5450,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric
 open scoped ENNReal NNReal
 
-
 section WeakCompact
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
@@ -6021,51 +5603,6 @@ theorem clamp_props (h : ℝ) :
       rw [e, abs_one, abs_of_nonneg (by linarith)]
       exact ⟨le_rfl, h2, by linarith, fun h0 => by linarith⟩
 
-/-- A weak `L²` limit and an `L¹` limit coincide. -/
-theorem ae_eq_of_weak_of_L1 {u : ℕ → X → ℝ} {uL v : X → ℝ} (hu : ∀ k, MemLp (u k) 2 μ)
-    (huL : MemLp uL 2 μ) (hv : MemLp v 2 μ) (hw : WeakConv μ u uL)
-    (hi : ∀ k, Integrable (fun x => u k x - v x) μ)
-    (h : Tendsto (fun k => eLpNorm (fun x => u k x - v x) 1 μ) atTop (𝓝 0)) :
-    ∀ᵐ x ∂μ, uL x = v x := by
-  have i2 : ∀ {a b : X → ℝ}, MemLp a 2 μ → MemLp b 2 μ → Integrable (fun x => a x * b x) μ :=
-    fun ha hb => integrable_of_bilin_bound (C := 1) (ha.1.mul hb.1) ha hb
-      (Eventually.of_forall fun x => by
-        rw [one_mul, abs_mul, Real.norm_eq_abs, Real.norm_eq_abs])
-  obtain ⟨ψ, hψdef⟩ : ∃ ψ : X → ℝ, ψ = fun x => max (-1) (min 1 (uL x - v x)) := ⟨_, rfl⟩
-  have hd : MemLp (fun x => uL x - v x) 2 μ := huL.sub hv
-  have mψ : AEStronglyMeasurable ψ μ := by
-    rw [hψdef]
-    exact aestronglyMeasurable_const.sup (aestronglyMeasurable_const.inf hd.1)
-  have hψ : MemLp ψ 2 μ := MemLp.of_le hd mψ (Eventually.of_forall fun x => by
-    rw [hψdef, Real.norm_eq_abs, Real.norm_eq_abs]
-    exact (clamp_props (uL x - v x)).2.1)
-  have bψ : ∀ᵐ x ∂μ, |ψ x| ≤ 1 := Eventually.of_forall fun x => by
-    rw [hψdef]
-    exact (clamp_props (uL x - v x)).1
-  have t1 := hw ψ hψ
-  have t2 : Tendsto (fun k => ∫ x, u k x * ψ x ∂μ) atTop (𝓝 (∫ x, v x * ψ x ∂μ)) := by
-    refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun k => dist_nonneg) (fun k => ?_)
-      (tendsto_toReal_mul_zero 1 h))
-    rw [Real.dist_eq, ← integral_sub (i2 (hu k) hψ) (i2 hv hψ)]
-    have e : ∫ x, (u k x * ψ x - v x * ψ x) ∂μ = ∫ x, (u k x - v x) * ψ x ∂μ :=
-      integral_congr_ae (Eventually.of_forall fun x => by ring)
-    rw [e]
-    exact abs_integral_mul_le (hi k) mψ bψ
-  have e0 := tendsto_nhds_unique t1 t2
-  have e1 : ∫ x, (uL x - v x) * ψ x ∂μ = 0 := by
-    have e : ∫ x, (uL x - v x) * ψ x ∂μ = ∫ x, (uL x * ψ x - v x * ψ x) ∂μ :=
-      integral_congr_ae (Eventually.of_forall fun x => by ring)
-    rw [e, integral_sub (i2 huL hψ) (i2 hv hψ), e0, sub_self]
-  have nn : ∀ᵐ x ∂μ, 0 ≤ (uL x - v x) * ψ x := Eventually.of_forall fun x => by
-    rw [hψdef]
-    exact (clamp_props (uL x - v x)).2.2.1
-  have z := (integral_eq_zero_iff_of_nonneg_ae nn (i2 hd hψ)).1 e1
-  filter_upwards [z] with x hx
-  have hx' : (uL x - v x) * ψ x = 0 := hx
-  rw [hψdef] at hx'
-  have := (clamp_props (uL x - v x)).2.2.2 hx'
-  linarith
-
 /-- Upper bounds tending to `1` pass to the weak limit. -/
 theorem ae_le_one_of_weak {u : ℕ → X → ℝ} {uL : X → ℝ} {m : ℕ → ℝ}
     (hu : ∀ k, MemLp (u k) 2 μ) (huL : MemLp uL 2 μ) (hw : WeakConv μ u uL)
@@ -6146,7 +5683,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
-
 
 section SolMono
 
@@ -6347,7 +5883,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
-
 
 section Compl
 
@@ -6672,7 +6207,6 @@ open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
 
-
 section LimitGeneral
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
@@ -6953,7 +6487,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
-
 
 section Limit
 
@@ -7392,7 +6925,6 @@ namespace OMA.TG
 open MeasureTheory Filter Topology Set Metric ContinuousLinearMap
 open OMA.S_arxiv_2003_10731
 open scoped ENNReal NNReal ContDiff
-
 
 section Main
 

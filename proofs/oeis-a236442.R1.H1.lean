@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a236442_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 65536 in
+section
 
 open Nat.Partition
 
@@ -328,7 +332,7 @@ private theorem extendList_correct (oddOnly : Bool) (width lo len : ℕ) (row : 
 
 private theorem rowStep {oddOnly : Bool} {width lo len : ℕ} {a b : List ℕ}
     (prev : rowCorrect oddOnly width lo a)
-    (check : extendList oddOnly lo len a = b) :
+    (check : extendList oddOnly lo len a = b := by decide +kernel) :
     rowCorrect oddOnly width (lo + len) b := by
   rw [← check]
   exact extendList_correct oddOnly width lo len a prev
@@ -437,7 +441,7 @@ private def checkPrimeRows (values : Array (Array ℕ)) : ℕ → List (ℕ × L
     checkPrimeEntry values start entry && checkPrimeRows values (start + 1) rest
 
 private theorem primeRows_sound (values : Array (Array ℕ)) (start : ℕ) (rows : List (ℕ × List ℕ))
-    (prev : primePrefix values start) (check : checkPrimeRows values start rows = true) :
+    (prev : primePrefix values start) (check : checkPrimeRows values start rows = true := by decide +kernel) :
     primePrefix values (start + rows.length) := by
   induction rows generalizing start with
   | nil => simpa [List.length_nil, Nat.add_zero] using prev
@@ -491,10 +495,8 @@ private def totalrow48 : List ℕ := [
   139390016917448643, 148295439368034296, 157753743130867796, 167798269619364854, 178464312549695689, 189789228668353692, 201812555008326494, 214576132160042976, 228124234766911876, 242503708714560760, 257764116313035394, 273957888925168226,
   291140488436082019, 309370577001863835, 328710196575999567, 349224957636882713, 370984238726438866, 394061396210355314, 418533985989341993, 444483996560544183, 471998095287795849, 501167887269692637, 532090188803290170, 564867314825171035,
   599607382476877104, 636424630171724567, 675439754471529555, 716780264147865713, 760580853910346425, 806983797178477614, 856139360566327854, 908206239462454900, 963352017576554230, 1021753649845061835]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem total48 : rowCorrect false 381 48 totalrow48 :=
-  rowStep (len := 48) total0 (by decide +kernel)
+  rowStep (len := 48) total0
 private def totalrow96 : List ℕ := [
   1, 1, 2, 3, 5, 7, 11, 15, 22, 30, 42, 56,
   77, 101, 135, 176, 231, 297, 385, 490, 627, 792, 1002, 1255,
@@ -528,10 +530,8 @@ private def totalrow96 : List ℕ := [
   241624496500195026, 258029966274219032, 275524027880151272, 294177276278058354, 314064780799759657, 335266362052877883, 357866886096295364, 381956575877707732, 407631342017684767, 434993132983674371, 464150306930175352, 495218025311530419,
   528318670753485119, 563582289363876018, 601147060199629094, 641159792156276534, 683776451250663911, 729162718663693459, 777494582791552211, 828958965788755479, 883754388157327317, 942091671999363027, 1004194686823220790, 1070301138675586419,
   1140663406858202324, 1215549429179287361, 1295243640404436185, 1380047965059907893, 1470282869699362708, 1566288476019679040, 1668425740427006622, 1777077701703819964, 1892650802918247302, 2015576289527348224]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem total96 : rowCorrect false 381 96 totalrow96 :=
-  rowStep (len := 48) total48 (by decide +kernel)
+  rowStep (len := 48) total48
 private def totalrow144 : List ℕ := [
   1, 1, 2, 3, 5, 7, 11, 15, 22, 30, 42, 56,
   77, 101, 135, 176, 231, 297, 385, 490, 627, 792, 1002, 1255,
@@ -565,10 +565,8 @@ private def totalrow144 : List ℕ := [
   244843299536739196, 261512079346796475, 279290415228555069, 298250526823482475, 318469230711528325, 340028226320430210, 363014399744347243, 387520145519312414, 413643708475439175, 441489545773194819, 471168711441377962, 502799263595085870,
   536506696868011107, 572424400320229595, 610694143594598851, 651466591678918352, 694901851309312605, 741170049484041696, 790451947411132063, 842939590488380965, 898836997956569716, 958360892972901731, 1021741477094615985, 1089223250091168431,
   1161065879458556350, 1237545120750418023, 1318953793522628073, 1405602814229763167, 1497822291335934729, 1595962684234572914, 1700396031751992239, 1811517252120922920, 1929745520764197708, 2055525728105577893]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem total144 : rowCorrect false 381 144 totalrow144 :=
-  rowStep (len := 48) total96 (by decide +kernel)
+  rowStep (len := 48) total96
 private def totalrow192 : List ℕ := [
   1, 1, 2, 3, 5, 7, 11, 15, 22, 30, 42, 56,
   77, 101, 135, 176, 231, 297, 385, 490, 627, 792, 1002, 1255,
@@ -602,10 +600,8 @@ private def totalrow192 : List ℕ := [
   244903837435822783, 261578134099340743, 279362474600934001, 298329120428211123, 318554933491053576, 340121662313142454, 363116246153606604, 387631137110621185, 413764642325938394, 441621286402479174, 471312196351719262, 502955509254497923,
   536676805168768922, 572609565551382609, 610895659966304036, 651685861443009764, 695140393519946797, 741429509449582828, 790734106888052568, 843246378676094926, 899170503351957018, 958723376152349424, 1022135384491525546, 1089651228846974311,
   1161530793425784259, 1238050067737555558, 1319502123871492192, 1406198150828594423, 1498468551172873923, 1596664101610169203, 1701157183271451600, 1812343083602418652, 1930641376202369246, 2056497380846791668]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem total192 : rowCorrect false 381 192 totalrow192 :=
-  rowStep (len := 48) total144 (by decide +kernel)
+  rowStep (len := 48) total144
 private def totalrow240 : List ℕ := [
   1, 1, 2, 3, 5, 7, 11, 15, 22, 30, 42, 56,
   77, 101, 135, 176, 231, 297, 385, 490, 627, 792, 1002, 1255,
@@ -639,10 +635,8 @@ private def totalrow240 : List ℕ := [
   244904533622841584, 261578903035100459, 279363323625712246, 298330057597604424, 318555967643272229, 340122803142518417, 363117504290674366, 387632524209542919, 413766171159711607, 441622970966819434, 471314051978149701, 502957552733676798,
   536679054884699234, 572612041627696112, 610898384425394603, 651688858379396549, 695143689288797389, 741433132871992533, 790738089474194816, 843250754868089232, 899175310787784859, 958728655952955955, 1022141181572691402, 1089657592258430422,
   1161537776719453986, 1238057729367785332, 1319510527629504235, 1406207366314474094, 1498478654307735045, 1596675175192329075, 1701169317579740793, 1812356377051058387, 1930655936051101354, 2056513323971391212]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem total240 : rowCorrect false 381 240 totalrow240 :=
-  rowStep (len := 48) total192 (by decide +kernel)
+  rowStep (len := 48) total192
 private def totalrow288 : List ℕ := [
   1, 1, 2, 3, 5, 7, 11, 15, 22, 30, 42, 56,
   77, 101, 135, 176, 231, 297, 385, 490, 627, 792, 1002, 1255,
@@ -676,10 +670,8 @@ private def totalrow288 : List ℕ := [
   244904537449709524, 261578907344504776, 279363328475941298, 298330063053697066, 318555973777762575, 340122810036269289, 363117512033789308, 387632532902385006, 413766180914018456, 441622981906946796, 471314064242432794, 502957566475946066,
   536679070275939962, 572612058857893617, 610898403705554470, 651688879943787828, 695143713397408645, 741433159813255198, 790738119567964970, 843250788468949914, 899175348288661186, 958728697789114406, 1022141228226117396, 1089657644262665561,
   1161537834664890160, 1238057793907508735, 1319510599485689793, 1406207446285437385, 1498478743275646739, 1596675274131714340, 1701169427566775149, 1812356499273800401, 1930656071820680904, 2056513474734315090]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem total288 : rowCorrect false 381 288 totalrow288 :=
-  rowStep (len := 48) total240 (by decide +kernel)
+  rowStep (len := 48) total240
 private def totalrow336 : List ℕ := [
   1, 1, 2, 3, 5, 7, 11, 15, 22, 30, 42, 56,
   77, 101, 135, 176, 231, 297, 385, 490, 627, 792, 1002, 1255,
@@ -713,10 +705,8 @@ private def totalrow336 : List ℕ := [
   244904537455382211, 261578907351143853, 279363328483701779, 298330063062757568, 318555973788328400, 340122810048576513, 363117512048108793, 387632532919027626, 413766180933340275, 441622981929355723, 471314064268395274, 502957566505995512,
   536679070310685358, 572612058898030221, 610898403751874805, 651688879997195227, 695143713458931298, 741433159884063224, 790738119649388294, 843250788562499798, 899175348396052878, 958728697912294225, 1022141228367291399, 1089657644424333509,
   1161537834849881694, 1238057794119025952, 1319510599727352730, 1406207446561337269, 1498478743590403111, 1596675274490541483, 1701169427975553634, 1812356499739159885, 1930656072350089486, 2056513475336182304]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem total336 : rowCorrect false 381 336 totalrow336 :=
-  rowStep (len := 48) total288 (by decide +kernel)
+  rowStep (len := 48) total288
 private def totalrow381 : List ℕ := [
   1, 1, 2, 3, 5, 7, 11, 15, 22, 30, 42, 56,
   77, 101, 135, 176, 231, 297, 385, 490, 627, 792, 1002, 1255,
@@ -750,10 +740,8 @@ private def totalrow381 : List ℕ := [
   244904537455382406, 261578907351144125, 279363328483702152, 298330063062758076, 318555973788329084, 340122810048577428, 363117512048110005, 387632532919029223, 413766180933342362, 441622981929358437, 471314064268398780, 502957566506000020,
   536679070310691121, 572612058898037559, 610898403751884101, 651688879997206959, 695143713458946040, 741433159884081684, 790738119649411319, 843250788562528427, 899175348396088349, 958728697912338045, 1022141228367345362, 1089657644424399782,
   1161537834849962850, 1238057794119125085, 1319510599727473500, 1406207446561484054, 1498478743590581081, 1596675274490756791, 1701169427975813525, 1812356499739472950, 1930656072350465812, 2056513475336633805]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem total381 : rowCorrect false 381 381 totalrow381 :=
-  rowStep (len := 45) total336 (by decide +kernel)
+  rowStep (len := 45) total336
 private theorem odd0 : rowCorrect true 744 0 (initialRow 744) :=
   initialRow_correct true 744
 private def oddrow48 : List ℕ := [
@@ -820,10 +808,8 @@ private def oddrow48 : List ℕ := [
   26289003052220683, 26917028120412460, 27559365386621238, 28216325355483884, 28888224930149562, 29575387537270598, 30278143254177501, 30996828938451828, 31731788359952711, 32483372335148012, 33251938863967790, 34037853269239323,
   34841488338552688, 35663224468779239, 36503449813306447, 37362560431834306, 38240960442962896, 39139062179637047, 40057286347290232, 40996062184925092, 41955827629197674, 42937029481346401, 43940123577209890, 44965574960402005,
   46013858058485163]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd48 : rowCorrect true 744 48 oddrow48 :=
-  rowStep (len := 48) odd0 (by decide +kernel)
+  rowStep (len := 48) odd0
 private def oddrow96 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -888,10 +874,8 @@ private def oddrow96 : List ℕ := [
   1016476622773750407, 1048185192509874861, 1080856039152415568, 1114517560167463598, 1149198967572329661, 1184930310634956600, 1221742499187174366, 1259667327568465208, 1298737499216913776, 1338986651923623398, 1380449383768551213, 1423161279755727895,
   1467158939165459191, 1512480003642827431, 1559163186041864728, 1607248300044393926, 1656776290574340497, 1707789265028384772, 1760330525343467374, 1814444600923537704, 1870177282448033947, 1927575656584230925, 1986688141627561720, 2047564524094128868,
   2110255996289302535]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd96 : rowCorrect true 744 96 oddrow96 :=
-  rowStep (len := 48) odd48 (by decide +kernel)
+  rowStep (len := 48) odd48
 private def oddrow144 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -956,10 +940,8 @@ private def oddrow144 : List ℕ := [
   1691085987266385731, 1746601327032375188, 1803897389810307095, 1863029978742823631, 1924056605182477030, 1987036539764114189, 2052030864967966660, 2119102529216539796, 2188316402549202617, 2259739333918583530, 2333440210155529518, 2409490016650282331,
   2487961899797800458, 2568931231257953180, 2652475674082306825, 2738675250759574432, 2827612413234755908, 2919372114958093441, 3014041885020401908, 3111711904434460556, 3212475084623360169, 3316427148177230071, 3423666711943076912, 3534295372513792848,
   3648417794183030428]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd144 : rowCorrect true 744 144 oddrow144 :=
-  rowStep (len := 48) odd96 (by decide +kernel)
+  rowStep (len := 48) odd96
 private def oddrow192 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1024,10 +1006,8 @@ private def oddrow192 : List ℕ := [
   1833172619028399366, 1894025195250263827, 1956854027715838080, 2021721905893938861, 2088693570900063686, 2157835774840941917, 2229217341923906446, 2302909231383018813, 2378984602275026331, 2457518880198659047, 2538589825993726072, 2622277606477733248,
   2708664867278269589, 2797836807822535447, 2889881258546776849, 2984888760389018287, 3082952646631802699, 3184169127163175024, 3288637375224888057, 3396459616720330933, 3507741222156353755, 3622590801294034202, 3741120300587169972, 3863445103489112917,
   3989684133709578083]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd192 : rowCorrect true 744 192 oddrow192 :=
-  rowStep (len := 48) odd144 (by decide +kernel)
+  rowStep (len := 48) odd144
 private def oddrow240 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1092,10 +1072,8 @@ private def oddrow240 : List ℕ := [
   1856726213782198158, 1918506519177643589, 1982298699873848523, 2048166878426466363, 2116177177675361725, 2186397781819171979, 2258898999314688840, 2333753327655004357, 2411035520081618050, 2490822654286172710, 2573194203160495924, 2658232107655002600,
   2746020851806085882, 2836647539996314017, 2930201976512767311, 3026776747469529302, 3126467305163735696, 3229372054936246235, 3335592444608806289, 3445233056573168431, 3558401702609460504, 3675209521512027407, 3795771079604801745, 3920204474230245141,
   4048631440296996654]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd240 : rowCorrect true 744 240 oddrow240 :=
-  rowStep (len := 48) odd192 (by decide +kernel)
+  rowStep (len := 48) odd192
 private def oddrow288 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1160,10 +1138,8 @@ private def oddrow288 : List ℕ := [
   1860254750949286764, 1922180934391402242, 1986124864707411221, 2052150894554502958, 2120325385654659388, 2190716770195513050, 2263395614067837411, 2338434681994019298, 2415909004603154460, 2495895947508876678, 2578475282449046837, 2663729260547847569,
   2751742687761401436, 2842603002571227769, 2936400355991413869, 3033227693956057508, 3133180842156935072, 3236358593403058969, 3342862797574590911, 3452798454247191623, 3566273808064753942, 3683400446939409569, 3804293403161540715, 3929071257504566744,
   4057856246410375712]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd288 : rowCorrect true 744 288 oddrow288 :=
-  rowStep (len := 48) odd240 (by decide +kernel)
+  rowStep (len := 48) odd240
 private def oddrow336 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1228,10 +1204,8 @@ private def oddrow336 : List ℕ := [
   1860734113405386839, 1922681197041748882, 1986646913364340148, 2052695651528959661, 2120893811218378835, 2191309864100160093, 2264014417123267572, 2339080277707892609, 2416582520884225451, 2496598558436367428, 2579208210110591804, 2664493776948598542,
   2752540116806974409, 2843434722127264809, 2937267800022643050, 3034132354747838119, 3134124272622376977, 3237342409478926683, 3343888680709318664, 3453868153984448994, 3567389144726136351, 3684563314409956261, 3805505771781909288, 3930335177073842233,
   4059173849303634461]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd336 : rowCorrect true 744 336 oddrow336 :=
-  rowStep (len := 48) odd288 (by decide +kernel)
+  rowStep (len := 48) odd288
 private def oddrow384 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1296,10 +1270,8 @@ private def oddrow384 : List ℕ := [
   1860792270751891819, 1922742045424079559, 1986710573604209713, 2052762249712207739, 2120963478917567903, 2191382738606308803, 2264090641687086157, 2339160001790895765, 2416665900420117267, 2496685756103107385, 2579299395613562658, 2664589127315318039,
   2752639816693808718, 2843538964138615421, 2937376785043101718, 3034246292287822593, 3134243381177775868, 3237466916905306908, 3344018824611269422, 3454004182120653731, 3567531315430791964, 3684711897031181653, 3805661047137805174, 3930497437926894889,
   4059343400854181462]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd384 : rowCorrect true 744 384 oddrow384 :=
-  rowStep (len := 48) odd336 (by decide +kernel)
+  rowStep (len := 48) odd336
 private def oddrow432 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1364,10 +1336,8 @@ private def oddrow432 : List ℕ := [
   1860798435664498442, 1922748515517661366, 1986717363505018018, 2052769374725241568, 2120970955057077288, 2191390582627625998, 2264098871119841346, 2339168634973674100, 2416674956536618786, 2496695255219873556, 2579309358719333700, 2664599576362090386,
   2752650774639664380, 2843550454992395674, 2937388833911003227, 3034258925421996678, 3134256626027012719, 3237480802167892583, 3344033380290106471, 3454019439580737738, 3567547307459142701, 3684728657899331166, 3805678612666946741, 3930515845555803850,
   4059362689710023033]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd432 : rowCorrect true 744 432 oddrow432 :=
-  rowStep (len := 48) odd384 (by decide +kernel)
+  rowStep (len := 48) odd384
 private def oddrow480 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1432,10 +1402,8 @@ private def oddrow480 : List ℕ := [
   1860798989759656218, 1922749099268132109, 1986717978443154906, 2052770022459855617, 2120971637277121664, 2191391301106051917, 2264099627717633536, 2339169431644073165, 2416675795329539297, 2496696138286526967, 2579310288317064437, 2664600554859435125,
   2752651804521644813, 2843551538866054269, 2937389974511193377, 3034260125617438825, 3134257888826627379, 3237482130727423112, 3344034777919044685, 3454020909749564875, 3567548853806900223, 3684730284241536240, 3805680323003866649, 3930517644081105668,
   4059364580819815409]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd480 : rowCorrect true 744 480 oddrow480 :=
-  rowStep (len := 48) odd432 (by decide +kernel)
+  rowStep (len := 48) odd432
 private def oddrow528 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1500,10 +1468,8 @@ private def oddrow528 : List ℕ := [
   1860799030200629276, 1922749142083112221, 1986718023766206684, 2052770070432328347, 2120971688048030170, 2191391354832476653, 2264099684565140942, 2339169491787156903, 2416675858952083634, 2496696205582293481, 2579310359490202816, 2664600630125019431,
   2752651884106236610, 2843551623008293487, 2937390063462418480, 3034260219642337883, 3134257988203921034, 3237482235750581272, 3344034888897038704, 3454021027007656434, 3567548977687468972, 3684730415104948168, 3805680461229384664, 3930517790067844668,
   4059364734987744112]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd528 : rowCorrect true 744 528 oddrow528 :=
-  rowStep (len := 48) odd480 (by decide +kernel)
+  rowStep (len := 48) odd480
 private def oddrow576 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1568,10 +1534,8 @@ private def oddrow576 : List ℕ := [
   1860799032444088701, 1922749144474072334, 1986718026313950666, 2052770073146698846, 2120971690939461554, 2191391357912029068, 2264099687844536330, 2339169495278816904, 2416675862669169590, 2496696209538748716, 2579310363700797124, 2664600634605396020,
   2752651888872961681, 2843551628078908412, 2937390068855494821, 3034260225377535486, 3134257994302049153, 3237482242233663001, 3344034895788378983, 3454021034331913582, 3567548985470730071, 3684730423374808596, 3805680470015031729, 3930517799400145740,
   4059364744899339529]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd576 : rowCorrect true 744 576 oddrow576 :=
-  rowStep (len := 48) odd528 (by decide +kernel)
+  rowStep (len := 48) odd528
 private def oddrow624 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1636,10 +1600,8 @@ private def oddrow624 : List ℕ := [
   1860799032528754640, 1922749144565182172, 1986718026411970448, 2052770073252126672, 2120971691052829664, 2191391358033906053, 2264099687975529528, 2339169495419574889, 2416675862820384830, 2496696209701160429, 2579310363875194264, 2664600634792620455,
   2752651889073911602, 2843551628294541901, 2937390069086833650, 3034260225625669177, 3134257994568139246, 3237482242518947574, 3344034896094177498, 3454021034659631961, 3567548985821866090, 3684730423750957643, 3805680470417892851, 3930517799831528053,
   4059364745361169065]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd624 : rowCorrect true 744 624 oddrow624 :=
-  rowStep (len := 48) odd576 (by decide +kernel)
+  rowStep (len := 48) odd576
 private def oddrow672 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1704,10 +1666,8 @@ private def oddrow672 : List ℕ := [
   1860799032530508311, 1922749144567099936, 1986718026414066711, 2052770073254417034, 2120971691055331004, 2191391358036636626, 2264099687978509078, 2339169495422824760, 2416675862823928080, 2496696209705021976, 2579310363879401015, 2664600634797201454,
   2752651889078898201, 2843551628299967926, 2937390069092735579, 3034260225632086352, 3134257994575114071, 3237482242526525743, 3344034896102408241, 3454021034668568302, 3567548985831565111, 3684730423761480796, 3805680470429306263, 3930517799843902857,
   4059364745374581775]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd672 : rowCorrect true 744 672 oddrow672 :=
-  rowStep (len := 48) odd624 (by decide +kernel)
+  rowStep (len := 48) odd624
 private def oddrow720 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1772,10 +1732,8 @@ private def oddrow720 : List ℕ := [
   1860799032530519872, 1922749144567113035, 1986718026414081535, 2052770073254433790, 2120971691055349923, 2191391358036657962, 2264099687978533114, 2339169495422851810, 2416675862823958489, 2496696209705056128, 2579310363879439333, 2664600634797244404,
   2752651889078946299, 2843551628300021741, 2937390069092795735, 3034260225632153539, 3134257994575189048, 3237482242526609342, 3344034896102501380, 3454021034668671987, 3567548985831680446, 3684730423761608993, 3805680470429448652, 3930517799844060892,
   4059364745374757052]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd720 : rowCorrect true 744 720 oddrow720 :=
-  rowStep (len := 48) odd672 (by decide +kernel)
+  rowStep (len := 48) odd672
 private def oddrow744 : List ℕ := [
   1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12,
   15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89, 104,
@@ -1840,10 +1798,8 @@ private def oddrow744 : List ℕ := [
   1860799032530519872, 1922749144567113036, 1986718026414081536, 2052770073254433792, 2120971691055349926, 2191391358036657966, 2264099687978533120, 2339169495422851818, 2416675862823958500, 2496696209705056142, 2579310363879439352, 2664600634797244428,
   2752651889078946330, 2843551628300021780, 2937390069092795784, 3034260225632153600, 3134257994575189124, 3237482242526609435, 3344034896102501494, 3454021034668672126, 3567548985831680614, 3684730423761609196, 3805680470429448896, 3930517799844061184,
   4059364745374757400]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem odd744 : rowCorrect true 744 744 oddrow744 :=
-  rowStep (len := 24) odd720 (by decide +kernel)
+  rowStep (len := 24) odd720
 private def primeValuesChunk0 : Array ℕ := #[
   2, 3, 5, 7, 11, 13, 19, 151, 29, 37, 43, 53,
   59, 71, 83, 167, 193, 257, 449, 601, 397, 271, 761, 17,
@@ -2185,10 +2141,8 @@ private def primeRows0 : List (ℕ × List ℕ) := [
   (3, [0, 1, 1, 1, 3, 4]),
   (2, [0, 3, 15]),
   (7, [0, 0, 0, 0, 0, 1, 1, 4])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime48 : primePrefix primeValues 48 :=
-  primeRows_sound primeValues 0 primeRows0 prime0 (by decide +kernel)
+  primeRows_sound primeValues 0 primeRows0 prime0
 private def primeRows48 : List (ℕ × List ℕ) := [
   (0, []),
   (3, [0, 0, 0, 4, 48]),
@@ -2238,10 +2192,8 @@ private def primeRows48 : List (ℕ × List ℕ) := [
   (17, [0, 0, 0, 0, 0, 0, 1, 1, 2, 5]),
   (2, [0, 0, 1, 4, 4, 12]),
   (3, [0, 1, 1, 1, 1, 2, 4, 23])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime96 : primePrefix primeValues 96 :=
-  primeRows_sound primeValues 48 primeRows48 prime48 (by decide +kernel)
+  primeRows_sound primeValues 48 primeRows48 prime48
 private def primeRows96 : List (ℕ × List ℕ) := [
   (11, [0, 0, 0, 0, 0, 0, 1, 18]),
   (3, [0, 1, 1, 1, 1, 1, 1, 23, 29]),
@@ -2291,10 +2243,8 @@ private def primeRows96 : List (ℕ × List ℕ) := [
   (11, [0, 140]),
   (23, [0, 2, 11, 141]),
   (10, [0, 0, 0, 0, 1, 1, 29])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime144 : primePrefix primeValues 144 :=
-  primeRows_sound primeValues 96 primeRows96 prime96 (by decide +kernel)
+  primeRows_sound primeValues 96 primeRows96 prime96
 private def primeRows144 : List (ℕ × List ℕ) := [
   (2, [0, 1, 1, 2, 143]),
   (2, [0, 0, 1, 1, 98, 15]),
@@ -2344,10 +2294,8 @@ private def primeRows144 : List (ℕ × List ℕ) := [
   (6, [0, 1, 2, 16]),
   (13, [0, 0, 0, 0, 0, 1, 2, 29, 189]),
   (5, [0, 1, 23])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime192 : primePrefix primeValues 192 :=
-  primeRows_sound primeValues 144 primeRows144 prime144 (by decide +kernel)
+  primeRows_sound primeValues 144 primeRows144 prime144
 private def primeRows192 : List (ℕ × List ℕ) := [
   (2, [0, 1, 2, 10]),
   (5, [0, 4, 191, 192]),
@@ -2397,10 +2345,8 @@ private def primeRows192 : List (ℕ × List ℕ) := [
   (3, [0, 1, 1, 4, 127, 15]),
   (2, [0, 0, 223]),
   (11, [0, 0, 1, 3, 98, 238])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime240 : primePrefix primeValues 240 :=
-  primeRows_sound primeValues 192 primeRows192 prime192 (by decide +kernel)
+  primeRows_sound primeValues 192 primeRows192 prime192
 private def primeRows240 : List (ℕ × List ℕ) := [
   (3, [0, 1, 1, 90]),
   (2, [0, 0, 1, 1, 2, 3, 3, 240]),
@@ -2450,10 +2396,8 @@ private def primeRows240 : List (ℕ × List ℕ) := [
   (17, [0, 2, 48]),
   (2, [0, 0, 1, 90, 273, 285]),
   (7, [0, 1, 4, 23, 23, 141])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime288 : primePrefix primeValues 288 :=
-  primeRows_sound primeValues 240 primeRows240 prime240 (by decide +kernel)
+  primeRows_sound primeValues 240 primeRows240 prime240
 private def primeRows288 : List (ℕ × List ℕ) := [
   (2, [0, 0, 3, 3]),
   (6, [0, 0, 1, 1, 2, 3, 5, 5, 288]),
@@ -2503,10 +2447,8 @@ private def primeRows288 : List (ℕ × List ℕ) := [
   (2, [0, 6, 65]),
   (7, [0, 3, 73, 333]),
   (2, [0, 0, 23, 23, 134, 17])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime336 : primePrefix primeValues 336 :=
-  primeRows_sound primeValues 288 primeRows288 prime288 (by decide +kernel)
+  primeRows_sound primeValues 288 primeRows288 prime288
 private def primeRows336 : List (ℕ × List ℕ) := [
   (3, [0, 0, 0, 0, 2, 2, 3]),
   (23, [0, 0, 0, 0, 1, 2, 2, 5]),
@@ -2556,10 +2498,8 @@ private def primeRows336 : List (ℕ × List ℕ) := [
   (5, [0, 0, 0, 0, 0, 0, 1, 8, 380]),
   (3, [0, 1, 23, 285]),
   (2, [0, 0, 1, 1, 2, 6, 8, 382])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime384 : primePrefix primeValues 384 :=
-  primeRows_sound primeValues 336 primeRows336 prime336 (by decide +kernel)
+  primeRows_sound primeValues 336 primeRows336 prime336
 private def primeRows384 : List (ℕ × List ℕ) := [
   (2, [0, 0, 1, 1, 198]),
   (22, [0, 0, 0, 0, 0, 0, 1, 2, 2, 6, 384]),
@@ -2609,10 +2549,8 @@ private def primeRows384 : List (ℕ × List ℕ) := [
   (2, [0, 0, 219]),
   (3, [0, 1, 1, 1, 5, 5]),
   (2, [0, 1, 429, 430])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime432 : primePrefix primeValues 432 :=
-  primeRows_sound primeValues 384 primeRows384 prime384 (by decide +kernel)
+  primeRows_sound primeValues 384 primeRows384 prime384
 private def primeRows432 : List (ℕ × List ℕ) := [
   (2, [0, 2, 5, 43, 228]),
   (3, [0, 0, 0, 0, 0, 432]),
@@ -2662,10 +2600,8 @@ private def primeRows432 : List (ℕ × List ℕ) := [
   (2, [0, 0, 476]),
   (5, [0, 1, 3, 23, 48, 392]),
   (11, [0, 2, 2, 2, 478])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime480 : primePrefix primeValues 480 :=
-  primeRows_sound primeValues 432 primeRows432 prime432 (by decide +kernel)
+  primeRows_sound primeValues 432 primeRows432 prime432
 private def primeRows480 : List (ℕ × List ℕ) := [
   (2, [0, 2, 48, 149]),
   (5, [0, 0, 0, 1, 1, 1, 1, 198, 480]),
@@ -2715,10 +2651,8 @@ private def primeRows480 : List (ℕ × List ℕ) := [
   (6, [0, 0, 1, 1, 1, 1, 90, 524]),
   (2, [0, 1, 1, 1, 4, 525]),
   (7, [0, 1, 1, 2, 2, 2])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime528 : primePrefix primeValues 528 :=
-  primeRows_sound primeValues 480 primeRows480 prime480 (by decide +kernel)
+  primeRows_sound primeValues 480 primeRows480 prime480
 private def primeRows528 : List (ℕ × List ℕ) := [
   (5, [0, 0, 0, 1, 1, 4, 5, 90]),
   (7, [0, 2, 527, 528]),
@@ -2768,10 +2702,8 @@ private def primeRows528 : List (ℕ × List ℕ) := [
   (3, [0, 1, 12, 572]),
   (3, [0, 0, 0, 3, 3, 3, 198, 573]),
   (2, [0, 0, 1, 3, 3, 90])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime576 : primePrefix primeValues 576 :=
-  primeRows_sound primeValues 528 primeRows528 prime528 (by decide +kernel)
+  primeRows_sound primeValues 528 primeRows528 prime528
 private def primeRows576 : List (ℕ × List ℕ) := [
   (17, [0, 0, 0, 0, 1, 3, 32, 575]),
   (2, [0, 424]),
@@ -2821,10 +2753,8 @@ private def primeRows576 : List (ℕ × List ℕ) := [
   (3, [0, 1, 1, 8, 43]),
   (3, [0, 1, 1, 1, 5, 285, 621]),
   (6, [0, 0, 1, 6])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime624 : primePrefix primeValues 624 :=
-  primeRows_sound primeValues 576 primeRows576 prime576 (by decide +kernel)
+  primeRows_sound primeValues 576 primeRows576 prime576
 private def primeRows624 : List (ℕ × List ℕ) := [
   (2, [0, 0, 12, 12, 623, 508]),
   (3, [0, 1, 3, 191]),
@@ -2874,10 +2804,8 @@ private def primeRows624 : List (ℕ × List ℕ) := [
   (3, [0, 0, 0, 572]),
   (5, [0, 3, 669]),
   (3, [0, 0, 0, 0, 3, 9, 169, 670])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime672 : primePrefix primeValues 672 :=
-  primeRows_sound primeValues 624 primeRows624 prime624 (by decide +kernel)
+  primeRows_sound primeValues 624 primeRows624 prime624
 private def primeRows672 : List (ℕ × List ℕ) := [
   (2, [0, 0, 204]),
   (2, [0, 0, 1, 1, 2, 2, 19]),
@@ -2927,10 +2855,8 @@ private def primeRows672 : List (ℕ × List ℕ) := [
   (5, [0, 0, 0, 1, 3, 3, 288, 716]),
   (2, [0, 1, 2, 6, 76, 156]),
   (2, [0, 3, 3, 12, 718])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime720 : primePrefix primeValues 720 :=
-  primeRows_sound primeValues 672 primeRows672 prime672 (by decide +kernel)
+  primeRows_sound primeValues 672 primeRows672 prime672
 private def primeRows720 : List (ℕ × List ℕ) := [
   (5, [0, 5, 13]),
   (5, [0, 13, 602]),
@@ -2980,10 +2906,8 @@ private def primeRows720 : List (ℕ × List ℕ) := [
   (3, [0, 1, 4, 5, 764]),
   (2, [0, 0, 23, 90]),
   (2, [0, 3, 4, 4, 465, 669, 766])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime768 : primePrefix primeValues 768 :=
-  primeRows_sound primeValues 720 primeRows720 prime720 (by decide +kernel)
+  primeRows_sound primeValues 720 primeRows720 prime720
 private def primeRows768 : List (ℕ × List ℕ) := [
   (3, [0, 1, 2, 424]),
   (3, [0, 0, 0, 0, 0, 2, 3, 3, 6]),
@@ -3033,10 +2957,8 @@ private def primeRows768 : List (ℕ × List ℕ) := [
   (2, [0, 0, 23, 23, 812]),
   (2, [0, 0, 8, 8, 140, 813]),
   (6, [0, 1, 1, 1, 1, 6])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime816 : primePrefix primeValues 816 :=
-  primeRows_sound primeValues 768 primeRows768 prime768 (by decide +kernel)
+  primeRows_sound primeValues 768 primeRows768 prime768
 private def primeRows816 : List (ℕ × List ℕ) := [
   (2, [0, 0, 1, 1, 465]),
   (5, [0, 8, 38, 815, 816]),
@@ -3086,10 +3008,8 @@ private def primeRows816 : List (ℕ × List ℕ) := [
   (2, [0, 3, 860]),
   (5, [0, 861]),
   (5, [0, 0, 0, 1, 273, 76])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime864 : primePrefix primeValues 864 :=
-  primeRows_sound primeValues 816 primeRows816 prime816 (by decide +kernel)
+  primeRows_sound primeValues 816 primeRows816 prime816
 private def primeRows864 : List (ℕ × List ℕ) := [
   (3, [0, 0, 0, 0, 863]),
   (2, [0, 4, 4, 4, 459, 864]),
@@ -3139,10 +3059,8 @@ private def primeRows864 : List (ℕ × List ℕ) := [
   (7, [0, 0, 0, 1, 2, 907, 908]),
   (2, [0, 0, 4, 273, 424, 656, 884]),
   (7, [0, 2, 109, 420])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime912 : primePrefix primeValues 912 :=
-  primeRows_sound primeValues 864 primeRows864 prime864 (by decide +kernel)
+  primeRows_sound primeValues 864 primeRows864 prime864
 private def primeRows912 : List (ℕ × List ℕ) := [
   (17, [0, 0, 0, 0, 1, 2, 4, 911]),
   (2, [0, 0, 2, 2, 912]),
@@ -3192,10 +3110,8 @@ private def primeRows912 : List (ℕ × List ℕ) := [
   (2, [0, 0, 1, 23, 712]),
   (2, [0, 708, 638, 956, 957]),
   (31, [0, 0, 0, 1, 2, 3, 6, 214, 785])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime960 : primePrefix primeValues 960 :=
-  primeRows_sound primeValues 912 primeRows912 prime912 (by decide +kernel)
+  primeRows_sound primeValues 912 primeRows912 prime912
 private def primeRows960 : List (ℕ × List ℕ) := [
   (10, [0, 0, 0, 1, 10, 959]),
   (2, [0, 22]),
@@ -3245,10 +3161,8 @@ private def primeRows960 : List (ℕ × List ℕ) := [
   (5, [0, 0, 0, 0, 1, 3, 5, 23]),
   (2, [0, 0, 1, 1, 1, 90, 1005]),
   (3, [0, 0, 0, 0, 0, 0, 4, 4, 1006])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1008 : primePrefix primeValues 1008 :=
-  primeRows_sound primeValues 960 primeRows960 prime960 (by decide +kernel)
+  primeRows_sound primeValues 960 primeRows960 prime960
 private def primeRows1008 : List (ℕ × List ℕ) := [
   (2, [0, 3, 24]),
   (2, [0, 0, 2, 29]),
@@ -3298,10 +3212,8 @@ private def primeRows1008 : List (ℕ × List ℕ) := [
   (2, [0, 4, 6, 11, 1052]),
   (7, [0, 0, 0, 0, 0, 1, 4, 1053]),
   (6, [0, 0, 1, 2, 708])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1056 : primePrefix primeValues 1056 :=
-  primeRows_sound primeValues 1008 primeRows1008 prime1008 (by decide +kernel)
+  primeRows_sound primeValues 1008 primeRows1008 prime1008
 private def primeRows1056 : List (ℕ × List ℕ) := [
   (3, [0, 1, 1, 1, 1, 1, 1, 465]),
   (5, [0, 4, 6, 1056]),
@@ -3351,10 +3263,8 @@ private def primeRows1056 : List (ℕ × List ℕ) := [
   (2, [0, 0, 23, 76]),
   (5, [0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 3, 3, 3, 134, 1101]),
   (2, [0, 2, 2, 57])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1104 : primePrefix primeValues 1104 :=
-  primeRows_sound primeValues 1056 primeRows1056 prime1056 (by decide +kernel)
+  primeRows_sound primeValues 1056 primeRows1056 prime1056
 private def primeRows1104 : List (ℕ × List ℕ) := [
   (2, [0, 1, 2, 3, 1069, 1103]),
   (2, [0, 0, 2, 2, 1104]),
@@ -3404,10 +3314,8 @@ private def primeRows1104 : List (ℕ × List ℕ) := [
   (10, [0, 0, 0, 1, 3, 98, 73, 156, 1148]),
   (3, [0, 0, 0, 0, 2, 4]),
   (3, [0, 0, 0, 0, 16])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1152 : primePrefix primeValues 1152 :=
-  primeRows_sound primeValues 1104 primeRows1104 prime1104 (by decide +kernel)
+  primeRows_sound primeValues 1104 primeRows1104 prime1104
 private def primeRows1152 : List (ℕ × List ℕ) := [
   (5, [0, 0, 0, 0, 0, 0, 1, 12, 1151]),
   (2, [0, 1, 1, 1, 1, 1150, 1152]),
@@ -3457,10 +3365,8 @@ private def primeRows1152 : List (ℕ × List ℕ) := [
   (6, [0, 2, 4, 396, 1196]),
   (3, [0, 1, 106]),
   (6, [0, 0, 0, 0, 2, 3, 3, 3, 32])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1200 : primePrefix primeValues 1200 :=
-  primeRows_sound primeValues 1152 primeRows1152 prime1152 (by decide +kernel)
+  primeRows_sound primeValues 1152 primeRows1152 prime1152
 private def primeRows1200 : List (ℕ × List ℕ) := [
   (2, [0, 43, 1198, 1199]),
   (7, [0, 3, 3, 13]),
@@ -3510,10 +3416,8 @@ private def primeRows1200 : List (ℕ × List ℕ) := [
   (3, [0, 0, 0, 0, 3, 1244]),
   (6, [0, 2, 3, 6, 8, 1245]),
   (2, [0, 0, 1, 1, 1, 3])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1248 : primePrefix primeValues 1248 :=
-  primeRows_sound primeValues 1200 primeRows1200 prime1200 (by decide +kernel)
+  primeRows_sound primeValues 1200 primeRows1200 prime1200
 private def primeRows1248 : List (ℕ × List ℕ) := [
   (3, [0, 0, 0, 0, 0, 3, 577]),
   (5, [0, 0, 0, 1, 1, 1, 48, 591, 1247, 1248]),
@@ -3563,10 +3467,8 @@ private def primeRows1248 : List (ℕ × List ℕ) := [
   (2, [0, 0, 3, 149]),
   (17, [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 8, 10, 11, 14, 1293]),
   (11, [0, 2, 4, 8, 90, 90])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1296 : primePrefix primeValues 1296 :=
-  primeRows_sound primeValues 1248 primeRows1248 prime1248 (by decide +kernel)
+  primeRows_sound primeValues 1248 primeRows1248 prime1248
 private def primeRows1296 : List (ℕ × List ℕ) := [
   (2, [0, 0, 1, 1, 98, 1295]),
   (6, [0, 0, 1, 2, 8, 1296]),
@@ -3616,10 +3518,8 @@ private def primeRows1296 : List (ℕ × List ℕ) := [
   (2, [0, 0, 23, 76, 110, 1340, 294]),
   (19, [0, 48, 134]),
   (5, [0, 0, 0, 1, 4, 1342])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1344 : primePrefix primeValues 1344 :=
-  primeRows_sound primeValues 1296 primeRows1296 prime1296 (by decide +kernel)
+  primeRows_sound primeValues 1296 primeRows1296 prime1296
 private def primeRows1344 : List (ℕ × List ℕ) := [
   (5, [0, 1, 1343]),
   (2, [0, 2, 591, 1344]),
@@ -3669,10 +3569,8 @@ private def primeRows1344 : List (ℕ × List ℕ) := [
   (2, [0, 0, 1, 2, 10, 1387, 1388]),
   (3, [0, 1, 6, 191]),
   (17, [0, 0, 0, 0, 0, 1, 2, 314])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1392 : primePrefix primeValues 1392 :=
-  primeRows_sound primeValues 1344 primeRows1344 prime1344 (by decide +kernel)
+  primeRows_sound primeValues 1344 primeRows1344 prime1344
 private def primeRows1392 : List (ℕ × List ℕ) := [
   (17, [0, 0, 0, 0, 1, 3, 4, 90, 1390, 1391]),
   (5, [0, 198, 26]),
@@ -3722,10 +3620,8 @@ private def primeRows1392 : List (ℕ × List ℕ) := [
   (2, [0, 1, 1, 1, 1, 48, 13]),
   (7, [0, 0, 0, 0, 1, 314, 1436, 1437]),
   (11, [0, 0, 0, 1, 1, 2, 2, 3])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1440 : primePrefix primeValues 1440 :=
-  primeRows_sound primeValues 1392 primeRows1392 prime1392 (by decide +kernel)
+  primeRows_sound primeValues 1392 primeRows1392 prime1392
 private def primeRows1440 : List (ℕ × List ℕ) := [
   (10, [0, 6, 288, 1439]),
   (10, [0, 0, 0, 0, 1, 6, 8, 48, 1440]),
@@ -3775,10 +3671,8 @@ private def primeRows1440 : List (ℕ × List ℕ) := [
   (3, [0, 0, 0, 0, 2, 3, 3, 41, 1483, 1484]),
   (2, [0, 0, 1, 1, 11, 708, 712, 146]),
   (2, [0, 0, 1, 23, 1486])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1488 : primePrefix primeValues 1488 :=
-  primeRows_sound primeValues 1440 primeRows1440 prime1440 (by decide +kernel)
+  primeRows_sound primeValues 1440 primeRows1440 prime1440
 private def primeRows1488 : List (ℕ × List ℕ) := [
   (5, [0, 0, 0, 0, 1, 23, 350, 30]),
   (11, [0, 0, 0, 1, 1, 1, 1, 2, 1349, 1488]),
@@ -3828,10 +3722,8 @@ private def primeRows1488 : List (ℕ × List ℕ) := [
   (2, [0, 23, 1530, 1532]),
   (13, [0, 1, 1, 106, 166]),
   (2, [0, 1, 1, 6, 1534])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1536 : primePrefix primeValues 1536 :=
-  primeRows_sound primeValues 1488 primeRows1488 prime1488 (by decide +kernel)
+  primeRows_sound primeValues 1488 primeRows1488 prime1488
 private def primeRows1536 : List (ℕ × List ℕ) := [
   (3, [0, 0, 0, 4, 113, 1535]),
   (2, [0, 1, 591, 1009]),
@@ -3881,10 +3773,8 @@ private def primeRows1536 : List (ℕ × List ℕ) := [
   (7, [0, 0, 0, 1, 8, 98, 256, 18, 1580]),
   (5, [0, 0, 0, 0, 1, 3, 3, 5]),
   (2, [0, 0, 1, 262, 269, 1582])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1584 : primePrefix primeValues 1584 :=
-  primeRows_sound primeValues 1536 primeRows1536 prime1536 (by decide +kernel)
+  primeRows_sound primeValues 1536 primeRows1536 prime1536
 private def primeRows1584 : List (ℕ × List ℕ) := [
   (3, [0, 1, 156, 1583]),
   (3, [0, 0, 0, 0, 2, 3, 3, 3, 3, 1209]),
@@ -3934,10 +3824,8 @@ private def primeRows1584 : List (ℕ × List ℕ) := [
   (3, [0, 1, 1, 2, 3, 1628]),
   (2, [0, 0, 1, 3, 3, 5, 214, 191, 1629]),
   (2, [0, 0, 4, 156])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1632 : primePrefix primeValues 1632 :=
-  primeRows_sound primeValues 1584 primeRows1584 prime1584 (by decide +kernel)
+  primeRows_sound primeValues 1584 primeRows1584 prime1584
 private def primeRows1632 : List (ℕ × List ℕ) := [
   (7, [0, 0, 0, 1, 2, 48, 11, 1631]),
   (7, [0, 2, 10, 204, 1632]),
@@ -3987,10 +3875,8 @@ private def primeRows1632 : List (ℕ × List ℕ) := [
   (2, [0, 1, 1, 8]),
   (3, [0, 1, 812]),
   (2, [0, 0, 1677, 1678])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1680 : primePrefix primeValues 1680 :=
-  primeRows_sound primeValues 1632 primeRows1632 prime1632 (by decide +kernel)
+  primeRows_sound primeValues 1632 primeRows1632 prime1632
 private def primeRows1680 : List (ℕ × List ℕ) := [
   (13, [0, 0, 0, 0, 1, 1, 256, 577, 1679]),
   (3, [0, 1, 5, 1680]),
@@ -4040,10 +3926,8 @@ private def primeRows1680 : List (ℕ × List ℕ) := [
   (5, [0, 0, 0, 23, 1328]),
   (2, [0, 0, 2, 16, 1237, 1724, 1725]),
   (11, [0, 0, 0, 0, 0, 1, 1, 3, 5])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1728 : primePrefix primeValues 1728 :=
-  primeRows_sound primeValues 1680 primeRows1680 prime1680 (by decide +kernel)
+  primeRows_sound primeValues 1680 primeRows1680 prime1680
 private def primeRows1728 : List (ℕ × List ℕ) := [
   (3, [0, 1, 1, 1, 1, 1, 4, 90, 493, 1340, 1727]),
   (2, [0, 0, 2, 11]),
@@ -4093,10 +3977,8 @@ private def primeRows1728 : List (ℕ × List ℕ) := [
   (5, [0, 0, 0, 0, 1, 48, 1772]),
   (2, [0, 1, 2, 785]),
   (2, [0, 0, 2, 10, 465, 1774])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1776 : primePrefix primeValues 1776 :=
-  primeRows_sound primeValues 1728 primeRows1728 prime1728 (by decide +kernel)
+  primeRows_sound primeValues 1728 primeRows1728 prime1728
 private def primeRows1776 : List (ℕ × List ℕ) := [
   (5, [0, 29, 374, 1775]),
   (7, [0, 256, 1776]),
@@ -4146,10 +4028,8 @@ private def primeRows1776 : List (ℕ × List ℕ) := [
   (2, [0, 1, 1, 1, 210, 19, 1820]),
   (2, [0, 0, 5, 10, 127, 447]),
   (10, [0, 1, 3, 5, 1822])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1824 : primePrefix primeValues 1824 :=
-  primeRows_sound primeValues 1776 primeRows1776 prime1776 (by decide +kernel)
+  primeRows_sound primeValues 1776 primeRows1776 prime1776
 private def primeRows1824 : List (ℕ × List ℕ) := [
   (5, [0, 8, 1823]),
   (3, [0, 0, 0, 708, 1824]),
@@ -4199,10 +4079,8 @@ private def primeRows1824 : List (ℕ × List ℕ) := [
   (7, [0, 29, 48, 73]),
   (5, [0, 0, 0, 1, 1, 1, 6, 14]),
   (7, [0, 3, 9, 21, 1869, 1870])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1872 : primePrefix primeValues 1872 :=
-  primeRows_sound primeValues 1824 primeRows1824 prime1824 (by decide +kernel)
+  primeRows_sound primeValues 1824 primeRows1824 prime1824
 private def primeRows1872 : List (ℕ × List ℕ) := [
   (2, [0, 2, 6, 191]),
   (7, [0, 1, 10, 134, 963, 1872]),
@@ -4252,10 +4130,8 @@ private def primeRows1872 : List (ℕ × List ℕ) := [
   (7, [0, 3, 3, 210]),
   (2, [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 29]),
   (10, [0, 2, 3, 708, 1729, 1917, 1918])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1920 : primePrefix primeValues 1920 :=
-  primeRows_sound primeValues 1872 primeRows1872 prime1872 (by decide +kernel)
+  primeRows_sound primeValues 1872 primeRows1872 prime1872
 private def primeRows1920 : List (ℕ × List ℕ) := [
   (3, [0, 1, 1, 3, 23]),
   (6, [0, 1, 3, 1920]),
@@ -4305,10 +4181,8 @@ private def primeRows1920 : List (ℕ × List ℕ) := [
   (7, [0, 2, 3, 5, 384]),
   (5, [0, 0, 0, 0, 0, 0, 1, 591, 307, 206, 1965]),
   (5, [0, 0, 1, 1, 1, 1, 209, 686])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime1968 : primePrefix primeValues 1968 :=
-  primeRows_sound primeValues 1920 primeRows1920 prime1920 (by decide +kernel)
+  primeRows_sound primeValues 1920 primeRows1920 prime1920
 private def primeRows1968 : List (ℕ × List ℕ) := [
   (3, [0, 1, 9, 82, 1967]),
   (2, [0, 0, 3, 5, 1968]),
@@ -4358,10 +4232,8 @@ private def primeRows1968 : List (ℕ × List ℕ) := [
   (3, [0, 1, 3, 708, 712]),
   (7, [0, 0, 0, 0, 0, 1, 6, 2012, 2013]),
   (2, [0, 0, 1, 1, 2, 2, 48])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2016 : primePrefix primeValues 2016 :=
-  primeRows_sound primeValues 1968 primeRows1968 prime1968 (by decide +kernel)
+  primeRows_sound primeValues 1968 primeRows1968 prime1968
 private def primeRows2016 : List (ℕ × List ℕ) := [
   (5, [0, 1, 2015]),
   (5, [0, 0, 0, 1, 10, 638, 15, 2016]),
@@ -4411,10 +4283,8 @@ private def primeRows2016 : List (ℕ × List ℕ) := [
   (5, [0, 0, 1, 465, 2060]),
   (5, [0, 3, 23, 6]),
   (6, [0, 0, 0, 2, 3, 43])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2064 : primePrefix primeValues 2064 :=
-  primeRows_sound primeValues 2016 primeRows2016 prime2016 (by decide +kernel)
+  primeRows_sound primeValues 2016 primeRows2016 prime2016
 private def primeRows2064 : List (ℕ × List ℕ) := [
   (3, [0, 0, 0, 591, 153, 2062, 2063]),
   (5, [0, 0, 0, 0, 0, 0, 0, 1, 2064]),
@@ -4464,10 +4334,8 @@ private def primeRows2064 : List (ℕ × List ℕ) := [
   (6, [0, 0, 1, 623]),
   (22, [0, 0, 0, 1, 2, 48, 180]),
   (7, [0, 2, 2, 3, 15, 524, 2109, 2110])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2112 : primePrefix primeValues 2112 :=
-  primeRows_sound primeValues 2064 primeRows2064 prime2064 (by decide +kernel)
+  primeRows_sound primeValues 2064 primeRows2064 prime2064
 private def primeRows2112 : List (ℕ × List ℕ) := [
   (3, [0, 0, 0, 0, 0, 9, 98, 262, 729]),
   (14, [0, 2, 3, 591, 13, 2112]),
@@ -4517,10 +4385,8 @@ private def primeRows2112 : List (ℕ × List ℕ) := [
   (5, [0, 5, 2156]),
   (2, [0, 214, 2157]),
   (3, [0, 0, 2, 8, 127, 2158])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2160 : primePrefix primeValues 2160 :=
-  primeRows_sound primeValues 2112 primeRows2112 prime2112 (by decide +kernel)
+  primeRows_sound primeValues 2112 primeRows2112 prime2112
 private def primeRows2160 : List (ℕ × List ℕ) := [
   (7, [0, 0, 0, 0, 1, 166]),
   (2, [0, 0, 29, 357, 488, 2160]),
@@ -4570,10 +4436,8 @@ private def primeRows2160 : List (ℕ × List ℕ) := [
   (2, [0, 29, 73]),
   (3, [0, 0, 0, 2, 3, 4, 29]),
   (11, [0, 0, 0, 0, 0, 0, 0, 1, 2, 20])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2208 : primePrefix primeValues 2208 :=
-  primeRows_sound primeValues 2160 primeRows2160 prime2160 (by decide +kernel)
+  primeRows_sound primeValues 2160 primeRows2160 prime2160
 private def primeRows2208 : List (ℕ × List ℕ) := [
   (5, [0, 18, 2205, 2206, 2207]),
   (2, [0, 1010]),
@@ -4623,10 +4487,8 @@ private def primeRows2208 : List (ℕ × List ℕ) := [
   (2, [0, 0, 3, 23, 23, 288, 1143]),
   (2, [0, 9, 2253]),
   (5, [0, 591, 273, 493, 2254])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2256 : primePrefix primeValues 2256 :=
-  primeRows_sound primeValues 2208 primeRows2208 prime2208 (by decide +kernel)
+  primeRows_sound primeValues 2208 primeRows2208 prime2208
 private def primeRows2256 : List (ℕ × List ℕ) := [
   (2, [0, 0, 2, 90, 465, 1209]),
   (2, [0, 1, 5, 127, 209, 916, 2256]),
@@ -4676,10 +4538,8 @@ private def primeRows2256 : List (ℕ × List ℕ) := [
   (3, [0, 1, 1, 3, 3, 3, 5]),
   (3, [0, 0, 0, 0, 1698]),
   (2, [0, 0, 198, 2302])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2304 : primePrefix primeValues 2304 :=
-  primeRows_sound primeValues 2256 primeRows2256 prime2256 (by decide +kernel)
+  primeRows_sound primeValues 2256 primeRows2256 prime2256
 private def primeRows2304 : List (ℕ × List ℕ) := [
   (2, [0, 0, 1, 1, 6, 376, 2301, 2303]),
   (3, [0, 1, 1, 1, 3, 3, 3]),
@@ -4729,10 +4589,8 @@ private def primeRows2304 : List (ℕ × List ℕ) := [
   (2, [0, 0, 1, 2, 2, 3, 2348]),
   (2, [0, 0, 1, 392, 2349]),
   (5, [0, 1, 1, 3, 166])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2352 : primePrefix primeValues 2352 :=
-  primeRows_sound primeValues 2304 primeRows2304 prime2304 (by decide +kernel)
+  primeRows_sound primeValues 2304 primeRows2304 prime2304
 private def primeRows2352 : List (ℕ × List ℕ) := [
   (5, [0, 4, 5, 501, 1574]),
   (2, [0, 2, 2, 4, 198, 2351, 2352]),
@@ -4782,10 +4640,8 @@ private def primeRows2352 : List (ℕ × List ℕ) := [
   (2, [0, 6, 12]),
   (3, [0, 0, 0, 0, 2368]),
   (3, [0, 0, 0, 9, 2398])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2400 : primePrefix primeValues 2400 :=
-  primeRows_sound primeValues 2352 primeRows2352 prime2352 (by decide +kernel)
+  primeRows_sound primeValues 2352 primeRows2352 prime2352
 private def primeRows2400 : List (ℕ × List ℕ) := [
   (3, [0, 0, 0, 0, 772, 2396, 2397, 2399]),
   (2, [0, 0, 2, 3, 6, 8, 48, 1958]),
@@ -4835,10 +4691,8 @@ private def primeRows2400 : List (ℕ × List ℕ) := [
   (6, [0, 1, 307]),
   (10, [0, 0, 0, 1, 1, 336]),
   (13, [0, 0, 0, 0, 1, 1, 4, 14, 1311, 2446])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2448 : primePrefix primeValues 2448 :=
-  primeRows_sound primeValues 2400 primeRows2400 prime2400 (by decide +kernel)
+  primeRows_sound primeValues 2400 primeRows2400 prime2400
 private def primeRows2448 : List (ℕ × List ℕ) := [
   (5, [0, 1, 2445, 2447]),
   (2, [0, 0, 1, 4, 4, 14, 392, 1573]),
@@ -4888,10 +4742,8 @@ private def primeRows2448 : List (ℕ × List ℕ) := [
   (3, [0, 0, 0, 0, 0, 2, 2492]),
   (6, [0, 0, 1, 2, 2490, 2493]),
   (10, [0, 0, 0, 1, 921, 956])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2496 : primePrefix primeValues 2496 :=
-  primeRows_sound primeValues 2448 primeRows2448 prime2448 (by decide +kernel)
+  primeRows_sound primeValues 2448 primeRows2448 prime2448
 private def primeRows2496 : List (ℕ × List ℕ) := [
   (5, [0, 48, 109, 17, 2495]),
   (17, [0, 1, 1, 1, 1, 2, 256, 2496]),
@@ -4941,10 +4793,8 @@ private def primeRows2496 : List (ℕ × List ℕ) := [
   (7, [0, 2, 2, 2, 15, 2540]),
   (2, [0, 0, 1, 2, 13]),
   (3, [0, 0, 0, 23, 2542])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2544 : primePrefix primeValues 2544 :=
-  primeRows_sound primeValues 2496 primeRows2496 prime2496 (by decide +kernel)
+  primeRows_sound primeValues 2496 primeRows2496 prime2496
 private def primeRows2544 : List (ℕ × List ℕ) := [
   (3, [0, 1, 2543]),
   (2, [0, 0, 48, 392, 1065]),
@@ -4994,10 +4844,8 @@ private def primeRows2544 : List (ℕ × List ℕ) := [
   (5, [0, 119]),
   (5, [0, 0, 0, 1, 10]),
   (2, [0, 0, 2590])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2592 : primePrefix primeValues 2592 :=
-  primeRows_sound primeValues 2544 primeRows2544 prime2544 (by decide +kernel)
+  primeRows_sound primeValues 2544 primeRows2544 prime2544
 private def primeRows2592 : List (ℕ × List ℕ) := [
   (6, [0, 1, 2591]),
   (5, [0, 0, 0, 0, 1, 1, 14, 76, 1729, 2589, 2592]),
@@ -5047,1268 +4895,1184 @@ private def primeRows2592 : List (ℕ × List ℕ) := [
   (37, [0, 0, 0, 0, 1, 1, 2, 3, 4, 6, 2636]),
   (19, [0, 0, 0, 0, 0, 0, 0, 1, 2, 4]),
   (6, [0, 1, 254])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2640 : primePrefix primeValues 2640 :=
-  primeRows_sound primeValues 2592 primeRows2592 prime2592 (by decide +kernel)
+  primeRows_sound primeValues 2592 primeRows2592 prime2592
 private def primeRows2640 : List (ℕ × List ℕ) := [
   (2, [0, 2124]),
   (2, [0, 73, 2640]),
   (2, [0, 0, 493, 2638, 2639, 2641])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private theorem prime2643 : primePrefix primeValues 2643 :=
-  primeRows_sound primeValues 2640 primeRows2640 prime2640 (by decide +kernel)
+  primeRows_sound primeValues 2640 primeRows2640 prime2640
 
 private def claim (n : ℕ) : Prop :=
   ∃ k m : ℕ, 0 < k ∧ 0 < m ∧ k + m = n ∧ (q k + r m).Prime
 
 private theorem w (n k m i : ℕ)
     (check : 0 < k ∧ 0 < m ∧ k + m = n ∧ k ≤ 744 ∧ m ≤ 381 ∧ i < 2643 ∧
-      oddrow744[k]! + (totalrow381[m]! - oddrow744[m]!) = primeValue primeValues i) : claim n := by
+      oddrow744[k]! + (totalrow381[m]! - oddrow744[m]!) = primeValue primeValues i := by decide) : claim n := by
   obtain ⟨hk, hm, he, hkq, hmp, hi, hsum⟩ := check
   have hmq : m ≤ 744 := by omega
   have hq := q_eq_row hkq hkq odd744
   have hr := r_eq_rows hmp hmq hmp hmq total381 odd744
   exact ⟨k, m, hk, hm, he, by rw [hq, hr, hsum]; exact prime2643 i hi⟩
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block0 (n : ℕ) (hl : 3 ≤ n) (hu : n ≤ 27) :
     claim n := by
   interval_cases n
-  · exact w 3 1 2 0 (by decide)
-  · exact w 4 1 3 0 (by decide)
-  · exact w 5 2 3 0 (by decide)
-  · exact w 6 3 3 1 (by decide)
-  · exact w 7 4 3 1 (by decide)
-  · exact w 8 4 4 2 (by decide)
-  · exact w 9 6 3 2 (by decide)
-  · exact w 10 5 5 3 (by decide)
-  · exact w 11 8 3 3 (by decide)
-  · exact w 12 6 6 4 (by decide)
-  · exact w 13 9 4 4 (by decide)
-  · exact w 14 8 6 5 (by decide)
-  · exact w 15 13 2 6 (by decide)
-  · exact w 16 13 3 6 (by decide)
-  · exact w 17 11 6 6 (by decide)
-  · exact w 18 3 15 7 (by decide)
-  · exact w 19 4 15 7 (by decide)
-  · exact w 20 14 6 8 (by decide)
-  · exact w 21 12 9 9 (by decide)
-  · exact w 22 15 7 9 (by decide)
-  · exact w 23 15 8 10 (by decide)
-  · exact w 24 18 6 11 (by decide)
-  · exact w 25 15 10 12 (by decide)
-  · exact w 26 15 11 13 (by decide)
-  · exact w 27 21 6 14 (by decide)
+  · exact w 3 1 2 0
+  · exact w 4 1 3 0
+  · exact w 5 2 3 0
+  · exact w 6 3 3 1
+  · exact w 7 4 3 1
+  · exact w 8 4 4 2
+  · exact w 9 6 3 2
+  · exact w 10 5 5 3
+  · exact w 11 8 3 3
+  · exact w 12 6 6 4
+  · exact w 13 9 4 4
+  · exact w 14 8 6 5
+  · exact w 15 13 2 6
+  · exact w 16 13 3 6
+  · exact w 17 11 6 6
+  · exact w 18 3 15 7
+  · exact w 19 4 15 7
+  · exact w 20 14 6 8
+  · exact w 21 12 9 9
+  · exact w 22 15 7 9
+  · exact w 23 15 8 10
+  · exact w 24 18 6 11
+  · exact w 25 15 10 12
+  · exact w 26 15 11 13
+  · exact w 27 21 6 14
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block1 (n : ℕ) (hl : 28 ≤ n) (hu : n ≤ 52) :
     claim n := by
   interval_cases n
-  · exact w 28 13 15 15 (by decide)
-  · exact w 29 27 2 16 (by decide)
-  · exact w 30 27 3 16 (by decide)
-  · exact w 31 17 14 7 (by decide)
-  · exact w 32 29 3 17 (by decide)
-  · exact w 33 19 14 15 (by decide)
-  · exact w 34 22 12 7 (by decide)
-  · exact w 35 33 2 18 (by decide)
-  · exact w 36 33 3 18 (by decide)
-  · exact w 37 17 20 19 (by decide)
-  · exact w 38 32 6 20 (by decide)
-  · exact w 39 24 15 21 (by decide)
-  · exact w 40 37 3 22 (by decide)
-  · exact w 41 23 18 24 (by decide)
-  · exact w 42 25 17 25 (by decide)
-  · exact w 43 35 8 19 (by decide)
-  · exact w 44 30 14 26 (by decide)
-  · exact w 45 26 19 19 (by decide)
-  · exact w 46 42 4 27 (by decide)
-  · exact w 47 35 12 28 (by decide)
-  · exact w 48 31 17 30 (by decide)
-  · exact w 49 33 16 28 (by decide)
-  · exact w 50 30 20 31 (by decide)
-  · exact w 51 38 13 32 (by decide)
-  · exact w 52 32 20 33 (by decide)
+  · exact w 28 13 15 15
+  · exact w 29 27 2 16
+  · exact w 30 27 3 16
+  · exact w 31 17 14 7
+  · exact w 32 29 3 17
+  · exact w 33 19 14 15
+  · exact w 34 22 12 7
+  · exact w 35 33 2 18
+  · exact w 36 33 3 18
+  · exact w 37 17 20 19
+  · exact w 38 32 6 20
+  · exact w 39 24 15 21
+  · exact w 40 37 3 22
+  · exact w 41 23 18 24
+  · exact w 42 25 17 25
+  · exact w 43 35 8 19
+  · exact w 44 30 14 26
+  · exact w 45 26 19 19
+  · exact w 46 42 4 27
+  · exact w 47 35 12 28
+  · exact w 48 31 17 30
+  · exact w 49 33 16 28
+  · exact w 50 30 20 31
+  · exact w 51 38 13 32
+  · exact w 52 32 20 33
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block2 (n : ℕ) (hl : 53 ≤ n) (hu : n ≤ 77) :
     claim n := by
   interval_cases n
-  · exact w 53 38 15 34 (by decide)
-  · exact w 54 35 19 35 (by decide)
-  · exact w 55 38 17 36 (by decide)
-  · exact w 56 35 21 37 (by decide)
-  · exact w 57 39 18 38 (by decide)
-  · exact w 58 45 13 39 (by decide)
-  · exact w 59 40 19 40 (by decide)
-  · exact w 60 38 22 41 (by decide)
-  · exact w 61 51 10 42 (by decide)
-  · exact w 62 46 16 44 (by decide)
-  · exact w 63 51 12 45 (by decide)
-  · exact w 64 42 22 46 (by decide)
-  · exact w 65 48 17 47 (by decide)
-  · exact w 66 44 22 49 (by decide)
-  · exact w 67 54 13 50 (by decide)
-  · exact w 68 42 26 51 (by decide)
-  · exact w 69 55 14 52 (by decide)
-  · exact w 70 48 22 53 (by decide)
-  · exact w 71 49 22 54 (by decide)
-  · exact w 72 51 21 55 (by decide)
-  · exact w 73 47 26 56 (by decide)
-  · exact w 74 59 15 57 (by decide)
-  · exact w 75 62 13 58 (by decide)
-  · exact w 76 53 23 59 (by decide)
-  · exact w 77 48 29 60 (by decide)
+  · exact w 53 38 15 34
+  · exact w 54 35 19 35
+  · exact w 55 38 17 36
+  · exact w 56 35 21 37
+  · exact w 57 39 18 38
+  · exact w 58 45 13 39
+  · exact w 59 40 19 40
+  · exact w 60 38 22 41
+  · exact w 61 51 10 42
+  · exact w 62 46 16 44
+  · exact w 63 51 12 45
+  · exact w 64 42 22 46
+  · exact w 65 48 17 47
+  · exact w 66 44 22 49
+  · exact w 67 54 13 50
+  · exact w 68 42 26 51
+  · exact w 69 55 14 52
+  · exact w 70 48 22 53
+  · exact w 71 49 22 54
+  · exact w 72 51 21 55
+  · exact w 73 47 26 56
+  · exact w 74 59 15 57
+  · exact w 75 62 13 58
+  · exact w 76 53 23 59
+  · exact w 77 48 29 60
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block3 (n : ℕ) (hl : 78 ≤ n) (hu : n ≤ 102) :
     claim n := by
   interval_cases n
-  · exact w 78 49 29 62 (by decide)
-  · exact w 79 42 37 63 (by decide)
-  · exact w 80 58 22 64 (by decide)
-  · exact w 81 63 18 66 (by decide)
-  · exact w 82 50 32 67 (by decide)
-  · exact w 83 65 18 68 (by decide)
-  · exact w 84 52 32 69 (by decide)
-  · exact w 85 45 40 70 (by decide)
-  · exact w 86 84 2 72 (by decide)
-  · exact w 87 63 24 74 (by decide)
-  · exact w 88 72 16 75 (by decide)
-  · exact w 89 71 18 77 (by decide)
-  · exact w 90 54 36 78 (by decide)
-  · exact w 91 58 33 79 (by decide)
-  · exact w 92 63 29 81 (by decide)
-  · exact w 93 64 29 83 (by decide)
-  · exact w 94 37 57 84 (by decide)
-  · exact w 95 69 26 85 (by decide)
-  · exact w 96 51 45 86 (by decide)
-  · exact w 97 54 43 87 (by decide)
-  · exact w 98 62 36 88 (by decide)
-  · exact w 99 76 23 89 (by decide)
-  · exact w 100 84 16 91 (by decide)
-  · exact w 101 69 32 92 (by decide)
-  · exact w 102 66 36 93 (by decide)
+  · exact w 78 49 29 62
+  · exact w 79 42 37 63
+  · exact w 80 58 22 64
+  · exact w 81 63 18 66
+  · exact w 82 50 32 67
+  · exact w 83 65 18 68
+  · exact w 84 52 32 69
+  · exact w 85 45 40 70
+  · exact w 86 84 2 72
+  · exact w 87 63 24 74
+  · exact w 88 72 16 75
+  · exact w 89 71 18 77
+  · exact w 90 54 36 78
+  · exact w 91 58 33 79
+  · exact w 92 63 29 81
+  · exact w 93 64 29 83
+  · exact w 94 37 57 84
+  · exact w 95 69 26 85
+  · exact w 96 51 45 86
+  · exact w 97 54 43 87
+  · exact w 98 62 36 88
+  · exact w 99 76 23 89
+  · exact w 100 84 16 91
+  · exact w 101 69 32 92
+  · exact w 102 66 36 93
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block4 (n : ℕ) (hl : 103 ≤ n) (hu : n ≤ 127) :
     claim n := by
   interval_cases n
-  · exact w 103 81 22 94 (by decide)
-  · exact w 104 56 48 95 (by decide)
-  · exact w 105 81 24 96 (by decide)
-  · exact w 106 103 3 97 (by decide)
-  · exact w 107 68 39 99 (by decide)
-  · exact w 108 79 29 100 (by decide)
-  · exact w 109 83 26 101 (by decide)
-  · exact w 110 66 44 103 (by decide)
-  · exact w 111 77 34 104 (by decide)
-  · exact w 112 72 40 105 (by decide)
-  · exact w 113 84 29 107 (by decide)
-  · exact w 114 76 38 108 (by decide)
-  · exact w 115 67 48 111 (by decide)
-  · exact w 116 80 36 112 (by decide)
-  · exact w 117 103 14 114 (by decide)
-  · exact w 118 64 54 115 (by decide)
-  · exact w 119 100 19 117 (by decide)
-  · exact w 120 92 28 118 (by decide)
-  · exact w 121 84 37 120 (by decide)
-  · exact w 122 78 44 121 (by decide)
-  · exact w 123 86 37 124 (by decide)
-  · exact w 124 83 41 126 (by decide)
-  · exact w 125 93 32 128 (by decide)
-  · exact w 126 86 40 130 (by decide)
-  · exact w 127 89 38 131 (by decide)
+  · exact w 103 81 22 94
+  · exact w 104 56 48 95
+  · exact w 105 81 24 96
+  · exact w 106 103 3 97
+  · exact w 107 68 39 99
+  · exact w 108 79 29 100
+  · exact w 109 83 26 101
+  · exact w 110 66 44 103
+  · exact w 111 77 34 104
+  · exact w 112 72 40 105
+  · exact w 113 84 29 107
+  · exact w 114 76 38 108
+  · exact w 115 67 48 111
+  · exact w 116 80 36 112
+  · exact w 117 103 14 114
+  · exact w 118 64 54 115
+  · exact w 119 100 19 117
+  · exact w 120 92 28 118
+  · exact w 121 84 37 120
+  · exact w 122 78 44 121
+  · exact w 123 86 37 124
+  · exact w 124 83 41 126
+  · exact w 125 93 32 128
+  · exact w 126 86 40 130
+  · exact w 127 89 38 131
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block5 (n : ℕ) (hl : 128 ≤ n) (hu : n ≤ 152) :
     claim n := by
   interval_cases n
-  · exact w 128 96 32 133 (by decide)
-  · exact w 129 112 17 135 (by decide)
-  · exact w 130 93 37 137 (by decide)
-  · exact w 131 91 40 139 (by decide)
-  · exact w 132 78 54 142 (by decide)
-  · exact w 133 94 39 144 (by decide)
-  · exact w 134 97 37 145 (by decide)
-  · exact w 135 91 44 147 (by decide)
-  · exact w 136 88 48 148 (by decide)
-  · exact w 137 93 44 150 (by decide)
-  · exact w 138 98 40 152 (by decide)
-  · exact w 139 96 43 155 (by decide)
-  · exact w 140 101 39 157 (by decide)
-  · exact w 141 84 57 159 (by decide)
-  · exact w 142 77 65 161 (by decide)
-  · exact w 143 87 56 163 (by decide)
-  · exact w 144 88 56 165 (by decide)
-  · exact w 145 104 41 167 (by decide)
-  · exact w 146 108 38 168 (by decide)
-  · exact w 147 106 41 170 (by decide)
-  · exact w 148 107 41 171 (by decide)
-  · exact w 149 95 54 173 (by decide)
-  · exact w 150 90 60 175 (by decide)
-  · exact w 151 118 33 177 (by decide)
-  · exact w 152 120 32 179 (by decide)
+  · exact w 128 96 32 133
+  · exact w 129 112 17 135
+  · exact w 130 93 37 137
+  · exact w 131 91 40 139
+  · exact w 132 78 54 142
+  · exact w 133 94 39 144
+  · exact w 134 97 37 145
+  · exact w 135 91 44 147
+  · exact w 136 88 48 148
+  · exact w 137 93 44 150
+  · exact w 138 98 40 152
+  · exact w 139 96 43 155
+  · exact w 140 101 39 157
+  · exact w 141 84 57 159
+  · exact w 142 77 65 161
+  · exact w 143 87 56 163
+  · exact w 144 88 56 165
+  · exact w 145 104 41 167
+  · exact w 146 108 38 168
+  · exact w 147 106 41 170
+  · exact w 148 107 41 171
+  · exact w 149 95 54 173
+  · exact w 150 90 60 175
+  · exact w 151 118 33 177
+  · exact w 152 120 32 179
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block6 (n : ℕ) (hl : 153 ≤ n) (hu : n ≤ 177) :
     claim n := by
   interval_cases n
-  · exact w 153 99 54 181 (by decide)
-  · exact w 154 134 20 182 (by decide)
-  · exact w 155 98 57 183 (by decide)
-  · exact w 156 102 54 185 (by decide)
-  · exact w 157 119 38 186 (by decide)
-  · exact w 158 125 33 187 (by decide)
-  · exact w 159 103 56 188 (by decide)
-  · exact w 160 69 91 190 (by decide)
-  · exact w 161 94 67 193 (by decide)
-  · exact w 162 110 52 194 (by decide)
-  · exact w 163 96 67 196 (by decide)
-  · exact w 164 104 60 197 (by decide)
-  · exact w 165 94 71 199 (by decide)
-  · exact w 166 109 57 201 (by decide)
-  · exact w 167 118 49 203 (by decide)
-  · exact w 168 96 72 205 (by decide)
-  · exact w 169 113 56 208 (by decide)
-  · exact w 170 122 48 211 (by decide)
-  · exact w 171 110 61 213 (by decide)
-  · exact w 172 124 48 215 (by decide)
-  · exact w 173 125 48 216 (by decide)
-  · exact w 174 106 68 218 (by decide)
-  · exact w 175 121 54 220 (by decide)
-  · exact w 176 170 6 222 (by decide)
-  · exact w 177 125 52 225 (by decide)
+  · exact w 153 99 54 181
+  · exact w 154 134 20 182
+  · exact w 155 98 57 183
+  · exact w 156 102 54 185
+  · exact w 157 119 38 186
+  · exact w 158 125 33 187
+  · exact w 159 103 56 188
+  · exact w 160 69 91 190
+  · exact w 161 94 67 193
+  · exact w 162 110 52 194
+  · exact w 163 96 67 196
+  · exact w 164 104 60 197
+  · exact w 165 94 71 199
+  · exact w 166 109 57 201
+  · exact w 167 118 49 203
+  · exact w 168 96 72 205
+  · exact w 169 113 56 208
+  · exact w 170 122 48 211
+  · exact w 171 110 61 213
+  · exact w 172 124 48 215
+  · exact w 173 125 48 216
+  · exact w 174 106 68 218
+  · exact w 175 121 54 220
+  · exact w 176 170 6 222
+  · exact w 177 125 52 225
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block7 (n : ℕ) (hl : 178 ≤ n) (hu : n ≤ 202) :
     claim n := by
   interval_cases n
-  · exact w 178 135 43 227 (by decide)
-  · exact w 179 123 56 229 (by decide)
-  · exact w 180 112 68 231 (by decide)
-  · exact w 181 127 54 233 (by decide)
-  · exact w 182 128 54 234 (by decide)
-  · exact w 183 115 68 236 (by decide)
-  · exact w 184 127 57 237 (by decide)
-  · exact w 185 124 61 239 (by decide)
-  · exact w 186 134 52 241 (by decide)
-  · exact w 187 124 63 242 (by decide)
-  · exact w 188 120 68 243 (by decide)
-  · exact w 189 116 73 244 (by decide)
-  · exact w 190 122 68 246 (by decide)
-  · exact w 191 142 49 248 (by decide)
-  · exact w 192 151 41 250 (by decide)
-  · exact w 193 123 70 252 (by decide)
-  · exact w 194 134 60 253 (by decide)
-  · exact w 195 127 68 255 (by decide)
-  · exact w 196 125 71 258 (by decide)
-  · exact w 197 121 76 259 (by decide)
-  · exact w 198 141 57 261 (by decide)
-  · exact w 199 131 68 263 (by decide)
-  · exact w 200 127 73 264 (by decide)
-  · exact w 201 133 68 266 (by decide)
-  · exact w 202 130 72 268 (by decide)
+  · exact w 178 135 43 227
+  · exact w 179 123 56 229
+  · exact w 180 112 68 231
+  · exact w 181 127 54 233
+  · exact w 182 128 54 234
+  · exact w 183 115 68 236
+  · exact w 184 127 57 237
+  · exact w 185 124 61 239
+  · exact w 186 134 52 241
+  · exact w 187 124 63 242
+  · exact w 188 120 68 243
+  · exact w 189 116 73 244
+  · exact w 190 122 68 246
+  · exact w 191 142 49 248
+  · exact w 192 151 41 250
+  · exact w 193 123 70 252
+  · exact w 194 134 60 253
+  · exact w 195 127 68 255
+  · exact w 196 125 71 258
+  · exact w 197 121 76 259
+  · exact w 198 141 57 261
+  · exact w 199 131 68 263
+  · exact w 200 127 73 264
+  · exact w 201 133 68 266
+  · exact w 202 130 72 268
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block8 (n : ℕ) (hl : 203 ≤ n) (hu : n ≤ 227) :
     claim n := by
   interval_cases n
-  · exact w 203 154 49 270 (by decide)
-  · exact w 204 133 71 272 (by decide)
-  · exact w 205 149 56 275 (by decide)
-  · exact w 206 123 83 277 (by decide)
-  · exact w 207 29 178 280 (by decide)
-  · exact w 208 137 71 282 (by decide)
-  · exact w 209 171 38 284 (by decide)
-  · exact w 210 139 71 286 (by decide)
-  · exact w 211 145 66 287 (by decide)
-  · exact w 212 125 87 289 (by decide)
-  · exact w 213 141 72 291 (by decide)
-  · exact w 214 173 41 293 (by decide)
-  · exact w 215 147 68 295 (by decide)
-  · exact w 216 135 81 297 (by decide)
-  · exact w 217 135 82 298 (by decide)
-  · exact w 218 177 41 300 (by decide)
-  · exact w 219 203 16 302 (by decide)
-  · exact w 220 148 72 304 (by decide)
-  · exact w 221 154 67 306 (by decide)
-  · exact w 222 169 53 309 (by decide)
-  · exact w 223 167 56 311 (by decide)
-  · exact w 224 164 60 313 (by decide)
-  · exact w 225 157 68 316 (by decide)
-  · exact w 226 154 72 318 (by decide)
-  · exact w 227 156 71 320 (by decide)
+  · exact w 203 154 49 270
+  · exact w 204 133 71 272
+  · exact w 205 149 56 275
+  · exact w 206 123 83 277
+  · exact w 207 29 178 280
+  · exact w 208 137 71 282
+  · exact w 209 171 38 284
+  · exact w 210 139 71 286
+  · exact w 211 145 66 287
+  · exact w 212 125 87 289
+  · exact w 213 141 72 291
+  · exact w 214 173 41 293
+  · exact w 215 147 68 295
+  · exact w 216 135 81 297
+  · exact w 217 135 82 298
+  · exact w 218 177 41 300
+  · exact w 219 203 16 302
+  · exact w 220 148 72 304
+  · exact w 221 154 67 306
+  · exact w 222 169 53 309
+  · exact w 223 167 56 311
+  · exact w 224 164 60 313
+  · exact w 225 157 68 316
+  · exact w 226 154 72 318
+  · exact w 227 156 71 320
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block9 (n : ℕ) (hl : 228 ≤ n) (hu : n ≤ 252) :
     claim n := by
   interval_cases n
-  · exact w 228 46 182 322 (by decide)
-  · exact w 229 138 91 324 (by decide)
-  · exact w 230 149 81 327 (by decide)
-  · exact w 231 146 85 329 (by decide)
-  · exact w 232 199 33 331 (by decide)
-  · exact w 233 148 85 332 (by decide)
-  · exact w 234 187 47 334 (by decide)
-  · exact w 235 153 82 335 (by decide)
-  · exact w 236 232 4 338 (by decide)
-  · exact w 237 132 105 340 (by decide)
-  · exact w 238 156 82 342 (by decide)
-  · exact w 239 166 73 344 (by decide)
-  · exact w 240 201 39 347 (by decide)
-  · exact w 241 171 70 349 (by decide)
-  · exact w 242 151 91 352 (by decide)
-  · exact w 243 182 61 354 (by decide)
-  · exact w 244 159 85 356 (by decide)
-  · exact w 245 163 82 359 (by decide)
-  · exact w 246 159 87 361 (by decide)
-  · exact w 247 164 83 363 (by decide)
-  · exact w 248 163 85 365 (by decide)
-  · exact w 249 161 88 367 (by decide)
-  · exact w 250 151 99 369 (by decide)
-  · exact w 251 182 69 370 (by decide)
-  · exact w 252 187 65 372 (by decide)
+  · exact w 228 46 182 322
+  · exact w 229 138 91 324
+  · exact w 230 149 81 327
+  · exact w 231 146 85 329
+  · exact w 232 199 33 331
+  · exact w 233 148 85 332
+  · exact w 234 187 47 334
+  · exact w 235 153 82 335
+  · exact w 236 232 4 338
+  · exact w 237 132 105 340
+  · exact w 238 156 82 342
+  · exact w 239 166 73 344
+  · exact w 240 201 39 347
+  · exact w 241 171 70 349
+  · exact w 242 151 91 352
+  · exact w 243 182 61 354
+  · exact w 244 159 85 356
+  · exact w 245 163 82 359
+  · exact w 246 159 87 361
+  · exact w 247 164 83 363
+  · exact w 248 163 85 365
+  · exact w 249 161 88 367
+  · exact w 250 151 99 369
+  · exact w 251 182 69 370
+  · exact w 252 187 65 372
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block10 (n : ℕ) (hl : 253 ≤ n) (hu : n ≤ 277) :
     claim n := by
   interval_cases n
-  · exact w 253 184 69 373 (by decide)
-  · exact w 254 171 83 375 (by decide)
-  · exact w 255 182 73 378 (by decide)
-  · exact w 256 174 82 379 (by decide)
-  · exact w 257 185 72 381 (by decide)
-  · exact w 258 232 26 383 (by decide)
-  · exact w 259 164 95 385 (by decide)
-  · exact w 260 176 84 386 (by decide)
-  · exact w 261 178 83 388 (by decide)
-  · exact w 262 175 87 389 (by decide)
-  · exact w 263 175 88 391 (by decide)
-  · exact w 264 171 93 394 (by decide)
-  · exact w 265 142 123 395 (by decide)
-  · exact w 266 197 69 398 (by decide)
-  · exact w 267 182 85 401 (by decide)
-  · exact w 268 195 73 403 (by decide)
-  · exact w 269 225 44 405 (by decide)
-  · exact w 270 229 41 407 (by decide)
-  · exact w 271 201 70 409 (by decide)
-  · exact w 272 157 115 412 (by decide)
-  · exact w 273 162 111 413 (by decide)
-  · exact w 274 167 107 415 (by decide)
-  · exact w 275 202 73 417 (by decide)
-  · exact w 276 207 69 419 (by decide)
-  · exact w 277 184 93 421 (by decide)
+  · exact w 253 184 69 373
+  · exact w 254 171 83 375
+  · exact w 255 182 73 378
+  · exact w 256 174 82 379
+  · exact w 257 185 72 381
+  · exact w 258 232 26 383
+  · exact w 259 164 95 385
+  · exact w 260 176 84 386
+  · exact w 261 178 83 388
+  · exact w 262 175 87 389
+  · exact w 263 175 88 391
+  · exact w 264 171 93 394
+  · exact w 265 142 123 395
+  · exact w 266 197 69 398
+  · exact w 267 182 85 401
+  · exact w 268 195 73 403
+  · exact w 269 225 44 405
+  · exact w 270 229 41 407
+  · exact w 271 201 70 409
+  · exact w 272 157 115 412
+  · exact w 273 162 111 413
+  · exact w 274 167 107 415
+  · exact w 275 202 73 417
+  · exact w 276 207 69 419
+  · exact w 277 184 93 421
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block11 (n : ℕ) (hl : 278 ≤ n) (hu : n ≤ 302) :
     claim n := by
   interval_cases n
-  · exact w 278 185 93 423 (by decide)
-  · exact w 279 207 72 426 (by decide)
-  · exact w 280 207 73 428 (by decide)
-  · exact w 281 187 94 431 (by decide)
-  · exact w 282 189 93 433 (by decide)
-  · exact w 283 194 89 436 (by decide)
-  · exact w 284 182 102 437 (by decide)
-  · exact w 285 202 83 439 (by decide)
-  · exact w 286 182 104 442 (by decide)
-  · exact w 287 199 88 446 (by decide)
-  · exact w 288 165 123 449 (by decide)
-  · exact w 289 168 121 451 (by decide)
-  · exact w 290 188 102 453 (by decide)
-  · exact w 291 208 83 455 (by decide)
-  · exact w 292 202 90 458 (by decide)
-  · exact w 293 208 85 462 (by decide)
-  · exact w 294 211 83 464 (by decide)
-  · exact w 295 174 121 466 (by decide)
-  · exact w 296 192 104 467 (by decide)
-  · exact w 297 222 75 469 (by decide)
-  · exact w 298 203 95 470 (by decide)
-  · exact w 299 188 111 473 (by decide)
-  · exact w 300 177 123 474 (by decide)
-  · exact w 301 218 83 477 (by decide)
-  · exact w 302 210 92 479 (by decide)
+  · exact w 278 185 93 423
+  · exact w 279 207 72 426
+  · exact w 280 207 73 428
+  · exact w 281 187 94 431
+  · exact w 282 189 93 433
+  · exact w 283 194 89 436
+  · exact w 284 182 102 437
+  · exact w 285 202 83 439
+  · exact w 286 182 104 442
+  · exact w 287 199 88 446
+  · exact w 288 165 123 449
+  · exact w 289 168 121 451
+  · exact w 290 188 102 453
+  · exact w 291 208 83 455
+  · exact w 292 202 90 458
+  · exact w 293 208 85 462
+  · exact w 294 211 83 464
+  · exact w 295 174 121 466
+  · exact w 296 192 104 467
+  · exact w 297 222 75 469
+  · exact w 298 203 95 470
+  · exact w 299 188 111 473
+  · exact w 300 177 123 474
+  · exact w 301 218 83 477
+  · exact w 302 210 92 479
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block12 (n : ℕ) (hl : 303 ≤ n) (hu : n ≤ 327) :
     claim n := by
   interval_cases n
-  · exact w 303 189 114 481 (by decide)
-  · exact w 304 177 127 483 (by decide)
-  · exact w 305 238 67 486 (by decide)
-  · exact w 306 201 105 487 (by decide)
-  · exact w 307 205 102 490 (by decide)
-  · exact w 308 236 72 492 (by decide)
-  · exact w 309 188 121 494 (by decide)
-  · exact w 310 260 50 495 (by decide)
-  · exact w 311 220 91 498 (by decide)
-  · exact w 312 205 107 500 (by decide)
-  · exact w 313 228 85 502 (by decide)
-  · exact w 314 246 68 503 (by decide)
-  · exact w 315 211 104 506 (by decide)
-  · exact w 316 211 105 509 (by decide)
-  · exact w 317 212 105 511 (by decide)
-  · exact w 318 233 85 513 (by decide)
-  · exact w 319 214 105 516 (by decide)
-  · exact w 320 229 91 518 (by decide)
-  · exact w 321 268 53 519 (by decide)
-  · exact w 322 207 115 521 (by decide)
-  · exact w 323 238 85 523 (by decide)
-  · exact w 324 197 127 526 (by decide)
-  · exact w 325 252 73 529 (by decide)
-  · exact w 326 227 99 530 (by decide)
-  · exact w 327 228 99 533 (by decide)
+  · exact w 303 189 114 481
+  · exact w 304 177 127 483
+  · exact w 305 238 67 486
+  · exact w 306 201 105 487
+  · exact w 307 205 102 490
+  · exact w 308 236 72 492
+  · exact w 309 188 121 494
+  · exact w 310 260 50 495
+  · exact w 311 220 91 498
+  · exact w 312 205 107 500
+  · exact w 313 228 85 502
+  · exact w 314 246 68 503
+  · exact w 315 211 104 506
+  · exact w 316 211 105 509
+  · exact w 317 212 105 511
+  · exact w 318 233 85 513
+  · exact w 319 214 105 516
+  · exact w 320 229 91 518
+  · exact w 321 268 53 519
+  · exact w 322 207 115 521
+  · exact w 323 238 85 523
+  · exact w 324 197 127 526
+  · exact w 325 252 73 529
+  · exact w 326 227 99 530
+  · exact w 327 228 99 533
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block13 (n : ℕ) (hl : 328 ≤ n) (hu : n ≤ 352) :
     claim n := by
   interval_cases n
-  · exact w 328 226 102 534 (by decide)
-  · exact w 329 202 127 537 (by decide)
-  · exact w 330 210 120 538 (by decide)
-  · exact w 331 271 60 540 (by decide)
-  · exact w 332 233 99 543 (by decide)
-  · exact w 333 207 126 546 (by decide)
-  · exact w 334 191 143 549 (by decide)
-  · exact w 335 252 83 552 (by decide)
-  · exact w 336 231 105 555 (by decide)
-  · exact w 337 218 119 556 (by decide)
-  · exact w 338 223 115 559 (by decide)
-  · exact w 339 271 68 563 (by decide)
-  · exact w 340 229 111 566 (by decide)
-  · exact w 341 215 126 567 (by decide)
-  · exact w 342 285 57 569 (by decide)
-  · exact w 343 258 85 571 (by decide)
-  · exact w 344 249 95 574 (by decide)
-  · exact w 345 213 132 576 (by decide)
-  · exact w 346 232 114 579 (by decide)
-  · exact w 347 294 53 581 (by decide)
-  · exact w 348 248 100 583 (by decide)
-  · exact w 349 223 126 586 (by decide)
-  · exact w 350 216 134 588 (by decide)
-  · exact w 351 201 150 590 (by decide)
-  · exact w 352 233 119 594 (by decide)
+  · exact w 328 226 102 534
+  · exact w 329 202 127 537
+  · exact w 330 210 120 538
+  · exact w 331 271 60 540
+  · exact w 332 233 99 543
+  · exact w 333 207 126 546
+  · exact w 334 191 143 549
+  · exact w 335 252 83 552
+  · exact w 336 231 105 555
+  · exact w 337 218 119 556
+  · exact w 338 223 115 559
+  · exact w 339 271 68 563
+  · exact w 340 229 111 566
+  · exact w 341 215 126 567
+  · exact w 342 285 57 569
+  · exact w 343 258 85 571
+  · exact w 344 249 95 574
+  · exact w 345 213 132 576
+  · exact w 346 232 114 579
+  · exact w 347 294 53 581
+  · exact w 348 248 100 583
+  · exact w 349 223 126 586
+  · exact w 350 216 134 588
+  · exact w 351 201 150 590
+  · exact w 352 233 119 594
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block14 (n : ℕ) (hl : 353 ≤ n) (hu : n ≤ 377) :
     claim n := by
   interval_cases n
-  · exact w 353 249 104 596 (by decide)
-  · exact w 354 228 126 599 (by decide)
-  · exact w 355 212 143 601 (by decide)
-  · exact w 356 260 96 604 (by decide)
-  · exact w 357 294 63 605 (by decide)
-  · exact w 358 226 132 608 (by decide)
-  · exact w 359 236 123 610 (by decide)
-  · exact w 360 237 123 612 (by decide)
-  · exact w 361 243 118 615 (by decide)
-  · exact w 362 236 126 616 (by decide)
-  · exact w 363 229 134 617 (by decide)
-  · exact w 364 315 49 620 (by decide)
-  · exact w 365 226 139 622 (by decide)
-  · exact w 366 267 99 624 (by decide)
-  · exact w 367 185 182 627 (by decide)
-  · exact w 368 216 152 629 (by decide)
-  · exact w 369 258 111 631 (by decide)
-  · exact w 370 249 121 634 (by decide)
-  · exact w 371 247 124 637 (by decide)
-  · exact w 372 279 93 640 (by decide)
-  · exact w 373 258 115 641 (by decide)
-  · exact w 374 224 150 644 (by decide)
-  · exact w 375 322 53 647 (by decide)
-  · exact w 376 257 119 650 (by decide)
-  · exact w 377 258 119 653 (by decide)
+  · exact w 353 249 104 596
+  · exact w 354 228 126 599
+  · exact w 355 212 143 601
+  · exact w 356 260 96 604
+  · exact w 357 294 63 605
+  · exact w 358 226 132 608
+  · exact w 359 236 123 610
+  · exact w 360 237 123 612
+  · exact w 361 243 118 615
+  · exact w 362 236 126 616
+  · exact w 363 229 134 617
+  · exact w 364 315 49 620
+  · exact w 365 226 139 622
+  · exact w 366 267 99 624
+  · exact w 367 185 182 627
+  · exact w 368 216 152 629
+  · exact w 369 258 111 631
+  · exact w 370 249 121 634
+  · exact w 371 247 124 637
+  · exact w 372 279 93 640
+  · exact w 373 258 115 641
+  · exact w 374 224 150 644
+  · exact w 375 322 53 647
+  · exact w 376 257 119 650
+  · exact w 377 258 119 653
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block15 (n : ℕ) (hl : 378 ≤ n) (hu : n ≤ 402) :
     claim n := by
   interval_cases n
-  · exact w 378 240 138 655 (by decide)
-  · exact w 379 245 134 658 (by decide)
-  · exact w 380 248 132 660 (by decide)
-  · exact w 381 292 89 662 (by decide)
-  · exact w 382 236 146 665 (by decide)
-  · exact w 383 272 111 668 (by decide)
-  · exact w 384 195 189 671 (by decide)
-  · exact w 385 300 85 674 (by decide)
-  · exact w 386 293 93 677 (by decide)
-  · exact w 387 305 82 679 (by decide)
-  · exact w 388 267 121 682 (by decide)
-  · exact w 389 274 115 685 (by decide)
-  · exact w 390 303 87 687 (by decide)
-  · exact w 391 308 83 690 (by decide)
-  · exact w 392 247 145 693 (by decide)
-  · exact w 393 231 162 695 (by decide)
-  · exact w 394 248 146 697 (by decide)
-  · exact w 395 314 81 700 (by decide)
-  · exact w 396 247 149 702 (by decide)
-  · exact w 397 329 68 705 (by decide)
-  · exact w 398 277 121 707 (by decide)
-  · exact w 399 272 127 711 (by decide)
-  · exact w 400 256 144 713 (by decide)
-  · exact w 401 267 134 715 (by decide)
-  · exact w 402 260 142 717 (by decide)
+  · exact w 378 240 138 655
+  · exact w 379 245 134 658
+  · exact w 380 248 132 660
+  · exact w 381 292 89 662
+  · exact w 382 236 146 665
+  · exact w 383 272 111 668
+  · exact w 384 195 189 671
+  · exact w 385 300 85 674
+  · exact w 386 293 93 677
+  · exact w 387 305 82 679
+  · exact w 388 267 121 682
+  · exact w 389 274 115 685
+  · exact w 390 303 87 687
+  · exact w 391 308 83 690
+  · exact w 392 247 145 693
+  · exact w 393 231 162 695
+  · exact w 394 248 146 697
+  · exact w 395 314 81 700
+  · exact w 396 247 149 702
+  · exact w 397 329 68 705
+  · exact w 398 277 121 707
+  · exact w 399 272 127 711
+  · exact w 400 256 144 713
+  · exact w 401 267 134 715
+  · exact w 402 260 142 717
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block16 (n : ℕ) (hl : 403 ≤ n) (hu : n ≤ 427) :
     claim n := by
   interval_cases n
-  · exact w 403 292 111 719 (by decide)
-  · exact w 404 245 159 722 (by decide)
-  · exact w 405 290 115 724 (by decide)
-  · exact w 406 313 93 726 (by decide)
-  · exact w 407 290 117 728 (by decide)
-  · exact w 408 276 132 731 (by decide)
-  · exact w 409 295 114 733 (by decide)
-  · exact w 410 381 29 736 (by decide)
-  · exact w 411 296 115 739 (by decide)
-  · exact w 412 297 115 741 (by decide)
-  · exact w 413 308 105 744 (by decide)
-  · exact w 414 253 161 748 (by decide)
-  · exact w 415 260 155 751 (by decide)
-  · exact w 416 314 102 753 (by decide)
-  · exact w 417 290 127 757 (by decide)
-  · exact w 418 323 95 760 (by decide)
-  · exact w 419 263 156 763 (by decide)
-  · exact w 420 288 132 765 (by decide)
-  · exact w 421 338 83 767 (by decide)
-  · exact w 422 329 93 771 (by decide)
-  · exact w 423 275 148 774 (by decide)
-  · exact w 424 237 187 777 (by decide)
-  · exact w 425 291 134 779 (by decide)
-  · exact w 426 280 146 781 (by decide)
-  · exact w 427 262 165 784 (by decide)
+  · exact w 403 292 111 719
+  · exact w 404 245 159 722
+  · exact w 405 290 115 724
+  · exact w 406 313 93 726
+  · exact w 407 290 117 728
+  · exact w 408 276 132 731
+  · exact w 409 295 114 733
+  · exact w 410 381 29 736
+  · exact w 411 296 115 739
+  · exact w 412 297 115 741
+  · exact w 413 308 105 744
+  · exact w 414 253 161 748
+  · exact w 415 260 155 751
+  · exact w 416 314 102 753
+  · exact w 417 290 127 757
+  · exact w 418 323 95 760
+  · exact w 419 263 156 763
+  · exact w 420 288 132 765
+  · exact w 421 338 83 767
+  · exact w 422 329 93 771
+  · exact w 423 275 148 774
+  · exact w 424 237 187 777
+  · exact w 425 291 134 779
+  · exact w 426 280 146 781
+  · exact w 427 262 165 784
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block17 (n : ℕ) (hl : 428 ≤ n) (hu : n ≤ 452) :
     claim n := by
   interval_cases n
-  · exact w 428 311 117 788 (by decide)
-  · exact w 429 289 140 791 (by decide)
-  · exact w 430 280 150 793 (by decide)
-  · exact w 431 301 130 795 (by decide)
-  · exact w 432 256 176 798 (by decide)
-  · exact w 433 285 148 801 (by decide)
-  · exact w 434 313 121 803 (by decide)
-  · exact w 435 292 143 805 (by decide)
-  · exact w 436 287 149 807 (by decide)
-  · exact w 437 369 68 809 (by decide)
-  · exact w 438 255 183 811 (by decide)
-  · exact w 439 328 111 814 (by decide)
-  · exact w 440 257 183 817 (by decide)
-  · exact w 441 309 132 821 (by decide)
-  · exact w 442 355 87 824 (by decide)
-  · exact w 443 317 126 826 (by decide)
-  · exact w 444 292 152 829 (by decide)
-  · exact w 445 286 159 832 (by decide)
-  · exact w 446 294 152 835 (by decide)
-  · exact w 447 291 156 838 (by decide)
-  · exact w 448 310 138 841 (by decide)
-  · exact w 449 311 138 843 (by decide)
-  · exact w 450 293 157 846 (by decide)
-  · exact w 451 313 138 849 (by decide)
-  · exact w 452 291 161 852 (by decide)
+  · exact w 428 311 117 788
+  · exact w 429 289 140 791
+  · exact w 430 280 150 793
+  · exact w 431 301 130 795
+  · exact w 432 256 176 798
+  · exact w 433 285 148 801
+  · exact w 434 313 121 803
+  · exact w 435 292 143 805
+  · exact w 436 287 149 807
+  · exact w 437 369 68 809
+  · exact w 438 255 183 811
+  · exact w 439 328 111 814
+  · exact w 440 257 183 817
+  · exact w 441 309 132 821
+  · exact w 442 355 87 824
+  · exact w 443 317 126 826
+  · exact w 444 292 152 829
+  · exact w 445 286 159 832
+  · exact w 446 294 152 835
+  · exact w 447 291 156 838
+  · exact w 448 310 138 841
+  · exact w 449 311 138 843
+  · exact w 450 293 157 846
+  · exact w 451 313 138 849
+  · exact w 452 291 161 852
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block18 (n : ℕ) (hl : 453 ≤ n) (hu : n ≤ 477) :
     claim n := by
   interval_cases n
-  · exact w 453 351 102 855 (by decide)
-  · exact w 454 289 165 857 (by decide)
-  · exact w 455 316 139 862 (by decide)
-  · exact w 456 363 93 865 (by decide)
-  · exact w 457 288 169 868 (by decide)
-  · exact w 458 315 143 871 (by decide)
-  · exact w 459 315 144 874 (by decide)
-  · exact w 460 292 168 877 (by decide)
-  · exact w 461 305 156 881 (by decide)
-  · exact w 462 285 177 883 (by decide)
-  · exact w 463 307 156 886 (by decide)
-  · exact w 464 298 166 888 (by decide)
-  · exact w 465 351 114 891 (by decide)
-  · exact w 466 304 162 892 (by decide)
-  · exact w 467 273 194 895 (by decide)
-  · exact w 468 311 157 899 (by decide)
-  · exact w 469 319 150 901 (by decide)
-  · exact w 470 318 152 904 (by decide)
-  · exact w 471 353 118 906 (by decide)
-  · exact w 472 307 165 909 (by decide)
-  · exact w 473 334 139 910 (by decide)
-  · exact w 474 322 152 913 (by decide)
-  · exact w 475 341 134 915 (by decide)
-  · exact w 476 295 181 918 (by decide)
-  · exact w 477 289 188 920 (by decide)
+  · exact w 453 351 102 855
+  · exact w 454 289 165 857
+  · exact w 455 316 139 862
+  · exact w 456 363 93 865
+  · exact w 457 288 169 868
+  · exact w 458 315 143 871
+  · exact w 459 315 144 874
+  · exact w 460 292 168 877
+  · exact w 461 305 156 881
+  · exact w 462 285 177 883
+  · exact w 463 307 156 886
+  · exact w 464 298 166 888
+  · exact w 465 351 114 891
+  · exact w 466 304 162 892
+  · exact w 467 273 194 895
+  · exact w 468 311 157 899
+  · exact w 469 319 150 901
+  · exact w 470 318 152 904
+  · exact w 471 353 118 906
+  · exact w 472 307 165 909
+  · exact w 473 334 139 910
+  · exact w 474 322 152 913
+  · exact w 475 341 134 915
+  · exact w 476 295 181 918
+  · exact w 477 289 188 920
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block19 (n : ℕ) (hl : 478 ≤ n) (hu : n ≤ 502) :
     claim n := by
   interval_cases n
-  · exact w 478 309 169 923 (by decide)
-  · exact w 479 377 102 926 (by decide)
-  · exact w 480 319 161 929 (by decide)
-  · exact w 481 299 182 932 (by decide)
-  · exact w 482 318 164 935 (by decide)
-  · exact w 483 339 144 938 (by decide)
-  · exact w 484 325 159 940 (by decide)
-  · exact w 485 312 173 943 (by decide)
-  · exact w 486 334 152 945 (by decide)
-  · exact w 487 331 156 947 (by decide)
-  · exact w 488 415 73 950 (by decide)
-  · exact w 489 389 100 953 (by decide)
-  · exact w 490 395 95 955 (by decide)
-  · exact w 491 364 127 958 (by decide)
-  · exact w 492 319 173 960 (by decide)
-  · exact w 493 350 143 962 (by decide)
-  · exact w 494 344 150 966 (by decide)
-  · exact w 495 312 183 970 (by decide)
-  · exact w 496 377 119 972 (by decide)
-  · exact w 497 320 177 974 (by decide)
-  · exact w 498 316 182 977 (by decide)
-  · exact w 499 306 193 979 (by decide)
-  · exact w 500 345 155 981 (by decide)
-  · exact w 501 332 169 985 (by decide)
-  · exact w 502 325 177 988 (by decide)
+  · exact w 478 309 169 923
+  · exact w 479 377 102 926
+  · exact w 480 319 161 929
+  · exact w 481 299 182 932
+  · exact w 482 318 164 935
+  · exact w 483 339 144 938
+  · exact w 484 325 159 940
+  · exact w 485 312 173 943
+  · exact w 486 334 152 945
+  · exact w 487 331 156 947
+  · exact w 488 415 73 950
+  · exact w 489 389 100 953
+  · exact w 490 395 95 955
+  · exact w 491 364 127 958
+  · exact w 492 319 173 960
+  · exact w 493 350 143 962
+  · exact w 494 344 150 966
+  · exact w 495 312 183 970
+  · exact w 496 377 119 972
+  · exact w 497 320 177 974
+  · exact w 498 316 182 977
+  · exact w 499 306 193 979
+  · exact w 500 345 155 981
+  · exact w 501 332 169 985
+  · exact w 502 325 177 988
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block20 (n : ℕ) (hl : 503 ≤ n) (hu : n ≤ 527) :
     claim n := by
   interval_cases n
-  · exact w 503 360 143 991 (by decide)
-  · exact w 504 387 117 995 (by decide)
-  · exact w 505 344 161 998 (by decide)
-  · exact w 506 344 162 1001 (by decide)
-  · exact w 507 419 88 1004 (by decide)
-  · exact w 508 365 143 1007 (by decide)
-  · exact w 509 321 188 1011 (by decide)
-  · exact w 510 338 172 1013 (by decide)
-  · exact w 511 325 186 1016 (by decide)
-  · exact w 512 320 192 1019 (by decide)
-  · exact w 513 321 192 1022 (by decide)
-  · exact w 514 415 99 1025 (by decide)
-  · exact w 515 422 93 1028 (by decide)
-  · exact w 516 397 119 1030 (by decide)
-  · exact w 517 334 183 1032 (by decide)
-  · exact w 518 336 182 1035 (by decide)
-  · exact w 519 346 173 1037 (by decide)
-  · exact w 520 312 208 1039 (by decide)
-  · exact w 521 364 157 1041 (by decide)
-  · exact w 522 382 140 1044 (by decide)
-  · exact w 523 351 172 1046 (by decide)
-  · exact w 524 360 164 1050 (by decide)
-  · exact w 525 342 183 1054 (by decide)
-  · exact w 526 361 165 1058 (by decide)
-  · exact w 527 323 204 1061 (by decide)
+  · exact w 503 360 143 991
+  · exact w 504 387 117 995
+  · exact w 505 344 161 998
+  · exact w 506 344 162 1001
+  · exact w 507 419 88 1004
+  · exact w 508 365 143 1007
+  · exact w 509 321 188 1011
+  · exact w 510 338 172 1013
+  · exact w 511 325 186 1016
+  · exact w 512 320 192 1019
+  · exact w 513 321 192 1022
+  · exact w 514 415 99 1025
+  · exact w 515 422 93 1028
+  · exact w 516 397 119 1030
+  · exact w 517 334 183 1032
+  · exact w 518 336 182 1035
+  · exact w 519 346 173 1037
+  · exact w 520 312 208 1039
+  · exact w 521 364 157 1041
+  · exact w 522 382 140 1044
+  · exact w 523 351 172 1046
+  · exact w 524 360 164 1050
+  · exact w 525 342 183 1054
+  · exact w 526 361 165 1058
+  · exact w 527 323 204 1061
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block21 (n : ℕ) (hl : 528 ≤ n) (hu : n ≤ 552) :
     claim n := by
   interval_cases n
-  · exact w 528 351 177 1064 (by decide)
-  · exact w 529 344 185 1068 (by decide)
-  · exact w 530 358 172 1072 (by decide)
-  · exact w 531 350 181 1075 (by decide)
-  · exact w 532 343 189 1078 (by decide)
-  · exact w 533 357 176 1080 (by decide)
-  · exact w 534 347 187 1082 (by decide)
-  · exact w 535 367 168 1086 (by decide)
-  · exact w 536 363 173 1089 (by decide)
-  · exact w 537 351 186 1091 (by decide)
-  · exact w 538 350 188 1094 (by decide)
-  · exact w 539 363 176 1096 (by decide)
-  · exact w 540 363 177 1098 (by decide)
-  · exact w 541 352 189 1100 (by decide)
-  · exact w 542 360 182 1102 (by decide)
-  · exact w 543 356 187 1105 (by decide)
-  · exact w 544 372 172 1109 (by decide)
-  · exact w 545 355 190 1113 (by decide)
-  · exact w 546 407 139 1114 (by decide)
-  · exact w 547 339 208 1116 (by decide)
-  · exact w 548 362 186 1119 (by decide)
-  · exact w 549 341 208 1123 (by decide)
-  · exact w 550 342 208 1126 (by decide)
-  · exact w 551 349 202 1129 (by decide)
-  · exact w 552 357 195 1132 (by decide)
+  · exact w 528 351 177 1064
+  · exact w 529 344 185 1068
+  · exact w 530 358 172 1072
+  · exact w 531 350 181 1075
+  · exact w 532 343 189 1078
+  · exact w 533 357 176 1080
+  · exact w 534 347 187 1082
+  · exact w 535 367 168 1086
+  · exact w 536 363 173 1089
+  · exact w 537 351 186 1091
+  · exact w 538 350 188 1094
+  · exact w 539 363 176 1096
+  · exact w 540 363 177 1098
+  · exact w 541 352 189 1100
+  · exact w 542 360 182 1102
+  · exact w 543 356 187 1105
+  · exact w 544 372 172 1109
+  · exact w 545 355 190 1113
+  · exact w 546 407 139 1114
+  · exact w 547 339 208 1116
+  · exact w 548 362 186 1119
+  · exact w 549 341 208 1123
+  · exact w 550 342 208 1126
+  · exact w 551 349 202 1129
+  · exact w 552 357 195 1132
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block22 (n : ℕ) (hl : 553 ≤ n) (hu : n ≤ 577) :
     claim n := by
   interval_cases n
-  · exact w 553 366 187 1134 (by decide)
-  · exact w 554 373 181 1137 (by decide)
-  · exact w 555 359 196 1140 (by decide)
-  · exact w 556 374 182 1145 (by decide)
-  · exact w 557 330 227 1147 (by decide)
-  · exact w 558 370 188 1149 (by decide)
-  · exact w 559 364 195 1153 (by decide)
-  · exact w 560 368 192 1156 (by decide)
-  · exact w 561 373 188 1159 (by decide)
-  · exact w 562 367 195 1163 (by decide)
-  · exact w 563 468 95 1165 (by decide)
-  · exact w 564 365 199 1168 (by decide)
-  · exact w 565 451 114 1172 (by decide)
-  · exact w 566 385 181 1176 (by decide)
-  · exact w 567 372 195 1179 (by decide)
-  · exact w 568 380 188 1181 (by decide)
-  · exact w 569 412 157 1184 (by decide)
-  · exact w 570 354 216 1186 (by decide)
-  · exact w 571 403 168 1188 (by decide)
-  · exact w 572 394 178 1190 (by decide)
-  · exact w 573 383 190 1193 (by decide)
-  · exact w 574 389 185 1195 (by decide)
-  · exact w 575 476 99 1197 (by decide)
-  · exact w 576 361 215 1200 (by decide)
-  · exact w 577 391 186 1202 (by decide)
+  · exact w 553 366 187 1134
+  · exact w 554 373 181 1137
+  · exact w 555 359 196 1140
+  · exact w 556 374 182 1145
+  · exact w 557 330 227 1147
+  · exact w 558 370 188 1149
+  · exact w 559 364 195 1153
+  · exact w 560 368 192 1156
+  · exact w 561 373 188 1159
+  · exact w 562 367 195 1163
+  · exact w 563 468 95 1165
+  · exact w 564 365 199 1168
+  · exact w 565 451 114 1172
+  · exact w 566 385 181 1176
+  · exact w 567 372 195 1179
+  · exact w 568 380 188 1181
+  · exact w 569 412 157 1184
+  · exact w 570 354 216 1186
+  · exact w 571 403 168 1188
+  · exact w 572 394 178 1190
+  · exact w 573 383 190 1193
+  · exact w 574 389 185 1195
+  · exact w 575 476 99 1197
+  · exact w 576 361 215 1200
+  · exact w 577 391 186 1202
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block23 (n : ℕ) (hl : 578 ≤ n) (hu : n ≤ 602) :
     claim n := by
   interval_cases n
-  · exact w 578 432 146 1205 (by decide)
-  · exact w 579 410 169 1208 (by decide)
-  · exact w 580 454 126 1211 (by decide)
-  · exact w 581 386 195 1214 (by decide)
-  · exact w 582 397 185 1217 (by decide)
-  · exact w 583 397 186 1221 (by decide)
-  · exact w 584 397 187 1224 (by decide)
-  · exact w 585 398 187 1227 (by decide)
-  · exact w 586 446 140 1230 (by decide)
-  · exact w 587 406 181 1233 (by decide)
-  · exact w 588 438 150 1236 (by decide)
-  · exact w 589 386 203 1240 (by decide)
-  · exact w 590 343 247 1242 (by decide)
-  · exact w 591 351 240 1246 (by decide)
-  · exact w 592 407 185 1249 (by decide)
-  · exact w 593 424 169 1252 (by decide)
-  · exact w 594 398 196 1255 (by decide)
-  · exact w 595 396 199 1257 (by decide)
-  · exact w 596 425 171 1260 (by decide)
-  · exact w 597 385 212 1262 (by decide)
-  · exact w 598 402 196 1265 (by decide)
-  · exact w 599 374 225 1269 (by decide)
-  · exact w 600 452 148 1271 (by decide)
-  · exact w 601 366 235 1275 (by decide)
-  · exact w 602 401 201 1277 (by decide)
+  · exact w 578 432 146 1205
+  · exact w 579 410 169 1208
+  · exact w 580 454 126 1211
+  · exact w 581 386 195 1214
+  · exact w 582 397 185 1217
+  · exact w 583 397 186 1221
+  · exact w 584 397 187 1224
+  · exact w 585 398 187 1227
+  · exact w 586 446 140 1230
+  · exact w 587 406 181 1233
+  · exact w 588 438 150 1236
+  · exact w 589 386 203 1240
+  · exact w 590 343 247 1242
+  · exact w 591 351 240 1246
+  · exact w 592 407 185 1249
+  · exact w 593 424 169 1252
+  · exact w 594 398 196 1255
+  · exact w 595 396 199 1257
+  · exact w 596 425 171 1260
+  · exact w 597 385 212 1262
+  · exact w 598 402 196 1265
+  · exact w 599 374 225 1269
+  · exact w 600 452 148 1271
+  · exact w 601 366 235 1275
+  · exact w 602 401 201 1277
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block24 (n : ℕ) (hl : 603 ≤ n) (hu : n ≤ 627) :
     claim n := by
   interval_cases n
-  · exact w 603 399 204 1280 (by decide)
-  · exact w 604 411 193 1283 (by decide)
-  · exact w 605 448 157 1286 (by decide)
-  · exact w 606 403 203 1289 (by decide)
-  · exact w 607 403 204 1292 (by decide)
-  · exact w 608 373 235 1294 (by decide)
-  · exact w 609 400 209 1297 (by decide)
-  · exact w 610 428 182 1299 (by decide)
-  · exact w 611 410 201 1302 (by decide)
-  · exact w 612 426 186 1304 (by decide)
-  · exact w 613 417 196 1307 (by decide)
-  · exact w 614 418 196 1310 (by decide)
-  · exact w 615 389 226 1313 (by decide)
-  · exact w 616 551 65 1317 (by decide)
-  · exact w 617 394 223 1321 (by decide)
-  · exact w 618 399 219 1325 (by decide)
-  · exact w 619 453 166 1327 (by decide)
-  · exact w 620 417 203 1330 (by decide)
-  · exact w 621 400 221 1333 (by decide)
-  · exact w 622 390 232 1336 (by decide)
-  · exact w 623 383 240 1339 (by decide)
-  · exact w 624 446 178 1341 (by decide)
-  · exact w 625 429 196 1346 (by decide)
-  · exact w 626 414 212 1351 (by decide)
-  · exact w 627 413 214 1355 (by decide)
+  · exact w 603 399 204 1280
+  · exact w 604 411 193 1283
+  · exact w 605 448 157 1286
+  · exact w 606 403 203 1289
+  · exact w 607 403 204 1292
+  · exact w 608 373 235 1294
+  · exact w 609 400 209 1297
+  · exact w 610 428 182 1299
+  · exact w 611 410 201 1302
+  · exact w 612 426 186 1304
+  · exact w 613 417 196 1307
+  · exact w 614 418 196 1310
+  · exact w 615 389 226 1313
+  · exact w 616 551 65 1317
+  · exact w 617 394 223 1321
+  · exact w 618 399 219 1325
+  · exact w 619 453 166 1327
+  · exact w 620 417 203 1330
+  · exact w 621 400 221 1333
+  · exact w 622 390 232 1336
+  · exact w 623 383 240 1339
+  · exact w 624 446 178 1341
+  · exact w 625 429 196 1346
+  · exact w 626 414 212 1351
+  · exact w 627 413 214 1355
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block25 (n : ℕ) (hl : 628 ≤ n) (hu : n ≤ 652) :
     claim n := by
   interval_cases n
-  · exact w 628 381 247 1358 (by decide)
-  · exact w 629 370 259 1361 (by decide)
-  · exact w 630 447 183 1363 (by decide)
-  · exact w 631 435 196 1366 (by decide)
-  · exact w 632 425 207 1369 (by decide)
-  · exact w 633 415 218 1373 (by decide)
-  · exact w 634 432 202 1376 (by decide)
-  · exact w 635 425 210 1378 (by decide)
-  · exact w 636 420 216 1381 (by decide)
-  · exact w 637 469 168 1383 (by decide)
-  · exact w 638 445 193 1385 (by decide)
-  · exact w 639 380 259 1389 (by decide)
-  · exact w 640 448 192 1392 (by decide)
-  · exact w 641 429 212 1396 (by decide)
-  · exact w 642 403 239 1398 (by decide)
-  · exact w 643 431 212 1400 (by decide)
-  · exact w 644 443 201 1403 (by decide)
-  · exact w 645 431 214 1406 (by decide)
-  · exact w 646 464 182 1408 (by decide)
-  · exact w 647 396 251 1410 (by decide)
-  · exact w 648 430 218 1413 (by decide)
-  · exact w 649 468 181 1416 (by decide)
-  · exact w 650 371 279 1421 (by decide)
-  · exact w 651 443 208 1423 (by decide)
-  · exact w 652 459 193 1427 (by decide)
+  · exact w 628 381 247 1358
+  · exact w 629 370 259 1361
+  · exact w 630 447 183 1363
+  · exact w 631 435 196 1366
+  · exact w 632 425 207 1369
+  · exact w 633 415 218 1373
+  · exact w 634 432 202 1376
+  · exact w 635 425 210 1378
+  · exact w 636 420 216 1381
+  · exact w 637 469 168 1383
+  · exact w 638 445 193 1385
+  · exact w 639 380 259 1389
+  · exact w 640 448 192 1392
+  · exact w 641 429 212 1396
+  · exact w 642 403 239 1398
+  · exact w 643 431 212 1400
+  · exact w 644 443 201 1403
+  · exact w 645 431 214 1406
+  · exact w 646 464 182 1408
+  · exact w 647 396 251 1410
+  · exact w 648 430 218 1413
+  · exact w 649 468 181 1416
+  · exact w 650 371 279 1421
+  · exact w 651 443 208 1423
+  · exact w 652 459 193 1427
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block26 (n : ℕ) (hl : 653 ≤ n) (hu : n ≤ 677) :
     claim n := by
   interval_cases n
-  · exact w 653 413 240 1431 (by decide)
-  · exact w 654 434 220 1435 (by decide)
-  · exact w 655 436 219 1438 (by decide)
-  · exact w 656 437 219 1441 (by decide)
-  · exact w 657 453 204 1445 (by decide)
-  · exact w 658 416 242 1447 (by decide)
-  · exact w 659 464 195 1450 (by decide)
-  · exact w 660 459 201 1453 (by decide)
-  · exact w 661 432 229 1456 (by decide)
-  · exact w 662 429 233 1460 (by decide)
-  · exact w 663 491 172 1463 (by decide)
-  · exact w 664 380 284 1467 (by decide)
-  · exact w 665 469 196 1469 (by decide)
-  · exact w 666 471 195 1472 (by decide)
-  · exact w 667 444 223 1475 (by decide)
-  · exact w 668 466 202 1479 (by decide)
-  · exact w 669 442 227 1482 (by decide)
-  · exact w 670 524 146 1485 (by decide)
-  · exact w 671 439 232 1487 (by decide)
-  · exact w 672 499 173 1489 (by decide)
-  · exact w 673 471 202 1492 (by decide)
-  · exact w 674 449 225 1497 (by decide)
-  · exact w 675 485 190 1502 (by decide)
-  · exact w 676 439 237 1505 (by decide)
-  · exact w 677 428 249 1507 (by decide)
+  · exact w 653 413 240 1431
+  · exact w 654 434 220 1435
+  · exact w 655 436 219 1438
+  · exact w 656 437 219 1441
+  · exact w 657 453 204 1445
+  · exact w 658 416 242 1447
+  · exact w 659 464 195 1450
+  · exact w 660 459 201 1453
+  · exact w 661 432 229 1456
+  · exact w 662 429 233 1460
+  · exact w 663 491 172 1463
+  · exact w 664 380 284 1467
+  · exact w 665 469 196 1469
+  · exact w 666 471 195 1472
+  · exact w 667 444 223 1475
+  · exact w 668 466 202 1479
+  · exact w 669 442 227 1482
+  · exact w 670 524 146 1485
+  · exact w 671 439 232 1487
+  · exact w 672 499 173 1489
+  · exact w 673 471 202 1492
+  · exact w 674 449 225 1497
+  · exact w 675 485 190 1502
+  · exact w 676 439 237 1505
+  · exact w 677 428 249 1507
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block27 (n : ℕ) (hl : 678 ≤ n) (hu : n ≤ 702) :
     claim n := by
   interval_cases n
-  · exact w 678 442 236 1510 (by decide)
-  · exact w 679 439 240 1513 (by decide)
-  · exact w 680 503 177 1516 (by decide)
-  · exact w 681 431 250 1519 (by decide)
-  · exact w 682 525 157 1522 (by decide)
-  · exact w 683 465 218 1525 (by decide)
-  · exact w 684 414 270 1529 (by decide)
-  · exact w 685 578 107 1533 (by decide)
-  · exact w 686 485 201 1536 (by decide)
-  · exact w 687 454 233 1538 (by decide)
-  · exact w 688 505 183 1541 (by decide)
-  · exact w 689 499 190 1544 (by decide)
-  · exact w 690 479 211 1549 (by decide)
-  · exact w 691 479 212 1551 (by decide)
-  · exact w 692 536 156 1554 (by decide)
-  · exact w 693 451 242 1558 (by decide)
-  · exact w 694 493 201 1561 (by decide)
-  · exact w 695 330 365 1564 (by decide)
-  · exact w 696 514 182 1567 (by decide)
-  · exact w 697 392 305 1570 (by decide)
-  · exact w 698 456 242 1572 (by decide)
-  · exact w 699 457 242 1576 (by decide)
-  · exact w 700 456 244 1578 (by decide)
-  · exact w 701 638 63 1581 (by decide)
-  · exact w 702 491 211 1584 (by decide)
+  · exact w 678 442 236 1510
+  · exact w 679 439 240 1513
+  · exact w 680 503 177 1516
+  · exact w 681 431 250 1519
+  · exact w 682 525 157 1522
+  · exact w 683 465 218 1525
+  · exact w 684 414 270 1529
+  · exact w 685 578 107 1533
+  · exact w 686 485 201 1536
+  · exact w 687 454 233 1538
+  · exact w 688 505 183 1541
+  · exact w 689 499 190 1544
+  · exact w 690 479 211 1549
+  · exact w 691 479 212 1551
+  · exact w 692 536 156 1554
+  · exact w 693 451 242 1558
+  · exact w 694 493 201 1561
+  · exact w 695 330 365 1564
+  · exact w 696 514 182 1567
+  · exact w 697 392 305 1570
+  · exact w 698 456 242 1572
+  · exact w 699 457 242 1576
+  · exact w 700 456 244 1578
+  · exact w 701 638 63 1581
+  · exact w 702 491 211 1584
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block28 (n : ℕ) (hl : 703 ≤ n) (hu : n ≤ 727) :
     claim n := by
   interval_cases n
-  · exact w 703 620 83 1586 (by decide)
-  · exact w 704 443 261 1591 (by decide)
-  · exact w 705 473 232 1594 (by decide)
-  · exact w 706 464 242 1598 (by decide)
-  · exact w 707 487 220 1600 (by decide)
-  · exact w 708 476 232 1602 (by decide)
-  · exact w 709 506 203 1607 (by decide)
-  · exact w 710 471 239 1611 (by decide)
-  · exact w 711 496 215 1614 (by decide)
-  · exact w 712 451 261 1617 (by decide)
-  · exact w 713 389 324 1620 (by decide)
-  · exact w 714 451 263 1623 (by decide)
-  · exact w 715 481 234 1627 (by decide)
-  · exact w 716 459 257 1630 (by decide)
-  · exact w 717 488 229 1633 (by decide)
-  · exact w 718 469 249 1636 (by decide)
-  · exact w 719 537 182 1640 (by decide)
-  · exact w 720 480 240 1645 (by decide)
-  · exact w 721 460 261 1649 (by decide)
-  · exact w 722 465 257 1652 (by decide)
-  · exact w 723 444 279 1654 (by decide)
-  · exact w 724 486 238 1657 (by decide)
-  · exact w 725 540 185 1661 (by decide)
-  · exact w 726 488 238 1665 (by decide)
-  · exact w 727 414 313 1667 (by decide)
+  · exact w 703 620 83 1586
+  · exact w 704 443 261 1591
+  · exact w 705 473 232 1594
+  · exact w 706 464 242 1598
+  · exact w 707 487 220 1600
+  · exact w 708 476 232 1602
+  · exact w 709 506 203 1607
+  · exact w 710 471 239 1611
+  · exact w 711 496 215 1614
+  · exact w 712 451 261 1617
+  · exact w 713 389 324 1620
+  · exact w 714 451 263 1623
+  · exact w 715 481 234 1627
+  · exact w 716 459 257 1630
+  · exact w 717 488 229 1633
+  · exact w 718 469 249 1636
+  · exact w 719 537 182 1640
+  · exact w 720 480 240 1645
+  · exact w 721 460 261 1649
+  · exact w 722 465 257 1652
+  · exact w 723 444 279 1654
+  · exact w 724 486 238 1657
+  · exact w 725 540 185 1661
+  · exact w 726 488 238 1665
+  · exact w 727 414 313 1667
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block29 (n : ℕ) (hl : 728 ≤ n) (hu : n ≤ 752) :
     claim n := by
   interval_cases n
-  · exact w 728 512 216 1671 (by decide)
-  · exact w 729 460 269 1673 (by decide)
-  · exact w 730 481 249 1676 (by decide)
-  · exact w 731 493 238 1681 (by decide)
-  · exact w 732 500 232 1685 (by decide)
-  · exact w 733 524 209 1688 (by decide)
-  · exact w 734 487 247 1690 (by decide)
-  · exact w 735 483 252 1692 (by decide)
-  · exact w 736 558 178 1695 (by decide)
-  · exact w 737 521 216 1697 (by decide)
-  · exact w 738 518 220 1701 (by decide)
-  · exact w 739 462 277 1704 (by decide)
-  · exact w 740 451 289 1708 (by decide)
-  · exact w 741 457 284 1711 (by decide)
-  · exact w 742 616 126 1713 (by decide)
-  · exact w 743 505 238 1716 (by decide)
-  · exact w 744 617 127 1719 (by decide)
-  · exact w 745 544 201 1723 (by decide)
-  · exact w 746 578 168 1726 (by decide)
-  · exact w 747 533 214 1728 (by decide)
-  · exact w 748 510 238 1731 (by decide)
-  · exact w 749 488 261 1734 (by decide)
-  · exact w 750 499 251 1737 (by decide)
-  · exact w 751 500 251 1739 (by decide)
-  · exact w 752 513 239 1742 (by decide)
+  · exact w 728 512 216 1671
+  · exact w 729 460 269 1673
+  · exact w 730 481 249 1676
+  · exact w 731 493 238 1681
+  · exact w 732 500 232 1685
+  · exact w 733 524 209 1688
+  · exact w 734 487 247 1690
+  · exact w 735 483 252 1692
+  · exact w 736 558 178 1695
+  · exact w 737 521 216 1697
+  · exact w 738 518 220 1701
+  · exact w 739 462 277 1704
+  · exact w 740 451 289 1708
+  · exact w 741 457 284 1711
+  · exact w 742 616 126 1713
+  · exact w 743 505 238 1716
+  · exact w 744 617 127 1719
+  · exact w 745 544 201 1723
+  · exact w 746 578 168 1726
+  · exact w 747 533 214 1728
+  · exact w 748 510 238 1731
+  · exact w 749 488 261 1734
+  · exact w 750 499 251 1737
+  · exact w 751 500 251 1739
+  · exact w 752 513 239 1742
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block30 (n : ℕ) (hl : 753 ≤ n) (hu : n ≤ 777) :
     claim n := by
   interval_cases n
-  · exact w 753 524 229 1746 (by decide)
-  · exact w 754 519 235 1749 (by decide)
-  · exact w 755 482 273 1751 (by decide)
-  · exact w 756 454 302 1755 (by decide)
-  · exact w 757 568 189 1758 (by decide)
-  · exact w 758 469 289 1762 (by decide)
-  · exact w 759 524 235 1765 (by decide)
-  · exact w 760 526 234 1768 (by decide)
-  · exact w 761 488 273 1773 (by decide)
-  · exact w 762 536 226 1777 (by decide)
-  · exact w 763 519 244 1780 (by decide)
-  · exact w 764 587 177 1783 (by decide)
-  · exact w 765 521 244 1786 (by decide)
-  · exact w 766 497 269 1790 (by decide)
-  · exact w 767 506 261 1792 (by decide)
-  · exact w 768 526 242 1794 (by decide)
-  · exact w 769 588 181 1797 (by decide)
-  · exact w 770 587 183 1801 (by decide)
-  · exact w 771 508 263 1806 (by decide)
-  · exact w 772 518 254 1809 (by decide)
-  · exact w 773 512 261 1812 (by decide)
-  · exact w 774 537 237 1817 (by decide)
-  · exact w 775 535 240 1819 (by decide)
-  · exact w 776 553 223 1821 (by decide)
-  · exact w 777 544 233 1825 (by decide)
+  · exact w 753 524 229 1746
+  · exact w 754 519 235 1749
+  · exact w 755 482 273 1751
+  · exact w 756 454 302 1755
+  · exact w 757 568 189 1758
+  · exact w 758 469 289 1762
+  · exact w 759 524 235 1765
+  · exact w 760 526 234 1768
+  · exact w 761 488 273 1773
+  · exact w 762 536 226 1777
+  · exact w 763 519 244 1780
+  · exact w 764 587 177 1783
+  · exact w 765 521 244 1786
+  · exact w 766 497 269 1790
+  · exact w 767 506 261 1792
+  · exact w 768 526 242 1794
+  · exact w 769 588 181 1797
+  · exact w 770 587 183 1801
+  · exact w 771 508 263 1806
+  · exact w 772 518 254 1809
+  · exact w 773 512 261 1812
+  · exact w 774 537 237 1817
+  · exact w 775 535 240 1819
+  · exact w 776 553 223 1821
+  · exact w 777 544 233 1825
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block31 (n : ℕ) (hl : 778 ≤ n) (hu : n ≤ 802) :
     claim n := by
   interval_cases n
-  · exact w 778 539 239 1828 (by decide)
-  · exact w 779 509 270 1831 (by decide)
-  · exact w 780 519 261 1835 (by decide)
-  · exact w 781 560 221 1838 (by decide)
-  · exact w 782 499 283 1840 (by decide)
-  · exact w 783 526 257 1843 (by decide)
-  · exact w 784 491 293 1846 (by decide)
-  · exact w 785 560 225 1851 (by decide)
-  · exact w 786 565 221 1857 (by decide)
-  · exact w 787 518 269 1861 (by decide)
-  · exact w 788 518 270 1865 (by decide)
-  · exact w 789 523 266 1868 (by decide)
-  · exact w 790 488 302 1871 (by decide)
-  · exact w 791 576 215 1874 (by decide)
-  · exact w 792 507 285 1877 (by decide)
-  · exact w 793 606 187 1880 (by decide)
-  · exact w 794 517 277 1882 (by decide)
-  · exact w 795 477 318 1887 (by decide)
-  · exact w 796 532 264 1891 (by decide)
-  · exact w 797 516 281 1895 (by decide)
-  · exact w 798 496 302 1898 (by decide)
-  · exact w 799 513 286 1901 (by decide)
-  · exact w 800 507 293 1906 (by decide)
-  · exact w 801 547 254 1910 (by decide)
-  · exact w 802 714 88 1912 (by decide)
+  · exact w 778 539 239 1828
+  · exact w 779 509 270 1831
+  · exact w 780 519 261 1835
+  · exact w 781 560 221 1838
+  · exact w 782 499 283 1840
+  · exact w 783 526 257 1843
+  · exact w 784 491 293 1846
+  · exact w 785 560 225 1851
+  · exact w 786 565 221 1857
+  · exact w 787 518 269 1861
+  · exact w 788 518 270 1865
+  · exact w 789 523 266 1868
+  · exact w 790 488 302 1871
+  · exact w 791 576 215 1874
+  · exact w 792 507 285 1877
+  · exact w 793 606 187 1880
+  · exact w 794 517 277 1882
+  · exact w 795 477 318 1887
+  · exact w 796 532 264 1891
+  · exact w 797 516 281 1895
+  · exact w 798 496 302 1898
+  · exact w 799 513 286 1901
+  · exact w 800 507 293 1906
+  · exact w 801 547 254 1910
+  · exact w 802 714 88 1912
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block32 (n : ℕ) (hl : 803 ≤ n) (hu : n ≤ 827) :
     claim n := by
   interval_cases n
-  · exact w 803 519 284 1916 (by decide)
-  · exact w 804 651 153 1919 (by decide)
-  · exact w 805 521 284 1923 (by decide)
-  · exact w 806 552 254 1926 (by decide)
-  · exact w 807 661 146 1929 (by decide)
-  · exact w 808 515 293 1932 (by decide)
-  · exact w 809 496 313 1937 (by decide)
-  · exact w 810 649 161 1940 (by decide)
-  · exact w 811 623 188 1943 (by decide)
-  · exact w 812 536 276 1947 (by decide)
-  · exact w 813 630 183 1950 (by decide)
-  · exact w 814 521 293 1953 (by decide)
-  · exact w 815 489 326 1957 (by decide)
-  · exact w 816 597 219 1961 (by decide)
-  · exact w 817 560 257 1964 (by decide)
-  · exact w 818 541 277 1966 (by decide)
-  · exact w 819 523 296 1969 (by decide)
-  · exact w 820 582 238 1973 (by decide)
-  · exact w 821 535 286 1977 (by decide)
-  · exact w 822 559 263 1980 (by decide)
-  · exact w 823 495 328 1983 (by decide)
-  · exact w 824 535 289 1987 (by decide)
-  · exact w 825 531 294 1991 (by decide)
-  · exact w 826 530 296 1994 (by decide)
-  · exact w 827 655 172 1999 (by decide)
+  · exact w 803 519 284 1916
+  · exact w 804 651 153 1919
+  · exact w 805 521 284 1923
+  · exact w 806 552 254 1926
+  · exact w 807 661 146 1929
+  · exact w 808 515 293 1932
+  · exact w 809 496 313 1937
+  · exact w 810 649 161 1940
+  · exact w 811 623 188 1943
+  · exact w 812 536 276 1947
+  · exact w 813 630 183 1950
+  · exact w 814 521 293 1953
+  · exact w 815 489 326 1957
+  · exact w 816 597 219 1961
+  · exact w 817 560 257 1964
+  · exact w 818 541 277 1966
+  · exact w 819 523 296 1969
+  · exact w 820 582 238 1973
+  · exact w 821 535 286 1977
+  · exact w 822 559 263 1980
+  · exact w 823 495 328 1983
+  · exact w 824 535 289 1987
+  · exact w 825 531 294 1991
+  · exact w 826 530 296 1994
+  · exact w 827 655 172 1999
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block33 (n : ℕ) (hl : 828 ≤ n) (hu : n ≤ 852) :
     claim n := by
   interval_cases n
-  · exact w 828 565 263 2003 (by decide)
-  · exact w 829 596 233 2008 (by decide)
-  · exact w 830 557 273 2011 (by decide)
-  · exact w 831 545 286 2014 (by decide)
-  · exact w 832 566 266 2018 (by decide)
-  · exact w 833 655 178 2020 (by decide)
-  · exact w 834 584 250 2024 (by decide)
-  · exact w 835 524 311 2027 (by decide)
-  · exact w 836 586 250 2031 (by decide)
-  · exact w 837 529 308 2033 (by decide)
-  · exact w 838 626 212 2036 (by decide)
-  · exact w 839 569 270 2040 (by decide)
-  · exact w 840 570 270 2045 (by decide)
-  · exact w 841 615 226 2049 (by decide)
-  · exact w 842 495 347 2053 (by decide)
-  · exact w 843 505 338 2057 (by decide)
-  · exact w 844 512 332 2061 (by decide)
-  · exact w 845 584 261 2065 (by decide)
-  · exact w 846 522 324 2070 (by decide)
-  · exact w 847 644 203 2073 (by decide)
-  · exact w 848 609 239 2076 (by decide)
-  · exact w 849 553 296 2079 (by decide)
-  · exact w 850 608 242 2083 (by decide)
-  · exact w 851 649 202 2088 (by decide)
-  · exact w 852 580 272 2092 (by decide)
+  · exact w 828 565 263 2003
+  · exact w 829 596 233 2008
+  · exact w 830 557 273 2011
+  · exact w 831 545 286 2014
+  · exact w 832 566 266 2018
+  · exact w 833 655 178 2020
+  · exact w 834 584 250 2024
+  · exact w 835 524 311 2027
+  · exact w 836 586 250 2031
+  · exact w 837 529 308 2033
+  · exact w 838 626 212 2036
+  · exact w 839 569 270 2040
+  · exact w 840 570 270 2045
+  · exact w 841 615 226 2049
+  · exact w 842 495 347 2053
+  · exact w 843 505 338 2057
+  · exact w 844 512 332 2061
+  · exact w 845 584 261 2065
+  · exact w 846 522 324 2070
+  · exact w 847 644 203 2073
+  · exact w 848 609 239 2076
+  · exact w 849 553 296 2079
+  · exact w 850 608 242 2083
+  · exact w 851 649 202 2088
+  · exact w 852 580 272 2092
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block34 (n : ℕ) (hl : 853 ≤ n) (hu : n ≤ 877) :
     claim n := by
   interval_cases n
-  · exact w 853 668 185 2096 (by decide)
-  · exact w 854 604 250 2100 (by decide)
-  · exact w 855 636 219 2104 (by decide)
-  · exact w 856 630 226 2108 (by decide)
-  · exact w 857 631 226 2111 (by decide)
-  · exact w 858 552 306 2113 (by decide)
-  · exact w 859 573 286 2118 (by decide)
-  · exact w 860 579 281 2123 (by decide)
-  · exact w 861 598 263 2126 (by decide)
-  · exact w 862 558 304 2129 (by decide)
-  · exact w 863 564 299 2134 (by decide)
-  · exact w 864 571 293 2137 (by decide)
-  · exact w 865 553 312 2141 (by decide)
-  · exact w 866 597 269 2145 (by decide)
-  · exact w 867 565 302 2147 (by decide)
-  · exact w 868 583 285 2151 (by decide)
-  · exact w 869 617 252 2155 (by decide)
-  · exact w 870 587 283 2159 (by decide)
-  · exact w 871 605 266 2162 (by decide)
-  · exact w 872 583 289 2166 (by decide)
-  · exact w 873 634 239 2170 (by decide)
-  · exact w 874 610 264 2174 (by decide)
-  · exact w 875 599 276 2178 (by decide)
-  · exact w 876 641 235 2182 (by decide)
-  · exact w 877 553 324 2185 (by decide)
+  · exact w 853 668 185 2096
+  · exact w 854 604 250 2100
+  · exact w 855 636 219 2104
+  · exact w 856 630 226 2108
+  · exact w 857 631 226 2111
+  · exact w 858 552 306 2113
+  · exact w 859 573 286 2118
+  · exact w 860 579 281 2123
+  · exact w 861 598 263 2126
+  · exact w 862 558 304 2129
+  · exact w 863 564 299 2134
+  · exact w 864 571 293 2137
+  · exact w 865 553 312 2141
+  · exact w 866 597 269 2145
+  · exact w 867 565 302 2147
+  · exact w 868 583 285 2151
+  · exact w 869 617 252 2155
+  · exact w 870 587 283 2159
+  · exact w 871 605 266 2162
+  · exact w 872 583 289 2166
+  · exact w 873 634 239 2170
+  · exact w 874 610 264 2174
+  · exact w 875 599 276 2178
+  · exact w 876 641 235 2182
+  · exact w 877 553 324 2185
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block35 (n : ℕ) (hl : 878 ≤ n) (hu : n ≤ 902) :
     claim n := by
   interval_cases n
-  · exact w 878 658 220 2189 (by decide)
-  · exact w 879 630 249 2193 (by decide)
-  · exact w 880 572 308 2196 (by decide)
-  · exact w 881 590 291 2200 (by decide)
-  · exact w 882 635 247 2204 (by decide)
-  · exact w 883 671 212 2208 (by decide)
-  · exact w 884 598 286 2211 (by decide)
-  · exact w 885 581 304 2215 (by decide)
-  · exact w 886 570 316 2217 (by decide)
-  · exact w 887 585 302 2220 (by decide)
-  · exact w 888 582 306 2224 (by decide)
-  · exact w 889 655 234 2226 (by decide)
-  · exact w 890 601 289 2230 (by decide)
-  · exact w 891 619 272 2233 (by decide)
-  · exact w 892 511 381 2236 (by decide)
-  · exact w 893 636 257 2240 (by decide)
-  · exact w 894 613 281 2242 (by decide)
-  · exact w 895 641 254 2244 (by decide)
-  · exact w 896 533 363 2247 (by decide)
-  · exact w 897 618 279 2252 (by decide)
-  · exact w 898 566 332 2255 (by decide)
-  · exact w 899 542 357 2257 (by decide)
-  · exact w 900 591 309 2262 (by decide)
-  · exact w 901 569 332 2265 (by decide)
-  · exact w 902 632 270 2268 (by decide)
+  · exact w 878 658 220 2189
+  · exact w 879 630 249 2193
+  · exact w 880 572 308 2196
+  · exact w 881 590 291 2200
+  · exact w 882 635 247 2204
+  · exact w 883 671 212 2208
+  · exact w 884 598 286 2211
+  · exact w 885 581 304 2215
+  · exact w 886 570 316 2217
+  · exact w 887 585 302 2220
+  · exact w 888 582 306 2224
+  · exact w 889 655 234 2226
+  · exact w 890 601 289 2230
+  · exact w 891 619 272 2233
+  · exact w 892 511 381 2236
+  · exact w 893 636 257 2240
+  · exact w 894 613 281 2242
+  · exact w 895 641 254 2244
+  · exact w 896 533 363 2247
+  · exact w 897 618 279 2252
+  · exact w 898 566 332 2255
+  · exact w 899 542 357 2257
+  · exact w 900 591 309 2262
+  · exact w 901 569 332 2265
+  · exact w 902 632 270 2268
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block36 (n : ℕ) (hl : 903 ≤ n) (hu : n ≤ 927) :
     claim n := by
   interval_cases n
-  · exact w 903 620 283 2272 (by decide)
-  · exact w 904 651 253 2276 (by decide)
-  · exact w 905 606 299 2279 (by decide)
-  · exact w 906 656 250 2283 (by decide)
-  · exact w 907 608 299 2287 (by decide)
-  · exact w 908 674 234 2290 (by decide)
-  · exact w 909 596 313 2293 (by decide)
-  · exact w 910 656 254 2297 (by decide)
-  · exact w 911 626 285 2300 (by decide)
-  · exact w 912 577 335 2304 (by decide)
-  · exact w 913 656 257 2308 (by decide)
-  · exact w 914 545 369 2311 (by decide)
-  · exact w 915 613 302 2313 (by decide)
-  · exact w 916 657 259 2318 (by decide)
-  · exact w 917 638 279 2320 (by decide)
-  · exact w 918 668 250 2324 (by decide)
-  · exact w 919 603 316 2329 (by decide)
-  · exact w 920 697 223 2332 (by decide)
-  · exact w 921 698 223 2335 (by decide)
-  · exact w 922 584 338 2339 (by decide)
-  · exact w 923 624 299 2342 (by decide)
-  · exact w 924 600 324 2346 (by decide)
-  · exact w 925 674 251 2350 (by decide)
-  · exact w 926 669 257 2353 (by decide)
-  · exact w 927 744 183 2358 (by decide)
+  · exact w 903 620 283 2272
+  · exact w 904 651 253 2276
+  · exact w 905 606 299 2279
+  · exact w 906 656 250 2283
+  · exact w 907 608 299 2287
+  · exact w 908 674 234 2290
+  · exact w 909 596 313 2293
+  · exact w 910 656 254 2297
+  · exact w 911 626 285 2300
+  · exact w 912 577 335 2304
+  · exact w 913 656 257 2308
+  · exact w 914 545 369 2311
+  · exact w 915 613 302 2313
+  · exact w 916 657 259 2318
+  · exact w 917 638 279 2320
+  · exact w 918 668 250 2324
+  · exact w 919 603 316 2329
+  · exact w 920 697 223 2332
+  · exact w 921 698 223 2335
+  · exact w 922 584 338 2339
+  · exact w 923 624 299 2342
+  · exact w 924 600 324 2346
+  · exact w 925 674 251 2350
+  · exact w 926 669 257 2353
+  · exact w 927 744 183 2358
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block37 (n : ℕ) (hl : 928 ≤ n) (hu : n ≤ 952) :
     claim n := by
   interval_cases n
-  · exact w 928 619 309 2360 (by decide)
-  · exact w 929 640 289 2363 (by decide)
-  · exact w 930 606 324 2367 (by decide)
-  · exact w 931 668 263 2372 (by decide)
-  · exact w 932 620 312 2376 (by decide)
-  · exact w 933 663 270 2381 (by decide)
-  · exact w 934 625 309 2385 (by decide)
-  · exact w 935 611 324 2389 (by decide)
-  · exact w 936 675 261 2392 (by decide)
-  · exact w 937 583 354 2395 (by decide)
-  · exact w 938 655 283 2400 (by decide)
-  · exact w 939 607 332 2402 (by decide)
-  · exact w 940 602 338 2406 (by decide)
-  · exact w 941 709 232 2412 (by decide)
-  · exact w 942 633 309 2416 (by decide)
-  · exact w 943 637 306 2419 (by decide)
-  · exact w 944 660 284 2422 (by decide)
-  · exact w 945 612 333 2425 (by decide)
-  · exact w 946 626 320 2428 (by decide)
-  · exact w 947 616 331 2432 (by decide)
-  · exact w 948 605 343 2436 (by decide)
-  · exact w 949 700 249 2441 (by decide)
-  · exact w 950 624 326 2444 (by decide)
-  · exact w 951 626 325 2448 (by decide)
-  · exact w 952 574 378 2450 (by decide)
+  · exact w 928 619 309 2360
+  · exact w 929 640 289 2363
+  · exact w 930 606 324 2367
+  · exact w 931 668 263 2372
+  · exact w 932 620 312 2376
+  · exact w 933 663 270 2381
+  · exact w 934 625 309 2385
+  · exact w 935 611 324 2389
+  · exact w 936 675 261 2392
+  · exact w 937 583 354 2395
+  · exact w 938 655 283 2400
+  · exact w 939 607 332 2402
+  · exact w 940 602 338 2406
+  · exact w 941 709 232 2412
+  · exact w 942 633 309 2416
+  · exact w 943 637 306 2419
+  · exact w 944 660 284 2422
+  · exact w 945 612 333 2425
+  · exact w 946 626 320 2428
+  · exact w 947 616 331 2432
+  · exact w 948 605 343 2436
+  · exact w 949 700 249 2441
+  · exact w 950 624 326 2444
+  · exact w 951 626 325 2448
+  · exact w 952 574 378 2450
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block38 (n : ℕ) (hl : 953 ≤ n) (hu : n ≤ 977) :
     claim n := by
   interval_cases n
-  · exact w 953 637 316 2454 (by decide)
-  · exact w 954 703 251 2458 (by decide)
-  · exact w 955 574 381 2462 (by decide)
-  · exact w 956 635 321 2466 (by decide)
-  · exact w 957 668 289 2470 (by decide)
-  · exact w 958 707 251 2474 (by decide)
-  · exact w 959 699 260 2477 (by decide)
-  · exact w 960 722 238 2481 (by decide)
-  · exact w 961 667 294 2485 (by decide)
-  · exact w 962 602 360 2489 (by decide)
-  · exact w 963 654 309 2494 (by decide)
-  · exact w 964 705 259 2497 (by decide)
-  · exact w 965 619 346 2501 (by decide)
-  · exact w 966 635 331 2504 (by decide)
-  · exact w 967 643 324 2508 (by decide)
-  · exact w 968 662 306 2511 (by decide)
-  · exact w 969 734 235 2516 (by decide)
-  · exact w 970 689 281 2520 (by decide)
-  · exact w 971 686 285 2523 (by decide)
-  · exact w 972 661 311 2526 (by decide)
-  · exact w 973 653 320 2529 (by decide)
-  · exact w 974 723 251 2533 (by decide)
-  · exact w 975 615 360 2537 (by decide)
-  · exact w 976 663 313 2541 (by decide)
-  · exact w 977 711 266 2547 (by decide)
+  · exact w 953 637 316 2454
+  · exact w 954 703 251 2458
+  · exact w 955 574 381 2462
+  · exact w 956 635 321 2466
+  · exact w 957 668 289 2470
+  · exact w 958 707 251 2474
+  · exact w 959 699 260 2477
+  · exact w 960 722 238 2481
+  · exact w 961 667 294 2485
+  · exact w 962 602 360 2489
+  · exact w 963 654 309 2494
+  · exact w 964 705 259 2497
+  · exact w 965 619 346 2501
+  · exact w 966 635 331 2504
+  · exact w 967 643 324 2508
+  · exact w 968 662 306 2511
+  · exact w 969 734 235 2516
+  · exact w 970 689 281 2520
+  · exact w 971 686 285 2523
+  · exact w 972 661 311 2526
+  · exact w 973 653 320 2529
+  · exact w 974 723 251 2533
+  · exact w 975 615 360 2537
+  · exact w 976 663 313 2541
+  · exact w 977 711 266 2547
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem block39 (n : ℕ) (hl : 978 ≤ n) (hu : n ≤ 1000) :
     claim n := by
   interval_cases n
-  · exact w 978 679 299 2550 (by decide)
-  · exact w 979 732 247 2553 (by decide)
-  · exact w 980 603 377 2558 (by decide)
-  · exact w 981 613 368 2564 (by decide)
-  · exact w 982 628 354 2567 (by decide)
-  · exact w 983 715 268 2571 (by decide)
-  · exact w 984 714 270 2576 (by decide)
-  · exact w 985 654 331 2580 (by decide)
-  · exact w 986 739 247 2584 (by decide)
-  · exact w 987 644 343 2588 (by decide)
-  · exact w 988 680 308 2594 (by decide)
-  · exact w 989 620 369 2596 (by decide)
-  · exact w 990 704 286 2600 (by decide)
-  · exact w 991 648 343 2603 (by decide)
-  · exact w 992 654 338 2608 (by decide)
-  · exact w 993 630 363 2612 (by decide)
-  · exact w 994 678 316 2615 (by decide)
-  · exact w 995 651 344 2618 (by decide)
-  · exact w 996 744 252 2622 (by decide)
-  · exact w 997 643 354 2626 (by decide)
-  · exact w 998 663 335 2633 (by decide)
-  · exact w 999 633 366 2637 (by decide)
-  · exact w 1000 675 325 2642 (by decide)
+  · exact w 978 679 299 2550
+  · exact w 979 732 247 2553
+  · exact w 980 603 377 2558
+  · exact w 981 613 368 2564
+  · exact w 982 628 354 2567
+  · exact w 983 715 268 2571
+  · exact w 984 714 270 2576
+  · exact w 985 654 331 2580
+  · exact w 986 739 247 2584
+  · exact w 987 644 343 2588
+  · exact w 988 680 308 2594
+  · exact w 989 620 369 2596
+  · exact w 990 704 286 2600
+  · exact w 991 648 343 2603
+  · exact w 992 654 338 2608
+  · exact w 993 630 363 2612
+  · exact w 994 678 316 2615
+  · exact w 995 651 344 2618
+  · exact w 996 744 252 2622
+  · exact w 997 643 354 2626
+  · exact w 998 663 335 2633
+  · exact w 999 633 366 2637
+  · exact w 1000 675 325 2642
 
 private theorem g0 (n b : ℕ) (hl : 0 ≤ b) (hu : b ≤ 9)
     (hn₁ : 25 * b + 3 ≤ n) (hn₂ : n ≤ 25 * b + 27)
