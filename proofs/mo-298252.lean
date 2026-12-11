@@ -1,44 +1,46 @@
 import OMAStatements.S_mo_298252
 import Mathlib
 
+open OMA.S_mo_298252
+
 theorem Y298252_abs (f : ℤ × ℤ → ℝ) (k : ℕ) : ∀ x,
-    |OMA.S_mo_298252.walk f k x| ≤ OMA.S_mo_298252.walk (fun y => |f y|) k x := by
+    |walk f k x| ≤ walk (fun y => |f y|) k x := by
   induction k with
-  | zero => intro x; simp [OMA.S_mo_298252.walk]
+  | zero => intro x; simp [walk]
   | succ k ih =>
     rintro ⟨a, b⟩
-    simp only [OMA.S_mo_298252.walk]
+    simp only [walk]
     rw [abs_div, abs_of_pos (by norm_num : (0:ℝ) < 4)]
     gcongr
-    calc _ ≤ |OMA.S_mo_298252.walk f k (a + 1, b) + OMA.S_mo_298252.walk f k (a - 1, b) +
-          OMA.S_mo_298252.walk f k (a, b + 1)| + |OMA.S_mo_298252.walk f k (a, b - 1)| :=
+    calc _ ≤ |walk f k (a + 1, b) + walk f k (a - 1, b) +
+          walk f k (a, b + 1)| + |walk f k (a, b - 1)| :=
           abs_add_le _ _
-      _ ≤ |OMA.S_mo_298252.walk f k (a + 1, b) + OMA.S_mo_298252.walk f k (a - 1, b)| +
-          |OMA.S_mo_298252.walk f k (a, b + 1)| + |OMA.S_mo_298252.walk f k (a, b - 1)| := by
+      _ ≤ |walk f k (a + 1, b) + walk f k (a - 1, b)| +
+          |walk f k (a, b + 1)| + |walk f k (a, b - 1)| := by
           gcongr; exact abs_add_le _ _
-      _ ≤ |OMA.S_mo_298252.walk f k (a + 1, b)| + |OMA.S_mo_298252.walk f k (a - 1, b)| +
-          |OMA.S_mo_298252.walk f k (a, b + 1)| + |OMA.S_mo_298252.walk f k (a, b - 1)| := by
+      _ ≤ |walk f k (a + 1, b)| + |walk f k (a - 1, b)| +
+          |walk f k (a, b + 1)| + |walk f k (a, b - 1)| := by
           gcongr; exact abs_add_le _ _
       _ ≤ _ := by gcongr <;> exact ih _
 
 theorem Y298252_bdd (f : ℤ × ℤ → ℝ) (C : ℝ) (hC : ∀ y, |f y| ≤ C) (k : ℕ) : ∀ x,
-    OMA.S_mo_298252.walk (fun y => |f y|) k x ≤ C := by
+    walk (fun y => |f y|) k x ≤ C := by
   induction k with
-  | zero => intro x; simp [OMA.S_mo_298252.walk, hC]
+  | zero => intro x; simp [walk, hC]
   | succ k ih =>
     rintro ⟨a, b⟩
-    simp only [OMA.S_mo_298252.walk]
+    simp only [walk]
     have := ih (a + 1, b); have := ih (a - 1, b); have := ih (a, b + 1); have := ih (a, b - 1)
     rw [div_le_iff₀ (by norm_num)]
     linarith
 
 theorem Y298252_part1 (f : ℤ × ℤ → ℝ) (x : ℤ × ℤ) (R : NNReal) (z : ℂ) (hz : ‖z‖ < (R : ℝ))
-    (hs : Summable (fun k : ℕ => OMA.S_mo_298252.walk (fun y => |f y|) k x / k.factorial * (R : ℝ)^k)) :
-    AnalyticAt ℂ (OMA.S_mo_298252.mean f x) z := by
-  set c : ℕ → ℂ := fun k => ((OMA.S_mo_298252.walk f k x / k.factorial : ℝ) : ℂ) with hc
+    (hs : Summable (fun k : ℕ => walk (fun y => |f y|) k x / k.factorial * (R : ℝ)^k)) :
+    AnalyticAt ℂ (mean f x) z := by
+  set c : ℕ → ℂ := fun k => ((walk f k x / k.factorial : ℝ) : ℂ) with hc
   set p := FormalMultilinearSeries.ofScalars ℂ c with hp
   have hnorm : ∀ k, ‖p k‖ * (R : ℝ) ^ k ≤
-      OMA.S_mo_298252.walk (fun y => |f y|) k x / k.factorial * (R : ℝ)^k := by
+      walk (fun y => |f y|) k x / k.factorial * (R : ℝ)^k := by
     intro k
     rw [hp, FormalMultilinearSeries.ofScalars_norm]
     gcongr
@@ -56,9 +58,9 @@ theorem Y298252_part1 (f : ℤ × ℤ → ℝ) (x : ℤ × ℤ) (R : NNReal) (z 
     exact_mod_cast hz
   have hpos : 0 < p.radius := lt_of_lt_of_le (by exact_mod_cast (lt_of_le_of_lt (norm_nonneg z) hz)) hrad
   have hball := p.hasFPowerSeriesOnBall hpos
-  have heq : OMA.S_mo_298252.mean f x = fun w => Complex.exp (-w) * p.sum w := by
+  have heq : mean f x = fun w => Complex.exp (-w) * p.sum w := by
     funext w
-    simp only [OMA.S_mo_298252.mean]
+    simp only [mean]
     congr 1
     have := FormalMultilinearSeries.ofScalars_sum_eq (E := ℂ) c w
     rw [FormalMultilinearSeries.ofScalarsSum] at this
@@ -76,7 +78,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_298252.main := by
   set R : NNReal := ⟨‖z‖ + 1, by positivity⟩ with hR
   apply Y298252_part1 f x R z (by show ‖z‖ < ‖z‖ + 1; linarith)
   refine Summable.of_nonneg_of_le (fun k => by
-      have : 0 ≤ OMA.S_mo_298252.walk (fun y => |f y|) k x :=
+      have : 0 ≤ walk (fun y => |f y|) k x :=
         le_trans (abs_nonneg _) (Y298252_abs f k x)
       positivity)
     (fun k => ?_) ((Real.summable_pow_div_factorial (R : ℝ)).mul_left C)
