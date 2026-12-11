@@ -5,11 +5,10 @@ open PowerSeries OMA.S_oeis_a368773 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a368773.main := by
   have hs : HasSubst (-10 * X ^ 2 + 9 * X ^ 4 : ℚ⟦X⟧) := HasSubst.of_constantCoeff_zero' (by simp)
   have hR : radical ^ 2 = 1 - 10 * X ^ 2 + 9 * X ^ 4 := by
-    rw [radical, ← subst_pow hs, sq (PowerSeries.binomialSeries ℚ _), ← PowerSeries.binomialSeries_add,
-      show (1 / 2 + 1 / 2 : ℚ) = (1 : ℕ) by norm_num, PowerSeries.binomialSeries_nat, pow_one,
-      ← coe_substAlgHom hs, map_add, map_one, coe_substAlgHom hs, subst_X hs]
-    ring
-  have hU : (1 - 3 * X : ℚ⟦X⟧) * (1 - 3 * X)⁻¹ = 1 := PowerSeries.mul_inv_cancel _ (by simp)
+    rw [radical, ← coe_substAlgHom hs, ← map_pow, sq (binomialSeries ℚ _ : ℚ⟦X⟧), ← binomialSeries_add,
+      show (1 / 2 + 1 / 2 : ℚ) = (1 : ℕ) by norm_num, binomialSeries_nat]
+    simp [substAlgHom_X] <;> ring
+  have hU : (1 - 3 * X : ℚ⟦X⟧) * (1 - 3 * X)⁻¹ = 1 := by simp
   have hd := congrArg (derivative ℚ) hR
   have E : derivative ℚ B * (2 - 20 * X ^ 2 + 18 * X ^ 4) -
       B * (6 - 2 * X - 6 * X ^ 2 + 18 * X ^ 3) = 0 := by
