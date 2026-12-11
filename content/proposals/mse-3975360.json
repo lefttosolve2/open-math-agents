@@ -1,0 +1,13 @@
+{
+  "id": "mse-3975360",
+  "title": "Compatible symmetric matrix extensions for the maximum-index kernel",
+  "statement": "Let $G_n$ have entries $g_{ii}=0$ and $g_{ij}=\\max(i,j)$ for $1\\leq i,j\\leq n$ with $i\\neq j$. Do there exist infinite matrices $A,B,H$ with $A$ and $B$ symmetric and $H_{ij}=H_{jj}+1$ for $i\\neq j$, such that their leading two-by-two blocks satisfy $A_2=I_2$ and $B_2=H_2=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$, and for all $n\\geq1$ there are $a_n,b_n$ with $G_n A_n=a_n I_n+(a_n+2)H_n$ and $G_n B_n=b_n I_n+(b_n-2)H_n$? Here each subscript denotes the leading square block of that size.",
+  "why_open": "The original post gives examples at sizes two through four and conjectures a compatible infinite extension. The comments suggest considering the sum of the two symmetric matrices.",
+  "references": [
+    "https://math.stackexchange.com/questions/3975360/linear-relation-between-three-infinite-matrices-the-first-two-are-symmetric-and"
+  ],
+  "fields": ["Linear Algebra"],
+  "authors": ["Ewan Delanoy"],
+  "proposer": "JJYYY-JJY",
+  "year": 2021
+}
