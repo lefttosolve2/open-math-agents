@@ -1,5 +1,8 @@
 import OMAReductions.R_Erdos19_erdos_19_R1_H1_R1_H1_R1_H1_R1
-
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 Step H4 of reduction Erdos19.erdos_19.R1.H1.R1.H1.R1.H1.R1: a complete linear space on 10 points
@@ -8,11 +11,8 @@ has a proper colouring of its intersecting lines with 10 colours.
 
 Proof by exhaustive Braun-tree certificates verified by the Lean kernel (`decide +kernel`), reusing
 the catalog/colouring machinery (`E19Catalog`, `E19Mask`, `E19Cert`, `E19B`) from the merged proof
-proofs/Erdos19.erdos_19.variants.lt_ten.lean (credit @zarnab222-dev, PR #1617) and accepted steps
 of Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.
 -/
-
--- Credit: @zarnab222-dev (catalog/colouring machinery, from PR #1617)
 
 
 open Finset
@@ -22,77 +22,6 @@ namespace E19Catalog
 /-- A state admits its large supports and all pairs compatible with them. -/
 def eligible {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) : Prop :=
   A ∈ F ∨ (A.card = 2 ∧ ∀ U ∈ F, (A ∩ U).card ≤ 1)
-
-/-- Following one transition per large support reaches a relabeling of the entire family. -/
-theorem reaches_large_family {n : ℕ} {ι : Type*} (states : ι → Finset (Finset (Fin n)))
-    (initial : ∃ i, states i = ∅)
-    (step : ∀ (i : ι) (B : Finset (Fin n)), 3 ≤ B.card → (∀ U ∈ states i, (B ∩ U).card ≤ 1) →
-      ∃ (j : ι) (e : Fin n ≃ Fin n),
-        states j = (insert B (states i)).image (Finset.map e.toEmbedding))
-    (J : Finset (Finset (Fin n)))
-    (large : ∀ B ∈ J, 3 ≤ B.card)
-    (linear : ∀ A ∈ J, ∀ B ∈ J, A ≠ B → (A ∩ B).card ≤ 1) :
-    ∃ (i : ι) (e : Fin n ≃ Fin n), states i = J.image (Finset.map e.toEmbedding) := by
-  classical
-  induction J using Finset.induction_on with
-  | empty =>
-    obtain ⟨i, hi⟩ := initial
-    exact ⟨i, Equiv.refl _, by simpa using hi⟩
-  | @insert B J hBJ ih =>
-    have sub : J ⊆ insert B J := Finset.subset_insert _ _
-    obtain ⟨i,e,hi⟩ := ih (fun U hU => large U (sub hU))
-      (fun U hU V hV => linear U (sub hU) V (sub hV))
-    have sizeB : 3 ≤ (B.map e.toEmbedding).card := by
-      simpa using large B (Finset.mem_insert_self ..)
-    have fits : ∀ U ∈ states i, (B.map e.toEmbedding ∩ U).card ≤ 1 := by
-      intro U hU
-      rw [hi] at hU
-      obtain ⟨V,hV,rfl⟩ := Finset.mem_image.mp hU
-      rw [← Finset.map_inter, Finset.card_map]
-      exact linear B (Finset.mem_insert_self ..) V (sub hV) (fun h => hBJ (h ▸ hV))
-    obtain ⟨j,g,hj⟩ := step i (B.map e.toEmbedding) sizeB fits
-    refine ⟨j, e.trans g, ?_⟩
-    rw [hj, hi, ← Finset.image_insert, Finset.image_image]
-    simp only [Function.comp_def, Finset.map_map]
-    rfl
-
-/-- Certified coverage and proper colorings of the catalog states imply a proper coloring
-of all intersecting supports in every linear family of supports of size at least two. -/
-theorem color_of_catalog {n : ℕ} {ι : Type*} (states : ι → Finset (Finset (Fin n)))
-    (initial : ∃ i, states i = ∅)
-    (step : ∀ (i : ι) (B : Finset (Fin n)), 3 ≤ B.card → (∀ U ∈ states i, (B ∩ U).card ≤ 1) →
-      ∃ (j : ι) (e : Fin n ≃ Fin n),
-        states j = (insert B (states i)).image (Finset.map e.toEmbedding))
-    (colored : ∀ i, ∃ c : Finset (Fin n) → Fin n, ∀ A B,
-      eligible (states i) A → eligible (states i) B → A ≠ B →
-      (A ∩ B).Nonempty → c A ≠ c B)
-    (H : Finset (Finset (Fin n))) (size : ∀ A ∈ H, 2 ≤ A.card)
-    (linear : ∀ A ∈ H, ∀ B ∈ H, A ≠ B → (A ∩ B).card ≤ 1) :
-    ∃ c : H → Fin n, ∀ A B : H, A ≠ B → (A.val ∩ B.val).Nonempty → c A ≠ c B := by
-  classical
-  let J := H.filter (fun A => 3 ≤ A.card)
-  obtain ⟨i,e,hi⟩ := reaches_large_family states initial step J
-    (fun B hB => (Finset.mem_filter.mp hB).2)
-    (fun A hA B hB => linear A (Finset.mem_filter.mp hA).1 B (Finset.mem_filter.mp hB).1)
-  obtain ⟨c,proper⟩ := colored i
-  have included (A : H) : eligible (states i) (A.val.map e.toEmbedding) := by
-    rw [hi]
-    by_cases h : 3 ≤ A.val.card
-    · exact Or.inl (Finset.mem_image_of_mem _ (Finset.mem_filter.mpr ⟨A.property,h⟩))
-    · refine Or.inr ⟨?_,?_⟩
-      · rw [Finset.card_map]
-        have := size _ A.property
-        omega
-      · intro U hU
-        obtain ⟨B,hB,rfl⟩ := Finset.mem_image.mp hU
-        obtain ⟨hBH,hbig⟩ := Finset.mem_filter.mp hB
-        rw [← Finset.map_inter, Finset.card_map]
-        exact linear _ A.property B hBH (fun he => h (he ▸ hbig))
-  refine ⟨fun A => c (A.val.map e.toEmbedding), ?_⟩
-  intro A B hne hmeet
-  exact proper _ _ (included A) (included B)
-    (fun h => hne (Subtype.ext (Finset.map_injective _ h)))
-    (by rw [← Finset.map_inter]; exact hmeet.map)
 
 end E19Catalog
 
@@ -202,30 +131,6 @@ theorem pair_mask_iff {n : ℕ} (A : Finset (Fin n)) :
     have eq : A = {i,j} := encode_injective (e.trans (encode_pair i j lo.ne).symm)
     rw [eq,card_pair lo.ne]
 
-theorem power_of_two_iff {n : ℕ} (A : Finset (Fin n)) :
-    (encode A).isPowerOfTwo ↔ A.card = 1 := by
-  constructor
-  · rintro ⟨k,hk⟩
-    rw [← count_encode,hk,count,Nat.bitIndices_two_pow]
-    rfl
-  · intro h
-    obtain ⟨i,rfl⟩ := card_eq_one.mp h
-    exact ⟨i.val,by simp [encode]⟩
-
-theorem two_le_iff {n : ℕ} (A : Finset (Fin n)) :
-    2 ≤ A.card ↔ (encode A &&& (encode A - 1)) ≠ 0 := by
-  by_cases hz : encode A = 0
-  · have he := (encode_eq_zero A).mp hz
-    simp [he,encode]
-  · rw [ne_eq,Nat.and_sub_one_eq_zero_iff_isPowerOfTwo hz,power_of_two_iff]
-    have ha : A.card ≠ 0 := fun h => hz ((encode_eq_zero A).mpr (card_eq_zero.mp h))
-    omega
-
-theorem two_le_inter_iff {n : ℕ} (A B : Finset (Fin n)) :
-    2 ≤ (A ∩ B).card ↔
-      ((encode A &&& encode B) &&& ((encode A &&& encode B) - 1)) ≠ 0 := by
-  rw [two_le_iff,encode_inter]
-
 def permute (n : ℕ) (pos : ℕ → ℕ) (mask : ℕ) : ℕ :=
   (decode n mask).fold (· ||| ·) 0 (fun i => 2 ^ pos i.val)
 
@@ -236,19 +141,6 @@ theorem encode_map {n : ℕ} (A : Finset (Fin n)) (e : Fin n ≃ Fin n)
   apply fold_congr
   intro i hi
   simp [hp]
-
-theorem equiv_of_range_image {n : ℕ} (pos : ℕ → ℕ)
-    (h : (range n).image pos = range n) :
-    ∃ e : Fin n ≃ Fin n, ∀ i : Fin n, pos i.val = (e i).val := by
-  have bound (i : Fin n) : pos i.val < n := mem_range.mp
-    (h ▸ mem_image_of_mem pos (mem_range.mpr i.isLt) : pos i.val ∈ range n)
-  let f (i : Fin n) : Fin n := ⟨pos i.val,bound i⟩
-  have surj : Function.Surjective f := by
-    intro j
-    have hj : j.val ∈ (range n).image pos := h.symm ▸ mem_range.mpr j.isLt
-    obtain ⟨i,hi,eq⟩ := mem_image.mp hj
-    exact ⟨⟨i,mem_range.mp hi⟩,Fin.ext eq⟩
-  exact ⟨Equiv.ofBijective f ⟨Finite.injective_iff_surjective.mpr surj,surj⟩,fun _ => rfl⟩
 
 end E19Mask
 
@@ -345,11 +237,6 @@ theorem clear_zero_test (m : ℕ) : (clear m == 0) = decide (count m ≤ 1) := b
   rw [beq_iff_eq,decide_eq_true_eq,← count_zero_iff,count_clear]
   omega
 
-theorem clear_twice_test (m : ℕ) : (clear (clear m) != 0) = decide (3 ≤ count m) := by
-  apply Bool.eq_iff_iff.mpr
-  rw [bne_iff_ne,decide_eq_true_eq,ne_eq,← count_zero_iff,count_clear,count_clear]
-  omega
-
 end E19Mask
 
 namespace E19Cert
@@ -367,26 +254,8 @@ def bounded (n : ℕ) (row : Row) : Bool := row.blocks.all (· < 2^n)
 
 def pos (w i : ℕ) : ℕ := (w >>> (4*i)) % 16
 
-def permOK (n w : ℕ) : Bool :=
-  (List.range n).all fun i => pos w i < n &&
-    (List.range n).all (fun j => i == j || pos w i != pos w j)
-
 def fits (blocks : List Nat) (b : Nat) : Bool :=
   blocks.all (fun u => E19Mask.count (b &&& u) ≤ 1)
-
-def candidates (n : ℕ) (row : Row) : List Nat :=
-  (List.range (2^n)).filter (fun b => 3 ≤ E19Mask.count b && fits row.blocks b)
-
-def entryOK (n : ℕ) (rows : Array Row) (row : Row) (t : Nat × Nat × Nat) : Bool :=
-  let (b,j,w) := t
-  match rows[j]? with
-  | none => false
-  | some dst =>
-    let mapped := (b :: row.blocks).map (E19Mask.permute n (pos w))
-    permOK n w && mapped.all dst.blocks.contains && dst.blocks.all mapped.contains
-
-def transitionsOK (n : ℕ) (rows : Array Row) (row : Row) : Bool :=
-  row.extensions.map Prod.fst == candidates n row && row.extensions.all (entryOK n rows row)
 
 end E19Cert
 
@@ -457,104 +326,12 @@ end E19Cert
 open Finset
 namespace E19Cert
 
-private theorem witness_equiv {n w : ℕ} (ok : permOK n w = true) :
-    ∃ e : Fin n ≃ Fin n, ∀ i : Fin n, pos w i.val = (e i).val := by
-  simp only [permOK,List.all_eq_true,List.mem_range,Bool.and_eq_true,decide_eq_true_eq,
-    Bool.or_eq_true,beq_iff_eq,bne_iff_ne] at ok
-  let f (i : Fin n) : Fin n := ⟨pos w i.val,(ok _ i.isLt).1⟩
-  have inj : Function.Injective f := by
-    intro i j he
-    have eq : pos w i.val = pos w j.val := congrArg Fin.val he
-    exact Fin.ext (((ok _ i.isLt).2 _ j.isLt).resolve_right (fun h => h eq))
-  exact ⟨Equiv.ofBijective f ((Finite.injective_iff_bijective).mp inj), fun _ => rfl⟩
-
-private theorem row_step {n : ℕ} (rows : Array Row) (i : Fin rows.size)
-    (hb : bounded n rows[i] = true) (ok : transitionsOK n rows rows[i] = true)
-    (B : Finset (Fin n)) (large : 3 ≤ B.card)
-    (linear : ∀ U ∈ state n rows[i], (B ∩ U).card ≤ 1) :
-    ∃ (j : Fin rows.size) (e : Fin n ≃ Fin n),
-      state n rows[j] = (insert B (state n rows[i])).image (Finset.map e.toEmbedding) := by
-  classical
-  let row := rows[i]
-  have boundedB (u) (hu : u ∈ row.blocks) : u < 2^n := by
-    exact of_decide_eq_true (List.all_eq_true.mp hb u hu)
-  have fitsB : fits row.blocks (E19Mask.encode B) = true := by
-    apply List.all_eq_true.mpr
-    intro u hu
-    have member : E19Mask.decode n u ∈ state n row :=
-      mem_image_of_mem _ (List.mem_toFinset.mpr hu)
-    have cards := linear _ member
-    rw [← E19Mask.count_encode, E19Mask.encode_inter, E19Mask.encode_decode (boundedB u hu)] at cards
-    exact decide_eq_true cards
-  have cand : E19Mask.encode B ∈ candidates n row := by
-    apply List.mem_filter.mpr
-    exact ⟨List.mem_range.mpr (E19Mask.encode_lt B),
-      Bool.and_eq_true_iff.mpr ⟨decide_eq_true (by simpa only [E19Mask.count_encode] using large),fitsB⟩⟩
-  obtain ⟨entries,valid⟩ := Bool.and_eq_true_iff.mp ok
-  change (row.extensions.map Prod.fst == candidates n row) = true at entries
-  rw [← beq_iff_eq.mp entries] at cand
-  obtain ⟨⟨b,j,w⟩,he,eq⟩ := List.mem_map.mp cand
-  change b = E19Mask.encode B at eq
-  subst b
-  have check := List.all_eq_true.mp valid _ he
-  change entryOK n rows row (E19Mask.encode B,j,w) = true at check
-  dsimp only [entryOK] at check
-  split at check
-  · contradiction
-  · rename_i dst hd
-    obtain ⟨hj,hdst⟩ := Array.getElem?_eq_some_iff.mp hd
-    let idx : Fin rows.size := ⟨j,hj⟩
-    have di : rows[idx] = dst := hdst
-    obtain ⟨a,backward⟩ := Bool.and_eq_true_iff.mp check
-    obtain ⟨pw,forward⟩ := Bool.and_eq_true_iff.mp a
-    obtain ⟨e,hpos⟩ := witness_equiv pw
-    refine ⟨idx,e,?_⟩
-    rw [di]
-    have decoder (u : ℕ) (hu : u ∈ E19Mask.encode B :: row.blocks) :
-        E19Mask.decode n (E19Mask.permute n (pos w) u) = (E19Mask.decode n u).map e.toEmbedding := by
-      have hlt : u < 2^n := (List.mem_cons.mp hu).elim
-        (fun h => h ▸ E19Mask.encode_lt B) (boundedB u)
-      have eq := E19Mask.encode_map (E19Mask.decode n u) e (pos w) hpos
-      rw [E19Mask.encode_decode hlt] at eq
-      rw [← eq,E19Mask.decode_encode]
-    have seteq : insert B (state n row) =
-        (E19Mask.encode B :: row.blocks).toFinset.image (E19Mask.decode n) := by
-      simp [state,E19Mask.decode_encode]
-    change state n dst = (insert B (state n row)).image (Finset.map e.toEmbedding)
-    rw [seteq]
-    ext A
-    constructor
-    · rintro hA
-      obtain ⟨m,hm,rfl⟩ := mem_image.mp hA
-      have hm' := List.contains_iff_mem.mp (List.all_eq_true.mp backward m (List.mem_toFinset.mp hm))
-      obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hm'
-      exact mem_image.mpr ⟨_,mem_image_of_mem _ (List.mem_toFinset.mpr hu),(decoder u hu).symm⟩
-    · intro hA
-      obtain ⟨U,hU,rfl⟩ := mem_image.mp hA
-      obtain ⟨u,hu,rfl⟩ := mem_image.mp hU
-      have hu' := List.mem_toFinset.mp hu
-      have member := List.contains_iff_mem.mp
-        (List.all_eq_true.mp forward _ (List.mem_map_of_mem hu'))
-      exact mem_image.mpr ⟨_,List.mem_toFinset.mpr member,decoder u hu'⟩
-
 end E19Cert
 
 namespace E19Cert
 
 def quickFits (blocks : List ℕ) (b : ℕ) : Bool :=
   blocks.all (fun u => E19Mask.clear (b &&& u) == 0)
-
-def quickCandidates (n : ℕ) (row : Row) : List ℕ :=
-  (List.range (1 <<< n)).filter (fun b =>
-    E19Mask.clear (E19Mask.clear b) != 0 && quickFits row.blocks b)
-
-def quickEntry (n : ℕ) (blocks : Array (List ℕ)) (row : Row) (t : ℕ × ℕ × ℕ) : Bool :=
-  let (b,j,w) := t
-  match blocks[j]? with
-  | none => false
-  | some dst =>
-    let mapped := (b :: row.blocks).map (E19Mask.permuteFast n (pos w))
-    permOK n w && mapped.all dst.contains && dst.all mapped.contains
 
 def quickColor (n : ℕ) (row : Row) : Bool :=
   let assigned (a : ℕ) := row.groups.any fun g => g.contains a
@@ -565,36 +342,11 @@ def quickColor (n : ℕ) (row : Row) : Bool :=
       let pair := (1 <<< i) ||| (1 <<< j)
       !(quickFits row.blocks pair) || assigned pair)
 
-def quick (n : ℕ) (blocks : Array (List ℕ)) (row : Row) : Bool :=
-  let bound := row.blocks.all (· < (1 <<< n))
-  let transitions := row.extensions.map Prod.fst == quickCandidates n row &&
-    row.extensions.all (quickEntry n blocks row)
-  (bound && transitions) && quickColor n row
-
 private theorem quickFits_eq (blocks : List ℕ) (b : ℕ) : quickFits blocks b = fits blocks b := by
   simp only [quickFits,fits,E19Mask.clear_zero_test]
 
-private theorem quickCandidates_eq (n : ℕ) (row : Row) : quickCandidates n row = candidates n row := by
-  simp only [quickCandidates,candidates,Nat.shiftLeft_eq,one_mul,E19Mask.clear_twice_test,quickFits_eq]
-
-private theorem quickEntry_eq (n : ℕ) (rows : Array Row) (row : Row) (t : ℕ × ℕ × ℕ) :
-    quickEntry n (rows.map Row.blocks) row t = entryOK n rows row t := by
-  rcases t with ⟨b,j,w⟩
-  have perm : E19Mask.permuteFast n (pos w) = E19Mask.permute n (pos w) :=
-    funext (E19Mask.permuteFast_eq n (pos w))
-  simp only [quickEntry,entryOK,Array.getElem?_map]
-  cases h : rows[j]? <;> simp only [Option.map_none,Option.map_some,perm]
-
 private theorem quickColor_eq (n : ℕ) (row : Row) : quickColor n row = colorOK n row := by
   simp only [quickColor,colorOK,quickFits_eq,Nat.shiftLeft_eq,one_mul]
-
-theorem quick_eq (n : ℕ) (rows : Array Row) (blocks : Array (List ℕ)) (row : Row)
-    (h : blocks = rows.map Row.blocks) :
-    quick n blocks row = ((bounded n row && transitionsOK n rows row) && colorOK n row) := by
-  subst blocks
-  have agree : quickEntry n (rows.map Row.blocks) row = entryOK n rows row :=
-    funext (quickEntry_eq n rows row)
-  simp only [quick,bounded,transitionsOK,quickCandidates_eq,agree,quickColor_eq,Nat.shiftLeft_eq,one_mul]
 
 end E19Cert
 
@@ -706,7 +458,6 @@ theorem color_of_reached {n : ℕ} {ι : Type*} (states : ι → Finset (Finset 
     (by rw [← Finset.map_inter]; exact hmeet.map)
 
 end E19Catalog
-
 
 namespace E19Mask
 
@@ -952,7 +703,6 @@ theorem fits_of_linear {n : ℕ} {blocks : List ℕ} (bound : ∀ u ∈ blocks, 
   rw [← E19Mask.count_encode, E19Mask.encode_inter, E19Mask.encode_decode (bound u hu)] at cards
   exact decide_eq_true cards
 
-
 theorem state_card {n : ℕ} {row : Row} (nd : row.blocks.Nodup)
     (bound : ∀ u ∈ row.blocks, u < 2^n) : (state n row).card = row.blocks.length := by
   rw [state, Finset.card_image_of_injOn, List.toFinset_card_of_nodup nd]
@@ -1150,7 +900,6 @@ private abbrev e10k6Z := E19B.Tree.leaf
 
 private abbrev e10k6U := E19B.unpack 10 5
 
-set_option maxRecDepth 100000 in
 private def e10k6TL : E19B.Tree :=
  (e10k6N (e10k6N (e10k6N (e10k6N e10k6Z
  (e10k6U 0x1c1599c551589004d10c84261cd50842f10b439aa1085d21867354210b943ec0cc0a816064) e10k6Z)
@@ -1169,7 +918,6 @@ private def e10k6TL : E19B.Tree :=
  (e10k6U 0x32ba2a09a1a89bb29a11310804c3a29900da09987542310b40d30eca6421580da1d14c806c84b43aa11885906487653210aa070ce8a6403622619d508c42c43423b2990854838746532109887f80981502a144) (e10k6N e10k6Z
  (e10k6U 0x2b0b2ab02b0a1199087e08510c2484a0e026007) e10k6Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k6TR : E19B.Tree :=
  (e10k6N (e10k6N (e10k6N (e10k6N e10k6Z
  (e10k6U 0xc8aea082820cc904c4ea6642130ca80643781e61d90c842d034c3a31900da05984763021b406f0ca80643741d61d90c842c832c3a31900d905584763021b2070eca80643721e15d90c842c4342ba31900d885854763021b1070e8ca6043410e1d914c806812c3b2a19085016876543210880ff809815032204) e10k6Z)
@@ -1188,15 +936,11 @@ private def e10k6TR : E19B.Tree :=
  (e10k6U 0xad0e2a4ce48808e82ac6642130eca6421682661d588c42d02cc2bb10985a03487653210b21290eac46216415215d884c2c81c23b299085889847562310b10b08aec4261620e1d19484c2821c3b2291885025876543210a033f80981502c184) (e10k6N e10k6Z
  (e10k6U 0x2332b22b22aa18091087e1062144309212826007) e10k6Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k6T : E19B.Tree :=
   e10k6N e10k6TL (e10k6U 0x56782567815678356784432101342009876532102c1f30eca6420483a61d94c804906cc3b299080e0c987653021241730eca6240382a61d94c408704cc3b2819092079876513201c0d30eca2604381661d9440c8701a43b29908150f487653210221c90eca6402443521d94c840686243b29810910b4876531201a1490eca6204342521d940c84883a43b289900d064876513021a0a90eca2064340e11d94c840a47c23b29908108e847653201211b08eca6420323211d94c084845c23b298900c8a847653102191308eca0642421e11d944c80643423b289810c8584765103219070e8ca6420513e1d194c84082743a329900904d87465321018990e8ca6042412e1d194c48062543a3298810c49874650321208f0e8ca2640311a1d1944c08622c3a3288190c43876453210285f0ec8a642040ba1d914c804816c3b2299080c2c87645302120570ec8a624030aa1d914c408614c3b2281909027876451320184d0ec8a260430961d91440c8611c3b2a1908141f876543210203d0eca8640240761d950c84060e43b2a1810901b87654312018350eca8620430661d9500c8480bc3b2a09900c16876541302182b0eca82064304e1d950c840407c3b2a1908040e876543201081b0eca86042102e1d9500c84203fe08e1) e10k6TR
 
-set_option maxRecDepth 100000 in
 private def e10k6start : List (ℕ × ℕ × ℕ) := [(63,0,215026792020),(95,0,215168349780),(111,0,215176214100),(119,0,215176644180),(123,0,215176667220),(125,0,215176668420),(126,0,215176668480),(159,0,217181615700),(175,0,217189480020),(183,0,217189910100),(187,0,217189933140),(189,0,217189934340),(190,0,217189934400),(207,0,217299580500),(215,0,217300010580),(219,0,217300033620),(221,0,217300034820),(222,0,217300034880),(231,0,217305908820),(235,0,217305931860),(237,0,217305933060),(238,0,217305933120),(243,0,217306239060),(245,0,217306240260),(246,0,217306240320),(249,0,217306255620),(250,0,217306255680),(252,0,217306256400),(287,0,245367338580),(303,0,245375202900),(311,0,245375632980),(315,0,245375656020),(317,0,245375657220),(318,0,245375657280),(335,0,245485303380),(343,0,245485733460),(347,0,245485756500),(349,0,245485757700),(350,0,245485757760),(359,0,245491631700),(363,0,245491654740),(365,0,245491655940),(366,0,245491656000),(371,0,245491961940),(373,0,245491963140),(374,0,245491963200),(377,0,245491978500),(378,0,245491978560),(380,0,245491979280),(399,0,246995252820),(407,0,246995682900),(411,0,246995705940),(413,0,246995707140),(414,0,246995707200),(423,0,247001581140),(427,0,247001604180),(429,0,247001605380),(430,0,247001605440),(435,0,247001911380),(437,0,247001912580),(438,0,247001912640),(441,0,247001927940),(442,0,247001928000),(444,0,247001928720),(455,0,247080224340),(459,0,247080247380),(461,0,247080248580),(462,0,247080248640),(467,0,247080554580),(469,0,247080555780),(470,0,247080555840),(473,0,247080571140),(474,0,247080571200),(476,0,247080571920),(483,0,247084486740),(485,0,247084487940),(486,0,247084488000),(489,0,247084503300),(490,0,247084503360),(492,0,247084504080),(497,0,247084687620),(498,0,247084687680),(500,0,247084688400),(504,0,247084696080),(543,0,631914395220),(559,0,631922259540),(567,0,631922689620),(571,0,631922712660),(573,0,631922713860),(574,0,631922713920),(591,0,632032360020),(599,0,632032790100),(603,0,632032813140),(605,0,632032814340),(606,0,632032814400),(615,0,632038688340),(619,0,632038711380),(621,0,632038712580),(622,0,632038712640),(627,0,632039018580),(629,0,632039019780),(630,0,632039019840),(633,0,632039035140),(634,0,632039035200),(636,0,632039035920),(655,0,633542309460),(663,0,633542739540),(667,0,633542762580),(669,0,633542763780),(670,0,633542763840),(679,0,633548637780),(683,0,633548660820),(685,0,633548662020),(686,0,633548662080),(691,0,633548968020),(693,0,633548969220),(694,0,633548969280),(697,0,633548984580),(698,0,633548984640),(700,0,633548985360),(711,0,633627280980),(715,0,633627304020),(717,0,633627305220),(718,0,633627305280),(723,0,633627611220),(725,0,633627612420),(726,0,633627612480),(729,0,633627627780),(730,0,633627627840),(732,0,633627628560),(739,0,633631543380),(741,0,633631544580),(742,0,633631544640),(745,0,633631559940),(746,0,633631560000),(748,0,633631560720),(753,0,633631744260),(754,0,633631744320),(756,0,633631745040),(760,0,633631752720),(783,0,653674968660),(791,0,653675398740),(795,0,653675421780),(797,0,653675422980),(798,0,653675423040),(807,0,653681296980),(811,0,653681320020),(813,0,653681321220),(814,0,653681321280),(819,0,653681627220),(821,0,653681628420),(822,0,653681628480),(825,0,653681643780),(826,0,653681643840),(828,0,653681644560),(839,0,653759940180),(843,0,653759963220),(845,0,653759964420),(846,0,653759964480),(851,0,653760270420),(853,0,653760271620),(854,0,653760271680),(857,0,653760286980),(858,0,653760287040),(860,0,653760287760),(867,0,653764202580),(869,0,653764203780),(870,0,653764203840),(873,0,653764219140),(874,0,653764219200),(876,0,653764219920),(881,0,653764403460),(882,0,653764403520),(884,0,653764404240),(888,0,653764411920),(903,0,654766573140),(907,0,654766596180),(909,0,654766597380),(910,0,654766597440),(915,0,654766903380),(917,0,654766904580),(918,0,654766904640),(921,0,654766919940),(922,0,654766920000),(924,0,654766920720),(931,0,654770835540),(933,0,654770836740),(934,0,654770836800),(937,0,654770852100),(938,0,654770852160),(940,0,654770852880),(945,0,654771036420),(946,0,654771036480),(948,0,654771037200),(952,0,654771044880),(963,0,654818021460),(965,0,654818022660),(966,0,654818022720),(969,0,654818038020),(970,0,654818038080),(972,0,654818038800),(977,0,654818222340),(978,0,654818222400),(980,0,654818223120),(984,0,654818230800),(993,0,654820188420),(994,0,654820188480),(996,0,654820189200),(1000,0,654820196880),(1008,0,654820258320)]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem chk_e10k6T : e10k6T.all (E19B.rowQ 10 3 6 6 e10k6T) = true := by
   have he10k6TL : e10k6TL.all (E19B.rowQ 10 3 6 6 e10k6T) = true := by decide +kernel
   have he10k6TR : e10k6TR.all (E19B.rowQ 10 3 6 6 e10k6T) = true := by decide +kernel
@@ -1205,11 +949,8 @@ private theorem chk_e10k6T : e10k6T.all (E19B.rowQ 10 3 6 6 e10k6T) = true := by
     exact E19B.Tree.all_node_of he10k6TL (by decide +kernel) he10k6TR
   exact he10k6T
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem chk_e10k6start : E19B.startQ 10 6 e10k6T e10k6start = true := by
   decide +kernel
-
 
 private abbrev e10k5N := E19B.Tree.node
 
@@ -1217,7 +958,6 @@ private abbrev e10k5Z := E19B.Tree.leaf
 
 private abbrev e10k5U := E19B.unpack 10 9
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLLLL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x14589940584d1090c0c944261d9040ca2301ac33a1900c4d098576423108990df0418891222a0941c04a068) e10k5Z)
@@ -1230,7 +970,6 @@ private def e10k5TLLLLL : E19B.Tree :=
  (e10k5U 0x151885d9591d149498cd0c80442615d0c8414708c4bb21188292068976423105140ab0ec84620a141961d908c413a82c3ab2190827c517865423104f04bf02304a098190160e6) (e10k5N e10k5Z
  (e10k5U 0xa2c0a04a6a2888466421290c6a4030a245e1194c84214257c1092124308a1e046047) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLLLR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x652530615544021332109865324108fc0b30ea842612080d61d90c4823e81fc10c22849118288941484c069) e10k5Z)
@@ -1242,11 +981,9 @@ private def e10k5TLLLLR : E19B.Tree :=
  (e10k5U 0x615377531602137246454302109856431025b42330ca68240b682a5cd0409957503cc32992082e6069856234015cc0b30ca86420ae80de1590c4096c88bc329a0902d90a8734102655d20ef0ca64820b9419e1588d0057282bc32a19082b9038734102655c10f0cea84620b721a195c90c056e42c2bb219082b4838765432104e00ff0130290981a052226) (e10k5N e10k5Z
  (e10k5U 0x261526503524454031231098563241087c0d30ce846031580de194d08061e84ac3b219084550385764321088907f04308a118288941904a0a8) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLLL : E19B.Tree :=
   e10k5N e10k5TLLLLL (e10k5U 0xeb04cc8ae64c6a8ce86a62448220130e4ca6202388a61c994c044710cc3b1298808e1298762530111c2330eca46202382a61d948c044704a4393298808d2248726530111a4290ec4a6202344921d894c044688a43b2918808d0a48765230111a1308e4ca6202328a11c994c044650c23b1298808c928476253011192308eca46202322a11d948c044644f883c00e243) e10k5TLLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLLRL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x40135231132605432109746532108f483d8284661061484c0d02a028) e10k5Z)
@@ -1258,7 +995,6 @@ private def e10k5TLLLRL : E19B.Tree :=
  (e10k5U 0x5d5910854d50551d41880cc84259d040c955503cb3a90a18286069875324105440b2f0a46280a880e19d040c955483c33a90a18285066875324105420acf0a46280a840e15d8c85014a41c3ab11a08294458765432104d00ff01182906815032166) (e10k5N e10k5Z
  (e10k5U 0x645135621451400324321087654321086c31f0228460a2250641480e028) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLLRR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x24a0a8aaa6668428042130ca802472080dda15040ca4081fc10c2284890c290921504a049) e10k5Z)
@@ -1270,15 +1006,12 @@ private def e10k5TLLLRR : E19B.Tree :=
  (e10k5U 0x5260776013606334455143221087654102367c232eca86240c982a6194d08058304bcb2a09903260689653240160c0ad0ea82640be41961d908c415c82c33aa18902f88a85764321057113f02304a08619058126) (e10k5N e10k5Z
  (e10k5U 0x1c5558d4c0c95910c4808422558410ca3703cc32a190844e069875432018d40b12ae680431a80d619d0c0861e81c2bb1a100c3c858765432108600ff0430861242a092188540e8) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLLR : E19B.Tree :=
   e10k5N e10k5TLLLRL (e10k5U 0x8237654761432576432653504201109856421301b42530ca48620368326194410c86b03cc3290a180ba069875314021a40b30ae260843480de159084c06c893c32921880d90c7865104321aa0ef0ca428602e419a1d4c50086882b42b898210d1038756421301b1250eca48620362321d94410c86a43c3b290a180b8868675314021a10b0cae260843420e1d584c1086221c3b298a010c4258765432101580ff00a8150322a4) e10k5TLLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLL : E19B.Tree :=
   e10k5N e10k5TLLLL (e10k5U 0x2a343a43ab43a32b028a1a82091991084c3b120980520a9876241030a41330ec428601481a61d88500c2902ac3b120980510a5876241030a212b0ec428601441961d88500c2882c2bb120980508a8576241030a1130aec428601421a15d88500c2842c3ab120980504a8756241030a0930eac428601411a1d588500c2822c3b2920980502a8765241030a0530eca428601409a1d948500c2812fc00e026283) e10k5TLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLRLL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x1c04d1899118c955004c8426194410ca3d03cc32a1908472069856432018e40b30ec860431d80d619cd00862881c2bb21810c50838765432108680ff04308a11828894190520e8) e10k5Z)
@@ -1290,7 +1023,6 @@ private def e10k5TLLRLL : E19B.Tree :=
  (e10k5U 0xec08a8ace4eac028a8666244212eca486209e8326194d04094f04cb4298a1029e068765243104f218f0ca68204a7425da14c50814e83433a98a102948687653410252893f01302a05412826106) (e10k5N e10k5Z
  (e10k5U 0x1ab312ab22a0a18209910833c2a19084310985764321086913f04308a124260621500e048) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLRLR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0xaecc6a024868246a042130ae842611f80da1d490c423e82fc1062244c10c2a09218854049) e10k5Z)
@@ -1302,11 +1034,9 @@ private def e10k5TLLRLR : E19B.Tree :=
  (e10k5U 0xea80cce2c8ac8a4a84666024210eca84260c3849e1950480d8708c3b29218830a0c76851402360c12cf0a20864c18195e18410c966833ac30a011acc898756243105e899f02304a0861504a106) (e10k5N e10k5Z
  (e10k5U 0x392b1a9082a21a809084bb2a1908466038765432108c207f0238489142488c1904a048) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLRL : E19B.Tree :=
   e10k5N e10k5TLLRLL (e10k5U 0x4c2bb2030a9b0289a2191a11084c3b28a018a60a98765143014c1330eca82062981a61d9504c05302943b28a018a50a28765143014a1250eca820629418a1d9504c05282c13b28a018a48a8276514301491304eca82062921a09d9504c05242fc02e066183) e10k5TLLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLRRL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x1aa30992a228229099087c08c124460a8248621500e009) e10k5Z)
@@ -1318,7 +1048,6 @@ private def e10k5TLLRRL : E19B.Tree :=
  (e10k5U 0x345626575413654360430122108675103245640f0cea42860a481a61d8c90415702bb4c190a02ae0356782314053a06cb0e64280a720de1588d0414e22c3b29920829c258765432104d80ff0228460a415032126) (e10k5N e10k5Z
  (e10k5U 0x14c9848149599050cd40842195d0084e2b08c2b382109c56098765214308a40df020a491182a0941c046068) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLRRR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x31a18a012812189087c1052224e1062488c1904a009) e10k5Z)
@@ -1330,19 +1059,15 @@ private def e10k5TLLRRR : E19B.Tree :=
  (e10k5U 0x159d04d5d4d0118c88d9490044261d50c841a508cb42a18903160a98754321061c12d30a82640c581a25d508c418702b43aa09902d10668754231057a0b0cea86240b422a19d50c8415e44c3b2a19082c0497865423105808bf02304a0a416046166) (e10k5N e10k5Z
  (e10k5U 0x53627156056234403521109675342108a4132eca648211a81659d4c85023501b43aa11884490567854213089207f0230491182a0941884c0a8) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLRR : E19B.Tree :=
   e10k5N e10k5TLLRRL (e10k5U 0x322b9ab8b30822a8a0219991084c1baa1080ea419873542101d442d06ea84203a505a1cd508407490c31baa1080e8c18673542101d143cc0cc0a8160c4) e10k5TLLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLLR : E19B.Tree :=
   e10k5N e10k5TLLRL (e10k5U 0x2b3c3029baba13190229221990884c393298806e219876253100dc2330eca46201b82521c994c403690a43b1298806d114876523100da1308e4ca6201b28611d894c403648c23b2918806c898742653100d8c30e8c4a6201b1461d1948c403624f881d00e183) e10k5TLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLL : E19B.Tree :=
   e10k5N e10k5TLLL (e10k5U 0x6248a24a684a826862a4a864201f003e002) e10k5TLLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRLLL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0xc9898581588d110144c8426194850c239033c2b1a090455098765342108a913f04308a1242508a16046068) e10k5Z)
@@ -1355,7 +1080,6 @@ private def e10k5TLRLLL : E19B.Tree :=
  (e10k5U 0x436756754315432650420312109865243104e41930ac48206a58266194850c14b033c32921882710c78562410352a12f0ca42860a541a1d9490c41384643ab12081a94898765214305290df00a82507012826126) (e10k5N e10k5Z
  (e10k5U 0x29a131a8b21a2a820991084c329a100c320986754321085913f02304a0a4260621500e048) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRLLR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0xe8c8a2a04666a08424212cea628411f81a1d94d040a3e84fc10c228489142908a16046049) e10k5Z)
@@ -1367,11 +1091,9 @@ private def e10k5TLRLLR : E19B.Tree :=
  (e10k5U 0x201d5858815841050d0c884260d9508056b20cc31a29082d6229865432105d406f06ca8402b5505e18d148416a913c32a19082e9038765432105c107cc1c8250620b01a0e6) (e10k5N e10k5Z
  (e10k5U 0xea4c8a2aaa686648024210eac842071784659d4d040a2f04c3ab10a1845a067856214308920df0230491182508a1a046088) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRLL : E19B.Tree :=
   e10k5N e10k5TLRLLL (e10k5U 0x1519c01518d80c61590c8c9c55084261d50840c5311cc39b2108096229872653101144330e8a42062984e61d8d08404b094c3b1298808a119876542101440b30eca84202380da1d50840c5291ac39b21080952248726531011242d0e8a42062944d61d8d08404a89243b12988089113876542101420a70eca84202340e19d50840c5251c2b9b2108094a2847265310111430ce8a42062924e15d8d08404a49423b12988088918376542101410b06eca84202320e1cd9508403e21c3b1a9208078298762543100c8470eca648201e0661d9490c403209f903a01c3a3) e10k5TLRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRLRL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x10a011a11aa282099084c393218846e216873542108f243e841483112360861902a048) e10k5Z)
@@ -1383,7 +1105,6 @@ private def e10k5TLRLRL : E19B.Tree :=
  (e10k5U 0x1144dd94d094d4949011808c4425d950c4094708cc2ba1900aae0595874302155c06b0ce86402a84155a1d0c0855081c2bb21810a9c838756432015388bf02304a0a41481c0e6) (e10k5N e10k5Z
  (e10k5U 0xc6a4ac2ccc86284604a212eac826051184619d490c062104c3b290a1843e0678563412087213f0228491182508a1c046088) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRLRR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x29312882a19a809087c10e206489142488c1904a009) e10k5Z)
@@ -1395,15 +1116,12 @@ private def e10k5TLRLRR : E19B.Tree :=
  (e10k5U 0x61350605665325244312109673542106344530ca48602ca84661d50c8419d01b43aa1908331038746352015f8a3e42685088c0d01a0a6) (e10k5N e10k5Z
  (e10k5U 0x64cac44a02a88a8026462130ca846031a816259d08c422101ac33a189045d038675423018e10bf0430861242a0921884c088) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRLR : E19B.Tree :=
   e10k5N e10k5TLRLRL (e10k5U 0x3a42b343a2ab09233a1899181084c3a299080e6229873642101ac4330eca462038825a1d14c84072912c39b21080d5214876523101c2130ce8a64203928a15cd908406a50c23b291880e08987642531019063e80d80d00e144) e10k5TLRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRL : E19B.Tree :=
   e10k5N e10k5TLRLL (e10k5U 0x238b2933aa1a920b2289a194190338084c3b2188106a119874132050cc1b30ec684201883261d04c0943305cc3b1a0900620a9876341020ac1330ec846021781661d9080c42f01ac3b21881069116874132050ca1ab0ec6842018431a1d04c0943285ac3b1a0900610a5876341020aa12b0ec846021741561d9080c42e81c2bb21881068918674132050c91b0aec684201823219d04c0943245c2bb1a0900608a8576341020a9130aec846021721615d9080c42e41c3ab21881068518764132050c89b0eac68420181321d904c0943225c3ab1a0900604a8756341020a8930eac84602171161d59080c42e21c3b2a1180858258765420310b0470eca86420140361d950c4802805fc01c02c483) e10k5TLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRRLL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x804dcd44c514998150c8425d950c8423b04cbab21188476059576421308ec07f0222491182a0941c04c068) e10k5Z)
@@ -1415,7 +1133,6 @@ private def e10k5TLRRLL : E19B.Tree :=
  (e10k5U 0x1815095881158094cc50c84261cd508415510b439aa1082a921875364210548c3e4168230540981a066) (e10k5N e10k5Z
  (e10k5U 0x329922a3b0aa20019099084bb2a190842e1887654321085a31f0124460a8248621500e048) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRRLR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x108c9041095540d04c84255d8850c241037c10c218489142908a1a046029) e10k5Z)
@@ -1427,11 +1144,9 @@ private def e10k5TLRRLR : E19B.Tree :=
  (e10k5U 0x141d8991d1950558d4d04c880421d95084c197093b4209902b2a0d87652431064c18ed2a86204c88265a1504c098502b3caa08193120367853401259a12b0ec84062b240e15d904c096042c3ab121882e44c8765432105401bf0228450a21c04c166) (e10k5N e10k5Z
  (e10k5U 0x12b2b23020a9199a0a81084c3a90a1846a0658761430288213f04308910a2a09416046048) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRRL : E19B.Tree :=
   e10k5N e10k5TLRRLL (e10k5U 0x2653775164648123453215327601409875431201842530ea862043084661d4d08405f064c33a11880ba069867423011740ad0ea8624030449a1d50c4086088b43a9a1080bd0c5867423101720cb0ce846022e41619d50c4806049433aa18810c091867534210179190ace846202e21a159d08c045c42c3ab211880b4468756423011688bf00b01a016224) e10k5TLRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRRRL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x209a291a2a98289219087c10c228460a2250641480e009) e10k5Z)
@@ -1443,7 +1158,6 @@ private def e10k5TLRRRL : E19B.Tree :=
  (e10k5U 0x1c9915901c515958914ccc048425d59084c161094bab20901abe11976524310584192eca28046af8265d58410c95d0343ab210982c11287564120357a230eca48620b04321d945008d5e84c3ab082192b9068567104325690df01302508a1a046166) (e10k5N e10k5Z
  (e10k5U 0xc464caa420aca88066422130ca648211681a61d50c4822101bc329a100c51096875431208aa07f04308a114288981904a088) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRRRR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x289a108a1ab3102a19087c108a12491182a0941c04c009) e10k5Z)
@@ -1455,23 +1169,18 @@ private def e10k5TLRRRR : E19B.Tree :=
  (e10k5U 0x19c4d54098c958851100c842618950c41a110cc3292180b321198654231069c14f0c4a8620d0485e19490c059888bc32a118834d0a8376254105c123e21443c0860b01a0e6) (e10k5N e10k5Z
  (e10k5U 0x118a001a1a8292189084ba2b190846e417845632108c283d8214661063104a0c82c048) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRRR : E19B.Tree :=
   e10k5N e10k5TLRRRL (e10k5U 0x6174245617075644518753620332109853210462342730ea862404584a61d50c4088108cc298920311a0d98753421022c1930ea68024408266148410d88903cc3aa118810e069875423011e40b30ea480623c80de14c841188c89b43aa18901151268754310220222f0a62480c46435a1d4d08408a86343a9a009101097852104362220ed0ea8462043419a1d508c047882b43a920188f103875321046231270cea862404524a19d50c4088048c3a9892031188d867534210229190cea68024402261d48410d88843c33aa118810c868675423011e10b0cea480623c20e1d48410d88423c3ab21908104468756432101d88b0eac682403b10e1d950c4806609c3b29a1080cc0d8765432101680ff00b01a0544a4) e10k5TLRRRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLRR : E19B.Tree :=
   e10k5N e10k5TLRRL (e10k5U 0x4ac33842bb3b00a982289221991084c393298807e229872653010fc4330ec4a6201f84a61d894c043f08cc3b2918807e0a9876523010fc1290e4ca6201f48921c994c043e90a43b1298807d124876253010fa2290eca46201f42921d948c043e84c2393298807ca28472653010f94308ec4a6201f24a11d894c043e48c23b2918807c8a8476523010f9130e84ca6201f18a1d0994c043e30c3a31298807c528746253010f8a30e8ca46201f12a1d1948c043e24f881e00e303) e10k5TLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TLR : E19B.Tree :=
   e10k5N e10k5TLRL (e10k5U 0xb06ecc690a4aec884ca664308e4202130ec864201384e61d89504023094c3b12a008461198763421009c1730eca48201182a61d9490042304cc3b1920804e0798765421008c0d30eca84021181661d950c401f01ac3b2190804d1338762541008a2470ec4a8021144561d8d084026859c3b292080450a38765240108a12b0ec648201341ce1d95084022831c3b2a1008450528765431007a070aec864201324e0dd895040224941bb12a00844918576342100991706eca48201122a0dd9490042244c2bb1920804c878376542100890d06eca84021121609d950c401e41c3ab2190804c53873625410088a50e6c4a802111461d58d08402625c39b292080444a873652401088930eac648201311e1cd9508402223439b2a10084445872654310078870ec4a86200d08e1d9490c401409c3b2a11880280b8765432100500ff0078582) e10k5TLRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TL : E19B.Tree :=
   e10k5N e10k5TLL (e10k5U 0x58746346756258425463413521837210009876210430542730ec842600984a61d90840c1308cc3b0902182a0b98762413004c1530ec482060982661d84090c1503cc3b10a180260698762140304c0b30ec420860880d61d88410c1489ac3b210980251258764210304a22b0ec240860a42d61d8904c012852c3b12081825095876102430520eb0ec428600941961d88500c1282ac3b1082182103857621043051270aec842600924a15d90840c1248c2bb090218288b857624130049150aec482060922615d84090c1443c2bb10a18024868576214030490b0aec420860820e1d588410c1429c3ab2109802452875642103048a30eac240860a12e1d58904c0122543ab12081824498756102430508f0eac428600911a1d588500c1222c3ab1082182043876521043050670eca84260090ca1d950840c1218c3b2890218282b876524130048550eca48206090a61d944090c1413c3b290a18024268765214030484b0eca420860808e1d950c8400e09c3b29a10801c0b8765324100380ff00386a2) e10k5TLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLLLL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x62001663064254543132109876214308ec0df043082906290981a054028) e10k5Z)
@@ -1484,7 +1193,6 @@ private def e10k5TRLLLL : E19B.Tree :=
  (e10k5U 0x5613864545754625613203214097684310251c12f2d082604a3815da61040c94701ac33a018927d055687401324fa070ace860249f225961d040c93e41c32ba188127c496857413024f88bf02304a0a41881c126) (e10k5N e10k5Z
  (e10k5U 0x18082b132b009a229190844bb291884260949762531084a2328ec4a6210a24611d948c421444fc1092144308a1e046087) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLLLR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x18155854c91108cc408425e14d040a4104fc109218489142c08a1a046029) e10k5Z)
@@ -1496,11 +1204,9 @@ private def e10k5TRLLLR : E19B.Tree :=
  (e10k5U 0xac8240a48eeac84662ca68402130ca86204bb8466194d048169054c329a100abe099765413205cc0d30ca64802b3815e1950c4097688bc329a0902d10a78653420157a130eca82640b9419e194c90056682c3b2a09902dc868675423105690bf0130290981a046186) (e10k5N e10k5Z
  (e10k5U 0x156562465053343042121098654132087c0d12ea824611780da1d50c8062884b43aa18904450386754320187913f04308a124288981504a0a8) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLLL : E19B.Tree :=
   e10k5N e10k5TRLLLL (e10k5U 0x23ab09b3ac32883a3998a429201b11084c21908328a21398764321013c2530ec86402278461d080c5944d07cc2a099300960e98541320612c1b30ec8642024832610c481944705cc3b219080860a98764320110c133068204ca2381e619d08c4043034c33a11808860598764321010406f086420ca2844d61d90c8404e892c3b2190089d119742031651321ef0a8264c025439e1504c8184a86ac3b219080910c78431206511a16b0ec864202142961d90c8044284bc1a0813288d0758674231010a0cb0ce846022141561d90c8404081c3a1908328a093857643210139250aec8640227245e5080c5944c47c3aa099300948e8754132061291b0aec86420242321d0c481944645c2bb219080848a857643201109130e68204ca2321e159d08c40424342b3a118088485857643210101070e68204ca1f11e1d5908c403a2343ab21180874458756423100e0870e86240ca1f0ae1d950c8403a1543b2a1900874298765432100e0470eca864201a04e1d0c085943607c3b2a19080600e8765432010c01b0eca864201502e1d5908c402a03fc02c068703) e10k5TRLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLLRL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x6446260224aa8086421d8498a11061484c0d02a008) e10k5Z)
@@ -1512,7 +1218,6 @@ private def e10k5TRLLRL : E19B.Tree :=
  (e10k5U 0x12645564453542452063032110876524310514192eac68204ab825e594c508157032c3b10a182a10685672410354113f02304a094128260a6) (e10k5N e10k5Z
  (e10k5U 0xa8c8caa848a26002466421f042886114288641480e008) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLLRR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x10b2199aa19009087c08e206489142488c1904a009) e10k5Z)
@@ -1524,15 +1229,12 @@ private def e10k5TRLLRR : E19B.Tree :=
  (e10k5U 0x2bb20ab1303a2b218a9a1811084c32a190833e1197653412062c152d0a68402c3825e59504c819b034bc2a1188322056875314205ca0ccf0a84620b341619d4d08056044c33aa11882f4858765431205d8a3f0230490981a046146) (e10k5N e10k5Z
  (e10k5U 0x824cc822684caa68640210eac862051a82659d504c8239034abb208194560358674320189213f0224489182a0941c04a088) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLLR : E19B.Tree :=
   e10k5N e10k5TRLLRL (e10k5U 0x18496158d090d8555c508cc1d1808426150840d87109cc3b219080de129876432011842330ec6840236826619cc90046d02cc3b219080d2037854210361c226b0ec864203744961d90c8046088ac3b1a1008d9095867324011b20ab0ec864203440e1d50840d87049c2bb219080dc92857643201181230aec6840236226159cc90046c42c2bb219080d0838756324011988b0eac846203110e1d94d08046614c3b2a19080c42387654321016027f00b01a01c2e4) e10k5TRLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLL : E19B.Tree :=
   e10k5N e10k5TRLLL (e10k5U 0x23ab11b22bb29219241b33a38a9908804c3aa1188056149875421300ac2530ea842061584661d490c402b064c3a920980560a9875241030ac12d0ea8462015451a1d5084c02a89343aa1081855116875243100aa18d0ea4826015429a1d49040c2a84c33aa1188054948675421300a9250cea842061524619d490c402a46433a920980548a8675241030a9130eca84620151521d95084c02a2943b2a1081854518765243100a8990eca482601512a1d949040c2a24fc01c00e303) e10k5TRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLRLL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x1890d885109545500cc84261d50c8063b04cc32a1018c56035876342018d213f042889114288981c04a068) e10k5Z)
@@ -1544,7 +1246,6 @@ private def e10k5TRLRLL : E19B.Tree :=
  (e10k5U 0x546174275626553240340312109865431024fc232f0a84602a78166195080c55101bc32a188127d1167854230153a0af0ca84062a840e19d508c054a42c2bb21810a988387564302152887f01302a0641481c126) (e10k5N e10k5Z
  (e10k5U 0x653615564542620433121058764320186213f043089118288681500e028) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLRLR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0xc64a42c04a8806a624212eca864032081659d50c0864101fc10c222491182a0941484c049) e10k5Z)
@@ -1556,11 +1257,9 @@ private def e10k5TRLRLR : E19B.Tree :=
  (e10k5U 0xa28ceae4e2082c86ca686044210eca84260c784a1d904c8158d06c3b2921883160c96753401261c12f2ca82604c18161e54c85018901b43aa09812b905678542130592070cea68024af22615d9084c17841bc2b209812bc458765432105381bf02304a0941884c186) (e10k5N e10k5Z
  (e10k5U 0x25370216337654435102108756104328cc0f2eca864211681a59d4d08062d02cb2ba1810c5a038756104328c20ef0ca8642112419da14d08062482bb2c21810c49038765432108580ff0230491182a09218854128) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLRL : E19B.Tree :=
   e10k5N e10k5TRLRLL (e10k5U 0x5486775346462856175447133202109876431021642330ec682402c82a61d9080c45701ac3b218810b11158763412016214b0ec840622b40e15d90c4085848c2bb1a0900b08a857642031159070eac862042c1461d58d0480582543ab210188ac4387654203115047f00700b01a1a4) e10k5TRLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLRRL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x192ab22a0a28211899087c10c218490a8248621500e009) e10k5Z)
@@ -1572,7 +1271,6 @@ private def e10k5TRLRRL : E19B.Tree :=
  (e10k5U 0xc486aa242a862a486086421f02224488a1183c006) (e10k5N e10k5Z
  (e10k5U 0x30aa932831a922219881084c2ba0109c42115876143028aa13f04188910a2a0941c046048) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLRRR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0xe6c0c4286a8a4280642130ce682412080d61d90c4824081fc10a2184c10c2889419052049) e10k5Z)
@@ -1584,19 +1282,15 @@ private def e10k5TRLRRR : E19B.Tree :=
  (e10k5U 0xab2232292a119a29900884b412a180b1a219865243106342530ea86420d180da1d50c841a081c23932980ad4a18746253105a8a5e42684308a150320c6) (e10k5N e10k5Z
  (e10k5U 0x657516520362544033211089754231089c0b30ea842611680da1d4d08421e84ac3b211884710595764213087907f0430891182a0941884c0a8) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLRR : E19B.Tree :=
   e10k5N e10k5TRLRRL (e10k5U 0x215d91d1944d81e14d8c9485d0c80426195084c081094c32a1081902119862154301fc1d30c42a8063f83661d4d08407d064c3a9a0900f60a9875341021ec1330ca628403c81a6194c50087902bc32a10981011278654210320222f0c42a8603f439e1885500c7e86b43a9a1080f90c6875341201ea14d0ea682043d425e194c508078833c3298a010f105876542130201250eca84206402461d88550c07e4743b10aa018fc8d8675342101f1190cea682403d22a19d4d04087a44c3b298a100f0868765314021e10b0eca628403b11a1d94c50087622c3b2a19080c40e8765432011881bf00b01a0463e4) e10k5TRLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRLR : E19B.Tree :=
   e10k5N e10k5TRLRL (e10k5U 0x3b22c31aa3aa09b04bb29992438109084c392098287a159875423100ec2930e48206a1e84e61d5084c03b094c3aa1081872119872143050f41b30ea486201d83261c8500d43d05cc3a920980760a9875241030e41330ea208461c81661d44090c3901b43920982879156875423100ea28d0e48206a1e44da1d5084c03a89343aa1081871116872143050f21ad0ea486201d431a1c8500d43c85b43a920980750a6875241030e212d0ea208461c415a1d44090c3881c33920982878958675423100e9290ce48206a1e24e19d5084c03a49433aa1081870918672143050f11b0cea486201d23219c8500d43c45c33a920980748a8675241030e1130cea208461c21619d44090c3841c3b120982878558765423100e8a90ec48206a1e14e1d95084c03a2943b2a1081870518762143050f09b0eca486201d1321d88500d43c25c3b2920980744a8765241030e0930eca208461c1161d944090c3821c3b2a1188058158765421300b0270eca48620160361d94904c02c05fc01c04c683) e10k5TRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRL : E19B.Tree :=
   e10k5N e10k5TRLL (e10k5U 0x72864467532564834075432586317210108762105430942f30e642a801185a61cc85410230acc3b219080421498732105408c2730ec862401084a61d90c4082108c3b100aa184a0f98731254008c1d30e624a081183661d8d084021064c398902a0460b9876341200841530ec682041082661c84150c1f03cc3b2190803a069876432010740b30ec860420e80e5d884150c248bb43990aa00451668732150408a2ab0ec8642010451a1cc841502289ac3b2189004112587643102082232ec402a861243da1cc4950022873439892820450d58763421008218d0e6240a81142d61d8d048020852c3b1a0810410968721054307a0eb0ec864200e41961d90c8041c82ac3b21810839037962105430912f0ce642a801125a19cc85410224ac2bb2190804094867321054089270aec862401024a15d90c4082048bcb100aa18488f8673125400891d0ce624a081123615d8d0840204643398902a0448b857634120081150aec682041022619c84150c1e43c2bb21908038868576432010710b0aec860420e20dda484150c242bc3b190aa004456876321504088ab0eac86420101521d8c841502229c3ab2189004052875643102080a2ed2402a861213e1d8c49500222743b1892820444d875634210080990ec6240a81112e1d58d0480202543ab1a081040498762105430788f0eac864200e11a1d590c8041c22c3ab21810838438762105430684f0eca864200c09a1d950c8041812c3b2a1810830238762105430582f0eca864200905a1d950c804120ac3b2a1810824138762015430581f0eca684200903a1d94d08041206c3b29a0108240b8765432100400ff0070aa2) e10k5TRLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRLLL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x2214034025543132109865432108f407f0438891222488c1504a028) e10k5Z)
@@ -1608,7 +1302,6 @@ private def e10k5TRRLLL : E19B.Tree :=
  (e10k5U 0x14591d1944d58851541080cc8425d9490c413b064bb29a0812a20997652143053c0d0eca486209d4321d94d04095084c3b290a1829d0686753410253113f012825070128260e6) (e10k5N e10k5Z
  (e10k5U 0x361544264535320514321098654310286c13f0230488a4260681500e028) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRLLR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x4a6c0ca2a868a2640420cf0a64803208159d608c1064101fc0892184c10c2a09218854049) e10k5Z)
@@ -1620,11 +1313,9 @@ private def e10k5TRRLLR : E19B.Tree :=
  (e10k5U 0x13298a830c28b33a2192a019084bb2a1098302129754132065fc1b2eca48620be83261950c4097b04cc2b209812f6059865410325e4070eca84260c044a1d504c8197e86c3b2921882f90c7865431025ea12f0ac82604bd415e195040c97881c2bb121882dc8c8765432105301bf01222a0941c04c1c6) (e10k5N e10k5Z
  (e10k5U 0x194551d914098ccd00848422558850c227033c2b218904451187653421088913f0430861242508a1a046068) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRLL : E19B.Tree :=
   e10k5N e10k5TRRLLL (e10k5U 0x15940dcc115819505510cc884121cd948404c90a43b1a908099114876532101321308e6ca4202628611d8d48404c48c23b2990809889874365210130c30e8c6a420261461d194c8404c24f891d00e123) e10k5TRRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRLRL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x21320112345504432106873542108da43e844483112360860d02a028) e10k5Z)
@@ -1636,7 +1327,6 @@ private def e10k5TRRLRL : E19B.Tree :=
  (e10k5U 0x1229b2a2a1209b1228189084c3a9a1082b211874625310550a3f02384908c12816046) (e10k5N e10k5Z
  (e10k5U 0x523015765554424031231097653410287c132cea648211381a55d9040ca2101c33a992084490667854312087207f0230489182a0941904a0a8) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRLRR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x19589584d0904d4c80425da1080c64101fc1062224a1142c08c19052029) e10k5Z)
@@ -1648,15 +1338,12 @@ private def e10k5TRRLRR : E19B.Tree :=
  (e10k5U 0x114805d1519d5d98cd508c8044261950c8058f08cb429a10831e0a68731025468c0ef30a64820c5819e2548d0058b02cc3aa190830a036873102546820ed0ea64820b44199e148d0056882ac3b219082f5038675342105b1150aec68402b020e1d950c8056c28c3ab219082c0438765432104f00ff02304a098190521e6) (e10k5N e10k5Z
  (e10k5U 0x1458059584c91150c8c08426158d040a3504cc32a1018c42035876423108b20df042888914290981c04a068) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRLR : E19B.Tree :=
   e10k5N e10k5TRRLRL (e10k5U 0x1509cd05d58dd88545cd08194d00842619450c8073074c328a1810e60d98764321017c1930ea862403682a61d50c4086d04cc2ba09900da069857413021b40af0ca2864039439e19450c087286ac3b219080bd0c6875431201b214d0ea8620436425a15d04c806c83342ba09810d9058765143201c91d0eca286043923615d90c8405e46433aa18900d88a8675431021b1130cae826403621a195d04c086c42c3ab209900cc468756413021988b0eca86240330aa1d950c4086614c3b2a19080b00e8765432011601bf00b01a026364) e10k5TRRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRL : E19B.Tree :=
   e10k5N e10k5TRRLL (e10k5U 0x12c33aba0b3213abb1a89221990084c3b1a908066129876352010cc2330eca64201982a61d94c8043304a43b1a908065124876352010ca2290eca64201942921d94c8043284c23b1a908064928476352010c92308eca64201922a11d94c8043244c3a31a908064528746352010c8a30e8ca64201912a1d194c8043224fc01e00e203) e10k5TRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRRLL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x58984d85d148d5100c84261d90c8423504cc33a118846a055876421308a207f0424861222a0941c04c068) e10k5Z)
@@ -1668,7 +1355,6 @@ private def e10k5TRRRLL : E19B.Tree :=
  (e10k5U 0x3456772156176351304204321098541032654c0f30ca42860a081a6194c90414d02cc2b190a029a0378541032654a0ef0ca42860a0419e194c90414c82bc2b190a0299038754103265490f0eca42860a021a1d94c90414c42c3ab190a0298838765432104c80ff00a426068150321a6) (e10k5N e10k5Z
  (e10k5U 0x563244514654400231321087654321086431f0218490a8248621500e028) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRRLR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0xc404ac624a8866a2042130ca46821208166158c85024101fc10c20c491182a09218854049) e10k5Z)
@@ -1680,11 +1366,9 @@ private def e10k5TRRRLR : E19B.Tree :=
  (e10k5U 0x12b98a8b83a8b112201b2192884bb2a1900b2e1197653412063c14cf06024a8ce81e61d508c419b0344b291a00b260598754321060c06cf06024a8cc41da1d508c4172832c3b12180af90558764321059a070cea86402c024615d90c8415e41bc2b12180ad0458765432104e80ff0230460a41a0521c6) (e10k5N e10k5Z
  (e10k5U 0x5013053524435212109865432108dc07f0438851222488c1904a028) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRRL : E19B.Tree :=
   e10k5N e10k5TRRRLL (e10k5U 0x86725356746453212453743016021098754213019c2530ea486203383261c84150c6503cc3a90a180b60698752140318c0b30ea240863180da1d5084c06689343a921880cd0c6872105431920ed0ea428602d419a1d48500c6282b43a890218c503867542130199250cea486203323219c84150c6443c33a90a180b4868675214031890b0cea240863120e1d95084c0662943b2921880cc4c8762105431908f0eca428602d11a1d948500c6222c3b2890218c4438765432101500ff006815032324) e10k5TRRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRRRL : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0xa4062aaaa88846620420af0c482071f826159c84d023f037c089218489142c08a1a046049) e10k5Z)
@@ -1696,7 +1380,6 @@ private def e10k5TRRRRL : E19B.Tree :=
  (e10k5U 0x15d90914481161c8cd158c084425d95084c16d094ba2899032d60d9765243105a41930ca68024b08265d5904c096702cc3299020aca038765421305b2250e8a2640cb54361d9490c4168863c329a0092c10987564130259a0af0ca64082b240e1d5904c095a42c33aa10982c4838765432105281bf01302a0941884c1e6) (e10k5N e10k5Z
  (e10k5U 0x19454594480d0d1080c94426158d04822104bcab2091845d119675243018a913f0428861242508a1c046068) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRRRR : E19B.Tree :=
  (e10k5N (e10k5N (e10k5N (e10k5N e10k5Z
  (e10k5U 0x209021a1300aa19087c1092224e1062488c1504a009) e10k5Z)
@@ -1708,31 +1391,23 @@ private def e10k5TRRRRR : E19B.Tree :=
  (e10k5U 0xa0c82acc2a2a8868664042130c4a8620d1886619490c059d08cc32a11883520a8376254105d123e2270510860b01a086) (e10k5N e10k5Z
  (e10k5U 0x50015205545432312107845632108ca83d8498851063104a0c82c028) e10k5Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRRR : E19B.Tree :=
   e10k5N e10k5TRRRRL (e10k5U 0xc82eaae8c220ca88e806c64642130ea840624788e61d50c8407f114c3a9a1008fe219876243012342330ec846204682a61d90c8408901b43aa101891d236875432101fa44d0ea684023f48561d890c048c88ac3b211881190a587643210222070cea840624728e19d50c8407e51433a9a1008fca1857624301231230aec846204622a15d90c8408841c3ab219081084387635421019047e20f00b01a284) e10k5TRRRRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRRR : E19B.Tree :=
   e10k5N e10k5TRRRL (e10k5U 0x2a31412c1bb3a281bb219389930aa0804c2a1890308a1598654231010c2930a86204c2284e6195084c043094c3aa1881082119854132061141b30ca486202183261504c0984505cc32920980860a9875341021041330ae2086420816615c40d084101bc2a189030891578654231010a28f0a86204c2244de195084c04289343aa1881081117854132061121af0ca4862021431e1504c0984485bc32920980850a68753410210212d0ae2086420415a15c40d084081c3aa1890308895876542310109290ea86204c2224e1d95084c04249433aa1881080918754132061111b0eca48620212321d504c0984445c3b2920980848a867534102101130cae2086420216195c40d084041c3ab08219070458756103420e0870eca862041c0c61d94d04083814c3b2a118805c158765421300b8270eca48620170361d94904c02e05fc02c04c583) e10k5TRRRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TRR : E19B.Tree :=
   e10k5N e10k5TRRL (e10k5U 0x106c8ae4eac884c6aa8640c6422050ec2a86012444a1d9450c02484943b2a098049052876543100920704ec2a8601224609d9450c02444c13b2a09804885827654310091070e4c2a860121461c99450c02424c3932a09804845872654310090870ec42a860120c61d89450c02414c3b12a0980482587625431009047f043c202) e10k5TRRR
 
-set_option maxRecDepth 100000 in
 private def e10k5TR : E19B.Tree :=
   e10k5N e10k5TRL (e10k5U 0x6acf104a6eae84c4c68ac8ea086422130ec2a8600b84661d9450c01704cc3b2a09802e0598765431005c0650ec2a8600b444a1d9450c01684943b2a09802d0528765431005a0704ec2a8600b24609d9450c01644c13b2a09802c85827654310059070e4c2a8600b1461c99450c01624c3932a09802c45872654310058870ec42a8600b0c61d89450c01614c3b12a09802c2587625431005847f003c282) e10k5TRR
 
-set_option maxRecDepth 100000 in
 private def e10k5T : E19B.Tree :=
   e10k5N e10k5TL (e10k5U 0x2559e20959c611589c51550c859cd004e08021d950c8400d0f43b2a190081a1d98764321002c390eca860420686e61d90c4800b0d4c3b2188101619987643210024310eca806420685e61d904c800b0b4c3b20981016159876423100242930ec820640584e61d9084c009094c3b21081812118765043210341f30ec286400583a61d850c080b06cc3b121880120c98761403202c1730ec482600482a61d89040c0904cc3b08219016079876214300240d30ec428060481661d88410c0901cbb2a19080191e9765432010323ab0ec86420054725d950c0840c8dac3b218900151a58764310202a32b0ec86420044625d9500c840c8bac3b209900151658764130202a2ab0ec846200445161d9040c80a89ac3b2109801112587642103022232eca086420643d61d850c800a872c3b0a1810150d58762431002218b0ec280640542d61d8904c008852c3b120818110958761043202a0eb0ec428600441961d88500c0882ac3b10821811037965432100313cf2ca864020627615d90c8400a4e3cb2a18108189b857643120029350aec862040526615d90c840084c3cb2a0190818978576413200292d0aec826040525615d908c40084a42bb2081901493857642130021250aec8420604245e59410c840c47c2bb0a1900148e8576143020291b0aec486200423215d8500c80a45c2bb120980108a857624103021130aec208640521e15d8850c0084342bb10a018108585762104302106ed2a8642006179da550c8040c2ec3ab219080145c769543021030b70eac862400516a1d590c4080a2cc3ab2190801058769540321030af0eac826400515a1d5904c080a2ac3ab2118801054875641032028a70eac842600414a1d590840c0828bb4a821908184f8756143200289d0eac28604051361d5890c40082643ab0a0190144b875624130020950eac48206041261d58410c80a23c3ab10a18010468756214030208b0eac420860410dd9650c8400c1f3b2ca19008183d87654321002878ecb286042060ee1d950c4800a1d43b2a18810143987654321002070ecb280642060de1d9504c800a1b43b2a098101435876542310020690eca82064050ce1d95084c0081943b2a1081810317659043210305f0eca28640050ba1d9450c080a16c3b2921880102c876514032028570eca48260040aa1d949040c0814c3b288219014278765214300204d0eca42806040961d948410c0811c3b2a190800c1f8765432100103d0eca86402020761d950c840020e43b2a18108081b876543120008350eca86204010661d9500c84040bc3b2a0990004168765413020082b0eca820640104e1d9410c840407c3b28a1900040e8765143020081b0eca280640102e1d94410c80203fc11a1) e10k5TR
 
-set_option maxRecDepth 100000 in
 private def e10k5start : List (ℕ × ℕ × ℕ) := [(31,0,288317081445),(47,0,288325928805),(55,0,288326420325),(59,0,288326447205),(61,0,288326448645),(62,0,288326448720),(79,0,288451757925),(87,0,288452249445),(91,0,288452276325),(93,0,288452277765),(94,0,288452277840),(103,0,288459130725),(107,0,288459157605),(109,0,288459159045),(110,0,288459159120),(115,0,288459526245),(117,0,288459527685),(118,0,288459527760),(121,0,288459546885),(122,0,288459546960),(124,0,288459547920),(143,0,290213365605),(151,0,290213857125),(155,0,290213884005),(157,0,290213885445),(158,0,290213885520),(167,0,290220738405),(171,0,290220765285),(173,0,290220766725),(174,0,290220766800),(179,0,290221133925),(181,0,290221135365),(182,0,290221135440),(185,0,290221154565),(186,0,290221154640),(188,0,290221155600),(199,0,290315110245),(203,0,290315137125),(205,0,290315138565),(206,0,290315138640),(211,0,290315505765),(213,0,290315507205),(214,0,290315507280),(217,0,290315526405),(218,0,290315526480),(220,0,290315527440),(227,0,290320420965),(229,0,290320422405),(230,0,290320422480),(233,0,290320441605),(234,0,290320441680),(236,0,290320442640),(241,0,290320687365),(242,0,290320687440),(244,0,290320688400),(248,0,290320699920),(271,0,314372556645),(279,0,314373048165),(283,0,314373075045),(285,0,314373076485),(286,0,314373076560),(295,0,314379929445),(299,0,314379956325),(301,0,314379957765),(302,0,314379957840),(307,0,314380324965),(309,0,314380326405),(310,0,314380326480),(313,0,314380345605),(314,0,314380345680),(316,0,314380346640),(327,0,314474301285),(331,0,314474328165),(333,0,314474329605),(334,0,314474329680),(339,0,314474696805),(341,0,314474698245),(342,0,314474698320),(345,0,314474717445),(346,0,314474717520),(348,0,314474718480),(355,0,314479612005),(357,0,314479613445),(358,0,314479613520),(361,0,314479632645),(362,0,314479632720),(364,0,314479633680),(369,0,314479878405),(370,0,314479878480),(372,0,314479879440),(376,0,314479890960),(391,0,315732592485),(395,0,315732619365),(397,0,315732620805),(398,0,315732620880),(403,0,315732988005),(405,0,315732989445),(406,0,315732989520),(409,0,315733008645),(410,0,315733008720),(412,0,315733009680),(419,0,315737903205),(421,0,315737904645),(422,0,315737904720),(425,0,315737923845),(426,0,315737923920),(428,0,315737924880),(433,0,315738169605),(434,0,315738169680),(436,0,315738170640),(440,0,315738182160),(451,0,315800817765),(453,0,315800819205),(454,0,315800819280),(457,0,315800838405),(458,0,315800838480),(460,0,315800839440),(465,0,315801084165),(466,0,315801084240),(468,0,315801085200),(472,0,315801096720),(481,0,315804033285),(482,0,315804033360),(484,0,315804034320),(488,0,315804045840),(496,0,315804168720),(527,0,636495103845),(535,0,636495595365),(539,0,636495622245),(541,0,636495623685),(542,0,636495623760),(551,0,636502476645),(555,0,636502503525),(557,0,636502504965),(558,0,636502505040),(563,0,636502872165),(565,0,636502873605),(566,0,636502873680),(569,0,636502892805),(570,0,636502892880),(572,0,636502893840),(583,0,636596848485),(587,0,636596875365),(589,0,636596876805),(590,0,636596876880),(595,0,636597244005),(597,0,636597245445),(598,0,636597245520),(601,0,636597264645),(602,0,636597264720),(604,0,636597265680),(611,0,636602159205),(613,0,636602160645),(614,0,636602160720),(617,0,636602179845),(618,0,636602179920),(620,0,636602180880),(625,0,636602425605),(626,0,636602425680),(628,0,636602426640),(632,0,636602438160),(647,0,637855139685),(651,0,637855166565),(653,0,637855168005),(654,0,637855168080),(659,0,637855535205),(661,0,637855536645),(662,0,637855536720),(665,0,637855555845),(666,0,637855555920),(668,0,637855556880),(675,0,637860450405),(677,0,637860451845),(678,0,637860451920),(681,0,637860471045),(682,0,637860471120),(684,0,637860472080),(689,0,637860716805),(690,0,637860716880),(692,0,637860717840),(696,0,637860729360),(707,0,637923364965),(709,0,637923366405),(710,0,637923366480),(713,0,637923385605),(714,0,637923385680),(716,0,637923386640),(721,0,637923631365),(722,0,637923631440),(724,0,637923632400),(728,0,637923643920),(737,0,637926580485),(738,0,637926580560),(740,0,637926581520),(744,0,637926593040),(752,0,637926715920),(775,0,653961267045),(779,0,653961293925),(781,0,653961295365),(782,0,653961295440),(787,0,653961662565),(789,0,653961664005),(790,0,653961664080),(793,0,653961683205),(794,0,653961683280),(796,0,653961684240),(803,0,653966577765),(805,0,653966579205),(806,0,653966579280),(809,0,653966598405),(810,0,653966598480),(812,0,653966599440),(817,0,653966844165),(818,0,653966844240),(820,0,653966845200),(824,0,653966856720),(835,0,654029492325),(837,0,654029493765),(838,0,654029493840),(841,0,654029512965),(842,0,654029513040),(844,0,654029514000),(849,0,654029758725),(850,0,654029758800),(852,0,654029759760),(856,0,654029771280),(865,0,654032707845),(866,0,654032707920),(868,0,654032708880),(872,0,654032720400),(880,0,654032843280),(899,0,654784467045),(901,0,654784468485),(902,0,654784468560),(905,0,654784487685),(906,0,654784487760),(908,0,654784488720),(913,0,654784733445),(914,0,654784733520),(916,0,654784734480),(920,0,654784746000),(929,0,654787682565),(930,0,654787682640),(932,0,654787683600),(936,0,654787695120),(944,0,654787818000),(961,0,654819139845),(962,0,654819139920),(964,0,654819140880),(968,0,654819152400),(976,0,654819275280),(992,0,654820258320)]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k5TLLL : e10k5TLLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by
   have he10k5TLLLLL : e10k5TLLLLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
   have he10k5TLLLLR : e10k5TLLLLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
@@ -1747,8 +1422,6 @@ private theorem he10k5TLLL : e10k5TLLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true :=
   unfold e10k5TLLL
   exact E19B.Tree.all_node_of he10k5TLLLL (by decide +kernel) he10k5TLLLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k5TLLR : e10k5TLLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by
   have he10k5TLLRLL : e10k5TLLRLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
   have he10k5TLLRLR : e10k5TLLRLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
@@ -1763,8 +1436,6 @@ private theorem he10k5TLLR : e10k5TLLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true :=
   unfold e10k5TLLR
   exact E19B.Tree.all_node_of he10k5TLLRL (by decide +kernel) he10k5TLLRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k5TLRL : e10k5TLRL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by
   have he10k5TLRLLL : e10k5TLRLLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
   have he10k5TLRLLR : e10k5TLRLLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
@@ -1779,8 +1450,6 @@ private theorem he10k5TLRL : e10k5TLRL.all (E19B.rowQ 10 3 5 5 e10k5T) = true :=
   unfold e10k5TLRL
   exact E19B.Tree.all_node_of he10k5TLRLL (by decide +kernel) he10k5TLRLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k5TLRR : e10k5TLRR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by
   have he10k5TLRRLL : e10k5TLRRLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
   have he10k5TLRRLR : e10k5TLRRLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
@@ -1795,8 +1464,6 @@ private theorem he10k5TLRR : e10k5TLRR.all (E19B.rowQ 10 3 5 5 e10k5T) = true :=
   unfold e10k5TLRR
   exact E19B.Tree.all_node_of he10k5TLRRL (by decide +kernel) he10k5TLRRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k5TRLL : e10k5TRLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by
   have he10k5TRLLLL : e10k5TRLLLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
   have he10k5TRLLLR : e10k5TRLLLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
@@ -1811,8 +1478,6 @@ private theorem he10k5TRLL : e10k5TRLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true :=
   unfold e10k5TRLL
   exact E19B.Tree.all_node_of he10k5TRLLL (by decide +kernel) he10k5TRLLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k5TRLR : e10k5TRLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by
   have he10k5TRLRLL : e10k5TRLRLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
   have he10k5TRLRLR : e10k5TRLRLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
@@ -1827,8 +1492,6 @@ private theorem he10k5TRLR : e10k5TRLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true :=
   unfold e10k5TRLR
   exact E19B.Tree.all_node_of he10k5TRLRL (by decide +kernel) he10k5TRLRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k5TRRL : e10k5TRRL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by
   have he10k5TRRLLL : e10k5TRRLLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
   have he10k5TRRLLR : e10k5TRRLLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
@@ -1843,8 +1506,6 @@ private theorem he10k5TRRL : e10k5TRRL.all (E19B.rowQ 10 3 5 5 e10k5T) = true :=
   unfold e10k5TRRL
   exact E19B.Tree.all_node_of he10k5TRRLL (by decide +kernel) he10k5TRRLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k5TRRR : e10k5TRRR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by
   have he10k5TRRRLL : e10k5TRRRLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
   have he10k5TRRRLR : e10k5TRRRLR.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by decide +kernel
@@ -1859,8 +1520,6 @@ private theorem he10k5TRRR : e10k5TRRR.all (E19B.rowQ 10 3 5 5 e10k5T) = true :=
   unfold e10k5TRRR
   exact E19B.Tree.all_node_of he10k5TRRRL (by decide +kernel) he10k5TRRRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem chk_e10k5T : e10k5T.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by
   have he10k5TLL : e10k5TLL.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by
     unfold e10k5TLL
@@ -1885,11 +1544,8 @@ private theorem chk_e10k5T : e10k5T.all (E19B.rowQ 10 3 5 5 e10k5T) = true := by
     exact E19B.Tree.all_node_of he10k5TL (by decide +kernel) he10k5TR
   exact he10k5T
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem chk_e10k5start : E19B.startQ 10 5 e10k5T e10k5start = true := by
   decide +kernel
-
 
 private abbrev e10k44N := E19B.Tree.node
 
@@ -1897,7 +1553,6 @@ private abbrev e10k44Z := E19B.Tree.leaf
 
 private abbrev e10k44U := E19B.unpack 10 11
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x3403523114566542032105486731208a2c16616440c8490a310a816034029) e10k44Z)
@@ -1909,7 +1564,6 @@ private def e10k44TLLLLLLL : E19B.Tree :=
  (e10k44U 0x2b1b82301ab1aaa108109a10843b2a1810abe80d521d8c8415d308b06e8c204a7d4185736412053e51651682244488c12838087) (e10k44N e10k44Z
  (e10k44U 0x929028aaa1a19a011086054c2c860944250620b01a009) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x118c14c51040c908c841e1194c806352838c5c102b04460a8250521302602a) e10k44Z)
@@ -1921,11 +1575,9 @@ private def e10k44TLLLLLLR : E19B.Tree :=
  (e10k44U 0x24a08c24a6a6ec684a60482212ad086240c428294875321061b40cb24298902fe90a611d4c8417d482ecb064208c4a25987543210615124c3a2990830088661d90c8414240b0eac68420b785187645321052a12e30f020c4a09819016147) (e10k44N e10k44Z
  (e10k44U 0x848caa824a60604268420e70ac82051058168735410288890e3170406a210c288681501a049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLLL : E19B.Tree :=
   e10k44N e10k44TLLLLLLL (e10k44U 0xa3b20aa33a099283211a819084c39aa1080b688561d908c40622130c6ea84202e4c185762431015a48bb429a1008c31a61d9508c40608d10ec8a64202f46487436521014830cba32899009c1261d94d084058868f0c64a8202703187645231011e14ea1463440d00e185) e10k44TLLLLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xc240c268a862864aa0420d08ea642118d418654732018b490f11384068a1845209815032049) e10k44Z)
@@ -1937,7 +1589,6 @@ private def e10k44TLLLLLRL : E19B.Tree :=
  (e10k44U 0x2648ac4a0c6a62e284086a4210ec64820aa73057965432105e7823cb2a18902f1c09a6150c8417760330e6a8420b762198754321054902bc32298902ed509e1158c84174282d0ea68420b19116875432104f282da0d410c320640e016147) (e10k44N e10k44Z
  (e10k44U 0x553425064154143023210873654210874617412c40ca2118308640a816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x3b2ab0921a1a809010833c22990846e485d920d484237183a4561033048a118320a41503204a) e10k44Z)
@@ -1949,15 +1600,12 @@ private def e10k44TLLLLLRR : E19B.Tree :=
  (e10k44U 0x48d884d595104d500c84825d8950c4198442f0c84a260bdc348765324105ec0d60d68350889063101a067) (e10k44N e10k44Z
  (e10k44U 0x56143164240104253231084376510289660ec14c40ac21442909818816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLLR : E19B.Tree :=
   e10k44N e10k44TLLLLLRL (e10k44U 0x22c2312a00932b191b8aa190804c190b2a00f984661950c8407cc06f0624c8a03e5217864531201f282c389923280f93061d1944c807c9133048c62a02f44578264351017a21c4a1309a80bd0a61d8914c405e846f28c42a602f41997642513017a0ae91523243801c185) e10k44TLLLLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLL : E19B.Tree :=
   e10k44N e10k44TLLLLLL (e10k44U 0x32a3c38a1028b2a42a0333989919083c3219082852a16561d0c84032d08d0a84206e12a839387652100c34149c3b2900860a05da10c84142948b30ae864201964465842103709521cc1bb290806190a60dd9480430482d0e64802a1720b9876532100b1054c3b29900857825e619148402740af30c8a42011a039864321050a4c2b2c3a19080656126150840dc25306870eca420185824387652010c0c0cb4219082852515a15d0c84032a892b084206e129434837652100c2a1241bb290086050661cc900542e21690eca64201610a4876532010ae849cc32290804e414e6191484023206f2c68402a170937496352100b0493a4b1a9008572460dd9508402710b06eca8420118837693420150b829bca31a908058149e518d48042b8a30e6ca84201384587365421008c21b4c29a10804004e1d950c84020017981d013038544) e10k44TLLLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x280b30229a1a1a9110883b42a1890461609e158d040a2ba82b0ec86241125038674532108b0526616440c86122310a814834089) e10k44Z)
@@ -1969,7 +1617,6 @@ private def e10k44TLLLLRLL : E19B.Tree :=
  (e10k44U 0x2b88abb12232a3182181909084bb2a19082d281a5d590c80568c0b0ec8a6240b418287465310259ec0bc329a1082ce451e1950c8414fa0cf0ac86402aa105867354120582516c14c1882906216016107) (e10k44N e10k44Z
  (e10k44U 0x564641552551023433210783654210870a17412c218621243084c0a816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x19954910ccc14490484120dd9484235a838c5c103304921182a0941482602a) e10k44Z)
@@ -1981,11 +1628,9 @@ private def e10k44TLLLLRLR : E19B.Tree :=
  (e10k44U 0x1c99804dc84950dd505500c8425d950c8419140d2eac86240c8603836754120610c143a29b1083164461d518c8418b2130eca86420aed0678436521056e81ec14c10a290981a0540e7) (e10k44N e10k44Z
  (e10k44U 0x6a46cc68a20808a246420f08ca642112d4158764312087c81f113840c92184260520d02a049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLRL : E19B.Tree :=
   e10k44N e10k44TLLLLRLL (e10k44U 0x14985414d90115084d0c8421d194c84061892f0c8a640230c2a9865430211860e711322a45880e065) e10k44TLLLLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLRRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x584205cd88d10d54088411a1d4c8422f212c8a70e421178a18746352108bc28e616440ac12884a0c416034069) e10k44Z)
@@ -1997,7 +1642,6 @@ private def e10k44TLLLLRRL : E19B.Tree :=
  (e10k44U 0xc242ac68a6c0a868a806424210eca86420c060687645320160102bc23298812ff5061915cc4096a182ed0a68240b4c928745632014f622f412c228460c4188160c7) (e10k44N e10k44Z
  (e10k44U 0x8a62c604ca68026884420cb0e864211098187436521087a30ea15440c92184260640a816049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x340543211221007548632108e4e06434a4948921851112320a21c00e02b) e10k44Z)
@@ -2009,19 +1653,15 @@ private def e10k44TLLLLRRR : E19B.Tree :=
  (e10k44U 0x1891d9189595d0c840c0d048411e18d48057e22290eca6402c650937865421056881ac3b1900a31330e10dd9484199185086eca402c94c185736420163a50b9c32a10828520e1d18d4805710a2f06ca8420ac0438764352015c818ec14c40ac20981502c167) (e10k44N e10k44Z
  (e10k44U 0x2b12a1b2a0810219a89087811c40c889444a0c82501a009) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLRR : E19B.Tree :=
   e10k44N e10k44TLLLLRRL (e10k44U 0x4208aea028c8c448aa2866604210ca86420e48f037865432102458124c3b1908120c066119cc8408f48330e8c46204722197865231022901aa43b118811e6055e190c8408e22290eac64204510395736241023650c3ab1a10811b1461d950c8408c8634c2c8610540b01a186) e10k44TLLLLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLLR : E19B.Tree :=
   e10k44N e10k44TLLLLRL (e10k44U 0x15d9d4918458c9191d04d48d4c084219d50c84041308870cea42020582438675201102c0a429bb10807f489214dd88043fa4290eca64201fd0a4876532010fe84c21ab390807f30a10d59c8043f98308ce6a4201fc928467352010fe48c3a32990807c12a1d194c8043e092f0c86a4201f0327864352010f818ea1540c80e00e1e5) e10k44TLLLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLL : E19B.Tree :=
   e10k44N e10k44TLLLLL (e10k44U 0xa1b40b03aa3aa1aa18231b8a911083c321908282ca0e56190c84015d05250eac8200a68176843210505921cc2b2190802b90a609d5904014c8330e84ca2009e1198765421004f02bcc231a8802580e6190c841416306eb0c864200ad82328756410052c0cb421908282c50de1590c84015a84704eac8200a54138742651004e889c3b2a108027414a6118d44012a06e7248ac2009ca173956241004e44c13b2298802520de4c915840138c2f26ac482009c4987264531004a21c3b1aa108026095a614c904013033941a81901c344) e10k44TLLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1d900c954550c408842059d500ca2cb090c280ea65165508751604328b2946074c4c860944250620b01a069) e10k44Z)
@@ -2033,7 +1673,6 @@ private def e10k44TLLLRLLL : E19B.Tree :=
  (e10k44U 0x557464635351304524013221048736520157290c21bb2900ab630591e0d4409529230e8ca6420ac04c78643510255e18ea15440ac20c40b0160a7) (e10k44N e10k44Z
  (e10k44U 0x8c4c28642a2aa04686420cb0e862410d18287654310286ec0e9158228460c2290540c80e049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x181514c90514c08c8421d194c80635a83c44e102a2862124250581183202a) e10k44Z)
@@ -2045,11 +1684,9 @@ private def e10k44TLLLRLLR : E19B.Tree :=
  (e10k44U 0x653625512442136403251097635421062510c39ab210830b5061d94d08417b2230eca86420b603887632541053818e1568348418c40b01a0a7) (e10k44N e10k44Z
  (e10k44U 0x29b01b2882020a111990843b2a1900c4a81619d50c08624c070aec862051198158764312087881e9158228611182885213034089) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRLL : E19B.Tree :=
   e10k44N e10k44TLLLRLLL (e10k44U 0x15a04958d1944d1dd50118c480c84261950c8406d40b30ac8624036a0387543201615aa1bc1b2a0900d950960dd90480662830e8a6420c2b5257863542101b2922c39b21080cc48561d8d08405a22290eca64202810548675312014081bc2a1900b0ad30e1cd9504806c9850a6ec8240330c178453210615a52c3b1aa1080d929215cd90840661430aec684202d09184765321014042c233a98900a020e1cd950480450870ec6a8420228258765432101540cf11380981502c2e5) e10k44TLLLRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x4765504231233254104104387651028c6c0e516840ca22245211430832029) e10k44Z)
@@ -2061,7 +1698,6 @@ private def e10k44TLLLRLRL : E19B.Tree :=
  (e10k44U 0xab30a2822a919182189084c1b2a0902d9905e18d508416ca430ea86c420b9c708743652104dc30e3152384488981500e087) (e10k44N e10k44Z
  (e10k44U 0x3645245501350134232108765432108810366164304a2128308540981a029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2008caca08246421a154904b3082906380981502c00a) e10k44Z)
@@ -2073,15 +1709,12 @@ private def e10k44TLLLRLRR : E19B.Tree :=
  (e10k44U 0xeca82a20c6c4ac826a08642408f0c6a420bf912487653210658849bc32a1082b340d66190804d98187086eca420c9cc284376521065e60ba41b290831d285ce1950841421070e8c6a420bc45278365421054e21ec14c40cc20981502a147) (e10k44N e10k44Z
  (e10k44U 0x14540cd51850500c888542159d0c48227b04d06ea84211254148765321087681e317040c92112290981502a069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRLR : E19B.Tree :=
   e10k44N e10k44TLLLRLRL (e10k44U 0xe04a8c6e04caca04ae8662864212eca864204528297654321022740cc3a291881128861d950c8408a3050eca8642044d8168745231022490c323a99081113061d4d90840880c3a4168230540981a106) e10k44TLLLRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRL : E19B.Tree :=
   e10k44N e10k44TLLLRLL (e10k44U 0x61435853674015331356442220108763250140eb81b4baa1908074c0966190c84039e02f0c64a0281d6839675432100e9414ac321908073a0661cd908403944330eca84201a2035837642100e2a0ac3b1a10086e44561d90c84037a1470eca84201a5038537642100e260c2bb1a10086e24615d90c8403791506eca84201a4838763254100da18cb0d20c40b01a225) e10k44TLLLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x12930ab212a1a1a8009084322b9900c61505a1d50c8422f22490eca6421139038563742018b050f113840a921844a09815032089) e10k44Z)
@@ -2093,7 +1726,6 @@ private def e10k44TLLLRRLL : E19B.Tree :=
  (e10k44U 0x3290a192280a29b31a81921083cb2a19082e4c121d8d4410950606f2ca86240b83027965431025c380cc31aa0902de88a61d50c481554072ec6a4082b69437864531205a4a13c32a18812d6505a1d4d084166228d0ea862409fd0397365421051621da0d410c320620d01a187) (e10k44N e10k44Z
  (e10k44U 0x526265453164043213210876543210875037811c2184a1143109212826029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1083232a2aa198110884239b288146d6061d18d448236a859859101a1852124308a81503204a) e10k44Z)
@@ -2105,11 +1737,9 @@ private def e10k44TLLLRRLR : E19B.Tree :=
  (e10k44U 0x2920319029b322009a89a11084bab2190831d9125d194c409924832ec68a240c1a22968534120653094c3b219082be80e18dd504098f9830ce68a240b44a283764521055441f10b820c4a09412832107) (e10k44N e10k44Z
  (e10k44U 0x11d51944914ccc145088421d950c84228b050eac8640313981687354210890916317040ca21182506814826069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRRL : E19B.Tree :=
   e10k44N e10k44TLLLRRLL (e10k44U 0x3a10b22b3880ab2213a119a9900843b1a90a00e6c19a6150c840826090ec4820a62e7036984531202078134c2a1881100c05e18d485007350d2d0a864204128478624105317341cb4229890103a0a5a150c4088050330ec864023ee099876532101b5034c3b299080ca80e5d95040c87d246d0e8a62403cd226874531021d290b43aa19080f445165d8d08047522290eca6420379064876532101a481bcb2a08190fa28e19d14c480799450ce8a62043a4a18675432101e84a4abb1a1008ea24611d94c8406f10d08eca64203488398635421016411ce0e408a16034385) e10k44TLLLRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x628622a4aa048686421a4560c2224450c8288520e00e00a) e10k44Z)
@@ -2129,19 +1759,15 @@ private def e10k44TLLLRRR : E19B.Tree :=
  (e10k44U 0x263043126050254543121097635421069b10cbb2a190834c825a1cd50841a5a4890e4ca620c2d218743652016948cb43aa190834946121d498c418922290eac4620bd9098765324105920cf052a1d0428861901c127) (e10k44N e10k44Z
  (e10k44U 0x808c48caa46664a220820ca6f084031394167853421089e897412c40c861844a0c818816049) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLRR : E19B.Tree :=
   e10k44N e10k44TLLLRRL (e10k44U 0xa6c648caece84a6a0c8826460242130ea8640227605876542103138c2bb42a190809b611da150c4804d304ed0a8640226581867542103138a2bc32a190809b511e1950c4804d284f0ca864022654148765321010882c33a2989009828a19d14c8044b9430aec864022589184765321010a42c3b22989009818a1d914c8044b8c30eac864022585187465321010a22e61640580b016245) e10k44TLLLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLLR : E19B.Tree :=
   e10k44N e10k44TLLLRL (e10k44U 0x191dd0d194c9585144c8158d0084261d94c8402441290ec6a2401211184376521009460c239b290804a28619cd50840278b30eac864201145887463521007e294ba3128980391465d194c4801f8990e8ca46200e44986375421009e1cc3b2a19080450e21d90d48401f8652ec84a2600e43197645312007e1643b2291880390a61d950c8401a033b0528c500e224) e10k44TLLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLL : E19B.Tree :=
   e10k44N e10k44TLLLL (e10k44U 0x38736571427416365342154823026501098765320103102cc3b2981081880e195d0840c0ba4ab0e8c64200592486574201302e91ac3a3189001648961d18c4080aa430ca8e420605d1558764321002c8a432a3900981744d61d90c4800b224b0ec8620405511487653102028849b2c3a108013414d961d048009a06d0ae8420605ca585746321002c52342ba100981728e15d18c4800b1450ae8c6204054a168547210302e4ac2bb21908016251a151c804c0b9270aec862400589285764310202a48c23b298810142258d61d08400990ac6b0e824004c8365874210302e32c3aa31908016191961d0804c0b8c70ea8c62400586287546310202a30b2c2390818171561d590c8400b0a8cb08e402605c5387564312002c2943ab218810151461d194c4080a092ca70e842004c4565387412002621c3b1aa1080120961d8d50480090470eca684200481587653412002409f811c01c5a3) e10k44TLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x40a8c4a22ac868a460420b06ec842115541856734120890496616440c8510a310a816032049) e10k44Z)
@@ -2153,7 +1779,6 @@ private def e10k44TLLRLLLL : E19B.Tree :=
  (e10k44U 0x2b182a12988231a2a8091a10843b2a1810ac080d8e1d508415d308d08e6a204a6c5186745312053615691582244488c12838087) (e10k44N e10k44Z
  (e10k44U 0x2890b299232a20118990843b2a190843560a1d950c8421a302d0ea864210cd2186573421086660e9158228460c8290540c80e089) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x22a4868a008a6426421c44e10320a62144250520e02600a) e10k44Z)
@@ -2165,11 +1790,9 @@ private def e10k44TLLRLLLR : E19B.Tree :=
  (e10k44U 0x1c98d5914894541990c0c904415d920c841832430a8ce6420c04c184756321052e42b42ba18902f1149a15d0c841778a30cea86420b803185746321050412f213440ca21440e0160e7) (e10k44N e10k44Z
  (e10k44U 0x1210a811a2b1b2a0099086c14c40c82906290981a054009) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLLL : E19B.Tree :=
   e10k44N e10k44TLLRLLLL (e10k44U 0x11c55058c99d4cc1d158d5890084425d950c8406bc0d2c8ea624035a038376520411aaa1b29c3a0900d0509e0d5188046a282d0ea684203451468743520119e88a3ac318900bb42921d94c8405120c6f0ac84202850384753620119848c22bb18900af22a0d59d08404c9070e86ac40231c6185376421011821f412c1881901a1e5) e10k44TLLRLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1006343525403122108765432108ce2668552412cc20a418e01502c029) e10k44Z)
@@ -2181,7 +1804,6 @@ private def e10k44TLLRLLRL : E19B.Tree :=
  (e10k44U 0x32460423525100315432109576432105f140b2c3921882f464195e10c4817b308cb0e86420af1818576314205924c6911a1c4228520981c0a7) (e10k44N e10k44Z
  (e10k44U 0x19510c158c50c4088d084219d50c4821fc06e90ca64210f18148765321087081e317028849118250521302a069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x408062a8aa802646421a456101b0889114320a21483800a) e10k44Z)
@@ -2193,15 +1815,12 @@ private def e10k44TLLRLLRR : E19B.Tree :=
  (e10k44U 0xca8c4a0e62488a466a6482020af0c68240be51238765421056481ba9c32081324305d60d904818d94506eca8420a0c838764351205de196c14c40cc20941482a0c7) (e10k44N e10k44Z
  (e10k44U 0x1255134344031221509762543108a910e1568348889063408c1901a029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLLR : E19B.Tree :=
   e10k44N e10k44TLLRLLRL (e10k44U 0x568018706255142763152430432106543210871f903c3b2a190810f81a1d950c80487c0b0eca8642043a036435210871b891a2b1c39080f1489158e1c80478a42c4628a10e3710b4867532101e2852433a99008f1424d9215c840602068ca64210e370c35436872101e2612a1b439008f1304984d1421c6e11708eca64203c48a8476532011e244b1c22b9080c020d09458c21c6e0a6ce906a4203c4526748352011e228a41b3a9080c010c90558c21c6e066ed086a4203c4327684352011e218c231ba9080c008d961cd0840600270eca864203000b87654321010403f2134288520383a5) e10k44TLLRLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLL : E19B.Tree :=
   e10k44N e10k44TLLRLLL (e10k44U 0xb92a3293209ba310b2a22a9819084b42a1908069a0a5a114c80434d0330ca864201a6429864532010d320bb42a1908069609da114c80434b02f0ca864201a5427864532010d2a0c2b9b210086728615d8d0840339250ea6c840219c618756342100ce296606604c0a816185) e10k44TLLRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xcec4a2a6088686a204420c90ea6025169814687531208a681e915840c8a184460c215032049) e10k44Z)
@@ -2213,7 +1832,6 @@ private def e10k44TLLRLRLL : E19B.Tree :=
  (e10k44U 0x52774565461264034303212108765432105c10343b229900adf8161d518c4096a182ed0a68240b0c9287456320151022ea154308310620e0160a7) (e10k44N e10k44Z
  (e10k44U 0x622035036451542432108765432108730371138228490942285811832029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x88082a46660aa2484218c5c103302a2118250641482a00a) e10k44Z)
@@ -2225,11 +1843,9 @@ private def e10k44TLLRLRLR : E19B.Tree :=
  (e10k44U 0x1309baa8298ab109a221910804ba31a89032690a6158d0805924832ec6a8240c3e2297854320163104cc3aa19082bd81a151d8c481909850cae86402c7cc18573641205d851720b4206460a812834107) (e10k44N e10k44Z
  (e10k44U 0x1894d949900d410844c841e1194c80624a8290eca64210fd0386745320189450f113840a92184260540c82c069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLRL : E19B.Tree :=
   e10k44N e10k44TLLRLRLL (e10k44U 0xce424ae0c0a26ce8a0884a26864210eca408623f2079865432101f7034c32299008fb81661194c0847dc070eca620843e1437846530211c6a13c22b18090e35061d58c50087c24af0c8a640238d247854631021c690c3a9b0a100f8459e1950c84071a28f0ac8624038d128765204310f483ac3b219080ce41961d18c8046720ab08ec6042339037865310421f061c3a3298108e330a1d158c04871982f0ac628043e0a58764532011c65243aa318810e3285e14d850807c12d0eca8642038c948756431201c6493c329021887a21e15d90c8406710d0ae8c64023388585476302119c41c3a3298108aa10e1d914c8045504b0eca864202a8168765432100fa03f113809815032445) e10k44TLLRLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2b1130aa220189991083b42a1900c69605e1914c84234a859859086148490c22a0540c80e04a) e10k44Z)
@@ -2249,15 +1865,12 @@ private def e10k44TLLRLRR : E19B.Tree :=
  (e10k44U 0x5263127465046145343202108754216305cf834b90aa301ae7c15e5950c841a0608f2ca86240cf70289436510267b80cc1a2b08133990661950c4819cc1530ca68420c7e0698435620163f02bc21b2881339485e158d04819ca24f0ac86420c7d0678346520163e82d60e4106310a8160321a7) (e10k44N e10k44Z
  (e10k44U 0x22305424551043231078653142089a1c64564422ca212418a41281c029) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRLR : E19B.Tree :=
   e10k44N e10k44TLLRLRL (e10k44U 0x22bc3ab1a3022919b3aa0b19090084c32a1900893815e18d5048049244d0e6a84022452158763410211888ac3b2190808e43161d90c80443a0b0ec6a8240248a286735420112250c2bb1a08108c24615d90c840471190aec8640221c8587463510211228f811c0c80b016185) e10k44TLLRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRL : E19B.Tree :=
   e10k44N e10k44TLLRLL (e10k44U 0x9d88d195dc951858d155c108cc8044261d90c0841dc06d0ae864200e944867543021072a1b42ba18900385095da0d04081c282d0ea864200e92486574302107291b43aa18900384895e18d04081c242b0ec862400dd0a36874520106281c32ba190803a311a1d50c0841c9870cae862400e0c275683410207060c33aa190803a291a15d0c0841c9470cea862400e0a275863410207050c2bb218900372298e1d1480418906ecb0682040dc5187365421006221bb429a0810370c61d8d5084018847c84d00b01a324) e10k44TLLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1d59590490d0d44808421d0c841962a3070eca86421179828765432018b6c0bc3229900c58485619cd084223a070e8c6a403160c185764321088e41e915840a8a118320a4150320e9) e10k44Z)
@@ -2269,7 +1882,6 @@ private def e10k44TLLRRLLL : E19B.Tree :=
  (e10k44U 0xc2ae24ac64a8c02a4808664212eca86420b1e0697654320158d02c33a18a812c55161d950c841622890eac86204b0d4186745312058491343aa1908298419e1950c8054da0b0eac86204b04c18756432014d422f1138148250520e026147) (e10k44N e10k44Z
  (e10k44U 0x191550d14d4d0c084488410de19440a1b302f086ca2410d86287654321086c0e6915824889188450a21480e069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xa06480820286aa46421c44e10322462122248541283800a) e10k44Z)
@@ -2281,11 +1893,9 @@ private def e10k44TLLRRLLR : E19B.Tree :=
  (e10k44U 0x2b23293a82120b191a99208083c3229900b1d8161d950c8418e406d06ae8402b3d4158763421062e891c3b2a1082a840e18dd50805729830ae6c8402c50a183765421053e41f11382484a08c15032107) (e10k44N e10k44Z
  (e10k44U 0x2402450515423321087635421089b10e854a35082906320640c81c029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRLL : E19B.Tree :=
   e10k44N e10k44TLLRRLLL (e10k44U 0x115cd1588559210d5994c108c084425d590c8406fc0b2ae8c624037e0383564201717291b2c1ba0900dd4891a0dd448067a430a68c420e2e5156857342101ba8a24339a9080cf44521d94c8405d2126eb0c84202890535768412014481c23b1a9080c524611d58c4805711306cae82402688387436512018a30c3a3299080ae12618dd508404d08b0ae6c82402342387563421011a0af811c1482901c265) e10k44TLLRRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x7525106564434350122108743652108b830e616440cc2284510a816032029) e10k44Z)
@@ -2297,7 +1907,6 @@ private def e10k44TLLRRLRL : E19B.Tree :=
  (e10k44U 0x58950d5145d194058c0d0884261590c8417ec8530ac86402bea419875432105e5124c3aa1900ae088661d90c8415840d0ce8a6402b48a187563420158c28f20b420a620640e0160e7) (e10k44N e10k44Z
  (e10k44U 0xa8ca6a428a082084664210cea8624110582685734102882c0e5168406a2148250620b01a049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x8aa82122819899087113840c9222450928260861503200b) e10k44Z)
@@ -2309,15 +1918,12 @@ private def e10k44TLLRRLRR : E19B.Tree :=
  (e10k44U 0x6024375024653354101423210974635120665214c1ba290832e90661cd5084181c432f0c86420cae0997863421057b02c2a3b189033130a10dd948418f98308e6ca420b58a187643521059618f20b4206460a813034127) (e10k44N e10k44Z
  (e10k44U 0xcac288a40a6606a424820ce70a84211494137856412088081f213440c92188450a41881a049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRLR : E19B.Tree :=
   e10k44N e10k44TLLRRLRL (e10k44U 0x1591c4d4c849950d19d89410c8416609d8c408c4432b0e4c62046211985762310231049b4293a08114444e195c90408a212c704ae820450a183675241022844b4193aa0811418618dc950408a0a3e0244490941e00e126) e10k44TLLRRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRL : E19B.Tree :=
   e10k44N e10k44TLLRRLL (e10k44U 0x246158051474650465120423332108654321070f581b43aa1908079c08a6195d0403be032904cea201d2219846275100e908cc3b2a1080748165521cd84035c0664c90ae201d1813628457100e8a09b2c39208074424a1d518c4035a07068a4ec201bc918375642100de42c2192bb0806f1861cd9508403788b2ac6e48201bc299657324100de0cd909a1442901c225) e10k44TLLRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x80a406228caca8646420cb0e8642116d846587431208c8c16915840c88912310a816034049) e10k44Z)
@@ -2329,7 +1935,6 @@ private def e10k44TLLRRRLL : E19B.Tree :=
  (e10k44U 0x1590495c94054594cc80d108421d950c84178c0d0eca86240bc2035873642105a690a3c32989029440e1d158c841729830aec68420b0c917486531204ea41ea154308310680d01a0e7) (e10k44N e10k44Z
  (e10k44U 0x663540564135143220210683754210876a17412c40c86182320640a816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xa4cc0288686ca240421a4561033048a118320a21483400a) e10k44Z)
@@ -2341,11 +1946,9 @@ private def e10k44TLLRRRLR : E19B.Tree :=
  (e10k44U 0x451153676054544763230121087654321065b033c3229900b2d81561d8d04818f2250ae6c8204c78a187465321058826711382484a086150320a7) (e10k44N e10k44Z
  (e10k44U 0xca4c88aa206606a248420f0c6a82411452247865321088081ea15440cc2184320620d01a049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRRL : E19B.Tree :=
   e10k44N e10k44TLLRRRLL (e10k44U 0x1948055080c8159504d0c84261d948c407bc128f0c4a6203dd117496523011ee4544a3129808f714a1d94c904083070b30e4280630c1a8657214301860ce454a2987080e0e5) e10k44TLLRRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xa628a68a608644a4221e047103212511182a0941282600a) e10k44Z)
@@ -2365,23 +1968,18 @@ private def e10k44TLLRRRR : E19B.Tree :=
  (e10k44U 0x217201041650354543221097625341069310cbb2a190834b8161d9490c41a4a230ec8a4620d2d0986754210369438c3b29a1083451c21cc9914416c0c32e6c4a820b605197632541058a18e854c348418981502c127) (e10k44N e10k44Z
  (e10k44U 0x85d4498151510cc84084219d50c8062ac0b0cae680431560363874510288cc0e317020c491182a09218854069) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRRR : E19B.Tree :=
   e10k44N e10k44TLLRRRL (e10k44U 0x1b9232b9ab0a202912a31b19809084ac3a19080a5a121a5cd048052d052b0e862042a68198574321014b2244b39a0900a590a615d0c40854c8330ec864202760c65874321014ac22b4b9a0900a5609961d0c40854b02d0ae864202954459673412014aa1342ba18810a950561d90c8404ea18eb2c682402749279563412013a296607404c0a816205) e10k44TLLRRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLRR : E19B.Tree :=
   e10k44N e10k44TLLRRL (e10k44U 0x192150dd81908dd5d0c9945084d484021d5084c183140f30ca86420186069865432100c102cc21b289006080e1d94c90402fb0d308642a0c115858675432100bcc24c10a182b04560e190dd44802f304870eca420175818715240360b491ac21bb090055489214dd84802a2430e482a60c1690d5876432100aa86243b299080544261d4d048181520e70ae8c42012d06386745210086829c22b389004340de145080d82d1870a68ce240154c28435671200a860bc212898305a256159cd08402a92908ce6a4201509178351420605443c1bab210804b21a0dd9508402190b06a8ec24010c838746532100a024bc1a2b09003d10de190d4840280630e86ca2400f42378563421007a0ac3b2a190803d0361d950c8401700fa8550320344a4) e10k44TLLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLLR : E19B.Tree :=
   e10k44N e10k44TLLRL (e10k44U 0x1d9505814c510c05d894d8950c8840a1c59410c1024850e2ca8060812228716543004090943b0a821820450a1d85500c1022450ec2a8600811128765104304086143b28a01820428a1d9450c01021304e2ca086080a4827165403040514138b2a1802028609d85410c1012904ec2a8060809282761543004048c13b2882182023209d94500c1011504eca286008089872165043040324390b2a0182018a1c85950c0100c30e4c2a086080548726154030402943930aa180201461c994410c100990e4ca28060804a87265143004024f811c40e363) e10k44TLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLL : E19B.Tree :=
   e10k44N e10k44TLLL (e10k44U 0x284133bc228b31023a83b4289221991884c39b290800c88a61cd948040644330ec6a4200321298763520101908cc3b2990800c82a61d94c8040641290e6ca4200312248736520101890a43b1a90800c44921d8d48040622290eca64200310a48765320101884c239b290800c28a11cd948040614308ec6a4200309284763520101848c23b2990800c22a11d94c804061130e86ca4200306287436520101830c3a31a90800c14a1d18d4804060a30e8ca64200304a87465320101824f801e00e303) e10k44TLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xb2a8b2119a189201083a4329900c52605e0d9508062aa8290eca64211150385736420189450e616440a8610c320a415032089) e10k44Z)
@@ -2393,7 +1991,6 @@ private def e10k44TLRLLLLL : E19B.Tree :=
  (e10k44U 0x8a64a8ac6a864402064820f06ca8420af1418756324105402c619703244288c18816047) (e10k44N e10k44Z
  (e10k44U 0x10256545414334031221078564321086580d3121304b2142288540b01a029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x8a68c420820a4866421945a102b04a2118310620b01600a) e10k44Z)
@@ -2405,11 +2002,9 @@ private def e10k44TLRLLLLR : E19B.Tree :=
  (e10k44U 0xca8c6ca844a648068a0642220aec906240c392236785421052c81baa34189030d309961d0c40970922c70ea8420a04838765432105c41a6a15440cc20c20d01a0c7) (e10k44N e10k44Z
  (e10k44U 0x119015491584cc084d084151a1cc84220b02b0ec684211151185736421087e50e516840aa110c320640e016069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLLL : E19B.Tree :=
   e10k44N e10k44TLRLLLLL (e10k44U 0x115d854dd20d1d841558c488c0850261950c84065c0d30ac8624032a03876531042192a1bc1b2a0900c8509e1158c40863a82f0c6a84203192478635420118a90bc2b1a0900b544961d90c8404fa0c90eca64202790378653104219261c39b2a0900c830a1d158c408639830ec6a8420318a487635420118a50c3ab1a0900b524a15d90c8404f90d08eca64202788387365421011221f11380981502a265) e10k44TLRLLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1d8815885890d0d8540841a11d4c84232282d0e8a642116d214876532108a281f113840c8a1845209815032069) e10k44Z)
@@ -2421,7 +2016,6 @@ private def e10k44TLRLLLRL : E19B.Tree :=
  (e10k44U 0x18949598151500cc50c88425d8d508417bc42f0ca82640bd90987653412058a1a6894c344428d00981c067) (e10k44N e10k44Z
  (e10k44U 0xca4406c02a802688464210eca864210f606876543102878c0ea154218490942286811832049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x32a8221a1a908910821bc32900c6d605e10d94842370c5a45610324889188450a21483804a) e10k44Z)
@@ -2433,15 +2027,12 @@ private def e10k44TLRLLLRR : E19B.Tree :=
  (e10k44U 0x58901595905490d48cc0490421d95040c98950728eca6240ca28294576310265740cba329908319912591d4c4098c4832ec8a6420cb224967453120653114c3b2990828680e15d90c4816e92508eca6420a74838675431205bc19630f020c460941482a167) (e10k44N e10k44Z
  (e10k44U 0x1134536520540432132105863742018a490ea15440ac1188310680c81c029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLLR : E19B.Tree :=
   e10k44N e10k44TLRLLLRL (e10k44U 0x519d5451a01c8591d50d88cc84021950c841c64e0ad2ea864204370486325401719381b4a1ba89010dc08e61d9484084e030a4c6802e3ea2398437612020b114c29bb09010088614d09841c7d41b30ec864204160c98765321020104cc33a29080d781661159c4806bc072ac48602e3e94358346712020aa1241ab3890100506550d8841c7d22ab0ce6842041514486735210200889c3b2a1080d7414e151d84806ba070e8ca64203a84997345612017e21cbb21a9080ea0c61d0d944805f8472eac684202fc1587654321017e06da0d410c32034365) e10k44TLRLLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLL : E19B.Tree :=
   e10k44N e10k44TLRLLLL (e10k44U 0x50656246312462405135432109876543100b701943ab209805b416095d850c02d912ea50c820616c465782614030b6154bc31082185b0721d950c8403301ea930e420613c0e98547213009e06b42ba118804f02e19d50c8402780fa4548c90e2164) e10k44TLRLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x18d04c150150c88844211cd9484231308f0c62a841165308736514028b2646835143885122320a41480e069) e10k44Z)
@@ -2453,7 +2044,6 @@ private def e10k44TLRLLRLL : E19B.Tree :=
  (e10k44U 0x12525153146504340322109864532105b510c2bb219082d9605a1d450c8164a230cea82640b60a886735421054050e19682c4248680d00e0a7) (e10k44N e10k44Z
  (e10k44U 0x329102a1aaa08a18119087811c20c52124308980a816009) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xac8248c6660ca2844218c5c103304a2118250681482600a) e10k44Z)
@@ -2465,11 +2055,9 @@ private def e10k44TLRLLRLR : E19B.Tree :=
  (e10k44U 0x1588415d458c9950d050c880421d950c80592c0b0eca86420c92035837462015d4a0a439b2900b16484e1d91484151207086aec402b40c183756421055242f11382285108c160320e7) (e10k44N e10k44Z
  (e10k44U 0x4c95184d014c10944c8425d194c80625c832ec8a64031322197654321088901f10b820a61148260540c82c069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLRL : E19B.Tree :=
   e10k44N e10k44TLRLLRLL (e10k44U 0x32c3091b828812033991b228a190843a19082b0f681e61950c8407ac0d30ca864203d2059865432101e701c3aa190b00f261a615084c1858b0b0eca864203c58498432105611ec1c3b2a19080f0609961d0c80477b032ca64208e311436857342101dca1342b9a1008e450561d90c80471a130e6a4208c1c1075876342101b2832c3b1a1080c641561d8d084064206d26a2408e310a38675432101dc51433aa19008e4286159cd080471922f0a62408c1c0878567432101b24342b3a19080c6216159d0c84064106eca8420703b4638765432101d8313c21b29080e21861cd91484056086f0c6a84202b0238765432100f803e61640a816034405) e10k44TLRLLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLRRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x26040246884062864218c50321304a09c8188540b01a00a) e10k44Z)
@@ -2481,7 +2069,6 @@ private def e10k44TLRLLRRL : E19B.Tree :=
  (e10k44U 0x72156321465344043503122108765420315eb41cabb21890300a0a519d4c40981d032ec8a6420c1224967453120603114bc3218902b280e151d8c4096b18306eca82409f4838754632105ae326a0d420c4a0941881a127) (e10k44N e10k44Z
  (e10k44U 0xac628a0664c8026a48420cb0e684211018186735421087c50e616440ca2124310580a816049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x28686aa04042421c44e10328292224611424a0981503200c) e10k44Z)
@@ -2493,19 +2080,15 @@ private def e10k44TLRLLRRR : E19B.Tree :=
  (e10k44U 0x172653751041654635432021078214350667f03c3b2a190833e81a1d950c8419ec0b0eca86240cf20368354720166ca09c3aa30902ff40e194dd08059b14306aec8240bfc8387654321049203e6164308320a415032127) (e10k44N e10k44Z
  (e10k44U 0xe6c8aac6462808642a420b0ec6842113d1184736521089050ec14c40cc21842a06416016049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLRR : E19B.Tree :=
   e10k44N e10k44TLRLLRRL (e10k44U 0x51046301436345543453222011087654321024b81c3b2a1908124c0a151d8c8049260324ad0680247a8196825341023d114c33a918811580dd4a190c048f282f0ca486204791246857321022a81c993b2a0091b3065d8c950408d8652c3484508c1482a166) e10k44TLRLLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLLR : E19B.Tree :=
   e10k44N e10k44TLRLLRL (e10k44U 0x1914d5d059d05588415190ccc08841e1950c84043a88f0ca6824021d4278635410210ca0b43a9a090085449a1d50c84042a190eca8642021cc487653412010e6143b1aa08108630619d4d0480429250cea864202148c87635410210830f412c04c0a816165) e10k44TLRLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLL : E19B.Tree :=
   e10k44N e10k44TLRLLL (e10k44U 0xac88ca62e2e8ca664eaa8428c644020d0ae864200bd4448376521005ca1241bb290082e505a1d50c84017a4890e6ca4200b92248736520105c90a43b2990802d42921d94c80416a130cae864200bcc484376521005c61421bb290082e30619d50c8401794908e6ca4200b8a284736520105c50c23b2990802d22a11d94c80416912ec906a4200b45276483520105a28bb421a90802d0c9da10d480416863c84d00e00e284) e10k44TLRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x14059c514918d0d4480841d59040ca22cc0f0eca8642117e068765432108bd02b2c3a189045e80d9e114c8422b242ec906a421158c187654321086a03e91583048a118320a4150320e9) e10k44Z)
@@ -2517,7 +2100,6 @@ private def e10k44TLRLRLLL : E19B.Tree :=
  (e10k44U 0x12a32aa18a0111a80a19083c11a30a82bc1921cc9914415e0c50e6ca4280ab84c78632541055c196a15430c909820a816087) (e10k44N e10k44Z
  (e10k44U 0x46564353413230125421043876510286ec0e516828889148450c20c80e029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x14d00145051488cc841e1194c48235a85c44e10322262124248541283802a) e10k44Z)
@@ -2529,11 +2111,9 @@ private def e10k44TLRLRLLR : E19B.Tree :=
  (e10k44U 0x19dc94d418194851090c484c21d950c8058cc0b0eca86420c6203876431025616c1b2c3a1890317609961d0c8058b302d08ea6402c51414876532104ee81c33a29900adb28611d94c8414c1070ea8c6402b706187465321053222e51682284609413032167) (e10k44N e10k44Z
  (e10k44U 0x54c91855140c11484c8425d194c84224c832ec8a62411222297654312088701f10b820c61148260520d02a069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRLL : E19B.Tree :=
   e10k44N e10k44TLRLRLLL (e10k44U 0x18949504e1d950454d0c9811c0c84261950c8406f40b30ac8624037a03975431206138c2c3b2a19080dd6125d14c40984e3070eac86240375825487632101a8c0ac3b1a1080b744521d94c8406721290eca642027d0548675312013e81bc2a1900b0c430e191d4c4806c9850a6ec824031cc178453210618852c33a299080d929215cd908406394308eca64202488584675312012441c3a31a8900ab145e0d9504804c0870ec86a4202ac3178635421013012ec14c0981502c2e5) e10k44TLRLRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x5621506364344310522108743652108b430e6164406c2284510a816032029) e10k44Z)
@@ -2545,7 +2125,6 @@ private def e10k44TLRLRLRL : E19B.Tree :=
  (e10k44U 0x58672464765401153303422107586410325b321cbab218902fa90a5d590c4097dc8330ea86420b92249875431205df114c3b218902af80e19d14c4817494508eca6420a44838746532104fa21f20b420c620620d01a127) (e10k44N e10k44Z
  (e10k44U 0x52453264104510423321086754312088301e5168304a2148250620b01a029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x561154403223132108674532108e0c0e91582448a184460c8288520d00e02b) e10k44Z)
@@ -2557,15 +2136,12 @@ private def e10k44TLRLRLRR : E19B.Tree :=
  (e10k44U 0x316301528021732405454321097654321066302cbab2189033180e0dd95084181302f08a6c420ca91178546321065484bc21b29082bb415e10d584815da07086eac420b20c184736521059050ec14c10c290981a054127) (e10k44N e10k44Z
  (e10k44U 0x6650441552333051242109856320148a8c1c33aa189045160a1d950c84229b0290eca64210e90384765321087c41e317040ca2118250641482a0a9) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRLR : E19B.Tree :=
   e10k44N e10k44TLRLRLRL (e10k44U 0x7614522164545375456230312107865432102318134baa1908117c0660dd508408b482a6d0e84204558158736420122690ac3b1a10811444a1cc995040890c3582986104c0a8160e6) e10k44TLRLRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRL : E19B.Tree :=
   e10k44N e10k44TLRLRLL (e10k44U 0x206547053642464322543521113008423176050f181b43aa1908077c09261d8c8403b6032904cea201ce219846275100e708cc3b2990807481a5961cd0403540664c90ae201cd813628457100e6a0a32c39188074428a1d950c4035207068a4ec201b8918432576100dc30d909a1442901a1a5) e10k44TLRLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2130605465405413232104635210878cb03c3b2a1908464819961d0c8063240b0eca8642118e0387654321086e03e915830889114320a2148380a9) e10k44Z)
@@ -2577,7 +2153,6 @@ private def e10k44TLRLRRLL : E19B.Tree :=
  (e10k44U 0xac2c248a6a0eac8a6406284212eca86420bb6069765431205d901cba10982b2a060e1d950c48175b050eca86420ba9817856342105b688bc32299082ac419e1914c48151a070ae6c8420b04a18376542104e641ec14c188290681501a147) (e10k44N e10k44Z
  (e10k44U 0xac8a2c8a68a60644842210eca864210ee06687543210870837811c212511182a09412826049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x31a0a82a1910108832c3918a046f641a149c4d0237ac18658319206521142c08c1482a04a) e10k44Z)
@@ -2589,11 +2164,9 @@ private def e10k44TLRLRRLR : E19B.Tree :=
  (e10k44U 0x84d5d898c11540c910c944425d18d448193c85306c8a420c6a41986354210615124bc2a190832882661d50c8415c40b0a8ec6240c88c284376521062a60f20b420c460a8118340e7) (e10k44N e10k44Z
  (e10k44U 0x15194959010cc0d0488441e18d5048227a4470eca84211090384376521089460ea15440cc2124320941881a069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRRL : E19B.Tree :=
   e10k44N e10k44TLRLRRLL (e10k44U 0x98414c19450d14414d0890c841d9610c84080b80ed0a86420405a06487532101f8c0b42390a980eb521a11d4c84075a84d0e842a603ad286874532101d6914323891a80eb342191cd4480759890ce8246a03acb08674351201d65243ab121880f6149e159084c07b0990eca486203d8327865421301ec16629454c20c80e1e5) e10k44TLRLRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x4406a06a82a08486421c44e10322849094228581183200a) e10k44Z)
@@ -2613,19 +2186,15 @@ private def e10k44TLRLRRR : E19B.Tree :=
  (e10k44U 0x10516570531462564343022108762403156a903c3b2a190835381a19d50c841a940af0ca86240d4603867241035692a1bc2b21890344509e1158c0859b28290eca6240b4d0387564321066c60c33a29900b4328611d94c8416e10af08ca6240b0c4387654321049a03f113824849098150321a7) (e10k44N e10k44Z
  (e10k44U 0xe648c6a4826408624ca20ace708421145215768342108a288f811c40c861444a0c829016049) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLRR : E19B.Tree :=
   e10k44N e10k44TLRLRRL (e10k44U 0x150cd18d1595049c1508cc04841a1d50c84053a430cae6824029cc17856241301483243b2a11880a418a1d9508c40530c30eac842602704c786524310138196a15430c0a8160e5) e10k44TLRLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRLR : E19B.Tree :=
   e10k44N e10k44TLRLRL (e10k44U 0xa30a2804c0ce82e8ca0c44a668e64210ca84062e166079875432100b1034c3aa190805781661d14c4802bc072eca628401598698532140607ec2bb42a19080556126148c41181fb06ed08a6240155827685431020a8c0cb3a98a1005651a560c850181fa8af0ca864201554495823104607ea1bc3229890055509e1950c4082a28290eca642014d0996543021705083a43b2990804741921d94c84020a0a90eac6240105037854310260a451c33a29890051289d60d9008428142f0a68240c148958675432100a24a3ac31a100850245e15080c581610f08eca64201248684765321008442c23ab189004220dd610c4098290c70ec8a6240144627853640210a030bac1a09030521561d950c840288a8f0ac684021405175842031605823c3a32990804911a1d194c8402108b0e8ac62401084368735412007811b43a9a10803c0561d950c8401680f9859016034584) e10k44TLRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRL : E19B.Tree :=
   e10k44N e10k44TLRLL (e10k44U 0xad0ec2864a026eca820648486ca42130eca826006a0598765431003501943b09aa001a444a1d8c55000d2130426eca80068c182317654003450c3b1a92080211561cd8945000e8a90ec6a42800845387362541003a294c1209b280171461d8c950401089b0e6ca42800744c87632514004225c39b2920801d12a6090c59400b892f048ca26005c4578246531002e21c39b292080210d61d8c945000e8690e6ca42800843387632541003a194c2109b280170c61cd8950401085b0ec6a42800742c87362514004215c3b1a920801d0aa6108c59400b852f084ca26005c2578426531002e11c3b2920980170561d9490c400b8270eca8426005c0d87654231002e05ec14c30c443) e10k44TLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x280881b2321aa1901108842a19083b45981e1d950c8422c40d0ce8a6403162058765432108af01bb42a1900c56605e1914c8422b284d0ea864211190387654321086603e616421852124308a815032109) e10k44Z)
@@ -2637,7 +2206,6 @@ private def e10k44TLRRLLLL : E19B.Tree :=
  (e10k44U 0x9cc15114c50d99488c415084252194c4815ed0528eac6204ada8198465321057f224c1b2a100ac09065d8d50409594430e8c6a420ab45487645310253a14e30f020a46094130260e7) (e10k44N e10k44Z
  (e10k44U 0x365635265414401323210867453021868917113828850924250580c80e029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x98c94d04010d084c841a0dd5080635283c44e102a0c62144250520e02602a) e10k44Z)
@@ -2649,11 +2217,9 @@ private def e10k44TLRRLLLR : E19B.Tree :=
  (e10k44U 0x2abb1122ba809231a181920884aa430811b1348d61d18c84188244b0e8c6420c112137685421052e81acc230811b1330e151d8c841881850a8ec6420c10c173865421052e41b42ba19082e4145a0dd50841410870cea86420b903186735421050411f213440ca21480d01a187) (e10k44N e10k44Z
  (e10k44U 0x4602c04a864aa8082642090ac6e4211111148657321088884ec14c40a83106290981a054049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLLL : E19B.Tree :=
   e10k44N e10k44TLRRLLLL (e10k44U 0x31bb213a9992b2093289a810a04c3aa09900cd825a1d4508c066a230e6ca8420354c186715432019250c3a3129880c114a609458d00520a32e8ca42603044c78256143014824ec14a3141c00e105) e10k44TLRRLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x6660132545403122105498732108d038c3b2a19084671c2615184c82268c2f0ac862411345187654321089a18e8552412cc20a418981502c0a9) e10k44Z)
@@ -2665,7 +2231,6 @@ private def e10k44TLRRLLRL : E19B.Tree :=
  (e10k44U 0xc42286cc4a80a8ac8606424210eca86420bea068674532015f302b42ba18902d050a191d4c8417318908eac6402a30858746532104da2372134248510a20e0160c7) (e10k44N e10k44Z
  (e10k44U 0x64512476550301433221087365421087c616a15440cc20c2260640a816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x4002a0a862cc4421c0cc90d2848a144460a21480e00a) e10k44Z)
@@ -2677,15 +2242,12 @@ private def e10k44TLRRLLRR : E19B.Tree :=
  (e10k44U 0x284aeca8426a4c8ac6064282090eca6420ca50975386412064e61421bb290831b305d20d94841969430ec86a420bcc3478635421054c12ec14c40cc2098150260c7) (e10k44N e10k44Z
  (e10k44U 0x5214635304310522108756214308a82c61949482f0222448681500e029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLLR : E19B.Tree :=
   e10k44N e10k44TLRRLLRL (e10k44U 0x18054c9451c2081891d9550c50c8421950c841c7c60ad2ea8642043f04864321057129819cc33a90810dc08e619d480486602ea6c2409036e2398537621020b114c29bb100904885d448d81206dc1730eca64204160a98765320120904cc2ba31080e1816615d188406c4072ac64209036d4348356721020aa1241ab390090450654858c1206da2690ce6a42041512486735201208889c3ab21080e1414e1d5908406c20728c64a02e4204b8746532101ea2543a3299008f41265cd15884061087086ca402e420339764352101ea194bb21a9008f40c61d0d94840610472eac684203081387654321018405da0d410c320383e5) e10k44TLRRLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLL : E19B.Tree :=
   e10k44N e10k44TLRRLLL (e10k44U 0x10a32bab391a3b20a89a292b019084abb2190806ba0a4e1d948403550330ae4c6201a6119875623100d304c2bb2190806b6090e1d948403530290ae4c6201a5114875623100d284c2132b9880683061189d4c40341430e6ca482019c498763254100ce18ec04e0a41500e185) e10k44TLRRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x3421345505430212105634218708ba8c7032a454b0124460921880e029) e10k44Z)
@@ -2697,7 +2259,6 @@ private def e10k44TLRRLRLL : E19B.Tree :=
  (e10k44U 0x54747565410462534303212108765432015c902c3b2a19082e380da1cd508056e2426f0ca8420a3d035873420165b261c3b2a19082d530a1d950c80568182e70ca84209ec8378365421051021ea154308320640c81c127) (e10k44N e10k44Z
  (e10k44U 0x1932a20ab20a82a1919087412c40ca2182190580a816009) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x4549941110d4c088441a0dd1448235a858c5c10320a4a114288981905202a) e10k44Z)
@@ -2709,11 +2270,9 @@ private def e10k44TLRRLRLR : E19B.Tree :=
  (e10k44U 0x1d48151899419114c0cc4908421d950c84194c0d0eca86402ca205658743120628c13243a9881316605a11d4c4098f2830ea8c6402b386487465320153422e516822846094118320e7) (e10k44N e10k44Z
  (e10k44U 0xc28c42c8686a60a2844210eca86421146068765432108a102e3170304a21182506814826049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLRL : E19B.Tree :=
   e10k44N e10k44TLRRLRLL (e10k44U 0x1a1c559c9114d1460c0c49158c804214c98411c75c0f2eca864204160697654321020902cbb2a190810380e58c90415c5b306c90ea6420409825378642101fac0c9932082b8cd48da1d14c48078244af06c842039d218543612071cc8ab43aa19080f14515e18d0804742230a84c206e1d5074876532101ba83243b299080d141521d94c8406820708eca642038c8983765421016a41b932988240fa18e1d0d94840770c50e86ca420390618647352101ca28c31baa1080b810e19cd50840578470cea684202c0158765432100fe03e915818816034365) e10k44TLRRLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2893b1229a02918990833c229908469485d920d484234983a4560c1228460c8290540c80e04a) e10k44Z)
@@ -2733,15 +2292,12 @@ private def e10k44TLRRLRR : E19B.Tree :=
  (e10k44U 0x181cc50540c9140550c8841e158904c19fb810eca84620cfda0658734210684c0bc2329900b3b509e19008d459da610e8c40a62cecc887643502167652619494c22a0540c80e0e7) (e10k44N e10k44Z
  (e10k44U 0x6351452534030452132105637842108a6a0f412c40c851844a0c81881a029) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRLR : E19B.Tree :=
   e10k44N e10k44TLRRLRL (e10k44U 0x4278265347653424153015760321098654321012b01c3ab2101889448da1cd5084049244d0e68a4022492158763420111a88ac3b2190808d428e1d95084043206f0ac84062250a3867354210124514339a290089228615d8d0804469230aec864202348a83765421010c41c3a31a90088a1461d194c840450950e6ca84202104387635421010611f811c0c80b01a225) e10k44TLRRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRL : E19B.Tree :=
   e10k44N e10k44TLRRLL (e10k44U 0x39b1c2b1231a2b910229a8b390980a04c3aa190804681a61d50c8042340b0cea846201154686754230108aa2bc2b21908044511e1950c48021a84f0ca8620410d4168753412008489343a9a08104244521d94c8401f21890eca64200e10648765320107082b43aa1188045319a1d508c042298b0eac86420110c48765431200866143b2a188104330619d4d0480211250cea682041089184765321007c46423b2990803821a11d94c8041c10b0ec6a82401046287635410208230c3a32990803311a1d194c8041988bd04b01a016344) e10k44TLRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x3a1b29900aa18091082a1b3c10845d701921d4c8422cb10d08e6a241165508643751028b270643494988310a2186815032089) e10k44Z)
@@ -2753,7 +2309,6 @@ private def e10k44TLRRRLLL : E19B.Tree :=
  (e10k44U 0x18d0c54550c98048150c842619148c4164c42f0ca86420b251187465320159a58c33aa19082c52c215d188c414e1432aec86420a70918765432104d618f052c2c8218540b01a0e7) (e10k44N e10k44Z
  (e10k44U 0x28a309a8a92a0121a19086c14c308508a42604c0a816009) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2620a84a08266421a154904b3082906260621502c00a) e10k44Z)
@@ -2765,11 +2320,9 @@ private def e10k44TLRRRLLR : E19B.Tree :=
  (e10k44U 0x54612657342613534325410087653402161941cabb2189031aa0a55d8d04098e5032ec6a8240c3a22986543210633064c3b219082b680e151d8c4818a98506ec8a4209e0838753641205d2316a0d420c4a09212834127) (e10k44N e10k44Z
  (e10k44U 0xcc0a602aa8482804664212ec86204b13583768543120890c13b42a190844c60561d90c8421ea070eca86421128c185764321087241e915840c8a11829054128320c9) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRLL : E19B.Tree :=
   e10k44N e10k44TLRRRLLL (e10k44U 0xaa1b11a092b3b22aa91983a010883c32a10818b6a1656190c840705092d0a8624037e829586431021ad40cc3a9a0900de84a61d4d04086942330eca62042fa0989756421015302cc32a10818b6615d6190c84070308ed0a8624037d827586431021acc0b43a9a0900de449a1d4d04086922290eca62042f90939756421015282c339aa0900da28a19cd504086514306eca84202548587645310216414ec06c0861a01c285) e10k44TLRRRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1559114d148c8c904004410de19440a30302f086ca241184628765432108c20e6915840c922246211428852069) e10k44Z)
@@ -2781,7 +2334,6 @@ private def e10k44TLRRRLRL : E19B.Tree :=
  (e10k44U 0x2bc2132a132a01289981a09084bab218902fd90a61590c8057dc8330ea86240bc2229875432015c310cc3b219082b181a19d14c481761450cea86402b58a187563420159628f20b4206620680d01a107) (e10k44N e10k44Z
  (e10k44U 0xcac68824a80820a4664210eca6842110182876543201882c0e516840ca2118308640a816049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x206443435511202107685432018e2c0e915840a9122861118320a21483402b) e10k44Z)
@@ -2793,15 +2345,12 @@ private def e10k44TLRRRLRR : E19B.Tree :=
  (e10k44U 0xe84ca6486a480220a86420f12a42860cc218978524310627093cc2a1098313831e18c85501918710ec64a820be0327863521405f016740aa212651223080e0c7) (e10k44N e10k44Z
  (e10k44U 0x6564154253630352142106875342108a2896c14c40cc21842a06216016029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRLR : E19B.Tree :=
   e10k44N e10k44TLRRRLRL (e10k44U 0x81059405159949055100ccc88421d588410c8ee06f2ca864204730279563420123980bc2b1082191da0e5d950c8408e5052eac684024728198764321022301bcab2190091b505e594d08408da44b0ec864204490397564320123660cbb29a10811b28a15d90c8408910732330250620b01a1a6) e10k44TLRRRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRL : E19B.Tree :=
   e10k44N e10k44TLRRRLL (e10k44U 0x215dc9059558c84558d11908cc0841da150c8403fb08ed08a62401fd827685431020fcc0bc32a190807f511e1914c4803fa84f0ca862041f9414876532100fa84c33a2989007c289d60d900843d9430cea864201f0947586342010f648c3b22989007c189e14d900843d8c30eca864201f0547856342010f628e61640580d00e1e5) e10k44TLRRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x6604203165455401232109854320168cec1c3b2a189045c60a1d950c40a31b02b0ce682411310385764312089841e915840c8a118308a4150320a9) e10k44Z)
@@ -2813,7 +2362,6 @@ private def e10k44TLRRRRLL : E19B.Tree :=
  (e10k44U 0x31390a8ab1a109a021a9084c30aa1182d8885e19450c816c2230e6a8c420b9cc187654132058a44e914a344380580d00e087) (e10k44N e10k44Z
  (e10k44U 0xac2866c8aa48086a42420f0ac864210ed42865743210874617412c40c861122286815026049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xa0c2c4ca842064218652530b02a11881c04c0a81600a) e10k44Z)
@@ -2825,11 +2373,9 @@ private def e10k44TLRRRRLR : E19B.Tree :=
  (e10k44U 0x101498d818d54514d004d088425d18d484197c89308c6a240cb642986345120601114ac32188132b82661d4d04815b4070c6ea8420c80c487643512058c19720b420c450a2128380e7) (e10k44N e10k44Z
  (e10k44U 0x44a022a6a28660a8844210cea8620514d8168735410289890e317040aa11182486815026049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRRL : E19B.Tree :=
   e10k44N e10k44TLRRRRLL (e10k44U 0x6738746546737432551453122100086752143021503c3b2a190810981a1d0d9480484c0a870eca042426034653871021ce90a343a98900e7428d1a15c0845d206c86af020439cc16478351201ce4921c33a8108ba20e1d194c84073898d068ae4022e8457864352101ce1a4321ba9008ba095a15cd08405d02d0cea864202e80e87654321010003ea15430831032225) e10k44TLRRRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1180d404904c1108c8421d950c84235303a85510321849094228681183202a) e10k44Z)
@@ -2849,27 +2395,21 @@ private def e10k44TLRRRRR : E19B.Tree :=
  (e10k44U 0x2c13833011ab082229a1909084b2ba189035290a5d194c409abc830cae62804d26259765432106ab124bb229881351886595d0c481a742530ec86420c620698754320165702c32ba189033930a191d4c409a31830ce8a6204ce0a187645320159612f10b82064a09815032187) (e10k44N e10k44Z
  (e10k44U 0x8059495118cd0d4840841921d4c48227b04d08ea64211554148765321088681e616440c8610a320a415032069) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRRR : E19B.Tree :=
   e10k44N e10k44TLRRRRL (e10k44U 0x8cea68ce28e60c6a4c8aa8460422130ca864202fe0698654312017d01c3a9b10a00bd61a19d50c8405e3092e86c20a429183867543120176c13ac3219008ba6065cd9441085ca46f0a8c62402e12268745320116e90a43b2990809a41921d94c4804ca06f0c6a20842d8c386457312016a614323a99008b430615d90c840581290aec864022b89184765321011a43423b2989008c20de0d9508404b0870eca864022ac3187635421011611ea1540c80d01a2c5) e10k44TLRRRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRRR : E19B.Tree :=
   e10k44N e10k44TLRRRL (e10k44U 0x75464874610542453026513732109876143200b508cc3b2990805280d61c5908c02d24290eac6240149058517624300b460c22bb09900522255261c840c278e30eca8642017c709786410230b631c3aa3190805618a608590d40228c2af08c240616c559756431200ac2a3c130a29804514660958c5001f88af04ca68200fc437548621030b61cbcb2a09900560e21d88550c02286312a4c26800fc2987625431007e11bcab10a1803f0665d94904c01f82ba4548c901c2e4) e10k44TLRRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLRR : E19B.Tree :=
   e10k44N e10k44TLRRL (e10k44U 0x20d501d040dd4d5841159850d0c88841e1948410c145072b0e8642009e8295873420104f40bb429082182890e615d0c84013c8530ae6840209e4176582104305111cc3aa190802788a61d4d080413c4330eca842008a03986521043050c1b2c3a1908027609961cd080413b032d0a420860a14368574321004ea1342b9a10082750659608410c14246d0ea8642009d2268753420104e909c3b2a10802240e15d8d0804131230aec864200988a83765421004641c3ab1a1008261461d590c840130950e6ca842008c4387653420104c18c3b2a19080260aa1d8d50840118478c1c80b01a3a4) e10k44TLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TLR : E19B.Tree :=
   e10k44N e10k44TLRL (e10k44U 0xaceec8a06e4cca0864286628ca224104e2ca086040a4827165403020514138b2a1801028609d85410c0812904ec2a8060409282761543002048c13b2882181023209d94500c0811504eca286004089872165043020324390b2a0181018a1c85950c0080c30e4c2a086040548726154030202943930aa180101461c994410c080990e4ca28060404a87265143002024f811c20e243) e10k44TLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TL : E19B.Tree :=
   e10k44N e10k44TLL (e10k44U 0x846d0ac64ae82ce8a6a826c4702e8c42000a870420ec01623987265410009114c3932a0080488550ca041d802c2730ec4a8200121298762540100908aa190c03b00582e61d9490400241530eca48020120954321087600b03cc3b2a10800481a61d9508040240aa8730ec2000e0394382107600a919c3932a08004488e1c995004022432865020ec01513387625410008891c3b12a0080444650c8601d802a1670eca48200110a38765240100884ca190843b00541ce1d9508400220c70eca84020110524398761000681a49c1083b00528e0dc9950400214506e4ca802010a149328107600a49c1bb12a0800424a0dd895004021229264300ec0148b8376524100084541bb2920080422524c8421d80290f06eca84200108683765420100842a11cc3b0800320d0e60841d8028c70e64ca8200106287326540100830a1c94083b00514e1cd895040020a50e6c4a8020105143921807600a25c39b2920800412a1cd949004020928724210ec0144787365421000823439b2a1008041150ca61d840018870ec4a862000c2387652431000609c3b2a118800302e1d950c8400180fe0078702) e10k44TLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x40518d8548d150c940841521d8c80629b02b08ce64031554185637420189250e616440a8510c310a816032069) e10k44Z)
@@ -2881,7 +2421,6 @@ private def e10k44TRLLLLLL : E19B.Tree :=
  (e10k44U 0x57754663005336245123421087654321057f02aa43b18902bb6090e1d948415ab03086eac420a78c178465321053424ea1542184a08c118340a7) (e10k44N e10k44Z
  (e10k44U 0x9100a222198811086074c2c860944250620b01a009) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x8a48aa02602a68464219859103304a2128308540981a00a) e10k44Z)
@@ -2893,11 +2432,9 @@ private def e10k44TRLLLLLR : E19B.Tree :=
  (e10k44U 0x253651042535234403121048765321062780b43a291882d94a121c994c4157242af0c82640bd5185876341206168a519383844888a130160a7) (e10k44N e10k44Z
  (e10k44U 0x12504154255330213421084736512087c516516840ca110a320620e016029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLLL : E19B.Tree :=
   e10k44N e10k44TRLLLLLL (e10k44U 0x2092b4132a38bb0aa02ba191819083c32a09018c4a16561d0c840615092b0e862402fe8295874320117d40bb42a09018c4916615d0c8406148930ae862402fe4298574320117d20cc3b2990809d81661950480c6230acb0e864203098465874312017ec132c3a19008be6065a150480c6228ad0ae864203094468574312017ea1342ba19008be50521d94c8404ea0b0aec862402cc9285764320116448c23b299080902161d590c480598a50eac864022c85187465321012022e607404c0e016305) e10k44TRLLLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x19c8588c110c90d4144842191d4c806322830cae86403171114875632108a081f113840a921844a09814834069) e10k44Z)
@@ -2909,7 +2446,6 @@ private def e10k44TRLLLLRL : E19B.Tree :=
  (e10k44U 0x31290b0ab20209982191084bb1aa1082f58861d94d08417a2232e8c2a640a40518764253104f818e914a344448c80d00e087) (e10k44N e10k44Z
  (e10k44U 0x442ca2ac80a8682046420f08ca62410e942876354210872317412c40c861142286814826049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x282a01aa1a18108910832c3a188146d6061d950c482368c5a456101a4889188450a21483804a) e10k44Z)
@@ -2921,15 +2457,12 @@ private def e10k44TRLLLLRR : E19B.Tree :=
  (e10k44U 0x10a8ab1a2b21190a1810a82c3b21908330c0661cd5084191c42b0ec48620c4912578642130624865152a3c04288613032087) (e10k44N e10k44Z
  (e10k44U 0x25143156250404123231084376521089860ec14c40cc11482a0941881a029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLLR : E19B.Tree :=
   e10k44N e10k44TRLLLLRL (e10k44U 0x214d91d908c195d0c9945085484c021cc9945007ce0cd2ea86420433048721540631ab81b4a1ba89010bc09661d0c80484e030c4e8a06241e23984376120207114c39aa1008ff88661d90c8408241930ec86402402099867452101bf034c2ba31080d680e59c9500c483a86b068ce24040d426837452011fea0ac339a108104451619cd08048022270eca842037d063875642101ac81c3a3299008e91265cd1588405f0872ec86a4023a43187436521017c11da0d410a320342e5) e10k44TRLLLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLL : E19B.Tree :=
   e10k44N e10k44TRLLLLL (e10k44U 0x30ace4e8c42a60a80a2648866420b08e6c420189505847632100c4a4241bb290805950561d0d884031260b0e8c6420189284873652100b290a4329b9008594492195cc8042ca150a8e6c420188d08547632100c464421bb290805930615d0d8840311610ae8c6420188a88473652100b250c2329b90085924a1195cc8042c914ca906e042164546548730210b22632c21b8108590d19611cc0842c859c24c50c80e284) e10k44TRLLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x5605305143464302221107685431028c0c0bc2b1a090458509619d0c482252070eca86421160a485763421089442e616440c86124308a8150320a9) e10k44Z)
@@ -2941,7 +2474,6 @@ private def e10k44TRLLLRLL : E19B.Tree :=
  (e10k44U 0xace4e862c8a046a68406284212ec8a6402b5e059765432105ad01cba8a181329060e1d950c4816ab050ea8c6402b51817853642015a690bc3229900aa9415e1950c8414f2070aec68420b20928376542104e441ea154188310680c81c147) (e10k44N e10k44Z
  (e10k44U 0x211892292188829aa190871138288430921504a0e026009) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2c4286aa880662a44218c5c102b04a2118250681482600a) e10k44Z)
@@ -2953,11 +2485,9 @@ private def e10k44TRLLLRLR : E19B.Tree :=
  (e10k44U 0xa993209aa9210982190a84bb12a188323885a1d144c81862508f02ac460af12167852431061689709251e04188a13032087) (e10k44N e10k44Z
  (e10k44U 0xcac86ca42a2808a466420f0c8a64211212287465320188e60f113840ca2148250520e026049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLRL : E19B.Tree :=
   e10k44N e10k44TRLLLRLL (e10k44U 0xf0cce8a04a80620864e46c8a642210e8620ca43ae079865432101d5034c32a19008e98162558d008474c07308642ca02f586985321604182c2c3b2a19080e861224d44819060b06f0ac682403a1828765431021cec0cbb2090298e650de158d048072a84f08c6a024391416875432101c6864b9a0832907541d61d8d048062a0cd0ea8640231d0568573402119881bca310a818e62961d950c840729490ec8a6204390a18657341201c6493ca180ab107521e159d0c8406290d0cea864023308586573402118e41c3b2298810e21861cd91408455886f0c6a84022ac258765432100f603e61640a8150323c5) e10k44TRLLLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLRRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x218cdcd80495150c4088411a1d4c8422fa12c8a70e42117ca18746352108be28e616440cc12884a0c416034069) e10k44Z)
@@ -2969,7 +2499,6 @@ private def e10k44TRLLLRRL : E19B.Tree :=
  (e10k44U 0x293a8a30b1aa19a00a821910843b2a1900b048161d950c84181c070ec86402abd183758643210604c13ac321900aff604e1d950841472070a8ce6420b54c28375642104f441ec14c228520921901c107) (e10k44N e10k44Z
  (e10k44U 0xcc6a860862a80264484210ace864211098268735420187e90ea15440c86182320640a816049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xca480a262646421c44e0a0a488918450928260540c80e00c) e10k44Z)
@@ -2981,19 +2510,15 @@ private def e10k44TRLLLRRR : E19B.Tree :=
  (e10k44U 0x32bba89830b299238a219010843a91820b33b81e5d950c8419d40d2eca86420ce60597654312067101cb99288232d860e15d90c4819bb050ce8a6204cd98178645320166a90c3b2a19083344521d48c10592220ef0ca86420c5d0678654321062882bc32a189031e40e18dd508419998308eca6240b048387654321049003e9158118320a415032207) (e10k44N e10k44Z
  (e10k44U 0xcae8ca8a462606a428420b0ec684211391184736521088e50ec14c40ac21842a06416016049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLRR : E19B.Tree :=
   e10k44N e10k44TRLLLRRL (e10k44U 0x19440945895150800590cc8421d8950c40909c10cae8604248cc486732540123a584bb1a920811d1a21d90c94408d07192514a88460b01a0a6) e10k44TRLLLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLLR : E19B.Tree :=
   e10k44N e10k44TRLLLRL (e10k44U 0x7525813761276357625134440321068735410210690b43a9a090083449a1d50c84041a190ce6a820420ca186753412010649433aa19080832321d8d50408418c30eca6824020c52876543210106267811c04c0a816125) e10k44TRLLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLL : E19B.Tree :=
   e10k44N e10k44TRLLLL (e10k44U 0xcea80c2e60ac0ca4a428846846210a6e4c8200a8d0853762410054644213b298802830615cc99040151610ae6c48200a8a884726531005050ca329398082824a5195c8c04141150a8e6c0420b0548547630210582642ba1b01082c0d215d18c08416059c24c48c80e184) e10k44TRLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x5716016323644351202104378210658bb03b2c3a190845c81a1d950c8062dc0acb0e8642116a0387654321086803e91583028a118320a4150320a9) e10k44Z)
@@ -3005,7 +2530,6 @@ private def e10k44TRLLRLLL : E19B.Tree :=
  (e10k44U 0xceac4482a0a6a68486624802090e6ca420ae12248736520157e90c21bb29082b830a10dd948055f982ce906a420a985276843521054c197213440ca21480a8160c7) (e10k44N e10k44Z
  (e10k44U 0xa2c2c6a64868804a26420d08ea64210dd4168745320186890f113822861148260540c80e049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1981154c90514c08c841e1590c84235a83c44e10322862124250581183202a) e10k44Z)
@@ -3017,11 +2541,9 @@ private def e10k44TRLLRLLR : E19B.Tree :=
  (e10k44U 0x1c99944dc9480cd15150c408425d914c8418ac0d2e8c6a402c560583765421060ec243a29b0813144461d518c4818a2150ec8a6420ad50687463520156a82ec14c106290981a0520e7) (e10k44N e10k44Z
  (e10k44U 0x58d49155941010c84c842591d4c40a254832ec8a642111e2497654321088b03710b820a62144250520e026069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRLL : E19B.Tree :=
   e10k44N e10k44TRLLRLLL (e10k44U 0x1948591c8d591448c05510c084261d18c8406e442a90ec642036d815847632101b6a0c2ba309900cd2a215d18c8405b14508e4ca26029ca18476521301884643aa309900cd1a21d518c8405b0c50e84ca26029c6187465213018826615682680c80e165) e10k44TRLLRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2343104224320551102187645308cac0e29454c2a4244681480c80e029) e10k44Z)
@@ -3033,7 +2555,6 @@ private def e10k44TRLLRLRL : E19B.Tree :=
  (e10k44U 0x3a9b10b0a9aa31882a021910843b2a08192f4a0e55d90c481775052b0e86204b8e819765432105f9124bb2298902f988a5a1d0c48152c070a8ec6240ba0c28376542104de41ea0d420c4a0c20d01a107) (e10k44N e10k44Z
  (e10k44U 0x463525046154013432210865743120880c16a15440c92182260640a816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x200ca08264421c0cc5062a885170430921282600a) e10k44Z)
@@ -3045,15 +2566,12 @@ private def e10k44TRLLRLRR : E19B.Tree :=
  (e10k44U 0x671642465452632503034211046387510265ca0ac3b1a0902df448de195084157a070ea6c8420cbc646874351205c0197412c40c861841482a0a7) (e10k44N e10k44Z
  (e10k44U 0xcc60aa2864a880624a4210cea86421141848657431028a4c0e317040aa11142606814826049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRLR : E19B.Tree :=
   e10k44N e10k44TRLLRLRL (e10k44U 0x89715641263552652344401321092865431022b40cbc12a1809138865e1490c408a424e50ca86204558167825430122690b3c29218811444a1cc995040888c3a21845c04c0a8160e6) e10k44TRLLRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRL : E19B.Tree :=
   e10k44N e10k44TRLLRLL (e10k44U 0x3aa0288a2b1829b3081a219108431b8a12807534218dd054803a9910ce6284a01d4b08673415200ea5443a31298807014a1d19484c0380990ec84a6201c0328764521300e016631432c20a816105) e10k44TRLLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x3a91b128a21921a8009083423a9908461505a1d50c8422fa2490eca642113d038473652108b050f113840c921844a09815032089) e10k44Z)
@@ -3065,7 +2583,6 @@ private def e10k44TRLLRRLL : E19B.Tree :=
  (e10k44U 0x64171256440556352303142109765432105d3034ba329900ae88161cd90940573b0b0eca86420b99848746531025cac0bc329a0902dc449e1914c8415120d0e8ac6402aad058457632014e442ec14c1842a06216016127) (e10k44N e10k44Z
  (e10k44U 0x603452554541143023210976345120875117809c20c52124308980a816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x11506544343520221107685432018dac0bc322990846e509a1d50c84235a07985910321852124308a81503206a) e10k44Z)
@@ -3077,11 +2594,9 @@ private def e10k44TRLLRRLR : E19B.Tree :=
  (e10k44U 0x4109950109cd94c8d4c8050426158d08419348530ac68402c6e41986354210613124bc2a1900b2982661d50c8415fc0d0c8ea6420c84c286574320162a60f20b420a460a8118340e7) (e10k44N e10k44Z
  (e10k44U 0xc8a648a6860a068244220f0ca684211391484376510289260ec14c40ac11482909818816049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRRL : E19B.Tree :=
   e10k44N e10k44TRLLRRLL (e10k44U 0x1c0984c0958585161cc8d94110c8421950c481c56e0ad30a864204170486534102715b81b4c229890105c09261d8c8407fe02d0a86240e2b68596854321020b423429a08138ada0e5a114c48082d05290ec64203fe819876532101f704cc3b299080cb81661d58c48065c072e8a6402c3b5236874531201ea912cb9b20900e94865d0d4841876a2ad0ea864203d5145976342101d288a43b299080d341521d58c48069a06f28a6402c3b4a38674531201ea514ab9b20900e9285e50d484187692b0cea864203d4949576342101d248c23b299080d321611d58c4806990730c6a82402cc239865342101660ace0e408c160343e5) e10k44TRLLRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x6a82a84a80468a26421e0470912184a1142488c1282600a) e10k44Z)
@@ -3101,19 +2616,15 @@ private def e10k44TRLLRRR : E19B.Tree :=
  (e10k44U 0x65105371650564203443122108675103246a103c3b2a190834f81a1d950c841a740acb0e86240d3a03876521034696c1b2c3a1890334609961d0c481a1b02d0ea86420cd52156783412058481c32b9a108335305961d0c48161106cb0e42608d2c658765432106683243b2a1908343185e158d08416108b0eca86420b082587654321049803e9158228460a415032227) (e10k44N e10k44Z
  (e10k44U 0x828ac28a6a4606244a820ace708421141215768342108a088f811c40a861444a0c829016049) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLRR : E19B.Tree :=
   e10k44N e10k44TRLLRRL (e10k44U 0xc6ed08ae66084ac826a8ac644202130ca8640229605785624103148c2c33aa19080a36121d950c48051304cb0e8640228581786354120140913439aa10089e48561d90c8404da1890cea64202190587365412013e61439b2288109e306159cd04084c92308eca642021c8578643510212e18ea1540c80b0161c5) e10k44TRLLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLLR : E19B.Tree :=
   e10k44N e10k44TRLLRL (e10k44U 0xa628ce82e6ac6ec48ace2a086640421308ec642013a4476854203109121cc23b189004690a611d8c40826c8330e8c642013a2476584203109111cc3a3189004688a61d18c40826c4330eca62401020a76985421007701ac23b190804e5125a15080c424286b08ec62401194258476310209aa0ac3a3190804e4925961080c424246b0e8c62401192258746310209a90a43b29890040428da61508401da070a8ec6420138c469854203109061c2a3b189004630a151d8c408269830ae8c6420138a469584203109051c2ba3189004628a15d18c4082694308eca62401008a63985421007641c39b2a10803610e1d8d508401b047c80f00b01a404) e10k44TRLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLL : E19B.Tree :=
   e10k44N e10k44TRLLL (e10k44U 0x119c151a0d518dc11ce0e01944944908421d948410c1040f30ec8642007e0698764320103f02cc3b2190801e80e19d4c85000ea8d0cea6420807545685743210038a24a419083281750d20dd948400da84906eca40206d4186573214003a93432b9908201d495a1d50c8400e2492870420ca05d23487365210036912439b290081b4860dd8481500d21690eca64200650a48765320103284c3b29082181041cda1d148400b20c6d0e8a4020590536874521002a81b43a990a001d319a1d4c84100e98b0cae86420070c449832106502e61c21bb290801b30a10dd948040d982d0ae64280074a668573210403a52c33aa190801c29124e0841940b94708e6ca42006ca2847365201036509c3b0902a01a22e11d94c8400c91508eca64020648978652104302043b1c3a29080162198e1d148040b10ac70e8a4200548376832105403429bb241a908019149d920d48040c8a2cb0e240860404787365421002c23439b2a1008161161cd9508400a886ec70420a806833768435210032193b421a9008190c595e04810c0804f0ec6a84200582687635420102c12c3b1aa10801508d961cd08400a0270eca864200500b87654321002203f2134038763) e10k44TRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x4042c26a8a62a80846420b0c6e840312d2158673420189888e915840a83112310a816034049) e10k44Z)
@@ -3125,7 +2636,6 @@ private def e10k44TRLRLLLL : E19B.Tree :=
  (e10k44U 0x4a6428a60a48a8608642210e4ca8620af1418765421305380e649643244288c18816047) (e10k44N e10k44Z
  (e10k44U 0x1459c5955090500ccc8841da150c40a1b302f0ac682410cd428765432108665266164218490c22a0540c80e069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x22a48684008a6a26421c44e102a0661148260540c82c00a) e10k44Z)
@@ -3137,11 +2647,9 @@ private def e10k44TRLRLLLR : E19B.Tree :=
  (e10k44U 0xa84acac824c8c0a8660642420aec906240c3d2258746320160690baa34189030f30a151d8c80581982d0ae86402b8c518675432015c618f2134406a21480d01a0c7) (e10k44N e10k44Z
  (e10k44U 0xa2cca2244668a86042090a6ce2051152184763512088a496a1544068310a310981a032049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLLL : E19B.Tree :=
   e10k44N e10k44TRLRLLLL (e10k44U 0x746265173541763215432265013409765432101b1034bb2a19008d88155a0dd084068244ad06e8402341215867342101a0892c339a1008d044521d94c8406021890eca642028d0648765320114682c23b1a9080c824a11d8d4804641230e86ca4203206287436520119030f811c1482a0161a5) e10k44TRLRLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1400056541322108765432108d106703312a8851704309212826029) e10k44Z)
@@ -3153,7 +2661,6 @@ private def e10k44TRLRLLRL : E19B.Tree :=
  (e10k44U 0x25664512350523404312109862543105f110b43a1a9082f74c161c590c8157242d0ea64820bd5188765421305920e709291d04888a130160a7) (e10k44N e10k44Z
  (e10k44U 0x1d8c1514c491040d08c8425d914c4821f5052eca864030fe8198465321087b21630f020c460a82485412826069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x60c0a2a80a8c2646421a45610330889114320a21483800a) e10k44Z)
@@ -3165,15 +2672,12 @@ private def e10k44TRLRLLRR : E19B.Tree :=
  (e10k44U 0x554624037176465332324101048765320165084c21bb290832630a151d8c8058d1830ae6c8402cb4a18764352105e41a6c14c40ac2098150260a7) (e10k44N e10k44Z
  (e10k44U 0x2caa2648686024a4210eac864211524198615432089b10e25463c0829062306815032049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLLR : E19B.Tree :=
   e10k44N e10k44TRLRLLRL (e10k44U 0x501647063144476463213552320108765431201fd8343b2a18810fec15a5d50c84087608730cea42042f0239867520121780cc29bb10810388a614dd880481c4330eca642040e0a98765320120704cc2ba31080e081a615d188047040a906ace42040d42483567201206a0a4339a908103449219cd480481a2270eac8420381063875642011c082c3a3299080f312a1d194c804798932ec86a4203cc329764352011e618da0d4106320382a5) e10k44TRLRLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLL : E19B.Tree :=
   e10k44N e10k44TRLRLLL (e10k44U 0x2ea8c6c682a46e8aca8864c6042212ce8a64201aa829647352010d540cc239318086984661d188c4034c150ce8a64201a9828647352010d4c0ac239318086944561d188c4034a150a4c8e6021a0c18562743100d0516c04e0a41480e145) e10k44TRLRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xca4c2ca60c8686a0442210ec8a624116d224785631208a481e915840cc2114308a416032049) e10k44Z)
@@ -3185,7 +2689,6 @@ private def e10k44TRLRLRLL : E19B.Tree :=
  (e10k44U 0x233a12b2a10231299a018890843b2a1900ae28161d950c84170c06b0e6c8402b6d2138765421052681c3a2b1900acf30615d8d08416512506eca84209d08378365421051422ea154308310680c81c107) (e10k44N e10k44Z
  (e10k44U 0x61452364251105434321098465321087321710b820c620921504a0e026029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xaaa62486c02442a18951910bc0829062a0941303200a) e10k44Z)
@@ -3197,11 +2700,9 @@ private def e10k44TRLRLRLR : E19B.Tree :=
  (e10k44U 0x9a3b39b0a32929892a190803a429081b2bc90e6158d084193c8530ac68420c9641987354210621114bc2a19083198265e18d08415c406f0ca64028c8cc386475321064461429bb210832030615cd908417694506eca8420a90838736452104f221f20b420c460a812834187) (e10k44N e10k44Z
  (e10k44U 0x1509589510d8cc049048421d950c84227c0d0eca8642113a0548376521088ca0e3170304921182a09414826069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLRL : E19B.Tree :=
   e10k44N e10k44TRLRLRLL (e10k44U 0x303b80a13232a33929ba918a1900843aa1031890181e5d950c8408040d2ec8a6402402059547630211ff01c393208298fe60e119d4c4807eb0508cae62043f5818647315021f292b43a299008e84921951cc40877a430c86e2a403e5166875432101d08a432ba18900ef44a1d50818c43c20eb0ec8642033d0658746320119e82b2a4398108d440e0d5d900845a1070ca6e8204390618657341201c829429bb20108b710e19cd508045704b0cea684202b8168765432100fc03e915818815032305) e10k44TRLRLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xca66cc24880a4626421a4560c0a28460c8290540c80e00a) e10k44Z)
@@ -3221,15 +2722,12 @@ private def e10k44TRLRLRR : E19B.Tree :=
  (e10k44U 0x715062264151763234435021097325410658b82bcb2a1908341c125c850c1593e606f2ca86240cfb0289436520167980cc1a2b100b3890661950c4819d41530c86a420c820598653421062b01bc21b2900b38485e158d04819d224f08ca6420c810578564321062a81d60e410c310a8160321a7) (e10k44N e10k44Z
  (e10k44U 0x5521425653040423132107563841028a490f811c40a86148490c428816029) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRLR : E19B.Tree :=
   e10k44N e10k44TRLRLRL (e10k44U 0xa2cca6e284c26ae6ca488064210cae86420250c186754321012850c3ab1218808f14a5d59084c0478990eca4862023c3297654213011e166c14a3140c80e0c5) e10k44TRLRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRL : E19B.Tree :=
   e10k44N e10k44TRLRLL (e10k44U 0x33a0b2293aa1930a39b180aa92181084c3b2190804081a61d90c8042040b2cea826400fd4696754130207ea2b42ba190803e511a15d0c4801ea84d0ae862040f54196574132007e934b2ba098103f495a1d50c8401f248d0ea862400f52268754310207a90a43b2990803741921d94c8041ba0ad2ea826400fcc669754130207e62c32ba190803e312195d0c4801e9850cae862040f4c169574132007e5334aba098103f29619d50c8401f1490cea862400f4a286754310207a50c23b2990803721a11d94c8041b90b0eac862400f05287564310207828c3a32990803211a1d194c8041908b0eca862400f03287654310207818c3b22990803209a1d914c8041904bc84d00e016444) e10k44TRLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1d5c19905490d0d44808426150c805a26b070eca8642117d826587432108b8c0b43aa1908458485619cd0842242070cae68421160c185764321089041e915840c8a118320a4150320e9) e10k44Z)
@@ -3241,7 +2739,6 @@ private def e10k44TRLRRLLL : E19B.Tree :=
  (e10k44U 0x657532746236410523041321097654320159902cbb2a19082cb80e55d0c40994e286f0ca86420b2942786543201586a0b43a29900ac2485a1d50c8054ca0ad0ea86420a690387643102559261c3b2a19082c830a1d950c8056098308eca6420a1c838746532104d421f1138148260540c82c1a7) (e10k44N e10k44Z
  (e10k44U 0x14859c595148d0144cc8411a1d4c8421aa12c8a70e4210d4a187463521086a28e6164304a2128310580d00e069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x60a84602828a6a46421c44e10322460928260541283200a) e10k44Z)
@@ -3253,11 +2750,9 @@ private def e10k44TRLRRLLR : E19B.Tree :=
  (e10k44U 0x2b093a28b91a21993192a0804c232990831d9125d194c4818dc852ec6a8240c362296853410263108cc3b219082b980e18dd504818a9850ce6a8240ba0a283764521054241f10b820c4a09212834107) (e10k44N e10k44Z
  (e10k44U 0x1951940c490514c8c841e1950c40a24a830eca8642111cc487654310289660f113840a8a1242505811832069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRLL : E19B.Tree :=
   e10k44N e10k44TRLRRLLL (e10k44U 0x11d459d50905a108d9409d0c40c8425d950c80470c0b2eca864203820395361204714e91ab41ba1080dd4895a0dd080468a4326a2c408e29d135867342101ba892c339a1008d144521d94c8045e2126cb0e84202a10536587421014681c321a88138db24e11d8d48406c92508ec6a4023189184756320116044c1b2ba10809b20e1194c409c6d8c70e86ca4203646287436520118c30c3a3299008b012618dd508404d8870ae6c84202382387563421011c09f811c1482a01c2e5) e10k44TRLRRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2103545435403212108765432108cc0768552412cc20a418d02a064029) e10k44Z)
@@ -3269,7 +2764,6 @@ private def e10k44TRLRRLRL : E19B.Tree :=
  (e10k44U 0x36251721346561053404322109657431205fd214c23a99082f9905d960c84117b44b30ea86420bce249874532105bf10cc3b219082a781615d18c841689430eac68420b1c518764532104e212f20b420c620640e016127) (e10k44N e10k44Z
  (e10k44U 0x437655025213013443210658743201882c0e616440ca2124308580a816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x651436435020212104365217808e503c3b2a1908471819e1914c80638c0b0e8ca60431c6038765432108e003f113828292224611424a098150320ab) e10k44Z)
@@ -3281,15 +2775,12 @@ private def e10k44TRLRRLRR : E19B.Tree :=
  (e10k44U 0x302546606255732413140321085743102655d21cc2b1a10833290a6158d080597c8330e6a8402c122197854320165904cbc31a1082bf80e1d90c80557c1870c8ea6420cc4c286475320164060c2b9b2100ad72860dd950841569070e6c8a420a004387643520159818f20b420a460a8130341a7) (e10k44N e10k44Z
  (e10k44U 0x3741654543220253314106538742018a0a0f213440c92184460a818816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRLR : E19B.Tree :=
   e10k44N e10k44TRLRRLRL (e10k44U 0x4c2e6aea06c402ac46028886420f0c6420a846a83968543210233414b429a100919a05da0c841508d48730ca864204664298653420123320bcc29920811080e618c841508d306ed0a8642046582768534201232c0cb419082a11a50de1950c8408ca84f0ca684024654169853241022081c339aa10811020e1d8d50840880878c1c8188540b01a206) e10k44TRLRRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRL : E19B.Tree :=
   e10k44N e10k44TRLRRLL (e10k44U 0x2bb0829b029030a2a10999a10843b2a1908078382191d4c8403d1830ae840c621d4a88574632010ea514baa011b08751c25d50d80843a8c90eca286041c0329675410320e0166434a2940c80e105) e10k44TRLRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x6162005340545413232109854320168ccc1c3b2a189046460a1d950c40a2d302b0ce6824112d0385764312089641e915840c8a118310a2148340a9) e10k44Z)
@@ -3301,7 +2792,6 @@ private def e10k44TRLRRRLL : E19B.Tree :=
  (e10k44U 0xa2e28acca82a64a8c606484210eca86420bce068765432105e502b439aa100ace4861d914c841759850ec8a6402b98c175863421058848ea154308320640e0160c7) (e10k44N e10k44Z
  (e10k44U 0x63164364525304352121086375421087460f412c40ca2124310580a816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2c42ac0c8a860246421a45610330889114308a81603200a) e10k44Z)
@@ -3313,11 +2803,9 @@ private def e10k44TRLRRRLR : E19B.Tree :=
  (e10k44U 0x2ce2a0c6a00a84668a48642210ce86a402cbe0587654321065d01b1c22b900ad460521d94c8419521470eac8420aad0384753620158648ea15424843092190380c7) (e10k44N e10k44Z
  (e10k44U 0xc420c288a8a686a2442010ea8c640314e058674530218a501e51683048a1183089413032049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRRL : E19B.Tree :=
   e10k44N e10k44TRLRRRLL (e10k44U 0x128635775643201510424321039875421021180c9c3aa108108a0615d90c8407bac2b086ec42041d604837652101f4a1138c329a00db50521cd584807d2484f02ac86036d213876542101da832c3b219080f7386150dd8840839c1086eca4203e8c27218653401b660c239ab0900fa291ca05590c06d94306eca84203b4868721564301b830c99193300a816225) e10k44TRLRRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x11940c05004c9108c8421d950c08635407a8550c221448892230641283802a) e10k44Z)
@@ -3337,23 +2825,18 @@ private def e10k44TRLRRRR : E19B.Tree :=
  (e10k44U 0x2b8a9b00b2ab02218a19110843b21018ab4281e1d950c841ac40d0eca86420d5e057864531206af01bc22b189033750961cd900859aa4290eac6240b6d0387465321066e6242bb1a100b3524611d94c8416d90b0e8ca6420b284687654321049e03f11382285109216034187) (e10k44N e10k44Z
  (e10k44U 0x226c86c02468a864a0420c90ea6421139846835741028aaa0e616440a85106310a816032049) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRRR : E19B.Tree :=
   e10k44N e10k44TRLRRRL (e10k44U 0xceac28a4eae48c28204ac6680642130ea864202ce0698754312016501c33a190a80b1519e1950c840582892d06420a82714378654312015ea13c32a18810ae5065d948410c56a46d0ea862402b12268754310215690ac3b2190809841961d90c4804ba06d0e8642a02c4c68765432101606234c19082a09c30e1d950c480579850eca862042b8c179652104315a51c33aa18900ac28a19d50c408559430aec864202608685764312012e41c3ab1a1008aa1461d590c8404508d0eac862402244387635421011011f21340680d01a345) e10k44TRLRRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLRR : E19B.Tree :=
   e10k44N e10k44TRLRRL (e10k44U 0x1d21014a04054dd0991d5484d900c8421d0c841942cc0f30ca86420196069865432010cb02cc32a190806480e1d50c85802b30d0ea86420c159858675432100c6c24c219083283460d0e19d48402f304870cea4021798195341207609091a429bb108055489214dd88042aa432a24680ec1210b4876532100aa85243b299008554261d08c41941420e70ae8c42013106385746201098829c2ba310804440d650c841d824187086ace420154c28435672010aa60ac90a183b04824e119cd48402a92508ce6a4021549178241306505043c1bab210804c21a0dd5908042610b06eac8420110835642130870b825c3a32990805112a1d194c80428892f068ac4200f8436524310870b819bc321a9080510c9e190d4804288630e86ca4200f82378563421007c09c3b2a190803e02e1d950c8401780fa855032038524) e10k44TRLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRLR : E19B.Tree :=
   e10k44N e10k44TRLRL (e10k44U 0x59521dce15199d04954d1144c8c0842611d4c84012c85306ec84200924198745321004b114c39b210802488661d948c4011c12d08ea642009542583764210048a0b43a2990802548961cd908401224290eca462008d0986475321004a61429bb210802430619d14c840129450ae6c8420090a184765231004644bb2492988022145da5094c4011063c80d80d00e224) e10k44TRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRL : E19B.Tree :=
   e10k44N e10k44TRLL (e10k44U 0x180d5d0d5d181080d6149d0d8914c844419610c409c08487308ec642003e4298276541001d20b2a41881381088e61d18c84007c4530e4ca82003a2165438102702109cc3b2190800f84a61d8950400742330eca84200360565987341001901cac21881381050d611d8c84007a84704eca8200394195483102702091ac3a3190800f488e1c995040072432a870204e0411358764321001e891c3b12a0800e444e1d95084006a0a4b30e68200310359843102702061c2a3b190800f30a0c9d9504007182b2906204e040a385746321001e5141b932a0800e285650e0409c081270aec8642003c9283762541001c48c1bb2a10800d2154a61cd04006106ca73048200344987265431001821b2c9c120800d0a61d8950c4006046cb30648200341987652431001809f103a01c4e3) e10k44TRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2ac42aa8c8682460420f08ac62051554185673421088e4a6616440a86106320a415032049) e10k44Z)
@@ -3365,7 +2848,6 @@ private def e10k44TRRLLLLL : E19B.Tree :=
  (e10k44U 0x9d0d5918d54108cd4404908424dd9504815ed0528eac6204ae68197365421057f224c1b2a100abe9066194d08415a42908e6ca204a84a187436510255430e50e820a46094130260e7) (e10k44N e10k44Z
  (e10k44U 0x1d9559cc8511100c84c8420dd91440a19b030e6ca82410cd428763452108669263170124460a8248621500e069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1590cc4c1004d49088410e1d9484235303a85510324486188490c20a81602a) e10k44Z)
@@ -3377,11 +2859,9 @@ private def e10k44TRRLLLLR : E19B.Tree :=
  (e10k44U 0x651461654635352032021341057864320160a88b2a4399082f030a151d8c805771830ae8c6402c00a18756432015be28ec14c40ac2098190160a7) (e10k44N e10k44Z
  (e10k44U 0x616525201231435340210486753120886856a15440c82906310981a032029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLLL : E19B.Tree :=
   e10k44N e10k44TRRLLLLL (e10k44U 0x33a82a130bb18a22b0ab99a1190804c32a19080d381a61590c480694070e8c642a0305868765432101a2c24c12988320a460e1d590c480683050ec8a620433d8168573412017089343a299008ce42561d90c8405020cb0ce862402790378652104319a61c323a98900c830a1d158c408661830ce8a6420318a486745310218a50c2bb2190809221a11d94c840489070e8c6a2402b05278365421012e21ec14c0981502a285) e10k44TRRLLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2c80468a8c6244210eca86421198688743652108a830e8552412cc20a418a81901c049) e10k44Z)
@@ -3393,7 +2873,6 @@ private def e10k44TRRLLLRL : E19B.Tree :=
  (e10k44U 0x234125241153054321087654302159a267091c2a47084c0a816027) (e10k44N e10k44Z
  (e10k44U 0x43565245103502341321087654321087d0365168308450c42484a0e026029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1a1a002a190891082c23b190846f52215d0d884237961c0cc90d2448a184460a21480e04a) e10k44Z)
@@ -3405,15 +2884,12 @@ private def e10k44TRRLLLRR : E19B.Tree :=
  (e10k44U 0x4513635264606354320254110473865120634a123b41a8902ee448de195084152a06e8d06a240be89287536421064a327412c40c861821502a0a7) (e10k44N e10k44Z
  (e10k44U 0x82ca88ca406606a428420d0e6a840314d2137865421088281ea15440ac2184320640c81c049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLLR : E19B.Tree :=
   e10k44N e10k44TRRLLLRL (e10k44U 0x70125664513532412544332100864753210214e021c1083b29016210e1d9484080b02906402eac40550483756201202a1143b0a2980eb4449e190540c75a15086042aec404e0843576021202624138b21a80eb285ca118414c759190e428c60a3ac627824160351d62a649494921c00e1a5) e10k44TRRLLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLL : E19B.Tree :=
   e10k44N e10k44TRRLLLL (e10k44U 0x243b290ab9b390b2ab109a221810834c2a1908068c09a6114c804346032d0a864201a2829684532010d140cc32a190806890a61914c80434482d304a860219d216985243100ce894b412a1808672865a1490c403392530c4a860219c619865243100ce29470e204c0a816185) e10k44TRRLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1153653502644352012106875431208b8897113840c909844a09815032029) e10k44Z)
@@ -3425,7 +2901,6 @@ private def e10k44TRRLLRLL : E19B.Tree :=
  (e10k44U 0x195c59c115588550c4cc1088425d950c8416f40d2eca86402b76058675431205b8c142bb218812db60619d0c54096c28b0eca86420b39448756431025a6a0bb41aa0902c2489a1d50c8413ba0cf0ca864029f90587564320150e22e31701182506814826167) (e10k44N e10k44Z
  (e10k44U 0x45220465354513342021067835421087090f811c20c51118320a40a816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xca06c4a2880a64242618c5c10328890924460921502a00a) e10k44Z)
@@ -3437,11 +2912,9 @@ private def e10k44TRRLLRLR : E19B.Tree :=
  (e10k44U 0xec4206ea26c48a86a286440210eca86420c9e0678645312064d01ac1ba30902eb50921cd948418f24270ec8a420a8d0384763521062848f11382285108a160340c7) (e10k44N e10k44Z
  (e10k44U 0x17635421005142321098732541089b18704ac24272122218540b01a029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLRL : E19B.Tree :=
   e10k44N e10k44TRRLLRLL (e10k44U 0xcae026842ac2a600c6a4886421304ea86203ea419876432101db02b143a9a080fa6055e1908c4076a12b30e8420630ce18654732101f27042a3b19080f830a0c9d950406498312ac648023dca58574632101cc5249b9322880cd2860d9d504805690aeb2c684023dc699754623101cc34439932a080cd18658dd45080568932ce6a28403102987635412018812e454c2a80981c245) e10k44TRRLLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLRRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x4c8a288668a02644218c50311304a09c8250620b01a00a) e10k44Z)
@@ -3453,7 +2926,6 @@ private def e10k44TRRLLRRL : E19B.Tree :=
  (e10k44U 0xc8ea8c4ca86288a06a06244210eca86420c1a0686754320160b02b42a398902e55096119cc409752830cae86204bfcc174865320151e42f412c218490c8188160c7) (e10k44N e10k44Z
  (e10k44U 0x651156234504043213210876543210887037113820a62144250520e026029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0xa86042204421c0cc90d2909122861160460a21480e00c) e10k44Z)
@@ -3465,19 +2937,15 @@ private def e10k44TRRLLRRR : E19B.Tree :=
  (e10k44U 0x15d85588855d14c90c50c0084194c90421da140f0eca86420d060678436520168302c3b2a190834080d60d19c8059ba82b0ec86420cdd0a38754621060e81c2a1bb100b37286159cd08419b92506aec8420c1c8387654321049403e6164308310a816032167) (e10k44N e10k44Z
  (e10k44U 0x108a1aa81828a191086a146442d1212488c80d00e009) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLRR : E19B.Tree :=
   e10k44N e10k44TRRLLRRL (e10k44U 0x1820b28b832a2321a99a111008849abc120091ea0654e1d08048f4832f06a482047a2298753421023d094c3b2990811680d8d5e090048f302ca70e84024794167835241023c91343a9a10811e44921d94c8408b207861e04508c1482a146) e10k44TRRLLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLLR : E19B.Tree :=
   e10k44N e10k44TRRLLRL (e10k44U 0x6471745262614755064431230321098754320112102c33a9908208f515e1950c84047288f0ca8624023542786543201118a0ac3b2190088b44561d90c80442a0ad0ea6420823cc587654321011c6243b2a189008d30a1d950c804461830aec8640222c9185764320110a42c3b22989008a18a1d914c804448c30e8ca642020c4587654320111018f412c0580b016225) e10k44TRRLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLL : E19B.Tree :=
   e10k44N e10k44TRRLLL (e10k44U 0x547459876847365361254601332021098764302106d01b43aa1908035492195d080c41a246d0ea862400cd2268753410206690ac3b1a08103244561d90c48019214b0ec860420c50386754321006a52342ba101883428e19d50c480199450cea682040cca185763410206448c2bb2189003222a15d90c084189070eca864200d46465874203106831c3b2a189003318a1d94d0408198c30eac682040c8518756431200642543ab2181083110e1d8d5084018047e04700b01a2e4) e10k44TRRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x89239830aaa2a199010832c3a189045e609961d0c8422d302d0ea8642115d218657342108ae60e91584068a118320a415032089) e10k44Z)
@@ -3489,7 +2957,6 @@ private def e10k44TRRLRLLL : E19B.Tree :=
  (e10k44U 0x23210a1ab2811a292300999082439b29082bd488de11588055ea4290cea6420ac50a84376521057a6139a42b100abd30611d94c84158914ce906a402ac45176843520156218f2134406a21480b01a107) (e10k44N e10k44Z
  (e10k44U 0x51653621455440123321065438721086830e6164308a11442a0580c80e029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2b0298aa20a0111990842bb2189046b60961d90c84235207a45610322860918290541283204a) e10k44Z)
@@ -3501,11 +2968,9 @@ private def e10k44TRRLRLLR : E19B.Tree :=
  (e10k44U 0x56270560165244430343221108765432106370343b1aa100b1a81561cd904098b2430a68ec402b98c483746520153c42f113822851086160320a7) (e10k44N e10k44Z
  (e10k44U 0x6c0a84602a8286a464210eca864031320587654302189701f1138222611282605213034049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRLL : E19B.Tree :=
   e10k44N e10k44TRRLRLLL (e10k44U 0x2a30a2bb228902b220991819084c39aa1080db885a0dd504806da830eca8642030ce18654732101aa7042a3b19080b930a4c5d94900539832ae8c62402e4a483716542014e50c3aa309900c91a21d0d948404a0c30e8ca46202b44a97645213015a167112a2640c80e185) e10k44TRRLRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x623106463455430122106543872018b630e616440ac2284510a816032029) e10k44Z)
@@ -3517,7 +2982,6 @@ private def e10k44TRRLRLRL : E19B.Tree :=
  (e10k44U 0x45754624066514533403122108765432105fd033b42a18902fd80e1d8c841157bb06c90ea6240bad825487632105a8c09c3b2a10829240e151d8c8416798306eca84209c08387643521058418ea1542484a0c40d01a127) (e10k44N e10k44Z
  (e10k44U 0x11a1920820821199086516830ca0942260640a816009) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x20180a098122119086a15440cc0a1849094228681183200b) e10k44Z)
@@ -3529,15 +2993,12 @@ private def e10k44TRRLRLRR : E19B.Tree :=
  (e10k44U 0x53054815473602451243321087654321066502bc322989033280d20dd584816aa8290e6ca240c5d2138764512055881c21abb1082d530611d8d48418b92306e8ca420ab08587465321059424f11382285108c16034127) (e10k44N e10k44Z
  (e10k44U 0x1165350425530324121407856341028a688ec14c40ac1142290981a016029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRLR : E19B.Tree :=
   e10k44N e10k44TRRLRLRL (e10k44U 0x518d5cd45991494d9508c104841649e18c408bc832ae50c62045e21987642310231051b2943a081134858c961d04089983c8284510d80c80e0a6) e10k44TRRLRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRL : E19B.Tree :=
   e10k44N e10k44TRRLRLL (e10k44U 0xcae8ca02ac468a4ca2688462010860a42ec1e0e08435076210f0684138a31a807528609d05418c3a9292e4286c0a1d4629724105360ea2c6614528a160260c5) e10k44TRRLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x28020c6aca82464210eca6842119e118765432108cd04e855233082906340a81901c049) e10k44Z)
@@ -3549,7 +3010,6 @@ private def e10k44TRRLRRLL : E19B.Tree :=
  (e10k44U 0x61412562605561532303442108765432105df033b42a1900aee8151e194c8054720b0ec8a6204ba8c17486532014f442ea154304320620e0160a7) (e10k44N e10k44Z
  (e10k44U 0x60354253654314352021096735421087710f809c20c51118320a40a816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x6c42a80a8a820646421a456101b0889114308a81603200a) e10k44Z)
@@ -3561,11 +3021,9 @@ private def e10k44TRRLRRLR : E19B.Tree :=
  (e10k44U 0xace04a6c2aa40088c486246210eac86402cb20587654321065701c3a318812af660d961d0c84195304caf086402c798168745321062e91243b2990827e40e191d4c8056998308eca6420a6c8378563420158428e91582284608c14834147) (e10k44N e10k44Z
  (e10k44U 0x2625435515040431232107865342108a08a6c14c40ac11882906216016029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRRL : E19B.Tree :=
   e10k44N e10k44TRRLRRLL (e10k44U 0xac0c4c8a2e648a8a846264201304ca862041e419876413201f504b943229881076055e1850c807d2230ec864a20418c58657431201fc624193b2a080f930a085d518c06a98306eca48203988a82764153017244c93b228980b62165cd895040730a52e4c28a602e45187265413016c22e0d582d0118381c5) e10k44TRRLRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x6428aa8a808a6426421e0471032184a114310921282600a) e10k44Z)
@@ -3585,19 +3043,15 @@ private def e10k44TRRLRRR : E19B.Tree :=
  (e10k44U 0x2b0893aa91b03a2a19218090832a190843b5081e1d950c841ab40cf0c8a6402d5a058765432106ab01c23990832b1250de1950c841a2284f0c8a6402cdd4168754321066889243ab1900ace40d21c8c4159891870eca86420cdcc287645320168860c33a29900b3428611d94c841671070e8ca6420b104387654321049c03f11382484a09815032207) (e10k44N e10k44Z
  (e10k44U 0x2016232455463121009764523108a83464568412c62224188c12834029) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLRR : E19B.Tree :=
   e10k44N e10k44TRRLRRL (e10k44U 0x158c8d915d18dd54c5018c8900484261950c84054c070cea864202a18487654203114cc1b2c3a19080a260959e0d0804513030eac6802429d23687354210140913439a290089f48561d90c8404d21470ce8a40221d0378654302114e61c31baa10809f30a18dd14804501830ace684022689183765421010e41c3a329908098129e0d91480442886f0c86a4022603187635421010a11ea1540c80b01a265) e10k44TRRLRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRLR : E19B.Tree :=
   e10k44N e10k44TRRLRL (e10k44U 0xa0ece40ea28860acc4648a82642130e4ca620172219876253100b908a1343a98805c60518a1d4c402e2830e8c6a42016ca98473625100b45441b932a0805228a09855d0c0251430e86ca42016c998476325100b44c41bb12a0805224a09945d0c02512324aec2860120898476352100b634c3a1b128805a1a21cc995040290c50c42ae860128618473652100b62cc3a31928805a1621cd895040290a50c4a2e8601285195276143009024c3b128a180480a61d94850c024033855889a00e304) e10k44TRRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRL : E19B.Tree :=
   e10k44N e10k44TRRLL (e10k44U 0x36475805364780713646537452032121076854210303522cc1bb290801f911da150804c0d487306eca24007e4298376510203d20bb2c2108181a89661cd948400fc48ecb08402606a2398736512003f114c39b288101e885d9520840c0d42b30ec6a42007e1476548201303509cc3b1a89001f84a61d8d44080f422cb30e84200620565987412003101cb42a108181a51520dd948400fa892d0a840260694348376512003ea1241bb288101e50659610840c0d24a90e6ca42007d2496584201303491a439b289001f48921cd944080f2432ca9042060691548763521003e8a4b2a4100981a44d21d8d44800fa2490ec6a20407911359874210030829acc3a09001840da6150840c0d18b086eca42007cc469854201303461c21bb289001f30a10dd944080f182d2b084206068a584736521003e5234ac2100981a28e11cd944800f94508e6ca204078a16954821030344ac23b1a90801f251a5520804c0d12708ec6a24007c9284763510203c48a9cc3a1080182154e61d04800c1070e6ca84200604587365412003021c3b1aa1080180961d8d504800c0470eca684200601587653412003009f103c01c723) e10k44TRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x753160542434352102109376451028af40cb9b2a09045890a5d8d148422c4492eca68421156059756431208ab01e30f020c491182a092188540a9) e10k44Z)
@@ -3609,7 +3063,6 @@ private def e10k44TRRRLLLL : E19B.Tree :=
  (e10k44U 0x2b28991ab32a28112180921882439b29082be48610dd9484160182c8f06a240a9c9287465321054e266a15440cc20c40a816087) (e10k44N e10k44Z
  (e10k44U 0x14d98d49950d100448c841a11d4c8421b282d0ea864210d51284736521086650f113824861128260540c80e069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2808a8232120198990843b2a190846b819e1914c80635c0bc44e09222450928260861503204a) e10k44Z)
@@ -3621,11 +3074,9 @@ private def e10k44TRRRLLLR : E19B.Tree :=
  (e10k44U 0x29233bb29120a8b1a18192a082c323990830a4896191cc80584a430a8ce6420c28c285467320161260b42ba19082f3149a15d0c805790a30cea86420bcc328675432015e418f213440ca21480e016107) (e10k44N e10k44Z
  (e10k44U 0x141981154c99050c08c8421d950c8422440d0eca8642111e0578564321088ca0f1138228621242505811832069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLLL : E19B.Tree :=
   e10k44N e10k44TRRRLLLL (e10k44U 0x1059d59d148450dd15194cc8c8401e1950c40866d0b2b0c86420362849685431201af414a43a99008d6a0661d4d048069c2530ec6840234a11987653210185064c3b299080a581661950c40866b0aeb0c86420361847685431201aec13243a99008d6605a1d4d048069a24b0ec684023491148765321018486243b299080a541619cd50480659450ae6c8402328a184765321012642ec06c08c1a016265) e10k44TRRRLLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x5231607334044365122108743651208c8316616440cc1288520a214834029) e10k44Z)
@@ -3637,7 +3088,6 @@ private def e10k44TRRRLLRL : E19B.Tree :=
  (e10k44U 0x46242565174634035403122108765432015f902c33aa19082fb80e1d8d040957ab06cb0e86240b55826487532015d4c09c3b2a10828c40e151d8c8057298306eca84209b48387365421051a22ea1542484a0c40c81c127) (e10k44N e10k44Z
  (e10k44U 0xa8c6a8ca6206028464420f0c6a82410fd2287364510287e60ea154406c20c8250620b01a049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x4080aca28646421a154904b3082906340a81901c00a) e10k44Z)
@@ -3649,15 +3099,12 @@ private def e10k44TRRRLLRR : E19B.Tree :=
  (e10k44U 0x82a8ce20a8c4ca6a8606242408cf06a240bf51248756320165684ba9c3209032630a1519cc805971830ae6c8402c70a18746351205e0296c14c406c20981502a0c7) (e10k44N e10k44Z
  (e10k44U 0x1594105514d8cc0489084215d90c84227308f0c6a82051292185764321087e436317040aa11122606815026069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLLR : E19B.Tree :=
   e10k44N e10k44TRRRLLRL (e10k44U 0x900980a11921a21908691523243881e005) e10k44TRRRLLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLL : E19B.Tree :=
   e10k44N e10k44TRRRLLL (e10k44U 0x165247720456046551044123332107864310250e141cb42a190806fa0a5a150c84037502ed086204a1c2439865432100df214c32a190806e90661d188c4036c42f30ca462019e039864310250e0c1bb42a190806f609da150c840373032d086204a1c1437865432100dea13c32a190806e50561d188c4036a42930ca462019d037596432100da48c23ab190806720de5590c840368a30e8ac642019c438765432100d818e30720540b01a2a5) e10k44TRRRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x1544d8550950d0c4008841a1d14c842302430cea86241179128437652108ae60f1138406a21444a09416032069) e10k44Z)
@@ -3669,7 +3116,6 @@ private def e10k44TRRRLRLL : E19B.Tree :=
  (e10k44U 0xf06ac46c24ac48a0680862420f2ca86420b8b0487632105452181bcb2298902dfc09e5950c40971e0330c6a8240b762298754312054301bc32299082d7511e1518c48168a84d0ea68204b2d116875431204f081da0d410c308680d01a147) (e10k44N e10k44Z
  (e10k44U 0x66124245342505431321087436521087230f412c40ca2184190580a816029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x29001a9b221a8890108339a10a8446f81e1d950c8423740d0eca864211b6057843651208db01c33a2990846c6061d950c8423480fa45609122861118320a2148340ca) e10k44Z)
@@ -3681,11 +3127,9 @@ private def e10k44TRRRLRLR : E19B.Tree :=
  (e10k44U 0x1d08d4190c15194c584d088425d18d484192c89308c6a204c724196735412060b114b42a189032882a5e150c4815cc070a8ec6420c80c48573641205a451720b420c448a4128380e7) (e10k44N e10k44Z
  (e10k44U 0x19d91544910ccc149048421d950c84227b050eac864031418168375420188ea0e317040c921182a09414826069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLRL : E19B.Tree :=
   e10k44N e10k44TRRRLRLL (e10k44U 0x32b82c02b2a18831128a1a19084c132a1880fe90661d50c8407c406d0e62a840399116875431201cc82c3389a2900e628619d144c8073112cf084260a3dc658763542101e4323c98a2b100c1185da090c4147b8b2f0ca648203c85897341652018228bc9ab0a100c11265cd9504806088b30c4a82602c4258965214301620ce514a3841901c205) e10k44TRRRLRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x2b08aa28a201911990821bc32900c69605e10d94842348c5a45609222462114288520e00e04a) e10k44Z)
@@ -3705,15 +3149,12 @@ private def e10k44TRRRLRR : E19B.Tree :=
  (e10k44U 0x1d81804c9c41514d185508c8421d4c81059a440f2eca86420d1e0697654321068d02cbb22989034680e1d90c5481a2b0d08eca6420d1184847563120688c143b2298093434861d950c409a1a230ea64082c8fd07876543210654833c32a1908316415e1914c4818b20708eca6420b208687654321049603e9158112310a8160341e7) (e10k44N e10k44Z
  (e10k44U 0x30b290a9b011828a219087811c40a849444a0c82901c009) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRLR : E19B.Tree :=
   e10k44N e10k44TRRRLRL (e10k44U 0x1d660da1c8d9508594c0491100c842615d0c84049c8930ae6824024e4298574310212b20cc3b1a09009084a61d90c84048418d0ae8642024d44685734120126a1342ba188109550561d8d048048224b0ec864202410c86574321012662432b9a09009330a195d0c4084a9830aec6824024092857643210120467403c04c0a8161e5) e10k44TRRRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRL : E19B.Tree :=
   e10k44N e10k44TRRRLL (e10k44U 0x8e22ae69068ac2eeac884660c4a042130ea8640213a0598754321009b01c33a1908283f515e1590c840262892ce84206a0e543684753210096a12c23b19008435061d8d0805425226b0ec684201251258763420108488a43b2990083d424de15908401d20a6f0ac84200e10368743210507e62c3ab2190804c311a5d0840d41c9870c8ea642012cc285476320108660bc31a100a84a24e15d8d0840249250aec684021089184765320107a44b9c2b210803a215ce15908401c106ed086204a1206387536421008e3143a9b21008411861cd9508401a88b0e6ca84200cc4387645320107814bb41aa10803708e1d94d084019027d04b01a01c404) e10k44TRRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRLLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x15800d5940d910c844884114d88421e3140f0eca86421186066587432018c302c3b2a190846080d0de1948062b302f086ca4211586287654321086c03e915824889188450a2148380e9) e10k44Z)
@@ -3725,7 +3166,6 @@ private def e10k44TRRRRLLL : E19B.Tree :=
  (e10k44U 0x263754752643501136042321087652104359321cc2b218902c690a61590c40965c8330ca86420b322498654312058f114c3b2189029d80e5d948410d64a86f0ac86240b1942785643102596a0bc32a19082cc491e1950c48163a44b0ec86240a75038746532104d821f107810c260520d02a1a7) (e10k44N e10k44Z
  (e10k44U 0x542236565414014323210857643201870c0ec14c218430a82485412826029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRLLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x115148d14cc1449048415ce19080635a838c5c102b04921182a0941482602a) e10k44Z)
@@ -3737,11 +3177,9 @@ private def e10k44TRRRRLLR : E19B.Tree :=
  (e10k44U 0x32bb128188a92a109b21a01084ba9b2100b208165d950c8418fc0706c8ea402bfd8187435620163c90c3ab21890317429e158d08415d20af0ac68420ad50384357620158260ea15410c310981a032107) (e10k44N e10k44Z
  (e10k44U 0x27365526410404321321087465310289860f113840aa2144250520e026029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRLL : E19B.Tree :=
   e10k44N e10k44TRRRRLLL (e10k44U 0x162547645381240544765213032109586432101c3423c32108298a7a0e521d8c8406bd05290ec640237e818764520311b709cc3b1a1080d384a61d8d08046f42330eca64202fe0a89756421014b01bac3219080e161261908414c53b06a90ec642035d825487632011bec0cbb2290188db44d61d8d084069a24b0ec684023791148765321017e851cbab21080a540de595080c46e1470ae6c842032ca28573642011b450c1bb2a10809320e1d914c84059854f2c6a84202742387653421012009ec06c08c1a01a325) e10k44TRRRRLLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRLRL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x8d0d10c890c8044040861d914c2313028e4c3060b188527462810358c416629454c2a4244621600c80e069) e10k44Z)
@@ -3753,7 +3191,6 @@ private def e10k44TRRRRLRL : E19B.Tree :=
  (e10k44U 0xa248c626ca464e0ac80862420ed084206aaba439857432105fd214c2ba19082fc906195cc40915e44730ea86420bc6229875432105c510cc3b219082a680de158c40917c1470ce8a6420bb4a28674532105ae50c1b3aa10829520e1d58d0841660a30e6ca84209d8438763542104e211f20b420c620680d01a1c7) (e10k44N e10k44Z
  (e10k44U 0x68aa86a2806a0264844210eca8642110a06438765102878c0ea15424486188490c20a816049) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRLRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x6543435211202108674532108e2c0e915840c9122861118320a21483402b) e10k44Z)
@@ -3765,15 +3202,12 @@ private def e10k44TRRRRLRR : E19B.Tree :=
  (e10k44U 0x31233a12b298b21a02819090823439a9082fb44521d94c8418c212ea70c8240cc8c284376521064860ba41b290831c2861d18d4841708a30ec86a420b8c3178635421056212ec14c406c20981502c107) (e10k44N e10k44Z
  (e10k44U 0x465735025315032414210456783210882836c14c40ac09842a06416016029) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRLR : E19B.Tree :=
   e10k44N e10k44TRRRRLRL (e10k44U 0x10a2b120b2ab22a0021199890843b2a0819121c0e151d8c84090604f0ca8640247f0195467321023d214c39a920091c8865e1948c4089c0708aec46204798267853420123888a43ab190811340e1d94d08048c8634c2c8608540b01a146) e10k44TRRRRLRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRL : E19B.Tree :=
   e10k44N e10k44TRRRRLL (e10k44U 0x64776543164253475324563220110867543210102c24321ba8900816090e1d9484040302b086ec2401fd224853761200fc90ac3b2190807f43121d94c8403f2130a68ce2401fcc28435671200fc60c2b39a10807f252119cd48403f1230e8ca64201ec497864352100f618ea1540c80d00e1a5) e10k44TRRRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRRLL : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x60a2804c0ca8426420ed0a84621175884867352108cac262550c98a09841a0540c80e049) e10k44Z)
@@ -3785,7 +3219,6 @@ private def e10k44TRRRRRLL : E19B.Tree :=
  (e10k44U 0xe24a864a02ccca2a8606484210eca84260b63067965432105e5823cb2a19082f0c09e5950c80577e0330e6a8402b7a2198754321055b033c32299082ec509e1914c80574a82d0ea68402b1d11687543210500835a0d410a320640e016147) (e10k44N e10k44Z
  (e10k44U 0x29aa129b20828a18119087412c40ca2124308580a816009) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRRLR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x338b191a21aa89010833c22990846d485d920d484236983a456102b048a118320a41503204a) e10k44Z)
@@ -3797,11 +3230,9 @@ private def e10k44TRRRRRLR : E19B.Tree :=
  (e10k44U 0x40536260156534534413022108765240315ef41cabb1a09032da0a559d0c409975032d06a8240c0622986543210659064c3b219082c080e151d8c4098f98306ec8a4209fc8386743512058e196a0d420c4a09412832127) (e10k44N e10k44Z
  (e10k44U 0x185408914d491014cc484215d90c84229302d06ea842112d4158764312087481e317040c92114290981482a069) e10k44Z)))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRRL : E19B.Tree :=
   e10k44N e10k44TRRRRRLL (e10k44U 0x4584567534642037551641232130042317605820303c3b2a190810d81a1d950c8408640b0eca8642042e0362174305820e91a2b1c39080f04891e0d9484077a4290cea64203a109364857210176819338a182c10730d50da1c84078184e870ca4203bcc18476532101d044b1c22b9080bb20d9d20d4840740a2906cea4202ec437684352101d018c231ba9080bb08d961cd08405e02b0eca864202f00d87654321010203f2134288520342a5) e10k44TRRRRRLR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRRR : E19B.Tree :=
  (e10k44N (e10k44N (e10k44N (e10k44N (e10k44N e10k44Z
  (e10k44U 0x8c84aa20604a6826421945a103308450c42484a0e02600a) e10k44Z)
@@ -3821,35 +3252,26 @@ private def e10k44TRRRRRR : E19B.Tree :=
  (e10k44U 0xea40c6ea0642084ac886a242108ea4206cbda439856432106b1214c2b21900b5190661914c841ab44930c8a6420d4e2298754320169d08cc3b2190831981661d90c84194406f0ca62048d30c386574321068e61432ba1900b3830619d14c8419d14508eca6420b748387465321058c21f10b820c4a098148341c7) (e10k44N e10k44Z
  (e10k44U 0x4e0c8460a08aa86426420a90ec642114184487653210888836616440a84906310a816034049) e10k44Z))))
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRRR : E19B.Tree :=
   e10k44N e10k44TRRRRRL (e10k44U 0xdd05914ddd418cc54d4508980904261950c8406140d30ca8640230a05976541230182c34bb2a09018c161619d50c84060308eb0c864202ed82758643201176c0ac3a319080b848961d18c8045c24290eca642026d0648765320113682c2a3399080b530a1519cc8045a9830aec864202bc9285764320115e48c23b2990808e21a11d94c8044710b0eca864202b03287654320115818ea1540c80e016265) e10k44TRRRRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRRR : E19B.Tree :=
   e10k44N e10k44TRRRRL (e10k44U 0xa06ec80eac26684e846c6ea84a24200f0ca8642016a867865432010b542cac3a1908064a12561d0c480305052b0e86204182817685432100b5233b42a190085a916615d0c8403248930ae86240182429857431020c120cc3b2189005782a61d90c4082bc12f30c8a4201360679864520109b02cc32a190805a61a61950c8042d30acb0e86420191846587431200c0c132c3a18810606065a150c8402d28d2d0a86402169456857432100c8a2342ba1890060509a15d0c40830282b0ec8624015d0a5876431020ae849cc32290804d418e6191480426a0aeb2c6824015c927596341020ae48c1bb2a10804d21a0dd9508042690af2ac6824015c527956341020ae28c39b2a10804d11a1cd9508042688b981d011838484) e10k44TRRRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRRR : E19B.Tree :=
   e10k44N e10k44TRRRL (e10k44U 0x406a8c0a486ea6e884c6648aa422200f0c6420a80aa83958643210053414ac193200829a05da0c841501548730ac864200a64298532640105320cc399328082784661d94c84013c0cf308c6a2009203986321054054c1bac321908029609d60c9900414b032d06420a80a943785643210052a13c299320082950521cc9940413a2290eca642009d0629846351004881ba491ab00827285d25588c401391504ec8a6200908379423560104e30bca2b118802712a1c9914c4012087941a81901a304) e10k44TRRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TRR : E19B.Tree :=
   e10k44N e10k44TRRL (e10k44U 0x219121895cd95d089d14d85d504cc8440121cd9484008a4890e6ca2400452248736510202290a43b1a90801145121d8d448008a2490ec6a2040451148765321002286243b2989001142921d94c40808a1308e6ca420044a4847365120022514239b288101128611d8d48400892908ec6a2400449284763510202248c23b2990801123211d94c4800891508eca6204044898743652100223243a1b289001118a1d0d94408088c30e8c6a420044548746351200222943a31a8810111461d194c840088990e8ca62400444a87465310202224f811c00e363) e10k44TRRR
 
-set_option maxRecDepth 100000 in
 private def e10k44TR : E19B.Tree :=
   e10k44N e10k44TRL (e10k44U 0x8353567489652834326505724273140161087654321001703cc3b2a10800a81a61d9508040540b30eca804202a0386574321001293432ba190080949521cd94840042490cae8604202523487365120010912439b28810084861951cc84004a2d0ca8e6402025154876352100108a432a3981080944d21d8d44800422490ec6a2040211186543721001287432a1b90080943521d94c840042190ca86e0420250b48765312001085243b298810084261d950c84002a0e6a90ec42001d0635487620100e829aa43b01080740da15d0c8400494cd0ae86402024a584736521001052342ba181080928e11cd944800414508e6ca204020a16854732100124b342a3990080925611d8d484004128d0a8e60420249384763512001049423b1a881008245a150dc8400491cd0a86e4020248d84765321001046342a1b81080922e11d94c4800411508eca62040208978654321000a43a9a43b1080072194d21d88040390aa690ec04201c836587432100123332c3a19008091961d0d94840040c8cb0e86042024638743651200103143a1b28810081859611cc840048accb08e6402024558746352100102a32c23981080914e1d18d4480040a50e8c6a204020516584372100122732c21b9008091361d194c84004098cb086e0420244b8746531200102543a329881008125da150c8400288ea870ec42001c4654387620100e22aa1c3b01080710d50e1d88400284f0ec6a842001c2687635420100e12c3b1aa01080708d50de188400282f0eca6842001c1687653420100e0ac3b29a01080704d50dda08400281f0eca8642001c0e87654320100e06c3b2a181080702e1d950c8400300fe0470a62) e10k44TRR
 
-set_option maxRecDepth 100000 in
 private def e10k44T : E19B.Tree :=
   e10k44N e10k44TL (e10k44U 0x8591e0ca059c649d59950c861c11418d144e08021d950c840014710eca8462000a348765421300051943b2a10818028c61d9490c40014590eca4826000a2a87652410300514c3b290a1800289a1d948500c0144b0eca4208600a238762543100050e43b12a09800286a1d895040c014330ec4a286000a168762514030050ac3b12882180284e1d88550c00141d0ec42a80600a0d87621504300505c3b1082a180281e5d950c840012712eca8462000934976542130004994bb2a10818024c65d9490c40012592eca482600092a97652410300494cbb290a1800249a5d948500c0124b2eca42086009239762543100048e4bb12a09800246a5d895040c012332ec4a2860009169762514030048acbb12882180244e5d88550c00121d2ec42a8060090d97621504300485cbb1082a180241de5950c84001170f2ca84620008b4796542130004593cb2a10818022c5e59490c4001158f2ca48260008aa79652410300454bcb290a18002299e5948500c0114af2ca42086008a37962543100044e3cb12a098002269e5895040c01132f2c4a2860008967962514030044abcb12882180224de588550c00111cf2c42a8060088d79621504300445bcb1082a180221dda550c840010f0ed2a8462000874769542130004393b4aa10818021c5da5490c40010d8ed2a482600086a76952410300434bb4a90a18002199da548500c010caed2a42086008637692543100042e3b492a098002169da495040c010b2ed24a2860008567692514030042abb492882180214dda48550c00109ced242a8060084d76921504300425bb49082a180211e1d950c840008790eca862400043a8765431020021cc3b2a09900010da1d9504c080086b0eca82064004338765143200021743b28a1810010b61d94500c8008570eca20864004278761543200020f43b0aa1810010761d85500c8008370ec2a08640041787610543200207f80be1) e10k44TR
 
-set_option maxRecDepth 100000 in
 private def e10k44start : List (ℕ × ℕ × ℕ) := [(15,0,361617201270),(23,0,361617754230),(27,0,361617784950),(29,0,361617786630),(30,0,361617786720),(39,0,361625618550),(43,0,361625649270),(45,0,361625650950),(46,0,361625651040),(51,0,361626079350),(53,0,361626081030),(54,0,361626081120),(57,0,361626104070),(58,0,361626104160),(60,0,361626105360),(71,0,361735719030),(75,0,361735749750),(77,0,361735751430),(78,0,361735751520),(83,0,361736179830),(85,0,361736181510),(86,0,361736181600),(89,0,361736204550),(90,0,361736204640),(92,0,361736205840),(99,0,361742078070),(101,0,361742079750),(102,0,361742079840),(105,0,361742102790),(106,0,361742102880),(108,0,361742104080),(113,0,361742409990),(114,0,361742410080),(116,0,361742411280),(120,0,361742426640),(135,0,363245668470),(139,0,363245699190),(141,0,363245700870),(142,0,363245700960),(147,0,363246129270),(149,0,363246130950),(150,0,363246131040),(153,0,363246153990),(154,0,363246154080),(156,0,363246155280),(163,0,363252027510),(165,0,363252029190),(166,0,363252029280),(169,0,363252052230),(170,0,363252052320),(172,0,363252053520),(177,0,363252359430),(178,0,363252359520),(180,0,363252360720),(184,0,363252376080),(195,0,363330670710),(197,0,363330672390),(198,0,363330672480),(201,0,363330695430),(202,0,363330695520),(204,0,363330696720),(209,0,363331002630),(210,0,363331002720),(212,0,363331003920),(216,0,363331019280),(225,0,363334934790),(226,0,363334934880),(228,0,363334936080),(232,0,363334951440),(240,0,363335135760),(263,0,383378327670),(267,0,383378358390),(269,0,383378360070),(270,0,383378360160),(275,0,383378788470),(277,0,383378790150),(278,0,383378790240),(281,0,383378813190),(282,0,383378813280),(284,0,383378814480),(291,0,383384686710),(293,0,383384688390),(294,0,383384688480),(297,0,383384711430),(298,0,383384711520),(300,0,383384712720),(305,0,383385018630),(306,0,383385018720),(308,0,383385019920),(312,0,383385035280),(323,0,383463329910),(325,0,383463331590),(326,0,383463331680),(329,0,383463354630),(330,0,383463354720),(332,0,383463355920),(337,0,383463661830),(338,0,383463661920),(340,0,383463663120),(344,0,383463678480),(353,0,383467593990),(354,0,383467594080),(356,0,383467595280),(360,0,383467610640),(368,0,383467794960),(387,0,384469962870),(389,0,384469964550),(390,0,384469964640),(393,0,384469987590),(394,0,384469987680),(396,0,384469988880),(401,0,384470294790),(402,0,384470294880),(404,0,384470296080),(408,0,384470311440),(417,0,384474226950),(418,0,384474227040),(420,0,384474228240),(424,0,384474243600),(432,0,384474427920),(449,0,384521412870),(450,0,384521412960),(452,0,384521414160),(456,0,384521429520),(464,0,384521613840),(480,0,384523579920),(519,0,641076365430),(523,0,641076396150),(525,0,641076397830),(526,0,641076397920),(531,0,641076826230),(533,0,641076827910),(534,0,641076828000),(537,0,641076850950),(538,0,641076851040),(540,0,641076852240),(547,0,641082724470),(549,0,641082726150),(550,0,641082726240),(553,0,641082749190),(554,0,641082749280),(556,0,641082750480),(561,0,641083056390),(562,0,641083056480),(564,0,641083057680),(568,0,641083073040),(579,0,641161367670),(581,0,641161369350),(582,0,641161369440),(585,0,641161392390),(586,0,641161392480),(588,0,641161393680),(593,0,641161699590),(594,0,641161699680),(596,0,641161700880),(600,0,641161716240),(609,0,641165631750),(610,0,641165631840),(612,0,641165633040),(616,0,641165648400),(624,0,641165832720),(643,0,642168000630),(645,0,642168002310),(646,0,642168002400),(649,0,642168025350),(650,0,642168025440),(652,0,642168026640),(657,0,642168332550),(658,0,642168332640),(660,0,642168333840),(664,0,642168349200),(673,0,642172264710),(674,0,642172264800),(676,0,642172266000),(680,0,642172281360),(688,0,642172465680),(705,0,642219450630),(706,0,642219450720),(708,0,642219451920),(712,0,642219467280),(720,0,642219651600),(736,0,642221617680),(771,0,654247596150),(773,0,654247597830),(774,0,654247597920),(777,0,654247620870),(778,0,654247620960),(780,0,654247622160),(785,0,654247928070),(786,0,654247928160),(788,0,654247929360),(792,0,654247944720),(801,0,654251860230),(802,0,654251860320),(804,0,654251861520),(808,0,654251876880),(816,0,654252061200),(833,0,654299046150),(834,0,654299046240),(836,0,654299047440),(840,0,654299062800),(848,0,654299247120),(864,0,654301213200),(897,0,654802362630),(898,0,654802362720),(900,0,654802363920),(904,0,654802379280),(912,0,654802563600),(928,0,654804529680),(960,0,654820258320)]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TLLLL : e10k44TLLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TLLLLLLL : e10k44TLLLLLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TLLLLLLR : e10k44TLLLLLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -3880,8 +3302,6 @@ private theorem he10k44TLLLL : e10k44TLLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TLLLL
   exact E19B.Tree.all_node_of he10k44TLLLLL (by decide +kernel) he10k44TLLLLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TLLLR : e10k44TLLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TLLLRLLL : e10k44TLLLRLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TLLLRLLR : e10k44TLLLRLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -3908,8 +3328,6 @@ private theorem he10k44TLLLR : e10k44TLLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TLLLR
   exact E19B.Tree.all_node_of he10k44TLLLRL (by decide +kernel) he10k44TLLLRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TLLRL : e10k44TLLRL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TLLRLLLL : e10k44TLLRLLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TLLRLLLR : e10k44TLLRLLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -3936,8 +3354,6 @@ private theorem he10k44TLLRL : e10k44TLLRL.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TLLRL
   exact E19B.Tree.all_node_of he10k44TLLRLL (by decide +kernel) he10k44TLLRLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TLLRR : e10k44TLLRR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TLLRRLLL : e10k44TLLRRLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TLLRRLLR : e10k44TLLRRLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -3964,8 +3380,6 @@ private theorem he10k44TLLRR : e10k44TLLRR.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TLLRR
   exact E19B.Tree.all_node_of he10k44TLLRRL (by decide +kernel) he10k44TLLRRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TLRLL : e10k44TLRLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TLRLLLLL : e10k44TLRLLLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TLRLLLLR : e10k44TLRLLLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -3996,8 +3410,6 @@ private theorem he10k44TLRLL : e10k44TLRLL.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TLRLL
   exact E19B.Tree.all_node_of he10k44TLRLLL (by decide +kernel) he10k44TLRLLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TLRLR : e10k44TLRLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TLRLRLLL : e10k44TLRLRLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TLRLRLLR : e10k44TLRLRLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -4024,8 +3436,6 @@ private theorem he10k44TLRLR : e10k44TLRLR.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TLRLR
   exact E19B.Tree.all_node_of he10k44TLRLRL (by decide +kernel) he10k44TLRLRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TLRRL : e10k44TLRRL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TLRRLLLL : e10k44TLRRLLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TLRRLLLR : e10k44TLRRLLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -4052,8 +3462,6 @@ private theorem he10k44TLRRL : e10k44TLRRL.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TLRRL
   exact E19B.Tree.all_node_of he10k44TLRRLL (by decide +kernel) he10k44TLRRLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TLRRR : e10k44TLRRR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TLRRRLLL : e10k44TLRRRLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TLRRRLLR : e10k44TLRRRLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -4080,8 +3488,6 @@ private theorem he10k44TLRRR : e10k44TLRRR.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TLRRR
   exact E19B.Tree.all_node_of he10k44TLRRRL (by decide +kernel) he10k44TLRRRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TRLLL : e10k44TRLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TRLLLLLL : e10k44TRLLLLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TRLLLLLR : e10k44TRLLLLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -4112,8 +3518,6 @@ private theorem he10k44TRLLL : e10k44TRLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TRLLL
   exact E19B.Tree.all_node_of he10k44TRLLLL (by decide +kernel) he10k44TRLLLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TRLLR : e10k44TRLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TRLLRLLL : e10k44TRLLRLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TRLLRLLR : e10k44TRLLRLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -4140,8 +3544,6 @@ private theorem he10k44TRLLR : e10k44TRLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TRLLR
   exact E19B.Tree.all_node_of he10k44TRLLRL (by decide +kernel) he10k44TRLLRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TRLRL : e10k44TRLRL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TRLRLLLL : e10k44TRLRLLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TRLRLLLR : e10k44TRLRLLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -4168,8 +3570,6 @@ private theorem he10k44TRLRL : e10k44TRLRL.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TRLRL
   exact E19B.Tree.all_node_of he10k44TRLRLL (by decide +kernel) he10k44TRLRLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TRLRR : e10k44TRLRR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TRLRRLLL : e10k44TRLRRLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TRLRRLLR : e10k44TRLRRLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -4196,8 +3596,6 @@ private theorem he10k44TRLRR : e10k44TRLRR.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TRLRR
   exact E19B.Tree.all_node_of he10k44TRLRRL (by decide +kernel) he10k44TRLRRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TRRLL : e10k44TRRLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TRRLLLLL : e10k44TRRLLLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TRRLLLLR : e10k44TRRLLLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -4228,8 +3626,6 @@ private theorem he10k44TRRLL : e10k44TRRLL.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TRRLL
   exact E19B.Tree.all_node_of he10k44TRRLLL (by decide +kernel) he10k44TRRLLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TRRLR : e10k44TRRLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TRRLRLLL : e10k44TRRLRLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TRRLRLLR : e10k44TRRLRLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -4256,8 +3652,6 @@ private theorem he10k44TRRLR : e10k44TRRLR.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TRRLR
   exact E19B.Tree.all_node_of he10k44TRRLRL (by decide +kernel) he10k44TRRLRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TRRRL : e10k44TRRRL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TRRRLLLL : e10k44TRRRLLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TRRRLLLR : e10k44TRRRLLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -4284,8 +3678,6 @@ private theorem he10k44TRRRL : e10k44TRRRL.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TRRRL
   exact E19B.Tree.all_node_of he10k44TRRRLL (by decide +kernel) he10k44TRRRLR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem he10k44TRRRR : e10k44TRRRR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TRRRRLLL : e10k44TRRRRLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
   have he10k44TRRRRLLR : e10k44TRRRRLLR.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by decide +kernel
@@ -4312,8 +3704,6 @@ private theorem he10k44TRRRR : e10k44TRRRR.all (E19B.rowQ 10 4 4 4 e10k44T) = tr
   unfold e10k44TRRRR
   exact E19B.Tree.all_node_of he10k44TRRRRL (by decide +kernel) he10k44TRRRRR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem chk_e10k44T : e10k44T.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
   have he10k44TLLL : e10k44TLLL.all (E19B.rowQ 10 4 4 4 e10k44T) = true := by
     unfold e10k44TLLL
@@ -4362,11 +3752,8 @@ private theorem chk_e10k44T : e10k44T.all (E19B.rowQ 10 4 4 4 e10k44T) = true :=
     exact E19B.Tree.all_node_of he10k44TL (by decide +kernel) he10k44TR
   exact he10k44T
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem chk_e10k44start : E19B.startQ 10 4 e10k44T e10k44start = true := by
   decide +kernel
-
 
 theorem OMA.solution : OMA.R_Erdos19_erdos_19_R1_H1_R1_H1_R1_H1_R1.H4 := by
   intro L hsize hlin _ _ _ _ hle6 hcase

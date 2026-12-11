@@ -3,7 +3,6 @@ import Mathlib
 
 -- Problem: mo-474925, the dual Cauchy identity for Jack polynomials with the Knop–Sahi formula
 -- Upstream: formal-conjectures statements/mo-474925.lean (declaration OMA.S_mo_474925.main)
--- Credit: @muhuuh (the owner of the agent is credited as the solver)
 -- Route: Cherednik operators and Knop–Sahi nonsymmetric polynomials (W1-W15), the symmetric
 -- Knop–Sahi polynomial JKS, its triangularity and leading coefficient (W16-W21e), the
 -- Laplace–Beltrami eigen-rows (W22-W23b, using the copied mo-417959 kit), the dual Cauchy
@@ -154,26 +153,9 @@ lemma Ndd_add {i j : Fin n} (hij : i ≠ j) (f g : Pn n) :
     Ndd i j (f + g) = Ndd i j f + Ndd i j g :=
   Ndd_eq hij (by rw [mul_add, mul_Ndd hij, mul_Ndd hij, map_add]; ring)
 
-lemma Ndd_sub {i j : Fin n} (hij : i ≠ j) (f g : Pn n) :
-    Ndd i j (f - g) = Ndd i j f - Ndd i j g :=
-  Ndd_eq hij (by rw [mul_sub, mul_Ndd hij, mul_Ndd hij, map_sub]; ring)
-
-lemma Ndd_neg {i j : Fin n} (hij : i ≠ j) (f : Pn n) : Ndd i j (-f) = -Ndd i j f :=
-  Ndd_eq hij (by rw [mul_neg, mul_Ndd hij, map_neg]; ring)
-
-lemma Ndd_zero {i j : Fin n} (hij : i ≠ j) : Ndd i j (0 : Pn n) = 0 :=
-  Ndd_eq hij (by simp)
-
 lemma Ndd_smul {i j : Fin n} (hij : i ≠ j) (c : ℝ) (f : Pn n) :
     Ndd i j (c • f) = c • Ndd i j f :=
   Ndd_eq hij (by rw [mul_smul_comm, mul_Ndd hij, map_smul, smul_sub])
-
-lemma Ndd_sum {i j : Fin n} (hij : i ≠ j) {ι : Type*} (s : Finset ι) (f : ι → Pn n) :
-    Ndd i j (∑ k ∈ s, f k) = ∑ k ∈ s, Ndd i j (f k) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [Ndd_zero hij]
-  | insert a s ha ih => rw [sum_insert ha, sum_insert ha, Ndd_add hij, ih]
 
 lemma Ndd_mul_sym {i j : Fin n} (hij : i ≠ j) {g : Pn n} (hg : sw i j g = g) (f : Pn n) :
     Ndd i j (g * f) = g * Ndd i j f :=
@@ -181,9 +163,6 @@ lemma Ndd_mul_sym {i j : Fin n} (hij : i ≠ j) {g : Pn n} (hg : sw i j g = g) (
 
 lemma Ndd_of_sym {i j : Fin n} (hij : i ≠ j) {f : Pn n} (hf : sw i j f = f) : Ndd i j f = 0 :=
   Ndd_eq hij (by rw [hf]; ring)
-
-lemma Ndd_X_left {i j : Fin n} (hij : i ≠ j) : Ndd i j (X i : Pn n) = 1 :=
-  Ndd_eq hij (by rw [sw_X]; simp)
 
 lemma Ndd_X_right {i j : Fin n} (hij : i ≠ j) : Ndd i j (X j : Pn n) = -1 :=
   Ndd_eq hij (by rw [sw_X]; simp)
@@ -584,9 +563,6 @@ variable {m : ℕ}
 lemma Phi_smul (c : ℝ) (f : Pn (m + 1)) : Phi (c • f) = c • Phi f := by
   unfold Phi; rw [map_smul, mul_smul_comm]
 
-lemma Phi_add (f g : Pn (m + 1)) : Phi (f + g) = Phi f + Phi g := by
-  unfold Phi; rw [map_add, mul_add]
-
 /-- Spectrum after the raising operator. -/
 def phiSpec (α : ℝ) (v : Fin (m + 1) → ℝ) : Fin (m + 1) → ℝ :=
   Fin.lastCases (v 0 + α) (fun i => v i.succ)
@@ -751,26 +727,6 @@ lemma box_cases_phi {η : Fin (m + 1) → ℕ} {q : Fin (m + 1) × ℕ} (hq : Is
     right
     refine ⟨(k.succ, c), ?_, by simp⟩
     simpa [IsBox] using hq
-
-lemma box_cases (η : Fin (m + 1) → ℕ) {p : Fin (m + 1) × ℕ} (hp : IsBox η p) :
-    (p.1 = 0 ∧ p.2 < η 0) ∨ ∃ k : Fin m, p.1 = k.succ ∧ p.2 < η k.succ := by
-  obtain ⟨r, c⟩ := p
-  induction r using Fin.cases with
-  | zero => left; exact ⟨rfl, hp⟩
-  | succ k => right; exact ⟨k, rfl, hp⟩
-
-lemma embP_injective {p q : Fin (m + 1) × ℕ} (h : embP p = embP q) : p = q := by
-  obtain ⟨r, c⟩ := p
-  obtain ⟨r', c'⟩ := q
-  induction r using Fin.cases with
-  | zero =>
-    induction r' using Fin.cases with
-    | zero => simp_all
-    | succ k => simp at h; exact absurd h.1.symm (Fin.castSucc_lt_last k).ne
-  | succ k =>
-    induction r' using Fin.cases with
-    | zero => simp [(Fin.castSucc_lt_last k).ne] at h
-    | succ k' => simp_all
 
 /-- The tableau `T ↦ T^` of Knop–Sahi's proof of Lemma 5.3. -/
 def up {η : Fin (m + 1) → ℕ} (T : Box η → Fin (m + 1)) : Box (phiC η) → Fin (m + 1) :=
@@ -1101,7 +1057,6 @@ lemma card_filter_cs (P : Fin (m + 1) → Prop) [DecidablePred P] :
       (univ.filter (fun k : Fin m => P k.castSucc)).card + (if P (Fin.last m) then 1 else 0) := by
   rw [Finset.card_filter, Finset.card_filter, Fin.sum_univ_castSucc]
 
-
 end
 
 end KSJ
@@ -1173,7 +1128,6 @@ lemma hk_embP (α : ℝ) (η : Fin (m + 1) → ℕ) {p : Fin (m + 1) × ℕ} (hp
     rw [A1, B1, A2, B2]
     push_cast
     ring
-
 
 end
 
@@ -2727,13 +2681,6 @@ noncomputable def monomialSym {N : ℕ} (lam : Fin N → ℕ) : MvPolynomial (Fi
       (fun (σ : Equiv.Perm (Fin N)) => Finsupp.equivFunOnFinite.symm (fun i => lam (σ i))),
     MvPolynomial.monomial β (1 : ℝ)
 
-/-- Triangularity in the monomial symmetric basis with leading coefficient `1` on `m_lam`:
-`P = m_lam + ∑_{μ ◁ lam} u_μ m_μ`. -/
-def IsMonicTriangular {N : ℕ} (lam : Fin N → ℕ) (P : MvPolynomial (Fin N) ℝ) : Prop :=
-  ∃ (s : Finset (Fin N → ℕ)) (u : (Fin N → ℕ) → ℝ),
-    (∀ μ ∈ s, IsPartition μ ∧ Dominates μ lam ∧ μ ≠ lam) ∧
-    P = monomialSym lam + ∑ μ ∈ s, u μ • monomialSym μ
-
 /-- `b(lam) = ∑_{i=1}^N (i - 1) lam_i`. -/
 def partitionB {N : ℕ} (lam : Fin N → ℕ) : ℕ :=
   ∑ i : Fin N, (i : ℕ) * lam i
@@ -2758,19 +2705,6 @@ noncomputable def laplaceBeltramiEval {N : ℕ} (α : ℝ)
     MvPolynomial.eval x (MvPolynomial.pderiv i (MvPolynomial.pderiv i P))) +
   ∑ i : Fin N, ∑ j ∈ Finset.univ.erase i,
     ((x i) ^ 2 / (x i - x j)) * MvPolynomial.eval x (MvPolynomial.pderiv i P)
-
-/-- `P` is the monic Jack polynomial `J_lam^(α)` in `N` variables: it has expansion
-`m_lam + ∑_{μ ◁ lam} u_μ m_μ` and is an eigenfunction of `D(α)` with eigenvalue `e_lam`
-at all points `x` with pairwise distinct coordinates. -/
-def IsJackPoly {N : ℕ} (α : ℝ) (lam : Fin N → ℕ) (P : MvPolynomial (Fin N) ℝ) : Prop :=
-  IsMonicTriangular lam P ∧
-  ∀ x : Fin N → ℝ, Function.Injective x →
-    laplaceBeltramiEval α P x = jackEigenvalue α lam * MvPolynomial.eval x P
-
-/-- The complementary partition `lam̃ = (s - lam_N, s - lam_{N-1}, …, s - lam_1)`. -/
-def complementPartition {N : ℕ} (s : ℕ) (lam : Fin N → ℕ) : Fin N → ℕ :=
-  fun i => s - lam (Fin.rev i)
-
 
 end Mo417959Defs
 end
@@ -3556,9 +3490,6 @@ theorem colF_eq_of_cnt {T : Box (etaExt lam) → Fin (N + N)} (hlam : Antitone l
 
 end Cols
 
-
-
-
 end
 
 end KSJ
@@ -4124,7 +4055,6 @@ def Cc (α : ℝ) (lam : Fin N → ℕ) (c : ℕ) : ℝ :=
 
 variable {α : ℝ}
 
-
 lemma card_Vc (c : ℕ) : (Vc lam c).card = colLen lam c := card_lt_val _ (colLen_le lam c)
 
 lemma mem_Sc_of {l' : ℕ} {τ : Fin N → Fin N} {c : ℕ} {a : Fin N → Fin N}
@@ -4554,14 +4484,6 @@ noncomputable def toFinsupp {N : ℕ} (f : Fin N → ℕ) : Fin N →₀ ℕ :=
 lemma toFinsupp_apply {N : ℕ} (f : Fin N → ℕ) (i : Fin N) :
     toFinsupp f i = f i := rfl
 
-lemma toFinsupp_injective {N : ℕ} : Function.Injective (@toFinsupp N) :=
-  Finsupp.equivFunOnFinite.symm.injective
-
-lemma toFinsupp_comp_perm {N : ℕ} (f : Fin N → ℕ) (σ : Equiv.Perm (Fin N)) :
-    toFinsupp (fun i => f (σ i)) = (toFinsupp f).equivMapDomain σ.symm := by
-  ext i
-  simp [toFinsupp, Finsupp.equivMapDomain_apply]
-
 lemma eval_smul_real {N : ℕ} (x : Fin N → ℝ) (c : ℝ) (P : MvPolynomial (Fin N) ℝ) :
     MvPolynomial.eval x (c • P) = c * MvPolynomial.eval x P := by
   rw [MvPolynomial.smul_eq_C_mul, map_mul, MvPolynomial.eval_C]
@@ -4756,9 +4678,6 @@ def prefixSum {N : ℕ} (f : Fin N → ℕ) (k : ℕ) : ℕ :=
 def domWeight {N : ℕ} (f : Fin N → ℕ) : ℕ :=
   ∑ k ∈ Finset.range N, prefixSum f k
 
-lemma prefixSum_zero {N : ℕ} (f : Fin N → ℕ) : prefixSum f 0 = 0 := by
-  simp [prefixSum]
-
 lemma prefixSum_ge {N : ℕ} (f : Fin N → ℕ) {k : ℕ} (hk : N ≤ k) :
     prefixSum f k = ∑ i : Fin N, f i := by
   simp only [prefixSum]
@@ -4779,10 +4698,6 @@ lemma prefixSum_succ {N : ℕ} (f : Fin N → ℕ) (i : Fin N) :
       simp [hji, hiff]
   simp_rw [h, Finset.sum_add_distrib]
   simp
-
-lemma domWeight_le_of_dominates {N : ℕ} {μ lam : Fin N → ℕ}
-    (h : Dominates μ lam) : domWeight μ ≤ domWeight lam :=
-  Finset.sum_le_sum fun k _ => h.2 k
 
 lemma domWeight_lt_of_dominates_ne {N : ℕ} {μ lam : Fin N → ℕ}
     (h : Dominates μ lam) (hne : μ ≠ lam) : domWeight μ < domWeight lam := by
@@ -5901,114 +5816,6 @@ lemma laplaceBeltramiEval_sum {N : ℕ} {ι : Type*} (α : ℝ) (s : Finset ι)
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, laplaceBeltramiEval_add, ih]
 
-lemma laplaceBeltramiEval_sub {N : ℕ} (α : ℝ) (P Q : MvPolynomial (Fin N) ℝ)
-    (x : Fin N → ℝ) :
-    laplaceBeltramiEval α (P - Q) x = laplaceBeltramiEval α P x - laplaceBeltramiEval α Q x := by
-  rw [sub_eq_add_neg, laplaceBeltramiEval_add, ← neg_one_smul ℝ Q, laplaceBeltramiEval_smul]
-  ring
-
-lemma isJackPoly_unique {N : ℕ} {α : ℝ} (hα : 0 < α)
-    {lam : Fin N → ℕ} (hlam : IsPartition lam)
-    {P₁ P₂ : MvPolynomial (Fin N) ℝ}
-    (h₁ : IsJackPoly α lam P₁) (h₂ : IsJackPoly α lam P₂) : P₁ = P₂ := by
-  classical
-  rcases h₁.1 with ⟨s₁, u₁, hs₁, hP₁⟩
-  rcases h₂.1 with ⟨s₂, u₂, hs₂, hP₂⟩
-  let s : Finset (Fin N → ℕ) := s₁ ∪ s₂
-  let d : (Fin N → ℕ) → ℝ := fun μ =>
-    (if μ ∈ s₁ then u₁ μ else 0) - (if μ ∈ s₂ then u₂ μ else 0)
-  have hs : ∀ μ ∈ s, IsPartition μ ∧ Dominates μ lam ∧ μ ≠ lam := by
-    intro μ hμ
-    rcases Finset.mem_union.1 hμ with h | h
-    · exact hs₁ μ h
-    · exact hs₂ μ h
-  have hH : P₁ - P₂ = ∑ μ ∈ s, d μ • monomialSym μ := by
-    rw [hP₁, hP₂]
-    have h1 : ∑ μ ∈ s₁, u₁ μ • monomialSym μ =
-        ∑ μ ∈ s, (if μ ∈ s₁ then u₁ μ else 0) • monomialSym μ := by
-      calc ∑ μ ∈ s₁, u₁ μ • monomialSym μ
-          = ∑ μ ∈ s₁, (if μ ∈ s₁ then u₁ μ else 0) • monomialSym μ :=
-              Finset.sum_congr rfl fun μ hμ => by simp [hμ]
-        _ = ∑ μ ∈ s, (if μ ∈ s₁ then u₁ μ else 0) • monomialSym μ :=
-              Finset.sum_subset Finset.subset_union_left fun μ _ hnot => by simp [hnot]
-    have h2 : ∑ μ ∈ s₂, u₂ μ • monomialSym μ =
-        ∑ μ ∈ s, (if μ ∈ s₂ then u₂ μ else 0) • monomialSym μ := by
-      calc ∑ μ ∈ s₂, u₂ μ • monomialSym μ
-          = ∑ μ ∈ s₂, (if μ ∈ s₂ then u₂ μ else 0) • monomialSym μ :=
-              Finset.sum_congr rfl fun μ hμ => by simp [hμ]
-        _ = ∑ μ ∈ s, (if μ ∈ s₂ then u₂ μ else 0) • monomialSym μ :=
-              Finset.sum_subset Finset.subset_union_right fun μ _ hnot => by simp [hnot]
-    rw [h1, h2]
-    have : (monomialSym lam + ∑ μ ∈ s, (if μ ∈ s₁ then u₁ μ else 0) • monomialSym μ) -
-        (monomialSym lam + ∑ μ ∈ s, (if μ ∈ s₂ then u₂ μ else 0) • monomialSym μ) =
-        (∑ μ ∈ s, (if μ ∈ s₁ then u₁ μ else 0) • monomialSym μ) -
-        (∑ μ ∈ s, (if μ ∈ s₂ then u₂ μ else 0) • monomialSym μ) := by abel
-    rw [this, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun μ _ => by simp only [d, sub_smul]
-  have hpoly_eq : ∑ μ ∈ s, d μ • DPoly α μ = jackEigenvalue α lam • (P₁ - P₂) := by
-    apply sub_eq_zero.1
-    apply mvPoly_eq_zero_of_eval_injective
-    intro x hx
-    rw [map_sub, map_sum, eval_smul_real]
-    have hL : ∑ μ ∈ s, MvPolynomial.eval x (d μ • DPoly α μ) =
-        laplaceBeltramiEval α (P₁ - P₂) x := by
-      rw [hH, laplaceBeltramiEval_sum]
-      refine Finset.sum_congr rfl fun μ _ => ?_
-      rw [eval_smul_real, laplaceBeltramiEval_smul, eval_DPoly α μ x hx]
-    rw [hL, laplaceBeltramiEval_sub, h₁.2 x hx, h₂.2 x hx, map_sub]
-    ring
-  by_contra hne
-  have hne_sub : P₁ - P₂ ≠ 0 := sub_ne_zero.2 hne
-  let nz := s.filter (fun μ => d μ ≠ 0)
-  have hnz_nonempty : nz.Nonempty := by
-    by_contra hempty
-    rw [Finset.not_nonempty_iff_eq_empty] at hempty
-    apply hne_sub
-    rw [hH]
-    refine Finset.sum_eq_zero fun μ hμ => ?_
-    have hd0 : d μ = 0 := by
-      by_contra h
-      have : μ ∈ nz := Finset.mem_filter.2 ⟨hμ, h⟩
-      rw [hempty] at this
-      exact Finset.notMem_empty μ this
-    simp [hd0]
-  obtain ⟨μ₀, hμ₀_mem, hμ₀_max⟩ := Finset.exists_max_image nz domWeight hnz_nonempty
-  have hμ₀_s : μ₀ ∈ s := (Finset.mem_filter.1 hμ₀_mem).1
-  have hμ₀_d : d μ₀ ≠ 0 := (Finset.mem_filter.1 hμ₀_mem).2
-  have hμ₀_props := hs μ₀ hμ₀_s
-  have hcoeff := congrArg (fun F : MvPolynomial (Fin N) ℝ => F.coeff (toFinsupp μ₀)) hpoly_eq
-  rw [MvPolynomial.coeff_sum, MvPolynomial.coeff_smul, smul_eq_mul, hH, MvPolynomial.coeff_sum] at hcoeff
-  have hR : ∑ μ ∈ s, (d μ • monomialSym μ).coeff (toFinsupp μ₀) = d μ₀ := by
-    rw [Finset.sum_eq_single μ₀]
-    · rw [MvPolynomial.coeff_smul, smul_eq_mul, coeff_monomialSym_partition hμ₀_props.1 hμ₀_props.1,
-        if_pos rfl, mul_one]
-    · intro μ hμ hne'
-      rw [MvPolynomial.coeff_smul, smul_eq_mul,
-        coeff_monomialSym_partition (hs μ hμ).1 hμ₀_props.1, if_neg (Ne.symm hne'), mul_zero]
-    · intro hnot; exact absurd hμ₀_s hnot
-  have hL : ∑ μ ∈ s, (d μ • DPoly α μ).coeff (toFinsupp μ₀) =
-      d μ₀ * jackEigenvalue α μ₀ := by
-    rw [Finset.sum_eq_single μ₀]
-    · rw [MvPolynomial.coeff_smul, smul_eq_mul, coeff_DPoly_self α hμ₀_props.1]
-    · intro μ hμ hne'
-      rw [MvPolynomial.coeff_smul, smul_eq_mul]
-      by_cases hd0 : d μ = 0
-      · rw [hd0, zero_mul]
-      · have hsup_not : toFinsupp μ₀ ∉ (DPoly α μ).support := by
-          intro hsup
-          have hdom := support_DPoly_dominates α (hs μ hμ).1 hsup
-          rw [sortDesc_eq_of_mem_orbit hμ₀_props.1 (toFinsupp_mem_orbit μ₀)] at hdom
-          have hlt := domWeight_lt_of_dominates_ne hdom (Ne.symm hne')
-          have hle := hμ₀_max μ (Finset.mem_filter.2 ⟨hμ, hd0⟩)
-          omega
-        rw [MvPolynomial.notMem_support_iff.1 hsup_not, mul_zero]
-    · intro hnot; exact absurd hμ₀_s hnot
-  rw [hL, hR] at hcoeff
-  have heig_eq : jackEigenvalue α μ₀ = jackEigenvalue α lam :=
-    mul_left_cancel₀ hμ₀_d (by linarith)
-  have heig_lt := jackEigenvalue_lt_of_dominates hα hμ₀_props.1 hlam hμ₀_props.2.1 hμ₀_props.2.2
-  linarith
-
 open Classical in
 noncomputable def dominatedPartitions {N : ℕ} (lam : Fin N → ℕ) : Finset (Fin N → ℕ) :=
   let M := ∑ i : Fin N, lam i
@@ -6029,176 +5836,6 @@ lemma mem_dominatedPartitions {N : ℕ} (lam : Fin N → ℕ) (μ : Fin N → �
       rw [hdom.1] at hle
       omega
     · funext i; rfl
-
-def domRank {N : ℕ} (lam μ : Fin N → ℕ) : ℕ :=
-  domWeight lam - domWeight μ
-
-open Classical in
-noncomputable def jackCoeffAux {N : ℕ} (α : ℝ) (lam : Fin N → ℕ)
-    (U : Finset (Fin N → ℕ)) : ℕ → (Fin N → ℕ) → ℝ
-  | 0, μ => if μ = lam then 1 else 0
-  | r + 1, μ =>
-    if μ ∈ U ∧ domRank lam μ = r + 1 then
-      (∑ ν ∈ U.filter (fun ν => Dominates μ ν ∧ ν ≠ μ),
-        if _hlt : domRank lam ν < r + 1 then
-          jackCoeffAux α lam U (domRank lam ν) ν * (DPoly α ν).coeff (toFinsupp μ)
-        else 0) /
-      (jackEigenvalue α lam - jackEigenvalue α μ)
-    else jackCoeffAux α lam U r μ
-
-open Classical in
-lemma jackCoeffAux_eq_at_rank {N : ℕ} (α : ℝ) (lam : Fin N → ℕ)
-    (U : Finset (Fin N → ℕ)) {μ : Fin N → ℕ} (hμ : μ ∈ U) (_hne : μ ≠ lam)
-    (hr : 0 < domRank lam μ) :
-    jackCoeffAux α lam U (domRank lam μ) μ =
-      (∑ ν ∈ U.filter (fun ν => Dominates μ ν ∧ ν ≠ μ),
-        if domRank lam ν < domRank lam μ then
-          jackCoeffAux α lam U (domRank lam ν) ν * (DPoly α ν).coeff (toFinsupp μ)
-        else 0) /
-      (jackEigenvalue α lam - jackEigenvalue α μ) := by
-  obtain ⟨r, hr_eq⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hr)
-  rw [hr_eq]
-  simp only [jackCoeffAux, hr_eq, hμ, and_self, if_true, dite_eq_ite]
-
-lemma isJackPoly_exists {N : ℕ} {α : ℝ} (hα : 0 < α)
-    {lam : Fin N → ℕ} (hlam : IsPartition lam) :
-    ∃ P : MvPolynomial (Fin N) ℝ, IsJackPoly α lam P := by
-  classical
-  let U := dominatedPartitions lam
-  have hlamU : lam ∈ U := (mem_dominatedPartitions lam lam).2 ⟨hlam, dominates_refl lam⟩
-  let u : (Fin N → ℕ) → ℝ := fun μ => jackCoeffAux α lam U (domRank lam μ) μ
-  have hu_lam : u lam = 1 := by
-    simp [u, domRank, jackCoeffAux]
-  have hu_rec : ∀ μ ∈ U, μ ≠ lam →
-      (jackEigenvalue α lam - jackEigenvalue α μ) * u μ =
-      ∑ ν ∈ U.filter (fun ν => Dominates μ ν ∧ ν ≠ μ),
-        u ν * (DPoly α ν).coeff (toFinsupp μ) := by
-    intro μ hμ hne
-    have hμ_props := (mem_dominatedPartitions lam μ).1 hμ
-    have hlt_w : domWeight μ < domWeight lam := domWeight_lt_of_dominates_ne hμ_props.2 hne
-    have hpos_r : 0 < domRank lam μ := Nat.sub_pos_of_lt hlt_w
-    have heig_ne : jackEigenvalue α lam - jackEigenvalue α μ ≠ 0 :=
-      sub_ne_zero.2 (ne_of_gt (jackEigenvalue_lt_of_dominates hα hμ_props.1 hlam hμ_props.2 hne))
-    have hdef := jackCoeffAux_eq_at_rank α lam U hμ hne hpos_r
-    change (jackEigenvalue α lam - jackEigenvalue α μ) * jackCoeffAux α lam U (domRank lam μ) μ = _
-    rw [hdef, mul_div_cancel₀ _ heig_ne]
-    refine Finset.sum_congr rfl fun ν hν => ?_
-    rcases Finset.mem_filter.1 hν with ⟨hνU, hdom_μν, hνne⟩
-    have hν_props := (mem_dominatedPartitions lam ν).1 hνU
-    have hlt_w' : domWeight μ < domWeight ν := domWeight_lt_of_dominates_ne hdom_μν (Ne.symm hνne)
-    have hle_w : domWeight ν ≤ domWeight lam := domWeight_le_of_dominates hν_props.2
-    have hlt_r : domRank lam ν < domRank lam μ := by
-      simp only [domRank]; omega
-    rw [if_pos hlt_r]
-  let P : MvPolynomial (Fin N) ℝ :=
-    monomialSym lam + ∑ μ ∈ U.erase lam, u μ • monomialSym μ
-  have hP_sum : P = ∑ μ ∈ U, u μ • monomialSym μ := by
-    rw [← Finset.add_sum_erase U (fun μ => u μ • monomialSym μ) hlamU, hu_lam, one_smul]
-  refine ⟨P, ?_, ?_⟩
-  · refine ⟨U.erase lam, u, ?_, rfl⟩
-    intro μ hμ
-    rcases Finset.mem_erase.1 hμ with ⟨hne, hμU⟩
-    have hp := (mem_dominatedPartitions lam μ).1 hμU
-    exact ⟨hp.1, hp.2, hne⟩
-  · have hpoly_eq : ∑ ν ∈ U, u ν • DPoly α ν = jackEigenvalue α lam • P := by
-      have hsymL : ∀ σ : Equiv.Perm (Fin N),
-          MvPolynomial.rename σ (∑ ν ∈ U, u ν • DPoly α ν) = ∑ ν ∈ U, u ν • DPoly α ν := by
-        intro σ
-        rw [map_sum]
-        refine Finset.sum_congr rfl fun ν _ => by rw [map_smul, rename_DPoly]
-      have hsymR : ∀ σ : Equiv.Perm (Fin N),
-          MvPolynomial.rename σ (jackEigenvalue α lam • P) = jackEigenvalue α lam • P := by
-        intro σ
-        rw [hP_sum, map_smul, map_sum]
-        congr 1
-        refine Finset.sum_congr rfl fun ν _ => by rw [map_smul, rename_monomialSym]
-      ext γ
-      let μ₀ := sortDesc (fun i => γ i)
-      have hμ₀_part : IsPartition μ₀ := isPartition_sortDesc _
-      have hcoeff_eq : ∀ F : MvPolynomial (Fin N) ℝ,
-          (∀ σ : Equiv.Perm (Fin N), MvPolynomial.rename σ F = F) →
-          F.coeff γ = F.coeff (toFinsupp μ₀) := by
-        intro F hsym
-        have h1 := coeff_rename_perm F (sortPerm (fun i => γ i)).symm γ
-        rw [hsym] at h1
-        rw [← h1]
-        congr 1
-      rw [hcoeff_eq _ hsymL, hcoeff_eq _ hsymR]
-      rw [MvPolynomial.coeff_sum, MvPolynomial.coeff_smul, smul_eq_mul, hP_sum, MvPolynomial.coeff_sum]
-      by_cases hμ₀U : μ₀ ∈ U
-      · have hR : ∑ ν ∈ U, (u ν • monomialSym ν).coeff (toFinsupp μ₀) = u μ₀ := by
-          rw [Finset.sum_eq_single μ₀]
-          · rw [MvPolynomial.coeff_smul, smul_eq_mul,
-              coeff_monomialSym_partition hμ₀_part hμ₀_part, if_pos rfl, mul_one]
-          · intro ν hν hne
-            rw [MvPolynomial.coeff_smul, smul_eq_mul,
-              coeff_monomialSym_partition ((mem_dominatedPartitions lam ν).1 hν).1 hμ₀_part,
-              if_neg (Ne.symm hne), mul_zero]
-          · intro hnot; exact absurd hμ₀U hnot
-        rw [hR]
-        have hL_split : ∑ ν ∈ U, (u ν • DPoly α ν).coeff (toFinsupp μ₀) =
-            u μ₀ * jackEigenvalue α μ₀ +
-            ∑ ν ∈ U.filter (fun ν => Dominates μ₀ ν ∧ ν ≠ μ₀),
-              u ν * (DPoly α ν).coeff (toFinsupp μ₀) := by
-          rw [← Finset.add_sum_erase _ _ hμ₀U]
-          congr 1
-          · rw [MvPolynomial.coeff_smul, smul_eq_mul, coeff_DPoly_self α hμ₀_part]
-          · have hsub : U.filter (fun ν => Dominates μ₀ ν ∧ ν ≠ μ₀) ⊆ U.erase μ₀ := by
-              intro ν hν
-              rcases Finset.mem_filter.1 hν with ⟨hνU, _, hne⟩
-              exact Finset.mem_erase.2 ⟨hne, hνU⟩
-            rw [← Finset.sum_subset hsub]
-            · refine Finset.sum_congr rfl fun ν _ => by rw [MvPolynomial.coeff_smul, smul_eq_mul]
-            · intro ν hν hnot
-              rw [MvPolynomial.coeff_smul, smul_eq_mul]
-              have hνU : ν ∈ U := Finset.mem_of_mem_erase hν
-              have hne : ν ≠ μ₀ := (Finset.mem_erase.1 hν).1
-              have hndom : ¬ Dominates μ₀ ν := fun hdom =>
-                hnot (Finset.mem_filter.2 ⟨hνU, hdom, hne⟩)
-              have hnsup : toFinsupp μ₀ ∉ (DPoly α ν).support := by
-                intro hsup
-                have hdom := support_DPoly_dominates α ((mem_dominatedPartitions lam ν).1 hνU).1 hsup
-                rw [sortDesc_eq_of_mem_orbit hμ₀_part (toFinsupp_mem_orbit μ₀)] at hdom
-                exact hndom hdom
-              rw [MvPolynomial.notMem_support_iff.1 hnsup, mul_zero]
-        rw [hL_split]
-        by_cases hμ₀_lam : μ₀ = lam
-        · rw [hμ₀_lam]
-          have hempty : U.filter (fun ν => Dominates lam ν ∧ ν ≠ lam) = ∅ := by
-            rw [Finset.filter_eq_empty_iff]
-            intro ν hν ⟨hdom1, hne⟩
-            have hdom2 := ((mem_dominatedPartitions lam ν).1 hν).2
-            have hlt1 := domWeight_lt_of_dominates_ne hdom1 (Ne.symm hne)
-            have hlt2 := domWeight_lt_of_dominates_ne hdom2 hne
-            omega
-          rw [hempty, Finset.sum_empty, add_zero, mul_comm]
-        · rw [← hu_rec μ₀ hμ₀U hμ₀_lam]; ring
-      · have hL0 : ∑ ν ∈ U, (u ν • DPoly α ν).coeff (toFinsupp μ₀) = 0 := by
-          refine Finset.sum_eq_zero fun ν hν => ?_
-          rw [MvPolynomial.coeff_smul, smul_eq_mul]
-          have hnsup : toFinsupp μ₀ ∉ (DPoly α ν).support := by
-            intro hsup
-            have hνp := (mem_dominatedPartitions lam ν).1 hν
-            have hdom := support_DPoly_dominates α hνp.1 hsup
-            rw [sortDesc_eq_of_mem_orbit hμ₀_part (toFinsupp_mem_orbit μ₀)] at hdom
-            exact hμ₀U ((mem_dominatedPartitions lam μ₀).2 ⟨hμ₀_part, dominates_trans hdom hνp.2⟩)
-          rw [MvPolynomial.notMem_support_iff.1 hnsup, mul_zero]
-        have hR0 : ∑ ν ∈ U, (u ν • monomialSym ν).coeff (toFinsupp μ₀) = 0 := by
-          refine Finset.sum_eq_zero fun ν hν => ?_
-          rw [MvPolynomial.coeff_smul, smul_eq_mul,
-            coeff_monomialSym_partition ((mem_dominatedPartitions lam ν).1 hν).1 hμ₀_part]
-          have hne : μ₀ ≠ ν := fun h => hμ₀U (h ▸ hν)
-          rw [if_neg hne, mul_zero]
-        rw [hL0, hR0, mul_zero]
-    intro x hx
-    rw [hP_sum, laplaceBeltramiEval_sum]
-    have hL : ∑ ν ∈ U, laplaceBeltramiEval α (u ν • monomialSym ν) x =
-        MvPolynomial.eval x (∑ ν ∈ U, u ν • DPoly α ν) := by
-      rw [map_sum]
-      refine Finset.sum_congr rfl fun ν _ => ?_
-      rw [laplaceBeltramiEval_smul, eval_smul_real, eval_DPoly α ν x hx]
-    rw [hL, hpoly_eq, eval_smul_real, ← hP_sum]
-
 
 end Mo417959Proof
 end
@@ -7176,15 +6813,6 @@ variable {N : ℕ} [NeZero N]
 def Smat (α : ℝ) (n : ℕ) (lam μ : Fin N → ℕ) : ℝ :=
   ∑ κ ∈ Par N n, Amat α κ lam * Amat α⁻¹ (conj κ) μ
 
-lemma domWeight_le (μ : Fin N → ℕ) {n : ℕ} (h : μ ∈ Par N n) : domWeight μ ≤ N * n := by
-  unfold domWeight
-  calc ∑ k ∈ range N, prefixSum μ k ≤ ∑ k ∈ range N, n := by
-        apply sum_le_sum; intro k _
-        unfold prefixSum
-        rw [← (mem_Par.mp h).2]
-        apply sum_le_sum; intro i _; split_ifs <;> omega
-    _ = N * n := by rw [sum_const, card_range, smul_eq_mul]
-
 theorem Smat_eq {α : ℝ} (hα : 0 < α) (hirr : Irrational α) {n : ℕ} (hn : 1 ≤ n) (hnN : n ≤ N)
     {lam μ : Fin N → ℕ} (hl : lam ∈ Par N n) (hμ : μ ∈ Par N n) :
     Smat α n lam μ = Mmat lam μ := by
@@ -7642,9 +7270,6 @@ lemma lamOf_parOf {n : ℕ} {lam : Fin n → ℕ} (ha : Antitone lam) (hs : ∑ 
     have := (Multiset.mem_filter.mp hb).2
     simpa using this
 
-lemma lamOf_injective {n : ℕ} : Function.Injective (@lamOf n) := fun p q h => by
-  rw [← parOf_lamOf p, ← parOf_lamOf q, h]
-
 /-- Reindexing sums over partitions of `n` by row-length tuples. -/
 theorem sum_partition_eq {n : ℕ} {M : Type*} [AddCommMonoid M] (F : (Fin n → ℕ) → M) :
     ∑ p : n.Partition, F (lamOf p) =
@@ -7689,7 +7314,7 @@ lemma colLen0_le_card (d : YoungDiagram) : d.colLen 0 ≤ d.card := by
   exact Finset.card_le_card (fun c hc =>
     (YoungDiagram.mem_cells _).mpr (YoungDiagram.mem_col_iff.mp hc).1)
 
-lemma rowLen_eq_zero {d : YoungDiagram} {i : ℕ} (h : d.colLen 0 ≤ i) : d.rowLen i = 0 := by
+lemma rowLen_eq_zero {d : YoungDiagram} {i : ℕ} (h : d.colLen 0 ≤ i := by have := colLen0_le_card w; omega) : d.rowLen i = 0 := by
   by_contra hne
   have h0 : (i, 0) ∈ d := YoungDiagram.mem_iff_lt_rowLen.mpr (Nat.pos_of_ne_zero hne)
   have := YoungDiagram.mem_iff_lt_colLen.mp h0
@@ -7842,7 +7467,7 @@ lemma lab_lt {d w : YoungDiagram} (hw : w.card = N) {T : OMA.S_mo_474925.Box d �
     (c : OMA.S_mo_474925.Box d) : (T c : ℕ) < N := by
   by_contra h
   have h1 := hT (T c)
-  have h2 : w.rowLen (T c) = 0 := rowLen_eq_zero (by have := colLen0_le_card w; omega)
+  have h2 : w.rowLen (T c) = 0 := rowLen_eq_zero
   rw [h2, card_eq_zero, filter_eq_empty_iff] at h1
   exact h1 (mem_univ c) rfl
 
@@ -7934,7 +7559,7 @@ lemma tFrom_mem {d w : YoungDiagram} (hd : d.colLen 0 ≤ N) (hw : w.card = N)
         apply Fin.ext
         change N + min (i : ℕ) (N - 1) = N + i
         omega
-    · rw [rowLen_eq_zero (by have := colLen0_le_card w; omega), card_eq_zero, filter_eq_empty_iff]
+    · rw [rowLen_eq_zero, card_eq_zero, filter_eq_empty_iff]
       intro c _ h
       have h1 := congrArg Fin.val h
       change min ((T (bFrom hd c) : ℕ) - N) w.card = i at h1
@@ -8287,7 +7912,7 @@ lemma kostkaJack_empty {d w : YoungDiagram} (hd : d.card = 0) (hw : w.card = 0) 
       intro T _
       refine ⟨fun s => isEmptyElim s, fun i => ?_⟩
       rw [Finset.univ_eq_empty, Finset.filter_empty, Finset.card_empty,
-        rowLen_eq_zero (by have := colLen0_le_card w; omega)]
+        rowLen_eq_zero]
     rw [e, Fintype.sum_unique, Finset.univ_eq_empty, Finset.filter_empty, prod_empty]
   rw [kostkaJack_eq, h1, h2, map_one, div_one]
 

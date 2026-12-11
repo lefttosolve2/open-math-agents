@@ -1,4 +1,8 @@
 import OMAReductions.R_mo_234062_R2_H3_R1_H2_R1_H1_R1_H3_R1
+set_option maxHeartbeats 1000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 # mo-234062.R2.H3.R1.H2.R1.H1.R1.H3.R1.H2 — the Huber lemma for `a ∈ [11 / 40, 3 / 10]` (outer regime)
@@ -10,31 +14,6 @@ Small-a route (wDB/wDG, 9 Dec 2026): Huber identity + Pólya part + cap bound + 
 namespace WDG234LC
 noncomputable def gprof (m : ℕ) (a t : ℝ) : ℝ :=
   (Real.sqrt (1 + a ^ 2) - Real.sqrt (a ^ 2 + t ^ 2)) * (1 + a ^ 2 / (2 * (m : ℝ) * (a ^ 2 + t ^ 2)))
-
-noncomputable def Fprof (m : ℕ) (a t : ℝ) : ℝ :=
-  (1 - (m : ℝ) / ((m : ℝ) + 1) * t) * gprof m a t ^ 2
-
-def LemmaCcos (m : ℕ) (a ξ : ℝ) : Prop :=
-  0 ≤ ∫ t in (0 : ℝ)..1, Fprof m a t * Real.cos (ξ * t)
-
-lemma gprof_anti {m : ℕ} (hm : 0 < m) {a : ℝ} (ha : 0 < a) {s u : ℝ} (hs : 0 ≤ s) (hsu : s ≤ u) (hu : u ≤ 1) :
-    0 ≤ gprof m a u ∧ gprof m a u ≤ gprof m a s := by
-  unfold gprof
-  have hmR : (0:ℝ) < m := by exact_mod_cast hm
-  have hsq : s ^ 2 ≤ u ^ 2 := by nlinarith
-  have hu2 : u ^ 2 ≤ 1 := by nlinarith
-  have hU1 : Real.sqrt (a ^ 2 + s ^ 2) ≤ Real.sqrt (a ^ 2 + u ^ 2) := Real.sqrt_le_sqrt (by linarith)
-  have hU2 : Real.sqrt (a ^ 2 + u ^ 2) ≤ Real.sqrt (1 + a ^ 2) := Real.sqrt_le_sqrt (by linarith)
-  have hUu : 0 ≤ Real.sqrt (1 + a ^ 2) - Real.sqrt (a ^ 2 + u ^ 2) := by linarith
-  have hUle : Real.sqrt (1 + a ^ 2) - Real.sqrt (a ^ 2 + u ^ 2) ≤ Real.sqrt (1 + a ^ 2) - Real.sqrt (a ^ 2 + s ^ 2) := by
-    linarith
-  have hs0 : 0 < a ^ 2 + s ^ 2 := by positivity
-  have hVle : a ^ 2 / (2 * (m:ℝ) * (a ^ 2 + u ^ 2)) ≤ a ^ 2 / (2 * (m:ℝ) * (a ^ 2 + s ^ 2)) := by
-    apply div_le_div_of_nonneg_left (by positivity) (by positivity)
-    nlinarith
-  have hVu : 0 ≤ 1 + a ^ 2 / (2 * (m:ℝ) * (a ^ 2 + u ^ 2)) := by positivity
-  refine ⟨mul_nonneg hUu hVu, ?_⟩
-  apply mul_le_mul hUle (by linarith) hVu (by linarith)
 
 end WDG234LC
 namespace WDJ234
@@ -130,12 +109,6 @@ def diffs : List ℤ → List ℤ
 
 def smul (k : ℤ) (I : Iz) : Iz := if 0 ≤ k then ⟨k * I.lo, k * I.hi⟩ else ⟨k * I.hi, k * I.lo⟩
 
-def accT : ℕ → List ℤ → List (Iz × Iz) → Iz × Iz
-  | _, [], _ => (Iz.pt 0, Iz.pt 0)
-  | _, _ :: _, [] => (Iz.pt 0, Iz.pt 0)
-  | j, d :: ds, cs :: rs => match accT (j + 1) ds rs with
-    | (T1, T2) => ((smul d cs.2).add T1, (smul ((j : ℤ) * d) cs.1).add T2)
-
 def sumL : List ℤ → ℤ
   | [] => 0
   | l :: ls => l + sumL ls
@@ -147,11 +120,6 @@ def absL : List ℤ → ℤ
 def s3L : ℕ → List ℤ → ℤ
   | _, [] => 0
   | i, l :: ls => |l| * (((i : ℤ) + 1) ^ 3 - (i : ℤ) ^ 3) + s3L (i + 1) ls
-
-def centreOK (N : ℕ) (los : List ℤ) (k : ℤ) (row : List (Iz × Iz)) : Bool :=
-  match accT 1 (diffs los) row with
-  | (T1, T2) => decide (0 < 96 * (N : ℤ) ^ 2 * k ^ 2 * D * sumL los - 384 * (N : ℤ) ^ 3 * k * T1.hi
-      - 96 * (N : ℤ) ^ 2 * k * T2.absUp - 384 * (N : ℤ) ^ 3 * T1.absUp - k ^ 2 * D * s3L 0 los)
 
 structure Cell where
   A : Iz
@@ -165,13 +133,6 @@ def Bbox : Iz := ⟨17851687813267308015, 18446744073709551616⟩
 def cellPre (N : ℕ) (cl : Cell) : Bool :=
   losOK N cl.A Ebox Bbox 0 cl.los && decide (0 < sumL cl.los) &&
   decide (2 * (N : ℤ) * absL (diffs cl.los) ≤ sumL cl.los * (6 + (cl.G : ℤ)))
-
-def centres (N : ℕ) (cells : List Cell) (zc zs : Iz) : ℕ → ℕ → Iz → Iz → Bool
-  | 0, _, _, _ => true
-  | k + 1, g, c, s =>
-    (cells.all fun cl => decide (cl.G ≤ g) || centreOK N cl.los (13 + 2 * (g : ℤ)) (rowAux c s N (Iz.c 1) (Iz.pt 0))) &&
-    (match rot c s zc zs with
-     | (c', s') => centres N cells zc zs k (g + 1) c' s')
 
 def zpow (c s : Iz) : ℕ → Iz × Iz
   | 0 => (Iz.c 1, Iz.pt 0)
@@ -865,13 +826,6 @@ def sumWU : List ℤ → List (Iz × Iz) → ℕ → Iz × Iz × ℤ
     | (P, Q, L) => ((smul l W).add P, (smul l U).add Q, |l| * (((i : ℤ) + 1) ^ 3 - (i : ℤ) ^ 3) + L)
   | _, _, _ => (Iz.pt 0, Iz.pt 0, 0)
 
-def vecOK (N : ℕ) (c : List ℤ) (wu : List (Iz × Iz)) : Bool :=
-  match sumWU c wu 0 with
-  | (P, Q, L) => decide (0 < 96 * (N : ℤ) ^ 3 * P.lo - 24 * (N : ℤ) ^ 3 * Q.absUp - D * L)
-
-def vecTail (N G : ℕ) (c : List ℤ) : Bool :=
-  decide (0 < (6 + (G : ℤ)) * c.sum - 2 * (N : ℤ) * (tvL c + |c.getLastD 0|))
-
 structure BCell2 where
   A : Iz
   lo1 : List ℤ
@@ -882,23 +836,10 @@ structure BCell2 where
   Gs : List ℕ
   vecs : List (List ℤ × ℕ)
 
-def cell2CentreOK (g N : ℕ) (cl : BCell2) (wu : List (Iz × Iz)) : Bool :=
-  cl.vecs.all (fun (c, G) => decide (G ≤ g) || vecOK N c wu)
-
-def wuCells2 (N g : ℕ) (cells : List BCell2) (wu : List (Iz × Iz)) : Bool :=
-  cells.all fun cl => cell2CentreOK g N cl wu
-
 def ixIv (g : ℕ) : Iz := ⟨(4 * D) / (13 + 2 * (g : ℤ)), -((-(4 * D)) / (13 + 2 * (g : ℤ)))⟩
 
 def ix2Iv (g : ℕ) : Iz :=
   ⟨(16 * D) / ((13 + 2 * (g : ℤ)) * (13 + 2 * (g : ℤ))), -((-(16 * D)) / ((13 + 2 * (g : ℤ)) * (13 + 2 * (g : ℤ))))⟩
-
-def bandCentres2 (N KS : ℕ) (cells : List BCell2) (zc zs : Iz) : ℕ → ℕ → Iz → Iz → Bool
-  | 0, _, _, _ => true
-  | k + 1, g, c, s =>
-    wuCells2 N g cells (wuRow N (ixIv g) (ix2Iv g) 0 (Iz.c 1, Iz.pt 0) (rowAux c s N (Iz.c 1) (Iz.pt 0))) &&
-    (match rot c s zc zs with
-     | (c', s') => bandCentres2 N KS cells zc zs k (g + 1) c' s')
 
 def wuGood (x : ℝ) : ℕ → List (Iz × Iz) → Prop
   | _, [] => True
@@ -1016,98 +957,6 @@ lemma sumZ_step (x d : ℝ) : ∀ (c : List ℤ) (i : ℕ),
       linarith
     linarith
 
-theorem vec_pos (c : List ℤ) (G : ℕ) (htail : vecTail 64 G c = true)
-    (hcen : ∀ g : ℕ, g < G → ∃ wu : List (Iz × Iz), wuGood (((13 + 2 * g : ℕ) : ℝ) / 4) 0 wu ∧
-      c.length ≤ wu.length ∧ vecOK 64 c wu = true) :
-    ∀ ξ : ℝ, 3 ≤ ξ → 0 ≤ sumZ (wP ξ) 0 c := by
-  intro ξ hξ
-  have hξ0 : 0 < ξ := by linarith
-  have hD := D_pos
-  have hD0 : (D : ℝ) ≠ 0 := ne_of_gt hD
-  rcases le_or_gt ((6 + (G : ℝ)) / 2) ξ with hT | hT
-  · -- TAIL: Abel summation, total variation
-    have hw := sumZ_wP ξ c 0
-    rw [eq_div_iff hD0] at hw
-    rw [← hw]
-    refine mul_nonneg ?_ hD.le
-    unfold vecTail at htail
-    simp only [decide_eq_true_eq] at htail
-    rw [← absL_diffs, ← sumL_eq] at htail
-    push_cast at htail
-    have hA0 := absL_nonneg (diffs c)
-    have hS : 0 < sumL c := by
-      by_contra hneg
-      push_neg at hneg
-      have h6 : (0 : ℤ) ≤ 6 + (G : ℤ) := by positivity
-      have := mul_le_mul_of_nonneg_left hneg h6
-      linarith
-    have htail' : (2 * 64 * absL (diffs c) : ℝ) ≤ (sumL c : ℝ) * (6 + (G : ℝ)) := by
-      have : 2 * 64 * absL (diffs c) ≤ sumL c * (6 + (G : ℤ)) := by linarith
-      exact_mod_cast this
-    have hsumpos : (0 : ℝ) < sumL c := by exact_mod_cast hS
-    rw [wsum_closed ξ hξ0.ne' c 0, abel0 (fun j : ℕ => Real.sin (ξ * ((j : ℝ) / 64))) (by simp) c]
-    have hab := sumZ_abs (fun j : ℕ => Real.sin (ξ * ((j : ℝ) / 64))) (fun j => Real.abs_sin_le_one _) (diffs c) 1
-    have h1 : sumZ (fun j : ℕ => Real.sin (ξ * ((j : ℝ) / 64))) 1 (diffs c) / D / ξ ≤
-        (absL (diffs c) : ℝ) / D / ξ := by
-      apply div_le_div_of_nonneg_right _ hξ0.le
-      exact div_le_div_of_nonneg_right (le_trans (le_abs_self _) hab) hD.le
-    have key : (absL (diffs c) : ℝ) * 64 ≤ (sumL c : ℝ) * ξ := by
-      nlinarith [mul_le_mul_of_nonneg_left (show (6 + (G : ℝ)) ≤ 2 * ξ by linarith) hsumpos.le]
-    have h2 : (absL (diffs c) : ℝ) / D / ξ ≤ vz (sumL c) / 64 := by
-      unfold vz
-      rw [div_div, div_div, div_le_div_iff₀ (mul_pos hD hξ0) (mul_pos hD (by norm_num))]
-      nlinarith [mul_le_mul_of_nonneg_right key hD.le]
-    linarith
-  · -- CENTRE cell [x − 1/4, x + 1/4], second-order step
-    set g := ⌊2 * ξ - 6⌋₊ with hg
-    have h2ξ : 0 ≤ 2 * ξ - 6 := by linarith
-    have hgl : (g : ℝ) ≤ 2 * ξ - 6 := Nat.floor_le h2ξ
-    have hgu : 2 * ξ - 6 < (g : ℝ) + 1 := Nat.lt_floor_add_one _
-    have hgG : g < G := by
-      have : 2 * ξ - 6 < (G : ℝ) := by linarith
-      exact (Nat.floor_lt h2ξ).2 this
-    obtain ⟨wu, hwu, hlen, hok⟩ := hcen g hgG
-    have hxg : (((13 + 2 * g : ℕ) : ℝ) / 4) = (13 + 2 * (g : ℝ)) / 4 := by push_cast; ring
-    set x : ℝ := ((13 + 2 * g : ℕ) : ℝ) / 4 with hxdef
-    have hd : |ξ - x| ≤ 1 / 4 := by rw [abs_le, hxg]; constructor <;> linarith
-    unfold vecOK at hok
-    rcases hs : sumWU c wu 0 with ⟨P, Q, L⟩
-    obtain ⟨hP, hQ, hL⟩ := sumWU_sound c wu 0 hwu hlen P Q L hs
-    rw [hs] at hok
-    simp only [decide_eq_true_eq] at hok
-    push_cast at hok
-    have hint : (0 : ℝ) < 96 * 64 ^ 3 * (P.lo : ℝ) - 24 * 64 ^ 3 * (Q.absUp : ℝ) - (D : ℝ) * (L : ℝ) := by
-      exact_mod_cast hok
-    have e1 : vz P.lo * D = P.lo := div_mul_cancel₀ _ hD0
-    have e2 : vz Q.absUp * D = Q.absUp := div_mul_cancel₀ _ hD0
-    have hX : 0 < (D : ℝ) * (96 * 64 ^ 3 * vz P.lo - 24 * 64 ^ 3 * vz Q.absUp - (L : ℝ)) := by
-      have e : (D : ℝ) * (96 * 64 ^ 3 * vz P.lo - 24 * 64 ^ 3 * vz Q.absUp - (L : ℝ)) =
-          96 * 64 ^ 3 * (vz P.lo * D) - 24 * 64 ^ 3 * (vz Q.absUp * D) - (D : ℝ) * (L : ℝ) := by ring
-      rw [e, e1, e2]; exact hint
-    have hint' : 0 < 96 * 64 ^ 3 * vz P.lo - 24 * 64 ^ 3 * vz Q.absUp - (L : ℝ) := by
-      by_contra hneg
-      push_neg at hneg
-      have := mul_le_mul_of_nonneg_left hneg hD.le
-      linarith
-    have hSW : vz P.lo ≤ sumZ (wP x) 0 c := hP.1
-    have hSU := abs_le_absUp hQ
-    rw [hL] at hint'
-    have hs3 : (0 : ℝ) ≤ (s3L 0 c : ℝ) := by exact_mod_cast s3L_nonneg 0 c
-    have hstep := sumZ_step x (ξ - x) c 0
-    rw [show x + (ξ - x) = ξ by ring] at hstep
-    have hdu : -(vz Q.absUp / 4) ≤ (ξ - x) * sumZ (uP x) 0 c := by
-      have h3 : |(ξ - x) * sumZ (uP x) 0 c| ≤ 1 / 4 * vz Q.absUp := by
-        rw [abs_mul]; exact mul_le_mul hd hSU (abs_nonneg _) (by norm_num)
-      linarith [neg_abs_le ((ξ - x) * sumZ (uP x) 0 c)]
-    have hdd : (ξ - x) ^ 2 ≤ 1 / 16 := by
-      have := sq_abs (ξ - x); nlinarith [abs_nonneg (ξ - x)]
-    have h16 : (ξ - x) ^ 2 * (s3L 0 c : ℝ) ≤ 1 / 16 * (s3L 0 c : ℝ) := mul_le_mul_of_nonneg_right hdd hs3
-    have hstep' : sumZ (wP x) 0 c + (ξ - x) * sumZ (uP x) 0 c - (ξ - x) ^ 2 * (s3L 0 c : ℝ) / (6 * 64 ^ 3)
-        ≤ sumZ (wP ξ) 0 c := by
-      have e : (ξ - x) ^ 2 / 2 * ((s3L 0 c : ℝ) / (3 * 64 ^ 3)) = (ξ - x) ^ 2 * (s3L 0 c : ℝ) / (6 * 64 ^ 3) := by ring
-      rw [← e]; exact hstep
-    linarith
-
 lemma gprof_eq (m : ℕ) (hm : 0 < m) {a : ℝ} (ha : 0 < a) (t : ℝ) :
     WDG234LC.gprof m a t = ggf a (1 / (m : ℝ)) t := by
   have hmR : (0 : ℝ) < m := by exact_mod_cast hm
@@ -1124,48 +973,10 @@ lemma nnf_nonneg (a : ℝ) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : 0 ≤ nnf
   unfold nnf cc Rr
   exact sub_nonneg.2 (Real.sqrt_le_sqrt (by nlinarith))
 
-lemma qf_nonneg {a e : ℝ} (he : 0 ≤ e) (t : ℝ) : 0 ≤ qf a e t := by
-  unfold qf
-  have : 0 ≤ e * (a * a) * (iR a t * iR a t) * (1 / 2) :=
-    mul_nonneg (mul_nonneg (mul_nonneg he (mul_self_nonneg a)) (mul_self_nonneg _)) (by norm_num)
-  linarith
-
-lemma g1f_nonpos {a : ℝ} (ha : 0 < a) {e : ℝ} (he : 0 ≤ e) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : g1f a e t ≤ 0 := by
-  have hiR : 0 < iR a t := inv_pos.2 (Rr_pos ha t)
-  have hn := nnf_nonneg a ht0 ht1
-  have hq := qf_nonneg (a := a) he t
-  have hn1 : n1f a t ≤ 0 := by
-    unfold n1f; have := mul_nonneg ht0 hiR.le; linarith
-  have hq1 : q1f a e t ≤ 0 := by
-    unfold q1f
-    have : 0 ≤ (e * (a * a) * t) * ((iR a t * iR a t) * (iR a t * iR a t)) :=
-      mul_nonneg (mul_nonneg (mul_nonneg he (mul_self_nonneg a)) ht0)
-        (mul_nonneg (mul_self_nonneg _) (mul_self_nonneg _))
-    linarith
-  unfold g1f
-  nlinarith [mul_nonneg (neg_nonneg.2 hn1) hq, mul_nonneg hn (neg_nonneg.2 hq1)]
-
 def HubCos (m : ℕ) (a z ξ : ℝ) : Prop :=
   0 ≤ ∫ t in (0 : ℝ)..1, (1 - (m : ℝ) / ((m : ℝ) + 1) * t) *
     (if WDG234LC.gprof m a t ≤ z then WDG234LC.gprof m a t ^ 2 / 2 else z * WDG234LC.gprof m a t - z ^ 2 / 2) *
       Real.cos (ξ * t)
-
-theorem lemmaC_of_hub (m : ℕ) (hm : 0 < m) (a ξ : ℝ) (ha : 0 < a) (h : HubCos m a (WDG234LC.gprof m a 0) ξ) :
-    WDG234LC.LemmaCcos m a ξ := by
-  unfold HubCos at h
-  unfold WDG234LC.LemmaCcos
-  have e : ∫ t in (0 : ℝ)..1, (1 - (m : ℝ) / ((m : ℝ) + 1) * t) *
-      (if WDG234LC.gprof m a t ≤ WDG234LC.gprof m a 0 then WDG234LC.gprof m a t ^ 2 / 2
-        else WDG234LC.gprof m a 0 * WDG234LC.gprof m a t - WDG234LC.gprof m a 0 ^ 2 / 2) * Real.cos (ξ * t) =
-      ∫ t in (0 : ℝ)..1, (1 / 2) * (WDG234LC.Fprof m a t * Real.cos (ξ * t)) := by
-    apply intervalIntegral.integral_congr
-    intro t ht
-    rw [Set.uIcc_of_le zero_le_one] at ht
-    have hle := (WDG234LC.gprof_anti hm ha le_rfl ht.1 ht.2).2
-    simp only [if_pos hle, WDG234LC.Fprof]
-    ring
-  rw [e, intervalIntegral.integral_const_mul] at h
-  linarith
 
 lemma ixIv_mem (g : ℕ) : (ixIv g).mem ((((13 + 2 * g : ℕ) : ℝ) / 4)⁻¹) := by
   have hq : (0 : ℤ) < 13 + 2 * (g : ℤ) := by positivity
@@ -1187,67 +998,6 @@ lemma ix2Iv_mem (g : ℕ) : (ix2Iv g).mem ((((13 + 2 * g : ℕ) : ℝ) / 4)⁻¹
     try ring
   unfold ix2Iv Iz.mem
   exact ⟨by rw [← e]; exact ediv_le _ _ hq, by rw [← e]; exact le_cdiv _ _ hq⟩
-
-lemma bandCentres2_sound (cells : List BCell2) (zc zs : Iz) (hz1 : zc.mem (Real.cos (2 / 256)))
-    (hz2 : zs.mem (Real.sin (2 / 256))) :
-    ∀ (K g : ℕ) (c s : Iz), c.mem (Real.cos (((13 + 2 * g : ℕ) : ℝ) / 256)) →
-      s.mem (Real.sin (((13 + 2 * g : ℕ) : ℝ) / 256)) → bandCentres2 64 2 cells zc zs K g c s = true →
-      ∀ j : ℕ, j < K → ∃ wu : List (Iz × Iz), wuGood (((13 + 2 * (g + j) : ℕ) : ℝ) / 4) 0 wu ∧ wu.length = 64 ∧
-        wuCells2 64 (g + j) cells wu = true
-  | 0, _, _, _, _, _, _ => fun j hj => absurd hj (Nat.not_lt_zero j)
-  | K + 1, g, c, s, hc, hs, h => by
-    intro j hj
-    simp only [bandCentres2, Bool.and_eq_true] at h
-    obtain ⟨h1, h2⟩ := h
-    rcases j with _ | j
-    · simp only [Nat.add_zero]
-      have hx : (0 : ℝ) < ((13 + 2 * g : ℕ) : ℝ) / 4 := by positivity
-      have ex : ((13 + 2 * g : ℕ) : ℝ) / 256 = (((13 + 2 * g : ℕ) : ℝ) / 4) / ((64 : ℕ) : ℝ) := by push_cast; ring
-      have hc' := hc
-      have hs' := hs
-      rw [ex] at hc' hs'
-      have h0c : (Iz.c 1).mem (Real.cos ((((13 + 2 * g : ℕ) : ℝ) / 4) * (((0 : ℕ) : ℝ) / ((64 : ℕ) : ℝ)))) := by
-        simpa using mem_one
-      have h0s : (Iz.pt 0).mem (Real.sin ((((13 + 2 * g : ℕ) : ℝ) / 4) * (((0 : ℕ) : ℝ) / ((64 : ℕ) : ℝ)))) := by
-        simpa using mem_zero
-      obtain ⟨hrow, hlen⟩ := rowAux_sound hc' hs' 64 0 _ _ h0c h0s
-      have h0c' : (Iz.c 1).mem (Real.cos ((((13 + 2 * g : ℕ) : ℝ) / 4) * (((0 : ℕ) : ℝ) / 64))) := by
-        simpa using mem_one
-      have h0s' : (Iz.pt 0).mem (Real.sin ((((13 + 2 * g : ℕ) : ℝ) / 4) * (((0 : ℕ) : ℝ) / 64))) := by
-        simpa using mem_zero
-      refine ⟨wuRow 64 (ixIv g) (ix2Iv g) 0 (Iz.c 1, Iz.pt 0) (rowAux c s 64 (Iz.c 1) (Iz.pt 0)), ?_, ?_, h1⟩
-      · exact wuRow_sound hx (ixIv_mem g) (ix2Iv_mem g) _ 0 _ _ h0c' h0s' hrow
-      · rw [wuRow_length, hlen]
-    · have hr := rot_sound hc hs hz1 hz2
-      have e : ((13 + 2 * g : ℕ) : ℝ) / 256 + 2 / 256 = ((13 + 2 * (g + 1) : ℕ) : ℝ) / 256 := by push_cast; ring
-      rw [e] at hr
-      rcases hrr : rot c s zc zs with ⟨c', s'⟩
-      rw [hrr] at hr h2
-      simp only at h2
-      have ih := bandCentres2_sound cells zc zs hz1 hz2 K (g + 1) c' s' hr.1 hr.2 h2 j (by omega)
-      rw [show g + 1 + j = g + (j + 1) by ring] at ih
-      exact ih
-
-lemma range_sound (z0c z0s : Iz) (hc0 : z0c.mem (Real.cos (1 / 256))) (hs0 : z0s.mem (Real.sin (1 / 256)))
-    (cells : List BCell2) (k g0 : ℕ)
-    (h : (match rot z0c z0s z0c z0s, zpow z0c z0s (13 + 2 * g0) with
-      | (zc, zs), (c, s) => bandCentres2 64 2 cells zc zs k g0 c s) = true) :
-    ∀ g, g0 ≤ g → g < g0 + k → ∃ wu : List (Iz × Iz), wuGood (((13 + 2 * g : ℕ) : ℝ) / 4) 0 wu ∧ wu.length = 64 ∧
-      wuCells2 64 g cells wu = true := by
-  have hz := rot_sound hc0 hs0 hc0 hs0
-  rw [show (1 : ℝ) / 256 + 1 / 256 = 2 / 256 by norm_num] at hz
-  have h13 := zpow_sound hc0 hs0 (13 + 2 * g0)
-  rw [show (((13 + 2 * g0 : ℕ) : ℝ)) * (1 / 256) = ((13 + 2 * g0 : ℕ) : ℝ) / 256 by ring] at h13
-  rcases hrz : rot z0c z0s z0c z0s with ⟨zc, zs⟩
-  rcases hzp : zpow z0c z0s (13 + 2 * g0) with ⟨c0, s0⟩
-  rw [hrz] at hz
-  rw [hzp] at h13
-  rw [hrz, hzp] at h
-  simp only at h
-  intro g hg1 hg2
-  obtain ⟨wu, hw1, hw2, hw3⟩ := bandCentres2_sound cells zc zs hz.1 hz.2 k g0 c0 s0 h13.1 h13.2 h (g - g0) (by omega)
-  rw [show g0 + (g - g0) = g by omega] at hw1 hw3
-  exact ⟨wu, hw1, hw2, hw3⟩
 
 end WDG234HQ
 
@@ -1307,9 +1057,6 @@ def CellOK (C : CellR) : Prop :=
 def CellsCover (lo hi : ℝ) : Prop :=
   ∀ a : ℝ, 0 < a → lo ≤ a → a ≤ hi → ∀ T : ℝ, 0 ≤ T → T < 1 →
     ∃ C : CellR, C.a1 ≤ a ∧ a ≤ C.a2 ∧ C.T1 ≤ T ∧ T ≤ C.T2 ∧ CellOK C
-
-def CellsCover0 (lo hi : ℝ) : Prop :=
-  ∀ a : ℝ, 0 < a → lo ≤ a → a ≤ hi → ∃ C : CellR, C.a1 ≤ a ∧ a ≤ C.a2 ∧ C.T1 = 0 ∧ C.T2 = 0 ∧ CellOK C
 
 end WDB234SI
 
@@ -1915,10 +1662,6 @@ noncomputable def cellR (c : ACell) (t : TCell) : WDB234SI.CellR where
   Mb := vz c.Mb
   Kc := vz (kcv c t)
 
-lemma vz_ediv_nonneg {P q : ℤ} (hP : 0 ≤ P) (hq : 0 < q) : 0 ≤ vz (P / q) := vz_nonneg (Int.ediv_nonneg hP hq.le)
-
-lemma D_posZ' : (0 : ℤ) < D := D_posZ
-
 lemma vz_mulD_le (P Q : ℤ) : vz ((P * Q) / D) ≤ vz P * vz Q := by
   have h := vz_ediv_le (P * Q) D D_posZ
   have e : ((P * Q : ℤ) : ℝ) / ((D : ℝ) * D) = vz P * vz Q := by unfold vz; push_cast; ring
@@ -2105,8 +1848,6 @@ theorem aEnc_facts (c : ACell) (h : aEnc c = true) : AFacts c := by
     hR⟩, hRc⟩, hc20⟩, hc2⟩, hc10⟩, hc1⟩, hc1h0⟩, hc1h⟩, hMb⟩ := h
   exact ⟨h1, h2, h3, h4, hE, hEc, hR, hRc, hc20, hc2, hc10, hc1, hc1h0, hc1h, hMb, ⟨l1, l2, l3, l4, l5, l6⟩,
     ⟨e1, e2, e3, e4, e5, e6⟩⟩
-
-lemma vz_one_D : vz 1 = 1 / D := by unfold vz; push_cast; rfl
 
 lemma sqrt1_le {p h : ℤ} (h0 : 0 ≤ h) (hh : D * D + p * p ≤ h * h) : Real.sqrt (1 + vz p ^ 2) ≤ vz h := by
   have hD := D_pos
@@ -2731,79 +2472,6 @@ lemma aCover_sound : ∀ (L : List (ACell × List TCell)) (p q : ℤ), aCover p 
       · obtain ⟨x, hx, h3⟩ := aCover_sound rest c.a2 q hq a (not_le.1 ha).le h2
         exact ⟨x, List.mem_cons_of_mem _ hx, h3⟩
 
-theorem cover_of_kernel (L : List (ACell × List TCell)) (GM : ℕ) (p q : ℤ) (lo hi : ℝ) (hlo : vz p ≤ lo) (hhi : hi ≤ vz q)
-    (hpre : ∀ x ∈ L, cellPre x.1 x.2 = true)
-    (hGM : ∀ x ∈ L, ∀ t ∈ x.2, t.G ≤ GM)
-    (hcen : ∀ g : ℕ, g < GM → ∃ wu : List (Iz × Iz), wuGood (((13 + 2 * g : ℕ) : ℝ) / 4) 0 wu ∧ wu.length = 64 ∧
-      cellsAt g wu (prepAll L) = true)
-    (hcov : aCover p q L = true) : WDB234SI.CellsCover lo hi := by
-  intro a _ ha1 ha2 T hT0 hT1
-  obtain ⟨x, hx, hxa1, hxa2, htc⟩ := aCover_sound L p q hcov a (le_trans hlo ha1) (le_trans ha2 hhi)
-  obtain ⟨t, ht, hT1', hT2'⟩ := tCover_sound x.2 0 htc T (by simp [vz]; exact hT0) hT1
-  have hp := hpre x hx
-  unfold cellPre at hp
-  simp only [Bool.and_eq_true] at hp
-  obtain ⟨hA, hts⟩ := hp
-  have h3 := List.all_eq_true.1 hts t ht
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h3
-  obtain ⟨⟨hN, hlen⟩, htail⟩ := h3
-  refine ⟨cellR x.1 t, hxa1, hxa2, hT1', hT2', ?_⟩
-  apply cellOK_of x.1 t (aEnc_facts x.1 hA) (nEnc_sound x.1 t hN) hlen htail
-  intro g hg
-  obtain ⟨wu, hw1, hw2, hw3⟩ := hcen g (lt_of_lt_of_le hg (hGM x hx t ht))
-  exact ⟨wu, hw1, by rw [hw2, hlen], cellsAt_sound g wu L hw3 x hx t ht hg⟩
-
-end WDG234SK
-
-namespace WDG234SK
-open WDJ234 WDG234HQ
-
-def aCover0 : ℤ → ℤ → List (ACell × List TCell) → Bool
-  | p, q, [] => decide (q < p)
-  | p, q, (c, ts) :: rest => decide (c.a1 ≤ p) && (ts.any fun t => decide (t.T1 = 0) && decide (t.T2 = 0)) &&
-      (decide (q ≤ c.a2) || aCover0 c.a2 q rest)
-
-lemma aCover0_sound : ∀ (L : List (ACell × List TCell)) (p q : ℤ), aCover0 p q L = true →
-    ∀ a : ℝ, vz p ≤ a → a ≤ vz q → ∃ x ∈ L, vz x.1.a1 ≤ a ∧ a ≤ vz x.1.a2 ∧ ∃ t ∈ x.2, t.T1 = 0 ∧ t.T2 = 0
-  | [], p, q, h, a, h1, h2 => by
-    simp only [aCover0, decide_eq_true_eq] at h
-    have h' : vz q < vz p := by unfold vz; exact div_lt_div_of_pos_right (by exact_mod_cast h) D_pos
-    linarith
-  | (c, ts) :: rest, p, q, h, a, h1, h2 => by
-    simp only [aCover0, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
-    obtain ⟨⟨hp, ht⟩, hq⟩ := h
-    by_cases ha : a ≤ vz c.a2
-    · obtain ⟨t, ht1, ht2⟩ := List.any_eq_true.1 ht
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at ht2
-      exact ⟨(c, ts), List.mem_cons_self .., le_trans (vz_le hp) h1, ha, t, ht1, ht2⟩
-    · rcases hq with hq | hq
-      · exfalso; have := vz_le hq; linarith
-      · obtain ⟨x, hx, h3⟩ := aCover0_sound rest c.a2 q hq a (not_le.1 ha).le h2
-        exact ⟨x, List.mem_cons_of_mem _ hx, h3⟩
-
-theorem cover0_of_kernel (L : List (ACell × List TCell)) (GM : ℕ) (p q : ℤ) (lo hi : ℝ) (hlo : vz p ≤ lo) (hhi : hi ≤ vz q)
-    (hpre : ∀ x ∈ L, cellPre x.1 x.2 = true)
-    (hGM : ∀ x ∈ L, ∀ t ∈ x.2, t.G ≤ GM)
-    (hcen : ∀ g : ℕ, g < GM → ∃ wu : List (Iz × Iz), wuGood (((13 + 2 * g : ℕ) : ℝ) / 4) 0 wu ∧ wu.length = 64 ∧
-      cellsAt g wu (prepAll L) = true)
-    (hcov : aCover0 p q L = true) : WDB234SI.CellsCover0 lo hi := by
-  intro a _ ha1 ha2
-  obtain ⟨x, hx, hxa1, hxa2, t, ht, hT1, hT2⟩ := aCover0_sound L p q hcov a (le_trans hlo ha1) (le_trans ha2 hhi)
-  have hp := hpre x hx
-  unfold cellPre at hp
-  simp only [Bool.and_eq_true] at hp
-  obtain ⟨hA, hts⟩ := hp
-  have h3 := List.all_eq_true.1 hts t ht
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h3
-  obtain ⟨⟨hN, hlen⟩, htail⟩ := h3
-  refine ⟨cellR x.1 t, hxa1, hxa2, ?_, ?_, ?_⟩
-  · change vz t.T1 = 0; rw [hT1]; simp [vz]
-  · change vz t.T2 = 0; rw [hT2]; simp [vz]
-  apply cellOK_of x.1 t (aEnc_facts x.1 hA) (nEnc_sound x.1 t hN) hlen htail
-  intro g hg
-  obtain ⟨wu, hw1, hw2, hw3⟩ := hcen g (lt_of_lt_of_le hg (hGM x hx t ht))
-  exact ⟨wu, hw1, by rw [hw2, hlen], cellsAt_sound g wu L hw3 x hx t ht hg⟩
-
 end WDG234SK
 
 namespace WDG234SK
@@ -2842,29 +2510,6 @@ theorem cover_of_kernel2 (L : List (ACell × List TCell)) (p q : ℤ) (lo hi : �
   obtain ⟨wu, hw1, hw2, hw3⟩ := hcen x hx t ht g hg
   exact ⟨wu, hw1, by rw [hw2, hlen], hw3⟩
 
-theorem cover0_of_kernel2 (L : List (ACell × List TCell)) (p q : ℤ) (lo hi : ℝ) (hlo : vz p ≤ lo) (hhi : hi ≤ vz q)
-    (hpre : ∀ x ∈ L, cellPre x.1 x.2 = true)
-    (hcen : ∀ x ∈ L, ∀ t ∈ x.2, ∀ g : ℕ, g < t.G →
-      ∃ wu : List (Iz × Iz), wuGood (((13 + 2 * g : ℕ) : ℝ) / 4) 0 wu ∧ wu.length = 64 ∧
-        offOK (aqv x.1 t * min x.1.Mb (kap x.1.a2 g) + kcv x.1 t * D) (cvOf x.1 t) wu = true)
-    (hcov : aCover0 p q L = true) : WDB234SI.CellsCover0 lo hi := by
-  intro a _ ha1 ha2
-  obtain ⟨x, hx, hxa1, hxa2, t, ht, hT1, hT2⟩ := aCover0_sound L p q hcov a (le_trans hlo ha1) (le_trans ha2 hhi)
-  have hp := hpre x hx
-  unfold cellPre at hp
-  simp only [Bool.and_eq_true] at hp
-  obtain ⟨hA, hts⟩ := hp
-  have h3 := List.all_eq_true.1 hts t ht
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h3
-  obtain ⟨⟨hN, hlen⟩, htail⟩ := h3
-  refine ⟨cellR x.1 t, hxa1, hxa2, ?_, ?_, ?_⟩
-  · change vz t.T1 = 0; rw [hT1]; simp [vz]
-  · change vz t.T2 = 0; rw [hT2]; simp [vz]
-  apply cellOK_of x.1 t (aEnc_facts x.1 hA) (nEnc_sound x.1 t hN) hlen htail
-  intro g hg
-  obtain ⟨wu, hw1, hw2, hw3⟩ := hcen x hx t ht g hg
-  exact ⟨wu, hw1, by rw [hw2, hlen], hw3⟩
-
 end WDG234SK
 
 namespace WDG234SK
@@ -2884,37 +2529,22 @@ lemma SH3b_base_cos : (SH3b_z0c).mem (Real.cos (1 / 256)) := by
     (by simp only [SH3b_z0c, vz, D]; norm_num) (by simp only [SH3b_z0c, vz, D]; norm_num)
   exact h
 
-set_option maxRecDepth 100000 in
 def SH3b_a0 : ACell := ⟨5072854620270126694, 5165088912384720896, [0, 1027795034161335164, 2046084441684438924, 3045795933210020554, 4018678714084359047, 4957609547755249311, 5856794037288505412, 6711856910639103381, 7519830029735132281, 8279057532603063438, 8989042876396461066, 9650262985078338551, 10263971565591050592, 10832008581092828808, 11356627302121468143, 11840345296244707109, 12285821688776065437, 12695760176171837697, 13072835501713454146, 13419640194462663793, 13738648083721158434, 14032191212531223945, 14302447111280442529, 14551433831807339133, 14781010602323902737, 14992882396180065154, 15188607088838090569, 15369604198670569396, 15537164468848053760, 15692459755071178448, 15836552844788801947, 15970406955837077770, 16094894753665965360, 16210806793107654853, 16318859338549159656, 16419701549930948814, 16513922044810359484, 16602054861617755273, 16684584858359362744, 16761952586025521212, 16834558678077681295, 16902767797524166848, 16966912181921860543, 17027294824642341190, 17084192328261935460, 17137857463218175599, 17188521462087115270, 17236396077088481986, 17281675425790519178, 17324537647506942111, 17365146390578044667, 17403652148616171215, 17440193461872705158, 17474897998143533109, 17507883526062958964, 17539258792230461399, 17569124312357697505, 17597573085501699149, 17624691239451498121, 17650558614447249356, 17675249291621872704, 17698832071854750255, 17721370910105453092, 17742925309744083423], [13983088560076012509, 13959055440071754297, 13919245325617129009, 13864014248003574128, 13793838681904606353, 13709296210369416636, 13611043914347105150, 13499796170075760835, 13376303311275396124, 13241332260972047995, 13095649841700252931, 12940009099965210326, 12775138674257128220, 12601735014089403408, 12420457119723384528, 12231923405840434027, 12036710279758860660, 11835352048016818203, 11628341808992717737, 11416133042129684030, 11199141658353075560, 10977748326592614820, 10752300935442244815, 10523117086005438880, 10290486541969992883, 10054673586573160342, 9815919254241730552, 9574443418266188490, 9330446725786441985, 9084112378417447657, 8835607761691837305, 8585085929686525897, 8332686953163573690, 8078539140629359950, 7822760142158713905, 7565457945836941519, 7306731776387610160, 7046672905083707475, 6785365379460994601, 6522886680719332720, 6259308316048145991, 5994696352471400632, 5729111898192004036, 5462611536835409264, 5195247719452946691, 4927069118649325943, 4658120948746035161, 4388445255481772626, 4118081178380453026, 3847065188584100284, 3575431304649184341, 3303211288537722983, 3030434823795842021, 2757129677699682450, 2483321848958945403, 2209035702399552269, 1934294091896648611, 1659118472695479222, 1383529004138686206, 1107544643712695433, 831183233231593997, 554461577892955098, 277395518865273446, 0], [0, 55475985133196446, 216310322393705437, 471469017938044314, 807084279690242892, 1207460510313809124, 1656132434125958605, 2136848385426502178, 2634383767941626361, 3135132242994409050, 3627463715677904385, 4101870494793341143, 4550942623154858605, 4969220848339122310, 5352973957620470017, 5699939898910512692, 6009060508496451614, 6280230086873348660, 6514069833729141070, 6711733804220798063, 6874747590793830891, 7004878100376689366, 7104031217088795690, 7174173451537675401, 7217273571225839819, 7235260446406873424, 7229993764380540426, 7203244751888737476, 7156684532020410648, 7091878191127748713, 7010283025015676020, 6913249766893936302, 6802025874280947751, 6677760173931488719, 6541508340145840064, 6394238819939476846, 6236838925454686441, 6070120895807761179, 5894827792497668943, 5711639138867027799, 5521176248403981406, 5324007211701990973, 5120651529862971374, 4911584394764898441, 4697240625257006256, 4478018274024265606, 4254281923365362841, 4026365690052737388, 3794575960240431953, 3559193875393583846, 3320477589683828052, 3078664318413270367, 2833972195931645090, 2586601960294747073, 2336738480646913403, 2084552142044839416, 1830200101207343925, 1573827425497363066, 1315568126331600152, 1055546097177016477, 793875965334569245, 530663865829171621, 266008144918642167, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 37552178476435715287, 74215225143763151473, 102447682675347387618, 123041541274929965202, 137003187509671971891, 145412595179750977238, 149324592925252221968, 149707253460920485994, 147409546431727252046, 143150018583644969164, 137519263815029169581, 130990488159462809839, 123934053671554354420, 116633247967420810583, 109299586379453703906, 102086717153981220488, 95102514132958567594, 88419264500789832667, 82082046038567304857, 76115483450131709099, 70529110151042266017, 65321564064251786322, 60483829291433329504, 56001710145253539484, 51857696054841924288, 48032348744121191495, 44505318572834747997, 41256075721971038546, 38264424095318170020, 35510851173121460474, 32976755221319163683, 30644581814487277077, 28497894167168974701, 26521395920002775757, 24700920476793493225, 23023397470140576418, 21476804227691578123, 20050108041603418363, 18733203468996796554, 17516847699164972427, 16392596126112741878, 15352739593979961194, 14390244284681777793, 13498694850383329540, 12672241126388481146, 11905548568202623611, 11193752421194876350, 10532415538128430548, 9917489697956142085, 9345280240423921889, 8812413808933048819, 8315808984071819767, 7852649588701759229, 7420360449835717520], [14058695785259855727, 14050514020290005759, 14026047394332926995, 13985528179963424836, 13929331456448649573, 13857958390422072849, 13772015258811376191, 13672190119243018913, 13559228987885839132, 13433913112137474104, 13297038517458136569, 13149398558868164561, 12991769793776805605, 12824901160179949067, 12649506210466114243, 12466258012159579743, 12275786266431071934, 12078676191972717068, 11875468755421535790, 11666661883033940775, 11452712349351243857, 11234038098973080636, 11011020812523767876, 10784008575204437276, 10553318545370632385, 10319239551744566416, 10082034572055317081, 9841943064186312865, 9599183134392300902, 9353953536828521591, 9106435505375596204, 8856794423258311902, 8605181338818014472, 8351734337455963196, 8096579780564271027, 7839833422463209116, 7581601416163226045, 7321981218309695186, 7061062403051183353, 6798927393871045944, 6535652121688231797, 6271306616800754167, 6005955541536848099, 5739658669808314340, 5472471319135805169, 5204444740140479588, 4935626467971317991, 4666060639661323144, 4395788280976537493, 4124847565936272739, 3853274051837820055, 3581100892310714782, 3308359030650932637, 3035077375440898206, 2761282960243790973, 2487001088967469123, 2212255468321769005, 1937068328640592999, 1661460534204920072, 1385451684082732147, 1109060204395122526, 832303432823005237, 555197696084513622, 277758381038154347], [63253623574778787557, 62380167523022483999, 60968359276875064781, 59079355682091825036, 56790123121319512245, 54186608359306764754, 51357019589133874248, 48386028483483951533, 45350391238503337234, 42316157069464121993, 39337364078658733372, 36455952288201111916, 33702552498316834799, 31097815174488904069, 28653995658263108033, 26376583414050657250, 24265834451912778202, 22318126687219683339, 20527103732427853924, 18884603690484391345, 17381388332241898052, 16007697676873733946, 14753658375408389883, 13609573801692360498, 12566121132748819762, 11614477137233357321, 10746390626848939405, 9954215980588012291, 9230919029925167556, 8570063964728885100, 7965787777522220361, 7412767060991220935, 6906180647316774148, 6441670562412675999, 6015303002523995864, 5623530471735150204, 5263155802338042709, 4931298479668346915, 4625363480312213169, 4343012685179420216, 4082138829639156749, 3840841888640887461, 3617407755644999421, 3410289052917659757, 3218087901868523442, 3039540481648199246, 2873503209286717337, 2718940383171955603, 2574913142169494658, 2440569604148515872, 2315136059402446488, 2197909105973380087, 2088248624909712584, 1985571503830356817, 1889346026743396133, 1799086856836628200, 1714350546925164921, 1634731519435038800, 1559858464264824846, 1489391108651306348, 1423017318325683236, 1360450493839878483, 1301427230022851041, 1245705210146464885], 614891469123651721, 25768727908739955557, 19156213362608437038, 19131550405529982419, 19131550405529982420, 14228047398124390595⟩
-set_option maxRecDepth 100000 in
 def SH3b_t0 : List TCell := [⟨0, 461168601842738790, 2, 14058695785259855727, 13970577437076722121, 29⟩, ⟨461168601842738790, 922337203685477580, 4, 14037776708385442233, 13909419161370701699, 29⟩, ⟨922337203685477580, 1383505805528216371, 5, 13975528691485488849, 13809042915842235637, 29⟩, ⟨1383505805528216371, 1844674407370955161, 7, 13873419339045784355, 13671601512892090550, 28⟩, ⟨1844674407370955161, 2305843009213693952, 8, 13733710312714583363, 13499796170075760835, 28⟩, ⟨2305843009213693952, 2767011611056432742, 10, 13559228987885839132, 13296648811503918788, 27⟩, ⟨2767011611056432742, 3228180212899171532, 12, 13353124386784299223, 13065294633894900880, 27⟩, ⟨3228180212899171532, 3689348814741910323, 13, 13118647488855731665, 12808817191761912858, 26⟩, ⟨3689348814741910323, 5534023222112865484, 20, 12858979268011212931, 11586302101852202734, 33⟩, ⟨5534023222112865484, 7378697629483820646, 26, 11624269471577901193, 10149364736135927413, 30⟩, ⟨7378697629483820646, 9223372036854775808, 32, 10177275856145977441, 8585085929686525897, 28⟩, ⟨9223372036854775808, 11068046444225730969, 39, 8605181338818014472, 6942295253976079505, 25⟩, ⟨11068046444225730969, 12912720851596686131, 45, 6956349951741395285, 5248787171393204629, 21⟩, ⟨12912720851596686131, 14757395258967641292, 52, 5258114861669340749, 3521033213270847916, 18⟩, ⟨14757395258967641292, 16602069666338596454, 58, 3526597062831498471, 1769239483327438518, 13⟩, ⟨16602069666338596454, 17216960109251395584, 60, 1771752848981227360, 1181179040627479928, 10⟩, ⟨17216960109251395584, 17626887730900238336, 62, 1182801997856822364, 788161899521751420, 8⟩, ⟨17626887730900238336, 17900173545007218688, 63, 789221625460715428, 525744865702196391, 8⟩, ⟨17900173545007218688, 18082363721241329664, 63, 526441780752424573, 350628521394267384, 7⟩, ⟨18082363721241329664, 18203823472226861056, 64, 351088969621104342, 233810436953429437, 7⟩, ⟨18203823472226861056, 18284797006054424576, 64, 234115579438014039, 155899022433524348, 7⟩, ⟨18284797006054424576, 18338778628931715072, 64, 156101647963988563, 103944598133110794, 7⟩, ⟨18338778628931715072, 18374766744020451328, 64, 104079328180828648, 69301711689121343, 7⟩, ⟨18374766744020451328, 18398759187250151424, 64, 69391375253377639, 46203338977852043, 7⟩, ⟨18398759187250151424, 18414753782899408896, 64, 46263045135907813, 30803553727277553, 7⟩, ⟨18414753782899408896, 18446744073709551616, 64, 30843327434573297, 0, 7⟩]
-set_option maxRecDepth 100000 in
 def SH3b_a1 : ACell := ⟨5165088912384720896, 5257323644303966208, [0, 1009817866975444651, 2010618057007727460, 2993780020011352477, 3951437434751171486, 4876762345598270780, 5764155649404666024, 6609337569746393234, 7409344932693311784, 8162451730465792893, 8868034596798646037, 9526405655374867408, 10138632810418499930, 10706363301959409091, 11231661504796437685, 11716867419407577572, 12164478596482223667, 12577055531706649815, 12957148816430218408, 13307245367023685592, 13629730677111771553, 13926864049574824330, 14200764011211911733, 14453401475294915211, 14686598616769999324, 14902031812809720395, 15101237351246846534, 15285618909620055385, 15456456056010201355, 15614913222746334257, 15762048761211131839, 15898823807057431768, 16026110776733874291, 16144701384258813471, 16255314116792776553, 16358601142983694509, 16455154652723882583, 16545512643577135367, 16630164179821662861, 16709554156432975612, 16784087603631568904, 16854133568767041598, 16920028611988453147, 16982079950863082594, 17040568287216733072, 17095750347238795063, 17147861163507496425, 17197116125171032738, 17243712820152691539, 17287832690986494921, 17329642523766464536, 17369295787724261339, 17406933841142986884, 17442687017668518037, 17476675605588376149, 17509010731303407312, 17539795157009442541, 17569124001523831542, 17597085392224361669, 17623761055204886959, 17649226849982796626, 17673553254408687090, 17696805804819425212, 17719045495934109310], [13916069481491391025, 13892454831409699242, 13853329665466893917, 13799032224227835994, 13730015859541303400, 13646831192388437255, 13550106076631361982, 13440524893413322818, 13318808513358416172, 13185695959969338381, 13041928458169097021, 12888236216339885748, 12725328008279000362, 12553883412016139680, 12374547427117222733, 12187927121559688320, 11994589938871876872, 11795063310487830657, 11589835253473155479, 11379355679195259777, 11164038186556076497, 10944262159249924278, 10720375027474930872, 10492694589458839847, 10261511316893135311, 10027090591315440892, 9789674836340111046, 9549485524212084048, 9306725045237864651, 9061578435945276350, 8814214966956502242, 8564789595038573626, 8313444286035245067, 8060309216710902808, 7805503864204498292, 7549137991993372388, 7291312541149292858, 7032120435340557832, 6771647307574058789, 6509972156137003712, 6247167936630094768, 5983302096410365181, 5718437057201419698, 5452630651093580016, 5185936514653656095, 4918404445397556638, 4650080724450136775, 4381008408825353972, 4111227596404695897, 3840775666371025134, 3569687497566148015, 3297995666981074668, 3025730630355572223, 2752920886655752385, 2479593128012718730, 2205772376539513368, 1931482109295696388, 1656744372536983968, 1381579886269751213, 1106008140025326038, 830047480675467740, 553715193026989148, 277027573859027467, 0], [0, 53552295821206033, 208876362421789015, 455503087652246234, 780301667467896275, 1168399819522347056, 1604155845889616689, 2072068928222359615, 2557541088089998678, 3047441064702516054, 3530457035429532881, 3997254395293568050, 4440473358013141977, 4854609042705561181, 5235816246096807813, 5581675345066766405, 5890947585596661894, 6163339516647984677, 6399288808021043985, 6599777730613463122, 6766176269624666845, 6900114003667116126, 7003378216053308710, 7077834893631186797, 7125369035875832791, 7147840822867936956, 7147054514756134403, 7124737367772832803, 7082526283150324744, 7021960314604730854, 6944477526440740556, 6851415009549292595, 6744011126077859605, 6623409269036607899, 6490662596246446776, 6346739335142109242, 6192528362156290808, 6028844843302276338, 5856435785978317197, 5675985400006803932, 5488120201843780037, 5293413822458714616, 5092391498753249396, 4885534242268448480, 4673282688659072497, 4456040638027960043, 4234178300513550994, 4008035264121619872, 3777923203154829735, 3544128346073624701, 3306913721484433927, 3066521200394012831, 2823173352038397378, 2577075129598663230, 2328415401031119448, 2077368339122088209, 1824094683765701404, 1568742888383445194, 1311450161373609371, 1052343412507758460, 791540113285406164, 529149079419369636, 265271182852527751, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 28187822962960337470, 64498247236373236436, 92867546129315080633, 113956897669874445414, 128652243654336051806, 137931844046313921389, 142770554580602479765, 144077645067923378843, 142661863574621192999, 139216678997006152829, 134319227040184347079, 128437692683195412287, 121943202651033178013, 115123513568481826010, 108196758506595300641, 101324240796415658364, 94621768697947305280, 88169353482205008514, 82019292926218919486, 76202771723275106178, 70735160705141817727, 65620210532739121150, 60853328174142725412, 56424106295935054008, 52318253074358252351, 48519046694245648081, 45008417026172470565, 41767737642901503055, 38778394783359217613, 36022186051124133703, 33481590307888013317, 31139941072489292787, 28981528427884080761, 26991648654511331893, 25156616265847837532, 23463749577429164821, 21901338190852260646, 20458598652316033274, 19125622915971509036, 17893322997567786318, 16753374257735659213, 15698159039070729413, 14720711843916946104, 13814666839028206227, 12974208176946582508, 12194023407085527930, 11469260092930219871, 10795485640678448494, 10168650267697800857, 9585052987687033000, 9041310456779300124, 8534328505977494504, 8061276176453397774, 7619562072495818471], [13991124450223716143, 13983088560076012513, 13959055440071754301, 13919245325617129013, 13864014248003574132, 13793838681904606357, 13709296210369416640, 13611043914347105154, 13499796170075760839, 13376303311275396128, 13241332260972047999, 13095649841700252935, 12940009099965210330, 12775138674257128224, 12601735014089403412, 12420457119723384532, 12231923405840434031, 12036710279758860664, 11835352048016818207, 11628341808992717741, 11416133042129684034, 11199141658353075564, 10977748326592614824, 10752300935442244819, 10523117086005438884, 10290486541969992887, 10054673586573160346, 9815919254241730556, 9574443418266188494, 9330446725786441989, 9084112378417447661, 8835607761691837309, 8585085929686525901, 8332686953163573694, 8078539140629359954, 7822760142158713909, 7565457945836941523, 7306731776387610164, 7046672905083707479, 6785365379460994605, 6522886680719332724, 6259308316048145995, 5994696352471400636, 5729111898192004040, 5462611536835409268, 5195247719452946695, 4927069118649325947, 4658120948746035165, 4388445255481772630, 4118081178380453030, 3847065188584100288, 3575431304649184345, 3303211288537722987, 3030434823795842025, 2757129677699682454, 2483321848958945407, 2209035702399552273, 1934294091896648615, 1659118472695479226, 1383529004138686210, 1107544643712695437, 831183233231594001, 554461577892955102, 277395518865273450], [62193613059886854935, 61364243483873179223, 60022285545218518380, 58223993738890477288, 56040422258369675452, 53551295702650424661, 50838920162771370846, 47982858266601871650, 45055829078067726238, 42121009580893961457, 39230676088351961205, 36425966286754899704, 33737469726970641343, 31186349952244710151, 28785740494589906917, 26542216273216062295, 24457204056659122232, 22528250203131163157, 20750106360299440157, 19115623655878007644, 17616464785616883254, 16243653784832582599, 14987987656630268686, 13840334550962071493, 12791841464739057593, 11834071600652099657, 10959088318377885111, 10159499475575445836, 9428473120010588370, 8759733056894803345, 8147540794982202723, 7586668744665530083, 7072368253876333925, 6600335068961648733, 6166674045112071556, 5767864356871808784, 5400726033137808848, 5062388329252787209, 4750260224215366256, 4462003172223354416, 4195506128016185306, 3948862791920361332, 3720350973325438589, 3508413943132741251, 3311643630994931028, 3128765517802569442, 2958625074862046745, 2800175606355965468, 2652467359404605946, 2514637775234467601, 2385902764823292089, 2265548902393844219, 2152926439914201207, 2047443055103000356, 1948558254198866413, 1855778358863716116, 1768652014024146760, 1686766160218071879, 1609742420129134601, 1537233854495197949, 1468922047512089156, 1404514486265501785, 1343742202658800441, 1286357649807565690], 614891469123651721, 25921210783143190530, 19181288247192783367, 19156213362608437037, 19156213362608437038, 14165455732195675919⟩
-set_option maxRecDepth 100000 in
 def SH3b_t1 : List TCell := [⟨0, 461168601842738790, 2, 13991124450223716143, 13903776676359127415, 29⟩, ⟨461168601842738790, 922337203685477580, 4, 13970577437076722125, 13843671005552101393, 29⟩, ⟨922337203685477580, 1383505805528216371, 5, 13909419161370701703, 13744971459616123474, 29⟩, ⟨1383505805528216371, 1844674407370955161, 7, 13809042915842235641, 13609728719541039713, 28⟩, ⟨1844674407370955161, 2305843009213693952, 8, 13671601512892090554, 13440524893413322818, 28⟩, ⟨2305843009213693952, 2767011611056432742, 10, 13499796170075760839, 13240260965932525456, 27⟩, ⟨2767011611056432742, 3228180212899171532, 12, 13296648811503918792, 13011960942866056639, 27⟩, ⟨3228180212899171532, 3689348814741910323, 13, 13065294633894900884, 12758613837120677371, 26⟩, ⟨3689348814741910323, 5534023222112865484, 20, 12808817191761912862, 11548145714536787041, 33⟩, ⟨5534023222112865484, 7378697629483820646, 26, 11586302101852202738, 10121231370533140101, 30⟩, ⟨7378697629483820646, 9223372036854775808, 32, 10149364736135927417, 8564789595038573626, 28⟩, ⟨9223372036854775808, 11068046444225730969, 39, 8585085929686525901, 6928080340995509384, 25⟩, ⟨11068046444225730969, 12912720851596686131, 45, 6942295253976079509, 5239343917501268516, 22⟩, ⟨12912720851596686131, 14757395258967641292, 52, 5248787171393204633, 3515396420349405317, 18⟩, ⟨14757395258967641292, 16602069666338596454, 58, 3521033213270847920, 1766691808948292952, 13⟩, ⟨16602069666338596454, 17216960109251395584, 60, 1769239483327438522, 1179533685358779636, 10⟩, ⟨17216960109251395584, 17626887730900238336, 62, 1181179040627479932, 787087449693619137, 8⟩, ⟨17626887730900238336, 17900173545007218688, 63, 788161899521751424, 525038226292714103, 8⟩, ⟨17900173545007218688, 18082363721241329664, 63, 525744865702196395, 350161630651166484, 7⟩, ⟨18082363721241329664, 18203823472226861056, 64, 350628521394267388, 233501017308784368, 7⟩, ⟨18203823472226861056, 18284797006054424576, 64, 233810436953429441, 155693553371137021, 7⟩, ⟨18284797006054424576, 18338778628931715072, 64, 155899022433524352, 103807975890702118, 7⟩, ⟨18338778628931715072, 18374766744020451328, 64, 103944598133110798, 69210788211055114, 7⟩, ⟨18374766744020451328, 18398759187250151424, 64, 69301711689121347, 46142793567943234, 7⟩, ⟨18398759187250151424, 18414753782899408896, 64, 46203338977852047, 30763220819077532, 7⟩, ⟨18414753782899408896, 18446744073709551616, 64, 30803553727277557, 0, 7⟩]
-set_option maxRecDepth 100000 in
 def SH3b_a2 : ACell := ⟨5257323644303966208, 5349558376223211520, [0, 992457869334023753, 1976353234921297246, 2943488073022890211, 3886357790267715257, 4798415202128361084, 5674250679287526842, 6509682075182304875, 7301759684668600933, 8048700226499856282, 8749768725975942794, 9405128304572410333, 10015676105744369204, 10582880050830763252, 11108626918202039437, 11595088194775246607, 12044606752326077760, 12459604850429749314, 12842512256136659431, 13195712274046908693, 13521503030488170137, 13822071284253902234, 14099476201249313623, 14355640822471966554, 14592349297778078349, 14811248302950435972, 15013851376474244837, 15201545191388152289, 15375597012232405006, 15537162778679172520, 15687295410078899313, 15826953044322165971, 15957007015747314876, 16078249445611959609, 16191400369553430146, 16297114363431352073, 16395986655211668300, 16488558728714325725, 16575323437156520134, 16656729652073263864, 16733186477610157117, 16805067062287745371, 16872712040829574004, 16936432638044666754, 16996513465439965944, 17053215039485284129, 17106776048460008065, 17157415392716021801, 17205334021090535968, 17250716584159352462, 17293732923076070520, 17334539410919778339, 17373280161785070533, 17410088121297839572, 17445086050826750084, 17478387416378558138, 17510097192008197667, 17540312586533289176, 17569123701408334227, 17596614126777150080, 17622861481974096502, 17647937906076791292, 17671910503517276661, 17694841749227555353], [13849455757491264602, 13826245305546381238, 13787782135079080835, 13734387852092781384, 13666494134285340867, 13584626247825185637, 13489384453928696818, 13381424687530634142, 13261439735331498371, 13130141878533967822, 12988247657344443770, 12836465112536439994, 12675483600630429477, 12505966082217835803, 12328543651196876836, 12143811999489788694, 11952329485178185187, 11754616478554942781, 11551155688105811032, 11342393207021519445, 11128740063295055120, 10910574098016741806, 10688242034348009004, 10462061632481323112, 10232323853296025127, 9999294975608984750, 9763218629426684543, 9524317721099125668, 9282796236443913671, 9038840915394265798, 8792622797093910170, 8544298638093789742, 8294012208793018828, 8041895474824566730, 7788069670962307688, 7532646275512002891, 7275727893190609181, 7017409054305983920, 6757776937704173055, 6496912024513728857, 6234888689228888441, 5971775734166317616, 5707636872824422549, 5442531167183923323, 5176513423522348044, 4909634550878553467, 4641941885898913029, 4373479487425226982, 4104288403845263711, 3834406915918893938, 3563870757514292064, 3292713316437636224, 3020965817314002452, 2748657488274563404, 2475815713023665583, 2202466169696866756, 1928632957775687085, 1654338714194922265, 1379604719662286505, 1104450996106441855, 828896396076809651, 552958684835760771, 276654615809776085, 0], [0, 51726864325767815, 201817711119641988, 440327809412863950, 754810401773806802, 1131159756500265270, 1554505259705547515, 2010054754475686311, 2483808241256135420, 2963094948972634104, 3436919189475399629, 3896126922643469037, 4333422388264340827, 4743272279969859316, 5121735494537859867, 5466252054050689242, 5775417863215953048, 6048764461827845813, 6286556093542208579, 6489610845958146230, 6659148483514718381, 6796664783863061152, 6903830462713720414, 6982411862235378919, 7034210236101615512, 7061016487663303422, 7064578454030972953, 7046578170997089046, 7008616931282208387, 6952206318550954803, 6878763738308442083, 6789611263273894667, 6685976862280527183, 6568997289974805757, 6439722083804172912, 6299118250199196666, 6148075328818645386, 5987410607243984898, 5817874323032165106, 5640154739373679757, 5454883017939378444, 5262637840441617330, 5063949751087447377, 4859305207142137869, 4649150335576163522, 4433894401276337614, 4213912997369654651, 3989550971460554605, 3761125103497819009, 3528926551931797928, 3293223085073492449, 3054261114333177075, 2812267545454091082, 2567451463082249110, 2320005663111815252, 2070108046278563045, 1817922885485850860, 1563601978369152761, 1307285695657469513, 1049103934986539744, 789176988967933089, 527616335524189337, 264525357764737280, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19470904356162339060, 55350924427905616279, 83760537384239518290, 105243188438396517687, 120573872764154815234, 130635164983189095338, 136325077715561519454, 138495045557003659638, 137913114408349416551, 135246341743225077601, 131056664803900445441, 125805405505276201052, 119862700295919190111, 113519209192186023555, 106998349564319376349, 100467983795506513934, 94050979592321535165, 87834391468665144779, 81877219984976134842, 76216826333855097403, 70874141869956089162, 65857836294368795635, 61167609449529551360, 56796760262631830815, 52734168910234322973, 48965808844778598949, 45475886285416861165, 42247687369905137556, 39264197929261315526, 36508547903645735752, 33964321656900983103, 31615766645222266172, 29447925786748431953, 27446713195765565163, 25598948439531231911, 23892360928500188097, 22315573274982504293, 20858070294946699361, 19510158654743457383, 18262920875229933453, 17108166416908601823, 16038381815037713276, 15046681260860166165, 14126758592946615066, 13272841338902630769, 12479647207185513264, 11742343251948304525, 11056507805509315072, 10418095181510604661, 9823403088040208614, 9269042647002558368, 8751910888503979063, 8269165572906277960, 7818202185393173043], [13923964602888817160, 13916069481491391029, 13892454831409699246, 13853329665466893921, 13799032224227835998, 13730015859541303404, 13646831192388437259, 13550106076631361986, 13440524893413322822, 13318808513358416176, 13185695959969338385, 13041928458169097025, 12888236216339885752, 12725328008279000366, 12553883412016139684, 12374547427117222737, 12187927121559688324, 11994589938871876876, 11795063310487830661, 11589835253473155483, 11379355679195259781, 11164038186556076501, 10944262159249924282, 10720375027474930876, 10492694589458839851, 10261511316893135315, 10027090591315440896, 9789674836340111050, 9549485524212084052, 9306725045237864655, 9061578435945276354, 8814214966956502246, 8564789595038573630, 8313444286035245071, 8060309216710902812, 7805503864204498296, 7549137991993372392, 7291312541149292862, 7032120435340557836, 6771647307574058793, 6509972156137003716, 6247167936630094772, 5983302096410365185, 5718437057201419702, 5452630651093580020, 5185936514653656099, 4918404445397556642, 4650080724450136779, 4381008408825353976, 4111227596404695901, 3840775666371025138, 3569687497566148019, 3297995666981074672, 3025730630355572227, 2752920886655752389, 2479593128012718734, 2205772376539513372, 1931482109295696392, 1656744372536983972, 1381579886269751217, 1106008140025326042, 830047480675467744, 553715193026989152, 277027573859027471], [61168340404821158935, 60380148716805408615, 59103545703843540450, 57390343800374531801, 55306212572644632729, 52925170082838205205, 50324060357718070758, 47577662764670541640, 44754858408643732059, 41916033641791288426, 39111689525950582018, 36382080889281906255, 33757635758738251349, 31259893595043751335, 28902728968715785489, 26693676078000402001, 24635223222292554544, 22725995159437208243, 20961780448093778518, 19336389295833560509, 17842346107872595545, 16471431805266636216, 15215096172347108352, 14064761882993890077, 13012040930360192885, 12048882021554446573, 11167664820886080464, 10361254182255563229, 9623024956701500655, 8946865717170201941, 8327167848954784185, 7758804902834181179, 7237105865836065749, 6757825028618920675, 6317110373907006811, 5911471835350658244, 5537750343837543204, 5193088257604142101, 4874901538029390694, 4580853864292836348, 4308832761007684381, 4056927730921619862, 3823410330130968629, 3606716088590522820, 3405428158439019128, 3218262562614006969, 3044054913289208582, 2881748471540638734, 2730383424662147991, 2589087264499316609, 2457066158192551269, 2333597211212934044, 2218021531124300181, 2109738008836858094, 2008197742056058634, 1912899033071518416, 1823382899921182367, 1739229046287088046, 1660052241236196817, 1585499065133322703, 1515244982753276594, 1448991708841352990, 1386464835153046216, 1327411691383651177], 614891469123651721, 26071920481575670417, 19206773329780262364, 19181288247192783366, 19181288247192783367, 14103434872840939824⟩
-set_option maxRecDepth 100000 in
 def SH3b_t2 : List TCell := [⟨0, 461168601842738790, 2, 13923964602888817160, 13837373800973944337, 29⟩, ⟨461168601842738790, 922337203685477580, 4, 13903776676359127419, 13778285442907687821, 29⟩, ⟨922337203685477580, 1383505805528216371, 5, 13843671005552101397, 13681208821555767626, 29⟩, ⟨1383505805528216371, 1844674407370955161, 7, 13744971459616123478, 13548098706705587986, 28⟩, ⟨1844674407370955161, 2305843009213693952, 8, 13609728719541039717, 13381424687530634142, 28⟩, ⟨2305843009213693952, 2767011611056432742, 10, 13440524893413322822, 13183972646016849050, 27⟩, ⟨2767011611056432742, 3228180212899171532, 12, 13240260965932525460, 12958659829884980856, 27⟩, ⟨3228180212899171532, 3689348814741910323, 13, 13011960942866056643, 12708383567888670342, 26⟩, ⟨3689348814741910323, 5534023222112865484, 20, 12758613837120677375, 11509813680444403644, 33⟩, ⟨5534023222112865484, 7378697629483820646, 26, 11548145714536787045, 10092885381820287709, 30⟩, ⟨7378697629483820646, 9223372036854775808, 32, 10121231370533140105, 8544298638093789742, 28⟩, ⟨9223372036854775808, 11068046444225730969, 39, 8564789595038573630, 6913709150652351768, 26⟩, ⟨11068046444225730969, 12912720851596686131, 45, 6928080340995509388, 5229787438255588916, 22⟩, ⟨12912720851596686131, 14757395258967641292, 52, 5239343917501268520, 3509687942676688984, 18⟩, ⟨14757395258967641292, 16602069666338596454, 58, 3515396420349405321, 1764110344255945384, 13⟩, ⟨16602069666338596454, 17216960109251395584, 60, 1766691808948292956, 1177866257409686996, 10⟩, ⟨17216960109251395584, 17626887730900238336, 62, 1179533685358779640, 785998484557782509, 8⟩, ⟨17626887730900238336, 17900173545007218688, 63, 787087449693619141, 524321998062675841, 8⟩, ⟨17900173545007218688, 18082363721241329664, 63, 525038226292714107, 349688386240221373, 7⟩, ⟨18082363721241329664, 18203823472226861056, 64, 350161630651166488, 233187379079811401, 7⟩, ⟨18203823472226861056, 18284797006054424576, 64, 233501017308784372, 155485279539754485, 7⟩, ⟨18284797006054424576, 18338778628931715072, 64, 155693553371137025, 103669487169174289, 7⟩, ⟨18338778628931715072, 18374766744020451328, 64, 103807975890702122, 69118621907098788, 7⟩, ⟨18374766744020451328, 18398759187250151424, 64, 69210788211055118, 46081420273398834, 7⟩, ⟨18398759187250151424, 18414753782899408896, 64, 46142793567943238, 30722336277246185, 7⟩, ⟨18414753782899408896, 18446744073709551616, 64, 30763220819077536, 0, 7⟩]
-set_option maxRecDepth 100000 in
 def SH3b_a3 : ACell := ⟨5349558376223211520, 5441793108142456832, [0, 975683839778454514, 1943230274436206803, 2894836893875728396, 3823339677119584088, 4722458427989241657, 5586967051877815654, 6412782355870643896, 7196975340610418239, 7937716848735215210, 8634174045785002634, 9286375546289706528, 9895061723109820683, 10461533811713812082, 10987511788729758110, 11475007405102401485, 11926215653099840237, 12343425554573477715, 12728949499556283323, 13085069351500649946, 13413997030475066309, 13717847143768174350, 13998619326959181635, 14258188186933419148, 14498299028846540100, 14720567853332142721, 14926484399034896726, 15117417263320963413, 15294620354488461531, 15459240111434033325, 15612323074229952789, 15754823505693475486, 15887610854551885986, 16011476919872001473, 16127142628241207600, 16235264373392679423, 16336439895595200910, 16431213697650441917, 16520082007733510690, 16603497308130469376, 16681872454376076523, 16755584412302413747, 16824977641777437879, 16890367155970337015, 16952041284220927275, 17010264165302366051, 17065277996260287437, 17117305060237552341, 17166549554857976540, 17213199240917348980, 17257426929364103569, 17299391822875738203, 17339240726768295181, 17377109142523686513, 17413122255885828942, 17447395830259641387, 17480037015042357807, 17511145077518006913, 17540812066046034954, 17569123411466205792, 17596158472916356951, 17621991033609768310, 17646689751537609121, 17670318569542412165], [13783246002994439212, 13760426192730972393, 13722603188848866128, 13670083027308567040, 13603277050495486165, 13522686662559817113, 13428886059584215338, 13322504188816453925, 13204207063580343524, 13074681334600529853, 12934619746651205366, 12784708838268810219, 12625619005221782397, 12457996863750628794, 12282459722193859084, 12099591894989518868, 11909942561464891905, 11714024871833124945, 11512316023530074256, 11305258063405102518, 11093259208532448770, 10876695515890028964, 10655912766004510627, 10431228456381605419, 10202933826564420708, 9971295858025222367, 9736559209175265446, 9498948059116666914, 9258667843952258040, 9015906877087016487, 8770837850514929667, 8523619218033276235, 8274396464033491552, 8023303263285681251, 7770462538202772047, 7515987420628463111, 7259982125385833020, 7002542742761277548, 6743757956864532391, 6483709696461523023, 6222473724467749960, 5960120171848270804, 5696714021218923885, 5432315544997942207, 5166980702527926942, 4900761500181811369, 4633706318086678430, 4365860206747842333, 4097265156532829435, 3827960342680223209, 3557982348230590412, 3287365367034326414, 3016141388772489225, 2744340367729691656, 2471990376881044126, 2199117748696193176, 1925747203920975552, 1651901969469504527, 1377603886445141194, 1102873509206416956, 827730196302322472, 552192194019336293, 276276713209115976, 0], [0, 49993117168520783, 195109616082686160, 425892264272640345, 730530045933652936, 1095631686976573132, 1507049022361024870, 1950658891727066993, 2413031672377412193, 2881942217707751906, 3346707606312777533, 3798360078301115421, 4229679835163820365, 4635120551979081668, 5010661812483125706, 5353619360454795146, 5662438233076018531, 5936487249605231803, 6175867135894798332, 6381239392923709621, 6553679076294692083, 6694551894336143501, 6805414272399662861, 6887934042780031213, 6943828984219511216, 6974820366867673679, 6982598814340215866, 6968800070494548136, 6934988584454298552, 6882647158755305409, 6813171216358915953, 6727866519526036785, 6627949412245494634, 6514548858134536714, 6388709710318013665, 6251396782899304207, 6103499399822889720, 5945836180641899801, 5779159887997491385, 5604162212032140723, 5421478405499956103, 5231691712497621281, 5035337555555507069, 4832907461940520446, 4624852721738582034, 4411587778639097457, 4193493360147274710, 3970919357834306340, 3744187470689311240, 3513593626036880225, 3279410193118050119, 3041888004519526098, 2801258200341426439, 2557733909441823496, 2311511781379180671, 2062773381859372530, 1811686463631710556, 1558406123903607394, 1303075858480927974, 1045828522007491899, 786787202883507054, 526066020695488615, 263770853292851844, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11364714572447620545, 46748268644048278244, 75112646236987895643, 96895691875429183363, 112770543810018429866, 123530106085003439759, 129998907202423957470, 132971859861803436476, 133176199571315463207, 131251583404835735735, 127743299821423337124, 123104192862341022056, 117701821231141818153, 111828298990307582967, 105711069762615593819, 99523503489809985999, 93394674732330263740, 87418007635010435683, 81658685777054623891, 76159854948334035106, 70947718618471594905, 66035659071969553334, 61427526223886955389, 57120231027394462319, 53105767831146902866, 49372774313687121993, 45907721299414039196, 42695809300060244596, 39721634751387828038, 36969676900308627402, 34424646152604154197, 32071726283528563977, 29896736044581381212, 27886230151155705342, 26027555194686090108, 24308872495213439263, 22719157126174612180, 21248180158367650934, 19886479464183610153, 18625323097650006240, 17456668240554031197, 16373117915568066533, 15367877062548526939, 14434709113300712069, 13567893850955626310, 12762187077425198525, 12012782416402299394, 11315275434602337133, 10665630158377096304, 10060147987131504194, 9495438951910108982, 8968395231508909434, 8476166815210249504, 8016139187432923911], [13857214953557050845, 13849455757491264606, 13826245305546381242, 13787782135079080839, 13734387852092781388, 13666494134285340871, 13584626247825185641, 13489384453928696822, 13381424687530634146, 13261439735331498375, 13130141878533967826, 12988247657344443774, 12836465112536439998, 12675483600630429481, 12505966082217835807, 12328543651196876840, 12143811999489788698, 11952329485178185191, 11754616478554942785, 11551155688105811036, 11342393207021519449, 11128740063295055124, 10910574098016741810, 10688242034348009008, 10462061632481323116, 10232323853296025131, 9999294975608984754, 9763218629426684547, 9524317721099125672, 9282796236443913675, 9038840915394265802, 8792622797093910174, 8544298638093789746, 8294012208793018832, 8041895474824566734, 7788069670962307692, 7532646275512002895, 7275727893190609185, 7017409054305983924, 6757776937704173059, 6496912024513728861, 6234888689228888445, 5971775734166317620, 5707636872824422553, 5442531167183923327, 5176513423522348048, 4909634550878553471, 4641941885898913033, 4373479487425226986, 4104288403845263715, 3834406915918893942, 3563870757514292068, 3292713316437636228, 3020965817314002456, 2748657488274563408, 2475815713023665587, 2202466169696866760, 1928632957775687089, 1654338714194922269, 1379604719662286509, 1104450996106441859, 828896396076809655, 552958684835760775, 276654615809776089], [60176126578898623737, 59426439539070813863, 58211049153900224606, 56577736855165014894, 54587262018402891875, 52308404504846892221, 49812951576521191923, 47171205704207993580, 44448404293671950858, 41702231087623413901, 38981412067389639538, 36325255584105489670, 33763924950029264153, 31319213631532526413, 29005612472977582258, 26831498029501698060, 24800317235546804731, 22911687079640583232, 21162363872237623347, 19547063539185054276, 18059132634137345160, 16691080917852021631, 15434992166137503580, 14282831989355046519, 13226671224576688474, 12258841906412188958, 11372040634863597705, 10559391790604707332, 9814480768178011086, 9131365346850912458, 8504571555658944131, 7929078921685542988, 7400298799271617897, 6914048529750527878, 6466523439298329276, 6054268110217469635, 5674147925506252595, 5323321559486657553, 4999214844839052879, 4699496269282490228, 4422054227868464206, 4164976067223606964, 3926528896579701793, 3705142099741919717, 3499391456672506183, 3307984768868760192, 3129748876006538721, 2963617950030514791, 2808622955246647355, 2663882167727611542, 2528592653549490711, 2402022612374416187, 2283504500213029290, 2172428852522412718, 2068238735906118929, 1970424763447312336, 1878520615043742901, 1792099009983629487, 1710768084391334158, 1634168131086353588, 1561968663856240075, 1493865772168760016, 1429579735970337514, 1368852873467999736], 614891469123651721, 26220907671212734398, 19232666979718782734, 19206773329780262363, 19206773329780262364, 14041989362552652463⟩
-set_option maxRecDepth 100000 in
 def SH3b_t3 : List TCell := [⟨0, 461168601842738790, 2, 13857214953557050845, 13771367801761917913, 29⟩, ⟨461168601842738790, 922337203685477580, 4, 13837373800973944341, 13713263194061396437, 29⟩, ⟨922337203685477580, 1383505805528216371, 5, 13778285442907687825, 13617758205236598882, 28⟩, ⟨1383505805528216371, 1844674407370955161, 7, 13681208821555767630, 13486717458444154834, 28⟩, ⟨1844674407370955161, 2305843009213693952, 8, 13548098706705587990, 13322504188816453925, 28⟩, ⟨2305843009213693952, 2767011611056432742, 10, 13381424687530634146, 13127794705252440032, 27⟩, ⟨2767011611056432742, 3228180212899171532, 12, 13183972646016849054, 12905403770496292885, 27⟩, ⟨3228180212899171532, 3689348814741910323, 13, 12958659829884980860, 12658139855380160048, 26⟩, ⟨3689348814741910323, 5534023222112865484, 20, 12708383567888670346, 11471318820106871431, 33⟩, ⟨5534023222112865484, 7378697629483820646, 26, 11509813680444403648, 10064336109861560185, 30⟩, ⟨7378697629483820646, 9223372036854775808, 32, 10092885381820287713, 8523619218033276235, 28⟩, ⟨9223372036854775808, 11068046444225730969, 39, 8544298638093789746, 6899185544075212278, 26⟩, ⟨11068046444225730969, 12912720851596686131, 45, 6913709150652351772, 5220120029821109401, 22⟩, ⟨12912720851596686131, 14757395258967641292, 52, 5229787438255588920, 3503909016636403433, 18⟩, ⟨14757395258967641292, 16602069666338596454, 58, 3509687942676688988, 1761495598332047097, 13⟩, ⟨16602069666338596454, 17216960109251395584, 60, 1764110344255945388, 1176177076213711731, 10⟩, ⟨17216960109251395584, 17626887730900238336, 62, 1177866257409687000, 784895208862875540, 8⟩, ⟨17626887730900238336, 17900173545007218688, 63, 785998484557782513, 523596314044257052, 8⟩, ⟨17900173545007218688, 18082363721241329664, 63, 524321998062675845, 349208875359525085, 7⟩, ⟨18082363721241329664, 18203823472226861056, 64, 349688386240221377, 232869579750951683, 7⟩, ⟨18203823472226861056, 18284797006054424576, 64, 233187379079811405, 155274238978668966, 7⟩, ⟨18284797006054424576, 18338778628931715072, 64, 155485279539754489, 103529157203379668, 7⟩, ⟨18338778628931715072, 18374766744020451328, 64, 103669487169174293, 69025229545443635, 7⟩, ⟨18374766744020451328, 18398759187250151424, 64, 69118621907098792, 46019230248616533, 7⟩, ⟨18398759187250151424, 18414753782899408896, 64, 46081420273398838, 30680907527322277, 7⟩, ⟨18414753782899408896, 18446744073709551616, 64, 30722336277246189, 0, 7⟩]
-set_option maxRecDepth 100000 in
 def SH3b_a4 : ACell := ⟨5441793108142456832, 5534023222112865485, [0, 959467440848865188, 1911194920813372849, 2847750801304976866, 3762291928348407240, 4648792002135243739, 5502202461966283808, 6318539706030136218, 7094901566811366005, 7829423091040599730, 8521186003123315094, 9170097705678591157, 9776754805576004674, 10342303747239348748, 10868308003825162704, 11356628082767398420, 11809317780592051075, 12228537889756900314, 12616486965957891082, 12975347749565816173, 13307247289076915335, 13614228614029836011, 13898231836356511491, 14161082730279484059, 14404487082937852852, 14630029373718050211, 14839174599995573092, 15033272303826726571, 15213562060207074872, 15381179860769867940, 15537164968607778000, 15682466933449127044, 15817952545635739272, 15944412576261152019, 16062568203197708003, 16173077061892145421, 16276538888567251425, 16373500744168990240, 16464461821936831923, 16549877851356802247, 16630165117665390936, 16705704119925973345, 16776842892702460984, 16843900017042898029, 16907167346261469488, 16966912471170864683, 17023380948189109810, 17076798312286579860, 17127371895165112541, 17175292467452992325, 17220735722112638877, 17263863614728952832, 17304825574898581739, 17343759601587132391, 17380793254068816547, 17416044548912529063, 17449622772427954231, 17481629217030843029, 17512157849122631433, 17541295915299872091, 17569124493007007043, 17595718991115272475, 17621149605344623310, 17645481732938418261], [13717442084042967953, 13695000008877763248, 13657796364778968581, 13606122599752213076, 13540370960469078250, 13461020377798723391, 13368620412215279575, 13263774398140090680, 13147122821652126791, 13019327771308647477, 12881059062140488458, 12732982389373711835, 12575749651583960026, 12409991410399445101, 12236311331414404957, 12055282375934543799, 11867444477776092085, 11673303433813512942, 11473330751706548481, 11267964225005007297, 11057609038268971423, 10842639238465712031, 10623399440840208494, 10400206666088915451, 10173352230282442822, 9943103629463858732, 9709706377435759681, 9473385768369644296, 9234348546027988568, 8992784469088105641, 8748867767765403986, 8502758491063392250, 8254603746877273729, 8004538839134594987, 7752688307402034853, 7499166875105855800, 7244080312848311424, 6987526223363960161, 6729594754532446638, 6470369246611009325, 6209926819517542513, 5948338905617653142, 5685671733071344524, 5421986764393978676, 5157341094493810045, 4891787812072396790, 4625376327919371913, 4358152673302047044, 4090159771344258201, 3821437684007819833, 3552023837033290700, 3281953224963369776, 3011258598160749386, 2739970633541123895, 2468118090569696339, 2195727953914359711, 1922825564009220455, 1649434736656821304, 1375577872684942943, 1101276058572953176, 826549158872164493, 551415901163493861, 275893954222926953, 0], [0, 48345101507970263, 188729636595689312, 412150204220750825, 707387362435565428, 1061716404379590561, 1461666498278253505, 1893746174121963953, 2345069628453276023, 2803842330058685099, 3259689726877928139, 3703834504424822917, 4129143029139690714, 4530069709251477264, 4902529988242135855, 5243730312038418629, 5551978557020677035, 5826492641203174874, 6067219456415969662, 6274671474691340032, 6449784645359911007, 6593798511785490986, 6708157703549643281, 6794432912270197966, 6854258945071193912, 6889287300836473893, 6901150796740134535, 6891437986703767181, 6861675390063654094, 6813315842467218021, 6747731564278155187, 6666210799477632706, 6569957103458135341, 6460090549708036741, 6337650284729499754, 6203597990765613826, 6058821920836155172, 5904141254082564752, 5740310585155791529, 5568024412608796121, 5387921530794351521, 5200589259988390017, 5006567472317882926, 4806352388165031426, 4600400130330361701, 4389130032389955494, 4172927704186270387, 3952147861883777362, 3727116932996272551, 3498135448637237533, 3265480236255030843, 3029406426518779028, 2790149287992252302, 2547925902903281331, 2302936696784281689, 2055366834098909785, 1805387491235155737, 1553157017475887246, 1298821993782360885, 1042518198464384805, 784371488076138635, 524498601177863772, 263007891945948370, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3833863931370232665, 38665318605218694199, 66908926448596335669, 88908134817885116497, 105242865730151079011, 116622284713592229945, 123800949942424213352, 127518845070178368687, 128462607639687150602, 127243813556174681249, 124389919167295405698, 120343890514652120829, 115469283431879873674, 110058332585623748430, 104341327591811724866, 98496142742764424390, 92657233419244634109, 86923731082505044141, 81366483674290956891, 76034024401042582259, 70957531510753212133, 66154882730531870061, 61633924063571984263, 57395073363592187994, 53433371185584935001, 49740079244489572185, 46303913155372974260, 43111982612703909462, 40150499679253117925, 37405304807760394569, 34862250731042015226, 32507476382285349757, 30327596413768776886, 28309826498978717313, 26442060252341450403, 24712910113631311747, 23111721768558994264, 21628569481071292967, 20254237984651129431, 18980195226312622902, 17798559201630909531, 16702061299966400518, 15684007946046646393, 14738241837259261567, 13859103703562883089, 13041395233635795953, 12280343596870207370, 11571567830451427155, 10911047241781716251, 10295091889339816731, 9720315142241397823, 9183608274475524849, 8682117019533398821, 8213219991433721726], [13790873871576325903, 13783246002994439216, 13760426192730972397, 13722603188848866132, 13670083027308567044, 13603277050495486169, 13522686662559817117, 13428886059584215342, 13322504188816453929, 13204207063580343528, 13074681334600529857, 12934619746651205370, 12784708838268810223, 12625619005221782401, 12457996863750628798, 12282459722193859088, 12099591894989518872, 11909942561464891909, 11714024871833124949, 11512316023530074260, 11305258063405102522, 11093259208532448774, 10876695515890028968, 10655912766004510631, 10431228456381605423, 10202933826564420712, 9971295858025222371, 9736559209175265450, 9498948059116666918, 9258667843952258044, 9015906877087016491, 8770837850514929671, 8523619218033276239, 8274396464033491556, 8023303263285681255, 7770462538202772051, 7515987420628463115, 7259982125385833024, 7002542742761277552, 6743757956864532395, 6483709696461523027, 6222473724467749964, 5960120171848270808, 5696714021218923889, 5432315544997942211, 5166980702527926946, 4900761500181811373, 4633706318086678434, 4365860206747842337, 4097265156532829439, 3827960342680223213, 3557982348230590416, 3287365367034326418, 3016141388772489229, 2744340367729691660, 2471990376881044130, 2199117748696193180, 1925747203920975556, 1651901969469504531, 1377603886445141198, 1102873509206416960, 827730196302322476, 552192194019336297, 276276713209115980], [59215555763809898528, 58501909982552303248, 57343905585150947418, 55785660960101294377, 53883452826965467423, 51701248895091852108, 49306153270558779110, 46764279458612460303, 44137409828873615710, 41480618230939994435, 38840867227228119184, 36256469905378518036, 33757237047848749234, 31365108232776473255, 29095077437412085308, 26956255528518633941, 24952951417032466974, 23085692114461002345, 21352134675025673328, 19747848189992304210, 18266961680399500235, 16902684988359328303, 15647716043136185369, 14494550604155626372, 13435710973337890940, 12463909161420239643, 11572158258423156313, 10753843745240842772, 10002764469012718190, 9313151145234058820, 8679668618545008447, 8097406734332240187, 7561863537109111080, 7068923595795452530, 6614833530598655901, 6196176250194665719, 5809844972215821541, 5453017768910755987, 5123133131315919528, 4817866861203147057, 4535110465707280965, 4272951133131173337, 4029653300708070520, 3803641778855624789, 3593486366111532888, 3397887870236257843, 3215665440668605146, 3045745113188860439, 2887149467461538000, 2738988300747110103, 2600450225499912640, 2470795104089673853, 2349347239982630222, 2235489251033044104, 2128656556818038583, 2028332418031934442, 1934043471735122362, 1845355711664941158, 1761870867831064921, 1683223144226172244, 1609076277689565688, 1539120884782014079, 1473072066985530142, 1410667247656619746], 614891469123651721, 26368213407311648112, 19258966222095694958, 19232666979718782733, 19232666979718782734, 13981123469245882142⟩
-set_option maxRecDepth 100000 in
 def SH3b_t4 : List TCell := [⟨0, 461168601842738790, 2, 13790873871576325903, 13705760886236948929, 29⟩, ⟨461168601842738790, 922337203685477580, 4, 13771367801761917917, 13648608039217634908, 29⟩, ⟨922337203685477580, 1383505805528216371, 5, 13713263194061396441, 13554625652247612983, 28⟩, ⟨1383505805528216371, 1844674407370955161, 7, 13617758205236598886, 13425593553382179071, 28⟩, ⟨1844674407370955161, 2305843009213693952, 8, 13486717458444154838, 13263774398140090680, 28⟩, ⟨2305843009213693952, 2767011611056432742, 10, 13322504188816453929, 13071740165242302667, 27⟩, ⟨2767011611056432742, 3228180212899171532, 12, 13127794705252440036, 12852207251302568407, 27⟩, ⟨3228180212899171532, 3689348814741910323, 13, 12905403770496292889, 12607898059783569000, 26⟩, ⟨3689348814741910323, 5534023222112865484, 20, 12658139855380160052, 11432675526896025629, 33⟩, ⟨5534023222112865484, 7378697629483820646, 26, 11471318820106871435, 10035594185240919148, 30⟩, ⟨7378697629483820646, 9223372036854775808, 32, 10064336109861560189, 8502758491063392250, 28⟩, ⟨9223372036854775808, 11068046444225730969, 39, 8523619218033276239, 6884514108388910380, 26⟩, ⟨11068046444225730969, 12912720851596686131, 45, 6899185544075212282, 5210344481364531373, 22⟩, ⟨12912720851596686131, 14757395258967641292, 52, 5220120029821109405, 3498061176626856832, 18⟩, ⟨14757395258967641292, 16602069666338596454, 58, 3503909016636403437, 1758848215955147301, 13⟩, ⟨16602069666338596454, 17216960109251395584, 60, 1761495598332047101, 1174466548993364722, 10⟩, ⟨17216960109251395584, 17626887730900238336, 62, 1176177076213711735, 783777884743195458, 8⟩, ⟨17626887730900238336, 17900173545007218688, 63, 784895208862875544, 522861345033847118, 8⟩, ⟨17900173545007218688, 18082363721241329664, 63, 523596314044257056, 348723210168295373, 7⟩, ⟨18082363721241329664, 18203823472226861056, 64, 349208875359525089, 232547693353033195, 7⟩, ⟨18203823472226861056, 18284797006054424576, 64, 232869579750951687, 155060480716491050, 7⟩, ⟨18284797006054424576, 18338778628931715072, 64, 155274238978668970, 103387018536042293, 7⟩, ⟨18338778628931715072, 18374766744020451328, 64, 103529157203379672, 68930632758076429, 7⟩, ⟨18374766744020451328, 18398759187250151424, 64, 69025229545443639, 45956237886913665, 7⟩, ⟨18398759187250151424, 18414753782899408896, 64, 46019230248616537, 30638944152546945, 7⟩, ⟨18414753782899408896, 18446744073709551616, 64, 30680907527322281, 0, 7⟩]
 def SH3b_L : List (ACell × List TCell) := [(SH3b_a0, SH3b_t0), (SH3b_a1, SH3b_t1), (SH3b_a2, SH3b_t2), (SH3b_a3, SH3b_t3), (SH3b_a4, SH3b_t4)]
 
-set_option maxRecDepth 100000 in
 theorem SH3b_pre0 : cellPre SH3b_a0 SH3b_t0 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_pre1 : cellPre SH3b_a1 SH3b_t1 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_pre2 : cellPre SH3b_a2 SH3b_t2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_pre3 : cellPre SH3b_a3 SH3b_t3 = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_pre4 : cellPre SH3b_a4 SH3b_t4 = true := by decide +kernel
 def SH3b_S0_0 : List (ACell × List TCell) := [(SH3b_a0, SH3b_t0)]
 def SH3b_S0_1 : List (ACell × List TCell) := [(SH3b_a1, SH3b_t1)]
@@ -2922,47 +2552,35 @@ def SH3b_S0_2 : List (ACell × List TCell) := [(SH3b_a2, SH3b_t2)]
 def SH3b_S0_3 : List (ACell × List TCell) := [(SH3b_a3, SH3b_t3)]
 def SH3b_S0_4 : List (ACell × List TCell) := [(SH3b_a4, SH3b_t4)]
 theorem SH3b_split0 : SH3b_L = SH3b_S0_0 ++ SH3b_S0_1 ++ SH3b_S0_2 ++ SH3b_S0_3 ++ SH3b_S0_4 := rfl
-set_option maxRecDepth 100000 in
 theorem SH3b_c0_0 : (match rot SH3b_z0c SH3b_z0s SH3b_z0c SH3b_z0s, zpow SH3b_z0c SH3b_z0s (13 + 2 * 0) with
     | (zc, zs), (c, s) => sCentres (prepAll SH3b_S0_0) zc zs 10 0 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_c0_1 : (match rot SH3b_z0c SH3b_z0s SH3b_z0c SH3b_z0s, zpow SH3b_z0c SH3b_z0s (13 + 2 * 0) with
     | (zc, zs), (c, s) => sCentres (prepAll SH3b_S0_1) zc zs 10 0 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_c0_2 : (match rot SH3b_z0c SH3b_z0s SH3b_z0c SH3b_z0s, zpow SH3b_z0c SH3b_z0s (13 + 2 * 0) with
     | (zc, zs), (c, s) => sCentres (prepAll SH3b_S0_2) zc zs 10 0 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_c0_3 : (match rot SH3b_z0c SH3b_z0s SH3b_z0c SH3b_z0s, zpow SH3b_z0c SH3b_z0s (13 + 2 * 0) with
     | (zc, zs), (c, s) => sCentres (prepAll SH3b_S0_3) zc zs 10 0 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_c0_4 : (match rot SH3b_z0c SH3b_z0s SH3b_z0c SH3b_z0s, zpow SH3b_z0c SH3b_z0s (13 + 2 * 0) with
     | (zc, zs), (c, s) => sCentres (prepAll SH3b_S0_4) zc zs 10 0 c s) = true := by decide +kernel
 def SH3b_S10_0 : List (ACell × List TCell) := [(SH3b_a0, SH3b_t0), (SH3b_a1, SH3b_t1), (SH3b_a2, SH3b_t2)]
 def SH3b_S10_1 : List (ACell × List TCell) := [(SH3b_a3, SH3b_t3), (SH3b_a4, SH3b_t4)]
 theorem SH3b_split10 : SH3b_L = SH3b_S10_0 ++ SH3b_S10_1 := rfl
-set_option maxRecDepth 100000 in
 theorem SH3b_c10_0 : (match rot SH3b_z0c SH3b_z0s SH3b_z0c SH3b_z0s, zpow SH3b_z0c SH3b_z0s (13 + 2 * 10) with
     | (zc, zs), (c, s) => sCentres (prepAll SH3b_S10_0) zc zs 10 10 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_c10_1 : (match rot SH3b_z0c SH3b_z0s SH3b_z0c SH3b_z0s, zpow SH3b_z0c SH3b_z0s (13 + 2 * 10) with
     | (zc, zs), (c, s) => sCentres (prepAll SH3b_S10_1) zc zs 10 10 c s) = true := by decide +kernel
 def SH3b_S20_0 : List (ACell × List TCell) := [(SH3b_a0, SH3b_t0), (SH3b_a1, SH3b_t1), (SH3b_a2, SH3b_t2)]
 def SH3b_S20_1 : List (ACell × List TCell) := [(SH3b_a3, SH3b_t3), (SH3b_a4, SH3b_t4)]
 theorem SH3b_split20 : SH3b_L = SH3b_S20_0 ++ SH3b_S20_1 := rfl
-set_option maxRecDepth 100000 in
 theorem SH3b_c20_0 : (match rot SH3b_z0c SH3b_z0s SH3b_z0c SH3b_z0s, zpow SH3b_z0c SH3b_z0s (13 + 2 * 20) with
     | (zc, zs), (c, s) => sCentres (prepAll SH3b_S20_0) zc zs 10 20 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_c20_1 : (match rot SH3b_z0c SH3b_z0s SH3b_z0c SH3b_z0s, zpow SH3b_z0c SH3b_z0s (13 + 2 * 20) with
     | (zc, zs), (c, s) => sCentres (prepAll SH3b_S20_1) zc zs 10 20 c s) = true := by decide +kernel
 def SH3b_S30_0 : List (ACell × List TCell) := [(SH3b_a0, SH3b_t0), (SH3b_a1, SH3b_t1), (SH3b_a2, SH3b_t2), (SH3b_a3, SH3b_t3), (SH3b_a4, SH3b_t4)]
 theorem SH3b_split30 : SH3b_L = SH3b_S30_0 := rfl
-set_option maxRecDepth 100000 in
 theorem SH3b_c30_0 : (match rot SH3b_z0c SH3b_z0s SH3b_z0c SH3b_z0s, zpow SH3b_z0c SH3b_z0s (13 + 2 * 30) with
     | (zc, zs), (c, s) => sCentres (prepAll SH3b_S30_0) zc zs 3 30 c s) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_gm : (SH3b_L.all fun x => x.2.all fun t => decide (t.G ≤ 33)) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem SH3b_cov : aCover 5072854620270126694 5534023222112865485 SH3b_L = true := by decide +kernel
 
 theorem SH3b_preAll : ∀ x ∈ SH3b_L, cellPre x.1 x.2 = true := by
@@ -2981,7 +2599,6 @@ theorem SH3b_gmAll : ∀ x ∈ SH3b_L, ∀ t ∈ x.2, t.G ≤ 33 := by
   have h2 := List.all_eq_true.1 h1 t ht
   simpa using h2
 
-set_option maxRecDepth 100000 in
 theorem SH3b_cenAll : ∀ x ∈ SH3b_L, ∀ t ∈ x.2, ∀ g : ℕ, g < t.G → ∃ wu : List (Iz × Iz), wuGood (((13 + 2 * g : ℕ) : ℝ) / 4) 0 wu ∧
     wu.length = 64 ∧ offOK (aqv x.1 t * min x.1.Mb (kap x.1.a2 g) + kcv x.1 t * D) (cvOf x.1 t) wu = true := by
   intro x hx t ht g hg
@@ -3511,14 +3128,6 @@ lemma a2iR2_le {a : ℝ} (ha : 0 < a) (t : ℝ) : a * a * (iR a t * iR a t) ≤ 
   have hs := Rr_sq a t
   have e : a * a * (iR a t * iR a t) = a * a / (Rr a t * Rr a t) := by unfold iR; rw [div_eq_mul_inv, mul_inv]
   rw [e, div_le_one (mul_pos hR hR), hs]; nlinarith [mul_self_nonneg t]
-
-lemma tiR_le {a t : ℝ} (ha : 0 < a) (ht : 0 ≤ t) : t * iR a t ≤ 1 := by
-  have hR := Rr_pos ha t
-  have e : t * iR a t = t / Rr a t := by unfold iR; ring
-  rw [e, div_le_one hR]
-  unfold Rr
-  calc t = Real.sqrt (t * t) := (Real.sqrt_mul_self ht).symm
-    _ ≤ Real.sqrt (a * a + t * t) := Real.sqrt_le_sqrt (by nlinarith [mul_self_nonneg a])
 
 lemma n1f_nonpos {a t : ℝ} (ha : 0 < a) (ht : 0 ≤ t) : n1f a t ≤ 0 := by
   unfold n1f; have := iR_pos ha t; nlinarith
@@ -4125,18 +3734,6 @@ namespace WDB234SA
 
 open Real
 
-lemma ediv_le_div {p q : ℤ} (hq : 0 < q) : (((p / q : ℤ)) : ℝ) ≤ (p : ℝ) / q := by
-  have hqR : (0 : ℝ) < q := by exact_mod_cast hq
-  rw [le_div_iff₀ hqR]
-  have := Int.ediv_mul_le p hq.ne'
-  exact_mod_cast this
-
-lemma div_le_cdiv {p q : ℤ} (hq : 0 < q) : (p : ℝ) / q ≤ ((-((-p) / q) : ℤ) : ℝ) := by
-  have h := ediv_le_div (p := -p) hq
-  push_cast at h ⊢
-  have e : -(p : ℝ) / q = -((p : ℝ) / q) := neg_div _ _
-  linarith
-
 lemma encA {A a T D : ℤ} (hD : 0 < D) (hA : 0 ≤ A) (hT : 0 ≤ T) (ha : 0 < a)
     (h : A * A * (a * a + T * T) ≤ T * T * D * D) :
     (A : ℝ) / D ≤ ((T : ℝ) / D) / Real.sqrt (((a : ℝ) / D) ^ 2 + ((T : ℝ) / D) ^ 2) := by
@@ -4183,31 +3780,6 @@ lemma sub_sqrt_core {b x y : ℝ} (hb : 0 ≤ b) (hy : 0 ≤ y) (hu : 0 ≤ x - 
       _ ≤ Real.sqrt x := Real.sqrt_le_sqrt k2
   linarith
 
-lemma sub_sqrt_le_core {n x y : ℝ} (hn : 0 < n) (hy : 0 ≤ y)
-    (h : x - n * n - y ≤ 0 ∨ (x - n * n - y) * (x - n * n - y) ≤ 4 * (n * n) * y) : Real.sqrt x - Real.sqrt y ≤ n := by
-  have hsy := Real.sq_sqrt hy
-  have hsy0 := Real.sqrt_nonneg y
-  have k1 : x - n * n - y ≤ 2 * n * Real.sqrt y := by
-    rcases h with h | h
-    · have : 0 ≤ 2 * n * Real.sqrt y := by positivity
-      linarith
-    · have hr : 0 ≤ 2 * n * Real.sqrt y := by positivity
-      by_contra hc
-      push_neg at hc
-      have hpos : 0 < x - n * n - y := lt_of_le_of_lt hr hc
-      have : (2 * n * Real.sqrt y) * (2 * n * Real.sqrt y) < (x - n * n - y) * (x - n * n - y) :=
-        mul_self_lt_mul_self hr hc
-      have e : (2 * n * Real.sqrt y) * (2 * n * Real.sqrt y) = 4 * (n * n) * y := by
-        have : (2 * n * Real.sqrt y) * (2 * n * Real.sqrt y) = 4 * (n * n) * (Real.sqrt y) ^ 2 := by ring
-        rw [this, hsy]
-      linarith
-  have k2 : x ≤ (n + Real.sqrt y) ^ 2 := by nlinarith [hsy, k1]
-  have k3 : Real.sqrt x ≤ n + Real.sqrt y := by
-    have : 0 ≤ n + Real.sqrt y := by positivity
-    calc Real.sqrt x ≤ Real.sqrt ((n + Real.sqrt y) ^ 2) := Real.sqrt_le_sqrt k2
-      _ = n + Real.sqrt y := Real.sqrt_sq this
-  linarith
-
 lemma encB {B X Y D : ℤ} (hD : 0 < D) (hB : 0 ≤ B) (hY : 0 ≤ Y) (hu : 0 ≤ X - Y - B * B)
     (h : 4 * B * B * Y ≤ (X - Y - B * B) * (X - Y - B * B)) :
     (B : ℝ) / D ≤ Real.sqrt ((X : ℝ) / D ^ 2) - Real.sqrt ((Y : ℝ) / D ^ 2) := by
@@ -4228,30 +3800,6 @@ lemma encB {B X Y D : ℤ} (hD : 0 < D) (hB : 0 ≤ B) (hY : 0 ≤ Y) (hu : 0 �
       field_simp; try ring
     rw [e1, e2]
     exact div_le_div_of_nonneg_right hR (by positivity)
-
-lemma encN {N X Y D : ℤ} (hD : 0 < D) (hN : 0 < N) (hY : 0 ≤ Y)
-    (h : X - N * N - Y ≤ 0 ∨ (X - N * N - Y) * (X - N * N - Y) ≤ 4 * N * N * Y) :
-    Real.sqrt ((X : ℝ) / D ^ 2) - Real.sqrt ((Y : ℝ) / D ^ 2) ≤ (N : ℝ) / D := by
-  have hDR : (0 : ℝ) < D := by exact_mod_cast hD
-  have hD0 : (D : ℝ) ≠ 0 := hDR.ne'
-  have hD2 : (0 : ℝ) < (D : ℝ) ^ 2 := by positivity
-  have hD4 : (0 : ℝ) < (D : ℝ) ^ 4 := by positivity
-  apply sub_sqrt_le_core (div_pos (by exact_mod_cast hN) hDR) (div_nonneg (by exact_mod_cast hY) hD2.le)
-  have e : (X : ℝ) / D ^ 2 - (N : ℝ) / D * ((N : ℝ) / D) - (Y : ℝ) / D ^ 2 = ((X : ℝ) - N * N - Y) / D ^ 2 := by field_simp; try ring
-  rw [e]
-  rcases h with h | h
-  · left
-    have hR : ((X - N * N - Y : ℤ) : ℝ) ≤ 0 := by exact_mod_cast h
-    push_cast at hR
-    exact div_nonpos_of_nonpos_of_nonneg hR hD2.le
-  · right
-    have hR : (((X - N * N - Y) * (X - N * N - Y) : ℤ) : ℝ) ≤ ((4 * N * N * Y : ℤ) : ℝ) := by exact_mod_cast h
-    push_cast at hR
-    have e1 : ((X : ℝ) - N * N - Y) / D ^ 2 * (((X : ℝ) - N * N - Y) / D ^ 2) = (((X : ℝ) - N * N - Y) * ((X : ℝ) - N * N - Y)) / D ^ 4 := by
-      field_simp; try ring
-    have e2 : 4 * ((N : ℝ) / D * ((N : ℝ) / D)) * ((Y : ℝ) / D ^ 2) = (4 * N * N * Y : ℝ) / D ^ 4 := by field_simp; try ring
-    rw [e1, e2]
-    exact div_le_div_of_nonneg_right hR hD4.le
 
 end WDB234SA
 
@@ -4852,9 +4400,6 @@ lemma gl_nnf_pos {a t : ℝ} (ht0 : 0 ≤ t) (ht1 : t < 1) : 0 < nnf a t := by
 lemma gl_L_nonneg {b t : ℝ} (hb1 : b ≤ 1) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hb0 : 0 ≤ b) : 0 ≤ 1 - b * t := by
   nlinarith
 
-lemma gl_L_le_one {b t : ℝ} (hb0 : 0 ≤ b) (ht0 : 0 ≤ t) : 1 - b * t ≤ 1 := by
-  nlinarith
-
 lemma gl_nnf_one (a : ℝ) : nnf a 1 = 0 := by
   unfold nnf cc Rr; rw [show a * a + 1 * 1 = 1 + a * a by ring, sub_self]
 
@@ -5212,7 +4757,6 @@ lemma gl_dip_scal {a e b T er X : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (he : 0 ≤ 
   have hNX : 0 ≤ nnf a T * X := mul_nonneg hNT0 hX0
   nlinarith [mul_le_mul_of_nonneg_left hts hNX]
 
-set_option maxHeartbeats 1000000 in
 lemma gl_dip_piece {a e b T a1 a2 T1 qb : ℝ} (ha : 0 < a) (ha1p : 0 < a1) (haa1 : a1 ≤ a) (haa2 : a ≤ a2) (ha21 : a2 ≤ 1)
     (he : 0 ≤ e) (hb0 : 0 ≤ b) (hb1 : b ≤ 1) (hT0 : 0 ≤ T) (hT1 : T < 1) (hT10 : 0 ≤ T1) (hTT1 : T1 ≤ T)
     (hqb : qf a e T ≤ qb) (cg : Continuous (fun t => ggf a e t)) (cn : Continuous (fun t => nnf a t)) :
@@ -5395,7 +4939,6 @@ lemma gl_qbar {a e T : ℝ} (Cl : WDB234SI.CellR) (ha : 0 < a) (ha2 : a ≤ Cl.a
   have := q_le ha ha2 hT10 hTC1 he heb
   simpa only [WDB234SI.qbar, sq] using this
 
-set_option maxHeartbeats 1000000 in
 theorem gl_cell_core {a e b : ℝ} (ha : 0 < a) (he : 0 ≤ e) (hb30 : 30 / 31 ≤ b) (hb1 : b ≤ 1)
     (Cl : WDB234SI.CellR) (hC : WDB234SI.CellOK Cl) (ha1 : Cl.a1 ≤ a) (ha2 : a ≤ Cl.a2)
     (heb : e ≤ Cl.eb) (her : e / a ≤ Cl.er)
@@ -5588,15 +5131,6 @@ theorem gl_hub_of_cell {m : ℕ} (hm : 30 ≤ m) {a : ℝ} (ha : 0 < a) (hout : 
   simp only [WDG234HQ.gprof_eq m hm0 ha]
   unfold WDG234S1.hub at hcore
   exact hcore
-
-theorem gl_lemmaC_of_cover0 {hi : ℝ} (hcov : WDB234SI.CellsCover0 0 hi) {m : ℕ} (hm : 30 ≤ m) {a : ℝ} (ha : 0 < a)
-    (hah : a ≤ hi) (hout : 208 ≤ 2025 * a ^ 4 * (m : ℝ) ^ 3) {ξ : ℝ} (hξ : 3 ≤ ξ) : WDG234LC.LemmaCcos m a ξ := by
-  obtain ⟨Cl, ha1, ha2, hT1, hT2, hC⟩ := hcov a ha ha.le hah
-  have hm0 : 0 < m := by omega
-  have h := gl_hub_of_cell hm ha hout Cl hC ha1 ha2 le_rfl one_pos hT1.le hT2.symm.le hξ
-  apply WDG234HQ.lemmaC_of_hub m hm0 a ξ ha
-  rw [WDG234HQ.gprof_eq m hm0 ha]
-  exact h
 
 theorem gl_hub_range {lo hi : ℝ} (hcov : WDB234SI.CellsCover lo hi) {m : ℕ} (hm : 30 ≤ m) {a : ℝ} (ha : 0 < a)
     (hlo : lo ≤ a) (hhi : a ≤ hi) (hout : 208 ≤ 2025 * a ^ 4 * (m : ℝ) ^ 3) {z : ℝ} (hz : 0 < z)

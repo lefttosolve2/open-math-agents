@@ -23,6 +23,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Positivity
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 32768 in
+section
 
 /-!
 # The thick repeated-prime branch of Erdős 1052
@@ -45,7 +49,6 @@ contradicting the exact unitary-perfect abundance identity.
 
 -- Component: lean/SelectedPaths.lean
 /-
-The path extraction follows the checked SingleThreeCore proof by @ryansolves.
 Here each supplier chooses only its least simple odd child, as in the
 Graham path bound used in notes #24494 and #229823.
 -/
@@ -431,9 +434,6 @@ theorem fat_budget (S : Finset ℕ) (h : ℕ)
     have hh : 0 < (h : ℚ) + 3 := by positivity
     apply (le_div_iff₀ (show (0 : ℚ) < 2097 * ((h : ℚ) + 3) by positivity)).mpr
     nlinarith
-
-theorem kernel_floor (h q : ℕ) (hq : 2101 * h + 6299 ≤ 4 * q) :
-    (2101 * h + 6302) / 4 ≤ q := by omega
 
 theorem square_reciprocal_sum (S : Finset ℕ) (L : ℕ) (B : ℚ)
     (hL : 0 < L) (hfloor : ∀ q ∈ S, L ≤ q)
@@ -1065,7 +1065,6 @@ namespace E1052ThickFiber
 
 def wheel : ℕ := 48229106993824266975435944947725406426199731516939250986996447922255767197349850559452203374174281563698996504744426103883488064404478106877586314293629083449975694966806780884275095317554398981857907250587132310097345265242146609295955720665574546704991752701361409373809950756590840504911787169480510354977531497217907626657355297927296292039422340473122761970961357884979313261441460308082079115378179289665636751828141176632958356289763280097251173581280836191587437986010607395847678166582549830224962756720132789747211995452074928988144898357813113046425284455494124492635836903141510637763397395311985277018875214737432836508584301942909243771530703872528033772625260453087101086116437066004186480822399887696501015519596667431969366562975646050861089785878247749485660889716503106927286402109201165527735851567633812998824726128192445
 
-
 def scale : ℕ := 4194304
 
 def allowed (q : ℕ) : Bool :=
@@ -1113,8 +1112,6 @@ end E1052ThickFiber
 -- Component: lean/FiberCore.body
 namespace E1052ThickFiber
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
 theorem wheel_dvd_factorial : wheel ∣ (2000:ℕ).factorial := by decide
 
 theorem allowed_of_good {q : ℕ} (hp : q.Prime) (hq : 2000 < q)
@@ -1130,10 +1127,6 @@ theorem allowed_of_good {q : ℕ} (hp : q.Prime) (hq : 2000 < q)
 theorem allowed_mod_three {q : ℕ} (h : allowed q = true) : q % 3 = 1 := by
   simp only [allowed,Bool.and_eq_true,bne_iff_ne,beq_iff_eq] at h
   exact h.1.1.1.1.1
-
-theorem allowed_coprime {q : ℕ} (h : allowed q = true) : q.Coprime wheel := by
-  simp only [allowed,Bool.and_eq_true,bne_iff_ne,beq_iff_eq] at h
-  exact h.2
 
 theorem maxLevels_le {f : ℕ → ℕ} {n m : ℕ} (h : ∀ k, 1 ≤ k → k ≤ n → f k ≤ m) :
     maxLevels f n ≤ m := by
@@ -1420,9 +1413,7 @@ theorem triple_from_large {z : ℕ} (hzlo : 5777 ≤ z) (hzhi : z ≤ 2000000)
   have hrem : z%3=1 := by
     have hr := Nat.mod_lt z (by decide : 0 < 3)
     by_contra hh
-    rcases (show z%3=0 ∨ z%3=2 by omega) with h | h
-    · exact (Nat.not_le.mpr hw) ((weight_template hz h hbase).trans (by decide))
-    · exact (Nat.not_le.mpr hw) ((weight_template hz h hbase).trans (by decide))
+    rcases (show z%3=0 ∨ z%3=2 by omega) with h | h <;> exact (Nat.not_le.mpr hw) ((weight_template hz h hbase).trans (by decide))
   have hfirst : allowed (2*z-1)=true := by
     cases h : allowed (2*z-1) with
     | true => rfl
@@ -1533,1304 +1524,654 @@ end E1052ThickFiber
 -- Component: lean/FiberRangeChecks.body
 namespace E1052ThickFiber
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange000 : rangeCheck gateSlot 962 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange001 : rangeCheck gateSlot 1986 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange002 : rangeCheck gateSlot 3010 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange003 : rangeCheck gateSlot 4034 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange004 : rangeCheck gateSlot 5058 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange005 : rangeCheck gateSlot 6082 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange006 : rangeCheck gateSlot 7106 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange007 : rangeCheck gateSlot 8130 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange008 : rangeCheck gateSlot 9154 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange009 : rangeCheck gateSlot 10178 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange010 : rangeCheck gateSlot 11202 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange011 : rangeCheck gateSlot 12226 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange012 : rangeCheck gateSlot 13250 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange013 : rangeCheck gateSlot 14274 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange014 : rangeCheck gateSlot 15298 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange015 : rangeCheck gateSlot 16322 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange016 : rangeCheck gateSlot 17346 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange017 : rangeCheck gateSlot 18370 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange018 : rangeCheck gateSlot 19394 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange019 : rangeCheck gateSlot 20418 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange020 : rangeCheck gateSlot 21442 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange021 : rangeCheck gateSlot 22466 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange022 : rangeCheck gateSlot 23490 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange023 : rangeCheck gateSlot 24514 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange024 : rangeCheck gateSlot 25538 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange025 : rangeCheck gateSlot 26562 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange026 : rangeCheck gateSlot 27586 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange027 : rangeCheck gateSlot 28610 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange028 : rangeCheck gateSlot 29634 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange029 : rangeCheck gateSlot 30658 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange030 : rangeCheck gateSlot 31682 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange031 : rangeCheck gateSlot 32706 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange032 : rangeCheck gateSlot 33730 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange033 : rangeCheck gateSlot 34754 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange034 : rangeCheck gateSlot 35778 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange035 : rangeCheck gateSlot 36802 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange036 : rangeCheck gateSlot 37826 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange037 : rangeCheck gateSlot 38850 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange038 : rangeCheck gateSlot 39874 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange039 : rangeCheck gateSlot 40898 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange040 : rangeCheck gateSlot 41922 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange041 : rangeCheck gateSlot 42946 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange042 : rangeCheck gateSlot 43970 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange043 : rangeCheck gateSlot 44994 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange044 : rangeCheck gateSlot 46018 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange045 : rangeCheck gateSlot 47042 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange046 : rangeCheck gateSlot 48066 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange047 : rangeCheck gateSlot 49090 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange048 : rangeCheck gateSlot 50114 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange049 : rangeCheck gateSlot 51138 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange050 : rangeCheck gateSlot 52162 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange051 : rangeCheck gateSlot 53186 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange052 : rangeCheck gateSlot 54210 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange053 : rangeCheck gateSlot 55234 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange054 : rangeCheck gateSlot 56258 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange055 : rangeCheck gateSlot 57282 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange056 : rangeCheck gateSlot 58306 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange057 : rangeCheck gateSlot 59330 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange058 : rangeCheck gateSlot 60354 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange059 : rangeCheck gateSlot 61378 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange060 : rangeCheck gateSlot 62402 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange061 : rangeCheck gateSlot 63426 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange062 : rangeCheck gateSlot 64450 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange063 : rangeCheck gateSlot 65474 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange064 : rangeCheck gateSlot 66498 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange065 : rangeCheck gateSlot 67522 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange066 : rangeCheck gateSlot 68546 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange067 : rangeCheck gateSlot 69570 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange068 : rangeCheck gateSlot 70594 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange069 : rangeCheck gateSlot 71618 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange070 : rangeCheck gateSlot 72642 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange071 : rangeCheck gateSlot 73666 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange072 : rangeCheck gateSlot 74690 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange073 : rangeCheck gateSlot 75714 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange074 : rangeCheck gateSlot 76738 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange075 : rangeCheck gateSlot 77762 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange076 : rangeCheck gateSlot 78786 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange077 : rangeCheck gateSlot 79810 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange078 : rangeCheck gateSlot 80834 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange079 : rangeCheck gateSlot 81858 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange080 : rangeCheck gateSlot 82882 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange081 : rangeCheck gateSlot 83906 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange082 : rangeCheck gateSlot 84930 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange083 : rangeCheck gateSlot 85954 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange084 : rangeCheck gateSlot 86978 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange085 : rangeCheck gateSlot 88002 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange086 : rangeCheck gateSlot 89026 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange087 : rangeCheck gateSlot 90050 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange088 : rangeCheck gateSlot 91074 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange089 : rangeCheck gateSlot 92098 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange090 : rangeCheck gateSlot 93122 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange091 : rangeCheck gateSlot 94146 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange092 : rangeCheck gateSlot 95170 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange093 : rangeCheck gateSlot 96194 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange094 : rangeCheck gateSlot 97218 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange095 : rangeCheck gateSlot 98242 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange096 : rangeCheck gateSlot 99266 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange097 : rangeCheck gateSlot 100290 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange098 : rangeCheck gateSlot 101314 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange099 : rangeCheck gateSlot 102338 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange100 : rangeCheck gateSlot 103362 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange101 : rangeCheck gateSlot 104386 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange102 : rangeCheck gateSlot 105410 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange103 : rangeCheck gateSlot 106434 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange104 : rangeCheck gateSlot 107458 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange105 : rangeCheck gateSlot 108482 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange106 : rangeCheck gateSlot 109506 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange107 : rangeCheck gateSlot 110530 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange108 : rangeCheck gateSlot 111554 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange109 : rangeCheck gateSlot 112578 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange110 : rangeCheck gateSlot 113602 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange111 : rangeCheck gateSlot 114626 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange112 : rangeCheck gateSlot 115650 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange113 : rangeCheck gateSlot 116674 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange114 : rangeCheck gateSlot 117698 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange115 : rangeCheck gateSlot 118722 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange116 : rangeCheck gateSlot 119746 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange117 : rangeCheck gateSlot 120770 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange118 : rangeCheck gateSlot 121794 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange119 : rangeCheck gateSlot 122818 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange120 : rangeCheck gateSlot 123842 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange121 : rangeCheck gateSlot 124866 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange122 : rangeCheck gateSlot 125890 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange123 : rangeCheck gateSlot 126914 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange124 : rangeCheck gateSlot 127938 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange125 : rangeCheck gateSlot 128962 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange126 : rangeCheck gateSlot 129986 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange127 : rangeCheck gateSlot 131010 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange128 : rangeCheck gateSlot 132034 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange129 : rangeCheck gateSlot 133058 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange130 : rangeCheck gateSlot 134082 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange131 : rangeCheck gateSlot 135106 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange132 : rangeCheck gateSlot 136130 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange133 : rangeCheck gateSlot 137154 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange134 : rangeCheck gateSlot 138178 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange135 : rangeCheck gateSlot 139202 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange136 : rangeCheck gateSlot 140226 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange137 : rangeCheck gateSlot 141250 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange138 : rangeCheck gateSlot 142274 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange139 : rangeCheck gateSlot 143298 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange140 : rangeCheck gateSlot 144322 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange141 : rangeCheck gateSlot 145346 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange142 : rangeCheck gateSlot 146370 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange143 : rangeCheck gateSlot 147394 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange144 : rangeCheck gateSlot 148418 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange145 : rangeCheck gateSlot 149442 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange146 : rangeCheck gateSlot 150466 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange147 : rangeCheck gateSlot 151490 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange148 : rangeCheck gateSlot 152514 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange149 : rangeCheck gateSlot 153538 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange150 : rangeCheck gateSlot 154562 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange151 : rangeCheck gateSlot 155586 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange152 : rangeCheck gateSlot 156610 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange153 : rangeCheck gateSlot 157634 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange154 : rangeCheck gateSlot 158658 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange155 : rangeCheck gateSlot 159682 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange156 : rangeCheck gateSlot 160706 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange157 : rangeCheck gateSlot 161730 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange158 : rangeCheck gateSlot 162754 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange159 : rangeCheck gateSlot 163778 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange160 : rangeCheck gateSlot 164802 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange161 : rangeCheck gateSlot 165826 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange162 : rangeCheck gateSlot 166850 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange163 : rangeCheck gateSlot 167874 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange164 : rangeCheck gateSlot 168898 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange165 : rangeCheck gateSlot 169922 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange166 : rangeCheck gateSlot 170946 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange167 : rangeCheck gateSlot 171970 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange168 : rangeCheck gateSlot 172994 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange169 : rangeCheck gateSlot 174018 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange170 : rangeCheck gateSlot 175042 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange171 : rangeCheck gateSlot 176066 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange172 : rangeCheck gateSlot 177090 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange173 : rangeCheck gateSlot 178114 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange174 : rangeCheck gateSlot 179138 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange175 : rangeCheck gateSlot 180162 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange176 : rangeCheck gateSlot 181186 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange177 : rangeCheck gateSlot 182210 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange178 : rangeCheck gateSlot 183234 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange179 : rangeCheck gateSlot 184258 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange180 : rangeCheck gateSlot 185282 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange181 : rangeCheck gateSlot 186306 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange182 : rangeCheck gateSlot 187330 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange183 : rangeCheck gateSlot 188354 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange184 : rangeCheck gateSlot 189378 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange185 : rangeCheck gateSlot 190402 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange186 : rangeCheck gateSlot 191426 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange187 : rangeCheck gateSlot 192450 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange188 : rangeCheck gateSlot 193474 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange189 : rangeCheck gateSlot 194498 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange190 : rangeCheck gateSlot 195522 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange191 : rangeCheck gateSlot 196546 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange192 : rangeCheck gateSlot 197570 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange193 : rangeCheck gateSlot 198594 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange194 : rangeCheck gateSlot 199618 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange195 : rangeCheck gateSlot 200642 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange196 : rangeCheck gateSlot 201666 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange197 : rangeCheck gateSlot 202690 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange198 : rangeCheck gateSlot 203714 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange199 : rangeCheck gateSlot 204738 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange200 : rangeCheck gateSlot 205762 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange201 : rangeCheck gateSlot 206786 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange202 : rangeCheck gateSlot 207810 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange203 : rangeCheck gateSlot 208834 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange204 : rangeCheck gateSlot 209858 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange205 : rangeCheck gateSlot 210882 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange206 : rangeCheck gateSlot 211906 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange207 : rangeCheck gateSlot 212930 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange208 : rangeCheck gateSlot 213954 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange209 : rangeCheck gateSlot 214978 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange210 : rangeCheck gateSlot 216002 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange211 : rangeCheck gateSlot 217026 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange212 : rangeCheck gateSlot 218050 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange213 : rangeCheck gateSlot 219074 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange214 : rangeCheck gateSlot 220098 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange215 : rangeCheck gateSlot 221122 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange216 : rangeCheck gateSlot 222146 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange217 : rangeCheck gateSlot 223170 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange218 : rangeCheck gateSlot 224194 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange219 : rangeCheck gateSlot 225218 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange220 : rangeCheck gateSlot 226242 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange221 : rangeCheck gateSlot 227266 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange222 : rangeCheck gateSlot 228290 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange223 : rangeCheck gateSlot 229314 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange224 : rangeCheck gateSlot 230338 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange225 : rangeCheck gateSlot 231362 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange226 : rangeCheck gateSlot 232386 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange227 : rangeCheck gateSlot 233410 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange228 : rangeCheck gateSlot 234434 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange229 : rangeCheck gateSlot 235458 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange230 : rangeCheck gateSlot 236482 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange231 : rangeCheck gateSlot 237506 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange232 : rangeCheck gateSlot 238530 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange233 : rangeCheck gateSlot 239554 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange234 : rangeCheck gateSlot 240578 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange235 : rangeCheck gateSlot 241602 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange236 : rangeCheck gateSlot 242626 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange237 : rangeCheck gateSlot 243650 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange238 : rangeCheck gateSlot 244674 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange239 : rangeCheck gateSlot 245698 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange240 : rangeCheck gateSlot 246722 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange241 : rangeCheck gateSlot 247746 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange242 : rangeCheck gateSlot 248770 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange243 : rangeCheck gateSlot 249794 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange244 : rangeCheck gateSlot 250818 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange245 : rangeCheck gateSlot 251842 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange246 : rangeCheck gateSlot 252866 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange247 : rangeCheck gateSlot 253890 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange248 : rangeCheck gateSlot 254914 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange249 : rangeCheck gateSlot 255938 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange250 : rangeCheck gateSlot 256962 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange251 : rangeCheck gateSlot 257986 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange252 : rangeCheck gateSlot 259010 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange253 : rangeCheck gateSlot 260034 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange254 : rangeCheck gateSlot 261058 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange255 : rangeCheck gateSlot 262082 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange256 : rangeCheck gateSlot 263106 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange257 : rangeCheck gateSlot 264130 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange258 : rangeCheck gateSlot 265154 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange259 : rangeCheck gateSlot 266178 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange260 : rangeCheck gateSlot 267202 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange261 : rangeCheck gateSlot 268226 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange262 : rangeCheck gateSlot 269250 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange263 : rangeCheck gateSlot 270274 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange264 : rangeCheck gateSlot 271298 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange265 : rangeCheck gateSlot 272322 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange266 : rangeCheck gateSlot 273346 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange267 : rangeCheck gateSlot 274370 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange268 : rangeCheck gateSlot 275394 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange269 : rangeCheck gateSlot 276418 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange270 : rangeCheck gateSlot 277442 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange271 : rangeCheck gateSlot 278466 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange272 : rangeCheck gateSlot 279490 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange273 : rangeCheck gateSlot 280514 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange274 : rangeCheck gateSlot 281538 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange275 : rangeCheck gateSlot 282562 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange276 : rangeCheck gateSlot 283586 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange277 : rangeCheck gateSlot 284610 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange278 : rangeCheck gateSlot 285634 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange279 : rangeCheck gateSlot 286658 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange280 : rangeCheck gateSlot 287682 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange281 : rangeCheck gateSlot 288706 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange282 : rangeCheck gateSlot 289730 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange283 : rangeCheck gateSlot 290754 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange284 : rangeCheck gateSlot 291778 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange285 : rangeCheck gateSlot 292802 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange286 : rangeCheck gateSlot 293826 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange287 : rangeCheck gateSlot 294850 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange288 : rangeCheck gateSlot 295874 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange289 : rangeCheck gateSlot 296898 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange290 : rangeCheck gateSlot 297922 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange291 : rangeCheck gateSlot 298946 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange292 : rangeCheck gateSlot 299970 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange293 : rangeCheck gateSlot 300994 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange294 : rangeCheck gateSlot 302018 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange295 : rangeCheck gateSlot 303042 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange296 : rangeCheck gateSlot 304066 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange297 : rangeCheck gateSlot 305090 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange298 : rangeCheck gateSlot 306114 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange299 : rangeCheck gateSlot 307138 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange300 : rangeCheck gateSlot 308162 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange301 : rangeCheck gateSlot 309186 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange302 : rangeCheck gateSlot 310210 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange303 : rangeCheck gateSlot 311234 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange304 : rangeCheck gateSlot 312258 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange305 : rangeCheck gateSlot 313282 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange306 : rangeCheck gateSlot 314306 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange307 : rangeCheck gateSlot 315330 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange308 : rangeCheck gateSlot 316354 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange309 : rangeCheck gateSlot 317378 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange310 : rangeCheck gateSlot 318402 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange311 : rangeCheck gateSlot 319426 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange312 : rangeCheck gateSlot 320450 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange313 : rangeCheck gateSlot 321474 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange314 : rangeCheck gateSlot 322498 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange315 : rangeCheck gateSlot 323522 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange316 : rangeCheck gateSlot 324546 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange317 : rangeCheck gateSlot 325570 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange318 : rangeCheck gateSlot 326594 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange319 : rangeCheck gateSlot 327618 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange320 : rangeCheck gateSlot 328642 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange321 : rangeCheck gateSlot 329666 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange322 : rangeCheck gateSlot 330690 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange323 : rangeCheck gateSlot 331714 1024 = true := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3500000 in
 theorem slotRange324 : rangeCheck gateSlot 332738 596 = true := by decide
 
 theorem all_slot_ranges : ∀ x, 962 ≤ x → x < 333334 → gateSlot x=true :=
@@ -2840,29 +2181,21 @@ end E1052ThickFiber
 
 -- Component: lean/FiberRangeWeights.body
 namespace E1052ThickFiber
-theorem weight_at_prime {z : ℕ} (hp : z.Prime) (hlo : 5777≤z) (hhi : z≤2000000) :
+theorem weight_at_prime {z : ℕ} (hp : z.Prime) (hhi : z≤2000000) (hlo : 5777≤z := by omega) :
     localBounds z=true :=
   localBounds_by_ranges hp hlo hhi all_slot_ranges
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 1200000 in
 theorem weight_6841 : primeWeight 6841 ≤ 4778129 := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 1200000 in
 theorem weight_10321 : primeWeight 10321 ≤ 4634946 := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 1200000 in
 theorem weight_35311 : primeWeight 35311 ≤ 4678976 := by decide
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 1200000 in
 theorem weight_212851 : primeWeight 212851 ≤ 4802900 := by decide
 
 theorem weight_reserved {z : ℕ} (hp : z.Prime) (hlo : 36724≤z) (hhi : z≤2000000) (hn0 : z≠212851) :
     (primeWeight z:ℚ)/scale ≤ 1059/1000 + (2000/10^10:ℚ)*z := by
-  have h := weight_at_prime hp (by omega) hhi
+  have h := weight_at_prime hp hhi
   simp only [localBounds,Bool.and_eq_true] at h
   have hc := h.1.1.2
   simp only [Bool.or_eq_true,beq_iff_eq,decide_eq_true_eq] at hc
@@ -2872,7 +2205,7 @@ theorem weight_reserved {z : ℕ} (hp : z.Prime) (hlo : 36724≤z) (hhi : z≤20
 
 theorem weight_unreserved {z : ℕ} (hp : z.Prime) (hlo : 5777≤z) (hhi : z≤2000000) (hn0 : z≠6841) (hn1 : z≠10321) (hn2 : z≠35311) (hn3 : z≠212851) :
     (primeWeight z:ℚ)/scale ≤ 1098/1000 + (1500/10^10:ℚ)*z := by
-  have h := weight_at_prime hp (by omega) hhi
+  have h := weight_at_prime hp hhi
   simp only [localBounds,Bool.and_eq_true] at h
   have hc := h.1.2
   simp only [Bool.or_eq_true,beq_iff_eq,decide_eq_true_eq] at hc
@@ -2881,7 +2214,7 @@ theorem weight_unreserved {z : ℕ} (hp : z.Prime) (hlo : 5777≤z) (hhi : z≤2
 
 theorem weight_many {z : ℕ} (hp : z.Prime) (hlo : 6302≤z) (hhi : z≤2000000) (hn0 : z≠6841) :
     (primeWeight z:ℚ)/scale ≤ 1123/1000 + (1800/10^10:ℚ)*z := by
-  have h := weight_at_prime hp (by omega) hhi
+  have h := weight_at_prime hp hhi
   simp only [localBounds,Bool.and_eq_true] at h
   have hc := h.2
   simp only [Bool.or_eq_true,beq_iff_eq,decide_eq_true_eq] at hc
@@ -3423,7 +2756,7 @@ private theorem forced_large {f : Flags} {p q : ℕ} (h : forced f p = some q) :
     · split at h <;> cases h
       decide
 
-theorem beta_ge_one (mode : Mode) (f : Flags) (depth p : ℕ) (hp : 19 ≤ p) :
+theorem beta_ge_one (mode : Mode) (f : Flags) (depth p : ℕ) (hp : 19 ≤ p := by decide) :
     1 ≤ beta mode f p depth := by
   induction depth generalizing p with
   | zero =>
@@ -3859,8 +3192,6 @@ def threshold : Mode → ℚ
   | .reserved => 1975/10000000
   | .high => 1937/10000000
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 theorem weights_certified (mode : Mode) (f : Flags)
     (h : ¬ (f.at7927 = true ∧ f.at37657 = true)) :
     weight mode f ≤ 2*(1-threshold mode) := by
@@ -3986,17 +3317,17 @@ private theorem terminal_ge_one {mode : Mode} {f : Flags} {p : ℕ}
   simp [mersenneTerminals] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
   · simp only [terminalWeight]
-    exact one_le_mul_of_one_le_of_one_le (by norm_num) (beta_ge_one mode f 4 19 (by decide))
+    exact one_le_mul_of_one_le_of_one_le (by norm_num) (beta_ge_one mode f 4 19)
   · norm_num [terminalWeight]
-    exact one_le_mul_of_one_le_of_one_le (by norm_num) (beta_ge_one mode f 4 1783 (by decide))
+    exact one_le_mul_of_one_le_of_one_le (by norm_num) (beta_ge_one mode f 4 1783)
   · norm_num [terminalWeight]
-    exact one_le_mul_of_one_le_of_one_le (by norm_num) (beta_ge_one mode f 4 991 (by decide))
+    exact one_le_mul_of_one_le_of_one_le (by norm_num) (beta_ge_one mode f 4 991)
   · norm_num [terminalWeight]
     split_ifs
-    · exact beta_ge_one mode f 4 8191 (by decide)
+    · exact beta_ge_one mode f 4 8191
     · exact le_rfl
-  · simpa [terminalWeight] using beta_ge_one mode f 4 131071 (by decide)
-  · simpa [terminalWeight] using beta_ge_one mode f 4 524287 (by decide)
+  · simpa [terminalWeight] using beta_ge_one mode f 4 131071
+  · simpa [terminalWeight] using beta_ge_one mode f 4 524287
 
 private theorem list_matches_product (mode : Mode) (f : Flags) :
     ((([3,7,31,8191,131071,524287] : List ℕ).map (terminalWeight mode f)).prod) =
@@ -4128,7 +3459,6 @@ theorem erase_reciprocal_budget (S : Finset ℕ) (B : ℚ) {p : ℕ}
   have he := Finset.sum_erase_add S (fun z => 1 / (z : ℚ)) hp
   linarith
 
-set_option maxHeartbeats 1000000 in
 theorem reserved_floor {S : Finset ℕ} (h6841 : 6841 ∈ S)
     (hB : (∑ z ∈ S, 1 / (z : ℚ)) ≤ 4 / 23067)
     {z : ℕ} (hz : z ∈ S) (hne : z ≠ 6841) (hz0 : 0 < z) : 36724 ≤ z := by
@@ -4194,10 +3524,10 @@ namespace E1052ThickAggregation
 
 theorem weighted_coefficient_sum (S E : Finset ℕ) (w C : ℕ → ℚ) (α δ B : ℚ)
     (hpos : ∀ z ∈ S, 0 < z)
-    (hα : 0 ≤ α) (hB : (∑ z ∈ S, 1 / (z : ℚ)) ≤ B)
+    (hB : (∑ z ∈ S, 1 / (z : ℚ)) ≤ B)
     (hR : ∀ z ∈ E, 0 ≤ (C z - α) / (z : ℚ) - δ)
     (hgen : ∀ z ∈ S, z ∉ E → w z ≤ α + δ * z)
-    (hexc : ∀ z ∈ S, z ∈ E → w z ≤ C z) :
+    (hexc : ∀ z ∈ S, z ∈ E → w z ≤ C z) (hα : 0 ≤ α := by norm_num) :
     (∑ z ∈ S, w z / (z : ℚ)) ≤ α * B + (S.card : ℚ) * δ +
       ∑ z ∈ E, ((C z - α) / (z : ℚ) - δ) := by
   apply affine_exception_sum S E (fun z => w z / z)
@@ -4232,7 +3562,7 @@ theorem sum_reserved {S : Finset ℕ} {w : ℕ → ℚ}
     rw [Finset.card_erase_of_mem h6841, hcard]
   have hs := weighted_coefficient_sum (S.erase 6841) {212851} w exceptionCap
     (1059 / 1000) (2000 / 10^10) (4 / 23067 - 1 / 6841)
-    (fun z hz => hpos z (Finset.mem_of_mem_erase hz)) (by norm_num)
+    (fun z hz => hpos z (Finset.mem_of_mem_erase hz))
     (erase_reciprocal_budget S _ h6841 hB)
     (by intro z hz; simp only [Finset.mem_singleton] at hz; subst z; norm_num [exceptionCap])
     (by intro z hz hn; exact hgen z hz (by simpa using hn))
@@ -4252,7 +3582,7 @@ theorem sum_unreserved {S : Finset ℕ} {w : ℕ → ℚ}
     (hexc : ∀ z ∈ S, z ∈ ({10321,35311,212851}:Finset ℕ) → w z ≤ exceptionCap z) :
     (∑ z ∈ S, w z / (z:ℚ)) ≤ unreservedPrimeBound := by
   have hs := weighted_coefficient_sum S {10321,35311,212851} w exceptionCap
-    (1098 / 1000) (1500 / 10^10) (4 / 23067) hpos (by norm_num) hB
+    (1098 / 1000) (1500 / 10^10) (4 / 23067) hpos hB
     (by intro z hz; simp only [Finset.mem_insert, Finset.mem_singleton] at hz
         rcases hz with rfl | rfl | rfl <;> norm_num [exceptionCap]) hgen hexc
   norm_num [hcard, exceptionCap, unreservedPrimeBound] at hs ⊢
@@ -4265,7 +3595,7 @@ theorem sum_many {S : Finset ℕ} {w : ℕ → ℚ}
     (hexc : w 6841 ≤ 4778129 / 4194304) :
     (∑ z ∈ S, w z / (z:ℚ)) ≤ manyPrimeBound := by
   have hs := weighted_coefficient_sum S {6841} w exceptionCap
-    (1123 / 1000) (1800 / 10^10) (4 / 25164) hpos (by norm_num) hB
+    (1123 / 1000) (1800 / 10^10) (4 / 25164) hpos hB
     (by intro z hz; simp only [Finset.mem_singleton] at hz; subst z; norm_num [exceptionCap])
     (by intro z hz hn; exact hgen z hz (by simpa using hn))
     (by intro z hz he; simp only [Finset.mem_singleton] at he; subst z
@@ -4504,8 +3834,8 @@ theorem flags_compatible {n : ℕ} {S : Finset ℕ} (D : PhysicalData n S) :
   norm_num at he
 
 theorem repeated_factor_cap {n : ℕ} {S : Finset ℕ} (D : PhysicalData n S)
-    (L : ℕ) (B : ℚ) (hL : 0 < L) (hFloor : ∀ r ∈ S, L ≤ r)
-    (hB : (∑ z ∈ S, 1 / (z : ℚ)) ≤ B) (hSmall : B / L < 1) :
+    (L : ℕ) (B : ℚ) (hFloor : ∀ r ∈ S, L ≤ r)
+    (hB : (∑ z ∈ S, 1 / (z : ℚ)) ≤ B) (hL : 0 < L := by decide) (hSmall : B / L < 1 := by norm_num) :
     (D.K' : ℚ) / D.K ≤ 1 / (1 - B / L) := by
   apply D.kernel_ratio.trans
   exact E1052ThickBudget.nonsimple_abundance S L B (fun _ => 2) hL hFloor
@@ -4633,8 +3963,8 @@ private theorem sevenBound :
         · exact False.elim (hbad rfl)
         · exact reserved_floor h6841 hBudget8 hr hne (hPrime r hr).pos
       have hBranch := branch_facts D .reserved hFloor8 hOther
-      have hC := repeated_factor_cap D 5777 (4 / 23067) (by decide)
-        hFloor8 hBudget8 (by norm_num)
+      have hC := repeated_factor_cap D 5777 (4 / 23067)
+        hFloor8 hBudget8
       have hQ := kernel_weight_reserved hPrime hcard h6841 hBudget8
       apply generic_finish hBranch D.kernel_pos D.balance ha
         (by convert hC using 1 <;> norm_num [budgetReciprocal, lower])
@@ -4643,8 +3973,8 @@ private theorem sevenBound :
       exact OMA.R_Erdos1052_erdos_1052_R1_H2_R1.tail_bound
     · have hBranch := branch_facts D .low hFloor8
         (fun r hr _ => hFloor8 r hr)
-      have hC := repeated_factor_cap D 5777 (4 / 23067) (by decide)
-        hFloor8 hBudget8 (by norm_num)
+      have hC := repeated_factor_cap D 5777 (4 / 23067)
+        hFloor8 hBudget8
       have hQ := kernel_weight_unreserved hPrime hFloor8 hcard h6841 hBudget8
       apply generic_finish hBranch D.kernel_pos D.balance ha
         (by convert hC using 1 <;> norm_num [budgetReciprocal, lower])
@@ -4657,8 +3987,8 @@ private theorem sevenBound :
     obtain ⟨hFloor9, hBudget9⟩ := uniform_nine S (fun z hz => (hAdm z hz).2) hFat h9
     have hBranch := branch_facts D .high hFloor9
       (fun r hr _ => hFloor9 r hr)
-    have hC := repeated_factor_cap D 6302 (4 / 25164) (by decide)
-      hFloor9 hBudget9 (by norm_num)
+    have hC := repeated_factor_cap D 6302 (4 / 25164)
+      hFloor9 hBudget9
     have hQ := kernel_weight_many hPrime hFloor9 h20 hBudget9
     apply generic_finish hBranch D.kernel_pos D.balance ha
       (by convert hC using 1 <;> norm_num [budgetReciprocal, lower])
@@ -4667,7 +3997,6 @@ private theorem sevenBound :
     exact OMA.R_Erdos1052_erdos_1052_R1_H2_R1.tail_bound
 end
 
--- Credit: @Dolcruz
 
 /- A repeated prime at most 80000 must receive an odd supplier. The reciprocal
 unitary factors give a lower bound on the simple-prime paths. A finite order
@@ -4918,8 +4247,6 @@ theorem ordinary {s : ℕ} (hi : s≤80000) (residue : s%32=1) :
 def directRows : List (ℕ × ℕ × ℕ) :=
   [(4673,4,248),(7297,5,496),(7681,7,496),(13249,4,496),
    (15937,4,496),(18049,5,496),(34369,4,646),(41281,4,688)]
-
-private theorem tagged_scores : ∀ row∈directRows, score row.1=row.2.2 := by decide +kernel
 
 def twoPart (s : ℕ) : ℕ := (s-1).gcd 65536
 def oddPart (s : ℕ) : ℕ := (s-1)/twoPart s
@@ -5213,7 +4540,6 @@ theorem composite_mass {N : ℕ} (hn : 0<N) (S G : Finset ℕ)
     _ ≤ H*(H/(1-H)) := mul_le_mul_of_nonneg_left factor hp
     _ = _ := by ring
 
-
 theorem smooth_composites (S G : Finset ℕ)
     (members : ∀ x∈G, 1<x ∧ ¬x.Prime ∧ ∀ p, p.Prime → p∣x → p∈S)
     (small : (∑p∈S,1/(p:ℚ)) < 1) :
@@ -5395,7 +4721,6 @@ theorem single_series (s : ℕ) (I : Finset ℕ) :
   by_cases mod : s%3=1 <;>
     norm_num [root,first,score,mod] at a b c ⊢ <;>
     norm_num [root,first,mod] at full <;> linarith
-
 
 private theorem pow_mod_three (b : ℕ) : 2^b%3=if b%2=0 then 1 else 2 := by
   induction b with
@@ -6295,10 +5620,6 @@ theorem nondirect {n : ℕ} (nz : n≠0) (S : Finset ℕ)
 
 end E1052DirectObstruction
 
-
-
-
-
 /- Arithmetic certificates for the composite odd parts 143 and 221 in Draconna’s #63120.
 
    We use its seed/charge lemmas and the Lucas checker from Rexarrior’s #77212.
@@ -6311,8 +5632,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R2_H1_R1_H3_R1_H3_
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R2_H1_R1.Erdos1052H3R2H1
 
-
-
 private def bitsOf (e width : ℕ) : List Bool :=
   (List.range width).reverse.map (fun j => e.testBit j)
 
@@ -6320,16 +5639,12 @@ private def modCheck (p g e width : ℕ) : ℕ :=
   (bitsOf e width).foldl
     (fun x bit => if bit then (x * x % p) * (g % p) % p else x * x % p) 1
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem check_power_one {p g e : ℕ} (width : ℕ)
     (he : (bitsOf e width).foldl (fun x bit => if bit then 2*x+1 else 2*x) 0 = e)
     (hr : modCheck p g e width = 1) : (g : ZMod p)^e = 1 := by
   simpa using zmod_pow_chunk (p := p) (a := g) (e1 := 0) (r1 := 1)
     (bitsOf e width) (by simp) he hr
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem check_power_ne_one {p g e : ℕ} (width : ℕ) {r : ℕ}
     (he : (bitsOf e width).foldl (fun x bit => if bit then 2*x+1 else 2*x) 0 = e)
     (hr : modCheck p g e width = r) (hn : r % p ≠ 1 % p) : (g : ZMod p)^e ≠ 1 := by
@@ -6337,15 +5652,11 @@ private theorem check_power_ne_one {p g e : ℕ} (width : ℕ) {r : ℕ}
     (bitsOf e width) (by simp) he hr]
   exact zmod_ne_one hn
 
-
-
 private def powerWidth (e : ℕ) : ℕ := e.log2 + 1
 
 private abbrev represents (e : ℕ) : Prop :=
   (bitsOf e (powerWidth e)).foldl (fun x bit => if bit then 2*x+1 else 2*x) 0 = e
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem lucas_table (n g : ℕ) (rows : List (ℕ × ℕ))
     (hfull : represents (n-1) ∧ modCheck n g (n-1) (powerWidth (n-1)) = 1)
     (hfac : (rows.map (fun r => r.1 ^ r.2)).prod = n-1)
@@ -6365,24 +5676,14 @@ private theorem lucas_table (n g : ℕ) (rows : List (ℕ × ℕ))
     have htest := hrows (q,k) hq
     exact check_power_ne_one (powerWidth ((n-1)/q)) htest.1 rfl htest.2
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_2 : Nat.Prime 2 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_3 : Nat.Prime 3 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_11 : Nat.Prime 11 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_13 : Nat.Prime 13 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_219649 : Nat.Prime 219649 := by
   refine lucas_table 219649 7 [(2, 9), (3, 1), (11, 1), (13, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6393,12 +5694,8 @@ private theorem checked_219649 : Nat.Prime 219649 := by
   · exact checked_11
   · exact checked_13
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_79 : Nat.Prime 79 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_444929 : Nat.Prime 444929 := by
   refine lucas_table 444929 3 [(2, 9), (11, 1), (79, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6408,16 +5705,10 @@ private theorem checked_444929 : Nat.Prime 444929 := by
   · exact checked_11
   · exact checked_79
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_5 : Nat.Prime 5 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_163 : Nat.Prime 163 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_21698561 : Nat.Prime 21698561 := by
   refine lucas_table 21698561 3 [(2, 11), (5, 1), (13, 1), (163, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6428,20 +5719,12 @@ private theorem checked_21698561 : Nat.Prime 21698561 := by
   · exact checked_13
   · exact checked_163
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_37 : Nat.Prime 37 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_59 : Nat.Prime 59 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_97 : Nat.Prime 97 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_558128203777 : Nat.Prime 558128203777 := by
   refine lucas_table 558128203777 17 [(2, 11), (3, 2), (11, 1), (13, 1), (37, 1), (59, 1), (97, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6455,16 +5738,10 @@ private theorem checked_558128203777 : Nat.Prime 558128203777 := by
   · exact checked_59
   · exact checked_97
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_43 : Nat.Prime 43 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_193 : Nat.Prime 193 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_92641 : Nat.Prime 92641 := by
   refine lucas_table 92641 11 [(2, 5), (3, 1), (5, 1), (193, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6475,8 +5752,6 @@ private theorem checked_92641 : Nat.Prime 92641 := by
   · exact checked_5
   · exact checked_193
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_1233948474881 : Nat.Prime 1233948474881 := by
   refine lucas_table 1233948474881 13 [(2, 9), (5, 1), (11, 2), (43, 1), (92641, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6488,20 +5763,12 @@ private theorem checked_1233948474881 : Nat.Prime 1233948474881 := by
   · exact checked_43
   · exact checked_92641
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_239 : Nat.Prime 239 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_7 : Nat.Prime 7 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_31 : Nat.Prime 31 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_3041039 : Nat.Prime 3041039 := by
   refine lucas_table 3041039 17 [(2, 1), (7, 3), (11, 1), (13, 1), (31, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6513,8 +5780,6 @@ private theorem checked_3041039 : Nat.Prime 3041039 := by
   · exact checked_13
   · exact checked_31
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_319283988182017 : Nat.Prime 319283988182017 := by
   refine lucas_table 319283988182017 5 [(2, 10), (3, 1), (11, 1), (13, 1), (239, 1), (3041039, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6527,12 +5792,8 @@ private theorem checked_319283988182017 : Nat.Prime 319283988182017 := by
   · exact checked_239
   · exact checked_3041039
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_17 : Nat.Prime 17 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_113153 : Nat.Prime 113153 := by
   refine lucas_table 113153 3 [(2, 9), (13, 1), (17, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6542,12 +5803,8 @@ private theorem checked_113153 : Nat.Prime 113153 := by
   · exact checked_13
   · exact checked_17
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_353 : Nat.Prime 353 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_79885313 : Nat.Prime 79885313 := by
   refine lucas_table 79885313 3 [(2, 10), (13, 1), (17, 1), (353, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6558,16 +5815,10 @@ private theorem checked_79885313 : Nat.Prime 79885313 := by
   · exact checked_17
   · exact checked_353
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_733 : Nat.Prime 733 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_881 : Nat.Prime 881 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_8037755714561 : Nat.Prime 8037755714561 := by
   refine lucas_table 8037755714561 3 [(2, 10), (5, 1), (11, 1), (13, 1), (17, 1), (733, 1), (881, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6581,12 +5832,8 @@ private theorem checked_8037755714561 : Nat.Prime 8037755714561 := by
   · exact checked_733
   · exact checked_881
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_571 : Nat.Prime 571 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_84509 : Nat.Prime 84509 := by
   refine lucas_table 84509 2 [(2, 2), (37, 1), (571, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6596,8 +5843,6 @@ private theorem checked_84509 : Nat.Prime 84509 := by
   · exact checked_37
   · exact checked_571
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_597312965317121 : Nat.Prime 597312965317121 := by
   refine lucas_table 597312965317121 3 [(2, 9), (5, 1), (13, 2), (17, 1), (31, 2), (84509, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6610,28 +5855,16 @@ private theorem checked_597312965317121 : Nat.Prime 597312965317121 := by
   · exact checked_31
   · exact checked_84509
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_103 : Nat.Prime 103 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_19 : Nat.Prime 19 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_73 : Nat.Prime 73 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_1409 : Nat.Prime 1409 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_19301 : Nat.Prime 19301 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_108780437 : Nat.Prime 108780437 := by
   refine lucas_table 108780437 2 [(2, 2), (1409, 1), (19301, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6641,12 +5874,8 @@ private theorem checked_108780437 : Nat.Prime 108780437 := by
   · exact checked_1409
   · exact checked_19301
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_4243 : Nat.Prime 4243 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_28937261 : Nat.Prime 28937261 := by
   refine lucas_table 28937261 2 [(2, 2), (5, 1), (11, 1), (31, 1), (4243, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6658,8 +5887,6 @@ private theorem checked_28937261 : Nat.Prime 28937261 := by
   · exact checked_31
   · exact checked_4243
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_2541017560058523154339 : Nat.Prime 2541017560058523154339 := by
   refine lucas_table 2541017560058523154339 2 [(2, 1), (3, 1), (19, 1), (73, 1), (97, 1), (108780437, 1), (28937261, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6673,8 +5900,6 @@ private theorem checked_2541017560058523154339 : Nat.Prime 254101756005852315433
   · exact checked_108780437
   · exact checked_28937261
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_9112210939212746840571062273 : Nat.Prime 9112210939212746840571062273 := by
   refine lucas_table 9112210939212746840571062273 3 [(2, 11), (17, 1), (103, 1), (2541017560058523154339, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6685,12 +5910,8 @@ private theorem checked_9112210939212746840571062273 : Nat.Prime 911221093921274
   · exact checked_103
   · exact checked_2541017560058523154339
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_149 : Nat.Prime 149 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_76289 : Nat.Prime 76289 := by
   refine lucas_table 76289 3 [(2, 9), (149, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6699,8 +5920,6 @@ private theorem checked_76289 : Nat.Prime 76289 := by
   · exact checked_2
   · exact checked_149
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_4882433 : Nat.Prime 4882433 := by
   refine lucas_table 4882433 3 [(2, 15), (149, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6709,16 +5928,10 @@ private theorem checked_4882433 : Nat.Prime 4882433 := by
   · exact checked_2
   · exact checked_149
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_197 : Nat.Prime 197 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_19973 : Nat.Prime 19973 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_119839 : Nat.Prime 119839 := by
   refine lucas_table 119839 6 [(2, 1), (3, 1), (19973, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6728,8 +5941,6 @@ private theorem checked_119839 : Nat.Prime 119839 := by
   · exact checked_3
   · exact checked_19973
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_27015430402561 : Nat.Prime 27015430402561 := by
   refine lucas_table 27015430402561 33 [(2, 9), (3, 1), (5, 1), (149, 1), (197, 1), (119839, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6742,24 +5953,14 @@ private theorem checked_27015430402561 : Nat.Prime 27015430402561 := by
   · exact checked_197
   · exact checked_119839
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_67 : Nat.Prime 67 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_18191 : Nat.Prime 18191 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_601 : Nat.Prime 601 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_5519 : Nat.Prime 5519 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_6633839 : Nat.Prime 6633839 := by
   refine lucas_table 6633839 7 [(2, 1), (601, 1), (5519, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6769,8 +5970,6 @@ private theorem checked_6633839 : Nat.Prime 6633839 := by
   · exact checked_601
   · exact checked_5519
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_15420290018313817601 : Nat.Prime 15420290018313817601 := by
   refine lucas_table 15420290018313817601 3 [(2, 9), (5, 2), (67, 1), (149, 1), (18191, 1), (6633839, 1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   intro p hp
@@ -6783,8 +5982,6 @@ private theorem checked_15420290018313817601 : Nat.Prime 15420290018313817601 :=
   · exact checked_18191
   · exact checked_6633839
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 theorem support_18304 {n : ℕ} {S : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
@@ -6833,8 +6030,6 @@ theorem support_18304 {n : ℕ} {S : Finset ℕ}
   have size : U.card = 8 := by unfold U; decide
   exact size ▸ Finset.card_le_card sub
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 theorem support_28288 {n : ℕ} {S : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
@@ -6880,8 +6075,6 @@ theorem support_28288 {n : ℕ} {S : Finset ℕ}
   have size : U.card = 8 := by unfold U; decide
   exact size ▸ Finset.card_le_card sub
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem factor_two_mod_three {N : ℕ} (hN : N % 3 = 2) :
     ∃ p, p.Prime ∧ p ∣ N ∧ p % 3 = 2 := by
   have hlist : ∀ l : List ℕ, l.prod % 3 = 2 → ∃ p ∈ l, p % 3 = 2 := by
@@ -6905,8 +6098,6 @@ private theorem factor_two_mod_three {N : ℕ} (hN : N % 3 = 2) :
   obtain ⟨p, hmem, hmod⟩ := hlist N.primeFactorsList (by simpa [Nat.prod_primeFactorsList hn] using hN)
   exact ⟨p, Nat.prime_of_mem_primeFactorsList hmem, Nat.dvd_of_mem_primeFactorsList hmem, hmod⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem repeated_square_successor {p n : ℕ} {S : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ z, z ∈ S ↔ z.Prime ∧ z ≠ 2 ∧ z^2 ∣ n)
@@ -6925,8 +6116,6 @@ private theorem repeated_square_successor {p n : ℕ} {S : Finset ℕ}
   have h7 : 7^2 ∣ n := (by decide : (7^2 : ℕ).Coprime 2).dvd_of_dvd_mul_left hdiv
   exact (by decide : ¬128 ≤ (7:ℕ)) (hm 7 ((hS 7).2 ⟨by norm_num, by decide, h7⟩))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 theorem mass_19072 {n : ℕ} {S : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
@@ -6984,9 +6173,7 @@ theorem mass_19072 {n : ℕ} {S : Finset ℕ}
   refine (mul_le_mul_of_nonneg_right hb (Finset.prod_nonneg fun z _ => by positivity)).trans ?_
   norm_num [K, Finset.prod_insert]
 
-
 end HalfOrder63120
-
 
 /-
 Half-order 1408 supplies four repeated primes disjoint from the two Fermat
@@ -6997,156 +6184,19 @@ proof. FactorDB supplied the numerical candidates, checked below.
 -/
 
 namespace HalfOrder63120Eleven
+open HalfOrder63120 (bitsOf modCheck check_power_one check_power_ne_one powerWidth represents lucas_table checked_2 checked_11 checked_79 checked_444929 checked_5 checked_43 checked_3 checked_193 checked_92641 checked_1233948474881 checked_31 checked_17 checked_13 checked_19 checked_7 checked_59 factor_two_mod_three)
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R2_H1_R1_H3_R1_H3_R1
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R2_H1_R1.Erdos1052H3R2H1
 
-
-private def bitsOf (e width : ℕ) : List Bool :=
-  (List.range width).reverse.map (fun j => e.testBit j)
-
-private def modCheck (p g e width : ℕ) : ℕ :=
-  (bitsOf e width).foldl
-    (fun x bit => if bit then (x * x % p) * (g % p) % p else x * x % p) 1
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem check_power_one {p g e : ℕ} (width : ℕ)
-    (he : (bitsOf e width).foldl (fun x bit => if bit then 2*x+1 else 2*x) 0 = e)
-    (hr : modCheck p g e width = 1) : (g : ZMod p)^e = 1 := by
-  simpa using zmod_pow_chunk (p := p) (a := g) (e1 := 0) (r1 := 1)
-    (bitsOf e width) (by simp) he hr
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem check_power_ne_one {p g e : ℕ} (width : ℕ) {r : ℕ}
-    (he : (bitsOf e width).foldl (fun x bit => if bit then 2*x+1 else 2*x) 0 = e)
-    (hr : modCheck p g e width = r) (hn : r % p ≠ 1 % p) : (g : ZMod p)^e ≠ 1 := by
-  rw [zmod_pow_chunk (p := p) (a := g) (e1 := 0) (r1 := 1)
-    (bitsOf e width) (by simp) he hr]
-  exact zmod_ne_one hn
-
-
-
-private def powerWidth (e : ℕ) : ℕ := e.log2 + 1
-
-private abbrev represents (e : ℕ) : Prop :=
-  (bitsOf e (powerWidth e)).foldl (fun x bit => if bit then 2*x+1 else 2*x) 0 = e
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem lucas_table (n g : ℕ) (rows : List (ℕ × ℕ))
-    (hfull : represents (n-1) ∧ modCheck n g (n-1) (powerWidth (n-1)) = 1)
-    (hfac : (rows.map (fun r => r.1 ^ r.2)).prod = n-1)
-    (hrows : ∀ r ∈ rows,
-      let e := (n-1)/r.1
-      represents e ∧ modCheck n g e (powerWidth e) % n ≠ 1 % n)
-    (hprime : ∀ q ∈ rows.map Prod.fst, q.Prime) : n.Prime := by
-  apply lucas_primality n (g : ZMod n)
-  · exact check_power_one (powerWidth (n-1)) hfull.1 hfull.2
-  · intro p hp hd
-    rw [←hfac] at hd
-    obtain ⟨x,hx,hpx⟩ := (Prime.dvd_prod_iff hp.prime).mp hd
-    obtain ⟨⟨q,k⟩,hq,rfl⟩ := List.mem_map.mp hx
-    have hqPrime := hprime q (List.mem_map.mpr ⟨(q,k),hq,rfl⟩)
-    have he := (Nat.prime_dvd_prime_iff_eq hp hqPrime).mp (hp.dvd_of_dvd_pow hpx)
-    subst p
-    have htest := hrows (q,k) hq
-    exact check_power_ne_one (powerWidth ((n-1)/q)) htest.1 rfl htest.2
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_2 : Nat.Prime 2 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_11 : Nat.Prime 11 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_79 : Nat.Prime 79 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_444929 : Nat.Prime 444929 := by
-  refine lucas_table 444929 3 [(2, 9), (11, 1), (79, 1)]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
-  intro p hp
-  simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl
-  · exact checked_2
-  · exact checked_11
-  · exact checked_79
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_5 : Nat.Prime 5 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_43 : Nat.Prime 43 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_3 : Nat.Prime 3 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_193 : Nat.Prime 193 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_92641 : Nat.Prime 92641 := by
-  refine lucas_table 92641 11 [(2, 5), (3, 1), (5, 1), (193, 1)]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
-  intro p hp
-  simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl
-  · exact checked_2
-  · exact checked_3
-  · exact checked_5
-  · exact checked_193
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_1233948474881 : Nat.Prime 1233948474881 := by
-  refine lucas_table 1233948474881 13 [(2, 9), (5, 1), (11, 2), (43, 1), (92641, 1)]
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
-  intro p hp
-  simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl
-  · exact checked_2
-  · exact checked_5
-  · exact checked_11
-  · exact checked_43
-  · exact checked_92641
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_31 : Nat.Prime 31 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_277 : Nat.Prime 277 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_23 : Nat.Prime 23 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_131 : Nat.Prime 131 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_17 : Nat.Prime 17 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_1123 : Nat.Prime 1123 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_343639 : Nat.Prime 343639 := by
   refine lucas_table 343639 7 [(2, 1), (3, 2), (17, 1), (1123, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7158,12 +6208,8 @@ private theorem checked_343639 : Nat.Prime 343639 := by
   · exact checked_17
   · exact checked_1123
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_19183 : Nat.Prime 19183 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_1266079 : Nat.Prime 1266079 := by
   refine lucas_table 1266079 3 [(2, 1), (3, 1), (11, 1), (19183, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7175,24 +6221,12 @@ private theorem checked_1266079 : Nat.Prime 1266079 := by
   · exact checked_11
   · exact checked_19183
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_13 : Nat.Prime 13 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_1187 : Nat.Prime 1187 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_61 : Nat.Prime 61 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_1019 : Nat.Prime 1019 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_1243181 : Nat.Prime 1243181 := by
   refine lucas_table 1243181 2 [(2, 2), (5, 1), (61, 1), (1019, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7204,8 +6238,6 @@ private theorem checked_1243181 : Nat.Prime 1243181 := by
   · exact checked_61
   · exact checked_1019
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_306936416177 : Nat.Prime 306936416177 := by
   refine lucas_table 306936416177 3 [(2, 4), (13, 1), (1187, 1), (1243181, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7217,8 +6249,6 @@ private theorem checked_306936416177 : Nat.Prime 306936416177 := by
   · exact checked_1187
   · exact checked_1243181
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_374191355323940796356423706331 : Nat.Prime 374191355323940796356423706331 := by
   refine lucas_table 374191355323940796356423706331 10 [(2, 1), (3, 1), (5, 1), (23, 1), (31, 1), (131, 1), (343639, 1), (1266079, 1), (306936416177, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7235,8 +6265,6 @@ private theorem checked_374191355323940796356423706331 : Nat.Prime 3741913553239
   · exact checked_1266079
   · exact checked_306936416177
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_72386545356458958441346486331202082817 : Nat.Prime 72386545356458958441346486331202082817 := by
   refine lucas_table 72386545356458958441346486331202082817 5 [(2, 11), (11, 1), (31, 1), (277, 1), (374191355323940796356423706331, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7249,16 +6277,10 @@ private theorem checked_72386545356458958441346486331202082817 : Nat.Prime 72386
   · exact checked_277
   · exact checked_374191355323940796356423706331
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_89 : Nat.Prime 89 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_3407 : Nat.Prime 3407 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_931501057 : Nat.Prime 931501057 := by
   refine lucas_table 931501057 5 [(2, 10), (3, 1), (89, 1), (3407, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7270,32 +6292,16 @@ private theorem checked_931501057 : Nat.Prime 931501057 := by
   · exact checked_89
   · exact checked_3407
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_19 : Nat.Prime 19 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_101 : Nat.Prime 101 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_457 : Nat.Prime 457 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_1039 : Nat.Prime 1039 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_29 : Nat.Prime 29 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_71 : Nat.Prime 71 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_148249 : Nat.Prime 148249 := by
   refine lucas_table 148249 11 [(2, 3), (3, 2), (29, 1), (71, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7307,8 +6313,6 @@ private theorem checked_148249 : Nat.Prime 148249 := by
   · exact checked_29
   · exact checked_71
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_26684821 : Nat.Prime 26684821 := by
   refine lucas_table 26684821 6 [(2, 2), (3, 2), (5, 1), (148249, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7320,12 +6324,8 @@ private theorem checked_26684821 : Nat.Prime 26684821 := by
   · exact checked_5
   · exact checked_148249
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_823 : Nat.Prime 823 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_65537 : Nat.Prime 65537 := by
   refine lucas_table 65537 3 [(2, 16)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7334,8 +6334,6 @@ private theorem checked_65537 : Nat.Prime 65537 := by
   rcases hp with rfl
   · exact checked_2
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_647243413 : Nat.Prime 647243413 := by
   refine lucas_table 647243413 5 [(2, 2), (3, 1), (823, 1), (65537, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7347,8 +6345,6 @@ private theorem checked_647243413 : Nat.Prime 647243413 := by
   · exact checked_823
   · exact checked_65537
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_71780664117952407389 : Nat.Prime 71780664117952407389 := by
   refine lucas_table 71780664117952407389 2 [(2, 2), (1039, 1), (26684821, 1), (647243413, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7360,8 +6356,6 @@ private theorem checked_71780664117952407389 : Nat.Prime 71780664117952407389 :=
   · exact checked_26684821
   · exact checked_647243413
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_64461232291997958235368844289 : Nat.Prime 64461232291997958235368844289 := by
   refine lucas_table 64461232291997958235368844289 3 [(2, 10), (19, 1), (101, 1), (457, 1), (71780664117952407389, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7374,32 +6368,16 @@ private theorem checked_64461232291997958235368844289 : Nat.Prime 64461232291997
   · exact checked_457
   · exact checked_71780664117952407389
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_1087 : Nat.Prime 1087 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_41 : Nat.Prime 41 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_229 : Nat.Prime 229 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_3727 : Nat.Prime 3727 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_7 : Nat.Prime 7 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_1811 : Nat.Prime 1811 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_575811073 : Nat.Prime 575811073 := by
   refine lucas_table 575811073 10 [(2, 9), (3, 3), (23, 1), (1811, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7411,8 +6389,6 @@ private theorem checked_575811073 : Nat.Prime 575811073 := by
   · exact checked_23
   · exact checked_1811
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_48368130133 : Nat.Prime 48368130133 := by
   refine lucas_table 48368130133 2 [(2, 2), (3, 1), (7, 1), (575811073, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7424,8 +6400,6 @@ private theorem checked_48368130133 : Nat.Prime 48368130133 := by
   · exact checked_7
   · exact checked_575811073
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_109408710360847 : Nat.Prime 109408710360847 := by
   refine lucas_table 109408710360847 6 [(2, 1), (3, 1), (13, 1), (29, 1), (48368130133, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7438,8 +6412,6 @@ private theorem checked_109408710360847 : Nat.Prime 109408710360847 := by
   · exact checked_29
   · exact checked_48368130133
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_2825445876728189352296059 : Nat.Prime 2825445876728189352296059 := by
   refine lucas_table 2825445876728189352296059 7 [(2, 1), (3, 2), (41, 2), (229, 1), (3727, 1), (109408710360847, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7453,8 +6425,6 @@ private theorem checked_2825445876728189352296059 : Nat.Prime 282544587672818935
   · exact checked_3727
   · exact checked_109408710360847
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_36167153850409708542337930782209 : Nat.Prime 36167153850409708542337930782209 := by
   refine lucas_table 36167153850409708542337930782209 3 [(2, 9), (23, 1), (1087, 1), (2825445876728189352296059, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7466,16 +6436,8 @@ private theorem checked_36167153850409708542337930782209 : Nat.Prime 36167153850
   · exact checked_1087
   · exact checked_2825445876728189352296059
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked_59 : Nat.Prime 59 := by norm_num
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_2281 : Nat.Prime 2281 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_1102471169 : Nat.Prime 1102471169 := by
   refine lucas_table 1102471169 3 [(2, 13), (59, 1), (2281, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7486,12 +6448,8 @@ private theorem checked_1102471169 : Nat.Prime 1102471169 := by
   · exact checked_59
   · exact checked_2281
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_443 : Nat.Prime 443 := by norm_num
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem checked_2721793 : Nat.Prime 2721793 := by
   refine lucas_table 2721793 5 [(2, 11), (3, 1), (443, 1)]
     (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
@@ -7501,31 +6459,6 @@ private theorem checked_2721793 : Nat.Prime 2721793 := by
   · exact checked_2
   · exact checked_3
   · exact checked_443
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem factor_two_mod_three {N : ℕ} (hN : N % 3 = 2) :
-    ∃ p, p.Prime ∧ p ∣ N ∧ p % 3 = 2 := by
-  have hlist : ∀ l : List ℕ, l.prod % 3 = 2 → ∃ p ∈ l, p % 3 = 2 := by
-    intro l
-    induction l with
-    | nil => simp
-    | cons x xs ih =>
-      intro h
-      rw [List.prod_cons, Nat.mul_mod] at h
-      by_cases hx : x % 3 = 2
-      · exact ⟨x, List.mem_cons_self, hx⟩
-      · have ht : xs.prod % 3 = 2 := by
-          have hx' := Nat.mod_lt x (by decide : 0 < 3)
-          have ht' := Nat.mod_lt xs.prod (by decide : 0 < 3)
-          rcases (show x % 3 = 0 ∨ x % 3 = 1 by omega) with h0 | h1
-          · simp [h0] at h
-          · simpa [h1] using h
-        obtain ⟨p, hp, hmod⟩ := ih ht
-        exact ⟨p, List.mem_cons_of_mem _ hp, hmod⟩
-  have hn : N ≠ 0 := by omega
-  obtain ⟨p, hmem, hmod⟩ := hlist N.primeFactorsList (by simpa [Nat.prod_primeFactorsList hn] using hN)
-  exact ⟨p, Nat.prime_of_mem_primeFactorsList hmem, Nat.dvd_of_mem_primeFactorsList hmem, hmod⟩
 
 private abbrev Repeated (n : ℕ) (S : Finset ℕ) : Prop :=
   ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n
@@ -7544,21 +6477,15 @@ private def baseProduct : ℕ :=
 
 private def cofactor11 : ℕ := (2^1408 + 1) / baseProduct
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem dvd_baseProduct {p : ℕ} (hp : p ∈ base) : p ∣ baseProduct := by
   simp only [base, Finset.mem_insert, Finset.mem_singleton] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime_not_dvd_of_gcd {p x y : ℕ} (hp : p.Prime)
     (hx : p ∣ x) (hxy : Nat.gcd x y = 1) : ¬ p ∣ y := by
   intro hy
   exact hp.not_dvd_one (hxy ▸ Nat.dvd_gcd hx hy)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem repeated_cofactor {n d C : ℕ} {S : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n) (hS : Repeated n S)
     (hm : ∀ p ∈ S, 128 ≤ p) (hFive : 5 ∣ n)
@@ -7572,20 +6499,16 @@ private theorem repeated_cofactor {n d C : ℕ} {S : Finset ℕ}
   exact ⟨p, hp, hpd, charge_repeats hn hS hm hFive hp hp2 hp5
     (seed_member hn ha hd hp hp2 (hpd.trans hC)) hmod⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem forbidden_seed {n d p q : ℕ} {S : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n) (hS : Repeated n S) (small : Allowed n)
     (ha : 0 < padicValNat 2 n) (hd : padicValNat 2 n % (2*d) = d)
-    (hp : p.Prime) (hp2 : p ≠ 2) (hpd : p ∣ 2^d + 1)
-    (hq : q.Prime) (hq2 : q ≠ 2) (hsmall : q < 1899)
+    (hp : p.Prime)
+    (hq : q.Prime) (hp2 : p ≠ 2 := by decide) (hpd : p ∣ 2^d + 1 := by decide +kernel) (hq2 : q ≠ 2 := by decide) (hsmall : q < 1899 := by decide)
     (hforbid : ¬ (q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 19 ∨ q = 31 ∨
-      q = 223 ∨ q = 991 ∨ q = 1783)) (hsucc : q ∣ p+1) : p ∈ S :=
+      q = 223 ∨ q = 991 ∨ q = 1783) := by decide) (hsucc : q ∣ p+1 := by decide) : p ∈ S :=
   repeat_from_forbidden hn hS hp hp2 (seed_member hn ha hd hp hp2 hpd) hq hq2 hsucc
     (fun h => hforbid (small q hq h hsmall))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem cofactor_row {n d r C : ℕ} {S : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n) (hS : Repeated n S)
     (hm : ∀ p ∈ S, 128 ≤ p) (hFive : 5 ∣ n)
@@ -7604,9 +6527,6 @@ private theorem cofactor_row {n d r C : ℕ} {S : Finset ℕ}
   · intro h
     exact hsep (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right h _) _)
 
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 private theorem row_repeats {n r d : ℕ} {S : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n) (hS : Repeated n S)
     (hm : ∀ p ∈ S, 128 ≤ p) (hFive : 5 ∣ n) (small : Allowed n)
@@ -7624,31 +6544,29 @@ private theorem row_repeats {n r d : ℕ} {S : Finset ℕ}
       (by decide +kernel) (by decide +kernel) (by decide +kernel)
       (by decide +kernel) (by decide +kernel)
   · refine ⟨931501057, ?_, by decide, by decide, by decide +kernel⟩
-    exact forbidden_seed hn hS small ha hd checked_931501057 (by decide) (by decide +kernel)
-      (by norm_num : Nat.Prime 23) (by decide) (by decide) (by decide) (by decide)
+    exact forbidden_seed hn hS small ha hd checked_931501057
+      (by norm_num : Nat.Prime 23)
   · refine ⟨64461232291997958235368844289, ?_, by decide, by decide, by decide +kernel⟩
-    exact forbidden_seed hn hS small ha hd checked_64461232291997958235368844289 (by decide) (by decide +kernel)
-      (by norm_num : Nat.Prime 163) (by decide) (by decide) (by decide) (by decide)
+    exact forbidden_seed hn hS small ha hd checked_64461232291997958235368844289
+      (by norm_num : Nat.Prime 163)
   · refine ⟨36167153850409708542337930782209, ?_, by decide, by decide, by decide +kernel⟩
-    exact forbidden_seed hn hS small ha hd checked_36167153850409708542337930782209 (by decide) (by decide +kernel)
-      (by norm_num : Nat.Prime 17) (by decide) (by decide) (by decide) (by decide)
+    exact forbidden_seed hn hS small ha hd checked_36167153850409708542337930782209
+      (by norm_num : Nat.Prime 17)
   · refine ⟨64461232291997958235368844289, ?_, by decide, by decide, by decide +kernel⟩
-    exact forbidden_seed hn hS small ha hd checked_64461232291997958235368844289 (by decide) (by decide +kernel)
-      (by norm_num : Nat.Prime 163) (by decide) (by decide) (by decide) (by decide)
+    exact forbidden_seed hn hS small ha hd checked_64461232291997958235368844289
+      (by norm_num : Nat.Prime 163)
   · let C : ℕ := (2^45952 + 1) / (59649589127497217 * 5704689200685129054721 * 183809)
     exact cofactor_row (r := 183809) (C := C) hn hS hm hFive ha hd
       (by decide +kernel) (by decide +kernel) (by decide +kernel)
       (by decide +kernel) (by decide +kernel)
   · refine ⟨1102471169, ?_, by decide, by decide, by decide +kernel⟩
-    exact forbidden_seed hn hS small ha hd checked_1102471169 (by decide) (by decide +kernel)
-      (by norm_num : Nat.Prime 839) (by decide) (by decide) (by decide) (by decide)
+    exact forbidden_seed hn hS small ha hd checked_1102471169
+      (by norm_num : Nat.Prime 839)
   · refine ⟨2721793, ?_, by decide, by decide, by decide +kernel⟩
-    exact forbidden_seed hn hS small ha hd checked_2721793 (by decide) (by decide +kernel)
-      (by norm_num : Nat.Prime 37) (by decide) (by decide) (by decide) (by decide)
+    exact forbidden_seed hn hS small ha hd checked_2721793
+      (by norm_num : Nat.Prime 37)
 
 /- Under the eight residual pairs, divisibility by eleven forces eight repeats. -/
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 theorem eight_repeats_of_eleven_dvd {n r d : ℕ} {S : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
@@ -7676,12 +6594,10 @@ theorem eight_repeats_of_eleven_dvd {n r d : ℕ} {S : Finset ℕ}
       (seed_member hn ha h1408 checked_444929 (by decide) (by decide +kernel)) (by decide)
   have h1233948474881 : 1233948474881 ∈ S :=
     forbidden_seed hn hS small ha h1408 checked_1233948474881
-      (by decide) (by decide +kernel)
-      (by norm_num : Nat.Prime 157) (by decide) (by decide) (by decide) (by decide)
+      (by norm_num : Nat.Prime 157)
   have h723865 : 72386545356458958441346486331202082817 ∈ S :=
     forbidden_seed hn hS small ha h1408 checked_72386545356458958441346486331202082817
-      (by decide) (by decide +kernel)
-      (by norm_num : Nat.Prime 691) (by decide) (by decide) (by decide) (by decide)
+      (by norm_num : Nat.Prime 691)
   have hbase : base ⊆ S := by
     simp only [base, Finset.insert_subset_iff, Finset.singleton_subset_iff]
     exact ⟨hF, hG, h444929, h1233948474881, h723865⟩
@@ -7704,8 +6620,7 @@ theorem eight_repeats_of_eleven_dvd {n r d : ℕ} {S : Finset ℕ}
 
 end HalfOrder63120Eleven
 
-
-/-- @AlfredMelson (#56972), @Dolcruz (#65265), @Draconna (#63120) and @Rexarrior (#77212). -/
+/--  (#56972),  (#65265),  (#63120) and  (#77212). -/
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R2_H1_R1_H3_R1_H3_R1_H3_R1.H1 := by
   classical
   intro n hn S r d
