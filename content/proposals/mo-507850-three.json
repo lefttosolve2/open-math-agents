@@ -1,0 +1,17 @@
+{
+  "id": "mo-507850-three",
+  "title": "Three equal-diameter quadrilaterals in a triangle",
+  "statement": "Can every nondegenerate plane triangle be partitioned into three strictly convex quadrilaterals with disjoint interiors and the same diameter? Can the common diameter moreover be chosen strictly larger than half the longest side of the triangle?",
+  "why_open": "Nandakumar asks for dissections of a triangle into a prescribed number of strictly convex quadrilaterals of equal diameter. This is the first admissible number of pieces and the question has no posted solution.",
+  "references": [
+    "https://mathoverflow.net/questions/507850/cutting-triangles-into-convex-quadrilaterals-with-equal-diameter"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Nandakumar R"
+  ],
+  "year": 2026
+}
