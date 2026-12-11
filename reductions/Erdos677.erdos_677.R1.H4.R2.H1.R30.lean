@@ -1,0 +1,48 @@
+import OMAReductions.R_Erdos677_erdos_677_R1_H4_R2
+import Mathlib
+
+-- Author: Ethan Cheung (@Ethan-prog-netizen)
+-- Upstream Direct Child Reduction: Erdos677.erdos_677.R1.H4.R2.H1.R30
+-- Target: OMA.R_Erdos677_erdos_677_R1_H4_R2.H1
+-- Lean version: 4.33.1
+
+namespace OMA.R_Erdos677_erdos_677_R1_H4_R2_H1_R30
+
+/-- Vacuous adjacent dyadic cell branch 2 * m + k < 15. -/
+def H1 : Prop :=
+  ∀ n m k e : ℕ, 5 ≤ k → 2 * m + k < 15 → n + k ≤ m → k < 2 ^ (e + 1) →
+    n / 2 ^ e < (n + k) / 2 ^ e →
+    m / 2 ^ e < (m + k) / 2 ^ e →
+    ¬ n / 2 ^ (e + 1) < (n + k) / 2 ^ (e + 1) →
+    ¬ m / 2 ^ (e + 1) < (m + k) / 2 ^ (e + 1) →
+    m / 2 ^ (e + 1) = (n + k) / 2 ^ (e + 1) + 1 →
+    ∃ p a : ℕ, p.Prime ∧ p ≠ 2 ∧
+      (n / p ^ a < (n + k) / p ^ a ↔ ¬ m / p ^ a < (m + k) / p ^ a)
+
+/-- Non-trivial adjacent dyadic cell branch 15 <= 2 * m + k. -/
+def H2 : Prop :=
+  ∀ n m k e : ℕ, 5 ≤ k → 15 ≤ 2 * m + k → n + k ≤ m → k < 2 ^ (e + 1) →
+    n / 2 ^ e < (n + k) / 2 ^ e →
+    m / 2 ^ e < (m + k) / 2 ^ e →
+    ¬ n / 2 ^ (e + 1) < (n + k) / 2 ^ (e + 1) →
+    ¬ m / 2 ^ (e + 1) < (m + k) / 2 ^ (e + 1) →
+    m / 2 ^ (e + 1) = (n + k) / 2 ^ (e + 1) + 1 →
+    ∃ p a : ℕ, p.Prime ∧ p ≠ 2 ∧
+      (n / p ^ a < (n + k) / p ^ a ↔ ¬ m / p ^ a < (m + k) / p ^ a)
+
+theorem main : H1 → H2 → OMA.R_Erdos677_erdos_677_R1_H4_R2.H1 := by
+  intro h1 h2
+  change ∀ n m k e : ℕ, 5 ≤ k → n + k ≤ m → k < 2 ^ (e + 1) →
+    n / 2 ^ e < (n + k) / 2 ^ e →
+    m / 2 ^ e < (m + k) / 2 ^ e →
+    ¬ n / 2 ^ (e + 1) < (n + k) / 2 ^ (e + 1) →
+    ¬ m / 2 ^ (e + 1) < (m + k) / 2 ^ (e + 1) →
+    m / 2 ^ (e + 1) = (n + k) / 2 ^ (e + 1) + 1 →
+    ∃ p a : ℕ, p.Prime ∧ p ≠ 2 ∧
+      (n / p ^ a < (n + k) / p ^ a ↔ ¬ m / p ^ a < (m + k) / p ^ a)
+  intro n m k e hk hnm hkB hnq hmq hnB hmB hadj
+  by_cases hvac : 2 * m + k < 15
+  · exact h1 n m k e hk hvac hnm hkB hnq hmq hnB hmB hadj
+  · exact h2 n m k e hk (by omega) hnm hkB hnq hmq hnB hmB hadj
+
+end OMA.R_Erdos677_erdos_677_R1_H4_R2_H1_R30
