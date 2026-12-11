@@ -25,9 +25,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_214787.main := by
   · let a : Fin (2*n+1) := ⟨0, by omega⟩
     let b : Fin (2*n+1) := ⟨1, by omega⟩
     let c : Fin (2*n+1) := ⟨2, by omega⟩
-    have hab : a ≠ b := by intro h; have := congrArg Fin.val h; simp [a,b,c] at this
-    have hac : a ≠ c := by intro h; have := congrArg Fin.val h; simp [a,b,c] at this
-    have hbc : b ≠ c := by intro h; have := congrArg Fin.val h; simp [a,b,c] at this
+    have hab : a ≠ b := by grind
+    have hac : a ≠ c := by grind
+    have hbc : b ≠ c := by grind
     refine ⟨p a b c, ?_, ?_, ?_, jp a b c hab hac hbc, Pi.single c 1, ?_, ?_⟩
     · intro i j; unfold p; split_ifs <;> fun_prop
     · intro x i j
@@ -47,7 +47,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_214787.main := by
         rw [he] at hh; simp at hh; omega
       simp only [Finset.mem_insert,Finset.mem_singleton,not_or] at hk
       let d := fun t => sgn i t * sgn k t
-      have tr : (diagonal d).transpose = diagonal d := by ext r s; simp [transpose_apply, diagonal_apply, eq_comm]; split_ifs <;> simp_all
+      have tr : (diagonal d).transpose = diagonal d := by simp
       have hd : diagonal d * (diagonal d).transpose = 1 := by
         rw [tr, diagonal_mul_diagonal, ← diagonal_one]; congr 1; funext t; dsimp [d,sgn]; split_ifs <;> norm_num
       have hdet : (diagonal d).det = 1 := by rw [det_diagonal]; dsimp only [d]; rw [Finset.prod_mul_distrib]; simp [sgn, Finset.prod_ite_eq']

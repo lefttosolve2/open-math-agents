@@ -40,9 +40,9 @@ private lemma M_sq {k : ℕ} (x y : G k) :
          apply sum_congr rfl;intro z _;rw [pair_comm x z,c_mul,pair_add,pair_sub]
        _ = _ := by
          simp only [sum_add_distrib,pair_comm _ (x+y),pair_comm _ (x-y),count]
-         have h1 : x+y=0 ↔ y= -x := by rw [add_comm,add_eq_zero_iff_eq_neg]
-         have h2 : x-y=0 ↔ y=x := by rw [sub_eq_zero,eq_comm]
-         simp only [h1,h2];exact add_comm _ _
+         have h1 : x+y=0 ↔ y= -x := by grind
+         have h2 : x-y=0 ↔ y=x := by grind
+         grind
 end OMA.S_mo_319885
 namespace OMA.S_mo_319885
 open Matrix Finset
@@ -62,10 +62,10 @@ private lemma old_norm (k : ℕ) : op (ternary k) = 2*Real.sqrt (Fintype.card (G
     rw [M_sq]
     change _= (2*n)*((1:Sq (G k)) x y+P x y)
     rw [Matrix.one_apply]
-    have hpentry : P x y=(if y= -x then 1 else 0) := by simp [P,p,Equiv.toPEquiv_apply,eq_comm]
+    have hpentry : P x y=(if y= -x then 1 else 0) := by aesop
     have hxy : (if x=y then (1:ℝ) else 0)=(if y=x then 1 else 0) := if_congr eq_comm rfl rfl
     rw [hpentry,hxy]
-    simp only [mul_add,mul_ite,mul_one,mul_zero,n]
+    grind
   have hp : ‖(1:Sq (G k))+P‖=2 := by
     apply le_antisymm
     · have := norm_add_le (1:Sq (G k)) P
@@ -93,26 +93,6 @@ private lemma soft_rows (k : ℕ) (x : G k) :
   rw [Finset.mul_sum]
   simp_rw [hh,Finset.sum_add_distrib,count]
   simp
-private lemma new_norm (k : ℕ) : ((Fintype.card (G k):ℝ)+2)/3 ≤ op (soft 1 (ternary k)) := by
-  let n : ℝ := Fintype.card (G k)
-  let B := soft 1 (ternary k)
-  let v : EuclideanSpace ℝ (G k) := WithLp.toLp 2 (fun _ => 1)
-  have hn : 0<n := by dsimp [n];positivity
-  have hv : ‖v‖^2=n := by rw [EuclideanSpace.real_norm_sq_eq];simp [v,n]
-  have h : inner ℝ v (B.toEuclideanLin v) ≤ op B*‖v‖^2 :=
-    calc _ ≤ ‖v‖*‖B.toEuclideanLin v‖ := real_inner_le_norm _ _
-         _ ≤ ‖v‖*(op B*‖v‖) := mul_le_mul_of_nonneg_left (B.toEuclideanLin.toContinuousLinearMap.le_opNorm _) (norm_nonneg _)
-         _ = _ := by ring
-  have hsum := Finset.sum_congr (rfl : (Finset.univ : Finset (G k))=Finset.univ) (fun x _ => soft_rows k x)
-  simp only [←Finset.mul_sum,Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,Finset.sum_ite_eq',Finset.mem_univ,if_true] at hsum
-  have he : inner ℝ v (B.toEuclideanLin v)=∑ x,∑ y,B x y := by
-    rw [EuclideanSpace.inner_eq_star_dotProduct]
-    simp [v,Matrix.toLpLin_apply,dotProduct,Matrix.mulVec]
-  rw [he,hv] at h
-  change 3*(∑ x,∑ y,B x y)=n*n+2*n at hsum
-  change (n+2)/3 ≤ op B
-  apply (le_of_mul_le_mul_right _ hn)
-  nlinarith only [h,hsum]
 end OMA.S_mo_319885
 namespace OMA.S_mo_319885
 open Matrix Finset
@@ -120,10 +100,10 @@ private lemma scalar_bound {r t : ℝ} (hr : 0 ≤ r) :
     |Real.sign t*max (|t|-r) 0| ≤ |t| := by
   rcases lt_trichotomy t 0 with h|h|h
   · rw [Real.sign_of_neg h,neg_one_mul,abs_neg,abs_of_nonneg (le_max_right _ _)]
-    exact max_le (sub_le_self _ hr) (abs_nonneg _)
+    grind
   · simp [h,hr]
   · rw [Real.sign_of_pos h,one_mul,abs_of_nonneg (le_max_right _ _)]
-    exact max_le (sub_le_self _ hr) (abs_nonneg _)
+    grind
 
 private lemma universal {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Sq ι) (hA : A.IsSymm)
     {r : ℝ} (hr : 0 ≤ r) : op (soft r A) ≤ Real.sqrt (Fintype.card ι)*op A := by
@@ -169,7 +149,7 @@ private lemma nonnegative_eigen_norm {ι : Type*} [Fintype ι] [DecidableEq ι] 
       · intro j _;exact mul_nonneg (div_nonneg (mul_nonneg (hb i j) (hu i).le) (hu j).le) (sq_nonneg _)
       · intro j _
         apply le_of_eq
-        field_simp [ne_of_gt (hu i),ne_of_gt (hu j)]
+        grind
     rw [EuclideanSpace.real_norm_sq_eq,mul_pow,EuclideanSpace.real_norm_sq_eq]
     apply (sum_le_sum fun i _ => hrow i).trans_eq
     rw [←mul_sum,Finset.sum_comm]
@@ -187,7 +167,7 @@ private lemma nonnegative_eigen_norm {ι : Type*} [Fintype ι] [DecidableEq ι] 
     have h := B.toEuclideanLin.toContinuousLinearMap.le_opNorm v
     change ‖B.toEuclideanLin v‖ ≤ op B*‖v‖ at h
     rw [hV,norm_smul,Real.norm_eq_abs,abs_of_nonneg hr] at h
-    exact le_of_mul_le_mul_right h hv
+    simp_all
 
 private lemma threshold_norm (k : ℕ) :
     op (soft 1 (ternary k)) =
@@ -202,7 +182,7 @@ private lemma threshold_norm (k : ℕ) :
   let b := 2*n/(3*r)
   have hb : 0<b := by dsimp [b];positivity
   have hbmul : b*r=2*n/3 := by dsimp [b];field_simp
-  have hbr : r=n/3+b := by apply (mul_right_cancel₀ hr.ne');nlinarith only [hroot,hbmul]
+  have hbr : r=n/3+b := by grind
   let B := soft 1 (ternary k)
   have hcol (x : G k) : B x 0=1 := by norm_num [B,soft,ternary,pair,Real.sign_of_pos]
   refine nonnegative_eigen_norm B ?_ ?_ (fun i => 1+(if i=0 then b else 0)) ?_ r hr.le ?_
@@ -214,7 +194,7 @@ private lemma threshold_norm (k : ℕ) :
     have h := soft_rows k i
     change 3*(∑ j,B i j)=n+(if i=0 then 2*n else 0) at h
     calc (∑ j,B i j*(1+if j=0 then b else 0)) = (∑ j,B i j)+b := by simp [mul_add,mul_ite,Finset.sum_add_distrib,hcol]
-         _ = _ := by by_cases hh:i=0 <;> simp only [hh,if_true,if_false,add_zero] at h ⊢ <;> nlinarith only [h,hbr,hbmul]
+         _ = _ := by grind
 end OMA.S_mo_319885
 namespace OMA.S_mo_319885
 private lemma threshold_cross {n : ℝ} (hn : 0<n) :
@@ -228,14 +208,14 @@ private lemma threshold_cross {n : ℝ} (hn : 0<n) :
   have hrn : n/3 ≤ r := by
     dsimp [r];nlinarith only [Real.sq_sqrt (by positivity : 0 ≤ n^2+24*n),Real.sqrt_nonneg (n^2+24*n),hn]
   have hp : 0<r+2*z-n/3 := by linarith
-  have heq : 3*(r-2*z)*(r+2*z-n/3)=2*n*(z-5) := by linear_combination 3*hr2-12*hz2
+  have heq : 3*(r-2*z)*(r+2*z-n/3)=2*n*(z-5) := by grind
   change 2*z<r ↔ _
   constructor
   · intro hh
     have hpos : 0<z-5 := pos_of_mul_pos_right (heq ▸ mul_pos (mul_pos (by norm_num) (sub_pos.mpr hh)) hp) (by positivity : 0 ≤ 2*n)
-    nlinarith only [hz2,hpos,mul_pos hpos (by linarith : 0<z+5)]
+    nlinarith
   · intro hh
-    have hz5 : 0<z-5 := by nlinarith only [hz,hz2,hh]
+    have hz5 : 0<z-5 := by nlinarith
     have hpos : 0<3*(r-2*z) := pos_of_mul_pos_left (heq.symm ▸ mul_pos (by positivity : 0<2*n) hz5) hp.le
     linarith
 end OMA.S_mo_319885

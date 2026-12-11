@@ -70,9 +70,9 @@ theorem existsSalem : ∃ a : ℝ, 1 < a ∧ IsIntegral ℤ a ∧ Q = minpoly �
   let t : ℝ := 1 - Real.sqrt 3
   have h3 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)
   have sum : s+t = 2 := by dsimp [s,t]; ring
-  have prod : s*t = -2 := by dsimp [s,t]; nlinarith only [h3]
+  have prod : s*t = -2 := by grind
   have hs : 2 < s := by dsimp [s]; have h : (1:ℝ) < Real.sqrt 3 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num); linarith
-  have ht : t^2 < 4 := by dsimp [t]; nlinarith only [h3,Real.sqrt_pos.mpr (by norm_num : (0:ℝ)<3)]
+  have ht : t^2 < 4 := by grind
   let u := Real.sqrt (s^2-4)
   let v := Real.sqrt (4-t^2)
   have hu : u^2 = s^2-4 := Real.sq_sqrt (by nlinarith only [hs,sq_nonneg (s-2)])
@@ -82,9 +82,9 @@ theorem existsSalem : ∃ a : ℝ, 1 < a ∧ IsIntegral ℤ a ∧ Q = minpoly �
   let w : ℂ := ⟨t/2,v/2⟩
   have ha : 1 < a := by dsimp [a]; linarith [Real.sqrt_nonneg (s^2-4)]
   have sab : a+b=s := by dsimp [a,b]; ring
-  have pab : a*b=1 := by dsimp [a,b]; nlinarith only [hu]
-  have hb : 0 < b := by by_contra! h; nlinarith only [pab,mul_nonpos_of_nonneg_of_nonpos (by linarith : 0 ≤ a) h]
-  have hb' : b ≤ 1 := by nlinarith only [pab,mul_pos (sub_pos.mpr ha) hb]
+  have pab : a*b=1 := by grind
+  have hb : 0 < b := by nlinarith
+  have hb' : b ≤ 1 := by nlinarith
   have hw : ‖w‖ = 1 := by
     apply (sq_eq_sq₀ (norm_nonneg _) (by norm_num : (0:ℝ) ≤ 1)).mp
     rw [Complex.sq_norm]
@@ -100,13 +100,13 @@ theorem existsSalem : ∃ a : ℝ, 1 < a ∧ IsIntegral ℤ a ∧ Q = minpoly �
     congr 1
     · have sm : (a:ℂ)+b=s := by exact_mod_cast sab
       have pm : (a:ℂ)*b=1 := by exact_mod_cast pab
-      linear_combination z*sm - pm
+      grind
     · linear_combination z*sw - pw
   have evala : aeval a Q = 0 := by
     rw [aeval_def]
     change Q.eval₂ (Int.castRingHom ℝ) a = 0
     rw [evalQ,factors s t a sum prod]
-    have h : a^2-s*a+1=0 := by rw [← sab]; nlinarith only [pab]
+    have h : a^2-s*a+1=0 := by grind
     rw [h,zero_mul]
   have ia : IsIntegral ℤ a := ⟨Q,qm,evala⟩
   have hmin : Q = minpoly ℤ a := by

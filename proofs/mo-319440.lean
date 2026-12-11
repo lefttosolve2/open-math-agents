@@ -17,7 +17,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_319440.main := by
       norm_num⟩
   have hbr : ∀ x y z, b x (y + z) = b x y + b x z := by
     intro x y z
-    rw [hb2 x (y + z), hb1, neg_add, ← hb2 x y, ← hb2 x z]
+    grind
   have hbsr : ∀ (f : A) x y, b x (f • y) = f • b x y + d x f • y := by
     intro f x y
     rw [hb2 x (f • y), hb3, hb2 x y, smul_neg]
@@ -32,7 +32,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_319440.main := by
     intro f x y z
     simp only [hK, map_smul, LinearMap.smul_apply, smul_eq_mul, hd4, hd2, hbsr, map_add,
       LinearMap.add_apply]
-    linear_combination d x f * hg y z + d y f * hg x z
+    grind
   have KA1 : ∀ x x' y z, K (x + x') y z = K x y z + K x' y z := by
     intro x x' y z
     simp only [hK, hd1, hd3, hb1, map_add, LinearMap.add_apply]
@@ -50,7 +50,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_319440.main := by
     intro f x y z
     simp only [hK, hd2, hd4, hb3, hbsr, map_smul, map_add, map_sub, LinearMap.smul_apply,
       LinearMap.add_apply, LinearMap.sub_apply, smul_eq_mul]
-    linear_combination (-d z f) * hg x y
+    grind
   have KT : ∀ x y z, K x y z - K y x z = 2 * g (b x y) z := by
     intro x y z
     simp only [hK]
@@ -84,25 +84,21 @@ theorem OMA.solution : type_of% @OMA.S_mo_319440.main := by
   · intro f x y
     refine g.injective (LinearMap.ext fun w => ?_)
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hC, KB2]
-    linear_combination (d x f * g y w) * hi
+    grind
   · intro x y
     refine g.injective (LinearMap.ext fun w => ?_)
     rw [map_sub, LinearMap.sub_apply, hC, hC]
-    linear_combination i * KT x y w + g (b x y) w * hi
+    grind
   · intro x y z
     rw [hC, hg y (C x z), hC]
     linear_combination (-i) * KM x y z - d x (g y z) * hi
   · rintro C' ⟨-, -, -, -, h5, h6⟩
-    have tor : ∀ x y z, g (C' x y) z - g (C' y x) z = g (b x y) z := by
-      intro x y z
-      rw [← h5, map_sub, LinearMap.sub_apply]
+    have tor : ∀ x y z, g (C' x y) z - g (C' y x) z = g (b x y) z := by grind
     have met : ∀ x y z, d x (g y z) = g (C' x y) z + g (C' x z) y := by
       intro x y z
       rw [h6, hg y (C' x z)]
     funext x y
     refine g.injective (LinearMap.ext fun z => ?_)
-    have key : 2 * g (C' x y) z = K x y z := by
-      rw [hK]
-      linear_combination -(met x y z) - met y x z + met z x y + tor x y z - tor x z y - tor y z x
+    have key : 2 * g (C' x y) z = K x y z := by grind
     rw [hC]
-    linear_combination i * key - g (C' x y) z * hi
+    grind

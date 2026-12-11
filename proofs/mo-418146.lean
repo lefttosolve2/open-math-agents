@@ -27,24 +27,20 @@ private theorem b_next (q x : ℕ) :
 private theorem shifted_quotient (k r : ℕ) (hk : k ≤ r) :
     k * (r - k) / (k + 1) = r - r / (k + 1) - k := by
   by_cases hkr : r = k
-  · subst r
-    simp [Nat.div_eq_of_lt (show k < k + 1 by omega)]
+  · simp_all
   let q := r / (k + 1)
   let m := r % (k + 1)
   have hm : m < k + 1 := Nat.mod_lt _ (by omega)
   have hq : 0 < q := Nat.div_pos (by omega) (by omega)
   have hr : (k + 1) * q + m = r := Nat.div_add_mod r (k + 1)
-  have hmul : k ≤ k * q := by simpa using Nat.mul_le_mul_left k (show 1 ≤ q by omega)
-  have hbound : k + q ≤ r := by
-    rw [Nat.add_mul, one_mul] at hr
-    omega
+  have hmul : k ≤ k * q := by nlinarith
+  have hbound : k + q ≤ r := by grind
   have heq : k * (r - k) = (k - m) + (k + 1) * (r - q - k) := by
     have hrk : r - k + k = r := Nat.sub_add_cancel hk
     have hrqk : r - q - k + k + q = r := by omega
     have hkm : k - m + m = k := Nat.sub_add_cancel (by omega)
     zify at hr hrk hrqk hkm ⊢
-    linarith [congrArg (fun x : ℤ => (k : ℤ) * x) hrk,
-      congrArg (fun x : ℤ => ((k : ℤ) + 1) * x) hrqk]
+    grind
   rw [heq, Nat.add_mul_div_left _ _ (by omega : 0 < k + 1),
     Nat.div_eq_of_lt (show k - m < k + 1 by omega), zero_add]
 
@@ -114,7 +110,7 @@ private theorem rank_bound (k r : ℕ) (hr : k < r) (hm : r % (k + 1) ≠ 0) :
     k + 1 ≤ r - r / (k + 1) := by
   let q := r / (k + 1)
   have hq : 1 ≤ q := Nat.div_pos (by omega) (by omega)
-  have hmul : k ≤ k * q := by simpa using Nat.mul_le_mul_left k hq
+  have hmul : k ≤ k * q := by nlinarith
   have hd : (k + 1) * q + r % (k + 1) = r := Nat.div_add_mod r (k + 1)
   rw [Nat.add_mul, one_mul] at hd
   change k + 1 ≤ r - q
@@ -141,7 +137,7 @@ private theorem transition (n k : ℕ) (hk : 0 < k) (hs : State n k) :
     by_cases hm : r % (k + 1) = 0
     · simp only [hm, if_pos]
       have hq : 0 < r / (k + 1) := Nat.div_pos (by omega) (by omega)
-      rw [show r - 1 - (r / (k + 1) - 1) - k = r - r / (k + 1) - k by omega]
+      grind
     · let s := r - r / (k + 1)
       have hs : k + 1 ≤ s := rank_bound k r hlt hm
       have hq : r / (k + 1) < r := Nat.div_lt_self (by omega) (by omega)
@@ -183,7 +179,7 @@ private theorem state_of_distinct (n k : ℕ) (hn : 0 < n) (hk : 0 < k)
       have ht := transition n k (by omega) hi
       dsimp only at ht
       split at ht
-      · exact False.elim (hd (k + 1) (by omega) ht)
+      · grind
       · exact ht.2
 
 theorem result : type_of% @main := by
@@ -203,12 +199,7 @@ theorem result : type_of% @main := by
     simp only [State, Nat.sub_self, sieveRank, one_mul] at hs
     rw [hs.2.1, hs.2.2]
     split <;> omega
-  have hq2 : 2 ≤ q := by
-    by_contra! h
-    have h' : q = 0 ∨ q = 1 := by omega
-    rcases h' with h' | h'
-    · exact hd0 (h' ▸ hq)
-    · exact hd1 (h' ▸ hq)
+  have hq2 : 2 ≤ q := by grind
   refine ⟨q, by omega, hq, hm, ?_⟩
   let k := q - 1
   have hk : 0 < k := by omega
@@ -220,10 +211,7 @@ theorem result : type_of% @main := by
     b k (n - 1) = (if r = k then k else k * (r - k - 1)) at hs
   change (if r = k ∨ r % (k + 1) = 0 then b (k + 1) n = b (k + 1) (n - 1)
     else b (k + 1) n ≠ b (k + 1) (n - 1) ∧ State n (k + 1)) at ht
-  have hterm : r = k ∨ r % (k + 1) = 0 := by
-    by_contra h
-    rw [if_neg h] at ht
-    exact ht.1 (hqk.symm ▸ hq)
+  have hterm : r = k ∨ r % (k + 1) = 0 := by grind
   rcases hs with ⟨hle, ha, hb⟩
   dsimp only
   change (0 < (b k n : ℤ) - b k (n - 1) →

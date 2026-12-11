@@ -110,9 +110,9 @@ lemma X_eq (m i : ℕ) (hi : i < (muIter m).length) : X i = (muIter m).getD i 0 
   rw [Nat.add_sub_cancel]
   rcases le_total m (i + 1) with h | h
   · obtain ⟨r, hr⟩ := muIter_prefix h
-    rw [← hr, List.getD_append _ _ _ _ hi]
+    grind
   · obtain ⟨r, hr⟩ := muIter_prefix h
-    rw [← hr, List.getD_append _ _ _ _ hi1]
+    grind
 
 lemma X_le (i : ℕ) : X i ≤ 1 := by
   have hi : i < (muIter (i + 1)).length := by have := muIter_length (i + 1); omega
@@ -131,10 +131,8 @@ lemma C_succ (n : ℕ) : C (n + 1) = C n + (if X n = 1 then 1 else 0) := by
 
 lemma C_le (n : ℕ) : C n ≤ n := Nat.count_le _
 
-lemma X_zero : X 0 = 1 := by rw [X_eq 0 0 (by decide)]; rfl
-
 lemma C_pos (n : ℕ) (hn : 1 ≤ n) : 1 ≤ C n := by
-  have h1 : C 1 = 1 := by rw [C_succ, show C 0 = 0 from Nat.count_zero _, X_zero]; rfl
+  have h1 : C 1 = 1 := by rfl
   have := Nat.count_monotone (fun i => X i = 1) hn
   unfold C at h1 ⊢
   omega
@@ -151,9 +149,9 @@ lemma image (j : ℕ) :
     rfl
   have hul : ∀ y ∈ u, y ≤ 1 := fun y hy => muIter_letters _ _ (List.mem_of_mem_take hy)
   obtain ⟨-, hlu, hcu⟩ := mu_props u hul
-  have hulen : u.length = j := by rw [hu, List.length_take]; omega
+  have hulen : u.length = j := by grind
   have hcount : u.count 1 = C j := (count_eq_take X (muIter (j + 1)) 1 (X_eq _) j (by omega)).symm
-  have hLj : (mu u).length = L j := by rw [hlu, hulen, hcount]; rfl
+  have hLj : (mu u).length = L j := by aesop
   have hpre : mu u ++ mu [X j] <+: muIter (j + 2) := by
     rw [← mu_append, ← htake]
     obtain ⟨r, hr⟩ := List.take_prefix (j + 1) (muIter (j + 1))
@@ -163,18 +161,13 @@ lemma image (j : ℕ) :
   obtain ⟨r, hr⟩ := hpre
   have hXP : ∀ i, i < (mu u ++ mu [X j]).length → X i = (mu u ++ mu [X j]).getD i 0 := by
     intro i hi
-    have hi' : i < (muIter (j + 2)).length := by
-      rw [← hr, List.length_append]
-      omega
+    have hi' : i < (muIter (j + 2)).length := by grind
     rw [X_eq _ i hi', ← hr, List.getD_append _ _ _ _ hi]
   constructor
-  · intro t ht
-    rw [hXP _ (by rw [List.length_append]; omega), List.getD_append_right _ _ _ _ (by omega), hLj,
-      Nat.add_sub_cancel_left]
+  · grind
   · have := count_eq_take X (mu u ++ mu [X j]) 1 hXP (L j) (by rw [List.length_append]; omega)
     unfold C
-    rw [this, List.take_append, ← hLj, List.take_of_length_le le_rfl, Nat.sub_self, List.take_zero,
-      List.append_nil, hcu, hulen]
+    grind
 
 lemma L_succ (j : ℕ) : L (j + 1) = L j + 1 + 3 * (if X j = 1 then 1 else 0) := by
   unfold L
@@ -194,12 +187,6 @@ lemma X_long (j : ℕ) (hj : X j = 1) :
   rw [hj] at h
   exact ⟨by simpa [mu] using h 1 (by simp [mu]), by simpa [mu] using h 2 (by simp [mu]),
     by simpa [mu] using h 3 (by simp [mu])⟩
-
-lemma L_mono : StrictMono L := by
-  apply strictMono_nat_of_lt_succ
-  intro j
-  rw [L_succ]
-  omega
 
 /-- Every position lies in the image of exactly one letter. -/
 lemma cover (p : ℕ) : ∃ j, L j ≤ p ∧ p < L (j + 1) := by
@@ -225,7 +212,7 @@ lemma one_iff (p : ℕ) : X p = 1 ↔ ∃ j, L j = p := by
     · rw [if_pos hj] at hs
       obtain ⟨e1, e2, e3⟩ := X_long j hj
       have : p = L j + 1 ∨ p = L j + 2 ∨ p = L j + 3 := by omega
-      rcases this with rfl | rfl | rfl <;> omega
+      grind
     · rw [if_neg hj] at hs
       omega
   · rintro ⟨j, rfl⟩
@@ -268,9 +255,8 @@ lemma T_succ (p : ℕ) : T (p + 1) = T p + (if longStart p then 1 else 0) := by
   · rw [if_pos h1, C_succ (C p)]
     by_cases h2 : X (C p) = 1
     · rw [if_pos h2, if_pos ⟨h1, h2⟩]
-    · rw [if_neg h2, if_neg (fun h => h2 h.2)]
-  · rw [if_neg h1, if_neg (fun h => h1 h.1)]
-    simp
+    · grind
+  · grind
 
 open Classical in
 /-- X q = 0 exactly when one of q - 1, q - 2, q - 3 starts a long image. -/
@@ -283,14 +269,7 @@ lemma key (q : ℕ) (hq : 3 ≤ q) :
     exact X_long j hj
   have hone : ∀ s, longStart s → X s = 1 := fun s hs => hs.1
   by_cases h1 : X q = 1
-  · rw [if_pos h1]
-    have n1 : ¬longStart (q - 1) := fun h => by
-      have := (hnot _ h).1; rw [show q - 1 + 1 = q by omega, h1] at this; omega
-    have n2 : ¬longStart (q - 2) := fun h => by
-      have := (hnot _ h).2.1; rw [show q - 2 + 2 = q by omega, h1] at this; omega
-    have n3 : ¬longStart (q - 3) := fun h => by
-      have := (hnot _ h).2.2; rw [show q - 3 + 3 = q by omega, h1] at this; omega
-    rw [if_neg n1, if_neg n2, if_neg n3]
+  · grind
   · have h0 : X q = 0 := by have := X_le q; omega
     rw [if_neg h1]
     obtain ⟨j, t, hj, ht1, ht3, rfl⟩ := zero_long _ h0
@@ -302,8 +281,8 @@ lemma key (q : ℕ) (hq : 3 ≤ q) :
       intro d hd1 hd2 hdl h
       obtain ⟨f1, f2, -⟩ := hnot _ h
       rcases (show d = 1 ∨ d = 2 by omega) with rfl | rfl
-      · rw [show L j - 1 + 1 = L j by omega, hLj] at f1; omega
-      · rw [show L j - 2 + 2 = L j by omega, hLj] at f2; omega
+      · grind
+      · grind
     have hinside : ∀ e, 1 ≤ e → e ≤ 2 → ¬longStart (L j + e) := by
       intro e he1 he2 h
       have := hone _ h
@@ -312,31 +291,19 @@ lemma key (q : ℕ) (hq : 3 ≤ q) :
       · rw [e2] at this; omega
     have hLj3 : 3 ≤ L j + t := hq
     rcases (show t = 1 ∨ t = 2 ∨ t = 3 by omega) with rfl | rfl | rfl
-    · rw [if_pos (by simpa using hs)]
-      have n2 : ¬longStart (L j + 1 - 2) := by
-        rw [show L j + 1 - 2 = L j - 1 by omega]; exact hbefore 1 le_rfl (by norm_num) (by omega)
-      have n3 : ¬longStart (L j + 1 - 3) := by
-        rw [show L j + 1 - 3 = L j - 2 by omega]; exact hbefore 2 (by norm_num) le_rfl (by omega)
-      rw [if_neg n2, if_neg n3]
+    · grind
     · have n1 : ¬longStart (L j + 2 - 1) := by
         rw [show L j + 2 - 1 = L j + 1 by omega]; exact hinside 1 le_rfl (by norm_num)
-      have p2 : longStart (L j + 2 - 2) := by rw [show L j + 2 - 2 = L j by omega]; exact hs
-      have n3 : ¬longStart (L j + 2 - 3) := by
-        rw [show L j + 2 - 3 = L j - 1 by omega]; exact hbefore 1 le_rfl (by norm_num) (by omega)
+      have p2 : longStart (L j + 2 - 2) := by grind
+      have n3 : ¬longStart (L j + 2 - 3) := by grind
       rw [if_neg n1, if_pos p2, if_neg n3]
     · have n1 : ¬longStart (L j + 3 - 1) := by
         rw [show L j + 3 - 1 = L j + 2 by omega]; exact hinside 2 (by norm_num) le_rfl
-      have n2 : ¬longStart (L j + 3 - 2) := by
-        rw [show L j + 3 - 2 = L j + 1 by omega]; exact hinside 1 le_rfl (by norm_num)
-      have p3 : longStart (L j + 3 - 3) := by rw [show L j + 3 - 3 = L j by omega]; exact hs
+      have n2 : ¬longStart (L j + 3 - 2) := by grind
+      have p3 : longStart (L j + 3 - 3) := by grind
       rw [if_neg n1, if_neg n2, if_pos p3]
 
-lemma C_small : C 1 = 1 ∧ C 2 = 1 ∧ C 3 = 1 ∧ C 4 = 1 := by
-  have h : ∀ i, i < 4 → X i = [1, 0, 0, 0].getD i 0 := fun i hi =>
-    X_eq 1 i (by have e : (muIter 1).length = 4 := rfl; omega)
-  have e := fun N (hN : N ≤ 4) => count_eq_take X [1, 0, 0, 0] 1 h N hN
-  unfold C
-  exact ⟨e 1 (by norm_num), e 2 (by norm_num), e 3 (by norm_num), e 4 (by norm_num)⟩
+lemma C_small : C 1 = 1 ∧ C 2 = 1 ∧ C 3 = 1 ∧ C 4 = 1 := by tauto
 
 /-- C satisfies the recursion: C n + T (n - 1) + T (n - 2) + T (n - 3) = n for n >= 4. -/
 lemma rec_C (n : ℕ) (hn : 4 ≤ n) : C n + T (n - 1) + T (n - 2) + T (n - 3) = n := by
@@ -381,11 +348,7 @@ lemma solution_eq (a : ℕ → ℕ) (h : IsSolution a) : ∀ n, 1 ≤ n → a n 
         rfl
       rw [step 1 le_rfl (by norm_num), step 2 (by norm_num) (by norm_num),
         step 3 (by norm_num) le_rfl] at hr
-      have : (a n : ℤ) = C n := by
-        rw [hr]
-        have := congrArg (fun m : ℕ => (m : ℤ)) hC
-        push_cast at this
-        linarith
+      have : (a n : ℤ) = C n := by omega
       exact_mod_cast this
 
 lemma sum_x (n : ℕ) : ∑ k ∈ Finset.Icc 1 n, x k = C n := by

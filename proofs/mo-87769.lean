@@ -5,10 +5,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_87769.main := by
   intro V H B D _ _ _ _ _ _ _ _ j r d L N C a green interior traces T u w u0 g hu hw
   dsimp only
   constructor <;> rintro ⟨hi, hd, h⟩ <;> refine ⟨hi, hd, ?_⟩
-  · intro t ht v hv b
-    obtain ⟨hp, hq, hn⟩ := h t ht
-    rw [hp, hq, green _ _ hv, hn]
-    ring
+  · grind
   · intro t ht
     specialize h t ht
     let f := C (r (u t)) + w t
