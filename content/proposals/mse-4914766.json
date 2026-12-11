@@ -1,0 +1,18 @@
+{
+  "id": "mse-4914766",
+  "title": "Prime numbers as the factor complexity of an infinite word",
+  "statement": "Is there a one-sided infinite word whose number of distinct contiguous factors of length $n$ equals the $n$th prime for every integer $n\\ge1$? The author conjectures that no such word exists.",
+  "why_open": "The answer discusses the separate linear-complexity question and a quadratic example. The original post's prime-complexity conjecture has no proof in the discussion.",
+  "references": [
+    "https://math.stackexchange.com/questions/4914766/for-which-integers-m-does-an-infinite-string-of-characters-s-c-1-cdot-c"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Number Theory"
+  ],
+  "authors": [
+    "Bojackkkkk"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2024
+}
