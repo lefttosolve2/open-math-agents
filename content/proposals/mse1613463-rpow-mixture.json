@@ -1,0 +1,18 @@
+{
+  "id": "mse1613463-rpow-mixture",
+  "title": "A sum inequality for real powers of mixtures of two rank-one matrices",
+  "statement": "Let $p_i,q_i$ be positive real numbers indexed by $i=1,\\ldots,n$, and let $t,\\alpha\\in[0,1]$. With $r=1+\\alpha$, $m_i=tp_i+(1-t)q_i$, and $B_{ij}=t p_i p_j+(1-t)q_iq_j$, is it always true that $\\sum_{i,j} B_{ij}^{r}\\ge (\\sum_i m_i^r)^2$?",
+  "why_open": "The original post conjectures the inequality for all real exponents in the indicated range. It derives the endpoint cases. The thread has no answers or comments, and no previous proof of this exact conjecture was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/1613463"
+  ],
+  "fields": [
+    "Analysis",
+    "Real Functions"
+  ],
+  "authors": [
+    "yunixc"
+  ],
+  "year": 2016,
+  "proposer": "JJYYY-JJY"
+}
