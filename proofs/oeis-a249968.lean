@@ -23,16 +23,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a249968.main := by
     omega
   set k := r / 10 with hk
   have hrk : r = 10 * k + 5 := by omega
-  have hkey : k * k + k = n ^ 2 + 2 * 10 ^ D := by
-    have : (10 * k + 5) * (10 * k + 5) = 2 * 10 ^ (D + 2) + 100 * n ^ 2 + 25 := by
-      rw [← hrk]; exact hr.symm
-    rw [pow_add] at this
-    nlinarith
+  have hkey : k * k + k = n ^ 2 + 2 * 10 ^ D := by grind
   -- the number of digits of n^2 is at least 1
   have hD1 : 1 ≤ D := by
     rw [hD]
     have : Nat.digits 10 (n ^ 2) ≠ [] := Nat.digits_ne_nil_iff_ne_zero.mpr hn2.ne'
-    exact List.length_pos_iff.mpr this
+    grind
   rcases Nat.lt_or_ge D 2 with hD2 | hD2
   · -- d = 1: n^2 < 10 and k(k+1) = 20 + n^2 is impossible
     have hD' : D = 1 := by omega
@@ -57,15 +53,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a249968.main := by
       (Nat.mod_lt _ (by norm_num)) (by rw [h1, h2]; exact hmod)
     rw [h1] at hres
     refine ⟨?_, hres⟩
-    have hge : 10 ≤ n ^ 2 := by
-      by_contra hlt
-      have h1 : (Nat.digits 10 (n ^ 2)).length ≤ 1 := by
-        rw [Nat.digits_of_lt 10 (n ^ 2) hn2.ne' (by omega)]
-        simp
-      omega
+    have hge : 10 ≤ n ^ 2 := by omega
     rcases hres with h | h
     · omega
     · by_contra hlt
       have hn9 : n ≤ 9 := by nlinarith
       interval_cases n <;> omega
-

@@ -33,10 +33,8 @@ theorem mem_ap (a b ℓ : ℕ) (x : ℤ) :
   unfold apOfIntervals
   simp only [Finset.mem_image, Finset.mem_product, Finset.mem_range, Prod.exists]
   constructor
-  · rintro ⟨j, i, ⟨hj, hi⟩, rfl⟩
-    exact ⟨j, i, hj, hi, rfl⟩
-  · rintro ⟨j, i, hj, hi, rfl⟩
-    exact ⟨j, i, ⟨hj, hi⟩, rfl⟩
+  · grind
+  · grind
 
 theorem mem_sumset_ap (a b ℓ : ℕ) (ha : 0 < a) (hl : 0 < ℓ) :
     ∀ h : ℕ, ∀ x : ℤ, x ∈ sumset h (apOfIntervals a b ℓ) ↔
@@ -47,11 +45,8 @@ theorem mem_sumset_ap (a b ℓ : ℕ) (ha : 0 < a) (hl : 0 < ℓ) :
     intro x
     rw [mem_sumset_zero]
     constructor
-    · rintro rfl
-      exact ⟨0, 0, by simp, by simp, by simp⟩
-    · rintro ⟨j, i, hj, hi, rfl⟩
-      simp at hj hi
-      simp [hj, hi]
+    · simp
+    · simp
   | succ h ih =>
     intro x
     rw [mem_sumset_succ]
@@ -70,10 +65,8 @@ theorem mem_sumset_ap (a b ℓ : ℕ) (ha : 0 < a) (hl : 0 < ℓ) :
         (ih _).2 ⟨J - min J (ℓ - 1), I - min I (a - 1), by omega, by omega, rfl⟩,
         ((min J (ℓ - 1) : ℕ) : ℤ) * b + ((min I (a - 1) : ℕ) : ℤ),
         (mem_ap a b ℓ _).2 ⟨min J (ℓ - 1), min I (a - 1), by omega, by omega, rfl⟩, ?_⟩
-      have h1 : ((J - min J (ℓ - 1) : ℕ) : ℤ) = (J : ℤ) - (min J (ℓ - 1) : ℕ) := by
-        rw [Nat.cast_sub (Nat.min_le_left _ _)]
-      have h2 : ((I - min I (a - 1) : ℕ) : ℤ) = (I : ℤ) - (min I (a - 1) : ℕ) := by
-        rw [Nat.cast_sub (Nat.min_le_left _ _)]
+      have h1 : ((J - min J (ℓ - 1) : ℕ) : ℤ) = (J : ℤ) - (min J (ℓ - 1) : ℕ) := by simp
+      have h2 : ((I - min I (a - 1) : ℕ) : ℤ) = (I : ℤ) - (min I (a - 1) : ℕ) := by simp
       rw [h1, h2]
       ring
 
@@ -108,10 +101,8 @@ theorem sumset_eq_grid (a b ℓ h : ℕ) (ha : 0 < a) (hl : 0 < ℓ) :
   rw [mem_sumset_ap a b ℓ ha hl]
   simp only [Finset.mem_image, Finset.mem_product, Finset.mem_range, Prod.exists]
   constructor
-  · rintro ⟨j, i, hj, hi, rfl⟩
-    exact ⟨j, i, ⟨by omega, by omega⟩, rfl⟩
-  · rintro ⟨j, i, ⟨hj, hi⟩, rfl⟩
-    exact ⟨j, i, by omega, by omega, rfl⟩
+  · grind
+  · grind
 
 theorem sumset_eq_Icc (a b ℓ h : ℕ) (ha : 0 < a) (hl : 0 < ℓ) (hab : a ≤ b)
     (hb : b ≤ (a - 1) * h + 1) :
@@ -132,7 +123,7 @@ theorem sumset_eq_Icc (a b ℓ h : ℕ) (ha : 0 < a) (hl : 0 < ℓ) (hab : a ≤
     lift x to ℕ using h0
     set N := h * (ℓ - 1) with hN
     set R := h * (a - 1) with hR
-    have hbR : b ≤ R + 1 := by rw [hR, Nat.mul_comm]; exact hb
+    have hbR : b ≤ R + 1 := by grind
     have hM' : x ≤ N * b + R := by exact_mod_cast hM
     by_cases hq : x / b ≤ N
     · refine ⟨x / b, x % b, hq, ?_, ?_⟩
@@ -148,9 +139,7 @@ theorem sumset_eq_Icc (a b ℓ h : ℕ) (ha : 0 < a) (hl : 0 < ℓ) (hab : a ≤
       refine ⟨N, x - N * b, le_refl _, ?_, ?_⟩
       · have : N * b ≤ x := by nlinarith
         omega
-      · have : N * b ≤ x := by nlinarith
-        push_cast [this]
-        ring
+      · grind
 
 theorem main_proof : ∀ a b ℓ h : ℕ, 0 < a → 0 < ℓ → a ≤ b → 0 < h →
     (apOfIntervals a b ℓ).card = a * ℓ ∧
