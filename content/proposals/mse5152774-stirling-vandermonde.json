@@ -1,0 +1,17 @@
+{
+  "id": "mse5152774-stirling-vandermonde",
+  "title": "A Vandermonde sum formula for unsigned Stirling numbers of the first kind",
+  "statement": "Let $s(a,b)$ be the unsigned Stirling number of the first kind. For integers $1\\le k\\le r$, set $\\beta_t=(-1)^{t-1}\\binom{r}{t}$ for $1\\le t\\le r$ and $\\Delta(t_1,\\dots,t_k)=\\prod_{i\\lt j}(t_j-t_i)$. Is it true that $s(r+1,k+1)=r!(-1)^{k(k-1)/2}\\sum_{1\\le t_1\\lt \\cdots\\lt t_k\\le r}\\Delta(t_1,\\dots,t_k)^2\\prod_{j=1}^k(\\beta_{t_j}/t_j^k)$? With $r=n+k$, the substitution $t_j=n+j-a_j$ translates the source's nested sums for $k=1,2,3$ to this form.",
+  "why_open": "The source conjectures the three nested identities from numerical tests and asks for a general pattern. It has no answers or comments resolving the identities, and no published proof of these identities was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/5152774"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "user1784528"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
