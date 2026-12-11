@@ -1,4 +1,6 @@
 import OMAStatements.S_mo_186369
+set_option maxHeartbeats 700000 in
+section
 
 /-
 The universal simulation uses the fixed types InterpAlphabet and UnivState,
@@ -134,7 +136,7 @@ private theorem potential_le {A Q : Type} (n i : ℕ) (u : List (Letter A Q))
     omega
 
 private theorem weight_pos {A Q : Type} (n i : ℕ) (s : Letter A Q)
-    (hi : i < n) (hs : s ≠ .win) : 0 < weight n i s := by
+    (hs : s ≠ .win) (hi : i < n := by simp at hi; omega) : 0 < weight n i s := by
   cases s <;> simp_all [weight] <;> omega
 
 private theorem clockRule_decreases {A Q : Type} {δ : Q → A → Bool → Q → A → Prop}
@@ -144,11 +146,11 @@ private theorem clockRule_decreases {A Q : Type} {δ : Q → A → Bool → Q �
   | seek hs | back hs =>
     cases hs <;> simp only [potential, weight, List.length_cons, List.length_nil] at * <;> omega
   | spreadRight hs =>
-    have hpos := weight_pos n (i + 1) _ (by simp at hi; omega) hs
+    have hpos := weight_pos n (i + 1) _ hs
     simpa only [potential, show ∀ j, weight n j (.win : Letter A Q) = 0 from fun _ => rfl,
       Nat.add_zero, Nat.zero_add] using hpos
   | spreadLeft hs =>
-    have hpos := weight_pos n i _ (by simp at hi; omega) hs
+    have hpos := weight_pos n i _ hs
     simpa only [potential, show ∀ j, weight n j (.win : Letter A Q) = 0 from fun _ => rfl,
       Nat.add_zero, Nat.zero_add] using hpos
   | _ =>
@@ -173,15 +175,6 @@ private theorem clockPath_bound {A Q : Type} {δ : Q → A → Bool → Q → A 
     have heq := clockStep_length h
     have hdec := clockStep_decreases h u.length ih.1.le
     exact ⟨heq.symm.trans ih.1, by omega⟩
-
-private theorem clockReach_bounded {A Q : Type} {δ : Q → A → Bool → Q → A → Prop}
-    {F : Q → Prop} {u v : List (Letter A Q)}
-    (h : Relation.ReflTransGen (ClockStep δ F) u v) :
-    ∃ k ≤ u.length * (4 * u.length + 10), Path (ClockStep δ F) u k v := by
-  obtain ⟨k, hk⟩ := exists_path h
-  have hb := (clockPath_bound hk).2
-  have hpot := potential_le u.length 0 u (by simp)
-  exact ⟨k, by omega, hk⟩
 
 private structure Config (A Q : Type) where
   before : List A
@@ -1097,25 +1090,6 @@ private theorem encoded_membership (R : Rules) (u v : Word) :
   · intro h
     exact ⟨u, v, rfl, h⟩
 
-private noncomputable def loadConfig {A Q : Type} (start : Q) (tag : Bool → A)
-    (separator blank : A) (header : List A) (budget : Polynomial ℕ) (x : Word) : Config A Q :=
-  ⟨[], start, header ++ x.map tag ++ separator :: List.replicate (budget.eval x.length) blank⟩
-
-private noncomputable def loadPair {A Q : Type} {N : ℕ} (e : Letter A Q ≃ Fin N)
-    (start : Q) (tag : Bool → A) (separator blank : A) (header : List A)
-    (budget : Polynomial ℕ) (x : Word) : Word :=
-  let u := initialized (loadConfig start tag separator blank header budget x) 0 (budget.eval x.length)
-  encodePair (coded e u, coded e (List.replicate u.length .win))
-
-private theorem loadPair_spec {A Q : Type} [Fintype A] [Fintype Q] {N : ℕ}
-    (e : Letter A Q ≃ Fin N) (δ : Q → A → Bool → Q → A → Prop) (F : Q → Prop)
-    (start : Q) (tag : Bool → A) (separator blank : A) (header : List A)
-    (budget : Polynomial ℕ) (x : Word) :
-    loadPair e start tag separator blank header budget x ∈ ReachabilityLanguage (binaryRules e δ F)
-      ↔ Accepted δ F (loadConfig start tag separator blank header budget x) (budget.eval x.length) := by
-  unfold loadPair
-  rw [encoded_membership, binary_reach_iff e, clocked_simulation]
-
 private def stmtWrites {K Λ σ : Type} {Γ : K → Type} :
     Turing.TM2.Stmt Γ Λ σ → Set (Sigma Γ)
   | .push k f q => Set.range (fun s => Sigma.mk k (f s)) ∪ stmtWrites q
@@ -1174,99 +1148,6 @@ private theorem stepAux_support {K Λ σ : Type} {Γ : K → Type} [DecidableEq 
         ihs (fun _ ha => hw (Or.inl ha)) v S hS
   | goto f | halt => exact hS
 
-private theorem finite_machine_symbols (tm : Turing.FinTM2) :
-    ∃ U : Set (Sigma tm.Γ), U.Finite ∧
-      (∀ x, StackSupport U (Turing.initList tm x).stk) ∧
-      ∀ c d : tm.Cfg, tm.step c = some d → StackSupport U c.stk → StackSupport U d.stk := by
-  letI := tm.ΛFin
-  letI := tm.σFin
-  letI := tm.Γk₀Fin
-  let inputs := Set.range (fun a : tm.Γ tm.k₀ => Sigma.mk tm.k₀ a)
-  let writes := ⋃ l, stmtWrites (tm.m l)
-  refine ⟨inputs ∪ writes, (Set.finite_range _).union
-    (Set.finite_iUnion (fun l => stmtWrites_finite (tm.m l))), ?_, ?_⟩
-  · intro x k a ha
-    by_cases h : k = tm.k₀
-    · subst k
-      exact Or.inl (Set.mem_range_self a)
-    · simp [Turing.initList, h] at ha
-  · rintro ⟨l, v, S⟩ d hd hS
-    cases l with
-    | none => simp [Turing.FinTM2.step] at hd
-    | some l =>
-      change some (Turing.TM2.stepAux (tm.m l) v S) = some d at hd
-      cases Option.some.inj hd
-      exact stepAux_support _ _ (fun _ h => Or.inr (Set.mem_iUnion.mpr ⟨l, h⟩)) _ _ hS
-
-private def pushBound {K Λ σ : Type} {Γ : K → Type} :
-    Turing.TM2.Stmt Γ Λ σ → ℕ
-  | .push _ _ s => pushBound s + 1
-  | .peek _ _ s | .pop _ _ s | .load _ s => pushBound s
-  | .branch _ s t => max (pushBound s) (pushBound t)
-  | .goto _ | .halt => 0
-
-private theorem stepAux_length {K Λ σ : Type} {Γ : K → Type} [DecidableEq K]
-    (s : Turing.TM2.Stmt Γ Λ σ) (v : σ) (S : ∀ k, List (Γ k)) (i : K) :
-    ((Turing.TM2.stepAux s v S).stk i).length ≤ (S i).length + pushBound s := by
-  induction s generalizing v S with
-  | push k f s ih =>
-    simp only [Turing.TM2.stepAux, pushBound]
-    refine (ih _ _).trans ?_
-    by_cases h : i = k
-    · subst i
-      simp only [Function.update_self, List.length_cons]
-      omega
-    · rw [Function.update_of_ne h]
-      omega
-  | peek k f s ih | load f s ih => exact ih _ _
-  | pop k f s ih =>
-    simp only [Turing.TM2.stepAux, pushBound]
-    refine (ih _ _).trans ?_
-    by_cases h : i = k
-    · subst i
-      simp only [Function.update_self, List.length_tail]
-      omega
-    · rw [Function.update_of_ne h]
-  | branch f s t ihs iht =>
-    cases h : f v
-    · simpa only [Turing.TM2.stepAux, h, Bool.cond_false, pushBound] using
-        (iht v S).trans (Nat.add_le_add_left (le_max_right (pushBound s) (pushBound t)) _)
-    · simpa only [Turing.TM2.stepAux, h, Bool.cond_true, pushBound] using
-        (ihs v S).trans (Nat.add_le_add_left (le_max_left (pushBound s) (pushBound t)) _)
-  | goto f | halt => exact Nat.le_refl _
-
-private theorem machine_stack_bound (tm : Turing.FinTM2) :
-    ∃ B : ℕ, ∀ x n d, Path (fun c d : tm.Cfg => tm.step c = some d) (Turing.initList tm x) n d →
-      ∀ i, (d.stk i).length ≤ x.length + n * B := by
-  letI := tm.ΛFin
-  let B := Finset.univ.sup (fun l : tm.Λ => pushBound (tm.m l))
-  have hB : ∀ l, pushBound (tm.m l) ≤ B :=
-    fun l => Finset.le_sup (f := fun l => pushBound (tm.m l)) (Finset.mem_univ l)
-  have one : ∀ c d : tm.Cfg, tm.step c = some d →
-      ∀ i, (d.stk i).length ≤ (c.stk i).length + B := by
-    rintro ⟨l, v, S⟩ d hd i
-    cases l with
-    | none => simp [Turing.FinTM2.step] at hd
-    | some l =>
-      change some (Turing.TM2.stepAux (tm.m l) v S) = some d at hd
-      cases Option.some.inj hd
-      exact (stepAux_length (tm.m l) v S i).trans (Nat.add_le_add_left (hB l) _)
-  refine ⟨B, ?_⟩
-  intro x n d h
-  induction h with
-  | nil =>
-    intro i
-    by_cases hi : i = tm.k₀
-    · subst i
-      simp [Turing.initList]
-    · simp [Turing.initList, hi]
-  | @snoc n c d h hd ih =>
-    intro i
-    calc
-      (d.stk i).length ≤ (c.stk i).length + B := one c d hd i
-      _ ≤ x.length + n * B + B := Nat.add_le_add_right (ih i) _
-      _ = x.length + (n + 1) * B := by rw [Nat.add_mul, Nat.one_mul, Nat.add_assoc]
-
 private theorem path_of_iterate {C : Type} (step : C → Option C) (c d : C) (n : ℕ)
     (h : (fun o : Option C => o.bind step)^[n] (some c) = some d) :
     Path (fun v w => step v = some w) c n d := by
@@ -1281,57 +1162,8 @@ private theorem path_of_iterate {C : Type} (step : C → Option C) (c d : C) (n 
     obtain ⟨v, hv, hd⟩ := Option.bind_eq_some_iff.mp h'
     exact (ih v hv).snoc hd
 
-private theorem bounded_machine_support (tm : Turing.FinTM2) :
-    ∃ (U : Set (Sigma tm.Γ)) (B : ℕ), U.Finite ∧
-      ∀ (x : List (tm.Γ tm.k₀)) (d : tm.Cfg) (n : ℕ),
-        StateTransition.EvalsToInTime tm.step (Turing.initList tm x) (some d) n →
-        StackSupport U d.stk ∧ ∀ i, (d.stk i).length ≤ x.length + n * B := by
-  obtain ⟨U, hU, hinit, hstep⟩ := finite_machine_symbols tm
-  obtain ⟨B, hB⟩ := machine_stack_bound tm
-  refine ⟨U, B, hU, ?_⟩
-  have support (x) {m : ℕ} {d : tm.Cfg}
-      (p : Path (fun v w => tm.step v = some w) (Turing.initList tm x) m d) :
-      StackSupport U d.stk := by
-    induction p with
-    | nil => exact hinit x
-    | snoc _ he ih => exact hstep _ _ he ih
-  intro x d n h
-  have hp := path_of_iterate tm.step (Turing.initList tm x) d h.steps h.evals_in_steps
-  exact ⟨support x hp, fun i => (hB x h.steps d hp i).trans
-    (Nat.add_le_add_left (Nat.mul_le_mul_right B h.steps_le_m) _)⟩
-
 private def pairPrefix (w : Word) : Word :=
   w.flatMap (fun b => [true, b])
-
-private theorem loadPair_stream {A Q : Type} {N : ℕ} (e : Letter A Q ≃ Fin N)
-    (start : Q) (tag : Bool → A) (separator blank : A)
-    (header : List A) (budget : Polynomial ℕ) (x : Word) :
-    let m := budget.eval x.length
-    let b := fun a => block (e a)
-    loadPair e start tag separator blank header budget x =
-      pairPrefix (b (.ready start) ++ coded e (header.map Letter.cell)) ++
-      x.flatMap (fun bit => pairPrefix (b (.cell (tag bit)))) ++
-      pairPrefix (b (.cell separator)) ++
-      (List.replicate m (pairPrefix (b (.cell blank)))).flatten ++
-      (List.replicate m (pairPrefix (b .fuel))).flatten ++
-      [false] ++
-      (List.replicate (header.length + x.length + 2 + 2 * m) (b .win)).flatten := by
-  have hlength :
-      (initialized (loadConfig start tag separator blank header budget x) 0
-        (budget.eval x.length)).length =
-        header.length + x.length + 2 + 2 * budget.eval x.length := by
-    simp [initialized, loadConfig]
-    omega
-  dsimp only
-  unfold loadPair encodePair
-  dsimp only
-  rw [hlength]
-  simp only [initialized, loadConfig, List.map_append, List.map_map, List.map_cons,
-    List.map_nil, List.map_replicate, List.replicate_zero, List.nil_append, List.append_nil,
-    List.cons_append, coded, List.flatMap_append, List.flatMap_cons,
-    List.flatMap_map, List.flatMap_assoc, pairPrefix, List.append_assoc,
-    Function.comp_apply]
-  simp only [List.flatMap_replicate]
 
 private theorem zip_rewrite {R : Rules}
     (hr : ∀ r ∈ R, r.1.length = r.2.length) {u v : Word} (huv : u.length = v.length) :
@@ -2041,32 +1873,6 @@ private theorem TableOp.run_scoped {K A P : Type} [DecidableEq K] [DecidableEq A
         · exact hc.2 i b (by simpa only [Function.update_of_ne h] using hb)
     next => contradiction
 
-private theorem TableCode.list_inj {A : Type} {U : Set A} (C : TableCode U)
-    {a b : List A} (ha : ∀ x ∈ a, x ∈ U) (hb : ∀ x ∈ b, x ∈ U)
-    (he : a.map C.encode = b.map C.encode) : a = b := by
-  induction a generalizing b with
-  | nil => simpa using he
-  | cons a w ih =>
-    cases b with
-    | nil => simp at he
-    | cons b t =>
-      simp only [List.map_cons, List.cons.injEq] at he
-      have h := C.encode_inj (ha a (by simp)) (hb b (by simp)) he.1
-      rw [h, ih (fun x hx => ha x (List.mem_cons_of_mem _ hx))
-        (fun x hx => hb x (List.mem_cons_of_mem _ hx)) he.2]
-
-private theorem encodeTableCfg_inj {K A P : Type} {symbols : Set A} {keys : Set P}
-    (KC : TableCode (Set.univ : Set K)) (AC : TableCode symbols) (PC : TableCode keys)
-    {c d : TableCfg K A P} (hc : TableScoped symbols keys c) (hd : TableScoped symbols keys d)
-    (h : encodeTableCfg KC AC PC c = encodeTableCfg KC AC PC d) : c = d := by
-  apply Prod.ext
-  · exact PC.encode_inj hc.1 hd.1 (congrArg Prod.fst h)
-  · funext k
-    have he := congrFun (congrArg Prod.snd h) (KC.encode k)
-    change encodeStacks KC AC c.2 (KC.encode k) = encodeStacks KC AC d.2 (KC.encode k) at he
-    rw [encodeStacks_at, encodeStacks_at] at he
-    exact AC.list_inj (hc.2 k) (hd.2 k) he
-
 private def serializeTable {K A P : Type} {symbols : Set A} {keys : Set P}
     (KC : TableCode (Set.univ : Set K)) (AC : TableCode symbols) (PC : TableCode keys)
     (rows : P → List (TableOp K A P)) : List (ℕ × TableOp ℕ ℕ ℕ) :=
@@ -2599,21 +2405,6 @@ private theorem BoolTable.initialLog_decode (P : BoolTable) (w : Word) :
 private def BoolTable.inputWidth (P : BoolTable) : ℕ :=
   P.inputStack + max (P.bit false) (P.bit true) + 3
 
-private theorem BoolTable.initialLog_width (P : BoolTable) (w : Word) :
-    (P.initialLog w).2.width ≤ w.length * P.inputWidth := by
-  induction w with
-  | nil => simp [BoolTable.initialLog, StackLog.width]
-  | cons b w ih =>
-    change (P.inputStack + P.bit b + 3) + (P.initialLog w).2.width ≤
-      (w.length + 1) * P.inputWidth
-    have hb : P.bit b ≤ max (P.bit false) (P.bit true) := by
-      cases b
-      · exact le_max_left _ _
-      · exact le_max_right _ _
-    rw [Nat.succ_mul]
-    unfold BoolTable.inputWidth at *
-    omega
-
 private def BoolTable.growth (P : BoolTable) : ℕ :=
   (P.program.map fun row => row.2.logGrowth).sum
 
@@ -2682,191 +2473,6 @@ private inductive WitnessRule : WitnessState → WitnessCell → Bool → Witnes
   | skip (w : Bool) : WitnessRule (.filling w) .slot true (.filling false) .slot
   | stop (w : Bool) : WitnessRule (.filling w) .delimiter true .finished .delimiter
 
-private theorem witness_slot_step (l r : List WitnessCell) (w : Bool)
-    {d : Config WitnessCell WitnessState} :
-    Move WitnessRule ⟨l, .filling w, .slot :: r⟩ d →
-      d = ⟨l ++ [.slot], .filling false, r⟩ ∨
-      w = true ∧ ∃ b, d = ⟨l ++ [.bit b], .filling true, r⟩ := by
-  intro h
-  cases h with
-  | right l r h =>
-    cases h with
-    | skip => exact Or.inl rfl
-    | write b => exact Or.inr ⟨rfl, b, rfl⟩
-  | left l r c h => cases h
-
-private theorem witness_stop_step (l r : List WitnessCell) (w : Bool)
-    {d : Config WitnessCell WitnessState} :
-    Move WitnessRule ⟨l, .filling w, .delimiter :: r⟩ d →
-      d = ⟨l ++ [.delimiter], .finished, r⟩ := by
-  intro h
-  cases h with
-  | right l r h => cases h; rfl
-  | left l r c h => cases h
-
-private theorem witness_finished_path {l r : List WitnessCell} {n : ℕ}
-    {d : Config WitnessCell WitnessState} :
-    ForwardPath (Move WitnessRule) ⟨l, .finished, r⟩ n d →
-      n = 0 ∧ d = ⟨l, .finished, r⟩ := by
-  intro h
-  cases h with
-  | nil => exact ⟨rfl, rfl⟩
-  | cons hs _ =>
-    cases hs with
-    | right l r h => cases h
-    | left l r c h => cases h
-
-private def witnessWritten (l : List WitnessCell) (c : Word) (slots : ℕ) (r : List WitnessCell) :
-    Config WitnessCell WitnessState :=
-  ⟨l ++ c.map WitnessCell.bit ++ List.replicate (slots - c.length) .slot ++ [.delimiter],
-    .finished, r⟩
-
-private theorem witness_path_sound (slots : ℕ) (l r : List WitnessCell) (w : Bool)
-    {n : ℕ} {d : Config WitnessCell WitnessState}
-    (h : ForwardPath (Move WitnessRule) ⟨l, .filling w, List.replicate slots .slot ++ .delimiter :: r⟩ n d)
-    (hd : d.state = .finished) :
-    ∃ c : Word, (w = false → c = []) ∧ c.length ≤ slots ∧ n = slots + 1 ∧
-      d = witnessWritten l c slots r := by
-  induction slots generalizing l w n d with
-  | zero =>
-    cases h with
-    | nil => cases hd
-    | cons hs ht =>
-      obtain rfl := witness_stop_step l r w hs
-      obtain ⟨rfl, rfl⟩ := witness_finished_path ht
-      exact ⟨[], fun _ => rfl, by simp, rfl, by simp [witnessWritten]⟩
-  | succ slots ih =>
-    cases h with
-    | nil => cases hd
-    | cons hs ht =>
-      rcases witness_slot_step l _ w hs with he | ⟨rfl, b, he⟩
-      · cases he
-        obtain ⟨c, hc, _, rfl, rfl⟩ := ih (l ++ [.slot]) false ht hd
-        obtain rfl := hc rfl
-        refine ⟨[], fun _ => rfl, by simp, rfl, ?_⟩
-        simp [witnessWritten, List.replicate_succ, List.append_assoc]
-      · cases he
-        obtain ⟨c, _, hc, rfl, rfl⟩ := ih (l ++ [.bit b]) true ht hd
-        refine ⟨b :: c, by simp, by simpa using Nat.succ_le_succ hc, rfl, ?_⟩
-        simp [witnessWritten, List.append_assoc]
-
-private theorem witness_path_complete (slots : ℕ) (l r : List WitnessCell) (w : Bool)
-    (c : Word) (hc : c.length ≤ slots) (hw : w = false → c = []) :
-    ForwardPath (Move WitnessRule) ⟨l, .filling w, List.replicate slots .slot ++ .delimiter :: r⟩
-      (slots + 1) (witnessWritten l c slots r) := by
-  induction slots generalizing l w c with
-  | zero =>
-    obtain rfl : c = [] := List.length_eq_zero_iff.mp (Nat.eq_zero_of_le_zero hc)
-    have h : ForwardPath (Move WitnessRule) ⟨l, .filling w, .delimiter :: r⟩ 1
-        ⟨l ++ [.delimiter], .finished, r⟩ := .cons (.right l r (.stop w)) .nil
-    simpa [witnessWritten] using h
-  | succ slots ih =>
-    cases c with
-    | nil =>
-      have h := ih (l ++ [.slot]) false [] (by simp) (fun _ => rfl)
-      have h' := ForwardPath.cons (.right l (List.replicate slots .slot ++ .delimiter :: r)
-        (WitnessRule.skip w)) h
-      simpa [witnessWritten, List.replicate_succ, List.append_assoc] using h'
-    | cons b c =>
-      have hwt : w = true := by
-        cases w
-        · cases hw rfl
-        · rfl
-      subst w
-      have h := ih (l ++ [.bit b]) true c (Nat.le_of_succ_le_succ hc) (by simp)
-      have h' := ForwardPath.cons (.right l (List.replicate slots .slot ++ .delimiter :: r)
-        (WitnessRule.write b)) h
-      simpa [witnessWritten, List.replicate_succ, List.append_assoc] using h'
-
-private def unaryField (n : ℕ) : Word := List.replicate n true ++ [false]
-
-private def readUnary : Word → Option (ℕ × Word)
-  | [] => none
-  | false :: w => some (0, w)
-  | true :: w => (readUnary w).map (fun (n, rest) => (n + 1, rest))
-
-private theorem readUnary_field (n : ℕ) (rest : Word) :
-    readUnary (unaryField n ++ rest) = some (n, rest) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    simp only [unaryField, List.replicate_succ, List.cons_append, readUnary]
-    change (readUnary (unaryField n ++ rest)).map (fun (j, tail) => (j + 1, tail)) = _
-    rw [ih]
-    rfl
-
-private def readFields : ℕ → Word → Option (List ℕ × Word)
-  | 0, w => some ([], w)
-  | n + 1, w =>
-    match readUnary w with
-    | none => none
-    | some (field, rest) =>
-      match readFields n rest with
-      | none => none
-      | some (fields, rest) => some (field :: fields, rest)
-
-private theorem readFields_fields (fields : List ℕ) (rest : Word) :
-    readFields fields.length (fields.flatMap unaryField ++ rest) = some (fields, rest) := by
-  induction fields with
-  | nil => rfl
-  | cons n ns ih =>
-    simp only [List.length_cons, List.flatMap_cons, List.append_assoc, readFields,
-      readUnary_field, ih]
-
-private def instructionFields (row : ℕ × TableOp ℕ ℕ ℕ) : List ℕ :=
-  match row.2 with
-  | .jump target => [row.1, 0, 0, 0, target]
-  | .push stack symbol target => [row.1, 1, stack, symbol, target]
-  | .read stack pop expected target =>
-    [row.1, if pop then 3 else 2, stack, (expected.map Nat.succ).getD 0, target]
-
-private def readInstruction (fields : List ℕ) : Option (ℕ × TableOp ℕ ℕ ℕ) :=
-  match fields with
-  | [pc, 0, 0, 0, target] => some (pc, .jump target)
-  | [pc, 1, stack, symbol, target] => some (pc, .push stack symbol target)
-  | [pc, 2, stack, 0, target] => some (pc, .read stack false none target)
-  | [pc, 2, stack, symbol + 1, target] => some (pc, .read stack false (some symbol) target)
-  | [pc, 3, stack, 0, target] => some (pc, .read stack true none target)
-  | [pc, 3, stack, symbol + 1, target] => some (pc, .read stack true (some symbol) target)
-  | _ => none
-
-private theorem readInstruction_fields (row : ℕ × TableOp ℕ ℕ ℕ) :
-    readInstruction (instructionFields row) = some row := by
-  obtain ⟨q, op⟩ := row
-  cases op with
-  | jump target => rfl
-  | push stack symbol target => rfl
-  | read stack pop expected target => cases pop <;> cases expected <;> rfl
-
-private def encodeInstruction (row : ℕ × TableOp ℕ ℕ ℕ) : Word :=
-  (instructionFields row).flatMap unaryField
-
-private theorem readFields_instruction (row : ℕ × TableOp ℕ ℕ ℕ) (rest : Word) :
-    readFields 5 (encodeInstruction row ++ rest) = some (instructionFields row, rest) := by
-  have hl : (instructionFields row).length = 5 := by
-    obtain ⟨q, op⟩ := row
-    cases op <;> rfl
-  rw [← hl]
-  exact readFields_fields (instructionFields row) rest
-
-private def readProgram : ℕ → Word → Option (List (ℕ × TableOp ℕ ℕ ℕ) × Word)
-  | 0, w => some ([], w)
-  | n + 1, w =>
-    match readFields 5 w with
-    | none => none
-    | some (fields, rest) =>
-      match readInstruction fields, readProgram n rest with
-      | some row, some (rows, rest) => some (row :: rows, rest)
-      | _, _ => none
-
-private theorem readProgram_program (rows : List (ℕ × TableOp ℕ ℕ ℕ)) (rest : Word) :
-    readProgram rows.length (rows.flatMap encodeInstruction ++ rest) = some (rows, rest) := by
-  induction rows with
-  | nil => rfl
-  | cons row rows ih =>
-    simp only [List.length_cons, List.flatMap_cons, List.append_assoc, readProgram,
-      readFields_instruction, readInstruction_fields, ih]
-
 -- A gap program reads the cell in the direction it is about to travel.
 -- This makes a leftward sweep the mirror of a rightward sweep.
 private structure GapProgram (A Q : Type) where
@@ -2888,7 +2494,7 @@ private abbrev GapStep {A Q : Type} (P : GapProgram A Q) (c d : Config A Q) :=
   P.next c = some d
 
 private theorem gap_right {A Q : Type} {P : GapProgram A Q} {q p : Q} {a b : A}
-    (l r : List A) (hdir : P.right q = true) (hact : P.act q a = some (p, b)) :
+    (l r : List A) (hdir : P.right q = true) (hact : P.act q a = some (p, b) := by simp [sweepProgram, ha]) :
     GapStep P ⟨l, q, a :: r⟩ ⟨l ++ [b], p, r⟩ := by
   simp [GapStep, GapProgram.next, hdir, hact]
 
@@ -2971,326 +2577,11 @@ private instance : Fintype CompareState :=
     .crossLeft false, .crossLeft true, .restoreLeft false, .restoreLeft true, .done false,
     .done true] (by intro q; cases q <;> simp)
 
-private def compareProgram (A : Type) : GapProgram (CompareCell A) CompareState where
-  right
-    | .start | .onLeft | .crossRight _ | .onRight _ => true
-    | _ => false
-  act
-    | .start, .leftStart => some (.onLeft, .leftStart)
-    | .onLeft, .marked => some (.onLeft, .marked)
-    | .onLeft, .tick => some (.crossRight true, .marked)
-    | .onLeft, .leftEnd => some (.crossRight false, .leftEnd)
-    | .crossRight b, .rightStart => some (.onRight b, .rightStart)
-    | .crossRight b, a => some (.crossRight b, a)
-    | .onRight b, .marked => some (.onRight b, .marked)
-    | .onRight true, .tick => some (.back, .marked)
-    | .onRight false, .tick => some (.rewind false, .tick)
-    | .onRight b, .rightEnd => some (.rewind (!b), .rightEnd)
-    | .back, .leftStart => some (.start, .leftStart)
-    | .back, a => some (.back, a)
-    | .rewind b, a => some (.restoreRight b, a)
-    | .restoreRight b, .marked => some (.restoreRight b, .tick)
-    | .restoreRight b, .rightStart => some (.crossLeft b, .rightStart)
-    | .crossLeft b, .leftEnd => some (.restoreLeft b, .leftEnd)
-    | .crossLeft b, a => some (.crossLeft b, a)
-    | .restoreLeft b, .marked => some (.restoreLeft b, .tick)
-    | .restoreLeft b, .tick => some (.restoreLeft b, .tick)
-    | .restoreLeft b, .leftStart => some (.done b, .leftStart)
-    | _, _ => none
-
 private def marks {A : Type} (n : ℕ) : List (CompareCell A) :=
   List.replicate n .marked
 
-private def ticks {A : Type} (n : ℕ) : List (CompareCell A) :=
-  List.replicate n .tick
-
-private theorem mem_marks {A : Type} {n : ℕ} {a : CompareCell A} (h : a ∈ marks n) :
-    a = .marked :=
-  (List.mem_replicate.mp h).2
-
-private theorem mem_ticks {A : Type} {n : ℕ} {a : CompareCell A} (h : a ∈ ticks n) :
-    a = .tick :=
-  (List.mem_replicate.mp h).2
-
-private theorem compare_cross_right {A : Type} (more : Bool) (l bridge r : List (CompareCell A))
-    (used : ℕ) (h : .rightStart ∉ bridge) :
-    Path (GapStep (compareProgram A))
-      ⟨l, .crossRight more, bridge ++ (.rightStart :: (marks used ++ r))⟩
-      (bridge.length + 1 + used)
-      ⟨l ++ bridge ++ [.rightStart] ++ marks used, .onRight more, r⟩ := by
-  have h₁ := gap_skip_right (P := compareProgram A) (q := .crossRight more) rfl
-    l bridge (.rightStart :: (marks used ++ r)) (by
-      intro a ha
-      have hne : a ≠ .rightStart := fun he => h (he ▸ ha)
-      cases a <;> simp_all [compareProgram])
-  have h₂ := gap_right (P := compareProgram A) (q := .crossRight more) (a := .rightStart)
-    (l ++ bridge) (marks used ++ r) rfl rfl
-  have h₃ := gap_skip_right (P := compareProgram A) (q := .onRight more) rfl
-    (l ++ bridge ++ [.rightStart]) (marks used) r (by
-      intro a ha
-      rw [mem_marks ha]
-      rfl)
-  simpa only [marks, List.length_replicate] using (h₁.snoc h₂).trans h₃
-
-private theorem compare_back {A : Type} (l w r : List (CompareCell A))
-    (h : .leftStart ∉ w) :
-    Path (GapStep (compareProgram A)) ⟨l ++ [.leftStart] ++ w, .back, r⟩
-      (w.length + 1) ⟨l, .start, .leftStart :: w ++ r⟩ := by
-  have h₁ := gap_skip_left (P := compareProgram A) (q := .back) rfl
-    (l ++ [.leftStart]) w r (by
-      intro a ha
-      have hne : a ≠ .leftStart := fun he => h (he ▸ ha)
-      cases a <;> simp_all [compareProgram])
-  exact h₁.snoc (gap_left (P := compareProgram A) (q := .back) l (w ++ r) rfl rfl)
-
-private theorem compare_restore {A : Type} (equal : Bool) (l gap r : List (CompareCell A))
-    (ml xl my : ℕ) (h : .leftEnd ∉ gap) :
-    Path (GapStep (compareProgram A))
-      ⟨l ++ [.leftStart] ++ marks ml ++ ticks xl ++ [.leftEnd] ++ gap ++ [.rightStart] ++
-        marks my, .restoreRight equal, r⟩
-      (my + 1 + gap.length + 1 + (ml + xl) + 1)
-      ⟨l, .done equal, .leftStart :: ticks (ml + xl) ++ .leftEnd :: gap ++
-        .rightStart :: ticks my ++ r⟩ := by
-  let l₀ := l ++ [.leftStart]
-  let l₁ := l₀ ++ marks ml ++ ticks xl
-  let l₂ := l₁ ++ [.leftEnd]
-  let l₃ := l₂ ++ gap
-  let l₄ := l₃ ++ [.rightStart]
-  have h₁ := gap_scan_left (P := compareProgram A) (q := .restoreRight equal) rfl
-    (fun _ => .tick) l₄ (marks my) r (by
-      intro a ha
-      rw [mem_marks ha]
-      rfl)
-  have h₁' : Path (GapStep (compareProgram A))
-      ⟨l₄ ++ marks my, .restoreRight equal, r⟩ my
-      ⟨l₄, .restoreRight equal, ticks my ++ r⟩ := by
-    simpa only [marks, ticks, List.length_replicate, List.map_replicate] using h₁
-  have h₂ := gap_left (P := compareProgram A) (q := .restoreRight equal) (a := .rightStart)
-    l₃ (ticks my ++ r) rfl rfl
-  have h₃ := gap_skip_left (P := compareProgram A) (q := .crossLeft equal) rfl
-    l₂ gap (.rightStart :: (ticks my ++ r)) (by
-      intro a ha
-      have hne : a ≠ .leftEnd := fun he => h (he ▸ ha)
-      cases a <;> simp_all [compareProgram])
-  have h₄ := gap_left (P := compareProgram A) (q := .crossLeft equal) (a := .leftEnd)
-    l₁ (gap ++ (.rightStart :: (ticks my ++ r))) rfl rfl
-  have h₅ := gap_scan_left (P := compareProgram A) (q := .restoreLeft equal) rfl
-    (fun _ => .tick) l₀ (marks ml ++ ticks xl)
-    (.leftEnd :: (gap ++ (.rightStart :: (ticks my ++ r)))) (by
-      intro a ha
-      rcases List.mem_append.mp ha with ha | ha
-      · rw [mem_marks ha]
-        rfl
-      · rw [mem_ticks ha]
-        rfl)
-  have h₅' : Path (GapStep (compareProgram A))
-      ⟨l₁, .restoreLeft equal, .leftEnd :: (gap ++ (.rightStart :: (ticks my ++ r)))⟩
-      (ml + xl)
-      ⟨l₀, .restoreLeft equal, ticks (ml + xl) ++
-        (.leftEnd :: (gap ++ (.rightStart :: (ticks my ++ r))))⟩ := by
-    simpa only [l₁, marks, ticks, List.length_append, List.length_replicate, List.map_append,
-      List.map_replicate, List.replicate_add, List.append_assoc] using h₅
-  have h₆ := gap_left (P := compareProgram A) (q := .restoreLeft equal) (a := .leftStart) l
-    (ticks (ml + xl) ++ (.leftEnd :: (gap ++ (.rightStart :: (ticks my ++ r))))) rfl rfl
-  simpa only [l₄, l₃, l₂, l₁, l₀, List.append_assoc, List.cons_append, List.nil_append] using
-    (((h₁'.snoc h₂).trans h₃).snoc h₄ |>.trans h₅').snoc h₆
-
-private theorem compare_finish {A : Type} (more equal : Bool) (l gap r : List (CompareCell A))
-    {a : CompareCell A} (ml xl my : ℕ) (h : .leftEnd ∉ gap)
-    (hact : (compareProgram A).act (.onRight more) a = some (.rewind equal, a)) :
-    Path (GapStep (compareProgram A))
-      ⟨l ++ [.leftStart] ++ marks ml ++ ticks xl ++ [.leftEnd] ++ gap ++ [.rightStart] ++
-        marks my, .onRight more, a :: r⟩
-      (2 + (my + 1 + gap.length + 1 + (ml + xl) + 1))
-      ⟨l, .done equal, .leftStart :: ticks (ml + xl) ++ .leftEnd :: gap ++
-        .rightStart :: ticks my ++ a :: r⟩ := by
-  let p := l ++ [.leftStart] ++ marks ml ++ ticks xl ++ [.leftEnd] ++ gap ++
-    [.rightStart] ++ marks my
-  have h₁ := gap_right (P := compareProgram A) p r rfl hact
-  have h₂ := gap_left (P := compareProgram A) (q := .rewind equal) (a := a) p r rfl rfl
-  exact ((Path.single h₁).snoc h₂).trans (compare_restore equal l gap (a :: r) ml xl my h)
-
-private def compareStart {A : Type} (l gap r : List (CompareCell A)) (used x y : ℕ) :
-    Config (CompareCell A) CompareState :=
-  ⟨l, .start, .leftStart :: marks used ++ ticks x ++ .leftEnd :: gap ++
-    .rightStart :: marks used ++ ticks y ++ .rightEnd :: r⟩
-
-private def compareAtRight {A : Type} (l gap r : List (CompareCell A)) (more : Bool)
-    (ml xl my y : ℕ) : Config (CompareCell A) CompareState :=
-  ⟨l ++ [.leftStart] ++ marks ml ++ ticks xl ++ [.leftEnd] ++ gap ++
-    [.rightStart] ++ marks my, .onRight more, ticks y ++ .rightEnd :: r⟩
-
-private theorem compare_start {A : Type} (l r : List (CompareCell A)) (used : ℕ) :
-    Path (GapStep (compareProgram A)) ⟨l, .start, .leftStart :: (marks used ++ r)⟩
-      (1 + used) ⟨l ++ [.leftStart] ++ marks used, .onLeft, r⟩ := by
-  have h₁ := gap_right (P := compareProgram A) (q := .start) (a := .leftStart)
-    l (marks used ++ r) rfl rfl
-  have h₂ := gap_skip_right (P := compareProgram A) (q := .onLeft) rfl
-    (l ++ [.leftStart]) (marks used) r (by
-      intro a ha
-      rw [mem_marks ha]
-      rfl)
-  simpa only [marks, List.length_replicate] using (Path.single h₁).trans h₂
-
-private theorem compare_enter_zero {A : Type} (l gap r : List (CompareCell A))
-    (used y : ℕ) (h : .rightStart ∉ gap) :
-    Path (GapStep (compareProgram A)) (compareStart l gap r used 0 y)
-      (2 * used + gap.length + 3) (compareAtRight l gap r false used 0 used y) := by
-  let l' := l ++ [.leftStart] ++ marks used
-  let r' := ticks y ++ .rightEnd :: r
-  have h₁ := compare_start l (.leftEnd :: (gap ++ (.rightStart :: (marks used ++ r')))) used
-  have h₂ := gap_right (P := compareProgram A) (q := .onLeft) (a := .leftEnd)
-    l' (gap ++ (.rightStart :: (marks used ++ r'))) rfl rfl
-  have h₃ := compare_cross_right false (l' ++ [.leftEnd]) gap r' used h
-  have hn : (1 + used + 1) + (gap.length + 1 + used) = 2 * used + gap.length + 3 := by omega
-  simpa [hn, l', r', compareStart, compareAtRight, ticks, List.append_assoc] using
-    (h₁.snoc h₂).trans h₃
-
-private theorem compare_enter_succ {A : Type} (l gap r : List (CompareCell A))
-    (used x y : ℕ) (h : .rightStart ∉ gap) :
-    Path (GapStep (compareProgram A)) (compareStart l gap r used (x + 1) y)
-      (2 * used + x + gap.length + 4) (compareAtRight l gap r true (used + 1) x used y) := by
-  let l' := l ++ [.leftStart] ++ marks used
-  let r' := ticks y ++ .rightEnd :: r
-  let bridge := ticks x ++ .leftEnd :: gap
-  have h₁ := compare_start l (.tick :: (bridge ++ (.rightStart :: (marks used ++ r')))) used
-  have h₂ := gap_right (P := compareProgram A) (q := .onLeft) (a := .tick)
-    l' (bridge ++ (.rightStart :: (marks used ++ r'))) rfl rfl
-  have h₃ := compare_cross_right true (l' ++ [.marked]) bridge r' used (by
-    intro hb
-    rcases List.mem_append.mp hb with hb | hb
-    · cases mem_ticks hb
-    · exact h (by simpa using hb))
-  have hn : (1 + used + 1) + (bridge.length + 1 + used) =
-      2 * used + x + gap.length + 4 := by
-    simp [bridge, ticks]
-    omega
-  have hp := (h₁.snoc h₂).trans h₃
-  rw [hn] at hp
-  have ht : ticks (x + 1) = (.tick : CompareCell A) :: ticks x := rfl
-  have hm : marks (used + 1) = (marks used : List (CompareCell A)) ++ [.marked] := by
-    rw [marks, List.replicate_add]
-    rfl
-  simpa only [compareStart, compareAtRight, l', r', bridge, ht, hm, List.append_assoc,
-    List.cons_append, List.nil_append] using hp
-
-private theorem compare_mark_right {A : Type} (l gap r : List (CompareCell A))
-    (used x y : ℕ) (h : .leftStart ∉ gap) :
-    Path (GapStep (compareProgram A)) (compareAtRight l gap r true (used + 1) x used (y + 1))
-      (2 * used + x + gap.length + 6) (compareStart l gap r (used + 1) x y) := by
-  let w := marks (used + 1) ++ ticks x ++ [.leftEnd] ++ gap ++ [.rightStart] ++
-    marks (used + 1)
-  let rest := ticks y ++ .rightEnd :: r
-  let pre := l ++ [.leftStart] ++ marks (used + 1) ++ ticks x ++ [.leftEnd] ++ gap ++
-    [.rightStart] ++ marks used
-  have he : pre ++ [.marked] = l ++ [.leftStart] ++ w := by
-    simp only [pre, w, marks, List.replicate_add, List.replicate_one, List.append_assoc]
-  have h₁ := gap_right (P := compareProgram A) (q := .onRight true) (a := .tick)
-    pre rest rfl rfl
-  rw [he] at h₁
-  have h₂ := compare_back l w rest (by
-    simp [w, marks, ticks, List.mem_replicate, h])
-  have hn : 1 + (w.length + 1) = 2 * used + x + gap.length + 6 := by
-    simp [w, marks, ticks]
-    omega
-  have hp := (Path.single h₁).trans h₂
-  rw [hn] at hp
-  simpa only [w, rest, pre, compareAtRight, compareStart, ticks, List.replicate_succ,
-    List.append_assoc, List.cons_append, List.nil_append] using hp
-
-private def compareResult {A : Type} (l gap r : List (CompareCell A)) (x y : ℕ) (equal : Bool) :
-    Config (CompareCell A) CompareState :=
-  ⟨l, .done equal, .leftStart :: ticks x ++ .leftEnd :: gap ++ .rightStart ::
-    ticks y ++ .rightEnd :: r⟩
-
-private theorem compare_finish_view {A : Type} (more equal : Bool)
-    (l gap r : List (CompareCell A)) {a : CompareCell A} {rest : List (CompareCell A)}
-    (ml xl my y : ℕ) (h : .leftEnd ∉ gap)
-    (hy : ticks y ++ .rightEnd :: r = a :: rest)
-    (hact : (compareProgram A).act (.onRight more) a = some (.rewind equal, a)) :
-    Path (GapStep (compareProgram A)) (compareAtRight l gap r more ml xl my y)
-      (2 + (my + 1 + gap.length + 1 + (ml + xl) + 1))
-      (compareResult l gap r (ml + xl) (my + y) equal) := by
-  have hp := compare_finish more equal l gap rest ml xl my h hact
-  rw [← hy] at hp
-  simpa only [compareAtRight, compareResult, ticks, List.replicate_add, List.cons_append, List.append_assoc] using hp
-
-private def compareWidth {A : Type} (gap : List (CompareCell A)) (used x y : ℕ) :=
-  2 * used + x + y + gap.length + 4
-
 -- After each completed round the two fields have exactly the same number of marks.
 -- The numbers of unmarked ticks determine the remaining comparison.
-private theorem compare_path {A : Type} (l gap r : List (CompareCell A))
-    (h₁ : .leftStart ∉ gap) (h₂ : .leftEnd ∉ gap) (h₃ : .rightStart ∉ gap)
-    (used x y : ℕ) :
-    ∃ n ≤ (x + 1) * (2 * compareWidth gap used x y),
-      Path (GapStep (compareProgram A)) (compareStart l gap r used x y) n
-        (compareResult l gap r (used + x) (used + y) (decide (x = y))) := by
-  induction x generalizing used y with
-  | zero =>
-    have hp := compare_enter_zero l gap r used y h₃
-    cases y with
-    | zero =>
-      have hq := compare_finish_view false true l gap r used 0 used 0 h₂
-        (a := .rightEnd) (rest := r) rfl rfl
-      refine ⟨_, ?_, hp.trans hq⟩
-      simp only [Nat.zero_add, Nat.one_mul, compareWidth]
-      omega
-    | succ y =>
-      have hq := compare_finish_view false false l gap r used 0 used (y + 1) h₂
-        (a := .tick) (rest := ticks y ++ .rightEnd :: r) rfl rfl
-      refine ⟨_, ?_, hp.trans hq⟩
-      simp only [Nat.zero_add, Nat.one_mul, compareWidth]
-      omega
-  | succ x ih =>
-    have hp := compare_enter_succ l gap r used x y h₃
-    cases y with
-    | zero =>
-      have hq := compare_finish_view true false l gap r (used + 1) x used 0 h₂
-        (a := .rightEnd) (rest := r) rfl rfl
-      refine ⟨2 * used + x + gap.length + 4 +
-          (2 + (used + 1 + gap.length + 1 + (used + 1 + x) + 1)), ?_, ?_⟩
-      · have hle : 2 * compareWidth gap used (x + 1) 0 ≤
-            (x + 1 + 1) * (2 * compareWidth gap used (x + 1) 0) := by
-          simpa using Nat.mul_le_mul_right (2 * compareWidth gap used (x + 1) 0)
-            (show 1 ≤ x + 1 + 1 by omega)
-        refine Nat.le_trans ?_ hle
-        unfold compareWidth
-        omega
-      · simpa only [Nat.add_right_comm used 1 x, Nat.add_assoc, Nat.succ_ne_zero, decide_false] using hp.trans hq
-    | succ y =>
-      have hq := compare_mark_right l gap r used x y h₁
-      obtain ⟨n, hn, ht⟩ := ih (used + 1) y
-      refine ⟨2 * used + x + gap.length + 4 + (2 * used + x + gap.length + 6) + n, ?_, ?_⟩
-      · have he : compareWidth gap (used + 1) x y =
-            compareWidth gap used (x + 1) (y + 1) := by
-          unfold compareWidth
-          omega
-        rw [he] at hn
-        rw [Nat.add_mul, Nat.one_mul]
-        have hc : 2 * used + x + gap.length + 4 + (2 * used + x + gap.length + 6) ≤
-            2 * compareWidth gap used (x + 1) (y + 1) := by
-          unfold compareWidth
-          omega
-        exact (Nat.add_le_add hc hn).trans_eq (Nat.add_comm _ _)
-      · simpa only [Nat.add_right_comm used 1 x, Nat.add_right_comm used 1 y,
-          Nat.succ_inj, Nat.add_assoc] using (hp.trans hq).trans ht
-
-private theorem compare_halts {A : Type} (l gap r : List (CompareCell A)) (x y : ℕ)
-    (b : Bool) : (compareProgram A).next (compareResult l gap r x y b) = none := by
-  cases h : l.getLast? <;> simp [GapProgram.next, compareResult, compareProgram, h]
-
-private theorem compare_result_unique {A : Type} (l gap r : List (CompareCell A))
-    (h₁ : .leftStart ∉ gap) (h₂ : .leftEnd ∉ gap) (h₃ : .rightStart ∉ gap)
-    (used x y n : ℕ) {d : Config (CompareCell A) CompareState} {b : Bool}
-    (hp : Path (GapStep (compareProgram A)) (compareStart l gap r used x y) n d)
-    (hd : d.state = .done b) :
-    d = compareResult l gap r (used + x) (used + y) (decide (x = y)) := by
-  have hhalt : (compareProgram A).next d = none := by
-    cases h : d.before.getLast? <;> simp [GapProgram.next, compareProgram, hd, h]
-  obtain ⟨_, _, hq⟩ := compare_path l gap r h₁ h₂ h₃ used x y
-  exact hp.terminal_unique hhalt hq (compare_halts l gap r _ _ _)
-
 -- Gap moves may be nondeterministic. An ordinary Move implements a left gap
 -- move by reading left, editing on the way right, and returning to the gap.
 private inductive GapMove {A Q : Type} (R : Q → A → Bool → Q → A → Prop) :
@@ -3481,42 +2772,6 @@ private theorem gap_move_extend {A Q : Type} {R : Q → A → Bool → Q → A �
   | right l r hop => exact .right l (r ++ [a]) hop
   | left l r hop => exact .left l (r ++ [a]) hop
 
-private theorem compile_gap_program_path {A Q : Type} {P : GapProgram A Q} {c d : Config A Q}
-    {n : ℕ} (h : Path (GapStep P) c n d) (pad : A) :
-    ∃ k ≤ 3 * n, Path (Move (GapAct P.rules)) (compileGap (extendRight pad c)) k
-      (compileGap (extendRight pad d)) := by
-  have hp : Path (GapSafeMove P.rules) (extendRight pad c) n (extendRight pad d) :=
-    h.map (extendRight pad) fun u v hv => gap_move_extend ((gap_step_iff_move P u v).mp hv) pad
-  exact compile_gap_path hp
-
-private theorem compare_move_path {A : Type} (l gap r : List (CompareCell A))
-    (h₁ : .leftStart ∉ gap) (h₂ : .leftEnd ∉ gap) (h₃ : .rightStart ∉ gap)
-    (x y : ℕ) (pad : CompareCell A) :
-    ∃ k ≤ 3 * ((x + 1) * (2 * compareWidth gap 0 x y)),
-      Path (Move (GapAct (compareProgram A).rules))
-        (compileGap (compareStart l gap (r ++ [pad]) 0 x y)) k
-        (compileGap (compareResult l gap (r ++ [pad]) x y (decide (x = y)))) := by
-  obtain ⟨n, hn, hp⟩ := compare_path l gap r h₁ h₂ h₃ 0 x y
-  obtain ⟨k, hk, hq⟩ := compile_gap_program_path hp pad
-  refine ⟨k, hk.trans (Nat.mul_le_mul_left 3 hn), ?_⟩
-  simpa only [extendRight, compareStart, compareResult, Nat.zero_add, List.append_assoc,
-    List.cons_append, compileGap] using hq
-
-private theorem compare_move_sound {A : Type} (l gap r : List (CompareCell A))
-    (h₁ : .leftStart ∉ gap) (h₂ : .leftEnd ∉ gap) (h₃ : .rightStart ∉ gap)
-    (x y : ℕ) {k : ℕ} {d : Config (CompareCell A) (GapPhase CompareState)} {b : Bool}
-    (hp : Path (Move (GapAct (compareProgram A).rules))
-      (compileGap (compareStart l gap r 0 x y)) k d)
-    (hd : d.state = .run (.done b)) :
-    d = compileGap (compareResult l gap r x y (decide (x = y))) := by
-  let F : CompareState → Prop := fun q => q = .done b
-  have ha : acceptGap F d.state := by rw [hd]; rfl
-  obtain ⟨n, _, e, he, hfinish, rfl⟩ := compile_gap_sound hp ha
-  have hq : Path (GapStep (compareProgram A)) (compareStart l gap r 0 x y) n e :=
-    he.map id fun u v h => (gap_step_iff_move (compareProgram A) u v).mpr h.1
-  have hs := compare_result_unique l gap r h₁ h₂ h₃ 0 x y n hq hfinish
-  rw [hs, Nat.zero_add, Nat.zero_add]
-
 -- A sweep reads a bank of data cells after an anchor. It can update either
 -- the first selected cell or its predecessor and returns to the anchor.
 private inductive SweepEdit (A Q : Type) where
@@ -3592,7 +2847,7 @@ private theorem sweep_current {A Q : Type} (select : A → Option (SweepEdit A Q
       (2 * (l.length + 2)) ⟨[], .done q, none :: (l.map some ++ some b :: r)⟩ := by
   have hs := sweep_seek select edit l (some a :: r) h
   have ht := gap_right (P := sweepProgram select edit) (q := .seek) (a := some a)
-    (p := .returnTo q) (b := some b) (none :: l.map some) r rfl (by simp [sweepProgram, ha])
+    (p := .returnTo q) (b := some b) (none :: l.map some) r rfl
   have hu := sweep_return select edit q (l ++ [b]) r
   simp only [List.map_append, List.map_cons, List.map_nil, List.length_append, List.length_singleton]
     at hu
@@ -3608,7 +2863,7 @@ private theorem sweep_previous {A Q : Type} (select : A → Option (SweepEdit A 
       (2 * (l.length + 3)) ⟨[], .done q, none :: (l.map some ++ some (edit q b) :: some a :: r)⟩ := by
   have hs := sweep_seek select edit (l ++ [b]) (some a :: r) h
   have ht := gap_right (P := sweepProgram select edit) (q := .seek) (a := some a)
-    (p := .rewind q) (b := some a) (none :: (l ++ [b]).map some) r rfl (by simp [sweepProgram, ha])
+    (p := .rewind q) (b := some a) (none :: (l ++ [b]).map some) r rfl
   have hu := gap_left (P := sweepProgram select edit) (q := .rewind q) (a := some a)
     (none :: (l ++ [b]).map some) r rfl rfl
   have hv := gap_left (P := sweepProgram select edit) (q := .edit q) (a := some b)
@@ -4598,24 +3853,6 @@ private theorem BitRoutine.runs_transfer {K : Type} [DecidableEq K] {src i j : K
     rw [he, show 1 + 1 + (2 * l.length + 1) = 2 * (b :: l).length + 1 by simp; omega] at hr
     exact hr
 
-private theorem BitRoutine.runs_drain_inv {K : Type} [DecidableEq K] {src : K}
-    {p q : BitRoutine K} (inv : Word → (K → Word) → Prop) (cost : ℕ)
-    (hsrc : ∀ l s, inv l s → s src = l)
-    (hstep : ∀ b l s, inv (b :: l) s →
-      ∃ n ≤ cost, ∃ v t, (if b then q else p).Runs n (some b) (Function.update s src l) v t ∧
-        inv l t)
-    {v : Option Bool} {l : Word} {s : K → Word} (hs : inv l s) :
-    ∃ n ≤ (cost + 1) * l.length + 1, ∃ t,
-      (BitRoutine.drain src p q).Runs n v s none t ∧ inv [] t := by
-  induction l generalizing v s with
-  | nil => exact ⟨1, by simp, s, BitRoutine.runs_drain_nil (hsrc _ _ hs), hs⟩
-  | cons b l ih =>
-    obtain ⟨m, hm, w, t, hp, ht⟩ := hstep b l s hs
-    obtain ⟨n, hn, u, hq, hu⟩ := ih ht (v := w)
-    refine ⟨1 + m + n, ?_, u, BitRoutine.runs_drain_cons (hsrc _ _ hs) hp hq, hu⟩
-    rw [List.length_cons, Nat.mul_succ]
-    omega
-
 private inductive LoadStack where
   | input | output | buffer | length | count | scratch | work | total
   deriving DecidableEq
@@ -4805,19 +4042,6 @@ private theorem computeCount (p : Polynomial ℕ) :
 
 private def blocks (n : ℕ) (u : Word) : Word := (List.replicate n u).flatten
 
-private theorem blocks_add (n m : ℕ) (u : Word) :
-    blocks (n + m) u = blocks n u ++ blocks m u := by
-  unfold blocks
-  rw [List.replicate_add, List.flatten_append]
-
-private theorem blocks_twice (m : ℕ) (u : Word) : blocks m (u ++ u) = blocks (m + m) u := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [show m + 1 + (m + 1) = m + m + (1 + 1) by omega, blocks_add, blocks_add]
-    simpa [blocks, List.replicate_succ', List.append_assoc] using
-      congrArg (· ++ u ++ u) ih
-
 private theorem length_blocks (n : ℕ) (u : Word) : (blocks n u).length = n * u.length := by
   induction n with
   | zero => simp [blocks]
@@ -4832,129 +4056,6 @@ private theorem flatMap_length_le {A B : Type} (f : A → List B) (l : List A) (
   | cons a l ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, Nat.succ_mul]
     exact (Nat.add_le_add (h a) ih).trans_eq (Nat.add_comm _ _)
-
-private def loadPrefix (p s : Word) (tag : Bool → Word) : BitRoutine LoadStack :=
-  ((BitRoutine.push .buffer p.reverse).seq
-    (BitRoutine.transfer .input .length .buffer loadMark (fun b => (tag b).reverse))).seq
-    (BitRoutine.push .buffer s.reverse)
-
-private theorem loadPrefix_runs (p s x : Word) (tag : Bool → Word) :
-    (loadPrefix p s tag).Runs (2 * x.length + 3) none { input := x : LoadData }.stacks none
-      { length := x.length, buffer := (p ++ x.flatMap tag ++ s).reverse : LoadData }.stacks := by
-  let d : LoadData := { input := x }
-  let t := { d with buffer := p.reverse }
-  let u : LoadData := { length := x.length, buffer := (p ++ x.flatMap tag).reverse }
-  have ht : Function.update d.stacks LoadStack.buffer (p.reverse ++ d.stacks .buffer) = t.stacks := by
-    funext k
-    cases k <;> simp [d, t, LoadData.stacks]
-  have hu : transferResult .input .length .buffer loadMark (fun b => (tag b).reverse) t.stacks =
-      u.stacks := by
-    have hx : x.reverse.flatMap loadMark = List.replicate x.length true := by
-      have all (l : Word) : l.flatMap loadMark = List.replicate l.length true := by
-        induction l with
-        | nil => rfl
-        | cons b l ih => simp [loadMark, ih, List.replicate_succ]
-      simpa using all x.reverse
-    funext k
-    cases k <;> simp [t, u, d, LoadData.stacks, transferResult, hx, List.reverse_flatMap,
-      Function.comp_def]
-  have he : Function.update u.stacks LoadStack.buffer (s.reverse ++ u.stacks .buffer) =
-      { length := x.length, buffer := (p ++ x.flatMap tag ++ s).reverse : LoadData }.stacks := by
-    funext k
-    cases k <;> simp [u, LoadData.stacks]
-  have hp := BitRoutine.runs_push LoadStack.buffer p.reverse none d.stacks
-  rw [ht] at hp
-  have hq := BitRoutine.runs_transfer (src := LoadStack.input) (i := .length) (j := .buffer)
-    (by decide) (by decide) (by decide) loadMark (fun b => (tag b).reverse) none t.stacks
-  rw [hu] at hq
-  have hr := BitRoutine.runs_push LoadStack.buffer s.reverse none u.stacks
-  rw [he] at hr
-  have hcost : 1 + (2 * (t.stacks .input).length + 1) + 1 = 2 * x.length + 3 := by
-    simp [t, d, LoadData.stacks]
-    omega
-  simpa only [loadPrefix, hcost] using BitRoutine.runs_seq (BitRoutine.runs_seq hp hq) hr
-
-private def loadTail (blank fuel win : Word) (c : ℕ) : BitRoutine LoadStack :=
-  (((((BitRoutine.transfer .total .scratch .buffer loadMark (fun _ => blank.reverse)).seq
-      (BitRoutine.transfer .scratch .total .buffer loadMark (fun _ => fuel.reverse))).seq
-      (BitRoutine.push .buffer [false])).seq
-      (BitRoutine.transfer .total .buffer .scratch (fun _ => (win ++ win).reverse) loadSkip)).seq
-      (BitRoutine.transfer .length .buffer .scratch (fun _ => win.reverse) loadSkip)).seq
-      (BitRoutine.push .buffer (blocks c win).reverse)
-
-private theorem loadTail_runs (blank fuel win buf : Word) (c m n : ℕ) (v : Option Bool) :
-    (loadTail blank fuel win c).Runs (6 * m + 2 * n + 6)
-      v { buffer := buf.reverse, length := n, total := m : LoadData }.stacks none
-      { buffer := (buf ++ blocks m blank ++ blocks m fuel ++ [false] ++
-          blocks (c + n + 2 * m) win).reverse : LoadData }.stacks := by
-  let b₁ := buf ++ blocks m blank
-  let b₂ := b₁ ++ blocks m fuel
-  let b₃ := b₂ ++ [false]
-  let b₄ := b₃ ++ blocks m (win ++ win)
-  let b₅ := b₄ ++ blocks n win
-  let d : LoadData := { buffer := buf.reverse, length := n, total := m }
-  let d₁ : LoadData := { buffer := b₁.reverse, length := n, scratch := m }
-  let d₂ : LoadData := { buffer := b₂.reverse, length := n, total := m }
-  let d₃ : LoadData := { buffer := b₃.reverse, length := n, total := m }
-  let d₄ : LoadData := { buffer := b₄.reverse, length := n }
-  let d₅ : LoadData := { buffer := b₅.reverse }
-  let d₆ : LoadData := { buffer := (b₃ ++ blocks (c + n + 2 * m) win).reverse }
-  have h₁ : transferResult .total .scratch .buffer loadMark (fun _ => blank.reverse) d.stacks =
-      d₁.stacks := by
-    funext k
-    cases k <;> simp [transferResult, d, d₁, b₁, LoadData.stacks, loadMark,
-      List.flatMap_replicate, List.reverse_flatten, blocks]
-  have h₂ : transferResult .scratch .total .buffer loadMark (fun _ => fuel.reverse) d₁.stacks =
-      d₂.stacks := by
-    funext k
-    cases k <;> simp [transferResult, d₁, d₂, b₂, LoadData.stacks, loadMark,
-      List.flatMap_replicate, List.reverse_flatten, blocks]
-  have h₃ : Function.update d₂.stacks LoadStack.buffer ([false] ++ d₂.stacks .buffer) =
-      d₃.stacks := by
-    funext k
-    cases k <;> simp [d₂, d₃, b₃, LoadData.stacks]
-  have h₄ : transferResult .total .buffer .scratch (fun _ => (win ++ win).reverse) loadSkip d₃.stacks =
-      d₄.stacks := by
-    funext k
-    cases k <;> simp [transferResult, d₃, d₄, b₄, LoadData.stacks, loadSkip,
-      List.flatMap_replicate, List.reverse_flatten, blocks]
-  have h₅ : transferResult .length .buffer .scratch (fun _ => win.reverse) loadSkip d₄.stacks =
-      d₅.stacks := by
-    funext k
-    cases k <;> simp [transferResult, d₄, d₅, b₅, LoadData.stacks, loadSkip,
-      List.flatMap_replicate, List.reverse_flatten, blocks]
-  have h₆ : Function.update d₅.stacks LoadStack.buffer ((blocks c win).reverse ++ d₅.stacks .buffer) =
-      d₆.stacks := by
-    have hl : b₅ ++ blocks c win = b₃ ++ blocks (c + n + 2 * m) win := by
-      rw [show c + n + 2 * m = m + m + n + c by omega, blocks_add, blocks_add, ← blocks_twice]
-      simp [b₅, b₄, List.append_assoc]
-    funext k
-    cases k <;> simp [d₅, d₆, LoadData.stacks, ← hl]
-  have hp₁ := BitRoutine.runs_transfer (src := LoadStack.total) (i := .scratch) (j := .buffer)
-    (by decide) (by decide) (by decide) loadMark (fun _ => blank.reverse) v d.stacks
-  have hp₂ := BitRoutine.runs_transfer (src := LoadStack.scratch) (i := .total) (j := .buffer)
-    (by decide) (by decide) (by decide) loadMark (fun _ => fuel.reverse) none d₁.stacks
-  have hp₃ := BitRoutine.runs_push LoadStack.buffer [false] none d₂.stacks
-  have hp₄ := BitRoutine.runs_transfer (src := LoadStack.total) (i := .buffer) (j := .scratch)
-    (by decide) (by decide) (by decide) (fun _ => (win ++ win).reverse) loadSkip none d₃.stacks
-  have hp₅ := BitRoutine.runs_transfer (src := LoadStack.length) (i := .buffer) (j := .scratch)
-    (by decide) (by decide) (by decide) (fun _ => win.reverse) loadSkip none d₄.stacks
-  have hp₆ := BitRoutine.runs_push LoadStack.buffer (blocks c win).reverse none d₅.stacks
-  rw [h₁] at hp₁
-  rw [h₂] at hp₂
-  rw [h₃] at hp₃
-  rw [h₄] at hp₄
-  rw [h₅] at hp₅
-  rw [h₆] at hp₆
-  have h := BitRoutine.runs_seq
-    (BitRoutine.runs_seq (BitRoutine.runs_seq (BitRoutine.runs_seq (BitRoutine.runs_seq hp₁ hp₂) hp₃) hp₄) hp₅)
-    hp₆
-  have hcost : 2 * (d.stacks .total).length + 1 + (2 * (d₁.stacks .scratch).length + 1) + 1 +
-      (2 * (d₃.stacks .total).length + 1) + (2 * (d₄.stacks .length).length + 1) + 1 =
-      6 * m + 2 * n + 6 := by
-    simp [d, d₁, d₃, d₄, LoadData.stacks]
-    omega
-  simpa only [loadTail, hcost, d, d₆, b₁, b₂, b₃] using h
 
 private def loadReverse : BitRoutine LoadStack :=
   BitRoutine.transfer .buffer .output .scratch (fun b => [b]) loadSkip
@@ -4971,12 +4072,6 @@ private theorem loadReverse_runs (w : Word) :
     (by decide) (by decide) (by decide) (fun b => [b]) loadSkip none d.stacks
   rw [h] at hp
   simpa [d, LoadData.stacks, loadReverse] using hp
-
-private noncomputable def loadStream (lead suffix : Word) (tag : Bool → Word)
-    (blank fuel win : Word) (base : ℕ) (budget : Polynomial ℕ) (x : Word) : Word :=
-  let m := budget.eval x.length
-  lead ++ x.flatMap tag ++ suffix ++ blocks m blank ++ blocks m fuel ++ [false] ++
-    blocks (base + x.length + 2 * m) win
 
 private def BitRoutine.machine (code : BitRoutine LoadStack) : Turing.FinTM2 :=
   { K := LoadStack
@@ -5004,98 +4099,6 @@ private theorem BitRoutine.machine_halt (code : BitRoutine LoadStack) (w : Word)
   funext k
   cases k <;> rfl
 
-private theorem stream_polytime (lead suffix : Word) (tag : Bool → Word)
-    (blank fuel win : Word) (base : ℕ) (budget : Polynomial ℕ) :
-    Nonempty (Turing.TM2ComputableInPolyTime id id
-      (loadStream lead suffix tag blank fuel win base budget)) := by
-  obtain ⟨poly, time, hpoly⟩ := computeCount budget
-  let code := (((loadPrefix lead suffix tag).seq poly).seq (loadTail blank fuel win base)).seq
-    loadReverse
-  let S := max (tag false).length (tag true).length
-  let width : Polynomial ℕ := Polynomial.C (lead.length + suffix.length + 1) +
-    Polynomial.C S * Polynomial.X + Polynomial.C (blank.length + fuel.length) * budget +
-    Polynomial.C win.length * (Polynomial.C base + Polynomial.X + 2 * budget)
-  let bound : Polynomial ℕ := time + 4 * Polynomial.X + 6 * budget + 2 * width + 10
-  have runs (x : Word) : ∃ n ≤ bound.eval x.length,
-      code.Runs n none { input := x : LoadData }.stacks none
-        { output := loadStream lead suffix tag blank fuel win base budget x : LoadData }.stacks := by
-    let pre := lead ++ x.flatMap tag ++ suffix
-    let d : LoadData := { length := x.length, buffer := pre.reverse }
-    let m := budget.eval x.length
-    let w := loadStream lead suffix tag blank fuel win base budget x
-    obtain ⟨n, hn, v, hp⟩ := hpoly d none rfl rfl rfl
-    have hd : {d with total := budget.eval d.length + d.total}.stacks =
-        { buffer := pre.reverse, length := x.length, total := m : LoadData }.stacks := by
-      simp [m, d]
-    rw [hd] at hp
-    have h₁ := loadPrefix_runs lead suffix x tag
-    have h₂ := loadTail_runs blank fuel win pre base m x.length v
-    change (loadTail blank fuel win base).Runs _ v
-      { buffer := pre.reverse, length := x.length, total := m : LoadData }.stacks none
-      { buffer := w.reverse : LoadData }.stacks at h₂
-    have h₃ := loadReverse_runs w
-    have hr : code.Runs (2 * x.length + 3 + n + (6 * m + 2 * x.length + 6) + (2 * w.length + 1))
-        none { input := x : LoadData }.stacks none { output := w : LoadData }.stacks :=
-      BitRoutine.runs_seq (BitRoutine.runs_seq (BitRoutine.runs_seq h₁ hp) h₂) h₃
-    have htag : (x.flatMap tag).length ≤ x.length * S := by
-      apply flatMap_length_le
-      intro b
-      cases b
-      · exact le_max_left _ _
-      · exact le_max_right _ _
-    have hwidth : w.length ≤ width.eval x.length := by
-      have hsum :
-          lead.length + x.length * S + suffix.length + m * blank.length + m * fuel.length +
-            1 + (base + x.length + 2 * m) * win.length = width.eval x.length := by
-        simp [width, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, m]
-        ring
-      rw [← hsum]
-      simp only [w, loadStream, List.length_append, length_blocks, List.length_singleton]
-      change lead.length + (x.flatMap tag).length + suffix.length + m * blank.length +
-        m * fuel.length + 1 + (base + x.length + 2 * m) * win.length ≤ _
-      omega
-    refine ⟨_, ?_, hr⟩
-    simp only [bound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
-      Polynomial.eval_ofNat]
-    change n ≤ time.eval x.length at hn
-    change 2 * x.length + 3 + n + (6 * m + 2 * x.length + 6) + (2 * w.length + 1) ≤ _
-    omega
-  refine ⟨⟨⟨code.machine, Equiv.refl Bool, Equiv.refl Bool⟩, bound, ?_⟩⟩
-  intro x
-  let w := loadStream lead suffix tag blank fuel win base budget x
-  have hx : List.map (id : Bool → Bool) x = x := List.map_id x
-  have hw : List.map (id : Bool → Bool) w = w := List.map_id w
-  have result : Turing.TM2OutputsInTime code.machine x (some w) (bound.eval x.length) := by
-    refine ⟨⟨(runs x).choose, ?_⟩, (runs x).choose_spec.1⟩
-    change (fun a : Option code.machine.Cfg => a.bind code.machine.step)^[ _ ]
-      (some (Turing.initList code.machine x)) = some (Turing.haltList code.machine _)
-    rw [BitRoutine.machine_init, BitRoutine.machine_halt]
-    exact Path.iterate_eq (runs x).choose_spec.2
-  change Turing.TM2OutputsInTime code.machine (List.map (id : Bool → Bool) x)
-    (some (List.map (id : Bool → Bool) w)) (bound.eval x.length)
-  exact hx.symm ▸ hw.symm ▸ result
-
-private theorem loadPair_polytime (A Q : Type) (N : ℕ) (e : Letter A Q ≃ Fin N)
-    (start : Q) (tag : Bool → A) (separator blank : A) (header : List A)
-    (budget : Polynomial ℕ) :
-    Nonempty (Turing.TM2ComputableInPolyTime id id
-      (loadPair e start tag separator blank header budget)) := by
-  let b := fun a => block (e a)
-  let lead := pairPrefix (b (.ready start) ++ coded e (header.map Letter.cell))
-  let tags := fun bit => pairPrefix (b (.cell (tag bit)))
-  let suffix := pairPrefix (b (.cell separator))
-  let a := pairPrefix (b (.cell blank))
-  let f := pairPrefix (b .fuel)
-  let win := b .win
-  have he : loadPair e start tag separator blank header budget =
-      loadStream lead suffix tags a f win (header.length + 2) budget := by
-    funext x
-    rw [loadPair_stream]
-    have hn : header.length + x.length + 2 + 2 * budget.eval x.length =
-        header.length + 2 + x.length + 2 * budget.eval x.length := by omega
-    simp only [loadStream, blocks, lead, suffix, tags, a, f, win, b, List.append_assoc, hn]
-  rw [he]
-  exact stream_polytime _ _ _ _ _ _ _ _
 -- Clearing and copying counters preserve every register except the destination.
 private inductive CopyLabel where
   | clear | decrement | copy | increment | done
@@ -5200,18 +4203,6 @@ private theorem bank_unit_terminal {A I Q : Type} [DecidableEq I]
   exact (hv.map id hstep).terminal_unique (by simp [next, hv'])
     (vw.map id hstep) (by simp [next, hw'])
 
-private theorem bank_copy_sound {A I : Type} [DecidableEq I]
-    (zero src dst : I) (rz : zero ≠ dst) (rs : src ≠ dst)
-    (r : I → ℕ) (l : List A) (hz : r zero = 0)
-    (hs : r src < l.length) (hd : r dst < l.length)
-    {u : BankConfig A I CopyLabel} {n : ℕ}
-    (h : Path (BankStep (copyOps zero src dst) copyEnabled) ⟨.clear, r, l⟩ n u)
-    (hu : u.label = .done) :
-    u = ⟨.done, Function.update r dst (r src), l⟩ := by
-  apply bank_unit_terminal h (bank_copy zero src dst rz rs r l hz hs hd)
-  · simp [copyEnabled, hu]
-  · simp [copyEnabled]
-
 -- Reading a unary field leaves the tape fixed and the address at the delimiter.
 private inductive UnaryLabel where
   | read | advance | count | done
@@ -5304,21 +4295,6 @@ private theorem unary_scan {A I : Type} [DecidableEq I]
     rw [hregs] at h₄
     have ht := (((Path.single h₁).snoc h₂).snoc h₃).trans h₄
     simpa only [l, show 1 + 1 + 1 + (3 * n + 1) = 3 * (n + 1) + 1 by omega] using ht
-
-private theorem unary_scan_sound {A I : Type} [DecidableEq I]
-    (marked : A → Bool) (addr size : I) (distinct : addr ≠ size)
-    (a b : A) (ha : marked a = true) (hb : marked b = false)
-    (n : ℕ) (pre post : List A) (r : I → ℕ) (hp : r addr = pre.length)
-    (hs : r size + n < (pre ++ List.replicate n a ++ b :: post).length)
-    {t : BankConfig A I UnaryLabel} {k : ℕ}
-    (h : Path (BankStep (unaryOps marked addr size) unaryEnabled)
-      ⟨.read, r, pre ++ List.replicate n a ++ b :: post⟩ k t)
-    (ht : t.label = .done) :
-    t = ⟨.done, Function.update (Function.update r addr (pre.length + n)) size (r size + n),
-      pre ++ List.replicate n a ++ b :: post⟩ := by
-  apply bank_unit_terminal h (unary_scan marked addr size distinct a b ha hb n pre post r hp hs)
-  · simp [unaryEnabled, ht]
-  · simp [unaryEnabled]
 
 -- The state records the rule suffixes still needed after reading a zipped prefix.
 private abbrev Zipped := List (Bool × Bool)
@@ -5707,10 +4683,6 @@ private theorem WordCap.update {K : Type} [DecidableEq K] {cap : ℕ} {s : K →
   · simpa [hi] using hw
   · simpa [Function.update_of_ne hi] using h i
 
-private theorem WordCap.mono {K : Type} {cap cap' : ℕ} {s : K → Word}
-    (h : WordCap cap s) (hn : cap ≤ cap') : WordCap cap' s :=
-  fun k => (h k).trans hn
-
 private theorem decodeRoutine_invalid {K : Type} [DecidableEq K]
     (src dst : K) (ne : src ≠ dst) (s : K → Word) (w : Word) (init : Option Bool)
     (hs : s src = w) (bad : parsePair w = none) {cap : ℕ} (hc : WordCap cap s)
@@ -5793,22 +4765,6 @@ private theorem bank_path_map {A I Q P M N : Type} [DecidableEq I]
 
 private def unmarkedCell {A I : Type} (a : A) : Option (BankCell A I) :=
   some (a, fun _ => false)
-
-private theorem bankTape_zero {A I : Type} (l : List A) :
-    bankTape (fun _ : I => 0) l = none :: l.map unmarkedCell := by
-  have h (n : ℕ) : (bankCells (fun _ : I => 0) n l).map some = l.map unmarkedCell := by
-    induction l generalizing n with
-    | nil => rfl
-    | cons a l ih => simp [bankCells, bankCell, unmarkedCell, ih]
-  exact congrArg (none :: ·) (h 0)
-
-private theorem loadConfig_bankTape {A I Q : Type} (start : Q) (tag : Bool → A)
-    (separator : A) (header : List A) (budget : Polynomial ℕ) (x : Word) :
-    loadConfig start (unmarkedCell ∘ tag) (unmarkedCell separator) none
-      (none :: header.map (unmarkedCell (I := I))) budget x =
-      ⟨[], start, bankTape (fun _ : I => 0) (header ++ x.map tag ++ [separator]) ++
-        List.replicate (budget.eval x.length) none⟩ := by
-  simp [loadConfig, bankTape_zero, List.map_map, List.append_assoc]
 
 private def BitRoutine.select {K : Type} (test : Option Bool → Bool)
     (yes no : BitRoutine K) : BitRoutine K :=
@@ -6531,8 +5487,8 @@ private def copyRegister {A I : Type} (zero src dst : I) : BankRoutine A I Unit 
   BankRoutine.ofUnit (copyOps zero src dst) (fun q => decide (q = .done)) .clear
 
 private theorem copyRegister_runs {A I : Type} [DecidableEq I]
-    {zero src dst : I} (rz : zero ≠ dst) (rs : src ≠ dst)
-    (r : I → ℕ) (l : List A) (hz : r zero = 0) (hs : r src < l.length) (hd : r dst < l.length) :
+    {zero src dst : I} (rs : src ≠ dst)
+    (r : I → ℕ) (l : List A) (hz : r zero = 0) (hs : r src < l.length) (hd : r dst < l.length) (rz : zero ≠ dst := by decide) :
     (copyRegister zero src dst).Runs (2 * (r dst + r src + 1)) r l ()
       (Function.update r dst (r src)) l := by
   exact BankRoutine.runs_ofUnit (bank_copy zero src dst rz rs r l hz hs hd)
@@ -6566,7 +5522,7 @@ private theorem readUnaryRegister_runs {A I : Type} [DecidableEq I]
       (Function.update (Function.update r addr (pre.length + n)) size n) l := by
   let l := pre ++ List.replicate n a ++ b :: post
   have hl : n < l.length := by simp [l]; omega
-  have hc := copyRegister_runs hzs hzs r l hz (by omega) hs
+  have hc := copyRegister_runs hzs r l hz (by omega) hs hzs
   rw [hz, Nat.add_zero] at hc
   let t := Function.update r size 0
   have ht : t addr = pre.length := by simp [t, Function.update_of_ne has, hp]
@@ -6633,10 +5589,10 @@ private def readDelimited {A I : Type} (marked : A → Bool) (zero addr size : I
   (readUnaryRegister marked zero addr size).bind fun _ => BankRoutine.advance addr
 
 private theorem readDelimited_runs {A I : Type} [DecidableEq I]
-    (marked : A → Bool) (zero addr size : I) (has : addr ≠ size) (hzs : zero ≠ size)
+    (marked : A → Bool) (zero addr size : I) (has : addr ≠ size)
     (a b : A) (ha : marked a = true) (hb : marked b = false)
     (n : ℕ) (pre post : List A) (r : I → ℕ) (hp : r addr = pre.length) (hz : r zero = 0)
-    (hs : r size < (pre ++ List.replicate n a ++ b :: post).length) :
+    (hs : r size < (pre ++ List.replicate n a ++ b :: post).length) (hzs : zero ≠ size := by decide) :
     let l := pre ++ List.replicate n a ++ b :: post
     (readDelimited marked zero addr size).Runs (2 * (r size + 1) + (3 * n + 1) + 1) r l ()
       (Function.update (Function.update r addr (pre.length + n + 1)) size n) l := by
@@ -6784,7 +5740,7 @@ private theorem logReadBody_row (pop : Bool) (d : StackRecord) (pre post : List 
     simp [l, hr.scan, logRow_eq, List.append_assoc, List.getElem?_append_right]
   have hlead := BankRoutine.runs_readAt (A := InterpCell) InterpReg.scan id hp
   have hc := copyRegister_runs (zero := InterpReg.zero) (src := .scan) (dst := .record)
-    (by decide) (by decide) r l hr.zero (by rw [hr.scan]; omega) hr.record_lt
+    (by decide) r l hr.zero (by rw [hr.scan]; omega) hr.record_lt
   rw [hr.scan] at hc
   have h₁ : r₁ .scan = pre.length := by simpa [r₁] using hr.scan
   have ha := BankRoutine.runs_advance InterpReg.scan (r := r₁) (l := l) (by rw [h₁]; omega)
@@ -6792,7 +5748,7 @@ private theorem logReadBody_row (pop : Bool) (d : StackRecord) (pre post : List 
   have h₂ : r₂ .scan = pre₁.length := by simp [r₂]
   have h₂z : r₂ .zero = 0 := by simpa [r₂, r₁] using hr.zero
   have h₂f : r₂ .field < l.length := by simpa [r₂, r₁, l] using hr.field_lt
-  have hs := readDelimited_runs logMark InterpReg.zero .scan .field (by decide) (by decide)
+  have hs := readDelimited_runs logMark InterpReg.zero .scan .field (by decide)
     (.record .tick) (.record .separator) rfl rfl d.stack pre₁
     (List.replicate d.symbol (.record .tick) ++ .record .endRecord :: post)
     r₂ h₂ h₂z (by rw [hshape₁]; exact h₂f)
@@ -6801,7 +5757,7 @@ private theorem logReadBody_row (pop : Bool) (d : StackRecord) (pre post : List 
   have h₃ : r₃ .scan = pre₂.length := by simp [r₃]
   have h₃z : r₃ .zero = 0 := by simpa [r₃, r₂, r₁] using hr.zero
   have h₃v : r₃ .value < l.length := by simpa [r₃, r₂, r₁, l] using hr.value_lt
-  have hv := readDelimited_runs logMark InterpReg.zero .scan .value (by decide) (by decide)
+  have hv := readDelimited_runs logMark InterpReg.zero .scan .value (by decide)
     (.record .tick) (.record .endRecord) rfl rfl d.symbol pre₂ post
     r₃ h₃ h₃z (by rw [hshape₂]; exact h₃v)
   dsimp only at hv
@@ -7066,11 +6022,11 @@ private def writeBackField {A I : Type} (zero addr src count : I) (a : A) :
   (copyRegister zero src count).bind fun _ => writeBackRepeat zero addr count a
 
 private theorem writeBackField_runs {A I : Type} [DecidableEq I]
-    (zero addr src count : I) (hac : addr ≠ count) (hzc : zero ≠ count)
-    (hza : zero ≠ addr) (hsc : src ≠ count)
+    (zero addr src count : I)
+    
     (old new : A) (pre post : List A) (hnil : post ≠ []) (n : ℕ) (r : I → ℕ)
     (hz : r zero = 0) (ha : r addr = pre.length + n) (hs : r src = n)
-    (hc : r count < (pre ++ List.replicate n old ++ post).length) :
+    (hc : r count < (pre ++ List.replicate n old ++ post).length) (hac : addr ≠ count := by decide) (hzc : zero ≠ count := by decide) (hza : zero ≠ addr := by decide) (hsc : src ≠ count := by decide) :
     (writeBackField zero addr src count new).Runs (2 * (r count + n + 1) + (4 * n + 2))
       r (pre ++ List.replicate n old ++ post) ()
       (Function.update (Function.update r addr pre.length) count 0)
@@ -7079,7 +6035,7 @@ private theorem writeBackField_runs {A I : Type} [DecidableEq I]
   let t := Function.update r count n
   have hp := List.length_pos_iff.mpr hnil
   have hsrc : r src < l.length := by simp [l, hs] <;> omega
-  have hcopy := copyRegister_runs hzc hsc r l hz hsrc hc
+  have hcopy := copyRegister_runs hsc r l hz hsrc hc hzc
   rw [hs] at hcopy
   have hrepeat := writeBackRepeat_runs zero addr count hac hzc hza old new pre post hnil n t
     (by simp [t, Function.update_of_ne hzc, hz]) (by simp [t, Function.update_of_ne hac, ha])
@@ -7149,12 +6105,12 @@ private theorem logPush_runs (L : StackLog) (pre post : List InterpCell) (r : In
     simp [r₁, hlen, hlen₃, hd, q₁]
     omega
   have h₂ := writeBackField_runs InterpReg.zero .scan .value .field
-    (by decide) (by decide) (by decide) (by decide) .blank (.record .tick) p₃ q₁ (by simp [q₁])
+    .blank (.record .tick) p₃ q₁ (by simp [q₁])
     a r₁ (by simpa [r₁] using hz) (by simp [r₁, hlen₄, hlen₃]) (by simp [r₁, a]) h₁f
   have h₃ := BankRoutine.runs_writeBack InterpReg.scan p₂ q₂ .blank
     (.record .separator) () r₂ (by simp [r₂, hlen₃, hlen₂]) (by simp [q₂, q₁])
   have h₄ := writeBackField_runs InterpReg.zero .scan .key .field
-    (by decide) (by decide) (by decide) (by decide) .blank (.record .tick) p₁ q₃ (by simp [q₃])
+    .blank (.record .tick) p₁ q₃ (by simp [q₃])
     k r₃ (by simpa [r₃, r₂, r₁] using hz) (by simp [r₃, hlen₂, hlen₁])
     (by simp [r₃, r₂, r₁, k]) (by simp [r₃, r₂, q₃])
   have h₅ := BankRoutine.runs_writeBack InterpReg.scan pre q₄ .blank
@@ -7199,17 +6155,6 @@ private theorem BankRoutine.runs_unique {A I X : Type} [DecidableEq I]
   exact ⟨Sum.inl.inj (congrArg BankConfig.label h),
     congrArg BankConfig.regs h, congrArg BankConfig.data h⟩
 
-private theorem logRead_sound (pop : Bool) (L : StackLog) (pre post : List InterpCell)
-    (r : InterpReg → ℕ) {t : InterpReg → ℕ} {w : List InterpCell} {n : ℕ} {found : Bool}
-    (hr : LogCursor (pre ++ logData L ++ .boundary :: post).length pre.length r)
-    (h : (logRead pop).Runs n r (pre ++ logData L ++ .boundary :: post) found t w) :
-    w = pre ++ logData (if pop then (L.scan (r .key)).2 else L) ++ .boundary :: post ∧
-      (if found then some (t .value) else none) = (L.decode (r .key)).head? ∧
-      t .key = r .key := by
-  obtain ⟨m, _, result, u, hu, hs, _, _, hk, _, _⟩ := logRead_runs pop L pre post r hr
-  obtain ⟨rfl, rfl, hw⟩ := BankRoutine.runs_unique h hu
-  exact ⟨hw, hs.trans (StackLog.scan_spec (r .key) L).1, hk⟩
-
 private theorem logData_length (L : StackLog) : (logData L).length = L.width := by
   simp [logData, L.tape_length]
 
@@ -7220,18 +6165,6 @@ private theorem logData_records_le (L : StackLog) : L.length ≤ (logData L).len
     have hd : 1 ≤ d.width := by simp [StackRecord.width]
     rw [logData_cons, List.length_append, logRow_length, List.length_cons]
     omega
-
-private theorem logPush_sound (L : StackLog) (pre post : List InterpCell) (r : InterpReg → ℕ)
-    {n : ℕ} {t : InterpReg → ℕ} {w : List InterpCell} :
-    let d : StackRecord := ⟨r .key, r .value, true⟩
-    let l := pre ++ List.replicate d.width .blank ++ (logData L ++ .boundary :: post)
-    r .zero = 0 → r .scan = pre.length + d.width → r .field < l.length →
-    logPush.Runs n r l () t w →
-    t = Function.update (Function.update r .scan pre.length) .field 0 ∧
-      w = pre ++ logData (d :: L) ++ .boundary :: post := by
-  intro d l hz hs hf h
-  obtain ⟨m, _, hm⟩ := logPush_runs L pre post r hz hs hf
-  exact (BankRoutine.runs_unique h hm).2
 
 private def logBank (cap : ℕ) (L : StackLog) (pre post : List InterpCell) : List InterpCell :=
   (pre ++ List.replicate (cap - L.width) .blank) ++ logData L ++ .boundary :: post
@@ -7334,7 +6267,7 @@ private theorem logFind_runs (cap : ℕ) (L : StackLog) (pre post : List InterpC
   intro l hit hr hroot
   let s := Function.update r .scan (r .root)
   have hc := copyRegister_runs (zero := InterpReg.zero) (src := .root) (dst := .scan)
-    (by decide) (by decide) r l hr.1 (hr.2 _) (hr.2 _)
+    (by decide) r l hr.1 (hr.2 _) (hr.2 _)
   have hs : InterpFit l.length s := hr.update (by decide) (hr.2 _)
   have hskey : s .key = r .key := rfl
   have hscan : s .scan = pre.length + (cap - L.width) := by simp [s, hroot]
@@ -7455,22 +6388,6 @@ private theorem logCheckedRead_runs (present pop : Bool) (cap : ℕ) (L : StackL
     le_trans (Nat.le_mul_of_pos_right _ (by omega)) (Nat.le_mul_of_pos_right _ (by omega))
   nlinarith only [hn, hm, hp]
 
-private theorem logCheckedRead_sound (present pop : Bool) (cap : ℕ) (L : StackLog)
-    (pre post : List InterpCell) (r : InterpReg → ℕ) {n : ℕ} {ok : Bool}
-    {t : InterpReg → ℕ} {w : List InterpCell}
-    (hr : InterpFit (logBank cap L pre post).length r)
-    (hroot : r .root = pre.length + (cap - L.width))
-    (h : (logCheckedRead present pop).Runs n r (logBank cap L pre post) ok t w) :
-    (ok = true ↔ (L.scan (r .key)).1 = if present then some (r .expected) else none) ∧
-    w = logBank cap (if ok && pop then (L.scan (r .key)).2 else L) pre post := by
-  obtain ⟨m, _, u, hu, _, _, _⟩ := logCheckedRead_runs present pop cap L pre post r hr hroot
-  obtain ⟨hok, _, hw⟩ := BankRoutine.runs_unique h hu
-  refine ⟨by rw [hok]; exact decide_eq_true_iff, ?_⟩
-  rw [hok]
-  rw [hw]
-  by_cases he : (decide ((L.scan (r .key)).1 =
-      if present then some (r .expected) else none) && pop) = true <;> simp only [he, if_true, if_false, Bool.false_eq_true]
-
 private def bankUnary (n : ℕ) : List InterpCell :=
   List.replicate n (.record .tick) ++ [.record .separator]
 
@@ -7531,9 +6448,9 @@ private theorem readBankFields_runs (addr : InterpReg) (p : List (InterpReg × �
     have hv : v < l.length := by omega
     have hi := hp (i, v) (by simp)
     let s := Function.update (Function.update r addr next.length) i v
-    have hs := readDelimited_runs logMark .zero addr i (Ne.symm hi.1) (Ne.symm hi.2)
+    have hs := readDelimited_runs logMark .zero addr i (Ne.symm hi.1)
       (.record .tick) (.record .separator) rfl rfl v pre suffix r haddr hr.1
-      (by rw [hshape]; exact hr.2 _)
+      (by rw [hshape]; exact hr.2 _) (Ne.symm hi.2)
     rw [hshape, ← hnext] at hs
     have hf : InterpFit l.length s := (hr.update ha hlt).update hi.2 hv
     have haddr' : s addr = next.length := by
@@ -7897,7 +6814,7 @@ private theorem retreatAll_runs (is : List InterpReg) (r : InterpReg → ℕ) (l
     let s := Function.update r .field (r i)
     have hs : InterpFit l.length s := hr.update (by decide) (hr.2 i)
     have hcopy := copyRegister_runs (zero := InterpReg.zero) (src := i) (dst := .field)
-      (by decide) hi'.2 r l hr.1 (hr.2 i) (hr.2 _)
+      hi'.2 r l hr.1 (hr.2 i) (hr.2 _)
     have hlo' : s .low ≤ s .scan := hlo
     obtain ⟨m, hm, hrun, ht⟩ := retreat_runs s l hs hlo'
     let t := Function.update (Function.update s .scan (r .scan - min (r i) available))
@@ -7975,7 +6892,7 @@ private theorem probePush_runs (r : InterpReg → ℕ) (l : List InterpCell)
   intro width
   let s := Function.update r .scan (r .root)
   have hc := copyRegister_runs (zero := InterpReg.zero) (src := .root) (dst := .scan)
-    (by decide) (by decide) r l hr.1 (hr.2 _) (hr.2 _)
+    (by decide) r l hr.1 (hr.2 _) (hr.2 _)
   have hs : InterpFit l.length s := hr.update (by decide) (hr.2 _)
   have hlo' : s .low ≤ s .scan := by simpa [s] using hlo
   obtain ⟨n, hn, t, hh, ht, _, hkeep⟩ := retreatAll_runs [.key, .expected, .high] s l
@@ -8033,9 +6950,9 @@ private theorem pushExpected_runs (cap : ℕ) (L : StackLog) (pre post : List In
   have hs : InterpFit l.length s := hr.fit.update (by decide) (hr.fit.2 _)
   have hu : InterpFit l.length u := hs.update (by decide) (hr.fit.2 _)
   have h₁ := copyRegister_runs (zero := InterpReg.zero) (src := .expected) (dst := .value)
-    (by decide) (by decide) r l hr.fit.1 (hr.fit.2 _) (hr.fit.2 _)
+    (by decide) r l hr.fit.1 (hr.fit.2 _) (hr.fit.2 _)
   have h₂ := copyRegister_runs (zero := InterpReg.zero) (src := .root) (dst := .scan)
-    (by decide) (by decide) s l hs.1 (hs.2 _) (hs.2 _)
+    (by decide) s l hs.1 (hs.2 _) (hs.2 _)
   have huScan : u .scan = pre.length + (cap - L.width) := by simp [u, hr.root]
   have huRec : StackRecord.mk (u .key) (u .value) true = d := rfl
   have hw : StackLog.width (d :: L) = L.width + d.width := by
@@ -8058,7 +6975,7 @@ private theorem pushExpected_runs (cap : ℕ) (L : StackLog) (pre post : List In
     rw [hlen]
     exact (hu.update (by decide) hpos).update (by decide) (by have := hr.fit.2 .zero; omega)
   have h₄ := copyRegister_runs (zero := InterpReg.zero) (src := .scan) (dst := .root)
-    (by decide) (by decide) v w hv.1 (hv.2 _) (hv.2 _)
+    (by decide) v w hv.1 (hv.2 _) (hv.2 _)
   have h₃₄ := BankRoutine.runs_bind (q := fun _ => copyRegister InterpReg.zero .scan .root) h₃ h₄
   have h₂₃₄ := BankRoutine.runs_bind (q := fun _ =>
     logPush.bind fun _ => copyRegister InterpReg.zero .scan .root) h₂ h₃₄
@@ -8228,7 +7145,7 @@ private theorem commitRow_runs (ok : Bool) (cap : ℕ) (L : StackLog)
   · exact ⟨1, by omega, BankRoutine.runs_returnAt InterpReg.zero false (hr.fit.2 _), hr⟩
   · have ht : InterpFit l.length t := hr.fit.update (by decide) (hr.fit.2 _)
     have hcopy := copyRegister_runs (zero := InterpReg.zero) (src := .target) (dst := .pc)
-      (by decide) (by decide) r l hr.fit.1 (hr.fit.2 _) (hr.fit.2 _)
+      (by decide) r l hr.fit.1 (hr.fit.2 _) (hr.fit.2 _)
     have h₁ : r .target < l.length := hr.fit.2 _
     have h₂ : r .pc < l.length := hr.fit.2 _
     exact ⟨_, by omega, BankRoutine.runs_bind (q := fun _ => BankRoutine.returnAt InterpReg.zero true)
@@ -8521,7 +7438,7 @@ private theorem interp_reset_runs (P : BoolTable) (cap : ℕ) (before tail : Lis
   have hb := hr.log.fit
   have ht := hb.update (i := .row) (by decide) (hb.2 .program)
   have hcopy := copyRegister_runs (zero := InterpReg.zero) (src := .program) (dst := .row)
-    (by decide) (by decide) r l hb.1 (hb.2 _) (hb.2 _)
+    (by decide) r l hb.1 (hb.2 _) (hb.2 _)
   have hret := BankRoutine.runs_returnAt InterpReg.zero InterpPhase.running (r := t) (l := l)
     (ht.2 .zero)
   refine ⟨_, ?_, BankRoutine.runs_bind (q := fun _ =>
@@ -8627,8 +7544,8 @@ private theorem interp_take_runs (P : BoolTable) (cap : ℕ) (before tail : List
     simp [programTape_append, programTape, Nat.add_assoc]
 
 private theorem interp_end_runs (P : BoolTable) (cap : ℕ) (before tail : List InterpCell)
-    (c : LogCfg) (pre : List RowArg) (r : InterpReg → ℕ) (hs : pre = P.program)
-    (hr : InterpFrame P cap before tail c pre r) :
+    (c : LogCfg) (pre : List RowArg) (r : InterpReg → ℕ)
+    (hr : InterpFrame P cap before tail c pre r) (hs : pre = P.program := by simpa using hs) :
     let l := (interpBank P cap before tail c r).data
     (interpRoutine .skip).Runs 2 r l .dead r l ∧
     (interpRoutine .take).Runs 3 r l .dead r l := by
@@ -8837,9 +7754,9 @@ private theorem interp_check_runs (P : BoolTable) (cap : ℕ) (before tail : Lis
     have hs : InterpFit l.length s := hr.log.fit.update (by decide) (hr.log.fit.2 _)
     have hu : InterpFit l.length u := hs.update (by decide) (hs.2 _)
     have ha := copyRegister_runs (zero := InterpReg.zero) (src := .output) (dst := .key)
-      (by decide) (by decide) r l hr.log.fit.1 (hr.log.fit.2 _) (hr.log.fit.2 _)
+      (by decide) r l hr.log.fit.1 (hr.log.fit.2 _) (hr.log.fit.2 _)
     have hb := copyRegister_runs (zero := InterpReg.zero) (src := .yes) (dst := .expected)
-      (by decide) (by decide) s l hs.1 (hs.2 _) (hs.2 _)
+      (by decide) s l hs.1 (hs.2 _) (hs.2 _)
     have huf : LogFrame cap c.2 before (programPost P tail) u :=
       ⟨hu, hr.log.width, hr.log.root, hr.log.low, hr.log.high⟩
     obtain ⟨n, hn, t, K, ht⟩ := interp_check_result_runs cap c.2 before (programPost P tail) u huf
@@ -8911,7 +7828,7 @@ private theorem interp_view_step {P : BoolTable} {cap : ℕ} {before tail : List
     | skip =>
       cases post with
       | nil =>
-        obtain ⟨hi, _⟩ := interp_end_runs P cap before tail c pre r (by simpa using hs) hf
+        obtain ⟨hi, _⟩ := interp_end_runs P cap before tail c pre r hf
         rw [eqCfg hi]
         exact reject r l
       | cons a post =>
@@ -8922,7 +7839,7 @@ private theorem interp_view_step {P : BoolTable} {cap : ℕ} {before tail : List
     | take =>
       cases post with
       | nil =>
-        obtain ⟨_, hi⟩ := interp_end_runs P cap before tail c pre r (by simpa using hs) hf
+        obtain ⟨_, hi⟩ := interp_end_runs P cap before tail c pre r hf
         rw [eqCfg hi]
         exact reject r l
       | cons a post =>
@@ -8945,31 +7862,6 @@ private theorem interp_view_step {P : BoolTable} {cap : ℕ} {before tail : List
       obtain ⟨i, _, q, t, w, hi, hq, ha⟩ := interp_check_runs P cap before tail c pre r hf
       rw [eqCfg hi]
       exact .terminal q t w hq (fun h => ⟨c, hr, ha.mp h⟩)
-
-private theorem interp_sound (P : BoolTable) (cap : ℕ) (before tail : List InterpCell)
-    (init : LogCfg) (pre post : List RowArg) (r : InterpReg → ℕ)
-    (hs : pre ++ post = P.program) (hf : InterpFrame P cap before tail init pre r)
-    {n : ℕ} {v : BankConfig InterpCell InterpReg (BankScriptLabels (fun _ : InterpPhase => interpRoutine))}
-    (h : Path (BankStep interpOps interpEnabled) (interpReady P cap before tail init r) n v)
-    (hv : v.label = .inl .accepted) :
-    ∃ k d, Path (LogStep P) init k d ∧ P.accepts d.decode := by
-  rcases v with ⟨label, t, l⟩
-  change label = .inl .accepted at hv
-  subst label
-  have hc := BankScript.path_sound (p := fun _ : InterpPhase => interpRoutine)
-    (valid := interpValid) (zero := InterpReg.zero)
-    (d := ⟨.accepted, t, l⟩) h
-  have aux {v} (hc : Relation.ReflTransGen interpCalls (interpBank P cap before tail init r) v) :
-      InterpView P cap before tail init v := by
-    induction hc with
-    | refl => exact .running init pre post r hs hf .refl
-    | tail _ ht ih => exact interp_view_step ih ht
-  have ha := aux hc
-  cases ha with
-  | terminal q t l hq ha =>
-    obtain ⟨d, hd, hp⟩ := ha rfl
-    obtain ⟨k, hk⟩ := exists_path hd
-    exact ⟨k, d, hk, hp⟩
 
 private theorem interp_complete (P : BoolTable) (cap : ℕ) (before tail : List InterpCell)
     {init c : LogCfg} {n : ℕ} (h : Path (LogStep P) init n c) (ha : P.accepts c.decode)
@@ -9001,52 +7893,6 @@ private instance : Fintype InterpLabel :=
   BankScript.fintype (fun _ : InterpPhase => interpRoutine)
 
 private abbrev InterpAlphabet := Option (BankCell InterpCell InterpReg)
-private abbrev InterpState := GapPhase (SweepControl InterpLabel InterpChoice)
-
-private def interpFinal : InterpLabel → Prop
-  | .inl q => q = .accepted
-  | .inr _ => False
-
-private def interpConfig (P : BoolTable) (cap : ℕ) (before tail : List InterpCell)
-    (c : LogCfg) (r : InterpReg → ℕ) : Config InterpAlphabet InterpState :=
-  compileGap (readyBank (interpReady P cap before tail c r) [])
-
-private theorem interp_machine_sound (P : BoolTable) (cap : ℕ) (before tail : List InterpCell)
-    (init : LogCfg) (pre post : List RowArg) (r : InterpReg → ℕ) (fuel : ℕ)
-    (hs : pre ++ post = P.program) (hf : InterpFrame P cap before tail init pre r)
-    (h : Accepted (bankRules interpOps interpEnabled) (acceptGap (sweepAccept interpFinal))
-      (interpConfig P cap before tail init r) fuel) :
-    ∃ k d, Path (LogStep P) init k d ∧ P.accepts d.decode := by
-  obtain ⟨k, d, hd, ha⟩ := bank_accept_sound h
-  have hlabel : d.label = .inl .accepted := by
-    cases hl : d.label with
-    | inl q =>
-      rw [hl] at ha
-      exact congrArg Sum.inl (show q = .accepted from ha)
-    | inr w =>
-      rw [hl] at ha
-      exact (show False from ha).elim
-  exact interp_sound P cap before tail init pre post r hs hf hd hlabel
-
-private theorem interp_machine_complete (P : BoolTable) (cap : ℕ) (before tail : List InterpCell)
-    {init c : LogCfg} {n : ℕ} (h : Path (LogStep P) init n c) (ha : P.accepts c.decode)
-    (hcap : init.2.width + n * P.growth ≤ cap)
-    (pre post : List RowArg) (r : InterpReg → ℕ)
-    (hs : pre ++ post = P.program) (hf : InterpFrame P cap before tail init pre r) :
-    Accepted (bankRules interpOps interpEnabled) (acceptGap (sweepAccept interpFinal))
-      (interpConfig P cap before tail init r)
-      (((n * (P.program.length + 2) + 1) * rowBudget (interpSize P cap before tail)) *
-        (6 * (interpSize P cap before tail + 2))) := by
-  obtain ⟨k, hk, v, hv, hf'⟩ := interp_complete P cap before tail h ha hcap pre post r hs hf
-  obtain ⟨j, hj, hj'⟩ := bank_path_complete hv []
-  have hlen : (interpReady P cap before tail init r).data.length = interpSize P cap before tail :=
-    logBank_length cap init.2 before (programPost P tail) hf.log.width
-  rw [hlen] at hj
-  refine ⟨j, hj.trans (Nat.mul_le_mul_right _ hk), _, hj', ?_⟩
-  change interpFinal v.label
-  rw [hf']
-  rfl
-
 private structure PadChunk where
   count : Polynomial ℕ
   block : Word
@@ -9291,7 +8137,7 @@ private theorem bootPush_runs (P : BoolTable) (cap : ℕ) (pre post : List Inter
   intro l K
   let s := Function.update r .expected (r (inputBitReg b))
   have h₁ := copyRegister_runs (zero := InterpReg.zero) (src := inputBitReg b) (dst := .expected)
-    (by decide) (by cases b <;> decide) r l h.log.fit.1 (h.log.fit.2 _) (h.log.fit.2 _)
+    (by cases b <;> decide) r l h.log.fit.1 (h.log.fit.2 _) (h.log.fit.2 _)
   have hsf : LogFrame cap L pre post s := ⟨h.log.fit.update (by decide) (h.log.fit.2 _),
     h.log.width, h.log.root, h.log.low, h.log.high⟩
   obtain ⟨m, hm, t, ht, htf, hkeep⟩ := checkedPush_runs cap L pre post s hsf
@@ -9825,7 +8671,6 @@ private theorem univ_eq_output {q : UnivPhase} {m : UnivChoice}
   cases v
   simp_all only [BankConfig.mk.injEq]
 
-set_option maxHeartbeats 700000 in
 private theorem univ_view_step {P : BoolTable} {slots cap : ℕ} {x : Word}
     {u v : BankConfig InterpCell InterpReg UnivPhase}
     (hroom : (2 * x.length + 1 + slots) * inputWidth P ≤ cap)

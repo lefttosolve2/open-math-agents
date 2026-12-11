@@ -16,6 +16,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Analysis.Convex.Join
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.RingTheory.RootsOfUnity.Complex
+set_option maxHeartbeats 12000000 in
+section
+set_option maxRecDepth 16384 in
+section
 
 section MO407222_Boxes
 
@@ -58,10 +62,6 @@ def Fits (A B : Rectangle) : Prop :=
 theorem Fits.openRegion_subset {A B : Rectangle} (h : A.Fits B) : A.openRegion ⊆ B.openRegion := by
   rintro p ⟨hx,hy⟩
   exact ⟨Ioo_subset_Ioo h.1 h.2.1 hx, Ioo_subset_Ioo h.2.2.1 h.2.2.2 hy⟩
-
-theorem Fits.closedRegion_subset {A B : Rectangle} (h : A.Fits B) : A.closedRegion ⊆ B.closedRegion := by
-  rintro p ⟨hx,hy⟩
-  exact ⟨Icc_subset_Icc h.1 h.2.1 hx, Icc_subset_Icc h.2.2.1 h.2.2.2 hy⟩
 
 theorem disjoint_openRegion_of_right_le_left {A B : Rectangle} (h : A.right ≤ B.left) :
     Disjoint A.openRegion B.openRegion := by
@@ -762,37 +762,6 @@ lemma hexV_injective : Function.Injective hexV := by
   intro i j h
   fin_cases i <;> fin_cases j <;> simp_all [hexV] <;> norm_num at h
 
-private lemma collinear_det_zero {a b c : Pt} (h : Collinear ℝ ({a,b,c} : Set Pt)) :
-    (b.1-a.1)*(c.2-a.2) - (b.2-a.2)*(c.1-a.1) = 0 := by
-  rw [collinear_iff_exists_forall_eq_smul_vadd] at h
-  obtain ⟨p₀, v, hv⟩ := h
-  obtain ⟨ra, ha⟩ := hv a (by simp)
-  obtain ⟨rb, hb⟩ := hv b (by simp)
-  obtain ⟨rc, hc⟩ := hv c (by simp)
-  have ha1 : a.1 = ra * v.1 + p₀.1 := by
-    simpa [Prod.smul_fst, smul_eq_mul] using congrArg Prod.fst ha
-  have ha2 : a.2 = ra * v.2 + p₀.2 := by
-    simpa [Prod.smul_snd, smul_eq_mul] using congrArg Prod.snd ha
-  have hb1 : b.1 = rb * v.1 + p₀.1 := by
-    simpa [Prod.smul_fst, smul_eq_mul] using congrArg Prod.fst hb
-  have hb2 : b.2 = rb * v.2 + p₀.2 := by
-    simpa [Prod.smul_snd, smul_eq_mul] using congrArg Prod.snd hb
-  have hc1 : c.1 = rc * v.1 + p₀.1 := by
-    simpa [Prod.smul_fst, smul_eq_mul] using congrArg Prod.fst hc
-  have hc2 : c.2 = rc * v.2 + p₀.2 := by
-    simpa [Prod.smul_snd, smul_eq_mul] using congrArg Prod.snd hc
-  rw [show b.1 - a.1 = (rb-ra) * v.1 from by rw [hb1, ha1]; ring,
-      show b.2 - a.2 = (rb-ra) * v.2 from by rw [hb2, ha2]; ring,
-      show c.1 - a.1 = (rc-ra) * v.1 from by rw [hc1, ha1]; ring,
-      show c.2 - a.2 = (rc-ra) * v.2 from by rw [hc2, ha2]; ring]
-  ring
-
-lemma hexV_genuine : ∀ i : Fin 6, ¬ Collinear ℝ
-    ({hexV i, hexV (finRotate 6 i), hexV (finRotate 6 (finRotate 6 i))} : Set Pt) := by
-  intro i
-  fin_cases i <;>
-    (intro h; have := collinear_det_zero h; simp [hexV] at this; norm_num at this)
-
 def hexReg : Set Pt := {p | |2*p.1 + p.2| ≤ 3 ∧ |p.1 + 2*p.2| ≤ 3 ∧ |p.1 - p.2| ≤ 3}
 
 def hexRegOpen : Set Pt := {p | |2*p.1 + p.2| < 3 ∧ |p.1 + 2*p.2| < 3 ∧ |p.1 - p.2| < 3}
@@ -830,10 +799,7 @@ theorem hexReg_closed : IsClosed hexReg := by
       {p : Pt | |p.1-p.2| ≤ 3} := by
     ext p; simp only [hexReg, mem_inter_iff, mem_ofPred_eq]; tauto
   rw [h]
-  refine IsClosed.inter (IsClosed.inter ?_ ?_) ?_
-  · exact isClosed_le (by fun_prop) continuous_const
-  · exact isClosed_le (by fun_prop) continuous_const
-  · exact isClosed_le (by fun_prop) continuous_const
+  refine IsClosed.inter (IsClosed.inter ?_ ?_) ?_ <;> exact isClosed_le (by fun_prop) continuous_const
 
 private lemma abs_sub_le_add (a b : ℝ) : |a - b| ≤ |a| + |b| := by
   simpa [sub_eq_add_neg] using abs_add_le a (-b)
@@ -863,9 +829,9 @@ theorem hexReg_bounded : Bornology.IsBounded hexReg := by
   simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
   exact ⟨by linarith, by linarith⟩
 
-private lemma push_out {c : ℝ} (hc : 0 < c) {m n : ℝ} {S : Set Pt}
+private lemma push_out {c : ℝ} {m n : ℝ} {S : Set Pt}
     (hS : S ⊆ {q : Pt | |m*q.1 + n*q.2| ≤ c}) {p : Pt} (hint : p ∈ interior S)
-    {v : Pt} (hv : m*v.1 + n*v.2 = 1) (heq : |m*p.1 + n*p.2| = c) : False := by
+    {v : Pt} (heq : |m*p.1 + n*p.2| = c) (hc : 0 < c := by norm_num) (hv : m*v.1 + n*v.2 = 1 := by norm_num) : False := by
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 isOpen_interior p hint
   have hεpos : 0 < ε := hε
   set K : ℝ := |v.1| + |v.2| + 1 with hK
@@ -910,18 +876,18 @@ theorem hexReg_interior : interior hexReg = hexRegOpen := by
     obtain ⟨h1, h2, h3⟩ := hpR
     refine ⟨?_, ?_, ?_⟩
     · by_contra hlt
-      refine push_out (c := 3) (m := 2) (n := 1) (by norm_num) (S := hexReg) ?_ hp
-        (v := (1/2, 0)) (by norm_num) ?_
+      refine push_out (c := 3) (m := 2) (n := 1) (S := hexReg) ?_ hp
+        (v := (1/2, 0)) ?_
       · intro q hq; simpa using hq.1
       · simpa using (le_antisymm h1 (not_lt.1 hlt))
     · by_contra hlt
-      refine push_out (c := 3) (m := 1) (n := 2) (by norm_num) (S := hexReg) ?_ hp
-        (v := (0, 1/2)) (by norm_num) ?_
+      refine push_out (c := 3) (m := 1) (n := 2) (S := hexReg) ?_ hp
+        (v := (0, 1/2)) ?_
       · intro q hq; simpa using hq.2.1
       · simpa using (le_antisymm h2 (not_lt.1 hlt))
     · by_contra hlt
-      refine push_out (c := 3) (m := 1) (n := -1) (by norm_num) (S := hexReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
+      refine push_out (c := 3) (m := 1) (n := -1) (S := hexReg) ?_ hp
+        (v := (1, 0)) ?_
       · intro q hq
         have h' : |(1:ℝ)*q.1 + (-1)*q.2| ≤ 3 := by
           rw [show (1:ℝ)*q.1 + (-1)*q.2 = q.1 - q.2 by ring]; exact hq.2.2
@@ -1009,44 +975,6 @@ theorem windowBox_interior_nonempty : (interior (windowBox 1 : Set Pt)).Nonempty
   simp only [windowBox, mem_Icc, Prod.le_def]
   norm_num
   exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
-
-theorem windowBox_bounded : Bornology.IsBounded (windowBox 1 : Set Pt) := by
-  refine (Metric.isBounded_closedBall (x := (0 : Pt)) (r := 2)).subset ?_
-  intro p hp
-  simp only [windowBox, mem_Icc, Prod.le_def] at hp
-  norm_num at hp
-  rw [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-  simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
-  refine ⟨?_, ?_⟩ <;> rw [abs_le] <;> constructor <;> linarith [hp.1.1, hp.1.2, hp.2.1, hp.2.2]
-
-theorem hexReg_closedDisk : Nonempty (hexReg ≃ₜ ↥(windowBox 1)) := by
-  obtain ⟨e, -, h2, -⟩ := exists_homeomorph_image_eq (s := hexReg) (t := (windowBox 1 : Set Pt))
-    hexReg_convex ⟨0, hexReg_zero_mem_interior⟩
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr hexReg_bounded)
-    windowBox_convex windowBox_interior_nonempty
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr windowBox_bounded)
-  have himg : e '' hexReg = (windowBox 1 : Set Pt) := by
-    have h := h2
-    simp only [windowBox] at h ⊢
-    rwa [hexReg_closed.closure_eq, isClosed_Icc.closure_eq] at h
-  have hf : ∀ x : ↥hexReg, e (x : Pt) ∈ (windowBox 1 : Set Pt) := by
-    intro x
-    rw [← himg]
-    exact mem_image_of_mem e x.2
-  have hg : ∀ y : ↥(windowBox 1), e.symm (y : Pt) ∈ hexReg := by
-    intro y
-    have hy : (y : Pt) ∈ e '' hexReg := by rw [himg]; exact y.2
-    obtain ⟨x, hx, hxe⟩ := hy
-    rw [← hxe]
-    simpa using hx
-  refine ⟨{ toFun := fun x => ⟨e x, hf x⟩
-            invFun := fun y => ⟨e.symm y, hg y⟩
-            left_inv := fun x => Subtype.ext (by simp)
-            right_inv := fun y => Subtype.ext (by simp)
-            continuous_toFun := Continuous.subtype_mk
-              (e.continuous.comp continuous_subtype_val) hf
-            continuous_invFun := Continuous.subtype_mk
-              (e.symm.continuous.comp continuous_subtype_val) hg }⟩
 
 lemma finRotate_six : ∀ i : Fin 6, finRotate 6 i = i + 1 := by decide
 
@@ -1176,1141 +1104,6 @@ theorem hexReg_boundary : frontier hexReg = hexPoly.boundary ℝ := by
     obtain ⟨i, hi⟩ := hp
     exact edge_subset_frontier i hi
 
-def hexTile : Tile where
-  sideCount := 6
-  atLeastThree := by norm_num
-  polygon := hexPoly
-  distinctCorners := hexV_injective
-  genuineCorners := hexV_genuine
-  region := hexReg
-  closedDisk := hexReg_closedDisk
-  regularRegion := hexReg_closure_interior
-  boundaryEq := hexReg_boundary
-
-def dodecVq : Fin 12 → ℚ × ℚ :=
-  ![(-5/4,-1/2), (-1/2,-5/4), (1/2,-7/4), (5/4,-7/4), (7/4,-5/4), (7/4,-1/2),
-    (5/4,1/2), (1/2,5/4), (-1/2,7/4), (-5/4,7/4), (-7/4,5/4), (-7/4,1/2)]
-
-def dodecV (i : Fin 12) : Pt := ((dodecVq i).1, (dodecVq i).2)
-
-def dodecPoly : Polygon Pt 12 := ⟨dodecV⟩
-
-lemma dodecVq_injective : Function.Injective dodecVq := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [dodecVq] <;> norm_num at h
-
-lemma dodecV_injective : Function.Injective dodecV := by
-  intro i j h
-  have h1 : (dodecVq i).1 = (dodecVq j).1 := by
-    have hh := congrArg Prod.fst h
-    simp only [dodecV] at hh
-    exact_mod_cast hh
-  have h2 : (dodecVq i).2 = (dodecVq j).2 := by
-    have hh := congrArg Prod.snd h
-    simp only [dodecV] at hh
-    exact_mod_cast hh
-  exact dodecVq_injective (Prod.ext h1 h2)
-
-lemma finRotate_twelve : ∀ i : Fin 12, finRotate 12 i = i + 1 := by decide
-
-lemma dodecV_rot (i : Fin 12) : dodecV (finRotate 12 i) = dodecV (i + 1) := by
-  rw [finRotate_twelve]
-
-lemma dodecV_genuine : ∀ i : Fin 12, ¬ Collinear ℝ
-    ({dodecV i, dodecV (finRotate 12 i), dodecV (finRotate 12 (finRotate 12 i))} : Set Pt) := by
-  intro i
-  fin_cases i <;>
-    (intro h; have := collinear_det_zero h; simp [dodecV, dodecVq] at this; norm_num at this)
-
-def dodecReg : Set Pt := {p | |2*p.1 + p.2| ≤ 3 ∧ |p.1 + 2*p.2| ≤ 3 ∧ |p.1 - p.2| ≤ 3 ∧
-  |p.1| ≤ 7/4 ∧ |p.2| ≤ 7/4 ∧ |p.1 + p.2| ≤ 7/4}
-
-def dodecOpen : Set Pt := {p | |2*p.1 + p.2| < 3 ∧ |p.1 + 2*p.2| < 3 ∧ |p.1 - p.2| < 3 ∧
-  |p.1| < 7/4 ∧ |p.2| < 7/4 ∧ |p.1 + p.2| < 7/4}
-
-theorem dodecReg_convex : Convex ℝ dodecReg := by
-  intro p hp q hq s t hs ht hst
-  simp only [dodecReg, mem_ofPred_eq] at hp hq ⊢
-  obtain ⟨hp1, hp2, hp3, hp4, hp5, hp6⟩ := hp
-  obtain ⟨hq1, hq2, hq3, hq4, hq5, hq6⟩ := hq
-  have hsp : ∀ x : ℝ, s * |x| = |s * x| := by
-    intro x; rw [abs_mul, abs_of_nonneg hs]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have e : 2*(s • p + t • q).1 + (s • p + t • q).2 = s*(2*p.1+p.2) + t*(2*q.1+q.2) := by
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
-    rw [e]
-    calc |s*(2*p.1+p.2) + t*(2*q.1+q.2)|
-        ≤ |s*(2*p.1+p.2)| + |t*(2*q.1+q.2)| := abs_add_le _ _
-      _ = s * |2*p.1+p.2| + t * |2*q.1+q.2| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * 3 + t * 3 := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp1 hs
-          · exact mul_le_mul_of_nonneg_left hq1 ht
-      _ = 3 := by rw [← add_mul, hst, one_mul]
-  · have e : (s • p + t • q).1 + 2*(s • p + t • q).2 = s*(p.1+2*p.2) + t*(q.1+2*q.2) := by
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
-    rw [e]
-    calc |s*(p.1+2*p.2) + t*(q.1+2*q.2)|
-        ≤ |s*(p.1+2*p.2)| + |t*(q.1+2*q.2)| := abs_add_le _ _
-      _ = s * |p.1+2*p.2| + t * |q.1+2*q.2| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * 3 + t * 3 := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp2 hs
-          · exact mul_le_mul_of_nonneg_left hq2 ht
-      _ = 3 := by rw [← add_mul, hst, one_mul]
-  · have e : (s • p + t • q).1 - (s • p + t • q).2 = s*(p.1-p.2) + t*(q.1-q.2) := by
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
-    rw [e]
-    calc |s*(p.1-p.2) + t*(q.1-q.2)|
-        ≤ |s*(p.1-p.2)| + |t*(q.1-q.2)| := abs_add_le _ _
-      _ = s * |p.1-p.2| + t * |q.1-q.2| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * 3 + t * 3 := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp3 hs
-          · exact mul_le_mul_of_nonneg_left hq3 ht
-      _ = 3 := by rw [← add_mul, hst, one_mul]
-  · have e : (s • p + t • q).1 = s*(p.1) + t*(q.1) := by
-      simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-    rw [e]
-    calc |s*(p.1) + t*(q.1)|
-        ≤ |s*(p.1)| + |t*(q.1)| := abs_add_le _ _
-      _ = s * |p.1| + t * |q.1| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * (7/4) + t * (7/4) := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp4 hs
-          · exact mul_le_mul_of_nonneg_left hq4 ht
-      _ = 7/4 := by rw [← add_mul, hst, one_mul]
-  · have e : (s • p + t • q).2 = s*(p.2) + t*(q.2) := by
-      simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-    rw [e]
-    calc |s*(p.2) + t*(q.2)|
-        ≤ |s*(p.2)| + |t*(q.2)| := abs_add_le _ _
-      _ = s * |p.2| + t * |q.2| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * (7/4) + t * (7/4) := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp5 hs
-          · exact mul_le_mul_of_nonneg_left hq5 ht
-      _ = 7/4 := by rw [← add_mul, hst, one_mul]
-  · have e : (s • p + t • q).1 + (s • p + t • q).2 = s*(p.1+p.2) + t*(q.1+q.2) := by
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
-    rw [e]
-    calc |s*(p.1+p.2) + t*(q.1+q.2)|
-        ≤ |s*(p.1+p.2)| + |t*(q.1+q.2)| := abs_add_le _ _
-      _ = s * |p.1+p.2| + t * |q.1+q.2| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht]
-      _ ≤ s * (7/4) + t * (7/4) := by
-          apply add_le_add
-          · exact mul_le_mul_of_nonneg_left hp6 hs
-          · exact mul_le_mul_of_nonneg_left hq6 ht
-      _ = 7/4 := by rw [← add_mul, hst, one_mul]
-
-theorem dodecReg_closed : IsClosed dodecReg := by
-  have hcont : Continuous fun p : Pt =>
-      (|2*p.1+p.2|, |p.1+2*p.2|, |p.1-p.2|, |p.1|, |p.2|, |p.1+p.2|) := by fun_prop
-  have h : dodecReg = (fun p : Pt =>
-      (|2*p.1+p.2|, |p.1+2*p.2|, |p.1-p.2|, |p.1|, |p.2|, |p.1+p.2|)) ⁻¹'
-      Set.Iic (3, 3, 3, 7/4, 7/4, 7/4) := by
-    ext p
-    simp only [dodecReg, mem_ofPred_eq, mem_preimage, mem_Iic, Prod.le_def]
-  rw [h]
-  exact isClosed_Iic.preimage hcont
-
-theorem dodecReg_bounded : Bornology.IsBounded dodecReg := by
-  refine (Metric.isBounded_closedBall (x := (0 : Pt)) (r := 7/4)).subset ?_
-  intro p hp
-  simp only [dodecReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hp
-  obtain ⟨h4a, h4b⟩ := abs_le.1 h4
-  obtain ⟨h5a, h5b⟩ := abs_le.1 h5
-  rw [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-  simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
-  exact ⟨by linarith, by linarith⟩
-
-private lemma shift_bound {m n δ : ℝ} (hmn : |m| + |n| ≤ 3) {a b : ℝ}
-    (ha : |a| < δ/3) (hb : |b| < δ/3) (hδ : 0 ≤ δ) : |m*a + n*b| ≤ δ := by
-  have h1 : |m*a| ≤ |m| * (δ/3) := by
-    rw [abs_mul]; exact mul_le_mul_of_nonneg_left (le_of_lt ha) (abs_nonneg m)
-  have h2 : |n*b| ≤ |n| * (δ/3) := by
-    rw [abs_mul]; exact mul_le_mul_of_nonneg_left (le_of_lt hb) (abs_nonneg n)
-  calc |m*a + n*b| ≤ |m*a| + |n*b| := abs_add_le _ _
-    _ ≤ |m| * (δ/3) + |n| * (δ/3) := add_le_add h1 h2
-    _ = (|m|+|n|) * (δ/3) := by ring
-    _ ≤ 3 * (δ/3) := by
-        apply mul_le_mul_of_nonneg_right hmn; linarith
-    _ = δ := by ring
-
-theorem dodecReg_interior : interior dodecReg = dodecOpen := by
-  apply Subset.antisymm
-  · intro p hp
-    have hpR : p ∈ dodecReg := interior_subset hp
-    simp only [dodecReg, mem_ofPred_eq] at hpR
-    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hpR
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · by_contra hlt
-      refine push_out (c := 3) (m := 2) (n := 1) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (1/2, 0)) (by norm_num) ?_
-      · intro q hq; simpa using hq.1
-      · simpa using (le_antisymm h1 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out (c := 3) (m := 1) (n := 2) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (0, 1/2)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.1
-      · simpa using (le_antisymm h2 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out (c := 3) (m := 1) (n := -1) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
-      · intro q hq
-        have h' : |(1:ℝ)*q.1 + (-1)*q.2| ≤ 3 := by
-          rw [show (1:ℝ)*q.1 + (-1)*q.2 = q.1 - q.2 by ring]; exact hq.2.2.1
-        exact h'
-      · have h' : |(1:ℝ)*p.1 + (-1)*p.2| = 3 := by
-          rw [show (1:ℝ)*p.1 + (-1)*p.2 = p.1 - p.2 by ring]
-          exact le_antisymm h3 (not_lt.1 hlt)
-        exact h'
-    · by_contra hlt
-      refine push_out (c := 7/4) (m := 1) (n := 0) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.2.2.1
-      · simpa using (le_antisymm h4 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out (c := 7/4) (m := 0) (n := 1) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (0, 1)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.2.2.2.1
-      · simpa using (le_antisymm h5 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out (c := 7/4) (m := 1) (n := 1) (by norm_num) (S := dodecReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.2.2.2.2
-      · simpa using (le_antisymm h6 (not_lt.1 hlt))
-  · intro p hp
-    simp only [dodecOpen, mem_ofPred_eq] at hp
-    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hp
-    set δ : ℝ := min (3 - |2*p.1+p.2|) (min (3 - |p.1+2*p.2|)
-      (min (3 - |p.1-p.2|) (min (7/4 - |p.1|) (min (7/4 - |p.2|) (7/4 - |p.1+p.2|)))))
-      with hδdef
-    have hδ1 : 0 < 3 - |2*p.1+p.2| := by linarith
-    have hδ2 : 0 < 3 - |p.1+2*p.2| := by linarith
-    have hδ3 : 0 < 3 - |p.1-p.2| := by linarith
-    have hδ4 : 0 < 7/4 - |p.1| := by linarith
-    have hδ5 : 0 < 7/4 - |p.2| := by linarith
-    have hδ6 : 0 < 7/4 - |p.1+p.2| := by linarith
-    have hδ : 0 < δ := by
-      simp only [hδdef]
-      exact lt_min hδ1 (lt_min hδ2 (lt_min hδ3 (lt_min hδ4 (lt_min hδ5 hδ6))))
-    have hδA : δ ≤ 3 - |2*p.1+p.2| := by simp only [hδdef]; exact min_le_left _ _
-    have hδB : δ ≤ 3 - |p.1+2*p.2| := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_left _ _)
-    have hδC : δ ≤ 3 - |p.1-p.2| := by
-      simp only [hδdef]
-      exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))
-    have hδD : δ ≤ 7/4 - |p.1| := by
-      simp only [hδdef]
-      exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _)
-        (le_trans (min_le_right _ _) (min_le_left _ _)))
-    have hδE : δ ≤ 7/4 - |p.2| := by
-      simp only [hδdef]
-      exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _)
-        (le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))))
-    have hδF : δ ≤ 7/4 - |p.1+p.2| := by
-      simp only [hδdef]
-      exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _)
-        (le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _))))
-    have hsub : Metric.ball p (δ/3) ⊆ dodecReg := by
-      intro q hq
-      simp only [dodecReg, mem_ofPred_eq]
-      have hd : max |q.1 - p.1| |q.2 - p.2| < δ/3 := by
-        simpa [Metric.mem_ball, Prod.dist_eq, Real.dist_eq] using hq
-      have hd1 : |q.1 - p.1| < δ/3 := lt_of_le_of_lt (le_max_left _ _) hd
-      have hd2 : |q.2 - p.2| < δ/3 := lt_of_le_of_lt (le_max_right _ _) hd
-      have s21 : |2*(q.1-p.1) + 1*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      have s12 : |1*(q.1-p.1) + 2*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      have s1m1 : |1*(q.1-p.1) + (-1)*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      have s10 : |1*(q.1-p.1) + 0*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      have s01 : |0*(q.1-p.1) + 1*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      have s11 : |1*(q.1-p.1) + 1*(q.2-p.2)| ≤ δ := shift_bound (by norm_num) hd1 hd2 hδ.le
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-      · have e : 2*q.1 + q.2 = (2*p.1+p.2) + (2*(q.1-p.1) + 1*(q.2-p.2)) := by ring
-        rw [e]
-        calc |(2*p.1+p.2) + (2*(q.1-p.1) + 1*(q.2-p.2))|
-            ≤ |2*p.1+p.2| + |2*(q.1-p.1) + 1*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |2*p.1+p.2| + δ := by linarith
-          _ ≤ 3 := by linarith
-      · have e : q.1 + 2*q.2 = (p.1+2*p.2) + (1*(q.1-p.1) + 2*(q.2-p.2)) := by ring
-        rw [e]
-        calc |(p.1+2*p.2) + (1*(q.1-p.1) + 2*(q.2-p.2))|
-            ≤ |p.1+2*p.2| + |1*(q.1-p.1) + 2*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.1+2*p.2| + δ := by linarith
-          _ ≤ 3 := by linarith
-      · have e : q.1 - q.2 = (p.1-p.2) + (1*(q.1-p.1) + (-1)*(q.2-p.2)) := by ring
-        rw [e]
-        calc |(p.1-p.2) + (1*(q.1-p.1) + (-1)*(q.2-p.2))|
-            ≤ |p.1-p.2| + |1*(q.1-p.1) + (-1)*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.1-p.2| + δ := by linarith
-          _ ≤ 3 := by linarith
-      · have e : q.1 = p.1 + (1*(q.1-p.1) + 0*(q.2-p.2)) := by ring
-        rw [e]
-        calc |p.1 + (1*(q.1-p.1) + 0*(q.2-p.2))|
-            ≤ |p.1| + |1*(q.1-p.1) + 0*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.1| + δ := by linarith
-          _ ≤ 7/4 := by linarith
-      · have e : q.2 = p.2 + (0*(q.1-p.1) + 1*(q.2-p.2)) := by ring
-        rw [e]
-        calc |p.2 + (0*(q.1-p.1) + 1*(q.2-p.2))|
-            ≤ |p.2| + |0*(q.1-p.1) + 1*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.2| + δ := by linarith
-          _ ≤ 7/4 := by linarith
-      · have e : q.1 + q.2 = (p.1+p.2) + (1*(q.1-p.1) + 1*(q.2-p.2)) := by ring
-        rw [e]
-        calc |(p.1+p.2) + (1*(q.1-p.1) + 1*(q.2-p.2))|
-            ≤ |p.1+p.2| + |1*(q.1-p.1) + 1*(q.2-p.2)| := abs_add_le _ _
-          _ ≤ |p.1+p.2| + δ := by linarith
-          _ ≤ 7/4 := by linarith
-    exact mem_interior_iff_mem_nhds.mpr
-      (Filter.mem_of_superset (Metric.ball_mem_nhds p (by linarith)) hsub)
-
-theorem dodecReg_frontier : frontier dodecReg = dodecReg \ dodecOpen := by
-  rw [frontier, dodecReg_closed.closure_eq, dodecReg_interior]
-
-theorem dodecReg_zero_mem_interior : (0 : Pt) ∈ interior dodecReg := by
-  rw [dodecReg_interior]
-  simp only [dodecOpen, mem_ofPred_eq]
-  norm_num
-
-theorem dodecReg_closure_interior : closure (interior dodecReg) = dodecReg := by
-  rw [dodecReg_convex.closure_interior_eq_closure_of_nonempty_interior
-    ⟨0, dodecReg_zero_mem_interior⟩, dodecReg_closed.closure_eq]
-
-theorem dodecReg_closedDisk : Nonempty (dodecReg ≃ₜ ↥(windowBox 1)) := by
-  obtain ⟨e, -, h2, -⟩ := exists_homeomorph_image_eq (s := dodecReg) (t := (windowBox 1 : Set Pt))
-    dodecReg_convex ⟨0, dodecReg_zero_mem_interior⟩
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr dodecReg_bounded)
-    windowBox_convex windowBox_interior_nonempty
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr windowBox_bounded)
-  have himg : e '' dodecReg = (windowBox 1 : Set Pt) := by
-    have h := h2
-    simp only [windowBox] at h ⊢
-    rwa [dodecReg_closed.closure_eq, isClosed_Icc.closure_eq] at h
-  have hf : ∀ x : ↥dodecReg, e (x : Pt) ∈ (windowBox 1 : Set Pt) := by
-    intro x
-    rw [← himg]
-    exact mem_image_of_mem e x.2
-  have hg : ∀ y : ↥(windowBox 1), e.symm (y : Pt) ∈ dodecReg := by
-    intro y
-    have hy : (y : Pt) ∈ e '' dodecReg := by rw [himg]; exact y.2
-    obtain ⟨x, hx, hxe⟩ := hy
-    rw [← hxe]
-    simpa using hx
-  exact ⟨{ toFun := fun x => ⟨e x, hf x⟩
-           invFun := fun y => ⟨e.symm y, hg y⟩
-           left_inv := fun x => Subtype.ext (by simp)
-           right_inv := fun y => Subtype.ext (by simp)
-           continuous_toFun := Continuous.subtype_mk
-             (e.continuous.comp continuous_subtype_val) hf
-           continuous_invFun := Continuous.subtype_mk
-             (e.symm.continuous.comp continuous_subtype_val) hg }⟩
-
-private lemma affine_const_on_seg {m n c : ℝ} {a b : Pt}
-    (ha : m*a.1 + n*a.2 = c) (hb : m*b.1 + n*b.2 = c) :
-    ∀ p ∈ segment ℝ a b, m*p.1 + n*p.2 = c := by
-  intro p hp
-  rw [mem_segment_iff] at hp
-  obtain ⟨t, ht, hpt⟩ := hp
-  rw [← hpt]
-  simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-  have e : m*((1-t)*a.1 + t*b.1) + n*((1-t)*a.2 + t*b.2)
-      = (1-t)*(m*a.1 + n*a.2) + t*(m*b.1 + n*b.2) := by ring
-  rw [e, ha, hb]; ring
-
-lemma dodecV_mem (i : Fin 12) : dodecV i ∈ dodecReg := by
-  fin_cases i <;> simp [dodecV, dodecVq, dodecReg] <;> norm_num
-
-lemma dodec_edge_subset_frontier (i : Fin 12) :
-    segment ℝ (dodecV i) (dodecV (i + 1)) ⊆ dodecReg \ dodecOpen := by
-  fin_cases i
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 0) (dodecV_mem (0+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 1) (c := -7/4)
-      (a := dodecV 0) (b := dodecV (0+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.2.2
-    have hE : p.1 + p.2 = -7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 1) (dodecV_mem (1+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 2) (c := -3)
-      (a := dodecV 1) (b := dodecV (1+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.1
-    have hE : p.1 + 2*p.2 = -3 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 2) (dodecV_mem (2+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 0) (n := 1) (c := -7/4)
-      (a := dodecV 2) (b := dodecV (2+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.2.1
-    have hE : p.2 = -7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 3) (dodecV_mem (3+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := -1) (c := 3)
-      (a := dodecV 3) (b := dodecV (3+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.1
-    have hE : p.1 - p.2 = 3 := by
-      have h := hL p hp
-      rw [show (1:ℝ)*p.1 + (-1)*p.2 = p.1 - p.2 by ring] at h
-      exact h
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 4) (dodecV_mem (4+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 0) (c := 7/4)
-      (a := dodecV 4) (b := dodecV (4+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.1
-    have hE : p.1 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 5) (dodecV_mem (5+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 2) (n := 1) (c := 3)
-      (a := dodecV 5) (b := dodecV (5+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.1
-    have hE : 2*p.1 + p.2 = 3 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 6) (dodecV_mem (6+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 1) (c := 7/4)
-      (a := dodecV 6) (b := dodecV (6+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.2.2
-    have hE : p.1 + p.2 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 7) (dodecV_mem (7+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 2) (c := 3)
-      (a := dodecV 7) (b := dodecV (7+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.1
-    have hE : p.1 + 2*p.2 = 3 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 8) (dodecV_mem (8+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 0) (n := 1) (c := 7/4)
-      (a := dodecV 8) (b := dodecV (8+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.2.1
-    have hE : p.2 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 9) (dodecV_mem (9+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := -1) (c := -3)
-      (a := dodecV 9) (b := dodecV (9+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.1
-    have hE : p.1 - p.2 = -3 := by
-      have h := hL p hp
-      rw [show (1:ℝ)*p.1 + (-1)*p.2 = p.1 - p.2 by ring] at h
-      exact h
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 10) (dodecV_mem (10+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 0) (c := -7/4)
-      (a := dodecV 10) (b := dodecV (10+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2.2.1
-    have hE : p.1 = -7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨dodecReg_convex.segment_subset (dodecV_mem 11) (dodecV_mem (11+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 2) (n := 1) (c := -3)
-      (a := dodecV 11) (b := dodecV (11+1))
-      (by simp [dodecV, dodecVq]; try norm_num) (by simp [dodecV, dodecVq]; try norm_num)
-    intro hopen
-    simp only [dodecOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.1
-    have hE : 2*p.1 + p.2 = -3 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-
-lemma dodec_frontier_subset_edges :
-    dodecReg \ dodecOpen ⊆ ⋃ i : Fin 12, segment ℝ (dodecV i) (dodecV (i + 1)) := by
-  rintro p ⟨hp, hnopen⟩
-  simp only [dodecReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hp
-  simp only [dodecOpen, mem_ofPred_eq] at hnopen
-  obtain ⟨h1a, h1b⟩ := abs_le.1 h1
-  obtain ⟨h2a, h2b⟩ := abs_le.1 h2
-  obtain ⟨h3a, h3b⟩ := abs_le.1 h3
-  obtain ⟨h4a, h4b⟩ := abs_le.1 h4
-  obtain ⟨h5a, h5b⟩ := abs_le.1 h5
-  obtain ⟨h6a, h6b⟩ := abs_le.1 h6
-  have hcases : |2*p.1 + p.2| = 3 ∨ |p.1 + 2*p.2| = 3 ∨ |p.1 - p.2| = 3 ∨
-      |p.1| = 7/4 ∨ |p.2| = 7/4 ∨ |p.1 + p.2| = 7/4 := by
-    by_contra hh
-    simp only [not_or] at hh
-    exact hnopen ⟨lt_of_le_of_ne h1 hh.1, lt_of_le_of_ne h2 hh.2.1,
-      lt_of_le_of_ne h3 hh.2.2.1, lt_of_le_of_ne h4 hh.2.2.2.1,
-      lt_of_le_of_ne h5 hh.2.2.2.2.1, lt_of_le_of_ne h6 hh.2.2.2.2.2⟩
-  rcases hcases with hL1 | hL2 | hL3 | hL4 | hL5 | hL6
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 3)).1 hL1 with h | h
-    · refine mem_iUnion.2 ⟨⟨5, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨-2*p.1 + 7/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨11, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨2*p.1 + 7/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 3)).1 hL2 with h | h
-    · refine mem_iUnion.2 ⟨⟨7, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨-p.1 + 1/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨1, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨p.1 + 1/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 3)).1 hL3 with h | h
-    · refine mem_iUnion.2 ⟨⟨3, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨2*p.1 - 5/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨9, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨-2*p.1 - 5/2, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 7/4)).1 hL4 with h | h
-    · refine mem_iUnion.2 ⟨⟨4, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(4/3)*p.2 + 5/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨10, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(-4/3)*p.2 + 5/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 7/4)).1 hL5 with h | h
-    · refine mem_iUnion.2 ⟨⟨8, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(-4/3)*p.1 - 2/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨2, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(4/3)*p.1 - 2/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-  · rcases (abs_eq (by norm_num : (0:ℝ) ≤ 7/4)).1 hL6 with h | h
-    · refine mem_iUnion.2 ⟨⟨6, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(-4/3)*p.1 + 5/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-    · refine mem_iUnion.2 ⟨⟨0, by norm_num⟩, ?_⟩
-      rw [mem_segment_iff]
-      refine ⟨(4/3)*p.1 + 5/3, ?_, ?_⟩
-      · constructor <;> linarith
-      · ext <;> simp [dodecV, dodecVq] <;> linarith
-
-theorem dodecReg_boundary : frontier dodecReg = dodecPoly.boundary ℝ := by
-  rw [dodecReg_frontier]
-  apply Subset.antisymm
-  · intro p hp
-    have h := dodec_frontier_subset_edges hp
-    simpa only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, dodecPoly,
-      affineSegment_eq_segment, dodecV_rot] using h
-  · intro p hp
-    simp only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, dodecPoly,
-      affineSegment_eq_segment, dodecV_rot] at hp
-    obtain ⟨i, hi⟩ := hp
-    exact dodec_edge_subset_frontier i hi
-
-def dodecTile : Tile where
-  sideCount := 12
-  atLeastThree := by norm_num
-  polygon := dodecPoly
-  distinctCorners := dodecV_injective
-  genuineCorners := dodecV_genuine
-  region := dodecReg
-  closedDisk := dodecReg_closedDisk
-  regularRegion := dodecReg_closure_interior
-  boundaryEq := dodecReg_boundary
-
-private lemma push_out_le {c m n : ℝ} {S : Set Pt}
-    (hS : S ⊆ {q : Pt | m*q.1 + n*q.2 ≤ c}) {p : Pt} (hint : p ∈ interior S)
-    {v : Pt} (hv : 0 < m*v.1 + n*v.2) (heq : m*p.1 + n*p.2 = c) : False := by
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 isOpen_interior p hint
-  set K : ℝ := |v.1| + |v.2| + 1 with hK
-  have hKpos : 0 < K := by have a := abs_nonneg v.1; have b := abs_nonneg v.2; simp only [hK]; linarith
-  have hvK1 : |v.1| ≤ K := by simp only [hK]; linarith [abs_nonneg v.2]
-  have hvK2 : |v.2| ≤ K := by simp only [hK]; linarith [abs_nonneg v.1]
-  set δ : ℝ := ε / (2*K) with hδ
-  have hδpos : 0 < δ := by simp only [hδ]; positivity
-  have hδK : δ * K = ε/2 := by simp only [hδ]; field_simp
-  set q : Pt := (p.1 + δ*v.1, p.2 + δ*v.2) with hq
-  have hmem : q ∈ Metric.ball p ε := by
-    rw [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-    have e1 : q.1 - p.1 = δ*v.1 := by simp only [hq]; ring
-    have e2 : q.2 - p.2 = δ*v.2 := by simp only [hq]; ring
-    rw [e1, e2]
-    refine max_lt ?_ ?_
-    · have hh : |δ * v.1| = δ * |v.1| := by rw [abs_mul, abs_of_pos hδpos]
-      rw [hh]; nlinarith
-    · have hh : |δ * v.2| = δ * |v.2| := by rw [abs_mul, abs_of_pos hδpos]
-      rw [hh]; nlinarith
-  have hb : m*q.1 + n*q.2 ≤ c := hS (interior_subset (hball hmem))
-  have eL : m*q.1 + n*q.2 = (m*p.1 + n*p.2) + δ*(m*v.1 + n*v.2) := by
-    simp only [hq]; ring
-  rw [eL, heq] at hb
-  have : 0 < δ*(m*v.1 + n*v.2) := by nlinarith
-  linarith
-
-noncomputable def triV : Fin 3 → Pt := ![⟨5/4,1/2⟩, ⟨5/4,5/4⟩, ⟨1/2,5/4⟩]
-
-noncomputable def triPoly : Polygon Pt 3 := ⟨triV⟩
-
-lemma triV_injective : Function.Injective triV := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [triV] <;> norm_num at h
-
-lemma triV_genuine : ∀ i : Fin 3, ¬ Collinear ℝ
-    ({triV i, triV (finRotate 3 i), triV (finRotate 3 (finRotate 3 i))} : Set Pt) := by
-  intro i
-  fin_cases i <;>
-    (intro h; have := collinear_det_zero h; simp [triV] at this; norm_num at this)
-
-def triReg : Set Pt := {p | p.1 ≤ 5/4 ∧ p.2 ≤ 5/4 ∧ 7/4 ≤ p.1 + p.2}
-
-def triOpen : Set Pt := {p | p.1 < 5/4 ∧ p.2 < 5/4 ∧ 7/4 < p.1 + p.2}
-
-theorem triReg_convex : Convex ℝ triReg := by
-  intro p hp q hq s t hs ht hst
-  simp only [triReg, mem_ofPred_eq] at hp hq ⊢
-  obtain ⟨hp1, hp2, hp3⟩ := hp
-  obtain ⟨hq1, hq2, hq3⟩ := hq
-  have e1 : (s • p + t • q).1 = s*p.1 + t*q.1 := by
-    simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-  have e2 : (s • p + t • q).2 = s*p.2 + t*q.2 := by
-    simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [e1]; nlinarith
-  · rw [e2]; nlinarith
-  · rw [show (s • p + t • q).1 + (s • p + t • q).2 = s*(p.1+p.2) + t*(q.1+q.2) by
-      rw [e1, e2]; ring]
-    nlinarith
-
-theorem triReg_closed : IsClosed triReg := by
-  have hcont : Continuous fun p : Pt => (p.1, p.2, -(p.1 + p.2)) := by fun_prop
-  have h : triReg = (fun p : Pt => (p.1, p.2, -(p.1 + p.2))) ⁻¹' Set.Iic (5/4, 5/4, -7/4) := by
-    ext p
-    simp only [triReg, mem_ofPred_eq, mem_preimage, mem_Iic, Prod.le_def]
-    constructor <;> intro hp <;> refine ⟨hp.1, hp.2.1, ?_⟩ <;> linarith [hp.2.2]
-  rw [h]
-  exact isClosed_Iic.preimage hcont
-
-theorem triReg_bounded : Bornology.IsBounded triReg := by
-  refine (Metric.isBounded_closedBall (x := (0 : Pt)) (r := 2)).subset ?_
-  intro p hp
-  simp only [triReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3⟩ := hp
-  have hx : 1/2 ≤ p.1 := by linarith
-  rw [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-  simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
-  constructor <;> rw [abs_le] <;> constructor <;> linarith
-
-theorem triReg_interior : interior triReg = triOpen := by
-  apply Subset.antisymm
-  · intro p hp
-    have hpR : p ∈ triReg := interior_subset hp
-    simp only [triReg, mem_ofPred_eq] at hpR
-    obtain ⟨h1, h2, h3⟩ := hpR
-    refine ⟨?_, ?_, ?_⟩
-    · by_contra hlt
-      refine push_out_le (c := 5/4) (m := 1) (n := 0) (S := triReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
-      · intro q hq; simpa using hq.1
-      · simpa using (le_antisymm h1 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out_le (c := 5/4) (m := 0) (n := 1) (S := triReg) ?_ hp
-        (v := (0, 1)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.1
-      · simpa using (le_antisymm h2 (not_lt.1 hlt))
-    · by_contra hlt
-      refine push_out_le (c := -7/4) (m := -1) (n := -1) (S := triReg) ?_ hp
-        (v := (-1, 0)) (by norm_num) ?_
-      · intro q hq
-        have h := hq.2.2
-        simpa using (show -1*q.1 + -1*q.2 ≤ (-7/4 : ℝ) by linarith)
-      · have h4 : 7/4 = p.1 + p.2 := le_antisymm h3 (not_lt.1 hlt)
-        simpa using (show -1*p.1 + -1*p.2 = (-7/4 : ℝ) by linarith)
-  · intro p hp
-    simp only [triOpen, mem_ofPred_eq] at hp
-    obtain ⟨h1, h2, h3⟩ := hp
-    set δ : ℝ := min (5/4 - p.1) (min (5/4 - p.2) (p.1 + p.2 - 7/4)) with hδdef
-    have hδ1 : 0 < 5/4 - p.1 := by linarith
-    have hδ2 : 0 < 5/4 - p.2 := by linarith
-    have hδ3 : 0 < p.1 + p.2 - 7/4 := by linarith
-    have hδ : 0 < δ := by simp only [hδdef]; exact lt_min hδ1 (lt_min hδ2 hδ3)
-    have hδA : δ ≤ 5/4 - p.1 := by simp only [hδdef]; exact min_le_left _ _
-    have hδB : δ ≤ 5/4 - p.2 := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_left _ _)
-    have hδC : δ ≤ p.1 + p.2 - 7/4 := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_right _ _)
-    have hsub : Metric.ball p (δ/3) ⊆ triReg := by
-      intro q hq
-      simp only [triReg, mem_ofPred_eq]
-      have hd : max |q.1 - p.1| |q.2 - p.2| < δ/3 := by
-        simpa [Metric.mem_ball, Prod.dist_eq, Real.dist_eq] using hq
-      have hd1 : |q.1 - p.1| < δ/3 := lt_of_le_of_lt (le_max_left _ _) hd
-      have hd2 : |q.2 - p.2| < δ/3 := lt_of_le_of_lt (le_max_right _ _) hd
-      obtain ⟨hd1a, hd1b⟩ := abs_lt.1 hd1
-      obtain ⟨hd2a, hd2b⟩ := abs_lt.1 hd2
-      have e1 : q.1 = p.1 + (q.1 - p.1) := by ring
-      have e2 : q.2 = p.2 + (q.2 - p.2) := by ring
-      refine ⟨?_, ?_, ?_⟩
-      · rw [e1]; linarith
-      · rw [e2]; linarith
-      · rw [show q.1 + q.2 = (p.1 + p.2) + ((q.1 - p.1) + (q.2 - p.2)) by ring]
-        linarith
-    have hball_nhds : Metric.ball p (δ/3) ∈ nhds p := Metric.ball_mem_nhds p (by linarith)
-    exact mem_interior_iff_mem_nhds.mpr (Filter.mem_of_superset hball_nhds hsub)
-
-theorem triReg_frontier : frontier triReg = triReg \ triOpen := by
-  rw [frontier, triReg_closed.closure_eq, triReg_interior]
-
-theorem triReg_zero_mem_interior : (⟨1,1⟩ : Pt) ∈ interior triReg := by
-  rw [triReg_interior]
-  simp only [triOpen, mem_ofPred_eq]
-  norm_num
-
-theorem triReg_closure_interior : closure (interior triReg) = triReg := by
-  rw [triReg_convex.closure_interior_eq_closure_of_nonempty_interior
-    ⟨⟨1,1⟩, triReg_zero_mem_interior⟩, triReg_closed.closure_eq]
-
-theorem triReg_closedDisk : Nonempty (triReg ≃ₜ ↥(windowBox 1)) := by
-  obtain ⟨e, -, h2, -⟩ := exists_homeomorph_image_eq (s := triReg) (t := (windowBox 1 : Set Pt))
-    triReg_convex ⟨⟨1,1⟩, triReg_zero_mem_interior⟩
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr triReg_bounded)
-    windowBox_convex windowBox_interior_nonempty
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr windowBox_bounded)
-  have himg : e '' triReg = (windowBox 1 : Set Pt) := by
-    have h := h2
-    simp only [windowBox] at h ⊢
-    rwa [triReg_closed.closure_eq, isClosed_Icc.closure_eq] at h
-  have hf : ∀ x : ↥triReg, e (x : Pt) ∈ (windowBox 1 : Set Pt) := by
-    intro x
-    rw [← himg]
-    exact mem_image_of_mem e x.2
-  have hg : ∀ y : ↥(windowBox 1), e.symm (y : Pt) ∈ triReg := by
-    intro y
-    have hy : (y : Pt) ∈ e '' triReg := by rw [himg]; exact y.2
-    obtain ⟨x, hx, hxe⟩ := hy
-    rw [← hxe]
-    simpa using hx
-  exact ⟨{ toFun := fun x => ⟨e x, hf x⟩
-           invFun := fun y => ⟨e.symm y, hg y⟩
-           left_inv := fun x => Subtype.ext (by simp)
-           right_inv := fun y => Subtype.ext (by simp)
-           continuous_toFun := Continuous.subtype_mk
-             (e.continuous.comp continuous_subtype_val) hf
-           continuous_invFun := Continuous.subtype_mk
-             (e.symm.continuous.comp continuous_subtype_val) hg }⟩
-
-lemma finRotate_three : ∀ i : Fin 3, finRotate 3 i = i + 1 := by decide
-
-lemma triV_rot (i : Fin 3) : triV (finRotate 3 i) = triV (i + 1) := by rw [finRotate_three]
-
-lemma triV_mem (i : Fin 3) : triV i ∈ triReg := by
-  fin_cases i <;> simp [triV, triReg] <;> norm_num
-
-lemma tri_edge_subset_frontier (i : Fin 3) :
-    segment ℝ (triV i) (triV (i + 1)) ⊆ triReg \ triOpen := by
-  fin_cases i
-  · intro p hp
-    refine ⟨triReg_convex.segment_subset (triV_mem 0) (triV_mem (0+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 0) (c := 5/4)
-      (a := triV 0) (b := triV (0+1))
-      (by simp [triV]; try norm_num) (by simp [triV]; try norm_num)
-    intro hopen
-    simp only [triOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.1
-    have hE : p.1 = 5/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨triReg_convex.segment_subset (triV_mem 1) (triV_mem (1+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 0) (n := 1) (c := 5/4)
-      (a := triV 1) (b := triV (1+1))
-      (by simp [triV]; try norm_num) (by simp [triV]; try norm_num)
-    intro hopen
-    simp only [triOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.1
-    have hE : p.2 = 5/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨triReg_convex.segment_subset (triV_mem 2) (triV_mem (2+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 1) (c := 7/4)
-      (a := triV 2) (b := triV (2+1))
-      (by simp [triV]; try norm_num) (by simp [triV]; try norm_num)
-    intro hopen
-    simp only [triOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2
-    have hE : p.1 + p.2 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-
-lemma tri_frontier_subset_edges :
-    triReg \ triOpen ⊆ ⋃ i : Fin 3, segment ℝ (triV i) (triV (i + 1)) := by
-  rintro p ⟨hp, hnopen⟩
-  simp only [triReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3⟩ := hp
-  simp only [triOpen, mem_ofPred_eq] at hnopen
-  have hcases : p.1 = 5/4 ∨ p.2 = 5/4 ∨ p.1 + p.2 = 7/4 := by
-    by_contra hh
-    simp only [not_or] at hh
-    exact hnopen ⟨lt_of_le_of_ne h1 hh.1, lt_of_le_of_ne h2 hh.2.1,
-      lt_of_le_of_ne h3 (Ne.symm hh.2.2)⟩
-  rcases hcases with hc | hc | hc
-  · refine mem_iUnion.2 ⟨⟨0, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(4/3)*p.2 - 2/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [triV] <;> linarith
-  · refine mem_iUnion.2 ⟨⟨1, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(5 - 4*p.1)/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [triV] <;> linarith
-  · refine mem_iUnion.2 ⟨⟨2, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(4/3)*p.1 - 2/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [triV] <;> linarith
-
-theorem triReg_boundary : frontier triReg = triPoly.boundary ℝ := by
-  rw [triReg_frontier]
-  apply Subset.antisymm
-  · intro p hp
-    have h := tri_frontier_subset_edges hp
-    simpa only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, triPoly,
-      affineSegment_eq_segment, triV_rot] using h
-  · intro p hp
-    simp only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, triPoly,
-      affineSegment_eq_segment, triV_rot] at hp
-    obtain ⟨i, hi⟩ := hp
-    exact tri_edge_subset_frontier i hi
-
-noncomputable def triTile : Tile where
-  sideCount := 3
-  atLeastThree := by norm_num
-  polygon := triPoly
-  distinctCorners := triV_injective
-  genuineCorners := triV_genuine
-  region := triReg
-  closedDisk := triReg_closedDisk
-  regularRegion := triReg_closure_interior
-  boundaryEq := triReg_boundary
-
-noncomputable def utriV : Fin 3 → Pt := ![⟨7/4,7/4⟩, ⟨7/4,5/2⟩, ⟨5/2,7/4⟩]
-
-noncomputable def utriPoly : Polygon Pt 3 := ⟨utriV⟩
-
-lemma utriV_injective : Function.Injective utriV := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [utriV] <;> norm_num at h
-
-lemma utriV_genuine : ∀ i : Fin 3, ¬ Collinear ℝ
-    ({utriV i, utriV (finRotate 3 i), utriV (finRotate 3 (finRotate 3 i))} : Set Pt) := by
-  intro i
-  fin_cases i <;>
-    (intro h; have := collinear_det_zero h; simp [utriV] at this; norm_num at this)
-
-def utriReg : Set Pt := {p | 7/4 ≤ p.1 ∧ 7/4 ≤ p.2 ∧ p.1 + p.2 ≤ 17/4}
-
-def utriOpen : Set Pt := {p | 7/4 < p.1 ∧ 7/4 < p.2 ∧ p.1 + p.2 < 17/4}
-
-theorem utriReg_convex : Convex ℝ utriReg := by
-  intro p hp q hq s t hs ht hst
-  simp only [utriReg, mem_ofPred_eq] at hp hq ⊢
-  obtain ⟨hp1, hp2, hp3⟩ := hp
-  obtain ⟨hq1, hq2, hq3⟩ := hq
-  have e1 : (s • p + t • q).1 = s*p.1 + t*q.1 := by
-    simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-  have e2 : (s • p + t • q).2 = s*p.2 + t*q.2 := by
-    simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [e1]; nlinarith
-  · rw [e2]; nlinarith
-  · rw [show (s • p + t • q).1 + (s • p + t • q).2 = s*(p.1+p.2) + t*(q.1+q.2) by
-      rw [e1, e2]; ring]
-    nlinarith
-
-theorem utriReg_closed : IsClosed utriReg := by
-  have hcont : Continuous fun p : Pt => (-p.1, -p.2, p.1 + p.2) := by fun_prop
-  have h : utriReg = (fun p : Pt => (-p.1, -p.2, p.1 + p.2)) ⁻¹' Set.Iic (-7/4, -7/4, 17/4) := by
-    ext p
-    simp only [utriReg, mem_ofPred_eq, mem_preimage, mem_Iic, Prod.le_def]
-    constructor
-    · intro hp
-      exact ⟨by linarith [hp.1], by linarith [hp.2.1], hp.2.2⟩
-    · intro hp
-      exact ⟨by linarith [hp.1], by linarith [hp.2.1], hp.2.2⟩
-  rw [h]
-  exact isClosed_Iic.preimage hcont
-
-theorem utriReg_bounded : Bornology.IsBounded utriReg := by
-  refine (Metric.isBounded_closedBall (x := (0 : Pt)) (r := 5/2)).subset ?_
-  intro p hp
-  simp only [utriReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3⟩ := hp
-  have hx : p.1 ≤ 5/2 := by linarith
-  have hy : p.2 ≤ 5/2 := by linarith
-  rw [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-  simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
-  constructor <;> rw [abs_le] <;> constructor <;> linarith
-
-theorem utriReg_interior : interior utriReg = utriOpen := by
-  apply Subset.antisymm
-  · intro p hp
-    have hpR : p ∈ utriReg := interior_subset hp
-    simp only [utriReg, mem_ofPred_eq] at hpR
-    obtain ⟨h1, h2, h3⟩ := hpR
-    refine ⟨?_, ?_, ?_⟩
-    · by_contra hlt
-      refine push_out_le (c := -7/4) (m := -1) (n := 0) (S := utriReg) ?_ hp
-        (v := (-1, 0)) (by norm_num) ?_
-      · intro q hq
-        have h := hq.1
-        simpa using (show -1*q.1 + 0*q.2 ≤ (-7/4 : ℝ) by linarith)
-      · have h4 : 7/4 = p.1 := le_antisymm h1 (not_lt.1 hlt)
-        simpa using (show -1*p.1 + 0*p.2 = (-7/4 : ℝ) by linarith)
-    · by_contra hlt
-      refine push_out_le (c := -7/4) (m := 0) (n := -1) (S := utriReg) ?_ hp
-        (v := (0, -1)) (by norm_num) ?_
-      · intro q hq
-        have h := hq.2.1
-        simpa using (show 0*q.1 + -1*q.2 ≤ (-7/4 : ℝ) by linarith)
-      · have h4 : 7/4 = p.2 := le_antisymm h2 (not_lt.1 hlt)
-        simpa using (show 0*p.1 + -1*p.2 = (-7/4 : ℝ) by linarith)
-    · by_contra hlt
-      refine push_out_le (c := 17/4) (m := 1) (n := 1) (S := utriReg) ?_ hp
-        (v := (1, 0)) (by norm_num) ?_
-      · intro q hq; simpa using hq.2.2
-      · simpa using (le_antisymm h3 (not_lt.1 hlt))
-  · intro p hp
-    simp only [utriOpen, mem_ofPred_eq] at hp
-    obtain ⟨h1, h2, h3⟩ := hp
-    set δ : ℝ := min (p.1 - 7/4) (min (p.2 - 7/4) (17/4 - (p.1 + p.2))) with hδdef
-    have hδ1 : 0 < p.1 - 7/4 := by linarith
-    have hδ2 : 0 < p.2 - 7/4 := by linarith
-    have hδ3 : 0 < 17/4 - (p.1 + p.2) := by linarith
-    have hδ : 0 < δ := by simp only [hδdef]; exact lt_min hδ1 (lt_min hδ2 hδ3)
-    have hδA : δ ≤ p.1 - 7/4 := by simp only [hδdef]; exact min_le_left _ _
-    have hδB : δ ≤ p.2 - 7/4 := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_left _ _)
-    have hδC : δ ≤ 17/4 - (p.1 + p.2) := by
-      simp only [hδdef]; exact le_trans (min_le_right _ _) (min_le_right _ _)
-    have hsub : Metric.ball p (δ/3) ⊆ utriReg := by
-      intro q hq
-      simp only [utriReg, mem_ofPred_eq]
-      have hd : max |q.1 - p.1| |q.2 - p.2| < δ/3 := by
-        simpa [Metric.mem_ball, Prod.dist_eq, Real.dist_eq] using hq
-      have hd1 : |q.1 - p.1| < δ/3 := lt_of_le_of_lt (le_max_left _ _) hd
-      have hd2 : |q.2 - p.2| < δ/3 := lt_of_le_of_lt (le_max_right _ _) hd
-      obtain ⟨hd1a, hd1b⟩ := abs_lt.1 hd1
-      obtain ⟨hd2a, hd2b⟩ := abs_lt.1 hd2
-      have e1 : q.1 = p.1 + (q.1 - p.1) := by ring
-      have e2 : q.2 = p.2 + (q.2 - p.2) := by ring
-      refine ⟨?_, ?_, ?_⟩
-      · rw [e1]; linarith
-      · rw [e2]; linarith
-      · rw [show q.1 + q.2 = (p.1 + p.2) + ((q.1 - p.1) + (q.2 - p.2)) by ring]
-        linarith
-    have hball_nhds : Metric.ball p (δ/3) ∈ nhds p := Metric.ball_mem_nhds p (by linarith)
-    exact mem_interior_iff_mem_nhds.mpr (Filter.mem_of_superset hball_nhds hsub)
-
-theorem utriReg_frontier : frontier utriReg = utriReg \ utriOpen := by
-  rw [frontier, utriReg_closed.closure_eq, utriReg_interior]
-
-theorem utriReg_point_mem_interior : (⟨2,2⟩ : Pt) ∈ interior utriReg := by
-  rw [utriReg_interior]
-  simp only [utriOpen, mem_ofPred_eq]
-  norm_num
-
-theorem utriReg_closure_interior : closure (interior utriReg) = utriReg := by
-  rw [utriReg_convex.closure_interior_eq_closure_of_nonempty_interior
-    ⟨⟨2,2⟩, utriReg_point_mem_interior⟩, utriReg_closed.closure_eq]
-
-theorem utriReg_closedDisk : Nonempty (utriReg ≃ₜ ↥(windowBox 1)) := by
-  obtain ⟨e, -, h2, -⟩ := exists_homeomorph_image_eq (s := utriReg) (t := (windowBox 1 : Set Pt))
-    utriReg_convex ⟨⟨2,2⟩, utriReg_point_mem_interior⟩
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr utriReg_bounded)
-    windowBox_convex windowBox_interior_nonempty
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr windowBox_bounded)
-  have himg : e '' utriReg = (windowBox 1 : Set Pt) := by
-    have h := h2
-    simp only [windowBox] at h ⊢
-    rwa [utriReg_closed.closure_eq, isClosed_Icc.closure_eq] at h
-  have hf : ∀ x : ↥utriReg, e (x : Pt) ∈ (windowBox 1 : Set Pt) := by
-    intro x
-    rw [← himg]
-    exact mem_image_of_mem e x.2
-  have hg : ∀ y : ↥(windowBox 1), e.symm (y : Pt) ∈ utriReg := by
-    intro y
-    have hy : (y : Pt) ∈ e '' utriReg := by rw [himg]; exact y.2
-    obtain ⟨x, hx, hxe⟩ := hy
-    rw [← hxe]
-    simpa using hx
-  exact ⟨{ toFun := fun x => ⟨e x, hf x⟩
-           invFun := fun y => ⟨e.symm y, hg y⟩
-           left_inv := fun x => Subtype.ext (by simp)
-           right_inv := fun y => Subtype.ext (by simp)
-           continuous_toFun := Continuous.subtype_mk
-             (e.continuous.comp continuous_subtype_val) hf
-           continuous_invFun := Continuous.subtype_mk
-             (e.symm.continuous.comp continuous_subtype_val) hg }⟩
-
-lemma utriV_rot (i : Fin 3) : utriV (finRotate 3 i) = utriV (i + 1) := by rw [finRotate_three]
-
-lemma utriV_mem (i : Fin 3) : utriV i ∈ utriReg := by
-  fin_cases i <;> simp [utriV, utriReg] <;> norm_num
-
-lemma utri_edge_subset_frontier (i : Fin 3) :
-    segment ℝ (utriV i) (utriV (i + 1)) ⊆ utriReg \ utriOpen := by
-  fin_cases i
-  · intro p hp
-    refine ⟨utriReg_convex.segment_subset (utriV_mem 0) (utriV_mem (0+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 0) (c := 7/4)
-      (a := utriV 0) (b := utriV (0+1))
-      (by simp [utriV]; try norm_num) (by simp [utriV]; try norm_num)
-    intro hopen
-    simp only [utriOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.1
-    have hE : p.1 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨utriReg_convex.segment_subset (utriV_mem 1) (utriV_mem (1+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 1) (n := 1) (c := 17/4)
-      (a := utriV 1) (b := utriV (1+1))
-      (by simp [utriV]; try norm_num) (by simp [utriV]; try norm_num)
-    intro hopen
-    simp only [utriOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.2
-    have hE : p.1 + p.2 = 17/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-  · intro p hp
-    refine ⟨utriReg_convex.segment_subset (utriV_mem 2) (utriV_mem (2+1)) hp, ?_⟩
-    have hL := affine_const_on_seg (m := 0) (n := 1) (c := 7/4)
-      (a := utriV 2) (b := utriV (2+1))
-      (by simp [utriV]; try norm_num) (by simp [utriV]; try norm_num)
-    intro hopen
-    simp only [utriOpen, mem_ofPred_eq] at hopen
-    have hlt := hopen.2.1
-    have hE : p.2 = 7/4 := by simpa using hL p hp
-    rw [hE] at hlt
-    norm_num at hlt
-
-lemma utri_frontier_subset_edges :
-    utriReg \ utriOpen ⊆ ⋃ i : Fin 3, segment ℝ (utriV i) (utriV (i + 1)) := by
-  rintro p ⟨hp, hnopen⟩
-  simp only [utriReg, mem_ofPred_eq] at hp
-  obtain ⟨h1, h2, h3⟩ := hp
-  simp only [utriOpen, mem_ofPred_eq] at hnopen
-  have hcases : p.1 = 7/4 ∨ p.2 = 7/4 ∨ p.1 + p.2 = 17/4 := by
-    by_contra hh
-    simp only [not_or] at hh
-    exact hnopen ⟨lt_of_le_of_ne h1 (Ne.symm hh.1), lt_of_le_of_ne h2 (Ne.symm hh.2.1),
-      lt_of_le_of_ne h3 hh.2.2⟩
-  rcases hcases with hc | hc | hc
-  · refine mem_iUnion.2 ⟨⟨0, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(4/3)*p.2 - 7/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [utriV] <;> linarith
-  · refine mem_iUnion.2 ⟨⟨2, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(10 - 4*p.1)/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [utriV] <;> linarith
-  · refine mem_iUnion.2 ⟨⟨1, by norm_num⟩, ?_⟩
-    rw [mem_segment_iff]
-    refine ⟨(4/3)*p.1 - 7/3, ?_, ?_⟩
-    · constructor <;> linarith
-    · ext <;> simp [utriV] <;> linarith
-
-theorem utriReg_boundary : frontier utriReg = utriPoly.boundary ℝ := by
-  rw [utriReg_frontier]
-  apply Subset.antisymm
-  · intro p hp
-    have h := utri_frontier_subset_edges hp
-    simpa only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, utriPoly,
-      affineSegment_eq_segment, utriV_rot] using h
-  · intro p hp
-    simp only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, utriPoly,
-      affineSegment_eq_segment, utriV_rot] at hp
-    obtain ⟨i, hi⟩ := hp
-    exact utri_edge_subset_frontier i hi
-
-noncomputable def utriTile : Tile where
-  sideCount := 3
-  atLeastThree := by norm_num
-  polygon := utriPoly
-  distinctCorners := utriV_injective
-  genuineCorners := utriV_genuine
-  region := utriReg
-  closedDisk := utriReg_closedDisk
-  regularRegion := utriReg_closure_interior
-  boundaryEq := utriReg_boundary
-
 end MO407222.HexTile
 end MO407222_TileHex
 section MO407222_TileShift
@@ -2430,8 +1223,7 @@ open Set OMA.S_mo_407222
 open scoped Topology Pointwise
 
 namespace MO407222.Tiling
-
-abbrev Pt := ℝ × ℝ
+export MO407222.HexTile (Pt)
 
 def hexShift (i : ℤ × ℤ) : Pt := (3*(i.1 : ℝ), 3*(i.2 : ℝ))
 
@@ -2471,19 +1263,6 @@ def monochromatic {V K : Type*} (G : SimpleGraph V) (color : V → K) : SimpleGr
   Adj a b := G.Adj a b ∧ color a = color b
   symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h => G.loopless.irrefl _ h.1⟩
-
-section Expectation
-
-open Finset Fintype
-
-end Expectation
-
-
-section BoxExpectations
-
-open Finset Fintype
-
-end BoxExpectations
 
 section Truncation
 
@@ -2538,19 +1317,6 @@ theorem componentCount_cover {V I : Type} {W : I → Type} [Finite V] [∀ i, Fi
   simpa only [Nat.card_sum, Nat.card_sigma] using Nat.card_le_card_of_surjective f h
 
 end BoxPartition
-
-section Limits
-
-open Filter
-open scoped Topology
-
-end Limits
-
-section TileSampling
-
-open Finset
-
-end TileSampling
 
 section Concentration
 
@@ -2877,12 +1643,6 @@ theorem expect_reciprocal_tendsto {Ω : ℕ → Type*} [∀ n, Fintype (Ω n)] [
 
 end AverageSize
 
-section PeriodicDegrees
-
-open Finset
-
-end PeriodicDegrees
-
 section ClusterAverage
 
 open Finset Fintype Filter
@@ -2942,12 +1702,6 @@ theorem graph_component_mean_tendsto {V : ℕ → Type*} {K : Type*} [Fintype K]
 
 end ClusterAverage
 
-section InducedPatch
-
-open Finset Fintype
-
-end InducedPatch
-
 end
 
 end MO407222
@@ -2957,6 +1711,7 @@ open Finset OMA.S_mo_407222
 open scoped BigOperators
 
 namespace MO407222.Tiling
+export MO407222.HexTile (Pt)
 
 open MO407222.Geometry
 
@@ -3011,7 +1766,6 @@ noncomputable def latticeSquare (r : ℕ) : Finset (ℤ × ℤ) :=
 @[simp] theorem mem_latticeSquare (r : ℕ) (v : ℤ × ℤ) : v ∈ latticeSquare r ↔
     |v.1| ≤ (r : ℤ) ∧ |v.2| ≤ (r : ℤ) := by
   simp only [latticeSquare, mem_product, mem_Icc, abs_le]
-
 
 end MO407222
 end MO407222_Periodic
@@ -3554,7 +2308,7 @@ private theorem centered_area {r : ℕ} (hr : 0 < (r : ℝ)) :
   dsimp [Rectangle.centered, Rectangle.area, Rectangle.width, Rectangle.height, squareArea]
   ring
 
-private theorem squareArea_pos {r : ℕ} (hr : 0 < r) : 0 < squareArea r := by
+private theorem squareArea_pos {r : ℕ} (hr : 0 < r := by omega) : 0 < squareArea r := by
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
   unfold squareArea
   positivity
@@ -3603,12 +2357,12 @@ private theorem capped_windowDensity_tendsto {T : PlaneTiling} (U : UniformTileB
   have hlow (r : ℕ) : v r ≤ min (windowDensity F (r+1)) m := by
     apply min_le_min_right
     exact div_le_div_of_nonneg_right (hF.mono (UniformTileBounds.contained_centered_le_window (hr r)))
-      (squareArea_pos (by omega)).le
+      (squareArea_pos).le
   have hhigh (r : ℕ) : min (windowDensity F (r+1)) m ≤ squareArea (r+1+d)/squareArea (r+1) * v (r+d) := by
     let lo := squareArea (r+1)
     let hi := squareArea (r+d+1)
-    have hlo : 0 < lo := squareArea_pos (by omega)
-    have hhi : 0 < hi := squareArea_pos (by omega)
+    have hlo : 0 < lo := squareArea_pos
+    have hhi : 0 < hi := squareArea_pos
     have hrat : 1 ≤ hi/lo := (le_div_iff₀ hlo).2 (by simpa using squareArea_mono (show r+1 ≤ r+d+1 by omega))
     have hf' : F (T.window (r+1)) ≤ F (containedTiles T (Rectangle.centered (r+d+1 : ℕ) (hr (r+d)))) := by
       have h := hF.mono (U.window_le_contained_centered (r := r+1) hd)
@@ -3833,42 +2587,7 @@ noncomputable def sqV : Fin 4 → Plane := ![(1,0),(0,1),(-1,0),(0,-1)]
 
 noncomputable def sqPoly : Polygon Plane 4 := ⟨sqV⟩
 
-lemma sqV_injective : Function.Injective sqV := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [sqV] <;> try norm_num at h
-
 lemma finRotate_four : ∀ i : Fin 4, finRotate 4 i = i + 1 := by decide
-
-private lemma square_collinear_det_zero {a b c : Plane} (h : Collinear ℝ ({a,b,c} : Set Plane)) :
-    (b.1-a.1)*(c.2-a.2) - (b.2-a.2)*(c.1-a.1) = 0 := by
-  rw [collinear_iff_exists_forall_eq_smul_vadd] at h
-  obtain ⟨p₀, v, hv⟩ := h
-  obtain ⟨ra, ha⟩ := hv a (by simp)
-  obtain ⟨rb, hb⟩ := hv b (by simp)
-  obtain ⟨rc, hc⟩ := hv c (by simp)
-  have ha1 : a.1 = ra * v.1 + p₀.1 := by
-    simpa [Prod.smul_fst, smul_eq_mul] using congrArg Prod.fst ha
-  have ha2 : a.2 = ra * v.2 + p₀.2 := by
-    simpa [Prod.smul_snd, smul_eq_mul] using congrArg Prod.snd ha
-  have hb1 : b.1 = rb * v.1 + p₀.1 := by
-    simpa [Prod.smul_fst, smul_eq_mul] using congrArg Prod.fst hb
-  have hb2 : b.2 = rb * v.2 + p₀.2 := by
-    simpa [Prod.smul_snd, smul_eq_mul] using congrArg Prod.snd hb
-  have hc1 : c.1 = rc * v.1 + p₀.1 := by
-    simpa [Prod.smul_fst, smul_eq_mul] using congrArg Prod.fst hc
-  have hc2 : c.2 = rc * v.2 + p₀.2 := by
-    simpa [Prod.smul_snd, smul_eq_mul] using congrArg Prod.snd hc
-  rw [show b.1 - a.1 = (rb-ra) * v.1 from by rw [hb1, ha1]; ring,
-      show b.2 - a.2 = (rb-ra) * v.2 from by rw [hb2, ha2]; ring,
-      show c.1 - a.1 = (rc-ra) * v.1 from by rw [hc1, ha1]; ring,
-      show c.2 - a.2 = (rc-ra) * v.2 from by rw [hc2, ha2]; ring]
-  ring
-
-lemma sqV_genuine : ∀ i : Fin 4, ¬ Collinear ℝ
-    ({sqV i, sqV (finRotate 4 i), sqV (finRotate 4 (finRotate 4 i))} : Set Plane) := by
-  intro i
-  fin_cases i <;>
-    (intro h; have := square_collinear_det_zero h; simp [sqV] at this; try norm_num at this)
 
 def sqReg : Set Plane := {p | |p.1 + p.2| ≤ 1 ∧ |p.1 - p.2| ≤ 1}
 
@@ -3881,11 +2600,9 @@ theorem sqReg_convex : Convex ℝ sqReg := by
       {p : Plane | -1 ≤ 1*p.1 + (-1)*p.2 ∧ 1*p.1 + (-1)*p.2 ≤ 1}) := by
     ext p
     simp only [sqReg, mem_inter_iff, Set.mem_ofPred_eq, abs_le, one_mul, neg_one_mul]
-    constructor
-    · rintro ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
-      exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
-    · rintro ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
-      exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+    constructor <;> (
+      rintro ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
+      exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩)
   rw [h]
   exact h1.inter h2
 
@@ -3924,9 +2641,9 @@ theorem sqReg_bounded : Bornology.IsBounded sqReg := by
   simp only [Prod.fst_zero, Prod.snd_zero, sub_zero, max_le_iff]
   exact ⟨by linarith, by linarith⟩
 
-private lemma square_push_out {c : ℝ} (hc : 0 < c) {m n : ℝ} {S : Set Plane}
+private lemma square_push_out {c : ℝ} {m n : ℝ} {S : Set Plane}
     (hS : S ⊆ {q : Plane | |m*q.1 + n*q.2| ≤ c}) {p : Plane} (hint : p ∈ _root_.interior S)
-    {v : Plane} (hv : m*v.1 + n*v.2 = 1) (heq : |m*p.1 + n*p.2| = c) : False := by
+    {v : Plane} (heq : |m*p.1 + n*p.2| = c) (hc : 0 < c := by norm_num) (hv : m*v.1 + n*v.2 = 1 := by norm_num) : False := by
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 isOpen_interior p hint
   have hεpos : 0 < ε := hε
   set K : ℝ := |v.1| + |v.2| + 1 with hK
@@ -3971,13 +2688,13 @@ theorem sqReg_interior : _root_.interior sqReg = sqOpen := by
     obtain ⟨h1, h2⟩ := hpR
     refine ⟨?_, ?_⟩
     · by_contra hlt
-      refine square_push_out (c := 1) (m := 1) (n := 1) (by norm_num) (S := sqReg) ?_ hp
-        (v := (1/2, 1/2)) (by norm_num) ?_
+      refine square_push_out (c := 1) (m := 1) (n := 1) (S := sqReg) ?_ hp
+        (v := (1/2, 1/2)) ?_
       · intro q hq; simpa using hq.1
       · simpa using (le_antisymm h1 (not_lt.1 hlt))
     · by_contra hlt
-      refine square_push_out (c := 1) (m := 1) (n := -1) (by norm_num) (S := sqReg) ?_ hp
-        (v := (1/2, -1/2)) (by norm_num) ?_
+      refine square_push_out (c := 1) (m := 1) (n := -1) (S := sqReg) ?_ hp
+        (v := (1/2, -1/2)) ?_
       · intro q hq
         have h' : |(1:ℝ)*q.1 + (-1)*q.2| ≤ 1 := by
           rw [show (1:ℝ)*q.1 + (-1)*q.2 = q.1 - q.2 by ring]; exact hq.2
@@ -4038,35 +2755,6 @@ theorem sqReg_zero_mem_interior : (0 : Plane) ∈ _root_.interior sqReg := by
 theorem sqReg_closure_interior : closure (_root_.interior sqReg) = sqReg := by
   rw [sqReg_convex.closure_interior_eq_closure_of_nonempty_interior
     ⟨0, sqReg_zero_mem_interior⟩, sqReg_closed.closure_eq]
-
-theorem sqReg_closedDisk : Nonempty (sqReg ≃ₜ ↥(windowBox 1)) := by
-  obtain ⟨e, -, h2, -⟩ := exists_homeomorph_image_eq (s := sqReg) (t := (windowBox 1 : Set Plane))
-    sqReg_convex ⟨0, sqReg_zero_mem_interior⟩
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr sqReg_bounded)
-    MO407222.HexTile.windowBox_convex MO407222.HexTile.windowBox_interior_nonempty
-    ((NormedSpace.isVonNBounded_iff ℝ).mpr MO407222.HexTile.windowBox_bounded)
-  have himg : e '' sqReg = (windowBox 1 : Set Plane) := by
-    have h := h2
-    simp only [windowBox] at h ⊢
-    rwa [sqReg_closed.closure_eq, isClosed_Icc.closure_eq] at h
-  have hf : ∀ x : ↥sqReg, e (x : Plane) ∈ (windowBox 1 : Set Plane) := by
-    intro x
-    rw [← himg]
-    exact mem_image_of_mem e x.2
-  have hg : ∀ y : ↥(windowBox 1), e.symm (y : Plane) ∈ sqReg := by
-    intro y
-    have hy : (y : Plane) ∈ e '' sqReg := by rw [himg]; exact y.2
-    obtain ⟨x, hx, hxe⟩ := hy
-    rw [← hxe]
-    simpa using hx
-  exact ⟨{ toFun := fun x => ⟨e x, hf x⟩
-           invFun := fun y => ⟨e.symm y, hg y⟩
-           left_inv := fun x => Subtype.ext (by simp)
-           right_inv := fun y => Subtype.ext (by simp)
-           continuous_toFun := Continuous.subtype_mk
-             (e.continuous.comp continuous_subtype_val) hf
-           continuous_invFun := Continuous.subtype_mk
-             (e.symm.continuous.comp continuous_subtype_val) hg }⟩
 
 lemma mem_segment_iff (a b p : Plane) :
     p ∈ segment ℝ a b ↔ ∃ t ∈ Icc (0:ℝ) 1, (1-t) • a + t • b = p := by
@@ -4146,42 +2834,10 @@ lemma frontier_subset_edges :
       ext <;> simp [sqV]
       all_goals linarith
 
-theorem sqReg_boundary : frontier sqReg = sqPoly.boundary ℝ := by
-  rw [sqReg_frontier]
-  apply Subset.antisymm
-  · intro p hp
-    have h := frontier_subset_edges hp
-    simpa only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, sqPoly, finRotate_four,
-      affineSegment_eq_segment] using h
-  · intro p hp
-    simp only [mem_iUnion, Polygon.boundary, Polygon.edgeSet, sqPoly, finRotate_four,
-      affineSegment_eq_segment] at hp
-    obtain ⟨i, hi⟩ := hp
-    exact edge_subset_frontier i hi
-
-noncomputable def sqTile : Tile where
-  sideCount := 4
-  atLeastThree := by norm_num
-  polygon := sqPoly
-  distinctCorners := sqV_injective
-  genuineCorners := sqV_genuine
-  region := sqReg
-  closedDisk := sqReg_closedDisk
-  regularRegion := sqReg_closure_interior
-  boundaryEq := sqReg_boundary
-
 noncomputable def sqCenter (i : ℤ × ℤ) : Plane := ((i.1 + i.2 : ℤ), (i.1 - i.2 : ℤ))
 
 noncomputable def sqRegAt (i : ℤ × ℤ) : Set Plane :=
   shiftHomeo (sqCenter i) '' sqReg
-
-noncomputable def sqTileAt (i : ℤ × ℤ) : Tile := sqTile.translate (sqCenter i)
-
-lemma sqRegAt_eq_region (i : ℤ × ℤ) : (sqTileAt i).region = sqRegAt i := rfl
-
-lemma sqRegAt_interior (i : ℤ × ℤ) :
-    _root_.interior (sqRegAt i) = shiftHomeo (sqCenter i) '' sqOpen := by
-  rw [sqRegAt, ← (shiftHomeo (sqCenter i)).image_interior, sqReg_interior]
 
 lemma abs_add_abs_eq_max (a b : ℝ) : |a| + |b| = max |a+b| |a-b| := by
   have h1 : |a+b| ≤ |a| + |b| := abs_add_le _ _
@@ -4234,223 +2890,6 @@ lemma sqTiling_covers : (⋃ i : ℤ × ℤ, sqRegAt i) = univ := by
       push_cast; ring
     rw [e1, e2]; exact ⟨hm, hn⟩
   exact ⟨p - sqCenter (m,n), hmem, by simp [shiftHomeo_apply]⟩
-
-lemma sqTiling_disjoint (i j : ℤ × ℤ) (hne : i ≠ j) :
-    Disjoint (_root_.interior (sqRegAt i)) (_root_.interior (sqRegAt j)) := by
-  rw [Set.disjoint_left]
-  intro p hp hq
-  rw [sqRegAt_interior] at hp hq
-  obtain ⟨a, ha, hpa⟩ := hp
-  obtain ⟨b, hb, hpb⟩ := hq
-  simp only [shiftHomeo_apply] at hpa hpb
-  simp only [sqOpen, Set.mem_ofPred_eq] at ha hb
-  have hab : sqCenter i + a = sqCenter j + b := by rw [hpa, hpb]
-  have hc1 : a.1 - b.1 = ((j.1:ℝ) + (j.2:ℝ)) - ((i.1:ℝ) + (i.2:ℝ)) := by
-    have h := congrArg Prod.fst hab
-    simp only [Prod.fst_add, sqCenter] at h
-    push_cast at h; linarith
-  have hc2 : a.2 - b.2 = ((j.1:ℝ) - (j.2:ℝ)) - ((i.1:ℝ) - (i.2:ℝ)) := by
-    have h := congrArg Prod.snd hab
-    simp only [Prod.snd_add, sqCenter] at h
-    push_cast at h; linarith
-  have key : ∀ k : ℤ, |2*(k:ℝ)| < 2 → k = 0 := by
-    intro k hk
-    have h2 : |2*(k:ℝ)| = 2*|(k:ℝ)| := by rw [abs_mul]; norm_num
-    rw [h2] at hk
-    have h1 : |(k:ℝ)| < 1 := by linarith
-    have h1' : (k:ℝ) < 1 := (abs_lt.1 h1).2
-    have h2' : (-1:ℝ) < (k:ℝ) := (abs_lt.1 h1).1
-    have h3 : k < 1 := by exact_mod_cast h1'
-    have h4 : (-1:ℤ) < k := by exact_mod_cast h2'
-    omega
-  have e1 : 2*((j.1 - i.1 : ℤ) : ℝ) = (a.1 + a.2) - (b.1 + b.2) := by push_cast; linarith
-  have e2 : 2*((j.2 - i.2 : ℤ) : ℝ) = (a.1 - a.2) - (b.1 - b.2) := by push_cast; linarith
-  have h1 : j.1 - i.1 = 0 := by
-    apply key
-    rw [e1]
-    calc |(a.1+a.2) - (b.1+b.2)| ≤ |a.1+a.2| + |b.1+b.2| := by
-          calc |(a.1+a.2) - (b.1+b.2)| = |(a.1+a.2) + -(b.1+b.2)| := by rw [sub_eq_add_neg]
-            _ ≤ |a.1+a.2| + |-(b.1+b.2)| := abs_add_le _ _
-            _ = |a.1+a.2| + |b.1+b.2| := by rw [abs_neg]
-      _ < 2 := by linarith [ha.1, hb.1]
-  have h2 : j.2 - i.2 = 0 := by
-    apply key
-    rw [e2]
-    calc |(a.1-a.2) - (b.1-b.2)| ≤ |a.1-a.2| + |b.1-b.2| := by
-          calc |(a.1-a.2) - (b.1-b.2)| = |(a.1-a.2) + -(b.1-b.2)| := by rw [sub_eq_add_neg]
-            _ ≤ |a.1-a.2| + |-(b.1-b.2)| := abs_add_le _ _
-            _ = |a.1-a.2| + |b.1-b.2| := by rw [abs_neg]
-      _ < 2 := by linarith [ha.2, hb.2]
-  exact hne (Prod.ext (by omega) (by omega))
-
-lemma sqTiling_finiteWindows (r : ℕ) :
-    {i : ℤ × ℤ | ((sqRegAt i ∩ windowBox r).Nonempty)}.Finite := by
-  have hfin : (((Finset.Icc (-((r:ℤ)+1)) ((r:ℤ)+1) ×ˢ
-      Finset.Icc (-((r:ℤ)+1)) ((r:ℤ)+1)) : Finset (ℤ × ℤ)) : Set (ℤ × ℤ)).Finite :=
-    Finset.finite_toSet _
-  refine hfin.subset ?_
-  rintro ⟨i1,i2⟩ ⟨p, hp1, hp2⟩
-  simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_Icc]
-  simp only [sqRegAt, mem_image, shiftHomeo_apply] at hp1
-  obtain ⟨q, hq, hqp⟩ := hp1
-  simp only [sqReg, Set.mem_ofPred_eq] at hq
-  simp only [windowBox, Set.mem_Icc, Prod.le_def] at hp2
-  have hqx : |q.1| ≤ 1 := by
-    have e : 2*q.1 = (q.1+q.2) + (q.1-q.2) := by ring
-    have := abs_add_le (q.1+q.2) (q.1-q.2)
-    have h : |2*q.1| ≤ 2 := by
-      rw [e]
-      calc |(q.1+q.2) + (q.1-q.2)| ≤ |q.1+q.2| + |q.1-q.2| := abs_add_le _ _
-        _ ≤ 2 := by linarith [hq.1, hq.2]
-    have h2 : |2*q.1| = 2*|q.1| := by rw [abs_mul]; norm_num
-    rw [h2] at h; linarith
-  have hqy : |q.2| ≤ 1 := by
-    have e : 2*q.2 = (q.1+q.2) - (q.1-q.2) := by ring
-    have h : |2*q.2| ≤ 2 := by
-      rw [e]
-      calc |(q.1+q.2) - (q.1-q.2)| = |(q.1+q.2) + -(q.1-q.2)| := by rw [sub_eq_add_neg]
-        _ ≤ |q.1+q.2| + |-(q.1-q.2)| := abs_add_le _ _
-        _ = |q.1+q.2| + |q.1-q.2| := by rw [abs_neg]
-        _ ≤ 2 := by linarith [hq.1, hq.2]
-    have h2 : |2*q.2| = 2*|q.2| := by rw [abs_mul]; norm_num
-    rw [h2] at h; linarith
-  have hp1r : |p.1| ≤ (r:ℝ) := by
-    rw [abs_le]; exact ⟨by linarith [hp2.1.1], by linarith [hp2.1.2]⟩
-  have hp2r : |p.2| ≤ (r:ℝ) := by
-    rw [abs_le]; exact ⟨by linarith [hp2.2.1], by linarith [hp2.2.2]⟩
-  have hq1 : q.1 = p.1 - ((i1:ℝ) + (i2:ℝ)) := by
-    have h := congrArg Prod.fst hqp
-    simp only [Prod.fst_add, sqCenter] at h
-    push_cast at h; linarith
-  have hq2 : q.2 = p.2 - ((i1:ℝ) - (i2:ℝ)) := by
-    have h := congrArg Prod.snd hqp
-    simp only [Prod.snd_add, sqCenter] at h
-    push_cast at h; linarith
-  have hb1 : |((i1:ℝ) + (i2:ℝ))| ≤ (r:ℝ) + 1 := by
-    have e : (i1:ℝ) + (i2:ℝ) = p.1 - q.1 := by rw [hq1]; ring
-    rw [e]
-    calc |p.1 - q.1| ≤ |p.1| + |q.1| := by
-          calc |p.1 - q.1| = |p.1 + -q.1| := by rw [sub_eq_add_neg]
-            _ ≤ |p.1| + |-q.1| := abs_add_le _ _
-            _ = |p.1| + |q.1| := by rw [abs_neg]
-      _ ≤ (r:ℝ) + 1 := by linarith
-  have hb2 : |((i1:ℝ) - (i2:ℝ))| ≤ (r:ℝ) + 1 := by
-    have e : (i1:ℝ) - (i2:ℝ) = p.2 - q.2 := by rw [hq2]; ring
-    rw [e]
-    calc |p.2 - q.2| ≤ |p.2| + |q.2| := by
-          calc |p.2 - q.2| = |p.2 + -q.2| := by rw [sub_eq_add_neg]
-            _ ≤ |p.2| + |-q.2| := abs_add_le _ _
-            _ = |p.2| + |q.2| := by rw [abs_neg]
-      _ ≤ (r:ℝ) + 1 := by linarith
-  have hi1 : |i1| ≤ (r:ℤ) + 1 := by
-    have : 2*(i1:ℝ) = ((i1:ℝ)+(i2:ℝ)) + ((i1:ℝ)-(i2:ℝ)) := by ring
-    have h : |2*(i1:ℝ)| ≤ 2*((r:ℝ)+1) := by
-      rw [this]
-      calc |((i1:ℝ)+(i2:ℝ)) + ((i1:ℝ)-(i2:ℝ))|
-          ≤ |((i1:ℝ)+(i2:ℝ))| + |((i1:ℝ)-(i2:ℝ))| := abs_add_le _ _
-        _ ≤ 2*((r:ℝ)+1) := by linarith
-    have h2 : |2*(i1:ℝ)| = 2*|(i1:ℝ)| := by rw [abs_mul]; norm_num
-    rw [h2] at h
-    have h3 : |(i1:ℝ)| ≤ ((r:ℤ)+1 : ℝ) := by
-      have hcast : ((r:ℤ)+1 : ℝ) = (r:ℝ)+1 := by push_cast; ring
-      rw [hcast]; linarith
-    exact_mod_cast h3
-  have hi2 : |i2| ≤ (r:ℤ) + 1 := by
-    have : 2*(i2:ℝ) = ((i1:ℝ)+(i2:ℝ)) - ((i1:ℝ)-(i2:ℝ)) := by ring
-    have h : |2*(i2:ℝ)| ≤ 2*((r:ℝ)+1) := by
-      rw [this]
-      calc |((i1:ℝ)+(i2:ℝ)) - ((i1:ℝ)-(i2:ℝ))|
-          = |((i1:ℝ)+(i2:ℝ)) + -((i1:ℝ)-(i2:ℝ))| := by rw [sub_eq_add_neg]
-        _ ≤ |((i1:ℝ)+(i2:ℝ))| + |-((i1:ℝ)-(i2:ℝ))| := abs_add_le _ _
-        _ = |((i1:ℝ)+(i2:ℝ))| + |((i1:ℝ)-(i2:ℝ))| := by rw [abs_neg]
-        _ ≤ 2*((r:ℝ)+1) := by linarith
-    have h2 : |2*(i2:ℝ)| = 2*|(i2:ℝ)| := by rw [abs_mul]; norm_num
-    rw [h2] at h
-    have h3 : |(i2:ℝ)| ≤ ((r:ℤ)+1 : ℝ) := by
-      have hcast : ((r:ℤ)+1 : ℝ) = (r:ℝ)+1 := by push_cast; ring
-      rw [hcast]; linarith
-    exact_mod_cast h3
-  rw [abs_le] at hi1 hi2
-  exact ⟨⟨hi1.1, hi1.2⟩, ⟨hi2.1, hi2.2⟩⟩
-
-noncomputable def sqTiling : PlaneTiling where
-  Cell := ℤ × ℤ
-  tile := sqTileAt
-  disjointInteriors := by
-    intro i j hne
-    have h : (sqTileAt i).region = sqRegAt i := rfl
-    have h' : (sqTileAt j).region = sqRegAt j := rfl
-    rw [h, h']
-    exact sqTiling_disjoint i j hne
-  covers := by
-    have h : ∀ i, (sqTileAt i).region = sqRegAt i := fun i => rfl
-    simp only [h]
-    exact sqTiling_covers
-  finiteWindows := by
-    have h : ∀ i, (sqTileAt i).region = sqRegAt i := fun i => rfl
-    simp only [h]
-    exact sqTiling_finiteWindows
-
-noncomputable def sqBounds : UniformTileBounds sqTiling where
-  innerRadius := 1/2
-  outerRadius := 1
-  inner_pos := by norm_num
-  outer_pos := by norm_num
-  center := sqCenter
-  inner_subset := by
-    intro i p hp
-    rw [Metric.mem_ball] at hp
-    have hd : max |p.1 - (sqCenter i).1| |p.2 - (sqCenter i).2| < 1/2 := by
-      simpa [Prod.dist_eq, Real.dist_eq] using hp
-    have hd1 : |p.1 - (sqCenter i).1| < 1/2 := lt_of_le_of_lt (le_max_left _ _) hd
-    have hd2 : |p.2 - (sqCenter i).2| < 1/2 := lt_of_le_of_lt (le_max_right _ _) hd
-    change p ∈ _root_.interior (sqRegAt i)
-    rw [show _root_.interior (sqRegAt i) = shiftHomeo (sqCenter i) '' sqOpen from sqRegAt_interior i]
-    refine ⟨p - sqCenter i, ?_, by simp [shiftHomeo_apply]⟩
-    simp only [sqOpen, Set.mem_ofPred_eq]
-    have e1 : (p - sqCenter i).1 + (p - sqCenter i).2 = (p.1 - (sqCenter i).1) + (p.2 - (sqCenter i).2) := by
-      simp only [Prod.fst_sub, Prod.snd_sub]
-    have e2 : (p - sqCenter i).1 - (p - sqCenter i).2 = (p.1 - (sqCenter i).1) - (p.2 - (sqCenter i).2) := by
-      simp only [Prod.fst_sub, Prod.snd_sub]
-    constructor
-    · rw [e1]; calc |(p.1 - (sqCenter i).1) + (p.2 - (sqCenter i).2)|
-          ≤ |p.1 - (sqCenter i).1| + |p.2 - (sqCenter i).2| := abs_add_le _ _
-        _ < 1 := by linarith
-    · rw [e2]; calc |(p.1 - (sqCenter i).1) - (p.2 - (sqCenter i).2)|
-          = |(p.1 - (sqCenter i).1) + -(p.2 - (sqCenter i).2)| := by rw [sub_eq_add_neg]
-        _ ≤ |p.1 - (sqCenter i).1| + |-(p.2 - (sqCenter i).2)| := abs_add_le _ _
-        _ = |p.1 - (sqCenter i).1| + |p.2 - (sqCenter i).2| := by rw [abs_neg]
-        _ < 1 := by linarith
-  subset_outer := by
-    intro i p hp
-    change p ∈ sqRegAt i at hp
-    simp only [sqRegAt, mem_image, shiftHomeo_apply] at hp
-    obtain ⟨q, hq, rfl⟩ := hp
-    simp only [sqReg, Set.mem_ofPred_eq] at hq
-    have hqx : |q.1| ≤ 1 := by
-      have e : 2*q.1 = (q.1+q.2) + (q.1-q.2) := by ring
-      have h : |2*q.1| ≤ 2 := by
-        rw [e]
-        calc |(q.1+q.2) + (q.1-q.2)| ≤ |q.1+q.2| + |q.1-q.2| := abs_add_le _ _
-          _ ≤ 2 := by linarith [hq.1, hq.2]
-      have h2 : |2*q.1| = 2*|q.1| := by rw [abs_mul]; norm_num
-      rw [h2] at h; linarith
-    have hqy : |q.2| ≤ 1 := by
-      have e : 2*q.2 = (q.1+q.2) - (q.1-q.2) := by ring
-      have h : |2*q.2| ≤ 2 := by
-        rw [e]
-        calc |(q.1+q.2) - (q.1-q.2)| = |(q.1+q.2) + -(q.1-q.2)| := by rw [sub_eq_add_neg]
-          _ ≤ |q.1+q.2| + |-(q.1-q.2)| := abs_add_le _ _
-          _ = |q.1+q.2| + |q.1-q.2| := by rw [abs_neg]
-          _ ≤ 2 := by linarith [hq.1, hq.2]
-      have h2 : |2*q.2| = 2*|q.2| := by rw [abs_mul]; norm_num
-      rw [h2] at h; linarith
-    rw [Metric.mem_closedBall, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-    simp only [Prod.fst_add, Prod.snd_add]
-    rw [show (sqCenter i).1 + q.1 - (sqCenter i).1 = q.1 by ring,
-        show (sqCenter i).2 + q.2 - (sqCenter i).2 = q.2 by ring]
-    rw [max_le_iff]
-    exact ⟨by linarith, by linarith⟩
 
 end MO407222.Square
 end MO407222_Square
@@ -4617,30 +3056,6 @@ theorem frontier_disjoint_interior (P : Set X) : Disjoint (frontier P) (_root_.i
     simpa only [frontier, Set.mem_sdiff] using hx.2
   exact hx2 hx'
 
-theorem region_interior_eq_empty_or_subset {T : PlaneTiling} (i : T.Cell) {P : Set Plane}
-    (hP : Convex ℝ P) (hfront : frontier (T.tile i).region = frontier P) :
-    (T.tile i).region ∩ _root_.interior P = ∅ ∨
-      _root_.interior P ⊆ (T.tile i).region := by
-  have hdisj : Disjoint (frontier (T.tile i).region) (_root_.interior P) := by
-    rw [hfront]
-    exact frontier_disjoint_interior P
-  have hclopen : IsClopen ((↑) ⁻¹' (T.tile i).region : Set ↥(_root_.interior P)) := by
-    constructor
-    · exact (region_isClosed T i).preimage continuous_subtype_val
-    · rw [isOpen_induced_iff]
-      refine ⟨_root_.interior (T.tile i).region, isOpen_interior, ?_⟩
-      ext x
-      simp only [Set.mem_preimage]
-      constructor
-      · intro hx
-        exact interior_subset hx
-      · intro hxK
-        by_contra hxint
-        have hxcl : (x : Plane) ∈ closure (T.tile i).region := subset_closure hxK
-        have hxf : (x : Plane) ∈ frontier (T.tile i).region := ⟨hxcl, hxint⟩
-        exact (Set.disjoint_left.1 hdisj) hxf x.2
-  exact eq_empty_or_subset_of_isClopen (hP.interior.isPreconnected) hclopen
-
 theorem mem_interior_of_mem_of_not_frontier {K : Set X} {x : X}
     (hxK : x ∈ K) (hxf : x ∉ frontier K) : x ∈ _root_.interior K := by
   by_contra h
@@ -4663,120 +3078,6 @@ theorem region_connected (T : PlaneTiling) (i : T.Cell) : IsConnected (T.tile i)
     exact hbase'.image e.symm e.symm.continuous.continuousOn
   rw [isConnected_iff_connectedSpace, connectedSpace_iff_univ]
   exact hconn
-
-theorem subset_of_interior_subset {K P : Set X} (hK : closure (_root_.interior K) = K)
-    (hP : IsClosed P) (h : _root_.interior K ⊆ P) : K ⊆ P := by
-  rw [← hK]
-  calc closure (_root_.interior K) ⊆ closure P := closure_mono h
-    _ = P := hP.closure_eq
-
-theorem eq_of_interior_subset_of_subset {K P : Set X} (hK : closure (_root_.interior K) = K)
-    (hP : closure (_root_.interior P) = P) (h1 : _root_.interior K ⊆ P)
-    (h2 : _root_.interior P ⊆ K) : K = P := by
-  have hPcl : IsClosed P := by rw [← hP]; exact isClosed_closure
-  have hKcl : IsClosed K := by rw [← hK]; exact isClosed_closure
-  exact le_antisymm (subset_of_interior_subset hK hPcl h1)
-    (subset_of_interior_subset hP hKcl h2)
-
-theorem closedBall_subset_of_sphere_subset {P : Set Plane} (hP : Convex ℝ P)
-    {c : Plane} {r : ℝ} (hr : 0 < r) (h : Metric.sphere c r ⊆ P) :
-    Metric.closedBall c r ⊆ P := by
-  have hc : c ∈ P := by
-    have ha : c + (r, 0) ∈ Metric.sphere c r := by
-      rw [Metric.mem_sphere, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-      have e1 : (c + (r, 0)).1 - c.1 = r := by simp
-      have e2 : (c + (r, 0)).2 - c.2 = 0 := by simp
-      rw [e1, e2]
-      simp only [abs_zero, abs_of_pos hr]
-      exact max_eq_left (le_of_lt hr)
-    have hb : c - (r, 0) ∈ Metric.sphere c r := by
-      rw [Metric.mem_sphere, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-      have e1 : (c - (r, 0)).1 - c.1 = -r := by simp
-      have e2 : (c - (r, 0)).2 - c.2 = 0 := by simp
-      rw [e1, e2]
-      simp only [abs_zero, abs_neg, abs_of_pos hr]
-      exact max_eq_left (le_of_lt hr)
-    have hmid := hP (h ha) (h hb) (by norm_num) (by norm_num)
-      (by norm_num : (1:ℝ)/2 + 1/2 = 1)
-    convert hmid using 1
-    ext <;> simp [Prod.smul_fst, Prod.smul_snd, smul_eq_mul] <;> ring
-  intro y hy
-  rw [Metric.mem_closedBall] at hy
-  by_cases hyd : y = c
-  · rwa [hyd]
-  · have hd : dist y c = max |y.1 - c.1| |y.2 - c.2| := by
-      rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-    set d : ℝ := max |y.1 - c.1| |y.2 - c.2| with hdd
-    have hdpos : 0 < d := by
-      rw [← hd]
-      exact dist_pos.mpr hyd
-    have hdler : d ≤ r := by rw [← hd]; exact hy
-    set z : Plane := (c.1 + (r/d)*(y.1 - c.1), c.2 + (r/d)*(y.2 - c.2)) with hzz
-    have hzdist : dist z c = r := by
-      rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-      have h1 : z.1 - c.1 = (r/d)*(y.1 - c.1) := by simp [hzz]
-      have h2 : z.2 - c.2 = (r/d)*(y.2 - c.2) := by simp [hzz]
-      rw [h1, h2, abs_mul, abs_mul, abs_of_pos (div_pos hr hdpos)]
-      rw [← mul_max_of_nonneg _ _ (le_of_lt (div_pos hr hdpos))]
-      rw [← hdd]
-      field_simp
-    have hzP : z ∈ P := h hzdist
-    have hyz : y = (1 - d/r) • c + (d/r) • z := by
-      ext
-      · simp only [Prod.smul_fst, Prod.fst_add, smul_eq_mul]
-        simp [hzz]
-        field_simp [hr.ne', hdpos.ne']
-        try ring
-      · simp only [Prod.smul_snd, Prod.snd_add, smul_eq_mul]
-        simp [hzz]
-        field_simp [hr.ne', hdpos.ne']
-        try ring
-    rw [hyz]
-    exact hP hc hzP (by
-      have : d/r ≤ 1 := (div_le_one hr).mpr hdler
-      linarith) (by positivity) (by field_simp; ring)
-
-theorem frontier_nonempty_of_bounded {P : Set Plane} (hP : IsClosed P)
-    (hbdd : ∃ R : ℝ, P ⊆ Metric.closedBall (0 : Plane) R)
-    (hne : (_root_.interior P).Nonempty) : (frontier P).Nonempty := by
-  by_contra h
-  rw [Set.not_nonempty_iff_eq_empty] at h
-  have hsub : P ⊆ _root_.interior P := by
-    intro x hx
-    by_contra hxint
-    have hxf : x ∈ frontier P := ⟨subset_closure hx, hxint⟩
-    rw [h] at hxf
-    exact hxf
-  have hPeq : P = _root_.interior P := Subset.antisymm hsub interior_subset
-  have hopen : IsOpen P := by
-    rw [hPeq]
-    exact isOpen_interior
-  have hneP : P.Nonempty := hne.mono interior_subset
-  have hneC : Pᶜ.Nonempty := by
-    obtain ⟨R, hR⟩ := hbdd
-    have hR0 : 0 ≤ R := by
-      obtain ⟨x0, hx0⟩ := hneP
-      exact le_trans dist_nonneg (hR hx0)
-    refine ⟨(R + 1, 0), ?_⟩
-    simp only [mem_compl_iff]
-    intro hmem
-    have hdist := hR hmem
-    have hdist' : max |R + 1| 0 ≤ R := by simpa using hdist
-    have h2 : |R + 1| ≤ R := le_trans (le_max_left _ _) hdist'
-    have h3 : |R + 1| = R + 1 := abs_of_pos (by linarith)
-    rw [h3] at h2
-    linarith
-  have hCopen : IsOpen Pᶜ := by
-    rw [isOpen_compl_iff]
-    exact hP
-  have hcover : (Set.univ : Set Plane) ⊆ P ∪ Pᶜ := by
-    intro x _
-    simp
-  have hcontra := isPreconnected_univ P Pᶜ hopen hCopen hcover
-    ⟨hneP.choose, trivial, hneP.choose_spec⟩
-    ⟨hneC.choose, trivial, hneC.choose_spec⟩
-  obtain ⟨x, -, hxP, hxC⟩ := hcontra
-  exact hxC hxP
 
 theorem ray_not_mem_of_convex {P : Set Plane} (hP : Convex ℝ P) {c u : Plane}
     (hc : c ∈ P) (hu : u ∉ P) {t : ℝ} (ht : 1 ≤ t) : c + t • (u - c) ∉ P := by
@@ -4906,12 +3207,6 @@ theorem isPreconnected_compl_of_convex {P : Set Plane} (hP : Convex ℝ P)
     (hne : (_root_.interior P).Nonempty) (hbdd : Bornology.IsBounded P) :
     IsPreconnected Pᶜ :=
   (isPathConnected_compl_of_convex hP hne hbdd).isConnected.isPreconnected
-
-theorem isPreconnected_compl_closure_of_convex {P : Set Plane} (hP : Convex ℝ P)
-    (hne : (_root_.interior P).Nonempty) (hbdd : Bornology.IsBounded P) :
-    IsPreconnected (closure P)ᶜ :=
-  isPreconnected_compl_of_convex hP.closure (hne.mono (interior_mono subset_closure))
-    hbdd.closure
 
 theorem eq_of_frontier_eq_of_convex {K P : Set Plane}
     (hKcl : IsClosed K) (hKreg : closure (_root_.interior K) = K)
@@ -5156,8 +3451,8 @@ theorem triangle_region_eq_convexHull (T : PlaneTiling) (i : T.Cell)
   simpa only [hrot0, hrot1, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two] using hg 0
 
-theorem regularGrid_sideCount {T : PlaneTiling} {n : ℕ} (hn : 0 < n)
-    (h : T.regularGrid n) (i : T.Cell) : (T.tile i).sideCount = n := by
+theorem regularGrid_sideCount {T : PlaneTiling} {n : ℕ}
+    (h : T.regularGrid n) (i : T.Cell) (hn : 0 < n := by decide) : (T.tile i).sideCount = n := by
   classical
   obtain ⟨_, radius, hr, htile⟩ := h
   obtain ⟨c, s, hs, hvertices⟩ := htile i
@@ -5180,14 +3475,11 @@ theorem regularGrid_sideCount {T : PlaneTiling} {n : ℕ} (hn : 0 < n)
 
 theorem regularGrid_three_region_eq_convexHull {T : PlaneTiling} (h : T.regularGrid 3)
     (i : T.Cell) : (T.tile i).region = convexHull ℝ (range (T.tile i).polygon) :=
-  triangle_region_eq_convexHull T i (regularGrid_sideCount (by decide) h i)
+  triangle_region_eq_convexHull T i (regularGrid_sideCount h i)
 
 noncomputable def complexSimilarity (c s : ℂ) (hs : s ≠ 0) : ℂ ≃ᵃ[ℝ] Plane :=
   ((Units.mulLeftLinearEquiv ℝ ℂ (Units.mk0 s hs)).toAffineEquiv.trans
     (AffineEquiv.constVAdd ℝ ℂ c)).trans Complex.equivRealProdLm.toAffineEquiv
-
-theorem complexSimilarity_apply (c s : ℂ) (hs : s ≠ 0) (z : ℂ) :
-    complexSimilarity c s hs z = Complex.equivRealProd (c + s * z) := rfl
 
 theorem complexSimilarity_dist (c s : ℂ) (hs : s ≠ 0) (z w : ℂ) :
     dist (complexSimilarity c s hs z) (complexSimilarity c s hs w) ≤ ‖s‖ * dist z w ∧
@@ -5206,24 +3498,6 @@ theorem complexSimilarity_dist (c s : ℂ) (hs : s ≠ 0) (z w : ℂ) :
 noncomputable def cartesianSimilarity (c s : ℂ) (hs : s ≠ 0) : Plane ≃ᵃ[ℝ] Plane :=
   Complex.equivRealProdLm.symm.toAffineEquiv.trans (complexSimilarity c s hs)
 
-theorem cartesianSimilarity_apply (c s : ℂ) (hs : s ≠ 0) (p : Plane) :
-    cartesianSimilarity c s hs p = Complex.equivRealProd (c + s * Complex.equivRealProd.symm p) := rfl
-
-theorem cartesianSimilarity_dist (c s : ℂ) (hs : s ≠ 0) (x y : Plane) :
-    dist (cartesianSimilarity c s hs x) (cartesianSimilarity c s hs y) ≤ 2 * ‖s‖ * dist x y ∧
-    ‖s‖ * dist x y ≤ 2 * dist (cartesianSimilarity c s hs x) (cartesianSimilarity c s hs y) := by
-  let u := Complex.equivRealProd.symm x
-  let v := Complex.equivRealProd.symm y
-  have hid : dist x y ≤ dist u v ∧ dist u v ≤ 2 * dist x y := by
-    simpa only [u, v, complexSimilarity_apply, norm_one, one_mul, zero_add, Equiv.apply_symm_apply]
-      using complexSimilarity_dist 0 1 one_ne_zero u v
-  have h := complexSimilarity_dist c s hs u v
-  refine ⟨?_, (mul_le_mul_of_nonneg_left hid.1 (norm_nonneg s)).trans h.2⟩
-  calc
-    _ ≤ ‖s‖ * dist u v := h.1
-    _ ≤ ‖s‖ * (2 * dist x y) := mul_le_mul_of_nonneg_left hid.2 (norm_nonneg s)
-    _ = 2 * ‖s‖ * dist x y := by ring
-
 theorem normSq_cartesian_sub (x y : Plane) :
     Complex.normSq (Complex.equivRealProd.symm x - Complex.equivRealProd.symm y) =
       planeDistSq x y := by
@@ -5231,9 +3505,9 @@ theorem normSq_cartesian_sub (x y : Plane) :
   unfold planeDistSq
   ring
 
-theorem regularGrid_uniformTileBounds_of_convexHull {T : PlaneTiling} {n : ℕ} (hn : 0 < n)
+theorem regularGrid_uniformTileBounds_of_convexHull {T : PlaneTiling} {n : ℕ}
     (h : T.regularGrid n)
-    (hregion : ∀ i, (T.tile i).region = convexHull ℝ (range (T.tile i).polygon)) :
+    (hregion : ∀ i, (T.tile i).region = convexHull ℝ (range (T.tile i).polygon)) (hn : 0 < n := by decide) :
     Nonempty (UniformTileBounds T) := by
   classical
   obtain ⟨_, radius, hr, htiles⟩ := h
@@ -5299,7 +3573,7 @@ theorem regularGrid_uniformTileBounds_of_convexHull {T : PlaneTiling} {n : ℕ} 
 
 theorem regularGrid_three_uniformTileBounds {T : PlaneTiling} (h : T.regularGrid 3) :
     Nonempty (UniformTileBounds T) :=
-  regularGrid_uniformTileBounds_of_convexHull (by decide) h (regularGrid_three_region_eq_convexHull h)
+  regularGrid_uniformTileBounds_of_convexHull h (regularGrid_three_region_eq_convexHull h)
 
 theorem extremePoints_segment_pair {a b : Plane} (hab : a ≠ b) :
     (segment ℝ a b).extremePoints ℝ = ({a, b} : Set Plane) := by
@@ -5528,8 +3802,8 @@ theorem regularGrid_three_across_edge {T : PlaneTiling} (h : T.regularGrid 3)
       range (T.tile j).polygon = halfTurn A B '' range (T.tile i).polygon ∧
       (T.tile j).region = halfTurn A B '' (T.tile i).region := by
   obtain ⟨j, x, hji, hedge⟩ := h.1 i a
-  have hi := regularGrid_sideCount (by decide) h i
-  have hj := regularGrid_sideCount (by decide) h j
+  have hi := regularGrid_sideCount h i
+  have hj := regularGrid_sideCount h j
   let b := finRotate (T.tile i).sideCount a
   let c := finRotate (T.tile i).sideCount b
   let y := finRotate (T.tile j).sideCount x
@@ -5601,7 +3875,7 @@ private theorem hasVertexSet_halfTurn {T : PlaneTiling} (h : T.regularGrid 3) {S
   obtain ⟨a', rfl⟩ := ha
   obtain ⟨b', rfl⟩ := hb
   have hne : a' ≠ b' := fun e => hab (congrArg (T.tile i).polygon e)
-  rcases triangle_edge_indices (T.tile i) (regularGrid_sideCount (by decide) h i) hne with
+  rcases triangle_edge_indices (T.tile i) (regularGrid_sideCount h i) hne with
     he | he
   · obtain ⟨j, _, hj, _⟩ := regularGrid_three_across_edge h i a'
     simp only [he] at hj
@@ -5695,7 +3969,7 @@ private theorem triangle_coordinates {a b c : Plane} (hind : AffineIndependent �
     _ = a + s • (b - a) + t • (c - a) := by rw [smul_sub, smul_sub]; abel
 
 private theorem combination_mem_triangle (a b c : Plane) (r s t : ℝ)
-    (hr : 0 ≤ r) (hs : 0 ≤ s) (ht : 0 ≤ t) (h : r + s + t = 1) :
+    (hs : 0 ≤ s) (ht : 0 ≤ t) (hr : 0 ≤ r := by linarith) (h : r + s + t = 1 := by ring) :
     r • a + s • b + t • c ∈ convexHull ℝ ({a, b, c} : Set Plane) := by
   refine mem_convexHull_of_exists_fintype ![r, s, t] ![a, b, c] ?_ ?_ ?_ ?_
   · intro i
@@ -5737,7 +4011,7 @@ private theorem mem_triangle_mesh {a b c : Plane} (hind : AffineIndependent ℝ 
       module
     rw [hcomb]
     exact combination_mem_triangle (v + a) (v + b) (v + c) (1 - α - β) α β
-      (by linarith) hα hβ (by ring)
+      hα hβ
   · right
     have hcomb : x = (α + β - 1) • (v + (b + c - a)) +
         (1 - β) • (v + b) + (1 - α) • (v + c) := by
@@ -5745,7 +4019,7 @@ private theorem mem_triangle_mesh {a b c : Plane} (hind : AffineIndependent ℝ 
       module
     rw [hcomb]
     exact combination_mem_triangle (v + (b + c - a)) (v + b) (v + c) (α + β - 1) (1 - β) (1 - α)
-      (by linarith) (by linarith) (by linarith) (by ring)
+      (by linarith) (by linarith)
 
 theorem regularGrid_three_period_lattice {T : PlaneTiling} (h : T.regularGrid 3) :
     ∃ L : AddSubgroup Plane, (∀ v ∈ L, IsPeriod T v) ∧
@@ -5766,7 +4040,7 @@ theorem regularGrid_three_period_lattice {T : PlaneTiling} (h : T.regularGrid 3)
     rw [affineIndependent_iff_not_collinear_set]
     exact (T.tile i).genuineCorners ia
   obtain ⟨hab', hca', hcb', hvers⟩ :=
-    triangle_edge_data (T.tile i) (regularGrid_sideCount (by decide) h i) ia
+    triangle_edge_data (T.tile i) (regularGrid_sideCount h i) ia
   have hab : a ≠ b := (T.tile i).distinctCorners.ne hab'
   have hca : c ≠ a := (T.tile i).distinctCorners.ne hca'
   have hcb : c ≠ b := (T.tile i).distinctCorners.ne hcb'
@@ -6002,18 +4276,6 @@ theorem disk_punctured_nhds_cannot_split {K : Set Plane}
     hsub (hmeet A hpA hnotA) (hmeet B hpB hnotB)
   exact disjoint_left.mp hAB hxA hxB
 
-theorem exists_tile_nhds_pathConnected_puncture (t : Tile) (p : t.region)
-    {V : Set t.region} (hV : V ∈ 𝓝 p) :
-    ∃ U ∈ 𝓝 p, U ⊆ V ∧ IsPathConnected (U \ {p}) :=
-  exists_disk_nhds_pathConnected_puncture t.closedDisk p hV
-
-theorem tile_punctured_nhds_cannot_split (t : Tile) (p : t.region) {V A B : Set Plane}
-    (hV : V ∈ 𝓝 (p : Plane)) (hA : IsOpen A) (hB : IsOpen B) (hAB : Disjoint A B)
-    (hpA : (p : Plane) ∈ closure (t.region ∩ A))
-    (hpB : (p : Plane) ∈ closure (t.region ∩ B))
-    (hcover : (t.region ∩ V) \ {(p : Plane)} ⊆ A ∪ B) : False :=
-  disk_punctured_nhds_cannot_split t.closedDisk p hV hA hB hAB hpA hpB hcover
-
 theorem chamber_inside_or_outside {K C : Set Plane} (hK : IsClosed K)
     (hC : IsPreconnected C) (havoid : Disjoint C (frontier K)) :
     C ⊆ K ∨ Disjoint C K := by
@@ -6167,7 +4429,7 @@ private theorem vertical_ray_chambers {K : Set Plane} {r b : ℝ} (hr : 0 < r)
   · exact Or.inr ⟨⟨hp.1, by change 0 < (-1 : ℝ) * p.1; linarith⟩, hp.2⟩
   · exact Or.inl ⟨⟨hp.1, by change 0 < (1 : ℝ) * p.1; linarith⟩, hp.2⟩
 
-private theorem quadrant_accumulates {r a b : ℝ} (hr : 0 < r) (ha : |a| = 1) (hb : |b| = 1) :
+private theorem quadrant_accumulates {r a b : ℝ} (hr : 0 < r) (hb : |b| = 1) (ha : |a| = 1 := by norm_num) :
     (0 : Plane) ∈ closure (quadrant r a b) := by
   rw [Metric.mem_closure_iff]
   intro ε hε
@@ -6176,9 +4438,9 @@ private theorem quadrant_accumulates {r a b : ℝ} (hr : 0 < r) (ha : |a| = 1) (
   exact ⟨p, ⟨⟨hp.1, hx⟩, hy⟩, by simpa only [dist_comm] using hp.2⟩
 
 private theorem split_of_opposite_quadrants {K : Set Plane} {r b : ℝ} (hr : 0 < r)
-    (disk : Nonempty (K ≃ₜ ↥(windowBox 1))) (hb : |b| = 1) (h0 : (0 : Plane) ∈ K)
+    (disk : Nonempty (K ≃ₜ ↥(windowBox 1))) (h0 : (0 : Plane) ∈ K)
     (hin : quadrant r 1 b ⊆ K) (hin' : quadrant r (-1) (-b) ⊆ K)
-    (hout : Disjoint (quadrant r 1 (-b)) K) (hout' : Disjoint (quadrant r (-1) b) K) : False := by
+    (hout : Disjoint (quadrant r 1 (-b)) K) (hout' : Disjoint (quadrant r (-1) b) K) (hb : |b| = 1 := by norm_num) : False := by
   let A : Set Plane := {p | 0 < p.1 + b * p.2}
   let B : Set Plane := {p | p.1 + b * p.2 < 0}
   have hA : IsOpen A := isOpen_lt continuous_const (continuous_fst.add (continuous_const.mul continuous_snd))
@@ -6205,8 +4467,8 @@ private theorem split_of_opposite_quadrants {K : Set Plane} {r b : ℝ} (hr : 0 
     rw [neg_mul] at hy
     linarith
   have hnegb : |-b| = 1 := by rwa [abs_neg]
-  have haccA := closure_mono hQA (quadrant_accumulates hr (by norm_num) hb)
-  have haccB := closure_mono hQB (quadrant_accumulates hr (by norm_num) hnegb)
+  have haccA := closure_mono hQA (quadrant_accumulates hr hb)
+  have haccB := closure_mono hQB (quadrant_accumulates hr hnegb)
   apply disk_punctured_nhds_cannot_split disk ⟨0, h0⟩ (Metric.ball_mem_nhds _ hr)
     hA hB hAB haccA haccB
   rintro p ⟨⟨hpK, hpV⟩, hp₀⟩
@@ -6258,8 +4520,8 @@ theorem disk_frontier_not_axes {K : Set Plane} (disk : Nonempty (K ≃ₜ ↥(wi
       (quadrant r 1 (-1) ⊆ K ∧ quadrant r (-1) 1 ⊆ K ∧
         Disjoint (quadrant r 1 1) K ∧ Disjoint (quadrant r (-1) (-1)) K) := by tauto
   rcases hcases with ⟨h₁, h₂, h₃, h₄⟩ | ⟨h₁, h₂, h₃, h₄⟩
-  · exact split_of_opposite_quadrants hr disk (by norm_num) h0 h₁ h₂ h₃ h₄
-  · apply split_of_opposite_quadrants (b := -1) hr disk (by norm_num) h0 h₁ _ _ h₄
+  · exact split_of_opposite_quadrants hr disk h0 h₁ h₂ h₃ h₄
+  · apply split_of_opposite_quadrants (b := -1) hr disk h0 h₁ _ _ h₄
     · simpa only [neg_neg] using h₂
     · simpa only [neg_neg] using h₃
 
@@ -6691,14 +4953,11 @@ private def HasStoredEdge (f : Fin 4 → Fin 4) (a b : Fin 4) : Prop :=
 private instance (f : Fin 4 → Fin 4) (a b : Fin 4) : Decidable (HasStoredEdge f a b) :=
   inferInstanceAs (Decidable (∃ i : Fin 4, (f i = a ∧ f (i + 1) = b) ∨ (f i = b ∧ f (i + 1) = a)))
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem square_order_cases : ∀ f : Fin 4 → Fin 4, Function.Injective f →
     (∀ a b : Fin 4, HasStoredEdge f a b ↔ a + 1 = b ∨ b + 1 = a) ∨
       (HasStoredEdge f 0 2 ∧ HasStoredEdge f 1 3) := by
   decide
 
-set_option maxRecDepth 4096 in
 private theorem square_vertex_pair_cases : ∀ a b : Fin 4, a ≠ b →
     (a + 1 = b ∨ b + 1 = a) ∨
       (a = 0 ∧ b = 2 ∨ a = 2 ∧ b = 0) ∨ (a = 1 ∧ b = 3 ∨ a = 3 ∧ b = 1) := by
@@ -6920,7 +5179,7 @@ theorem regularGrid_four_tile_chart {T : PlaneTiling} (h : T.regularGrid 4)
     (T.tile i).region = squareSimilarity c s hs '' sqReg ∧
       range ((T.tile i).polygon.edgeSet ℝ) =
         range (fun j => squareSimilarity c s hs '' sqPoly.edgeSet ℝ j) :=
-  normalized_square (T.tile i) (regularGrid_sideCount (by decide) h i) (region_isCompact T i) _
+  normalized_square (T.tile i) (regularGrid_sideCount h i) (region_isCompact T i) _
     (square_vertices_image hs hv)
 
 private theorem sqReg_eq_convexHull : sqReg = convexHull ℝ (range sqV) := by
@@ -6987,7 +5246,7 @@ theorem regularGrid_four_region_eq_convexHull {T : PlaneTiling} (h : T.regularGr
 
 theorem regularGrid_four_uniformTileBounds {T : PlaneTiling} (h : T.regularGrid 4) :
     Nonempty (UniformTileBounds T) :=
-  regularGrid_uniformTileBounds_of_convexHull (by decide) h (regularGrid_four_region_eq_convexHull h)
+  regularGrid_uniformTileBounds_of_convexHull h (regularGrid_four_region_eq_convexHull h)
 
 private def complexVertices (t : Tile) : Set ℂ :=
   range (fun j => Complex.equivRealProd.symm (t.polygon j))
@@ -7416,9 +5675,6 @@ def HexChordsAlternate (a b c d : Fin 6) : Prop :=
 instance (a b c d : Fin 6) : Decidable (HexChordsAlternate a b c d) :=
   inferInstanceAs (Decidable ((a < c ∧ c < b ∧ b < d) ∨ (c < a ∧ a < d ∧ d < b)))
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 12000000 in
-
 theorem hex_order_cyclic_or_alternating : ∀ f : Equiv.Perm (Fin 6),
     (∀ a b : Fin 6, HexStoredEdge f a b ↔ a + 1 = b ∨ b + 1 = a) ∨
       ∃ a b c d : Fin 6, HexChordsAlternate a b c d ∧ HexStoredEdge f a b ∧ HexStoredEdge f c d := by
@@ -7438,8 +5694,6 @@ def chordDet (a b c d e f : Fin 6) : ℤ :=
   (chordX e f * chordY a b - chordY e f * chordX a b) * chordC c d +
   (chordX a b * chordY c d - chordY a b * chordX c d) * chordC e f
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 12000000 in
 theorem chordDet_zero_only_diameters : ∀ a b c d e f : Fin 6,
     HexChordsAlternate a b c d → e < f → (e, f) ≠ (a, b) → (e, f) ≠ (c, d) →
     chordDet a b c d e f = 0 → b = a + 3 ∧ d = c + 3 ∧ f = e + 3 := by
@@ -7457,8 +5711,6 @@ def crossingT (a b c d : Fin 6) : ℚ :=
 def crossingU (a b c d : Fin 6) : ℚ :=
   intDet (chordVector a c) (chordVector a b) / (crossingDen a b c d : ℚ)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem crossing_numerators : ∀ a b c d : Fin 6, HexChordsAlternate a b c d →
     let D := crossingDen a b c d
     let N := intDet (chordVector a c) (chordVector c d)
@@ -7952,7 +6204,7 @@ theorem regularGrid_six_tile_chart {T : PlaneTiling} (h : T.regularGrid 6)
     (T.tile i).region = hexSimilarity c s hs '' hexReg ∧
       range ((T.tile i).polygon.edgeSet ℝ) =
         range (fun j => hexSimilarity c s hs '' hexPoly.edgeSet ℝ j) :=
-  normalized_hexagon (T.tile i) (regularGrid_sideCount (by decide) h i) (region_isCompact T i) _
+  normalized_hexagon (T.tile i) (regularGrid_sideCount h i) (region_isCompact T i) _
     (hex_vertices_image hs hv)
 
 theorem regularGrid_six_region_eq_convexHull {T : PlaneTiling} (h : T.regularGrid 6)
@@ -7969,7 +6221,7 @@ theorem regularGrid_six_region_eq_convexHull {T : PlaneTiling} (h : T.regularGri
 
 theorem regularGrid_six_uniformTileBounds {T : PlaneTiling} (h : T.regularGrid 6) :
     Nonempty (UniformTileBounds T) :=
-  regularGrid_uniformTileBounds_of_convexHull (by decide) h (regularGrid_six_region_eq_convexHull h)
+  regularGrid_uniformTileBounds_of_convexHull h (regularGrid_six_region_eq_convexHull h)
 
 end MO407222
 end MO407222_HexOrder
@@ -7990,7 +6242,7 @@ theorem image_tileComplexVertices (t : Tile) :
 def rootChartVertices (n : ℕ) (c s : ℂ) : Set ℂ :=
   (fun z => c + s * z) '' {z : ℂ | z ^ n = 1}
 
-theorem rootChartVertices_rotate (n : ℕ) (hn : n ≠ 0) (c s w : ℂ) (hw : w ^ n = 1) :
+theorem rootChartVertices_rotate (n : ℕ) (c s w : ℂ) (hw : w ^ n = 1) (hn : n ≠ 0 := by decide) :
     rootChartVertices n c (s * w) = rootChartVertices n c s := by
   have hw₀ : w ≠ 0 := by
     intro h
@@ -8158,9 +6410,9 @@ private theorem hex_across_chart {T : PlaneTiling} (h : T.regularGrid 6)
   have hpow (m : ℕ) : (hexRoot ^ m) ^ 6 = 1 := by
     rw [← pow_mul, mul_comm m, pow_mul, hexRoot_primitive.pow_eq_one, one_pow]
   have hrotU : rootChartVertices 6 c u = rootChartVertices 6 c s :=
-    rootChartVertices_rotate 6 (by decide) c s _ (hpow _)
+    rootChartVertices_rotate 6 c s _ (hpow _)
   have hrotV : rootChartVertices 6 d v = rootChartVertices 6 d t :=
-    rootChartVertices_rotate 6 (by decide) d t _ (hpow _)
+    rootChartVertices_rotate 6 d t _ (hpow _)
   have hcenters := complex_chart_edge_center
     (mul_ne_zero hs (pow_ne_zero k.val hroot₀)) (mul_ne_zero ht₀ (pow_ne_zero l.val hroot₀)) hroot₁ hseg
   change (d = c ∧ v = u) ∨ (d = c + u + u * hexRoot ∧ v = -u) at hcenters
@@ -8177,8 +6429,8 @@ private theorem hex_across_chart {T : PlaneTiling} (h : T.regularGrid 6)
     rw [regularGrid_six_region_eq_convexHull h j, regularGrid_six_region_eq_convexHull h i,
       ← image_tileComplexVertices, ← image_tileComplexVertices, heq]
   · rw [hvj, ← hrotV, hvu, show -u = u * (-1) by ring,
-      rootChartVertices_rotate 6 (by decide) _ _ _ (by norm_num), hdc]
-    exact rootChartVertices_rotate 6 (by decide) _ _ _ (hpow _)
+      rootChartVertices_rotate 6 _ _ _ (by norm_num), hdc]
+    exact rootChartVertices_rotate 6 _ _ _ (hpow _)
 
 private def HasHexAt (T : PlaneTiling) (s c : ℂ) : Prop :=
   ∃ i, tileComplexVertices (T.tile i) = rootChartVertices 6 c s

@@ -1,4 +1,3 @@
--- Credit: @MBimrose
 import OMAReductions.R_oeis_a054639_R1_H1_R1
 import Mathlib
 
@@ -19,7 +18,6 @@ else is inlined:
   helper blocks are taken, not its duplicate engine (see ledger L1992) nor its final
   `OMA.solution` for its own statement.
 -/
-
 
 -- SPDX-License-Identifier: Apache-2.0
 
@@ -125,7 +123,6 @@ theorem density_congr {P Q : ℕ → Prop} {B : ℕ}
   rw [counts P x hceil, counts Q x hceil, he]
   ring
 
-
 /-- The density of primes over which a monic integer polynomial
 splits into linear factors. The degree is that of its rational splitting field. -/
 def polynomialSplittingDensity : Prop := ∀ f : ℤ[X], f.Monic →
@@ -136,19 +133,6 @@ end Elliott
 
 -- Ported from PrimeNumberTheoremAnd: Mathlib/Algebra/Notation/Support.lean, Mathlib/Analysis/Asymptotics/Asymptotics.lean, Mathlib/Analysis/SpecialFunctions/Log/Basic.lean
 section PNTX_Base
-
-namespace Function
-
-variable {α : Type*} [Zero α]
-
-theorem support_id : support (id : α → α) = {0}ᶜ := by
-  ext; simp
-
-theorem support_id' {α : Type*} [Zero α] : support (fun x : α ↦ x) = {0}ᶜ :=
-  support_id
-
-end Function
-
 
 open Filter Topology
 
@@ -164,7 +148,6 @@ variable [SeminormedAddCommGroup E'] [SeminormedAddCommGroup F'] [SeminormedAddC
   [NormedAddCommGroup E''] [NormedAddCommGroup F''] [NormedAddCommGroup G''] [SeminormedRing R]
   [SeminormedRing R']
 
-
 theorem _root_.Filter.Eventually.natCast {f : ℝ → Prop} (hf : ∀ᶠ x in atTop, f x) :
     ∀ᶠ n : ℕ in atTop, f n :=
   tendsto_natCast_atTop_atTop.eventually hf
@@ -175,18 +158,7 @@ theorem IsBigO.natCast {f g : ℝ → E} (h : f =O[atTop] g) :
 
 end Asymptotics
 
-
 open Filter Real
-
-/-- log^b x / x^a goes to zero at infinity if a is positive. -/
-theorem Real.tendsto_pow_log_div_pow_atTop (a : ℝ) (b : ℝ) (ha : 0 < a) :
-    Filter.Tendsto (fun x ↦ log x ^ b / x^a) Filter.atTop (nhds 0) := by
-  apply Asymptotics.isLittleO_iff_tendsto' _|>.mp <| isLittleO_log_rpow_rpow_atTop _ ha
-  filter_upwards [eventually_gt_atTop 0] with x hx
-  intro h
-  rw [rpow_eq_zero hx.le ha.ne.symm] at h
-  exfalso
-  linarith
 
 end PNTX_Base
 
@@ -652,61 +624,10 @@ lemma smooth_urysohn_support_Ioo {a b c d : ℝ} (h1 : a < b) (h3 : c < d) :
   · ext x
     simp only [Function.mem_support, ne_eq, mem_Ioo, ← hΨ0, not_or, not_le]
 
-
-
-lemma SmoothExistence :
-    ∃ (ν : ℝ → ℝ), (ContDiff ℝ ∞ ν) ∧ (∀ x, 0 ≤ ν x) ∧
-    ν.support ⊆ Icc (1 / 2) 2 ∧ ∫ x in Ici 0, ν x / x = 1 := by
-  suffices h : ∃ (ν : ℝ → ℝ), (ContDiff ℝ ∞ ν) ∧ (∀ x, 0 ≤ ν x) ∧
-      ν.support ⊆ Set.Icc (1 / 2) 2 ∧ 0 < ∫ x in Set.Ici 0, ν x / x by
-    obtain ⟨ν, hν, hνnonneg, hνsupp, hνpos⟩ := h
-    let c := (∫ x in Ici 0, ν x / x)
-    use fun y ↦ ν y / c
-    refine ⟨hν.div_const c, fun y ↦ div_nonneg (hνnonneg y) (le_of_lt hνpos), ?_, ?_⟩
-    · rw [Function.support_div, Function.support_const (ne_of_lt hνpos).symm, inter_univ]
-      convert hνsupp
-    · simp only [div_right_comm _ c _, integral_div c, div_self <| ne_of_gt hνpos, c]
-  have := smooth_urysohn_support_Ioo (a := 1 / 2) (b := 1) (c := 3 / 2) (d := 2)
-    (by linarith) (by linarith)
-  obtain ⟨ν, hνContDiff, _, hν0, hν1, hνSupport⟩ := this
-  use ν, hνContDiff
-  unfold indicator at hν0 hν1
-  simp only [mem_Icc, Pi.one_apply, Pi.le_def, mem_Ioo] at hν0 hν1
-  simp only [hνSupport, subset_def, mem_Ioo, mem_Icc, and_imp]
-  split_ands
-  · exact fun x ↦ le_trans (by simp [apply_ite]) (hν0 x)
-  · exact fun y hy hy' ↦ ⟨by linarith, by linarith⟩
-  · rw [integral_pos_iff_support_of_nonneg]
-    · simp only [Function.support_div, measurableSet_Ici, Measure.restrict_apply',
-        hνSupport, Function.support_id']
-      have : (Ioo (1 / 2 : ℝ) 2 ∩ {0}ᶜ ∩ Ici 0) = Ioo (1 / 2) 2 := by
-        ext x
-        simp only [one_div, mem_inter_iff, mem_Ioo, mem_compl_iff, mem_singleton_iff, mem_Ici]
-        bound
-      simp only [this, volume_Ioo, ENNReal.ofReal_pos, sub_pos, gt_iff_lt]
-      linarith
-    · simp_rw [Pi.le_def, Pi.zero_apply]
-      intro y
-      by_cases h : y ∈ Function.support ν
-      · apply div_nonneg <| le_trans (by simp [apply_ite]) (hν0 y)
-        rw [hνSupport, mem_Ioo] at h
-        linarith [h.left]
-      · simp only [Function.mem_support, ne_eq, not_not] at h
-        simp [h]
-    · have : (fun x ↦ ν x / x).support ⊆ Icc (1 / 2) 2 := by
-        rw [Function.support_div, hνSupport]
-        exact (inter_subset_left).trans Ioo_subset_Icc_self
-      apply (integrableOn_iff_integrable_of_support_subset this).mp
-      apply ContinuousOn.integrableOn_compact isCompact_Icc
-      apply hνContDiff.continuous.continuousOn.div continuousOn_id ?_
-      simp only [mem_Icc, ne_eq, and_imp, id_eq]
-      intros; linarith
-
 end PNTX_Smooth
 
 -- Ported from PrimeNumberTheoremAnd: Wiener.lean (up to and including theorem WeakPNT)
 section PNTX_Wiener
-
 
 open Real BigOperators ArithmeticFunction MeasureTheory Filter Set FourierTransform LSeries
   Asymptotics SchwartzMap
@@ -717,8 +638,6 @@ open scoped ComplexConjugate
 
 variable {n : ℕ} {A a b c d u x y t σ' : ℝ} {ψ Ψ : ℝ → ℂ} {F G : ℂ → ℂ} {f : ℕ → ℂ} {𝕜 : Type}
   [RCLike 𝕜]
-
-
 
 noncomputable
 def nterm (f : ℕ → ℂ) (σ' : ℝ) (n : ℕ) : ℝ := if n = 0 then 0 else ‖f n‖ / n ^ σ'
@@ -746,7 +665,6 @@ instance instMeasurableSpace : MeasurableSpace Circle :=
   inferInstanceAs <| MeasurableSpace <| Subtype _
 instance instBorelSpace : BorelSpace Circle :=
   inferInstanceAs <| BorelSpace <| Subtype (· ∈ Metric.sphere (0 : ℂ) 1)
-
 
 lemma first_fourier_aux1 (hψ : AEMeasurable ψ) {x : ℝ} (n : ℕ) : AEMeasurable fun (u : ℝ) ↦
     (‖fourierChar (-(u * ((1 : ℝ) / ((2 : ℝ) * π) * (n / x).log))) • ψ u‖ₑ : ENNReal) := by
@@ -821,8 +739,6 @@ lemma first_fourier (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
         convert hf σ' hσ with n
         rw [norm_term_eq_nterm_re]
         simp
-
-
 
 lemma second_fourier_integrable_aux1a (hσ : 1 < σ') :
     IntegrableOn (fun (x : ℝ) ↦ cexp (-((x : ℂ) * ((σ' : ℂ) - 1)))) (Ici (-Real.log x)) := by
@@ -915,8 +831,6 @@ lemma second_fourier (hcont : Measurable ψ) (hsupp : Integrable ψ)
     integral_Ioi_of_hasDerivAt_of_tendsto' hderiv (second_fourier_integrable_aux2 hσ) hf]
   simpa [f, f'] using second_fourier_aux hx
 
-
-
 lemma one_add_sq_pos (u : ℝ) : 0 < 1 + u ^ 2 := zero_lt_one.trans_le (by simpa using sq_nonneg u)
 
 lemma decay_bounds_key (f : W21) (u : ℝ) : ‖𝓕 (f : ℝ → ℂ) u‖ ≤ ‖f‖ * (1 + u ^ 2)⁻¹ := by
@@ -951,10 +865,6 @@ lemma W21.integrable_fourier (ψ : W21) (hc : c ≠ 0) :
   obtain ⟨C, h⟩ := decay_bounds_cor ψ
   apply @Integrable.mono' ℝ ℂ _ volume _ _ (fun u => C / (1 + (u / c) ^ 2)) (l1 C) l2 ?_
   apply Eventually.of_forall (fun x => h _)
-
-
-
-
 
 lemma continuous_LSeries_aux (hf : Summable (nterm f σ')) :
     Continuous fun x : ℝ => LSeries f (σ' + x * I) := by
@@ -1584,9 +1494,6 @@ lemma limiting_fourier (hcheby : cheby f)
   apply tendsto_nhds_unique_of_eventuallyEq (l1.sub l2) l3
   simpa [eventuallyEq_nhdsWithin_iff] using! Eventually.of_forall (limiting_fourier_aux hG' hf ψ hx)
 
-
-
-
 lemma limiting_cor_aux {f : ℝ → ℂ} : Tendsto (fun x : ℝ ↦ ∫ t, f t * x ^ (t * I)) atTop (𝓝 0) := by
 
   have l1 : ∀ᶠ x : ℝ in atTop, ∀ t : ℝ, x ^ (t * I) = exp (log x * t * I) := by
@@ -1619,18 +1526,12 @@ lemma limiting_cor (ψ : CS 2 ℂ) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (
   filter_upwards [eventually_ge_atTop 1] with x hx using
     limiting_fourier hcheby hG hG' hf ψ hx |>.symm
 
-
-
-
-
 lemma smooth_urysohn (a b c d : ℝ) (h1 : a < b) (h3 : c < d) : ∃ Ψ : ℝ → ℝ,
     (ContDiff ℝ ∞ Ψ) ∧ (HasCompactSupport Ψ) ∧
       Set.indicator (Set.Icc b c) 1 ≤ Ψ ∧ Ψ ≤ Set.indicator (Set.Ioo a d) 1 := by
 
   obtain ⟨ψ, l1, l2, l3, l4, -⟩ := smooth_urysohn_support_Ioo h1 h3
   refine ⟨ψ, l1, l2, l3, l4⟩
-
-
 
 noncomputable def exists_trunc : trunc := by
   choose ψ h1 h2 h3 h4 using smooth_urysohn (-2) (-1) (1) (2) (by linarith) (by linarith)
@@ -2075,7 +1976,6 @@ lemma bound_main {C : ℝ} (A : ℂ) (x : ℝ) (hx : 1 ≤ x) (ψ : W21)
   apply norm_sub_le _ _ |>.trans ; rw [norm_mul]
   convert _root_.add_le_add l1 l2 using 1 ; ring
 
-
 lemma limiting_cor_W21 (ψ : W21) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
     (hcheby : cheby f) (hG : ContinuousOn G {s | 1 ≤ s.re})
     (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re}) :
@@ -2152,17 +2052,9 @@ lemma limiting_cor_schwartz (ψ : 𝓢(ℝ, ℂ)) (hf : ∀ (σ' : ℝ), 1 < σ'
       A * ∫ u in Set.Ici (-log x), 𝓕 (ψ : ℝ → ℂ) (u / (2 * π))) atTop (𝓝 0) :=
   limiting_cor_W21 ψ hf hcheby hG hG'
 
-
-
-
-
-
 lemma fourier_surjection_on_schwartz (f : 𝓢(ℝ, ℂ)) : ∃ g : 𝓢(ℝ, ℂ), 𝓕 g = f := by
   refine ⟨𝓕⁻ f, ?_⟩
   exact FourierTransform.fourier_fourierInv_eq f
-
-
-
 
 noncomputable def toSchwartz (f : ℝ → ℂ) (h1 : ContDiff ℝ ∞ f)
     (h2 : HasCompactSupport f) : 𝓢(ℝ, ℂ) where
@@ -2258,8 +2150,6 @@ theorem wiener_ikehara_smooth_sub (h1 : Integrable Ψ)
     rw [abs_le] ; constructor <;> linarith
   simp [ht]
 
-
-
 lemma wiener_ikehara_smooth (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ')) (hcheby : cheby f)
     (hG : ContinuousOn G {s | 1 ≤ s.re})
     (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re})
@@ -2313,8 +2203,6 @@ lemma wiener_ikehara_smooth (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f
     exact wiener_ikehara_smooth_sub (hsmooth.continuous.integrable_of_hasCompactSupport hsupp) hplus
 
   simpa [tsum_div_const] using (key.congr' <| EventuallyEq.sub l2 l3) |>.add l4
-
-
 
 lemma wiener_ikehara_smooth' (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ')) (hcheby : cheby f)
     (hG : ContinuousOn G {s | 1 ≤ s.re})
@@ -2515,8 +2403,6 @@ theorem residue_nonneg {f : ℕ → ℝ} (hpos : 0 ≤ f)
     simpa [setIntegral_pos_iff_support_of_nonneg_ae r1 r2] using! zero_lt_one.trans_le r5
   have := div_nonneg l3 l4.le ; field_simp at this ; exact this
 
-
-
 lemma WienerIkeharaInterval {f : ℕ → ℝ} (hpos : 0 ≤ f) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
     (hcheby : cheby f) (hG : ContinuousOn G {s | 1 ≤ s.re})
     (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re}) (ha : 0 < a) (hb : a ≤ b) :
@@ -2584,8 +2470,6 @@ lemma WienerIkeharaInterval {f : ℕ → ℝ} (hpos : 0 ≤ f) (hf : ∀ (σ' : 
   have : liminf (S Iab) atTop ≤ limsup (S Iab) atTop := liminf_le_limsup Iab2 Iab3
   refine tendsto_of_liminf_eq_limsup ?_ ?_ Iab2 Iab3 <;> linarith
 
-
-
 lemma lt_ceil_mul_iff (hx : 0 < x) : n < ⌈b * x⌉₊ ↔ n / x < b := by
   rw [div_lt_iff₀ hx, Nat.lt_ceil]
 
@@ -2614,9 +2498,6 @@ lemma WienerIkeharaInterval_discrete' {f : ℕ → ℝ} (hpos : 0 ≤ f) (hf : �
     (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re}) (ha : 0 < a) (hb : a ≤ b) :
     Tendsto (fun N : ℕ ↦ (∑ n ∈ Finset.Ico ⌈a * N⌉₊ ⌈b * N⌉₊, f n) / N) atTop (nhds (A * (b - a))) :=
   WienerIkeharaInterval_discrete hpos hf hcheby hG hG' ha hb |>.comp tendsto_natCast_atTop_atTop
-
-
-
 
 /-- A version of the *Wiener-Ikehara Tauberian Theorem*: If `f` is a nonnegative arithmetic
 function whose L-series has a simple pole at `s = 1` with residue `A` and otherwise extends
@@ -2897,8 +2778,6 @@ the Chebotarev cyclotomic and abelian cases.
 Originally developed in `flt-regular-bernoulli`; portable to this
 project unchanged (depends only on mathlib).
 -/
-
-
 
 noncomputable section
 
@@ -3546,9 +3425,6 @@ theorem dedekind_product_bound (K : Type*) [Field K] [NumberField K] (σ t : ℝ
 
 end Elliott
 
-
-
-
 /-
 # Effective lattice-point count with a Lipschitz-boundary error term
 
@@ -3594,26 +3470,16 @@ open scoped NNReal
 
 namespace Chebotarev
 
-
 section Sublemmas
 
 variable {ι : Type*} [Fintype ι]
 
-private lemma ceil_natCast_mul_le_ceil_natCast_mul_add (n : ℕ) {a b r : ℝ} (h : a ≤ b + r) :
+private lemma ceil_natCast_mul_le_ceil_natCast_mul_add (n : ℕ) {a b r : ℝ} (h : a ≤ b + r := by linarith) :
     (⌈(n : ℝ) * a⌉ : ℤ) ≤ ⌈(n : ℝ) * b⌉ + ⌈(n : ℝ) * r⌉ :=
   calc (⌈(n : ℝ) * a⌉ : ℤ)
       ≤ ⌈(n : ℝ) * b + (n : ℝ) * r⌉ :=
         Int.ceil_le_ceil (by nlinarith [Nat.cast_nonneg (α := ℝ) n])
     _ ≤ ⌈(n : ℝ) * b⌉ + ⌈(n : ℝ) * r⌉ := Int.ceil_add_le _ _
-
-private lemma abs_sub_le_one_div_of_ceil_natCast_mul_eq {n : ℕ} (hn : 0 < (n : ℝ)) {a b : ℝ}
-    (h : ⌈(n : ℝ) * a⌉ = ⌈(n : ℝ) * b⌉) : |a - b| ≤ 1 / n := by
-  have hr : (⌈(n : ℝ) * a⌉ : ℝ) = ⌈(n : ℝ) * b⌉ := by exact_mod_cast h
-  rw [show a - b = ((n : ℝ) * a - (n : ℝ) * b) / n by field_simp, abs_div, abs_of_pos hn,
-    div_le_div_iff_of_pos_right hn, abs_le]
-  constructor <;>
-    nlinarith [Int.le_ceil ((n : ℝ) * a), Int.le_ceil ((n : ℝ) * b),
-      Int.ceil_lt_add_one ((n : ℝ) * a), Int.ceil_lt_add_one ((n : ℝ) * b), hr]
 
 /-- The `index n`-image of a bounded set is finite: only finitely many cells of the `n⁻¹ℤ^ι`
 grid meet a bounded set. -/
@@ -3659,9 +3525,9 @@ theorem ncard_index_image_le_of_diam_le (n : ℕ) [NeZero n] {T : Set (ι → �
     rcases abs_le.mp hdx with ⟨hlo, hhi⟩
     have hKeq : (K : ℤ) = ⌈(n : ℝ) * r⌉ := hK ▸ Int.natCast_ceil_eq_ceil (by positivity)
     have hub :=
-      ceil_natCast_mul_le_ceil_natCast_mul_add n (a := x i) (b := x₀ i) (r := r) (by linarith)
+      ceil_natCast_mul_le_ceil_natCast_mul_add n (a := x i) (b := x₀ i) (r := r)
     have hlb :=
-      ceil_natCast_mul_le_ceil_natCast_mul_add n (a := x₀ i) (b := x i) (r := r) (by linarith)
+      ceil_natCast_mul_le_ceil_natCast_mul_add n (a := x₀ i) (b := x i) (r := r)
     simp only [index_apply, hc]
     constructor <;> lia
   refine (Set.ncard_le_ncard hsub F.finite_toSet).trans ?_
@@ -3671,105 +3537,6 @@ theorem ncard_index_image_le_of_diam_le (n : ℕ) [NeZero n] {T : Set (ι → �
     rw [Int.card_Icc]
     lia
   rw [Finset.prod_congr rfl fun i _ ↦ hcard i, Finset.prod_const, Finset.card_univ]
-
-/-- **Single-chart cell count.** For one `M`-Lipschitz map `φ : (Fin (d-1) → ℝ) → (ι → ℝ)`,
-the number of grid cells of the `n⁻¹ℤ^ι` grid meeting the image `φ '' [0,1]ᵈ⁻¹` is at most
-`(2⌈M⌉₊ + 1)ᵈ · (n+1)ᵈ⁻¹ = O(nᵈ⁻¹)`. -/
-theorem ncard_index_image_chart_le {κ : Type*} [Fintype κ] {M : ℝ≥0} {φ : (κ → ℝ) → (ι → ℝ)}
-    (hφ : LipschitzWith M φ) {n : ℕ} (hn : 1 ≤ n) :
-    (index n '' (φ '' Set.Icc 0 1)).ncard
-      ≤ (2 * ⌈(M : ℝ)⌉₊ + 1) ^ Fintype.card ι * (n + 1) ^ (Fintype.card κ) := by
-  classical
-  have hne : NeZero n := ⟨Nat.one_le_iff_ne_zero.mp hn⟩
-  have hn0 : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hne.out
-  set q : (κ → ℝ) → (κ → ℤ) :=
-    fun y k ↦ ⌈(n : ℝ) * y k⌉ with hq
-  set T : Finset (κ → ℤ) :=
-    Finset.Icc (0 : κ → ℤ) (fun _ ↦ (n : ℤ)) with hT
-  have hdiam : ∀ v : κ → ℤ,
-      Metric.diam (Set.Icc 0 1 ∩ q ⁻¹' {v}) ≤ 1 / n := by
-    intro v
-    refine Metric.diam_le_of_forall_dist_le (by positivity) fun y hy y' hy' ↦ ?_
-    rw [dist_pi_le_iff (by positivity)]
-    intro k
-    have hce : ⌈(n : ℝ) * y k⌉ = ⌈(n : ℝ) * y' k⌉ :=
-      (congrFun hy.2 k).trans (congrFun hy'.2 k).symm
-    rw [Real.dist_eq]
-    exact abs_sub_le_one_div_of_ceil_natCast_mul_eq hn0 hce
-  have hcover : index n '' (φ '' Set.Icc 0 1) ⊆
-      ⋃ v ∈ T, index n '' (φ '' (Set.Icc 0 1 ∩ q ⁻¹' {v})) := by
-    rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    have hyT : q y ∈ T := by
-      rw [hT, Finset.mem_Icc]
-      refine ⟨fun k ↦ ?_, fun k ↦ ?_⟩
-      · simp only [hq, Pi.zero_apply]
-        rw [Int.le_ceil_iff]
-        push_cast
-        linarith [mul_nonneg hn0.le (hy.1 k)]
-      · simp only [hq]
-        rw [Int.ceil_le]
-        have hyk : y k ≤ 1 := hy.2 k
-        push_cast
-        nlinarith [hn0]
-    exact Set.mem_biUnion hyT ⟨φ y, ⟨y, ⟨hy, rfl⟩, rfl⟩, rfl⟩
-  have hpiece : ∀ v : κ → ℤ,
-      (index n '' (φ '' (Set.Icc 0 1 ∩ q ⁻¹' {v}))).ncard
-        ≤ (2 * ⌈(M : ℝ)⌉₊ + 1) ^ Fintype.card ι := by
-    intro v
-    have hbddφ : Bornology.IsBounded (φ '' (Set.Icc 0 1 ∩ q ⁻¹' {v})) :=
-      hφ.isBounded_image ((Metric.isBounded_Icc 0 1).subset Set.inter_subset_left)
-    have hdimg : Metric.diam (φ '' (Set.Icc 0 1 ∩ q ⁻¹' {v})) ≤ (M : ℝ) * (1 / n) :=
-      (hφ.diam_image_le _ ((Metric.isBounded_Icc 0 1).subset Set.inter_subset_left)).trans
-        (mul_le_mul_of_nonneg_left (hdiam v) (by positivity))
-    refine (ncard_index_image_le_of_diam_le n (by positivity) hdimg hbddφ).trans ?_
-    rw [show (n : ℝ) * ((M : ℝ) * (1 / n)) = (M : ℝ) by field_simp]
-  have hfin : ∀ v : κ → ℤ,
-      (index n '' (φ '' (Set.Icc 0 1 ∩ q ⁻¹' {v}))).Finite :=
-    fun v ↦ setFinite_index_image_of_isBounded n
-      (hφ.isBounded_image ((Metric.isBounded_Icc 0 1).subset Set.inter_subset_left))
-  refine (Set.ncard_le_ncard hcover (T.finite_toSet.biUnion fun v _ ↦ hfin v)).trans ?_
-  refine (Finset.set_ncard_biUnion_le T _).trans ?_
-  refine (Finset.sum_le_sum fun v _ ↦ hpiece v).trans ?_
-  rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
-  have hcardT : T.card = (n + 1) ^ (Fintype.card κ) := by
-    rw [hT, Pi.card_Icc]
-    simp only [Pi.zero_apply, Int.card_Icc, sub_zero, Int.toNat_natCast_add_one, Finset.prod_const,
-      Finset.card_univ]
-  rw [hcardT, Nat.cast_id]
-
-/-- **Boundary-cell count.** If a set `t` is covered by `m` images `φⱼ '' [0,1]ᵈ⁻¹` of
-`M`-Lipschitz maps, the number of grid cells meeting `t` is `O(nᵈ⁻¹)`, with constant
-`m · (2⌈M⌉₊+1)ᵈ · 2ᵈ⁻¹`. (The boundary-cell estimate is the case `t = ∂s`.) -/
-theorem ncard_index_image_frontier_le {t : Set (ι → ℝ)} {m : ℕ} {M : ℝ≥0}
-    {φ : Fin m → (Fin (Fintype.card ι - 1) → ℝ) → (ι → ℝ)}
-    (hφ : ∀ j, LipschitzWith M (φ j)) (hcov : t ⊆ ⋃ j, φ j '' Set.Icc 0 1)
-    {n : ℕ} (hn : 1 ≤ n) :
-    (index n '' t).ncard
-      ≤ (m * (2 * ⌈(M : ℝ)⌉₊ + 1) ^ Fintype.card ι * 2 ^ (Fintype.card ι - 1))
-          * n ^ (Fintype.card ι - 1) := by
-  classical
-  have hne : NeZero n := ⟨Nat.one_le_iff_ne_zero.mp hn⟩
-  have hbddφ : ∀ j, Bornology.IsBounded (φ j '' Set.Icc 0 1) := fun j ↦
-    (hφ j).isBounded_image (Metric.isBounded_Icc 0 1)
-  have hfin : ∀ j : Fin m, (index n '' (φ j '' Set.Icc 0 1)).Finite := fun j ↦
-    setFinite_index_image_of_isBounded n (hbddφ j)
-  have hsub : index n '' t ⊆ ⋃ j, index n '' (φ j '' Set.Icc 0 1) := by
-    rw [← Set.image_iUnion]
-    exact Set.image_mono hcov
-  refine (Set.ncard_le_ncard hsub (Set.finite_iUnion hfin)).trans ?_
-  refine (Set.ncard_iUnion_le_of_fintype _).trans ?_
-  refine (Finset.sum_le_sum fun j _ ↦ ncard_index_image_chart_le (hφ j) hn).trans ?_
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hpow : (n + 1) ^ (Fintype.card ι - 1) ≤
-      2 ^ (Fintype.card ι - 1) * n ^ (Fintype.card ι - 1) := by
-    rw [← mul_pow]
-    exact Nat.pow_le_pow_left (by lia) _
-  calc
-    (m : ℕ) * ((2 * ⌈(M : ℝ)⌉₊ + 1) ^ Fintype.card ι * (n + 1) ^ (Fintype.card ι - 1))
-      ≤ m * ((2 * ⌈(M : ℝ)⌉₊ + 1) ^ Fintype.card ι
-          * (2 ^ (Fintype.card ι - 1) * n ^ (Fintype.card ι - 1))) := by gcongr
-    _ = m * (2 * ⌈(M : ℝ)⌉₊ + 1) ^ Fintype.card ι * 2 ^ (Fintype.card ι - 1)
-          * n ^ (Fintype.card ι - 1) := by ring
 
 omit [Fintype ι] in
 private lemma index_mem_image_frontier_of_box_meet_not_subset {n : ℕ} [NeZero n]
@@ -3896,32 +3663,7 @@ theorem abs_card_inter_sub_volume_mul_pow_le {s : Set (ι → ℝ)}
 
 end Sublemmas
 
-/-- **Effective lattice-point count (Lang GTM 110 Ch. V §2 / p. 129; Gun–Ramaré–Sivaraman,
-*Counting ideals in ray classes*, J. Number Theory 243 (2023) §3.3–3.5, after Debaene).**
-For a bounded measurable set `s ⊆ ι → ℝ` whose frontier is covered by finitely many
-Lipschitz images of the unit cube `[0,1]^{d-1}` (`d = #ι`), the number of points of the
-scaled integer lattice `n⁻¹·ℤ^ι` lying in `s` equals `vol(s)·nᵈ` up to an error `O(nᵈ⁻¹)`.
-This is the effective form of `tendsto_card_div_pow_atTop_volume` (whose conclusion is the
-rate-free limit `card / nᵈ → vol s`). -/
-theorem exists_card_inter_smul_lattice_sub_volume_mul_pow_le
-    {ι : Type*} [Fintype ι] (s : Set (ι → ℝ))
-    (hbdd : Bornology.IsBounded s) (hmeas : MeasurableSet s)
-    (hlip : ∃ (m : ℕ) (M : ℝ≥0) (φ : Fin m → (Fin (Fintype.card ι - 1) → ℝ) → (ι → ℝ)),
-      (∀ j, LipschitzWith M (φ j)) ∧ frontier s ⊆ ⋃ j, φ j '' Set.Icc 0 1) :
-    ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
-      |(Nat.card ↑(s ∩ (n : ℝ)⁻¹ • span ℤ (Set.range (Pi.basisFun ℝ ι))) : ℝ)
-          - volume.real s * (n : ℝ) ^ Fintype.card ι|
-        ≤ C * (n : ℝ) ^ (Fintype.card ι - 1) := by
-  obtain ⟨m, M, φ, hφ, hcov⟩ := hlip
-  refine ⟨(m * (2 * ⌈(M : ℝ)⌉₊ + 1) ^ Fintype.card ι * 2 ^ (Fintype.card ι - 1) : ℕ),
-    fun n hn ↦ ?_⟩
-  refine (abs_card_inter_sub_volume_mul_pow_le hbdd hmeas hn).trans ?_
-  refine (Nat.cast_le.mpr (ncard_index_image_frontier_le hφ hcov hn)).trans ?_
-  exact le_of_eq (by push_cast; ring)
-
 end Chebotarev
-
-
 
 /-
 # Lipschitz parametrization of the frontier of `normLeOne K`
@@ -3992,7 +3734,6 @@ constants by `‖·‖₊` and relabelling the cube dimension along
 * Gun, Ramaré, Sivaraman, *Counting ideals in ray classes*, J. Number Theory 243 (2023), §3.3.
 * Lang, *Algebraic Number Theory*, GTM 110, Ch. V §2 (Widmer's boundary-cell estimate).
 -/
-
 
 noncomputable section
 
@@ -4273,23 +4014,6 @@ theorem frontier_subset_frontierCoverFamily :
     rw [Set.mem_singleton_iff] at hx
     subst hx
     exact Set.mem_iUnion.mpr ⟨Sum.inl (), 0, ⟨le_rfl, fun _ ↦ zero_le_one⟩, rfl⟩
-
-/-- **The Lipschitz cover of the frontier of `normAtAllPlaces '' (normLeOne K)`**
-(Gun–Ramaré–Sivaraman §3.3, after Debaene). This is the exact `hlip` regularity hypothesis of
-the effective lattice-point count `exists_card_inter_smul_lattice_sub_volume_mul_pow_le`,
-specialized to the ideal-counting region: finitely many `M`-Lipschitz maps from
-`[0,1]^{r-1}`, `r = #InfinitePlace K`, whose cube images cover the frontier. -/
-theorem normLeOne_frontier_lipschitz_cover :
-    ∃ (m : ℕ) (M : ℝ≥0)
-      (φ : Fin m → (Fin (Fintype.card (InfinitePlace K) - 1) → ℝ) → realSpace K),
-      (∀ j, LipschitzWith M (φ j)) ∧
-        frontier (normAtAllPlaces '' normLeOne K) ⊆ ⋃ j, φ j '' Icc 0 1 := by
-  classical
-  obtain ⟨M, hM⟩ := exists_lipschitzWith_frontierCoverFamily K
-  set e := Fintype.equivFin (Unit ⊕ Unit ⊕ ({w : InfinitePlace K // w ≠ w₀} × Bool))
-  refine ⟨_, M, fun j ↦ frontierCoverFamily K (e.symm j), fun j ↦ hM _, ?_⟩
-  rw [e.symm.surjective.iUnion_comp fun s ↦ frontierCoverFamily K s '' Icc 0 1]
-  exact frontier_subset_frontierCoverFamily K
 
 /-- The product distance estimate `dist (a u) (b v) ≤ ‖a‖ · dist u v + ‖v‖ · dist a b` in a
 normed field, splitting `a u − b v = a (u − v) + (a − b) v`. -/
@@ -4606,8 +4330,6 @@ theorem normLeOne_frontier_lipschitz_cover_index :
 
 end Chebotarev
 
-
-
 /-
 # Effective counting of ideals by class and norm residue
 
@@ -4662,7 +4384,6 @@ frontier input `normLeOne_frontier_lipschitz_cover` (Gap A).
   **single** leading constant `κ` and error constant `C'` serve for every `a ∈ S` simultaneously,
   `#{N(I) ≤ N, N(I) ≡ a} = κ N + O(N^{1-1/d})` uniformly over the realized subgroup.
 -/
-
 
 noncomputable section
 
@@ -5606,28 +5327,6 @@ private theorem exists_card_cell_sub_mul_rpow_le_explicit {ι : Type*} [Fintype 
   exact exists_card_coset_inter_smul_sub_volume_mul_rpow_le T' Ds hDsbdd hDsmeas
     (exists_frontier_cover_inter_orthant g s D₀ hbdd hlip)
 
-/-- **Per-cell effective count.** The implicit-constant form of
-`exists_card_cell_sub_mul_rpow_le_explicit`: for any coset translate `ξ` and any real dilation
-`t ≥ 1`, the cell count is `κ · t^d + O(t^{d-1})`, with the constant uniform in `ξ`. -/
-private theorem exists_card_cell_sub_mul_rpow_le {ι : Type*} [Fintype ι]
-    (T : (ι → ℝ) ≃ₗ[ℝ] (ι → ℝ)) (m : ℕ) (hm : (m : ℝ) ≠ 0) (D₀ : Set (ι → ℝ))
-    (hbdd : Bornology.IsBounded D₀) (hmeas : MeasurableSet D₀)
-    (hlip : ∃ (m : ℕ) (M : ℝ≥0) (φ : Fin m → (Fin (Fintype.card ι - 1) → ℝ) → (ι → ℝ)),
-      (∀ j, LipschitzWith M (φ j)) ∧ frontier D₀ ⊆ ⋃ j, φ j '' Set.Icc 0 1)
-    {κ : Type*} [Finite κ] (g : κ → ι) (s : Finset κ) :
-    ∃ leadC C : ℝ, ∀ ξ : ι → ℝ, ∀ t : ℝ, 1 ≤ t →
-      |(Nat.card ↑((ξ +ᵥ
-          (((LinearEquiv.smulOfNeZero ℝ (ι → ℝ) (m : ℝ) hm).trans T) ''
-            (span ℤ (Set.range (Pi.basisFun ℝ ι)) : Set (ι → ℝ)))) ∩
-            t • (D₀ ∩ {y : ι → ℝ | (∀ k ∈ s, y (g k) ≤ 0) ∧ (∀ k ∉ s, 0 ≤ y (g k))})) : ℝ)
-          - leadC * t ^ (Fintype.card ι)|
-        ≤ C * t ^ (Fintype.card ι - 1 : ℕ) := by
-  obtain ⟨C, hC⟩ := exists_card_cell_sub_mul_rpow_le_explicit T m hm D₀ hbdd hmeas hlip g s
-  exact ⟨MeasureTheory.volume.real
-    (D₀ ∩ {y : ι → ℝ | (∀ k ∈ s, y (g k) ≤ 0) ∧ (∀ k ∉ s, 0 ≤ y (g k))})
-    / |LinearMap.det (((LinearEquiv.smulOfNeZero ℝ (ι → ℝ) (m : ℝ) hm).trans T
-      : (ι → ℝ) ≃ₗ[ℝ] (ι → ℝ)) : (ι → ℝ) →ₗ[ℝ] (ι → ℝ))|, C, hC⟩
-
 /- ### The coset class and constancy of the residue on cells -/
 
 open NumberField.mixedEmbedding NumberField.mixedEmbedding.fundamentalCone in
@@ -6502,9 +6201,7 @@ theorem exists_card_norm_le_norm_residue_eq_sub_mul_rpow_le
   refine Finset.sum_le_sum fun C _ ↦ ?_
   exact (hκf C N hN).trans (by gcongr; exact le_abs_self _)
 
-
 end Chebotarev
-
 
 namespace Chebotarev
 
@@ -7080,7 +6777,6 @@ theorem neg_logDeriv_dedekindZeta_eq_tsum_prod {s : ℂ} (hs : 1 < s.re) :
         refine tsum_congr (fun k => ?_)
         rw [hcpow k]
 
-
 end DedekindResidue
 
 namespace Elliott
@@ -7290,7 +6986,6 @@ theorem idealMangoldt_series (K : Type*) [Field K] [NumberField K] {s : ℂ} (hs
   · simp [LSeries.term, hn, idealMangoldt, cpow_neg, div_eq_mul_inv]
 
 end Elliott
-
 
 namespace Elliott
 
@@ -8132,24 +7827,6 @@ theorem exists_int_pow_of_isAbelianGalois {E : Type*} [Field E] [Algebra ℚ E]
   have := Nat.dvd_one.1 h1
   omega
 set_option synthInstance.maxHeartbeats 400000 in
-lemma le_natAbs_of_pow_eq {q : ℕ} (c : ℤ) (h : c ^ q = a) (ha0 : a ≠ 0) (ha1 : a ≠ 1)
-    (ha2 : a ≠ -1) : q ≤ a.natAbs := by
-  have hc0 : c.natAbs ≠ 0 := by
-    intro h0; rw [Int.natAbs_eq_zero] at h0; subst h0
-    rcases Nat.eq_zero_or_pos q with rfl | hq
-    · exact ha1 (by simpa using h.symm)
-    · exact ha0 (by rw [← h, zero_pow hq.ne'])
-  have hca : a.natAbs = c.natAbs ^ q := by rw [← h, Int.natAbs_pow]
-  have hc1 : c.natAbs ≠ 1 := by
-    intro h1
-    rw [h1, one_pow] at hca
-    rcases Int.natAbs_eq_iff.1 hca with h' | h'
-    · exact ha1 (by simpa using h')
-    · exact ha2 (by simpa using h')
-  rw [hca]
-  calc q ≤ 2 ^ q := (Nat.lt_two_pow_self).le
-    _ ≤ c.natAbs ^ q := Nat.pow_le_pow_left (by omega) _
-set_option synthInstance.maxHeartbeats 400000 in
 lemma exists_structure (ha : a ≠ 0) (hk : k ≠ 0) :
     ∃ (ζ α : KField a k) (d : ℕ), IsPrimitiveRoot ζ k ∧ α ^ k = a ∧ d ∣ k ∧ 0 < d ∧
       kummerDegree a k = k.totient * d ∧ α ^ d ∈ ℚ⟮ζ⟯ ∧
@@ -8230,7 +7907,7 @@ end Artin.Kummer
 namespace Artin.FiniteLevel
 open Polynomial
 def level (Q : Finset Nat.Primes) := ∏ q ∈ Q, q.val
-private theorem cp {q r : Nat.Primes} (h : q ≠ r) : q.val.Coprime r.val :=
+private theorem cp {q r : Nat.Primes} (h : q ≠ r := by rintro rfl; exact hn hr) : q.val.Coprime r.val :=
   (Nat.coprime_primes q.property r.property).2 (fun he => h (Subtype.ext he))
 theorem squarefree_level (Q : Finset Nat.Primes) : Squarefree (level Q) := by
   induction Q using Finset.induction_on with
@@ -8238,7 +7915,7 @@ theorem squarefree_level (Q : Finset Nat.Primes) : Squarefree (level Q) := by
   | @insert q Q hn ih =>
     rw [level, Finset.prod_insert hn]
     apply squarefree_mul_iff.2
-    exact ⟨Nat.coprime_iff_isRelPrime.mp (Nat.Coprime.prod_right fun r hr => cp (by rintro rfl; exact hn hr)),
+    exact ⟨Nat.coprime_iff_isRelPrime.mp (Nat.Coprime.prod_right fun r hr => cp),
       (Nat.prime_iff.mp q.property).squarefree, ih⟩
 theorem level_dvd {Q : Finset Nat.Primes} {n : ℕ} (h : ∀ q ∈ Q, q.val ∣ n) : level Q ∣ n := by
   apply Finset.prod_dvd_of_isRelPrime ?_ h
@@ -8251,7 +7928,7 @@ theorem degree_prod (Q : Finset Nat.Primes) :
   | empty => simp [level]
   | @insert q Q hn ih =>
     have hc : Nat.Coprime q.val (level Q) := Nat.Coprime.prod_right fun r hr =>
-      cp (by rintro rfl; exact hn hr)
+      cp
     rw [show level (insert q Q) = q.val * level Q by simp [level, hn],
       Nat.totient_mul hc, Nat.totient_prime q.property, Finset.prod_insert hn, ← ih]
     ring
@@ -8332,15 +8009,6 @@ namespace OMA.R_oeis_a054639_R1_H1
 
 The engine counts primes with a real cut-off `x`; the statements of the reduction count with
 `Nat.count` up to `N`.  Both count the primes below `N`, so they agree literally at `x = N`. -/
-
-theorem filter_inst_eq (s : Finset ℕ) (Q : ℕ → Prop) (d₁ d₂ : DecidablePred Q) :
-    @Finset.filter ℕ Q d₁ s = @Finset.filter ℕ Q d₂ s := by
-  ext p
-  simp only [Finset.mem_filter]
-
-theorem natCount_inst_eq (Q : ℕ → Prop) (d₁ d₂ : DecidablePred Q) (N : ℕ) :
-    @Nat.count Q d₁ N = @Nat.count Q d₂ N := by
-  rw [Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range, filter_inst_eq]
 
 theorem primeCount_nat_count (N : ℕ) (Q : ℕ → Prop) (d : DecidablePred Q)
     (hQ : ∀ p, Q p → p.Prime) :
@@ -8433,9 +8101,7 @@ theorem not_dvd_pow_two : ∀ (n : ℤ) (m : ℕ), m ≠ 1 → (2 : ℤ) ≠ n ^
       omega
     have hle : 2 ^ (m + 2) ≤ n.natAbs ^ (m + 2) := by
       rcases Nat.lt_or_ge n.natAbs 2 with hlt | hge
-      · interval_cases n.natAbs
-        · simp at h2
-        · simp at h2
+      · interval_cases n.natAbs <;> simp at h2
       · exact Nat.pow_le_pow_left hge _
     rw [h2] at hle
     omega
@@ -8546,7 +8212,6 @@ theorem jointDensity : OMA.R_oeis_a054639_R1_H1_R1.H1 := by
     (fun p => by tauto) N
   rw [hc]
 
-
 open Filter Finset Polynomial
 open scoped Topology
 
@@ -8556,453 +8221,11 @@ open scoped Topology
 the H2 proof needs them inside the splitting field of `(X ^ k - 2) * (X ^ 4 + 1)`, so they are
 restated for an arbitrary field. -/
 
-section W3Helpers
-
-open IntermediateField
-
-/-- A root of `X ^ k - a` inside a field where the polynomial splits. -/
-theorem w3_root_of_binomial_splits {K : Type*} [Field K] {a : K} {k : ℕ}
-    (hk : 0 < k) (hs : (X ^ k - C a : K[X]).Splits) : ∃ y : K, y ^ k = a := by
-  obtain ⟨y, hy⟩ := hs.exists_eval_eq_zero (by
-    rw [degree_X_pow_sub_C hk]
-    exact_mod_cast hk.ne')
-  exact ⟨y, by simpa [sub_eq_zero] using hy⟩
-
-theorem w3_mem_rootSet_iff {K : Type*} [Field K] {a : K} {k : ℕ} (hk : k ≠ 0)
-    {x : K} : x ∈ (X ^ k - C a).rootSet K ↔ x ^ k = a := by
-  rw [(monic_X_pow_sub_C (a := a) hk).mem_rootSet]
-  simp [sub_eq_zero]
-
-theorem w3_card_rootSet_eq {K : Type*} [Field K] [CharZero K] {a : K} {k : ℕ}
-    (ha : a ≠ 0) (hk : k ≠ 0) (hs : (X ^ k - C a : K[X]).Splits) :
-    Fintype.card ((X ^ k - C a).rootSet K) = k := by
-  have hsep : (X ^ k - C a : K[X]).Separable :=
-    separable_X_pow_sub_C a (by exact_mod_cast hk) ha
-  have hs' : ((X ^ k - C a).map (algebraMap K K)).Splits := by simpa using hs
-  rw [card_rootSet_eq_natDegree hsep hs', natDegree_X_pow_sub_C]
-
-set_option synthInstance.maxHeartbeats 400000 in
-/-- A field in which `X ^ k - a` splits (`a ≠ 0`) contains a primitive `k`-th root of unity. -/
-theorem w3_exists_isPrimitiveRoot_of_splits {K : Type*} [Field K] [CharZero K] {a : K} {k : ℕ}
-    (ha : a ≠ 0) (hk : k ≠ 0) (hs : (X ^ k - C a : K[X]).Splits) :
-    ∃ ζ : K, IsPrimitiveRoot ζ k := by
-  haveI : NeZero k := ⟨hk⟩
-  obtain ⟨α, hα⟩ := w3_root_of_binomial_splits (Nat.pos_of_ne_zero hk) hs
-  have hα0 : α ≠ 0 := by
-    rintro rfl
-    rw [zero_pow hk] at hα
-    exact ha hα.symm
-  let f : (X ^ k - C a).rootSet K → rootsOfUnity k K :=
-    fun r => ⟨Units.mk0 (r.1 / α) (div_ne_zero (by
-      intro h0
-      have hr := (w3_mem_rootSet_iff hk).1 r.2
-      rw [h0, zero_pow hk] at hr
-      exact ha hr.symm) hα0), by
-      rw [mem_rootsOfUnity']
-      simp [div_pow, (w3_mem_rootSet_iff hk).1 r.2, hα, ha]⟩
-  have hf : Function.Injective f := by
-    intro r s hrs
-    have h := congrArg (fun u : rootsOfUnity k K => ((u : Kˣ) : K)) hrs
-    simp only [f, Units.val_mk0] at h
-    exact Subtype.ext ((div_left_inj' hα0).1 h)
-  have hcard : k ≤ Nat.card (rootsOfUnity k K) := by
-    have h := Nat.card_le_card_of_injective f hf
-    rwa [Nat.card_eq_fintype_card, w3_card_rootSet_eq ha hk hs] at h
-  exact (HasEnoughRootsOfUnity.of_card_le hcard).prim
-
-/-- A root of `X ^ 4 + 1` in a field where it splits. -/
-theorem w3_exists_root_X4_add_one {K : Type*} [Field K]
-    (hs : (X ^ 4 + C 1 : K[X]).Splits) : ∃ ζ : K, ζ ^ 4 = -1 := by
-  have hpoly : (X ^ 4 + C 1 : K[X]) = X ^ 4 - C (-1) := by rw [C_neg, sub_neg_eq_add]
-  rw [hpoly] at hs
-  obtain ⟨x, hx⟩ := hs.exists_eval_eq_zero (by
-    rw [degree_X_pow_sub_C (n := 4) (by norm_num)]
-    exact_mod_cast (by norm_num : (4 : ℕ) ≠ 0))
-  refine ⟨x, ?_⟩
-  simp only [eval_sub, eval_pow, eval_X, eval_C] at hx
-  linear_combination hx
-
-/-- `X ^ 4 + 1` is nonzero over a field. -/
-theorem w3_X_pow_four_add_one_ne_zero {K : Type*} [Field K] :
-    (X ^ 4 + C 1 : K[X]) ≠ 0 := by
-  rw [show (X : K[X]) ^ 4 + C 1 = X ^ 4 - C (-1) by rw [C_neg, sub_neg_eq_add]]
-  exact X_pow_sub_C_ne_zero (by norm_num) _
-
-/-- If `x ^ 4 = -1` then `x` has multiplicative order `8`. -/
-theorem w3_orderOf_eq_eight {K : Type*} [Field K] {x : K} (h : x ^ 4 = -1)
-    (h2 : (2 : K) ≠ 0) : orderOf x = 8 := by
-  have h8 : x ^ 8 = 1 := by
-    rw [show (8 : ℕ) = 4 + 4 from rfl, pow_add, h]
-    norm_num
-  have hdvd : orderOf x ∣ 2 ^ 3 := by simpa using orderOf_dvd_of_pow_eq_one h8
-  have hnot4 : ¬ orderOf x ∣ 4 := by
-    intro hd
-    have h' := orderOf_dvd_iff_pow_eq_one.1 hd
-    rw [h] at h'
-    have h2' : (2 : K) = 0 := by linear_combination -h'
-    exact h2 h2' 
-  obtain ⟨j, hj3, hj⟩ := (Nat.dvd_prime_pow (p := 2) Nat.prime_two (m := 3)).1 hdvd
-  interval_cases j <;> simp_all
-
-/-- A primitive `n`-th root of unity in `ZMod p` for `n ∣ p - 1`. -/
-theorem w3_zmod_primitive_root_of_dvd {p n : ℕ} (hp : p.Prime) (hd : n ∣ p - 1) :
-    ∃ z : ZMod p, IsPrimitiveRoot z n := by
-  let : Fact p.Prime := ⟨hp⟩
-  obtain ⟨g, hg⟩ := isCyclic_iff_exists_orderOf_eq_natCard.mp (ZMod.isCyclic_units_prime hp)
-  rw [Nat.card_eq_fintype_card, ZMod.card_units] at hg
-  obtain ⟨b, hb⟩ := hd
-  refine ⟨(g : ZMod p) ^ b, ?_⟩
-  refine IsPrimitiveRoot.coe_units_iff.mpr ((IsPrimitiveRoot.iff_orderOf.mpr hg).pow
-    (by have := hp.two_le; omega) ?_)
-  exact hb.trans (mul_comm n b)
-
-/-- `Nat.count` only depends on the predicate pointwise. -/
-theorem w3_count_congr {P Q : ℕ → Prop} (h : ∀ p, P p ↔ Q p) (N : ℕ) :
-    (@Nat.count P (Classical.decPred _) N) = (@Nat.count Q (Classical.decPred _) N) := by
-  rw [Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range]
-  congr 1
-  exact Finset.filter_congr fun p _ => h p
-
-/-- `(8 * k).totient = 4 * k.totient` for odd `k`. -/
-theorem w3_totient_eight_mul {k : ℕ} (hk : Odd k) : (8 * k).totient = 4 * k.totient := by
-  have hcop : Nat.Coprime 8 k := by
-    rw [show (8 : ℕ) = 2 ^ 3 from by norm_num, Nat.coprime_pow_left_iff (by norm_num)]
-    exact Nat.coprime_two_left.mpr hk
-  rw [Nat.totient_mul hcop]
-  congr 1
-
-/-- `Nat.lcm 8 k = 8 * k` for odd `k`. -/
-theorem w3_lcm_eight {k : ℕ} (hk : Odd k) : Nat.lcm 8 k = 8 * k :=
-  (show Nat.Coprime 8 k by
-    rw [show (8 : ℕ) = 2 ^ 3 from by norm_num, Nat.coprime_pow_left_iff (by norm_num)]
-    exact Nat.coprime_two_left.mpr hk).lcm_eq_mul
-
-end W3Helpers
-
 /-! ### (1) `X ^ 4 + 1` splits mod `p` iff `p % 8 = 1` -/
-
-theorem splits_iff_eighth (p : ℕ) (hp : p.Prime) (hp2 : 2 < p) (hp8 : ¬ p ∣ 8) :
-    ((X ^ 4 + C 1 : (ZMod p)[X])).Splits ↔ p % 8 = 1 := by
-  haveI : Fact p.Prime := ⟨hp⟩
-  constructor
-  · intro hs
-    have hdeg : ((X ^ 4 + C 1 : (ZMod p)[X])).degree ≠ 0 := by
-      rw [show (X : (ZMod p)[X]) ^ 4 + C 1 = X ^ 4 - C (-1) by
-        rw [C_neg, sub_neg_eq_add], degree_X_pow_sub_C (n := 4) (by norm_num)]
-      exact_mod_cast (by norm_num : (4 : ℕ) ≠ 0)
-    obtain ⟨x, hx⟩ := hs.exists_eval_eq_zero hdeg
-    have hx4 : x ^ 4 = -1 := by
-      have h := hx
-      rw [show (X : (ZMod p)[X]) ^ 4 + C 1 = X ^ 4 - C (-1) by
-        rw [C_neg, sub_neg_eq_add]] at h
-      simp only [eval_sub, eval_pow, eval_X, eval_C] at h
-      linear_combination h
-    have hx0 : x ≠ 0 := by
-      intro h0
-      rw [h0] at hx4
-      simp at hx4
-    have h2z : (2 : ZMod p) ≠ 0 := by
-      intro h
-      have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).1 h
-      have := Nat.le_of_dvd (by decide) hd
-      omega
-    have hord : orderOf x = 8 := w3_orderOf_eq_eight hx4 h2z
-    have hdvd : orderOf x ∣ p - 1 := by
-      rw [orderOf_dvd_iff_pow_eq_one]
-      exact ZMod.pow_card_sub_one_eq_one hx0
-    rw [hord] at hdvd
-    obtain ⟨m, hm⟩ := hdvd
-    omega
-  · intro h8
-    have h8dvd : 8 ∣ p - 1 := by
-      have hdm := Nat.div_add_mod p 8
-      exact ⟨p / 8, by omega⟩
-    obtain ⟨z, hz⟩ := w3_zmod_primitive_root_of_dvd hp h8dvd
-    have hz4 : IsPrimitiveRoot (z ^ 2) 4 := hz.pow (by norm_num) (by norm_num)
-    have hz4' : z ^ 4 = -1 :=
-      (hz.pow (by norm_num : 0 < 8) (by norm_num : (8 : ℕ) = 4 * 2)).eq_neg_one_of_two_right
-    have := X_pow_sub_C_splits_of_isPrimitiveRoot (n := 4) (ζ := z ^ 2) (α := z)
-      (a := (-1 : ZMod p)) hz4 hz4'
-    simpa only [C_neg, sub_neg_eq_add] using this
 
 /-! ### (2) `[(X ^ k - 2) * (X ^ 4 + 1) : ℚ] = 4 * k * φ(k)` for odd squarefree `k` -/
 
-set_option maxHeartbeats 8000000 in
-set_option synthInstance.maxHeartbeats 800000 in
-theorem splittingDegree_two_mul_cyclotomic (k : ℕ) (hk : Odd k) (hk0 : k ≠ 0)
-    (hkfree : Squarefree k) :
-    Elliott.splittingDegree ((X ^ k - C (2 : ℚ)) * (X ^ 4 + C 1)) = 4 * (k * k.totient) := by
-  classical
-  haveI hkne : NeZero k := ⟨hk0⟩
-  have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
-  let f : ℚ[X] := ((X : ℚ[X]) ^ k - C 2) * (X ^ 4 + C 1)
-  let L := f.SplittingField
-  haveI hsplitF : IsSplittingField ℚ L f := Polynomial.IsSplittingField.splittingField f
-  have hmapf : Polynomial.map (algebraMap ℚ L) f
-      = ((X : L[X]) ^ k - C 2) * (X ^ 4 + C 1) := by simp [f]
-  have hsplits := hsplitF.splits'
-  rw [hmapf] at hsplits
-  have hspl := (splits_mul (X_pow_sub_C_ne_zero (R := L) hkpos 2)
-    (w3_X_pow_four_add_one_ne_zero (K := L))).mp hsplits
-  haveI hcz : CharZero L := Algebra.charZero_of_charZero (R := ℚ) (A := L)
-  -- a primitive `k`-th root of unity in `L`
-  obtain ⟨ζk, hζk⟩ : ∃ ζk : L, IsPrimitiveRoot ζk k :=
-    w3_exists_isPrimitiveRoot_of_splits (K := L) (a := (2 : L)) (k := k)
-      (by norm_num) hk0 hspl.1
-  -- a primitive `8`-th root of unity in `L`
-  obtain ⟨ζ8, hζ8⟩ : ∃ ζ8 : L, ζ8 ^ 4 = -1 := w3_exists_root_X4_add_one hspl.2
-  have hζ8root : IsPrimitiveRoot ζ8 8 := by
-    rw [IsPrimitiveRoot.iff_orderOf]
-    exact w3_orderOf_eq_eight hζ8 (by exact two_ne_zero)
-  -- the cyclotomic field `Q(ζ_8, ζ_k) = Q(ζ_{8k})`
-  let K8 : IntermediateField ℚ L := IntermediateField.adjoin ℚ ({ζ8} : Set L)
-  let Kk : IntermediateField ℚ L := IntermediateField.adjoin ℚ ({ζk} : Set L)
-  let K : IntermediateField ℚ L := K8 ⊔ Kk
-  haveI hInt : Algebra.IsIntegral ℚ L := ⟨fun x => IsIntegral.of_finite ℚ x⟩
-  haveI hK8 : IsCyclotomicExtension {8} ℚ ↥K8 := by
-    dsimp [K8]
-    exact hζ8root.intermediateField_adjoin_isCyclotomicExtension (K := ℚ) (L := L)
-  haveI hKk : IsCyclotomicExtension {k} ℚ ↥Kk := by
-    dsimp [Kk]
-    exact hζk.intermediateField_adjoin_isCyclotomicExtension (K := ℚ) (L := L)
-  haveI hKlcm : NeZero (Nat.lcm 8 k) := ⟨by rw [w3_lcm_eight hk]; positivity⟩
-  haveI hKc : IsCyclotomicExtension {Nat.lcm 8 k} ℚ ↥K := by
-    dsimp [K]
-    exact IntermediateField.isCyclotomicExtension_lcm_sup (K := ℚ) (L := L)
-      (n₁ := 8) (n₂ := k) K8 Kk (h₁ := hK8) (h₂ := hKk)
-  have hkdim : Module.finrank ℚ ↥K = 4 * k.totient := by
-    have hirr : Irreducible (cyclotomic (Nat.lcm 8 k) ℚ) :=
-      cyclotomic.irreducible_rat (by
-        rw [w3_lcm_eight hk]
-        exact Nat.mul_pos (by norm_num) (Nat.pos_of_ne_zero hk0))
-    rw [IsCyclotomicExtension.finrank ↥K hirr, w3_lcm_eight hk, w3_totient_eight_mul hk]
-  -- a `k`-th root of `2` in `L`
-  obtain ⟨r, hr⟩ : ∃ r : L, r ^ k = 2 :=
-    w3_root_of_binomial_splits (K := L) (a := (2 : L)) (k := k) hkpos hspl.1
-  have hr2 : r ^ k = (2 : L) := hr
-  have hr0 : r ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow hk0] at hr2
-    norm_num at hr2
-  -- `L` is generated over `K` by `r`
-  let M : IntermediateField ↥K L := IntermediateField.adjoin ↥K ({r} : Set L)
-  have htop : M = ⊤ := by
-    have hkM (y : ↥K) : (y : L) ∈ M := IntermediateField.algebraMap_mem M y
-    have hrM : r ∈ M := IntermediateField.mem_adjoin_simple_self ↥K r
-    have hζkK : ζk ∈ K :=
-      (SetLike.le_def.mp (le_sup_right : Kk ≤ K8 ⊔ Kk))
-        (IntermediateField.mem_adjoin_simple_self ℚ ζk)
-    have hζ8K : ζ8 ∈ K :=
-      (SetLike.le_def.mp (le_sup_left : K8 ≤ K8 ⊔ Kk))
-        (IntermediateField.mem_adjoin_simple_self ℚ ζ8)
-    have hζkM : ζk ∈ M := hkM ⟨ζk, hζkK⟩
-    have hζ8M : ζ8 ∈ M := hkM ⟨ζ8, hζ8K⟩
-    have hpow (x : L) (hx : x ^ k = 1) : x ∈ M := by
-      obtain ⟨i, -, hi⟩ := hζk.eq_pow_of_pow_eq_one (k := k) hx
-      exact hi ▸ pow_mem hζkM i
-    have hle : (⊤ : IntermediateField ℚ L) ≤ M.restrictScalars ℚ := by
-      have hadj : IntermediateField.adjoin ℚ (f.rootSet L) = ⊤ :=
-        (isSplittingField_iff_intermediateField.mp hsplitF).2
-      rw [← hadj]
-      apply IntermediateField.adjoin_le_iff.mpr
-      intro x hx
-      have hx' := (mem_rootSet.mp hx).2
-      rw [aeval_def, eval₂_eq_eval_map] at hx'
-      change (Polynomial.map (algebraMap ℚ L) f).eval x = 0 at hx'
-      rw [hmapf] at hx'
-      simp only [eval_mul, mul_eq_zero] at hx'
-      change x ∈ M
-      rcases hx' with h | h
-      · have hxpow : x ^ k = 2 := by
-          have hh := h
-          simp only [eval_sub, eval_pow, eval_X, eval_C] at hh
-          linear_combination hh
-        have hquot : (x / r) ^ k = 1 := by
-          rw [div_pow, hxpow, hr2]
-          exact div_self (by norm_num)
-        rw [← div_mul_cancel₀ x hr0]
-        exact mul_mem (hpow _ hquot) hrM
-      · have hx4 : x ^ 4 = -1 := by
-          have hh := h
-          rw [show (X : L[X]) ^ 4 + C 1 = X ^ 4 - C (-1) by
-            rw [C_neg, sub_neg_eq_add]] at hh
-          simp only [eval_sub, eval_pow, eval_X, eval_C] at hh
-          linear_combination hh
-        have hx8 : x ^ 8 = 1 := by
-          rw [show (8 : ℕ) = 4 + 4 from rfl, pow_add, hx4]
-          norm_num
-        obtain ⟨i, -, hi⟩ := hζ8root.eq_pow_of_pow_eq_one hx8
-        exact hi ▸ pow_mem hζ8M i
-    exact eq_top_iff.mpr (fun x _ => hle (IntermediateField.mem_top (x := x)))
-  -- `X ^ k - 2` is irreducible over `K = Q(ζ_{8k})`
-  haveI hKab : IsAbelianGalois ℚ ↥K :=
-    IsCyclotomicExtension.isAbelianGalois {Nat.lcm 8 k} ℚ ↥K
-  have hIrr : Irreducible ((X : Polynomial ↥K) ^ k - C (2 : ↥K)) := by
-    rw [X_pow_sub_C_irreducible_iff_forall_prime_of_odd hk]
-    intro q hq hqk y hy
-    have hq2 : q ≠ 2 := by
-      rintro rfl
-      exact (Nat.not_even_iff_odd.mpr hk) (even_iff_two_dvd.mpr hqk)
-    obtain ⟨c, hc⟩ := Artin.Kummer.exists_int_pow_of_isAbelianGalois (E := ↥K) (a := 2)
-      hq hq2 (β := y) (by simpa using hy)
-    exact not_dvd_pow_two c q hq.ne_one hc.symm
-  have hmin : minpoly ↥K r = (X : Polynomial ↥K) ^ k - C (2 : ↥K) := by
-    symm
-    refine minpoly.eq_of_irreducible_of_monic hIrr ?_ (monic_X_pow_sub_C _ hk0)
-    simp [hr2, map_ofNat, Algebra.algebraMap_self]
-  -- hence `[L : K] = k`
-  have hLdim : Module.finrank ↥K L = k := by
-    have hi : IsIntegral ↥K r :=
-      ⟨(X : Polynomial ↥K) ^ k - C (2 : ↥K), monic_X_pow_sub_C _ hk0,
-        by simp [hr2, map_ofNat, Algebra.algebraMap_self]⟩
-    have hdim := IntermediateField.adjoin.finrank hi
-    rw [hmin, natDegree_X_pow_sub_C] at hdim
-    rw [show IntermediateField.adjoin ↥K ({r} : Set L) = ⊤ from htop,
-      (IntermediateField.topEquiv : (⊤ : IntermediateField ↥K L) ≃ₐ[↥K] L).toLinearEquiv.finrank_eq]
-      at hdim
-    exact hdim
-  change Module.finrank ℚ L = 4 * (k * k.totient)
-  rw [← Module.finrank_mul_finrank ℚ ↥K L, hkdim, hLdim]
-  ring
-
 /-! ### (3) H2 -/
-
-set_option maxHeartbeats 4000000 in
-set_option synthInstance.maxHeartbeats 800000 in
-theorem jointDensity_mod8 : OMA.R_oeis_a054639_R1_H1_R1.H2 := by
-  intro T hT
-  classical
-  -- Route: apply the engine to `(X^k - 2)*(X^4 + 1)` with `k = ∏ q ∈ T, q`.
-  -- Its splitting condition is the conjunction of the Kummer condition
-  -- (`Artin.FiniteLevel.split_iff`) and `p % 8 = 1` (`splits_mul` + `splits_iff_eighth`),
-  -- and its degree is `4 * (k * φ(k)) = 4 * ∏ q ∈ T, q*(q-1)`.
-  -- Then conclude exactly as in `jointDensity` (`Elliott.density_congr`), keeping `p % 8 = 1`.
-  set Q := toPrimes T hT with hQdef
-  have hk0 : (∏ q ∈ T, q) ≠ 0 :=
-    Finset.prod_ne_zero_iff.2 fun q hq => (hT q hq).1.ne_zero
-  have hkfree : Squarefree (∏ q ∈ T, q) := squarefree_prod_primes T hT
-  have hkodd : Odd (∏ q ∈ T, q) :=
-    Finset.prod_induction (fun q => q) (fun n => Odd n) (fun _ _ ha hb => ha.mul hb)
-      odd_one (fun q hq => (hT q hq).1.odd_of_ne_two (by
-        have h := (hT q hq).2
-        omega))
-  -- the integer polynomial `F = (X^k - 2) * (X^4 + 1)`
-  have hFmonic : ((((X : ℤ[X]) ^ (∏ q ∈ T, q) - C 2) * (X ^ 4 + C 1))).Monic :=
-    (monic_X_pow_sub_C _ hk0).mul (by
-      rw [show (X : ℤ[X]) ^ 4 + C 1 = X ^ 4 - C (-1) by rw [C_neg, sub_neg_eq_add]]
-      exact monic_X_pow_sub_C _ (by norm_num))
-  -- the engine
-  have hlim := Elliott.polynomialSplittingDensity_proved
-    (((X : ℤ[X]) ^ (∏ q ∈ T, q) - C 2) * (X ^ 4 + C 1)) hFmonic
-  have hmapQ : ((((X : ℤ[X]) ^ (∏ q ∈ T, q) - C 2) * (X ^ 4 + C 1)).map
-      (Int.castRingHom ℚ)) = ((X : ℚ[X]) ^ (∏ q ∈ T, q) - C 2) * (X ^ 4 + C 1) := by
-    simp [C_ofNat]
-  have hdeg : Elliott.splittingDegree
-      ((((X : ℤ[X]) ^ (∏ q ∈ T, q) - C 2) * (X ^ 4 + C 1)).map (Int.castRingHom ℚ))
-      = 4 * ((∏ q ∈ T, q) * (∏ q ∈ T, q).totient) := by
-    rw [hmapQ]
-    exact splittingDegree_two_mul_cyclotomic _ hkodd hk0 hkfree
-  have hdegmul : (∏ q ∈ T, q) * (∏ q ∈ T, q).totient = ∏ q ∈ T, q * (q - 1) := by
-    have h := Artin.FiniteLevel.degree_prod Q
-    rw [hQdef, level_toPrimes T hT, prod_toPrimes T hT (fun q => q * (q - 1))] at h
-    exact h
-  rw [hdeg, hdegmul] at hlim
-  -- the splitting condition of `F` is `Kummer ∧ p % 8 = 1`
-  have hstep : ∀ p : ℕ, p.Prime → max (∏ q ∈ T, q) 8 < p →
-      (((((X : ℤ[X]) ^ (∏ q ∈ T, q) - C 2) * (X ^ 4 + C 1)).map
-        (Int.castRingHom (ZMod p))).Splits ↔
-        2 < p ∧ ((∏ q ∈ T, q) ∣ ((p - 1) / orderOf (2 : ZMod p)) ∧ p % 8 = 1)) := by
-    intro p hp hpb
-    haveI : Fact p.Prime := ⟨hp⟩
-    have hpk : (∏ q ∈ T, q) < p := by
-      have h : (∏ q ∈ T, q) ≤ max (∏ q ∈ T, q) 8 := le_max_left _ _
-      omega
-    have hp2 : 2 < p := by
-      have h : 2 ≤ max (∏ q ∈ T, q) 8 :=
-        le_trans (by norm_num) (le_max_right _ _)
-      omega
-    have hp8 : ¬ p ∣ 8 := by
-      intro hd
-      have hle : p ≤ 8 := Nat.le_of_dvd (by decide) hd
-      have h8 : 8 ≤ max (∏ q ∈ T, q) 8 := le_max_right _ _
-      omega
-    have hpdiv : ¬ p ∣ Artin.FiniteLevel.level Q := by
-      rw [hQdef, level_toPrimes T hT]
-      exact Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hk0) hpk
-    have ha2 : (2 : ZMod p) ≠ 0 := by
-      intro h
-      have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).1 h
-      have := Nat.le_of_dvd (by decide) hd
-      omega
-    have hmap1 : ((X : ℤ[X]) ^ (∏ q ∈ T, q) - C 2).map (Int.castRingHom (ZMod p))
-        = X ^ Artin.FiniteLevel.level Q - C (2 : ZMod p) := by
-      rw [hQdef, level_toPrimes T hT]
-      simp [C_ofNat]
-    have hmapF : ((((X : ℤ[X]) ^ (∏ q ∈ T, q) - C 2) * (X ^ 4 + C 1)).map
-        (Int.castRingHom (ZMod p)))
-        = (X ^ Artin.FiniteLevel.level Q - C (2 : ZMod p)) * (X ^ 4 + C 1) := by
-      rw [Polynomial.map_mul, hmap1]
-      simp [C_ofNat]
-    rw [hmapF, splits_mul
-      (monic_X_pow_sub_C (a := (2 : ZMod p))
-        (Artin.FiniteLevel.squarefree_level Q).ne_zero).ne_zero
-      (w3_X_pow_four_add_one_ne_zero (K := ZMod p)),
-      splits_iff_eighth p hp hp2 hp8]
-    have hK : ((X ^ Artin.FiniteLevel.level Q - C (2 : ZMod p) : (ZMod p)[X])).Splits ↔
-        ∀ q ∈ T, q ∣ p - 1 ∧ (2 : ZMod p) ^ ((p - 1) / q) = 1 := by
-      rw [Artin.FiniteLevel.split_iff Q hp ha2 hpdiv]
-      exact ⟨fun h q hq => h ⟨q, (hT q hq).1⟩ ((mem_toPrimes hT).2 hq),
-        fun h q hq => h q.val ((mem_toPrimes hT).1 hq)⟩
-    rw [hK]
-    have hiff : (∏ q ∈ T, q) ∣ ((p - 1) / orderOf (2 : ZMod p)) ↔
-        ∀ q ∈ T, q ∣ p - 1 ∧ (2 : ZMod p) ^ ((p - 1) / q) = 1 := by
-      rw [OMA.R_oeis_a054639_R1_H1_R1.squarefree_product T hT]
-      exact ⟨fun h q hq => (OMA.R_oeis_a054639_R1_H1_R1.single_index hp hp2).1 (h q hq),
-        fun h q hq => (OMA.R_oeis_a054639_R1_H1_R1.single_index hp hp2).2 (h q hq)⟩
-    rw [← hiff]
-    constructor
-    · rintro ⟨h1, h2⟩
-      exact ⟨hp2, h1, h2⟩
-    · rintro ⟨-, h1, h2⟩
-      exact ⟨h1, h2⟩
-  -- congruence of densities: the splitting condition (plus the finite exceptions)
-  have hstep1 : ∀ p : ℕ, p.Prime → max (∏ q ∈ T, q) 8 < p →
-      ((fun p => p.Prime ∧
-        (2 < p ∧ ((∏ q ∈ T, q) ∣ ((p - 1) / orderOf (2 : ZMod p)) ∧ p % 8 = 1))) p ↔
-       ((((X : ℤ[X]) ^ (∏ q ∈ T, q) - C 2) * (X ^ 4 + C 1)).map
-        (Int.castRingHom (ZMod p))).Splits) := by
-    intro p hp hpb
-    exact ⟨fun h => (hstep p hp hpb).2 h.2, fun h => ⟨hp, (hstep p hp hpb).1 h⟩⟩
-  have hK : Tendsto (fun x : ℝ => Elliott.primeCount (fun p => p.Prime ∧
-      (2 < p ∧ ((∏ q ∈ T, q) ∣ ((p - 1) / orderOf (2 : ZMod p)) ∧ p % 8 = 1))) x *
-        (Real.log x / x)) atTop (𝓝 (1 / ((4 * ∏ q ∈ T, q * (q - 1) : ℕ) : ℝ))) :=
-    Elliott.density_congr hstep1 hlim
-  -- the value of the limit in the shape of `H2`
-  have hconst : (1 : ℝ) / ((4 * ∏ q ∈ T, q * (q - 1) : ℕ) : ℝ)
-      = (1 / 4 : ℝ) * ∏ q ∈ T, 1 / ((q : ℝ) * ((q : ℝ) - 1)) := by
-    have hW : (∏ q ∈ T, 1 / ((q : ℝ) * ((q : ℝ) - 1)))
-        = ((∏ q ∈ T, (q * (q - 1)) : ℕ) : ℝ)⁻¹ := by
-      rw [← constant_eq T hT, one_div]
-    have hcast : ((4 * ∏ q ∈ T, q * (q - 1) : ℕ) : ℝ)
-        = 4 * ((∏ q ∈ T, (q * (q - 1)) : ℕ) : ℝ) := by
-      push_cast
-      ring
-    rw [hcast, hW, one_div, mul_inv_rev]
-    ring
-  rw [hconst] at hK
-  -- from the real variable to `ℕ`, then the parenthesisation
-  refine (tendsto_nat_count hK).congr' (Eventually.of_forall fun N => ?_)
-  show ((@Nat.count (fun p => p.Prime ∧
-      (2 < p ∧ ((∏ q ∈ T, q) ∣ ((p - 1) / orderOf (2 : ZMod p)) ∧ p % 8 = 1)))
-      (Classical.decPred _) N : ℝ) * Real.log (N : ℝ) / N =
-    ((@Nat.count (fun p => ((p.Prime ∧ 2 < p) ∧
-      (∏ q ∈ T, q) ∣ ((p - 1) / orderOf (2 : ZMod p))) ∧ p % 8 = 1)
-      (Classical.decPred _) N : ℝ) * Real.log (N : ℝ) / N))
-  rw [w3_count_congr (P := fun p => p.Prime ∧
-      (2 < p ∧ ((∏ q ∈ T, q) ∣ ((p - 1) / orderOf (2 : ZMod p)) ∧ p % 8 = 1)))
-    (Q := fun p => ((p.Prime ∧ 2 < p) ∧
-      (∏ q ∈ T, q) ∣ ((p - 1) / orderOf (2 : ZMod p))) ∧ p % 8 = 1)
-    (fun p => by tauto) N]
 
 end OMA.R_oeis_a054639_R1_H1
 

@@ -2,7 +2,6 @@ import OMAStatements.S_arxiv_2605_22118
 
 -- Problem: On defective spans of singular vector tuples beyond the boundary format
 -- Upstream: formal-conjectures statements/arxiv-2605.22118.lean:0 (declaration OMA.S_arxiv_2605_22118.main)
--- Credit: @aliuyar1234
 
 namespace Arxiv260522118
 
@@ -109,70 +108,12 @@ theorem eval_pullback (f : Module.Dual ℂ (Tensor d)) (u : TupleCoord d → ℂ
   rw [← hv]
   simp [pullback, decomposable, x, mul_comm]
 
-noncomputable def criticalIdeal (T : Tensor d) : Ideal (MvPolynomial (TupleCoord d) ℂ) :=
-  Ideal.span ((pullback (d := d)) '' ((criticalSpace T).dualAnnihilator : Set _))
-
-theorem criticalIdeal_zeroLocus (T : Tensor d) (u : TupleCoord d → ℂ) :
-    u ∈ MvPolynomial.zeroLocus ℂ (criticalIdeal T) ↔
-      decomposable (fun i j => u ⟨i,j⟩) ∈ criticalSpace T := by
-  rw [criticalIdeal, MvPolynomial.zeroLocus_span,
-    ← Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff]
-  change (∀ p ∈ (pullback (d := d)) '' ((criticalSpace T).dualAnnihilator : Set _), _) ↔ _
-  simp only [Set.forall_mem_image, SetLike.mem_coe, eval_pullback]
-
 private theorem vanish_on_singular_iff (T : Tensor d) (f : Module.Dual ℂ (Tensor d)) :
     f ∈ (singularSpan T).dualAnnihilator ↔ ∀ x, IsSingular T x → f (decomposable x) = 0 := by
   rw [Submodule.mem_dualAnnihilator]
   change singularSpan T ≤ LinearMap.ker f ↔ _
   rw [singularSpan, Submodule.span_le]
   exact ⟨fun h x hx => h ⟨x, hx, rfl⟩, fun h _ ⟨x, hx, he⟩ => he ▸ h x hx⟩
-
-/-- The radical accounts for actual point-set vanishing, for every tensor. -/
-theorem annihilator_iff_radical (T : Tensor d) (f : Module.Dual ℂ (Tensor d)) :
-    f ∈ (singularSpan T).dualAnnihilator ↔ pullback f ∈ (criticalIdeal T).radical := by
-  rw [← MvPolynomial.vanishingIdeal_zeroLocus_eq_radical (K := ℂ),
-    MvPolynomial.mem_vanishingIdeal_iff, vanish_on_singular_iff]
-  simp only [criticalIdeal_zeroLocus, eval_pullback]
-  constructor
-  · intro h u hu
-    let x : VectorTuple d := fun i j => u ⟨i,j⟩
-    change f (decomposable x) = 0
-    by_cases hn : ∀ i, x i ≠ 0
-    · exact h x ((singular_iff_critical _ _).2 ⟨hn, hu⟩)
-    · push Not at hn
-      obtain ⟨i, hi⟩ := hn
-      have hz : decomposable x = 0 := by
-        funext I
-        rw [factor_decomposable x i, hi]
-        simp
-      simp [hz]
-  · intro h x hx
-    exact h (fun u => x u.1 u.2) ((singular_iff_critical _ _).1 hx).2
-
-/-- Functionals whose trilinear equations vanish on the critical point locus. -/
-noncomputable def radicalForms (T : Tensor d) : Submodule ℂ (Module.Dual ℂ (Tensor d)) where
-  carrier := {f | pullback f ∈ (criticalIdeal T).radical}
-  zero_mem' := (annihilator_iff_radical T 0).1 (Submodule.zero_mem _)
-  add_mem' hf hg := (annihilator_iff_radical T _).1 (Submodule.add_mem _
-    ((annihilator_iff_radical T _).2 hf) ((annihilator_iff_radical T _).2 hg))
-  smul_mem' c _ hf := (annihilator_iff_radical T _).1 (Submodule.smul_mem _ c
-    ((annihilator_iff_radical T _).2 hf))
-
-theorem radicalForms_eq (T : Tensor d) : radicalForms T = (singularSpan T).dualAnnihilator := by
-  ext f
-  exact (annihilator_iff_radical T f).symm
-
-theorem defect_iff_radical_finrank (T : Tensor d) (k : ℕ) :
-    Module.finrank ℂ (criticalSpace T) = Module.finrank ℂ (singularSpan T) + k ↔
-      Module.finrank ℂ (radicalForms T) = Module.finrank ℂ (criticalSpace T).dualAnnihilator + k := by
-  rw [radicalForms_eq]
-  have hs := Subspace.finrank_add_finrank_dualAnnihilator_eq (singularSpan T)
-  have hc := Subspace.finrank_add_finrank_dualAnnihilator_eq (criticalSpace T)
-  omega
-
-theorem span_eq_iff_radicalForms_eq (T : Tensor d) :
-    singularSpan T = criticalSpace T ↔ radicalForms T = (criticalSpace T).dualAnnihilator := by
-  rw [radicalForms_eq, Subspace.dualAnnihilator_inj]
 
 section Projection
 
@@ -482,13 +423,6 @@ theorem generic_third_contraction (a b : ℕ) :
     obtain ⟨s,hs⟩ := h _ ht (x 0) (x 1) hx hy
     exact hs (by rw [← contraction_eq_sliceValue]; exact congrFun hz s)
 
-theorem generic_projected_radical (a b : ℕ) :
-    Generically (fun T : Tensor (format a b) =>
-      ∀ f : Module.Dual ℂ (Tensor (format a b)), f ∈ (singularSpan T).dualAnnihilator ↔
-        projectedPullback T 2 f ∈ (projectedIdeal T 2).radical) :=
-  (generic_third_contraction a b).mono fun T ht f =>
-    annihilator_iff_projected_radical T 2 (fun x hx => ht x (hx.1 0) (hx.1 1)) f
-
 end Slices
 
 /-! ## Finite certificates
@@ -565,13 +499,10 @@ private theorem det_certificate {n : ℕ} (A : ℕ → ℕ → ℤ) (rows cols :
   change (M.det : ℂ) ≠ 0
   exact Int.cast_ne_zero.mpr (fun h => hn (h ▸ map_zero f))
 
-
 /-- Lexicographically ordered pairs with or without a repeated index. -/
 private def indexPairs (n : ℕ) (repeated : Bool) : List (ℕ × ℕ) :=
   (List.range n).flatMap (fun i => ((List.range n).filter
     (fun j => if repeated then decide (i ≤ j) else decide (i < j))).map (fun j => (i,j)))
-
-private def paramEntry (width data : ℕ) (i j : ℕ) : ℤ := byteAt data (width*i+j)
 
 /-- Coefficient of a quadratic monomial in a two-by-two minor of the parameterized matrix. -/
 def restrictionCoefficient {R : Type} [CommRing R] (a b : ℕ) (v : ℕ → R) (h k : ℕ) : R :=
@@ -595,18 +526,6 @@ private def restrEntry (a b data h k : ℕ) : ℤ :=
 
 private def coeff22 : ℕ := 0x4a5e4c32081d2e0e4c01550f1146111c473f2b14225b5e07222b0c
 
-private def param22Rows (i : ℕ) : ℕ :=
-  0x2b14225b5e07222b0c >>> (24 * i)
-
-private def param22InverseCols (i : ℕ) : ℕ :=
-  0x5a103a3a19071f6400 >>> (24 * i)
-
-theorem param22_det_ne :
-    (Matrix.of fun i j : Fin 3 => (paramEntry 3 coeff22 i j : ℂ)).det ≠ 0 := by
-  apply det_certificate (paramEntry 3 coeff22) param22Rows param22InverseCols
-  · rfl
-  · rfl
-
 private def restr22Rows (i : ℕ) : ℕ :=
   0x272127432a321a0838231b4e5b1926190d492b36043f5d04524d3c5d0b00332d12203a42 >>> (48 * i)
 
@@ -615,23 +534,9 @@ private def restr22InverseCols (i : ℕ) : ℕ :=
 
 theorem restr22_det_ne :
     (Matrix.of fun i j : Fin 6 => (restrEntry 2 2 coeff22 i j : ℂ)).det ≠ 0 := by
-  apply det_certificate (restrEntry 2 2 coeff22) restr22Rows restr22InverseCols
-  · rfl
-  · rfl
+  apply det_certificate (restrEntry 2 2 coeff22) restr22Rows restr22InverseCols <;> rfl
 
 private def coeff23 : ℕ := 0x3a2b15596300204a6106310f27341e280502612e5f24044d10432e4b60463d23314a5e4c32081d2e0e4c01550f1146111c473f2b14225b5e07222b0c
-
-private def param23Rows (i : ℕ) : ℕ :=
-  0x4c32081d2e0e4c01550f1146111c473f2b14225b5e07222b0c >>> (40 * i)
-
-private def param23InverseCols (i : ℕ) : ℕ :=
-  0x3d102c2918123d082835342307561b2a0b642b344d12280a14 >>> (40 * i)
-
-theorem param23_det_ne :
-    (Matrix.of fun i j : Fin 5 => (paramEntry 5 coeff23 i j : ℂ)).det ≠ 0 := by
-  apply det_certificate (paramEntry 5 coeff23) param23Rows param23InverseCols
-  · rfl
-  · rfl
 
 private def restr23Rows (i : ℕ) : ℕ :=
   0x22f484d274c2c1b424751355939250b37430039301916150b0f0562251a333946490217164c5c22642158360e5e423e04462328513f3d5c3655160a5a372650611d26445c5f3e135949583b260c514e09053a4a5e1f3d1b5b5c5a3f1f3e3c112a571d3d2a070d5d11021c4e453e581c4a01284d254d1c564800503924381a1c17003f163d0f223d42570414181a293138415126544b1f1c593d3a19484901533121345f39290d093a09053e534e5a2032231d041b4061262c28074353443911160b0f3560203837373d0e072843635f0714515656474b205e260c562e64076349 >>> (120 * i)
@@ -641,23 +546,9 @@ private def restr23InverseCols (i : ℕ) : ℕ :=
 
 theorem restr23_det_ne :
     (Matrix.of fun i j : Fin 15 => (restrEntry 2 3 coeff23 i j : ℂ)).det ≠ 0 := by
-  apply det_certificate (restrEntry 2 3 coeff23) restr23Rows restr23InverseCols
-  · rfl
-  · rfl
+  apply det_certificate (restrEntry 2 3 coeff23) restr23Rows restr23InverseCols <;> rfl
 
 private def coeff24 : ℕ := 0x236264296433133064182959434148490f194a3d2954183a3b4635643a274c11402c64333915280860571b1d243a2b15596300204a6106310f27341e280502612e5f24044d10432e4b60463d23314a5e4c32081d2e0e4c01550f1146111c473f2b14225b5e07222b0c
-
-private def param24Rows (i : ℕ) : ℕ :=
-  0xf27341e280502612e5f24044d10432e4b60463d23314a5e4c32081d2e0e4c01550f1146111c473f2b14225b5e07222b0c >>> (56 * i)
-
-private def param24InverseCols (i : ℕ) : ℕ :=
-  0x5c41605241194b445f1764575a594f0d312e564f46420d46444230480b3031140b04380618602b2352572205010a253442 >>> (56 * i)
-
-theorem param24_det_ne :
-    (Matrix.of fun i j : Fin 7 => (paramEntry 7 coeff24 i j : ℂ)).det ≠ 0 := by
-  apply det_certificate (paramEntry 7 coeff24) param24Rows param24InverseCols
-  · rfl
-  · rfl
 
 private def restr24Rows (i : ℕ) : ℕ :=
   0x514f4424213c1e060e125e3634411f02530854381b282c4f53030f535437560c4053440c641b0340140e18324162315f2a274a532d47512c041e49133f2319581a222639196136352506385b02541f3c292b3f28060c545435151a39352f4d103f4a4c5b51604914050619423159424a2423374e491b0e391d39414d5e434a483a64331725464754370105291a2b45231a31032b190b0a424434403d4e5c52041f153b4b00091e06212b22491e4034562900550421185318090d41361d2a22075d5f2a00110e524c3904541c06592b0b5c0b5d07553716290b07535c581c1722053a5b0e3a2a50550f023649453317524d504b5f050f225d4231064d45521e1459562e6359413c4b2b644505390e62065a3d1449385e4e4e5b484c16343a310836012731083f5024131f5a3d182b520e633d35184802422c16340e445f040e2d13095c423805285b1e42486146510d51315f451046325e095606585d4f27364951356131363a2964472709252d37245e3a240f373654212d1a1b0c283d0c4c1a3e4d2e471b441e3d62062d085a1c2f2b53581b5757191f1c05411033111b02555d321d6219474645200c5b360830232433205605362a263553582c512535462919533e4b04010c34164c43440c2c083e0f614e04533c0d355c155b3950064a5c535424420e58022158512f3d4d2f443a032c26514a4510001e0b1702562238611234581e00185b415c3f2a322d4120164c2452431c2a534d5f2f4e58635137265b383c3c3360401829434d5a5f5f5d631e0f1e58065e5a173a4a0c47210a0e042c545d404156375225550c233c43564b22133f2334280c425d640c2a05562e2859584c0d0c3841102a1116400f2520615110554b3b2e476313283522203306295e4713402901133b2e21271a523131480521622e5b132c35184e0143435f26505f03474f021a0660082e34633f561919611c1a26354f5e030a4562215f1d194737471a12174d0e09391d503a435e4f64033d38244d0059420919053b3e3d40524433112b514d33082d3b2b290f0b2e5c0a0118272918111e581263575e64110b101d3d0104080e435c36052550630d07 >>> (224 * i)
@@ -667,23 +558,9 @@ private def restr24InverseCols (i : ℕ) : ℕ :=
 
 theorem restr24_det_ne :
     (Matrix.of fun i j : Fin 28 => (restrEntry 2 4 coeff24 i j : ℂ)).det ≠ 0 := by
-  apply det_certificate (restrEntry 2 4 coeff24) restr24Rows restr24InverseCols
-  · rfl
-  · rfl
+  apply det_certificate (restrEntry 2 4 coeff24) restr24Rows restr24InverseCols <;> rfl
 
 private def coeff25 : ℕ := 0x1c151130551d2b4c2c1709132e08333218312211605c1a442f3f0b1338130a3b450b1514271a4c47545d59391b174c591717253b3c2d2f3801236264296433133064182959434148490f194a3d2954183a3b4635643a274c11402c64333915280860571b1d243a2b15596300204a6106310f27341e280502612e5f24044d10432e4b60463d23314a5e4c32081d2e0e4c01550f1146111c473f2b14225b5e07222b0c
-
-private def param25Rows (i : ℕ) : ℕ :=
-  0x3b4635643a274c11402c64333915280860571b1d243a2b15596300204a6106310f27341e280502612e5f24044d10432e4b60463d23314a5e4c32081d2e0e4c01550f1146111c473f2b14225b5e07222b0c >>> (72 * i)
-
-private def param25InverseCols (i : ℕ) : ℕ :=
-  0x361e3d260f23521b5b50053b201a1f373d0c1c230f402d5d640c5748553c4d0513074c134457504652434b5b294710000a045c5729282200101d5d585959503737434f390233452c0b22645e5135361533 >>> (72 * i)
-
-theorem param25_det_ne :
-    (Matrix.of fun i j : Fin 9 => (paramEntry 9 coeff25 i j : ℂ)).det ≠ 0 := by
-  apply det_certificate (paramEntry 9 coeff25) param25Rows param25InverseCols
-  · rfl
-  · rfl
 
 private def restr25Rows (i : ℕ) : ℕ :=
   0x392a1734570d05453f324f532f412951431232215b5d4f103e40455418263c200a4b380e354d4c232e2851222f203a390840140f1b3164364f61091b003d1b4f593f61165014380f4434452652422515471345380d1226220b1c64461a333f2f2638622b5a2f3c29162d300d343d443f1d065e30026024133d100a541535572d1d5555074a58285615473c4f3150632901594d4d50541226501a211a504a1463260d4b621328360f4129633a4b62525c12164a1019213c482a4e04325c4e1b0c3c563c46123e5d29034e0506011859083c3e502d430112344c4f5a1d533d5c4a10411a424a104454234348124213070f09374c375d3b3620414019404f2b25632d05561444115531324d60024c531f3e4835191a10282664184841262661171c4a5937264c2b62010b080e1b1b43324949473b3d20261b2c045850123e430b4a08004709384c270855421f02202a6453254b595a0609552922084632585d63122a4a27111c10364635102922365e503c261b5127021d0b622b04513a091d4005400a445b0c63430d484145103c1d2540552e1d602f2f1d5506114d31095b233c6063625025125111110c57384d365924523f0a133c4c275526331e0d3e095d3d273c201a6355073c5d400d133f1b5c161a4923233b432248642d0c5117150d5a012e0f3547153716053c4b522c614c4c28255d5f1449200a5c562327143e370554264a125e6217174215302651031b6213156027134c57602e60205f375b4b236346596228026004465f1235212f2b471857085b47112703135c33580d293109224c2333103f0041141c640c3a1a1f601e262c61262410474739503527550e161c424a2e0b1a6063346221605f56294f1012394e2d364b0b1c39411e113944035807125c6354124d0b4d63101d121860622209184b38133f54474a562036233a5b3a4b3f022d54601b542f04143b13115b4b19290b3d4e314b5740370f02336306503b2541495e4656572611323038210a1e5e334548496046005e61482f26312d480f613b5f26263051292b1d1d1d59111255082b5f134364400d471e26242a1d04611517311627075c4d024d2b4c3e3c0e392d17411304010f0a3c0f34150636031d4a62163e0243536208522c05185622562904504a13120e0a5c384f5c5a1743585562175f3e0b094b272c1c59640f17430d1c02461b1e360b262f1d001158230944341a173f3c2f2a2652215a1b3436634e572e02613533321c3e0b3c1d433f1f5a062d4f595a192919122a28000c0645470027084b47070b645c344a07101655160c5d584b5a241208522a1d441806465824551d47642961261c4c5c401d47082c63475e491829102f1626062b08513b3e0c5c08171542055e4856645a1e4e0510224404081d54332b033315165b0d254d5b350b015d64334225455e60332038420f2639450d3a1f41236136042621160a113c0b494a5638410a141d3d1c551020112234110b1560225639626422614a4d3f2a0643065046535827293e382e1562472938443d63403a6155272d1734443e3c4f3d02140b2f2e0c5e1d3c041e304322083335030d55161216413f0d1031533625450039304c282e440d103560551b562d3e46113c445538251e0f3f5c5d2c1335162f2e4935300651622f104308011c41110f465c0746605c141d5a33396227396411510912291a1c161745295a21161c5d475b5f5d231e4c02532d22564d380e1c34465113543d4b2135212b241c492e2b2c54350502263d083548543b321e23075822202f4d1c300d47611e1d63282b2253590b095f3102133961180a1520311a08412a34530c0d0a57325a0e5a1d4f3715264f192b21423a440f275b3d3a3f2c542c62223659474a291f121a2a01590e121e494e3349545a61043238415d233a2f3c3539254f3705262e5c44070b62504e222a0a034b3030071051020911220f080a2f0325620d525e3b3d4f613e5946593c5323333344291d2015573d5716572724024a1a293455212317091040560c282b3a455b3d2d1b164b57180b133562425862334749064f614128500a522064043f101f482d26043b0c5f560f5b2318131e3d3d08522424143005543c444f42305c302c371d46622f1c1c3f2f11642d172d1a552051012f1840220b1923274315404f1c33515f482f61181a234136196244093c365362243b601f073c1542480f451000353e510d2225095c323155425b5349322e083e36572f55033f09321e3a0b222c585a3d413d4c5c341c533c20375a3d031c113c15181531512a624121511a4d290c5d62182c32223a53005e49431339633b1c211b5f2b115c0a2c181b385b3c561f3354284a3e1b252f463c3f462207433d30371015054b5d3c5629645f1f0e561411023d074807294b16145d0e1e2f440c180d150d051d134042232012012c105d5d3b0a5d4c3c322f55493c44034c5a2f360c004f5062195b1206050e241e1c63004b046242594b5255571b3f551a2b640800242008431359335c5b63583b135e03544c180e192e141e0a2146003f1652512f3e2b202735284c3a544d2933133503552555220a250a41121d01492b3c481939005c104e225d074a34640364574d2c44535d47531b08071b514817101f40021238471b45470943452d0b3f3c5023481b27262946170a292b61101e590e022a310f274a231c502e0a4b4105333d23213d4957282c103e614e183a2c1c1e400101214b104c0552335a02354e132f3f1559145a2028445d35021e135b344e463f481e4f50311b61620c1c5d103118640827113f3a2b634d10573430340e32344825273c623b622e06385a3d22 >>> (360 * i)
@@ -693,23 +570,9 @@ private def restr25InverseCols (i : ℕ) : ℕ :=
 
 theorem restr25_det_ne :
     (Matrix.of fun i j : Fin 45 => (restrEntry 2 5 coeff25 i j : ℂ)).det ≠ 0 := by
-  apply det_certificate (restrEntry 2 5 coeff25) restr25Rows restr25InverseCols
-  · rfl
-  · rfl
+  apply det_certificate (restrEntry 2 5 coeff25) restr25Rows restr25InverseCols <;> rfl
 
 private def coeff33 : ℕ := 0x1514271a4c47545d59391b174c591717253b3c2d2f3801236264296433133064182959434148490f194a3d2954183a3b4635643a274c11402c64333915280860571b1d243a2b15596300204a6106310f27341e280502612e5f24044d10432e4b60463d23314a5e4c32081d2e0e4c01550f1146111c473f2b14225b5e07222b0c
-
-private def param33Rows (i : ℕ) : ℕ :=
-  0x571b1d243a2b15596300204a6106310f27341e280502612e5f24044d10432e4b60463d23314a5e4c32081d2e0e4c01550f1146111c473f2b14225b5e07222b0c >>> (64 * i)
-
-private def param33InverseCols (i : ℕ) : ℕ :=
-  0xc3d49410a3b1f091d5a171a344b382d370e1524304a321d605550445b2744511b3a381c392d06432d563b250f11312150121c1134210c2c37305961142a0201 >>> (64 * i)
-
-theorem param33_det_ne :
-    (Matrix.of fun i j : Fin 8 => (paramEntry 8 coeff33 i j : ℂ)).det ≠ 0 := by
-  apply det_certificate (paramEntry 8 coeff33) param33Rows param33InverseCols
-  · rfl
-  · rfl
 
 private def restr33Rows (i : ℕ) : ℕ :=
   0x54d355734145d180a22426164620444275651605b010b4e0c03065e11216256285e3a3e43553261283d48530061203e4d5332163236474f1f06635036182a4208514114543a630934374515115f4d3523282037165f0a59262908305d2b1b0361111a3264010e33590e0f2d3261403225260764210645610c1a4f0a2c075d6225310a1558354f1449510d3620601c412f5d016008444c040e02145c2c053c00644f46152422310f56082a102e355828083a0c214d4b323958473d24014e081445492c591a525a5031263841481d3927204c00633948451a2e555a29485b22295c28430b032f3c3634314a511b4519002f3d47120d4d512e096429500249590a08601319130e275e47223b1a4d0d300b032921285d3e3f383e2b57573d292a5524454b5352033b571f2c4e3b5d5646614729633e180c2f12584a310a0c184d1c3536355d1e085f222762561a0e121b4730574b4d3241584f263757051f12313d14274c141853511b5f51401d316309420f3d30350532163b0d310c313931270d361c2817581a3706621663634f382723392b10441d14085a2b40013f3f362f0e460b403d4839164259370b384955283e641c27100959153828004c135d093a24243f1764233102504442071f5226394333432f271a37020b516324503b2e125231560260294f4959352318385a57471538635a3d023a2d271e0a1a632708234e3f4c065d135347180e0e431b3835140c1a0a59205c596342141a335c62210058030e1d55043f1f5f45010b2e223d0f62161b2c543a0455081a4b34070f34575001343716013c0d572d5d3c223400443c4744176216142816472c10053a28394a494c3f3c303524212a264d18434e6339184c2046482e14552c3b62432e1e2d1f1e390a00330b5e42390b6430571b05340003190449061352512d15564f63444e56273d5f032e26370233045d4206521c453718562204180a2f3d373e57341133625d4b3b471553083c373f06521c4b002b33433a4a5921392c015c4e0607614a373f16592b6343323c5e455e632f614d48273d3a064e2b025c3d15052b563a0e04044f384c350a13074b484663330a0c4a36375a3f060e49322805644641475d612b41300028164d570457014d2e16000c4c052a2939624c0512323c23311a3a16542041224f0b4a62315c355157310a5b0e033d044e26252b365f0e4e4d35500f2b54235a4a123540632115500e4c2f262f0e0d2037234042150241173e070f541b28364e3e564a3c523651254c2a1558111e153a5a332f122b50612d184a1f2f2f2c1d3c5f100c01625a5f55340e4f474449623b382032352017312642213b5204140e21334b4212204e263e2a1e611a00622f3d1c1324243a2e3b36062b2f220920314b4801403e193d533d0d293d3d6006103e0104493e3a0f0f2a5c042f2b075941550c0f4c4a5f522f0a0035134f134210023308411b5a3c41040f441a0b3b15010d142534480d2c270c4b4d0e5a0b262f0c0a5248440446535e48572f0d5113391c3212124105204e5a12485b4427214a5d1e534439212a211b631d01544a36371a2d32604f36364b3f59614a564b2c345d172b4d0903601b2a1250104239304106022b4710512f1b10175d01294f3350213b553a602c2b270934591d58404712614744155551565e3c0a3b112058011e204e5c533c1208053c0c3a115206424351475f302c2c4d511630372a2c415c4f4b253303125e5b2d60270e1503083846216349420d624c4b5c4a0d372d5b37341c5f172d182c25373851611a22513a3b17171a37164a3e1c440e4336 >>> (288 * i)
@@ -719,9 +582,7 @@ private def restr33InverseCols (i : ℕ) : ℕ :=
 
 theorem restr33_det_ne :
     (Matrix.of fun i j : Fin 36 => (restrEntry 3 3 coeff33 i j : ℂ)).det ≠ 0 := by
-  apply det_certificate (restrEntry 3 3 coeff33) restr33Rows restr33InverseCols
-  · rfl
-  · rfl
+  apply det_certificate (restrEntry 3 3 coeff33) restr33Rows restr33InverseCols <;> rfl
 
 private theorem map_restrictionCoefficient {R S : Type} [CommRing R] [CommRing S] (f : R →+* S)
     (a b : ℕ) (v : ParamCoord a b → R) (i j : ℕ) :
@@ -1024,7 +885,6 @@ theorem generic_adapted {P : (N δ κ × δ → ℂ) → Prop} (h : Generically 
       congrFun (congrFun heq (.inr s)) j
   · simpa only [hf] using hq
 
-
 /-- The basis parametrizes the entire kernel. The row map is onto, and the
 parametrization is one-to-one. -/
 def IsKernelFrame {γ : Type} [Fintype γ] (W : Matrix κ γ ℂ) (B : Matrix γ δ ℂ) : Prop :=
@@ -1130,7 +990,6 @@ theorem tensor_kernel_transfer (a b : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b)
   let f := (parameterIndex a b).symm
   have h := generic_kernel_frame e (generic_in_coordinates f f.injective hp)
   exact generic_in_coordinates (tensorIndex a b) (tensorIndex a b).injective h
-
 
 end KernelFrames
 
@@ -1577,22 +1436,6 @@ theorem third_finrank (T : Tensor (format a b)) (hs : Function.Surjective (slice
 
 end ThirdFactor
 
-section KernelDimension
-
-open OMA.S_arxiv_2605_22118 Arxiv260522118
-
-theorem generic_defect_eq_kernel_minus_pairs (a b : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) :
-    Generically (fun T : Tensor (format a b) =>
-      projectionDefect T = Module.finrank ℂ (LinearMap.ker (projectionMap T 2)) -
-        Fintype.card (Pair (a+b+2))) := by
-  have hall : Generically (fun _ : ParamCoord a b → ℂ => True) :=
-    ⟨1,one_ne_zero,fun _ _ => trivial⟩
-  refine ((generic_critical_inter_ker a b).and (tensor_kernel_transfer a b ha hb hall)).mono ?_
-  rintro T ⟨hi,B,hB,_⟩
-  rw [projectionDefect, hi, third_finrank T hB.1]
-
-end KernelDimension
-
 section BilinearForms
 
 open OMA.S_arxiv_2605_22118 Arxiv260522118 Function
@@ -1695,7 +1538,6 @@ private theorem product_single (g : Grid a b) (s : Fin (a+b+2)) :
   change (Pi.single g 1 : E a b) h * (Pi.single s 1 : Z a b) t = _
   by_cases hh : h = g <;> by_cases ht : t = s <;>
     simp [Prod.ext_iff, hh, ht] at *
-
 
 noncomputable def dualBilinEquiv : Module.Dual ℂ (Tensor (format a b)) ≃ₗ[ℂ]
     (E a b →ₗ[ℂ] Module.Dual ℂ (Z a b)) where
@@ -1843,7 +1685,6 @@ theorem tensorQuad_ker_le (T : Tensor (format a b)) (hs : Surjective (sliceMatri
     exact hh
   change _ ≤ Fintype.card (Pair (format a b 2))
   simpa using LinearMap.finrank_le_finrank_of_injective hinj
-
 
 theorem third_le_quad_ker (T : Tensor (format a b)) :
     thirdRelations T ≤ LinearMap.ker (tensorQuad T) := by
@@ -2284,9 +2125,9 @@ def PlaneDimension (a b n : ℕ) := Generically (fun v : ParamCoord a b → ℂ 
   Module.finrank ℂ (LinearMap.ker (restriction (basisMatrix v))) = n)
 
 private theorem planeDimension_of_flat {a b n : ℕ}
-    (ha : (pairs (a+1) false).Nodup) (hb : (pairs (b+1) false).Nodup)
-    (hd : (pairs (a*b-1) true).Nodup)
-    (h : Generically (fun v : ParamCoord a b → ℂ => (flatMat v).rank = n)) :
+    
+    
+    (h : Generically (fun v : ParamCoord a b → ℂ => (flatMat v).rank = n)) (ha : (pairs (a+1) false).Nodup := by decide) (hb : (pairs (b+1) false).Nodup := by decide) (hd : (pairs (a*b-1) true).Nodup := by decide) :
     PlaneDimension a b (Fintype.card (Cols a b) - n) :=
   h.mono fun v hv => by rw [flat_kernel_dimension v ha hb hd,hv]
 
@@ -2302,23 +2143,23 @@ theorem defect_of_planeDimension {a b n : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) (h 
   exact he.trans ((defect_on_plane B hB.2.2).trans hk)
 
 theorem plane_2_2 : PlaneDimension 2 2 3 :=
-  planeDimension_of_flat (a := 2) (b := 2) (n := 6) (by decide) (by decide) (by decide)
+  planeDimension_of_flat (a := 2) (b := 2) (n := 6)
     restriction_rank_2_2
 
 theorem plane_2_3 : PlaneDimension 2 3 3 :=
-  planeDimension_of_flat (a := 2) (b := 3) (n := 15) (by decide) (by decide) (by decide)
+  planeDimension_of_flat (a := 2) (b := 3) (n := 15)
     restriction_rank_2_3
 
 theorem plane_2_4 : PlaneDimension 2 4 2 :=
-  planeDimension_of_flat (a := 2) (b := 4) (n := 28) (by decide) (by decide) (by decide)
+  planeDimension_of_flat (a := 2) (b := 4) (n := 28)
     restriction_rank_2_4
 
 theorem plane_2_5 : PlaneDimension 2 5 0 :=
-  planeDimension_of_flat (a := 2) (b := 5) (n := 45) (by decide) (by decide) (by decide)
+  planeDimension_of_flat (a := 2) (b := 5) (n := 45)
     restriction_rank_2_5
 
 theorem plane_3_3 : PlaneDimension 3 3 0 :=
-  planeDimension_of_flat (a := 3) (b := 3) (n := 36) (by decide) (by decide) (by decide)
+  planeDimension_of_flat (a := 3) (b := 3) (n := 36)
     restriction_rank_3_3
 
 end FiniteCertificates
@@ -2526,7 +2367,6 @@ theorem generic_pencil_injective {u m b : ℕ} (hb : 0 < b) (hm : m ≤ u/2*(b+1
   have h := generic_matrix_injective M packedRows (by rw [he]; exact packedRows_injective hb hm)
   exact h.mono (fun w hw => by rwa [he] at hw)
 
-
 /-- The row equations detect every tuple of linear forms on the deleted-column hyperplane. -/
 theorem generic_rows_detect {u m b : ℕ} (hb : 0 < b) (hm : m ≤ u/2*(b+1)+u%2) :
     Generically (fun w : Fin u × Fin m × Fin b → ℂ =>
@@ -2711,11 +2551,10 @@ private theorem mixed_vanish {a b : ℕ} (C : Old a b →ₗ[ℂ] Module.Dual �
     | zero => exact halt _ _
     | succ j => rw [hs,he,ht,neg_zero]
 
-
 /-- Extend the old plane by one row supported away from column zero. The old
 quadratic part vanishes by induction and the mixed part by the linear syzygy test. -/
-theorem plane_add_row {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) (h : PlaneDimension a b 0)
-    (hcap : a+b+2 ≤ (a+1)/2*(b+1)+(a+1)%2) : PlaneDimension (a+1) b 0 := by
+theorem plane_add_row {a b : ℕ} (h : PlaneDimension a b 0)
+    (hcap : a+b+2 ≤ (a+1)/2*(b+1)+(a+1)%2) (hb : 2 ≤ b := by decide) (ha : 2 ≤ a := by omega) : PlaneDimension (a+1) b 0 := by
   let m := a+b+2
   let d := a*b-1
   let orient (z : Fin (a+1) × Fin m × Fin b) : Index (format a b) :=
@@ -2825,17 +2664,17 @@ private theorem capacity {a b : ℕ} (h : (3 ≤ a ∧ 3 ≤ b) ∨ (5 ≤ a ∧
 private theorem thin {a : ℕ} (ha : 5 ≤ a) : PlaneDimension a 2 0 := by
   induction a,ha using Nat.le_induction with
   | base => exact plane_transpose plane_2_5
-  | succ a ha ih => exact plane_add_row (by omega) (by decide) ih (capacity (.inr ⟨ha,rfl⟩))
+  | succ a ha ih => exact plane_add_row ih (capacity (.inr ⟨ha,rfl⟩))
 
 private theorem large {a b : ℕ} (ha : 3 ≤ a) (hb : 3 ≤ b) : PlaneDimension a b 0 := by
   have edge : PlaneDimension 3 b 0 := by
     apply plane_transpose
     induction b,hb using Nat.le_induction with
     | base => exact plane_3_3
-    | succ b hb ih => exact plane_add_row (by omega) (by decide) ih (capacity (.inl ⟨hb,by decide⟩))
+    | succ b hb ih => exact plane_add_row ih (capacity (.inl ⟨hb,by decide⟩))
   induction a,ha using Nat.le_induction with
   | base => exact edge
-  | succ a ha ih => exact plane_add_row (by omega) (by omega) ih (capacity (.inl ⟨ha,hb⟩))
+  | succ a ha ih => exact plane_add_row ih (capacity (.inl ⟨ha,hb⟩)) (by omega)
 
 private theorem ordinary {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) (h : ¬ exceptional a b) :
     PlaneDimension a b 0 := by
@@ -2881,53 +2720,6 @@ namespace Arxiv260522118Geom
 
 open MvPolynomial
 open scoped BigOperators Matrix
-
-section Incidence
-
-open Arxiv260522118
-
-/-- An incidence chart with at most as many independent parameters as the tensor
-space contributes a proper exceptional set when a nonzero equation cuts the
-chart. The chart may also be a domain of rational functions regular on an open. -/
-theorem avoid_hypersurface_image {ι R : Type} [Fintype ι] [CommRing R] [IsDomain R]
-    [Algebra ℂ R] (dim : Algebra.trdeg ℂ R ≤ Fintype.card ι)
-    (phi : ι → R) {h : R} (hh : h ≠ 0) :
-    Generically (fun t => ∀ u : R →ₐ[ℂ] ℂ, u h = 0 → t ≠ fun j => u (phi j)) := by
-  classical
-  let v (o : Option ι) := o.elim h phi
-  have hd : ¬ AlgebraicIndependent ℂ v := by
-    intro hi
-    have hc := hi.cardinalMk_le_trdeg
-    simp only [Cardinal.mk_fintype, Fintype.card_option] at hc
-    exact (by exact_mod_cast Nat.not_succ_le_self (Fintype.card ι) :
-      ¬ ((Fintype.card ι + 1 : ℕ) : Cardinal) ≤ Fintype.card ι) (hc.trans dim)
-  rw [algebraicIndependent_iff] at hd
-  push Not at hd
-  obtain ⟨P,hP,hne⟩ := hd
-  let e := optionEquivLeft ℂ ι
-  obtain ⟨q,hq,hX⟩ := Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd
-    (e P) ((map_ne_zero_iff e e.injective).mpr hne) 0
-  simp only [map_zero, sub_zero] at hq hX
-  have hrel : aeval v (e.symm q) = 0 := by
-    have hp := congrArg (fun z => aeval v (e.symm z)) hq
-    simp only [AlgEquiv.symm_apply_apply, hP, map_mul, map_pow] at hp
-    have hu : aeval v (e.symm Polynomial.X) = h := by simp [e, optionEquivLeft_symm_X, v]
-    rw [hu] at hp
-    exact (mul_eq_zero.mp hp.symm).resolve_left (pow_ne_zero _ hh)
-  refine ⟨q.coeff 0, fun hzero => hX (Polynomial.X_dvd_iff.mpr hzero), ?_⟩
-  intro t ht u hu he
-  subst t
-  have hcomp : u.comp (aeval v) = aeval (fun o : Option ι => o.elim 0 (fun j => u (phi j))) := by
-    ext o
-    cases o <;> simp [v, hu]
-  have hzero := congrArg (fun f : MvPolynomial (Option ι) ℂ →ₐ[ℂ] ℂ => f (e.symm q)) hcomp
-  rw [AlgHom.comp_apply, hrel, map_zero] at hzero
-  change 0 = eval _ (e.symm q) at hzero
-  rw [optionEquivLeft_elim_eval] at hzero
-  apply ht
-  simpa [e, Polynomial.coeff_zero_eq_eval_zero] using hzero.symm
-
-end Incidence
 
 section Affine
 
@@ -3153,56 +2945,11 @@ noncomputable def minorForm (T : Tensor d) (j : Fin 3) (p q : Fin (d j)) :
     T I • LinearMap.proj (R := ℂ) (φ := fun _ : Index d => ℂ) (update I j q) -
     T (update I j q) • LinearMap.proj (R := ℂ) (φ := fun _ : Index d => ℂ) I else 0
 
-private theorem minorForm_apply (T U : Tensor d) (j : Fin 3) (p q : Fin (d j)) :
-    minorForm T j p q U = ∑ I : Index d, if I j = p then
-      T I * U (update I j q) - T (update I j q) * U I else 0 := by
-  simp only [minorForm, LinearMap.sum_apply]
-  apply Finset.sum_congr rfl
-  intro I _
-  split_ifs <;> rfl
-
-private theorem minorForm_mem (T : Tensor d) (j : Fin 3) (p q : Fin (d j)) (hlt : p < q) :
-    minorForm T j p q ∈ (criticalSpace T).dualAnnihilator :=
-  ((criticalSpace T).mem_dualAnnihilator _).mpr fun U hU =>
-    (minorForm_apply T U j p q).trans (hU j p q hlt)
-
 abbrev OrderedPair (d : Fin 3 → ℕ) :=
   (j : Fin 3) × {s : Fin (d j) × Fin (d j) // s.1 < s.2}
 
-private theorem dualAnnihilator_le_minorSpan (T : Tensor d) :
-    (criticalSpace T).dualAnnihilator ≤ Submodule.span ℂ
-      (Set.range fun s : OrderedPair d => minorForm T s.1 s.2.1.1 s.2.1.2) := by
-  intro f hf
-  apply FiniteDimensional.mem_span_of_iInf_ker_le_ker
-  intro U hU
-  apply ((criticalSpace T).mem_dualAnnihilator f).mp hf
-  intro j p q hlt
-  rw [← minorForm_apply]
-  exact ((Submodule.mem_iInf _).mp hU) ⟨j,⟨(p,q),hlt⟩⟩
-
 noncomputable def chartProjection (T : Tensor d) (i : Fin 3) (pivot : Index d) :=
   (aeval (chartVars i pivot)).toLinearMap.comp (projectionMap T i)
-
-private theorem chart_projection_minor (T : Tensor d) (i : Fin 3) (pivot : Index d)
-    (j : Fin 3) (p q : Fin (d j)) :
-    chartProjection T i pivot (minorForm T j p q) =
-      let v := chartGraph T i pivot
-      contractPoly T v j p * v ⟨j,q⟩ - contractPoly T v j q * v ⟨j,p⟩ := by
-  apply MvPolynomial.funext
-  intro u
-  change ((aeval u).comp (aeval (chartVars i pivot))) (projectedPullback T i (minorForm T j p q)) = _
-  have hcomp : (aeval u).comp (aeval (chartVars i pivot)) =
-      aeval (fun s : TupleCoord d => chartPoint i pivot u s.1 s.2) := by ext; simp [chartPoint]
-  rw [hcomp, eval_projectedPullback, minorForm_apply, critical_equation_decomposable]
-  simp [eval_contractPoly, eval_chartGraph]
-
-private theorem graph_contraction_poly (T : Tensor d) (i : Fin 3) (pivot : Index d)
-    (p : Fin (d i)) :
-    contractPoly T (chartGraph T i pivot) i p = chartGraph T i pivot ⟨i,p⟩ := by
-  apply MvPolynomial.funext
-  intro u
-  simp only [eval_contractPoly, eval_chartGraph, third_contraction_graph]
-  simp [graphTuple]
 
 private theorem chartGraph_pivot (T : Tensor d) (i : Fin 3) (pivot : Index d)
     {j : Fin 3} (hj : j ≠ i) : chartGraph T i pivot ⟨j,pivot j⟩ = 1 := by
@@ -3251,61 +2998,6 @@ theorem chart_jacobian_unit (i : Fin 3) (pivot : Index d) (u : ChartCoord i pivo
     · simp [chartEquations_unit, h]
   rw [hm, Matrix.det_neg]
   simp
-
-/-- The full ideal of critical equations on a chart equals the ideal generated
-by the square system used in the Jacobian test, including scheme multiplicities. -/
-theorem chart_ideal_eq (T : Tensor d) (i : Fin 3) (pivot : Index d) :
-    (projectedIdeal T i).map (aeval (chartVars i pivot)).toRingHom =
-      Ideal.span (Set.range (chartEquations T i pivot)) := by
-  classical
-  let v := chartGraph T i pivot
-  let g := contractPoly T v
-  let I := Ideal.span (Set.range (chartEquations T i pivot))
-  have hgen (j : Fin 3) (hj : j ≠ i) (p : Fin (d j)) :
-      g j p - v ⟨j,p⟩ * g j (pivot j) ∈ I := by
-    by_cases hp : p = pivot j
-    · subst p
-      simp [v, chartGraph_pivot T i pivot hj]
-    · exact Ideal.subset_span (Set.mem_range_self (⟨⟨j,p⟩,hj,hp⟩ : ChartCoord i pivot))
-  rw [projectedIdeal, Ideal.map_span, Set.image_image]
-  apply le_antisymm
-  · apply Ideal.span_le.mpr
-    rintro _ ⟨f,hf,rfl⟩
-    change chartProjection T i pivot f ∈ I
-    have hs := dualAnnihilator_le_minorSpan T hf
-    clear hf
-    induction hs using Submodule.span_induction with
-    | mem f hf =>
-      obtain ⟨⟨j,⟨⟨p,q⟩,_⟩⟩,rfl⟩ := hf
-      rw [chart_projection_minor]
-      change g j p * v ⟨j,q⟩ - g j q * v ⟨j,p⟩ ∈ I
-      by_cases hj : j = i
-      · subst j
-        simp [g, v, graph_contraction_poly, mul_comm]
-      · convert I.sub_mem (I.mul_mem_right (v ⟨j,q⟩) (hgen j hj p))
-            (I.mul_mem_right (v ⟨j,p⟩) (hgen j hj q)) using 1
-        ring
-    | zero => simp
-    | add f₁ f₂ _ _ h₁ h₂ => simpa only [map_add] using I.add_mem h₁ h₂
-    | smul a f _ h =>
-      rw [map_smul, smul_eq_C_mul]
-      exact I.mul_mem_left _ h
-  · apply Ideal.span_le.mpr
-    rintro _ ⟨⟨⟨j,p⟩,hj,hp⟩,rfl⟩
-    change j ≠ i at hj
-    change p ≠ pivot j at hp
-    let J := Ideal.span ((↑(aeval (chartVars i pivot)).toRingHom ∘ projectedPullback T i) ''
-      ((criticalSpace T).dualAnnihilator : Set _))
-    have hm (r s : Fin (d j)) (hlt : r < s) : chartProjection T i pivot (minorForm T j r s) ∈ J :=
-      Ideal.subset_span ⟨_,minorForm_mem T j r s hlt,rfl⟩
-    change g j p - v ⟨j,p⟩ * g j (pivot j) ∈ J
-    rcases lt_or_gt_of_ne hp with hlt | hgt
-    · have h := hm _ _ hlt
-      simp only [chart_projection_minor, chartGraph_pivot T i pivot hj, mul_one] at h
-      simpa only [g, v, mul_comm] using h
-    · have h := J.neg_mem (hm _ _ hgt)
-      simp only [chart_projection_minor, chartGraph_pivot T i pivot hj, mul_one, neg_sub] at h
-      simpa only [g, v, mul_comm] using h
 
 end CoordinateChart
 
@@ -4188,7 +3880,7 @@ theorem change_zero (f : R →ₐ[ℂ] S) (n : ℕ) : changeCoeff f (0 : Chains 
   simp [changeCoeff]
 
 omit [DecidableEq ι] in
-theorem chains_eq_zero_of_card_lt {n : ℕ} (hn : Fintype.card ι < n) (z : Chains ι R n) :
+theorem chains_eq_zero_of_card_lt {n : ℕ} (z : Chains ι R n) (hn : Fintype.card ι < n := by omega) :
     z = 0 := by
   ext v
   apply z.map_linearDependent
@@ -4277,7 +3969,7 @@ theorem clear_cycle (m : ℕ) (g : ι → Poly m) (D : Poly m) (u : Fin m → �
     ∃ k w, boundary g w = D^k • z := by
   induction m generalizing n with
   | zero =>
-    rw [chains_eq_zero_of_card_lt (by omega) z]
+    rw [chains_eq_zero_of_card_lt z]
     exact ⟨0,0,(boundaryMap g _).map_zero.trans (smul_zero _).symm⟩
   | succ m ih =>
     let f := specialize u
@@ -4467,259 +4159,7 @@ theorem contraction_scale (T : Tensor d) (k : Fin 3) (x y : TupleCoord d → R) 
     ring
   · rw [mul_zero]
 
-/-- The extra pivot component evaluates to zero, so the change-of-pivot formula
-can be written uniformly for all components of either surviving block. -/
-noncomputable def residual (T : Tensor d) (i : Fin 3) (P : Index d)
-    (x : ChartCoord i P → R) (k : Fin 3) (t : Fin (d k)) : R :=
-  let v (s : TupleCoord d) := aeval x (chartGraph T i P s)
-  contractAt T v k t - v ⟨k,t⟩ * contractAt T v k (P k)
-
-theorem residual_component (T : Tensor d) (i : Fin 3) (P : Index d)
-    (x : ChartCoord i P → R) (s : ChartCoord i P) :
-    residual T i P x s.1.1 s.1.2 = aeval x (chartEquations T i P s) := by
-  simp [residual,chartEquations,aeval_contract]
-
-theorem residual_pivot (T : Tensor d) (i : Fin 3) (P : Index d)
-    (x : ChartCoord i P → R) {k : Fin 3} (hk : k ≠ i) : residual T i P x k (P k) = 0 := by
-  simp [residual,chartGraph,update_of_ne hk,chartVars]
-
-/-- Coordinate transition for the square Koszul systems on two charts, over any
-complex coefficient algebra. The scalars normalize each new pivot to one. -/
-theorem residual_transition (T : Tensor d) (i : Fin 3) (P Q : Index d)
-    (x : ChartCoord i P → R) (y : ChartCoord i Q → R) (c : Fin 3 → R)
-    (hnorm : ∀ k ≠ i, ∀ t, aeval y (chartVars i Q ⟨k,t⟩) = c k * aeval x (chartVars i P ⟨k,t⟩))
-    {k : Fin 3} (hk : k ≠ i) (t : Fin (d k)) :
-    let b := Function.update c i (∏ l ∈ Finset.univ.erase i, c l)
-    residual T i Q y k t = (∏ l ∈ Finset.univ.erase k, b l) *
-      (residual T i P x k t - c k * aeval x (chartVars i P ⟨k,t⟩) * residual T i P x k (Q k)) := by
-  let b := Function.update c i (∏ l ∈ Finset.univ.erase i, c l)
-  let v (s : TupleCoord d) := aeval x (chartGraph T i P s)
-  let w (s : TupleCoord d) := aeval y (chartGraph T i Q s)
-  have he (l : Fin 3) (s : Fin (d l)) : w ⟨l,s⟩ = b l * v ⟨l,s⟩ := by
-    by_cases hl : l = i
-    · subst l
-      simp only [w,v,b,chartGraph,update_self,aeval_contract]
-      exact contraction_scale T i _ _ c hnorm s
-    · simpa only [w,v,b,chartGraph,update_of_ne hl] using hnorm l hl s
-  have hc := contraction_scale T k v w b (fun l _ s => he l s)
-  have hQ : c k * v ⟨k,Q k⟩ = 1 := by
-    rw [← show w ⟨k,Q k⟩ = c k * v ⟨k,Q k⟩ by simpa [b,hk] using he k (Q k)]
-    simp [w,chartGraph,update_of_ne hk,chartVars]
-  change contractAt T w k t - w ⟨k,t⟩ * contractAt T w k (Q k) = _
-  rw [hc,hc,he]
-  have hvar : aeval x (chartVars i P ⟨k,t⟩) = v ⟨k,t⟩ := by simp [v,chartGraph,update_of_ne hk]
-  rw [hvar]
-  change _ = (∏ l ∈ Finset.univ.erase k, b l) *
-    ((contractAt T v k t - v ⟨k,t⟩ * contractAt T v k (P k)) -
-    c k * v ⟨k,t⟩ * (contractAt T v k (Q k) - v ⟨k,Q k⟩ * contractAt T v k (P k)))
-  rw [show b k = c k by simp [b,hk]]
-  linear_combination -(∏ l ∈ Finset.univ.erase k, b l) * v ⟨k,t⟩ * contractAt T v k (P k) * hQ
-
-/-- Chart coordinates on Q, computed in a ring where its two pivots are units. -/
-noncomputable def renormalize (i : Fin 3) (P Q : Index d) (x : ChartCoord i P → R) (c : Fin 3 → R)
-    (s : ChartCoord i Q) : R := c s.1.1 * aeval x (chartVars i P s.1)
-
-theorem aeval_renormalize (i : Fin 3) (P Q : Index d) (x : ChartCoord i P → R) (c : Fin 3 → R)
-    (hc : ∀ k ≠ i, c k * aeval x (chartVars i P ⟨k,Q k⟩) = 1) {k : Fin 3} (hk : k ≠ i)
-    (t : Fin (d k)) : aeval (renormalize i P Q x c) (chartVars i Q ⟨k,t⟩) =
-      c k * aeval x (chartVars i P ⟨k,t⟩) := by
-  by_cases ht : t = Q k
-  · subst t
-    rw [hc k hk]
-    simp [chartVars]
-  · simp [chartVars,hk,ht,renormalize]
-
 end Overlap
-
-section Cech
-
-/-- On one Laurent multidegree, a coordinate simplex may carry a coefficient exactly
-when its vertices include every coordinate with negative exponent. -/
-def Supported (N : Set ι) {k : ℕ} (z : Chains ι ℂ k) : Prop :=
-  ∀ v : Fin k → ι, ¬ N ⊆ Set.range v → z (fun t => Pi.single (v t) 1) = 0
-
-noncomputable def augmentation : (ι → ℂ) →ₗ[ℂ] ℂ :=
-  ∑ j : ι, LinearMap.proj j
-
-noncomputable def coboundary {k : ℕ} (z : Chains ι ℂ k) : Chains ι ℂ (k+1) :=
-  alternatizeUncurryFin (augmentation.smulRight z)
-
-private theorem aug_single (j : ι) : augmentation (Pi.single j 1) = (1 : ℂ) := by
-  simp [augmentation, LinearMap.sum_apply, Pi.single_apply]
-
-theorem coboundary_supported (N : Set ι) {k : ℕ} (z : Chains ι ℂ k) (h : Supported N z) :
-    Supported N (coboundary z) := by
-  intro v hv
-  rw [coboundary, alternatizeUncurryFin_apply]
-  apply Finset.sum_eq_zero
-  intro j _
-  have hsub : ¬ N ⊆ Set.range (j.removeNth v) := fun hn => hv (hn.trans (Set.range_comp_subset_range _ _))
-  have hz := h (j.removeNth v) hsub
-  change _ • (augmentation _ • z (fun t => Pi.single (j.removeNth v t) 1)) = 0
-  rw [hz, smul_zero, smul_zero]
-
-omit [Fintype ι] in
-theorem insertion_supported (N : Set ι) {j : ι} (hj : j ∉ N) {k : ℕ}
-    (z : Chains ι ℂ (k+1)) (h : Supported N z) :
-    Supported N (z.curryLeft (Pi.single j 1)) := by
-  intro v hv
-  have hn : ¬ N ⊆ Set.range (Fin.cons (α := fun _ => ι) j v) := by
-    rw [Fin.range_cons]
-    intro he
-    apply hv
-    intro x hx
-    rcases he hx with he | he
-    · exact False.elim (hj (he ▸ hx))
-    · exact he
-  have he : (fun t => Pi.single (M := fun _ : ι => ℂ) ((Fin.cons (α := fun _ => ι) j v) t) 1) =
-      Fin.cons (α := fun _ => ι → ℂ) (Pi.single j 1) (fun t => Pi.single (v t) 1) := by
-    funext t
-    exact Fin.cases rfl (fun _ => rfl) t
-  exact (congrArg z he).symm.trans (h _ hn)
-
-theorem cech_primitive (N : Set ι) {j : ι} (hj : j ∉ N) {k : ℕ} (z : Chains ι ℂ (k+1))
-    (h : Supported N z) (hz : coboundary z = 0) :
-    ∃ w : Chains ι ℂ k, Supported N w ∧ coboundary w = z := by
-  let e : ι → ℂ := Pi.single j 1
-  refine ⟨z.curryLeft e, insertion_supported N hj z h, ?_⟩
-  ext1 v
-  have he := DFunLike.congr_fun hz (Fin.cons e v)
-  simp only [coboundary, alternatizeUncurryFin_apply, LinearMap.smulRight_apply,
-    AlternatingMap.smul_apply, AlternatingMap.zero_apply] at he ⊢
-  rw [Fin.sum_univ_succ] at he
-  simp only [Fin.cons_zero, Fin.cons_succ, Fin.removeNth_zero, Fin.tail_cons, e, aug_single,
-    one_smul, Fin.val_zero, pow_zero, remove_cons, Fin.val_succ, pow_succ, mul_neg,
-    mul_one, neg_smul, Finset.sum_neg_distrib, add_neg_eq_zero] at he
-  exact he.symm
-
-theorem all_negative_below_top {k : ℕ} (hk : k < Fintype.card ι) (z : Chains ι ℂ k)
-    (h : Supported Set.univ z) : z = 0 := by
-  apply AlternatingMap.coe_multilinearMap_injective
-  apply Module.Basis.ext_multilinear (fun _ => Pi.basisFun ℂ ι)
-  intro v
-  have hv : ¬ Set.univ ⊆ Set.range v := by
-    intro hv
-    have hh := Fintype.card_le_of_surjective v (fun j => hv (Set.mem_univ j))
-    simp at hh
-    omega
-  simpa [Pi.basisFun_apply] using h v hv
-
-end Cech
-
-section LaurentCech
-
-/-- A finite Laurent sum of cochains on the punctured coordinate cone, homogeneous
-of total degree t. A denominator can occur only on intersections that invert it.
-The parameter k counts vertices, so ordinary Čech degree is k−1. -/
-def LaurentCochain (t : ℤ) {k : ℕ} (z : (ι → ℤ) →₀ Chains ι ℂ k) : Prop :=
-  ∀ a, ((∑ j, a j) ≠ t → z a = 0) ∧ Supported {j | a j < 0} (z a)
-
-omit [Fintype ι] in
-private theorem zero_supported (N : Set ι) (k : ℕ) : Supported N (0 : Chains ι ℂ k) :=
-  fun _ _ => rfl
-
-omit [DecidableEq ι] in
-theorem cech_square {k : ℕ} (z : Chains ι ℂ k) : coboundary (coboundary z) = 0 := by
-  let m := (augmentation (ι := ι)).smulRight ((augmentation (ι := ι)).smulRight z)
-  have he : ∀ x y, m x y = m y x := by intro x y; simp [m,smul_smul,mul_comm]
-  have hh : (augmentation (ι := ι)).smulRight (coboundary z) = alternatizeUncurryFinLM ∘ₗ m := by
-    apply LinearMap.ext
-    intro x
-    simp [coboundary,m]
-  exact (congrArg alternatizeUncurryFin hh).trans
-    (alternatizeUncurryFin_alternatizeUncurryFinLM_comp_of_symmetric he)
-
-omit [DecidableEq ι] in
-private theorem cech_zero (k : ℕ) : coboundary (0 : Chains ι ℂ k) = 0 := by
-  ext1 v
-  simp [coboundary,alternatizeUncurryFin_apply]
-
-/-- On the full standard projective cover, every compatible finite Laurent sum has
-a finite primitive in intermediate Čech degrees. The same holds in top degree
-if the twist excludes monomials with a pole in every variable. -/
-theorem laurent_cech_vanishing (t : ℤ) (k : ℕ)
-    (hk : k+2 < Fintype.card ι ∨ -(Fintype.card ι : ℤ) < t)
-    (z : (ι → ℤ) →₀ Chains ι ℂ (k+2)) (h : LaurentCochain t z)
-    (hz : ∀ a, coboundary (z a) = 0) :
-    ∃ w : (ι → ℤ) →₀ Chains ι ℂ (k+1), LaurentCochain t w ∧ ∀ a, coboundary (w a) = z a := by
-  classical
-  have solve (a : ι → ℤ) : ∃ w : Chains ι ℂ (k+1), Supported {j | a j < 0} w ∧
-      coboundary w = z a ∧ (z a = 0 → w = 0) := by
-    by_cases h0 : z a = 0
-    · exact ⟨0, zero_supported _ _, (cech_zero _).trans h0.symm, fun _ => rfl⟩
-    · have ha : ∑ j, a j = t := by_contra fun ht => h0 ((h a).1 ht)
-      have good : ∃ j, ¬ a j < 0 := by
-        by_contra! hbad
-        have hn : {j | a j < 0} = Set.univ := Set.eq_univ_of_forall hbad
-        rcases hk with hlt | hlt
-        · exact h0 (all_negative_below_top hlt _ (hn ▸ (h a).2))
-        · have hb := Finset.sum_le_sum (s := Finset.univ) (g := fun _ : ι => (-1 : ℤ))
-            (fun j _ => (show a j ≤ -1 by have := hbad j; omega))
-          simp [ha] at hb
-          omega
-      obtain ⟨j,hj⟩ := good
-      obtain ⟨w,hs,hw⟩ := cech_primitive {j | a j < 0} hj (z a) (h a).2 (hz a)
-      exact ⟨w,hs,hw,fun hf => (h0 hf).elim⟩
-  choose v hs hv h0 using solve
-  let w := Finsupp.onFinset z.support v (fun a hne => Finsupp.mem_support_iff.mpr (fun he => hne (h0 a he)))
-  exact ⟨w,fun a => ⟨fun ht => h0 a ((h a).1 ht),hs a⟩,hv⟩
-
-/-- In Čech degree zero, compatibility on pairs of vertices makes the coefficient
-independent of the vertex. A negative exponent forces the coefficient to vanish. -/
-theorem laurent_global_coefficients [Nontrivial ι] (t : ℤ)
-    (z : (ι → ℤ) →₀ Chains ι ℂ 1) (h : LaurentCochain t z) (hz : ∀ a, coboundary (z a) = 0) :
-    ∃ c : (ι → ℤ) →₀ ℂ,
-      (∀ a, c a ≠ 0 → (∑ j, a j) = t ∧ ∀ j, 0 ≤ a j) ∧
-      ∀ a (v : Fin 1 → ι → ℂ), z a v = c a * augmentation (v 0) := by
-  classical
-  let base : ι := Classical.arbitrary ι
-  let E (j : ι) : ι → ℂ := Pi.single j 1
-  let C₀ (a : ι → ℤ) := z a ![E base]
-  let c := Finsupp.onFinset z.support C₀ (fun a ha => Finsupp.mem_support_iff.mpr
-    (fun h0 => ha (by simp [C₀,h0])))
-  have constancy (a : ι → ℤ) (j : ι) : z a ![E j] = c a := by
-    have hc := DFunLike.congr_fun (hz a) ![E base,E j]
-    change z a ![E j] = z a ![E base]
-    simp only [coboundary,alternatizeUncurryFin_apply,
-      LinearMap.smulRight_apply,AlternatingMap.smul_apply,AlternatingMap.zero_apply] at hc
-    rw [Fin.sum_univ_two] at hc
-    have e0 : (0 : Fin 2).removeNth ![E base,E j] = ![E j] := by funext l; fin_cases l; rfl
-    have e1 : (1 : Fin 2).removeNth ![E base,E j] = ![E base] := by funext l; fin_cases l; rfl
-    rw [e0,e1] at hc
-    change (1 : ℤ) • (augmentation (E base) • z a ![E j]) +
-      (-1 : ℤ) • (augmentation (E j) • z a ![E base]) = 0 at hc
-    simpa only [E,aug_single,one_smul,neg_one_smul,← sub_eq_add_neg,sub_eq_zero] using hc
-  refine ⟨c, ?_, ?_⟩
-  · intro a ha
-    refine ⟨by_contra (fun he => ha (by change z a ![E base] = 0; rw [(h a).1 he]; rfl)), ?_⟩
-    intro k
-    by_contra! hneg
-    obtain ⟨j,hj⟩ := exists_ne k
-    have hn : ¬ {i | a i < 0} ⊆ Set.range ![j] := by
-      intro hh
-      obtain ⟨l,hl⟩ := hh hneg
-      fin_cases l
-      exact hj hl
-    have h0 := (h a).2 ![j] hn
-    have he : (fun t => Pi.single (M := fun _ : ι => ℂ) (![j] t) 1) = ![E j] := by
-      funext t; fin_cases t; rfl
-    exact ha ((constancy a j).symm.trans (he ▸ h0))
-  · intro a v
-    let L := ofSubsingleton ℂ (ι → ℂ) ℂ (0 : Fin 1) ((c a) • augmentation)
-    have he : z a = L := by
-      apply AlternatingMap.coe_multilinearMap_injective
-      apply Module.Basis.ext_multilinear (fun _ => Pi.basisFun ℂ ι)
-      intro u
-      have hh : (fun t => (Pi.basisFun ℂ ι) (u t)) = ![E (u 0)] := by
-        funext t; fin_cases t; simp [E,Pi.basisFun_apply]
-      change z a _ = L _
-      rw [hh]
-      change z a ![E (u 0)] = c a * augmentation (E (u 0))
-      rw [constancy,aug_single,mul_one]
-    rw [he]
-    rfl
-
-end LaurentCech
 
 section Descent
 
@@ -4812,14 +4252,6 @@ theorem euler_strand_exact {r m : ℕ} (z : Chains ι (MvPolynomial ι ℂ) (r+1
   have he := congrArg (homogeneousComponent (m+1)) (DFunLike.congr_fun hw v)
   rw [boundary_apply, map_sum, homogeneousComponent_eq_self (hm v)] at he
   simpa only [boundary_apply, LinearMap.compAlternatingMap_apply, component_X_mul] using he
-
-theorem euler_constant_cycle {r : ℕ} (z : Chains ι (MvPolynomial ι ℂ) (r+1))
-    (hz : boundary X z = 0) (hm : ∀ v, (z v).IsHomogeneous 0) : z = 0 := by
-  obtain ⟨w,hw⟩ := affine_koszul_exact X (fun u _ => coordinate_jacobian u) z hz
-  ext1 v
-  have he := congrArg (homogeneousComponent 0) (DFunLike.congr_fun hw v)
-  rw [boundary_apply, map_sum, homogeneousComponent_eq_self (hm v)] at he
-  simpa [coeff_X_mul'] using he.symm
 
 /-- Linear Euler syzygies are given by a constant alternating two-form. -/
 theorem linear_euler_syzygies (z : Chains ι (MvPolynomial ι ℂ) 1) (hz : boundary X z = 0)
@@ -5225,101 +4657,6 @@ structure LogForm (a : E → ℤ) (xs : List E) (c : (Fin p → E) → ℂ) : Pr
   alternating : ∀ u (s t : Fin p), s ≠ t → c (u ∘ Equiv.swap s t) = -c u
   horizontal : ∀ u (i : Fin p), ∑ j, c (Function.update u i j) = 0
 
-omit [DecidableEq E] in
-private theorem logForm_zero (a : E → ℤ) (xs : List E) :
-    LogForm (p := p) a xs (fun _ => 0) := by
-  constructor <;> simp
-
-omit [DecidableEq E] in
-private theorem LogForm.smulInt {a : E → ℤ} {xs : List E} {c : (Fin p → E) → ℂ}
-    (h : LogForm a xs c) (k : ℤ) : LogForm a xs (fun u => k • c u) := by
-  have hh (u) (hne : k • c u ≠ 0) : c u ≠ 0 := fun he => hne (by simp [he])
-  exact ⟨fun u hu => h.regular u (hh u hu), fun u hu => h.differential u (hh u hu),
-    fun u hu => h.distinct u (hh u hu), fun u s t hst => by rw [h.alternating u s t hst, smul_neg],
-    fun u i => by rw [← Finset.smul_sum, h.horizontal, smul_zero]⟩
-
-private theorem LogForm.drop_positive {a : E → ℤ} {xs : List E} {c : (Fin p → E) → ℂ}
-    {e : E} (h : LogForm a (e :: xs) c) (he : 0 < a e) : LogForm a xs c := by
-  refine ⟨?_, ?_, h.distinct, h.alternating, h.horizontal⟩
-  · intro u hu j hj
-    by_cases hje : j = e
-    · exact hje ▸ he.le
-    · exact h.regular u hu j (by simp [hje, hj])
-  · intro u hu i hi
-    by_cases hie : u i = e
-    · exact hie ▸ he
-    · exact h.differential u hu i (by simp [hie, hi])
-
-/-- An independent component of a horizontal p-form needs at least p+1
-available logarithmic coordinates. The extra coordinate follows by solving
-one Euler relation for that component. -/
-private theorem LogForm.card_bound {a : E → ℤ} {xs : List E} {c : (Fin p → E) → ℂ}
-    (h : LogForm a xs c) (u : Fin p → E) (hu : c u ≠ 0) (hp : 0 < p) :
-    p + 1 ≤ (xs.toFinset ∪ Finset.univ.filter (fun j => 0 < a j)).card := by
-  classical
-  let S := xs.toFinset ∪ Finset.univ.filter (fun j => 0 < a j)
-  let U := Finset.univ.image u
-  have memS (v : Fin p → E) (hv : c v ≠ 0) (i : Fin p) : v i ∈ S := by
-    by_cases hm : v i ∈ xs
-    · exact Finset.mem_union_left _ (List.mem_toFinset.mpr hm)
-    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h.differential v hv i hm⟩)
-  have incl : U ⊆ S := by
-    intro j hj
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hj
-    exact memS u hu i
-  have hcard : U.card = p := by simp [U, Finset.card_image_of_injective _ (h.distinct u hu)]
-  suffices U ≠ S by
-    exact hcard ▸ Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨incl, this⟩)
-  intro hUS
-  let i : Fin p := ⟨0,hp⟩
-  have hz := h.horizontal u i
-  rw [Finset.sum_eq_single (u i)] at hz
-  · exact hu (by simpa using hz)
-  · intro j _ hj
-    by_contra hn
-    have hm := memS (Function.update u i j) hn i
-    rw [Function.update_self, ← hUS] at hm
-    obtain ⟨k, _, hk⟩ := Finset.mem_image.mp hm
-    have hki : k ≠ i := fun he => hj (he ▸ hk.symm)
-    have hdup : Function.update u i j k = Function.update u i j i := by
-      rw [Function.update_of_ne hki, Function.update_self, hk]
-    exact hki (h.distinct _ hn hdup)
-  · simp
-
-private theorem LogForm.length_bound {a : E → ℤ} {xs : List E} {c : (Fin p → E) → ℂ}
-    (h : LogForm a xs c) (u : Fin p → E) (hu : c u ≠ 0) (hxs : xs ≠ [])
-    (ha : ∀ j, a j ≤ 0) : p + 1 ≤ xs.length := by
-  by_cases hp : p = 0
-  · subst p
-    cases xs <;> simp_all
-  · have hb := h.card_bound u hu (Nat.pos_of_ne_zero hp)
-    have he : Finset.univ.filter (fun j => 0 < a j) = ∅ :=
-      Finset.filter_false_of_mem (fun j _ => not_lt.mpr (ha j))
-    rw [he, Finset.union_empty] at hb
-    exact hb.trans (List.toFinset_card_le _)
-
-/-- At twist at most p, a chart centered at a positive coordinate has zero
-weight space for horizontal p-forms. -/
-private theorem LogForm.singleton_zero {a : E → ℤ} {e : E} {c : (Fin p → E) → ℂ}
-    (h : LogForm a [e] c) (he : 0 < a e) (hp : 0 < p) (ht : ∑ j, a j ≤ (p : ℤ))
-    (u : Fin p → E) : c u = 0 := by
-  classical
-  by_contra hu
-  let P := Finset.univ.filter (fun j => 0 < a j)
-  have hnon (j : E) : 0 ≤ a j := by
-    by_cases hj : j = e
-    · exact hj ▸ he.le
-    · exact h.regular u hu j (by simp [hj])
-  have hb := h.card_bound u hu hp
-  have hin : [e].toFinset ⊆ P := by simpa [P] using he
-  change p+1 ≤ ([e].toFinset ∪ P).card at hb
-  rw [Finset.union_eq_right.mpr hin] at hb
-  have hle : (P.card : ℤ) ≤ ∑ j, a j := calc
-    _ = ∑ _j ∈ P, (1 : ℤ) := by simp
-    _ ≤ ∑ j ∈ P, a j := Finset.sum_le_sum (fun j hj => Finset.mem_filter.mp hj |>.2)
-    _ ≤ ∑ j, a j := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun j _ _ => hnon j)
-  omega
-
 end Weight
 
 section Rectangle
@@ -5336,167 +4673,7 @@ structure RectForm (a : X → ℤ) (b : Y → ℤ) (n : ℕ) (f : RectCoeff X Y 
   right : ∀ xs ys u, LogForm b ys (f xs ys u)
   support : ∀ xs ys u v, f xs ys u v ≠ 0 → xs ≠ [] ∧ ys ≠ [] ∧ xs.length + ys.length = n + 2
 
-def rectDelta (f : RectCoeff X Y p q) : RectCoeff X Y p q :=
-  fun xs ys u v => delta (fun x y => f x y u v) xs ys
-
-omit [DecidableEq Y] in
-private theorem left_primitive {a : X → ℤ} {b : Y → ℤ} {n : ℕ} {f : RectCoeff X Y p q}
-    (h : RectForm a b (n+1) f) (closed : rectDelta f = 0)
-    {e : X} (he : 0 < a e) (hp : 0 < p) (ht : ∑ j, a j ≤ (p : ℤ)) :
-    ∃ g, RectForm a b n g ∧ rectDelta g = f := by
-  let g : RectCoeff X Y p q := fun xs ys => f (e :: xs) ys
-  refine ⟨g, ⟨fun xs ys v => (h.left (e :: xs) ys v).drop_positive he,
-    fun xs ys u => h.right (e :: xs) ys u, ?_⟩, ?_⟩
-  · intro xs ys u v hn
-    obtain ⟨_, hy, hd⟩ := h.support (e :: xs) ys u v hn
-    refine ⟨?_, hy, by simp only [List.length_cons] at hd; omega⟩
-    rintro rfl
-    exact hn ((h.left [e] ys v).singleton_zero he hp ht u)
-  · funext xs ys u v
-    have hc := congrFun (congrFun (congrFun (congrFun closed (e :: xs)) ys) u) v
-    change delta (fun x y => f x y u v) (e :: xs) ys = 0 at hc
-    simpa only [rectDelta, g, hc, add_zero] using insert_left (fun x y => f x y u v) e xs ys
-
-omit [DecidableEq X] in
-private theorem right_primitive {a : X → ℤ} {b : Y → ℤ} {n : ℕ} {f : RectCoeff X Y p q}
-    (h : RectForm a b (n+1) f) (closed : rectDelta f = 0)
-    {e : Y} (he : 0 < b e) (hq : 0 < q) (ht : ∑ j, b j ≤ (q : ℤ)) :
-    ∃ g, RectForm a b n g ∧ rectDelta g = f := by
-  let g : RectCoeff X Y p q := fun xs ys u v => (-1 : ℤ)^xs.length • f xs (e :: ys) u v
-  refine ⟨g, ⟨fun xs ys v => (h.left xs (e :: ys) v).smulInt _,
-    fun xs ys u => ((h.right xs (e :: ys) u).drop_positive he).smulInt _, ?_⟩, ?_⟩
-  · intro xs ys u v hn
-    have hn' : f xs (e :: ys) u v ≠ 0 := fun hh => hn (by simp [g, hh])
-    obtain ⟨hx, _, hd⟩ := h.support xs (e :: ys) u v hn'
-    refine ⟨hx, ?_, by simp only [List.length_cons] at hd; omega⟩
-    rintro rfl
-    exact hn' ((h.right xs [e] u).singleton_zero he hq ht v)
-  · funext xs ys u v
-    have hc := congrFun (congrFun (congrFun (congrFun closed xs) (e :: ys)) u) v
-    change delta (fun x y => f x y u v) xs (e :: ys) = 0 at hc
-    simpa only [rectDelta, g, hc, smul_zero, add_zero] using insert_right (fun x y => f x y u v) e xs ys
-
-omit [DecidableEq X] [DecidableEq Y] in
-private theorem rectForm_zero (a : X → ℤ) (b : Y → ℤ) (n : ℕ) :
-    RectForm a b n (0 : RectCoeff X Y p q) :=
-  ⟨fun _ _ _ => logForm_zero _ _, fun _ _ _ => logForm_zero _ _, fun _ _ _ _ hn => (hn rfl).elim⟩
-
-omit [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y] in
-private theorem rectDelta_zero : rectDelta (0 : RectCoeff X Y p q) = 0 := by
-  funext xs ys u v
-  change faces (fun _ => (0 : ℂ)) xs + (-1 : ℤ)^xs.length • faces (fun _ => (0 : ℂ)) ys = 0
-  rw [faces_zero, faces_zero, smul_zero, add_zero]
-
-/-- At fixed Laurent weight the twisted exterior summand in Koszul degree
-p+q has zero Čech cohomology in degree p+q−1. -/
-theorem exterior_diagonal_weight (a : X → ℤ) (b : Y → ℤ) (n : ℕ)
-    (hd : p + q = n + 2) (ha : ∑ j, a j = 2 - 2 * (q : ℤ))
-    (hb : ∑ j, b j = 2 - 2 * (p : ℤ)) (f : RectCoeff X Y p q)
-    (h : RectForm a b (n+1) f) (hc : rectDelta f = 0) :
-    ∃ g, RectForm a b n g ∧ rectDelta g = f := by
-  by_cases hx : 0 < p ∧ ∃ x, 0 < a x
-  · obtain ⟨hp,x,hx⟩ := hx
-    exact left_primitive h hc hx hp (by omega)
-  by_cases hy : 0 < q ∧ ∃ y, 0 < b y
-  · obtain ⟨hq,y,hy⟩ := hy
-    exact right_primitive h hc hy hq (by omega)
-  suffices f = 0 by exact ⟨0, rectForm_zero _ _ _, rectDelta_zero.trans this.symm⟩
-  funext xs ys u v
-  change f xs ys u v = 0
-  by_contra hn
-  obtain ⟨hxs,hys,hd'⟩ := h.support xs ys u v hn
-  have lowerX : p+1 ≤ xs.length := by
-    by_cases hp : p = 0
-    · subst p; cases xs <;> simp_all
-    · exact (h.left xs ys v).length_bound u hn hxs (fun j => le_of_not_gt fun hj =>
-        hx ⟨Nat.pos_of_ne_zero hp,j,hj⟩)
-  have lowerY : q+1 ≤ ys.length := by
-    by_cases hq : q = 0
-    · subst q; cases ys <;> simp_all
-    · exact (h.right xs ys u).length_bound v hn hys (fun j => le_of_not_gt fun hj =>
-        hy ⟨Nat.pos_of_ne_zero hq,j,hj⟩)
-  omega
-
 end Rectangle
-
-section FiniteWeights
-
-variable [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y] {p q : ℕ}
-
-abbrev Biweight (X Y : Type*) := (X → ℤ) × (Y → ℤ)
-
-def RectLaurent (s t : ℤ) (n : ℕ) (f : Biweight X Y →₀ RectCoeff X Y p q) : Prop :=
-  ∀ w, RectForm w.1 w.2 n (f w) ∧ (f w ≠ 0 → (∑ j, w.1 j) = s ∧ (∑ j, w.2 j) = t)
-
-/-- Finite Laurent sums of product-cover cocycles in the obstruction degree
-have finite primitives. Each primitive uses only weights of the input. -/
-theorem exterior_diagonal (n : ℕ) (hd : p + q = n + 2)
-    (f : Biweight X Y →₀ RectCoeff X Y p q)
-    (hf : RectLaurent (2 - 2 * (q : ℤ)) (2 - 2 * (p : ℤ)) (n+1) f)
-    (hc : ∀ w, rectDelta (f w) = 0) :
-    ∃ g : Biweight X Y →₀ RectCoeff X Y p q,
-      RectLaurent (2 - 2 * (q : ℤ)) (2 - 2 * (p : ℤ)) n g ∧
-      (∀ w, rectDelta (g w) = f w) ∧ g.support ⊆ f.support := by
-  classical
-  have solve (w : Biweight X Y) : ∃ g : RectCoeff X Y p q, RectForm w.1 w.2 n g ∧
-      rectDelta g = f w ∧ (f w = 0 → g = 0) := by
-    by_cases hz : f w = 0
-    · exact ⟨0, rectForm_zero _ _ _, rectDelta_zero.trans hz.symm, fun _ => rfl⟩
-    obtain ⟨ha,hb⟩ := (hf w).2 hz
-    obtain ⟨g,hg,hge⟩ := exterior_diagonal_weight _ _ n hd ha hb _ (hf w).1 (hc w)
-    exact ⟨g,hg,hge,fun he => (hz he).elim⟩
-  choose v hv he hzero using solve
-  let g := Finsupp.onFinset f.support v (fun w h => Finsupp.mem_support_iff.mpr (fun z => h (hzero w z)))
-  refine ⟨g, fun w => ⟨hv w, fun h => (hf w).2 (fun z => h (hzero w z))⟩, he, ?_⟩
-  intro w hw
-  exact Finsupp.mem_support_iff.mpr (fun z => Finsupp.mem_support_iff.mp hw (hzero w z))
-
-end FiniteWeights
-
-section GlobalCoefficients
-
-variable [Fintype X] [Fintype Y] {p q : ℕ}
-variable {a : X → ℤ} {b : Y → ℤ} {f : RectCoeff X Y p q}
-
-private theorem RectForm.left_empty {n : ℕ} (h : RectForm a b n f) (ys u v) : f [] ys u v = 0 :=
-  by_contra (fun hn => (h.support [] ys u v hn).1 rfl)
-
-private theorem RectForm.right_empty {n : ℕ} (h : RectForm a b n f) (xs u v) : f xs [] u v = 0 :=
-  by_contra (fun hn => (h.support xs [] u v hn).2.1 rfl)
-
-/-- A Čech zero-cocycle has a common value on every pair of singleton charts. -/
-theorem global_constant (h : RectForm a b 0 f) (hc : rectDelta f = 0)
-    (x x' : X) (y y' : Y) (u : Fin p → X) (v : Fin q → Y) :
-    f [x] [y] u v = f [x'] [y'] u v := by
-  have closed (xs ys) : delta (fun x y => f x y u v) xs ys = 0 :=
-    congrFun (congrFun (congrFun (congrFun hc xs) ys) u) v
-  have h₁ := closed [x,x'] [y]
-  have h₂ := closed [x'] [y,y']
-  simp [delta, faces, h.right_empty, h.left_empty] at h₁ h₂
-  exact (sub_eq_zero.mp h₁).symm.trans (sub_eq_zero.mp h₂)
-
-/-- Global logarithmic coefficients are polynomials, with a strictly positive
-exponent at each differential occurring in a nonzero component. -/
-theorem global_regular [Nontrivial X] [Nontrivial Y]
-    (h : RectForm a b 0 f) (hc : rectDelta f = 0)
-    (x : X) (y : Y) (u : Fin p → X) (v : Fin q → Y) (hn : f [x] [y] u v ≠ 0) :
-    (∀ i, 0 ≤ a i) ∧ (∀ j, 0 ≤ b j) ∧ (∀ i, 0 < a (u i)) ∧ ∀ j, 0 < b (v j) := by
-  have hne (x' y') : f [x'] [y'] u v ≠ 0 := (global_constant h hc x x' y y' u v) ▸ hn
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro i
-    obtain ⟨x',hx⟩ := exists_ne i
-    exact (h.left [x'] [y] v).regular u (hne x' y) i (by simp [Ne.symm hx])
-  · intro i
-    obtain ⟨y',hy⟩ := exists_ne i
-    exact (h.right [x] [y'] u).regular v (hne x y') i (by simp [Ne.symm hy])
-  · intro i
-    obtain ⟨x',hx⟩ := exists_ne (u i)
-    exact (h.left [x'] [y] v).differential u (hne x' y) i (by simp [Ne.symm hx])
-  · intro i
-    obtain ⟨y',hy⟩ := exists_ne (v i)
-    exact (h.right [x] [y'] u).differential v (hne x y') i (by simp [Ne.symm hy])
-
-end GlobalCoefficients
 
 section EulerExtraction
 
@@ -5674,45 +4851,6 @@ section DegreeOne
 open Arxiv260522118Lift AlternatingMap MvPolynomial
 variable {E F : Type} [Fintype E] [DecidableEq E] [Nontrivial E]
   [Fintype F] [DecidableEq F] [Nontrivial F]
-
-private theorem update_one {G : Type} (x j : G) : Function.update ![x] 0 j = ![j] := by
-  funext k
-  fin_cases k
-  simp
-
-omit [DecidableEq F] in
-/-- Recover the Euler form of the first factor from its part of a global
-degree-one Koszul chain, including the value of every polynomial component. -/
-theorem first_euler (f : Biweight E F →₀ RectCoeff E F 1 0)
-    (hf : RectLaurent 2 0 0 f) (closed : ∀ w, rectDelta (f w) = 0) (x : E) (y : F) :
-    ∃ z : Chains E (MvPolynomial E ℂ) 1, boundary MvPolynomial.X z = 0 ∧
-      (∀ v, (z v).IsHomogeneous 1) ∧ ∀ j, z ![Pi.single j 1] =
-      ∑ w ∈ f.support, monomial (natExponent w.1 - Finsupp.single j 1)
-        (f w [x] [y] ![j] Fin.elim0) := by
-  apply euler_of_global_weights
-  · intro w hw j hn
-    obtain ⟨hw',_⟩ := (hf w).2 (Finsupp.mem_support_iff.mp hw)
-    obtain ⟨ha,_,hd,_⟩ := global_regular (hf w).1 (closed w) x y ![j] Fin.elim0 hn
-    exact ⟨hw',ha,hd 0⟩
-  · intro w _
-    simpa only [update_one] using ((hf w).1.left [x] [y] Fin.elim0).horizontal ![x] 0
-
-omit [DecidableEq E] in
-/-- The second factor of a global degree-one chain gives its own horizontal
-linear form. -/
-theorem second_euler (f : Biweight E F →₀ RectCoeff E F 0 1)
-    (hf : RectLaurent 0 2 0 f) (closed : ∀ w, rectDelta (f w) = 0) (x : E) (y : F) :
-    ∃ z : Chains F (MvPolynomial F ℂ) 1, boundary MvPolynomial.X z = 0 ∧
-      (∀ v, (z v).IsHomogeneous 1) ∧ ∀ j, z ![Pi.single j 1] =
-      ∑ w ∈ f.support, monomial (natExponent w.2 - Finsupp.single j 1)
-        (f w [x] [y] Fin.elim0 ![j]) := by
-  apply euler_of_global_weights
-  · intro w hw j hn
-    obtain ⟨_,hw'⟩ := (hf w).2 (Finsupp.mem_support_iff.mp hw)
-    obtain ⟨_,hb,_,hd⟩ := global_regular (hf w).1 (closed w) x y Fin.elim0 ![j] hn
-    exact ⟨hw',hb,hd 0⟩
-  · intro w _
-    simpa only [update_one] using ((hf w).1.right [x] [y] Fin.elim0).horizontal ![y] 0
 
 end DegreeOne
 
@@ -6849,7 +5987,7 @@ theorem glue_of_diagonal (T : Tensor d) (h : SimpleCharts T 2) (z : Fin (d 2))
       ext1 v
       change interpolate (basisCoeff (0 : Chains (TupleCoord d) (HomTorus d) (p+1))) v = 0
       simp [interpolate_apply,basisCoeff]
-    exact chains_eq_zero_of_card_lt (by omega) _
+    exact chains_eq_zero_of_card_lt _
 
 end DoubleComplex
 
@@ -6939,15 +6077,6 @@ theorem horizontal_part (w : TupleCoord d → ℤ) {F : TorusForm d n} (h : Hori
   rw [sample_part,free_expansion P F h,sample_recenter,map_sum]
   simp only [map_smul,sample_part]
 
-private theorem weightPart_mem {D : Set (TupleCoord d)} {F : TorusForm d n} (h : F ∈ sections D n)
-    (w : TupleCoord d → ℤ) : weightPart w F ∈ sections D n := by
-  refine ⟨horizontal_part w h.1,fun u t ht => ?_⟩
-  rw [sample_part] at ht
-  change t ∈ (Finsupp.single w ((sample F u).coeff w)).support at ht
-  have eq := Finset.mem_singleton.mp (Finsupp.support_single_subset ht)
-  subst t
-  exact h.2 u w (by simpa using ht)
-
 private theorem part_mem_of_allowed {D : Set (TupleCoord d)} {F : TorusForm d n} (h : Horizontal 2 F)
     (w : TupleCoord d → ℤ) (hw : ∀ u, w ∈ (sample F u).coeff.support → WeightAllowed D u w) :
     weightPart w F ∈ sections D n := by
@@ -7025,12 +6154,6 @@ private theorem free_counts (P : Index d) (v : Fin n → ChartCoord 2 P)
   · simp only [componentDegree,show (0 : Fin 3) ≠ 2 by decide,if_false,ha,countBlock,Finset.sum_boole]
   · simp only [componentDegree,show (1 : Fin 3) ≠ 2 by decide,if_false,hb,countBlock,Finset.sum_boole]
 
-private theorem rect_off {k : Fin 3} {xs : List (Fin (d 0))} {ys : List (Fin (d 1))}
-    (hk : k = 0 ∨ k = 1) (t : Fin (d k)) :
-    (⟨k,t⟩ : TupleCoord d) ∈ rectangle xs ys ↔
-      (∃ h : k = 0, (h ▸ t) ∈ xs) ∨ ∃ h : k = 1, (h ▸ t) ∈ ys := by
-  rcases hk with rfl | rfl <;> simp [rectangle,Sigma.ext_iff]
-
 private theorem allowed_drop {D D' : Set (TupleCoord d)} {u : Fin n → TupleCoord d} {w : TupleCoord d → ℤ}
     (hu : Function.Injective u) (h : WeightAllowed D' u w)
     (he : ∀ s ∈ D', s ∉ D → 0 < w s) : WeightAllowed D u w := by
@@ -7041,9 +6164,9 @@ private theorem allowed_drop {D D' : Set (TupleCoord d)} {u : Fin n → TupleCoo
 
 /-- If the only inverted coordinate in a block is its positive pivot, the
 total block weight strictly exceeds the number of free differential slots. -/
-private theorem singleton_weight (P : Index d) (v : Fin n → ChartCoord 2 P) (k : Fin 3) (hk : k ≠ 2)
+private theorem singleton_weight (P : Index d) (v : Fin n → ChartCoord 2 P) (k : Fin 3)
     {D : Set (TupleCoord d)} {w : TupleCoord d → ℤ} (h : WeightAllowed D (fun j => (v j).1) w)
-    (hD : ∀ t : Fin (d k), (⟨k,t⟩ : TupleCoord d) ∈ D → t = P k) (hp : 0 < w ⟨k,P k⟩) :
+    (hD : ∀ t : Fin (d k), (⟨k,t⟩ : TupleCoord d) ∈ D → t = P k) (hp : 0 < w ⟨k,P k⟩) (hk : k ≠ 2 := by decide) :
     (countBlock (fun j => (v j).1) k : ℤ) < blockDegree k w := by
   rw [countBlock_sum]
   apply Finset.sum_lt_sum
@@ -7119,7 +6242,7 @@ private theorem singleton_left_zero (z : Fin (d 2)) {r : ℕ} {w : TupleCoord d 
     obtain ⟨hc,hx,hy⟩ := free_counts P v _ (fun _ => rfl)
     have h₀ := (hW.2.1 0).trans hx
     have h₁ := (hW.2.1 1).trans hy
-    have hb := singleton_weight P v 0 (by decide) hW (fun t ht => by change t = a; simpa using (rect_left _ _ t).mp ht) ha
+    have hb := singleton_weight P v 0 hW (fun t ht => by change t = a; simpa using (rect_left _ _ t).mp ht) ha
     omega
 
 private theorem singleton_right_zero (z : Fin (d 2)) {r : ℕ} {w : TupleCoord d → ℤ}
@@ -7135,7 +6258,7 @@ private theorem singleton_right_zero (z : Fin (d 2)) {r : ℕ} {w : TupleCoord d
     obtain ⟨hc,hx,hy⟩ := free_counts P v _ (fun _ => rfl)
     have h₀ := (hW.2.1 0).trans hx
     have h₁ := (hW.2.1 1).trans hy
-    have hbound := singleton_weight P v 1 (by decide) hW (fun t ht => by change t = b; simpa using (rect_right _ _ t).mp ht) hb
+    have hbound := singleton_weight P v 1 hW (fun t ht => by change t = b; simpa using (rect_right _ _ t).mp ht) hb
     omega
 
 private theorem inactive_zero (z : Fin (d 2)) {r : ℕ} {w : TupleCoord d → ℤ}

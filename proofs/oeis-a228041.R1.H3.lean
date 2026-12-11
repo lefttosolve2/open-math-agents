@@ -2,13 +2,11 @@ import OMAReductions.R_oeis_a228041_R1
 import Mathlib.Data.Nat.Fib.Basic
 import Mathlib.NumberTheory.Real.Irrational
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a228041.lean (author @deetilya)
 -- The declarations below are copied verbatim from that merged proof (all of it except its final OMA.solution; its own header below credits the proof's origin), followed by this step's proof.
 
 /-
 SPDX-License-Identifier: Apache-2.0
 Formal statement by max-otc (upstream commit 46acef05d6304481cdc04726f61f60687d4cbc6d).
-Proof from @zachmilam (PR #160386, commit 0b33a89346332a2cf76e6531851e4f2bc3b1b18c).
 Source: https://github.com/lefttosolve2/open-math-agents/blob/0b33a89346332a2cf76e6531851e4f2bc3b1b18c/proofs/oeis-a228041.lean
 Changes: added source attribution and removed unused hypotheses, tactics, and a binder name.
 -/
@@ -47,9 +45,7 @@ section
 Wythoff campaign / F1 / OMAW/Basic.lean : generic seeds W a b (no dependence on the statement module).
 -/
 
-
 namespace OMA.P_oeis_a228040
-
 
 /-! ### Generic seeds (Morrison reframing): `W a b` with `W 0 = a`, `W 1 = b` -/
 
@@ -70,17 +66,6 @@ theorem W_succ_eq (a b k : ℕ) : W a b (k + 1) = a * Nat.fib k + b * Nat.fib (k
       rw [W, ih k (by omega), ih (k + 1) (by omega)]
       simp only [Nat.fib_add_two]
       ring
-
-/-- Shift: the tail of a Fibonacci-type sequence is Fibonacci-type with the next seeds. -/
-theorem W_shift (a b k j : ℕ) : W a b (k + j) = W (W a b k) (W a b (k + 1)) j := by
-  induction j using Nat.strong_induction_on with
-  | _ j ih =>
-    match j, ih with
-    | 0, _ => rfl
-    | 1, _ => rfl
-    | j + 2, ih =>
-      rw [show k + (j + 2) = (k + j) + 2 by ring, W, W, ih j (by omega), ← ih (j + 1) (by omega)]
-      rfl
 
 theorem W_ge_fib {a b : ℕ} (hb : 1 ≤ b) (k : ℕ) : Nat.fib (k + 1) ≤ W a b (k + 1) := by
   rw [W_succ_eq]; nlinarith [Nat.zero_le (a * Nat.fib k)]
@@ -247,7 +232,6 @@ Hypotheses: q ≠ 0, x ≠ 0, q^j ≠ 1 for j ≠ 0, x q^l ≠ 1 for all l.
 -/
 
 open Finset Polynomial
-
 
 namespace OMA.P_oeis_a228040.Pade
 
@@ -533,7 +517,6 @@ Also Cor 3.3 (generic): `p_m = R(m) - ∑_{m < i ≤ n} b_i / lam_{m-i}`.
 
 open Finset
 
-
 namespace OMA.P_oeis_a228040.Pade
 
 section Generic
@@ -542,13 +525,6 @@ variable {K : Type*} [Field K] (x q : K)
 
 /-- `p_m = ∑_{i ≤ m} b_i / lam_{m-i}`. -/
 def pw (n m : ℕ) : K := ∑ i ∈ range (m + 1), bw x q n i / lam x q ((m : ℤ) - i)
-
-/-- **Corollary 3.3**: for `m ≤ n`, `p_m = R(m) - ∑_{m < i ≤ n} b_i / lam_{m-i}`. -/
-theorem pw_eq (n m : ℕ) (hm : m ≤ n) :
-    pw x q n m = Rf x q n m - ∑ i ∈ Ico (m + 1) (n + 1), bw x q n i / lam x q ((m : ℤ) - i) := by
-  unfold pw Rf
-  rw [eq_sub_iff_add_eq, Finset.range_eq_Ico, Finset.range_eq_Ico,
-    Finset.sum_Ico_consecutive _ (Nat.zero_le _) (by omega)]
 
 end Generic
 
@@ -685,7 +661,6 @@ Main result `linear_form`: for seeds a ≥ 1 and |ρ_n| < 1,
 open Finset Real
 open scoped goldenRatio
 
-
 namespace OMA.P_oeis_a228040
 
 open Pade
@@ -732,35 +707,6 @@ lemma tt_mul_pp_zpow_ne_one (l : ℤ) : tt * pp ^ l ≠ 1 := by
   rw [h, abs_one] at h1
   exact goldenRatio_zpow_ne_one (by omega : -(2 * l + 1) ≠ 0) h1.symm
 
-/-- Conjugate parameters: `σ t = -φ`, `σ p = φ/ψ`. -/
-noncomputable def ttc : ℝ := -φ
-noncomputable def ppc : ℝ := φ / ψ
-
-lemma ppc_ne_zero : ppc ≠ 0 := div_ne_zero goldenRatio_ne_zero goldenConj_ne_zero
-
-lemma abs_ppc_zpow (j : ℤ) : |ppc ^ j| = φ ^ (2 * j) := by
-  unfold ppc
-  rw [abs_zpow, abs_div, abs_of_pos goldenRatio_pos, abs_of_neg goldenConj_neg]
-  have : -ψ = φ⁻¹ := inv_goldenRatio.symm
-  rw [this, div_inv_eq_mul, ← sq, ← zpow_natCast, ← zpow_mul]
-  norm_num
-
-lemma ppc_zpow_ne_one {j : ℤ} (hj : j ≠ 0) : ppc ^ j ≠ 1 := by
-  intro h
-  have := abs_ppc_zpow j
-  rw [h, abs_one] at this
-  exact goldenRatio_zpow_ne_one (by omega : 2 * j ≠ 0) this.symm
-
-lemma ttc_mul_ppc_zpow_ne_one (l : ℤ) : ttc * ppc ^ l ≠ 1 := by
-  intro h
-  have h1 : |ttc * ppc ^ l| = φ ^ (2 * l + 1) := by
-    rw [abs_mul, abs_ppc_zpow, ttc, abs_neg, abs_of_pos goldenRatio_pos]
-    rw [zpow_add₀ goldenRatio_ne_zero, zpow_one, mul_comm]
-  rw [h, abs_one] at h1
-  exact goldenRatio_zpow_ne_one (by omega : 2 * l + 1 ≠ 0) h1.symm
-
-lemma ttc_ne_zero : ttc ≠ 0 := neg_ne_zero.mpr goldenRatio_ne_zero
-
 /-! ### The linear form -/
 
 lemma abs_tt_lt_one : |tt| < 1 := by rw [abs_tt]; exact inv_lt_one_of_one_lt₀ one_lt_goldenRatio
@@ -785,15 +731,6 @@ theorem linear_form (a b : ℕ) (ha : 1 ≤ a) (n : ℕ) (hρ : |rho a b n| < 1)
     tt_mul_pp_zpow_ne_one n hρ
 
 /-! ### The integer-form shape `Λ = a S - b` (ym1 §5) -/
-
-/-- `a_n = Q(ρ) A_n`. -/
-noncomputable def aCoef (a b n : ℕ) : ℝ := Qp tt pp n (rho a b n) * (Acoef a b * φ ^ n)
-
-/-- `H_n = ∑_{k<n} 1/W_k`. -/
-noncomputable def Hsum (a b n : ℕ) : ℝ := ∑ k ∈ range n, (1 : ℝ) / (W a b k : ℝ)
-
-/-- `b_n = a_n H_n + P(ρ)`. -/
-noncomputable def bCoef (a b n : ℕ) : ℝ := aCoef a b n * Hsum a b n + Pp tt pp n (rho a b n)
 
 /-- Summability of `1/W` (positive Fibonacci-type sequence; geometric comparison through the dual series is not
 needed: `W_k ≥ F_k`-type growth via the Binet form). -/
@@ -833,19 +770,6 @@ lemma summable_inv_W (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
     have hb' := (hfib k).trans (hW k)
     rw [inv_pow, ← div_eq_mul_inv, div_le_div_iff₀ hw (pow_pos goldenRatio_pos k)]
     linarith
-
-/-- **`Λ_n = a_n S - b_n = ∑_{m ≥ 2n+1} R(m) ρ^m`** for `S = ∑_k 1/W_k`. -/
-theorem aS_sub_b (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) (n : ℕ) (hρ : |rho a b n| < 1) :
-    HasSum (fun m : ℕ => Rf tt pp n ((2 * n + 1 + m : ℕ) : ℤ) * (rho a b n) ^ (2 * n + 1 + m))
-      (aCoef a b n * (∑' k : ℕ, (1 : ℝ) / (W a b k : ℝ)) - bCoef a b n) := by
-  have hsplit := ((summable_inv_W a b ha hb).sum_add_tsum_nat_add n).symm
-  have h := linear_form a b ha n hρ
-  convert h using 1
-  unfold bCoef aCoef Hsum
-  rw [hsplit]
-  have : ∀ m : ℕ, W a b (m + n) = W a b (n + m) := fun m => by rw [add_comm]
-  simp_rw [this]
-  ring
 
 end OMA.P_oeis_a228040
 
@@ -903,7 +827,7 @@ lemma abs_psi : |ψ| = φ⁻¹ := by
 lemma one_sub_phi_inv : 1 - φ⁻¹ = φ⁻¹ ^ 2 := by
   rw [phi_inv_eq]; nlinarith [phi_sq]
 
-lemma phi_inv_pow_le {k : ℕ} (hk : 1 ≤ k) : φ⁻¹ ^ k ≤ φ⁻¹ := by
+lemma phi_inv_pow_le {k : ℕ} (hk : 1 ≤ k := by omega) : φ⁻¹ ^ k ≤ φ⁻¹ := by
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   rw [pow_succ]
   have : φ⁻¹ ^ m ≤ 1 := pow_le_one₀ phi_inv_pos.le phi_inv_le_one
@@ -996,65 +920,13 @@ lemma prod_pow_odd (c : ℝ) (a n : ℕ) :
 
 /-! ### The four Pochhammer-type products, real side -/
 
-/-- `(t p^a; p)_n`, real side: `φ^{-2n} ≤ |·| ≤ 2^n`. -/
-lemma tpoch_bounds (a n : ℕ) :
-    φ⁻¹ ^ (2 * n) ≤ |∏ j ∈ range n, (1 - φ⁻¹ * (ψ / φ) ^ (a + j))| ∧
-      |∏ j ∈ range n, (1 - φ⁻¹ * (ψ / φ) ^ (a + j))| ≤ 2 ^ n := by
-  constructor
-  · have := le_abs_prod n (fun j => 1 - φ⁻¹ * (ψ / φ) ^ (a + j)) (fun _ => φ⁻¹ ^ 2)
-      (fun _ _ => by positivity) (fun j _ => le_abs_one_sub_small (by
-        rw [abs_tt_pp_pow]
-        exact phi_inv_pow_le (by omega)))
-    simpa [prod_const, card_range, ← pow_mul] using this
-  · have := abs_prod_le n (fun j => 1 - φ⁻¹ * (ψ / φ) ^ (a + j)) (fun _ => 2)
-      (fun j _ => abs_one_sub_le_two (by
-        rw [abs_tt_pp_pow]; exact pow_le_one₀ phi_inv_pos.le phi_inv_le_one))
-    simpa [prod_const, card_range] using this
-
-/-- `(p^{a+1}; p)_n`, real side: `φ^{-2n} ≤ |·| ≤ 2^n`. -/
-lemma ppoch_bounds (a n : ℕ) :
-    φ⁻¹ ^ (2 * n) ≤ |∏ j ∈ range n, (1 - (ψ / φ) ^ (a + j + 1))| ∧
-      |∏ j ∈ range n, (1 - (ψ / φ) ^ (a + j + 1))| ≤ 2 ^ n := by
-  constructor
-  · have := le_abs_prod n (fun j => 1 - (ψ / φ) ^ (a + j + 1)) (fun _ => φ⁻¹ ^ 2)
-      (fun _ _ => by positivity) (fun j _ => le_abs_one_sub_small (by
-        rw [abs_pp_pow]
-        exact phi_inv_pow_le (by omega)))
-    simpa [prod_const, card_range, ← pow_mul] using this
-  · have := abs_prod_le n (fun j => 1 - (ψ / φ) ^ (a + j + 1)) (fun _ => 2)
-      (fun j _ => abs_one_sub_le_two (by
-        rw [abs_pp_pow]; exact pow_le_one₀ phi_inv_pos.le phi_inv_le_one))
-    simpa [prod_const, card_range] using this
-
 /-! ### Conjugate side -/
 
 lemma one_le_phi_pow (k : ℕ) : 1 ≤ φ ^ k := one_le_pow₀ one_lt_phi.le
 
-lemma phi_le_phi_pow {k : ℕ} (hk : 1 ≤ k) : φ ≤ φ ^ k := by
+lemma phi_le_phi_pow {k : ℕ} (hk : 1 ≤ k := by omega) : φ ≤ φ ^ k := by
   calc φ = φ ^ 1 := (pow_one φ).symm
     _ ≤ φ ^ k := pow_le_pow_right₀ one_lt_phi.le hk
-
-/-- `(σt (σp)^a; σp)_n`: `φ^{-2n} φ^{n(2a+n)} ≤ |·| ≤ 2^n φ^{n(2a+n)}`. -/
-lemma sigma_tpoch_bounds (a n : ℕ) :
-    φ⁻¹ ^ (2 * n) * φ ^ (n * (2 * a + n)) ≤ |∏ j ∈ range n, (1 - (-φ) * (φ / ψ) ^ (a + j))| ∧
-      |∏ j ∈ range n, (1 - (-φ) * (φ / ψ) ^ (a + j))| ≤ 2 ^ n * φ ^ (n * (2 * a + n)) := by
-  constructor
-  · have := le_abs_prod n (fun j => 1 - (-φ) * (φ / ψ) ^ (a + j))
-      (fun j => φ⁻¹ ^ 2 * φ ^ (2 * (a + j) + 1)) (fun _ _ => by positivity)
-      (fun j _ => by
-        have h := le_abs_one_sub_large (y := (-φ) * (φ / ψ) ^ (a + j)) (by
-          rw [abs_sigma_tt_pp_pow]; exact phi_le_phi_pow (by omega))
-        rwa [abs_sigma_tt_pp_pow] at h)
-    rw [prod_mul_distrib, prod_const, card_range, ← pow_mul, prod_pow_odd] at this
-    exact this
-  · have := abs_prod_le n (fun j => 1 - (-φ) * (φ / ψ) ^ (a + j))
-      (fun j => 2 * φ ^ (2 * (a + j) + 1))
-      (fun j _ => by
-        have h := abs_one_sub_le_two_mul (y := (-φ) * (φ / ψ) ^ (a + j)) (by
-          rw [abs_sigma_tt_pp_pow]; exact one_le_phi_pow _)
-        rwa [abs_sigma_tt_pp_pow] at h)
-    rw [prod_mul_distrib, prod_const, card_range, prod_pow_odd] at this
-    exact this
 
 /-- `((σp)^{a+1}; σp)_n`: `φ^{-2n} φ^{n(2a+n+1)} ≤ |·| ≤ 2^n φ^{n(2a+n+1)}`. -/
 lemma sigma_ppoch_bounds (a n : ℕ) :
@@ -1070,7 +942,7 @@ lemma sigma_ppoch_bounds (a n : ℕ) :
       (fun j => φ⁻¹ ^ 2 * φ ^ (2 * (a + j + 1))) (fun _ _ => by positivity)
       (fun j _ => by
         have h := le_abs_one_sub_large (y := (φ / ψ) ^ (a + j + 1)) (by
-          rw [abs_sigma_pp_pow]; exact phi_le_phi_pow (by omega))
+          rw [abs_sigma_pp_pow]; exact phi_le_phi_pow)
         rwa [abs_sigma_pp_pow] at h)
     rw [prod_mul_distrib, prod_const, card_range, ← pow_mul, hexp] at this
     exact this
@@ -1168,8 +1040,6 @@ theorem pade_hyps_conj :
 
 /-! ## Real side: the remainder coefficients `R(m)`, `m ≥ 2n+1` -/
 
-lemma qr_lt_zero : ψ / φ < 0 := div_neg_of_neg_of_pos (by rw [psi_eq]; exact neg_lt_zero.mpr phi_inv_pos) phi_pos
-
 lemma abs_qr_pow_le_one (k : ℕ) : |(ψ / φ) ^ k| ≤ 1 := by
   rw [abs_pp_pow]; exact pow_le_one₀ phi_inv_pos.le phi_inv_le_one
 
@@ -1187,11 +1057,7 @@ lemma lam_real_pos (k : ℕ) : 0 < lam φ⁻¹ (ψ / φ) (k : ℤ) := by
   have := (abs_lt.mp this).2; linarith
 
 lemma lam_real_ge (k : ℕ) : φ⁻¹ ^ 2 ≤ |lam φ⁻¹ (ψ / φ) (k : ℤ)| := by
-  rw [lam_real_nat]; apply le_abs_one_sub_small; rw [abs_tt_pp_pow]; exact phi_inv_pow_le (by omega)
-
-lemma lam_real_le (k : ℕ) : |lam φ⁻¹ (ψ / φ) (k : ℤ)| ≤ 2 := by
-  rw [lam_real_nat]; apply abs_one_sub_le_two; rw [abs_tt_pp_pow]
-  exact pow_le_one₀ phi_inv_pos.le phi_inv_le_one
+  rw [lam_real_nat]; apply le_abs_one_sub_small; rw [abs_tt_pp_pow]; exact phi_inv_pow_le
 
 lemma qpoch_real_le (n : ℕ) : |qpoch (ψ / φ) n| ≤ 2 ^ n := by
   unfold qpoch
@@ -1296,7 +1162,7 @@ lemma window_factor_pos (a M : ℕ) (h : a < M) :
   exact mul_pos (pow_pos hr0 _) (by linarith)
 
 /-- **(S)** constant sign of `R(m)`, `m ≥ 2n+1`. -/
-theorem real_R_sign (n M : ℕ) (hM : 2 * n + 1 ≤ M) :
+theorem real_R_sign (n M : ℕ) (hM : 2 * n + 1 ≤ M := by omega) :
     0 < (-1) ^ sgnR n * Rf φ⁻¹ (ψ / φ) n (M : ℤ) := by
   rw [Rf_real_eq, mul_div_assoc', sgnR, ← prod_pow_eq_pow_sum]
   apply div_pos
@@ -1348,9 +1214,9 @@ theorem real_tail_ne_zero (n : ℕ) (z : ℝ) (hz0 : 0 < z) (hz1 : z ≤ 1 / 2) 
   have hpos : 0 < ∑' j, (-1) ^ sgnR n * realTerm n z j := by
     refine (hs.mul_left ((-1) ^ sgnR n)).tsum_pos (fun j => ?_) 0 ?_
     · unfold realTerm; rw [← mul_assoc]
-      exact mul_nonneg (real_R_sign n _ (by omega)).le (pow_nonneg hz0.le _)
+      exact mul_nonneg (real_R_sign n _).le (pow_nonneg hz0.le _)
     · unfold realTerm; rw [← mul_assoc]
-      exact mul_pos (real_R_sign n _ (by omega)) (pow_pos hz0 _)
+      exact mul_pos (real_R_sign n _) (pow_pos hz0 _)
   rw [tsum_mul_left] at hpos
   intro h; rw [h, mul_zero] at hpos; exact lt_irrefl _ hpos
 
@@ -1408,18 +1274,18 @@ lemma lam_conj_le (k : ℕ) : |lam (-φ) (φ / ψ) (k : ℤ)| ≤ 2 * φ ^ (2 * 
 
 lemma lam_conj_ge (k : ℕ) : φ⁻¹ ^ 2 * φ ^ (2 * k + 1) ≤ |lam (-φ) (φ / ψ) (k : ℤ)| := by
   rw [lam_conj_nat]
-  have h := le_abs_one_sub_large (y := (-φ) * (φ / ψ) ^ k) (by rw [abs_sigma_tt_pp_pow]; exact phi_le_phi_pow (by omega))
+  have h := le_abs_one_sub_large (y := (-φ) * (φ / ψ) ^ k) (by rw [abs_sigma_tt_pp_pow]; exact phi_le_phi_pow)
   rwa [abs_sigma_tt_pp_pow] at h
 
 /-- For negative arguments `-j`, `j ≥ 1`: `|lam| ≥ φ⁻¹²`. -/
-lemma lam_conj_neg_ge (j : ℕ) (hj : 1 ≤ j) : φ⁻¹ ^ 2 ≤ |lam (-φ) (φ / ψ) (-(j : ℤ))| := by
+lemma lam_conj_neg_ge (j : ℕ) (hj : 1 ≤ j := by omega) : φ⁻¹ ^ 2 ≤ |lam (-φ) (φ / ψ) (-(j : ℤ))| := by
   unfold lam
   apply le_abs_one_sub_small
   rw [abs_xc_qc_zpow]
   obtain ⟨t, rfl⟩ : ∃ t, j = t + 1 := ⟨j - 1, by omega⟩
   have e : (2 * (-((t + 1 : ℕ) : ℤ)) + 1) = -((2 * t + 1 : ℕ) : ℤ) := by push_cast; ring
   rw [e, zpow_neg, zpow_natCast, ← inv_pow]
-  exact phi_inv_pow_le (by omega)
+  exact phi_inv_pow_le
 
 /-- **(C1)** `|b_i^σ| φ^(i²+i) ≤ 4^n φ^(4n²+5n)` (here `n = i + k`). -/
 theorem conj_bw_bound (i k : ℕ) :
@@ -1496,7 +1362,7 @@ lemma conj_den_ge (n M : ℕ) (hM : M ≤ n) :
         rw [mem_Ico] at hi
         have e : (M : ℤ) - i = -((i - M : ℕ) : ℤ) := by omega
         show φ⁻¹ ^ 2 ≤ |lam (-φ) (φ / ψ) ((M : ℤ) - i)|
-        rw [e]; exact lam_conj_neg_ge _ (by omega))
+        rw [e]; exact lam_conj_neg_ge _)
     rwa [prod_const, Nat.card_Ico, show n + 1 - (M + 1) = n - M by omega] at this
   calc φ⁻¹ ^ (2 * (n + 1)) * φ ^ ((M + 1) ^ 2)
       = ((φ⁻¹ ^ 2) ^ (M + 1) * φ ^ ((M + 1) ^ 2)) * (φ⁻¹ ^ 2) ^ (n - M) := by
@@ -1583,7 +1449,7 @@ lemma expo_le2 (n s m : ℕ) (hm : m ≤ n) (hs : n ≤ s) :
   obtain ⟨t, rfl⟩ : ∃ t, s = m + k + t := ⟨s - (m + k), by omega⟩
   exact Nat.le.intro (k := k ^ 2 + 2 * t * k + 2 * m + 1) (by ring)
 
-lemma phi_pow_mono {a b : ℕ} (h : a ≤ b) : φ ^ a ≤ φ ^ b := pow_le_pow_right₀ one_lt_phi.le h
+lemma phi_pow_mono {a b : ℕ} (h : a ≤ b := by omega) : φ ^ a ≤ φ ^ b := pow_le_pow_right₀ one_lt_phi.le h
 
 /-- Each weight term: `|b_i| W^i φ^(n²+n) ≤ 4^n φ^(4n²+5n) φ^(2sn) Cc^n`. -/
 lemma bw_term_bound (n s i : ℕ) (hi : i ≤ n) (hs : n ≤ s) (Cc : ℝ) (hCc : 1 ≤ Cc) :
@@ -1668,7 +1534,7 @@ theorem conj_form_bound (n s : ℕ) (hs : n ≤ s) (w Cc Bs Ss : ℝ) (hCc : 1 �
           have hi' : i ≤ n := by omega
           have hlam : φ⁻¹ ^ 2 ≤ |lam (-φ) (φ / ψ) ((m : ℤ) - i)| := by
             have e : (m : ℤ) - i = -((i - m : ℕ) : ℤ) := by omega
-            rw [e]; exact lam_conj_neg_ge _ (by omega)
+            rw [e]; exact lam_conj_neg_ge _
           have hlpos : 0 < |lam (-φ) (φ / ψ) ((m : ℤ) - i)| := lt_of_lt_of_le (by positivity) hlam
           have hdiv : |bw (-φ) (φ / ψ) n i / lam (-φ) (φ / ψ) ((m : ℤ) - i)| ≤ φ ^ 2 * |bw (-φ) (φ / ψ) n i| := by
             rw [abs_div, div_le_iff₀ hlpos]
@@ -1710,12 +1576,12 @@ theorem conj_form_bound (n s : ℕ) (hs : n ≤ s) (w Cc Bs Ss : ℝ) (hCc : 1 �
       _ = _ := by simp only [sum_const, card_range, nsmul_eq_mul]; push_cast; ring
   set T := (4 : ℝ) ^ n * φ ^ (4 * n ^ 2 + 6 * n + 4) with hT
   have hAle : A ≤ T := by
-    rw [hA, hT]; exact mul_le_mul_of_nonneg_left (phi_pow_mono (by omega)) (by positivity)
+    rw [hA, hT]; exact mul_le_mul_of_nonneg_left (phi_pow_mono) (by positivity)
   have hA2 : φ ^ 2 * A ≤ T := by
     rw [hA, hT, mul_left_comm, ← pow_add]
-    exact mul_le_mul_of_nonneg_left (phi_pow_mono (by omega)) (by positivity)
+    exact mul_le_mul_of_nonneg_left (phi_pow_mono) (by positivity)
   have hR2 : (4 : ℝ) ^ n * φ ^ (4 * n ^ 2 + 6 * n + 2) ≤ T := by
-    rw [hT]; exact mul_le_mul_of_nonneg_left (phi_pow_mono (by omega)) (by positivity)
+    rw [hT]; exact mul_le_mul_of_nonneg_left (phi_pow_mono) (by positivity)
   have hn1 : (1 : ℝ) ≤ (n : ℝ) + 1 := by have := Nat.cast_nonneg (α := ℝ) n; linarith
   have hB0 : 0 ≤ |Bs| * |Ss| := by positivity
   have hT0 : 0 ≤ T * Φ := mul_nonneg (by rw [hT]; positivity) hΦ0
@@ -1982,13 +1848,6 @@ lemma toReal_sum {ι : Type*} (s : Finset ι) (f : ι → ZPhi) :
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, toReal_add, ih]
-lemma conjReal_sum {ι : Type*} (s : Finset ι) (f : ι → ZPhi) :
-    conjReal (∑ i ∈ s, f i) = ∑ i ∈ s, conjReal (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, conjReal_add, ih]
-
 /-- `toReal` bundled as a ring hom. -/
 noncomputable def toRealHom : ZPhi →+* ℝ where
   toFun := toReal
@@ -2035,9 +1894,6 @@ def normHom : ZPhi →* ℤ where
   map_one' := norm_one
   map_mul' := norm_mul
 
-lemma norm_prod {ι : Type*} (s : Finset ι) (f : ι → ZPhi) :
-    norm (∏ i ∈ s, f i) = ∏ i ∈ s, norm (f i) := map_prod normHom f s
-
 lemma norm_real (x : ZPhi) : (norm x : ℝ) = toReal x * conjReal x := (toReal_mul_conjReal x).symm
 
 lemma abs_norm_real (x : ZPhi) : |(norm x : ℝ)| = |toReal x| * |conjReal x| := by
@@ -2069,32 +1925,9 @@ theorem one_le_abs_mul_abs_conj {x : ZPhi} (hx : toReal x ≠ 0) :
   have h' : ((1 : ℤ) : ℝ) ≤ ((|norm x| : ℤ) : ℝ) := by exact_mod_cast h
   simpa using h'
 
-/-- Usable form: a nonzero element with `|x'| ≤ C` has `|x| ≥ 1 / C`. -/
-theorem abs_ge_of_conj_le {x : ZPhi} (hx : toReal x ≠ 0) {C : ℝ} (hC : |conjReal x| ≤ C) :
-    1 / C ≤ |toReal x| := by
-  have h1 := one_le_abs_mul_abs_conj hx
-  have hpos : 0 < |toReal x| := abs_pos.mpr hx
-  have hCpos : 0 < C := by
-    by_contra hC0
-    have : |conjReal x| ≤ 0 := hC.trans (not_lt.mp hC0)
-    nlinarith [abs_nonneg (conjReal x)]
-  rw [div_le_iff₀ hCpos]
-  nlinarith [abs_nonneg (conjReal x)]
-
-/-- Contradiction form: `0 < |x| * C < 1` with `|x'| ≤ C` is impossible. -/
-theorem eq_zero_of_abs_mul_lt_one {x : ZPhi} {C : ℝ} (hC : |conjReal x| ≤ C)
-    (hlt : |toReal x| * C < 1) : toReal x = 0 := by
-  by_contra hx
-  have h1 := one_le_abs_mul_abs_conj hx
-  have := mul_le_mul_of_nonneg_left hC (abs_nonneg (toReal x))
-  linarith
-
 end Norm
 
 section Powers
-
-/-- `φ^n` as an element of `ℤ[φ]`. -/
-def phiPow (n : ℕ) : ZPhi := ⟨(Nat.fib (n + 1) : ℤ) - Nat.fib n, Nat.fib n⟩
 
 /-- Any real root of `x² = x + 1` has `x^n = (F(n+1) - F n) + F n x`. -/
 lemma pow_eq_fib {x : ℝ} (hx : x ^ 2 = x + 1) (n : ℕ) :
@@ -2105,12 +1938,6 @@ lemma pow_eq_fib {x : ℝ} (hx : x ^ 2 = x + 1) (n : ℕ) :
     rw [pow_succ, ih, Nat.fib_add_two]
     push_cast
     linear_combination (Nat.fib n : ℝ) * hx
-
-lemma toReal_phiPow (n : ℕ) : toReal (phiPow n) = φ ^ n := by
-  rw [pow_eq_fib goldenRatio_sq n]; simp [toReal, phiPow]
-
-lemma conjReal_phiPow (n : ℕ) : conjReal (phiPow n) = ψ ^ n := by
-  rw [pow_eq_fib goldenConj_sq n]; simp [conjReal, phiPow]
 
 lemma abs_goldenConj_lt_one : |ψ| < 1 := by
   rw [abs_of_neg goldenConj_neg]; linarith [neg_one_lt_goldenConj]
@@ -2258,42 +2085,6 @@ lemma V_toReal_ne_zero {k : ℕ} (hk : Odd k) : toReal (V k) ≠ 0 := by
 
 /-! ### The window content `G` -/
 
-/-- `G_L = ∏_{l<L} V_(2l+1)`. -/
-def G (L : ℕ) : ZPhi := ∏ l ∈ range L, V (2 * l + 1)
-
-theorem abs_norm_G (L : ℕ) : |norm (G L)| = ∏ l ∈ range L, lucas (2 * l + 1) := by
-  have hn : norm (G L) = ∏ l ∈ range L, norm (V (2 * l + 1)) := map_prod normHom _ _
-  rw [hn, abs_prod]
-  exact prod_congr rfl (fun l _ => abs_norm_V ⟨l, rfl⟩)
-
-theorem abs_norm_G_ge (L : ℕ) : φ ^ (L * (L - 1)) ≤ ((|norm (G L)| : ℤ) : ℝ) := by
-  rw [abs_norm_G]
-  push_cast
-  have hsum : ∑ l ∈ range L, 2 * l = L * (L - 1) := by
-    rw [← mul_sum, mul_comm, sum_range_id_mul_two]
-  rw [← hsum, ← prod_pow_eq_pow_sum]
-  exact prod_le_prod_of_nonneg (fun l _ => (pow_pos goldenRatio_pos _).le)
-    (fun l _ => lucas_ge (2 * l))
-where
-  prod_le_prod_of_nonneg {s : Finset ℕ} {f g : ℕ → ℝ} (h0 : ∀ i ∈ s, 0 ≤ f i)
-      (h1 : ∀ i ∈ s, f i ≤ g i) : ∏ i ∈ s, f i ≤ ∏ i ∈ s, g i := by
-    classical
-    induction s using Finset.induction_on with
-    | empty => simp
-    | insert a s ha ih =>
-      rw [prod_insert ha, prod_insert ha]
-      have hfa := h0 a (mem_insert_self a s)
-      have hga := h1 a (mem_insert_self a s)
-      have hrest := ih (fun i hi => h0 i (mem_insert_of_mem hi))
-        (fun i hi => h1 i (mem_insert_of_mem hi))
-      have hp : 0 ≤ ∏ i ∈ s, f i := prod_nonneg (fun i hi => h0 i (mem_insert_of_mem hi))
-      exact mul_le_mul hga hrest hp (hfa.trans hga)
-
-lemma G_toReal_ne_zero (L : ℕ) : toReal (G L) ≠ 0 := by
-  rw [G, show toReal (∏ l ∈ range L, V (2 * l + 1)) = ∏ l ∈ range L, toReal (V (2 * l + 1)) from
-    map_prod toRealHom _ _]
-  exact prod_ne_zero_iff.mpr (fun l _ => V_toReal_ne_zero ⟨l, rfl⟩)
-
 /-! ### `λ_l = 1 - x q^l` -/
 
 /-- `x = 1/φ = φ - 1`. -/
@@ -2324,9 +2115,6 @@ lemma conjReal_xZ : conjReal xZ = -φ := by
 lemma conjReal_qZ : conjReal qZ = -φ ^ 2 := by
   rw [qZ, conjReal_neg, conjReal_pow, conjReal_psiZ]
 
-lemma toReal_lam (l : ℕ) : toReal (lam l) = 1 - φ⁻¹ * (ψ / φ) ^ l := by
-  rw [lam, toReal_sub, toReal_one, toReal_mul, toReal_pow, toReal_xZ, toReal_qZ]
-
 lemma conjReal_lam (l : ℕ) : conjReal (lam l) = 1 - (-φ) * (-φ ^ 2) ^ l := by
   rw [lam, conjReal_sub, conjReal_one, conjReal_mul, conjReal_pow, conjReal_xZ, conjReal_qZ]
 
@@ -2348,12 +2136,6 @@ lemma lam_toReal_ne_zero (l : ℕ) : toReal (lam l) ≠ 0 := by
   exact V_toReal_ne_zero ⟨l, rfl⟩ h.symm
 
 /-! ### Closing step -/
-
-/-- A nonzero element of `ℤ[φ]` has `|N| ≥ 1`; equivalently `|N(x)| < 1` forces `x = 0`. -/
-theorem eq_zero_of_abs_norm_lt_one {x : ZPhi} (h : |toReal x| * |conjReal x| < 1) : toReal x = 0 := by
-  by_contra hx
-  have := one_le_abs_mul_abs_conj hx
-  linarith
 
 /-- Closing step (YM1 Lemma 5.2 + Section 7).  If for every `C > 0` there is `n` with
 `Λ_n := u_n S - v_n ≠ 0` (real embedding) and `C |Λ_n| |Λ'_n| < 1` (`Λ'_n := σ(u_n) S - σ(v_n)`), then `S` is irrational. -/
@@ -2426,10 +2208,6 @@ lemma gauss_eq_zero_of_lt : ∀ n k : ℕ, n < k → gauss n k = 0
       gauss_eq_zero_of_lt m (k + 1) (by omega)]
     ring
 
-lemma gauss_self : ∀ n : ℕ, gauss n n = 1
-  | 0 => rfl
-  | m + 1 => by rw [gauss_succ_succ, gauss_self m, gauss_eq_zero_of_lt m (m + 1) (by omega)]; ring
-
 lemma qfact_succ (j : ℕ) : qfact (j + 1) = qfact j * (1 - X ^ (j + 1)) := by
   unfold qfact; rw [prod_range_succ]
 
@@ -2460,15 +2238,6 @@ theorem gauss_mul_qfact : ∀ n k : ℕ, k ≤ n → gauss n k * qfact k * qfact
       rw [Nat.sub_self] at ih1
       linear_combination (1 - X ^ (k + 1)) * ih1
 
-/-- `[n, k]` at `X = 1` is the ordinary binomial coefficient. -/
-theorem gauss_eval_one : ∀ n k : ℕ, (gauss n k).eval 1 = (n.choose k : ℤ)
-  | n, 0 => by simp
-  | 0, k + 1 => by simp
-  | m + 1, k + 1 => by
-    rw [gauss_succ_succ, eval_add, eval_mul, eval_pow, eval_X, one_pow, one_mul,
-      gauss_eval_one m k, gauss_eval_one m (k + 1), Nat.choose_succ_succ]
-    push_cast; ring
-
 /-! ### Evaluation in an arbitrary commutative ring -/
 
 section Eval
@@ -2484,16 +2253,10 @@ def qPoch (q : R) (j : ℕ) : R := ∏ i ∈ range j, (1 - q ^ (i + 1))
 lemma aeval_qfact (q : R) (j : ℕ) : aeval q (qfact j) = qPoch q j := by
   simp [qfact, qPoch, map_prod]
 
-lemma qBinom_succ_succ (q : R) (m k : ℕ) :
-    qBinom q (m + 1) (k + 1) = qBinom q m k + q ^ (k + 1) * qBinom q m (k + 1) := by
-  simp [qBinom, gauss_succ_succ]
-
 @[simp] lemma qBinom_zero_right (q : R) (n : ℕ) : qBinom q n 0 = 1 := by simp [qBinom]
 
 lemma qBinom_eq_zero_of_lt (q : R) {n k : ℕ} (h : n < k) : qBinom q n k = 0 := by
   simp [qBinom, gauss_eq_zero_of_lt n k h]
-
-lemma qBinom_self (q : R) (n : ℕ) : qBinom q n n = 1 := by simp [qBinom, gauss_self]
 
 /-- Product formula in any commutative ring: `[n, k]_q (q;q)_k (q;q)_(n-k) = (q;q)_n`. -/
 theorem qBinom_mul_qPoch (q : R) {n k : ℕ} (h : k ≤ n) :
@@ -2501,46 +2264,9 @@ theorem qBinom_mul_qPoch (q : R) {n k : ℕ} (h : k ≤ n) :
   have := congrArg (aeval q) (gauss_mul_qfact n k h)
   simpa [map_mul, aeval_qfact, qBinom] using this
 
-/-- Divisibility form: `(q;q)_k (q;q)_(n-k) ∣ (q;q)_n` in `R`. -/
-theorem qPoch_mul_dvd (q : R) {n k : ℕ} (h : k ≤ n) : qPoch q k * qPoch q (n - k) ∣ qPoch q n :=
-  ⟨qBinom q n k, by rw [← qBinom_mul_qPoch q h]; ring⟩
-
 end Eval
 
 /-! ### Size bound for real arguments -/
-
-/-- `|[n, k]_q| ≤ C(n, k) · M^(k (n - k))` with `M = max 1 |q|`. -/
-theorem abs_qBinom_le (q : ℝ) :
-    ∀ n k : ℕ, |qBinom q n k| ≤ (n.choose k : ℝ) * (max 1 |q|) ^ (k * (n - k))
-  | n, 0 => by simp
-  | 0, k + 1 => by simp [qBinom_eq_zero_of_lt q (Nat.succ_pos k)]
-  | m + 1, k + 1 => by
-    set M := max 1 |q| with hM
-    have hM1 : 1 ≤ M := le_max_left _ _
-    have hqM : |q| ≤ M := le_max_right _ _
-    have h1 := abs_qBinom_le q m k
-    have h2 := abs_qBinom_le q m (k + 1)
-    rw [qBinom_succ_succ, Nat.choose_succ_succ, show m + 1 - (k + 1) = m - k by omega]
-    have hqpow : |q ^ (k + 1)| ≤ M ^ (k + 1) := by
-      rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) hqM _
-    have hA : (m.choose k : ℝ) * M ^ (k * (m - k)) ≤ (m.choose k : ℝ) * M ^ ((k + 1) * (m - k)) :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hM1 (Nat.mul_le_mul_right _ (by omega)))
-        (Nat.cast_nonneg _)
-    have hB : M ^ (k + 1) * ((m.choose (k + 1) : ℝ) * M ^ ((k + 1) * (m - (k + 1)))) ≤
-        (m.choose (k + 1) : ℝ) * M ^ ((k + 1) * (m - k)) := by
-      rcases Nat.lt_or_ge k m with hkm | hkm
-      · have he : k + 1 + (k + 1) * (m - (k + 1)) = (k + 1) * (m - k) := by
-          rw [show m - k = (m - (k + 1)) + 1 by omega]; ring
-        rw [← he, pow_add]; apply le_of_eq; ring
-      · rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
-    calc |qBinom q m k + q ^ (k + 1) * qBinom q m (k + 1)|
-        ≤ |qBinom q m k| + |q ^ (k + 1)| * |qBinom q m (k + 1)| := by
-          rw [← abs_mul]; exact abs_add_le _ _
-      _ ≤ (m.choose k : ℝ) * M ^ (k * (m - k)) +
-            M ^ (k + 1) * ((m.choose (k + 1) : ℝ) * M ^ ((k + 1) * (m - (k + 1)))) := by
-          gcongr
-      _ ≤ ((m.choose k + m.choose (k + 1) : ℕ) : ℝ) * M ^ ((k + 1) * (m - k)) := by
-          push_cast; linarith
 
 end OMA.YF2.Gauss
 
@@ -2593,20 +2319,6 @@ theorem final_limit_gen (K C : ℝ) (hC : 0 ≤ C) {f : ℕ → ℕ} (hf : Super
     _ = (2 * (C + 1)) ^ n := (mul_pow 2 (C + 1) n).symm
     _ ≤ φ ^ (f n) := hpow
 
-/-- YM1's window saving `L (L - 1)`, `L = ⌊(n+2)/4⌋`, is superlinear. -/
-theorem superlinear_window : Superlinear (fun n => ((n + 2) / 4) * ((n + 2) / 4 - 1)) := by
-  intro k
-  refine ⟨4 * (5 * k + 2), fun n hn => ?_⟩
-  simp only
-  set L := (n + 2) / 4 with hL
-  have hLn : n ≤ 4 * L + 1 := by omega
-  have hLk : 5 * k + 2 ≤ L := by omega
-  obtain ⟨j, hj⟩ : ∃ j, L = j + 1 := ⟨L - 1, by omega⟩
-  rw [hj] at hLn hLk ⊢
-  simp only [Nat.add_sub_cancel]
-  have hj' : 5 * k + 1 ≤ j := by omega
-  nlinarith
-
 /-- S1's saving `M²`, `M = ⌊(n-2)/5⌋ + 1`, is superlinear. -/
 theorem superlinear_S1 : Superlinear (fun n => ((n - 2) / 5 + 1) ^ 2) := by
   intro k
@@ -2616,12 +2328,6 @@ theorem superlinear_S1 : Superlinear (fun n => ((n - 2) / 5 + 1) ^ 2) := by
   have hMn : n ≤ 5 * M + 1 := by omega
   have hMk : 6 * k + 1 ≤ M := by omega
   nlinarith
-
-/-- Monotonicity: a pointwise larger exponent is superlinear too. -/
-theorem Superlinear.mono {f g : ℕ → ℕ} (hf : Superlinear f) (hfg : ∀ n, f n ≤ g n) :
-    Superlinear g := fun k => by
-  obtain ⟨N, hN⟩ := hf k
-  exact ⟨N, fun n hn => (hN n hn).trans (hfg n)⟩
 
 /-- Exponent bookkeeping: with `a ≤ 0`, `φ^(a n² + b n - f n) ≤ (φ^|b|)^n / φ^(f n)`. -/
 lemma zpow_ledger_le (a b : ℤ) (ha : a ≤ 0) (n f : ℕ) :
@@ -2730,9 +2436,6 @@ namespace OMA.YL.GDvd
 
 open OMA.YF2.Golden OMA.YF2.Gauss OMA.YL
 
-lemma xZ_pow_mul_phi_pow (k : ℕ) : xZ ^ k * phi ^ k = 1 := by
-  rw [← mul_pow, mul_comm, phi_mul_xZ, one_pow]
-
 /-- YM1's weight `b_i` in `ℤ[φ]`. -/
 noncomputable def bZ (n i : ℕ) : ZPhi :=
   (-1) ^ (n - i) * qZ ^ OMA.P_oeis_a228040.Pade.expo n i * qBinom qZ n i *
@@ -2772,35 +2475,6 @@ lemma qpoch_ne_zero_of_abs_ne_one {q : ℝ} (hq : |q| ≠ 1) (j : ℕ) : Pade.qp
   refine prod_ne_zero_iff.mpr fun k _ => sub_ne_zero.mpr fun h => ?_
   have h1 : |q| ^ (k + 1) = 1 := by rw [← abs_pow, ← h, abs_one]
   exact hq ((pow_eq_one_iff_of_nonneg (abs_nonneg q) (by omega)).mp h1)
-
-/-- F1's real side: `toReal (b_i) = bw φ⁻¹ (ψ/φ) n i`. -/
-theorem toReal_bZ (n i : ℕ) (hi : i ≤ n) :
-    toReal (bZ n i) = Pade.bw φ⁻¹ (ψ / φ) n i := by
-  have h := map_bZ toRealHom n i hi (fun j => by
-    change Pade.qpoch (toReal qZ) j ≠ 0
-    rw [toReal_qZ]
-    refine qpoch_ne_zero_of_abs_ne_one ?_ j
-    rw [abs_div, abs_of_pos goldenRatio_pos]
-    have h1 : |ψ| < 1 := abs_goldenConj_lt_one
-    have h2 : 1 < φ := one_lt_goldenRatio
-    intro h3
-    rw [div_eq_one_iff_eq goldenRatio_pos.ne'] at h3
-    linarith)
-  change toReal (bZ n i) = Pade.bw (toReal xZ) (toReal qZ) n i at h
-  rwa [toReal_xZ, toReal_qZ] at h
-
-/-- F1's conjugate side: `conjReal (b_i) = bw (-φ) (-φ^2) n i`. -/
-theorem conjReal_bZ (n i : ℕ) (hi : i ≤ n) :
-    conjReal (bZ n i) = Pade.bw (-φ) (-φ ^ 2) n i := by
-  have h := map_bZ conjRealHom n i hi (fun j => by
-    change Pade.qpoch (conjReal qZ) j ≠ 0
-    rw [conjReal_qZ]
-    refine qpoch_ne_zero_of_abs_ne_one ?_ j
-    rw [abs_neg, abs_of_pos (pow_pos goldenRatio_pos 2)]
-    have h2 : 1 < φ := one_lt_goldenRatio
-    nlinarith)
-  change conjReal (bZ n i) = Pade.bw (conjReal xZ) (conjReal qZ) n i at h
-  rwa [conjReal_xZ, conjReal_qZ] at h
 
 /-- `-φ^2 = φ/ψ`, to match F1's stated conjugate parameters. -/
 lemma neg_sq_eq_div : -φ ^ 2 = φ / ψ := by
@@ -3051,9 +2725,6 @@ lemma toReal_s5Z : toReal s5Z = √5 := by
 lemma conjReal_s5Z : conjReal s5Z = -√5 := by
   rw [s5Z, conjReal_sub, conjReal_mul, conjReal_two, conjReal_phi, conjReal_one, goldenConj]; ring
 
-lemma qpoch_ne_zero_of_abs_ne_one' {q : ℝ} (hq : |q| ≠ 1) (j : ℕ) : Pade.qpoch q j ≠ 0 :=
-  qpoch_ne_zero_of_abs_ne_one hq j
-
 lemma conj_lam_ne_zero (j : ℕ) : conjReal (lam j) ≠ 0 := by
   rw [conjReal_lam]
   intro h
@@ -3176,9 +2847,7 @@ lemma abs_B_num_le (hab : a ≤ b) : |(a : ℝ) * φ - b| ≤ (b : ℝ) - a * ψ
   have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg a
   have hs : φ + ψ = 1 := goldenRatio_add_goldenConj
   rw [abs_le]
-  constructor
-  · nlinarith [goldenConj_neg, goldenRatio_pos]
-  · nlinarith [goldenConj_neg, goldenRatio_pos]
+  constructor <;> nlinarith [goldenConj_neg, goldenRatio_pos]
 
 lemma abs_Bcoef_le (hab : a ≤ b) : |Bcoef a b| ≤ Acoef a b := by
   unfold Bcoef Acoef
@@ -3532,7 +3201,6 @@ theorem body : ∀ n : ℕ, 1 ≤ n → Irrational (∑' k : ℕ, (1 : ℝ) / (w
 
 end OMA.Wrap41
 
--- Step proof (proverF2r for @YevhenDiachenko0): the copied root theorem covers every n >= 1.
 theorem OMA.solution : OMA.R_oeis_a228041_R1.H3 := fun n hn =>
   OMA.Wrap41.body n (by rcases hn with h | h <;> omega)
 
