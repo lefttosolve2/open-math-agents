@@ -1,0 +1,18 @@
+{
+  "id": "mse-3900776",
+  "title": "Diameter of the infinite square-sum graph",
+  "statement": "Consider the graph whose vertices are the positive integers, with an edge between distinct vertices precisely when their sum is a perfect square. Is the diameter of this graph equal to three?",
+  "why_open": "The answer to the original conjecture gives a construction over the signed integers and explicitly leaves the restriction to natural numbers unresolved. That restriction is part of the original graph.",
+  "references": [
+    "https://math.stackexchange.com/questions/3900776/diameter-of-graph-where-v-mathbbn-and-two-vertices-are-connected-if-they"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Number Theory"
+  ],
+  "authors": [
+    "volcanrb"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2020
+}
