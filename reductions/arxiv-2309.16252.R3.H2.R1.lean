@@ -1,6 +1,9 @@
 import OMAReductions.R_arxiv_2309_16252_R3
 import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.GroupTheory.Finiteness
+import Mathlib.GroupTheory.Solvable
+import Mathlib.GroupTheory.Schreier
+import Mathlib.Topology.Algebra.Group.Basic
 import Mathlib.Data.Finset.Union
 import Mathlib.Topology.DenseEmbedding
 import Mathlib.Data.Set.Countable
@@ -128,6 +131,66 @@ theorem bounded_stage [TopologicalSpace G] (t : ℕ → Finset G)
   refine ⟨S,dense.mono inside,inferInstance,internal_perfect S ?_⟩
   simpa only [←same] using step i
 
+
+section Derived
+variable [TopologicalSpace G] [IsTopologicalGroup G]
+
+/-- The commutators of a dense subgroup are dense in an abstractly perfect ambient group. -/
+theorem dense_brackets (perfect : _root_.commutator G = ⊤)
+    (S : Subgroup G) (dense : Dense (S : Set G)) : Dense ((⁅S,S⁆ : Subgroup G) : Set G) := by
+  let C := (⁅S,S⁆ : Subgroup G).topologicalClosure
+  let bracket (p : G × G) : G := ⁅p.1,p.2⁆
+  have cont : Continuous bracket := by
+    change Continuous (fun p : G × G => p.1*p.2*p.1⁻¹*p.2⁻¹)
+    exact ((continuous_fst.mul continuous_snd).mul continuous_fst.inv).mul continuous_snd.inv
+  have closed : IsClosed (bracket ⁻¹' (C : Set G)) := (Subgroup.isClosed_topologicalClosure _).preimage cont
+  have inc : (S : Set G) ×ˢ (S : Set G) ⊆ bracket ⁻¹' (C : Set G) := by
+    intro p hp
+    exact Subgroup.le_topologicalClosure _ (Subgroup.commutator_mem_commutator hp.1 hp.2)
+  have all := closure_minimal inc closed
+  rw [(dense.prod dense).closure_eq] at all
+  have covers : _root_.commutator G ≤ C := by
+    rw [_root_.commutator_def,Subgroup.commutator_le]
+    intro x _ y _
+    exact all (Set.mem_univ (x,y))
+  rw [perfect] at covers
+  intro x
+  exact covers (Subgroup.mem_top x)
+
+/-- All stages of the abstract derived series of a dense subgroup stay dense in the
+perfect ambient group. The finite-index condition is taken inside the initial subgroup. -/
+theorem dense_derived (perfect : _root_.commutator G = ⊤)
+    (S : Subgroup G) (dense : Dense (S : Set G)) (n : ℕ) :
+    Dense ((derivedSeries S n).map S.subtype : Set G) := by
+  induction n with
+  | zero =>
+    simpa only [derivedSeries_zero,←MonoidHom.range_eq_map,S.range_subtype] using dense
+  | succ n ih =>
+    rw [derivedSeries_succ,Subgroup.map_commutator]
+    exact dense_brackets perfect _ ih
+
+theorem finite_index_stable_stage (perfect : _root_.commutator G = ⊤)
+    (S : Subgroup G) (dense : Dense (S : Set G)) [Group.FG S] (n : ℕ)
+    [(derivedSeries S n).FiniteIndex] (stable : derivedSeries S (n+1) = derivedSeries S n) :
+    ∃ T : Subgroup G, Dense (T : Set G) ∧ Group.FG T ∧ _root_.commutator T = ⊤ := by
+  let D := derivedSeries S n
+  let T := D.map S.subtype
+  let f : D →* G := S.subtype.comp D.subtype
+  have range : f.range=T := by
+    ext g
+    constructor
+    · rintro ⟨d,rfl⟩
+      exact ⟨d.val,d.property,rfl⟩
+    · rintro ⟨s,hs,rfl⟩
+      exact ⟨⟨s,hs⟩,rfl⟩
+  have fg : Group.FG T := range ▸ (inferInstance : Group.FG f.range)
+  have eq : ⁅T,T⁆=T := by
+    change ⁅D.map S.subtype,D.map S.subtype⁆=D.map S.subtype
+    rw [←Subgroup.map_commutator]
+    exact congrArg (fun K : Subgroup S => K.map S.subtype) stable
+  exact ⟨T,dense_derived perfect S dense n,fg,internal_perfect T eq.symm.le⟩
+
+end Derived
 
 /-- A dense finitely generated perfect subgroup gives constant stages. This proves
 that the bounded-stage condition is also necessary. -/
