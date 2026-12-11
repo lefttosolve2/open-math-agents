@@ -1,7 +1,8 @@
 import OMAReductions.R_riemannZeta_distinct_prop_lt_R3
+set_option maxHeartbeats 1600000 in
+section
 
 -- The estimates are adapted from the accepted proof of riemannZeta.distinct_prop_lt.R1.H3.
-
 
 /-!
 # A coarse dyadic Riemann–von Mangoldt estimate
@@ -293,10 +294,6 @@ def simple : Set ℂ := {ρ | Z.mult ρ = 1}
 def N (T₁ T₂ : ℝ) : ℕ := ∑ᶠ ρ ∈ Z.window T₁ T₂, Z.mult ρ
 
 end ZeroConfig
-
-namespace Params
-
-end Params
 
 namespace ZeroConfig
 
@@ -1226,21 +1223,11 @@ namespace Rectangle
 lemma symm : Rectangle z w = Rectangle w z := by
   simp [Rectangle, uIcc_comm]
 
-lemma symm_re : Rectangle (w.re + z.im * I) (z.re + w.im * I) = Rectangle z w := by
-  simp [Rectangle, uIcc_comm]
-
 end Rectangle
 
 def RectangleBorder (z w : ℂ) : Set ℂ :=
   [[z.re, w.re]] ×ℂ {z.im} ∪ {z.re} ×ℂ [[z.im, w.im]] ∪
     [[z.re, w.re]] ×ℂ {w.im} ∪ {w.re} ×ℂ [[z.im, w.im]]
-
-def Square (p : ℂ) (c : ℝ) : Set ℂ := Rectangle (-c - c * I + p) (c + c * I + p)
-
-lemma Square_apply (p : ℂ) (cpos : c > 0) :
-    Square p c = Icc (-c + p.re) (c + p.re) ×ℂ Icc (-c + p.im) (c + p.im) := by
-  rw [Square, Rectangle, uIcc_of_le (by simp; linarith), uIcc_of_le (by simp; linarith)]
-  simp
 
 @[simp] theorem preimage_equivRealProdCLM_reProdIm (s t : Set ℝ) :
     equivRealProdCLM.symm ⁻¹' (s ×ℂ t) = s ×ˢ t :=
@@ -1254,27 +1241,6 @@ lemma Square_apply (p : ℂ) (cpos : c > 0) :
     ⇑e.toLinearEquiv.symm = e.symm :=
   rfl
 
-lemma segment_reProdIm_segment_eq_convexHull (z w : ℂ) :
-    [[z.re, w.re]] ×ℂ [[z.im, w.im]] =
-      convexHull ℝ {z, z.re + w.im * I, w.re + z.im * I, w} := by
-  simp_rw [← segment_eq_uIcc, ← convexHull_pair, ← convexHull_reProdIm, reProdIm]
-  exact congrArg _ <| Set.ext <| by simpa [Complex.ext_iff] using by tauto
-
-lemma rectangle_in_convex {U : Set ℂ} (U_convex : Convex ℝ U) {z w : ℂ} (hz : z ∈ U)
-    (hw : w ∈ U) (hzw : (z.re + w.im * I) ∈ U) (hwz : (w.re + z.im * I) ∈ U) :
-    Rectangle z w ⊆ U := by
-  rw [Rectangle, segment_reProdIm_segment_eq_convexHull]
-  exact convexHull_min (by simp_all [insert_subset_iff]) U_convex
-
-lemma mem_Rect {z w : ℂ} (zRe_lt_wRe : z.re ≤ w.re) (zIm_lt_wIm : z.im ≤ w.im) (p : ℂ) :
-    p ∈ Rectangle z w ↔
-      z.re ≤ p.re ∧ p.re ≤ w.re ∧ z.im ≤ p.im ∧ p.im ≤ w.im := by
-  rw [Rectangle, uIcc_of_le zRe_lt_wRe, uIcc_of_le zIm_lt_wIm]
-  exact and_assoc
-
-lemma square_neg (p : ℂ) (c : ℝ) : Square p (-c) = Square p c := by
-  simpa [Square] using! Rectangle.symm
-
 theorem Set.left_not_mem_uIoo {a b : ℝ} : a ∉ Set.uIoo a b :=
   fun ⟨h1, h2⟩ ↦ (left_lt_sup.mp h2) (le_of_not_ge (inf_lt_left.mp h1))
 
@@ -1287,41 +1253,6 @@ theorem Set.ne_left_of_mem_uIoo {a b c : ℝ} (hc : c ∈ Set.uIoo a b) : c ≠ 
 theorem Set.ne_right_of_mem_uIoo {a b c : ℝ} (hc : c ∈ Set.uIoo a b) : c ≠ b :=
   fun h ↦ Set.right_not_mem_uIoo (h ▸ hc)
 
-lemma left_mem_rect (z w : ℂ) : z ∈ Rectangle z w := ⟨left_mem_uIcc, left_mem_uIcc⟩
-
-lemma right_mem_rect (z w : ℂ) : w ∈ Rectangle z w := ⟨right_mem_uIcc, right_mem_uIcc⟩
-
-lemma rect_subset_iff {z w z' w' : ℂ} :
-    Rectangle z' w' ⊆ Rectangle z w ↔ z' ∈ Rectangle z w ∧ w' ∈ Rectangle z w := by
-  use fun h ↦ ⟨h (left_mem_rect z' w'), h (right_mem_rect z' w')⟩
-  intro ⟨⟨⟨hz're_ge, hz're_le⟩, ⟨hz'im_ge, hz'im_le⟩⟩,
-    ⟨⟨hw're_ge, hw're_le⟩, ⟨hw'im_ge, hw'im_le⟩⟩⟩ x
-    ⟨⟨hxre_ge, hxre_le⟩, ⟨hxim_ge, hxim_le⟩⟩
-  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
-  · exact (le_inf hz're_ge hw're_ge).trans hxre_ge
-  · exact (le_sup_iff.mp hxre_le).casesOn (fun h ↦ h.trans hz're_le)
-      (fun h ↦ h.trans hw're_le)
-  · exact (le_inf hz'im_ge hw'im_ge).trans hxim_ge
-  · exact (le_sup_iff.mp hxim_le).casesOn (fun h ↦ h.trans hz'im_le)
-      (fun h ↦ h.trans hw'im_le)
-
-lemma RectSubRect {x₀ x₁ x₂ x₃ y₀ y₁ y₂ y₃ : ℝ} (x₀_le_x₁ : x₀ ≤ x₁)
-    (x₁_le_x₂ : x₁ ≤ x₂) (x₂_le_x₃ : x₂ ≤ x₃) (y₀_le_y₁ : y₀ ≤ y₁)
-    (y₁_le_y₂ : y₁ ≤ y₂) (y₂_le_y₃ : y₂ ≤ y₃) :
-    Rectangle (x₁ + y₁ * I) (x₂ + y₂ * I) ⊆
-      Rectangle (x₀ + y₀ * I) (x₃ + y₃ * I) := by
-  rw [rect_subset_iff, mem_Rect, mem_Rect]
-  refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
-  all_goals simpa using by linarith
-
-lemma RectSubRect' {z₀ z₁ z₂ z₃ : ℂ} (x₀_le_x₁ : z₀.re ≤ z₁.re)
-    (x₁_le_x₂ : z₁.re ≤ z₂.re) (x₂_le_x₃ : z₂.re ≤ z₃.re)
-    (y₀_le_y₁ : z₀.im ≤ z₁.im) (y₁_le_y₂ : z₁.im ≤ z₂.im)
-    (y₂_le_y₃ : z₂.im ≤ z₃.im) :
-    Rectangle z₁ z₂ ⊆ Rectangle z₀ z₃ := by
-  rw [← re_add_im z₀, ← re_add_im z₁, ← re_add_im z₂, ← re_add_im z₃]
-  exact RectSubRect x₀_le_x₁ x₁_le_x₂ x₂_le_x₃ y₀_le_y₁ y₁_le_y₂ y₂_le_y₃
-
 lemma rectangleBorder_subset_rectangle (z w : ℂ) : RectangleBorder z w ⊆ Rectangle z w := by
   intro x hx
   obtain ⟨⟨h | h⟩ | h⟩ | h := hx
@@ -1329,17 +1260,6 @@ lemma rectangleBorder_subset_rectangle (z w : ℂ) : RectangleBorder z w ⊆ Rec
   · exact ⟨h.1 ▸ left_mem_uIcc, h.2⟩
   · exact ⟨h.1, h.2 ▸ right_mem_uIcc⟩
   · exact ⟨h.1 ▸ right_mem_uIcc, h.2⟩
-
-lemma rectangle_disjoint_singleton {z w p : ℂ}
-    (h : (p.re < z.re ∧ p.re < w.re) ∨ (p.im < z.im ∧ p.im < w.im) ∨
-      (z.re < p.re ∧ w.re < p.re) ∨ (z.im < p.im ∧ w.im < p.im)) :
-    Disjoint (Rectangle z w) {p} := by
-  refine disjoint_singleton_right.mpr (not_and_or.mpr ?_)
-  obtain h | h | h | h := h
-  · exact Or.inl (notMem_uIcc_of_lt h.1 h.2)
-  · exact Or.inr (notMem_uIcc_of_lt h.1 h.2)
-  · exact Or.inl (notMem_uIcc_of_gt h.1 h.2)
-  · exact Or.inr (notMem_uIcc_of_gt h.1 h.2)
 
 lemma rectangleBorder_disjoint_singleton {z w p : ℂ}
     (h : p.re ≠ z.re ∧ p.re ≠ w.re ∧ p.im ≠ z.im ∧ p.im ≠ w.im) :
@@ -1349,43 +1269,10 @@ lemma rectangleBorder_disjoint_singleton {z w p : ℂ}
   exact ⟨⟨⟨fun hc ↦ h.2.2.1 hc.2, fun hc ↦ h.1 hc.1⟩, fun hc ↦ h.2.2.2 hc.2⟩,
     fun hc ↦ h.2.1 hc.1⟩
 
-lemma rectangle_subset_punctured_rect {z₀ z₁ z₂ z₃ p : ℂ}
-    (hz : z₀.re ≤ z₁.re ∧ z₁.re ≤ z₂.re ∧ z₂.re ≤ z₃.re ∧
-      z₀.im ≤ z₁.im ∧ z₁.im ≤ z₂.im ∧ z₂.im ≤ z₃.im)
-    (hp : (p.re < z₁.re ∧ p.re < z₂.re) ∨ (p.im < z₁.im ∧ p.im < z₂.im) ∨
-      (z₁.re < p.re ∧ z₂.re < p.re) ∨ (z₁.im < p.im ∧ z₂.im < p.im)) :
-    Rectangle z₁ z₂ ⊆ Rectangle z₀ z₃ \ {p} :=
-  Set.subset_sdiff.mpr ⟨by apply RectSubRect' <;> tauto, rectangle_disjoint_singleton hp⟩
-
-lemma rectangleBorder_subset_punctured_rect {z₀ z₁ z₂ z₃ p : ℂ}
-    (hz : z₀.re ≤ z₁.re ∧ z₁.re ≤ z₂.re ∧ z₂.re ≤ z₃.re ∧
-      z₀.im ≤ z₁.im ∧ z₁.im ≤ z₂.im ∧ z₂.im ≤ z₃.im)
-    (hp : p.re ≠ z₁.re ∧ p.re ≠ z₂.re ∧ p.im ≠ z₁.im ∧ p.im ≠ z₂.im) :
-    RectangleBorder z₁ z₂ ⊆ Rectangle z₀ z₃ \ {p} :=
-  Set.subset_sdiff.mpr ⟨
-    (rectangleBorder_subset_rectangle _ _).trans (by apply RectSubRect' <;> tauto),
-    rectangleBorder_disjoint_singleton hp⟩
-
 lemma rectangle_mem_nhds_iff {z w p : ℂ} :
     Rectangle z w ∈ 𝓝 p ↔ p ∈ (Set.uIoo z.re w.re) ×ℂ (Set.uIoo z.im w.im) := by
   simp_rw [← mem_interior_iff_mem_nhds, Rectangle, Complex.interior_reProdIm, uIoo, uIcc,
     interior_Icc]
-
-lemma mapsTo_rectangle_left_re (z w : ℂ) :
-    MapsTo (fun (y : ℝ) => ↑z.re + ↑y * I) [[z.im, w.im]] (Rectangle z w) :=
-  fun _ hx ↦ ⟨by simp, by simp [hx]⟩
-
-lemma mapsTo_rectangle_right_re (z w : ℂ) :
-    MapsTo (fun (y : ℝ) => ↑w.re + ↑y * I) [[z.im, w.im]] (Rectangle z w) :=
-  fun _ hx ↦ ⟨by simp, by simp [hx]⟩
-
-lemma mapsTo_rectangle_left_im (z w : ℂ) :
-    MapsTo (fun (x : ℝ) => ↑x + z.im * I) [[z.re, w.re]] (Rectangle z w) :=
-  fun _ hx ↦ ⟨by simp [hx], by simp⟩
-
-lemma mapsTo_rectangle_right_im (z w : ℂ) :
-    MapsTo (fun (x : ℝ) => ↑x + w.im * I) [[z.re, w.re]] (Rectangle z w) :=
-  fun _ hx ↦ ⟨by simp [hx], by simp⟩
 
 lemma mapsTo_rectangleBorder_left_re (z w : ℂ) :
     MapsTo (fun (y : ℝ) => ↑z.re + ↑y * I) [[z.im, w.im]] (RectangleBorder z w) :=
@@ -1407,30 +1294,6 @@ lemma mapsTo_rectangleBorder_right_im (z w : ℂ) :
   (Set.mapsTo_image _ _).mono subset_rfl fun _ ↦
     by simp_all [horizontalSegment_eq, RectangleBorder]
 
-lemma mapsTo_rectangle_left_re_NoP (z w : ℂ) {p : ℂ}
-    (pNotOnBorder : p ∉ RectangleBorder z w) :
-    MapsTo (fun (y : ℝ) => ↑z.re + ↑y * I) [[z.im, w.im]] (Rectangle z w \ {p}) := by
-  refine (mapsTo_rectangleBorder_left_re z w).mono_right (Set.subset_sdiff.mpr ?_)
-  exact ⟨rectangleBorder_subset_rectangle z w, disjoint_singleton_right.mpr pNotOnBorder⟩
-
-lemma mapsTo_rectangle_right_re_NoP (z w : ℂ) {p : ℂ}
-    (pNotOnBorder : p ∉ RectangleBorder z w) :
-    MapsTo (fun (y : ℝ) => ↑w.re + ↑y * I) [[z.im, w.im]] (Rectangle z w \ {p}) := by
-  refine (mapsTo_rectangleBorder_right_re z w).mono_right (Set.subset_sdiff.mpr ?_)
-  exact ⟨rectangleBorder_subset_rectangle z w, disjoint_singleton_right.mpr pNotOnBorder⟩
-
-lemma mapsTo_rectangle_left_im_NoP (z w : ℂ) {p : ℂ}
-    (pNotOnBorder : p ∉ RectangleBorder z w) :
-    MapsTo (fun (x : ℝ) => ↑x + z.im * I) [[z.re, w.re]] (Rectangle z w \ {p}) := by
-  refine (mapsTo_rectangleBorder_left_im z w).mono_right (Set.subset_sdiff.mpr ?_)
-  exact ⟨rectangleBorder_subset_rectangle z w, disjoint_singleton_right.mpr pNotOnBorder⟩
-
-lemma mapsTo_rectangle_right_im_NoP (z w : ℂ) {p : ℂ}
-    (pNotOnBorder : p ∉ RectangleBorder z w) :
-    MapsTo (fun (x : ℝ) => ↑x + w.im * I) [[z.re, w.re]] (Rectangle z w \ {p}) := by
-  refine (mapsTo_rectangleBorder_right_im z w).mono_right (Set.subset_sdiff.mpr ?_)
-  exact ⟨rectangleBorder_subset_rectangle z w, disjoint_singleton_right.mpr pNotOnBorder⟩
-
 theorem not_mem_rectangleBorder_of_rectangle_mem_nhds {z w p : ℂ}
     (hp : Rectangle z w ∈ 𝓝 p) :
     p ∉ RectangleBorder z w := by
@@ -1438,36 +1301,6 @@ theorem not_mem_rectangleBorder_of_rectangle_mem_nhds {z w p : ℂ}
   have h1 := rectangle_mem_nhds_iff.mp hp
   exact ⟨Set.ne_left_of_mem_uIoo h1.1, Set.ne_right_of_mem_uIoo h1.1,
     Set.ne_left_of_mem_uIoo h1.2, Set.ne_right_of_mem_uIoo h1.2⟩
-
-theorem Complex.nhds_hasBasis_square (p : ℂ) : (𝓝 p).HasBasis (0 < ·) (Square p ·) := by
-  suffices
-      (𝓝 p.re ×ˢ 𝓝 p.im).HasBasis (0 < ·)
-        (equivRealProdCLM.symm.toHomeomorph ⁻¹' Square p ·)
-    by simpa only [← nhds_prod_eq, Homeomorph.map_nhds_eq, Homeomorph.image_preimage]
-      using! this.map equivRealProdCLM.symm.toHomeomorph
-  apply ((nhds_basis_Icc_pos p.re).prod_same_index_mono (nhds_basis_Icc_pos p.im) ?_ ?_).congr
-  · intro; rfl
-  · intros
-    rw [← uIcc_of_lt (by linarith), ← uIcc_of_lt (by linarith)]
-    simpa [Square, Rectangle] using by ring_nf
-  all_goals exact (antitone_const_tsub.Icc (monotone_id.const_add _)).monotoneOn _
-
-lemma square_mem_nhds (p : ℂ) {c : ℝ} (hc : c ≠ 0) :
-    Square p c ∈ 𝓝 p := by
-  wlog hc_pos : 0 < c generalizing c with h
-  · rw [← square_neg]
-    exact h (neg_ne_zero.mpr hc) <| neg_pos.mpr <| hc.lt_of_le <| not_lt.mp hc_pos
-  exact (nhds_hasBasis_square p).mem_of_mem hc_pos
-
-lemma square_subset_square {p : ℂ} {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc : c₁ ≤ c₂) :
-    Square p c₁ ⊆ Square p c₂ := by
-  apply RectSubRect' <;> simpa using by linarith
-
-lemma SmallSquareInRectangle {z w p : ℂ} (pInRectInterior : Rectangle z w ∈ nhds p) :
-    ∀ᶠ (c : ℝ) in 𝓝[>]0, Square p c ⊆ Rectangle z w := by
-  obtain ⟨ε, hε0, hε⟩ := ((Complex.nhds_hasBasis_square p).1 _).mp pInRectInterior
-  filter_upwards [Ioo_mem_nhdsGT (hε0)] with _ ⟨hε'0, hε'⟩
-  exact subset_trans (square_subset_square hε'0 hε'.le) hε
 
 end
 
@@ -1503,21 +1336,6 @@ noncomputable def HIntegral (f : ℂ → E) (x₁ x₂ y : ℝ) : E :=
 noncomputable def VIntegral (f : ℂ → E) (x y₁ y₂ : ℝ) : E :=
     I • ∫ y in y₁..y₂, f (x + y * I)
 
-noncomputable def HIntegral' (f : ℂ → E) (x₁ x₂ y : ℝ) : E :=
-    (1 / (2 * π * I)) • HIntegral f x₁ x₂ y
-
-noncomputable def VIntegral' (f : ℂ → E) (x y₁ y₂ : ℝ) : E :=
-    (1 / (2 * π * I)) • VIntegral f x y₁ y₂
-
-set_option maxHeartbeats 1600000 in
-lemma HIntegral_symm :
-    HIntegral f x₁ x₂ y = -HIntegral f x₂ x₁ y := integral_symm _ _
-
-set_option maxHeartbeats 1600000 in
-lemma VIntegral_symm :
-    VIntegral f x y₁ y₂ = -VIntegral f x y₂ y₁ := by
-  simp_rw [VIntegral, integral_symm y₁ y₂, smul_neg, neg_neg]
-
 noncomputable def RectangleIntegral (f : ℂ → E) (z w : ℂ) : E :=
     HIntegral f z.re w.re z.im - HIntegral f z.re w.re w.im +
     VIntegral f w.re z.im w.im - VIntegral f z.re z.im w.im
@@ -1525,62 +1343,9 @@ noncomputable def RectangleIntegral (f : ℂ → E) (z w : ℂ) : E :=
 noncomputable abbrev RectangleIntegral' (f : ℂ → E) (z w : ℂ) : E :=
     (1 / (2 * π * I)) • RectangleIntegral f z w
 
-noncomputable def UpperUIntegral (f : ℂ → E) (σ σ' T : ℝ) : E :=
-    HIntegral f σ σ' T +
-    I • (∫ y : ℝ in Ici T, f (σ' + y * I)) -
-    I • (∫ y : ℝ in Ici T, f (σ + y * I))
-
-noncomputable def LowerUIntegral (f : ℂ → E) (σ σ' T : ℝ) : E :=
-    HIntegral f σ σ' (-T) -
-    I • (∫ y : ℝ in Iic (-T), f (σ' + y * I)) +
-    I • (∫ y : ℝ in Iic (-T), f (σ + y * I))
-
-noncomputable def VerticalIntegral (f : ℂ → E) (σ : ℝ) : E :=
-    I • ∫ t : ℝ, f (σ + t * I)
-
-noncomputable abbrev VerticalIntegral' (f : ℂ → E) (σ : ℝ) : E :=
-    (1 / (2 * π * I)) • VerticalIntegral f σ
-
-set_option maxHeartbeats 1600000 in
-lemma verticalIntegral_split_three (a b : ℝ)
-    (hf : Integrable (fun t : ℝ ↦ f (σ + t * I))) :
-    VerticalIntegral f σ =
-      I • (∫ t in Iic a, f (σ + t * I)) + VIntegral f σ a b +
-      I • ∫ t in Ici b, f (σ + t * I) := by
-  simp_rw [VerticalIntegral, VIntegral, ← smul_add]
-  congr
-  rw [← integral_Iic_sub_Iic hf.restrict hf.restrict, add_sub_cancel,
-    integral_Iic_eq_integral_Iio, integral_Iio_add_Ici hf.restrict hf.restrict]
-
-set_option maxHeartbeats 1600000 in
-lemma DiffVertRect_eq_UpperLowerUs {σ σ' T : ℝ}
-    (f_int_σ : Integrable (fun (t : ℝ) ↦ f (σ + t * I)))
-    (f_int_σ' : Integrable (fun (t : ℝ) ↦ f (σ' + t * I))) :
-    VerticalIntegral f σ' - VerticalIntegral f σ -
-      RectangleIntegral f (σ - I * T) (σ' + I * T) =
-    UpperUIntegral f σ σ' T - LowerUIntegral f σ σ' T := by
-  rw [verticalIntegral_split_three (-T) T f_int_σ, verticalIntegral_split_three (-T) T f_int_σ']
-  simp only [RectangleIntegral, UpperUIntegral, LowerUIntegral]
-  simp only [sub_re, mul_re, I_re, add_re, ofReal_re, I_im, ofReal_im, sub_im, mul_im, add_im]
-  ring_nf
-  abel
-
 abbrev HolomorphicOn (f : ℂ → E) (s : Set ℂ) : Prop :=
     DifferentiableOn ℂ f s
 
-set_option maxHeartbeats 1600000 in
-theorem existsDifferentiableOn_of_bddAbove [CompleteSpace E]
-    {s : Set ℂ} {c : ℂ} (hc : s ∈ nhds c)
-    (hd : HolomorphicOn f (s \ {c}))
-    (hb : BddAbove (norm ∘ f '' (s \ {c}))) :
-    ∃ (g : ℂ → E),
-      HolomorphicOn g s ∧ Set.EqOn f g (s \ {c}) :=
-  ⟨Function.update f c (limUnder (𝓝[{c}ᶜ] c) f),
-    differentiableOn_update_limUnder_of_bddAbove hc hd hb,
-    fun z hz ↦ if h : z = c then (hz.2 h).elim
-      else by simp [h]⟩
-
-set_option maxHeartbeats 1600000 in
 theorem HolomorphicOn.vanishesOnRectangle [CompleteSpace E]
     {U : Set ℂ} (f_holo : HolomorphicOn f U)
     (hU : Rectangle z w ⊆ U) :
@@ -1588,7 +1353,6 @@ theorem HolomorphicOn.vanishesOnRectangle [CompleteSpace E]
   integral_boundary_rect_eq_zero_of_differentiableOn f z w
     (f_holo.mono hU)
 
-set_option maxHeartbeats 1600000 in
 theorem RectangleIntegral_congr (h : Set.EqOn f g (RectangleBorder z w)) :
     RectangleIntegral f z w = RectangleIntegral g z w := by
   unfold RectangleIntegral VIntegral
@@ -1599,25 +1363,9 @@ theorem RectangleIntegral_congr (h : Set.EqOn f g (RectangleBorder z w)) :
   · exact Or.inr ⟨by simp, by simpa⟩
   · exact Or.inl <| Or.inl <| Or.inr ⟨by simp, by simpa⟩
 
-set_option maxHeartbeats 1600000 in
 theorem RectangleIntegral'_congr (h : Set.EqOn f g (RectangleBorder z w)) :
     RectangleIntegral' f z w = RectangleIntegral' g z w := by
   rw [RectangleIntegral', RectangleIntegral_congr h]
-
-set_option maxHeartbeats 1600000 in
-theorem rectangleIntegral_symm (f : ℂ → E) (z w : ℂ) :
-    RectangleIntegral f z w = RectangleIntegral f w z := by
-  simp_rw [RectangleIntegral, HIntegral, VIntegral, intervalIntegral.integral_symm w.re,
-    intervalIntegral.integral_symm w.im, sub_neg_eq_add, smul_neg, sub_neg_eq_add,
-    ← sub_eq_add_neg, neg_add_eq_sub, sub_add_eq_add_sub]
-
-set_option maxHeartbeats 1600000 in
-theorem rectangleIntegral_symm_re (f : ℂ → E) (z w : ℂ) :
-    RectangleIntegral f (w.re + z.im * I) (z.re + w.im * I) = -RectangleIntegral f z w := by
-  simp only [RectangleIntegral, add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im,
-    mul_one, sub_self, add_zero, add_im, mul_im, zero_add, neg_sub, ← sub_eq_zero, sub_zero]
-  rw [HIntegral_symm (y := z.im), HIntegral_symm (y := w.im)]
-  abel
 
 def RectangleBorderIntegrable (f : ℂ → E) (z w : ℂ) : Prop :=
     IntervalIntegrable (fun x => f (x + z.im * I)) volume z.re w.re ∧
@@ -1625,7 +1373,6 @@ def RectangleBorderIntegrable (f : ℂ → E) (z w : ℂ) : Prop :=
     IntervalIntegrable (fun y => f (w.re + y * I)) volume z.im w.im ∧
     IntervalIntegrable (fun y => f (z.re + y * I)) volume z.im w.im
 
-set_option maxHeartbeats 1600000 in
 theorem RectangleBorderIntegrable.add {f g : ℂ → E}
     (hf : RectangleBorderIntegrable f z w) (hg : RectangleBorderIntegrable g z w) :
     RectangleIntegral (f + g) z w = RectangleIntegral f z w + RectangleIntegral g z w := by
@@ -1639,7 +1386,6 @@ theorem RectangleBorderIntegrable.add {f g : ℂ → E}
 
 omit [NormedSpace ℂ E] in
 
-set_option maxHeartbeats 1600000 in
 theorem ContinuousOn.rectangleBorder_integrable (hf : ContinuousOn f (RectangleBorder z w)) :
     RectangleBorderIntegrable f z w :=
   ⟨(hf.comp (by fun_prop) (mapsTo_rectangleBorder_left_im z w)).intervalIntegrable,
@@ -1647,265 +1393,31 @@ theorem ContinuousOn.rectangleBorder_integrable (hf : ContinuousOn f (RectangleB
     (hf.comp (by fun_prop) (mapsTo_rectangleBorder_right_re z w)).intervalIntegrable,
     (hf.comp (by fun_prop) (mapsTo_rectangleBorder_left_re z w)).intervalIntegrable⟩
 
-omit [NormedSpace ℂ E] in
-
-set_option maxHeartbeats 1600000 in
-theorem ContinuousOn.rectangleBorderIntegrable (hf : ContinuousOn f (Rectangle z w)) :
-    RectangleBorderIntegrable f z w :=
-  ContinuousOn.rectangleBorder_integrable (hf.mono (rectangleBorder_subset_rectangle z w))
-
-omit [NormedSpace ℂ E] in
-
-set_option maxHeartbeats 1600000 in
-theorem ContinuousOn.rectangleBorderNoPIntegrable
-    (hf : ContinuousOn f (Rectangle z w \ {p})) (pNotOnBorder : p ∉ RectangleBorder z w) :
-    RectangleBorderIntegrable f z w := by
-  refine ContinuousOn.rectangleBorder_integrable (hf.mono (Set.subset_sdiff.mpr ?_))
-  exact ⟨rectangleBorder_subset_rectangle z w, disjoint_singleton_right.mpr pNotOnBorder⟩
-
-set_option maxHeartbeats 1600000 in
-theorem HolomorphicOn.rectangleBorderIntegrable'
-    (hf : HolomorphicOn f (Rectangle z w \ {p})) (hp : Rectangle z w ∈ nhds p) :
-    RectangleBorderIntegrable f z w :=
-  hf.continuousOn.rectangleBorderNoPIntegrable (not_mem_rectangleBorder_of_rectangle_mem_nhds hp)
-
-set_option maxHeartbeats 1600000 in
-theorem HolomorphicOn.rectangleBorderIntegrable (hf : HolomorphicOn f (Rectangle z w)) :
-    RectangleBorderIntegrable f z w := hf.continuousOn.rectangleBorderIntegrable
-
-set_option maxHeartbeats 1600000 in
-lemma RectangleIntegralHSplit {a x₀ x₁ y₀ y₁ : ℝ}
-    (f_int_x₀_a_bot : IntervalIntegrable (fun x => f (↑x + ↑y₀ * I)) volume x₀ a)
-    (f_int_a_x₁_bot : IntervalIntegrable (fun x => f (↑x + ↑y₀ * I)) volume a x₁)
-    (f_int_x₀_a_top : IntervalIntegrable (fun x => f (↑x + ↑y₁ * I)) volume x₀ a)
-    (f_int_a_x₁_top : IntervalIntegrable (fun x => f (↑x + ↑y₁ * I)) volume a x₁) :
-    RectangleIntegral f (x₀ + y₀ * I) (x₁ + y₁ * I) =
-      RectangleIntegral f (x₀ + y₀ * I) (a + y₁ * I) +
-      RectangleIntegral f (a + y₀ * I) (x₁ + y₁ * I) := by
-  dsimp [RectangleIntegral, HIntegral, VIntegral]
-  simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
-    Complex.I_im, mul_one, mul_zero, add_zero, zero_add, sub_self]
-  have h₁ := integral_add_adjacent_intervals f_int_x₀_a_bot f_int_a_x₁_bot
-  have h₂ := integral_add_adjacent_intervals f_int_x₀_a_top f_int_a_x₁_top
-  have h₁' :
-      (∫ (x : ℝ) in x₀..a, f (↑x + ↑y₀ * I)) +
-          ∫ (x : ℝ) in a..x₁, f (↑y₀ * I + ↑x) =
-        ∫ (x : ℝ) in x₀..x₁, f (↑x + ↑y₀ * I) := by
-    simpa [add_comm] using h₁
-  have h₂' :
-      (∫ (x : ℝ) in x₀..a, f (↑x + ↑y₁ * I)) +
-          ∫ (x : ℝ) in a..x₁, f (↑y₁ * I + ↑x) =
-        ∫ (x : ℝ) in x₀..x₁, f (↑x + ↑y₁ * I) := by
-    simpa [add_comm] using h₂
-  rw [← h₁', ← h₂']
-  have hcomm₁ :
-      ∫ (x : ℝ) in a..x₁, f (↑y₀ * I + ↑x) =
-        ∫ (x : ℝ) in a..x₁, f (↑x + ↑y₀ * I) := by
-    apply intervalIntegral.integral_congr
-    intro x _
-    exact congrArg f (by ring)
-  have hcomm₂ :
-      ∫ (x : ℝ) in a..x₁, f (↑y₁ * I + ↑x) =
-        ∫ (x : ℝ) in a..x₁, f (↑x + ↑y₁ * I) := by
-    apply intervalIntegral.integral_congr
-    intro x _
-    exact congrArg f (by ring)
-  rw [hcomm₁, hcomm₂]
-  abel
-
-set_option maxHeartbeats 1600000 in
-lemma RectangleIntegralHSplit' {a x₀ x₁ y₀ y₁ : ℝ}
-    (ha : a ∈ [[x₀, x₁]])
-    (hf : RectangleBorderIntegrable f (↑x₀ + ↑y₀ * I) (↑x₁ + ↑y₁ * I)) :
-    RectangleIntegral f (x₀ + y₀ * I) (x₁ + y₁ * I) =
-      RectangleIntegral f (x₀ + y₀ * I) (a + y₁ * I) +
-      RectangleIntegral f (a + y₀ * I) (x₁ + y₁ * I) :=
-  RectangleIntegralHSplit
-    (IntervalIntegrable.mono (by simpa using hf.1) (uIcc_subset_uIcc left_mem_uIcc ha) le_rfl)
-    (IntervalIntegrable.mono (by simpa using hf.1) (uIcc_subset_uIcc ha right_mem_uIcc) le_rfl)
-    (IntervalIntegrable.mono (by simpa using hf.2.1) (uIcc_subset_uIcc left_mem_uIcc ha) le_rfl)
-    (IntervalIntegrable.mono (by simpa using hf.2.1) (uIcc_subset_uIcc ha right_mem_uIcc) le_rfl)
-
-set_option maxHeartbeats 1600000 in
-lemma RectangleIntegralVSplit {b x₀ x₁ y₀ y₁ : ℝ}
-    (f_int_y₀_b_left : IntervalIntegrable (fun y => f (x₀ + y * I)) volume y₀ b)
-    (f_int_b_y₁_left : IntervalIntegrable (fun y => f (x₀ + y * I)) volume b y₁)
-    (f_int_y₀_b_right : IntervalIntegrable (fun y => f (x₁ + y * I)) volume y₀ b)
-    (f_int_b_y₁_right : IntervalIntegrable (fun y => f (x₁ + y * I)) volume b y₁) :
-    RectangleIntegral f (x₀ + y₀ * I) (x₁ + y₁ * I) =
-      RectangleIntegral f (x₀ + y₀ * I) (x₁ + b * I) +
-      RectangleIntegral f (x₀ + b * I) (x₁ + y₁ * I) := by
-  dsimp [RectangleIntegral, HIntegral, VIntegral]
-  simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
-    Complex.I_im, mul_one, mul_zero, add_zero, zero_add, sub_self]
-  have h₁ := integral_add_adjacent_intervals f_int_y₀_b_left f_int_b_y₁_left
-  have h₂ := integral_add_adjacent_intervals f_int_y₀_b_right f_int_b_y₁_right
-  rw [← h₁, ← h₂]
-  module
-
-set_option maxHeartbeats 1600000 in
-lemma RectangleIntegralVSplit' {b x₀ x₁ y₀ y₁ : ℝ}
-    (hb : b ∈ [[y₀, y₁]])
-    (hf : RectangleBorderIntegrable f (↑x₀ + ↑y₀ * I) (↑x₁ + ↑y₁ * I)) :
-    RectangleIntegral f (x₀ + y₀ * I) (x₁ + y₁ * I) =
-      RectangleIntegral f (x₀ + y₀ * I) (x₁ + b * I) +
-      RectangleIntegral f (x₀ + b * I) (x₁ + y₁ * I) :=
-  RectangleIntegralVSplit
-    (IntervalIntegrable.mono (by simpa using hf.2.2.2) (uIcc_subset_uIcc left_mem_uIcc hb) le_rfl)
-    (IntervalIntegrable.mono (by simpa using hf.2.2.2) (uIcc_subset_uIcc hb right_mem_uIcc) le_rfl)
-    (IntervalIntegrable.mono (by simpa using hf.2.2.1) (uIcc_subset_uIcc left_mem_uIcc hb) le_rfl)
-    (IntervalIntegrable.mono (by simpa using hf.2.2.1) (uIcc_subset_uIcc hb right_mem_uIcc) le_rfl)
-
-set_option maxHeartbeats 1600000 in
-lemma RectanglePullToNhdOfPole' [CompleteSpace E] {z₀ z₁ z₂ z₃ p : ℂ}
-    (h_orientation : z₀.re ≤ z₃.re ∧ z₀.im ≤ z₃.im ∧
-      z₁.re ≤ z₂.re ∧ z₁.im ≤ z₂.im)
-    (hp : Rectangle z₁ z₂ ∈ 𝓝 p) (hz : Rectangle z₁ z₂ ⊆ Rectangle z₀ z₃)
-    (fHolo : HolomorphicOn f (Rectangle z₀ z₃ \ {p})) :
-    RectangleIntegral f z₀ z₃ = RectangleIntegral f z₁ z₂ := by
-  obtain ⟨hz₀_re, hz₀_im, hz₁_re, hz₁_im⟩ := h_orientation
-  have := rect_subset_iff.mp hz
-  rw [Rectangle, uIcc_of_le hz₀_re, uIcc_of_le hz₀_im] at this
-  obtain ⟨⟨⟨_, _⟩, ⟨_, _⟩⟩, ⟨_, _⟩, ⟨_, _⟩⟩ := this
-  obtain ⟨⟨_, _⟩, ⟨_, _⟩⟩ :=
-    (uIoo_of_le hz₁_re) ▸ (uIoo_of_le hz₁_im) ▸ rectangle_mem_nhds_iff.mp hp
-  obtain ⟨_, _, _, _⟩ := show
-      p.re < z₂.re ∧ p.re < z₃.re ∧ p.im < z₂.im ∧ p.im < z₃.im from
-    ⟨by linarith, by linarith, by linarith, by linarith⟩
-  obtain ⟨_, _, _, _⟩ := show
-      z₀.re < p.re ∧ z₁.re < p.re ∧ z₀.im < p.im ∧ z₁.im < p.im from
-    ⟨by linarith, by linarith, by linarith, by linarith⟩
-  have fCont := fHolo.continuousOn
-  have hbot : RectangleBorderIntegrable f (↑z₀.re + ↑z₀.im * I)
-      (↑z₃.re + ↑z₃.im * I) := ?_
-  have htop : RectangleBorderIntegrable f (↑z₀.re + ↑z₁.im * I)
-      (↑z₃.re + ↑z₃.im * I) := ?_
-  have hleft : RectangleBorderIntegrable f (↑z₀.re + ↑z₁.im * I)
-      (↑z₃.re + ↑z₂.im * I) := ?_
-  have hright : RectangleBorderIntegrable f (↑z₁.re + ↑z₁.im * I)
-      (↑z₃.re + ↑z₂.im * I) := ?_
-  all_goals try {
-    refine ContinuousOn.rectangleBorder_integrable
-      (fCont.mono (rectangleBorder_subset_punctured_rect ?_ ?_))
-    · simp_all
-    · simpa using ⟨by linarith, by linarith, by linarith, by linarith⟩
-  }
-  have hbot' : z₁.im ∈ [[z₀.im, z₃.im]] := ?_
-  have htop' : z₂.im ∈ [[z₁.im, z₃.im]] := ?_
-  have hleft' : z₁.re ∈ [[z₀.re, z₃.re]] := ?_
-  have hright' : z₂.re ∈ [[z₁.re, z₃.re]] := ?_
-  all_goals try {
-    rw [Set.uIcc_of_le]
-    constructor
-    all_goals assumption
-  }
-  have hbot'' : Rectangle (↑z₀.re + ↑z₀.im * I) (↑z₃.re + ↑z₁.im * I) ⊆
-    Rectangle z₀ z₃ \ {p} := ?_
-  have htop'' : Rectangle (↑z₀.re + ↑z₂.im * I) (↑z₃.re + ↑z₃.im * I) ⊆
-    Rectangle z₀ z₃ \ {p} := ?_
-  have hleft'' : Rectangle (↑z₀.re + ↑z₁.im * I) (↑z₁.re + ↑z₂.im * I) ⊆
-    Rectangle z₀ z₃ \ {p} := ?_
-  have hright'' : Rectangle (↑z₂.re + ↑z₁.im * I) (↑z₃.re + ↑z₂.im * I) ⊆
-    Rectangle z₀ z₃ \ {p} := ?_
-  all_goals try { apply rectangle_subset_punctured_rect <;> simp_all }
-  have h₁ := RectangleIntegralVSplit' hbot' hbot
-  have h₂ := fHolo.vanishesOnRectangle hbot''
-  have h₃ := RectangleIntegralVSplit' htop' htop
-  have h₄ := fHolo.vanishesOnRectangle htop''
-  have h₅ := RectangleIntegralHSplit' hleft' hleft
-  have h₆ := fHolo.vanishesOnRectangle hleft''
-  have h₇ := RectangleIntegralHSplit' hright' hright
-  have h₈ := fHolo.vanishesOnRectangle hright''
-  simp only [re_add_im] at *
-  linear_combination (norm := abel) h₁ + h₂ + h₃ + h₄ + h₅ + h₆ + h₇ + h₈
-
-set_option maxHeartbeats 1600000 in
-lemma RectanglePullToNhdOfPole [CompleteSpace E] {z w p : ℂ}
-    (zRe_lt_wRe : z.re ≤ w.re) (zIm_lt_wIm : z.im ≤ w.im)
-    (hp : Rectangle z w ∈ 𝓝 p) (fHolo : HolomorphicOn f (Rectangle z w \ {p})) :
-    ∀ᶠ (c : ℝ) in 𝓝[>]0,
-      RectangleIntegral f z w = RectangleIntegral f (-c - I * c + p) (c + I * c + p) := by
-  filter_upwards [Ioo_mem_nhdsGT zero_lt_one, SmallSquareInRectangle hp]
-  intro c ⟨cpos, _⟩ hc
-  simp_rw [mul_comm I]
-  exact RectanglePullToNhdOfPole' (by simp_all [cpos.le])
-    (square_mem_nhds p (ne_of_gt cpos)) hc fHolo
-
-set_option maxHeartbeats 1600000 in
-lemma RectanglePullToNhdOfPole'' [CompleteSpace E] {z w p : ℂ}
-    (zRe_le_wRe : z.re ≤ w.re) (zIm_le_wIm : z.im ≤ w.im)
-    (pInRectInterior : Rectangle z w ∈ 𝓝 p) (fHolo : HolomorphicOn f (Rectangle z w \ {p})) :
-    ∀ᶠ (c : ℝ) in 𝓝[>]0,
-      RectangleIntegral' f z w = RectangleIntegral' f (-c - I * c + p) (c + I * c + p) := by
-  filter_upwards [RectanglePullToNhdOfPole zRe_le_wRe zIm_le_wIm pInRectInterior fHolo] with c h
-  simp_rw [RectangleIntegral', h]
-
-set_option maxHeartbeats 1600000 in
-theorem ResidueTheoremAtOrigin_aux1c (a b : ℝ) :
-    let f : ℝ → ℂ := fun y => (y + I)⁻¹
-    IntervalIntegrable f volume a b :=
-  (ContinuousOn.inv₀ (by fun_prop)
-    (by simp [Complex.ext_iff])).intervalIntegrable
-
-set_option maxHeartbeats 1600000 in
-theorem ResidueTheoremAtOrigin_aux1c' (a b : ℝ) :
-    let f : ℝ → ℂ := fun y => (y - I)⁻¹
-    IntervalIntegrable f volume a b :=
-  (ContinuousOn.inv₀ (by fun_prop)
-    (by simp [Complex.ext_iff])).intervalIntegrable
-
-set_option maxHeartbeats 1600000 in
-theorem ResidueTheoremAtOrigin_aux2c (a b : ℝ) :
-    let f : ℝ → ℂ := fun y => (1 + y * I)⁻¹
-    IntervalIntegrable f volume a b :=
-  (ContinuousOn.inv₀ (by fun_prop)
-    (by simp [Complex.ext_iff])).intervalIntegrable
-
-set_option maxHeartbeats 1600000 in
-theorem ResidueTheoremAtOrigin_aux2c' (a b : ℝ) :
-    let f : ℝ → ℂ := fun y => (-1 + y * I)⁻¹
-    IntervalIntegrable f volume a b :=
-  (ContinuousOn.inv₀ (by fun_prop)
-    (by simp [Complex.ext_iff])).intervalIntegrable
-
-set_option maxHeartbeats 1600000 in
 theorem RectangleIntegral.const_smul (f : ℂ → E) (z w c : ℂ) :
     RectangleIntegral (fun s => c • f s) z w = c • RectangleIntegral f z w := by
   simp [RectangleIntegral, HIntegral, VIntegral, smul_add, smul_sub, smul_smul, mul_comm]
 
-set_option maxHeartbeats 1600000 in
-theorem RectangleIntegral.const_mul' (f : ℂ → E) (z w c : ℂ) :
-    RectangleIntegral' (fun s => c • f s) z w = c • RectangleIntegral' f z w := by
-  simp [RectangleIntegral', RectangleIntegral.const_smul, smul_smul]
-  ring_nf
-
-set_option maxHeartbeats 1600000 in
 theorem RectangleIntegral.translate (f : ℂ → E) (z w p : ℂ) :
     RectangleIntegral (fun s => f (s - p)) z w = RectangleIntegral f (z - p) (w - p) := by
   simp_rw [RectangleIntegral, HIntegral, VIntegral, sub_re, sub_im,
     ← intervalIntegral.integral_comp_sub_right]
   congr <;> ext <;> congr 1 <;> simp [Complex.ext_iff]
 
-set_option maxHeartbeats 1600000 in
 theorem RectangleIntegral.translate' (f : ℂ → E) (z w p : ℂ) :
     RectangleIntegral' (fun s => f (s - p)) z w = RectangleIntegral' f (z - p) (w - p) := by
   simp_rw [RectangleIntegral', RectangleIntegral.translate]
 
-set_option maxHeartbeats 1600000 in
 lemma Complex.inv_re_add_im : (x + y * I)⁻¹ = (x - I * y) / (x ^ 2 + y ^ 2) := by
   rw [Complex.inv_def, div_eq_mul_inv]
   congr <;> simp [conj_ofReal, normSq] <;> ring
 
-set_option maxHeartbeats 1600000 in
 lemma sq_add_sq_ne_zero (hy : y ≠ 0) : x ^ 2 + y ^ 2 ≠ 0 := by
   linarith [sq_nonneg x, sq_pos_iff.mpr hy]
 
-set_option maxHeartbeats 1600000 in
 lemma continuous_self_div_sq_add_sq (hy : y ≠ 0) :
     Continuous fun x => x / (x ^ 2 + y ^ 2) :=
   continuous_id.div (continuous_id.pow 2 |>.add continuous_const) (fun _ => sq_add_sq_ne_zero hy)
 
-set_option maxHeartbeats 1600000 in
 lemma integral_self_div_sq_add_sq (hy : y ≠ 0) :
     ∫ x in x₁..x₂, x / (x ^ 2 + y ^ 2) =
     Real.log (x₂ ^ 2 + y ^ 2) / 2 - Real.log (x₁ ^ 2 + y ^ 2) / 2 := by
@@ -1919,7 +1431,6 @@ lemma integral_self_div_sq_add_sq (hy : y ≠ 0) :
   simp_rw [← e2.deriv]
   exact integral_deriv_eq_sub (fun _ _ => e2.differentiableAt) (e4.intervalIntegrable _ _)
 
-set_option maxHeartbeats 1600000 in
 lemma integral_const_div_sq_add_sq (hy : y ≠ 0) :
     ∫ x in x₁..x₂, y / (x ^ 2 + y ^ 2) = Real.arctan (x₂ / y) - Real.arctan (x₁ / y) := by
   nth_rewrite 1 [← div_mul_cancel₀ x₁ hy, ← div_mul_cancel₀ x₂ hy]
@@ -1929,7 +1440,6 @@ lemma integral_const_div_sq_add_sq (hy : y ≠ 0) :
     field_simp
     ring
 
-set_option maxHeartbeats 1600000 in
 lemma integral_const_div_self_add_im (hy : y ≠ 0) :
     ∫ x : ℝ in x₁..x₂, A / (x + y * I) =
     A * (Real.log (x₂ ^ 2 + y ^ 2) / 2 - Real.log (x₁ ^ 2 + y ^ 2) / 2) -
@@ -1953,7 +1463,6 @@ lemma integral_const_div_self_add_im (hy : y ≠ 0) :
   simp_rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_ofReal,
     integral_self_div_sq_add_sq hy, integral_const_div_sq_add_sq hy]
 
-set_option maxHeartbeats 1600000 in
 lemma integral_const_div_re_add_self (hx : x ≠ 0) :
     ∫ y : ℝ in y₁..y₂, A / (x + y * I) =
     A / I * (Real.log (y₂ ^ 2 + (-x) ^ 2) / 2 - Real.log (y₁ ^ 2 + (-x) ^ 2) / 2) -
@@ -1972,7 +1481,6 @@ lemma integral_const_div_re_add_self (hx : x ≠ 0) :
   have l2 : -x ≠ 0 := by rwa [neg_ne_zero]
   simp_rw [l1, integral_const_div_self_add_im l2]
 
-set_option maxHeartbeats 1600000 in
 lemma ResidueTheoremAtOrigin' {z w c : ℂ}
     (h1 : z.re < 0) (h2 : z.im < 0) (h3 : 0 < w.re) (h4 : 0 < w.im) :
     RectangleIntegral (fun s => c / s) z w = 2 * I * π * c := by
@@ -1995,7 +1503,6 @@ lemma ResidueTheoremAtOrigin' {z w c : ℂ}
   simp only [I_sq, ofReal_sub, ofReal_mul, ofReal_ofNat, ofReal_div, ofReal_neg, ofReal_one]
   ring_nf
 
-set_option maxHeartbeats 1600000 in
 theorem ResidueTheoremInRectangle
     (zRe_le_wRe : z.re ≤ w.re) (zIm_le_wIm : z.im ≤ w.im)
     (pInRectInterior : Rectangle z w ∈ 𝓝 p) :
@@ -2008,45 +1515,6 @@ theorem ResidueTheoremInRectangle
   rwa [ResidueTheoremAtOrigin']
   all_goals simp [*]
 
-set_option maxHeartbeats 1600000 in
-lemma ResidueTheoremAtOrigin :
-    RectangleIntegral' (fun s ↦ 1 / s) (-1 - I) (1 + I) = 1 := by
-  rw [RectangleIntegral', ResidueTheoremAtOrigin']
-  all_goals simp [field]
-
-set_option maxHeartbeats 1600000 in
-lemma ResidueTheoremOnRectangleWithSimplePole {f g : ℂ → ℂ} {z w p A : ℂ}
-    (zRe_le_wRe : z.re ≤ w.re) (zIm_le_wIm : z.im ≤ w.im)
-    (pInRectInterior : Rectangle z w ∈ 𝓝 p) (gHolo : HolomorphicOn g (Rectangle z w))
-    (principalPart : Set.EqOn (f - fun s ↦ A / (s - p)) g (Rectangle z w \ {p})) :
-    RectangleIntegral' f z w = A := by
-  have principalPart' : Set.EqOn f (g + (fun s ↦ A / (s - p))) (Rectangle z w \ {p}) :=
-    fun s hs => by rw [Pi.add_apply, ← principalPart hs, Pi.sub_apply, sub_add_cancel]
-  have : Set.EqOn f (g + (fun s ↦ A / (s - p))) (RectangleBorder z w) :=
-    principalPart'.mono <| Set.subset_sdiff.mpr
-      ⟨rectangleBorder_subset_rectangle z w,
-        disjoint_singleton_right.mpr
-          (not_mem_rectangleBorder_of_rectangle_mem_nhds pInRectInterior)⟩
-  rw [RectangleIntegral'_congr this]
-  have t1 : RectangleBorderIntegrable g z w :=
-    gHolo.rectangleBorderIntegrable
-  have t2 : HolomorphicOn (fun s ↦ A / (s - p)) (Rectangle z w \ {p}) := by
-    apply DifferentiableOn.mono (t := {p}ᶜ)
-    · apply DifferentiableOn.div
-      · exact differentiableOn_const _
-      · exact DifferentiableOn.sub differentiableOn_id (differentiableOn_const _)
-      · exact fun x hx => by
-          rw [sub_ne_zero]
-          exact hx
-    · rintro s ⟨_, hs⟩
-      exact hs
-  have t3 : RectangleBorderIntegrable (fun s ↦ A / (s - p)) z w :=
-    HolomorphicOn.rectangleBorderIntegrable' t2 pInRectInterior
-  rw [RectangleIntegral', RectangleBorderIntegrable.add t1 t3, smul_add]
-  rw [gHolo.vanishesOnRectangle (by rfl), smul_zero, zero_add]
-  exact ResidueTheoremInRectangle zRe_le_wRe zIm_le_wIm pInRectInterior
-
-set_option maxHeartbeats 1600000 in
 lemma IsBigO_to_BddAbove {f : ℂ → ℂ} {p : ℂ}
     (f_near_p : f =O[𝓝[≠] p] (1 : ℂ → ℂ)) :
     ∃ U ∈ 𝓝 p, BddAbove (norm ∘ f '' (U \ {p})) := by
@@ -2066,562 +1534,13 @@ lemma IsBigO_to_BddAbove {f : ℂ → ℂ} {p : ℂ}
     rw [← fxy]
     simpa [x_not_p] using hU x_in_U
 
-set_option maxHeartbeats 1600000 in
-theorem BddAbove_on_rectangle_of_bdd_near {z w p : ℂ} {f : ℂ → ℂ}
-    (f_cont : ContinuousOn f (Rectangle z w \ {p}))
-    (f_near_p : f =O[𝓝[≠] p] (1 : ℂ → ℂ)) :
-    BddAbove (norm ∘ f '' (Rectangle z w \ {p})) := by
-  obtain ⟨V, V_in_nhds, V_prop⟩ := IsBigO_to_BddAbove f_near_p
-  rw [mem_nhds_iff] at V_in_nhds
-  obtain ⟨W, W_subset, W_open, p_in_W⟩ := V_in_nhds
-  set U := Rectangle z w
-  have : U \ {p} = (U \ W) ∪ ((U ∩ W) \ {p}) := by
-    ext x
-    simp only [Set.mem_sdiff, mem_singleton_iff, mem_union, mem_inter_iff]
-    constructor
-    · intro ⟨xu, x_not_p⟩
-      tauto
-    · intro h
-      rcases h with ⟨h1, h2⟩ | ⟨⟨h1, h2⟩, h3⟩
-      · refine ⟨h1, ?_⟩
-        intro h
-        rw [← h] at p_in_W
-        exact h2 p_in_W
-      · tauto
-  rw [this, image_union]
-  apply BddAbove.union
-  · apply IsCompact.bddAbove_image
-    · apply IsCompact.diff _ W_open
-      exact IsCompact.reProdIm isCompact_uIcc isCompact_uIcc
-    · apply f_cont.norm.mono
-      apply Set.sdiff_subset_sdiff_right
-      simpa
-  · exact V_prop.mono
-      (image_mono <| Set.sdiff_subset_sdiff_left <| subset_trans inter_subset_right W_subset)
-
-set_option maxHeartbeats 1600000 in
-theorem ResidueTheoremOnRectangleWithSimplePole' {f : ℂ → ℂ} {z w p A : ℂ}
-    (zRe_le_wRe : z.re ≤ w.re) (zIm_le_wIm : z.im ≤ w.im)
-    (pInRectInterior : Rectangle z w ∈ 𝓝 p) (fHolo : HolomorphicOn f (Rectangle z w \ {p}))
-    (near_p : (f - (fun s ↦ A / (s - p))) =O[𝓝[≠] p] (1 : ℂ → ℂ)) :
-    RectangleIntegral' f z w = A := by
-  set g := f - (fun s ↦ A / (s - p))
-  have gHolo : HolomorphicOn g (Rectangle z w \ {p}) := by
-    apply DifferentiableOn.sub fHolo
-    intro s hs
-    have : s - p ≠ 0 := sub_ne_zero.mpr hs.2
-    exact  DifferentiableWithinAt.div (by fun_prop) (by fun_prop) this
-  have := BddAbove_on_rectangle_of_bdd_near gHolo.continuousOn near_p
-  obtain ⟨h, ⟨hHolo, hEq⟩⟩ := existsDifferentiableOn_of_bddAbove pInRectInterior gHolo this
-  exact ResidueTheoremOnRectangleWithSimplePole zRe_le_wRe zIm_le_wIm pInRectInterior hHolo hEq
-
 def HasSimplePolesOn (f : ℂ → ℂ) (s : Set ℂ) : Prop :=
   ∀ z ∈ s, (-1 : ℤ) ≤ meromorphicOrderAt f z
 
-set_option maxHeartbeats 1600000 in
 lemma HasSimplePolesOn.mono {f : ℂ → ℂ} {s t : Set ℂ}
     (h : HasSimplePolesOn f t) (hst : s ⊆ t) : HasSimplePolesOn f s := by
   intro z hz
   exact h z (hst hz)
-
-noncomputable def residue (f : ℂ → ℂ) (z₀ : ℂ) : ℂ :=
-  Filter.limUnder (nhdsWithin z₀ {z₀}ᶜ) (fun z ↦ (z - z₀) * f z)
-
-noncomputable def sumResiduesIn (f : ℂ → ℂ) (S : Set ℂ) : ℂ :=
-  ∑' z : S, residue f z
-
-set_option maxHeartbeats 1600000 in
-lemma residue_eq_of_tendsto {f : ℂ → ℂ} {p c : ℂ}
-    (h : Filter.Tendsto (fun z ↦ (z - p) * f z) (nhdsWithin p {p}ᶜ) (nhds c)) :
-    residue f p = c := by
-  unfold residue
-  exact h.limUnder_eq
-
-set_option maxHeartbeats 1600000 in
-lemma residue_analyticAt_eq_zero {f : ℂ → ℂ} {p : ℂ} (hf : AnalyticAt ℂ f p) :
-    residue f p = 0 := by
-  apply residue_eq_of_tendsto
-  have hsub : Filter.Tendsto (fun z : ℂ ↦ z - p) (nhdsWithin p {p}ᶜ) (nhds 0) :=
-    tendsto_sub_nhds_zero_iff.mpr (tendsto_id.mono_left nhdsWithin_le_nhds)
-  have hf' : Filter.Tendsto f (nhdsWithin p {p}ᶜ) (nhds (f p)) :=
-    hf.continuousAt.continuousWithinAt.tendsto
-  simpa using hsub.mul hf'
-
-set_option maxHeartbeats 1600000 in
-lemma simplePole_sub_residue_isBigO_one {f : ℂ → ℂ} {p : ℂ}
-    (hf : MeromorphicAt f p) (hord : meromorphicOrderAt f p = (-1 : ℤ)) :
-    (f - (fun z ↦ residue f p / (z - p))) =O[nhdsWithin p {p}ᶜ] (1 : ℂ → ℂ) := by
-  obtain ⟨g, hg_analytic, hg_ne, hg_eq⟩ := (meromorphicOrderAt_eq_int_iff hf).1 hord
-  have hres : residue f p = g p :=
-    residue_eq_of_tendsto (hg_analytic.continuousAt.continuousWithinAt.tendsto.congr'
-      (show (fun z ↦ (z - p) * f z) =ᶠ[nhdsWithin p {p}ᶜ] g from by
-        filter_upwards [hg_eq, self_mem_nhdsWithin] with z hz hz_ne
-        simp [hz, sub_ne_zero.mpr hz_ne]).symm)
-  have hdslope : (fun z ↦ (z - p)⁻¹ * (g z - g p)) =O[nhdsWithin p {p}ᶜ] (1 : ℂ → ℂ) := by
-    have hcont : ContinuousAt (dslope g p) p :=
-      continuousAt_dslope_same.2 hg_analytic.differentiableAt
-    have hbig : dslope g p =O[nhds p] (1 : ℂ → ℂ) :=
-      hcont.norm.isBoundedUnder_le.isBigO_one ℂ
-    have hbig_ne : dslope g p =O[nhdsWithin p {p}ᶜ] (1 : ℂ → ℂ) :=
-      IsBigO.mono hbig inf_le_left
-    simpa [slope] using! hbig_ne.congr' (dslope_eventuallyEq_slope_nhdsNE (f := g) (a := p)) .rfl
-  refine hdslope.congr' ?_ .rfl
-  filter_upwards [hg_eq, self_mem_nhdsWithin] with z hz hz_ne
-  simp [hz, hres, div_eq_mul_inv, sub_eq_add_neg]; ring
-
-set_option maxHeartbeats 1600000 in
-private lemma intervalIntegral_congr_ae_of_codiscreteWithin_along_path
-    {f g : ℂ → ℂ} {R : Set ℂ}
-    (heq : {s : ℂ | f s = g s} ∈ Filter.codiscreteWithin R)
-    {a b : ℝ} {p : ℝ → ℂ}
-    (hp_an : AnalyticOnNhd ℝ p (Set.uIcc a b))
-    (hp_nonconst : ∀ x ∈ Set.uIcc a b, ¬Filter.EventuallyConst p (nhds x))
-    (hp_maps : Set.MapsTo p (Set.uIcc a b) R) :
-    ∫ x in a..b, f (p x) = ∫ x in a..b, g (p x) := by
-  refine intervalIntegral.integral_congr_ae_restrict (μ := volume) ?_
-  apply ae_restrict_le_codiscreteWithin measurableSet_uIoc
-  change {x : ℝ | f (p x) = g (p x)} ∈ Filter.codiscreteWithin (Set.uIoc a b)
-  simpa [Set.preimage] using Filter.codiscreteWithin_mono Set.uIoc_subset_uIcc
-    (hp_an.preimage_mem_codiscreteWithin hp_nonconst
-      (Filter.codiscreteWithin_mono
-        (by intro s hs; rcases hs with ⟨x, hx, rfl⟩; exact hp_maps hx) heq))
-
-set_option maxHeartbeats 1600000 in
-private lemma meromorphicOrderAt_eq_neg_one_of_simplePole
-    {f : ℂ → ℂ} {U : Set ℂ} {p : ℂ}
-    (hpU : p ∈ U)
-    (hf_simple : HasSimplePolesOn f U)
-    (hpneg : meromorphicOrderAt f p < 0) :
-    meromorphicOrderAt f p = (-1 : ℤ) := by
-  lift meromorphicOrderAt f p to ℤ using hpneg.ne_top with n hn
-  have hsimple : (-1 : ℤ) ≤ n := WithTop.coe_le_coe.mp (hn ▸ hf_simple p hpU)
-  have hneg : n < 0 := by exact_mod_cast hpneg
-  have hn1 : n = -1 := by omega
-  simp [hn1]
-
-set_option maxHeartbeats 1600000 in
-private lemma residue_toMeromorphicNFOn_eq_residue
-    {f : ℂ → ℂ} {U : Set ℂ} {p : ℂ}
-    (hpU : p ∈ U)
-    (hf_mero : MeromorphicOn f U)
-    (hf_simple : HasSimplePolesOn f U)
-    (hpneg : meromorphicOrderAt f p < 0) :
-    residue (toMeromorphicNFOn f U) p = residue f p := by
-  have hmero : MeromorphicAt f p := hf_mero p hpU
-  have h_exists : ∃ c, Filter.Tendsto (fun z : ℂ ↦ (z - p) * f z) (nhdsWithin p ({p}ᶜ)) (nhds c) := by
-    have hmul_mero : MeromorphicAt (fun z : ℂ ↦ (z - p) * f z) p :=
-      (by fun_prop : MeromorphicAt (fun z : ℂ ↦ z - p) p).mul hmero
-    have hmul_nonneg : 0 ≤ meromorphicOrderAt (fun z : ℂ ↦ (z - p) * f z) p := by
-      change 0 ≤ meromorphicOrderAt ((fun z ↦ z - p) * f) p
-      rw [meromorphicOrderAt_mul (by fun_prop : MeromorphicAt (fun z : ℂ ↦ z - p) p) hmero,
-        meromorphicOrderAt_id_sub_const,
-        meromorphicOrderAt_eq_neg_one_of_simplePole hpU hf_simple hpneg]
-      norm_num
-    exact tendsto_nhds_of_meromorphicOrderAt_nonneg hmul_mero hmul_nonneg
-  have h_tendsto : Filter.Tendsto (fun z : ℂ ↦ (z - p) * f z) (nhdsWithin p ({p}ᶜ)) (nhds (residue f p)) := by
-    simpa [residue] using tendsto_nhds_limUnder h_exists
-  have h_eq :
-      (fun z ↦ (z - p) * toMeromorphicNFOn f U z) =ᶠ[nhdsWithin p ({p}ᶜ)]
-        (fun z ↦ (z - p) * f z) := by
-    filter_upwards [hf_mero.toMeromorphicNFOn_eq_self_on_nhdsNE hpU] with z hz
-    simp [hz]
-  exact residue_eq_of_tendsto
-    (h_tendsto.congr' h_eq.symm)
-
-set_option maxHeartbeats 1600000 in
-private lemma horizontalPath_not_eventuallyConst (h : ℝ) (x : ℝ) :
-    ¬Filter.EventuallyConst (fun r : ℝ ↦ (r : ℂ) + (h : ℂ) * Complex.I) (nhds x) := by
-  intro hc
-  obtain ⟨c, hc⟩ := Filter.eventuallyConst_iff_exists_eventuallyEq.1 hc
-  have hpath : HasDerivAt (fun r : ℝ ↦ (r : ℂ) + (h : ℂ) * Complex.I) 1 x := by
-    simpa using (Complex.ofRealCLM.hasDerivAt (x := x)).add_const ((h : ℂ) * Complex.I)
-  have hconst : HasDerivAt (fun r : ℝ ↦ (r : ℂ) + (h : ℂ) * Complex.I) 0 x :=
-    (hasDerivAt_const x c).congr_of_eventuallyEq hc
-  exact one_ne_zero (hpath.unique hconst)
-
-set_option maxHeartbeats 1600000 in
-lemma verticalPath_not_eventuallyConst (r : ℝ) (x : ℝ) :
-    ¬Filter.EventuallyConst (fun y : ℝ ↦ (r : ℂ) + (y : ℂ) * Complex.I) (nhds x) := by
-  intro hc
-  obtain ⟨c, hc⟩ := Filter.eventuallyConst_iff_exists_eventuallyEq.1 hc
-  have hpath : HasDerivAt (fun y : ℝ ↦ (r : ℂ) + (y : ℂ) * Complex.I) Complex.I x := by
-    simpa using ((Complex.ofRealCLM.hasDerivAt (x := x)).mul_const Complex.I).const_add (r : ℂ)
-  have hconst : HasDerivAt (fun y : ℝ ↦ (r : ℂ) + (y : ℂ) * Complex.I) 0 x :=
-    (hasDerivAt_const x c).congr_of_eventuallyEq hc
-  exact Complex.I_ne_zero (hpath.unique hconst)
-
-set_option maxHeartbeats 1600000 in
-private lemma HIntegral_congr_codiscreteWithin {f g : ℂ → ℂ} {R : Set ℂ} {a b c : ℝ}
-    (h_eq : {s : ℂ | f s = g s} ∈ Filter.codiscreteWithin R)
-    (hmaps : ∀ x ∈ Set.uIcc a b, (↑x + ↑c * Complex.I) ∈ R) :
-    HIntegral f a b c = HIntegral g a b c := by
-  unfold HIntegral
-  exact intervalIntegral_congr_ae_of_codiscreteWithin_along_path h_eq
-    (by intro x _; exact (Complex.ofRealCLM.analyticAt x).add analyticAt_const)
-    (fun x _ ↦ horizontalPath_not_eventuallyConst c x) hmaps
-
-set_option maxHeartbeats 1600000 in
-private lemma VIntegral_congr_codiscreteWithin {f g : ℂ → ℂ} {R : Set ℂ} {c a b : ℝ}
-    (h_eq : {s : ℂ | f s = g s} ∈ Filter.codiscreteWithin R)
-    (hmaps : ∀ y ∈ Set.uIcc a b, (↑c + ↑y * Complex.I) ∈ R) :
-    VIntegral f c a b = VIntegral g c a b := by
-  unfold VIntegral; simp only [smul_eq_mul]; congr 1
-  exact intervalIntegral_congr_ae_of_codiscreteWithin_along_path h_eq
-    (by intro y _; exact analyticAt_const.add ((Complex.ofRealCLM.analyticAt y).mul analyticAt_const))
-    (fun x _ ↦ verticalPath_not_eventuallyConst c x) hmaps
-
-set_option maxHeartbeats 1600000 in
-private lemma rectangleIntegral'_toMeromorphicNFOn_eq {f : ℂ → ℂ} {z w : ℂ}
-    (f_mero : MeromorphicOn f (Rectangle z w)) :
-    RectangleIntegral' f z w = RectangleIntegral' (toMeromorphicNFOn f (Rectangle z w)) z w := by
-  classical
-  let R : Set ℂ := Rectangle z w
-  let fNF : ℂ → ℂ := toMeromorphicNFOn f R
-  have h_eq : {s : ℂ | f s = fNF s} ∈ Filter.codiscreteWithin R := by
-    simpa [Filter.EventuallyEq, Filter.Eventually, fNF] using
-      (toMeromorphicNFOn_eqOn_codiscrete (f := f) (U := R) f_mero)
-  have hbot := HIntegral_congr_codiscreteWithin h_eq (by simpa [R] using! mapsTo_rectangle_left_im z w)
-  have htop := HIntegral_congr_codiscreteWithin h_eq (by simpa [R] using! mapsTo_rectangle_right_im z w)
-  have hright := VIntegral_congr_codiscreteWithin h_eq (by simpa [R] using! mapsTo_rectangle_right_re z w)
-  have hleft := VIntegral_congr_codiscreteWithin h_eq (by simpa [R] using! mapsTo_rectangle_left_re z w)
-  unfold RectangleIntegral'; congr 1; unfold RectangleIntegral
-  rw [hbot, htop, hright, hleft]
-
-set_option maxHeartbeats 1600000 in
-private lemma principalPart_meromorphicOn {R : Set ℂ} {polesFin : Finset ℂ} {c : ℂ → ℂ} :
-    MeromorphicOn (fun s ↦ ∑ p ∈ polesFin, c p / (s - p)) R := by
-  intro x _
-  refine MeromorphicAt.fun_sum (G := fun p s ↦ c p / (s - p)) ?_
-  intro p _
-  exact (analyticAt_const.meromorphicAt.div
-    ((analyticAt_id.sub analyticAt_const).meromorphicAt))
-
-set_option maxHeartbeats 1600000 in
-private lemma sub_principalPart_analyticAt_of_not_mem_poles
-    {f : ℂ → ℂ} {polesFin : Finset ℂ} {x : ℂ}
-    (h_nf : MeromorphicNFAt f x)
-    (hxnp : x ∉ polesFin)
-    (hxneg : 0 ≤ meromorphicOrderAt f x) :
-    AnalyticAt ℂ (f - fun s ↦ ∑ p ∈ polesFin, residue f p / (s - p)) x := by
-  have h_f_analytic : AnalyticAt ℂ f x :=
-    h_nf.meromorphicOrderAt_nonneg_iff_analyticAt.1 hxneg
-  have h_principal_analytic : AnalyticAt ℂ (fun s ↦ ∑ p ∈ polesFin, residue f p / (s - p)) x := by
-    refine Finset.analyticAt_fun_sum polesFin ?_
-    intro p hp
-    have hxp : x ≠ p := by
-      intro heq
-      subst heq
-      exact hxnp hp
-    have : AnalyticAt ℂ (fun z : ℂ ↦ residue f p / (z - p)) x := by
-      fun_prop (disch := exact sub_ne_zero.mpr hxp)
-    simpa using this
-  exact h_f_analytic.sub h_principal_analytic
-
-set_option maxHeartbeats 1600000 in
-private lemma meromorphicOrderAt_sub_principalPart_nonneg
-    {f : ℂ → ℂ} {polesFin : Finset ℂ} {p : ℂ}
-    (hpFin : p ∈ polesFin)
-    (h_mero : MeromorphicAt f p)
-    (h_ord : meromorphicOrderAt f p = -1) :
-    0 ≤ meromorphicOrderAt (f - fun s ↦ ∑ q ∈ polesFin, residue f q / (s - q)) p := by
-  have hcore : (f - fun z ↦ residue f p / (z - p)) =O[nhdsWithin p ({p}ᶜ)] (1 : ℂ → ℂ) := by
-    exact simplePole_sub_residue_isBigO_one h_mero h_ord
-  let rest : ℂ → ℂ := fun z ↦ ∑ q ∈ polesFin.erase p, residue f q / (z - q)
-  have hrest_cont : ContinuousAt rest p := by
-    dsimp [rest]
-    refine tendsto_finsetSum _ (fun q hq ↦ ?_)
-    have hpq : p - q ≠ 0 := sub_ne_zero.mpr (Finset.mem_erase.mp hq).1.symm
-    have h_cont : ContinuousAt (fun z : ℂ ↦ residue f q / (z - q)) p := by
-      fun_prop (disch := exact hpq)
-    exact h_cont
-  have hrest : rest =O[nhdsWithin p ({p}ᶜ)] (1 : ℂ → ℂ) := by
-    have hbig : rest =O[nhds p] (1 : ℂ → ℂ) :=
-      hrest_cont.norm.isBoundedUnder_le.isBigO_one ℂ
-    exact IsBigO.mono hbig inf_le_left
-  have hraw_big : (f - fun s ↦ ∑ q ∈ polesFin, residue f q / (s - q)) =O[nhdsWithin p ({p}ᶜ)] (1 : ℂ → ℂ) := by
-    have htmp : (fun z : ℂ ↦ (f z - residue f p / (z - p)) - rest z) =O[nhdsWithin p ({p}ᶜ)] (1 : ℂ → ℂ) :=
-      hcore.sub hrest
-    have hdecomp : (f - fun s ↦ ∑ q ∈ polesFin, residue f q / (s - q)) =
-        (fun z : ℂ ↦ (f z - residue f p / (z - p)) - rest z) := by
-      funext z
-      dsimp [rest]
-      rw [← Finset.add_sum_erase (s := polesFin) (f := fun q ↦ residue f q / (z - q)) hpFin]
-      simp [sub_eq_add_neg, add_assoc, add_comm]
-    simpa [hdecomp, rest] using htmp
-  by_contra hneg
-  have hnorm : Filter.Tendsto (fun z : ℂ ↦ ‖(f - fun s ↦ ∑ q ∈ polesFin, residue f q / (s - q)) z‖) (nhdsWithin p ({p}ᶜ)) Filter.atTop := by
-    rw [tendsto_norm_atTop_iff_cobounded]
-    exact tendsto_cobounded_of_meromorphicOrderAt_neg (not_le.mp hneg)
-  exact (Filter.not_isBoundedUnder_of_tendsto_atTop hnorm) hraw_big.isBoundedUnder_le
-
-set_option maxHeartbeats 1600000 in
-private lemma holoPart_holomorphicOn {f : ℂ → ℂ} {z w : ℂ}
-    (f_mero : MeromorphicOn f (Rectangle z w))
-    (f_simple_poles : HasSimplePolesOn f (Rectangle z w))
-    (f_poles_finite : (Rectangle z w ∩ {z | meromorphicOrderAt f z < 0}).Finite) :
-    HolomorphicOn (toMeromorphicNFOn (toMeromorphicNFOn f (Rectangle z w) -
-      fun s ↦ ∑ p ∈ f_poles_finite.toFinset, residue (toMeromorphicNFOn f (Rectangle z w)) p / (s - p)) (Rectangle z w)) (Rectangle z w) := by
-  classical
-  let R := Rectangle z w
-  let poles := R ∩ {u | meromorphicOrderAt f u < 0}
-  let polesFin := f_poles_finite.toFinset
-  let fNF := toMeromorphicNFOn f R
-  let principalPart := fun s ↦ ∑ p ∈ polesFin, residue fNF p / (s - p)
-  let holoPart := toMeromorphicNFOn (fNF - principalPart) R
-  have h_fNF_mero : MeromorphicOn fNF R := by
-    simpa [fNF] using
-      (meromorphicNFOn_toMeromorphicNFOn (f := f) (U := R)).meromorphicOn
-  have h_principalPart_mero : MeromorphicOn principalPart R := principalPart_meromorphicOn
-  have h_raw_mero : MeromorphicOn (fNF - principalPart) R := h_fNF_mero.sub h_principalPart_mero
-  intro x hx
-  have h_raw_nonneg : 0 ≤ meromorphicOrderAt (fNF - principalPart) x := by
-    by_cases hxp : x ∈ poles
-    · have hpFin : x ∈ polesFin := by simpa [polesFin, poles] using hxp
-      have hord : meromorphicOrderAt f x = (-1 : ℤ) :=
-        meromorphicOrderAt_eq_neg_one_of_simplePole hxp.1 f_simple_poles hxp.2
-      have hordNF : meromorphicOrderAt fNF x = (-1 : ℤ) := by
-        rw [show meromorphicOrderAt fNF x = meromorphicOrderAt f x by
-          simpa [fNF] using
-            (meromorphicOrderAt_toMeromorphicNFOn (f := f) (U := R) f_mero hxp.1)]
-        exact hord
-      exact meromorphicOrderAt_sub_principalPart_nonneg hpFin (h_fNF_mero x hxp.1) hordNF
-    · have hxnp : x ∉ polesFin := by
-        intro h
-        exact hxp (by simpa [polesFin, poles] using h)
-      have h_fNF_nonneg : 0 ≤ meromorphicOrderAt fNF x := by
-        rw [show meromorphicOrderAt fNF x = meromorphicOrderAt f x by
-          simpa [fNF] using
-            (meromorphicOrderAt_toMeromorphicNFOn (f := f) (U := R) f_mero hx)]
-        exact le_of_not_gt fun hxneg => hxp ⟨hx, hxneg⟩
-      have h_fNF_nf : MeromorphicNFAt fNF x := by
-        simpa [fNF] using
-          (meromorphicNFOn_toMeromorphicNFOn (f := f) (U := R) hx)
-      exact (sub_principalPart_analyticAt_of_not_mem_poles h_fNF_nf hxnp h_fNF_nonneg).meromorphicOrderAt_nonneg
-  have h_nf : MeromorphicNFAt holoPart x := by
-    simpa [holoPart] using
-      (meromorphicNFOn_toMeromorphicNFOn (f := fNF - principalPart) (U := R) hx)
-  have h_ord :
-      meromorphicOrderAt holoPart x = meromorphicOrderAt (fNF - principalPart) x := by
-    simpa [holoPart] using
-      (meromorphicOrderAt_toMeromorphicNFOn (f := fNF - principalPart) (U := R) h_raw_mero hx)
-  exact (h_nf.meromorphicOrderAt_nonneg_iff_analyticAt.1 (h_ord.symm ▸ h_raw_nonneg)).differentiableAt.differentiableWithinAt
-
-set_option maxHeartbeats 1600000 in
-private lemma principalPart_borderIntegrable {f : ℂ → ℂ} {z w : ℂ}
-    (f_no_poles_boundary : Disjoint (RectangleBorder z w) {z | meromorphicOrderAt f z < 0})
-    (f_poles_finite : (Rectangle z w ∩ {z | meromorphicOrderAt f z < 0}).Finite) :
-    RectangleBorderIntegrable (fun s ↦ ∑ p ∈ f_poles_finite.toFinset, residue (toMeromorphicNFOn f (Rectangle z w)) p / (s - p)) z w := by
-  classical
-  let R := Rectangle z w
-  let poles := R ∩ {u | meromorphicOrderAt f u < 0}
-  let polesFin := f_poles_finite.toFinset
-  let fNF := toMeromorphicNFOn f R
-  let principalPart := fun s ↦ ∑ p ∈ polesFin, residue fNF p / (s - p)
-  refine ContinuousOn.rectangleBorder_integrable ?_
-  refine continuousOn_finsetSum _ ?_
-  intro p hp s hs
-  have hsp : s ≠ p := fun hsp => Set.disjoint_right.mp f_no_poles_boundary
-    ((by simpa [polesFin, poles] using hp : p ∈ poles).2) (hsp ▸ hs)
-  have : ContinuousAt (fun z : ℂ ↦ residue fNF p / (z - p)) s := by
-    fun_prop (disch := exact sub_ne_zero.mpr hsp)
-  exact this.continuousWithinAt
-
-set_option maxHeartbeats 1600000 in
-private lemma rectangle_mem_nhds_of_interior {z w p : ℂ}
-    (zRe_le_wRe : z.re ≤ w.re) (zIm_le_wIm : z.im ≤ w.im)
-    (hpR : p ∈ Rectangle z w) (hpnot : p ∉ RectangleBorder z w) :
-    Rectangle z w ∈ nhds p := by
-  rw [mem_Rect zRe_le_wRe zIm_le_wIm] at hpR
-  have hp_re_left : z.re < p.re :=
-    lt_of_le_of_ne hpR.1 fun hEq => hpnot
-      (by simp [RectangleBorder, hEq, hpR.2.2.1, hpR.2.2.2, zIm_le_wIm, mem_reProdIm])
-  have hp_re_right : p.re < w.re :=
-    lt_of_le_of_ne hpR.2.1 fun hEq => hpnot
-      (by simp [RectangleBorder, hEq, hpR.2.2.1, hpR.2.2.2, zIm_le_wIm, mem_reProdIm])
-  have hp_im_left : z.im < p.im :=
-    lt_of_le_of_ne hpR.2.2.1 fun hEq => hpnot
-      (by simp [RectangleBorder, hEq, hpR.1, hpR.2.1, zRe_le_wRe, mem_reProdIm])
-  have hp_im_right : p.im < w.im :=
-    lt_of_le_of_ne hpR.2.2.2 fun hEq => hpnot
-      (by simp [RectangleBorder, hEq, hpR.1, hpR.2.1, zRe_le_wRe, mem_reProdIm])
-  rw [rectangle_mem_nhds_iff, mem_reProdIm, Set.uIoo_of_le zRe_le_wRe, Set.uIoo_of_le zIm_le_wIm]
-  exact ⟨⟨hp_re_left, hp_re_right⟩, ⟨hp_im_left, hp_im_right⟩⟩
-
-set_option maxHeartbeats 1600000 in
-private lemma sum_div_rectangleBorderIntegrable {z w : ℂ} {S : Finset ℂ}
-    (hS_disjoint : Disjoint (RectangleBorder z w) S) (c : ℂ → ℂ) :
-    RectangleBorderIntegrable (fun s ↦ ∑ p ∈ S, c p / (s - p)) z w := by
-  refine ContinuousOn.rectangleBorder_integrable ?_
-  refine continuousOn_finsetSum _ ?_
-  intro p hp s hs
-  have hsp : s ≠ p := fun hsp => Set.disjoint_right.mp hS_disjoint hp (hsp ▸ hs)
-  have : ContinuousAt (fun z : ℂ ↦ c p / (z - p)) s := by
-    fun_prop (disch := exact sub_ne_zero.mpr hsp)
-  exact this.continuousWithinAt
-
-set_option maxHeartbeats 1600000 in
-private lemma rectangleIntegral'_sum_div_sub {z w : ℂ} (zRe_le_wRe : z.re ≤ w.re) (zIm_le_wIm : z.im ≤ w.im)
-    {S : Finset ℂ} (hS_subset : (S : Set ℂ) ⊆ Rectangle z w)
-    (hS_disjoint : Disjoint (RectangleBorder z w) S)
-    (c : ℂ → ℂ) :
-    RectangleIntegral' (fun s ↦ ∑ p ∈ S, c p / (s - p)) z w = ∑ p ∈ S, c p := by
-  classical
-  have h_partial_border : ∀ (S' : Finset ℂ), S' ⊆ S → RectangleBorderIntegrable (fun s ↦ ∑ p ∈ S', c p / (s - p)) z w := by
-    intro S' hS'
-    exact sum_div_rectangleBorderIntegrable (Disjoint.mono_right hS' hS_disjoint) c
-  have h_term_integral : ∀ {p : ℂ}, p ∈ S → RectangleIntegral' (fun s ↦ c p / (s - p)) z w = c p :=
-    fun {p} hp => ResidueTheoremInRectangle zRe_le_wRe zIm_le_wIm
-      (rectangle_mem_nhds_of_interior zRe_le_wRe zIm_le_wIm
-        (hS_subset hp) (Set.disjoint_right.mp hS_disjoint hp))
-  have h_partial_integral :
-      ∀ (S' : Finset ℂ), S' ⊆ S →
-        RectangleIntegral' (fun s ↦ ∑ p ∈ S', c p / (s - p)) z w =
-          ∑ p ∈ S', c p := by
-    intro S' hS'
-    revert hS'
-    refine Finset.induction_on S' ?_ ?_
-    · intro _
-      simp [RectangleIntegral', RectangleIntegral, HIntegral, VIntegral]
-    · intro a S' ha ih hS'
-      obtain ⟨haFin, hSsub⟩ := Finset.insert_subset_iff.mp hS'
-      have hterm_border :
-          RectangleBorderIntegrable (fun s ↦ c a / (s - a)) z w :=
-        by simpa using h_partial_border ({a} : Finset ℂ) (Finset.singleton_subset_iff.mpr haFin)
-      have hfun :
-          (fun s ↦ ∑ p ∈ insert a S', c p / (s - p)) =
-            (fun s ↦ c a / (s - a)) +
-              (fun s ↦ ∑ p ∈ S', c p / (s - p)) := by
-        funext s; simp [Finset.sum_insert, ha]
-      have h_add_primed :
-          RectangleIntegral' ((fun s ↦ c a / (s - a)) + (fun s ↦ ∑ p ∈ S', c p / (s - p))) z w =
-            RectangleIntegral' (fun s ↦ c a / (s - a)) z w +
-              RectangleIntegral' (fun s ↦ ∑ p ∈ S', c p / (s - p)) z w := by
-        unfold RectangleIntegral'
-        rw [RectangleBorderIntegrable.add hterm_border (h_partial_border S' hSsub), smul_add]
-      rw [hfun, h_add_primed, h_term_integral haFin, ih hSsub, Finset.sum_insert ha]
-  exact h_partial_integral S (by intro p hp; exact hp)
-
-set_option maxHeartbeats 1600000 in
-private lemma toMeromorphicNFOn_add_integral {f : ℂ → ℂ} {z w : ℂ}
-    (f_mero : MeromorphicOn f (Rectangle z w))
-    (f_no_poles_boundary : Disjoint (RectangleBorder z w) {z | meromorphicOrderAt f z < 0})
-    (f_poles_finite : (Rectangle z w ∩ {z | meromorphicOrderAt f z < 0}).Finite)
-    (f_simple_poles : HasSimplePolesOn f (Rectangle z w)) :
-    RectangleIntegral' (toMeromorphicNFOn f (Rectangle z w)) z w =
-      RectangleIntegral' (toMeromorphicNFOn (toMeromorphicNFOn f (Rectangle z w) -
-        fun s ↦ ∑ p ∈ f_poles_finite.toFinset, residue (toMeromorphicNFOn f (Rectangle z w)) p / (s - p)) (Rectangle z w)) z w +
-      RectangleIntegral' (fun s ↦ ∑ p ∈ f_poles_finite.toFinset, residue (toMeromorphicNFOn f (Rectangle z w)) p / (s - p)) z w := by
-  let R : Set ℂ := Rectangle z w
-  let poles : Set ℂ := R ∩ {u | meromorphicOrderAt f u < 0}
-  let polesFin : Finset ℂ := f_poles_finite.toFinset
-  let fNF : ℂ → ℂ := toMeromorphicNFOn f R
-  let principalPart : ℂ → ℂ := fun s ↦ ∑ p ∈ polesFin, residue fNF p / (s - p)
-  let holoPart : ℂ → ℂ := toMeromorphicNFOn (fNF - principalPart) R
-  have h_holoPart_border : RectangleBorderIntegrable holoPart z w :=
-    (holoPart_holomorphicOn f_mero f_simple_poles f_poles_finite).rectangleBorderIntegrable
-  have h_fNF_eq :
-      Set.EqOn fNF (holoPart + principalPart) (RectangleBorder z w) := by
-    intro s hs
-    have hsR : s ∈ R := rectangleBorder_subset_rectangle z w hs
-    have hsnp : s ∉ poles := fun hsp => Set.disjoint_right.mp f_no_poles_boundary hsp.2 hs
-    have hraw_analytic : AnalyticAt ℂ (fNF - principalPart) s := by
-      have h_fNF_nonneg : 0 ≤ meromorphicOrderAt fNF s := by
-        rw [show meromorphicOrderAt fNF s = meromorphicOrderAt f s by
-          simpa [fNF] using
-            (meromorphicOrderAt_toMeromorphicNFOn (f := f) (U := R) f_mero hsR)]
-        exact le_of_not_gt fun hsneg => hsnp ⟨hsR, hsneg⟩
-      exact sub_principalPart_analyticAt_of_not_mem_poles
-        (by simpa [fNF] using meromorphicNFOn_toMeromorphicNFOn (f := f) (U := R) hsR)
-        (fun h => hsnp (by simpa [polesFin, poles] using h))
-        h_fNF_nonneg
-    have hs_eq : holoPart s = (fNF - principalPart) s := by
-      rw [show holoPart = toMeromorphicNFOn (fNF - principalPart) R by rfl]
-      have h_fNF_mero : MeromorphicOn fNF R := by
-        simpa [fNF] using (meromorphicNFOn_toMeromorphicNFOn (f := f) (U := R)).meromorphicOn
-      have hf_sub_mero : MeromorphicOn (fNF - principalPart) R :=
-        h_fNF_mero.sub principalPart_meromorphicOn
-      rw [toMeromorphicNFOn_eq_toMeromorphicNFAt (f := fNF - principalPart) (U := R) hf_sub_mero hsR]
-      exact congr_fun (toMeromorphicNFAt_eq_self.2 hraw_analytic.meromorphicNFAt) s
-    calc
-      fNF s = (fNF - principalPart) s + principalPart s := by simp
-      _ = holoPart s + principalPart s := by rw [← hs_eq]
-  rw [RectangleIntegral'_congr h_fNF_eq, RectangleIntegral',
-    RectangleBorderIntegrable.add h_holoPart_border
-      (principalPart_borderIntegrable f_no_poles_boundary f_poles_finite), smul_add]
-
-set_option maxHeartbeats 1600000 in
-lemma RectangleIntegral'_eq_sumResiduesIn {f : ℂ → ℂ} {z w : ℂ}
-    (zRe_le_wRe : z.re ≤ w.re) (zIm_le_wIm : z.im ≤ w.im)
-    (f_mero : MeromorphicOn f (Rectangle z w))
-    (f_no_poles_boundary : Disjoint (RectangleBorder z w) {z | meromorphicOrderAt f z < 0})
-    (f_poles_finite : (Rectangle z w ∩ {z | meromorphicOrderAt f z < 0}).Finite)
-    (f_simple_poles : HasSimplePolesOn f (Rectangle z w)) :
-    RectangleIntegral' f z w = sumResiduesIn f (Rectangle z w ∩ {z | meromorphicOrderAt f z < 0}) := by
-  let R : Set ℂ := Rectangle z w
-  let poles : Set ℂ := R ∩ {u | meromorphicOrderAt f u < 0}
-  let polesFin : Finset ℂ := f_poles_finite.toFinset
-  let fNF : ℂ → ℂ := toMeromorphicNFOn f R
-  let principalPart : ℂ → ℂ := fun s ↦ ∑ p ∈ polesFin, residue fNF p / (s - p)
-  let holoPart : ℂ → ℂ := toMeromorphicNFOn (fNF - principalPart) R
-  have h_residue_congr : sumResiduesIn f poles = sumResiduesIn fNF poles := by
-    rw [sumResiduesIn, sumResiduesIn]
-    apply tsum_congr
-    intro p
-    exact (residue_toMeromorphicNFOn_eq_residue p.2.1 f_mero f_simple_poles p.2.2).symm
-  have h_principalPart_integral : RectangleIntegral' principalPart z w = sumResiduesIn fNF poles := by
-    have h_sum : RectangleIntegral' principalPart z w = ∑ p ∈ polesFin, residue fNF p := by
-      apply rectangleIntegral'_sum_div_sub zRe_le_wRe zIm_le_wIm
-      · intro p hp
-        dsimp [polesFin, poles, R] at hp
-        simp only [Finset.mem_coe, Set.Finite.mem_toFinset] at hp
-        exact hp.1
-      · exact Disjoint.mono_right (by rw [f_poles_finite.coe_toFinset]; exact Set.inter_subset_right) f_no_poles_boundary
-    rw [h_sum]
-    have h_eq_poles : poles = ↑polesFin := by
-      dsimp [poles, polesFin, R]
-      exact f_poles_finite.coe_toFinset.symm
-    rw [sumResiduesIn, h_eq_poles,
-      tsum_fintype (f := fun p : (polesFin : Set ℂ) => residue fNF p),
-      ← Finset.sum_coe_sort polesFin]; rfl
-  calc
-    RectangleIntegral' f z w = RectangleIntegral' fNF z w := rectangleIntegral'_toMeromorphicNFOn_eq f_mero
-    _ = RectangleIntegral' holoPart z w + RectangleIntegral' principalPart z w :=
-      toMeromorphicNFOn_add_integral f_mero f_no_poles_boundary f_poles_finite f_simple_poles
-    _ = 0 + sumResiduesIn fNF poles := by
-      rw [h_principalPart_integral]
-      rw [RectangleIntegral',
-        (holoPart_holomorphicOn f_mero f_simple_poles f_poles_finite).vanishesOnRectangle subset_rfl]
-      simp
-    _ = sumResiduesIn fNF poles := by simp
-    _ = sumResiduesIn f poles := h_residue_congr.symm
-
-set_option maxHeartbeats 1600000 in
-lemma residue_eq_zero_of_not_pole_of_meromorphicAt {F : ℂ → ℂ} {s : ℂ}
-    (hs_mero : MeromorphicAt F s) (hs_not_pole : 0 ≤ meromorphicOrderAt F s) :
-    residue F s = 0 := by
-  apply residue_eq_of_tendsto
-  obtain ⟨c, hc⟩ := tendsto_nhds_of_meromorphicOrderAt_nonneg hs_mero hs_not_pole
-  have hsub : Filter.Tendsto (fun z : ℂ ↦ z - s) (nhdsWithin s {s}ᶜ) (nhds 0) :=
-    tendsto_sub_nhds_zero_iff.mpr (tendsto_id.mono_left nhdsWithin_le_nhds)
-  simpa using hsub.mul hc
-
-set_option maxHeartbeats 1600000 in
-lemma sumResiduesIn_inter_eq_of_set_eq {F : ℂ → ℂ} {Rn S2 P : Set ℂ}
-    (h_set_eq : Rn ∩ P = S2 ∩ P)
-    (h_residue_zero : ∀ s ∈ S2, s ∉ P → residue F s = 0) :
-    sumResiduesIn F (Rn ∩ P) = sumResiduesIn F S2 := by
-  rw [sumResiduesIn, sumResiduesIn, tsum_subtype, tsum_subtype]
-  apply tsum_congr
-  intro s
-  by_cases hs_S2 : s ∈ S2
-  · by_cases hs_pole : s ∈ P
-    · have hs_rect_pole : s ∈ Rn ∩ P := h_set_eq.symm ▸ ⟨hs_S2, hs_pole⟩
-      simp [hs_S2, hs_rect_pole]
-    · have hs_not_rect_pole : s ∉ Rn ∩ P := fun hs => hs_pole hs.2
-      have hres0 : residue F s = 0 := h_residue_zero s hs_S2 hs_pole
-      simp [hs_S2, hs_not_rect_pole, hres0]
-  · have hs_not_rect_pole : s ∉ Rn ∩ P := fun hs => hs_S2 (h_set_eq ▸ hs).1
-    simp [hs_S2, hs_not_rect_pole]
 
 end
 
@@ -3379,7 +2298,6 @@ namespace Zeta23
 
 namespace RvM
 
-set_option maxHeartbeats 1600000 in
 theorem analyticOnNhd_riemannZeta {S : Set ℂ} (hS : (1 : ℂ) ∉ S) :
     AnalyticOnNhd ℂ riemannZeta S := by
   have h : AnalyticOnNhd ℂ riemannZeta ({1}ᶜ : Set ℂ) :=
@@ -3387,7 +2305,6 @@ theorem analyticOnNhd_riemannZeta {S : Set ℂ} (hS : (1 : ℂ) ∉ S) :
       (fun s hs => (differentiableAt_riemannZeta hs).differentiableWithinAt) isOpen_compl_singleton
   exact h.mono (Set.subset_compl_singleton_iff.mpr hS)
 
-set_option maxHeartbeats 1600000 in
 theorem norm_riemannZeta_le_of_re_pos {s : ℂ} (hσ : 0 < s.re) (hs : s ≠ 1) :
     ‖riemannZeta s‖ ≤ 1 / 2 + 1 / ‖1 - s‖ + ‖s‖ / s.re := by
   have hs0 : s ≠ 0 := fun h => by simp [h] at hσ
@@ -3406,7 +2323,6 @@ theorem norm_riemannZeta_le_of_re_pos {s : ℂ} (hσ : 0 < s.re) (hs : s ≠ 1) 
     _ ≤ 1 / 2 + 1 / ‖1 - s‖ + ‖s‖ * (1 / s.re) := by gcongr
     _ = 1 / 2 + 1 / ‖1 - s‖ + ‖s‖ / s.re := by ring
 
-set_option maxHeartbeats 1600000 in
 theorem zeta_growth_right_at (s : ℂ) (hσ : (0.15 : ℝ) ≤ s.re) (h1 : 1 ≤ ‖s - 1‖) :
     ‖riemannZeta s‖ ≤ 20 / 3 * (|s.im| + 3) ^ (1 : ℝ) := by
   rw [Real.rpow_one]
@@ -3431,13 +2347,11 @@ theorem zeta_growth_right_at (s : ℂ) (hσ : (0.15 : ℝ) ≤ s.re) (h1 : 1 ≤
   have ht : 0 ≤ |s.im| := abs_nonneg _
   linarith [h, h1', h2, ht]
 
-set_option maxHeartbeats 1600000 in
 theorem zeta_growth_right :
     ∃ A C : ℝ, 0 < C ∧ ∀ s : ℂ, (0.15 : ℝ) ≤ s.re → 1 ≤ ‖s - 1‖ →
       ‖riemannZeta s‖ ≤ C * (|s.im| + 3) ^ A :=
   ⟨1, 20 / 3, by norm_num, zeta_growth_right_at⟩
 
-set_option maxHeartbeats 1600000 in
 theorem norm_riemannZeta_sub_one_le {s : ℂ} (hs : 2 ≤ s.re) :
     ‖riemannZeta s - 1‖ ≤ Real.pi ^ 2 / 6 - 1 := by
   have hs1 : 1 < s.re := by linarith
@@ -3479,12 +2393,10 @@ theorem norm_riemannZeta_sub_one_le {s : ℂ} (hs : 2 ≤ s.re) :
     _ ≤ ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ 2 := hsum'.norm.tsum_le_tsum hle htwo.summable
     _ = Real.pi ^ 2 / 6 - 1 := htwo.tsum_eq
 
-set_option maxHeartbeats 1600000 in
 lemma pi_sq_div_six_sub_one_lt_one : Real.pi ^ 2 / 6 - 1 < 1 := by
   have := Real.pi_lt_d2
   nlinarith [Real.pi_pos]
 
-set_option maxHeartbeats 1600000 in
 theorem norm_riemannZeta_ge_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
     2 - Real.pi ^ 2 / 6 ≤ ‖riemannZeta s‖ := by
   have h := norm_riemannZeta_sub_one_le hs
@@ -3494,12 +2406,10 @@ theorem norm_riemannZeta_ge_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
   simp only [norm_one] at h'
   linarith
 
-set_option maxHeartbeats 1600000 in
 lemma one_third_lt_two_sub_pi_sq_div_six : (1 / 3 : ℝ) < 2 - Real.pi ^ 2 / 6 := by
   have := Real.pi_lt_d2
   nlinarith [Real.pi_pos]
 
-set_option maxHeartbeats 1600000 in
 theorem zeta_lower_bound_two : ∀ t : ℝ, (1 / 3 : ℝ) ≤ ‖riemannZeta (2 + t * I)‖ := by
   intro t
   have h := norm_riemannZeta_ge_of_two_le_re (s := 2 + t * I) (by simp)
@@ -3525,17 +2435,13 @@ noncomputable section
 
 namespace Zeta23
 
-set_option maxHeartbeats 1600000 in
 @[simp] lemma reflect_re (ρ : ℂ) : (reflect ρ).re = 1 - ρ.re := by simp [reflect]
 
-set_option maxHeartbeats 1600000 in
 @[simp] lemma reflect_im (ρ : ℂ) : (reflect ρ).im = ρ.im := by simp [reflect]
 
-set_option maxHeartbeats 1600000 in
 @[simp] lemma reflect_reflect (ρ : ℂ) : reflect (reflect ρ) = ρ := by
   simp [reflect]
 
-set_option maxHeartbeats 1600000 in
 lemma reflect_injective : Function.Injective reflect :=
   Function.LeftInverse.injective reflect_reflect
 
@@ -3543,11 +2449,9 @@ namespace ZeroConfig
 
 variable (Z : ZeroConfig) (T₁ T₂ : ℝ)
 
-set_option maxHeartbeats 1600000 in
 lemma reflect_mem_window {ρ : ℂ} (h : ρ ∈ Z.window T₁ T₂) : reflect ρ ∈ Z.window T₁ T₂ :=
   ⟨Z.reflect_mem ρ h.1, by simpa [reflect_im] using h.2⟩
 
-set_option maxHeartbeats 1600000 in
 theorem N_le_two_mul_half :
     (Z.N T₁ T₂ : ℝ) ≤ 2 * ∑ᶠ ρ ∈ Z.window T₁ T₂ ∩ {ρ | 1 / 2 ≤ ρ.re}, (Z.mult ρ : ℝ) := by
   have hW : (Z.window T₁ T₂).Finite := Z.window_finite T₁ T₂
@@ -3611,7 +2515,6 @@ noncomputable section
 
 namespace Zeta23.RvM
 
-set_option maxHeartbeats 1600000 in
 theorem riemannZeta_zeros_finite_of_isCompact {K : Set ℂ} (hK : IsCompact K) :
     (K ∩ {ρ : ℂ | ρ ≠ 1 ∧ riemannZeta ρ = 0}).Finite := by
   choose t ht hfin using riemannZeta_zeros_locallyFinite
@@ -3623,21 +2526,18 @@ theorem riemannZeta_zeros_finite_of_isCompact {K : Set ℂ} (hK : IsCompact K) :
 
 def gfun (s₀ c u : ℂ) (z : ℂ) : ℂ := riemannZeta (s₀ + c * z) * u
 
-set_option maxHeartbeats 1600000 in
 lemma comp_affine_analyticAt {s₀ c z : ℂ} (h : s₀ + c * z ≠ 1) :
     AnalyticAt ℂ (fun z : ℂ => riemannZeta (s₀ + c * z)) z := by
   have hζ : AnalyticAt ℂ riemannZeta (s₀ + c * z) := riemannZeta_analyticOnNhd_compl_one _ h
   have haff : AnalyticAt ℂ (fun z : ℂ => s₀ + c * z) z := by fun_prop
   exact hζ.comp_of_eq haff rfl
 
-set_option maxHeartbeats 1600000 in
 lemma gfun_analyticAt {s₀ c u z : ℂ} (h : s₀ + c * z ≠ 1) : AnalyticAt ℂ (gfun s₀ c u) z := by
   have h1 := comp_affine_analyticAt h
   have h2 : AnalyticAt ℂ (fun _ : ℂ => u) z := analyticAt_const
   have := h1.mul h2
   exact this
 
-set_option maxHeartbeats 1600000 in
 lemma analyticOrderNatAt_gfun {s₀ c u w : ℂ} (hc : c ≠ 0) (hu : u ≠ 0) (h : s₀ + c * w ≠ 1) :
     analyticOrderNatAt (gfun s₀ c u) w = zeroMult (s₀ + c * w) := by
   unfold analyticOrderNatAt zeroMult gfun
@@ -3657,7 +2557,6 @@ lemma analyticOrderNatAt_gfun {s₀ c u w : ℂ} (hc : c ≠ 0) (hu : u ≠ 0) (
 
 def NhalfR (t : ℝ) : ℝ := ∑ᶠ ρ ∈ zetaZeroConfig.window t (t + 1) ∩ {ρ | 1/2 ≤ ρ.re}, (zeroMult ρ : ℝ)
 
-set_option maxHeartbeats 1600000 in
 theorem half_count_large :
     ∃ A₁ : ℝ, ∀ t : ℝ, 4 ≤ |t| → NhalfR t ≤ A₁ * Real.log (|t| + 3) := by
   obtain ⟨A, C, hC, hgrowth⟩ := zeta_growth_right
@@ -3816,7 +2715,6 @@ theorem half_count_large :
         mul_le_mul_of_nonneg_left hlogB (by positivity)
     _ = _ := by ring
 
-set_option maxHeartbeats 1600000 in
 theorem count_small (t : ℝ) (ht : |t| ≤ 4) : (Ncount t (t + 1) : ℝ) ≤ Ncount (-4) 5 := by
   obtain ⟨h1, h2⟩ := abs_le.mp ht
   have hsub : zetaZeroConfig.window t (t + 1) ⊆ zetaZeroConfig.window (-4) 5 := by
@@ -3826,7 +2724,6 @@ theorem count_small (t : ℝ) (ht : |t| ≤ 4) : (Ncount t (t + 1) : ℝ) ≤ Nc
   rw [zetaZeroConfig_N, zetaZeroConfig_N] at h'
   exact_mod_cast h'
 
-set_option maxHeartbeats 1600000 in
 theorem zeta_local_zero_count : ∃ A₀ : ℝ, 1 ≤ A₀ ∧ ∀ t : ℝ,
     (Ncount t (t + 1) : ℝ) ≤ A₀ * Real.log (|t| + 3) := by
   obtain ⟨A₁, hA₁⟩ := half_count_large
@@ -3956,7 +2853,6 @@ namespace Zeta23
 
 namespace Analytic
 
-set_option maxHeartbeats 1600000 in
 theorem residueTheorem_finset {f : ℂ → ℂ} {z w : ℂ} (hre : z.re ≤ w.re) (him : z.im ≤ w.im)
     (S : Finset ℂ) (A : ℂ → ℂ)
     (hS : ∀ p ∈ S, Rectangle z w ∈ 𝓝 p)
@@ -4067,7 +2963,6 @@ theorem residueTheorem_finset {f : ℂ → ℂ} {z w : ℂ} (hre : z.re ≤ w.re
     show RectangleIntegral' f₂ z w + RectangleIntegral' P z w = _
     rw [ih', ResidueTheoremInRectangle hre him hp, add_comm]
 
-set_option maxHeartbeats 1600000 in
 theorem rectangleIntegral'_mul_logDeriv_of_poles {f g : ℂ → ℂ} {z w : ℂ} (hre : z.re ≤ w.re)
     (him : z.im ≤ w.im) (Z P : Finset ℂ) (hZP : Disjoint Z P)
     (hPint : ∀ p ∈ P, Rectangle z w ∈ 𝓝 p)
@@ -4249,7 +3144,6 @@ theorem rectangleIntegral'_mul_logDeriv_of_poles {f g : ℂ → ℂ} {z w : ℂ}
         (hcont.sub (hslope.const_mul (m q : ℂ))).isBigO_one ℂ
       exact hO.congr' hexp EventuallyEq.rfl
 
-set_option maxHeartbeats 1600000 in
 theorem rectangleIntegral'_mul_logDeriv {f g : ℂ → ℂ} {z w : ℂ} (hre : z.re ≤ w.re)
     (him : z.im ≤ w.im)
     (hf : AnalyticOnNhd ℂ f (Rectangle z w)) (hg : AnalyticOnNhd ℂ g (Rectangle z w))
@@ -4286,11 +3180,9 @@ namespace Zeta23.RvM
 
 def rightHalfPlane : Set ℂ := {s : ℂ | 0 < s.re}
 
-set_option maxHeartbeats 1600000 in
 lemma isOpen_rightHalfPlane : IsOpen rightHalfPlane :=
   isOpen_lt continuous_const Complex.continuous_re
 
-set_option maxHeartbeats 1600000 in
 lemma Gamma_half_differentiableAt {s : ℂ} (hs : 0 < s.re) : DifferentiableAt ℂ Complex.Gamma (s / 2) := by
   apply Complex.differentiableAt_Gamma
   intro m h
@@ -4299,7 +3191,6 @@ lemma Gamma_half_differentiableAt {s : ℂ} (hs : 0 < s.re) : DifferentiableAt �
   have : (0:ℝ) ≤ m := Nat.cast_nonneg m
   linarith
 
-set_option maxHeartbeats 1600000 in
 lemma Gammaℝ_differentiableOn : DifferentiableOn ℂ Complex.Gammaℝ rightHalfPlane := by
   intro s hs
   apply DifferentiableAt.differentiableWithinAt
@@ -4312,11 +3203,9 @@ lemma Gammaℝ_differentiableOn : DifferentiableOn ℂ Complex.Gammaℝ rightHal
   rw [this]
   exact h1.mul h2
 
-set_option maxHeartbeats 1600000 in
 lemma Gammaℝ_analyticOnNhd : AnalyticOnNhd ℂ Complex.Gammaℝ rightHalfPlane :=
   Gammaℝ_differentiableOn.analyticOnNhd isOpen_rightHalfPlane
 
-set_option maxHeartbeats 1600000 in
 lemma logDeriv_Gammaℝ_differentiableOn : DifferentiableOn ℂ (logDeriv Complex.Gammaℝ) rightHalfPlane := by
   have hA := Gammaℝ_analyticOnNhd
   have hd : DifferentiableOn ℂ (deriv Complex.Gammaℝ) rightHalfPlane := hA.deriv.differentiableOn
@@ -4325,7 +3214,6 @@ lemma logDeriv_Gammaℝ_differentiableOn : DifferentiableOn ℂ (logDeriv Comple
   rw [this]
   exact hd.div hA.differentiableOn fun s hs => Complex.Gammaℝ_ne_zero_of_re_pos hs
 
-set_option maxHeartbeats 1600000 in
 theorem logDeriv_Gammaℝ {s : ℂ} (hs : 0 < s.re) :
     logDeriv Complex.Gammaℝ s = -(Real.log Real.pi : ℂ) / 2 + (1/2 : ℂ) * Complex.digamma (s / 2) := by
   have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
@@ -4367,7 +3255,6 @@ theorem logDeriv_Gammaℝ {s : ℂ} (hs : 0 < s.re) :
     rw [this]; ring
   rw [h1, h2]
 
-set_option maxHeartbeats 1600000 in
 theorem re_logDeriv_Gammaℝ_half (t : ℝ) :
     (logDeriv Complex.Gammaℝ (1/2 + t * I)).re = Real.pi * mu t := by
   rw [logDeriv_Gammaℝ (by simp)]
@@ -4380,7 +3267,6 @@ theorem re_logDeriv_Gammaℝ_half (t : ℝ) :
   simp
   ring
 
-set_option maxHeartbeats 1600000 in
 theorem gamma_side {T₁ T₂ : ℝ} (_h0 : 0 < T₁) (_h0' : 0 < T₂) :
     (1 / Real.pi) * (halfContour (logDeriv Complex.Gammaℝ) T₁ T₂).im = ∫ t in T₁..T₂, mu t := by
   set F := logDeriv Complex.Gammaℝ with hF
@@ -4418,11 +3304,9 @@ theorem gamma_side {T₁ T₂ : ℝ} (_h0 : 0 < T₁) (_h0' : 0 < T₂) :
   rw [intervalIntegral.integral_const_mul]
   field_simp
 
-set_option maxHeartbeats 1600000 in
 theorem mu_continuous (hΓ : Zeta23.GammaFacts) : Continuous mu :=
   hΓ.smooth.continuous
 
-set_option maxHeartbeats 1600000 in
 theorem mu_le_log (hΓ : Zeta23.GammaFacts) : ∃ C : ℝ, 0 < C ∧ ∀ τ : ℝ, 1 ≤ τ →
     |mu τ| ≤ C * Real.log (τ + 3) := by
   obtain ⟨C₀, hC₀⟩ := hΓ.stirling
@@ -4505,7 +3389,6 @@ noncomputable section
 
 namespace Zeta23.RvM
 
-set_option maxHeartbeats 1600000 in
 lemma finite_zeros_closedBall {f : ℂ → ℂ} {R r : ℝ} (hrR : r < R)
     (hA : AnalyticOnNhd ℂ f (Metric.ball 0 R)) {z₀ : ℂ} (hz₀ : z₀ ∈ Metric.ball 0 R)
     (hfz₀ : f z₀ ≠ 0) : {z : ℂ | ‖z‖ ≤ r ∧ f z = 0}.Finite := by
@@ -4533,7 +3416,6 @@ lemma finite_zeros_closedBall {f : ℂ → ℂ} {R r : ℝ} (hrR : r < R)
 
 def symZeta (T : ℝ) (z : ℂ) : ℂ := (riemannZeta (z + T * I) + riemannZeta (z - T * I)) / 2
 
-set_option maxHeartbeats 1600000 in
 lemma ne_one_of_im_large {T : ℝ} {z : ℂ} (hT : 4 ≤ T) (hz : ‖z‖ ≤ 2) :
     z + 2 + T * I ≠ 1 ∧ z + 2 - T * I ≠ 1 := by
   constructor <;> intro h
@@ -4550,7 +3432,6 @@ lemma ne_one_of_im_large {T : ℝ} {z : ℂ} (hT : 4 ≤ T) (hz : ‖z‖ ≤ 2)
     have := abs_le.mp (this.trans hz)
     linarith [this.1, this.2]
 
-set_option maxHeartbeats 1600000 in
 lemma symZeta_analyticAt {T : ℝ} {z : ℂ} (h1 : z + T * I ≠ 1) (h2 : z - T * I ≠ 1) :
     AnalyticAt ℂ (symZeta T) z := by
   unfold symZeta
@@ -4564,7 +3445,6 @@ lemma symZeta_analyticAt {T : ℝ} {z : ℂ} (h1 : z + T * I ≠ 1) (h2 : z - T 
     exact hζ.comp_of_eq (by fun_prop) rfl
   exact (ha.add hb).div_const
 
-set_option maxHeartbeats 1600000 in
 lemma symZeta_ofReal {T : ℝ} (σ : ℝ) (h1 : (σ:ℂ) + T * I ≠ 1) :
     symZeta T σ = (((riemannZeta ((σ:ℂ) + T * I)).re : ℝ) : ℂ) := by
   unfold symZeta
@@ -4578,7 +3458,6 @@ lemma symZeta_ofReal {T : ℝ} (σ : ℝ) (h1 : (σ:ℂ) + T * I ≠ 1) :
   push_cast
   ring
 
-set_option maxHeartbeats 1600000 in
 theorem reZeroSet_card_le_of_growth {A C : ℝ} (hC : 0 < C)
     (hgrowth : ∀ s : ℂ, (0.15 : ℝ) ≤ s.re → 1 ≤ ‖s - 1‖ →
       ‖riemannZeta s‖ ≤ C * (|s.im| + 3) ^ A) :
@@ -4828,7 +3707,6 @@ theorem reZeroSet_card_le_of_growth {A C : ℝ} (hC : 0 < C)
         mul_le_mul_of_nonneg_left hlogB (by positivity)
     _ = _ := by ring
 
-set_option maxHeartbeats 1600000 in
 theorem reZeroSet_card_le : ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
     (reZeroSet T).Finite ∧ ((reZeroSet T).ncard : ℝ) ≤ C * Real.log T := by
   obtain ⟨A, C, hC, hgrowth⟩ := zeta_growth_right
@@ -4858,14 +3736,12 @@ section Variation
 
 variable {T : ℝ}
 
-set_option maxHeartbeats 1600000 in
 lemma ofReal_add_mul_I_ne_one (hT : T ≠ 0) (σ : ℝ) : (σ : ℂ) + T * I ≠ 1 := by
   intro h
   have := congrArg Complex.im h
   simp at this
   exact hT this
 
-set_option maxHeartbeats 1600000 in
 lemma hasDerivAt_riemannZeta_horizontal (hT : T ≠ 0) (σ : ℝ) :
     HasDerivAt (fun σ : ℝ => riemannZeta (σ + T * I)) (deriv riemannZeta (σ + T * I)) σ := by
   have hζ : HasDerivAt riemannZeta (deriv riemannZeta (σ + T * I)) (σ + T * I) :=
@@ -4875,19 +3751,16 @@ lemma hasDerivAt_riemannZeta_horizontal (hT : T ≠ 0) (σ : ℝ) :
     simpa using h1.add_const ((T : ℂ) * I)
   exact (hζ.comp σ hγ).congr_deriv (mul_one _)
 
-set_option maxHeartbeats 1600000 in
 lemma continuous_riemannZeta_horizontal (hT : T ≠ 0) :
     Continuous (fun σ : ℝ => riemannZeta (σ + T * I)) :=
   continuous_iff_continuousAt.mpr fun σ => (hasDerivAt_riemannZeta_horizontal hT σ).continuousAt
 
-set_option maxHeartbeats 1600000 in
 lemma continuous_deriv_riemannZeta_horizontal (hT : T ≠ 0) :
     Continuous (fun σ : ℝ => deriv riemannZeta (σ + T * I)) := by
   have hγ : Continuous (fun σ : ℝ => (σ : ℂ) + T * I) := by fun_prop
   have hA : AnalyticOnNhd ℂ riemannZeta ({1}ᶜ : Set ℂ) := analyticOnNhd_riemannZeta (by simp)
   exact hA.deriv.continuousOn.comp_continuous hγ (fun σ => ofReal_add_mul_I_ne_one hT σ)
 
-set_option maxHeartbeats 1600000 in
 lemma continuousOn_logDeriv_horizontal (hT : T ≠ 0)
     (hnz : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0) :
     ContinuousOn (fun σ : ℝ => logDeriv riemannZeta (σ + T * I)) (Set.Icc (1/2 : ℝ) 2) := by
@@ -4897,7 +3770,6 @@ lemma continuousOn_logDeriv_horizontal (hT : T ≠ 0)
       (continuous_riemannZeta_horizontal hT).continuousOn hnz
   exact h.congr (fun σ _ => by rw [logDeriv_apply])
 
-set_option maxHeartbeats 1600000 in
 lemma intervalIntegrable_logDeriv_horizontal (hT : T ≠ 0)
     (hnz : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
     {u v : ℝ} (hu : u ∈ Set.Icc (1/2 : ℝ) 2) (hv : v ∈ Set.Icc (1/2 : ℝ) 2) :
@@ -4905,7 +3777,6 @@ lemma intervalIntegrable_logDeriv_horizontal (hT : T ≠ 0)
   ((continuousOn_logDeriv_horizontal hT hnz).mono
     (Set.uIcc_subset_Icc hu hv)).intervalIntegrable
 
-set_option maxHeartbeats 1600000 in
 lemma im_integral_le_two_pi (hT : T ≠ 0)
     (hnz : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
     {u v : ℝ} (hu : 1/2 ≤ u) (huv : u < v) (hv : v ≤ 2)
@@ -4987,7 +3858,6 @@ lemma im_integral_le_two_pi (hT : T ≠ 0)
     _ ≤ Real.pi + Real.pi := add_le_add (Complex.abs_arg_le_pi _) (Complex.abs_arg_le_pi _)
     _ = 2 * Real.pi := by ring
 
-set_option maxHeartbeats 1600000 in
 lemma im_integral_logDeriv_le_aux (hT : T ≠ 0)
     (hnz : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
     (P : Finset ℝ) (hP : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, (riemannZeta (σ + T * I)).re = 0 → σ ∈ P) :
@@ -5066,7 +3936,6 @@ lemma im_integral_logDeriv_le_aux (hT : T ≠ 0)
       _ ≤ 2 * Real.pi * ((S₁.card : ℝ) + 1) + 2 * Real.pi * ((S₂.card : ℝ) + 1) := add_le_add e1 e2
       _ ≤ 2 * Real.pi * ((S.card : ℝ) + 1) := by nlinarith [Real.pi_pos]
 
-set_option maxHeartbeats 1600000 in
 theorem im_integral_logDeriv_le (hT : T ≠ 0)
     (hnz : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
     (hfin : (reZeroSet T).Finite) :
@@ -5085,7 +3954,6 @@ theorem im_integral_logDeriv_le (hT : T ≠ 0)
 
 end Variation
 
-set_option maxHeartbeats 1600000 in
 lemma riemannZeta_ne_zero_on_segment {T : ℝ} (hord : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ T) :
     ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0 := by
   intro σ hσ hz
@@ -5095,7 +3963,6 @@ lemma riemannZeta_ne_zero_on_segment {T : ℝ} (hord : ∀ ρ, IsNontrivialZero 
     · simpa using h
   · exact riemannZeta_ne_zero_of_one_le_re (by simpa using h) hz
 
-set_option maxHeartbeats 1600000 in
 theorem backlund_horizontal_of_count_at {C T₀ : ℝ}
     (hJ : ∀ T : ℝ, T₀ ≤ T →
       (reZeroSet T).Finite ∧ ((reZeroSet T).ncard : ℝ) ≤ C * Real.log T) :
@@ -5116,7 +3983,6 @@ theorem backlund_horizontal_of_count_at {C T₀ : ℝ}
   have hπ := Real.pi_pos
   nlinarith [hcount, hlog, mul_nonneg hπ.le (sub_nonneg.mpr hlog)]
 
-set_option maxHeartbeats 1600000 in
 theorem backlund_horizontal_of_count
     (hJ : ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
       (reZeroSet T).Finite ∧ ((reZeroSet T).ncard : ℝ) ≤ C * Real.log T) :
@@ -5126,13 +3992,11 @@ theorem backlund_horizontal_of_count
   obtain ⟨C, T₀, hJ⟩ := hJ
   exact ⟨_, _, backlund_horizontal_of_count_at hJ⟩
 
-set_option maxHeartbeats 1600000 in
 theorem backlund_horizontal : ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
     (∀ ρ, IsNontrivialZero ρ → ρ.im ≠ T) →
     |(∫ σ in (1 / 2 : ℝ)..2, logDeriv riemannZeta (σ + T * I)).im| ≤ C * Real.log T :=
   backlund_horizontal_of_count reZeroSet_card_le
 
-set_option maxHeartbeats 1600000 in
 lemma re_riemannZeta_two_pos (t : ℝ) : 0 < (riemannZeta (2 + t * I)).re := by
   have h := norm_riemannZeta_sub_one_le (s := 2 + t * I) (by simp)
   have h2 : |(riemannZeta (2 + t * I) - 1).re| ≤ ‖riemannZeta (2 + t * I) - 1‖ :=
@@ -5141,13 +4005,11 @@ lemma re_riemannZeta_two_pos (t : ℝ) : 0 < (riemannZeta (2 + t * I)).re := by
   have h3 := (abs_le.mp (h2.trans h)).1
   linarith [pi_sq_div_six_sub_one_lt_one]
 
-set_option maxHeartbeats 1600000 in
 lemma two_add_mul_I_ne_one (t : ℝ) : (2 : ℂ) + t * I ≠ 1 := by
   intro h
   have := congrArg Complex.re h
   simp at this
 
-set_option maxHeartbeats 1600000 in
 lemma hasDerivAt_log_riemannZeta_two (t : ℝ) :
     HasDerivAt (fun t : ℝ => Complex.log (riemannZeta (2 + t * I)))
       (logDeriv riemannZeta (2 + t * I) * I) t := by
@@ -5168,7 +4030,6 @@ lemma hasDerivAt_log_riemannZeta_two (t : ℝ) :
   rw [e] at h
   exact h
 
-set_option maxHeartbeats 1600000 in
 lemma continuous_logDeriv_riemannZeta_two :
     Continuous (fun t : ℝ => logDeriv riemannZeta (2 + t * I) * I) := by
   have hγ : Continuous (fun t : ℝ => (2 : ℂ) + t * I) := by fun_prop
@@ -5182,7 +4043,6 @@ lemma continuous_logDeriv_riemannZeta_two :
   simp only [logDeriv_apply]
   exact ((hd.div hz hne).mul continuous_const)
 
-set_option maxHeartbeats 1600000 in
 theorem vertical_two : ∀ T₁ T₂ : ℝ,
     |(∫ t in T₁..T₂, logDeriv riemannZeta (2 + t * I) * I).im| ≤ Real.pi := by
   intro T₁ T₂
@@ -5221,7 +4081,6 @@ namespace Zeta23
 
 namespace RvM
 
-set_option maxHeartbeats 1600000 in
 lemma analyticAt_completedRiemannZeta {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) :
     AnalyticAt ℂ completedRiemannZeta s := by
   have hopen : IsOpen (({0, 1} : Set ℂ)ᶜ) := (Set.toFinite _).isClosed.isOpen_compl
@@ -5231,13 +4090,11 @@ lemma analyticAt_completedRiemannZeta {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) :
     exact (differentiableAt_completedZeta hz.1 hz.2).differentiableWithinAt
   exact hdiff.analyticAt (hopen.mem_nhds (by simp [h0, h1]))
 
-set_option maxHeartbeats 1600000 in
 lemma completedRiemannZeta_eq_Gammaℝ_mul {s : ℂ} (hs : s ≠ 0) (hG : Gammaℝ s ≠ 0) :
     completedRiemannZeta s = Gammaℝ s * riemannZeta s := by
   rw [riemannZeta_def_of_ne_zero hs]
   field_simp
 
-set_option maxHeartbeats 1600000 in
 lemma completedRiemannZeta_eq_zero_iff_of_re_pos {s : ℂ} (hs : 0 < s.re) :
     completedRiemannZeta s = 0 ↔ riemannZeta s = 0 := by
   have h0 : s ≠ 0 := fun h => by simp [h] at hs
@@ -5245,19 +4102,16 @@ lemma completedRiemannZeta_eq_zero_iff_of_re_pos {s : ℂ} (hs : 0 < s.re) :
   rw [completedRiemannZeta_eq_Gammaℝ_mul h0 hG, mul_eq_zero]
   simp [hG]
 
-set_option maxHeartbeats 1600000 in
 lemma completedRiemannZeta_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) :
     completedRiemannZeta s ≠ 0 := by
   rw [Ne, completedRiemannZeta_eq_zero_iff_of_re_pos (by linarith)]
   exact riemannZeta_ne_zero_of_one_le_re hs
 
-set_option maxHeartbeats 1600000 in
 lemma completedRiemannZeta_ne_zero_of_re_nonpos {s : ℂ} (hs : s.re ≤ 0) :
     completedRiemannZeta s ≠ 0 := by
   rw [← completedRiemannZeta_one_sub]
   exact completedRiemannZeta_ne_zero_of_one_le_re (by simp; linarith)
 
-set_option maxHeartbeats 1600000 in
 lemma completedRiemannZeta_eq_zero_iff {s : ℂ} :
     completedRiemannZeta s = 0 ↔ IsNontrivialZero s := by
   constructor
@@ -5272,7 +4126,6 @@ lemma completedRiemannZeta_eq_zero_iff {s : ℂ} :
   · rintro ⟨hz, h1, _⟩
     exact (completedRiemannZeta_eq_zero_iff_of_re_pos h1).mpr hz
 
-set_option maxHeartbeats 1600000 in
 lemma analyticOrderNatAt_completedRiemannZeta {ρ : ℂ} (h : 0 < ρ.re) (h1 : ρ ≠ 1) :
     analyticOrderNatAt completedRiemannZeta ρ = zeroMult ρ := by
   have h0 : ρ ≠ 0 := fun h' => by simp [h'] at h
@@ -5286,7 +4139,6 @@ lemma analyticOrderNatAt_completedRiemannZeta {ρ : ℂ} (h : 0 < ρ.re) (h1 : �
   unfold zeroMult analyticOrderNatAt
   rw [analyticOrderAt_congr hev, analyticOrderAt_mul hΛ hGinv, hG0, add_zero]
 
-set_option maxHeartbeats 1600000 in
 theorem rectangleIntegral'_logDeriv_completedZeta_eq_Ncount {T₁ T₂ : ℝ} (hT₁ : 0 < T₁)
     (hT : T₁ ≤ T₂) (hgood₁ : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ T₁)
     (hgood₂ : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ T₂) :
@@ -5417,14 +4269,12 @@ namespace Zeta23.RvM
 
 section ConjSymmetry
 
-set_option maxHeartbeats 1600000 in
 lemma cpow_ofReal_conj {x : ℝ} (hx : 0 < x) (w : ℂ) :
     (x : ℂ) ^ (starRingEnd ℂ w) = starRingEnd ℂ ((x : ℂ) ^ w) := by
   have hx0 : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
   rw [cpow_def_of_ne_zero hx0, cpow_def_of_ne_zero hx0, ← Complex.exp_conj, map_mul,
     ← Complex.ofReal_log hx.le, Complex.conj_ofReal]
 
-set_option maxHeartbeats 1600000 in
 lemma Gammaℝ_conj (s : ℂ) : Complex.Gammaℝ (starRingEnd ℂ s) = starRingEnd ℂ (Complex.Gammaℝ s) := by
   have h1 : -(starRingEnd ℂ s) / 2 = starRingEnd ℂ (-s / 2) := by
     simp [map_div₀, map_neg, map_ofNat]
@@ -5433,7 +4283,6 @@ lemma Gammaℝ_conj (s : ℂ) : Complex.Gammaℝ (starRingEnd ℂ s) = starRingE
   rw [Complex.Gammaℝ_def, Complex.Gammaℝ_def, h1, h2, cpow_ofReal_conj Real.pi_pos,
     Complex.Gamma_conj, map_mul]
 
-set_option maxHeartbeats 1600000 in
 lemma deriv_Gammaℝ_conj (s : ℂ) :
     deriv Complex.Gammaℝ (starRingEnd ℂ s) = starRingEnd ℂ (deriv Complex.Gammaℝ s) := by
   have h : ∀ z : ℂ, starRingEnd ℂ (Complex.Gammaℝ (starRingEnd ℂ z)) = Complex.Gammaℝ z := by
@@ -5441,12 +4290,10 @@ lemma deriv_Gammaℝ_conj (s : ℂ) :
     rw [Gammaℝ_conj, Complex.conj_conj]
   simp [← deriv_conj_conj' Complex.Gammaℝ, h]
 
-set_option maxHeartbeats 1600000 in
 lemma logDeriv_Gammaℝ_conj (s : ℂ) :
     logDeriv Complex.Gammaℝ (starRingEnd ℂ s) = starRingEnd ℂ (logDeriv Complex.Gammaℝ s) := by
   rw [logDeriv_apply, logDeriv_apply, deriv_Gammaℝ_conj, Gammaℝ_conj, ← map_div₀]
 
-set_option maxHeartbeats 1600000 in
 lemma logDeriv_completedZeta_conj {s : ℂ} (hre : 0 < s.re) (hs0 : s ≠ 0) (hs1 : s ≠ 1)
     (hζs : riemannZeta s ≠ 0) :
     logDeriv completedRiemannZeta (starRingEnd ℂ s)
@@ -5461,7 +4308,6 @@ lemma logDeriv_completedZeta_conj {s : ℂ} (hre : 0 < s.re) (hs0 : s ≠ 0) (hs
     Zeta23.WeilEF.logDeriv_completedZeta _ hs1 hζs hre, map_add, logDeriv_Gammaℝ_conj,
     logDerivZeta_conj']
 
-set_option maxHeartbeats 1600000 in
 lemma logDeriv_completedZeta_one_sub_conj {s : ℂ} (hre : 0 < s.re) (hs1 : s ≠ 1)
     (hζs : riemannZeta s ≠ 0) :
     logDeriv completedRiemannZeta (1 - starRingEnd ℂ s)
@@ -5474,7 +4320,6 @@ lemma logDeriv_completedZeta_one_sub_conj {s : ℂ} (hre : 0 < s.re) (hs1 : s �
 
 end ConjSymmetry
 
-set_option maxHeartbeats 1600000 in
 lemma path_point_facts {s : ℂ} (hre : 0 < s.re) (him : 1 ≤ s.im)
     (hgood : GoodHeight s.im) : s ≠ 1 ∧ riemannZeta s ≠ 0 := by
   have hs1 : s ≠ 1 := by
@@ -5484,7 +4329,6 @@ lemma path_point_facts {s : ℂ} (hre : 0 < s.re) (him : 1 ≤ s.im)
   · exact hgood s ⟨hz, hre, hlt⟩ rfl
   · exact riemannZeta_ne_zero_of_one_le_re hge hz
 
-set_option maxHeartbeats 1600000 in
 lemma continuousAt_logDeriv_completedZeta {s : ℂ} (him : 1 ≤ s.im) (hgood : GoodHeight s.im) :
     ContinuousAt (logDeriv completedRiemannZeta) s := by
   have hs0 : s ≠ 0 := by intro hh; rw [hh] at him; simp at him; linarith
@@ -5494,7 +4338,6 @@ lemma continuousAt_logDeriv_completedZeta {s : ℂ} (him : 1 ≤ s.im) (hgood : 
     hgood s (completedRiemannZeta_eq_zero_iff.mp h) rfl
   exact hΛ.deriv.continuousAt.div hΛ.continuousAt hne
 
-set_option maxHeartbeats 1600000 in
 lemma horizontal_fold {T : ℝ} (hT : 1 ≤ T) (hgood : GoodHeight T) :
     ∫ σ in (-1 : ℝ)..2, logDeriv completedRiemannZeta (σ + T * I)
       = 2 * I * ((∫ σ in (1 / 2 : ℝ)..2, logDeriv completedRiemannZeta (σ + T * I)).im : ℂ) := by
@@ -5531,7 +4374,6 @@ lemma horizontal_fold {T : ℝ} (hT : 1 ≤ T) (hgood : GoodHeight T) :
   push_cast
   ring
 
-set_option maxHeartbeats 1600000 in
 lemma vertical_fold {T₁ T₂ : ℝ} (h1 : 1 ≤ T₁) (h12 : T₁ ≤ T₂) :
     ∫ t in T₁..T₂, logDeriv completedRiemannZeta (-1 + t * I)
       = -starRingEnd ℂ (∫ t in T₁..T₂, logDeriv completedRiemannZeta (2 + t * I)) := by
@@ -5550,7 +4392,6 @@ lemma vertical_fold {T₁ T₂ : ℝ} (h1 : 1 ≤ T₁) (h12 : T₁ ≤ T₂) :
     = -starRingEnd ℂ (logDeriv completedRiemannZeta (2 + t * I))
   rw [← e, key]
 
-set_option maxHeartbeats 1600000 in
 theorem rectangleIntegral_logDeriv_completedZeta_eq_halfContour {T₁ T₂ : ℝ} (h1 : 1 ≤ T₁)
     (h12 : T₁ < T₂) (hg1 : GoodHeight T₁) (hg2 : GoodHeight T₂) :
     RectangleIntegral (logDeriv completedRiemannZeta) (-1 + T₁ * I) (2 + T₂ * I)
@@ -5572,7 +4413,6 @@ theorem rectangleIntegral_logDeriv_completedZeta_eq_halfContour {T₁ T₂ : ℝ
   push_cast
   ring
 
-set_option maxHeartbeats 1600000 in
 theorem Ncount_eq_im_halfContour {T₁ T₂ : ℝ} (h1 : 1 ≤ T₁) (h12 : T₁ < T₂)
     (hg1 : GoodHeight T₁) (hg2 : GoodHeight T₂) :
     (Ncount T₁ T₂ : ℝ)
@@ -5603,7 +4443,6 @@ noncomputable section
 
 namespace Zeta23
 
-set_option maxHeartbeats 1600000 in
 theorem zerosIn_union {a b c : ℝ} (h1 : a ≤ b) (h2 : b ≤ c) :
     zerosIn a c = zerosIn a b ∪ zerosIn b c := by
   ext ρ
@@ -5617,7 +4456,6 @@ theorem zerosIn_union {a b c : ℝ} (h1 : a ≤ b) (h2 : b ≤ c) :
     · exact ⟨hρ, ha, le_trans hb h2⟩
     · exact ⟨hρ, lt_of_le_of_lt h1 ha, hb⟩
 
-set_option maxHeartbeats 1600000 in
 theorem Ncount_add {a b c : ℝ} (h1 : a ≤ b) (h2 : b ≤ c) :
     Ncount a c = Ncount a b + Ncount b c := by
   unfold Ncount
@@ -5627,7 +4465,6 @@ theorem Ncount_add {a b c : ℝ} (h1 : a ≤ b) (h2 : b ≤ c) :
   rintro ρ ⟨_, _, hb⟩ ⟨_, ha, _⟩
   exact absurd hb (not_le.2 ha)
 
-set_option maxHeartbeats 1600000 in
 theorem Ncount_mono {a b c d : ℝ} (hca : c ≤ a) (hbd : b ≤ d) : Ncount a b ≤ Ncount c d := by
   unfold Ncount
   have hsub : zerosIn a b ⊆ zerosIn c d := by
@@ -5660,13 +4497,11 @@ noncomputable section
 
 namespace Zeta23.RvM
 
-set_option maxHeartbeats 1600000 in
 theorem N_eq_halfContour_completedZeta {T₁ T₂ : ℝ} (h1 : 1 ≤ T₁) (h12 : T₁ < T₂)
     (hg1 : GoodHeight T₁) (hg2 : GoodHeight T₂) :
     (Ncount T₁ T₂ : ℝ) = (1 / Real.pi) * (halfContour (logDeriv completedRiemannZeta) T₁ T₂).im :=
   Ncount_eq_im_halfContour h1 h12 hg1 hg2
 
-set_option maxHeartbeats 1600000 in
 private lemma contour_point_facts {s : ℂ} (hre1 : 1/2 ≤ s.re) (_hre2 : s.re ≤ 2)
     (him : 1 ≤ s.im) (hgood : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ s.im) :
     s ≠ 0 ∧ s ≠ 1 ∧ riemannZeta s ≠ 0 ∧ 0 < s.re := by
@@ -5686,19 +4521,16 @@ private lemma contour_point_facts {s : ℂ} (hre1 : 1/2 ≤ s.re) (_hre2 : s.re 
   · exact hgood s ⟨hz, by linarith, hlt⟩ rfl
   · exact riemannZeta_ne_zero_of_one_le_re hge hz
 
-set_option maxHeartbeats 1600000 in
 private lemma continuousAt_logDeriv_zeta {s : ℂ} (hs1 : s ≠ 1) (hζ : riemannZeta s ≠ 0) :
     ContinuousAt (logDeriv riemannZeta) s := by
   have ha := Zeta23.WeilEF.analyticAt_riemannZeta hs1
   exact (ha.deriv.continuousAt).div ha.continuousAt hζ
 
-set_option maxHeartbeats 1600000 in
 private lemma continuousAt_logDeriv_Gammaℝ {s : ℂ} (hre : 0 < s.re) :
     ContinuousAt (logDeriv Complex.Gammaℝ) s := by
   have ha := Zeta23.WeilEF.analyticAt_Gammaℝ hre
   exact (ha.deriv.continuousAt).div ha.continuousAt (Gammaℝ_ne_zero_of_re_pos hre)
 
-set_option maxHeartbeats 1600000 in
 theorem halfContour_completedZeta_split {T₁ T₂ : ℝ} (h1 : 1 ≤ T₁) (h12 : T₁ < T₂)
     (hg1 : GoodHeight T₁) (hg2 : GoodHeight T₂) :
     halfContour (logDeriv completedRiemannZeta) T₁ T₂ =
@@ -5810,7 +4642,6 @@ theorem halfContour_completedZeta_split {T₁ T₂ : ℝ} (h1 : 1 ≤ T₁) (h12
     intervalIntegral.integral_add hintr hintrΓ]
   ring
 
-set_option maxHeartbeats 1600000 in
 theorem exists_goodHeight (a : ℝ) : ∃ T ∈ Set.Icc a (a + 1), GoodHeight T := by
   have hfin : ((fun ρ : ℂ => ρ.im) '' zerosIn a (a + 1)).Finite :=
     (zerosIn_finite a (a + 1)).image _
@@ -5824,7 +4655,6 @@ theorem exists_goodHeight (a : ℝ) : ∃ T ∈ Set.Icc a (a + 1), GoodHeight T 
   · rw [him]; exact hT.1
   · rw [him]; exact hT.2.le
 
-set_option maxHeartbeats 1600000 in
 theorem rvM_main_param {CB TB A₀ Cμ Tμ CM : ℝ}
     (hB : ∀ T : ℝ, TB ≤ T → (∀ ρ, IsNontrivialZero ρ → ρ.im ≠ T) →
       |(∫ σ in (1 / 2 : ℝ)..2, logDeriv riemannZeta (σ + T * I)).im| ≤ CB * Real.log T)
@@ -6073,7 +4903,6 @@ theorem rvM_main_param {CB TB A₀ Cμ Tμ CM : ℝ}
   refine htri.trans ?_
   linarith [hA, hμ1, hμ2, hD, hw1, hw2]
 
-set_option maxHeartbeats 1600000 in
 theorem rvM_main_aux (hΓ : GammaFacts)
     (backlund_horizontal : ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
       (∀ ρ, IsNontrivialZero ρ → ρ.im ≠ T) →
@@ -6088,7 +4917,6 @@ theorem rvM_main_aux (hΓ : GammaFacts)
   obtain ⟨CM, hCM0, hCM⟩ := mu_le_log hΓ
   exact ⟨_, _, rvM_main_param hB vertical_two hA₀1 hA₀ hCμ hCM0 hCM (mu_continuous hΓ)⟩
 
-set_option maxHeartbeats 1600000 in
 theorem rvM_main (hΓ : GammaFacts) : ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
     |(zetaZeroConfig.N T (2 * T) : ℝ) - T / (2 * Real.pi) * ell1 T| ≤ C * Real.log T :=
   rvM_main_aux hΓ backlund_horizontal vertical_two
@@ -6112,7 +4940,6 @@ open Complex
 
 open scoped ContDiff
 
-set_option maxHeartbeats 1600000 in
 theorem digamma_conj (z : ℂ) :
     Complex.digamma ((starRingEnd ℂ) z) = (starRingEnd ℂ) (Complex.digamma z) := by
   have hG : (starRingEnd ℂ) ∘ Complex.Gamma ∘ (starRingEnd ℂ) = Complex.Gamma := by
@@ -6127,7 +4954,6 @@ theorem digamma_conj (z : ℂ) :
   simp only [Complex.digamma_def, logDeriv_apply]
   rw [hd, Complex.Gamma_conj, ← map_div₀]
 
-set_option maxHeartbeats 1600000 in
 theorem mu_even (τ : ℝ) : mu (-τ) = mu τ := by
   unfold mu
   have harg : (1 / 4 + Complex.I * ((-τ : ℝ) : ℂ) / 2 : ℂ)
@@ -6137,14 +4963,12 @@ theorem mu_even (τ : ℝ) : mu (-τ) = mu τ := by
   rw [harg, digamma_conj]
   simp
 
-set_option maxHeartbeats 1600000 in
 private lemma gamma_ne_neg_nat {z : ℂ} (hz : 0 < z.re) : ∀ m : ℕ, z ≠ -m := by
   intro m h
   rw [h] at hz
   simp only [Complex.neg_re, Complex.natCast_re] at hz
   exact (not_lt.mpr (neg_nonpos.mpr (Nat.cast_nonneg m))) hz
 
-set_option maxHeartbeats 1600000 in
 private lemma analyticAt_digamma {z : ℂ} (hz : 0 < z.re) :
     AnalyticAt ℂ Complex.digamma z := by
   have hU : IsOpen {w : ℂ | 0 < w.re} := isOpen_lt continuous_const Complex.continuous_re
@@ -6160,7 +4984,6 @@ private lemma analyticAt_digamma {z : ℂ} (hz : 0 < z.re) :
     rw [Complex.digamma_def, logDeriv_apply]
     rfl)
 
-set_option maxHeartbeats 1600000 in
 theorem mu_smooth : ContDiff ℝ ∞ mu := by
   have hc : ContDiff ℝ ∞ (fun τ : ℝ => (1 / 4 + Complex.I * (τ : ℂ) / 2 : ℂ)) := by
     have h1 : ContDiff ℝ ∞ (fun τ : ℝ => (τ : ℂ)) := Complex.ofRealCLM.contDiff
@@ -6207,18 +5030,15 @@ open Complex Filter Topology
 
 def wTerm (n : ℕ) (z : ℂ) : ℂ := (1 + z / (n + 1)) * Complex.exp (-(z / (n + 1))) - 1
 
-set_option maxHeartbeats 1600000 in
 lemma one_add_wTerm (n : ℕ) (z : ℂ) :
     1 + wTerm n z = (1 + z / (n + 1)) * Complex.exp (-(z / (n + 1))) := by
   unfold wTerm
   ring
 
-set_option maxHeartbeats 1600000 in
 lemma norm_natCast_add_one (n : ℕ) : ‖((n : ℂ) + 1)‖ = (n : ℝ) + 1 := by
   rw [show ((n : ℂ) + 1) = (((n : ℝ) + 1 : ℝ) : ℂ) by push_cast; ring, Complex.norm_real]
   rw [Real.norm_eq_abs, abs_of_pos (by positivity)]
 
-set_option maxHeartbeats 1600000 in
 lemma norm_wTerm_le {z : ℂ} {n : ℕ} (h : ‖z‖ ≤ (n : ℝ) + 1) :
     ‖wTerm n z‖ ≤ 3 * (‖z‖ / ((n : ℝ) + 1)) ^ 2 := by
   set w : ℂ := z / ((n : ℂ) + 1) with hwdef
@@ -6258,7 +5078,6 @@ lemma norm_wTerm_le {z : ℂ} {n : ℕ} (h : ‖z‖ ≤ (n : ℝ) + 1) :
     _ ≤ 3 * ‖w‖ ^ 2 := by nlinarith [norm_nonneg w, hwn, sq_nonneg ‖w‖]
     _ = 3 * (‖z‖ / ((n : ℝ) + 1)) ^ 2 := by rw [hwnorm]
 
-set_option maxHeartbeats 1600000 in
 lemma summable_wBound (R : ℝ) : Summable (fun n : ℕ => 3 * (R / ((n : ℝ) + 1)) ^ 2) := by
   have h1 : Summable (fun n : ℕ => (((n : ℝ) + 1) ^ 2)⁻¹) := by
     have h2 : Summable (fun n : ℕ => (((n : ℝ)) ^ 2)⁻¹) := by
@@ -6277,7 +5096,6 @@ lemma summable_wBound (R : ℝ) : Summable (fun n : ℕ => 3 * (R / ((n : ℝ) +
   rw [h3]
   exact h1.mul_left _
 
-set_option maxHeartbeats 1600000 in
 lemma summable_norm_wTerm (z : ℂ) : Summable (fun n => ‖wTerm n z‖) := by
   refine (summable_wBound ‖z‖).of_norm_bounded_eventually ?_
   rw [Nat.cofinite_eq_atTop]
@@ -6288,11 +5106,9 @@ lemma summable_norm_wTerm (z : ℂ) : Summable (fun n => ‖wTerm n z‖) := by
     _ ≤ (n : ℝ) := by exact_mod_cast hn
     _ ≤ (n : ℝ) + 1 := by linarith
 
-set_option maxHeartbeats 1600000 in
 lemma multipliable_one_add_wTerm (z : ℂ) : Multipliable fun n => 1 + wTerm n z :=
   Complex.multipliable_one_add_of_summable ((summable_norm_wTerm z).of_norm)
 
-set_option maxHeartbeats 1600000 in
 lemma harmonic_cast_eq (N : ℕ) :
     ((harmonic N : ℚ) : ℝ) = ∑ m ∈ Finset.range N, (1 : ℝ) / ((m : ℝ) + 1) := by
   rw [harmonic]
@@ -6300,7 +5116,6 @@ lemma harmonic_cast_eq (N : ℕ) :
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [one_div]
 
-set_option maxHeartbeats 1600000 in
 lemma inv_gammaSeq_eq {z : ℂ} (_hz : z ∈ Complex.integerComplement) {N : ℕ} (hN : 1 ≤ N) :
     (Complex.GammaSeq z N)⁻¹
       = z * Complex.exp ((((∑ m ∈ Finset.range N, (1 : ℝ) / ((m : ℝ) + 1))
@@ -6378,7 +5193,6 @@ lemma inv_gammaSeq_eq {z : ℂ} (_hz : z ∈ Complex.integerComplement) {N : ℕ
   rw [hexpneg]
   field_simp
 
-set_option maxHeartbeats 1600000 in
 theorem inv_gamma_eq_prod {z : ℂ} (hz : z ∈ Complex.integerComplement) :
     (Complex.Gamma z)⁻¹
       = z * Complex.exp ((Real.eulerMascheroniConstant : ℂ) * z)
@@ -6418,7 +5232,6 @@ theorem inv_gamma_eq_prod {z : ℂ} (hz : z ∈ Complex.integerComplement) :
     exact inv_gammaSeq_eq hz hN
   exact tendsto_nhds_unique (hL.congr' heq) hRHS
 
-set_option maxHeartbeats 1600000 in
 lemma logDeriv_one_add_wTerm {z : ℂ} (hz : z ∈ Complex.integerComplement) (n : ℕ) :
     logDeriv (fun s => 1 + wTerm n s) z = 1 / (z + n + 1) - 1 / ((n : ℂ) + 1) := by
   have hn1 : ((n : ℂ) + 1) ≠ 0 := Nat.cast_add_one_ne_zero n
@@ -6467,7 +5280,6 @@ lemma logDeriv_one_add_wTerm {z : ℂ} (hz : z ∈ Complex.integerComplement) (n
   have h4 : ((1 : ℂ) + (n : ℂ) + z) * ((1 + (n : ℂ) + z)⁻¹) = 1 := mul_inv_cancel₀ h3
   linear_combination (-z) * h4
 
-set_option maxHeartbeats 1600000 in
 theorem summable_digamma_series {z : ℂ} (hz : z ∈ Complex.integerComplement) :
     Summable (fun n : ℕ => 1 / ((n : ℂ) + 1) - 1 / (z + n + 1)) := by
   refine Summable.of_norm ?_
@@ -6516,7 +5328,6 @@ theorem summable_digamma_series {z : ℂ} (hz : z ∈ Complex.integerComplement)
       _ = 2 * ‖z‖ * ((((n : ℝ) + 1) ^ 2)⁻¹) := by
           field_simp
 
-set_option maxHeartbeats 1600000 in
 theorem hasSum_digamma_series {z : ℂ} (hz : z ∈ Complex.integerComplement) :
     HasSum (fun n : ℕ => 1 / ((n : ℂ) + 1) - 1 / (z + n + 1))
       (Complex.digamma z + (Real.eulerMascheroniConstant : ℂ) + 1 / z) := by
@@ -6658,7 +5469,6 @@ theorem hasSum_digamma_series {z : ℂ} (hz : z ∈ Complex.integerComplement) :
   have h := (summable_digamma_series hz).hasSum
   rwa [htsum] at h
 
-set_option maxHeartbeats 1600000 in
 theorem digamma_series {z : ℂ} (hz : z ∈ Complex.integerComplement) :
     Complex.digamma z = -(Real.eulerMascheroniConstant : ℂ) - 1 / z
       + ∑' n : ℕ, (1 / ((n : ℂ) + 1) - 1 / (z + n + 1)) := by
@@ -6955,7 +5765,6 @@ open Complex Filter Topology
 
 variable {a : ℝ}
 
-set_option maxHeartbeats 1600000 in
 lemma abscissa_mem (ha0 : 0 < a) (ha1 : a < 1) (t : ℝ) :
     ((a : ℂ) + Complex.I * (t : ℂ)) ∈ Complex.integerComplement := by
   rintro ⟨k, hk⟩
@@ -6969,7 +5778,6 @@ lemma abscissa_mem (ha0 : 0 < a) (ha1 : a < 1) (t : ℝ) :
     exact_mod_cast h
   omega
 
-set_option maxHeartbeats 1600000 in
 lemma re_term_eq (t : ℝ) (n : ℕ) :
     ((1 : ℂ) / ((n : ℂ) + 1) - 1 / (((a : ℂ) + Complex.I * t) + n + 1)).re
       = 1 / ((n : ℝ) + 1) - ((n : ℝ) + 1 + a) / (((n : ℝ) + 1 + a) ^ 2 + t ^ 2) := by
@@ -6988,7 +5796,6 @@ lemma re_term_eq (t : ℝ) (n : ℕ) :
     rw [hre, Complex.normSq_apply, hre, him]
     ring
 
-set_option maxHeartbeats 1600000 in
 lemma re_inv_eq (t : ℝ) :
     ((1 : ℂ) / ((a : ℂ) + Complex.I * t)).re = a / (a ^ 2 + t ^ 2) := by
   rw [one_div, Complex.inv_re]
@@ -6997,7 +5804,6 @@ lemma re_inv_eq (t : ℝ) :
   rw [hre, Complex.normSq_apply, hre, him]
   ring
 
-set_option maxHeartbeats 1600000 in
 lemma summable_re_terms (ha0 : 0 < a) (ha1 : a < 1) (t : ℝ) :
     Summable (fun n : ℕ =>
       1 / ((n : ℝ) + 1) - ((n : ℝ) + 1 + a) / (((n : ℝ) + 1 + a) ^ 2 + t ^ 2)) := by
@@ -7006,7 +5812,6 @@ lemma summable_re_terms (ha0 : 0 < a) (ha1 : a < 1) (t : ℝ) :
   refine hmap.congr fun n => ?_
   exact re_term_eq t n
 
-set_option maxHeartbeats 1600000 in
 theorem re_digamma_vertical (ha0 : 0 < a) (ha1 : a < 1) (t : ℝ) :
     (Complex.digamma ((a : ℂ) + Complex.I * t)).re
       = -Real.eulerMascheroniConstant - a / (a ^ 2 + t ^ 2)
@@ -7031,7 +5836,6 @@ theorem re_digamma_vertical (ha0 : 0 < a) (ha1 : a < 1) (t : ℝ) :
     funext n
     exact re_term_eq t n
 
-set_option maxHeartbeats 1600000 in
 theorem re_digamma_mono (ha0 : 0 < a) (ha1 : a < 1) :
     MonotoneOn (fun t : ℝ => (Complex.digamma ((a : ℂ) + Complex.I * t)).re)
       (Set.Ici (0 : ℝ)) := by
@@ -7055,7 +5859,6 @@ theorem re_digamma_mono (ha0 : 0 < a) (ha1 : a < 1) :
     (summable_re_terms ha0 ha1 t₂)
   linarith
 
-set_option maxHeartbeats 1600000 in
 lemma mu_eq (τ : ℝ) :
     Zeta23.mu τ = (1 / (2 * Real.pi))
         * (Complex.digamma ((((1 : ℝ) / 4 : ℝ) : ℂ) + Complex.I * ((τ / 2 : ℝ) : ℂ))).re
@@ -7065,7 +5868,6 @@ lemma mu_eq (τ : ℝ) :
   push_cast
   ring
 
-set_option maxHeartbeats 1600000 in
 theorem mu_monotoneOn : MonotoneOn Zeta23.mu (Set.Ici (0 : ℝ)) := by
   intro t₁ h₁ t₂ h₂ h12
   rw [mu_eq, mu_eq]
@@ -7078,7 +5880,6 @@ theorem mu_monotoneOn : MonotoneOn Zeta23.mu (Set.Ici (0 : ℝ)) := by
   have := mul_le_mul_of_nonneg_left hmono h2π
   linarith
 
-set_option maxHeartbeats 1600000 in
 theorem mu_zero_le (τ : ℝ) : Zeta23.mu 0 ≤ Zeta23.mu τ := by
   have heven := Zeta23.mu_even
   rcases le_total 0 τ with h | h
@@ -7087,7 +5888,6 @@ theorem mu_zero_le (τ : ℝ) : Zeta23.mu 0 ≤ Zeta23.mu τ := by
     rw [h1]
     exact mu_monotoneOn (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr (by linarith)) (by linarith)
 
-set_option maxHeartbeats 1600000 in
 theorem neg_one_lt_mu_zero : (-1 : ℝ) < Zeta23.mu 0 := by
   rw [mu_eq]
   rw [show ((0 : ℝ) / 2 : ℝ) = (0 : ℝ) by norm_num]
@@ -7138,7 +5938,6 @@ theorem neg_one_lt_mu_zero : (-1 : ℝ) < Zeta23.mu 0 := by
     _ < (-Real.eulerMascheroniConstant - 4 + S - Real.log Real.pi) * (1 / (2 * Real.pi)) :=
         mul_lt_mul_of_pos_right hX (by positivity)
 
-set_option maxHeartbeats 1600000 in
 lemma trigamma_tail_le {t : ℝ} (ht : 1 / 2 ≤ |t|) :
     ∑' n : ℕ, (((1 / 4 : ℝ) + n) ^ 2 + t ^ 2)⁻¹ ≤ 12 / |t| := by
   have ht0 : (0 : ℝ) < |t| := by linarith
@@ -7264,7 +6063,6 @@ lemma trigamma_tail_le {t : ℝ} (ht : 1 / 2 ≤ |t|) :
         have : (0 : ℝ) ≤ |t|⁻¹ := by positivity
         linarith
 
-set_option maxHeartbeats 1600000 in
 lemma summable_quarter_line (t : ℝ) :
     Summable (fun n : ℕ => (((1 / 4 : ℝ) + n) ^ 2 + t ^ 2)⁻¹) := by
   refine Summable.of_norm_bounded_eventually
@@ -7281,7 +6079,6 @@ lemma summable_quarter_line (t : ℝ) :
     gcongr
     nlinarith
 
-set_option maxHeartbeats 1600000 in
 theorem mu_deriv_bound : ∃ C : ℝ, ∀ τ : ℝ, 1 ≤ |τ| → |deriv Zeta23.mu τ| ≤ C / |τ| := by
   refine ⟨24 / Real.pi, fun τ hτ => ?_⟩
   have hτ0 : (0 : ℝ) < |τ| := by linarith
@@ -7412,7 +6209,6 @@ open MeasureTheory intervalIntegral
 def StirlingHyp : Prop := ∃ C : ℝ, ∀ τ : ℝ, 1 ≤ |τ| →
   |Zeta23.mu τ - (1 / (2 * Real.pi)) * Real.log (|τ| / (2 * Real.pi))| ≤ C / τ ^ 2
 
-set_option maxHeartbeats 1600000 in
 lemma integral_main_eq {T : ℝ} (hT : 0 < T) :
     ∫ τ in T..(2 * T), (1 / (2 * Real.pi)) * Real.log (τ / (2 * Real.pi))
       = T * ell1 T / (2 * Real.pi) := by
@@ -7469,7 +6265,6 @@ lemma integral_main_eq {T : ℝ} (hT : 0 < T) :
   field_simp
   ring
 
-set_option maxHeartbeats 1600000 in
 theorem int_mu_of_stirling (hst : StirlingHyp) :
     ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
       |(∫ τ in T..(2 * T), Zeta23.mu τ) - T * ell1 T / (2 * Real.pi)| ≤ C / T := by
@@ -7553,7 +6348,6 @@ theorem int_mu_of_stirling (hst : StirlingHyp) :
         rw [div_le_div_iff₀ h2 hT0]
         nlinarith
 
-set_option maxHeartbeats 1600000 in
 lemma integral_main_sq_eq {T : ℝ} (hT : 0 < T) :
     ∫ τ in T..(2 * T), Real.log (τ / (2 * Real.pi)) ^ 2
       = T * (ell1 T ^ 2 + 1 - 2 * Real.log 2 ^ 2) := by
@@ -7610,7 +6404,6 @@ lemma integral_main_sq_eq {T : ℝ} (hT : 0 < T) :
   unfold ell1 l
   ring
 
-set_option maxHeartbeats 1600000 in
 theorem int_mu_sq_of_stirling (hst : StirlingHyp) :
     ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
       |(∫ τ in T..(2 * T), Zeta23.mu τ ^ 2) - T * ell1 T ^ 2 / (4 * Real.pi ^ 2)|
@@ -7930,30 +6723,24 @@ namespace StirlingVert
 
 open Complex Filter Topology MeasureTheory intervalIntegral Set
 
-set_option maxHeartbeats 1600000 in
 theorem intervalIntegral_mul_const_C (c : ℂ) (f : ℝ → ℂ) (a b : ℝ) :
     ∫ x in a..b, f x * c = (∫ x in a..b, f x) * c :=
   intervalIntegral.integral_mul_const c f
 
-set_option maxHeartbeats 1600000 in
 theorem abs_im_le_norm_add {w : ℂ} (x : ℝ) : |w.im| ≤ ‖(x : ℂ) + w‖ := by
   have := Complex.abs_im_le_norm ((x : ℂ) + w)
   simpa using this
 
-set_option maxHeartbeats 1600000 in
 theorem re_add_pos {w : ℂ} (hw : 0 < w.re) {x : ℝ} (hx : 0 ≤ x) : 0 < ((x : ℂ) + w).re := by
   simp; linarith
 
-set_option maxHeartbeats 1600000 in
 theorem add_mem_slitPlane {w : ℂ} (hw : 0 < w.re) {x : ℝ} (hx : 0 ≤ x) :
     (x : ℂ) + w ∈ Complex.slitPlane :=
   Complex.mem_slitPlane_iff.mpr (Or.inl (re_add_pos hw hx))
 
-set_option maxHeartbeats 1600000 in
-theorem add_ne_zero {w : ℂ} (hw : 0 < w.re) {x : ℝ} (hx : 0 ≤ x) : (x : ℂ) + w ≠ 0 :=
+theorem add_ne_zero {w : ℂ} (hw : 0 < w.re) {x : ℝ} (hx : 0 ≤ x := by linarith [hx.1]) : (x : ℂ) + w ≠ 0 :=
   fun h => by have := re_add_pos hw hx; rw [h] at this; simp at this
 
-set_option maxHeartbeats 1600000 in
 theorem hasDerivAt_log_add {w : ℂ} (hw : 0 < w.re) {x : ℝ} (hx : 0 ≤ x) :
     HasDerivAt (fun y : ℝ => Complex.log ((y : ℂ) + w)) (((x : ℂ) + w)⁻¹) x := by
   have h1 : HasDerivAt (fun z : ℂ => Complex.log (z + w)) (((x : ℂ) + w)⁻¹) (x : ℂ) := by
@@ -7962,7 +6749,6 @@ theorem hasDerivAt_log_add {w : ℂ} (hw : 0 < w.re) {x : ℝ} (hx : 0 ≤ x) :
     simpa [Function.comp_def] using this
   exact h1.comp_ofReal
 
-set_option maxHeartbeats 1600000 in
 theorem integral_inv_add_eq_log_sub {w : ℂ} (hw : 0 < w.re) {m : ℝ} (hm : 0 ≤ m) :
     ∫ x in m..(m + 1), ((x : ℂ) + w)⁻¹
       = Complex.log (((m + 1 : ℝ) : ℂ) + w) - Complex.log ((m : ℂ) + w) := by
@@ -7970,14 +6756,13 @@ theorem integral_inv_add_eq_log_sub {w : ℂ} (hw : 0 < w.re) {m : ℝ} (hm : 0 
     apply ContinuousOn.inv₀ (by fun_prop)
     intro x hx
     rw [uIcc_of_le (by linarith)] at hx
-    exact add_ne_zero hw (by linarith [hx.1])
+    exact add_ne_zero hw
   rw [integral_eq_sub_of_hasDerivAt (f := fun y : ℝ => Complex.log ((y : ℂ) + w))
     (fun x hx => by
       rw [uIcc_of_le (by linarith)] at hx
       exact hasDerivAt_log_add hw (by linarith [hx.1]))
     (hcont.intervalIntegrable)]
 
-set_option maxHeartbeats 1600000 in
 theorem inv_add_expand {w : ℂ} {x m : ℝ} (hxw : (x : ℂ) + w ≠ 0) (hmw : (m : ℂ) + w ≠ 0) :
     ((x : ℂ) + w)⁻¹
       = ((m : ℂ) + w)⁻¹ - ((x - m : ℝ) : ℂ) / ((m : ℂ) + w) ^ 2
@@ -7989,7 +6774,6 @@ theorem inv_add_expand {w : ℂ} {x m : ℝ} (hxw : (x : ℂ) + w ≠ 0) (hmw : 
 def eps (w : ℂ) (m : ℝ) : ℂ :=
   ∫ x in m..(m + 1), ((x - m : ℝ) : ℂ) ^ 2 / (((m : ℂ) + w) ^ 2 * ((x : ℂ) + w))
 
-set_option maxHeartbeats 1600000 in
 theorem integral_inv_add_eq {w : ℂ} (hw : 0 < w.re) {m : ℝ} (hm : 0 ≤ m) :
     ∫ x in m..(m + 1), ((x : ℂ) + w)⁻¹
       = ((m : ℂ) + w)⁻¹ - (1 / 2 : ℂ) / ((m : ℂ) + w) ^ 2 + eps w m := by
@@ -8000,7 +6784,7 @@ theorem integral_inv_add_eq {w : ℂ} (hw : 0 < w.re) {m : ℝ} (hm : 0 ≤ m) :
     apply integral_congr
     intro x hx
     rw [uIcc_of_le (by linarith)] at hx
-    exact inv_add_expand (add_ne_zero hw (by linarith [hx.1])) hmw
+    exact inv_add_expand (add_ne_zero hw) hmw
   rw [hcongr]
   have hI : ∀ {f : ℝ → ℂ}, Continuous f → IntervalIntegrable f volume m (m + 1) :=
     fun hf => hf.intervalIntegrable _ _
@@ -8010,7 +6794,7 @@ theorem integral_inv_add_eq {w : ℂ} (hw : 0 < w.re) {m : ℝ} (hm : 0 ≤ m) :
     apply ContinuousOn.div (by fun_prop) (by fun_prop)
     intro x hx
     rw [uIcc_of_le (by linarith)] at hx
-    exact mul_ne_zero (pow_ne_zero _ hmw) (add_ne_zero hw (by linarith [hx.1]))
+    exact mul_ne_zero (pow_ne_zero _ hmw) (add_ne_zero hw)
   have hmid : ∫ x in m..(m + 1), ((x - m : ℝ) : ℂ) / ((m : ℂ) + w) ^ 2
       = ((1 / 2 : ℝ) : ℂ) * ((((m : ℂ) + w) ^ 2)⁻¹) := by
     have e : (fun x : ℝ => ((x - m : ℝ) : ℂ) / ((m : ℂ) + w) ^ 2)
@@ -8027,7 +6811,6 @@ theorem integral_inv_add_eq {w : ℂ} (hw : 0 < w.re) {m : ℝ} (hm : 0 ≤ m) :
   push_cast
   ring
 
-set_option maxHeartbeats 1600000 in
 theorem norm_eps_le {w : ℂ} (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) {m : ℝ} (hm : 0 ≤ m) :
     ‖eps w m‖ ≤ 1 / (3 * ‖(m : ℂ) + w‖ ^ 2 * |w.im|) := by
   have hmw := add_ne_zero hw hm
@@ -8043,7 +6826,7 @@ theorem norm_eps_le {w : ℂ} (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) {m : ℝ} 
           apply ContinuousOn.div (by fun_prop) (by fun_prop)
           intro x hx
           rw [uIcc_of_le (by linarith)] at hx
-          exact mul_ne_zero (pow_ne_zero _ hmw) (add_ne_zero hw (by linarith [hx.1]))
+          exact mul_ne_zero (pow_ne_zero _ hmw) (add_ne_zero hw)
         · exact (by fun_prop : Continuous fun x : ℝ => (x - m) ^ 2 / (‖(m : ℂ) + w‖ ^ 2 * |w.im|))
             |>.intervalIntegrable _ _
         · intro x hx
@@ -8063,20 +6846,16 @@ section Seq
 
 variable {w : ℂ}
 
-set_option maxHeartbeats 1600000 in
 theorem natp1_re_pos (hw : 0 < w.re) (n : ℕ) : 0 < ((n : ℂ) + 1 + w).re := by
   simp; positivity
 
-set_option maxHeartbeats 1600000 in
 theorem natp1_ne_zero (hw : 0 < w.re) (n : ℕ) : (n : ℂ) + 1 + w ≠ 0 := fun h => by
   have := natp1_re_pos hw n; rw [h] at this; simp at this
 
-set_option maxHeartbeats 1600000 in
 theorem natp1_le_norm (hw : 0 < w.re) (n : ℕ) : (n : ℝ) + 1 ≤ ‖(n : ℂ) + 1 + w‖ := by
   have h := Complex.re_le_norm ((n : ℂ) + 1 + w)
   simp at h; linarith
 
-set_option maxHeartbeats 1600000 in
 theorem inv_natp1_eq (hw : 0 < w.re) (n : ℕ) :
     ((n : ℂ) + 1 + w)⁻¹
       = (Complex.log (((n + 1 : ℕ) : ℂ) + 1 + w) - Complex.log ((n : ℂ) + 1 + w))
@@ -8092,7 +6871,6 @@ theorem inv_natp1_eq (hw : 0 < w.re) (n : ℕ) :
 
 def rho (w : ℂ) (n : ℕ) : ℂ := 1 / (((n : ℂ) + 1 + w) ^ 2 * ((n : ℂ) + 2 + w))
 
-set_option maxHeartbeats 1600000 in
 theorem inv_natp1_sq_eq (hw : 0 < w.re) (n : ℕ) :
     1 / ((n : ℂ) + 1 + w) ^ 2
       = (((n : ℂ) + 1 + w)⁻¹ - (((n + 1 : ℕ) : ℂ) + 1 + w)⁻¹) + rho w n := by
@@ -8104,7 +6882,6 @@ theorem inv_natp1_sq_eq (hw : 0 < w.re) (n : ℕ) :
   field_simp
   ring
 
-set_option maxHeartbeats 1600000 in
 theorem norm_rho_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) (n : ℕ) :
     ‖rho w n‖ ≤ 1 / (‖(n : ℂ) + 1 + w‖ ^ 2 * |w.im|) := by
   have h1 := natp1_ne_zero hw n
@@ -8116,14 +6893,12 @@ theorem norm_rho_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) (n : ℕ) :
   apply div_le_div_of_nonneg_left zero_le_one (by positivity)
   exact mul_le_mul_of_nonneg_left hn2 (by positivity)
 
-set_option maxHeartbeats 1600000 in
 theorem norm_eps_natp1_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) (n : ℕ) :
     ‖eps w ((n : ℝ) + 1)‖ ≤ 1 / (3 * ‖(n : ℂ) + 1 + w‖ ^ 2 * |w.im|) := by
   have := norm_eps_le hw ht (m := (n : ℝ) + 1) (by positivity)
   rw [show ((((n : ℝ) + 1 : ℝ)) : ℂ) + w = (n : ℂ) + 1 + w by push_cast; ring] at this
   exact this
 
-set_option maxHeartbeats 1600000 in
 theorem partial_sum_eq (hw : 0 < w.re) (N : ℕ) :
     ∑ n ∈ Finset.range N, (1 / ((n : ℂ) + 1) - 1 / (w + n + 1))
       = (∑ n ∈ Finset.range N, 1 / ((n : ℂ) + 1))
@@ -8147,7 +6922,6 @@ theorem partial_sum_eq (hw : 0 < w.re) (N : ℕ) :
   push_cast
   ring
 
-set_option maxHeartbeats 1600000 in
 theorem norm_sq_natp1_ge (hw : 0 < w.re) (n : ℕ) :
     ((n : ℝ) + 1) ^ 2 + w.im ^ 2 ≤ ‖(n : ℂ) + 1 + w‖ ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply]
@@ -8156,7 +6930,6 @@ theorem norm_sq_natp1_ge (hw : 0 < w.re) (n : ℕ) :
   rw [hre, him]
   nlinarith
 
-set_option maxHeartbeats 1600000 in
 theorem inv_norm_sq_le_telescope (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) (n : ℕ) :
     1 / ‖(n : ℂ) + 1 + w‖ ^ 2 ≤ 2 * (1 / ((n : ℝ) + |w.im|) - 1 / ((n : ℝ) + 1 + |w.im|)) := by
   have h1 := norm_sq_natp1_ge hw n
@@ -8173,7 +6946,6 @@ theorem inv_norm_sq_le_telescope (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) (n : �
         rw [hsq, ← div_eq_mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
         nlinarith [sq_nonneg ((n : ℝ) + 1 - |w.im|)]
 
-set_option maxHeartbeats 1600000 in
 theorem sum_inv_norm_sq_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) (N : ℕ) :
     ∑ n ∈ Finset.range N, 1 / ‖(n : ℂ) + 1 + w‖ ^ 2 ≤ 2 / |w.im| := by
   have ht0 : 0 < |w.im| := by linarith
@@ -8191,7 +6963,6 @@ theorem sum_inv_norm_sq_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) (N : ℕ) :
         rw [div_eq_mul_one_div 2]
         linarith
 
-set_option maxHeartbeats 1600000 in
 theorem summable_inv_norm_sq (hw : 0 < w.re) :
     Summable (fun n : ℕ => 1 / ‖(n : ℂ) + 1 + w‖ ^ 2) := by
   have hs : Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ 2) := by
@@ -8201,13 +6972,11 @@ theorem summable_inv_norm_sq (hw : 0 < w.re) :
   exact div_le_div_of_nonneg_left zero_le_one (by positivity)
     (pow_le_pow_left₀ (by positivity) (natp1_le_norm hw n) 2)
 
-set_option maxHeartbeats 1600000 in
 theorem summable_rho (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) : Summable (rho w) := by
   refine Summable.of_norm_bounded ((summable_inv_norm_sq hw).mul_left (1 / |w.im|)) fun n => ?_
   refine le_trans (norm_rho_le hw ht n) (le_of_eq ?_)
   field_simp
 
-set_option maxHeartbeats 1600000 in
 theorem summable_eps (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
     Summable (fun n : ℕ => eps w ((n : ℝ) + 1)) := by
   refine Summable.of_norm_bounded ((summable_inv_norm_sq hw).mul_left (1 / (3 * |w.im|)))
@@ -8215,14 +6984,12 @@ theorem summable_eps (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
   refine le_trans (norm_eps_natp1_le hw ht n) (le_of_eq ?_)
   field_simp
 
-set_option maxHeartbeats 1600000 in
 theorem summable_norm_rho (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) : Summable (fun n => ‖rho w n‖) := by
   refine Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_)
     ((summable_inv_norm_sq hw).mul_left (1 / |w.im|))
   refine le_trans (norm_rho_le hw ht n) (le_of_eq ?_)
   field_simp
 
-set_option maxHeartbeats 1600000 in
 theorem summable_norm_eps (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
     Summable (fun n : ℕ => ‖eps w ((n : ℝ) + 1)‖) := by
   refine Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_)
@@ -8230,12 +6997,10 @@ theorem summable_norm_eps (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
   refine le_trans (norm_eps_natp1_le hw ht n) (le_of_eq ?_)
   field_simp
 
-set_option maxHeartbeats 1600000 in
 theorem tsum_inv_norm_sq_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
     ∑' n : ℕ, 1 / ‖(n : ℂ) + 1 + w‖ ^ 2 ≤ 2 / |w.im| :=
   Real.tsum_le_of_sum_range_le (fun n => by positivity) (sum_inv_norm_sq_le hw ht)
 
-set_option maxHeartbeats 1600000 in
 theorem norm_tsum_rho_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
     ‖∑' n, rho w n‖ ≤ 2 / w.im ^ 2 := by
   have ht0 : 0 < |w.im| := by linarith
@@ -8250,7 +7015,6 @@ theorem norm_tsum_rho_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
     _ ≤ (1 / |w.im|) * (2 / |w.im|) := by gcongr
     _ = 2 / w.im ^ 2 := by rw [← sq_abs]; field_simp
 
-set_option maxHeartbeats 1600000 in
 theorem norm_tsum_eps_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
     ‖∑' n : ℕ, eps w ((n : ℝ) + 1)‖ ≤ (2 / 3) / w.im ^ 2 := by
   have ht0 : 0 < |w.im| := by linarith
@@ -8266,7 +7030,6 @@ theorem norm_tsum_eps_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
     _ ≤ (1 / (3 * |w.im|)) * (2 / |w.im|) := by gcongr
     _ = (2 / 3) / w.im ^ 2 := by rw [← sq_abs]; field_simp
 
-set_option maxHeartbeats 1600000 in
 theorem tendsto_harmonic_sub_clog (hw : 0 < w.re) :
     Tendsto (fun N : ℕ => (∑ n ∈ Finset.range N, 1 / ((n : ℂ) + 1))
       - Complex.log ((N : ℂ) + 1 + w)) atTop (𝓝 (Real.eulerMascheroniConstant : ℂ)) := by
@@ -8310,7 +7073,6 @@ theorem tendsto_harmonic_sub_clog (hw : 0 < w.re) :
     simpa [Function.comp_def] using this
   simpa using h1.sub h2
 
-set_option maxHeartbeats 1600000 in
 theorem tendsto_inv_natp1 (hw : 0 < w.re) :
     Tendsto (fun N : ℕ => ((N : ℂ) + 1 + w)⁻¹) atTop (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -8322,7 +7084,6 @@ theorem tendsto_inv_natp1 (hw : 0 < w.re) :
   rw [inv_eq_one_div]
   exact one_div_le_one_div_of_le hpos h
 
-set_option maxHeartbeats 1600000 in
 theorem digamma_eq (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
     Complex.digamma w = Complex.log (1 + w) - 1 / w - (1 / 2 : ℂ) * (1 + w)⁻¹
       - (1 / 2 : ℂ) * (∑' n, rho w n) + ∑' n : ℕ, eps w ((n : ℝ) + 1) := by
@@ -8354,7 +7115,6 @@ theorem digamma_eq (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
   rw [sub_zero] at this
   linear_combination this
 
-set_option maxHeartbeats 1600000 in
 theorem log_one_add_sub_log (hw : 0 < w.re) :
     Complex.log (1 + w) - Complex.log w = w⁻¹ - (1 / 2 : ℂ) / w ^ 2 + eps w 0 := by
   have h1 := integral_inv_add_eq hw (m := 0) le_rfl
@@ -8362,7 +7122,6 @@ theorem log_one_add_sub_log (hw : 0 < w.re) :
   rw [h2] at h1
   simpa [add_comm] using h1
 
-set_option maxHeartbeats 1600000 in
 theorem norm_eps_zero_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) : ‖eps w 0‖ ≤ (1 / 3) / |w.im| ^ 3 := by
   have h := norm_eps_le hw ht (m := 0) le_rfl
   have ht0 : 0 < |w.im| := by linarith
@@ -8374,7 +7133,6 @@ theorem norm_eps_zero_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) : ‖eps w 0‖
         gcongr
     _ = (1 / 3) / |w.im| ^ 3 := by field_simp
 
-set_option maxHeartbeats 1600000 in
 theorem digamma_stirling (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
     ‖Complex.digamma w - Complex.log w + (1 / 2 : ℂ) / w‖ ≤ 3 / w.im ^ 2 := by
   have hw0 : w ≠ 0 := fun h => by rw [h] at hw; simp at hw
@@ -8438,7 +7196,6 @@ end Seq
 
 section RePart
 
-set_option maxHeartbeats 1600000 in
 theorem re_digamma_stirling {a : ℝ} (ha0 : 0 < a) (ha1 : a ≤ 1) {t : ℝ} (ht : 1 / 2 ≤ |t|) :
     |(Complex.digamma ((a : ℂ) + Complex.I * t)).re - (1 / 2) * Real.log (a ^ 2 + t ^ 2)|
       ≤ 4 / t ^ 2 := by
@@ -8476,7 +7233,6 @@ theorem re_digamma_stirling {a : ℝ} (ha0 : 0 < a) (ha1 : a ≤ 1) {t : ℝ} (h
     _ ≤ 3 / t ^ 2 + 1 / t ^ 2 := add_le_add h1 h2
     _ = 4 / t ^ 2 := by ring
 
-set_option maxHeartbeats 1600000 in
 theorem re_digamma_stirling' {a : ℝ} (ha0 : 0 < a) (ha1 : a ≤ 1) {t : ℝ} (ht : 1 / 2 ≤ |t|) :
     |(Complex.digamma ((a : ℂ) + Complex.I * t)).re - Real.log (abs t)| ≤ 5 / t ^ 2 := by
   have h := re_digamma_stirling ha0 ha1 ht
@@ -8503,7 +7259,6 @@ theorem re_digamma_stirling' {a : ℝ} (ha0 : 0 < a) (ha1 : a ≤ 1) {t : ℝ} (
     _ ≤ 4 / t ^ 2 + 1 / t ^ 2 := add_le_add h hb
     _ = 5 / t ^ 2 := by ring
 
-set_option maxHeartbeats 1600000 in
 theorem mu_stirling : ∃ C : ℝ, ∀ τ : ℝ, 1 ≤ |τ| →
     |Zeta23.mu τ - (1 / (2 * Real.pi)) * Real.log (|τ| / (2 * Real.pi))| ≤ C / τ ^ 2 := by
   refine ⟨20 / (2 * Real.pi), fun τ hτ => ?_⟩
@@ -8548,12 +7303,10 @@ noncomputable section
 
 namespace Zeta23
 
-set_option maxHeartbeats 1600000 in
 theorem gammaFacts_of_stirling (hst : MuInts.StirlingHyp) : GammaFacts :=
   ⟨mu_even, mu_smooth, MuFields.mu_monotoneOn, MuFields.mu_zero_le, MuFields.neg_one_lt_mu_zero,
     hst, MuFields.mu_deriv_bound, MuInts.int_mu_of_stirling hst, MuInts.int_mu_sq_of_stirling hst⟩
 
-set_option maxHeartbeats 1600000 in
 theorem gammaFacts : GammaFacts := gammaFacts_of_stirling StirlingVert.mu_stirling
 
 end Zeta23
@@ -8562,36 +7315,6 @@ end
 end
 
 open Filter ZetaZeros
-
-private theorem coarse_count_from_dyadic_error
-    (count : ℝ → ℝ) (C T₀ : ℝ)
-    (error : ∀ T ≥ T₀, |count T - T / (2 * Real.pi) *
-        (Real.log (T / (2 * Real.pi)) + 2 * Real.log 2 - 1)| ≤ C * Real.log T)
-    (B : ℝ) : ∀ᶠ T : ℝ in atTop, B ≤ count T ∧
-      T * (Real.log T / (2 * Real.pi)) ≤ 3 / 2 * count T := by
-  filter_upwards [eventually_ge_atTop T₀, eventually_gt_atTop (1 : ℝ),
-    eventually_ge_atTop (12 * Real.pi * C), eventually_ge_atTop (3 * Real.pi * B),
-    Real.tendsto_log_atTop.eventually_ge_atTop (6 * (Real.log (2 * Real.pi) + 1)),
-    Real.tendsto_log_atTop.eventually_ge_atTop 1] with T hT₀ hone hC hB hshift hlog
-  let A := T / (2 * Real.pi)
-  have hA : 0 ≤ A := div_nonneg (by linarith) (by positivity)
-  have hCA : C ≤ A / 6 := by
-    have : 6 * C ≤ A := (le_div_iff₀ (by positivity : 0 < 2 * Real.pi)).2 (by linarith only [hC])
-    linarith
-  have hBA : 3 * B / 2 ≤ A := (le_div_iff₀ (by positivity : 0 < 2 * Real.pi)).2 (by linarith only [hB])
-  have hE := (abs_le.mp (error T hT₀)).1
-  change -(C * Real.log T) ≤ count T - A * _ at hE
-  rw [Real.log_div (by linarith : T ≠ 0) (by positivity)] at hE
-  have hmain := mul_le_mul_of_nonneg_left
-    (show (5 / 6 : ℝ) * Real.log T ≤ Real.log T - Real.log (2 * Real.pi) + 2 * Real.log 2 - 1 by
-      linarith [Real.log_pos (by norm_num : (1 : ℝ) < 2)]) hA
-  have herr := mul_le_mul_of_nonneg_right hCA (show 0 ≤ Real.log T by linarith)
-  have lower : 2 / 3 * (A * Real.log T) ≤ count T := by linarith
-  have hlarge := mul_le_mul_of_nonneg_left hlog hA
-  have rearrange : T * (Real.log T / (2 * Real.pi)) = A * Real.log T := by dsimp [A]; ring
-  rw [rearrange]
-  constructor <;> linarith
-
 
 private theorem zeta23_count_eq (a b : ℝ) :
     Zeta23.Ncount a b = ZetaZeros.N riemannZeta a b := by

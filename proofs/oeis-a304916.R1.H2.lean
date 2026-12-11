@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a304916_R1
+set_option maxHeartbeats 1000000000 in
+section
+set_option maxRecDepth 32768 in
+section
 
 namespace P156
 
@@ -47,7 +51,6 @@ theorem prime_on_interval (n L U p : ℕ)
       (Nat.mul_le_mul_left 2 (mod_le_of_interval n L U (p ^ 2) hLn hnU hdivsq))
 
 end P156
-
 
 namespace P156
 
@@ -154,7 +157,6 @@ theorem triplet_carries (m n q : ℕ) (hm : 5 ≤ m) (hq : q + 1 = 12 * m)
 
 end P156
 
-
 namespace P156
 
 /-- A prime triple covers a whole quadratic interval. This is an independent
@@ -182,7 +184,6 @@ theorem prime_triplet_interval (m n : ℕ) (hm : 5 ≤ m)
 
 end P156
 
-
 namespace P156LowTrial
 
 def trialBlock30 (n d : Nat) : Bool :=
@@ -198,7 +199,6 @@ def primeTrial30 (n : Nat) : Bool :=
       trialWheel30 n (Nat.sqrt n / 30 + 1) 7
 
 end P156LowTrial
-
 
 namespace P156LowTrial
 
@@ -288,13 +288,7 @@ theorem primeTrial30_sound (n : ℕ) (h : primeTrial30 n = true) : n.Prime := by
   apply trialWheel30_sound n _ 7 htrial j hj r hr
   rwa [hpr]
 
-theorem all_prime_of_all_true30 {xs : List ℕ} (h : xs.all primeTrial30 = true) :
-    ∀ p ∈ xs, p.Prime := by
-  intro p hp
-  exact primeTrial30_sound p (List.all_eq_true.mp h p hp)
-
 end P156LowTrial
-
 
 namespace P156Packed
 
@@ -323,7 +317,6 @@ def lowCheck (primeData tripleData : Nat) (L H : Nat) : Nat → Nat → Bool
         decide (i < 233 ∧ L ≤ H ∧ 5 ≤ m ∧ 96*m^2-2*m ≤ L ∧ L ≤ 108*m^2+3*m-2) &&
           lowCheck primeData tripleData (U+1) H count rest
 
-
 def allPacked (test : Nat → Bool) (width : Nat) : Nat → Nat → Bool
   | 0, _ => true
   | count+1, data =>
@@ -348,10 +341,6 @@ theorem allPacked_sound (test : Nat → Bool) (width count data : Nat)
       | succ i =>
           have hv := ih (data >>> width) hh.2 i (by omega)
           simpa only [get_shift, Nat.succ_eq_add_one] using hv
-
-theorem get_lt (width data i : Nat) : get width data i < 2^width := by
-  simp only [get, Nat.shiftLeft_eq, one_mul, Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_lt _ (Nat.two_pow_pos _)
 
 theorem interval_div_constant (L U p : Nat) (hp : 0 < p)
     (hLU : L ≤ U) (hU : U ≤ L+p-1-L%p) : L/p = U/p := by
@@ -422,7 +411,6 @@ theorem lowCheck_sound (primeData tripleData L H count data : Nat)
         · apply P156.prime_triplet_interval m n hm hp0 hq0 hr0 (hlo.trans hLn)
           exact hnU.trans (min_le_right _ _)
         · exact ih (U+1) (data >>> 12) htail n (by omega) hnH
-
 
 structure LowBlock where
   lo : Nat
@@ -675,19 +663,14 @@ def blocks : List LowBlock := [
 ⟨1490216187,1493626560,128,0x997a10a029f19a2a119a29aa997a159ec9e1a039e1a049bda05a1ba06976a089fc9c69e29ed9e99e69fd9c29dba0a9db9d69f3a0b9db9d69319609d39e09ea9f69e39529ffa0d9dca10a009efa019869eb9f89eba149eba159f4a169dda199859a19a39f0a039f09e59c7a059f19be9b9a089b99aa9a1a099a1a0a9da9a39f29de907a0c9d2961974a0f9f39ed9e1a129ff9f69e9a15a00a16a019e69e29919c39919ac995a04991a059919b69e7a079e7a089e09ac9faa099f09a29c09c49fc⟩,
 ⟨1493626561,14087928124708,128,0xaa6aa5aa4aa3aa2aa1aa0a9fa9ea9da9ca9ba9aa99a98a97a96a95a94a93a92a91a90a8fa8ea8da8ca8ba8aa89a88a87a86a85a84a83a82a81a80a7fa7ea7da7ca7ba7aa79a78a77a76a75a74a73a72a71a70a6fa6ea6da6ca6ba6aa69a68a67a66a65a64a63a62a61a60a5fa5ea5da5ca5ba5aa59a58a57a56a55a54a53a139f59eaa05a15a059fca06a16a07a17a08a18a08a199c4a1a9d9a1b9aaa1ca099989f69eb9ef9fea0b9fe9da9e59709c19e89c1a0c9ab9999f49cca009f8a01a0e⟩,
 ⟨14087928124709,1000000000000000000,95,0xb05b04b03b02b01b00affafeafdafcafbafaaf9af8af7af6af5af4af3af2af1af0aefaeeaedaecaebaeaae9ae8ae7ae6ae5ae4ae3ae2ae1ae0adfadeaddadcadbadaad9ad8ad7ad6ad5ad4ad3ad2ad1ad0acfaceacdaccacbacaac9ac8ac7ac6ac5ac4ac3ac2ac1ac0abfabeabdabcabbabaab9ab8ab7ab6ab5ab4ab3ab2ab1ab0aafaaeaadaacaabaaaaa9aa8aa7⟩]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000000 in
 theorem allBlocks : coverCheck primeData tripleData (10^18) 2082 blocks = true := by decide +kernel
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem primeData_checked : allPacked P156LowTrial.primeTrial30 16 2589 primeData = true := by
   decide +kernel
 
 theorem primeData_prime (i : Nat) (hi : i < 2589) : (get 16 primeData i).Prime := by
   exact P156LowTrial.primeTrial30_sound _
     (allPacked_sound P156LowTrial.primeTrial30 16 2589 primeData primeData_checked i hi)
-
 
 /-- All low-range interval arithmetic and the small-prime table are checked.
 The remaining hypothesis asks for the233 already-known prime triples. -/
@@ -712,7 +695,7 @@ def powMod (n a : Nat) : Nat → Nat → Nat
       let y := (x*x) % n
       if e % 2 = 0 then y else (y*a) % n
 
-theorem powMod_lt (n a fuel e : Nat) (hn : 0 < n) : powMod n a fuel e < n := by
+theorem powMod_lt (n a fuel e : Nat) (hn : 0 < n := by omega) : powMod n a fuel e < n := by
   cases fuel with
   | zero => exact Nat.mod_lt _ hn
   | succ fuel =>
@@ -765,65 +748,8 @@ theorem prime_dvd_factorProduct {q : Nat} (hq : q.Prime)
       · obtain ⟨r, hr, hqr⟩ := ih htail
         exact ⟨r, List.mem_cons_of_mem _ hr, hqr⟩
 
-def lucasCheck (n a fuel : Nat) (fs : List (Nat × Nat)) : Bool :=
-  decide (1 < n ∧ n < 2^fuel) &&
-  (factorProduct fs == n-1) &&
-  (powMod n a fuel (n-1) == 1) &&
-  fs.all (fun qe => powMod n a fuel ((n-1)/qe.1) != 1)
-
-theorem prime_of_lucasCheck (n a fuel : Nat) (fs : List (Nat × Nat))
-    (hprime : ∀ qe ∈ fs, Nat.Prime qe.1)
-    (hc : lucasCheck n a fuel fs = true) : n.Prime := by
-  simp only [lucasCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
-  obtain ⟨⟨⟨⟨hn, hnf⟩, hprod⟩, hpow⟩, hf⟩ := hc
-  have hn1 : n-1 < 2^fuel := lt_of_le_of_lt (Nat.sub_le _ _) hnf
-  apply lucas_primality n (a : ZMod n)
-  · rw [← powMod_cast n a fuel (n-1) hn1, hpow]
-    simp
-  · intro q hq hqd
-    have hd : q ∣ factorProduct fs := by rwa [hprod]
-    obtain ⟨qe, hqe, hdqe⟩ := prime_dvd_factorProduct hq fs hd
-    have heq : q = qe.1 := (Nat.prime_dvd_prime_iff_eq hq (hprime qe hqe)).mp hdqe
-    subst q
-    have htest := List.all_eq_true.mp hf qe hqe
-    have hne : powMod n a fuel ((n-1)/qe.1) ≠ 1 := by simpa using htest
-    have hbound : (n-1)/qe.1 < 2^fuel :=
-      lt_of_le_of_lt (Nat.div_le_self _ _) hn1
-    rw [← powMod_cast n a fuel ((n-1)/qe.1) hbound]
-    intro hbad
-    have hv := congrArg ZMod.val hbad
-    simp only [ZMod.val_natCast, ZMod.val_one_eq_one_mod] at hv
-    rw [Nat.mod_eq_of_lt (powMod_lt _ _ _ _ (by omega)), Nat.mod_eq_of_lt hn] at hv
-    exact hne hv
-
 def indexedFactors (values : Nat → Nat) (fs : List (Nat × Nat)) :
     List (Nat × Nat) := fs.map fun ie => (values ie.1, ie.2)
-
-def dagCheckAt (values bases : Nat → Nat)
-    (factors : Nat → List (Nat × Nat)) (fuel i : Nat) : Bool :=
-  if values i = 2 then true else
-  (factors i).all (fun ie => decide (ie.1 < i)) &&
-    lucasCheck (values i) (bases i) fuel (indexedFactors values (factors i))
-
-theorem dagCheckAt_sound (values bases : Nat → Nat)
-    (factors : Nat → List (Nat × Nat)) (fuel count : Nat)
-    (hc : ∀ i < count, dagCheckAt values bases factors fuel i = true) :
-    ∀ i < count, (values i).Prime := by
-  intro i
-  induction i using Nat.strong_induction_on with
-  | h i ih =>
-      intro hi
-      have hci := hc i hi
-      by_cases ht : values i = 2
-      · rw [ht]; exact Nat.prime_two
-      · simp only [dagCheckAt, ht, if_false, Bool.and_eq_true] at hci
-        apply prime_of_lucasCheck _ _ _ _ ?_ hci.2
-        intro qe hqe
-        obtain ⟨ie, hie, heq⟩ := List.mem_map.mp hqe
-        subst qe
-        have hlt : ie.1 < i := by
-          simpa only [decide_eq_true_eq] using List.all_eq_true.mp hci.1 ie hie
-        exact ih ie.1 hlt (lt_trans hlt hi)
 
 def rangeCheck (test : Nat → Bool) (start : Nat) : Nat → Bool
   | 0 => true
@@ -842,21 +768,13 @@ theorem rangeCheck_sound (test : Nat → Bool) (start count : Nat)
       · subst i; exact hh.1
       · exact ih (start+1) hh.2 i (by omega) (by omega)
 
-theorem prime_of_rangeCheck (values bases : Nat → Nat)
-    (factors : Nat → List (Nat × Nat)) (fuel count : Nat)
-    (hc : rangeCheck (dagCheckAt values bases factors fuel) 0 count = true) :
-    ∀ i < count, (values i).Prime := by
-  apply dagCheckAt_sound values bases factors fuel count
-  intro i hi
-  exact rangeCheck_sound _ 0 count hc i (Nat.zero_le _) (by simpa using hi)
-
 theorem powMod_ne_one (n a fuel e : Nat) (hn : 1 < n) (he : e < 2^fuel)
     (hc : powMod n a fuel e ≠ 1) : (a : ZMod n)^e ≠ 1 := by
   rw [← powMod_cast n a fuel e he]
   intro hbad
   have hv := congrArg ZMod.val hbad
   simp only [ZMod.val_natCast, ZMod.val_one_eq_one_mod] at hv
-  rw [Nat.mod_eq_of_lt (powMod_lt _ _ _ _ (by omega)), Nat.mod_eq_of_lt hn] at hv
+  rw [Nat.mod_eq_of_lt (powMod_lt _ _ _ _), Nat.mod_eq_of_lt hn] at hv
   exact hc hv
 
 def lucasHalfCheck (n a fuel : Nat) (fs : List (Nat × Nat)) : Bool :=
@@ -895,40 +813,6 @@ theorem prime_of_lucasHalfCheck (n a fuel : Nat) (fs : List (Nat × Nat))
         simpa [htwo] using htest
       exact powMod_ne_one n a fuel _ (by omega)
         (lt_of_le_of_lt (Nat.div_le_self _ _) hn1) hne
-
-def dagHalfCheckAt (values bases : Nat → Nat)
-    (factors : Nat → List (Nat × Nat)) (fuel i : Nat) : Bool :=
-  if values i = 2 then true else
-  (factors i).all (fun ie => decide (ie.1 < i)) &&
-    lucasHalfCheck (values i) (bases i) fuel (indexedFactors values (factors i))
-
-theorem dagHalfCheckAt_sound (values bases : Nat → Nat)
-    (factors : Nat → List (Nat × Nat)) (fuel count : Nat)
-    (hc : ∀ i < count, dagHalfCheckAt values bases factors fuel i = true) :
-    ∀ i < count, (values i).Prime := by
-  intro i
-  induction i using Nat.strong_induction_on with
-  | h i ih =>
-      intro hi
-      have hci := hc i hi
-      by_cases ht : values i = 2
-      · rw [ht]; exact Nat.prime_two
-      · simp only [dagHalfCheckAt, ht, if_false, Bool.and_eq_true] at hci
-        apply prime_of_lucasHalfCheck _ _ _ _ ?_ hci.2
-        intro qe hqe
-        obtain ⟨ie, hie, heq⟩ := List.mem_map.mp hqe
-        subst qe
-        have hlt : ie.1 < i := by
-          simpa only [decide_eq_true_eq] using List.all_eq_true.mp hci.1 ie hie
-        exact ih ie.1 hlt (lt_trans hlt hi)
-
-theorem prime_of_halfRangeCheck (values bases : Nat → Nat)
-    (factors : Nat → List (Nat × Nat)) (fuel count : Nat)
-    (hc : rangeCheck (dagHalfCheckAt values bases factors fuel) 0 count = true) :
-    ∀ i < count, (values i).Prime := by
-  apply dagHalfCheckAt_sound values bases factors fuel count
-  intro i hi
-  exact rangeCheck_sound _ 0 count hc i (Nat.zero_le _) (by simpa using hi)
 
 end P156Lucas
 
@@ -1066,7 +950,7 @@ theorem lucasDescCheck_implies_half (n a fuel : Nat) (fs : List (Nat × Nat))
     rw [powMod_cast n a fuel ((n-1)/2) hhbound, hhalfCast, hnCast]
   have hhalf : powMod n a fuel ((n-1)/2) = n-1 := by
     have h := (ZMod.natCast_eq_natCast_iff' _ _ n).mp hresCast
-    rw [Nat.mod_eq_of_lt (powMod_lt n a fuel _ (by omega)),
+    rw [Nat.mod_eq_of_lt (powMod_lt n a fuel _),
       Nat.mod_eq_of_lt (by omega : n-1 < n)] at h
     exact h
   have hall : fs.all (fun qe => (qe.1 == 2) || (powMod n a fuel ((n-1)/qe.1) != 1)) = true := by
@@ -1084,33 +968,6 @@ theorem lucasDescCheck_implies_half (n a fuel : Nat) (fs : List (Nat × Nat))
       simp [h2, hne]
   simp only [lucasHalfCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   exact ⟨⟨⟨⟨hn, hodd, hnf⟩, hprod⟩, hhalf⟩, hall⟩
-
-def dagDescCheckAt (values bases : Nat → Nat)
-    (factors : Nat → List (Nat × Nat)) (fuel i : Nat) : Bool :=
-  if values i = 2 then true else
-  (factors i).all (fun ie => decide (ie.1 < i)) &&
-    lucasDescCheck (values i) (bases i) fuel (indexedFactors values (factors i))
-
-theorem dagDescCheckAt_implies_half (values bases : Nat → Nat)
-    (factors : Nat → List (Nat × Nat)) (fuel i : Nat)
-    (hc : dagDescCheckAt values bases factors fuel i = true) :
-    dagHalfCheckAt values bases factors fuel i = true := by
-  by_cases ht : values i = 2
-  · simp [dagHalfCheckAt, ht]
-  · simp only [dagDescCheckAt, ht, if_false, Bool.and_eq_true] at hc
-    simp only [dagHalfCheckAt, ht, if_false, Bool.and_eq_true]
-    exact ⟨hc.1, lucasDescCheck_implies_half _ _ _ _ hc.2⟩
-
-theorem rangeCheck_mono (f g : Nat → Bool) (hfg : ∀ i, f i = true → g i = true)
-    (start count : Nat) (hc : rangeCheck f start count = true) :
-    rangeCheck g start count = true := by
-  induction count generalizing start with
-  | zero => rfl
-  | succ count ih =>
-    have hh : f start = true ∧ rangeCheck f (start+1) count = true := by
-      simpa only [rangeCheck, Bool.and_eq_true] using hc
-    simp only [rangeCheck, Bool.and_eq_true]
-    exact ⟨hfg start hh.1, ih (start+1) hh.2⟩
 
 end P156LucasFast
 
@@ -1300,6 +1157,7 @@ theorem prime_of_hybridRangeCheck (values bases : Nat → Nat)
 end P156Pocklington
 
 namespace P156DAG
+open P156LucasFast (forceNat forceNat_eq)
 
 inductive DataTree where
   | leaf : Nat → DataTree
@@ -1342,20 +1200,12 @@ def factors (i : Nat) : List (Nat × Nat) :=
   let r := row i
   readFactors (field 4 r 7) (r >>> 11)
 
-def forceNat (n : Nat) (f : Nat → Bool) : Bool :=
-  match n with
-  | 0 => f 0
-  | n+1 => f (n+1)
-
 def checked (i : Nat) : Bool :=
   forceNat (value i) fun n =>
   if n = 2 then true else
   (factors i).all (fun ie => decide (ie.1 < i)) &&
     forceNat (base i) fun a =>
     P156Pocklington.hybridCheck n a 70 (P156Lucas.indexedFactors value (factors i))
-
-theorem forceNat_eq (n : Nat) (f : Nat → Bool) : forceNat n f = f n := by
-  cases n <;> rfl
 
 theorem rangeCheck_append (test : Nat → Bool) (start a b : Nat) :
     P156Lucas.rangeCheck test start (a+b) =
@@ -1366,69 +1216,28 @@ theorem rangeCheck_append (test : Nat → Bool) (start a b : Nat) :
       simp only [Nat.succ_add, P156Lucas.rangeCheck, ih, Bool.and_assoc]
       congr 2
 
-
 theorem checked_eq (i : Nat) : checked i = P156Pocklington.dagHybridCheckAt value base factors 70 i := by
   simp only [checked, forceNat_eq, P156Pocklington.dagHybridCheckAt]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_0 : P156Lucas.rangeCheck checked 0 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_1 : P156Lucas.rangeCheck checked 256 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_2 : P156Lucas.rangeCheck checked 512 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_3 : P156Lucas.rangeCheck checked 768 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_4 : P156Lucas.rangeCheck checked 1024 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_5 : P156Lucas.rangeCheck checked 1280 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_6 : P156Lucas.rangeCheck checked 1536 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_7 : P156Lucas.rangeCheck checked 1792 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_8 : P156Lucas.rangeCheck checked 2048 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_9 : P156Lucas.rangeCheck checked 2304 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_10 : P156Lucas.rangeCheck checked 2560 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_11 : P156Lucas.rangeCheck checked 2816 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_12 : P156Lucas.rangeCheck checked 3072 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_13 : P156Lucas.rangeCheck checked 3328 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_14 : P156Lucas.rangeCheck checked 3584 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_15 : P156Lucas.rangeCheck checked 3840 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_16 : P156Lucas.rangeCheck checked 4096 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_17 : P156Lucas.rangeCheck checked 4352 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_18 : P156Lucas.rangeCheck checked 4608 256 = true := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000000 in
 theorem dag_19 : P156Lucas.rangeCheck checked 4864 67 = true := by decide +kernel
 
 theorem all_checked : P156Lucas.rangeCheck checked 0 4931 = true := by
@@ -1517,12 +1326,9 @@ theorem tripleRefsCheckAt_sound (values : Nat → Nat) (ms refs bound i : Nat)
   rw [← hep, ← heq, ← her]
   exact ⟨hp _ hip, hp _ hiq, hp _ hir⟩
 
-
 def existingTriples : Nat := 0x5bc935aad13123465a56e6760e0c885f6988c16df01df8e9e640e8b94ea886c0f6b0cbc31398037f3ad47e555561e74a0ffb812f962ca3c74b643775887f37b88efe4e69c45ab7354fc3a6486d48bd8e2c165719b2a206984f6f56495c8f611a7331214991e3ec4868765d700df31951a4dcfa319a5245d88858b05e6414c931a2731e5c49e8c388b5f0c106cd3c1efa2083a694f86e245a0cfb188187a3f02e27d00570acc0a421a81357ecc247983044c740081b0fc0f491501cd2a483659f206680280c14e0816c84902af5bd05101fa098c48812014f021f60c0400a12078c24c0e3c7c01ad8710329ee805f74e40b4041015373c028019a04b742c08e483810c55201f9ffa03ba29007074c80d4149019008402f2ba005904c80a7e8c013c9dc02552b40466700084c3900fa64201d824c037a5d006906f00c63c20175f9c02c169005327e009cec001281fc022eaa0041d85007c2a600ea2f401ba91803434b006274600b9a8c015e19802943c004dd3c0092e000115008020bfd003dc3e00748f000dc198019f370031026005ca4800aeb300149830026e080049524008aac8010635001ef32003a9f8006ebe000d0fd0018abc002e8a0005882000a78f0013c86002550c0046a800085df000fd9a001df780038ae0006ca2000cdc00018744002e33800573a000a4a800137800024b88004574000841e000f94c001d628003796000690a000c68400176b0002c3e000538e0009eec001321800241800045ba00084d0000fa78001da600038ce0006b80000cba000186b0002e7200058e8000a9b800140a000268e0004a780008e080010c200020280003da800070d0000d7b00019a200032140005fd0000b3c00016460002a5c00050580008c600010e200020980003f9800075d0000e620001b9800035c00005f60000b4200015a800028f80005000000980000122400023a000041500007f80000f3c0001d1000038900006ba0000ca800018100002ef000055a000096400011a800022b000042400007fc0000da00001a9000033600005900000b1800014f000021e000036000006180000a10000138000021c00003c800006e
 def existingRefs : Nat := 0x3129892c00622b1117f2c416202fc987ac3c5f630e186ebe161930c57b2c276132f41842c205e4b071836bc460ab05177cc0d6062ed980ac045d6aff97faba75fc2fdd740bf15f82e617d2be85c92f797bab895eb2f556febce5e6ade978cbc55b72f0d784b695de2eed6c2bb45d9ad61758bab5a92e91746b475cf2e75684b975cb2ced71ab8c5972e2170eb245beadf1632b785bbac416dab6c585ad996cab055b02d7d5fab565aaabcd6a0b4f575ad1968aae15a02cfd5aeb3959c2b31654b295612c8163eaba58bac59564b0f5872aa9612b085502c0d604a9857e2bed524af15782a255d2ae85422b7d5bca7a56aab514e2acb565298d580abf52caae156ea525582abd492aa8553a8f953ca9d51a2a5d52ca2a5472a3543ca875432859506a82507a9dd4eca06536a9b13f2a6052fa7c54aea564f4294149e9df522a9113aea3c51da739464a314e2a8954489b950ea871360a1550a269941aa0c4cea8114069944fb27d53149ed4f626093ca9e44bd276d3b49734e927452d29cd4e625713829c04a8a6d53689444d726b52789a34d124c9334999495264d3249224c3261522c9814c0241d2f297847ea5c92e28f14b2258d1cc95a4aca35929e94e465a50d2848c549d24e516c930497a2a524c925451a47d23c89348aa45110e90548221f91f68fa43b23bd1dc86c47123850c28d4469a1651928c8426a31118684545aa2d106a8a8453a0a113c89d40e2245120815442a21100c87c43d9fe50e48713f621ad0d47e4430217cfac85842b9f1d09684a3de21090827b141920c4f4e8274131e8503681a3cc2051026788402a010eec7f83fb9dacfdc7ed3b01f98fca7553ed1f64e967cb3e51cf4f7c7bd3969eccf647203d51ea4e287a33d11c08f3879b37c1e30f166e73be9df0dac76f3b71b2cec676235b9d6ceb46ab3a79d38d367443a19a30e6c7353411cace5467738e9c70cc8711388195ce027003269bc8de263e3701b7cc5c6d536a1880d8e6c630a1ad0d665fc3531a94bde69734b178cd126882eb19e8cf25c433719b4b6a65c32d966cca26502c59918c8a57331998c8ac4624311955cc3861b2a51830c1653430017fca545f22f89460bcc5e52819768bb24f62e697309d25ba2dc9354b4c5a52641650b264ba2c3961895c5762ba9278ace566249156cab447c2a695308ea53e29e91a0a6052f22e9478a3a445286943086c4ff27f10a49cc4e520493609ae3f5266132c7ce4c025f8f8096c4b51e892909463bd250127c7724912480ea08fc47d1cb91648b036722591286b843a21c8d308664321a3107483832520990486344012000c307e83f31810f4079e2da1df8ef85863af1d70adc73e39e1518e5872a29f1c00dfc51e3741b989fc6da36c13d8d3869a25a1a40d1c4a8331198091464031f11b0c506262301820c0c4442ec17588445bc2dd1050b505a62031590ac43d828b14507204ee2760da89bc4dc1af12f897833e25612a866044a2240b4087843a16410b08542b81f80fb84e43ec1f509c07943c812a0d286901fe1660b2834429c14d05f84842400a208c846013c0fe07e82301ca0e404003581aa078
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000000 in
 theorem existing_refs_checked :
     P156Lucas.rangeCheck (tripleRefsCheckAt value existingTriples existingRefs 4931) 0 233 = true := by
   decide +kernel
@@ -1537,6 +1343,7 @@ theorem existing_triple_prime (i : Nat) (hi : i < 233) :
 end P156DAG
 
 namespace P156DAG
+open P156LucasFast (forceNat forceNat_eq)
 
 theorem low_range : ∀ n : Nat, 2082 ≤ n → n ≤ 10^18 →
     ∃ p : Nat, p.Prime ∧ n ≤ 5*p^2 ∧ p^2 ∣ n.centralBinom := by
@@ -1616,8 +1423,6 @@ def refCheck (values : Nat → Nat) (i : Nat) : Bool :=
   P156Ordinary.tripleCheck values 4931 (value i)
     (field 13 refs (39*i)) (field 13 refs (39*i+13)) (field 13 refs (39*i+26))
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000000 in
 theorem refs_checked : P156Lucas.rangeCheck (refCheck P156DAG.value) 0 449 = true := by
   decide +kernel
 
@@ -1629,8 +1434,6 @@ theorem primes (hp : ∀ i < 4931, (P156DAG.value i).Prime) (i : Nat) (hi : i < 
 
 def finish : Nat := P156Ordinary.coverEnd value 0 (10^18+1) 449
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000000 in
 theorem intervals_checked : P156Ordinary.coverCheck value 0 (10^18+1) 449 = true := by
   decide +kernel
 
@@ -1661,66 +1464,6 @@ theorem two_pow_dvd_of_dvd_not_dvd_half (K n r : ℕ)
     simp
   apply (hcop.pow_left K).dvd_of_dvd_mul_right
   simpa only [ht] using hpow
-
-/-- A partial-factor Proth criterion. The power of two need not be the full
-    two-part of N-1, and its odd cofactor need not be factored. -/
-theorem prime_of_two_pow_dvd_pred (N K : ℕ) (a : ZMod N)
-    (hN : 1 < N) (hK : 0 < K) (hdiv : 2 ^ K ∣ N - 1)
-    (hsize : N < (2 ^ K) ^ 2) (ha : a ^ ((N - 1) / 2) = -1) : N.Prime := by
-  by_contra hnot
-  let q := N.minFac
-  have hq : q.Prime := Nat.minFac_prime (by omega)
-  have hqN : q ∣ N := Nat.minFac_dvd N
-  have hqsq : q ^ 2 ≤ N := Nat.minFac_sq_le_self (by omega) hnot
-  have htwo : 2 ∣ N - 1 := by
-    apply dvd_trans _ hdiv
-    exact dvd_pow_self 2 (Nat.ne_of_gt hK)
-  have hqgt : 2 < q := by
-    have hq2 := hq.two_le
-    by_contra hh
-    have hqe : q = 2 := by omega
-    rw [hqe] at hqN
-    obtain ⟨s, hs⟩ := hqN
-    obtain ⟨t, ht⟩ := htwo
-    omega
-  let : Fact q.Prime := ⟨hq⟩
-  let : Fact (2 < q) := ⟨hqgt⟩
-  let f : ZMod N →+* ZMod q := ZMod.castHom hqN (ZMod q)
-  let b : ZMod q := f a
-  have hminus : b ^ ((N - 1) / 2) = -1 := by
-    simpa only [map_pow, map_neg, map_one] using congrArg f ha
-  have heven : (N - 1) / 2 * 2 = N - 1 := Nat.div_mul_cancel htwo
-  have hpow : b ^ (N - 1) = 1 := by
-    calc
-      b ^ (N - 1) = (b ^ ((N - 1) / 2)) ^ 2 := by rw [← pow_mul, heven]
-      _ = 1 := by rw [hminus]; simp
-  have hb : b ≠ 0 := by
-    intro hz
-    rw [hz, zero_pow (by omega)] at hpow
-    exact zero_ne_one hpow
-  have hord : orderOf b ∣ N - 1 := orderOf_dvd_of_pow_eq_one hpow
-  have hhalf : ¬ orderOf b ∣ (N - 1) / 2 := by
-    intro hd
-    have hone : b ^ ((N - 1) / 2) = 1 := orderOf_dvd_iff_pow_eq_one.mp hd
-    exact ZMod.neg_one_ne_one (hminus.symm.trans hone)
-  have hF : 2 ^ K ∣ orderOf b :=
-    two_pow_dvd_of_dvd_not_dvd_half K (N - 1) (orderOf b) hdiv hord hhalf
-  have hFq : 2 ^ K ∣ q - 1 := hF.trans (ZMod.orderOf_dvd_card_sub_one hb)
-  have hbound : 2 ^ K ≤ q - 1 := Nat.le_of_dvd (by omega) hFq
-  have hle : 2 ^ K ≤ q := hbound.trans (Nat.sub_le q 1)
-  have hsquare : (2 ^ K) ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hle 2
-  exact (not_lt_of_ge (hsquare.trans hqsq)) hsize
-
-/-- Natural-remainder form, convenient for a modular-power certificate. -/
-theorem prime_of_two_pow_mod_eq_pred (N K a : ℕ)
-    (hN : 1 < N) (hK : 0 < K) (hdiv : 2 ^ K ∣ N - 1)
-    (hsize : N < (2 ^ K) ^ 2)
-    (ha : a ^ ((N - 1) / 2) % N = N - 1) : N.Prime := by
-  apply prime_of_two_pow_dvd_pred N K (a : ZMod N) hN hK hdiv hsize
-  have hcast := congrArg (fun x : ℕ => (x : ZMod N)) ha
-  rw [ZMod.natCast_mod, Nat.cast_pow] at hcast
-  rw [Nat.cast_sub (by omega : 1 ≤ N), Nat.cast_one, ZMod.natCast_self, zero_sub] at hcast
-  exact hcast
 
 /-- A stored residue of exact power-of-two order suffices. The checker needs
     only k squarings followed by comparison with -1; no factorization or
@@ -1769,16 +1512,6 @@ theorem prime_of_two_power_order (N k : ℕ) (y : ZMod N)
   have hle : 2 ^ (k + 1) ≤ q := hbound.trans (Nat.sub_le q 1)
   have hsquare : (2 ^ (k + 1)) ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hle 2
   exact (not_lt_of_ge (hsquare.trans hqsq)) hsize
-
-/-- Natural-remainder version of the stored-residue criterion. -/
-theorem prime_of_two_power_order_mod (N k y : ℕ)
-    (hN : 1 < N) (hodd : Odd N) (hsize : N < (2 ^ (k + 1)) ^ 2)
-    (hy : y ^ (2 ^ k) % N = N - 1) : N.Prime := by
-  apply prime_of_two_power_order N k (y : ZMod N) hN hodd hsize
-  have hcast := congrArg (fun x : ℕ => (x : ZMod N)) hy
-  rw [ZMod.natCast_mod, Nat.cast_pow] at hcast
-  rw [Nat.cast_sub (by omega : 1 ≤ N), Nat.cast_one, ZMod.natCast_self, zero_sub] at hcast
-  exact hcast
 
 end P156
 
@@ -1880,10 +1613,6 @@ theorem norm_one_pow_pred_or_pow_succ {p : ℕ} (hp : p.Prime) (hodd : Odd p)
   · exact Or.inl (norm_one_pow_pred hp hmod z hz)
   · exact Or.inr (norm_one_pow_succ hp hmod z hz)
 
-theorem norm_one_pow_pred_or_pow_succ_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (z : Quad p) (hz : z.norm = 1) : z ^ (p - 1) = 1 ∨ z ^ (p + 1) = 1 :=
-  norm_one_pow_pred_or_pow_succ hp (hp.odd_of_ne_two hp2) z hz
-
 end P156Gaussian
 
 /-!
@@ -1969,74 +1698,6 @@ end P156Gaussian
 
 /-! Small certificate evaluators. Every numerical check is ordinary kernel reduction. -/
 
-namespace P156Cert
-
-def sqIter : ℕ → ℕ → ℕ → ℕ
-  | 0, x, n => x % n
-  | k + 1, x, n => sqIter k (x * x % n) n
-
-def chebIter : ℕ → ℕ → ℕ → ℕ
-  | 0, x, n => x % n
-  | k + 1, x, n => chebIter k ((2 * x * x + n - 1) % n) n
-
-theorem sqIter_cast (k x n : ℕ) :
-    (sqIter k x n : ZMod n) = (x : ZMod n) ^ (2 ^ k) := by
-  induction k generalizing x with
-  | zero => simp [sqIter]
-  | succ k ih =>
-    rw [sqIter, ih]
-    simp only [ZMod.natCast_mod, Nat.cast_mul]
-    rw [← pow_two, ← pow_mul, pow_succ]
-    congr 1
-    omega
-
-private theorem step_cast (x n : ℕ) (hn : 0 < n) :
-    (((2 * x * x + n - 1) % n : ℕ) : ZMod n) = 2 * (x : ZMod n) ^ 2 - 1 := by
-  rw [ZMod.natCast_mod, Nat.cast_sub (by omega : 1 ≤ 2 * x * x + n)]
-  simp [pow_two, mul_assoc]
-
-open P156Gaussian in
-theorem re_square {n : ℕ} (z : Quad n) (hz : z.norm = 1) :
-    (z ^ 2).re = 2 * z.re ^ 2 - 1 := by
-  have hnorm : z.re ^ 2 + z.im ^ 2 = 1 := by
-    simpa [QuadraticAlgebra.norm_def, pow_two] using hz
-  simp only [pow_two, QuadraticAlgebra.re_mul, neg_mul, one_mul]
-  linear_combination -hnorm
-
-open P156Gaussian in
-theorem chebIter_cast {n : ℕ} (hn : 0 < n) (z : Quad n) (hz : z.norm = 1)
-    (k x : ℕ) (hx : (x : ZMod n) = z.re) :
-    (chebIter k x n : ZMod n) = (z ^ (2 ^ k)).re := by
-  induction k generalizing z x with
-  | zero => simpa [chebIter] using hx
-  | succ k ih =>
-    rw [chebIter]
-    have hnorm : (z ^ 2).norm = 1 := by rw [map_pow, hz, one_pow]
-    rw [ih (z ^ 2) hnorm _ (by rw [step_cast _ _ hn, hx, re_square z hz])]
-    rw [← pow_mul, pow_succ]
-    congr 2
-    omega
-
-open P156Gaussian in
-theorem square_eq_neg_one_of_re_zero {n : ℕ} (z : Quad n)
-    (hz : z.norm = 1) (hre : z.re = 0) : z ^ 2 = -1 := by
-  have him : z.im ^ 2 = 1 := by
-    simpa [QuadraticAlgebra.norm_def, hre, pow_two] using hz
-  have himmul : z.im * z.im = 1 := by simpa [pow_two] using him
-  ext <;> simp [pow_two, hre, himmul, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
-
-open P156Gaussian in
-theorem pow_eq_neg_one_of_chebIter_zero {n : ℕ} (hn : 0 < n)
-    (z : Quad n) (hz : z.norm = 1) (k x : ℕ) (hx : (x : ZMod n) = z.re)
-    (hcheck : chebIter k x n = 0) : z ^ (2 ^ (k + 1)) = -1 := by
-  have hre : (z ^ (2 ^ k)).re = 0 := by
-    rw [← chebIter_cast hn z hz k x hx, hcheck, Nat.cast_zero]
-  have hnorm : (z ^ (2 ^ k)).norm = 1 := by rw [map_pow, hz, one_pow]
-  have h := square_eq_neg_one_of_re_zero (z ^ (2 ^ k)) hnorm hre
-  simpa only [← pow_mul, ← pow_succ] using h
-
-end P156Cert
-
 namespace P156Compact
 
 /-- The trace of a norm-one square is `t^2-2`. -/
@@ -2060,11 +1721,6 @@ def tracePair (n p : Nat) : Nat → Nat → Nat × Nat
 /-- For `n=3 mod 17`, this is `30/17 mod n`. In the intended family
 `n=12m-1` and `m=6 mod17`. -/
 def fixedTrace (n : Nat) : Nat := (7 * n + 30) / 17
-
-/-- The trace of `((15+8i)/17)^(u*2^k)`; a zero result is the desired
-Gaussian certificate. Soundness also requires `u < 2^bits`. -/
-def gaussianTrace (n bits k u : Nat) : Nat :=
-  traceIter k (tracePair n (fixedTrace n) bits u).1 n
 
 end P156Compact
 
@@ -2162,16 +1818,6 @@ theorem square_eq_neg_one_of_trace_zero {n : ℕ} (z : Quad n)
     (hz : z.norm = 1) (ht : QuadraticAlgebra.trace z = 0) : z ^ 2 = -1 := by
   rw [QuadraticAlgebra.sq_eq_trace_smul_sub_norm, hz, ht, zero_smul, map_one, zero_sub]
 
-theorem pow_eq_neg_one_of_traceIter_zero {n : ℕ} (hn : 2 ≤ n)
-    (z : Quad n) (hz : z.norm = 1) (k x : ℕ)
-    (hx : (x : ZMod n) = QuadraticAlgebra.trace z)
-    (hcheck : traceIter k x n = 0) : z ^ (2 ^ (k + 1)) = -1 := by
-  have ht : QuadraticAlgebra.trace (z ^ (2 ^ k)) = 0 := by
-    rw [← traceIter_cast hn z hz k x hx, hcheck, Nat.cast_zero]
-  have hnorm : (z ^ (2 ^ k)).norm = 1 := by rw [map_pow, hz, one_pow]
-  have h := square_eq_neg_one_of_trace_zero (z ^ (2 ^ k)) hnorm ht
-  simpa only [← pow_mul, ← pow_succ] using h
-
 end P156Compact
 
 namespace P156Compact
@@ -2218,22 +1864,6 @@ theorem fixedTrace_spec {n : ℕ} (hmod : n % 17 = 3) :
   simp only [fixedAlpha, QuadraticAlgebra.trace_def, zero_mul, add_zero]
   ring
 
-/-- The compact fixed-alpha trace test implies primality. No Gaussian
-coordinates or modular-power residues occur in the certificate data. -/
-theorem prime_of_gaussianTrace {n bits k u : ℕ} (hn : 3 < n) (hodd : Odd n)
-    (hmod : n % 17 = 3) (hu : u < 2 ^ bits)
-    (hsize : n < (2 ^ (k + 2) - 1) ^ 2)
-    (hcheck : gaussianTrace n bits k u = 0) : n.Prime := by
-  let z := fixedAlpha n
-  have hz : z.norm = 1 := fixedAlpha_norm hmod
-  have htr := (tracePair_cast (by omega : 2 ≤ n) (fixedTrace n)
-    (Nat.le_of_lt (fixedTrace_lt hn)) z hz (fixedTrace_spec hmod) bits u hu).1
-  have hzpow : (z ^ u).norm = 1 := by rw [map_pow, hz, one_pow]
-  have hhalf := pow_eq_neg_one_of_traceIter_zero (by omega : 2 ≤ n) (z ^ u) hzpow
-    k (tracePair n (fixedTrace n) bits u).1 htr hcheck
-  apply prime_of_norm_one_half_power (by omega : 1 < n) hodd hsize (z ^ u) hzpow
-  exact hhalf
-
 end P156Compact
 
 namespace P156Packed
@@ -2245,13 +1875,6 @@ def squareBlock4 (x n : ℕ) : ℕ :=
   let c := b * b % n
   c * c % n
 
-def squareBlocks4 : ℕ → ℕ → ℕ → ℕ
-  | 0, x, n => x % n
-  | f + 1, x, n => squareBlocks4 f (squareBlock4 x n) n
-
-def squareFast (k x n : ℕ) : ℕ :=
-  P156Cert.sqIter (k % 4) (squareBlocks4 (k / 4) x n) n
-
 /-- The seed is deterministic; scalar primality soundness only needs the
 subsequent power-of-two order test, so no specification of this seed is assumed. -/
 def scalarSeed (n : ℕ) : ℕ → ℕ → ℕ
@@ -2260,134 +1883,6 @@ def scalarSeed (n : ℕ) : ℕ → ℕ → ℕ
       if e = 0 then 1 % n else
         let a := scalarSeed n fuel (e / 16)
         squareBlock4 a n * 17 ^ (e % 16) % n
-
-/-- A four-step block of the norm-one trace recurrence. -/
-def traceBlock4 (x n : ℕ) : ℕ :=
-  let a := (x * x + n - 2) % n
-  let b := (a * a + n - 2) % n
-  let c := (b * b + n - 2) % n
-  (c * c + n - 2) % n
-
-def traceBlocks4 : ℕ → ℕ → ℕ → ℕ
-  | 0, x, n => x % n
-  | f + 1, x, n => traceBlocks4 f (traceBlock4 x n) n
-
-def traceFast (k x n : ℕ) : ℕ :=
-  P156Compact.traceIter (k % 4) (traceBlocks4 (k / 4) x n) n
-
-def highCheck (k s : ℕ) : Bool :=
-  let m := s * 2 ^ k
-  let p := 6 * m + 1
-  let q := 12 * m - 1
-  let r := 12 * m + 1
-  let u := 3 * s
-  (squareFast k (scalarSeed p 16 u) p == p - 1) &&
-    (squareFast (k + 1) (scalarSeed r 16 u) r == r - 1) &&
-    (traceFast k (P156Compact.tracePair q (P156Compact.fixedTrace q) 64 u).1 q == 0)
-
-theorem squareBlock4_cast (x n : ℕ) :
-    (squareBlock4 x n : ZMod n) = (x : ZMod n) ^ 16 := by
-  simp only [squareBlock4, ZMod.natCast_mod, Nat.cast_mul]
-  ring
-
-theorem squareBlocks4_cast (f x n : ℕ) :
-    (squareBlocks4 f x n : ZMod n) = (x : ZMod n) ^ (2 ^ (4 * f)) := by
-  induction f generalizing x with
-  | zero => simp [squareBlocks4]
-  | succ f ih =>
-    rw [squareBlocks4, ih, squareBlock4_cast, ← pow_mul]
-    rw [show (16 : ℕ) = 2 ^ 4 by decide, ← pow_add]
-    congr 2
-    omega
-
-theorem squareFast_cast (k x n : ℕ) :
-    (squareFast k x n : ZMod n) = (x : ZMod n) ^ (2 ^ k) := by
-  rw [squareFast, P156Cert.sqIter_cast, squareBlocks4_cast, ← pow_mul, ← pow_add]
-  congr 2
-  omega
-
-theorem prime_of_squareFast (n k x : ℕ) (hn : 1 < n) (hodd : Odd n)
-    (hsize : n < (2 ^ (k + 1)) ^ 2) (hcheck : squareFast k x n = n - 1) :
-    n.Prime := by
-  apply P156.prime_of_two_power_order n k (x : ZMod n) hn hodd hsize
-  rw [← squareFast_cast, hcheck, Nat.cast_sub (by omega : 1 ≤ n)]
-  simp
-
-theorem traceBlock4_eq (x n : ℕ) :
-    traceBlock4 x n = P156Compact.traceIter 4 x n := by
-  simp only [traceBlock4, P156Compact.traceIter, Nat.mod_mod]
-
-open P156Gaussian in
-theorem traceBlocks4_cast {n : ℕ} (hn : 2 ≤ n)
-    (z : Quad n) (hz : z.norm = 1) (f x : ℕ)
-    (hx : (x : ZMod n) = QuadraticAlgebra.trace z) :
-    (traceBlocks4 f x n : ZMod n) =
-      QuadraticAlgebra.trace (z ^ (2 ^ (4 * f))) := by
-  induction f generalizing z x with
-  | zero => simpa [traceBlocks4] using hx
-  | succ f ih =>
-    rw [traceBlocks4]
-    have hb : (traceBlock4 x n : ZMod n) = QuadraticAlgebra.trace (z ^ 16) := by
-      rw [traceBlock4_eq]
-      exact P156Compact.traceIter_cast hn z hz 4 x hx
-    rw [ih (z ^ 16) (by rw [map_pow, hz, one_pow]) _ hb, ← pow_mul]
-    rw [show (16 : ℕ) = 2 ^ 4 by decide, ← pow_add]
-    congr 3
-    omega
-
-open P156Gaussian in
-theorem traceFast_cast {n : ℕ} (hn : 2 ≤ n)
-    (z : Quad n) (hz : z.norm = 1) (k x : ℕ)
-    (hx : (x : ZMod n) = QuadraticAlgebra.trace z) :
-    (traceFast k x n : ZMod n) = QuadraticAlgebra.trace (z ^ (2 ^ k)) := by
-  rw [traceFast]
-  have hb := traceBlocks4_cast hn z hz (k / 4) x hx
-  rw [P156Compact.traceIter_cast hn (z ^ (2 ^ (4 * (k / 4))))
-    (by rw [map_pow, hz, one_pow]) (k % 4) _ hb, ← pow_mul, ← pow_add]
-  congr 3
-  omega
-
-open P156Gaussian in
-theorem prime_of_traceFast {n bits k u : ℕ} (hn : 3 < n) (hodd : Odd n)
-    (hmod : n % 17 = 3) (hu : u < 2 ^ bits)
-    (hsize : n < (2 ^ (k + 2) - 1) ^ 2)
-    (hcheck : traceFast k
-      (P156Compact.tracePair n (P156Compact.fixedTrace n) bits u).1 n = 0) :
-    n.Prime := by
-  let z := P156Compact.fixedAlpha n
-  have hz : z.norm = 1 := P156Compact.fixedAlpha_norm hmod
-  have htr := (P156Compact.tracePair_cast (by omega : 2 ≤ n)
-    (P156Compact.fixedTrace n) (Nat.le_of_lt (P156Compact.fixedTrace_lt hn))
-    z hz (P156Compact.fixedTrace_spec hmod) bits u hu).1
-  have hzpow : (z ^ u).norm = 1 := by rw [map_pow, hz, one_pow]
-  have ht : QuadraticAlgebra.trace ((z ^ u) ^ (2 ^ k)) = 0 := by
-    rw [← traceFast_cast (by omega : 2 ≤ n) (z ^ u) hzpow k _ htr,
-      hcheck, Nat.cast_zero]
-  have hnorm : ((z ^ u) ^ (2 ^ k)).norm = 1 := by rw [map_pow, hzpow, one_pow]
-  have hhalf := P156Compact.square_eq_neg_one_of_trace_zero _ hnorm ht
-  apply P156Gaussian.prime_of_norm_one_half_power (by omega : 1 < n) hodd
-    hsize (z ^ u) hzpow
-  rw [pow_succ, pow_mul]
-  exact hhalf
-
-theorem highCheck_sound (k s : ℕ)
-    (hm : 5 ≤ s * 2 ^ k) (hu : 3 * s < 2 ^ 64)
-    (hmod : (12 * (s * 2 ^ k) - 1) % 17 = 3)
-    (hp : 6 * (s * 2 ^ k) + 1 < (2 ^ (k + 1)) ^ 2)
-    (hr : 12 * (s * 2 ^ k) + 1 < (2 ^ (k + 2)) ^ 2)
-    (hq : 12 * (s * 2 ^ k) - 1 < (2 ^ (k + 2) - 1) ^ 2)
-    (hcheck : highCheck k s = true) :
-    (6 * (s * 2 ^ k) + 1).Prime ∧
-      (12 * (s * 2 ^ k) - 1).Prime ∧
-      (12 * (s * 2 ^ k) + 1).Prime := by
-  simp only [highCheck, Bool.and_eq_true, beq_iff_eq] at hcheck
-  obtain ⟨⟨hcp, hcr⟩, hcq⟩ := hcheck
-  have hpodd : Odd (6 * (s * 2 ^ k) + 1) := ⟨3 * (s * 2 ^ k), by omega⟩
-  have hrodd : Odd (12 * (s * 2 ^ k) + 1) := ⟨6 * (s * 2 ^ k), by omega⟩
-  have hqodd : Odd (12 * (s * 2 ^ k) - 1) := ⟨6 * (s * 2 ^ k) - 1, by omega⟩
-  exact ⟨prime_of_squareFast _ k _ (by omega) hpodd hp hcp,
-    prime_of_traceFast (by omega) hqodd hmod hu hq hcq,
-    prime_of_squareFast _ (k + 1) _ (by omega) hrodd hr hcr⟩
 
 end P156Packed
 
@@ -2422,7 +1917,6 @@ def crtBlocks4 : Nat → Nat → Nat → Nat → Nat
 
 def crtFast (k x T C : Nat) : Nat :=
   crtIter (k % 4) (crtBlocks4 (k / 4) x T C) T C
-
 
 /-- Projection of a natural remainder to any divisor of its modulus. -/
 theorem crt_mod_cast (x T p : ℕ) (hp : p ∣ T) :
@@ -2617,8 +2111,6 @@ def crtAddBlocks4 : Nat → Nat → Nat → Nat → Nat
 def crtAddFast (k x T D : Nat) : Nat :=
   crtAddIter (k % 4) (crtAddBlocks4 (k / 4) x T D) T D
 
-
-
 theorem crtAddIter_eq {T C : ℕ} (hC : C ≤ T) (k x : ℕ) :
     crtAddIter k x T (T-C) = crtIter k x T C := by
   induction k generalizing x with
@@ -2678,7 +2170,6 @@ def highCheckCRTAdd (k s : Nat) : Bool :=
         decide (C ≤ T) && (C%q == 2) && (x0%q == tau) &&
           highForceNat (crtAddFast k x0 T D) fun x =>
             (x%p == p-1) && ((x*x)%r == r-1) && (x%q == 0)
-
 
 theorem highCheckCRT_sound (k s : ℕ)
     (hm : 5 ≤ s * 2 ^ k) (hu : 3 * s < 2 ^ 64)
@@ -2916,7 +2407,7 @@ def highBlockForcedMake {σ : Type}
     {next : σ → σ} {params : σ → ℕ → ℕ × ℕ}
     (state : σ) (count packed : ℕ)
     (checked : highBlockCheckForcedParams next params state count packed
-      (highBlockStart params state packed) = true) : HighBlock σ next params :=
+      (highBlockStart params state packed) = true := by decide +kernel) : HighBlock σ next params :=
   highBlockMake state count packed
     (by simpa only [highBlockCheckForcedParams_eq] using checked)
 
@@ -2950,290 +2441,286 @@ end P156Packed
 
 namespace P156Packed
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 1000000000 in
 def highFullBlocks : List (HighBlock HighState highScheduleNext highScheduleParams) :=
-  [highBlockForcedMake (0, 0) 32 0xc0500000e080000aa64000097c000072500002ab000000c54000087a00002390000048e000015a000017410000510800024cf000006c00001d5c000002dc00015d000000524000212e000023500000141000022000000b98000053d400026c80000b6c00000fe100000600000157c000030ac00003da (by decide +kernel),
-   highBlockForcedMake (0, 32) 32 0x58400000676000052600002414000017940000d14000011100000f57000014ec000054b000056ec0003b87000042700000e9f000081b4000175a000002300003008000000ac0000d6f00004d040003460000068840000e09000096ac000245100006da8000108800006ab40000cd0000007b0000103a (by decide +kernel),
-   highBlockForcedMake (0, 64) 32 0x132640004933000030d80006d9d000029280002de70000631c0001d4100000af40000bef00006a3400012a0000008a00001a15000002e4000135b000007f000014b900003704000067500001e1400011d30000988c0003c8c00008150000392f0001b8c0000040e000052180003d9a0000cde80000416 (by decide +kernel),
-   highBlockForcedMake (0, 96) 32 0x64200003ec8000078a800032470000005400015030000c14800009a700003e6000007ab0000131800016c30000a23c00004a800003f5c000379300000c9c00089dc000137640004cf10000145400000a30000503800011b500003f940000402000023600000065000031b400011cb000087d40000a47 (by decide +kernel),
-   highBlockForcedMake (0, 128) 32 0x90400017aa00004a34000093e000035c40002449000013ec000525d00005d70000020200007b9000019810000a1380002f67000079b40001f480000dfb0000757e000056cc00007f90000031c00001060000b0d800059ef0000c5100001e43000071180000fa900002df00002afd0000861800002cd (by decide +kernel),
-   highBlockForcedMake (0, 160) 32 0x2fc8000022a000037380000bc2000046f40000b9a00001a64000540c000160d0000137f00004bf000025e00000b5c000016c700001fb0000367b000039280001344000082600004c5b0000a08c00002b5000007840002eaf000061680000c6b00010a600002c5100003d8000016500000609c0000202 (by decide +kernel),
-   highBlockForcedMake (0, 192) 32 0x848c000106600004b3c000163e0000aecc0002573000154c000003a70000200c000412a000035f80002d59000040240002fb40000219c000366500015b6000004c300001384000080c0000c47c00099f500000b3c00011b00000eb6400006e0000002840000523000061380000ea3000056cc0001b0c (by decide +kernel),
-   highBlockForcedMake (0, 224) 32 0x1e700001f030000bdc80004745000094100001d0e00018a2c000048800000c880000283000097380002b8000005d980001005000040f00005c260001c8f40002d3800000fac00014bf00005ee8000034d0000bb84000057300003e34000213300000f8c000008400001e100001634000022a00007a2f (by decide +kernel),
-   highBlockForcedMake (0, 256) 32 0x8d80000a9190000865800020400001a1340001a610001257c000262e0000016c0005aad0002704c00104fd00010b10000c9230001bcb40009a5b0000bb1800026d50000b7240005ab70001001c0003efb000009700007248000005bc0002ccd000080b800026a9000025040002a8600003d60000287f (by decide +kernel),
-   highBlockForcedMake (0, 288) 32 0x95800001a570003fbe00000a4100003dc0000104a0002d0b40001c2b0000e5e000027eb0001d608000d4690000627800012d20000dca0000684e0000c3440005efd0001bbe40004472000189b0000209700002324000b91200003618000048e00003e7000027fc0000e6980000cbe0000d3540003f14 (by decide +kernel),
-   highBlockForcedMake (0, 320) 32 0xb5c00008d1b00002a2c0007c3500017eb8000273e000145f0000140500009be400007fc00002d14000550900001684000118d00002390000496c000198180000e1800006948000062000002ff40002fed0001be2c00010500002268800017bb00017de400003ec0000fb4400024e50000e7840001cb7 (by decide +kernel),
-   highBlockForcedMake (0, 352) 32 0x1129400019e30002b81400030be000036dc000893a00021530000824e000168b4000072c000093ec000a3f0000022040001a1a0001ad08000062400005ba0000046300007e640002bb700007b5800069ad000197440007d8c0000ebc40001dab0000cb900004d220000f518000612800004f94000049b (by decide +kernel),
-   highBlockForcedMake (0, 384) 32 0x16b680005a0300021c38000099b000112e0000025500021bbc00082f10000520c000605a0000ec6400008c30000f7800002e2500009a50000130100001d080001fbc00003a180004be100043c24000075600002ea80000fff00001a2000003f200029e0c00043fd00006384000155400000398000097d (by decide +kernel),
-   highBlockForcedMake (0, 416) 32 0x1e170000130000008d580002ebe0000a3d000085fa0000527400024ec0001bef00008d1800001bac000092d0000c67800092320000dec00006ca200014a2800083fd00013a0000015820001d2dc0007e770003040c000371700006088000036a000070c800088b000000db8000680b0001d7ac00016ec (by decide +kernel),
-   highBlockForcedMake (0, 448) 32 0x56640001a3d0001a470000c4b90000b7d000016180001c084000047d000035600005d1400004040000bccd0001fba0000061a00001248000820b000026bc000a6c300025ee400006570000532000035a40000a38000082880001c00000004910000e3f00004c6b0000030800025e4000195c00002793 (by decide +kernel),
-   highBlockForcedMake (0, 480) 32 0x16040005bc0000173c00000a2800017394000562b000230b800000510000ee280001c000000cbf400014ca0001c5cc00028520000b078000006b00003eb00009c6000003ce800007230000b3d0000c286000008440006d3e00017a6c0000010000098f400014ee00015b000000b2700009a800003924 (by decide +kernel),
-   highBlockForcedMake (0, 512) 32 0x309d80003b3b00008800000505700001848000364b000071ac0000f5f000074180001cea00005f5c0002fb100005fb80006cf20002c6e00002d4c000038740006b47000056e00000e5200008e5400111ce0000dd600000f30000160c4000cde60001326c0001538000063000002ed6000011f000135c5 (by decide +kernel),
-   highBlockForcedMake (0, 544) 32 0xc0f0000090a000177b00007952000054b40001a8b000026b000015570000006400099f300010020000e7b90000956800071ef0000042000016d7000000d4000057b000000600008ec800012fac00001850001033c0004a2400009b640004d4e00058bbc000128f0000d0d4000437900028b500001301 (by decide +kernel),
-   highBlockForcedMake (57, 36028797018963968) 32 0x6e0c0010b8000009a7c0012c6d0000161c001277e000067ec00027ba0003b1240000e510000cacc0004c70000040f000038dd0002a2800004a6b0000307c000db4200003714000d4ce00024354000662700011728000784c0001e6000001b530002614c000073600026ef40003a9c00015af4000178f (by decide +kernel),
-   highBlockForcedMake (59, 59278451705918794) 32 0xe19800340750001892c00043d900006dc40004ad90000c47800000a100006e88000737e0003e058000de7f00001de40005dd700017a68001803d00014408000e4e90001845c000a82000000e6c000270300003398000d436000075a8000a1af0001ec340010a5e00029fec000204b0000dddc0000cfc (by decide +kernel),
-   highBlockForcedMake (62, 48765642033528993) 32 0x3e4000cfa10003a044000857000007424000afc200004704000aa970000632c000a7180000443c001093c0000ed0400043a3000198280007ea2000011c000097f40002ef94000e134000068a000021b900015ef80007d3200021250001702c000208800003eca0000e9c40001b8800023f640004765 (by decide +kernel),
-   highBlockForcedMake (65, 40117239477508894) 32 0x1d9c800057200003343c000b355000013e400097ef0000f3dc0004ae3000398b8000131700005ba800024cb0002b494000927000005b40000542a0003428800043570000ea88000d5d400003a9c000298500001dc80002cde0001642400013a90000496c000194f0002a27c0013f3e000214fc0028fd3 (by decide +kernel),
-   highBlockForcedMake (67, 66005196945392583) 32 0xd85c0006ebb00009a64001a2c8000139f400026f500014364000dabc00018df00002ac9000366f8000507300003cf400045e60004b48c0009eff0000a7b00008c3300012d180000b7b00004e7c00063cc000163640005e5d0006cf840000db9000324d0000310e000047a0000b4cd0000aab4000062d (by decide +kernel),
-   highBlockForcedMake (70, 54299424393876487) 32 0x6b84000753e0005409c000108e0000391c00105430000d23000203cc00078d24000605200042fa40000b9f0007024c00045930000fe54000932f00033fa8000101d00017af80019f2000016448000a4ce000042fc000ad7d00011508000729000066208000927f000232200004ab1000268fc0018ec9 (by decide +kernel),
-   highBlockForcedMake (73, 44669626422683079) 32 0x33b7400025dc000187b4000c43a0001bca8000d4a800021878000a5e0000069e80003556000768a000046fc00017a1c0019b18000021380001e2d00006d180012c370000f9f400003120005da0c000751500005670001e452000288c400044970000f1440007ade00010f5c0002e0300017208000653e (by decide +kernel),
-   highBlockForcedMake (76, 36747636775447862) 32 0x3c60800026ab0002d068001d15c00009e8400028de0000afb80000e3900007ef40001b0e000069ac001664b00018f8c000c55600025fcc00080df00088aac00112c6000307a40008761000174a800055a60003016c00067a200085e20000486400015c24000714700064804000a53500023a200024318 (by decide +kernel),
-   highBlockForcedMake (78, 60461164183568160) 32 0xe070000f20700002d50000118e0000942c00025ca0001914800052ce00008ea400089e0000058ac000957e00008ea8001785000005ea0000684000077c54000b5a40001f7d0000c7d30004f9500002a8a00080e8c0001e630007515c00041220001848c0007f5d000369d4000440a0002273800023da (by decide +kernel),
-   highBlockForcedMake (81, 49738604917238700) 32 0x7c38000016ad000036c400149d000082898000775c0001973c00023980001c95000014bf00040300000120f0000d3a00004fed00012dec00109330001ff0c00094b50001a854001e4cf0000518c000f50f000032d4000427500006e5000129be00071ff000057110003304c00055f40000e028000c71a (by decide +kernel),
-   highBlockForcedMake (84, 40917651066095650) 32 0x3cfc0007e1f0000141800010a70006bd8000076b400005d0c000a20a000367f8000b7b600007dd0000eabd000227f8000705c00000ea400048ea000381e800002bc0002eea800192690000ef700005de7000686a0000701e0001a2000002cdb00028830001adef00048808000421a00001e200026401 (by decide +kernel),
-   highBlockForcedMake (86, 67322120174162166) 32 0xd6580002db5000065200003976000493d00005fcd0000d4c400013de0003ecc400049eb000023a4000c19b00026d980005cab0009845400257b30004f868000ca1d0000c3c0002335800057b3c00004d300007cb4001927f0004416400077ec0001afa00000dc2000291b4000be1100009c9c000b8d2 (by decide +kernel),
-   highBlockForcedMake (89, 55382796258553650) 32 0x143080024b170004375c000a8a7000290ec0020e5a0005459800092f6000317900004b1400011b180004ea800062cb8000a1a900036e2c000171c0003c3500006210000328c800073f6000070b000170150002cc180002ab500052798000153e00012b3000089880000115c00069af0003479c0007860 (by decide +kernel),
-   highBlockForcedMake (92, 45560866376184904) 32 0x34a0c0033b3800012268002dddc000693500002ab100014150000022100025d2c002056a00003ee4000f2a00008ac380001114000147a000002e20006a064001ed7d00091f3800180b2000248f40008f470001b4440006b35000c630c00005ae0003544c000d9900005888c0003f3a000613dc0001dd1 (by decide +kernel),
-   highBlockForcedMake (95, 37480818687048117) 32 0xb6b98000427e0003b61000624990003c0480012818000313e0000d64b000217d80014bae000a4a000007cf500051d1000058e80000d4040007b4f0004aaf80008e5e000717a00003dd70003bb2c0005fa9000b0b780002f290009b96000074e80000da0400048b20004566c00055ce0002f5c4002205d (by decide +kernel),
-   highBlockForcedMake (97, 61667473917295117) 32 0xda664000aa35000cced0000b9b100012178000f2ed000050cc0000a27000007880050a580003506400256bc00028440000a342000890c4000fb4b00056fc000206d6000ef730001db36000321c0000c96c000ba614001697f000442c8000cbf10003d2b000027a40000c5ac0008e560000b618001763f (by decide +kernel),
-   highBlockForcedMake (100, 50730980172724948) 32 0x4f89400020020000ede80001b340000e008000494f0000e19c0002d7b00025c1c000a0900001f700000205f0000da84000bc34000022440024755000483a40002c420003c234000109c0006f6d80000b72000243b400022e900081688001a0fd00024e6c0001e2d0000aa50000281e000cc2200021446 (by decide +kernel),
-   highBlockForcedMake (103, 41734032315593470) 32 0x1165000013db00007160000e2e400011b7c0014f050004dfcc000a6380001bf100006242000ce224000154000005b5800288b90003d7700009b5800014c94000a3e40001fef00003ab0000876fc0011c86000f3048002292100045c58000146d0001ba88001216a0008295c0017173000353540002b18 (by decide +kernel),
-   highBlockForcedMake (105, 68665318406578910) 32 0x6b7500025c430000c49c00328cb000169ac00099d100035df0001c574000575dc001104300010ac40009e740003c9a80001deb0002c4d8000276b000c61280007f1a000c6b8000135300008a8c4000a598000103f800218490004d9ec000cb4b000215a800026cd00036dd800063380004b0380006807 (by decide +kernel),
-   highBlockForcedMake (108, 56487783354152230) 32 0x1583c00012890002588800089e2000221a800283a10004d328002c41c0004291000082a20000e9b8000a18c0008d5200023f2200039114001d9b900030dc8000caa4000008200007f4f000625e40005d0e00008658002430c0004e18c0001a8c000105b400023f2000236900004f0c000340d800015a2 (by decide +kernel),
-   highBlockForcedMake (111, 46469888180987696) 32 0x1133fc001270b0001fed0002444600006990005e12f0006ccb40013b44000532180017b960003956c000f80000086530001ce6f0010717000146810001c90c0006b7e00080cf8000f82b000e4cac0007139000830d0002df93000ef97c0012a5b0001760c00068ba000133740028ecd000503ec001c448 (by decide +kernel),
-   highBlockForcedMake (114, 38228628905736051) 32 0xcac640018b6f00067fcc001d72f0010241000124aa0005a7b8002c5d60004ac10004167e0006c678000d14a00035718000b9230003e83c0037dff00030d840021ceb0002f1040035be20009329c00103750003a0f4000cee70003265400184fc00030430001eb600005266c002e016000358240018223 (by decide +kernel),
-   highBlockForcedMake (116, 62897851715098147) 32 0x21a3400180170001e99c000560a0002505000318c7000029c0000b1d50005f20000052c200032e44002fbe600044a8400108740001e918000d1f10005fb4800138df00002dd800102ba0010e3440001cc60002793400130cc000db99c00046cb0000f7480012f2400031cbc0010352000643980022d39 (by decide +kernel),
-   highBlockForcedMake (119, 51743155111964688) 32 0xf9160001d4130001bcc800031ab0000e6dc0001da9000348dc00022760005ed400000b9d0000080000254fc000005300034b030004d6440005abf000628b000046fe00023368000a30f000a7e6c0028d83000ef138000e83a0005b1980017581000351400017cea00032a900032b200005d39c002d659 (by decide +kernel),
-   highBlockForcedMake (122, 42566701849662047) 32 0x50b80000ba5e0005cbc000030c100062ee800066910006c6a80063d42002611dc000284400059ee400120550019055c0035c4100054a3c0009a6c00072b5000087fd0009c2a80023a7f0009a84c00161e0000b92a8000f3a50002100400101550003997c0010ba20002e2fc0020c9b000143e400303e5 (by decide +kernel),
-   highBlockForcedMake (124, 70035315876555313) 32 0x96740003e4000042444002e0bc000484180004c5200089aa000244a10012105400105b10006eb04000c3eb000f6b7c002d2050000c11c00129ad000232b400053e5000417bc00172ef00046c8000070ed0016e030002a78b0000d66c001de14000942f40012871001b9748000281f000195ac001905d (by decide +kernel),
-   highBlockForcedMake (127, 57614816943678979) 32 0xcc1640000e0f00059f1c000208800002b6800087a90014424c00182da0000d854005752c00007478000f73d0014c6e800758530014403c000b66000014d58000b8070001e7cc0006ec000084f9000085880007aaa0001547900153ed0001bee80004568c001c87700003d9c0000c5c00045b540058fd8 (by decide +kernel),
-   highBlockForcedMake (130, 47397046617231682) 32 0x14cdc003aaab000f32c80001fd40005ae90004c04d000585c000106570001a9fc00078a100005ffc000cb950007f5000087cba000c9444000deda000372e800100960003b3d0001b8400009d6dc0031ac2000db9a80003a400002316c000c6b5001280680052e980009addc002228c0000c1080000940 (by decide +kernel),
-   highBlockForcedMake (133, 38991359292733090) 32 0x73d4400046bf000c6a50000b1b80000e3c000023550003c6b000056130005f290000b579001025d80003313000325280025cee000a9974000d5c4000bcb90000807e0003d3d00023c9e0007377c00103270004cdf40008d60000aaff8001091e0003f0c0001a9b200023d60000ffe90006de900006a43 (by decide +kernel),
-   highBlockForcedMake (135, 64152777778448036) 32 0x24c28003d175000d75e40009546001fd1a00001a3e00156cf40025292000048cc00139400001dfa4000da80000bae6c000a0ed000f5acc004c6a10001f464003e0a8000969b8005cc01000debbc00140550004e6d8001230b0011d4ec0022e330001ba2c00046690002c7a4004e806000e9644001129a (by decide +kernel),
-   highBlockForcedMake (138, 52775524774510312) 32 0x1e70c000507c0001c13c005a27400013290001511e0000e3300021ba000077aa4002c9ef0000396800071a50003f2d0000ffbc00066e74009345b00124910001be830009e66800132890003162400005ad0004af18003621700033d60001f7e90000b50c001be4f0010c820000ccd800020d900011045 (by decide +kernel),
-   highBlockForcedMake (141, 43415984649080177) 32 0x5a4f8006938100003ccc003e28d00052a2400374dd000e8ca4003beed0001ed30004667c000703940010b54000507240017bf0000621ac002a84b0004be64006648100024f04000ad1000025a4c001b8250007aee80026e920009b394000b4da0007bc600016fa5000916640026e1200075ac8002018b (by decide +kernel),
-   highBlockForcedMake (143, 71432647277419911) 32 0x135824000b8f9001447c8000137e0000fb380010d9f000b5110000e0400003f22c000d7c6000c38d0001e5ab000f4b7c00121ea000222ec0027050001199a0002293b000a230c00653b3000566c400608cd00108474007d1cf000810c4003261d0008f314003158200102c64000e8a300041310000bb0a (by decide +kernel),
-   highBlockForcedMake (146, 58764336894618741) 32 0x5689c00014570004d34c002f2dd000595cc0026347000394c40021704001819a000130c80003fb74002ab060003c8d4005b4e900051ba8000eff4000a5124000ca320009c5bc003620d0004682000914aa00008cc400870eb000561ac001815b0015a624003499d001737a8000037b0002584c00111cb (by decide +kernel),
-   highBlockForcedMake (149, 48342703543563504) 32 0x107f10009017f000b3ed40022edc000c30e4003d08300165790001057d000299300030b9b000e018c006d0a9000250f8000e3c10009e3dc004f720001479a0005fa19000dc7a00019d8d0000fe7c006e6170009a4a4001c44b00093ce40002ee50002dc40003fce3000711b4001374c0002b450004be44 (by decide +kernel),
-   highBlockForcedMake (152, 39769307532420674) 32 0x266380057ee5001ae9000007b4e0001f97c001e71800007f200008642000d251400416f30016eb500008cb5000607f0005e68c000225bc000dc86000281e80026212000181b0000876d000904b80029c0e00097d240001d480000ba10000ab7c0004f22c001dafa0006f860006609f0001f7dc001431c (by decide +kernel),
-   highBlockForcedMake (154, 65432741889704700) 32 0x599dc001adb2002bea78006b383001099b0001846500016df00011e2200043050000c0ea000b3ef00041df9000732040004b51001fc90400050ca0003b6e8001b61100043628004ee920006672000778ca000a6d6c000d616000fc154001bbe50011fe7c00012cd0004d270002dd960001e880000c091 (by decide +kernel),
-   highBlockForcedMake (157, 53828492081668814) 32 0x120fc002f2180001d2680007dcb0004fe84004f02c00058fc4000f60d00077fc4002f6ee001a7e4800a72660004f08c001ebbe00016b0c0004604000dd51c005c4ef00082398001339c000036ec001148f000a6034002e5bf000886a400124ed0004f1cc002c34e000847e800017fe000430b4000f6fd (by decide +kernel),
-   highBlockForcedMake (160, 44282212178581820) 32 0xcc740011e7200198314000693c0008ee3000292bb0009b02c00787720007ef1400109d300001860001e40c0006acd4001429d000672fc000d954000938f40001df300169ef800bbc6f001f3c100052cad000621800014572000475c8000dd8c001275c000093bb0004bd38002812a000520a000146ba (by decide +kernel),
-   highBlockForcedMake (163, 36428928985300805) 32 0x59b400347d00004bdac00086bc000247b40023fba0000375c001c11200081900000496f0006b50c0059ce90019fbe000ae4a2000ba4a800086b10002ff10003312b00048010005a30e000fd51c00ac9e8001884f8001d199000247c8003e61a000cd64c0003c4c000880cc0014b71001f5ccc000daa2 (by decide +kernel),
-   highBlockForcedMake (165, 59936791850609381) 32 0x1347c000c189000e492c000ccb3000ac8600023cd50007efd4001a0cc00075b4000518e6000b3da8005118e0003890c001a231002133f0001902300068734005433a0015e2680017ebf000117ac000267b000071480009519000983bc002c6f10002f50000124c0000187c4000f537000548540020a6f (by decide +kernel),
-   highBlockForcedMake (168, 49307228038365171) 32 0x2d14004d6f3000caae40000c5100096214001c544000de9e000662f00001e06c002c0c2000b9e5800517ae000233c0000049f0003a220000ee5c001f20800016b8100064d1400012d6000c26880008b6e0005e4c4000f0380006c5b40009d22000aca74001d9f3000883a4002549d0005b4ec0006f2e (by decide +kernel),
-   highBlockForcedMake (171, 40562777248522792) 32 0x115b6c003e0a800119b7c006d764000360980012d21000393d0003ae2f0015c78400215f7000156cc0063a040011530400307d30021c2300037a1f00080648002511c0005f04400553d1000064b0001fe3500207cf400002ef00036b800001d350009b8c8001b9be0009bf48004298f0002188c00239cd (by decide +kernel),
-   highBlockForcedMake (173, 66738243603273184) 32 0x161d000422770001ebac00b5e77000f17380029e40000ca2e8004153f0011f9080069e8a00029e80003e3580007b538000fb6c0000370400001fc001108680019b05000124e400178c700060f0c0025c8a0016a93400142bd000b0b3400b4ee300262718000a97c000920000013c5300220cac005601f (by decide +kernel),
-   highBlockForcedMake (176, 54902467993756994) 32 0x273400020f79001ad7840028961000403f4000748700293220008f2bc000b20f400afc780004033c00058d6000baae8000b5ba001689c8000cfaa001b00bc000cf85000f853400491ae000bc754000664d00177850004070500093598000b3d000009b30004a23900001dd0000d70e0000913c004859f (by decide +kernel),
-   highBlockForcedMake (179, 45165722516222700) 32 0x342d18006b702000c2bf00050ce400063708001929f001cfee000087370005966c004169600054478001b4b9000b115800e052a000f9564004ace5000b5f68000d3450014c8b4000ea7a001ab56c001cd7a00031334001a5380000c9180050b85000b744000323dd00030664001a1e5001df0840070439 (by decide +kernel),
-   highBlockForcedMake (182, 37155752099238775) 32 0x50e8005cfbe0001633c0057748002b7578003af4b000046cc002bbd50003a1740016a7e00111698005f773003c394c002e10e00024fb40036a4600017ec00001bc5000d33f400005b5002df1f400277b7000dfe180017bfa00002000000722f000720e400174af000766d8002a170001640cc0001f79 (by decide +kernel),
-   highBlockForcedMake (184, 61132639406541918) 32 0x2dea94000d41f001388180007d09001045b0004f4b9000440c0002769f0002c98000586770000dcc4000198400126d2c00e808c001228cc000944800039928003dded000431d00072f920006bef800be774000808540013fd100088cf0001a4470005cbb80061dd20006bb180010b06000b8b6c00128bd (by decide +kernel),
-   highBlockForcedMake (187, 50290996543800918) 32 0x11cebc0000c6300346ecc000f3a00031c098004b5a50000be880001100000ef1580004fc10007ece4008e60b00005c74002280c000660f4009f21500116b34004c8430023b4f0003f6ff00069abc00762250004994800c1cd8002a92cc001e0860004d5ac00562020002d9ec001a27900306bdc0042a60 (by decide +kernel),
-   highBlockForcedMake (190, 41372078122606681) 32 0x153a0000443cb001ce5a4006827d001a816c0030175001fbfa8000173600084e1400593f800044c98001ffc800004f600004dce002368ac004d1d80018169c0000b0e00032f280003245000987e0000556d0006249c002e16f000538980014315000a0620007899f0001fe8000158d8000093f8005850d (by decide +kernel),
-   highBlockForcedMake (192, 68069792440573756) 32 0x407100040bfd0007676c004485300129f80004ee43000d06c800c2a2a0016193400061eb0006998c0012ce7002087700006ad7000f371c009481d000178f40012d9e000931e0001897e00070570006b49f000e8fd0000833b0005ee9800ad5ee00035e6c00078f80005590c00111f200291ac40012b09 (by decide +kernel),
-   highBlockForcedMake (195, 55997871670494355) 32 0x11eaf4005393100102c74000a8840005bfe0001bdd5002be084002ede70002fa70000cb8c0036bf5c00119bb0004c314000df3d000352bc000ca3d001e8a3c001c6f3000d6200006c10d000e923000a4a8900124d64004fb6000207a70004166000150e8400caebd0006bc18008b9d000007db8005fa05 (by decide +kernel),
-   highBlockForcedMake (198, 46066860485328126) 32 0x13ca5c0009edb000a31340010db2001546f80015bb100028b680052c72000cc5f80065bc4001bbc7000182f30002252c00545770004136c002ada00005312c0002d91000e9a5000204b800037330002324f0005fb18001e36a001141200008940001f54440011f460000fefc0012ced0010e86c002e3b8 (by decide +kernel),
-   highBlockForcedMake (201, 37897076650733915) 32 0xfe08401211540004bba8001b2b00006dfa0000bf39000ace60002b452001e1c04000bade00257578000b2b6001162980003a8e0013db4400b3499003457b00028b3c001e9d8c0012f47000c31580023807000475a80011228002e51980018812000a48f4004cfe30003430c002b217003a37c00005a63 (by decide +kernel),
-   highBlockForcedMake (203, 62352346287154276) 32 0x9e0ec00376bc0002c6dc0000536000fe240002e0380001a3b800070350017ffcc0054fd00000c6bc0030bd500010c2400ab807000332280008d0600050c14007aed2003299140028dad000da5c4005700200160c3000427e4000eb1c0000c6c00014ddb0000597a002736940087002000c0230003554e (by decide +kernel),
-   highBlockForcedMake (206, 51294393012737971) 32 0xd4f3c004ccd7002c1478003cb0e000e1594001de64001350c800b5ef90004902c004d05d000aa5ec0031d7e001275300024d4e0009444000571bf00051c9c0049061001141f000486ec000e7c240068c72000c486c0020057002156a40008b0d000c3e10000b1c200089c80002059d00064cac008ddea (by decide +kernel),
-   highBlockForcedMake (209, 42197526014947728) 32 0x5dcec001d6bd00022188001856b0004ba9c00428e7000b71e800478cb00068624001e1430001cbf8000e86a0007c10c00b8bb60020d768002135b0001d26c00223d00042a4e4002143f0000342000bc16e003bc19400be5bb001bd71800196fc000668dc000ad3e0013cf0800054080008f8a0005a0ba (by decide +kernel),
-   highBlockForcedMake (211, 69427908088901842) 32 0x1d3788007629f0014ba8400838e400108ad000011cf001e257c009bb08000332dc000844500004ec0001b1d20034ffbc005a88a0005e148001d90c0001bea8006fa2b001628e8006524300001328001972d0006d97800dccab000c2054004f0f1001eb2a800640480008e51c019bee2002934b4013461b (by decide +kernel),
-   highBlockForcedMake (214, 57115130634595956) 32 0x1d274000c90c7002b4d6400b031500080090005cee60011d674002fb5c00247d640037d8100714028005dc14000937f4008127b0000c59800312fa0002e8a4000b17500250f78001609a0023274800437c7000d66d4000d4d10031144c002748e0009463000727f1000ea3dc00479fc0010dae8001b876 (by decide +kernel),
-   highBlockForcedMake (217, 46985977789073255) 32 0x4a891400320a2000b87b000c6bd4000fbd2800d020b001c7a9c0067a86000014fc0124ad8000187e8001bbf9000ba83c0063b88002ac8d80003c120001f2f00035e57000d5148007e9e000151be40057391000ab93800762e1002b05200012d52003235cc010fdb900069dc00000e3e002c2630024bf6f (by decide +kernel),
-   highBlockForcedMake (220, 38653191969730720) 32 0x305d5800485970010f0a4004cecf001c467400909200015ab78006cdee002418ec000e48b003f8758001892b00120ed00024485000bad340069855002dcd4400138fb0008bfe8002206900019854004bd95000b5e400082dcc0022eef80000614002e167c00c8472000ccf9400dbfe100088d1c0017eda (by decide +kernel),
-   highBlockForcedMake (222, 63596388529188219) 32 0x55f58c009997700288260008a33c002906a00002d26004fc11c0049fff0011da5400090540003c430000d8f1002297f80041172000ad824006e0b1000da41000838b10003b7e800735140004641c0003966001050940003d7b000a5d1800cb9f60032c1a40033a7d000162ac004933f0019aa64006b62c (by decide +kernel),
-   highBlockForcedMake (225, 52317809058598671) 32 0x14c29400105cd00132ee4008c20a0030cff80029c17000c9ab80057e35000837f80014ae7000ffcd400252fe00093f9c00808b300034818000374a000bf7b4000d7520002beb40070cc70054dec0001b6a6004ed3d400a6eaf00238688001a9780000be84006ea4c00008b24000bd69000f101800490fa (by decide +kernel),
-   highBlockForcedMake (228, 43039443087805915) 32 0x26a144000b647003f78b800156950023b0cc01445390006fa540015b90002bbf1400046a00020282c009ad260059a800000216f00131ab400916db000a2cf80003e39000259a000077490005ea08001c293002b068c008d82e000e4f90000ed8e0000ce24002d1ed0019168c0073d3d001e287c001463a (by decide +kernel),
-   highBlockForcedMake (230, 70813120604255698) 32 0x1d1478005d0dd0006783c004a67b001408b8001366d00059fc00000e6d00006568001afe0002903d800628c30003367c002854d0005f63800372f0002566d4002d863000117ac00c30210027f7b00060d80000199b800ef50f0002dc38003753900040bc8006cb28000cb4e8007821e003a99880059051 (by decide +kernel),
-   highBlockForcedMake (233, 58254680938629379) 32 0x3067bc010705f001c54a4009648e00188ffc01732880009705400104f700073770007c3060033d3d40014c230027529c0160eef000a03ac0194a3a001e142c000d5940048cda4001bbf20009f18400e0fdb0064b1600064e04000e84e40097abd00019b2000769b00007a09400b286a0015642c0026edb (by decide +kernel),
-   highBlockForcedMake (236, 47923433147748633) 32 0x1b8850003ee1800082aa800a59be0002a578000ae6600115914006ab2f000bde68004e7dd003307f400222f5000ec2e400c1fa900070b840039d100005b358000894a00058a0400bbe8f000e1f34004028b006170fc001f6480004615c0229f8400175614001684a00043a800056d660014b9880025c1e (by decide +kernel),
-   highBlockForcedMake (239, 39424393158830138) 32 0xdbc24002792c001a118400980060010bd4800be952000a083400224390053a27800173b8006b0d9c00016d10001332c0005c60001411e800586770016d71c001b4150017e4c00023d5b002aa788006cdc500034f24001d612004f4cb0005f0f800566d8c00fe66d00029be8003169f00065fd00010652 (by decide +kernel),
-   highBlockForcedMake (241, 64865251667180705) 32 0x3c6bc01386f100089e600063e580005c8b4001463d001a432c023643a00373dcc001176400223ff001ae72a000c1d1c01fb2760000ca8c000c9170003ead40076d2400274bf000442e1001e40440026c8f0001bbbc000ba1b0000025c00b2e3e001116b800b14d9000a08200135e800044abd00010d93 (by decide +kernel),
-   highBlockForcedMake (244, 53361644108202430) 32 0x75adc0068c13001236a8005d5a0003a07900103d930001dd5800415db0005d8b4011074e0001fdd400a9c500017d7dc019ade7000ad860006cee0002a043c0061437001c64c0015a75c0033278000084ff00854fa40035eec00289a6c006c8cc00058ee800302e8000fffc40007bb40006cfcc0153288 (by decide +kernel),
-   highBlockForcedMake (247, 43898157931161808) 32 0x1832d40025596001aeaa0000dfd70002d38400702880014912800c0a5900084df8012a8040008d368011168b000c9b4800bbe5800469000003d532003b71b000235100002398000544ba00037d30003513e004b56a8002680600017a4c001236a0022b47800e2f6200377cf0018f9f8000f8124004506f (by decide +kernel),
-   highBlockForcedMake (250, 36112985309105385) 32 0x10b3940090dcb00015ae800903370027222401c2aa8002385080007acd000a037400c069c005124dc0134dea0016543800751cc001706ac01a7f4d00232bc00074a620006431400b97be001410400034f1e0038bb180020dfa00242a50004b1b5000284e80015e9c003055d00040618000729d80061fee (by decide +kernel),
-   highBlockForcedMake (252, 59416967335200700) 32 0x58279800cde3d002fdd9400523ad000443680218b1b000a0bd000746d800480b48006474700889068002c9dc00016028005aa1a0011c65c00280e700067c84016bd4a0018f5b80043d41000a34dc0051e21001cfb480019f09000fc29000589970007e154004820d0048ee4c01264b80021918000f362e (by decide +kernel),
-   highBlockForcedMake (255, 48879592438764292) 32 0x8921c00452a300199d5c01b06bf001106700000e4e0042ac9c0114f73004baa08020b59f0040cec400358c100048288002c36800081f980079d390006bfd8003809100065378006b037002efc2400a3ba1000cc8ac005014a006241b00161e4e0025734000079cd001ca7a80026215001b3994006cb7f (by decide +kernel),
-   highBlockForcedMake (258, 40210981208464484) 32 0x866a0002d10b001e24b40091c4d000069800012c6a00041b4000a40c7004bb154002958f0005cba801914970019f13c01eabb20033276800061720007fcc8003945d0005a3f80071c4a0029f1d001863c400013f00002e4d500077f2000c2b9200055ae401171000000e4bc009a62e002b804400d342c (by decide +kernel),
-   highBlockForcedMake (260, 66159430922962117) 32 0x71ec008cdf60025e2e00029cdb001403a000341880016c94c00190340023cd44006d04f00009304016ceee00414300000d116000059300016e34000a631000f285400121c5c00bfe34000631a00114758003b13f4003903d000da91400b810c00002d2c001531c00057a0400310c4001e85e400a7dd9 (by decide +kernel),
-   highBlockForcedMake (263, 54426305557657156) 32 0x1a76dc000a14b001d883400b4718003e0f74000dd45001bd28400431c3000ab37000494dd000f0c60000a422002721f8005fd2c000271940053ae100a29c740103a3d0001335c013f8a50017deb80070086005ff4f8021c4ca00680540002fd2300054380001f78e0014374c0082a34000027ec01641df (by decide +kernel),
-   highBlockForcedMake (266, 44774005690961231) 32 0x89a834001f282001eb2b0008ed490004a6040056625000493f0009ef84001617a00050f8f0004afc800ce903000a68f40057a6c0007e2b8000432c0017792c00b5bd50027573c00a1a6100037314026c4aa00363e6c00780ce00666978006e8ff001f4a800055b260077d534000269600127de800865aa (by decide +kernel),
-   highBlockForcedMake (269, 36833504774460826) 32 0x7848000a79c9001a6dd800de09b007cb254006b2000000562c0046dd400049298009cad8007296d000003b60005d450019db080015ef2800061e30011ed7001059a6002a296000884fa0004080c0013d20000c931c0047e65002b560800380520004bd2c0050084000c2d84001894b003ed650007a738 (by decide +kernel),
-   highBlockForcedMake (271, 60602443450536045) 32 0x1d9b040019b60000c19a0003d409003db10c004c8ca0003a51c00b40e2000092c800233a0005b17f8007edfc00049a240046ee50015649401eed590001cf48001731e00105d3400ead4f0012221c0153883001c3e68018f09200166ca0007a282003e653800978b1000e6854012eabc001f0a0400199a3 (by decide +kernel),
-   highBlockForcedMake (274, 49854828839447305) 32 0x2e43c8004bf4b00199228007ad84000b50e000eb2d00047b9b00094699004af4ec000b1e40044dc4801e4d480006c85c009ca4e0013ef98001cefd00bdf63400e27cd001b610000510ab006053e400d5437000b32240077313000048ec001f8a1000aaf2800f6e3b0003c85800bd33a0024197400bfd29 (by decide +kernel),
-   highBlockForcedMake (277, 41013263114370375) 32 0x501e0005881d0005be1000faa3b0007b17001662160008203c00b6ec60042245c007c97f0026c46400b70e4000d8808036329900609fb4003770e000f7ba000a63ed0009b00c000ff0c006339d001e7a760020303c006c8f00012e8540079254000c431c00d68030011943400142b2003540a40025394 (by decide +kernel),
-   highBlockForcedMake (279, 67479431398935335) 32 0x1654c8002c122001410cc0032d90004dfc80016778300317b6c02445da0022172800633280090af88002484c001f246401164b00003b78c020c1a70017128400193b6002dd07c00031f5001367a00070aee000b36b000489030021b254008a126000a45c400329aa00101e4c003aa1f002754f80084f6b (by decide +kernel),
-   highBlockForcedMake (282, 55512208931361002) 32 0x2ca330005ab220015f74000e6c73001275f0007696e002b4c40005d57a000d9f700043c52000d7574007b9d9001053f40084e3b00157f000180df40009b90401962b40030e1240042bcf005e68a00052c07000f6e740012367001c4b2c0055e4d005c7d640005b740022c0b80011b3f003998080072fe9 (by decide +kernel),
-   highBlockForcedMake (285, 45667328199918662) 32 0x823ac00004b700072890004894a0013dae4008396400a9ccb400b1d3c004bd36c0268a50001307dc005fdae00047a84009c5d40038a840002e27a000b17a4004a975000e8b6800dd2b3000d51a00308227004c41900006d800005a0b0003b464001291100002bd70025c32802ec37e0018add4000e68a (by decide +kernel),
-   highBlockForcedMake (288, 37568399908166931) 32 0x4b8c2c0027cfd0021adc4014ae190011c1e0003da2900195a78000877c0003d2300085c2a00004814005dd7e001606e000e90e5005dce9000eab6e001031ec002cc26000859a800a309f005291e800a31170038c9a801572200007217400124f5002bbc78000d791000ce4f8004a193005212f00000807 (by decide +kernel),
-   highBlockForcedMake (290, 61811571961526356) 32 0x492f7000a1910001ac7d800532a00008e2c4011c5ca001d0580006ee9400031604000f4ec0014d05000ae536001b8930003c3eb004e19c00090e6f001ff93000218500023e8b800c44ba00036f780054a6b0009b5c8005fe170021593c002da9e000bd0f8004fb1a001195140098afe002d878c00e5aec (by decide +kernel),
-   highBlockForcedMake (293, 50849522972688303) 32 0x2362c0000bafc0030a2cc006dcba002b3de8000d72e00068fac003ce17004bf094017e2c4001d2088008b293003ace0c00157a800062790000a2e0006a1890032290f001d7528017425e000d909c00bd772000b575000c87560011d9ec016d8ff0004bfb0012c1d80023f2f00039834003804b40059127 (by decide +kernel),
-   highBlockForcedMake (296, 41831551997405401) 32 0xbb120008fb09000af344002d6a200127a2c00fe749002628b00104cec00069840015448a003163700282e8c0007585c0145f7100ab3134017c27b003040080066854006d909c0045e95000ad2c0005bc8d00164a1000fa13d0031a95000176ab0013b84000b02ed001e3c880051b2d002b6e3000e90d6 (by decide +kernel),
-   highBlockForcedMake (298, 68825768275210999) 32 0x6730e8005b9c3000cd1200050f05001b26f00040cec0045e14c0171e6e004d89d001388cf00071a3001328070029430c01ef1b200417f28006cf63000965a8021424600099f5800406ec00106adc0102efe001068580049d38000305fc00c472e003dffd000c3ae6002050f0000ccb0002e94c00330e22 (by decide +kernel),
-   highBlockForcedMake (301, 56619778044176467) 32 0x14ed800132fec00329e54012589400662be000c5355001167d80085a7b00a6e800007cd9c0068988c016a827009b4998001bfd30018c5640161cfb0039197800bb41e00017fc400cad1d0002c80c0061b15003cb730003e15d014cc68c00917ed00025fe800b622f004348a4011113500344134001d311 (by decide +kernel),
-   highBlockForcedMake (304, 46578474110930361) 32 0xb210a8001f4cf002a2e88000c09500166f98018ef8700861838000fd1800206c500071c3a006c41b0001daf00021ccfc0040e38006d4bbc00270d500636de80047927004d2014001737b0011039c0060aee00273e9c00e34c4005b311c0058e8d000a39cc02bd4960000882800d7e5900043f9c0047d70 (by decide +kernel),
-   highBlockForcedMake (307, 38317957530844749) 32 0x28a4f00101a1600080aec001563a007af360009f017000cfc1c01018cc00ccf27400721000025eda4007f957003c41c000083f800063ab8006e5a70042f9a0000e9a0002137d000ae0ea000d7dfc00bf23c0030b43400a2ddc001bd354006193c0075b2980183275001505ec005433c00022da8013eba0 (by decide +kernel),
-   highBlockForcedMake (309, 63044824776304573) 32 0x126a0800213e900201b640038976003942e4007193a0051591000a3cb4003dadac021c8420001647000bf41200ad312c00761a7008dacac005261e005044e0008e1110034507002160ec0001f5140073e62001190f000484b2003a7d0c00ef9a30024ced0008d40f000a97000108acf00383cfc0014b94 (by decide +kernel),
-   highBlockForcedMake (312, 51864063055494005) 32 0x14d130016e54e00de24b0006c5670016ecc800eabfc0076e4e800b048e003ce598004e5e90018fd0800a5dbd00a2552c00f519200300fe4007591f000f2e6801477e40002c49c01047030008f5b8002a62c00165ea000cf4730017293c00ba033004e9d18004a11100a522c80000323000b89ec005dfc8 (by decide +kernel),
-   highBlockForcedMake (315, 42666167225755401) 32 0x9dbfe0021dee900043af40011aae00c6f19401f25ed004270fc00db91f00138604028c6a90005b3a4024f96d010418c401b19aa001f0d6c017dcb10026da5c018a7910035f88800fd92b0028edc40014d7f0029567001365cc000b8c2c00a22050051ed8c001475f005dd790007ce63000441bc0042714 (by decide +kernel),
-   highBlockForcedMake (317, 70198967010676095) 32 0xf22c0042c2a00138630021470b002d06dc013290e003669d80082f1a001653c800868c60046da1001268d0001f0c64010c52d00169bbc005cbe40010c45c000bb0000a1198400727030047de3400a15aa007a036001ea7ba00101294033255001064b04005e552000035c805a601d002a6a7c008948a (by decide +kernel),
-   highBlockForcedMake (320, 57749445166840187) 32 0xafa56c0019b430057a6200007afb0047ed700087ce20019884c0106471003b1b20005b6f900238fdc0076e79002c3fd400522da002ed1cc004d6c8001cadf000a2965000a4d1000a5259001276140070f5d001b9ce00012683001159b8002935f0001f02800216590009f924011a537009c44ec00e4511 (by decide +kernel),
-   highBlockForcedMake (323, 47507799033149357) 32 0x17e04000a8c15017ba7b40022901000e5f4c00990c50055f2740235d3c00516d04020255e004092f8008712d00065c64008e20e00d392b801697ce009045f8008f70900156380007eb2a00075038002a143001360040310edb000d5cec01d65430056222000ed699004392880091c55003e26f40049eac (by decide +kernel),
-   highBlockForcedMake (326, 39082470185706206) 32 0x4c6cac005ce0b000fc1380108da200312af0017efed0008176000a8f81008c89f8010a4d200e2e1c8017c213003b2154000acd40067f8f000636b30029a3a400572f10038c55800c763f00379df4002b0da0002af9c026a9dd0001f97000e582a00661f0800a083f003d22ec012068e0070eccc00bbc32 (by decide +kernel),
-   highBlockForcedMake (328, 64302683218425597) 32 0x14ef94003efeb0027b52000001a3001016b0021bf210036207800b99d300194df801c4af50063284c012d19f004dc3500291dcb00069f60003a3fb005e94e400e744900aad12800f22d9002dfdbc00f75ab001d777002de23300083c2400c10880016686803c6edc002c252c0022bc80014377c00b2b50 (by decide +kernel),
-   highBlockForcedMake (331, 52898845050503524) 32 0x21769401829dc00716d44001f00900ad69a8000b3f000520e240025e9a0022caf40009efb004d254400cdfb700c5e4400026142000337bc014fc9b001533380083c81001bd248006e91b004f5278007d2900045e508009a138005910c000132c8007b00cc00279ca00263e540039af200367c840266839 (by decide +kernel),
-   highBlockForcedMake (334, 43517434539579939) 32 0xfcc6402686540021ca64002d9f90191547c00390e2003241d800f5a7b000c1dac01cb00b00128ba0004e287000d17d0018f5ba0000874c01ac9ba0074f67400c0f2b000458a401b1e88008d5a2c003f01e0004c32c0006599002d0900003381d0026f0e8000fd6a0072d6f0009a7800002c5b400c55b2 (by decide +kernel),
-   highBlockForcedMake (336, 71599563548074063) 32 0x2ad6c002c447000a920c007346500297614000fa6c001ddaa000ca8a4001ca03800291320006f21000a79f7000199e80159a83002bdfb00070a2b003b95000229db1004c2a800094cb8001c031800fe5b7001ac24000544fe00075da402094e90062a5b000bf6ab00265c3800965b4004dbf9000e75f7 (by decide +kernel),
-   highBlockForcedMake (339, 58901651194672890) 32 0x9fb6c00e834e0006e67400768ea0005ddac01386510045a2e00021133007c378400fb88b001141cc014e9400099220400d7690011fea5c009f2630049ac4c01549610081997800aa07600166980002ae6e0042424400657cd00196d700121f5a002fdf000075635005553ac004cf9a0028a0380027271 (by decide +kernel),
-   highBlockForcedMake (342, 48455665670775348) 32 0x67ce800024996005eb91000d2e80006df97000f0d5e0038499c0000611004c6ec400b96940051735800606ce0057d0300065e2800208588003842e00145cc0019156b0020f2b8036b614008c168c0066ed1000842e802c1b5b0012bc6000056ee00775300012dddc007703240031f67000935ec003f792 (by decide +kernel),
-   highBlockForcedMake (345, 39862236252730165) 32 0x18756c0004f4300293fd802ac48400635b40001e1cb00026af8008c1380037333c00491b000112968006b1ba000a9a5801647390055f83c002b0a1000bb0e000105dc0023c5b8002e2c60064357c002650b0037d6240044e85003046f4003a7ce004cc248006496a0023995000355540008062001c6f62 (by decide +kernel),
-   highBlockForcedMake (347, 65585638214721033) 32 0x543cc014a0d5006a01700033a760026999400783a90049ad44001a32000291934003e829005cc544003141f0051f33003b56ec00089afc00a17d900874ef40226d7a00360210008c44700290cac018a23b000345d40093ec3001bf82c000dbb2001e32d8006d6c8002db92402f93d7006574a803085c4 (by decide +kernel),
-   highBlockForcedMake (350, 53954272820527822) 32 0x34796c0000b37001dfd4400b2c7f000cc17402a68e10019314400517840016990400573ce003160e0002a9520017f2f00122ee7004a531400c532c004a05f0005a57d0014f118003251a0004b3640100b38005c553000510fa000b8e14020d65500175fc00225e91001a54d401679af00495e3002617f4 (by decide +kernel),
-   highBlockForcedMake (353, 44385686178144779) 32 0x506f001ac79b00003cf80172b630047358c00d4397008e984c02287a7002b0a3400fff96002dc33800c69af00480298007e707000a8c4002e8b1f00200710005b15b002c7e2400c29ca004882e4003f48600098d58005a0e70004b7ac0046e25000be6b001074860113284800c4963003dde7c000c156 (by decide +kernel),
-   highBlockForcedMake (356, 36514052261588419) 32 0x817dbc0140d3000472d5c00232e7001398b400ceda5000fa8980081351002c977800aff9201816cc400aa7e60019216c00222d20004f5ac033847500382034001110e00ba811401c17d1002d0e44016051a002c5fbc018ec59002a3e4802fe2fe006c576400d3b120062ba3000e38e2000c1ff80172a91 (by decide +kernel),
-   highBlockForcedMake (358, 60076845819655560) 32 0x1111b802083d2009880f401e7776003a7980020896b003ce77000b1cce00c2b460002ce1b0012a90c00f6a700017a460012ea930009e30000c56e5010fb2d800332a2010d7064005ca4a000abea00051389000ca064008222700724ad400b8ea4003fa26c00770e7006515d801c9900000a232c005af3d (by decide +kernel),
-   highBlockForcedMake (361, 49422443964613780) 32 0x2a15dc020c75a0052eedc01f1933001b85dc00439650076eedc0119bb6009ab00001f62cf0010f2d80041bef00059ce800d288a001a5844017ee6900381f8c007aa2000275dc402982bf001cffe401944ef003d1a5801383ed0040c10c004936d00feb2ac01fe8f70048f8b0012b2e90017d6f4015e6ad (by decide +kernel),
-   highBlockForcedMake (364, 40657560065116502) 32 0x6b8f700368ae7001b7110009031d0016363000bd06700aa1e4c007e3dc0065f4c000214610027f9a8003e68c0082eb94007c89c0047323402a956c005f543800834cd000ef1600058881002badf000b86af00d58f50014226d002c0ee4031d9a100b44d0c0088727005d13c004cd99600b2023801f4482 (by decide +kernel),
-   highBlockForcedMake (366, 66894190486901962) 32 0xbc79640022e6d0070557000dfbd7005049d400f0b5d00571da000bde1401610168014254900225480024c731003935dc01fb369004d770c0443318005a7a7001975a0001994a001439a500798740004fb60002dee3003ef80b00a2f75800ff527001d64d00620e920062ed9400aaa7a000791a40234ce8 (by decide +kernel),
-   highBlockForcedMake (369, 55030758286172409) 32 0x921c0028b29700319694005fba4001383180099dd70004ba5001834c30031c848021e7070024d6c8039eee8000397480055273000888d400884b10067fd50013fb9900339f400020895002cc488009c95a00756a940066f2800a279e8020806700707b040321c75000d9ed0008137e0069e99800e1407 (by decide +kernel),
-   highBlockForcedMake (372, 45271261009490775) 32 0x133932c00f74e000404a5800d5314000ec318011ac00006c32b0010bc220066b780060e527003ce54400b10eb00047590002f8d100c5af3c00b58d000cbdeb000475290088cb24004f30100205fcc016416f00063674004fc2500c835dc03dbdc0000238e4028b491002e02f402041d1001ea28000a27d9 (by decide +kernel),
-   highBlockForcedMake (375, 37242573739065025) 32 0x5d91c00b893b00ebca6800ccbdd0018764801ab3be0018bd340069dbd006b2ba001613540022bd44020ca320007f8e801cff5a001b2730000e2e00007651800ab3450027b810023dc84004c460c00d4770007c0d6801e3bd80015faf8001ea63003984040008985004a1538007e7b5002075ac01af521 (by decide +kernel),
-   highBlockForcedMake (377, 61275487705938647) 32 0x29fffc00f3397002a4f5000c4abb0029af580010dbe0004f4480004b1800230610007ac61001f359400d297800056900008832f0081fd980046adb0034447000e9c00011ffb6000e0bbd0002fdd400102fc0047625c0052e8d0010807c041c81600995ea402af8f000080dc801a78240020f3e00010df9 (by decide +kernel),
-   highBlockForcedMake (380, 50408511236459189) 32 0x92394400f6a220037635c02080f5001c186c01342bd0040abf000215ed0143dcb00045b93001299c40601261003b4c00014edda011b126401acb540048960c002edfa003c605800c1e62002ba3a80215f2e00253afc002298d0009d0d000498ff004818cc02b811a009d5e74012457b000454e00009a1b (by decide +kernel),
-   highBlockForcedMake (383, 41468752028063646) 32 0x36ce4c01266ec0080e3a800c707e0014d4a40023594008d3a240145bff001982f40179af60022127c00b6815004f2d2402fa3d6001fbbb802bc057003f636400a302a004a49f4022eb000033c21800ec59d00ec63f80086fe10005697800379aa00074e1802cc280002796240123d910024715800e57fc (by decide +kernel),
-   highBlockForcedMake (385, 68228850746984511) 32 0x4fa080127fce00826d780231dcd001ed74400cbae30004f68c014f740000af6e400849aa0083e8a40404a63002d765400acfec001e491c007d7d900cb5ec800308050040b87800c9f5f005e86ac00a4d4d0001fe9800874ae00028f8801239440039c6a0006a53d010edb6403c51a1008baebc008a4ea (by decide +kernel),
-   highBlockForcedMake (388, 56128721586604965) 32 0x2eb05c00c055e001d9dc00432c11009ef82c0118cfe000a5db80158378001949c801495a7006772bc0103101013ab14400d1e4b0066cc2c00478e70061f5ec002ffe80002b5a80009ea60077809400f789f014b4a4c00cb1f600721eb000700ef000442240583d5f00cc7254005e53600028138017d76c (by decide +kernel),
-   highBlockForcedMake (391, 46174504662689966) 32 0xe163ac00d00df021bf8b801059a000145d00017547c002667ec0008a14004b6244000017b004d7574006e638011d0ef403b7814004f123801d7492001ff8380040dc6004bb2b002196d2001475080199b6c0008f9e80235b0200277cbc015110300311e24041281f0107a638008f9bb003a1d080025165 (by decide +kernel),
-   highBlockForcedMake (394, 37985630539527492) 32 0x1073fa8011547000eda91001d5a5600151a14002aa5300668cec001ece30021a93c019f89c0024aee401922b10088c8b4037237500bb91a40198cb5005abdc80043b7b000bac5c02afc550032da0c01642bb0000bc7c01435d3010386b8004435900415d0402fe6f6000c229400b1b9c00514ae002d10a0 (by decide +kernel),
-   highBlockForcedMake (396, 62498044668853186) 32 0x131cf94022b3690011acc0000fd070059d2a4018bdb700c30b8400fe548002ab388047e93e005fd8d4013ed1e001045e8028423f001ccac8052b86200f1a568010e637003f1d5c00f91b9004502800264b18005c6b6c029aa8600b23e9c008680b00502dd8003f81c008746d80143f1e00093938006d9a3 (by decide +kernel),
-   highBlockForcedMake (399, 51414252336359339) 32 0xa502bc0147b6c00f8453c010899d0020f43002d48640025d3280001291004a4a2800fa4fc0013c7d80151a51004ec70c0009c5700005cc000057d6006f28bc029a3760009ac80015e640002ffb180207f2e000ec8c401303ed00a2b5c000dbce00061dda800139430168ea800199bef0006ae340391ad0 (by decide +kernel),
-   highBlockForcedMake (402, 42296128739915944) 32 0x2f390c001a2e5003970b800bc0c70035784c006d26e00246db40097acb004fe2ac0102b530003671400a4b730028bcb005914a30045ee0800e9ce100118ce401e462e0010221001aed3000282c2c0042ee400d8678c0397ce700074508003d90200e1dbe00155ab9007552300443f5e0022e10000eeaae (by decide +kernel),
-   highBlockForcedMake (404, 69590139896614535) 32 0x386a2c00ad1f5007398d003ab71d00406db8008accf000bfa0400c9c92002aab78035154100773034005b4220005ad84015db7c002adc1c0808f0a000a84bc002e38300337764003b97e0017991c009c7650021f474000baf200031158025c1e90003597003d2447000a6db40086aef004ce89c03c8c44 (by decide +kernel),
-   highBlockForcedMake (407, 57248591243530509) 32 0x25909800ef99d01238c3801d4193000ba2c800efa98003b374001e94a6000eb994013c337003faf90002064a000af85c02a909d0056d02c0052dbf00d56398003a13f00f5c5ec01a449d0078ceb000a052401217ee4011d65f003cfa300195b4b0041bfe00163dff002ecb8400bacfe00100c2002153a2 (by decide +kernel),
-   highBlockForcedMake (410, 47095769662740385) 32 0xde703c035a9000053defc004d61c00130488013de5c00417270024385b001c258800bba8400897db80051e70009b453c02b3f6100667aa400cc590003095e400dedc9005c7bb801247210003c2b4009da4d00171a8c02a3466000d2348051bcab0031507405ed73d00aff564008f3d1004bee7c05ea854 (by decide +kernel),
-   highBlockForcedMake (413, 38743512668995996) 32 0x81324015c7f40024f3c8009b5ed002d5238003aa7d0097c448000ac2800d2c6840022dce004dd02c01c035b00027e180276c6600587224016944700fea8a400804530017cb94012a93000216968009614e00413f1002f5540005d4c0000bb3ab0083da3c027ac9900c422980094af201005b28013805e (by decide +kernel),
-   highBlockForcedMake (415, 63744993857493331) 32 0xedeba4004ed0500098d4800641670010404c040bee5002dbfe4009b98c0002300c023f60500aaab740056ca10084b9bc010070100cbbbec03d8b5d0080b2dc022aec1008607f0030bdc80093584001d2018007bac4c0068bfb0029742003c08700005d4400071a2900a5cfa000f92c1001fa8d8034d8a2 (by decide +kernel),
-   highBlockForcedMake (418, 52440059792817471) 32 0x1878ec039be6600487a7c037adf1002bce30001b4290000662000b9a0e002c6bb401d86c40027316c00d3ff200a43b9801c456e0056866c03026f50020656c01144d4020626f8000d3d80043f7a00096e690008e3e40008c7900201c9801134c5000c4fe802ac341000137a00052313003cafbc0154bca (by decide +kernel),
-   highBlockForcedMake (421, 43140013115728134) 32 0x6e73c000946b600ee1f3c0012afe0018d60c006a22d00e7a4f800ac8a000ea2afc0154b8700442108016f5f9009e547800d938400916b8401b60ca0077d9bc029250700c2dfa001a7e8d002f0f68022f6dd008d15840138c6e0002a614018bc56008b7d98015854200680294039b6260128cc4c03a39db (by decide +kernel),
-   highBlockForcedMake (423, 70978589230369194) 32 0xabced800c846400890ba803ebed80190b8ec0130d89010ad6c00243938012c8c9802eec090048a69000017f80004d75401921b9004d0610006411f00aa8adc021629d0076136803ea1de00a9a3e400800f100570088019f960003e50c004511c10019935807e7770004e9008029242a0008910404ed0ae (by decide +kernel),
-   highBlockForcedMake (426, 58390804328438240) 32 0xfdb64000e04c006746580298c3d00ab9cb801b3086007d66480326a670112bb080145a4c003d474400d718e004c6fd400c773b000e6a000107fe7003e87b4012649b00791ea40039bb80020a36403e2c1b00329b10001b7b7002cb01c0165625000c19300396cb4003dcbc00007046000b623803fa99f (by decide +kernel),
-   highBlockForcedMake (429, 48035415568152277) 32 0x9394808369bb00080c70034409901cbdcc4049dd46006a04280041a070087f6200228202007ce41406518270005300405459650000acdc00c5a2c0007c56800222cd0054592c0005a81005240c8037f8440029a34400255e5000567f80296bd500873aa402ad95d014cc4ec01d88d100d1c5a803db980 (by decide +kernel),
-   highBlockForcedMake (432, 39516515919636101) 32 0x5b1a08019091f005eedb001b06ec0009e4fc00306f7007609d8029681e006637200219e2300154120003cded00c2dfb0024c92800a7f45800e053a0070bb5808bf3b2000b96dc021076400939b24062beea0071f56400df39c00ca2b58024689f000af400031dd4500326434013a6d200e59d1c0394de3 (by decide +kernel),
-   highBlockForcedMake (434, 65016821940941933) 32 0xb24580000192b0029f578009ff5e0096ada802a5b830015543c010aa8000c8b1a400251fe012fcf6001f647e013108c00061dab00fd6f48032a0950025698c0441c8e002e88540199e5b0061219000e6671001248a4039221e005d236401b73d1000be540020b768007399bc00221150037f23c00c7e79 (by decide +kernel),
-   highBlockForcedMake (437, 53486333965991449) 32 0x4d87500087c0501bab03c05ce38800a1f0d8061b4d3003508080063cf8002b3d7402f0e580005685c039df5400aa57c8031553c01c47c500140f05005fe79406ea49300406c7c00ccdb201057bf800b6721014c8cfc000a4f5025127e800207db0053b5f8001c73500d853dc007fae40020ed280153ce3 (by decide +kernel),
-   highBlockForcedMake (440, 44000734513295172) 32 0x4b3900043527d001c7ab00638aac0061969c035cbfc003b385000fe4470096f088017f70b0109d26003f394400084868008008e01af77fc07214960146eea80007eba0128d218019a730004fb11402998c0007415e404d54f20020722400df9e800053e800180ae500b938cc007af4400d138b802f651f (by decide +kernel),
-   highBlockForcedMake (443, 36197370321557374) 32 0x4caac802105d600797e040248b890040a030014b91e000496bc004bbe201b6b4ec0042fa60064eb20003219a01f8b0c401004fe009048ac01c09cc0075d52401115a1011fd22402624bc003ac80401c307b004365a4008ccf000100220017eb12003556200021a45007ec9d002e03a500523f20017632b (by decide +kernel),
-   highBlockForcedMake (445, 59555806633185190) 32 0x38477801411670090db0403e18900001af0400713160076545404860a900a4b2f8008ae920184f780005a6a20018f0c800c8ff500b38ee000f2b0f00b12ddc0357d0e00269b1402513010002b5a404109060133650c00b6d5b00465a4c00fe50100191f8402c65930072026400a0b7b0007e43c0172e20 (by decide +kernel),
-   highBlockForcedMake (448, 48993809111279410) 32 0x51c54002dd73700838544007527a013b156400dd9f000577650070e8cf002f82a80b42763008894f8005027400cc5e000183a4b007b3b44001a61b00a55c4400efcad0153810c03ef25c000425f4058ffa6000cbf84003d3b40141c63c01194c70036504c00a9b7a00615cd4017b552009f7190010f14c (by decide +kernel),
-   highBlockForcedMake (451, 40304941985202806) 32 0x18e3801c842d003f7c880110cf6002d8d2c086eacb000425b001d9a1000cd83540399bad001382a00039921001d858801114b101087200002e25d0004af1c008093f007793b4004d0f00020becc0177833002e3e2400d95190018b27404dbbdf00c95da002b0d8e003ebf7004a5ed9015dc4640342269 (by decide +kernel),
-   highBlockForcedMake (453, 66314025298211494) 32 0x290a740365f13007841a80111ae80047566c013788a003eee80024c97b00a2e800006d52b0246e5100211155002bf3f0001863e00d80ed000a619f00815768035d80e0018e63003a242100c637340143b4f007bc66c02b4115004a6a6c00fbc0d0004eaf000c06af001c1fa8020e6f3000f9a24012bb5c (by decide +kernel),
-   highBlockForcedMake (456, 54553483203949418) 32 0x9f384019b6d000c3c854004d87600c42ee005c2c7400d57e94003f173001c3c6c0479fe8000e4da401f3419002056c405d070a004de71c001383701d794ac017f96102af771c046eef20016b56803d1015001d881000818820035f930014d8e20059cfa0003f5ed0005ecb001852730061d0d4003bae5 (by decide +kernel),
-   highBlockForcedMake (459, 44878628861696574) 32 0x10204c009d85200240b8805496d8012faca00061bee0003115c019efc9000880040098639006a396001ca57e00400ca8013e08c00d38ac800af762014a7990018d3db001d089c02c180100142d4401edc500127fa4404d0fc7008efb6800bf4e6001d28f4032366000c634ac014abe3001bc72c02fee7f (by decide +kernel),
-   highBlockForcedMake (462, 36919573420750776) 32 0xd38838007de840164a8940197c3900f24e5004549680028872800e68d7001e1cb0003243f00aa789c0091bdf004c97d4039199d0012f884030a3160050307c0075cd400785bbc00ddb70003ff300018b6080028f10002ceed301594c100387ec7009a49a80316f2d00197d4400150b7002b83a4003fcdf (by decide +kernel),
-   highBlockForcedMake (464, 60744052843983377) 32 0xee4ee80340f4f004087e80063f2600065cc4047c25c002d1d8c00a1adf0002a56800cc4710092666c01be26e01a6df8c00d3c480055efe4038166100876d7004abbc30161393c047cde200b133d80216fad000431900013a59000576c004c5d580098ef9000a0fcd0018543004681a401c534c8024d867 (by decide +kernel),
-   highBlockForcedMake (467, 49971324341450242) 32 0x1adacd806de51800320b2405814400073c270005d38200039f78028a30400830804014f9a3001ab2a4000b92700050d94015ba9602b1b95c000e6bb00e30a0c00f0acf00c876e0014774500109acc03e1664004d169c0a7756600397dd0015a038006eb968004662e015081bc01e26ac0013c2ec030a36a (by decide +kernel),
-   highBlockForcedMake (470, 41109098578787954) 32 0x2cdc84005c5fb00309c7c009040b00e70808051747d024737f40223f9600ac746c0017a6f00652cb4009c13400c48e0c020dd6e00679d94023611c007d1458022873f0032241c007f92800406ac402abd990054b754004747d0051c124001531800b43f7c019e1d60050c438011b7bb006807ec02fcf41 (by decide +kernel),
-   highBlockForcedMake (472, 67637110211974849) 32 0x38bd0022b9c100b728300788f260020f248033651800151dec00071b2016426f403c5b36004b61580031ff60065797c005ad28017cf3600482842004629dc027eb9100b1065c00efb0100c3629c001a9060006d994000cc4d00035e34039c793002500a002410ef00593764017712b0155cba8007a666 (by decide +kernel),
-   highBlockForcedMake (475, 55641924002043070) 32 0xa80380325b6600c57820012db91024e7b8000c7688002b09b4002d05500190c7c00c44cf003c9054031ea9800b8e98c001656400648c9005caa24013ac3d400895680016f6cc001f8c40014e69402ccbc2001f48ec03001ae0043e6d403264f6001a8050032708300548f9800039bd00b2dd080183c8e (by decide +kernel),
-   highBlockForcedMake (478, 45774038792405408) 32 0x477e2401bd36d01705bec00e3b2b005e6a1c016d28f0053df34036e6c800ce69d400d7968003ee50c01fe7e8016cc4e40150ff20094b118010800f002e5e0004465be007373e4012ce99000d9d4401ee6e202957e5802e2871008193c40085cde01fa0fa407a3849003da670017a34f010646a40105283 (by decide +kernel),
-   highBlockForcedMake (481, 37656185779839336) 32 0x6bf70c018edb8006aeedc0033a30005fd28c03ca3d00014731c064181a0006ce180267a9300224b8001bed20001dc13806b7879014ee7440fe587e003827540434cca016d4210006ec96006a9350068dbc800aadb580055d9900726d9c072eed300094000017313b00be56680024ddb008337dc0039bb1 (by decide +kernel),
-   highBlockForcedMake (483, 61956006718858265) 32 0x122121c01115f801509fa403e87e1001e2c1c01944520059c0a005c5567016227b803a8352011e958c009be6a001e13e4004373200c34df800f93b5002f137802cbf8d003b6dc000ccbcc003c91b004506ca0003f1340163f510062b6d0000b6b00016e0b40799a6d00c7870001fcb91019af3880164ad8 (by decide +kernel),
-   highBlockForcedMake (486, 50968342770954799) 32 0x12a281400e75520040c5300124383004a863801b058d004c0c4c01381240089ce1000630af00f869d800065e5008809600061b300045a940003a0a1003a0f58001f90d0013fc90058058800aaec24030501c0015a6e400dfe82004057c80288d8300edb51802b991f00b9d6280100db8004853a80162532 (by decide +kernel),
-   highBlockForcedMake (489, 41929299552916902) 32 0x12030c0046c2a3017e15f400365880024dde40399501007e12f00125af50336eb7800a614100b0396c01b07410016eb9c00de19500a008480067c8d01079b38001f29400031af40242d6700155fd00273ad7007210e80337e17002a285002f785b0105160c00af2f700edd928011ed84001395640a88b1f (by decide +kernel),
-   highBlockForcedMake (491, 68986593066161151) 32 0x9eaa940197cb3013dbd70014501000bb34ac047b25c0015722c00e778d0037d464012088b00b0d5dc01c7fca004e3bf800146c8007fb8ec026000200160d3c00856df006d74ac01e46b100a6eb1c08998f700a2942805e1a14006d9b38011435401971f7804e8bb8012516e002bbffd0022f76c02a7471 (by decide +kernel),
-   highBlockForcedMake (494, 56752081165460744) 32 0xb09fe0000683e0234020003c3d53000e82700083b0e001a6f1c013204f0017dd7402a43d6009bdd2400642f400582118051d48501ce6cb802daf540032f6f803e21b20013dcf0003796200cf7c5c032f8a90072251400ae6bd001db8a800640a30155df5000c6cce0033a25000ad863008e238c0142e52 (by decide +kernel),
-   highBlockForcedMake (497, 46687313773013223) 32 0x107d6b002095ad022f8e0c00c6348001f9ac4003ec0700879b40086bcd1006cfcc8010c2d900a8a96c003fa15003d537402bf9c600aab7a00502666013032b401bbbff0000d9d005623e1004816a0022f519026659b000141420002da3003bcaa700361fec02fe86a0107ed20009cdb400738d0800c165d (by decide +kernel),
-   highBlockForcedMake (500, 38407494889656248) 32 0xb066980159cea0077e0a401a23ec000c17f002f4eec000ea4a80fa961300546de4002d68c003f368c010199f015df86c07625210011991c0359e110082c3c00165b4600b506440080585001200dc018590f00d673dc03d94a100975d2c047c30b011530c007c1222002fc8e005b6158002b97600221778 (by decide +kernel),
-   highBlockForcedMake (502, 63192141268647888) 32 0x1816c053c7a7006abf0c017f3c90039efe80249dc5009436c4018fd08009ca8880572a2e0024c11001331ca00b15f780282107010fabc800d066d001b5aac024d3c60012b1d0011dcc400105bcc0192e3001fdfd3800736cd0090e03801506ca00fada08019db53018b9c840352da200835e30013c86d (by decide +kernel),
-   highBlockForcedMake (505, 51985253523944315) 32 0x135cb7002eb7b800d6777c039641b00e12eec056428b0009f2fc030b07f003b6ff00013d6b006506a0000dbf4003dd2a8005b0ce001f9fb0000340600998ff0016b497030a427405320350075541800248670190695c02c0ac8000239f00037258025dba2c02b72f1000d8064052841700089c4c01fe7f9 (by decide +kernel),
-   highBlockForcedMake (508, 42765865022041352) 32 0xe7dab8010d3ba009bd7e80197022012752a4003ab9b010f326001910720249d5c0029fa3600ccb98c003d25500e62b4c0069c230026e298023e0d600779fcc03d8736003e6fb00109ce600254cbc0072fb8000cefdc0120c8a0056d2b003cb25b001e0c180addb8600a9b5fc017b302022472ac0897515 (by decide +kernel),
-   highBlockForcedMake (510, 70363000547494229) 32 0x1c0a5c000c01f008df27806255290044de280e0306901bbda5003963f000048f60004819900b947840062ec400950a40001e8ae004d9cd8025a4e000f4ded402a5724019bc64c036c99f01584c4800d86b80095d1380589cb901bcbdac04b42b6020f267800f179f0049636405db735001c2ee0005ef74 (by decide +kernel),
-   highBlockForcedMake (513, 57884387975023685) 32 0xdaf13c007fe630033e04c00327e4011ffc5803b048701b295c80216d3801410a9c00cb18600ceaa2401b59140000fd740273d200251013401504f202639804018ae90004dcb340032912005d0b200b5c4d1002c5cf8049a4db003b2f3000aeec9003a77480147ebc018404a801b0e96007cdc80028a3bb (by decide +kernel),
-   highBlockForcedMake (516, 47618810243622970) 32 0x181455405c7d71008629b407fb125011a61100681d970025469801fd6be01c382e800cbce300190dd4025b6740032e19800f7cec000ccf3c007f29d01346f2001990610047121c0b931f100493b0401f8d3801feb9a4000ef640020ed5c033a5fa000b32fc00aa1cd006097dc02436fd047ff2cc013af08 (by decide +kernel),
-   highBlockForcedMake (519, 39173793976997545) 32 0x160cb4c05d5f080046b0f403a85d3008c72e4000ca4600f5069805e85cd010dce7402101e2005099a0002980c002955480a3834e03eb8dfc02505b900df615403403fb0043bddc029204500271eec00ad1d1003e18f80175dcc00fe5d2402dea660022f1e404b46da00c2642400596b8005ce36800508e4 (by decide +kernel),
-   highBlockForcedMake (521, 64452938941613235) 32 0x5c5894040a2fd0051bc0801c6253006848b40020e8a0012d3ec0153b560018b89c01439d0007b09240970e1e00bf9694002a00300cfb95001789f2015d28440098eff01292ee000c9bef01b6a11003e5a4d0257e4e4018f9c30023a66c00e6a760090c83402d80ee0085db2c01a5e8e0033a8d002d670b (by decide +kernel),
-   highBlockForcedMake (524, 53022453488301604) 32 0x2542e1c02e90ff00b3941c0d4b33c000b7db0042f9bd00795a7009aa76100e685dc01661dc040d53b401b53cd006eec7c04eccb00025c228031718d0051f48003107340062921c0301db400dd35e802a53f600703a6002a3e39006c78c001e34c3002629ec00e589402280d40035351200c2b76800e5c6b (by decide +kernel),
-   highBlockForcedMake (527, 43619121487476101) 32 0x5e5ee801c3784009c326402b630f004945f80347284015c90e80223d060178016c01e500d004f2b580d9845500a192b403370f6015006f4022405f00464e5c00f9ba90062bccc02554260041d10802d86d1012c7c9800196bf0036fb00012135000134068020fef800620430013e53e058f45dc0432655 (by decide +kernel),
-   highBlockForcedMake (529, 71766869851051988) 32 0x234b30c06c7d1c01df97b4016c7be0094580401826260138c3f801e11520045b38c04d025d004308540294956005d6edc02da630034efde404d437e0212ed8402b6ca7005d6a0c01acc44008dd96000d3e3c00c2ebbc002f63a00bf224c0246fc000bf14a802c2c6700357ee4013a88d007a22b002130cb (by decide +kernel),
-   highBlockForcedMake (532, 59039286356290314) 32 0x160b9e002cbf8201396948051507600ee35cc03066680084a330029849401a31154029055a0057f6e004230d8001de1d402aa786008c95b001bd884014a37f404a112f001f6b900118e62000956480386eaf0020306c01e270e00c39178014866800a045840426ff800513a9c07bb57d002e021c01b65a7 (by decide +kernel),
-   highBlockForcedMake (535, 48568891755963263) 32 0xc0aca00315c7e0001fe18068500e027f68fc025b68e005c389000817a60111288400f36ee01817a04040bddf006fcd5003659cd007671dc16c85ea009f59a80101fcc035c8534012f5fd001b96f40091e710028a71403b95480068a4fc0066b61016b7c1808d7025013fe2a00114b6600b06368041e0b7 (by decide +kernel),
-   highBlockForcedMake (538, 39955382119064933) 32 0x3c7a004e43ef006172640258aeb0229fb0c01e28e300bbd02000fa51601170f2418b370700d9303400d82830042f834029f494016c12f8032c197016aa154037c53c0144f0d80094757009c5f0c09477280108e4ac00fe4ca00c511740731ffd00ec8308035285301522cbc017e10500044da4044741b (by decide +kernel),
-   highBlockForcedMake (540, 65738891811731924) 32 0x68e6f0000989c02cd62c0011baff00bdf270081ef2f0024eaa000f96a60283621c03d72d20146b1b001602300031f57c04b60a802cda04001db7a10022dbac072e2b201373ff4002ef5a00da926802feb7d01ec699c025ae940279aee0069d99f0056fb38046cd00007986a4028640e0032b4e80583969 (by decide +kernel),
-   highBlockForcedMake (543, 54080347470541624) 32 0x4f84fc0a44be8000c76d001ef68c010065b8016167d006e840808ad0fb000a7868028a08e019ab9240598c0c00899c3002eda340019a8f0000729400d9081c00c657b021306d40389d42014365cc01763bd000ac3580013c3a000d184803d886c002a9a7c023c1c1000a1db001895f601fdcb2004c4bab (by decide +kernel),
-   highBlockForcedMake (546, 44489401964828551) 32 0x14a044400162df001b9214022d32d0086171c028d50800bfddc803a75b701ea01f0022f717019468cc05280870031ca300359a93013fcc6c052539000284e840054baf00262fe404b1ad502895e80009aff20000e6b4017ea1e00258c300336292024fc3200222c0d003693e400b145f00495af002af504 (by decide +kernel),
-   highBlockForcedMake (549, 36599374444963555) 32 0x1dd2cc80413b1f0013347403ce1ff0027ded0016af78008519f80b841370236b39c01d6bde01c1b35c023148401053c90015c0db0049df3c00f0e44003f9494029aef4001db69406f759501717bf400dd7da004211a40262eb60035b30800e465e001a888004c61e7001ea6b40502b8f007465b001dcd79 (by decide +kernel),
-   highBlockForcedMake (551, 60217227052034322) 32 0xbc036406e23d5001519ec02e5cb80044e268050237f02ea043c0065dd0007271d003e848d0075b864081382d0034963401dc4ff0021b1ac0017488018d4bf80183485003549bc006f74b004282640cdbae0015b990c0469eb3014a7ec8025bd250028378001d34f100cfef90036902b0080dbc80743fc4 (by decide +kernel),
-   highBlockForcedMake (554, 49537929115278145) 32 0x109bd6c03acdd300cbee6804f6f180050d7f404c6db702a3e6b001bdbdb0082fc2001ffea604d0c93c01a53b10011b774005239e01cb457c0320ba90035863c01041ce01768e8000aa540003107e80146af600457f00005d09000008670030f1f400489154025d0090003bbc4045f39c01cc59bc02dbd36 (by decide +kernel),
-   highBlockForcedMake (557, 40752564360191982) 32 0x363a1802a974c0081e5800171df50120ff5003a21f9004d695c008f0ae00760d00030e714004096e802dd58b00fb3fa800dfd6c000bf1300480c7600f92d8c03c3c3c00049c800dd18e4002f40940008ec5004a19d0024202d029374680d67aeb009c774c03dad510024723c0420a3f00456ddc0105702 (by decide +kernel),
-   highBlockForcedMake (559, 67050501770748666) 32 0x9debc001097b902b54f4001e97ee0191ee7c01b2d8f01004c10007dd8f00017f480094694001ebeb801a6bb50009a9b40212bf901486fe4057cc3400c632f80219675005505c001ebfe9013cc0ac009822a0219ff2c002a25001400e10012590f00628eec030f22a015c1ec403d1ed5002d6b140024ec0 (by decide +kernel),
-   highBlockForcedMake (562, 55159348353802477) 32 0x23a9b5401e2688003399500234b420082d2bc00b7f43015a9d940343ca5017a460c00e5ac2004b268c0229a4d01f9bf64037af70004b6c780002318008d62c4081ebab00631a680808ace017796cc0178313032c7ff40076f1601001c7402c183d01f14d88036350000163ec802336e600b5f6640a0cafd (by decide +kernel),
-   highBlockForcedMake (565, 45377046113970638) 32 0x32beb0066512b00d43ad80102b14006921cc088e51400669e7c03b4401014c97a405057d2007048400502f1a0033036c0171f46028ba554013a00b00401d7800665e800093e00013453700db88c000e69bc0082edec02a0bee00c305900aec727014f06e0008679d02e3449c032c520017d86e4048ccb7 (by decide +kernel),
-   highBlockForcedMake (568, 37329598254535447) 32 0xa3a1d001c27db00289f680175b92009fd16800ded3202eb6ccc0281895001829c80054a3b0166f6ac01ab2780070394c0d550dd029e543c061a1530019d800094e3f800381da40132cc00149386c00a8a690024666c024c02f005e5dbc053b3a8010f2850011976c008f83bc0106990004d7e20033f482 (by decide +kernel),
-   highBlockForcedMake (570, 61418669798164180) 32 0x1bc07f80103b3000034ec4064b793016fa710030542c01716a6c0436e880051c03800894800253e11808b419701265314011fae90347da50052c7000227f048001b6cf0133183c032f1ea006989d40058a1701cb387c03fc67a0074573400d205d022ae1f80340317004820740020510011f6af80557585 (by decide +kernel),
-   highBlockForcedMake (573, 50526300525047931) 32 0x4929c8081abdf001bf37c01dec4d006d57a0003257300dddc7c0235184021346f80186a3900839f20042094f004b4ee00e283c2002af558028c48f01551ef409467a800d3316c07758d400b525b003bd96b002156bc0028ffa007e760c010a6980123794c05a6b180022071c02a9bcb0152554c00c496b (by decide +kernel),
-   highBlockForcedMake (576, 41565651830899238) 32 0x1bef30c01d8072009aaf84049c45c00d43f140252e9501af516402a0bb800ab387803ecdfc00ef17e0032d5a9002aadf807d200301128ba404f8c6c0122a40c042ce4900298d580c75f9d0386b12805b714a003c11d402f1d7d021a2c480f28c5b009c99b8017e93200929098028c76000173b8406f455c (by decide +kernel),
-   highBlockForcedMake (578, 68388280724057545) 32 0x4053f80588a340050454000bd3b2003a941c02000fc0011055803f4e89003ba30400f0e4f008a7abc047a2ff0040ea3402876620226016808987930173058c005b9f70030f98408a5dc3024f15d401cb4ab00290d7c05feff6016616180080826007dcfc400c6943013f72780182b6601e251440356c47 (by decide +kernel),
-   highBlockForcedMake (581, 56259877258988712) 32 0x1b87948008e06e023e9dac03bd43e00ebf7d804acd0a000c4cec077e61e02915634009f3bb020dbc4810da5440002ccdc09004e6002f010800c78360416f4a000cca8500e0095802a11140267b07000f7f1500e46df8027bf6801151d84036b52d009b026c02b719c00003d7001f062600fc0770079ae4c (by decide +kernel),
-   highBlockForcedMake (584, 46282400371603935) 32 0x5c6a2800bffb00024a4c00350e42018bc71400f201f02b3601007d8e250137fbd001897a300657c640ab7ccb00936c64014359801b7dd680449ef10380a44c00ccbe800b66ad805de6180005befc032e741006472d8042ba4000a9a12404f168e005e06400068d0f01701a4007a99160051d13402fa621 (by decide +kernel),
-   highBlockForcedMake (587, 38074391351701792) 32 0x11f0cd0027514200a990a803b4c1200a847d4012d56f000856080933916005093340127ac906be300002fb62d0051ef7007aa8ba01979ce403723f100949130002532a023cff98003871d0058742000bbf5a00236c3001dbde000149e18029591a00ce07b400a6cb40020fda00211d790098d7880240999 (by decide +kernel),
-   highBlockForcedMake (589, 62644083503152397) 32 0xb61468099f5e80048eedc0674f830129b6ec022aa360070e57c003a25a003172b00064ca7003e16b0004422d01708b0c086901f01835cf402df3550083c1bc032156000598378052775c006b231005a4b75065cae9400cb0cb0050aaac021e7e20173f938024b3c7002ad4740a86bcb0002ea6804d79dd (by decide +kernel),
-   highBlockForcedMake (592, 51534391734597332) 32 0x6f002403d3f61017cc9a00075cd70010ede00982daa01fa7ff400d63b0012eb46002c74b201fb34e8049485a00e6bf5802134b90114e65c0645250019c0e30017f25301309bd0000382b0011f84000901a905a864c4050b116007443f800ba3de00b1f918004120800798344034b8ad010535b003a5339 (by decide +kernel),
-   highBlockForcedMake (595, 42394961869324632) 32 0x57039001aff530125095804779e0002592a4020f6550060b94c03cd3350016ed4c019c9310042a46003c4caf00f6d36c00feeed01442f74038072400dec8f402c779201d8f37401cd38d0275bc38000312e004a2b9407ab7a20176904401ab77c01aaf3d001b8366002418fc05fbb290043dd600065047 (by decide +kernel),
-   highBlockForcedMake (597, 69752750790492397) 32 0xa35490012ca7401c0d5a80250cc7000b387c0198679012b07000e2f1e900499dc001d5c2f003d891800c3ae80059ec5403626ab003595d808dc1960043e1d0051d87a01166354031446000ded65804dc0260001b76c03893e3006cc1d005f3a8c00f49d4404aca3a00a212980313bf703ffcc40029993f (by decide +kernel),
-   highBlockForcedMake (600, 57382363709129646) 32 0x151b720051ac51008acd34005b41a00021c7c00abdec014b347405be0b204b5ca5004623fb001a7e7809f993a002bc2d802465d201f50e8c00a29cc0042fd280d64268002db058067b57300083e20038238f015fb178080836a007557f002fc736013c4dec04be865001e37380f3ba57009e00c00051c41 (by decide +kernel),
-   highBlockForcedMake (603, 47205818086469688) 32 0x17d2a2803b9d040347fce4041b4160398f43005e42bb01ccec1003bd07f0105fdc00152e6000fe2528017113f0113b004010284f01713e280da4e20027a7fa8007fde608b1dd8011bc5070195a33802a72f7001c674801ea4bd0407960804c60eb000a579c035a1700010edec02394e40101276800d3d90 (by decide +kernel),
-   highBlockForcedMake (606, 38834044420138234) 32 0xdced2c0f61f9800fa49840203ffe0030761c06d5bec0001a6d801f6f1500098638019a4f80047d54005b3fde001e34d00036ed300276110027f19a00b0c38405f1eae02887e3000bbcf7004130cc0592c63006c96d80574a6002aadda4030ae940082da9809de04301b05158009dee10174f9dc0004518 (by decide +kernel),
-   highBlockForcedMake (608, 63893946431044777) 32 0x7f67c8032b713000d296c017c91100aeb2f014d1a6200d76db0003c0de004fbd78032ab09005c89a4004278300679b3805d2d0b0068fa8c006c82101be409403b31eb02664a1c0155b5f00a5b62802f5a1800e92b940440de10086ba280abb607019fc868009a77800627f380974fe300b91b2c094564e (by decide +kernel),
-   highBlockForcedMake (611, 52562596189648790) 32 0x62541802125b801aa5ab80251ee00166b09c05a407302be570c0144e640006568c033830c013fe4c00a182dc00b7225400b07a303ea8f94004cdec001bf4ec01898ef00140f240b2a51f0029ffc0018993305db17e40cbd1a701f2409c014f1e8001dd5b8010a6460326a730002214b017663d001170f2 (by decide +kernel),
-   highBlockForcedMake (614, 43240818145076733) 32 0x1df5400c5e24e0069a3f004b28ec0040a6c40ff7d5502591120037789f00d4ffb0038d6d401c1342402d1b24006846680595388009bb6880f08240007ab3b4022985300d25f10089ffbd020c7d50007e837012549000034414004bb9fc00a1ac70092718c05e3fad02344228030db17011160e8038e205 (by decide +kernel),
-   highBlockForcedMake (616, 71144444506103477) 32 0x109c1404c35350123bc28110ec53020585e806882470279fe2c0af395501c70204043d99401a1f17406afa7b003237b81e05be6006fe47405ebe23010e6e38006c9b4005cb100027cb4c004d374c0dfce900449352000ccf1205406c3c0331e4d00c17fa0002f5f80018379401c62b5006c4980011b536 (by decide +kernel),
-   highBlockForcedMake (619, 58527245797016994) 32 0xc0de6c04e001b03699710034ee71012c4a1c0434e62009a6a80027a9550074a2d002d7d450066f0400007819019ab4a402b8eb40051d24c08ef1dd011c77f00156af000281eec074bc26067790f004a2080009aa0e800c079b0016aad4113eccd004ba3e000379b10039509c08c957200d3a6d804d8c43 (by decide +kernel),
-   highBlockForcedMake (622, 48147659657256519) 32 0x163aa4c021aad700af9824079ff1c00210c6800548d6004dcb48165f42e007627cc039ad5c018dcac8009fd2800387bb80121db20187441000ce44c006b91280156efe00f5e02804efed800041f8c02c413e00a73b84073e80e03043e9c007712c009ec4fc00e572f00f36e0804187a5000965400014b80 (by decide +kernel),
-   highBlockForcedMake (625, 39608853943186243) 32 0x5a5fe8002e42f0244c18400e24f0014a8f78034198f005715280890a2e0146c5240aac23501cbc2980a2a87a00f8e90c04b6e6101565a3402ca0d4006fa3d006ec0f600cea948059b36300f754b0000562d00d841cc059552b006044e000d295b00cb4dc80dca0c8000bc9dc01510fc00c28d2c0757579 (by decide +kernel),
-   highBlockForcedMake (627, 65168746388121121) 32 0x1ccfd408efc7e01f74430094d48b02bbb0bc10762070257abe80cf45ec00eec5d4091a5590087dfe809778e201020308135d6f904d2034c072bd23022eb740074ea7200c81b98029f61f01dd0f480406845003d43780863f2b021eeeb006b519f024ad3800de1f5c00d03c74030df4e0052e6a80231a0a (by decide +kernel),
-   highBlockForcedMake (630, 53611315185879523) 32 0x20fa79405211c7014dc7e803b081f023a35d807237bd002e286001eec98001dba480215a7703a8a2480aea0c700030730000df5100a4dc9c00d665201b42e9c03b81ca0024c8ec00ec3b200ce01b4091c29f000096c400b54b7002f5ce008ee7490178443c0936abe006f0f841213907004048a00210a49 (by decide +kernel),
-   highBlockForcedMake (633, 44103550785559030) 32 0x1a47d040d38c1203e868340306f3301515a1002cfb6c01b6d7240be9d340217906807aca2e00f38ea0004e96200b94d7000f29100193b95401caea201a5bbd80c72488020df5e804e1c9502603b100521ed7006ebd5c0033ed705a850a800cec18003ba714059a5d20210d73000d2c5e026fbd4802fa506 (by decide +kernel),
-   highBlockForcedMake (636, 36281952515999890) 32 0x38b608c034127702b16b90007ccb9000f9a70016f606004238e80eaabe7000c1b10062fa590069349804ea7160041d6b411ee2680162ac34015728b03001570028dbc3013965b00979063031d2ee0056d247001d64080aad6b500270a5406f66d6012f51ec0934c8f00791fa800158a300eaadbc005308f (by decide +kernel),
-   highBlockForcedMake (638, 59694970356187158) 32 0x21fc9b00174c400292578000789cd01344f300ce692a015b0748038619a01bfadf401d54110055a8ec03ee5e601da996c00203a00365a0b4105d0c1039d48780046a9900583064022fa9502cc9f3c04ba0ac000ec09405197c0000bc95c0708bae011370640bcfa270314574000fd7c801bc27e404b0350 (by decide +kernel),
-   highBlockForcedMake (641, 49108292673259650) 32 0xc25f1002350180099df9406ca8a2003cf37000aa07c0013e6c0060c7ab013d2abc017405f05a4a0e408a011a00e5567c04bfb2500b8829c00e0a1401ea886005cedf20156cf480b4e378004bacb8058d0db02fcdaf00a6f67604200e94000bbeb0055cb58039b4d5008f49a800971dc001d86e40a07dcd (by decide +kernel),
-   highBlockForcedMake (644, 40399122319566937) 32 0x63d6fa0004fcfc02527564068447002772ed00108c4a00278c1400099e90045161c04ef68600aeca5c061b56302a6423c021cd1d0241eb3c065abbd00297a9404c193a0020b334009be44016514ec0a02d900058f16c0445e83019a11a400fd6b5000096e0011cdbd000ece14003a8620344d6400810cab (by decide +kernel),
-   highBlockForcedMake (646, 66468980913279986) 32 0x6e52405596a601fbe14800ba6d3006f7ce80de91ed01b2c31006a1ea80121bb8002c41050018a76000e509f01f90380114204501ac324405affb500561f1407f088e012d39d805ffdde0059cd0c03c6fb002b458e00eddb0a00d8e668160fca201f19dcc040136402ce11240eab4a6003b06dc0e031e5 (by decide +kernel),
-   highBlockForcedMake (649, 54680958025542323) 32 0x67f2fc0280eca00b753f005f709400ec6ea40b4b5bf0329dad003f5676003652e40219b9d0077576003406dc005235c40436e860001b92809ea32d01da09d003c003a033dee9c004ab22007782c4030a68700f7dba801cacd9006c00140303b9602eff8d80eed491007bff3405a4d140541822809c454b (by decide +kernel),
-   highBlockForcedMake (652, 44983496504814637) 32 0x3ce5d5c0151a8000147f3000a59cc009216cc04b032400fc87040d2c64f005b57b800db27000e00ae8003e98501cce498004a76300f0658c06f748500e26024046f6c1028d6000049ff010062a5201b2305d00c4625c039551501d7e6ac01e557a007da6cc017802c00e9cf5002f4c3500d893c400cc72d (by decide +kernel),
-   highBlockForcedMake (655, 37005843183169094) 32 0x294560c04e1d0300cf537c0743a54017f27a403eb557010a0b6c01cf7950197213800cc5df002fd54c0bbf69c0305189408436a900a8cd34117e9f800edfdb0054f01f004fd4b8000b3d200dfca78046ae9704aedffc054fea500073a04074597e00c86d5c05baefd009dbf7c0695b9b008e001803f550f (by decide +kernel),
-   highBlockForcedMake (657, 60885993135314883) 32 0x350df1401ee87d03da37900880b4104dce04c0f8f54d025d776008594fd0835feb4002264002b34cc01b7a9f50153dbd010e153500be4c6c00184ef00e9ba2401947410033f2681149630028ca72c0558872020f549c0231bc305a53700116cd6d003e982c08545930159daa000198c70237321c002a790 (by decide +kernel),
-   highBlockForcedMake (660, 50088092057846513) 32 0x10e0ad0008464e00f0463c01a749307893d5804e518c022362c000cf0c90198a4a00b083540167f0ac057b915058cd134056c6170070157c02c46c701a498e8005676f0049cce404161360120b9b80b8a2c000bb72400969b29000f4e1c095c8f100d22b2405b6abe0212d2c8037098500137a780cbb091 (by decide +kernel),
-   highBlockForcedMake (663, 41205157981403634) 32 0x1cdd04089f487002da8ec0a2c26b049257e8041f7ee02ed3f04050036c00df7fb806c6708028c02e000559220032bc2c05e0af3025e88c8036334503f48fdc08964ee0021320402458240015599802f18cd01057c0416304a700c25d6c02849d60214f91011430a600a6872c045954f008c0e0c086a851 (by decide +kernel),
-   highBlockForcedMake (665, 67795157472222142) 32 0x1993b300032c8d0148e138024d47800e6df20034fc4903ec1124037780e02955114013edb80027cca0090c6f000b4437004889930076cbe002c61f401812ed80062d8204e12aec021837c02aeab20005c9cc0169961c00a02a5007504d002f352000c04470000913502c05aec024939f02ae06540223f88 (by decide +kernel),
-   highBlockForcedMake (668, 55771942177211262) 32 0xa1e5a400fd2780085c680098c53e006f078000e7a56006137f402cb3a4037653bc023b72b016a667805bc13b01b5ec84025439d0457f3fc00737b2010597e803b0f1800e3e804058174301da832802b2d8901116eec02e434d0019633c042411e011c548c070ced6012bc64c02a2f6d008da4380098315 (by decide +kernel),
-   highBlockForcedMake (671, 45880998734941687) 32 0x2b2e84c03267c300d21430058578a027b4da400aa3e2000934e4023e11000a6c0d8033cc64006d181802c1bee034a1d00086901d003107f408a540b00e8b7d8037e89f00b941b0019ec9100baa1a4038899d005a87b00716e9c00ce4310015357801bc3440077e4a901deacf404bf46f015e2a000318638 (by decide +kernel),
-   highBlockForcedMake (674, 37744176780271119) 32 0x305a76405eb607000415900a15be90216be7c03540b900758dec0246adf00ec26280804f0801a6f08c0694d6a00b07fa40212cdd03c7ab1810bf96c00a28f100a8934200745d7c03f7efc037c163405d23c702099f8802b3edc03bd35bc017b4c400b6b20c13fab4701b43ff409790aa01bc47e00179f8b (by decide +kernel),
-   highBlockForcedMake (676, 62100778976086432) 32 0x1eff7440120d3901807f4001b55ca00cfe02802f16df003e655c00b6c1a01ddbc040005e77000bf26010ab68e0203a65c04858590083340804b6c880096aab402e4d7703df52e001e128e03cb945c07339bd018c964c01b7d7f0096c8a404940e9008630f801a059802f142d01b2432700e3aa5403f3829 (by decide +kernel),
-   highBlockForcedMake (679, 51087440214784797) 32 0x1e08898006bdcb001a49d004f1eef001bb208060b9290004bfe4026ed6503ac100006471c701179c380127b12001d7d4c049708206d3c27803d9c2c000c01c80096b41038daa2c0c75c200036fc540a9d29703722ff405fed0700076a7002a42920074cea8037354a02db2a740bfd88101038ae402e9930 (by decide +kernel),
-   highBlockForcedMake (682, 42027275514599150) 32 0x48648c051d4b1006e2ce8028fad30071022401f42a90217d6600061e440153e2a403c8a07004e86e8051badb0239e83004748ca00bd77f00bb6f9b03b1be8c03326030071ece0062c3930048977c025aad9038a8ef80060701025b9bf0076fc7306de431c02b247a012ffd040dee03f00d410e800c0d15 (by decide +kernel),
-   highBlockForcedMake (684, 69147793655508194) 32 0x195215803182770029267014f1fcb003a137010ec20f00aec26404bec7301d7ca4403279140049906c021839301ad753009cf38b0068a0040132b2903896e9814f26ee006aaa280120b810246e8ec07e148500f5d7f02139dc6002a50c0018e2f900eab0b009705840062c0fc0db2420018a3ed8000f468 (by decide +kernel),
-   highBlockForcedMake (687, 56884693438714615) 32 0x33535d4001001a0059804c07444ce03fa84e413411cd00128708007b2d60170d9e802db1690279c0680238a7a00eaa8f003f4505006d99d4056749b005552340a0af43005d0ed40bfa23d00f478a80a19df9004adac8080a83103161f2400c325001bd561c00218cb01225164002a3060091439001387ce (by decide +kernel),
-   highBlockForcedMake (690, 46796407760130724) 32 0x2009d9004ab358013620900ea938b0100fad808c25c601283cbc081f858005095e81a9652500cc2bb002a5e1202539a2405a872500a524a414a529d01c6f40800f3f36001d2908018db0300a7fff408477e20138c3681ec29a202e2a73c0099e460114f18c0376d6d013df0e406f8b2800f452e8001694b (by decide +kernel),
-   highBlockForcedMake (693, 38497241469917408) 32 0x4d4d3402e583e007d0a0c001b95a002baefc0b4b10b01d4174c1a2c256041e8488057d23c00268c6402bc2470066d1bc031ffa20091d27c011aeeb00123c9c0f355ec0219279803d73a7005809ac145578a051132e8013ca570106f9ac0427025011b3ff400988e000550308018eff900522494006fd8e (by decide +kernel),
-   highBlockForcedMake (695, 63339801994621674) 32 0xbeb67404dac71010771240e05058007b1670011817506e6b3640660d0e004ebc600fb1587019e20540c9813004c276d80eeeb040399b2e021e72ef00a8684402da3310280a81804550e6002abe500665a4d0156e704041e0450002884000a64580238ccb406426900302d58c0477fa5033681a0081cf76 (by decide +kernel),
-   highBlockForcedMake (698, 52106727177489983) 32 0x40cbd8808e868e003e2e30013292a0387ad60031cce50169ed70033f39400485cb0021c60b043f4f9c046d8ab00ac0cec086bfc704113354027869500757a741093046000d7df8015846400984cc0091b0c40036d00c0ca3c4f03377c1800507050126f9380104e4001253a5c01ab6f0002add24040ab84 (by decide +kernel),
-   highBlockForcedMake (701, 42865795781614845) 32 0x2cd90d80066b1204ccc03001b43a008438f2c00cbfc500df96e40c08f3c006ffd540c71985034eb4300510caa036cb1d40238a3400c3324000a273c013c246c019654e011b2d6805878b40033673005936e10069504c0d323760038946014c599501eb37b00220e180172c4f810db19b0149a69c08ddf1d (by decide +kernel),
-   highBlockForcedMake (703, 70527417380567923) 32 0x1a31da0045e1fe041a2cf80aefa3b00045e200e6b1cb002bcde804f69870077d16c015334400ec2a280798758003d8128005bfec0078694800dbf9300d71da008da4e4018e72c8045cd5400acdb8800904d7054abda00351f4e0220cd74089dc700093c46c0944a8e01475b40092591503c3bd88018e3be (by decide +kernel),
-   highBlockForcedMake (706, 58019646103318522) 32 0x1193e8c04ec7d300018ab404bb1810165ac880b9446d013d497000813920002b95c08d7828017458d80114e21007531d408b058000e69bd401b96140016de58090035f01402d5c05def0b00e4a66401c43cd0129e3940cba850006021a003f544a06a9e5b0045993201c37c3413660a0028351000307bc6 (by decide +kernel),
-   highBlockForcedMake (709, 47730080853376304) 32 0x211fe2803f834d003a6308043171006b4430011acb280082ebe404d9bb502ab22f801b612e07560f4c0573a160175d06c06b9db60291369c0174ea40278be380dce4fe00a443a4011025a01dc8eb00660e0301f44b7012edff60033cea817ce823019cc3dc0a9523d0041605c173eec901e35574014829a (by decide +kernel),
-   highBlockForcedMake (712, 39265331164085408) 32 0x11dda44009620000fedabc01b9b26010a28980aaef20035529cc098d31e0035c6a00fe1fd8017a0fa80b2094e0055b86c0b0d37900c8944401b79fd00cc4130024bd9e00497dcc0382c1400932d8c00561b50109c704030e34501980f3400aef5400a264881f87e26056c498000df2c40138450c0bbfd76 (by decide +kernel),
-   highBlockForcedMake (714, 64603545766515755) 32 0x140869c0235c9000d05f2c0519f0b01147be405a4a6204f16514051c51d00337f1805900d7078115a80bb47e7003d7e6c019d296014a8c6008a018002897a6c081df580276b8e807ebfb60203fa5c03dc3740270d3f80898c4f001328b4102a21f029de20805abbb801418874081fc6400fe9e1808770cb (by decide +kernel),
-   highBlockForcedMake (717, 53146350761250613) 32 0x5ef1ec030291902a4b40804726080051499403e022a0168b27c0107ca7003307c01453f05033cc0f80a6048d008140f00d9d1ad02dbb8c80df20ac00a744980b306a7023d61fc082fedb051defcc0fc68750082a268096496d0255f93c09af04503f554d0172b53100a42c600dc580501d83e1802f2f3a (by decide +kernel),
-   highBlockForcedMake (720, 43721046046699339) 32 0x1f5e69c00553660014a280034c59708c7f1981b46a2f0171f918093159f0181c9881197f340492b8d8069c537026141c00538b0200227b24053837f0015bb680524aa6026ccc48079856803981a6801f1b0201f34d180340c81004c7b6400f052900f4baa402dbd7b00f0111c03a876a0356353407511c2 (by decide +kernel),
-   highBlockForcedMake (722, 71934567097740005) 32 0x1ba049c01838da0028302004ab22700092350009136f100b5a6c1b6a6ee04a8825000a50ee01f5337003ecc4800104b00004fe0d00a39e5c038b42002db0b98099f2280092c7a805d3c8700b7c7a005572dc035bf24806f449300723c8c05bd9aa00681a900b8279c00e7c7501e75f9203a72e9c03871e4 (by decide +kernel),
-   highBlockForcedMake (725, 59177243129226401) 32 0x13c23d800a8e5b06de65d40572ba401ad034803fe76300b351a4003ff7602b661d80358f6000409e9404a14ff019d23cc0ea72020070c2f0188f1e700abb7ec1ef731a00f26b38039167d0012fbe8012cee1031d68fc022bca700b92f54021322e000dd2f407008ab02bb0efc05e64480009c494085c8bc (by decide +kernel),
-   highBlockForcedMake (728, 48682382415916354) 32 0x96981c012a2b400940ac80fb39e7025f25ac0006bb9029f91b00276e610012e7a4007f73400b88118000c4bd0114b458019297b0459dfd402f55ba001bfa1c03aafac009060f400fd46d07eb60780532d5d04a44e1800c14c603694bf82744502028f72b40478c240076b1540768884024537c403e791c (by decide +kernel),
-   highBlockForcedMake (731, 40048745638828875) 32 0x2441e9000869100002ca780dcb75301d8e7800ae47ea0086a3ac0382be80109e6280361e2200515284075f85202477d1c03b60c200e9ed24003297b00a1b0d00aa6d0300cb3a5409fd6ef02b6774400a48f0010bd4dc00181a9032dab640f8090f0283ba301724dc1001e7f3408b707100f05bd00450103 (by decide +kernel),
-   highBlockForcedMake (733, 65892503515572838) 32 0x109a5f001e237e02287f3407731cc00a10120052a83e0254a89c0fa34f800df6dc8001c40f014a8bfc04e25010140d7c405a4ea8004ba54404f2d0700b9af6c0327f09004ceaec1d8f2bc0370712801a3e290240624c021766f01886ec00a45f470086e2ec0219418033781a4091fb2401786c9402cdb6f (by decide +kernel),
-   highBlockForcedMake (736, 54206716718490769) 32 0x351af8c19918c401ac72040c22d8c005d946401db13b003cf1d001d35190146db380097f7501551ea40bec847024f72b8068e649029e606c038e65800f1460415057ba0023ec24076f86b01141be00208c87016a03b4046df6e00be92a806a6760010967f4038b8100025d7dc0a93284002ea0e802b65af (by decide +kernel),
-   highBlockForcedMake (739, 44593360103615753) 32 0x7a14c8004acdc01c759f028e18bd005d4198035524a029c5bf00001e420576b0300421b750015296000ebe52007cebc001bb47c045fc2a00d0c22e01afd3600548b96011c4100044ec77010564140a4dfff00a923c00db0fab059386800087d1f007f62800dcc26a00bff73401c6d980066894402963a0 (by decide +kernel),
-   highBlockForcedMake (742, 36684896000211304) 32 0x185bc900399e0b008d78e80182e08042ab19810ccd42053ede880704da601f24ce80dbd7a002562c2805ce7d604296a800094666010d4378009bc3400464a380523925017b8ba003b70490181bd7c0069d0a005f8818076552f00d31160006d5410270e7fc194757d048a0fb004836730338461808642d0 (by decide +kernel),
-   highBlockForcedMake (744, 60357936312460094) 32 0x1989d34120610c0822630401569bb044927e8007ce0401165d4c022937c00d4cf1c07eb61d0162e228051f9240049cbd803d6c7a012533f000f44e803cb2014018a99c00a8fe9c07a156b03668e600044a82049e5ea40c5212e049474840ea862601da7aa006174610306c1f4056b055005f487013b5522 (by decide +kernel),
-   highBlockForcedMake (747, 49653684119453480) 32 0x4bff34800238d900c6252403c55ed08ed399c02014bb05e6d08c0955ea600fd791001ac896028dd84805982e6078de69417d291204d8c6f40074b3700bb169c05d45fb00425a80048c9ca028e4c64074d5e702e00538037b429038aa37c04da71b00afcaec006098b030a0798063382b02b6393c07f96d7 (by decide +kernel),
-   highBlockForcedMake (750, 40847790651276778) 1 0x20dfd0f (by decide +kernel) ]
+  [highBlockForcedMake (0, 0) 32 0xc0500000e080000aa64000097c000072500002ab000000c54000087a00002390000048e000015a000017410000510800024cf000006c00001d5c000002dc00015d000000524000212e000023500000141000022000000b98000053d400026c80000b6c00000fe100000600000157c000030ac00003da,
+   highBlockForcedMake (0, 32) 32 0x58400000676000052600002414000017940000d14000011100000f57000014ec000054b000056ec0003b87000042700000e9f000081b4000175a000002300003008000000ac0000d6f00004d040003460000068840000e09000096ac000245100006da8000108800006ab40000cd0000007b0000103a,
+   highBlockForcedMake (0, 64) 32 0x132640004933000030d80006d9d000029280002de70000631c0001d4100000af40000bef00006a3400012a0000008a00001a15000002e4000135b000007f000014b900003704000067500001e1400011d30000988c0003c8c00008150000392f0001b8c0000040e000052180003d9a0000cde80000416,
+   highBlockForcedMake (0, 96) 32 0x64200003ec8000078a800032470000005400015030000c14800009a700003e6000007ab0000131800016c30000a23c00004a800003f5c000379300000c9c00089dc000137640004cf10000145400000a30000503800011b500003f940000402000023600000065000031b400011cb000087d40000a47,
+   highBlockForcedMake (0, 128) 32 0x90400017aa00004a34000093e000035c40002449000013ec000525d00005d70000020200007b9000019810000a1380002f67000079b40001f480000dfb0000757e000056cc00007f90000031c00001060000b0d800059ef0000c5100001e43000071180000fa900002df00002afd0000861800002cd,
+   highBlockForcedMake (0, 160) 32 0x2fc8000022a000037380000bc2000046f40000b9a00001a64000540c000160d0000137f00004bf000025e00000b5c000016c700001fb0000367b000039280001344000082600004c5b0000a08c00002b5000007840002eaf000061680000c6b00010a600002c5100003d8000016500000609c0000202,
+   highBlockForcedMake (0, 192) 32 0x848c000106600004b3c000163e0000aecc0002573000154c000003a70000200c000412a000035f80002d59000040240002fb40000219c000366500015b6000004c300001384000080c0000c47c00099f500000b3c00011b00000eb6400006e0000002840000523000061380000ea3000056cc0001b0c,
+   highBlockForcedMake (0, 224) 32 0x1e700001f030000bdc80004745000094100001d0e00018a2c000048800000c880000283000097380002b8000005d980001005000040f00005c260001c8f40002d3800000fac00014bf00005ee8000034d0000bb84000057300003e34000213300000f8c000008400001e100001634000022a00007a2f,
+   highBlockForcedMake (0, 256) 32 0x8d80000a9190000865800020400001a1340001a610001257c000262e0000016c0005aad0002704c00104fd00010b10000c9230001bcb40009a5b0000bb1800026d50000b7240005ab70001001c0003efb000009700007248000005bc0002ccd000080b800026a9000025040002a8600003d60000287f,
+   highBlockForcedMake (0, 288) 32 0x95800001a570003fbe00000a4100003dc0000104a0002d0b40001c2b0000e5e000027eb0001d608000d4690000627800012d20000dca0000684e0000c3440005efd0001bbe40004472000189b0000209700002324000b91200003618000048e00003e7000027fc0000e6980000cbe0000d3540003f14,
+   highBlockForcedMake (0, 320) 32 0xb5c00008d1b00002a2c0007c3500017eb8000273e000145f0000140500009be400007fc00002d14000550900001684000118d00002390000496c000198180000e1800006948000062000002ff40002fed0001be2c00010500002268800017bb00017de400003ec0000fb4400024e50000e7840001cb7,
+   highBlockForcedMake (0, 352) 32 0x1129400019e30002b81400030be000036dc000893a00021530000824e000168b4000072c000093ec000a3f0000022040001a1a0001ad08000062400005ba0000046300007e640002bb700007b5800069ad000197440007d8c0000ebc40001dab0000cb900004d220000f518000612800004f94000049b,
+   highBlockForcedMake (0, 384) 32 0x16b680005a0300021c38000099b000112e0000025500021bbc00082f10000520c000605a0000ec6400008c30000f7800002e2500009a50000130100001d080001fbc00003a180004be100043c24000075600002ea80000fff00001a2000003f200029e0c00043fd00006384000155400000398000097d,
+   highBlockForcedMake (0, 416) 32 0x1e170000130000008d580002ebe0000a3d000085fa0000527400024ec0001bef00008d1800001bac000092d0000c67800092320000dec00006ca200014a2800083fd00013a0000015820001d2dc0007e770003040c000371700006088000036a000070c800088b000000db8000680b0001d7ac00016ec,
+   highBlockForcedMake (0, 448) 32 0x56640001a3d0001a470000c4b90000b7d000016180001c084000047d000035600005d1400004040000bccd0001fba0000061a00001248000820b000026bc000a6c300025ee400006570000532000035a40000a38000082880001c00000004910000e3f00004c6b0000030800025e4000195c00002793,
+   highBlockForcedMake (0, 480) 32 0x16040005bc0000173c00000a2800017394000562b000230b800000510000ee280001c000000cbf400014ca0001c5cc00028520000b078000006b00003eb00009c6000003ce800007230000b3d0000c286000008440006d3e00017a6c0000010000098f400014ee00015b000000b2700009a800003924,
+   highBlockForcedMake (0, 512) 32 0x309d80003b3b00008800000505700001848000364b000071ac0000f5f000074180001cea00005f5c0002fb100005fb80006cf20002c6e00002d4c000038740006b47000056e00000e5200008e5400111ce0000dd600000f30000160c4000cde60001326c0001538000063000002ed6000011f000135c5,
+   highBlockForcedMake (0, 544) 32 0xc0f0000090a000177b00007952000054b40001a8b000026b000015570000006400099f300010020000e7b90000956800071ef0000042000016d7000000d4000057b000000600008ec800012fac00001850001033c0004a2400009b640004d4e00058bbc000128f0000d0d4000437900028b500001301,
+   highBlockForcedMake (57, 36028797018963968) 32 0x6e0c0010b8000009a7c0012c6d0000161c001277e000067ec00027ba0003b1240000e510000cacc0004c70000040f000038dd0002a2800004a6b0000307c000db4200003714000d4ce00024354000662700011728000784c0001e6000001b530002614c000073600026ef40003a9c00015af4000178f,
+   highBlockForcedMake (59, 59278451705918794) 32 0xe19800340750001892c00043d900006dc40004ad90000c47800000a100006e88000737e0003e058000de7f00001de40005dd700017a68001803d00014408000e4e90001845c000a82000000e6c000270300003398000d436000075a8000a1af0001ec340010a5e00029fec000204b0000dddc0000cfc,
+   highBlockForcedMake (62, 48765642033528993) 32 0x3e4000cfa10003a044000857000007424000afc200004704000aa970000632c000a7180000443c001093c0000ed0400043a3000198280007ea2000011c000097f40002ef94000e134000068a000021b900015ef80007d3200021250001702c000208800003eca0000e9c40001b8800023f640004765,
+   highBlockForcedMake (65, 40117239477508894) 32 0x1d9c800057200003343c000b355000013e400097ef0000f3dc0004ae3000398b8000131700005ba800024cb0002b494000927000005b40000542a0003428800043570000ea88000d5d400003a9c000298500001dc80002cde0001642400013a90000496c000194f0002a27c0013f3e000214fc0028fd3,
+   highBlockForcedMake (67, 66005196945392583) 32 0xd85c0006ebb00009a64001a2c8000139f400026f500014364000dabc00018df00002ac9000366f8000507300003cf400045e60004b48c0009eff0000a7b00008c3300012d180000b7b00004e7c00063cc000163640005e5d0006cf840000db9000324d0000310e000047a0000b4cd0000aab4000062d,
+   highBlockForcedMake (70, 54299424393876487) 32 0x6b84000753e0005409c000108e0000391c00105430000d23000203cc00078d24000605200042fa40000b9f0007024c00045930000fe54000932f00033fa8000101d00017af80019f2000016448000a4ce000042fc000ad7d00011508000729000066208000927f000232200004ab1000268fc0018ec9,
+   highBlockForcedMake (73, 44669626422683079) 32 0x33b7400025dc000187b4000c43a0001bca8000d4a800021878000a5e0000069e80003556000768a000046fc00017a1c0019b18000021380001e2d00006d180012c370000f9f400003120005da0c000751500005670001e452000288c400044970000f1440007ade00010f5c0002e0300017208000653e,
+   highBlockForcedMake (76, 36747636775447862) 32 0x3c60800026ab0002d068001d15c00009e8400028de0000afb80000e3900007ef40001b0e000069ac001664b00018f8c000c55600025fcc00080df00088aac00112c6000307a40008761000174a800055a60003016c00067a200085e20000486400015c24000714700064804000a53500023a200024318,
+   highBlockForcedMake (78, 60461164183568160) 32 0xe070000f20700002d50000118e0000942c00025ca0001914800052ce00008ea400089e0000058ac000957e00008ea8001785000005ea0000684000077c54000b5a40001f7d0000c7d30004f9500002a8a00080e8c0001e630007515c00041220001848c0007f5d000369d4000440a0002273800023da,
+   highBlockForcedMake (81, 49738604917238700) 32 0x7c38000016ad000036c400149d000082898000775c0001973c00023980001c95000014bf00040300000120f0000d3a00004fed00012dec00109330001ff0c00094b50001a854001e4cf0000518c000f50f000032d4000427500006e5000129be00071ff000057110003304c00055f40000e028000c71a,
+   highBlockForcedMake (84, 40917651066095650) 32 0x3cfc0007e1f0000141800010a70006bd8000076b400005d0c000a20a000367f8000b7b600007dd0000eabd000227f8000705c00000ea400048ea000381e800002bc0002eea800192690000ef700005de7000686a0000701e0001a2000002cdb00028830001adef00048808000421a00001e200026401,
+   highBlockForcedMake (86, 67322120174162166) 32 0xd6580002db5000065200003976000493d00005fcd0000d4c400013de0003ecc400049eb000023a4000c19b00026d980005cab0009845400257b30004f868000ca1d0000c3c0002335800057b3c00004d300007cb4001927f0004416400077ec0001afa00000dc2000291b4000be1100009c9c000b8d2,
+   highBlockForcedMake (89, 55382796258553650) 32 0x143080024b170004375c000a8a7000290ec0020e5a0005459800092f6000317900004b1400011b180004ea800062cb8000a1a900036e2c000171c0003c3500006210000328c800073f6000070b000170150002cc180002ab500052798000153e00012b3000089880000115c00069af0003479c0007860,
+   highBlockForcedMake (92, 45560866376184904) 32 0x34a0c0033b3800012268002dddc000693500002ab100014150000022100025d2c002056a00003ee4000f2a00008ac380001114000147a000002e20006a064001ed7d00091f3800180b2000248f40008f470001b4440006b35000c630c00005ae0003544c000d9900005888c0003f3a000613dc0001dd1,
+   highBlockForcedMake (95, 37480818687048117) 32 0xb6b98000427e0003b61000624990003c0480012818000313e0000d64b000217d80014bae000a4a000007cf500051d1000058e80000d4040007b4f0004aaf80008e5e000717a00003dd70003bb2c0005fa9000b0b780002f290009b96000074e80000da0400048b20004566c00055ce0002f5c4002205d,
+   highBlockForcedMake (97, 61667473917295117) 32 0xda664000aa35000cced0000b9b100012178000f2ed000050cc0000a27000007880050a580003506400256bc00028440000a342000890c4000fb4b00056fc000206d6000ef730001db36000321c0000c96c000ba614001697f000442c8000cbf10003d2b000027a40000c5ac0008e560000b618001763f,
+   highBlockForcedMake (100, 50730980172724948) 32 0x4f89400020020000ede80001b340000e008000494f0000e19c0002d7b00025c1c000a0900001f700000205f0000da84000bc34000022440024755000483a40002c420003c234000109c0006f6d80000b72000243b400022e900081688001a0fd00024e6c0001e2d0000aa50000281e000cc2200021446,
+   highBlockForcedMake (103, 41734032315593470) 32 0x1165000013db00007160000e2e400011b7c0014f050004dfcc000a6380001bf100006242000ce224000154000005b5800288b90003d7700009b5800014c94000a3e40001fef00003ab0000876fc0011c86000f3048002292100045c58000146d0001ba88001216a0008295c0017173000353540002b18,
+   highBlockForcedMake (105, 68665318406578910) 32 0x6b7500025c430000c49c00328cb000169ac00099d100035df0001c574000575dc001104300010ac40009e740003c9a80001deb0002c4d8000276b000c61280007f1a000c6b8000135300008a8c4000a598000103f800218490004d9ec000cb4b000215a800026cd00036dd800063380004b0380006807,
+   highBlockForcedMake (108, 56487783354152230) 32 0x1583c00012890002588800089e2000221a800283a10004d328002c41c0004291000082a20000e9b8000a18c0008d5200023f2200039114001d9b900030dc8000caa4000008200007f4f000625e40005d0e00008658002430c0004e18c0001a8c000105b400023f2000236900004f0c000340d800015a2,
+   highBlockForcedMake (111, 46469888180987696) 32 0x1133fc001270b0001fed0002444600006990005e12f0006ccb40013b44000532180017b960003956c000f80000086530001ce6f0010717000146810001c90c0006b7e00080cf8000f82b000e4cac0007139000830d0002df93000ef97c0012a5b0001760c00068ba000133740028ecd000503ec001c448,
+   highBlockForcedMake (114, 38228628905736051) 32 0xcac640018b6f00067fcc001d72f0010241000124aa0005a7b8002c5d60004ac10004167e0006c678000d14a00035718000b9230003e83c0037dff00030d840021ceb0002f1040035be20009329c00103750003a0f4000cee70003265400184fc00030430001eb600005266c002e016000358240018223,
+   highBlockForcedMake (116, 62897851715098147) 32 0x21a3400180170001e99c000560a0002505000318c7000029c0000b1d50005f20000052c200032e44002fbe600044a8400108740001e918000d1f10005fb4800138df00002dd800102ba0010e3440001cc60002793400130cc000db99c00046cb0000f7480012f2400031cbc0010352000643980022d39,
+   highBlockForcedMake (119, 51743155111964688) 32 0xf9160001d4130001bcc800031ab0000e6dc0001da9000348dc00022760005ed400000b9d0000080000254fc000005300034b030004d6440005abf000628b000046fe00023368000a30f000a7e6c0028d83000ef138000e83a0005b1980017581000351400017cea00032a900032b200005d39c002d659,
+   highBlockForcedMake (122, 42566701849662047) 32 0x50b80000ba5e0005cbc000030c100062ee800066910006c6a80063d42002611dc000284400059ee400120550019055c0035c4100054a3c0009a6c00072b5000087fd0009c2a80023a7f0009a84c00161e0000b92a8000f3a50002100400101550003997c0010ba20002e2fc0020c9b000143e400303e5,
+   highBlockForcedMake (124, 70035315876555313) 32 0x96740003e4000042444002e0bc000484180004c5200089aa000244a10012105400105b10006eb04000c3eb000f6b7c002d2050000c11c00129ad000232b400053e5000417bc00172ef00046c8000070ed0016e030002a78b0000d66c001de14000942f40012871001b9748000281f000195ac001905d,
+   highBlockForcedMake (127, 57614816943678979) 32 0xcc1640000e0f00059f1c000208800002b6800087a90014424c00182da0000d854005752c00007478000f73d0014c6e800758530014403c000b66000014d58000b8070001e7cc0006ec000084f9000085880007aaa0001547900153ed0001bee80004568c001c87700003d9c0000c5c00045b540058fd8,
+   highBlockForcedMake (130, 47397046617231682) 32 0x14cdc003aaab000f32c80001fd40005ae90004c04d000585c000106570001a9fc00078a100005ffc000cb950007f5000087cba000c9444000deda000372e800100960003b3d0001b8400009d6dc0031ac2000db9a80003a400002316c000c6b5001280680052e980009addc002228c0000c1080000940,
+   highBlockForcedMake (133, 38991359292733090) 32 0x73d4400046bf000c6a50000b1b80000e3c000023550003c6b000056130005f290000b579001025d80003313000325280025cee000a9974000d5c4000bcb90000807e0003d3d00023c9e0007377c00103270004cdf40008d60000aaff8001091e0003f0c0001a9b200023d60000ffe90006de900006a43,
+   highBlockForcedMake (135, 64152777778448036) 32 0x24c28003d175000d75e40009546001fd1a00001a3e00156cf40025292000048cc00139400001dfa4000da80000bae6c000a0ed000f5acc004c6a10001f464003e0a8000969b8005cc01000debbc00140550004e6d8001230b0011d4ec0022e330001ba2c00046690002c7a4004e806000e9644001129a,
+   highBlockForcedMake (138, 52775524774510312) 32 0x1e70c000507c0001c13c005a27400013290001511e0000e3300021ba000077aa4002c9ef0000396800071a50003f2d0000ffbc00066e74009345b00124910001be830009e66800132890003162400005ad0004af18003621700033d60001f7e90000b50c001be4f0010c820000ccd800020d900011045,
+   highBlockForcedMake (141, 43415984649080177) 32 0x5a4f8006938100003ccc003e28d00052a2400374dd000e8ca4003beed0001ed30004667c000703940010b54000507240017bf0000621ac002a84b0004be64006648100024f04000ad1000025a4c001b8250007aee80026e920009b394000b4da0007bc600016fa5000916640026e1200075ac8002018b,
+   highBlockForcedMake (143, 71432647277419911) 32 0x135824000b8f9001447c8000137e0000fb380010d9f000b5110000e0400003f22c000d7c6000c38d0001e5ab000f4b7c00121ea000222ec0027050001199a0002293b000a230c00653b3000566c400608cd00108474007d1cf000810c4003261d0008f314003158200102c64000e8a300041310000bb0a,
+   highBlockForcedMake (146, 58764336894618741) 32 0x5689c00014570004d34c002f2dd000595cc0026347000394c40021704001819a000130c80003fb74002ab060003c8d4005b4e900051ba8000eff4000a5124000ca320009c5bc003620d0004682000914aa00008cc400870eb000561ac001815b0015a624003499d001737a8000037b0002584c00111cb,
+   highBlockForcedMake (149, 48342703543563504) 32 0x107f10009017f000b3ed40022edc000c30e4003d08300165790001057d000299300030b9b000e018c006d0a9000250f8000e3c10009e3dc004f720001479a0005fa19000dc7a00019d8d0000fe7c006e6170009a4a4001c44b00093ce40002ee50002dc40003fce3000711b4001374c0002b450004be44,
+   highBlockForcedMake (152, 39769307532420674) 32 0x266380057ee5001ae9000007b4e0001f97c001e71800007f200008642000d251400416f30016eb500008cb5000607f0005e68c000225bc000dc86000281e80026212000181b0000876d000904b80029c0e00097d240001d480000ba10000ab7c0004f22c001dafa0006f860006609f0001f7dc001431c,
+   highBlockForcedMake (154, 65432741889704700) 32 0x599dc001adb2002bea78006b383001099b0001846500016df00011e2200043050000c0ea000b3ef00041df9000732040004b51001fc90400050ca0003b6e8001b61100043628004ee920006672000778ca000a6d6c000d616000fc154001bbe50011fe7c00012cd0004d270002dd960001e880000c091,
+   highBlockForcedMake (157, 53828492081668814) 32 0x120fc002f2180001d2680007dcb0004fe84004f02c00058fc4000f60d00077fc4002f6ee001a7e4800a72660004f08c001ebbe00016b0c0004604000dd51c005c4ef00082398001339c000036ec001148f000a6034002e5bf000886a400124ed0004f1cc002c34e000847e800017fe000430b4000f6fd,
+   highBlockForcedMake (160, 44282212178581820) 32 0xcc740011e7200198314000693c0008ee3000292bb0009b02c00787720007ef1400109d300001860001e40c0006acd4001429d000672fc000d954000938f40001df300169ef800bbc6f001f3c100052cad000621800014572000475c8000dd8c001275c000093bb0004bd38002812a000520a000146ba,
+   highBlockForcedMake (163, 36428928985300805) 32 0x59b400347d00004bdac00086bc000247b40023fba0000375c001c11200081900000496f0006b50c0059ce90019fbe000ae4a2000ba4a800086b10002ff10003312b00048010005a30e000fd51c00ac9e8001884f8001d199000247c8003e61a000cd64c0003c4c000880cc0014b71001f5ccc000daa2,
+   highBlockForcedMake (165, 59936791850609381) 32 0x1347c000c189000e492c000ccb3000ac8600023cd50007efd4001a0cc00075b4000518e6000b3da8005118e0003890c001a231002133f0001902300068734005433a0015e2680017ebf000117ac000267b000071480009519000983bc002c6f10002f50000124c0000187c4000f537000548540020a6f,
+   highBlockForcedMake (168, 49307228038365171) 32 0x2d14004d6f3000caae40000c5100096214001c544000de9e000662f00001e06c002c0c2000b9e5800517ae000233c0000049f0003a220000ee5c001f20800016b8100064d1400012d6000c26880008b6e0005e4c4000f0380006c5b40009d22000aca74001d9f3000883a4002549d0005b4ec0006f2e,
+   highBlockForcedMake (171, 40562777248522792) 32 0x115b6c003e0a800119b7c006d764000360980012d21000393d0003ae2f0015c78400215f7000156cc0063a040011530400307d30021c2300037a1f00080648002511c0005f04400553d1000064b0001fe3500207cf400002ef00036b800001d350009b8c8001b9be0009bf48004298f0002188c00239cd,
+   highBlockForcedMake (173, 66738243603273184) 32 0x161d000422770001ebac00b5e77000f17380029e40000ca2e8004153f0011f9080069e8a00029e80003e3580007b538000fb6c0000370400001fc001108680019b05000124e400178c700060f0c0025c8a0016a93400142bd000b0b3400b4ee300262718000a97c000920000013c5300220cac005601f,
+   highBlockForcedMake (176, 54902467993756994) 32 0x273400020f79001ad7840028961000403f4000748700293220008f2bc000b20f400afc780004033c00058d6000baae8000b5ba001689c8000cfaa001b00bc000cf85000f853400491ae000bc754000664d00177850004070500093598000b3d000009b30004a23900001dd0000d70e0000913c004859f,
+   highBlockForcedMake (179, 45165722516222700) 32 0x342d18006b702000c2bf00050ce400063708001929f001cfee000087370005966c004169600054478001b4b9000b115800e052a000f9564004ace5000b5f68000d3450014c8b4000ea7a001ab56c001cd7a00031334001a5380000c9180050b85000b744000323dd00030664001a1e5001df0840070439,
+   highBlockForcedMake (182, 37155752099238775) 32 0x50e8005cfbe0001633c0057748002b7578003af4b000046cc002bbd50003a1740016a7e00111698005f773003c394c002e10e00024fb40036a4600017ec00001bc5000d33f400005b5002df1f400277b7000dfe180017bfa00002000000722f000720e400174af000766d8002a170001640cc0001f79,
+   highBlockForcedMake (184, 61132639406541918) 32 0x2dea94000d41f001388180007d09001045b0004f4b9000440c0002769f0002c98000586770000dcc4000198400126d2c00e808c001228cc000944800039928003dded000431d00072f920006bef800be774000808540013fd100088cf0001a4470005cbb80061dd20006bb180010b06000b8b6c00128bd,
+   highBlockForcedMake (187, 50290996543800918) 32 0x11cebc0000c6300346ecc000f3a00031c098004b5a50000be880001100000ef1580004fc10007ece4008e60b00005c74002280c000660f4009f21500116b34004c8430023b4f0003f6ff00069abc00762250004994800c1cd8002a92cc001e0860004d5ac00562020002d9ec001a27900306bdc0042a60,
+   highBlockForcedMake (190, 41372078122606681) 32 0x153a0000443cb001ce5a4006827d001a816c0030175001fbfa8000173600084e1400593f800044c98001ffc800004f600004dce002368ac004d1d80018169c0000b0e00032f280003245000987e0000556d0006249c002e16f000538980014315000a0620007899f0001fe8000158d8000093f8005850d,
+   highBlockForcedMake (192, 68069792440573756) 32 0x407100040bfd0007676c004485300129f80004ee43000d06c800c2a2a0016193400061eb0006998c0012ce7002087700006ad7000f371c009481d000178f40012d9e000931e0001897e00070570006b49f000e8fd0000833b0005ee9800ad5ee00035e6c00078f80005590c00111f200291ac40012b09,
+   highBlockForcedMake (195, 55997871670494355) 32 0x11eaf4005393100102c74000a8840005bfe0001bdd5002be084002ede70002fa70000cb8c0036bf5c00119bb0004c314000df3d000352bc000ca3d001e8a3c001c6f3000d6200006c10d000e923000a4a8900124d64004fb6000207a70004166000150e8400caebd0006bc18008b9d000007db8005fa05,
+   highBlockForcedMake (198, 46066860485328126) 32 0x13ca5c0009edb000a31340010db2001546f80015bb100028b680052c72000cc5f80065bc4001bbc7000182f30002252c00545770004136c002ada00005312c0002d91000e9a5000204b800037330002324f0005fb18001e36a001141200008940001f54440011f460000fefc0012ced0010e86c002e3b8,
+   highBlockForcedMake (201, 37897076650733915) 32 0xfe08401211540004bba8001b2b00006dfa0000bf39000ace60002b452001e1c04000bade00257578000b2b6001162980003a8e0013db4400b3499003457b00028b3c001e9d8c0012f47000c31580023807000475a80011228002e51980018812000a48f4004cfe30003430c002b217003a37c00005a63,
+   highBlockForcedMake (203, 62352346287154276) 32 0x9e0ec00376bc0002c6dc0000536000fe240002e0380001a3b800070350017ffcc0054fd00000c6bc0030bd500010c2400ab807000332280008d0600050c14007aed2003299140028dad000da5c4005700200160c3000427e4000eb1c0000c6c00014ddb0000597a002736940087002000c0230003554e,
+   highBlockForcedMake (206, 51294393012737971) 32 0xd4f3c004ccd7002c1478003cb0e000e1594001de64001350c800b5ef90004902c004d05d000aa5ec0031d7e001275300024d4e0009444000571bf00051c9c0049061001141f000486ec000e7c240068c72000c486c0020057002156a40008b0d000c3e10000b1c200089c80002059d00064cac008ddea,
+   highBlockForcedMake (209, 42197526014947728) 32 0x5dcec001d6bd00022188001856b0004ba9c00428e7000b71e800478cb00068624001e1430001cbf8000e86a0007c10c00b8bb60020d768002135b0001d26c00223d00042a4e4002143f0000342000bc16e003bc19400be5bb001bd71800196fc000668dc000ad3e0013cf0800054080008f8a0005a0ba,
+   highBlockForcedMake (211, 69427908088901842) 32 0x1d3788007629f0014ba8400838e400108ad000011cf001e257c009bb08000332dc000844500004ec0001b1d20034ffbc005a88a0005e148001d90c0001bea8006fa2b001628e8006524300001328001972d0006d97800dccab000c2054004f0f1001eb2a800640480008e51c019bee2002934b4013461b,
+   highBlockForcedMake (214, 57115130634595956) 32 0x1d274000c90c7002b4d6400b031500080090005cee60011d674002fb5c00247d640037d8100714028005dc14000937f4008127b0000c59800312fa0002e8a4000b17500250f78001609a0023274800437c7000d66d4000d4d10031144c002748e0009463000727f1000ea3dc00479fc0010dae8001b876,
+   highBlockForcedMake (217, 46985977789073255) 32 0x4a891400320a2000b87b000c6bd4000fbd2800d020b001c7a9c0067a86000014fc0124ad8000187e8001bbf9000ba83c0063b88002ac8d80003c120001f2f00035e57000d5148007e9e000151be40057391000ab93800762e1002b05200012d52003235cc010fdb900069dc00000e3e002c2630024bf6f,
+   highBlockForcedMake (220, 38653191969730720) 32 0x305d5800485970010f0a4004cecf001c467400909200015ab78006cdee002418ec000e48b003f8758001892b00120ed00024485000bad340069855002dcd4400138fb0008bfe8002206900019854004bd95000b5e400082dcc0022eef80000614002e167c00c8472000ccf9400dbfe100088d1c0017eda,
+   highBlockForcedMake (222, 63596388529188219) 32 0x55f58c009997700288260008a33c002906a00002d26004fc11c0049fff0011da5400090540003c430000d8f1002297f80041172000ad824006e0b1000da41000838b10003b7e800735140004641c0003966001050940003d7b000a5d1800cb9f60032c1a40033a7d000162ac004933f0019aa64006b62c,
+   highBlockForcedMake (225, 52317809058598671) 32 0x14c29400105cd00132ee4008c20a0030cff80029c17000c9ab80057e35000837f80014ae7000ffcd400252fe00093f9c00808b300034818000374a000bf7b4000d7520002beb40070cc70054dec0001b6a6004ed3d400a6eaf00238688001a9780000be84006ea4c00008b24000bd69000f101800490fa,
+   highBlockForcedMake (228, 43039443087805915) 32 0x26a144000b647003f78b800156950023b0cc01445390006fa540015b90002bbf1400046a00020282c009ad260059a800000216f00131ab400916db000a2cf80003e39000259a000077490005ea08001c293002b068c008d82e000e4f90000ed8e0000ce24002d1ed0019168c0073d3d001e287c001463a,
+   highBlockForcedMake (230, 70813120604255698) 32 0x1d1478005d0dd0006783c004a67b001408b8001366d00059fc00000e6d00006568001afe0002903d800628c30003367c002854d0005f63800372f0002566d4002d863000117ac00c30210027f7b00060d80000199b800ef50f0002dc38003753900040bc8006cb28000cb4e8007821e003a99880059051,
+   highBlockForcedMake (233, 58254680938629379) 32 0x3067bc010705f001c54a4009648e00188ffc01732880009705400104f700073770007c3060033d3d40014c230027529c0160eef000a03ac0194a3a001e142c000d5940048cda4001bbf20009f18400e0fdb0064b1600064e04000e84e40097abd00019b2000769b00007a09400b286a0015642c0026edb,
+   highBlockForcedMake (236, 47923433147748633) 32 0x1b8850003ee1800082aa800a59be0002a578000ae6600115914006ab2f000bde68004e7dd003307f400222f5000ec2e400c1fa900070b840039d100005b358000894a00058a0400bbe8f000e1f34004028b006170fc001f6480004615c0229f8400175614001684a00043a800056d660014b9880025c1e,
+   highBlockForcedMake (239, 39424393158830138) 32 0xdbc24002792c001a118400980060010bd4800be952000a083400224390053a27800173b8006b0d9c00016d10001332c0005c60001411e800586770016d71c001b4150017e4c00023d5b002aa788006cdc500034f24001d612004f4cb0005f0f800566d8c00fe66d00029be8003169f00065fd00010652,
+   highBlockForcedMake (241, 64865251667180705) 32 0x3c6bc01386f100089e600063e580005c8b4001463d001a432c023643a00373dcc001176400223ff001ae72a000c1d1c01fb2760000ca8c000c9170003ead40076d2400274bf000442e1001e40440026c8f0001bbbc000ba1b0000025c00b2e3e001116b800b14d9000a08200135e800044abd00010d93,
+   highBlockForcedMake (244, 53361644108202430) 32 0x75adc0068c13001236a8005d5a0003a07900103d930001dd5800415db0005d8b4011074e0001fdd400a9c500017d7dc019ade7000ad860006cee0002a043c0061437001c64c0015a75c0033278000084ff00854fa40035eec00289a6c006c8cc00058ee800302e8000fffc40007bb40006cfcc0153288,
+   highBlockForcedMake (247, 43898157931161808) 32 0x1832d40025596001aeaa0000dfd70002d38400702880014912800c0a5900084df8012a8040008d368011168b000c9b4800bbe5800469000003d532003b71b000235100002398000544ba00037d30003513e004b56a8002680600017a4c001236a0022b47800e2f6200377cf0018f9f8000f8124004506f,
+   highBlockForcedMake (250, 36112985309105385) 32 0x10b3940090dcb00015ae800903370027222401c2aa8002385080007acd000a037400c069c005124dc0134dea0016543800751cc001706ac01a7f4d00232bc00074a620006431400b97be001410400034f1e0038bb180020dfa00242a50004b1b5000284e80015e9c003055d00040618000729d80061fee,
+   highBlockForcedMake (252, 59416967335200700) 32 0x58279800cde3d002fdd9400523ad000443680218b1b000a0bd000746d800480b48006474700889068002c9dc00016028005aa1a0011c65c00280e700067c84016bd4a0018f5b80043d41000a34dc0051e21001cfb480019f09000fc29000589970007e154004820d0048ee4c01264b80021918000f362e,
+   highBlockForcedMake (255, 48879592438764292) 32 0x8921c00452a300199d5c01b06bf001106700000e4e0042ac9c0114f73004baa08020b59f0040cec400358c100048288002c36800081f980079d390006bfd8003809100065378006b037002efc2400a3ba1000cc8ac005014a006241b00161e4e0025734000079cd001ca7a80026215001b3994006cb7f,
+   highBlockForcedMake (258, 40210981208464484) 32 0x866a0002d10b001e24b40091c4d000069800012c6a00041b4000a40c7004bb154002958f0005cba801914970019f13c01eabb20033276800061720007fcc8003945d0005a3f80071c4a0029f1d001863c400013f00002e4d500077f2000c2b9200055ae401171000000e4bc009a62e002b804400d342c,
+   highBlockForcedMake (260, 66159430922962117) 32 0x71ec008cdf60025e2e00029cdb001403a000341880016c94c00190340023cd44006d04f00009304016ceee00414300000d116000059300016e34000a631000f285400121c5c00bfe34000631a00114758003b13f4003903d000da91400b810c00002d2c001531c00057a0400310c4001e85e400a7dd9,
+   highBlockForcedMake (263, 54426305557657156) 32 0x1a76dc000a14b001d883400b4718003e0f74000dd45001bd28400431c3000ab37000494dd000f0c60000a422002721f8005fd2c000271940053ae100a29c740103a3d0001335c013f8a50017deb80070086005ff4f8021c4ca00680540002fd2300054380001f78e0014374c0082a34000027ec01641df,
+   highBlockForcedMake (266, 44774005690961231) 32 0x89a834001f282001eb2b0008ed490004a6040056625000493f0009ef84001617a00050f8f0004afc800ce903000a68f40057a6c0007e2b8000432c0017792c00b5bd50027573c00a1a6100037314026c4aa00363e6c00780ce00666978006e8ff001f4a800055b260077d534000269600127de800865aa,
+   highBlockForcedMake (269, 36833504774460826) 32 0x7848000a79c9001a6dd800de09b007cb254006b2000000562c0046dd400049298009cad8007296d000003b60005d450019db080015ef2800061e30011ed7001059a6002a296000884fa0004080c0013d20000c931c0047e65002b560800380520004bd2c0050084000c2d84001894b003ed650007a738,
+   highBlockForcedMake (271, 60602443450536045) 32 0x1d9b040019b60000c19a0003d409003db10c004c8ca0003a51c00b40e2000092c800233a0005b17f8007edfc00049a240046ee50015649401eed590001cf48001731e00105d3400ead4f0012221c0153883001c3e68018f09200166ca0007a282003e653800978b1000e6854012eabc001f0a0400199a3,
+   highBlockForcedMake (274, 49854828839447305) 32 0x2e43c8004bf4b00199228007ad84000b50e000eb2d00047b9b00094699004af4ec000b1e40044dc4801e4d480006c85c009ca4e0013ef98001cefd00bdf63400e27cd001b610000510ab006053e400d5437000b32240077313000048ec001f8a1000aaf2800f6e3b0003c85800bd33a0024197400bfd29,
+   highBlockForcedMake (277, 41013263114370375) 32 0x501e0005881d0005be1000faa3b0007b17001662160008203c00b6ec60042245c007c97f0026c46400b70e4000d8808036329900609fb4003770e000f7ba000a63ed0009b00c000ff0c006339d001e7a760020303c006c8f00012e8540079254000c431c00d68030011943400142b2003540a40025394,
+   highBlockForcedMake (279, 67479431398935335) 32 0x1654c8002c122001410cc0032d90004dfc80016778300317b6c02445da0022172800633280090af88002484c001f246401164b00003b78c020c1a70017128400193b6002dd07c00031f5001367a00070aee000b36b000489030021b254008a126000a45c400329aa00101e4c003aa1f002754f80084f6b,
+   highBlockForcedMake (282, 55512208931361002) 32 0x2ca330005ab220015f74000e6c73001275f0007696e002b4c40005d57a000d9f700043c52000d7574007b9d9001053f40084e3b00157f000180df40009b90401962b40030e1240042bcf005e68a00052c07000f6e740012367001c4b2c0055e4d005c7d640005b740022c0b80011b3f003998080072fe9,
+   highBlockForcedMake (285, 45667328199918662) 32 0x823ac00004b700072890004894a0013dae4008396400a9ccb400b1d3c004bd36c0268a50001307dc005fdae00047a84009c5d40038a840002e27a000b17a4004a975000e8b6800dd2b3000d51a00308227004c41900006d800005a0b0003b464001291100002bd70025c32802ec37e0018add4000e68a,
+   highBlockForcedMake (288, 37568399908166931) 32 0x4b8c2c0027cfd0021adc4014ae190011c1e0003da2900195a78000877c0003d2300085c2a00004814005dd7e001606e000e90e5005dce9000eab6e001031ec002cc26000859a800a309f005291e800a31170038c9a801572200007217400124f5002bbc78000d791000ce4f8004a193005212f00000807,
+   highBlockForcedMake (290, 61811571961526356) 32 0x492f7000a1910001ac7d800532a00008e2c4011c5ca001d0580006ee9400031604000f4ec0014d05000ae536001b8930003c3eb004e19c00090e6f001ff93000218500023e8b800c44ba00036f780054a6b0009b5c8005fe170021593c002da9e000bd0f8004fb1a001195140098afe002d878c00e5aec,
+   highBlockForcedMake (293, 50849522972688303) 32 0x2362c0000bafc0030a2cc006dcba002b3de8000d72e00068fac003ce17004bf094017e2c4001d2088008b293003ace0c00157a800062790000a2e0006a1890032290f001d7528017425e000d909c00bd772000b575000c87560011d9ec016d8ff0004bfb0012c1d80023f2f00039834003804b40059127,
+   highBlockForcedMake (296, 41831551997405401) 32 0xbb120008fb09000af344002d6a200127a2c00fe749002628b00104cec00069840015448a003163700282e8c0007585c0145f7100ab3134017c27b003040080066854006d909c0045e95000ad2c0005bc8d00164a1000fa13d0031a95000176ab0013b84000b02ed001e3c880051b2d002b6e3000e90d6,
+   highBlockForcedMake (298, 68825768275210999) 32 0x6730e8005b9c3000cd1200050f05001b26f00040cec0045e14c0171e6e004d89d001388cf00071a3001328070029430c01ef1b200417f28006cf63000965a8021424600099f5800406ec00106adc0102efe001068580049d38000305fc00c472e003dffd000c3ae6002050f0000ccb0002e94c00330e22,
+   highBlockForcedMake (301, 56619778044176467) 32 0x14ed800132fec00329e54012589400662be000c5355001167d80085a7b00a6e800007cd9c0068988c016a827009b4998001bfd30018c5640161cfb0039197800bb41e00017fc400cad1d0002c80c0061b15003cb730003e15d014cc68c00917ed00025fe800b622f004348a4011113500344134001d311,
+   highBlockForcedMake (304, 46578474110930361) 32 0xb210a8001f4cf002a2e88000c09500166f98018ef8700861838000fd1800206c500071c3a006c41b0001daf00021ccfc0040e38006d4bbc00270d500636de80047927004d2014001737b0011039c0060aee00273e9c00e34c4005b311c0058e8d000a39cc02bd4960000882800d7e5900043f9c0047d70,
+   highBlockForcedMake (307, 38317957530844749) 32 0x28a4f00101a1600080aec001563a007af360009f017000cfc1c01018cc00ccf27400721000025eda4007f957003c41c000083f800063ab8006e5a70042f9a0000e9a0002137d000ae0ea000d7dfc00bf23c0030b43400a2ddc001bd354006193c0075b2980183275001505ec005433c00022da8013eba0,
+   highBlockForcedMake (309, 63044824776304573) 32 0x126a0800213e900201b640038976003942e4007193a0051591000a3cb4003dadac021c8420001647000bf41200ad312c00761a7008dacac005261e005044e0008e1110034507002160ec0001f5140073e62001190f000484b2003a7d0c00ef9a30024ced0008d40f000a97000108acf00383cfc0014b94,
+   highBlockForcedMake (312, 51864063055494005) 32 0x14d130016e54e00de24b0006c5670016ecc800eabfc0076e4e800b048e003ce598004e5e90018fd0800a5dbd00a2552c00f519200300fe4007591f000f2e6801477e40002c49c01047030008f5b8002a62c00165ea000cf4730017293c00ba033004e9d18004a11100a522c80000323000b89ec005dfc8,
+   highBlockForcedMake (315, 42666167225755401) 32 0x9dbfe0021dee900043af40011aae00c6f19401f25ed004270fc00db91f00138604028c6a90005b3a4024f96d010418c401b19aa001f0d6c017dcb10026da5c018a7910035f88800fd92b0028edc40014d7f0029567001365cc000b8c2c00a22050051ed8c001475f005dd790007ce63000441bc0042714,
+   highBlockForcedMake (317, 70198967010676095) 32 0xf22c0042c2a00138630021470b002d06dc013290e003669d80082f1a001653c800868c60046da1001268d0001f0c64010c52d00169bbc005cbe40010c45c000bb0000a1198400727030047de3400a15aa007a036001ea7ba00101294033255001064b04005e552000035c805a601d002a6a7c008948a,
+   highBlockForcedMake (320, 57749445166840187) 32 0xafa56c0019b430057a6200007afb0047ed700087ce20019884c0106471003b1b20005b6f900238fdc0076e79002c3fd400522da002ed1cc004d6c8001cadf000a2965000a4d1000a5259001276140070f5d001b9ce00012683001159b8002935f0001f02800216590009f924011a537009c44ec00e4511,
+   highBlockForcedMake (323, 47507799033149357) 32 0x17e04000a8c15017ba7b40022901000e5f4c00990c50055f2740235d3c00516d04020255e004092f8008712d00065c64008e20e00d392b801697ce009045f8008f70900156380007eb2a00075038002a143001360040310edb000d5cec01d65430056222000ed699004392880091c55003e26f40049eac,
+   highBlockForcedMake (326, 39082470185706206) 32 0x4c6cac005ce0b000fc1380108da200312af0017efed0008176000a8f81008c89f8010a4d200e2e1c8017c213003b2154000acd40067f8f000636b30029a3a400572f10038c55800c763f00379df4002b0da0002af9c026a9dd0001f97000e582a00661f0800a083f003d22ec012068e0070eccc00bbc32,
+   highBlockForcedMake (328, 64302683218425597) 32 0x14ef94003efeb0027b52000001a3001016b0021bf210036207800b99d300194df801c4af50063284c012d19f004dc3500291dcb00069f60003a3fb005e94e400e744900aad12800f22d9002dfdbc00f75ab001d777002de23300083c2400c10880016686803c6edc002c252c0022bc80014377c00b2b50,
+   highBlockForcedMake (331, 52898845050503524) 32 0x21769401829dc00716d44001f00900ad69a8000b3f000520e240025e9a0022caf40009efb004d254400cdfb700c5e4400026142000337bc014fc9b001533380083c81001bd248006e91b004f5278007d2900045e508009a138005910c000132c8007b00cc00279ca00263e540039af200367c840266839,
+   highBlockForcedMake (334, 43517434539579939) 32 0xfcc6402686540021ca64002d9f90191547c00390e2003241d800f5a7b000c1dac01cb00b00128ba0004e287000d17d0018f5ba0000874c01ac9ba0074f67400c0f2b000458a401b1e88008d5a2c003f01e0004c32c0006599002d0900003381d0026f0e8000fd6a0072d6f0009a7800002c5b400c55b2,
+   highBlockForcedMake (336, 71599563548074063) 32 0x2ad6c002c447000a920c007346500297614000fa6c001ddaa000ca8a4001ca03800291320006f21000a79f7000199e80159a83002bdfb00070a2b003b95000229db1004c2a800094cb8001c031800fe5b7001ac24000544fe00075da402094e90062a5b000bf6ab00265c3800965b4004dbf9000e75f7,
+   highBlockForcedMake (339, 58901651194672890) 32 0x9fb6c00e834e0006e67400768ea0005ddac01386510045a2e00021133007c378400fb88b001141cc014e9400099220400d7690011fea5c009f2630049ac4c01549610081997800aa07600166980002ae6e0042424400657cd00196d700121f5a002fdf000075635005553ac004cf9a0028a0380027271,
+   highBlockForcedMake (342, 48455665670775348) 32 0x67ce800024996005eb91000d2e80006df97000f0d5e0038499c0000611004c6ec400b96940051735800606ce0057d0300065e2800208588003842e00145cc0019156b0020f2b8036b614008c168c0066ed1000842e802c1b5b0012bc6000056ee00775300012dddc007703240031f67000935ec003f792,
+   highBlockForcedMake (345, 39862236252730165) 32 0x18756c0004f4300293fd802ac48400635b40001e1cb00026af8008c1380037333c00491b000112968006b1ba000a9a5801647390055f83c002b0a1000bb0e000105dc0023c5b8002e2c60064357c002650b0037d6240044e85003046f4003a7ce004cc248006496a0023995000355540008062001c6f62,
+   highBlockForcedMake (347, 65585638214721033) 32 0x543cc014a0d5006a01700033a760026999400783a90049ad44001a32000291934003e829005cc544003141f0051f33003b56ec00089afc00a17d900874ef40226d7a00360210008c44700290cac018a23b000345d40093ec3001bf82c000dbb2001e32d8006d6c8002db92402f93d7006574a803085c4,
+   highBlockForcedMake (350, 53954272820527822) 32 0x34796c0000b37001dfd4400b2c7f000cc17402a68e10019314400517840016990400573ce003160e0002a9520017f2f00122ee7004a531400c532c004a05f0005a57d0014f118003251a0004b3640100b38005c553000510fa000b8e14020d65500175fc00225e91001a54d401679af00495e3002617f4,
+   highBlockForcedMake (353, 44385686178144779) 32 0x506f001ac79b00003cf80172b630047358c00d4397008e984c02287a7002b0a3400fff96002dc33800c69af00480298007e707000a8c4002e8b1f00200710005b15b002c7e2400c29ca004882e4003f48600098d58005a0e70004b7ac0046e25000be6b001074860113284800c4963003dde7c000c156,
+   highBlockForcedMake (356, 36514052261588419) 32 0x817dbc0140d3000472d5c00232e7001398b400ceda5000fa8980081351002c977800aff9201816cc400aa7e60019216c00222d20004f5ac033847500382034001110e00ba811401c17d1002d0e44016051a002c5fbc018ec59002a3e4802fe2fe006c576400d3b120062ba3000e38e2000c1ff80172a91,
+   highBlockForcedMake (358, 60076845819655560) 32 0x1111b802083d2009880f401e7776003a7980020896b003ce77000b1cce00c2b460002ce1b0012a90c00f6a700017a460012ea930009e30000c56e5010fb2d800332a2010d7064005ca4a000abea00051389000ca064008222700724ad400b8ea4003fa26c00770e7006515d801c9900000a232c005af3d,
+   highBlockForcedMake (361, 49422443964613780) 32 0x2a15dc020c75a0052eedc01f1933001b85dc00439650076eedc0119bb6009ab00001f62cf0010f2d80041bef00059ce800d288a001a5844017ee6900381f8c007aa2000275dc402982bf001cffe401944ef003d1a5801383ed0040c10c004936d00feb2ac01fe8f70048f8b0012b2e90017d6f4015e6ad,
+   highBlockForcedMake (364, 40657560065116502) 32 0x6b8f700368ae7001b7110009031d0016363000bd06700aa1e4c007e3dc0065f4c000214610027f9a8003e68c0082eb94007c89c0047323402a956c005f543800834cd000ef1600058881002badf000b86af00d58f50014226d002c0ee4031d9a100b44d0c0088727005d13c004cd99600b2023801f4482,
+   highBlockForcedMake (366, 66894190486901962) 32 0xbc79640022e6d0070557000dfbd7005049d400f0b5d00571da000bde1401610168014254900225480024c731003935dc01fb369004d770c0443318005a7a7001975a0001994a001439a500798740004fb60002dee3003ef80b00a2f75800ff527001d64d00620e920062ed9400aaa7a000791a40234ce8,
+   highBlockForcedMake (369, 55030758286172409) 32 0x921c0028b29700319694005fba4001383180099dd70004ba5001834c30031c848021e7070024d6c8039eee8000397480055273000888d400884b10067fd50013fb9900339f400020895002cc488009c95a00756a940066f2800a279e8020806700707b040321c75000d9ed0008137e0069e99800e1407,
+   highBlockForcedMake (372, 45271261009490775) 32 0x133932c00f74e000404a5800d5314000ec318011ac00006c32b0010bc220066b780060e527003ce54400b10eb00047590002f8d100c5af3c00b58d000cbdeb000475290088cb24004f30100205fcc016416f00063674004fc2500c835dc03dbdc0000238e4028b491002e02f402041d1001ea28000a27d9,
+   highBlockForcedMake (375, 37242573739065025) 32 0x5d91c00b893b00ebca6800ccbdd0018764801ab3be0018bd340069dbd006b2ba001613540022bd44020ca320007f8e801cff5a001b2730000e2e00007651800ab3450027b810023dc84004c460c00d4770007c0d6801e3bd80015faf8001ea63003984040008985004a1538007e7b5002075ac01af521,
+   highBlockForcedMake (377, 61275487705938647) 32 0x29fffc00f3397002a4f5000c4abb0029af580010dbe0004f4480004b1800230610007ac61001f359400d297800056900008832f0081fd980046adb0034447000e9c00011ffb6000e0bbd0002fdd400102fc0047625c0052e8d0010807c041c81600995ea402af8f000080dc801a78240020f3e00010df9,
+   highBlockForcedMake (380, 50408511236459189) 32 0x92394400f6a220037635c02080f5001c186c01342bd0040abf000215ed0143dcb00045b93001299c40601261003b4c00014edda011b126401acb540048960c002edfa003c605800c1e62002ba3a80215f2e00253afc002298d0009d0d000498ff004818cc02b811a009d5e74012457b000454e00009a1b,
+   highBlockForcedMake (383, 41468752028063646) 32 0x36ce4c01266ec0080e3a800c707e0014d4a40023594008d3a240145bff001982f40179af60022127c00b6815004f2d2402fa3d6001fbbb802bc057003f636400a302a004a49f4022eb000033c21800ec59d00ec63f80086fe10005697800379aa00074e1802cc280002796240123d910024715800e57fc,
+   highBlockForcedMake (385, 68228850746984511) 32 0x4fa080127fce00826d780231dcd001ed74400cbae30004f68c014f740000af6e400849aa0083e8a40404a63002d765400acfec001e491c007d7d900cb5ec800308050040b87800c9f5f005e86ac00a4d4d0001fe9800874ae00028f8801239440039c6a0006a53d010edb6403c51a1008baebc008a4ea,
+   highBlockForcedMake (388, 56128721586604965) 32 0x2eb05c00c055e001d9dc00432c11009ef82c0118cfe000a5db80158378001949c801495a7006772bc0103101013ab14400d1e4b0066cc2c00478e70061f5ec002ffe80002b5a80009ea60077809400f789f014b4a4c00cb1f600721eb000700ef000442240583d5f00cc7254005e53600028138017d76c,
+   highBlockForcedMake (391, 46174504662689966) 32 0xe163ac00d00df021bf8b801059a000145d00017547c002667ec0008a14004b6244000017b004d7574006e638011d0ef403b7814004f123801d7492001ff8380040dc6004bb2b002196d2001475080199b6c0008f9e80235b0200277cbc015110300311e24041281f0107a638008f9bb003a1d080025165,
+   highBlockForcedMake (394, 37985630539527492) 32 0x1073fa8011547000eda91001d5a5600151a14002aa5300668cec001ece30021a93c019f89c0024aee401922b10088c8b4037237500bb91a40198cb5005abdc80043b7b000bac5c02afc550032da0c01642bb0000bc7c01435d3010386b8004435900415d0402fe6f6000c229400b1b9c00514ae002d10a0,
+   highBlockForcedMake (396, 62498044668853186) 32 0x131cf94022b3690011acc0000fd070059d2a4018bdb700c30b8400fe548002ab388047e93e005fd8d4013ed1e001045e8028423f001ccac8052b86200f1a568010e637003f1d5c00f91b9004502800264b18005c6b6c029aa8600b23e9c008680b00502dd8003f81c008746d80143f1e00093938006d9a3,
+   highBlockForcedMake (399, 51414252336359339) 32 0xa502bc0147b6c00f8453c010899d0020f43002d48640025d3280001291004a4a2800fa4fc0013c7d80151a51004ec70c0009c5700005cc000057d6006f28bc029a3760009ac80015e640002ffb180207f2e000ec8c401303ed00a2b5c000dbce00061dda800139430168ea800199bef0006ae340391ad0,
+   highBlockForcedMake (402, 42296128739915944) 32 0x2f390c001a2e5003970b800bc0c70035784c006d26e00246db40097acb004fe2ac0102b530003671400a4b730028bcb005914a30045ee0800e9ce100118ce401e462e0010221001aed3000282c2c0042ee400d8678c0397ce700074508003d90200e1dbe00155ab9007552300443f5e0022e10000eeaae,
+   highBlockForcedMake (404, 69590139896614535) 32 0x386a2c00ad1f5007398d003ab71d00406db8008accf000bfa0400c9c92002aab78035154100773034005b4220005ad84015db7c002adc1c0808f0a000a84bc002e38300337764003b97e0017991c009c7650021f474000baf200031158025c1e90003597003d2447000a6db40086aef004ce89c03c8c44,
+   highBlockForcedMake (407, 57248591243530509) 32 0x25909800ef99d01238c3801d4193000ba2c800efa98003b374001e94a6000eb994013c337003faf90002064a000af85c02a909d0056d02c0052dbf00d56398003a13f00f5c5ec01a449d0078ceb000a052401217ee4011d65f003cfa300195b4b0041bfe00163dff002ecb8400bacfe00100c2002153a2,
+   highBlockForcedMake (410, 47095769662740385) 32 0xde703c035a9000053defc004d61c00130488013de5c00417270024385b001c258800bba8400897db80051e70009b453c02b3f6100667aa400cc590003095e400dedc9005c7bb801247210003c2b4009da4d00171a8c02a3466000d2348051bcab0031507405ed73d00aff564008f3d1004bee7c05ea854,
+   highBlockForcedMake (413, 38743512668995996) 32 0x81324015c7f40024f3c8009b5ed002d5238003aa7d0097c448000ac2800d2c6840022dce004dd02c01c035b00027e180276c6600587224016944700fea8a400804530017cb94012a93000216968009614e00413f1002f5540005d4c0000bb3ab0083da3c027ac9900c422980094af201005b28013805e,
+   highBlockForcedMake (415, 63744993857493331) 32 0xedeba4004ed0500098d4800641670010404c040bee5002dbfe4009b98c0002300c023f60500aaab740056ca10084b9bc010070100cbbbec03d8b5d0080b2dc022aec1008607f0030bdc80093584001d2018007bac4c0068bfb0029742003c08700005d4400071a2900a5cfa000f92c1001fa8d8034d8a2,
+   highBlockForcedMake (418, 52440059792817471) 32 0x1878ec039be6600487a7c037adf1002bce30001b4290000662000b9a0e002c6bb401d86c40027316c00d3ff200a43b9801c456e0056866c03026f50020656c01144d4020626f8000d3d80043f7a00096e690008e3e40008c7900201c9801134c5000c4fe802ac341000137a00052313003cafbc0154bca,
+   highBlockForcedMake (421, 43140013115728134) 32 0x6e73c000946b600ee1f3c0012afe0018d60c006a22d00e7a4f800ac8a000ea2afc0154b8700442108016f5f9009e547800d938400916b8401b60ca0077d9bc029250700c2dfa001a7e8d002f0f68022f6dd008d15840138c6e0002a614018bc56008b7d98015854200680294039b6260128cc4c03a39db,
+   highBlockForcedMake (423, 70978589230369194) 32 0xabced800c846400890ba803ebed80190b8ec0130d89010ad6c00243938012c8c9802eec090048a69000017f80004d75401921b9004d0610006411f00aa8adc021629d0076136803ea1de00a9a3e400800f100570088019f960003e50c004511c10019935807e7770004e9008029242a0008910404ed0ae,
+   highBlockForcedMake (426, 58390804328438240) 32 0xfdb64000e04c006746580298c3d00ab9cb801b3086007d66480326a670112bb080145a4c003d474400d718e004c6fd400c773b000e6a000107fe7003e87b4012649b00791ea40039bb80020a36403e2c1b00329b10001b7b7002cb01c0165625000c19300396cb4003dcbc00007046000b623803fa99f,
+   highBlockForcedMake (429, 48035415568152277) 32 0x9394808369bb00080c70034409901cbdcc4049dd46006a04280041a070087f6200228202007ce41406518270005300405459650000acdc00c5a2c0007c56800222cd0054592c0005a81005240c8037f8440029a34400255e5000567f80296bd500873aa402ad95d014cc4ec01d88d100d1c5a803db980,
+   highBlockForcedMake (432, 39516515919636101) 32 0x5b1a08019091f005eedb001b06ec0009e4fc00306f7007609d8029681e006637200219e2300154120003cded00c2dfb0024c92800a7f45800e053a0070bb5808bf3b2000b96dc021076400939b24062beea0071f56400df39c00ca2b58024689f000af400031dd4500326434013a6d200e59d1c0394de3,
+   highBlockForcedMake (434, 65016821940941933) 32 0xb24580000192b0029f578009ff5e0096ada802a5b830015543c010aa8000c8b1a400251fe012fcf6001f647e013108c00061dab00fd6f48032a0950025698c0441c8e002e88540199e5b0061219000e6671001248a4039221e005d236401b73d1000be540020b768007399bc00221150037f23c00c7e79,
+   highBlockForcedMake (437, 53486333965991449) 32 0x4d87500087c0501bab03c05ce38800a1f0d8061b4d3003508080063cf8002b3d7402f0e580005685c039df5400aa57c8031553c01c47c500140f05005fe79406ea49300406c7c00ccdb201057bf800b6721014c8cfc000a4f5025127e800207db0053b5f8001c73500d853dc007fae40020ed280153ce3,
+   highBlockForcedMake (440, 44000734513295172) 32 0x4b3900043527d001c7ab00638aac0061969c035cbfc003b385000fe4470096f088017f70b0109d26003f394400084868008008e01af77fc07214960146eea80007eba0128d218019a730004fb11402998c0007415e404d54f20020722400df9e800053e800180ae500b938cc007af4400d138b802f651f,
+   highBlockForcedMake (443, 36197370321557374) 32 0x4caac802105d600797e040248b890040a030014b91e000496bc004bbe201b6b4ec0042fa60064eb20003219a01f8b0c401004fe009048ac01c09cc0075d52401115a1011fd22402624bc003ac80401c307b004365a4008ccf000100220017eb12003556200021a45007ec9d002e03a500523f20017632b,
+   highBlockForcedMake (445, 59555806633185190) 32 0x38477801411670090db0403e18900001af0400713160076545404860a900a4b2f8008ae920184f780005a6a20018f0c800c8ff500b38ee000f2b0f00b12ddc0357d0e00269b1402513010002b5a404109060133650c00b6d5b00465a4c00fe50100191f8402c65930072026400a0b7b0007e43c0172e20,
+   highBlockForcedMake (448, 48993809111279410) 32 0x51c54002dd73700838544007527a013b156400dd9f000577650070e8cf002f82a80b42763008894f8005027400cc5e000183a4b007b3b44001a61b00a55c4400efcad0153810c03ef25c000425f4058ffa6000cbf84003d3b40141c63c01194c70036504c00a9b7a00615cd4017b552009f7190010f14c,
+   highBlockForcedMake (451, 40304941985202806) 32 0x18e3801c842d003f7c880110cf6002d8d2c086eacb000425b001d9a1000cd83540399bad001382a00039921001d858801114b101087200002e25d0004af1c008093f007793b4004d0f00020becc0177833002e3e2400d95190018b27404dbbdf00c95da002b0d8e003ebf7004a5ed9015dc4640342269,
+   highBlockForcedMake (453, 66314025298211494) 32 0x290a740365f13007841a80111ae80047566c013788a003eee80024c97b00a2e800006d52b0246e5100211155002bf3f0001863e00d80ed000a619f00815768035d80e0018e63003a242100c637340143b4f007bc66c02b4115004a6a6c00fbc0d0004eaf000c06af001c1fa8020e6f3000f9a24012bb5c,
+   highBlockForcedMake (456, 54553483203949418) 32 0x9f384019b6d000c3c854004d87600c42ee005c2c7400d57e94003f173001c3c6c0479fe8000e4da401f3419002056c405d070a004de71c001383701d794ac017f96102af771c046eef20016b56803d1015001d881000818820035f930014d8e20059cfa0003f5ed0005ecb001852730061d0d4003bae5,
+   highBlockForcedMake (459, 44878628861696574) 32 0x10204c009d85200240b8805496d8012faca00061bee0003115c019efc9000880040098639006a396001ca57e00400ca8013e08c00d38ac800af762014a7990018d3db001d089c02c180100142d4401edc500127fa4404d0fc7008efb6800bf4e6001d28f4032366000c634ac014abe3001bc72c02fee7f,
+   highBlockForcedMake (462, 36919573420750776) 32 0xd38838007de840164a8940197c3900f24e5004549680028872800e68d7001e1cb0003243f00aa789c0091bdf004c97d4039199d0012f884030a3160050307c0075cd400785bbc00ddb70003ff300018b6080028f10002ceed301594c100387ec7009a49a80316f2d00197d4400150b7002b83a4003fcdf,
+   highBlockForcedMake (464, 60744052843983377) 32 0xee4ee80340f4f004087e80063f2600065cc4047c25c002d1d8c00a1adf0002a56800cc4710092666c01be26e01a6df8c00d3c480055efe4038166100876d7004abbc30161393c047cde200b133d80216fad000431900013a59000576c004c5d580098ef9000a0fcd0018543004681a401c534c8024d867,
+   highBlockForcedMake (467, 49971324341450242) 32 0x1adacd806de51800320b2405814400073c270005d38200039f78028a30400830804014f9a3001ab2a4000b92700050d94015ba9602b1b95c000e6bb00e30a0c00f0acf00c876e0014774500109acc03e1664004d169c0a7756600397dd0015a038006eb968004662e015081bc01e26ac0013c2ec030a36a,
+   highBlockForcedMake (470, 41109098578787954) 32 0x2cdc84005c5fb00309c7c009040b00e70808051747d024737f40223f9600ac746c0017a6f00652cb4009c13400c48e0c020dd6e00679d94023611c007d1458022873f0032241c007f92800406ac402abd990054b754004747d0051c124001531800b43f7c019e1d60050c438011b7bb006807ec02fcf41,
+   highBlockForcedMake (472, 67637110211974849) 32 0x38bd0022b9c100b728300788f260020f248033651800151dec00071b2016426f403c5b36004b61580031ff60065797c005ad28017cf3600482842004629dc027eb9100b1065c00efb0100c3629c001a9060006d994000cc4d00035e34039c793002500a002410ef00593764017712b0155cba8007a666,
+   highBlockForcedMake (475, 55641924002043070) 32 0xa80380325b6600c57820012db91024e7b8000c7688002b09b4002d05500190c7c00c44cf003c9054031ea9800b8e98c001656400648c9005caa24013ac3d400895680016f6cc001f8c40014e69402ccbc2001f48ec03001ae0043e6d403264f6001a8050032708300548f9800039bd00b2dd080183c8e,
+   highBlockForcedMake (478, 45774038792405408) 32 0x477e2401bd36d01705bec00e3b2b005e6a1c016d28f0053df34036e6c800ce69d400d7968003ee50c01fe7e8016cc4e40150ff20094b118010800f002e5e0004465be007373e4012ce99000d9d4401ee6e202957e5802e2871008193c40085cde01fa0fa407a3849003da670017a34f010646a40105283,
+   highBlockForcedMake (481, 37656185779839336) 32 0x6bf70c018edb8006aeedc0033a30005fd28c03ca3d00014731c064181a0006ce180267a9300224b8001bed20001dc13806b7879014ee7440fe587e003827540434cca016d4210006ec96006a9350068dbc800aadb580055d9900726d9c072eed300094000017313b00be56680024ddb008337dc0039bb1,
+   highBlockForcedMake (483, 61956006718858265) 32 0x122121c01115f801509fa403e87e1001e2c1c01944520059c0a005c5567016227b803a8352011e958c009be6a001e13e4004373200c34df800f93b5002f137802cbf8d003b6dc000ccbcc003c91b004506ca0003f1340163f510062b6d0000b6b00016e0b40799a6d00c7870001fcb91019af3880164ad8,
+   highBlockForcedMake (486, 50968342770954799) 32 0x12a281400e75520040c5300124383004a863801b058d004c0c4c01381240089ce1000630af00f869d800065e5008809600061b300045a940003a0a1003a0f58001f90d0013fc90058058800aaec24030501c0015a6e400dfe82004057c80288d8300edb51802b991f00b9d6280100db8004853a80162532,
+   highBlockForcedMake (489, 41929299552916902) 32 0x12030c0046c2a3017e15f400365880024dde40399501007e12f00125af50336eb7800a614100b0396c01b07410016eb9c00de19500a008480067c8d01079b38001f29400031af40242d6700155fd00273ad7007210e80337e17002a285002f785b0105160c00af2f700edd928011ed84001395640a88b1f,
+   highBlockForcedMake (491, 68986593066161151) 32 0x9eaa940197cb3013dbd70014501000bb34ac047b25c0015722c00e778d0037d464012088b00b0d5dc01c7fca004e3bf800146c8007fb8ec026000200160d3c00856df006d74ac01e46b100a6eb1c08998f700a2942805e1a14006d9b38011435401971f7804e8bb8012516e002bbffd0022f76c02a7471,
+   highBlockForcedMake (494, 56752081165460744) 32 0xb09fe0000683e0234020003c3d53000e82700083b0e001a6f1c013204f0017dd7402a43d6009bdd2400642f400582118051d48501ce6cb802daf540032f6f803e21b20013dcf0003796200cf7c5c032f8a90072251400ae6bd001db8a800640a30155df5000c6cce0033a25000ad863008e238c0142e52,
+   highBlockForcedMake (497, 46687313773013223) 32 0x107d6b002095ad022f8e0c00c6348001f9ac4003ec0700879b40086bcd1006cfcc8010c2d900a8a96c003fa15003d537402bf9c600aab7a00502666013032b401bbbff0000d9d005623e1004816a0022f519026659b000141420002da3003bcaa700361fec02fe86a0107ed20009cdb400738d0800c165d,
+   highBlockForcedMake (500, 38407494889656248) 32 0xb066980159cea0077e0a401a23ec000c17f002f4eec000ea4a80fa961300546de4002d68c003f368c010199f015df86c07625210011991c0359e110082c3c00165b4600b506440080585001200dc018590f00d673dc03d94a100975d2c047c30b011530c007c1222002fc8e005b6158002b97600221778,
+   highBlockForcedMake (502, 63192141268647888) 32 0x1816c053c7a7006abf0c017f3c90039efe80249dc5009436c4018fd08009ca8880572a2e0024c11001331ca00b15f780282107010fabc800d066d001b5aac024d3c60012b1d0011dcc400105bcc0192e3001fdfd3800736cd0090e03801506ca00fada08019db53018b9c840352da200835e30013c86d,
+   highBlockForcedMake (505, 51985253523944315) 32 0x135cb7002eb7b800d6777c039641b00e12eec056428b0009f2fc030b07f003b6ff00013d6b006506a0000dbf4003dd2a8005b0ce001f9fb0000340600998ff0016b497030a427405320350075541800248670190695c02c0ac8000239f00037258025dba2c02b72f1000d8064052841700089c4c01fe7f9,
+   highBlockForcedMake (508, 42765865022041352) 32 0xe7dab8010d3ba009bd7e80197022012752a4003ab9b010f326001910720249d5c0029fa3600ccb98c003d25500e62b4c0069c230026e298023e0d600779fcc03d8736003e6fb00109ce600254cbc0072fb8000cefdc0120c8a0056d2b003cb25b001e0c180addb8600a9b5fc017b302022472ac0897515,
+   highBlockForcedMake (510, 70363000547494229) 32 0x1c0a5c000c01f008df27806255290044de280e0306901bbda5003963f000048f60004819900b947840062ec400950a40001e8ae004d9cd8025a4e000f4ded402a5724019bc64c036c99f01584c4800d86b80095d1380589cb901bcbdac04b42b6020f267800f179f0049636405db735001c2ee0005ef74,
+   highBlockForcedMake (513, 57884387975023685) 32 0xdaf13c007fe630033e04c00327e4011ffc5803b048701b295c80216d3801410a9c00cb18600ceaa2401b59140000fd740273d200251013401504f202639804018ae90004dcb340032912005d0b200b5c4d1002c5cf8049a4db003b2f3000aeec9003a77480147ebc018404a801b0e96007cdc80028a3bb,
+   highBlockForcedMake (516, 47618810243622970) 32 0x181455405c7d71008629b407fb125011a61100681d970025469801fd6be01c382e800cbce300190dd4025b6740032e19800f7cec000ccf3c007f29d01346f2001990610047121c0b931f100493b0401f8d3801feb9a4000ef640020ed5c033a5fa000b32fc00aa1cd006097dc02436fd047ff2cc013af08,
+   highBlockForcedMake (519, 39173793976997545) 32 0x160cb4c05d5f080046b0f403a85d3008c72e4000ca4600f5069805e85cd010dce7402101e2005099a0002980c002955480a3834e03eb8dfc02505b900df615403403fb0043bddc029204500271eec00ad1d1003e18f80175dcc00fe5d2402dea660022f1e404b46da00c2642400596b8005ce36800508e4,
+   highBlockForcedMake (521, 64452938941613235) 32 0x5c5894040a2fd0051bc0801c6253006848b40020e8a0012d3ec0153b560018b89c01439d0007b09240970e1e00bf9694002a00300cfb95001789f2015d28440098eff01292ee000c9bef01b6a11003e5a4d0257e4e4018f9c30023a66c00e6a760090c83402d80ee0085db2c01a5e8e0033a8d002d670b,
+   highBlockForcedMake (524, 53022453488301604) 32 0x2542e1c02e90ff00b3941c0d4b33c000b7db0042f9bd00795a7009aa76100e685dc01661dc040d53b401b53cd006eec7c04eccb00025c228031718d0051f48003107340062921c0301db400dd35e802a53f600703a6002a3e39006c78c001e34c3002629ec00e589402280d40035351200c2b76800e5c6b,
+   highBlockForcedMake (527, 43619121487476101) 32 0x5e5ee801c3784009c326402b630f004945f80347284015c90e80223d060178016c01e500d004f2b580d9845500a192b403370f6015006f4022405f00464e5c00f9ba90062bccc02554260041d10802d86d1012c7c9800196bf0036fb00012135000134068020fef800620430013e53e058f45dc0432655,
+   highBlockForcedMake (529, 71766869851051988) 32 0x234b30c06c7d1c01df97b4016c7be0094580401826260138c3f801e11520045b38c04d025d004308540294956005d6edc02da630034efde404d437e0212ed8402b6ca7005d6a0c01acc44008dd96000d3e3c00c2ebbc002f63a00bf224c0246fc000bf14a802c2c6700357ee4013a88d007a22b002130cb,
+   highBlockForcedMake (532, 59039286356290314) 32 0x160b9e002cbf8201396948051507600ee35cc03066680084a330029849401a31154029055a0057f6e004230d8001de1d402aa786008c95b001bd884014a37f404a112f001f6b900118e62000956480386eaf0020306c01e270e00c39178014866800a045840426ff800513a9c07bb57d002e021c01b65a7,
+   highBlockForcedMake (535, 48568891755963263) 32 0xc0aca00315c7e0001fe18068500e027f68fc025b68e005c389000817a60111288400f36ee01817a04040bddf006fcd5003659cd007671dc16c85ea009f59a80101fcc035c8534012f5fd001b96f40091e710028a71403b95480068a4fc0066b61016b7c1808d7025013fe2a00114b6600b06368041e0b7,
+   highBlockForcedMake (538, 39955382119064933) 32 0x3c7a004e43ef006172640258aeb0229fb0c01e28e300bbd02000fa51601170f2418b370700d9303400d82830042f834029f494016c12f8032c197016aa154037c53c0144f0d80094757009c5f0c09477280108e4ac00fe4ca00c511740731ffd00ec8308035285301522cbc017e10500044da4044741b,
+   highBlockForcedMake (540, 65738891811731924) 32 0x68e6f0000989c02cd62c0011baff00bdf270081ef2f0024eaa000f96a60283621c03d72d20146b1b001602300031f57c04b60a802cda04001db7a10022dbac072e2b201373ff4002ef5a00da926802feb7d01ec699c025ae940279aee0069d99f0056fb38046cd00007986a4028640e0032b4e80583969,
+   highBlockForcedMake (543, 54080347470541624) 32 0x4f84fc0a44be8000c76d001ef68c010065b8016167d006e840808ad0fb000a7868028a08e019ab9240598c0c00899c3002eda340019a8f0000729400d9081c00c657b021306d40389d42014365cc01763bd000ac3580013c3a000d184803d886c002a9a7c023c1c1000a1db001895f601fdcb2004c4bab,
+   highBlockForcedMake (546, 44489401964828551) 32 0x14a044400162df001b9214022d32d0086171c028d50800bfddc803a75b701ea01f0022f717019468cc05280870031ca300359a93013fcc6c052539000284e840054baf00262fe404b1ad502895e80009aff20000e6b4017ea1e00258c300336292024fc3200222c0d003693e400b145f00495af002af504,
+   highBlockForcedMake (549, 36599374444963555) 32 0x1dd2cc80413b1f0013347403ce1ff0027ded0016af78008519f80b841370236b39c01d6bde01c1b35c023148401053c90015c0db0049df3c00f0e44003f9494029aef4001db69406f759501717bf400dd7da004211a40262eb60035b30800e465e001a888004c61e7001ea6b40502b8f007465b001dcd79,
+   highBlockForcedMake (551, 60217227052034322) 32 0xbc036406e23d5001519ec02e5cb80044e268050237f02ea043c0065dd0007271d003e848d0075b864081382d0034963401dc4ff0021b1ac0017488018d4bf80183485003549bc006f74b004282640cdbae0015b990c0469eb3014a7ec8025bd250028378001d34f100cfef90036902b0080dbc80743fc4,
+   highBlockForcedMake (554, 49537929115278145) 32 0x109bd6c03acdd300cbee6804f6f180050d7f404c6db702a3e6b001bdbdb0082fc2001ffea604d0c93c01a53b10011b774005239e01cb457c0320ba90035863c01041ce01768e8000aa540003107e80146af600457f00005d09000008670030f1f400489154025d0090003bbc4045f39c01cc59bc02dbd36,
+   highBlockForcedMake (557, 40752564360191982) 32 0x363a1802a974c0081e5800171df50120ff5003a21f9004d695c008f0ae00760d00030e714004096e802dd58b00fb3fa800dfd6c000bf1300480c7600f92d8c03c3c3c00049c800dd18e4002f40940008ec5004a19d0024202d029374680d67aeb009c774c03dad510024723c0420a3f00456ddc0105702,
+   highBlockForcedMake (559, 67050501770748666) 32 0x9debc001097b902b54f4001e97ee0191ee7c01b2d8f01004c10007dd8f00017f480094694001ebeb801a6bb50009a9b40212bf901486fe4057cc3400c632f80219675005505c001ebfe9013cc0ac009822a0219ff2c002a25001400e10012590f00628eec030f22a015c1ec403d1ed5002d6b140024ec0,
+   highBlockForcedMake (562, 55159348353802477) 32 0x23a9b5401e2688003399500234b420082d2bc00b7f43015a9d940343ca5017a460c00e5ac2004b268c0229a4d01f9bf64037af70004b6c780002318008d62c4081ebab00631a680808ace017796cc0178313032c7ff40076f1601001c7402c183d01f14d88036350000163ec802336e600b5f6640a0cafd,
+   highBlockForcedMake (565, 45377046113970638) 32 0x32beb0066512b00d43ad80102b14006921cc088e51400669e7c03b4401014c97a405057d2007048400502f1a0033036c0171f46028ba554013a00b00401d7800665e800093e00013453700db88c000e69bc0082edec02a0bee00c305900aec727014f06e0008679d02e3449c032c520017d86e4048ccb7,
+   highBlockForcedMake (568, 37329598254535447) 32 0xa3a1d001c27db00289f680175b92009fd16800ded3202eb6ccc0281895001829c80054a3b0166f6ac01ab2780070394c0d550dd029e543c061a1530019d800094e3f800381da40132cc00149386c00a8a690024666c024c02f005e5dbc053b3a8010f2850011976c008f83bc0106990004d7e20033f482,
+   highBlockForcedMake (570, 61418669798164180) 32 0x1bc07f80103b3000034ec4064b793016fa710030542c01716a6c0436e880051c03800894800253e11808b419701265314011fae90347da50052c7000227f048001b6cf0133183c032f1ea006989d40058a1701cb387c03fc67a0074573400d205d022ae1f80340317004820740020510011f6af80557585,
+   highBlockForcedMake (573, 50526300525047931) 32 0x4929c8081abdf001bf37c01dec4d006d57a0003257300dddc7c0235184021346f80186a3900839f20042094f004b4ee00e283c2002af558028c48f01551ef409467a800d3316c07758d400b525b003bd96b002156bc0028ffa007e760c010a6980123794c05a6b180022071c02a9bcb0152554c00c496b,
+   highBlockForcedMake (576, 41565651830899238) 32 0x1bef30c01d8072009aaf84049c45c00d43f140252e9501af516402a0bb800ab387803ecdfc00ef17e0032d5a9002aadf807d200301128ba404f8c6c0122a40c042ce4900298d580c75f9d0386b12805b714a003c11d402f1d7d021a2c480f28c5b009c99b8017e93200929098028c76000173b8406f455c,
+   highBlockForcedMake (578, 68388280724057545) 32 0x4053f80588a340050454000bd3b2003a941c02000fc0011055803f4e89003ba30400f0e4f008a7abc047a2ff0040ea3402876620226016808987930173058c005b9f70030f98408a5dc3024f15d401cb4ab00290d7c05feff6016616180080826007dcfc400c6943013f72780182b6601e251440356c47,
+   highBlockForcedMake (581, 56259877258988712) 32 0x1b87948008e06e023e9dac03bd43e00ebf7d804acd0a000c4cec077e61e02915634009f3bb020dbc4810da5440002ccdc09004e6002f010800c78360416f4a000cca8500e0095802a11140267b07000f7f1500e46df8027bf6801151d84036b52d009b026c02b719c00003d7001f062600fc0770079ae4c,
+   highBlockForcedMake (584, 46282400371603935) 32 0x5c6a2800bffb00024a4c00350e42018bc71400f201f02b3601007d8e250137fbd001897a300657c640ab7ccb00936c64014359801b7dd680449ef10380a44c00ccbe800b66ad805de6180005befc032e741006472d8042ba4000a9a12404f168e005e06400068d0f01701a4007a99160051d13402fa621,
+   highBlockForcedMake (587, 38074391351701792) 32 0x11f0cd0027514200a990a803b4c1200a847d4012d56f000856080933916005093340127ac906be300002fb62d0051ef7007aa8ba01979ce403723f100949130002532a023cff98003871d0058742000bbf5a00236c3001dbde000149e18029591a00ce07b400a6cb40020fda00211d790098d7880240999,
+   highBlockForcedMake (589, 62644083503152397) 32 0xb61468099f5e80048eedc0674f830129b6ec022aa360070e57c003a25a003172b00064ca7003e16b0004422d01708b0c086901f01835cf402df3550083c1bc032156000598378052775c006b231005a4b75065cae9400cb0cb0050aaac021e7e20173f938024b3c7002ad4740a86bcb0002ea6804d79dd,
+   highBlockForcedMake (592, 51534391734597332) 32 0x6f002403d3f61017cc9a00075cd70010ede00982daa01fa7ff400d63b0012eb46002c74b201fb34e8049485a00e6bf5802134b90114e65c0645250019c0e30017f25301309bd0000382b0011f84000901a905a864c4050b116007443f800ba3de00b1f918004120800798344034b8ad010535b003a5339,
+   highBlockForcedMake (595, 42394961869324632) 32 0x57039001aff530125095804779e0002592a4020f6550060b94c03cd3350016ed4c019c9310042a46003c4caf00f6d36c00feeed01442f74038072400dec8f402c779201d8f37401cd38d0275bc38000312e004a2b9407ab7a20176904401ab77c01aaf3d001b8366002418fc05fbb290043dd600065047,
+   highBlockForcedMake (597, 69752750790492397) 32 0xa35490012ca7401c0d5a80250cc7000b387c0198679012b07000e2f1e900499dc001d5c2f003d891800c3ae80059ec5403626ab003595d808dc1960043e1d0051d87a01166354031446000ded65804dc0260001b76c03893e3006cc1d005f3a8c00f49d4404aca3a00a212980313bf703ffcc40029993f,
+   highBlockForcedMake (600, 57382363709129646) 32 0x151b720051ac51008acd34005b41a00021c7c00abdec014b347405be0b204b5ca5004623fb001a7e7809f993a002bc2d802465d201f50e8c00a29cc0042fd280d64268002db058067b57300083e20038238f015fb178080836a007557f002fc736013c4dec04be865001e37380f3ba57009e00c00051c41,
+   highBlockForcedMake (603, 47205818086469688) 32 0x17d2a2803b9d040347fce4041b4160398f43005e42bb01ccec1003bd07f0105fdc00152e6000fe2528017113f0113b004010284f01713e280da4e20027a7fa8007fde608b1dd8011bc5070195a33802a72f7001c674801ea4bd0407960804c60eb000a579c035a1700010edec02394e40101276800d3d90,
+   highBlockForcedMake (606, 38834044420138234) 32 0xdced2c0f61f9800fa49840203ffe0030761c06d5bec0001a6d801f6f1500098638019a4f80047d54005b3fde001e34d00036ed300276110027f19a00b0c38405f1eae02887e3000bbcf7004130cc0592c63006c96d80574a6002aadda4030ae940082da9809de04301b05158009dee10174f9dc0004518,
+   highBlockForcedMake (608, 63893946431044777) 32 0x7f67c8032b713000d296c017c91100aeb2f014d1a6200d76db0003c0de004fbd78032ab09005c89a4004278300679b3805d2d0b0068fa8c006c82101be409403b31eb02664a1c0155b5f00a5b62802f5a1800e92b940440de10086ba280abb607019fc868009a77800627f380974fe300b91b2c094564e,
+   highBlockForcedMake (611, 52562596189648790) 32 0x62541802125b801aa5ab80251ee00166b09c05a407302be570c0144e640006568c033830c013fe4c00a182dc00b7225400b07a303ea8f94004cdec001bf4ec01898ef00140f240b2a51f0029ffc0018993305db17e40cbd1a701f2409c014f1e8001dd5b8010a6460326a730002214b017663d001170f2,
+   highBlockForcedMake (614, 43240818145076733) 32 0x1df5400c5e24e0069a3f004b28ec0040a6c40ff7d5502591120037789f00d4ffb0038d6d401c1342402d1b24006846680595388009bb6880f08240007ab3b4022985300d25f10089ffbd020c7d50007e837012549000034414004bb9fc00a1ac70092718c05e3fad02344228030db17011160e8038e205,
+   highBlockForcedMake (616, 71144444506103477) 32 0x109c1404c35350123bc28110ec53020585e806882470279fe2c0af395501c70204043d99401a1f17406afa7b003237b81e05be6006fe47405ebe23010e6e38006c9b4005cb100027cb4c004d374c0dfce900449352000ccf1205406c3c0331e4d00c17fa0002f5f80018379401c62b5006c4980011b536,
+   highBlockForcedMake (619, 58527245797016994) 32 0xc0de6c04e001b03699710034ee71012c4a1c0434e62009a6a80027a9550074a2d002d7d450066f0400007819019ab4a402b8eb40051d24c08ef1dd011c77f00156af000281eec074bc26067790f004a2080009aa0e800c079b0016aad4113eccd004ba3e000379b10039509c08c957200d3a6d804d8c43,
+   highBlockForcedMake (622, 48147659657256519) 32 0x163aa4c021aad700af9824079ff1c00210c6800548d6004dcb48165f42e007627cc039ad5c018dcac8009fd2800387bb80121db20187441000ce44c006b91280156efe00f5e02804efed800041f8c02c413e00a73b84073e80e03043e9c007712c009ec4fc00e572f00f36e0804187a5000965400014b80,
+   highBlockForcedMake (625, 39608853943186243) 32 0x5a5fe8002e42f0244c18400e24f0014a8f78034198f005715280890a2e0146c5240aac23501cbc2980a2a87a00f8e90c04b6e6101565a3402ca0d4006fa3d006ec0f600cea948059b36300f754b0000562d00d841cc059552b006044e000d295b00cb4dc80dca0c8000bc9dc01510fc00c28d2c0757579,
+   highBlockForcedMake (627, 65168746388121121) 32 0x1ccfd408efc7e01f74430094d48b02bbb0bc10762070257abe80cf45ec00eec5d4091a5590087dfe809778e201020308135d6f904d2034c072bd23022eb740074ea7200c81b98029f61f01dd0f480406845003d43780863f2b021eeeb006b519f024ad3800de1f5c00d03c74030df4e0052e6a80231a0a,
+   highBlockForcedMake (630, 53611315185879523) 32 0x20fa79405211c7014dc7e803b081f023a35d807237bd002e286001eec98001dba480215a7703a8a2480aea0c700030730000df5100a4dc9c00d665201b42e9c03b81ca0024c8ec00ec3b200ce01b4091c29f000096c400b54b7002f5ce008ee7490178443c0936abe006f0f841213907004048a00210a49,
+   highBlockForcedMake (633, 44103550785559030) 32 0x1a47d040d38c1203e868340306f3301515a1002cfb6c01b6d7240be9d340217906807aca2e00f38ea0004e96200b94d7000f29100193b95401caea201a5bbd80c72488020df5e804e1c9502603b100521ed7006ebd5c0033ed705a850a800cec18003ba714059a5d20210d73000d2c5e026fbd4802fa506,
+   highBlockForcedMake (636, 36281952515999890) 32 0x38b608c034127702b16b90007ccb9000f9a70016f606004238e80eaabe7000c1b10062fa590069349804ea7160041d6b411ee2680162ac34015728b03001570028dbc3013965b00979063031d2ee0056d247001d64080aad6b500270a5406f66d6012f51ec0934c8f00791fa800158a300eaadbc005308f,
+   highBlockForcedMake (638, 59694970356187158) 32 0x21fc9b00174c400292578000789cd01344f300ce692a015b0748038619a01bfadf401d54110055a8ec03ee5e601da996c00203a00365a0b4105d0c1039d48780046a9900583064022fa9502cc9f3c04ba0ac000ec09405197c0000bc95c0708bae011370640bcfa270314574000fd7c801bc27e404b0350,
+   highBlockForcedMake (641, 49108292673259650) 32 0xc25f1002350180099df9406ca8a2003cf37000aa07c0013e6c0060c7ab013d2abc017405f05a4a0e408a011a00e5567c04bfb2500b8829c00e0a1401ea886005cedf20156cf480b4e378004bacb8058d0db02fcdaf00a6f67604200e94000bbeb0055cb58039b4d5008f49a800971dc001d86e40a07dcd,
+   highBlockForcedMake (644, 40399122319566937) 32 0x63d6fa0004fcfc02527564068447002772ed00108c4a00278c1400099e90045161c04ef68600aeca5c061b56302a6423c021cd1d0241eb3c065abbd00297a9404c193a0020b334009be44016514ec0a02d900058f16c0445e83019a11a400fd6b5000096e0011cdbd000ece14003a8620344d6400810cab,
+   highBlockForcedMake (646, 66468980913279986) 32 0x6e52405596a601fbe14800ba6d3006f7ce80de91ed01b2c31006a1ea80121bb8002c41050018a76000e509f01f90380114204501ac324405affb500561f1407f088e012d39d805ffdde0059cd0c03c6fb002b458e00eddb0a00d8e668160fca201f19dcc040136402ce11240eab4a6003b06dc0e031e5,
+   highBlockForcedMake (649, 54680958025542323) 32 0x67f2fc0280eca00b753f005f709400ec6ea40b4b5bf0329dad003f5676003652e40219b9d0077576003406dc005235c40436e860001b92809ea32d01da09d003c003a033dee9c004ab22007782c4030a68700f7dba801cacd9006c00140303b9602eff8d80eed491007bff3405a4d140541822809c454b,
+   highBlockForcedMake (652, 44983496504814637) 32 0x3ce5d5c0151a8000147f3000a59cc009216cc04b032400fc87040d2c64f005b57b800db27000e00ae8003e98501cce498004a76300f0658c06f748500e26024046f6c1028d6000049ff010062a5201b2305d00c4625c039551501d7e6ac01e557a007da6cc017802c00e9cf5002f4c3500d893c400cc72d,
+   highBlockForcedMake (655, 37005843183169094) 32 0x294560c04e1d0300cf537c0743a54017f27a403eb557010a0b6c01cf7950197213800cc5df002fd54c0bbf69c0305189408436a900a8cd34117e9f800edfdb0054f01f004fd4b8000b3d200dfca78046ae9704aedffc054fea500073a04074597e00c86d5c05baefd009dbf7c0695b9b008e001803f550f,
+   highBlockForcedMake (657, 60885993135314883) 32 0x350df1401ee87d03da37900880b4104dce04c0f8f54d025d776008594fd0835feb4002264002b34cc01b7a9f50153dbd010e153500be4c6c00184ef00e9ba2401947410033f2681149630028ca72c0558872020f549c0231bc305a53700116cd6d003e982c08545930159daa000198c70237321c002a790,
+   highBlockForcedMake (660, 50088092057846513) 32 0x10e0ad0008464e00f0463c01a749307893d5804e518c022362c000cf0c90198a4a00b083540167f0ac057b915058cd134056c6170070157c02c46c701a498e8005676f0049cce404161360120b9b80b8a2c000bb72400969b29000f4e1c095c8f100d22b2405b6abe0212d2c8037098500137a780cbb091,
+   highBlockForcedMake (663, 41205157981403634) 32 0x1cdd04089f487002da8ec0a2c26b049257e8041f7ee02ed3f04050036c00df7fb806c6708028c02e000559220032bc2c05e0af3025e88c8036334503f48fdc08964ee0021320402458240015599802f18cd01057c0416304a700c25d6c02849d60214f91011430a600a6872c045954f008c0e0c086a851,
+   highBlockForcedMake (665, 67795157472222142) 32 0x1993b300032c8d0148e138024d47800e6df20034fc4903ec1124037780e02955114013edb80027cca0090c6f000b4437004889930076cbe002c61f401812ed80062d8204e12aec021837c02aeab20005c9cc0169961c00a02a5007504d002f352000c04470000913502c05aec024939f02ae06540223f88,
+   highBlockForcedMake (668, 55771942177211262) 32 0xa1e5a400fd2780085c680098c53e006f078000e7a56006137f402cb3a4037653bc023b72b016a667805bc13b01b5ec84025439d0457f3fc00737b2010597e803b0f1800e3e804058174301da832802b2d8901116eec02e434d0019633c042411e011c548c070ced6012bc64c02a2f6d008da4380098315,
+   highBlockForcedMake (671, 45880998734941687) 32 0x2b2e84c03267c300d21430058578a027b4da400aa3e2000934e4023e11000a6c0d8033cc64006d181802c1bee034a1d00086901d003107f408a540b00e8b7d8037e89f00b941b0019ec9100baa1a4038899d005a87b00716e9c00ce4310015357801bc3440077e4a901deacf404bf46f015e2a000318638,
+   highBlockForcedMake (674, 37744176780271119) 32 0x305a76405eb607000415900a15be90216be7c03540b900758dec0246adf00ec26280804f0801a6f08c0694d6a00b07fa40212cdd03c7ab1810bf96c00a28f100a8934200745d7c03f7efc037c163405d23c702099f8802b3edc03bd35bc017b4c400b6b20c13fab4701b43ff409790aa01bc47e00179f8b,
+   highBlockForcedMake (676, 62100778976086432) 32 0x1eff7440120d3901807f4001b55ca00cfe02802f16df003e655c00b6c1a01ddbc040005e77000bf26010ab68e0203a65c04858590083340804b6c880096aab402e4d7703df52e001e128e03cb945c07339bd018c964c01b7d7f0096c8a404940e9008630f801a059802f142d01b2432700e3aa5403f3829,
+   highBlockForcedMake (679, 51087440214784797) 32 0x1e08898006bdcb001a49d004f1eef001bb208060b9290004bfe4026ed6503ac100006471c701179c380127b12001d7d4c049708206d3c27803d9c2c000c01c80096b41038daa2c0c75c200036fc540a9d29703722ff405fed0700076a7002a42920074cea8037354a02db2a740bfd88101038ae402e9930,
+   highBlockForcedMake (682, 42027275514599150) 32 0x48648c051d4b1006e2ce8028fad30071022401f42a90217d6600061e440153e2a403c8a07004e86e8051badb0239e83004748ca00bd77f00bb6f9b03b1be8c03326030071ece0062c3930048977c025aad9038a8ef80060701025b9bf0076fc7306de431c02b247a012ffd040dee03f00d410e800c0d15,
+   highBlockForcedMake (684, 69147793655508194) 32 0x195215803182770029267014f1fcb003a137010ec20f00aec26404bec7301d7ca4403279140049906c021839301ad753009cf38b0068a0040132b2903896e9814f26ee006aaa280120b810246e8ec07e148500f5d7f02139dc6002a50c0018e2f900eab0b009705840062c0fc0db2420018a3ed8000f468,
+   highBlockForcedMake (687, 56884693438714615) 32 0x33535d4001001a0059804c07444ce03fa84e413411cd00128708007b2d60170d9e802db1690279c0680238a7a00eaa8f003f4505006d99d4056749b005552340a0af43005d0ed40bfa23d00f478a80a19df9004adac8080a83103161f2400c325001bd561c00218cb01225164002a3060091439001387ce,
+   highBlockForcedMake (690, 46796407760130724) 32 0x2009d9004ab358013620900ea938b0100fad808c25c601283cbc081f858005095e81a9652500cc2bb002a5e1202539a2405a872500a524a414a529d01c6f40800f3f36001d2908018db0300a7fff408477e20138c3681ec29a202e2a73c0099e460114f18c0376d6d013df0e406f8b2800f452e8001694b,
+   highBlockForcedMake (693, 38497241469917408) 32 0x4d4d3402e583e007d0a0c001b95a002baefc0b4b10b01d4174c1a2c256041e8488057d23c00268c6402bc2470066d1bc031ffa20091d27c011aeeb00123c9c0f355ec0219279803d73a7005809ac145578a051132e8013ca570106f9ac0427025011b3ff400988e000550308018eff900522494006fd8e,
+   highBlockForcedMake (695, 63339801994621674) 32 0xbeb67404dac71010771240e05058007b1670011817506e6b3640660d0e004ebc600fb1587019e20540c9813004c276d80eeeb040399b2e021e72ef00a8684402da3310280a81804550e6002abe500665a4d0156e704041e0450002884000a64580238ccb406426900302d58c0477fa5033681a0081cf76,
+   highBlockForcedMake (698, 52106727177489983) 32 0x40cbd8808e868e003e2e30013292a0387ad60031cce50169ed70033f39400485cb0021c60b043f4f9c046d8ab00ac0cec086bfc704113354027869500757a741093046000d7df8015846400984cc0091b0c40036d00c0ca3c4f03377c1800507050126f9380104e4001253a5c01ab6f0002add24040ab84,
+   highBlockForcedMake (701, 42865795781614845) 32 0x2cd90d80066b1204ccc03001b43a008438f2c00cbfc500df96e40c08f3c006ffd540c71985034eb4300510caa036cb1d40238a3400c3324000a273c013c246c019654e011b2d6805878b40033673005936e10069504c0d323760038946014c599501eb37b00220e180172c4f810db19b0149a69c08ddf1d,
+   highBlockForcedMake (703, 70527417380567923) 32 0x1a31da0045e1fe041a2cf80aefa3b00045e200e6b1cb002bcde804f69870077d16c015334400ec2a280798758003d8128005bfec0078694800dbf9300d71da008da4e4018e72c8045cd5400acdb8800904d7054abda00351f4e0220cd74089dc700093c46c0944a8e01475b40092591503c3bd88018e3be,
+   highBlockForcedMake (706, 58019646103318522) 32 0x1193e8c04ec7d300018ab404bb1810165ac880b9446d013d497000813920002b95c08d7828017458d80114e21007531d408b058000e69bd401b96140016de58090035f01402d5c05def0b00e4a66401c43cd0129e3940cba850006021a003f544a06a9e5b0045993201c37c3413660a0028351000307bc6,
+   highBlockForcedMake (709, 47730080853376304) 32 0x211fe2803f834d003a6308043171006b4430011acb280082ebe404d9bb502ab22f801b612e07560f4c0573a160175d06c06b9db60291369c0174ea40278be380dce4fe00a443a4011025a01dc8eb00660e0301f44b7012edff60033cea817ce823019cc3dc0a9523d0041605c173eec901e35574014829a,
+   highBlockForcedMake (712, 39265331164085408) 32 0x11dda44009620000fedabc01b9b26010a28980aaef20035529cc098d31e0035c6a00fe1fd8017a0fa80b2094e0055b86c0b0d37900c8944401b79fd00cc4130024bd9e00497dcc0382c1400932d8c00561b50109c704030e34501980f3400aef5400a264881f87e26056c498000df2c40138450c0bbfd76,
+   highBlockForcedMake (714, 64603545766515755) 32 0x140869c0235c9000d05f2c0519f0b01147be405a4a6204f16514051c51d00337f1805900d7078115a80bb47e7003d7e6c019d296014a8c6008a018002897a6c081df580276b8e807ebfb60203fa5c03dc3740270d3f80898c4f001328b4102a21f029de20805abbb801418874081fc6400fe9e1808770cb,
+   highBlockForcedMake (717, 53146350761250613) 32 0x5ef1ec030291902a4b40804726080051499403e022a0168b27c0107ca7003307c01453f05033cc0f80a6048d008140f00d9d1ad02dbb8c80df20ac00a744980b306a7023d61fc082fedb051defcc0fc68750082a268096496d0255f93c09af04503f554d0172b53100a42c600dc580501d83e1802f2f3a,
+   highBlockForcedMake (720, 43721046046699339) 32 0x1f5e69c00553660014a280034c59708c7f1981b46a2f0171f918093159f0181c9881197f340492b8d8069c537026141c00538b0200227b24053837f0015bb680524aa6026ccc48079856803981a6801f1b0201f34d180340c81004c7b6400f052900f4baa402dbd7b00f0111c03a876a0356353407511c2,
+   highBlockForcedMake (722, 71934567097740005) 32 0x1ba049c01838da0028302004ab22700092350009136f100b5a6c1b6a6ee04a8825000a50ee01f5337003ecc4800104b00004fe0d00a39e5c038b42002db0b98099f2280092c7a805d3c8700b7c7a005572dc035bf24806f449300723c8c05bd9aa00681a900b8279c00e7c7501e75f9203a72e9c03871e4,
+   highBlockForcedMake (725, 59177243129226401) 32 0x13c23d800a8e5b06de65d40572ba401ad034803fe76300b351a4003ff7602b661d80358f6000409e9404a14ff019d23cc0ea72020070c2f0188f1e700abb7ec1ef731a00f26b38039167d0012fbe8012cee1031d68fc022bca700b92f54021322e000dd2f407008ab02bb0efc05e64480009c494085c8bc,
+   highBlockForcedMake (728, 48682382415916354) 32 0x96981c012a2b400940ac80fb39e7025f25ac0006bb9029f91b00276e610012e7a4007f73400b88118000c4bd0114b458019297b0459dfd402f55ba001bfa1c03aafac009060f400fd46d07eb60780532d5d04a44e1800c14c603694bf82744502028f72b40478c240076b1540768884024537c403e791c,
+   highBlockForcedMake (731, 40048745638828875) 32 0x2441e9000869100002ca780dcb75301d8e7800ae47ea0086a3ac0382be80109e6280361e2200515284075f85202477d1c03b60c200e9ed24003297b00a1b0d00aa6d0300cb3a5409fd6ef02b6774400a48f0010bd4dc00181a9032dab640f8090f0283ba301724dc1001e7f3408b707100f05bd00450103,
+   highBlockForcedMake (733, 65892503515572838) 32 0x109a5f001e237e02287f3407731cc00a10120052a83e0254a89c0fa34f800df6dc8001c40f014a8bfc04e25010140d7c405a4ea8004ba54404f2d0700b9af6c0327f09004ceaec1d8f2bc0370712801a3e290240624c021766f01886ec00a45f470086e2ec0219418033781a4091fb2401786c9402cdb6f,
+   highBlockForcedMake (736, 54206716718490769) 32 0x351af8c19918c401ac72040c22d8c005d946401db13b003cf1d001d35190146db380097f7501551ea40bec847024f72b8068e649029e606c038e65800f1460415057ba0023ec24076f86b01141be00208c87016a03b4046df6e00be92a806a6760010967f4038b8100025d7dc0a93284002ea0e802b65af,
+   highBlockForcedMake (739, 44593360103615753) 32 0x7a14c8004acdc01c759f028e18bd005d4198035524a029c5bf00001e420576b0300421b750015296000ebe52007cebc001bb47c045fc2a00d0c22e01afd3600548b96011c4100044ec77010564140a4dfff00a923c00db0fab059386800087d1f007f62800dcc26a00bff73401c6d980066894402963a0,
+   highBlockForcedMake (742, 36684896000211304) 32 0x185bc900399e0b008d78e80182e08042ab19810ccd42053ede880704da601f24ce80dbd7a002562c2805ce7d604296a800094666010d4378009bc3400464a380523925017b8ba003b70490181bd7c0069d0a005f8818076552f00d31160006d5410270e7fc194757d048a0fb004836730338461808642d0,
+   highBlockForcedMake (744, 60357936312460094) 32 0x1989d34120610c0822630401569bb044927e8007ce0401165d4c022937c00d4cf1c07eb61d0162e228051f9240049cbd803d6c7a012533f000f44e803cb2014018a99c00a8fe9c07a156b03668e600044a82049e5ea40c5212e049474840ea862601da7aa006174610306c1f4056b055005f487013b5522,
+   highBlockForcedMake (747, 49653684119453480) 32 0x4bff34800238d900c6252403c55ed08ed399c02014bb05e6d08c0955ea600fd791001ac896028dd84805982e6078de69417d291204d8c6f40074b3700bb169c05d45fb00425a80048c9ca028e4c64074d5e702e00538037b429038aa37c04da71b00afcaec006098b030a0798063382b02b6393c07f96d7,
+   highBlockForcedMake (750, 40847790651276778) 1 0x20dfd0f ]
 
 def highFullLower : ℕ := highBlockStart highScheduleParams (0, 0) 986
 
 def highFullEnd : ℕ := highChainEnd highFullBlocks highFullLower
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 1000000000 in
 theorem highFullChecked : highChainCheck highFullBlocks highFullLower = true := by
   decide +kernel
 
@@ -3245,13 +2732,9 @@ end P156Packed
 
 namespace P156Final
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 1000000000 in
 theorem high_start_le_bridge_finish :
     P156Packed.highFullLower ≤ P156Bridge.finish := by decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 1000000000 in
 theorem high_finish_large : 2^1617 ≤ P156Packed.highFullEnd := by decide +kernel
 
 end P156Final

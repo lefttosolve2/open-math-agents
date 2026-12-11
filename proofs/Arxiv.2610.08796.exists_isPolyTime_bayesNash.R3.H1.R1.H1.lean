@@ -1,15 +1,14 @@
 import OMAReductions.R_Arxiv_2610_08796_exists_isPolyTime_bayesNash_R3_H1_R1
 import Mathlib
+set_option maxHeartbeats 1600000 in
+section
 
 -- Step Arxiv.2610.08796.exists_isPolyTime_bayesNash.R3.H1.R1.H1
--- Credit: @amtamasi
 
 /-!
 Exact rational LP perturbation and rounding for the Khachiyan reduction in
 Shiva Kintali's algorithm for Vincent Conitzer's Bayesian simple security games.
-Finite-machine arithmetic and encoding combinators are from @paynebrowning's
 merged OMA proof #35697. The bounded folds and serialized list helpers are
-adapted from @amtamasi's fixed-coverage recovery and subsequent local work.
 The degeneracy analysis, tight-row and bordered-minor repair, Bird recurrence,
 and margin theorem follow Robert Thomas Collins's Lean companion at commit
 37e6f2f922555172c46ea3e29426e9132cb45d35. We adapt the companion to the
@@ -45,7 +44,6 @@ SOFTWARE.
 -/
 
 namespace PolyTimeLib
-
 
 open Computability Turing StateTransition BitstringEncoding ComplexityTheory BigOperators
 
@@ -1315,8 +1313,6 @@ private lemma delimit2RevAux_reverse (A B G : List Bool) :
 lemma bitEncode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (a : α) (b : β) :
     bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-
-lemma bitEncode_bool (b : Bool) : bitEncode b = [b] := rfl
 
 lemma bitEncode_nil {α : Type} [BitstringEncoding α] :
     bitEncode ([] : List α) = [] := rfl
@@ -3309,68 +3305,6 @@ private lemma getLast?_append_of_ne_nil {α : Type*} (xs : List α) {ys : List �
   | cons a xs ih =>
     rw [List.cons_append, getLast?_cons_nonempty _ (List.append_ne_nil_of_right_ne_nil xs hys), ih]
 
-private lemma encodeNat_pos_decomp {n : ℕ} (hn : n ≠ 0) :
-    encodeNat n = List.replicate (padicValNat 2 n) false ++ encodeNat (n.divMaxPow 2) ∧
-      ∃ tail, encodeNat (n.divMaxPow 2) = true :: tail := by
-  let v := padicValNat 2 n
-  let u := n.divMaxPow 2
-  have hfac : 2 ^ v * u = n := Nat.pow_padicValNat_mul_divMaxPow 2 n
-  have hu0 : u ≠ 0 := by
-    intro h0; rw [h0, mul_zero] at hfac; exact hn hfac.symm
-  have hodd : ¬ 2 ∣ u := Nat.not_dvd_divMaxPow (by decide : 1 < 2) hn
-  have hne : encodeNat u ≠ [] := encodeNat_ne_nil_of_pos hu0
-  cases hEu : encodeNat u with
-  | nil => exact absurd hEu hne
-  | cons b tail =>
-    have hb_val : b.toNat + 2 * ofBitsLE tail = u := by
-      rw [← ofBitsLE, ← hEu, ofBitsLE_encodeNat]
-    have hb_true : b = true := by
-      cases b
-      · exfalso; apply hodd; refine ⟨ofBitsLE tail, ?_⟩; simp at hb_val; omega
-      · rfl
-    subst hb_true
-    have hulast : (true :: tail).getLast? = some true := by
-      have h1 := (encodeNat_canonical u).resolve_left hne
-      rwa [hEu] at h1
-    refine ⟨?_, tail, rfl⟩
-    apply encodeNat_eq_of_ofBitsLE
-    · right
-      rw [getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _)]
-      exact hulast
-    · rw [ofBitsLE_replicate_false_append, ofBitsLE, hb_val]
-      exact hfac
-
-private lemma encodeNat_divMaxPow2 (n : ℕ) :
-    encodeNat (n.divMaxPow 2) = (encodeNat n).dropWhile (!·) := by
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp [encodeNat_zero]
-  · obtain ⟨hdec, tail, htail⟩ := encodeNat_pos_decomp hn
-    rw [hdec, htail]
-    induction (padicValNat 2 n) with
-    | zero => rfl
-    | succ k ih =>
-      rw [List.replicate_succ, List.cons_append]
-      dsimp only [List.dropWhile]
-      exact ih
-
-private lemma encodeNat_ones (m : ℕ) : encodeNat (2 ^ m - 1) = List.replicate m true := by
-  apply encodeNat_eq_of_ofBitsLE
-  · cases m with
-    | zero => exact Or.inl rfl
-    | succ k =>
-      right
-      induction k with
-      | zero => rfl
-      | succ k ih =>
-        rw [List.replicate_succ, getLast?_cons_nonempty _ (by simp)]
-        exact ih
-  · induction m with
-    | zero => rfl
-    | succ k ih =>
-      rw [List.replicate_succ, ofBitsLE, Bool.toNat_true, ih, Nat.pow_succ]
-      have hpos : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
-      omega
-
 /- #### 6a. `isPolyTime_addNat` -/
 
 private def addBits : Bool → List Bool → List Bool → List Bool
@@ -4239,127 +4173,6 @@ private lemma encodeNat_two_pow (m : ℕ) :
   · rw [ofBitsLE_replicate_false_append, ofBitsLE, ofBitsLE, Bool.toNat_true, mul_zero, add_zero,
       mul_one]
 
-private abbrev pow2LenTM : FinTM2 where
-  K := Fin 2
-  k₀ := 0
-  k₁ := 1
-  Γ _ := Bool
-  Λ := Fin 2
-  main := 0
-  σ := Option Bool
-  initialState := none
-  Γk₀Fin := inferInstanceAs (Fintype Bool)
-  m
-    | 0 => .push 1 (fun _ => true) (.goto (fun _ => 1))
-    | 1 =>
-      .pop 0 (fun _ o => o)
-        (.branch (fun v => v.isSome)
-          (.pop 0 (fun _ _ => none)
-            (.pop 0 (fun _ _ => none)
-              (.push 1 (fun _ => false) (.goto (fun _ => 1)))))
-          .halt)
-
-private abbrev mkPow2Cfg (l : Option (Fin 2)) (s0 s1 : List Bool) : pow2LenTM.Cfg :=
-  ⟨l, none, fun i => if i = 0 then s0 else s1⟩
-
-private lemma pow2Len_p1 (us : List Bool) (k : ℕ) :
-    (flip bind pow2LenTM.step)^[us.length + 1]
-      (some (mkPow2Cfg (some 1) (bitEncode us) (List.replicate k false ++ [true]))) =
-      some (mkPow2Cfg none [] (List.replicate (us.length + k) false ++ [true])) := by
-  induction us generalizing k with
-  | nil =>
-    rw [List.length_nil, zero_add, Function.iterate_one, flip_bind_some]
-    change TM2.step pow2LenTM.m ⟨some 1, none, _⟩ = some ⟨none, none, _⟩
-    simp only [pow2LenTM, bitEncode_nil, TM2.step, TM2.stepAux, ↓reduceIte, List.head?_nil,
-      Option.isSome_none, Bool.cond_false, List.tail_nil, Option.some.injEq, TM2.Cfg.mk.injEq,
-      true_and]
-    funext i; fin_cases i <;> simp
-  | cons b us ih =>
-    have hstep : pow2LenTM.step
-        (mkPow2Cfg (some 1) (bitEncode (b :: us)) (List.replicate k false ++ [true])) =
-        some (mkPow2Cfg (some 1) (bitEncode us) (List.replicate (k + 1) false ++ [true])) := by
-      change TM2.step pow2LenTM.m ⟨some 1, none, _⟩ = some ⟨some 1, none, _⟩
-      have hcons : bitEncode (b :: us) = true :: b :: false :: bitEncode us := rfl
-      rw [hcons]
-      simp only [pow2LenTM, TM2.step, TM2.stepAux, Function.update_self, ↓reduceIte,
-        List.head?_cons, Option.isSome_some, Bool.cond_true, List.tail_cons, List.replicate_succ,
-        List.cons_append, Option.some.injEq, TM2.Cfg.mk.injEq, true_and]
-      funext i; fin_cases i <;> simp
-    rw [List.length_cons, Function.iterate_succ_apply, flip_bind_some, hstep, ih (k + 1)]
-    have heq : us.length + (k + 1) = us.length + 1 + k := by omega
-    rw [heq]
-
-theorem isPolyTime_pow2Len : IsPolyTime (fun us : List Bool => 2 ^ us.length) := by
-  refine ⟨{
-    tm := pow2LenTM
-    inputAlphabet := Equiv.refl Bool
-    outputAlphabet := Equiv.refl Bool
-    time := Polynomial.X + Polynomial.C 2
-    outputsFun := fun us => ?_
-  }⟩
-  let U := bitEncode us
-  change TM2OutputsInTime pow2LenTM (List.map (Equiv.refl Bool).invFun U)
-    (some (List.map (Equiv.refl Bool).invFun (encodeNat (2 ^ us.length))))
-    ((Polynomial.X + Polynomial.C 2).eval U.length)
-  rw [encodeNat_two_pow]
-  simp only [Equiv.refl, List.map_id]
-  have hp0 : (flip bind pow2LenTM.step)^[1] (some (initList pow2LenTM U)) =
-      some (mkPow2Cfg (some 1) U (List.replicate 0 false ++ [true])) := by
-    rw [Function.iterate_one, flip_bind_some]
-    change TM2.step pow2LenTM.m (initList pow2LenTM U) = _
-    simp [pow2LenTM, initList, TM2.step, TM2.stepAux]
-    dsimp [mkPow2Cfg]; congr 1; congr 1; funext i; fin_cases i <;> simp
-  have hp1 := pow2Len_p1 us 0
-  have hhalt : mkPow2Cfg none [] (List.replicate us.length false ++ [true]) =
-      haltList pow2LenTM (List.replicate us.length false ++ [true]) := by
-    dsimp [haltList, mkPow2Cfg, pow2LenTM]; congr 1; funext i; fin_cases i <;> rfl
-  simp only [add_zero] at hp1
-  rw [hhalt] at hp1
-  let eAll := EvalsTo.trans pow2LenTM.step _ _ _ ⟨1, hp0⟩ ⟨us.length + 1, hp1⟩
-  refine ⟨eAll, ?_⟩
-  dsimp only [eAll, EvalsTo.trans]
-  have hlen : us.length ≤ U.length := list_length_le_bitEncode_length us
-  simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_C]
-  omega
-
-private lemma replicate_flatMap_replicate (a b : ℕ) :
-    (List.replicate a true).flatMap (fun _ => List.replicate b true) =
-      List.replicate (a * b) true := by
-  induction a with
-  | zero => simp
-  | succ a ih =>
-    rw [List.replicate_succ, List.flatMap_cons, ih, ← List.replicate_add, Nat.succ_mul,
-      Nat.add_comm]
-
-theorem isPolyTime_unaryPowSucc {α : Type} [BitstringEncoding α] (d : ℕ) :
-    IsPolyTime (fun x : α => List.replicate (((bitEncode x).length + 1) ^ (d + 1)) true) := by
-  induction d with
-  | zero =>
-    simpa only [zero_add, pow_one] using (isPolyTime_unaryBitLenSucc (α := α))
-  | succ d ih =>
-    have hBase : IsPolyTime (fun x : α => List.replicate ((bitEncode x).length + 1) true) :=
-      isPolyTime_unaryBitLenSucc
-    have hMul := isPolyTime_comp
-      (isPolyTime_comp (isPolyTime_pair ih hBase) isPolyTime_distribRight)
-      (isPolyTime_flatMap isPolyTime_fst)
-    have heq : (fun x : α =>
-        ((List.replicate ((bitEncode x).length + 1) true).map (fun b =>
-          (List.replicate (((bitEncode x).length + 1) ^ (d + 1)) true, b))).flatMap Prod.fst) =
-        (fun x : α => List.replicate (((bitEncode x).length + 1) ^ (d + 2)) true) := by
-      funext x
-      rw [List.flatMap_map, replicate_flatMap_replicate]
-      congr 1; ring
-    exact heq ▸ hMul
-
-theorem isPolyTime_pow2BitLenPow {α : Type} [BitstringEncoding α] (d : ℕ) :
-    IsPolyTime (fun x : α => 2 ^ (((bitEncode x).length + 1) ^ (d + 1))) := by
-  have h1 := isPolyTime_comp (isPolyTime_unaryPowSucc (α := α) d) isPolyTime_pow2Len
-  have heq : (fun x : α =>
-      2 ^ (List.replicate (((bitEncode x).length + 1) ^ (d + 1)) true).length) =
-      (fun x : α => 2 ^ (((bitEncode x).length + 1) ^ (d + 1))) := by
-    funext x; rw [List.length_replicate]
-  exact heq ▸ h1
-
 /- #### 6e. Binary-search `isPolyTime_sqrtNat` -/
 
 def revPows : ℕ → List ℕ
@@ -4434,7 +4247,6 @@ theorem isPolyTime_powersDesc : IsPolyTime (fun n : ℕ => revPows (encodeNat n)
     funext n
     rw [foldl_build_revPows, List.length_reverse]
   exact heq ▸ hComp
-
 
 end PolyTimeLib
 
@@ -4525,13 +4337,6 @@ theorem isPolyTime_and : IsPolyTime (fun p : Bool × Bool => p.1 && p.2) := by
   have h1 : IsPolyTime (fun p : Bool × Bool => if p.1 then p.2 else false) :=
     isPolyTime_ite isPolyTime_fst isPolyTime_snd (isPolyTime_const false)
   have heq : (fun p : Bool × Bool => if p.1 then p.2 else false) = (fun p : Bool × Bool => p.1 && p.2) := by
-    funext ⟨a, b⟩; cases a <;> rfl
-  exact heq ▸ h1
-
-theorem isPolyTime_or : IsPolyTime (fun p : Bool × Bool => p.1 || p.2) := by
-  have h1 : IsPolyTime (fun p : Bool × Bool => if p.1 then true else p.2) :=
-    isPolyTime_ite isPolyTime_fst (isPolyTime_const true) isPolyTime_snd
-  have heq : (fun p : Bool × Bool => if p.1 then true else p.2) = (fun p : Bool × Bool => p.1 || p.2) := by
     funext ⟨a, b⟩; cases a <;> rfl
   exact heq ▸ h1
 
@@ -5444,9 +5249,7 @@ private lemma foldl_getD_inv {α : Type*} (i : ℕ) (xs : List α) (k : ℕ) (cu
     refine ⟨by omega, ?_⟩
     rcases h1.2 with heq | hmem
     · rw [heq]
-      by_cases h : k = i
-      · simp [h]
-      · simp [h]
+      by_cases h : k = i <;> simp [h]
     · exact Or.inr (List.mem_cons_of_mem _ hmem)
 
 theorem isPolyTime_listGetD {α : Type} [BitstringEncoding α] (d : α) :
@@ -5512,9 +5315,7 @@ theorem isPolyTime_listGetD {α : Type} [BitstringEncoding α] (d : α) :
       (fun p : List α × ℕ => p.1[p.2]?.getD d) := by
     funext ⟨xs, i⟩
     rw [foldl_getD_spec]
-    by_cases hi : i < xs.length
-    · simp [hi]
-    · simp [hi]
+    by_cases hi : i < xs.length <;> simp [hi]
   exact heq ▸ hComp
 end PolyTimeRatLib
 
@@ -5591,26 +5392,10 @@ theorem isPolyTime_leRat : IsPolyTime (fun p : ℚ × ℚ => decide (p.1 ≤ p.2
       simp [h, h']
   exact heq ▸ h1
 
-theorem isPolyTime_eqRat : IsPolyTime (fun p : ℚ × ℚ => decide (p.1 = p.2)) := by
-  have h1 : IsPolyTime (fun p : ℚ × ℚ => decide (p.1 ≤ p.2) && decide (p.2 ≤ p.1)) :=
-    isPolyTime_comp
-      (isPolyTime_pair isPolyTime_leRat
-        (isPolyTime_comp (isPolyTime_pair isPolyTime_snd isPolyTime_fst) isPolyTime_leRat))
-      isPolyTime_and
-  have heq : (fun p : ℚ × ℚ => decide (p.1 ≤ p.2) && decide (p.2 ≤ p.1)) =
-      (fun p : ℚ × ℚ => decide (p.1 = p.2)) := by
-    funext ⟨a, b⟩
-    by_cases h : a = b
-    · subst h; simp
-    · rcases lt_or_gt_of_ne h with hlt | hgt
-      · simp [le_of_lt hlt, not_le_of_gt hlt, h]
-      · simp [le_of_lt hgt, not_le_of_gt hgt, h]
-  exact heq ▸ h1
 end KintaliPolyExt
 
 namespace CapacityCost
 open BitstringEncoding PolyTimeLib PolyTimeRatLib ComplexityTheory Computability
-
 
 private theorem product_bound (xs : List ℕ) : xs.prod ≤ 2 ^ (bitEncode xs).length := by
   induction xs with
@@ -5758,7 +5543,6 @@ theorem boundedFold_eq {init : A → B} {step : (A × B) × C → B} {budget : A
     rw [ih (fun pre tail x he => safe pre (tail ++ [t]) x (by simp [he, List.append_assoc]))]
     exact if_pos (safe l [] t rfl)
 
-
 end BoundedMachine
 
 namespace ScalingFlow
@@ -5868,8 +5652,6 @@ open ComplexityTheory BitstringEncoding PolyTimeLib PolyTimeRatLib KintaliPolyEx
 variable {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
 theorem eqN {f h : A → ℕ} (hf : IsPolyTime f) (hh : IsPolyTime h) :
     IsPolyTime (fun x => decide (f x=h x)) := isPolyTime_comp (isPolyTime_pair hf hh) isPolyTime_eqNat
-theorem isZ {f : A → ℚ} (hf : IsPolyTime f) : IsPolyTime (fun x => decide (f x=0)) :=
-  isPolyTime_comp (isPolyTime_pair hf (isPolyTime_const (0:ℚ))) isPolyTime_eqRat
 private
 theorem filterCtx {f : A → List B} {p : A × B → Bool} (hf : IsPolyTime f) (hp : IsPolyTime p) :
     IsPolyTime (fun x => (f x).filter (fun r => p (x,r))) := by
@@ -6167,7 +5949,6 @@ theorem det_eq_spec (M : Matrix (Fin n) (Fin n) R) : M.det = BirdDet.Spec.birdDe
   simpa only [hm] using (BirdDet.det_eq_birdDet a ha).trans (birdDet_eq_birdDetSpec a ha)
 end LPBird
 
-
 -- StochasticGames.BoundedLinearProgram
 /- ## A tight point in a bounded linear system
 
@@ -6176,7 +5957,6 @@ tight rows as possible. Any nonzero direction annihilated by those rows can
 be signed to keep the objective from increasing. Move along it until another
 row becomes tight, contradicting the choice of point.
 -/
-
 
 namespace StochasticGames
 namespace BoundedLinearProgram
@@ -6329,7 +6109,6 @@ numerator integral. This gives a uniform positive gap for a coordinate
 of any nonsingular tight basis.
 -/
 
-
 namespace StochasticGames
 namespace DeterminantGap
 
@@ -6409,7 +6188,6 @@ end StochasticGames
 -- StochasticGames.TightRows
 /- # Selecting a nonsingular system of active rows -/
 
-
 namespace StochasticGames.TightRows
 
 variable {K k n : Type*} [Field K] [Fintype n]
@@ -6462,7 +6240,6 @@ Find a point with spanning tight rows, use those rows as a basis, and apply
 the determinant gap. Minimizing the slack tests exact feasibility. Maximizing
 a common margin performs the same step for a system with strict rows.
 -/
-
 
 namespace StochasticGames
 namespace LinearFeasibilityGap
@@ -6535,22 +6312,6 @@ theorem exists_point_with_gap (A : Matrix κ ι ℤ) (b : κ → ℤ) (D : ℚ) 
   unfold determinantBound
   exact_mod_cast bound
 
-/-- A feasible slack strictly smaller than the uniform gap can be replaced by
-an exact zero slack. -/
-theorem exists_zero_slack (A : Matrix κ ι ℤ) (b : κ → ℤ) (D : ℚ) (h : ℤ)
-    (Dpos : 0 < D) (hpos : 0 < h) (entryBound : ∀ i j, |A i j| ≤ h)
-    (bounded : Bounded (rationalMatrix A) (rationalRhs b D))
-    (slack : ι) (nonnegative :
-      ∀ y, Feasible (rationalMatrix A) (rationalRhs b D) y → 0 ≤ y slack)
-    {x : ι → ℚ} (feasible : Feasible (rationalMatrix A) (rationalRhs b D) x)
-    (small : x slack < 1 / (D * determinantBound ι h)) :
-    ∃ y, Feasible (rationalMatrix A) (rationalRhs b D) y ∧ y slack = 0 := by
-  obtain ⟨y, feasibleY, smaller, gap⟩ :=
-    exists_point_with_gap A b D h Dpos hpos entryBound bounded (LinearMap.proj slack) feasible
-  refine ⟨y, feasibleY, le_antisymm ?_ (nonnegative y feasibleY)⟩
-  by_contra! positive
-  exact (not_lt_of_ge (gap slack positive)) (lt_of_le_of_lt smaller small)
-
 /-- Any strictly positive feasible margin can be replaced by one at least the
 uniform gap, while satisfying the same weak rows. -/
 theorem exists_uniform_margin (A : Matrix κ ι ℤ) (b : κ → ℤ) (D : ℚ) (h : ℤ)
@@ -6571,34 +6332,6 @@ end StochasticGames
 -- StochasticGames.BinarySize
 /- Elementary binary length bounds for arithmetic and indexing. -/
 
-
-namespace StochasticGames.BinarySize
-
-theorem size_mul_le (a b : ℕ) : (a * b).size ≤ a.size + b.size := by
-  rw [Nat.size_le, pow_add]
-  exact (Nat.mul_le_mul_right b (Nat.lt_size_self a).le).trans_lt
-    (Nat.mul_lt_mul_of_pos_left (Nat.lt_size_self b) (by positivity))
-
-theorem size_succ_le (a : ℕ) : (a + 1).size ≤ a.size + 1 := by
-  rw [Nat.size_le, pow_succ]
-  have below := Nat.lt_size_self a
-  omega
-
-theorem size_le_self (a : ℕ) : a.size ≤ a :=
-  Nat.size_le.mpr Nat.lt_two_pow_self
-
-theorem size_mul_pow_two_le (d k : ℕ) : (d * 2 ^ k).size ≤ d.size + k := by
-  rw [Nat.size_le, pow_add]
-  exact Nat.mul_lt_mul_of_pos_right (Nat.lt_size_self d) (by positivity)
-
-theorem size_mul_pow_three_le (d k : ℕ) : (d * 3 ^ k).size ≤ d.size + 2 * k := by
-  have bound : 3 ^ k ≤ 2 ^ (2 * k) := by
-    rw [pow_mul]
-    exact Nat.pow_le_pow_left (by decide : 3 ≤ 2 ^ 2) _
-  exact (Nat.size_le_size (Nat.mul_le_mul_left d bound)).trans (size_mul_pow_two_le d _)
-
-end StochasticGames.BinarySize
-
 -- Kintali.LinearProgramming.System
 /-
 # Integer rows for exact rational feasibility
@@ -6607,7 +6340,6 @@ Multiply each rational inequality by the product of the positive denominators
 in that row, including its right-hand side.  Feasibility is unchanged, and the
 binary length of each resulting entry is bounded by the length of its own row.
 -/
-
 
 namespace Kintali.LinearProgramming
 
@@ -6633,13 +6365,6 @@ def Bounded (P : System Row Var) : Prop :=
 instance [Fintype Row] (P : System Row Var) (x : Var → ℚ) : Decidable (P.Feasible x) :=
   inferInstanceAs (Decidable (∀ i, P.matrix.mulVec x i ≤ (P.rhs i : ℚ)))
 
-/-- One common positive multiplier per row. -/
-def rowScale (a : Var → ℚ) (b : ℚ) : ℕ :=
-  b.den * ∏ j, (a j).den
-
-theorem rowScale_pos (a : Var → ℚ) (b : ℚ) : 0 < rowScale a b :=
-  Nat.mul_pos b.den_pos (Finset.prod_pos (fun j _ => (a j).den_pos))
-
 /-- Integer encoding of a rational coefficient whose denominator divides `D`. -/
 def scaleEntry (D : ℕ) (q : ℚ) : ℤ :=
   q.num * (D / q.den : ℕ)
@@ -6655,60 +6380,6 @@ theorem scaleEntry_cast {D : ℕ} (q : ℚ) (divides : q.den ∣ D) :
     _ = ((D / q.den : ℕ) : ℚ) * (q.den : ℚ) * q := by rw [num]; ring
     _ = _ := congrArg (· * q) multiple
 
-def ofRational (A : Matrix Row Var ℚ) (b : Row → ℚ) : System Row Var where
-  coeff i j := scaleEntry (rowScale (A i) (b i)) (A i j)
-  rhs i := scaleEntry (rowScale (A i) (b i)) (b i)
-
-theorem ofRational_coeff (A : Matrix Row Var ℚ) (b : Row → ℚ) (i : Row) (j : Var) :
-    (((ofRational A b).coeff i j : ℤ) : ℚ) = (rowScale (A i) (b i) : ℚ) * A i j := by
-  apply scaleEntry_cast
-  exact (Finset.dvd_prod_of_mem (fun k => (A i k).den) (Finset.mem_univ j)).trans
-    (dvd_mul_left _ _)
-
-theorem ofRational_rhs (A : Matrix Row Var ℚ) (b : Row → ℚ) (i : Row) :
-    (((ofRational A b).rhs i : ℤ) : ℚ) = (rowScale (A i) (b i) : ℚ) * b i := by
-  apply scaleEntry_cast
-  exact dvd_mul_right _ _
-
-theorem ofRational_mulVec (A : Matrix Row Var ℚ) (b : Row → ℚ) (x : Var → ℚ) (i : Row) :
-    (ofRational A b).matrix.mulVec x i = (rowScale (A i) (b i) : ℚ) * A.mulVec x i := by
-  change (∑ j, (((ofRational A b).coeff i j : ℤ) : ℚ) * x j) = _
-  simp_rw [ofRational_coeff, mul_assoc]
-  exact (Finset.mul_sum ..).symm
-
-theorem feasible_ofRational_iff (A : Matrix Row Var ℚ) (b : Row → ℚ) (x : Var → ℚ) :
-    (ofRational A b).Feasible x ↔ StochasticGames.BoundedLinearProgram.Feasible A b x := by
-  unfold Feasible StochasticGames.BoundedLinearProgram.Feasible
-  apply forall_congr'
-  intro i
-  have pos : (0 : ℚ) < rowScale (A i) (b i) := by exact_mod_cast rowScale_pos (A i) (b i)
-  rw [ofRational_mulVec, ofRational_rhs, mul_le_mul_iff_right₀ pos]
-
-omit [Fintype Var] in
-theorem prod_size_le (s : Finset Var) (a : Var → ℕ) :
-    (∏ j ∈ s, a j).size ≤ 1 + ∑ j ∈ s, (a j).size := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert j s hj ih =>
-    rw [Finset.prod_insert hj, Finset.sum_insert hj]
-    have h := StochasticGames.BinarySize.size_mul_le (a j) (∏ k ∈ s, a k)
-    omega
-
-theorem rowScale_size (a : Var → ℚ) (b : ℚ) :
-    (rowScale a b).size ≤ 1 + b.den.size + ∑ j, (a j).den.size := by
-  have h := StochasticGames.BinarySize.size_mul_le b.den (∏ j, (a j).den)
-  have k := prod_size_le Finset.univ (fun j => (a j).den)
-  unfold rowScale
-  omega
-
-theorem scaleEntry_size (D : ℕ) (q : ℚ) :
-    (scaleEntry D q).natAbs.size ≤ q.num.natAbs.size + D.size := by
-  unfold scaleEntry
-  rw [Int.natAbs_mul, Int.natAbs_natCast]
-  exact (StochasticGames.BinarySize.size_mul_le _ _).trans
-    (Nat.add_le_add_left (Nat.size_le_size (Nat.div_le_self D q.den)) _)
-
 end System
 
 end Kintali.LinearProgramming
@@ -6722,7 +6393,6 @@ one table at a time. Each lookup in a stage reads a previously materialized
 integer. The stage bound also bounds the intermediate partial sums in its two
 dot products.
 -/
-
 
 namespace Kintali.LinearProgramming
 
@@ -6823,123 +6493,10 @@ This is a total exact reference implementation for the LP call in §3 of
 Kintali's paper. Polynomial-time decision requires another algorithm.
 -/
 
-
 namespace Kintali.LinearProgramming
 
 open scoped BigOperators
 open StochasticGames
-
-def rowSelections (m : ℕ) : (n : ℕ) → List (Fin n → Fin m)
-  | 0 => [fun i => i.elim0]
-  | n + 1 => (List.finRange m).flatMap fun i =>
-    (rowSelections m n).map (Fin.cons i)
-
-theorem mem_rowSelections {m n : ℕ} (rows : Fin n → Fin m) : rows ∈ rowSelections m n := by
-  induction n with
-  | zero =>
-    rw [rowSelections, List.mem_singleton]
-    funext i
-    exact i.elim0
-  | succ n ih =>
-    apply List.mem_flatMap.mpr
-    refine ⟨rows 0, List.mem_finRange _, List.mem_map.mpr ⟨Fin.tail rows, ih _, ?_⟩⟩
-    funext i
-    exact Fin.cases rfl (fun _ => rfl) i
-
-theorem length_rowSelections (m n : ℕ) : (rowSelections m n).length = m ^ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    simp [rowSelections, List.length_flatMap, ih, pow_succ, Nat.mul_comm]
-
-namespace System
-
-variable {m n : ℕ} (P : System (Fin m) (Fin n))
-
-def basisMatrix (rows : Fin n → Fin m) : Matrix (Fin n) (Fin n) ℤ :=
-  P.coeff.submatrix rows id
-
-def basisPoint (rows : Fin n → Fin m) (den : ℤ) : Fin n → ℚ :=
-  fun j => Rat.divInt (determinant ((P.basisMatrix rows).updateCol j (P.rhs ∘ rows))) den
-
-def checkedBasis (rows : Fin n → Fin m) : Option (Fin n → ℚ) :=
-  let den := determinant (P.basisMatrix rows)
-  if den = 0 then none else
-    let x := P.basisPoint rows den
-    if P.Feasible x then some x else none
-
-/-- Enumerate the row selections until one supplies a feasible point. -/
-def solve : Option (Fin n → ℚ) :=
-  (rowSelections m n).findSome? P.checkedBasis
-
-theorem checkedBasis_spec {rows : Fin n → Fin m} {x : Fin n → ℚ}
-    (hit : P.checkedBasis rows = some x) :
-    determinant (P.basisMatrix rows) ≠ 0 ∧ P.Feasible x ∧
-      x = P.basisPoint rows (determinant (P.basisMatrix rows)) := by
-  unfold checkedBasis at hit
-  dsimp only at hit
-  split at hit
-  · contradiction
-  · rename_i den
-    split at hit
-    · rename_i feasible
-      cases hit
-      exact ⟨den, feasible, rfl⟩
-    · contradiction
-
-theorem solve_sound {x : Fin n → ℚ} (hit : P.solve = some x) : P.Feasible x := by
-  obtain ⟨rows, _, h⟩ := List.exists_of_findSome?_eq_some hit
-  exact (P.checkedBasis_spec h).2.1
-
-private theorem exists_checkedBasis (bounded : P.Bounded) {x : Fin n → ℚ}
-    (feasible : P.Feasible x) : ∃ rows y, P.checkedBasis rows = some y := by
-  obtain ⟨y, hy, _, kernel⟩ := BoundedLinearProgram.exists_tight_point
-    P.matrix (fun i => (P.rhs i : ℚ)) bounded 0 feasible
-  obtain ⟨rows, active, regular⟩ := TightRows.exists_active_nonsingular_submatrix _ _ kernel
-  let M := P.basisMatrix rows
-  let b := P.rhs ∘ rows
-  have den : M.det ≠ 0 := by
-    intro zero
-    apply regular
-    change ((Int.castRingHom ℚ).mapMatrix M).det = 0
-    rw [← (Int.castRingHom ℚ).map_det, zero, map_zero]
-  have tight : ((Int.castRingHom ℚ).mapMatrix M).mulVec (fun j => (1 : ℚ) * y j) =
-      (fun i => (b i : ℚ)) := by
-    simp only [one_mul]
-    funext i
-    exact (BoundedLinearProgram.mem_tightRows _ _ _ _).mp (active i)
-  have point : P.basisPoint rows (determinant M) = y := by
-    funext j
-    have idn := DeterminantGap.cramer_scaled_coordinate M b (1 : ℚ) y tight j
-    simp only [one_mul] at idn
-    change Rat.divInt (determinant (M.updateCol j b)) (determinant M) = _
-    rw [determinant_eq, determinant_eq, Rat.divInt_eq_div, div_eq_iff (Int.cast_ne_zero.mpr den)]
-    rw [mul_comm, idn, Matrix.cramer_apply]
-  refine ⟨rows, y, ?_⟩
-  change (if determinant M = 0 then none else
-    if P.Feasible (P.basisPoint rows (determinant M)) then some _ else none) = some y
-  have feasibleY : P.Feasible y := hy
-  rw [if_neg (by simpa using den), point, if_pos feasibleY]
-
-/-- On bounded systems the negative answer certifies infeasibility. -/
-theorem solve_eq_none_iff (bounded : P.Bounded) : P.solve = none ↔ ¬ ∃ x, P.Feasible x := by
-  constructor
-  · intro miss feasible
-    obtain ⟨x, hx⟩ := feasible
-    obtain ⟨rows, y, hit⟩ := P.exists_checkedBasis bounded hx
-    have failure := List.findSome?_eq_none_iff.mp miss rows (mem_rowSelections _)
-    rw [hit] at failure
-    contradiction
-  · intro empty
-    cases h : P.solve with
-    | none => rfl
-    | some x => exact (empty ⟨x, P.solve_sound h⟩).elim
-
-theorem solve_isSome_iff (bounded : P.Bounded) : P.solve.isSome ↔ ∃ x, P.Feasible x := by
-  rw [Option.isSome_iff_ne_none, ne_eq, P.solve_eq_none_iff bounded]
-  exact Classical.not_not
-
-end System
 
 end Kintali.LinearProgramming
 
@@ -6952,7 +6509,6 @@ when the integer coefficients and right-hand sides have magnitude at most `h`.
 Reduction to lowest terms preserves the bounds.
 -/
 
-
 namespace Kintali.LinearProgramming
 
 open StochasticGames
@@ -6962,74 +6518,12 @@ def minorBound (n h : ℕ) : ℕ := n.factorial * h ^ n
 theorem minorBound_pos {h : ℕ} (n : ℕ) (positive : 0 < h) : 0 < minorBound n h :=
   Nat.mul_pos n.factorial_pos (Nat.pow_pos positive)
 
-theorem power_size_le (a n : ℕ) : (a ^ n).size ≤ 1 + n * a.size := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, Nat.succ_mul]
-    have h := BinarySize.size_mul_le (a ^ n) a
-    omega
-
-theorem minorBound_size (n h : ℕ) :
-    (minorBound n h).size ≤ 1 + n * (n.size + h.size) := by
-  have bound : minorBound n h ≤ (n * h) ^ n := by
-    rw [mul_pow]
-    exact Nat.mul_le_mul_right _ n.factorial_le_pow
-  exact ((Nat.size_le_size bound).trans (power_size_le _ _)).trans
-    (Nat.add_le_add_left (Nat.mul_le_mul_left n (BinarySize.size_mul_le n h)) _)
-
 theorem determinant_natAbs_le {n h : ℕ} (M : Matrix (Fin n) (Fin n) ℤ)
     (entries : ∀ i j, |M i j| ≤ (h : ℤ)) : (determinant M).natAbs ≤ minorBound n h := by
   have bound := DeterminantGap.det_abs_le_of_entries M (h : ℤ) entries
   rw [determinant_eq]
   rw [← Nat.cast_le (α := ℤ), Int.natCast_natAbs]
   simpa [minorBound] using bound
-
-theorem divInt_parts_le (p d : ℤ) (hd : d ≠ 0) :
-    (Rat.divInt p d).num.natAbs ≤ p.natAbs ∧ (Rat.divInt p d).den ≤ d.natAbs := by
-  let q := Rat.divInt p d
-  obtain ⟨c, hc, hd'⟩ := Rat.num_den_mk (q := q) hd rfl
-  have hc0 : c ≠ 0 := by
-    intro zero
-    exact hd (by simpa [zero] using hd')
-  have pos : 0 < c.natAbs := Int.natAbs_pos.mpr hc0
-  have num := congrArg Int.natAbs hc
-  have den := congrArg Int.natAbs hd'
-  simp only [Int.natAbs_mul, Int.natAbs_natCast] at num den
-  change q.num.natAbs ≤ _ ∧ q.den ≤ _
-  exact ⟨num ▸ Nat.le_mul_of_pos_left _ pos, den ▸ Nat.le_mul_of_pos_left _ pos⟩
-
-namespace System
-
-variable {m n : ℕ} (P : System (Fin m) (Fin n))
-
-/-- A bound on the signed magnitude of every stored integer. -/
-def HeightAtMost (h : ℕ) : Prop :=
-  (∀ i j, |P.coeff i j| ≤ (h : ℤ)) ∧ (∀ i, |P.rhs i| ≤ (h : ℤ))
-
-theorem solve_coordinate_size {x : Fin n → ℚ} {h : ℕ}
-    (hit : P.solve = some x) (height : P.HeightAtMost h) (j : Fin n) :
-    (x j).num.natAbs.size ≤ 1 + n * (n.size + h.size) ∧
-    (x j).den.size ≤ 1 + n * (n.size + h.size) := by
-  obtain ⟨rows, _, accepted⟩ := List.exists_of_findSome?_eq_some hit
-  obtain ⟨nonzero, _, rfl⟩ := P.checkedBasis_spec accepted
-  let M := P.basisMatrix rows
-  let num := determinant (M.updateCol j (P.rhs ∘ rows))
-  let den := determinant M
-  have denBound : den.natAbs ≤ minorBound n h :=
-    determinant_natAbs_le M (fun i k => height.1 (rows i) k)
-  have numBound : num.natAbs ≤ minorBound n h := by
-    apply determinant_natAbs_le
-    intro i k
-    rw [Matrix.updateCol_apply]
-    split
-    · exact height.2 (rows i)
-    · exact height.1 (rows i) k
-  have bounds := divInt_parts_le num den nonzero
-  exact ⟨(Nat.size_le_size (bounds.1.trans numBound)).trans (minorBound_size ..),
-    (Nat.size_le_size (bounds.2.trans denBound)).trans (minorBound_size ..)⟩
-
-end System
 
 end Kintali.LinearProgramming
 
@@ -7043,7 +6537,6 @@ For a represented row, the residual after that correction times the pivot
 denominator is an integer. The gap bound forces that integer to vanish.
 Rows separated from zero stay feasible under the same correction.
 -/
-
 
 namespace Kintali.LinearProgramming
 
@@ -7210,7 +6703,6 @@ endpoints and handles ties using an open lower and a closed upper endpoint.
 The inverse starting precision has polynomial binary length.
 -/
 
-
 namespace Kintali.LinearProgramming
 
 namespace SlackWindow
@@ -7324,11 +6816,6 @@ theorem tiny (m n : ℕ) {h : ℕ} (positive : 0 < h) (l : Fin (m + 1)) :
       (mul_le_mul_of_nonneg_left geometric ep.le) (mul_nonneg Hp.le Kp.le)
     _ = 1 := last
 
-theorem divisor_size (m n h : ℕ) :
-    (divisor m n h).size ≤ (height n h).size + (1 + (m + 1) * (radix n h).size) :=
-  (StochasticGames.BinarySize.size_mul_le _ _).trans
-    (Nat.add_le_add_left (power_size_le _ _) _)
-
 end SlackWindow
 
 end Kintali.LinearProgramming
@@ -7340,7 +6827,6 @@ Extending a nonsingular pivot with one more row and one more column tests the
 corresponding residual coefficient. A Cramer identity computes the bordered
 determinant, including when the starting minor has dimension zero.
 -/
-
 
 namespace Kintali.LinearProgramming
 
@@ -7408,7 +6894,6 @@ the rank. At termination the bordered determinant identity shows that all
 selected rows are represented by the lifted adjugate.
 -/
 
-
 namespace Kintali.LinearProgramming
 
 open scoped BigOperators
@@ -7443,9 +6928,6 @@ def pairs (m n : ℕ) : List (Fin m × Fin n) := (List.finRange m).product (List
 theorem pair_mem (p : Fin m × Fin n) : p ∈ pairs m n := by
   obtain ⟨i,j⟩ := p
   simp [pairs]
-
-theorem pairs_length (m n : ℕ) : (pairs m n).length = m * n :=
-  (List.length_product (List.finRange m) (List.finRange n)).trans (by simp)
 
 def next? (s : Minor m n) (P : System (Fin m) (Fin n)) (active : Fin m → Bool) :
     Option (Fin m × Fin n) :=
@@ -7605,7 +7087,6 @@ rational point. The procedure searches slack intervals and bordered
 minors, with no call to an LP solver.
 -/
 
-
 namespace Kintali.LinearProgramming.System
 
 open SlackWindow
@@ -7666,26 +7147,6 @@ theorem recover_feasible (h : ℕ) (x : Fin n → ℚ) (positive : 0 < h)
       exact Or.inr (enlarged.trans ((mul_le_mul_of_nonneg_right Kge an).trans far.le))
   · exact (mul_le_mul_of_nonneg_left (add_le_add (le_refl a) enlarged) (by positivity : (0 : ℚ) ≤ g)).trans_lt
       (tiny m n positive l)
-
-/-- A rowwise residual bound for the original rational input. Each tolerance
-is divided by the positive multiplier actually used to clear its row. -/
-theorem recover_rational_feasible (A : Matrix (Fin m) (Fin n) ℚ) (b : Fin m → ℚ)
-    (h : ℕ) (x : Fin n → ℚ) (positive : 0 < h)
-    (coeff : ∀ i j, |(ofRational A b).coeff i j| ≤ (h : ℤ))
-    (approximate : ∀ i, A.mulVec x i ≤ b i + precision m n h / rowScale (A i) (b i)) :
-    StochasticGames.BoundedLinearProgram.Feasible A b ((ofRational A b).recover h x) := by
-  apply (feasible_ofRational_iff ..).mp
-  apply recover_feasible _ _ x positive coeff
-  intro i
-  rw [slack, ofRational_mulVec, ofRational_rhs]
-  let D : ℚ := rowScale (A i) (b i)
-  have pos : 0 < D := by
-    change (0 : ℚ) < (rowScale (A i) (b i) : ℚ)
-    exact_mod_cast rowScale_pos (A i) (b i)
-  have inequality : A.mulVec x i - b i ≤ precision m n h / D := by linarith [approximate i]
-  have multiplied := (le_div_iff₀ pos).mp inequality
-  change _ ≤ D * _ - D * _
-  linarith only [multiplied]
 
 end Kintali.LinearProgramming.System
 
@@ -8148,7 +7609,6 @@ theorem capP : IsPolyTime cap := by
   have m := lenP (isPolyTime_fst (α:=Grid) (β:=ℕ))
   have k := LPRounding.plus (LPRounding.times (LPRounding.times (isPolyTime_const 2) m) isPolyTime_snd) (isPolyTime_const 1)
   exact LPRounding.times (LPRounding.clockPow k isPolyTime_fst) isPolyTime_snd
-set_option maxHeartbeats 1600000 in
 theorem evalP : IsPolyTime eval := by
   have template : IsPolyTime exemplar := cellsP isPolyTime_fst (BudgetPadding.left (BudgetPadding.left (isPolyTime_pair capP capP)))
   have budget : IsPolyTime pad := isPolyTime_comp (g:=fun v : List (List (ℕ × ℕ)) => List.replicate ((bitEncode v).length+1) true) template isPolyTime_unaryBitLenSucc
