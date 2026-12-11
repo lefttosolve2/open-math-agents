@@ -1,0 +1,17 @@
+{
+  "id": "kagey-104-k5-minus-edge-mean",
+  "title": "Conjectured minimal mean edge length of a planar K5-minus-edge drawing",
+  "statement": "Over planar straight-line embeddings of $K_5\\setminus\\{e\\}$ in the Euclidean plane with shortest edge of length $1$, is the infimum of the mean of the nine edge lengths $(3\\sqrt{3}+4+\\sqrt{28})/9$?",
+  "why_open": "The caption in Peter Kagey’s Problem 104 labels the displayed embedding of the five-vertex graph as conjecturally minimal and gives its mean length. The original problem asks for the infimum.",
+  "references": [
+    "https://peterkagey.com/problems/104/"
+  ],
+  "fields": [
+    "Geometry",
+    "Graph Theory"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
