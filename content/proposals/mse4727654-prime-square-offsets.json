@@ -1,0 +1,17 @@
+{
+  "id": "mse4727654-prime-square-offsets",
+  "title": "Uniform bounds for primes that can be shifted to coprime squares",
+  "statement": "The conjecture asserts that some nondecreasing $f$ with $f(m)\\to\\infty$ and $f(m)/m\\to0$ allows a uniform bound on the number of primes $p\\le f(m)$ for which $km+p$ is a square coprime to $m$ for some positive integer $k$. In fact for every $f(m)\\to\\infty$ and every proposed bound, arbitrarily large prime moduli $m$ admit at least that many qualifying primes.",
+  "why_open": "The original question has no answer. A comment points to finding simultaneous square residues, leaving the arbitrary-size condition on the modulus and the resulting uniform-bound claim to be proved.",
+  "references": [
+    "https://math.stackexchange.com/questions/4727654/help-me-disprove-a-conjecture-about-square-numbers"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "user1114342"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
