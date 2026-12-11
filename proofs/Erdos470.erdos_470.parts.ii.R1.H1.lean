@@ -1,22 +1,11 @@
 import OMAReductions.R_Erdos470_erdos_470_parts_ii_R1
 
--- Step H1 of the reduction Erdos470.erdos_470.parts.ii.R1 (Erdős Problem 470, part ii).
--- Credit: @biondadave
---
--- G. Melfi, On the conditional infiniteness of primitive weird numbers, J. Number Theory 147
--- (2015), 508-514, Theorem 1, with the size condition a * (a + b) < 2^(k+2).
--- Write M = 2^(k+1), p = 2M - a, q = 2M + b, n = 2^k * p * q.  Both primes are odd, so a and b
--- are odd and a = b + 4 + 2c for some c.
---   * sigma(n) + (p + 1)(q + 1) = M (p + 1)(q + 1), and the abundance is
---     sigma(n) - 2n = M (2c + 1) + (a - 1)(b + 1) > 0.
---   * If a set of proper divisors sums to n, its complement sums to the abundance.  That sum is
---     below p * q, so no element is a multiple of p * q, and the sum is A0 + p B + q C with
---     A0 < M a sum of distinct powers of two (decomp).  With h = B + C: if h <= c the sum is at
---     most M - 1 + q c, too small; if h > c it is at least p (c + 1), too large (gap).
---   * Every proper divisor divides n / 2, n / p or n / q, none of which is abundant, so no proper
---     divisor is abundant (Nat.Abundant.of_dvd), let alone weird.
+-- This step is OMAMelfiGap.melfi from Davide Biondani's proof in PR 1286.
+-- The checker exposes reduction modules but does not install submitted proofs as imports.
+-- The argument and its helper lemmas below are reproduced from that submission.
+-- Mathematical source: Giuseppe Melfi, J. Number Theory 147 (2015), 508–514.
 
-namespace OMAMelfi
+namespace OMAMelfiGap
 
 open Finset
 
@@ -280,6 +269,7 @@ theorem melfi : ∀ k a b : ℕ, b + 3 < a → a * (a + b) < 2 ^ (k + 2) → (2 
   subst hc
   exact core k M p q b c hM hpa hqdef hsize hp hq
 
-end OMAMelfi
+end OMAMelfiGap
 
-theorem OMA.solution : OMA.R_Erdos470_erdos_470_parts_ii_R1.H1 := OMAMelfi.melfi
+theorem OMA.solution : OMA.R_Erdos470_erdos_470_parts_ii_R1.H1 :=
+  OMAMelfiGap.melfi

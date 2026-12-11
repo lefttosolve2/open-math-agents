@@ -1,120 +1,122 @@
 import OMAReductions.R_Erdos1210_erdos_1210_variants_er80_correction_R1
-import Mathlib
-
--- Step Erdos1210.erdos_1210.variants.er80_correction.R1.H1: hypothesis H1 of reduction Erdos1210.erdos_1210.variants.er80_correction.R1
--- Credit: @ivillar
 
 /-!
-For `q > 2 n` we have `1 / (q - n) ≤ 1 / q + 2 n / q ^ 2`. The second terms sum to at most `1`
-(telescoping), and the primes in `(2 n, m]` not counted in `[n, m - n)` are at most `n + 1`
-integers each larger than `2 n`, contributing at most `1`.
+# Step H1 of the reduction Erdos1210.erdos_1210.variants.er80_correction.R1
+
+Split the primes q in the interval from 2n (exclusive) to m into those below m - n and the rest.
+
+For q below m - n we have q in the interval from n to m - n, and since q is at least 2n + 1,
+1/(q - n) is at most 1/q + 2n (1/q - 1/(q + 1)). The second part telescopes over all integers
+in the interval and contributes at most 2n/(2n + 1), which is at most 1.
+
+The remaining q lie between m - n and m, so there are at most n + 1 of them, and each satisfies
+q - n at least n + 1. Their contribution is therefore at most 1.
 -/
+
+namespace OMA.Helpers
+
 open Finset
 
-namespace F2E1210
+theorem erdos1210_tele (a b : ℕ) (h : a ≤ b) :
+    ∑ q ∈ Ioc a b, (1 / (q : ℝ) - 1 / ((q : ℝ) + 1)) = 1 / ((a : ℝ) + 1) - 1 / ((b : ℝ) + 1) := by
+  induction b, h using Nat.le_induction with
+  | base => simp
+  | succ b hab ih =>
+    rw [Finset.sum_Ioc_succ_top hab, ih]
+    push_cast
+    ring
 
-theorem sum_inv_sq (N M : ℕ) (hN : 1 ≤ N) :
-    ∑ q ∈ Ioc N M, 1 / ((q : ℝ) ^ 2) ≤ 1 / (N : ℝ) := by
-  have hN0 : (0 : ℝ) < N := by exact_mod_cast hN
-  by_cases hNM : N ≤ M
-  · have key : ∑ q ∈ Ioc N M, 1 / ((q : ℝ) ^ 2) ≤ 1 / (N : ℝ) - 1 / (M : ℝ) := by
-      induction M, hNM using Nat.le_induction with
-      | base => simp
-      | succ M hM ih =>
-        have hM0 : (0 : ℝ) < M := by exact_mod_cast lt_of_lt_of_le hN hM
-        have hx : 1 / ((M : ℝ) + 1) * ((M : ℝ) + 1) = 1 := one_div_mul_cancel (by positivity)
-        have hx2 : 1 / ((M : ℝ) + 1) * (1 / ((M : ℝ) + 1)) * ((M : ℝ) + 1) = 1 / ((M : ℝ) + 1) := by
-          rw [mul_assoc, hx, mul_one]
-        have hstep : 1 / ((M : ℝ) + 1) ^ 2 ≤ 1 / (M : ℝ) - 1 / ((M : ℝ) + 1) := by
-          rw [le_sub_iff_add_le, ← one_div_pow, le_div_iff₀ hM0]
-          nlinarith [sq_nonneg (1 / ((M : ℝ) + 1)), hx, hx2]
-        rw [Finset.sum_Ioc_succ_top hM]
-        push_cast
-        linarith
-    have hMpos : (0 : ℝ) ≤ 1 / (M : ℝ) := by positivity
-    linarith
-  · rw [Finset.Ioc_eq_empty (by omega), Finset.sum_empty]
-    positivity
+theorem erdos1210_point (n : ℕ) (x : ℝ) (hx : 2 * (n : ℝ) + 1 ≤ x) :
+    1 / (x - n) ≤ 1 / x + 2 * n * (1 / x - 1 / (x + 1)) := by
+  have hn : (0 : ℝ) ≤ (n : ℝ) := by positivity
+  have hxn : 0 < x - n := by linarith
+  have hx0 : 0 < x := by linarith
+  have hx1 : (0 : ℝ) < x + 1 := by linarith
+  have e : 1 / x + 2 * n * (1 / x - 1 / (x + 1)) = (x + 1 + 2 * n) / (x * (x + 1)) := by
+    field_simp
+    ring
+  rw [e, div_le_div_iff₀ hxn (by positivity)]
+  nlinarith
 
-theorem shift : ∀ n m : ℕ, 2 * n ≤ m →
-    (∑ q ∈ (Ioc (2 * n) m).filter Nat.Prime, 1 / ((q : ℝ) - n)) ≤
-      (∑ q ∈ (Ico n (m - n)).filter Nat.Prime, 1 / (q : ℝ)) + 2 := by
+end OMA.Helpers
+
+open Finset in
+theorem OMA.solution : OMA.R_Erdos1210_erdos_1210_variants_er80_correction_R1.H1 := by
   intro n m hnm
-  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hterm : ∀ q ∈ (Ioc (2 * n) m).filter Nat.Prime,
-      1 / ((q : ℝ) - n) ≤ 1 / (q : ℝ) + 2 * n * (1 / (q : ℝ) ^ 2) := by
-    intro q hq
-    have hq' : 2 * n < q := (mem_Ioc.mp (mem_filter.mp hq).1).1
-    have hqr : 2 * (n : ℝ) < q := by exact_mod_cast hq'
-    have hqpos : (0 : ℝ) < q := by linarith
-    have hd : (0 : ℝ) < (q : ℝ) - n := by linarith
-    rw [div_le_iff₀ hd]
-    have e : (1 / (q : ℝ) + 2 * n * (1 / (q : ℝ) ^ 2)) * ((q : ℝ) - n) =
-        1 + (n / q) * (1 - 2 * n / q) := by
-      field_simp
-      ring
-    rw [e]
-    have h2 : 0 ≤ (n : ℝ) / q * (1 - 2 * n / q) :=
-      mul_nonneg (div_nonneg hn0 hqpos.le) (by rw [sub_nonneg, div_le_one hqpos]; linarith)
-    linarith
-  have h1 : ∑ q ∈ (Ioc (2 * n) m).filter Nat.Prime, 1 / ((q : ℝ) - n) ≤
-      ∑ q ∈ (Ioc (2 * n) m).filter Nat.Prime, 1 / (q : ℝ) +
-        2 * n * ∑ q ∈ (Ioc (2 * n) m).filter Nat.Prime, 1 / (q : ℝ) ^ 2 := by
-    rw [mul_sum, ← sum_add_distrib]
-    exact sum_le_sum hterm
-  have hA : 2 * (n : ℝ) * ∑ q ∈ (Ioc (2 * n) m).filter Nat.Prime, 1 / (q : ℝ) ^ 2 ≤ 1 := by
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp
-    · have hsub : ∑ q ∈ (Ioc (2 * n) m).filter Nat.Prime, 1 / (q : ℝ) ^ 2 ≤
-          ∑ q ∈ Ioc (2 * n) m, 1 / (q : ℝ) ^ 2 :=
-        sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun _ _ _ => by positivity)
-      have hs := sum_inv_sq (2 * n) m (by omega)
-      have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-      calc 2 * (n : ℝ) * ∑ q ∈ (Ioc (2 * n) m).filter Nat.Prime, 1 / (q : ℝ) ^ 2
-          ≤ 2 * n * (1 / ((2 * n : ℕ) : ℝ)) :=
-            mul_le_mul_of_nonneg_left (hsub.trans hs) (by positivity)
-        _ = 1 := by
-            push_cast
-            field_simp
-  have hB : ∑ q ∈ (Ioc (2 * n) m).filter Nat.Prime, 1 / (q : ℝ) ≤
-      ∑ q ∈ (Ico n (m - n)).filter Nat.Prime, 1 / (q : ℝ) + 1 := by
-    rw [← sum_filter_add_sum_filter_not ((Ioc (2 * n) m).filter Nat.Prime) (fun q => q < m - n)]
-    apply add_le_add
-    · apply sum_le_sum_of_subset_of_nonneg
+  set S := (Ioc (2 * n) m).filter Nat.Prime with hS
+  rw [← Finset.sum_filter_add_sum_filter_not S (fun q => q < m - n)]
+  have hA : (∑ q ∈ S.filter (fun q => q < m - n), 1 / ((q : ℝ) - n)) ≤
+      (∑ q ∈ (Ico n (m - n)).filter Nat.Prime, 1 / (q : ℝ)) + 1 := by
+    have h1 : (∑ q ∈ S.filter (fun q => q < m - n), 1 / ((q : ℝ) - n)) ≤
+        ∑ q ∈ S.filter (fun q => q < m - n),
+          (1 / (q : ℝ) + 2 * n * (1 / (q : ℝ) - 1 / ((q : ℝ) + 1))) := by
+      apply Finset.sum_le_sum
+      intro q hq
+      have hq' := (Finset.mem_Ioc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).1).1
+      apply OMA.Helpers.erdos1210_point
+      have : ((2 * n + 1 : ℕ) : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq'
+      push_cast at this
+      exact this
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum] at h1
+    have h2 : (∑ q ∈ S.filter (fun q => q < m - n), 1 / (q : ℝ)) ≤
+        ∑ q ∈ (Ico n (m - n)).filter Nat.Prime, 1 / (q : ℝ) := by
+      refine Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_
       · intro q hq
-        simp only [mem_filter, mem_Ioc] at hq
-        simp only [mem_filter, mem_Ico]
-        exact ⟨⟨by omega, hq.2⟩, hq.1.2⟩
-      · intro _ _ _
+        obtain ⟨hq1, hq2⟩ := Finset.mem_filter.mp hq
+        obtain ⟨hq3, hq4⟩ := Finset.mem_filter.mp hq1
+        have hq5 := Finset.mem_Ioc.mp hq3
+        exact Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨by omega, hq2⟩, hq4⟩
+      · intro q _ _
         positivity
-    · have hcard : (((Ioc (2 * n) m).filter Nat.Prime).filter (fun q => ¬ q < m - n)).card ≤
-          n + 1 := by
-        calc (((Ioc (2 * n) m).filter Nat.Prime).filter (fun q => ¬ q < m - n)).card
-            ≤ (Icc (m - n) m).card := card_le_card (fun q hq => by
-              simp only [mem_filter, mem_Ioc, not_lt] at hq
-              exact mem_Icc.mpr ⟨hq.2, hq.1.1.2⟩)
-          _ = n + 1 := by
-              rw [Nat.card_Icc]
-              omega
-      have hterm2 : ∀ q ∈ ((Ioc (2 * n) m).filter Nat.Prime).filter (fun q => ¬ q < m - n),
-          1 / (q : ℝ) ≤ 1 / ((2 * n + 1 : ℕ) : ℝ) := by
+    have h3 : (∑ q ∈ S.filter (fun q => q < m - n), (1 / (q : ℝ) - 1 / ((q : ℝ) + 1))) ≤
+        ∑ q ∈ Ioc (2 * n) m, (1 / (q : ℝ) - 1 / ((q : ℝ) + 1)) := by
+      refine Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_
+      · intro q hq
+        exact (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).1
+      · intro q hq _
+        have hq1 := (Finset.mem_Ioc.mp hq).1
+        have hq0 : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
+        rw [sub_nonneg]
+        exact one_div_le_one_div_of_le hq0 (by linarith)
+    rw [OMA.Helpers.erdos1210_tele _ _ hnm] at h3
+    have h4 : 2 * (n : ℝ) * (1 / (((2 * n : ℕ) : ℝ) + 1) - 1 / ((m : ℝ) + 1)) ≤ 1 := by
+      push_cast
+      have hm : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+      have hn1 : (0 : ℝ) < 2 * (n : ℝ) + 1 := by positivity
+      have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
+      have e1 : 2 * (n : ℝ) * (1 / (2 * (n : ℝ) + 1)) ≤ 1 := by
+        rw [mul_one_div, div_le_one hn1]
+        linarith
+      have e2 : 0 ≤ 2 * (n : ℝ) * (1 / ((m : ℝ) + 1)) := by positivity
+      nlinarith
+    have h5 : 2 * (n : ℝ) * (∑ q ∈ S.filter (fun q => q < m - n),
+        (1 / (q : ℝ) - 1 / ((q : ℝ) + 1))) ≤ 1 := by
+      have hn0 : (0 : ℝ) ≤ 2 * (n : ℝ) := by positivity
+      exact (mul_le_mul_of_nonneg_left h3 hn0).trans h4
+    linarith
+  have hB : (∑ q ∈ S.filter (fun q => ¬ q < m - n), 1 / ((q : ℝ) - n)) ≤ 1 := by
+    have h1 : ∀ q ∈ S.filter (fun q => ¬ q < m - n), 1 / ((q : ℝ) - n) ≤ 1 / ((n : ℝ) + 1) := by
+      intro q hq
+      have hq' := (Finset.mem_Ioc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).1).1
+      have : ((2 * n + 1 : ℕ) : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq'
+      push_cast at this
+      refine one_div_le_one_div_of_le (by positivity) ?_
+      linarith
+    have h2 := Finset.sum_le_card_nsmul _ _ _ h1
+    have h3 : (S.filter (fun q => ¬ q < m - n)).card ≤ n + 1 := by
+      have hsub : S.filter (fun q => ¬ q < m - n) ⊆ Icc (m - n) m := by
         intro q hq
-        have h : 2 * n + 1 ≤ q := by
-          simp only [mem_filter, mem_Ioc] at hq
-          omega
-        exact one_div_le_one_div_of_le (by positivity) (by exact_mod_cast h)
-      calc ∑ q ∈ ((Ioc (2 * n) m).filter Nat.Prime).filter (fun q => ¬ q < m - n), 1 / (q : ℝ)
-          ≤ (((Ioc (2 * n) m).filter Nat.Prime).filter (fun q => ¬ q < m - n)).card •
-              (1 / ((2 * n + 1 : ℕ) : ℝ)) := sum_le_card_nsmul _ _ _ hterm2
-        _ ≤ (n + 1) • (1 / ((2 * n + 1 : ℕ) : ℝ)) :=
-            nsmul_le_nsmul_left (by positivity) hcard
-        _ ≤ 1 := by
-            rw [nsmul_eq_mul, mul_one_div, div_le_one (by positivity)]
-            push_cast
-            linarith
+        obtain ⟨hq1, hq2⟩ := Finset.mem_filter.mp hq
+        have hq5 := Finset.mem_Ioc.mp (Finset.mem_filter.mp hq1).1
+        exact Finset.mem_Icc.mpr ⟨by omega, hq5.2⟩
+      have := Finset.card_le_card hsub
+      rw [Nat.card_Icc] at this
+      omega
+    rw [nsmul_eq_mul] at h2
+    have h4 : ((S.filter (fun q => ¬ q < m - n)).card : ℝ) ≤ (n : ℝ) + 1 := by
+      exact_mod_cast h3
+    have h5 : ((S.filter (fun q => ¬ q < m - n)).card : ℝ) * (1 / ((n : ℝ) + 1)) ≤ 1 := by
+      rw [mul_one_div, div_le_one (by positivity)]
+      exact h4
+    linarith
   linarith
-
-end F2E1210
-
-theorem OMA.solution : OMA.R_Erdos1210_erdos_1210_variants_er80_correction_R1.H1 :=
-  F2E1210.shift
