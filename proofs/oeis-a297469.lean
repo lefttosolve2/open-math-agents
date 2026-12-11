@@ -28,7 +28,7 @@ lemma mex_eq (s : Finset ℕ) (m : ℕ) (hm : 0 < m) (hns : m ∉ s)
   · refine le_csInf ⟨m, hm, hns⟩ ?_
     rintro k ⟨hk, hks⟩
     by_contra hlt
-    exact hks (hall k hk (by omega))
+    grind
 
 /-- The correction term: bb(j) = 5 j + 1 + e(j). -/
 def e (j : ℕ) : ℕ := if j = 0 ∨ Even (padicValNat 2 j) then 1 else 0
@@ -49,15 +49,8 @@ lemma e_even (t : ℕ) (ht : 1 ≤ t) : e (2 * t) + e t = 1 := by
   unfold e
   rw [hv]
   by_cases h : Even (padicValNat 2 t)
-  · rw [if_neg, if_pos (Or.inr h)]
-    rintro (h0 | h1)
-    · omega
-    · rw [Nat.even_add_one] at h1; exact h1 h
-  · rw [if_pos, if_neg]
-    · rintro (h0 | h1)
-      · omega
-      · exact h h1
-    · right; rw [Nat.even_add_one]; exact h
+  · grind
+  · grind
 
 /-- The closed form of bb. -/
 def BB (n : ℕ) : ℕ := 5 * n + 1 + e n
@@ -77,43 +70,13 @@ lemma step_even (t : ℕ) (U : Finset ℕ)
     omega
   refine ⟨?_, ?_, ?_⟩
   · apply mex_eq _ _ (by omega)
-    · rw [hU]
-      rintro (h | h)
-      · omega
-      · exact notBB _ (Or.inl rfl) h
+    · grind
     · intro k hk hlt
       rw [hU]; left; omega
   · apply mex_eq _ _ (by omega)
-    · rw [Finset.mem_insert, Finset.mem_insert, hU]
-      rintro (h | h | h | h)
-      · omega
-      · omega
-      · omega
-      · exact notBB _ (Or.inr rfl) h
-    · intro k hk hlt
-      rw [Finset.mem_insert, Finset.mem_insert, hU]
-      rcases Nat.lt_or_ge k (5 * t + 4) with h | h
-      · right; right; left; omega
-      · right; left; omega
-  · intro k
-    rw [Finset.mem_insert, Finset.mem_insert, Finset.mem_insert, hU]
-    constructor
-    · rintro (h | h | h | h | ⟨j, hj, hk⟩)
-      · left; omega
-      · right; exact ⟨2 * t + 1, le_rfl, by rw [hBB, h]⟩
-      · left; omega
-      · left; omega
-      · right; exact ⟨j, by omega, hk⟩
-    · rintro (⟨h1, h2⟩ | ⟨j, hj, hk⟩)
-      · rcases Nat.lt_or_ge k (5 * t + 4) with h | h
-        · right; right; right; left; omega
-        · rcases Nat.lt_or_ge k (5 * t + 5) with h' | h'
-          · right; right; left; omega
-          · left; omega
-      · rcases Nat.lt_or_ge j (2 * t + 1) with h | h
-        · right; right; right; right; exact ⟨j, by omega, hk⟩
-        · right; left
-          rw [hk, show j = 2 * t + 1 by omega, hBB]
+    · grind
+    · grind
+  · grind
 
 lemma step_odd (t : ℕ) (U : Finset ℕ)
     (hU : ∀ k, k ∈ U ↔ (1 ≤ k ∧ k ≤ 5 * t + 5) ∨ ∃ j, j ≤ 2 * t + 1 ∧ k = BB j) :
@@ -128,8 +91,7 @@ lemma step_odd (t : ℕ) (U : Finset ℕ)
   have hBB : BB (2 * (t + 1)) = 5 * (t + 1) + 2 - e (t + 1) + (5 * t + 5) := by
     unfold BB; omega
   have hBt : BB (t + 1) = 5 * (t + 1) + 1 + e (t + 1) := rfl
-  have hBtmem : BB (t + 1) ∈ U := by
-    rw [hU]; right; exact ⟨t + 1, by omega, rfl⟩
+  have hBtmem : BB (t + 1) ∈ U := by grind
   -- a number BB j that is equal to 5 t + 6 or 5 t + 7 is BB (t + 1)
   have onlyBB : ∀ j, (BB j = 5 * t + 6 ∨ BB j = 5 * t + 7) → j = t + 1 := by
     intro j hj
@@ -145,13 +107,7 @@ lemma step_odd (t : ℕ) (U : Finset ℕ)
   have hAne : A ≠ BB (t + 1) := by rw [hBt, hA]; omega
   have hA67 : A = 5 * t + 6 ∨ A = 5 * t + 7 := by rw [hA]; omega
   have hB67 : BB (t + 1) = 5 * t + 6 ∨ BB (t + 1) = 5 * t + 7 := by rw [hBt]; omega
-  have hAU : A ∉ U := by
-    rw [hU]
-    rintro (h | ⟨j, hj, hk⟩)
-    · omega
-    · have hjt : j = t + 1 := onlyBB j (by rw [← hk]; exact hA67)
-      rw [hjt] at hk
-      exact hAne hk
+  have hAU : A ∉ U := by grind
   -- each number 5 t + 6, 5 t + 7 is A or BB (t + 1)
   have cover : ∀ k, (k = 5 * t + 6 ∨ k = 5 * t + 7) → k = A ∨ k = BB (t + 1) := by
     intro k hk; omega
@@ -160,44 +116,15 @@ lemma step_odd (t : ℕ) (U : Finset ℕ)
     intro k hk hlt
     rcases Nat.lt_or_ge k (5 * t + 6) with h | h
     · rw [hU]; left; omega
-    · rcases cover k (by omega) with h' | h'
-      · omega
-      · rw [h']; exact hBtmem
+    · grind
   · apply mex_eq _ _ (by omega)
-    · rw [Finset.mem_insert, Finset.mem_insert, hU]
-      rintro (h | h | h | h)
-      · omega
-      · omega
-      · omega
-      · exact notBB8 h
-    · intro k hk hlt
-      rw [Finset.mem_insert, Finset.mem_insert]
-      rcases Nat.lt_or_ge k (5 * t + 6) with h | h
-      · right; right; rw [hU]; left; omega
-      · rcases cover k (by omega) with h' | h'
-        · right; left; exact h'
-        · right; right; rw [h']; exact hBtmem
+    · grind
+    · grind
   · intro k
     rw [Finset.mem_insert, Finset.mem_insert, Finset.mem_insert, hU]
     constructor
-    · rintro (h | h | h | h | ⟨j, hj, hk⟩)
-      · left; omega
-      · right; exact ⟨2 * (t + 1), le_rfl, by rw [hBB, h]⟩
-      · left; omega
-      · left; omega
-      · right; exact ⟨j, by omega, hk⟩
-    · rintro (⟨h1, h2⟩ | ⟨j, hj, hk⟩)
-      · rcases Nat.lt_or_ge k (5 * t + 6) with h | h
-        · right; right; right; left; omega
-        · rcases Nat.lt_or_ge k (5 * t + 8) with h' | h'
-          · rcases cover k (by omega) with h'' | h''
-            · right; right; left; exact h''
-            · right; right; right; right; exact ⟨t + 1, by omega, h''⟩
-          · left; omega
-      · rcases Nat.lt_or_ge j (2 * t + 2) with h | h
-        · right; right; right; right; exact ⟨j, by omega, hk⟩
-        · right; left
-          rw [hk, show j = 2 * (t + 1) by omega, hBB]
+    · grind
+    · grind
 
 lemma state_succ (n : ℕ) (a b c : ℕ) (U : Finset ℕ) (h : state n = (a, b, c, U)) :
     state (n + 1) = (leastNew U, leastNew U + c,
@@ -229,17 +156,13 @@ lemma inv (t : ℕ) :
     have h0 : (∃ a U, state (2 * 0) = (a, BB (2 * 0), 5 * 0 + 3, U) ∧
         ∀ k, k ∈ U ↔ (1 ≤ k ∧ k ≤ 5 * 0 + 3) ∨ ∃ j, j ≤ 2 * 0 ∧ k = BB j) := by
       refine ⟨1, {1, 2, 3}, ?_, ?_⟩
-      · have : BB 0 = 2 := by unfold BB e; simp
-        simp only [Nat.mul_zero, Nat.zero_add]
-        rw [state, this]
+      · rfl
       · intro k
         have : BB 0 = 2 := by unfold BB e; simp
         simp only [Finset.mem_insert, Finset.mem_singleton]
         constructor
         · intro h; left; omega
-        · rintro (h | ⟨j, hj, hk⟩)
-          · omega
-          · rw [show j = 0 by omega, this] at hk; omega
+        · grind
     exact ⟨h0, odd_of_even 0 h0⟩
   | succ t ih =>
     obtain ⟨a, U, hst, hU⟩ := ih.2
@@ -271,8 +194,8 @@ theorem main' :
     have het : e t = if Odd (padicValNat 2 t) then 0 else 1 := by
       unfold e
       by_cases h : Even (padicValNat 2 t)
-      · rw [if_pos (Or.inr h), if_neg (Nat.not_odd_iff_even.mpr h)]
-      · rw [if_neg (by rintro (h0 | h1); omega; exact h h1), if_pos (Nat.not_even_iff_odd.mp h)]
+      · grind
+      · grind
     unfold BB
     by_cases h : Odd (padicValNat 2 t)
     · rw [if_pos h] at het ⊢; omega

@@ -71,9 +71,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mse_2077302.main) := by
   have hone := hs 1 (by norm_num) (sellerValue 1) rfl
   have hmid := hs (1 / 2) (by norm_num) (sellerValue (1 / 2)) rfl
   norm_num [sellerValue] at hzero hone hmid
-  have affine_value {z : ℝ} (hz : 2 = max z 0) : z = 2 := by
-    rcases le_total 0 z with hpos | hneg
-    · rwa [max_eq_left hpos, eq_comm] at hz
-    · rw [max_eq_right hneg] at hz
-      norm_num at hz
-  linarith [affine_value hzero, affine_value hone]
+  have affine_value {z : ℝ} (hz : 2 = max z 0) : z = 2 := by grind
+  grind

@@ -46,8 +46,8 @@ theorem OMA.g193_rec (n : ℕ) (hn : 2 ≤ n) :
     generalize j*(j+1) = P at *
     rw [L]
     interval_cases i
-    · rw [show P+2*j+2+0-2 = P+2*j by omega, e0, show P+2*j+2+0-(2*j+1) = P+1 by omega, e2]; omega
-    · rw [show P+2*j+2+1-2 = P+(2*j+1) by omega, e1, show P+2*j+2+1-(2*j+2) = P+1 by omega, e2]; omega
+    · grind
+    · grind
   · have L2 := OMA.g193_eq (j+1) (i-2) (by omega)
     have e3 := OMA.g193_eq j (i-2) (by omega)
     rw [if_neg (show i-2 ≠ 2*(j+1) by omega)] at L2
@@ -63,13 +63,13 @@ theorem OMA.g193_unique (f : ℕ → ℕ) (hf : IsA193358 f) : ∀ n, f n = OMA.
   | _ n ih =>
     rcases Nat.lt_or_ge n 2 with h | h
     · interval_cases n
-      · rw [h0, show (0:ℕ) = 0*(0+1)+0 by rfl, OMA.g193_eq 0 0 (by omega)]; rfl
+      · tauto
       · rw [h1, show (1:ℕ) = 0*(0+1)+1 by rfl, OMA.g193_eq 0 1 (by omega)]; rfl
     · rw [hr n h, ih (n-2) (by omega), ih _ (by have := OMA.g193_pos (n-2); omega),
         ← OMA.g193_rec n h]
 theorem OMA.solution : type_of% @OMA.S_oeis_a193358.main := by
   refine ⟨⟨OMA.g193, ?_, ?_, fun n hn => OMA.g193_rec n hn⟩, ?_⟩
-  · rw [show (0:ℕ) = 0*(0+1)+0 by rfl, OMA.g193_eq 0 0 (by omega)]; rfl
+  · rfl
   · rw [show (1:ℕ) = 0*(0+1)+1 by rfl, OMA.g193_eq 0 1 (by omega)]; rfl
   intro f hf
   have hfg := OMA.g193_unique f hf
@@ -86,8 +86,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a193358.main := by
       obtain ⟨k, i, hi, rfl⟩ := OMA.g193_dec m
       rw [OMA.g193_eq k i hi] at hm ⊢
       split_ifs at hm ⊢ with h
-      · subst h
-        rw [show (2*k+1-1)/2 = k by omega]
+      · grind
       · omega
     intro m n hmn hm
-    rw [key m hm, key n (hmn ▸ hm), hmn]
+    grind

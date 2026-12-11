@@ -64,7 +64,7 @@ theorem Z9 : Minimizes Z1 (Z2 (-1)) 2 := by
   apply Real.sqrt_le_sqrt
   rw [Z6, Z6]
   norm_num [Z2]
-  nlinarith [sq_nonneg (N 0 0 ^ 2 + N 1 0 ^ 2 + N 2 0 ^ 2 - 1), sq_nonneg (N 2 0)]
+  nlinarith
 theorem Z10 : ¬ claim := by
   intro h
   have hmin :=
@@ -79,6 +79,6 @@ theorem Z10 : ¬ claim := by
     rw [Z8]
     norm_num
   rw [hneg, hpos] at hmin
-  exact (not_le_of_gt (Real.sqrt_lt_sqrt (by norm_num) (show (1 : ℝ) < 5 by norm_num))) hmin
+  simp_all
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_256897.main) :=
   Z10

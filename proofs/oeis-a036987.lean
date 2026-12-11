@@ -32,8 +32,8 @@ private theorem exchange (n k : ℕ) : T n k = T k n := by
   conv_lhs => rw [T]
   conv_rhs => rw [T]
   rcases lt_or_gt_of_ne h with h | h
-  · simp [hn, hk, hne, hke, Nat.le_of_lt h, Nat.not_le_of_gt h]
-  · simp [hn, hk, hne, hke, Nat.le_of_lt h, Nat.not_le_of_gt h]
+  · grind
+  · grind
 
 private theorem recurrence {n k : ℕ} (hk : 2 ≤ k) (hn : k ≤ n) :
     T n k = - ∑ j ∈ range (k - 1), T (n - (j + 1)) k := by
@@ -141,18 +141,8 @@ private theorem odd_block (m : ℕ) (hm : Odd m) :
   have hm0 : 0 < m := hm.pos
   let q (j : ℕ) := if 2 * j < m then 2 * j else 2 * j - m
   apply sum_bij (fun j _ => q j)
-  · intro j hj
-    have hj' := Finset.mem_range.mp hj
-    apply Finset.mem_range.mpr
-    by_cases hh : 2 * j < m
-    · simpa [q, hh]
-    · simp [q, hh]
-      omega
-  · intro j hj k hk he
-    have hj' := Finset.mem_range.mp hj
-    have hk' := Finset.mem_range.mp hk
-    dsimp [q] at he
-    split at he <;> split at he <;> omega
+  · grind
+  · grind
   · intro i hi
     have hi' := Finset.mem_range.mp hi
     by_cases hh : i % 2 = 0
@@ -246,13 +236,7 @@ private theorem signed_value (n : ℕ) (hn : 1 ≤ n) :
   · have hrem : (n - 1) % 2 = 0 := by omega
     have hsgn (i : ℕ) : (-1 : ℤ) ^ ((n - 1) * i) = 1 := by
       simp [neg_one_pow_eq_ite, Nat.even_iff, Nat.mul_mod, hrem]
-    have hnopow : ¬ ∃ j : ℕ, n = 2 ^ j := by
-      rintro ⟨j, hj⟩
-      cases j with
-      | zero => exact hone (by simpa using hj)
-      | succ j =>
-        have hd : 2 ∣ n := ⟨2 ^ j, by rw [hj, pow_succ, Nat.mul_comm]⟩
-        exact hpar (Nat.mod_eq_zero_of_dvd hd)
+    have hnopow : ¬ ∃ j : ℕ, n = 2 ^ j := by aesop
     rw [if_neg hnopow]
     simp_rw [hsgn, one_mul]
     exact row_total (by omega)
@@ -260,9 +244,7 @@ private theorem signed_value (n : ℕ) (hn : 1 ≤ n) :
 private theorem shift_sum (f : ℕ → ℝ) (n : ℕ) :
     ∑ i ∈ range n, f (i + 1) = ∑ k ∈ Icc 1 n, f k := by
   apply sum_bij (fun i _ => i + 1)
-  · intro i hi
-    have := Finset.mem_range.mp hi
-    exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  · simp
   · intro i _ j _ h
     omega
   · intro k hk
@@ -291,6 +273,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a036987.main := by
   unfold a
   rw [Nat.sub_add_cancel hn]
   by_cases h : ∃ j : ℕ, n = 2 ^ j
-  · have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
-    simp [h, hn0]
+  · aesop
   · simp [h]

@@ -85,7 +85,7 @@ theorem OMA.pw0 (x : ℚ) (a : ℕ) (h : a = 1) : x ^ a = x * 1 := by
 
 theorem OMA.h_zero (k : ℕ) (x : ℚ) (l : ℕ) : hEntry k x l 0 = if l = k then 1 else 0 := by
   simp only [hEntry]
-  split_ifs <;> first | omega | rfl
+  grind
 
 theorem OMA.hcore (k : ℕ) (hk : 1 ≤ k) (x : ℚ) (l m : ℕ) :
     hEntry k x l (m + 1) + (if m = 0 then 0 else hEntry k x l (m - 1)) =
@@ -102,19 +102,8 @@ theorem OMA.hrec (k : ℕ) (hk : 1 ≤ k) (x c : ℚ) (l m : ℕ) :
   have h := OMA.hcore k hk x l m
   simp only [OMA.Mop]
   by_cases hl : l = 0
-  · subst hl
-    by_cases hm : m = 0
-    · subst hm
-      simp only [↓reduceIte] at h ⊢
-      linear_combination h
-    · simp only [hm, ↓reduceIte] at h ⊢
-      linear_combination h
-  · by_cases hm : m = 0
-    · subst hm
-      simp only [hl, ↓reduceIte] at h ⊢
-      linear_combination h
-    · simp only [hl, hm, ↓reduceIte] at h ⊢
-      linear_combination h
+  · grind
+  · grind
 
 theorem OMA.main_id (k : ℕ) (hk : 1 ≤ k) (x c : ℚ) : ∀ j i : ℕ,
     pathGF x c (i + j) k =
@@ -182,4 +171,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_456683.main := by
     · intro m j hjm
       simp only [Matrix.of_apply]
       exact OMA.pathGF_zero_of_lt 0 c j m (by simpa using hjm)
-  rw [key, Matrix.det_mul, Matrix.det_mul, detL, detU, one_mul, mul_one]
+  simp_all

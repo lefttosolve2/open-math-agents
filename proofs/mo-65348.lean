@@ -7,19 +7,17 @@ private abbrev A := ℚ × E
 
 private def rightShift : E where
   toFun g k := if k = 0 then 0 else g (k - 1)
-  map_add' g h := by ext k; by_cases hk : k = 0 <;> simp [hk]
-  map_smul' c g := by ext k; by_cases hk : k = 0 <;> simp [hk]
+  map_add' g h := by aesop
+  map_smul' c g := by aesop
 
 private def leftShift : E := LinearMap.funLeft ℚ ℚ (fun k : ℕ => k + 1)
 
-private theorem left_right : leftShift * rightShift = 1 := by
-  ext g k
-  simp [leftShift, rightShift, LinearMap.funLeft]
+private theorem left_right : leftShift * rightShift = 1 := by rfl
 
 private theorem right_left_ne : rightShift * leftShift ≠ 1 := by
   intro h
   have h0 := congrArg (fun F : E => F (fun _ => (1 : ℚ)) 0) h
-  simp [rightShift, leftShift, LinearMap.funLeft] at h0
+  tauto
 
 private instance : InvariantBasisNumber A := by
   rw [invariantBasisNumber_iff_matrix]

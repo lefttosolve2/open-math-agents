@@ -10,14 +10,8 @@ private def swap₂ : Perm₂ := Equiv.swap 0 1
 private theorem sum_perm₂ {A : Type*} [AddCommMonoid A] (f : Perm₂ → A) :
     ∑ σ, f σ = f 1 + f swap₂ := by
   classical
-  have hne : (1 : Perm₂) ≠ swap₂ := by
-    intro h
-    have := congrArg (fun σ : Perm₂ => σ 0) h
-    simp [swap₂] at this
-  have hu : (Finset.univ : Finset Perm₂) = {1, swap₂} := by
-    symm
-    apply Finset.eq_univ_of_card
-    simp [hne, Fintype.card_perm]
+  have hne : (1 : Perm₂) ≠ swap₂ := by tauto
+  have hu : (Finset.univ : Finset Perm₂) = {1, swap₂} := by decide
   simp [hu, hne]
 
 private noncomputable def M₂ : Matrix (Fin 2) (Fin 2) ℝ :=

@@ -64,11 +64,7 @@ theorem fiber_card (n : ℕ) (w : Bool × Bool × Bool) :
   · intro s hs
     simp only [win, mem_filter, mem_univ, true_and] at hs
     let q : Fin 4 → Fin n := fun k => ⟨((s : ℤ) + off w k).toNat, by have := hs k; omega⟩
-    have hq : ∀ k, ((q k : ℕ) : ℤ) = (s : ℤ) + off w k := by
-      intro k
-      have := hs k
-      simp only [q]
-      omega
+    have hq : ∀ k, ((q k : ℕ) : ℤ) = (s : ℤ) + off w k := by grind
     refine ⟨q, ?_, ?_⟩
     · simp only [mem_filter, mem_univ, true_and]
       have e1 := hq 1
@@ -79,13 +75,10 @@ theorem fiber_card (n : ℕ) (w : Bool × Bool × Bool) :
       simp only [off, Matrix.cons_val, sd] at e0 e1 e2 e3
       refine ⟨?_, ?_⟩
       · unfold Step
-        cases b1 <;> cases b2 <;> cases b3 <;> simp at e0 e1 e2 e3 <;> omega
+        omega
       · unfold word
-        cases b1 <;> cases b2 <;> cases b3 <;> simp at e0 e1 e2 e3 <;> simp <;> omega
-    · apply Fin.ext
-      have := hq 0
-      simp [off] at this
-      omega
+        simp_all
+    · rfl
 
 theorem card_window (n lo hi : ℕ) (P : Fin n → Prop) [DecidablePred P]
     (hP : ∀ s : Fin n, P s ↔ lo ≤ s.val ∧ s.val + hi < n) :
@@ -95,9 +88,7 @@ theorem card_window (n lo hi : ℕ) (P : Fin n → Prop) [DecidablePred P]
     ext t
     simp only [mem_map, mem_filter, mem_univ, true_and, Fin.valEmbedding_apply, mem_Ico]
     constructor
-    · rintro ⟨s, hs, rfl⟩
-      rw [hP] at hs
-      omega
+    · grind
     · intro ht
       exact ⟨⟨t, by omega⟩, (hP _).2 (by simp only; omega), rfl⟩
   rw [this, Nat.card_Ico]
@@ -170,16 +161,8 @@ private theorem is_tour {n : ℕ} (p : Fin 4 → Fin n × Fin n) :
     have y1 := pos_eq y hy i
     have y2 := pos_eq y hy j
     constructor
-    · intro h
-      have ex : ((x i : ℕ) : ℤ) = x j := congrArg (fun t : Fin n × Fin n => ((t.1 : ℕ) : ℤ)) h
-      have ey : ((y i : ℕ) : ℤ) = y j := congrArg (fun t : Fin n × Fin n => ((t.2 : ℕ) : ℤ)) h
-      exact Prod.ext (by omega) (by omega)
-    · intro h
-      have ex := congrArg Prod.fst h
-      have ey := congrArg Prod.snd h
-      simp only at ex ey
-      exact Prod.ext (Fin.ext (show (x i).val = (x j).val by omega))
-        (Fin.ext (show (y i).val = (y j).val by omega))
+    · grind
+    · grind
   constructor
   · rintro ⟨inj,hx,hy⟩
     exact ⟨hx,hy,(shape_injective _ _).1 (fun {i j} h => inj ((eq_iff hx hy i j).2 h))⟩
@@ -212,13 +195,8 @@ private theorem a_count (n : ℕ) :
     simp only [walks, mem_filter, mem_univ, true_and, mem_product, Prod.mk.injEq]
     constructor
     · tauto
-    · rintro ⟨⟨hx,hu⟩,⟨hy,hv⟩⟩
-      exact ⟨⟨hx,hy,hu ▸ hv ▸ h⟩,hu,hv⟩
-  · rw [if_neg h, card_eq_zero, filter_eq_empty_iff]
-    intro q hq he
-    simp only [walks, mem_filter, mem_univ, true_and] at hq
-    obtain ⟨hu,hv⟩ := Prod.mk.inj he
-    exact h (hu ▸ hv ▸ hq.2.2)
+    · grind
+  · aesop
 
 private theorem count (n : ℕ) : a n =
     4*(n-3)*(n-3) + 16*(n-3)*(n-2) + 8*(n-2)*(n-2) + 8*(n-3)*(n-1) := by

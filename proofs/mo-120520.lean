@@ -28,11 +28,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_120520.main := by
       | edge u z hz =>
         have hm : pick _ (he u z hz) ∈ Y u ∩ Y z := Classical.choose_spec (he u z hz)
         rcases (show v = u ∨ v = z from h) with rfl | rfl
-        · exact Set.singleton_subset_iff.mpr hm.1
-        · exact Set.singleton_subset_iff.mpr hm.2
-    · intro u v h
-      change {pick (Y u ∩ Y v) _} = {pick (Y v ∩ Y u) _}
-      simp only [Set.inter_comm (Y u) (Y v)]
+        · grind
+        · grind
+    · grind
   · rintro ⟨F, hv, hs, inc, _⟩
     refine ⟨fun v => hv v ▸ hs (.vert v), ?_⟩
     intro u v h

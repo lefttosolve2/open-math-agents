@@ -46,11 +46,7 @@ private theorem split {k : ℕ} {x : E} (hx : x ∈ slice (k+1)) :
     simp [hz] at hs
   let e : B → ℕ := fun i => if j=i then 1 else 0
   let c := x.1 - e
-  have he : ∀ i, e i ≤ x.1 i := by
-    intro i
-    by_cases h : j=i
-    · subst i; simp [e]; omega
-    · simp [e,h]
+  have he : ∀ i, e i ≤ x.1 i := by grind
   have hce : c+e=x.1 := funext (fun i => Nat.sub_add_cancel (he i))
   have h1 : ∑ i, e i = 1 := by simp [e]
   have hk : ∑ i, c i = k := by
@@ -64,7 +60,7 @@ private theorem split {k : ℕ} {x : E} (hx : x ∈ slice (k+1)) :
     rw [←hce, cap_add] at hi
     change x.2 i - min (x.2 i) (cap 1 e i) ≤ cap k c i
     omega
-  · exact Prod.ext hce (funext (fun i => Nat.sub_add_cancel (min_le_left _ _)))
+  · aesop
 
 private theorem layers (k : ℕ) : sums (slice 1) k = slice k := by
   induction k with
@@ -75,11 +71,7 @@ private theorem layers (k : ℕ) : sums (slice 1) k = slice k := by
     · rintro rfl; simp [slice,cap]
     · intro hx
       have hs := hx.1
-      have h0 : x.1 = 0 := by
-        apply funext; intro i
-        have h := Finset.single_le_sum (f := x.1) (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
-        change x.1 i = 0
-        omega
+      have h0 : x.1 = 0 := by aesop
       apply Prod.ext h0
       funext i
       have h := hx.2 i
@@ -101,7 +93,7 @@ private theorem actual (k : ℕ) : points (slice 1) k = slice k := by
     have hi := hx.2 i
     change m*x.2 i ≤ cap (m*k) (m • x.1) i at hi
     rw [cap_scale] at hi
-    exact Nat.le_of_mul_le_mul_left hi hm
+    simp_all
   · intro h
     exact ⟨1, by decide, by simpa [layers] using h⟩
 

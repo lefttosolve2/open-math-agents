@@ -26,11 +26,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_331202.main) := by
   have hpc : 84 * (conj z) ^ 4 - 98 * (conj z) ^ 3 + 14 * (conj z) ^ 2 + 30 = 0 := by
     simpa only [map_add, map_sub, map_mul, map_pow, map_ofNat, map_zero] using congrArg (starRingEnd ℂ) hp
   have hzz : z * conj z = 1 := by rw [Complex.mul_conj', hn]; norm_num
-  have hq' : 84 - 98 * z + 14 * z ^ 2 + 30 * z ^ 4 = 0 := by
-    linear_combination z ^ 4 * hpc - (84 * ((z * conj z) ^ 3 + (z * conj z) ^ 2 + z * conj z + 1) -
-      98 * z * ((z * conj z) ^ 2 + z * conj z + 1) + 14 * z ^ 2 * (z * conj z + 1)) * hzz
+  have hq' : 84 - 98 * z + 14 * z ^ 2 + 30 * z ^ 4 = 0 := by grind
   rcases mul_eq_zero.1 (show (z - 1) * (z + 1) * (27 * z ^ 2 - 49 * z + 27) = 0 by linear_combination (hp - hq') / 2) with hu | hq
-  · rcases mul_eq_zero.1 hu with he | he
-    · norm_num [sub_eq_zero.1 he] at hp
-    · norm_num [show z = -1 by linear_combination he] at hp
-  · norm_num [show z = 27 / 49 by linear_combination ((20412 * z ^ 2 + 13230 * z + 7000) * hq - 6561 * hp) / 14210] at hq
+  · grind
+  · grind
