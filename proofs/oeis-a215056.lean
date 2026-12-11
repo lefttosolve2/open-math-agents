@@ -14,20 +14,14 @@ def S0 : Fin 50 → Bool := fun i => decide (i.val < 25)
 def T0 : Fin 50 → Bool := fun i => decide (0 < i.val ∧ i.val < 26)
 
 lemma zS : IsZeroOf S0 one50 := by
-  have h1 : (Finset.univ.filter (fun i : Fin 50 => S0 i = true)).card = 25 := by decide
-  have h2 : (Finset.univ.filter (fun i : Fin 50 => ¬ S0 i = true)).card = 25 := by decide
   unfold IsZeroOf form
   simp only [one50, one_pow, mul_one]
-  rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const, h1, h2]
-  norm_num
+  decide
 
 lemma zT : IsZeroOf T0 one50 := by
-  have h1 : (Finset.univ.filter (fun i : Fin 50 => T0 i = true)).card = 25 := by decide
-  have h2 : (Finset.univ.filter (fun i : Fin 50 => ¬ T0 i = true)).card = 25 := by decide
   unfold IsZeroOf form
   simp only [one50, one_pow, mul_one]
-  rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const, h1, h2]
-  norm_num
+  decide
 
 end OMA.P215056
 
