@@ -70,7 +70,7 @@ private lemma metric_qB : Metric qB := by
   intro x y z
   have h : ∀ u v : B, b qB u v =
       b qB1 (u.1, u.2.1) (v.1, v.2.1) +
-      b qB1 (u.2.2.1, u.2.2.2.1) (v.2.2.1, y.2.2.2.1) +
+      b qB1 (u.2.2.1, u.2.2.2.1) (v.2.2.1, v.2.2.2.1) +
       b qBit u.2.2.2.2 v.2.2.2.2 := by
     intro u v
     simp only [b, qB_eq, Prod.fst_add, Prod.snd_add, Prod.mk_add_mk]
