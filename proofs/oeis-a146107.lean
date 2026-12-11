@@ -1,153 +1,115 @@
 import OMAStatements.S_oeis_a146107
 
--- Problem: A146107, the Bell numbers mod 17 are periodic with period (p^p - 1)/(p - 1), p = 17.
--- Proof (Touchard's congruence, umbral form): on F_p[X] let L be the linear functional with L(X^n) = B_n.
--- The Bell recurrence says L(X f) = L(f(X + 1)); iterating p times gives L((X^p - X) g) = L(g), so
--- L((X^p - X - 1) g) = 0. In F_p[X]/(X^p - X - 1) the class x of X satisfies x^(p^j) = x + j (Frobenius),
--- hence x^N = prod_j (x + j) = x^p - x = 1 for N = 1 + p + ... + p^(p-1). So X^p - X - 1 divides
--- X^n (X^N - 1), and B_(n+N) = B_n in F_p.
+-- First proof in PR 25897. The factorization uses the same finite-field roots.
+-- The Bell operator T sends f(x) to f(x+1) + x f(x). Evaluating a factor
+-- T - x at x advances the argument by one. A full circuit gives T^p - T = 1.
+namespace BellOrbit
+open Finset Polynomial
 
-namespace OMA.BellPeriod
+variable {p : ℕ} [Fact p.Prime]
 
-open Polynomial Finset
+private abbrev E (p : ℕ) := Module.End (ZMod p) (ZMod p → ZMod p)
 
-noncomputable def L (p : ℕ) : (ZMod p)[X] →ₗ[ZMod p] ZMod p :=
-  Polynomial.lsum fun n => (Nat.bell n : ZMod p) • LinearMap.id
+private def T : E p where
+  toFun f x := f (x + 1) + x * f x
+  map_add' f g := by ext x; simp; ring
+  map_smul' c f := by ext x; simp; ring
 
-lemma L_monomial (p n : ℕ) (c : ZMod p) : L p (monomial n c) = (Nat.bell n : ZMod p) * c := by
-  simp [L, Polynomial.sum_monomial_index]
+private lemma act (f : ZMod p → ZMod p) (x : ZMod p) : (T : E p) f x = f (x + 1) + x * f x := rfl
 
-lemma L_C_mul_X_pow (p n : ℕ) (c : ZMod p) : L p (C c * X ^ n) = (Nat.bell n : ZMod p) * c := by
-  rw [C_mul_X_pow_eq_monomial, L_monomial]
-
-lemma L_X_pow (p n : ℕ) : L p (X ^ n) = (Nat.bell n : ZMod p) := by
-  simpa using L_C_mul_X_pow p n 1
-
-lemma bell_succ_sum (n : ℕ) :
-    Nat.bell (n + 1) = ∑ m ∈ range (n + 1), n.choose m * Nat.bell m := by
-  rw [Nat.bell_succ, ← Nat.range_succ_eq_Iic, ← Finset.sum_range_reflect]
-  refine Finset.sum_congr rfl fun j hj => ?_
-  have hj : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-  rw [show n + 1 - 1 - j = n - j by omega, Nat.choose_symm hj, Nat.sub_sub_self hj]
-
-lemma L_X_mul (p : ℕ) (f : (ZMod p)[X]) : L p (X * f) = L p (f.comp (X + 1)) := by
-  induction f using Polynomial.induction_on' with
-  | add f g hf hg => rw [mul_add, add_comp, map_add, map_add, hf, hg]
-  | monomial n c =>
-    rw [← C_mul_X_pow_eq_monomial, mul_left_comm, ← pow_succ', L_C_mul_X_pow, mul_comp, C_comp,
-      X_pow_comp, add_pow, Finset.mul_sum, map_sum]
-    have h : ∀ m ∈ range (n + 1), L p (C c * (X ^ m * 1 ^ (n - m) * (n.choose m : (ZMod p)[X])))
-        = (Nat.bell m : ZMod p) * (c * n.choose m) := by
-      intro m _
-      rw [one_pow, mul_one, ← C_eq_natCast, show C c * (X ^ m * C (n.choose m : ZMod p))
-        = C (c * n.choose m) * X ^ m by rw [C_mul]; ring, L_C_mul_X_pow]
-    rw [Finset.sum_congr rfl h, bell_succ_sum]
-    push_cast
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun m _ => by ring
-
-lemma L_prod (p k : ℕ) : ∀ g : (ZMod p)[X],
-    L p ((∏ j ∈ range k, (X - C (j : ZMod p))) * g) = L p (g.comp (X + C (k : ZMod p))) := by
-  induction k with
-  | zero => intro g; simp
-  | succ k ih =>
-    intro g
-    rw [Finset.prod_range_succ']
-    simp only [Nat.cast_zero, C_0, sub_zero]
-    rw [mul_comm _ X, mul_assoc, L_X_mul, mul_comp, Polynomial.prod_comp]
-    have h : ∀ j ∈ range k, (X - C ((j + 1 : ℕ) : ZMod p)).comp (X + 1) = X - C (j : ZMod p) := by
-      intro j _
-      simp only [sub_comp, X_comp, C_comp]
-      push_cast
-      simp only [map_add, map_one]
-      ring
-    rw [Finset.prod_congr rfl h, ih, comp_assoc]
-    congr 2
-    simp only [add_comp, X_comp, one_comp]
-    push_cast
-    simp only [map_add, map_one]
+-- Translating the input adds the identity, giving the binomial recurrence at zero.
+private lemma translate (n : ℕ) (x : ZMod p) :
+    ((T ^ n : E p) 1) (x + 1) = (((T + 1) ^ n : E p) 1) x := by
+  induction n generalizing x with
+  | zero => rfl
+  | succ n ih =>
+    rw [pow_succ', pow_succ' (T + 1)]
+    simp only [Module.End.mul_apply, LinearMap.add_apply, Pi.add_apply, Module.End.one_apply, act]
+    rw [ih, ih]
     ring
 
-lemma prod_range_eq_univ (p : ℕ) [NeZero p] {R : Type*} [CommMonoid R] (f : ZMod p → R) :
-    ∏ j ∈ range p, f (j : ZMod p) = ∏ x : ZMod p, f x := by
-  refine Finset.prod_nbij' (fun j => (j : ZMod p)) (fun x => x.val) (by simp) ?_ ?_ ?_ (by simp)
-  · intro x _; simpa using ZMod.val_lt x
-  · intro j hj; simpa using ZMod.val_cast_of_lt (Finset.mem_range.mp hj)
-  · intro x _; simp
-
-lemma prod_univ_X_sub_C (p : ℕ) [Fact p.Prime] :
-    ∏ x : ZMod p, (X - C x) = (X ^ p - X : (ZMod p)[X]) := by
-  have hp : 1 < p := (Fact.out : p.Prime).one_lt
-  have hroots := FiniteField.roots_X_pow_card_sub_X (ZMod p)
-  rw [ZMod.card] at hroots
-  have hmon : (X ^ p - X : (ZMod p)[X]).Monic := by
-    apply Polynomial.monic_X_pow_sub
-    rw [degree_X]; exact_mod_cast hp
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq (ZMod p) hp
-  have := Polynomial.prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmon
-    (by rw [hroots, hdeg]; simp)
-  rw [hroots] at this
-  exact this
-
-lemma prod_sub (p : ℕ) [Fact p.Prime] :
-    ∏ j ∈ range p, (X - C (j : ZMod p)) = (X ^ p - X : (ZMod p)[X]) := by
-  rw [prod_range_eq_univ p (fun x => X - C x), prod_univ_X_sub_C]
-
-lemma prod_add (p : ℕ) [Fact p.Prime] :
-    ∏ j ∈ range p, (X + C (j : ZMod p)) = (X ^ p - X : (ZMod p)[X]) := by
-  rw [prod_range_eq_univ p (fun x => X + C x), ← prod_univ_X_sub_C]
-  exact Fintype.prod_equiv (Equiv.neg _) _ _ (fun x => by simp [sub_eq_add_neg])
-
-lemma L_kill (p : ℕ) [Fact p.Prime] (g : (ZMod p)[X]) : L p ((X ^ p - X - 1) * g) = 0 := by
-  have h := L_prod p p g
-  rw [prod_sub, ZMod.natCast_self, C_0, add_zero, comp_X] at h
-  rw [sub_mul, map_sub, h, one_mul, sub_self]
-
-lemma dvd_X_pow_sub_one (p : ℕ) [Fact p.Prime] :
-    (X ^ p - X - 1 : (ZMod p)[X]) ∣ X ^ (∑ j ∈ range p, p ^ j) - 1 := by
-  set I := Ideal.span {(X ^ p - X - 1 : (ZMod p)[X])}
-  let π := Ideal.Quotient.mk I
-  rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.eq_zero_iff_mem]
-  have hx : π X ^ p = π X + 1 := by
-    have h0 : π (X ^ p - X - 1) = 0 :=
-      Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)
-    rw [map_sub, map_sub, map_pow, map_one] at h0
-    linear_combination h0
-  have hfrob : ∀ c : ZMod p, (π X + π (C c)) ^ p = π X ^ p + π (C c) := by
-    intro c
-    rw [← map_add, ← map_pow, ← ZMod.expand_card]
-    simp
-  have hpow : ∀ j : ℕ, π X ^ (p ^ j) = π X + π (C (j : ZMod p)) := by
-    intro j
-    induction j with
+private lemma bell (n : ℕ) : ((T ^ n : E p) 1) 0 = (Nat.bell n : ZMod p) := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    cases n with
     | zero => simp
-    | succ j ih =>
-      rw [pow_succ, pow_mul, ih, hfrob, hx]
-      push_cast
-      simp only [map_add, map_one]
-      ring
-  rw [map_sub, map_pow, map_one, ← Finset.prod_pow_eq_pow_sum, Finset.prod_congr rfl
-    (fun j _ => hpow j)]
-  have : ∏ j ∈ range p, (π X + π (C (j : ZMod p))) = π (X ^ p - X) := by
-    rw [← prod_add, map_prod]; simp
-  rw [this, map_sub, map_pow, hx]
-  ring
+    | succ n =>
+      rw [pow_succ', Module.End.mul_apply, act]
+      rw [zero_mul, add_zero, translate, add_comm T, (Commute.one_left T).add_pow,
+        Nat.bell_succ, ← Nat.range_succ_eq_Iic]
+      simp only [LinearMap.sum_apply, Finset.sum_apply, Nat.cast_sum, Nat.cast_mul, one_pow, one_mul]
+      refine sum_congr rfl fun i _ => ?_
+      rw [← ih (n - i) (by omega), (Nat.cast_commute (n.choose i) (T ^ (n - i) : E p)).eq.symm]
+      simp [Module.End.mul_apply]
 
-theorem bell_period (p : ℕ) [Fact p.Prime] (n : ℕ) :
-    Nat.bell (n + ∑ j ∈ range p, p ^ j) % p = Nat.bell n % p := by
-  obtain ⟨h, hh⟩ := dvd_X_pow_sub_one p
-  have key : L p (X ^ n * (X ^ (∑ j ∈ range p, p ^ j) - 1)) = 0 := by
-    rw [hh, mul_left_comm, L_kill]
-  rw [mul_sub, mul_one, ← pow_add, map_sub, L_X_pow, L_X_pow, sub_eq_zero] at key
-  exact (ZMod.natCast_eq_natCast_iff' _ _ p).mp key
+private lemma cycle (x : ZMod p) (k : ℕ) (f : ZMod p → ZMod p) :
+    (aeval (T : E p) (∏ i ∈ range k, (X - C (x + i))) f) x = f (x + k) := by
+  induction k generalizing x with
+  | zero => simp
+  | succ k ih =>
+    rw [prod_range_succ', mul_comm, map_mul]
+    simp only [Nat.cast_zero, add_zero, map_sub, aeval_X, aeval_C, Module.End.mul_apply,
+      LinearMap.sub_apply, Pi.sub_apply, Module.algebraMap_end_apply, Pi.smul_apply, smul_eq_mul]
+    rw [act]
+    simp only [add_sub_cancel_right, Nat.cast_add, Nat.cast_one,
+      show ∀ i : ZMod p, x + (i + 1) = x + 1 + i from fun i => by ring]
+    exact ih (x + 1)
 
-end OMA.BellPeriod
+private lemma factors (g : ZMod p ≃ ZMod p) :
+    ∏ i ∈ range p, (X - C (g i)) = (X ^ p - X : (ZMod p)[X]) := by
+  have hp := (Fact.out : p.Prime).one_lt
+  have roots := FiniteField.roots_X_pow_card_sub_X (ZMod p)
+  rw [ZMod.card] at roots
+  have mon : (X ^ p - X : (ZMod p)[X]).Monic := monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hp)
+  have fac := prod_multiset_X_sub_C_of_monic_of_roots_card_eq mon
+    (by rw [roots, FiniteField.X_pow_card_sub_X_natDegree_eq (ZMod p) hp]; simp)
+  rw [roots] at fac
+  refine Eq.trans ?_ fac
+  refine prod_nbij' (fun i => g i) (fun x => (g.symm x).val) (by simp) ?_ ?_ ?_ (by simp)
+  · intro i _; simpa using ZMod.val_lt (g.symm i)
+  · intro i hi; simp [ZMod.val_cast_of_lt (mem_range.mp hi)]
+  · intro i _; simp
+
+private lemma touchard : (T : E p) ^ p - T = 1 := by
+  apply LinearMap.ext
+  intro f
+  funext x
+  have h := cycle x p f
+  have fac := factors (Equiv.addLeft x)
+  simp only [Equiv.coe_addLeft] at fac
+  rw [fac, map_sub, map_pow, aeval_X, ZMod.natCast_self, add_zero] at h
+  exact h
+
+-- Frobenius gives T^(p^i) = T+i. Multiplying over i visits the same factors.
+private lemma period : (T : E p) ^ (∑ i ∈ range p, p ^ i) = 1 := by
+  have frob (i : ℕ) : (T : E p) ^ (p ^ i) = (T : E p) + (i : E p) := by
+    induction i with
+    | zero => simp
+    | succ i ih =>
+      have ht : (T : E p) ^ p = 1 + T := by rw [← sub_eq_iff_eq_add, touchard]
+      have h := congrArg (aeval (T : E p)) (add_pow_char_pow 1 (X : (ZMod p)[X]) p i)
+      simp only [map_pow, map_add, map_one, aeval_X, one_pow] at h
+      rw [pow_succ' p, pow_mul, ht, h, ih, Nat.cast_succ]
+      abel
+  have aux (k : ℕ) : (T : E p) ^ (∑ i ∈ range k, p ^ i) =
+      aeval T (∏ i ∈ range k, (X - C (-(i : ZMod p)))) := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [sum_range_succ, prod_range_succ, pow_add, ih, frob]
+      simp
+  have fac := factors (Equiv.neg (ZMod p))
+  simp only [Equiv.neg_apply] at fac
+  rw [aux, fac, map_sub, map_pow, aeval_X, touchard]
+
+theorem result (p : ℕ) [Fact p.Prime] (n : ℕ) :
+    Nat.bell (n + ∑ i ∈ range p, p ^ i) % p = Nat.bell n % p := by
+  apply (ZMod.natCast_eq_natCast_iff' _ _ _).mp
+  rw [← bell, ← bell, pow_add, period, mul_one]
+
+end BellOrbit
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a146107.main := by
   intro n
   have : Fact (Nat.Prime 17) := ⟨by norm_num⟩
-  have h := OMA.BellPeriod.bell_period 17 n
-  have hN : ∑ j ∈ Finset.range 17, 17 ^ j = 51702516367896047761 := by
-    simp [Finset.sum_range_succ]
-  rw [hN] at h
-  exact h
+  exact BellOrbit.result 17 n
