@@ -1,378 +1,169 @@
 import OMAStatements.S_mo_504791
 
--- Problem: mo-504791 (statement written in this run, statements/mo-504791.lean)
--- Credit: @julianibarz
+open Polynomial Finset
+open AdicCompletion (eval eval_of of transitionMap pow_smul_top_le_ker_eval AdicCauchySequence)
 
-namespace IteratedCompletion
+namespace S
 
--- At each k, x moves along the finite left chain and y moves down the
--- infinite right chain. Both chains end at (k, .inl k).
-abbrev Index := ℕ × (ℕ ⊕ ℕ)
-abbrev V := Index →₀ ℤ
+abbrev R := ℤ[X]
+abbrev M := (ℕ → ℤ) × ℚ
+abbrev V := ℕ →₀ M
 
-noncomputable def basis (i : Index) : V := Finsupp.single i 1
+def xM (k : ℕ) : Module.End ℤ M where
+  toFun p := (fun i => if i < k then p.1 (i + 1) else 0, p.1 0)
+  map_add' _ _ := Prod.ext (funext fun i => by dsimp; split_ifs <;> simp) (by simp)
+  map_smul' _ _ := Prod.ext (funext fun i => by dsimp; split_ifs <;> simp) (by simp [zsmul_eq_mul])
 
-noncomputable def xBasis : Index → V
-  | (k, .inl i) => if i < k then basis (k, .inl (i + 1)) else 0
-  | (_, .inr _) => 0
+noncomputable def xOp : Module.End ℤ V where
+  toFun v := by
+    classical
+    exact Finsupp.onFinset v.support (fun k => xM k (v k))
+      fun k h => Finsupp.mem_support_iff.mpr fun hv => h (by rw [hv, map_zero])
+  map_add' u v := Finsupp.ext fun k => map_add (xM k) (u k) (v k)
+  map_smul' r v := Finsupp.ext fun k => map_smul (xM k) r (v k)
 
-noncomputable def yBasis : Index → V
-  | (k, .inr 0) => basis (k, .inl k)
-  | (k, .inr (i + 1)) => basis (k, .inr i)
-  | (_, .inl _) => 0
+noncomputable instance : Module R V := Module.compHom V (aeval xOp).toRingHom
 
-noncomputable def xOp : Module.End ℤ V :=
-  Finsupp.lsum ℤ fun i => (LinearMap.id : ℤ →ₗ[ℤ] ℤ).smulRight (xBasis i)
+lemma x_smul (v : V) (k : ℕ) : ((X : R) • v) k = xM k (v k) := by
+  change (aeval xOp X v) k = _; rw [aeval_X]; rfl
 
-noncomputable def yOp : Module.End ℤ V :=
-  Finsupp.lsum ℤ fun i => (LinearMap.id : ℤ →ₗ[ℤ] ℤ).smulRight (yBasis i)
-
-@[simp] lemma xOp_basis (i : Index) : xOp (basis i) = xBasis i := by
-  simp [xOp, basis, Finsupp.lsum_single]
-
-@[simp] lemma yOp_basis (i : Index) : yOp (basis i) = yBasis i := by
-  simp [yOp, basis, Finsupp.lsum_single]
-
-lemma xOp_yOp (v : V) : xOp (yOp v) = 0 := by
-  induction v using Finsupp.induction_linear with
-  | zero => simp
-  | add a b ha hb => simp [ha, hb]
-  | single a t =>
-    have ht : Finsupp.single a t = t • basis a := by simp [basis, Finsupp.smul_single]
-    rw [ht, map_smul, map_smul, yOp_basis]
-    rcases a with ⟨k, i | i⟩
-    · simp [yBasis]
-    · cases i with
-      | zero => simp [yBasis, xBasis]
-      | succ i => simp [yBasis, xBasis]
-
-lemma yOp_xOp (v : V) : yOp (xOp v) = 0 := by
-  induction v using Finsupp.induction_linear with
-  | zero => simp
-  | add a b ha hb => simp [ha, hb]
-  | single a t =>
-    have ht : Finsupp.single a t = t • basis a := by simp [basis, Finsupp.smul_single]
-    rw [ht, map_smul, map_smul, xOp_basis]
-    rcases a with ⟨k, i | i⟩
-    · by_cases h : i < k <;> simp [xBasis, h, yBasis]
-    · simp [xBasis]
-
--- The center of the common centralizer gives a commutative scalar ring
--- containing both endomorphisms.
-abbrev EndV := Module.End ℤ V
-noncomputable abbrev C := Subring.centralizer ({xOp, yOp} : Set EndV)
-noncomputable def R : Type := ↥(Subring.center C)
-
-noncomputable instance : CommRing R := inferInstanceAs (CommRing ↥(Subring.center C))
-
-lemma x_mem : xOp ∈ C := by
-  rw [Subring.mem_centralizer_iff]
-  intro a ha
-  rcases ha with h | h
-  · subst a
-    rfl
-  · have h' : a = yOp := h
-    subst a
-    apply LinearMap.ext
-    intro v
-    change yOp (xOp v) = xOp (yOp v)
-    rw [yOp_xOp, xOp_yOp]
-
-lemma y_mem : yOp ∈ C := by
-  rw [Subring.mem_centralizer_iff]
-  intro a ha
-  rcases ha with h | h
-  · subst a
-    apply LinearMap.ext
-    intro v
-    change xOp (yOp v) = yOp (xOp v)
-    rw [xOp_yOp, yOp_xOp]
-  · have h' : a = yOp := h
-    subst a
-    rfl
-
-noncomputable def x : R := ⟨⟨xOp, x_mem⟩, by
-  rw [Subring.mem_center_iff]
-  intro a
-  apply Subtype.ext
-  exact ((Subring.mem_centralizer_iff.mp a.property) xOp (by simp)).symm⟩
-
-noncomputable def y : R := ⟨⟨yOp, y_mem⟩, by
-  rw [Subring.mem_center_iff]
-  intro a
-  apply Subtype.ext
-  exact ((Subring.mem_centralizer_iff.mp a.property) yOp (by simp)).symm⟩
-
-noncomputable instance : Module R V where
-  smul r m := r.val.val m
-  one_smul _ := rfl
-  mul_smul _ _ _ := rfl
-  smul_zero r := map_zero r.val.val
-  smul_add r := map_add r.val.val
-  add_smul _ _ _ := rfl
-  zero_smul _ := rfl
-
-@[simp] lemma x_smul (v : V) : x • v = xOp v := rfl
-@[simp] lemma y_smul (v : V) : y • v = yOp v := rfl
-
-lemma xy_zero : x * y = 0 := by
-  apply Subtype.ext
-  apply Subtype.ext
-  apply LinearMap.ext
-  exact xOp_yOp
-
-lemma x_pow_basis (k i n : ℕ) (h : i + n ≤ k) :
-    x ^ n • basis (k, .inl i) = basis (k, .inl (i + n)) := by
+lemma x_pow (n : ℕ) (v : V) (k : ℕ) : ((X ^ n : R) • v) k = (xM k ^ n) (v k) := by
   induction n with
   | zero => simp
-  | succ n ih =>
-    rw [pow_succ', mul_smul, ih (by omega)]
-    simp [xBasis, show i + n < k by omega, Nat.add_assoc]
+  | succ n ih => rw [pow_succ', mul_smul, x_smul, ih, pow_succ']; rfl
 
-lemma y_pow_basis (k n : ℕ) :
-    y ^ (n + 1) • basis (k, .inr n) = basis (k, .inl k) := by
-  induction n with
-  | zero => simp [yBasis]
-  | succ n ih =>
-    rw [pow_succ, mul_smul, y_smul, yOp_basis]
-    exact ih
-
-lemma basis_val (p q : Index) :
-    basis p q = if p = q then 1 else 0 := by
-  classical
-  simp [basis, Finsupp.single_apply]
-
-lemma xOp_coord_zero (v : V) (k : ℕ) : xOp v (k, .inl 0) = 0 := by
-  induction v using Finsupp.induction_linear with
-  | zero => simp
-  | add a b ha hb => simp [ha, hb]
-  | single a t =>
-    have ht : Finsupp.single a t = t • basis a := by simp [basis, Finsupp.smul_single]
-    rw [ht, map_smul, xOp_basis]
-    rcases a with ⟨l, i | i⟩
-    · by_cases h : i < l <;> simp [xBasis, h, basis_val]
-    · simp [xBasis]
-
-lemma xOp_coord_succ (v : V) (k i : ℕ) :
-    xOp v (k, .inl (i + 1)) = if i < k then v (k, .inl i) else 0 := by
-  induction v using Finsupp.induction_linear with
-  | zero => simp
-  | add a b ha hb => by_cases h : i < k <;> simp [h, ha, hb]
-  | single a t =>
-    have ht : Finsupp.single a t = t • basis a := by simp [basis, Finsupp.smul_single]
-    rw [ht, map_smul, xOp_basis]
-    rcases a with ⟨l, j | j⟩
-    · by_cases e : l = k
-      · subst l
-        by_cases e' : j = i
-        · subst j
-          by_cases h : i < k <;> simp [xBasis, h, basis_val]
-        · by_cases h : j < k <;> by_cases h' : i < k <;>
-            simp [xBasis, h, h', e', basis_val]
-      · by_cases h : j < l <;> by_cases h' : i < k <;>
-          simp [xBasis, h, h', e, basis_val]
-    · simp [xBasis, basis_val]
-
-lemma x_pow_coord_zero (v : V) (k i n : ℕ) (h : i < n) :
-    (x ^ n • v) (k, .inl i) = 0 := by
+lemma xM_fst (k n i : ℕ) (p : M) :
+    ((xM k ^ (n + 1)) p).1 i = if i + n < k then p.1 (i + n + 1) else 0 := by
   induction n generalizing i with
-  | zero => omega
+  | zero => simp [xM]
   | succ n ih =>
-    rw [pow_succ', mul_smul, x_smul]
-    cases i with
-    | zero => exact xOp_coord_zero _ _
-    | succ i =>
-      rw [xOp_coord_succ, ih i (by omega)]
-      simp
+    rw [pow_succ']; change (if i < k then ((xM k ^ (n + 1)) p).1 (i + 1) else 0) = _
+    rw [ih]; split_ifs <;> first | exact congrArg p.1 (by omega) | rfl | omega
 
-
-section Generic
-
-variable {A W : Type} [CommRing A] [AddCommGroup W] [Module A W]
-
-lemma mem_principal_pow_smul (a : A) (n : ℕ) (w : W) :
-    w ∈ (Ideal.span {a}) ^ n • (⊤ : Submodule A W) ↔ ∃ u : W, a ^ n • u = w := by
-  rw [Ideal.span_singleton_pow]
-  constructor
-  · intro hw
-    refine Submodule.smul_induction_on hw ?_ ?_
-    · intro r hr u _
-      obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp hr
-      exact ⟨c • u, by rw [← mul_smul, ← hc]⟩
-    · rintro _ _ ⟨u, rfl⟩ ⟨v, rfl⟩
-      exact ⟨u + v, smul_add _ _ _⟩
-  · rintro ⟨u, rfl⟩
-    exact Submodule.smul_mem_smul (Ideal.subset_span (Set.mem_singleton _)) Submodule.mem_top
-
-lemma eval_principal_one_zero (a : A) (w : AdicCompletion (Ideal.span {a}) W)
-    (hw : AdicCompletion.eval (Ideal.span {a}) W 1 w = 0) :
-    ∃ u : AdicCompletion (Ideal.span {a}) W, a • u = w := by
-  have h : w ∈ (AdicCompletion.eval (Ideal.span {a}) W 1).ker := hw
-  rw [← AdicCompletion.pow_smul_top_eq_ker_eval (Submodule.fg_span_singleton a)] at h
-  simpa using (mem_principal_pow_smul a 1 w).mp h
-
-lemma of_eq_zero_of_divisible (a : A) (w : W) (hw : ∀ n : ℕ, ∃ u : W, a ^ n • u = w) :
-    AdicCompletion.of (Ideal.span {a}) W w = 0 := by
-  apply AdicCompletion.ext
-  intro n
-  change AdicCompletion.eval (Ideal.span {a}) W n
-    (AdicCompletion.of (Ideal.span {a}) W w) = 0
-  rw [AdicCompletion.eval_of]
-  exact (Submodule.Quotient.mk_eq_zero _).mpr ((mem_principal_pow_smul a n w).mpr (hw n))
-
-lemma unique_divisible_zero (K : Ideal A) (a : A) (ha : a ∈ K) (w : AdicCompletion K W)
-    (hw : ∀ n : ℕ, ∃ u : AdicCompletion K W, a ^ n • u = w) : w = 0 := by
-  apply AdicCompletion.ext
-  intro n
-  obtain ⟨u, hu⟩ := hw n
-  change AdicCompletion.eval K W n w = 0
-  rw [← hu]
-  apply AdicCompletion.pow_smul_top_le_ker_eval K n
-  apply Submodule.smul_mem_smul _ Submodule.mem_top
-  exact Ideal.pow_mem_pow ha n
-
-end Generic
-
-
-noncomputable abbrev I : Ideal R := Ideal.span {x}
-noncomputable abbrev J : Ideal R := Ideal.span {y}
-
--- The k-th summand starts in x^k V, so the partial sums define a completion element.
-noncomputable def finitePrefix (m n : ℕ) : V :=
-  ∑ k ∈ Finset.range n, x ^ k • basis (m + k, .inl 0)
-
-noncomputable def prefixSequence (m : ℕ) : AdicCompletion.AdicCauchySequence I V :=
-  AdicCompletion.AdicCauchySequence.mk I V (finitePrefix m) fun n => by
-    apply SModEq.symm
-    apply SModEq.sub_mem.mpr
-    simp only [finitePrefix, Finset.sum_range_succ, add_sub_cancel_left]
-    exact (mem_principal_pow_smul x n _).mpr ⟨_, rfl⟩
-
-noncomputable def tail (m : ℕ) : AdicCompletion I V :=
-  AdicCompletion.mk I V (prefixSequence m)
-
-lemma eval_tail (m n : ℕ) :
-    AdicCompletion.eval I V n (tail m) = (I ^ n • (⊤ : Submodule R V)).mkQ (finitePrefix m n) := rfl
-
-lemma prefix_join (m n : ℕ) :
-    finitePrefix 0 m + x ^ m • finitePrefix m n = finitePrefix 0 (m + n) := by
-  simp only [finitePrefix, Nat.zero_add, Finset.sum_range_add, Finset.smul_sum, pow_add, mul_smul]
-
-lemma tail_join (m : ℕ) :
-    tail 0 = AdicCompletion.of I V (finitePrefix 0 m) + x ^ m • tail m := by
-  apply AdicCompletion.ext
-  intro n
-  change AdicCompletion.eval I V n (tail 0) =
-    AdicCompletion.eval I V n (AdicCompletion.of I V (finitePrefix 0 m) + x ^ m • tail m)
-  rw [map_add, map_smul, eval_tail, eval_tail, AdicCompletion.eval_of,
-    ← map_smul, ← map_add, prefix_join]
-  exact (AdicCompletion.AdicCauchySequence.mk_eq_mk (by omega) (prefixSequence 0)).symm
-
-lemma prefix_coord (k : ℕ) : finitePrefix 0 (k + 1) (k, .inl k) = 1 := by
-  classical
-  change Finsupp.lapply (R := ℤ) (k, .inl k) (finitePrefix 0 (k + 1)) = 1
-  rw [finitePrefix, map_sum, Finset.sum_eq_single k]
-  · simp [x_pow_basis, basis_val]
-  · intro j _ hjk
-    simp [x_pow_basis, basis_val, hjk]
-  · simp
-
-lemma tail_not_from_base (v : V) : tail 0 ≠ AdicCompletion.of I V v := by
-  classical
-  intro h
-  obtain ⟨k, hk⟩ := Finset.exists_nat_subset_range (v.support.image Prod.fst)
-  have hv : v (k, .inl k) = 0 := by
-    apply Finsupp.notMem_support_iff.mp
-    intro hmem
-    have hlt := hk (Finset.mem_image_of_mem Prod.fst hmem)
-    simp at hlt
-  have hq := congrArg (fun u => AdicCompletion.eval I V (k + 1) u) h
-  change AdicCompletion.eval I V (k + 1) (tail 0) =
-    AdicCompletion.eval I V (k + 1) (AdicCompletion.of I V v) at hq
-  rw [eval_tail, AdicCompletion.eval_of, Submodule.mkQ_apply, Submodule.mkQ_apply] at hq
-  obtain ⟨u, hu⟩ := (mem_principal_pow_smul x (k + 1) _).mp
-    ((Submodule.Quotient.eq (I ^ (k + 1) • ⊤)).mp hq)
-  have hcoord := congrArg (fun w : V => w (k, .inl k)) hu
-  simp [x_pow_coord_zero u k k (k + 1) (by omega), prefix_coord, hv] at hcoord
-
--- Modulo x, each completed vector has a representative in V. Since yx = 0,
--- multiplying by y discards the difference.
-lemma y_smul_from_base (w : AdicCompletion I V) :
-    ∃ v : V, y • w = AdicCompletion.of I V v := by
-  obtain ⟨v, hv⟩ := Submodule.Quotient.mk_surjective (I ^ 1 • (⊤ : Submodule R V))
-    (AdicCompletion.eval I V 1 w)
-  have he : AdicCompletion.eval I V 1 (w - AdicCompletion.of I V v) = 0 := by
-    rw [map_sub, AdicCompletion.eval_of, Submodule.mkQ_apply, hv, sub_self]
-  obtain ⟨u, hu⟩ := eval_principal_one_zero x _ he
-  refine ⟨y • v, ?_⟩
-  have hy := congrArg (fun a : AdicCompletion I V => y • a) hu
-  rw [← mul_smul, mul_comm y x, xy_zero, zero_smul, smul_sub, ← map_smul] at hy
-  exact (sub_eq_zero.mp hy.symm)
-
-abbrev D := AdicCompletion J (AdicCompletion I V)
-
-lemma terminal_vanishes (k : ℕ) :
-    AdicCompletion.of J (AdicCompletion I V) (AdicCompletion.of I V (basis (k, .inl k))) = 0 := by
-  apply of_eq_zero_of_divisible y
-  intro n
+lemma xM_snd (k n : ℕ) (p : M) :
+    ((xM k ^ (n + 1)) p).2 = if n ≤ k then (p.1 n : ℚ) else 0 := by
   cases n with
-  | zero => exact ⟨_, by rw [pow_zero, one_smul]⟩
+  | zero => simp [xM]
   | succ n =>
-    refine ⟨AdicCompletion.of I V (basis (k, .inr n)), ?_⟩
-    rw [← map_smul, y_pow_basis]
+    rw [pow_succ']; change (((xM k ^ (n + 1)) p).1 0 : ℚ) = _
+    rw [xM_fst]; simp only [Nat.zero_add]; split_ifs <;> first | rfl | omega
 
-lemma prefix_vanishes (m : ℕ) :
-    AdicCompletion.of J (AdicCompletion I V) (AdicCompletion.of I V (finitePrefix 0 m)) = 0 := by
-  simp only [finitePrefix, Nat.zero_add, map_sum]
-  apply Finset.sum_eq_zero
-  intro k _
-  rw [x_pow_basis k 0 k (by simp), Nat.zero_add, terminal_vanishes]
+noncomputable def e (k : ℕ) : V := Finsupp.single k (Pi.single k 1, 0)
 
-noncomputable def witness : D :=
-  AdicCompletion.of J (AdicCompletion I V) (tail 0)
+lemma x_pow_e (k : ℕ) : (X ^ (k + 1) : R) • e k = Finsupp.single k (0, 1) := by
+  refine Finsupp.ext fun j => ?_; rw [x_pow]
+  by_cases h : j = k
+  · subst h; exact Prod.ext (funext fun i => by simp [e, xM_fst]) (by simp [e, xM_snd])
+  · simp [e, Ne.symm h]
 
-lemma witness_ne_zero : witness ≠ 0 := by
+noncomputable abbrev I : Ideal R := Ideal.span {X}
+noncomputable abbrev J : Ideal R := Ideal.span {2}
+abbrev C := AdicCompletion I V
+abbrev D := AdicCompletion J C
+noncomputable abbrev Q (n : ℕ) : Submodule R V := I ^ n • ⊤
+
+lemma mem_pow {W : Type} [AddCommGroup W] [Module R W] {a : R} {n : ℕ} {w : W}
+    (hw : w ∈ Ideal.span {a} ^ n • (⊤ : Submodule R W)) : ∃ u : W, a ^ n • u = w := by
+  rw [Ideal.span_singleton_pow] at hw
+  refine Submodule.smul_induction_on hw (fun r hr u _ => ?_)
+    (fun _ _ ⟨u, hu⟩ ⟨v, hv⟩ => ⟨u + v, by rw [smul_add, hu, hv]⟩)
+  obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton.mp hr
+  exact ⟨c • u, by rw [← mul_smul]⟩
+
+lemma pow_mem {W : Type} [AddCommGroup W] [Module R W] {K : Ideal R} {a : R}
+    (ha : a ∈ K) (n : ℕ) (u : W) : a ^ n • u ∈ K ^ n • (⊤ : Submodule R W) :=
+  Submodule.smul_mem_smul (Ideal.pow_mem_pow ha n) Submodule.mem_top
+
+noncomputable def fp (m n : ℕ) : V := ∑ j ∈ range n, (X : R) ^ (j + 1) • e (m + j)
+
+noncomputable def pseq (m : ℕ) : AdicCauchySequence I V :=
+  AdicCauchySequence.mk I V (fp m) fun n => by
+    apply SModEq.symm; apply SModEq.sub_mem.mpr
+    simp only [fp, sum_range_succ, add_sub_cancel_left, pow_succ, mul_smul]
+    exact pow_mem (Ideal.subset_span (Set.mem_singleton X)) n _
+
+noncomputable def tail (m : ℕ) : C := AdicCompletion.mk I V (pseq m)
+
+lemma tail_join (m : ℕ) : tail 0 = of I V (fp 0 m) + (X ^ m : R) • tail m := by
+  refine AdicCompletion.ext fun n => ?_
+  change eval I V n (tail 0) = eval I V n (of I V (fp 0 m) + (X ^ m : R) • tail m)
+  rw [map_add, map_smul, eval_of]
+  change (Q n).mkQ (fp 0 n) = (Q n).mkQ (fp 0 m) + (X ^ m : R) • (Q n).mkQ (fp m n)
+  rw [← map_smul, ← map_add, show fp 0 m + (X ^ m : R) • fp m n = fp 0 (m + n) by
+    simp only [fp, Nat.zero_add, sum_range_add, smul_sum, smul_smul, ← pow_add, add_assoc]]
+  exact (AdicCauchySequence.mk_eq_mk (by omega) (pseq 0)).symm
+
+lemma fp_zero (m : ℕ) : fp 0 m = ∑ k ∈ range m, Finsupp.single k (0, 1) := by
+  simp [fp, x_pow_e]
+
+lemma prefix_vanishes (m : ℕ) : of J C (of I V (fp 0 m)) = 0 := by
+  refine AdicCompletion.ext fun n => ?_
+  change eval J C n (of J C (of I V (fp 0 m))) = 0
+  rw [eval_of, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
+  have hdiv : (2 : R) ^ n • ∑ k ∈ range m, Finsupp.single k ((0 : ℕ → ℤ), (2⁻¹ : ℚ) ^ n) =
+      fp 0 m := by
+    rw [fp_zero, smul_sum]
+    refine sum_congr rfl fun k _ => ?_
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [pow_succ, mul_smul, two_smul, ← Finsupp.single_add, Prod.mk_add_mk, add_zero,
+        show (2⁻¹ : ℚ) ^ (n + 1) + (2⁻¹ : ℚ) ^ (n + 1) = (2⁻¹ : ℚ) ^ n by rw [pow_succ]; ring]
+      exact ih
+  rw [← hdiv, map_smul]
+  exact pow_mem (Ideal.subset_span (Set.mem_singleton (2 : R))) n _
+
+lemma witness_ne_zero : of J C (tail 0) ≠ 0 := by
   intro h
-  have he := congrArg (AdicCompletion.eval J (AdicCompletion I V) 1) h
-  change AdicCompletion.eval J (AdicCompletion I V) 1
-    (AdicCompletion.of J (AdicCompletion I V) (tail 0)) =
-      AdicCompletion.eval J (AdicCompletion I V) 1 0 at he
-  rw [AdicCompletion.eval_of, map_zero, Submodule.mkQ_apply] at he
-  obtain ⟨w, hw⟩ := (mem_principal_pow_smul y 1 _).mp ((Submodule.Quotient.mk_eq_zero _).mp he)
+  have h1 : tail 0 ∈ J ^ 1 • (⊤ : Submodule R C) := by
+    rw [← Submodule.Quotient.mk_eq_zero, ← Submodule.mkQ_apply, ← eval_of J C 1]
+    exact congrArg (eval J C 1) h
+  obtain ⟨w, hw⟩ := mem_pow h1
   rw [pow_one] at hw
-  obtain ⟨v, hv⟩ := y_smul_from_base w
-  exact tail_not_from_base v (hw.symm.trans hv)
-
--- Finite initial segments vanish after y-adic completion, leaving an x^m-multiple.
-lemma witness_divisible (m : ℕ) : ∃ u : D, x ^ m • u = witness := by
-  refine ⟨AdicCompletion.of J (AdicCompletion I V) (tail m), ?_⟩
-  unfold witness
-  rw [tail_join m, map_add, prefix_vanishes, zero_add, map_smul]
+  obtain ⟨v, hv⟩ := Submodule.Quotient.mk_surjective (Q 1) (eval I V 1 w)
+  let k := v.support.sup id + 1
+  have hvk : v k = 0 := Finsupp.notMem_support_iff.mp fun hm =>
+    Nat.not_succ_le_self _ (le_sup (f := id) hm)
+  obtain ⟨w', hw'⟩ := Submodule.Quotient.mk_surjective (Q (k + 2)) (eval I V (k + 2) w)
+  have htr : w' - v ∈ Q 1 := (Submodule.Quotient.eq _).mp <| by
+    rw [hv]
+    change transitionMap I V (by omega : 1 ≤ k + 2) (Submodule.Quotient.mk w') = w.1 1
+    rw [hw']; exact w.2 (by omega : 1 ≤ k + 2)
+  obtain ⟨u', hu'⟩ := mem_pow htr
+  rw [pow_one] at hu'
+  have h2 : (2 : R) • w' - fp 0 (k + 2) ∈ Q (k + 2) := (Submodule.Quotient.eq _).mp <| by
+    rw [Submodule.Quotient.mk_smul, hw', ← map_smul, hw]; rfl
+  obtain ⟨z, hz⟩ := mem_pow h2
+  have hc := congrArg (fun a : V => (a k).2) hz
+  have h2w' : (2 : R) • w' = (v + (X : R) • u') + (v + (X : R) • u') := by
+    rw [eq_add_of_sub_eq' hu'.symm, two_smul]
+  have hfpk : (fp 0 (k + 2) k).2 = 1 := by
+    simp [fp_zero, Finsupp.finsetSum_apply, Finsupp.single_apply]
+  rw [h2w', x_pow, xM_snd] at hc
+  simp only [show ¬ (k + 1 ≤ k) by omega, ↓reduceIte, Finsupp.sub_apply, Prod.snd_sub,
+    Finsupp.add_apply, Prod.snd_add, hvk, x_smul, xM, LinearMap.coe_mk, AddHom.coe_mk,
+    zero_add, hfpk] at hc
+  have : (u' k).1 0 + (u' k).1 0 = 1 := by exact_mod_cast sub_eq_zero.mp hc.symm
+  omega
 
 lemma no_equiv : ¬ Nonempty (D ≃ₗ[R] AdicCompletion (I ⊔ J) V) := by
   rintro ⟨e⟩
-  apply witness_ne_zero
-  apply e.injective
+  refine witness_ne_zero (e.injective ?_)
   rw [map_zero]
-  have hIJ : I ≤ I ⊔ J := le_sup_left
-  have hx : x ∈ I ⊔ J := hIJ (Ideal.subset_span (Set.mem_singleton x))
-  apply unique_divisible_zero (I ⊔ J) x hx
-  intro n
-  obtain ⟨u, hu⟩ := witness_divisible n
-  exact ⟨e u, by rw [← map_smul, hu]⟩
+  refine AdicCompletion.ext fun n => ?_
+  change eval (I ⊔ J) V n (e (of J C (tail 0))) = 0
+  have hdiv : (X ^ n : R) • e (of J C (tail n)) = e (of J C (tail 0)) := by
+    rw [← map_smul]; congr 1
+    rw [tail_join n, map_add, prefix_vanishes, zero_add, map_smul]
+  rw [← hdiv]
+  exact pow_smul_top_le_ker_eval (I ⊔ J) n
+    (pow_mem (Ideal.mem_sup_left (Ideal.subset_span (Set.mem_singleton X))) n _)
 
-end IteratedCompletion
+end S
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_504791.main) := by
-  open IteratedCompletion in
-  intro h
-  rcases h with hc | hp
-  · have hspan : Ideal.span {a : R | a ∈ [x, y]} = I ⊔ J := by
-      rw [← Ideal.span_union]
-      congr 1
-      ext a
-      simp [or_comm]
-    have he := hc R [x, y] (ModuleCat.of R V)
-    rw [hspan] at he
-    exact no_equiv he
-  · exact no_equiv (hp R I J (Submodule.fg_span_singleton x) (Submodule.fg_span_singleton y) V)
+  open S in
+  rintro (hc | hp)
+  · exact no_equiv <| (by rw [← Ideal.span_union]; congr 1; ext; simp [or_comm] :
+      Ideal.span {a : R | a ∈ [X, 2]} = I ⊔ J) ▸ hc R [X, 2] (ModuleCat.of R V)
+  · exact no_equiv (hp R I J (Submodule.fg_span_singleton _) (Submodule.fg_span_singleton _) V)

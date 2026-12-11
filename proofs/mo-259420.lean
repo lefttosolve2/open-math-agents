@@ -1,936 +1,334 @@
 import OMAStatements.S_mo_259420
 
-/-!
-Proof of MathOverflow #259420: completeness of the `L^p` space `ℒ^p(M, k)` of measurable
-`k`-tensors on any (not necessarily compact) Riemannian manifold `(M, g)` for all `1 ≤ p < ∞`.
-
-Proof outline:
-1. Establish a fiberwise linear isometry from `k`-tensors at `x ∈ M` to
-   `EuclideanSpace ℝ (Fin k → Fin m)` via `stdOrthonormalBasis`, giving the triangle inequality,
-   coordinate-wise convergence, and fiberwise completeness.
-2. In every chart `φ`, show that `metricMatrix φ x = Cᵀ * C` has strictly positive determinant and
-   continuous inverse, and that `|T(x)|² = ∑_{i, j} T_i T_j ∏_r (g⁻¹)_{i_r j_r}`.
-3. Using the Riemannian volume formula, deduce mutual absolute continuity of `μ` and Lebesgue
-   measure on every chart `φ`, hence `AEMeasurable (tensorNorm T) μ` via a countable subcover of
-   charts (second-countability of `M`), and preservation of `IsMeasurableTensor` under `μ`-a.e.
-   fiberwise limits.
-4. Run the Riesz-Fischer argument: extract a subsequence with `‖T_{n_{m+1}} - T_{n_m}‖_p ≤ 2⁻ᵐ`,
-   apply Minkowski (`ENNReal.lintegral_Lp_add_le`) and monotone convergence (`lintegral_iSup'`) to
-   get `μ`-a.e. summability of `|T_{n_{m+1}}(x) - T_{n_m}(x)|`, take the fiberwise limit `T_lim`
-   outside the null set `N`, verify `IsMeasurableTensor T_lim`, and apply Fatou's lemma
-   (`lintegral_liminf_le'`) to obtain `‖T_n - T_lim‖_p → 0` and `MemTensorLp μ p T_lim`.
--/
-
-namespace MO259420
-
 open OMA.S_mo_259420 MeasureTheory Filter Manifold Bundle Set
 open scoped ENNReal ContDiff Topology Bundle Matrix
+
 private abbrev E (d : ℕ) := EuclideanSpace ℝ (Fin d)
-private noncomputable abbrev I (d : ℕ) := 𝓘(ℝ, EuclideanSpace ℝ (Fin d))
+private noncomputable abbrev I (d : ℕ) := 𝓘(ℝ, E d)
+
+section
 variable {d k : ℕ} {M : Type}
-  [TopologicalSpace M] [SecondCountableTopology M]
-  [ChartedSpace (E d) M]
-  [IsManifold (I d) ∞ M]
-  [MeasurableSpace M] [BorelSpace M]
+  [TopologicalSpace M] [ChartedSpace (E d) M]
   [RiemannianBundle (fun x : M => TangentSpace (I d) x)]
-  [IsContinuousRiemannianBundle (E d) (fun x : M => TangentSpace (I d) x)]
 
-section Fiberwise
+private noncomputable def onb (x : M) : OrthonormalBasis (Fin d) ℝ (TangentSpace (I d) x) :=
+  letI : FiniteDimensional ℝ (TangentSpace (I d) x) := inferInstanceAs (FiniteDimensional ℝ (E d))
+  (stdOrthonormalBasis ℝ (TangentSpace (I d) x)).reindex
+    (finCongr (by change Module.finrank ℝ (E d) = d; simp))
 
-private lemma q23
-    (x : M) :
-    Module.finrank ℝ (TangentSpace (I d) x) = d := by
-  change Module.finrank ℝ (E d) = d
-  simp
-
-
-private noncomputable def q24 (k : ℕ) (x : M) :
+private noncomputable def iso (k : ℕ) (x : M) :
     MultilinearMap ℝ (fun _ : Fin k => TangentSpace (I d) x) ℝ ≃ₗ[ℝ]
-      EuclideanSpace ℝ (Fin k → Fin (Module.finrank ℝ (TangentSpace (I d) x))) :=
-  letI : FiniteDimensional ℝ (TangentSpace (I d) x) :=
-    inferInstanceAs (FiniteDimensional ℝ (E d))
-  let e := stdOrthonormalBasis ℝ (TangentSpace (I d) x)
-  { toFun := fun S => WithLp.toLp 2 (fun idx => S (fun r => e (idx r)))
-    map_add' := fun S₁ S₂ => by ext idx; simp
-    map_smul' := fun c S => by ext idx; simp
+      EuclideanSpace ℝ (Fin k → Fin d) :=
+  let e := onb (d := d) x
+  { toFun := fun S => WithLp.toLp 2 fun idx => S fun r => e (idx r)
+    map_add' := fun _ _ => by ext; simp
+    map_smul' := fun _ _ => by ext; simp
     invFun := fun c =>
-      { toFun := fun w =>
-          ∑ idx : Fin k → Fin (Module.finrank ℝ (TangentSpace (I d) x)),
-            c idx * ∏ r : Fin k, inner ℝ (e (idx r)) (w r)
-        map_update_add' := fun w r u v => by
-          rw [← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun idx _ => ?_
-          rw [← mul_add]
-          congr 1
-          have h1 : ∀ a : TangentSpace (I d) x,
-              (∏ s : Fin k, inner ℝ (e (idx s)) (Function.update w r a s)) =
-                inner ℝ (e (idx r)) a *
-                  ∏ s ∈ Finset.univ.erase r, inner ℝ (e (idx s)) (w s) := by
-            intro a
-            rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ r)]
-            simp only [Function.update_self]
-            congr 1
-            refine Finset.prod_congr rfl fun s hs => ?_
-            rw [Function.update_of_ne (Finset.ne_of_mem_erase hs)]
-          rw [h1 (u + v), h1 u, h1 v, inner_add_right, add_mul]
-        map_update_smul' := fun w r a v => by
-          rw [smul_eq_mul, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun idx _ => ?_
-          have h1 : ∀ u : TangentSpace (I d) x,
-              (∏ s : Fin k, inner ℝ (e (idx s)) (Function.update w r u s)) =
-                inner ℝ (e (idx r)) u *
-                  ∏ s ∈ Finset.univ.erase r, inner ℝ (e (idx s)) (w s) := by
-            intro u
-            rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ r)]
-            simp only [Function.update_self]
-            congr 1
-            refine Finset.prod_congr rfl fun s hs => ?_
-            rw [Function.update_of_ne (Finset.ne_of_mem_erase hs)]
-          rw [h1 (a • v), h1 v, inner_smul_right]
-          ring }
+      ∑ idx, (MultilinearMap.mkPiRing ℝ (Fin k) (c idx)).compLinearMap
+        fun r => (innerSL ℝ (e (idx r))).toLinearMap
     left_inv := fun S => by
       ext w
-      have hw : w = fun r => ∑ a, inner ℝ (e a) (w r) • e a := by
-        funext r
-        exact (e.sum_repr' (w r)).symm
-      conv_rhs => rw [hw]
-      rw [S.map_sum]
-      refine Finset.sum_congr rfl fun idx _ => ?_
-      rw [S.map_smul_univ]
-      simp [smul_eq_mul, mul_comm]
+      conv_rhs => rw [show w = fun r => ∑ a, inner ℝ (e a) (w r) • e a from
+        funext fun r => (e.sum_repr' (w r)).symm]
+      rw [S.map_sum]; simp [S.map_smul_univ]
     right_inv := fun c => by
       ext jdx
-      simp only [MultilinearMap.coe_mk]
-      have hprod : ∀ idx : Fin k → Fin (Module.finrank ℝ (TangentSpace (I d) x)),
-          (∏ r : Fin k, inner ℝ (e (idx r)) (e (jdx r))) = if idx = jdx then 1 else 0 := by
-        intro idx
-        by_cases h : idx = jdx
-        · subst h
-          rw [if_pos rfl]
-          refine Finset.prod_eq_one fun r _ => ?_
-          exact (orthonormal_iff_ite.mp e.orthonormal _ _).trans (if_pos rfl)
-        · rw [if_neg h]
-          obtain ⟨r, hr⟩ : ∃ r, idx r ≠ jdx r := by
-            by_contra hall
-            push Not at hall
-            exact h (funext hall)
-          refine Finset.prod_eq_zero (Finset.mem_univ r) ?_
-          exact (orthonormal_iff_ite.mp e.orthonormal _ _).trans (if_neg hr)
-      simp [hprod] }
+      have h : ∀ idx : Fin k → Fin d,
+          (∏ r, inner ℝ (e (idx r)) (e (jdx r))) = if idx = jdx then 1 else 0 := fun idx => by
+        split_ifs with he
+        · subst he; simp
+        · obtain ⟨r, hr⟩ := Function.ne_iff.mp he
+          exact Finset.prod_eq_zero (Finset.mem_univ r)
+            (by simp [orthonormal_iff_ite.mp e.orthonormal, hr])
+      simp [h] }
 
-private lemma q12 (T : TensorField d k M) (x : M) :
-    tensorNorm T x = ‖q24 k x (T x)‖ := by
-  rw [EuclideanSpace.norm_eq]
-  simp only [tensorNorm, q24, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk,
-    WithLp.ofLp_toLp, Real.norm_eq_abs, sq_abs]
+private lemma norm_iso (T : TensorField d k M) (x : M) :
+    tensorNorm T x = ‖iso k x (T x)‖ := by
+  let _ : FiniteDimensional ℝ (TangentSpace (I d) x) := inferInstanceAs (FiniteDimensional ℝ (E d))
+  have hdim : Module.finrank ℝ (TangentSpace (I d) x) = d := by
+    change Module.finrank ℝ (E d) = d; simp
+  rw [tensorNorm, EuclideanSpace.norm_eq]
+  exact congrArg Real.sqrt <| Fintype.sum_equiv (Equiv.arrowCongr (Equiv.refl _) (finCongr hdim))
+    _ _ fun idx => by simp [iso, onb, Real.norm_eq_abs, sq_abs]
 
-private lemma q13 (T : TensorField d k M) (x : M) :
-    0 ≤ tensorNorm T x := by
-  rw [q12]
-  exact norm_nonneg _
+private lemma tnorm_nn (T : TensorField d k M) (x : M) : 0 ≤ tensorNorm T x :=
+  norm_iso T x ▸ norm_nonneg _
 
-private lemma q14 (S T : TensorField d k M) (x : M) :
-    tensorNorm (S + T) x ≤ tensorNorm S x + tensorNorm T x := by
-  simp only [q12, Pi.add_apply, map_add]
-  exact norm_add_le _ _
+variable [IsManifold (I d) ∞ M]
 
-private lemma q15 (S T : TensorField d k M) (x : M) :
-    tensorNorm (S - T) x = tensorNorm (T - S) x := by
-  simp only [q12, Pi.sub_apply, map_sub]
-  exact norm_sub_rev _ _
-
-private lemma q16 (S T U : TensorField d k M) (x : M) :
-    tensorNorm (S - U) x ≤ tensorNorm (S - T) x + tensorNorm (T - U) x := by
-  simp only [q12, Pi.sub_apply, map_sub]
-  exact norm_sub_le_norm_sub_add_norm_sub _ _ _
-
-private lemma q11 (S : ℕ → TensorField d k M) (x : M)
-    (hsum : Summable (fun m => tensorNorm (S (m + 1) - S m) x)) :
-    ∃ L : MultilinearMap ℝ (fun _ : Fin k => TangentSpace (I d) x) ℝ,
-      Tendsto (fun m => ‖q24 k x (S m x - L)‖) atTop (𝓝 0) ∧
-      ∀ w : Fin k → TangentSpace (I d) x, Tendsto (fun m => S m x w) atTop (𝓝 (L w)) := by
-  let u : ℕ → EuclideanSpace ℝ (Fin k → Fin (Module.finrank ℝ (TangentSpace (I d) x))) :=
-    fun m => q24 k x (S m x)
-  have hcauchy : CauchySeq u := by
-    refine cauchySeq_of_summable_dist ?_
-    refine hsum.congr fun m => ?_
-    rw [dist_eq_norm, ← map_sub, ← Pi.sub_apply, ← q12,
-      q15]
-  obtain ⟨c, hc⟩ := cauchySeq_tendsto_of_complete hcauchy
-  refine ⟨(q24 k x).symm c, ?_, ?_⟩
-  · have hnorm : Tendsto (fun m => ‖u m - c‖) atTop (𝓝 0) := by
-      simpa [dist_eq_norm] using tendsto_iff_dist_tendsto_zero.mp hc
-    refine hnorm.congr fun m => ?_
-    simp [u]
-  · intro w
-    let _ : FiniteDimensional ℝ (TangentSpace (I d) x) :=
-      inferInstanceAs (FiniteDimensional ℝ (E d))
-    let e := stdOrthonormalBasis ℝ (TangentSpace (I d) x)
-    have hval : ∀ m, S m x w =
-        ∑ idx : Fin k → Fin (Module.finrank ℝ (TangentSpace (I d) x)),
-          u m idx * ∏ r : Fin k, inner ℝ (e (idx r)) (w r) := by
-      intro m
-      have h1 : (q24 k x).symm (u m) w = S m x w := by
-        simp [u]
-      rw [← h1]
-      rfl
-    have hlim : (q24 k x).symm c w =
-        ∑ idx : Fin k → Fin (Module.finrank ℝ (TangentSpace (I d) x)),
-          c idx * ∏ r : Fin k, inner ℝ (e (idx r)) (w r) := rfl
-    simp_rw [hval, hlim]
-    refine tendsto_finsetSum _ fun idx _ => ?_
-    have hcoord : Tendsto (fun m => u m idx) atTop (𝓝 (c idx)) :=
-      ((EuclideanSpace.proj idx).continuous.tendsto c).comp hc
-    exact hcoord.mul_const _
-
-end Fiberwise
-
-section ChartGeometry
-
-private lemma q3
-   
-   
-    (φ : atlas (E d) M) {x : M} (hx : x ∈ φ.1.source) (i : Fin d) :
-    coordBasis φ x i =
-      (((tangentBundleCore (I d) M).localTriv φ).linearEquivAt ℝ x hx).symm
-        (EuclideanSpace.single i (1 : ℝ)) :=
-  (((tangentBundleCore (I d) M).localTriv φ).linearEquivAt_symm_apply x hx
-    (EuclideanSpace.single i (1 : ℝ))).symm
-
-
-private lemma q1
-    (φ : atlas (E d) M) {x : M} (hx : x ∈ φ.1.source) :
+private lemma chart_metric_norm (φ : atlas (E d) M) {x : M} (hx : x ∈ φ.1.source) :
     0 < (metricMatrix φ x).det ∧
-    ∀ T : TensorField d k M,
-      (tensorNorm T x) ^ 2 =
-        ∑ idx : Fin k → Fin d, ∑ jdx : Fin k → Fin d,
-          T x (fun r => coordBasis φ x (idx r)) *
-          T x (fun r => coordBasis φ x (jdx r)) *
-          ∏ r : Fin k, (metricMatrix φ x)⁻¹ (idx r) (jdx r) := by
-  let _ : FiniteDimensional ℝ (TangentSpace (I d) x) :=
-    inferInstanceAs (FiniteDimensional ℝ (E d))
-  let e0 := stdOrthonormalBasis ℝ (TangentSpace (I d) x)
-  have hdim : Module.finrank ℝ (TangentSpace (I d) x) = d := q23 x
-  let e : OrthonormalBasis (Fin d) ℝ (TangentSpace (I d) x) := e0.reindex (finCongr hdim)
+    ∀ T : TensorField d k M, (tensorNorm T x) ^ 2 =
+      ∑ idx : Fin k → Fin d, ∑ jdx : Fin k → Fin d,
+        T x (fun r => coordBasis φ x (idx r)) *
+        T x (fun r => coordBasis φ x (jdx r)) *
+        ∏ r, (metricMatrix φ x)⁻¹ (idx r) (jdx r) := by
+  let L : TangentSpace (I d) x ≃ₗ[ℝ] E d :=
+    ((tangentBundleCore (I d) M).localTriv φ).linearEquivAt ℝ x hx
+  let e := onb (d := d) x
+  let A : Matrix (Fin d) (Fin d) ℝ := Matrix.of fun i a => L (e a) i
   let C : Matrix (Fin d) (Fin d) ℝ := Matrix.of fun a i => inner ℝ (e a) (coordBasis φ x i)
-  have hC_mulVec_inj : Function.Injective C.mulVec := by
-    intro v₁ v₂ hv
-    have hdiff : C.mulVec (v₁ - v₂) = 0 := by
-      rw [Matrix.mulVec_sub, hv, sub_self]
-    have hvec : (∑ i : Fin d, (v₁ - v₂) i • coordBasis φ x i) = 0 := by
-      rw [← e.sum_repr' (∑ i : Fin d, (v₁ - v₂) i • coordBasis φ x i)]
-      refine Finset.sum_eq_zero fun a _ => ?_
-      have ha : C.mulVec (v₁ - v₂) a = 0 := congrFun hdiff a
-      have hinner : inner ℝ (e a) (∑ i : Fin d, (v₁ - v₂) i • coordBasis φ x i) = 0 := by
-        rw [inner_sum]
-        simpa [C, Matrix.mulVec, dotProduct, inner_smul_right, mul_comm] using ha
-      rw [hinner, zero_smul]
-    have hsum : (∑ i : Fin d, (v₁ - v₂) i • EuclideanSpace.single i (1 : ℝ)) = 0 := by
-      let L : TangentSpace (I d) x ≃ₗ[ℝ] E d :=
-        ((tangentBundleCore (I d) M).localTriv φ).linearEquivAt ℝ x hx
-      have h1 : ∀ i, L (coordBasis φ x i) = EuclideanSpace.single i (1 : ℝ) := fun i => by
-        rw [q3 φ hx]
-        exact L.apply_symm_apply _
-      calc ∑ i : Fin d, (v₁ - v₂) i • EuclideanSpace.single i (1 : ℝ)
-          = ∑ i : Fin d, (v₁ - v₂) i • L (coordBasis φ x i) := by simp_rw [h1]
-        _ = L (∑ i : Fin d, (v₁ - v₂) i • coordBasis φ x i) := by simp [map_sum, map_smul]
-        _ = L 0 := by rw [hvec]
-        _ = 0 := map_zero L
-    ext i
-    have hi := congrFun (congrArg WithLp.ofLp hsum) i
-    simp [Finset.sum_apply, Pi.single_apply, sub_eq_zero] at hi
-    exact hi
-  have hC_det_ne : C.det ≠ 0 := by
-    intro hdet
-    obtain ⟨v, hv_ne, hv0⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
-    exact hv_ne (hC_mulVec_inj (hv0.trans (Matrix.mulVec_zero C).symm))
-  have hG_eq : metricMatrix φ x = Cᵀ * C := by
+  have hLcb : ∀ i, L (coordBasis φ x i) = EuclideanSpace.single i (1 : ℝ) := fun i => by
+    rw [show coordBasis φ x i = L.symm (EuclideanSpace.single i (1 : ℝ)) from
+      (((tangentBundleCore (I d) M).localTriv φ).linearEquivAt_symm_apply x hx _).symm,
+      L.apply_symm_apply]
+  have hv : ∀ v : TangentSpace (I d) x, ∑ i, L v i • coordBasis φ x i = v := fun v =>
+    L.injective <| by ext j; simp [map_sum, map_smul, hLcb, Finset.sum_apply, Pi.single_apply]
+  have hCA : C * A = 1 := by
+    ext a b
+    simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.one_apply, C, A]
+    calc ∑ i, inner ℝ (e a) (coordBasis φ x i) * L (e b) i
+        = inner ℝ (e a) (∑ i, L (e b) i • coordBasis φ x i) := by
+          rw [inner_sum]; simp [inner_smul_right, mul_comm]
+      _ = if a = b then 1 else 0 := by rw [hv]; exact orthonormal_iff_ite.mp e.orthonormal a b
+  have hG : metricMatrix φ x = Cᵀ * C := by
     ext i j
-    simp only [metricMatrix, Matrix.of_apply, Matrix.mul_apply, Matrix.transpose_apply, C]
-    conv_lhs => rw [← e.sum_repr' (coordBasis φ x i), ← e.sum_repr' (coordBasis φ x j)]
-    rw [sum_inner]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [inner_sum, Finset.sum_eq_single a]
-    · rw [inner_smul_left, inner_smul_right, real_inner_self_eq_norm_sq, e.orthonormal.1 a]
-      simp [mul_comm]
-    · intro b _ hba
-      rw [inner_smul_left, inner_smul_right,
-        (orthonormal_iff_ite.mp e.orthonormal a b).trans (if_neg (Ne.symm hba))]
-      simp
-    · intro ha
-      exact absurd (Finset.mem_univ a) ha
-  have hG_det_pos : 0 < (metricMatrix φ x).det := by
-    rw [hG_eq, Matrix.det_mul, Matrix.det_transpose]
-    exact mul_self_pos.mpr hC_det_ne
-  refine ⟨hG_det_pos, fun T => ?_⟩
-  have hCGCT : C * (metricMatrix φ x)⁻¹ * Cᵀ = 1 := by
-    have hC_unit : IsUnit C.det := isUnit_iff_ne_zero.mpr hC_det_ne
-    have hCT_unit : IsUnit Cᵀ.det := by rw [Matrix.det_transpose]; exact hC_unit
-    rw [hG_eq, Matrix.mul_inv_rev, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv C hC_unit,
-      Matrix.one_mul, Matrix.nonsing_inv_mul Cᵀ hCT_unit]
-  have hnorm_sq : (tensorNorm T x) ^ 2 =
-      ∑ α : Fin k → Fin d, (T x (fun r => e (α r))) ^ 2 := by
-    have hnn : 0 ≤ ∑ idx : Fin k → Fin (Module.finrank ℝ (TangentSpace (I d) x)),
-        (T x (fun r => e0 (idx r))) ^ 2 :=
-      Finset.sum_nonneg fun _ _ => sq_nonneg _
-    rw [tensorNorm, Real.sq_sqrt hnn]
-    let eqv : (Fin k → Fin (Module.finrank ℝ (TangentSpace (I d) x))) ≃ (Fin k → Fin d) :=
-      Equiv.arrowCongr (Equiv.refl (Fin k)) (finCongr hdim)
-    refine (Fintype.sum_equiv eqv _ _ fun idx => ?_)
-    congr 1
-    congr 1
-    funext r
-    simp [eqv, e]
-  rw [hnorm_sq]
-  have hT_coord : ∀ idx : Fin k → Fin d,
-      T x (fun r => coordBasis φ x (idx r)) =
-        ∑ α : Fin k → Fin d, (∏ r : Fin k, C (α r) (idx r)) * T x (fun r => e (α r)) := by
-    intro idx
-    have hv : (fun r => coordBasis φ x (idx r)) =
-        fun r => ∑ a : Fin d, C a (idx r) • e a := by
-      funext r
-      exact (e.sum_repr' (coordBasis φ x (idx r))).symm
-    rw [hv, (T x).map_sum]
-    refine Finset.sum_congr rfl fun α _ => ?_
-    rw [(T x).map_smul_univ]
-    simp [smul_eq_mul]
-  simp_rw [hT_coord]
-  have hstep1 :
-      (∑ idx : Fin k → Fin d, ∑ jdx : Fin k → Fin d,
-        (∑ α : Fin k → Fin d, (∏ r, C (α r) (idx r)) * T x (fun r => e (α r))) *
-        (∑ β : Fin k → Fin d, (∏ r, C (β r) (jdx r)) * T x (fun r => e (β r))) *
-        ∏ r : Fin k, (metricMatrix φ x)⁻¹ (idx r) (jdx r)) =
-      ∑ α : Fin k → Fin d, ∑ β : Fin k → Fin d,
-        T x (fun r => e (α r)) * T x (fun r => e (β r)) *
-        ∑ idx : Fin k → Fin d, ∑ jdx : Fin k → Fin d,
-          ∏ r : Fin k, C (α r) (idx r) * (metricMatrix φ x)⁻¹ (idx r) (jdx r) * C (β r) (jdx r) := by
-    let F : (Fin k → Fin d) → (Fin k → Fin d) → (Fin k → Fin d) → (Fin k → Fin d) → ℝ :=
-      fun idx jdx α β =>
-        T x (fun r => e (α r)) * T x (fun r => e (β r)) *
-          ∏ r : Fin k, C (α r) (idx r) * (metricMatrix φ x)⁻¹ (idx r) (jdx r) * C (β r) (jdx r)
-    have hL :
-        (∑ idx : Fin k → Fin d, ∑ jdx : Fin k → Fin d,
-          (∑ α : Fin k → Fin d, (∏ r, C (α r) (idx r)) * T x (fun r => e (α r))) *
-          (∑ β : Fin k → Fin d, (∏ r, C (β r) (jdx r)) * T x (fun r => e (β r))) *
-          ∏ r : Fin k, (metricMatrix φ x)⁻¹ (idx r) (jdx r)) =
-        ∑ idx, ∑ jdx, ∑ α, ∑ β, F idx jdx α β := by
-      refine Finset.sum_congr rfl fun idx _ => Finset.sum_congr rfl fun jdx _ => ?_
-      rw [Finset.sum_mul, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun α _ => ?_
-      rw [Finset.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun β _ => ?_
-      have hprod : (∏ r : Fin k, C (α r) (idx r)) * (∏ r : Fin k, C (β r) (jdx r)) *
-          (∏ r : Fin k, (metricMatrix φ x)⁻¹ (idx r) (jdx r)) =
-          ∏ r : Fin k, C (α r) (idx r) * (metricMatrix φ x)⁻¹ (idx r) (jdx r) * C (β r) (jdx r) := by
-        rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
-        refine Finset.prod_congr rfl fun r _ => by ring
-      dsimp only [F]
-      rw [← hprod]
-      ring
-    have hR :
-        (∑ α : Fin k → Fin d, ∑ β : Fin k → Fin d,
-          T x (fun r => e (α r)) * T x (fun r => e (β r)) *
-          ∑ idx : Fin k → Fin d, ∑ jdx : Fin k → Fin d,
-            ∏ r : Fin k, C (α r) (idx r) * (metricMatrix φ x)⁻¹ (idx r) (jdx r) * C (β r) (jdx r)) =
-        ∑ α, ∑ β, ∑ idx, ∑ jdx, F idx jdx α β := by
-      refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => ?_
-      simp_rw [Finset.mul_sum]
-      rfl
-    rw [hL, hR]
-    calc ∑ idx, ∑ jdx, ∑ α, ∑ β, F idx jdx α β
-        = ∑ idx, ∑ α, ∑ jdx, ∑ β, F idx jdx α β :=
-          Finset.sum_congr rfl fun idx _ => Finset.sum_comm
-      _ = ∑ α, ∑ idx, ∑ jdx, ∑ β, F idx jdx α β := Finset.sum_comm
-      _ = ∑ α, ∑ idx, ∑ β, ∑ jdx, F idx jdx α β :=
-          Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun idx _ => Finset.sum_comm
-      _ = ∑ α, ∑ β, ∑ idx, ∑ jdx, F idx jdx α β :=
-          Finset.sum_congr rfl fun α _ => Finset.sum_comm
-  rw [hstep1]
-  have hinner_sum : ∀ α β : Fin k → Fin d,
-      (∑ idx : Fin k → Fin d, ∑ jdx : Fin k → Fin d,
-        ∏ r : Fin k, C (α r) (idx r) * (metricMatrix φ x)⁻¹ (idx r) (jdx r) * C (β r) (jdx r)) =
-      if α = β then 1 else 0 := by
-    intro α β
-    have hpair :
-        (∑ idx : Fin k → Fin d, ∑ jdx : Fin k → Fin d,
-          ∏ r : Fin k, C (α r) (idx r) * (metricMatrix φ x)⁻¹ (idx r) (jdx r) * C (β r) (jdx r)) =
-        ∏ r : Fin k, ∑ i : Fin d, ∑ j : Fin d,
-          C (α r) i * (metricMatrix φ x)⁻¹ i j * C (β r) j := by
-      have h1 : ∀ idx : Fin k → Fin d,
-          (∑ jdx : Fin k → Fin d,
-            ∏ r : Fin k, C (α r) (idx r) * (metricMatrix φ x)⁻¹ (idx r) (jdx r) * C (β r) (jdx r)) =
-          ∏ r : Fin k, ∑ j : Fin d,
-            C (α r) (idx r) * (metricMatrix φ x)⁻¹ (idx r) j * C (β r) j := by
-        intro idx
-        exact (Fintype.prod_sum fun r j =>
-          C (α r) (idx r) * (metricMatrix φ x)⁻¹ (idx r) j * C (β r) j).symm
-      simp_rw [h1]
-      exact (Fintype.prod_sum fun r i => ∑ j : Fin d,
-        C (α r) i * (metricMatrix φ x)⁻¹ i j * C (β r) j).symm
-    rw [hpair]
-    have hentry : ∀ r : Fin k,
-        (∑ i : Fin d, ∑ j : Fin d, C (α r) i * (metricMatrix φ x)⁻¹ i j * C (β r) j) =
-        if α r = β r then 1 else 0 := by
-      intro r
-      have hmat : (C * (metricMatrix φ x)⁻¹ * Cᵀ) (α r) (β r) =
-          (1 : Matrix (Fin d) (Fin d) ℝ) (α r) (β r) := by rw [hCGCT]
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply, Finset.sum_mul] at hmat
-      rw [Finset.sum_comm] at hmat
-      exact hmat
-    simp_rw [hentry]
-    by_cases h : α = β
-    · subst h; simp
-    · rw [if_neg h]
-      obtain ⟨r, hr⟩ : ∃ r, α r ≠ β r := by
-        by_contra hall; push Not at hall; exact h (funext hall)
-      exact Finset.prod_eq_zero (Finset.mem_univ r) (if_neg hr)
-  simp_rw [hinner_sum]
-  symm
-  refine Finset.sum_congr rfl fun α _ => ?_
-  simp [sq]
+    simpa [metricMatrix, Matrix.mul_apply, C, real_inner_comm (coordBasis φ x i)] using
+      (e.sum_inner_mul_inner (coordBasis φ x i) (coordBasis φ x j)).symm
+  have hGdet : 0 < (metricMatrix φ x).det := by
+    rw [hG, Matrix.det_mul, Matrix.det_transpose]
+    exact mul_self_pos.mpr fun h => by have := congrArg Matrix.det hCA; simp [h] at this
+  have hGinv : (metricMatrix φ x)⁻¹ = A * Aᵀ := Matrix.inv_eq_right_inv <| by
+    calc metricMatrix φ x * (A * Aᵀ) = Cᵀ * (C * A) * Aᵀ := by simp [hG, Matrix.mul_assoc]
+      _ = (A * C)ᵀ := by rw [hCA, Matrix.mul_one, Matrix.transpose_mul]
+      _ = 1 := by rw [mul_eq_one_comm.mp hCA, Matrix.transpose_one]
+  refine ⟨hGdet, fun T => ?_⟩
+  rw [norm_iso, EuclideanSpace.norm_sq_eq]
+  let t : (Fin k → Fin d) → ℝ := fun idx => T x fun r => coordBasis φ x (idx r)
+  have hTe : ∀ α : Fin k → Fin d, iso k x (T x) α =
+      ∑ idx, (∏ r, A (idx r) (α r)) * t idx := fun α => by
+    change T x (fun r => e (α r)) = _
+    conv_lhs => rw [show (fun r => e (α r)) =
+      fun r => ∑ i, A i (α r) • coordBasis φ x i from funext fun r => (hv _).symm]
+    simp [(T x).map_sum, (T x).map_smul_univ, t]
+  calc ∑ α : Fin k → Fin d, ‖iso k x (T x) α‖ ^ 2
+      = ∑ α : Fin k → Fin d, ∑ idx, ∑ jdx,
+          t idx * t jdx * ∏ r, (A (idx r) (α r) * A (jdx r) (α r)) :=
+        Finset.sum_congr rfl fun α _ => by
+          rw [Real.norm_eq_abs, sq_abs, hTe, sq]
+          simp_rw [Finset.sum_mul, Finset.mul_sum, Finset.prod_mul_distrib]
+          exact Finset.sum_congr rfl fun idx _ => Finset.sum_congr rfl fun jdx _ => by ring
+    _ = ∑ idx, ∑ jdx, t idx * t jdx * ∏ r, (metricMatrix φ x)⁻¹ (idx r) (jdx r) := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun idx _ => ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun jdx _ => ?_
+        rw [← Finset.mul_sum, ← Fintype.prod_sum fun r a => A (idx r) a * A (jdx r) a]
+        congr 2; ext r; simp [hGinv, Matrix.mul_apply]
 
-end ChartGeometry
+variable [IsContinuousRiemannianBundle (E d) (fun x : M => TangentSpace (I d) x)]
 
-section ContinuityAndMeasure
-
-private lemma q9
-   
-   
-   
-    (φ : atlas (E d) M) (i : Fin d) :
-    ContinuousOn
-      (fun x : M => TotalSpace.mk' (E d) x (coordBasis φ x i))
-      φ.1.source := by
+private lemma metric_contOn (φ : atlas (E d) M) :
+    ContinuousOn (fun y => metricMatrix φ (φ.1.symm y)) φ.1.target := by
   let tr := (tangentBundleCore (I d) M).localTriv φ
-  have hcont : ContinuousOn (fun x : M => tr.toOpenPartialHomeomorph.symm
-      (x, EuclideanSpace.single i (1 : ℝ))) φ.1.source := by
-    refine tr.toOpenPartialHomeomorph.continuousOn_symm.comp
-      (continuousOn_id.prodMk continuousOn_const) ?_
-    intro x hx
-    change (x, EuclideanSpace.single i (1 : ℝ)) ∈ tr.target
-    rw [tr.target_eq]
-    exact ⟨hx, trivial⟩
-  refine hcont.congr fun x hx => ?_
-  exact tr.mk_symm hx (EuclideanSpace.single i (1 : ℝ))
+  have hcb : ∀ i, ContinuousOn (fun x => TotalSpace.mk' (E d) x (coordBasis φ x i)) φ.1.source :=
+    fun i =>
+      (tr.toOpenPartialHomeomorph.continuousOn_symm.comp
+        (continuousOn_id.prodMk continuousOn_const) fun x hx => by
+          change (x, EuclideanSpace.single i (1 : ℝ)) ∈ tr.target
+          rw [tr.target_eq]; exact ⟨hx, trivial⟩).congr fun x hx => tr.mk_symm hx _
+  exact continuousOn_pi.mpr fun i => continuousOn_pi.mpr fun j =>
+    ((hcb i).inner_bundle (hcb j)).comp φ.1.continuousOn_symm φ.1.mapsTo_symm
 
-
-private lemma q4
-    (φ : atlas (E d) M) (i j : Fin d) :
-    ContinuousOn (fun x : M => metricMatrix φ x i j) φ.1.source :=
-  (q9 φ i).inner_bundle (q9 φ j)
-
-private lemma q5
-    (φ : atlas (E d) M) (i j : Fin d) :
-    ContinuousOn (fun y => metricMatrix φ (φ.1.symm y) i j) φ.1.target :=
-  (q4 φ i j).comp φ.1.continuousOn_symm
-    (OpenPartialHomeomorph.mapsTo_symm φ.1)
-
-private lemma q6 {α : Type*} [TopologicalSpace α] {s : Set α}
-    (A : α → Matrix (Fin d) (Fin d) ℝ)
-    (hA : ∀ i j : Fin d, ContinuousOn (fun y => A y i j) s) :
-    ContinuousOn (fun y => (A y).det) s := by
-  have hdet : (fun y => (A y).det) =
-      fun y => ∑ σ : Equiv.Perm (Fin d), ((Equiv.Perm.sign σ : ℤ) : ℝ) * ∏ i : Fin d, A y (σ i) i := by
-    funext y
-    simp only [Matrix.det_apply, Units.smul_def, zsmul_eq_mul]
-  rw [hdet]
-  refine continuousOn_finsetSum _ fun σ _ => continuousOn_const.mul ?_
-  exact continuousOn_finsetProd _ fun i _ => hA (σ i) i
-
-private lemma q7
-    (φ : atlas (E d) M) :
-    ContinuousOn (fun y => (metricMatrix φ (φ.1.symm y)).det) φ.1.target :=
-  q6 (fun y => metricMatrix φ (φ.1.symm y))
-    (fun i j => q5 φ i j)
-
-private lemma q8
-    (φ : atlas (E d) M) (i j : Fin d) :
-    ContinuousOn (fun y => (metricMatrix φ (φ.1.symm y))⁻¹ i j) φ.1.target := by
-  have hdet_ne : ∀ y ∈ φ.1.target, (metricMatrix φ (φ.1.symm y)).det ≠ 0 := fun y hy =>
-    (q1 (k := 0) φ (φ.1.map_target hy)).1.ne'
-  have hinv_eq : ∀ y ∈ φ.1.target,
-      (metricMatrix φ (φ.1.symm y))⁻¹ i j =
-        ((metricMatrix φ (φ.1.symm y)).det)⁻¹ *
-          (metricMatrix φ (φ.1.symm y)).adjugate i j := by
-    intro y _
-    rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv']
-  refine ContinuousOn.congr ?_ hinv_eq
-  have hadj : ContinuousOn (fun y => (metricMatrix φ (φ.1.symm y)).adjugate i j) φ.1.target := by
-    simp only [Matrix.adjugate_apply]
-    refine q6 (fun y => (metricMatrix φ (φ.1.symm y)).updateRow j (Pi.single i 1))
-      fun a b => ?_
-    by_cases h : a = j
-    · subst h
-      simp only [Matrix.updateRow_self]
-      exact continuousOn_const
-    · simp only [Matrix.updateRow_ne h]
-      exact q5 φ a b
-  exact ((q7 φ).inv₀ hdet_ne).mul hadj
-
-private lemma q2 {α β : Type*}
+private lemma preimage_inter_meas {α β : Type*}
     [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α]
     [TopologicalSpace β] [MeasurableSpace β] [BorelSpace β]
     {f : α → β} {s : Set α} {t : Set β}
     (hf : ContinuousOn f s) (hs : MeasurableSet s) (ht : MeasurableSet t) :
-    MeasurableSet (s ∩ f ⁻¹' t) := by
-  have hsub : s ∩ f ⁻¹' t = Subtype.val '' ((s.domRestrict f) ⁻¹' t) := by
-    ext x
-    constructor
-    · rintro ⟨hx, hfx⟩
-      exact ⟨⟨x, hx⟩, hfx, rfl⟩
-    · rintro ⟨⟨y, hy⟩, hfy, rfl⟩
-      exact ⟨hy, hfy⟩
-  rw [hsub]
-  exact (MeasurableEmbedding.subtype_coe hs).measurableSet_image.mpr
-    ((continuousOn_iff_continuous_domRestrict.mp hf).measurable ht)
+    MeasurableSet (s ∩ f ⁻¹' t) :=
+  (show s ∩ f ⁻¹' t = Subtype.val '' (s.domRestrict f ⁻¹' t) by ext; aesop) ▸
+    (MeasurableEmbedding.subtype_coe hs).measurableSet_image.mpr
+      ((continuousOn_iff_continuous_domRestrict.mp hf).measurable ht)
 
-private lemma q22
-   
-    {μ : Measure M} (hμ : IsRiemannianVolumeMeasure d μ)
-    (φ : atlas (E d) M) {S : Set M} (hS : S ⊆ φ.1.source) :
-    μ S = 0 ↔ volume (φ.1 '' S) = 0 := by
-  let ρ : E d → ℝ≥0∞ := fun y =>
-    ENNReal.ofReal (Real.sqrt (metricMatrix φ (φ.1.symm y)).det)
+variable [MeasurableSpace M] [BorelSpace M]
+
+private lemma chart_measure {μ : Measure M} (hμ : IsRiemannianVolumeMeasure d μ)
+    (φ : atlas (E d) M) :
+    (μ.restrict φ.1.source).map φ.1 ≪ volume.restrict φ.1.target ∧
+    ∀ {P : M → Prop}, (∀ᵐ x ∂μ, P x) → ∀ᵐ y ∂volume.restrict φ.1.target, P (φ.1.symm y) := by
+  let ν := volume.restrict φ.1.target
+  let ρ : E d → ℝ≥0∞ := fun y => ENNReal.ofReal (Real.sqrt (metricMatrix φ (φ.1.symm y)).det)
+  let νρ := ν.withDensity ρ
   have hρ_cont : ContinuousOn ρ φ.1.target :=
     (ENNReal.continuous_ofReal.comp Real.continuous_sqrt).comp_continuousOn
-      (q7 φ)
-  have hρ_pos : ∀ y ∈ φ.1.target, 0 < ρ y := fun y hy =>
-    ENNReal.ofReal_pos.mpr (Real.sqrt_pos.mpr
-      (q1 (k := 0) φ (φ.1.map_target hy)).1)
-  have hmeas_iff : ∀ A : Set M, MeasurableSet A → A ⊆ φ.1.source →
-      (μ A = 0 ↔ volume (φ.1 '' A) = 0) := by
-    intro A hA hAsub
-    rw [hμ φ A hA hAsub]
-    have himg_sub : φ.1 '' A ⊆ φ.1.target := by
-      rintro _ ⟨x, hx, rfl⟩
-      exact φ.1.map_source (hAsub hx)
-    have himg_meas : MeasurableSet (φ.1 '' A) := by
-      have hpre : φ.1 '' A = φ.1.target ∩ φ.1.symm ⁻¹' A := by
-        ext y
-        constructor
-        · rintro ⟨x, hx, rfl⟩
-          refine ⟨φ.1.map_source (hAsub hx), ?_⟩
-          simp only [mem_preimage]
-          rwa [φ.1.left_inv (hAsub hx)]
-        · rintro ⟨hy, hyA⟩
-          exact ⟨φ.1.symm y, hyA, φ.1.right_inv hy⟩
-      rw [hpre]
-      exact q2 φ.1.continuousOn_symm
-        φ.1.open_target.measurableSet hA
-    have hρ_aem : AEMeasurable ρ (volume.restrict (φ.1 '' A)) :=
-      (hρ_cont.mono himg_sub).aemeasurable himg_meas
-    rw [lintegral_eq_zero_iff' hρ_aem]
-    constructor
-    · intro hzero
-      have hsub : φ.1 '' A ⊆ {y | ρ y ≠ 0} := fun y hy => (hρ_pos y (himg_sub hy)).ne'
-      have hnull : (volume.restrict (φ.1 '' A)) {y | ρ y ≠ 0} = 0 := by
-        simpa [EventuallyEq, ae_iff] using hzero
-      rw [Measure.restrict_apply' himg_meas, inter_eq_right.mpr hsub] at hnull
-      exact hnull
-    · intro hvol
-      rw [Measure.restrict_eq_zero.mpr hvol]
-      simp [EventuallyEq]
-  constructor
-  · intro hμS
-    let A := toMeasurable μ S ∩ φ.1.source
-    have hA_meas : MeasurableSet A := (measurableSet_toMeasurable μ S).inter φ.1.open_source.measurableSet
-    have hA_sub : A ⊆ φ.1.source := inter_subset_right
-    have hμA : μ A = 0 := by
-      refine measure_mono_null inter_subset_left ?_
-      rwa [measure_toMeasurable]
-    have hvolA : volume (φ.1 '' A) = 0 := (hmeas_iff A hA_meas hA_sub).mp hμA
-    refine measure_mono_null (image_mono ?_) hvolA
-    exact subset_inter (subset_toMeasurable μ S) hS
-  · intro hvolS
-    let B := toMeasurable volume (φ.1 '' S) ∩ φ.1.target
-    have hB_meas : MeasurableSet B :=
-      (measurableSet_toMeasurable volume (φ.1 '' S)).inter φ.1.open_target.measurableSet
-    have hB_sub : B ⊆ φ.1.target := inter_subset_right
-    have hvolB : volume B = 0 := by
-      refine measure_mono_null inter_subset_left ?_
-      rwa [measure_toMeasurable]
-    let A := φ.1.source ∩ φ.1 ⁻¹' B
-    have hA_meas : MeasurableSet A :=
-      q2 φ.1.continuousOn
-        φ.1.open_source.measurableSet hB_meas
-    have hA_sub : A ⊆ φ.1.source := inter_subset_left
-    have himgA : φ.1 '' A = B := by
-      ext y
-      constructor
-      · rintro ⟨x, ⟨hx, hxB⟩, rfl⟩; exact hxB
-      · intro hy
-        refine ⟨φ.1.symm y, ⟨φ.1.map_target (hB_sub hy), ?_⟩, φ.1.right_inv (hB_sub hy)⟩
-        simp only [mem_preimage]
-        rwa [φ.1.right_inv (hB_sub hy)]
-    have hμA : μ A = 0 := (hmeas_iff A hA_meas hA_sub).mpr (by rw [himgA]; exact hvolB)
-    refine measure_mono_null ?_ hμA
-    intro x hx
-    exact ⟨hS hx, ⟨subset_toMeasurable volume (φ.1 '' S) ⟨x, hx, rfl⟩, φ.1.map_source (hS hx)⟩⟩
+      (continuous_id.matrix_det.comp_continuousOn (metric_contOn φ))
+  have hsymm_aem : AEMeasurable φ.1.symm νρ :=
+    (φ.1.continuousOn_symm.aemeasurable φ.1.open_target.measurableSet).mono_ac
+      (withDensity_absolutelyContinuous _ _)
+  have hmap' : νρ.map φ.1.symm = μ.restrict φ.1.source := by
+    ext B hB
+    rw [Measure.map_apply_of_aemeasurable hsymm_aem hB, Measure.restrict_apply hB,
+      hμ φ (B ∩ φ.1.source) (hB.inter φ.1.open_source.measurableSet) inter_subset_right,
+      φ.1.image_eq_target_inter_inv_preimage inter_subset_right]
+    have hset : (φ.1.symm ⁻¹' B : Set (E d)) =ᵐ[νρ]
+        (φ.1.target ∩ φ.1.symm ⁻¹' (B ∩ φ.1.source) : Set (E d)) := by
+      filter_upwards [(withDensity_absolutelyContinuous ν ρ).ae_le
+        (ae_restrict_mem φ.1.open_target.measurableSet)] with y hy
+      exact propext ⟨fun h => ⟨hy, h, φ.1.map_target hy⟩, fun h => h.2.1⟩
+    rw [measure_congr hset, withDensity_apply _
+      (preimage_inter_meas φ.1.continuousOn_symm φ.1.open_target.measurableSet
+        (hB.inter φ.1.open_source.measurableSet)),
+      Measure.restrict_restrict_of_subset inter_subset_left]
+  have hac1 : (μ.restrict φ.1.source).map φ.1 ≪ ν := Measure.AbsolutelyContinuous.mk fun B hB h0 => by
+    rw [Measure.map_apply_of_aemeasurable
+      (φ.1.continuousOn.aemeasurable φ.1.open_source.measurableSet) hB,
+      Measure.restrict_apply' φ.1.open_source.measurableSet, inter_comm,
+      hμ φ (φ.1.source ∩ φ.1 ⁻¹' B)
+        (preimage_inter_meas φ.1.continuousOn φ.1.open_source.measurableSet hB) inter_subset_left,
+      Set.image_inter_preimage, φ.1.image_source_eq_target, inter_comm]
+    exact setLIntegral_measure_zero _ _ (by rwa [Measure.restrict_apply hB] at h0)
+  have hac2 : ν ≪ νρ := Measure.AbsolutelyContinuous.mk fun s hs h0 => by
+    rw [withDensity_apply _ hs, lintegral_eq_zero_iff'
+      ((hρ_cont.aemeasurable φ.1.open_target.measurableSet).restrict)] at h0
+    have hfalse : ∀ᵐ y ∂(ν.restrict s), False := by
+      filter_upwards [h0, ae_restrict_of_ae (ae_restrict_mem φ.1.open_target.measurableSet)] with y hy0 hy
+      exact (ENNReal.ofReal_pos.mpr
+        (Real.sqrt_pos.mpr (chart_metric_norm (k := 0) φ (φ.1.map_target hy)).1)).ne' hy0
+    simpa [ae_iff] using hfalse
+  exact ⟨hac1, fun hP => hac2.ae_le (ae_of_ae_map hsymm_aem (hmap'.symm ▸ ae_restrict_of_ae hP))⟩
 
-private lemma q21
-   
-    {μ : Measure M} (hμ : IsRiemannianVolumeMeasure d μ)
+variable [SecondCountableTopology M]
+
+private lemma aemeasurable_tensorNorm {μ : Measure M} (hμ : IsRiemannianVolumeMeasure d μ)
     {T : TensorField d k M} (hT : IsMeasurableTensor T) :
     AEMeasurable (tensorNorm T) μ := by
-  have hchart : ∀ φ : atlas (E d) M,
-      AEMeasurable (tensorNorm T) (μ.restrict φ.1.source) := by
-    intro φ
-    let ν := volume.restrict φ.1.target
-    have hcomp : ∀ idx : Fin k → Fin d, AEMeasurable (tensorCoordComponent φ T idx) ν :=
-      fun idx => (hT φ idx).aemeasurable
-    have hinv : ∀ a b : Fin d,
-        AEMeasurable (fun y => (metricMatrix φ (φ.1.symm y))⁻¹ a b) ν :=
-      fun a b => (q8 φ a b).aemeasurable
-        φ.1.open_target.measurableSet
-    have hsum_aem : AEMeasurable
-        (fun y => Real.sqrt (∑ idx : Fin k → Fin d, ∑ jdx : Fin k → Fin d,
-          tensorCoordComponent φ T idx y * tensorCoordComponent φ T jdx y *
-          ∏ r : Fin k, (metricMatrix φ (φ.1.symm y))⁻¹ (idx r) (jdx r))) ν := by
-      refine Real.continuous_sqrt.measurable.comp_aemeasurable ?_
-      refine Finset.aemeasurable_fun_sum _ fun idx _ => Finset.aemeasurable_fun_sum _ fun jdx _ => ?_
-      exact ((hcomp idx).mul (hcomp jdx)).mul
-        (Finset.aemeasurable_fun_prod _ fun r _ => hinv (idx r) (jdx r))
-    have hnorm_target : AEMeasurable (fun y => tensorNorm T (φ.1.symm y)) ν := by
-      refine hsum_aem.congr ?_
-      filter_upwards [ae_restrict_mem φ.1.open_target.measurableSet] with y hy
-      have hsq := (q1 (k := k) φ (φ.1.map_target hy)).2 T
-      have h1 : Real.sqrt ((tensorNorm T (φ.1.symm y)) ^ 2) = tensorNorm T (φ.1.symm y) :=
-        Real.sqrt_sq (q13 T (φ.1.symm y))
-      simp only [tensorCoordComponent]
-      rw [← hsq, h1]
-    obtain ⟨g, hg_meas, hg_ae⟩ := hnorm_target
-    refine ⟨φ.1.source.indicator (g ∘ φ.1), ?_, ?_⟩
-    · intro B hB
-      classical
-      have hpre : φ.1.source.indicator (g ∘ φ.1) ⁻¹' B =
-          (φ.1.source ∩ φ.1 ⁻¹' (g ⁻¹' B)) ∪ (if (0 : ℝ) ∈ B then (φ.1.source)ᶜ else ∅) := by
-        ext x
-        by_cases hx : x ∈ φ.1.source
-        · simp [indicator, hx]
-        · simp [indicator, hx]
-      rw [hpre]
-      refine (q2 φ.1.continuousOn
-        φ.1.open_source.measurableSet (hg_meas hB)).union ?_
-      split_ifs
-      · exact φ.1.open_source.measurableSet.compl
-      · exact MeasurableSet.empty
-    · change ∀ᵐ x ∂(μ.restrict φ.1.source), tensorNorm T x = φ.1.source.indicator (g ∘ φ.1) x
-      rw [ae_restrict_iff' φ.1.open_source.measurableSet]
-      have hdiff_sub : {x | x ∈ φ.1.source ∧ tensorNorm T x ≠ φ.1.source.indicator (g ∘ φ.1) x} ⊆
-          φ.1.source := fun x hx => hx.1
-      change μ {x | ¬ (x ∈ φ.1.source → tensorNorm T x = φ.1.source.indicator (g ∘ φ.1) x)} = 0
-      simp only [Classical.not_imp]
-      rw [q22 hμ φ hdiff_sub]
-      have hsub_null : φ.1 '' {x | x ∈ φ.1.source ∧
-          tensorNorm T x ≠ φ.1.source.indicator (g ∘ φ.1) x} ⊆
-          φ.1.target ∩ {y | tensorNorm T (φ.1.symm y) ≠ g y} := by
-        rintro _ ⟨x, ⟨hx, hne⟩, rfl⟩
-        refine ⟨φ.1.map_source hx, ?_⟩
-        simp only [mem_ofPred_eq]
-        rw [φ.1.left_inv hx]
-        simpa [indicator_of_mem hx] using hne
-      refine measure_mono_null hsub_null ?_
-      have hg_null : ν {y | tensorNorm T (φ.1.symm y) ≠ g y} = 0 := hg_ae
-      rwa [Measure.restrict_apply' φ.1.open_target.measurableSet, inter_comm] at hg_null
   obtain ⟨s, hs_count, hs_eq⟩ :=
     TopologicalSpace.isOpen_iUnion_countable (fun φ : atlas (E d) M => φ.1.source)
-      (fun φ => φ.1.open_source)
-  have huniv : (⋃ φ ∈ s, φ.1.source) = Set.univ := by
-    rw [hs_eq]
-    ext x
-    simp only [mem_iUnion, mem_univ, iff_true]
-    exact ⟨achart (E d) x, mem_chart_source _ x⟩
+      fun φ => φ.1.open_source
   have : Countable s := hs_count.to_subtype
-  have hfull : (⋃ φ : s, φ.1.1.source) = Set.univ := by
-    simpa [iUnion_subtype] using huniv
-  rw [← Measure.restrict_univ (μ := μ), ← hfull, aemeasurable_iUnion_iff]
-  intro φ
-  exact hchart φ.1
-
-private lemma q10
-   
-    {μ : Measure M} (hμ : IsRiemannianVolumeMeasure d μ)
-    {S : ℕ → TensorField d k M} (hS : ∀ m, IsMeasurableTensor (S m))
-    {T_lim : TensorField d k M} {N : Set M} (hN : μ N = 0)
-    (hconv : ∀ x ∉ N, ∀ w : Fin k → TangentSpace (I d) x,
-      Tendsto (fun m => S m x w) atTop (𝓝 (T_lim x w))) :
-    IsMeasurableTensor T_lim := by
-  intro φ idx
+  rw [← Measure.restrict_univ (μ := μ),
+    ← show (⋃ φ : s, φ.1.1.source) = univ by
+      rw [iUnion_subtype, hs_eq]
+      exact eq_univ_iff_forall.mpr fun x => mem_iUnion.mpr ⟨achart (E d) x, mem_chart_source _ x⟩,
+    aemeasurable_iUnion_iff]
+  rintro ⟨φ, _⟩
   let ν := volume.restrict φ.1.target
-  have hS_aem : ∀ m, AEMeasurable (tensorCoordComponent φ (S m) idx) ν :=
-    fun m => (hS m φ idx).aemeasurable
-  have hnull_img : volume (φ.1 '' (N ∩ φ.1.source)) = 0 := by
-    rw [← q22 hμ φ inter_subset_right]
-    exact measure_mono_null inter_subset_left hN
-  have hae : ∀ᵐ y ∂ν, Tendsto (fun m => tensorCoordComponent φ (S m) idx y) atTop
-      (𝓝 (tensorCoordComponent φ T_lim idx y)) := by
-    have hnotmem : ∀ᵐ y ∂ν, y ∉ φ.1 '' (N ∩ φ.1.source) := by
-      rw [ae_iff]
-      simp only [not_not, Set.ofPred_mem_eq]
-      rw [Measure.restrict_apply' φ.1.open_target.measurableSet]
-      exact measure_mono_null inter_subset_left hnull_img
-    filter_upwards [ae_restrict_mem φ.1.open_target.measurableSet, hnotmem] with y hy hyN
-    have hx_notN : φ.1.symm y ∉ N := fun hxN =>
-      hyN ⟨φ.1.symm y, ⟨hxN, φ.1.map_target hy⟩, φ.1.right_inv hy⟩
-    exact hconv (φ.1.symm y) hx_notN (fun r => coordBasis φ (φ.1.symm y) (idx r))
-  exact (aemeasurable_of_tendsto_metrizable_ae' hS_aem hae).nullMeasurable
+  let G := fun y => metricMatrix φ (φ.1.symm y)
+  have hM : ContinuousOn G φ.1.target := metric_contOn φ
+  have hinv : ∀ a b, AEMeasurable (fun y => (G y)⁻¹ a b) ν := fun a b => by
+    have hupd : ContinuousOn (fun y => (G y).updateRow b (Pi.single a 1)) φ.1.target :=
+      continuousOn_pi.mpr fun r => by
+        by_cases hr : r = b
+        · subst hr; exact continuousOn_const.congr fun y _ => Matrix.updateRow_self ..
+        · exact ((continuous_apply r).comp_continuousOn hM).congr fun y _ => Matrix.updateRow_ne hr ..
+    exact ((((continuous_id.matrix_det.comp_continuousOn hM).inv₀ fun y hy =>
+      (chart_metric_norm (k := 0) φ (φ.1.map_target hy)).1.ne').mul
+        ((continuous_id.matrix_det.comp_continuousOn hupd).congr
+          fun y _ => Matrix.adjugate_apply ..)).congr fun y _ => by
+      rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv']; rfl).aemeasurable
+      φ.1.open_target.measurableSet
+  have hnorm_ν : AEMeasurable (fun y => tensorNorm T (φ.1.symm y)) ν := by
+    refine (Real.continuous_sqrt.measurable.comp_aemeasurable
+      (Finset.aemeasurable_fun_sum Finset.univ fun idx _ =>
+        Finset.aemeasurable_fun_sum Finset.univ fun jdx _ =>
+          (((hT φ idx).aemeasurable.mul (hT φ jdx).aemeasurable).mul
+            (Finset.aemeasurable_fun_prod Finset.univ fun r _ => hinv (idx r) (jdx r))))).congr ?_
+    filter_upwards [ae_restrict_mem φ.1.open_target.measurableSet] with y hy
+    simp only [Function.comp_apply, Pi.mul_apply, tensorCoordComponent]
+    rw [← (chart_metric_norm (k := k) φ (φ.1.map_target hy)).2 T, Real.sqrt_sq (tnorm_nn _ _)]
+  have hnorm_map := hnorm_ν.mono_ac (chart_measure hμ φ).1
+  have hφ_aem : AEMeasurable φ.1 (μ.restrict φ.1.source) :=
+    φ.1.continuousOn.aemeasurable φ.1.open_source.measurableSet
+  refine (hnorm_map.measurable_mk.comp_aemeasurable hφ_aem).congr ?_
+  filter_upwards [ae_of_ae_map hφ_aem hnorm_map.ae_eq_mk,
+    ae_restrict_mem φ.1.open_source.measurableSet] with x hx1 hx2
+  simpa [φ.1.left_inv hx2] using hx1.symm
 
-end ContinuityAndMeasure
-
-section Completeness
-
-private lemma q17
-   
-   
-    {S T : TensorField d k M}
-    (hS : IsMeasurableTensor S) (hT : IsMeasurableTensor T) :
-    IsMeasurableTensor (S - T) := by
-  intro φ idx
-  have heq : tensorCoordComponent φ (S - T) idx =
-      fun y => tensorCoordComponent φ S idx y - tensorCoordComponent φ T idx y := by
-    funext y
-    simp [tensorCoordComponent]
-  rw [heq]
-  exact ((hS φ idx).aemeasurable.sub (hT φ idx).aemeasurable).nullMeasurable
-
-private lemma q18
-   
-   
-   
-    (μ : Measure M) (p : ℝ) (S T : TensorField d k M) :
-    tensorLpENorm μ p (S - T) = tensorLpENorm μ p (T - S) := by
-  simp only [tensorLpENorm, q15]
-
-private lemma q20
-   
-   
-   
-    {μ : Measure M} {p : ℝ} {T : ℕ → TensorField d k M}
-    (hcauchy : ∀ ε : ℝ≥0∞, 0 < ε → ∃ N : ℕ, ∀ m n, N ≤ m → N ≤ n →
-      tensorLpENorm μ p (T m - T n) < ε) :
-    ∃ sub : ℕ → ℕ, StrictMono sub ∧
-      ∀ m : ℕ, tensorLpENorm μ p (T (sub (m + 1)) - T (sub m)) ≤ (1 / 2 : ℝ≥0∞) ^ m := by
-  have hN : ∀ m : ℕ, ∃ N : ℕ, ∀ a b, N ≤ a → N ≤ b →
-      tensorLpENorm μ p (T a - T b) < (1 / 2 : ℝ≥0∞) ^ m := by
-    intro m
-    refine hcauchy ((1 / 2 : ℝ≥0∞) ^ m) ?_
-    exact ENNReal.pow_pos (ENNReal.div_pos one_ne_zero ENNReal.ofNat_ne_top) m
-  choose N hN using hN
-  let sub : ℕ → ℕ := Nat.rec (N 0) (fun m prev => max (prev + 1) (N (m + 1)))
-  have hmono : StrictMono sub := strictMono_nat_of_lt_succ fun m =>
-    lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_left _ _)
-  have hge : ∀ m, N m ≤ sub m := by
-    intro m
-    cases m with
-    | zero => exact le_rfl
-    | succ m => exact le_max_right _ _
-  refine ⟨sub, hmono, fun m => ?_⟩
-  have h1 : N m ≤ sub (m + 1) := (hge m).trans (hmono (Nat.lt_succ_self m)).le
-  exact (hN m (sub (m + 1)) (sub m) h1 (hge m)).le
-
-
-private lemma q19
-    {μ : Measure M} (hμ : IsRiemannianVolumeMeasure d μ) {p : ℝ} (hp : 1 ≤ p)
-    {S T : TensorField d k M} (hS : IsMeasurableTensor S) (hT : IsMeasurableTensor T) :
-    tensorLpENorm μ p (S + T) ≤ tensorLpENorm μ p S + tensorLpENorm μ p T := by
-  have hp_pos : 0 < p := lt_of_lt_of_le zero_lt_one hp
-  have h1 : tensorLpENorm μ p (S + T) ≤
-      (∫⁻ x, (ENNReal.ofReal (tensorNorm S x) + ENNReal.ofReal (tensorNorm T x)) ^ p ∂μ) ^
-        (1 / p) := by
-    refine ENNReal.rpow_le_rpow (lintegral_mono fun x => ENNReal.rpow_le_rpow ?_ hp_pos.le)
-      (by positivity)
-    rw [← ENNReal.ofReal_add (q13 S x) (q13 T x)]
-    exact ENNReal.ofReal_le_ofReal (q14 S T x)
-  have hf : AEMeasurable (fun x => ENNReal.ofReal (tensorNorm S x)) μ :=
-    ENNReal.continuous_ofReal.measurable.comp_aemeasurable (q21 hμ hS)
-  have hg : AEMeasurable (fun x => ENNReal.ofReal (tensorNorm T x)) μ :=
-    ENNReal.continuous_ofReal.measurable.comp_aemeasurable (q21 hμ hT)
-  exact h1.trans (ENNReal.lintegral_Lp_add_le hf hg hp)
-
-private theorem q25
-    {p : ℝ} (hp : 1 ≤ p)
-    {μ : Measure M} (hμ : IsRiemannianVolumeMeasure d μ)
-    (T : ℕ → TensorField d k M)
-    (hT : ∀ n, MemTensorLp μ p (T n))
-    (hcauchy : ∀ ε : ℝ≥0∞, 0 < ε → ∃ N : ℕ, ∀ m n, N ≤ m → N ≤ n →
-      tensorLpENorm μ p (T m - T n) < ε) :
-    ∃ T_lim : TensorField d k M,
-      MemTensorLp μ p T_lim ∧
-      Tendsto (fun n => tensorLpENorm μ p (T n - T_lim)) atTop (𝓝 0) := by
-  have hp_pos : 0 < p := lt_of_lt_of_le zero_lt_one hp
-  obtain ⟨sub, hmono, hfast⟩ := q20 hcauchy
-  let S : ℕ → TensorField d k M := fun m => T (sub m)
-  have hS_meas : ∀ m, IsMeasurableTensor (S m) := fun m => (hT (sub m)).1
-  let g : ℕ → M → ℝ≥0∞ := fun m x => ENNReal.ofReal (tensorNorm (S (m + 1) - S m) x)
-  have hg_aem : ∀ m, AEMeasurable (g m) μ := fun m =>
-    ENNReal.continuous_ofReal.measurable.comp_aemeasurable
-      (q21 hμ (q17 (hS_meas (m + 1)) (hS_meas m)))
-  let G_part : ℕ → M → ℝ≥0∞ := fun K x => ∑ m ∈ Finset.range K, g m x
-  have hG_part_aem : ∀ K, AEMeasurable (G_part K) μ := fun K =>
-    Finset.aemeasurable_fun_sum _ fun m _ => hg_aem m
-  have hG_part_bound : ∀ K, (∫⁻ x, (G_part K x) ^ p ∂μ) ^ (1 / p) ≤ 2 := by
-    intro K
-    have hrec : ∀ K, (∫⁻ x, (G_part K x) ^ p ∂μ) ^ (1 / p) ≤
-        ∑ m ∈ Finset.range K, (∫⁻ x, (g m x) ^ p ∂μ) ^ (1 / p) := by
-      intro K
-      induction K with
-      | zero =>
-        simp [G_part, ENNReal.zero_rpow_of_pos hp_pos, hp_pos]
-      | succ K ih =>
-        have heq : G_part (K + 1) = G_part K + g K := by
-          ext x; simp [G_part, Finset.sum_range_succ]
-        rw [heq, Finset.sum_range_succ]
-        exact (ENNReal.lintegral_Lp_add_le (hG_part_aem K) (hg_aem K) hp).trans
-          (add_le_add ih le_rfl)
-    refine (hrec K).trans ?_
-    have hsum_le : ∑ m ∈ Finset.range K, (∫⁻ x, (g m x) ^ p ∂μ) ^ (1 / p) ≤
-        ∑ m ∈ Finset.range K, (1 / 2 : ℝ≥0∞) ^ m :=
-      Finset.sum_le_sum fun m _ => hfast m
-    refine hsum_le.trans ?_
-    have hgeo : ∑' m : ℕ, (1 / 2 : ℝ≥0∞) ^ m = 2 := by
-      simp only [one_div]
-      exact ENNReal.tsum_geometric_two
-    exact (ENNReal.sum_le_tsum (Finset.range K)).trans_eq hgeo
-  let G : M → ℝ≥0∞ := fun x => ∑' m, g m x
-  have hG_eq_iSup : ∀ x, G x = ⨆ K, G_part K x := fun x => ENNReal.tsum_eq_iSup_nat
-  have hG_mono : Monotone (fun K x => (G_part K x) ^ p) := by
-    intro K₁ K₂ hK x
-    refine ENNReal.rpow_le_rpow ?_ hp_pos.le
-    exact Finset.sum_le_sum_of_subset (Finset.range_mono hK)
-  have hG_pow_iSup : (fun x => (G x) ^ p) = fun x => ⨆ K, (G_part K x) ^ p := by
-    funext x
-    rw [hG_eq_iSup x]
-    exact ((ENNReal.strictMono_rpow_of_pos hp_pos).orderIsoOfSurjective _
-      (ENNReal.rpow_left_bijective hp_pos.ne').2).map_iSup (fun K => G_part K x)
-  have hG_int_le : (∫⁻ x, (G x) ^ p ∂μ) ≤ 2 ^ p := by
-    rw [hG_pow_iSup, lintegral_iSup' (fun K => (hG_part_aem K).pow_const p)
-      (Filter.Eventually.of_forall fun x => fun a b hab => hG_mono hab x)]
-    refine iSup_le fun K => ?_
-    have hK := hG_part_bound K
-    have hpow := ENNReal.rpow_le_rpow hK hp_pos.le
-    rwa [← ENNReal.rpow_mul, one_div_mul_cancel hp_pos.ne', ENNReal.rpow_one] at hpow
-  have hG_lt_top : ∀ᵐ x ∂μ, G x < (∞ : ℝ≥0∞) := by
-    have hpow_lt : ∀ᵐ x ∂μ, (G x) ^ p < (∞ : ℝ≥0∞) :=
-      ae_lt_top' ((AEMeasurable.tsum hg_aem).pow_const p)
-        (lt_of_le_of_lt hG_int_le (ENNReal.rpow_lt_top_of_nonneg hp_pos.le ENNReal.ofNat_ne_top)).ne
-    filter_upwards [hpow_lt] with x hx
-    by_contra htop
-    push Not at htop
-    have hGtop : G x = (∞ : ℝ≥0∞) := top_unique htop
-    rw [hGtop, ENNReal.top_rpow_of_pos hp_pos] at hx
-    exact lt_irrefl (∞ : ℝ≥0∞) hx
-  let N : Set M := {x | G x = (∞ : ℝ≥0∞)}
-  have hN : μ N = 0 := by
-    have hne : ∀ᵐ x ∂μ, G x ≠ (∞ : ℝ≥0∞) := hG_lt_top.mono fun _ hx => hx.ne
-    simpa [N, ae_iff] using hne
-  have hex_lim : ∀ x ∉ N, ∃ L : MultilinearMap ℝ (fun _ : Fin k => TangentSpace (I d) x) ℝ,
-      Tendsto (fun m => ‖q24 k x (S m x - L)‖) atTop (𝓝 0) ∧
-      ∀ w : Fin k → TangentSpace (I d) x, Tendsto (fun m => S m x w) atTop (𝓝 (L w)) := by
-    intro x hx
-    apply q11 S x
-    have hne_top : ∑' m, ENNReal.ofReal (tensorNorm (S (m + 1) - S m) x) ≠ (∞ : ℝ≥0∞) := hx
-    exact ENNReal.summable_toReal hne_top |>.congr fun m =>
-      ENNReal.toReal_ofReal (q13 _ x)
-  classical
-  let T_lim : TensorField d k M := fun x =>
-    if hx : x ∉ N then Classical.choose (hex_lim x hx) else 0
-  have hT_lim_spec : ∀ x ∉ N,
-      Tendsto (fun m => tensorNorm (S m - T_lim) x) atTop (𝓝 0) ∧
-      ∀ w : Fin k → TangentSpace (I d) x, Tendsto (fun m => S m x w) atTop (𝓝 (T_lim x w)) := by
-    intro x hx
-    have hspec := Classical.choose_spec (hex_lim x hx)
-    have hEq : T_lim x = Classical.choose (hex_lim x hx) := dif_pos hx
-    refine ⟨hspec.1.congr fun m => ?_, fun w => by simpa [hEq] using hspec.2 w⟩
-    rw [q12, Pi.sub_apply, hEq]
-  have hT_lim_meas : IsMeasurableTensor T_lim :=
-    q10 hμ hS_meas hN (fun x hx => (hT_lim_spec x hx).2)
-  have hbound_of_cauchy : ∀ ε : ℝ≥0∞, 0 < ε → ∃ N₀ : ℕ, ∀ a, N₀ ≤ a →
-      tensorLpENorm μ p (T a - T_lim) ≤ ε := by
-    intro ε hε
-    obtain ⟨N₀, hN₀⟩ := hcauchy ε hε
-    refine ⟨N₀, fun a ha => ?_⟩
-    have hae_lim : ∀ᵐ x ∂μ,
-        Tendsto (fun j => ENNReal.ofReal (tensorNorm (T a - S j) x) ^ p) atTop
-          (𝓝 (ENNReal.ofReal (tensorNorm (T a - T_lim) x) ^ p)) := by
-      have hnotN : ∀ᵐ x ∂μ, x ∉ N := by
-        rw [ae_iff]
-        simpa only [not_not, Set.ofPred_mem_eq] using hN
-      filter_upwards [hnotN] with x hx
-      have hnorm_conv : Tendsto (fun j => tensorNorm (T a - S j) x) atTop
-          (𝓝 (tensorNorm (T a - T_lim) x)) := by
-        rw [Metric.tendsto_atTop]
-        intro δ hδ
-        obtain ⟨J, hJ⟩ := Metric.tendsto_atTop.mp (hT_lim_spec x hx).1 δ hδ
-        refine ⟨J, fun j hj => ?_⟩
-        rw [Real.dist_eq]
-        have h1 : tensorNorm (T a - S j) x - tensorNorm (T a - T_lim) x ≤
-            tensorNorm (S j - T_lim) x := by
-          have := q16 (T a) T_lim (S j) x
-          rw [q15 T_lim (S j) x] at this
-          linarith
-        have h2 : tensorNorm (T a - T_lim) x - tensorNorm (T a - S j) x ≤
-            tensorNorm (S j - T_lim) x := by
-          have := q16 (T a) (S j) T_lim x
-          linarith
-        have h3 : |tensorNorm (T a - S j) x - tensorNorm (T a - T_lim) x| ≤
-            tensorNorm (S j - T_lim) x := abs_le.mpr ⟨by linarith, h1⟩
-        have h4 : tensorNorm (S j - T_lim) x < δ := by
-          have hJ' := hJ j hj
-          rw [Real.dist_eq, sub_zero, abs_of_nonneg (q13 _ x)] at hJ'
-          exact hJ'
-        exact lt_of_le_of_lt h3 h4
-      exact ((ENNReal.continuous_rpow_const.comp ENNReal.continuous_ofReal).tendsto _).comp
-        hnorm_conv
-    have hlim_eq : ∫⁻ x, ENNReal.ofReal (tensorNorm (T a - T_lim) x) ^ p ∂μ =
-        ∫⁻ x, atTop.liminf (fun j => ENNReal.ofReal (tensorNorm (T a - S j) x) ^ p) ∂μ := by
-      refine lintegral_congr_ae ?_
-      filter_upwards [hae_lim] with x hx
-      exact hx.liminf_eq.symm
-    have hfatou : ∫⁻ x, ENNReal.ofReal (tensorNorm (T a - T_lim) x) ^ p ∂μ ≤
-        atTop.liminf (fun j => ∫⁻ x, ENNReal.ofReal (tensorNorm (T a - S j) x) ^ p ∂μ) := by
-      rw [hlim_eq]
-      refine lintegral_liminf_le' fun j => ?_
-      exact (ENNReal.continuous_ofReal.measurable.comp_aemeasurable
-        (q21 hμ (q17 (hT a).1 (hS_meas j)))).pow_const p
-    have hliminf_le :
-        atTop.liminf (fun j => ∫⁻ x, ENNReal.ofReal (tensorNorm (T a - S j) x) ^ p ∂μ) ≤
-          ε ^ p := by
-      refine liminf_le_of_le (by isBoundedDefault) fun b hb => ?_
-      obtain ⟨j, hj1, hj2⟩ := (hb.and (eventually_ge_atTop N₀)).exists
-      refine hj1.trans ?_
-      have hsub_ge : N₀ ≤ sub j := hj2.trans (hmono.id_le j)
-      have hlt := (hN₀ a (sub j) ha hsub_ge).le
-      have hpow := ENNReal.rpow_le_rpow hlt hp_pos.le
-      rwa [tensorLpENorm, ← ENNReal.rpow_mul, one_div_mul_cancel hp_pos.ne',
-        ENNReal.rpow_one] at hpow
-    have hpow_le : ∫⁻ x, ENNReal.ofReal (tensorNorm (T a - T_lim) x) ^ p ∂μ ≤ ε ^ p :=
-      hfatou.trans hliminf_le
-    calc tensorLpENorm μ p (T a - T_lim)
-        = (∫⁻ x, ENNReal.ofReal (tensorNorm (T a - T_lim) x) ^ p ∂μ) ^ (1 / p) := rfl
-      _ ≤ (ε ^ p) ^ (1 / p) := ENNReal.rpow_le_rpow hpow_le (by positivity)
-      _ = ε := by rw [← ENNReal.rpow_mul, mul_one_div_cancel hp_pos.ne', ENNReal.rpow_one]
-  have hT_lim_fin : tensorLpENorm μ p T_lim ≠ (∞ : ℝ≥0∞) := by
-    obtain ⟨N₀, hN₀⟩ := hbound_of_cauchy 1 zero_lt_one
-    have h1 : tensorLpENorm μ p (T N₀ - T_lim) ≤ 1 := hN₀ N₀ le_rfl
-    have heq : T_lim = T N₀ + (T_lim - T N₀) := by ext x w; simp
-    have hle : tensorLpENorm μ p T_lim ≤
-        tensorLpENorm μ p (T N₀) + tensorLpENorm μ p (T N₀ - T_lim) := by
-      conv_lhs => rw [heq]
-      rw [← q18 μ p T_lim (T N₀)]
-      exact q19 hμ hp (hT N₀).1 (q17 hT_lim_meas (hT N₀).1)
-    have hlt : tensorLpENorm μ p T_lim < (∞ : ℝ≥0∞) :=
-      lt_of_le_of_lt hle (ENNReal.add_lt_top.mpr
-        ⟨lt_top_iff_ne_top.mpr (hT N₀).2, lt_of_le_of_lt h1 ENNReal.one_lt_top⟩)
-    exact hlt.ne
-  refine ⟨T_lim, ⟨hT_lim_meas, hT_lim_fin⟩, ?_⟩
-  rw [ENNReal.tendsto_atTop_zero]
-  intro ε hε
-  exact hbound_of_cauchy ε hε
-
-end Completeness
-
-end MO259420
+end
 
 theorem OMA.solution : type_of% @OMA.S_mo_259420.main := by
   intro d k p hp M _ _ _ _ _ _ _ _ _ μ hμ T hT hcauchy
-  exact MO259420.q25 hp hμ T hT hcauchy
+  have hp_pos : 0 < p := lt_of_lt_of_le zero_lt_one hp
+  let fNorm : TensorField d k M → M → ℝ≥0∞ := fun A x => ENNReal.ofReal (tensorNorm A x)
+  have hfAem : ∀ {A : TensorField d k M}, IsMeasurableTensor A → AEMeasurable (fNorm A) μ :=
+    fun hA => ENNReal.continuous_ofReal.measurable.comp_aemeasurable (aemeasurable_tensorNorm hμ hA)
+  have hsub_meas : ∀ {A B : TensorField d k M},
+      IsMeasurableTensor A → IsMeasurableTensor B → IsMeasurableTensor (A - B) :=
+    fun hA hB φ idx => ((hA φ idx).aemeasurable.sub (hB φ idx).aemeasurable).nullMeasurable
+  choose N hN using fun m : ℕ => hcauchy ((1 / 2 : ℝ≥0∞) ^ m)
+    (ENNReal.pow_pos (ENNReal.div_pos one_ne_zero ENNReal.ofNat_ne_top) m)
+  let sub : ℕ → ℕ := Nat.rec (N 0) fun m prev => max (prev + 1) (N (m + 1))
+  have hmono : StrictMono sub := strictMono_nat_of_lt_succ fun m =>
+    lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_left _ _)
+  have hge : ∀ m, N m ≤ sub m := fun m => by cases m <;> [exact le_rfl; exact le_max_right _ _]
+  let S : ℕ → TensorField d k M := fun m => T (sub m)
+  let g : ℕ → M → ℝ≥0∞ := fun m => fNorm (S (m + 1) - S m)
+  have hg_aem : ∀ m, AEMeasurable (g m) μ := fun m =>
+    hfAem (hsub_meas (hT (sub (m + 1))).1 (hT (sub m)).1)
+  have hsum_aem : ∀ K, AEMeasurable (fun x => ∑ m ∈ Finset.range K, g m x) μ := fun K =>
+    Finset.aemeasurable_fun_sum _ fun m _ => hg_aem m
+  let G : M → ℝ≥0∞ := fun x => ∑' m, g m x
+  have hG_int : ∫⁻ x, G x ^ p ∂μ ≤ 2 ^ p := by
+    rw [show (fun x => G x ^ p) = fun x => ⨆ K, (∑ m ∈ Finset.range K, g m x) ^ p by
+        ext x; rw [show G x = ⨆ K, ∑ m ∈ Finset.range K, g m x from ENNReal.tsum_eq_iSup_nat]
+        exact ((ENNReal.strictMono_rpow_of_pos hp_pos).orderIsoOfSurjective _
+          (ENNReal.rpow_left_bijective hp_pos.ne').2).map_iSup _,
+      lintegral_iSup' (fun K => (hsum_aem K).pow_const p)
+        (Eventually.of_forall fun x a b hab =>
+          ENNReal.rpow_le_rpow (Finset.sum_le_sum_of_subset (Finset.range_mono hab)) hp_pos.le)]
+    refine iSup_le fun K => (ENNReal.rpow_inv_le_iff hp_pos).mp ?_
+    have hind : ∀ K, (∫⁻ x, (∑ m ∈ Finset.range K, g m x) ^ p ∂μ) ^ (1 / p) ≤
+        ∑ m ∈ Finset.range K, tensorLpENorm μ p (S (m + 1) - S m) := fun K => by
+      induction K with
+      | zero => simp [ENNReal.zero_rpow_of_pos hp_pos, hp_pos]
+      | succ K ih =>
+        simpa only [Finset.sum_range_succ, Pi.add_apply, tensorLpENorm, g, fNorm] using
+          (ENNReal.lintegral_Lp_add_le (hsum_aem K) (hg_aem K) hp).trans (add_le_add ih le_rfl)
+    simpa only [one_div] using (hind K).trans <| (Finset.sum_le_sum fun m _ =>
+      (hN m (sub (m + 1)) (sub m) ((hge m).trans (hmono (Nat.lt_succ_self m)).le) (hge m)).le).trans <|
+      (ENNReal.sum_le_tsum _).trans_eq (by simp [one_div])
+  have hG_ne_top : ∀ᵐ x ∂μ, G x ≠ ⊤ :=
+    (ae_lt_top' ((AEMeasurable.tsum hg_aem).pow_const p)
+      (ne_top_of_le_ne_top (ENNReal.rpow_ne_top_of_nonneg hp_pos.le ENNReal.ofNat_ne_top) hG_int)).mono
+      fun x hx htop => by
+        change G x ^ p < ⊤ at hx; rw [htop, ENNReal.top_rpow_of_pos hp_pos] at hx; exact lt_irrefl ⊤ hx
+  have hex : ∀ x, G x ≠ ⊤ → ∃ c, Tendsto (fun m => iso k x (S m x)) atTop (𝓝 c) := fun x hx =>
+    cauchySeq_tendsto_of_complete <| cauchySeq_of_summable_dist (f := fun m => iso k x (S m x)) <|
+      (ENNReal.summable_toReal hx).congr fun m => by
+        rw [dist_eq_norm, norm_sub_rev, ← map_sub, ← Pi.sub_apply, ← norm_iso,
+          ENNReal.toReal_ofReal (tnorm_nn _ _)]
+  classical
+  let T_lim : TensorField d k M := fun x =>
+    if hx : G x ≠ ⊤ then (iso k x).symm (Classical.choose (hex x hx)) else 0
+  have hlim : ∀ x, G x ≠ ⊤ → Tendsto (fun m => iso k x (S m x)) atTop (𝓝 (iso k x (T_lim x))) :=
+    fun x hx => by
+      simp only [T_lim, dif_pos hx, LinearEquiv.apply_symm_apply]
+      exact Classical.choose_spec (hex x hx)
+  have hT_lim_meas : IsMeasurableTensor T_lim := fun φ idx => by
+    refine (aemeasurable_of_tendsto_metrizable_ae' (fun m => (hT (sub m)).1 φ idx |>.aemeasurable)
+      ?_).nullMeasurable
+    filter_upwards [(chart_measure hμ φ).2 hG_ne_top] with y hy
+    let ev : EuclideanSpace ℝ (Fin k → Fin d) →ₗ[ℝ] ℝ :=
+      ⟨⟨fun c => (iso k _).symm c fun r => coordBasis φ (φ.1.symm y) (idx r), fun _ _ => by simp⟩,
+        fun _ _ => by simp⟩
+    simpa [ev, tensorCoordComponent, Function.comp_def, S] using
+      (ev.continuous_of_finiteDimensional.tendsto _).comp (hlim (φ.1.symm y) hy)
+  have hbound : ∀ ε : ℝ≥0∞, 0 < ε → ∃ N₀, ∀ a, N₀ ≤ a → tensorLpENorm μ p (T a - T_lim) ≤ ε := by
+    intro ε hε
+    obtain ⟨N₀, hN₀⟩ := hcauchy ε hε
+    refine ⟨N₀, fun a ha => ?_⟩
+    rw [tensorLpENorm, one_div, ENNReal.rpow_inv_le_iff hp_pos]
+    refine (?_ : ∫⁻ x, fNorm (T a - T_lim) x ^ p ∂μ ≤
+        atTop.liminf fun j => ∫⁻ x, fNorm (T a - S j) x ^ p ∂μ).trans ?_
+    · refine (lintegral_congr_ae (hG_ne_top.mono fun x hx =>
+        (((ENNReal.continuous_rpow_const.comp ENNReal.continuous_ofReal).tendsto _).comp
+          (show Tendsto (fun j => tensorNorm (T a - S j) x) atTop (𝓝 (tensorNorm (T a - T_lim) x)) by
+            simpa [norm_iso, Pi.sub_apply, map_sub] using
+              (tendsto_const_nhds.sub (hlim x hx)).norm)).liminf_eq.symm)).trans_le
+        (lintegral_liminf_le' fun j => (hfAem (hsub_meas (hT a).1 (hT (sub j)).1)).pow_const p)
+    · refine liminf_le_of_le (by isBoundedDefault) fun b hb => ?_
+      obtain ⟨j, hj1, hj2⟩ := (hb.and (eventually_ge_atTop N₀)).exists
+      exact hj1.trans <| (ENNReal.rpow_inv_le_iff hp_pos).mp <| by
+        simpa [one_div, tensorLpENorm] using (hN₀ a (sub j) ha (hj2.trans (hmono.id_le j))).le
+  obtain ⟨N₀, hN₀⟩ := hbound 1 zero_lt_one
+  have hT_lim_fin : tensorLpENorm μ p T_lim ≠ ⊤ := ne_top_of_le_ne_top
+    (ENNReal.add_ne_top.mpr ⟨(hT N₀).2, ne_top_of_le_ne_top ENNReal.one_ne_top (hN₀ N₀ le_rfl)⟩)
+    ((ENNReal.rpow_le_rpow (lintegral_mono fun x => ENNReal.rpow_le_rpow (by
+        dsimp only [Pi.add_apply]
+        rw [← ENNReal.ofReal_add (tnorm_nn _ _) (tnorm_nn _ _)]
+        exact ENNReal.ofReal_le_ofReal (by
+          simpa [norm_iso, Pi.sub_apply, map_sub] using
+            norm_le_norm_add_norm_sub (iso k x (T N₀ x)) (iso k x (T_lim x)))) hp_pos.le)
+      (by positivity)).trans (ENNReal.lintegral_Lp_add_le
+        (hfAem (hT N₀).1) (hfAem (hsub_meas (hT N₀).1 hT_lim_meas)) hp))
+  exact ⟨T_lim, ⟨hT_lim_meas, hT_lim_fin⟩, ENNReal.tendsto_atTop_zero.mpr hbound⟩

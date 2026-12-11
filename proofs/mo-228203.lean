@@ -1,300 +1,218 @@
 import OMAStatements.S_mo_228203
 
-open Set MeasureTheory MeasureTheory.Measure ProbabilityTheory Filter Function
-open scoped ProbabilityTheory ENNReal
+open Set MeasureTheory ProbabilityTheory Function
+open scoped ProbabilityTheory
 open OMA.S_mo_228203
 
 namespace OMA.X_mo_228203
 
-local instance : TopologicalSpace (ZMod 2) := ⊥
-local instance : DiscreteTopology (ZMod 2) := ⟨rfl⟩
-local instance : MeasurableSpace (ZMod 2) := ⊤
-local instance : BorelSpace (ZMod 2) := ⟨borel_eq_top_of_discrete.symm⟩
-local instance : IsTopologicalAddGroup (ZMod 2) where
-  continuous_add := continuous_of_discreteTopology
-  continuous_neg := continuous_of_discreteTopology
+abbrev Ω := Draw 0 → Bool
+abbrev m0 : MeasurableSpace Ω := inferInstance
+noncomputable abbrev fair : Measure Bool := uniformOn univ
+noncomputable abbrev μ : Measure Ω := Measure.infinitePi fun _ => fair
 
-abbrev Bit := ZMod 2
-abbrev Index := Draw 1 ⊕ Unit
-abbrev Sample := Index → Bit
-abbrev sampleMS : MeasurableSpace Sample := inferInstance
+def bit (b : Bool) : Value :=
+  ⟨if b then 1 else 0, by cases b <;> norm_num, by cases b <;> norm_num⟩
 
-noncomputable def fair : Measure Bit := uniformOn univ
-local instance : IsProbabilityMeasure fair := instIsProbabilityMeasure_uniformOn_univ
+lemma bit_inj : Injective bit := by
+  intro a b h
+  have := congrArg Subtype.val h
+  cases a <;> cases b <;> simp_all [bit]
 
-noncomputable def law : Measure Sample := Measure.infinitePi (fun _ => fair)
-local instance : IsProbabilityMeasure law := by unfold law; infer_instance
+def dA : Draw 0 := .inl 0
+def dB (t : Trial 0) : Draw 0 := .inr ⟨t, none⟩
+def t0 : Trial 0 := (0, 0)
 
-noncomputable def digit (x : Bit) : Value :=
-  ⟨x.val, Nat.cast_nonneg _, by exact_mod_cast (show x.val ≤ 1 from Nat.le_of_lt_succ (ZMod.val_lt x))⟩
+def X (j : Draw 0) (ω : Ω) : Value := bit (ω j)
+def b (ω : Ω) : Value := bit (xor (ω dA) (ω (dB t0)))
+def f (x : Position 0 → Value) : Value := x (.inr ())
 
-theorem digit_injective : Injective digit := by
-  intro x y h
-  have he : (x.val : ℝ) = (y.val : ℝ) := congrArg Subtype.val h
-  apply ZMod.val_injective 2
-  exact_mod_cast he
+abbrev Y (ω : Ω) (t : Trial 0) : Value := f (sampleInput X t ω)
+abbrev Z : Ω → Value := f ∘ originalInput X b
+abbrev A (ω : Ω) (j : Fin 1) : Value := X (.inl j) ω
 
-theorem measurable_digit : Measurable digit := Measurable.of_discrete
+noncomputable abbrev mY : MeasurableSpace Ω := MeasurableSpace.comap Y inferInstance
+noncomputable abbrev mA : MeasurableSpace Ω := MeasurableSpace.comap (fun ω : Ω => ω dA) inferInstance
+noncomputable abbrev mCoord (j : Draw 0) : MeasurableSpace Ω :=
+  MeasurableSpace.comap (fun ω : Ω => ω j) inferInstance
 
-abbrev base (i : Fin 2) : Index := .inl (.inl i)
+def loc (t : Trial 0) : Position 0 → Draw 0
+  | .inl _ => dA
+  | .inr _ => dB t
 
-def originalLabel : Position 1 → Index
-  | .inl i => base i
-  | .inr _ => .inr ()
-
-def trialLabel (t : Trial 1) (j : Position 1) : Index := .inl (sampleLabel t j)
-
-def other (i : Fin 2) : Fin 2 := if i = 0 then 1 else 0
-
-theorem other_ne (i : Fin 2) : other i ≠ i := by fin_cases i <;> decide
-
-def mask (t : Trial 1) : Index := .inl (.inr ⟨t, some ⟨other t.1, other_ne t.1⟩⟩)
-
-theorem mask_injective : Injective mask := by
-  intro t v h
-  unfold mask at h
-  exact congrArg Sigma.fst ((Sum.inr.inj (Sum.inl.inj h)))
-
-theorem sampleLabel_injective (t : Trial 1) : Injective (sampleLabel t) := by
-  rintro (j | ⟨⟩) (l | ⟨⟩) h
-  · by_cases hj : j = t.1 <;> by_cases hl : l = t.1 <;> simp [sampleLabel, hj, hl] at h ⊢ <;>
-      aesop
-  · by_cases hj : j = t.1 <;> simp [sampleLabel, hj] at h
-  · by_cases hl : l = t.1 <;> simp [sampleLabel, hl] at h
+lemma loc_inj (t : Trial 0) : Injective (loc t) := by
+  rintro (i | ⟨⟩) (j | ⟨⟩) h
+  · fin_cases i; fin_cases j; rfl
+  · cases h
+  · cases h
   · rfl
 
-theorem originalLabel_injective : Injective originalLabel := by
-  rintro (i | ⟨⟩) (j | ⟨⟩) h <;> simp_all [originalLabel]
+lemma fair_singleton (x : Bool) : fair {x} = 1 / 2 := by
+  rw [fair, uniformOn, cond_apply MeasurableSet.univ, univ_inter,
+    Measure.count_singleton, Measure.count_univ]
+  norm_num
 
-noncomputable def read (l : Index) (ω : Sample) : Value := digit (ω l)
+lemma pi_singleton (x : Position 0 → Bool) :
+    Measure.infinitePi (fun _ : Position 0 => fair) {x} = 1 / 4 := by
+  have h1 : ({x} : Set (Position 0 → Bool)) =
+      ((Finset.univ : Finset (Position 0)) : Set (Position 0)).pi (fun p => {x p}) := by
+    ext y; simp [funext_iff]
+  rw [h1, Measure.infinitePi_pi _ fun _ _ => measurableSet_singleton _]
+  simp only [fair_singleton, one_div, Finset.prod_const, Finset.card_univ, Fintype.card_sum,
+    Fintype.card_fin, Fintype.card_unit, ← ENNReal.inv_pow]
+  norm_num
 
-theorem measurable_read (l : Index) : Measurable (read l) :=
-  measurable_digit.comp (measurable_pi_apply l)
+def twist (x : Position 0 → Bool) : Position 0 → Bool
+  | .inl i => x (.inl i)
+  | .inr _ => xor (x (.inl 0)) (x (.inr ()))
 
-theorem read_independent : iIndepFun read law :=
-  iIndepFun_infinitePi (fun _ => measurable_digit)
+lemma twist_invol (x : Position 0 → Bool) : twist (twist x) = x := by
+  funext p
+  rcases p with i | ⟨⟩
+  · rfl
+  · simp [twist]
 
-theorem read_law (l : Index) : law.map (read l) = fair.map digit := by
-  change law.map (digit ∘ fun ω : Sample => ω l) = _
-  rw [← Measure.map_map measurable_digit (measurable_pi_apply l), law, Measure.infinitePi_map_eval]
-
-theorem tuple_law (j : Position 1 → Index) (hj : Injective j) :
-    law.map (fun ω p => read (j p) ω) = Measure.infinitePi (fun _ : Position 1 => fair.map digit) := by
-  have hselect : Measurable (fun ω : Sample => fun p => ω (j p)) :=
-    measurable_pi_lambda _ fun p => measurable_pi_apply (j p)
-  have hd : Measurable (fun ω : Position 1 → Bit => fun p => digit (ω p)) :=
-    measurable_pi_lambda _ fun p => measurable_digit.comp (measurable_pi_apply p)
-  rw [show (fun ω p => read (j p) ω) =
-      (fun ω : Position 1 → Bit => fun p => digit (ω p)) ∘ (fun ω : Sample => fun p => ω (j p)) by rfl,
-    ← Measure.map_map hd hselect, law, Measure.map_infinitePi_infinitePi_of_inj hj,
-    Measure.infinitePi_map_pi _ fun _ => measurable_digit]
-
-noncomputable def parity (x : Position 1 → Value) : Value :=
-  if x (.inl 0) = x (.inl 1) then digit 0 else digit 1
-
-theorem measurable_parity : Measurable parity := by
-  unfold parity
-  exact Measurable.ite (measurableSet_eq_fun (measurable_pi_apply _) (measurable_pi_apply _))
-    measurable_const measurable_const
-
-theorem parity_digit (a b : Bit) :
-    (if digit a = digit b then digit 0 else digit 1) = digit (a + b) := by
-  have hb : ∀ a b : Bit, (if a = b then 0 else 1) = a + b := by decide
-  by_cases h : a = b
-  all_goals simpa [h, digit_injective.eq_iff] using congrArg digit (hb a b)
-
-/-- Add the retained bit to each replacement a bit. This is a continuous
-involution on the whole product of fair bits. -/
-def shearFun (ω : Sample) (l : Index) : Bit :=
-  match l with
-  | .inl (.inr ⟨t, some _⟩) => ω l + ω (base t.1)
-  | _ => ω l
-
-def shear : Sample ≃+ Sample where
-  toFun := shearFun
-  invFun := shearFun
-  left_inv ω := by
-    funext l
-    rcases l with ((i | ⟨t, _ | j⟩) | ⟨⟩) <;> simp [shearFun]
-    rw [add_assoc, show ∀ x : Bit, x + x = 0 by decide, add_zero]
-  right_inv ω := by
-    funext l
-    rcases l with ((i | ⟨t, _ | j⟩) | ⟨⟩) <;> simp [shearFun]
-    rw [add_assoc, show ∀ x : Bit, x + x = 0 by decide, add_zero]
-  map_add' ω w := by
-    funext l
-    rcases l with ((i | ⟨t, _ | j⟩) | ⟨⟩) <;> simp [shearFun]
-    abel
-
-theorem continuous_shear : Continuous shear := by
-  apply continuous_pi
-  rintro ((i | ⟨t, _ | j⟩) | ⟨⟩)
-  all_goals first | exact continuous_apply _ | exact (continuous_apply _).add (continuous_apply _)
-
-theorem measurable_shear : Measurable shear := continuous_shear.measurable
-
-local instance : IsAddLeftInvariant fair where
-  map_add_left_eq_self g := by
-    ext s hs
-    rw [Measure.map_apply Measurable.of_discrete hs, fair, uniformOn_univ, uniformOn_univ]
-    rw [← Measure.map_apply Measurable.of_discrete hs, map_add_left_eq_self]
-
-local instance : IsAddLeftInvariant law where
-  map_add_left_eq_self g := by
-    change (Measure.infinitePi (fun _ => fair)).map (fun x i => g i + x i) = _
-    rw [Measure.infinitePi_map_pi _ (fun _ => Measurable.of_discrete), law]
-    congrm Measure.infinitePi (fun i => ?_)
-    exact map_add_left_eq_self fair (g i)
-
-theorem shear_preserves : law.map shear = law := by
-  haveI : IsAddHaarMeasure law :=
-    isAddHaarMeasure_of_isCompact_nonempty_interior law univ isCompact_univ (by simp)
-      (by simp) (by simp)
-  haveI : IsAddHaarMeasure (law.map shear) :=
-    isAddHaarMeasure_map_of_isFiniteMeasure law shear.toAddMonoidHom continuous_shear shear.surjective
-  haveI : IsProbabilityMeasure (law.map shear) := isProbabilityMeasure_map measurable_shear.aemeasurable
-  exact isAddHaarMeasure_eq_of_isProbabilityMeasure _ _
-
-theorem sheared_independent : iIndepFun (fun l ω => read l (shear ω)) law := by
-  have hread : Measurable (fun ω l => read l ω) := measurable_pi_lambda _ measurable_read
-  refine (iIndepFun_iff_map_fun_eq_infinitePi_map (fun l => (measurable_read l).comp
-    measurable_shear)).mpr ?_
-  change law.map ((fun ω l => read l ω) ∘ shear) = _
-  rw [← Measure.map_map hread measurable_shear, shear_preserves,
-    (iIndepFun_iff_map_fun_eq_infinitePi_map measurable_read).mp read_independent]
-  congrm Measure.infinitePi fun l => ?_
-  rw [← Measure.map_map (measurable_read l) measurable_shear, shear_preserves]
-
-noncomputable abbrev X (j : Draw 1) : Sample → Value := read (.inl j)
-noncomputable abbrev extra : Sample → Value := read (.inr ())
-noncomputable abbrev A (ω : Sample) (i : Fin 2) : Value := X (.inl i) ω
-noncomputable abbrev Y (ω : Sample) (t : Trial 1) : Value := parity (sampleInput X t ω)
-noncomputable abbrev Z : Sample → Value := parity ∘ originalInput X extra
-
-theorem Y_eq (ω : Sample) (t : Trial 1) : Y ω t = read (mask t) (shear ω) := by
-  rcases t with ⟨i, n⟩
-  fin_cases i
-  · change (if digit (ω (base 0)) = digit (ω (mask (0, n))) then digit 0 else digit 1) =
-      digit (ω (mask (0, n)) + ω (base 0))
-    rw [parity_digit, add_comm]
-  · change (if digit (ω (mask (1, n))) = digit (ω (base 1)) then digit 0 else digit 1) =
-      digit (ω (mask (1, n)) + ω (base 1))
-    exact parity_digit _ _
-
-theorem Z_eq (ω : Sample) : Z ω = digit (ω (base 0) + ω (base 1)) := parity_digit _ _
-
-theorem measurable_A : Measurable A :=
-  measurable_pi_lambda _ fun i => measurable_read (base i)
-
-theorem measurable_Y : Measurable Y := by
-  apply measurable_pi_lambda
-  intro t
-  simp_rw [Y_eq]
-  exact (measurable_read (mask t)).comp measurable_shear
-
-theorem flip_preserves (v : Sample) : law.map (v + ·) = law :=
-  map_add_left_eq_self law v
-
-theorem measurable_flip (v : Sample) : Measurable (v + ·) := measurable_const.add measurable_id
-
-theorem generated_independent : Indep (MeasurableSpace.comap A inferInstance)
-    (MeasurableSpace.comap Y inferInstance) law := by
-  let m (l : Index) : MeasurableSpace Sample := MeasurableSpace.comap (fun ω => read l (shear ω)) inferInstance
-  have hm (l : Index) : m l ≤ sampleMS := ((measurable_read l).comp measurable_shear).comap_le
-  have hfamily : iIndep m law := (iIndepFun_iff_iIndep _ _ _).mp sheared_independent
-  have hdisj : Disjoint (range base) (range mask) := by
-    refine disjoint_left.mpr ?_
-    rintro l ⟨i, rfl⟩ ⟨t, ht⟩
-    simp [mask, base] at ht
-  have hA : MeasurableSpace.comap A inferInstance = ⨆ i, m (base i) :=
-    MeasurableSpace.comap_process_pi (fun i ω => read (base i) (shear ω))
-  have hY : MeasurableSpace.comap Y inferInstance = ⨆ t, m (mask t) := by
-    rw [show Y = (fun ω t => read (mask t) (shear ω)) from funext fun ω => funext (Y_eq ω)]
-    exact MeasurableSpace.comap_process_pi (fun t ω => read (mask t) (shear ω))
-  rw [hA, hY]
-  refine indep_of_indep_of_le (indep_iSup_of_disjoint hm hfamily hdisj) ?_ ?_
-  · exact iSup_le fun i => le_iSup_of_le (base i) (le_iSup_of_le (mem_range_self i) le_rfl)
-  · exact iSup_le fun t => le_iSup_of_le (mask t) (le_iSup_of_le (mem_range_self t) le_rfl)
-
-noncomputable abbrev sigma_A : MeasurableSpace Sample := MeasurableSpace.comap A inferInstance
-noncomputable abbrev sigma_Y : MeasurableSpace Sample := MeasurableSpace.comap Y inferInstance
-
-theorem parity_not_conditionally_independent :
-    ¬ conditionallyIndependent law (MeasurableSpace.comap Y inferInstance) Z A := by
-  intro h
-  have hmA : sigma_A ≤ sampleMS := measurable_A.comap_le
-  have hmY : sigma_Y ≤ sampleMS := measurable_Y.comap_le
-  let S : Set Value := {digit 1}
-  let T : Set (Fin 2 → Value) := {v | v 0 ≠ v 1}
-  let E : Set Sample := A ⁻¹' T
-  have hT : MeasurableSet T := (measurableSet_eq_fun (measurable_pi_apply 0) (measurable_pi_apply 1)).compl
-  have hEgen : MeasurableSet[sigma_A] E := ⟨T, hT, rfl⟩
-  have hE : @MeasurableSet Sample sampleMS E := hmA _ hEgen
-  have hsame : Z ⁻¹' S = E := by
-    ext ω
-    change parity (originalInput X extra ω) = digit 1 ↔ A ω 0 ≠ A ω 1
-    have h01 := digit_injective.ne (by decide : (0 : Bit) ≠ 1)
-    by_cases heq : A ω 0 = A ω 1 <;> simp [parity, originalInput, heq, h01]
-  have hpar (ω : Sample) : ω ∈ E ↔ ω (base 0) + ω (base 1) = 1 := by
-    rw [← hsame]
-    change Z ω = digit 1 ↔ _
-    rw [Z_eq, digit_injective.eq_iff]
-  let flip : Sample := fun l => if l = base 0 then 1 else 0
-  have hflip : (fun ω => flip + ω) ⁻¹' E = Eᶜ := by
-    ext ω
-    change (flip + ω) ∈ E ↔ ω ∉ E
-    rw [hpar, hpar]
-    have f0 : flip (base 0) = 1 := if_pos rfl
-    have f1 : flip (base 1) = 0 := if_neg (by decide)
-    simp only [Pi.add_apply, f0, f1, zero_add, add_assoc]
-    exact (show ∀ x : Bit, 1 + x = 1 ↔ x ≠ 1 by decide) _
-  have hmass : law E = law Eᶜ := by
-    calc
-      _ = law.map (flip + ·) E :=
-        congrArg (fun ν : @Measure Sample sampleMS => ν E) (flip_preserves flip).symm
-      _ = _ := by rw [Measure.map_apply (measurable_flip flip) hE, hflip]
-  have htot := measure_add_measure_compl (μ := law) hE
-  rw [← hmass, measure_univ] at htot
-  have hhalf : law.real E = (1 / 2 : ℝ) := by
-    have hh := congrArg ENNReal.toReal htot
-    rw [ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _), ENNReal.toReal_one] at hh
-    exact (show (law E).toReal = 1 / 2 by linarith)
-  have hc : (law⟦E | sigma_Y⟧) =ᵐ[law] fun _ => (1 / 2 : ℝ) := by
-    refine (condExp_indep_eq hmA hmY (stronglyMeasurable_const.indicator hEgen) generated_independent).trans ?_
-    filter_upwards with ω
-    simpa [integral_indicator hE, setIntegral_const, hhalf]
-  have hs := h S T (measurableSet_singleton _) hT
-  rw [hsame, inter_self] at hs
-  have hfalse : ∀ᵐ ω ∂law, False := by
-    filter_upwards [hc, hs] with ω hω hω'
-    change (law⟦E | sigma_Y⟧) ω = _ at hω
-    change (law⟦E | sigma_Y⟧) ω = (law⟦E | sigma_Y⟧) ω * (law⟦E | sigma_Y⟧) ω at hω'
-    rw [hω] at hω'
-    norm_num at hω'
-  have hzero : law = 0 := by simpa using hfalse
-  have hone : law univ = 1 := measure_univ
-  exact zero_ne_one (by simpa [hzero] using hone : (0 : ℝ≥0∞) = 1)
-
-theorem refute : ¬ (type_of% @OMA.S_mo_228203.main) := by
-  intro h
-  have hx : iIndepFun X law := read_independent.precomp (g := Sum.inl) Sum.inl_injective
-  have hident (j j' : Draw 1) : law.map (X j) = law.map (X j') := by
-    exact (read_law (.inl j)).trans (read_law (.inl j')).symm
-  have hjoint (t : Trial 1) : law.map (originalInput X extra) = law.map (sampleInput X t) := by
-    have ho : originalInput X extra = fun ω j => read (originalLabel j) ω := by
-      funext ω j
-      cases j <;> rfl
-    have ht : sampleInput X t = fun ω j => read (trialLabel t j) ω := rfl
-    rw [ho, ht, tuple_law originalLabel originalLabel_injective,
-      tuple_law (trialLabel t) (Sum.inl_injective.comp (sampleLabel_injective t))]
-  have hobs : iIndepFun (fun t ω => Y ω t) law := by
-    simp_rw [Y_eq]
-    exact sheared_independent.precomp mask_injective
-  exact parity_not_conditionally_independent
-    ((h 1 Sample law parity X extra measurable_parity (fun _ => measurable_read _)
-      (measurable_read _) hx hident hjoint).2 hobs)
+lemma twist_preserves :
+    (Measure.infinitePi fun _ : Position 0 => fair).map twist =
+      Measure.infinitePi fun _ : Position 0 => fair := by
+  refine Measure.ext_of_singleton fun x => ?_
+  rw [Measure.map_apply Measurable.of_discrete (measurableSet_singleton x)]
+  have hpre : twist ⁻¹' {x} = {twist x} := by
+    ext y
+    simp only [mem_preimage, mem_singleton_iff]
+    constructor
+    · intro h; rw [← h, twist_invol]
+    · intro h; rw [h, twist_invol]
+  rw [hpre, pi_singleton, pi_singleton]
 
 end OMA.X_mo_228203
 
+open Set MeasureTheory ProbabilityTheory Function OMA.S_mo_228203 OMA.X_mo_228203 in
+open scoped ProbabilityTheory in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_228203.main) := by
-  exact OMA.X_mo_228203.refute
+  intro hmain
+  have : IsProbabilityMeasure fair := instIsProbabilityMeasure_uniformOn_univ
+  have : IsProbabilityMeasure μ := by unfold μ; infer_instance
+  have hraw : iIndepFun (fun j (ω : Ω) => ω j) μ := iIndepFun_infinitePi fun _ => measurable_id
+  have hX : ∀ j, Measurable (X j) := fun j => Measurable.of_discrete.comp (measurable_pi_apply j)
+  have hb : Measurable b :=
+    show Measurable ((fun p : Bool × Bool => bit (xor p.1 p.2)) ∘ fun ω : Ω => (ω dA, ω (dB t0))) from
+      Measurable.of_discrete.comp ((measurable_pi_apply dA).prodMk (measurable_pi_apply (dB t0)))
+  have hXind : iIndepFun X μ := iIndepFun_infinitePi fun _ => Measurable.of_discrete
+  have hXlaw : ∀ j j', μ.map (X j) = μ.map (X j') := by
+    intro j j'
+    have hj (k : Draw 0) : μ.map (X k) = fair.map bit := by
+      change μ.map (bit ∘ fun ω : Ω => ω k) = _
+      rw [← Measure.map_map (Measurable.of_discrete (f := bit)) (measurable_pi_apply k),
+        Measure.infinitePi_map_eval]
+    rw [hj j, hj j']
+  have hjoint : ∀ t, μ.map (originalInput X b) = μ.map (sampleInput X t) := by
+    intro t
+    let g : (Position 0 → Bool) → Position 0 → Value := fun x p => bit (x p)
+    have hg : Measurable g := measurable_pi_lambda _ fun p =>
+      (Measurable.of_discrete (f := bit)).comp (measurable_pi_apply p)
+    have hsel (u : Trial 0) : Measurable (fun (ω : Ω) p => ω (loc u p)) :=
+      measurable_pi_lambda _ fun p => measurable_pi_apply (loc u p)
+    have hs : sampleInput X t = g ∘ fun ω p => ω (loc t p) := by
+      rcases t with ⟨j, n⟩
+      fin_cases j
+      funext ω p
+      rcases p with i | ⟨⟩
+      · fin_cases i; rfl
+      · rfl
+    have ho : originalInput X b = (g ∘ twist) ∘ fun ω p => ω (loc t0 p) := by
+      funext ω p
+      rcases p with i | ⟨⟩
+      · fin_cases i; rfl
+      · rfl
+    rw [ho, hs, ← Measure.map_map (hg.comp Measurable.of_discrete) (hsel t0),
+      ← Measure.map_map hg (hsel t),
+      Measure.map_infinitePi_infinitePi_of_inj (loc_inj t0),
+      Measure.map_infinitePi_infinitePi_of_inj (loc_inj t),
+      ← Measure.map_map hg Measurable.of_discrete, twist_preserves]
+  have hci : conditionallyIndependent μ mY Z A :=
+    (hmain 0 Ω μ f X b (measurable_pi_apply _) hX hb hXind hXlaw hjoint).1
+  have hmY : mY ≤ m0 :=
+    (measurable_pi_lambda _ fun t => hX (dB t)).comap_le
+  have hmA : mA ≤ m0 := (measurable_pi_apply dA).comap_le
+  let s : Set Value := {bit true}
+  let tset : Set (Fin 1 → Value) := (fun v : Fin 1 → Value => v 0) ⁻¹' {bit true}
+  have hs : MeasurableSet s := measurableSet_singleton _
+  have ht : MeasurableSet tset := (measurable_pi_apply 0) (measurableSet_singleton _)
+  have hae := hci s tset hs ht
+  let U : Set Ω := Y ⁻¹' ((fun y : Trial 0 → Value => y t0) ⁻¹' {bit true})
+  have hUmY : MeasurableSet[mY] U :=
+    ⟨_, (measurable_pi_apply t0) (measurableSet_singleton _), rfl⟩
+  have hU : MeasurableSet U := hmY U hUmY
+  have hUeq : U = {ω | ω (dB t0) = true} := by
+    ext ω; simp [U, Y, f, sampleInput, sampleLabel, X, dB, bit_inj.eq_iff]
+  have hAeq : A ⁻¹' tset = {ω | ω dA = true} := by
+    ext ω; simp [A, tset, X, dA, bit_inj.eq_iff]
+  have hZeq : Z ⁻¹' s = {ω | xor (ω dA) (ω (dB t0)) = true} := by
+    ext ω; simp [Z, s, f, originalInput, b, bit_inj.eq_iff]
+  have hAmA : MeasurableSet[mA] (A ⁻¹' tset) := by
+    rw [hAeq]; exact ⟨{true}, measurableSet_singleton true, rfl⟩
+  have hind : Indep mA mY μ := by
+    have hm (j : Draw 0) : mCoord j ≤ m0 := (measurable_pi_apply j).comap_le
+    have hfam : iIndep mCoord μ := (iIndepFun_iff_iIndep _ _ _).mp hraw
+    have hdisj : Disjoint ({dA} : Set (Draw 0)) (range dB) := by
+      refine disjoint_left.mpr ?_
+      rintro j rfl ⟨u, hu⟩; cases hu
+    have hYle : mY ≤ ⨆ t, mCoord (dB t) := by
+      rw [show mY = ⨆ t, MeasurableSpace.comap (fun ω : Ω => bit (ω (dB t))) inferInstance from
+        MeasurableSpace.comap_process_pi (fun t (ω : Ω) => bit (ω (dB t)))]
+      refine iSup_le fun t => le_iSup_of_le t ?_
+      change MeasurableSpace.comap (bit ∘ fun ω : Ω => ω (dB t)) inferInstance ≤ mCoord (dB t)
+      rw [← MeasurableSpace.comap_comp]
+      exact MeasurableSpace.comap_mono Measurable.of_discrete.comap_le
+    refine indep_of_indep_of_le (indep_iSup_of_disjoint hm hfam hdisj) ?_ ?_
+    · exact le_iSup_of_le dA (le_iSup_of_le (mem_singleton dA) le_rfl)
+    · exact hYle.trans (iSup_le fun t => le_iSup_of_le (dB t) (le_iSup_of_le (mem_range_self t) le_rfl))
+  have hAprob : μ.real (A ⁻¹' tset) = 1 / 2 := by
+    rw [hAeq, Measure.real, show {ω : Ω | ω dA = true} = (fun ω : Ω => ω dA) ⁻¹' {true} from rfl,
+      ← Measure.map_apply (measurable_pi_apply dA) (measurableSet_singleton true),
+      Measure.infinitePi_map_eval, fair_singleton]
+    norm_num
+  have hcondA : (μ⟦A ⁻¹' tset | mY⟧) =ᵐ[μ] fun _ => (1 / 2 : ℝ) := by
+    refine (condExp_indep_eq hmA hmY (stronglyMeasurable_const.indicator hAmA) hind).trans ?_
+    filter_upwards with ω
+    simp [integral_indicator (hmA _ hAmA), hAprob]
+  have hZmeas : MeasurableSet (Z ⁻¹' s) := hb hs
+  have hmeas : MeasurableSet (Z ⁻¹' s ∩ A ⁻¹' tset) := hZmeas.inter (hmA _ hAmA)
+  have hLHS : ∫ ω in U, (μ⟦Z ⁻¹' s ∩ A ⁻¹' tset | mY⟧) ω ∂μ = 0 := by
+    rw [setIntegral_condExp hmY ((integrable_const (1 : ℝ)).indicator hmeas) hUmY,
+      setIntegral_indicator hmeas]
+    have hempty : U ∩ (Z ⁻¹' s ∩ A ⁻¹' tset) = ∅ := by
+      ext ω
+      simp only [mem_inter_iff, mem_empty_iff_false, iff_false, hUeq, hZeq, hAeq, mem_ofPred_eq]
+      rintro ⟨h1, h2, h3⟩
+      simp [h1, h3] at h2
+    rw [hempty, setIntegral_empty]
+  have hRHS : ∫ ω in U, (μ⟦Z ⁻¹' s | mY⟧) ω * (μ⟦A ⁻¹' tset | mY⟧) ω ∂μ =
+      (1 / 2 : ℝ) * μ.real (U ∩ Z ⁻¹' s) := by
+    have hcongr : ∫ ω in U, (μ⟦Z ⁻¹' s | mY⟧) ω * (μ⟦A ⁻¹' tset | mY⟧) ω ∂μ =
+        ∫ ω in U, (μ⟦Z ⁻¹' s | mY⟧) ω * (1 / 2 : ℝ) ∂μ := by
+      refine setIntegral_congr_ae hU ?_
+      filter_upwards [hcondA] with ω hω _
+      rw [hω]
+    rw [hcongr, integral_mul_const, mul_comm,
+      setIntegral_condExp hmY ((integrable_const (1 : ℝ)).indicator hZmeas) hUmY,
+      setIntegral_indicator hZmeas, setIntegral_const, smul_eq_mul, mul_one]
+  have hUZ : μ.real (U ∩ Z ⁻¹' s) = 1 / 4 := by
+    have heq : U ∩ Z ⁻¹' s = (fun ω : Ω => ω (dB t0)) ⁻¹' {true} ∩ (fun ω : Ω => ω dA) ⁻¹' {false} := by
+      ext ω
+      simp only [mem_inter_iff, hUeq, hZeq, mem_ofPred_eq, mem_preimage, mem_singleton_iff]
+      cases ω (dB t0) <;> cases ω dA <;> simp
+    rw [heq, Measure.real,
+      (hraw.indepFun (show dB t0 ≠ dA by intro h; cases h)).measure_inter_preimage_eq_mul
+        _ _ (measurableSet_singleton true) (measurableSet_singleton false),
+      ← Measure.map_apply (measurable_pi_apply (dB t0)) (measurableSet_singleton true),
+      ← Measure.map_apply (measurable_pi_apply dA) (measurableSet_singleton false),
+      Measure.infinitePi_map_eval, Measure.infinitePi_map_eval,
+      fair_singleton, fair_singleton]
+    norm_num
+  have heq_int : ∫ ω in U, (μ⟦Z ⁻¹' s ∩ A ⁻¹' tset | mY⟧) ω ∂μ =
+      ∫ ω in U, (μ⟦Z ⁻¹' s | mY⟧) ω * (μ⟦A ⁻¹' tset | mY⟧) ω ∂μ :=
+    setIntegral_congr_ae hU (hae.mono fun ω hω _ => hω)
+  rw [hLHS, hRHS, hUZ] at heq_int
+  norm_num at heq_int
