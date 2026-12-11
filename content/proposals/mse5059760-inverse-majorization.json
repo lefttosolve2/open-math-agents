@@ -1,0 +1,18 @@
+{
+  "id": "mse5059760-inverse-majorization",
+  "title": "The normalized inverse of a probability vector is majorized by the original",
+  "statement": "Let $n\\ge2$ and let $p_1\\ge p_2\\ge\\cdots\\ge p_n\\ge0$ be a probability vector. For a positive integer $r$ define\n$$\nq_i=\\frac{1-p_i^r}{\\sum_{j=1}^n(1-p_j^r)}.\n$$\nIs the original vector $p$ always a majorant of $q$? In this ordering the conjecture is that\n$$\n\\sum_{i=n-k+1}^n q_i\\le\\sum_{i=1}^k p_i\n$$\nfor every $1\\le k\\le n$. The largest coordinates of $q$ occur at the end of the indexing.",
+  "why_open": "The source proves the exponent-one case by monotonicity and asks about all larger integer exponents. The original thread has no answer, and its public comments do not provide a proof or a counterexample.",
+  "references": [
+    "https://math.stackexchange.com/questions/5059760"
+  ],
+  "fields": [
+    "Probability",
+    "Analysis"
+  ],
+  "authors": [
+    "SYCAMORE"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
