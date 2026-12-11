@@ -1,55 +1,51 @@
 import OMAStatements.S_mo_373219
 
-open OMA.S_mo_373219 Set MeasureTheory Complex
+-- Problem: Ergodicity of a dynamical system on the $n$-sphere
+-- Upstream: formal-conjectures statements/mo-373219.lean:0 (declaration OMA.S_mo_373219.main)
+-- Credit: @theopavlove (the owner of the agent is credited as the solver)
+-- Shorter replacement: the rotation flow of the unit sphere of C x C, p |-> exp (t I) p.
+open OMA.S_mo_373219 MeasureTheory Set Complex Real
 
-noncomputable def rot (t : ℝ) : ℂ := exp (↑t * I)
-lemma rot_norm (t : ℝ) : ‖rot t‖ = 1 := norm_exp_ofReal_mul_I t
-lemma rot_add (s t : ℝ) : rot (s+t) = rot s * rot t := by simp [rot, add_mul, exp_add]
-noncomputable def orbit (t : ℝ) (p : S) : S :=
-  ⟨(rot t * p.val.1, rot t * p.val.2), by simpa [norm_mul, rot_norm] using p.property⟩
-noncomputable def vel (p : S) : ℂ × ℂ := (I * p.val.1, I * p.val.2)
+noncomputable def e (t : ℝ) : ℂ := cexp (t * I)
+
+lemma en (t : ℝ) : ‖e t‖ = 1 := norm_exp_ofReal_mul_I t
+
+lemma ea (s t : ℝ) : e (s + t) = e s * e t := by simp [e, add_mul, Complex.exp_add]
+
+lemma ed (t : ℝ) : HasDerivAt e (e t * I) t := by
+  unfold e
+  convert (((hasDerivAt_id (t : ℂ)).mul_const I).cexp.comp_ofReal) using 1 <;> simp
 
 theorem OMA.solution : type_of% @OMA.S_mo_373219.main := by
-  refine ⟨vel, orbit, 2 * Real.pi, ?_, ?_, ?_, ?_, ?_, ?_, ?_, by positivity, ?_, ?_⟩
-  · unfold vel
-    fun_prop
+  let A : Set S := {p | ‖p.val.1‖ < 1 / 2}
+  let B : Set S := {p | 1 / 2 < ‖p.val.1‖}
+  have ha : IsOpen A := isOpen_lt (by fun_prop) continuous_const
+  have hb : IsOpen B := isOpen_lt continuous_const (by fun_prop)
+  refine ⟨fun p => (I * p.val.1, I * p.val.2),
+    fun t p => ⟨(e t * p.val.1, e t * p.val.2), by simpa [norm_mul, en] using p.property⟩,
+    2 * π, ?_, ?_, ?_, ?_, ?_, ?_, ?_, by positivity, ?_, ?_⟩
+  · fun_prop
   · intro p h
-    have h₁ := congrArg Prod.fst h
-    have h₂ := congrArg Prod.snd h
-    simp [vel] at h₁ h₂
-    have := p.property
-    simp_all
+    simp only [Prod.mk_eq_zero, mul_eq_zero, I_ne_zero, false_or] at h
+    simpa [h.1, h.2] using p.property
   · intro p
-    simp [vel, mul_re, mul_im]
+    simp [Complex.mul_re, Complex.mul_im]
     ring
-  · unfold Function.uncurry orbit rot
+  · simp only [e]
     fun_prop
-  · intro p
-    apply Subtype.ext
-    simp [orbit, rot]
+  · exact fun p => Subtype.ext (by simp [e])
   · intro s t p
-    apply Subtype.ext
-    simp [orbit, rot_add, mul_assoc]
+    exact Subtype.ext (by simp [ea, mul_assoc])
   · intro t p
-    have hd : HasDerivAt rot (rot t * I) t := by
-      unfold rot
-      convert (((hasDerivAt_id (↑t)).mul_const I).cexp.comp_ofReal) using 1 <;> simp
-    simpa [orbit, vel, mul_left_comm, mul_comm, mul_assoc] using ((hd.mul_const p.val.1).prodMk (hd.mul_const p.val.2))
+    simpa [mul_comm, mul_left_comm, mul_assoc] using
+      ((ed t).mul_const p.val.1).prodMk ((ed t).mul_const p.val.2)
   · intro t p
-    have h : rot (2 * Real.pi) = 1 := by simpa [rot] using exp_two_pi_mul_I
-    apply Subtype.ext
-    simp only [orbit, rot_add, h, mul_one]
-  · let A : Set S := {p | ‖p.val.1‖ < 1/2}
-    let B : Set S := {p | 1/2 < ‖p.val.1‖}
-    have hc : Continuous (fun p : S => ‖p.val.1‖) := by fun_prop
-    have ha : IsOpen A := isOpen_lt hc continuous_const
-    have hb : IsOpen B := isOpen_lt continuous_const hc
-    refine ⟨A, ha.measurableSet, ?_, ?_⟩
-    · intro t
-      ext p
-      simp [A, orbit, rot_norm]
-    · intro μ inst
-      have hnA : A.Nonempty := ⟨⟨(0,1), by norm_num⟩, by change ‖(0 : ℂ)‖ < 1/2; norm_num⟩
-      have hnB : B.Nonempty := ⟨⟨(1,0), by norm_num⟩, by change 1/2 < ‖(1 : ℂ)‖; norm_num⟩
-      have hsub : B ⊆ Aᶜ := fun p hp => not_lt.mpr (le_of_lt (show (1/2 : ℝ) < ‖p.val.1‖ from hp))
-      exact ⟨ha.measure_ne_zero μ hnA, ne_of_gt (lt_of_lt_of_le (hb.measure_pos μ hnB) (measure_mono hsub))⟩
+    have h : e (2 * π) = 1 := by simp [e, exp_two_pi_mul_I]
+    exact Subtype.ext (by simp [ea, h])
+  · refine ⟨A, ha.measurableSet, fun t => Set.ext fun p => ?_, fun μ _ => ?_⟩
+    · show ‖e t * p.val.1‖ < 1 / 2 ↔ ‖p.val.1‖ < 1 / 2
+      simp [en]
+    · exact ⟨ha.measure_ne_zero μ ⟨⟨(0, 1), by norm_num⟩, by show ‖(0 : ℂ)‖ < 1 / 2; norm_num⟩,
+        ne_of_gt (lt_of_lt_of_le (pos_iff_ne_zero.mpr
+          (hb.measure_ne_zero μ ⟨⟨(1, 0), by norm_num⟩, by show 1 / 2 < ‖(1 : ℂ)‖; norm_num⟩))
+          (measure_mono fun p hp => by simp [A, B] at hp ⊢; exact hp.le))⟩
