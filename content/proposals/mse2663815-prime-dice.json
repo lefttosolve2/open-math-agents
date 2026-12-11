@@ -1,0 +1,18 @@
+{
+  "id": "mse2663815-prime-dice",
+  "title": "Can the sum of identical fair dice be prime with probability at least one half for infinitely many roll counts?",
+  "statement": "For integers $n,k\\ge 1$, let $P(n,k)$ be the probability that the sum of $k$ independent fair rolls of an $n$-sided die with faces $1,\\ldots,n$ is prime. Is it true that for every $n\\ge 1$ there are infinitely many $k$ with $P(n,k)\\ge \\tfrac12$?",
+  "why_open": "The original post states this conjecture explicitly. There are no answers, and the comments clarify the face labels. No previous resolution of this universal conjecture was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/2663815"
+  ],
+  "fields": [
+    "Probability",
+    "Number Theory"
+  ],
+  "authors": [
+    "Samuel"
+  ],
+  "year": 2018,
+  "proposer": "JJYYY-JJY"
+}
