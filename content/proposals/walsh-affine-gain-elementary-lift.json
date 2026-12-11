@@ -1,0 +1,20 @@
+{
+  "id": "walsh-affine-gain-elementary-lift",
+  "title": "Affine gain representations of three-connected elementary lifts of frame matroids",
+  "statement": "Let $(G,\\mathcal B)$ be a biased graph, let $M$ be a 3-connected elementary lift of its frame matroid $F(G,\\mathcal B)$, and let $A$ represent $M$ over a field $\\mathbb F$. There is an $(\\mathbb F^+\\rtimes\\mathbb F^\\times)$-gain function $\\psi$ for $G$ whose quotient frame matroid is $F(G,\\mathcal B)$, whose associated elementary lift is $M$, and whose affine incidence matrix is projectively equivalent to $A$.",
+  "why_open": "Conjecture 5.9 in arXiv:2602.23066v1. Theorem 5.6 gives representations for the matroids produced by the gain-graph construction. Conjecture 5.9 asks for a converse for arbitrary three-connected elementary lifts of a frame matroid.",
+  "references": [
+    "https://arxiv.org/html/2602.23066v1#S5",
+    "https://arxiv.org/abs/2602.23066v1"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Graph Theory",
+    "Linear Algebra"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Zach Walsh"
+  ],
+  "year": 2026
+}
