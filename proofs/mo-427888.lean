@@ -21,12 +21,12 @@ private noncomputable def adj₁ : e ⊣ d where
   unit := { app := fun F => (coconeOfDiagramTerminal hi.op F).ι
             naturality := by intro F G f; apply NatTrans.ext; funext j; exact (f.naturality (hi.op.from j)).symm }
   counit := 𝟙 _
-  left_triangle_components F := by change F.map (hi.op.from (op z)) ≫ 𝟙 _ = _; rw [hi.op.hom_ext (hi.op.from (op z)) (𝟙 _), F.map_id]; simp
+  left_triangle_components F := by simp
 private noncomputable def adj₂ : d ⊣ e where
   unit := 𝟙 _
   counit := { app := fun F => (coneOfDiagramInitial ht.op F).π
               naturality := by intro F G f; apply NatTrans.ext; funext j; exact (f.naturality (ht.op.to j)).symm }
-  right_triangle_components F := by change 𝟙 _ ≫ F.map (ht.op.to (op z)) = _; rw [ht.op.hom_ext (ht.op.to (op z)) (𝟙 _), F.map_id]; simp
+  right_triangle_components F := by simp
 
 theorem OMA.solution : type_of% @OMA.S_mo_427888.main := by
   refine ⟨e, d, ⟨adj₁⟩, ⟨adj₂⟩, inferInstance, ⟨?_⟩, ⟨?_⟩, ?_⟩

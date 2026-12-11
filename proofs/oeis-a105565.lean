@@ -7,7 +7,7 @@ open Finset Real
 private theorem fib_not_ten_pow {n : ℕ} (hn : 0 < n) (k : ℕ) :
     Nat.fib k ≠ 10^n := by
   intro he
-  have hd : 10 ∣ Nat.fib k := by rw [he]; exact dvd_pow_self 10 hn.ne'
+  have hd : 10 ∣ Nat.fib k := by grind
   have hg : 10 ∣ Nat.fib (Nat.gcd 15 k) := by
     rw [Nat.fib_gcd]
     exact Nat.dvd_gcd (by decide) hd
@@ -43,12 +43,12 @@ private theorem log_phi_pos : 0 < log goldenRatio :=
 private theorem ratio_bounds : 4 < R ∧ R < 5 ∧ 0 < C ∧ C < 3 := by
   have hs : 2 < √(5:ℝ) := by
     nlinarith [Real.sq_sqrt (by norm_num : 0 ≤ (5:ℝ)), Real.sqrt_nonneg (5:ℝ)]
-  have hphi : (3:ℝ)/2 < goldenRatio := by unfold Real.goldenRatio; linarith
+  have hphi : (3:ℝ)/2 < goldenRatio := by grind
   have h2 := Real.goldenRatio_sq
-  have h4 : goldenRatio^4 = 3*goldenRatio+2 := by linear_combination (goldenRatio^2+goldenRatio+2)*h2
-  have h5 : goldenRatio^5 = 5*goldenRatio+3 := by linear_combination (goldenRatio^3+goldenRatio^2+2*goldenRatio+3)*h2
-  have h6 : goldenRatio^6 = 8*goldenRatio+5 := by linear_combination (goldenRatio^4+goldenRatio^3+2*goldenRatio^2+3*goldenRatio+5)*h2
-  have hlo : goldenRatio^4 < 10 := by rw [h4]; linarith [Real.goldenRatio_lt_two]
+  have h4 : goldenRatio^4 = 3*goldenRatio+2 := by grind
+  have h5 : goldenRatio^5 = 5*goldenRatio+3 := by grind
+  have h6 : goldenRatio^6 = 8*goldenRatio+5 := by grind
+  have hlo : goldenRatio^4 < 10 := by nlinarith
   have hhi : (10:ℝ) < goldenRatio^5 := by rw [h5]; linarith
   have hc : (5:ℝ) < goldenRatio^6 := by rw [h6]; linarith
   have ll := Real.log_lt_log (pow_pos Real.goldenRatio_pos 4) hlo
@@ -94,7 +94,7 @@ private theorem bound_fib {n : ℕ} (hn : 0 < n) : 10^n ≤ Nat.fib (5*n+3) := b
   · have hb := ratio_bounds
     unfold L at h
     push_cast at h
-    nlinarith only [h, hb.2.1, hb.2.2.2, Nat.cast_nonneg (α := ℝ) n]
+    nlinarith
   · exact h
 
 private theorem exists_cutoff (n : ℕ) : ∃ k : ℕ, 10^n ≤ Nat.fib k := by
@@ -120,7 +120,7 @@ private theorem cutoff_bounds {n : ℕ} (hn : 0 < n) :
   have hhi := Nat.find_spec (exists_cutoff n)
   constructor
   · rcases threshold hn (T n - 1) with ⟨_,h⟩ | ⟨h,_⟩
-    · simpa [Nat.cast_sub (by omega : 1 ≤ T n)] using h
+    · simp_all
     · omega
   · rcases threshold hn (T n) with ⟨h,_⟩ | ⟨_,h⟩
     · exact False.elim (not_lt_of_ge hhi h)
@@ -147,8 +147,8 @@ private theorem cutoff_step {n : ℕ} (hn : 0 < n) :
   have h : L (n+1) = L n+R := by unfold L; push_cast; ring
   have bR := ratio_bounds
   rw [h] at c
-  have hlow : (T n : ℝ)+3 < T (n+1) := by linarith [b.1,c.2,bR.1]
-  have hhigh : (T (n+1) : ℝ) < T n+6 := by linarith [b.2,c.1,bR.2.1]
+  have hlow : (T n : ℝ)+3 < T (n+1) := by grind
+  have hhigh : (T (n+1) : ℝ) < T n+6 := by grind
   have hl : T n+3 < T (n+1) := by exact_mod_cast hlow
   have hh : T (n+1) < T n+6 := by exact_mod_cast hhigh
   omega
@@ -187,4 +187,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a105565.main := by
   change C - 1 - 2 < (T n : ℝ)-4*n-3-(R-4)*n ∧
     (T n : ℝ)-4*n-3-(R-4)*n < C-1-1
   unfold L at h
-  constructor <;> linarith [h.1,h.2]
+  grind

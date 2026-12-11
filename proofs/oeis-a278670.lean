@@ -66,8 +66,6 @@ theorem a_succ (m : ℕ) : a (m + 1) = ∑ c : Fin 2 × Fin 2, G m (c.1, c.2, 0,
   simp only [Fin.cons_zero, Fin.cons_succ]
   rfl
 
-theorem a_zero : a 0 = 0 := by decide
-
 theorem G4 (m : ℕ) (s : St) : G (m + 1) s =
     G m (stp s (0, 0)) + G m (stp s (0, 1)) + G m (stp s (1, 0)) + G m (stp s (1, 1)) := by
   show (∑ c, G m (stp s c)) = _
@@ -105,9 +103,7 @@ def table : Fin 8 → St → ℕ :=
     fun s => ![532,1128,84,28,84,0,0,0,0,308,728,28,7,28,0,0,0,0,287,413,7,7,7,0,0,0,0,77,203,1,1,1,0,0,0,0] (index s),
     fun s => ![1050,2472,120,36,120,0,0,0,0,546,1428,36,8,36,0,0,0,0,518,728,8,8,8,0,0,0,0,112,322,1,1,1,0,0,0,0] (index s)]
 
-theorem table_base : ∀ s : St, table 0 s = G 0 s := by
-  intro ⟨a,b,k,e⟩
-  fin_cases a <;> fin_cases b <;> fin_cases k <;> fin_cases e <;> decide
+theorem table_base : ∀ s : St, table 0 s = G 0 s := by decide
 
 set_option maxHeartbeats 0 in
 theorem table_step : ∀ i : Fin 7, ∀ s : St,
@@ -167,10 +163,10 @@ theorem a_rec (m : ℕ) :
 end P278670
 open P278670 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a278670.main := by
-  have v1 : (a 1 : ℚ) = 1 := by exact_mod_cast (show a 1 = 1 by rw [a4]; simp only [G_table 0 (by omega)]; decide)
-  have v2 : (a 2 : ℚ) = 8 := by exact_mod_cast (show a 2 = 8 by rw [a4]; simp only [G_table 1 (by omega)]; decide)
-  have v3 : (a 3 : ℚ) = 33 := by exact_mod_cast (show a 3 = 33 by rw [a4]; simp only [G_table 2 (by omega)]; decide)
-  have v4 : (a 4 : ℚ) = 99 := by exact_mod_cast (show a 4 = 99 by rw [a4]; simp only [G_table 3 (by omega)]; decide)
+  have v1 : (a 1 : ℚ) = 1 := by rfl
+  have v2 : (a 2 : ℚ) = 8 := by rfl
+  have v3 : (a 3 : ℚ) = 33 := by rfl
+  have v4 : (a 4 : ℚ) = 99 := by rfl
   have v5 : (a 5 : ℚ) = 245 := by exact_mod_cast (show a 5 = 245 by rw [a4]; simp only [G_table 4 (by omega)]; decide)
   have v6 : (a 6 : ℚ) = 532 := by exact_mod_cast (show a 6 = 532 by rw [a4]; simp only [G_table 5 (by omega)]; decide)
   have v7 : (a 7 : ℚ) = 1050 := by exact_mod_cast (show a 7 = 1050 by rw [a4]; simp only [G_table 6 (by omega)]; decide)
@@ -194,12 +190,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a278670.main := by
     · norm_num [v1, v2, v3, v4, v5, v6, v7]
     · norm_num [v1, v2, v3, v4, v5, v6, v7]
     · simp only [show n + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 = n + 8 by omega]
-      have e : ∀ k : ℕ, k ≤ 7 → (n + 8 = k) = False := fun k hk => by
-        simp only [eq_iff_iff, iff_false]; omega
-      have e2 : ∀ k : ℕ, k ≤ 7 → (n + 8 - k = 0) = False := fun k hk => by
-        simp only [eq_iff_iff, iff_false]; omega
-      have e3 : ∀ k : ℕ, k ≤ 8 → (k ≤ n + 8) = True := fun k hk => by
-        simp only [eq_iff_iff, iff_true]; omega
+      have e : ∀ k : ℕ, k ≤ 7 → (n + 8 = k) = False := fun k hk => by grind
+      have e2 : ∀ k : ℕ, k ≤ 7 → (n + 8 - k = 0) = False := fun k hk => by grind
+      have e3 : ∀ k : ℕ, k ≤ 8 → (k ≤ n + 8) = True := fun k hk => by grind
       simp only [e 0 (by omega), e 1 (by omega), e 2 (by omega), e 3 (by omega), e 4 (by omega), e 5 (by omega), e 6 (by omega), e 7 (by omega), e2 1 (by omega), e2 2 (by omega), e2 3 (by omega), e2 4 (by omega), e2 5 (by omega), e2 6 (by omega), e2 7 (by omega), e3 1 (by omega), e3 2 (by omega), e3 3 (by omega), e3 4 (by omega), e3 5 (by omega), e3 6 (by omega), e3 7 (by omega), if_true, if_false]
       have hr := a_rec n
       have hrq : (a (n+8) : ℚ) = 7*(a (n+7) : ℚ) - 21*(a (n+6) : ℚ) +

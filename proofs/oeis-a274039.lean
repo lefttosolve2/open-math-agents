@@ -19,12 +19,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a274039.main := by
     ArithmeticFunction.moebius_apply_prime Nat.prime_two
   have mu3 : ArithmeticFunction.moebius 3 = -1 :=
     ArithmeticFunction.moebius_apply_prime Nat.prime_three
-  have mu4 : ArithmeticFunction.moebius 4 = 0 := by
-    apply ArithmeticFunction.moebius_eq_zero_of_not_squarefree
-    intro h
-    have h2 := h 2 ⟨1, by norm_num⟩
-    rw [Nat.isUnit_iff] at h2
-    omega
+  have mu4 : ArithmeticFunction.moebius 4 = 0 := by rfl
   -- N(4, 1), ..., N(4, 4)
   have N1 : N 4 1 = 4 := by
     rw [N, Nat.divisors_one, Finset.sum_singleton, Nat.div_one, mu1]
@@ -67,7 +62,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a274039.main := by
       apply Finset.sum_le_sum_of_subset_of_nonneg
       · intro d hd
         rw [Nat.mem_properDivisors] at hd
-        exact Finset.mem_range.mpr hd.2
+        grind
       · intro d _ _
         positivity
     have hS : -(∑ d ∈ k.properDivisors, (4 : ℚ) ^ d) ≤
@@ -90,16 +85,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a274039.main := by
     subst hk
     rw [M, M]
     exact Finset.sum_Icc_succ_top (Nat.le_add_left 1 k) _
-  have M1 : M 4 1 = 4 := by linarith [Msucc 0 1 rfl, M0, N1]
-  have M2 : M 4 2 = 10 := by linarith [Msucc 1 2 rfl, M1, N2]
-  have M3 : M 4 3 = 30 := by linarith [Msucc 2 3 rfl, M2, N3]
-  have M4 : M 4 4 = 90 := by linarith [Msucc 3 4 rfl, M3, N4]
+  have M1 : M 4 1 = 4 := by grind
+  have M2 : M 4 2 = 10 := by grind
+  have M3 : M 4 3 = 30 := by grind
+  have M4 : M 4 4 = 90 := by grind
   have Mmono : ∀ x y : ℕ, x ≤ y → M 4 x ≤ M 4 y := by
     intro x y hxy
     unfold M
     apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right hxy)
     intro k hk _
-    exact Npos k (Finset.mem_Icc.mp hk).1
+    grind
   -- rmax(4, n)
   have R : ∀ (n t t' : ℕ), t + 1 = t' → M 4 t ≤ (n : ℚ) → (n : ℚ) < M 4 t' → rmax 4 n = t := by
     intro n t t' ht h1 h2

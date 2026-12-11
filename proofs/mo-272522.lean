@@ -16,10 +16,10 @@ private lemma cm {x y : H (G := G)} (hx : Om x) (hy : Om y) :
     have ai : i ≤ 0 := le_of_not_gt (fun h => hi' (hx.1 i h))
     have aj : j ≤ 0 := le_of_not_gt (fun h => hj' (hy.1 j h))
     change i+j = 0 at e
-    exact (hn (Prod.ext (by dsimp; grind) (by dsimp; grind))).elim
+    grind
   · intro h
     by_contra hn
-    exact h (Finset.mem_antidiagonal.mpr ⟨(HahnSeries.mem_support _ _).mpr (left_ne_zero_of_mul hn), (HahnSeries.mem_support _ _).mpr (right_ne_zero_of_mul hn), zero_add _⟩)
+    simp_all
 
 private lemma mulOm {x y : H (G := G)} (hx : Om x) (hy : Om y) : Om (x*y) := by
   constructor
@@ -46,11 +46,11 @@ private lemma nonzeroCoeff {x : H (G := G)} (h : OmIrred x) : x.coeff 0 ≠ 0 :=
   intro hz
   let a : H (G := G) := HahnSeries.C 2
   let b : H (G := G) := (2:ℝ)⁻¹ • x
-  have ac : a.coeff 0 = 2 := by simp [a,HahnSeries.C_apply,HahnSeries.coeff_single]
-  have bc : b.coeff 0 = 0 := by simp [b,HahnSeries.coeff_smul,hz]
+  have ac : a.coeff 0 = 2 := by aesop
+  have bc : b.coeff 0 = 0 := by aesop
   have ha : Om a := ⟨fun i hi => by simp [a,HahnSeries.C_apply,HahnSeries.coeff_single,ne_of_gt hi], 2, by simpa using ac⟩
   have hb : Om b := ⟨fun i hi => by simp [b,HahnSeries.coeff_smul,h.1.1 i hi], 0, by simpa using bc⟩
-  have e : x = a*b := by rw [show a*b = (2:ℝ) • ((2:ℝ)⁻¹ • x) from HahnSeries.C_mul_eq_smul, smul_smul]; norm_num
+  have e : x = a*b := by aesop
   rcases h.2.2 a b ha hb e with hu|hu
   · obtain ⟨n,hn⟩ := unitCoeff hu
     rw [ac] at hn

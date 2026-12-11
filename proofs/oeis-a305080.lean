@@ -20,17 +20,16 @@ private theorem primeSum (n : ℕ) (hn : 31 ≤ n) :
       have hp : ∀ p ∈ seed, Nat.Prime p ∧ 5 ≤ p ∧ p ≤ 31 := by decide
       refine ⟨s, heq, fun p hmem => ?_⟩
       obtain ⟨hprime, hlo, hhi⟩ := hp p (mem_powerset.mp hs hmem)
-      exact ⟨hprime, hlo, le_trans hhi (le_max_left ..)⟩
+      grind
     · obtain ⟨p, hp, hlo, hhi⟩ :=
         Nat.exists_prime_lt_and_le_two_mul ((n - 31) / 2) (by omega)
       obtain ⟨s, hsum, hparts⟩ := ih (n - p) (by omega) (by omega)
-      have hfresh : p ∉ s := fun h => by have := (hparts p h).2.2; omega
+      have hfresh : p ∉ s := fun h => by grind
       refine ⟨insert p s, by rw [sum_insert hfresh, hsum]; change p + (n-p) = n; omega, ?_⟩
       intro q hq
       rcases mem_insert.mp hq with rfl | hq
       · exact ⟨hp, by omega, by omega⟩
-      · obtain ⟨hq', hl, hu⟩ := hparts q hq
-        exact ⟨hq', hl, by omega⟩
+      · grind
 
 private def partitions (n : ℕ) : Set (Finset ℕ) :=
   {s | s.sum id = n ∧ (∀ p ∈ s, Squarefree p) ∧
@@ -59,8 +58,7 @@ private theorem valid {s : Finset ℕ} (h6 : 6 ∈ s)
     refine ⟨⟨6, h6⟩, ?_⟩
     intro v
     by_cases he : 6 = v.val
-    · have h' : (⟨6,h6⟩ : (s : Set ℕ)) = v := Subtype.ext he
-      rw [h']
+    · simp_all
     · apply SimpleGraph.Adj.reachable
       change 6 ≠ v.val ∧ (1 < Nat.gcd 6 v.val ∨ 1 < Nat.gcd v.val 6)
       refine ⟨he, Or.inl ?_⟩
@@ -77,20 +75,15 @@ private theorem marked {n q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q) (hn : 3*q+84 �
       ∀ r : ℕ, r.Prime → 7 ≤ r → 3*r ∈ s → r = q := by
   classical
   let t : Finset ℕ := if n % 2 = 0 then {5,q} else {q}
-  have tq : q ∈ t := by by_cases h : n % 2 = 0 <;> simp [t,h]
-  have tmem : ∀ r ∈ t, r = 5 ∨ r = q := by
-    intro r hr
-    by_cases h : n % 2 = 0
-    · simpa [t,h] using hr
-    · exact Or.inr (by simpa [t,h] using hr)
+  have tq : q ∈ t := by grind
+  have tmem : ∀ r ∈ t, r = 5 ∨ r = q := by grind
   have tprime : ∀ r ∈ t, r.Prime ∧ 5 ≤ r := by
     intro r hr
     rcases tmem r hr with rfl | rfl
     · decide
     · exact ⟨hq, by omega⟩
   have hodd := hq.eq_two_or_odd.resolve_left (by omega)
-  have tsum : t.sum id = if n % 2 = 0 then 5+q else q := by
-    by_cases hn2 : n % 2 = 0 <;> simp [t, hn2, show 5 ≠ q by omega]
+  have tsum : t.sum id = if n % 2 = 0 then 5+q else q := by grind
   let m := (n - 6 - 3*t.sum id)/2
   have hm : 31 ≤ m ∧ 6 + 2*m + 3*t.sum id = n := by
     dsimp [m]
@@ -102,14 +95,11 @@ private theorem marked {n q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q) (hn : 3*q+84 �
     intro p hp
     rcases mem_insert.mp hp with rfl | hp
     · decide
-    · exact ⟨(hparts p hp).1, by have := (hparts p hp).2.1; omega⟩
+    · grind
   let s := e.image (2 * ·) ∪ t.image (3 * ·)
   have smem (v : ℕ) : v ∈ s ↔ (∃ p ∈ e, 2*p = v) ∨ (∃ r ∈ t, 3*r = v) := by
     simp [s]
-  have distinct {p r : ℕ} (hr : r ∈ t) : 2*p ≠ 3*r := by
-    have ⟨hrp, hr5⟩ := tprime r hr
-    have := hrp.eq_two_or_odd.resolve_left (by omega)
-    omega
+  have distinct {p r : ℕ} (hr : r ∈ t) : 2*p ≠ 3*r := by grind
   have disj : Disjoint (e.image (2 * ·)) (t.image (3 * ·)) := by
     apply disjoint_left.mpr
     rintro _ hv hw
@@ -120,9 +110,7 @@ private theorem marked {n q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q) (hn : 3*q+84 �
     rw [show s = _ from rfl, sum_union disj, sum_image (by intro x _ y _ h; dsimp at h; omega),
       sum_image (by intro x _ y _ h; dsimp at h; omega)]
     change (∑ p ∈ e, 2*p) + (∑ r ∈ t, 3*r) = n
-    have he : e.sum id = 3 + m := by
-      rw [show e = insert 3 u from rfl, sum_insert (by intro h; have := (hparts 3 h).2.1; omega), hu]
-      rfl
+    have he : e.sum id = 3 + m := by grind
     calc
       _ = 2 * e.sum id + 3 * t.sum id :=
         congrArg₂ (· + ·) (Finset.mul_sum e id 2).symm (Finset.mul_sum t id 3).symm
@@ -134,10 +122,10 @@ private theorem marked {n q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q) (hn : 3*q+84 �
     rcases (smem v).mp hv with ⟨p,hp,rfl⟩ | ⟨r,hr,rfl⟩
     · obtain ⟨hprime,hlo⟩ := emem p hp
       have h := profile Nat.prime_two hprime (by omega)
-      exact ⟨h.1, h.2, Or.inl (dvd_mul_right ..)⟩
+      grind
     · obtain ⟨hprime,hlo⟩ := tprime r hr
       have h := profile Nat.prime_three hprime (by omega)
-      exact ⟨h.1, h.2, Or.inr (dvd_mul_right ..)⟩
+      grind
   · intro r hr hr7 hmem
     rcases (smem _).mp hmem with ⟨p,_,he⟩ | ⟨r',hr',he⟩
     · have := hr.eq_two_or_odd.resolve_left (by omega)
@@ -152,7 +140,7 @@ private theorem partitionsFinite (n : ℕ) : (partitions n).Finite := by
   intro x hx
   have hsum := (show s.sum id = n from hs.1)
   have bound := single_le_sum (f := id) (fun (i : ℕ) _ => Nat.zero_le (id i)) hx
-  exact mem_range.mpr (by change x ≤ s.sum id at bound; omega)
+  grind
 
 end A305080Proof
 

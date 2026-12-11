@@ -14,11 +14,7 @@ open Finset OMA.S_oeis_a060545
 theorem normA (n : ℕ) (hn : 0 < n) : a n = (n^2-1).choose (n-1) := by
   have hh := Nat.add_one_mul_choose_eq (n^2-1) (n-1)
   rw [Nat.sub_add_cancel (pow_pos hn 2 : 1 ≤ n^2), Nat.sub_add_cancel hn] at hh
-  have h : Nat.choose (n^2) n = n * (n^2-1).choose (n-1) := by
-    apply Nat.eq_of_mul_eq_mul_left hn
-    calc
-      _ = n^2 * (n^2 - 1).choose (n-1) := (Nat.mul_comm _ _).trans hh.symm
-      _ = _ := by ring
+  have h : Nat.choose (n^2) n = n * (n^2-1).choose (n-1) := by nlinarith
   simp [a, h, hn.ne']
 
 private theorem denFact (b : ℕ) : (∏ j ∈ Ico 1 b, j) = (b-1).factorial := by
@@ -42,8 +38,7 @@ private theorem divideSlice (p b : ℕ) (hp : 0 < p) (g : ℕ → ℕ) :
     have hj' := mem_Ico.mp hj
     exact mem_filter.mpr ⟨mem_Ico.mpr ⟨Nat.mul_pos hp hj'.1,
       Nat.mul_lt_mul_of_pos_left hj'.2 hp⟩, dvd_mul_right _ _⟩
-  · intro i hi j hj h
-    exact Nat.eq_of_mul_eq_mul_left hp h
+  · aesop
   · intro j hj
     obtain ⟨hj, u, rfl⟩ := mem_filter.mp hj
     have hj' := mem_Ico.mp hj
@@ -65,10 +60,10 @@ theorem scale (p a b : ℕ) (hp : 0 < p) :
   have hd : (∏ j ∈ Ico 1 b, p*j) = p ^ (Ico 1 b).card * (∏ j ∈ Ico 1 b, j) := by
     rw [prod_mul_distrib]; simp
   rw [hd, ← small] at big
-  have pos : 0 < p ^ (Ico 1 b).card * (∏ j ∈ Ico 1 b, j) := by rw [denFact]; positivity
+  have pos : 0 < p ^ (Ico 1 b).card * (∏ j ∈ Ico 1 b, j) := by aesop
   apply Nat.eq_of_mul_eq_mul_left pos
   calc
-    _ = _ := by convert big using 1 <;> ac_rfl
+    _ = _ := by grind
 end A060545Proof
 
 
@@ -87,7 +82,7 @@ theorem resultOfLayer (layer : Layer) : type_of% @OMA.S_oeis_a060545.main := by
     | zero => simp; exact Nat.ModEq.refl _
     | succ k ih =>
       have h := scale p (4*p^(r+k)) (2*p^k) hp.pos
-      have e1 : p*(4*p^(r+k)) = 4*p^(r+(k+1)) := by rw [← add_assoc, pow_succ]; ring
+      have e1 : p*(4*p^(r+k)) = 4*p^(r+(k+1)) := by grind
       have e2 : p*(2*p^k) = 2*p^(k+1) := by rw [pow_succ]; ring
       dsimp only at h
       rw [e1, e2] at h
@@ -114,13 +109,6 @@ theorem sum_inverse_squares (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p) :
   trans ∑ x : ZMod p, x ^ 2
   · exact Equiv.sum_comp (Equiv.inv (ZMod p)) (fun x : ZMod p => x ^ 2)
   exact FiniteField.sum_pow_lt_card_sub_one (ZMod p) 2 (by rw [ZMod.card]; omega)
-
-theorem sum_inverse_squares_nonzero (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p) :
-    (∑ x ∈ (Finset.univ.erase (0 : ZMod p)), (x⁻¹) ^ 2) = 0 := by
-  have h := Finset.sum_erase_add (s := Finset.univ) (fun x : ZMod p => (x⁻¹) ^ 2)
-    (Finset.mem_univ (0 : ZMod p))
-  simp only [inv_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] at h
-  exact h.trans (sum_inverse_squares p hp)
 
 theorem sum_inverse_squares_range (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p) :
     (∑ k ∈ Finset.range p, ((k : ZMod p)⁻¹) ^ 2) = 0 := by
@@ -190,13 +178,6 @@ theorem prod_pair {M : Type*} [CommMonoid M] (p k : ℕ) (hk : 0 < k) (g : ℕ �
   change (∏ j ∈ layer p (2*p^k), g j) = _
   rw [heq, Finset.prod_union hd, Finset.prod_image hi, Finset.prod_mul_distrib]
 
-theorem even_card (p k : ℕ) (hk : 0 < k) :
-    Even (((Ico 1 (2*p^k)).filter (fun j : ℕ => ¬p ∣ j)).card) := by
-  obtain ⟨heq, hd, hi⟩ := halves p (p^k) (dvd_pow_self _ hk.ne')
-  change Even (layer p (2*p^k)).card
-  rw [heq, Finset.card_union_of_disjoint hd, Finset.card_image_of_injOn hi]
-  exact ⟨_, rfl⟩
-
 end OeisA060545LayerPairing
 
 
@@ -217,13 +198,6 @@ theorem prod_one_add_of_sq_zero (s : Finset ι) (f : ι → R) (C : R) (hC : C *
       _ = 1 + C * (f i + ∑ j ∈ s, f j) + (C*C) * f i * ∑ j ∈ s, f j := by ring
       _ = _ := by rw [hC]; ring
 
-theorem pair_identity (u v : Rˣ) (m X : R) (huv : (u : R) + (v : R) = m) :
-    (1 - X * (↑(u⁻¹) : R)) * (1 - X * (↑(v⁻¹) : R)) =
-      1 + (X*(X-m)) * ((↑(u⁻¹) : R) * (↑(v⁻¹) : R)) := by
-  subst m
-  linear_combination
-    X * (↑(v⁻¹) : R) * (u.val_inv) + X * (↑(u⁻¹) : R) * (v.val_inv)
-
 /-- Compare unnormalized paired products after the inverse sum has been killed. -/
 theorem paired_products_eq (s : Finset ι) (u v : ι → Rˣ) (m X : R)
     (hsum : ∀ i ∈ s, (u i : R) + (v i : R) = m)
@@ -238,8 +212,7 @@ theorem paired_products_eq (s : Finset ι) (u v : ι → Rˣ) (m X : R)
     _ = ∏ i ∈ s, (((u i : R)*(v i : R)) * (1 + X*(X-m)*f i)) := by
       apply Finset.prod_congr rfl
       intro i hi
-      rw [leg (u i), leg (v i), mul_mul_mul_comm, neg_mul_neg,
-        pair_identity (u i) (v i) m X (hsum i hi)]
+      grind
     _ = _ := by
       rw [Finset.prod_mul_distrib, prod_one_add_of_sq_zero s f _ hC, show (X*(X-m)) * ∑ i ∈ s, f i = 0 from hkill, add_zero, mul_one]
 
@@ -290,9 +263,7 @@ def reduce (p r : ℕ) : ZMod (p^(3+r)) →+* ZMod p :=
 
 theorem exists_mul_of_reduce_zero {p r : ℕ} [NeZero p] {z : ZMod (p^(3+r))}
     (hz : reduce p r z = 0) : ∃ w : ZMod (p^(3+r)), z = (p : ZMod (p^(3+r))) * w := by
-  have hc : (z.val : ZMod p) = 0 := by
-    rw [← map_natCast (reduce p r) z.val, ZMod.natCast_zmod_val]
-    exact hz
+  have hc : (z.val : ZMod p) = 0 := by aesop
   obtain ⟨w,hw⟩ := (ZMod.natCast_eq_zero_iff _ _).1 hc
   refine ⟨w, ?_⟩
   calc
@@ -359,9 +330,7 @@ theorem layer : Layer := by
   let u := liftUnit p r
   let v := fun j => liftUnit p r (b-j)
   have hb : p ∣ b := dvd_mul_of_dvd_right (dvd_pow_self _ hk.ne') _
-  have hjb (j : ℕ) (hj : j ∈ s) : j ≤ b := by
-    have h := (mem_Ico.mp (mem_filter.mp hj).1).2
-    dsimp [b]; omega
+  have hjb (j : ℕ) (hj : j ∈ s) : j ≤ b := by grind
   have hu (j : ℕ) (hj : j ∈ s) : (u j : R) = (j : R) :=
     liftUnit_eq hp (mem_filter.mp hj).2
   have hv (j : ℕ) (hj : j ∈ s) : (v j : R) = ((b-j : ℕ) : R) := by
@@ -369,8 +338,7 @@ theorem layer : Layer := by
     intro h
     have h' := Nat.dvd_sub hb h
     exact (mem_filter.mp hj).2 (by simpa [Nat.sub_sub_self (hjb _ hj)] using h')
-  have huv (j : ℕ) (hj : j ∈ s) : (u j : R) + (v j : R) = (b : R) := by
-    rw [hu _ hj, hv _ hj, Nat.cast_sub (hjb _ hj)]; ring
+  have huv (j : ℕ) (hj : j ∈ s) : (u j : R) + (v j : R) = (b : R) := by simp_all
   have ht : b ≤ t := by
     dsimp [b,t]
     rw [pow_add]
