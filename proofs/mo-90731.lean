@@ -31,13 +31,10 @@ private theorem rat_add_left_comm (a b c : Rat) : a + (b + c) = b + (a + c) := b
 private theorem rat_sub_self (a : Rat) : a - a = 0 := by
   rw [Rat.sub_eq_add_neg, Rat.add_neg_cancel]
 
-private theorem rat_mul_sub (a b c : Rat) : a * (b - c) = a * b - a * c := by
-  rw [Rat.sub_eq_add_neg, Rat.mul_add, Rat.mul_neg, ← Rat.sub_eq_add_neg]
-
 private theorem rat_sub_mul (a b c : Rat) : (a - b) * c = a * c - b * c := by
   rw [Rat.sub_eq_add_neg, Rat.add_mul, Rat.neg_mul, ← Rat.sub_eq_add_neg]
 
-private theorem rat_natCast_ne_zero {n : Nat} (hn : n ≠ 0) : ((n : Nat) : Rat) ≠ 0 := by
+private theorem rat_natCast_ne_zero {n : Nat} (hn : n ≠ 0 := by decide) : ((n : Nat) : Rat) ≠ 0 := by
   intro h
   have h1 : (n : Int) = (0 : Int) := by
     have := congrArg Rat.num h
@@ -97,12 +94,6 @@ private theorem ratSum_map_neg {α : Type} (l : List α) (f : α → Rat) :
   | cons a t ih =>
     simp only [List.map_cons, ratSum, ih, Rat.neg_add]
 
-private theorem ratSum_map_sub {α : Type} (l : List α) (f g : α → Rat) :
-    ratSum (l.map (fun x => f x - g x)) = ratSum (l.map f) - ratSum (l.map g) := by
-  have h1 : (fun x => f x - g x) = (fun x => f x + -(g x)) := by
-    funext x; exact Rat.sub_eq_add_neg _ _
-  rw [h1, ratSum_map_add, ratSum_map_neg, ← Rat.sub_eq_add_neg]
-
 private theorem ratSum_map_mul_left {α : Type} (c : Rat) (l : List α) (f : α → Rat) :
     ratSum (l.map (fun x => c * f x)) = c * ratSum (l.map f) := by
   induction l with
@@ -116,13 +107,6 @@ private theorem ratSum_map_mul_right {α : Type} (c : Rat) (l : List α) (f : α
   | nil => simp [ratSum, Rat.zero_mul]
   | cons a t ih =>
     simp only [List.map_cons, ratSum, ih, Rat.add_mul]
-
-private theorem ratSum_flatMap {α β : Type} (l : List α) (g : α → List β) (f : β → Rat) :
-    ratSum ((l.flatMap g).map f) = ratSum (l.map (fun a => ratSum ((g a).map f))) := by
-  induction l with
-  | nil => rfl
-  | cons a t ih =>
-    simp only [List.flatMap_cons, List.map_append, ratSum_append, List.map_cons, ratSum, ih]
 
 private theorem ratSum_swap {α β : Type} (la : List α) (lb : List β) (f : α → β → Rat) :
     ratSum (la.map (fun a => ratSum (lb.map (fun b => f a b)))) =
@@ -150,20 +134,11 @@ private theorem ratSum_eq_zero_of_forall {α : Type} {l : List α} {f : α → R
 
 private theorem fps_ext {f g : FPS} (h : ∀ w, f w = g w) : f = g := funext h
 
-private theorem fpsAdd_comm (f g : FPS) : fpsAdd f g = fpsAdd g f :=
-  fps_ext (fun w => Rat.add_comm (f w) (g w))
-
-private theorem fpsAdd_assoc (f g h : FPS) : fpsAdd (fpsAdd f g) h = fpsAdd f (fpsAdd g h) :=
-  fps_ext (fun w => Rat.add_assoc (f w) (g w) (h w))
-
 private theorem fpsAdd_zero (f : FPS) : fpsAdd f fpsZero = f :=
   fps_ext (fun w => Rat.add_zero (f w))
 
 private theorem fpsZero_add (f : FPS) : fpsAdd fpsZero f = f :=
   fps_ext (fun w => Rat.zero_add (f w))
-
-private theorem fpsAdd_neg (f : FPS) : fpsAdd f (fpsNeg f) = fpsZero :=
-  fps_ext (fun w => Rat.add_neg_cancel (f w))
 
 private theorem fpsNeg_add (f : FPS) : fpsAdd (fpsNeg f) f = fpsZero :=
   fps_ext (fun w => rat_neg_add (f w))
@@ -174,20 +149,8 @@ private theorem fpsSub_eq_add_neg (f g : FPS) : fpsSub f g = fpsAdd f (fpsNeg g)
 private theorem fpsSub_self (f : FPS) : fpsSub f f = fpsZero :=
   fps_ext (fun w => rat_sub_self (f w))
 
-private theorem fpsNeg_zero : fpsNeg fpsZero = fpsZero :=
-  fps_ext (fun _ => rat_neg_zero)
-
 private theorem fpsNeg_neg (f : FPS) : fpsNeg (fpsNeg f) = f :=
   fps_ext (fun w => Rat.neg_neg (f w))
-
-private theorem fpsNeg_add_dist (f g : FPS) : fpsNeg (fpsAdd f g) = fpsAdd (fpsNeg f) (fpsNeg g) :=
-  fps_ext (fun w => Rat.neg_add (a := f w) (b := g w))
-
-private theorem fpsSmul_zero (c : Rat) : fpsSmul c fpsZero = fpsZero :=
-  fps_ext (fun _ => Rat.mul_zero c)
-
-private theorem fpsZero_smul (f : FPS) : fpsSmul 0 f = fpsZero :=
-  fps_ext (fun w => Rat.zero_mul (f w))
 
 private theorem fpsOne_smul (f : FPS) : fpsSmul 1 f = f :=
   fps_ext (fun w => Rat.one_mul (f w))
@@ -199,18 +162,6 @@ private theorem fpsSmul_smul (c d : Rat) (f : FPS) :
 private theorem fpsSmul_add (c : Rat) (f g : FPS) :
     fpsSmul c (fpsAdd f g) = fpsAdd (fpsSmul c f) (fpsSmul c g) :=
   fps_ext (fun w => Rat.mul_add c (f w) (g w))
-
-private theorem fpsAdd_smul (c d : Rat) (f : FPS) :
-    fpsSmul (c + d) f = fpsAdd (fpsSmul c f) (fpsSmul d f) :=
-  fps_ext (fun w => Rat.add_mul c d (f w))
-
-private theorem fpsSmul_neg (c : Rat) (f : FPS) :
-    fpsSmul c (fpsNeg f) = fpsNeg (fpsSmul c f) :=
-  fps_ext (fun w => Rat.mul_neg c (f w))
-
-private theorem fpsNeg_smul (c : Rat) (f : FPS) :
-    fpsSmul (-c) f = fpsNeg (fpsSmul c f) :=
-  fps_ext (fun w => Rat.neg_mul c (f w))
 
 private theorem wordSplits_len {w u v : Word} (h : (u, v) ∈ wordSplits w) :
     u.length + v.length = w.length := by
@@ -227,20 +178,6 @@ private theorem wordSplits_len {w u v : Word} (h : (u, v) ∈ wordSplits w) :
       have := ih hm
       simp only [List.length_cons]
       omega
-
-private theorem wordSplits_append {w u v : Word} (h : (u, v) ∈ wordSplits w) :
-    u ++ v = w := by
-  induction w generalizing u v with
-  | nil =>
-    simp only [wordSplits, List.mem_singleton, Prod.mk.injEq] at h
-    rcases h with ⟨rfl, rfl⟩
-    rfl
-  | cons a t ih =>
-    simp only [wordSplits, List.mem_cons, Prod.mk.injEq, List.mem_map] at h
-    rcases h with ⟨rfl, rfl⟩ | ⟨⟨u', v'⟩, hm, hp⟩
-    · rfl
-    · rcases hp with ⟨rfl, rfl⟩
-      simp [ih hm]
 
 private theorem ratSum_wordSplits_assoc (w : Word) (F : Word → Word → Word → Rat) :
     ratSum ((wordSplits w).map (fun p => ratSum ((wordSplits p.1).map (fun q => F q.1 q.2 p.2)))) =
@@ -396,16 +333,6 @@ private theorem fpsSub_mul (f g h : FPS) :
     fpsMul (fpsSub f g) h = fpsSub (fpsMul f h) (fpsMul g h) := by
   rw [fpsSub_eq_add_neg, fpsAdd_mul, fpsNeg_mul, ← fpsSub_eq_add_neg]
 
-private theorem fpsPow_succ_left (f : FPS) (n : Nat) :
-    fpsPow f (n + 1) = fpsMul f (fpsPow f n) := by
-  induction n with
-  | zero => simp [fpsPow, fpsOne_mul, fpsMul_one]
-  | succ k ih =>
-    calc fpsPow f (k + 2) = fpsMul (fpsPow f (k + 1)) f := rfl
-      _ = fpsMul (fpsMul f (fpsPow f k)) f := by rw [ih]
-      _ = fpsMul f (fpsMul (fpsPow f k) f) := fpsMul_assoc f (fpsPow f k) f
-      _ = fpsMul f (fpsPow f (k + 1)) := rfl
-
 private theorem fpsPow_add (f : FPS) (m n : Nat) :
     fpsPow f (m + n) = fpsMul (fpsPow f m) (fpsPow f n) := by
   induction n with
@@ -422,20 +349,6 @@ private theorem fpsMul_comm_pow_right {A B : FPS} (h : fpsMul A B = fpsMul B A) 
   | succ k ih =>
     simp only [fpsPow]
     rw [← fpsMul_assoc, ih, fpsMul_assoc, h, ← fpsMul_assoc]
-
-private theorem fpsPow_comm {A B : FPS} (h : fpsMul A B = fpsMul B A) (m n : Nat) :
-    fpsMul (fpsPow A m) (fpsPow B n) = fpsMul (fpsPow B n) (fpsPow A m) := by
-  induction m with
-  | zero => simp [fpsPow, fpsMul_one, fpsOne_mul]
-  | succ k ih =>
-    simp only [fpsPow]
-    rw [fpsMul_assoc, fpsMul_comm_pow_right h n, ← fpsMul_assoc, ih, fpsMul_assoc]
-
-private theorem fpsFinSum_zero_fn (n : Nat) :
-    fpsFinSum (fun _ => fpsZero) n = fpsZero := by
-  induction n with
-  | zero => rfl
-  | succ k ih => simp only [fpsFinSum, ih, fpsAdd_zero]
 
 private theorem fpsFinSum_congr {s1 s2 : Nat → FPS} {n : Nat}
     (h : ∀ k, k < n → s1 k = s2 k) :
@@ -465,12 +378,6 @@ private theorem fpsFinSum_add (s1 s2 : Nat → FPS) (n : Nat) :
     intro w
     simp only [fpsAdd]
     rw [Rat.add_assoc, rat_add_left_comm (fpsFinSum s2 m w), ← Rat.add_assoc]
-
-private theorem fpsFinSum_smul (c : Rat) (s : Nat → FPS) (n : Nat) :
-    fpsFinSum (fun k => fpsSmul c (s k)) n = fpsSmul c (fpsFinSum s n) := by
-  induction n with
-  | zero => simp [fpsFinSum, fpsSmul_zero]
-  | succ m ih => simp only [fpsFinSum, ih, fpsSmul_add]
 
 private theorem fpsFinSum_mul_left (f : FPS) (s : Nat → FPS) (n : Nat) :
     fpsMul f (fpsFinSum s n) = fpsFinSum (fun k => fpsMul f (s k)) n := by
@@ -506,7 +413,7 @@ private theorem fpsListSum_eval (fs : List FPS) (w : Word) :
   | cons f t ih => simp only [fpsListSum, fpsAdd, List.map_cons, ratSum, ih]
 
 private theorem hasOrderGe_mono {k1 k2 : Nat} {f : FPS}
-    (hle : k1 ≤ k2) (h : HasOrderGe k2 f) : HasOrderGe k1 f :=
+    (h : HasOrderGe k2 f) (hle : k1 ≤ k2 := by omega) : HasOrderGe k1 f :=
   fun w hw => h w (Nat.lt_of_lt_of_le hw hle)
 
 private theorem hasOrderGe_zero (k : Nat) : HasOrderGe k fpsZero :=
@@ -570,14 +477,6 @@ private theorem hasOrderGe_listSum {k : Nat} {fs : List FPS}
     exact hasOrderGe_add (h f (List.mem_cons_self ..))
       (ih (fun g hg => h g (List.mem_cons_of_mem f hg)))
 
-private theorem hasOrderGe_finSum {k : Nat} {s : Nat → FPS} {n : Nat}
-    (h : ∀ i, i < n → HasOrderGe k (s i)) : HasOrderGe k (fpsFinSum s n) := by
-  induction n with
-  | zero => exact hasOrderGe_zero k
-  | succ m ih =>
-    exact hasOrderGe_add (ih (fun i hi => h i (Nat.lt_succ_of_lt hi)))
-      (h m (Nat.lt_succ_self m))
-
 private theorem hasOrderGe_one_iff (f : FPS) : HasOrderGe 1 f ↔ f [] = 0 := by
   constructor
   · intro h; exact h [] (by decide)
@@ -596,7 +495,6 @@ private theorem hasOrderGe_lieBracket {a b : Nat} {f g : FPS}
   have h2 := hasOrderGe_mul hg hf
   rw [Nat.add_comm] at h2
   exact hasOrderGe_sub h1 h2
-
 
 /-!
 ## Section 3: 1-variable formal power series, exp/log inversion, and BCH leading terms
@@ -731,7 +629,6 @@ private def fps1One : FPS1 := fun n => if n == 0 then 1 else 0
 private def fps1X : FPS1 := fun n => if n == 1 then 1 else 0
 private def fps1Add (p q : FPS1) : FPS1 := fun n => p n + q n
 private def fps1Neg (p : FPS1) : FPS1 := fun n => -(p n)
-private def fps1Sub (p q : FPS1) : FPS1 := fun n => p n - q n
 private def fps1Smul (c : Rat) (p : FPS1) : FPS1 := fun n => c * p n
 
 private def fps1Mul (p q : FPS1) : FPS1 := fun n =>
@@ -817,10 +714,6 @@ private theorem fps1Mul_add (p q r : FPS1) :
   intro i _
   exact Rat.mul_add _ _ _
 
-private theorem fps1Add_mul (p q r : FPS1) :
-    fps1Mul (fps1Add p q) r = fps1Add (fps1Mul p r) (fps1Mul q r) := by
-  rw [fps1Mul_comm, fps1Mul_add, fps1Mul_comm r p, fps1Mul_comm r q]
-
 private theorem fps1Smul_mul (c : Rat) (p q : FPS1) :
     fps1Mul (fps1Smul c p) q = fps1Smul c (fps1Mul p q) := by
   apply fps1_ext
@@ -840,21 +733,6 @@ private theorem fps1Neg_mul (p q : FPS1) :
   apply ratFinSum_congr
   intro i _
   exact Rat.neg_mul _ _
-
-private theorem fps1Mul_neg (p q : FPS1) :
-    fps1Mul p (fps1Neg q) = fps1Neg (fps1Mul p q) := by
-  rw [fps1Mul_comm, fps1Neg_mul, fps1Mul_comm]
-
-private theorem fps1Deriv_add (p q : FPS1) :
-    fps1Deriv (fps1Add p q) = fps1Add (fps1Deriv p) (fps1Deriv q) :=
-  fps1_ext (fun _ => Rat.mul_add _ _ _)
-
-private theorem fps1Deriv_smul (c : Rat) (p : FPS1) :
-    fps1Deriv (fps1Smul c p) = fps1Smul c (fps1Deriv p) := by
-  apply fps1_ext
-  intro n
-  simp only [fps1Deriv, fps1Smul]
-  rw [← Rat.mul_assoc, Rat.mul_comm ((n + 1 : Nat) : Rat) c, Rat.mul_assoc]
 
 private theorem fps1Deriv_mul (p q : FPS1) :
     fps1Deriv (fps1Mul p q) = fps1Add (fps1Mul (fps1Deriv p) q) (fps1Mul p (fps1Deriv q)) := by
@@ -963,129 +841,6 @@ private theorem fps1Comp_eval_ge {p q : FPS1} (hq0 : q 0 = 0) {n m : Nat} (h : n
   unfold fps1Comp
   exact ratFinSum_eq_of_zero_above h (fun k hk _ => by
     rw [fps1Pow_zero_of_lt hq0 k n (by omega), Rat.mul_zero])
-
-private theorem fps1Comp_add (p1 p2 q : FPS1) :
-    fps1Comp (fps1Add p1 p2) q = fps1Add (fps1Comp p1 q) (fps1Comp p2 q) := by
-  apply fps1_ext
-  intro n
-  simp only [fps1Comp, fps1Add]
-  rw [← ratFinSum_add]
-  apply ratFinSum_congr
-  intro k _
-  exact Rat.add_mul _ _ _
-
-private theorem fps1Comp_one (q : FPS1) : fps1Comp fps1One q = fps1One := by
-  apply fps1_ext
-  intro n
-  unfold fps1Comp
-  rw [ratFinSum_succ_shift]
-  have h0 : fps1One 0 * fps1Pow q 0 n = fps1One n := by
-    change (1 : Rat) * fps1One n = fps1One n
-    exact Rat.one_mul _
-  rw [h0]
-  have hz : ratFinSum (fun k => fps1One (k + 1) * fps1Pow q (k + 1) n) n = 0 := by
-    have : ratFinSum (fun k => fps1One (k + 1) * fps1Pow q (k + 1) n) n = ratFinSum (fun _ => 0) n := by
-      apply ratFinSum_congr
-      intro k _
-      simp [fps1One, Rat.zero_mul]
-    rw [this, ratFinSum_zero_fn]
-  rw [hz, Rat.add_zero]
-
-private theorem fps1Comp_X {q : FPS1} (hq0 : q 0 = 0) : fps1Comp fps1X q = q := by
-  apply fps1_ext
-  intro n
-  cases n with
-  | zero =>
-    unfold fps1Comp
-    change 0 + (0 : Rat) * fps1Pow q 0 0 = q 0
-    rw [Rat.zero_mul, Rat.add_zero]
-    exact hq0.symm
-  | succ m =>
-    unfold fps1Comp
-    rw [ratFinSum_succ_shift, ratFinSum_succ_shift]
-    have h0 : fps1X 0 * fps1Pow q 0 (m + 1) = 0 := by simp [fps1X, Rat.zero_mul]
-    have h1 : fps1X 1 * fps1Pow q 1 (m + 1) = q (m + 1) := by
-      have hp1 : fps1Pow q 1 = q := fps1One_mul q
-      rw [hp1]
-      simp [fps1X, Rat.one_mul]
-    have hz : ratFinSum (fun k => fps1X (k + 2) * fps1Pow q (k + 2) (m + 1)) m = 0 := by
-      have : ratFinSum (fun k => fps1X (k + 2) * fps1Pow q (k + 2) (m + 1)) m = ratFinSum (fun _ => 0) m := by
-        apply ratFinSum_congr
-        intro k _
-        simp [fps1X, Rat.zero_mul]
-      rw [this, ratFinSum_zero_fn]
-    rw [h0, h1, hz, Rat.zero_add, Rat.add_zero]
-
-private theorem fps1Pow_add (q : FPS1) (a b : Nat) :
-    fps1Pow q (a + b) = fps1Mul (fps1Pow q a) (fps1Pow q b) := by
-  induction b with
-  | zero => simp [fps1Pow, fps1Mul_one]
-  | succ k ih =>
-    rw [Nat.add_succ]
-    simp only [fps1Pow, ih, fps1Mul_assoc]
-
-private theorem fps1Comp_mul (p1 p2 : FPS1) {q : FPS1} (hq0 : q 0 = 0) :
-    fps1Comp (fps1Mul p1 p2) q = fps1Mul (fps1Comp p1 q) (fps1Comp p2 q) := by
-  apply fps1_ext
-  intro n
-  -- Expand RHS
-  unfold fps1Mul
-  have hR :
-      ratFinSum (fun i => fps1Comp p1 q i * fps1Comp p2 q (n - i)) (n + 1) =
-      ratFinSum (fun a => ratFinSum (fun b =>
-        (p1 a * p2 b) * fps1Pow q (a + b) n) (n + 1)) (n + 1) := by
-    have hstep1 :
-        ratFinSum (fun i => fps1Comp p1 q i * fps1Comp p2 q (n - i)) (n + 1) =
-        ratFinSum (fun i =>
-          ratFinSum (fun a => ratFinSum (fun b =>
-            (p1 a * p2 b) * (fps1Pow q a i * fps1Pow q b (n - i))) (n + 1)) (n + 1)) (n + 1) := by
-      apply ratFinSum_congr
-      intro i hi
-      rw [← fps1Comp_eval_ge hq0 (show i + 1 ≤ n + 1 by omega),
-          ← fps1Comp_eval_ge hq0 (show n - i + 1 ≤ n + 1 by omega)]
-      rw [← ratFinSum_mul_right]
-      apply ratFinSum_congr
-      intro a _
-      rw [← ratFinSum_mul_left]
-      apply ratFinSum_congr
-      intro b _
-      calc (p1 a * fps1Pow q a i) * (p2 b * fps1Pow q b (n - i))
-          = p1 a * (fps1Pow q a i * (p2 b * fps1Pow q b (n - i))) := Rat.mul_assoc _ _ _
-        _ = p1 a * ((fps1Pow q a i * p2 b) * fps1Pow q b (n - i)) := by rw [Rat.mul_assoc]
-        _ = p1 a * ((p2 b * fps1Pow q a i) * fps1Pow q b (n - i)) := by rw [Rat.mul_comm (fps1Pow q a i) (p2 b)]
-        _ = p1 a * (p2 b * (fps1Pow q a i * fps1Pow q b (n - i))) := by rw [Rat.mul_assoc]
-        _ = (p1 a * p2 b) * (fps1Pow q a i * fps1Pow q b (n - i)) := (Rat.mul_assoc _ _ _).symm
-    rw [hstep1, ratFinSum_swap]
-    apply ratFinSum_congr
-    intro a _
-    rw [ratFinSum_swap]
-    apply ratFinSum_congr
-    intro b _
-    rw [ratFinSum_mul_left, fps1Pow_add]
-    rfl
-  rw [hR]
-  -- Expand LHS using fps1Comp and fps1Mul
-  unfold fps1Comp
-  dsimp only [fps1Mul]
-  have hL :
-      ratFinSum (fun s => ratFinSum (fun a => p1 a * p2 (s - a)) (s + 1) * fps1Pow q s n) (n + 1) =
-      ratFinSum (fun a => ratFinSum (fun b => (p1 a * p2 b) * fps1Pow q (a + b) n) (n + 1 - a)) (n + 1) := by
-    have h1 :
-        ratFinSum (fun s => ratFinSum (fun a => p1 a * p2 (s - a)) (s + 1) * fps1Pow q s n) (n + 1) =
-        ratFinSum (fun s => ratFinSum (fun a => (p1 a * p2 (s - a)) * fps1Pow q (a + (s - a)) n) (s + 1)) (n + 1) := by
-      apply ratFinSum_congr
-      intro s _
-      rw [← ratFinSum_mul_right]
-      apply ratFinSum_congr
-      intro a ha
-      rw [Nat.add_sub_cancel' (Nat.lt_succ_iff.mp ha)]
-    rw [h1, ← ratFinSum_tri_swap n (fun a b => (p1 a * p2 b) * fps1Pow q (a + b) n)]
-  rw [hL]
-  apply ratFinSum_congr
-  intro a ha
-  symm
-  exact ratFinSum_eq_of_zero_above (by omega) (fun b hb _ => by
-    rw [fps1Pow_zero_of_lt hq0 (a + b) n (by omega), Rat.mul_zero])
 
 private theorem fps1Deriv_comp (p : FPS1) {q : FPS1} (hq0 : q 0 = 0) :
     fps1Deriv (fps1Comp p q) = fps1Mul (fps1Comp (fps1Deriv p) q) (fps1Deriv q) := by
@@ -1261,43 +1016,6 @@ private theorem fps1Comp_exp_log1p :
          fps1Mul (fps1Add fps1One fps1X) fps1One at hmul
   rw [← fps1Mul_assoc, fps1_one_add_X_mul_inv1p, fps1One_mul, fps1Mul_one] at hmul
   exact hmul
-
-private theorem fps1Comp_log1p_expSubOne :
-    fps1Comp fps1Log1p (fps1Sub fps1Exp fps1One) = fps1X := by
-  let e1 := fps1Sub fps1Exp fps1One
-  have he1_0 : e1 0 = 0 := by
-    change (1 / ((1 : Nat) : Rat)) - 1 = 0
-    rw [rat_one_div_one, rat_sub_self]
-  have hcomp_add : fps1Comp (fps1Add fps1One fps1X) e1 = fps1Exp := by
-    rw [fps1Comp_add, fps1Comp_one, fps1Comp_X he1_0]
-    apply fps1_ext
-    intro n
-    simp only [fps1Add, e1, fps1Sub]
-    rw [Rat.sub_eq_add_neg, Rat.add_comm (fps1Exp n), ← Rat.add_assoc,
-        Rat.add_neg_cancel, Rat.zero_add]
-  have hinv_e1 : fps1Mul fps1Exp (fps1Comp fps1Inv1p e1) = fps1One := by
-    rw [← hcomp_add, ← fps1Comp_mul (fps1Add fps1One fps1X) fps1Inv1p he1_0,
-        fps1_one_add_X_mul_inv1p, fps1Comp_one]
-  have hde1 : fps1Deriv e1 = fps1Exp := by
-    apply fps1_ext
-    intro n
-    simp only [fps1Deriv, e1, fps1Sub]
-    have : fps1One (n + 1) = 0 := rfl
-    rw [this, Rat.sub_eq_add_neg, rat_neg_zero, Rat.add_zero]
-    exact congrFun fps1Deriv_exp n
-  have hd : fps1Deriv (fps1Comp fps1Log1p e1) = fps1Deriv fps1X := by
-    rw [fps1Deriv_comp fps1Log1p he1_0, fps1Deriv_log1p, hde1, fps1Mul_comm, hinv_e1]
-    apply fps1_ext
-    intro n
-    cases n with
-    | zero =>
-      change (1 : Rat) = ((1 : Nat) : Rat) * 1
-      rw [rat_natCast_one, Rat.one_mul]
-    | succ k => simp [fps1Deriv, fps1One, fps1X, Rat.mul_zero]
-  have h0 : fps1Comp fps1Log1p e1 0 = fps1X 0 := by
-    change 0 + (0 : Rat) * (1 : Rat) = 0
-    rw [Rat.zero_mul, Rat.add_zero]
-  exact fps1_eq_of_deriv_eq h0 hd
 
 /-- Evaluate a 1-variable power series p at f in Q<<X, Y>> (valid for HasOrderGe 1 f). -/
 private def fpsEval1 (p : FPS1) (f : FPS) : FPS := fun w =>
@@ -1492,31 +1210,6 @@ private theorem fpsExp_fpsLog1p {u : FPS} (hu : HasOrderGe 1 u) :
     fpsExp (fpsLog1p u) = fpsAdd fpsOne u := by
   rw [← fpsEval1_exp, ← fpsEval1_log1p, ← fpsEval1_comp fps1Exp rfl hu,
       fps1Comp_exp_log1p, fpsEval1_add, fpsEval1_one, fpsEval1_X hu]
-
-private theorem fpsLog1p_fpsExp {f : FPS} (hf : HasOrderGe 1 f) :
-    fpsLog1p (fpsSub (fpsExp f) fpsOne) = f := by
-  have hsub : fpsSub (fpsExp f) fpsOne = fpsEval1 (fps1Sub fps1Exp fps1One) f := by
-    apply fps_ext
-    intro w
-    have h1 : fps1Sub fps1Exp fps1One = fps1Add fps1Exp (fps1Neg fps1One) :=
-      fps1_ext (fun n => Rat.sub_eq_add_neg _ _)
-    have h2 : fpsEval1 (fps1Neg fps1One) f = fpsNeg (fpsEval1 fps1One f) := by
-      apply fps_ext
-      intro z
-      unfold fpsEval1 fpsNeg
-      have hconv : ∀ (s : Nat → FPS) (m : Nat), fpsFinSum s m z = ratFinSum (fun k => s k z) m := by
-        intro s m; induction m with | zero => rfl | succ k ih => simp only [fpsFinSum, fpsAdd, ratFinSum, ih]
-      dsimp only
-      rw [hconv, hconv, ← ratFinSum_neg]
-      apply ratFinSum_congr
-      intro k _
-      exact Rat.neg_mul _ _
-    rw [h1, fpsEval1_add, h2, fpsEval1_exp, fpsEval1_one, ← fpsSub_eq_add_neg]
-  have he1_0 : (fps1Sub fps1Exp fps1One) 0 = 0 := by
-    change (1 / ((1 : Nat) : Rat)) - 1 = 0
-    rw [rat_one_div_one, rat_sub_self]
-  rw [hsub, ← fpsEval1_log1p, ← fpsEval1_comp fps1Log1p he1_0 hf,
-      fps1Comp_log1p_expSubOne, fpsEval1_X hf]
 
 private theorem fpsExp_nil (f : FPS) : fpsExp f [] = 1 := by
   change (0 : Rat) + (1 / ((1 : Nat) : Rat)) * (1 : Rat) = 1
@@ -1789,11 +1482,6 @@ private theorem fpsExp_neg_mul {A : FPS} (hA : HasOrderGe 1 A) :
   have h1 : (1 / ((1 : Nat) : Rat)) = 1 := rat_one_div_one
   rw [h1, Rat.zero_add, Rat.one_mul]
 
-private theorem fpsExp_mul_neg {A : FPS} (hA : HasOrderGe 1 A) :
-    fpsMul (fpsExp A) (fpsExp (fpsNeg A)) = fpsOne := by
-  have h := fpsExp_neg_mul (hasOrderGe_neg hA)
-  rwa [fpsNeg_neg] at h
-
 private theorem grpComm_eq_log (A B : FPS) :
     grpComm A B =
     fpsLog1p (fpsSub (fpsMul (fpsMul (fpsMul (fpsExp (fpsNeg A)) (fpsExp (fpsNeg B))) (fpsExp A)) (fpsExp B)) fpsOne) := by
@@ -1901,8 +1589,8 @@ private theorem grpComm_order_and_leading {a b : Nat} {A B : FPS}
     (ha : 1 ≤ a) (hb : 1 ≤ b) (hA : HasOrderGe a A) (hB : HasOrderGe b B) :
     HasOrderGe (a + b) (grpComm A B) ∧
     HasOrderGe (a + b + 1) (fpsSub (grpComm A B) (lieBracket A B)) := by
-  have hA1 : HasOrderGe 1 A := hasOrderGe_mono ha hA
-  have hB1 : HasOrderGe 1 B := hasOrderGe_mono hb hB
+  have hA1 : HasOrderGe 1 A := hasOrderGe_mono hA ha
+  have hB1 : HasOrderGe 1 B := hasOrderGe_mono hB hb
   let U := fpsSub (fpsMul (fpsMul (fpsMul (fpsExp (fpsNeg A)) (fpsExp (fpsNeg B))) (fpsExp A)) (fpsExp B)) fpsOne
   -- Key exact identity: U = exp(-A) * [exp(-B), exp(A)] * exp(B)
   have hU_eq : U = fpsMul (fpsMul (fpsExp (fpsNeg A)) (lieBracket (fpsExp (fpsNeg B)) (fpsExp A))) (fpsExp B) := by
@@ -1944,12 +1632,12 @@ private theorem grpComm_order_and_leading {a b : Nat} {A B : FPS}
           Rat.add_assoc, Rat.add_neg_cancel, Rat.add_zero]
     rw [hcancel]
     exact hasOrderGe_add
-      (hasOrderGe_mono (by omega) (hasOrderGe_lieBracket (hasOrderGe_neg hB) hRA))
+      (hasOrderGe_mono (hasOrderGe_lieBracket (hasOrderGe_neg hB) hRA))
       (hasOrderGe_add
-        (hasOrderGe_mono (by omega) (hasOrderGe_lieBracket hRB hA))
-        (hasOrderGe_mono (by omega) (hasOrderGe_lieBracket hRB hRA)))
+        (hasOrderGe_mono (hasOrderGe_lieBracket hRB hA))
+        (hasOrderGe_mono (hasOrderGe_lieBracket hRB hRA)))
   have hbr_ord : HasOrderGe (a + b) (lieBracket (fpsExp (fpsNeg B)) (fpsExp A)) := by
-    have h1 := hasOrderGe_add (hasOrderGe_mono (by omega) hbr_diff) (hasOrderGe_lieBracket hA hB)
+    have h1 := hasOrderGe_add (hasOrderGe_mono hbr_diff) (hasOrderGe_lieBracket hA hB)
     have heq : fpsAdd (fpsSub (lieBracket (fpsExp (fpsNeg B)) (fpsExp A)) (lieBracket A B)) (lieBracket A B) =
                lieBracket (fpsExp (fpsNeg B)) (fpsExp A) := by
       apply fps_ext; intro w; simp only [fpsAdd, fpsSub]
@@ -1987,8 +1675,8 @@ private theorem grpComm_order_and_leading {a b : Nat} {A B : FPS}
     exact hasOrderGe_add
       (hasOrderGe_mul hbr_ord hEB')
       (hasOrderGe_add
-        (hasOrderGe_mono (by omega) (hasOrderGe_mul hEA' hbr_ord))
-        (hasOrderGe_mono (by omega) (hasOrderGe_mul (hasOrderGe_mul hEA' hbr_ord) hEB')))
+        (hasOrderGe_mono (hasOrderGe_mul hEA' hbr_ord))
+        (hasOrderGe_mono (hasOrderGe_mul (hasOrderGe_mul hEA' hbr_ord) hEB')))
   have hU_diff : HasOrderGe (a + b + 1) (fpsSub U (lieBracket A B)) := by
     have h := hasOrderGe_add hU_diff_br hbr_diff
     have heq : fpsAdd (fpsSub U (lieBracket (fpsExp (fpsNeg B)) (fpsExp A)))
@@ -2000,7 +1688,7 @@ private theorem grpComm_order_and_leading {a b : Nat} {A B : FPS}
           rat_neg_add, Rat.zero_add, ← Rat.sub_eq_add_neg]
     rwa [heq] at h
   have hU_ord : HasOrderGe (a + b) U := by
-    have h := hasOrderGe_add (hasOrderGe_mono (by omega) hU_diff) (hasOrderGe_lieBracket hA hB)
+    have h := hasOrderGe_add (hasOrderGe_mono hU_diff) (hasOrderGe_lieBracket hA hB)
     have heq : fpsAdd (fpsSub U (lieBracket A B)) (lieBracket A B) = U := by
       apply fps_ext; intro w; simp only [fpsAdd, fpsSub]
       rw [Rat.sub_eq_add_neg, Rat.add_assoc, rat_neg_add, Rat.add_zero]
@@ -2011,7 +1699,7 @@ private theorem grpComm_order_and_leading {a b : Nat} {A B : FPS}
   have hgc_eq : grpComm A B = fpsLog1p U := grpComm_eq_log A B
   have hgc_diff : HasOrderGe (a + b + 1) (fpsSub (grpComm A B) (lieBracket A B)) := by
     rw [hgc_eq]
-    have h := hasOrderGe_add (hasOrderGe_mono (by omega) hlog_sub) hU_diff
+    have h := hasOrderGe_add (hasOrderGe_mono hlog_sub) hU_diff
     have heq : fpsAdd (fpsSub (fpsLog1p U) U) (fpsSub U (lieBracket A B)) =
                fpsSub (fpsLog1p U) (lieBracket A B) := by
       apply fps_ext; intro w; simp only [fpsAdd, fpsSub]
@@ -2019,13 +1707,12 @@ private theorem grpComm_order_and_leading {a b : Nat} {A B : FPS}
           ← Rat.add_assoc (-(U w)), rat_neg_add, Rat.zero_add, ← Rat.sub_eq_add_neg]
     rwa [heq] at h
   have hgc_ord : HasOrderGe (a + b) (grpComm A B) := by
-    have h := hasOrderGe_add (hasOrderGe_mono (by omega) hgc_diff) (hasOrderGe_lieBracket hA hB)
+    have h := hasOrderGe_add (hasOrderGe_mono hgc_diff) (hasOrderGe_lieBracket hA hB)
     have heq : fpsAdd (fpsSub (grpComm A B) (lieBracket A B)) (lieBracket A B) = grpComm A B := by
       apply fps_ext; intro w; simp only [fpsAdd, fpsSub]
       rw [Rat.sub_eq_add_neg, Rat.add_assoc, rat_neg_add, Rat.add_zero]
     rwa [heq] at h
   exact ⟨hgc_ord, hgc_diff⟩
-
 
 /-!
 ## Section 4: Tensor square FPS2, coproduct, primitive closure under BCH, and Dynkin-Specht-Wever
@@ -2065,13 +1752,6 @@ private theorem fps2_ext {F G : FPS2} (h : ∀ u v, F u v = G u v) : F = G :=
 private theorem fps2Add_zero (F : FPS2) : fps2Add F fps2Zero = F :=
   fps2_ext (fun u v => Rat.add_zero (F u v))
 
-private theorem fps2Zero_add (F : FPS2) : fps2Add fps2Zero F = F :=
-  fps2_ext (fun u v => Rat.zero_add (F u v))
-
-private theorem fps2Smul_add (c : Rat) (F G : FPS2) :
-    fps2Smul c (fps2Add F G) = fps2Add (fps2Smul c F) (fps2Smul c G) :=
-  fps2_ext (fun u v => Rat.mul_add c (F u v) (G u v))
-
 private theorem fps2Smul_smul (c d : Rat) (F : FPS2) :
     fps2Smul c (fps2Smul d F) = fps2Smul (c * d) F :=
   fps2_ext (fun u v => (Rat.mul_assoc c d (F u v)).symm)
@@ -2105,16 +1785,6 @@ private theorem fps2Smul_mul (c : Rat) (F G : FPS2) :
   rw [← ratSum_map_mul_left]
   apply ratSum_congr; intro pv _
   exact Rat.mul_assoc _ _ _
-
-private theorem fps2Mul_smul (c : Rat) (F G : FPS2) :
-    fps2Mul F (fps2Smul c G) = fps2Smul c (fps2Mul F G) := by
-  apply fps2_ext; intro u v
-  simp only [fps2Mul, fps2Smul]
-  rw [← ratSum_map_mul_left]
-  apply ratSum_congr; intro pu _
-  rw [← ratSum_map_mul_left]
-  apply ratSum_congr; intro pv _
-  rw [← Rat.mul_assoc, Rat.mul_comm (F pu.1 pv.1) c, Rat.mul_assoc]
 
 private theorem fps2Zero_mul (F : FPS2) : fps2Mul fps2Zero F = fps2Zero := by
   apply fps2_ext; intro u v
@@ -2201,21 +1871,6 @@ private theorem fps2FinSum_mul_right (s : Nat → FPS2) (G : FPS2) (n : Nat) :
   induction n with
   | zero => simp [fps2FinSum, fps2Zero_mul]
   | succ m ih => simp only [fps2FinSum, fps2Add_mul, ih]
-
-private theorem fps2FinSum_eq_of_zero_above {s : Nat → FPS2} {u v : Word} {m n : Nat}
-    (hmn : m ≤ n) (hz : ∀ k, m ≤ k → k < n → s k u v = 0) :
-    fps2FinSum s n u v = fps2FinSum s m u v := by
-  induction n with
-  | zero =>
-    have : m = 0 := Nat.eq_zero_of_le_zero hmn
-    subst this; rfl
-  | succ j ih =>
-    rcases Decidable.em (m ≤ j) with hmj | hmj
-    · simp only [fps2FinSum, fps2Add]
-      rw [ih hmj (fun k hk1 hk2 => hz k hk1 (Nat.lt_succ_of_lt hk2))]
-      rw [hz j hmj (Nat.lt_succ_self j), Rat.add_zero]
-    · have : m = j + 1 := Nat.le_antisymm hmn (Nat.lt_of_not_le hmj)
-      subst this; rfl
 
 private theorem fps2Pow_zero_of_lt {F : FPS2} (hF : F [] [] = 0) (k : Nat) :
     ∀ u v : Word, u.length + v.length < k → fps2Pow F k u v = 0 := by
@@ -2959,7 +2614,7 @@ private theorem isPrimitive_grpComm {A B : FPS} (hA : IsPrimitive A) (hB : IsPri
 private theorem isPrimitive_lieBracket {A B : FPS} (hA : IsPrimitive A) (hB : IsPrimitive B) :
     IsPrimitive (lieBracket A B) := by
   have hord : HasOrderGe 1 (lieBracket A B) :=
-    hasOrderGe_mono (by decide) (hasOrderGe_lieBracket hA.1 hB.1)
+    hasOrderGe_mono (hasOrderGe_lieBracket hA.1 hB.1) (by decide)
   refine ⟨hord, ?_⟩
   unfold lieBracket
   rw [fpsSub_eq_add_neg, coprod_add, coprod_neg, coprod_mul, coprod_mul, hA.2, hB.2]
@@ -3426,11 +3081,9 @@ private theorem ratSum_unshuffles_duality (n : Nat) (f : FPS) (G : Word → Word
           ratSum ((allBoolLists (m + 1 - 0)).map (fun v => coprod f u v * G u v)))) = S2 0 := by
       simp only [S2, Nat.sub_zero, allBoolLists, List.map_cons, List.map_nil, List.map_append,
         ratSum, ratSum_append, ratSum_map_comp, Rat.add_zero]
-      congr 1
-      · apply ratSum_congr; intro v _
-        simp only [coprod, shuffles, List.map_cons, List.map_nil, ratSum]
-      · apply ratSum_congr; intro v _
-        simp only [coprod, shuffles, List.map_cons, List.map_nil, ratSum]
+      congr 1 <;> (
+        apply ratSum_congr; intro v _
+        simp only [coprod, shuffles, List.map_cons, List.map_nil, ratSum])
     rw [hR0]
     -- Split the remaining sum k = 1..m+1 (indexed by j = 0..m) into j = 0..m-1 and j = m
     change ratFinSum S1 (m + 1) + ratFinSum S2 (m + 1) =
@@ -3445,11 +3098,9 @@ private theorem ratSum_unshuffles_duality (n : Nat) (f : FPS) (G : Word → Word
       rw [Nat.sub_self]
       simp only [S1, Nat.sub_self, allBoolLists, List.map_append, List.map_cons, List.map_nil,
         ratSum_append, ratSum, ratSum_map_comp, Rat.add_zero]
-      congr 1
-      · apply ratSum_congr; intro u _
-        cases u <;> simp [coprod, shuffles, ratSum]
-      · apply ratSum_congr; intro u _
-        cases u <;> simp [coprod, shuffles, ratSum]
+      congr 1 <;> (
+        apply ratSum_congr; intro u _
+        cases u <;> simp [coprod, shuffles, ratSum])
     rw [hRm]
     have hmid :
         ratFinSum (fun j =>
@@ -3726,7 +3377,6 @@ private theorem dsw_primitive {f : FPS} (hf : IsPrimitive f) (n : Nat) (w : Word
   rw [hdiv]
   apply ratSum_congr; intro bs _
   rw [← Rat.mul_assoc, Rat.div_def, Rat.mul_comm ((d : Nat) : Rat)⁻¹]
-
 
 /-!
 ## Section 5: Compositions, Repeated Group Commutators, and Main Theorem
@@ -4022,7 +3672,7 @@ private theorem foldGrpComm_props (acc : FPS) (u : Word) (hu : u ≠ []) (k : Na
     obtain ⟨hgc_ord, hgc_lead⟩ := grpComm_order_and_leading hk (Nat.le_refl 1) hord hz_ord
     have hbr_diff : HasOrderGe (k + 2) (fpsSub (lieBracket acc z) (lieBracket (rhoWord u) z)) := by
       rw [lieBracket_sub_left]
-      exact hasOrderGe_mono (by omega) (hasOrderGe_lieBracket hlead hz_ord)
+      exact hasOrderGe_mono (hasOrderGe_lieBracket hlead hz_ord)
     have hrho_step : lieBracket (rhoWord u) z = rhoWord (u ++ [b]) := by
       dsimp only [z]
       rw [varLetter_eq_wordBasis, rhoWord_append_singleton hu b]
@@ -4083,14 +3733,6 @@ private def vStep (n : Nat) : FPS :=
 
 private theorem rem_succ (n : Nat) : rem (n + 1) = fpsSub (rem n) (vStep n) := rfl
 
-private theorem hasOrderGe_fpsListSum {k : Nat} {fs : List FPS} (h : ∀ f ∈ fs, HasOrderGe k f) :
-    HasOrderGe k (fpsListSum fs) := by
-  induction fs with
-  | nil => exact hasOrderGe_zero k
-  | cons f t ih =>
-    exact hasOrderGe_add (h f (List.mem_cons_self ..))
-      (ih (fun g hg => h g (List.mem_cons_of_mem f hg)))
-
 private theorem vStep_props (n : Nat) :
     IsPrimitive (vStep n) ∧ HasOrderGe (n + 2) (vStep n) := by
   constructor
@@ -4099,7 +3741,7 @@ private theorem vStep_props (n : Nat) :
     rw [List.mem_map] at hf
     obtain ⟨bs, _, rfl⟩ := hf
     exact isPrimitive_smul _ (repeatedComm_bitsToComp_props bs).1
-  · apply hasOrderGe_fpsListSum
+  · apply hasOrderGe_listSum
     intro f hf
     rw [List.mem_map] at hf
     obtain ⟨bs, hbs, rfl⟩ := hf
@@ -4113,7 +3755,7 @@ private theorem rem_props (n : Nat) :
   induction n with
   | zero =>
     exact ⟨isPrimitive_lieBracket isPrimitive_varX isPrimitive_varY,
-           hasOrderGe_mono (by decide) (hasOrderGe_lieBracket hasOrderGe_varX hasOrderGe_varY)⟩
+           hasOrderGe_mono (hasOrderGe_lieBracket hasOrderGe_varX hasOrderGe_varY) (by decide)⟩
   | succ m ih =>
     rw [rem_succ]
     obtain ⟨hv_prim, hv_ord⟩ := vStep_props m
@@ -4397,9 +4039,9 @@ private theorem rat_one_add_one : (1 : Rat) + 1 = (2 : Rat) := by
   rw [← rat_natCast_one, ← Rat.natCast_add]; rfl
 private theorem rat_two_add_one : (2 : Rat) + 1 = (3 : Rat) := by
   rw [← rat_two_eq, ← rat_natCast_one, ← Rat.natCast_add]; rfl
-private theorem rat_two_ne_zero : (2 : Rat) ≠ 0 := rat_natCast_ne_zero (by decide)
-private theorem rat_three_ne_zero : (3 : Rat) ≠ 0 := rat_natCast_ne_zero (by decide)
-private theorem rat_one_ne_zero : (1 : Rat) ≠ 0 := rat_natCast_ne_zero (by decide)
+private theorem rat_two_ne_zero : (2 : Rat) ≠ 0 := rat_natCast_ne_zero
+private theorem rat_three_ne_zero : (3 : Rat) ≠ 0 := rat_natCast_ne_zero
+private theorem rat_one_ne_zero : (1 : Rat) ≠ 0 := rat_natCast_ne_zero
 private theorem rat_div_self {a : Rat} (ha : a ≠ 0) : a / a = 1 := by
   rw [Rat.div_def, Rat.mul_inv_cancel a ha]
 private theorem rat_div_one (a : Rat) : a / 1 = a := by

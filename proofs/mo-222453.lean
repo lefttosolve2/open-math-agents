@@ -1,4 +1,6 @@
 import OMAStatements.S_mo_222453
+set_option maxHeartbeats 1000000 in
+section
 
 /- Crux. For every natural prime p, every perfect field k of characteristic p,
 every semistable f : X → Spec W(k), and every pair of maps
@@ -46,30 +48,6 @@ theorem lift_divisor {s : A} (hunit : ∀ c : A, IsUnit (1 + s * c))
   refine ⟨x, ⟨y * ↑u⁻¹, ?_⟩, rfl⟩
   have he : x * y = s * ↑u := by rw [hu, hc]; ring
   rw [← mul_assoc, he, mul_assoc, Units.mul_inv, mul_one]
-
-theorem related_of_reduce_eq {s x y : A} (hunit : ∀ c : A, IsUnit (1 + s * c))
-    (hx : x ∣ s) (h : reduce s 2 y = reduce s 2 x) :
-    ∃ u : Aˣ, reduce s 1 (u : A) = 1 ∧ y = x * ↑u := by
-  obtain ⟨b, hb⟩ := hx
-  obtain ⟨c, hc⟩ := (reduce_eq_iff s 2 y x).mp h
-  obtain ⟨u, hu⟩ := hunit (b * c)
-  refine ⟨u, ?_, ?_⟩
-  · rw [← map_one (reduce s 1), reduce_eq_iff]
-    exact ⟨b * c, by simpa only [pow_one] using hu⟩
-  · rw [hu, hc]
-    calc
-      x + s ^ 2 * c = x + s * (s * c) := by ring
-      _ = x + (x * b) * (s * c) := by rw [← hb]
-      _ = x * (1 + s * (b * c)) := by ring
-
-theorem one_add_mul_isUnit [IsLocalRing A] {s : A} (hs : ¬ IsUnit s) (c : A) :
-    IsUnit (1 + s * c) := by
-  by_contra h
-  have hsc : ¬ IsUnit (s * c) := fun hu => hs (isUnit_of_mul_isUnit_left hu)
-  have hneg : -(s * c) ∈ IsLocalRing.maximalIdeal A :=
-    (IsLocalRing.maximalIdeal A).neg_mem hsc
-  have hsum := (IsLocalRing.maximalIdeal A).add_mem h hneg
-  exact (show ¬ IsUnit (1 : A) by simpa using hsum) isUnit_one
 
 def powerDivisors (s : A) : Submonoid A where
   carrier := {a | ∃ n : ℕ, a ∣ s ^ n}
@@ -350,29 +328,6 @@ theorem divisor_presentation_hom_ext {M : Type*} [CommMonoid M] {s : A}
   obtain ⟨a, rfl⟩ := (divisorCongruence s).mk'_surjective x
   exact DFunLike.congr_fun hm a
 
-def powerLogCongruence (s : A) : Con (powerDivisors s) :=
-  conGen (fun x y => (∃ t : A, (x : A) = 1 + s * t) ∧ y = 1)
-
-abbrev PowerLogQuotient (s : A) := (powerLogCongruence s).Quotient
-
-theorem powerLog_trivial {s : A} (a : powerDivisors s) (t : A)
-    (h : (a : A) = 1 + s * t) :
-    (powerLogCongruence s).mk' a = 1 := by
-  exact (powerLogCongruence s).eq.2 (ConGen.Rel.of _ _ ⟨⟨t, h⟩, rfl⟩)
-
-theorem powerLog_eq_of_reduce_eq {s : A} (hunit : ∀ c : A, IsUnit (1 + s * c))
-    (x y : powerDivisors s) (hx : (x : A) ∣ s) (h : reduce s 2 y = reduce s 2 x) :
-    (powerLogCongruence s).mk' y = (powerLogCongruence s).mk' x := by
-  obtain ⟨u, hu, he⟩ := related_of_reduce_eq hunit hx h
-  let v := powerDivisorOfDvd (u.isUnit.dvd (a := s))
-  have hey : y = x * v := Subtype.ext he
-  rw [← map_one (reduce s 1), reduce_eq_iff] at hu
-  obtain ⟨t, ht⟩ := hu
-  have hv : (v : A) = 1 + s * t := by
-    change (u : A) = 1 + s * t
-    simpa only [pow_one] using ht
-  rw [hey, map_mul, powerLog_trivial v t hv, mul_one]
-
 def mapSingleDivisor {B : Type*} [CommRing B] {s : A} {t : B} (q : A →+* B)
     (hq : q s = t) (a : SingleDivisors s) : SingleDivisors t :=
   ⟨q a, hq ▸ map_dvd q a.property⟩
@@ -398,128 +353,6 @@ theorem divisorPresentationMap_generator {B : Type*} [CommRing B] {s : A} {t : B
       divisorGenerator (mapSingleDivisor q hq a) :=
   divisorPresentationLift_generator _ _ _ _ _
 
-theorem exists_powerLog_to_truncated [IsDomain A] {s : A} (hs : HasPrimeProduct s)
-    (hunit : ∀ c : A, IsUnit (1 + s * c)) :
-    ∃ g : PowerLogQuotient s →* DivisorPresentation (reduce s 2 s),
-      ∀ (a : A) (ha : a ∣ s), g ((powerLogCongruence s).mk' (powerDivisorOfDvd ha)) =
-        divisorGenerator (mapSingleDivisor (reduce s 2) rfl ⟨a, ha⟩) := by
-  classical
-  let f (a : A) : DivisorPresentation (reduce s 2 s) :=
-    if ha : a ∣ s then divisorGenerator (mapSingleDivisor (reduce s 2) rfl ⟨a, ha⟩) else 1
-  have hf₁ : f 1 = 1 := by
-    simp only [f, dif_pos (one_dvd s)]
-    convert divisorGenerator_one (reduce s 2 s) using 2
-    exact Subtype.ext (map_one (reduce s 2))
-  have hf (a b : A) (h : a * b ∣ s) : f (a * b) = f a * f b := by
-    simp only [f, dif_pos h, dif_pos ((dvd_mul_right a b).trans h),
-      dif_pos ((dvd_mul_left b a).trans h)]
-    symm
-    apply divisorGenerator_mul
-    exact (map_mul (reduce s 2) a b).symm
-  obtain ⟨g, hg⟩ := exists_divisor_extension hs f hf₁ hf
-  have hcon : powerLogCongruence s ≤ Con.ker g := Con.conGen_le.2 (by
-    intro x y h
-    rcases h with ⟨⟨z, hz⟩, rfl⟩
-    change g x = g 1
-    rw [map_one]
-    have hx : (x : A) ∣ s := hz ▸ (hunit z).dvd
-    have he : x = powerDivisorOfDvd hx := rfl
-    rw [he, hg]
-    simp only [f, dif_pos hx]
-    apply divisorGenerator_trivial _ (reduce s 2 z)
-    change reduce s 2 (x : A) = _
-    rw [hz, map_add, map_one, map_mul])
-  refine ⟨(powerLogCongruence s).lift g hcon, ?_⟩
-  intro a ha
-  change g (powerDivisorOfDvd ha) = _
-  rw [hg]
-  simp only [f, dif_pos ha]
-
-private theorem exists_power_divisor_lift {s : A} (hunit : ∀ c : A, IsUnit (1 + s * c))
-    (a : SingleDivisors (reduce s 2 s)) :
-    ∃ x : powerDivisors s, (x : A) ∣ s ∧ reduce s 2 x = a := by
-  obtain ⟨x, hx, he⟩ := lift_divisor hunit a a.property
-  exact ⟨powerDivisorOfDvd hx, hx, he⟩
-
-private noncomputable def chosenDivisor {s : A} (hunit : ∀ c : A, IsUnit (1 + s * c))
-    (a : SingleDivisors (reduce s 2 s)) : powerDivisors s :=
-  Classical.choose (exists_power_divisor_lift hunit a)
-
-private theorem chosenDivisor_spec {s : A} (hunit : ∀ c : A, IsUnit (1 + s * c))
-    (a : SingleDivisors (reduce s 2 s)) :
-    (chosenDivisor hunit a : A) ∣ s ∧ reduce s 2 (chosenDivisor hunit a) = a :=
-  Classical.choose_spec (exists_power_divisor_lift hunit a)
-
-noncomputable def powerLogOfTruncated {s : A} (hunit : ∀ c : A, IsUnit (1 + s * c)) :
-    DivisorPresentation (reduce s 2 s) →* PowerLogQuotient s := by
-  let l := chosenDivisor hunit
-  have he (a) : reduce s 2 (l a) = a := (chosenDivisor_spec hunit a).2
-  have hg (a : SingleDivisors (reduce s 2 s)) (x : powerDivisors s)
-      (hx : reduce s 2 x = a) :
-      (powerLogCongruence s).mk' (l a) = (powerLogCongruence s).mk' x :=
-    (powerLog_eq_of_reduce_eq hunit (l a) x (chosenDivisor_spec hunit a).1
-      (hx.trans (he a).symm)).symm
-  refine divisorPresentationLift (fun a => (powerLogCongruence s).mk' (l a)) ?_ ?_ ?_
-  · rw [hg _ 1 (map_one _), map_one]
-  · intro a b c hc
-    rw [← map_mul]
-    symm
-    apply hg
-    change reduce s 2 ((l a : A) * (l b : A)) = (c : A ⧸ truncated s 2)
-    rw [map_mul, he, he, hc]
-  · intro a z ha
-    obtain ⟨t, rfl⟩ := Ideal.Quotient.mk_surjective z
-    let x := powerDivisorOfDvd ((hunit t).dvd (a := s))
-    have hx : reduce s 2 x = a := by
-      change reduce s 2 (1 + s * t) = (a : A ⧸ truncated s 2)
-      rw [map_add, map_one, map_mul, ha]
-      rfl
-    rw [hg a x hx, powerLog_trivial x t rfl]
-
-theorem powerLogOfTruncated_generator {s : A} (hunit : ∀ c : A, IsUnit (1 + s * c))
-    (a : A) (ha : a ∣ s) :
-    powerLogOfTruncated hunit (divisorGenerator (mapSingleDivisor (reduce s 2) rfl ⟨a, ha⟩)) =
-      (powerLogCongruence s).mk' (powerDivisorOfDvd ha) := by
-  unfold powerLogOfTruncated
-  rw [divisorPresentationLift_generator]
-  apply Eq.symm
-  apply powerLog_eq_of_reduce_eq hunit
-  · exact (chosenDivisor_spec hunit _).1
-  · exact (chosenDivisor_spec hunit (mapSingleDivisor (reduce s 2) rfl ⟨a, ha⟩)).2.symm
-
-theorem power_log_reconstruction [IsDomain A] {s : A} (hs : HasPrimeProduct s)
-    (hunit : ∀ c : A, IsUnit (1 + s * c)) :
-    ∃ e : PowerLogQuotient s ≃* DivisorPresentation (reduce s 2 s),
-      ∀ (a : A) (ha : a ∣ s), e ((powerLogCongruence s).mk' (powerDivisorOfDvd ha)) =
-        divisorGenerator (mapSingleDivisor (reduce s 2) rfl ⟨a, ha⟩) := by
-  obtain ⟨g, hg⟩ := exists_powerLog_to_truncated hs hunit
-  let f := powerLogOfTruncated hunit
-  have hleft : (f.comp g).comp (powerLogCongruence s).mk' = (powerLogCongruence s).mk' := by
-    apply divisor_hom_ext hs
-    intro a ha
-    change f (g ((powerLogCongruence s).mk' (powerDivisorOfDvd ha))) = _
-    rw [hg]
-    exact powerLogOfTruncated_generator hunit a ha
-  have hright : g.comp f = MonoidHom.id _ := by
-    apply divisor_presentation_hom_ext
-    intro b
-    obtain ⟨a, ha, he⟩ := lift_divisor hunit b b.property
-    have he' : mapSingleDivisor (reduce s 2) rfl ⟨a, ha⟩ = b := Subtype.ext he
-    change g (f (divisorGenerator b)) = divisorGenerator b
-    rw [← he', show f (divisorGenerator (mapSingleDivisor (reduce s 2) rfl ⟨a, ha⟩)) =
-      (powerLogCongruence s).mk' (powerDivisorOfDvd ha) from powerLogOfTruncated_generator hunit a ha,
-      hg]
-  let e : PowerLogQuotient s ≃* DivisorPresentation (reduce s 2 s) :=
-    { toFun := g
-      invFun := f
-      left_inv := by
-        intro x
-        obtain ⟨y, rfl⟩ := (powerLogCongruence s).mk'_surjective x
-        exact DFunLike.congr_fun hleft y
-      right_inv := fun x => DFunLike.congr_fun hright x
-      map_mul' := map_mul g }
-  exact ⟨e, hg⟩
-
 noncomputable def divisorEval {B : Type*} [CommRing B] {s : A}
     (q : A →+* B) (hq : q s = 0) : DivisorPresentation s →* B :=
   divisorPresentationLift (fun a => q (a : A)) (map_one q)
@@ -531,136 +364,9 @@ theorem divisorEval_generator {B : Type*} [CommRing B] {s : A}
     divisorEval q hq (divisorGenerator a) = q (a : A) :=
   divisorPresentationLift_generator _ _ _ _ _
 
-theorem divisorEval_comp_map {B C : Type*} [CommRing B] [CommRing C] {s : A} {t : B}
-    (q : A →+* B) (hq : q s = t) (r : B →+* C) (hr : r t = 0) :
-    (divisorEval r hr).comp (divisorPresentationMap q hq) =
-      divisorEval (r.comp q) (by change r (q s) = 0; rw [hq, hr]) := by
-  apply divisor_presentation_hom_ext
-  intro a
-  rw [MonoidHom.comp_apply, divisorPresentationMap_generator, divisorEval_generator,
-    divisorEval_generator]
-  rfl
-
-noncomputable def powerLogLift {M : Type*} [CommMonoid M] {s : A}
-    (f : powerDivisors s →* M)
-    (hf : ∀ a : powerDivisors s, reduce s 1 a.val = 1 → f a = 1) :
-    PowerLogQuotient s →* M :=
-  (powerLogCongruence s).lift f (Con.conGen_le.2 (by
-    rintro a _ ⟨⟨c, hc⟩, rfl⟩
-    change f a = f 1
-    rw [map_one]
-    apply hf
-    rw [← map_one (reduce s 1), reduce_eq_iff]
-    exact ⟨c, by simpa only [pow_one] using hc⟩))
-
-theorem lift_unit_mod {s : A} (hunit : ∀ c : A, IsUnit (1 + s * c))
-    (v : (A ⧸ truncated s 1)ˣ) :
-    ∃ u : Aˣ, Units.map (reduce s 1).toMonoidHom u = v := by
-  obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (v : A ⧸ truncated s 1)
-  obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (↑v⁻¹ : A ⧸ truncated s 1)
-  change reduce s 1 a = _ at ha
-  change reduce s 1 b = _ at hb
-  have hab : reduce s 1 (a * b) = reduce s 1 1 := by
-    rw [map_mul, ha, hb, Units.mul_inv, map_one]
-  obtain ⟨c, hc⟩ := (reduce_eq_iff s 1 (a * b) 1).mp hab
-  have hu : IsUnit a := by
-    apply isUnit_of_mul_isUnit_left (y := b)
-    rw [hc, pow_one]
-    exact hunit c
-  obtain ⟨u, rfl⟩ := hu
-  exact ⟨u, Units.ext ha⟩
-
-theorem power_divisor_iff_unit_away (s a : A) :
-    a ∈ powerDivisors s ↔ IsUnit (algebraMap A (Localization.Away s) a) :=
-  (IsLocalization.Away.algebraMap_isUnit_iff s).symm
-
 open AlgebraicGeometry CategoryTheory Limits Opposite OMA.S_mo_222453
 
 universe u
-
-def powerUnitInclusion (s : A) : Aˣ →* powerDivisors s where
-  toFun u := powerDivisorOfDvd (u.isUnit.dvd (a := s))
-  map_one' := Subtype.ext rfl
-  map_mul' _ _ := Subtype.ext rfl
-
-noncomputable def powerLogUnitMap {s : A} (hunit : ∀ c : A, IsUnit (1 + s * c)) :
-    (A ⧸ truncated s 1)ˣ →* PowerLogQuotient s := by
-  let q := Units.map (reduce s 1).toMonoidHom
-  let f := (powerLogCongruence s).mk'.comp (powerUnitInclusion s)
-  refine ((Con.ker q).lift f ?_).comp
-    (Con.quotientKerEquivOfSurjective q (lift_unit_mod hunit)).symm.toMonoidHom
-  intro a b h
-  change q a = q b at h
-  have hh : q (a * b⁻¹) = 1 := by rw [map_mul, map_inv, h, mul_inv_cancel]
-  have hh' : reduce s 1 (↑(a * b⁻¹) : A) = 1 := congrArg Units.val hh
-  rw [← map_one (reduce s 1), reduce_eq_iff] at hh'
-  obtain ⟨c, hc⟩ := hh'
-  have he : f (a * b⁻¹) = 1 :=
-    powerLog_trivial (powerUnitInclusion s (a * b⁻¹)) c (by
-      change (↑(a * b⁻¹) : A) = 1 + s * c
-      simpa only [pow_one] using hc)
-  have hm : f a = f (a * b⁻¹) * f b := by rw [← map_mul, mul_assoc, inv_mul_cancel, mul_one]
-  rw [he, one_mul] at hm
-  exact hm
-
-theorem powerLogUnitMap_map {s : A} (hunit : ∀ c : A, IsUnit (1 + s * c)) (u : Aˣ) :
-    powerLogUnitMap hunit (Units.map (reduce s 1).toMonoidHom u) =
-      (powerLogCongruence s).mk' (powerUnitInclusion s u) := by
-  let q := Units.map (reduce s 1).toMonoidHom
-  let e := Con.quotientKerEquivOfSurjective q (lift_unit_mod hunit)
-  have h : e ((Con.ker q).mk' u) = q u := rfl
-  have hh : e.symm (q u) = (Con.ker q).mk' u := e.symm_apply_eq.mpr h.symm
-  unfold powerLogUnitMap
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-  rw [hh]
-  rfl
-
-theorem powerLog_isPushout {s : A} (hunit : ∀ c : A, IsUnit (1 + s * c)) :
-    IsPushout (CommMonCat.ofHom (powerUnitInclusion s))
-      (CommMonCat.ofHom (Units.map (reduce s 1).toMonoidHom))
-      (CommMonCat.ofHom (powerLogCongruence s).mk')
-      (CommMonCat.ofHom (powerLogUnitMap hunit)) := by
-  let f := CommMonCat.ofHom (powerUnitInclusion s)
-  let g := CommMonCat.ofHom (Units.map (reduce s 1).toMonoidHom)
-  let a := CommMonCat.ofHom (powerLogCongruence s).mk'
-  let b := CommMonCat.ofHom (powerLogUnitMap hunit)
-  have w : f ≫ a = g ≫ b := by
-    apply CommMonCat.hom_ext
-    exact MonoidHom.ext fun u => (powerLogUnitMap_map hunit u).symm
-  let d (P : PushoutCocone f g) : CommMonCat.of (PowerLogQuotient s) ⟶ P.pt :=
-    CommMonCat.ofHom (powerLogLift P.inl.hom (by
-      intro x hx
-      have h := hx
-      rw [← map_one (reduce s 1), reduce_eq_iff, pow_one] at h
-      obtain ⟨c, hc⟩ := h
-      obtain ⟨u, hu⟩ := hunit c
-      have he : powerUnitInclusion s u = x := Subtype.ext (hu.trans hc.symm)
-      have hu₀ : Units.map (reduce s 1).toMonoidHom u = 1 := Units.ext (by
-        change reduce s 1 (u : A) = 1
-        rw [hu, ← hc]
-        exact hx)
-      have hw := DFunLike.congr_fun (congrArg CommMonCat.Hom.hom P.condition) u
-      change P.inl.hom (powerUnitInclusion s u) =
-        P.inr.hom (Units.map (reduce s 1).toMonoidHom u) at hw
-      simpa only [he, hu₀, map_one] using hw))
-  refine IsPushout.of_isColimit (PushoutCocone.IsColimit.mk w d ?_ ?_ ?_)
-  · intro P
-    apply CommMonCat.hom_ext
-    exact MonoidHom.ext fun _ => rfl
-  · intro P
-    apply CommMonCat.hom_ext
-    apply MonoidHom.ext
-    intro v
-    obtain ⟨u, rfl⟩ := lift_unit_mod hunit v
-    change (d P).hom (powerLogUnitMap hunit (Units.map (reduce s 1).toMonoidHom u)) = _
-    rw [powerLogUnitMap_map]
-    exact DFunLike.congr_fun (congrArg CommMonCat.Hom.hom P.condition) u
-  · intro P m hm _
-    apply CommMonCat.hom_ext
-    apply MonoidHom.ext
-    intro x
-    obtain ⟨y, rfl⟩ := (powerLogCongruence s).mk'_surjective x
-    exact DFunLike.congr_fun (congrArg CommMonCat.Hom.hom hm) y
 
 theorem divisorPresentation_reduce_bijective {s : A}
     (hunit : ∀ t : A, IsUnit (1 + s * t)) :
@@ -857,7 +563,6 @@ theorem rawDivisorEval_generator {s : A} (a : SingleDivisors s) :
   congrArg Subtype.val (rawDivisorLift_generator _ _ _ a)
 
 end RawPresentation
-
 
 noncomputable def divisorPresentationFunctor (p : ℕ) : CommRingCat.{u} ⥤ CommMonCat.{u} where
   obj R := CommMonCat.of (DivisorPresentation (p : R))
@@ -1086,7 +791,6 @@ theorem rawDivisorialMap_comp {X G : Scheme.{u}} (j : G ⟶ X) (p : ℕ) (hp) :
   unfold rawDivisorialMap divisorialMap
   exact pullback.lift_fst _ _ _
 
-set_option maxHeartbeats 900000 in
 theorem rawDivisorialMap_app_bijective {X G : Scheme.{u}} (j : G ⟶ X) (p : ℕ) (hp)
     (U : X.Etale) [IsDomain (Scheme.Γ.obj (op U.left))]
     (hprod : HasPrimeProduct (p : Scheme.Γ.obj (op U.left)))
@@ -1174,7 +878,6 @@ theorem associatedLogHom_comp {Y : Scheme.{u}} {P Q : EtaleMonoidPresheaf Y}
   · unfold pushout.map
     erw [← Category.assoc, pushout.inr_desc, Category.assoc, Category.id_comp,
       pushout.inr_desc, pushout.inr_desc]
-
 
 theorem associatedLogHom_isIso_of_sheafify {Y : Scheme.{u}} {P Q : EtaleMonoidPresheaf Y}
     {a : P ⟶ sectionsMonoid Y} {b : Q ⟶ sectionsMonoid Y}
@@ -1280,7 +983,6 @@ theorem etaleOverBaseChangeMap_snd {Y Z Z' : Scheme.{u}} (i : Y ⟶ Z) (e : Z �
   unfold etaleOverBaseChangeMap pullback.map
   rw [pullback.lift_snd, Category.comp_id]
 
-set_option maxHeartbeats 1000000 in
 noncomputable def etaleOverBaseChange {Y Z Z' : Scheme.{u}} (i : Y ⟶ Z) (e : Z ≅ Z') :
     etaleBaseChange i ≅ (etaleOverEquivalence e).functor ⋙ etaleBaseChange (i ≫ e.hom) := by
   refine NatIso.ofComponents (fun U =>
@@ -1403,7 +1105,6 @@ theorem etaleOverBaseChange_fst {Y Z Z' : Scheme.{u}} (i : Y ⟶ Z) (e : Z ≅ Z
       pullback.fst U.hom i := by
   exact etaleOverBaseChangeMap_fst i e U
 
-set_option maxHeartbeats 1000000 in
 theorem thickening_log_invariant {Y Z Z' : Scheme.{u}} (i : Y ⟶ Z) (e : Z ≅ Z') (p : ℕ)
     (hp : (p : Scheme.Γ.obj (op Y)) = 0) :
     ∃ H : associatedLog (thickeningPrelog i p hp) ≅
@@ -1666,7 +1367,6 @@ theorem isDomain_localization_quotient_of_factor {R C : Type*} [CommRing R] [Com
     apply (IsLocalization.map_units L s).mul_right_cancel
     rw [hb, (hker _).mpr hd, zero_mul]
 
-
 theorem isDomain_standardEtalePair_away_atPrime {R : Type*} [CommRing R]
     [IsDomain R] [UniqueFactorizationMonoid R] (P : StandardEtalePair R)
     (Q : Ideal (Localization.Away (AdjoinRoot.mk P.f P.g))) [Q.IsPrime] :
@@ -1696,7 +1396,6 @@ theorem isDomain_standardEtalePair_away_atPrime {R : Type*} [CommRing R]
     (fun x => AdjoinRoot.mk_surjective x) (by
       ext x
       rw [RingHom.mem_ker, AdjoinRoot.mk_eq_zero, Ideal.mem_span_singleton]) J L ht
-
 
 theorem isDomain_standardEtale_atPrime {R S : Type*} [CommRing R] [CommRing S]
     [IsDomain R] [UniqueFactorizationMonoid R] [Algebra R S]
@@ -1742,7 +1441,6 @@ section ChartComponents
 
 open scoped nonZeroDivisors
 
-
 abbrev ModelRing (p : ℕ) (k : Type*) [Field k] [Fact p.Prime] (d : ℕ) :=
   MvPolynomial (Fin (d + 1)) (WittVector p k) ⧸ modelIdeal p k d
 
@@ -1759,7 +1457,6 @@ theorem modelVariable_prod (p : ℕ) [Fact p.Prime] (k : Type*) [Field k] (d : �
   rw [← hq]
   exact Ideal.Quotient.eq.mpr (Ideal.subset_span (Set.mem_singleton _))
 
-set_option maxHeartbeats 500000 in
 noncomputable def modelComponentRingEquiv (p : ℕ) [Fact p.Prime] (k : Type*) [Field k]
     [CharP k p] [PerfectRing k p] (d : ℕ) (i : Fin (d + 1)) :
     (ModelRing p k d ⧸ Ideal.span {modelVariable i}) ≃+*
@@ -1857,7 +1554,6 @@ noncomputable def modelComponentRingEquiv (p : ℕ) [Fact p.Prime] (k : Type*) [
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
     exact DFunLike.congr_fun hgf a)
-
 
 theorem smooth_quotient_map {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.Smooth R S] (I : Ideal R) :
@@ -2048,7 +1744,6 @@ theorem localization_smooth_model_properties
     · rw [hprod, List.prod_cons, List.prod_cons]
       ac_rfl
 
-
 theorem exists_away_prime_of_atPrime {R : Type*} [CommRing R] [IsNoetherianRing R]
     (P : Ideal R) [P.IsPrime] (I : Ideal R)
     (hI : (I.map (algebraMap R (Localization.AtPrime P))).IsPrime) :
@@ -2204,7 +1899,6 @@ theorem exists_away_smooth_model_properties
 
 end ChartComponents
 
-
 theorem quotientMap_isPushout {R S : Type u} [CommRing R] [CommRing S]
     (f : R →+* S) (I : Ideal R) :
     IsPushout (CommRingCat.ofHom f) (CommRingCat.ofHom (Ideal.Quotient.mk I))
@@ -2245,21 +1939,6 @@ theorem specQuotient_isPullback {R S : Type u} [CommRing R] [CommRing S]
       (Spec.map (CommRingCat.ofHom (Ideal.quotientMap (I.map f) f Ideal.le_comap_map)))
       (Spec.map (CommRingCat.ofHom f)) (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) :=
   isPullback_SpecMap_of_isPushout _ _ _ _ (quotientMap_isPushout f I)
-
-theorem quotientMap_isPushout_of_eq {R S : Type u} [CommRing R] [CommRing S]
-    (f : R →+* S) (I : Ideal R) (K : Ideal S) (hK : I.map f = K) :
-    IsPushout (CommRingCat.ofHom f) (CommRingCat.ofHom (Ideal.Quotient.mk I))
-      (CommRingCat.ofHom (Ideal.Quotient.mk K))
-      (CommRingCat.ofHom (Ideal.quotientMap K f (hK ▸ Ideal.le_comap_map))) := by
-  subst K
-  exact quotientMap_isPushout f I
-
-theorem specQuotient_isPullback_of_eq {R S : Type u} [CommRing R] [CommRing S]
-    (f : R →+* S) (I : Ideal R) (K : Ideal S) (hK : I.map f = K) :
-    IsPullback (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K)))
-      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K f (hK ▸ Ideal.le_comap_map))))
-      (Spec.map (CommRingCat.ofHom f)) (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) :=
-  isPullback_SpecMap_of_isPushout _ _ _ _ (quotientMap_isPushout_of_eq f I K hK)
 
 theorem affine_globalSections_isQuotient {R : CommRingCat.{u}} {U Z : Scheme.{u}}
     [IsAffine U] (f : U ⟶ Spec R) (I : Ideal R) (q : Z ⟶ U)
@@ -2447,38 +2126,6 @@ theorem thickening_pullback_sections {p : ℕ} [Fact p.Prime] {k : Type u} [Fiel
   unfold thickeningIdeal
   rw [Ideal.map_span, Set.image_singleton, map_pow, map_natCast]
 
-theorem witt_residue_comp {p : ℕ} [Fact p.Prime] {k : Type u} [Field k] [CharP k p] :
-    residueMap p k ≫ thickeningMap p k =
-      Spec.map (CommRingCat.ofHom (WittVector.constantCoeff : WittVector p k →+* k)) := by
-  rw [residueMap, thickeningMap, ← Spec.map_comp]
-  rfl
-
-theorem witt_residue_sections {p : ℕ} [Fact p.Prime] {k : Type u} [Field k] [CharP k p]
-    [PerfectRing k p] {X Y : Scheme.{u}} [IsAffine X] (f : X ⟶ WittBase p k)
-    (q : Y ⟶ X) (g : Y ⟶ Spec (.of k))
-    (h : IsPullback q g f (residueMap p k ≫ thickeningMap p k)) :
-    Function.Surjective (Scheme.Γ.map q.op).hom ∧
-      RingHom.ker (Scheme.Γ.map q.op).hom = Ideal.span {(p : Scheme.Γ.obj (op X))} := by
-  let R := WittVector p k
-  let I : Ideal R := Ideal.span {(p : R)}
-  let E := (WittVector.quotientPEquiv (p := p) (k := k)).toCommRingCatIso
-  let e := Scheme.Spec.mapIso E.op
-  have he : e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)) =
-      residueMap p k ≫ thickeningMap p k := by
-    change Spec.map E.hom ≫ _ = _
-    rw [witt_residue_comp, ← Spec.map_comp]
-    rfl
-  have h' : IsPullback q (g ≫ e.hom) f
-      (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) :=
-    h.of_iso (Iso.refl _) (Iso.refl _) e (Iso.refl _)
-      (by simp) (by simp) (by simp) (by simpa using he.symm)
-  obtain ⟨hs, hk⟩ := affine_globalSections_isQuotient f I q (g ≫ e.hom) h'
-  refine ⟨hs, hk.trans ?_⟩
-  let φ : WittVector p k →+* Scheme.Γ.obj (op X) :=
-    ((Scheme.ΓSpecIso (CommRingCat.of (WittVector p k))).inv ≫ Scheme.Γ.map f.op).hom
-  change (Ideal.span {(p : WittVector p k)}).map φ = Ideal.span {((p : Scheme.Γ.obj (op X)))}
-  rw [Ideal.map_span, Set.image_singleton, map_natCast]
-
 theorem specAway_isPullback {R B : Type u} [CommRing R] [CommRing B]
     (f : R →+* B) (s : R) :
     IsPullback (Spec.map (CommRingCat.ofHom (algebraMap B (Localization.Away (f s)))))
@@ -2543,7 +2190,6 @@ theorem affine_generic_sections_isUnit {p : ℕ} [Fact p.Prime] {k : Type u} [Fi
   rw [IsLocalization.Away.algebraMap_isUnit_iff b]
   simp only [b, map_natCast]
 
-
 theorem affine_semistable_refinement {p : ℕ} [Fact p.Prime] {k : Type u} [Field k]
     {X U : Scheme.{u}} (f : X ⟶ WittBase p k) (hf : Semistable f)
     (a : U ⟶ X) [Etale a] {Ω : Type u} [Field Ω] [IsSepClosed Ω]
@@ -2572,7 +2218,6 @@ theorem affine_semistable_refinement {p : ℕ} [Fact p.Prime] {k : Type u} [Fiel
     change (j₀ ≫ pullback.fst a b) ≫ a ≫ f = (j₀ ≫ pullback.snd a b ≫ c) ≫ modelMap p k d
     simp only [Category.assoc]
     rw [← Category.assoc (pullback.fst a b), pullback.condition, Category.assoc, hbc]
-
 
 theorem hasPrimeProduct_of_ringEquiv {R S : Type*} [CommRing R] [CommRing S]
     (e : R ≃+* S) {r : R} (h : HasPrimeProduct r) : HasPrimeProduct (e r) := by
@@ -2872,12 +2517,10 @@ theorem closedBaseChange_initial {X Z : Scheme.{u}} (i : Z ⟶ X)
       apply MorphismProperty.Over.Hom.ext
       exact h₂
 
-
 section LanFiber
 open CategoryTheory.GrothendieckTopology
 
 universe w v₁ v₂ u₁ u₂ m
-
 
 variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
 variable {J : GrothendieckTopology C} {K : GrothendieckTopology D}
@@ -3011,7 +2654,6 @@ theorem lanFiberMap_isIso (P : Cᵒᵖ ⥤ CommMonCat.{max w m}) :
   apply (h _).injective
   rw [ht, ht, ← Category.assoc, hr, Category.id_comp, Category.comp_id]
 
-
 def fiberRestrictionFunctor : Ψ.fiber.Elements ⥤ Φ.fiber.Elements :=
   (Cat.equivOfIso (Functor.elementsFunctor.mapIso e)).functor ⋙ Functor.Elements.precomp F Φ.fiber
 
@@ -3056,31 +2698,7 @@ theorem fiberRestrictionMap_isIso (Q : Dᵒᵖ ⥤ CommMonCat.{max w m})
   rw [h]
   exact ⟨⟨a.inv, a.hom_inv_id, a.inv_hom_id⟩⟩
 
-theorem lanFiberMap_comp (P : Cᵒᵖ ⥤ CommMonCat.{max w m}) (Q : Dᵒᵖ ⥤ CommMonCat.{max w m})
-    (a : F.op.lan.obj P ⟶ Q) :
-    lanFiberMap Ψ Φ F e P ≫ Φ.presheafFiber.map a =
-      Ψ.presheafFiber.map (F.op.lanUnit.app P ≫ Functor.whiskerLeft F.op a) ≫
-        fiberRestrictionMap Ψ Φ F e Q := by
-  apply Ψ.presheafFiber_hom_ext
-  intro U x
-  rw [← Category.assoc, lanFiberMap_fac, Category.assoc, Φ.toPresheafFiber_naturality]
-  rw [← Category.assoc (Ψ.toPresheafFiber U x P), Ψ.toPresheafFiber_naturality,
-    Category.assoc, fiberRestrictionMap_fac]
-  rfl
-
 end LanFiber
-
-noncomputable def elementsULiftEquivalence {C : Type*} [Category C] (F : C ⥤ Type u) :
-    F.Elements ≌ (F ⋙ uliftFunctor.{u+1,u}).Elements where
-  functor :=
-    { obj := fun x => ⟨x.1, ULift.up x.2⟩
-      map := fun f => ⟨f.1, congrArg ULift.up f.2⟩ }
-  inverse :=
-    { obj := fun x => ⟨x.1, x.2.down⟩
-      map := fun f => ⟨f.1, congrArg ULift.down f.2⟩ }
-  unitIso := Iso.refl _
-  counitIso := Iso.refl _
-  functor_unitIso_comp := fun _ => Category.id_comp _
 
 noncomputable def liftedEtaleFiberBaseChange {X Y : Scheme.{u}} (i : Y ⟶ X) {Ω : Type u}
     [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ Y) :
@@ -3088,22 +2706,6 @@ noncomputable def liftedEtaleFiberBaseChange {X Y : Scheme.{u}} (i : Y ⟶ X) {�
   Functor.isoWhiskerRight (etaleFiberBaseChange i s).symm uliftFunctor ≪≫
     Functor.associator _ _ _
 
-theorem closedBaseChange_initial_lifted {X Z : Scheme.{u}} (i : Z ⟶ X)
-    [IsClosedImmersion i] {Ω : Type u} [Field Ω] [IsSepClosed Ω]
-    (s : Spec (.of Ω) ⟶ Z) :
-    (Functor.Elements.precomp (etaleBaseChange i) (liftedGeometricPoint s).fiber).Initial := by
-  let F := etaleBaseChange i
-  let Φ := (Scheme.pointSmallEtale s).fiber
-  let E := elementsULiftEquivalence (F ⋙ Φ)
-  let E' := elementsULiftEquivalence Φ
-  let J := Functor.Elements.precomp F (liftedGeometricPoint s).fiber
-  haveI := closedBaseChange_initial i s
-  have h : E.functor ⋙ J = Functor.Elements.precomp F Φ ⋙ E'.functor := rfl
-  haveI : (E.functor ⋙ J).Initial := h.symm ▸
-    Functor.initial_comp (Functor.Elements.precomp F Φ) E'.functor
-  exact Functor.initial_of_equivalence_comp E.functor J
-
-set_option maxHeartbeats 1000000 in
 theorem rawDivisorialMap_fiber_isIso {p : ℕ} [Fact p.Prime] {k : Type u} [Field k] [CharP k p]
     [PerfectRing k p] {X : Scheme.{u}} (f : X ⟶ WittBase p k) (hf : Semistable f)
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (t : Spec (.of Ω) ⟶ X) (hpΩ : (p : Ω) = 0) :
@@ -3154,7 +2756,6 @@ theorem rawDivisorialMap_fiber_isIso {p : ℕ} [Fact p.Prime] {k : Type u} [Fiel
     obtain ⟨l, hl⟩ := hV.surjective ((divisorialMonoid j).map m.op r)
     exact ⟨V, m, y, hy, l, hl⟩)
   exact (ConcreteCategory.isIso_iff_bijective _).mpr h
-
 
 theorem lanFiberMap_naturality
     {C D : Type (u+1)} [Category.{u} C] [Category.{u} D]
@@ -3250,7 +2851,6 @@ noncomputable def rawPrelogReduction {X Y Z : Scheme.{u}} (i : Y ⟶ Z) (z : Z �
     (rawThickeningReduction z p ≫ whiskerLeft J (I.lanUnit.app (divisorSections Z p)) ≫
       (associator J I _).inv ≫ whiskerRight e.inv _)
 
-set_option maxHeartbeats 1000000 in
 theorem rawPrelogReduction_compatibility {X Y Z : Scheme.{u}} (i : Y ⟶ Z) (z : Z ⟶ X) (p : ℕ)
     (hp : (p : Scheme.Γ.obj (op Y)) = 0) :
     rawPrelogReduction i z p ≫ thickeningPrelog i p hp = rawPrelogPullback (i ≫ z) p := by
@@ -3318,8 +2918,6 @@ theorem rawPrelogReduction_compatibility {X Y Z : Scheme.{u}} (i : Y ⟶ Z) (z :
   have h := congrArg (fun m => Scheme.Γ.map m.op) hd
   simp only [op_comp, Functor.map_comp] at h
   exact ConcreteCategory.congr_hom h l.val
-
-
 
 section PresentationFiber
 
@@ -3432,7 +3030,6 @@ noncomputable def divisorFiberEval :
     simp only [divisorPresentationMap_generator]
     exact congrArg (ULift.up ∘ divisorGenerator) (divisorGerm_w Φ P p f x a))
 
-set_option maxHeartbeats 900000 in
 private lemma divisorFiberEval_generator (U : C) (x : Φ.fiber.obj U) (a : stageDivisor P p U) :
     divisorFiberEval.{u,w,v,m} Φ P p
       (Φ.toPresheafFiber U x (divisorDiagram P p) (ULift.up (divisorGenerator a))) =
@@ -3449,8 +3046,6 @@ private lemma divisorFiberEval_generator (U : C) (x : Φ.fiber.obj U) (a : stage
   exact (ConcreteCategory.congr_hom hh _).trans
     (congrArg ULift.up (divisorPresentationMap_generator _ _ _))
 
-
-set_option maxHeartbeats 1000000 in
 theorem divisorFiberEval_isIso : IsIso (divisorFiberEval.{u,w,v,m} Φ P p) := by
   classical
   let D := divisorDiagram.{u,w,v,m} P p
@@ -3558,7 +3153,6 @@ theorem divisorFiberEval_isIso : IsIso (divisorFiberEval.{u,w,v,m} Φ P p) := by
 
 end PresentationFiber
 
-
 theorem prelogPushout_map_isIso {C : Type*} [Category C] [HasPullbacks C] [HasPushouts C]
     {A B S U : C} (a : A ⟶ S) (b : B ⟶ S) (u : U ⟶ S) (f : A ⟶ B)
     (h : f ≫ b = a) [Epi f] [Epi (pullback.map a u b u f (𝟙 _) (𝟙 _)
@@ -3603,7 +3197,6 @@ theorem prelogPushout_map_isIso {C : Type*} [Category C] [HasPullbacks C] [HasPu
       apply (cancel_epi f).mp
       rw [← Category.assoc, hr, hm₁]
     · rw [← Category.assoc, hn₂, hm₂, Category.comp_id]
-
 
 section RawQuotient
 
@@ -3702,7 +3295,6 @@ theorem rawPresentation_desc {s : A} {M : Type*} [CommMonoid M]
   rw [rawDivisorForget_generator, divisorPresentationLift_generator]
 
 end RawQuotient
-
 
 open Functor in
 theorem rawForget_prelog_compatibility {X Y : Scheme.{u}} (i : Y ⟶ X) (p : ℕ)
@@ -4013,7 +3605,6 @@ theorem point_ring_one_add_isUnit {X : Scheme.{u}} {Ω : Type u} [Field Ω] [IsS
 
 end ThickeningFiber
 
-
 section ThickeningComparison
 
 open CategoryTheory.GrothendieckTopology Functor
@@ -4119,7 +3710,6 @@ noncomputable def divisorPrelogReduction {X Y Z : Scheme.{u}} (i : Y ⟶ Z) (z :
 
 end ThickeningComparison
 
-
 section ComparisonAssembly
 
 open CategoryTheory.GrothendieckTopology Functor
@@ -4168,7 +3758,6 @@ theorem divisorPrelogReduction_compatibility {X Y Z : Scheme.{u}} (i : Y ⟶ Z) 
   rw [← Category.assoc, rawPrelogReduction_factor, rawPrelogReduction_compatibility,
     rawForget_prelog_compatibility]
 
-set_option maxHeartbeats 1000000 in
 theorem divisorPrelogReduction_ordinaryFiber_isIso {X Y Z : Scheme.{u}} (i : Y ⟶ Z) (z : Z ⟶ X)
     [IsClosedImmersion z] (p : ℕ)
     (h : ∀ x : Y, IsIso ((Scheme.pointSmallEtale ((etalePointAt x ≫ i) ≫ z)).presheafFiber.map

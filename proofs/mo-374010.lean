@@ -659,136 +659,6 @@ lemma surfaceMk_eq_of_interior {x y : Disk} (hx : ‖x.val‖ < 1)
   · obtain ⟨e, _, hv | hv⟩ := hv <;>
       rw [hv, edgePoint_norm] at hx <;> exact (lt_irrefl _ hx).elim
 
-def firstChordCoord (z : ℂ) : ℝ :=
-  ((Circle.exp (-(3 * Real.pi / 8)) : ℂ) * z).re
-
-lemma firstChordCoord_ends (s : unitInterval) :
-    firstChordCoord (edgePoint 2 0 s).val = Real.cos (Real.pi * (3 - 2*s.val)/8) ∧
-    firstChordCoord (edgePoint 2 2 (otherEnd s)).val =
-      Real.cos (Real.pi * (3 - 2*s.val)/8) := by
-  have h (e : ℕ) (t : unitInterval) : firstChordCoord (edgePoint 2 e t).val =
-      Real.cos (-(3 * Real.pi / 8) + 2 * Real.pi * ((e : ℝ) + t.val) / 8) := by
-    change ((Circle.exp (-(3 * Real.pi / 8)) : ℂ) *
-      (Circle.exp (2 * Real.pi * ((e : ℝ) + t.val) / (4 * (2 : ℕ) : ℝ)) : ℂ)).re = _
-    rw [← Circle.coe_mul, ← Circle.exp_add, Circle.coe_exp, Complex.exp_ofReal_mul_I_re]
-    norm_num
-  constructor
-  · rw [h, ← Real.cos_neg]
-    push_cast
-    congr 1
-    ring
-  · rw [h]
-    change Real.cos (-(3 * Real.pi / 8) + 2 * Real.pi * (2 + (1 - s.val)) / 8) = _
-    congr 1
-    ring
-
-lemma firstChordCoord_chord (s t : unitInterval) :
-    firstChordCoord (chord (edgePoint 2 0 s) (edgePoint 2 2 (otherEnd s)) t).val =
-      Real.cos (Real.pi * (3 - 2*s.val)/8) := by
-  let a := (edgePoint 2 0 s).val
-  let b := (edgePoint 2 2 (otherEnd s)).val
-  let c : ℂ := Circle.exp (-(3 * Real.pi / 8))
-  change (c * ((1 - t.val) • a + t.val • b)).re = _
-  rw [mul_add, Complex.add_re, mul_smul_comm, mul_smul_comm, Complex.smul_re, Complex.smul_re]
-  change (1 - t.val) * firstChordCoord a + t.val * firstChordCoord b = _
-  rw [(firstChordCoord_ends s).1, (firstChordCoord_ends s).2]
-  ring
-
-lemma firstChordCoords_ne {s u : unitInterval} (hsu : s ≠ u) :
-    Real.cos (Real.pi * (3 - 2*s.val)/8) ≠ Real.cos (Real.pi * (3 - 2*u.val)/8) := by
-  have bounds (x : unitInterval) : Real.pi * (3 - 2*x.val)/8 ∈ Icc 0 Real.pi := by
-    constructor <;> nlinarith [x.property.1, x.property.2, Real.pi_pos,
-      mul_nonneg Real.pi_pos.le x.property.1, mul_nonneg Real.pi_pos.le (sub_nonneg.mpr x.property.2)]
-  intro hc
-  have h := (Real.strictAntiOn_cos).injOn (bounds s) (bounds u) hc
-  apply hsu
-  apply Subtype.ext
-  have hp : Real.pi ≠ 0 := Real.pi_ne_zero
-  apply mul_left_cancel₀ hp
-  linarith
-
-lemma firstChordDisk_ne {s u : unitInterval} (hsu : s ≠ u) (t v : unitInterval) :
-    chord (edgePoint 2 0 s) (edgePoint 2 2 (otherEnd s)) t ≠
-    chord (edgePoint 2 0 u) (edgePoint 2 2 (otherEnd u)) v := by
-  intro h
-  apply firstChordCoords_ne hsu
-  rw [← firstChordCoord_chord s t, ← firstChordCoord_chord u v, h]
-
-lemma firstEdge_quot_ne {s u : unitInterval} (hs0 : 0 < s.val) (hs1 : s.val < 1)
-    (hsu : s ≠ u) :
-    surfaceMk (edgePoint 2 0 s) ≠ surfaceMk (edgePoint 2 0 u) := by
-  intro h
-  have hn : edgePoint 2 0 s ∉ vertices := by
-    rw [edgePoint_mem_vertices_iff (by decide : 0 ≤ 7)]
-    exact fun h => h.elim (fun he => hs0.ne' (congrArg Subtype.val he))
-      (fun he => hs1.ne (congrArg Subtype.val he))
-  rcases surfaceMk_eq_iff.mp h with he | ha | ⟨hv, _, _⟩
-  · exact hsu (edgePoint_inside_unique (by decide) (by decide) hs0 hs1 he).2
-  · obtain ⟨e, he, t, hx, hy⟩ := adjacent_endpoints ha
-    obtain ⟨rfl,rfl⟩ := edgePoint_inside_unique (by decide) he hs0 hs1 hx
-    have hy' : edgePoint 2 2 (otherEnd s) = edgePoint 2 0 u := hy.symm
-    have h0 : 0 < (otherEnd s).val := sub_pos.mpr hs1
-    have h1 : (otherEnd s).val < 1 := by change 1 - s.val < 1; linarith
-    exact (by decide : (2 : ℕ) ≠ 0)
-      (edgePoint_inside_unique (by decide) (by decide) h0 h1 hy').1
-  · exact hn hv
-
-lemma firstChordPaths_disjoint {s u : unitInterval} (hs0 : 0 < s.val) (hs1 : s.val < 1)
-    (hsu : s ≠ u) : Disjoint (range (firstChordPath s)) (range (firstChordPath u)) := by
-  refine Set.disjoint_left.mpr ?_
-  rintro _ ⟨t,rfl⟩ ⟨v,hv⟩
-  have endpoints (z : unitInterval) : z = 0 ∨ z = 1 ∨ (0 < z.val ∧ z.val < 1) := by
-    by_cases h0 : z.val = 0
-    · exact Or.inl (Subtype.ext h0)
-    by_cases h1 : z.val = 1
-    · exact Or.inr (Or.inl (Subtype.ext h1))
-    exact Or.inr (Or.inr ⟨lt_of_le_of_ne z.property.1 (Ne.symm h0), lt_of_le_of_ne z.property.2 h1⟩)
-  have atInterior (z w : unitInterval) (hw0 : 0 < w.val) (hw1 : w.val < 1)
-      (hs : firstChordPath s z = firstChordPath u w) : False :=
-    firstChordDisk_ne hsu z w
-      (surfaceMk_eq_of_interior (chord_open (firstEnds_ne u) hw0 hw1) hs.symm).symm
-  rcases endpoints t with rfl | rfl | ⟨ht0,ht1⟩
-  · rcases endpoints v with rfl | rfl | ⟨hv0,hv1⟩
-    · exact firstEdge_quot_ne hs0 hs1 hsu
-        (by simpa only [firstChordPath, ContinuousMap.comp_apply, chord_zero] using hv.symm)
-    · rw [← firstChordPath_ends] at hv
-      exact firstEdge_quot_ne hs0 hs1 hsu
-        (by simpa only [firstChordPath, ContinuousMap.comp_apply, chord_zero] using hv.symm)
-    · exact atInterior 0 v hv0 hv1 hv.symm
-  · rw [← firstChordPath_ends] at hv
-    rcases endpoints v with rfl | rfl | ⟨hv0,hv1⟩
-    · exact firstEdge_quot_ne hs0 hs1 hsu
-        (by simpa only [firstChordPath, ContinuousMap.comp_apply, chord_zero] using hv.symm)
-    · rw [← firstChordPath_ends u] at hv
-      exact firstEdge_quot_ne hs0 hs1 hsu
-        (by simpa only [firstChordPath, ContinuousMap.comp_apply, chord_zero] using hv.symm)
-    · exact atInterior 0 v hv0 hv1 hv.symm
-  · exact firstChordDisk_ne hsu t v
-      (surfaceMk_eq_of_interior (chord_open (firstEnds_ne s) ht0 ht1) hv.symm)
-
-def interpolate (s u t : unitInterval) : unitInterval :=
-  ⟨(1 - t.val) * s.val + t.val * u.val,
-    ⟨add_nonneg (mul_nonneg (sub_nonneg.mpr t.property.2) s.property.1)
-        (mul_nonneg t.property.1 u.property.1),
-    calc
-      _ ≤ (1 - t.val) * 1 + t.val * 1 :=
-        add_le_add (mul_le_mul_of_nonneg_left s.property.2 (sub_nonneg.mpr t.property.2))
-          (mul_le_mul_of_nonneg_left u.property.2 t.property.1)
-      _ = 1 := by ring⟩⟩
-
-lemma interpolate_continuous (s u : unitInterval) : Continuous (interpolate s u) :=
-  (by fun_prop : Continuous fun t : unitInterval => (1 - t.val) * s.val + t.val * u.val).subtype_mk _
-
-lemma interpolate_zero (s u : unitInterval) : interpolate s u 0 = s := by
-  apply Subtype.ext
-  change (1 - 0) * s.val + 0 * u.val = s.val
-  ring
-
-lemma interpolate_one (s u : unitInterval) : interpolate s u 1 = u := by
-  apply Subtype.ext
-  change (1 - 1) * s.val + 1 * u.val = u.val
-  ring
-
 lemma chord_family_continuous {A : Type*} [TopologicalSpace A] {a b : A → Disk}
     (ha : Continuous a) (hb : Continuous b) :
     Continuous (fun p : A × unitInterval => chord (a p.1) (b p.1) p.2) := by
@@ -803,76 +673,6 @@ lemma chord_family_continuous {A : Type*} [TopologicalSpace A] {a b : A → Disk
 lemma otherEnd_continuous : Continuous otherEnd :=
   (continuous_const.sub continuous_subtype_val).subtype_mk _
 
-def firstChordFamily : C(unitInterval × unitInterval, Surface 2) :=
-  ⟨fun p => firstChordPath p.1 p.2,
-    surfaceMk.continuous.comp
-      (chord_family_continuous (edgePoint_continuous 0)
-        ((edgePoint_continuous 2).comp otherEnd_continuous))⟩
-
-lemma turnLoop_family {X A : Type*} [TopologicalSpace X] [TopologicalSpace A]
-    [CompactSpace A] [T2Space A]
-    (F : C(A × unitInterval, X)) (hF : ∀ a, F (a, 0) = F (a, 1)) :
-    ∃ G : C(A × Turn, X), ∀ a t, G (a, turnOfInterval t) = F (a, t) := by
-  let q : C(A × unitInterval, A × Turn) :=
-    ⟨fun p => (p.1, turnOfInterval p.2), continuous_fst.prodMk
-      (turnOfInterval.continuous.comp continuous_snd)⟩
-  have hq : IsQuotientMap q := by
-    refine IsQuotientMap.of_surjective_continuous ?_ q.continuous
-    rintro ⟨a,z⟩
-    obtain ⟨t,rfl⟩ := turnOfInterval_surjective z
-    exact ⟨(a,t),rfl⟩
-  have h : Function.FactorsThrough F q := by
-    rintro ⟨a,t⟩ ⟨b,w⟩ hw
-    have hab : a = b := congrArg Prod.fst hw
-    subst b
-    have htw : turnOfInterval t = turnOfInterval w := congrArg Prod.snd hw
-    rcases turn_fiber htw with rfl | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-    exacts [rfl, hF a, (hF a).symm]
-  exact ⟨hq.lift F h, fun a t => DFunLike.congr_fun (hq.lift_comp F h) (a,t)⟩
-
-lemma firstChordLoop_homotopic (s u : unitInterval) :
-    (firstChordLoop s).Homotopic (firstChordLoop u) := by
-  obtain ⟨G, hG⟩ := turnLoop_family firstChordFamily firstChordPath_ends
-  let h : C(unitInterval × Turn, unitInterval × Turn) :=
-    ⟨fun p => (interpolate s u p.1, p.2),
-      ((interpolate_continuous s u).comp continuous_fst).prodMk continuous_snd⟩
-  refine ⟨⟨G.comp h, ?_, ?_⟩⟩
-  · intro z
-    obtain ⟨t,rfl⟩ := turnOfInterval_surjective z
-    change G (interpolate s u 0, turnOfInterval t) = firstChordLoop s (turnOfInterval t)
-    rw [interpolate_zero, hG, firstChordLoop, turnLoop_apply]
-    rfl
-  · intro z
-    obtain ⟨t,rfl⟩ := turnOfInterval_surjective z
-    change G (interpolate s u 1, turnOfInterval t) = firstChordLoop u (turnOfInterval t)
-    rw [interpolate_one, hG, firstChordLoop, turnLoop_apply]
-    rfl
-
-def firstSimpleCurve (s : unitInterval) : SimpleCurve 2 :=
-  ⟨firstChordCurve s, firstChord_simple s⟩
-
-lemma firstSimpleCurve_same (s u : unitInterval) : SameCurve (firstSimpleCurve s) (firstSimpleCurve u) := by
-  use Homeomorph.refl Circle
-  have h := (firstChordLoop_homotopic s u).comp
-    (ContinuousMap.Homotopic.refl (⟨turnCircle.symm, turnCircle.symm.continuous⟩ : C(Circle, Turn)))
-  change (firstChordCurve s).Homotopic ((firstChordCurve u).comp (ContinuousMap.id Circle))
-  rw [ContinuousMap.comp_id]
-  exact h
-
-lemma firstSimpleCurve_image (s : unitInterval) :
-    curveImage (firstSimpleCurve s) = range (firstChordPath s) := by
-  ext x
-  constructor
-  · rintro ⟨z,rfl⟩
-    obtain ⟨t,ht⟩ := turnOfInterval_surjective (turnCircle.symm z)
-    refine ⟨t,?_⟩
-    change firstChordPath s t = firstChordLoop s (turnCircle.symm z)
-    rw [← ht, firstChordLoop, turnLoop_apply]
-  · rintro ⟨t,rfl⟩
-    refine ⟨turnCircle (turnOfInterval t), ?_⟩
-    change firstChordLoop s (turnCircle.symm (turnCircle (turnOfInterval t))) = firstChordPath s t
-    rw [Homeomorph.symm_apply_apply, firstChordLoop, turnLoop_apply]
-
 lemma geometricIntersection_eq_zero_of_disjoint {g : ℕ} (c d : SimpleCurve g)
     (h : Disjoint (curveImage c) (curveImage d)) :
     geometricIntersection (curveClass c) (curveClass d) = 0 := by
@@ -881,16 +681,6 @@ lemma geometricIntersection_eq_zero_of_disjoint {g : ℕ} (c d : SimpleCurve g)
   unfold geometricIntersection
   apply csInf_le (OrderBot.bddBelow _)
   exact ⟨c, d, rfl, rfl, by rw [he]; exact Set.finite_empty, by rw [he, Set.ncard_empty]⟩
-
-lemma firstSimpleCurve_self_intersection {s u : unitInterval} (hs0 : 0 < s.val)
-    (hs1 : s.val < 1) (hsu : s ≠ u) :
-    geometricIntersection (curveClass (firstSimpleCurve s)) (curveClass (firstSimpleCurve s)) = 0 := by
-  have hclass : curveClass (firstSimpleCurve s) = curveClass (firstSimpleCurve u) :=
-    Quot.sound (firstSimpleCurve_same s u)
-  nth_rw 2 [hclass]
-  apply geometricIntersection_eq_zero_of_disjoint
-  rw [firstSimpleCurve_image, firstSimpleCurve_image]
-  exact firstChordPaths_disjoint hs0 hs1 hsu
 
 open AffineSubspace in
 lemma chord_mem_line (a b : Disk) (t : unitInterval) :
@@ -1395,7 +1185,7 @@ lemma slopeBase_inside (ε : unitInterval) : 0 < (slopeBase ε).val ∧ (slopeBa
   change 0 < 1/2 + ε.val/10 ∧ 1/2 + ε.val/10 < 1
   constructor <;> linarith [ε.property.1, ε.property.2]
 
-lemma slopeTick_inside (n j : ℕ) (h0 : 0 < j) (hj : j ≤ n) (ε : unitInterval) :
+lemma slopeTick_inside (n j : ℕ) (h0 : 0 < j) (ε : unitInterval) (hj : j ≤ n := by omega) :
     0 < (slopeTick n j h0 hj ε).val ∧ (slopeTick n j h0 hj ε).val < 1 := by
   have hj0 : (1 : ℝ) ≤ j := by exact_mod_cast h0
   have hj1 : (j : ℝ) ≤ n := by exact_mod_cast hj
@@ -1422,11 +1212,11 @@ lemma slopeEnds_ne (n : ℕ) (ε : unitInterval) (i : Fin (n+1)) :
       (edgePoint_inside_unique (by decide) (by decide) (slopeBase_inside ε).1
         (slopeBase_inside ε).2 he).1
   · rw [slopeEnd, dif_pos ht, slopeStart, dif_neg hs] at he
-    have h := otherEnd_inside (slopeTick_inside n i.val (Nat.pos_of_ne_zero hs) (by omega) ε)
+    have h := otherEnd_inside (slopeTick_inside n i.val (Nat.pos_of_ne_zero hs) ε)
     exact (by decide : (3 : ℕ) ≠ 1)
       (edgePoint_inside_unique (by decide) (by decide) h.1 h.2 he).1
   · rw [slopeEnd, dif_neg ht, slopeStart, dif_neg hs] at he
-    have h := otherEnd_inside (slopeTick_inside n i.val (Nat.pos_of_ne_zero hs) (by omega) ε)
+    have h := otherEnd_inside (slopeTick_inside n i.val (Nat.pos_of_ne_zero hs) ε)
     exact (by decide : (3 : ℕ) ≠ 2)
       (edgePoint_inside_unique (by decide) (by decide) h.1 h.2 he).1
 
@@ -1502,7 +1292,7 @@ lemma slopeEndPosition_bounds (n : ℕ) (i : Fin (n+1)) (ε : unitInterval) :
   unfold slopeEndPosition
   split
   · rename_i hi
-    have h := slopeTick_inside n (i.val+1) (by omega) (by omega) ε
+    have h := slopeTick_inside n (i.val+1) (by omega) ε
     constructor <;> linarith [h.1,h.2]
   · have h := slopeBase_inside ε
     constructor <;> linarith [h.1,h.2]
@@ -1515,7 +1305,7 @@ lemma slopeStartPosition_initial (n : ℕ) (i : Fin (n+1)) (h0 : i.val = 0) (ε 
 lemma slopeStartPosition_later (n : ℕ) (i : Fin (n+1)) (h0 : i.val ≠ 0) (ε : unitInterval) :
     3 < slopeStartPosition n i ε ∧ slopeStartPosition n i ε < 4 := by
   rw [slopeStartPosition, dif_neg h0]
-  have h := slopeTick_inside n i.val (Nat.pos_of_ne_zero h0) (by omega) ε
+  have h := slopeTick_inside n i.val (Nat.pos_of_ne_zero h0) ε
   constructor <;> linarith [h.1,h.2]
 
 lemma slopeEndPosition_strict (n : ℕ) {i j : Fin (n+1)} (hij : i.val < j.val)
@@ -1528,7 +1318,7 @@ lemma slopeEndPosition_strict (n : ℕ) {i j : Fin (n+1)} (hij : i.val < j.val)
     have h := slopeTick_lt n (j := i.val+1) (k := j.val+1) (by omega) (by omega) (by omega) ε η
     exact add_lt_add_right h 1
   · have ha := slopeBase_inside η
-    have hb := slopeTick_inside n (i.val+1) (by omega) (by omega) ε
+    have hb := slopeTick_inside n (i.val+1) (by omega) ε
     linarith [ha.2,hb.2]
 
 lemma slopeStartPosition_later_strict (n : ℕ) {i j : Fin (n+1)}
@@ -1641,11 +1431,11 @@ lemma slopeStart_location (n : ℕ) (i : Fin (n+1)) (ε : unitInterval) :
   · rename_i hi
     let t := slopeTick n i.val (Nat.pos_of_ne_zero hi) (by have := i.isLt; omega) ε
     have h := otherEnd_inside (slopeTick_inside n i.val (Nat.pos_of_ne_zero hi)
-      (by have := i.isLt; omega) ε)
+      ε (by have := i.isLt; omega))
     exact ⟨3, otherEnd t, Or.inr rfl, h.1, h.2, rfl⟩
 
 lemma slopeStart_eq_of_quot_eq {n : ℕ} {i j : Fin (n+1)} {ε η : unitInterval}
-    (h : surfaceMk (slopeStart n i ε) = surfaceMk (slopeStart n j η)) :
+    (h : surfaceMk (slopeStart n i ε) = surfaceMk (slopeStart n j η) := by simpa only [slopePart,ContinuousMap.comp_apply,chord_zero] using h) :
     slopeStart n i ε = slopeStart n j η := by
   obtain ⟨e,s,he,hs0,hs1,his⟩ := slopeStart_location n i ε
   obtain ⟨f,t,hf,ht0,ht1,hjt⟩ := slopeStart_location n j η
@@ -1676,7 +1466,6 @@ lemma slopeParts_start_injective (n : ℕ) (ε : unitInterval) :
   intro i j h
   by_contra hn
   have h' := slopeStart_eq_of_quot_eq (n := n) (i := i) (j := j) (ε := ε) (η := ε)
-    (by simpa only [slopePart,ContinuousMap.comp_apply,chord_zero] using h)
   exact Set.disjoint_left.mp (slopeParts_disk_disjoint hn ε ε)
     ⟨0,chord_zero _ _⟩ ⟨0,(chord_zero _ _).trans h'.symm⟩
 
@@ -1804,7 +1593,7 @@ lemma slopeLoops_parallel (n : ℕ) :
     Set.disjoint_left.mp (slopeChords_disjoint_parallel n i j) ⟨s,rfl⟩ ⟨t,h.symm⟩
   have start {i j : Fin (n+1)} (h : slopePart n 0 i 0 = slopePart n 1 j 0) : False := by
     have hh : slopeStart n i 0 = slopeStart n j 1 :=
-      slopeStart_eq_of_quot_eq (by simpa only [slopePart,ContinuousMap.comp_apply,chord_zero] using h)
+      slopeStart_eq_of_quot_eq
     apply disk (i := i) (j := j) (s := 0) (t := 0)
     simpa only [chord_zero] using hh
   have rightInterior {i j : Fin (n+1)} {s t : unitInterval} (h : slopePart n 0 i s = slopePart n 1 j t)
@@ -1873,7 +1662,7 @@ lemma slopeEnd_location (n : ℕ) (i : Fin (n+1)) (ε : unitInterval) :
   split
   · rename_i hi
     let t := slopeTick n (i.val + 1) (by omega) (by omega) ε
-    have ht := slopeTick_inside n (i.val + 1) (by omega) (by omega) ε
+    have ht := slopeTick_inside n (i.val + 1) (by omega) ε
     exact ⟨1, t, Or.inl rfl, ht.1, ht.2, rfl⟩
   · have ht := otherEnd_inside (slopeBase_inside ε)
     exact ⟨2, otherEnd (slopeBase ε), Or.inr rfl, ht.1, ht.2, rfl⟩
@@ -1910,7 +1699,7 @@ lemma slopeStarts_ne_cross (m n : ℕ) (hm : m % 10 = 0)
       (slopeBase_inside 1).1 (slopeBase_inside 1).2 heq).1
     omega
   · have heq := h
-    have hs := otherEnd_inside (slopeTick_inside m i.val (Nat.pos_of_ne_zero hi) (by omega) 0)
+    have hs := otherEnd_inside (slopeTick_inside m i.val (Nat.pos_of_ne_zero hi) 0)
     have ht := (edgePoint_inside_unique (by decide) (by decide) hs.1 hs.2 heq).2
     have hreal := congrArg Subtype.val ht
     change 1 - ((i.val : ℝ)-0/10)/((m : ℝ)+1) =
@@ -2421,12 +2210,6 @@ lemma gauge_smul {r : ℝ} (hr : 0 ≤ r) (z : ℂ) : gauge (r • z) = r * gaug
   · ring
   · congr 1 <;> ring
 
-lemma gauge_zero : gauge 0 = 0 := by norm_num [gauge]
-
-
-lemma gauge_translate_large {z : ℂ} (h : 1 < ‖z‖) : 1 < gauge z :=
-  h.trans_le (norm_le_gauge z)
-
 def radialInv (z : ℂ) : ℂ := ((gauge z)^2)⁻¹ • z
 
 lemma gauge_radialInv (z : ℂ) : gauge (radialInv z) = (gauge z)⁻¹ := by
@@ -2489,12 +2272,6 @@ def sheet : Set ℂ := {z | ∀ a : Lattice, 1 ≤ gauge (z - center a)}
 
 lemma sheet_away (z : sheet) : 1 ≤ gauge z.val := by
   simpa only [center_zero, sub_zero] using z.property 0
-
-lemma sheet_ne_zero (z : sheet) : z.val ≠ 0 := by
-  intro hz
-  have hh := sheet_away z
-  rw [hz,gauge_zero] at hh
-  norm_num at hh
 
 def inside (a : Lattice) (z : ℂ) : ℂ := center a + radialInv z
 
@@ -2651,7 +2428,6 @@ lemma embed_injective : Function.Injective embed := by
   intro p q h
   exact Quotient.sound h
 
-
 lemma place_append (w v : List Lattice) (z : ℂ) :
     place (w ++ v) z = place w (place v z) := by
   induction w with
@@ -2743,9 +2519,6 @@ lemma tor_eq_iff {z w : ℂ} : tor z = tor w ↔ ∃ a : Lattice, z = w + center
     exact ⟨(a,b), Complex.ext (by simpa [center_re] using ha) (by simpa [center_im] using hb)⟩
   · rintro ⟨⟨a,b⟩, rfl⟩
     exact ⟨⟨a, by simp [center_re]⟩, ⟨b, by simp [center_im]⟩⟩
-
-lemma tor_add_center (z : ℂ) (a : Lattice) : tor (z + center a) = tor z :=
-  tor_eq_iff.mpr ⟨a,rfl⟩
 
 lemma center_injective : Function.Injective center := by
   intro a b h
@@ -2891,11 +2664,6 @@ lemma wordSide_append (w : List Lattice) (a : Lattice) :
     simp [h,h']
   · have h' : (w.length + 1) % 2 = 1 := by omega
     simp [h,h']
-
-lemma wordSide_append_ne (w : List Lattice) (a : Lattice) :
-    wordSide (w ++ [a]) ≠ wordSide w := by
-  rw [wordSide_append]
-  cases wordSide w <;> decide
 
 def partForward (p : Part) : Double := doubleMk (wordSide p.1.val, base p.2)
 
@@ -3176,11 +2944,7 @@ instance : CompactSpace UpperDisk :=
   isCompact_iff_compactSpace.mp (isClosed_le continuous_const
     (Complex.continuous_im.comp continuous_subtype_val)).isCompact
 
-def toTrapHomeo : UpperDisk ≃ₜ Trapezoid :=
-  Continuous.homeoOfEquivCompactToT2
-    (f := Equiv.ofBijective toTrap ⟨toTrap_injective,toTrap_surjective⟩) toTrap_continuous
-
-lemma trapX_of_edge {e : ℕ} (he : e ≤ 3) (t : unitInterval) :
+lemma trapX_of_edge {e : ℕ} (t : unitInterval) (he : e ≤ 3 := by decide) :
     diskX (edgePoint 2 e t).val.re = 1 - ((e : ℝ) + t.val)/2 := by
   let θ := 2 * Real.pi * ((e : ℝ) + t.val)/(4 * (2 : ℕ) : ℝ)
   have hθ : 0 ≤ θ ∧ θ ≤ Real.pi := by
@@ -3429,7 +3193,7 @@ lemma toHoleTile_fiber {a b : Trapezoid} (h : toHoleTile a = toHoleTile b) :
 
 lemma edge0_toHoleTile (z : UpperDisk) (t : unitInterval)
     (hz : z.val = edgePoint 2 0 t) : toHoleTile (toTrap z) = (0,4*t.val) := by
-  have hx := trapX_of_edge (e := 0) (by decide) t
+  have hx := trapX_of_edge (e := 0) t
   rw [← hz] at hx
   have hn : ‖z.val.val‖ = 1 := by rw [hz]; exact Circle.norm_coe _
   have hy := trapY_of_edge z hn
@@ -3449,7 +3213,7 @@ lemma edge0_toHoleTile (z : UpperDisk) (t : unitInterval)
 
 lemma edge1_toHoleTile (z : UpperDisk) (t : unitInterval)
     (hz : z.val = edgePoint 2 1 t) : toHoleTile (toTrap z) = (4*t.val,4) := by
-  have hx := trapX_of_edge (e := 1) (by decide) t
+  have hx := trapX_of_edge (e := 1) t
   rw [← hz] at hx
   have hn : ‖z.val.val‖ = 1 := by rw [hz]; exact Circle.norm_coe _
   have hy := trapY_of_edge z hn
@@ -3473,7 +3237,7 @@ lemma edge1_toHoleTile (z : UpperDisk) (t : unitInterval)
 
 lemma edge2_toHoleTile (z : UpperDisk) (t : unitInterval)
     (hz : z.val = edgePoint 2 2 t) : toHoleTile (toTrap z) = (4,4-4*t.val) := by
-  have hx := trapX_of_edge (e := 2) (by decide) t
+  have hx := trapX_of_edge (e := 2) t
   rw [← hz] at hx
   have hn : ‖z.val.val‖ = 1 := by rw [hz]; exact Circle.norm_coe _
   have hy := trapY_of_edge z hn
@@ -3497,7 +3261,7 @@ lemma edge2_toHoleTile (z : UpperDisk) (t : unitInterval)
 
 lemma edge3_toHoleTile (z : UpperDisk) (t : unitInterval)
     (hz : z.val = edgePoint 2 3 t) : toHoleTile (toTrap z) = (4-4*t.val,0) := by
-  have hx := trapX_of_edge (e := 3) (by decide) t
+  have hx := trapX_of_edge (e := 3) t
   rw [← hz] at hx
   have hn : ‖z.val.val‖ = 1 := by rw [hz]; exact Circle.norm_coe _
   have hy := trapY_of_edge z hn
@@ -3573,15 +3337,11 @@ lemma gauge_le_one_iff (p : ℝ × ℝ) : gauge (atCenter p) ≤ 1 ↔ holeSeam 
 lemma one_le_gauge_iff (p : ℝ × ℝ) : 1 ≤ gauge (atCenter p) ↔
     (2*p.1 ≤ p.2 ∨ 2*p.2 ≤ p.1 ∨ 3 ≤ 2*p.1+2*p.2) := by
   simp only [NestedPlane.gauge, atCenter, le_max_iff]
-  constructor
-  · rintro (h | h | h)
+  constructor <;> (
+    rintro (h | h | h)
     · exact Or.inl (by linarith)
     · exact Or.inr (Or.inl (by linarith))
-    · exact Or.inr (Or.inr (by linarith))
-  · rintro (h | h | h)
-    · exact Or.inl (by linarith)
-    · exact Or.inr (Or.inl (by linarith))
-    · exact Or.inr (Or.inr (by linarith))
+    · exact Or.inr (Or.inr (by linarith)))
 
 lemma gauge_coord (z : ℂ) : |z.re| ≤ gauge z/2 ∧ |z.im| ≤ gauge z/2 := by
   obtain ⟨h₁,h₂,h₃⟩ := gauge_spec z
@@ -3696,8 +3456,8 @@ lemma xy_fiber_surface {x y : UpperDisk} (h : xy x = xy y) :
       simpa [xy] using xy_edge0 0)
     have h₃ := toHoleTile_origin (show toHoleTile (toTrap (upperEdge 3 1)) = (0,0) from by
       simpa [xy] using xy_edge3 1)
-    have hx₀ := trapX_of_edge (e := 0) (by decide) 0
-    have hx₃ := trapX_of_edge (e := 3) (by decide) 1
+    have hx₀ := trapX_of_edge (e := 0) 0
+    have hx₃ := trapX_of_edge (e := 3) 1
     rcases toHoleTile_origin hz with h | h
     · left
       apply toTrap_injective
@@ -3739,8 +3499,8 @@ lemma tile_horizontal {x y : UpperDisk} (hx : (xy x).1 = 0) (hy : (xy y).1 = 4)
       linarith
   exact (xy_fiber_surface h₀).trans ((firstHandle_gluing 0 t).trans (xy_fiber_surface h₂).symm)
 
-lemma tile_vertical {x y : UpperDisk} (hx : (xy x).2 = 4) (hy : (xy y).2 = 0)
-    (h : (xy x).1 = (xy y).1) : surfaceMk x.val = surfaceMk y.val := by
+lemma tile_vertical {x y : UpperDisk} (hx : (xy x).2 = 4)
+    (h : (xy x).1 = (xy y).1) (hy : (xy y).2 = 0 := by rw [h₀]) : surfaceMk x.val = surfaceMk y.val := by
   let t := quarter (xy x).1 (xy_mem x).1 (xy_mem x).2.1
   have ht : 4*t.val = (xy x).1 := by dsimp [t,quarter]; ring
   have h₁ : xy x = xy (upperEdge 1 t) := by rw [xy_edge1,ht]; exact Prod.ext rfl hx
@@ -3759,10 +3519,10 @@ lemma tile_corners {x : UpperDisk} (hx : (xy x).1 = 0 ∨ (xy x).1 = 4)
   have h₁ : xy (upperEdge 0 1) = (0,4) := by simp [xy_edge0]
   rcases hx with hx | hx <;> rcases hy with hy | hy
   · exact xy_fiber_surface (h₀ ▸ Prod.ext hx hy)
-  · exact tile_vertical hy (by rw [h₀]) (by rwa [h₀])
+  · exact tile_vertical hy (by rwa [h₀])
   · exact (tile_horizontal (by rw [h₀]) hx (by rw [h₀,hy])).symm
   · exact (tile_horizontal (by rw [h₁]) hx (by rw [h₁,hy])).symm.trans
-      (tile_vertical (by rw [h₁]) (by rw [h₀]) (by rw [h₁,h₀]))
+      (tile_vertical (by rw [h₁]) (by rw [h₁,h₀]))
 
 lemma tileBase_fiber_surface {x y : UpperDisk} (h : tileBase x = tileBase y) :
     surfaceMk x.val = surfaceMk y.val := by
@@ -3782,8 +3542,8 @@ lemma tileBase_fiber_surface {x y : UpperDisk} (h : tileBase x = tileBase y) :
     ⟨(xy_mem y).2.2.1,(xy_mem y).2.2.2.1⟩ hy
   rcases hxr with hx | hx | hx <;> rcases hyr with hy | hy | hy
   · exact xy_fiber_surface (Prod.ext hx hy)
-  · exact (tile_vertical hy.2 hy.1 hx.symm).symm
-  · exact tile_vertical hy.1 hy.2 hx
+  · exact (tile_vertical hy.2 hx.symm hy.1).symm
+  · exact tile_vertical hy.1 hx hy.2
   · exact tile_horizontal hx.1 hx.2 hy
   · exact (tile_corners (Or.inl hx.1) (Or.inl hy.1)).trans
       (tile_corners (Or.inr hx.2) (Or.inr hy.2)).symm
@@ -4415,9 +4175,6 @@ def localPlane (o : sheet) : localSheet o × Index ≃ₜ planeMk ⁻¹' (projec
     (normalMap_continuous o) (normalMap_injective o) (normalMap_open o)).toIsEmbedding.toHomeomorph.trans
       (Homeomorph.setCongr (normalMap_range o))
 
-lemma localPlane_val (o : sheet) (v : localSheet o) (i : Index) :
-    (localPlane o (v,i)).val = normalPart v.val i := rfl
-
 def arrange (o : sheet) (b : Lattice) :
     localSheet o × Index ≃ₜ (doubleMk ⁻¹' doubleOpen o) × EvenIndex :=
   ((Homeomorph.refl _).prodCongr (chartIndex b).toHomeomorphOfDiscrete).trans
@@ -4429,9 +4186,9 @@ lemma arrange_apply (o : sheet) (b : Lattice) (v : localSheet o) (i : Index) :
 lemma normal_match_up {o : sheet} {b : Lattice}
     (hb : ∀ (v : localSheet o) (a : Lattice), gauge (v.val.val-center a)=1 → a=b)
     (v : localSheet o) (i j : Index) (a : Lattice)
-    (hw : j.1.val = i.1.val ++ [a])
-    (hn : gauge (shiftPoint j.2 v.val).val = 1)
-    (he : (shiftPoint i.2 v.val).val = inside a (shiftPoint j.2 v.val).val) :
+    
+    (hn : gauge (shiftPoint j.2 v.val).val = 1) (hw : j.1.val = i.1.val ++ [a] := by rw [hiw,hjw])
+    (he : (shiftPoint i.2 v.val).val = inside a (shiftPoint j.2 v.val).val := by rwa [hiv,hjv]) :
     gauge (v.val.val-center b) = 1 ∧ neighbor b i = j := by
   have hc : gauge (v.val.val-center (-j.2)) = 1 := by
     rw [center_neg,sub_neg_eq_add]
@@ -4525,10 +4282,10 @@ lemma normal_fiber {o : sheet} {b : Lattice}
         exact Or.inl (Prod.ext h₁ (center_injective (add_left_cancel hvv)))
       | up a k x y hz he =>
         exact Or.inr (normal_match_up hb v i j k
-          (by rw [hiw,hjw]) (by rwa [hjv]) (by rwa [hiv,hjv])).2
+          (by rwa [hjv])).2
       | down a k x y hz he =>
         have he' := (normal_match_up hb v j i k
-          (by rw [hiw,hjw]) (by rwa [hiv]) (by rwa [hiv,hjv])).2
+          (by rwa [hiv])).2
         exact Or.inr (by rw [← he',neighbor_involutive])
     exact h_aux i j hm
   · rintro ⟨hp,hi⟩

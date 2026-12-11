@@ -2,11 +2,6 @@ import OMAStatements.S_oeis_a311088
 
 namespace OMA.S_oeis_a311088
 
-
-
-
-
-
 /-- The vertex of class s in the cell (x, y) of the translation lattice is (x, y, s). -/
 abbrev V := ℤ × ℤ × Fin 48
 
@@ -89,7 +84,6 @@ theorem Bc_eq (i : Fin 12) : Bc i = (BcN i.val : ℤ) - 16 := rfl
 
 theorem Cc_eq (s : Fin 48) (i : Fin 12) : Cc s i = (CcN s.val i.val : ℤ) - 16 := rfl
 
-
 /-- The potential of facet i at v (facets in angular order around the growth polygon). -/
 def pot (v : V) (i : Fin 12) : ℤ := Ac i * v.1 + Bc i * v.2.1 + Cc v.2.2 i
 
@@ -125,12 +119,6 @@ theorem max_ex {v : V} {a b : ℤ} (ha : ∃ i, a = pot v i) (hb : ∃ i, b = po
 
 theorem exists_F (v : V) : ∃ i, F v = pot v i :=
   max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (⟨0, rfl⟩) ⟨1, rfl⟩) ⟨2, rfl⟩) ⟨3, rfl⟩) ⟨4, rfl⟩) ⟨5, rfl⟩) ⟨6, rfl⟩) ⟨7, rfl⟩) ⟨8, rfl⟩) ⟨9, rfl⟩) ⟨10, rfl⟩) ⟨11, rfl⟩
-
-/-- A statement about every vertex class follows from the statements about each class. -/
-theorem cls (P : Fin 48 → Prop) (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4) (h5 : P 5) (h6 : P 6) (h7 : P 7) (h8 : P 8) (h9 : P 9) (h10 : P 10) (h11 : P 11) (h12 : P 12) (h13 : P 13) (h14 : P 14) (h15 : P 15) (h16 : P 16) (h17 : P 17) (h18 : P 18) (h19 : P 19) (h20 : P 20) (h21 : P 21) (h22 : P 22) (h23 : P 23) (h24 : P 24) (h25 : P 25) (h26 : P 26) (h27 : P 27) (h28 : P 28) (h29 : P 29) (h30 : P 30) (h31 : P 31) (h32 : P 32) (h33 : P 33) (h34 : P 34) (h35 : P 35) (h36 : P 36) (h37 : P 37) (h38 : P 38) (h39 : P 39) (h40 : P 40) (h41 : P 41) (h42 : P 42) (h43 : P 43) (h44 : P 44) (h45 : P 45) (h46 : P 46) (h47 : P 47) : ∀ s, P s := by
-  intro s
-  fin_cases s
-  exacts [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33, h34, h35, h36, h37, h38, h39, h40, h41, h42, h43, h44, h45, h46, h47]
 
 /-- The change of the potential of facet j along the edge e. -/
 def dl (e : Fin 48 × Fin 48 × ℤ × ℤ) (j : Fin 12) : ℤ := Ac j * e.2.2.1 + Bc j * e.2.2.2 + Cc e.2.1 j - Cc e.1 j
@@ -533,7 +521,7 @@ theorem farkas_ub (x y : ℤ) (s : Fin 48) (a1 a2 a3 : Fin 12) (t l1 l2 l3 px py
       l1 * Bc a1 + l2 * Bc a2 + l3 * Bc a3 + lq * py = 0 ∧
       0 < l1 * (Cc s a1 - t) + l2 * (Cc s a2 - t) + l3 * (Cc s a3 - t) + lq * q)
     (h1 : pot (x, y, s) a1 ≤ t) (h2 : pot (x, y, s) a2 ≤ t) (h3 : pot (x, y, s) a3 ≤ t)
-    (h4 : px * x + py * y + q ≤ 0) : False := by
+    (h4 : px * x + py * y + q ≤ 0 := by omega) : False := by
   obtain ⟨hl1, hl2, hl3, hlq, hx, hy, hk⟩ := hc
   have e1 := mul_le_mul_of_nonneg_left h1 hl1
   have e2 := mul_le_mul_of_nonneg_left h2 hl2
@@ -565,10 +553,10 @@ theorem near_box (x y : ℤ) (s : Fin 48) (hF : F (x, y, s) ≤ 21) :
     -3 ≤ x ∧ x ≤ 3 ∧ -3 ≤ y ∧ y ≤ 3 := by
   have u := fun k => (le_F (x, y, s) k).trans hF
   refine ⟨?_, ?_, ?_, ?_⟩ <;> by_contra hc
-  · exact farkas_ub x y s 2 11 0 21 4 10 0 1 0 4 84 ⟨by norm_num, by norm_num, by norm_num, by norm_num, by decide +kernel, by decide +kernel, box_c0 s⟩ (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y s 5 7 0 21 6 4 0 (-1) 0 4 76 ⟨by norm_num, by norm_num, by norm_num, by norm_num, by decide +kernel, by decide +kernel, box_c1 s⟩ (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y s 3 7 0 21 10 4 0 0 1 4 76 ⟨by norm_num, by norm_num, by norm_num, by norm_num, by decide +kernel, by decide +kernel, box_c2 s⟩ (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y s 9 11 0 21 6 4 0 0 (-1) 4 76 ⟨by norm_num, by norm_num, by norm_num, by norm_num, by decide +kernel, by decide +kernel, box_c3 s⟩ (u _) (u _) (u _) (by omega)
+  · exact farkas_ub x y s 2 11 0 21 4 10 0 1 0 4 84 ⟨by norm_num, by norm_num, by norm_num, by norm_num, by decide +kernel, by decide +kernel, box_c0 s⟩ (u _) (u _) (u _)
+  · exact farkas_ub x y s 5 7 0 21 6 4 0 (-1) 0 4 76 ⟨by norm_num, by norm_num, by norm_num, by norm_num, by decide +kernel, by decide +kernel, box_c1 s⟩ (u _) (u _) (u _)
+  · exact farkas_ub x y s 3 7 0 21 10 4 0 0 1 4 76 ⟨by norm_num, by norm_num, by norm_num, by norm_num, by decide +kernel, by decide +kernel, box_c2 s⟩ (u _) (u _) (u _)
+  · exact farkas_ub x y s 9 11 0 21 6 4 0 0 (-1) 4 76 ⟨by norm_num, by norm_num, by norm_num, by norm_num, by decide +kernel, by decide +kernel, box_c3 s⟩ (u _) (u _) (u _)
 
 theorem F_nonneg (v : V) : 0 ≤ F v := by
   obtain ⟨x, y, s⟩ := v
@@ -724,7 +712,6 @@ theorem dist_eq (v : V) : G.dist v0 v = (F v).toNat := by
     show (F w).toNat + 1 = (F v).toNat
     omega
 
-
 /-! ## Counting the spheres
 
 The sphere F = n splits into pieces: class s and the first facet i attaining the maximum. The
@@ -808,21 +795,16 @@ theorem ndiv (x y : ℕ) : Nat.div x y = x / y := rfl
 /-- f a && ... && f (a + w - 1): one piece of a kernel check. -/
 noncomputable def allI (a w : ℕ) (f : ℕ → Bool) : Bool := allR w fun t => f (Nat.add a t)
 
-theorem allI_get (a w : ℕ) (f : ℕ → Bool) (h : allI a w f = true) (k : ℕ) (h1 : a ≤ k)
-    (h2 : k < a + w) : f k = true := by
+theorem allI_get (a w : ℕ) (f : ℕ → Bool) (h : allI a w f = true) (k : ℕ) (h1 : a ≤ k := by omega)
+    (h2 : k < a + w := by omega) : f k = true := by
   have := (allR_iff _ _).1 h (k - a) (by omega)
   rwa [Nat.add_eq, Nat.add_sub_cancel' h1] at this
 
-/-- The potential tables of the distance part as natural numbers. -/
-def AW (i : ℕ) : ℕ := tgetN 374527567799396550 5 i
-
-def BW (i : ℕ) : ℕ := tgetN 746289897108871500 5 i
-
 def CW (s i : ℕ) : ℕ := tgetN (CcT s) 5 i
 
-theorem A_W (i : Fin 12) : Ac i = (AW i.val : ℤ) - 16 := rfl
+theorem A_W (i : Fin 12) : Ac i = (OMA.S_oeis_a311088.AcN i.val : ℤ) - 16 := rfl
 
-theorem B_W (i : Fin 12) : Bc i = (BW i.val : ℤ) - 16 := rfl
+theorem B_W (i : Fin 12) : Bc i = (OMA.S_oeis_a311088.BcN i.val : ℤ) - 16 := rfl
 
 theorem C_W (s : Fin 48) (i : Fin 12) : Cc s i = (CW s.val i.val : ℤ) - 16 := rfl
 
@@ -1018,12 +1000,12 @@ def certC (s : Fin 48) (i j : Fin 12) : Prop :=
 /-- j is i or a neighbour of i around the growth polygon. -/
 def nearB (i j : ℕ) : Bool := Nat.beq j i || Nat.beq j (nextF i) || Nat.beq j (prevF i)
 
-/-- certG in natural numbers: Ac = AW - 16, Bc = BW - 16, the negative terms moved across. -/
+/-- certG in natural numbers: Ac = OMA.S_oeis_a311088.AcN - 16, Bc = OMA.S_oeis_a311088.BcN - 16, the negative terms moved across. -/
 def certGN (i j : ℕ) : Bool :=
-  Nat.beq (Nat.add (Nat.add (Nat.add (Nat.mul (cf1V (Nat.add j (Nat.mul 12 i))) (AW (prevF i))) (Nat.mul (cf2V (Nat.add j (Nat.mul 12 i))) (AW (nextF i)))) (Nat.mul (cf3V (Nat.add j (Nat.mul 12 i))) (AW i))) (Nat.mul (cf0V (Nat.add j (Nat.mul 12 i))) 16))
-      (Nat.add (Nat.mul (Nat.add (Nat.add (cf1V (Nat.add j (Nat.mul 12 i))) (cf2V (Nat.add j (Nat.mul 12 i)))) (cf0V (Nat.add j (Nat.mul 12 i)))) (AW i)) (Nat.mul (cf3V (Nat.add j (Nat.mul 12 i))) (AW j))) &&
-    Nat.beq (Nat.add (Nat.add (Nat.add (Nat.mul (cf1V (Nat.add j (Nat.mul 12 i))) (BW (prevF i))) (Nat.mul (cf2V (Nat.add j (Nat.mul 12 i))) (BW (nextF i)))) (Nat.mul (cf3V (Nat.add j (Nat.mul 12 i))) (BW i))) (Nat.mul (cf0V (Nat.add j (Nat.mul 12 i))) 16))
-      (Nat.add (Nat.mul (Nat.add (Nat.add (cf1V (Nat.add j (Nat.mul 12 i))) (cf2V (Nat.add j (Nat.mul 12 i)))) (cf0V (Nat.add j (Nat.mul 12 i)))) (BW i)) (Nat.mul (cf3V (Nat.add j (Nat.mul 12 i))) (BW j)))
+  Nat.beq (Nat.add (Nat.add (Nat.add (Nat.mul (cf1V (Nat.add j (Nat.mul 12 i))) (OMA.S_oeis_a311088.AcN (prevF i))) (Nat.mul (cf2V (Nat.add j (Nat.mul 12 i))) (OMA.S_oeis_a311088.AcN (nextF i)))) (Nat.mul (cf3V (Nat.add j (Nat.mul 12 i))) (OMA.S_oeis_a311088.AcN i))) (Nat.mul (cf0V (Nat.add j (Nat.mul 12 i))) 16))
+      (Nat.add (Nat.mul (Nat.add (Nat.add (cf1V (Nat.add j (Nat.mul 12 i))) (cf2V (Nat.add j (Nat.mul 12 i)))) (cf0V (Nat.add j (Nat.mul 12 i)))) (OMA.S_oeis_a311088.AcN i)) (Nat.mul (cf3V (Nat.add j (Nat.mul 12 i))) (OMA.S_oeis_a311088.AcN j))) &&
+    Nat.beq (Nat.add (Nat.add (Nat.add (Nat.mul (cf1V (Nat.add j (Nat.mul 12 i))) (OMA.S_oeis_a311088.BcN (prevF i))) (Nat.mul (cf2V (Nat.add j (Nat.mul 12 i))) (OMA.S_oeis_a311088.BcN (nextF i)))) (Nat.mul (cf3V (Nat.add j (Nat.mul 12 i))) (OMA.S_oeis_a311088.BcN i))) (Nat.mul (cf0V (Nat.add j (Nat.mul 12 i))) 16))
+      (Nat.add (Nat.mul (Nat.add (Nat.add (cf1V (Nat.add j (Nat.mul 12 i))) (cf2V (Nat.add j (Nat.mul 12 i)))) (cf0V (Nat.add j (Nat.mul 12 i)))) (OMA.S_oeis_a311088.BcN i)) (Nat.mul (cf3V (Nat.add j (Nat.mul 12 i))) (OMA.S_oeis_a311088.BcN j)))
 
 /-- certC in natural numbers: Cc = CW - 16, the negative terms moved across. -/
 def certCN (s i j : ℕ) : Bool :=
@@ -1055,11 +1037,11 @@ def certCK4 : PLift (allI 40 8 certS = true) :=
 
 theorem cert_ok (s : ℕ) (hs : s < 48) : certS s = true := by
   rcases (show s < 10 ∨ (10 ≤ s ∧ s < 20) ∨ (20 ≤ s ∧ s < 30) ∨ (30 ≤ s ∧ s < 40) ∨ 40 ≤ s by omega) with h | h | h | h | h
-  · exact allI_get _ _ _ certCK0.down s (by omega) (by omega)
-  · exact allI_get _ _ _ certCK1.down s (by omega) (by omega)
-  · exact allI_get _ _ _ certCK2.down s (by omega) (by omega)
-  · exact allI_get _ _ _ certCK3.down s (by omega) (by omega)
-  · exact allI_get _ _ _ certCK4.down s (by omega) (by omega)
+  · exact allI_get _ _ _ certCK0.down s
+  · exact allI_get _ _ _ certCK1.down s
+  · exact allI_get _ _ _ certCK2.down s
+  · exact allI_get _ _ _ certCK3.down s
+  · exact allI_get _ _ _ certCK4.down s
 
 theorem beq_ff (x y : ℕ) (h : x ≠ y) : Nat.beq x y = false := by
   cases hb : Nat.beq x y
@@ -1609,13 +1591,6 @@ theorem b_shift (n : ℕ) (hn : 1 ≤ n) : b (n + 80) = b n + 2 * dv (n - 1) := 
     Nat.add_mul_div_left _ _ (by norm_num : 0 < 40)]
   ring
 
-/-- b on the residue class of 1 + j mod 40. -/
-theorem b_res (k j : ℕ) (hj : j < 40) : b (40 * k + (1 + j)) = dv j * k + tblV j := by
-  rw [b, if_neg (show ¬ (40 * k + (1 + j) < 1) by omega),
-    show 40 * k + (1 + j) - 1 = j + 40 * k by omega, dv, dv, Nat.add_mul_mod_self_left,
-    Nat.add_mul_div_left _ _ (by norm_num : 0 < 40), Nat.mod_eq_of_lt hj, Nat.div_eq_of_lt hj]
-  ring
-
 /-- The window at n = 14 + r: every piece length is nonnegative, the closed form agrees with b, and
 the growth over 80 terms agrees with the steps. -/
 noncomputable def periodR (r : ℕ) : Bool :=
@@ -1753,46 +1728,46 @@ theorem period_facts (r : ℕ) (hr : r < 80) :
     (sumR 48 fun s => sumR 12 fun i => cond (divN s i r) (mhkV i) 0) = 2 * dv (13 + r) := by
   have h : periodR r = true := by
     rcases (show r < 2 ∨ (2 ≤ r ∧ r < 4) ∨ (4 ≤ r ∧ r < 6) ∨ (6 ≤ r ∧ r < 8) ∨ (8 ≤ r ∧ r < 10) ∨ (10 ≤ r ∧ r < 12) ∨ (12 ≤ r ∧ r < 14) ∨ (14 ≤ r ∧ r < 16) ∨ (16 ≤ r ∧ r < 18) ∨ (18 ≤ r ∧ r < 20) ∨ (20 ≤ r ∧ r < 22) ∨ (22 ≤ r ∧ r < 24) ∨ (24 ≤ r ∧ r < 26) ∨ (26 ≤ r ∧ r < 28) ∨ (28 ≤ r ∧ r < 30) ∨ (30 ≤ r ∧ r < 32) ∨ (32 ≤ r ∧ r < 34) ∨ (34 ≤ r ∧ r < 36) ∨ (36 ≤ r ∧ r < 38) ∨ (38 ≤ r ∧ r < 40) ∨ (40 ≤ r ∧ r < 42) ∨ (42 ≤ r ∧ r < 44) ∨ (44 ≤ r ∧ r < 46) ∨ (46 ≤ r ∧ r < 48) ∨ (48 ≤ r ∧ r < 50) ∨ (50 ≤ r ∧ r < 52) ∨ (52 ≤ r ∧ r < 54) ∨ (54 ≤ r ∧ r < 56) ∨ (56 ≤ r ∧ r < 58) ∨ (58 ≤ r ∧ r < 60) ∨ (60 ≤ r ∧ r < 62) ∨ (62 ≤ r ∧ r < 64) ∨ (64 ≤ r ∧ r < 66) ∨ (66 ≤ r ∧ r < 68) ∨ (68 ≤ r ∧ r < 70) ∨ (70 ≤ r ∧ r < 72) ∨ (72 ≤ r ∧ r < 74) ∨ (74 ≤ r ∧ r < 76) ∨ (76 ≤ r ∧ r < 78) ∨ 78 ≤ r by omega) with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-    · exact allI_get _ _ _ periodK0.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK1.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK2.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK3.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK4.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK5.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK6.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK7.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK8.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK9.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK10.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK11.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK12.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK13.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK14.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK15.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK16.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK17.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK18.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK19.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK20.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK21.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK22.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK23.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK24.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK25.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK26.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK27.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK28.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK29.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK30.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK31.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK32.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK33.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK34.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK35.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK36.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK37.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK38.down r (by omega) (by omega)
-    · exact allI_get _ _ _ periodK39.down r (by omega) (by omega)
+    · exact allI_get _ _ _ periodK0.down r
+    · exact allI_get _ _ _ periodK1.down r
+    · exact allI_get _ _ _ periodK2.down r
+    · exact allI_get _ _ _ periodK3.down r
+    · exact allI_get _ _ _ periodK4.down r
+    · exact allI_get _ _ _ periodK5.down r
+    · exact allI_get _ _ _ periodK6.down r
+    · exact allI_get _ _ _ periodK7.down r
+    · exact allI_get _ _ _ periodK8.down r
+    · exact allI_get _ _ _ periodK9.down r
+    · exact allI_get _ _ _ periodK10.down r
+    · exact allI_get _ _ _ periodK11.down r
+    · exact allI_get _ _ _ periodK12.down r
+    · exact allI_get _ _ _ periodK13.down r
+    · exact allI_get _ _ _ periodK14.down r
+    · exact allI_get _ _ _ periodK15.down r
+    · exact allI_get _ _ _ periodK16.down r
+    · exact allI_get _ _ _ periodK17.down r
+    · exact allI_get _ _ _ periodK18.down r
+    · exact allI_get _ _ _ periodK19.down r
+    · exact allI_get _ _ _ periodK20.down r
+    · exact allI_get _ _ _ periodK21.down r
+    · exact allI_get _ _ _ periodK22.down r
+    · exact allI_get _ _ _ periodK23.down r
+    · exact allI_get _ _ _ periodK24.down r
+    · exact allI_get _ _ _ periodK25.down r
+    · exact allI_get _ _ _ periodK26.down r
+    · exact allI_get _ _ _ periodK27.down r
+    · exact allI_get _ _ _ periodK28.down r
+    · exact allI_get _ _ _ periodK29.down r
+    · exact allI_get _ _ _ periodK30.down r
+    · exact allI_get _ _ _ periodK31.down r
+    · exact allI_get _ _ _ periodK32.down r
+    · exact allI_get _ _ _ periodK33.down r
+    · exact allI_get _ _ _ periodK34.down r
+    · exact allI_get _ _ _ periodK35.down r
+    · exact allI_get _ _ _ periodK36.down r
+    · exact allI_get _ _ _ periodK37.down r
+    · exact allI_get _ _ _ periodK38.down r
+    · exact allI_get _ _ _ periodK39.down r
   simp only [periodR, Bool.and_eq_true, Nat.beq_eq, Nat.add_eq, Nat.mul_eq, Nat.sub_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨fun s hs i hi hd => ?_, h2, h3⟩
@@ -1899,9 +1874,9 @@ theorem small_box (x y : ℤ) (s : Fin 48) (h : F (x, y, s) ≤ 13) :
   omega
 
 /-- Potential i at the box point ((a : ℤ) - 3, (b : ℤ) - 3, s) is PtN i a b s - NtN i a b. -/
-def PtN (i a b s : ℕ) : ℕ := Nat.add (Nat.add (Nat.add (Nat.mul (AW i) a) 96) (Nat.mul (BW i) b)) (CW s i)
+def PtN (i a b s : ℕ) : ℕ := Nat.add (Nat.add (Nat.add (Nat.mul (OMA.S_oeis_a311088.AcN i) a) 96) (Nat.mul (OMA.S_oeis_a311088.BcN i) b)) (CW s i)
 
-def NtN (i a b : ℕ) : ℕ := Nat.add (Nat.add (Nat.add (Nat.mul (AW i) 3) (Nat.mul (BW i) 3)) 16) (Nat.add (Nat.mul 16 a) (Nat.mul 16 b))
+def NtN (i a b : ℕ) : ℕ := Nat.add (Nat.add (Nat.add (Nat.mul (OMA.S_oeis_a311088.AcN i) 3) (Nat.mul (OMA.S_oeis_a311088.BcN i) 3)) 16) (Nat.add (Nat.mul 16 a) (Nat.mul 16 b))
 
 theorem pot_box (a b : ℕ) (s : Fin 48) (i : Fin 12) :
     pot ((a : ℤ) - 3, (b : ℤ) - 3, s) i = (PtN i.val a b s.val : ℤ) - NtN i.val a b := by
@@ -1948,8 +1923,8 @@ def smallK1 : PLift (allI 12 2 smallR = true) :=
 theorem small_eq (n : ℕ) (h1 : 0 ≤ n) (h2 : n < 14) : cntB n = b n := by
   have h : smallR n = true := by
     rcases (show n < 12 ∨ 12 ≤ n by omega) with h | h
-    · exact allI_get _ _ _ smallK0.down n (by omega) (by omega)
-    · exact allI_get _ _ _ smallK1.down n (by omega) (by omega)
+    · exact allI_get _ _ _ smallK0.down n
+    · exact allI_get _ _ _ smallK1.down n
   simpa only [smallR, Nat.beq_eq] using h
 
 /-- The box points by natural-number coordinates. -/
@@ -2024,200 +1999,8 @@ theorem a_eq_b (n : ℕ) : a n = b n := by
     rw [S_eq_b n h] at h1
     exact_mod_cast h1
 
-def dconst_baseK : PLift (∀ r : ℕ, r < 40 → dtabV r = 144) :=
-  ⟨by decide +kernel⟩
-
-theorem dconst_base : ∀ r : ℕ, r < 40 → dtabV r = 144 := dconst_baseK.down
-
-theorem dv_const : ∀ t : ℕ, dv t = 144 := by
-  intro t
-  rw [dv]
-  exact dconst_base _ (Nat.mod_lt _ (by norm_num))
-
-/-- The step a(n + 40) = a(n) + 144 for n ≥ 1. -/
-theorem a_step (n : ℕ) (hn : 1 ≤ n) : a (n + 40) = a n + 144 := by
-  rw [a_eq_b, a_eq_b, b_step n hn, dv_const]
-
 /-! The steps and the values on one period, by the kernel in pieces of 8 residues, and the closed form
 per residue on each piece. -/
-
-def closedK0 : PLift (dv 0 = 144 ∧ tblV 0 = 4 ∧ dv 1 = 144 ∧ tblV 1 = 8 ∧ dv 2 = 144 ∧ tblV 2 = 12 ∧ dv 3 = 144 ∧ tblV 3 = 15 ∧ dv 4 = 144 ∧ tblV 4 = 17 ∧ dv 5 = 144 ∧ tblV 5 = 20 ∧ dv 6 = 144 ∧ tblV 6 = 24 ∧ dv 7 = 144 ∧ tblV 7 = 29) :=
-  ⟨by decide +kernel⟩
-
-def closedK1 : PLift (dv 8 = 144 ∧ tblV 8 = 34 ∧ dv 9 = 144 ∧ tblV 9 = 37 ∧ dv 10 = 144 ∧ tblV 10 = 40 ∧ dv 11 = 144 ∧ tblV 11 = 43 ∧ dv 12 = 144 ∧ tblV 12 = 46 ∧ dv 13 = 144 ∧ tblV 13 = 50 ∧ dv 14 = 144 ∧ tblV 14 = 53 ∧ dv 15 = 144 ∧ tblV 15 = 57) :=
-  ⟨by decide +kernel⟩
-
-def closedK2 : PLift (dv 16 = 144 ∧ tblV 16 = 62 ∧ dv 17 = 144 ∧ tblV 17 = 66 ∧ dv 18 = 144 ∧ tblV 18 = 70 ∧ dv 19 = 144 ∧ tblV 19 = 72 ∧ dv 20 = 144 ∧ tblV 20 = 74 ∧ dv 21 = 144 ∧ tblV 21 = 78 ∧ dv 22 = 144 ∧ tblV 22 = 82 ∧ dv 23 = 144 ∧ tblV 23 = 87) :=
-  ⟨by decide +kernel⟩
-
-def closedK3 : PLift (dv 24 = 144 ∧ tblV 24 = 91 ∧ dv 25 = 144 ∧ tblV 25 = 94 ∧ dv 26 = 144 ∧ tblV 26 = 98 ∧ dv 27 = 144 ∧ tblV 27 = 101 ∧ dv 28 = 144 ∧ tblV 28 = 104 ∧ dv 29 = 144 ∧ tblV 29 = 107 ∧ dv 30 = 144 ∧ tblV 30 = 110 ∧ dv 31 = 144 ∧ tblV 31 = 115) :=
-  ⟨by decide +kernel⟩
-
-def closedK4 : PLift (dv 32 = 144 ∧ tblV 32 = 120 ∧ dv 33 = 144 ∧ tblV 33 = 124 ∧ dv 34 = 144 ∧ tblV 34 = 127 ∧ dv 35 = 144 ∧ tblV 35 = 129 ∧ dv 36 = 144 ∧ tblV 36 = 132 ∧ dv 37 = 144 ∧ tblV 37 = 136 ∧ dv 38 = 144 ∧ tblV 38 = 140 ∧ dv 39 = 144 ∧ tblV 39 = 144) :=
-  ⟨by decide +kernel⟩
-
-theorem a_closed0 (k : ℕ) :
-    a (40 * k + 1) = 144 * k + 4 ∧
-    a (40 * k + 2) = 144 * k + 8 ∧
-    a (40 * k + 3) = 144 * k + 12 ∧
-    a (40 * k + 4) = 144 * k + 15 ∧
-    a (40 * k + 5) = 144 * k + 17 ∧
-    a (40 * k + 6) = 144 * k + 20 ∧
-    a (40 * k + 7) = 144 * k + 24 ∧
-    a (40 * k + 8) = 144 * k + 29 := by
-  obtain ⟨c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15⟩ := closedK0.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 40 * k + 1 = 40 * k + (1 + 0) from rfl, b_res k 0 (by decide), c0, c1]
-  · rw [show 40 * k + 2 = 40 * k + (1 + 1) from rfl, b_res k 1 (by decide), c2, c3]
-  · rw [show 40 * k + 3 = 40 * k + (1 + 2) from rfl, b_res k 2 (by decide), c4, c5]
-  · rw [show 40 * k + 4 = 40 * k + (1 + 3) from rfl, b_res k 3 (by decide), c6, c7]
-  · rw [show 40 * k + 5 = 40 * k + (1 + 4) from rfl, b_res k 4 (by decide), c8, c9]
-  · rw [show 40 * k + 6 = 40 * k + (1 + 5) from rfl, b_res k 5 (by decide), c10, c11]
-  · rw [show 40 * k + 7 = 40 * k + (1 + 6) from rfl, b_res k 6 (by decide), c12, c13]
-  · rw [show 40 * k + 8 = 40 * k + (1 + 7) from rfl, b_res k 7 (by decide), c14, c15]
-
-theorem a_closed1 (k : ℕ) :
-    a (40 * k + 9) = 144 * k + 34 ∧
-    a (40 * k + 10) = 144 * k + 37 ∧
-    a (40 * k + 11) = 144 * k + 40 ∧
-    a (40 * k + 12) = 144 * k + 43 ∧
-    a (40 * k + 13) = 144 * k + 46 ∧
-    a (40 * k + 14) = 144 * k + 50 ∧
-    a (40 * k + 15) = 144 * k + 53 ∧
-    a (40 * k + 16) = 144 * k + 57 := by
-  obtain ⟨c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26, c27, c28, c29, c30, c31⟩ := closedK1.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 40 * k + 9 = 40 * k + (1 + 8) from rfl, b_res k 8 (by decide), c16, c17]
-  · rw [show 40 * k + 10 = 40 * k + (1 + 9) from rfl, b_res k 9 (by decide), c18, c19]
-  · rw [show 40 * k + 11 = 40 * k + (1 + 10) from rfl, b_res k 10 (by decide), c20, c21]
-  · rw [show 40 * k + 12 = 40 * k + (1 + 11) from rfl, b_res k 11 (by decide), c22, c23]
-  · rw [show 40 * k + 13 = 40 * k + (1 + 12) from rfl, b_res k 12 (by decide), c24, c25]
-  · rw [show 40 * k + 14 = 40 * k + (1 + 13) from rfl, b_res k 13 (by decide), c26, c27]
-  · rw [show 40 * k + 15 = 40 * k + (1 + 14) from rfl, b_res k 14 (by decide), c28, c29]
-  · rw [show 40 * k + 16 = 40 * k + (1 + 15) from rfl, b_res k 15 (by decide), c30, c31]
-
-theorem a_closed2 (k : ℕ) :
-    a (40 * k + 17) = 144 * k + 62 ∧
-    a (40 * k + 18) = 144 * k + 66 ∧
-    a (40 * k + 19) = 144 * k + 70 ∧
-    a (40 * k + 20) = 144 * k + 72 ∧
-    a (40 * k + 21) = 144 * k + 74 ∧
-    a (40 * k + 22) = 144 * k + 78 ∧
-    a (40 * k + 23) = 144 * k + 82 ∧
-    a (40 * k + 24) = 144 * k + 87 := by
-  obtain ⟨c32, c33, c34, c35, c36, c37, c38, c39, c40, c41, c42, c43, c44, c45, c46, c47⟩ := closedK2.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 40 * k + 17 = 40 * k + (1 + 16) from rfl, b_res k 16 (by decide), c32, c33]
-  · rw [show 40 * k + 18 = 40 * k + (1 + 17) from rfl, b_res k 17 (by decide), c34, c35]
-  · rw [show 40 * k + 19 = 40 * k + (1 + 18) from rfl, b_res k 18 (by decide), c36, c37]
-  · rw [show 40 * k + 20 = 40 * k + (1 + 19) from rfl, b_res k 19 (by decide), c38, c39]
-  · rw [show 40 * k + 21 = 40 * k + (1 + 20) from rfl, b_res k 20 (by decide), c40, c41]
-  · rw [show 40 * k + 22 = 40 * k + (1 + 21) from rfl, b_res k 21 (by decide), c42, c43]
-  · rw [show 40 * k + 23 = 40 * k + (1 + 22) from rfl, b_res k 22 (by decide), c44, c45]
-  · rw [show 40 * k + 24 = 40 * k + (1 + 23) from rfl, b_res k 23 (by decide), c46, c47]
-
-theorem a_closed3 (k : ℕ) :
-    a (40 * k + 25) = 144 * k + 91 ∧
-    a (40 * k + 26) = 144 * k + 94 ∧
-    a (40 * k + 27) = 144 * k + 98 ∧
-    a (40 * k + 28) = 144 * k + 101 ∧
-    a (40 * k + 29) = 144 * k + 104 ∧
-    a (40 * k + 30) = 144 * k + 107 ∧
-    a (40 * k + 31) = 144 * k + 110 ∧
-    a (40 * k + 32) = 144 * k + 115 := by
-  obtain ⟨c48, c49, c50, c51, c52, c53, c54, c55, c56, c57, c58, c59, c60, c61, c62, c63⟩ := closedK3.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 40 * k + 25 = 40 * k + (1 + 24) from rfl, b_res k 24 (by decide), c48, c49]
-  · rw [show 40 * k + 26 = 40 * k + (1 + 25) from rfl, b_res k 25 (by decide), c50, c51]
-  · rw [show 40 * k + 27 = 40 * k + (1 + 26) from rfl, b_res k 26 (by decide), c52, c53]
-  · rw [show 40 * k + 28 = 40 * k + (1 + 27) from rfl, b_res k 27 (by decide), c54, c55]
-  · rw [show 40 * k + 29 = 40 * k + (1 + 28) from rfl, b_res k 28 (by decide), c56, c57]
-  · rw [show 40 * k + 30 = 40 * k + (1 + 29) from rfl, b_res k 29 (by decide), c58, c59]
-  · rw [show 40 * k + 31 = 40 * k + (1 + 30) from rfl, b_res k 30 (by decide), c60, c61]
-  · rw [show 40 * k + 32 = 40 * k + (1 + 31) from rfl, b_res k 31 (by decide), c62, c63]
-
-theorem a_closed4 (k : ℕ) :
-    a (40 * k + 33) = 144 * k + 120 ∧
-    a (40 * k + 34) = 144 * k + 124 ∧
-    a (40 * k + 35) = 144 * k + 127 ∧
-    a (40 * k + 36) = 144 * k + 129 ∧
-    a (40 * k + 37) = 144 * k + 132 ∧
-    a (40 * k + 38) = 144 * k + 136 ∧
-    a (40 * k + 39) = 144 * k + 140 ∧
-    a (40 * k + 40) = 144 * k + 144 := by
-  obtain ⟨c64, c65, c66, c67, c68, c69, c70, c71, c72, c73, c74, c75, c76, c77, c78, c79⟩ := closedK4.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 40 * k + 33 = 40 * k + (1 + 32) from rfl, b_res k 32 (by decide), c64, c65]
-  · rw [show 40 * k + 34 = 40 * k + (1 + 33) from rfl, b_res k 33 (by decide), c66, c67]
-  · rw [show 40 * k + 35 = 40 * k + (1 + 34) from rfl, b_res k 34 (by decide), c68, c69]
-  · rw [show 40 * k + 36 = 40 * k + (1 + 35) from rfl, b_res k 35 (by decide), c70, c71]
-  · rw [show 40 * k + 37 = 40 * k + (1 + 36) from rfl, b_res k 36 (by decide), c72, c73]
-  · rw [show 40 * k + 38 = 40 * k + (1 + 37) from rfl, b_res k 37 (by decide), c74, c75]
-  · rw [show 40 * k + 39 = 40 * k + (1 + 38) from rfl, b_res k 38 (by decide), c76, c77]
-  · rw [show 40 * k + 40 = 40 * k + (1 + 39) from rfl, b_res k 39 (by decide), c78, c79]
-
-/-- The closed form per residue of n mod 40, for n ≥ 1. -/
-theorem a_closed (k : ℕ) :
-    a (40 * k + 1) = 144 * k + 4 ∧
-    a (40 * k + 2) = 144 * k + 8 ∧
-    a (40 * k + 3) = 144 * k + 12 ∧
-    a (40 * k + 4) = 144 * k + 15 ∧
-    a (40 * k + 5) = 144 * k + 17 ∧
-    a (40 * k + 6) = 144 * k + 20 ∧
-    a (40 * k + 7) = 144 * k + 24 ∧
-    a (40 * k + 8) = 144 * k + 29 ∧
-    a (40 * k + 9) = 144 * k + 34 ∧
-    a (40 * k + 10) = 144 * k + 37 ∧
-    a (40 * k + 11) = 144 * k + 40 ∧
-    a (40 * k + 12) = 144 * k + 43 ∧
-    a (40 * k + 13) = 144 * k + 46 ∧
-    a (40 * k + 14) = 144 * k + 50 ∧
-    a (40 * k + 15) = 144 * k + 53 ∧
-    a (40 * k + 16) = 144 * k + 57 ∧
-    a (40 * k + 17) = 144 * k + 62 ∧
-    a (40 * k + 18) = 144 * k + 66 ∧
-    a (40 * k + 19) = 144 * k + 70 ∧
-    a (40 * k + 20) = 144 * k + 72 ∧
-    a (40 * k + 21) = 144 * k + 74 ∧
-    a (40 * k + 22) = 144 * k + 78 ∧
-    a (40 * k + 23) = 144 * k + 82 ∧
-    a (40 * k + 24) = 144 * k + 87 ∧
-    a (40 * k + 25) = 144 * k + 91 ∧
-    a (40 * k + 26) = 144 * k + 94 ∧
-    a (40 * k + 27) = 144 * k + 98 ∧
-    a (40 * k + 28) = 144 * k + 101 ∧
-    a (40 * k + 29) = 144 * k + 104 ∧
-    a (40 * k + 30) = 144 * k + 107 ∧
-    a (40 * k + 31) = 144 * k + 110 ∧
-    a (40 * k + 32) = 144 * k + 115 ∧
-    a (40 * k + 33) = 144 * k + 120 ∧
-    a (40 * k + 34) = 144 * k + 124 ∧
-    a (40 * k + 35) = 144 * k + 127 ∧
-    a (40 * k + 36) = 144 * k + 129 ∧
-    a (40 * k + 37) = 144 * k + 132 ∧
-    a (40 * k + 38) = 144 * k + 136 ∧
-    a (40 * k + 39) = 144 * k + 140 ∧
-    a (40 * k + 40) = 144 * k + 144 := by
-  obtain ⟨x0, x1, x2, x3, x4, x5, x6, x7⟩ := a_closed0 k
-  obtain ⟨x8, x9, x10, x11, x12, x13, x14, x15⟩ := a_closed1 k
-  obtain ⟨x16, x17, x18, x19, x20, x21, x22, x23⟩ := a_closed2 k
-  obtain ⟨x24, x25, x26, x27, x28, x29, x30, x31⟩ := a_closed3 k
-  obtain ⟨x32, x33, x34, x35, x36, x37, x38, x39⟩ := a_closed4 k
-  exact ⟨x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31, x32, x33, x34, x35, x36, x37, x38, x39⟩
-
-def controlsK : PLift ((List.range 50).map b = [1, 4, 8, 12, 15, 17, 20, 24, 29, 34, 37, 40, 43, 46, 50, 53, 57, 62, 66, 70, 72, 74, 78, 82, 87, 91, 94, 98, 101, 104, 107, 110, 115, 120, 124, 127, 129, 132, 136, 140, 144, 148, 152, 156, 159, 161, 164, 168, 173, 178]) :=
-  ⟨by decide +kernel⟩
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 4, 8, 12, 15, 17, 20, 24, 29, 34, 37, 40, 43, 46, 50, 53, 57, 62, 66, 70, 72, 74, 78, 82, 87, 91, 94, 98, 101, 104, 107, 110, 115, 120, 124, 127, 129, 132, 136, 140, 144, 148, 152, 156, 159, 161, 164, 168, 173, 178] := by
-  rw [show a = b from funext a_eq_b]
-  exact controlsK.down
 
 /-! The steps satisfy the recurrence, on one period of the residues (negative terms moved across). -/
 
@@ -2386,56 +2169,6 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 10 - X ^ 9 + X ^ 6 - 2
 
 /-- The recurrence. -/
 theorem recur : ∀ n : ℕ, 10 < n → (a n : ℤ) = a (n - 1) - a (n - 4) + 2 * a (n - 5) - a (n - 6) + a (n - 9) - a (n - 10) := Count.recur
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 4, 8, 12, 15, 17, 20, 24, 29, 34, 37, 40, 43, 46, 50, 53, 57, 62, 66, 70, 72, 74, 78, 82, 87, 91, 94, 98, 101, 104, 107, 110, 115, 120, 124, 127, 129, 132, 136, 140, 144, 148, 152, 156, 159, 161, 164, 168, 173, 178] := Count.controls
-
-/-- The step a(n + 40) = a(n) + 144 for n ≥ 1. -/
-theorem a_step (n : ℕ) (hn : 1 ≤ n) : a (n + 40) = a n + 144 := Count.a_step n hn
-
-/-- The closed form per residue of n mod 40, for n ≥ 1. -/
-theorem a_closed (k : ℕ) :
-    a (40 * k + 1) = 144 * k + 4 ∧
-    a (40 * k + 2) = 144 * k + 8 ∧
-    a (40 * k + 3) = 144 * k + 12 ∧
-    a (40 * k + 4) = 144 * k + 15 ∧
-    a (40 * k + 5) = 144 * k + 17 ∧
-    a (40 * k + 6) = 144 * k + 20 ∧
-    a (40 * k + 7) = 144 * k + 24 ∧
-    a (40 * k + 8) = 144 * k + 29 ∧
-    a (40 * k + 9) = 144 * k + 34 ∧
-    a (40 * k + 10) = 144 * k + 37 ∧
-    a (40 * k + 11) = 144 * k + 40 ∧
-    a (40 * k + 12) = 144 * k + 43 ∧
-    a (40 * k + 13) = 144 * k + 46 ∧
-    a (40 * k + 14) = 144 * k + 50 ∧
-    a (40 * k + 15) = 144 * k + 53 ∧
-    a (40 * k + 16) = 144 * k + 57 ∧
-    a (40 * k + 17) = 144 * k + 62 ∧
-    a (40 * k + 18) = 144 * k + 66 ∧
-    a (40 * k + 19) = 144 * k + 70 ∧
-    a (40 * k + 20) = 144 * k + 72 ∧
-    a (40 * k + 21) = 144 * k + 74 ∧
-    a (40 * k + 22) = 144 * k + 78 ∧
-    a (40 * k + 23) = 144 * k + 82 ∧
-    a (40 * k + 24) = 144 * k + 87 ∧
-    a (40 * k + 25) = 144 * k + 91 ∧
-    a (40 * k + 26) = 144 * k + 94 ∧
-    a (40 * k + 27) = 144 * k + 98 ∧
-    a (40 * k + 28) = 144 * k + 101 ∧
-    a (40 * k + 29) = 144 * k + 104 ∧
-    a (40 * k + 30) = 144 * k + 107 ∧
-    a (40 * k + 31) = 144 * k + 110 ∧
-    a (40 * k + 32) = 144 * k + 115 ∧
-    a (40 * k + 33) = 144 * k + 120 ∧
-    a (40 * k + 34) = 144 * k + 124 ∧
-    a (40 * k + 35) = 144 * k + 127 ∧
-    a (40 * k + 36) = 144 * k + 129 ∧
-    a (40 * k + 37) = 144 * k + 132 ∧
-    a (40 * k + 38) = 144 * k + 136 ∧
-    a (40 * k + 39) = 144 * k + 140 ∧
-    a (40 * k + 40) = 144 * k + 144 := Count.a_closed k
 
 open PowerSeries in
 /-- main of the statement, word for word. -/

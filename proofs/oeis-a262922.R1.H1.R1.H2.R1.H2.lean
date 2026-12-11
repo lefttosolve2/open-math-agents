@@ -1,9 +1,10 @@
 import OMAReductions.R_oeis_a262922_R1_H1_R1_H2_R1
 import Mathlib
+set_option maxHeartbeats 1000000 in
+section
 
 -- Step oeis-a262922.R1.H1.R1.H2.R1.H2 (proverK1q).
 -- Everything below up to the final theorem is the merged proof proofs/oeis-a262922.R1.H1.lean
--- copied verbatim (credit to its authors: @Takagi-Masao, @yxchen-leo and the others named in it),
 -- with its final theorem renamed from OMA.solution to OMA.rootSolution_a262922_R1H1.
 
 /-!
@@ -23,15 +24,12 @@ The proof splits on the class increments `s n = a(n+T) - a n`:
   progressions collide at their four possible seeds, and the collision yields
   a shorter positive affine period.  Strong induction on `T` excludes this.
 
-The second part is the period descent of @yxchen-leo (PR #224529); the first
 part is the `d = 1` classification of the A262922 work.
 -/
-
 
 -- Step oeis-a262922.R1.H1.R1.H2.R1.H1: hypothesis H1 of reduction
 -- oeis-a262922.R1.H1.R1.H2.R1 (the integral-slope, `d = 1`, case of the
 -- non-prime-power period of the reset-free branch of A262922).
--- Credit: @Takagi-Masao
 
 /-!
 Step `oeis-a262922.R1.H1.R1.H2.R1.H1` of A262922.
@@ -49,7 +47,6 @@ The file is self-contained: the helper lemmas of the merged `R1` and `R2`
 reductions are reproduced here because a step's file may import only its own
 reduction.
 -/
-
 
 namespace A262922
 
@@ -311,8 +308,6 @@ end A262922
 
 namespace D1
 
-
-
 /-!
 # The `d = 1` case of OEIS A262922 — setup and excursion classification
 
@@ -325,7 +320,6 @@ congruences of its divides are solvable.  The main result of this file is that
 the compatible excursions are exactly `S1, S2, S3, S6, S5`.
 -/
 
-
 /-- A step of the `d = 1` walk: an addition, or a division by `g ≥ 2`. -/
 inductive Step where
   | add : Step
@@ -334,13 +328,11 @@ inductive Step where
 
 open Step
 
-set_option maxHeartbeats 1000000 in
 /-- The next value of a legal step, or `none`. -/
 def nxt (a : ℕ) : Step → Option ℕ
   | add => if a + 1 ≤ 5 then some (a + 1) else none
   | div g => if 1 < g ∧ g ∣ a then some (a / g) else none
 
-set_option maxHeartbeats 1000000 in
 /-- Run a list of steps from a starting value. -/
 def run (a : ℕ) : List Step → Option ℕ
   | [] => some a
@@ -348,21 +340,17 @@ def run (a : ℕ) : List Step → Option ℕ
 
 @[simp] theorem run_nil (a : ℕ) : run a [] = some a := rfl
 
-set_option maxHeartbeats 1000000 in
 theorem run_cons (a : ℕ) (s : Step) (rest : List Step) :
     run a (s :: rest) = (nxt a s).bind fun b => run b rest := rfl
 
-set_option maxHeartbeats 1000000 in
 theorem run_cons_some {a b : ℕ} {s : Step} {rest : List Step}
     (h : nxt a s = some b) : run a (s :: rest) = run b rest := by
   rw [run_cons, h]; rfl
 
-set_option maxHeartbeats 1000000 in
 theorem run_cons_none {a : ℕ} {s : Step} {rest : List Step}
     (h : nxt a s = none) : run a (s :: rest) = none := by
   rw [run_cons, h]; rfl
 
-set_option maxHeartbeats 1000000 in
 /-- The divides of a list of steps, as `(g, offset)` pairs. -/
 def divides : List Step → List (ℕ × ℕ)
   | [] => []
@@ -371,81 +359,55 @@ def divides : List Step → List (ℕ × ℕ)
        | add => []
        | div g => [(g, 0)]) ++ (divides rest).map (fun q => (q.1, q.2 + 1))
 
-set_option maxHeartbeats 1000000 in
 /-- `p` satisfies the class congruences of `E`. -/
 def CompatibleAt (p : ℕ) (E : List Step) : Prop :=
   ∀ q ∈ divides E, (p + q.2 + 2) % q.1 = 0
 
-set_option maxHeartbeats 1000000 in
 /-- `E` is compatible if some start position in `[0,60)` works.  The possible
 divisors are `2,3,4,5,6`, so `60` is a common multiple and the bound is
 harmless. -/
 def Compatible (E : List Step) : Prop := ∃ p : ℕ, CompatibleAt p E
 
-set_option maxHeartbeats 1000000 in
 /-- The walk never visits `1` in its interior: every proper nonempty prefix
 does not end at `1`. -/
 def NoInteriorOne (E : List Step) : Prop :=
   ∀ i, 0 < i → i < E.length → run 1 (E.take i) ≠ some 1
 
-set_option maxHeartbeats 1000000 in
 /-- No four consecutive additions. -/
 def NoFourAdds (E : List Step) : Prop :=
   ∀ i, i + 3 < E.length →
     ¬ (E[i]? = some add ∧ E[i+1]? = some add ∧ E[i+2]? = some add ∧ E[i+3]? = some add)
 
-set_option maxHeartbeats 1000000 in
 /-- An excursion (of positive length). -/
 def IsExcursion (E : List Step) : Prop :=
   0 < E.length ∧ run 1 E = some 1 ∧ NoInteriorOne E ∧ NoFourAdds E
 
-set_option maxHeartbeats 1000000 in
 /-- The five compatible excursions. -/
 def S1 : List Step := [add, div 2]
-set_option maxHeartbeats 1000000 in
 def S2 : List Step := [add, add, div 3]
-set_option maxHeartbeats 1000000 in
 def S3 : List Step := [add, add, add, div 4]
-set_option maxHeartbeats 1000000 in
 def S6 : List Step := [add, add, add, div 2, add, div 3]
-set_option maxHeartbeats 1000000 in
 def S5 : List Step := [add, add, add, div 2, add, add, add, div 5]
 
 -- Basic checks that the five lists are excursions.
 
-example : run 1 S1 = some 1 := by decide
-example : run 1 S2 = some 1 := by decide
-example : run 1 S3 = some 1 := by decide
-example : run 1 S6 = some 1 := by decide
-example : run 1 S5 = some 1 := by decide
-
-example : divides S1 = [(2, 1)] := by decide
-example : divides S2 = [(3, 2)] := by decide
-example : divides S3 = [(4, 3)] := by decide
-example : divides S6 = [(2, 3), (3, 5)] := by decide
-example : divides S5 = [(2, 3), (5, 7)] := by decide
-
 /-! ## Membership of a divide in `divides` -/
 
-set_option maxHeartbeats 1000000 in
 theorem mem_divides_cons_self {g : ℕ} {rest : List Step} :
     (g, 0) ∈ divides (div g :: rest) := by
   unfold divides
   simp
 
-set_option maxHeartbeats 1000000 in
 theorem mem_divides_cons_tail {g : ℕ} {rest : List Step} {q : ℕ × ℕ}
     (h : q ∈ divides rest) : (q.1, q.2 + 1) ∈ divides (div g :: rest) := by
   unfold divides
   simp [h]
 
-set_option maxHeartbeats 1000000 in
 theorem mem_divides_cons_tail_add {rest : List Step} {q : ℕ × ℕ}
     (h : q ∈ divides rest) : (q.1, q.2 + 1) ∈ divides (add :: rest) := by
   unfold divides
   simp [h]
 
-set_option maxHeartbeats 1000000 in
 /-- A divide at position `i` gives the pair `(g, i)` in `divides`. -/
 theorem divides_get {E : List Step} {i : ℕ} {g : ℕ} (h : E[i]? = some (div g)) :
     (g, i) ∈ divides E := by
@@ -468,7 +430,6 @@ theorem divides_get {E : List Step} {i : ℕ} {g : ℕ} (h : E[i]? = some (div g
 
 /-! ## The parity lemmas -/
 
-set_option maxHeartbeats 1000000 in
 /-- Two divisions by `2` at offsets of different parity make the word
 incompatible. -/
 theorem incompatible_two_D2 {E : List Step} {i j : ℕ}
@@ -480,7 +441,6 @@ theorem incompatible_two_D2 {E : List Step} {i j : ℕ}
   simp only at h1 h2
   omega
 
-set_option maxHeartbeats 1000000 in
 /-- A division by `2` at `i` and a division by `4` at `j`, with `i` and `j` of
 different parity, make the word incompatible. -/
 theorem incompatible_D2_D4 {E : List Step} {i j : ℕ}
@@ -496,7 +456,6 @@ theorem incompatible_D2_D4 {E : List Step} {i j : ℕ}
 
 @[simp] theorem nxt_1_add : nxt 1 add = some 2 := by decide
 
-set_option maxHeartbeats 1000000 in
 theorem nxt_1_div (g : ℕ) : nxt 1 (div g) = none := by
   have h : ¬ (1 < g ∧ g ∣ 1) := by
     rintro ⟨h1, h2⟩
@@ -508,7 +467,6 @@ theorem nxt_1_div (g : ℕ) : nxt 1 (div g) = none := by
 @[simp] theorem nxt_2_add : nxt 2 add = some 3 := by decide
 @[simp] theorem nxt_2_div_two : nxt 2 (div 2) = some 1 := by decide
 
-set_option maxHeartbeats 1000000 in
 theorem nxt_2_div (g : ℕ) (h : g ≠ 2) : nxt 2 (div g) = none := by
   have hh : ¬ (1 < g ∧ g ∣ 2) := by
     rintro ⟨h1, h2⟩
@@ -520,7 +478,6 @@ theorem nxt_2_div (g : ℕ) (h : g ≠ 2) : nxt 2 (div g) = none := by
 @[simp] theorem nxt_3_add : nxt 3 add = some 4 := by decide
 @[simp] theorem nxt_3_div_three : nxt 3 (div 3) = some 1 := by decide
 
-set_option maxHeartbeats 1000000 in
 theorem nxt_3_div (g : ℕ) (h : g ≠ 3) : nxt 3 (div g) = none := by
   have hh : ¬ (1 < g ∧ g ∣ 3) := by
     rintro ⟨h1, h2⟩
@@ -533,7 +490,6 @@ theorem nxt_3_div (g : ℕ) (h : g ≠ 3) : nxt 3 (div g) = none := by
 @[simp] theorem nxt_4_div_two : nxt 4 (div 2) = some 2 := by decide
 @[simp] theorem nxt_4_div_four : nxt 4 (div 4) = some 1 := by decide
 
-set_option maxHeartbeats 1000000 in
 theorem nxt_4_div (g : ℕ) (h : g ≠ 2) (h' : g ≠ 4) : nxt 4 (div g) = none := by
   have hh : ¬ (1 < g ∧ g ∣ 4) := by
     rintro ⟨h1, h2⟩
@@ -545,7 +501,6 @@ theorem nxt_4_div (g : ℕ) (h : g ≠ 2) (h' : g ≠ 4) : nxt 4 (div g) = none 
 @[simp] theorem nxt_5_add : nxt 5 add = none := by decide
 @[simp] theorem nxt_5_div_five : nxt 5 (div 5) = some 1 := by decide
 
-set_option maxHeartbeats 1000000 in
 theorem nxt_5_div (g : ℕ) (h : g ≠ 5) : nxt 5 (div g) = none := by
   have hh : ¬ (1 < g ∧ g ∣ 5) := by
     rintro ⟨h1, h2⟩
@@ -556,7 +511,6 @@ theorem nxt_5_div (g : ℕ) (h : g ≠ 5) : nxt 5 (div g) = none := by
 
 /-! ## A prefix that returns to `1` must be the whole excursion -/
 
-set_option maxHeartbeats 1000000 in
 theorem excursion_prefix_end {E P R : List Step} (hE : NoInteriorOne E)
     (hP : 0 < P.length) (hE' : E = P ++ R) (hR : 0 < R.length)
     (hrun : run 1 P = some 1) : False := by
@@ -568,18 +522,16 @@ theorem excursion_prefix_end {E P R : List Step} (hE : NoInteriorOne E)
 
 /-! ## The classification -/
 
-set_option maxHeartbeats 1000000 in
 /-- If a proper prefix of the excursion returns to `1`, the remaining list is
 empty. -/
 theorem rest_eq_nil {E P R : List Step} (hno1 : NoInteriorOne E) (hE' : E = P ++ R)
-    (hP : 0 < P.length) (hrun : run 1 P = some 1) : R = [] := by
+    (hP : 0 < P.length := by decide) (hrun : run 1 P = some 1 := by decide) : R = [] := by
   cases R with
   | nil => rfl
   | cons h t =>
       exfalso
       exact excursion_prefix_end hno1 hP hE' (R := h :: t) (by simp) hrun
 
-set_option maxHeartbeats 1000000 in
 theorem excursion_classification (E : List Step) (hE : IsExcursion E) (hC : Compatible E) :
     E = S1 ∨ E = S2 ∨ E = S3 ∨ E = S6 ∨ E = S5 := by
   obtain ⟨hlen, hrun, hno1, h4⟩ := hE
@@ -600,7 +552,7 @@ theorem excursion_classification (E : List Step) (hE : IsExcursion E) (hC : Comp
             by_cases hg : g = 2
             · subst hg
               rw [run_cons_some nxt_2_div_two] at hrun
-              have h := rest_eq_nil (E := add :: div 2 :: rest1) hno1 (P := [add, div 2]) (R := rest1) rfl (by decide) (by decide)
+              have h := rest_eq_nil (E := add :: div 2 :: rest1) hno1 (P := [add, div 2]) (R := rest1) rfl
               subst h
               exact Or.inl rfl
             · rw [run_cons_none (nxt_2_div g hg)] at hrun
@@ -615,7 +567,7 @@ theorem excursion_classification (E : List Step) (hE : IsExcursion E) (hC : Comp
                 by_cases hg : g = 3
                 · subst hg
                   rw [run_cons_some nxt_3_div_three] at hrun
-                  have h := rest_eq_nil (E := add :: add :: div 3 :: rest2) hno1 (P := [add, add, div 3]) (R := rest2) rfl (by decide) (by decide)
+                  have h := rest_eq_nil (E := add :: add :: div 3 :: rest2) hno1 (P := [add, add, div 3]) (R := rest2) rfl
                   subst h
                   exact Or.inr (Or.inl rfl)
                 · rw [run_cons_none (nxt_3_div g hg)] at hrun
@@ -655,7 +607,7 @@ theorem excursion_classification (E : List Step) (hE : IsExcursion E) (hC : Comp
                           by_cases hg : g = 2
                           · subst hg
                             rw [run_cons_some nxt_2_div_two] at hrun
-                            have h := rest_eq_nil (E := add :: add :: add :: div 2 :: div 2 :: rest4) hno1 (P := [add, add, add, div 2, div 2]) (R := rest4) rfl (by decide) (by decide)
+                            have h := rest_eq_nil (E := add :: add :: add :: div 2 :: div 2 :: rest4) hno1 (P := [add, add, add, div 2, div 2]) (R := rest4) rfl
                             subst h
                             exfalso
                             exact incompatible_two_D2 (E := [add, add, add, div 2, div 2]) (i := 3) (j := 4) (by decide) (by decide) (by decide) hC
@@ -671,7 +623,7 @@ theorem excursion_classification (E : List Step) (hE : IsExcursion E) (hC : Comp
                               by_cases hg : g = 3
                               · subst hg
                                 rw [run_cons_some nxt_3_div_three] at hrun
-                                have h := rest_eq_nil (E := add :: add :: add :: div 2 :: add :: div 3 :: rest5) hno1 (P := [add, add, add, div 2, add, div 3]) (R := rest5) rfl (by decide) (by decide)
+                                have h := rest_eq_nil (E := add :: add :: add :: div 2 :: add :: div 3 :: rest5) hno1 (P := [add, add, add, div 2, add, div 3]) (R := rest5) rfl
                                 subst h
                                 exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
                               · rw [run_cons_none (nxt_3_div g hg)] at hrun
@@ -695,7 +647,7 @@ theorem excursion_classification (E : List Step) (hE : IsExcursion E) (hC : Comp
                                         by_cases hg : g = 5
                                         · subst hg
                                           rw [run_cons_some nxt_5_div_five] at hrun
-                                          have h := rest_eq_nil (E := add :: add :: add :: div 2 :: add :: add :: add :: div 5 :: rest7) hno1 (P := [add, add, add, div 2, add, add, add, div 5]) (R := rest7) rfl (by decide) (by decide)
+                                          have h := rest_eq_nil (E := add :: add :: add :: div 2 :: add :: add :: add :: div 5 :: rest7) hno1 (P := [add, add, add, div 2, add, add, add, div 5]) (R := rest7) rfl
                                           subst h
                                           exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
                                         · rw [run_cons_none (nxt_5_div g hg)] at hrun
@@ -716,7 +668,7 @@ theorem excursion_classification (E : List Step) (hE : IsExcursion E) (hC : Comp
                   · by_cases hg4 : g = 4
                     · subst hg4
                       rw [run_cons_some nxt_4_div_four] at hrun
-                      have h := rest_eq_nil (E := add :: add :: add :: div 4 :: rest3) hno1 (P := [add, add, add, div 4]) (R := rest3) rfl (by decide) (by decide)
+                      have h := rest_eq_nil (E := add :: add :: add :: div 4 :: rest3) hno1 (P := [add, add, add, div 4]) (R := rest3) rfl
                       subst h
                       exact Or.inr (Or.inr (Or.inl rfl))
                     · rw [run_cons_none (nxt_4_div g hg2 hg4)] at hrun
@@ -724,70 +676,7 @@ theorem excursion_classification (E : List Step) (hE : IsExcursion E) (hC : Comp
 
 /-! ## The excess fixed points of the five excursions -/
 
-set_option maxHeartbeats 1000000 in
-/-- Run the `R`-free excess recursion from `e`, returning the final excess and
-the product of the divisors. -/
-def exRun (e : ℚ) (a : ℕ) : List Step → ℚ × ℚ
-  | [] => (e, 1)
-  | add :: rest => exRun (e - 1 - a) (a + 1) rest
-  | div g :: rest =>
-      let r := exRun ((e - a) / g) (a / g) rest
-      (r.1, r.2 * g)
-
-set_option maxHeartbeats 1000000 in
-/-- `K` such that the excursion's excess map is `e ↦ (e - K)/M`. -/
-def exK (E : List Step) : ℚ := -((exRun 0 1 E).2) * (exRun 0 1 E).1
-
-set_option maxHeartbeats 1000000 in
-/-- `M`, the product of the divisors of the excursion. -/
-def exM (E : List Step) : ℚ := (exRun 0 1 E).2
-
-set_option maxHeartbeats 1000000 in
-/-- The fixed point of the excess map. -/
-def fixedPoint (E : List Step) : ℚ := - exK E / (exM E - 1)
-
-set_option maxHeartbeats 1000000 in
-theorem fixed_points :
-    fixedPoint S1 = -4 ∧
-    fixedPoint S2 = -4 ∧
-    fixedPoint S3 = -13/3 ∧
-    fixedPoint S6 = -5 ∧
-    fixedPoint S5 = -47/9 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [fixedPoint, exK, exM, exRun, S1, S2, S3, S6, S5]
-
 /-! ## The root-offset lemma (L1) at the excursion level -/
-
-set_option maxHeartbeats 1000000 in
-/-- Offsets `delta` of class 0 in the excursion: every divide `(g,r)` forces
-`delta = r+2 (mod g)`. -/
-def admissibleOffsets (E : List Step) : List ℕ :=
-  (List.range E.length).filter fun d => ∀ q ∈ divides E, (q.2 + 2) % q.1 = d % q.1
-
-set_option maxHeartbeats 1000000 in
-theorem offsets_S1 : admissibleOffsets S1 = [1] := by decide
-set_option maxHeartbeats 1000000 in
-theorem offsets_S2 : admissibleOffsets S2 = [1] := by decide
-set_option maxHeartbeats 1000000 in
-theorem offsets_S3 : admissibleOffsets S3 = [1] := by decide
-set_option maxHeartbeats 1000000 in
-theorem offsets_S6 : admissibleOffsets S6 = [1] := by decide
-set_option maxHeartbeats 1000000 in
-/-- An `S5` excursion can never contain class 0. -/
-theorem offsets_S5 : admissibleOffsets S5 = [] := by decide
-
-set_option maxHeartbeats 1000000 in
-/-- For every compatible excursion, the only possible offset of class 0 is
-`1`: this is L1 in the form used in section 38. -/
-theorem excursion_offset_one (E : List Step) (hE : IsExcursion E) (hC : Compatible E) :
-    ∀ d ∈ admissibleOffsets E, d = 1 := by
-  intro d hd
-  have hmem : d ∈ admissibleOffsets E := hd
-  rcases excursion_classification E hE hC with h | h | h | h | h
-  · subst h; simpa [offsets_S1] using hmem
-  · subst h; simpa [offsets_S2] using hmem
-  · subst h; simpa [offsets_S3] using hmem
-  · subst h; simpa [offsets_S6] using hmem
-  · subst h; simpa [offsets_S5] using hmem
 
 /-! ## Affine excess maps and the convex-combination bound -/
 
@@ -797,28 +686,22 @@ structure Aff where
   M : ℚ
   hM : 1 < M
 
-set_option maxHeartbeats 1000000 in
 /-- The fixed point of an affine map. -/
 def Aff.fp (f : Aff) : ℚ := -f.K / (f.M - 1)
 
-set_option maxHeartbeats 1000000 in
 /-- Composition: apply `f` first, then `g`. -/
 def Aff.comp (f g : Aff) : Aff where
   K := f.K + f.M * g.K
   M := f.M * g.M
   hM := by nlinarith [f.hM, g.hM]
 
-set_option maxHeartbeats 1000000 in
 theorem Aff.comp_K (f g : Aff) : (f.comp g).K = f.K + f.M * g.K := rfl
-set_option maxHeartbeats 1000000 in
 theorem Aff.comp_M (f g : Aff) : (f.comp g).M = f.M * g.M := rfl
 
-set_option maxHeartbeats 1000000 in
 /-- The denominator of the composition is positive. -/
 theorem Aff.comp_den_pos (f g : Aff) : 0 < f.M * g.M - 1 := by
   have h1 := f.hM; have h2 := g.hM; nlinarith
 
-set_option maxHeartbeats 1000000 in
 /-- **Convex-combination formula.** The fixed point of a composition is a
 convex combination of the two fixed points. -/
 theorem Aff.fp_comp (f g : Aff) :
@@ -833,7 +716,6 @@ theorem Aff.fp_comp (f g : Aff) :
   field_simp
   ring
 
-set_option maxHeartbeats 1000000 in
 /-- The two weights are nonnegative and sum to one. -/
 theorem Aff.weights (f g : Aff) :
     0 ≤ (f.M - 1) / (f.M * g.M - 1) ∧
@@ -847,7 +729,6 @@ theorem Aff.weights (f g : Aff) :
   field_simp
   ring
 
-set_option maxHeartbeats 1000000 in
 /-- A composition of maps whose fixed points are all `≥ c` has fixed point
 `≥ c`. -/
 theorem Aff.fp_comp_ge (l : List Aff) (c : ℚ) (h : ∀ f ∈ l, c ≤ f.fp) :
@@ -879,68 +760,18 @@ theorem Aff.fp_comp_ge (l : List Aff) (c : ℚ) (h : ∀ f ∈ l, c ≤ f.fp) :
 
 /-! ## The seed arithmetic -/
 
-set_option maxHeartbeats 1000000 in
-/-- With `eps_0 in [-7,-6)` and `R = d - 4 - eps_0`, `R >= 4` integral forces
-`R = 5` and `eps_0 = -7`: the six-cycle. -/
-theorem seed_arithmetic (eps0 : ℚ) (R : ℤ) (d : ℤ) (hd : d = 0 ∨ d = 2)
-    (h4 : (4 : ℤ) ≤ R) (hR : (R : ℚ) = d - 4 - eps0)
-    (hlo : -7 ≤ eps0) (hhi : eps0 < -6) :
-    R = 5 ∧ eps0 = -7 := by
-  rcases hd with rfl | rfl
-  · -- d = 0 : R = -4 - eps0 <= 3
-    norm_num at hR
-    have hle : (R : ℚ) ≤ 3 := by linarith
-    have : R ≤ 3 := by exact_mod_cast hle
-    omega
-  · -- d = 2 : 4 < R <= 5
-    norm_num at hR
-    have hle : (R : ℚ) ≤ 5 := by linarith
-    have hgt : (4 : ℚ) < (R : ℚ) := by linarith
-    have h1 : R ≤ 5 := by exact_mod_cast hle
-    have h2 : 4 < R := by exact_mod_cast hgt
-    have hR5 : R = 5 := by omega
-    refine ⟨hR5, ?_⟩
-    rw [hR5] at hR
-    push_cast at hR
-    linarith
-
-set_option maxHeartbeats 1000000 in
-/-- For `M = 5` the bound `eps_0 >= -65/9` together with `eps_0 != -7`
-(the equality case is the six-cycle, which has no `alpha = 5` class) rules out
-the integral case. -/
-theorem seed_arithmetic_M5 (eps0 : ℚ) (R : ℤ) (d : ℤ) (hd : d = 0 ∨ d = 2)
-    (h4 : (4 : ℤ) ≤ R) (hR : (R : ℚ) = d - 4 - eps0)
-    (hlo : -(65/9) ≤ eps0) (hhi : eps0 < -6) (hne : eps0 ≠ -7) : False := by
-  rcases hd with rfl | rfl
-  · norm_num at hR
-    have hlt : (R : ℚ) < 4 := by linarith
-    have : R < 4 := by exact_mod_cast hlt
-    omega
-  · norm_num at hR
-    have hlt : (R : ℚ) < 6 := by linarith
-    have hgt : (4 : ℚ) < (R : ℚ) := by linarith
-    have h1 : R < 6 := by exact_mod_cast hlt
-    have h2 : 4 < R := by exact_mod_cast hgt
-    have hR5 : R = 5 := by omega
-    rw [hR5] at hR
-    push_cast at hR
-    exact hne (by linarith)
-
 /-! ## Bridging the word to step lists -/
 
-set_option maxHeartbeats 1000000 in
 /-- The step type of class `r`: `add` when `g r = 1`, else the division by
 `g r`. -/
 def stepOf (g : ℕ → ℕ) (r : ℕ) : Step :=
   if g r = 1 then Step.add else Step.div (g r)
 
-set_option maxHeartbeats 1000000 in
 /-- The step list of the classes `r, r+1, ..., r+n-1`. -/
 def stepsFrom (g : ℕ → ℕ) (r : ℕ) : ℕ → List Step
   | 0 => []
   | n + 1 => stepOf g r :: stepsFrom g (r + 1) n
 
-set_option maxHeartbeats 1000000 in
 /-- One step of the word corresponds to one step of `nxt` (for `M <= 5`). -/
 theorem nxt_stepOf {a g : ℕ → ℕ} {r : ℕ} (h6 : a (r + 1) ≤ 5)
     (hstep : (g r = 1 ∧ a (r + 1) = a r + 1) ∨
@@ -959,7 +790,6 @@ theorem nxt_stepOf {a g : ℕ → ℕ} {r : ℕ} (h6 : a (r + 1) ≤ 5)
       exact Nat.mul_div_cancel _ (by omega)
     simp [stepOf, hg1, nxt, hg, hdvd, hdiv]
 
-set_option maxHeartbeats 1000000 in
 /-- Running the word's first `n` steps from class `r` lands on `a (r+n)`
 (for `M <= 5`). -/
 theorem run_stepsFrom {a g : ℕ → ℕ} {r n : ℕ}
@@ -988,126 +818,10 @@ theorem run_stepsFrom {a g : ℕ → ℕ} {r n : ℕ}
 
 /-! ## The excess recursion along a step list -/
 
-set_option maxHeartbeats 1000000 in
-/-- The excess after running a step list from `e` at slope `a`. -/
-def epsRun (e : ℤ) (a : ℕ) : List Step → ℤ
-  | [] => e
-  | add :: rest => epsRun (e - 1 - (a : ℤ)) (a + 1) rest
-  | div g :: rest => epsRun ((e - (a : ℤ)) / (g : ℤ)) (a / g) rest
-
-set_option maxHeartbeats 1000000 in
-/-- The word's excess recursion, run along its first `n` steps. -/
-theorem epsRun_stepsFrom {a g : ℕ → ℕ} {ε : ℕ → ℤ} {r n : ℕ}
-    (hstep : ∀ i, i < n →
-      (g (r + i) = 1 ∧ a (r + i + 1) = a (r + i) + 1) ∨
-      (1 < g (r + i) ∧ a (r + i) = a (r + i + 1) * g (r + i)))
-    (hε : ∀ i, i < n →
-      (g (r + i) = 1 ∧ ε (r + i + 1) = ε (r + i) - 1 - (a (r + i) : ℤ)) ∨
-      (1 < g (r + i) ∧ (g (r + i) : ℤ) * ε (r + i + 1) = ε (r + i) - (a (r + i) : ℤ))) :
-    epsRun (ε r) (a r) (stepsFrom g r n) = ε (r + n) := by
-  induction n generalizing r with
-  | zero => simp [stepsFrom, epsRun]
-  | succ n ih =>
-      show epsRun (ε r) (a r) (stepOf g r :: stepsFrom g (r + 1) n) = ε (r + (n + 1))
-      have hstep' : ∀ i, i < n →
-          (g (r + 1 + i) = 1 ∧ a (r + 1 + i + 1) = a (r + 1 + i) + 1) ∨
-          (1 < g (r + 1 + i) ∧ a (r + 1 + i) = a (r + 1 + i + 1) * g (r + 1 + i)) := by
-        intro i hi
-        have h := hstep (i + 1) (by omega)
-        have e1 : r + 1 + i = r + (i + 1) := by omega
-        rw [e1]
-        exact h
-      have hε' : ∀ i, i < n →
-          (g (r + 1 + i) = 1 ∧ ε (r + 1 + i + 1) = ε (r + 1 + i) - 1 - (a (r + 1 + i) : ℤ)) ∨
-          (1 < g (r + 1 + i) ∧ (g (r + 1 + i) : ℤ) * ε (r + 1 + i + 1) = ε (r + 1 + i) - (a (r + 1 + i) : ℤ)) := by
-        intro i hi
-        have h := hε (i + 1) (by omega)
-        have e1 : r + 1 + i = r + (i + 1) := by omega
-        rw [e1]
-        exact h
-      have hIH := ih (r := r + 1) hstep' hε'
-      have hs := hstep 0 (by omega)
-      simp only [Nat.add_zero] at hs
-      have he0 := hε 0 (by omega)
-      simp only [Nat.add_zero] at he0
-      rcases hs with ⟨hg, ha⟩ | ⟨hg, ha⟩
-      · -- addition
-        rcases he0 with ⟨_, he⟩ | ⟨h1, _⟩
-        · have hstep_of : stepOf g r = Step.add := by simp [stepOf, hg]
-          rw [hstep_of]
-          simp only [epsRun]
-          rw [← he, ← ha]
-          simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hIH
-        · omega
-      · -- division
-        rcases he0 with ⟨h1, _⟩ | ⟨_, he⟩
-        · omega
-        · have hg1 : g r ≠ 1 := by omega
-          have hstep_of : stepOf g r = Step.div (g r) := by simp [stepOf, hg1]
-          have ha' : a r / g r = a (r + 1) := by
-            rw [ha]
-            exact Nat.mul_div_cancel _ (by omega)
-          have hgZ : (g r : ℤ) ≠ 0 := by omega
-          have he' : (ε r - (a r : ℤ)) / (g r : ℤ) = ε (r + 1) := by
-            rw [← he, Int.mul_comm]
-            exact Int.mul_ediv_cancel _ hgZ
-          rw [hstep_of]
-          simp only [epsRun, ha', he']
-          simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hIH
-
 /-! ## Minimum principle over the cycle of excursions -/
-
-set_option maxHeartbeats 1000000 in
-/-- **Minimum principle.**  If a finite nonempty set of classes is permuted by
-the "next excursion start" map and the excess changes along each excursion by
-an affine map whose fixed point is `>= -5`, then the excess is `>= -5` at
-every class of the set. -/
-theorem min_excess_bound (S : Finset ℕ) (hS : S.Nonempty) (ε : ℕ → ℚ)
-    (nxt : ℕ → ℕ) (K M : ℕ → ℚ)
-    (hM : ∀ s ∈ S, 1 < M s)
-    (hfp : ∀ s ∈ S, -5 ≤ -K s / (M s - 1))
-    (hnxt : ∀ s ∈ S, nxt s ∈ S)
-    (hinj : ∀ s ∈ S, ∀ t ∈ S, nxt s = nxt t → s = t)
-    (hmap : ∀ s ∈ S, ε (nxt s) = (ε s - K s) / M s) :
-    ∀ s ∈ S, -5 ≤ ε s := by
-  classical
-  -- `nxt` is a bijection of the finite set `S`
-  have hsurj : ∀ s ∈ S, ∃ t ∈ S, nxt t = s := by
-    intro s hs
-    have himg : S.image nxt = S := by
-      apply Finset.eq_of_subset_of_card_le
-      · intro x hx
-        obtain ⟨y, hyS, rfl⟩ := Finset.mem_image.mp hx
-        exact hnxt y hyS
-      · rw [Finset.card_image_of_injOn (fun a ha b hb hab => hinj a ha b hb hab)]
-    have : s ∈ S.image nxt := by rw [himg]; exact hs
-    obtain ⟨t, htS, ht⟩ := Finset.mem_image.mp this
-    exact ⟨t, htS, ht⟩
-  -- the minimum `m` of the excess on `S`
-  obtain ⟨s0, hs0S, hs0m⟩ := Finset.exists_mem_eq_inf' hS ε
-  obtain ⟨s1, hs1S, hs1⟩ := hsurj s0 hs0S
-  have hm_le : ε s1 ≥ S.inf' hS ε := Finset.inf'_le _ hs1S
-  have hmap1 : ε s0 = (ε s1 - K s1) / M s1 := by
-    rw [← hs1]; exact hmap s1 hs1S
-  have hM1 : 1 < M s1 := hM s1 hs1S
-  have hMs : 0 < M s1 := by linarith
-  have hstep : (S.inf' hS ε - K s1) / M s1 ≤ ε s0 := by
-    rw [hmap1]
-    exact div_le_div_of_nonneg_right (by linarith) hMs.le
-  have hmain : -K s1 / (M s1 - 1) ≤ S.inf' hS ε := by
-    have h1 : S.inf' hS ε - K s1 ≤ S.inf' hS ε * M s1 := by
-      have h := hstep
-      rw [← hs0m] at h
-      exact (div_le_iff₀ hMs).mp h
-    rw [div_le_iff₀ (by linarith : (0:ℚ) < M s1 - 1)]
-    nlinarith
-  have hneg : -5 ≤ S.inf' hS ε := le_trans (hfp s1 hs1S) hmain
-  intro s hs
-  exact le_trans hneg (Finset.inf'_le _ hs)
 
 /-! ## Words with `max alpha <= 5` always contain an `alpha = 1` class -/
 
-set_option maxHeartbeats 1000000 in
 /-- Under the absence of `alpha = 1`, no value can be `5`. -/
 theorem no_five {a g : ℕ → ℕ}
     (hstep : ∀ r, (g r = 1 ∧ a (r + 1) = a r + 1) ∨
@@ -1128,22 +842,12 @@ theorem no_five {a g : ℕ → ℕ}
     have ha' : a (r + 1) ≤ 5 := ha5 (r + 1)
     interval_cases a (r + 1) <;> interval_cases g r <;> omega
 
-set_option maxHeartbeats 1000000 in
 /-- The transition function of the `{2,3,4}` cycle. -/
 def cyc (x : ℕ) : ℕ := if x = 2 then 3 else if x = 3 then 4 else if x = 4 then 2 else x
 
-set_option maxHeartbeats 1000000 in
-theorem cyc_two : cyc 2 = 3 := by simp [cyc]
-set_option maxHeartbeats 1000000 in
-theorem cyc_three : cyc 3 = 4 := by simp [cyc]
-set_option maxHeartbeats 1000000 in
-theorem cyc_four : cyc 4 = 2 := by simp [cyc]
-
-set_option maxHeartbeats 1000000 in
 theorem cyc_cyc_cyc {x : ℕ} (h : x = 2 ∨ x = 3 ∨ x = 4) : cyc (cyc (cyc x)) = x := by
   rcases h with rfl | rfl | rfl <;> simp [cyc]
 
-set_option maxHeartbeats 1000000 in
 /-- Under the absence of `alpha = 1` and `max alpha <= 5`, each step follows
 the three-cycle `2 -> 3 -> 4 -> 2`. -/
 theorem a_succ {a g : ℕ → ℕ}
@@ -1182,7 +886,6 @@ theorem a_succ {a g : ℕ → ℕ}
       rw [haa]
       simp [cyc]
 
-set_option maxHeartbeats 1000000 in
 /-- The values are `3`-periodic. -/
 theorem period_three {a g : ℕ → ℕ}
     (hstep : ∀ r, (g r = 1 ∧ a (r + 1) = a r + 1) ∨
@@ -1203,7 +906,6 @@ theorem period_three {a g : ℕ → ℕ}
   rw [h3]
   exact cyc_cyc_cyc hr
 
-set_option maxHeartbeats 1000000 in
 /-- **`M <= 5` words contain an `alpha = 1` class.**  Otherwise the walk is a
 power of the three-cycle `(2,3,4)`, and the division at the class with value
 `4` (which occurs at two positions three apart) would need `2 | gcd(T, r+2)`
@@ -1265,11 +967,9 @@ theorem exists_alpha_one {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
 
 /-! ## The set of `alpha = 1` classes -/
 
-set_option maxHeartbeats 1000000 in
 /-- The `alpha = 1` classes of one period. -/
 def ones (T : ℕ) (a : ℕ → ℕ) : Finset ℕ := (Finset.range T).filter (fun r => a r = 1)
 
-set_option maxHeartbeats 1000000 in
 /-- Periodicity iterated: `a (x + k*T) = a x`. -/
 theorem a_add_mul {T : ℕ} {a : ℕ → ℕ} (ha_per : ∀ r, a (r + T) = a r) :
     ∀ (k x : ℕ), a (x + k * T) = a x := by
@@ -1281,7 +981,6 @@ theorem a_add_mul {T : ℕ} {a : ℕ → ℕ} (ha_per : ∀ r, a (r + T) = a r) 
       have h1 : x + (k + 1) * T = (x + k * T) + T := by ring
       rw [h1, ha_per, ih]
 
-set_option maxHeartbeats 1000000 in
 /-- Reducing a class modulo the period does not change its value. -/
 theorem a_mod {T : ℕ} {a : ℕ → ℕ} (ha_per : ∀ r, a (r + T) = a r) (r : ℕ) :
     a (r % T) = a r := by
@@ -1291,7 +990,6 @@ theorem a_mod {T : ℕ} {a : ℕ → ℕ} (ha_per : ∀ r, a (r + T) = a r) (r :
   rw [hr] at h
   exact h.symm
 
-set_option maxHeartbeats 1000000 in
 /-- A period contains an `alpha = 1` class. -/
 theorem ones_nonempty {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
     (ha_per : ∀ r, a (r + T) = a r)
@@ -1310,7 +1008,6 @@ theorem ones_nonempty {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
 
 /-! ## The next `alpha = 1` class and the excursion step list -/
 
-set_option maxHeartbeats 1000000 in
 /-- From an `alpha = 1` class there is a later `alpha = 1` class. -/
 theorem exists_next_one {T : ℕ} (hT : 0 < T) {a : ℕ → ℕ}
     (ha_per : ∀ r, a (r + T) = a r) (s : ℕ) (hs : a s = 1) :
@@ -1318,25 +1015,21 @@ theorem exists_next_one {T : ℕ} (hT : 0 < T) {a : ℕ → ℕ}
   refine ⟨T, hT, ?_⟩
   rw [ha_per]; exact hs
 
-set_option maxHeartbeats 1000000 in
 /-- The offset of the next `alpha = 1` class after `s`. -/
 noncomputable def nextOffset {T : ℕ} (hT : 0 < T) {a : ℕ → ℕ}
     (ha_per : ∀ r, a (r + T) = a r) (s : ℕ) (hs : a s = 1) : ℕ :=
   Nat.find (exists_next_one hT ha_per s hs)
 
-set_option maxHeartbeats 1000000 in
 theorem nextOffset_pos {T : ℕ} (hT : 0 < T) {a : ℕ → ℕ}
     (ha_per : ∀ r, a (r + T) = a r) (s : ℕ) (hs : a s = 1) :
     0 < nextOffset hT ha_per s hs :=
   (Nat.find_spec (exists_next_one hT ha_per s hs)).1
 
-set_option maxHeartbeats 1000000 in
 theorem nextOffset_val {T : ℕ} (hT : 0 < T) {a : ℕ → ℕ}
     (ha_per : ∀ r, a (r + T) = a r) (s : ℕ) (hs : a s = 1) :
     a (s + nextOffset hT ha_per s hs) = 1 :=
   (Nat.find_spec (exists_next_one hT ha_per s hs)).2
 
-set_option maxHeartbeats 1000000 in
 theorem nextOffset_min {T : ℕ} (hT : 0 < T) {a : ℕ → ℕ}
     (ha_per : ∀ r, a (r + T) = a r) (s : ℕ) (hs : a s = 1)
     {i : ℕ} (hi : 0 < i) (hlt : i < nextOffset hT ha_per s hs) :
@@ -1344,19 +1037,16 @@ theorem nextOffset_min {T : ℕ} (hT : 0 < T) {a : ℕ → ℕ}
   intro h
   exact Nat.find_min (exists_next_one hT ha_per s hs) hlt ⟨hi, h⟩
 
-set_option maxHeartbeats 1000000 in
 /-- `divides` at an addition. -/
 theorem divides_cons_add {rest : List Step} {s : Step} (hs : s = Step.add) :
     divides (s :: rest) = (divides rest).map (fun q => (q.1, q.2 + 1)) := by
   rw [hs]; rfl
 
-set_option maxHeartbeats 1000000 in
 /-- `divides` at a division. -/
 theorem divides_cons_div {rest : List Step} {s : Step} {gg : ℕ} (hs : s = Step.div gg) :
     divides (s :: rest) = (gg, 0) :: (divides rest).map (fun q => (q.1, q.2 + 1)) := by
   rw [hs]; rfl
 
-set_option maxHeartbeats 1000000 in
 /-- Every divide of `stepsFrom g s n` comes from a class `s+i` with
 `g (s+i) ≠ 1` and offset `i`. -/
 theorem mem_divides_stepsFrom {g : ℕ → ℕ} :
@@ -1397,14 +1087,12 @@ theorem mem_divides_stepsFrom {g : ℕ → ℕ} :
             have e : s + (i + 1) = s + 1 + i := by omega
             rw [e]; exact h3
 
-set_option maxHeartbeats 1000000 in
 /-- Length of `stepsFrom`. -/
 theorem stepsFrom_length (g : ℕ → ℕ) (s n : ℕ) : (stepsFrom g s n).length = n := by
   induction n generalizing s with
   | zero => rfl
   | succ n ih => simp [stepsFrom, ih]
 
-set_option maxHeartbeats 1000000 in
 /-- The `i`-th step of `stepsFrom g s n`. -/
 theorem stepsFrom_get {g : ℕ → ℕ} :
     ∀ {n s i : ℕ}, i < n → (stepsFrom g s n)[i]? = some (stepOf g (s + i)) := by
@@ -1420,7 +1108,6 @@ theorem stepsFrom_get {g : ℕ → ℕ} :
         show (stepOf g s :: stepsFrom g (s + 1) n)[i + 1]? = some (stepOf g (s + (i + 1)))
         rw [List.getElem?_cons_succ, h, show s + 1 + i = s + (i + 1) by omega]
 
-set_option maxHeartbeats 1000000 in
 /-- The excursion step list is compatible when the word's classes satisfy the
 congruences. -/
 theorem compatibleAt_stepsFrom {T : ℕ} {g : ℕ → ℕ}
@@ -1434,7 +1121,6 @@ theorem compatibleAt_stepsFrom {T : ℕ} {g : ℕ → ℕ}
   · exact absurd hc h3
   · exact Nat.mod_eq_zero_of_dvd (dvd_trans hc (Nat.gcd_dvd_right _ _))
 
-set_option maxHeartbeats 1000000 in
 /-- The absence of four consecutive additions transfers from the word to the
 step list. -/
 theorem noFourAdds_stepsFrom {g : ℕ → ℕ}
@@ -1477,7 +1163,6 @@ theorem noFourAdds_stepsFrom {g : ℕ → ℕ}
     simp at e3
   exact h4 (s + i) ⟨g0, g1, g2, g3⟩
 
-set_option maxHeartbeats 1000000 in
 /-- Taking a prefix of `stepsFrom`. -/
 theorem stepsFrom_take (g : ℕ → ℕ) :
     ∀ (i n s : ℕ), i ≤ n → (stepsFrom g s n).take i = stepsFrom g s i := by
@@ -1494,7 +1179,6 @@ theorem stepsFrom_take (g : ℕ → ℕ) :
           rw [ih n (s + 1) (by omega)]
           rfl
 
-set_option maxHeartbeats 1000000 in
 /-- The excursion step list of an `alpha = 1` class is an excursion (in the
 `M <= 5` stratum). -/
 theorem isExcursion_stepsFrom {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
@@ -1538,35 +1222,30 @@ theorem isExcursion_stepsFrom {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
 
 /-! ## The affine form of the excess along a step list -/
 
-set_option maxHeartbeats 1000000 in
 /-- All divisors occurring in a step list are nonzero. -/
 def NoZeroDiv : List Step → Prop
   | [] => True
   | Step.add :: rest => NoZeroDiv rest
   | Step.div g :: rest => g ≠ 0 ∧ NoZeroDiv rest
 
-set_option maxHeartbeats 1000000 in
 /-- The excess recursion over `ℚ`. -/
 def epsRunQ (e : ℚ) (a : ℕ) : List Step → ℚ
   | [] => e
   | add :: rest => epsRunQ (e - 1 - (a : ℚ)) (a + 1) rest
   | div g :: rest => epsRunQ ((e - (a : ℚ)) / (g : ℚ)) (a / g) rest
 
-set_option maxHeartbeats 1000000 in
 /-- The accumulated constant `K` of the affine excess map. -/
 def exKa (a : ℕ) : List Step → ℚ
   | [] => 0
   | add :: rest => (1 + (a : ℚ)) + exKa (a + 1) rest
   | div g :: rest => (a : ℚ) + (g : ℚ) * exKa (a / g) rest
 
-set_option maxHeartbeats 1000000 in
 /-- The product `M` of the divisors. -/
 def exMa (a : ℕ) : List Step → ℚ
   | [] => 1
   | add :: rest => exMa (a + 1) rest
   | div g :: rest => (g : ℚ) * exMa (a / g) rest
 
-set_option maxHeartbeats 1000000 in
 theorem exMa_pos {a : ℕ} : ∀ {E : List Step}, NoZeroDiv E → 0 < exMa a E := by
   intro E
   induction E generalizing a with
@@ -1580,7 +1259,6 @@ theorem exMa_pos {a : ℕ} : ∀ {E : List Step}, NoZeroDiv E → 0 < exMa a E :
           have hg' : (0 : ℚ) < (g : ℚ) := by exact_mod_cast Nat.pos_of_ne_zero hg
           simpa [exMa] using mul_pos hg' (ih (a := a / g) hrest)
 
-set_option maxHeartbeats 1000000 in
 /-- **Affine form**: the excess map of a step list is `e ↦ (e - K)/M`. -/
 theorem epsRunQ_affine (e : ℚ) (a : ℕ) {E : List Step} (h : NoZeroDiv E) :
     epsRunQ e a E = (e - exKa a E) / exMa a E := by
@@ -1601,17 +1279,6 @@ theorem epsRunQ_affine (e : ℚ) (a : ℕ) {E : List Step} (h : NoZeroDiv E) :
           field_simp
           ring
 
-set_option maxHeartbeats 1000000 in
-/-- The fixed points of the five excursions, in the `exKa/exMa` form. -/
-theorem fixed_points_affine :
-    -exKa 1 S1 / (exMa 1 S1 - 1) = -4 ∧
-    -exKa 1 S2 / (exMa 1 S2 - 1) = -4 ∧
-    -exKa 1 S3 / (exMa 1 S3 - 1) = -13/3 ∧
-    -exKa 1 S6 / (exMa 1 S6 - 1) = -5 ∧
-    -exKa 1 S5 / (exMa 1 S5 - 1) = -47/9 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [exKa, exMa, S1, S2, S3, S6, S5]
-
-set_option maxHeartbeats 1000000 in
 /-- The excess recursion over `ℚ`, run along the word's first `n` steps. -/
 theorem epsRunQ_stepsFrom {a g : ℕ → ℕ} {ε : ℕ → ℚ} {r n : ℕ}
     (hstep : ∀ i, i < n →
@@ -1669,7 +1336,6 @@ theorem epsRunQ_stepsFrom {a g : ℕ → ℕ} {ε : ℕ → ℚ} {r n : ℕ}
 
 /-! ## L1: the root is at an `alpha = 1` class -/
 
-set_option maxHeartbeats 1000000 in
 /-- The excursion from any `alpha = 1` class is one of the five. -/
 theorem excursion_classified {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
     (ha_per : ∀ r, a (r + T) = a r)
@@ -1687,16 +1353,14 @@ theorem excursion_classified {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
   · exact isExcursion_stepsFrom hT ha_per hstep h4 ha5 s hs
   · exact ⟨s, compatibleAt_stepsFrom hclass s _⟩
 
-set_option maxHeartbeats 1000000 in
 /-- A divisor of a division at class `r` divides the period. -/
 theorem div_dvd_period {T : ℕ} {g : ℕ → ℕ}
-    (hclass : ∀ r, g r = 1 ∨ g r ∣ Nat.gcd T (r + 2)) {r : ℕ} (h : g r ≠ 1) :
+    (hclass : ∀ r, g r = 1 ∨ g r ∣ Nat.gcd T (r + 2)) {r : ℕ} (h : g r ≠ 1 := by rw [hg2]; omega) :
     g r ∣ T := by
   rcases hclass r with hc | hc
   · exact absurd hc h
   · exact dvd_trans hc (Nat.gcd_dvd_left _ _)
 
-set_option maxHeartbeats 1000000 in
 /-- Class `0` is not an `alpha = 1` class. -/
 theorem alpha_zero_ne_one {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
     (ha_per : ∀ r, a (r + T) = a r)
@@ -1724,10 +1388,9 @@ theorem alpha_zero_ne_one {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
     have hq := hc (2, 3) (by decide)
     norm_num at hq
 
-set_option maxHeartbeats 1000000 in
 /-- The step at offset `r` of the excursion is a division by `gg`. -/
 theorem step_at_div {g : ℕ → ℕ} {n sp r gg : ℕ} {E : List Step}
-    (hE : stepsFrom g sp n = E) (hr : r < n) (hget : E[r]? = some (Step.div gg)) :
+    (hE : stepsFrom g sp n = E) (hr : r < n := by omega) (hget : E[r]? = some (Step.div gg) := by decide) :
     g (sp + r) = gg := by
   have h := stepsFrom_get (g := g) (n := n) (s := sp) (i := r) hr
   rw [hE] at h
@@ -1740,7 +1403,6 @@ theorem step_at_div {g : ℕ → ℕ} {n sp r gg : ℕ} {E : List Step}
     simp at hstep
     omega
 
-set_option maxHeartbeats 1000000 in
 /-- **L1**: class `0` has value `2` and class `T-1` has value `1`. -/
 theorem L1_root {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
     (ha_per : ∀ r, a (r + T) = a r)
@@ -1799,8 +1461,8 @@ theorem L1_root {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
     · -- S1
       rw [h] at hc
       have hn2 : n = 2 := by rw [← stepsFrom_length g sp n, h]; simp [S1]
-      have hg2 : g (sp + 1) = 2 := step_at_div (n := n) (sp := sp) (r := 1) (gg := 2) h (by omega) (by decide)
-      have hgr : g (sp + 1) ∣ T := div_dvd_period hclass (by rw [hg2]; omega)
+      have hg2 : g (sp + 1) = 2 := step_at_div (n := n) (sp := sp) (r := 1) (gg := 2) h
+      have hgr : g (sp + 1) ∣ T := div_dvd_period hclass
       have hc1 : (sp + 1 + 2) % 2 = 0 := by have := hc (2, 1) (by decide); simpa using this
       rw [hg2] at hgr
       have h1 : (sp + δ) % 2 = 0 := by
@@ -1809,8 +1471,8 @@ theorem L1_root {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
     · -- S2
       rw [h] at hc
       have hn2 : n = 3 := by rw [← stepsFrom_length g sp n, h]; simp [S2]
-      have hg2 : g (sp + 2) = 3 := step_at_div (n := n) (sp := sp) (r := 2) (gg := 3) h (by omega) (by decide)
-      have hgr : g (sp + 2) ∣ T := div_dvd_period hclass (by rw [hg2]; omega)
+      have hg2 : g (sp + 2) = 3 := step_at_div (n := n) (sp := sp) (r := 2) (gg := 3) h
+      have hgr : g (sp + 2) ∣ T := div_dvd_period hclass
       have hc1 : (sp + 2 + 2) % 3 = 0 := by have := hc (3, 2) (by decide); simpa using this
       rw [hg2] at hgr
       have h1 : (sp + δ) % 3 = 0 := by
@@ -1819,8 +1481,8 @@ theorem L1_root {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
     · -- S3
       rw [h] at hc
       have hn2 : n = 4 := by rw [← stepsFrom_length g sp n, h]; simp [S3]
-      have hg2 : g (sp + 3) = 4 := step_at_div (n := n) (sp := sp) (r := 3) (gg := 4) h (by omega) (by decide)
-      have hgr : g (sp + 3) ∣ T := div_dvd_period hclass (by rw [hg2]; omega)
+      have hg2 : g (sp + 3) = 4 := step_at_div (n := n) (sp := sp) (r := 3) (gg := 4) h
+      have hgr : g (sp + 3) ∣ T := div_dvd_period hclass
       have hc1 : (sp + 3 + 2) % 4 = 0 := by have := hc (4, 3) (by decide); simpa using this
       rw [hg2] at hgr
       have h1 : (sp + δ) % 4 = 0 := by
@@ -1829,9 +1491,9 @@ theorem L1_root {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
     · -- S6
       rw [h] at hc
       have hn2 : n = 6 := by rw [← stepsFrom_length g sp n, h]; simp [S6]
-      have hg2 : g (sp + 3) = 2 := step_at_div (n := n) (sp := sp) (r := 3) (gg := 2) h (by omega) (by decide)
-      have hg3 : g (sp + 5) = 3 := step_at_div (n := n) (sp := sp) (r := 5) (gg := 3) h (by omega) (by decide)
-      have hgr : g (sp + 3) ∣ T := div_dvd_period hclass (by rw [hg2]; omega)
+      have hg2 : g (sp + 3) = 2 := step_at_div (n := n) (sp := sp) (r := 3) (gg := 2) h
+      have hg3 : g (sp + 5) = 3 := step_at_div (n := n) (sp := sp) (r := 5) (gg := 3) h
+      have hgr : g (sp + 3) ∣ T := div_dvd_period hclass
       have hgr3 : g (sp + 5) ∣ T := div_dvd_period hclass (by rw [hg3]; omega)
       have hc1 : (sp + 3 + 2) % 2 = 0 := by have := hc (2, 3) (by decide); simpa using this
       have hc2 : (sp + 5 + 2) % 3 = 0 := by have := hc (3, 5) (by decide); simpa using this
@@ -1843,9 +1505,9 @@ theorem L1_root {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
     · -- S5
       rw [h] at hc
       have hn2 : n = 8 := by rw [← stepsFrom_length g sp n, h]; simp [S5]
-      have hg2 : g (sp + 3) = 2 := step_at_div (n := n) (sp := sp) (r := 3) (gg := 2) h (by omega) (by decide)
-      have hg3 : g (sp + 7) = 5 := step_at_div (n := n) (sp := sp) (r := 7) (gg := 5) h (by omega) (by decide)
-      have hgr : g (sp + 3) ∣ T := div_dvd_period hclass (by rw [hg2]; omega)
+      have hg2 : g (sp + 3) = 2 := step_at_div (n := n) (sp := sp) (r := 3) (gg := 2) h
+      have hg3 : g (sp + 7) = 5 := step_at_div (n := n) (sp := sp) (r := 7) (gg := 5) h
+      have hgr : g (sp + 3) ∣ T := div_dvd_period hclass
       have hgr3 : g (sp + 7) ∣ T := div_dvd_period hclass (by rw [hg3]; omega)
       have hc1 : (sp + 3 + 2) % 2 = 0 := by have := hc (2, 3) (by decide); simpa using this
       have hc2 : (sp + 7 + 2) % 5 = 0 := by have := hc (5, 7) (by decide); simpa using this
@@ -1874,14 +1536,9 @@ theorem L1_root {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ}
       exact Nat.dvd_mul_right (a 0) (g sp)
     exact hne1 (Nat.dvd_one.mp h3)
 
-
-
-
-
 -- The general seed arithmetic: `alpha_0 = 2`, `v(0) = 2*R + 4 + eps_0 = c*R + d`,
 -- `(c,d) in {1,2} x {0,2}`, `R >= 4`, `eps_0 in [-7,-6]` forces the excess at
 -- the `alpha = 1` class `T-1` to vanish: `R + eps_0 + 2 = 0`.
-set_option maxHeartbeats 1000000 in
 theorem seed_final (ε₀ : ℚ) (R c d : ℤ) (hc : c = 1 ∨ c = 2) (hd : d = 0 ∨ d = 2)
     (hR : (4 : ℤ) ≤ R) (hlo : -7 ≤ ε₀) (hhi : ε₀ ≤ -6)
     (hseed : (R : ℚ) * 2 + 4 + ε₀ = (c : ℚ) * (R : ℚ) + (d : ℚ)) :
@@ -1905,18 +1562,13 @@ theorem seed_final (ε₀ : ℚ) (R c d : ℤ) (hc : c = 1 ∨ c = 2) (hd : d = 
       linarith
   · -- c = 2 : eps0 = d - 4 in {-4, -2}, contradicts eps0 <= -6
     have hε : ε₀ = (d : ℚ) - 4 := by
-      rcases hd with rfl | rfl
-      · set h := hseed; norm_num at h; linarith
-      · set h := hseed; norm_num at h; linarith
-    rcases hd with rfl | rfl
-    · norm_num at hε
-      linarith
-    · norm_num at hε
-      linarith
+      rcases hd with rfl | rfl <;> (set h := hseed; norm_num at h; linarith)
+    rcases hd with rfl | rfl <;> (
+      norm_num at hε
+      linarith)
 
 -- The `M = 5` variant: `eps_0 in [-(65/9), -6]` still forces the excess at
 -- the `alpha = 1` class to vanish.
-set_option maxHeartbeats 1000000 in
 theorem seed_final_le (ε₀ : ℚ) (R c d : ℤ) (hc : c = 1 ∨ c = 2) (hd : d = 0 ∨ d = 2)
     (hR : (4 : ℤ) ≤ R) (hlo : -(65/9 : ℚ) ≤ ε₀) (hhi : ε₀ ≤ -6)
     (hseed : (R : ℚ) * 2 + 4 + ε₀ = (c : ℚ) * (R : ℚ) + (d : ℚ)) :
@@ -1937,18 +1589,13 @@ theorem seed_final_le (ε₀ : ℚ) (R c d : ℤ) (hc : c = 1 ∨ c = 2) (hd : d
         linarith
       linarith
   · have hε : ε₀ = (d : ℚ) - 4 := by
-      rcases hd with rfl | rfl
-      · set h := hseed; norm_num at h; linarith
-      · set h := hseed; norm_num at h; linarith
-    rcases hd with rfl | rfl
-    · norm_num at hε
-      linarith
-    · norm_num at hε
-      linarith
+      rcases hd with rfl | rfl <;> (set h := hseed; norm_num at h; linarith)
+    rcases hd with rfl | rfl <;> (
+      norm_num at hε
+      linarith)
 
 /-! ## Affine fold bounds -/
 
-set_option maxHeartbeats 1000000 in
 /-- Composition preserves an upper bound on the fixed point. -/
 theorem Aff.fp_comp_le (f g : Aff) {c : ℚ} (hf : f.fp ≤ c) (hg : g.fp ≤ c) :
     (Aff.comp f g).fp ≤ c := by
@@ -1971,7 +1618,6 @@ theorem Aff.fp_comp_le (f g : Aff) {c : ℚ} (hf : f.fp ≤ c) (hg : g.fp ≤ c)
       (mul_nonpos_of_nonneg_of_nonpos hw2 e2)
   linarith
 
-set_option maxHeartbeats 1000000 in
 /-- A fold of maps whose fixed points are all `≤ c` has fixed point `≤ c`. -/
 theorem Aff.fold_fp_le (l : List Aff) (c : ℚ) (h : ∀ f ∈ l, f.fp ≤ c) :
     ∀ (base : Aff), base.fp ≤ c → (l.foldl Aff.comp base).fp ≤ c := by
@@ -1986,7 +1632,6 @@ theorem Aff.fold_fp_le (l : List Aff) (c : ℚ) (h : ∀ f ∈ l, f.fp ≤ c) :
       have := ih hrest (Aff.comp base f) hbase
       simpa [List.foldl_cons] using this
 
-set_option maxHeartbeats 1000000 in
 /-- A fold of maps whose fixed points are all `≥ c` has fixed point `≥ c`. -/
 theorem Aff.fold_fp_ge (l : List Aff) (c : ℚ) (h : ∀ f ∈ l, c ≤ f.fp) :
     ∀ (base : Aff), c ≤ base.fp → c ≤ (l.foldl Aff.comp base).fp := by
@@ -2009,14 +1654,12 @@ theorem Aff.fold_fp_ge (l : List Aff) (c : ℚ) (h : ∀ f ∈ l, c ≤ f.fp) :
 
 /-! ## Appending step lists: slope, excess, K, M -/
 
-set_option maxHeartbeats 1000000 in
 /-- The slope value carried along a step list by the excess recursion. -/
 def epsSlope (a : ℕ) : List Step → ℕ
   | [] => a
   | add :: rest => epsSlope (a + 1) rest
   | div g :: rest => epsSlope (a / g) rest
 
-set_option maxHeartbeats 1000000 in
 theorem epsSlope_run {a b : ℕ} : ∀ {E : List Step}, run a E = some b →
     epsSlope a E = b := by
   intro E
@@ -2050,19 +1693,6 @@ theorem epsSlope_run {a b : ℕ} : ∀ {E : List Step}, run a E = some b →
           have := ih (a := a / g) (b := b) h'
           simpa [epsSlope] using this
 
-set_option maxHeartbeats 1000000 in
-theorem epsRunQ_append (e : ℚ) (a : ℕ) : ∀ (E F : List Step),
-    epsRunQ e a (E ++ F) = epsRunQ (epsRunQ e a E) (epsSlope a E) F := by
-  intro E
-  induction E generalizing e a with
-  | nil => intro F; simp [epsRunQ, epsSlope]
-  | cons s rest ih =>
-      intro F
-      cases s with
-      | add => simp [epsRunQ, epsSlope, ih]
-      | div g => simp [epsRunQ, epsSlope, ih]
-
-set_option maxHeartbeats 1000000 in
 theorem exKa_append (a : ℕ) : ∀ (E F : List Step),
     exKa a (E ++ F) = exKa a E + exMa a E * exKa (epsSlope a E) F := by
   intro E
@@ -2084,7 +1714,6 @@ theorem exKa_append (a : ℕ) : ∀ (E F : List Step),
           simp only [exKa, exMa, epsSlope]
           ring
 
-set_option maxHeartbeats 1000000 in
 theorem exMa_append (a : ℕ) : ∀ (E F : List Step),
     exMa a (E ++ F) = exMa a E * exMa (epsSlope a E) F := by
   intro E
@@ -2105,25 +1734,8 @@ theorem exMa_append (a : ℕ) : ∀ (E F : List Step),
           simp only [exMa, epsSlope]
           ring
 
-set_option maxHeartbeats 1000000 in
-theorem run_append {a : ℕ} : ∀ (E F : List Step), run a (E ++ F) =
-    (run a E).bind fun b => run b F := by
-  intro E
-  induction E generalizing a with
-  | nil => intro F; rfl
-  | cons s rest ih =>
-      intro F
-      change run a (s :: (rest ++ F)) = (run a (s :: rest)).bind (fun b => run b F)
-      rw [run_cons]
-      rw [run_cons]
-      rw [Option.bind_assoc]
-      congr 1
-      funext b
-      exact ih (a := b) F
-
 /-! ## The divisors of the word's step lists are nonzero and at least 2 -/
 
-set_option maxHeartbeats 1000000 in
 theorem g_ne_zero_of_class {T : ℕ} {g : ℕ → ℕ}
     (hclass : ∀ r, g r = 1 ∨ g r ∣ Nat.gcd T (r + 2)) (r : ℕ) : g r ≠ 0 := by
   rcases hclass r with h | h
@@ -2133,7 +1745,6 @@ theorem g_ne_zero_of_class {T : ℕ} {g : ℕ → ℕ}
     have hpos := Nat.gcd_pos_of_pos_right T (by omega : 0 < r + 2)
     exact (ne_of_gt hpos) (Nat.eq_zero_of_zero_dvd h)
 
-set_option maxHeartbeats 1000000 in
 theorem noZeroDiv_stepsFrom {g : ℕ → ℕ} (hg : ∀ r, g r ≠ 0) :
     ∀ (s n : ℕ), NoZeroDiv (stepsFrom g s n) := by
   intro s n
@@ -2148,7 +1759,6 @@ theorem noZeroDiv_stepsFrom {g : ℕ → ℕ} (hg : ∀ r, g r ≠ 0) :
         rw [if_neg h1]
         exact ⟨hg s, ih (s + 1)⟩
 
-set_option maxHeartbeats 1000000 in
 /-- Every divisor in the word's step list is at least 2. -/
 theorem divs_ge_two_stepsFrom {a g : ℕ → ℕ}
     (hstep : ∀ r, (g r = 1 ∧ a (r + 1) = a r + 1) ∨
@@ -2169,7 +1779,6 @@ theorem divs_ge_two_stepsFrom {a g : ℕ → ℕ}
     · exact absurd hg1 hne
     · omega
 
-set_option maxHeartbeats 1000000 in
 /-- The product of the divisors is at least 1 when every divisor is at least 2. -/
 theorem exMa_ge_one {a : ℕ} : ∀ {E : List Step},
     (∀ (i : ℕ), i < E.length → ∀ (g : ℕ),
@@ -2199,12 +1808,11 @@ theorem exMa_ge_one {a : ℕ} : ∀ {E : List Step},
           show 1 ≤ (g : ℚ) * exMa (a / g) rest
           nlinarith [hg', hrest]
 
-set_option maxHeartbeats 1000000 in
 /-- A run that does not increase the value, over a nonempty list with all
 divisors at least 2, must contain a division. -/
 theorem exMa_gt_one_of_run_le {a b : ℕ} {E : List Step} (h : run a E = some b)
-    (hle : b ≤ a) (hne : E ≠ []) (hge : ∀ (i : ℕ), i < E.length → ∀ (g : ℕ),
-      E[i]? = some (Step.div g) → 2 ≤ g) :
+    (hne : E ≠ []) (hge : ∀ (i : ℕ), i < E.length → ∀ (g : ℕ),
+      E[i]? = some (Step.div g) → 2 ≤ g) (hle : b ≤ a := by norm_num) :
     1 < exMa a E := by
   cases E with
   | nil => simp at hne
@@ -2230,7 +1838,7 @@ theorem exMa_gt_one_of_run_le {a b : ℕ} {E : List Step} (h : run a E = some b)
             intro i hi g hg
             exact hge (i + 1) (by rw [List.length_cons]; omega) g (by
               simpa using hg)
-          exact exMa_gt_one_of_run_le (a := a + 1) (b := b) (E := rest) h' (by omega : b ≤ a + 1) hrest hge'
+          exact exMa_gt_one_of_run_le (a := a + 1) (b := b) (E := rest) h' hrest hge' (by omega : b ≤ a + 1)
       | div g =>
           have hg2 : 2 ≤ g := hge 0 (by rw [List.length_cons]; omega) g (by simp)
           have hge' : ∀ (i : ℕ), i < rest.length → ∀ (gg : ℕ),
@@ -2245,7 +1853,6 @@ theorem exMa_gt_one_of_run_le {a b : ℕ} {E : List Step} (h : run a E = some b)
 
 /-! ## Pair folding and the `Aff` of a join -/
 
-set_option maxHeartbeats 1000000 in
 /-- The pair-accumulator step matching `Aff.comp`. -/
 def fstep (acc : ℚ × ℚ) (q : ℚ × ℚ) : ℚ × ℚ := (acc.1 + acc.2 * q.1, acc.2 * q.2)
 
@@ -2253,7 +1860,6 @@ def fstep (acc : ℚ × ℚ) (q : ℚ × ℚ) : ℚ × ℚ := (acc.1 + acc.2 * q
   cases q
   simp [fstep]
 
-set_option maxHeartbeats 1000000 in
 theorem pair_fold_scale : ∀ {K M : ℚ} {Q : List (ℚ × ℚ)},
     Q.foldl fstep (K, M) =
       (K + M * (Q.foldl fstep (0, 1)).1, M * (Q.foldl fstep (0, 1)).2) := by
@@ -2274,7 +1880,6 @@ theorem pair_fold_scale : ∀ {K M : ℚ} {Q : List (ℚ × ℚ)},
       cases q
       ring
 
-set_option maxHeartbeats 1000000 in
 theorem pair_fold_eq_join {L : List (List Step)} (h : ∀ E ∈ L, run 1 E = some 1) :
     (L.map (fun E => (exKa 1 E, exMa 1 E))).foldl fstep (0, 1) =
       (exKa 1 L.flatten, exMa 1 L.flatten) := by
@@ -2291,7 +1896,6 @@ theorem pair_fold_eq_join {L : List (List Step)} (h : ∀ E ∈ L, run 1 E = som
       rw [hIH]
       rw [exKa_append, exMa_append, hEsl]
 
-set_option maxHeartbeats 1000000 in
 theorem aff_fold_eq_pair_fold {ls : List Aff} (base : Aff) :
     (ls.foldl Aff.comp base).K =
       ((ls.map (fun f => (f.K, f.M))).foldl fstep (base.K, base.M)).1 ∧
@@ -2303,20 +1907,15 @@ theorem aff_fold_eq_pair_fold {ls : List Aff} (base : Aff) :
       rw [List.foldl_cons, List.map_cons, List.foldl_cons]
       have := ih (base := Aff.comp base f)
       rw [this.1, this.2]
-      constructor
-      · rfl
-      · rfl
+      constructor <;> rfl
 
-set_option maxHeartbeats 1000000 in
 /-- The `Aff` of a single excursion. -/
 def excursionAff (E : List Step) (h : 1 < exMa 1 E) : Aff := ⟨exKa 1 E, exMa 1 E, h⟩
 
-set_option maxHeartbeats 1000000 in
 /-- The list of `Aff`s of a list of excursions. -/
 def excursionAffList {L : List (List Step)} (hM : ∀ E ∈ L, 1 < exMa 1 E) : List Aff :=
   L.attach.map (fun p => excursionAff p.1 (hM p.1 p.2))
 
-set_option maxHeartbeats 1000000 in
 theorem excursionAffList_KM {L : List (List Step)} {hM : ∀ E ∈ L, 1 < exMa 1 E} :
     (excursionAffList hM).map (fun f => (f.K, f.M)) =
       L.map (fun E => (exKa 1 E, exMa 1 E)) := by
@@ -2325,15 +1924,6 @@ theorem excursionAffList_KM {L : List (List Step)} {hM : ∀ E ∈ L, 1 < exMa 1
   | cons E rest ih =>
       simp [excursionAffList, excursionAff]
 
-set_option maxHeartbeats 1000000 in
-theorem mem_excursionAffList {L : List (List Step)} {hM : ∀ E ∈ L, 1 < exMa 1 E}
-    {E : List Step} (hE : E ∈ L) :
-    excursionAff E (hM E hE) ∈ excursionAffList hM := by
-  unfold excursionAffList
-  rw [List.mem_map]
-  exact ⟨⟨E, hE⟩, by simp, rfl⟩
-
-set_option maxHeartbeats 1000000 in
 /-- The fixed point of the excursion `Aff`-fold equals the fixed point of the
 join, and the fold preserves lower bounds. -/
 theorem cycle_fp_ge {L : List (List Step)} (hM : ∀ E ∈ L, 1 < exMa 1 E)
@@ -2375,7 +1965,6 @@ theorem cycle_fp_ge {L : List (List Step)} (hM : ∀ E ∈ L, 1 < exMa 1 E)
     rw [← hfp_eq]
     exact hfold
 
-set_option maxHeartbeats 1000000 in
 /-- The same, for upper bounds. -/
 theorem cycle_fp_le {L : List (List Step)} (hM : ∀ E ∈ L, 1 < exMa 1 E)
     (h : ∀ E ∈ L, run 1 E = some 1) (hL : L ≠ []) (c : ℚ)
@@ -2418,7 +2007,6 @@ theorem cycle_fp_le {L : List (List Step)} (hM : ∀ E ∈ L, 1 < exMa 1 E)
 
 /-! ## The excursion decomposition of a full cycle -/
 
-set_option maxHeartbeats 1000000 in
 theorem stepsFrom_append (g : ℕ → ℕ) : ∀ (s n m : ℕ),
     stepsFrom g s (n + m) = stepsFrom g s n ++ stepsFrom g (s + n) m := by
   intro s n m
@@ -2447,14 +2035,12 @@ theorem stepsFrom_append (g : ℕ → ℕ) : ∀ (s n m : ℕ),
           congr 1
           exact ih2 (s := s + 1) (ih (s := s + 2) (n := k))
 
-set_option maxHeartbeats 1000000 in
 theorem nextOffset_le {T : ℕ} (hT : 0 < T) {a : ℕ → ℕ}
     (ha_per : ∀ r, a (r + T) = a r) (s : ℕ) (hs : a s = 1)
     {n₀ : ℕ} (hn₀ : 0 < n₀) (h : a (s + n₀) = 1) :
     nextOffset hT ha_per s hs ≤ n₀ :=
   Nat.find_min' (exists_next_one hT ha_per s hs) ⟨hn₀, h⟩
 
-set_option maxHeartbeats 1000000 in
 /-- The excursions of a `T`-cycle starting at an `α = 1` class: pairs
 `(start, step list)`. -/
 noncomputable def excursionStarts {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
@@ -2471,7 +2057,6 @@ noncomputable def excursionStarts {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
     have hn : 0 < nextOffset hT ha_per s hs := nextOffset_pos hT ha_per s hs
     omega
 
-set_option maxHeartbeats 1000000 in
 theorem stepsFrom_join_excursions {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
     (ha_per : ∀ r, a (r + T) = a r) (s : ℕ) (hs : a s = 1) :
     ∀ (budget : ℕ), stepsFrom g s budget =
@@ -2500,7 +2085,6 @@ theorem stepsFrom_join_excursions {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
           rw [htail]
         · simp [excursionStarts, hle]
 
-set_option maxHeartbeats 1000000 in
 theorem excursionStarts_shape {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
     (ha_per : ∀ r, a (r + T) = a r) (s : ℕ) (hs : a s = 1) :
     ∀ (budget : ℕ), ∀ p ∈ excursionStarts hT a g ha_per s hs budget,
@@ -2524,7 +2108,6 @@ theorem excursionStarts_shape {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
           rcases hp with rfl
           rw [stepsFrom_length]
 
-set_option maxHeartbeats 1000000 in
 theorem excursionStarts_start_one {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
     (ha_per : ∀ r, a (r + T) = a r) (s : ℕ) (hs : a s = 1) :
     ∀ (budget : ℕ), ∀ p ∈ excursionStarts hT a g ha_per s hs budget, a p.1 = 1 := by
@@ -2547,7 +2130,6 @@ theorem excursionStarts_start_one {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
           rcases hp with rfl
           exact hs
 
-set_option maxHeartbeats 1000000 in
 theorem excursion_pair_data {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
     (ha_per : ∀ r, a (r + T) = a r)
     (hstep : ∀ r, (g r = 1 ∧ a (r + 1) = a r + 1) ∨
@@ -2582,7 +2164,6 @@ theorem excursion_pair_data {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
             · exact ⟨s, compatibleAt_stepsFrom hclass s (nextOffset hT ha_per s hs)⟩
             · exact exMa_gt_one_of_run_le (a := 1) (b := 1)
                 (E := stepsFrom g s (nextOffset hT ha_per s hs)) hrun
-                (by norm_num)
                 (by
                   intro hz
                   have hlen := stepsFrom_length g s (nextOffset hT ha_per s hs)
@@ -2613,7 +2194,6 @@ theorem excursion_pair_data {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
           · exact ⟨s, compatibleAt_stepsFrom hclass s (nextOffset hT ha_per s hs)⟩
           · exact exMa_gt_one_of_run_le (a := 1) (b := 1)
               (E := stepsFrom g s (nextOffset hT ha_per s hs)) hrun
-              (by norm_num)
               (by
                 intro hz
                 have hlen := stepsFrom_length g s (nextOffset hT ha_per s hs)
@@ -2626,7 +2206,6 @@ theorem excursion_pair_data {T : ℕ} (hT : 0 < T) (a g : ℕ → ℕ)
 
 /-! ## The fixed points of the five excursions -/
 
-set_option maxHeartbeats 1000000 in
 theorem excursion_fp_ge_neg47over9 {E : List Step} (hE : IsExcursion E) (hC : Compatible E) :
     -(47/9 : ℚ) ≤ -exKa 1 E / (exMa 1 E - 1) := by
   rcases excursion_classification E hE hC with h | h | h | h | h
@@ -2636,7 +2215,6 @@ theorem excursion_fp_ge_neg47over9 {E : List Step} (hE : IsExcursion E) (hC : Co
   · subst h; norm_num [exKa, exMa, S6]
   · subst h; norm_num [exKa, exMa, S5]
 
-set_option maxHeartbeats 1000000 in
 theorem excursion_fp_le_neg4 {E : List Step} (hE : IsExcursion E) (hC : Compatible E) :
     -exKa 1 E / (exMa 1 E - 1) ≤ -4 := by
   rcases excursion_classification E hE hC with h | h | h | h | h
@@ -2646,7 +2224,6 @@ theorem excursion_fp_le_neg4 {E : List Step} (hE : IsExcursion E) (hC : Compatib
   · subst h; norm_num [exKa, exMa, S6]
   · subst h; norm_num [exKa, exMa, S5]
 
-set_option maxHeartbeats 1000000 in
 theorem excursion_fp_ge_neg5_of_not_S5 {E : List Step} (hE : IsExcursion E) (hC : Compatible E)
     (hne : E ≠ S5) :
     -5 ≤ -exKa 1 E / (exMa 1 E - 1) := by
@@ -2659,7 +2236,6 @@ theorem excursion_fp_ge_neg5_of_not_S5 {E : List Step} (hE : IsExcursion E) (hC 
 
 /-! ## The prefix run and the `S5` excursion -/
 
-set_option maxHeartbeats 1000000 in
 theorem run_prefix_stepsFrom {a g : ℕ → ℕ} {s n i : ℕ} (hs : a s = 1)
     (h6 : ∀ j, j < i → a (s + j + 1) ≤ 5)
     (hstep : ∀ j, j < i →
@@ -2672,7 +2248,6 @@ theorem run_prefix_stepsFrom {a g : ℕ → ℕ} {s n i : ℕ} (hs : a s = 1)
   rw [hs] at h
   exact h
 
-set_option maxHeartbeats 1000000 in
 theorem S5_value_five' {a g : ℕ → ℕ} {s : ℕ} {E : List Step}
     (hs : a s = 1) (h6 : ∀ j, j < 7 → a (s + j + 1) ≤ 5)
     (hstep' : ∀ j, j < 7 → (g (s + j) = 1 ∧ a (s + j + 1) = a (s + j) + 1) ∨
@@ -2691,7 +2266,6 @@ theorem S5_value_five' {a g : ℕ → ℕ} {s : ℕ} {E : List Step}
 
 /-! ## The excess at an `alpha = 1` class is the fixed point of the cycle -/
 
-set_option maxHeartbeats 1000000 in
 theorem eps_eq_fp {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ} {ε : ℕ → ℚ}
     (ha_per : ∀ r, a (r + T) = a r)
     (hclass : ∀ r, g r = 1 ∨ g r ∣ Nat.gcd T (r + 2))
@@ -2735,7 +2309,7 @@ theorem eps_eq_fp {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ} {ε : ℕ → ℚ}
       rw [ha_per s] at h
       rw [hs] at h
       exact h
-    exact exMa_gt_one_of_run_le (a := 1) (b := 1) (E := stepsFrom g s T) hrun (by norm_num)
+    exact exMa_gt_one_of_run_le (a := 1) (b := 1) (E := stepsFrom g s T) hrun
       (by
         intro hz
         have hlen := stepsFrom_length g s T
@@ -2752,7 +2326,6 @@ theorem eps_eq_fp {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ} {ε : ℕ → ℚ}
 
 /-! ## The main `M <= 5` assembly -/
 
-set_option maxHeartbeats 1000000 in
 theorem d1_reset_M_le_5 {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ} {ε : ℕ → ℚ}
     (ha_per : ∀ r, a (r + T) = a r)
     (hclass : ∀ r, g r = 1 ∨ g r ∣ Nat.gcd T (r + 2))
@@ -2905,20 +2478,16 @@ theorem d1_reset_M_le_5 {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ} {ε : ℕ →
 
 /-! ## The `M = 6` branch -/
 
-set_option maxHeartbeats 1000000 in
 /-- The forward 4-cycle pattern `(6,3,4,5)`. -/
 def pat4 (i : ℕ) : ℕ := match i % 4 with | 0 => 6 | 1 => 3 | 2 => 4 | _ => 5
 
-set_option maxHeartbeats 1000000 in
 /-- The backward 4-cycle pattern `(6,5,4,3)`. -/
 def patB (i : ℕ) : ℕ := match i % 4 with | 0 => 6 | 1 => 5 | 2 => 4 | _ => 3
 
-set_option maxHeartbeats 1000000 in
 /-- `(i + 1) % 4` from `i % 4`. -/
 theorem mod_succ {i j : ℕ} (h : i % 4 = j) : (i + 1) % 4 = (j + 1) % 4 := by
   rw [Nat.add_mod, h]
 
-set_option maxHeartbeats 1000000 in
 theorem six_back_pattern {a g : ℕ → ℕ}
     (ha6 : ∀ r, a r ≤ 6)
     (hstep : ∀ r, (g r = 1 ∧ a (r + 1) = a r + 1) ∨
@@ -3050,12 +2619,10 @@ theorem six_back_pattern {a g : ℕ → ℕ}
               nlinarith [hg]
             · omega
 
-set_option maxHeartbeats 1000000 in
 theorem add_mod_mul {r T i : ℕ} : r + i % T + i / T * T = r + i := by
   rw [Nat.add_assoc]
   rw [show i % T + i / T * T = i by rw [Nat.mul_comm]; exact Nat.mod_add_div i T]
 
-set_option maxHeartbeats 1000000 in
 theorem seed_arith_M6_four {R : ℤ} (c d : ℤ) (hc : c = 1 ∨ c = 2) (hd : d = 0 ∨ d = 2)
     (hR : (4 : ℤ) ≤ R)
     (hseed : (R : ℚ) * 4 + 8 + (-25 : ℚ) = (c : ℚ) * (R : ℚ) + (d : ℚ)) : False := by
@@ -3077,7 +2644,6 @@ theorem seed_arith_M6_four {R : ℤ} (c d : ℤ) (hc : c = 1 ∨ c = 2) (hd : d 
       exact_mod_cast hseed
     omega
 
-set_option maxHeartbeats 1000000 in
 theorem seed_arith_M6_six {R : ℤ} (c d : ℤ) (hc : c = 1 ∨ c = 2) (hd : d = 0 ∨ d = 2)
     (hR : (4 : ℤ) ≤ R)
     (hseed : (R : ℚ) * 6 + 12 + (-36 : ℚ) = (c : ℚ) * (R : ℚ) + (d : ℚ)) : R = 6 := by
@@ -3099,10 +2665,8 @@ theorem seed_arith_M6_six {R : ℤ} (c d : ℤ) (hc : c = 1 ∨ c = 2) (hd : d =
       exact_mod_cast hseed
     omega
 
-set_option maxHeartbeats 1000000 in
 theorem sub_sub_self {r T i : ℕ} (h : i ≤ T) : r + T - (T - i) = r + i := by omega
 
-set_option maxHeartbeats 1000000 in
 theorem mod4_even {r : ℕ} (h : r % 2 = 0) : r % 4 = 0 ∨ r % 4 = 2 := by
   obtain ⟨q, hq⟩ := Nat.dvd_of_mod_eq_zero h
   by_cases hq' : q % 2 = 0
@@ -3123,7 +2687,6 @@ theorem mod4_even {r : ℕ} (h : r % 2 = 0) : r % 4 = 0 ∨ r % 4 = 2 := by
     rw [hrep]
     omega
 
-set_option maxHeartbeats 1000000 in
 theorem mod_sub_zero {T i : ℕ} (hle : i ≤ T) (hT : T % 4 = 0) :
     (T - i) % 4 = (4 - i % 4) % 4 := by
   have hcase : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
@@ -3133,7 +2696,6 @@ theorem mod_sub_zero {T i : ℕ} (hle : i ≤ T) (hT : T % 4 = 0) :
   · rw [h2]; norm_num; omega
   · rw [h3]; norm_num; omega
 
-set_option maxHeartbeats 1000000 in
 theorem mod4_sub {T r : ℕ} (hle : r ≤ T) (hT : T % 4 = 0) (h : r % 4 = 0 ∨ r % 4 = 2) :
     (T - r) % 4 = 0 ∨ (T - r) % 4 = 2 := by
   have hmod : (T - r) % 4 = (4 - r % 4) % 4 := mod_sub_zero hle hT
@@ -3141,7 +2703,6 @@ theorem mod4_sub {T r : ℕ} (hle : r ≤ T) (hT : T % 4 = 0) (h : r % 4 = 0 ∨
   · left; rw [hmod, h0]
   · right; rw [hmod, h2]
 
-set_option maxHeartbeats 1000000 in
 /-- The full `M = 6` branch of the `d = 1` theorem. -/
 theorem d1_reset_M_6 {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ} {ε : ℕ → ℚ}
     (ha_per : ∀ r, a (r + T) = a r)
@@ -3515,7 +3076,6 @@ theorem d1_reset_M_6 {T : ℕ} (hT : 0 < T) {a g : ℕ → ℕ} {ε : ℕ → �
 
 /-! ## The full `d = 1` theorem -/
 
-set_option maxHeartbeats 1000000 in
 /-- **The `d = 1` case of (25.1).**  Every `d = 1` word (slopes in `[1,6]`,
 class-allowed, four-step bound, periodic excess) with an integral seed solution
 `R >= 4` has a proportional class: `R * a r + eps r = 0` for some `r < T`. -/
@@ -3548,7 +3108,6 @@ end D1
 
 namespace A262922
 
-
 /-!
 # The `d = 1` bridge: from the R2 four-seed data to the `d = 1` word theorem
 
@@ -3557,34 +3116,29 @@ R2's four-seed framework: a reset-free quasi-periodic tail whose slopes are
 all integral (`T | s j`) and bounded by `6T` is impossible for `R >= 4`.
 -/
 
-
 open OMA.S_oeis_a262922
-
 
 /-! ## No four consecutive coprime steps (copied from R1, which has them private) -/
 
-set_option maxHeartbeats 1000000 in
-private theorem bd_odd_before {a m : ℕ} (h : a.gcd m = 1) (hm : 2 ∣ m) : ¬ 2 ∣ a := by
+private theorem bd_odd_before {a m : ℕ} (h : a.gcd m = 1) (hm : 2 ∣ m := by omega) : ¬ 2 ∣ a := by
   intro ha
   have h2 := Nat.dvd_gcd ha hm
   rw [h] at h2
   omega
 
-set_option maxHeartbeats 1000000 in
 private theorem bd_hit_even {R u n : ℕ} (he : 2 ∣ n) :
     ¬ ((sequence R u n).gcd (n+2) = 1 ∧
        (sequence R u (n+1)).gcd (n+3) = 1 ∧
        (sequence R u (n+2)).gcd (n+4) = 1) := by
   rintro ⟨h0,h1,h2⟩
-  have ha := bd_odd_before h0 (by omega)
-  have hc := bd_odd_before h2 (by omega)
+  have ha := bd_odd_before h0
+  have hc := bd_odd_before h2
   have b : sequence R u (n+1) = sequence R u n + (n+2) + R := by
     rw [OMA.S_oeis_a262922.sequence, if_pos h0]
   have c : sequence R u (n+2) = sequence R u (n+1) + (n+3) + R := by
     rw [OMA.S_oeis_a262922.sequence, if_pos h1]
   omega
 
-set_option maxHeartbeats 1000000 in
 /-- No four consecutive coprime update steps: among any four consecutive
 indices there are three consecutive ones starting at an even index. -/
 theorem no_four_coprime (R u : ℕ) : ∀ n,
@@ -3600,7 +3154,6 @@ theorem no_four_coprime (R u : ℕ) : ∀ n,
 
 /-! ## Layer 1: the four-seed data with an integral slope word -/
 
-set_option maxHeartbeats 1000000 in
 /-- **The `d = 1` bridge at the word level.**  A four-seed pair `(v, s)` with
 a `T`-periodic gcd word, integral slopes `T | s j` bounded by `6T`, forces a
 proportional (reset) class, contradicting the periodicity of the gcd word. -/
@@ -3903,7 +3456,6 @@ theorem no_reset_free_d1_four_seeds {R T : ℕ} (hR : 4 ≤ R) (hT : 0 < T)
     rw [hgr, hgrT] at hc
     omega
 
-set_option maxHeartbeats 1000000 in
 private theorem bd_origin_seeds {R x y z : ℤ} (hR : 4 ≤ R) (hx : 0 < x.natAbs)
     (h0 : (x.natAbs = 1 ∧ y = x + R) ∨
       (x.natAbs ≠ 1 ∧ y * (x.natAbs : ℤ) = x))
@@ -3925,7 +3477,6 @@ private theorem bd_origin_seeds {R x y z : ℤ} (hR : 4 ≤ R) (hx : 0 < x.natAb
 
 /-! ## Layer 2: from the R1-style template data -/
 
-set_option maxHeartbeats 1000000 in
 /-- **The `d = 1` case of the reset-free branch.**  Template data (slopes
 `d : ℕ → Fin (6T+1)`, periodic, affine, with the `+T`/halving dynamics) whose
 slopes are all integral (`T | d n`, the `d = 1` subcase) cannot be all
@@ -4132,7 +3683,6 @@ theorem d1_reset_free_from_data {R u T N : ℕ} (hR : 4 ≤ R) (hu : 0 < u) (hT 
 
 end A262922
 
-
 /-!
 # A262922: the non-integral period case of the reset-free branch
 
@@ -4142,7 +3692,6 @@ non-integral slope), then the tail admits a shorter positive affine period
 `d < T`.  Strong induction on `T` therefore excludes every such tail, without
 any hypothesis on the arithmetic of `T`.
 
-The period descent is the one discovered by @yxchen-leo (PR #224529): a
 deficient prime power `p^(e+1) | T` rescales the increments to `p`-units; five
 translated progressions have integer numerators whose gcd with the index is
 the original class divisor, only four seeds are possible at index one, and two
@@ -4294,7 +3843,6 @@ theorem branches {R T m a p b q : ℕ} (h : AffStep R T m a p b q)
     have he := hg t
     exact Or.inr ⟨d,by omega,hd,hg,hval⟩
 
-
 /-! ## 3. The affine tail as data -/
 
 /-- A growing affine tail of period `T` with base modulus `M`: the class
@@ -4319,7 +3867,6 @@ theorem hit_prime {p u : ℕ} (hp : p.Prime) (hu : ¬ p ∣ u) (a : ℕ) :
   rw [Nat.cast_add,Nat.cast_mul,ZMod.natCast_zmod_val]
   dsimp [z]
   rw [div_mul_cancel₀ _ hunit,add_neg_cancel]
-
 
 namespace Data
 
@@ -4436,7 +3983,6 @@ theorem prime_dvd (s : Data R T M) (hm : 0 < M)
   exact (prop _ (stays k)).2 l (Nat.dvd_gcd hl hm')
 
 end Data
-
 
 /-! ## 4. The deficient prime -/
 
@@ -4681,7 +4227,6 @@ theorem collision {R p L : ℕ} (hp : p.Prime) (h3 : 3 ≤ p) (bound : p^2 ≤ L
   · exact ⟨j,l,h,(member l hl).2,det⟩
   · exact ⟨l,j,h,(member j hj).2,fun k => (det k).symm⟩
 
-
 /-! ## 7. The period descent -/
 
 /-- **Period descent.** A growing affine tail with a bad period increment has
@@ -4914,7 +4459,6 @@ theorem no_growing_bad (R initial : ℕ) (_hR : 4 ≤ R) (hi : 0 < initial) :
       exact hk
     exact ih d hdlt hdpos ⟨b+r, hgrow', hbad2⟩
 
-
 end A262922
 
 open OMA.S_oeis_a262922
@@ -4942,9 +4486,7 @@ theorem OMA.rootSolution_a262922_R1H1 : OMA.R_oeis_a262922_R1.H1 := by
       rw [show n+T+T = n+2*T by omega] at h2
       rw [h3] at h2
       have hp := hpos (n-N)
-      constructor
-      · omega
-      · omega
+      constructor <;> omega
     · refine ⟨N+n0, by omega, ?_⟩
       have h1 := haff n0
       have hp := hpos n0
