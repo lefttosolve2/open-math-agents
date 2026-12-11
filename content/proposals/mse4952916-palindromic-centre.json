@@ -1,0 +1,18 @@
+{
+  "id": "mse4952916-palindromic-centre",
+  "title": "Sharp central-coefficient bound for real-rooted reciprocal polynomials",
+  "statement": "Let $P$ be a monic real-rooted polynomial of degree $2n$ with symmetric coefficients, and let $a_n$ be its coefficient of $X^n$. Is the minimum of $|a_n|$ attained by $(X-1)^{2(n-m)}(X+1)^{2m}$, where $m=\\lfloor n/2\\rfloor$?",
+  "why_open": "The source conjectures this attaining polynomial for each degree after computing the first four cases. The original source has no answer or comment resolving the sharp bound.",
+  "references": [
+    "https://math.stackexchange.com/questions/4952916"
+  ],
+  "fields": [
+    "General Algebra",
+    "Real Functions"
+  ],
+  "authors": [
+    "Psychomath"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
