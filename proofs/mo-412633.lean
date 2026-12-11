@@ -8,43 +8,14 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [Topologi
   [OrderTopology K]
 
 lemma tend_abs_lt {g : K → K} {b : K} (h : Tendsto g atTop (𝓝 b)) :
-    ∀ᶠ x in atTop, |g x| < |b| + 1 := by
-  have h1 := (tendsto_order.1 h).1 (-|b| - 1) (by linarith [neg_abs_le b])
-  have h2 := (tendsto_order.1 h).2 (|b| + 1) (by linarith [le_abs_self b])
-  filter_upwards [h1, h2] with x hx1 hx2
-  rw [abs_lt]; constructor <;> linarith
+    ∀ᶠ x in atTop, |g x| < |b| + 1 :=
+  (LinearOrderedAddCommGroup.tendsto_nhds.1 h 1 one_pos).mono fun x hx => by
+    linarith [abs_sub_abs_le_abs_sub (g x) b]
 
 lemma tend_abs_gt {g : K → K} {b : K} (hb : b ≠ 0) (h : Tendsto g atTop (𝓝 b)) :
-    ∀ᶠ x in atTop, |b| / 2 < |g x| := by
-  rcases lt_or_gt_of_ne hb with hb | hb
-  · have h2 := (tendsto_order.1 h).2 (b / 2) (by linarith)
-    filter_upwards [h2] with x hx
-    rw [abs_of_neg hb]
-    have := neg_le_abs (g x)
-    linarith
-  · have h1 := (tendsto_order.1 h).1 (b / 2) (by linarith)
-    filter_upwards [h1] with x hx
-    rw [abs_of_pos hb]
-    have := le_abs_self (g x)
-    linarith
-
-lemma tend_of_abs {g : K → K} {a : K} (h : ∀ ε > 0, ∀ᶠ x in atTop, |g x - a| < ε) :
-    Tendsto g atTop (𝓝 a) := by
-  refine tendsto_order.2 ⟨fun a' ha' => ?_, fun a' ha' => ?_⟩
-  · filter_upwards [h (a - a') (by linarith)] with x hx
-    have := neg_abs_le (g x - a)
-    linarith
-  · filter_upwards [h (a' - a) (by linarith)] with x hx
-    have := le_abs_self (g x - a)
-    linarith
-
-lemma abs_of_tend {g : K → K} {a : K} (h : Tendsto g atTop (𝓝 a)) :
-    ∀ ε > 0, ∀ᶠ x in atTop, |g x - a| < ε := by
-  intro ε hε
-  have h1 := (tendsto_order.1 h).1 (a - ε) (by linarith)
-  have h2 := (tendsto_order.1 h).2 (a + ε) (by linarith)
-  filter_upwards [h1, h2] with x hx1 hx2
-  rw [abs_lt]; constructor <;> linarith
+    ∀ᶠ x in atTop, |b| / 2 < |g x| :=
+  (LinearOrderedAddCommGroup.tendsto_nhds.1 h _ (half_pos (abs_pos.2 hb))).mono fun x hx => by
+    linarith [abs_sub_abs_le_abs_sub b (g x), abs_sub_comm b (g x)]
 
 end OMA.P412633
 
@@ -55,8 +26,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_412633.main := by
     intro x hx
     have h := hPadd x hx 0 0
     rw [add_zero] at h
-    have hp := (hP x hx 0).1
-    exact mul_left_cancel₀ hp.ne' (h.symm.trans (mul_one _).symm)
+    exact mul_left_cancel₀ (hP x hx 0).1.ne' (h.symm.trans (mul_one _).symm)
   have hPneg : ∀ x > (0 : K), ∀ s, P x (-s) * P x s = 1 := by
     intro x hx s; rw [← hPadd x hx, neg_add_cancel, hP0 x hx]
   have hpos : ∀ᶠ x in atTop, (0 : K) < x := eventually_gt_atTop 0
@@ -75,10 +45,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_412633.main := by
     push_neg at hle
     have h1 : P x s ^ s.den ≤ C ^ s.den :=
       pow_le_pow_left₀ hp.le (hle.trans (le_max_left _ _)) _
-    have h2 : x ≤ x ^ s.num := by
-      have : s.num = ((s.num.toNat : ℕ) : ℤ) := (Int.toNat_of_nonneg hnum.le).symm
-      rw [this, zpow_natCast]
-      exact le_self_pow₀ hx1 (by omega)
+    have h2 : x ≤ x ^ s.num := by simpa using zpow_le_zpow_right₀ hx1 hnum
     rw [he] at h1
     linarith
   -- s > 0 gives decay
@@ -153,10 +120,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_412633.main := by
       have h1 : Tendsto (fun x => ψ x - b) atTop (𝓝 b') :=
         hlim'.congr' (hpos.mono fun x hx => by simp only [hP0 x hx, mul_one])
       have h2 := tend_abs_gt hb' h1
-      have h3 := abs_of_tend hψb (|b'| / 2) (by have := abs_pos.2 hb'; linarith)
+      have h3 := LinearOrderedAddCommGroup.tendsto_nhds.1 hψb (|b'| / 2) (by have := abs_pos.2 hb'; linarith)
       obtain ⟨x, hx2, hx3⟩ := (h2.and h3).exists
       linarith
     · exact ⟨s' / 2, by positivity, (L2 _ s' hs' b' hlim').1⟩
   · obtain ⟨h1, h2⟩ := L2 ψ s hs b hlim
     refine ⟨0, ?_, s / 2, by positivity, h1.mono fun x hx => by rwa [sub_zero]⟩
-    exact tend_of_abs fun ε hε => (h2 ε hε).mono fun x hx => by rwa [sub_zero]
+    exact LinearOrderedAddCommGroup.tendsto_nhds.2 fun ε hε => (h2 ε hε).mono fun x hx => by rwa [sub_zero]
