@@ -245,45 +245,6 @@ private theorem coord_line {ι E : Type} [AddCommGroup E] [Module ℝ E]
   rw [(b.coord i).apply_lineMap, AffineMap.lineMap_apply_ring]
   rfl
 
-private theorem affine_crossing_parity {E : Type} [AddCommGroup E] [Module ℝ E]
-    (b : AffineBasis (Fin 4) ℝ E) (x y : E)
-    (hx : ∀ i, x ∉ affineSpan ℝ ((fun k => b k) '' {j | j ≠ i}))
-    (hy : ∀ i, y ∉ affineSpan ℝ ((fun k => b k) '' {j | j ≠ i}))
-    (hskew : ∀ i j : Fin 4, i ≠ j →
-      Disjoint (affineSpan ℝ ({x, y} : Set E) : Set E)
-        (affineSpan ℝ ((fun k => b k) '' {k | k ≠ i ∧ k ≠ j}) : Set E)) :
-    (geometricFaces (fun i => b.coord i x) fun i => b.coord i y).card % 2 =
-      ((if ∀ i, 0 < b.coord i x then 1 else 0) + (if ∀ i, 0 < b.coord i y then 1 else 0)) % 2 := by
-  have endpoint {z : E} (hz : ∀ i, z ∉ affineSpan ℝ ((fun k => b k) '' {j | j ≠ i})) :
-      ∀ i, b.coord i z ≠ 0 := by
-    intro i hi
-    apply hz i
-    apply (mem_span_iff_coords b _ _).2
-    intro j hj
-    have he : j = i := by simpa using hj
-    simpa [he] using hi
-  refine geometric_parity _ _ (endpoint hx) (endpoint hy) ?_
-  intro i j hij hi hj he
-  let t := crossingTime (b.coord i x) (b.coord i y)
-  let z := AffineMap.lineMap x y t
-  have ht : t ∈ Set.Ioo 0 1 := crossingTime_mem (endpoint hx i) (endpoint hy i) hi
-  have hzi : b.coord i z = 0 :=
-    (coord_line b i x y t).trans ((zero_iff_switch_time (endpoint hx i) (endpoint hy i) ht).2
-      ⟨hi, rfl⟩)
-  have hzj : b.coord j z = 0 :=
-    (coord_line b j x y t).trans ((zero_iff_switch_time (endpoint hx j) (endpoint hy j) ht).2
-      ⟨hj, he⟩)
-  have hzxy : z ∈ affineSpan ℝ ({x, y} : Set E) := by
-    exact AffineMap.lineMap_mem_affineSpan_pair t x y
-  have hzface : z ∈ affineSpan ℝ ((fun k => b k) '' {k | k ≠ i ∧ k ≠ j}) := by
-    apply (mem_span_iff_coords b _ _).2
-    intro k hk
-    have hki : k = i ∨ k = j := by simpa only [Set.mem_ofPred_eq, not_and_or, not_not] using hk
-    rcases hki with rfl | rfl
-    · exact hzi
-    · exact hzj
-  exact Set.disjoint_left.mp (hskew i j hij) hzxy hzface
-
 section ProjectedCrossings
 
 open scoped BigOperators
@@ -1697,10 +1658,6 @@ private def incidence_certificate : ∀ e f, pairedCount e f % 2 = 0 := by
 private theorem edge_pair_incidence (e f : Edge) : pairedCount e f % 2 = 0 :=
   incidence_certificate e f
 
-private theorem reference_intersection_count :
-    (trianglePairs.filter fun p => p.a₀ < p.a₁ ∧ p.b₀ < p.b₁).card = 9 := by
-  decide
-
 private def Edge.momentLabels : Edge → ℕ × ℕ
   | .ab a b => (a.val, 3 + b.val)
   | .ac a c => (a.val, 6 + c.val)
@@ -2814,11 +2771,6 @@ private def selectedChain {V : Type} (paths : Edge → Chain V) (p : TrianglePai
 private def selectedEdges (p : TrianglePair) (left : Bool) : Finset Edge :=
   if left then firstEdges p else secondEdges p
 
-private theorem selectedEdge_mem (p : TrianglePair) (left : Bool) (i : Fin 3) :
-    selectedEdge p left i ∈ selectedEdges p left := by
-  cases left <;> fin_cases i <;> simp [selectedEdge, selectedEdges, first_edges_eq, second_edges_eq, triangleEdge]
-  <;> first | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl)
-
 private theorem selectedEdges_index (p : TrianglePair) (left : Bool) (e : Edge)
     (he : e ∈ selectedEdges p left) : ∃ i : Fin 3, e = selectedEdge p left i := by
   cases left with
@@ -3352,43 +3304,6 @@ end TournamentLinking
 namespace TournamentScoreCounting
 
 open scoped BigOperators
-
-private theorem sum_take_drop_shift (a : List ℤ) (j k : ℕ) (hj : j ≤ a.length) :
-    (a.take (j + k)).sum = (a.take j).sum + ((a.drop j).take k).sum := by
-  have htake : a.take (j + k) = a.take j ++ (a.drop j).take k := by
-    calc
-      a.take (j + k) = (a.take j ++ a.drop j).take (j + k) := by rw [List.take_append_drop]
-      _ = _ := by
-        rw [List.take_append, List.length_take, Nat.min_eq_left hj,
-          Nat.add_sub_cancel_left, List.take_take, Nat.min_eq_right (Nat.le_add_right j k)]
-  rw [htake, List.sum_append]
-
-theorem rotate_at_minimum (a : List ℤ) (ha : a.sum = 0) :
-    ∃ j ≤ a.length, ∀ k ≤ a.length, 0 ≤ (((a.drop j) ++ a.take j).take k).sum := by
-  obtain ⟨j, hj, hmin⟩ := Finset.exists_min_image (Finset.range (a.length + 1))
-    (fun i => (a.take i).sum) ⟨0, by simp⟩
-  have hjl : j ≤ a.length := by simpa [Finset.mem_range] using hj
-  have hsum : (a.take j).sum + (a.drop j).sum = 0 := by
-    rw [← List.sum_append, List.take_append_drop, ha]
-  refine ⟨j, hjl, fun k hk => ?_⟩
-  by_cases h : k ≤ (a.drop j).length
-  · have hkj : j + k ∈ Finset.range (a.length + 1) := by
-      rw [List.length_drop] at h
-      exact Finset.mem_range.mpr (by omega)
-    have hp := hmin (j + k) hkj
-    rw [sum_take_drop_shift a j k hjl] at hp
-    rw [List.take_append_of_le_length h]
-    linarith
-  · have hkd : (a.drop j).length ≤ k := by omega
-    let n := k - (a.drop j).length
-    have hn : n ≤ j := by
-      unfold n
-      rw [List.length_drop]
-      omega
-    have hp := hmin n (Finset.mem_range.mpr (by omega))
-    rw [List.take_append, List.take_of_length_le hkd, List.sum_append, List.take_take,
-      Nat.min_eq_left hn]
-    linarith
 
 theorem weight_surjective (n : ℕ) (hn : 0 < n) (r : ZMod n) :
     ∃ i : Fin n, ((n - 1 - i.val : ℕ) : ZMod n) = r := by
@@ -4061,18 +3976,6 @@ private theorem composition_injection (n : ℕ) :
   rw [hJ, hK, hd, ← hRecover b i] at hC
   exact_mod_cast hC
 
-theorem score_count_lower (n : ℕ) :
-    n.centralBinom ≤ (range (score (n := n + 1))).ncard * (n + 1)^2 := by
-  classical
-  letI : Finite ↥(range (score (n := n + 1))) := (finite_scores (n + 1)).to_subtype
-  obtain ⟨f, hf⟩ := composition_injection n
-  have h := Nat.card_le_card_of_injective f hf
-  rw [Nat.card_prod, Nat.card_prod, Nat.card_fin] at h
-  have hSize : Nat.card (Sym (Fin (n + 1)) n) = (2 * n).choose n := by
-    rw [Nat.card_eq_fintype_card, Sym.card_sym_eq_choose, Fintype.card_fin, show n + 1 + n - 1 = 2 * n by omega]
-  rw [hSize] at h
-  simpa only [Nat.centralBinom, Nat.card_coe_set_eq, pow_two] using h
-
 end TournamentDegreeTransfer
 
 namespace TournamentDegreeTransfer
@@ -4321,129 +4224,13 @@ private theorem multiplicity_bound (h8 : ¬ IsLinkless directed8) {n : ℕ} {s :
 private def balancedCounts (n : ℕ) : Finset (Fin n → Fin 17) :=
   Finset.univ.filter fun f => (∑ i, (f i).val) = n
 
-private theorem linkless_counts_bound (h8 : ¬ IsLinkless directed8) (n : ℕ) :
-    (linklessScores n).ncard ≤ (balancedCounts n).card := by
-  classical
-  let f (s : ↥(linklessScores n)) (i : Fin n) : Fin 17 := ⟨s.val.count i.val, multiplicity_bound h8 s.property _⟩
-  have hMem (s : ↥(linklessScores n)) {a : ℕ} (ha : a ∈ s.val) : a < n := by
-    obtain ⟨T, hT⟩ := s.property.1
-    exact score_mem_lt T (hT ▸ ha)
-  have hSum (s : ↥(linklessScores n)) : ∑ i : Fin n, (f s i).val = n := by
-    have h : ∀ a ∈ s.val, a ∈ Finset.range n := fun _ ha => Finset.mem_range.mpr (hMem s ha)
-    obtain ⟨T, hT⟩ := s.property.1
-    change (∑ i : Fin n, s.val.count i.val) = n
-    rw [Fin.sum_univ_eq_sum_range (s.val.count ·), Multiset.sum_count_eq_card h, ← hT, score_card]
-  let enc (s : ↥(linklessScores n)) : ↥(balancedCounts n) := ⟨f s, by simp [balancedCounts, hSum]⟩
-  have hInj : Function.Injective enc := by
-    intro a b h
-    have hf : f a = f b := congrArg Subtype.val h
-    apply Subtype.ext
-    apply Multiset.ext.mpr
-    intro d
-    by_cases hd : d < n
-    · exact congrArg Fin.val (congrFun hf ⟨d, hd⟩)
-    · have ha : d ∉ a.val := fun he => hd (hMem a he)
-      have hb : d ∉ b.val := fun he => hd (hMem b he)
-      rw [Multiset.count_eq_zero_of_notMem ha, Multiset.count_eq_zero_of_notMem hb]
-  have h := Nat.card_le_card_of_injective enc hInj
-  rw [Nat.card_coe_set_eq, Nat.card_eq_fintype_card, Fintype.card_coe] at h
-  exact h
-
 private noncomputable def decay : ℝ := 1 - (1 / 2 : ℝ)^17
-
-private theorem weighted_counts_bound (n : ℕ) : ((balancedCounts n).card : ℝ) ≤ (4 * decay)^n := by
-  classical
-  let w (f : Fin n → Fin 17) : ℝ := ∏ i : Fin n, (1 / 2 : ℝ)^((f i).val)
-  have hw (f : Fin n → Fin 17) (hf : f ∈ balancedCounts n) : w f = (1 / 2 : ℝ)^n := by
-    have he := (Finset.mem_filter.mp hf).2
-    change (∑ i : Fin n, (f i).val) = n at he
-    unfold w
-    rw [Finset.prod_pow_eq_pow_sum, he]
-  have hW : ((balancedCounts n).card : ℝ) * (1 / 2 : ℝ)^n ≤ (2 * decay)^n := by
-    calc
-      _ = ∑ f ∈ balancedCounts n, w f := by
-        rw [Finset.sum_congr (rfl : balancedCounts n = balancedCounts n) hw, Finset.sum_const, nsmul_eq_mul]
-      _ ≤ ∑ f : Fin n → Fin 17, w f :=
-        Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun f _ _ => by unfold w; positivity)
-      _ = _ := by
-        have hsum : (∑ k : Fin 17, (1 / 2 : ℝ)^k.val) = 2 * decay := by norm_num [decay, Fin.sum_univ_succ]
-        simpa only [hsum] using (Fintype.sum_pow (fun k : Fin 17 => (1 / 2 : ℝ)^k.val) n).symm
-  calc
-    ((balancedCounts n).card : ℝ) = (((balancedCounts n).card : ℝ) * (1 / 2 : ℝ)^n) * 2^n := by
-      rw [mul_assoc, ← mul_pow]
-      norm_num
-    _ ≤ ((2 * decay)^n) * 2^n := mul_le_mul_of_nonneg_right hW (by positivity)
-    _ = _ := by rw [← mul_pow]; ring_nf
-
-theorem score_count_upper (h8 : ¬ IsLinkless directed8) (n : ℕ) :
-    ((linklessScores n).ncard : ℝ) ≤ (4 * decay)^n :=
-  (by exact_mod_cast linkless_counts_bound h8 n : ((linklessScores n).ncard : ℝ) ≤ ((balancedCounts n).card : ℝ)).trans
-    (weighted_counts_bound n)
 
 end TournamentDegreeTransfer
 
 namespace TournamentDegreeTransfer
 
 open OMA.S_arxiv_2009_06565 TournamentLinking Set Filter
-
-private theorem score_pow_lower (n : ℕ) : (4 : ℝ)^(n + 1) ≤
-    8 * ((n : ℝ) + 1)^3 * ((range (score (n := n + 1))).ncard : ℝ) := by
-  let D : ℕ := (range (score (n := n + 1))).ncard
-  have h₁ : (4 : ℕ)^n ≤ (2 * n + 1) * n.centralBinom := by
-    calc
-      (4 : ℕ)^n = ∑ i ∈ Finset.range (2 * n + 1), (2 * n).choose i := by
-        rw [Nat.sum_range_choose, pow_mul] <;> norm_num
-      _ ≤ ∑ _i ∈ Finset.range (2 * n + 1), n.centralBinom :=
-        Finset.sum_le_sum (fun i _ => Nat.choose_le_centralBinom i n)
-      _ = _ := by simp
-  have h₂ := Nat.mul_le_mul_left (2 * n + 1) (score_count_lower n)
-  have h₃ : (4 : ℕ)^n ≤ (2 * n + 1) * (D * (n + 1)^2) := h₁.trans h₂
-  have h₄ : (4 : ℝ)^n ≤ (2 * (n : ℝ) + 1) * ((D : ℝ) * ((n : ℝ) + 1)^2) := by exact_mod_cast h₃
-  calc
-    (4 : ℝ)^(n + 1) = 4 * 4^n := by rw [pow_succ, mul_comm]
-    _ ≤ 4 * ((2 * (n : ℝ) + 1) * ((D : ℝ) * ((n : ℝ) + 1)^2)) := mul_le_mul_of_nonneg_left h₄ (by norm_num)
-    _ = (4 * (2 * (n : ℝ) + 1)) * ((D : ℝ) * ((n : ℝ) + 1)^2) := by ring
-    _ ≤ (8 * ((n : ℝ) + 1)) * ((D : ℝ) * ((n : ℝ) + 1)^2) :=
-      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-    _ = _ := by change _ = 8 * ((n : ℝ) + 1)^3 * (D : ℝ); ring
-
-private theorem ratio_bound (h8 : ¬ IsLinkless directed8) (n : ℕ) :
-    ((linklessScores (n + 1)).ncard : ℝ) / ((range (score (n := n + 1))).ncard : ℝ) ≤
-      8 * ((n : ℝ) + 1)^3 * decay^(n + 1) := by
-  let A : ℝ := (linklessScores (n + 1)).ncard
-  let D : ℝ := (range (score (n := n + 1))).ncard
-  let P : ℝ := 8 * ((n : ℝ) + 1)^3
-  have hL : (4 : ℝ)^(n + 1) ≤ P * D := score_pow_lower n
-  have h₄ : 0 < (4 : ℝ)^(n + 1) := by positivity
-  have hd : 0 < D := (mul_pos_iff_of_pos_left (show 0 < P by dsimp [P]; positivity)).1 (h₄.trans_le hL)
-  have hInv : 1 / D ≤ P / (4 : ℝ)^(n + 1) := by
-    apply (div_le_div_iff₀ hd h₄).2
-    rwa [one_mul]
-  have hU : A ≤ (4 * decay)^(n + 1) := score_count_upper h8 (n + 1)
-  have hUn : 0 ≤ (4 * decay)^(n + 1) := (show 0 ≤ A by dsimp [A]; positivity).trans hU
-  change A / D ≤ P * decay^(n + 1)
-  calc
-    A / D = A * (1 / D) := by rw [mul_one_div]
-    _ ≤ (4 * decay)^(n + 1) * (P / (4 : ℝ)^(n + 1)) :=
-      mul_le_mul hU hInv (by positivity) hUn
-    _ = P * decay^(n + 1) := by
-      rw [mul_pow]
-      field_simp [ne_of_gt h₄] <;> ring
-
-theorem linkless_ratio_limit (h8 : ¬ IsLinkless directed8) :
-    Tendsto (fun n : ℕ =>
-      ((linklessScores n).ncard : ℝ) / ((range (score (n := n))).ncard : ℝ)) atTop (nhds 0) := by
-  have hD : |decay| < 1 := by norm_num [decay]
-  have hG := tendsto_pow_const_mul_const_pow_of_abs_lt_one 3 hD
-  have hT : Tendsto (fun n : ℕ => 8 * (n : ℝ)^3 * decay^n) atTop (nhds 0) := by
-    simpa only [mul_assoc, mul_zero] using
-      (tendsto_const_nhds (x := (8 : ℝ))).mul hG
-  apply squeeze_zero' _ _ hT
-  · exact Eventually.of_forall (fun n => by positivity)
-  · filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
-    cases n with
-    | zero => omega
-    | succ n => simpa only [Nat.cast_succ] using ratio_bound h8 n
 
 end TournamentDegreeTransfer
 
