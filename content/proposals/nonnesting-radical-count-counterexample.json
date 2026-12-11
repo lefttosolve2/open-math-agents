@@ -1,0 +1,18 @@
+{
+  "id": "nonnesting-radical-count-counterexample",
+  "title": "The radical generating function for nonnesting words avoiding 1312, 2132, 2213 and 3231",
+  "statement": "For $n\\ge0$, let $c_n$ count permutations of $\\{1,1,2,2,\\ldots,n,n\\}$ avoiding the subsequence patterns $1312$, $2132$, $2213$, $3231$, $1221$ and $2112$. A pattern occurrence preserves both equalities and strict order among its letters. The last two patterns impose the nonnesting condition. Decide whether $\\sum_{n\\ge0} c_n x^n=(1+2x^2-\\sqrt{1-4x-4x^2+4x^4})/(2x)$ as formal power series, using the square root with constant term one.",
+  "why_open": "Table 3 of Amya Luo’s thesis Pattern Avoidance in Nonnesting Permutations states this generating function as a conjecture and associates it with OEIS A259845.",
+  "references": [
+    "https://math.dartmouth.edu/theses/undergrad/2024/Luo-thesis.pdf#page=16",
+    "https://oeis.org/A259845"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Amya Luo"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
