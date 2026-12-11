@@ -1,0 +1,20 @@
+{
+  "id": "oeis-a219211-minimum-arrays",
+  "title": "Generating function of the minimum-neighbor arrays in OEIS A219211",
+  "statement": "Take $n\\times 2$ arrays with entries in $\\{0,1,2\\}$. Require that the sequence of rows is lexicographically nondecreasing and that the first column is lexicographically at most the second column. Replace each entry by the minimum of itself and its available horizontal, vertical, diagonal, and antidiagonal neighbors. Let $a(n)$ count the distinct resulting arrays for $n\\ge1$.\n\nThe ordinary generating function is\n$$\n\\sum_{n\\ge1}a(n)x^n\n=\\frac{3x-12x^2+22x^3-23x^4+16x^5-8x^6+4x^7-x^8}{(1-x)^5}.\n$$\nIn particular, $a(n)=5a(n-1)-10a(n-2)+10a(n-3)-5a(n-4)+a(n-5)$ for $n\\ge9$. At $n=7,8$ the homogeneous recurrence fails.",
+  "why_open": "Colin Barker conjectured the generating function in 2018. The existing Left to Solve statement review identifies an incompatibility with the printed recurrence range. The array-defined enumeration is the unresolved part of the source, and the attached proof establishes the generating function directly from that definition.",
+  "references": [
+    "https://oeis.org/A219211",
+    "https://lefttosolve.com/p/oeis-a219211"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Sequences & Series"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "R. H. Hardin",
+    "Colin Barker"
+  ],
+  "year": 2018
+}
