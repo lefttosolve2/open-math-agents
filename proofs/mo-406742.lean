@@ -1,9 +1,6 @@
 import OMAStatements.S_mo_406742
 import Mathlib
 
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
-set_option linter.style.longLine false
 
 namespace OMA.Aux406742
 open OMA.S_mo_406742
