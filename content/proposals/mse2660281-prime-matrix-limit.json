@@ -1,0 +1,19 @@
+{
+  "id": "mse2660281-prime-matrix-limit",
+  "title": "Limit of the three-size ratio for prime-entry matrices",
+  "statement": "For each positive integer $n$, take the $n\\times n$ matrix whose entry in row $i$ and column $j$, with $1\\leq i,j\\leq n$, is $1$ if $i+j$ is prime and $0$ otherwise. Write $C(n)$ for the number of ones. Is it true that $\\lim_{n\\to\\infty}(C(n)+C(n-2))/C(n-1)=2$?",
+  "why_open": "Anthony Hernandez's original question proposes this limit. Its discussion identifies a gap in the argument that treats the increments as fixed when the matrix size varies.",
+  "references": [
+    "https://math.stackexchange.com/questions/2660281",
+    "https://oeis.org/A292918"
+  ],
+  "fields": [
+    "Number Theory",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "Anthony Hernandez"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2018
+}
