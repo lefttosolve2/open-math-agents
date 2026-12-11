@@ -1,8 +1,8 @@
 import OMAReductions.R_oeis_a347928_R1_H3_R1_H2_R1
 import Mathlib
+open OMA.R_oeis_a347928_R1 (P_zero P_one P_rec)
 
 -- Step H1 of reduction oeis-a347928.R1.H3.R1.H2.R1 (A347928): Theorem C for primes q >= 11, index 2 * m.
--- Credit: @MK-Henry
 -- Claim: let n = 2 * m, K = v2(m) + 1, q >= 11 a prime with q | 2^K - 1 and q not dividing K, n not 0 or 1
 -- modulo q, and n not 8 or 24 modulo 31 if q = 31. Then q does not divide the content of P(n).
 -- Proof. V R h n a is the refinement of P(n) with one variable a_j per 2-adic level (normalised like
@@ -25,17 +25,6 @@ namespace OMA.ZC
 open OMA.S_oeis_a347928
 
 open Polynomial OMA.S_oeis_a347928
-
-lemma P_zero : P 0 = 0 := by rw [P.eq_1]
-
-lemma P_one : P 1 = X := by rw [P.eq_2]
-
-lemma P_rec (n : ℕ) : P (n + 2) =
-    (if Even (n + 2) then (2 : ℤ[X]) ^ (n + 1) * P ((n + 2) / 2) else 0)
-      + ∑ k ∈ Finset.range (n + 1), P (k + 1) * P (n + 1 - k) := by
-  rw [P.eq_3]
-  congr 1
-  exact Fin.sum_univ_eq_sum_range (fun k => P (k + 1) * P (n + 1 - k)) (n + 1)
 
 /-- The full refinement (one variable `a j` for the symmetry cycles of length `2^j`), normalised
 like `N_n`, with `h` playing the role of `1/2`. -/
@@ -262,8 +251,6 @@ lemma poly_coeff_mul_range {A : Type} [CommRing A] (p p' : Polynomial A) (k : �
     (p * p').coeff k = ∑ i ∈ Finset.range (k+1), p.coeff i * p'.coeff (k - i) := by
   rw [Polynomial.coeff_mul]
   exact Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => p.coeff i * p'.coeff j) k
-
-
 
 lemma C_two : PowerSeries.C (2 : ZMod q) = 2 := map_ofNat _ 2
 
@@ -568,7 +555,6 @@ lemma one_sub_X_sq_mul_ExR1 : (1 - (PowerSeries.X : SF q) ^ 2) * ExR q 1 = (Powe
 
 lemma one_sub_X_sq_mul_T2 : (1 - (PowerSeries.X : SF q) ^ 2) * (T2 q) = (PowerSeries.X : SF q) ^ 2 * (Q2 q) := by
   rw [T2, ← mul_assoc, one_sub_X_sq_mul_ExR1]
-
 
 lemma T2_coeff (x : ℕ) :
     PowerSeries.coeff (2 * x) (T2 q) = (x : (ZMod q)) * ((x : (ZMod q)) - 1) * hq q
@@ -1098,7 +1084,7 @@ lemma Supp_Oe (E : ℕ) : Supp E (Oe q E) := by
   by_contra h
   exact hN (if_neg h)
 
-lemma Mult_Oe (E k : ℕ) (hk : k ≤ E) : Mult k (Oe q E) := by
+lemma Mult_Oe (E k : ℕ) (hk : k ≤ E := by omega) : Mult k (Oe q E) := by
   intro N hN
   rw [coeff_Oe] at hN
   by_cases h : 2 ^ E ∣ N ∧ ¬ 2 ^ (E + 1) ∣ N
@@ -1126,11 +1112,6 @@ lemma Supp_mul (E : ℕ) (F G : SF q) (hF : Supp E F) (hG : Mult (E + 1) G) :
   rw [Nat.add_comm p.1 p.2] at h
   exact (Nat.dvd_add_right hm).mp h
 
-lemma Supp_C_mul (E : ℕ) (r : (ZMod q)) (F : SF q) (hF : Supp E F) : Supp E (PowerSeries.C r * F) := by
-  intro N hN
-  rw [PowerSeries.coeff_C_mul] at hN
-  exact hF N (right_ne_zero_of_mul hN)
-
 /-- Admissible index: valuation divisible by 3 (for `N ≥ 1`). -/
 def Adm (q : ℕ) (N : ℕ) : Prop := ∀ E, (2 : ZMod q) ^ E ≠ 1 → ¬ Val E N
 
@@ -1150,7 +1131,7 @@ lemma coeff_Supp_zero (m E : ℕ) (hE : (2 : ZMod q) ^ E ≠ 1) (hm : Adm q m)
 /-- Off-diagonal pairs vanish. -/
 lemma eps_cross (m E E' : ℕ) (hlt : E < E') (hE : (2 : ZMod q) ^ E ≠ 1) (hm1 : Adm q (m + 1)) (hm : Adm q m) :
     eps m (Oe q E * Oe q E' * Pi q E) = 0 := by
-  have hS : Supp E (Oe q E * Oe q E') := Supp_mul E _ _ (Supp_Oe E) (Mult_Oe E' (E + 1) (by omega))
+  have hS : Supp E (Oe q E * Oe q E') := Supp_mul E _ _ (Supp_Oe E) (Mult_Oe E' (E + 1))
   have hS2 : Supp E (Oe q E * Oe q E' * ExR q (E + 1)) := Supp_mul E _ _ hS (Mult_ExR (E + 1))
   have hPi : Oe q E * Oe q E' * Pi q E
       = PowerSeries.C ((2 : (ZMod q)) ^ (E + 1) - 1) * (Oe q E * Oe q E') - PowerSeries.C 2 * ((Oe q E * Oe q E') * (Rs q))
@@ -1198,21 +1179,6 @@ lemma Pi_diag (E : ℕ) : Oe q E * Oe q E * Pi q E
       + PowerSeries.C ((2 : (ZMod q)) ^ (E + 2)) * PowerSeries.expand (2 ^ E) (pow2_ne E) (T2 q) := by
   rw [← Oe_sq, ← ExR_Oe_sq, Pi]; simp only [map_sub, map_pow, map_ofNat, map_one]; ring
 
-/-- Diagonal term, index `n = 2^(E+1) x + 1` (so `m = n - 1 = 2^(E+1) x`). -/
-lemma eps_diag_odd (E x : ℕ) (hx : 1 ≤ x) :
-    eps (2 ^ (E + 1) * x) (Oe q E * Oe q E * Pi q E)
-      = -((x : (ZMod q)) * ((2 : (ZMod q)) ^ (E + 1) * x + 1)) := by
-  have hnd : ¬ 2 ^ (E + 1) ∣ 2 ^ (E + 1) * x + 1 := by
-    intro h
-    have h2 : 2 ∣ 2 ^ (E + 1) * x + 1 := (dvd_pow_self 2 (Nat.succ_ne_zero E)).trans h
-    have h3 : 2 ∣ 2 ^ (E + 1) * x := (dvd_pow_self 2 (Nat.succ_ne_zero E)).trans (dvd_mul_right _ _)
-    omega
-  have hd : 2 ^ (E + 1) ∣ 2 ^ (E + 1) * x := dvd_mul_right _ _
-  rw [Pi_diag, eps_add, eps_sub, eps_C_mul, eps_C_mul, eps_C_mul, eps_mul_Rs, eps_eq, eps_eq,
-    coeff_expand_Q2, coeff_expand_Q2, coeff_expand_T2, coeff_expand_T2]
-  simp only [if_pos hd, if_neg hnd, Nat.mul_div_cancel_left x (Nat.pos_of_ne_zero (pow2_ne (E + 1)))]
-  linear_combination (-(2 : (ZMod q)) ^ (E + 1) * (x : (ZMod q)) * ((x : (ZMod q)) - 1)) * two_mul_hq q
-
 /-- Diagonal term vanishes if neither `n` nor `n - 1` is a multiple of `2^(E+1)`. -/
 lemma eps_diag_zero (E m : ℕ) (h1 : ¬ 2 ^ (E + 1) ∣ m + 1) (h0 : ¬ 2 ^ (E + 1) ∣ m) :
     eps m (Oe q E * Oe q E * Pi q E) = 0 := by
@@ -1220,8 +1186,6 @@ lemma eps_diag_zero (E m : ℕ) (h1 : ¬ 2 ^ (E + 1) ∣ m + 1) (h0 : ¬ 2 ^ (E 
     coeff_expand_Q2, coeff_expand_Q2, coeff_expand_T2, coeff_expand_T2,
     if_neg h1, if_neg h0, if_neg h1, if_neg h0]
   ring
-
-
 
 /-! Closure properties of `Mult`. -/
 
@@ -1329,10 +1293,10 @@ lemma Mult_Oe_sq (E : ℕ) : Mult (E + 1) (Oe q E * Oe q E) := by
   rw [← Finset.HasAntidiagonal.mem_antidiagonal.mp hp]
   exact Val_add_Val E _ _ h1 h2
 
-lemma Supp3 (E1 E2 E3 : ℕ) (h2 : E1 < E2) (h3 : E1 < E3) :
+lemma Supp3 (E1 E2 E3 : ℕ) (h2 : E1 < E2) (h3 : E1 < E3 := by omega) :
     Supp E1 (Oe q E1 * Oe q E2 * Oe q E3) :=
-  Supp_mul E1 _ _ (Supp_mul E1 _ _ (Supp_Oe E1) (Mult_Oe E2 (E1 + 1) (by omega)))
-    (Mult_Oe E3 (E1 + 1) (by omega))
+  Supp_mul E1 _ _ (Supp_mul E1 _ _ (Supp_Oe E1) (Mult_Oe E2 (E1 + 1)))
+    (Mult_Oe E3 (E1 + 1))
 
 lemma Supp3_eq (E : ℕ) : Supp E (Oe q E * Oe q E * Oe q E) := by
   rw [mul_comm]
@@ -1361,10 +1325,10 @@ lemma tau_zero (m E1 E2 E3 : ℕ) (hν : (2 : ZMod q) ^ (min (min E1 E2) E3) ≠
     | (rw [show min (min E1 E2) E3 = E1 by omega]; exact Supp3 E1 E2 E3 h12 h13)
     | (rw [show min (min E1 E2) E3 = E2 by omega,
         show Oe q E1 * Oe q E2 * Oe q E3 = Oe q E2 * Oe q E1 * Oe q E3 by ring];
-       exact Supp3 E2 E1 E3 (by omega) (by omega))
+       exact Supp3 E2 E1 E3 (by omega))
     | (rw [show min (min E1 E2) E3 = E3 by omega,
         show Oe q E1 * Oe q E2 * Oe q E3 = Oe q E3 * Oe q E1 * Oe q E2 by ring];
-       exact Supp3 E3 E1 E2 (by omega) (by omega))
+       exact Supp3 E3 E1 E2 (by omega))
     | (obtain rfl : E1 = E2 := by omega
        obtain rfl : E1 = E3 := by omega
        rw [min_self, min_self]; exact Supp3_eq E1)
@@ -1385,17 +1349,9 @@ lemma Lam_big (m e e' : ℕ) (h : e < e') (h1 : ¬ 2 ^ (e + 1) ∣ m + 1) (h0 : 
     Lam q m e e' = 0 := by
   unfold Lam
   exact eps_mult_Bf m e e le_rfl h1 h0 _
-    (Mult_mul _ _ _ (Mult_Oe_sq e) (Mult_Oe e' (e + 1) (by omega)))
-
+    (Mult_mul _ _ _ (Mult_Oe_sq e) (Mult_Oe e' (e + 1)))
 
 /-! Lemma 6: the surviving cubic coefficients. -/
-
-/-- `φ(W+1) = (W+1) W (2W+1)`. -/
-def phi1 (q : ℕ) (W : ℕ) : ZMod q := ((W : ZMod q) + 1) * W * (2 * W + 1)
-
-/-- The digit sum `Σ_{0 ≤ W ≤ N, v₂(N - W) = e'} φ(W + 1)`. -/
-def Psi (q : ℕ) (e' N : ℕ) : ZMod q :=
-  ∑ W ∈ Finset.range (N + 1), if 2 ^ e' ∣ N - W ∧ ¬ 2 ^ (e' + 1) ∣ N - W then phi1 q W else 0
 
 lemma sum_range_mul_reindex (M ν : ℕ) (hM : 0 < M) (g : ℕ → ZMod q)
     (hg : ∀ W, ¬ M ∣ W → g W = 0) :
@@ -1473,97 +1429,10 @@ lemma Bf_ee [Fact q.Prime] (e : ℕ) : Bf q e e
     + 2 * Rs q * ((2 : SF q) ^ (e + 1) - 1 + 2 ^ (e + 2) * ExR q (e + 1)) + 2 * Rs q))
     * C_two_hq (q := q)
 
-/-- `Φ = T (G0 - G1)`: the kernel series of Lemma 6. -/
-noncomputable def Phi (q : ℕ) (e : ℕ) : SF q := Ts q * (G0 q e - G1 q e)
-
 lemma coeff_expand_mul_self (p : ℕ) (hp : p ≠ 0) (ν : ℕ) (F : SF q) :
     PowerSeries.coeff (p * ν) (PowerSeries.expand p hp F) = PowerSeries.coeff ν F := by
   rw [PowerSeries.coeff_expand, if_pos (dvd_mul_right _ _),
     Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hp)]
-
-lemma coeff_expand_odd (e N : ℕ) (F : SF q) :
-    PowerSeries.coeff (2 ^ (e + 1) * N + 1) (PowerSeries.expand (2 ^ (e + 1)) (pow2_ne (e + 1)) F)
-      = 0 := by
-  rw [PowerSeries.coeff_expand, if_neg]
-  intro h
-  have h2 : 2 ∣ 2 ^ (e + 1) * N + 1 := (dvd_pow_self 2 (Nat.succ_ne_zero e)).trans h
-  have h3 : 2 ∣ 2 ^ (e + 1) * N :=
-    (dvd_pow_self 2 (Nat.succ_ne_zero e)).trans (dvd_mul_right _ _)
-  omega
-
-lemma Lam_formula [Fact q.Prime] (e e' ν0 : ℕ) (h : e < e') :
-    Lam q (2 ^ (e + 1) * ν0) e e' = - PowerSeries.coeff ν0 (Oe q (e' - e - 1) * Phi q e) := by
-  unfold Lam
-  rw [Oe_sq_Ts, Oe_split e e' h, Bf_ee,
-    show PowerSeries.expand (2 ^ (e + 1)) (pow2_ne (e + 1)) (Ts q)
-      * PowerSeries.expand (2 ^ (e + 1)) (pow2_ne (e + 1)) (Oe q (e' - e - 1))
-      * (PowerSeries.expand (2 ^ (e + 1)) (pow2_ne (e + 1)) (G0 q e)
-        + Rs q * PowerSeries.expand (2 ^ (e + 1)) (pow2_ne (e + 1)) (G1 q e))
-      = PowerSeries.expand (2 ^ (e + 1)) (pow2_ne (e + 1)) (Ts q * Oe q (e' - e - 1) * G0 q e)
-        + PowerSeries.expand (2 ^ (e + 1)) (pow2_ne (e + 1)) (Ts q * Oe q (e' - e - 1) * G1 q e)
-          * Rs q by simp only [map_mul]; ring,
-    eps_add, eps_mul_Rs, eps_eq, coeff_expand_odd, coeff_expand_mul_self, coeff_expand_mul_self,
-    Phi]
-  rw [show Oe q (e' - e - 1) * (Ts q * (G0 q e - G1 q e))
-    = Ts q * Oe q (e' - e - 1) * G0 q e - Ts q * Oe q (e' - e - 1) * G1 q e by ring, map_sub]
-  ring
-
-lemma Phi_eq (e : ℕ) : Phi q e
-    = PowerSeries.C (hq q * (((2 : ZMod q) ^ (e + 1) - 1) ^ 2 + sgv q e) + 2 * 2 ^ (e + 1)) * Ts q
-      + PowerSeries.C (hq q * (2 * ((2 : ZMod q) ^ (e + 1) - 1) * 2 ^ (e + 2)
-          + 16 * 2 ^ e * 2 ^ e) + 2 * 2 ^ (e + 2)) * (Ts q * Rs q)
-      + PowerSeries.C (hq q * ((2 : ZMod q) ^ (e + 2) * 2 ^ (e + 2) + 16 * 2 ^ e * 2 ^ e))
-        * (Ts q * Rs q ^ 2) := by
-  rw [Phi, G0, G1, Ar, Ts]
-  simp only [map_add, map_sub, map_mul, map_pow, map_one, map_ofNat]
-  ring
-
-lemma Phi_coeff (e j : ℕ) :
-    6 * (2 : ZMod q) ^ e * PowerSeries.coeff j (Phi q e) = phi1 q (2 ^ (e + 1) * j) := by
-  have H2 := three_sgv (q := q) e
-  have H3 := coeff_TsR (q := q) j
-  have H4 := coeff_TsR2 (q := q) j
-  rw [Phi_eq, map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-    PowerSeries.coeff_C_mul, coeff_Ts, phi1]
-  rw [four_pow_F, pow_succ] at H2
-  push_cast
-  set c : ZMod q := (2 : ZMod q) ^ e
-  rw [show (2 : ZMod q) ^ (e + 1) = 2 * c by rw [pow_succ]; ring,
-    show (2 : ZMod q) ^ (e + 2) = 4 * c by rw [pow_succ, pow_succ]; ring] at *
-  set jj : ZMod q := (j : ZMod q)
-  linear_combination (2 * c * jj * (2 * c * jj - 1) * (4 * c * jj - 1)) * two_mul_hq q
-    + (2 * c * jj * hq q) * H2
-    + (3 * c * (hq q * (2 * (2 * c - 1) * (4 * c) + 16 * c * c) + 2 * (4 * c))) * H3
-    + (c * (hq q * ((4 * c) * (4 * c) + 16 * c * c))) * H4
-
-lemma Lam_eq [Fact q.Prime] (e e' ν0 : ℕ) (h : e < e') :
-    6 * (2 : ZMod q) ^ e * Lam q (2 ^ (e + 1) * ν0) e e' = - Psi q e' (2 ^ (e + 1) * ν0) := by
-  rw [Lam_formula e e' ν0 h, mul_comm (Oe q _) (Phi q e), PowerSeries.coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i k => PowerSeries.coeff i (Phi q e) * PowerSeries.coeff k (Oe q (e' - e - 1))) ν0,
-    Psi, sum_range_mul_reindex (2 ^ (e + 1)) ν0 (by positivity)]
-  · rw [mul_neg, Finset.mul_sum, ← Finset.sum_neg_distrib, ← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hj' : j ≤ ν0 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-    rw [← Nat.mul_sub, coeff_Oe, ← mul_assoc, Phi_coeff]
-    have hiff := Val_mul_iff (e + 1) (e' - e - 1) (ν0 - j)
-    rw [show e + 1 + (e' - e - 1) = e' by omega] at hiff
-    unfold Val at hiff
-    by_cases hv : 2 ^ (e' - e - 1) ∣ ν0 - j ∧ ¬ 2 ^ (e' - e - 1 + 1) ∣ ν0 - j
-    · rw [if_pos hv, if_pos (hiff.mpr hv), mul_one]
-    · rw [if_neg hv, if_neg (fun h => hv (hiff.mp h)), mul_zero]
-  · intro W hW
-    rw [if_neg]
-    rintro ⟨h1, h1'⟩
-    apply hW
-    by_cases hle : W ≤ 2 ^ (e + 1) * ν0
-    · have h2 : 2 ^ (e + 1) ∣ 2 ^ (e + 1) * ν0 - W := (pow_dvd_pow 2 (by omega)).trans h1
-      have h3 := Nat.dvd_sub (dvd_mul_right (2 ^ (e + 1)) ν0) h2
-      rwa [Nat.sub_sub_self hle] at h3
-    · exfalso
-      rw [Nat.sub_eq_zero_of_le (by omega)] at h1'
-      exact h1' (dvd_zero _)
 
 /-! Lemma 7: the digit sums below level `K`. -/
 
@@ -1573,59 +1442,6 @@ lemma dvd_sub_iff_of_dvd (a N W : ℕ) (hW : W ≤ N) (hN : a ∣ N) : a ∣ N -
     have := Nat.dvd_sub hN h
     rwa [Nat.sub_sub_self hW] at this
   · intro h; exact Nat.dvd_sub hN h
-
-lemma Psi_low (e' J : ℕ) :
-    4 * Psi q e' (2 ^ (e' + 1) * J)
-      = (((2 ^ (e' + 1) * J : ℕ) : ZMod q) + 1) ^ 2 * ((2 ^ (e' + 1) * J : ℕ) : ZMod q) ^ 2
-          * hq q ^ e'
-        - 2 * ((((2 ^ (e' + 1) * J : ℕ) : ZMod q) + 1) * ((2 ^ (e' + 1) * J : ℕ) : ZMod q))
-          * 2 ^ e' := by
-  set N := 2 ^ (e' + 1) * J with hNdef
-  have hN1 : 2 ^ (e' + 1) ∣ N := dvd_mul_right _ _
-  have step1 : Psi q e' N = ∑ W ∈ Finset.range (N + 1),
-      if 2 ^ e' ∣ W ∧ ¬ 2 ^ (e' + 1) ∣ W then phi1 q W else 0 := by
-    apply Finset.sum_congr rfl
-    intro W hW
-    have hle : W ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hW)
-    have e1 := dvd_sub_iff_of_dvd (2 ^ e') N W hle ((pow_dvd_pow 2 (Nat.le_succ e')).trans hN1)
-    have e2 := dvd_sub_iff_of_dvd (2 ^ (e' + 1)) N W hle hN1
-    by_cases hc : 2 ^ e' ∣ W ∧ ¬ 2 ^ (e' + 1) ∣ W
-    · rw [if_pos (show 2 ^ e' ∣ N - W ∧ ¬ 2 ^ (e' + 1) ∣ N - W from
-        ⟨e1.mpr hc.1, fun h => hc.2 (e2.mp h)⟩), if_pos hc]
-    · rw [if_neg (fun h : 2 ^ e' ∣ N - W ∧ ¬ 2 ^ (e' + 1) ∣ N - W =>
-        hc ⟨e1.mp h.1, fun h' => h.2 (e2.mpr h')⟩), if_neg hc]
-  have step2 : ∑ W ∈ Finset.range (N + 1),
-      (if 2 ^ e' ∣ W ∧ ¬ 2 ^ (e' + 1) ∣ W then phi1 q W else 0)
-      = ∑ i ∈ Finset.range (2 * J + 1), if ¬ 2 ∣ i then phi1 q (2 ^ e' * i) else 0 := by
-    rw [show N = 2 ^ e' * (2 * J) by rw [hNdef, pow_succ]; ring,
-      sum_range_mul_reindex (2 ^ e') (2 * J) (by positivity)]
-    · apply Finset.sum_congr rfl
-      intro i _
-      have hiff := Val_mul_iff e' 0 i
-      rw [add_zero] at hiff
-      unfold Val at hiff
-      simp only [pow_zero, zero_add, pow_one, one_dvd, true_and] at hiff
-      by_cases hv : ¬ 2 ∣ i
-      · rw [if_pos (hiff.mpr hv), if_pos hv]
-      · rw [if_neg (fun h => hv (hiff.mp h)), if_neg hv]
-    · intro W hW
-      rw [if_neg (fun h => hW h.1)]
-  have step3 : ∀ J' : ℕ, ∑ i ∈ Finset.range (2 * J' + 1),
-      (if ¬ 2 ∣ i then phi1 q (2 ^ e' * i) else 0)
-      = (J' : ZMod q) ^ 2 * 2 ^ e' * (2 * J' * 2 ^ e' + 1) ^ 2
-        - J' * (2 ^ e') ^ 2 * (2 * J' * 2 ^ e' + 1) := by
-    intro J'
-    induction J' with
-    | zero => simp [phi1]
-    | succ J' ih =>
-      rw [show 2 * (J' + 1) + 1 = 2 * J' + 1 + 1 + 1 by ring, Finset.sum_range_succ,
-        Finset.sum_range_succ, ih, if_pos (by omega), if_neg (by omega), phi1]
-      push_cast
-      ring
-  have hsh : (2 : ZMod q) ^ e' * hq q ^ e' = 1 := by rw [← mul_pow, two_mul_hq, one_pow]
-  rw [step1, step2, step3, hNdef]
-  push_cast
-  linear_combination (-4 * (J : ZMod q) ^ 2 * 2 ^ e' * (2 * J * 2 ^ e' + 1) ^ 2) * hsh
 
 end extraction
 
@@ -1657,14 +1473,14 @@ lemma AL_coeff0 (L E : ℕ) : (AL q L E).coeff 0 = -1 := by
   · rw [Acurve_coeff, Nat.choose_zero_right, Nat.cast_one]
   · simp
 
-lemma cf_above (L k E : ℕ) (hk : k ≠ 0) (hE : L < E) : cf q L k E = 0 := by
+lemma cf_above (L k E : ℕ) (hE : L < E) (hk : k ≠ 0 := by norm_num) : cf q L k E = 0 := by
   unfold cf AL
   rw [if_neg (by omega), Polynomial.coeff_neg, Polynomial.coeff_one, if_neg hk, neg_zero]
 
 lemma cast_two_pow_sub_one (E : ℕ) : (((2 ^ E - 1) % q : ℕ) : ZMod q) = 2 ^ E - 1 := by
   rw [ZMod.natCast_mod, Nat.cast_sub Nat.one_le_two_pow]; push_cast; ring
 
-lemma cf_Z0 (L k E : ℕ) (hk : k ≠ 0) (hE : (2 : ZMod q) ^ E = 1) : cf q L k E = 0 := by
+lemma cf_Z0 (L k E : ℕ) (hE : (2 : ZMod q) ^ E = 1) (hk : k ≠ 0 := by norm_num) : cf q L k E = 0 := by
   by_cases hEL : E ≤ L
   · unfold cf AL
     rw [if_pos hEL, Acurve_coeff]
@@ -1673,7 +1489,7 @@ lemma cf_Z0 (L k E : ℕ) (hk : k ≠ 0) (hE : (2 : ZMod q) ^ E = 1) : cf q L k 
       rw [hE, sub_self, ZMod.natCast_eq_zero_iff] at h
       exact Nat.eq_zero_of_dvd_of_lt h (Nat.mod_lt _ (by have := hodd.out; omega))
     rw [h0, Nat.choose_eq_zero_of_lt (Nat.pos_of_ne_zero hk), Nat.cast_zero, neg_zero]
-  · exact cf_above L k E hk (by omega)
+  · exact cf_above L k E (by omega) hk
 
 lemma choose_two_cast (r : ℕ) : 2 * ((r.choose 2 : ℕ) : ZMod q) = (r : ZMod q) * ((r : ZMod q) - 1) := by
   induction r with
@@ -1683,7 +1499,7 @@ lemma choose_two_cast (r : ℕ) : 2 * ((r.choose 2 : ℕ) : ZMod q) = (r : ZMod 
     push_cast
     linear_combination ih
 
-lemma cf_one (L E : ℕ) (hE : E ≤ L) : cf q L 1 E = 1 - 2 ^ E := by
+lemma cf_one (L E : ℕ) (hE : E ≤ L := by omega) : cf q L 1 E = 1 - 2 ^ E := by
   unfold cf AL
   rw [if_pos hE, Acurve_coeff, Nat.choose_one_right, cast_two_pow_sub_one]; ring
 
@@ -1735,7 +1551,7 @@ lemma two_mul_B : (2 : BB q) * mkB q (Polynomial.C (hq q)) = 1 := by
   exact h
 
 /-- If `q` divides the content, the `X^3`-coefficient along the curve vanishes. -/
-lemma coeff3_zero [Fact q.Prime] (hq4 : 4 ≤ q) (n : ℕ) (hc : (q : ℤ) ∣ (P n).content) :
+lemma coeff3_zero [Fact q.Prime] (n : ℕ) (hc : (q : ℤ) ∣ (P n).content) (hq4 : 4 ≤ q := by omega) :
     (V (Polynomial (ZMod q)) (Polynomial.C (hq q)) n (Acurve q)).coeff 3 = 0 := by
   have hmap : Polynomial.map (algebraMap ℤ (ZMod q)) (P n) = 0 := by
     ext k
@@ -1783,8 +1599,8 @@ lemma coeff3_eq [Fact q.Prime] (m : ℕ) :
     rw [AL, if_pos this]
   have hG := Gs_three_sol (AL q (m + 1)) (m + 1) (cf q (m + 1) 1) (cf q (m + 1) 2)
     (cf q (m + 1) 3) (fun j => AL_coeff0 (m + 1) j) (fun j => rfl) (fun j => rfl) (fun j => rfl)
-    (fun j hj => cf_above _ _ _ (by norm_num) hj) (fun j hj => cf_above _ _ _ (by norm_num) hj)
-    (fun j hj => cf_above _ _ _ (by norm_num) hj) 0
+    (fun j hj => cf_above _ _ _ hj) (fun j hj => cf_above _ _ _ hj)
+    (fun j hj => cf_above _ _ _ hj) 0
   have hc := congrArg (PowerSeries.coeff (m + 1)) hG
   rw [Gs, PowerSeries.coeff_mk] at hc
   simp only [Nat.add_zero] at hc
@@ -1803,16 +1619,6 @@ section algebra
 
 variable {R : Type} [CommRing R]
 
-lemma pair_point (b c h t s x M : R) (hb : b = 1 - t) (hc : 2 * c = -((t - 1) * (t - 2)))
-    (hM : M = (2 * t * x + 1) * (2 * t * x)) (hts : t * s = 1) (h2 : 2 * h = 1) :
-    2 * (b * c * (s ^ 2 * h) * (-(x * (2 * t * x + 1))))
-      = -M * h ^ 2 * (1 - 4 * s + 5 * s ^ 2 - 2 * s ^ 3) := by
-  linear_combination (-2*c*h*s^2*x*(2*t*x + 1)) * hb + (h*s^2*x*(t - 1)*(2*t*x + 1)) * hc
-    + (-h^2*(s - 1)^2*(2*s - 1)) * hM + (-h*x*(8*h*s^2*t*x + 4*h*s^2 - 20*h*s*t*x + 8*h*s*x
-    - 10*h*s + 16*h*t*x - 20*h*x + 8*h + 2*s*t^3*x - 8*s*t^2*x + s*t^2 + 10*s*t*x - 4*s*t - 4*s*x
-    + 5*s + 2*t^2*x - 8*t*x + t + 10*x - 4)) * hts
-    + (-h*x*(2*s^2 + 4*s*x - 5*s - 2*t^2*x + 8*t*x - t - 10*x + 4)) * h2
-
 lemma S_step (S b h t s : R) (hS : 21 * S = 10 - 42 * s + 56 * s ^ 2 - 24 * s ^ 3)
     (hb : b = 1 - t) (hts : t * s = 1) (h2 : 2 * h = 1) :
     21 * (S + b ^ 2 * s ^ 3) = 10 - 42 * (h * s) + 56 * (h * s) ^ 2 - 24 * (h * s) ^ 3 := by
@@ -1820,7 +1626,7 @@ lemma S_step (S b h t s : R) (hS : 21 * S = 10 - 42 * s + 56 * s ^ 2 - 24 * s ^ 
     + (s*(12*h^2*s^2 + 6*h*s^2 - 28*h*s + 3*s^2 - 14*s + 21)) * h2
 
 lemma cub_point (S P b h t s M : R) (hS : 21 * S = 10 - 42 * s + 56 * s ^ 2 - 24 * s ^ 3)
-    (hP : 4 * P = M ^ 2 * s - 2 * M * t) (hb : b = 1 - t) (hts : t * s = 1) :
+    (hb : b = 1 - t) (hts : t * s = 1) (hP : 4 * P = M ^ 2 * s - 2 * M * t := by rw [hMdef]; linear_combination hP) :
     84 * (b * (s * h) * P * S) = h * (-2 * M * (52 - 10 * t - 98 * s + 80 * s ^ 2 - 24 * s ^ 3)
       + M ^ 2 * (-10 * s + 52 * s ^ 2 - 98 * s ^ 3 + 80 * s ^ 4 - 24 * s ^ 5)) := by
   linear_combination (4*P*b*h*s) * hS + (-2*b*h*s*(s - 1)*(2*s - 1)*(6*s - 5)) * hP
@@ -1845,7 +1651,7 @@ lemma sum_lt_eq (L M : ℕ) (hM : M ≤ L + 1) (f : ℕ → ZMod q) :
   simp only [Finset.mem_filter, Finset.mem_range]
   omega
 
-lemma geom_zero [Fact q.Prime] (y : ZMod q) (hy : y ≠ 1) (K : ℕ) (hK : y ^ K = 1) :
+lemma geom_zero [Fact q.Prime] (y : ZMod q) (K : ℕ) (hK : y ^ K = 1) (hy : y ≠ 1 := by simpa using hq_pow_ne_one hq11 1 le_rfl) :
     ∑ E ∈ Finset.range K, y ^ E = 0 := by
   rw [geom_sum_eq hy, hK, sub_self, zero_div]
 
@@ -1854,7 +1660,7 @@ lemma dvd_of_two_pow_eq_one (k : ℕ) (h : (2 : ZMod q) ^ k = 1) : q ∣ 2 ^ k -
   push_cast
   rw [h, sub_self]
 
-lemma two_pow_ne_one [hp : Fact q.Prime] (hq11 : 11 ≤ q) (k : ℕ) (hk1 : 1 ≤ k) (hk : k ≤ 4) :
+lemma two_pow_ne_one [hp : Fact q.Prime] (hq11 : 11 ≤ q) (k : ℕ) (hk1 : 1 ≤ k) (hk : k ≤ 4 := by norm_num) :
     (2 : ZMod q) ^ k ≠ 1 := by
   intro h
   have hd := dvd_of_two_pow_eq_one k h
@@ -1866,7 +1672,7 @@ lemma two_pow_ne_one [hp : Fact q.Prime] (hq11 : 11 ≤ q) (k : ℕ) (hk1 : 1 �
     have hpr := hp.out
     interval_cases q <;> first | (norm_num at hd; done) | exact absurd hpr (by norm_num)
 
-lemma hq_pow_ne_one [Fact q.Prime] (hq11 : 11 ≤ q) (k : ℕ) (hk1 : 1 ≤ k) (hk : k ≤ 4) :
+lemma hq_pow_ne_one [Fact q.Prime] (hq11 : 11 ≤ q) (k : ℕ) (hk1 : 1 ≤ k := by norm_num) (hk : k ≤ 4 := by norm_num) :
     hq q ^ k ≠ 1 := by
   intro h
   apply two_pow_ne_one hq11 k hk1 hk
@@ -2004,12 +1810,6 @@ lemma triple_point (m K : ℕ) (b : ℕ → ZMod q) (hb : ∀ E, (2 : ZMod q) ^ 
     · simp [hz]
   · rw [tau_zero m E E' E'' h0 hm1 hm c1 c2 c3, mul_zero]
 
-lemma sum_diag_left (s : Finset ℕ) (f : ℕ → ℕ → ZMod q) :
-    ∑ E ∈ s, ∑ E' ∈ s, (if E = E' then f E E' else 0) = ∑ E ∈ s, f E E := by
-  apply Finset.sum_congr rfl
-  intro E hE
-  rw [Finset.sum_ite_eq, if_pos hE]
-
 lemma triple_sum (m K L : ℕ) (b : ℕ → ZMod q) (hb : ∀ E, (2 : ZMod q) ^ E = 1 → b E = 0)
     (hK : (2 : ZMod q) ^ K = 1) (hm1 : Adm q (m + 1)) (hm : Adm q m)
     (hbig : ∀ e e', K < e → e < e' → Lam q m e e' = 0) :
@@ -2060,14 +1860,6 @@ section final
 
 variable {q : ℕ} [hodd : Fact (q % 2 = 1)]
 
-lemma adm_odd (N K : ℕ) (hK1 : 1 ≤ K) (hKN : 2 ^ K ∣ N) : Adm q (N + 1) := by
-  intro E hE hv
-  rcases Nat.eq_zero_or_pos E with h | h
-  · subst h; exact hE (pow_zero _)
-  · have h2 : 2 ∣ N + 1 := (dvd_pow_self 2 (by omega)).trans hv.1
-    have h3 : 2 ∣ N := (dvd_pow_self 2 (by omega)).trans hKN
-    omega
-
 lemma adm_even (N K : ℕ) (hKN : 2 ^ K ∣ N) (hKN' : ¬ 2 ^ (K + 1) ∣ N)
     (h2K : (2 : ZMod q) ^ K = 1) : Adm q N := by
   intro E hE hv
@@ -2079,59 +1871,6 @@ lemma adm_even (N K : ℕ) (hKN : 2 ^ K ∣ N) (hKN' : ¬ 2 ^ (K + 1) ∣ N)
 lemma hq_K (K : ℕ) (h2K : (2 : ZMod q) ^ K = 1) : hq q ^ K = 1 := by
   simpa using hq_pow_K K h2K 1
 
-lemma pairs_value [Fact q.Prime] (hq11 : 11 ≤ q) (N K : ℕ) (hK1 : 1 ≤ K) (hKN : 2 ^ K ∣ N)
-    (hKN' : ¬ 2 ^ (K + 1) ∣ N) (h2K : (2 : ZMod q) ^ K = 1) (hKL : K ≤ N + 1) :
-    2 * eps N (ZZ q (N + 1) (cf q (N + 1) 1) (cf q (N + 1) 2) 0)
-      = -(((N : ZMod q) + 1) * N) * hq q ^ 2 * K := by
-  have hm1 := adm_odd (q := q) N K hK1 hKN
-  have hm := adm_even (q := q) N K hKN hKN' h2K
-  rw [eps_ZZ N (N + 1) _ _ (fun E hE => cf_Z0 _ _ _ (by norm_num) hE)
-    (fun E hE => cf_Z0 _ _ _ (by norm_num) hE) hm1 hm, Finset.mul_sum]
-  have h2N : 2 ∣ N := (dvd_pow_self 2 (by omega)).trans hKN
-  have hterm : ∀ E ∈ Finset.range (N + 1 + 1),
-      2 * (cf q (N + 1) 1 E * cf q (N + 1) 2 E * hq q ^ (E + E + 1)
-        * eps N (Oe q E * Oe q E * Pi q E))
-      = if E < K then -(((N : ZMod q) + 1) * N) * hq q ^ 2
-          * (1 - 4 * hq q ^ E + 5 * (hq q ^ 2) ^ E - 2 * (hq q ^ 3) ^ E) else 0 := by
-    intro E hE
-    have hEL : E ≤ N + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hE)
-    split_ifs with hlt
-    · obtain ⟨x, hx⟩ : 2 ^ (E + 1) ∣ N := (pow_dvd_pow 2 (by omega)).trans hKN
-      have hN0 : N ≠ 0 := by rintro rfl; exact hKN' (dvd_zero _)
-      have hx1 : 1 ≤ x := Nat.pos_of_ne_zero (by rintro rfl; simp at hx; exact hN0 hx)
-      have he : eps N (Oe q E * Oe q E * Pi q E) = -((x : ZMod q) * (2 ^ (E + 1) * x + 1)) := by
-        rw [hx]; exact eps_diag_odd E x hx1
-      have hts : (2 : ZMod q) ^ E * hq q ^ E = 1 := by rw [← mul_pow, two_mul_hq, one_pow]
-      have hM : ((N : ZMod q) + 1) * N = (2 * 2 ^ E * x + 1) * (2 * 2 ^ E * x) := by
-        rw [hx]; push_cast; ring
-      have key := pair_point (cf q (N + 1) 1 E) (cf q (N + 1) 2 E) (hq q) (2 ^ E) (hq q ^ E)
-        (x : ZMod q) _ (cf_one _ _ hEL) (cf_two _ _ hEL) hM hts (two_mul_hq q)
-      rw [he]
-      linear_combination key
-    · have hb0 : cf q (N + 1) 1 E = 0 ∨ eps N (Oe q E * Oe q E * Pi q E) = 0 := by
-        rcases Nat.lt_or_ge K E with h | h
-        · right
-          apply eps_diag_zero
-          · intro hd
-            have : 2 ∣ N + 1 := (dvd_pow_self 2 (by omega)).trans hd
-            omega
-          · intro hd; exact hKN' ((pow_dvd_pow 2 (by omega)).trans hd)
-        · left
-          have : E = K := by omega
-          exact cf_Z0 _ _ _ (by norm_num) (this ▸ h2K)
-      rcases hb0 with h | h <;> rw [h] <;> ring
-  rw [Finset.sum_congr rfl hterm, sum_lt_eq (N + 1) K (by omega), ← Finset.mul_sum]
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
-    Finset.card_range, nsmul_eq_mul, mul_one]
-  have g1 := geom_zero (hq q) (by simpa using hq_pow_ne_one hq11 1 le_rfl (by norm_num)) K
-    (hq_K K h2K)
-  have g2 := geom_zero (hq q ^ 2) (hq_pow_ne_one hq11 2 (by norm_num) (by norm_num)) K
-    (hq_pow_K K h2K 2)
-  have g3 := geom_zero (hq q ^ 3) (hq_pow_ne_one hq11 3 (by norm_num) (by norm_num)) K
-    (hq_pow_K K h2K 3)
-  rw [g1, g2, g3]
-  ring
-
 lemma S_closed [Fact q.Prime] (L K : ℕ) (hKL : K ≤ L) :
     ∀ x ≤ K, 21 * ∑ e ∈ Finset.range x, cf q L 1 e ^ 2 * (hq q ^ e) ^ 3
       = 10 - 42 * hq q ^ x + 56 * (hq q ^ x) ^ 2 - 24 * (hq q ^ x) ^ 3 := by
@@ -2141,119 +1880,8 @@ lemma S_closed [Fact q.Prime] (L K : ℕ) (hKL : K ≤ L) :
   | succ x ih =>
     intro hx
     rw [Finset.sum_range_succ, pow_succ' (hq q) x]
-    exact S_step _ _ _ (2 ^ x) _ (ih (by omega)) (cf_one _ _ (by omega))
+    exact S_step _ _ _ (2 ^ x) _ (ih (by omega)) (cf_one _ _)
       (by rw [← mul_pow, two_mul_hq, one_pow]) (two_mul_hq q)
-
-lemma cubic_value [Fact q.Prime] (hq11 : 11 ≤ q) (N K : ℕ) (hK1 : 1 ≤ K) (hKN : 2 ^ K ∣ N)
-    (hKN' : ¬ 2 ^ (K + 1) ∣ N) (h2K : (2 : ZMod q) ^ K = 1) (hKL : K ≤ N + 1) :
-    168 * eps N (CC q (N + 1) (cf q (N + 1) 1) 0)
-      = hq q * (104 * (((N : ZMod q) + 1) * N) * K
-        + 24 * (((N : ZMod q) + 1) * N) ^ 2 * ∑ e ∈ Finset.range K, (hq q ^ 5) ^ e) := by
-  have hm1 := adm_odd (q := q) N K hK1 hKN
-  have hm := adm_even (q := q) N K hKN hKN' h2K
-  have hb : ∀ E, (2 : ZMod q) ^ E = 1 → cf q (N + 1) 1 E = 0 :=
-    fun E hE => cf_Z0 _ _ _ (by norm_num) hE
-  have h2N : 2 ∣ N := (dvd_pow_self 2 (by omega)).trans hKN
-  have hbig : ∀ e e', K < e → e < e' → Lam q N e e' = 0 := by
-    intro e e' h1 h2
-    apply Lam_big N e e' h2
-    · intro hd; have : 2 ∣ N + 1 := (dvd_pow_self 2 (by omega)).trans hd; omega
-    · intro hd; exact hKN' ((pow_dvd_pow 2 (by omega)).trans hd)
-  rw [eps_CC, triple_sum N K (N + 1) _ hb h2K hm1 hm hbig]
-  set M : ZMod q := ((N : ZMod q) + 1) * N with hMdef
-  have hval : ∀ e e', 6 * (if e < e' ∧ e < K then val q (cf q (N + 1) 1) N e e' else 0)
-      = -(if e < e' ∧ e < K then (cf q (N + 1) 1 e ^ 2 * (hq q ^ e) ^ 3)
-          * (cf q (N + 1) 1 e' * (hq q ^ e' * hq q) * Psi q e' N) else 0) := by
-    intro e e'
-    split_ifs with h
-    · obtain ⟨ν0, hν⟩ : 2 ^ (e + 1) ∣ N := (pow_dvd_pow 2 (by omega)).trans hKN
-      have hLam := Lam_eq (q := q) e e' ν0 h.1
-      rw [← hν] at hLam
-      have hts : (2 : ZMod q) ^ e * hq q ^ e = 1 := by rw [← mul_pow, two_mul_hq, one_pow]
-      rw [val]
-      linear_combination (cf q (N + 1) 1 e ^ 2 * (hq q ^ e) ^ 3 * cf q (N + 1) 1 e'
-          * (hq q ^ e' * hq q)) * hLam
-        + (-6 * cf q (N + 1) 1 e ^ 2 * cf q (N + 1) 1 e' * (hq q ^ e' * hq q) * (hq q ^ e) ^ 2
-          * Lam q N e e') * hts
-    · ring
-  have hsum6 : 6 * ∑ e ∈ Finset.range (N + 1 + 1), ∑ e' ∈ Finset.range (N + 1 + 1),
-      (if e < e' ∧ e < K then val q (cf q (N + 1) 1) N e e' else 0)
-      = -∑ e' ∈ Finset.range (N + 1 + 1),
-          (cf q (N + 1) 1 e' * (hq q ^ e' * hq q) * Psi q e' N)
-          * ∑ e ∈ Finset.range (min e' K), cf q (N + 1) 1 e ^ 2 * (hq q ^ e) ^ 3 := by
-    rw [Finset.mul_sum]
-    simp only [Finset.mul_sum, hval, Finset.sum_neg_distrib]
-    rw [Finset.sum_comm]
-    congr 1
-    apply Finset.sum_congr rfl; intro e' _
-    rw [← sum_lt_eq (N + 1) (min e' K) (by omega)]
-    apply Finset.sum_congr rfl; intro e _
-    by_cases h1 : e < e' ∧ e < K
-    · rw [if_pos h1, if_pos (by omega)]; ring
-    · rw [if_neg h1, if_neg (by omega)]
-  have hS := S_closed (q := q) (N + 1) K hKL
-  have hSK : 21 * ∑ e ∈ Finset.range K, cf q (N + 1) 1 e ^ 2 * (hq q ^ e) ^ 3 = 0 := by
-    rw [hS K le_rfl, hq_K K h2K]; norm_num
-  have hcub : ∀ e' ∈ Finset.range (N + 1 + 1),
-      84 * ((cf q (N + 1) 1 e' * (hq q ^ e' * hq q) * Psi q e' N)
-        * ∑ e ∈ Finset.range (min e' K), cf q (N + 1) 1 e ^ 2 * (hq q ^ e) ^ 3)
-      = if e' < K then hq q * (-2 * M * (52 - 10 * 2 ^ e' - 98 * hq q ^ e'
-          + 80 * (hq q ^ 2) ^ e' - 24 * (hq q ^ 3) ^ e') + M ^ 2 * (-10 * hq q ^ e'
-          + 52 * (hq q ^ 2) ^ e' - 98 * (hq q ^ 3) ^ e' + 80 * (hq q ^ 4) ^ e'
-          - 24 * (hq q ^ 5) ^ e')) else 0 := by
-    intro e' he'
-    split_ifs with hlt
-    · rw [min_eq_left hlt.le]
-      obtain ⟨J, hJ⟩ : 2 ^ (e' + 1) ∣ N := (pow_dvd_pow 2 (by omega)).trans hKN
-      have hP := Psi_low (q := q) e' J
-      rw [← hJ] at hP
-      have hts : (2 : ZMod q) ^ e' * hq q ^ e' = 1 := by rw [← mul_pow, two_mul_hq, one_pow]
-      have key := cub_point (∑ e ∈ Finset.range e', cf q (N + 1) 1 e ^ 2 * (hq q ^ e) ^ 3)
-        (Psi q e' N) (cf q (N + 1) 1 e') (hq q) (2 ^ e') (hq q ^ e') M
-        (hS e' hlt.le) (by rw [hMdef]; linear_combination hP) (cf_one _ _ (by omega)) hts
-      linear_combination key
-    · rw [min_eq_right (by omega)]
-      linear_combination (4 * (cf q (N + 1) 1 e' * (hq q ^ e' * hq q) * Psi q e' N)) * hSK
-  have h84 := Finset.sum_congr rfl hcub
-  rw [← Finset.mul_sum, sum_lt_eq (N + 1) K (by omega)] at h84
-  have hgeo : ∑ e' ∈ Finset.range K, hq q * (-2 * M * (52 - 10 * 2 ^ e' - 98 * hq q ^ e'
-          + 80 * (hq q ^ 2) ^ e' - 24 * (hq q ^ 3) ^ e') + M ^ 2 * (-10 * hq q ^ e'
-          + 52 * (hq q ^ 2) ^ e' - 98 * (hq q ^ 3) ^ e' + 80 * (hq q ^ 4) ^ e'
-          - 24 * (hq q ^ 5) ^ e'))
-      = hq q * (-104 * M * K - 24 * M ^ 2 * ∑ e ∈ Finset.range K, (hq q ^ 5) ^ e) := by
-    rw [← Finset.mul_sum]
-    congr 1
-    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
-      Finset.card_range, nsmul_eq_mul]
-    have g0 := geom_zero (2 : ZMod q) (by simpa using two_pow_ne_one hq11 1 le_rfl (by norm_num))
-      K h2K
-    have g1 := geom_zero (hq q) (by simpa using hq_pow_ne_one hq11 1 le_rfl (by norm_num)) K
-      (hq_K K h2K)
-    have g2 := geom_zero (hq q ^ 2) (hq_pow_ne_one hq11 2 (by norm_num) (by norm_num)) K
-      (hq_pow_K K h2K 2)
-    have g3 := geom_zero (hq q ^ 3) (hq_pow_ne_one hq11 3 (by norm_num) (by norm_num)) K
-      (hq_pow_K K h2K 3)
-    have g4 := geom_zero (hq q ^ 4) (hq_pow_ne_one hq11 4 (by norm_num) (by norm_num)) K
-      (hq_pow_K K h2K 4)
-    rw [g0, g1, g2, g3, g4]
-    ring
-  linear_combination 84 * hsum6 - h84 - hgeo
-
-lemma X3_value [Fact q.Prime] (hq11 : 11 ≤ q) (N K : ℕ) (hK1 : 1 ≤ K) (hKN : 2 ^ K ∣ N)
-    (hKN' : ¬ 2 ^ (K + 1) ∣ N) (h2K : (2 : ZMod q) ^ K = 1) (hKL : K ≤ N + 1) :
-    168 * eps N (Wsol q (N + 1) (cf q (N + 1) 1) (cf q (N + 1) 2) (cf q (N + 1) 3) 0)
-      = 10 * (((N : ZMod q) + 1) * N) * K
-        + 12 * (((N : ZMod q) + 1) * N) ^ 2 * ∑ e ∈ Finset.range K, (hq q ^ 5) ^ e := by
-  have hm1 := adm_odd (q := q) N K hK1 hKN
-  have hm := adm_even (q := q) N K hKN hKN' h2K
-  have hP := pairs_value hq11 N K hK1 hKN hKN' h2K hKL
-  have hC := cubic_value hq11 N K hK1 hKN hKN' h2K hKL
-  have hY := eps_Ysol_zero N (N + 1) (cf q (N + 1) 3)
-    (fun E hE => cf_Z0 _ _ _ (by norm_num) hE) hm1 hm
-  rw [Wsol, eps_add, eps_add, eps_two_mul, hY]
-  linear_combination 168 * hP + hC
-    + (-42 * (((N : ZMod q) + 1) * N) * K * (2 * hq q + 1) + 52 * (((N : ZMod q) + 1) * N) * K
-      + 12 * (((N : ZMod q) + 1) * N) ^ 2 * ∑ e ∈ Finset.range K, (hq q ^ 5) ^ e) * two_mul_hq q
 
 end final
 
@@ -2262,93 +1890,6 @@ lemma hq31_pow5 : hq 31 ^ 5 = 1 := by decide
 lemma two_ne_zero_31 : (2 : ZMod 31) ≠ 0 := by decide
 
 lemma res31 : ∀ r : ZMod 31, 5 + 6 * (r * (r - 1)) = 0 → r = 8 ∨ r = 24 := by decide
-
-/-- Theorem C, odd index `n = 2m + 1` (Corollary C1). -/
-theorem satzC_odd (m q : ℕ) (hm : 1 ≤ m) (hqp : q.Prime) (hq11 : 11 ≤ q)
-    (hdiv : q ∣ 2 ^ (padicValNat 2 m + 1) - 1) (hKq : ¬ q ∣ padicValNat 2 m + 1)
-    (h0 : (2 * m + 1) % q ≠ 0) (h1 : (2 * m + 1) % q ≠ 1)
-    (h31 : q = 31 → (2 * m + 1) % 31 ≠ 8 ∧ (2 * m + 1) % 31 ≠ 24) :
-    ¬ (q : ℤ) ∣ (P (2 * m + 1)).content := by
-  haveI : Fact q.Prime := ⟨hqp⟩
-  haveI : Fact (q % 2 = 1) := ⟨Nat.odd_iff.mp (hqp.odd_of_ne_two (by omega))⟩
-  intro hc
-  set K := padicValNat 2 m + 1 with hKdef
-  have hm0 : m ≠ 0 := by omega
-  have hKN : 2 ^ K ∣ 2 * m := by
-    rw [hKdef, pow_succ, mul_comm]; exact Nat.mul_dvd_mul_left 2 pow_padicValNat_dvd
-  have hKN' : ¬ 2 ^ (K + 1) ∣ 2 * m := by
-    rw [hKdef, pow_succ, mul_comm]
-    intro h
-    exact pow_succ_padicValNat_not_dvd hm0 (Nat.dvd_of_mul_dvd_mul_left (by norm_num) h)
-  have h2K : (2 : ZMod q) ^ K = 1 := by
-    have h := (ZMod.natCast_eq_zero_iff (2 ^ K - 1) q).mpr hdiv
-    rw [Nat.cast_sub Nat.one_le_two_pow] at h
-    push_cast at h
-    exact sub_eq_zero.mp h
-  have hK1 : 1 ≤ K := by omega
-  have hKL : K ≤ 2 * m + 1 := by
-    have := Nat.le_of_dvd (by omega) hKN
-    have := lt_two_pow' K
-    omega
-  have hz := coeff3_zero (by omega) (2 * m + 1) hc
-  rw [coeff3_eq (2 * m)] at hz
-  have hX := X3_value hq11 (2 * m) K hK1 hKN hKN' h2K hKL
-  rw [hz, mul_zero] at hX
-  have hn : ((2 * m : ℕ) : ZMod q) + 1 ≠ 0 := by
-    intro h
-    have h' : ((2 * m + 1 : ℕ) : ZMod q) = 0 := by push_cast at h ⊢; exact h
-    rw [ZMod.natCast_eq_zero_iff] at h'
-    exact h0 (Nat.mod_eq_zero_of_dvd h')
-  have hN : ((2 * m : ℕ) : ZMod q) ≠ 0 := by
-    intro h
-    rw [ZMod.natCast_eq_zero_iff] at h
-    have h2 := Nat.add_mod (2 * m) 1 q
-    rw [Nat.mod_eq_zero_of_dvd h, zero_add, Nat.mod_mod, Nat.mod_eq_of_lt (by omega : 1 < q)] at h2
-    exact h1 h2
-  have hK0 : (K : ZMod q) ≠ 0 := by
-    rw [Ne, ZMod.natCast_eq_zero_iff]; exact hKq
-  have hM0 : (((2 * m : ℕ) : ZMod q) + 1) * ((2 * m : ℕ) : ZMod q) ≠ 0 := mul_ne_zero hn hN
-  by_cases hq31 : q = 31
-  · subst hq31
-    have hG : ∑ e ∈ Finset.range K, (hq 31 ^ 5) ^ e = K := by
-      have h5 : hq 31 ^ 5 = 1 := hq31_pow5
-      rw [h5]; simp
-    rw [hG] at hX
-    have h5 : 5 + 6 * ((((2 * m : ℕ) : ZMod 31) + 1) * ((2 * m : ℕ) : ZMod 31)) = 0 := by
-      have h' : (2 * ((((2 * m : ℕ) : ZMod 31) + 1) * ((2 * m : ℕ) : ZMod 31)) * K)
-          * (5 + 6 * ((((2 * m : ℕ) : ZMod 31) + 1) * ((2 * m : ℕ) : ZMod 31))) = 0 := by
-        linear_combination -hX
-      rcases mul_eq_zero.mp h' with h | h
-      · exact absurd h (mul_ne_zero (mul_ne_zero two_ne_zero_31 hM0) hK0)
-      · exact h
-    have hr := res31
-      ((2 * m + 1 : ℕ) : ZMod 31) (by push_cast at h5 ⊢; linear_combination h5)
-    have hv := ZMod.val_natCast 31 (2 * m + 1)
-    have v8 : (8 : ZMod 31).val = 8 := rfl
-    have v24 : (24 : ZMod 31).val = 24 := rfl
-    rcases hr with h | h <;> rw [h] at hv
-    · exact (h31 rfl).1 (by rw [← hv, v8])
-    · exact (h31 rfl).2 (by rw [← hv, v24])
-  · have hG : ∑ e ∈ Finset.range K, (hq q ^ 5) ^ e = 0 := by
-      apply geom_zero _ _ K (hq_pow_K K h2K 5)
-      intro h5
-      have h25 : (2 : ZMod q) ^ 5 = 1 := by
-        have := congrArg (fun y => (2 : ZMod q) ^ 5 * y) h5
-        simp only [← mul_pow, two_mul_hq, one_pow, mul_one] at this
-        exact this.symm
-      have hd := dvd_of_two_pow_eq_one 5 h25
-      norm_num at hd
-      exact hq31 ((Nat.prime_dvd_prime_iff_eq hqp (by norm_num)).mp hd)
-    rw [hG] at hX
-    have h10 : (10 : ZMod q) ≠ 0 := by
-      intro h
-      have h' : ((10 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-      rw [ZMod.natCast_eq_zero_iff] at h'
-      have := Nat.le_of_dvd (by norm_num) h'
-      omega
-    have h' : (10 : ZMod q) * ((((2 * m : ℕ) : ZMod q) + 1) * ((2 * m : ℕ) : ZMod q)) * K = 0 := by
-      linear_combination -hX
-    exact mul_ne_zero (mul_ne_zero h10 hM0) hK0 h'
 
 end OMA.ZC
 
@@ -2568,8 +2109,8 @@ lemma pairs_value_even [Fact q.Prime] (hq11 : 11 ≤ q) (N K : ℕ) (hK1 : 1 ≤
       = (((N : ZMod q) + 1) * N) * hq q ^ 2 * K := by
   have hm1 := adm_even_top (q := q) N K hKN hKN' h2K
   have hm := adm_odd_bot (q := q) N K hK1 hKN
-  rw [eps_ZZ N (N + 1) _ _ (fun E hE => cf_Z0 _ _ _ (by norm_num) hE)
-    (fun E hE => cf_Z0 _ _ _ (by norm_num) hE) hm1 hm, Finset.mul_sum]
+  rw [eps_ZZ N (N + 1) _ _ (fun E hE => cf_Z0 _ _ _ hE)
+    (fun E hE => cf_Z0 _ _ _ hE) hm1 hm, Finset.mul_sum]
   have h2N : 2 ∣ N + 1 := (dvd_pow_self 2 (by omega)).trans hKN
   have hterm : ∀ E ∈ Finset.range (N + 1 + 1),
       2 * (cf q (N + 1) 1 E * cf q (N + 1) 2 E * hq q ^ (E + E + 1)
@@ -2603,17 +2144,17 @@ lemma pairs_value_even [Fact q.Prime] (hq11 : 11 ≤ q) (N K : ℕ) (hK1 : 1 ≤
             omega
         · left
           have : E = K := by omega
-          exact cf_Z0 _ _ _ (by norm_num) (this ▸ h2K)
+          exact cf_Z0 _ _ _ (this ▸ h2K)
       rcases hb0 with h | h <;> rw [h] <;> ring
   rw [Finset.sum_congr rfl hterm, sum_lt_eq (N + 1) K (by omega), ← Finset.mul_sum]
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
     Finset.card_range, nsmul_eq_mul, mul_one]
-  have g1 := geom_zero (hq q) (by simpa using hq_pow_ne_one hq11 1 le_rfl (by norm_num)) K
+  have g1 := geom_zero (hq q) K
     (hq_K K h2K)
-  have g2 := geom_zero (hq q ^ 2) (hq_pow_ne_one hq11 2 (by norm_num) (by norm_num)) K
-    (hq_pow_K K h2K 2)
-  have g3 := geom_zero (hq q ^ 3) (hq_pow_ne_one hq11 3 (by norm_num) (by norm_num)) K
-    (hq_pow_K K h2K 3)
+  have g2 := geom_zero (hq q ^ 2) K
+    (hq_pow_K K h2K 2) (hq_pow_ne_one hq11 2)
+  have g3 := geom_zero (hq q ^ 3) K
+    (hq_pow_K K h2K 3) (hq_pow_ne_one hq11 3)
   rw [g1, g2, g3]
   ring
 
@@ -2626,7 +2167,7 @@ lemma cubic_value_even [Fact q.Prime] (hq11 : 11 ≤ q) (N K : ℕ) (hK1 : 1 ≤
   have hm1 := adm_even_top (q := q) N K hKN hKN' h2K
   have hm := adm_odd_bot (q := q) N K hK1 hKN
   have hb : ∀ E, (2 : ZMod q) ^ E = 1 → cf q (N + 1) 1 E = 0 :=
-    fun E hE => cf_Z0 _ _ _ (by norm_num) hE
+    fun E hE => cf_Z0 _ _ _ hE
   have h2N : 2 ∣ N + 1 := (dvd_pow_self 2 (by omega)).trans hKN
   have hbig : ∀ e e', K < e → e < e' → Lam q N e e' = 0 := by
     intro e e' h1 h2
@@ -2681,7 +2222,7 @@ lemma cubic_value_even [Fact q.Prime] (hq11 : 11 ≤ q) (N K : ℕ) (hK1 : 1 ≤
       have hts : (2 : ZMod q) ^ e' * hq q ^ e' = 1 := by rw [← mul_pow, two_mul_hq, one_pow]
       have key := cub_point (∑ e ∈ Finset.range e', cf q (N + 1) 1 e ^ 2 * (hq q ^ e) ^ 3)
         (PsiE q e' (N + 1)) (cf q (N + 1) 1 e') (hq q) (2 ^ e') (hq q ^ e') M
-        (hS e' hlt.le) (by rw [hMdef]; linear_combination hP) (cf_one _ _ (by omega)) hts
+        (hS e' hlt.le) (cf_one _ _) hts
       linear_combination key
     · rw [min_eq_right (by omega)]
       linear_combination (4 * (cf q (N + 1) 1 e' * (hq q ^ e' * hq q) * PsiE q e' (N + 1))) * hSK
@@ -2696,16 +2237,16 @@ lemma cubic_value_even [Fact q.Prime] (hq11 : 11 ≤ q) (N K : ℕ) (hK1 : 1 ≤
     congr 1
     simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
       Finset.card_range, nsmul_eq_mul]
-    have g0 := geom_zero (2 : ZMod q) (by simpa using two_pow_ne_one hq11 1 le_rfl (by norm_num))
-      K h2K
-    have g1 := geom_zero (hq q) (by simpa using hq_pow_ne_one hq11 1 le_rfl (by norm_num)) K
+    have g0 := geom_zero (2 : ZMod q)
+      K h2K (by simpa using two_pow_ne_one hq11 1 le_rfl)
+    have g1 := geom_zero (hq q) K
       (hq_K K h2K)
-    have g2 := geom_zero (hq q ^ 2) (hq_pow_ne_one hq11 2 (by norm_num) (by norm_num)) K
-      (hq_pow_K K h2K 2)
-    have g3 := geom_zero (hq q ^ 3) (hq_pow_ne_one hq11 3 (by norm_num) (by norm_num)) K
-      (hq_pow_K K h2K 3)
-    have g4 := geom_zero (hq q ^ 4) (hq_pow_ne_one hq11 4 (by norm_num) (by norm_num)) K
-      (hq_pow_K K h2K 4)
+    have g2 := geom_zero (hq q ^ 2) K
+      (hq_pow_K K h2K 2) (hq_pow_ne_one hq11 2)
+    have g3 := geom_zero (hq q ^ 3) K
+      (hq_pow_K K h2K 3) (hq_pow_ne_one hq11 3)
+    have g4 := geom_zero (hq q ^ 4) K
+      (hq_pow_K K h2K 4) (hq_pow_ne_one hq11 4)
     rw [g0, g1, g2, g3, g4]
     ring
   linear_combination 84 * hsum6 + h84 + hgeo
@@ -2721,7 +2262,7 @@ lemma X3_value_even [Fact q.Prime] (hq11 : 11 ≤ q) (N K : ℕ) (hK1 : 1 ≤ K)
   have hP := pairs_value_even hq11 N K hK1 hKN hKN' h2K hKL
   have hC := cubic_value_even hq11 N K hK1 hKN hKN' h2K hKL
   have hY := eps_Ysol_zero N (N + 1) (cf q (N + 1) 3)
-    (fun E hE => cf_Z0 _ _ _ (by norm_num) hE) hm1 hm
+    (fun E hE => cf_Z0 _ _ _ hE) hm1 hm
   rw [Wsol, eps_add, eps_add, eps_two_mul, hY]
   linear_combination 168 * hP + hC
     + (42 * (((N : ZMod q) + 1) * N) * K * (2 * hq q + 1) - 52 * (((N : ZMod q) + 1) * N) * K
@@ -2757,7 +2298,7 @@ theorem satzC_even (m q : ℕ) (hm : 1 ≤ m) (hqp : q.Prime) (hq11 : 11 ≤ q)
     have := Nat.le_of_dvd (by omega) hKN
     have := lt_two_pow' K
     omega
-  have hz := coeff3_zero (by omega) (2 * m) hc
+  have hz := coeff3_zero (2 * m) hc
   rw [← hN1, coeff3_eq (2 * m - 1)] at hz
   have hX := X3_value_even hq11 (2 * m - 1) K hK1 hKN hKN' h2K hKL
   rw [hz, mul_zero] at hX
@@ -2799,7 +2340,7 @@ theorem satzC_even (m q : ℕ) (hm : 1 ≤ m) (hqp : q.Prime) (hq11 : 11 ≤ q)
     · exact (h31 rfl).1 (by rw [← hv, v8])
     · exact (h31 rfl).2 (by rw [← hv, v24])
   · have hG : ∑ e ∈ Finset.range K, (hq q ^ 5) ^ e = 0 := by
-      apply geom_zero _ _ K (hq_pow_K K h2K 5)
+      apply geom_zero _ K (hq_pow_K K h2K 5) _
       intro h5
       have h25 : (2 : ZMod q) ^ 5 = 1 := by
         have := congrArg (fun y => (2 : ZMod q) ^ 5 * y) h5
