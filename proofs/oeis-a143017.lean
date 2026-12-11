@@ -18,6 +18,7 @@ theorem ident_oeis_a143017 {R : Type} [CommRing R] (X G : R) (h : X * G ^ 3 + (4
   grobner
 
 open PowerSeries in
+set_option maxHeartbeats 800000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a143017.main := by
   intro G h0 hG n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
@@ -28,11 +29,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a143017.main := by
   have h1' : d⁄dX ℚ G * (-1 - 4 * G + 4 * X + 8 * X * G + 3 * X * G ^ 2) = (-1 - 4 * G - 4 * G ^ 2 - G ^ 3) := by linear_combination h1
   have h2' : d⁄dX ℚ (d⁄dX ℚ G) * (-1 - 4 * G + 4 * X + 8 * X * G + 3 * X * G ^ 2) = 0 + (-8 - 16 * G - 6 * G ^ 2) * d⁄dX ℚ G + (4 - 8 * X - 6 * X * G) * d⁄dX ℚ G ^ 2 := by
     linear_combination h2
-  have key : 8 * (d⁄dX ℚ (X * G)) - 8 * (d⁄dX ℚ (X * d⁄dX ℚ (X * G))) + 20 * (X * (d⁄dX ℚ (X * G))) + 8 * (X * (d⁄dX ℚ (X * d⁄dX ℚ (X * G)))) + 32 * (X * (X * (G))) + 36 * (X * (X * (d⁄dX ℚ (X * G)))) + 4 * (X * (X * (d⁄dX ℚ (X * d⁄dX ℚ (X * G))))) + 108 * (X * (X * (X * (G)))) - 230 * (X * (X * (X * (d⁄dX ℚ (X * G))))) + 140 * (X * (X * (X * (d⁄dX ℚ (X * d⁄dX ℚ (X * G)))))) + 36 * (X * (X * (X * (X * (G))))) + 14 * (X * (X * (X * (X * (d⁄dX ℚ (X * G)))))) + 50 * (X * (X * (X * (X * (d⁄dX ℚ (X * d⁄dX ℚ (X * G))))))) + 128 * (X * (X * (X * (X * (X * (G)))))) - 324 * (X * (X * (X * (X * (X * (d⁄dX ℚ (X * G))))))) + 196 * (X * (X * (X * (X * (X * (d⁄dX ℚ (X * d⁄dX ℚ (X * G)))))))) + 45 * (X * (X * (X * (X * (X * (X * (d⁄dX ℚ (X * G)))))))) - 45 * (X * (X * (X * (X * (X * (X * (d⁄dX ℚ (X * d⁄dX ℚ (X * G))))))))) = -16 * X - 24 * X ^ 2 - 48 * X ^ 4 := by
-    simp [Derivation.leibniz, derivative_X]
+  let op (F : ℚ⟦X⟧) := d⁄dX ℚ (X * F)
+  have key : 8 * op G - 8 * op (op G) +
+      X * (20 * op G + 8 * op (op G) +
+      X * (32 * G + 36 * op G + 4 * op (op G) +
+      X * (108 * G - 230 * op G + 140 * op (op G) +
+      X * (36 * G + 14 * op G + 50 * op (op G) +
+      X * (128 * G - 324 * op G + 196 * op (op G) +
+      X * (45 * op G - 45 * op (op G))))))) = -16 * X - 24 * X ^ 2 - 48 * X ^ 4 := by
+    simp [op, Derivation.leibniz, derivative_X]
     linear_combination elim_oeis_a143017 _ _ _ _ _ _ _ _ _ _ _ h1' h2'
       (PowerSeries.mul_inv_cancel _ (by simp [show constantCoeff G = 0 by simpa using h0])) (ident_oeis_a143017 X G hG)
   have := congrArg (coeff (m + 6)) key
-  simp [← map_ofNat (C (R := ℚ)), coeff_derivative, -Derivation.leibniz] at this
+  simp [op, ← map_ofNat (C (R := ℚ)), coeff_derivative, -Derivation.leibniz] at this
   push_cast at this ⊢
   linarith
