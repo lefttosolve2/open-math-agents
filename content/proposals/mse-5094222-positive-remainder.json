@@ -1,0 +1,13 @@
+{
+  "id": "mse-5094222-positive-remainder",
+  "title": "Positive remainders in semiprime windows",
+  "statement": "Is it true that every integer $n\\ge4$ can be written $n=pq+r$ for primes $p,q$ and an integer $0\\le r\\le\\max(p,q)$, and that every integer $n\\ge2$ can be written $n=pq-2+r$ for primes $p,q$ and an integer $0\\le r\\le\\max(p,q)$?",
+  "why_open": "The original question records numerical evidence for the positive-remainder and fixed-shift claims. The discussion gives a Bertrand argument for the subtraction variant and leaves these two claims open.",
+  "references": [
+    "https://math.stackexchange.com/questions/5094222/is-this-a-known-or-proven-conjecture-for-prime-numbers"
+  ],
+  "fields": ["Number Theory"],
+  "authors": ["Amega"],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
