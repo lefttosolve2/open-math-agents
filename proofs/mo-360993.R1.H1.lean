@@ -1121,28 +1121,6 @@ lemma _root_.TauCeti.IsCompletelyMonotone.isCompletelyMonotoneOnIoi
   ⟨hf.contDiffOn.mono Ioi_subset_Ici_self,
     fun n _ ht => hf.neg_one_pow_mul_iteratedDeriv_nonneg n ht⟩
 
-/-- Positive right-translates of a function completely monotone on `(0, ∞)` satisfy the
-strong closed-half-line predicate: the shift moves the boundary into the open half-line, where
-all derivatives exist. Compare `IsCompletelyMonotone.comp_add_const`, which keeps the strong
-predicate under nonnegative translates. -/
-lemma isCompletelyMonotone_comp_add_const (hf : IsCompletelyMonotoneOnIoi f) {a : ℝ}
-    (ha : 0 < a) :
-    IsCompletelyMonotone (fun t : ℝ => f (t + a)) := by
-  refine ⟨?_, fun n t ht => ?_⟩
-  · have hmaps : MapsTo (fun t : ℝ => t + a) (Ici 0) (Ioi 0) := fun t ht =>
-      mem_Ioi.mpr (by linarith [mem_Ici.mp ht])
-    exact hf.contDiffOn.comp (by fun_prop) hmaps
-  · have htpa : 0 < t + a := by linarith
-    have hcont : ContDiffAt ℝ (n : WithTop ℕ∞) (fun t : ℝ => f (t + a)) t := by
-      have hc : ContDiffAt ℝ (n : WithTop ℕ∞) f (t + a) :=
-        (hf.contDiffOn.contDiffAt
-          (isOpen_Ioi.mem_nhds htpa)).of_le (by exact_mod_cast le_top)
-      simpa [Function.comp_def] using hc.comp t
-        (by fun_prop : ContDiffAt ℝ (n : WithTop ℕ∞) (fun t : ℝ => t + a) t)
-    rw [iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_Ici 0) hcont (mem_Ici.mpr ht),
-      iteratedDeriv_comp_add_const]
-    exact hf.neg_one_pow_mul_iteratedDeriv_nonneg n htpa
-
 end IsCompletelyMonotoneOnIoi
 
 /-! ## Closed-half-line complete monotonicity -/
@@ -1196,10 +1174,6 @@ nonnegativity on the open half-line passes to `0` by continuity. -/
 lemma nonneg (hf : IsCompletelyMonotoneOnIci f) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ f t :=
   hf.isCompletelyMonotoneOnIoi.nonneg_of_continuousWithinAt
     (hf.continuousOn.continuousWithinAt (by simp)) ht
-
-/-- A closed-half-line completely monotone function is nonnegative at `0`. -/
-lemma nonneg_zero (hf : IsCompletelyMonotoneOnIci f) : 0 ≤ f 0 :=
-  hf.nonneg le_rfl
 
 /-- A closed-half-line completely monotone function lies below its value at `0` on `[0, ∞)`. -/
 lemma le_apply_zero (hf : IsCompletelyMonotoneOnIci f) {t : ℝ} (ht : 0 ≤ t) : f t ≤ f 0 :=
@@ -3649,30 +3623,6 @@ private theorem sub_eq_integral_exp_neg_mul_of_weak_limit {L : ℝ} {C : ℝ≥0
   simp only [sub_add_cancel, zero_add] at hlim
   exact tendsto_nhds_unique tendsto_const_nhds hlim
 
-/-- **Bernstein's theorem, existence half.** A completely monotone function on `[0, ∞)` is the
-Laplace transform of a finite positive measure on `ℝ≥0`.
-
-Uniqueness of that measure is not asserted here; it is `TauCeti.RepresentsLaplace.unique`, and
-the two combine in the Hausdorff--Bernstein--Widder theorem. -/
-theorem exists_representsLaplace_of_isCompletelyMonotone
-    (hcm : IsCompletelyMonotone f) :
-    ∃ μ : Measure ℝ≥0, RepresentsLaplace μ f := by
-  obtain ⟨L, C, hL, hL_nn, -, hmass⟩ := chafaiRescaled_prokhorov_mass_bound f hcm
-  have hmass' : ∀ n, (chafaiRescaled f n) univ ≤ (C : ℝ≥0∞) := fun n => (hmass n).2
-  obtain ⟨μ₀, U, hU, hμ₀fin, -, hweak⟩ :=
-    finite_measure_cluster_limit (chafaiRescaled f) C hmass'
-      (isTightMeasureSet_range_chafaiRescaled hcm)
-  -- The limit represents the non-constant part `f - L`.
-  have key : ∀ t : ℝ, 0 ≤ t → f t - L = ∫ p, Real.exp (-(t * (p : ℝ))) ∂μ₀ :=
-    fun t ht => sub_eq_integral_exp_neg_mul_of_weak_limit hcm hL (.of_forall hmass') hU hweak ht
-  -- Add the atom `L · δ₀` to recover `f` itself.
-  have := hμ₀fin
-  refine ⟨μ₀ + L.toNNReal • Measure.dirac 0,
-    representsLaplace_iff.mpr ⟨inferInstance, fun t ht => ?_⟩⟩
-  rw [laplaceTransform_apply,
-    integral_exp_neg_mul_add_smul_dirac_zero μ₀ _ ht, Real.coe_toNNReal L hL_nn]
-  linarith [key t ht]
-
 end TauCeti
 end
 
@@ -3899,133 +3849,6 @@ private lemma exists_shift_uniform_gap_bound
   obtain ⟨N, hN⟩ := eventually_atTop.1 hgap_event
   exact ⟨x, hx_pos, N, hN⟩
 
-/-- The representing measures of positive shifts of a closed-half-line completely monotone
-function are uniformly tight as the shifts tend to `0`.
-
-The proof combines the finite initial-segment tightness with a uniform tail estimate for the
-remaining shifts (`exists_shift_uniform_gap_bound`) and the Laplace-kernel tail bound
-`measure_closedBall_compl_le_of_representsLaplace_shift`. -/
-private lemma isTightMeasureSet_range_of_representsLaplace_shift
-    {f : ℝ → ℝ} (hf : ContinuousOn f (Ici 0))
-    {a : ℕ → ℝ} (ha_pos : ∀ n, 0 < a n)
-    (ha : Tendsto a atTop (𝓝 0))
-    {μ : ℕ → Measure ℝ≥0}
-    (hμ : ∀ n, RepresentsLaplace (μ n) (fun t : ℝ => f (t + a n))) :
-    IsTightMeasureSet (Set.range μ) := by
-  have hμ_fin : ∀ n, IsFiniteMeasure (μ n) := fun n => (hμ n).isFiniteMeasure
-  rw [isTightMeasureSet_iff_exists_isCompact_measure_compl_le]
-  intro ε hε
-  by_cases hε_top : ε = (∞ : ENNReal)
-  · refine ⟨∅, isCompact_empty, ?_⟩
-    intro ν _hν
-    rw [hε_top]
-    exact le_top
-  have hε_real_pos : 0 < ε.toReal := ENNReal.toReal_pos hε.ne' hε_top
-  obtain ⟨x, hx_pos, N, hN⟩ :=
-    exists_shift_uniform_gap_bound hf ha_pos ha hε_real_pos
-  let μfin : {n // n < N} → Measure ℝ≥0 := fun n => μ n
-  have hfin_tight : IsTightMeasureSet (Set.range μfin) :=
-    isTightMeasureSet_range_finite μfin (fun n => hμ_fin n)
-  obtain ⟨Kfin, hKfin_comp, hKfin_tail⟩ :=
-    isTightMeasureSet_iff_exists_isCompact_measure_compl_le.mp hfin_tight ε hε
-  -- The radius is tied to the shift so that `x * R = 1`, matching the `1 - e⁻¹` denominator
-  -- in the gap bound above.
-  let R : ℝ := x⁻¹
-  have hR_pos : 0 < R := inv_pos.mpr hx_pos
-  refine ⟨Kfin ∪ Metric.closedBall (0 : ℝ≥0) R,
-    hKfin_comp.union (isCompact_closedBall _ _), ?_⟩
-  intro ν hν
-  rcases hν with ⟨n, rfl⟩
-  by_cases hnlt : n < N
-  · have hmem_fin : μ n ∈ Set.range μfin := ⟨⟨n, hnlt⟩, rfl⟩
-    have hsubset : (Kfin ∪ Metric.closedBall (0 : ℝ≥0) R)ᶜ ⊆ Kfinᶜ :=
-      compl_subset_compl.mpr (subset_union_left)
-    exact (measure_mono hsubset).trans (hKfin_tail (μ n) hmem_fin)
-  · have hNn : N ≤ n := le_of_not_gt hnlt
-    have hball_subset :
-        (Kfin ∪ Metric.closedBall (0 : ℝ≥0) R)ᶜ ⊆
-          (Metric.closedBall (0 : ℝ≥0) R)ᶜ :=
-      compl_subset_compl.mpr (subset_union_right)
-    have htail :=
-      measure_closedBall_compl_le_of_representsLaplace_shift (hμ n) hx_pos hR_pos
-    have hden : 1 - Real.exp (-(x * R)) = 1 - Real.exp (-1) := by
-      dsimp [R]
-      rw [mul_inv_cancel₀ hx_pos.ne']
-    have hquot :
-        ENNReal.ofReal
-          ((f (a n) - f (x + a n)) / (1 - Real.exp (-(x * R)))) ≤ ε := by
-      rw [hden]
-      exact ENNReal.ofReal_le_of_le_toReal (hN n hNn)
-    calc
-      μ n (Kfin ∪ Metric.closedBall (0 : ℝ≥0) R)ᶜ
-          ≤ μ n (Metric.closedBall (0 : ℝ≥0) R)ᶜ := measure_mono hball_subset
-      _ ≤ ENNReal.ofReal
-            ((f (a n) - f (x + a n)) / (1 - Real.exp (-(x * R)))) := htail
-      _ ≤ ε := hquot
-
-/-- The representing measure of the positive shift `t ↦ f (t + δ)` has total mass
-`f δ ≤ f 0`. -/
-private lemma measure_univ_le_of_representsLaplace_shift
-    {f : ℝ → ℝ} (hf : IsCompletelyMonotoneOnIci f) {δ : ℝ} (hδ : 0 ≤ δ)
-    {μ : Measure ℝ≥0} (hμ : RepresentsLaplace μ (fun t : ℝ => f (t + δ))) :
-    μ univ ≤ ENNReal.ofReal (f 0) := by
-  have := hμ.isFiniteMeasure
-  have hreal : μ.real univ = f δ := by
-    simpa [laplaceTransform_zero] using (hμ.eq_laplaceTransform (t := 0) le_rfl).symm
-  calc
-    μ univ = ENNReal.ofReal (μ.real univ) := by rw [ofReal_measureReal]
-    _ ≤ ENNReal.ofReal (f 0) :=
-        ENNReal.ofReal_le_ofReal (hreal ▸ hf.le_apply_zero hδ)
-
-/-- **Existence half of the Hausdorff--Bernstein--Widder theorem**: a function continuous on
-`[0, ∞)` and completely monotone on `(0, ∞)` is the Laplace transform of a finite positive
-measure on `ℝ≥0`. -/
-theorem exists_representsLaplace_of_isCompletelyMonotoneOnIci
-    {f : ℝ → ℝ} (hf : IsCompletelyMonotoneOnIci f) :
-    ∃ μ : Measure ℝ≥0, RepresentsLaplace μ f := by
-  classical
-  -- Stage 1: the positive null sequence of shifts `aₙ = 1/(n+1)`.
-  let a : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
-  have ha_pos : ∀ n, 0 < a n := by
-    intro n
-    dsimp [a]
-    positivity
-  have ha : Tendsto a atTop (𝓝 0) := by
-    simpa [a] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
-  -- Stage 2: representing measures for the shifted functions, from Bernstein's theorem.
-  have hshift_cm : ∀ n, IsCompletelyMonotone (fun t : ℝ => f (t + a n)) :=
-    fun n => hf.isCompletelyMonotoneOnIoi.isCompletelyMonotone_comp_add_const (ha_pos n)
-  choose μ hμ using fun n =>
-    exists_representsLaplace_of_isCompletelyMonotone (hshift_cm n)
-  -- Stage 3: a uniform mass bound and tightness give a weak cluster point.
-  let C : ℝ≥0 := ⟨f 0, hf.nonneg_zero⟩
-  have hmass : ∀ n, (μ n) univ ≤ (C : ENNReal) := fun n =>
-    calc
-      (μ n) univ ≤ ENNReal.ofReal (f 0) :=
-        measure_univ_le_of_representsLaplace_shift hf (ha_pos n).le (hμ n)
-      _ = (C : ENNReal) := ENNReal.ofReal_eq_coe_nnreal hf.nonneg_zero
-  have htight : IsTightMeasureSet (Set.range μ) :=
-    isTightMeasureSet_range_of_representsLaplace_shift hf.continuousOn ha_pos ha hμ
-  obtain ⟨μ₀, U, hUle, hμ₀_fin, _hmass₀, hweak⟩ :=
-    finite_measure_cluster_limit (σ := μ) C hmass htight
-  -- Stage 4: identify the cluster point as a representing measure via continuity at `0⁺`.
-  refine ⟨μ₀, representsLaplace_iff.mpr ⟨hμ₀_fin, fun t ht => ?_⟩⟩
-  have hf_arg_U : Tendsto (fun n => f (t + a n)) (U : Filter ℕ) (𝓝 (f t)) :=
-    (tendsto_apply_add_of_continuousOn hf.continuousOn ht ha_pos ha).mono_left hUle
-  have hshift_laplace :
-      Tendsto (fun n => ∫ p, Real.exp (-(t * (p : ℝ))) ∂(μ n)) (U : Filter ℕ)
-        (𝓝 (f t)) := by
-    refine Tendsto.congr (fun n => ?_) hf_arg_U
-    rw [(hμ n).eq_laplaceTransform (t := t) ht, laplaceTransform_apply]
-  have hweak_laplace :
-      Tendsto (fun n => ∫ p, Real.exp (-(t * (p : ℝ))) ∂(μ n)) (U : Filter ℕ)
-        (𝓝 (laplaceTransform μ₀ t)) := by
-    rw [laplaceTransform_apply]
-    simpa using hweak (laplaceKernelBoundedContinuous ht)
-  exact tendsto_nhds_unique hshift_laplace hweak_laplace
-
-/-! ## Headline theorem -/
-
 end TauCeti
 end
 
@@ -4059,87 +3882,6 @@ theorem weightedPowerExp_deriv (s q : ℝ) {x : ℝ} (hx : 0 < x) :
   simp only [Pi.neg_apply]
   ring
 
-theorem weightedPowerExp_sign {s : ℝ} (hs : 0 ≤ s) (hs' : s ≤ 1) (n : ℕ)
-    (q : ℝ) (hq : 0 ≤ q) {x : ℝ} (hx : 0 < x) :
-    0 ≤ (-1 : ℝ)^n * iteratedDeriv n (weightedPowerExp s q) x := by
-  induction n generalizing q with
-  | zero =>
-    simp only [pow_zero, one_mul, iteratedDeriv_zero]
-    unfold weightedPowerExp
-    positivity
-  | succ n ih =>
-    have he : deriv (weightedPowerExp s q) =ᶠ[𝓝 x]
-        fun z => (-q)*weightedPowerExp s (q+1) z + (-s)*weightedPowerExp s (q+1-s) z := by
-      filter_upwards [lt_mem_nhds hx] with t ht using weightedPowerExp_deriv s q ht
-    have hq' := weightedPowerExp_smooth s (q+1) (n := n) hx
-    have hs'' := weightedPowerExp_smooth s (q+1-s) (n := n) hx
-    rw [iteratedDeriv_succ', (he.iteratedDeriv n).eq_of_nhds,
-      iteratedDeriv_fun_add (contDiffAt_const.mul hq') (contDiffAt_const.mul hs''),
-      iteratedDeriv_const_mul _ hq', iteratedDeriv_const_mul _ hs'', pow_succ]
-    nlinarith only [mul_nonneg hq (ih (q+1) (by linarith)), mul_nonneg hs (ih (q+1-s) (by linarith))]
-
-theorem stretched_sign {s : ℝ} (hs : 0 ≤ s) (hs' : s ≤ 1) (n : ℕ) {t : ℝ} (ht : 0 < t) :
-    0 ≤ (-1 : ℝ)^n * iteratedDeriv n (fun t : ℝ => Real.exp (-t^s)) t := by
-  have h := weightedPowerExp_sign hs hs' n 0 (by norm_num) ht
-  rw [show weightedPowerExp s 0 = (fun x : ℝ => Real.exp (-x^s)) by
-    funext x; simp [weightedPowerExp]] at h
-  exact h
-
-theorem gaussian_mixture {a : ℝ} (ha : 0 < a) (ha' : a ≤ 2) :
-    ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧
-      ∀ x : ℝ, Real.exp (- |x|^a) = ∫ v in Ioi (0 : ℝ), Real.exp (-v*x^2) ∂μ := by
-  let s := a/2
-  have hs : 0 < s := by dsimp [s]; positivity
-  have hs' : s ≤ 1 := by dsimp [s]; linarith
-  have hcm : TauCeti.IsCompletelyMonotoneOnIci (fun t : ℝ => Real.exp (-t^s)) := by
-    refine ⟨(Real.continuous_exp.comp (Real.continuous_rpow_const hs.le).neg).continuousOn, ?_, ?_⟩
-    · intro t ht
-      exact (Real.contDiffAt_rpow_const_of_ne (ne_of_gt ht)).neg.exp.contDiffWithinAt
-    · exact fun n t ht => stretched_sign hs.le hs' n ht
-  obtain ⟨ν, hν⟩ := TauCeti.exists_representsLaplace_of_isCompletelyMonotoneOnIci hcm
-  let : IsFiniteMeasure ν := hν.1
-  have hmass := hν.2 0 (le_refl 0)
-  simp only [Real.zero_rpow hs.ne', neg_zero, Real.exp_zero, TauCeti.laplaceTransform_zero] at hmass
-  let : IsProbabilityMeasure ν := ⟨(ENNReal.toReal_eq_one_iff _).mp hmass.symm⟩
-  have hzero : ν.real {0} ≤ 0 := by
-    apply le_of_tendsto_of_tendsto tendsto_const_nhds
-      (Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp (tendsto_rpow_atTop hs)))
-    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-    change ν.real {0} ≤ Real.exp (-t^s)
-    have he := hν.2 t ht
-    dsimp only at he
-    rw [he, TauCeti.laplaceTransform, ← integral_indicator_one (μ := ν) (measurableSet_singleton 0)]
-    apply integral_mono ((integrable_const (1 : ℝ)).indicator (measurableSet_singleton _))
-        (TauCeti.integrable_exp_neg_mul ν ht)
-    intro p
-    by_cases hp : p = 0
-    · simp [hp]
-    · simp [hp, Real.exp_nonneg]
-  have hatom : ν {0} = 0 := by
-    rw [← measureReal_eq_zero_iff]
-    exact le_antisymm hzero measureReal_nonneg
-  have hpos : ∀ᵐ v ∂ν, 0 < v := by
-    rw [ae_iff]
-    simpa using hatom
-  have hm : Measurable (fun v : ℝ≥0 => (v : ℝ)) := by fun_prop
-  refine ⟨ν.map (fun v : ℝ≥0 => (v : ℝ)), Measure.isProbabilityMeasure_map hm.aemeasurable, ?_⟩
-  intro x
-  have hmem : ∀ᵐ v ∂ν, v ∈ (fun z : ℝ≥0 => (z : ℝ)) ⁻¹' Ioi (0 : ℝ) := hpos
-  rw [setIntegral_map measurableSet_Ioi (by fun_prop) hm.aemeasurable,
-      Measure.restrict_eq_self_of_ae_mem hmem]
-  have he := hν.2 (x^2) (sq_nonneg x)
-  dsimp only at he
-  rw [TauCeti.laplaceTransform] at he
-  have hx : (x^2)^s = |x|^a := by
-    rw [← sq_abs x, ← Real.rpow_natCast_mul (abs_nonneg x)]
-    congr 1
-    dsimp [s]
-    push_cast; ring
-  rw [← hx, he]
-  apply integral_congr_ae
-  filter_upwards with v
-  congr 1
-  ring
 end Mo360993
 end
 
@@ -4346,89 +4088,8 @@ theorem cosine_gaussian {b : ℝ} (hb : 0 < b) (w : ℝ) :
     rw [Complex.ofReal_exp]; push_cast; rfl
   simp only [h₁,h₂, RCLike.re_to_complex, Complex.mul_re, Complex.ofReal_im, Complex.ofReal_re, mul_zero, sub_zero, Complex.exp_ofReal_mul_I_re]
 
-theorem envelope_integrable {p b : ℝ} (hp : 0 < p) (hb : 0 < b) :
-    Integrable (fun x : ℝ => Real.exp (-b * |x|^p)) := by
-  have hi : IntegrableOn (fun x : ℝ => Real.exp (-b * |x|^p)) (Ioi 0) := by
-    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (s := 0) (by norm_num) hp hb
-    simp only [Real.rpow_zero, one_mul] at h
-    exact h.congr_fun (fun x hx => by rw [abs_of_pos hx]) measurableSet_Ioi
-  rw [← integrableOn_univ, ← @Iio_union_Ici _ _ (0 : ℝ), integrableOn_union,
-    integrableOn_Ici_iff_integrableOn_Ioi]
-  refine ⟨?_, hi⟩
-  rw [← (Measure.measurePreserving_neg (volume : Measure ℝ)).integrableOn_comp_preimage
-      (Homeomorph.neg ℝ).measurableEmbedding]
-  simpa only [Function.comp_def, abs_neg, neg_preimage, neg_Iio, neg_zero] using hi
-
-
 noncomputable def gp (r y t : ℝ) := t^(-r)*Real.exp (-y*t^(-2*r))
 
-theorem scaled_mixture {μ : Measure ℝ} {a : ℝ} (ha : 0 < a)
-    (hm : ∀ x : ℝ, Real.exp (- |x|^a) = ∫ v in Ioi (0 : ℝ), Real.exp (-v*x^2) ∂μ)
-    {t : ℝ} (ht : 0 < t) (x : ℝ) :
-    Real.exp (-t* |x|^a) = ∫ v in Ioi (0 : ℝ), Real.exp (-(v*t^(2/a))*x^2) ∂μ := by
-  have he : |t^(1/a)*x|^a = t*|x|^a := by
-    rw [abs_mul, abs_of_pos (Real.rpow_pos_of_pos ht _), Real.mul_rpow (Real.rpow_nonneg ht.le _) (abs_nonneg _),
-      ← Real.rpow_mul ht.le, one_div_mul_cancel ha.ne', Real.rpow_one]
-  have hp : (t^(1/a))^2 = t^(2/a) := by
-    rw [← Real.rpow_mul_natCast ht.le]; congr 1; push_cast; ring
-  rw [neg_mul, ← he, hm]
-  apply integral_congr_ae
-  filter_upwards with v
-  rw [mul_pow, hp]; congr 1; ring
-
-theorem gaussian_scale {v t a : ℝ} (hv : 0 < v) (ht : 0 < t) (ha : 0 < a) (w : ℝ) :
-    (∫ x : ℝ, Real.cos (w*x)*Real.exp (-(v*t^(2/a))*x^2)) =
-      Real.sqrt (Real.pi/v)*gp (1/a) (w^2/(4*v)) t := by
-  rw [cosine_gaussian (mul_pos hv (Real.rpow_pos_of_pos ht _))]
-  have hpow : t^(2/a) = (t^(1/a))^2 := by
-    rw [← Real.rpow_mul_natCast ht.le]; congr 1; push_cast; ring
-  have hneg : t^(-2*(1/a)) = (t^(2/a))⁻¹ := by
-    rw [← Real.rpow_neg ht.le]; congr 1; ring
-  have he : Real.sqrt (Real.pi/(v*t^(2/a))) = Real.sqrt (Real.pi/v)/t^(1/a) := by
-    rw [hpow, ← div_div, Real.sqrt_div (by positivity), Real.sqrt_sq (Real.rpow_nonneg ht.le _)]
-  unfold gp
-  rw [he, hneg, Real.rpow_neg ht.le]
-  have he' : -(w^2)/(4*(v*t^(2/a))) = -(w^2/(4*v))*(t^(2/a))⁻¹ := by ring
-  rw [he']; ring
-
-theorem spectral_family {a : ℝ} (ha : 0 < a) {μ : Measure ℝ} [IsProbabilityMeasure μ]
-    (hm : ∀ x : ℝ, Real.exp (- |x|^a) = ∫ v in Ioi (0 : ℝ), Real.exp (-v*x^2) ∂μ) :
-    IntegrableOn (fun v : ℝ => Real.sqrt (Real.pi/v)) (Ioi 0) μ ∧
-    ∀ t : ℝ, 0 < t → ∀ w : ℝ, (∫ x : ℝ, Real.cos (w*x)*Real.exp (-t* |x|^a)) =
-      ∫ v in Ioi (0 : ℝ), Real.sqrt (Real.pi/v)*gp (1/a) (w^2/(4*v)) t ∂μ := by
-  let ν := μ.restrict (Ioi (0 : ℝ))
-  have hp : ∀ᵐ v ∂ν, 0 < v := ae_restrict_mem measurableSet_Ioi
-  have hi {t : ℝ} (ht : 0 < t) : Integrable (fun p : ℝ × ℝ => Real.exp (-(p.2*t^(2/a))*p.1^2)) (volume.prod ν) := by
-    apply (integrable_prod_iff (Measurable.aestronglyMeasurable (by fun_prop))).mpr
-    constructor
-    · apply Filter.Eventually.of_forall
-      intro x
-      apply (integrable_const (μ := ν) (1 : ℝ)).mono' (by fun_prop)
-      filter_upwards [hp] with v hv
-      simp only [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-      exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr
-        (mul_nonneg hv.le (Real.rpow_nonneg ht.le _))) (sq_nonneg x))
-    · apply (envelope_integrable ha ht).congr
-      filter_upwards with x
-      simp only [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-      exact scaled_mixture ha hm ht x
-  constructor
-  · apply (hi (t := 1) one_pos).integral_prod_right.congr
-    filter_upwards [hp] with v hv
-    simpa [ν] using cosine_gaussian hv 0
-  intro t ht w
-  have hj : Integrable (Function.uncurry (fun x v : ℝ => Real.cos (w*x)*Real.exp (-(v*t^(2/a))*x^2))) (volume.prod ν) := by
-    apply (hi ht).bdd_mul (c := 1)
-    · exact (by fun_prop : Measurable (fun p : ℝ × ℝ => Real.cos (w*p.1))).aestronglyMeasurable
-    · exact .of_forall (fun p => by simpa using Real.abs_cos_le_one (w*p.1))
-  calc
-    _ = ∫ x : ℝ, ∫ v, Real.cos (w*x)*Real.exp (-(v*t^(2/a))*x^2) ∂ν := by
-      apply integral_congr_ae; filter_upwards with x
-      rw [integral_const_mul, scaled_mixture ha hm ht x]
-    _ = _ := by
-      rw [integral_integral_swap hj]
-      apply integral_congr_ae; filter_upwards [hp] with v hv
-      exact gaussian_scale hv ht ha w
 end Mo360993Large
 end
 
@@ -4468,13 +4129,6 @@ theorem der_dgp (r y : ℝ) {t : ℝ} (ht : 0 < t) : HasDerivAt (dgp r y) (ddgp 
   unfold dgp
   field_simp
   ring
-
-theorem bounded_gp {r y t : ℝ} (hr : 0 ≤ r) (hy : 0 ≤ y) (ht : 1 ≤ t) : |gp r y t| ≤ 1 := by
-  have ht' : 0 < t := lt_of_lt_of_le zero_lt_one ht
-  unfold gp
-  rw [abs_of_nonneg (by positivity)]
-  apply mul_le_one₀ (Real.rpow_le_one_of_one_le_of_nonpos ht (neg_nonpos.mpr hr)) (Real.exp_pos _).le
-  exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hy) (Real.rpow_nonneg ht'.le _))
 
 theorem exp_quad_bound {z : ℝ} (hz : 0 ≤ z) : z^2*Real.exp (-z) ≤ 2 := by
   have he := Real.pow_div_factorial_le_exp z hz 2
@@ -5030,13 +4684,6 @@ theorem hasSum_digamma_series {z : ℂ} (hz : z ∈ Complex.integerComplement) :
   have h := (summable_digamma_series hz).hasSum
   rwa [htsum] at h
 
-set_option maxHeartbeats 1600000 in
-theorem digamma_series {z : ℂ} (hz : z ∈ Complex.integerComplement) :
-    Complex.digamma z = -(Real.eulerMascheroniConstant : ℂ) - 1 / z
-      + ∑' n : ℕ, (1 / ((n : ℂ) + 1) - 1 / (z + n + 1)) := by
-  rw [(hasSum_digamma_series hz).tsum_eq]
-  ring
-
 end DigammaSeries
 end Zeta23
 end
@@ -5239,46 +4886,6 @@ namespace Mo360993Large
 open Real MeasureTheory Set Filter
 open scoped Topology
 
-theorem remainder_integral_nonneg {R D : ℝ → ℝ} (hR : R 0 = 0)
-    (hD : D 0 = 0) (hd : ∀ s, 0 ≤ s → HasDerivAt R (D s) s)
-    (hc : ∀ s, 0 < s → ContinuousAt D s) (hm : Measurable D)
-    (hi : IntegrableOn (fun s => D s / s) (Ioi 0))
-    (hs : ∀ s, 0 < s → 0 ≤ R s) (ht : Tendsto (fun s => R s/s) atTop (𝓝 0)) :
-    0 ≤ ∫ s in Ioi (0 : ℝ), D s/s := by
-  let q : ℝ → ℝ := (Ioi (0 : ℝ)).indicator (fun s => D s/s)
-  have hqi : Integrable q := (integrable_indicator_iff measurableSet_Ioi).mpr hi
-  have hqm : Measurable q := (hm.div measurable_id).indicator measurableSet_Ioi
-  let P (x : ℝ) := (∫ s in (0 : ℝ)..x, q s) - R x/x
-  have hdiv : ContinuousAt (fun s => R s/s) 0 := by
-    rw [continuousAt_iff_punctured_nhds]
-    simpa [hR, hD, div_eq_inv_mul, smul_eq_mul] using (hd 0 (le_refl _)).tendsto_slope_zero
-  have h0 : ContinuousWithinAt P (Ici 0) 0 :=
-    ((hqi.continuous_primitive 0).continuousAt.sub hdiv).continuousWithinAt
-  have hi' : Tendsto P atTop (𝓝 (∫ s in Ioi (0 : ℝ), D s/s)) := by
-    have hq := intervalIntegral_tendsto_integral_Ioi 0 hqi.integrableOn tendsto_id
-    have he : (∫ s in Ioi (0 : ℝ), q s) = ∫ s in Ioi (0 : ℝ), D s/s := by
-      apply setIntegral_congr_fun measurableSet_Ioi
-      intro s hs; exact Set.indicator_of_mem hs _
-    rw [he] at hq
-    simpa [P] using hq.sub ht
-  have hd' (s : ℝ) (hs : 0 < s) : HasDerivAt P (R s/s^2) s := by
-    have hq : q =ᶠ[𝓝 s] (fun s => D s/s) := by
-      filter_upwards [Ioi_mem_nhds hs] with t ht
-      exact Set.indicator_of_mem ht _
-    have hqa : ContinuousAt q s := ((hc s hs).div continuousAt_id hs.ne').congr hq.symm
-    have H := (intervalIntegral.integral_hasDerivAt_right (a := 0) hqi.intervalIntegrable
-      hqm.stronglyMeasurable.stronglyMeasurableAtFilter hqa).sub ((hd s hs.le).div (hasDerivAt_id s) hs.ne')
-    unfold P
-    convert! H using 1
-    rw [hq.eq_of_nhds]
-    dsimp
-    field_simp
-    ring
-  have he := integral_Ioi_of_hasDerivAt_of_nonneg h0 (fun x hx => hd' x hx)
-    (fun x hx => div_nonneg (hs x hx) (sq_nonneg _)) hi'
-  have hn : 0 ≤ ∫ s in Ioi (0 : ℝ), R s/s^2 := by
-    apply setIntegral_nonneg measurableSet_Ioi; intro x hx; exact div_nonneg (hs x hx) (sq_nonneg _)
-  simpa [he, P] using hn
 end Mo360993Large
 end
 
@@ -5295,12 +4902,6 @@ theorem power_comp_integrable {v : ℝ} (hv : 0 < v) : IntegrableOn (compens (po
   intro s hs; unfold compens
   simp only [id_eq]
   rw [(normalized_power hv (t := 1+s) (by linarith [show 0 < s from hs])).2, (normalized_power hv one_pos).2]
-
-theorem gp_comp_integrable {r y : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1) (hy : 0 ≤ y) :
-    IntegrableOn (compens (dgp r y)) (Ioi 0) := by
-  apply (cutoff_integrable.const_mul 23).mono' (Measurable.aestronglyMeasurable (by unfold compens dgp gp arg; fun_prop))
-  filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioi (a := (0 : ℝ)))] with s hs
-  exact dgp_compens_bound hr hr' hy hs
 
 def lin4 (a b c d : ℝ) (f g h k : ℝ → ℝ) (t : ℝ) := a*f t+b*g t+c*h t+d*k t
 
@@ -5335,100 +4936,9 @@ noncomputable def model (r y : ℝ) (f : ℝ → ℝ → ℝ) : ℝ → ℝ :=
   lin4 (1+y+y^2/2+y^3/6) (-y-y^2-y^3/2) (y^2/2+y^3/2) (-y^3/6)
     (f r) (f (3*r)) (f (5*r)) (f (7*r))
 
-theorem model_der {r y t : ℝ} (ht : 0 < t) :
-    HasDerivAt (model r y powerH) (model r y powerD t) t :=
-  (((((power_der (v := r) ht).const_mul _).add ((power_der (v := 3*r) ht).const_mul _)).add
-    ((power_der (v := 5*r) ht).const_mul _)).add ((power_der (v := 7*r) ht).const_mul _))
-
-theorem model_comp_integrable {r y : ℝ} (hr : 0 < r) : IntegrableOn (compens (model r y powerD)) (Ioi 0) := by
-  unfold model; rw [compens_lin4]
-  exact (integral_lin4 _ _ _ _ (power_comp_integrable hr) (power_comp_integrable (by positivity))
-    (power_comp_integrable (by positivity)) (power_comp_integrable (by positivity))).1
-
 noncomputable def cub (r y : ℝ) := B r + (B r-B (3*r))*y +
   (B r-2*B (3*r)+B (5*r))*y^2/2 + (B r-3*B (3*r)+3*B (5*r)-B (7*r))*y^3/6
 
-theorem model_functional {r y : ℝ} (hr : 0 < r) :
-    scaleFunctional (model r y powerH) (model r y powerD) = cub r y := by
-  unfold model; rw [scale_lin4 _ _ _ _ _ _ _ _ _ _ _ _ (power_comp_integrable hr)
-    (power_comp_integrable (by positivity)) (power_comp_integrable (by positivity)) (power_comp_integrable (by positivity))]
-  rw [power_functional hr, power_functional (show 0 < 3*r by positivity),
-    power_functional (show 0 < 5*r by positivity), power_functional (show 0 < 7*r by positivity)]
-  unfold cub; ring
-
-theorem model_value (r y : ℝ) : Real.exp y * gp r y 1 = model r y powerH 1 := by
-  simp [gp,model,lin4,powerH,Real.exp_neg]; ring
-theorem model_slope (r y : ℝ) : Real.exp y * dgp r y 1 = model r y powerD 1 := by
-  simp [dgp,gp,arg,model,lin4,powerD,Real.exp_neg]; field_simp <;> ring
-
-theorem model_lower {r y t : ℝ} (hr : 0 ≤ r) (hy : 0 ≤ y) (ht : 1 ≤ t) :
-    model r y powerH t ≤ Real.exp y * gp r y t := by
-  have hp : 0 < t := lt_of_lt_of_le zero_lt_one ht
-  let b := t^(-2*r)
-  let z := y*(1-b)
-  have hb : b ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos ht (by nlinarith)
-  have hz : 0 ≤ z := mul_nonneg hy (sub_nonneg.mpr hb)
-  have h := Real.sum_le_exp_of_nonneg hz 4
-  norm_num [Finset.sum_range_succ] at h
-  have hh (n : ℕ) : t^(-((2*(n:ℝ)+1)*r)) = t^(-r)*b^n := by
-    dsimp [b]
-    rw [← Real.rpow_mul_natCast hp.le, ← Real.rpow_add hp]; congr 1; ring
-  have h1 := hh 1; have h2 := hh 2; have h3 := hh 3
-  norm_num at h1 h2 h3
-  have he : Real.exp y*gp r y t = t^(-r)*Real.exp z := by
-    unfold gp z b
-    rw [mul_left_comm, ← Real.exp_add]; congr 2; ring
-  rw [he]; unfold model lin4 powerH
-  rw [h1,h2,h3]
-  apply le_trans _ (mul_le_mul_of_nonneg_left h (Real.rpow_nonneg hp.le _))
-  apply le_of_eq; dsimp [z]; ring
-
-set_option maxHeartbeats 1500000 in
-theorem model_comparison {r y : ℝ} (hr : 0 < r) (hr' : r ≤ 1) (hy : 0 ≤ y) :
-    Real.exp (-y)*cub r y ≤ scaleFunctional (gp r y) (dgp r y) := by
-  let R (s : ℝ) := Real.exp y * gp r y (1+s) - model r y powerH (1+s)
-  let D (s : ℝ) := Real.exp y * dgp r y (1+s) - model r y powerD (1+s)
-  have hR : R 0 = 0 := by simpa only [R,add_zero,sub_eq_zero] using model_value r y
-  have hD : D 0 = 0 := by simpa only [D,add_zero,sub_eq_zero] using model_slope r y
-  have hd (s : ℝ) (hs : 0 ≤ s) : HasDerivAt R (D s) s := by
-    have ht : 0 < 1+s := by linarith
-    simpa [R,D] using! ((((der_gp r y ht).const_mul (Real.exp y)).sub (model_der (r := r) (y := y) ht)).comp s ((hasDerivAt_id s).const_add 1))
-  have hc (s : ℝ) (hs : 0 < s) : ContinuousAt D s := by
-    have ht : 0 < 1+s := by linarith
-    have hp (v : ℝ) : ContinuousAt (powerD v) (1+s) :=
-      continuousAt_const.mul (der_power (-(v+1)) ht).continuousAt
-    have hm : ContinuousAt (model r y powerD) (1+s) :=
-      ((((continuousAt_const.mul (hp r)).add (continuousAt_const.mul (hp (3*r)))).add
-        (continuousAt_const.mul (hp (5*r)))).add (continuousAt_const.mul (hp (7*r))))
-    exact (((continuousAt_const.mul (der_dgp r y ht).continuousAt).sub hm).comp
-      (continuousAt_const.add continuousAt_id))
-  have hh : Measurable D := by
-    unfold D dgp gp arg model lin4 powerD
-    fun_prop
-  have he (s : ℝ) : D s / s = Real.exp y*compens (dgp r y) s-compens (model r y powerD) s := by
-    unfold D compens
-    rw [← model_slope]
-    ring
-  have i1 := (gp_comp_integrable hr.le hr' hy).const_mul (Real.exp y)
-  have i2 := model_comp_integrable (y := y) hr
-  have hi : IntegrableOn (fun s => D s / s) (Ioi 0) := by simp_rw [he]; exact i1.sub i2
-  have hs (s : ℝ) (hs : 0 < s) : 0 ≤ R s := sub_nonneg.mpr (model_lower hr.le hy (by linarith))
-  have ht : Tendsto (fun s : ℝ => 1+s) atTop atTop := tendsto_atTop_mono (fun x => (show x ≤ 1+x by linarith)) tendsto_id
-  have hpower {v : ℝ} (hv : 0 < v) : Tendsto (fun s : ℝ => powerH v (1+s)) atTop (𝓝 0) :=
-    (tendsto_rpow_neg_atTop hv).comp ht
-  have hgp : Tendsto (fun s : ℝ => gp r y (1+s)) atTop (𝓝 0) := by
-    have hz := (hpower (v := 2*r) (by positivity)).const_mul (-y)
-    unfold gp; simpa [powerH,neg_mul] using (hpower hr).mul (Real.continuous_exp.continuousAt.tendsto.comp hz)
-  have hm : Tendsto (fun s : ℝ => model r y powerH (1+s)) atTop (𝓝 0) := by
-    simpa [model,lin4] using (((((hpower hr).const_mul (1+y+y^2/2+y^3/6)).add ((hpower (v := 3*r) (by positivity)).const_mul (-y-y^2-y^3/2))).add
-      ((hpower (v := 5*r) (by positivity)).const_mul (y^2/2+y^3/2))).add ((hpower (v := 7*r) (by positivity)).const_mul (-y^3/6)))
-  have hlim : Tendsto (fun s => R s/s) atTop (𝓝 0) := ((hgp.const_mul (Real.exp y)).sub hm).div_atTop tendsto_id
-  have hn := remainder_integral_nonneg hR hD hd hc hh hi hs hlim
-  simp_rw [he] at hn; rw [integral_sub i1 i2, integral_const_mul] at hn
-  rw [← model_functional hr (y := y)]
-  unfold scaleFunctional
-  rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)]
-  nlinarith only [hn,model_value r y]
 end Mo360993Large
 end
 
@@ -5437,89 +4947,6 @@ namespace Mo360993Large
 open Real Set Filter MeasureTheory
 open scoped Topology
 
-theorem envelope_est {u : ℝ} (hu : 0 ≤ u) : envelope u ≤ 11*Real.exp (-(u/2)) := by
-  have h₂ := Real.pow_div_factorial_le_exp (u/2) (by positivity) 2
-  norm_num at h₂
-  have h₁ := Real.add_one_le_exp (u/2)
-  have h₀ := Real.one_le_exp (by positivity : 0 ≤ u/2)
-  have h : 1+u+u^2 ≤ 11*Real.exp (u/2) := by nlinarith
-  unfold envelope
-  apply (mul_le_mul_of_nonneg_right h (Real.exp_pos _).le).trans_eq
-  rw [mul_assoc, ← Real.exp_add]; congr 2; ring
-
-theorem physical_lift {a : ℝ} (ha : 0 < a) (w : ℝ) :
-    (∫ x : ℝ, Real.cos (w*x)*(Real.exp (-|x|^a)*(2+|x|^a*Real.log (|x|^a)))) =
-      scaleFunctional (fun t => ∫ x : ℝ, Real.cos (w*x)*expFamily (|x|^a) t)
-        (fun t => ∫ x : ℝ, Real.cos (w*x)*expSlope (|x|^a) t) := by
-  apply exponential_lift (by fun_prop) (by fun_prop)
-  · filter_upwards [volume.ae_ne (0 : ℝ)] with x hx
-    exact Real.rpow_pos_of_pos (abs_pos.mpr hx) _
-  · apply ((envelope_integrable ha (b := 1/2) (by norm_num)).const_mul 11).mono' (by unfold envelope; fun_prop)
-    filter_upwards with x
-    let u := |x|^a
-    have hu : 0 ≤ u := Real.rpow_nonneg (abs_nonneg _) _
-    have hp : 0 ≤ envelope u := mul_nonneg (by positivity) (Real.exp_pos _).le
-    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (abs_nonneg _) hp)]
-    exact ((mul_le_mul_of_nonneg_right (Real.abs_cos_le_one _) hp).trans_eq (one_mul _)).trans
-      ((envelope_est hu).trans_eq (by dsimp [u]; congr 2; ring))
-
-theorem semigroup_bound {t b u : ℝ} (ht : 0 < t) (hb : t/2 < b) (hu : 0 ≤ u) :
-    |expSlope u b| ≤ (4/t)*Real.exp (-(t/4)*u) := by
-  unfold expSlope; rw [abs_mul, abs_neg, abs_of_nonneg hu, abs_of_pos (Real.exp_pos _)]
-  have h₁ : Real.exp (-b*u) ≤ Real.exp ((-(t/4)*u)+(-(t/4)*u)) :=
-    Real.exp_le_exp.mpr (by nlinarith [mul_nonneg (sub_nonneg.mpr hb.le) hu])
-  have h₂ := damped_linear (show 0 ≤ (t/4)*u by positivity)
-  rw [show -((t/4)*u) = -(t/4)*u by ring] at h₂
-  have h₃ : u*Real.exp (-(t/4)*u) ≤ 4/t := (le_div_iff₀ ht).mpr (by linarith only [show u*Real.exp (-(t/4)*u)*t = 4*((t/4)*u*Real.exp (-(t/4)*u)) by ring,h₂])
-  calc
-    _ ≤ _ := mul_le_mul_of_nonneg_left h₁ hu
-    _ = (u*Real.exp (-(t/4)*u))*Real.exp (-(t/4)*u) := by rw [Real.exp_add,mul_assoc]
-    _ ≤ _ := mul_le_mul_of_nonneg_right h₃ (Real.exp_pos _).le
-
-theorem physical_der {a t : ℝ} (ha : 0 < a) (ht : 0 < t) (w : ℝ) :
-    HasDerivAt (fun b => ∫ x : ℝ, Real.cos (w*x)*expFamily (|x|^a) b)
-      (∫ x : ℝ, Real.cos (w*x)*expSlope (|x|^a) t) t := by
-  have hi : Integrable (fun x : ℝ => Real.cos (w*x)*expFamily (|x|^a) t) :=
-    (envelope_integrable ha ht).bdd_mul (c := 1) (by fun_prop) (.of_forall (fun x => by simpa using Real.abs_cos_le_one (w*x)))
-  apply (hasDerivAt_integral_of_dominated_loc_of_deriv_le (F := fun b (x : ℝ) => Real.cos (w*x)*expFamily (|x|^a) b)
-    (F' := fun b (x : ℝ) => Real.cos (w*x)*expSlope (|x|^a) b)
-    (bound := fun x : ℝ => (4/t)*Real.exp (-(t/4)*|x|^a))
-    (Ioi_mem_nhds (by linarith : t/2<t)) (.of_forall (fun _ => by unfold expFamily; fun_prop))
-    hi (by unfold expSlope; fun_prop) _ ((envelope_integrable ha (b := t/4) (by positivity)).const_mul _) _).2
-  · filter_upwards with x b hb
-    rw [Real.norm_eq_abs,abs_mul]
-    exact ((mul_le_mul_of_nonneg_right (Real.abs_cos_le_one _) (abs_nonneg _)).trans_eq (one_mul _)).trans
-      (semigroup_bound ht hb (Real.rpow_nonneg (abs_nonneg x) _))
-  · filter_upwards with x b hb
-    unfold expFamily expSlope
-    convert! (((hasDerivAt_id b).neg.mul_const (|x|^a)).exp.const_mul (Real.cos (w*x))) using 1
-    simp only [Pi.neg_apply, id_eq]; ring
-
-theorem gaussian_der {V : Type*} [MeasurableSpace V] {ν : Measure V} {C Y : V → ℝ}
-    (hC : Integrable C ν) (hC' : Measurable C) (hY : Measurable Y) (hpos : ∀ᵐ v ∂ν, 0 ≤ Y v)
-    {r t : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1) (ht : 0 < t) :
-    HasDerivAt (fun b => ∫ v, C v*gp r (Y v) b ∂ν) (∫ v, C v*dgp r (Y v) t ∂ν) t := by
-  have hi : Integrable (fun v => C v*gp r (Y v) t) ν := by
-    apply (hC.norm.mul_const (t^(-r))).mono' (by unfold gp; fun_prop)
-    filter_upwards [hpos] with v hv
-    simp only [gp, Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.rpow_nonneg ht.le _), abs_of_pos (Real.exp_pos _)]
-    have h := Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hv) (Real.rpow_nonneg ht.le (-2*r)))
-    nlinarith only [mul_nonneg (mul_nonneg (abs_nonneg (C v)) (Real.rpow_nonneg ht.le (-r))) (sub_nonneg.mpr h)]
-  apply (hasDerivAt_integral_of_dominated_loc_of_deriv_le (F := fun b v => C v*gp r (Y v) b)
-    (F' := fun b v => C v*dgp r (Y v) b)
-    (bound := fun v => ‖C v‖*(3*((t/2)^(-r)/(t/2))))
-    (Ioi_mem_nhds (by linarith : t/2<t)) (.of_forall (fun _ => by unfold gp; fun_prop))
-    hi (by unfold dgp gp arg; fun_prop) _ (hC.norm.mul_const _) _).2
-  · filter_upwards [hpos] with v hv b hb
-    have hh : 0 < t/2 := by positivity
-    have hb' : t/2 < b := hb
-    simp only [Real.norm_eq_abs,abs_mul]
-    apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
-    apply (dgp_bound hr hr' hv (hh.trans hb')).trans
-    apply mul_le_mul_of_nonneg_left _ (by norm_num)
-    exact div_le_div₀ (Real.rpow_nonneg hh.le _) (Real.rpow_le_rpow_of_nonpos hh hb'.le (neg_nonpos.mpr hr)) hh hb'.le
-  · filter_upwards with v b hb
-    exact (der_gp r (Y v) (lt_trans (half_pos ht) hb)).const_mul _
 end Mo360993Large
 end
 
@@ -5528,52 +4955,6 @@ namespace Mo360993Large
 open Real MeasureTheory Set Filter
 open scoped Topology
 
-theorem gaussian_lift {V : Type*} [MeasurableSpace V] {ν : Measure V} [SFinite ν]
-    {C Y : V → ℝ} (hC : Integrable C ν) (hC' : Measurable C) (hY : Measurable Y)
-    (hpos : ∀ᵐ v ∂ν, 0 ≤ Y v) {r : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1) :
-    Integrable (fun v => C v*scaleFunctional (gp r (Y v)) (dgp r (Y v))) ν ∧
-    (∫ v, C v*scaleFunctional (gp r (Y v)) (dgp r (Y v)) ∂ν) =
-    scaleFunctional (fun t => ∫ v, C v*gp r (Y v) t ∂ν) (fun t => ∫ v, C v*dgp r (Y v) t ∂ν) := by
-  let σ := volume.restrict (Ioi (0 : ℝ))
-  have hs : ∀ᵐ s ∂σ, 0 < s := ae_restrict_mem measurableSet_Ioi
-  let F (v : V) (s : ℝ) := C v*compens (dgp r (Y v)) s
-  have hcut : Measurable cutoff := Measurable.ite (measurableSet_le measurable_id measurable_const) measurable_const (by fun_prop)
-  have hf : Integrable (Function.uncurry F) (ν.prod σ) := by
-    apply (hC.norm.mul_prod (cutoff_integrable.const_mul 23)).mono'
-    · apply Measurable.aestronglyMeasurable; unfold F Function.uncurry compens dgp gp arg; fun_prop
-    · rw [Measure.ae_prod_iff_ae_ae]
-      · filter_upwards [hpos] with v hv
-        filter_upwards [hs] with s hs'
-        simp only [Function.uncurry,F,Real.norm_eq_abs,abs_mul]
-        exact mul_le_mul_of_nonneg_left (dgp_compens_bound hr hr' hv hs') (abs_nonneg _)
-      · exact measurableSet_le (by unfold Function.uncurry F compens dgp gp arg; fun_prop) (by fun_prop)
-  have h0 : Integrable (fun v => C v*gp r (Y v) 1) ν := by
-    apply hC.mono (by unfold gp; fun_prop)
-    filter_upwards [hpos] with v hv
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
-    exact ((mul_le_mul_of_nonneg_left (bounded_gp hr hv (le_refl _)) (abs_nonneg _)).trans_eq (mul_one _))
-  have hd {t : ℝ} (ht : 1 ≤ t) : Integrable (fun v => C v*dgp r (Y v) t) ν := by
-    apply (hC.norm.mul_const (3*(t^(-r)/t))).mono' (by unfold dgp gp arg; fun_prop)
-    filter_upwards [hpos] with v hv
-    simp only [Real.norm_eq_abs, abs_mul]
-    exact mul_le_mul_of_nonneg_left (dgp_bound hr hr' hv (lt_of_lt_of_le zero_lt_one ht)) (abs_nonneg _)
-  have he (v : V) : C v*scaleFunctional (gp r (Y v)) (dgp r (Y v)) =
-      2*(C v*gp r (Y v) 1) + ∫ s, F v s ∂σ := by
-    unfold scaleFunctional F σ; rw [integral_const_mul]; ring
-  have hint : Integrable (fun v => ∫ s, F v s ∂σ) ν := hf.integral_prod_left
-  constructor
-  · simp_rw [he]; exact (h0.const_mul 2).add hint
-  simp_rw [he]
-  rw [integral_add (h0.const_mul 2) hint, integral_const_mul, integral_integral_swap hf]
-  unfold scaleFunctional
-  congr 1
-  apply integral_congr_ae
-  filter_upwards [hs] with s hs'
-  unfold F compens
-  have he' (v : V) : C v*((dgp r (Y v) (1+s)-Real.exp (-s)*dgp r (Y v) 1)/s) =
-      (C v*dgp r (Y v) (1+s)-Real.exp (-s)*(C v*dgp r (Y v) 1))/s := by ring
-  simp_rw [he']
-  rw [integral_div, integral_sub (hd (by linarith)) ((hd (le_refl 1)).const_mul _), integral_const_mul]
 end Mo360993Large
 end
 
@@ -5582,81 +4963,8 @@ namespace Mo360993Large
 open Real Set Filter MeasureTheory
 open scoped Topology
 
-theorem int_cub {V : Type*} [MeasurableSpace V] {ν : Measure V} {C Y : V → ℝ}
-    (hC : Integrable C ν) (hC' : Measurable C) (hY : Measurable Y) (hp : ∀ᵐ v ∂ν, 0 ≤ Y v) (r : ℝ) :
-    Integrable (fun v => C v*Real.exp (-Y v)*cub r (Y v)) ν := by
-  let T (n : ℕ) (v : V) := C v*Real.exp (-Y v)*(Y v)^n
-  have hi (n : ℕ) : Integrable (T n) ν := by
-    apply (hC.norm.mul_const (n.factorial:ℝ)).mono' (by unfold T; fun_prop)
-    filter_upwards [hp] with v hv
-    have he := Real.pow_div_factorial_le_exp (Y v) hv n
-    have hn : 0 < (n.factorial:ℝ) := by positivity
-    have hn' := (div_le_iff₀ hn).mp he
-    have hh : Real.exp (-Y v)*Y v^n ≤ n.factorial := by
-      rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)]
-      linarith
-    simp only [T,Real.norm_eq_abs,abs_mul,abs_of_pos (Real.exp_pos _),abs_of_nonneg (pow_nonneg hv n)]
-    rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left hh (abs_nonneg _)
-  let c1 := B r-B (3*r)
-  let c2 := (B r-2*B (3*r)+B (5*r))/2
-  let c3 := (B r-3*B (3*r)+3*B (5*r)-B (7*r))/6
-  apply (((((hi 0).const_mul (B r)).add ((hi 1).const_mul c1)).add ((hi 2).const_mul c2)).add ((hi 3).const_mul c3)).congr
-  filter_upwards with v
-  simp only [Pi.add_apply,T,pow_zero,pow_one,c1,c2,c3,cub]
-  ring
-
-theorem large_cosine_bound {a : ℝ} (ha : 0 < a) (har : 1 ≤ a) {μ : Measure ℝ} [IsProbabilityMeasure μ]
-    (hm : ∀ x : ℝ, Real.exp (-|x|^a) = ∫ v in Ioi (0 : ℝ), Real.exp (-v*x^2) ∂μ)
-    (w : ℝ) :
-    (∫ v in Ioi (0 : ℝ), Real.sqrt (Real.pi/v)*Real.exp (-(w^2/(4*v)))*cub (1/a) (w^2/(4*v)) ∂μ) ≤
-      ∫ x : ℝ, Real.cos (w*x)*(Real.exp (-|x|^a)*(2+|x|^a*Real.log (|x|^a))) := by
-  let ν := μ.restrict (Ioi (0 : ℝ))
-  let r := 1/a
-  let C (v : ℝ) := Real.sqrt (Real.pi/v)
-  let Y (v : ℝ) := w^2/(4*v)
-  have hr : 0 < r := by dsimp [r]; positivity
-  have hr' : r ≤ 1 := (div_le_one ha).mpr har
-  have hC' : Measurable C := by unfold C; fun_prop
-  have hY : Measurable Y := by unfold Y; fun_prop
-  have hpos : ∀ᵐ v ∂ν, 0 ≤ Y v := (ae_restrict_mem (μ := μ) measurableSet_Ioi).mono (fun v hv =>
-    div_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (le_of_lt hv)))
-  obtain ⟨hC, hspec⟩ := spectral_family ha hm
-  have hi : Integrable C ν := hC
-  obtain ⟨hL,hLeq⟩ := gaussian_lift hi hC' hY hpos hr.le hr'
-  have hder (t : ℝ) (ht : 0 < t) :
-      (∫ x : ℝ, Real.cos (w*x)*expSlope (|x|^a) t) = ∫ v, C v*dgp r (Y v) t ∂ν := by
-    have hes : (fun b => ∫ v, C v*gp r (Y v) b ∂ν) =ᶠ[𝓝 t]
-        (fun b => ∫ x : ℝ, Real.cos (w*x)*expFamily (|x|^a) b) := by
-      filter_upwards [Ioi_mem_nhds ht] with b hb using (hspec b hb w).symm
-    exact ((physical_der ha ht w).congr_of_eventuallyEq hes).unique (gaussian_der hi hC' hY hpos hr.le hr' ht)
-  have heq := scale_congr
-    (h := fun t => ∫ x : ℝ, Real.cos (w*x)*expFamily (|x|^a) t)
-    (k := fun t => ∫ v, C v*gp r (Y v) t ∂ν)
-    (d := fun t => ∫ x : ℝ, Real.cos (w*x)*expSlope (|x|^a) t)
-    (e := fun t => ∫ v, C v*dgp r (Y v) t ∂ν)
-    (hspec 1 one_pos w) (fun t ht => hder t (lt_of_lt_of_le zero_lt_one ht))
-  rw [physical_lift ha w, heq, ← hLeq]
-  apply integral_mono_ae (int_cub hi hC' hY hpos r) hL
-  filter_upwards [hpos] with v hv
-  rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_left (model_comparison hr hr' hv) (Real.sqrt_nonneg _)
-
 end Mo360993Large
 
-theorem Mo360993Full.large : OMA.R_mo_360993_R1.H2 := by
-  intro a ha ha'
-  have hp : 0 < a := by linarith
-  obtain ⟨μ,hμ,hm⟩ := Mo360993.gaussian_mixture hp ha'.le
-  let : MeasureTheory.IsProbabilityMeasure μ := hμ
-  refine ⟨μ,hμ,hm,?_⟩
-  intro w
-  have h := Mo360993Large.large_cosine_bound hp (by linarith) hm (2*Real.pi*w)
-  convert! h using 1
-  apply MeasureTheory.integral_congr_ae
-  filter_upwards with x
-  have he : -2*Real.pi*x*w = -((2*Real.pi*w)*x) := by ring
-  rw [he, Real.cos_neg]
 end
 end
 
@@ -6010,9 +5318,6 @@ theorem scalar_cubic {r y : ℝ} (hr : r ∈ Set.Icc (1/2) (4/5)) (hy : 0 ≤ y)
 
 end Mo360993
 
-theorem Mo360993Full.scalar : OMA.R_mo_360993_R1.H3 := by
-  intro r y hr hy
-  exact Mo360993.scalar_cubic hr hy
 end
 
 theorem OMA.solution : OMA.R_mo_360993_R1.H1 := Mo360993Full.small
