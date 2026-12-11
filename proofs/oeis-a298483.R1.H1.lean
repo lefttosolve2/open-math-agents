@@ -1,7 +1,6 @@
 import OMAReductions.R_oeis_a298483_R1
 import Mathlib
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a298483.lean (author @julianibarz)
 -- The declarations below are copied verbatim from that merged proof (all of it except its final OMA.solution).
 
 /- References:
@@ -15,7 +14,6 @@ Open Math Agents contributors, Brun–Titchmarsh bound via the Selberg sieve, 20
 
 -- Problem: A298483: Numbers n, the smallest of three consecutive numbers that share the property mu(n) <> chi(n).
 -- Upstream: formal-conjectures statements/oeis-a298483.lean:0 (declaration OMA.S_oeis_a298483.main)
--- Credit: @julianibarz (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 section kitPNT
@@ -102,7 +100,7 @@ theorem inv_sub_inv_vert (y a : ℝ) (ha : 0 < a) :
   field_simp
   ring
 
-theorem ii_inv_horiz {c : ℝ} (hc : c ≠ 0) (x0 x1 : ℝ) :
+theorem ii_inv_horiz {c : ℝ} (x0 x1 : ℝ) (hc : c ≠ 0 := by simp; linarith) :
     IntervalIntegrable (fun x : ℝ => ((x : ℂ) + c * I)⁻¹) volume x0 x1 := by
   apply Continuous.intervalIntegrable
   exact Continuous.inv₀ (by fun_prop) (fun x h => by
@@ -120,8 +118,8 @@ theorem RI_inv_sym {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   have e1 : (∫ x : ℝ in (-a)..a, ((x : ℂ) + ((-b : ℝ) : ℂ) * I)⁻¹) -
       (∫ x : ℝ in (-a)..a, ((x : ℂ) + (b : ℂ) * I)⁻¹)
       = 2 * I * (((2 * Real.arctan (a / b)) : ℝ) : ℂ) := by
-    rw [← intervalIntegral.integral_sub (ii_inv_horiz (by linarith) _ _)
-      (ii_inv_horiz hb.ne' _ _)]
+    rw [← intervalIntegral.integral_sub (ii_inv_horiz _ _ (by linarith))
+      (ii_inv_horiz _ _ hb.ne')]
     simp_rw [inv_sub_inv_horiz _ _ hb]
     rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_ofReal,
       integral_b_div_sq_add_sq hb]
@@ -167,14 +165,6 @@ theorem RI_add {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : RIable f x0 x1 y0 y
     intervalIntegral.integral_add hf.2.2.1 hg.2.2.1, intervalIntegral.integral_add hf.2.2.2 hg.2.2.2]
   ring
 
-theorem RI_sub {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : RIable f x0 x1 y0 y1)
-    (hg : RIable g x0 x1 y0 y1) :
-    RI (fun z => f z - g z) x0 x1 y0 y1 = RI f x0 x1 y0 y1 - RI g x0 x1 y0 y1 := by
-  unfold RI
-  rw [intervalIntegral.integral_sub hf.1 hg.1, intervalIntegral.integral_sub hf.2.1 hg.2.1,
-    intervalIntegral.integral_sub hf.2.2.1 hg.2.2.1, intervalIntegral.integral_sub hf.2.2.2 hg.2.2.2]
-  ring
-
 theorem RI_const_mul (k : ℂ) (f : ℂ → ℂ) (x0 x1 y0 y1 : ℝ) :
     RI (fun z => k * f z) x0 x1 y0 y1 = k * RI f x0 x1 y0 y1 := by
   unfold RI
@@ -204,8 +194,8 @@ theorem RI_split {f : ℂ → ℂ} {x0 m x1 y0 y1 : ℝ}
 
 theorem RI_inv {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hac : a ≤ c) :
     RI (fun z => z⁻¹) (-a) c (-b) b = 2 * Real.pi * I := by
-  rw [RI_split (m := a) (ii_inv_horiz (by simp; linarith) _ _) (ii_inv_horiz (by simp; linarith) _ _)
-    (ii_inv_horiz hb.ne' _ _) (ii_inv_horiz hb.ne' _ _), RI_inv_sym ha hb, RI_eq_zero, add_zero]
+  rw [RI_split (m := a) (ii_inv_horiz _ _) (ii_inv_horiz _ _)
+    (ii_inv_horiz _ _ hb.ne') (ii_inv_horiz _ _ hb.ne'), RI_inv_sym ha hb, RI_eq_zero, add_zero]
   intro z hz
   apply DifferentiableAt.differentiableWithinAt
   apply differentiableAt_inv
@@ -323,7 +313,7 @@ theorem head_bound (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
         apply div_le_div_of_nonneg_right _ (by linarith)
         linarith
 
-theorem rpow_neg_mul_exp {X σ : ℝ} (hX : 0 < X) :
+theorem rpow_neg_mul_exp {X σ : ℝ} (hX : 0 < X := by linarith) :
     X ^ (-σ) * Real.exp (σ * Real.log X) = 1 := by
   rw [Real.rpow_def_of_pos hX, ← Real.exp_add]
   simp only [mul_neg, Real.exp_eq_one_iff]
@@ -336,7 +326,7 @@ theorem tail_bound_exp (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| �
     (Real.exp_pos (z.re * Real.log X)).le
   calc _ ≤ _ := h
     _ = B / z.re * (X ^ (-z.re) * Real.exp (z.re * Real.log X)) := by ring
-    _ = B / z.re := by rw [rpow_neg_mul_exp (by linarith), mul_one]
+    _ = B / z.re := by rw [rpow_neg_mul_exp, mul_one]
 
 theorem head_bound_exp (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     {z : ℂ} (hz : z.re < 0) {X : ℝ} (hX : 1 ≤ X) :
@@ -345,7 +335,7 @@ theorem head_bound_exp (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     (Real.exp_pos (z.re * Real.log X)).le
   calc _ ≤ _ := h
     _ = B / (-z.re) * (X ^ (-z.re) * Real.exp (z.re * Real.log X)) := by ring
-    _ = B / (-z.re) := by rw [rpow_neg_mul_exp (by linarith), mul_one]
+    _ = B / (-z.re) := by rw [rpow_neg_mul_exp, mul_one]
 
 theorem GX_differentiable (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     {X : ℝ} (hX : 1 ≤ X) : Differentiable ℂ (GX a X) := by
@@ -480,11 +470,11 @@ theorem memv {c y x0 x1 y0 y1 : ℝ} (hc : c ∈ [[x0, x1]]) (hy : y ∈ [[y0, y
   refine ⟨by simp [mem_reProdIm, hy, hc], fun h => ?_⟩
   have := congrArg Complex.re (mem_singleton_iff.mp h); simp at this; exact hc0 this
 
-theorem uIcc_sub {x a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) (hca : c ≤ a) (hbd : b ≤ d)
-    (hx : x ∈ [[a, b]]) : x ∈ [[c, d]] := by
+theorem uIcc_sub {x a b c d : ℝ} (hab : a ≤ b) (hbd : b ≤ d)
+    (hx : x ∈ [[a, b]]) (hca : c ≤ a := by linarith) (hcd : c ≤ d := by linarith) : x ∈ [[c, d]] := by
   rw [uIcc_of_le hab] at hx; rw [uIcc_of_le hcd]; exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
 
-theorem nb {F : ℝ → ℂ} {C a b : ℝ} (hab : a ≤ b) (h : ∀ x ∈ Ioc a b, ‖F x‖ ≤ C) :
+theorem nb {F : ℝ → ℂ} {C a b : ℝ} (h : ∀ x ∈ Ioc a b, ‖F x‖ ≤ C) (hab : a ≤ b := by linarith) :
     ‖∫ x in a..b, F x‖ ≤ C * (b - a) := by
   have := intervalIntegral.norm_integral_le_of_norm_le_const (f := F) (C := C)
     (fun x hx => h x (by rwa [uIoc_of_le hab] at hx))
@@ -581,21 +571,21 @@ theorem newman_core (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B
   have hRδ : -R ≤ -δ := by linarith
   -- integrability
   have fb1 : IntervalIntegrable (fun x : ℝ => f (x + ((-R : ℝ) : ℂ) * I)) volume (-δ) 0 :=
-    ii_h hfc (fun x hx => memh (uIcc_sub (by linarith) (by linarith) le_rfl hR.le hx) hmRm hmR0)
+    ii_h hfc (fun x hx => memh (uIcc_sub (by linarith) hR.le hx le_rfl) hmRm hmR0)
   have fb2 : IntervalIntegrable (fun x : ℝ => f (x + ((-R : ℝ) : ℂ) * I)) volume 0 R :=
-    ii_h hfc (fun x hx => memh (uIcc_sub hR.le (by linarith) (by linarith) le_rfl hx) hmRm hmR0)
+    ii_h hfc (fun x hx => memh (uIcc_sub hR.le le_rfl hx) hmRm hmR0)
   have ft1 : IntervalIntegrable (fun x : ℝ => f (x + (R : ℂ) * I)) volume (-δ) 0 :=
-    ii_h hfc (fun x hx => memh (uIcc_sub (by linarith) (by linarith) le_rfl hR.le hx) hRm hR0)
+    ii_h hfc (fun x hx => memh (uIcc_sub (by linarith) hR.le hx le_rfl) hRm hR0)
   have ft2 : IntervalIntegrable (fun x : ℝ => f (x + (R : ℂ) * I)) volume 0 R :=
-    ii_h hfc (fun x hx => memh (uIcc_sub hR.le (by linarith) (by linarith) le_rfl hx) hRm hR0)
+    ii_h hfc (fun x hx => memh (uIcc_sub hR.le le_rfl hx) hRm hR0)
   have gb1 : IntervalIntegrable (fun x : ℝ => g (x + ((-R : ℝ) : ℂ) * I)) volume (-R) 0 :=
-    ii_h hgc (fun x hx => memh (uIcc_sub (by linarith) (by linarith) le_rfl hR.le hx) hmRm hmR0)
+    ii_h hgc (fun x hx => memh (uIcc_sub (by linarith) hR.le hx le_rfl) hmRm hmR0)
   have gb2 : IntervalIntegrable (fun x : ℝ => g (x + ((-R : ℝ) : ℂ) * I)) volume 0 R :=
-    ii_h hgc (fun x hx => memh (uIcc_sub hR.le (by linarith) (by linarith) le_rfl hx) hmRm hmR0)
+    ii_h hgc (fun x hx => memh (uIcc_sub hR.le le_rfl hx) hmRm hmR0)
   have gt1 : IntervalIntegrable (fun x : ℝ => g (x + (R : ℂ) * I)) volume (-R) 0 :=
-    ii_h hgc (fun x hx => memh (uIcc_sub (by linarith) (by linarith) le_rfl hR.le hx) hRm hR0)
+    ii_h hgc (fun x hx => memh (uIcc_sub (by linarith) hR.le hx le_rfl) hRm hR0)
   have gt2 : IntervalIntegrable (fun x : ℝ => g (x + (R : ℂ) * I)) volume 0 R :=
-    ii_h hgc (fun x hx => memh (uIcc_sub hR.le (by linarith) (by linarith) le_rfl hx) hRm hR0)
+    ii_h hgc (fun x hx => memh (uIcc_sub hR.le le_rfl hx) hRm hR0)
   have fr : IntervalIntegrable (fun y : ℝ => f ((R : ℂ) + y * I)) volume (-R) R :=
     ii_v hfc (fun y hy => memv hRmD hy hR0)
   have gr : IntervalIntegrable (fun y : ℝ => g ((R : ℂ) + y * I)) volume (-R) R :=
@@ -702,31 +692,31 @@ theorem newman_core (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B
   have habsR : |(-R)| = R := by rw [abs_neg, abs_of_pos hR]
   have n1 : ‖∫ x in (0 : ℝ)..R, (f (x + ((-R : ℝ) : ℂ) * I) - g (x + ((-R : ℝ) : ℂ) * I))‖ ≤
       3 * B / R ^ 2 * (R - 0) :=
-    nb hR.le (fun x hx => pA _ (by simpa using hx.1) (by simpa using hx.2) (by simpa using habsR))
+    nb (fun x hx => pA _ (by simpa using hx.1) (by simpa using hx.2) (by simpa using habsR)) hR.le
   have n2 : ‖∫ x in (0 : ℝ)..R, (f (x + (R : ℂ) * I) - g (x + (R : ℂ) * I))‖ ≤
       3 * B / R ^ 2 * (R - 0) :=
-    nb hR.le (fun x hx => pA _ (by simpa using hx.1) (by simpa using hx.2)
-      (by simp [abs_of_pos hR]))
+    nb (fun x hx => pA _ (by simpa using hx.1) (by simpa using hx.2)
+      (by simp [abs_of_pos hR])) hR.le
   have n3 : ‖∫ y in (-R)..R, (f ((R : ℂ) + y * I) - g ((R : ℂ) + y * I))‖ ≤
       5 * B / R ^ 2 * (R - -R) :=
-    nb (by linarith) (fun y hy => pAv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
+    nb (fun y hy => pAv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
   have n4 : ‖∫ x in (-δ)..0, f (x + ((-R : ℝ) : ℂ) * I)‖ ≤ 3 * M / (R ^ 2 * L) * (0 - -δ) :=
-    nb (by linarith) (fun x hx => pF _ (by simpa using hx.1.le) (by simpa using hx.2)
+    nb (fun x hx => pF _ (by simpa using hx.1.le) (by simpa using hx.2)
       (by simpa using habsR))
   have n5 : ‖∫ x in (-δ)..0, f (x + (R : ℂ) * I)‖ ≤ 3 * M / (R ^ 2 * L) * (0 - -δ) :=
-    nb (by linarith) (fun x hx => pF _ (by simpa using hx.1.le) (by simpa using hx.2)
+    nb (fun x hx => pF _ (by simpa using hx.1.le) (by simpa using hx.2)
       (by simp [abs_of_pos hR]))
   have n6 : ‖∫ y in (-R)..R, f (((-δ : ℝ) : ℂ) + y * I)‖ ≤
       5 * M * Real.exp (-(δ * L)) / δ * (R - -R) :=
-    nb (by linarith) (fun y hy => pFv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
+    nb (fun y hy => pFv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
   have n7 : ‖∫ x in (-R)..0, g (x + ((-R : ℝ) : ℂ) * I)‖ ≤ 3 * B / R ^ 2 * (0 - -R) :=
-    nb (by linarith) (fun x hx => pH _ (by simpa using hx.1.le) (by simpa using hx.2)
+    nb (fun x hx => pH _ (by simpa using hx.1.le) (by simpa using hx.2)
       (by simpa using habsR))
   have n8 : ‖∫ x in (-R)..0, g (x + (R : ℂ) * I)‖ ≤ 3 * B / R ^ 2 * (0 - -R) :=
-    nb (by linarith) (fun x hx => pH _ (by simpa using hx.1.le) (by simpa using hx.2)
+    nb (fun x hx => pH _ (by simpa using hx.1.le) (by simpa using hx.2)
       (by simp [abs_of_pos hR]))
   have n9 : ‖∫ y in (-R)..R, g (((-R : ℝ) : ℂ) + y * I)‖ ≤ 5 * B / R ^ 2 * (R - -R) :=
-    nb (by linarith) (fun y hy => pHv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
+    nb (fun y hy => pHv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
   have hnorm : ‖2 * Real.pi * I * (G 0 - GX a X 0)‖ = 2 * Real.pi * ‖G 0 - GX a X 0‖ := by
     rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos Real.pi_pos]
@@ -1194,11 +1184,6 @@ theorem tendsto_primeCounting_div : Tendsto
   field_simp
   ring
 
-/-- **Prime Number Theorem**, asymptotic-equivalence form: `π(x) ~ x / log x`. -/
-theorem primeCounting_isEquivalent : (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ)) ~[atTop]
-    (fun x : ℝ => x / Real.log x) :=
-  isEquivalent_of_tendsto_one tendsto_primeCounting_div
-
 /-- **Prime Number Theorem** for natural numbers: `π(n) / (n / log n) → 1`. -/
 theorem tendsto_primeCounting_nat : Tendsto
     (fun n : ℕ => (Nat.primeCounting n : ℝ) / ((n : ℝ) / Real.log n)) atTop (𝓝 1) := by
@@ -1255,9 +1240,7 @@ theorem psiAP_sub_thAP (q r : ℕ) (hr : r < q) (x : ℝ) :
   intro k _
   rw [Nat.mod_eq_of_lt hr]
   by_cases hc : k % q = r
-  · by_cases hp : k.Prime
-    · simp [hc, hp]
-    · simp [hc, hp]
+  · by_cases hp : k.Prime <;> simp [hc, hp]
   · by_cases hp : k.Prime
     · simp [hc, hp, ArithmeticFunction.vonMangoldt_apply_prime hp]
     · simp [hc, hp, ArithmeticFunction.vonMangoldt_nonneg]
@@ -1756,7 +1739,6 @@ theorem selberg_sieve_abstract {α : Type*} (A : Finset α) (E : α → Finset �
 end Abstract
 /-! ## Counting residue conditions -/
 
-
 theorem count_periodic_mul (P : ℕ → Prop) [DecidablePred P] {m : ℕ} (hper : ∀ n, P n ↔ P (n % m)) (q : ℕ) :
     Nat.count P (m * q) = q * Nat.count P m := by
   induction q with
@@ -1801,7 +1783,6 @@ theorem card_filter_range_periodic (P : ℕ → Prop) [DecidablePred P] {m : ℕ
   have h3 : 0 ≤ ((N % m : ℕ) : ℝ) * K / m := by positivity
   rw [e]
   constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) (Nat.count P (N % m))]
-
 
 theorem card_filter_range_mul (F : ℕ → Prop) [DecidablePred F] {p : ℕ} (hp : 0 < p) (m : ℕ) :
     ((range (p * m)).filter F).card
@@ -2438,35 +2419,6 @@ namespace A298483
 
 open OMA.S_oeis_a298483 ArithmeticFunction
 
-lemma moebius_zero_of_prime_sq {q n : ℕ} (hq : q.Prime) (hd : q ^ 2 ∣ n) :
-    moebius n = 0 := by
-  by_contra hn
-  exact (Nat.squarefree_iff_prime_squarefree.mp
-    (moebius_ne_zero_iff_squarefree.mp hn)) q hq (by simpa only [pow_two] using hd)
-
-lemma start_mod_four {n : ℕ} (hn : IsStart n) : n % 4 = 1 := by
-  by_contra h
-  have h4 (i : ℕ) (hi : i < 3) (hm : (n + i) % 4 = 0) : False := by
-    apply hn.2 i hi
-    have hd : 2 ^ 2 ∣ n + i := Nat.dvd_of_mod_eq_zero hm
-    simp [moebius_zero_of_prime_sq Nat.prime_two hd, character, hm]
-  by_cases h0 : n % 4 = 0
-  · exact h4 0 (by decide) (by omega)
-  by_cases h2 : n % 4 = 2
-  · exact h4 2 (by decide) (by omega)
-  exact h4 1 (by decide) (by omega)
-
-lemma start_of_values {n : ℕ} (hn : 0 < n) (hm : n % 4 = 1)
-    (h0 : moebius n ≠ 1) (h1 : Squarefree (n + 1)) (h2 : moebius (n + 2) ≠ -1) :
-    IsStart n := by
-  refine ⟨hn, fun i hi => ?_⟩
-  interval_cases i
-  · simpa [character, hm] using h0
-  · have h : (n + 1) % 4 = 2 := by omega
-    simpa [character, h] using moebius_ne_zero_iff_squarefree.mpr h1
-  · have h : (n + 2) % 4 = 3 := by omega
-    simpa [character, h] using h2
-
 lemma invert_class {d c u : ℕ} (hd : 0 < d) (hc : c.Coprime d) (hu : u.Coprime d) :
     ∃ a < d, a.Coprime d ∧ c * a ≡ u [MOD d] := by
   letI : NeZero d := ⟨hd.ne'⟩
@@ -2485,137 +2437,12 @@ lemma invert_class {d c u : ℕ} (hd : 0 < d) (hc : c.Coprime d) (hu : u.Coprime
     change ((C * A : (ZMod d)ˣ) : ZMod d) = U
     simp [A, ← mul_assoc]
 
-lemma prime_two_classes {a b c u v : ℕ} (ha : 0 < a) (hb : 0 < b)
-    (hab : a.Coprime b) (hca : c.Coprime a) (hcb : c.Coprime b)
-    (hu : u.Coprime a) (hv : v.Coprime b) (N : ℕ) :
-    ∃ q, N < q ∧ q.Prime ∧ c * q ≡ u [MOD a] ∧ c * q ≡ v [MOD b] := by
-  obtain ⟨i, -, hi, hic⟩ := invert_class ha hca hu
-  obtain ⟨j, -, hj, hjc⟩ := invert_class hb hcb hv
-  obtain ⟨z, hzi, hzj⟩ := Nat.chineseRemainder hab i j
-  have hcop : z.Coprime (a * b) := Nat.coprime_mul_iff_right.mpr
-    ⟨by simpa only [Nat.Coprime, hzi.gcd_eq] using hi,
-     by simpa only [Nat.Coprime, hzj.gcd_eq] using hj⟩
-  letI : NeZero (a * b) := ⟨(Nat.mul_pos ha hb).ne'⟩
-  obtain ⟨q, hqN, hq, hqz⟩ :=
-    Nat.forall_exists_prime_gt_and_eq_mod ((ZMod.isUnit_iff_coprime _ _).2 hcop) N
-  have hqz' := (ZMod.natCast_eq_natCast_iff q z (a * b)).mp hqz
-  obtain ⟨hqi, hqj⟩ := (Nat.modEq_and_modEq_iff_modEq_mul hab).mpr hqz'
-  exact ⟨q, hqN, hq, ((hqi.trans hzi).mul_left c).trans hic,
-    ((hqj.trans hzj).mul_left c).trans hjc⟩
-
 lemma prime_helpers {p : ℕ} (hp : p.Prime) (hm : p % 4 = 1) :
     5 ≤ p ∧ p.Coprime 2 ∧ p.Coprime 3 ∧ p.Coprime 7 := by
   have hp2 := hp.two_le
   exact ⟨by omega, (Nat.coprime_primes hp Nat.prime_two).mpr (by omega),
     (Nat.coprime_primes hp Nat.prime_three).mpr (by omega),
     (Nat.coprime_primes hp (by decide : Nat.Prime 7)).mpr (by omega)⟩
-
-lemma odd_prime_mod_two {q : ℕ} (hq : q.Prime) (hq2 : 2 < q) : q % 2 = 1 := by
-  have hc : Nat.Coprime 2 q := (Nat.coprime_primes Nat.prime_two hq).mpr (by omega)
-  have hn := (Nat.prime_two.coprime_iff_not_dvd).mp hc
-  rw [Nat.dvd_iff_mod_eq_zero] at hn
-  omega
-
-lemma first_witness {p : ℕ} (hp : p.Prime) (hm : p % 4 = 1) :
-    ∃ m r : ℕ, p < m ∧ IsStart m ∧ r % 4 = 1 ∧ m = p * r := by
-  obtain ⟨hp5, hp2, hp3, _⟩ := prime_helpers hp hm
-  have h39 : p.Coprime 9 := by simpa using hp3.pow_right 2
-  obtain ⟨q, hqp, hq, hq1, hq8⟩ :=
-    prime_two_classes (a := p^2) (b := 9) (c := 2) (u := 1) (v := 8)
-      (pow_pos hp.pos _) (by decide) (h39.pow_left 2)
-      (hp2.symm.pow_right 2) (by decide) (by simp) (by decide) p
-  let m := 2 * q - 1
-  have hmlt : p < m := by dsimp [m]; omega
-  have hm1 : m + 1 = 2*q := by dsimp [m]; omega
-  have hm2 : m + 2 = 2*q + 1 := by omega
-  have hm4 : m % 4 = 1 := by
-    have := odd_prime_mod_two hq (by omega)
-    omega
-  have hdiv : p ^ 2 ∣ m :=
-    (Nat.modEq_iff_dvd' (by omega : 1 ≤ 2*q)).mp hq1.symm
-  have h9 : 3 ^ 2 ∣ m + 2 := by
-    change (2*q) % 9 = 8 % 9 at hq8
-    rw [Nat.dvd_iff_mod_eq_zero, hm2]
-    omega
-  have hs : IsStart m := start_of_values (by omega) hm4
-    (by rw [moebius_zero_of_prime_sq hp hdiv]; decide)
-    (by
-      rw [hm1]
-      exact (Nat.squarefree_mul
-        ((Nat.coprime_primes Nat.prime_two hq).2 (by omega))).2
-        ⟨Nat.prime_two.squarefree, hq.squarefree⟩)
-    (by rw [moebius_zero_of_prime_sq Nat.prime_three h9]; decide)
-  obtain ⟨r, hr⟩ := (dvd_trans (dvd_pow_self _ (by decide : 2 ≠ 0)) hdiv : p ∣ m)
-  refine ⟨m, r, hmlt, hs, ?_, hr⟩
-  simpa only [hr, Nat.mul_mod, hm, one_mul, Nat.mod_mod] using hm4
-
-lemma second_witness {p : ℕ} (hp : p.Prime) (hm : p % 4 = 1) :
-    ∃ m r : ℕ, p < m ∧ IsStart m ∧ Even r ∧ Squarefree r ∧ m + 1 = p * r := by
-  obtain ⟨hp5, hp2, hp3, hp7⟩ := prime_helpers hp hm
-  have hc9 : (2*p).Coprime 9 := Nat.coprime_mul_iff_left.mpr
-    ⟨by decide, by simpa using hp3.pow_right 2⟩
-  have hc49 : (2*p).Coprime 49 := Nat.coprime_mul_iff_left.mpr
-    ⟨by decide, by simpa using hp7.pow_right 2⟩
-  obtain ⟨q, hqp, hq, hq1, hq48⟩ :=
-    prime_two_classes (a := 9) (b := 49) (c := 2*p) (u := 1) (v := 48)
-      (by decide) (by decide) (by decide) hc9 hc49 (by decide) (by decide) p
-  let m := 2*p*q-1
-  have hlarge : 2*p ≤ 2*p*q := by
-    simpa using Nat.mul_le_mul_left (2*p) hq.one_le
-  have hmlt : p < m := by dsimp [m]; omega
-  have hm1 : m+1 = 2*p*q := by dsimp [m]; omega
-  have hm2 : m+2 = 2*p*q+1 := by omega
-  have hm4 : m%4 = 1 := by
-    have hq2 := odd_prime_mod_two hq (by omega)
-    have hpodd : p%2=1 := by omega
-    have hprod : (p*q)%2=1 := by norm_num [Nat.mul_mod, hpodd, hq2]
-    have heq : m+1 = 2*(p*q) := hm1.trans (Nat.mul_assoc _ _ _)
-    omega
-  have h9 : 3^2 ∣ m :=
-    (Nat.modEq_iff_dvd' (by omega : 1 ≤ 2*p*q)).mp hq1.symm
-  have h49 : 7^2 ∣ m+2 := by
-    change (2*p*q)%49 = 48%49 at hq48
-    rw [Nat.dvd_iff_mod_eq_zero, hm2]
-    omega
-  have h2q : Nat.Coprime 2 q := (Nat.coprime_primes Nat.prime_two hq).2 (by omega)
-  have hpq : Nat.Coprime p q := (Nat.coprime_primes hp hq).2 (by omega)
-  have hsq : Squarefree (2*q) := (Nat.squarefree_mul h2q).2
-    ⟨Nat.prime_two.squarefree, hq.squarefree⟩
-  have heq : m+1 = p*(2*q) := by rw [hm1]; ring
-  have hs : IsStart m := start_of_values (by omega) hm4
-    (by rw [moebius_zero_of_prime_sq Nat.prime_three h9]; decide)
-    (by
-      rw [heq]
-      exact (Nat.squarefree_mul (Nat.coprime_mul_iff_right.mpr ⟨hp2, hpq⟩)).2
-        ⟨hp.squarefree, hsq⟩)
-    (by rw [moebius_zero_of_prime_sq (by decide : Nat.Prime 7) h49]; decide)
-  exact ⟨m, 2*q, hmlt, hs, ⟨q, by ring⟩, hsq, heq⟩
-
-lemma third_from_squarefree {p q : ℕ} (hp : p.Prime) (hp4 : p % 4 = 1)
-    (hq : q.Prime) (hmod : p*q ≡ 11 [MOD 36]) (hs : Squarefree (p*q-1)) :
-    ∃ m r : ℕ, p < m ∧ IsStart m ∧ r.Prime ∧ m + 2 = p * r := by
-  obtain ⟨hp5, _, _, _⟩ := prime_helpers hp hp4
-  have hpq4 : (p*q)%4 = 3 := hmod.of_dvd (by decide : 4 ∣ 36)
-  have hq4 : q%4=3 := by
-    simpa only [Nat.mul_mod, hp4, one_mul, Nat.mod_mod] using hpq4
-  have hq3 : 3 ≤ q := by omega
-  have hlarge : p*3 ≤ p*q := Nat.mul_le_mul_left _ hq3
-  let m := p*q-2
-  have hlt : p < m := by dsimp [m]; omega
-  have hm1 : m+1 = p*q-1 := by dsimp [m]; omega
-  have hm2 : m+2 = p*q := by dsimp [m]; omega
-  have h9 : 3^2 ∣ m := by
-    have h : (p*q)%9 = 2 := hmod.of_dvd (by decide : 9 ∣ 36)
-    rw [Nat.dvd_iff_mod_eq_zero]
-    omega
-  have hcop := (Nat.coprime_primes hp hq).mpr (show p ≠ q by omega)
-  have hmu : moebius (p*q) = 1 := by
-    norm_num [isMultiplicative_moebius.map_mul_of_coprime hcop, moebius_apply_prime hp,
-      moebius_apply_prime hq]
-  refine ⟨m, q, hlt, ?_, hq, hm2⟩
-  exact start_of_values (by omega) (by omega)
-    (by rw [moebius_zero_of_prime_sq Nat.prime_three h9]; decide)
-    (by rwa [hm1]) (by rw [hm2, hmu]; decide)
 
 end A298483
 
@@ -2676,7 +2503,7 @@ lemma phi_sq {q : ℕ} (hq : q.Prime) :
     simpa only [pow_one] using (Nat.totient_prime_pow_succ hq 1)
   rw [hnat, Nat.cast_mul, Nat.cast_sub hq.one_le, Nat.cast_one]
 
-lemma class_limit {d a : ℕ} (hd : 0 < d) (ha : a < d) (hcop : a.Coprime d) :
+lemma class_limit {d a : ℕ} (ha : a < d) (hcop : a.Coprime d) (hd : 0 < d := by decide) :
     Tendsto (fun x : ℕ => ((classPrimes x d a).card : ℝ) / scale x) atTop
       (𝓝 ((d.totient : ℝ)⁻¹)) := by
   refine ((OMA980.tendsto_piAP hd ha hcop).comp
@@ -2756,7 +2583,7 @@ lemma bad_small_bound {p b q : ℕ} (hp : p.Prime) (hb : b < 36) (hbc : b.Coprim
       simp only [recip, one_div, mul_inv_rev, mul_comm]
     rw [he]
     exact mul_lt_mul_of_pos_right (by norm_num) (recip_pos (by omega))
-  filter_upwards [(class_limit hd hc hcc).eventually (eventually_lt_nhds hlt),
+  filter_upwards [(class_limit hc hcc hd).eventually (eventually_lt_nhds hlt),
     eventually_gt_atTop (1 : ℕ)] with x hx hx1
   exact (Nat.cast_le.mpr (card_le_card (hsub x))).trans
     ((div_lt_iff₀ (scale_pos hx1)).mp hx).le
@@ -2858,7 +2685,7 @@ lemma card_biUnion_nat {S : Finset ℕ} (T : ℕ → Finset ℕ) :
       rw [biUnion_insert, sum_insert hq]
       exact (card_union_le _ _).trans (Nat.add_le_add_left ih _)
 
-lemma sum_recip_filter (S : Finset ℕ) (k M : ℕ) (hk : 0 < k) (hS : S ⊆ Ioc k M) :
+lemma sum_recip_filter (S : Finset ℕ) (k M : ℕ) (hS : S ⊆ Ioc k M) (hk : 0 < k := by decide) :
     ∑ q ∈ S, recip q ≤ 1/(k : ℝ) :=
   (sum_le_sum_of_subset_of_nonneg hS (fun q hq _ =>
     recip_nonneg (by have := (mem_Ioc.mp hq).1; omega))).trans (sum_recip k M hk)
@@ -2890,130 +2717,9 @@ lemma small_square_excluded {p b x r q : ℕ} (hp : p.Prime) (hb : b < 36)
     omega
   · exact (by decide : ¬ Nat.Prime 4) hq
 
-lemma prime_squarefree_progression {p b K : ℕ} (hp : p.Prime)
-    (hb : b < 36) (hbc : b.Coprime 36) (hpb : p*b ≡ 11 [MOD 36])
-    (hK : 0 < K) (hKlarge : (340 : ℝ) * (1 / (K : ℝ)) ≤ 1 / 192) :
-    ∃ r : ℕ, r.Prime ∧ p*r ≡ 11 [MOD 36] ∧ Squarefree (p*r-1) := by
-  classical
-  let S := (Ioc 4 K).filter Nat.Prime
-  have hbase : ∀ᶠ x : ℕ in atTop, (1/16 : ℝ) < ((classPrimes x 36 b).card : ℝ) / scale x := by
-    apply (class_limit (by decide) hb hbc).eventually
-    apply eventually_gt_nhds
-    norm_num [show (36 : ℕ).totient = 12 by decide]
-  have hS : ∀ᶠ x : ℕ in atTop, ∀ q ∈ S,
-      ((bad p b x q).card : ℝ) ≤ (2/12 : ℝ) * recip q * scale x := by
-    apply (eventually_all_finset S).mpr
-    intro q hq
-    obtain ⟨h1, h2⟩ := mem_filter.mp hq
-    exact bad_small_bound hp hb hbc h2 (mem_Ioc.mp h1).1
-  have hpow : Tendsto (fun n : ℕ => n^4) atTop atTop :=
-    tendsto_pow_atTop (by decide : (4 : ℕ) ≠ 0)
-  have hlarge : ∀ᶠ n : ℕ in atTop, (p : ℝ) * Real.log (n^4 : ℕ) / n < 1/192 :=
-    (scaled_log_limit p).eventually (eventually_lt_nhds (by norm_num))
-  have he : ∀ᶠ n : ℕ in atTop, 1 < n ∧
-      (1/16 : ℝ) < ((classPrimes (n^4) 36 b).card : ℝ) / scale (n^4) ∧
-      (∀ q ∈ S, ((bad p b (n^4) q).card : ℝ) ≤ (2/12 : ℝ) * recip q * scale (n^4)) ∧
-      (p : ℝ) * Real.log (n^4 : ℕ) / n < 1/192 := by
-    filter_upwards [eventually_gt_atTop (1 : ℕ), hpow.eventually hbase,
-      hpow.eventually hS, hlarge] with n hn h1 h2 h3
-    exact ⟨hn, h1, h2, h3⟩
-  obtain ⟨n, hn, hbase, hsmall, hlarge⟩ := he.exists
-  let x := n^4
-  have hx : 1 < x := one_lt_pow₀ hn (by decide)
-  have hpos := scale_pos hx
-  let T := (Ioc K n).filter Nat.Prime
-  let U := Ioc n (p*x)
-  have hSbound : (∑ q ∈ S, ((bad p b x q).card : ℝ)) ≤ scale x / 24 := by
-    calc
-      _ ≤ ∑ q ∈ S, (2/12 : ℝ) * recip q * scale x := sum_le_sum hsmall
-      _ = (2/12 : ℝ) * (∑ q ∈ S, recip q) * scale x := by rw [mul_sum, sum_mul]
-      _ ≤ _ := by
-        have h := sum_recip_filter S 4 K (by decide) (filter_subset _ _)
-        nlinarith [mul_le_mul_of_nonneg_right h hpos.le]
-  have hTbound : (∑ q ∈ T, ((bad p b x q).card : ℝ)) ≤ scale x / 192 := by
-    calc
-      _ ≤ ∑ q ∈ T, 340 * scale x * recip q := by
-        apply sum_le_sum
-        intro q hq
-        obtain ⟨h1, h2⟩ := mem_filter.mp hq
-        exact bad_middle_bound hp hn h2 (mem_Ioc.mp h1).2
-      _ = 340 * scale x * ∑ q ∈ T, recip q := by rw [mul_sum]
-      _ ≤ _ := by
-        have h := sum_recip_filter T K n hK (filter_subset _ _)
-        calc
-          _ ≤ 340 * scale x * (1 / (K : ℝ)) :=
-            mul_le_mul_of_nonneg_left h (by positivity)
-          _ = (340 * (1 / (K : ℝ))) * scale x := by ring
-          _ ≤ (1/192 : ℝ) * scale x := mul_le_mul_of_nonneg_right hKlarge hpos.le
-          _ = _ := by ring
-  have hUbound : (∑ q ∈ U, ((bad p b x q).card : ℝ)) ≤ scale x / 192 := by
-    have hlog : 0 < Real.log (x : ℝ) := Real.log_pos (by exact_mod_cast hx)
-    have hnR : (0 : ℝ) < n := by exact_mod_cast (zero_lt_one.trans hn)
-    calc
-      _ ≤ ∑ q ∈ U, ((p*x : ℕ) : ℝ) * recip q := by
-        apply sum_le_sum
-        intro q hq
-        exact bad_large_bound hp (hn.trans (mem_Ioc.mp hq).1)
-      _ = ((p*x : ℕ) : ℝ) * ∑ q ∈ U, recip q := by rw [mul_sum]
-      _ ≤ ((p*x : ℕ) : ℝ) * (1/(n : ℝ)) := by
-        exact mul_le_mul_of_nonneg_left (sum_recip n (p*x) (by omega)) (by positivity)
-      _ = ((p : ℝ) * Real.log (x : ℝ) / n) * scale x := by
-        rw [scale, Nat.cast_mul]
-        field_simp
-        <;> ring
-      _ ≤ _ := by linarith [mul_lt_mul_of_pos_right hlarge hpos]
-  let V := ((S.biUnion (bad p b x)) ∪ (T.biUnion (bad p b x))) ∪ U.biUnion (bad p b x)
-  have hVs : (V.card : ℝ) ≤
-      (∑ q ∈ S, ((bad p b x q).card : ℝ)) +
-      (∑ q ∈ T, ((bad p b x q).card : ℝ)) +
-      (∑ q ∈ U, ((bad p b x q).card : ℝ)) := by
-    let F := bad p b x
-    have hNat : V.card ≤ (∑ q ∈ S, (F q).card) +
-        (∑ q ∈ T, (F q).card) + ∑ q ∈ U, (F q).card := by
-      calc
-        _ ≤ ((S.biUnion F) ∪ T.biUnion F).card + (U.biUnion F).card :=
-          card_union_le _ _
-        _ ≤ (S.biUnion F).card + (T.biUnion F).card + (U.biUnion F).card :=
-          Nat.add_le_add_right (card_union_le _ _) _
-        _ ≤ _ := Nat.add_le_add
-          (Nat.add_le_add (card_biUnion_nat (S := S) F) (card_biUnion_nat (S := T) F))
-          (card_biUnion_nat (S := U) F)
-    exact_mod_cast hNat
-  have hV : V.card < (classPrimes x 36 b).card := by
-    have hbig := (lt_div_iff₀ hpos).mp hbase
-    have hh : (V.card : ℝ) < ((classPrimes x 36 b).card : ℝ) := by linarith
-    exact_mod_cast hh
-  obtain ⟨r, hr, hrV⟩ := exists_mem_notMem_of_card_lt_card hV
-  obtain ⟨hrx, hrp, hrb⟩ := mem_classPrimes.mp hr
-  have hpr : p*r ≡ 11 [MOD 36] :=
-    ((show r ≡ b [MOD 36] from hrb.trans (Nat.mod_eq_of_lt hb).symm).mul_left p).trans hpb
-  refine ⟨r, hrp, hpr, Nat.squarefree_iff_prime_squarefree.mpr ?_⟩
-  intro q hq hqd'
-  have hqd : q^2 ∣ p*r-1 := by simpa only [pow_two] using hqd'
-  have hbad : r ∈ bad p b x q := mem_filter.mpr ⟨hr, hqd⟩
-  have hq5 := small_square_excluded hp hb hpb hbad hq
-  apply hrV
-  by_cases hqK : q ≤ K
-  · exact mem_union_left _ (mem_union_left _ (mem_biUnion.mpr
-      ⟨q, mem_filter.mpr ⟨mem_Ioc.mpr ⟨hq5, hqK⟩, hq⟩, hbad⟩))
-  by_cases hqn : q ≤ n
-  · exact mem_union_left _ (mem_union_right _ (mem_biUnion.mpr
-      ⟨q, mem_filter.mpr ⟨mem_Ioc.mpr ⟨by omega, hqn⟩, hq⟩, hbad⟩))
-  have hpr2 : p*2 ≤ p*r := Nat.mul_le_mul_left p hrp.two_le
-  have hsq := Nat.le_of_dvd (show 0 < p*r-1 by have := hp.two_le; omega) hqd
-  have hle : q ≤ q^2 := by
-    have hh := Nat.mul_le_mul_left q hq.one_le
-    simpa [pow_two] using hh
-  have hprx := Nat.mul_le_mul_left p hrx.le
-  exact mem_union_right _ (mem_biUnion.mpr
-    ⟨q, mem_Ioc.mpr ⟨by omega, by omega⟩, hbad⟩)
-
 end A298483
 
 
--- Step proof (proverF2r for @YevhenDiachenko0): a consequence of the copied lemmas.
-
--- Step proof (proverF2r for @YevhenDiachenko0). `F2r_many_good` reruns the counting argument of
 -- the copied `prime_squarefree_progression` (most lines copied verbatim from it) and keeps the
 -- count of good primes instead of extracting one.
 namespace A298483
@@ -3029,7 +2735,7 @@ lemma F2r_many_good {p b K : ℕ} (hp : p.Prime) (hb : b < 36) (hbc : b.Coprime 
 
   let S := (Ioc 4 K).filter Nat.Prime
   have hbase : ∀ᶠ x : ℕ in atTop, (1/16 : ℝ) < ((classPrimes x 36 b).card : ℝ) / scale x := by
-    apply (class_limit (by decide) hb hbc).eventually
+    apply (class_limit hb hbc).eventually
     apply eventually_gt_nhds
     norm_num [show (36 : ℕ).totient = 12 by decide]
   have hS : ∀ᶠ x : ℕ in atTop, ∀ q ∈ S,
@@ -3063,7 +2769,7 @@ lemma F2r_many_good {p b K : ℕ} (hp : p.Prime) (hb : b < 36) (hbc : b.Coprime 
       _ ≤ ∑ q ∈ S, (2/12 : ℝ) * recip q * scale x := sum_le_sum hsmall
       _ = (2/12 : ℝ) * (∑ q ∈ S, recip q) * scale x := by rw [mul_sum, sum_mul]
       _ ≤ _ := by
-        have h := sum_recip_filter S 4 K (by decide) (filter_subset _ _)
+        have h := sum_recip_filter S 4 K (filter_subset _ _)
         nlinarith [mul_le_mul_of_nonneg_right h hpos.le]
   have hTbound : (∑ q ∈ T, ((bad p b x q).card : ℝ)) ≤ scale x / 192 := by
     calc
@@ -3074,7 +2780,7 @@ lemma F2r_many_good {p b K : ℕ} (hp : p.Prime) (hb : b < 36) (hbc : b.Coprime 
         exact bad_middle_bound hp hn h2 (mem_Ioc.mp h1).2
       _ = 340 * scale x * ∑ q ∈ T, recip q := by rw [mul_sum]
       _ ≤ _ := by
-        have h := sum_recip_filter T K n hK (filter_subset _ _)
+        have h := sum_recip_filter T K n (filter_subset _ _) hK
         calc
           _ ≤ 340 * scale x * (1 / (K : ℝ)) :=
             mul_le_mul_of_nonneg_left h (by positivity)

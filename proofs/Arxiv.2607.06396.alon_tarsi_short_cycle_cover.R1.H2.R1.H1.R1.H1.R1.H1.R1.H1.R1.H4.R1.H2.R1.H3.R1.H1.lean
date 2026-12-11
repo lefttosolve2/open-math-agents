@@ -120,145 +120,20 @@ def shore (s : V → Bool) (b : Bool) (v : V) : Nat := if s v = b then 1 else 0
     rcases q with ⟨u,v⟩
     simp [crossCount,ih,Nat.add_assoc]
 
-theorem crossCount_le_edgeTally (s : V → Bool) (b : Bool) (m : List (Edge V)) :
-    crossCount s m ≤ edgeTally (shore s b) m := by
-  induction m with
-  | nil => simp [crossCount,edgeTally]
-  | cons q m ih =>
-    rcases q with ⟨u,v⟩
-    cases b <;> cases hs : s u <;> cases ht : s v <;>
-      simp [crossCount,edgeTally,shore,hs,ht] at * <;> omega
-
 def cutSeal (verts r : List V) (es : List (Edge V)) (s : V → Bool) : Bool :=
   decide (3 ≤ tally (shore s false) verts) &&
   (decide (3 ≤ tally (shore s true) verts) &&
   decide (crossCount s es + min (tally (shore s false) r) (tally (shore s true) r) ≤ 3))
-
-def cutProperty (verts : List V) (es : List (Edge V)) (s : V → Bool) : Prop :=
-  3 ≤ tally (shore s false) verts ∧ 3 ≤ tally (shore s true) verts ∧ crossCount s es ≤ 3
-
-theorem cutSeal_sound {allowed : V → V → Bool} {verts r : List V}
-    {es m : List (Edge V)} {s : V → Bool}
-    (hs : Suffix allowed r m) (hc : cutSeal verts r es s = true) :
-    cutProperty verts (es ++ m) s := by
-  simp only [cutSeal, Bool.and_eq_true, decide_eq_true_eq] at hc
-  obtain ⟨h₀,h₁,hu⟩ := hc
-  have h0 : crossCount s m ≤ tally (shore s false) r :=
-    by rw [← endpoint_identity hs]; exact crossCount_le_edgeTally s false m
-  have h1 : crossCount s m ≤ tally (shore s true) r :=
-    by rw [← endpoint_identity hs]; exact crossCount_le_edgeTally s true m
-  refine ⟨h₀,h₁,?_⟩
-  rw [crossCount_append]
-  exact Nat.le_trans (Nat.add_le_add_left ((Nat.le_min).2 ⟨h0,h1⟩) _) hu
 
 inductive Evidence (V : Type) where
   | noSeal
   | color (cs : List (Colored V)) (c : Fin 3)
   | cut (shoreVerts : List V)
 
-def passSeal (verts : List V) (base : List (Edge V))
-    (seek : List (Edge V) → Evidence V) (p : List (Edge V)) (r : List V) : Bool :=
-  match seek p with
-  | .noSeal => false
-  | .color cs c => colorSeal verts r (base ++ p) cs c
-  | .cut s => cutSeal verts r (base ++ p) (fun v => s.contains v)
-
-def Good (verts : List V) (base : List (Edge V))
-    (leafGood : List (Edge V) → Prop) (m : List (Edge V)) : Prop :=
-  (∃ col, colorProperty verts (base ++ m) col) ∨
-  (∃ s, cutProperty verts (base ++ m) s) ∨ leafGood m
-
-theorem passSeal_sound {allowed : V → V → Bool} {verts : List V} {base p r m}
-    {seek : List (Edge V) → Evidence V} {leafGood : List (Edge V) → Prop}
-    (hs : Suffix allowed r m) (hpass : passSeal verts base seek p r = true) :
-    Good verts base leafGood (p ++ m) := by
-  unfold passSeal at hpass
-  cases h : seek p with
-  | noSeal => simp [h] at hpass
-  | color cs c =>
-    rw [h] at hpass
-    exact Or.inl ⟨_,by
-      simpa only [List.append_assoc] using colorSeal_sound hs hpass⟩
-  | cut s =>
-    rw [h] at hpass
-    exact Or.inr (Or.inl ⟨_,by
-      simpa only [List.append_assoc] using cutSeal_sound hs hpass⟩)
-
-def verify (verts : List V) (base : List (Edge V)) (allowed : V → V → Bool)
-    (seek : List (Edge V) → Evidence V) (leaf : List (Edge V) → Bool) :
-    Nat → List (Edge V) → List V → Bool
-  | fuel,p,r =>
-    if passSeal verts base seek p r then true else
-      match r with
-      | [] => leaf p
-      | v::rest =>
-        match fuel with
-        | 0 => false
-        | k+1 => rest.all fun w =>
-          if allowed v w then
-            verify verts base allowed seek leaf k (p ++ [(v,w)]) (rest.erase w)
-          else true
-termination_by fuel _ _ => fuel
-
-theorem verify_sound (verts : List V) (base : List (Edge V)) (allowed : V → V → Bool)
-    (seek : List (Edge V) → Evidence V) (leaf : List (Edge V) → Bool)
-    (leafGood : List (Edge V) → Prop) (hLeaf : ∀ p, leaf p = true → leafGood p)
-    {r m} (hs : Suffix allowed r m) :
-    ∀ (fuel : Nat) (p : List (Edge V)), verify verts base allowed seek leaf fuel p r = true →
-      Good verts base leafGood (p ++ m) := by
-  induction hs with
-  | nil =>
-    intro fuel p h
-    by_cases hp : passSeal verts base seek p [] = true
-    · exact passSeal_sound (show Suffix allowed [] [] from .nil) hp
-    · rw [verify] at h
-      simp only [hp, if_false] at h
-      exact Or.inr (Or.inr (by simpa using hLeaf p h))
-  | @pair v w r m hw ha ht ih =>
-    intro fuel p h
-    by_cases hp : passSeal verts base seek p (v::r) = true
-    · exact passSeal_sound (.pair hw ha ht) hp
-    · cases fuel with
-      | zero =>
-        rw [verify] at h
-        simp [hp] at h
-      | succ k =>
-        rw [verify] at h
-        simp only [hp, if_false] at h
-        have hw' := List.all_eq_true.mp h w hw
-        have h' : verify verts base allowed seek leaf k (p ++ [(v,w)]) (r.erase w) = true := by
-          simpa only [ha, if_true] using hw'
-        simpa only [List.append_assoc,List.singleton_append] using ih k (p ++ [(v,w)]) h'
-
 end H1Prefix.Seals
-
-
 
 namespace H1Prefix.Seals
 variable {V : Type} [DecidableEq V]
-
-/-- If A is independent in the eligibility graph, a perfect matching of the free
-vertices cannot have more endpoints in A than outside it. -/
-theorem independent_capacity {allowed : V → V → Bool} {s : V → Bool} {r m}
-    (hs : Suffix allowed r m)
-    (hex : ∀ v w, allowed v w = true → s v = true → s w = false) :
-    tally (shore s true) r ≤ tally (shore s false) r := by
-  rw [← endpoint_identity hs, ← endpoint_identity hs]
-  induction hs with
-  | nil => simp [edgeTally]
-  | @pair v w r m hw ha ht ih =>
-    have h := hex v w ha
-    cases hv : s v <;> cases hw' : s w <;>
-      simp [edgeTally,shore,hv,hw'] at * <;> omega
-
-def impossible (r : List V) (s : V → Bool) : Bool :=
-  decide (tally (shore s true) r > tally (shore s false) r)
-
-theorem impossible_sound {allowed : V → V → Bool} {s : V → Bool} {r m}
-    (hs : Suffix allowed r m)
-    (hex : ∀ v w, allowed v w = true → s v = true → s w = false)
-    (hi : impossible r s = true) : False :=
-  (Nat.not_lt.mpr (independent_capacity hs hex)) (of_decide_eq_true hi)
 
 def verifyAny (allowed : V → V → Bool) (gate : List (Edge V) → List V → Bool)
     (leaf : List (Edge V) → Bool) :
@@ -322,31 +197,8 @@ def certGate (e : Entry) (p : List (Edge Nat)) (r : List Nat) : Bool :=
   | some (_,true,bits) => cutSeal verts r ((rings ++ e.fixed) ++ p) bits.testBit
   | some (_,false,bits) =>
     colorSeal verts r ((rings ++ e.fixed) ++ p) (colours ((rings ++ e.fixed) ++ p) bits) 2
-def Outcome (e : Entry) (m : List (Edge Nat)) : Prop :=
-  (∃ col, colorProperty verts ((rings ++ e.fixed) ++ m) col) ∨
-  (∃ s, cutProperty verts ((rings ++ e.fixed) ++ m) s)
 def check (e : Entry) : Bool :=
   verifyAny allowed (certGate e) (fun _ => false) 5 [] e.free
-theorem seal_sound (e : Entry) (p r m)
-    (hp : certGate e p r = true) (hs : Suffix allowed r m) : Outcome e (p ++ m) := by
-  cases h : e.certs.find? (fun z => z.1 == code p) with
-  | none => simp [certGate,h] at hp
-  | some pair =>
-    rcases pair with ⟨id,b,bits⟩
-    cases b
-    · have hc : colorSeal verts r ((rings ++ e.fixed) ++ p)
-          (colours ((rings ++ e.fixed) ++ p) bits) 2 = true := by
-        simpa only [certGate,h] using hp
-      refine Or.inl ⟨colours ((rings ++ e.fixed) ++ p) bits ++ tag 2 m, ?_⟩
-      simpa only [List.append_assoc] using colorSeal_sound hs hc
-    · have hc : cutSeal verts r ((rings ++ e.fixed) ++ p) bits.testBit = true := by
-        simpa only [certGate,h] using hp
-      refine Or.inr ⟨bits.testBit, ?_⟩
-      simpa only [List.append_assoc] using cutSeal_sound hs hc
-theorem outcome (e : Entry) (h : check e = true) {m} (hm : Suffix allowed e.free m) :
-    Outcome e m := by
-  simpa using verifyAny_sound allowed (certGate e) (fun _ => false)
-    (Outcome e) (seal_sound e) (by intro p h; cases h) hm 5 [] h
 end H1Prefix.FourFourFiveFive
 end
 
@@ -875,10 +727,6 @@ def blocks : List Block := [
   ⟨Part20.entries, Part20.checked⟩,
   ⟨Part21.entries, Part21.checked⟩
 ]
-theorem roots_count : (blocks.map fun b => b.entries.length).sum = 231 := rfl
-theorem block_outcome (b : Block) (e : Entry) (he : e ∈ b.entries) {m}
-    (hm : Suffix allowed e.free m) : Outcome e m :=
-  outcome e ((List.all_eq_true.mp b.checked) e he) hm
 end H1Prefix.FourFourFiveFive
 end
 
@@ -916,31 +764,6 @@ def certGate (e : Entry) (p : List (Edge Nat)) (r : List Nat) : Bool :=
 
 def check (e : Entry) : Bool :=
   verifyAny allowed (certGate e) (fun _ => false) 6 [] e.free
-
-def Colourable (e : Entry) (m : List (Edge Nat)) : Prop :=
-  ∃ col, colorProperty verts ((rings ++ e.fixed) ++ m) col
-
-theorem seal_sound (e : Entry) (p r m)
-    (hp : certGate e p r = true) (hs : Suffix allowed r m) :
-    Colourable e (p ++ m) := by
-  cases h : e.certs.find? (fun z => z.1 == code p) with
-  | none => simp [certGate,h] at hp
-  | some pair =>
-    rcases pair with ⟨id,bits⟩
-    have hc : colorSeal verts r ((rings ++ e.fixed) ++ p)
-        (colours ((rings ++ e.fixed) ++ p) bits) 2 = true := by
-      simpa only [certGate,h] using hp
-    refine ⟨colours ((rings ++ e.fixed) ++ p) bits ++ tag 2 m, ?_⟩
-    simpa only [List.append_assoc] using colorSeal_sound hs hc
-
-theorem outcome (e : Entry) (h : check e = true) {m} (hm : Suffix allowed e.free m) :
-    Colourable e m := by
-  simpa using verifyAny_sound allowed (certGate e) (fun _ => false) (Colourable e)
-    (seal_sound e) (by intro p h; cases h) hm 6 [] h
-
-theorem crossing_counts (x y z a b : Nat)
-    (h₁ : x+y = 4) (h₂ : x+z+2*a = 7) (h₃ : y+z+2*b = 7) :
-    x+a = 2+b ∧ y+b = 2+a ∧ z+a+b = 5 := by omega
 
 end H1Prefix.FourSevenSeven
 end
@@ -1182,9 +1005,6 @@ def entries : List Entry := Slice0.entries ++ Slice1.entries ++ Slice2.entries +
 set_option maxRecDepth 100000 in
 theorem checked : entries.all check = true := by
   simp [entries,List.all_append,Slice0.checked,Slice1.checked,Slice2.checked,Slice3.checked,Slice4.checked,Slice5.checked,Slice6.checked,Slice7.checked,Slice8.checked,Slice9.checked]
-theorem certified (e : Entry) (he : e ∈ entries) {m}
-    (hm : Suffix allowed e.free m) : Colourable e m :=
-  outcome e (List.all_eq_true.mp checked e he) hm
 end H1Prefix.FourSevenSeven.Part0
 end
 
@@ -1383,9 +1203,6 @@ def entries : List Entry := Slice0.entries ++ Slice1.entries ++ Slice2.entries +
 set_option maxRecDepth 100000 in
 theorem checked : entries.all check = true := by
   simp [entries,List.all_append,Slice0.checked,Slice1.checked,Slice2.checked,Slice3.checked,Slice4.checked,Slice5.checked,Slice6.checked]
-theorem certified (e : Entry) (he : e ∈ entries) {m}
-    (hm : Suffix allowed e.free m) : Colourable e m :=
-  outcome e (List.all_eq_true.mp checked e he) hm
 end H1Prefix.FourSevenSeven.Part1
 end
 
@@ -1528,9 +1345,6 @@ def entries : List Entry := Slice0.entries ++ Slice1.entries ++ Slice2.entries
 set_option maxRecDepth 100000 in
 theorem checked : entries.all check = true := by
   simp [entries,List.all_append,Slice0.checked,Slice1.checked,Slice2.checked]
-theorem certified (e : Entry) (he : e ∈ entries) {m}
-    (hm : Suffix allowed e.free m) : Colourable e m :=
-  outcome e (List.all_eq_true.mp checked e he) hm
 end H1Prefix.FourSevenSeven.Part2
 end
 
@@ -1659,9 +1473,6 @@ def entries : List Entry := Slice0.entries ++ Slice1.entries
 set_option maxRecDepth 100000 in
 theorem checked : entries.all check = true := by
   simp [entries,List.all_append,Slice0.checked,Slice1.checked]
-theorem certified (e : Entry) (he : e ∈ entries) {m}
-    (hm : Suffix allowed e.free m) : Colourable e m :=
-  outcome e (List.all_eq_true.mp checked e he) hm
 end H1Prefix.FourSevenSeven.Part3
 end
 
@@ -1804,9 +1615,6 @@ def entries : List Entry := Slice0.entries ++ Slice1.entries ++ Slice2.entries
 set_option maxRecDepth 100000 in
 theorem checked : entries.all check = true := by
   simp [entries,List.all_append,Slice0.checked,Slice1.checked,Slice2.checked]
-theorem certified (e : Entry) (he : e ∈ entries) {m}
-    (hm : Suffix allowed e.free m) : Colourable e m :=
-  outcome e (List.all_eq_true.mp checked e he) hm
 end H1Prefix.FourSevenSeven.Part4
 end
 
@@ -1933,9 +1741,6 @@ def entries : List Entry := Slice0.entries ++ Slice1.entries
 set_option maxRecDepth 100000 in
 theorem checked : entries.all check = true := by
   simp [entries,List.all_append,Slice0.checked,Slice1.checked]
-theorem certified (e : Entry) (he : e ∈ entries) {m}
-    (hm : Suffix allowed e.free m) : Colourable e m :=
-  outcome e (List.all_eq_true.mp checked e he) hm
 end H1Prefix.FourSevenSeven.Part5
 end
 
@@ -1943,69 +1748,9 @@ section
 namespace H1Prefix.FourSevenSeven
 open H1Prefix.Seals
 
-def allEntries : List Entry := Part0.entries ++ Part1.entries ++ Part2.entries ++ Part3.entries ++ Part4.entries ++ Part5.entries
-
 -- The 4-ring's two endpoints heading to the first 7-ring are 0 and d.
-def complementPair (d : Nat) : Nat × Nat :=
-  if d = 1 then (2,3) else (1,3)
-
-def noChordRoots : List (List (Edge Nat)) :=
-  ([1,2] : List Nat).flatMap fun d =>
-  ([1,2,3] : List Nat).flatMap fun a =>
-  ([1,2,3] : List Nat).map fun b =>
-  let (i,j) := complementPair d
-  [(0,4),(d,4+a),(i,11),(j,11+b)]
-
-def oneChordRoots : List (List (Edge Nat)) :=
-  ([1,4,5] : List Nat).flatMap fun a =>
-  ([1,2,3] : List Nat).flatMap fun b =>
-  (([1,2,3,4,5,6] : List Nat).filter fun c => c != b).map fun c =>
-  [(4,7),(0,4+a),(1,11),(2,11+b),(3,11+c)]
-
-def chordReflect (u : Nat) : Nat := (10-u)%7
-
-def orderedPorts : List (Nat × Nat) :=
-  let free := ([1,2,4,5,6] : List Nat)
-  free.flatMap fun a => free.filterMap fun b =>
-    if a ≠ b ∧ 7*a+b < 7*(chordReflect a)+(chordReflect b)
-    then some (a,b) else none
-
-def twoChordRoots : List (List (Edge Nat)) :=
-  ([1,2] : List Nat).flatMap fun d =>
-  orderedPorts.flatMap fun (a,b) =>
-  orderedPorts.map fun (c,e) =>
-  let (i,j) := complementPair d
-  [(4,7),(11,14),(0,4+a),(d,4+b),(i,11+c),(j,11+e)]
-
-def canonicalRoots : List (List (Edge Nat)) :=
-  noChordRoots ++ oneChordRoots ++ twoChordRoots
-
 def freeFromFixed (fixed : List (Edge Nat)) : List Nat :=
   verts.filter fun v => !(fixed.any fun p => v == p.1 || v == p.2)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem root_shapes :
-    (canonicalRoots.map fun s => (s,freeFromFixed s)) =
-      (allEntries.map fun e => (e.fixed,e.free)) := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-theorem all_checked : allEntries.all check = true := by
-  simp [allEntries,List.all_append,Part0.checked,Part1.checked,Part2.checked,Part3.checked,Part4.checked,Part5.checked]
-
-theorem canonicalRoot_colourable {fixed : List (Edge Nat)} (h : fixed ∈ canonicalRoots)
-    {m : List (Edge Nat)} (hm : Suffix allowed (freeFromFixed fixed) m) :
-    ∃ col, colorProperty verts ((rings ++ fixed) ++ m) col := by
-  have hr : (fixed,freeFromFixed fixed) ∈ (allEntries.map fun e => (e.fixed,e.free)) := by
-    rw [← root_shapes]
-    exact List.mem_map.mpr ⟨fixed,h,rfl⟩
-  obtain ⟨e,he,heq⟩ := List.mem_map.mp hr
-  have hf : e.fixed = fixed := congrArg Prod.fst heq
-  have hfree : e.free = freeFromFixed fixed := congrArg Prod.snd heq
-  have hm' : Suffix allowed e.free m := hfree.symm ▸ hm
-  have hh := outcome e (List.all_eq_true.mp all_checked e he) hm'
-  simpa only [Colourable,hf] using hh
 
 end H1Prefix.FourSevenSeven
 end
@@ -2083,212 +1828,19 @@ decreasing_by
 
 end H1Prefix.Seals
 
-
-
 namespace H1Prefix.FourSevenSeven
 
 open Finset
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-def ringVerts (tag : V → Fin 3) (i : Fin 3) : Finset V :=
-  univ.filter fun v => tag v = i
-
-def pairedVerts (tag : V → Fin 3) (mate : V → V) (i j : Fin 3) : Finset V :=
-  (ringVerts tag i).filter fun v => tag (mate v) = j
-
-def outPorts (tag : V → Fin 3) (mate : V → V) (i : Fin 3) : Finset V :=
-  (ringVerts tag i).filter fun v => tag (mate v) ≠ i
-
-def nPair (tag : V → Fin 3) (mate : V → V) (i j : Fin 3) : Nat :=
-  (pairedVerts tag mate i j).card
-
-def nOut (tag : V → Fin 3) (mate : V → V) (i : Fin 3) : Nat :=
-  (outPorts tag mate i).card
-
-theorem nPair_symm (tag : V → Fin 3) (mate : V → V)
-    (hm : Function.Involutive mate) (i j : Fin 3) :
-    nPair tag mate i j = nPair tag mate j i := by
-  apply Finset.card_bij (fun v _ => mate v)
-  · intro v h
-    simp [pairedVerts, ringVerts] at h ⊢
-    exact ⟨h.2, (congrArg tag (hm v)).trans h.1⟩
-  · intro v hv u hu h
-    exact hm.injective h
-  · intro v h
-    refine ⟨mate v, ?_, hm v⟩
-    simp [pairedVerts, ringVerts] at h ⊢
-    exact ⟨h.2, (congrArg tag (hm v)).trans h.1⟩
-
-theorem nPair_row (tag : V → Fin 3) (mate : V → V) (i : Fin 3) :
-    nPair tag mate i 0 + nPair tag mate i 1 + nPair tag mate i 2 =
-      (ringVerts tag i).card := by
-  let A := pairedVerts tag mate i 0
-  let B := pairedVerts tag mate i 1
-  let C := pairedVerts tag mate i 2
-  have hadd1 : Disjoint A B := by
-    apply Finset.disjoint_left.mpr
-    intro v hva hvb
-    simp [A, B, pairedVerts, ringVerts] at hva hvb
-    have hne : (0 : Fin 3) ≠ 1 := by decide
-    exact hne (hva.2.symm.trans hvb.2)
-  have hadd2 : Disjoint (A ∪ B) C := by
-    apply Finset.disjoint_left.mpr
-    intro v hvab hvc
-    simp [A, B, C, pairedVerts, ringVerts] at hvab hvc
-    rcases hvab with ha | hb
-    · exact (show (0 : Fin 3) ≠ 2 by decide) (ha.2.symm.trans hvc.2)
-    · exact (show (1 : Fin 3) ≠ 2 by decide) (hb.2.symm.trans hvc.2)
-  have heq : (A ∪ B) ∪ C = ringVerts tag i := by
-    ext v
-    have hn : tag (mate v) = 0 ∨ tag (mate v) = 1 ∨ tag (mate v) = 2 := by
-      generalize tag (mate v) = k
-      fin_cases k <;> decide
-    simp only [A, B, C, pairedVerts, ringVerts, Finset.mem_union, Finset.mem_filter,
-      Finset.mem_univ, true_and]
-    tauto
-  change A.card + B.card + C.card = _
-  rw [← Finset.card_union_of_disjoint hadd1, ← Finset.card_union_of_disjoint hadd2, heq]
-
-theorem nPair_diag_add_out (tag : V → Fin 3) (mate : V → V) (i : Fin 3) :
-    nPair tag mate i i + nOut tag mate i = (ringVerts tag i).card :=
-  Finset.card_filter_add_card_filter_not (s := ringVerts tag i) (fun v => tag (mate v) = i)
-
-theorem nPair_diag_even (tag : V → Fin 3) (mate : V → V)
-    (hm : Function.Involutive mate) (hn : ∀ v, mate v ≠ v) (i : Fin 3) :
-    ∃ k : Nat, nPair tag mate i i = k + k := by
-  let key := Fintype.equivFin V
-  let S := pairedVerts tag mate i i
-  let L := S.filter fun v => key v < key (mate v)
-  let R := S.filter fun v => ¬ key v < key (mate v)
-  have hIn (v : V) (hv : v ∈ S) : mate v ∈ S := by
-    simp [S, pairedVerts, ringVerts] at hv ⊢
-    exact ⟨hv.2, (congrArg tag (hm v)).trans hv.1⟩
-  have hne (v : V) : key (mate v) ≠ key v := fun h => hn v (key.injective h)
-  have hLR : L.card = R.card := by
-    apply Finset.card_bij (fun v _ => mate v)
-    · intro v h
-      obtain ⟨hS, hlt⟩ := Finset.mem_filter.mp h
-      apply Finset.mem_filter.mpr
-      exact ⟨hIn v hS, by rw [hm v]; exact not_lt.mpr hlt.le⟩
-    · intro v hv u hu h
-      exact hm.injective h
-    · intro v h
-      obtain ⟨hS, hlt⟩ := Finset.mem_filter.mp h
-      refine ⟨mate v, Finset.mem_filter.mpr ⟨hIn v hS, ?_⟩, hm v⟩
-      rw [hm v]
-      exact lt_of_le_of_ne (le_of_not_gt hlt) (hne v)
-  have hcard : L.card + R.card = S.card :=
-    Finset.card_filter_add_card_filter_not (s := S) (fun v => key v < key (mate v))
-  refine ⟨L.card, ?_⟩
-  change S.card = L.card + L.card
-  omega
-
-/-- Exact port/chord counts for a partition into rings of lengths 4,7,7.
-The lower bounds on outside ports are the (separate) cyclic-cut hypothesis. -/
-theorem counts_477 (tag : V → Fin 3) (mate : V → V)
-    (hm : Function.Involutive mate) (hn : ∀ v, mate v ≠ v)
-    (h0 : (ringVerts tag 0).card = 4) (h1 : (ringVerts tag 1).card = 7)
-    (h2 : (ringVerts tag 2).card = 7)
-    (ho : ∀ i, 4 ≤ nOut tag mate i) :
-    nPair tag mate 0 0 = 0 ∧
-      ∃ a b : Nat, a ≤ 1 ∧ b ≤ 1 ∧
-        nPair tag mate 1 1 = 2*a ∧ nPair tag mate 2 2 = 2*b ∧
-        nPair tag mate 0 1 + a = 2+b ∧
-        nPair tag mate 0 2 + b = 2+a ∧
-        nPair tag mate 1 2 + a + b = 5 := by
-  have hd0 := nPair_diag_add_out tag mate 0
-  have hd1 := nPair_diag_add_out tag mate 1
-  have hd2 := nPair_diag_add_out tag mate 2
-  have ho0 := ho 0
-  have ho1 := ho 1
-  have ho2 := ho 2
-  have hz : nPair tag mate 0 0 = 0 := by omega
-  obtain ⟨a, ha⟩ := nPair_diag_even tag mate hm hn 1
-  obtain ⟨b, hb⟩ := nPair_diag_even tag mate hm hn 2
-  have hr0 := nPair_row tag mate 0
-  have hr1 := nPair_row tag mate 1
-  have hr2 := nPair_row tag mate 2
-  have hs01 := nPair_symm tag mate hm 0 1
-  have hs02 := nPair_symm tag mate hm 0 2
-  have hs12 := nPair_symm tag mate hm 1 2
-  exact ⟨hz, a,b,by omega,by omega,by omega,by omega,by omega,by omega,by omega⟩
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
-abbrev Dihedral (n : Nat) := Fin n × Bool
-
-def dihedralAct {n : Nat} (g : Dihedral n) (i : Fin n) : Fin n :=
-  if g.2 then g.1 - i else g.1 + i
-
-def dihedralEquiv {n : Nat} [NeZero n] (g : Dihedral n) : Fin n ≃ Fin n where
-  toFun := dihedralAct g
-  invFun i := if g.2 then g.1 - i else i - g.1
-  left_inv i := by
-    cases h : g.2 <;> simp [dihedralAct, h]
-  right_inv i := by
-    cases h : g.2 <;> simp [dihedralAct, h]
-
 def ringAdj {n : Nat} [NeZero n] (i j : Fin n) : Prop := j = i + 1 ∨ i = j + 1
 
-theorem dihedral_ring_four :
-    ∀ (g : Dihedral 4) (i j : Fin 4), ringAdj (dihedralAct g i) (dihedralAct g j) ↔ ringAdj i j := by
-  unfold ringAdj
-  decide +kernel
-
-theorem dihedral_ring_seven :
-    ∀ (g : Dihedral 7) (i j : Fin 7), ringAdj (dihedralAct g i) (dihedralAct g j) ↔ ringAdj i j := by
-  unfold ringAdj
-  decide +kernel
-
-theorem normal_four_single :
-    ∀ x : Fin 4, ∃ g : Dihedral 4, dihedralAct g x = 0 := by decide +kernel
-
-theorem normal_four_two_ports :
-    ∀ x y : Fin 4, x ≠ y → ∃ g : Dihedral 4,
-      dihedralAct g x = 0 ∧ (dihedralAct g y = 1 ∨ dihedralAct g y = 2) := by decide +kernel
-
-theorem normal_seven_two_ports :
-    ∀ x y : Fin 7, x ≠ y → ∃ g : Dihedral 7,
-      dihedralAct g x = 0 ∧ (dihedralAct g y = 1 ∨ dihedralAct g y = 2 ∨ dihedralAct g y = 3) := by
-  decide +kernel
-
-theorem normal_seven_three_ports (x y z : Fin 7) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
-    ∃ g : Dihedral 7, dihedralAct g x = 0 ∧
-      (dihedralAct g y = 1 ∨ dihedralAct g y = 2 ∨ dihedralAct g y = 3) ∧
-      dihedralAct g z ≠ 0 ∧ dihedralAct g z ≠ dihedralAct g y := by
-  obtain ⟨g, h0, h123⟩ := normal_seven_two_ports x y hxy
-  have hi : Function.Injective (dihedralAct g) := (dihedralEquiv g).injective
-  exact ⟨g, h0, h123, fun hz => hxz (hi (h0.trans hz.symm)), fun hz => hyz (hi hz.symm)⟩
-
-theorem seven_chord_or_triangle :
-    ∀ a b : Fin 7, a ≠ b → ¬ (b = a+1 ∨ a = b+1) →
-      (∃ k : Fin 7, (k = a+1 ∨ a = k+1) ∧ (k = b+1 ∨ b = k+1)) ∨
-      (b = a+3 ∨ a = b+3) := by decide +kernel
-
-theorem normal_seven_chord :
-    ∀ a b : Fin 7, (b = a+3 ∨ a = b+3) → ∃ g : Dihedral 7,
-      dihedralAct g a = 0 ∧ dihedralAct g b = 3 := by decide +kernel
-
-def chordReflectFin (i : Fin 7) : Fin 7 := dihedralAct (3,true) i
-
-theorem chordReflectFin_chord : chordReflectFin 0 = 3 ∧ chordReflectFin 3 = 0 := by decide +kernel
-
-theorem normal_single_port_at_chord :
-    ∀ x : Fin 7, x ≠ 0 → x ≠ 3 →
-      (x = 1 ∨ x = 4 ∨ x = 5) ∨ (chordReflectFin x = 1 ∨ chordReflectFin x = 4 ∨ chordReflectFin x = 5) := by
-  decide +kernel
-
-theorem normal_two_ports_at_chord :
-    ∀ x y : Fin 7, x ≠ y → x ≠ 0 → x ≠ 3 → y ≠ 0 → y ≠ 3 →
-      (x < chordReflectFin x ∨ (x = chordReflectFin x ∧ y < chordReflectFin y)) ∨
-      (chordReflectFin x < x ∨ (chordReflectFin x = x ∧ chordReflectFin y < y)) := by decide +kernel
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.CycleIndex
 
@@ -2364,37 +1916,13 @@ theorem cycleVertex_adj {V : Type*} {G : SimpleGraph V} {u : V}
     · rw [h, cycleVertex_succ p hc j]
       exact (p.toSubgraph_adj_getVert j.isLt).symm
 
-theorem orderedPentagon {V : Type*} {G : SimpleGraph V} {u : V}
-    (p : G.Walk u u) (hc : p.IsCycle) (hl : p.length = 5) :
-    ∃ f : Fin 5 ↪ V, Set.range f = p.toSubgraph.verts ∧
-      ∀ i j, p.toSubgraph.Adj (f i) (f j) ↔ j = i + 1 ∨ i = j + 1 := by
-  let e : Fin 5 ≃ Fin p.length := finCongr hl.symm
-  let f : Fin 5 ↪ V := e.toEmbedding.trans (cycleVertex p hc)
-  refine ⟨f, ?_, ?_⟩
-  · rw [← cycleVertex_range p hc]
-    ext v
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact ⟨e i, rfl⟩
-    · rintro ⟨i, rfl⟩
-      obtain ⟨j, rfl⟩ := e.surjective i
-      exact ⟨j, rfl⟩
-  · intro i j
-    have hs (a : Fin 5) : polygonSucc (e a) = e (a+1) := by
-      apply Fin.ext
-      change (a.val+1) % p.length = (a+1).val
-      rw [hl]
-      simp [Fin.val_add]
-    change p.toSubgraph.Adj (cycleVertex p hc (e i)) (cycleVertex p hc (e j)) ↔ _
-    rw [cycleVertex_adj, hs i, hs j, e.injective.eq_iff, e.injective.eq_iff]
-
 end H1Prefix.CycleIndex
 namespace H1Prefix.CycleIndex
 
 open SimpleGraph
 
 theorem orderedCycle {V : Type*} {G : SimpleGraph V} {u : V} {n : Nat}
-    [NeZero n] (p : G.Walk u u) (hc : p.IsCycle) (hl : p.length = n) (hn : 1 < n) :
+    [NeZero n] (p : G.Walk u u) (hc : p.IsCycle) (hl : p.length = n) (hn : 1 < n := by decide) :
     ∃ f : Fin n ↪ V, Set.range f = p.toSubgraph.verts ∧
       ∀ i j, p.toSubgraph.Adj (f i) (f j) ↔ j = i + 1 ∨ i = j + 1 := by
   let e : Fin n ≃ Fin p.length := finCongr hl.symm
@@ -2437,11 +1965,6 @@ def chartNumber : Chart477 ≃ Fin 18 :=
   change 4 + (7 + i.val) = 11 + i.val
   omega
 
-def chartTag : Chart477 → Fin 3
-  | .inl _ => 0
-  | .inr (.inl _) => 1
-  | .inr (.inr _) => 2
-
 def chartRingAdj : Chart477 → Chart477 → Prop
   | .inl i, .inl j => ringAdj i j
   | .inr (.inl i), .inr (.inl j) => ringAdj i j
@@ -2453,193 +1976,13 @@ instance decidableChartRingAdj : DecidableRel chartRingAdj := by
   rcases x with i | (i | i) <;> rcases y with j | (j | j) <;>
     unfold chartRingAdj <;> try unfold ringAdj <;> infer_instance
 
-def chartMove (d : Dihedral 4) (a b : Dihedral 7) : Chart477 ≃ Chart477 :=
-  Equiv.sumCongr (dihedralEquiv d)
-    (Equiv.sumCongr (dihedralEquiv a) (dihedralEquiv b))
-
-theorem chartMove_preserves (d : Dihedral 4) (a b : Dihedral 7) (x y : Chart477) :
-    chartRingAdj (chartMove d a b x) (chartMove d a b y) ↔ chartRingAdj x y := by
-  rcases x with i | (i | i) <;> rcases y with j | (j | j)
-  · exact dihedral_ring_four d i j
-  · rfl
-  · rfl
-  · rfl
-  · exact dihedral_ring_seven a i j
-  · rfl
-  · rfl
-  · rfl
-  · exact dihedral_ring_seven b i j
-
-theorem chartTag_l : (ringVerts chartTag 0).card = 4 := by decide +kernel
-theorem chartTag_a : (ringVerts chartTag 1).card = 7 := by decide +kernel
-theorem chartTag_b : (ringVerts chartTag 2).card = 7 := by decide +kernel
-
-theorem chart_has_ring_edges (x y : Chart477) :
-  chartRingAdj x y ↔
-    (((chartNumber x).val, (chartNumber y).val) ∈ rings ∨
-     ((chartNumber y).val, (chartNumber x).val) ∈ rings) := by
-  have h : ∀ x y : Chart477,
-      chartRingAdj x y ↔
-        (((chartNumber x).val,(chartNumber y).val) ∈ rings ∨
-         ((chartNumber y).val,(chartNumber x).val) ∈ rings) := by decide +kernel
-  exact h x y
-
 end H1Prefix.FourSevenSeven
-
-
 
 namespace H1Prefix.FourSevenSeven
 
 open Finset
 
-def chartMatchingPair (m : Chart477 → Chart477) (a b : Nat) : Prop :=
-  ∃ x y : Chart477, (chartNumber x).val = a ∧ (chartNumber y).val = b ∧ m x = y
-
-def conjugateMate (e : Chart477 ≃ Chart477) (m : Chart477 → Chart477) : Chart477 → Chart477 :=
-  fun x => e (m (e.symm x))
-
-private theorem tagA_iff (x : Chart477) :
-    chartTag x = 1 ↔ ∃ i, x = A7 i := by
-  rcases x with i | (i | i)
-  · exact ⟨fun h => (show (0 : Fin 3) ≠ 1 by decide) |>.elim h, by rintro ⟨j,h⟩; cases h⟩
-  · exact ⟨fun _ => ⟨i,rfl⟩, fun _ => rfl⟩
-  · exact ⟨fun h => (show (2 : Fin 3) ≠ 1 by decide) |>.elim h, by rintro ⟨j,h⟩; cases h⟩
-
-private theorem tagB_iff (x : Chart477) :
-    chartTag x = 2 ↔ ∃ i, x = B7 i := by
-  rcases x with i | (i | i)
-  · exact ⟨fun h => (show (0 : Fin 3) ≠ 2 by decide) |>.elim h, by rintro ⟨j,h⟩; cases h⟩
-  · exact ⟨fun h => (show (1 : Fin 3) ≠ 2 by decide) |>.elim h, by rintro ⟨j,h⟩; cases h⟩
-  · exact ⟨fun _ => ⟨i,rfl⟩, fun _ => rfl⟩
-
-private theorem square_A_count (m : Chart477 → Chart477) :
-    (univ.filter fun i : Fin 4 => chartTag (m (L4 i)) = 1).card =
-      nPair chartTag m 0 1 := by
-  apply Finset.card_bij (fun i _ => L4 i)
-  · intro i h
-    simp only [pairedVerts,ringVerts,Finset.mem_filter,Finset.mem_univ,true_and] at h ⊢
-    exact ⟨rfl,h⟩
-  · intro i _ j _ h
-    exact Sum.inl.inj h
-  · intro x h
-    have h' : chartTag x = 0 ∧ chartTag (m x) = 1 := by
-      simpa [pairedVerts,ringVerts] using h
-    rcases x with i | (i | i)
-    · exact ⟨i,by simpa using h'.2,rfl⟩
-    · exact ((show (1 : Fin 3) ≠ 0 by decide) h'.1).elim
-    · exact ((show (2 : Fin 3) ≠ 0 by decide) h'.1).elim
-
-private def squareCompFirst (d : Fin 4) : Fin 4 := if d = 1 then 2 else 1
-
-private theorem squareComp_info (d : Fin 4) (hd : d = 1 ∨ d = 2) :
-    squareCompFirst d ≠ 0 ∧ squareCompFirst d ≠ d ∧
-      (3 : Fin 4) ≠ 0 ∧ (3 : Fin 4) ≠ d ∧ squareCompFirst d ≠ 3 ∧
-      (complementPair d.val).1 = (squareCompFirst d).val ∧
-      (complementPair d.val).2 = 3 := by
-  rcases hd with rfl | rfl <;> decide +kernel
-
-/-- Normalizes the four forced square-to-heptagon edges in the zero-chord
-branch. It needs the square-port count, not any ordered port data. -/
-theorem normalize_square_two_two (m : Chart477 → Chart477)
-    (hm : Function.Involutive m)
-    (hout : ∀ x : Fin 4, chartTag (m (L4 x)) ≠ 0)
-    (hcount : nPair chartTag m 0 1 = 2) :
-    ∃ (e : Chart477 ≃ Chart477) (fixed : List (Edge Nat)),
-      fixed ∈ noChordRoots ∧
-      (∀ x y, chartRingAdj (e x) (e y) ↔ chartRingAdj x y) ∧
-      (∀ x, chartTag (e x) = chartTag x) ∧
-      ∀ a b, (a,b) ∈ fixed → chartMatchingPair (conjugateMate e m) a b := by
-  let P := univ.filter fun i : Fin 4 => chartTag (m (L4 i)) = 1
-  have hp : P.card = 2 := (square_A_count m).trans hcount
-  obtain ⟨x,y,hxy,hP⟩ := Finset.card_eq_two.mp hp
-  have tagL (w : Fin 4) : chartTag (m (L4 w)) = 1 ↔ w = x ∨ w = y := by
-    have h : w ∈ P ↔ chartTag (m (L4 w)) = 1 := by simp [P]
-    rw [hP] at h
-    simpa using h.symm
-  obtain ⟨ax,hax⟩ := (tagA_iff _).1 ((tagL x).2 (Or.inl rfl))
-  obtain ⟨ay,hay⟩ := (tagA_iff _).1 ((tagL y).2 (Or.inr rfl))
-  have ha : ax ≠ ay := by
-    intro h
-    exact hxy (Sum.inl.inj (hm.injective (hax.trans (h ▸ hay.symm))))
-  obtain ⟨d,hx,hd⟩ := normal_four_two_ports x y hxy
-  let e4 := dihedralEquiv d
-  let D := e4 y
-  have hdD : D = 1 ∨ D = 2 := hd
-  let I := squareCompFirst D
-  let u := e4.symm I
-  let v := e4.symm 3
-  obtain ⟨hi0,hiD,hj0,hjD,hij,hci,hcj⟩ := squareComp_info D hdD
-  have hIx : u ≠ x := fun h => hi0 ((e4.apply_symm_apply I).symm.trans
-    ((congrArg e4 h).trans hx))
-  have hIy : u ≠ y := fun h => hiD ((e4.apply_symm_apply I).symm.trans (congrArg e4 h))
-  have hJx : v ≠ x := fun h => hj0 ((e4.apply_symm_apply 3).symm.trans
-    ((congrArg e4 h).trans hx))
-  have hJy : v ≠ y := fun h => hjD ((e4.apply_symm_apply 3).symm.trans (congrArg e4 h))
-  have outputB (w : Fin 4) (hwx : w ≠ x) (hwy : w ≠ y) :
-      ∃ b, m (L4 w) = B7 b := by
-    apply (tagB_iff _).1
-    have h0 := hout w
-    have h1 : chartTag (m (L4 w)) ≠ 1 := fun h =>
-      ((tagL w).1 h).elim hwx hwy
-    generalize chartTag (m (L4 w)) = i at *
-    fin_cases i
-    · exact (h0 rfl).elim
-    · exact (h1 rfl).elim
-    · rfl
-  obtain ⟨bu,hbu⟩ := outputB u hIx hIy
-  obtain ⟨bv,hbv⟩ := outputB v hJx hJy
-  have huv : u ≠ v := fun h => hij ((e4.apply_symm_apply I).symm.trans
-    ((congrArg e4 h).trans (e4.apply_symm_apply 3)))
-  have hb : bu ≠ bv := by
-    intro h
-    exact huv (Sum.inl.inj (hm.injective (hbu.trans (h ▸ hbv.symm))))
-  obtain ⟨da,ha0,ha23⟩ := normal_seven_two_ports ax ay ha
-  obtain ⟨db,hb0,hb23⟩ := normal_seven_two_ports bu bv hb
-  let A := dihedralAct da ay
-  let B := dihedralAct db bv
-  let e := chartMove d da db
-  let fixed : List (Edge Nat) :=
-    [(0,4),(D.val,4+A.val),((complementPair D.val).1,11),((complementPair D.val).2,11+B.val)]
-  have hdM : D.val ∈ ([1,2] : List Nat) := by rcases hdD with h | h <;> simp [h]
-  have haM : A.val ∈ ([1,2,3] : List Nat) := by
-    change _ at ha23
-    rcases ha23 with h | h | h <;> simp [A,h]
-  have hbM : B.val ∈ ([1,2,3] : List Nat) := by
-    rcases hb23 with h | h | h <;> simp [B,h]
-  have hf : fixed ∈ noChordRoots := by
-    unfold noChordRoots
-    refine List.mem_flatMap.mpr ⟨D.val,hdM,List.mem_flatMap.mpr ⟨A.val,haM,
-      List.mem_map.mpr ⟨B.val,hbM,?_⟩⟩⟩
-    unfold fixed
-    cases complementPair D.val
-    rfl
-  have ht (x : Chart477) : chartTag (e x) = chartTag x := by
-    rcases x with i | (i | i) <;> rfl
-  refine ⟨e,fixed,hf,chartMove_preserves d da db,ht,?_⟩
-  have htransport (i j : Chart477) (hh : m i = j) :
-      conjugateMate e m (e i) = e j := by simp [conjugateMate,hh]
-  have E4 (i : Fin 4) : e (L4 i) = L4 (e4 i) := rfl
-  have EA (i : Fin 7) : e (A7 i) = A7 (dihedralAct da i) := rfl
-  have EB (i : Fin 7) : e (B7 i) = B7 (dihedralAct db i) := rfl
-  have h0 : conjugateMate e m (L4 0) = A7 0 := by
-    have hz4 : e4 x = 0 := hx
-    simpa only [E4,EA,hz4,ha0] using htransport (L4 x) (A7 ax) hax
-  have hD : conjugateMate e m (L4 D) = A7 A := by
-    simpa only [E4,EA] using htransport (L4 y) (A7 ay) hay
-  have hI : conjugateMate e m (L4 I) = B7 0 := by
-    simpa only [E4,EB,u,Equiv.apply_symm_apply,hb0] using htransport (L4 u) (B7 bu) hbu
-  have h3 : conjugateMate e m (L4 3) = B7 B := by
-    simpa only [E4,EB,v,Equiv.apply_symm_apply] using htransport (L4 v) (B7 bv) hbv
-  intro p q hpq
-  simp only [fixed,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at hpq
-  rcases hpq with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-  · exact ⟨L4 0,A7 0,rfl,rfl,h0⟩
-  · exact ⟨L4 D,A7 A,rfl,rfl,hD⟩
-  · exact ⟨L4 I,B7 0,hci.symm,rfl,hI⟩
-  · exact ⟨L4 3,B7 B,hcj.symm,chartNumber_b B,h3⟩
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
@@ -2660,228 +2003,13 @@ private theorem free_iff (fixed : List (Edge Nat)) (v : Nat) :
       exact ⟨(a,b),h,e⟩
   rw [Bool.not_eq_true', ← Bool.not_eq_true, hA]
 
-theorem suffix_from_fixed (fixed : List (Edge Nat)) (mate : Nat → Nat)
-    (hm : ∀ v, mate (mate v) = v) (hn : ∀ v, mate v ≠ v)
-    (hV : ∀ v ∈ verts, mate v ∈ verts)
-    (hF : ∀ a b, (a,b) ∈ fixed → mate a = b)
-    (hFV : ∀ a b, (a,b) ∈ fixed → a ∈ verts ∧ b ∈ verts)
-    (hA : ∀ v ∈ verts, ¬ inFixed v fixed → allowed v (mate v) = true) :
-    ∃ m : List (Edge Nat), Suffix allowed (freeFromFixed fixed) m ∧
-      ∀ a b, ((a,b) ∈ fixed ++ m ∨ (b,a) ∈ fixed ++ m) ↔ a ∈ verts ∧ mate a = b := by
-  have hFC (v : Nat) (h : inFixed v fixed) : inFixed (mate v) fixed := by
-    obtain ⟨a,b,hab,hv⟩ := h
-    rcases hv with hv | hv
-    · exact ⟨a,b,hab,Or.inr ((congrArg mate hv).trans (hF a b hab))⟩
-    · have h := hm a
-      rw [hF a b hab] at h
-      exact ⟨a,b,hab,Or.inl ((congrArg mate hv).trans h)⟩
-  have hnFree : (freeFromFixed fixed).Nodup := by
-    unfold freeFromFixed verts
-    exact List.nodup_range.filter _
-  have hFree (v : Nat) (hv : v ∈ freeFromFixed fixed) : mate v ∈ freeFromFixed fixed := by
-    obtain ⟨hv',hnv⟩ := (free_iff fixed v).mp hv
-    apply (free_iff fixed (mate v)).mpr
-    exact ⟨hV v hv', fun h => hnv (hm v ▸ hFC (mate v) h)⟩
-  obtain ⟨m,hSuffix,he⟩ := suffix_of_closed_matching allowed mate hm hn _ hnFree hFree
-    (fun v hv => hA v ((free_iff fixed v).mp hv).1 ((free_iff fixed v).mp hv).2)
-  refine ⟨m,hSuffix,?_⟩
-  intro a b
-  simp only [List.mem_append]
-  constructor
-  · rintro ((hab | hab) | (hba | hba))
-    · exact ⟨(hFV a b hab).1,hF a b hab⟩
-    · have h := (he a b).1 (Or.inl hab)
-      exact ⟨((free_iff fixed a).1 h.1).1,h.2⟩
-    · have h := hm b
-      rw [hF b a hba] at h
-      exact ⟨(hFV b a hba).2,h⟩
-    · have h := (he a b).1 (Or.inr hba)
-      exact ⟨((free_iff fixed a).1 h.1).1,h.2⟩
-  · rintro ⟨ha,hab⟩
-    by_cases hf : inFixed a fixed
-    · obtain ⟨x,y,hxy,h⟩ := hf
-      rcases h with rfl | rfl
-      · have hh : b = y := hab.symm.trans (hF a y hxy)
-        rw [hh]
-        exact Or.inl (Or.inl hxy)
-      · have hm' := hm x
-        rw [hF x a hxy] at hm'
-        have hh : b = x := hab.symm.trans hm'
-        rw [hh]
-        exact Or.inr (Or.inl hxy)
-    · have hf' : a ∈ freeFromFixed fixed := (free_iff fixed a).2 ⟨ha,hf⟩
-      rcases (he a b).2 ⟨hf',hab⟩ with h | h
-      · exact Or.inl (Or.inr h)
-      · exact Or.inr (Or.inr h)
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
 open H1Prefix.Seals
 
-def chartNatMate (m : Chart477 → Chart477) (v : Nat) : Nat :=
-  if h : v < 18 then (chartNumber (m (chartNumber.symm ⟨v,h⟩))).val
-  else if v % 2 = 0 then v+1 else v-1
-
-theorem chartNatMate_code (m : Chart477 → Chart477) (x : Chart477) :
-    chartNatMate m (chartNumber x).val = (chartNumber (m x)).val := by
-  unfold chartNatMate
-  rw [dif_pos (chartNumber x).isLt]
-  have h : (⟨(chartNumber x).val,(chartNumber x).isLt⟩ : Fin 18) = chartNumber x := Fin.ext rfl
-  rw [h, chartNumber.symm_apply_apply]
-
-private theorem chartNatMate_props (m : Chart477 → Chart477)
-    (hm : Function.Involutive m) (hn : ∀ x, m x ≠ x) :
-    (∀ v, chartNatMate m (chartNatMate m v) = v) ∧
-    (∀ v, chartNatMate m v ≠ v) ∧
-    (∀ v ∈ verts, chartNatMate m v ∈ verts) := by
-  constructor
-  · intro v
-    by_cases h : v < 18
-    · let x := chartNumber.symm ⟨v,h⟩
-      have hcode : (chartNumber x).val = v := congrArg Fin.val (chartNumber.apply_symm_apply ⟨v,h⟩)
-      rw [← hcode, chartNatMate_code,chartNatMate_code,hm]
-    · by_cases hev : v%2 = 0
-      · have h1 : ¬ v+1 < 18 := by omega
-        have ho1 : (v+1)%2 ≠ 0 := by omega
-        have he : chartNatMate m v = v+1 := by unfold chartNatMate; rw [dif_neg h,if_pos hev]
-        rw [he]
-        unfold chartNatMate
-        rw [dif_neg h1, if_neg ho1]
-        omega
-      · have h1 : ¬ v-1 < 18 := by omega
-        have he1 : (v-1)%2 = 0 := by omega
-        have he : chartNatMate m v = v-1 := by unfold chartNatMate; rw [dif_neg h,if_neg hev]
-        rw [he]
-        unfold chartNatMate
-        rw [dif_neg h1,if_pos he1]
-        omega
-  constructor
-  · intro v
-    by_cases h : v < 18
-    · let x := chartNumber.symm ⟨v,h⟩
-      have hcode : (chartNumber x).val = v := congrArg Fin.val (chartNumber.apply_symm_apply ⟨v,h⟩)
-      rw [← hcode, chartNatMate_code]
-      intro hh
-      exact hn x (chartNumber.injective (Fin.ext hh))
-    · unfold chartNatMate
-      rw [dif_neg h]
-      split <;> omega
-  · intro v hv
-    have h : v < 18 := by simpa [verts] using hv
-    let x := chartNumber.symm ⟨v,h⟩
-    have hcode : (chartNumber x).val = v := congrArg Fin.val (chartNumber.apply_symm_apply ⟨v,h⟩)
-    rw [← hcode, chartNatMate_code]
-    exact List.mem_range.mpr (chartNumber (m x)).isLt
-
-private theorem noChordUsesSquare (fixed : List (Edge Nat)) (hf : fixed ∈ noChordRoots)
-    (v : Nat) (hv : v < 4) : inFixed v fixed := by
-  unfold noChordRoots at hf
-  obtain ⟨d,hd,hf⟩ := List.mem_flatMap.mp hf
-  obtain ⟨a,ha,hf⟩ := List.mem_flatMap.mp hf
-  obtain ⟨b,hb,hf⟩ := List.mem_map.mp hf
-  have hd' : d=1 ∨ d=2 := by simpa using hd
-  rw [← hf]
-  have h : v=0 ∨ v=1 ∨ v=2 ∨ v=3 := by omega
-  rcases hd' with rfl | rfl
-  · rcases h with rfl | rfl | rfl | rfl
-    · exact ⟨0,4,by simp [complementPair],Or.inl rfl⟩
-    · exact ⟨1,4+a,by simp [complementPair],Or.inl rfl⟩
-    · exact ⟨2,11,by simp [complementPair],Or.inl rfl⟩
-    · exact ⟨3,11+b,by simp [complementPair],Or.inl rfl⟩
-  · rcases h with rfl | rfl | rfl | rfl
-    · exact ⟨0,4,by simp [complementPair],Or.inl rfl⟩
-    · exact ⟨1,11,by simp [complementPair],Or.inl rfl⟩
-    · exact ⟨2,4+a,by simp [complementPair],Or.inl rfl⟩
-    · exact ⟨3,11+b,by simp [complementPair],Or.inl rfl⟩
-
-private theorem chartNatMate_match (m : Chart477 → Chart477) (a b : Nat)
-    (h : chartMatchingPair m a b) :
-    a ∈ verts ∧ b ∈ verts ∧ chartNatMate m a = b := by
-  obtain ⟨x,y,hx,hy,hxy⟩ := h
-  subst a b
-  exact ⟨by simpa [verts] using (chartNumber x).isLt,
-    by simpa [verts] using (chartNumber y).isLt, by rw [chartNatMate_code,hxy]⟩
-
-theorem normalized_noChord_with_suffix (m : Chart477 → Chart477)
-    (hm : Function.Involutive m) (hcross : ∀ x, chartTag (m x) ≠ chartTag x)
-    (hcount : nPair chartTag m 0 1 = 2) :
-    ∃ (e : Chart477 ≃ Chart477) (fixed sfx : List (Edge Nat)),
-      fixed ∈ canonicalRoots ∧ Suffix allowed (freeFromFixed fixed) sfx ∧
-      (∀ x y, chartRingAdj (e x) (e y) ↔ chartRingAdj x y) ∧
-      (∀ a b, ((a,b) ∈ fixed ++ sfx ∨ (b,a) ∈ fixed ++ sfx) ↔
-        a ∈ verts ∧ chartNatMate (conjugateMate e m) a = b) := by
-  obtain ⟨e,fixed,hfixed,hRing,heTag,hmatch⟩ :=
-    normalize_square_two_two m hm (fun x => hcross (L4 x)) hcount
-  let M := conjugateMate e m
-  have hM : Function.Involutive M := by
-    intro x
-    simp only [M,conjugateMate,Equiv.symm_apply_apply,hm (e.symm x),Equiv.apply_symm_apply]
-  have hcrossM (x : Chart477) : chartTag (M x) ≠ chartTag x := by
-    intro h
-    change chartTag (e (m (e.symm x))) = chartTag x at h
-    have htag := heTag (e.symm x)
-    rw [e.apply_symm_apply] at htag
-    exact hcross (e.symm x) (by rwa [heTag,htag] at h)
-  have hNM (x : Chart477) : M x ≠ x := by
-    intro h
-    exact hcrossM x (congrArg chartTag h)
-  let mate := chartNatMate M
-  obtain ⟨hInv,hN,hV⟩ := chartNatMate_props M hM hNM
-  have hF (a b : Nat) (h : (a,b) ∈ fixed) : mate a = b :=
-    (chartNatMate_match M a b (hmatch a b h)).2.2
-  have hFV (a b : Nat) (h : (a,b) ∈ fixed) : a ∈ verts ∧ b ∈ verts :=
-    ⟨(chartNatMate_match M a b (hmatch a b h)).1,
-     (chartNatMate_match M a b (hmatch a b h)).2.1⟩
-  have hFC (v : Nat) (hv : inFixed v fixed) : inFixed (mate v) fixed := by
-    obtain ⟨a,b,hab,hv⟩ := hv
-    rcases hv with hv | hv
-    · exact ⟨a,b,hab,Or.inr ((congrArg mate hv).trans (hF _ _ hab))⟩
-    · have h : mate (mate a) = a := hInv a
-      rw [hF _ _ hab] at h
-      exact ⟨a,b,hab,Or.inl ((congrArg mate hv).trans h)⟩
-  have hA (v : Nat) (hv : v ∈ verts) (hfree : ¬ inFixed v fixed) :
-      allowed v (mate v) = true := by
-    have hv18 : v < 18 := by simpa [verts] using hv
-    let x := chartNumber.symm ⟨v,hv18⟩
-    have hcode : (chartNumber x).val = v := congrArg Fin.val (chartNumber.apply_symm_apply ⟨v,hv18⟩)
-    have hnk : ¬ inFixed (mate v) fixed := fun h => hfree (hInv v ▸ hFC (mate v) h)
-    change allowed v (chartNatMate M v) = true
-    rw [← hcode, chartNatMate_code]
-    have h4x : 4 ≤ (chartNumber x).val := by
-      rw [hcode]
-      by_contra h
-      exact hfree (noChordUsesSquare fixed hfixed v (by omega))
-    have h4y : 4 ≤ (chartNumber (M x)).val := by
-      have heq : (chartNumber (M x)).val = mate v := by
-        dsimp [mate]; rw [← hcode,chartNatMate_code]
-      rw [heq]
-      by_contra h
-      exact hnk (noChordUsesSquare fixed hfixed _ (by omega))
-    have hc := hcrossM x
-    generalize hk : M x = y at h4y hc ⊢
-    rcases x with i | (i | i) <;> rcases y with j | (j | j) <;>
-      simp only [chartNumber_l,chartNumber_a,chartNumber_b,chartTag] at h4x h4y hc ⊢
-    all_goals try exact (hc rfl).elim
-    all_goals
-      have hi := i.isLt
-      have hj := j.isLt
-      first
-      | omega
-      | have h1 : 4 + i.val < 11 := by omega
-        have h2 : ¬ 11 + j.val < 11 := by omega
-        simp [allowed,h1,h2] <;> done
-      | have h1 : ¬ 11 + i.val < 11 := by omega
-        have h2 : 4 + j.val < 11 := by omega
-        simp [allowed,h1,h2] <;> done
-  obtain ⟨sfx,hs,he⟩ := suffix_from_fixed fixed mate hInv hN hV hF hFV hA
-  have hc : fixed ∈ canonicalRoots := by simp [canonicalRoots,hfixed]
-  exact ⟨e,fixed,sfx,hc,hs,hRing,he⟩
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
@@ -2889,746 +2017,48 @@ open Finset
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- With two internal matched endpoints there is exactly one chord, including the
-proof that all other matched endpoints are external to that ring. -/
-theorem unique_chord_of_diag_two (tag : V → Fin 3) (mate : V → V)
-    (hm : Function.Involutive mate) (hn : ∀ x, mate x ≠ x)
-    (i : Fin 3) (h : nPair tag mate i i = 2) :
-    ∃ x y : V, x ≠ y ∧ tag x = i ∧ tag y = i ∧ mate x = y ∧ mate y = x ∧
-      ∀ z, (tag z = i ∧ tag (mate z) = i) ↔ z = x ∨ z = y := by
-  have hCard : (pairedVerts tag mate i i).card = 2 := h
-  obtain ⟨x,y,hxy,hS⟩ := Finset.card_eq_two.mp hCard
-  have hiff (z : V) : (tag z = i ∧ tag (mate z) = i) ↔ z = x ∨ z = y := by
-    have hE : z ∈ pairedVerts tag mate i i ↔ tag z = i ∧ tag (mate z) = i := by
-      simp [pairedVerts,ringVerts]
-    rw [hS] at hE
-    simpa using hE.symm
-  have hx := (hiff x).mpr (Or.inl rfl)
-  have hy := (hiff y).mpr (Or.inr rfl)
-  have hmxy : mate x = y := by
-    have h' := (hiff (mate x)).1 ⟨hx.2, (congrArg tag (hm x)).trans hx.1⟩
-    exact h'.resolve_left (hn x)
-  have hmyx : mate y = x := by simpa only [hmxy] using hm x
-  exact ⟨x,y,hxy,hx.1,hy.1,hmxy,hmyx,hiff⟩
-
-theorem ring_no_chord_of_diag_zero (tag : V → Fin 3) (mate : V → V)
-    (i : Fin 3) (h : nPair tag mate i i = 0) (v : V) (hv : tag v = i) :
-    tag (mate v) ≠ i := by
-  intro hmv
-  have hv' : v ∈ pairedVerts tag mate i i := by simp [pairedVerts,ringVerts,hv,hmv]
-  have hzero : pairedVerts tag mate i i = ∅ := Finset.card_eq_zero.mp h
-  rw [hzero] at hv'
-  simp at hv'
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
-set_option synthInstance.maxSize 1000 in
-theorem normalize_chord_ordered_pair :
-    ∀ s t x y : Fin 7, (t = s+3 ∨ s = t+3) →
-      x ≠ y → x ≠ s → x ≠ t → y ≠ s → y ≠ t →
-      ∃ g : Dihedral 7,
-        ((dihedralAct g s = 0 ∧ dihedralAct g t = 3) ∨
-         (dihedralAct g s = 3 ∧ dihedralAct g t = 0)) ∧
-        ((dihedralAct g x).val,(dihedralAct g y).val) ∈ orderedPorts := by
-  decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
-theorem normalize_chord_ordered_single :
-    ∀ s t x : Fin 7, (t = s+3 ∨ s = t+3) → x ≠ s → x ≠ t →
-      ∃ g : Dihedral 7,
-        ((dihedralAct g s = 0 ∧ dihedralAct g t = 3) ∨
-         (dihedralAct g s = 3 ∧ dihedralAct g t = 0)) ∧
-        (dihedralAct g x).val ∈ ([1,4,5] : List Nat) := by
-  decide +kernel
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
 open Finset
 
-theorem normalize_one_chord_root (m : Chart477 → Chart477)
-    (hm : Function.Involutive m)
-    (hout : ∀ x : Fin 4, chartTag (m (L4 x)) ≠ 0)
-    (hcount : nPair chartTag m 0 1 = 1)
-    (sA tA : Fin 7) (apartA : tA = sA+3 ∨ sA = tA+3)
-    (mA : m (A7 sA) = A7 tA) :
-    ∃ (e : Chart477 ≃ Chart477) (fixed : List (Edge Nat)),
-      fixed ∈ oneChordRoots ∧
-      (∀ x y, chartRingAdj (e x) (e y) ↔ chartRingAdj x y) ∧
-      (∀ x, chartTag (e x) = chartTag x) ∧
-      ∀ a b, (a,b) ∈ fixed → chartMatchingPair (conjugateMate e m) a b := by
-  let P := univ.filter fun i : Fin 4 => chartTag (m (L4 i)) = 1
-  have hp : P.card = 1 := (square_A_count m).trans hcount
-  obtain ⟨x,hP⟩ := Finset.card_eq_one.mp hp
-  have tagL (w : Fin 4) : chartTag (m (L4 w)) = 1 ↔ w = x := by
-    have h : w ∈ P ↔ chartTag (m (L4 w)) = 1 := by simp [P]
-    rw [hP] at h
-    simpa using h.symm
-  obtain ⟨ax,hax⟩ := (tagA_iff _).1 ((tagL x).2 rfl)
-  obtain ⟨d,hx⟩ := normal_four_single x
-  let e4 := dihedralEquiv d
-  have hz4 : e4 x = 0 := hx
-  have outputB (j : Fin 4) (hj : j ≠ 0) :
-      ∃ b, m (L4 (e4.symm j)) = B7 b := by
-    let w := e4.symm j
-    have hwx : w ≠ x := fun h => hj ((e4.apply_symm_apply j).symm.trans
-      ((congrArg e4 h).trans hz4))
-    apply (tagB_iff _).1
-    have h0 := hout w
-    have h1 : chartTag (m (L4 w)) ≠ 1 := fun h => hwx ((tagL w).1 h)
-    change chartTag (m (L4 w)) = 2
-    generalize chartTag (m (L4 w)) = i at *
-    fin_cases i
-    · exact (h0 rfl).elim
-    · exact (h1 rfl).elim
-    · rfl
-  obtain ⟨b1,hb1⟩ := outputB 1 (by decide)
-  obtain ⟨b2,hb2⟩ := outputB 2 (by decide)
-  obtain ⟨b3,hb3⟩ := outputB 3 (by decide)
-  have hdiff (i j : Fin 4) (a b : Fin 7)
-      (hi : m (L4 (e4.symm i)) = B7 a) (hj : m (L4 (e4.symm j)) = B7 b)
-      (hij : i ≠ j) : a ≠ b := by
-    intro h
-    have hh := Sum.inl.inj (hm.injective (hi.trans (h ▸ hj.symm)))
-    exact hij (e4.symm.injective hh)
-  have mAr : m (A7 tA) = A7 sA := by rw [← mA,hm]
-  have hAS : ax ≠ sA := by
-    intro hh
-    subst ax
-    have hf := hm.injective (hax.trans mAr.symm)
-    cases hf
-  have hAT : ax ≠ tA := by
-    intro hh
-    subst ax
-    have hf := hm.injective (hax.trans mA.symm)
-    cases hf
-  obtain ⟨da,hca,haP⟩ := normalize_chord_ordered_single sA tA ax apartA hAS hAT
-  obtain ⟨db,hb0,hb123,hb3ne0,hb3ne2⟩ := normal_seven_three_ports b1 b2 b3
-    (hdiff _ _ _ _ hb1 hb2 (by decide))
-    (hdiff _ _ _ _ hb1 hb3 (by decide))
-    (hdiff _ _ _ _ hb2 hb3 (by decide))
-  let A := dihedralAct da ax
-  let B := dihedralAct db b2
-  let C := dihedralAct db b3
-  let e := chartMove d da db
-  let fixed : List (Edge Nat) := [(4,7),(0,4+A.val),(1,11),(2,11+B.val),(3,11+C.val)]
-  have hbM : B.val ∈ ([1,2,3] : List Nat) := by
-    rcases hb123 with h | h | h <;> simp [B,h]
-  have hcM : C.val ∈ ([1,2,3,4,5,6] : List Nat) := by
-    have hC0 : C.val ≠ 0 := fun h => hb3ne0 (Fin.ext h)
-    have hC7 := C.isLt
-    simp only [List.mem_cons,List.not_mem_nil,or_false]
-    omega
-  have hcB : C.val ≠ B.val := fun h => hb3ne2 (Fin.ext h)
-  have hf : fixed ∈ oneChordRoots := by
-    unfold oneChordRoots
-    exact List.mem_flatMap.mpr ⟨A.val,haP,List.mem_flatMap.mpr ⟨B.val,hbM,
-      List.mem_map.mpr ⟨C.val,List.mem_filter.mpr ⟨hcM,bne_iff_ne.mpr hcB⟩,rfl⟩⟩⟩
-  have ht (x : Chart477) : chartTag (e x) = chartTag x := by
-    rcases x with i | (i | i) <;> rfl
-  refine ⟨e,fixed,hf,chartMove_preserves d da db,ht,?_⟩
-  have hp (i j : Chart477) (hh : m i = j) :
-      conjugateMate e m (e i) = e j := by simp [conjugateMate,hh]
-  have E4 (i : Fin 4) : e (L4 i) = L4 (e4 i) := rfl
-  have EA (i : Fin 7) : e (A7 i) = A7 (dihedralAct da i) := rfl
-  have EB (i : Fin 7) : e (B7 i) = B7 (dihedralAct db i) := rfl
-  have hchA : conjugateMate e m (A7 0) = A7 3 := by
-    rcases hca with ⟨hh1,hh2⟩ | ⟨hh1,hh2⟩
-    · simpa only [EA,hh1,hh2] using hp (A7 sA) (A7 tA) mA
-    · simpa only [EA,hh1,hh2] using hp (A7 tA) (A7 sA) mAr
-  have h0 : conjugateMate e m (L4 0) = A7 A := by
-    simpa only [E4,EA,hz4] using hp (L4 x) (A7 ax) hax
-  have h1 : conjugateMate e m (L4 1) = B7 0 := by
-    simpa only [E4,EB,Equiv.apply_symm_apply,hb0] using hp (L4 (e4.symm 1)) (B7 b1) hb1
-  have h2 : conjugateMate e m (L4 2) = B7 B := by
-    simpa only [E4,EB,Equiv.apply_symm_apply] using hp (L4 (e4.symm 2)) (B7 b2) hb2
-  have h3 : conjugateMate e m (L4 3) = B7 C := by
-    simpa only [E4,EB,Equiv.apply_symm_apply] using hp (L4 (e4.symm 3)) (B7 b3) hb3
-  intro p q hpq
-  simp only [fixed,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at hpq
-  rcases hpq with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-  · exact ⟨A7 0,A7 3,rfl,rfl,hchA⟩
-  · exact ⟨L4 0,A7 A,rfl,rfl,h0⟩
-  · exact ⟨L4 1,B7 0,rfl,rfl,h1⟩
-  · exact ⟨L4 2,B7 B,rfl,chartNumber_b B,h2⟩
-  · exact ⟨L4 3,B7 C,rfl,chartNumber_b C,h3⟩
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
 open Finset
 
-theorem normalize_two_chord_root (m : Chart477 → Chart477)
-    (hm : Function.Involutive m)
-    (hout : ∀ x : Fin 4, chartTag (m (L4 x)) ≠ 0)
-    (hcount : nPair chartTag m 0 1 = 2)
-    (sA tA sB tB : Fin 7)
-    (apartA : tA = sA+3 ∨ sA = tA+3) (apartB : tB = sB+3 ∨ sB = tB+3)
-    (mA : m (A7 sA) = A7 tA) (mB : m (B7 sB) = B7 tB) :
-    ∃ (e : Chart477 ≃ Chart477) (fixed : List (Edge Nat)),
-      fixed ∈ twoChordRoots ∧
-      (∀ x y, chartRingAdj (e x) (e y) ↔ chartRingAdj x y) ∧
-      (∀ x, chartTag (e x) = chartTag x) ∧
-      ∀ a b, (a,b) ∈ fixed → chartMatchingPair (conjugateMate e m) a b := by
-  let P := univ.filter fun i : Fin 4 => chartTag (m (L4 i)) = 1
-  have hp : P.card = 2 := (square_A_count m).trans hcount
-
-  obtain ⟨x,y,hxy,hP⟩ := Finset.card_eq_two.mp hp
-  have tagL (w : Fin 4) : chartTag (m (L4 w)) = 1 ↔ w = x ∨ w = y := by
-    have h : w ∈ P ↔ chartTag (m (L4 w)) = 1 := by simp [P]
-    rw [hP] at h
-    simpa using h.symm
-  obtain ⟨ax,hax⟩ := (tagA_iff _).1 ((tagL x).2 (Or.inl rfl))
-  obtain ⟨ay,hay⟩ := (tagA_iff _).1 ((tagL y).2 (Or.inr rfl))
-  have ha : ax ≠ ay := by
-    intro h
-    exact hxy (Sum.inl.inj (hm.injective (hax.trans (h ▸ hay.symm))))
-  obtain ⟨d,hx,hd⟩ := normal_four_two_ports x y hxy
-  let e4 := dihedralEquiv d
-  let D := e4 y
-  have hdD : D = 1 ∨ D = 2 := hd
-  let I := squareCompFirst D
-  let u := e4.symm I
-  let v := e4.symm 3
-  obtain ⟨hi0,hiD,hj0,hjD,hij,hci,hcj⟩ := squareComp_info D hdD
-  have hIx : u ≠ x := fun h => hi0 ((e4.apply_symm_apply I).symm.trans
-    ((congrArg e4 h).trans hx))
-  have hIy : u ≠ y := fun h => hiD ((e4.apply_symm_apply I).symm.trans (congrArg e4 h))
-  have hJx : v ≠ x := fun h => hj0 ((e4.apply_symm_apply 3).symm.trans
-    ((congrArg e4 h).trans hx))
-  have hJy : v ≠ y := fun h => hjD ((e4.apply_symm_apply 3).symm.trans (congrArg e4 h))
-  have outputB (w : Fin 4) (hwx : w ≠ x) (hwy : w ≠ y) :
-      ∃ b, m (L4 w) = B7 b := by
-    apply (tagB_iff _).1
-    have h0 := hout w
-    have h1 : chartTag (m (L4 w)) ≠ 1 := fun h =>
-      ((tagL w).1 h).elim hwx hwy
-    generalize chartTag (m (L4 w)) = i at *
-    fin_cases i
-    · exact (h0 rfl).elim
-    · exact (h1 rfl).elim
-    · rfl
-  obtain ⟨bu,hbu⟩ := outputB u hIx hIy
-  obtain ⟨bv,hbv⟩ := outputB v hJx hJy
-  have huv : u ≠ v := fun h => hij ((e4.apply_symm_apply I).symm.trans
-    ((congrArg e4 h).trans (e4.apply_symm_apply 3)))
-  have hb : bu ≠ bv := by
-    intro h
-    exact huv (Sum.inl.inj (hm.injective (hbu.trans (h ▸ hbv.symm))))
-  have mAr : m (A7 tA) = A7 sA := by rw [← mA,hm]
-  have mBr : m (B7 tB) = B7 sB := by rw [← mB,hm]
-  have awayA (v : Fin 4) (w : Fin 7) (h : m (L4 v) = A7 w) : w ≠ sA ∧ w ≠ tA := by
-    constructor
-    · intro hh
-      subst w
-      have hf := hm.injective (h.trans mAr.symm)
-      cases hf
-    · intro hh
-      subst w
-      have hf := hm.injective (h.trans mA.symm)
-      cases hf
-  have awayB (v : Fin 4) (w : Fin 7) (h : m (L4 v) = B7 w) : w ≠ sB ∧ w ≠ tB := by
-    constructor
-    · intro hh
-      subst w
-      have hf := hm.injective (h.trans mBr.symm)
-      cases hf
-    · intro hh
-      subst w
-      have hf := hm.injective (h.trans mB.symm)
-      cases hf
-  obtain ⟨da,hca,haPairs⟩ := normalize_chord_ordered_pair sA tA ax ay apartA ha
-    (awayA _ _ hax).1 (awayA _ _ hax).2 (awayA _ _ hay).1 (awayA _ _ hay).2
-  obtain ⟨db,hcb,hbPairs⟩ := normalize_chord_ordered_pair sB tB bu bv apartB hb
-    (awayB _ _ hbu).1 (awayB _ _ hbu).2 (awayB _ _ hbv).1 (awayB _ _ hbv).2
-  let A0 := dihedralAct da ax
-  let A1 := dihedralAct da ay
-  let B0 := dihedralAct db bu
-  let B1 := dihedralAct db bv
-  let e := chartMove d da db
-  let fixed : List (Edge Nat) :=
-    [(4,7),(11,14),(0,4+A0.val),(D.val,4+A1.val),
-      ((complementPair D.val).1,11+B0.val),((complementPair D.val).2,11+B1.val)]
-  have hdM : D.val ∈ ([1,2] : List Nat) := by rcases hdD with h | h <;> simp [h]
-  have hf : fixed ∈ twoChordRoots := by
-    unfold twoChordRoots
-    refine List.mem_flatMap.mpr ⟨D.val,hdM,List.mem_flatMap.mpr
-      ⟨(A0.val,A1.val),haPairs,List.mem_map.mpr ⟨(B0.val,B1.val),hbPairs,?_⟩⟩⟩
-    unfold fixed
-    cases complementPair D.val
-    rfl
-  have ht (x : Chart477) : chartTag (e x) = chartTag x := by
-    rcases x with i | (i | i) <;> rfl
-  refine ⟨e,fixed,hf,chartMove_preserves d da db,ht,?_⟩
-  have htransport (i j : Chart477) (hh : m i = j) :
-      conjugateMate e m (e i) = e j := by simp [conjugateMate,hh]
-  have E4 (i : Fin 4) : e (L4 i) = L4 (e4 i) := rfl
-  have EA (i : Fin 7) : e (A7 i) = A7 (dihedralAct da i) := rfl
-  have EB (i : Fin 7) : e (B7 i) = B7 (dihedralAct db i) := rfl
-  have hchA : conjugateMate e m (A7 0) = A7 3 := by
-    rcases hca with ⟨hh1,hh2⟩ | ⟨hh1,hh2⟩
-    · simpa only [EA,hh1,hh2] using htransport (A7 sA) (A7 tA) mA
-    · simpa only [EA,hh1,hh2] using htransport (A7 tA) (A7 sA) mAr
-  have hchB : conjugateMate e m (B7 0) = B7 3 := by
-    rcases hcb with ⟨hh1,hh2⟩ | ⟨hh1,hh2⟩
-    · simpa only [EB,hh1,hh2] using htransport (B7 sB) (B7 tB) mB
-    · simpa only [EB,hh1,hh2] using htransport (B7 tB) (B7 sB) mBr
-  have h0 : conjugateMate e m (L4 0) = A7 A0 := by
-    have hz4 : e4 x = 0 := hx
-    simpa only [E4,EA,hz4] using htransport (L4 x) (A7 ax) hax
-  have hD : conjugateMate e m (L4 D) = A7 A1 := by
-    simpa only [E4,EA] using htransport (L4 y) (A7 ay) hay
-  have hI : conjugateMate e m (L4 I) = B7 B0 := by
-    simpa only [E4,EB,u,Equiv.apply_symm_apply] using htransport (L4 u) (B7 bu) hbu
-  have h3 : conjugateMate e m (L4 3) = B7 B1 := by
-    simpa only [E4,EB,v,Equiv.apply_symm_apply] using htransport (L4 v) (B7 bv) hbv
-  intro p q hpq
-  simp only [fixed,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at hpq
-  rcases hpq with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-  · exact ⟨A7 0,A7 3,rfl,rfl,hchA⟩
-  · exact ⟨B7 0,B7 3,rfl,rfl,hchB⟩
-  · exact ⟨L4 0,A7 A0,rfl,rfl,h0⟩
-  · exact ⟨L4 D,A7 A1,rfl,rfl,hD⟩
-  · exact ⟨L4 I,B7 B0,hci.symm,chartNumber_b B0,hI⟩
-  · exact ⟨L4 3,B7 B1,hcj.symm,chartNumber_b B1,h3⟩
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
 open Finset H1Prefix.Seals
 
-theorem nPair_conjugate (m : Chart477 → Chart477) (e : Chart477 ≃ Chart477)
-    (he : ∀ x, chartTag (e x) = chartTag x) (i j : Fin 3) :
-    nPair chartTag (conjugateMate e m) i j = nPair chartTag m i j := by
-  apply Finset.card_bij (fun x _ => e.symm x)
-  · intro x hx
-    have hx' : chartTag x = i ∧ chartTag (conjugateMate e m x) = j := by
-      simpa [pairedVerts,ringVerts] using hx
-    have hxx := he (e.symm x)
-    rw [e.apply_symm_apply] at hxx
-    simp [conjugateMate,he] at hx'
-    simpa [pairedVerts,ringVerts] using
-      (show chartTag (e.symm x) = i ∧ chartTag (m (e.symm x)) = j from
-        ⟨hxx.symm.trans hx'.1,hx'.2⟩)
-  · intro x _ y _ h
-    exact e.symm.injective h
-  · intro x hx
-    refine ⟨e x, ?_, e.symm_apply_apply x⟩
-    simpa [pairedVerts,ringVerts,conjugateMate,he] using hx
-
-private theorem rootsUseSquare (fixed : List (Edge Nat)) (hf : fixed ∈ canonicalRoots)
-    (v : Nat) (hv : v < 4) : inFixed v fixed := by
-  have hAll : canonicalRoots.all (fun f =>
-      ([0,1,2,3] : List Nat).all (fun v => f.any (fun p => v == p.1 || v == p.2))) = true := by
-    decide +kernel
-  have hvL : v ∈ ([0,1,2,3] : List Nat) := by
-    simp only [List.mem_cons,List.not_mem_nil,or_false]
-    omega
-  have h := List.all_eq_true.mp (List.all_eq_true.mp hAll fixed hf) v hvL
-  obtain ⟨⟨a,b⟩,hF,hM⟩ := List.any_eq_true.mp h
-  exact ⟨a,b,hF,by simpa only [Bool.or_eq_true,beq_iff_eq] using hM⟩
-
-private theorem fixed_code_match (m : Chart477 → Chart477)
-    (a b : Chart477) (h : chartMatchingPair m (chartNumber a).val (chartNumber b).val) :
-    m a = b := by
-  obtain ⟨x,y,hx,hy,hxy⟩ := h
-  have ex : x = a := chartNumber.injective (Fin.ext hx)
-  have ey : y = b := chartNumber.injective (Fin.ext hy)
-  rwa [ex,ey] at hxy
-
-private theorem internal_fixed_of_card_two (m : Chart477 → Chart477)
-    (hm : Function.Involutive m) (i : Fin 3) (hD : nPair chartTag m i i = 2)
-    (fixed : List (Edge Nat)) (a b : Chart477) (ha : chartTag a = i) (hb : chartTag b = i)
-    (hab : a ≠ b) (hma : m a = b)
-    (hfixed : ((chartNumber a).val,(chartNumber b).val) ∈ fixed) (x : Chart477)
-    (hx : chartTag x = i) (hxm : chartTag (m x) = i) :
-    inFixed (chartNumber x).val fixed := by
-  have hmb : m b = a := by rw [← hma,hm]
-  have hZ : pairedVerts chartTag m i i = {a,b} := by
-    symm
-    apply Finset.eq_of_subset_of_card_le
-    · intro t ht
-      change t ∈ insert a ({b} : Finset Chart477) at ht
-      rcases Finset.mem_insert.mp ht with rfl | ht
-      · simp [pairedVerts,ringVerts,ha,hb,hma]
-      · have h : t = b := Finset.mem_singleton.mp ht
-        subst t
-        simp [pairedVerts,ringVerts,ha,hb,hmb]
-    · change nPair chartTag m i i ≤ _
-      rw [hD, Finset.card_pair hab]
-  have hx' : x ∈ pairedVerts chartTag m i i := by simp [pairedVerts,ringVerts,hx,hxm]
-  rw [hZ] at hx'
-  have hX : x = a ∨ x = b := by simpa using hx'
-  exact ⟨_,_,hfixed,hX.imp (congrArg (fun x => (chartNumber x).val))
-    (congrArg (fun x => (chartNumber x).val))⟩
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
-theorem normalized_chordRoot_suffix (m : Chart477 → Chart477)
-    (hm : Function.Involutive m) (hn : ∀ x, m x ≠ x) (e : Chart477 ≃ Chart477)
-    (he : ∀ x, chartTag (e x) = chartTag x) (fixed : List (Edge Nat)) (hf : fixed ∈ canonicalRoots)
-    (hmatch : ∀ a b, (a,b) ∈ fixed → chartMatchingPair (conjugateMate e m) a b)
-    (hL : nPair chartTag m 0 0 = 0)
-    (hA : nPair chartTag m 1 1 = 0 ∨ (nPair chartTag m 1 1 = 2 ∧ (4,7) ∈ fixed))
-    (hB : nPair chartTag m 2 2 = 0 ∨ (nPair chartTag m 2 2 = 2 ∧ (11,14) ∈ fixed)) :
-    ∃ sfx : List (Edge Nat), Suffix allowed (freeFromFixed fixed) sfx ∧
-      ∀ a b, ((a,b) ∈ fixed ++ sfx ∨ (b,a) ∈ fixed ++ sfx) ↔
-        a ∈ verts ∧ chartNatMate (conjugateMate e m) a = b := by
-  let M := conjugateMate e m
-  have hM : Function.Involutive M := by
-    intro x
-    simp only [M,conjugateMate,Equiv.symm_apply_apply,hm (e.symm x),Equiv.apply_symm_apply]
-  have hN (x : Chart477) : M x ≠ x := by
-    intro h
-    exact hn (e.symm x) (e.injective (h.trans (e.apply_symm_apply x).symm))
-  have hS (x : Chart477) (ht : chartTag (M x) = chartTag x) :
-      inFixed (chartNumber x).val fixed := by
-    have kL : nPair chartTag M 0 0 = 0 := (nPair_conjugate _ _ he _ _).trans hL
-    have kA := nPair_conjugate m e he 1 1
-    have kB := nPair_conjugate m e he 2 2
-    rcases x with i | (i | i)
-    · exact ((ring_no_chord_of_diag_zero chartTag M 0 kL (L4 i) rfl) ht).elim
-    · rcases hA with h | ⟨h,hfA⟩
-      · exact ((ring_no_chord_of_diag_zero chartTag M 1 (kA.trans h) (A7 i) rfl) ht).elim
-      · have hp : M (A7 0) = A7 3 := fixed_code_match M (A7 0) (A7 3) (hmatch _ _ hfA)
-        exact internal_fixed_of_card_two M hM 1 (kA.trans h) fixed (A7 0) (A7 3)
-          rfl rfl (by decide) hp hfA (A7 i) rfl ht
-    · rcases hB with h | ⟨h,hfB⟩
-      · exact ((ring_no_chord_of_diag_zero chartTag M 2 (kB.trans h) (B7 i) rfl) ht).elim
-      · have hp : M (B7 0) = B7 3 := fixed_code_match M (B7 0) (B7 3) (hmatch _ _ hfB)
-        exact internal_fixed_of_card_two M hM 2 (kB.trans h) fixed (B7 0) (B7 3)
-          rfl rfl (by decide) hp hfB (B7 i) rfl ht
-  let mate := chartNatMate M
-  obtain ⟨hInv,hN',hV⟩ := chartNatMate_props M hM hN
-  have hF (a b : Nat) (h : (a,b) ∈ fixed) : mate a = b :=
-    (chartNatMate_match M a b (hmatch a b h)).2.2
-  have hFV (a b : Nat) (h : (a,b) ∈ fixed) : a ∈ verts ∧ b ∈ verts :=
-    ⟨(chartNatMate_match M a b (hmatch a b h)).1,
-     (chartNatMate_match M a b (hmatch a b h)).2.1⟩
-  have hFC (v : Nat) (hv : inFixed v fixed) : inFixed (mate v) fixed := by
-    obtain ⟨a,b,hab,hv⟩ := hv
-    rcases hv with hv | hv
-    · exact ⟨a,b,hab,Or.inr ((congrArg mate hv).trans (hF _ _ hab))⟩
-    · have h : mate (mate a) = a := hInv a
-      rw [hF _ _ hab] at h
-      exact ⟨a,b,hab,Or.inl ((congrArg mate hv).trans h)⟩
-  have hA' (v : Nat) (hv : v ∈ verts) (hfree : ¬ inFixed v fixed) :
-      allowed v (mate v) = true := by
-    have hv18 : v < 18 := by simpa [verts] using hv
-    let x := chartNumber.symm ⟨v,hv18⟩
-    have hcode : (chartNumber x).val = v := congrArg Fin.val (chartNumber.apply_symm_apply ⟨v,hv18⟩)
-    have hnk : ¬ inFixed (mate v) fixed := fun h => hfree (hInv v ▸ hFC (mate v) h)
-    change allowed v (chartNatMate M v) = true
-    rw [← hcode, chartNatMate_code]
-    have h4x : 4 ≤ (chartNumber x).val := by
-      rw [hcode]
-      by_contra h
-      exact hfree (rootsUseSquare fixed hf v (by omega))
-    have h4y : 4 ≤ (chartNumber (M x)).val := by
-      have heq : (chartNumber (M x)).val = mate v := by
-        dsimp [mate]; rw [← hcode,chartNatMate_code]
-      rw [heq]
-      by_contra h
-      exact hnk (rootsUseSquare fixed hf _ (by omega))
-    have hc : chartTag (M x) ≠ chartTag x := fun h => hfree (hcode ▸ hS x h)
-    generalize hk : M x = y at h4y hc ⊢
-    rcases x with i | (i | i) <;> rcases y with j | (j | j) <;>
-      simp only [chartNumber_l,chartNumber_a,chartNumber_b,chartTag] at h4x h4y hc ⊢
-    all_goals try exact (hc rfl).elim
-    all_goals
-      have hi := i.isLt
-      have hj := j.isLt
-      first
-      | omega
-      | have h1 : 4 + i.val < 11 := by omega
-        have h2 : ¬ 11 + j.val < 11 := by omega
-        simp [allowed,h1,h2] <;> done
-      | have h1 : ¬ 11 + i.val < 11 := by omega
-        have h2 : 4 + j.val < 11 := by omega
-        simp [allowed,h1,h2]
-  exact suffix_from_fixed fixed mate hInv hN' hV hF hFV hA'
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
 open H1Prefix.Seals
 
-private theorem oneRoot_has_A (fixed : List (Edge Nat)) (h : fixed ∈ oneChordRoots) :
-    (4,7) ∈ fixed := by
-  unfold oneChordRoots at h
-  obtain ⟨a,ha,h⟩ := List.mem_flatMap.mp h
-  obtain ⟨b,hb,h⟩ := List.mem_flatMap.mp h
-  obtain ⟨c,hc,h⟩ := List.mem_map.mp h
-  rw [← h]
-  simp
-
-private theorem twoRoot_has_AB (fixed : List (Edge Nat)) (h : fixed ∈ twoChordRoots) :
-    (4,7) ∈ fixed ∧ (11,14) ∈ fixed := by
-  unfold twoChordRoots at h
-  obtain ⟨d,hd,h⟩ := List.mem_flatMap.mp h
-  obtain ⟨⟨a,b⟩,hab,h⟩ := List.mem_flatMap.mp h
-  obtain ⟨⟨c,e⟩,hce,h⟩ := List.mem_map.mp h
-  rw [← h]
-  cases complementPair d
-  simp
-
-/-- Complete graph-independent normalization of the 4/7/7 chart with the
-heptagons ordered so that a sole chord lies on A. -/
-theorem normalize_477_ordered (m : Chart477 → Chart477)
-    (hm : Function.Involutive m) (hn : ∀ x, m x ≠ x)
-    (hOut : ∀ i, 4 ≤ nOut chartTag m i)
-    (hOrd : nPair chartTag m 1 1 = 0 → nPair chartTag m 2 2 = 0)
-    (hA : ∀ a b, m (A7 a) = A7 b → b = a+3 ∨ a = b+3)
-    (hB : ∀ a b, m (B7 a) = B7 b → b = a+3 ∨ a = b+3) :
-    ∃ (e : Chart477 ≃ Chart477) (fixed sfx : List (Edge Nat)),
-      fixed ∈ canonicalRoots ∧ Suffix allowed (freeFromFixed fixed) sfx ∧
-      (∀ x y, chartRingAdj (e x) (e y) ↔ chartRingAdj x y) ∧
-      ∀ a b, ((a,b) ∈ fixed ++ sfx ∨ (b,a) ∈ fixed ++ sfx) ↔
-        a ∈ verts ∧ chartNatMate (conjugateMate e m) a = b := by
-  obtain ⟨h0,a,b,ha,hb,hAA,hBB,hX,hY,hZ⟩ :=
-    counts_477 chartTag m hm hn chartTag_l chartTag_a chartTag_b hOut
-  have noL (x : Fin 4) : chartTag (m (L4 x)) ≠ 0 :=
-    ring_no_chord_of_diag_zero chartTag m 0 h0 _ rfl
-  have existsA (h : nPair chartTag m 1 1 = 2) :
-      ∃ x y : Fin 7, m (A7 x) = A7 y ∧ (y = x+3 ∨ x = y+3) := by
-    obtain ⟨x,y,_,hx,hy,hxy,_,_⟩ := unique_chord_of_diag_two chartTag m hm hn 1 h
-    obtain ⟨i,rfl⟩ := (tagA_iff x).1 hx
-    obtain ⟨j,rfl⟩ := (tagA_iff y).1 hy
-    exact ⟨i,j,hxy,hA _ _ hxy⟩
-  have existsB (h : nPair chartTag m 2 2 = 2) :
-      ∃ x y : Fin 7, m (B7 x) = B7 y ∧ (y = x+3 ∨ x = y+3) := by
-    obtain ⟨x,y,_,hx,hy,hxy,_,_⟩ := unique_chord_of_diag_two chartTag m hm hn 2 h
-    obtain ⟨i,rfl⟩ := (tagB_iff x).1 hx
-    obtain ⟨j,rfl⟩ := (tagB_iff y).1 hy
-    exact ⟨i,j,hxy,hB _ _ hxy⟩
-  by_cases ga : a = 0
-  · have kA : nPair chartTag m 1 1 = 0 := by omega
-    have kB : nPair chartTag m 2 2 = 0 := hOrd kA
-    have kX : nPair chartTag m 0 1 = 2 := by omega
-    have hc (x : Chart477) : chartTag (m x) ≠ chartTag x := by
-      rcases x with i | (i | i)
-      · exact noL i
-      · exact ring_no_chord_of_diag_zero chartTag m 1 kA _ rfl
-      · exact ring_no_chord_of_diag_zero chartTag m 2 kB _ rfl
-    exact normalized_noChord_with_suffix m hm hc kX
-  have kA : nPair chartTag m 1 1 = 2 := by omega
-  obtain ⟨xA,yA,hMateA,hDistA⟩ := existsA kA
-  by_cases gb : b = 0
-  · have kX : nPair chartTag m 0 1 = 1 := by omega
-    have kB : nPair chartTag m 2 2 = 0 := by omega
-    obtain ⟨e,f,hf,hRing,hTag,hMate⟩ :=
-      normalize_one_chord_root m hm noL kX xA yA hDistA hMateA
-    have hRoot : f ∈ canonicalRoots := by simp [canonicalRoots,hf]
-    obtain ⟨suf,hs,hCov⟩ := normalized_chordRoot_suffix m hm hn e hTag f hRoot hMate h0
-      (Or.inr ⟨kA,oneRoot_has_A f hf⟩) (Or.inl kB)
-    exact ⟨e,f,suf,hRoot,hs,hRing,hCov⟩
-  · have kX : nPair chartTag m 0 1 = 2 := by omega
-    have kB : nPair chartTag m 2 2 = 2 := by omega
-    obtain ⟨xB,yB,hMateB,hDistB⟩ := existsB kB
-    obtain ⟨e,f,hf,hRing,hTag,hMate⟩ :=
-      normalize_two_chord_root m hm noL kX xA yA xB yB hDistA hDistB hMateA hMateB
-    have hRoot : f ∈ canonicalRoots := by simp [canonicalRoots,hf]
-    have ⟨hfA,hfB⟩ := twoRoot_has_AB f hf
-    obtain ⟨suf,hs,hCov⟩ := normalized_chordRoot_suffix m hm hn e hTag f hRoot hMate h0
-      (Or.inr ⟨kA,hfA⟩) (Or.inr ⟨kB,hfB⟩)
-    exact ⟨e,f,suf,hRoot,hs,hRing,hCov⟩
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
 open Finset H1Prefix.Seals
 
-def swap77 : Chart477 ≃ Chart477 :=
-  Equiv.sumCongr (Equiv.refl _) (Equiv.sumComm _ _)
-
-def swapTag77 : Fin 3 ≃ Fin 3 :=
-  Equiv.swap 1 2
-
-theorem swap77_adjacency (x y : Chart477) :
-    chartRingAdj (swap77 x) (swap77 y) ↔ chartRingAdj x y := by
-  rcases x with i | (i | i) <;> rcases y with j | (j | j) <;> rfl
-
-theorem swap77_tag (x : Chart477) :
-    chartTag (swap77 x) = swapTag77 (chartTag x) := by
-  rcases x with i | (i | i)
-  · change (0 : Fin 3) = swapTag77 0
-    decide +kernel
-  · change (2 : Fin 3) = swapTag77 1
-    decide +kernel
-  · change (1 : Fin 3) = swapTag77 2
-    decide +kernel
-
-private theorem swap_nPair (m : Chart477 → Chart477) (i j : Fin 3) :
-    nPair chartTag (conjugateMate swap77 m) (swapTag77 i) (swapTag77 j) =
-      nPair chartTag m i j := by
-  apply Finset.card_bij (fun x _ => swap77.symm x)
-  · intro x hx
-    have hx' : chartTag x = swapTag77 i ∧
-        chartTag (conjugateMate swap77 m x) = swapTag77 j := by
-      simpa [pairedVerts,ringVerts] using hx
-    have htag := swap77_tag (swap77.symm x)
-    rw [Equiv.apply_symm_apply] at htag
-    have hi := swapTag77.injective (htag.symm.trans hx'.1)
-    have hj := swapTag77.injective ((swap77_tag (m (swap77.symm x))).symm.trans hx'.2)
-    simpa [pairedVerts,ringVerts] using And.intro hi hj
-  · intro x _ y _ h
-    exact swap77.symm.injective h
-  · intro x hx
-    refine ⟨swap77 x, ?_, swap77.symm_apply_apply x⟩
-    simpa [pairedVerts,ringVerts,conjugateMate,swap77_tag,Equiv.symm_apply_apply,
-      swapTag77.injective.eq_iff] using hx
-
-private theorem swap_nOut (m : Chart477 → Chart477) (i : Fin 3) :
-    nOut chartTag (conjugateMate swap77 m) (swapTag77 i) = nOut chartTag m i := by
-  apply Finset.card_bij (fun x _ => swap77.symm x)
-  · intro x hx
-    have hx' : chartTag x = swapTag77 i ∧
-        chartTag (conjugateMate swap77 m x) ≠ swapTag77 i := by
-      simpa [outPorts,ringVerts] using hx
-    have htag := swap77_tag (swap77.symm x)
-    rw [Equiv.apply_symm_apply] at htag
-    have hi := swapTag77.injective (htag.symm.trans hx'.1)
-    have hj : chartTag (m (swap77.symm x)) ≠ i := fun h =>
-      hx'.2 ((swap77_tag (m (swap77.symm x))).trans (congrArg swapTag77 h))
-    simpa [outPorts,ringVerts] using And.intro hi hj
-  · intro x _ y _ h
-    exact swap77.symm.injective h
-  · intro x hx
-    refine ⟨swap77 x, ?_, swap77.symm_apply_apply x⟩
-    simpa [outPorts,ringVerts,conjugateMate,swap77_tag,Equiv.symm_apply_apply,
-      swapTag77.injective.eq_iff] using hx
-
-/-- Removes the ordering premise by swapping the two heptagons when necessary. -/
-theorem normalize_477_chart (m : Chart477 → Chart477)
-    (hm : Function.Involutive m) (hn : ∀ x, m x ≠ x)
-    (hOut : ∀ i, 4 ≤ nOut chartTag m i)
-    (hA : ∀ a b, m (A7 a) = A7 b → b = a+3 ∨ a = b+3)
-    (hB : ∀ a b, m (B7 a) = B7 b → b = a+3 ∨ a = b+3) :
-    ∃ (e : Chart477 ≃ Chart477) (fixed sfx : List (Edge Nat)),
-      fixed ∈ canonicalRoots ∧ Suffix allowed (freeFromFixed fixed) sfx ∧
-      (∀ x y, chartRingAdj (e x) (e y) ↔ chartRingAdj x y) ∧
-      ∀ a b, ((a,b) ∈ fixed ++ sfx ∨ (b,a) ∈ fixed ++ sfx) ↔
-        a ∈ verts ∧ chartNatMate (conjugateMate e m) a = b := by
-  by_cases hord : nPair chartTag m 1 1 = 0 → nPair chartTag m 2 2 = 0
-  · exact normalize_477_ordered m hm hn hOut hord hA hB
-  have hz : nPair chartTag m 1 1 = 0 := by by_contra h; exact hord (fun hh => (h hh).elim)
-  have hnz : nPair chartTag m 2 2 ≠ 0 := by intro h; exact hord (fun _ => h)
-  let M := conjugateMate swap77 m
-  have hM : Function.Involutive M := by
-    intro x
-    simp only [M,conjugateMate,Equiv.symm_apply_apply,hm (swap77.symm x),Equiv.apply_symm_apply]
-  have hNM (x : Chart477) : M x ≠ x := by
-    intro h
-    exact hn (swap77.symm x) (swap77.injective (h.trans (swap77.apply_symm_apply x).symm))
-  have hMOut (i : Fin 3) : 4 ≤ nOut chartTag M i := by
-    obtain ⟨j,rfl⟩ := swapTag77.surjective i
-    exact (swap_nOut m j).symm ▸ hOut j
-  have hOne : swapTag77 2 = 1 := by decide
-  have hMord : nPair chartTag M 1 1 = 0 → nPair chartTag M 2 2 = 0 := by
-    intro h
-    have k := swap_nPair m 2 2
-    rw [hOne] at k
-    exact (hnz (k.symm.trans h)).elim
-  have hMA (a b : Fin 7) (h : M (A7 a) = A7 b) : b = a+3 ∨ a = b+3 :=
-    hB a b (swap77.injective h)
-  have hMB (a b : Fin 7) (h : M (B7 a) = B7 b) : b = a+3 ∨ a = b+3 :=
-    hA a b (swap77.injective h)
-  obtain ⟨e,fixed,sfx,hf,hs,hR,hC⟩ := normalize_477_ordered M hM hNM hMOut hMord hMA hMB
-  refine ⟨swap77.trans e,fixed,sfx,hf,hs,?_,?_⟩
-  · intro x y
-    exact (hR (swap77 x) (swap77 y)).trans (swap77_adjacency x y)
-  · exact hC
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
 open Finset SimpleGraph
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- A cut edge has precisely one endpoint tagged as belonging to the ring. -/
-def CrossesRing (tag : V → Fin 3) (i : Fin 3) (e : Sym2 V) : Prop :=
-  ∃ a b : V, e = s(a,b) ∧ tag a = i ∧ tag b ≠ i
-
-noncomputable def ringCut (G : SimpleGraph V) [DecidableRel G.Adj]
-    (tag : V → Fin 3) (i : Fin 3) : Finset (Sym2 V) := by
-  classical
-  exact G.edgeFinset.filter (CrossesRing tag i)
-
-theorem outPorts_card_ringCut (G F : SimpleGraph V) [DecidableRel G.Adj]
-    (tag : V → Fin 3) (mate : V → V)
-    (hdecomp : ∀ a b, G.Adj a b ↔ F.Adj a b ∨ mate a = b)
-    (hinside : ∀ ⦃a b⦄, F.Adj a b → tag a = tag b)
-    (i : Fin 3) :
-    nOut tag mate i = (ringCut G tag i).card := by
-  classical
-  apply Finset.card_bij (fun v _ => s(v,mate v))
-  · intro v hv
-    have hv' : tag v = i ∧ tag (mate v) ≠ i := by
-      simpa [outPorts, ringVerts] using hv
-    apply Finset.mem_filter.mpr
-    exact ⟨SimpleGraph.mem_edgeFinset.mpr ((hdecomp v (mate v)).2 (Or.inr rfl)),
-      ⟨v,mate v,rfl,hv'.1,hv'.2⟩⟩
-  · intro v hv w hw h
-    have hv' : tag v = i ∧ tag (mate v) ≠ i := by
-      simpa [outPorts, ringVerts] using hv
-    have hw' : tag w = i ∧ tag (mate w) ≠ i := by
-      simpa [outPorts, ringVerts] using hw
-    rcases Sym2.eq_iff.mp h with h | h
-    · exact h.1
-    · exact (hw'.2 ((congrArg tag h.1).symm.trans hv'.1)).elim
-  · intro e he
-    obtain ⟨hedge, hc⟩ := Finset.mem_filter.mp he
-    obtain ⟨a,b,hed,ha,hb⟩ := hc
-    have hadj : G.Adj a b := by
-      rw [hed] at hedge
-      exact SimpleGraph.mem_edgeFinset.mp hedge
-    have hm : mate a = b := by
-      rcases (hdecomp a b).1 hadj with h | h
-      · exact (hb ((hinside h).symm.trans ha)).elim
-      · exact h
-    refine ⟨a, ?_, ?_⟩
-    · simpa [outPorts, ringVerts, hm] using And.intro ha hb
-    · rw [hm, hed]
-
-theorem graph_counts_477 (G F : SimpleGraph V) [DecidableRel G.Adj]
-    (tag : V → Fin 3) (mate : V → V)
-    (hm : Function.Involutive mate) (hn : ∀ v, mate v ≠ v)
-    (hdecomp : ∀ a b, G.Adj a b ↔ F.Adj a b ∨ mate a = b)
-    (hinside : ∀ ⦃a b⦄, F.Adj a b → tag a = tag b)
-    (h0 : (ringVerts tag 0).card = 4) (h1 : (ringVerts tag 1).card = 7)
-    (h2 : (ringVerts tag 2).card = 7)
-    (hc : ∀ i, 4 ≤ (ringCut G tag i).card) :
-    nPair tag mate 0 0 = 0 ∧
-      ∃ a b : Nat, a ≤ 1 ∧ b ≤ 1 ∧
-        nPair tag mate 1 1 = 2*a ∧ nPair tag mate 2 2 = 2*b ∧
-        nPair tag mate 0 1 + a = 2+b ∧
-        nPair tag mate 0 2 + b = 2+a ∧
-        nPair tag mate 1 2 + a + b = 5 := by
-  apply counts_477 tag mate hm hn h0 h1 h2
-  intro i
-  rw [outPorts_card_ringCut G F tag mate hdecomp hinside]
-  exact hc i
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
@@ -3658,149 +2088,7 @@ private theorem sumEmbedding_range {U W V : Type*} (f : U ↪ V) (g : W ↪ V)
     · exact ⟨.inl a,h⟩
     · exact ⟨.inr b,h⟩
 
-private theorem three_cycle_union_adj {V : Type*} [Finite V] {F : SimpleGraph V}
-    {u v w : V} (p : F.Walk u u) (q : F.Walk v v) (r : F.Walk w w)
-    (hp : p.IsCycle) (hq : q.IsCycle) (hr : r.IsCycle)
-    (hs : p.toSubgraph.verts ∪ (q.toSubgraph.verts ∪ r.toSubgraph.verts) = Set.univ)
-    (hF : ∀ a, (F.neighborSet a).ncard = 2) :
-    ∀ a b, F.Adj a b ↔ p.toSubgraph.Adj a b ∨ q.toSubgraph.Adj a b ∨ r.toSubgraph.Adj a b := by
-  have subEq {z : V} (s : F.Walk z z) (hC : s.IsCycle) (a : V)
-      (ha : a ∈ s.toSubgraph.verts) : s.toSubgraph.neighborSet a = F.neighborSet a := by
-    have hsub : s.toSubgraph.neighborSet a ⊆ F.neighborSet a := fun _ h => h.adj_sub
-    apply Set.eq_of_subset_of_ncard_le hsub _ (Set.toFinite _)
-    rw [hF,hC.ncard_neighborSet_toSubgraph_eq_two (s.mem_verts_toSubgraph.mp ha)]
-  intro a b
-  constructor
-  · intro h
-    have hsp : a ∈ p.toSubgraph.verts ∪ (q.toSubgraph.verts ∪ r.toSubgraph.verts) := by rw [hs]; trivial
-    rcases hsp with ha | (ha | ha)
-    · left
-      change b ∈ F.neighborSet a at h
-      rwa [← subEq p hp a ha] at h
-    · right; left
-      change b ∈ F.neighborSet a at h
-      rwa [← subEq q hq a ha] at h
-    · right; right
-      change b ∈ F.neighborSet a at h
-      rwa [← subEq r hr a ha] at h
-  · rintro (h | h | h) <;> exact h.adj_sub
-
-theorem ordered_chart_477 {V : Type*} [Finite V] {F : SimpleGraph V} {u v w : V}
-    (p : F.Walk u u) (q : F.Walk v v) (r : F.Walk w w)
-    (hp : p.IsCycle) (hq : q.IsCycle) (hr : r.IsCycle)
-    (hp4 : p.length = 4) (hq7 : q.length = 7) (hr7 : r.length = 7)
-    (dpq : Disjoint p.toSubgraph.verts q.toSubgraph.verts)
-    (dpr : Disjoint p.toSubgraph.verts r.toSubgraph.verts)
-    (dqr : Disjoint q.toSubgraph.verts r.toSubgraph.verts)
-    (hs : p.toSubgraph.verts ∪ (q.toSubgraph.verts ∪ r.toSubgraph.verts) = Set.univ)
-    (hF : ∀ a, (F.neighborSet a).ncard = 2) :
-    ∃ e : Chart477 ≃ V,
-      (∀ x, e x ∈ p.toSubgraph.verts ↔ chartTag x = 0) ∧
-      (∀ x, e x ∈ q.toSubgraph.verts ↔ chartTag x = 1) ∧
-      (∀ x, e x ∈ r.toSubgraph.verts ↔ chartTag x = 2) ∧
-      (∀ x y, F.Adj (e x) (e y) ↔ chartRingAdj x y) := by
-  obtain ⟨a,ar,aa⟩ := orderedCycle p hp hp4 (by decide)
-  obtain ⟨b,br,ba⟩ := orderedCycle q hq hq7 (by decide)
-  obtain ⟨c,cr,ca⟩ := orderedCycle r hr hr7 (by decide)
-  have hd : Disjoint (Set.range b) (Set.range c) := by rw [br,cr]; exact dqr
-  let bc := sumEmbedding b c hd
-  have hbc : Set.range bc = q.toSubgraph.verts ∪ r.toSubgraph.verts := by
-    rw [sumEmbedding_range,br,cr]
-  have hd2 : Disjoint (Set.range a) (Set.range bc) := by
-    rw [ar,hbc]
-    exact disjoint_sup_right.mpr ⟨dpq,dpr⟩
-  let f := sumEmbedding a bc hd2
-  have hfRange : Set.range f = Set.univ := by
-    rw [sumEmbedding_range,ar,hbc,hs]
-  have hfOnto : Function.Surjective f := by
-    intro x
-    have hx : x ∈ Set.range f := by rw [hfRange]; trivial
-    exact hx
-  let e : Chart477 ≃ V := Equiv.ofBijective f ⟨f.injective,hfOnto⟩
-  have Pa (i : Fin 4) : a i ∈ p.toSubgraph.verts := by rw [← ar]; exact ⟨i,rfl⟩
-  have Qb (i : Fin 7) : b i ∈ q.toSubgraph.verts := by rw [← br]; exact ⟨i,rfl⟩
-  have Rc (i : Fin 7) : c i ∈ r.toSubgraph.verts := by rw [← cr]; exact ⟨i,rfl⟩
-  have e0 (i : Fin 4) : e (L4 i) = a i := rfl
-  have e1 (i : Fin 7) : e (A7 i) = b i := rfl
-  have e2 (i : Fin 7) : e (B7 i) = c i := rfl
-  have nPb (i : Fin 7) : b i ∉ p.toSubgraph.verts := fun h => Set.disjoint_left.mp dpq h (Qb i)
-  have nPc (i : Fin 7) : c i ∉ p.toSubgraph.verts := fun h => Set.disjoint_left.mp dpr h (Rc i)
-  have nQa (i : Fin 4) : a i ∉ q.toSubgraph.verts := fun h => Set.disjoint_left.mp dpq (Pa i) h
-  have nQc (i : Fin 7) : c i ∉ q.toSubgraph.verts := fun h => Set.disjoint_left.mp dqr h (Rc i)
-  have nRa (i : Fin 4) : a i ∉ r.toSubgraph.verts := fun h => Set.disjoint_left.mp dpr (Pa i) h
-  have nRb (i : Fin 7) : b i ∉ r.toSubgraph.verts := fun h => Set.disjoint_left.mp dqr (Qb i) h
-  have memP (x : Chart477) : e x ∈ p.toSubgraph.verts ↔ chartTag x = 0 := by
-    rcases x with i | (i | i)
-    · change a i ∈ p.toSubgraph.verts ↔ (0 : Fin 3) = 0
-      exact iff_of_true (Pa i) (rfl)
-    · change b i ∈ p.toSubgraph.verts ↔ (1 : Fin 3) = 0
-      exact iff_of_false (nPb i) (by decide)
-    · change c i ∈ p.toSubgraph.verts ↔ (2 : Fin 3) = 0
-      exact iff_of_false (nPc i) (by decide)
-  have memQ (x : Chart477) : e x ∈ q.toSubgraph.verts ↔ chartTag x = 1 := by
-    rcases x with i | (i | i)
-    · change a i ∈ q.toSubgraph.verts ↔ (0 : Fin 3) = 1
-      exact iff_of_false (nQa i) (by decide)
-    · change b i ∈ q.toSubgraph.verts ↔ (1 : Fin 3) = 1
-      exact iff_of_true (Qb i) (rfl)
-    · change c i ∈ q.toSubgraph.verts ↔ (2 : Fin 3) = 1
-      exact iff_of_false (nQc i) (by decide)
-  have memR (x : Chart477) : e x ∈ r.toSubgraph.verts ↔ chartTag x = 2 := by
-    rcases x with i | (i | i)
-    · change a i ∈ r.toSubgraph.verts ↔ (0 : Fin 3) = 2
-      exact iff_of_false (nRa i) (by decide)
-    · change b i ∈ r.toSubgraph.verts ↔ (1 : Fin 3) = 2
-      exact iff_of_false (nRb i) (by decide)
-    · change c i ∈ r.toSubgraph.verts ↔ (2 : Fin 3) = 2
-      exact iff_of_true (Rc i) (rfl)
-  refine ⟨e,memP,memQ,memR,?_⟩
-  have fP (x y : Chart477) (hn : chartTag x ≠ 0 ∨ chartTag y ≠ 0) :
-      ¬ p.toSubgraph.Adj (e x) (e y) := by
-    intro h
-    exact hn.elim (fun hn => hn ((memP x).1 (p.toSubgraph.edge_vert h)))
-      (fun hn => hn ((memP y).1 (p.toSubgraph.edge_vert h.symm)))
-  have fQ (x y : Chart477) (hn : chartTag x ≠ 1 ∨ chartTag y ≠ 1) :
-      ¬ q.toSubgraph.Adj (e x) (e y) := by
-    intro h
-    exact hn.elim (fun hn => hn ((memQ x).1 (q.toSubgraph.edge_vert h)))
-      (fun hn => hn ((memQ y).1 (q.toSubgraph.edge_vert h.symm)))
-  have fR (x y : Chart477) (hn : chartTag x ≠ 2 ∨ chartTag y ≠ 2) :
-      ¬ r.toSubgraph.Adj (e x) (e y) := by
-    intro h
-    exact hn.elim (fun hn => hn ((memR x).1 (r.toSubgraph.edge_vert h)))
-      (fun hn => hn ((memR y).1 (r.toSubgraph.edge_vert h.symm)))
-  intro x y
-  rw [three_cycle_union_adj p q r hp hq hr hs hF]
-  -- For different ring tags all three residual adjacencies are excluded;
-  -- within a ring use the cycle-walk adjacency theorem.
-  rcases x with i | (i | i) <;> rcases y with j | (j | j)
-  · have hq' := fQ (L4 i) (L4 j) (by left; change (0 : Fin 3) ≠ 1; decide)
-    have hr' := fR (L4 i) (L4 j) (by left; change (0 : Fin 3) ≠ 2; decide)
-    simp only [hq',hr',or_false]
-    exact aa i j
-  · simp [chartRingAdj, fP (L4 i) (A7 j) (by right; change (1 : Fin 3) ≠ 0; decide),
-      fQ (L4 i) (A7 j) (by left; change (0 : Fin 3) ≠ 1; decide), fR (L4 i) (A7 j) (by left; change (0 : Fin 3) ≠ 2; decide)]
-  · simp [chartRingAdj, fP (L4 i) (B7 j) (by right; change (2 : Fin 3) ≠ 0; decide),
-      fQ (L4 i) (B7 j) (by left; change (0 : Fin 3) ≠ 1; decide), fR (L4 i) (B7 j) (by left; change (0 : Fin 3) ≠ 2; decide)]
-  · simp [chartRingAdj, fP (A7 i) (L4 j) (by left; change (1 : Fin 3) ≠ 0; decide),
-      fQ (A7 i) (L4 j) (by right; change (0 : Fin 3) ≠ 1; decide), fR (A7 i) (L4 j) (by left; change (1 : Fin 3) ≠ 2; decide)]
-  · have hp' := fP (A7 i) (A7 j) (by left; change (1 : Fin 3) ≠ 0; decide)
-    have hr' := fR (A7 i) (A7 j) (by left; change (1 : Fin 3) ≠ 2; decide)
-    simp only [hp',hr',false_or,or_false]
-    exact ba i j
-  · simp [chartRingAdj, fP (A7 i) (B7 j) (by left; change (1 : Fin 3) ≠ 0; decide),
-      fQ (A7 i) (B7 j) (by right; change (2 : Fin 3) ≠ 1; decide), fR (A7 i) (B7 j) (by left; change (1 : Fin 3) ≠ 2; decide)]
-  · simp [chartRingAdj, fP (B7 i) (L4 j) (by left; change (2 : Fin 3) ≠ 0; decide),
-      fQ (B7 i) (L4 j) (by left; change (2 : Fin 3) ≠ 1; decide), fR (B7 i) (L4 j) (by right; change (0 : Fin 3) ≠ 2; decide)]
-  · simp [chartRingAdj, fP (B7 i) (A7 j) (by left; change (2 : Fin 3) ≠ 0; decide),
-      fQ (B7 i) (A7 j) (by left; change (2 : Fin 3) ≠ 1; decide), fR (B7 i) (A7 j) (by right; change (1 : Fin 3) ≠ 2; decide)]
-  · have hp' := fP (B7 i) (B7 j) (by left; change (2 : Fin 3) ≠ 0; decide)
-    have hq' := fQ (B7 i) (B7 j) (by left; change (2 : Fin 3) ≠ 1; decide)
-    simp only [hp',hq',false_or]
-    exact ca i j
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 
@@ -3812,134 +2100,7 @@ noncomputable def supportCut {V : Type*} [Fintype V] [DecidableEq V]
   classical
   exact G.edgeFinset.filter fun e => ∃ a b : V, e = s(a,b) ∧ a ∈ S ∧ b ∉ S
 
-private theorem ringCut_eq_supportCut {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (tag : V → Fin 3) (i : Fin 3) (S : Set V)
-    (h : ∀ a, tag a = i ↔ a ∈ S) : ringCut G tag i = supportCut G S := by
-  classical
-  ext e
-  simp only [ringCut,supportCut,Finset.mem_filter,CrossesRing,h,ne_eq]
-
-private theorem chart_adj_same_tag {x y : Chart477} (h : chartRingAdj x y) :
-    chartTag x = chartTag y := by
-  rcases x with i | (i | i) <;> rcases y with j | (j | j) <;> first | rfl | exact h.elim
-
-set_option maxHeartbeats 3000000 in
-/-- End-to-end graph-to-certificate-input normalization for the complete [4,7,7] branch.
-The three cut-size hypotheses state the consequences of the no-small-cyclic-cut reduction
-at these three actual component supports. -/
-theorem normalize_477_original {V : Type*} [Fintype V] [DecidableEq V]
-    (G F : SimpleGraph V) [DecidableRel G.Adj] {u v w : V}
-    (p : F.Walk u u) (q : F.Walk v v) (r : F.Walk w w)
-    (hp : p.IsCycle) (hq : q.IsCycle) (hr : r.IsCycle)
-    (hp4 : p.length = 4) (hq7 : q.length = 7) (hr7 : r.length = 7)
-    (dpq : Disjoint p.toSubgraph.verts q.toSubgraph.verts)
-    (dpr : Disjoint p.toSubgraph.verts r.toSubgraph.verts)
-    (dqr : Disjoint q.toSubgraph.verts r.toSubgraph.verts)
-    (hs : p.toSubgraph.verts ∪ (q.toSubgraph.verts ∪ r.toSubgraph.verts) = Set.univ)
-    (hF : ∀ a, (F.neighborSet a).ncard = 2)
-    (hPcut : 4 ≤ (supportCut G p.toSubgraph.verts).card)
-    (hQcut : 4 ≤ (supportCut G q.toSubgraph.verts).card)
-    (hRcut : 4 ≤ (supportCut G r.toSubgraph.verts).card)
-    (mate : V → V) (hm : Function.Involutive mate) (hn : ∀ x, mate x ≠ x)
-    (hdecomp : ∀ a b, G.Adj a b ↔ F.Adj a b ∨ mate a = b)
-    (hsep : ∀ a, ¬ F.Adj a (mate a)) (htri : G.CliqueFree 3) :
-    ∃ (e : Chart477 ≃ V) (fixed sfx : List (Edge Nat)),
-      fixed ∈ canonicalRoots ∧ Suffix allowed (freeFromFixed fixed) sfx ∧
-      ∀ x y, G.Adj (e x) (e y) ↔
-        (((chartNumber x).val,(chartNumber y).val) ∈ (rings ++ fixed) ++ sfx ∨
-         ((chartNumber y).val,(chartNumber x).val) ∈ (rings ++ fixed) ++ sfx) := by
-  obtain ⟨E,hpTag,hqTag,hrTag,hFadj⟩ :=
-    ordered_chart_477 p q r hp hq hr hp4 hq7 hr7 dpq dpr dqr hs hF
-  let m : Chart477 → Chart477 := fun x => E.symm (mate (E x))
-  have eMate (x : Chart477) : E (m x) = mate (E x) := E.apply_symm_apply _
-  have hM : Function.Involutive m := by
-    intro x
-    apply E.injective
-    rw [eMate, eMate, hm]
-  have hN (x : Chart477) : m x ≠ x := by
-    intro h
-    exact hn (E x) ((eMate x).symm.trans (congrArg E h))
-  have hChart (x y : Chart477) : G.Adj (E x) (E y) ↔ chartRingAdj x y ∨ m x=y := by
-    rw [hdecomp,hFadj,← eMate]
-    exact or_congr Iff.rfl E.injective.eq_iff
-  let T : V → Fin 3 := fun v => chartTag (E.symm v)
-  have hInside {a b : V} (h : F.Adj a b) : T a = T b := by
-    apply chart_adj_same_tag
-    apply (hFadj (E.symm a) (E.symm b)).1
-    simpa using h
-  have hP (a : V) : T a = 0 ↔ a ∈ p.toSubgraph.verts := by
-    simpa [T] using (hpTag (E.symm a)).symm
-  have hQ (a : V) : T a = 1 ↔ a ∈ q.toSubgraph.verts := by
-    simpa [T] using (hqTag (E.symm a)).symm
-  have hR (a : V) : T a = 2 ↔ a ∈ r.toSubgraph.verts := by
-    simpa [T] using (hrTag (E.symm a)).symm
-  have outTransfer (i : Fin 3) : nOut chartTag m i = nOut T mate i := by
-    apply Finset.card_bij (fun x _ => E x)
-    · intro x hx
-      simpa [outPorts,ringVerts,T,m] using hx
-    · intro x _ y _ h
-      exact E.injective h
-    · intro x hx
-      refine ⟨E.symm x,?_ , E.apply_symm_apply x⟩
-      simpa [outPorts,ringVerts,T,m] using hx
-  have hOut (i : Fin 3) : 4 ≤ nOut chartTag m i := by
-    rw [outTransfer,outPorts_card_ringCut G F T mate hdecomp (fun _ _ h => hInside h)]
-    fin_cases i
-    · change 4 ≤ (ringCut G T 0).card
-      rw [ringCut_eq_supportCut G T 0 p.toSubgraph.verts hP]
-      exact hPcut
-    · change 4 ≤ (ringCut G T 1).card
-      rw [ringCut_eq_supportCut G T 1 q.toSubgraph.verts hQ]
-      exact hQcut
-    · change 4 ≤ (ringCut G T 2).card
-      rw [ringCut_eq_supportCut G T 2 r.toSubgraph.verts hR]
-      exact hRcut
-  have illegalCommon (x y z : Chart477) (hy : m x = y)
-      (hxz : chartRingAdj x z) (hyz : chartRingAdj y z) : False := by
-    have a := (hChart x y).2 (Or.inr hy)
-    have b := (hChart x z).2 (Or.inl hxz)
-    have c := (hChart y z).2 (Or.inl hyz)
-    exact (G.isIndepSet_neighborSet_of_triangleFree htri (E z)) b.symm c.symm a.ne a
-  have nonring (x y : Chart477) (hy : m x = y) : ¬ chartRingAdj x y := by
-    intro h
-    have hh := (hFadj x y).2 h
-    rw [← hy,eMate] at hh
-    exact hsep (E x) hh
-  have hA (a b : Fin 7) (hy : m (A7 a) = A7 b) : b = a+3 ∨ a = b+3 := by
-    have hne : a ≠ b := fun h => hN (A7 a) (hy.trans ((congrArg A7 h).symm))
-    rcases seven_chord_or_triangle a b hne (nonring _ _ hy) with ⟨z,haz,hbz⟩ | hh
-    · exact (illegalCommon (A7 a) (A7 b) (A7 z) hy haz hbz).elim
-    · exact hh
-  have hB (a b : Fin 7) (hy : m (B7 a) = B7 b) : b = a+3 ∨ a = b+3 := by
-    have hne : a ≠ b := fun h => hN (B7 a) (hy.trans ((congrArg B7 h).symm))
-    rcases seven_chord_or_triangle a b hne (nonring _ _ hy) with ⟨z,haz,hbz⟩ | hh
-    · exact (illegalCommon (B7 a) (B7 b) (B7 z) hy haz hbz).elim
-    · exact hh
-  obtain ⟨d,fixed,sfx,hfixed,hSuffix,hRing,hMatch⟩ := normalize_477_chart m hM hN hOut hA hB
-  refine ⟨d.symm.trans E,fixed,sfx,hfixed,hSuffix,?_⟩
-  intro x y
-  have hr' : chartRingAdj (d.symm x) (d.symm y) ↔ chartRingAdj x y := by
-    simpa only [Equiv.apply_symm_apply] using (hRing (d.symm x) (d.symm y)).symm
-  have hNew : m (d.symm x) = d.symm y ↔
-      chartNatMate (conjugateMate d m) (chartNumber x).val = (chartNumber y).val := by
-    rw [chartNatMate_code]
-    constructor
-    · intro hh
-      simp [conjugateMate,hh]
-    · intro hh
-      have hv := chartNumber.injective (Fin.ext hh)
-      exact d.injective (hv.trans (d.apply_symm_apply y).symm)
-  have hVert : (chartNumber x).val ∈ verts := List.mem_range.mpr (chartNumber x).isLt
-  have hx := hMatch (chartNumber x).val (chartNumber y).val
-  simp only [hVert,true_and] at hx
-  change G.Adj (E (d.symm x)) (E (d.symm y)) ↔ _
-  rw [hChart,hr',chart_has_ring_edges,hNew,←hx]
-  simp only [List.mem_append]
-  tauto
-
 end H1Prefix.FourSevenSeven
-
-
 
 namespace H1Prefix.Seals
 open SimpleGraph
@@ -4127,7 +2288,6 @@ theorem even_pair_of_symmetric_proper {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Prefix.Seals
 
-
 namespace H1Prefix.FourSevenSeven
 open Finset SimpleGraph H1Prefix.Seals
 
@@ -4137,122 +2297,16 @@ def noSmallCyclicCut {V : Type*} [Fintype V] [DecidableEq V]
     (∃ (v : V) (q : G.Walk v v), q.IsCycle ∧ q.toSubgraph.verts ⊆ Sᶜ) →
     4 ≤ (supportCut G S).card
 
-theorem cyclic_factor_cut_lb {V : Type*} [Fintype V] [DecidableEq V]
-    (G F : SimpleGraph V) [DecidableRel G.Adj] (hle : F ≤ G)
-    (hcyc : noSmallCyclicCut G) {u v : V}
-    (p : F.Walk u u) (q : F.Walk v v) (hp : p.IsCycle) (hq : q.IsCycle)
-    (hd : Disjoint p.toSubgraph.verts q.toSubgraph.verts) :
-    4 ≤ (supportCut G p.toSubgraph.verts).card := by
-  have ep : (p.mapLe hle).toSubgraph.verts = p.toSubgraph.verts := by
-    ext x
-    simp [SimpleGraph.Walk.mem_verts_toSubgraph,SimpleGraph.Walk.support_mapLe_eq_support]
-  have eq : (q.mapLe hle).toSubgraph.verts = q.toSubgraph.verts := by
-    ext x
-    simp [SimpleGraph.Walk.mem_verts_toSubgraph,SimpleGraph.Walk.support_mapLe_eq_support]
-  apply hcyc
-  · exact ⟨u,p.mapLe hle,(SimpleGraph.Walk.isCycle_mapLe hle).2 hp, ep.le⟩
-  · exact ⟨v,q.mapLe hle,(SimpleGraph.Walk.isCycle_mapLe hle).2 hq,
-      fun x hx hx' => Set.disjoint_left.mp hd hx' (eq ▸ hx)⟩
-
-private theorem ringRoots_loopfree : ((rings ++ canonicalRoots.flatten).all fun p =>
-    p.1 != p.2) = true := by decide +kernel
-
-private theorem suffix_loopfree {free : List Nat} {sfx : List (Edge Nat)}
-    (hs : Suffix allowed free sfx) (hn : free.Nodup) : ∀ p ∈ sfx, p.1 ≠ p.2 := by
-  induction hs with
-  | nil => simp
-  | @pair v w rest sfx hw ha hs ih =>
-    intro p hp
-    simp only [List.mem_cons] at hp
-    rcases hp with rfl | hp
-    · intro hh
-      change v = w at hh
-      subst w
-      exact (List.nodup_cons.mp hn).1 hw
-    · exact ih ((List.nodup_cons.mp hn).2.erase _) p hp
-
-/-- Ambient [4,7,7] branch: the exact checker produces a two-member even cover. -/
-theorem even_pair_477_original {V : Type*} [Fintype V] [DecidableEq V]
-    (G F : SimpleGraph V) [DecidableRel G.Adj] {u v w : V}
-    (p : F.Walk u u) (q : F.Walk v v) (r : F.Walk w w)
-    (hp : p.IsCycle) (hq : q.IsCycle) (hr : r.IsCycle)
-    (hp4 : p.length = 4) (hq7 : q.length = 7) (hr7 : r.length = 7)
-    (dpq : Disjoint p.toSubgraph.verts q.toSubgraph.verts)
-    (dpr : Disjoint p.toSubgraph.verts r.toSubgraph.verts)
-    (dqr : Disjoint q.toSubgraph.verts r.toSubgraph.verts)
-    (hs : p.toSubgraph.verts ∪ (q.toSubgraph.verts ∪ r.toSubgraph.verts) = Set.univ)
-    (hF : ∀ a, (F.neighborSet a).ncard = 2)
-    (hcycle : noSmallCyclicCut G) (hcub : ∀ v, (G.neighborFinset v).card = 3)
-    (mate : V → V) (hm : Function.Involutive mate) (hn : ∀ x, mate x ≠ x)
-    (hdecomp : ∀ a b, G.Adj a b ↔ F.Adj a b ∨ mate a = b)
-    (hsep : ∀ a, ¬ F.Adj a (mate a)) (htri : G.CliqueFree 3)
-    (checker : ∀ {fixed : List (Edge Nat)}, fixed ∈ canonicalRoots →
-      ∀ {m : List (Edge Nat)}, Suffix allowed (freeFromFixed fixed) m →
-      ∃ col, colorProperty verts ((rings ++ fixed) ++ m) col) :
-    ∃ X Y : Finset (Sym2 V), X ⊆ G.edgeFinset ∧ Y ⊆ G.edgeFinset ∧
-      (∀ v, Even (X.filter (v ∈ ·)).card) ∧ (∀ v, Even (Y.filter (v ∈ ·)).card) ∧
-      X ∪ Y = G.edgeFinset := by
-  have hle : F ≤ G := fun a b h => (hdecomp a b).2 (Or.inl h)
-  obtain ⟨e,f,s,hf,hmS,hAdj⟩ := normalize_477_original G F p q r hp hq hr hp4 hq7 hr7
-    dpq dpr dqr hs hF (cyclic_factor_cut_lb G F hle hcycle p q hp hq dpq)
-    (cyclic_factor_cut_lb G F hle hcycle q r hq hr dqr)
-    (cyclic_factor_cut_lb G F hle hcycle r p hr hp dpr.symm) mate hm hn hdecomp hsep htri
-  obtain ⟨c,hc⟩ := checker hf hmS
-  let num : V → Nat := fun v => (chartNumber (e.symm v)).val
-  have hv (v : V) : num v ∈ verts := List.mem_range.mpr (chartNumber (e.symm v)).isLt
-  have hinj : Function.Injective num := fun _ _ h => e.symm.injective (chartNumber.injective (Fin.ext h))
-  have hadj (a b : V) :
-      G.Adj a b ↔ (num a,num b) ∈ (rings++f)++s ∨ (num b,num a) ∈ (rings++f)++s := by
-    simpa only [Equiv.apply_symm_apply,num] using hAdj (e.symm a) (e.symm b)
-  have hf' : ∀ i ∈ rings ++ f, i.1 ≠ i.2 := by
-    intro i hi
-    apply bne_iff_ne.mp
-    apply List.all_eq_true.mp ringRoots_loopfree i
-    rw [List.mem_append] at hi ⊢
-    exact hi.imp id (fun hi => List.mem_flatten.mpr ⟨f,hf,hi⟩)
-  have hl : ∀ i ∈ (rings++f)++s, i.1 ≠ i.2 := by
-    intro i hi
-    rcases List.mem_append.mp hi with h|h
-    · exact hf' _ h
-    · exact suffix_loopfree hmS (List.nodup_range.filter _) _ h
-  obtain ⟨colors,hSym,hProper⟩ := tait_of_colorProperty_indexed G num hinj hv hadj hl hc
-  exact even_pair_of_symmetric_proper G colors hSym hProper hcub
-
 end H1Prefix.FourSevenSeven
-
 
 namespace H1Prefix.FourSevenSeven
 open Finset SimpleGraph H1Prefix.Seals
-
-theorem even_pair_477_checked {V : Type*} [Fintype V] [DecidableEq V]
-    (G F : SimpleGraph V) [DecidableRel G.Adj] {u v w : V}
-    (p : F.Walk u u) (q : F.Walk v v) (r : F.Walk w w)
-    (hp : p.IsCycle) (hq : q.IsCycle) (hr : r.IsCycle)
-    (hp4 : p.length = 4) (hq7 : q.length = 7) (hr7 : r.length = 7)
-    (dpq : Disjoint p.toSubgraph.verts q.toSubgraph.verts)
-    (dpr : Disjoint p.toSubgraph.verts r.toSubgraph.verts)
-    (dqr : Disjoint q.toSubgraph.verts r.toSubgraph.verts)
-    (hs : p.toSubgraph.verts ∪ (q.toSubgraph.verts ∪ r.toSubgraph.verts) = Set.univ)
-    (hF : ∀ a, (F.neighborSet a).ncard = 2)
-    (hcycle : noSmallCyclicCut G) (hcub : ∀ v, (G.neighborFinset v).card = 3)
-    (mate : V → V) (hm : Function.Involutive mate) (hn : ∀ x, mate x ≠ x)
-    (hdecomp : ∀ a b, G.Adj a b ↔ F.Adj a b ∨ mate a = b)
-    (hsep : ∀ a, ¬ F.Adj a (mate a)) (htri : G.CliqueFree 3) :
-    ∃ X Y : Finset (Sym2 V), X ⊆ G.edgeFinset ∧ Y ⊆ G.edgeFinset ∧
-      (∀ v, Even (X.filter (v ∈ ·)).card) ∧ (∀ v, Even (Y.filter (v ∈ ·)).card) ∧
-      X ∪ Y = G.edgeFinset :=
-  even_pair_477_original G F p q r hp hq hr hp4 hq7 hr7 dpq dpr dqr hs hF
-    hcycle hcub mate hm hn hdecomp hsep htri (fun {fixed} h {m} hk => canonicalRoot_colourable (fixed := fixed) h (m := m) hk)
-
 
 end H1Prefix.FourSevenSeven
 
 end
 
 section
-
-
-
 
 namespace H1Prefix.FourFourFiveFive
 open SimpleGraph
@@ -4317,7 +2371,6 @@ theorem noChordPentagon :
 
 end H1Prefix.FourFourFiveFive
 
-
 namespace H1Prefix.FourFourFiveFive
 open SimpleGraph H1Prefix.CycleIndex
 private def sumEmbedding {U W V : Type*} (f : U ↪ V) (g : W ↪ V)
@@ -4344,8 +2397,6 @@ private theorem sumEmbedding_range {U W V : Type*} (f : U ↪ V) (g : W ↪ V)
     · exact ⟨.inl a,h⟩
     · exact ⟨.inr b,h⟩
 
-
-
 theorem ordered_chart_4455 {V : Type*} [Finite V] {F : SimpleGraph V} {u v w x : V}
     (p : F.Walk u u) (q : F.Walk v v) (r : F.Walk w w) (s : F.Walk x x)
     (hp : p.IsCycle) (hq : q.IsCycle) (hr : r.IsCycle) (hs : s.IsCycle)
@@ -4364,10 +2415,10 @@ theorem ordered_chart_4455 {V : Type*} [Finite V] {F : SimpleGraph V} {u v w x :
       (∀ z, E z ∈ r.toSubgraph.verts ↔ Tag4455 z = 2) ∧
       (∀ z, E z ∈ s.toSubgraph.verts ↔ Tag4455 z = 3) ∧
       ∀ a b, F.Adj (E a) (E b) ↔ ringAdj4455 a b := by
-  obtain ⟨a,ar,aa⟩ := orderedCycle p hp hp4 (by decide)
-  obtain ⟨b,br,ba⟩ := orderedCycle q hq hq4 (by decide)
-  obtain ⟨c,cr,ca⟩ := orderedCycle r hr hr5 (by decide)
-  obtain ⟨d,dr,da⟩ := orderedCycle s hs hs5 (by decide)
+  obtain ⟨a,ar,aa⟩ := orderedCycle p hp hp4
+  obtain ⟨b,br,ba⟩ := orderedCycle q hq hq4
+  obtain ⟨c,cr,ca⟩ := orderedCycle r hr hr5
+  obtain ⟨d,dr,da⟩ := orderedCycle s hs hs5
   have hCD : Disjoint (Set.range c) (Set.range d) := by rwa [cr,dr]
   let cd := sumEmbedding c d hCD
   have hcdR : Set.range cd = r.toSubgraph.verts ∪ s.toSubgraph.verts := by
@@ -4529,21 +2580,7 @@ theorem moveChart4455_tag (a b : Fin 4) (u v : Fin 5) (ra rb rc rd : Bool) (x : 
     Tag4455 (moveChart4455 a b u v ra rb rc rd x) = Tag4455 x := by
   rcases x with i | (i | (i | i)) <;> rfl
 
-def small4455Map (f : Fin 4) : Fin 4 → Fin 5 :=
-  fun i => match f.val with
-  | 0 => ([1,2,3,4] : List (Fin 5))[i.val]!
-  | 1 => ([1,2,4,3] : List (Fin 5))[i.val]!
-  | _ => ([1,3,2,4] : List (Fin 5))[i.val]!
-
-theorem firstOrbit4455_shape :
-    ∀ p : Fin 4 → Fin 5, (∀ i, p i ≠ 0) → (∀ i j, p i = p j → i=j) →
-      ∃ a : Fin 4, ∃ ra rd : Bool, ∃ f : Fin 3,
-        ∀ i, p (D4455 a ra i) = (if rd then -small4455Map (Fin.castLE (by decide) f) i
-          else small4455Map (Fin.castLE (by decide) f) i) := by
-  decide +kernel
-
 end H1Prefix.FourFourFiveFive
-
 
 namespace H1Prefix.FourFourFiveFive
 open SimpleGraph
@@ -4603,7 +2640,6 @@ theorem matching4455_chordless {V : Type*} (G : SimpleGraph V) (E : Chart4455 �
         obtain ⟨z,hxz,hyz⟩ := noChordPentagon x y hne hnr
         exact noCommon (Ring3 x) (Ring3 y) (Ring3 z) hY hxz hyz
 
-
 end H1Prefix.FourFourFiveFive
 
 namespace H1Prefix.FourFourFiveFive
@@ -4648,7 +2684,6 @@ theorem mate4455_props (m : Chart4455 → Chart4455)
     obtain ⟨x,rfl⟩ := hdr v (List.mem_range.mp hv)
     rw [mate4455_code]
     exact List.mem_range.mpr (number4455 (m x)).isLt
-
 
 end H1Prefix.FourFourFiveFive
 namespace H1Prefix.FourFourFiveFive
@@ -4777,87 +2812,13 @@ theorem normalize_fixed4455 (m : Chart4455 → Chart4455)
 
 end H1Prefix.FourFourFiveFive
 
-
 namespace H1Prefix.FourFourFiveFive
 open H1Prefix.Seals
-
-def smallest4455fixed (f : Fin 3) : List (Edge Nat) :=
-  [(8,13)] ++ (List.ofFn fun i : Fin 4 =>
-    (i.val,13+(small4455Map (Fin.castLE (by decide) f) i).val))
 
 theorem tag4455_allowed : ∀ x y, Tag4455 x ≠ Tag4455 y →
     allowed (code4455 x) (code4455 y) = true := by decide +kernel
 
-private theorem B4455 (f : Fin 3) : ∀ a b, (a,b) ∈ smallest4455fixed f → a<18 ∧ b<18 := by
-  have h : ∀ f : Fin 3,
-      (smallest4455fixed f).all (fun (a,b) => a<18 && b<18) = true := by decide +kernel
-  intro a b hm
-  have q := List.all_eq_true.mp (h f) (a,b) hm
-  simpa using q
-
-theorem smallest4455_dispatch (m : Chart4455 → Chart4455)
-    (hm : Function.Involutive m) (hn : ∀ x, m x ≠ x)
-    (hTag : ∀ x, Tag4455 x ≠ Tag4455 (m x))
-    (u v : Fin 5) (hbridge : m (Ring2 u) = Ring3 v)
-    (hBundle : ∀ a : Fin 4, ∃ b : Fin 5, m (Ring0 a) = Ring3 b) :
-    ∃ (e : Chart4455 ≃ Chart4455) (f : Fin 3) (ss : List (Edge Nat)),
-      Suffix allowed (freeFromFixed (smallest4455fixed f)) ss ∧
-      (∀ x y, ringAdj4455 (e x) (e y) ↔ ringAdj4455 x y) ∧
-      ∀ x y, m (e x)=e y ↔
-        (code4455 x,code4455 y) ∈ smallest4455fixed f ++ ss ∨
-        (code4455 y,code4455 x) ∈ smallest4455fixed f ++ ss := by
-  classical
-  let p : Fin 4 → Fin 5 := fun a => Classical.choose (hBundle a) - v
-  have hp (a : Fin 4) : m (Ring0 a)=Ring3 (v+p a) := by
-    change m (Ring0 a)=Ring3 (v+(Classical.choose (hBundle a)-v))
-    rw [add_comm v,sub_add_cancel]
-    exact Classical.choose_spec (hBundle a)
-  have hne (a : Fin 4) : p a ≠ 0 := by
-    intro h
-    have hh := hp a
-    rw [h,add_zero] at hh
-    have eg : Ring0 a = Ring2 u := hm.injective (hh.trans hbridge.symm)
-    cases eg
-  have hpinj (a b : Fin 4) (h : p a=p b) : a=b := by
-    have hh := hp a
-    rw [h] at hh
-    exact Sum.inl.inj (hm.injective (hh.trans (hp b).symm))
-  obtain ⟨a,ra,rd,f,hf⟩ := firstOrbit4455_shape p hne hpinj
-  let e := moveChart4455 a 0 u v ra false false rd
-  have hmF (i j : Nat) (h : (i,j) ∈ smallest4455fixed f) :
-      m (e (decode4455 i)) = e (decode4455 j) := by
-    simp only [smallest4455fixed,List.singleton_append,List.mem_cons] at h
-    rcases h with h|h
-    · rcases Prod.mk.inj h with ⟨rfl,rfl⟩
-      have hi : decode4455 8 = Ring2 0 := rfl
-      have hj : decode4455 13 = Ring3 0 := rfl
-      rw [hi,hj]
-      change m (Ring2 (u+0)) = Ring3 (if rd then v-0 else v+0)
-      simpa using hbridge
-    · obtain ⟨i',hi'⟩ := List.mem_ofFn.mp h
-      obtain ⟨ri,rj⟩ := Prod.mk.inj hi'
-      let b := small4455Map (Fin.castLE (by decide) f) i'
-      have hi : decode4455 i = Ring0 i' := by
-        change i'.val = i at ri
-        rw [← ri]
-        exact decode_code4455 (Ring0 i')
-      have hj : decode4455 j = Ring3 b := by
-        change 13+b.val = j at rj
-        rw [← rj]
-        simpa using decode_code4455 (Ring3 b)
-      rw [hi,hj]
-      change m (Ring0 (D4455 a ra i')) = Ring3 (if rd then v-b else v+b)
-      rw [hp,hf]
-      cases rd <;> simp [sub_eq_add_neg,b]
-  have hAllowed (x y : Chart4455) (h : m (e x)=e y) : allowed (code4455 x) (code4455 y) = true := by
-    have h' := hTag (e x)
-    rw [h,moveChart4455_tag,moveChart4455_tag] at h'
-    exact tag4455_allowed x y h'
-  obtain ⟨ss,hs,he⟩ := normalize_fixed4455 m hm hn e _ (B4455 f) hmF hAllowed
-  exact ⟨e,f,ss,hs,moveChart4455_ring _ _ _ _ _ _ _ _,he⟩
-
 end H1Prefix.FourFourFiveFive
-
 
 namespace H1Prefix.FourFourFiveFive
 open Finset SimpleGraph
@@ -4880,9 +2841,7 @@ theorem crossPorts4455_eq_cut {V : Type*} [Fintype V] [DecidableEq V]
   · intro x hx
     obtain ⟨h₀,h₁⟩ := (memP x).1 hx
     simp only [supportCut,Finset.mem_filter]
-    refine ⟨SimpleGraph.mem_edgeFinset.mpr ((hG _ _).2 (Or.inr rfl)),E x,E (m x),rfl,?_,?_⟩
-    · simpa
-    · simpa
+    refine ⟨SimpleGraph.mem_edgeFinset.mpr ((hG _ _).2 (Or.inr rfl)),E x,E (m x),rfl,?_,?_⟩ <;> simpa
   · intro x hx y hy h
     obtain ⟨h₀,h₁⟩ := (memP x).1 hx
     obtain ⟨h₂,h₃⟩ := (memP y).1 hy
@@ -4906,7 +2865,6 @@ theorem crossPorts4455_eq_cut {V : Type*} [Fintype V] [DecidableEq V]
     exact ⟨x,(memP _).2 ⟨hx,by rwa [hm]⟩,by rw [hm,hpair]⟩
 
 end H1Prefix.FourFourFiveFive
-
 
 namespace H1Prefix.FourFourFiveFive
 open Finset
@@ -5035,7 +2993,6 @@ theorem cross_mixedAlt4455 (m : Chart4455 → Chart4455) :
   change _ = A.card + B.card + C.card + D.card
   rw [← Finset.card_union_of_disjoint h1,← Finset.card_union_of_disjoint h2,
     ← Finset.card_union_of_disjoint h3,decomp]
-
 
 theorem two_cut_shape4455 (m : Chart4455 → Chart4455) (hm : Function.Involutive m)
     (hTag : ∀ x, Tag4455 x ≠ Tag4455 (m x))
@@ -5261,7 +3218,6 @@ theorem twoZero4455_dispatch (m : Chart4455 → Chart4455)
 
 end H1Prefix.FourFourFiveFive
 
-
 namespace H1Prefix.FourFourFiveFive
 open H1Prefix.Seals
 
@@ -5289,7 +3245,6 @@ theorem twoZeroSealShapes_mem : ∀ a b c d : Fin 2,
   decide +kernel
 
 end H1Prefix.FourFourFiveFive
-
 
 namespace H1Prefix.FourFourFiveFive
 open Finset H1Prefix.Seals
@@ -5401,7 +3356,6 @@ theorem twoZero4455_actual_counts (m : Chart4455 → Chart4455)
 
 end H1Prefix.FourFourFiveFive
 
-
 namespace H1Prefix.FourFourFiveFive
 open Finset H1Prefix.Seals
 
@@ -5482,7 +3436,6 @@ theorem twoZero4455_min_counts (m : Chart4455 → Chart4455)
       exact hM x y
 
 end H1Prefix.FourFourFiveFive
-
 
 namespace H1Prefix.FourFourFiveFive
 open Finset H1Prefix.Seals
@@ -5600,7 +3553,6 @@ theorem twoOne4455_from_raw (m : Chart4455 → Chart4455)
 
 end H1Prefix.FourFourFiveFive
 
-
 namespace H1Prefix.FourFourFiveFive
 
 private theorem twoLeftoverShape :
@@ -5699,7 +3651,6 @@ theorem twoOne4455_from_ports (m : Chart4455 → Chart4455)
 
 end H1Prefix.FourFourFiveFive
 
-
 namespace H1Prefix.FourFourFiveFive
 open Finset H1Prefix.Seals
 
@@ -5774,7 +3725,6 @@ theorem twoOne4455_chart_counts (m : Chart4455 → Chart4455)
   exact twoOne4455_from_ports m hm hn hTag _ _ _ _ _ _ _ _ h02 h03 h12 h13 other
 
 end H1Prefix.FourFourFiveFive
-
 
 namespace H1Prefix.FourFourFiveFive
 open H1Prefix.Seals
@@ -5941,30 +3891,7 @@ theorem zeroTwo_profile_orbit {p : ZTProfile} (hp : p ∈ zeroTwoProfiles) :
     intro a b hAB
     exact of_decide_eq_true (List.all_eq_true.mp hh (a,b) hAB)
 
-def zeroTwoBankShapes : List (List (Edge Nat) × List Nat) :=
-  blocks.flatMap fun b => b.entries.map fun e => (e.fixed,e.free)
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-theorem zeroTwoBankMatching : (zeroTwoSealShapes.all fun p => p ∈ zeroTwoBankShapes)=true := by
-  decide +kernel
-
-theorem zeroTwo_bank_outcome (fixed : List (Edge Nat)) (free : List Nat)
-    (hf : (fixed,free) ∈ zeroTwoSealShapes)
-    (m : List (Edge Nat)) (hm : Suffix allowed free m) :
-    (∃ c, colorProperty verts ((rings++fixed)++m) c) ∨
-      (∃ s, cutProperty verts ((rings++fixed)++m) s) := by
-  have H : (fixed,free) ∈ zeroTwoBankShapes := of_decide_eq_true (List.all_eq_true.mp zeroTwoBankMatching _ hf)
-  obtain ⟨b,hb,he⟩ := List.mem_flatMap.mp H
-  obtain ⟨e,hee,hpair⟩ := List.mem_map.mp he
-  have hfix : e.fixed=fixed := congrArg Prod.fst hpair
-  have hfree : e.free=free := congrArg Prod.snd hpair
-  have hs : Suffix allowed e.free m := hfree.symm ▸ hm
-  simpa only [Outcome,hfix] using block_outcome b e hee hs
-
 end H1Prefix.FourFourFiveFive
-
-
 
 namespace H1Prefix.FourFourFiveFive
 open H1Prefix.Seals
@@ -6159,30 +4086,7 @@ theorem oneOne_profile_orbit {p : OOProfile} (hp : p ∈ oneOneProfiles) :
     intro a b hAB
     exact of_decide_eq_true (List.all_eq_true.mp hh (a,b) hAB)
 
-def oneOneBankShapes : List (List (Edge Nat) × List Nat) :=
-  blocks.flatMap fun b => b.entries.map fun e => (e.fixed,e.free)
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 0 in
-theorem oneOneBankMatching : (oneOneSealShapes.all fun p => p ∈ oneOneBankShapes)=true := by
-  decide +kernel
-
-theorem oneOne_bank_outcome (fixed : List (Edge Nat)) (free : List Nat)
-    (hf : (fixed,free) ∈ oneOneSealShapes)
-    (m : List (Edge Nat)) (hm : Suffix allowed free m) :
-    (∃ c, colorProperty verts ((rings++fixed)++m) c) ∨
-      (∃ s, cutProperty verts ((rings++fixed)++m) s) := by
-  have H : (fixed,free) ∈ oneOneBankShapes := of_decide_eq_true (List.all_eq_true.mp oneOneBankMatching _ hf)
-  obtain ⟨b,hb,he⟩ := List.mem_flatMap.mp H
-  obtain ⟨e,hee,hpair⟩ := List.mem_map.mp he
-  have hfix : e.fixed=fixed := congrArg Prod.fst hpair
-  have hfree : e.free=free := congrArg Prod.snd hpair
-  have hs : Suffix allowed e.free m := hfree.symm ▸ hm
-  simpa only [Outcome,hfix] using block_outcome b e hee hs
-
 end H1Prefix.FourFourFiveFive
-
-
 
 namespace H1Prefix.FourFourFiveFive
 open H1Prefix.Seals
@@ -6279,7 +4183,6 @@ theorem rawProfile_direct_transport (m : Chart4455 → Chart4455)
   exact ⟨e,ss,hFree ▸ hs,fun x y => (hR _ _).trans (ztChartMove_ring _ _ _),he⟩
 
 end H1Prefix.FourFourFiveFive
-
 
 namespace H1Prefix.FourFourFiveFive
 open H1Prefix.Seals
@@ -6432,7 +4335,6 @@ theorem oneOne4455_from_ports (m : Chart4455 → Chart4455)
 
 end H1Prefix.FourFourFiveFive
 
-
 namespace H1Prefix.FourFourFiveFive
 open Finset H1Prefix.Seals
 
@@ -6537,7 +4439,6 @@ theorem oneOne4455_chart_counts (m : Chart4455 → Chart4455)
   exact oneOne4455_from_ports m hm hn hTag _ _ _ _ _ _ hab hau hbv other0 other1
 
 end H1Prefix.FourFourFiveFive
-
 
 namespace H1Prefix.FourFourFiveFive
 open H1Prefix.Seals
@@ -6695,7 +4596,6 @@ theorem zeroTwo4455_from_ports (m : Chart4455 → Chart4455)
 
 end H1Prefix.FourFourFiveFive
 
-
 namespace H1Prefix.FourFourFiveFive
 open Finset H1Prefix.Seals
 
@@ -6785,7 +4685,6 @@ theorem zeroTwo4455_chart_counts (m : Chart4455 → Chart4455)
 
 end H1Prefix.FourFourFiveFive
 
-
 namespace H1Prefix.FourFourFiveFive
 open H1Prefix.Seals
 
@@ -6840,9 +4739,6 @@ theorem viable4455_colorable {f : List (Edge Nat)} {r : List Nat} (hf : (f,r)∈
   simpa only [hF] using outcome_colorOnly e hCol (List.all_eq_true.mp b.checked e he') hS
 
 end H1Prefix.FourFourFiveFive
-
-
-
 
 namespace H1Prefix.FourFourFiveFive
 open Finset SimpleGraph H1Prefix.Seals
@@ -6979,7 +4875,6 @@ end H1Prefix.FourFourFiveFive
 end
 open SimpleGraph Finset
 
--- Credit: @sovrana
 theorem OMA.solution : OMA.R_Arxiv_2607_06396_alon_tarsi_short_cycle_cover_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H4_R1_H2_R1_H3_R1.H1 := by
   intro V _ _ G F _ mate rs hCycle hd hu hF hm hn hs hG htri hc hcut hN hLen
   obtain ⟨p,t,rfl,hp,hLen⟩ := List.map_eq_cons_iff.mp hLen

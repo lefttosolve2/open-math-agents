@@ -1,4 +1,6 @@
 import OMAReductions.R_arxiv_2402_01471_R2_H4_R1_H2_R1_H3_R1
+set_option maxHeartbeats 1000000 in
+section
 namespace H4Base11RootA
 open List (flatMap filter map)
 open Fin (divNat modNat)
@@ -48,7 +50,6 @@ private def terminal (a v : Fin 11 → ℕ) (d : ℕ)
  subst a
  rcases hc with hc | hc <;> omega
 
-
 open OMA.S_arxiv_2402_01471 OMA.R_arxiv_2402_01471_R2
 private def collision_auto {k : ℕ} (a : Fin k → ℕ) (hs : StrictMono a)
    (P : List (Fin k × Fin k)) (hn : P.Nodup) (hv : ∀ p ∈ P, p.1 < p.2)
@@ -70,43 +71,7 @@ private def collision_auto {k : ℕ} (a : Fin k → ℕ) (hs : StrictMono a)
  · exact ⟨p,hp,q,hq,h.1,h.2,he⟩
  · exact ⟨q,hq,p,hp,h.1,h.2,he.symm⟩
 
-
 open OMA.S_arxiv_2402_01471
-private def decoded_injective {k : ℕ} :
-   Function.Injective (fun p : Fin (k*k) => (p.divNat,p.modNat)) := by
- intro p q he
- have hd := congrArg (fun z : Fin k × Fin k => z.1.val) he
- have hm := congrArg (fun z : Fin k × Fin k => z.2.val) he
- change p.val/k=q.val/k at hd
- change p.val%k=q.val%k at hm
- apply Fin.ext
- have hp := Nat.mod_add_div p.val k
- have hq := Nat.mod_add_div q.val k
- rw [hd,hm] at hp
- omega
-private def hit {k : ℕ} (a : Fin k → ℕ) (hs : StrictMono a)
-   (P : List (Fin (k*k)))
-   (hn : P.Nodup)
-   (hv : ∀ p ∈ P, p.divNat < p.modNat)
-   (hb : (restrictedSumset (Finset.univ.image a)).card < P.length) :
-   ∃ r ∈ P.flatMap (fun p =>
-     (P.filter fun q => p.divNat < q.divNat ∧ q.modNat < p.modNat).map
-       (fun q => (p.divNat,q.divNat,q.modNat,p.modNat))),
-     a r.1+a r.2.2.2=a r.2.1+a r.2.2.1 := by
- obtain ⟨p,hp,q,hq,hi,hj,he⟩ := collision_auto a hs
-   (P.map fun p => (p.divNat,p.modNat)) (List.Nodup.map decoded_injective hn) (by
-     intro p hp
-     obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hp
-     exact hv q hq) (by simpa using hb)
- obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hp
- obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hq
- refine ⟨(u.divNat,v.divNat,v.modNat,u.modNat), ?_, he⟩
- apply List.mem_flatMap.mpr
- refine ⟨u,hu,List.mem_map.mpr ⟨v,?_,rfl⟩⟩
- exact List.mem_filter.mpr ⟨hv, by simpa using And.intro hi hj⟩
-
-
-
 private def pair_count {k : ℕ} (a : Fin k → ℕ) (P : List (Fin (k*k)))
    (hv : ∀ p ∈ P, a p.divNat ≠ a p.modNat)
    (hn : (P.map fun p => a p.divNat+a p.modNat).Nodup) :
@@ -126,15 +91,6 @@ private def third_left (a : Fin 11 → ℕ) (hgl : ∀ i : Fin 11, 3 ≤ i.val �
  have hpv : p.val ∈ Finset.Icc 1 1 := by
    simp only [Finset.mem_Icc]; change _ < _ at hqi; change _ < _ at hp; omega
  have hqv : q.val ∈ Finset.Icc 2 2 := by
-   simp only [Finset.mem_Icc]; change _ < _ at hqi; change _ < _ at hp; omega
- fin_cases p <;> fin_cases q <;> simp only [Fin.reduceFinMk] at hp hpq hqi he ⊢ <;> omega
-private def generation_left (a : Fin 11 → ℕ) (hgl : ∀ i : Fin 11, 3 ≤ i.val → ∃ p q : Fin 11,
-     0 < p.val ∧ p.val < q.val ∧ q.val < i.val ∧ a 0+a i=a p+a q) :
-   a 0+a 5=a 1+a 2 ∨ a 0+a 5=a 1+a 3 ∨ a 0+a 5=a 1+a 4 ∨ a 0+a 5=a 2+a 3 ∨ a 0+a 5=a 2+a 4 ∨ a 0+a 5=a 3+a 4 := by
- obtain ⟨p,q,hp,hpq,hqi,he⟩ := hgl 5 (by decide +kernel)
- have hpv : p.val ∈ Finset.Icc 1 3 := by
-   simp only [Finset.mem_Icc]; change _ < _ at hqi; change _ < _ at hp; omega
- have hqv : q.val ∈ Finset.Icc 2 4 := by
    simp only [Finset.mem_Icc]; change _ < _ at hqi; change _ < _ at hp; omega
  fin_cases p <;> fin_cases q <;> simp only [Fin.reduceFinMk] at hp hpq hqi he ⊢ <;> omega
 private def third_right (a : Fin 11 → ℕ) (hgr : ∀ i : Fin 11, i.val+3 < 11 → ∃ p q : Fin 11,
@@ -249,30 +205,17 @@ private def nodupCertificate_sound {α : Type*} [BEq α] [LawfulBEq α]
 
 private def collision_explicit {k : ℕ} (a : Fin k → ℕ) (hs : StrictMono a)
     (P : List (Fin k × Fin k)) (R : List (Fin k × Fin k × Fin k × Fin k))
-    (hn : nodupCertificate P = true)
-    (hv : P.all (fun p => decide (p.1 < p.2)) = true)
-    (hc : P.all (fun p => P.all (fun q =>
-      !(decide (p.1 < q.1) && decide (q.2 < p.2)) || R.contains (p.1,q.1,q.2,p.2))) = true)
-    (hb : (restrictedSumset (Finset.univ.image a)).card < P.length) :
+    
+    
+    
+    (hb : (restrictedSumset (Finset.univ.image a)).card < P.length) (hn : nodupCertificate P = true := by decide +kernel) (hv : P.all (fun p => decide (p.1 < p.2)) = true := by decide +kernel) (hc : P.all (fun p => P.all (fun q =>
+      !(decide (p.1 < q.1) && decide (q.2 < p.2)) || R.contains (p.1,q.1,q.2,p.2))) = true := by decide +kernel) :
     R.foldr (fun r rest => (a r.1+a r.2.2.2=a r.2.1+a r.2.2.1) ∨ rest) False := by
   obtain ⟨p,hp,q,hq,hi,hj,he⟩ := collision_auto a hs P (nodupCertificate_sound P hn)
     (fun p hp => of_decide_eq_true (List.all_eq_true.mp hv p hp)) hb
   have hc := List.all_eq_true.mp (List.all_eq_true.mp hc p hp) q hq
   have hr : (p.1,q.1,q.2,p.2) ∈ R := by simpa [hi,hj] using hc
   exact cases_of_mem _ R ⟨(p.1,q.1,q.2,p.2),hr,he⟩
-
-private def pair_bound {k : ℕ} (a : Fin k → ℕ) (P : List (Fin k × Fin k))
-    (hv : ∀ p ∈ P, a p.1 ≠ a p.2)
-    (hn : (P.map fun p => a p.1+a p.2).Nodup) :
-    P.length ≤ (restrictedSumset (Finset.univ.image a)).card := by
-  have he : (P.map fun p => a p.1+a p.2).toFinset.card=P.length := by
-    rw [List.toFinset_card_of_nodup hn,List.length_map]
-  rw [← he]
-  apply Finset.card_le_card
-  intro s hs
-  obtain ⟨p,hp,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hs)
-  exact add_mem_restrictedSumset (Finset.mem_image.mpr ⟨p.1,by simp,rfl⟩)
-    (Finset.mem_image.mpr ⟨p.2,by simp,rfl⟩) (hv p hp)
 
 section Nodes
 variable (a : Fin 11 → ℕ)
@@ -374,7 +317,6 @@ private def mirror_context :
      omega
    · omega
  exact ⟨b,(fun _ => ⟨hsb,hzb,hgb,by omega,hbb,hglb,hgrb⟩),hm⟩
-set_option maxHeartbeats 1000000 in
 private def n5(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 2+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -393,7 +335,6 @@ private def n5(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a
    · dsimp; linarith only [hz,hscale,b,c,d,e,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n6(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 2+a 7=a 5+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -412,7 +353,6 @@ private def n6(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n7(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 3+a 9=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -431,12 +371,11 @@ private def n7(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n4(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(2,7),(1,6),(2,6),(3,7),(3,9),(3,6),(4,6),(3,8),(4,9),(5,6),(4,8),(5,9),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(3,4,6,9),(3,5,6,9),(3,4,8,9),(3,5,8,9),(3,6,8,9),(3,4,6,8),(3,5,6,8),(4,5,6,9),(4,5,8,9),(4,6,8,9),(4,5,6,8),(5,6,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(3,4,6,9),(3,5,6,9),(3,4,8,9),(3,5,8,9),(3,6,8,9),(3,4,6,8),(3,5,6,8),(4,5,6,9),(4,5,8,9),(4,6,8,9),(4,5,6,8),(5,6,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,b,d,e,f,g,j,k,he]
@@ -459,7 +398,6 @@ private def n4(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a
  · linarith only [h8,e,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n9(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 3+a 4)(m:a 4+a 9=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -478,12 +416,11 @@ private def n9(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a
    · dsimp; linarith only [hz,hscale,b,c,d,e,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n8(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 3+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(0,6),(1,6),(3,6),(3,7),(2,6),(4,6),(4,7),(4,8),(4,9),(4,10),(5,6),(3,8),(5,9),(5,8),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7),(4,5,6,8),(4,5,6,9),(4,5,8,9),(4,5,6,10),(4,5,9,10),(4,5,8,10),(4,7,9,10),(3,4,6,8),(3,4,7,8),(3,5,6,8),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7),(4,5,6,8),(4,5,6,9),(4,5,8,9),(4,5,6,10),(4,5,9,10),(4,5,8,10),(4,7,9,10),(3,4,6,8),(3,4,7,8),(3,5,6,8),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h0,b,d,f,j,k,he]
@@ -503,12 +440,11 @@ private def n8(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a
  · linarith only [h6,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n10(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 2+a 7=a 3+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,5),(3,5),(3,6),(3,8),(4,5),(3,7),(4,8),(4,7),(4,9),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(0,2,5,6),(0,3,5,6),(0,4,5,6),(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,8),(3,4,7,8),(3,4,5,7),(4,5,8,9),(4,6,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(0,2,5,6),(0,3,5,6),(0,4,5,6),(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,8),(3,4,7,8),(3,4,5,7),(4,5,8,9),(4,6,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,b,e,g,k,he]
@@ -528,12 +464,11 @@ private def n10(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h5,b,e,f,g,k,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n11(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 2+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,4),(2,5),(3,5),(3,6),(3,8),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(3,7),(5,7),(5,9),(5,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(3,4,5,6),(3,4,5,8),(3,4,6,8),(3,4,7,8),(3,5,7,8),(4,5,7,8),(4,5,7,9),(4,5,8,9),(4,5,7,10),(4,5,9,10),(4,5,8,10),(4,6,9,10),(4,7,9,10),(3,4,5,7),(3,4,6,7),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(3,4,5,6),(3,4,5,8),(3,4,6,8),(3,4,7,8),(3,5,7,8),(4,5,7,8),(4,5,7,9),(4,5,8,9),(4,5,7,10),(4,5,9,10),(4,5,8,10),(4,6,9,10),(4,7,9,10),(3,4,5,7),(3,4,6,7),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n5 a H b c d e f g j (by linarith only [f,j,he]) k
@@ -554,7 +489,6 @@ private def n11(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,e,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n13(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 5+a 9=a 6+a 8)(m:a 0+a 6=a 3+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -573,7 +507,6 @@ private def n13(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · right; exact pair_count ![0,1,2,3,4,5,7,11,13,15,17] [1,2,3,4,5,6,7,8,9,10,16,17,18,19,20,21,28,32,39,43,54,65,76,86,87,98] (by decide +kernel) (by decide +kernel)
-set_option maxHeartbeats 1000000 in
 private def n14(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 5+a 9=a 6+a 8)(m:a 2+a 7=a 3+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -592,12 +525,11 @@ private def n14(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n12(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,7),(2,5),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(0,2,5,6),(1,2,5,6),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,7,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(0,2,5,6),(1,2,5,6),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,7,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n5 a H b c d e f g j (by linarith only [d,f,j,he]) (by linarith only [b,d,e,g,k,he])
@@ -612,12 +544,11 @@ private def n12(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h5,e,k,he]
  · linarith only [h5,e,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n3(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,7),(2,5),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,9),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(0,2,5,6),(1,2,5,6),(2,3,6,7),(2,4,6,7),(3,4,6,7),(4,5,7,8),(5,6,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(0,2,5,6),(1,2,5,6),(2,3,6,7),(2,4,6,7),(3,4,6,7),(4,5,7,8),(5,6,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · exact n4 a H b c d e f g j (by linarith only [d,f,j,he])
@@ -631,12 +562,11 @@ private def n3(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a
  · linarith only [h8,e,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n40(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,8),(0,3),(0,4),(1,8),(0,5),(0,6),(2,8),(0,7),(1,7),(3,8),(2,7),(2,9),(4,8),(3,9),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,7,8),(0,2,7,8),(1,2,7,8),(2,3,8,9),(2,4,8,9),(3,4,8,9),(4,5,9,10),(4,6,9,10),(4,7,9,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,7,8),(0,2,7,8),(1,2,7,8),(2,3,8,9),(2,4,8,9),(3,4,8,9),(4,5,9,10),(4,6,9,10),(4,7,9,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,c,d,f,g,j,k,he]
@@ -653,7 +583,6 @@ private def n40(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,e,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n42(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3)(k:a 2+a 8=a 3+a 7)(m:a 2+a 6=a 4+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -672,12 +601,11 @@ private def n42(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,m]
    · dsimp; linarith only [hz,hscale,b,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n41(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3)(k:a 2+a 8=a 3+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,6),(2,5),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,9),(5,6),(4,8),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,7),(3,4,6,7),(3,5,6,7),(4,5,6,7),(4,5,6,9),(4,5,8,9),(4,5,6,8),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,7),(3,4,6,7),(3,5,6,7),(4,5,6,7),(4,5,6,9),(4,5,8,9),(4,5,6,8),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,c,g,k,he]
@@ -694,12 +622,11 @@ private def n41(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,h9,e,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n43(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3)(k:a 3+a 9=a 4+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,6),(2,7),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,10),(5,7),(4,9),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(2,3,5,6),(2,3,5,7),(2,3,6,7),(2,4,6,7),(3,4,6,7),(4,5,7,8),(4,5,7,10),(4,5,9,10),(4,6,9,10),(4,7,9,10),(4,5,7,9),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,5,6),(2,3,5,7),(2,3,6,7),(2,4,6,7),(3,4,6,7),(4,5,7,8),(4,5,7,10),(4,5,9,10),(4,6,9,10),(4,7,9,10),(4,5,7,9),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h7,b,c,d,g,k,he]
@@ -717,12 +644,11 @@ private def n43(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,h9,e,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n39(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,6),(1,7),(0,5),(1,5),(2,6),(2,7),(2,8),(3,7),(3,8),(4,8),(4,9),(4,10),(3,9),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(1,2,6,7),(2,3,7,8),(4,5,9,10),(4,6,9,10),(4,7,9,10),(3,4,8,9),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(1,2,6,7),(2,3,7,8),(4,5,9,10),(4,6,9,10),(4,7,9,10),(3,4,8,9),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n40 a H b c d e f g j (by linarith only [d,f,j,he])
@@ -736,12 +662,11 @@ private def n39(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,h9,e,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n53(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3)(k:a 1+a 6=a 3+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(1,7),(1,9),(0,5),(0,6),(2,7),(2,9),(1,6),(2,6),(3,7),(3,9),(2,8),(3,8),(4,7),(4,9),(4,8),(4,10),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,6,7),(1,2,7,9),(1,2,6,9),(1,3,7,9),(1,2,8,9),(1,3,8,9),(1,4,7,9),(1,4,8,9),(1,5,8,9),(1,6,8,9),(2,3,7,9),(2,3,8,9),(2,4,7,9),(2,4,8,9),(2,5,8,9),(2,6,8,9),(3,4,7,9),(3,4,8,9),(3,5,8,9),(3,6,8,9),(2,3,7,8),(2,4,7,8),(3,4,7,8),(4,5,8,9),(4,6,8,9),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,9,10),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,6,7),(1,2,7,9),(1,2,6,9),(1,3,7,9),(1,2,8,9),(1,3,8,9),(1,4,7,9),(1,4,8,9),(1,5,8,9),(1,6,8,9),(2,3,7,9),(2,3,8,9),(2,4,7,9),(2,4,8,9),(2,5,8,9),(2,6,8,9),(3,4,7,9),(3,4,8,9),(3,5,8,9),(3,6,8,9),(2,3,7,8),(2,4,7,8),(3,4,7,8),(4,5,8,9),(4,6,8,9),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,9,10),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h7,b,e,f,g,k,he]
@@ -780,12 +705,11 @@ private def n53(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h6,c,e,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n54(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3)(k:a 2+a 7=a 3+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,8),(2,5),(3,5),(2,7),(3,8),(4,5),(3,7),(4,8),(4,7),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(2,3,5,8),(2,4,5,8),(2,3,7,8),(2,4,7,8),(2,3,5,7),(2,4,5,7),(3,4,5,8),(3,4,7,8),(3,4,5,7),(4,5,8,9),(4,6,8,9),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(2,3,5,8),(2,4,5,8),(2,3,7,8),(2,4,7,8),(2,3,5,7),(2,4,5,7),(3,4,5,8),(3,4,7,8),(3,4,5,7),(4,5,8,9),(4,6,8,9),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h7,b,d,e,g,j,k,he]
@@ -811,7 +735,6 @@ private def n54(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,e,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n56(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3)(k:a 3+a 8=a 4+a 7)(m:a 4+a 9=a 5+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -830,12 +753,11 @@ private def n56(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n55(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3)(k:a 3+a 8=a 4+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,6),(2,5),(3,5),(3,6),(4,5),(4,6),(4,7),(4,9),(5,6),(4,8),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7),(4,5,6,9),(4,5,8,9),(4,6,8,9),(4,5,6,8),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7),(4,5,6,9),(4,5,8,9),(4,6,8,9),(4,5,6,8),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h6,b,d,e,g,k,he]
@@ -852,12 +774,11 @@ private def n55(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h6,c,e,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n57(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3)(k:a 4+a 9=a 5+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,5,7,10),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,9,10),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,5,7,10),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,9,10),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h7,b,c,f,g,k,he]
@@ -875,12 +796,11 @@ private def n57(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h6,c,e,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n52(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,7),(2,5),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,6,8,9),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,6,8,9),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n53 a H b c d e f g j (by linarith only [b,f,he])
@@ -894,7 +814,6 @@ private def n52(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h6,c,e,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n66(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 4)(k:a 1+a 6=a 2+a 5)(m:a 2+a 8=a 4+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -913,12 +832,11 @@ private def n66(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n65(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 4)(k:a 1+a 6=a 2+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(0,5),(1,5),(2,5),(2,8),(2,6),(3,5),(3,6),(3,7),(3,8),(4,5),(4,7),(4,8),(5,9),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,4,5),(2,3,5,8),(2,3,6,8),(2,3,7,8),(2,4,5,8),(2,4,7,8),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,7),(3,4,5,8),(3,4,7,8),(5,6,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,4,5),(2,3,5,8),(2,3,6,8),(2,3,7,8),(2,4,5,8),(2,4,7,8),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,7),(3,4,5,8),(3,4,7,8),(5,6,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h5,b,j,he]
@@ -936,12 +854,11 @@ private def n65(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · exact n66 a H b c d e f g j k (by linarith only [b,c,d,e,f,g,he,j,k])
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n67(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 4)(k:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,6),(1,6),(1,7),(0,5),(1,5),(2,7),(2,8),(2,9),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(5,8),(5,9),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(2,3,7,8),(2,4,7,8),(2,3,7,9),(2,3,8,9),(2,4,7,9),(2,4,8,9),(2,5,8,9),(3,4,7,8),(3,4,7,9),(3,4,8,9),(3,5,8,9),(4,5,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(2,3,7,8),(2,4,7,8),(2,3,7,9),(2,3,8,9),(2,4,7,9),(2,4,8,9),(2,5,8,9),(3,4,7,8),(3,4,7,9),(3,4,8,9),(3,5,8,9),(4,5,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h4,b,j,he]
@@ -959,12 +876,11 @@ private def n67(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · exact n66 a H b c d e f g j (by linarith only [d,f,k,he]) (by linarith only [b,c,d,e,g,he,j,k])
  · linarith only [h5,e,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n64(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(0,5),(1,5),(2,5),(2,6),(3,5),(3,6),(3,7),(3,8),(4,7),(4,8),(5,7),(5,9),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,3,5,6),(0,1,4,5),(2,3,5,6),(3,4,7,8),(3,5,7,8),(4,5,7,8),(5,6,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,3,5,6),(0,1,4,5),(2,3,5,6),(3,4,7,8),(3,5,7,8),(4,5,7,8),(5,6,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · exact n65 a H b c d e f g j he
@@ -978,7 +894,6 @@ private def n64(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,e,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n70(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 5)(k:a 2+a 7=a 4+a 6)(m:a 0+a 7=a 2+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -997,12 +912,11 @@ private def n70(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n69(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 5)(k:a 2+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,7),(0,3),(0,4),(1,4),(0,5),(1,5),(2,5),(1,6),(2,6),(3,7),(3,6),(2,7),(4,7),(4,8),(4,9),(5,7),(5,8),(5,9),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,4,7),(0,1,5,7),(0,2,5,7),(0,1,6,7),(0,2,6,7),(0,3,6,7),(0,1,4,5),(1,2,5,6),(2,3,6,7),(4,5,7,8),(4,5,7,9),(4,5,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,4,7),(0,1,5,7),(0,2,5,7),(0,1,6,7),(0,2,6,7),(0,3,6,7),(0,1,4,5),(1,2,5,6),(2,3,6,7),(4,5,7,8),(4,5,7,9),(4,5,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h4,h8,b,d,e,g,j,k,he]
@@ -1019,12 +933,11 @@ private def n69(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · exact n5 a H b c d e (by linarith only [d,e,g,j,k,he]) g (by linarith only [d,e,f,g,j,k,he]) (by linarith only [b,d,f,j]) k
  · linarith only [h0,d,g,j,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n68(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(0,5),(1,5),(2,5),(2,7),(1,6),(2,6),(3,7),(3,6),(4,6),(4,7),(4,8),(5,7),(5,9),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,4,5),(2,3,6,7),(2,4,6,7),(1,2,5,6),(3,4,6,7),(4,5,7,8),(5,6,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,4,5),(2,3,6,7),(2,4,6,7),(1,2,5,6),(3,4,6,7),(4,5,7,8),(5,6,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | hfalse
  · exact n4 a H b c d e he g (by linarith only [f,he]) (by linarith only [b,d,f,j])
@@ -1036,12 +949,11 @@ private def n68(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · exact n69 a H b c d e f g j (by linarith only [b,d,e,g,j,he])
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n72(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 3+a 7=a 4+a 6)(k:a 4+a 8=a 5+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(2,8),(3,4),(3,5),(3,6),(4,5),(3,7),(4,7),(3,8),(4,8),(5,9),(5,8),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(2,3,4,8),(2,3,5,8),(2,3,6,8),(2,4,5,8),(2,3,7,8),(2,4,7,8),(3,4,5,6),(3,4,5,7),(3,4,5,8),(3,4,7,8),(5,6,8,9),(5,7,8,9),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(2,3,4,8),(2,3,5,8),(2,3,6,8),(2,4,5,8),(2,3,7,8),(2,4,7,8),(3,4,5,6),(3,4,5,7),(3,4,5,8),(3,4,7,8),(5,6,8,9),(5,7,8,9),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,c,d,e,f,j,k,he]
@@ -1060,12 +972,11 @@ private def n72(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h5,e,g,he]
  · linarith only [h7,c,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n73(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 3+a 7=a 4+a 6)(k:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(0,8),(3,5),(2,7),(3,8),(2,8),(3,7),(3,9),(4,8),(5,7),(5,8),(5,9),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(0,3,5,6),(1,3,5,6),(2,3,5,6),(0,1,6,8),(0,1,5,8),(0,2,6,8),(0,3,5,8),(0,2,7,8),(0,3,7,8),(0,5,7,8),(2,3,5,7),(3,5,7,8),(2,3,5,8),(2,3,7,8),(2,5,7,8),(3,4,8,9),(3,5,7,9),(3,5,8,9),(4,5,7,8),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(0,3,5,6),(1,3,5,6),(2,3,5,6),(0,1,6,8),(0,1,5,8),(0,2,6,8),(0,3,5,8),(0,2,7,8),(0,3,7,8),(0,5,7,8),(2,3,5,7),(3,5,7,8),(2,3,5,8),(2,3,7,8),(2,5,7,8),(3,4,8,9),(3,5,7,9),(3,5,8,9),(4,5,7,8),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h0,d,e,g,j,k,he]
@@ -1090,12 +1001,11 @@ private def n73(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · exact n66 a H b c d e f g (by linarith only [b,c,d,e,j,k,he]) (by linarith only [c,d,f,g,he]) (by linarith only [b,c,d,e,j,k])
  · linarith only [h5,e,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n71(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 3+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,6),(0,5),(1,5),(3,4),(3,5),(3,6),(3,8),(4,5),(3,7),(4,7),(4,8),(5,7),(5,9),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(0,3,4,6),(0,3,5,6),(0,4,5,6),(1,3,4,6),(1,3,5,6),(1,4,5,6),(0,3,4,5),(1,3,4,5),(3,4,5,6),(3,4,5,8),(3,4,7,8),(3,5,7,8),(3,4,5,7),(4,5,7,8),(5,6,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(0,3,4,6),(0,3,5,6),(0,4,5,6),(1,3,4,6),(1,3,5,6),(1,4,5,6),(0,3,4,5),(1,3,4,5),(3,4,5,6),(3,4,5,8),(3,4,7,8),(3,5,7,8),(3,4,5,7),(4,5,7,8),(5,6,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,d,e,g,j,he]
@@ -1116,12 +1026,11 @@ private def n71(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · exact n73 a H b c d e f g j he
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n75(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 4+a 8=a 5+a 7)(k:a 4+a 9=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,4),(1,7),(0,5),(1,5),(1,6),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,4,6),(0,1,5,6),(1,2,6,7),(0,1,4,5),(2,3,7,8),(3,4,8,9),(3,4,8,10),(3,4,9,10),(3,7,9,10),(4,7,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,4,6),(0,1,5,6),(1,2,6,7),(0,1,4,5),(2,3,7,8),(3,4,8,9),(3,4,8,10),(3,4,9,10),(3,7,9,10),(4,7,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n66 a H b c d e f g (by linarith only [b,he]) (by linarith only [c,d,f,g,j]) (by linarith only [b,c,d,e,j,k,he])
@@ -1138,7 +1047,6 @@ private def n75(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h4,c,e,g,k,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n77(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 4+a 8=a 5+a 7)(k:a 4+a 9=a 6+a 8)(m:a 0+a 6=a 1+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1157,12 +1065,11 @@ private def n77(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n76(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 4+a 8=a 5+a 7)(k:a 4+a 9=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,4),(1,7),(0,5),(1,5),(1,6),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(5,9),(5,8),(4,9),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,4,6),(0,1,5,6),(1,2,6,7),(0,1,4,5),(2,3,7,8),(3,4,8,9),(3,5,8,9),(4,5,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,4,6),(0,1,5,6),(1,2,6,7),(0,1,4,5),(2,3,7,8),(3,4,8,9),(3,5,8,9),(4,5,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · exact n77 a H b c d e f g j k he
@@ -1175,12 +1082,11 @@ private def n76(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h4,c,g,j,k,he]
  · linarith only [h4,c,e,g,j,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n74(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 4+a 8=a 5+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,9),(5,6),(5,7),(5,9),(5,8),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,9),(4,5,7,9),(4,5,8,9),(4,6,8,9),(5,6,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,9),(4,5,7,9),(4,5,8,9),(4,6,8,9),(5,6,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n4 a H b c d e (by linarith only [f,he]) g he (by linarith only [c,d,f,g,j,he])
@@ -1194,12 +1100,11 @@ private def n74(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · exact n75 a H b c d e f g j (by linarith only [j,he])
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n79(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 5+a 9=a 6+a 8)(k:a 4+a 10=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(1,8),(0,5),(1,5),(2,5),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,2,5,8),(1,2,6,8),(1,2,7,8),(1,3,7,8),(0,1,4,5),(2,3,7,8),(3,4,8,9),(3,5,8,9),(4,5,8,9),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,2,5,8),(1,2,6,8),(1,2,7,8),(1,3,7,8),(0,1,4,5),(2,3,7,8),(3,4,8,9),(3,5,8,9),(4,5,8,9),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h1,c,d,f,g,j,k,he]
@@ -1214,12 +1119,11 @@ private def n79(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h4,c,g,j,k,he]
  · linarith only [h5,e,j,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n78(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(0,5),(1,5),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(0,1,4,5),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,7,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(0,1,4,5),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,7,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n75 a H b c d e f g (by linarith only [c,d,f,g,he]) (by linarith only [c,d,f,g,j,he])
@@ -1233,12 +1137,11 @@ private def n78(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h5,e,j,he]
  · linarith only [h5,e,j,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n63(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,9),(5,8),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7),(4,5,7,8),(5,6,8,9),(5,7,8,9),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7),(4,5,7,8),(5,6,8,9),(5,7,8,9),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · exact n3 a H b c d e (by linarith only [f,he]) g he
@@ -1251,12 +1154,11 @@ private def n63(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h5,e,g,he]
  · linarith only [h7,c,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n89(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 4+a 9=a 5+a 8)(k:a 4+a 8=a 5+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(1,7),(0,5),(1,5),(2,5),(2,6),(2,7),(3,7),(3,8),(3,9),(2,8),(4,8),(4,9),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,2,5,7),(1,2,6,7),(0,1,4,5),(3,4,8,9),(2,3,7,8),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,2,5,7),(1,2,6,7),(0,1,4,5),(3,4,8,9),(2,3,7,8),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h7,c,d,f,g,j,he]
@@ -1269,7 +1171,6 @@ private def n89(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h4,c,e,g,j,k,he]
  · linarith only [h4,e,j,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n648(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 4)(g:a 5+a 10=a 7+a 8)(j:a 0+a 6=a 3+a 4)(k:a 1+a 6=a 2+a 5):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1284,7 +1185,6 @@ private def n648(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n89 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z6,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z4,z5,z8,z9]) (by linarith only [b,c,d,e,f,g,j,k,z4,z5,z7,z8])
-set_option maxHeartbeats 1000000 in
 private def n639(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 4)(g:a 5+a 10=a 6+a 9)(j:a 5+a 9=a 6+a 8)(k:a 0+a 6=a 3+a 4):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1299,12 +1199,11 @@ private def n639(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n41 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z6,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z2,z3,z7,z8])
-set_option maxHeartbeats 1000000 in
 private def n647(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 4)(g:a 5+a 10=a 7+a 8)(j:a 0+a 6=a 3+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,6),(0,4),(0,5),(2,5),(2,7),(1,5),(2,6),(3,6),(3,7),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(0,1,3,4),(0,1,3,5),(0,1,4,5),(2,3,6,7),(3,4,8,9),(3,5,8,9),(4,5,8,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(0,1,3,4),(0,1,3,5),(0,1,4,5),(2,3,6,7),(3,4,8,9),(3,5,8,9),(4,5,8,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · exact n648 a H b c d e f g j he
@@ -1317,12 +1216,11 @@ private def n647(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6
  · linarith only [h1,b,e,f,g,j,he]
  · exact n639 a H b c d e f he (by linarith only [e,g]) j
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n87(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 3+a 8=a 4+a 7)(k:a 2+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(2,6),(4,6),(4,7),(4,8),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(3,4,6,7),(2,3,4,6),(2,3,5,6),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(3,4,6,7),(2,3,4,6),(2,3,5,6),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · exact n42 a H b c d e (by linarith only [f,he]) g he (by linarith only [b,d,j]) (by linarith only [e,g,k])
@@ -1335,7 +1233,6 @@ private def n87(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h0,b,e,g,j,k,he]
  · linarith only [h7,c,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n650(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 7=a 2+a 6)(k:a 4+a 8=a 5+a 6):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1350,7 +1247,6 @@ private def n650(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n87 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z6,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z3,z4,z7,z8]) (by linarith only [b,c,d,e,f,g,j,k,z2,z4,z6,z7])
-set_option maxHeartbeats 1000000 in
 private def n635(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 6=a 2+a 5)(k:a 6+a 9=a 7+a 8):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1365,12 +1261,11 @@ private def n635(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n43 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z6,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z3,z4,z8,z9])
-set_option maxHeartbeats 1000000 in
 private def n649(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 7=a 2+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(2,6),(3,4),(3,6),(3,7),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(2,3,4,6),(3,4,6,7),(3,5,6,7),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(2,3,4,6),(3,4,6,7),(3,5,6,7),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h0,d,he]
@@ -1385,12 +1280,11 @@ private def n649(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6
  · exact n635 a H b c d e f (by linarith only [c,he]) (by linarith only [c,e,j,he]) (by linarith only [c,g,he])
  · exact n635 a H b c d e f (by linarith only [g,he]) (by linarith only [e,g,j,he]) he
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n86(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 3+a 8=a 4+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(2,3),(2,4),(2,7),(3,4),(3,5),(3,6),(3,7),(3,9),(4,5),(4,6),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(2,3,4,7),(2,3,5,7),(2,3,6,7),(2,4,5,7),(2,4,6,7),(3,4,5,6),(3,4,5,7),(3,4,6,7),(3,4,5,9),(3,4,6,9),(3,4,7,9),(3,4,8,9),(4,5,9,10),(4,6,9,10),(4,7,9,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,4,7),(2,3,5,7),(2,3,6,7),(2,4,5,7),(2,4,6,7),(3,4,5,6),(3,4,5,7),(3,4,6,7),(3,4,5,9),(3,4,6,9),(3,4,7,9),(3,4,8,9),(4,5,9,10),(4,6,9,10),(4,7,9,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h4,h5,h8,b,c,d,e,j,he]
@@ -1412,7 +1306,6 @@ private def n86(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,h9,e,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n651(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 4)(g:a 5+a 10=a 7+a 8)(j:a 2+a 8=a 3+a 7):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1427,12 +1320,11 @@ private def n651(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n86 v J (by linarith only [b,c,d,e,f,g,j,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,z6,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,z5,z6,z8,z10]) (by linarith only [b,c,d,e,f,g,j,z3,z4,z7,z8])
-set_option maxHeartbeats 1000000 in
 private def n82(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 1+a 6=a 2+a 5)(k:a 2+a 8=a 3+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(4,5),(4,6),(4,8),(4,7),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,b,c,d,g,j,k,he]
@@ -1445,12 +1337,11 @@ private def n82(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,c,g,he]
  · linarith only [h7,c,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n83(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 1+a 6=a 2+a 5)(k:a 3+a 9=a 4+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(4,5),(4,6),(4,8),(4,7),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(3,4,5,7),(3,4,6,7),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h7,c,g,j,k,he]
@@ -1463,12 +1354,11 @@ private def n83(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,c,g,he]
  · linarith only [h7,c,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n81(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 1+a 6=a 2+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,8),(0,5),(1,5),(1,6),(1,7),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,7,8),(1,3,7,8),(0,1,4,5),(2,3,7,8),(3,4,8,9),(3,5,8,9),(4,5,8,9),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,7,8),(1,3,7,8),(0,1,4,5),(2,3,7,8),(3,4,8,9),(3,5,8,9),(4,5,8,9),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,c,g,j,he]
@@ -1482,7 +1372,6 @@ private def n81(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,h9,e,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n652(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 4)(g:a 5+a 10=a 7+a 8)(j:a 4+a 9=a 5+a 8):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1497,7 +1386,6 @@ private def n652(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n81 v J (by linarith only [b,c,d,e,f,g,j,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,z6,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,z5,z6,z8,z10]) (by linarith only [b,c,d,e,f,g,j,z1,z2,z5,z6])
-set_option maxHeartbeats 1000000 in
 private def n638(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 4)(g:a 5+a 10=a 6+a 9)(j:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1512,12 +1400,11 @@ private def n638(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n39 v J (by linarith only [b,c,d,e,f,g,j,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,z6,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,z5,z6,z8,z10]) (by linarith only [b,c,d,e,f,g,j,z1,z2,z3,z4])
-set_option maxHeartbeats 1000000 in
 private def n646(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 4)(g:a 5+a 10=a 7+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(1,3),(1,4),(1,6),(1,7),(0,4),(0,5),(2,6),(2,7),(2,8),(1,5),(3,7),(3,8),(4,8),(4,9),(5,8),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,3,6),(0,1,4,6),(0,1,5,6),(1,2,6,7),(0,1,3,4),(0,1,3,5),(0,1,4,5),(2,3,7,8),(4,5,8,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,3,6),(0,1,4,6),(0,1,5,6),(1,2,6,7),(0,1,3,4),(0,1,3,5),(0,1,4,5),(2,3,7,8),(4,5,8,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,b,c,d,e,f,g,he]
@@ -1531,7 +1418,6 @@ private def n646(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 2+a 3)(e:a 6
  · exact n652 a H b c d e f g he
  · exact n638 a H b c d e f he (by linarith only [e,g])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n80(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1546,12 +1432,11 @@ private def n80(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n646 v J (by linarith only [b,c,d,e,f,g,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,z0,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,z0,z2,z4,z5]) (by linarith only [b,c,d,e,f,g,z5,z7,z8,z10])
-set_option maxHeartbeats 1000000 in
 private def n91(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 3+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,2),(0,6),(0,3),(0,4),(0,5),(1,5),(2,6),(2,8),(3,4),(3,5),(3,6),(3,8),(4,5),(3,7),(4,7),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(0,3,4,6),(0,3,5,6),(0,4,5,6),(0,3,4,5),(1,3,4,5),(2,3,4,6),(2,3,5,6),(2,4,5,6),(2,3,4,8),(2,3,5,8),(2,3,6,8),(2,4,5,8),(2,3,7,8),(2,4,7,8),(2,5,7,8),(3,4,5,6),(3,4,5,8),(3,4,7,8),(3,5,7,8),(3,4,5,7),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(0,3,4,6),(0,3,5,6),(0,4,5,6),(0,3,4,5),(1,3,4,5),(2,3,4,6),(2,3,5,6),(2,4,5,6),(2,3,4,8),(2,3,5,8),(2,3,6,8),(2,4,5,8),(2,3,7,8),(2,4,7,8),(2,5,7,8),(3,4,5,6),(3,4,5,8),(3,4,7,8),(3,5,7,8),(3,4,5,7),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h7,d,e,g,j,he]
@@ -1581,12 +1466,11 @@ private def n91(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h6,c,e,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n93(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 4+a 9=a 5+a 8)(k:a 4+a 8=a 5+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(1,7),(0,5),(1,5),(2,5),(2,6),(2,7),(3,7),(3,8),(4,7),(4,8),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,2,5,7),(1,2,6,7),(0,1,4,5),(3,4,7,8),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,2,5,7),(1,2,6,7),(0,1,4,5),(3,4,7,8),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h7,c,d,f,g,j,he]
@@ -1600,12 +1484,11 @@ private def n93(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h4,c,e,g,j,k,he]
  · linarith only [h4,e,j,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n92(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 4+a 9=a 5+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(0,5),(1,5),(2,5),(2,6),(3,6),(4,6),(4,7),(4,8),(4,10),(5,6),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,5,6,10),(4,5,7,10),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,9,10),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,5,6,10),(4,5,7,10),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,9,10),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h7,c,d,f,g,j,he]
@@ -1625,12 +1508,11 @@ private def n92(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h6,c,e,g,he]
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n90(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,9),(7,10),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(3,4,6,7),(4,5,8,9),(4,6,8,9),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(3,4,6,7),(4,5,8,9),(4,6,8,9),(5,6,8,9),(5,6,8,10),(5,6,9,10),(5,7,9,10),(6,7,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n52 a H b c d e (by linarith only [f,he]) g he
@@ -1645,7 +1527,6 @@ private def n90(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h8,e,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n62(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 8)(f:a 0+a 5=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1658,7 +1539,6 @@ private def n62(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+
  · linarith only [h5,e,he]
  · linarith only [h5,h8,e,he]
  · linarith only [h5,h6,c,he]
-set_option maxHeartbeats 1000000 in
 private def n151(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 0+a 9=a 4+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1677,7 +1557,6 @@ private def n151(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,d,f,j,m]
    · dsimp; linarith only [hz,hscale,b,d,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n159(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 3+a 4)(m:a 2+a 9=a 4+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1696,7 +1575,6 @@ private def n159(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n163(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 5+a 9=a 6+a 8)(m:a 3+a 9=a 4+a 7):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1711,12 +1589,11 @@ private def n163(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n159 v J (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,m,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,m,z5,z6,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z3,z4,z6]) (by linarith only [b,c,d,e,f,g,j,k,m,z2,z4,z8,z9])
-set_option maxHeartbeats 1000000 in
 private def n162(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,7),(2,5),(3,6),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(0,2,5,6),(1,2,5,6),(2,3,6,7),(3,4,7,8),(3,4,7,9),(3,4,8,9),(3,5,8,9),(4,5,8,9),(4,5,8,10),(4,5,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(0,2,5,6),(1,2,5,6),(2,3,6,7),(3,4,7,8),(3,4,7,9),(3,4,8,9),(3,5,8,9),(4,5,8,9),(4,5,8,10),(4,5,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n151 a H b c d e f g j (by linarith only [d,f,j,he]) (by linarith only [b,c,d,e,g,j,k,he])
@@ -1732,7 +1609,6 @@ private def n162(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n151 a H b c d e f g j (by linarith only [d,f,g,j,he]) (by linarith only [b,c,d,e,f,g,he,j,k])
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n152(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 0+a 9=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1751,7 +1627,6 @@ private def n152(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,d,j,k,m]
    · dsimp; linarith only [hz,hscale,b,d,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n170(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 5=a 2+a 3)(k:a 2+a 6=a 3+a 5)(m:a 1+a 10=a 4+a 6):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1766,7 +1641,6 @@ private def n170(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n152 v J (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,m,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,m,z5,z6,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z2,z4,z6]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z4,z6,z9])
-set_option maxHeartbeats 1000000 in
 private def n165(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 5+a 9=a 7+a 8)(m:a 0+a 6=a 3+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1785,7 +1659,6 @@ private def n165(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · right; exact pair_count ![0,1,2,3,4,5,7,9,11,15,17] [1,2,3,4,5,6,7,8,9,10,16,17,18,19,20,21,30,32,41,43,54,65,76,87,98,109] (by decide +kernel) (by decide +kernel)
-set_option maxHeartbeats 1000000 in
 private def n181(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 5=a 2+a 3)(k:a 5+a 9=a 6+a 8)(m:a 2+a 7=a 3+a 5):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1800,7 +1673,6 @@ private def n181(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n165 v J (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,m,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,m,z5,z6,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z5,z7,z8,z9]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z3,z4,z6])
-set_option maxHeartbeats 1000000 in
 private def n167(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 5+a 9=a 7+a 8)(m:a 4+a 9=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1819,7 +1691,6 @@ private def n167(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n179(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 5=a 2+a 3)(k:a 3+a 8=a 5+a 7)(m:a 3+a 9=a 6+a 7):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -1834,12 +1705,11 @@ private def n179(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n167 v J (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,m,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,m,z5,z6,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z5,z7,z8,z9]) (by linarith only [b,c,d,e,f,g,j,k,m,z4,z6,z7,z9])
-set_option maxHeartbeats 1000000 in
 private def n180(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 5=a 2+a 3)(k:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,4),(2,6),(2,7),(2,5),(3,5),(3,6),(3,7),(3,8),(4,6),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,4,5),(2,3,5,6),(2,3,5,7),(2,3,6,7),(2,4,6,7),(3,4,6,7),(3,4,6,8),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,4,5),(2,3,5,6),(2,3,5,7),(2,3,6,7),(2,4,6,7),(3,4,6,7),(3,4,6,8),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h0,d,j,he]
@@ -1855,7 +1725,6 @@ private def n180(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n170 a H b c d e f g j (by linarith only [b,f,g,he]) (by linarith only [b,c,d,e,f,g,he,j,k])
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n153(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 0+a 9=a 5+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1874,7 +1743,6 @@ private def n153(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,d,f,j,k,m]
    · dsimp; linarith only [hz,hscale,b,d,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n154(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 0+a 9=a 5+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1893,7 +1761,6 @@ private def n154(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,d,e,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n155(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 0+a 9=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1912,7 +1779,6 @@ private def n155(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n156(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 0+a 9=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1931,7 +1797,6 @@ private def n156(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n157(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 0+a 9=a 7+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -1950,12 +1815,11 @@ private def n157(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n150(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,9),(0,3),(0,4),(1,9),(0,5),(0,6),(2,9),(0,7),(0,8),(3,9),(1,8),(2,8),(4,9),(3,8),(4,8),(5,9),(5,8),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,8,9),(0,2,8,9),(0,3,8,9),(0,4,8,9),(0,5,8,9),(0,6,8,9),(0,7,8,9),(1,2,8,9),(1,3,8,9),(1,4,8,9),(1,5,8,9),(1,6,8,9),(1,7,8,9),(2,3,8,9),(2,4,8,9),(2,5,8,9),(2,6,8,9),(2,7,8,9),(3,4,8,9),(3,5,8,9),(3,6,8,9),(3,7,8,9),(4,5,8,9),(4,6,8,9),(4,7,8,9),(5,6,8,9),(5,7,8,9),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,8,9),(0,2,8,9),(0,3,8,9),(0,4,8,9),(0,5,8,9),(0,6,8,9),(0,7,8,9),(1,2,8,9),(1,3,8,9),(1,4,8,9),(1,5,8,9),(1,6,8,9),(1,7,8,9),(2,3,8,9),(2,4,8,9),(2,5,8,9),(2,6,8,9),(2,7,8,9),(3,4,8,9),(3,5,8,9),(3,6,8,9),(3,7,8,9),(4,5,8,9),(4,6,8,9),(4,7,8,9),(5,6,8,9),(5,7,8,9),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n151 a H b c d e f g j k (by linarith only [b,c,d,e,f,g,he,j,k])
@@ -1987,7 +1851,6 @@ private def n150(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n152 a H b c d e f g j k (by linarith only [b,c,d,e,f,g,he,j,k])
  · exact n151 a H b c d e f g j k (by linarith only [b,c,d,e,f,g,he,j,k])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n193(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 5)(k:a 3+a 9=a 5+a 7):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -2002,7 +1865,6 @@ private def n193(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n150 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z6,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z0,z2,z4,z6])
-set_option maxHeartbeats 1000000 in
 private def n160(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 3+a 4)(m:a 2+a 9=a 5+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2021,7 +1883,6 @@ private def n160(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,d,e,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n161(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 3+a 4)(m:a 2+a 9=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2040,12 +1901,11 @@ private def n161(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n158(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 3+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,9),(0,6),(1,6),(1,7),(3,9),(0,7),(2,7),(2,8),(4,8),(4,9),(4,10),(1,8),(3,8),(5,9),(5,8),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(2,4,8,9),(2,3,8,9),(2,5,8,9),(0,1,5,6),(3,4,8,9),(3,5,8,9),(0,1,5,7),(0,1,6,7),(4,5,8,9),(4,5,9,10),(4,5,8,10),(1,2,7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,4,8,9),(2,3,8,9),(2,5,8,9),(0,1,5,6),(3,4,8,9),(3,5,8,9),(0,1,5,7),(0,1,6,7),(4,5,8,9),(4,5,9,10),(4,5,8,10),(1,2,7,8)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n159 a H b c d e f g j k he
@@ -2061,7 +1921,6 @@ private def n158(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h8,h9,b,d,f,g,j,k,he]
  · linarith only [h0,b,c,f,g,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n208(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 5+a 9=a 6+a 8)(k:a 3+a 8=a 4+a 6):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -2076,12 +1935,11 @@ private def n208(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n158 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z6,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z0,z3,z4,z6])
-set_option maxHeartbeats 1000000 in
 private def n207(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 9)(j:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,6),(2,5),(3,5),(3,6),(3,7),(3,8),(4,6),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6),(3,4,6,7),(3,4,6,8),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6),(3,4,6,7),(3,4,6,8),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n162 a H b c d e f g he j
@@ -2095,7 +1953,6 @@ private def n207(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n208 a H b c d e f g j (by linarith only [c,d,e,f,g,j,he])
  · exact n193 a H b c d e f g (by linarith only [b,f,g,he]) (by linarith only [c,d,f,g,j,he])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n218(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 0+a 7=a 3+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2114,12 +1971,11 @@ private def n218(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n226(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3)(k:a 4+a 8=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,6),(2,7),(2,8),(2,5),(3,6),(3,7),(3,8),(3,9),(3,10),(4,6),(4,7),(4,9),(4,8),(5,9),(4,10),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(2,3,6,7),(2,4,6,7),(2,3,6,8),(2,3,7,8),(2,4,6,8),(2,4,7,8),(3,4,6,7),(3,4,6,8),(3,4,7,8),(3,4,6,9),(3,4,7,9),(3,4,8,9),(3,4,6,10),(3,4,7,10),(3,4,9,10),(3,4,8,10),(3,5,9,10),(4,5,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,6,7),(2,4,6,7),(2,3,6,8),(2,3,7,8),(2,4,6,8),(2,4,7,8),(3,4,6,7),(3,4,6,8),(3,4,7,8),(3,4,6,9),(3,4,7,9),(3,4,8,9),(3,4,6,10),(3,4,7,10),(3,4,9,10),(3,4,8,10),(3,5,9,10),(4,5,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h5,b,c,e,f,k,he]
@@ -2141,7 +1997,6 @@ private def n226(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n218 a H b c d e f g j (by linarith only [c,f,j,k,he]) (by linarith only [b,c,d,e,f,j,k,he])
  · linarith only [h5,c,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n293(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 4)(k:a 6+a 9=a 7+a 8):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -2156,7 +2011,6 @@ private def n293(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n226 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z4,z6,z7,z8])
-set_option maxHeartbeats 1000000 in
 private def n221(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 3+a 4)(m:a 2+a 7=a 3+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2175,7 +2029,6 @@ private def n221(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n224(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3)(k:a 2+a 7=a 3+a 6)(m:a 1+a 6=a 4+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2194,12 +2047,11 @@ private def n224(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n223(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3)(k:a 2+a 7=a 3+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,9),(2,5),(3,5),(2,7),(3,9),(4,5),(2,8),(3,8),(4,8),(5,8),(4,9),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(2,3,5,9),(2,4,5,9),(2,3,8,9),(2,4,8,9),(2,5,8,9),(2,3,5,7),(2,4,5,7),(3,4,5,9),(3,4,8,9),(3,5,8,9),(2,3,5,8),(2,4,5,8),(3,4,5,8),(4,5,8,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(2,3,5,9),(2,4,5,9),(2,3,8,9),(2,4,8,9),(2,5,8,9),(2,3,5,7),(2,4,5,7),(3,4,5,9),(3,4,8,9),(3,5,8,9),(2,3,5,8),(2,4,5,8),(3,4,5,8),(4,5,8,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n151 a H b c d e f (by linarith only [b,d,e,j,k,he]) j (by linarith only [f,he]) (by linarith only [b,c,g,j,k,he])
@@ -2223,7 +2075,6 @@ private def n223(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n151 a H b c d e f (by linarith only [b,f,g,k,he]) j (by linarith only [d,e,f,g,j,he]) (by linarith only [b,c,d,e,f,g,he,j,k])
  · exact n151 a H b c d e f he j (by linarith only [b,d,e,f,j,k,he]) (by linarith only [b,c,d,e,g,j,k,he])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n300(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 5)(k:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -2238,12 +2089,11 @@ private def n300(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n223 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z2,z3,z6,z7])
-set_option maxHeartbeats 1000000 in
 private def n225(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3)(k:a 2+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,5),(3,5),(3,6),(4,5),(2,7),(4,7),(4,8),(4,9),(4,10),(3,7),(3,8),(5,8),(3,9),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(3,4,5,6),(2,3,5,7),(2,3,6,7),(2,4,5,7),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,6,9,10),(3,4,5,7),(3,4,5,8),(3,4,7,8),(3,4,5,9),(3,4,7,9),(3,4,8,9),(3,5,8,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(3,4,5,6),(2,3,5,7),(2,3,6,7),(2,4,5,7),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,6,9,10),(3,4,5,7),(3,4,5,8),(3,4,7,8),(3,4,5,9),(3,4,7,9),(3,4,8,9),(3,5,8,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n218 a H b c d e f g j (by linarith only [f,j,he]) (by linarith only [d,j,k,he])
@@ -2263,7 +2113,6 @@ private def n225(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n159 a H b c d e f (by linarith only [b,f,g,k,he]) j (by linarith only [b,e,f,g,j,he]) (by linarith only [b,f,he])
  · exact n159 a H b c d e f he j (by linarith only [e,f,j,k,he]) (by linarith only [g,k,he])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n310(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 5+a 9=a 6+a 8)(k:a 3+a 8=a 4+a 6):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -2278,7 +2127,6 @@ private def n310(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n225 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z2,z4,z6,z7])
-set_option maxHeartbeats 1000000 in
 private def n219(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 0+a 7=a 4+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2297,12 +2145,11 @@ private def n219(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n217(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,7),(0,3),(0,4),(1,7),(0,5),(0,6),(2,7),(1,6),(2,6),(3,7),(3,8),(3,6),(4,7),(4,8),(4,10),(5,7),(4,9),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,6,7),(0,2,6,7),(0,3,6,7),(1,2,6,7),(1,3,6,7),(2,3,6,7),(3,4,7,8),(3,5,7,8),(4,5,7,8),(4,5,7,10),(4,5,9,10),(4,6,9,10),(4,5,7,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,6,7),(0,2,6,7),(0,3,6,7),(1,2,6,7),(1,3,6,7),(2,3,6,7),(3,4,7,8),(3,5,7,8),(4,5,7,8),(4,5,7,10),(4,5,9,10),(4,6,9,10),(4,5,7,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n151 a H b c d e f (by linarith only [d,e,f,j,k,he]) j k (by linarith only [b,c,f,g,j,k,he])
@@ -2320,7 +2167,6 @@ private def n217(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h6,c,d,f,g,j,k,he]
  · exact n151 a H b c d e f he j k (by linarith only [b,c,d,e,f,g,he,j,k])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n305(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 4+a 8=a 5+a 7)(k:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -2335,7 +2181,6 @@ private def n305(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n217 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z0,z2,z4,z6])
-set_option maxHeartbeats 1000000 in
 private def n296(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 5)(k:a 1+a 7=a 2+a 5)(m:a 4+a 9=a 5+a 7):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -2350,12 +2195,11 @@ private def n296(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n221 v J (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,m,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,m,z5,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z3,z4,z6]) (by linarith only [b,c,d,e,f,g,j,k,m,z2,z3,z6,z7])
-set_option maxHeartbeats 1000000 in
 private def n311(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 5+a 9=a 6+a 8)(k:a 4+a 10=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(0,5),(1,5),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(3,8),(3,9),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,3,5,6),(0,1,4,5),(2,3,5,6),(2,3,5,7),(2,3,6,7),(3,4,7,8),(3,4,7,9),(3,4,8,9),(4,5,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,3,5,6),(0,1,4,5),(2,3,5,6),(2,3,5,7),(2,3,6,7),(3,4,7,8),(3,4,7,9),(3,4,8,9),(4,5,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h1,c,d,f,g,j,k,he]
@@ -2369,12 +2213,11 @@ private def n311(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n296 a H b c d e f g (by linarith only [b,d,j,he]) (by linarith only [c,d,e,f,g,j,k]) (by linarith only [g,k])
  · linarith only [h4,c,j,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n309(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6),(3,7),(3,8),(4,6),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7),(3,4,6,8),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7),(3,4,6,8),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n162 a H b c d e (by linarith only [f,he]) g he j
@@ -2388,7 +2231,6 @@ private def n309(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n311 a H b c d e f g j (by linarith only [c,g,he])
  · exact n305 a H b c d e f g (by linarith only [c,he]) j
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n216(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -2403,7 +2245,6 @@ private def n216(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n309 v J (by linarith only [b,c,d,e,f,g,j,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,z5,z6,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z5,z6,z8,z9])
-set_option maxHeartbeats 1000000 in
 private def n229(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 5=a 2+a 3)(k:a 2+a 6=a 3+a 5)(m:a 2+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2422,7 +2263,6 @@ private def n229(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n230(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 5=a 2+a 3)(k:a 2+a 6=a 3+a 5)(m:a 4+a 10=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2441,12 +2281,11 @@ private def n230(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · right; exact pair_count ![0,2,6,8,10,12,14,15,16,18,19] [1,2,3,4,5,6,7,8,9,10,18,20,21,30,31,32,40,42,43,53,54,64,65,75,76,87] (by decide +kernel) (by decide +kernel)
-set_option maxHeartbeats 1000000 in
 private def n228(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 5=a 2+a 3)(k:a 2+a 6=a 3+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(1,6),(2,7),(2,5),(2,6),(3,7),(3,6),(4,6),(4,7),(4,8),(4,10),(5,7),(4,9),(6,7),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(2,3,6,7),(2,4,6,7),(3,4,6,7),(4,5,7,8),(4,6,7,8),(4,5,7,10),(4,6,7,10),(4,5,9,10),(4,6,9,10),(4,5,7,9),(4,6,7,9),(5,6,7,9),(5,6,7,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(2,3,6,7),(2,4,6,7),(3,4,6,7),(4,5,7,8),(4,6,7,8),(4,5,7,10),(4,6,7,10),(4,5,9,10),(4,6,9,10),(4,5,7,9),(4,6,7,9),(5,6,7,9),(5,6,7,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h0,b,d,f,j,k,he]
@@ -2466,7 +2305,6 @@ private def n228(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n170 a H b c d e f he j k (by linarith only [b,c,d,e,f,g,he,j,k])
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n232(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 5=a 2+a 3)(k:a 3+a 7=a 4+a 6)(m:a 1+a 7=a 3+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2485,7 +2323,6 @@ private def n232(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n233(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 5=a 2+a 3)(k:a 3+a 7=a 4+a 6)(m:a 2+a 9=a 5+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2504,12 +2341,11 @@ private def n233(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n231(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 5=a 2+a 3)(k:a 3+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,7),(1,5),(2,4),(2,6),(2,9),(2,5),(3,5),(2,7),(3,9),(2,8),(3,8),(4,8),(5,8),(4,9),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,4,7),(1,2,6,7),(1,2,5,7),(1,3,5,7),(1,2,4,5),(2,3,5,6),(2,3,5,9),(2,3,8,9),(2,4,8,9),(2,5,8,9),(2,3,5,7),(3,4,8,9),(3,5,8,9),(2,3,5,8),(4,5,8,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,4,7),(1,2,6,7),(1,2,5,7),(1,3,5,7),(1,2,4,5),(2,3,5,6),(2,3,5,9),(2,3,8,9),(2,4,8,9),(2,5,8,9),(2,3,5,7),(3,4,8,9),(3,5,8,9),(2,3,5,8),(4,5,8,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h5,j,k,he]
@@ -2529,12 +2365,11 @@ private def n231(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n170 a H b c d e f (by linarith only [d,f,g,k,he]) j (by linarith only [b,e,f,g,he]) (by linarith only [b,c,d,e,j,k,he])
  · exact n170 a H b c d e f he j (by linarith only [b,d,e,k,he]) (by linarith only [b,c,d,e,f,g,he,j,k])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n234(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 5=a 2+a 3)(k:a 4+a 9=a 5+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(0,5),(1,6),(1,8),(1,5),(2,4),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(5,6),(5,7),(6,7),(6,8),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(0,1,5,6),(0,2,4,6),(0,2,5,6),(0,3,5,6),(0,2,4,5),(1,2,4,6),(1,2,5,6),(1,3,5,6),(1,2,4,8),(1,2,6,8),(1,2,5,8),(1,3,5,8),(1,3,6,8),(1,3,7,8),(1,4,6,8),(1,4,7,8),(1,5,6,8),(1,5,7,8),(1,6,7,8),(1,2,4,5),(2,3,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(0,2,4,6),(0,2,5,6),(0,3,5,6),(0,2,4,5),(1,2,4,6),(1,2,5,6),(1,3,5,6),(1,2,4,8),(1,2,6,8),(1,2,5,8),(1,3,5,8),(1,3,6,8),(1,3,7,8),(1,4,6,8),(1,4,7,8),(1,5,6,8),(1,5,7,8),(1,6,7,8),(1,2,4,5),(2,3,5,6),(3,4,6,7),(3,5,6,7),(4,5,6,7)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h6,c,f,g,k,he]
@@ -2562,12 +2397,11 @@ private def n234(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h8,h9,c,d,e,f,k,he]
  · linarith only [h5,c,g,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n235(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 5=a 2+a 3)(k:a 4+a 8=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,4),(2,5),(3,5),(3,7),(3,8),(4,5),(4,6),(4,7),(4,9),(5,6),(5,7),(5,8),(4,8),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,4,5),(3,4,5,7),(3,4,6,7),(3,5,6,7),(3,4,5,8),(3,4,6,8),(3,4,7,8),(3,5,6,8),(3,5,7,8),(4,5,6,7),(4,5,6,9),(4,5,7,9),(4,5,8,9),(4,5,6,8),(4,5,7,8),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,4,5),(3,4,5,7),(3,4,6,7),(3,5,6,7),(3,4,5,8),(3,4,6,8),(3,4,7,8),(3,5,6,8),(3,5,7,8),(4,5,6,7),(4,5,6,9),(4,5,7,9),(4,5,8,9),(4,5,6,8),(4,5,7,8),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h0,d,j,he]
@@ -2587,12 +2421,11 @@ private def n235(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h5,k,he]
  · linarith only [h4,c,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n227(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 5=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(2,4),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(5,7),(5,8),(6,7),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,4,5),(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,6,7,8),(4,5,7,9),(4,5,8,9),(4,6,7,9),(5,6,7,8),(5,6,7,9),(5,6,7,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,4,5),(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,6,7,8),(4,5,7,9),(4,5,8,9),(4,6,7,9),(5,6,7,8),(5,6,7,9),(5,6,7,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h0,d,j,he]
@@ -2609,7 +2442,6 @@ private def n227(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n180 a H b c d e f he j (by linarith only [e,g])
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n238(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 5)(k:a 2+a 7=a 4+a 6)(m:a 0+a 7=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2628,7 +2460,6 @@ private def n238(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n239(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 5)(k:a 2+a 7=a 4+a 6)(m:a 0+a 7=a 2+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2647,12 +2478,11 @@ private def n239(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n237(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 5)(k:a 2+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,7),(0,3),(1,3),(1,4),(1,5),(1,6),(2,3),(2,4),(2,5),(2,6),(3,6),(2,7),(4,7),(3,7),(3,8),(5,8),(4,8),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(0,1,3,7),(0,1,4,7),(0,1,5,7),(0,1,6,7),(0,2,3,7),(0,2,4,7),(0,2,5,7),(0,2,6,7),(0,3,6,7),(1,2,3,4),(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6),(2,3,6,7),(3,4,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,3,7),(0,1,4,7),(0,1,5,7),(0,1,6,7),(0,2,3,7),(0,2,4,7),(0,2,5,7),(0,2,6,7),(0,3,6,7),(1,2,3,4),(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6),(2,3,6,7),(3,4,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h0,b,d,f,j,k,he]
@@ -2674,12 +2504,11 @@ private def n237(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h0,b,c,e,k,he]
  · linarith only [h0,d,e,g,j,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n236(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(1,5),(2,3),(2,4),(2,7),(2,5),(2,6),(3,7),(3,6),(4,6),(4,7),(4,8),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,6,7),(2,4,6,7),(3,4,6,7),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,6,7),(2,4,6,7),(3,4,6,7),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n217 a H b c d e f g he (by linarith only [b,d,f,j,he])
@@ -2694,7 +2523,6 @@ private def n236(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n193 a H b c d e f (by linarith only [g,he]) j (by linarith only [b,c,d,e,f,g,he,j])
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n242(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 3+a 7=a 4+a 6)(k:a 2+a 6=a 4+a 5)(m:a 0+a 6=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2713,7 +2541,6 @@ private def n242(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n243(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 3+a 7=a 4+a 6)(k:a 2+a 6=a 4+a 5)(m:a 1+a 6=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2732,12 +2559,11 @@ private def n243(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n241(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 3+a 7=a 4+a 6)(k:a 2+a 6=a 4+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(0,5),(1,5),(1,6),(2,3),(2,4),(2,5),(3,5),(3,6),(2,6),(3,7),(3,8),(4,8),(3,9),(4,9),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(0,2,3,6),(0,2,4,6),(0,2,5,6),(0,3,5,6),(0,2,3,4),(0,2,3,5),(0,2,4,5),(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6),(1,3,5,6),(2,3,5,6),(3,4,8,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(0,2,3,6),(0,2,4,6),(0,2,5,6),(0,3,5,6),(0,2,3,4),(0,2,3,5),(0,2,4,5),(1,2,3,5),(1,2,4,5),(1,2,3,6),(1,2,4,6),(1,2,5,6),(1,3,5,6),(2,3,5,6),(3,4,8,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h0,b,d,k,he]
@@ -2758,12 +2584,11 @@ private def n241(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h0,b,e,g,k,he]
  · linarith only [h0,b,e,j,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n240(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 3+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(1,4),(1,5),(2,3),(2,4),(2,6),(2,5),(3,5),(3,6),(3,9),(4,5),(3,7),(3,8),(4,8),(5,8),(4,9),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,9),(3,4,8,9),(3,5,8,9),(3,4,5,7),(3,4,5,8),(4,5,8,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,9),(3,4,8,9),(3,5,8,9),(3,4,5,7),(3,4,5,8),(4,5,8,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n223 a H b c d e f g he (by linarith only [b,d,j])
@@ -2780,12 +2605,11 @@ private def n240(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n193 a H b c d e f (by linarith only [d,f,g,j,he]) (by linarith only [b,e,f,g,he]) (by linarith only [c,e,j,he])
  · exact n193 a H b c d e f he (by linarith only [b,d,e,j,he]) (by linarith only [c,d,e,f,g,j,he])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n244(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8)(j:a 4+a 8=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(1,3),(2,3),(2,4),(2,5),(3,5),(3,6),(3,7),(3,8),(4,5),(4,6),(4,7),(4,9),(5,6),(5,7),(5,8),(4,8),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(3,4,5,6),(3,4,5,7),(3,4,6,7),(3,5,6,7),(3,4,5,8),(3,4,6,8),(3,4,7,8),(3,5,6,8),(3,5,7,8),(4,5,6,7),(4,5,6,9),(4,5,7,9),(4,5,8,9),(4,5,6,8),(4,5,7,8),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(3,4,5,6),(3,4,5,7),(3,4,6,7),(3,5,6,7),(3,4,5,8),(3,4,6,8),(3,4,7,8),(3,5,6,8),(3,5,7,8),(4,5,6,7),(4,5,6,9),(4,5,7,9),(4,5,8,9),(4,5,6,8),(4,5,7,8),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n237 a H b c d e f g (by linarith only [b,d,he]) (by linarith only [b,c,e,f,j,he])
@@ -2805,12 +2629,11 @@ private def n244(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h5,j,he]
  · linarith only [h4,c,j,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n215(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 7+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(1,5),(2,3),(2,4),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(1,2,3,5),(1,2,4,5),(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · exact n216 a H b c d e f g he
@@ -2824,7 +2647,6 @@ private def n215(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n207 a H b c d e f (by linarith only [g,he]) (by linarith only [e,g])
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n248(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4)(m:a 6+a 9=a 7+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2843,12 +2665,11 @@ private def n248(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n247(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 2+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,7),(0,3),(0,4),(1,7),(0,5),(0,6),(2,7),(1,6),(2,6),(3,7),(3,6),(4,6),(4,7),(5,6),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)]
-   [(0,1,6,7),(0,2,6,7),(0,3,6,7),(0,4,6,7),(0,5,6,7),(1,2,6,7),(1,3,6,7),(1,4,6,7),(1,5,6,7),(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(4,5,6,7),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,6,7),(0,2,6,7),(0,3,6,7),(0,4,6,7),(0,5,6,7),(1,2,6,7),(1,3,6,7),(1,4,6,7),(1,5,6,7),(2,3,6,7),(2,4,6,7),(2,5,6,7),(3,4,6,7),(3,5,6,7),(4,5,6,7),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,d,e,f,g,j,k,he]
@@ -2870,7 +2691,6 @@ private def n247(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n248 a H b c d e f g j k he
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n250(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3)(k:a 1+a 7=a 2+a 6)(m:a 1+a 6=a 3+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2889,7 +2709,6 @@ private def n250(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n251(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3)(k:a 1+a 7=a 2+a 6)(m:a 1+a 6=a 4+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -2908,12 +2727,11 @@ private def n251(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n249(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3)(k:a 1+a 7=a 2+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,5),(3,5),(3,6),(3,9),(4,5),(3,7),(4,9),(3,8),(4,8),(5,8),(5,9),(5,10),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,9),(3,4,8,9),(3,5,8,9),(3,7,8,9),(3,4,5,7),(4,5,8,9),(4,7,8,9),(3,4,5,8),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,9),(3,4,8,9),(3,5,8,9),(3,7,8,9),(3,4,5,7),(4,5,8,9),(4,7,8,9),(3,4,5,8),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,e,g,k,he]
@@ -2936,12 +2754,11 @@ private def n249(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n250 a H b c d e f g j k (by linarith only [b,d,e,g,j,k,he])
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n252(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3)(k:a 3+a 9=a 4+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,10),(5,7),(5,8),(5,9),(5,10),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,3,5,6),(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,5,7,10),(4,5,8,10),(4,5,9,10),(4,6,9,10),(4,7,8,10),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,3,5,6),(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,5,7,10),(4,5,8,10),(4,5,9,10),(4,6,9,10),(4,7,8,10),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h6,e,g,j,k,he]
@@ -2960,12 +2777,11 @@ private def n252(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n250 a H b c d e f g j (by linarith only [j,k,he]) (by linarith only [b,d,e,g,j,k,he])
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n253(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3)(k:a 6+a 9=a 7+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,7),(2,5),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(0,2,5,6),(1,2,5,6),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,6,9,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(0,2,5,6),(1,2,5,6),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,6,9,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n248 a H b c d e f g j (by linarith only [d,f,j,he]) k
@@ -2979,12 +2795,11 @@ private def n253(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,b,c,d,e,f,g,j,k,he]
  · linarith only [h5,e,g,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n246(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 8)(j:a 1+a 4=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,6),(1,7),(0,5),(1,5),(2,6),(2,7),(2,8),(3,7),(3,8),(4,8),(4,9),(4,10),(3,9),(5,9),(5,10),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(1,2,6,7),(2,3,7,8),(4,7,8,9),(4,5,9,10),(4,6,9,10),(4,7,8,10),(3,4,8,9),(3,7,8,9),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(1,2,6,7),(2,3,7,8),(4,7,8,9),(4,5,9,10),(4,6,9,10),(4,7,8,10),(3,4,8,9),(3,7,8,9),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n247 a H b c d e f g j (by linarith only [d,f,j,he])
@@ -3003,12 +2818,11 @@ private def n246(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h8,e,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n269(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3)(k:a 1+a 6=a 3+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,4),(1,7),(1,8),(0,5),(0,6),(2,7),(2,8),(1,6),(2,6),(3,7),(3,8),(3,6),(3,9),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,8),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,6,7),(1,3,6,7),(1,2,7,8),(1,2,6,8),(1,3,7,8),(1,3,6,8),(1,4,7,8),(2,3,6,7),(2,3,7,8),(2,3,6,8),(2,4,7,8),(3,4,7,8),(3,4,7,9),(3,4,8,9),(3,5,8,9),(3,6,8,9),(3,7,8,9),(4,5,8,9),(4,6,8,9),(4,7,8,9),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,7,8,10),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,7,8,10),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,6,7),(1,3,6,7),(1,2,7,8),(1,2,6,8),(1,3,7,8),(1,3,6,8),(1,4,7,8),(2,3,6,7),(2,3,7,8),(2,3,6,8),(2,4,7,8),(3,4,7,8),(3,4,7,9),(3,4,8,9),(3,5,8,9),(3,6,8,9),(3,7,8,9),(4,5,8,9),(4,6,8,9),(4,7,8,9),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,7,8,10),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,7,8,10),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,h9,b,c,e,f,g,k,he]
@@ -3042,7 +2856,6 @@ private def n269(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h8,e,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n271(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3)(k:a 2+a 7=a 3+a 6)(m:a 1+a 6=a 4+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -3061,12 +2874,11 @@ private def n271(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,d,e,f,g,j,m]
    · dsimp; linarith only [hz,hscale,b,d,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n270(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3)(k:a 2+a 7=a 3+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,5),(3,5),(3,6),(4,5),(4,6),(4,9),(4,7),(4,8),(5,8),(5,9),(5,10),(6,8),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,8,9),(4,6,8,9),(4,7,8,9),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,3,5,6),(1,4,5,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,8,9),(4,6,8,9),(4,7,8,9),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,h9,b,c,d,e,g,j,k,he]
@@ -3086,12 +2898,11 @@ private def n270(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n271 a H b c d e f g j k (by linarith only [b,c,d,e,g,j,k,he])
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n272(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3)(k:a 4+a 9=a 5+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(0,5),(1,5),(2,6),(2,5),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,10),(5,7),(5,8),(5,9),(5,10),(6,8),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,5,7,10),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,8,10),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,5,7,10),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,8,10),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h6,b,c,e,f,g,k,he]
@@ -3112,7 +2923,6 @@ private def n272(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h8,e,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n274(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3)(k:a 6+a 9=a 7+a 8)(m:a 0+a 6=a 2+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -3131,12 +2941,11 @@ private def n274(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · right; exact pair_count ![0,3,6,9,12,15,18,19,20,21,22] [1,2,3,4,5,6,7,8,9,10,19,20,21,30,31,32,41,42,43,52,53,54,63,64,65,74] (by decide +kernel) (by decide +kernel)
-set_option maxHeartbeats 1000000 in
 private def n273(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3)(k:a 6+a 9=a 7+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,6),(1,7),(0,5),(1,5),(2,6),(2,7),(2,8),(3,7),(3,8),(4,8),(4,9),(4,10),(3,9),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(1,2,6,7),(2,3,7,8),(4,6,8,9),(4,5,9,10),(4,6,8,10),(4,6,9,10),(3,4,8,9),(3,6,8,9),(5,6,8,9),(5,6,8,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(1,2,6,7),(2,3,7,8),(4,6,8,9),(4,5,9,10),(4,6,8,10),(4,6,9,10),(3,4,8,9),(3,6,8,9),(5,6,8,9),(5,6,8,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n274 a H b c d e f g j k (by linarith only [d,f,j,he])
@@ -3152,12 +2961,11 @@ private def n273(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h6,c,e,g,he]
  · linarith only [h5,c,e,g,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n268(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 1+a 4)(g:a 5+a 10=a 6+a 7)(j:a 1+a 4=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(0,5),(1,5),(2,6),(2,7),(2,5),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,8),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,6,8,9),(4,7,8,9),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,6,8,9),(4,7,8,9),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n269 a H b c d e f g j (by linarith only [b,f,he])
@@ -3174,7 +2982,6 @@ private def n268(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n273 a H b c d e f g j he
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n286(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -3189,7 +2996,6 @@ private def n286(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n215 v J (by linarith only [b,c,d,e,f,g,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,z5,z7,z8,z10])
-set_option maxHeartbeats 1000000 in
 private def n289(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 9)(j:a 2+a 6=a 3+a 4)(k:a 2+a 7=a 3+a 5)(m:a 3+a 10=a 5+a 7):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -3204,7 +3010,6 @@ private def n289(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n218 v J (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,m,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,m,z5,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z2,z4,z6]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z3,z5,z7])
-set_option maxHeartbeats 1000000 in
 private def n319(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 4)(k:a 1+a 6=a 2+a 5)(m:a 0+a 7=a 2+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -3223,12 +3028,11 @@ private def n319(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n318(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 4)(k:a 1+a 6=a 2+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,7),(0,3),(0,4),(0,6),(1,7),(1,8),(0,5),(1,5),(1,6),(2,7),(2,8),(2,9),(3,8),(3,9),(4,8),(4,10),(4,9),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,5,7),(0,1,6,7),(0,1,5,6),(1,2,7,8),(2,3,8,9),(2,4,8,9),(3,4,8,9),(4,5,9,10),(4,6,9,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,7),(0,1,6,7),(0,1,5,6),(1,2,7,8),(2,3,8,9),(2,4,8,9),(3,4,8,9),(4,5,9,10),(4,6,9,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n289 a H b c d e f (by linarith only [b,d,e,f,j,k,he]) j (by linarith only [b,he]) (by linarith only [b,c,d,e,g,j,he])
@@ -3242,12 +3046,11 @@ private def n318(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n319 a H b c d e f g j k (by linarith only [b,e,j,k,he])
  · exact n289 a H b c d e f he j (by linarith only [d,e,f,j,k,he]) (by linarith only [b,c,d,e,f,g,he,j,k])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n320(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 4)(k:a 3+a 7=a 4+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(0,5),(1,5),(2,5),(2,8),(2,6),(2,7),(3,6),(3,8),(3,7),(4,6),(4,7),(4,8),(5,8),(4,9),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,4,5),(2,3,6,8),(2,3,7,8),(2,4,6,8),(2,4,7,8),(2,3,6,7),(2,4,6,7),(3,4,6,8),(3,4,7,8),(3,4,6,7),(4,5,8,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,4,5),(2,3,6,8),(2,3,7,8),(2,4,6,8),(2,4,7,8),(2,3,6,7),(2,4,6,7),(3,4,6,8),(3,4,7,8),(3,4,6,7),(4,5,8,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h5,b,j,he]
@@ -3263,12 +3066,11 @@ private def n320(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n289 a H b c d e f (by linarith only [b,d,g,j,k,he]) j (by linarith only [b,d,k]) (by linarith only [b,c,d,e,g,j,k])
  · exact n289 a H b c d e f he j (by linarith only [b,d,k]) (by linarith only [b,c,d,e,g,j,k])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n321(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 4)(k:a 3+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(0,5),(1,5),(2,5),(2,6),(3,5),(3,6),(4,5),(4,6),(4,7),(4,9),(5,6),(5,7),(5,8),(4,8),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7),(4,5,6,9),(4,5,7,9),(4,5,8,9),(4,5,6,8),(4,5,7,8),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7),(4,5,6,9),(4,5,7,9),(4,5,8,9),(4,5,6,8),(4,5,7,8),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h5,b,j,he]
@@ -3283,12 +3085,11 @@ private def n321(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h5,b,c,d,e,j,k,he]
  · linarith only [h4,b,d,e,j,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n317(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 4):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(0,5),(1,5),(2,5),(2,6),(3,5),(3,6),(3,7),(4,5),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,3,5,6),(1,4,5,6),(0,1,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,7),(3,4,6,7),(4,5,8,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,3,5,6),(1,4,5,6),(0,1,4,5),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,7),(3,4,6,7),(4,5,8,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n318 a H b c d e f g j he
@@ -3303,12 +3104,11 @@ private def n317(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n318 a H b c d e f g j (by linarith only [d,e,f,g,he])
  · exact n293 a H b c d e f he j (by linarith only [g,he])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n323(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 5)(k:a 4+a 10=a 5+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(0,5),(1,5),(2,5),(2,7),(1,6),(2,6),(3,7),(3,6),(4,7),(4,8),(5,6),(5,7),(5,8),(6,7),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,4,5),(2,3,6,7),(2,5,6,7),(1,2,5,6),(3,5,6,7),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,6,7,8),(5,6,7,8),(5,6,7,9),(5,6,7,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,4,5),(2,3,6,7),(2,5,6,7),(1,2,5,6),(3,5,6,7),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,6,7,8),(5,6,7,8),(5,6,7,9),(5,6,7,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h6,b,g,j,k,he]
@@ -3326,7 +3126,6 @@ private def n323(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n296 a H b c d e f he j (by linarith only [d,f,g,k]) (by linarith only [c,k])
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n325(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 5)(k:a 4+a 10=a 6+a 8)(m:a 2+a 10=a 5+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -3345,7 +3144,6 @@ private def n325(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n326(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 5)(k:a 4+a 10=a 6+a 8)(m:a 2+a 10=a 6+a 7):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -3360,12 +3158,11 @@ private def n326(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n325 v J (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,m,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,m,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,k,m,z5,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z2,z3,z5,z6]) (by linarith only [b,c,d,e,f,g,j,k,m,z4,z6,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,m,z2,z5,z6,z10])
-set_option maxHeartbeats 1000000 in
 private def n324(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 5)(k:a 4+a 10=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(0,5),(1,5),(2,5),(2,7),(2,10),(1,6),(2,6),(3,7),(3,8),(3,6),(4,7),(4,8),(5,8),(4,9),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,4,5),(2,3,6,7),(2,3,7,10),(2,3,8,10),(2,3,6,10),(2,4,7,10),(2,4,8,10),(2,5,8,10),(2,4,9,10),(2,5,9,10),(2,6,9,10),(1,2,5,6),(3,4,7,8),(4,5,8,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,4,5),(2,3,6,7),(2,3,7,10),(2,3,8,10),(2,3,6,10),(2,4,7,10),(2,4,8,10),(2,5,8,10),(2,4,9,10),(2,5,9,10),(2,6,9,10),(1,2,5,6),(3,4,7,8),(4,5,8,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n151 a H b c d e he (by linarith only [b,e,g,j,k,he]) (by linarith only [f,he]) (by linarith only [b,d,f,j]) (by linarith only [b,c,d,f,g,j,k,he])
@@ -3384,7 +3181,6 @@ private def n324(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n151 a H b c d e (by linarith only [b,e,g,j,he]) (by linarith only [k,he]) (by linarith only [b,e,f,g,j,he]) (by linarith only [b,d,f,j]) (by linarith only [b,c,d,e,f,j,k,he])
  · exact n151 a H b c d e (by linarith only [b,e,g,j,k,he]) he (by linarith only [b,e,f,g,j,k,he]) (by linarith only [b,d,f,j]) (by linarith only [b,c,d,e,f,j,k,he])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n327(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 5)(k:a 4+a 10=a 6+a 9):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -3399,12 +3195,11 @@ private def n327(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n320 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,k,z2,z3,z4,z6]) (by linarith only [b,c,d,e,f,g,j,k,z3,z4,z5,z7])
-set_option maxHeartbeats 1000000 in
 private def n322(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 2+a 6=a 3+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(0,5),(1,5),(2,5),(2,7),(1,6),(2,6),(3,7),(3,8),(3,6),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,4,5),(2,3,6,7),(1,2,5,6),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,6,9,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,4,5),(2,3,6,7),(1,2,5,6),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,6,9,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · exact n217 a H b c d e he g (by linarith only [f,he]) (by linarith only [b,d,f,j])
@@ -3418,7 +3213,6 @@ private def n322(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n300 a H b c d e f he j (by linarith only [e,g])
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n330(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 3+a 7=a 4+a 6)(k:a 4+a 8=a 5+a 6)(m:a 4+a 9=a 5+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -3437,12 +3231,11 @@ private def n330(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n329(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 3+a 7=a 4+a 6)(k:a 4+a 8=a 5+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,9),(5,6),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,9),(4,5,7,9),(4,5,8,9),(4,6,7,9),(4,6,8,9),(4,7,8,9),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,9),(4,5,7,9),(4,5,8,9),(4,6,7,9),(4,6,8,9),(4,7,8,9),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h0,c,d,e,f,j,k,he]
@@ -3458,12 +3251,11 @@ private def n329(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n296 a H b c d e f (by linarith only [c,he]) (by linarith only [b,c,d,e,j,he]) (by linarith only [d,f,k,he]) (by linarith only [c,g,k,he])
  · exact n296 a H b c d e f (by linarith only [g,he]) (by linarith only [b,d,e,g,j,he]) (by linarith only [c,d,f,g,k,he]) (by linarith only [k,he])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n328(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 3+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · exact n223 a H b c d e (by linarith only [f,he]) g he (by linarith only [b,d,j])
@@ -3476,7 +3268,6 @@ private def n328(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n300 a H b c d e f (by linarith only [c,he]) (by linarith only [b,c,d,e,j,he]) (by linarith only [e,g])
  · exact n300 a H b c d e f (by linarith only [g,he]) (by linarith only [b,d,e,g,j,he]) (by linarith only [e,g])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n331(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 4+a 8=a 5+a 7):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -3491,7 +3282,6 @@ private def n331(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n322 v J (by linarith only [b,c,d,e,f,g,j,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,z5,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,z2,z3,z5,z6])
-set_option maxHeartbeats 1000000 in
 private def n333(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8)(j:a 4+a 8=a 6+a 7):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -3506,12 +3296,11 @@ private def n333(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n317 v J (by linarith only [b,c,d,e,f,g,j,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,z5,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,z2,z3,z4,z6])
-set_option maxHeartbeats 1000000 in
 private def n316(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 7+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(3,4,6,7),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · exact n216 a H b c d e (by linarith only [f,he]) g he
@@ -3525,7 +3314,6 @@ private def n316(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n309 a H b c d e f (by linarith only [g,he]) (by linarith only [e,g])
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n338(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 1+a 6=a 2+a 5)(k:a 1+a 8=a 2+a 6)(m:a 2+a 7=a 3+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -3544,12 +3332,11 @@ private def n338(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n337(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 1+a 6=a 2+a 5)(k:a 1+a 8=a 2+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,7),(0,5),(1,5),(1,6),(2,6),(2,7),(3,6),(3,7),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,6,7),(1,3,6,7),(0,1,4,5),(2,3,6,7),(3,4,8,9),(3,4,8,10),(3,4,9,10),(3,5,9,10),(3,6,9,10),(4,5,9,10),(4,6,9,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,6,7),(1,3,6,7),(0,1,4,5),(2,3,6,7),(3,4,8,9),(3,4,8,10),(3,4,9,10),(3,5,9,10),(3,6,9,10),(4,5,9,10),(4,6,9,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h1,c,e,k,he]
@@ -3565,12 +3352,11 @@ private def n337(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h1,c,d,e,f,j,k,he]
  · linarith only [h1,c,e,j,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n339(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 1+a 6=a 2+a 5)(k:a 2+a 8=a 3+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,b,c,d,g,j,k,he]
@@ -3583,12 +3369,11 @@ private def n339(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h8,c,g,he]
  · exact n338 a H b c d e f g j (by linarith only [c,g,j,he]) (by linarith only [c,e,k])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n340(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 1+a 6=a 2+a 5)(k:a 3+a 9=a 4+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(3,4,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(4,6,7,8),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h6,e,g,j,k,he]
@@ -3601,12 +3386,11 @@ private def n340(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h8,c,g,he]
  · exact n338 a H b c d e f g j (by linarith only [c,g,j,he]) (by linarith only [b,d,k,he])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n336(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 1+a 6=a 2+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,7),(1,8),(0,5),(1,5),(1,6),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,6,7),(1,2,6,8),(1,2,7,8),(1,3,7,8),(2,3,7,8),(3,4,8,9),(3,5,8,9),(3,7,8,9),(4,5,8,9),(4,7,8,9),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,6,7),(1,2,6,8),(1,2,7,8),(1,3,7,8),(2,3,7,8),(3,4,8,9),(3,5,8,9),(3,7,8,9),(4,5,8,9),(4,7,8,9),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,e,g,j,he]
@@ -3625,12 +3409,11 @@ private def n336(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n337 a H b c d e f g j (by linarith only [c,g,j,he])
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n342(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 2+a 7=a 3+a 6)(k:a 2+a 6=a 4+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(0,5),(1,5),(2,5),(0,6),(3,5),(3,6),(2,6),(4,6),(4,7),(4,8),(5,6),(5,7),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,3,5,6),(0,1,4,5),(0,1,4,6),(0,1,5,6),(0,2,5,6),(0,3,5,6),(2,3,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,3,5,6),(0,1,4,5),(0,1,4,6),(0,1,5,6),(0,2,5,6),(0,3,5,6),(2,3,5,6),(4,5,6,7),(4,5,6,8),(4,5,7,8),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n338 a H b c d e f g he (by linarith only [b,c,d,e,j,k,he]) j
@@ -3646,12 +3429,11 @@ private def n342(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n250 a H b c d e (by linarith only [b,c,e,j,he]) g (by linarith only [b,c,e,f,j,he]) (by linarith only [c,d,e,f,he]) (by linarith only [b,c,e,f,j,k,he])
  · linarith only [h0,d,e,j,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n341(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 2+a 7=a 3+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(2,3),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6),(3,9),(4,5),(3,7),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(2,3,4,5),(2,3,4,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,9),(3,4,7,9),(3,4,8,9),(3,7,8,9),(3,4,5,7),(4,7,8,9),(4,5,9,10),(4,6,9,10),(4,7,8,10),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,4,5),(2,3,4,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,9),(3,4,7,9),(3,4,8,9),(3,7,8,9),(3,4,5,7),(4,7,8,9),(4,5,9,10),(4,6,9,10),(4,7,8,10),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n249 a H b c d e (by linarith only [b,he]) g (by linarith only [b,f,he]) (by linarith only [d,f,j,he])
@@ -3675,7 +3457,6 @@ private def n341(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h8,e,he]
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n345(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 4+a 9=a 5+a 8)(k:a 1+a 7=a 2+a 6)(m:a 2+a 8=a 3+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -3694,12 +3475,11 @@ private def n345(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n344(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 4+a 9=a 5+a 8)(k:a 1+a 7=a 2+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(0,5),(1,5),(2,5),(2,6),(2,7),(2,8),(3,6),(3,7),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(0,1,4,5),(2,3,6,7),(2,3,6,8),(2,3,7,8),(3,4,8,9),(3,4,8,10),(3,4,9,10),(3,6,9,10),(4,6,9,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(0,1,4,5),(2,3,6,7),(2,3,6,8),(2,3,7,8),(3,4,8,9),(3,4,8,10),(3,4,9,10),(3,6,9,10),(4,6,9,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h6,d,e,f,g,j,he]
@@ -3714,12 +3494,11 @@ private def n344(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h1,d,f,g,j,he]
  · linarith only [h1,d,f,g,j,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n346(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 4+a 9=a 5+a 8)(k:a 2+a 8=a 3+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(2,3),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,10),(5,6),(5,7),(5,8),(6,7),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)]
-   [(2,3,4,5),(2,3,4,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7),(4,5,6,10),(4,5,7,10),(4,5,8,10),(4,6,7,10),(4,6,8,10),(4,6,9,10),(4,7,8,10),(4,7,9,10),(5,6,7,8),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,4,5),(2,3,4,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7),(4,5,6,10),(4,5,7,10),(4,5,8,10),(4,6,7,10),(4,6,8,10),(4,6,9,10),(4,7,8,10),(4,7,9,10),(5,6,7,8),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n250 a H b c d e (by linarith only [b,he]) g (by linarith only [b,f,he]) (by linarith only [c,d,e,f,k,he]) (by linarith only [c,d,f,g,j,k])
@@ -3739,12 +3518,11 @@ private def n346(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h8,c,g,he]
  · exact n250 a H b c d e (by linarith only [b,c,e,j,k,he]) g (by linarith only [b,c,e,f,j,k,he]) (by linarith only [d,f,j,he]) (by linarith only [c,d,f,g,j,k])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n343(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 4+a 9=a 5+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(1,7),(0,5),(1,5),(2,5),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,10),(4,9),(5,9),(5,10),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(1,2,5,7),(1,2,6,7),(2,3,7,8),(3,4,8,9),(3,7,8,9),(4,5,9,10),(4,6,9,10),(4,7,8,10),(4,7,8,9),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(1,2,5,7),(1,2,6,7),(2,3,7,8),(3,4,8,9),(3,7,8,9),(4,5,9,10),(4,6,9,10),(4,7,8,10),(4,7,8,9),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h6,d,e,f,g,j,he]
@@ -3763,12 +3541,11 @@ private def n343(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n344 a H b c d e f g j (by linarith only [d,f,j,he])
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n347(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8)(j:a 6+a 9=a 7+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(0,5),(1,5),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,9),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(0,1,4,5),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,6,9,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(0,1,4,5),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,5,8,10),(4,5,9,10),(4,6,9,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | hfalse
  · exact n337 a H b c d e f g he (by linarith only [c,g,j,he])
@@ -3781,12 +3558,11 @@ private def n347(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,b,c,d,e,f,g,j,he]
  · linarith only [h5,e,g,j,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n335(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(0,5),(1,5),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(4,7),(4,8),(4,9),(5,8),(5,9),(5,10),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(0,1,4,5),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,7,8,9),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(0,1,4,5),(2,3,6,7),(3,4,7,8),(4,5,8,9),(4,7,8,9),(5,7,8,9),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n336 a H b c d e f g he
@@ -3801,12 +3577,11 @@ private def n335(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n347 a H b c d e f g he
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n350(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 3+a 7=a 4+a 6)(k:a 3+a 9=a 4+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(5,6),(5,7),(5,8),(5,9),(6,7),(6,8),(6,9),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7),(5,6,7,8),(5,6,7,9),(5,6,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(2,3,4,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7),(5,6,7,8),(5,6,7,9),(5,6,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n271 a H b c d e (by linarith only [f,he]) g he (by linarith only [b,d,j]) (by linarith only [b,c,d,e,g,j,k,he])
@@ -3820,12 +3595,11 @@ private def n350(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h6,e,g,he]
  · linarith only [h6,c,e,g,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n349(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 3+a 7=a 4+a 6):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(2,3),(2,4),(2,6),(3,4),(3,5),(3,6),(3,9),(4,5),(3,7),(4,7),(4,8),(4,9),(4,10),(5,9),(5,10),(6,8),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(2,3,4,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,9),(3,4,7,9),(3,4,8,9),(3,6,8,9),(3,7,8,9),(3,4,5,7),(4,6,8,9),(4,7,8,9),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,8,10),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,4,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(3,4,5,9),(3,4,7,9),(3,4,8,9),(3,6,8,9),(3,7,8,9),(3,4,5,7),(4,6,8,9),(4,7,8,9),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,8,10),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h4,h8,h9,b,c,d,e,g,j,he]
@@ -3852,12 +3626,11 @@ private def n349(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n350 a H b c d e f g j (by linarith only [j,he])
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n352(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 4+a 9=a 5+a 8)(k:a 2+a 8=a 3+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(2,3),(2,4),(2,6),(3,4),(3,5),(3,6),(4,5),(4,6),(4,7),(4,10),(5,6),(5,7),(5,8),(5,9),(6,7),(6,8),(6,9),(7,8),(7,9),(7,10),(8,10),(9,10)]
-   [(2,3,4,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7),(4,5,6,10),(4,5,7,10),(4,5,8,10),(4,5,9,10),(4,6,7,10),(4,6,8,10),(4,6,9,10),(4,7,8,10),(4,7,9,10),(5,6,7,8),(5,6,7,9),(5,6,8,9),(5,7,8,9),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(2,3,4,6),(2,3,5,6),(2,4,5,6),(3,4,5,6),(4,5,6,7),(4,5,6,10),(4,5,7,10),(4,5,8,10),(4,5,9,10),(4,6,7,10),(4,6,8,10),(4,6,9,10),(4,7,8,10),(4,7,9,10),(5,6,7,8),(5,6,7,9),(5,6,8,9),(5,7,8,9),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h8,h9,g,j,k,he]
@@ -3881,7 +3654,6 @@ private def n352(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n271 a H b c d e (by linarith only [b,c,e,j,k,he]) g (by linarith only [b,c,e,f,j,k,he]) (by linarith only [c,e,k]) (by linarith only [b,c,d,f,g,j,k])
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n354(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 4+a 9=a 5+a 8)(k:a 4+a 10=a 5+a 9)(m:a 3+a 10=a 5+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -3900,12 +3672,11 @@ private def n354(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n353(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 4+a 9=a 5+a 8)(k:a 4+a 10=a 5+a 9):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,4),(1,6),(0,5),(1,5),(2,5),(2,6),(2,7),(3,6),(3,7),(3,8),(3,9),(3,10),(4,8),(4,9),(4,10),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(0,1,4,5),(2,3,6,7),(3,4,8,9),(3,6,8,9),(3,4,8,10),(3,4,9,10),(3,6,8,10),(3,6,9,10),(4,6,8,9),(4,6,8,10),(4,6,9,10),(5,6,8,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(0,1,4,5),(2,3,6,7),(3,4,8,9),(3,6,8,9),(3,4,8,10),(3,4,9,10),(3,6,8,10),(3,6,9,10),(4,6,8,9),(4,6,8,10),(4,6,9,10),(5,6,8,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h6,c,d,e,f,g,j,he]
@@ -3923,12 +3694,11 @@ private def n353(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h6,c,e,g,he]
  · linarith only [h4,c,g,j,k,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n351(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 4+a 9=a 5+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,6),(0,5),(1,5),(2,5),(2,6),(2,7),(2,8),(3,7),(3,8),(3,9),(4,8),(4,10),(4,9),(5,9),(5,10),(6,8),(6,9),(7,8),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,5,6),(2,3,7,8),(3,4,8,9),(3,6,8,9),(3,7,8,9),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,8,10),(4,6,8,9),(4,7,8,9),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,5,6),(2,3,7,8),(3,4,8,9),(3,6,8,9),(3,7,8,9),(4,5,9,10),(4,6,8,10),(4,6,9,10),(4,7,8,10),(4,6,8,9),(4,7,8,9),(5,6,8,9),(5,7,8,9),(5,6,8,10),(5,6,9,10),(5,7,8,10),(6,7,8,9),(6,7,8,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h6,c,d,e,f,g,j,he]
@@ -3950,7 +3720,6 @@ private def n351(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n353 a H b c d e f g j (by linarith only [e,j,he])
  · linarith only [h8,e,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n451(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 3+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3)(k:a 0+a 6=a 1+a 5):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -3965,7 +3734,6 @@ private def n451(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n353 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z6,z7,z10]) (by linarith only [b,c,d,e,f,g,j,k,z4,z5,z8,z9]) (by linarith only [b,c,d,e,f,g,j,k,z4,z5,z9,z10])
-set_option maxHeartbeats 1000000 in
 private def n453(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 3+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3)(k:a 1+a 7=a 2+a 6):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -3980,7 +3748,6 @@ private def n453(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n350 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z6,z7,z10]) (by linarith only [b,c,d,e,f,g,j,k,z3,z4,z6,z7]) (by linarith only [b,c,d,e,f,g,j,k,z3,z4,z8,z9])
-set_option maxHeartbeats 1000000 in
 private def n357(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 6+a 9=a 7+a 8)(k:a 1+a 6=a 2+a 5)(m:a 3+a 9=a 4+a 8):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
@@ -3999,12 +3766,11 @@ private def n357(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
    · dsimp; linarith only [hz,hscale,b,c,d,e,f,g,j,k,m]
  · left; decide +kernel
-set_option maxHeartbeats 1000000 in
 private def n356(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 6+a 9=a 7+a 8)(k:a 1+a 6=a 2+a 5):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,3),(0,4),(1,7),(1,8),(0,5),(1,5),(1,6),(2,6),(3,6),(3,7),(3,8),(3,9),(4,8),(4,9),(4,10),(5,8),(5,9),(5,10),(6,8),(6,9),(6,10),(7,10),(8,10),(9,10)]
-   [(1,2,6,7),(1,3,6,7),(1,2,6,8),(1,3,6,8),(1,3,7,8),(3,4,8,9),(3,5,8,9),(3,6,8,9),(4,5,8,9),(4,6,8,9),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,6,9,10),(5,6,8,9),(5,6,8,10),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,6,7),(1,3,6,7),(1,2,6,8),(1,3,6,8),(1,3,7,8),(3,4,8,9),(3,5,8,9),(3,6,8,9),(4,5,8,9),(4,6,8,9),(4,5,8,10),(4,5,9,10),(4,6,8,10),(4,6,9,10),(5,6,8,9),(5,6,8,10),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · linarith only [h1,c,e,g,j,k,he]
@@ -4025,7 +3791,6 @@ private def n356(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · linarith only [h6,c,e,g,he]
  · linarith only [h5,c,e,g,j,he]
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n454(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 3+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3)(k:a 4+a 9=a 5+a 8):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -4040,7 +3805,6 @@ private def n454(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n356 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z2,z3,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z6,z7,z10]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z8,z9]) (by linarith only [b,c,d,e,f,g,j,k,z1,z2,z5,z6])
-set_option maxHeartbeats 1000000 in
 private def n435(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 3+a 4)(g:a 5+a 10=a 6+a 9)(j:a 1+a 4=a 2+a 3)(k:a 5+a 9=a 6+a 8):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -4055,12 +3819,11 @@ private def n435(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n273 v J (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,k,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,k,z0,z1,z4,z5]) (by linarith only [b,c,d,e,f,g,j,k,z5,z6,z7,z10]) (by linarith only [b,c,d,e,f,g,j,k,z1,z2,z3,z4]) (by linarith only [b,c,d,e,f,g,j,k,z6,z7,z8,z9])
-set_option maxHeartbeats 1000000 in
 private def n450(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 3+a 4)(g:a 5+a 10=a 7+a 8)(j:a 1+a 4=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(0,6),(0,3),(0,4),(1,5),(1,6),(1,7),(1,4),(2,4),(2,6),(2,7),(2,8),(0,5),(3,7),(3,8),(4,8),(4,9),(5,8),(5,9),(6,9),(5,10),(6,10),(7,10),(8,10),(9,10)]
-   [(0,1,5,6),(0,1,4,6),(0,2,4,6),(1,2,4,5),(1,2,4,6),(1,2,4,7),(1,2,6,7),(2,3,7,8),(0,1,4,5),(0,2,4,5),(4,5,8,9),(5,6,9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(0,1,5,6),(0,1,4,6),(0,2,4,6),(1,2,4,5),(1,2,4,6),(1,2,4,7),(1,2,6,7),(2,3,7,8),(0,1,4,5),(0,2,4,5),(4,5,8,9),(5,6,9,10)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n451 a H b c d e f g j he
@@ -4076,7 +3839,6 @@ private def n450(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n454 a H b c d e f g j he
  · exact n435 a H b c d e f he j (by linarith only [e,g])
  · exact hfalse
-set_option maxHeartbeats 1000000 in
 private def n355(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7)(j:a 6+a 9=a 7+a 8):False:=by
  obtain ⟨v,J,hm⟩ := mirror_context a H
  have z0 : v 0+a 10=a 10 := hm 0
@@ -4091,12 +3853,11 @@ private def n355(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  have z9 : v 9+a 1=a 10 := hm 9
  have z10 : v 10+a 0=a 10 := hm 10
  exact n450 v J (by linarith only [b,c,d,e,f,g,j,z0,z1,z2,z3]) (by linarith only [b,c,d,e,f,g,j,z7,z8,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z1,z3,z4]) (by linarith only [b,c,d,e,f,g,j,z6,z7,z9,z10]) (by linarith only [b,c,d,e,f,g,j,z0,z3,z4,z5]) (by linarith only [b,c,d,e,f,g,j,z5,z7,z8,z10]) (by linarith only [b,c,d,e,f,g,j,z1,z2,z3,z4])
-set_option maxHeartbeats 1000000 in
 private def n348(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3)(g:a 5+a 10=a 6+a 7):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
  have h := collision_explicit a hs [(0,1),(0,2),(1,2),(1,3),(1,4),(2,3),(2,4),(2,5),(3,4),(3,5),(3,6),(3,7),(4,6),(4,7),(4,8),(4,9),(5,8),(5,9),(6,7),(6,8),(6,9),(7,8),(7,9),(8,9),(8,10),(9,10)]
-   [(1,2,3,4),(2,3,4,5),(3,4,6,7),(4,6,7,8),(4,5,8,9),(4,6,7,9),(4,6,8,9),(4,7,8,9),(5,6,7,8),(5,6,7,9),(5,6,8,9),(5,7,8,9),(6,7,8,9)] (by decide +kernel) (by decide +kernel) (by decide +kernel) hb
+   [(1,2,3,4),(2,3,4,5),(3,4,6,7),(4,6,7,8),(4,5,8,9),(4,6,7,9),(4,6,8,9),(4,7,8,9),(5,6,7,8),(5,6,7,9),(5,6,8,9),(5,7,8,9),(6,7,8,9)] hb
  clear hg hb
  rcases h with he | he | he | he | he | he | he | he | he | he | he | he | he | hfalse
  · exact n268 a H b c d e (by linarith only [f,he]) g he
@@ -4114,7 +3875,6 @@ private def n348(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6
  · exact n355 a H b c d e f g he
  · exact hfalse
 
-set_option maxHeartbeats 1000000 in
 private def n285(b:a 0+a 3=a 1+a 2)(c:a 7+a 10=a 8+a 9)(d:a 0+a 4=a 1+a 3)(e:a 6+a 10=a 7+a 9)(f:a 0+a 5=a 2+a 3):False:=by
  obtain ⟨hs,hz,hg,hl,hb,hgl,hgr⟩ := H ()
  obtain ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9⟩ := adj a hs
