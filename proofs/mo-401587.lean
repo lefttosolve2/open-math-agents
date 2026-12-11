@@ -31,11 +31,7 @@ theorem retract {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   let R : E → E := fun v => if h : v ∈ s then v else g ⟨v, h⟩
   have Rid (v : E) (hv : v ∈ s) : R v = v := by simp [R, hv]
   have Rout (v : E) (hv : v ∉ s) : R v = g ⟨v, hv⟩ := by simp [R, hv]
-  have Rmem (v : E) : R v ∈ s := by
-    by_cases hv : v ∈ s
-    · rwa [Rid v hv]
-    · rw [Rout v hv]
-      exact (hg ⟨v, hv⟩).1
+  have Rmem (v : E) : R v ∈ s := by grind
   have Rnear (v : E) (x : E) (hx : x ∈ s) : dist (R v) x ≤ 3 * dist v x := by
     by_cases hv : v ∈ s
     · rw [Rid v hv]
@@ -56,14 +52,11 @@ theorem retract {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
       have hy' : y ∉ s := by
         apply notMem_of_dist_lt_infDist (x := x)
         rw [dist_comm]
-        exact hy.trans_le (min_le_right _ _)
+        grind
       rw [Rout x hx, Rout y hy']
-      exact hgd (show dist (⟨y, hy'⟩ : (sᶜ : Set E)) ⟨x, hx⟩ < d from
-        hy.trans_le (min_le_left _ _))
+      aesop
   refine ⟨fun v => ⟨R v, Rmem v⟩, hR.subtype_mk _, ?_, ?_⟩
-  · intro x
-    apply Subtype.ext
-    exact Rid x x.property
+  · grind
   · intro v x
     exact Rnear v x x.property
 
@@ -84,7 +77,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_401587.main := by
     have h := hL.dist_le_mul (r v) μ
     change dist (b (r v)) (b μ) ≤ _
     have h' : dist (r v) μ ≤ 3 * dist v (μ : E) := hnear v μ
-    calc
-      dist (b (r v)) (b μ) ≤ (L : ℝ) * dist (r v) μ := h
-      _ ≤ (L : ℝ) * (3 * dist v (μ : E)) := mul_le_mul_of_nonneg_left h' L.coe_nonneg
-      _ = _ := by ring
+    nlinarith

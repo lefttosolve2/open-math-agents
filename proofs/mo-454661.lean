@@ -41,10 +41,8 @@ theorem part1 : ∀ R : Fin 4 → Fin 4 → Prop,
 theorem OMA.solution : type_of% @OMA.S_mo_454661.main := by
   refine ⟨part1, fun h => ?_⟩
   obtain ⟨R, hR⟩ := h 4 (alternatingGroup (Fin 4))
-  have m1 : (Equiv.swap (0 : Fin 4) 2 * Equiv.swap 0 1 : Equiv.Perm (Fin 4)) ∈ alternatingGroup (Fin 4) := by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide +kernel
-  have m2 : (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) ∈ alternatingGroup (Fin 4) := by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide +kernel
+  have m1 : (Equiv.swap (0 : Fin 4) 2 * Equiv.swap 0 1 : Equiv.Perm (Fin 4)) ∈ alternatingGroup (Fin 4) := by rfl
+  have m2 : (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) ∈ alternatingGroup (Fin 4) := by rfl
   have hall := part1 R ((hR _).mp m1) ((hR _).mp m2) (Equiv.swap 0 1)
   have hmem := (hR (Equiv.swap 0 1)).mpr hall
   rw [Equiv.Perm.mem_alternatingGroup] at hmem
