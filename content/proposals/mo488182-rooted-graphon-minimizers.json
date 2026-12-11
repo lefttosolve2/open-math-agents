@@ -1,0 +1,18 @@
+{
+  "id": "mo488182-rooted-graphon-minimizers",
+  "title": "A homomorphism-density minimizer can have varying fixed-leaf densities",
+  "statement": "Let $W:[0,1]^2\\to[0,1]$ be a graphon, and let $t(H,W)$ be the homomorphism density of a finite bipartite graph $H$ in $W$. Fix $p\\in(0,1)$ and suppose $W$ minimizes $t(H,W)$ among graphons of edge density $p$. If some vertices in one side of the bipartition are fixed and the other vertices are independently uniform on $[0,1]$, must the resulting expected product of edge weights be independent of the fixed positions, at least almost everywhere?\n\nIn particular, settle the claim for the two-edge path, with both leaves fixed and the center sampled. In this case the fixed-leaf expectation is $\\int_0^1 W(x,y)W(z,y)\\,dy$.",
+  "why_open": "The original discussion asks whether homomorphism-density minimization forces the one-sided rooted expectation to be independent of the fixed positions. It has no posted answer or comment. The two-edge path gives a counterexample at every interior edge density, and the variation occurs on sets of positive measure.",
+  "references": [
+    "https://mathoverflow.net/questions/488182"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Measure & Integration"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "West Book"
+  ],
+  "year": 2025
+}
