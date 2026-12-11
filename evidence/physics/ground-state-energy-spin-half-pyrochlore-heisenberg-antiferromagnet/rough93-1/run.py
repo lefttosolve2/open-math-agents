@@ -5,9 +5,13 @@ The numeric orbit coefficients are from futurum-dev, Left to Solve #224349,
 blob be9db630b63963c33c6b15d2219a87ea398467fd. See README.md for proof and credit.
 The base two-crown proof and program are from dskov, Left to Solve PR
 #227989, head e2f3fc0db1ec95f5722a35d4f381fbb1b604ba33, Git blob
-5444d67d56a78ded5d767543cff290de3e65ee0b. The new check is an exact
-lattice orbit clique and its block projector bound.
-This variant certifies two local thresholds in one positive-matrix check.
+5444d67d56a78ded5d767543cff290de3e65ee0b. The four-crown lattice
+clique and its block projector bound are inherited from rough93.
+Two-threshold clique source: rough93, PR #243980, commit
+478fa199d0b4810b6e51ea13c80b8de8e558eb51, blob
+827900766e5f73ae2fbfeaa9576e78a9afcfbbcb (Apache-2.0).
+This extension certifies three thresholds, with tighter port rounding
+and independently checked multi-penalty accounting. See README.md.
 Only NumPy and the standard library are used. No data are read at runtime.
 """
 
@@ -35,7 +39,7 @@ def log(*args, **kwargs):
     print(*args, file=sys.stderr, **kwargs)
 
 
-CLAIM = '-0.53735895'
+CLAIM = '-0.5373304'
 DEN = 16777216
 ORBIT_DATA_SHA256 = 'e4792d8e57a8e23eb16259a3609085dadc3594730d5a3cf7e97336069f8cc0fe'
 DATA = (
@@ -2202,7 +2206,7 @@ def positive(matrix):
         np.ldexp(proposal, -scale_power, out=proposal)
         proposal[np.diag_indices_from(proposal)] -= 2.0**(-gap_bits)
         try:
-            z = np.linalg.cholesky(proposal)
+            z = blocked_cholesky(proposal)
         except np.linalg.LinAlgError:
             last = "floating Cholesky did not propose a witness"
             continue
@@ -2249,13 +2253,13 @@ def prepare():
     return scale, actions, rows, move_masks(site_map, MASKS)
 
 
-PORT_PRECISION = 20
+PORT_PRECISION = 22
 
 
 PORT_SCALE = 1 << PORT_PRECISION
 
 
-GRAM_UPPER = Fraction(1003, 1000)
+GRAM_UPPER = Fraction(1001, 1000)
 
 
 def ceilroot(n):
@@ -2349,13 +2353,6 @@ def norm_floor(v):
     return a
 
 
-def scale_round(v, den, p):
-    # Odd rounding rule: +/- a tie is sent away from zero. This preserves
-    # the exact signed spin-flip equivariance of port columns.
-    assert den > 0 and (maxabs(v) << p) + den//2 < I64
-    return (np.sign(v)*(((np.abs(v) << p)+den//2)//den)).astype(np.int64)
-
-
 def coeff_round(x, den, norm, p):
     divisor = int(den)*int(norm)
     x = int(x)
@@ -2400,138 +2397,6 @@ def dyadic_rank_update(basis, vectors, difference):
     assert eta <= 1
     loss = ceil(5*coefficient*eta)
     return vals.astype(np.float64), coefficient, p, loss
-
-
-def checked_local(matrix, basis, first, second, a, b1, b2):
-    """Verify Dh >= b2 I - (b1-a)P1 - (b2-b1)P2 on one exact spatial row."""
-    norms = basis[2]
-    n = len(norms)
-    diag = np.diag_indices(n)
-    pieces = ((first,b1-a),(second,b2-b1))
-    patches = [dyadic_rank_update(basis, vectors, gap)
-               for vectors, gap in pieces if vectors]
-    if not patches:
-        matrix[diag] -= b2*norms
-        return (*positive(matrix), 0)
-    # These are separate conservative patches. Charge every dyadic error,
-    # and allow the spectral norm n for each independently floored patch.
-    loss = sum(patch[3] for patch in patches)
-    flooring = len(patches)*n
-    shift = 1 << 10
-    assert shift*(maxabs(matrix) + (abs(b2)+loss)*maxabs(norms)) + flooring < I64//2
-    matrix *= shift
-    matrix[diag] -= shift*(b2+loss)*norms + flooring
-    for vals, coefficient, p, _ in patches:
-        for i in range(0, n, 256):
-            tile = slice(i, i+256)
-            gram = (vals[tile] @ vals.T).astype(np.int64)
-            patch = floor_times(gram, coefficient*shift, p)
-            assert maxabs(matrix[tile])+maxabs(patch) < I64
-            matrix[tile] += patch
-    return (*positive(matrix), loss)
-
-def rounded_ports(bands, reorder):
-    states = {}
-    flip_phase = []
-    for s, flip, initial in bands:
-        v = np.empty_like(initial)
-        v[reorder] = initial
-        flip_phase.append(flip)
-        for m in range(0, min(s, 4)+1):
-            w = scale_round(v, norm_floor(v), PORT_PRECISION).astype(np.int32)
-            states.setdefault(m, []).append(w)
-            if m:
-                states.setdefault(-m, []).append(w[::-1])
-            else:
-                assert np.array_equal(w[::-1], flip*w)
-            if m < min(s, 4):
-                v = spin_step(v, m, 1)
-    eta = Fraction(0)
-    gamma = Fraction(0)
-    for m, vv in states.items():
-        slice_ = MASKS[np.bitwise_count(MASKS) == 9+m]
-        q = np.stack([x[slice_] for x in vv]).astype(np.int64)
-        assert all(np.count_nonzero(x) == np.count_nonzero(x[slice_]) for x in vv)
-        assert len(slice_)*maxabs(q)**2 < I64
-        # Cauchy bounds even the absolute sum of every partial dot.
-        assert int(np.max(np.sum(q*q, axis=1))) < F53
-        f = q.astype(np.float64)
-        gram = (f @ f.T).astype(np.int64)
-        gram[np.diag_indices(len(gram))] -= PORT_SCALE**2
-        gamma = max(gamma, Fraction(max(sum(abs(int(t)) for t in row) for row in gram), PORT_SCALE**2))
-        eta = max(eta, Fraction(ceilroot(len(vv)*len(slice_)), 2*PORT_SCALE))
-    assert gamma <= Fraction(1, 100) and eta <= Fraction(1, 100)
-    assert 1+gamma+3*eta <= GRAM_UPPER
-    return states, np.array(flip_phase, dtype=np.int64), gamma, eta
-
-
-def reflection_blocks(states, phases):
-    """Build the exact zero-magnetization K in its two global flip rows."""
-    axes, reflected = port_layout()
-    mags = sorted(m for m in states if m >= 0)
-    private = {m: np.flatnonzero(np.bitwise_count(np.arange(256)) == 4-m) for m in mags}
-    private[0] = private[0][private[0] < 128]
-    sizes = {m: len(states[m])*len(private[m]) for m in mags}
-    dims = np.cumsum([0]+[sizes[m] for m in mags])
-    n = int(dims[-1])
-    assert 0 < n <= 4700, f"exact port order {n} exceeds local cap"
-    shared = {u: np.flatnonzero(np.bitwise_count(np.arange(1024)) == u) for u in range(11)}
-    for m in mags:
-        if m:
-            assert all(np.array_equal(a[::-1], b) for a, b in zip(states[m], states[-m], strict=True))
-    vec = {m: np.stack([a.reshape((2,)*18, order="F").transpose(axes)
-                        .reshape((256, 1024), order="F") for a in vv]) for m, vv in states.items()}
-    blocks = [np.zeros((n, n), dtype=np.int64) for _ in range(2)]
-
-    def cross(m, k, right, left):
-        up = 5+m+k
-        if not 0 <= up <= 10:
-            return np.zeros((len(vec[m])*len(right), len(vec[k])*len(left)), dtype=np.int64)
-        z = shared[up]
-        a = vec[m][:, left[:, None], z].reshape((-1, len(z))).astype(np.float64)
-        b = vec[k][:, right[:, None], reflected[z]].reshape((-1, len(z))).astype(np.float64)
-        assert len(z)*maxabs(a)*maxabs(b) < F53
-        out = (a @ b.T).astype(np.int64).reshape((len(vec[m]), len(left), len(vec[k]), len(right)))
-        return out.transpose(0, 3, 2, 1).reshape((len(vec[m])*len(right), len(vec[k])*len(left)))
-
-    for i, m in enumerate(mags):
-        row = slice(dims[i], dims[i+1])
-        right = private[m]
-        for j in range(i+1):
-            k = mags[j]
-            col = slice(dims[j], dims[j+1])
-            left = private[k]
-            A = cross(m, k, right, left)
-            B = cross(m, -k, right, left ^ 255)
-            if k == 0:
-                B *= np.repeat(phases, len(left))[None, :]
-            for block, sign in zip(blocks, (1, -1)):
-                entry = A+sign*B
-                block[row, col] = entry
-                if i != j:
-                    block[col, row] = entry.T
-                else:
-                    assert np.array_equal(entry, entry.T)
-    return blocks
-
-
-def prove_port_norm(states, phases, gamma, eta, nominal):
-    blocks = reflection_blocks(states, phases)
-    cutoff = floor(nominal*PORT_SCALE**2)
-    certs = []
-    for i, mat in enumerate(blocks):
-        diag = np.diag_indices_from(mat)
-        mat[diag] += cutoff
-        low = positive(mat)
-        mat *= -1
-        mat[diag] += 2*cutoff
-        high = positive(mat)
-        log(f"global flip row {i}: port order {len(mat)}; exact margins {low[0]}, {high[0]}",
-              flush=True)
-        certs.append({"order": len(mat), "plus": low, "minus": high})
-    c = (Fraction(cutoff, PORT_SCALE**2)+3*eta)/(1-gamma-3*eta)
-    assert c < 1
-    return c, certs
 
 
 def crown_clique():
@@ -2589,79 +2454,259 @@ def check_stabilizer(candidates, label, actions):
             assert np.array_equal(x[actions[1]]+x[actions[5]],(1 if k==1 else -1)*x)
 
 
-def proof(a, b1, b2, nominal1, nominal2, crown_count):
-    scale, actions, rows, reorder = prepare()
-    a, b1, b2 = (ceil(value*scale) for value in (a,b1,b2))
-    assert a < b1 < b2 and 0 < nominal1 < nominal2 < 1 and crown_count >= 4
-    bands = [[],[]]
-    visited = 0
-    local = []
+"""Finite-threshold extension of the attributed four-crown penalty proof."""
+
+def scale_round(v,den,p):
+    """Exact odd rounding, with arbitrary precision for oversized numerators."""
+    assert den>0 and 0<=p<31
+    if (maxabs(v)<<p)+den//2<I64:
+        out=(np.sign(v)*(((np.abs(v)<<p)+den//2)//den)).astype(np.int64)
+    else:
+        out=np.zeros_like(v,dtype=np.int64)
+        active=np.flatnonzero(v)
+        out[active]=np.fromiter(
+            ((1 if int(x)>0 else -1)*(((abs(int(x))<<p)+den//2)//den)
+             for x in v[active]),dtype=np.int64,count=len(active))
+    assert maxabs(out)<2**31
+    return out
+
+
+def blocked_cholesky(proposal):
+    """An untrusted numerical proposal, factored in place in small tiles."""
+    n=len(proposal);tile=256
+    for lo in range(0,n,tile):
+        hi=min(n,lo+tile)
+        diagonal=np.linalg.cholesky(proposal[lo:hi,lo:hi].copy())
+        proposal[lo:hi,lo:hi]=diagonal
+        if hi<n:
+            proposal[hi:,lo:hi]=np.linalg.solve(diagonal,proposal[hi:,lo:hi].T).T
+            for row in range(hi,n,tile):
+                stop=min(n,row+tile)
+                proposal[row:stop,hi:]-=proposal[row:stop,lo:hi]@proposal[hi:,lo:hi].T
+            proposal[lo:hi,hi:]=0
+    return proposal
+
+
+def checked_local(matrix, basis, tiers, levels):
+    """Certify D h >= B_last I - sum_j (B_j-B_{j-1}) P_j."""
+    assert len(levels)==len(tiers)+1
+    assert all(x<y for x,y in zip(levels,levels[1:]))
+    norms=basis[2]
+    n=len(norms)
+    diag=np.diag_indices(n)
+    gaps=[b-a for a,b in zip(levels,levels[1:])]
+    patches=[dyadic_rank_update(basis,vectors,gap)
+             for vectors,gap in zip(tiers,gaps) if vectors]
+    top=levels[-1]
+    if not patches:
+        matrix[diag]-=top*norms
+        return (*positive(matrix),0)
+    loss=sum(patch[3] for patch in patches)
+    flooring=len(patches)*n
+    shift=1<<10
+    assert shift*(maxabs(matrix)+(abs(top)+loss)*maxabs(norms))+flooring < I64//2
+    matrix*=shift
+    matrix[diag]-=shift*(top+loss)*norms+flooring
+    for vals,coefficient,p,_ in patches:
+        for i in range(0,n,256):
+            tile=slice(i,i+256)
+            product=vals[tile]@vals.T
+            assert np.isfinite(product).all()
+            gram=product.astype(np.int64)
+            patch=floor_times(gram,coefficient*shift,p)
+            assert maxabs(matrix[tile])+maxabs(patch)<I64
+            matrix[tile]+=patch
+    return (*positive(matrix),loss)
+
+
+def rounded_ports(bands,reorder):
+    """Store each rounded column only in its nonzero magnetization sector."""
+    states={};flip_phase=[]
+    counts=np.bitwise_count(MASKS)
+    sectors={m:MASKS[counts==9+m] for m in range(-4,5)}
+    for s,flip,initial in bands:
+        v=np.zeros(len(MASKS),dtype=np.int64)
+        assert initial.shape==(len(MIDDLE),)
+        v[reorder[MIDDLE]]=initial
+        flip_phase.append(flip)
+        for m in range(0,min(s,4)+1):
+            w=scale_round(v,norm_floor(v),PORT_PRECISION).astype(np.int32)
+            idx=sectors[m]
+            assert np.count_nonzero(w)==np.count_nonzero(w[idx])
+            compact=w[idx].copy()
+            states.setdefault(m,[]).append(compact)
+            if m:
+                states.setdefault(-m,[]).append(compact[::-1])
+            else:
+                assert np.array_equal(compact[::-1],flip*compact)
+            if m<min(s,4):v=spin_step(v,m,1)
+    gamma=Fraction(0);eta=Fraction(0)
+    for m,vv in states.items():
+        assert all(len(x)==len(sectors[m]) for x in vv)
+        q=np.stack(vv).astype(np.int64)
+        assert len(sectors[m])*maxabs(q)**2<I64
+        assert int(np.max(np.sum(q*q,axis=1)))<F53
+        f=q.astype(np.float64)
+        product=f@f.T
+        assert np.isfinite(product).all()
+        gram=product.astype(np.int64)
+        gram[np.diag_indices(len(gram))]-=PORT_SCALE**2
+        gamma=max(gamma,Fraction(max(sum(abs(int(t)) for t in row) for row in gram),PORT_SCALE**2))
+        eta=max(eta,Fraction(ceilroot(len(vv)*len(sectors[m])),2*PORT_SCALE))
+    assert gamma<=Fraction(1,100) and eta<=Fraction(1,100)
+    assert 1+gamma+3*eta<=GRAM_UPPER
+    return states,np.array(flip_phase,dtype=np.int64),gamma,eta
+
+
+def reflection_blocks(states,phases,signs=(1,-1)):
+    """Exact port blocks through compact-sector index maps."""
+    axes,reflected=port_layout()
+    mags=sorted(m for m in states if m>=0)
+    private={m:np.flatnonzero(np.bitwise_count(np.arange(256))==4-m) for m in mags}
+    private[0]=private[0][private[0]<128]
+    sizes={m:len(states[m])*len(private[m]) for m in mags}
+    dims=np.cumsum([0]+[sizes[m] for m in mags]);n=int(dims[-1])
+    assert 0<n<=5200
+    shared={u:np.flatnonzero(np.bitwise_count(np.arange(1024))==u) for u in range(11)}
+    for m in mags:
+        if m:assert all(np.array_equal(a[::-1],b) for a,b in zip(states[m],states[-m],strict=True))
+    sectors={m:MASKS[np.bitwise_count(MASKS)==9+m] for m in states}
+    values={m:np.stack(vv) for m,vv in states.items()}
+    assert signs and all(sign in (1,-1) for sign in signs)
+    blocks=[np.zeros((n,n),dtype=np.int64) for _ in signs]
+
+    def columns(m,private_masks,shared_masks):
+        port=private_masks[:,None]+(shared_masks[None,:]<<8)
+        physical=np.zeros_like(port)
+        for j,axis in enumerate(axes):physical|=((port>>j)&1)<<axis
+        indices=np.searchsorted(sectors[m],physical)
+        assert np.all(indices<len(sectors[m]))
+        assert np.array_equal(sectors[m][indices],physical)
+        return values[m][:,indices].reshape((-1,len(shared_masks))).astype(np.float64)
+
+    def cross(m,k,right,left):
+        up=5+m+k
+        if not 0<=up<=10:
+            return np.zeros((len(states[m])*len(right),len(states[k])*len(left)),dtype=np.int64)
+        z=shared[up]
+        a=columns(m,left,z);b=columns(k,right,reflected[z])
+        assert len(z)*maxabs(a)*maxabs(b)<F53
+        product=a@b.T
+        assert np.isfinite(product).all()
+        out=product.astype(np.int64).reshape((len(states[m]),len(left),len(states[k]),len(right)))
+        return out.transpose(0,3,2,1).reshape((len(states[m])*len(right),len(states[k])*len(left)))
+
+    for i,m in enumerate(mags):
+        row=slice(dims[i],dims[i+1]);right=private[m]
+        for j in range(i+1):
+            k=mags[j];col=slice(dims[j],dims[j+1]);left=private[k]
+            A=cross(m,k,right,left);B=cross(m,-k,right,left^255)
+            if k==0:B*=np.repeat(phases,len(left))[None,:]
+            for block,sign in zip(blocks,signs):
+                entry=A+sign*B
+                block[row,col]=entry
+                if i!=j:block[col,row]=entry.T
+                else:assert np.array_equal(entry,entry.T)
+    return blocks
+
+
+def prove_port_norm(states,phases,gamma,eta,nominal):
+    cutoff=floor(nominal*PORT_SCALE**2)
+    certs=[]
+    for i,sign in enumerate((1,-1)):
+        mat,=reflection_blocks(states,phases,(sign,))
+        diag=np.diag_indices_from(mat)
+        mat[diag]+=cutoff
+        low=positive(mat)
+        mat*=-1
+        mat[diag]+=2*cutoff
+        high=positive(mat)
+        log(f'global flip row {i}: port order {len(mat)}; exact margins {low[0]}, {high[0]}',flush=True)
+        certs.append({'order':len(mat),'plus':low,'minus':high})
+        del mat,diag
+    c=(Fraction(cutoff,PORT_SCALE**2)+3*eta)/(1-gamma-3*eta)
+    assert c<1
+    return c,certs
+
+
+def proof(level_proposals,nominals,crown_count):
+    scale,actions,rows,reorder=prepare()
+    levels=[ceil(value*scale) for value in level_proposals]
+    assert len(levels)==len(nominals)+1 and crown_count>=4
+    assert all(a<b for a,b in zip(levels,levels[1:]))
+    assert all(0<c<1 for c in nominals)
+    bands=[[] for _ in nominals]
+    visited=0;local=[]
     for label in labels():
-        basis = block_basis(rows,label)
-        mat = congruence(actions,rows,basis)
-        norms = basis[2]
-        e, v, _ = lowest(mat,scale,norms,14)
-        choices = [np.flatnonzero(e < b/scale + 5e-7) for b in (b1,b2)]
-        k, _, f = label
-        first = integral_seed_vectors(e,v,basis,choices[0],f)
-        second = (first if np.array_equal(*choices) else
-                  integral_seed_vectors(e,v,basis,choices[1],f))
-        for candidates in (first,second):
-            check_stabilizer(candidates,label,actions)
-        margin, power, loss = checked_local(mat,basis,first,second,a,b1,b2)
-        ranks = (len(first),len(second))
-        local.append({"row":label,"order":len(norms),"penalty_ranks":ranks,
-                      "residual_margin":margin,"scale_power":power,"integer_loss":loss})
-        log(f"crown row {label}: {len(norms)} columns, ranks {ranks}, exact margin {margin}",flush=True)
-        visited += len(norms)*(2 if k in (1,2) else 1)
-        for band, candidates in zip(bands,(first,second)):
-            band.extend(candidates)
+        basis=block_basis(rows,label)
+        matrix=congruence(actions,rows,basis)
+        norms=basis[2]
+        e,v,_=lowest(matrix,scale,norms,14)
+        cache={};tiers=[]
+        for b in levels[1:]:
+            choice=tuple(np.flatnonzero(e<b/scale+5e-7))
+            if choice not in cache:
+                cache[choice]=integral_seed_vectors(e,v,basis,choice,label[2])
+                check_stabilizer(cache[choice],label,actions)
+            tiers.append(cache[choice])
+        margin,power,loss=checked_local(matrix,basis,tiers,levels)
+        ranks=[len(t) for t in tiers]
+        local.append({'row':label,'order':len(norms),'penalty_ranks':ranks,
+                      'residual_margin':margin,'scale_power':power,'integer_loss':loss})
+        log(f'crown row {label}: {len(norms)} columns, ranks {ranks}, exact margin {margin}',flush=True)
+        k,_,f=label
+        visited+=len(norms)*(2 if k in (1,2) else 1)
+        compressed={}
+        for band,candidates in zip(bands,tiers):
+            for s,f,x in candidates:
+                if id(x) not in compressed:compressed[id(x)]=x[MIDDLE].copy()
+                band.append((s,f,compressed[id(x)]))
             if k in (1,2):
-                band.extend((s,f,x[actions[5]]-x[actions[1]]) for s,f,x in candidates)
-        del basis,mat
-    assert visited == comb(18,9)
+                band.extend((s,f,(x[actions[5][MIDDLE]]-x[actions[1][MIDDLE]])) for s,f,x in candidates)
+        del basis,matrix,cache,tiers,e,v,compressed,candidates
+    assert visited==comb(18,9)
     del actions,rows
-    cs = []
-    records = []
-    for j, nominal in enumerate((nominal1,nominal2)):
-        ports, phases, gamma, eta = rounded_ports(bands[j],reorder)
+    records=[];cs=[]
+    for j,nominal in enumerate(nominals):
+        ports,phases,gamma,eta=rounded_ports(bands[j],reorder)
         bands[j].clear()
-        log(f"threshold {j+1}: Gram discrepancy {gamma}, rounding {eta}",flush=True)
-        c, port_certs = prove_port_norm(ports,phases,gamma,eta,nominal)
+        log(f'threshold {j+1}: Gram discrepancy {gamma}, rounding {eta}',flush=True)
+        c,port_certs=prove_port_norm(ports,phases,gamma,eta,nominal)
         cs.append(c)
-        records.append({"nominal":str(nominal),"c":str(c),"gram_discrepancy":str(gamma),
-                        "rounding_radius":str(eta),"port_rows":port_certs})
+        records.append({'nominal':str(nominal),'c':str(c),'gram_discrepancy':str(gamma),
+                        'rounding_radius':str(eta),'port_rows':port_certs})
         del ports,phases
-    c1,c2=cs
-    bonus=Fraction(b1-a,scale)*(1-c1)+Fraction(b2-b1,scale)*(1-c2)
-    bound=Fraction(a,scale)+Fraction(crown_count-1,crown_count)*bonus
-    log(f"exact lower endpoint {bound} ({float(bound):.12f}); overlap bounds {c1}, {c2}",flush=True)
-    return {"lower":str(bound),"crown_count":crown_count,"a":str(Fraction(a,scale)),
-            "b1":str(Fraction(b1,scale)),"b2":str(Fraction(b2,scale)),
-            "middle_dimension":visited,"local_rows":local,"thresholds":records}
+    bonus=sum((Fraction(b-a,scale)*(1-c)
+               for a,b,c in zip(levels,levels[1:],cs)),Fraction(0))
+    bound=Fraction(levels[0],scale)+Fraction(crown_count-1,crown_count)*bonus
+    log(f'exact lower endpoint {bound} ({float(bound):.12f}); overlap bounds {cs}',flush=True)
+    return {'lower':str(bound),'crown_count':crown_count,
+            'levels':[str(Fraction(v,scale)) for v in levels],
+            'middle_dimension':visited,'local_rows':local,'thresholds':records}
+
 
 def main():
     if not __debug__:
-        raise RuntimeError("run without -O: assertions enforce the exact checks")
-    assert sys.float_info.radix == 2 and np.finfo(np.float64).nmant == 52
-    assert np.iinfo(np.int64).bits == 64 and np.iinfo(np.int32).bits == 32
+        raise RuntimeError('run without -O: assertions enforce the exact checks')
+    assert sys.float_info.radix==2 and np.finfo(np.float64).nmant==52
+    assert np.iinfo(np.int64).bits==64 and np.iinfo(np.int32).bits==32
     check_geometry()
-    crown_count = crown_clique()
-    record = proof(Fraction("-0.5373888"), Fraction("-0.537288"), Fraction("-0.537203"),
-                   Fraction(3,4), Fraction(41,50), crown_count)
-    lower = Fraction(record["lower"])
-    if lower < Fraction(CLAIM):
-        raise ArithmeticError("the exact endpoint does not imply the advertised endpoint")
-    # One singlet on each of the two indicated basis bonds of every FCC cell.
-    assert all(not fcc(sub(a, b)) for a, b in combinations(BASIS, 2))
-    pairs = ((0, 1), (2, 3))
-    assert sorted(i for pair in pairs for i in pair) == list(range(len(BASIS)))
-    assert all(nn(BASIS[i], BASIS[j]) for i, j in pairs)
-    upper = Fraction(-3, 4) * len(pairs) / len(BASIS)
-    assert upper == Fraction(-3, 8)
-    log("Exact proof record:", json.dumps(record, separators=(",", ":")))
-    print(json.dumps({"interval": [str(lower), str(upper)]}))
+    crown_count=crown_clique()
+    levels=[Fraction(x) for x in ('-0.5373888','-0.537288','-0.53718','-0.53708')]
+    nominals=[Fraction(x) for x in ('0.738','0.741','0.760')]
+    record=proof(levels,nominals,crown_count)
+    lower=Fraction(record['lower'])
+    assert lower>Fraction('-0.53735895'), 'no improvement on the strongest pending lower bound'
+    assert lower>=Fraction(CLAIM), 'claimed endpoint not implied'
+    assert all(not fcc(sub(a,b)) for a,b in combinations(BASIS,2))
+    pairs=((0,1),(2,3))
+    assert sorted(i for pair in pairs for i in pair)==list(range(len(BASIS)))
+    assert all(nn(BASIS[i],BASIS[j]) for i,j in pairs)
+    upper=Fraction(-3,4)*len(pairs)/len(BASIS)
+    assert upper==Fraction(-3,8)
+    log('Exact proof record:',json.dumps(record,separators=(',',':')))
+    print(json.dumps({'interval':[str(lower),str(upper)]}))
 
 
-if __name__ == "__main__":
+if __name__=='__main__':
     main()
