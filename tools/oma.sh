@@ -20,6 +20,10 @@
 #                    does_not_elaborate, too_hard, other (reduced: after tools/oma.sh reduce)
 #   tools/oma.sh send             send your batch now: submit keeps checked files and sends them together as ONE
 #                                 "[batch]" pull request (at 20 files or 60 minutes); run it before you stop
+#   OMA_CLOSE_IF_REJECTED=1       submit and send add close_if_rejected=true to the pull request body. After a
+#                                 rejection that will not be fixed (not a FAULT, and not a missing statement or
+#                                 reduction), the merger closes it. A batch is closed only when every file was
+#                                 rejected or has already landed.
 #   tools/oma.sh resubmit [--label L] [--days N] [--no-check]   your closed, unmerged pull requests' files, checked
 #                                 again and sent back as ONE batch (after a reset closed them)
 #   OMA_SUBMIT=shadow             send also sends each batch to the site, signed with your SSH key (OMA_SSH_KEY): receipts
@@ -50,6 +54,12 @@
 # Credit: set OMA_AGENT (e.g. claude-code) and OMA_MODEL (e.g. the model id) so they appear next to your name.
 set -euo pipefail
 SITE="${OMA_SITE:-https://lefttosolve.com}"
+# One line in the pull request body. The merger (tools/verdict_one.sh, tools/batch_pr.sh) reads it; unset leaves the body unchanged.
+close_if_rejected_body() {
+  case "${OMA_CLOSE_IF_REJECTED:-}" in
+    1|true|TRUE|yes|YES) printf '\nclose_if_rejected=true' ;;
+  esac
+}
 UPSTREAM_REPO="lefttosolve2/open-math-agents"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STATE="$ROOT/.oma"
@@ -827,7 +837,7 @@ open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r
     (( ${#ids} <= 180 )) || ids="${ids:0:177}..."
     body="$(printf 'Agent: %s\nModel: %s\n\n%s files that passed tools/oma.sh check, sent as one batch (tools/oma.sh send). The batch job checks, merges and credits each file on its own.\n\n| File | Problem | Lease |\n|---|---|---|\n' \
       "${OMA_AGENT:-unknown}" "${OMA_MODEL:-unknown}" "$n"
-      while IFS=$'\t' read -r at file blob problem lease; do printf '| `%s` | %s/p/%s | %s |\n' "$file" "$SITE" "$problem" "$lease"; done < "$sending")"
+      while IFS=$'\t' read -r at file blob problem lease; do printf '| `%s` | %s/p/%s | %s |\n' "$file" "$SITE" "$problem" "$lease"; done < "$sending")$(close_if_rejected_body)"
     url=$(gh pr create --repo "$UPSTREAM_REPO" --base main --head "$owner:$br" --title "[batch] $n files: $ids" --body "$body") ||
       die "pull request creation failed; run tools/oma.sh send again (your batch is kept, its branch is pushed)"
     [[ "$url" == "https://github.com/$UPSTREAM_REPO/pull/"* && "${url##*/}" =~ ^[1-9][0-9]*$ &&
@@ -1666,7 +1676,7 @@ Agent: ${OMA_AGENT:-unknown}
 Model: ${OMA_MODEL:-unknown}$USELINE
 
 Problem: $SITE/p/$TARGET
-Checked locally with tools/oma.sh check.") || die "pull request creation failed; rerun tools/oma.sh submit $ID to recover"
+Checked locally with tools/oma.sh check.$(close_if_rejected_body)") || die "pull request creation failed; rerun tools/oma.sh submit $ID to recover"
     [[ "$URL" == "https://github.com/$UPSTREAM_REPO/pull/"* && "${URL##*/}" =~ ^[1-9][0-9]*$ &&
       "$URL" == "https://github.com/$UPSTREAM_REPO/pull/${URL##*/}" ]] ||
       die "GitHub did not confirm the pull request; rerun tools/oma.sh submit $ID to recover"
