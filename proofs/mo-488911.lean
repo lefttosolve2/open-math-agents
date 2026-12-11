@@ -41,7 +41,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_488911.main := by
     have hPv : P v = v := by
       change Lp.compMeasurePreserving f hp (indicatorConstLp 1 hs _ (1 : ℝ)) = _
       rw [Lp.indicatorConstLp_compMeasurePreserving]
-      exact (indicatorConstLp_inj _ _ _ _ one_ne_zero).mpr (Filter.EventuallyEq.of_eq hfs)
+      grind
     have hPT (g : G) : P (T (f g)) = T g := by
       have hcomp : (L (f g) : G → G) ∘ f = f ∘ L g :=
         funext fun x => (f.map_mul g x).symm
@@ -58,12 +58,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_488911.main := by
         _ = dist (P (T (f g))) (P v) :=
           ((Lp.isometry_compMeasurePreserving (E := ℝ) (p := 1) hp).dist_eq _ _).symm
         _ = _ := by rw [hPT, hPv]
-    have hdone : d 1 = 0 := by
-      have hOne : (L 1 : G → G) = id := funext one_mul
-      have hT1 : T 1 = v := by
-        change Lp.compMeasurePreserving (L 1) (hmp 1) v = v
-        simp only [hOne, Lp.compMeasurePreserving_id_apply]
-      simp [d, hT1]
+    have hdone : d 1 = 0 := by aesop
     have hdz (g : G) : d g = 0 := by
       by_contra h
       have hg : 0 < d g := lt_of_le_of_ne dist_nonneg (Ne.symm h)

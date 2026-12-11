@@ -12,4 +12,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a080958.main := by
   have h0 := s m
   have h1 := s (m + 1)
   push_cast [Nat.factorial_succ, add_tsub_cancel_right] at *
-  linear_combination (-(m + 2 : ℚ)) * h1 - (m + 1 : ℚ) * (m + 3) * h0
+  grind

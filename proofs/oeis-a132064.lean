@@ -32,9 +32,9 @@ lemma rev_spec (m k c d : ℕ) (hc1 : 1 ≤ c) (hc : c ≤ 9) (hd : m % 10 = d)
     apply le_antisymm
     · apply (Nat.digits_length_le_iff (by decide) _).2
       rw [pow_succ, mul_comm]
-      exact h2.trans_le (Nat.mul_le_mul_right _ (by omega))
+      nlinarith
     · apply Nat.succ_le_of_lt ((Nat.lt_digits_length_iff (by decide) _).2 ?_)
-      exact (Nat.le_mul_of_pos_left _ hc1).trans h1
+      nlinarith
   have digits := fun x (hx : x ∈ Nat.digits 10 m) => Nat.digits_lt_base (by decide) hx
   have first := edge_digits len digits
   have last := edge_digits (l := (Nat.digits 10 m).reverse) (by simpa using len)
@@ -53,7 +53,7 @@ lemma root_limit (f : ℕ → ℕ) (h : ∀ᶠ n in atTop, 10 ^ (n - 2) ≤ f n 
       (Or.inl (by norm_num))
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hl tendsto_const_nhds
   · filter_upwards [h, eventually_ge_atTop 2] with n hn hn2
-    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
+    have hn0 : (n : ℝ) ≠ 0 := by positivity
     have e : 1 - 2 / (n : ℝ) = ((n - 2 : ℕ) : ℝ) * (1 / (n : ℝ)) := by
       rw [Nat.cast_sub hn2]; push_cast; field_simp
     rw [e, Real.rpow_natCast_mul (by norm_num)]
@@ -82,8 +82,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a132064.main := by
   filter_upwards [eventually_ge_atTop 8] with n hn
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 8 := ⟨n - 8, by omega⟩
   obtain ⟨lo, hi, _⟩ := OMA.Rev.stable j
-  have upper : 5 * 10 ^ (j + 6) ≤ 10 ^ (j + 8) := by
-    calc 5 * 10 ^ (j + 6) ≤ 100 * 10 ^ (j + 6) := by omega
-      _ = 10 ^ (j + 8) := by rw [show j + 8 = (j + 6) + 2 by omega, pow_add]; ring
+  have upper : 5 * 10 ^ (j + 6) ≤ 10 ^ (j + 8) := by grind
   rw [show j + 8 - 2 = j + 6 by omega]
-  exact ⟨by omega, hi.le.trans upper⟩
+  omega

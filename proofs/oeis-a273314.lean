@@ -38,8 +38,7 @@ lemma cell_zero (code : ℕ) : cell code 0 = pat false [(0, 0)] := by
   rw [cell]
   by_cases h : i = 0 ∧ j = 0
   · simp [h]
-  · have h' : ¬ ((i, j) = ((0 : ℤ), (0 : ℤ))) := fun e => h (Prod.mk.injEq _ _ _ _ |>.mp e)
-    simp [h, h']
+  · simp
 
 lemma step_pat (code : ℕ) (b b' : Bool) (L L' : List (ℤ × ℤ)) (hL : inBox L) (hL' : inBox L')
     (hr : code.testBit (b.toNat + 2 * (b.toNat + b.toNat + b.toNat + b.toNat)) = b')
@@ -68,30 +67,10 @@ lemma count_single (t : ℕ) (p : ℤ × ℤ)
     · rw [if_pos]
       rw [e1, e2]
       simp
-    · intro j _ hj
-      rw [if_neg]
-      intro heq
-      apply hj
-      have h2 := (Prod.mk.injEq _ _ _ _ |>.mp heq).2
-      omega
-    · intro hn
-      exfalso
-      apply hn
-      rw [Finset.mem_range]
-      omega
-  · intro i _ hi
-    apply Finset.sum_eq_zero
-    intro j _
-    rw [if_neg]
-    intro heq
-    apply hi
-    have h1 := (Prod.mk.injEq _ _ _ _ |>.mp heq).1
-    omega
-  · intro hn
-    exfalso
-    apply hn
-    rw [Finset.mem_range]
-    omega
+    · grind
+    · grind
+  · aesop
+  · grind
 
 lemma count_mem (t : ℕ) (L : List (ℤ × ℤ)) (hn : L.Nodup)
     (hb : ∀ p ∈ L, -(t : ℤ) ≤ p.1 ∧ p.1 ≤ t ∧ -(t : ℤ) ≤ p.2 ∧ p.2 ≤ t) :
@@ -107,15 +86,8 @@ lemma count_mem (t : ℕ) (L : List (ℤ × ℤ)) (hn : L.Nodup)
         (if (((i : ℤ) - t, (j : ℤ) - t) ∈ L) then 1 else 0) := by
       intro i j
       by_cases h1 : ((i : ℤ) - t, (j : ℤ) - t) = p
-      · have h2 : ((i : ℤ) - t, (j : ℤ) - t) ∉ L := by rw [h1]; exact hp
-        rw [if_pos (by rw [h1]; exact List.mem_cons_self), if_pos h1, if_neg h2]
-      · by_cases h3 : ((i : ℤ) - t, (j : ℤ) - t) ∈ L
-        · rw [if_pos (List.mem_cons_of_mem _ h3), if_neg h1, if_pos h3]
-        · rw [if_neg (by
-            intro hm
-            rcases List.mem_cons.mp hm with h4 | h4
-            · exact h1 h4
-            · exact h3 h4), if_neg h1, if_neg h3]
+      · grind
+      · grind
     simp only [e, Finset.sum_add_distrib]
     rw [count_single t p (hb p List.mem_cons_self),
       ih hn' (fun q hq => hb q (List.mem_cons_of_mem _ hq))]
@@ -207,19 +179,13 @@ lemma oc0 : onCount 643 0 = 1 :=
   onCount_false 643 0 _ 1 rfl (by decide) (by decide) st0
 
 open OMA.S_oeis_a273314 in
-lemma oc1 : onCount 643 1 = 5 := by
-  have h := onCount_true 643 1 _ 4 rfl (by decide) (by decide) st1
-  omega
+lemma oc1 : onCount 643 1 = 5 := by rfl
 
 open OMA.S_oeis_a273314 in
-lemma oc2 : onCount 643 2 = 17 := by
-  have h := onCount_true 643 2 _ 8 rfl (by decide) (by decide) st2
-  omega
+lemma oc2 : onCount 643 2 = 17 := by rfl
 
 open OMA.S_oeis_a273314 in
-lemma oc3 : onCount 643 3 = 41 := by
-  have h := onCount_true 643 3 _ 8 rfl (by decide) (by decide) st3
-  omega
+lemma oc3 : onCount 643 3 = 41 := by rfl
 
 lemma hLE : inBox [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)] := by unfold inBox; decide
 
@@ -269,12 +235,10 @@ lemma a_eq (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = ((5 : ℚ) + (-(13 : ℚ) / 
     ring
 
 open OMA.S_oeis_a273314 in
-lemma av0 : (a 0 : ℚ) = 1 := by
-  norm_num [a, Finset.sum_range_succ, oc0, oc1, oc2, oc3]
+lemma av0 : (a 0 : ℚ) = 1 := by rfl
 
 open OMA.S_oeis_a273314 in
-lemma av1 : (a 1 : ℚ) = 6 := by
-  norm_num [a, Finset.sum_range_succ, oc0, oc1, oc2, oc3]
+lemma av1 : (a 1 : ℚ) = 6 := by rfl
 
 open OMA.S_oeis_a273314 in
 lemma av2 : (a 2 : ℚ) = 23 := by

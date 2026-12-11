@@ -42,7 +42,7 @@ private lemma sum_moebius_divisors_eq (g : ℕ) (hg : 0 < g) :
     have hd_pos : 0 < d := pos_of_dvd_of_pos (dvd_of_mem_divisors hd) hg
     have hq_ne : g / d ≠ 0 := by
       have hle : d ≤ g := le_of_dvd hg (dvd_of_mem_divisors hd)
-      exact Nat.div_ne_zero_iff.2 ⟨hd_pos.ne', hle⟩
+      aesop
     simp [hq_ne]
   rw [hrew] at hval
   exact hval
@@ -90,26 +90,20 @@ private lemma part1 (n : ℕ) (hn : 1 ≤ n) :
         simp only [P, mem_sigma, mem_filter, mem_divisors] at hpP
         rw [mem_divisors]
         refine ⟨Nat.dvd_gcd ⟨p.2, hprod.symm⟩ hpP.1.1.1, ?_⟩
-        exact (gcd_pos_of_pos_left n (by omega)).ne'
+        grind
       · intro p₁ hp₁ p₂ hp₂ h
         dsimp only at h
         rw [mem_coe, mem_filter] at hp₁ hp₂
-        have hd1 : 0 < p₁.1 := by
-          simp only [P, mem_sigma, mem_filter, mem_divisors] at hp₁
-          exact pos_of_dvd_of_pos hp₁.1.1.1.1 (by omega)
-        have hm : p₁.2 = p₂.2 := by
-          have : p₁.1 * p₁.2 = p₁.1 * p₂.2 := by rw [hp₁.2, ← hp₂.2, h]
-          exact Nat.eq_of_mul_eq_mul_left hd1 this
-        exact Sigma.ext h (heq_of_eq hm)
+        have hd1 : 0 < p₁.1 := by grind
+        have hm : p₁.2 = p₂.2 := by nlinarith
+        grind
       · intro d hd
         rw [mem_coe, mem_divisors] at hd
         have hdk : d ∣ k := dvd_trans hd.1 (Nat.gcd_dvd_left k n)
         have hdn : d ∣ n := dvd_trans hd.1 (Nat.gcd_dvd_right k n)
         have hd_pos : 0 < d := pos_of_dvd_of_pos hdk (by omega)
         have hd_sf : Squarefree d := hsf.squarefree_of_dvd hdk
-        have hmu_ne : μ d ≠ 0 := by
-          rw [ArithmeticFunction.moebius_apply_of_squarefree hd_sf]
-          exact pow_ne_zero _ (by norm_num)
+        have hmu_ne : μ d ≠ 0 := by simp_all
         have hcop : Nat.Coprime (k / d) d := by
           refine coprime_of_dvd' fun q hq hqkd hqd => ?_
           have hmul : d * (k / d) = k := Nat.mul_div_cancel' hdk
@@ -123,14 +117,11 @@ private lemma part1 (n : ℕ) (hn : 1 ≤ n) :
         rw [mem_coe, mem_filter]
         refine ⟨?_, Nat.mul_div_cancel' hdk⟩
         simp only [P, mem_sigma, mem_filter, mem_divisors, mem_Icc]
-        exact ⟨⟨⟨hdn, by omega⟩, hmu_ne⟩, ⟨⟨hkd_pos, hkd_le⟩, hcop⟩⟩
+        omega
       · intro p hp
         rw [mem_filter] at hp
-        have hd1 : 0 < p.1 := by
-          simp only [P, mem_sigma, mem_filter, mem_divisors] at hp
-          exact pos_of_dvd_of_pos hp.1.1.1.1 (by omega)
-        have hdiv : k / p.1 = p.2 := by
-          rw [← hp.2, Nat.mul_div_cancel_left _ hd1]
+        have hd1 : 0 < p.1 := by grind
+        have hdiv : k / p.1 = p.2 := by aesop
         rw [hdiv]
     rw [hbij]
     have hmul_sum :
@@ -187,8 +178,7 @@ private lemma rad_dvd_iff_primeFactors_subset {q n : ℕ} (hn : 1 ≤ n) :
           have hne : a ≠ r := fun h => ha (h ▸ hr)
           exact (coprime_primes ha_pr.1 (hs_pr r hr).1).2 hne
         exact hcop.mul_dvd_of_dvd_of_dvd ha_pr.2 (ih hs_pr)
-    exact hprod_dvd q.primeFactors fun r hr =>
-      ⟨prime_of_mem_primeFactors hr, dvd_of_mem_primeFactors (hsub hr)⟩
+    grind
 
 private lemma split_by_primeFactors {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
     ∃ k1 k2 : ℕ, 1 ≤ k1 ∧ 1 ≤ k2 ∧ k1 * k2 = k ∧
@@ -196,7 +186,7 @@ private lemma split_by_primeFactors {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
   induction k using Nat.strong_induction_on with
   | h k ih =>
     by_cases hcop : Nat.Coprime k n
-    · exact ⟨1, k, le_rfl, hk, one_mul k, by simp, hcop⟩
+    · aesop
     · have hg : 1 < Nat.gcd k n := by
         have hpos : 0 < Nat.gcd k n := Nat.gcd_pos_of_pos_left n (by omega)
         have hne : Nat.gcd k n ≠ 1 := hcop
@@ -283,7 +273,7 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) :
         omega
       have hm : p₁.2 = p₂.2 := by
         have : p₁.1 * p₁.2 = p₁.1 * p₂.2 := by rw [hp₁.2, ← hp₂.2, h]
-        exact Nat.eq_of_mul_eq_mul_left hq1 this
+        nlinarith
       exact Sigma.ext h (heq_of_eq hm)
     · intro q hq
       rw [mem_coe, mem_divisors] at hq

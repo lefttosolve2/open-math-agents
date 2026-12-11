@@ -24,10 +24,7 @@ open OMA.S_oeis_a333363
 /-- The concatenation of `blocks k`. -/
 def F (k : ℕ) : List ℕ := (blocks k).flatten
 
-lemma F_succ (k : ℕ) : F (k + 1) = F k ++ [3, 2, 2 * (k + 1) + 3] ++ F k := by
-  show ((F k ++ [3, 2, 2 * (k + 1) + 3]) :: blocks k).flatten = _
-  rw [List.flatten_cons]
-  rfl
+lemma F_succ (k : ℕ) : F (k + 1) = F k ++ [3, 2, 2 * (k + 1) + 3] ++ F k := by rfl
 
 lemma L_succ (k : ℕ) : L (k + 1) = F k ++ [3, 2, 2 * (k + 1) + 3] := rfl
 
@@ -43,10 +40,7 @@ lemma F_length (k : ℕ) : (F k).length + 3 = 3 * 2 ^ k := by
 /-- The conjectured value at position `n` (counted from `1`). -/
 def f (n : ℕ) : ℕ := if 3 ∣ n then 2 * padicValNat 2 (n / 3) + 5 else 4 - n % 3
 
-lemma v2_two_mul {x : ℕ} (hx : x ≠ 0) : padicValNat 2 (2 * x) = padicValNat 2 x + 1 := by
-  rw [padicValNat.mul (by norm_num) hx]
-  have : padicValNat 2 2 = 1 := by simp
-  omega
+lemma v2_two_mul {x : ℕ} (hx : x ≠ 0) : padicValNat 2 (2 * x) = padicValNat 2 x + 1 := by simp_all
 
 lemma v2_add : ∀ k t : ℕ, 0 < t → t < 2 ^ k → padicValNat 2 (2 ^ k + t) = padicValNat 2 t := by
   intro k
@@ -75,9 +69,7 @@ lemma f_shift (k n' : ℕ) (h1 : 1 ≤ n') (h2 : n' + 3 ≤ 3 * 2 ^ k) :
     have e : (3 * 2 ^ k + 3 * t) / 3 = 2 ^ k + t := by omega
     have e' : 3 * t / 3 = t := by omega
     rw [e, e', v2_add k t (by omega) (by omega)]
-  · have h3' : ¬ 3 ∣ 3 * 2 ^ k + n' := by omega
-    rw [if_neg h3', if_neg h3]
-    omega
+  · grind
 
 lemma F_get : ∀ k n : ℕ, 1 ≤ n → n ≤ (F k).length → (F k).getD (n - 1) 0 = f n := by
   intro k
@@ -88,23 +80,18 @@ lemma F_get : ∀ k n : ℕ, 1 ≤ n → n ≤ (F k).length → (F k).getD (n - 
     have hlen := F_length k
     have hlen2 : (F (k + 1)).length = 2 * (F k).length + 3 := by
       rw [F_succ]; simp only [List.length_append, List.length_cons, List.length_nil]; omega
-    have hmid : (F k ++ [3, 2, 2 * (k + 1) + 3]).length = (F k).length + 3 := by
-      simp only [List.length_append, List.length_cons, List.length_nil]
+    have hmid : (F k ++ [3, 2, 2 * (k + 1) + 3]).length = (F k).length + 3 := by simp
     rw [F_succ]
     by_cases hA : n ≤ (F k).length
-    · rw [List.getD_append (F k ++ [3, 2, 2 * (k + 1) + 3]) (F k) 0 (n - 1) (by omega),
-        List.getD_append (F k) [3, 2, 2 * (k + 1) + 3] 0 (n - 1) (by omega)]
-      exact ih n h1 hA
+    · grind
     · by_cases hB : n ≤ (F k).length + 3
       · rw [List.getD_append (F k ++ [3, 2, 2 * (k + 1) + 3]) (F k) 0 (n - 1) (by omega),
           List.getD_append_right (F k) [3, 2, 2 * (k + 1) + 3] 0 (n - 1) (by omega)]
         unfold f
         rcases (by omega : n = (F k).length + 1 ∨ n = (F k).length + 2 ∨
             n = (F k).length + 3) with h | h | h
-        · rw [show n - 1 - (F k).length = 0 by omega, if_neg (by omega)]
-          simp <;> omega
-        · rw [show n - 1 - (F k).length = 1 by omega, if_neg (by omega)]
-          simp <;> omega
+        · grind
+        · grind
         · rw [show n - 1 - (F k).length = 2 by omega, if_pos (by omega),
             show n / 3 = 2 ^ k by omega, padicValNat.prime_pow]
           simp <;> omega

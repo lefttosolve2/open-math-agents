@@ -7,8 +7,8 @@ private theorem cap {n r} (h : Registers n r) : ∀ x ∈ r, x ≤ 2^n := by
   | @step n r a b h ha hb ih =>
     intro x hx
     rcases List.mem_cons.mp hx with rfl | hx
-    · simpa [pow_succ, Nat.mul_two] using Nat.add_le_add (ih a ha) (ih b hb)
-    · exact (ih x hx).trans (Nat.pow_le_pow_right (by decide) (Nat.le_succ n))
+    · grind
+    · grind
 private theorem build (n : Nat) : ∃ r, Registers n r ∧ 2^n ∈ r := by
   induction n with
   | zero => exact ⟨[1], .start, by simp⟩

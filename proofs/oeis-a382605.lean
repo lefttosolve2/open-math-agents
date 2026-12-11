@@ -58,16 +58,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a382605.main := by
     rcases (by omega : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3) with hr | hr | hr | hr
     · exact Or.inl hr
     · exfalso
-      have heq : 4 * k = 4 * (4 * (n / 4) ^ 2 + 3 * (n / 4)) + 2 := by
-        rw [hk, ← two_mul] at h2
-        rw [hr] at hdiv
-        nlinarith
+      have heq : 4 * k = 4 * (4 * (n / 4) ^ 2 + 3 * (n / 4)) + 2 := by grind
       omega
     · exfalso
-      have heq : 4 * k = 4 * (4 * (n / 4) ^ 2 + 5 * (n / 4) + 1) + 2 := by
-        rw [hk, ← two_mul] at h2
-        rw [hr] at hdiv
-        nlinarith
+      have heq : 4 * k = 4 * (4 * (n / 4) ^ 2 + 5 * (n / 4) + 1) + 2 := by grind
       omega
     · exact Or.inr hr
   have heven_witness : ∀ n : ℕ, 0 < n → Even (total n) →
@@ -79,23 +73,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a382605.main := by
       subst hm_eq
       refine ⟨⟨m, 3 * m, by omega, by omega, ?_⟩,
         ⟨3 * m + 1, 5 * m + 1, by omega, by omega, ?_⟩⟩
-      · have h4 : 2 * (2 * total (3 * m)) =
-            2 * total (4 * m) + 2 * (2 * total m) := by
-          rw [htotal, htotal, htotal]
-          ring
-        omega
+      · grind
       · ring
     · obtain ⟨m, hm_eq⟩ : ∃ m : ℕ, n = 4 * m + 3 := ⟨n / 4, by omega⟩
       subst hm_eq
       refine ⟨⟨m, 3 * m + 2, by omega, by omega, ?_⟩,
         ⟨3 * m + 2, 5 * m + 4, by omega, by omega, ?_⟩⟩
-      · have h4 : 2 * (2 * total (3 * m + 2)) =
-            2 * total (4 * m + 3) + 2 * (2 * total m) := by
-          rw [htotal, htotal, htotal]
-          ring
-        omega
+      · grind
       · ring
   intro n hn
-  refine ⟨⟨hfolds_even n, fun h => (heven_witness n hn h).1⟩,
-    ⟨fun h => (heven_witness n hn (hfolds_even n h)).2,
-      fun h => (heven_witness n hn (hA_even n h)).1⟩⟩
+  grind
