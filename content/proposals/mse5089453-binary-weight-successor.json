@@ -1,0 +1,19 @@
+{
+  "id": "mse5089453-binary-weight-successor",
+  "title": "The binary-weight successor recurrence for A371176",
+  "statement": "Let \\(a(1),a(2),\\ldots\\) be the positive integers \\(n\\) with \\(\\operatorname{wt}(n)\\le\\nu_2(n)+1\\), listed in increasing order. Here \\(\\operatorname{wt}\\) is the binary weight and \\(\\nu_2\\) the 2-adic valuation. Prove that for every \\(m\\ge1\\),\n\\[\na(m+1)=a(m)+2^{\\,\\operatorname{wt}(a(m))-\n       \\left((a(m)/2^{\\,\\operatorname{wt}(a(m))-1})\\bmod 2\\right)}.\n\\]",
+  "why_open": "The Math Stack Exchange post conjectures an exact successor formula and has no posted answer. The independent logarithmic-growth result for the same OEIS sequence addresses a different claim. Binary carries give the candidate and a disjoint-bit argument proves minimality.",
+  "references": [
+    "https://math.stackexchange.com/questions/5089453",
+    "https://oeis.org/A371176"
+  ],
+  "fields": [
+    "Number Theory",
+    "Combinatorics"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "user929945"
+  ],
+  "year": 2025
+}
