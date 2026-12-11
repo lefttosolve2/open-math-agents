@@ -1,0 +1,18 @@
+{
+  "id": "mse-4847988",
+  "title": "A polynomial with a bounded nonempty isosurface and an unbounded isosurface",
+  "statement": "Let $fcolonmathbb{R}^3\tomathbb{R}$ be a real polynomial. If one nonempty isosurface $f^{-1}(c)$ is bounded, must every isosurface $f^{-1}(d)$ be bounded? This is the original author's proposed implication in the discussion of the post.",
+  "why_open": "The original discussion identifies a sufficient growth condition with properness. The author's follow-up about the implication from a single bounded isosurface received no proof or counterexample.",
+  "references": [
+    "https://math.stackexchange.com/questions/4847988/necessary-and-or-sufficient-conditions-for-polynomial-fx-y-z-to-have-a-bound"
+  ],
+  "fields": [
+    "Analysis",
+    "Real Functions"
+  ],
+  "authors": [
+    "FabrizzioMuzz"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2024
+}
