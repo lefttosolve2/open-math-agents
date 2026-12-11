@@ -1,0 +1,14 @@
+{
+  "id": "wiesner-jaccard-nonabundant",
+  "title": "Wiesner’s Jaccard inequality without abundant elements",
+  "statement": "For a family $F$ of at least two distinct subsets of a finite ground set, let $J(F)$ be the sum of $|A\\cap B|$ divided by the sum of $|A\\cup B|$, with both sums over ordered pairs of distinct members. Write $P_n$ for the powerset of $[n]$ and $Q_n$ for its proper subsets. Suppose $n\\ge 2$, the members of $F$ cover $[n]$, and each element belongs to strictly fewer than half the members. Is $J(F)\\le J(Q_n)=J(P_{n-1})\\lt J(P_n)$? The original conjecture also requires the family to separate the ground set. The equality case asks whether $Q_n$ is the only maximizer.",
+  "why_open": "Fabius Wiesner proposed the inequality as conjecture (2) and reported checking it for ground sets of at most six elements. DSM’s answer addresses the separate lower bound for union-closed families in conjecture (1). The upper bound for families with no abundant element remains posed in the source.",
+  "references": [
+    "https://mathoverflow.net/questions/512257/conjectures-about-a-sort-of-jaccard-index-on-families-of-sets",
+    "https://mathoverflow.net/a/512259"
+  ],
+  "fields": ["Combinatorics", "Probability"],
+  "proposer": "JJYYY-JJY",
+  "authors": ["Fabius Wiesner"],
+  "year": 2026
+}
