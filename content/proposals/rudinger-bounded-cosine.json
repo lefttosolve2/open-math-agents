@@ -1,0 +1,13 @@
+{
+  "id": "rudinger-bounded-cosine",
+  "title": "Can every bounded real entire power series be represented by a scaled cosine?",
+  "statement": "Let $F$ be an entire function on the complex plane taking real values on the real axis, and suppose its restriction to the real line is bounded. Must there exist a real constant $a$ and an entire function $H$ taking real values on the real axis such that $F(x)=a\\cos H(x)$ for every real $x$? This is the cosine-representation question in the final paragraph of Rüdinger’s problem.",
+  "why_open": "Rüdinger specifically asks whether scaled cosines of real entire functions exhaust the bounded real entire power series. The existing catalogue entry under the original title concerns the separate coefficient criterion. The discussion of the cosine question on the original page gives sine as an example within the class.",
+  "references": [
+    "https://www.openproblemgarden.org/op/criterion_for_boundedness_of_power_series"
+  ],
+  "fields": ["Complex Analysis", "Real Functions"],
+  "proposer": "JJYYY-JJY",
+  "authors": ["Andreas Rüdinger"],
+  "year": 2009
+}
