@@ -1,0 +1,20 @@
+{
+  "id": "mse5087175-a195979-diagonal",
+  "title": "The diagonal of the integer recurrence for OEIS A195979",
+  "statement": "Set $T(n,0)=1$ for every $n\\ge0$ and $T(0,k)=0$ for $k>0$. For $n,k\\ge1$ set\n$$\nT(n,k)=nT(n,k-1)+T(n-1,k-1).\n$$\nProve that $T(n,n)$ equals the $n$-th term of OEIS A195979. An equivalent finite expression for this term, obtained by dividing Seo and Shin's Theorem 3 by $j!$ and summing its tree counts, is\n$$\n\\sum_{j=0}^n\\frac1{j!}\\sum_{i=0}^j(-1)^i\\binom ji(n-i)^n.\n$$",
+  "why_open": "The source conjectures the exact diagonal identity and has no posted answer. A comment suggests a closed form for the row generating functions. A backward-difference identity proves the equality of the entire recurrence with a family specializing to the published A195979 expression on its diagonal.",
+  "references": [
+    "https://math.stackexchange.com/questions/5087175",
+    "https://oeis.org/A195979",
+    "https://arxiv.org/abs/1106.1290"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Number Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "user929945"
+  ],
+  "year": 2025
+}
