@@ -1,0 +1,18 @@
+{
+  "id": "nonnesting-queue-count-counterexample",
+  "title": "Enumerating nonnesting words avoiding 1132 and 3112",
+  "statement": "For $n\\ge1$, let $c_n$ count permutations of $\\{1,1,2,2,\\ldots,n,n\\}$ avoiding the subsequence patterns $1132$, $3112$, $1221$ and $2112$. A pattern occurrence preserves both equalities and strict order among its letters. The last two patterns impose the nonnesting condition. Decide whether $c_n=\\sum_{k=0}^n \\binom{n+k-1}{n}\\binom{k}{n-k}$ for every $n\\ge1$.",
+  "why_open": "Table 3 of Amya Luo’s thesis Pattern Avoidance in Nonnesting Permutations states this enumeration as a conjecture and associates it with OEIS A055834.",
+  "references": [
+    "https://math.dartmouth.edu/theses/undergrad/2024/Luo-thesis.pdf#page=16",
+    "https://oeis.org/A055834"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Amya Luo"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
