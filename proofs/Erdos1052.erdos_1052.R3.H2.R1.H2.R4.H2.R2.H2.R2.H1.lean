@@ -156,27 +156,6 @@ lemma oma_odd_factor (n : ℕ) (ha : 1 ≤ n.factorization 2) : ¬ 2 ∣ 1 + 2 ^
   obtain ⟨m, hm⟩ := (Nat.even_pow.mpr ⟨even_two, by omega⟩ : Even (2 ^ n.factorization 2))
   omega
 
-lemma oma_structure (n : ℕ) (hn : 0 < n)
-    (h : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n) :
-    1 ≤ n.factorization 2 ∧ 2 ^ n.factorization 2 + 1 ∣ n / 2 ^ n.factorization 2 := by
-  have ha := oma_even n hn h
-  refine ⟨ha, ?_⟩
-  have hsplit := Finset.mul_prod_erase n.primeFactors (fun p => 1 + p ^ n.factorization p)
-    (oma_two_mem n ha)
-  have hnm : 2 ^ n.factorization 2 * (n / 2 ^ n.factorization 2) = n :=
-    Nat.ordProj_mul_ordCompl_eq_self n 2
-  have hd : 1 + 2 ^ n.factorization 2 ∣ 2 ^ (n.factorization 2 + 1) * (n / 2 ^ n.factorization 2) := by
-    have e : 2 ^ (n.factorization 2 + 1) * (n / 2 ^ n.factorization 2) = 2 * n := by
-      rw [pow_succ]
-      nlinarith [hnm]
-    rw [e, ← h, ← hsplit]
-    exact Dvd.intro _ rfl
-  have hcop : Nat.Coprime (1 + 2 ^ n.factorization 2) (2 ^ (n.factorization 2 + 1)) :=
-    Nat.Coprime.pow_right _
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (oma_odd_factor n ha)).symm
-  rw [add_comm]
-  exact hcop.dvd_of_dvd_mul_left hd
-
 lemma oma_two_ledger (n : ℕ) (hn : 0 < n)
     (h : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n) :
     n.factorization 2 + 1 =

@@ -37,14 +37,6 @@ private lemma jacobi_three (n : ℕ) : jacobiSym 3 (12 * n + 7) = -1 := by
   have hmod : ((12 * n + 7 : ℕ) : ℤ) % ((3 : ℕ) : ℤ) = (1 : ℤ) % ((3 : ℕ) : ℤ) := by omega
   rw [jacobiSym.mod_left' hmod, jacobiSym.one_left]
 
-private lemma jacobi_two_even (k : ℕ) : jacobiSym 2 (12 * (2 * k) + 7) = 1 := by
-  have hodd : Odd (12 * (2 * k) + 7) := ⟨12 * k + 3, by omega⟩
-  rw [jacobiSym.at_two hodd]
-  have hc : ((12 * (2 * k) + 7 : ℕ) : ZMod 8) = 7 := by
-    have : 12 * (2 * k) + 7 = 8 * (3 * k) + 7 := by omega
-    rw [this]; push_cast; rw [show (8 : ZMod 8) = 0 by decide]; simp
-  rw [hc]; decide
-
 private lemma jacobi_two_odd (k : ℕ) : jacobiSym 2 (12 * (2 * k + 1) + 7) = -1 := by
   have hodd : Odd (12 * (2 * k + 1) + 7) := ⟨12 * k + 9, by omega⟩
   rw [jacobiSym.at_two hodd]
@@ -201,14 +193,6 @@ private lemma jacobi_bridge_relations (n : ℕ) :
       _ = (-jacobiSym 2 m) * C := by rw [← mul_sum]
   have h2 := hAB.symm.trans hpart2
   rw [hE0, hE1, hC] at h2
-  constructor <;> linarith
-
-private lemma jacobi_even (k : ℕ) :
-    Jsum (2 * k) (4 * (2 * k) + 2) = 2 * Jsum (2 * k) (2 * (2 * k) + 1) ∧
-    Jsum (2 * k) (6 * (2 * k) + 3) = Jsum (2 * k) (2 * (2 * k) + 1) := by
-  have h := jacobi_bridge_relations (2 * k)
-  dsimp only at h
-  rw [jacobi_two_even k] at h
   constructor <;> linarith
 
 private lemma jacobi_odd (k : ℕ) :

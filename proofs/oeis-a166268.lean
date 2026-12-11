@@ -45,14 +45,6 @@ private lemma jacobi_two_even (k : ℕ) : jacobiSym 2 (12 * (2 * k) + 7) = 1 := 
     rw [this]; push_cast; rw [show (8 : ZMod 8) = 0 by decide]; simp
   rw [hc]; decide
 
-private lemma jacobi_two_odd (k : ℕ) : jacobiSym 2 (12 * (2 * k + 1) + 7) = -1 := by
-  have hodd : Odd (12 * (2 * k + 1) + 7) := ⟨12 * k + 9, by omega⟩
-  rw [jacobiSym.at_two hodd]
-  have hc : ((12 * (2 * k + 1) + 7 : ℕ) : ZMod 8) = 3 := by
-    have : 12 * (2 * k + 1) + 7 = 8 * (3 * k + 2) + 3 := by omega
-    rw [this]; push_cast; rw [show (8 : ZMod 8) = 0 by decide]; simp
-  rw [hc]; decide
-
 private lemma sum_range_eq_Icc (n k : ℕ) :
     ∑ i ∈ range (k + 1), jacobiSym (i : ℤ) (12 * n + 7) =
       ∑ i ∈ Icc 1 k, jacobiSym (i : ℤ) (12 * n + 7) := by
@@ -209,14 +201,6 @@ private lemma jacobi_even (k : ℕ) :
   have h := jacobi_bridge_relations (2 * k)
   dsimp only at h
   rw [jacobi_two_even k] at h
-  constructor <;> linarith
-
-private lemma jacobi_odd (k : ℕ) :
-    Jsum (2 * k + 1) (4 * (2 * k + 1) + 2) = -2 * Jsum (2 * k + 1) (2 * (2 * k + 1) + 1) ∧
-    Jsum (2 * k + 1) (6 * (2 * k + 1) + 3) = -3 * Jsum (2 * k + 1) (2 * (2 * k + 1) + 1) := by
-  have h := jacobi_bridge_relations (2 * k + 1)
-  dsimp only at h
-  rw [jacobi_two_odd k] at h
   constructor <;> linarith
 
 private lemma prove_main :
