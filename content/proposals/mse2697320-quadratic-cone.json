@@ -1,0 +1,18 @@
+{
+  "id": "mse2697320-quadratic-cone",
+  "title": "Can three nonnegative functions generate four given trinomials?",
+  "statement": "On $[0,1]$ let $f_1(t)=1$, $f_2(t)=301+240899t-241200t^2$, $f_3(t)=323612-1224687t+1221075t^2$, and $f_4(t)=2030167-8100367t+8080200t^2$. Let $F$ be their real linear span and $G$ the cone of functions in $F$ that are nonnegative everywhere on $[0,1]$. The conjecture is that there are no $g_1,g_2,g_3\\in G$ whose nonnegative linear span contains all four $f_i$.",
+  "why_open": "The source explicitly conjectures nonexistence for these four trinomials and reports searching for generators. There are no answers or comments, and no prior solution of this exact instance was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/2697320"
+  ],
+  "fields": [
+    "Linear Algebra",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "Ewan Delanoy"
+  ],
+  "year": 2018,
+  "proposer": "JJYYY-JJY"
+}
