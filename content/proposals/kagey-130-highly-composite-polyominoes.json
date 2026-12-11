@@ -1,0 +1,17 @@
+{
+  "id": "kagey-130-highly-composite-polyominoes",
+  "title": "Are polyominoes with the most free tile shapes always rectangles?",
+  "statement": "For a fixed area $n$, count the free polyomino shapes that can tile a given $n$-omino by congruent copies of that one shape. Count shapes up to translations, rotations and reflections, including the monomino and the $n$-omino itself. Call an $n$-omino highly composite when it maximizes this count among all $n$-ominoes. Is every highly composite polyomino a rectangle?",
+  "why_open": "Problem 130 in Peter Kagey’s open problem collection asks whether rectangles are always the maximizers. No previous resolution of this particular question was found.",
+  "references": [
+    "https://peterkagey.com/problems/130/"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Geometry"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
