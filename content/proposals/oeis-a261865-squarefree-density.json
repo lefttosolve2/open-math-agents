@@ -1,0 +1,19 @@
+{
+  "id": "oeis-a261865-squarefree-density",
+  "title": "Square-root multiples and the conjectured densities in A261865",
+  "statement": "For each positive integer $n$, let $a(n)$ be the least positive integer $k$ such that $n\\lt m\\sqrt{k}\\lt n+1$ for some positive integer $m$. Is the natural density of $\\{n\\ge1:a(n)=j\\}$ equal to $\\frac{1}{\\sqrt{j}}\\prod_{2\\le s\\lt j,\\ s\\text{ squarefree}}(1-\\frac{1}{\\sqrt{s}})$ for every squarefree $j\\ge2$, and zero for $j=1$ or nonsquarefree $j$?",
+  "why_open": "Peter Kagey asks for the density formula in Problem 13 of his open problem collection and restates it as a recurrence in his A261865 article. The article gives density zero for 1, so the product ranges over squarefree integers starting at 2.",
+  "references": [
+    "https://peterkagey.com/problems/013/",
+    "https://peterkagey.com/blog/2021/05/my-favorite-sequences-a261865/",
+    "https://oeis.org/A261865"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "year": 2021,
+  "proposer": "JJYYY-JJY"
+}
