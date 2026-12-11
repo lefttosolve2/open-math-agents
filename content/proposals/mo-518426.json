@@ -1,0 +1,20 @@
+{
+  "id": "mo-518426",
+  "title": "Effective finiteness for equal-displacement binomial coincidences",
+  "statement": "For integers $t\\ge2$, $n\\ge1$ and $1\\le k\\le n-2t$, suppose $\\binom{n}{k}=\\binom{n-t}{k+t}$. Prove that $n<4(8t^2)^t$ and that $t\\ge4$.",
+  "why_open": "Section 4 of Jenkins's paper leaves the equal-displacement finiteness question open. MathOverflow 518426 asks for an effective bound and further results for displacements at least three. The proposed bound comes from a finite set of integer offsets and a coefficient bound on the integer roots of the resulting polynomials.",
+  "references": [
+    "https://arxiv.org/abs/1411.4111",
+    "https://mathoverflow.net/questions/518426"
+  ],
+  "fields": [
+    "Number Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Hugo Jenkins",
+    "esam abd el fatah"
+  ],
+  "year": 2014,
+  "proposer": "JJYYY-JJY"
+}
