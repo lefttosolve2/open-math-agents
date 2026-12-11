@@ -1,9 +1,9 @@
 import OMAStatements.S_oeis_a074796
-import Mathlib
 
 namespace PNT
-open Finset Filter MeasureTheory
-open scoped Topology Real FourierTransform
+open Finset Filter MeasureTheory Real ArithmeticFunction
+abbrev mob := ArithmeticFunction.moebius
+open scoped Topology Real FourierTransform Complex
 
 /-! ### boundary behaviour of `1 / (s ζ(s))` -/
 
@@ -56,10 +56,10 @@ lemma Gz_cont : Continuous Gz := by
 
 /-! ### the summatory function -/
 
-noncomputable def mu (k : ℕ) : ℝ := (ArithmeticFunction.moebius k : ℝ)
+noncomputable def mu (k : ℕ) : ℝ := (mob k : ℝ)
 lemma mu_abs (k : ℕ) : |mu k| ≤ 1 := by
   unfold mu
-  exact_mod_cast ArithmeticFunction.abs_moebius_le_one
+  exact_mod_cast abs_moebius_le_one
 
 noncomputable def Mx (x : ℝ) : ℝ := ∑ k ∈ Icc 1 ⌊x⌋₊, mu k
 
@@ -77,7 +77,7 @@ lemma Mx_diff (x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : |Mx y - Mx x| ≤ y -
     have : Icc 1 ⌊y⌋₊ = Icc 1 ⌊x⌋₊ ∪ Ioc ⌊x⌋₊ ⌊y⌋₊ := by
       ext k; simp only [mem_Icc, mem_union, mem_Ioc]; omega
     rw [this, sum_union]
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro k h1 h2
     have := mem_Icc.1 h1
     have := mem_Ioc.1 h2
@@ -89,98 +89,98 @@ lemma Mx_diff (x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) : |Mx y - Mx x| ≤ y -
   have := Nat.lt_floor_add_one x
   linarith
 
-noncomputable def hh (u : ℝ) : ℝ := Mx (Real.exp u) * Real.exp (-u)
+noncomputable def hh (u : ℝ) : ℝ := Mx (exp u) * exp (-u)
 
 lemma hh_abs (u : ℝ) : |hh u| ≤ 1 := by
   unfold hh
-  rw [abs_mul, abs_of_pos (Real.exp_pos _)]
-  have := mul_le_mul_of_nonneg_right (Mx_abs (Real.exp u) (Real.exp_pos u).le) (Real.exp_pos (-u)).le
-  rwa [← Real.exp_add, add_neg_cancel, Real.exp_zero] at this
+  rw [abs_mul, abs_of_pos (exp_pos _)]
+  have := mul_le_mul_of_nonneg_right (Mx_abs (exp u) (exp_pos u).le) (exp_pos (-u)).le
+  rwa [← exp_add, add_neg_cancel, exp_zero] at this
 
 lemma hh_neg (u : ℝ) (hu : u < 0) : hh u = 0 := by
   unfold hh Mx
-  have : ⌊Real.exp u⌋₊ = 0 := Nat.floor_eq_zero.2 (Real.exp_lt_one_iff.2 hu)
+  have : ⌊exp u⌋₊ = 0 := Nat.floor_eq_zero.2 (exp_lt_one_iff.2 hu)
   rw [this]; simp
 
-lemma hh_osc1 (u t : ℝ) (h : u ≤ t) : |hh t - hh u| ≤ 2 * (t - u) + Real.exp (-t) := by
-  have e : hh t - hh u = (Mx (Real.exp t) - Mx (Real.exp u)) * Real.exp (-t) - Mx (Real.exp u) * (Real.exp (-u) - Real.exp (-t)) := by
+lemma hh_osc1 (u t : ℝ) (h : u ≤ t) : |hh t - hh u| ≤ 2 * (t - u) + exp (-t) := by
+  have e : hh t - hh u = (Mx (exp t) - Mx (exp u)) * exp (-t) - Mx (exp u) * (exp (-u) - exp (-t)) := by
     unfold hh; ring
-  have hE : 0 < Real.exp (-t) := Real.exp_pos _
-  have h1 := Mx_diff (Real.exp u) (Real.exp t) (Real.exp_pos u).le (Real.exp_le_exp.2 h)
-  have h2 := Mx_abs (Real.exp u) (Real.exp_pos u).le
-  have h3 : 0 ≤ Real.exp (-u) - Real.exp (-t) := sub_nonneg.2 (Real.exp_le_exp.2 (by linarith))
-  have e1 : Real.exp t * Real.exp (-t) = 1 := by rw [← Real.exp_add]; simp
-  have e2 : Real.exp u * Real.exp (-u) = 1 := by rw [← Real.exp_add]; simp
-  have e3 : Real.exp u * Real.exp (-t) = Real.exp (u - t) := by rw [← Real.exp_add]; congr 1
-  have h4 := Real.add_one_le_exp (u - t)
+  have hE : 0 < exp (-t) := exp_pos _
+  have h1 := Mx_diff (exp u) (exp t) (exp_pos u).le (exp_le_exp.2 h)
+  have h2 := Mx_abs (exp u) (exp_pos u).le
+  have h3 : 0 ≤ exp (-u) - exp (-t) := sub_nonneg.2 (exp_le_exp.2 (by linarith))
+  have e1 : exp t * exp (-t) = 1 := by rw [← exp_add]; simp
+  have e2 : exp u * exp (-u) = 1 := by rw [← exp_add]; simp
+  have e3 : exp u * exp (-t) = exp (u - t) := by rw [← exp_add]; congr 1
+  have h4 := add_one_le_exp (u - t)
   rw [e]
   refine (abs_sub _ _).trans ?_
   rw [abs_mul, abs_mul, abs_of_pos hE, abs_of_nonneg h3]
   have a1 := mul_le_mul_of_nonneg_right h1 hE.le
   have a2 := mul_le_mul_of_nonneg_right h2 h3
-  have b1 : (Real.exp t - Real.exp u + 1) * Real.exp (-t) = 1 - Real.exp (u - t) + Real.exp (-t) := by
+  have b1 : (exp t - exp u + 1) * exp (-t) = 1 - exp (u - t) + exp (-t) := by
     rw [add_mul, sub_mul, e1, e3, one_mul]
-  have b2 : Real.exp u * (Real.exp (-u) - Real.exp (-t)) = 1 - Real.exp (u - t) := by rw [mul_sub, e2, e3]
+  have b2 : exp u * (exp (-u) - exp (-t)) = 1 - exp (u - t) := by rw [mul_sub, e2, e3]
   linarith
 
-lemma hh_osc (u t : ℝ) : |hh t - hh u| ≤ 2 * |t - u| + Real.exp (-t) := by
+lemma hh_osc (u t : ℝ) : |hh t - hh u| ≤ 2 * |t - u| + exp (-t) := by
   rcases le_total u t with h | h
   · rw [abs_of_nonneg (by linarith : 0 ≤ t - u)]; exact hh_osc1 u t h
   · have := hh_osc1 t u h
     rw [abs_sub_comm, abs_of_nonpos (by linarith : t - u ≤ 0)]
-    have h2 : Real.exp (-u) ≤ Real.exp (-t) := Real.exp_le_exp.2 (by linarith)
+    have h2 : exp (-u) ≤ exp (-t) := exp_le_exp.2 (by linarith)
     linarith
 
 lemma hh_meas : Measurable hh := by
   unfold hh Mx
   refine Measurable.mul ?_ (by fun_prop)
-  exact (measurable_from_top (f := fun n : ℕ => ∑ k ∈ Icc 1 n, mu k)).comp (Nat.measurable_floor.comp Real.measurable_exp)
+  exact (measurable_from_top (f := fun n : ℕ => ∑ k ∈ Icc 1 n, mu k)).comp (Nat.measurable_floor.comp measurable_exp)
 
 /-! ### Laplace transform -/
 
-lemma LS (s : ℂ) (hs : 1 < s.re) : LSeries (fun n => (ArithmeticFunction.moebius n : ℂ)) s = (riemannZeta s)⁻¹ := by
-  have h1 := ArithmeticFunction.LSeries_zeta_mul_Lseries_moebius hs
-  rw [ArithmeticFunction.LSeries_zeta_eq_riemannZeta hs] at h1
+lemma LS (s : ℂ) (hs : 1 < s.re) : LSeries (fun n => (mob n : ℂ)) s = (riemannZeta s)⁻¹ := by
+  have h1 := LSeries_zeta_mul_Lseries_moebius hs
+  rw [LSeries_zeta_eq_riemannZeta hs] at h1
   exact eq_inv_of_mul_eq_one_right h1
 
-lemma laplace (σ w : ℝ) (hσ : 0 < σ) : 𝓕 (fun u : ℝ => ((hh u * Real.exp (-(σ * u)) : ℝ) : ℂ)) w = Gz (σ, w) := by
+lemma laplace (σ w : ℝ) (hσ : 0 < σ) : 𝓕 (fun u : ℝ => ((hh u * exp (-(σ * u)) : ℝ) : ℂ)) w = Gz (σ, w) := by
   set s : ℂ := 1 + σ + 2 * π * Complex.I * w with hs
   have hre : s.re = 1 + σ := by rw [hs]; simp
   have hs1 : 1 < s.re := by rw [hre]; linarith
   have hs0 : s ≠ 0 := fun h => by rw [h] at hs1; simp at hs1; linarith
-  have hO : (fun n : ℕ => ∑ k ∈ Icc 1 n, ‖(ArithmeticFunction.moebius k : ℂ)‖) =O[atTop] fun n : ℕ => (n : ℝ) ^ (1:ℝ) := by
+  have hO : (fun n : ℕ => ∑ k ∈ Icc 1 n, ‖(mob k : ℂ)‖) =O[atTop] fun n : ℕ => (n : ℝ) ^ (1:ℝ) := by
     refine Asymptotics.isBigO_of_le _ fun n => ?_
-    rw [Real.rpow_one, Real.norm_of_nonneg (sum_nonneg fun _ _ => norm_nonneg _), Real.norm_of_nonneg (by positivity)]
+    rw [rpow_one, norm_of_nonneg (sum_nonneg fun _ _ => norm_nonneg _), norm_of_nonneg (by positivity)]
     refine (sum_le_sum (g := fun _ => (1:ℝ)) fun k _ => ?_).trans ?_
     · rw [Complex.norm_intCast]; exact mu_abs k
     · rw [sum_const, Nat.card_Icc]; simp
-  have h1 := LSeries_eq_mul_integral' (fun n => (ArithmeticFunction.moebius n : ℂ)) zero_le_one hs1 hO
+  have h1 := LSeries_eq_mul_integral' (fun n => (mob n : ℂ)) zero_le_one hs1 hO
   rw [LS s hs1] at h1
-  have h2 := integral_comp_exp_Ioi (fun t : ℝ => (∑ k ∈ Icc 1 ⌊t⌋₊, (ArithmeticFunction.moebius k : ℂ)) * (t:ℂ) ^ (-(s + 1))) 0
-  rw [Real.exp_zero] at h2
+  have h2 := integral_comp_exp_Ioi (fun t : ℝ => (∑ k ∈ Icc 1 ⌊t⌋₊, (mob k : ℂ)) * (t:ℂ) ^ (-(s + 1))) 0
+  rw [exp_zero] at h2
   rw [← h2] at h1
-  rw [Real.fourier_real_eq_integral_exp_smul]
-  have h3 : ∫ v : ℝ, Complex.exp (((-2 * π * v * w : ℝ) : ℂ) * Complex.I) • ((hh v * Real.exp (-(σ * v)) : ℝ) : ℂ) =
-      ∫ v in Set.Ioi (0:ℝ), Complex.exp (((-2 * π * v * w : ℝ) : ℂ) * Complex.I) • ((hh v * Real.exp (-(σ * v)) : ℝ) : ℂ) := by
+  rw [fourier_real_eq_integral_exp_smul]
+  have h3 : ∫ v : ℝ, cexp (((-2 * π * v * w : ℝ) : ℂ) * Complex.I) • ((hh v * exp (-(σ * v)) : ℝ) : ℂ) =
+      ∫ v in Set.Ioi (0:ℝ), cexp (((-2 * π * v * w : ℝ) : ℂ) * Complex.I) • ((hh v * exp (-(σ * v)) : ℝ) : ℂ) := by
     rw [← integral_Ici_eq_integral_Ioi]
     refine (setIntegral_eq_integral_of_forall_compl_eq_zero fun v hv => ?_).symm
     rw [hh_neg v (by simpa using hv)]; simp
   rw [h3]
-  have h4 : ∀ v : ℝ, Complex.exp (((-2 * π * v * w : ℝ) : ℂ) * Complex.I) • ((hh v * Real.exp (-(σ * v)) : ℝ) : ℂ) =
-      Real.exp v • ((∑ k ∈ Icc 1 ⌊Real.exp v⌋₊, (ArithmeticFunction.moebius k : ℂ)) * ((Real.exp v : ℝ) : ℂ) ^ (-(s + 1))) := by
+  have h4 : ∀ v : ℝ, cexp (((-2 * π * v * w : ℝ) : ℂ) * Complex.I) • ((hh v * exp (-(σ * v)) : ℝ) : ℂ) =
+      exp v • ((∑ k ∈ Icc 1 ⌊exp v⌋₊, (mob k : ℂ)) * ((exp v : ℝ) : ℂ) ^ (-(s + 1))) := by
     intro v
-    have hM : (∑ k ∈ Icc 1 ⌊Real.exp v⌋₊, (ArithmeticFunction.moebius k : ℂ)) = ((Mx (Real.exp v) : ℝ) : ℂ) := by
+    have hM : (∑ k ∈ Icc 1 ⌊exp v⌋₊, (mob k : ℂ)) = ((Mx (exp v) : ℝ) : ℂ) := by
       unfold Mx mu; push_cast; rfl
-    have hne : ((Real.exp v : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (Real.exp_pos v).ne'
-    rw [hM, Complex.cpow_def_of_ne_zero hne, ← Complex.ofReal_log (Real.exp_pos v).le, Real.log_exp]
+    have hne : ((exp v : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (exp_pos v).ne'
+    rw [hM, Complex.cpow_def_of_ne_zero hne, ← Complex.ofReal_log (exp_pos v).le, log_exp]
     unfold hh
     rw [smul_eq_mul, Complex.real_smul]
     push_cast
-    have : Complex.exp (-2 * π * v * w * Complex.I) * (↑(Mx (Real.exp v)) * Complex.exp (-v) * Complex.exp (-(σ * v))) =
-        ↑(Mx (Real.exp v)) * Complex.exp (-2 * π * v * w * Complex.I + -v + -(σ * v)) := by
+    have : cexp (-2 * π * v * w * Complex.I) * (↑(Mx (exp v)) * cexp (-v) * cexp (-(σ * v))) =
+        ↑(Mx (exp v)) * cexp (-2 * π * v * w * Complex.I + -v + -(σ * v)) := by
       rw [Complex.exp_add, Complex.exp_add]; ring
     rw [this]
-    have : Complex.exp (v:ℂ) * (↑(Mx (Real.exp v)) * Complex.exp (v * (-(s + 1)))) = ↑(Mx (Real.exp v)) * Complex.exp (v + v * (-(s + 1))) := by
+    have : cexp (v:ℂ) * (↑(Mx (exp v)) * cexp (v * (-(s + 1)))) = ↑(Mx (exp v)) * cexp (v + v * (-(s + 1))) := by
       rw [Complex.exp_add]; ring
     rw [this, hs]
     congr 2; ring
@@ -200,35 +200,35 @@ lemma smooth (ψ : ℝ → ℂ) (hψ : Continuous ψ) (hc : HasCompactSupport ψ
   have hψi : Integrable ψ := hψ.integrable_of_hasCompactSupport hc
   have key : ∀ t : ℝ, ∫ u : ℝ, (hh u : ℂ) * 𝓕 ψ (u - t) = 𝓕 (fun w : ℝ => ψ w * Gz (0, w)) (-t) := by
     intro t
-    set ψt : ℝ → ℂ := fun w => Complex.exp (2 * π * Complex.I * t * w) * ψ w with hψt
+    set ψt : ℝ → ℂ := fun w => cexp (2 * π * Complex.I * t * w) * ψ w with hψt
     have hψtc : Continuous ψt := by fun_prop
     have hψti : Integrable ψt := hψtc.integrable_of_hasCompactSupport (hc.mul_left)
     have hF : ∀ u : ℝ, 𝓕 ψt u = 𝓕 ψ (u - t) := by
       intro u
-      rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul]
+      rw [fourier_real_eq_integral_exp_smul, fourier_real_eq_integral_exp_smul]
       congr 1; funext w
       simp only [hψt, smul_eq_mul]
       rw [← mul_assoc, ← Complex.exp_add]
       congr 2; push_cast; ring
-    have hpos : ∀ σ : ℝ, 0 < σ → ∫ u : ℝ, ((hh u * Real.exp (-(σ * u)) : ℝ) : ℂ) * 𝓕 ψ (u - t) = ∫ w : ℝ, ψt w * Gz (σ, w) := by
+    have hpos : ∀ σ : ℝ, 0 < σ → ∫ u : ℝ, ((hh u * exp (-(σ * u)) : ℝ) : ℂ) * 𝓕 ψ (u - t) = ∫ w : ℝ, ψt w * Gz (σ, w) := by
       intro σ hσ
-      have hg : Integrable (fun u : ℝ => ((hh u * Real.exp (-(σ * u)) : ℝ) : ℂ)) := by
+      have hg : Integrable (fun u : ℝ => ((hh u * exp (-(σ * u)) : ℝ) : ℂ)) := by
         refine Integrable.ofReal ?_
-        have hi : IntegrableOn (fun u : ℝ => Real.exp (-(σ * u))) (Set.Ici 0) := by
+        have hi : IntegrableOn (fun u : ℝ => exp (-(σ * u))) (Set.Ici 0) := by
           rw [integrableOn_Ici_iff_integrableOn_Ioi]
           have := integrableOn_exp_mul_Ioi (neg_neg_of_pos hσ) 0
           exact this.congr_fun (fun u _ => by simp) measurableSet_Ioi
         have hi2 := hi.integrable_indicator measurableSet_Ici
         refine hi2.mono' (hh_meas.mul (by fun_prop)).aestronglyMeasurable (Eventually.of_forall fun u => ?_)
-        show ‖hh u * Real.exp (-(σ * u))‖ ≤ _
+        show ‖hh u * exp (-(σ * u))‖ ≤ _
         by_cases hu : 0 ≤ u
-        · rw [Set.indicator_of_mem (Set.mem_Ici.2 hu), norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (Real.exp_pos _).le]
-          exact mul_le_of_le_one_left (Real.exp_pos _).le (hh_abs u)
+        · rw [Set.indicator_of_mem (Set.mem_Ici.2 hu), norm_mul, norm_eq_abs, norm_of_nonneg (exp_pos _).le]
+          exact mul_le_of_le_one_left (exp_pos _).le (hh_abs u)
         · rw [hh_neg u (not_le.1 hu), zero_mul, norm_zero]
-          exact Set.indicator_nonneg (fun _ _ => (Real.exp_pos _).le) _
-      have hflip : ∫ u : ℝ, 𝓕 ψt u • ((hh u * Real.exp (-(σ * u)) : ℝ) : ℂ) = ∫ w : ℝ, ψt w • 𝓕 (fun u : ℝ => ((hh u * Real.exp (-(σ * u)) : ℝ) : ℂ)) w := by
+          exact Set.indicator_nonneg (fun _ _ => (exp_pos _).le) _
+      have hflip : ∫ u : ℝ, 𝓕 ψt u • ((hh u * exp (-(σ * u)) : ℝ) : ℂ) = ∫ w : ℝ, ψt w • 𝓕 (fun u : ℝ => ((hh u * exp (-(σ * u)) : ℝ) : ℂ)) w := by
         simpa using! (VectorFourier.integral_fourierIntegral_smul_eq_flip (L := innerₗ ℝ) (μ := volume) (ν := volume)
-          Real.continuous_fourierChar continuous_inner hψti hg)
+          continuous_fourierChar continuous_inner hψti hg)
       simp only [hF, smul_eq_mul, laplace σ _ hσ] at hflip
       rw [← hflip]
       congr 1; funext u; ring
@@ -241,21 +241,21 @@ lemma smooth (ψ : ℝ → ℂ) (hψ : Continuous ψ) (hc : HasCompactSupport ψ
     have hsg1 : ∀ n, sg n ≤ 1 := fun n => by
       simp only [hsg]; rw [div_le_one (by positivity)]; have : (0:ℝ) ≤ n := by positivity
       linarith
-    have L1 : Tendsto (fun n => ∫ u : ℝ, ((hh u * Real.exp (-(sg n * u)) : ℝ) : ℂ) * 𝓕 ψ (u - t)) atTop (𝓝 (∫ u : ℝ, (hh u : ℂ) * 𝓕 ψ (u - t))) := by
+    have L1 : Tendsto (fun n => ∫ u : ℝ, ((hh u * exp (-(sg n * u)) : ℝ) : ℂ) * 𝓕 ψ (u - t)) atTop (𝓝 (∫ u : ℝ, (hh u : ℂ) * 𝓕 ψ (u - t))) := by
       refine tendsto_integral_of_dominated_convergence (fun u => ‖𝓕 ψ (u - t)‖) (fun n => ?_) hKt.norm (fun n => ?_) (Eventually.of_forall fun u => ?_)
       · exact (Complex.measurable_ofReal.comp (hh_meas.mul (by fun_prop))).aestronglyMeasurable.mul hKm
       · refine Eventually.of_forall fun u => ?_
-        rw [norm_mul, Complex.norm_real, norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (Real.exp_pos _).le]
+        rw [norm_mul, Complex.norm_real, norm_mul, norm_eq_abs, norm_of_nonneg (exp_pos _).le]
         refine mul_le_of_le_one_left (norm_nonneg _) ?_
         by_cases hu : 0 ≤ u
-        · have : Real.exp (-(sg n * u)) ≤ 1 := Real.exp_le_one_iff.2 (by have := mul_nonneg (hsgp n).le hu; linarith)
-          exact mul_le_one₀ (hh_abs u) (Real.exp_pos _).le this
+        · have : exp (-(sg n * u)) ≤ 1 := exp_le_one_iff.2 (by have := mul_nonneg (hsgp n).le hu; linarith)
+          exact mul_le_one₀ (hh_abs u) (exp_pos _).le this
         · rw [hh_neg u (not_le.1 hu)]; simp
       · refine Tendsto.mul_const _ ?_
         refine (Complex.continuous_ofReal.tendsto _).comp ?_
-        have : Tendsto (fun n => hh u * Real.exp (-(sg n * u))) atTop (𝓝 (hh u * Real.exp (-(0 * u)))) :=
+        have : Tendsto (fun n => hh u * exp (-(sg n * u))) atTop (𝓝 (hh u * exp (-(0 * u)))) :=
           ((hsg0.mul_const u).neg.rexp).const_mul _
-        rwa [zero_mul, neg_zero, Real.exp_zero, mul_one] at this
+        rwa [zero_mul, neg_zero, exp_zero, mul_one] at this
     have L2 : Tendsto (fun n => ∫ w : ℝ, ψt w * Gz (sg n, w)) atTop (𝓝 (∫ w : ℝ, ψt w * Gz (0, w))) := by
       obtain ⟨R, hR⟩ := hc.isCompact.isBounded.subset_closedBall 0
       obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1)).prod (isCompact_closedBall (0:ℝ) R) |>.exists_bound_of_continuousOn Gz_cont.continuousOn
@@ -272,13 +272,13 @@ lemma smooth (ψ : ℝ → ℂ) (hψ : Continuous ψ) (hc : HasCompactSupport ψ
     have heq : ∫ u : ℝ, (hh u : ℂ) * 𝓕 ψ (u - t) = ∫ w : ℝ, ψt w * Gz (0, w) := by
       refine tendsto_nhds_unique L1 (L2.congr fun n => ?_)
       rw [hpos _ (hsgp n)]
-    rw [heq, Real.fourier_real_eq_integral_exp_smul]
+    rw [heq, fourier_real_eq_integral_exp_smul]
     congr 1; funext w
     simp only [hψt, smul_eq_mul]
     rw [mul_assoc]
     congr 2; push_cast; ring
   simp only [key]
-  have h0 := Real.zero_at_infty_fourier (fun w : ℝ => ψ w * Gz (0, w))
+  have h0 := zero_at_infty_fourier (fun w : ℝ => ψ w * Gz (0, w))
   exact h0.comp (tendsto_neg_atTop_atBot.mono_right atBot_le_cocompact)
 
 /-! ### conclusion -/
@@ -304,7 +304,7 @@ theorem hh_lim : Tendsto hh atTop (𝓝 0) := by
   have hψc : Continuous ψ := hφd.continuous
   have hKint : ∫ v, K v = 1 := by
     have h := congrFun (hψc.fourierInv_fourier_eq (hψc.integrable_of_hasCompactSupport hφc) hKi) 0
-    rw [Real.fourierInv_eq] at h
+    rw [fourierInv_eq] at h
     simp only [inner_zero_right, AddChar.map_zero_eq_one, one_smul] at h
     rw [← hψ0]; exact h
   set B0 := ∫ v, ‖K v‖ with hB0
@@ -316,8 +316,8 @@ theorem hh_lim : Tendsto hh atTop (𝓝 0) := by
     set ψL : ℝ → ℂ := fun w => ψ (w / L) with hψL
     have hFL : ∀ u, 𝓕 ψL u = L * K (L * u) := by
       intro u
-      rw [hK, Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul]
-      have := Measure.integral_comp_div (fun w : ℝ => Complex.exp (((-2 * π * w * (L * u) : ℝ) : ℂ) * Complex.I) • ψ w) L
+      rw [hK, fourier_real_eq_integral_exp_smul, fourier_real_eq_integral_exp_smul]
+      have := Measure.integral_comp_div (fun w : ℝ => cexp (((-2 * π * w * (L * u) : ℝ) : ℂ) * Complex.I) • ψ w) L
       rw [abs_of_pos hL, Complex.real_smul] at this
       rw [← this]
       congr 1; funext w
@@ -360,26 +360,26 @@ theorem hh_lim : Tendsto hh atTop (𝓝 0) := by
     rw [this]; linarith
   have h1 := (hscale L hL).norm
   rw [norm_zero] at h1
-  have h2 : Tendsto (fun t : ℝ => Real.exp (-t) * B0) atTop (𝓝 0) := by
-    have := Real.tendsto_exp_neg_atTop_nhds_zero.mul_const B0
+  have h2 : Tendsto (fun t : ℝ => exp (-t) * B0) atTop (𝓝 0) := by
+    have := tendsto_exp_neg_atTop_nhds_zero.mul_const B0
     rwa [zero_mul] at this
   obtain ⟨T, hT⟩ := ((h1.eventually (gt_mem_nhds (show 0 < ε / 4 by positivity))).and (h2.eventually (gt_mem_nhds (show 0 < ε / 4 by positivity)))).exists_forall_of_atTop
   refine ⟨T, fun t ht => ?_⟩
   obtain ⟨a1, a2⟩ := hT t ht.le
-  rw [dist_zero_right, Real.norm_eq_abs]
+  rw [dist_zero_right, norm_eq_abs]
   simp only [Function.comp, abs_abs]
   have hhi : Integrable (fun v : ℝ => (hh (t + v / L) : ℂ) * K v) := by
     refine hKi.bdd_mul (c := 1) ?_ (Eventually.of_forall fun v => ?_)
     · exact (Complex.measurable_ofReal.comp (hh_meas.comp (by fun_prop))).aestronglyMeasurable
     · rw [Complex.norm_real]; exact hh_abs _
   have e : (hh t : ℂ) = ∫ v : ℝ, (hh t : ℂ) * K v := by rw [integral_const_mul, hKint, mul_one]
-  have hdiff : ‖(hh t : ℂ) - ∫ v : ℝ, (hh (t + v / L) : ℂ) * K v‖ ≤ 2 * B1 / L + Real.exp (-t) * B0 := by
+  have hdiff : ‖(hh t : ℂ) - ∫ v : ℝ, (hh (t + v / L) : ℂ) * K v‖ ≤ 2 * B1 / L + exp (-t) * B0 := by
     rw [e, ← integral_sub (hKi.const_mul _) hhi]
-    have hbd : 2 * B1 / L + Real.exp (-t) * B0 = ∫ v : ℝ, (2 / L * (|v| * ‖K v‖) + Real.exp (-t) * ‖K v‖) := by
+    have hbd : 2 * B1 / L + exp (-t) * B0 = ∫ v : ℝ, (2 / L * (|v| * ‖K v‖) + exp (-t) * ‖K v‖) := by
       rw [integral_add (hK1.const_mul _) (hKi.norm.const_mul _), integral_const_mul, integral_const_mul]; ring
     rw [hbd]
     refine norm_integral_le_of_norm_le ((hK1.const_mul _).add (hKi.norm.const_mul _)) (Eventually.of_forall fun v => ?_)
-    rw [← sub_mul, norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+    rw [← sub_mul, norm_mul, ← Complex.ofReal_sub, Complex.norm_real, norm_eq_abs]
     have := hh_osc (t + v / L) t
     have e2 : |t - (t + v / L)| = |v| / L := by rw [show t - (t + v / L) = -(v / L) by ring, abs_neg, abs_div, abs_of_pos hL]
     rw [e2] at this
@@ -389,23 +389,24 @@ theorem hh_lim : Tendsto hh atTop (𝓝 0) := by
   have h3 : ‖(hh t : ℂ)‖ ≤ ‖(hh t : ℂ) - ∫ v : ℝ, (hh (t + v / L) : ℂ) * K v‖ + ‖∫ v : ℝ, (hh (t + v / L) : ℂ) * K v‖ := by
     have := norm_add_le ((hh t : ℂ) - ∫ v : ℝ, (hh (t + v / L) : ℂ) * K v) (∫ v : ℝ, (hh (t + v / L) : ℂ) * K v)
     rwa [sub_add_cancel] at this
-  rw [Complex.norm_real, Real.norm_eq_abs] at h3
+  rw [Complex.norm_real, norm_eq_abs] at h3
   linarith
 
 /-- `M(x) = o(x)` -/
 theorem Mx_lim : Tendsto (fun x : ℝ => Mx x / x) atTop (𝓝 0) := by
-  have h := hh_lim.comp Real.tendsto_log_atTop
+  have h := hh_lim.comp tendsto_log_atTop
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with x hx
   simp only [Function.comp]
   unfold hh
-  rw [Real.exp_neg, Real.exp_log hx]; rfl
+  rw [exp_neg, exp_log hx]; rfl
 
 end PNT
 
 namespace PNT
-open Finset Filter MeasureTheory
-open scoped Topology Real ArithmeticFunction.sigma ArithmeticFunction.Moebius
+open Finset Filter MeasureTheory Real ArithmeticFunction
+open scoped Topology Real ArithmeticFunction.sigma
+
 
 /-! ### power divisors -/
 
@@ -458,7 +459,7 @@ lemma pow_lim (e : ℕ) (he : 2 ≤ e) (w h : ℕ → ℝ) (hw : ∀ m, |w m| �
     simp only [Function.Embedding.coeFn_mk]; ring
   have hgoal : Tendsto (fun N : ℕ => ∑' m : ℕ, if m < N then w (m+1) * (H (N / (m+1) ^ e) / N) else 0) atTop (𝓝 (∑' m : ℕ, w (m+1) * (c / ((m + 1 : ℕ):ℝ) ^ e))) := by
     refine tendsto_tsum_of_dominated_convergence (bound := fun m : ℕ => 1 / ((m+1 : ℕ):ℝ) ^ e)
-      ((summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.2 (by omega))) (fun m => ?_) (Eventually.of_forall fun N m => ?_)
+      ((summable_nat_add_iff 1).2 (summable_one_div_nat_pow.2 (by omega))) (fun m => ?_) (Eventually.of_forall fun N m => ?_)
     · have hp : 1 ≤ (m+1) ^ e := Nat.one_le_pow _ _ (by omega)
       have hdiv : Tendsto (fun N : ℕ => N / (m+1) ^ e) atTop atTop := Nat.tendsto_div_const_atTop (by omega)
       have h2 := ((hc.comp hdiv).mul (div_lim ((m+1) ^ e) hp)).const_mul (w (m+1))
@@ -472,7 +473,7 @@ lemma pow_lim (e : ℕ) (he : 2 ≤ e) (w h : ℕ → ℝ) (hw : ∀ m, |w m| �
     · split_ifs with h1
       · have hN : (0:ℝ) < N := by exact_mod_cast (by omega : 0 < N)
         have hp : (0:ℝ) < ((m+1 : ℕ):ℝ) ^ e := by positivity
-        rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_div, abs_of_pos hN]
+        rw [norm_mul, norm_eq_abs, norm_eq_abs, abs_div, abs_of_pos hN]
         refine (mul_le_of_le_one_left (by positivity) (hw _)).trans ?_
         rw [div_le_div_iff₀ hN hp, one_mul]
         have h6 : ((N / (m+1) ^ e : ℕ):ℝ) * ((m+1 : ℕ):ℝ) ^ e ≤ N := by exact_mod_cast Nat.div_mul_le_self N ((m+1) ^ e)
@@ -505,10 +506,10 @@ lemma sq_dvd (b s q : ℕ) (hs : 0 < s) (hq : Squarefree q) (hd : b ^ 2 ∣ s ^ 
   rw [hb']; exact hg ▸ Nat.gcd_dvd_right b s
 
 lemma mu_divisors (n : ℕ) (hn : 0 < n) : ∑ d ∈ n.divisors, mu d = if n = 1 then 1 else 0 := by
-  have h := congrArg (fun f : ArithmeticFunction ℤ => f n) ArithmeticFunction.coe_zeta_mul_moebius
-  simp only [ArithmeticFunction.coe_zeta_mul_apply, ArithmeticFunction.one_apply] at h
+  have h := congrArg (fun f : ArithmeticFunction ℤ => f n) coe_zeta_mul_moebius
+  simp only [coe_zeta_mul_apply, ArithmeticFunction.one_apply] at h
   unfold mu
-  have h2 : ((∑ d ∈ n.divisors, ArithmeticFunction.moebius d : ℤ) : ℝ) = ((if n = 1 then 1 else 0 : ℤ) : ℝ) := by rw [h]
+  have h2 : ((∑ d ∈ n.divisors, mob d : ℤ) : ℝ) = ((if n = 1 then 1 else 0 : ℤ) : ℝ) := by rw [h]
   push_cast at h2
   exact h2
 
@@ -540,10 +541,10 @@ lemma sf_eq (n N : ℕ) (hn : 1 ≤ n) (hN : n ≤ N) : sf n = ∑ m ∈ (Icc 1 
 lemma mu_tsum : ∑' m : ℕ, mu (m+1) * (1 / ((m + 1 : ℕ):ℝ) ^ 2) = 6 / π ^ 2 := by
   have h := LS 2 (by norm_num)
   rw [riemannZeta_two] at h
-  have hsum : Summable (LSeries.term (fun n => (ArithmeticFunction.moebius n : ℂ)) 2) := ArithmeticFunction.LSeriesSummable_moebius_iff.2 (by norm_num)
+  have hsum : Summable (LSeries.term (fun n => (mob n : ℂ)) 2) := LSeriesSummable_moebius_iff.2 (by norm_num)
   unfold LSeries at h
   rw [hsum.tsum_eq_zero_add, LSeries.term_zero, zero_add] at h
-  have e : ∀ m : ℕ, LSeries.term (fun n => (ArithmeticFunction.moebius n : ℂ)) 2 (m+1) = ((mu (m+1) * (1 / ((m + 1 : ℕ):ℝ) ^ 2) : ℝ) : ℂ) := by
+  have e : ∀ m : ℕ, LSeries.term (fun n => (mob n : ℂ)) 2 (m+1) = ((mu (m+1) * (1 / ((m + 1 : ℕ):ℝ) ^ 2) : ℝ) : ℂ) := by
     intro m
     rw [LSeries.term_of_ne_zero (Nat.succ_ne_zero m)]
     unfold mu
@@ -596,7 +597,7 @@ noncomputable def Cb : ArithmeticFunction ℤ := ⟨fun n => if n ≠ 0 ∧ ∃ 
 
 lemma fA_apply (n : ℕ) (hn : n ≠ 0) : fA n = chi n.divisors.card := by
   show (if n = 0 then 0 else chi (σ 0 n)) = _
-  rw [if_neg hn, ArithmeticFunction.sigma_zero_apply]
+  rw [if_neg hn, sigma_zero_apply]
 
 lemma fA_mult : fA.IsMultiplicative := by
   refine ⟨?_, fun {m n} hmn => ?_⟩
@@ -606,7 +607,7 @@ lemma fA_mult : fA.IsMultiplicative := by
     by_cases hn : n = 0
     · subst hn; simp
     show (if m * n = 0 then 0 else chi (σ 0 (m * n))) = (if m = 0 then 0 else chi (σ 0 m)) * (if n = 0 then 0 else chi (σ 0 n))
-    rw [if_neg hm, if_neg hn, if_neg (Nat.mul_ne_zero hm hn), ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hmn, chi_mul]
+    rw [if_neg hm, if_neg hn, if_neg (Nat.mul_ne_zero hm hn), isMultiplicative_sigma.map_mul_of_coprime hmn, chi_mul]
 
 lemma Cb_apply (n : ℕ) [Decidable (n ≠ 0 ∧ ∃ c, c ^ 3 = n)] : Cb n = if n ≠ 0 ∧ ∃ c, c ^ 3 = n then 1 else 0 := by
   unfold Cb
@@ -672,32 +673,32 @@ lemma conv_pp (h : ArithmeticFunction ℤ) (h1 : h 1 = 1) (a : ℤ) (ha : ∀ p 
 lemma fA_pp {p : ℕ} (hp : p.Prime) (k : ℕ) : fA (p ^ k) = chi (k + 1) := by
   rw [fA_apply _ (pow_ne_zero _ hp.ne_zero), Nat.divisors_prime_pow hp, card_map, card_range]
 
-lemma f_eq : fA = Cb * ArithmeticFunction.moebius := by
-  rw [ArithmeticFunction.IsMultiplicative.eq_iff_eq_on_prime_powers _ fA_mult _ (Cb_mult.mul ArithmeticFunction.isMultiplicative_moebius)]
+lemma f_eq : fA = Cb * mob := by
+  rw [IsMultiplicative.eq_iff_eq_on_prime_powers _ fA_mult _ (Cb_mult.mul isMultiplicative_moebius)]
   intro p k hp
-  rw [conv_pp ArithmeticFunction.moebius (by simp) (-1) (fun p hp => ArithmeticFunction.moebius_apply_prime hp)
-    (fun p k hp hk => by rw [ArithmeticFunction.moebius_apply_prime_pow hp (by omega), if_neg (by omega)]) hp, fA_pp hp]
+  rw [conv_pp mob (by simp) (-1) (fun p hp => moebius_apply_prime hp)
+    (fun p k hp hk => by rw [moebius_apply_prime_pow hp (by omega), if_neg (by omega)]) hp, fA_pp hp]
   unfold chi
   split_ifs <;> first | omega | rfl
 
-noncomputable def mu2 : ArithmeticFunction ℤ := ArithmeticFunction.pmul ArithmeticFunction.moebius ArithmeticFunction.moebius
+noncomputable def mu2 : ArithmeticFunction ℤ := pmul mob mob
 
-lemma g_eq : ArithmeticFunction.pmul fA fA = Cb * mu2 := by
-  have hm2 : mu2.IsMultiplicative := ArithmeticFunction.isMultiplicative_moebius.pmul ArithmeticFunction.isMultiplicative_moebius
-  rw [ArithmeticFunction.IsMultiplicative.eq_iff_eq_on_prime_powers _ (fA_mult.pmul fA_mult) _ (Cb_mult.mul hm2)]
+lemma g_eq : pmul fA fA = Cb * mu2 := by
+  have hm2 : mu2.IsMultiplicative := isMultiplicative_moebius.pmul isMultiplicative_moebius
+  rw [IsMultiplicative.eq_iff_eq_on_prime_powers _ (fA_mult.pmul fA_mult) _ (Cb_mult.mul hm2)]
   intro p k hp
-  rw [conv_pp mu2 (by simp [mu2, ArithmeticFunction.pmul_apply]) 1 (fun p hp => by simp [mu2, ArithmeticFunction.pmul_apply, ArithmeticFunction.moebius_apply_prime hp])
-    (fun p k hp hk => by rw [mu2, ArithmeticFunction.pmul_apply, ArithmeticFunction.moebius_apply_prime_pow hp (by omega), if_neg (by omega)]; rfl) hp,
-    ArithmeticFunction.pmul_apply, fA_pp hp]
+  rw [conv_pp mu2 (by simp [mu2, pmul_apply]) 1 (fun p hp => by simp [mu2, pmul_apply, moebius_apply_prime hp])
+    (fun p k hp hk => by rw [mu2, pmul_apply, moebius_apply_prime_pow hp (by omega), if_neg (by omega)]; rfl) hp,
+    pmul_apply, fA_pp hp]
   unfold chi
   split_ifs <;> first | omega | rfl
 
 lemma mu2_sf (n : ℕ) : (mu2 n : ℝ) = sf n := by
   unfold mu2 sf
-  rw [ArithmeticFunction.pmul_apply]
+  rw [pmul_apply]
   split_ifs with h
-  · rw [ArithmeticFunction.moebius_apply_of_squarefree h, ← pow_add, Even.neg_one_pow ⟨_, rfl⟩]; norm_num
-  · rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree h]; norm_num
+  · rw [moebius_apply_of_squarefree h, ← pow_add, Even.neg_one_pow ⟨_, rfl⟩]; norm_num
+  · rw [moebius_eq_zero_of_not_squarefree h]; norm_num
 
 lemma conv_cube (h : ArithmeticFunction ℤ) (n N : ℕ) (hn : 1 ≤ n) (hN : n ≤ N) :
     ((Cb * h) n : ℝ) = ∑ m ∈ (Icc 1 N).filter (fun m => m ^ 3 ∣ n), (1:ℝ) * (h (n / m ^ 3) : ℝ) := by
@@ -746,25 +747,25 @@ lemma g_lim : Tendsto (fun N : ℕ => (∑ n ∈ Icc 1 N, (fA n : ℝ) ^ 2) / N)
   rw [← pow_sum 3 (fun _ => 1) sf N]
   congr 1
   refine sum_congr rfl fun n hn => ?_
-  have : (fA n : ℝ) ^ 2 = ((ArithmeticFunction.pmul fA fA n : ℤ) : ℝ) := by rw [ArithmeticFunction.pmul_apply]; push_cast; ring
+  have : (fA n : ℝ) ^ 2 = ((pmul fA fA n : ℤ) : ℝ) := by rw [pmul_apply]; push_cast; ring
   rw [this, g_eq, conv_cube _ n N (mem_Icc.1 hn).1 (mem_Icc.1 hn).2]
   exact sum_congr rfl fun m _ => by rw [mu2_sf]
 
 end PNT
 
-open PNT Filter Topology in
+open PNT Filter Topology Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a074796.main := by
   have h := ((g_lim.const_mul (1/2)).sub (f_lim.const_mul (1/2)))
   have e : (1:ℝ)/2 * (6 / Real.pi ^ 2 * z3) - 1/2 * 0 = 3 * (∑' m : ℕ, (1 : ℝ) / ((m : ℝ) + 1) ^ 3) / Real.pi ^ 2 := by
     unfold z3; push_cast; ring
   rw [e] at h
   refine h.congr fun N => ?_
-  rw [← mul_div_assoc, ← mul_div_assoc, ← sub_div, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  rw [← mul_div_assoc, ← mul_div_assoc, ← sub_div, mul_sum, mul_sum, ← sum_sub_distrib]
   congr 1
   unfold OMA.S_oeis_a074796.a
-  rw [Finset.card_filter, Nat.cast_sum]
-  refine Finset.sum_congr rfl fun n hn => ?_
-  have hn0 : n ≠ 0 := by have := (Finset.mem_Icc.1 hn).1; omega
+  rw [card_filter, Nat.cast_sum]
+  refine sum_congr rfl fun n hn => ?_
+  have hn0 : n ≠ 0 := by have := (mem_Icc.1 hn).1; omega
   rw [fA_apply n hn0]
   unfold chi
   have hlt : n.divisors.card % 3 < 3 := Nat.mod_lt _ (by norm_num)
