@@ -1,0 +1,11 @@
+{
+  "id": "mse4724176-weighted-power-roots",
+  "title": "Uniqueness of a root of an equation between weighted power sums",
+  "statement": "Let the finite collections of bases $x_i,y_j$ be real and at least $1$, and let the weights $p_i,q_j$ be nonnegative with each collection of weights summing to $1$. Suppose there is an $r_0\\in[0,1)$ for which $\\sum_i p_i x_i^{1-r_0}<\\sum_j q_j y_j^{1-r_0}$. Conjecture that $\\sum_i p_i x_i^{1-r}=\\sum_j q_j y_j^{1-r}$ has at most one solution $r\\in[0,1)$.",
+  "why_open": "The original author states the conjecture explicitly. The question has no posted solution or comments and no existing entry in this catalogue.",
+  "references": ["https://math.stackexchange.com/questions/4724176"],
+  "fields": ["Analysis"],
+  "authors": ["Florian Biermann"],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
