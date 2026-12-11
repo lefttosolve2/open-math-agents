@@ -15,4 +15,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_362279.main) := by
   haveI := (integrable_const_iff_isFiniteMeasure (hpos 0).ne').mp hc
   have hf := measure_lt_top (volume : Measure E) Set.univ
   change (volume : Measure (Fin 1 → ℝ)) Set.univ < ⊤ at hf
-  simpa [volume_pi, Measure.pi_univ, Fin.prod_univ_one, Real.volume_univ] using hf
+  simp_all

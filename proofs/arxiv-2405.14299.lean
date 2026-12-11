@@ -12,11 +12,7 @@ theorem deg_ge {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Decid
     (hex : ∀ j ∈ I, ∃ u ∈ P j, G.Adj w u) : I.card ≤ G.degree w := by
   classical
   let f : ℕ → V := fun j => if h : ∃ u ∈ P j, G.Adj w u then h.choose else w
-  have hf : ∀ j ∈ I, f j ∈ P j ∧ G.Adj w (f j) := by
-    intro j hj
-    have h := hex j hj
-    simp only [f, dif_pos h]
-    exact h.choose_spec
+  have hf : ∀ j ∈ I, f j ∈ P j ∧ G.Adj w (f j) := by grind
   rw [← G.card_neighborFinset_eq_degree]
   apply Finset.card_le_card_of_injOn f
   · intro j hj
@@ -37,18 +33,12 @@ theorem part1 (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Decida
   classical
   let P : ℕ → Set V := fun n => if h : n < t then T ⟨n, h⟩ else ∅
   have hPT : ∀ (n : ℕ) (h : n < t), P n = T ⟨n, h⟩ := fun n h => by simp only [P, dif_pos h]
-  have hPdisj : ∀ j k, j ≠ k → Disjoint (P j) (P k) := by
-    intro j k hjk
-    by_cases hj : j < t
-    · by_cases hk : k < t
-      · rw [hPT j hj, hPT k hk]; exact hdisj _ _ (fun h => hjk (by simpa using congrArg Fin.val h))
-      · simp only [P, dif_neg hk]; exact Set.disjoint_empty _
-    · simp only [P, dif_neg hj]; exact Set.empty_disjoint _
+  have hPdisj : ∀ j k, j ≠ k → Disjoint (P j) (P k) := by grind
   have hPdom : ∀ i j, i < j → j < t → ∀ w ∈ P j, ∃ u ∈ P i, G.Adj w u := by
     intro i j hij hj w hw
     rw [hPT j hj] at hw
     obtain ⟨u, hu, hadj⟩ := hdom ⟨i, by omega⟩ ⟨j, hj⟩ (by simpa using hij) w hw
-    exact ⟨u, by rw [hPT i (by omega)]; exact hu, hadj⟩
+    grind
   obtain ⟨x0, hx0⟩ := hne ⟨t - 1, by omega⟩
   let step : ℕ → V → V := fun k y => if h : ∃ u ∈ P (t - 2 - k), G.Adj y u then h.choose else y
   let g : ℕ → V := fun k => Nat.rec (motive := fun _ => V) x0 step k
@@ -69,8 +59,8 @@ theorem part1 (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Decida
       have hst : step k (g k) = hex.choose := dif_pos hex
       rw [hgs k, hst]
       refine ⟨?_, fun _ => ?_⟩
-      · rw [show t - 1 - (k + 1) = t - 2 - k by omega]; exact hex.choose_spec.1
-      · simp only [Nat.add_sub_cancel]; exact hex.choose_spec.2
+      · grind
+      · grind
   let v : Fin t → V := fun i => g (t - 1 - i.val)
   have hvmem : ∀ i : Fin t, v i ∈ T i := by
     intro i

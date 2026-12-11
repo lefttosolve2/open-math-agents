@@ -37,10 +37,10 @@ theorem card_le : Cardinal.mk ℝ ≤ Cardinal.mk (Quotient S) := by
   push Not at hlt
   have : Cardinal.mk (Quotient S) * Cardinal.aleph0 < Cardinal.mk ℝ := by
     apply Cardinal.mul_lt_of_lt
-    · rw [Cardinal.mk_real]; exact Cardinal.aleph0_le_continuum
+    · simp
     · exact hlt
-    · rw [Cardinal.mk_real]; exact Cardinal.aleph0_lt_continuum
-  exact absurd h1 (not_le.mpr this)
+    · simp
+  grind
 
 theorem exists_u : ∃ u : ℝ → ℝ, (∀ x, 0 ≤ u x ∧ u x ≤ 1) ∧ (∀ x, Irrational (u x)) ∧
     ∀ x x' : ℝ, x ∈ Set.Icc (0:ℝ) 1 → x' ∈ Set.Icc (0:ℝ) 1 → ∀ α β : ℚ,
@@ -48,20 +48,8 @@ theorem exists_u : ∃ u : ℝ → ℝ, (∀ x, 0 ≤ u x ∧ u x ≤ 1) ∧ (�
   classical
   obtain ⟨g⟩ := card_le
   let e : ℝ → Quotient S := fun x => if g x = Quotient.mk S 0 then g (x + 2) else g x
-  have he0 : ∀ x, e x ≠ Quotient.mk S 0 := by
-    intro x
-    simp only [e]
-    split_ifs with h
-    · intro h'; have := g.injective (h'.trans h.symm); linarith
-    · exact h
-  have hinj : ∀ x x', x ∈ Set.Icc (0:ℝ) 1 → x' ∈ Set.Icc (0:ℝ) 1 → e x = e x' → x = x' := by
-    intro x x' hx hx' h
-    simp only [e] at h
-    split_ifs at h with h1 h2 h2
-    · have := g.injective h; linarith [hx.1, hx.2, hx'.1, hx'.2]
-    · have := g.injective h; linarith [hx.1, hx.2, hx'.1, hx'.2]
-    · have := g.injective h; linarith [hx.1, hx.2, hx'.1, hx'.2]
-    · exact g.injective h
+  have he0 : ∀ x, e x ≠ Quotient.mk S 0 := by grind
+  have hinj : ∀ x x', x ∈ Set.Icc (0:ℝ) 1 → x' ∈ Set.Icc (0:ℝ) 1 → e x = e x' → x = x' := by grind
   have hirr : ∀ x, Irrational (Quotient.out (e x)) := by
     intro x ⟨q, hq⟩
     apply he0 x
@@ -159,7 +147,7 @@ theorem ρ_inj {n m : ℕ} {x x' : ℝ} (hx : x ∈ Set.Icc (0:ℝ) 1) (hx' : x'
     apply hnm
     unfold δ at e
     have : ((1:ℚ) / 2) ^ n = (1 / 2) ^ m := by linarith
-    exact pow_right_injective₀ (by norm_num) (by norm_num) this
+    simp_all
   have hd' : ((δ n : ℝ) - δ m) ≠ 0 := by
     intro e; apply hd; exact_mod_cast (sub_eq_zero.mp e)
   apply U_irr x
@@ -182,9 +170,6 @@ theorem F_rho {n : ℕ} {x : ℝ} (hx : x ∈ Set.Icc (0:ℝ) 1) : F (ρ n x) x 
   rw [dif_pos h]
   congr 1
   exact (ρ_inj hx hx (Nat.find_spec h.2)).1
-
-theorem F_nonneg (t x : ℝ) : 0 ≤ F t x := by
-  unfold F; split_ifs <;> positivity
 
 theorem F_zero_of_lt {t x : ℝ} (hx : x < 1 / 2) (h : ¬ ∃ n, ρ n x = t) : F t x = 0 := by
   unfold F
@@ -209,14 +194,12 @@ theorem tsum_const {x r : ℝ} (hx : x ∈ Set.Icc (0:ℝ) 1) (hx2 : x < 1 / 2)
         by_contra hc
         exact hr n ⟨ha, by linarith⟩
       rw [if_pos this, if_pos ha]
-    · rw [if_neg (by intro h; exact ha (le_trans b1 h)), if_neg ha]
+    · grind
   · intro t ht
     rw [Function.mem_support] at ht
     by_contra hc
     apply ht
-    have : ¬ ∃ n, ρ n x = t := by
-      rintro ⟨n, hn⟩
-      exact hc ⟨n, Subtype.ext hn⟩
+    have : ¬ ∃ n, ρ n x = t := by grind
     rw [F_zero_of_lt hx2 this]
     simp
 
@@ -406,4 +389,3 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_323713.main) := by
       exact summable_geometric_two.mul_left _
   have := h1.trans (h2.trans (h3.trans hsum.le))
   norm_num at this
-

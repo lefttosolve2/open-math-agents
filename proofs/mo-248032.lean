@@ -25,9 +25,9 @@ private noncomputable def point (x d : ℝ) : ℂ := Complex.exp ⟨-x^2*d, x*d�
 private lemma disk (x d : ℝ) (hd : 0 ≤ d) : Complex.normSq (point x d) ≤ 1 := by
   have hn : ‖point x d‖ ≤ 1 := by
     rw [point, Complex.norm_exp, Real.exp_le_one_iff]
-    exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) hd
+    nlinarith
   rw [Complex.normSq_eq_norm_sq]
-  nlinarith [norm_nonneg (point x d)]
+  simp_all
 
 private lemma sample (x d : ℝ) (hd : 0 ≤ d) (j : ℕ) :
     ((point x d)^j).re =
@@ -77,10 +77,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_248032.main := by
       exact hlo.trans_le (le_mul_of_one_le_left hd.le (by exact_mod_cast hj))
     · apply (Real.sqrt_lt' (Real.rpow_pos_of_pos hL A)).mpr
       have hcast : (j : ℝ) ≤ q := by exact_mod_cast hjq
-      exact (mul_le_mul_of_nonneg_right hcast hd.le).trans_lt (by linarith)
+      nlinarith
   have upper := fejer_bound M q z sampleBound (q+1) le_rfl
   have lower : 0 ≤ ∑ i, energy (z i) (q+1) := Finset.sum_nonneg (fun i _ =>
     (Complex.normSq_nonneg _).trans (energy_pos _ (disk _ _ hd.le) _))
   push_cast at upper
   rw [hq] at upper
-  nlinarith [Nat.cast_nonneg (α := ℝ) M]
+  grind

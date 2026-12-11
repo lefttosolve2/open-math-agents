@@ -25,18 +25,10 @@ theorem esth_iff {n k : ℕ} (x : Fin (k + 1) → Fin n) :
     IsEsthetic x ↔ (x 0 : ℕ) ≠ 0 ∧ Chain x := by
   unfold IsEsthetic Chain adj
   constructor
-  · rintro ⟨h0, h1⟩
-    refine ⟨?_, fun i => ?_⟩
-    · have := h0 (Nat.succ_pos k)
-      rwa [show (⟨0, Nat.succ_pos k⟩ : Fin (k + 1)) = 0 from Fin.ext (by simp)] at this
-    · have hh : (i.castSucc : ℕ) + 1 < k + 1 := by simp
-      have e : (⟨(i.castSucc : ℕ) + 1, hh⟩ : Fin (k + 1)) = i.succ := Fin.ext (by simp)
-      have := h1 i.castSucc hh
-      rw [e] at this
-      exact this
+  · grind
   · rintro ⟨h0, h1⟩
     refine ⟨fun h => ?_, fun i h => ?_⟩
-    · rwa [show (⟨0, h⟩ : Fin (k + 1)) = 0 from Fin.ext (by simp)]
+    · grind
     · have hi : (i : ℕ) < k := by omega
       have := h1 ⟨i, hi⟩
       have e1 : (⟨i, hi⟩ : Fin k).castSucc = i := Fin.ext (by simp)
@@ -66,10 +58,7 @@ theorem fiber {n k : ℕ} (q : Fin n → Prop) [DecidablePred q] :
   refine Finset.sum_congr rfl fun y _ => ?_
   rw [Finset.sum_eq_single (y 0)]
   · simp
-  · intro e _ he
-    rw [if_neg]
-    rintro ⟨h, -⟩
-    exact he h.symm
+  · grind
   · simp
 
 theorem P_zero {n : ℕ} (d : Fin n) : P n 0 d = 1 := by
@@ -91,8 +80,7 @@ theorem P_succ (n k : ℕ) (d : Fin n) :
   simp only [Fin.consEquiv, Equiv.coe_fn_mk, Fin.cons_zero, chain_cons]
   rw [Finset.sum_eq_single d]
   · simp
-  · intro a _ ha
-    exact Finset.sum_eq_zero fun y _ => by rw [if_neg]; rintro ⟨h, -⟩; exact ha h
+  · simp_all
   · simp
 
 theorem P_eq (n k : ℕ) : ∀ d, P n k d = s n k d := by
@@ -186,7 +174,7 @@ theorem general (n : ℕ) : ∃ d : ℕ, ∃ c : ℕ → ℤ, ∀ k : ℕ, 1 ≤
     rw [show m + 1 + j = (m + j) + 1 by ring, T_s]
     refine Finset.sum_congr rfl fun d _ => ?_
     rw [s_mat, hu]
-    by_cases hd : (d : ℕ) = 0 <;> simp [hd]
+    simp
   have hv := congrArg (fun M => ∑ d, u d * ((A n ^ m * M) *ᵥ fun _ => (1 : ℤ)) d) hp
   simp only [Matrix.sum_mulVec, Finset.sum_apply, Finset.mul_sum,
     Matrix.zero_mulVec, Pi.zero_apply, mul_zero, Finset.sum_const_zero] at hv
@@ -263,4 +251,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a377000.main := by
     simp only [Nat.reduceSubDiff]
     ring_nf at h ⊢
     linarith
-

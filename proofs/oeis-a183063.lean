@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a183063
--- Credit: @LordMike. Shortened from the proof by @xor2k.
 import Mathlib
+-- Credit: @LordMike. Shortened from the proof by @xor2k.
 open Finset Real
 
 
@@ -39,14 +39,10 @@ lemma cot_bound_pos {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) : |cot y - 1 / y| ≤ 
     calc y * |e1| ≤ y * (y ^ 4 * (5 / 96)) := by gcongr
       _ = y ^ 5 * (5 / 96) := by ring
       _ ≤ y ^ 3 * (5 / 96) := by gcongr
-  have hrhs : y ^ 3 * (3 / 4) ≤ sin y * y * y := by
-    have : y - y ^ 3 / 4 ≤ sin y := by
-      have : y ^ 3 / 6 ≤ y ^ 3 / 4 := by linarith
-      linarith
-    nlinarith [sq_nonneg y, mul_pos h0 h0, h5]
+  have hrhs : y ^ 3 * (3 / 4) ≤ sin y * y * y := by nlinarith
   have hb := abs_le.mp hye1
   rw [abs_le]
-  constructor <;> nlinarith [he2.1, he2.2, hb.1, hb.2, h5, hrhs]
+  grind
 
 lemma cot_bound {y : ℝ} (h1 : |y| ≤ 1) : |cot y - 1 / y| ≤ |y| := by
   rcases lt_trichotomy y 0 with h | h | h
@@ -80,12 +76,11 @@ lemma g_bound {k : ℕ} {x : ℝ} (hx : |x| ≤ 2 * ((k : ℝ) + 1)) :
   rw [key, abs_div, abs_of_pos hc]
   calc |cot (x / c) - 1 / (x / c)| / c ≤ |x / c| / c := by
         exact div_le_div_of_nonneg_right (cot_bound hy) hc.le
-    _ = |x| / c ^ 2 := by rw [abs_div, abs_of_pos hc]; ring
+    _ = |x| / c ^ 2 := by grind
 
 lemma g_tail_bound {N k : ℕ} {x : ℝ} (hx : |x| ≤ 2 * ((N : ℝ) + 1)) :
     |g (k + N) x| ≤ |x| * (1 / ((k : ℝ) + 1) ^ 2) := by
-  have hx' : |x| ≤ 2 * (((k + N : ℕ) : ℝ) + 1) := by
-    push_cast; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  have hx' : |x| ≤ 2 * (((k + N : ℕ) : ℝ) + 1) := by grind
   refine (g_bound hx').trans ?_
   rw [mul_one_div]
   apply div_le_div_of_nonneg_left (abs_nonneg _) (by positivity)
@@ -105,12 +100,8 @@ lemma lim_pole {n k m : ℕ} (hn1 : 1 ≤ n) (hn : n = 2 * (k + 1) * m) :
   have hc : 0 < c := by positivity
   set x0 : ℝ := Real.pi * n with hx0
   have hx0c : x0 = c * (m * Real.pi) := by rw [hx0, hn, hcdef]; push_cast; ring
-  have hx0ne : x0 ≠ 0 := by
-    rw [hx0]
-    have : (0 : ℝ) < n := by exact_mod_cast hn1
-    exact (mul_pos pi_pos this).ne'
-  have h1 : sinc (x0 / c - m * Real.pi) ≠ 0 := by
-    rw [hx0c, mul_div_cancel_left₀ _ hc.ne', sub_self, sinc_zero]; exact one_ne_zero
+  have hx0ne : x0 ≠ 0 := by positivity
+  have h1 : sinc (x0 / c - m * Real.pi) ≠ 0 := by aesop
   have hFc : Tendsto (fun x => sinc (x - x0) * cos (x / c - m * Real.pi) /
       sinc (x / c - m * Real.pi)) (𝓝 x0) (𝓝 (sinc (x0 - x0) *
       cos (x0 / c - m * Real.pi) / sinc (x0 / c - m * Real.pi))) := by
@@ -129,19 +120,12 @@ lemma lim_pole {n k m : ℕ} (hn1 : 1 ≤ n) (hn : n = 2 * (k + 1) * m) :
   rw [hFv, hsv, sub_zero] at hlim
   refine hlim.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with x hx
-  have hu : x / c - m * Real.pi ≠ 0 := by
-    intro h
-    apply hx
-    have : x = c * (m * Real.pi) := by
-      have := sub_eq_zero.mp h
-      field_simp at this; linarith
-    rw [this, ← hx0c]; exact Set.mem_singleton _
+  have hu : x / c - m * Real.pi ≠ 0 := by grind
   set u := x / c - m * Real.pi with hudef
-  have hxu : x - x0 = c * u := by rw [hudef, hx0c]; field_simp
+  have hxu : x - x0 = c * u := by grind
   have hxc : x / c = u + m * Real.pi := by rw [hudef]; ring
   have hsin : sin x = sin (c * u) := by
-    have : x = c * u + ((k + 1) * m : ℕ) * (2 * Real.pi) := by
-      push_cast; rw [← hxu, hx0c, hcdef]; ring
+    have : x = c * u + ((k + 1) * m : ℕ) * (2 * Real.pi) := by grind
     rw [this, sin_add_nat_mul_two_pi]
   simp only [g]
   rw [← hcdef, hxu, hxc, cot_eq_cos_div_sin, sin_add_nat_mul_pi,
@@ -160,33 +144,25 @@ lemma lim_reg {n k : ℕ} (hn1 : 1 ≤ n) (hnd : ¬ 2 * (k + 1) ∣ n) :
   set c : ℝ := 2 * ((k : ℝ) + 1) with hcdef
   have hc : 0 < c := by positivity
   set x0 : ℝ := Real.pi * n with hx0
-  have hx0ne : x0 ≠ 0 := by
-    rw [hx0]
-    have : (0 : ℝ) < n := by exact_mod_cast hn1
-    exact (mul_pos pi_pos this).ne'
+  have hx0ne : x0 ≠ 0 := by positivity
   have hs : sin (x0 / c) ≠ 0 := by
     intro h
     obtain ⟨j, hj⟩ := sin_eq_zero_iff.mp h
     apply hnd
-    have h2 : (j : ℝ) * c = n := by
-      rw [hx0] at hj
-      field_simp at hj
-      nlinarith [pi_pos]
+    have h2 : (j : ℝ) * c = n := by grind
     have h3 : (j * (2 * ((k : ℤ) + 1)) : ℤ) = (n : ℤ) := by
       have : ((j * (2 * ((k : ℤ) + 1)) : ℤ) : ℝ) = ((n : ℤ) : ℝ) := by
         push_cast; rw [← h2, hcdef]
       exact_mod_cast this
     have h4 : ((2 * (k + 1) : ℕ) : ℤ) ∣ (n : ℤ) := ⟨j, by push_cast; rw [← h3]; ring⟩
-    exact Int.natCast_dvd_natCast.mp h4
+    omega
   have hcont : ContinuousAt (fun x => sin x * g k x) x0 := by
     simp only [g, cot_eq_cos_div_sin]
     rw [← hcdef]
     apply continuous_sin.continuousAt.mul
     apply ContinuousAt.sub
-    · apply ContinuousAt.div_const
-      exact ContinuousAt.div (f := fun x => cos (x / c)) (g := fun x => sin (x / c))
-        (by fun_prop) (by fun_prop) hs
-    · exact continuousAt_const.div continuousAt_id hx0ne
+    · fun_prop
+    · fun_prop
   have := tendsto_nhdsWithin_of_tendsto_nhds (s := {x0}ᶜ) hcont.tendsto
   have hv : sin x0 = 0 := by rw [hx0, mul_comm, sin_nat_mul_pi]
   simp only [hv, zero_mul] at this
@@ -201,7 +177,7 @@ lemma card_eq (n : ℕ) (hn1 : 1 ≤ n) :
   · intro k hk
     simp only [coe_filter, mem_range, Set.mem_ofPred_eq] at hk
     simp only [coe_filter, Nat.mem_divisors, Set.mem_ofPred_eq]
-    exact ⟨⟨hk.2, by omega⟩, ⟨k + 1, by ring⟩⟩
+    grind
   · intro a _ b _ h
     simp only at h
     omega
@@ -209,19 +185,15 @@ lemma card_eq (n : ℕ) (hn1 : 1 ≤ n) :
     simp only [coe_filter, Nat.mem_divisors, Set.mem_ofPred_eq] at hd
     obtain ⟨⟨hdn, _⟩, e, he⟩ := hd
     have hdle := Nat.le_of_dvd (by omega) hdn
-    have hd0 : d ≠ 0 := by rintro rfl; simp at hdn; omega
+    have hd0 : d ≠ 0 := by aesop
     refine ⟨e - 1, ?_, ?_⟩
-    · simp only [coe_filter, mem_range, Set.mem_ofPred_eq]
-      refine ⟨by omega, ?_⟩
-      have : 2 * (e - 1 + 1) = d := by omega
-      rw [this]; exact hdn
+    · grind
     · simp only; omega
 
 
 lemma near_bound {n : ℕ} {x : ℝ} (hx : |x - Real.pi * n| < 1) :
     |x| ≤ 2 * (((2 * n : ℕ) : ℝ) + 1) := by
-  have h1 : |x| ≤ |Real.pi * n| + 1 := by
-    have := abs_sub_abs_le_abs_sub x (Real.pi * n); linarith
+  have h1 : |x| ≤ |Real.pi * n| + 1 := by grind
   rw [abs_of_nonneg (show (0 : ℝ) ≤ Real.pi * n by positivity)] at h1
   have : Real.pi * n ≤ 4 * n := by
     have := pi_le_four
@@ -236,7 +208,7 @@ lemma tendsto_f {n : ℕ} (hn1 : 1 ≤ n) :
   set N : ℕ := 2 * n with hN
   have hball : ∀ᶠ x in 𝓝 x0, |x - x0| < 1 := by
     filter_upwards [Metric.ball_mem_nhds x0 one_pos] with x hx
-    rwa [Metric.mem_ball, dist_eq] at hx
+    tauto
   have hsplit : ∀ᶠ x in 𝓝 x0, sin x * ∑' k : ℕ, g k x =
       ∑ k ∈ range N, sin x * g k x + sin x * ∑' k : ℕ, g (k + N) x := by
     filter_upwards [hball] with x hx
@@ -282,7 +254,7 @@ lemma tendsto_scale {n : ℕ} : Tendsto (fun x : ℝ => Real.pi * x) (𝓝[≠] 
   · filter_upwards [self_mem_nhdsWithin] with x hx
     intro h
     apply hx
-    exact mul_left_cancel₀ pi_ne_zero h
+    simp_all
 
 end OMA.P183063
 

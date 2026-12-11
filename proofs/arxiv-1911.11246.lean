@@ -19,7 +19,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1911_11246.main := by
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun _ _ => ?_
     rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+    grind
   have hscale (c : ℝ) (f : (Fin n → Bool) → ℝ) :
       expectation p (fun a => c * f a) = c * expectation p f := by
     simp only [expectation, Finset.mul_sum]
@@ -54,4 +54,4 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1911_11246.main := by
       rw [hmerit, hm]
       ring
     simp only [hpoint, hscale, hvar]
-    linear_combination ((n : ℝ) ^ 2 * k + 2) * (V - E ^ 2) * hk
+    grind

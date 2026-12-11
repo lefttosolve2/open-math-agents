@@ -11,8 +11,7 @@ private lemma digits_ok {n : ℕ} (hn : 1 ≤ n) (S : Finset ℕ) (hS : S ⊆ ra
   let f i := dAt n i + if i ∈ S then 1 else 0
   let L := (List.range n).map f
   have hf (i) : 0 < f i ∧ f i < 10 := by simp only [f, dAt]; split_ifs <;> decide
-  have hmem {x} (hx : x ∈ L) : 0 < x ∧ x < 10 := by
-    obtain ⟨i, _, rfl⟩ := List.mem_map.mp hx; exact hf i
+  have hmem {x} (hx : x ∈ L) : 0 < x ∧ x < 10 := by grind
   have hof (m) : Nat.ofDigits 10 ((List.range m).map f) = ∑ i ∈ range m, f i * 10 ^ i := by
     induction m with
     | zero => simp
@@ -23,13 +22,11 @@ private lemma digits_ok {n : ℕ} (hn : 1 ≤ n) (S : Finset ℕ) (hS : S ⊆ ra
     congr 2
     ext i
     simp only [mem_filter, mem_range]
-    exact ⟨And.right, fun hi => ⟨by have := mem_range.mp (hS hi); omega, hi⟩⟩
+    grind
   rw [GoodDigits, ← hval, Nat.digits_ofDigits 10 (by decide) _ (fun _ h => (hmem h).2)
     (fun h => (hmem (List.getLast_mem h)).1.ne')]
   refine ⟨by simp [L], fun r hr hrn => ?_⟩
-  have hget : L.reverse.getD (r - 1) 0 = f (n - r) := by
-    rw [List.getD_eq_getElem _ _ (by simp [L]; omega), List.getElem_reverse]
-    simp [L, show n - 1 - (r - 1) = n - r by omega]
+  have hget : L.reverse.getD (r - 1) 0 = f (n - r) := by grind
   rw [hget]
   rcases eq_or_lt_of_le hr with rfl | hr₂
   · have : n - 1 ∉ S := fun h => (mem_range.mp (hS h)).false
@@ -70,9 +67,7 @@ private lemma odd_cover {q v L : ℕ} (hc : q.Coprime 10) (hL : q - 1 ≤ L) (hq
     induction l with
     | zero => exact (min_le_left _ _).trans (card_pos.mpr ⟨0, memR.mpr ⟨∅, by simp⟩⟩)
     | succ l ih =>
-      have mono : R l ⊆ R (l + 1) := fun a ha => by
-        obtain ⟨S, hS, hs⟩ := memR.mp ha
-        exact memR.mpr ⟨S, hS.trans (range_mono (by omega)), hs⟩
+      have mono : R l ⊆ R (l + 1) := fun a ha => by grind
       by_cases he : R (l + 1) = R l
       · -- No new residue: the old residues contain every multiple of the unit w l.
         obtain ⟨u, hu⟩ : IsUnit (w l) := ((ZMod.isUnit_iff_coprime 10 q).mpr hc.symm).pow _
@@ -93,7 +88,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a113572.main := by
   intro n hn h5
   by_cases hd : 5 ∣ n
   · obtain ⟨t, rfl⟩ := hd
-    obtain rfl : t = 1 := by by_contra h; exact h5 ⟨t, by omega, rfl⟩
+    obtain rfl : t = 1 := by grind
     exact ⟨12285, by decide, by decide, fun r hr hr' => by interval_cases r <;> decide⟩
   -- Split n = 2^v q: low positions fix the 2-part, positions v.. fix the odd part.
   set v := n.factorization 2
@@ -111,9 +106,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a113572.main := by
   set C := ∑ i ∈ range n, dAt n i * 10 ^ i + ∑ i ∈ S, 10 ^ i
   obtain ⟨A, hA, hAq⟩ := odd_cover (v := v) hq10 le_rfl hq (-(C : ZMod q))
   let T := A.map (addLeftEmbedding v)
-  have hdis : Disjoint S T := disjoint_left.mpr fun i hi ht => by
-    obtain ⟨j, -, rfl⟩ := mem_map.mp ht
-    have := mem_range.mp (hS hi); simp at this
+  have hdis : Disjoint S T := disjoint_left.mpr fun i hi ht => by grind
   refine ⟨_, ?_, digits_ok hn (S ∪ T) fun i hi => ?_⟩
   · have : 2 ^ v * q ∣ C + ∑ i ∈ T, 10 ^ i := (h2q.pow_left v).mul_dvd_of_dvd_of_dvd
       (dvd_add hS2 (dvd_sum fun i hi => by
@@ -123,7 +116,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a113572.main := by
         rw [Nat.cast_add, Nat.cast_sum, sum_map]; simp [hAq]))
     rw [hnq] at this
     rwa [sum_union hdis, ← add_assoc]
-  · rcases mem_union.mp hi with h | h
-    · have := mem_range.mp (hS h); simp; omega
-    · obtain ⟨j, hj, rfl⟩ := mem_map.mp h
-      have := mem_range.mp (hA hj); simp; omega
+  · grind

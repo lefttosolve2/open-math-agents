@@ -15,7 +15,7 @@ private theorem all_nonedge_constraints {V : Type*} [Fintype V]
   classical
   have hsubset : avoided adj k z ⊆ nonedges adj := by
     unfold avoided
-    exact Finset.filter_subset _ _
+    simp
   apply Finset.eq_of_subset_of_card_le hsubset
   by_contra! hc
   have hn : (selected k z).card ≤ Fintype.card V := Finset.card_le_univ _
@@ -51,8 +51,7 @@ private theorem lower_inequality {V : Type*} [Fintype V]
 
 private theorem remaining_nonneg (k : ℕ) : 0 ≤ 1 - (k : ℝ) * (threshold k) ^ 2 := by
   have hden : 0 < ((k : ℝ) + 1) ^ 2 := by positivity
-  have hb : (k : ℝ) ≤ ((k : ℝ) + 1) ^ 2 := by
-    nlinarith [Nat.cast_nonneg (α := ℝ) k, sq_nonneg (k : ℝ)]
+  have hb : (k : ℝ) ≤ ((k : ℝ) + 1) ^ 2 := by nlinarith
   apply sub_nonneg.mpr
   have hfrac : (k : ℝ) / ((k : ℝ) + 1) ^ 2 ≤ 1 :=
     (div_le_one hden).mpr hb
@@ -66,15 +65,7 @@ private theorem upper_inequality {V : Type*} [Fintype V] (adj : V → V → Prop
   let z : Option V → ℝ := fun
     | none => Real.sqrt (1 - (k : ℝ) * (threshold k) ^ 2)
     | some i => if i ∈ s then threshold k else 0
-  have hsum : (∑ i : V, (z (some i)) ^ 2) = (k : ℝ) * (threshold k) ^ 2 := by
-    calc
-      _ = ∑ i : V, if i ∈ s then (threshold k) ^ 2 else 0 := by
-        apply Finset.sum_congr rfl
-        intro i _
-        by_cases hi : i ∈ s <;> simp [z, hi]
-      _ = ∑ i ∈ s, (threshold k) ^ 2 := by
-        rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter]
-      _ = _ := by simp [hsize, nsmul_eq_mul]
+  have hsum : (∑ i : V, (z (some i)) ^ 2) = (k : ℝ) * (threshold k) ^ 2 := by aesop
   have hselected : selected k z = s := by
     ext i
     by_cases hi : i ∈ s
@@ -112,4 +103,3 @@ theorem solution : type_of% @OMA.S_mo_131182.main := by
 end SphereReduction
 
 theorem OMA.solution : type_of% @OMA.S_mo_131182.main := SphereReduction.solution
-

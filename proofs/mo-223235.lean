@@ -6,8 +6,7 @@ private lemma eqn (a b c x y : ℂ) : Swaps a b c x y ↔ x*y*c+(x+y)*(-a)+(-b)=
   constructor
   · intro h
     linear_combination -h.1
-  · intro h
-    constructor <;> linear_combination -h
+  · grind
 private lemma rows (z : Fin 6 → ℂ) (p : OMA.S_mo_223235.Ordering) (v : Fin 3 → ℂ) :
     (triples z p).mulVec v = 0 ↔
     Swaps (-v 1) (-v 2) (v 0) (z (p 0)) (z (p 1)) ∧
@@ -27,10 +26,7 @@ private lemma regular (a b c x y u w : ℂ) (h : Swaps a b c x y) (j : Swaps a b
   have f : ∀ X Y, Swaps a b c X Y → (c*X-a)*(c*Y-a)=0 := by
     intro X Y H
     linear_combination -c * H.1 + bad
-  have aux : ∀ X Y : ℂ, c*X-a=0 → c*Y-a=0 → X=Y := by
-    intro X Y H J
-    apply mul_left_cancel₀ hc
-    linear_combination H-J
+  have aux : ∀ X Y : ℂ, c*X-a=0 → c*Y-a=0 → X=Y := by grind
   rcases mul_eq_zero.mp (f _ _ h) with H|H <;> rcases mul_eq_zero.mp (f _ _ j) with J|J
   · exact hxu (aux _ _ H J)
   · exact hxw (aux _ _ H J)
@@ -58,9 +54,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_223235.main := by
     fin_cases i <;> simp_all
   · rintro ⟨a,b,c,hn,p,hp,H,J,K⟩
     refine ⟨p,hp,Matrix.exists_mulVec_eq_zero_iff.mp ⟨![c,-a,-b],?_,(rows ..).mpr ?_⟩⟩
-    · intro h
-      have hc := congrFun h 0
-      have ha := congrFun h 1
-      simp at hc ha
-      exact hn (by simp [hc,ha])
-    · simpa using And.intro H (And.intro J K)
+    · aesop
+    · simp_all
