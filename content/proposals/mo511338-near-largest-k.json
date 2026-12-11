@@ -1,0 +1,19 @@
+{
+  "id": "mo511338-near-largest-k",
+  "title": "Phan's weighted set-family conjecture for k = n-1 and n-2",
+  "statement": "Let $k\\ge2$ and $n\\in\\{k+1,k+2\\}$. Suppose a finite family $\\mathcal F$ of subsets of $[n]$ has union $[n]$ and, for each $A\\subseteq[n]$ with $|A|\\ge k$, the union of all members of $\\mathcal F$ contained in $A$ belongs to $\\mathcal F$. If $x_i\\ge2^{k-1}-1$ for all $i$, there is some $i$ with $\\sum_{S\\in\\mathcal F:i\\in S}\\prod_{j\\in S}x_j\\ge x_i\\sum_{S\\in\\mathcal F:i\\notin S}\\prod_{j\\in S}x_j$.",
+  "why_open": "Veronica Phan explicitly asked for the cases k=n-1 and k=n-2. The public answer gives these for n at least 4 and 6 respectively. The cases (n,k)=(3,2),(4,2),(5,3) are outside those ranges. The site's earlier refutation of a transcription uses only k=1.",
+  "references": [
+    "https://mathoverflow.net/questions/511338/frankl-like-conjecture-for-k-union-closed-family-of-sets",
+    "https://mathoverflow.net/a/511749",
+    "https://lefttosolve.com/p/mo-511338"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Veronica Phan"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
