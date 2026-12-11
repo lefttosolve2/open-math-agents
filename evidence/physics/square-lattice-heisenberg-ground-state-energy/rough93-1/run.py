@@ -1005,19 +1005,26 @@ def verify_moment_lower():
     assert p_lo * p_lo < D * q * q < p_hi * p_hi, "Exact sqrt(D) enclosure failed!"
 
     all_keys = set(acc_a.keys()) | set(acc_b.keys()) | {nn_ckey}
-    l1_num = 0
-    for k in all_keys:
-        A = (obj_nn if k == nn_ckey else 0) - acc_a[k]
-        B = -acc_b[k]
-        v1 = abs(q * A + B * p_lo)
-        v2 = abs(q * A + B * p_hi)
-        l1_num += v1 if v1 >= v2 else v2
-
     const_hi = q * const_a + const_b * (p_hi if const_b >= 0 else p_lo)
     denom = 2 * scale_S * scale_S * q
-    lb_exact = Fraction(-const_hi - l1_num, denom)
-    # Round OUTWARD (downward) to a clean 12-digit decimal rational: floor(lb * 10^9) / 10^9 <= lb_exact
-    dec_scale = 10 ** 12
+
+    def residual_bound(scale):
+        num, den = scale.numerator, scale.denominator
+        residual = 0
+        for k in all_keys:
+            A = (den * obj_nn if k == nn_ckey else 0) - num * acc_a[k]
+            B = -num * acc_b[k]
+            residual += max(abs(q * A + B * p_lo), abs(q * A + B * p_hi))
+        return Fraction(-num * const_hi - residual, den * denom), residual
+
+    lb_exact, l1_num = residual_bound(Fraction(1))
+    midpoint_nn = 2*q*acc_a[nn_ckey] + (p_lo+p_hi)*acc_b[nn_ckey]
+    if midpoint_nn > 0:
+        normalized, _ = residual_bound(Fraction(2*q*obj_nn, midpoint_nn))
+        print(f"  Exact rescaling gain: {float(max(0, normalized-lb_exact)):.3e}",
+              file=sys.stderr, flush=True)
+        lb_exact = max(lb_exact, normalized)
+    dec_scale = 10 ** 15
     lo_num = (lb_exact.numerator * dec_scale) // lb_exact.denominator
     lo_clean = Fraction(lo_num, dec_scale)
     assert lo_clean <= lb_exact, "Outward rounding check failed!"
@@ -1026,7 +1033,7 @@ def verify_moment_lower():
     hi_clean = Fraction(-1, 2)
     assert lo_clean < hi_clean
 
-    lo_str = f"{'-' if lo_num < 0 else ''}{abs(lo_num) // dec_scale}.{abs(lo_num) % dec_scale:012d}"
+    lo_str = f"{'-' if lo_num < 0 else ''}{abs(lo_num) // dec_scale}.{abs(lo_num) % dec_scale:015d}"
     print(f"  Exact rational LB = {float(lb_exact):.12f}, ||delta||_1 = {float(Fraction(l1_num, denom)):.3e}", file=sys.stderr, flush=True)
     print(f"  Certified interval: [{lo_str}, -1/2]", file=sys.stderr, flush=True)
     return lo_str
@@ -1297,7 +1304,7 @@ def upper_bound(data):
     for op,r,den in terms:diff+=((post.T@op@post-op).T*r).sum()/den
     cross=second_layer_cross(rights,u,1,post,1)
     bound=(base+(diff+cross)/(8*w)).fractions()[1]+(12+Fraction(96,w))*eta
-    return Fraction(-((-bound.numerator*10**9)//bound.denominator),10**9)
+    return Fraction(-((-bound.numerator*10**12)//bound.denominator),10**12)
 
 def unpack(encoded):
     raw=lzma.decompress(encoded);start=4+int.from_bytes(raw[:4],'big')
