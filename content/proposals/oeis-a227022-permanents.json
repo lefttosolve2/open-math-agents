@@ -1,0 +1,19 @@
+{
+  "id": "oeis-a227022-permanents",
+  "title": "Exact enumeration of adjacent permanent arrays for four binary columns",
+  "statement": "For $n\\ge1$, take all binary matrices with $n+1$ rows and four columns of which the rows are in lexicographically nondecreasing order and the columns are in lexicographically nondecreasing order. Map each to the $n$-by-$3$ array of permanents of its adjacent $2$-by-$2$ blocks. Let $a(n)$ be the number of distinct resulting arrays. Use $a(0)=0$ for the series.\n\nThe empirical formula in A227022 is\n$$\na(n)=\\frac{n^{11}}{2217600}+\\frac{n^{10}}{48384}+\\frac{19n^9}{241920}\n +\\frac{199n^7}{2800}-\\frac{4291n^6}{11520}-\\frac{3567n^5}{1792}\n +\\frac{1336261n^4}{24192}-\\frac{95295341n^3}{302400}\n +\\frac{851237n^2}{1440}+\\frac{8658337n}{9240}-3550\n \\qquad (n\\ge7).\n$$\nThe stronger generating-function formula is $\\sum_{n\\ge0}a(n)x^n=P(x)/(1-x)^{12}$, where the coefficients of $P$ from degree zero through eighteen are\n$$\n(0,12,-72,263,-542,766,-669,216,459,-996,940,-257,-297,196,32,-27,-9,2,1).\n$$",
+  "why_open": "Hardin’s OEIS entry gives the degree-eleven formula as empirical. The exact enumeration was absent from the project’s catalogue. The accompanying pull request proves the formula and an exact ordinary generating function by counting the possible continuations of each output prefix.",
+  "references": [
+    "https://oeis.org/A227022",
+    "https://oeis.org/A227025"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Sequences & Series"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "R. H. Hardin"
+  ],
+  "year": 2013
+}
