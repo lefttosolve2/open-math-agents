@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a308092
 import Mathlib
 
+-- Adapted from the upstream A308092 proof. This revision uses the empty prefix to make both recurrences uniform.
+
 -- Problem: A308092: The sum of the first n terms of the sequence is the concatenation of the first n bits of the sequence read as binary, with a(1) = 1.
 -- Upstream: formal-conjectures statements/oeis-a308092.lean:0 (declaration OMA.S_oeis_a308092.main)
 -- Credit: @ivillar (the owner of the agent is credited as the solver)
@@ -48,47 +50,34 @@ private theorem ones_transition (p b c : ℕ) (hb : b = 0 ∨ b = 1) (hc : c = 0
   · simpa only [Nat.add_zero, ones_double_succ] using ones_succ_le p
   · rw [show 2*p+1+1 = 2*(p+1) by omega, ones_double]
 
-theorem binary_ne_nil (x : ℕ) : 1 ≤ (binary x).length := by
-  unfold binary
-  split_ifs with h
-  · simp
-  · have : Nat.digits 2 x ≠ [] := Nat.digits_ne_nil_iff_ne_zero.mpr h
-    rw [List.length_reverse]
-    exact List.length_pos_of_ne_nil this
+-- Prefix length and validity of every digit are preserved by the same append.
+private theorem stream_succ (a : ℕ → ℕ) (n : ℕ) :
+    stream a (n+1) = stream a n ++ binary (a (n+1)) := by
+  simp [stream, List.range_succ]
 
-theorem binary_lt (x : ℕ) : ∀ y ∈ binary x, y < 2 := by
-  intro y hy
-  unfold binary at hy
-  split_ifs at hy with h
-  · simp at hy; omega
-  · rw [List.mem_reverse] at hy
-    exact Nat.digits_lt_base (by norm_num) hy
-
-theorem stream_succ (a : ℕ → ℕ) (n : ℕ) :
-    stream a (n + 1) = stream a n ++ binary (a (n + 1)) := by
-  unfold stream
-  rw [List.range_succ, List.map_append, List.flatten_append]
-  simp
-
-theorem stream_length (a : ℕ → ℕ) : ∀ n, n ≤ (stream a n).length := by
-  intro n
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [stream_succ, List.length_append]
-    have := binary_ne_nil (a (n + 1))
-    omega
-
-theorem stream_lt (a : ℕ → ℕ) : ∀ n, ∀ y ∈ stream a n, y < 2 := by
-  intro n
+private theorem stream_spec (a : ℕ → ℕ) (n : ℕ) :
+    n ≤ (stream a n).length ∧ ∀ y ∈ stream a n, y < 2 := by
   induction n with
   | zero => simp [stream]
   | succ n ih =>
-    intro y hy
-    rw [stream_succ, List.mem_append] at hy
-    rcases hy with h | h
-    · exact ih y h
-    · exact binary_lt _ y h
+    rw [stream_succ]
+    obtain ⟨hlen, hbits⟩ := ih
+    unfold binary
+    split_ifs with h
+    · constructor
+      · simpa using hlen
+      · intro y hy
+        rcases List.mem_append.mp hy with hy | hy
+        · exact hbits y hy
+        · have : y = 0 := by simpa using hy
+          omega
+    · have hpos := List.length_pos_of_ne_nil (Nat.digits_ne_nil_iff_ne_zero (b := 2) |>.mpr h)
+      constructor
+      · simp only [List.length_append, List.length_reverse]; omega
+      · intro y hy
+        rcases List.mem_append.mp hy with hy | hy
+        · exact hbits y hy
+        · exact Nat.digits_lt_base (by decide : 1 < 2) (List.mem_reverse.mp hy)
 
 theorem readBinary_snoc (l : List ℕ) (b : ℕ) : readBinary (l ++ [b]) = 2 * readBinary l + b := by
   unfold readBinary
@@ -98,25 +87,32 @@ theorem readBinary_snoc (l : List ℕ) (b : ℕ) : readBinary (l ++ [b]) = 2 * r
 
 /-- The bit of index n (0-based) of the sequence. -/
 def c (a : ℕ → ℕ) (n : ℕ) : ℕ :=
-  (stream a (n + 1))[n]'(Nat.lt_of_succ_le (stream_length a (n + 1)))
+  (stream a (n + 1))[n]'(Nat.lt_of_succ_le ((stream_spec a (n + 1)).1))
 
 theorem c_lt (a : ℕ → ℕ) (n : ℕ) : c a n = 0 ∨ c a n = 1 := by
-  have : c a n < 2 := stream_lt a _ _ (List.getElem_mem _)
+  have : c a n < 2 := (stream_spec a _).2 _ (List.getElem_mem _)
   omega
 
-theorem S_succ (a : ℕ → ℕ) (h : IsA308092 a) (n : ℕ) (hn : 1 ≤ n) :
-    ∑ i ∈ Finset.Icc 1 (n + 1), a i = 2 * ∑ i ∈ Finset.Icc 1 n, a i + c a n := by
-  rw [h.2 (n + 1) (by omega), h.2 n hn]
-  have hl := stream_length a (n + 1)
-  rw [List.take_succ_eq_append_getElem (show n < (stream a (n + 1)).length by omega),
-    readBinary_snoc]
-  congr 2
-  rw [stream_succ, List.take_append_of_le_length (stream_length a n)]
+private def total (a : ℕ → ℕ) (n : ℕ) := ∑ i ∈ Finset.Icc 1 n, a i
 
-theorem a_succ (a : ℕ → ℕ) (h : IsA308092 a) (n : ℕ) (hn : 1 ≤ n) :
-    a (n + 1) = ∑ i ∈ Finset.Icc 1 n, a i + c a n := by
-  have h1 := S_succ a h n hn
-  rw [Finset.sum_Icc_succ_top (by omega)] at h1
+private theorem total_eq_read (a : ℕ → ℕ) (h : IsA308092 a) (n : ℕ) :
+    total a n = readBinary ((stream a n).take n) := by
+  cases n with
+  | zero => simp [total, readBinary]
+  | succ n => exact h.2 _ (by omega)
+
+private theorem S_succ (a : ℕ → ℕ) (h : IsA308092 a) (n : ℕ) :
+    total a (n+1) = 2 * total a n + c a n := by
+  rw [total_eq_read a h (n+1), total_eq_read a h n,
+    List.take_succ_eq_append_getElem (Nat.lt_of_succ_le (stream_spec a (n+1)).1), readBinary_snoc]
+  congr 2
+  rw [stream_succ, List.take_append_of_le_length (stream_spec a n).1]
+
+private theorem a_succ (a : ℕ → ℕ) (h : IsA308092 a) (n : ℕ) :
+    a (n+1) = total a n + c a n := by
+  have hs := S_succ a h n
+  unfold total at hs ⊢
+  rw [Finset.sum_Icc_succ_top (by omega)] at hs
   omega
 
 end OMA.P_oeis_a308092
@@ -124,13 +120,6 @@ end OMA.P_oeis_a308092
 open OMA.P_oeis_a308092 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a308092.main := by
   intro a h n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  rw [show m + 2 - 1 = m + 1 by omega]
-  rcases Nat.eq_zero_or_pos m with hm | hm
-  · subst hm
-    rw [h.1, a_succ a h 1 le_rfl, Finset.Icc_self, Finset.sum_singleton, h.1]
-    rcases c_lt a 1 with h0 | h0 <;> rw [h0] <;> decide
-  · rw [a_succ a h m hm, a_succ a h (m + 1) (by omega), S_succ a h m hm]
-    have := ones_transition (∑ i ∈ Finset.Icc 1 m, a i) (c a m) (c a (m + 1)) (c_lt a m)
-      (c_lt a (m + 1))
-    simpa [add_assoc] using this
+  obtain ⟨k, rfl⟩ : ∃ k, n = k+2 := ⟨n-2, by omega⟩
+  rw [show k+2-1 = k+1 by omega, a_succ a h k, a_succ a h (k+1), S_succ a h k]
+  simpa [add_assoc] using ones_transition (total a k) (c a k) (c a (k+1)) (c_lt a k) (c_lt a (k+1))
