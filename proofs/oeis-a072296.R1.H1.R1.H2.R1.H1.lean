@@ -9,152 +9,152 @@ theorem OMA.solution : OMA.R_oeis_a072296_R1_H1_R1_H2_R1.H1 := by
   intro m h1 h2 hm
   interval_cases m
   · omega
-  · exact ⟨3, 59, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 59, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 61, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 61, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨7, 61, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, 61, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 67, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 67, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 71, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 71, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 73, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 73, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨7, 73, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, 73, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 79, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 79, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 83, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 83, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨5, 83, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, 83, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 89, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 89, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨5, 89, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, 89, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨19, 79, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, 79, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 97, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 97, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 101, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 101, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 103, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 103, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 107, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 107, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 109, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 109, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 113, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 113, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨5, 113, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, 113, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨13, 109, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, 109, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨11, 113, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, 113, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨19, 109, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, 109, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 127, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 127, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 131, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 131, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨5, 131, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, 131, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 137, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 137, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 139, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 139, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨7, 139, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, 139, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨11, 137, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, 137, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 149, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 149, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 151, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 151, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨7, 151, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, 151, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 157, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 157, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨7, 157, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, 157, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 163, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 163, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 167, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 167, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨5, 167, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, 167, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 173, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 173, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨5, 173, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, 173, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 179, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 179, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 181, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 181, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨7, 181, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, 181, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨11, 179, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, 179, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 191, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 191, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 193, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 193, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨3, 197, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 197, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨3, 199, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨3, 199, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
   · omega
-  · exact ⟨7, 199, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, 199, ?_, ?_, ?_⟩ <;> norm_num
   · omega
-  · exact ⟨11, 197, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, 197, ?_, ?_, ?_⟩ <;> norm_num
   · omega
   · omega
