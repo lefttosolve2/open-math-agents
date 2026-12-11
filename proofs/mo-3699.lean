@@ -1,14 +1,12 @@
 import OMAStatements.S_mo_3699
-import Mathlib
 
 theorem OMA.solution : type_of% @OMA.S_mo_3699.main := by
   intro θ φ hθ
   constructor
-  · rw [le_div_iff₀ hθ]
-    have h := Real.cos_le_one (θ - φ)
-    rw [Real.cos_sub] at h
-    have : (Real.cos φ + Real.sin φ * (Real.sin θ / Real.cos θ)) * Real.cos θ = Real.cos θ * Real.cos φ + Real.sin θ * Real.sin φ := by field_simp
-    linarith
+  · apply (le_div_iff₀ hθ).2
+    rw [add_mul, mul_assoc, div_mul_cancel₀ _ hθ.ne', ← Real.cos_sub]
+    exact Real.cos_le_one (φ - θ)
   · intro hφ
-    field_simp
-    nlinarith [Real.sin_sq_add_cos_sq φ]
+    apply (eq_div_iff hφ.ne').2
+    rw [add_mul, mul_assoc, div_mul_cancel₀ _ hφ.ne']
+    simpa only [pow_two] using Real.cos_sq_add_sin_sq φ

@@ -1,56 +1,40 @@
 import OMAStatements.S_arxiv_1804_05479
 import Mathlib
 
-namespace OMA.P_arxiv_1804_05479
-
 open OMA.S_arxiv_1804_05479
 
-theorem er_neg (r u v : ℝ) (hr : r ≠ 0) (h : u ≠ v) :
-    exitRatio (-r) u v = -1 - exitRatio r u v := by
-  unfold exitRatio
-  have e1 : Real.exp (-2 * -r * u) = (Real.exp (-2 * r * u))⁻¹ := by
-    rw [← Real.exp_neg]; ring_nf
-  have e2 : Real.exp (-2 * -r * v) = (Real.exp (-2 * r * v))⁻¹ := by
-    rw [← Real.exp_neg]; ring_nf
-  rw [e1, e2]
-  have hA : Real.exp (-2 * r * u) ≠ 0 := Real.exp_ne_zero _
-  have hB : Real.exp (-2 * r * v) ≠ 0 := Real.exp_ne_zero _
-  have hne : Real.exp (-2 * r * v) - Real.exp (-2 * r * u) ≠ 0 := by
-    intro hc
-    have h1 : Real.exp (-2 * r * v) = Real.exp (-2 * r * u) := by linarith
-    have h2 := Real.exp_injective h1
-    have h3 : r * (u - v) = 0 := by linarith
-    rcases mul_eq_zero.mp h3 with h4 | h4
-    · exact hr h4
-    · exact h (by linarith)
-  have hne2 : (Real.exp (-2 * r * v))⁻¹ - (Real.exp (-2 * r * u))⁻¹ ≠ 0 := by
-    rw [inv_sub_inv hB hA]
-    exact div_ne_zero (fun hc => hne (by linarith)) (mul_ne_zero hB hA)
-  generalize Real.exp (-2 * r * u) = A at hA hne hne2 ⊢
-  generalize Real.exp (-2 * r * v) = B at hB hne hne2 ⊢
-  have hne3 : A - B ≠ 0 := fun hc => hne (by linarith)
-  rw [inv_sub_inv hB hA, div_div_eq_mul_div]
-  field_simp
-  ring
+private lemma ratio_alg (A B : ℝ) (ha : A ≠ 0) (hb : B ≠ 0) (hd : B - A ≠ 0) :
+    A⁻¹ / (B⁻¹ - A⁻¹) = -1 - A / (B - A) := by
+  field_simp [ha, hb, hd]
+  ring_nf
+  field_simp [hd]
+  apply (div_eq_iff (show -B + A ≠ 0 by intro hz; apply hd; linarith)).2
+  norm_num
 
-theorem solution_main : type_of% @OMA.S_arxiv_1804_05479.main := by
-  intro x a b drift variance hbx hxa hd hv
-  have hr : drift / variance ≠ 0 := div_ne_zero hd hv.ne'
-  have hneg : -drift / variance = -(drift / variance) := neg_div _ _
-  have hab : a ≠ b := by intro h; linarith
-  have hxb : x ≠ b := by intro h; linarith
-  have hax : a ≠ x := by intro h; linarith
+private lemma exitRatio_neg (rho u v : ℝ) (h : rho ≠ 0) (huv : u ≠ v) :
+    exitRatio (-rho) u v = -1 - exitRatio rho u v := by
+  unfold exitRatio
+  rw [show -2 * -rho * u = -(-2 * rho * u) by ring, show -2 * -rho * v = -(-2 * rho * v) by ring, Real.exp_neg, Real.exp_neg]
+  apply ratio_alg _ _ (Real.exp_ne_zero _) (Real.exp_ne_zero _)
+  intro hz
+  have he := Real.exp_injective (sub_eq_zero.mp hz)
+  exact huv (mul_left_cancel₀ (mul_ne_zero (by norm_num : (-2 : ℝ) ≠ 0) h) he.symm)
+
+theorem OMA.solution : type_of% @OMA.S_arxiv_1804_05479.main := by
+  intro x a b drift variance hbx hxa hdr hv
+  have hr : drift / variance ≠ 0 := div_ne_zero hdr (ne_of_gt hv)
+  have hab : a ≠ b := by linarith
+  have hxb : x ≠ b := by linarith
+  have hax : a ≠ x := by linarith
+  have eab := exitRatio_neg (drift / variance) a b hr hab
+  have exb := exitRatio_neg (drift / variance) x b hr hxb
+  have eax := exitRatio_neg (drift / variance) a x hr hax
   constructor
   · unfold upperMean
-    rw [hneg, er_neg _ _ _ hr hab, er_neg _ _ _ hr hxb]
-    field_simp
+    rw [show -drift / variance = -(drift / variance) by ring, eab, exb]
+    field_simp [hdr]
     ring
   · unfold lowerMean
-    rw [hneg, er_neg _ _ _ hr hab, er_neg _ _ _ hr hax]
-    field_simp
+    rw [show -drift / variance = -(drift / variance) by ring, eab, eax]
+    field_simp [hdr]
     ring
-
-end OMA.P_arxiv_1804_05479
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_1804_05479.main :=
-  OMA.P_arxiv_1804_05479.solution_main

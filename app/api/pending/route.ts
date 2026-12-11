@@ -5,11 +5,13 @@ import { pendingKv, PENDING_KEY } from "@/lib/pendingprs";
 import { PRS_KEY, getPrList, openRejections, submissionsOf, submissionMeaning, type PublishedPr } from "@/lib/submissions";
 import { getProfile } from "@/lib/db";
 import { HANDLE_RE } from "@/lib/params";
+import { openPrNumbers } from "@/lib/submitcore";
 import { NextResponse } from "next/server";
 
 const ID_RE = /^[A-Za-z0-9_.'-]{1,200}$/;
 const HEAD_RE = /^[0-9a-f]{40}$/;
 const STATES = new Set(["checking", "verdict", "rejected", "review"]);
+const KINDS = new Set(["proof", "disproof", "statement", "reduction", "step"]);
 const SUBMISSION_PATH_RE = /^(proofs|reductions|statements)\/[A-Za-z0-9_.'-]{1,200}\.lean$/;
 
 function recoveredReasons(kv: PendingKv): Response {
@@ -71,7 +73,7 @@ export async function POST(req: Request) {
   let prs = 0;
   if (Array.isArray(b.prs)) {
     const list: PublishedPr[] = b.prs
-      .map((x) => x as { pr?: unknown; id?: unknown; by?: unknown; since?: unknown; st?: unknown; reason?: unknown; reasonHead?: unknown; f?: unknown })
+      .map((x) => x as { pr?: unknown; id?: unknown; by?: unknown; since?: unknown; st?: unknown; reason?: unknown; reasonHead?: unknown; f?: unknown; kind?: unknown })
       .filter((x) => Number.isInteger(x.pr) && typeof x.id === "string" && ID_RE.test(x.id) && typeof x.by === "string" && HANDLE_RE.test(x.by.replace(/\[bot\]$/, "")))
       .map((x) => ({
         pr: x.pr as number, id: x.id as string, by: x.by as string, since: typeof x.since === "string" ? x.since.slice(0, 25) : "",
@@ -81,13 +83,17 @@ export async function POST(req: Request) {
         ...(typeof x.reason === "string" && x.reason ? { reason: x.reason.replace(/\s+/g, " ").slice(0, 300) } : {}),
         // the submitted file, when the merger sends it: view=earliest matches by it instead of the title
         ...(typeof x.f === "string" && SUBMISSION_PATH_RE.test(x.f) ? { f: x.f } : {}),
+        ...(typeof x.kind === "string" && KINDS.has(x.kind) ? { kind: x.kind as "proof" | "disproof" | "statement" | "reduction" | "step" } : {}),
       }));
     const n = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : null);
     const queue = { running: n(b.queue?.running) ?? 0, queued: n(b.queue?.queued), perHour: n(b.queue?.perHour) };
     // when the merger's listing began, if it says (filing order: every pull request opened before then is listed)
     const listedFrom = typeof b.listedFrom === "string" && !Number.isNaN(Date.parse(b.listedFrom)) && Date.parse(b.listedFrom) <= Date.parse(at)
       ? new Date(b.listedFrom).toISOString() : undefined;
-    await writeSnapshot(kv, PRS_KEY, "prs", { at, queue, ...(listedFrom ? { listedFrom } : {}) }, list);
+    // open: every open pull request's number, before the problem-id filter above ([batch] titles fail it), less the
+    // rejected ones (as view=earliest): the queue's filing-order hold (app/api/queue/route.ts)
+    const open = openPrNumbers(b.prs);
+    await writeSnapshot(kv, PRS_KEY, "prs", { at, queue, open, ...(listedFrom ? { listedFrom } : {}) }, list);
     prs = list.length;
   }
   return json({ ok: true, items: items.length, prs });
@@ -150,7 +156,7 @@ export async function GET(req: Request) {
       handle,
       asOf: list?.at ?? null,
       openRejections: openRejectionsUrl,
-      queue: list ? { ...list.queue, note: "Checks start roughly in the order the pull requests were opened; waits are estimates at the pace of the last hour (perHour verdicts)." } : null,
+      queue: list ? { ...list.queue, note: "Checks start roughly in the order the pull requests were opened. expectedMinutes is an estimate from the last hour's verdicts, and null when that hour had fewer than 6 (too few to quote)." } : null,
       sentNow: now ? { waitingBefore: now.waiting, expectedMinutes: now.minutes } : null,
       submissions: items.map((s) => ({ ...s, meaning: submissionMeaning(s) })),
     },

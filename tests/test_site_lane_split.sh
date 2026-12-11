@@ -105,12 +105,16 @@ setup() {
     "$fx/claim.json" "$fx/out" "$fx/result.json" "$fx/result.real" "$fx/jobstate" "$fx/gh.log" "$fx/evil"* "$fx/big" "$fx/runs.json" \
     "$fx/arts.json" "$fx/art.zip" "$fx/cancels" "$fx/land.out" "$fx/zip"
   git init -q --bare -b main "$fx/origin.git"; git init -q -b main "$fx/seed"
+  git -C "$fx/origin.git" config uploadpack.allowFilter true   # (partial clones as on GitHub: lazy reads exercised)
+  git -C "$fx/origin.git" config uploadpack.allowAnySHA1InWant true   # (a tree asked for by id, as GitHub allows: tree_ready)
   mkdir -p "$fx/seed/statements" "$fx/seed/proofs" "$fx/seed/data"; echo '{}' > "$fx/seed/data/catalog.json"
   echo "s2" > "$fx/seed/statements/s2.lean"; echo "s3" > "$fx/seed/statements/s3.lean"; echo "a long proof of s3" > "$fx/seed/proofs/s3.lean"
   git -C "$fx/seed" add -A && GIT_COMMITTER_DATE="2026-11-01T00:00:00Z" git -C "$fx/seed" commit -qm main
   git -C "$fx/seed" push -q "file://$fx/origin.git" main
-  local w; for w in claim work land; do
-    git clone -q --filter=blob:none --no-checkout "file://$fx/origin.git" "$fx/ws-$w" 2>/dev/null; git -C "$fx/ws-$w" checkout -q main
+  local w f; for w in claim work land; do
+    # (as the workflows: the claim and land jobs blob-less, the rented work job tree-less)
+    f=blob:none; [[ $w != work ]] || f=tree:0
+    git clone -q --filter=$f --no-checkout "file://$fx/origin.git" "$fx/ws-$w" 2>/dev/null; git -C "$fx/ws-$w" checkout -q main
   done
   mkdir -p "$fx/repo/tools"
   cp "$TOOLS/site_batch.sh" "$TOOLS/site_batch_remote.sh" "$TOOLS/site_split.sh" "$TOOLS/batch_lib.sh" "$TOOLS/leanfast.py" "$fx/repo/tools/"
@@ -409,7 +413,8 @@ forge ".batches[\"51\"] = \"$EVB\""; run_land
 only_landed 5j proofs/s2.lean p-s2
 jq -e 'select(.seq == 51 and .outcome == "defer" and .needsLocal == true)' "$MOCK_SITE/reports.log" > /dev/null || fail "5j: $(reported 51)"
 
-# 5k. a proof that replaces one on main (the server's accept lands only a new file: for a hosted runner), and a proof
+# 5k. a proof that replaces one on main with an accept that does not say the shortest-proof rule weighed it (no
+# replaces_main: for a hosted runner), and a proof
 # whose statement is in the same claim, named with a batch holding the server's real accept of its bytes: the work job
 # could not have sent it (r_settle), so that batch is never read: back keeping its place
 setup
@@ -423,6 +428,15 @@ run_land
 only_landed 5k proofs/s2.lean p-s2 statements/f1.lean f1
 jq -e 'select(.seq == 54 and .outcome == "defer" and .needsLocal == true)' "$MOCK_SITE/reports.log" > /dev/null || fail "5k: 54 $(reported 54)"
 keeps 5k 55; ! grep -q "proofs/f1.lean (receipt 55): batch" "$fx/err.land" || fail "5k: 55's batch read"
+# 5k2. a proof that replaces one on main, which the server accepted with the shortest-proof rule applied against main's
+# very file (replaces_main, "shortest" among its checks): lands from the land job, credited as a modification
+setup
+echo "54 proofs/s3.lean carol p-s3 replacesmain" | claim
+run_claim; run_work; run_land
+(( RC == 0 )) || fail "5k2: rc $RC $(tail -3 "$fx/err.land")"
+jq -e 'select(.receipt == 54 and .status == "modified")' "$MOCK_SITE/verdicts.log" > /dev/null || fail "5k2: credit not a modification: $(cat "$MOCK_SITE/verdicts.log" 2>/dev/null)"
+[[ $(reported 54) == landed* && $(git --git-dir="$fx/origin.git" show main:proofs/s3.lean) == "p-s3 replacesmain" ]] ||
+  fail "5k2: $(reported 54), main: $(git --git-dir="$fx/origin.git" show main:proofs/s3.lean)"
 # 5l. a rejection the server made against a statement other than the one this claim meant (main moved after the claim:
 # the runner names a batch checked at the new main): the server's doing (r_verdict: r_infra), never a rejection
 setup
@@ -619,7 +633,8 @@ dok() {   # dok <commit> <index>... : split_diff_ok in a shell of its own, on fi
     source "$here/tools/site_split.sh"
     PATHS=(statements/d0.lean proofs/s2.lean "statements/o'k.lean"); BLOB=("$(blob_of d0)" "$(blob_of p2)" "$(blob_of ok)"); SEQ=(1 2 3)
     VERDICT=(accepted accepted accepted); SPLIT_OK=([0]=1 [1]=1 [2]=1); [[ -z ${NOOK:-} ]] || unset "SPLIT_OK[$NOOK]"
-    split_diff_ok "$main0" "$@" )
+    read -r -a STATUS <<< "${DSTAT:-A A A}"
+    split_diff_ok "${DLIVE:-$main0}" "$@" )
 }
 good=$(mk "$main0" -- statements/d0.lean d0 100644 proofs/s2.lean p2 100644)
 dok "$good" 0 1 || fail "11: the right commit refused"
@@ -635,6 +650,13 @@ dok "$(mk "$main0" "$other" -- statements/d0.lean d0 100644 proofs/s2.lean p2 10
 dok "$(mk "$other" -- statements/d0.lean d0 100644 proofs/s2.lean p2 100644)" 0 1 && fail "11: another parent let through"
 dok "$(mk "$main0" -- "statements/o'k.lean" ok 100644)" 2 && fail "11: a name outside LAND_RE let through"
 dok "$good" && fail "11: no file let through"
+# (a proof replacing one on main, status M (r_replace_meta): modified, with the claim's blob; never without M, never a
+# statement)
+mb=$(mk "$main0" -- proofs/s2.lean old 100644); mbs=$(mk "$main0" -- statements/d0.lean old 100644)
+DLIVE=$mb DSTAT="A M A" dok "$(mk "$mb" -- proofs/s2.lean p2 100644)" 1 || fail "11: a gated replacing proof refused"
+DLIVE=$mb dok "$(mk "$mb" -- proofs/s2.lean p2 100644)" 1 && fail "11: a replacing proof without status M let through"
+DLIVE=$mb DSTAT="A M A" dok "$(mk "$mb" -- proofs/s2.lean evil 100644)" 1 && fail "11: a replacing proof with other bytes let through"
+DLIVE=$mbs DSTAT="M A A" dok "$(mk "$mbs" -- statements/d0.lean d0 100644)" 0 && fail "11: a replaced statement let through"
 # (and the land job runs it on the commit it pushes, after commit-tree, before the push)
 awk '/^land_accepted\(\)/ { f = 1 } f && /commit-tree/ { c = 1 } f && c && /\[\[ \$SPLIT != land \]\] \|\| split_diff_ok "\$LIVE" "\$C" "\$\{LANDED\[@\]\}" \|\| die/ { d = 1 } f && /push -q origin "\$C:refs\/heads\/main"/ { p = 1; if (!d) bad = 1 } END { exit !(d && p && !bad) }' \
   "$here/tools/site_batch.sh" || fail "11: the land job does not check the landing commit before its push"
@@ -698,7 +720,15 @@ assert rn["if"] == "${{ needs.site_claim.outputs.work == '1' }}" and 'SITE_SPLIT
 # and its artifact itself (tools/site_split.sh: the API, its own token); gives back from the claim job's outputs
 ld = J["site_land"]; lt = json.dumps(ld)
 assert ld["name"] == "site-land" and ld["needs"] == "site_claim" and ld["permissions"] == {"contents": "write", "id-token": "write", "actions": "write"}, ld
-assert ld["if"] == "${{ !cancelled() && needs.site_claim.result == 'success' && needs.site_claim.outputs.claimed == '1' }}", ld["if"]
+assert ld["if"] == "${{ !cancelled() && needs.site_claim.result == 'success' && (needs.site_claim.outputs.claimed == '1' || needs.site_claim.outputs.work == '0') }}", ld["if"]
+# (a claim that got nothing: work=0, so site-land runs and starts the lane's next run, empties counted)
+clr = [s for s in J["site_claim"]["steps"] if s.get("id") == "claim"][0]["run"]
+assert "if (( rc == 0 )) && ! grep -qE '^(work|emptynote)=' \"$SITE_SPLIT_OUT\" 2> /dev/null; then printf 'claimed=0\\nwork=0\\n' >> \"$GITHUB_OUTPUT\"; fi" in clr, clr
+# (the tries' time gate, read once as "more": no other try without it, after an emptynote answer or a plain empty one)
+assert "more=0; (( try < 4 && $(date +%s) + 300 + 55 * 60 <= CLAIM_T0 + 75 * 60 )) && more=1" in clr and cl["timeout-minutes"] == 75, clr
+assert "if (( ! more )); then echo" in clr and "(( more )) || break" in clr, clr
+assert '"$SITE_SPLIT_OUT" || (( $? == 1 )); } >> "$GITHUB_OUTPUT"' in clr and '"$GITHUB_OUTPUT" || true' not in clr, clr
+assert cl["steps"][0]["run"] == 'echo "CLAIM_T0=$(date +%s)" >> "$GITHUB_ENV"', cl["steps"][0]
 dl = [s for s in ld["steps"] if str(s.get("uses", "")).startswith("actions/download-artifact@")]
 assert [s["with"] for s in dl] == [{"name": "site-claim", "path": "${{ runner.temp }}/split/claim"}], dl
 assert "bundle" not in lt and not re.search(r"fetch(?!-depth)", lt) and "run-id" not in lt and "site-result" not in lt

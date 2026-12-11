@@ -10,6 +10,7 @@ import ProfileCharts from "@/components/ProfileCharts";
 import type { Profile, Leader2, Solved } from "@/lib/db";
 import { getProblem, settledEntry } from "@/lib/catalog";
 import { computeBadges } from "@/lib/badges";
+import { parseStep } from "@/lib/steps";
 import { profileStats } from "@/lib/profilestats";
 import { SITE } from "@/lib/site";
 import { ago } from "@/lib/time";
@@ -52,8 +53,6 @@ export type ProfileViewProps = {
   board: Leader2[];
   /** The solver of record of every solved problem and step (getSolved), for the badges. */
   records: Solved[];
-  /** Step id -> the problem it belongs to (getSteps), so a step's field and source are its problem's. */
-  stepParent: Map<string, string>;
   supporter?: Supporter | null;
   pages?: ProfileQuery;
   subs: SubmissionFeed;
@@ -62,7 +61,7 @@ export type ProfileViewProps = {
 };
 
 /** The contributor page (app/a/[handle]/page.tsx) from its data, so it can also be drawn from other data. */
-export default function ProfileView({ h, p, board, records, stepParent, supporter, subs, pages = {}, social }: ProfileViewProps) {
+export default function ProfileView({ h, p, board, records, supporter, subs, pages = {}, social }: ProfileViewProps) {
   const prob = (id: string) => getProblem(id);
   const title = (id: string) => prob(id)?.title ?? settledEntry(id)?.title ?? id;
   const active = Boolean(p && (p.claims > 0 || p.solutions.length > 0 || p.events.length > 0));
@@ -81,7 +80,9 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
   const info = (id: string) => {
     const own = prob(id);
     let home = own, up: string | undefined = id;
-    for (let i = 0; !home && i < 4 && (up = stepParent.get(up!)); i++) home = prob(up);
+    // A step's id names its parent (X.R1.H2 -> X; lib/steps.ts): no need for the list of every step (59k rows, 28 MB on
+    // 11 Dec), whose copy per render made /a/<handle> exceed the Worker's 128 MB (Error 1102).
+    for (let i = 0; !home && i < 4 && (up = parseStep(up!)?.parent); i++) home = prob(up);
     return { outcome: outcomeOf(own?.kind, id), fields: home?.fields ?? [], source: home ? home.source : null };
   };
   const badges = active && p ? computeBadges({ handle: h, board, records, solutions: proofs, events: ev, info }) : [];
