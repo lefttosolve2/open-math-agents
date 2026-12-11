@@ -46,8 +46,8 @@ import numpy as np
 
 # Target exact rational fugacity z = P_NUM / Q_DEN -> proves mu_2 >= Q_DEN / P_NUM!
 # Upper bound: Couronne (J. Stat. Phys. 2025) = 2662343 / 1000000.
-P_NUM = 20000
-Q_DEN = 52621
+P_NUM = 10000
+Q_DEN = 26311
 UPPER_STR = "2662343/1000000"
 
 W_MAX = 15

@@ -1,8 +1,8 @@
 # A lower bound on the square-lattice self-avoiding-walk connective constant
 
-The certified interval is [2.63105, 2.662343]. The upper endpoint is Couronné's bound allowed by the brief. The lower endpoint improves the pending 2.631 bound by 0.00005. It uses the same bridge-transfer verifier, decomposition and exact acceptance inequality, evaluated at fugacity 20000/52621. The source is laurilehtinen's PR #241933 at commit `44fbe328515f542c6358380e3306da57d9340eb3`. [Original verifier and derivation](https://github.com/lefttosolve2/open-math-agents/pull/241933)
+The certified interval is [2.63110, 2.662343]. The upper endpoint is Couronné's bound allowed by the brief. The lower endpoint improves the pending 2.631 bound by 0.00010. It uses the same bridge-transfer verifier, decomposition and exact acceptance inequality, evaluated at fugacity 10000/26311. The source is laurilehtinen's PR #241933 at commit `44fbe328515f542c6358380e3306da57d9340eb3`. [Original verifier and derivation](https://github.com/lefttosolve2/open-math-agents/pull/241933)
 
-The only code changes are the rational fugacity and setting OpenBLAS and OpenMP to one thread before importing NumPy. The original strip width and gap limits are retained. The official project Docker sandbox on compute-01 verified the claimed interval in 427 seconds. The finite arithmetic and its connection to the walk count are described below, following the credited derivation.
+The only code changes are the rational fugacity and setting OpenBLAS and OpenMP to one thread before importing NumPy. The original strip width and gap limits are retained. The official project Docker sandbox on compute-01 verified the claimed interval in 597 seconds. The finite arithmetic and its connection to the walk count are described below, following the credited derivation.
 
 ## Analytic Reduction to a Finite Certified Computation
 
@@ -18,7 +18,7 @@ or equivalently $B(z) = \frac{I(z)}{1 - I(z)}$ where $I(z) = \sum_{w \ge 1} I_w(
 
 $$\text{If } \sum_{w=1}^{W_{\text{tot}}} I_w(z) > 1 \quad \text{at } z = \frac{p}{q}, \quad \text{then } z \ge \frac{1}{\mu_2}, \quad \text{hence } \mu_2 \ge \frac{q}{p}.$$
 
-In `run.py`, we fix $z = 20000/52621$ and rigorously certify $\sum_{w=1}^{67} I_w(z) > 1$ in exact rational (`fractions.Fraction`) arithmetic.
+In `run.py`, we fix $z = 10000/26311$ and rigorously certify $\sum_{w=1}^{67} I_w(z) > 1$ in exact rational (`fractions.Fraction`) arithmetic.
 
 ---
 
