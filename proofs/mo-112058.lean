@@ -1,8 +1,9 @@
 import OMAStatements.S_mo_112058
 import Mathlib
+open OMA.S_mo_112058
 
 open Classical in
-theorem OMA.S_mo_112058.ncard_sum {V : Type*} [Fintype V] (s : Set V) :
+theorem ncard_sum {V : Type*} [Fintype V] (s : Set V) :
     (s.ncard : ℤ) = ∑ v, if v ∈ s then (1 : ℤ) else 0 := by
   classical
   rw [Finset.sum_boole, Set.ncard_eq_toFinset_card']
@@ -10,12 +11,12 @@ theorem OMA.S_mo_112058.ncard_sum {V : Type*} [Fintype V] (s : Set V) :
   ext v; simp
 
 open Classical in
-theorem OMA.S_mo_112058.lower {V : Type*} [Fintype V] (G : SimpleGraph V) (A B : Set V)
+theorem lower {V : Type*} [Fintype V] (G : SimpleGraph V) (A B : Set V)
     (h : G.IsBipartiteWith A B) (hU : A ∪ B = Set.univ) (X : Set V) (hX : X ⊆ A) :
-    ((X.ncard : ℤ) - ((OMA.S_mo_112058.Gam G X).ncard : ℤ)) * 2 + (B.ncard : ℤ) - A.ncard
-      ∈ OMA.S_mo_112058.defVals' G := by
+    ((X.ncard : ℤ) - ((Gam G X).ncard : ℤ)) * 2 + (B.ncard : ℤ) - A.ncard
+      ∈ defVals' G := by
   classical
-  set Γ := OMA.S_mo_112058.Gam G X with hΓ
+  set Γ := Gam G X with hΓ
   have hΓB : Γ ⊆ B := by
     rintro w ⟨x, hx, hxw⟩
     exact h.mem_of_mem_adj (hX hx) hxw
@@ -53,8 +54,8 @@ theorem OMA.S_mo_112058.lower {V : Type*} [Fintype V] (G : SimpleGraph V) (A B :
     · intro a b e
       exact hreach _ _ (SimpleGraph.ConnectedComponent.eq.mp e)
     · intro c; exact c.exists_rep
-  rw [hodd, OMA.S_mo_112058.ncard_sum X, OMA.S_mo_112058.ncard_sum Sᶜ, OMA.S_mo_112058.ncard_sum S,
-    OMA.S_mo_112058.ncard_sum Γ, OMA.S_mo_112058.ncard_sum B, OMA.S_mo_112058.ncard_sum A,
+  rw [hodd, ncard_sum X, ncard_sum Sᶜ, ncard_sum S,
+    ncard_sum Γ, ncard_sum B, ncard_sum A,
     ← Finset.sum_sub_distrib, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib,
     ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
@@ -68,10 +69,10 @@ theorem OMA.S_mo_112058.lower {V : Type*} [Fintype V] (G : SimpleGraph V) (A B :
     simp_all
 
 open Classical in
-theorem OMA.S_mo_112058.upper {V : Type*} [Fintype V] (G : SimpleGraph V) (A B : Set V)
+theorem upper {V : Type*} [Fintype V] (G : SimpleGraph V) (A B : Set V)
     (h : G.IsBipartiteWith A B) (hU : A ∪ B = Set.univ) (S : Set V) :
     ∃ X ⊆ A, (((G.induce Sᶜ).oddComponents).ncard : ℤ) - (S.ncard : ℤ) ≤
-      ((X.ncard : ℤ) - ((OMA.S_mo_112058.Gam G X).ncard : ℤ)) * 2 + (B.ncard : ℤ) - A.ncard := by
+      ((X.ncard : ℤ) - ((Gam G X).ncard : ℤ)) * 2 + (B.ncard : ℤ) - A.ncard := by
   classical
   set H := G.induce Sᶜ with hH
   have : Fintype H.ConnectedComponent := Fintype.ofFinite _
@@ -84,7 +85,7 @@ theorem OMA.S_mo_112058.upper {V : Type*} [Fintype V] (G : SimpleGraph V) (A B :
   have hdis := h.disjoint
   refine ⟨X, fun v hv => hv.1, ?_⟩
   -- Gamma X is covered
-  have hΓ : OMA.S_mo_112058.Gam G X ⊆ (B ∩ S) ∪ Y := by
+  have hΓ : Gam G X ⊆ (B ∩ S) ∪ Y := by
     rintro w ⟨x, ⟨hxA, hxS, hxk⟩, hxw⟩
     have hwB : w ∈ B := h.mem_of_mem_adj hxA hxw
     by_cases hwS : w ∈ S
@@ -96,7 +97,7 @@ theorem OMA.S_mo_112058.upper {V : Type*} [Fintype V] (G : SimpleGraph V) (A B :
       have := SimpleGraph.ConnectedComponent.connectedComponentMk_eq_of_adj hadj
       simp only [κ, dif_pos hx', dif_pos hw'] at hxk ⊢
       rw [← this]; exact hxk
-  have hΓle : ((OMA.S_mo_112058.Gam G X).ncard : ℤ) ≤ ((B ∩ S).ncard : ℤ) + (Y.ncard : ℤ) := by
+  have hΓle : ((Gam G X).ncard : ℤ) ≤ ((B ∩ S).ncard : ℤ) + (Y.ncard : ℤ) := by
     have := (Set.ncard_le_ncard hΓ).trans (Set.ncard_union_le _ _)
     exact_mod_cast this
   -- parity of D
@@ -141,7 +142,7 @@ theorem OMA.S_mo_112058.upper {V : Type*} [Fintype V] (G : SimpleGraph V) (A B :
         intro t; simp only [g, t.2]
       rw [Finset.sum_congr rfl (fun t _ => this t)]
       split_ifs <;> simp [D]
-    rw [e1, e2, OMA.S_mo_112058.ncard_sum]
+    rw [e1, e2, ncard_sum]
     push_cast
     apply Finset.sum_le_sum
     intro c _
@@ -154,9 +155,9 @@ theorem OMA.S_mo_112058.upper {V : Type*} [Fintype V] (G : SimpleGraph V) (A B :
       split_ifs with hp <;> omega
   have key : ∑ v, q v - (S.ncard : ℤ) ≤
       ((X.ncard : ℤ) - (((B ∩ S).ncard : ℤ) + (Y.ncard : ℤ))) * 2 + (B.ncard : ℤ) - A.ncard := by
-    rw [OMA.S_mo_112058.ncard_sum X, OMA.S_mo_112058.ncard_sum (B ∩ S),
-      OMA.S_mo_112058.ncard_sum Y, OMA.S_mo_112058.ncard_sum S, OMA.S_mo_112058.ncard_sum B,
-      OMA.S_mo_112058.ncard_sum A, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib,
+    rw [ncard_sum X, ncard_sum (B ∩ S),
+      ncard_sum Y, ncard_sum S, ncard_sum B,
+      ncard_sum A, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib,
       ← Finset.sum_sub_distrib, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
     apply Finset.sum_le_sum
     intro v _
@@ -173,8 +174,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_112058.main := by
   obtain ⟨⟨X, hXA, rfl⟩, hdmax⟩ := hd
   obtain ⟨⟨S, rfl⟩, hd'max⟩ := hd'
   apply le_antisymm
-  · obtain ⟨Y, hY, hle⟩ := OMA.S_mo_112058.upper G A B h hU S
+  · obtain ⟨Y, hY, hle⟩ := upper G A B h hU S
     have := hdmax ⟨Y, hY, rfl⟩
     linarith
-  · have := hd'max (OMA.S_mo_112058.lower G A B h hU X hXA)
+  · have := hd'max (lower G A B h hU X hXA)
     linarith

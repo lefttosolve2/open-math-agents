@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_261373
+open OMA.S_mo_261373
 
 /-!
 # Proof for MO 261373
@@ -19,17 +20,17 @@ open MeasureTheory
 
 private lemma meanSpace_subset_convexSupport {d : ℕ}
     (ν : Measure (EuclideanSpace ℝ (Fin d))) :
-    OMA.S_mo_261373.meanSpace ν ⊆ OMA.S_mo_261373.convexSupport ν := by
+    meanSpace ν ⊆ convexSupport ν := by
   rintro _ ⟨P, hP_prob, hP_ac, hP_int, rfl⟩
   have hsupp : ∀ᵐ x ∂P, x ∈ ν.support :=
     Filter.eventually_of_mem P.support_mem_ae fun _ hx => hP_ac.support_mono hx
-  have hmem : ∀ᵐ x ∂P, x ∈ OMA.S_mo_261373.convexSupport ν :=
+  have hmem : ∀ᵐ x ∂P, x ∈ convexSupport ν :=
     hsupp.mono fun _ hx => subset_closure (subset_convexHull ℝ ν.support hx)
   exact (convex_convexHull ℝ ν.support).closure.integral_mem isClosed_closure hmem hP_int
 
 private lemma meanSpace_convex {d : ℕ}
     (ν : Measure (EuclideanSpace ℝ (Fin d))) :
-    Convex ℝ (OMA.S_mo_261373.meanSpace ν) := by
+    Convex ℝ (meanSpace ν) := by
   rintro _ ⟨P₁, hP₁_prob, hP₁_ac, hP₁_int, rfl⟩ _ ⟨P₂, hP₂_prob, hP₂_ac, hP₂_int, rfl⟩
     a b ha hb hab
   let P : Measure (EuclideanSpace ℝ (Fin d)) :=
@@ -53,7 +54,7 @@ private lemma meanSpace_convex {d : ℕ}
 
 private lemma support_subset_closure_meanSpace {d : ℕ}
     (ν : Measure (EuclideanSpace ℝ (Fin d))) [SigmaFinite ν] :
-    ν.support ⊆ closure (OMA.S_mo_261373.meanSpace ν) := by
+    ν.support ⊆ closure (meanSpace ν) := by
   intro x₀ hx₀
   rw [Metric.mem_closure_iff]
   intro ε hε
@@ -104,40 +105,40 @@ private lemma support_subset_closure_meanSpace {d : ℕ}
 
 theorem OMA.solution : type_of% @OMA.S_mo_261373.main := by
   intro d ν _
-  have h1 : OMA.S_mo_261373.meanSpace ν ⊆ OMA.S_mo_261373.convexSupport ν :=
+  have h1 : meanSpace ν ⊆ convexSupport ν :=
     meanSpace_subset_convexSupport ν
-  have h2 : OMA.S_mo_261373.convexSupport ν ⊆ closure (OMA.S_mo_261373.meanSpace ν) := by
-    have hcl_conv : Convex ℝ (closure (OMA.S_mo_261373.meanSpace ν)) :=
+  have h2 : convexSupport ν ⊆ closure (meanSpace ν) := by
+    have hcl_conv : Convex ℝ (closure (meanSpace ν)) :=
       (meanSpace_convex ν).closure
     exact closure_minimal
       (convexHull_min (support_subset_closure_meanSpace ν) hcl_conv) isClosed_closure
   refine ⟨h1, h2, ?_⟩
   intro x hx
-  have hK_eq : OMA.S_mo_261373.convexSupport ν = closure (OMA.S_mo_261373.meanSpace ν) :=
+  have hK_eq : convexSupport ν = closure (meanSpace ν) :=
     subset_antisymm h2 (closure_minimal h1 isClosed_closure)
-  have h_int_cl_ne : (interior (closure (OMA.S_mo_261373.meanSpace ν))).Nonempty :=
+  have h_int_cl_ne : (interior (closure (meanSpace ν))).Nonempty :=
     ⟨x, hK_eq ▸ hx⟩
-  have hspan_cl : affineSpan ℝ (closure (OMA.S_mo_261373.meanSpace ν)) = ⊤ :=
+  have hspan_cl : affineSpan ℝ (closure (meanSpace ν)) = ⊤ :=
     ((meanSpace_convex ν).closure.interior_nonempty_iff_affineSpan_eq_top).mp h_int_cl_ne
-  have hcl_sub_span : closure (OMA.S_mo_261373.meanSpace ν) ⊆
-      (affineSpan ℝ (OMA.S_mo_261373.meanSpace ν) : Set (EuclideanSpace ℝ (Fin d))) :=
+  have hcl_sub_span : closure (meanSpace ν) ⊆
+      (affineSpan ℝ (meanSpace ν) : Set (EuclideanSpace ℝ (Fin d))) :=
     closure_minimal (subset_affineSpan ℝ _)
-      (affineSpan ℝ (OMA.S_mo_261373.meanSpace ν)).closed_of_finiteDimensional
-  have hspan_M : affineSpan ℝ (OMA.S_mo_261373.meanSpace ν) = ⊤ := by
+      (affineSpan ℝ (meanSpace ν)).closed_of_finiteDimensional
+  have hspan_M : affineSpan ℝ (meanSpace ν) = ⊤ := by
     refine top_unique ?_
     calc
       (⊤ : AffineSubspace ℝ (EuclideanSpace ℝ (Fin d)))
-          = affineSpan ℝ (closure (OMA.S_mo_261373.meanSpace ν)) := hspan_cl.symm
+          = affineSpan ℝ (closure (meanSpace ν)) := hspan_cl.symm
       _ ≤ affineSpan ℝ
-            (affineSpan ℝ (OMA.S_mo_261373.meanSpace ν) : Set (EuclideanSpace ℝ (Fin d))) :=
+            (affineSpan ℝ (meanSpace ν) : Set (EuclideanSpace ℝ (Fin d))) :=
           affineSpan_mono ℝ hcl_sub_span
-      _ = affineSpan ℝ (OMA.S_mo_261373.meanSpace ν) := by simp
-  have h_int_M_ne : (interior (OMA.S_mo_261373.meanSpace ν)).Nonempty :=
+      _ = affineSpan ℝ (meanSpace ν) := by simp
+  have h_int_M_ne : (interior (meanSpace ν)).Nonempty :=
     (meanSpace_convex ν).interior_nonempty_iff_affineSpan_eq_top.mpr hspan_M
-  have hint_eq : interior (closure (OMA.S_mo_261373.meanSpace ν)) =
-      interior (OMA.S_mo_261373.meanSpace ν) :=
+  have hint_eq : interior (closure (meanSpace ν)) =
+      interior (meanSpace ν) :=
     (meanSpace_convex ν).interior_closure_eq_interior_of_nonempty_interior h_int_M_ne
-  have hx_int : x ∈ interior (OMA.S_mo_261373.meanSpace ν) := by
+  have hx_int : x ∈ interior (meanSpace ν) := by
     rw [← hint_eq, ← hK_eq]
     exact hx
   exact interior_subset hx_int
