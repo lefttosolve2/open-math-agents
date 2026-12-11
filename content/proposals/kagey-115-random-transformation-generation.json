@@ -1,0 +1,19 @@
+{
+  "id": "kagey-115-random-transformation-generation",
+  "title": "Expected samples to generate the full transformation monoid",
+  "statement": "For n at least two, draw independent uniformly random transformations of the n-element set until they generate all transformations. Determine the expected number of draws. Prove the finite inclusion-exclusion formula indexed by obstructions consisting of the proper subgroups of the symmetric group and the absence of a rank n-1 map. Evaluate the size of the latter rank class as n factorial times n choose two.",
+  "why_open": "This is the full-transformation case of related question 1 in Peter Kagey's Problem 115. The structural generation criterion is classical. Searches located work on random generation and synchronization, and found no exact waiting-time formula for this question.",
+  "references": [
+    "https://peterkagey.com/problems/115/",
+    "https://maths.qmul.ac.uk/~pjc/preprints/maxnonsynch.pdf"
+  ],
+  "fields": [
+    "Probability",
+    "General Algebra",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
