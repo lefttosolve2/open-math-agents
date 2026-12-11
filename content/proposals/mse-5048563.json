@@ -1,0 +1,17 @@
+{
+  "id": "mse-5048563",
+  "title": "A weighted powers-of-two existence problem with bounded shifted exponents",
+  "statement": "Do there exist a positive integer $c$, an odd integer $n>1$, and integers $m_0,\\ldots,m_{c-1}$ with $2i+m_i\\lt 2c$ for every $0\\le i\\lt c$, such that $n\\sum_{i=0}^{c-1}(4/3)^i=\\sum_{i=0}^{c-1}(4/3)^i2^{m_i}$?",
+  "why_open": "The source asks for existence with the stated strict bound and arbitrary length. The comments give examples outside the bound and discuss the length-two case. The general existence question in the displayed statement remains unanswered.",
+  "references": [
+    "https://math.stackexchange.com/questions/5048563/"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "ForeverLacking"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2025
+}
