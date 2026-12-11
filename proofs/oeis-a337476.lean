@@ -93,25 +93,6 @@ private lemma primorial_nthP (i : ℕ) : primorial (nthP i) = ∏ j ∈ range (i
 private noncomputable def tailExp (m j : ℕ) : ℕ :=
   ∑ p ∈ m.primeFactors with nthP j ≤ p, m.factorization p
 
-private lemma tailExp_eq_zero_of_gt {m j : ℕ} (h : ∀ p ∈ m.primeFactors, p < nthP j) :
-    tailExp m j = 0 := by
-  unfold tailExp
-  refine Finset.sum_eq_zero fun p hp => ?_
-  rw [mem_filter] at hp
-  exact absurd (h p hp.1) (by omega)
-
-private lemma tailExp_pos_iff {m j : ℕ} :
-    0 < tailExp m j ↔ ∃ p ∈ m.primeFactors, nthP j ≤ p := by
-  unfold tailExp
-  rw [Finset.sum_pos_iff]
-  constructor
-  · rintro ⟨p, hp, _⟩
-    rw [mem_filter] at hp
-    exact ⟨p, hp.1, hp.2⟩
-  · rintro ⟨p, hpm, hle⟩
-    refine ⟨p, mem_filter.mpr ⟨hpm, hle⟩, ?_⟩
-    exact Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp (Nat.support_factorization m ▸ hpm))
-
 private lemma infl_eq_prod_tailExp {m N : ℕ}
     (hN : ∀ p ∈ m.primeFactors, p < nthP N) :
     infl m = ∏ j ∈ range N, nthP j ^ tailExp m j := by
@@ -353,13 +334,6 @@ private lemma abund_prime_pow_pos {p : ℕ} (hp : p.Prime) (e : ℕ) : 0 < abund
   rw [abund_prime_pow hp e]
   refine Finset.sum_pos (fun i _ => pow_pos (inv_pos.mpr (Nat.cast_pos.mpr hp.pos)) i) ?_
   exact Finset.nonempty_range_iff.mpr (Nat.succ_ne_zero e)
-
-private lemma abund_prime_pow_anti {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≤ q) (e : ℕ) :
-    abund (q ^ e) ≤ abund (p ^ e) := by
-  rw [abund_prime_pow hp e, abund_prime_pow hq e]
-  refine Finset.sum_le_sum fun i _ => ?_
-  refine pow_le_pow_left₀ (by positivity) ?_ i
-  exact inv_anti₀ (Nat.cast_pos.mpr hp.pos) (Nat.cast_le.mpr hpq)
 
 private lemma abund_prime_pow_lt_div {p : ℕ} (hp : p.Prime) (e : ℕ) :
     abund (p ^ e) < (p : ℝ) / ((p : ℝ) - 1) := by
@@ -791,19 +765,6 @@ private lemma shift_iter_infl_pos {m : ℕ} (hm : m ≠ 0) (k : ℕ) :
   rcases hN with ⟨N, hN⟩
   rw [shift_iter_infl hN k]
   exact Finset.prod_pos fun j _ => pow_pos (nthP_pos _) _
-
-private lemma abund_shift_iter_anti {m : ℕ} (hm : m ≠ 0) :
-    Antitone (fun k => abund (shift^[k] (infl m))) := by
-  intro k₁ k₂ hle
-  have hN : ∀ p ∈ m.primeFactors, p < nthP (m + 1) := fun p hp => by
-    have hpm : p ≤ m := Nat.le_of_dvd (Nat.pos_of_ne_zero hm) (Nat.dvd_of_mem_primeFactors hp)
-    have hge : m + 1 ≤ nthP (m + 1) := nthP_strictMono.id_le (m + 1)
-    omega
-  dsimp only
-  rw [abund_shift_iter_infl hN k₁, abund_shift_iter_infl hN k₂]
-  refine Finset.prod_le_prod (fun j _ => (abund_prime_pow_pos (nthP_prime _) _).le) fun j _ => ?_
-  exact abund_prime_pow_anti (nthP_prime _) (nthP_prime _)
-    (nthP_strictMono.monotone (by omega)) _
 
 private lemma A337474_nthP_A396829 {n : ℕ} (hn : 2 ≤ n) :
     A337474 (nthP (A396829 n - 1)) = n := by
@@ -2768,7 +2729,7 @@ private lemma nthP_step {j p q : ℕ} (hj : nthP j = p) (hg : gapOk p q) : nthP 
   have hle : nthP (j + 1) ≤ q := hc ▸ nthP_strictMono.monotone (show j + 1 ≤ c by omega)
   omega
 
-private lemma not_prime_of_mod {d m : ℕ} (hd : 1 < d) (hdm : d < m) (hm : m % d = 0) :
+private lemma not_prime_of_mod {d m : ℕ} (hd : 1 < d) (hm : m % d = 0) (hdm : d < m := by omega) :
     ¬ m.Prime := fun hp => by
   rcases hp.eq_one_or_self_of_dvd d (Nat.dvd_of_mod_eq_zero hm) with rfl | rfl <;> omega
 
@@ -2787,24 +2748,24 @@ private lemma not_prime_of_notCop30 {m : ℕ} (hm : 5 < m) (h : notCop30 m) : ¬
     generalize m % 30 = r at h hr ⊢
     interval_cases r <;> omega
   rcases hd with h0 | h0 | h0
-  · exact not_prime_of_mod (by omega) (by omega) h0
-  · exact not_prime_of_mod (by omega) (by omega) h0
-  · exact not_prime_of_mod (by omega) (by omega) h0
+  · exact not_prime_of_mod (by omega) h0
+  · exact not_prime_of_mod (by omega) h0
+  · exact not_prime_of_mod (by omega) h0
 
-private lemma gap_mod30 {p q : ℕ} (hp5 : 5 ≤ p) (hq : q.Prime) (hpq : p < q)
-    (h : ∀ m : ℕ, p < m → m < q → notCop30 m) : gapOk p q :=
+private lemma gap_mod30 {p q : ℕ}
+    (h : ∀ m : ℕ, p < m → m < q → notCop30 m) (hp5 : 5 ≤ p := by omega) (hq : q.Prime := by norm_num) (hpq : p < q := by omega) : gapOk p q :=
   ⟨hq, hpq, fun m h1 h2 => not_prime_of_notCop30 (by omega) (h m h1 h2)⟩
 
-private lemma gap_wit {p q : ℕ} (ws : List (ℕ × ℕ)) (hp5 : 5 ≤ p) (hq : q.Prime) (hpq : p < q)
-    (hw : ∀ x ∈ ws, 1 < x.2 ∧ x.2 < x.1 ∧ x.1 % x.2 = 0)
-    (h : ∀ m : ℕ, p < m → m < q → notCop30 m ∨ m ∈ ws.map Prod.fst) : gapOk p q :=
+private lemma gap_wit {p q : ℕ} (ws : List (ℕ × ℕ))
+    
+    (h : ∀ m : ℕ, p < m → m < q → notCop30 m ∨ m ∈ ws.map Prod.fst) (hp5 : 5 ≤ p := by omega) (hq : q.Prime := by norm_num) (hpq : p < q := by omega) (hw : ∀ x ∈ ws, 1 < x.2 ∧ x.2 < x.1 ∧ x.1 % x.2 = 0 := by simp) : gapOk p q :=
   ⟨hq, hpq, fun m h1 h2 => by
     rcases h m h1 h2 with hm | hm
     · exact not_prime_of_notCop30 (by omega) hm
     · rw [List.mem_map] at hm
       rcases hm with ⟨⟨c, d⟩, hmem, rfl⟩
       obtain ⟨hd1, hdm, hmod⟩ := hw (c, d) hmem
-      exact not_prime_of_mod hd1 hdm hmod⟩
+      exact not_prime_of_mod hd1 hmod hdm⟩
 
 private lemma chain_get {j p : ℕ} {L : List ℕ} (hj : nthP j = p) (hc : L.IsChain gapOk)
     (hhd : ∀ q, L.head? = some q → gapOk p q) :
@@ -2849,51 +2810,51 @@ private def pBlk0 : List ℕ :=
 
 private lemma pBlk0_chain : (5 :: pBlk0).IsChain gapOk := by
   unfold pBlk0
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(49, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(49, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(77, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(77, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(91, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(91, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
@@ -2912,55 +2873,55 @@ private def pBlk1 : List ℕ :=
 
 private lemma pBlk1_chain : (101 :: pBlk1).IsChain gapOk := by
   unfold pBlk1
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(119, 7), (121, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(119, 7), (121, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(133, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(133, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(143, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(143, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(161, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(161, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(169, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(169, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(187, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(187, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(203, 7), (209, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(217, 7), (221, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(203, 7), (209, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(217, 7), (221, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
@@ -2981,55 +2942,55 @@ private def pBlk2 : List ℕ :=
 
 private lemma pBlk2_chain : (233 :: pBlk2).IsChain gapOk := by
   unfold pBlk2
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(247, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(253, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(259, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(247, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(253, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(259, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(287, 7), (289, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(299, 13), (301, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(287, 7), (289, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(299, 13), (301, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(319, 11), (323, 17), (329, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(319, 11), (323, 17), (329, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(341, 11), (343, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(341, 11), (343, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(361, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(371, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(377, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(361, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(371, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(377, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
@@ -3050,55 +3011,55 @@ private def pBlk3 : List ℕ :=
 
 private lemma pBlk3_chain : (383 :: pBlk3).IsChain gapOk := by
   unfold pBlk3
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(391, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(391, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(403, 13), (407, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(413, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(403, 13), (407, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(413, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(427, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(427, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(437, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(437, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(451, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(451, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(469, 7), (473, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(481, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(469, 7), (473, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(481, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(493, 17), (497, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(493, 17), (497, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(511, 7), (517, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(511, 7), (517, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(527, 17), (529, 23), (533, 13), (539, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(527, 17), (529, 23), (533, 13), (539, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
@@ -3119,56 +3080,56 @@ private def pBlk4 : List ℕ :=
 
 private lemma pBlk4_chain : (547 :: pBlk4).IsChain gapOk := by
   unfold pBlk4
-  refine chain_step (gap_wit [(551, 19), (553, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(559, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(551, 19), (553, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(559, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(581, 7), (583, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(589, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(581, 7), (583, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(589, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(611, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(611, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(623, 7), (629, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(637, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(623, 7), (629, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(637, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(649, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(649, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(667, 23), (671, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(667, 23), (671, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(679, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(689, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(697, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(679, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(689, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(697, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
 private lemma nthP_blk4 (i : ℕ) (hi : i < pBlk4.length) :
@@ -3188,56 +3149,56 @@ private def pBlk5 : List ℕ :=
 
 private lemma pBlk5_chain : (701 :: pBlk5).IsChain gapOk := by
   unfold pBlk5
-  refine chain_step (gap_wit [(703, 19), (707, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(713, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(721, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(731, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(737, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(703, 19), (707, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(713, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(721, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(731, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(737, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(749, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(749, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(763, 7), (767, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(763, 7), (767, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(779, 19), (781, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(791, 7), (793, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(799, 17), (803, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(779, 19), (781, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(791, 7), (793, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(799, 17), (803, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(817, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(817, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(833, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(841, 29), (847, 7), (851, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(833, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(841, 29), (847, 7), (851, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(869, 11), (871, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(869, 11), (871, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
 private lemma nthP_blk5 (i : ℕ) (hi : i < pBlk5.length) :
@@ -3257,56 +3218,56 @@ private def pBlk6 : List ℕ :=
 
 private lemma pBlk6_chain : (877 :: pBlk6).IsChain gapOk := by
   unfold pBlk6
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(889, 7), (893, 19), (899, 29), (901, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(889, 7), (893, 19), (899, 29), (901, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(913, 11), (917, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(923, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(931, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(913, 11), (917, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(923, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(931, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(943, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(949, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(959, 7), (961, 31)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(943, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(949, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(959, 7), (961, 31)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(973, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(979, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(989, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(973, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(979, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(989, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1001, 7), (1003, 17), (1007, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1001, 7), (1003, 17), (1007, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1027, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1027, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1037, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1043, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1037, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1043, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
 private lemma nthP_blk6 (i : ℕ) (hi : i < pBlk6.length) :
@@ -3326,55 +3287,55 @@ private def pBlk7 : List ℕ :=
 
 private lemma pBlk7_chain : (1049 :: pBlk7).IsChain gapOk := by
   unfold pBlk7
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1057, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1057, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1067, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1073, 29), (1079, 13), (1081, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1067, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1073, 29), (1079, 13), (1081, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1099, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1099, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1111, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1121, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1127, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1133, 11), (1139, 17), (1141, 7), (1147, 31)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1111, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1121, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1127, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1133, 11), (1139, 17), (1141, 7), (1147, 31)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1157, 13), (1159, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1169, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1177, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1183, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1189, 29)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1199, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1207, 17), (1211, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1157, 13), (1159, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1169, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1177, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1183, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1189, 29)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1199, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1207, 17), (1211, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1219, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1219, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
@@ -3395,56 +3356,56 @@ private def pBlk8 : List ℕ :=
 
 private lemma pBlk8_chain : (1229 :: pBlk8).IsChain gapOk := by
   unfold pBlk8
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1241, 17), (1243, 11), (1247, 29)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1253, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1261, 13), (1267, 7), (1271, 31), (1273, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1241, 17), (1243, 11), (1247, 29)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1253, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1261, 13), (1267, 7), (1271, 31), (1273, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1309, 7), (1313, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1309, 7), (1313, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   refine chain_step (gap_wit [(1331, 11), (1333, 31), (1337, 7), (1339, 13), (1343, 17),
-     (1349, 19), (1351, 7), (1357, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1363, 29)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1369, 37)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1379, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1387, 19), (1391, 13), (1393, 7), (1397, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1403, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1411, 17), (1417, 13), (1421, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+     (1349, 19), (1351, 7), (1357, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1363, 29)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1369, 37)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1379, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1387, 19), (1391, 13), (1393, 7), (1397, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1403, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1411, 17), (1417, 13), (1421, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
@@ -3465,56 +3426,56 @@ private def pBlk9 : List ℕ :=
 
 private lemma pBlk9_chain : (1429 :: pBlk9).IsChain gapOk := by
   unfold pBlk9
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1441, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1441, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1457, 31)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1463, 7), (1469, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1477, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1457, 31)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1463, 7), (1469, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1477, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1501, 19), (1507, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1513, 17), (1517, 37), (1519, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1529, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1537, 29), (1541, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1547, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1501, 19), (1507, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1513, 17), (1517, 37), (1519, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1529, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1537, 29), (1541, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1547, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1561, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1561, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1573, 11), (1577, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1573, 11), (1577, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1589, 7), (1591, 37)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1589, 7), (1591, 37)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
 private lemma nthP_blk9 (i : ℕ) (hi : i < pBlk9.length) :
@@ -3534,56 +3495,56 @@ private def pBlk10 : List ℕ :=
 
 private lemma pBlk10_chain : (1597 :: pBlk10).IsChain gapOk := by
   unfold pBlk10
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1603, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1603, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1631, 7), (1633, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1639, 11), (1643, 31), (1649, 17), (1651, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1661, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1631, 7), (1633, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1639, 11), (1643, 31), (1649, 17), (1651, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1661, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1673, 7), (1679, 23), (1681, 41), (1687, 7), (1691, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1673, 7), (1679, 23), (1681, 41), (1687, 7), (1691, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1703, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1711, 29), (1717, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1703, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1711, 29), (1717, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1727, 11), (1729, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1739, 37)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1727, 11), (1729, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1739, 37)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1751, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1757, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1763, 41), (1769, 29), (1771, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1781, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1751, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1757, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1763, 41), (1769, 29), (1771, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1781, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
 private lemma nthP_blk10 (i : ℕ) (hi : i < pBlk10.length) :
@@ -3603,56 +3564,56 @@ private def pBlk11 : List ℕ :=
 
 private lemma pBlk11_chain : (1783 :: pBlk11).IsChain gapOk := by
   unfold pBlk11
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1793, 11), (1799, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1807, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1813, 7), (1817, 23), (1819, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1829, 31)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1837, 11), (1841, 7), (1843, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1849, 43), (1853, 17), (1859, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1793, 11), (1799, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1807, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1813, 7), (1817, 23), (1819, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1829, 31)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1837, 11), (1841, 7), (1843, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1849, 43), (1853, 17), (1859, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1883, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1891, 31), (1897, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1903, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1909, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1919, 19), (1921, 17), (1927, 41)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1883, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1891, 31), (1897, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1903, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1909, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1919, 19), (1921, 17), (1927, 41)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1937, 13), (1939, 7), (1943, 29)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1937, 13), (1939, 7), (1943, 29)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1957, 19), (1961, 37), (1963, 13), (1967, 7), (1969, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(1957, 19), (1961, 37), (1963, 13), (1967, 7), (1969, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1981, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(1991, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1981, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(1991, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
 private lemma nthP_blk11 (i : ℕ) (hi : i < pBlk11.length) :
@@ -3672,56 +3633,56 @@ private def pBlk12 : List ℕ :=
 
 private lemma pBlk12_chain : (1993 :: pBlk12).IsChain gapOk := by
   unfold pBlk12
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2009, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2009, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2021, 43), (2023, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2021, 43), (2023, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2033, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2041, 13), (2047, 23), (2051, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2057, 11), (2059, 29)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2033, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2041, 13), (2047, 23), (2051, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2057, 11), (2059, 29)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2071, 19), (2077, 31)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2071, 19), (2077, 31)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2093, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2101, 11), (2107, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2093, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2101, 11), (2107, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2117, 29), (2119, 13), (2123, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2117, 29), (2119, 13), (2123, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2147, 19), (2149, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2159, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2147, 19), (2149, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2159, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
 private lemma nthP_blk12 (i : ℕ) (hi : i < pBlk12.length) :
@@ -3741,56 +3702,56 @@ private def pBlk13 : List ℕ :=
 
 private lemma pBlk13_chain : (2161 :: pBlk13).IsChain gapOk := by
   unfold pBlk13
-  refine chain_step (gap_wit [(2167, 11), (2171, 13), (2173, 41), (2177, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2183, 37), (2189, 11), (2191, 7), (2197, 13), (2201, 31)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2167, 11), (2171, 13), (2173, 41), (2177, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2183, 37), (2189, 11), (2191, 7), (2197, 13), (2201, 31)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2209, 47)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2219, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2227, 17), (2231, 23), (2233, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2209, 47)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2219, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2227, 17), (2231, 23), (2233, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2249, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2257, 37), (2261, 7), (2263, 31)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2249, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2257, 37), (2261, 7), (2263, 31)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2279, 43)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2279, 43)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2291, 29)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2291, 29)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2299, 11), (2303, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2299, 11), (2303, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2317, 7), (2321, 11), (2323, 23), (2327, 13), (2329, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2317, 7), (2321, 11), (2323, 23), (2327, 13), (2329, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2353, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2359, 7), (2363, 17), (2369, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2353, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2359, 7), (2363, 17), (2369, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
 private lemma nthP_blk13 (i : ℕ) (hi : i < pBlk13.length) :
@@ -3810,57 +3771,57 @@ private def pBlk14 : List ℕ :=
 
 private lemma pBlk14_chain : (2371 :: pBlk14).IsChain gapOk := by
   unfold pBlk14
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2387, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2387, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2401, 7), (2407, 29)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2413, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2419, 41)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2429, 7), (2431, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2401, 7), (2407, 29)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2413, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2419, 41)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2429, 7), (2431, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2443, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2449, 31), (2453, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2461, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2471, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2443, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2449, 31), (2453, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2461, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2471, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   refine chain_step (gap_wit [(2479, 37), (2483, 13), (2489, 19), (2491, 47), (2497, 11),
-     (2501, 41)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2507, 23), (2509, 13), (2513, 7), (2519, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2527, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2533, 17), (2537, 43)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+     (2501, 41)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2507, 23), (2509, 13), (2513, 7), (2519, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2527, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2533, 17), (2537, 43)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2561, 13), (2563, 11), (2567, 17), (2569, 7), (2573, 31)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2561, 13), (2563, 11), (2567, 17), (2569, 7), (2573, 31)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
 private lemma nthP_blk14 (i : ℕ) (hi : i < pBlk14.length) :
@@ -3880,56 +3841,56 @@ private def pBlk15 : List ℕ :=
 
 private lemma pBlk15_chain : (2579 :: pBlk15).IsChain gapOk := by
   unfold pBlk15
-  refine chain_step (gap_wit [(2581, 29), (2587, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2581, 29), (2587, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2597, 7), (2599, 23), (2603, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2611, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2597, 7), (2599, 23), (2603, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2611, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2623, 43), (2627, 37), (2629, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2639, 7), (2641, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2651, 11), (2653, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2623, 43), (2627, 37), (2629, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2639, 7), (2641, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2651, 11), (2653, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2669, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2669, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2681, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2681, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2701, 37)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2701, 37)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2717, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2723, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2717, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2723, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2737, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2743, 13), (2747, 41)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2737, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2743, 13), (2747, 41)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
 private lemma nthP_blk15 (i : ℕ) (hi : i < pBlk15.length) :
@@ -3949,55 +3910,55 @@ private def pBlk16 : List ℕ :=
 
 private lemma pBlk16_chain : (2749 :: pBlk16).IsChain gapOk := by
   unfold pBlk16
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2759, 31), (2761, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2771, 17), (2773, 47)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2779, 7), (2783, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2759, 31), (2761, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2771, 17), (2773, 47)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2779, 7), (2783, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2807, 7), (2809, 53), (2813, 29)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2821, 7), (2827, 11), (2831, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2807, 7), (2809, 53), (2813, 29)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2821, 7), (2827, 11), (2831, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2839, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2849, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2839, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2849, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2863, 7), (2867, 47), (2869, 19), (2873, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2881, 43)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2891, 7), (2893, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2899, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2863, 7), (2867, 47), (2869, 19), (2873, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2881, 43)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2891, 7), (2893, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2899, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2911, 41)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2921, 23), (2923, 37)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2929, 29), (2933, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(2941, 17), (2947, 7), (2951, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2911, 41)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2921, 23), (2923, 37)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2929, 29), (2933, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(2941, 17), (2947, 7), (2951, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
@@ -4018,57 +3979,57 @@ private def pBlk17 : List ℕ :=
 
 private lemma pBlk17_chain : (2957 :: pBlk17).IsChain gapOk := by
   unfold pBlk17
-  refine chain_step (gap_wit [(2959, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(2959, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   refine chain_step (gap_wit [(2977, 13), (2981, 11), (2983, 19), (2987, 29), (2989, 7),
-     (2993, 41)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+     (2993, 41)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3007, 31)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3013, 23), (3017, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3007, 31)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3013, 23), (3017, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3029, 13), (3031, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3029, 13), (3031, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3043, 17), (3047, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3053, 43), (3059, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3043, 17), (3047, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3053, 43), (3059, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3071, 37), (3073, 7), (3077, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3071, 37), (3073, 7), (3077, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3091, 11), (3097, 19), (3101, 7), (3103, 29), (3107, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3113, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3091, 11), (3097, 19), (3101, 7), (3103, 29), (3107, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3113, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3127, 53), (3131, 31), (3133, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3127, 53), (3131, 31), (3133, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   refine chain_step (gap_wit [(3139, 43), (3143, 7), (3149, 47), (3151, 23), (3157, 7),
-     (3161, 29)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+     (3161, 29)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3173, 19), (3179, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3173, 19), (3179, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
@@ -4089,56 +4050,56 @@ private def pBlk18 : List ℕ :=
 
 private lemma pBlk18_chain : (3187 :: pBlk18).IsChain gapOk := by
   unfold pBlk18
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3193, 31), (3197, 23), (3199, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3193, 31), (3197, 23), (3199, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3211, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3211, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3223, 11), (3227, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3233, 53), (3239, 41), (3241, 7), (3247, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3223, 11), (3227, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3233, 53), (3239, 41), (3241, 7), (3247, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3263, 13), (3269, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3263, 13), (3269, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   refine chain_step (gap_wit [(3277, 29), (3281, 17), (3283, 7), (3287, 19), (3289, 11),
-     (3293, 37)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+     (3293, 37)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3311, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3317, 31)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3311, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3317, 31)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3337, 47), (3341, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3337, 47), (3341, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3349, 17), (3353, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3349, 17), (3353, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3367, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3367, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
@@ -4159,56 +4120,56 @@ private def pBlk19 : List ℕ :=
 
 private lemma pBlk19_chain : (3373 :: pBlk19).IsChain gapOk := by
   unfold pBlk19
-  refine chain_step (gap_wit [(3377, 11), (3379, 31), (3383, 17)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3377, 11), (3379, 31), (3383, 17)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3397, 43), (3401, 19), (3403, 41)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3409, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3419, 13), (3421, 11), (3427, 23), (3431, 47)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3437, 7), (3439, 19), (3443, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3451, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3397, 43), (3401, 19), (3403, 41)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3409, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3419, 13), (3421, 11), (3427, 23), (3431, 47)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3437, 7), (3439, 19), (3443, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3451, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3473, 23), (3479, 7), (3481, 59), (3487, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3493, 7), (3497, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3503, 31), (3509, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3473, 23), (3479, 7), (3481, 59), (3487, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3493, 7), (3497, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3503, 31), (3509, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3521, 7), (3523, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3521, 7), (3523, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3551, 53), (3553, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3551, 53), (3553, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3563, 7), (3569, 43)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3577, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3563, 7), (3569, 43)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3577, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
 private lemma nthP_blk19 (i : ℕ) (hi : i < pBlk19.length) :
@@ -4227,35 +4188,35 @@ private def pBlk20 : List ℕ :=
 
 private lemma pBlk20_chain : (3581 :: pBlk20).IsChain gapOk := by
   unfold pBlk20
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3587, 17), (3589, 37)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3599, 59), (3601, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3611, 23)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3587, 17), (3589, 37)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3599, 59), (3601, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3611, 23)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3619, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3629, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3619, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3629, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3641, 11)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3647, 7), (3649, 41), (3653, 13)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3661, 7), (3667, 19)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3641, 11)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3647, 7), (3649, 41), (3653, 13)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_wit [(3661, 7), (3667, 19)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
-  refine chain_step (gap_wit [(3679, 13), (3683, 29), (3689, 7)] (by omega)
-    (by norm_num) (by omega) (by simp) (fun m _ _ => by simp [notCop30]; omega)) ?_
-  refine chain_step (gap_mod30 (by omega) (by norm_num) (by omega)
+  refine chain_step (gap_wit [(3679, 13), (3683, 29), (3689, 7)]
+    (fun m _ _ => by simp [notCop30]; omega)) ?_
+  refine chain_step (gap_mod30
     (fun m _ _ => by dsimp [notCop30]; omega)) ?_
   exact List.isChain_singleton _
 
@@ -4291,14 +4252,6 @@ private lemma list_prod_eq_consProd : ∀ (a : ℕ) (L : List ℕ),
     rw [List.length_cons, show ps.length + 1 = 1 + ps.length by omega, consProd_add,
       list_prod_eq_consProd (a + 1) ps hrest]
     simp [consProd, h0]
-
-private lemma cprod_blk0 :
-    (21300061 / 10000000 : ℝ) ≤ consProd 3 23 ∧
-      consProd 3 23 ≤ (21300062 / 10000000 : ℝ) := by
-  have heq : consProd 3 23 =
-      (pBlk0.map (fun p : ℕ => (1 : ℝ) + (p : ℝ)⁻¹)).prod :=
-    list_prod_eq_consProd 3 pBlk0 nthP_blk0
-  rw [heq]; unfold pBlk0; norm_num
 
 private lemma cprod_blk1 :
     (11712480 / 10000000 : ℝ) ≤ consProd 26 25 ∧
@@ -5388,8 +5341,8 @@ private lemma a_four_to_sixteen {n : ℕ} (hn4 : 4 ≤ n) (hn16 : n ≤ 16) :
   · exact a_eq_case_14
   · exact a_eq_case_15
   · exact a_eq_case_16
-private lemma abund_small_two_factors (k i₁ e₁ i₂ e₂ : ℕ) (hi : i₁ < i₂)
-    (he₁ : 1 ≤ e₁) (he₂ : 1 ≤ e₂) :
+private lemma abund_small_two_factors (k i₁ e₁ i₂ e₂ : ℕ)
+    (he₁ : 1 ≤ e₁) (he₂ : 1 ≤ e₂) (hi : i₁ < i₂ := by omega) :
     abund (shift^[k] (infl (nthP i₁ ^ e₁ * nthP i₂ ^ e₂))) =
       (∏ j ∈ range (i₁ + 1), abund (nthP (k + j) ^ (e₁ + e₂))) *
         (∏ j ∈ Finset.Ico (i₁ + 1) (i₂ + 1), abund (nthP (k + j) ^ e₂)) := by
@@ -5477,7 +5430,7 @@ private lemma a_two : a 2 = nthP (A396829 2 - 1) := by
     simp only [consProd, Finset.prod_range_succ, Finset.prod_range_zero];
       norm_num [nthP_one, nthP_two, nthP_eq_3]
   · have h6 : (6 : ℕ) = nthP 0 ^ 1 * nthP 1 ^ 1 := by simp [nthP_zero, nthP_one]
-    rw [h6, abund_small_two_factors 1 0 1 1 1 (by omega) le_rfl le_rfl]
+    rw [h6, abund_small_two_factors 1 0 1 1 1 le_rfl le_rfl]
     rw [Finset.prod_range_one, Nat.Ico_succ_singleton, Finset.prod_singleton]
     simp only [abund_prime_pow (nthP_prime _), Finset.sum_range_succ, Finset.sum_range_zero]
     norm_num [nthP_one, nthP_two]
@@ -5507,7 +5460,7 @@ private lemma a_two : a 2 = nthP (A396829 2 - 1) := by
       simpa [nthP_one] using (lt_of_lt_of_le b0 (by rw [nthP_one]; norm_num))
     nlinarith
   · have h10 : (10 : ℕ) = nthP 0 ^ 1 * nthP 2 ^ 1 := by simp [nthP_zero, nthP_two]
-    rw [h10, abund_small_two_factors 1 0 1 2 1 (by omega) le_rfl le_rfl]
+    rw [h10, abund_small_two_factors 1 0 1 2 1 le_rfl le_rfl]
     have hico : Finset.Ico 1 3 = {1, 2} := by ext x; simp; omega
     rw [Finset.prod_range_one, hico, Finset.prod_pair (by omega)]
     simp only [abund_prime_pow (nthP_prime _), Finset.sum_range_succ, Finset.sum_range_zero]
@@ -5538,7 +5491,7 @@ private lemma a_three : a 3 = nthP (A396829 3 - 1) := by
     · by_cases hm22 : m = 22
       · subst hm22
         have h22 : (22 : ℕ) = nthP 0 ^ 1 * nthP 4 ^ 1 := by simp [nthP_zero, nthP_eq_4]
-        rw [h22, abund_small_two_factors 2 0 1 4 1 (by omega) le_rfl le_rfl]
+        rw [h22, abund_small_two_factors 2 0 1 4 1 le_rfl le_rfl]
         have hico : Finset.Ico 1 5 = ({1, 2, 3, 4} : Finset ℕ) := by ext x; simp; omega
         rw [Finset.prod_range_one, hico]
         rw [Finset.prod_insert (by simp), Finset.prod_insert (by simp),
