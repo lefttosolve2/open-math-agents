@@ -1,11 +1,9 @@
 import OMAStatements.S_mo_258285
-import Mathlib
 
-theorem OMA.solution : type_of% @OMA.S_mo_258285.main := by
-  intro O E A B C H K _ _ i delta boundary hex eff f g hf hg base
+theorem OMA.solution : type_of% @OMA.S_mo_258285.main := fun A B C H K _ _ i d b hex eff f g hf hg h0 => by
   funext n
   induction n with
-  | zero => exact funext base
+  | zero => exact funext h0
   | succ n ih =>
     funext X
     ext x

@@ -1,12 +1,9 @@
 import OMAStatements.S_mo_137270
-import Mathlib
 
-open OMA.S_mo_137270
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_137270.main) := by
-  rintro ⟨R, hR⟩
+open OMA.S_mo_137270 in
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_137270.main) := fun ⟨R, hR⟩ => by
   let p : Ω := ⟨0, by constructor <;> norm_num⟩
-  have hz := hR (fun _ => 0) contDiff_const p
-  have ho := hR (fun _ => 1) contDiff_const p
-  simp [A] at hz ho
+  have := hR 0 contDiff_const p
+  have := hR 1 contDiff_const p
+  simp [A] at *
   linarith
