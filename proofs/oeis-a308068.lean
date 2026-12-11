@@ -37,14 +37,6 @@ theorem I3_shift (w : ℕ → ℕ → ℕ → ℕ) (r j : ℕ) :
   rw [show r + 3 - (j + 1 + u) - (j + 1) = r - (j + u) - j + 1 by omega,
     show j + 1 + u = j + u + 1 by omega]
 
-theorem H3_shift (w : ℕ → ℕ → ℕ → ℕ) (r k : ℕ) :
-    H3 w (r + 3) (k + 1) = H3 (fun x y z => w (x + 1) (y + 1) (z + 1)) r k := by
-  unfold H3
-  rw [show (r + 3) / 3 + 1 - (k + 1) = r / 3 + 1 - k by omega]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  rw [show k + 1 + s = k + s + 1 by omega]
-  exact I3_shift w r (k + s)
-
 theorem H3_peel (w : ℕ → ℕ → ℕ → ℕ) (r : ℕ) :
     H3 w (r + 3) 1 = H3 (fun x y z => w (x + 1) (y + 1) (z + 1)) r 1 + I3 w (r + 3) 1 := by
   unfold H3
@@ -89,15 +81,9 @@ theorem deg_I3 (g : ℕ → ℕ) (r j : ℕ) (hj : 1 ≤ j) :
   unfold I3 dg
   split_ifs with h
   · rw [Finset.sum_eq_single (r / 2 - 2 * j)]
-    · rw [if_pos (by omega), show r - (j + (r / 2 - 2 * j)) - j = r / 2 by omega]
-    · intro b hb hne
-      rw [Finset.mem_range] at hb
-      rw [if_neg (by omega)]
-    · intro hn
-      exfalso
-      apply hn
-      rw [Finset.mem_range]
-      omega
+    · grind
+    · grind
+    · grind
   · refine Finset.sum_eq_zero fun u hu => ?_
     rw [Finset.mem_range] at hu
     rw [if_neg (by omega)]
@@ -123,22 +109,15 @@ theorem deg_H3 (g : ℕ → ℕ) (r : ℕ) :
       simp only [mul_ite, mul_one, mul_zero], cnt4]
     congr 1
     omega
-  · rw [if_neg hr]
-    exact Finset.sum_eq_zero fun s _ => if_neg fun h => hr h.1
+  · simp_all
 
 theorem sliceO (r : ℕ) : I3 wO (r + 3) 1 = Ind 3 (r + 3) := by
   unfold I3 wO Ind
   by_cases h : r % 2 = 0
   · rw [Finset.sum_eq_single (r / 2)]
     · split_ifs <;> omega
-    · intro b hb hne
-      rw [Finset.mem_range] at hb
-      rw [if_neg (by omega)]
-    · intro hn
-      exfalso
-      apply hn
-      rw [Finset.mem_range]
-      omega
+    · grind
+    · simp
   · rw [Finset.sum_eq_zero fun u hu => by rw [Finset.mem_range] at hu; rw [if_neg (by omega)],
       if_neg (by omega)]
 
@@ -147,14 +126,8 @@ theorem sliceE (r : ℕ) : I3 wE (r + 3) 1 = Ind 1 (r + 3) := by
   by_cases h : r % 2 = 0
   · rw [Finset.sum_eq_single (r / 2)]
     · split_ifs <;> omega
-    · intro b hb hne
-      rw [Finset.mem_range] at hb
-      rw [if_neg (by omega)]
-    · intro hn
-      exfalso
-      apply hn
-      rw [Finset.mem_range]
-      omega
+    · grind
+    · simp
   · rw [Finset.sum_eq_zero fun u hu => by rw [Finset.mem_range] at hu; rw [if_neg (by omega)],
       if_neg (by omega)]
 
@@ -205,10 +178,6 @@ theorem relS2 (r : ℕ) : Ind 2 (r + 1) = Ind 1 r := by
   split_ifs <;> omega
 
 theorem relS3 (r : ℕ) : Ind 3 (r + 1) = Ind 2 r := by
-  unfold Ind
-  split_ifs <;> omega
-
-theorem relU (r : ℕ) : Ind 0 r + Ind 1 r + Ind 2 r + Ind 3 r = 1 := by
   unfold Ind
   split_ifs <;> omega
 

@@ -103,8 +103,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a320099.main := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 11 := ⟨n - 11, by omega⟩
   have h := congrFun (state_recurrence k) 0
   simp only [Pi.add_apply, Pi.sub_apply, zsmul_eq_mul] at h
-  simpa [a, show k + 11 - 1 = k + 10 by omega, show k + 11 - 2 = k + 9 by omega,
-    show k + 11 - 3 = k + 8 by omega, show k + 11 - 4 = k + 7 by omega,
-    show k + 11 - 5 = k + 6 by omega, show k + 11 - 6 = k + 5 by omega,
-    show k + 11 - 7 = k + 4 by omega, show k + 11 - 8 = k + 3 by omega,
-    show k + 11 - 9 = k + 2 by omega, show k + 11 - 10 = k + 1 by omega] using h
+  tauto

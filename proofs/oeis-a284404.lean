@@ -89,7 +89,7 @@ lemma init_ok (s : Bool × List ℕ) (h : initOK s = true) : ∀ p, state 0 p = 
     show decide (p = (0, 0)) = false
     simp only [decide_eq_false_iff_not]
     rintro rfl
-    exact hw ⟨by simp, by simp, by simp, by simp⟩
+    omega
 
 lemma step_ok (t : ℕ) (s s' : Bool × List ℕ) (ht : t + 1 ≤ W) (hs : ∀ p, state t p = decode s p)
     (hb : s.1 = bg t) (hok : stepOK s s' = true) : ∀ p, state (t + 1) p = decode s' p := by
@@ -100,7 +100,7 @@ lemma step_ok (t : ℕ) (s s' : Bool × List ℕ) (ht : t + 1 ≤ W) (hs : ∀ p
   · obtain ⟨i, hi, j, hj, rfl⟩ := in_window p hw
     rw [hcells i hi j hj]
     show rule (state t (cell i j)) ((nbrs (cell i j)).countP (fun q => state t q)) = _
-    rw [hs, show (fun q => state t q) = decode s from funext hs]
+    simp_all
   · have hfar : far (t + 1) p := by unfold far; push_cast; omega
     rw [light_cone (t + 1) p hfar]
     unfold decode
@@ -142,7 +142,7 @@ lemma step_border (t : ℕ) (s s' : Bool × List ℕ) (hs : ∀ p, state t p = d
   · obtain ⟨i, hi, j, hj, rfl⟩ := in_window p hw
     rw [hcells i hi j hj]
     show rule (state t (cell i j)) ((nbrs (cell i j)).countP (fun q => state t q)) = _
-    rw [hs, show (fun q => state t q) = decode s from funext hs]
+    simp_all
   · have hp : decode s p = s.1 := by unfold decode; rw [if_neg hw]
     have hn : ∀ q ∈ nbrs p, decode s q = s.1 := by
       intro q hq
@@ -150,7 +150,7 @@ lemma step_border (t : ℕ) (s s' : Bool × List ℕ) (hs : ∀ p, state t p = d
       · obtain ⟨i, hi, j, hj, rfl, hb⟩ := border_nbr p q hw hq hqw
         have := (List.all_eq_true.mp ((List.all_eq_true.mp hbd) i (List.mem_range.mpr hi)))
           j (List.mem_range.mpr hj)
-        rcases hb with rfl | rfl | rfl | rfl <;> simpa using this
+        grind
       · unfold decode; rw [if_neg hqw]
     show rule (state t p) ((nbrs p).countP (fun q => state t q)) = decode s' p
     rw [hs, show (fun q => state t q) = decode s from funext hs, hp, countP_const p _ s.1 hn]
@@ -189,8 +189,7 @@ lemma periodic_all (m : ℕ) :
     have hb := stages_ok.2.2.1 (m % 1) hr
     have hok := stages_ok.2.1 (4 + m % 1) (by omega)
     rcases (by omega : m % 1 + 1 < 1 ∨ m % 1 + 1 = 1) with h | h
-    · rw [show (m + 1) % 1 = m % 1 + 1 by omega]
-      exact step_border (4 + m) _ _ ih hb hok
+    · omega
     · rw [show (m + 1) % 1 = 0 by omega, Nat.add_zero, ← stages_ok.2.2.2]
       rw [show 5 = 4 + m % 1 + 1 by omega]
       exact step_border (4 + m) _ _ ih hb hok
@@ -212,7 +211,7 @@ lemma state_eq (t : ℕ) : state t = sim t := by
 lemma period (t : ℕ) (ht : 4 ≤ t) : state (t + 1) = state t := by
   rw [state_eq, state_eq]
   unfold sim stageOf
-  rw [if_neg (by omega), if_neg (by omega), show (t + 1 - 4) % 1 = (t - 4) % 1 by omega]
+  grind
 
 /-- The background bit shown at time `t ≥ 4`. -/
 def bgOf (t : ℕ) : Bool := (stages.getD (4 + (t - 4) % 1) default).1
@@ -286,7 +285,7 @@ lemma cfn0 (n : ℕ) (h1 : 5 ≤ n) (h2 : n % 1 = 0) : (10 : ℚ) ^ 5 * (((10 : 
   obtain ⟨m, rfl⟩ : ∃ m, n = 5 + 1 * m := ⟨(n - 5) / 1, by omega⟩
   have h := cf0 m
   rw [pow_add]
-  linear_combination (10 : ℚ) ^ 5 * h
+  grind
 
 
 lemma gfrec0 (n : ℕ) (hn : 6 ≤ n) : (a n : ℚ) = ((11 : ℚ)) * (a (n - 1) : ℚ) + ((-10 : ℚ)) * (a (n - 2) : ℚ) := by
@@ -300,7 +299,7 @@ lemma gfrec0 (n : ℕ) (hn : 6 ≤ n) : (a n : ℚ) = ((11 : ℚ)) * (a (n - 1) 
     have c2 := cfn0 (5 + q) (by omega) (by omega)
     simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c1 c2 ⊢
     push_cast at c0 c1 c2 ⊢
-    linear_combination (1 / ((10 : ℚ) ^ 5 * ((10 : ℚ) - 1))) * c0 + (-((11 : ℚ)) / ((10 : ℚ) ^ 5 * ((10 : ℚ) - 1))) * c1 + (-((-10 : ℚ)) / ((10 : ℚ) ^ 5 * ((10 : ℚ) - 1))) * c2
+    grind
 
 open PowerSeries in
 /-- G.f.: (1 - 11*x + 111*x^2 - 1000*x^3 + 10900*x^4 - 10000*x^5) / ((1 - x)*(1 - 10*x)) -/
@@ -319,7 +318,7 @@ theorem gf0 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1 - 11*X + 111*X ^ 2 - 1
     · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7]
     · simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show 4 ≤ n by omega, show 5 ≤ n by omega, show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega, show n ≠ 5 by omega, show n - 1 ≠ 0 by omega, show n - 2 ≠ 0 by omega, show n - 3 ≠ 0 by omega, show n - 4 ≠ 0 by omega, show n - 5 ≠ 0 by omega, if_true, if_false, ↓reduceIte, ne_eq, not_false_eq_true]
       have hr := gfrec0 n hn
-      linear_combination ((1 : ℚ)) * hr
+      grind
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
 
@@ -331,7 +330,7 @@ theorem closed1 (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = ((((10 : ℚ) ^ (1 + n)
     have c0 := cfn0 (5 + q) (by omega) (by omega)
     simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 ⊢
     push_cast at c0 ⊢
-    linear_combination (1 / ((10 : ℚ) ^ 5 * ((10 : ℚ) - 1))) * c0
+    grind
 
 
 /-- a(n) = 11*a(n-1) - 10*a(n-2) for n>5 -/
@@ -347,7 +346,7 @@ theorem recurrence2 (n : ℕ) (hn : 6 ≤ n) : (a n : ℤ) = (((11 : ℤ) * (a (
     have c2 := cfn0 (5 + q) (by omega) (by omega)
     simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c1 c2 ⊢
     push_cast at c0 c1 c2 ⊢
-    linear_combination (1 / ((10 : ℚ) ^ 5 * ((10 : ℚ) - 1))) * c0 + (-((11 : ℚ)) / ((10 : ℚ) ^ 5 * ((10 : ℚ) - 1))) * c1 + (-((-10 : ℚ)) / ((10 : ℚ) ^ 5 * ((10 : ℚ) - 1))) * c2
+    grind
 
 
 open PowerSeries in

@@ -16,12 +16,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_492160.main := by
     · intro s x; rw [hρ, hρ, ha]; rcases Int.units_eq_one_or s.sign with h|h <;> simp [h]
     · intro x hx
       obtain ⟨i,j,hij,hnij⟩ := Function.not_injective_iff.mp hx
-      have heq : x ∘ Equiv.swap i j = x := by
-        funext k; by_cases a : k = i <;> by_cases b : k = j <;> simp_all [Equiv.swap_apply_def, Function.comp_def]
+      have heq : x ∘ Equiv.swap i j = x := by grind
       have h := ha (Equiv.swap i j) x
       rw [heq, Equiv.Perm.sign_swap hnij] at h
       simp at h
-      simp [hρ, show ψ x = 0 by linarith]
+      grind
   · rintro ⟨hi,hnorm,hpos,hs,hz⟩
     obtain ⟨f,hf⟩ := exists_measurableEmbedding_real (Fin d → ℝ)
     let D : X n d → ℝ := fun x => (Matrix.vandermonde (f ∘ x)).det
@@ -33,8 +32,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_492160.main := by
       by_cases h : D x = 0
       · have hx : ¬ Function.Injective x := fun h' => (Matrix.det_vandermonde_ne_zero_iff.mpr (hf.injective.comp h')) h
         simp [ψ,h,hz x hx]
-      · simp [ψ,mul_pow,div_pow,sq_abs, h,Real.sq_sqrt (hpos x)]
-    have hI : (∫ x, ψ x ^ 2) = 1 := by simpa only [hsq] using hnorm
+      · grind
+    have hI : (∫ x, ψ x ^ 2) = 1 := by grind
     refine ⟨ψ, ?_, by rw [hI]; norm_num, ?_, by simp [hsq,hnorm]⟩
     · apply (memLp_two_iff_integrable_sq ?_).2
       · simpa only [hsq] using hi

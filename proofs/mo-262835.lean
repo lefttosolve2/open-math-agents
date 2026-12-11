@@ -14,6 +14,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_262835.main := by
   · intro φ
     refine MonoidAlgebra.algHom_ext (fun g => ?_) (Subsingleton.elim _ _)
     simp
-  · intro B D _ _ _ _ f χ
-    refine MonoidAlgebra.algHom_ext (fun g => ?_) (Subsingleton.elim _ _)
-    simp
+  · aesop
