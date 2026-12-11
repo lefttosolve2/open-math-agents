@@ -1,16 +1,13 @@
 import OMAReductions.R_oeis_a327234_R1
 
 -- Reused from the merged proof file proofs/oeis-a327234.lean of this repository (Apache 2.0): that file proves the
--- target of this reduction, and this step is a direct consequence of it.
+-- target of this reduction; this step is its lower bound (2) below, so only that part is kept.
 
 -- Problem: A327234 conjecture: a(n > 1) = A327373(n) = the BII-number of K_n.
 -- Upstream: statements/oeis-a327234.lean (declaration OMA.S_oeis_a327234.main)
 -- Credit: @timlantin (AI-assisted: proof found and formalized with Claude Code)
 --
 -- Proof idea.  Write K for the BII-number of K_n and code(e) = sum of 2^(v-1) over v in e.
--- (1) K_n has cut-connectivity n: removing fewer than n of its vertices leaves a vertex, and
--- any two surviving vertices still share an edge, so what is left is connected; removing all
--- n vertices leaves the empty system.
 -- (2) Let m < K and S the set-system of m.  Comparing binary expansions (colex order), there is
 -- an edge {i, j} of K_n that is not in S such that every edge of S with a larger code is an
 -- edge of K_n.  An edge of S with a smaller code has all its vertices at most n and cannot
@@ -98,20 +95,6 @@ lemma bits_K (n : ℕ) : (bii (completeGraph n)).bitIndices.toFinset
       rw [← binIdx_code a (pair_props ha).2.2.1, h3, binIdx_code b (pair_props hb).2.2.1]
   rw [h, toFinset_bitIndices_sum_two_pow]
 
-lemma setSystem_K (n : ℕ) : setSystem (bii (completeGraph n)) = completeGraph n := by
-  ext e
-  rw [mem_setSystem, bits_K]
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    obtain ⟨p, hp, rfl⟩ := mem_image.1 hb
-    rw [Nat.sub_add_cancel (code_pos p (pair_props hp).2.2.2),
-      binIdx_code p (pair_props hp).2.2.1]
-    exact hp
-  · intro he
-    refine ⟨_, mem_image_of_mem _ he, ?_⟩
-    rw [Nat.sub_add_cancel (code_pos e (pair_props he).2.2.2),
-      binIdx_code e (pair_props he).2.2.1]
-
 lemma cut_le (S : Finset (Finset ℕ)) (D : Finset ℕ) (hD : D ⊆ vertices S)
     (h : ¬ IsConnected (removeVertices S D)) : cutConnectivity S ≤ D.card :=
   Nat.sInf_le ⟨D, hD, rfl, h⟩
@@ -130,61 +113,6 @@ lemma remove_all (S : Finset (Finset ℕ)) : ¬ IsConnected (removeVertices S (v
 
 lemma cut_le_card (S : Finset (Finset ℕ)) : cutConnectivity S ≤ (vertices S).card :=
   cut_le S _ subset_rfl (remove_all S)
-
-lemma vertices_K (n : ℕ) : vertices (completeGraph n) ⊆ Icc 1 n := by
-  intro v hv
-  obtain ⟨p, hp, hvp⟩ := mem_biUnion.1 hv
-  exact (pair_props hp).1 hvp
-
-lemma K_conn (n : ℕ) (hn : 1 < n) (D : Finset ℕ) (hc : D.card < n) :
-    IsConnected (removeVertices (completeGraph n) D) := by
-  have f1 : ∀ p ∈ completeGraph n, ∀ a ∈ p, a ∉ D →
-      p \ D ∈ removeVertices (completeGraph n) D := by
-    intro p hp a ha haD
-    rw [removeVertices, mem_erase]
-    exact ⟨ne_empty_of_mem (mem_sdiff.2 ⟨ha, haD⟩), mem_image_of_mem _ hp⟩
-  have f2 : ∀ a ∈ Icc 1 n, ∀ b ∈ Icc 1 n, a ≠ b → ({a, b} : Finset ℕ) ∈ completeGraph n := by
-    intro a ha b hb hab
-    rw [completeGraph, mem_powersetCard]
-    exact ⟨insert_subset ha (singleton_subset_iff.2 hb), card_pair hab⟩
-  have f3 : ∀ e ∈ removeVertices (completeGraph n) D, ∃ a ∈ e, a ∈ Icc 1 n ∧ a ∉ D := by
-    intro e he
-    rw [removeVertices, mem_erase, mem_image] at he
-    obtain ⟨hne, p, hp, rfl⟩ := he
-    obtain ⟨a, ha⟩ := nonempty_iff_ne_empty.2 hne
-    exact ⟨a, ha, (pair_props hp).1 (mem_sdiff.1 ha).1, (mem_sdiff.1 ha).2⟩
-  constructor
-  · have hc' : D.card < (Icc 1 n).card := by simpa using hc
-    obtain ⟨r, hr, hrD⟩ := exists_mem_notMem_of_card_lt_card hc'
-    have hs : ∃ s ∈ Icc 1 n, r ≠ s := by
-      have := mem_Icc.1 hr
-      by_cases h1 : r = 1
-      · exact ⟨2, mem_Icc.2 ⟨by omega, by omega⟩, by omega⟩
-      · exact ⟨1, mem_Icc.2 ⟨by omega, by omega⟩, h1⟩
-    obtain ⟨s, hs, hrs⟩ := hs
-    exact ⟨_, f1 _ (f2 r hr s hs hrs) r (mem_insert_self _ _) hrD⟩
-  · intro e he f hf
-    obtain ⟨a, hae, ha, haD⟩ := f3 e he
-    obtain ⟨b, hbf, hb, hbD⟩ := f3 f hf
-    by_cases hab : a = b
-    · exact Relation.ReflTransGen.single ⟨he, hf, ⟨a, mem_inter.2 ⟨hae, hab ▸ hbf⟩⟩⟩
-    · have hg := f1 _ (f2 a ha b hb hab) a (mem_insert_self _ _) haD
-      have hag : a ∈ ({a, b} : Finset ℕ) \ D := mem_sdiff.2 ⟨mem_insert_self _ _, haD⟩
-      have hbg : b ∈ ({a, b} : Finset ℕ) \ D :=
-        mem_sdiff.2 ⟨mem_insert_of_mem (mem_singleton_self _), hbD⟩
-      exact Relation.ReflTransGen.tail
-        (Relation.ReflTransGen.single ⟨he, hg, ⟨a, mem_inter.2 ⟨hae, hag⟩⟩⟩)
-        ⟨hg, hf, ⟨b, mem_inter.2 ⟨hbg, hbf⟩⟩⟩
-
-lemma cut_K (n : ℕ) (hn : 1 < n) : cutConnectivity (completeGraph n) = n := by
-  apply le_antisymm
-  · calc cutConnectivity (completeGraph n) ≤ (vertices (completeGraph n)).card := cut_le_card _
-      _ ≤ (Icc 1 n).card := card_le_card (vertices_K n)
-      _ = n := by simp
-  · refine le_csInf ⟨_, ⟨vertices (completeGraph n), subset_rfl, rfl, remove_all _⟩⟩ ?_
-    rintro k ⟨D, _, hk, hnc⟩
-    by_contra hlt
-    exact hnc (K_conn n hn D (by omega))
 
 lemma lower (n m : ℕ) (hm : cutConnectivity (setSystem m) = n) :
     bii (completeGraph n) ≤ m := by
@@ -296,14 +224,4 @@ lemma lower (n m : ℕ) (hm : cutConnectivity (setSystem m) = n) :
 
 end OMA.P327234
 
-theorem OMA.reusedTarget_oeis_a327234_R1 : type_of% @OMA.S_oeis_a327234.main := by
-  intro n hn
-  refine ⟨?_, fun m hm => OMA.P327234.lower n m hm⟩
-  show OMA.S_oeis_a327234.cutConnectivity
-    (OMA.S_oeis_a327234.setSystem (OMA.S_oeis_a327234.bii (OMA.S_oeis_a327234.completeGraph n))) = n
-  rw [OMA.P327234.setSystem_K]
-  exact OMA.P327234.cut_K n hn
-
-theorem OMA.solution : OMA.R_oeis_a327234_R1.H2 := by
-  have T := OMA.reusedTarget_oeis_a327234_R1
-  exact fun n hn m hm => (T n hn).2 hm
+theorem OMA.solution : OMA.R_oeis_a327234_R1.H2 := fun n _ m hm => OMA.P327234.lower n m hm
