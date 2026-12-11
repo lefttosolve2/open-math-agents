@@ -1,0 +1,18 @@
+{
+  "id": "mse5153246-yang-first-cyclic",
+  "title": "The remaining dimensions of Dang Dang's first cyclic inequality",
+  "statement": "Let $n$ be one of $5,6,7,8$ and let $x_1,\\ldots,x_n$ be nonnegative reals with $\\sum_i x_i^2=1$ and cyclic indices. Then $\\sum_i \\sqrt{1-(6/n)x_ix_{i+1}}\\geq\\sqrt{n^2-6}$.",
+  "why_open": "Dang Dang proposed the first square-root cyclic inequality and proved it for dimension 4 and dimensions at least 9. Davide's answer supplies dimension 3 and resolves the second variant. Dimensions 5, 6, 7 and 8 remain in the first variant.",
+  "references": [
+    "https://math.stackexchange.com/questions/5153246",
+    "https://math.stackexchange.com/a/5153687"
+  ],
+  "fields": [
+    "Analysis"
+  ],
+  "authors": [
+    "Dang Dang"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
