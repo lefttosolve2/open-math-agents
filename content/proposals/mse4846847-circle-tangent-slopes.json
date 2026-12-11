@@ -1,0 +1,18 @@
+{
+  "id": "mse4846847-circle-tangent-slopes",
+  "title": "The range of tangent slopes for a family of three-point circles",
+  "statement": "For $2 \\lt q \\lt 4$, let the circle pass through the points $(2,4)$, $(4,4)$, and $(q,0)$. Prove that for each $m$ strictly between $-1/2$ and $1/2$, there is a unique $q$ for which the tangent line at $(q,0)$ has slope $m$.",
+  "why_open": "The source conjectures that all slopes strictly between the two endpoint values are attained, and has no posted answer. Determining the center and applying the intermediate value theorem proves the conjecture and also gives uniqueness.",
+  "references": [
+    "https://math.stackexchange.com/questions/4846847"
+  ],
+  "fields": [
+    "Geometry",
+    "Real Functions"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "math lover"
+  ],
+  "year": 2024
+}
