@@ -3,7 +3,8 @@
 # Base verifier: futurum-dev, PR lefttosolve2/open-math-agents#222643,
 # head e92aa68f7f1f30dad369f9ee6decb63007008f4a (run.py Git blob
 # 29d3a7705e5acd9848f8dd0022a6df1e885e5d3f). See README.md.
-# Local refinements: exact secant-denominator panels and optional prism routes.
+# Prism panels and initial detours: rough93, PR #243473; see README.md.
+# This contribution: disjoint depth-three ladders and independent graph spin sums.
 import os
 for _key in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
              "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS", "BLIS_NUM_THREADS"):
@@ -15,10 +16,10 @@ import resource
 import sys
 import time
 import numpy as np
-import base64
-import zlib
-from fractions import Fraction
 from mpmath import iv
+import zlib
+import base64
+from fractions import Fraction
 
 # Sizes are allocation hints. Every generated layer must fill the allocation exactly.
 FULL = [1,1,2,6,22,92,402,1832,8453,39640,176454,711310,2508425,7696854,
@@ -491,22 +492,98 @@ def audit_prism(h1,h2,even,odd,q,u):
 
 GADGETS = 2
 
+"""Exact local replacement of prism routes by disjoint two-leg ladders."""
+
+LADDER_DEPTH = 4
+
+def ladder_rung(s, q):
+    """Unnormalized even/odd polynomials of the internal ladder."""
+    even, odd = q, s
+    for _ in range(LADDER_DEPTH - 1):
+        even, odd = q**3*even+s**3*odd, s*q*q*even+s*s*q*odd
+    return even, odd
+
+
 def bridge_gadget_weights(s, u, q, a, b):
-    """Return unselected and selected bridge numerators over fixed powers of q."""
-    weights = []
-    for d in range(4):
-        occupied_a = (a >> d) & 1
-        occupied_b = (b >> d) & 1
-        direct = s if occupied_a and occupied_b else u
-        detour = s * (s if occupied_a else u) * (s if occupied_b else u)
-        weights.append((q**4 + direct*detour, direct*q**3 + detour*q))
-    for _ in range(4):
-        if GADGETS == 1:
-            weights.append((q, s))
-        else:
-            weights.append((q**7 + s**6*q + 2*s**4*q**3,
-                            s*q**6 + s**7 + 2*s**3*q**4))
-    return weights
+    even, odd = ladder_rung(s, q)
+    result = []
+    for d, (y, z) in enumerate(RING):
+        ma = (a >> d) & 1 if d < 4 else 1
+        mb = (b >> d) & 1 if d < 4 else 1
+        direct = s if ma and mb else u
+        left, right = (s if ma else u), (s if mb else u)
+        route_even, route_odd = q*q*even, left*right*odd
+        e, n = q, direct
+        for _ in range(abs(y)+abs(z)):
+            e, n = e*route_even+n*route_odd, e*route_odd+n*route_even
+        result.append((e, n))
+    return result
+
+
+def ladder_vertices(y, z, axis):
+    return [(x, y+k*(1 if y>0 else -1) if axis==1 else y,
+             z+k*(1 if z>0 else -1) if axis==2 else z)
+            for k in range(1,LADDER_DEPTH+1) for x in (0,1)]
+
+
+def audit_gadget_geometry():
+    original = set(HALF + [(1-t,y,z) for t,y,z in HALF])
+    external, all_edges = set(), set()
+    ladders = 0
+    for y,z in RING:
+        for axis in (1,2):
+            if (y,z)[axis-1] == 0:
+                continue
+            vertices = ladder_vertices(y,z,axis)
+            require(len(vertices)==len(set(vertices))==2*LADDER_DEPTH,
+                    "repeated ladder vertex")
+            require(not (set(vertices)&(original|external)), "ladders intersect")
+            row = [(0,y,z),(1,y,z)] + vertices
+            edges = [(row[2*k],row[2*k+1]) for k in range(1,LADDER_DEPTH+1)]
+            edges += [(row[2*k+x],row[2*(k+1)+x])
+                      for k in range(LADDER_DEPTH) for x in (0,1)]
+            require(all(distance(v,w)==1 for v,w in edges), "ladder nonedge")
+            require(all(tuple(sorted(e)) not in all_edges for e in edges), "reused edge")
+            all_edges.update(tuple(sorted(e)) for e in edges)
+            external.update(vertices)
+            ladders += 1
+    require(ladders==12 and len(external)==24*LADDER_DEPTH, "ladder census")
+    require(len(all_edges)==36*LADDER_DEPTH, "ladder edge census")
+    report("disjoint ladders",ladders,"depth",LADDER_DEPTH,
+           "total prism vertices",len(original|external))
+
+
+def audit_bridge_weights(q,u,sample):
+    # Literal spin sums on each ray, followed by multiplication over independent rays.
+    # This uses the lattice graph rather than the elimination recurrence.
+    for s in (sample[0],sample[1],sample[-1]):
+        for a,b in ((0,0),(15,0),(0,15),(15,15)):
+            weights = bridge_gadget_weights(s,u,q,a,b)
+            for d,(y,z) in enumerate(RING):
+                ma = (a>>d)&1 if d<4 else 1
+                mb = (b>>d)&1 if d<4 else 1
+                direct = s if ma and mb else u
+                left, right = (s if ma else u),(s if mb else u)
+                for sign in (-1,1):
+                    total = q+sign*direct
+                    rays = abs(y)+abs(z)
+                    for _ in range(rays):
+                        ray_sum = 0
+                        for spins in product((-1,1),repeat=2*LADDER_DEPTH):
+                            row = (1,sign)+spins
+                            term = 1
+                            for k in range(1,LADDER_DEPTH+1):
+                                term *= q+s*row[2*k]*row[2*k+1]
+                            for k in range(LADDER_DEPTH):
+                                for x in (0,1):
+                                    w = (left,right)[x] if k==0 else s
+                                    term *= q+w*row[2*k+x]*row[2*(k+1)+x]
+                            ray_sum += term
+                        total *= ray_sum
+                    e,n = weights[d]
+                    require(total == 2**(2*LADDER_DEPTH*rays)*(e+sign*n),
+                            "independent ladder spin sum")
+
 
 def bridge_coefficients(s, u, q, a, b):
     coefficients = [1]
@@ -525,48 +602,6 @@ def panel_cost(E, N, q, sample, j, refined):
     total = left + right
     numerator = 2*UNIT*step*(3*midpoint*total - (N[j]-midpoint)*(right-left))
     return max(old, numerator//(3*total*total))
-
-def audit_gadget_geometry():
-    if not GADGETS:
-        return
-    original = set(HALF + [(1-t,y,z) for t,y,z in HALF])
-    external = set()
-    for y,z in RING:
-        # Extend along each nonzero transverse coordinate.
-        if abs(y)+abs(z)==2 and GADGETS < 2:
-            continue
-        offsets = [(2*y,z)] if y else []
-        if z:
-            offsets.append((y,2*z))
-        for ey,ez in offsets:
-            route = [(0,y,z),(0,ey,ez),(1,ey,ez),(1,y,z)]
-            require(route[0] in original and route[3] in original, "gadget bridge missing")
-            require(all(p not in original and p not in external for p in route[1:3]),
-                    "gadget interior shared")
-            require(all(distance(p,t)==1 for p,t in zip(route,route[1:])), "gadget nonedge")
-            external.update(route[1:3])
-    require(len(external)==(24 if GADGETS == 2 else 8), "gadget count")
-
-def audit_bridge_weights(q,u,sample):
-    if not GADGETS:
-        return
-    for s in (sample[0], sample[1], sample[-1]):
-        for a,b in ((0,0),(15,0),(0,15),(15,15)):
-            coeffs = bridge_gadget_weights(s,u,q,a,b)
-            for d,(even,odd) in enumerate(coeffs):
-                direct = s if d>=4 or ((a>>d)&1 and (b>>d)&1) else u
-                paths = []
-                if d<4:
-                    paths.append((s if (a>>d)&1 else u,s,s if (b>>d)&1 else u))
-                elif GADGETS==2:
-                    paths = [(s,s,s),(s,s,s)]
-                for right in (-1,1):
-                    total = q+right*direct
-                    for p1,p2,p3 in paths:
-                        total *= sum((q+p1*x)*(q+p2*x*y)*(q+p3*y*right)
-                                     for x in (-1,1) for y in (-1,1))
-                    require(total == 4**len(paths)*(even+right*odd), "gadget spin-sum audit")
-
 
 def prism_table():
     orbit = prism_orbits()
@@ -599,7 +634,7 @@ def prism_table():
             gadget_terms = half_product*gadget_coeffs
             E_new,N_new = gadget_terms[:,~odd].sum(1),gadget_terms[:,odd].sum(1)
             require(min(E_new)>0 and min(N_new)>=0,"enriched prism positivity")
-            scale = q**(36 if GADGETS==2 else 12)
+            scale = q**(36*LADDER_DEPTH)
             require(E_new[0]==scale*E[0] and N_new[0]==scale*N[0],
                     "gadget normalization at zero")
         else:
@@ -1097,14 +1132,14 @@ def verify_local():
            "full occupancy", strengthened[31,31]-baseline[31,31], "gadgets", GADGETS)
     return baseline, delta
 
-def endpoint(delta):
+def endpoint(delta, cap):
     gamma = Q(GAIN+delta,UNIT)
-    u = (1+gamma+gamma**2/2+gamma**3/6)/Q(CAP_NUM,GRID)
+    u = (1+gamma+gamma**2/2+gamma**3/6)/Q(cap,GRID)
     require(0<U0<=u<1,"prism reference coverage")
-    report("fixed Lambda",str(Q(CAP_NUM,GRID)),"u prime",str(u),"effective gamma",str(gamma))
+    report("fixed Lambda",str(Q(cap,GRID)),"u prime",str(u),"effective gamma",str(gamma))
     partial = sum(u**(2*k+1)/(2*k+1) for k in range(12))
-    lo = decimal_floor(partial,10)
-    require(Q(lo)>Q("0.2166910470"),"endpoint comparison")
+    lo = decimal_floor(partial,12)
+    require(Q(lo)>Q("0.2167123387"),"endpoint comparison")
     return lo
 
 def run_lower():
@@ -1127,12 +1162,11 @@ def run_lower():
         layer.top.flags.writeable=False
     cap=joint_pass(graph,joint,weights,True)
     require(cap<=CAP_NUM,"fixed transfer bound")
-    lo=endpoint(delta)
+    lo=endpoint(delta,cap)
     rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     report("peak RSS bytes",rss if sys.platform=="darwin" else rss*1024,
            "CPU seconds",round(time.process_time(),2))
     return lo
-
 
 # Upper bound based on laurilehtinen, PR #230176 (Apache-2.0).
 # The signed midpoint rule and refined coupling are described in README.md.
