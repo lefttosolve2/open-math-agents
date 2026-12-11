@@ -1,0 +1,19 @@
+{
+  "id": "mse5117115-random-turn-shortest-path",
+  "title": "Shortest-path threshold for a random-turn hitting-time game",
+  "statement": "On a finite connected simple undirected graph, fix a target vertex. At each step the minimizer chooses the next adjacent vertex with probability $p$, and the maximizer chooses with probability $1-p$. They respectively minimize and maximize the expected time to reach the target. The conjecture is that whenever $p>2-\\sqrt{2}$, every optimal move by the minimizer decreases the graph distance to the target by one, and that $2-\\sqrt{2}$ is the smallest universal threshold for this property.",
+  "why_open": "The source proposes a universal threshold from an example on a five-cycle. It has no answers, and the sole comment suggests a possible family of counterexamples without calculating the game values.",
+  "references": [
+    "https://math.stackexchange.com/questions/5117115"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Probability",
+    "Game Theory & Economics"
+  ],
+  "authors": [
+    "dgeyfman"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
