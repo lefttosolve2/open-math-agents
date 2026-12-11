@@ -20,37 +20,23 @@ def pat (n : ℕ) : ℤ → Bool := fun x => decide (x ≠ -(n : ℤ) ∧ x ≠ 
 theorem state_one : state 185 1 = fun x => decide (x ≠ -1 ∧ x ≠ 0) := by
   funext x
   simp only [state, step]
-  rcases (show x ≤ -2 ∨ x = -1 ∨ x = 0 ∨ x = 1 ∨ 2 ≤ x by omega) with h | h | h | h | h
+  rcases (show (x ≤ -2 ∨ 2 ≤ x) ∨ x = -1 ∨ x = 0 ∨ x = 1 by omega) with h | h | h | h
   · rw [decide_eq_false (show x - 1 ≠ 0 by omega), decide_eq_false (show x ≠ 0 by omega),
       decide_eq_false (show x + 1 ≠ 0 by omega), decide_eq_true (show x ≠ -1 ∧ x ≠ 0 by omega)]
     decide
-  · subst h; decide
-  · subst h; decide
-  · subst h; decide
-  · rw [decide_eq_false (show x - 1 ≠ 0 by omega), decide_eq_false (show x ≠ 0 by omega),
-      decide_eq_false (show x + 1 ≠ 0 by omega), decide_eq_true (show x ≠ -1 ∧ x ≠ 0 by omega)]
-    decide
+  all_goals subst h; decide
 
 theorem state_two : state 185 2 = pat 2 := by
   funext x
   rw [show state 185 2 = step 185 (state 185 1) from rfl, state_one]
   simp only [step, pat]
-  rcases (show x ≤ -3 ∨ x = -2 ∨ x = -1 ∨ x = 0 ∨ x = 1 ∨ 2 ≤ x by omega) with
-    h | h | h | h | h | h
+  rcases (show (x ≤ -3 ∨ 2 ≤ x) ∨ x = -2 ∨ x = -1 ∨ x = 0 ∨ x = 1 by omega) with h | h | h | h | h
   · rw [decide_eq_true (show x - 1 ≠ -1 ∧ x - 1 ≠ 0 by omega),
       decide_eq_true (show x ≠ -1 ∧ x ≠ 0 by omega),
       decide_eq_true (show x + 1 ≠ -1 ∧ x + 1 ≠ 0 by omega),
       decide_eq_true (show x ≠ -((2 : ℕ) : ℤ) ∧ x ≠ -((2 : ℕ) : ℤ) + 2 by push_cast; omega)]
     decide
-  · subst h; decide
-  · subst h; decide
-  · subst h; decide
-  · subst h; decide
-  · rw [decide_eq_true (show x - 1 ≠ -1 ∧ x - 1 ≠ 0 by omega),
-      decide_eq_true (show x ≠ -1 ∧ x ≠ 0 by omega),
-      decide_eq_true (show x + 1 ≠ -1 ∧ x + 1 ≠ 0 by omega),
-      decide_eq_true (show x ≠ -((2 : ℕ) : ℤ) ∧ x ≠ -((2 : ℕ) : ℤ) + 2 by push_cast; omega)]
-    decide
+  all_goals subst h; decide
 
 theorem step_pat (n : ℕ) : step 185 (pat n) = pat (n + 1) := by
   funext x
