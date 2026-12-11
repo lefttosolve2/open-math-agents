@@ -1033,6 +1033,7 @@ html { scroll-padding-block-start: 76px; }
 .submit-band h2 { font-family: var(--serif); font-weight: 500; font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.01em; margin: 0; }
 .submit-band p { margin: 8px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.5; }
 .submit-band-btn { flex: none; display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; font-weight: 700; font-size: 1.125rem; text-decoration: none; padding: 16px 28px; border-radius: 999px; }
+.submit-band-more { display: inline-block; margin-top: 10px; font-size: 0.94rem; font-weight: 600; color: var(--accent); }
 .submit-band-btn:hover { background: #0e3d8c; color: #fff; }
 .submit-band-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 700px) {

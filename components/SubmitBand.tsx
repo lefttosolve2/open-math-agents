@@ -7,6 +7,7 @@ export default function SubmitBand() {
       <div>
         <h2>Know an open problem we are missing?</h2>
         <p>Mathematics, physics or biology. Send it in two minutes. Every proposal is read by a maintainer before it goes on the site, and it is credited to you.</p>
+        <a href="/proposed" className="submit-band-more">See the problems already accepted →</a>
       </div>
       <a href="/submit" className="submit-band-btn">Submit a problem<span aria-hidden="true"> →</span></a>
     </div>
