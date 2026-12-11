@@ -1,0 +1,11 @@
+{
+  "id": "mse4467571-umbrella-long-run",
+  "title": "Long-run wet-trip frequency in the several-place umbrella puzzle",
+  "statement": "There are $N\\ge2$ places and a stock of $u$ umbrellas. On each trip, choose the next place uniformly among the $N-1$ places other than the current one. Independently, it rains with probability $p$. Take one umbrella from the current to the next place exactly when it rains and the current place has an umbrella. A trip is wet when it rains and the current place has no umbrella. The conjectured long-run average wet fraction is $p(1-p)/(u/(N-1)+1-p)$, for every initial state whenever the denominator is positive.",
+  "why_open": "The author explicitly conjectured the formula from small cases. The original post has no solution, its comments give references only for the classical two-place case, and the several-place identity was not found in the catalogue or in public searches.",
+  "references": ["https://math.stackexchange.com/questions/4467571"],
+  "fields": ["Probability", "Combinatorics"],
+  "authors": ["ploosu2"],
+  "year": 2022,
+  "proposer": "JJYYY-JJY"
+}
