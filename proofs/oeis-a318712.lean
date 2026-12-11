@@ -15,10 +15,8 @@ theorem OMA.I (m s : ℕ) (h : 3 ≤ m*s) (t) : (shuffle m s)^[t] 1 = m ^ t % (m
     have : a < m := by nlinarith
     rw [show (s*a+b)*m = b*m+a+K*a by nlinarith,Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt]
     rcases Nat.lt_or_ge (b+1) s with h | h
-    · nlinarith [Nat.mul_le_mul_right m h]
-    · obtain rfl : s = b+1 := by omega
-      have : a+1 < m := Nat.lt_of_mul_lt_mul_left (a := b+1) (by nlinarith)
-      nlinarith
+    · nlinarith
+    · nlinarith
 theorem OMA.K (k : ℕ) : isTerm k ↔ 4 ≤ k ∧ isA225184 (k-1) := by
   have H : ∀ m ∈ k.divisors,2 ≤ m → m < k → ∀ t, (shuffle m (k / m))^[t] 1 = m ^ t % (k-1) := by
     rintro m hm h2 h3 t
@@ -39,7 +37,7 @@ theorem OMA.K (k : ℕ) : isTerm k ↔ 4 ≤ k ∧ isA225184 (k-1) := by
     rw [Nat.sub_add_cancel (by omega)] at hr
     have m1 : 1 ∈ Finset.Ico 1 (k-1-1) := by simp;omega
     have := Nat.mod_eq_of_lt (by omega : 1 < k-1)
-    have : r ≠ 1 := by rintro rfl;exact h2 1 m1 (by simpa)
+    have : r ≠ 1 := by grind
     have : r ≠ k := by
       rintro rfl
       exact h2 1 m1 (by rwa [pow_one,Nat.mod_eq_sub_mod (by omega),Nat.sub_sub_self (by omega)])

@@ -10,7 +10,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_84484.main := by
   set Sq : Set (ℝ × ℝ) := Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1 with hSq
   have hvol : volume Sq = 1 := by
     rw [hSq, Measure.volume_eq_prod, Measure.prod_prod]; simp
-  have hfin : volume Sq < ⊤ := by rw [hvol]; exact ENNReal.one_lt_top
+  have hfin : volume Sq < ⊤ := by simp_all
   let f : (ℝ × ℝ) → ℝ := fun p => if p ∈ P then 0 else 3 * ε
   have hf0 : A f = A 0 := hP f (fun p hp => by simp [f, hp])
   have hP0 : volume (P : Set (ℝ × ℝ)) = 0 := (P.finite_toSet).measure_zero _
@@ -18,7 +18,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_84484.main := by
     refine ae_restrict_of_ae ?_
     refine measure_mono_null (fun p hp => ?_) hP0
     by_contra h
-    exact hp (by simp [f, show p ∉ P from h])
+    grind
   have hint : IntegrableOn f Sq := by
     refine (integrable_congr hae).mpr ?_
     exact integrableOn_const hfin.ne

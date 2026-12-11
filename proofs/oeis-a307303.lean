@@ -13,8 +13,7 @@ theorem AW_Q : ∀ k : ℕ, 1 ≤ k → ∀ z : ℤ, (k : ℤ) ∣ z ^ 2 - 2 →
   · exact ⟨1, 1, by norm_num, by simp⟩
   · refine ⟨0, 1, by norm_num, ?_⟩
     obtain ⟨m, hm | hm⟩ := Int.even_or_odd' z
-    · subst hm
-      exact ⟨-m, by push_cast; ring⟩
+    · omega
     · exfalso
       subst hm
       have e : (2 * m + 1) ^ 2 - 2 = 2 * (2 * m ^ 2 + 2 * m - 1) + 1 := by ring
@@ -32,7 +31,7 @@ theorem AW_Q : ∀ k : ℕ, 1 ≤ k → ∀ z : ℤ, (k : ℤ) ∣ z ^ 2 - 2 →
       · refine ⟨z % k - k, ?_, by omega, by omega⟩
         have : z - (z % k - k) = (z - z % k) + k := by ring
         rw [this]
-        exact dvd_add hd (dvd_refl _)
+        simp_all
     have hz0 : (k : ℤ) ∣ z0 ^ 2 - 2 := by
       have : z0 ^ 2 - 2 = (z ^ 2 - 2) - (z - z0) * (z + z0) := by ring
       rw [this]
@@ -51,9 +50,9 @@ theorem AW_Q : ∀ k : ℕ, 1 ≤ k → ∀ z : ℤ, (k : ℤ) ∣ z ^ 2 - 2 →
       have hk'0 : k' = 0 ∨ k' ≤ -1 := by omega
       rcases hk'0 with h0 | h0
       · rw [h0] at hk'
-        rcases this with rfl | rfl | rfl <;> norm_num at hk'
+        grind
       · have hm := mul_le_mul_of_nonneg_left h0 hk0.le
-        rcases this with rfl | rfl | rfl <;> nlinarith
+        grind
     obtain ⟨kn, hkn⟩ : ∃ kn : ℕ, (kn : ℤ) = k' := ⟨k'.toNat, Int.toNat_of_nonneg (by omega)⟩
     have hknlt : kn < k := by omega
     have hkn1 : 1 ≤ kn := by omega
@@ -62,10 +61,7 @@ theorem AW_Q : ∀ k : ℕ, 1 ≤ k → ∀ z : ℤ, (k : ℤ) ∣ z ^ 2 - 2 →
     rw [hkn] at he hc
     obtain ⟨t, ht⟩ := hc
     have hk'0 : k' ≠ 0 := by omega
-    have e1 : k' * (k' * t ^ 2 + 2 * t * z0 * y' + k * y' ^ 2 + 1) = 0 := by
-      have hx : x' = k' * t + z0 * y' := by linarith
-      rw [hx] at he
-      linear_combination he - y' ^ 2 * hk'
+    have e1 : k' * (k' * t ^ 2 + 2 * t * z0 * y' + k * y' ^ 2 + 1) = 0 := by grind
     have e2 := (mul_eq_zero.1 e1).resolve_left hk'0
     refine ⟨z0 * t + k * y', t, ?_, ?_⟩
     · linear_combination t ^ 2 * hk' + (k : ℤ) * e2
@@ -79,16 +75,10 @@ theorem AW_cop (k : ℕ) (hk : 1 ≤ k) (x y z : ℤ) (he : x ^ 2 - 2 * y ^ 2 = 
   obtain ⟨a, ha⟩ := Int.gcd_dvd_left (a := x) (b := y)
   obtain ⟨b, hb⟩ := Int.gcd_dvd_right (a := x) (b := y)
   rw [← hg] at ha hb
-  have hk0 : (0 : ℤ) < k := by exact_mod_cast (show 0 < k by omega)
+  have hk0 : (0 : ℤ) < k := by omega
   set m := -(a ^ 2 - 2 * b ^ 2) with hm
-  have hkm : (k : ℤ) = g * (g * m) := by
-    rw [ha, hb] at he
-    linear_combination he
-  have hg0 : (g : ℤ) ≠ 0 := by
-    intro h0
-    rw [h0] at hkm
-    simp at hkm
-    omega
+  have hkm : (k : ℤ) = g * (g * m) := by grind
+  have hg0 : (g : ℤ) ≠ 0 := by grind
   have hgpos : (0 : ℤ) < g := by positivity
   have hmpos : 0 < m := by
     by_contra hneg
@@ -97,11 +87,7 @@ theorem AW_cop (k : ℕ) (hk : 1 ≤ k) (x y z : ℤ) (he : x ^ 2 - 2 * y ^ 2 = 
     have h2 : (g : ℤ) * (g * m) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hgpos.le h1
     omega
   have h1 : (g * m : ℤ) ∣ a - z * b := by
-    have : (g : ℤ) * (g * m) ∣ g * (a - z * b) := by
-      rw [← hkm]
-      have : (g : ℤ) * (a - z * b) = x - z * y := by rw [ha, hb]; ring
-      rw [this]
-      exact hc
+    have : (g : ℤ) * (g * m) ∣ g * (a - z * b) := by grind
     exact (mul_dvd_mul_iff_left hg0).1 this
   have h2 : (g * m : ℤ) ∣ z ^ 2 - 2 := (Dvd.intro_left _ hkm.symm).trans hz
   have h3 : (g * m : ℤ) ∣ m := by
@@ -140,7 +126,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a307303.main := by
     have h2 : ((x ^ 2 - 2 * y ^ 2 : ℤ) : ZMod k) = ((-(k : ℤ)) : ZMod k) := by rw [he]; push_cast; ring
     push_cast at h2
     rw [ZMod.natCast_self, neg_zero] at h2
-    linear_combination (u : ZMod k) ^ 2 * h2 + 2 * ((u : ZMod k) * y + 1) * h1
+    grind
   · rintro ⟨z, hz⟩
     set zi : ℤ := (z.val : ℤ) with hzi
     have hdz : (k : ℤ) ∣ zi ^ 2 - 2 := by

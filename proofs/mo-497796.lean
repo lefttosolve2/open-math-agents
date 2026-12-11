@@ -11,7 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_497796.main := by
   let f := L.range.mkQ.comp D
   have t : q.ker ≤ f.ker := by
     intro p hp
-    exact (Quotient.mk_eq_zero _).mpr (b hp)
+    aesop
   let δ := (q.ker.liftQ f t).comp (q.quotKerEquivOfSurjective s).symm.toLinearMap
   have g (p : P) : δ (q p) = L.range.mkQ (D p) := by simp [δ, f]
   have k : δ.ker = π.range := by
@@ -20,9 +20,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_497796.main := by
     constructor
     · obtain ⟨p, rfl⟩ := s y
       intro h
-      exact ⟨p, rfl, (Quotient.mk_eq_zero _).mp ((g p).symm.trans h)⟩
+      aesop
     · rintro ⟨p, rfl, hp⟩
-      exact (g p).trans ((Quotient.mk_eq_zero _).mpr hp)
+      simp_all
   refine ⟨⟨δ, g, k⟩, ?_⟩
   have u : π.range = ⊤ ↔ D.range ≤ L.range := by
     constructor
@@ -34,7 +34,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_497796.main := by
       apply top_unique
       intro y _
       obtain ⟨p, rfl⟩ := s y
-      exact (l _).mpr ⟨p, rfl, h ⟨p, rfl⟩⟩
+      aesop
   have w : finrank K (U × V) = 2 * finrank K V := by rw [Module.finrank_prod, c]; omega
   have r := π.finrank_range_add_finrank_ker
   have j := i.finrank_range_add_finrank_ker

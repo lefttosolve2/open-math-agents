@@ -46,10 +46,7 @@ private theorem half_residue_inj {p n m : ℕ} (hp : p.Prime)
     have hfactor : b ^ 2 + b = a ^ 2 + a + k * (b + a + 1) := by
       rw [hk]
       ring
-    have hd : p ∣ k * (b + a + 1) := by
-      have hd' := he.dvd'
-      rw [hfactor, Nat.add_sub_cancel_left] at hd'
-      exact hd'
+    have hd : p ∣ k * (b + a + 1) := by simp_all
     rcases hp.dvd_mul.mp hd with hk' | hs'
     · have := Nat.le_of_dvd (show 0 < k by omega) hk'
       omega
@@ -58,7 +55,7 @@ private theorem half_residue_inj {p n m : ℕ} (hp : p.Prime)
   rcases lt_trichotomy n m with hlt | heq | hgt
   · exact (ordered hn hlt hm' h).elim
   · exact heq
-  · exact (ordered hm hgt hn' h.symm).elim
+  · tauto
 
 private theorem block_count (L M p : ℕ) (hp : p.Prime) :
     (M / p) * ((p - 1) / 2) ≤
@@ -96,12 +93,7 @@ private theorem block_count (L M p : ℕ) (hp : p.Prime) :
     have hn' : z.2.val + 1 = w.2.val + 1 :=
       half_residue_inj hp (by omega) (by omega) z.2.isLt w.2.isLt hn
     have h₂ : z.2 = w.2 := Fin.ext (by omega)
-    have h₁ : z.1 = w.1 := by
-      apply Fin.ext
-      change p * z.1.val + offset p (A (z.2.val + 1)) =
-        p * w.1.val + offset p (A (w.2.val + 1)) at he
-      rw [hn'] at he
-      exact Nat.eq_of_mul_eq_mul_left hp.pos (Nat.add_right_cancel he)
+    have h₁ : z.1 = w.1 := by aesop
     exact Prod.ext h₁ h₂
   have hc := Finset.card_le_card_of_injOn
     (s := (Finset.univ : Finset (Fin (M / p) × Fin K)))
@@ -207,15 +199,11 @@ private theorem sieve_count (L M S : ℕ) :
       have hq : (q : ℝ) = (2 * (i : ℝ) + 3) ^ 2 := by
         dsimp [q]
         push_cast <;> rfl
-      calc
-        _ ≤ (M : ℝ) / q + 1 := hc.trans (add_le_add hd le_rfl)
-        _ = _ := by rw [hq, div_eq_mul_one_div]
+      grind
     _ = (M : ℝ) * (∑ i ∈ Finset.range S, 1 / ((2 * (i : ℝ) + 3) ^ 2)) + S := by
       rw [Finset.sum_add_distrib, ← Finset.mul_sum]
       simp
-    _ ≤ _ := by
-      have h := mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg M)
-      linarith
+    _ ≤ _ := by nlinarith
 
 private theorem squarefree_of_survives {L M S Y x : ℕ}
     (hx : x < M) (hd : 4 * (L + x) + 3 ≤ Y) (hs : S = Nat.sqrt Y)
@@ -253,10 +241,7 @@ theorem positive_proportion :
   let M := U - L
   have hS : 1000 ≤ S := Nat.le_sqrt'.mpr (by norm_num <;> exact hY)
   have hSq : S ^ 2 ≤ Y := Nat.sqrt_le' Y
-  have hSl : 1000 * S ≤ Y := by
-    have h := Nat.mul_le_mul_right S hS
-    rw [← pow_two] at h
-    exact h.trans hSq
+  have hSl : 1000 * S ≤ Y := by nlinarith
   have hM : Y ≤ 8 * M + 8 := by dsimp [M, U, L]; omega
   obtain ⟨p, hp, hSp, hpS⟩ := Nat.bertrand S (by omega)
   let K := (p - 1) / 2
@@ -266,12 +251,7 @@ theorem positive_proportion :
   let G := C \ B
   have hKC : (M / p) * K ≤ C.card := block_count L M p hp
   have hKp : 7 * p ≤ 16 * K := by dsimp [K]; omega
-  have hblocks : 7 * (p * (M / p)) ≤ 16 * C.card := by
-    calc
-      _ ≤ 16 * ((M / p) * K) := by
-        simpa only [mul_assoc, mul_comm K (M / p)] using
-          Nat.mul_le_mul_right (M / p) hKp
-      _ ≤ _ := Nat.mul_le_mul_left 16 hKC
+  have hblocks : 7 * (p * (M / p)) ≤ 16 * C.card := by nlinarith
   have hC : 7 * M ≤ 16 * C.card + 16 * S := by
     have hsplit := Nat.div_add_mod M p
     have hr := Nat.mod_lt M hp.pos
@@ -289,25 +269,20 @@ theorem positive_proportion :
       let d := 4 * (L + x) + 3
       have hdY : d ≤ Y := by dsimp [d, M, U] at *; omega
       have hdhalf : Y ≤ 2 * d := by dsimp [d, L]; omega
-      have hnd : n ≤ d := by
-        have hnS : n ≤ S := by dsimp [K] at hnK; omega
-        omega
+      have hnd : n ≤ d := by omega
       have hquot : (d + 1) / 4 = L + x + 1 := by dsimp [d]; omega
       have hpY : Y < p ^ 2 := Nat.sqrt_lt'.mp hSp
       have hadm : Admissible d := ⟨by dsimp [d]; omega,
         squarefree_of_survives hxlt hdY rfl hxb⟩
       have hg : Good 1 (1 / 2) 0 d := by
         refine ⟨n, hn, ?_, Or.inr ⟨p, hp, ?_, ?_⟩⟩
-        · rw [Real.rpow_one]
-          exact_mod_cast hnd
+        · simp_all
         · rwa [hquot]
         · rw [← Real.sqrt_eq_rpow]
           apply (Real.sqrt_lt (Nat.cast_nonneg d) (Nat.cast_nonneg p)).2
           exact_mod_cast (hdY.trans_lt hpY)
-      exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hdY), hadm, hg⟩
-    · intro x _ y _ h
-      change 4 * (L + x) + 3 = 4 * (L + y) + 3 at h
-      omega
+      grind
+    · simp
   have hDeq : (D : Set ℕ) = {d : ℕ | d ≤ Y ∧ Admissible d ∧ Good 1 (1 / 2) 0 d} := by
     ext d
     simp [D]

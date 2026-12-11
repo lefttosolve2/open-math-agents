@@ -57,7 +57,7 @@ def Tr : OMA.S_mo_144853.DiskTriangulation 4 where
         Relation.ReflTransGen (fun a b => ∃ t i, V t i = a ∧ V t (i + 1) = b) 0 u := by
       intro u
       by_cases hu : u = 0
-      · subst hu; exact ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
+      · grind
       · exact ⟨Relation.ReflTransGen.single ((adj0 u hu).1),
           Relation.ReflTransGen.single ((adj0 u hu).2)⟩
     intro u v
@@ -81,14 +81,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_144853.main := by
     have := hf (f.symm y)
     rw [Equiv.apply_symm_apply] at this
     exact nbrs y hy _ this
-  have inj : ∀ a b : Fin 5, f (f.symm a + 1) = f (f.symm b + 1) → a = b := by
-    intro a b hab
-    have := add_right_cancel (f.injective hab)
-    simpa using congrArg f this
+  have inj : ∀ a b : Fin 5, f (f.symm a + 1) = f (f.symm b + 1) → a = b := by simp
   rcases key 2 (by decide) with h2 | h2 <;> rcases key 3 (by decide) with h3 | h3 <;>
     rcases key 4 (by decide) with h4 | h4
   all_goals first
     | exact absurd (inj 2 3 (h2.trans h3.symm)) (by decide)
     | exact absurd (inj 2 4 (h2.trans h4.symm)) (by decide)
     | exact absurd (inj 3 4 (h3.trans h4.symm)) (by decide)
-

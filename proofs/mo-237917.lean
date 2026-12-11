@@ -17,14 +17,11 @@ private lemma key (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
   have hker : LinearMap.ker (g : E →ₗ[ℝ] ℝ) ≠ ⊥ := by
     intro h
     have := LinearMap.finrank_le_finrank_of_injective (LinearMap.ker_eq_bot.1 h)
-    rw [hE, Module.finrank_self] at this; omega
+    simp_all
   obtain ⟨y, hy, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
   set e2 : E := ‖y‖⁻¹ • y
   have ne2 : ‖e2‖ = 1 := norm_smul_inv_norm hy0
-  have hg2 : g e2 = 0 := by
-    rw [LinearMap.mem_ker] at hy
-    simp only [e2, map_smul, smul_eq_mul]
-    simp [show g y = 0 from hy]
+  have hg2 : g e2 = 0 := by aesop
   let S : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] E :=
     { toFun := fun v => v 0 • e1 + v 1 • e2
       map_add' := by intro u v; simp only [PiLp.add_apply, add_smul]; abel
@@ -35,11 +32,7 @@ private lemma key (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     intro v hv
     rw [LinearMap.mem_ker, hS] at hv
     have h0 : v 0 = 0 := by simpa [hg1, hg2] using congrArg g hv
-    have h1 : v 1 = 0 := by
-      rw [h0, zero_smul, zero_add, smul_eq_zero] at hv
-      rcases hv with h | h
-      · exact h
-      · rw [h, norm_zero] at ne2; norm_num at ne2
+    have h1 : v 1 = 0 := by aesop
     ext i; fin_cases i <;> simp [h0, h1]
   let L := S.linearEquivOfInjective hinj (by rw [finrank_euclideanSpace_fin, hE])
   let C := L.toContinuousLinearEquiv
@@ -63,7 +56,7 @@ private lemma key (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
       have h := g.le_opNorm x
       rw [hg, one_mul] at h
       have hgx : g x = v 0 := by rw [hx]; simp [hg1, hg2]
-      rwa [hgx, Real.norm_eq_abs] at h
+      simp_all
     have hb : |v 1| ≤ 2 * ‖x‖ := by
       have h' : v 1 • e2 = x - v 0 • e1 := by rw [hx]; abel
       have h := congrArg norm h'
@@ -96,9 +89,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_237917.main) := by
   intro h
   have : Fact ((1 : ℝ≥0∞) ≤ 4) := ⟨by norm_num⟩
   have h4 := h 4 (by norm_num) 2 (by norm_num)
-  have hr : ((2 : ℕ) : ℝ) ^ |(4 : ℝ≥0∞).toReal - 2| = 4 := by
-    rw [show |(4 : ℝ≥0∞).toReal - 2| = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-    norm_num
+  have hr : ((2 : ℕ) : ℝ) ^ |(4 : ℝ≥0∞).toReal - 2| = 4 := by norm_num
   rw [hr] at h4
   have hle : dn (lp (fun _ : ℕ => ℝ) 4) 2 ≤ √10 := by
     unfold dn

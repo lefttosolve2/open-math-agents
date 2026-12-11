@@ -64,16 +64,9 @@ private theorem split_exists {n : ℕ} (x : Fin 7 → Fin (n+1)) (hx : good x = 
   let B : Finset (Fin 7) := {0, 1, 2}
   let S := B.map π.toEmbedding
   let m := x (π 2)
-  have hB : ∀ i : Fin 7, i ∈ B ↔ i ≤ 2 := by
-    change ∀ i : Fin 7, i ∈ ({0,1,2} : Finset _) ↔ i ≤ 2
-    decide
-  have hmem (i : Fin 7) : π i ∈ S ↔ i ≤ 2 := by
-    rw [← hB]
-    change π.toEmbedding i ∈ B.map π.toEmbedding ↔ i ∈ B
-    simp
-  have hcard : S.card = 3 := by
-    rw [show S.card = B.card by exact Finset.card_map _]
-    decide
+  have hB : ∀ i : Fin 7, i ∈ B ↔ i ≤ 2 := by grind
+  have hmem (i : Fin 7) : π i ∈ S ↔ i ≤ 2 := by aesop
+  have hcard : S.card = 3 := by rfl
   have hin : ∀ i ∈ S, (x i : ℕ) ≤ m.val := by
     intro i hi
     obtain ⟨j,rfl⟩ := π.surjective i
@@ -109,10 +102,8 @@ private theorem choices_mem {n : ℕ} {x : Fin 7 → Fin (n+1)} {S : Finset (Fin
     (∀ i ∈ S, x i ∈ L) ∧ (∀ i ∉ S, x i ∈ H) := by
   rw [choices, Fintype.mem_piFinset]
   constructor
-  · intro h
-    exact ⟨fun i hi => by simpa [hi] using h i, fun i hi => by simpa [hi] using h i⟩
-  · rintro ⟨hL,hH⟩ i
-    by_cases hi : i ∈ S <;> simp [hi, hL, hH]
+  · grind
+  · grind
 
 private theorem choices_card {n : ℕ} (S : Finset (Fin 7)) (hS : S.card = 3)
     (L H : Finset (Fin (n+1))) : (choices S L H).card = L.card^3 * H.card^4 := by
@@ -135,12 +126,8 @@ theorem split_card (n : ℕ) (S : Finset (Fin 7)) (m : Fin (n+1)) (hS : S.card =
     simp only [mem_filter, mem_univ, true_and, mem_sdiff, choices_mem, mem_Iic, mem_Iio,
       mem_Ioi, Fin.le_def, Fin.lt_def, Split, hS, true_and]
     constructor
-    · rintro ⟨hL,⟨i,hi,hx⟩,hH⟩
-      exact ⟨⟨hL,hH⟩, fun h => (ne_of_lt (h.1 i hi)) hx⟩
-    · rintro ⟨⟨hL,hH⟩,hne⟩
-      refine ⟨hL, ?_, hH⟩
-      by_contra! h
-      exact hne ⟨fun i hi => lt_of_le_of_ne (hL i hi) (h i hi), hH⟩
+    · grind
+    · grind
   rw [heq, card_sdiff_of_subset hsub, choices_card S hS, choices_card S hS,
     Fin.card_Iic, Fin.card_Iio, Fin.card_Ioi, Nat.sub_mul, Nat.add_sub_cancel]
 
@@ -158,7 +145,7 @@ private theorem count_by_split (n : ℕ) :
       rw [Finset.sum_eq_single p]
       · simp [f, hp, hx]
       · intro q _ hq
-        exact if_neg (fun h => hq (hu q h))
+        grind
       · simp
     · have no (p : P) : ¬ Split x p.1 p.2.val := fun h => hx (split_sound h)
       simp [f, no, hx]
@@ -242,7 +229,7 @@ theorem seriesFromCount (count : ∀ n : ℕ, (a n : ℚ) = 35*∑ m ∈ Finset.
       congr 1
       apply Finset.sum_congr rfl
       intro m hm
-      rw [Nat.cast_sub (by simpa using Finset.mem_range.mp hm : m ≤ n)]
+      simp_all
   have gf : A*(1-X)^8 = 35*X*(1+X)*(1+4*X+X^2)*(1+10*X+X^2) := by
     calc
       _ = C 35*((U*(1-X)^3)*(V*(1-X)^5)) := by rw [prod]; ring
