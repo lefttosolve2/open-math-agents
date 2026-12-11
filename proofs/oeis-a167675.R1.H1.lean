@@ -4,7 +4,7 @@ import OMAReductions.R_oeis_a167675_R1
 For a prime p, the divisor 1 supplies residue 1. Equality of the
 two residue sets is therefore decided by membership of 2 alone.
 For odd p the full set of orderly moduli consists of the nonunit
-positive divisors of p-2. It is a singleton precisely at an upper twin prime. -/
+positive divisors of p-2. -/
 
 open OMA.S_oeis_a167675
 
@@ -31,23 +31,6 @@ private theorem moduli {p k : ℕ} (hp : p.Prime) (odd : Odd p) :
       rw [← h]
   · simp only [hk, false_and, false_iff, not_and]
     grind
-
-private theorem unique_modulus {p : ℕ} (hp : p.Prime) (odd : Odd p) :
-    (∃! k, Orderly p k) ↔ (p - 2).Prime := by
-  simp_rw [moduli hp odd]
-  constructor
-  · rintro ⟨k, ⟨hk, hd⟩, hu⟩
-    have hp2 := hp.two_le
-    obtain ⟨j, hj⟩ := odd
-    have hle := Nat.le_of_dvd (show 0 < p - 2 by omega) hd
-    have hk0 : k ≠ 0 := by rintro rfl; have := Nat.eq_zero_of_zero_dvd hd; omega
-    refine Nat.prime_def_lt.mpr ⟨by omega, fun m hm hmd => ?_⟩
-    by_contra hn
-    have := hu _ ⟨hn, hmd⟩
-    have := hu _ ⟨(by omega : p - 2 ≠ 1), dvd_rfl⟩
-    omega
-  · intro h
-    exact ⟨_, ⟨h.ne_one, dvd_rfl⟩, fun k hk => ((Nat.dvd_prime h).mp hk.2).resolve_left hk.1⟩
 
 theorem OMA.solution : OMA.R_oeis_a167675_R1.H1 := by
   intro n hn ha
