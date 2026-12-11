@@ -966,16 +966,265 @@ def certify_lower_bound():
         f"(raw {mu_est:.8f}, Lambda<={L_num}/{L_den}, {time.time()-t0:.2f}s)")
     return lo_frac
 
+# Finite-memory upper-bound verifier from PR #234132.
+def build_k_trie_clean(K, chunk_size=500000):
+    """Same as build_k_trie, retaining lookup on a == K - 2 so layer K - 1 gets exact close_u."""
+    t0 = time.time()
+    prev_lookup = np.full((1, 6), -1, dtype=np.int32)
+    prev_lookup[0, 0] = 0
 
-def main():
-    t_all = time.time()
-    hi_frac = Fraction(5)
-    lo_frac = certify_lower_bound()
-    assert lo_frac < hi_frac
-    log(f"[Done] Certified mu_3 in [{lo_frac}, {hi_frac}] = [{float(lo_frac):.6f}, {float(hi_frac):.6f}] "
-        f"(width {float(hi_frac - lo_frac):.6f}) in {time.time()-t_all:.2f}s")
-    print(json.dumps({"interval": [f"{lo_frac.numerator}/{lo_frac.denominator}", f"{hi_frac.numerator}/{hi_frac.denominator}"]}))
+    pos = np.array([[1, 0, 0]], dtype=np.int8)
+    used = np.array([1], dtype=np.uint8)
+    suf = np.array([0], dtype=np.int32)
+    suf_used = np.array([0], dtype=np.uint8)
+    ax_map = np.array([[6, 6, 6]], dtype=np.uint8)
+
+    graph = {
+        "K": K,
+        "N": [1, 1],
+        "suf": [None, suf],
+        "child_start": [np.array([0, 1], dtype=np.int32)],
+        "child_mult": [np.array([6], dtype=np.uint8)],
+        "close_u": [np.array([-1], dtype=np.int32)],
+    }
+    e_grid = np.arange(6, dtype=np.uint8)[None, :]
+    ax_e = e_grid[0] >> 1
+    sg_e = e_grid & 1
+
+    for a in range(1, K):
+        Na = len(used)
+        close_u = np.full(Na, -1, dtype=np.int32)
+        c_counts = np.zeros(Na, dtype=np.int32)
+        c_mult_parts = []
+        c_suf_parts = []
+        pos_parts = []
+        used_parts = []
+        su_parts = []
+        am_parts = []
+        pi_parts = []
+        pe_parts = []
+
+        for s0 in range(0, Na, chunk_size):
+            s1 = min(Na, s0 + chunk_size)
+            u_c = used[s0:s1]
+            p_c = pos[s0:s1]
+            suf_c = suf[s0:s1]
+            su_c = suf_used[s0:s1]
+            am_c = ax_map[s0:s1]
+
+            u2 = (2 * u_c)[:, None]
+            valid_canon = (e_grid <= u2) & (e_grid < 6)
+            mult_grid = np.where(e_grid < u2, np.uint8(1), (2 * (3 - u_c))[:, None].astype(np.uint8))
+
+            nx = p_c[:, 0:1].astype(np.int16) + DX_I8[None, :]
+            ny = p_c[:, 1:2].astype(np.int16) + DY_I8[None, :]
+            nz = p_c[:, 2:3].astype(np.int16) + DZ_I8[None, :]
+            l1 = np.abs(nx) + np.abs(ny) + np.abs(nz)
+
+            mapped_plus = am_c[:, ax_e]
+            is_new_fs = (mapped_plus == 6)
+            ef = np.where(is_new_fs, (2 * su_c)[:, None], mapped_plus ^ sg_e)
+            ef_safe = np.where(valid_canon & (ef < 6), ef, 0)
+            Ft = prev_lookup[suf_c[:, None], ef_safe]
+            Ft = np.where(valid_canon & (ef < 6), Ft, -1)
+
+            is_close = valid_canon & (l1 == 0)
+            if np.any(is_close):
+                ci, ce = np.nonzero(is_close)
+                close_u[s0 + ci] = Ft[ci, ce]
+
+            if a < K - 1:
+                is_child = valid_canon & (l1 > 0) & ((a + 1 + l1) <= K) & (Ft >= 0)
+                c_counts[s0:s1] = is_child.sum(axis=1, dtype=np.int32)
+                pi, pe = np.nonzero(is_child)
+                if len(pi) > 0:
+                    c_mult_parts.append(mult_grid[pi, pe])
+                    c_suf_parts.append(Ft[pi, pe])
+                    pi_parts.append(pi.astype(np.int32) + s0)
+                    pe_parts.append(pe.astype(np.uint8))
+                    pn = np.empty((len(pi), 3), dtype=np.int8)
+                    pn[:, 0] = nx[pi, pe]
+                    pn[:, 1] = ny[pi, pe]
+                    pn[:, 2] = nz[pi, pe]
+                    pos_parts.append(pn)
+                    used_parts.append(u_c[pi] + (pe == (2 * u_c[pi])).astype(np.uint8))
+                    nf = is_new_fs[pi, pe]
+                    su_parts.append(su_c[pi] + nf.astype(np.uint8))
+                    am_n = am_c[pi].copy()
+                    if np.any(nf):
+                        iu = np.nonzero(nf)[0]
+                        ax_u = pe[iu] >> 1
+                        sg_u = pe[iu] & 1
+                        am_n[iu, ax_u] = (2 * su_c[pi[iu]]) ^ sg_u
+                    am_parts.append(am_n)
+
+        graph["close_u"].append(close_u)
+        if a == K - 1:
+            graph["child_start"].append(np.zeros(Na + 1, dtype=np.int32))
+            graph["child_mult"].append(np.empty(0, dtype=np.uint8))
+            prev_lookup = None
+            break
+
+        c_start = np.empty(Na + 1, dtype=np.int32)
+        c_start[0] = 0
+        np.cumsum(c_counts, out=c_start[1:])
+        N_next = int(c_start[-1])
+        graph["child_start"].append(c_start)
+        c_mult = np.concatenate(c_mult_parts)
+        c_suf = np.concatenate(c_suf_parts)
+        graph["child_mult"].append(c_mult)
+        graph["suf"].append(c_suf)
+        graph["N"].append(N_next)
+
+        prev_lookup = None
+        cur_lookup = np.full((Na, 6), -1, dtype=np.int32)
+        pi_all = np.concatenate(pi_parts); del pi_parts
+        pe_all = np.concatenate(pe_parts); del pe_parts
+        cur_lookup[pi_all, pe_all] = np.arange(N_next, dtype=np.int32)
+        del pi_all, pe_all
+        prev_lookup = cur_lookup
+
+        pos = np.concatenate(pos_parts); del pos_parts
+        used = np.concatenate(used_parts); del used_parts
+        suf = c_suf
+        suf_used = np.concatenate(su_parts); del su_parts
+        ax_map = np.concatenate(am_parts); del am_parts
+        del c_mult_parts, c_suf_parts
+
+    del pos, used, suf_used, ax_map, prev_lookup
+    log(f"[Upper] Built K={K} trie: {sum(graph['N']):,} states in {time.time()-t0:.2f}s")
+    return graph
+
+
+def apply_T_f32(graph, x_layers):
+    """Untrusted float32 suffix-difference matvec for low-memory warm start."""
+    K = graph["K"]
+    y_layers = [None] * K
+    y_layers[0] = np.array([6.0 * x_layers[1][0]], dtype=np.float32)
+    for a in range(1, K):
+        y = y_layers[a - 1][graph["suf"][a]].copy()
+        if a < K - 1 and graph["N"][a + 1] > 0:
+            diff = graph["child_mult"][a].astype(np.float32) * (
+                x_layers[a + 1] - x_layers[a][graph["suf"][a + 1]]
+            )
+            c_start = graph["child_start"][a]
+            csum = np.empty(len(diff) + 1, dtype=np.float64)
+            csum[0] = 0.0
+            np.cumsum(diff, dtype=np.float64, out=csum[1:])
+            y += (csum[c_start[1:]] - csum[c_start[:-1]]).astype(np.float32)
+            del diff, csum
+        cu = graph["close_u"][a]
+        mask = cu >= 0
+        if np.any(mask):
+            y[mask] -= x_layers[a][cu[mask]]
+        y_layers[a] = y
+    return y_layers
+
+
+def apply_T_int64(graph, x_layers):
+    """100% exact int64 suffix-difference matvec with explicit overflow guard."""
+    K = graph["K"]
+    max_x = max(int(arr.max()) for arr in x_layers)
+    max_N = max(graph["N"])
+    # Worst-case cumulative sum bound: max_N * 6 * max_x < 2^62
+    assert max_N * 6 * max_x < (1 << 62), f"int64 overflow risk: {max_N}*6*{max_x}"
+
+    y_layers = [None] * K
+    y_layers[0] = np.array([6 * int(x_layers[1][0])], dtype=np.int64)
+    for a in range(1, K):
+        y = y_layers[a - 1][graph["suf"][a]].copy()
+        if a < K - 1 and graph["N"][a + 1] > 0:
+            diff = graph["child_mult"][a].astype(np.int64) * (
+                x_layers[a + 1] - x_layers[a][graph["suf"][a + 1]]
+            )
+            c_start = graph["child_start"][a]
+            csum = np.empty(len(diff) + 1, dtype=np.int64)
+            csum[0] = 0
+            np.cumsum(diff, out=csum[1:])
+            y += csum[c_start[1:]] - csum[c_start[:-1]]
+            del diff, csum
+        cu = graph["close_u"][a]
+        mask = cu >= 0
+        if np.any(mask):
+            y[mask] -= x_layers[a][cu[mask]]
+        y_layers[a] = y
+    return y_layers
+
+
+def certify_upper_bound():
+    """Certify exact upper bound mu_3 <= hi_frac using K = 16 exact int64 Collatz-Wielandt."""
+    t0 = time.time()
+    # Quick built-in self-audit on K=10: verify root counts c_1..c_10 match exact SAW counts!
+    g10 = build_k_trie_clean(10)
+    x10 = [np.ones(n, dtype=np.int64) for n in g10["N"]]
+    expected_c = [6, 30, 150, 726, 3534, 16926, 81390, 387966, 1853886, 8809878]
+    got_c = []
+    for _ in range(10):
+        x10 = apply_T_int64(g10, x10)
+        got_c.append(int(x10[0][0]))
+    assert got_c == expected_c, f"K=10 audit failed: {got_c}"
+    del g10, x10
+
+    g = build_k_trie_clean(16)
+    K = 16
+    # Untrusted float32 warm start (105 iterations -> tight convergence, tiny memory!)
+    x = [np.ones(n, dtype=np.float32) for n in g["N"]]
+    for _ in range(105):
+        xn = apply_T_f32(g, x)
+        scale = float(xn[0][0])
+        x = [arr / np.float32(scale) + np.float32(1e-7) for arr in xn]
+        del xn
+
+    # Quantize to strictly positive int64 in [1, 10^6], then 4 exact int64 smoothing steps: v <- T(v) + 1
+    xi = [np.maximum(1, np.rint(arr.astype(np.float64) * 1e6).astype(np.int64)) for arr in x]
+    del x
+    gc.collect()
+    for _ in range(4):
+        yi = apply_T_int64(g, xi)
+        xi = [arr + 1 for arr in yi]
+        del yi
+    yi = apply_T_int64(g, xi)
+
+    # Exact Python-int Collatz-Wielandt maximum across ALL 12,994,574 states!
+    max_num = 0
+    max_den = 1
+    for a in range(K):
+        assert int(xi[a].min()) >= 1, f"non-positive witness at layer {a}"
+        assert int(yi[a].min()) >= 0, f"negative row sum at layer {a}"
+        # Find candidate maximizer in float64, then verify EVERY entry in exact int64!
+        # Wait: exact verification: check yi[a] * max_den <= max_num * xi[a] vectorized in int64!
+        # First update (max_num, max_den) using argmax of float64 ratio:
+        r = yi[a].astype(np.float64) / xi[a].astype(np.float64)
+        idx = int(np.argmax(r))
+        cand_n = int(yi[a][idx])
+        cand_d = int(xi[a][idx])
+        if cand_n * max_den > max_num * cand_d:
+            max_num, max_den = cand_n, cand_d
+    # Now round up slightly to a clean decimal rational upper bound and verify EVERY state in exact int64!
+    # Pick ceil to 10^-6:
+    hi_int = (max_num * 1000000 + max_den - 1) // max_den
+    # Verify exact inequality 1000000 * yi[a] <= hi_int * xi[a] on ALL 12,994,574 states!
+    # Overflow guard: hi_int < 5*10^6, max(xi) < 5*10^7 => product < 2.5*10^14 << 2^62!
+    max_x_all = max(int(arr.max()) for arr in xi)
+    max_y_all = max(int(arr.max()) for arr in yi)
+    assert hi_int * max_x_all < (1 << 62) and 1000000 * max_y_all < (1 << 62)
+    for a in range(K):
+        assert bool(np.all(np.int64(1000000) * yi[a] <= np.int64(hi_int) * xi[a])), (
+            f"Exact CW failed at layer {a}"
+        )
+    hi_frac = Fraction(hi_int, 1000000)
+    log(f"[Upper] Certified exact K=16 bound: mu_3 <= {hi_frac} = {float(hi_frac):.6f} "
+        f"(raw {max_num/max_den:.8f}, {time.time()-t0:.2f}s)")
+    del g, xi, yi
+    gc.collect()
+    return hi_frac
+
+
+# =============================================================================
 
 
 if __name__ == "__main__":
-    main()
+    lower = certify_lower_bound()
+    upper = certify_upper_bound()
+    assert lower < upper
+    print(json.dumps({"interval": [str(lower), str(upper)]}))
