@@ -1,17 +1,14 @@
 import OMAStatements.S_mo_444956
 import Mathlib
 open OMA.S_mo_444956
-private def frame {G : Type*} [Group G] (b : G) : Bool → G
-  | false => 1
-  | true => b
-private theorem normalForm {G : Type*} [Group G] (F : MarkedMap G) (i j : Bool) (n : ℤ) : F.mon i j n = (frame (F.mon false true 0) i)⁻¹ * F.mon false false 1 ^ n * frame (F.mon false true 0) j := by
+private theorem normalForm {G : Type*} [Group G] (F : MarkedMap G) (i j : Bool) (n : ℤ) : F.mon i j n = (cond i (F.mon false true 0) 1)⁻¹ * F.mon false false 1 ^ n * cond j (F.mon false true 0) 1 := by
   let f : Multiplicative ℤ →* G :=
     { toFun := fun x => F.mon false false x.toAdd
       map_one' := F.id_mon false
       map_mul' := fun x y => F.comp_mon false false false x.toAdd y.toAdd }
   have hp : F.mon false false n = F.mon false false 1 ^ n := by
     simpa [f] using f.map_zpow (Multiplicative.ofAdd (1 : ℤ)) n
-  have h (t : Bool) : F.mon false t 0 = frame (F.mon false true 0) t := by cases t <;> simp [frame,F.id_mon]
+  have h (t : Bool) : F.mon false t 0 = cond t (F.mon false true 0) 1 := by cases t <;> simp [F.id_mon]
   have h₁ := F.comp_mon false i j 0 n
   have h₂ := F.comp_mon false false j n 0
   rw [zero_add,h i] at h₁
@@ -30,10 +27,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_444956.main := by
         rw [normalForm F, normalForm H, ha, hb]
       cases F; cases H; congr
     · rintro ⟨a,b⟩
-      refine ⟨{ mon := fun i j n => (frame b i)⁻¹ * a ^ n * frame b j
+      refine ⟨{ mon := fun i j n => (cond i b 1)⁻¹ * a ^ n * cond j b 1
                 id_mon := by simp
                 comp_mon := by simp [zpow_add,mul_assoc] }, ?_⟩
-      simp [frame]
+      simp
   · intro F
-    simpa [frame] using normalForm F true true 1
-
+    simpa using normalForm F true true 1
