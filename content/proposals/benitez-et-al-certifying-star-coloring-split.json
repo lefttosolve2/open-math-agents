@@ -1,0 +1,24 @@
+{
+  "id": "benitez-et-al-certifying-star-coloring-split",
+  "title": "A certifying linear-time algorithm for star coloring split graphs",
+  "statement": "For every fixed positive integer k, there is a certifying algorithm that decides in time O(|V| + |E|) whether an input split graph has a star k-coloring. A star k-coloring is a proper coloring with at most k colors in which every path on four distinct vertices uses at least three colors.",
+  "why_open": "Conjecture 3.14 of arXiv:2606.25168v1 asks for one result for all fixed k. The source proves certifying linear-time recognition for four and five colors and describes the minimal obstructions for six.",
+  "references": [
+    "https://arxiv.org/html/2606.25168v1#S3",
+    "https://arxiv.org/abs/2606.25168v1"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics",
+    "Computational Complexity"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Germán Benítez-Bobadilla",
+    "Fernando Esteban Contreras-Mendoza",
+    "César Hernández-Cruz",
+    "Cláudia Linhares Sales",
+    "Ana Trujillo-Negrete"
+  ],
+  "year": 2026
+}
