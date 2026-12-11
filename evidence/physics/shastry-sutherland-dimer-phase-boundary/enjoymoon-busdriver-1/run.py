@@ -3281,7 +3281,7 @@ def pair_full(all_q,states,sites,coupling,dimer_weight):
     # The two-patch orbit normalization is twice the one-patch normalization.
     assert 0 < gap/2 < dimer_weight
     lifted = coupling/(dimer_weight-gap/2)
-    final = Fraction(65137,100000)
+    final = Fraction(5211, 8000)
     print(f"pair-lifted endpoint={lifted} ({float(lifted):.15f})",flush=True)
     assert final <= lifted
     return final
@@ -4419,7 +4419,7 @@ def propose_u1_mps(L, W, g_opt, D_schedule, n_lanc_sched):
         A[k+1]={(q,spin,r):rest[q]@a for (q,spin,r),a in A[k+1].items() if q in rest}
         Lenv[k+1]=update_L_u1(Lenv[k],A[k],mpo_trans[k])
 
-    half_widths = [5]
+    half_widths = [4]
     first_window = len(D_schedule)-len(half_widths)
     center_at = 0
 
@@ -5445,9 +5445,9 @@ def certify_upper_bound():
 
     L, W = 4, 6
     N = L * W
-    assert __debug__
+    require(__debug__, "assertion checks must be enabled")
     g_opt = 0.684
-    D_schedule = [64, 160, 320, 544]
+    D_schedule = [64, 160, 320, 672]
     n_lanc_sched = [6, 7, 8, 9]
 
     # Numerators on a 1e-5 grid, in the order of the four permutation generators.
@@ -5722,7 +5722,7 @@ def certify_upper_bound():
     bridge_upper=dual_bridge_upper(rdm,U_dict,t)
     sq_ps=sq_ps+IVal(bridge_upper,Fraction(0))
     require(sq_ps.hi()<0,"negative square coefficient after shared-edge correction")
-    g_hi=Fraction("0.68352")
+    g_hi=Fraction("0.683475")
     cut=(Fraction(-3,8)-dm_ps.hi())/sq_ps.hi()
     print("Certified crossing",float(cut),flush=True)
     e_total = dm_ps + sq_ps.scale(g_hi)
