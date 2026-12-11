@@ -1,0 +1,18 @@
+{
+  "id": "mse5024119-eighteen-solutions",
+  "title": "Exactly eighteen nonnegative solutions of a parameterized symmetric polynomial system",
+  "statement": "For a real parameter $t$ put $A=(t+2)/(t^2+2)$. For a nonnegative real quadruple $(w,x,y,z)$, let $e_1,e_2,e_3,e_4$ be its elementary symmetric expressions. Consider the constraints\n\n$$\n\\begin{aligned}\ne_1 &\\le 4(2-t)A,\\\\\ne_2 &\\ge \\frac43(4-t)(4-3t)A^2,\\\\\ne_3-\\frac{t^2+2}{6}e_4 &\\le \\frac{32}{27}(4-t)^2(1-t)A^3.\n\\end{aligned}\n$$\n\nThe conjecture is that the set of nonnegative real quadruples satisfying these inequalities has exactly 18 distinct elements if and only if $0\\lt t\\lt 1$. The four positions of a quadruple are distinguished.",
+  "why_open": "The author explicitly conjectures the exact count and parameter interval. The thread has no answer. Its comments discuss computations and candidate configurations without establishing completeness or excluding all parameters outside the interval.",
+  "references": [
+    "https://math.stackexchange.com/questions/5024119"
+  ],
+  "fields": [
+    "Algebraic Geometry",
+    "Analysis"
+  ],
+  "authors": [
+    "user688486"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
