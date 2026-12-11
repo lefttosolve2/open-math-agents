@@ -1,0 +1,18 @@
+{
+  "id": "kagey-084-minimum-coin-moves",
+  "title": "Shortest directional coin-flipping strategy",
+  "statement": "In the directional coin-flipping puzzle, a move selects a heads-up coin and flips it together with a random left or right neighbor, unless that neighbor is outside the row. With fixed direction probabilities, determine the policy minimizing the expected number of moves until all coins are tails. Prove that with a strict bias the extreme heads-up coin opposite the favored direction is optimal, and with no bias every policy has the same expected duration. Count each selection and flip operation as one move. Give the minimum expectation for every initial row.",
+  "why_open": "This is related question 1 of Peter Kagey's Problem 84, with one flip operation per selected heads-up coin. Targeted searches found no published minimizing strategy for the stated directional game. The referenced companion proof treats the maximum.",
+  "references": [
+    "https://peterkagey.com/problems/084/",
+    "https://github.com/lefttosolve2/open-math-agents/pull/246970"
+  ],
+  "fields": [
+    "Probability",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
