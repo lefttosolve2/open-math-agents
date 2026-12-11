@@ -1,0 +1,19 @@
+{
+  "id": "mse3754342-numerator-digits",
+  "title": "Periodicity when appending quotient digits to the numerator",
+  "statement": "Start with integers $a\\geq0$ and $b>0$. Let $A_0=a$. At step $n\\geq0$, take the digit in decimal place $n+1$ of $A_n/b$, using the terminating expansion when applicable, and append that digit in decimal place $n+1$ of the numerator to form $A_{n+1}$. The denominator stays $b$.\n\nMust the appended digits be eventually periodic? In particular, do $A_n$ and $A_n/b$ always converge to rational limits?",
+  "why_open": "The source separately conjectures eventual periodicity for digits appended to the numerator. The existing catalogue item mse-3754342 formalizes the denominator iteration from the same post.",
+  "references": [
+    "https://math.stackexchange.com/questions/3754342/conjecture-about-rational-numbers",
+    "https://github.com/lefttosolve2/open-math-agents/pull/20423"
+  ],
+  "fields": [
+    "Number Theory",
+    "Sequences & Series"
+  ],
+  "authors": [
+    "Barackouda"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2020
+}
