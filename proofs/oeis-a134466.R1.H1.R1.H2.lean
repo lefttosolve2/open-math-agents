@@ -3,7 +3,6 @@ import Mathlib
 
 -- Derived from the merged proof proofs/oeis-a134466.lean (helpers copied verbatim; the band bounds are its lemma profile).
 
-
 namespace OMA.Aux134466
 open OMA.S_oeis_a134466
 abbrev W := List Bool
@@ -81,7 +80,7 @@ lemma shorter {w : W} {j k : ℕ} (h : covers w k) (hjk : j≤k) : covers w j :=
   have f := congrArg (List.take j) e
   have hl : v.length ≤ k := by omega
   simpa [win,List.take_take,← hv,Nat.min_eq_left hl] using f
-lemma longer {w : W} {j k : ℕ} (h : uniqueWin w k) (hkj : k≤j) : uniqueWin w j := by
+lemma longer {w : W} {j k : ℕ} (h : uniqueWin w k) (hkj : k≤j := by omega) : uniqueWin w j := by
   intro i l hi hl he
   apply h i l (by omega) (by omega)
   simpa [win,List.take_take,Nat.min_eq_left hkj] using congrArg (List.take k) he
@@ -92,7 +91,7 @@ lemma two_levels {w : W} {k : ℕ} (hc : covers w k) (hu : uniqueWin w (k+1)) :
   have hb := wins_bound w j
   by_cases h : j≤k
   · have e := (full_iff w j).mpr (shorter hc h);omega
-  · have e := (distinct_iff w j).mpr (longer hu (by omega));omega
+  · have e := (distinct_iff w j).mpr (longer hu);omega
 end OMA.Aux134466
 namespace OMA.Aux134466
 abbrev F (k : ℕ) := GaloisField 2 k
@@ -275,7 +274,7 @@ lemma win_prefix {w : W} {i j k : ℕ} (h : win w (k+1) i=win w (k+1) j) :
   · simpa [win,List.drop_take,List.drop_drop,Nat.add_comm] using congrArg (List.drop 1) h
 
 def zeroPrefix (w : W) (s : ℕ) : Prop := ∀ j<s, w[j]?=some false
-lemma zeroPrefix_win {w : W} {k i : ℕ} (h : zeroPrefix w (i+k)) (hlen : i+k ≤ w.length) :
+lemma zeroPrefix_win {w : W} {k i : ℕ} (h : zeroPrefix w (i+k)) (hlen : i+k ≤ w.length := by omega) :
     win w k i=List.replicate k false := by
   apply List.ext_getElem
   · rw [win_len hlen,List.length_replicate]
@@ -288,7 +287,7 @@ lemma no_long_zero {w : W} {k : ℕ} (h : uniqueWin w k) (hk : k+1 ≤ w.length)
   intro hz
   have h0 : zeroPrefix w (0+k) := fun j hj => hz j (by omega)
   have h1 : zeroPrefix w (1+k) := by simpa [Nat.add_comm] using hz
-  have e := h 0 1 (by omega) (by omega) ((zeroPrefix_win h0 (by omega)).trans (zeroPrefix_win h1 (by omega)).symm)
+  have e := h 0 1 (by omega) (by omega) ((zeroPrefix_win h0).trans (zeroPrefix_win h1).symm)
   omega
 
 lemma make_word {k d n : ℕ} (hk : 2 ≤ k) (hd : d+1=2^k)
@@ -472,15 +471,6 @@ lemma level_add (k : ℕ) : level k+1=2^k+k := by have := Nat.two_pow_pos k;unfo
 lemma level_strict : StrictMono level := by
   apply strictMono_nat_of_lt_succ;intro k
   rw [level_succ];have := level_add k;have := Nat.two_pow_pos k;omega
-lemma level_exists {n : ℕ} (hn : 5 ≤ n) : ∃k, 2 ≤ k ∧ level k ≤ n ∧ n<level (k+1) := by
-  induction n, hn using Nat.le_induction with
-  | base => exact ⟨2,by decide,by decide,by decide⟩
-  | succ n hn ih =>
-    obtain ⟨k,hk,h1,h2⟩ := ih
-    by_cases e : n+1=level (k+1)
-    · exact ⟨k+1,by omega,by omega,e ▸ level_strict (Nat.lt_succ_self _)⟩
-    · exact ⟨k,hk,by omega,by omega⟩
-
 lemma profile {k n : ℕ} (hk : 2 ≤ k) (hl : level k ≤ n) (hu : n<level (k+1)) :
     nblocks (word n (a n))=bound n ∧ covers (word n (a n)) k ∧
     uniqueWin (word n (a n)) (zeros k n) ∧ zeroPrefix (word n (a n)) (zeros k n) ∧
@@ -518,88 +508,9 @@ lemma profile {k n : ℕ} (hk : 2 ≤ k) (hl : level k ≤ n) (hu : n<level (k+1
   rw [sub] at low
   exact ⟨he.1,(full_iff ..).mp full,un,az,by omega,by omega⟩
 
-lemma shift_win (b : Bool) (w : W) (k i : ℕ) : win (b::w) k (i+1)=win w k i := by simp [win]
-lemma cons_full {w : W} {k : ℕ} (hc : covers w k) : covers (false::w) k := by
-  intro v hv
-  obtain ⟨i,hi,h⟩ := mem_wins.mp (hc v hv)
-  exact mem_wins.mpr ⟨i+1,by simp;omega,(shift_win ..).trans h⟩
-lemma cons_distinct {w : W} {k : ℕ} (hu : uniqueWin w k) : uniqueWin (false::w) (k+1) := by
-  intro i j hi hj h
-  have e := (win_prefix h).2
-  rw [shift_win,shift_win] at e
-  exact hu i j (by simp at hi;omega) (by simp at hj;omega) e
-lemma tail_full {w : W} {k : ℕ} (h : covers (false::w) k)
-    (hz : zeroPrefix (false::w) (k+1)) (hk : k ≤ w.length) : covers w k := by
-  intro v hv
-  obtain ⟨i,hi,e⟩ := mem_wins.mp (h v hv)
-  cases i with
-  | zero =>
-    have h0 := zeroPrefix_win (i:=0) (k:=k) (w:=false::w) (fun j hj => hz j (by omega)) (by simp;omega)
-    have h1 := zeroPrefix_win (i:=1) (k:=k) (w:=false::w) (by simpa [Nat.add_comm] using hz) (by simp;omega)
-    refine mem_wins.mpr ⟨0,by omega,?_⟩
-    exact (shift_win false w k 0).symm.trans (h1.trans (h0.symm.trans e))
-  | succ i =>
-    exact mem_wins.mpr ⟨i,by simp at hi;omega,(shift_win false w k i).symm.trans e⟩
-lemma repeat_at {k : ℕ} (hk : 2 ≤ k) : a (level k+1)=a (level k) := by
-  let n := level k
-  have hpow : 4 ≤ 2^k := Nat.pow_le_pow_right (by decide : 0<2) hk
-  have en : n+1=2^k+k := level_add _
-  have hgap : n+1<level (k+1) := by rw [level_succ];omega
-  obtain ⟨he,hc,hu,_,_,_⟩ := profile hk (le_refl n) (by omega)
-  rw [show zeros k n=k by simp [zeros,n]] at hu
-  have hp := two_levels (cons_full hc) (cons_distinct hu)
-  have hm := (argmax n).1
-  have sm : a n<2^(n+1) := by rw [pow_succ];omega
-  have new : word (n+1) (a n)=false::word n (a n) := by rw [word_succ,Nat.testBit_lt_two_pow hm]
-  obtain ⟨ee,hc',_,hz,_,hb⟩ := profile hk (n:=n+1) (by omega) hgap
-  have z : zeros k (n+1)=k+1 := by simp [zeros,n]
-  rw [z] at hz hb
-  have hm' : a (n+1)<2^n := lt_of_lt_of_le hb (Nat.pow_le_pow_right (by decide) (by omega))
-  have new' : word (n+1) (a (n+1))=false::word n (a (n+1)) := by rw [word_succ,Nat.testBit_lt_two_pow hm']
-  rw [new'] at hc' hz
-  have ht := tail_full hc' hz (by simp;omega)
-  have unique : uniqueWin (word n (a (n+1))) k := by
-    apply (distinct_iff ..).mp
-    rw [(full_iff ..).mpr ht,word_len];omega
-  have htight := two_levels ht (longer unique (by omega))
-  apply Nat.le_antisymm
-  · apply ((argmax (n+1)).2 _ sm).2
-    rw [ee,new];simpa using hp
-  · apply ((argmax n).2 _ hm').2
-    simpa [he] using htight
 end OMA.Aux134466
 namespace OMA.Aux134466
 open OMA.S_oeis_a134466
-lemma same_width {n k l : ℕ} (hn : 5 ≤ n) (hk : 2 ≤ k) (hl : 2 ≤ l)
-    (ek : level k ≤ n) (uk : n<level (k+1))
-    (el : level l ≤ n+1) (ul : n+1<level (l+1))
-    (z : zeros k n=zeros l (n+1)) : a n<a (n+1) := by
-  have ⟨_,_,_,_,_,hi⟩ := profile hk ek uk
-  have ⟨_,_,_,_,lo,_⟩ := profile hl el ul
-  have p : zeros k n ≤ n := by
-    have e := level_add k;have h : 4≤2^k := Nat.pow_le_pow_right (by decide : 0<2) hk
-    unfold zeros;split <;> omega
-  rw [← z,show n+1-zeros k n-1=n-zeros k n by omega] at lo
-  omega
-lemma even_when {n : ℕ} (hn : 5 ≤ n) (he : a (n+1)=a n) :
-    ∃ k, 1 ≤ k ∧ n+1=2^k+k := by
-  obtain ⟨k,hk,el,eu⟩ := level_exists hn
-  by_cases e : n=level k
-  · exact ⟨k,by omega,by rw [e,level_add]⟩
-  by_cases t : n+1=level (k+1)
-  · have z : zeros k n=zeros (k+1) (n+1) := by simp [zeros,e,t]
-    have h := same_width hn hk (by omega : 2 ≤ k+1) el eu t.ge
-      (by rw [t];exact level_strict (Nat.lt_succ_self _)) z
-    omega
-  · have h := same_width hn hk hk el eu (by omega) (by omega)
-      (by simp [zeros,e,show n+1≠level k by omega])
-    omega
-lemma small_no {n : ℕ} (hn : 2 ≤ n) (hn' : n≤5) (e : a n=a (n-1)) : ∃k, 1≤k ∧ n=2^k+k := by
-  interval_cases n
-  · exact False.elim ((by decide +kernel : a 2≠a 1) e)
-  · exact ⟨1,by decide,by decide⟩
-  · exact False.elim ((by decide +kernel : a 4≠a 3) e)
-  · exact False.elim ((by decide +kernel : a 5≠a 4) e)
 end OMA.Aux134466
 
 open OMA.S_oeis_a134466 OMA.Aux134466 in
