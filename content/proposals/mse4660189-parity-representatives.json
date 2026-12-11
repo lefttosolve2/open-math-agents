@@ -1,0 +1,17 @@
+{
+  "id": "mse4660189-parity-representatives",
+  "title": "Odd small subsets as parity representatives",
+  "statement": "Let $i$ and $|S|$ be odd, with $i$ a positive integer and $S$ a finite set. Let $\\mathcal B_S^i$ consist of all subsets $X\\subseteq S$ of odd size at most $i$. For any $i$ subsets $Y_1,\\dots,Y_i$ of $S$, are all $|S\\cap Y_j|$ odd if and only if the number of $X\\in\\mathcal B_S^i$ for which all $|X\\cap Y_j|$ are odd is itself odd?",
+  "why_open": "The original post explicitly conjectures that the odd small subsets have the stated parity property. The source has no posted answer resolving the conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/4660189"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Narek Bojikian"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
