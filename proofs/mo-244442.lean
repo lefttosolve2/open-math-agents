@@ -18,10 +18,7 @@ set_option maxHeartbeats 800000 in
   obtain ⟨m,n,B,Y,tB,tY,hB,hY,cB,cY,bB,bY,iB,iY,s,hs,u,v,⟨G,F,hGF⟩,hv⟩ := h Bool Target
     ⟨Bool, inferInstance, ⟨ContinuousMap.HomotopyEquiv.refl _⟩, Or.inl ⟨inferInstance,inferInstance⟩⟩
     ⟨PUnit, inferInstance, ⟨contract⟩, Or.inl ⟨inferInstance,inferInstance⟩⟩ r
-  have e : Inseparable Target.left Target.right := by
-    rw [inseparable_iff_forall_isOpen]; intro U hU
-    have hU' : U = ∅ ∨ U = Set.univ := by exact (TopologicalSpace.isOpen_top_iff U).mp hU
-    rcases hU' with rfl | rfl <;> simp
+  have e : Inseparable Target.left Target.right := by simp
   have same := (e.map u.cod.continuous).eq
   have fixpt (b : Bool) : v.dom (u.dom b) = b := by
     let p := G.evalAt b

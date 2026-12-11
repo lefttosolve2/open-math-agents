@@ -22,13 +22,7 @@ lemma h1_ne_three (x y : ℤ) : h1.eval x y ≠ 3 := by
   intro h
   simp only [BQF.eval, h1] at h
   have key : (4 * x + y) ^ 2 + 47 * y ^ 2 = 24 := by nlinarith
-  have hy : y = 0 := by
-    by_contra hy
-    have : 1 ≤ y ^ 2 := by
-      have := pow_pos (abs_pos.mpr hy) 2
-      rw [sq_abs] at this
-      omega
-    nlinarith [sq_nonneg (4 * x + y)]
+  have hy : y = 0 := by nlinarith
   subst hy
   have : (4 * x) ^ 2 = 24 := by nlinarith
   have hx : x ^ 2 * 16 = 24 := by nlinarith
@@ -37,8 +31,7 @@ lemma h1_ne_three (x y : ℤ) : h1.eval x y ≠ 3 := by
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_264550.main) := by
   intro h
-  have hd : h1.disc = h2.disc := by
-    simp [OMA.S_mo_264550.BQF.disc, h1, h2]
+  have hd : h1.disc = h2.disc := by rfl
   have hF : OMA.S_mo_264550.GL2Equiv (OMA.S_mo_264550.compose h1 u1 v1)
       (OMA.S_mo_264550.compose h2 u2 v2) := by
     refine ⟨1, 0, 0, 1, Or.inl (by norm_num), ?_⟩

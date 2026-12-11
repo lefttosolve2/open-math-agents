@@ -46,11 +46,7 @@ lemma t_step (N P n : ℕ) (hP : P = n + 1) (hN : N = n + 2) :
   subst hP hN
   rw [t]
 
-lemma base : t 2 = row 5 4 := by
-  have h1 : t 1 1 = 3 := by decide
-  have h0 : t 1 0 = 2 := by decide
-  rw [t_step 2 1 0 rfl rfl, if_neg (by decide), if_neg (by decide), h1, h0]
-  exact row_congr (by norm_num) (by norm_num)
+lemma base : t 2 = row 5 4 := by rfl
 
 lemma odd_from_even (m : ℕ) (X0 X1 : ℤ) (h : t (2 * m + 2) = row X0 X1) :
     t (2 * m + 3) = row (X1 + 2 * (m : ℤ) + 2) (X0 + 2 * (m : ℤ) + 4) := by
@@ -132,18 +128,10 @@ lemma closed (n : ℕ) :
     4 * a n = 2 * (n : ℤ) ^ 3 + 6 * (n : ℤ) ^ 2 + 9 * (n : ℤ) + 4 + (n : ℤ) * (-1) ^ n := by
   rcases Nat.even_or_odd n with ⟨c, hc⟩ | ⟨c, hc⟩
   · rcases c with _ | c
-    · have h0 : n = 0 := by omega
-      subst h0
-      have ha : a 0 = 1 := by decide
-      rw [ha]
-      norm_num
+    · aesop
     · exact closed_even n c (by omega)
   · rcases c with _ | c
-    · have h1 : n = 1 := by omega
-      subst h1
-      have ha : a 1 = 5 := by decide
-      rw [ha]
-      norm_num
+    · aesop
     · exact closed_odd n c (by omega)
 
 end OMA.P246697

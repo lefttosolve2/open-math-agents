@@ -4,19 +4,12 @@ open OMA.S_arxiv_2511_16173 in
 theorem OMA.count_lt {N : ℕ} (I : Finset (Fin N)) :
     2 * ((I ×ˢ I).filter (fun p : Fin N × Fin N => p.1 < p.2)).card = I.card * I.card - I.card := by
   rw [← Finset.offDiag_card]
-  have h1 : (I ×ˢ I).filter (fun p : Fin N × Fin N => p.1 < p.2) = I.offDiag.filter (fun p => p.1 < p.2) := by
-    ext p; simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_offDiag]
-    constructor
-    · rintro ⟨⟨a, b⟩, c⟩; exact ⟨⟨a, b, ne_of_lt c⟩, c⟩
-    · rintro ⟨⟨a, b, _⟩, c⟩; exact ⟨⟨a, b⟩, c⟩
+  have h1 : (I ×ˢ I).filter (fun p : Fin N × Fin N => p.1 < p.2) = I.offDiag.filter (fun p => p.1 < p.2) := by grind
   rw [h1, ← Finset.card_filter_add_card_filter_not (s := I.offDiag) (fun p : Fin N × Fin N => p.1 < p.2)]
   have h2 : (I.offDiag.filter (fun p : Fin N × Fin N => ¬ p.1 < p.2)).card = (I.offDiag.filter (fun p : Fin N × Fin N => p.1 < p.2)).card := by
     apply Finset.card_bij (fun p _ => p.swap)
-    · intro p hp
-      simp only [Finset.mem_filter, Finset.mem_offDiag, Prod.fst_swap, Prod.snd_swap] at hp ⊢
-      obtain ⟨⟨a, b, c⟩, d⟩ := hp
-      exact ⟨⟨b, a, Ne.symm c⟩, lt_of_le_of_ne (not_lt.mp d) (Ne.symm c)⟩
-    · intro a _ b _ h; exact Prod.swap_injective h
+    · grind
+    · simp
     · intro p hp
       refine ⟨p.swap, ?_, by simp⟩
       simp only [Finset.mem_filter, Finset.mem_offDiag, Prod.fst_swap, Prod.snd_swap] at hp ⊢
@@ -49,8 +42,7 @@ theorem OMA.eq_filter {N : ℕ} (I : Finset (Fin N)) :
         have : b ≠ j := fun h => hj (h ▸ hb)
         simp [*])
       simp [hij] at this
-  · rintro ⟨⟨hi, hj⟩, hlt⟩
-    exact ⟨hlt, fun z hz => hz i hi j hj⟩
+  · tauto
 
 open OMA.S_arxiv_2511_16173 in
 theorem OMA.solution : type_of% @OMA.S_arxiv_2511_16173.main := by

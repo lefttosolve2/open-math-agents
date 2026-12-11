@@ -42,14 +42,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_176050.main := by
     ring
   have hc : IsClosed {x : ℝ | 2 * π^2 * (v x^2 - u x^2) = μ * g x} := by
     apply isClosed_eq <;> dsimp [u,v,g] <;> fun_prop
-  have hsub : Ioo (0 : ℝ) 1 ⊆ {x : ℝ | 2 * π^2 * (v x^2 - u x^2) = μ * g x} := by
-    intro x hx
-    change 2 * π^2 * (v x^2 - u x^2) = μ * g x
-    rw [← hgd2]
-    exact hμ x hx
-  have h0 : (0 : ℝ) ∈ closure (Ioo 0 1) := by
-    rw [closure_Ioo (by norm_num : (0:ℝ) ≠ 1)]
-    exact ⟨le_rfl, zero_le_one⟩
+  have hsub : Ioo (0 : ℝ) 1 ⊆ {x : ℝ | 2 * π^2 * (v x^2 - u x^2) = μ * g x} := by grind
+  have h0 : (0 : ℝ) ∈ closure (Ioo 0 1) := by simp
   have heq : 2 * π^2 * (v 0^2 - u 0^2) = μ * g 0 :=
     closure_minimal hsub hc h0
   simp [u,v,g,Real.pi_ne_zero] at heq

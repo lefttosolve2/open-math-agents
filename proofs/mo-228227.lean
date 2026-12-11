@@ -29,14 +29,8 @@ lemma chain {n : ℕ} {X Y Z : Finset (Fin n)} (hY : 3 ≤ Y.card)
   have hwz : w < z := hYz w hwY hwy'
   have hxz : x < z := lt_trans hxw hwz
   intro a ha c hc
-  have hax : a ≤ x := by
-    by_cases h : a = x
-    · exact le_of_eq h
-    · exact le_of_lt (lt_trans (hXy a ha h) hyx)
-  have hzc : z ≤ c := by
-    by_cases h : c = z
-    · exact le_of_eq h.symm
-    · exact le_of_lt (lt_trans hzy' (hy'Z c hc h))
+  have hax : a ≤ x := by grind
+  have hzc : z ≤ c := by grind
   exact lt_of_le_of_lt hax (lt_of_lt_of_le hxz hzc)
 
 lemma not_red_of_below {n : ℕ} {X Z : Finset (Fin n)} (hX : 2 ≤ X.card)
@@ -123,12 +117,8 @@ lemma exists_red {n k : ℕ} (hk : 2 ≤ k) (S : Finset (Fin n)) (hS : S.card = 
     exact (S.orderEmbOfFin hS).lt_iff_lt.mpr (Fin.lt_def.mpr hij)
   refine ⟨Finset.univ.image (fun i => f (gA k i)), Finset.univ.image (fun i => f (gB k i)),
     ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro a ha
-    obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp ha
-    exact hfS _
-  · intro a ha
-    obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp ha
-    exact hfS _
+  · grind
+  · grind
   · simpa [Function.comp_def] using
       Finset.card_image_of_injective Finset.univ (hfinj.comp (gA_inj k))
   · simpa [Function.comp_def] using
@@ -151,20 +141,14 @@ lemma exists_red {n k : ℕ} (hk : 2 ≤ k) (S : Finset (Fin n)) (hS : S.card = 
       have hi := i.isLt
       split_ifs with h
       · omega
-      · exfalso
-        have e : gA k i = gA k ⟨k - 1, by omega⟩ :=
-          Fin.ext (by rw [gA_last k hk, gA_val, if_neg h])
-        exact hne (by rw [e])
+      · grind
     · intro b hb hne
       obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hb
       apply hflt
       rw [gA_last k hk, gB_val]
       have hj := j.isLt
       split_ifs with h
-      · exfalso
-        have e : gB k j = gB k ⟨0, by omega⟩ :=
-          Fin.ext (by rw [gB_first k hk, gB_val, if_pos h])
-        exact hne (by rw [e])
+      · grind
       · omega
 
 end MO228227Aux

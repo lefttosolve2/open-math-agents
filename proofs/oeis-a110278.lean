@@ -32,32 +32,18 @@ lemma split_divisors (r k : ℕ) (hk : 0 < k)
     constructor
     · intro hd
       by_cases hdk : d < k
-      · exact Or.inr ⟨hd, by simpa using hdk⟩
+      · grind
       left
       obtain ⟨hdlt, hdpos, q, he⟩ := mem_divisors.mp hd
-      have hqpos : 0 < q := by
-        by_contra! hz
-        have : q = 0 := by omega
-        have hn : k * r = 0 := he.trans (by simp [this])
-        omega
-      have hqr : q ≤ r := by
-        apply Nat.le_of_mul_le_mul_left _ hk
-        rw [he]
-        exact Nat.mul_le_mul_right q (by omega)
+      have hqpos : 0 < q := by grind
+      have hqr : q ≤ r := by nlinarith
       obtain ⟨u, hu⟩ := hq q hqpos hqr ⟨d, by simpa [Nat.mul_comm] using he⟩
-      have heq : k * u = d := by
-        apply Nat.eq_of_mul_eq_mul_right hqpos
-        calc
-          k * u * q = k * (q * u) := by ac_rfl
-          _ = d * q := by rwa [← hu]
+      have heq : k * u = d := by nlinarith
       apply List.mem_map.mpr
       refine ⟨u, mem_divisors.mpr ⟨?_, ?_, ?_⟩, heq⟩
-      · exact (Nat.mul_lt_mul_left hk).mp (heq.symm ▸ hdlt)
-      · by_contra! hz
-        have : u = 0 := by omega
-        simp [this] at heq
-        omega
-      · exact ⟨q, by simpa [Nat.mul_comm] using hu⟩
+      · nlinarith
+      · grind
+      · simp_all
     · rintro (hm | ⟨hd, _⟩)
       · obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hm
         obtain ⟨hlt, hpos, hdiv⟩ := mem_divisors.mp hu
@@ -122,8 +108,7 @@ lemma infinite_from_period (f : ℕ) (hf : 0 < f)
   change 1 ≤ 5984 + s ∧ IsNatSquare _ ∧ IsNatSquare _
   refine ⟨by omega, ⟨0, ?_⟩, ⟨0, ?_⟩⟩
   · simpa using hl
-  · rw [show 5984 + s + 1 = 5985 + s by omega]
-    simpa using hr
+  · grind
 
 end ConsecutiveDeficiency
 

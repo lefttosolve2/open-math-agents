@@ -62,12 +62,7 @@ theorem OMA.hj_fwd : ∀ xs : List ℕ, ∀ r : ℕ, 2 ≤ r → xs ≠ [] → (
       have hv0 : (0:ℚ) < v := by linarith
       have hw1 : v⁻¹ < 1 := inv_lt_one_of_one_lt₀ hvt
       have hw0 : 0 < v⁻¹ := inv_pos.mpr hv0
-      have ha3 : (a:ℚ) < 3 := by
-        by_contra hc
-        push Not at hc
-        have : 2 * ((r:ℚ) - 1) < ((a:ℚ) - v⁻¹) * ((r:ℚ) - 1) :=
-          mul_lt_mul_of_pos_right (by linarith) hr1
-        linarith
+      have ha3 : (a:ℚ) < 3 := by nlinarith
       have ha2 : a = 2 := by
         have : a < 3 := by exact_mod_cast ha3
         have : 2 ≤ a := hall a (by simp)
@@ -82,12 +77,7 @@ theorem OMA.hj_fwd : ∀ xs : List ℕ, ∀ r : ℕ, 2 ≤ r → xs ≠ [] → (
           linarith
         · exact h
       have hrq3 : (3:ℚ) ≤ r := by exact_mod_cast hr3
-      have hmul : v * ((r:ℚ) - 2) = (r:ℚ) - 1 := by
-        have e : v * v⁻¹ = 1 := mul_inv_cancel₀ (ne_of_gt hv0)
-        have : v⁻¹ * ((r:ℚ) - 1) = (r:ℚ) - 2 := by linarith
-        calc v * ((r:ℚ) - 2) = v * (v⁻¹ * ((r:ℚ) - 1)) := by rw [this]
-          _ = (v * v⁻¹) * ((r:ℚ) - 1) := by ring
-          _ = (r:ℚ) - 1 := by rw [e]; ring
+      have hmul : v * ((r:ℚ) - 2) = (r:ℚ) - 1 := by grind
       have hih := ih (r - 1) (by omega) ht (fun b hb => hall b (by simp [hb])) (by
         rw [Nat.cast_sub (by omega : 1 ≤ r)]
         push_cast
@@ -108,15 +98,12 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2201_07847.main := by
     refine ⟨?_, ?_, ?_⟩
     · obtain ⟨m, rfl⟩ : ∃ m, r = m + 2 := ⟨r - 2, by omega⟩
       simp
-    · intro a ha
-      exact (List.eq_of_mem_replicate ha).symm ▸ le_refl 2
+    · simp
     · obtain ⟨m, rfl⟩ : ∃ m, r = m + 2 := ⟨r - 2, by omega⟩
       have : m + 2 - 1 = m + 1 := by omega
       rw [this, OMA.hj_rep]
       push_cast
       have h1 : ((m:ℚ)+1) ≠ 0 := by positivity
-      have h2 : ((m:ℚ)+2-1) ≠ 0 := by
-        have : ((m:ℚ)+2-1) = (m:ℚ)+1 := by ring
-        rw [this]; exact h1
+      have h2 : ((m:ℚ)+2-1) ≠ 0 := by grind
       field_simp
       ring

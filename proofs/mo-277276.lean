@@ -12,34 +12,8 @@ theorem hood_move {l r : ℕ} (N : Fin l → Finset (Fin r)) (S : Finset (Fin l)
   simp only [hood, exclusive, added, mem_union, mem_sdiff, mem_biUnion, mem_erase, mem_insert,
     mem_filter]
   by_cases huv : u = v
-  · subst huv
-    simp only [↓reduceIte, notMem_empty, or_false]
-    constructor
-    · rintro ⟨w, ⟨hwv, hw⟩, hy⟩
-      rcases hw with rfl | hw
-      · exact absurd rfl hwv
-      · exact ⟨⟨w, hw, hy⟩, fun h => h.2 w hw hwv hy⟩
-    · rintro ⟨⟨w, hw, hy⟩, hn⟩
-      by_cases hwu : w = u
-      · subst hwu
-        push Not at hn
-        obtain ⟨w', hw', hw'v, hy'⟩ := hn hy
-        exact ⟨w', ⟨hw'v, Or.inr hw'⟩, hy'⟩
-      · exact ⟨w, ⟨hwu, Or.inr hw⟩, hy⟩
-  · simp only [if_neg huv]
-    constructor
-    · rintro ⟨w, ⟨hwv, hw⟩, hy⟩
-      rcases hw with rfl | hw
-      · exact Or.inr hy
-      · exact Or.inl ⟨⟨w, hw, hy⟩, fun h => h.2 w hw hwv hy⟩
-    · rintro (⟨⟨w, hw, hy⟩, hn⟩ | hy)
-      · by_cases hwv : w = v
-        · subst hwv
-          push Not at hn
-          obtain ⟨w', hw', hw'v, hy'⟩ := hn hy
-          exact ⟨w', ⟨hw'v, Or.inr hw'⟩, hy'⟩
-        · exact ⟨w, ⟨hwv, Or.inr hw⟩, hy⟩
-      · exact ⟨u, ⟨huv, Or.inl rfl⟩, hy⟩
+  · grind
+  · grind
 
 theorem card_move {l r : ℕ} (N : Fin l → Finset (Fin r)) (S : Finset (Fin l)) (v u : Fin l)
     (hv : v ∈ S) :
@@ -53,8 +27,7 @@ theorem card_move {l r : ℕ} (N : Fin l → Finset (Fin r)) (S : Finset (Fin l)
     simp only [E, exclusive, mem_filter] at hy
     exact mem_biUnion.mpr ⟨v, hv, hy.1⟩
   have h1 := card_union_add_card_inter (H \ E) A
-  have h2 : (H \ E) ∩ A = (A ∩ H) \ (A ∩ E) := by
-    ext y; simp only [mem_inter, mem_sdiff]; tauto
+  have h2 : (H \ E) ∩ A = (A ∩ H) \ (A ∩ E) := by grind
   have h3 : (A ∩ E) ⊆ (A ∩ H) := inter_subset_inter_left hEH
   have h4 := card_sdiff_add_card_eq_card h3
   have h5 := card_sdiff_add_card_inter A H

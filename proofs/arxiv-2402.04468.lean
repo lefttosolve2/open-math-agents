@@ -24,10 +24,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2402_04468.main := by
     exact neg_eq_of_add_eq_zero_right h1
   refine ⟨(OMA.S_arxiv_2402_04468.boundaries Q).mapQ
       (OMA.S_arxiv_2402_04468.boundaries Q) Δ' hle, ?_, ?_⟩
-  · intro v w hvw
-    rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.mapQ_apply]
-    congr 1
-    exact Subtype.ext hvw
+  · aesop
   · apply LinearMap.ext
     intro x
     induction x using Submodule.Quotient.induction_on with

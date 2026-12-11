@@ -7,11 +7,7 @@ private def e0 : BeilinsonKoszulDual ℂ 1 :=
   ⟨Matrix.of (fun i j => if i = 0 ∧ j = 0 then 1 else 0), by
     intro i j
     constructor
-    · intro hji
-      simp [Matrix.of_apply]
-      intro hi hj
-      subst hi hj
-      exact absurd hji (lt_irrefl 0)
+    · aesop
     · intro hij
       simp only [Matrix.of_apply]
       split_ifs with h
@@ -73,9 +69,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_304014.main) := by
     rw [← map_mul, e0_mul_e0]
   rw [hc, ← map_mul] at hidem
   have hcc : c * c = c := exteriorAlgebra_algebraMap_injective ℂ (Fin 2 → ℂ) hidem
-  have h01 : c = 0 ∨ c = 1 := by
-    have : c * (c - 1) = 0 := by linear_combination hcc
-    exact eq_zero_or_eq_zero_of_mul_eq_zero this |>.imp id sub_eq_zero.mp
+  have h01 : c = 0 ∨ c = 1 := by grind
   rcases h01 with rfl | rfl
   · rw [map_zero] at hc
     exact e0_ne_zero (e.injective (hc.trans (map_zero e).symm))

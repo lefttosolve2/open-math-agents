@@ -71,9 +71,7 @@ lemma split_aux (k E : Type) [Field k] [Field E] [Algebra k E] [FiniteDimensiona
   have hx0ne : x0 ≠ 0 := by
     rintro rfl
     exact hx0 (zero_mem _)
-  have hx0r : x0 ∉ Set.range (algebraMap k E) := by
-    intro hr
-    exact hx0 (IntermediateField.mem_bot.mpr hr)
+  have hx0r : x0 ∉ Set.range (algebraMap k E) := by tauto
   let V1' : Submodule K E := Submodule.span K {(1 : E)}
   have h1 : V1' ≠ ⊤ := by
     intro htop
@@ -85,11 +83,7 @@ lemma split_aux (k E : Type) [Field k] [Field E] [Algebra k E] [FiniteDimensiona
     have : (a : E) = e := by rw [← ha, Algebra.smul_def]; simp
     rw [← this]
     exact a.2
-  have h2 : V1' ≠ ⊥ := by
-    intro hb
-    have : (1 : E) ∈ V1' := Submodule.subset_span rfl
-    rw [hb] at this
-    simp at this
+  have h2 : V1' ≠ ⊥ := by aesop
   obtain ⟨V2', hc⟩ := Submodule.exists_isCompl V1'
   have h3 : V2' ≠ ⊥ := by
     intro hb
@@ -98,19 +92,9 @@ lemma split_aux (k E : Type) [Field k] [Field E] [Algebra k E] [FiniteDimensiona
     rwa [hb, sup_bot_eq] at this
   refine ⟨V1'.restrictScalars k, V2'.restrictScalars k, ?_, ?_, ?_, Units.mk0 x0 hx0ne, hx0r,
     ?_, ?_⟩
-  · refine IsCompl.of_eq ?_ ?_
-    · rw [← Submodule.restrictScalars_inf, hc.inf_eq_bot]; rfl
-    · rw [← Submodule.restrictScalars_sup, hc.sup_eq_top]; rfl
-  · intro hb
-    apply h2
-    ext v
-    have := congrArg (fun S : Submodule k E => v ∈ S) hb
-    simpa using this
-  · intro hb
-    apply h3
-    ext v
-    have := congrArg (fun S : Submodule k E => v ∈ S) hb
-    simpa using this
+  · simp_all
+  · simp_all
+  · simp_all
   · intro v hv
     have := V1'.smul_mem (⟨x0, hx0K⟩ : K) hv
     exact this
