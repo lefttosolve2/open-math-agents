@@ -19,11 +19,10 @@ private def rep (d k : ℕ) : ℕ := Nat.ofDigits 10 (List.replicate k d)
 private lemma digits_rep {d : ℕ} (h1 : 1 ≤ d) (h9 : d ≤ 9) (k : ℕ) :
     Nat.digits 10 (rep d k) = List.replicate k d := by
   apply Nat.digits_ofDigits 10 (by norm_num)
-  · intro x hx; rw [List.eq_of_mem_replicate hx]; omega
-  · intro h; have := List.getLast_mem h; rw [List.eq_of_mem_replicate this]; omega
+  · grind
+  · grind
 
-private lemma rep_succ (e j : ℕ) : rep e (j + 1) = e + 10 * rep e j := by
-  simp [rep, List.replicate_succ, Nat.ofDigits_cons]
+private lemma rep_succ (e j : ℕ) : rep e (j + 1) = e + 10 * rep e j := by rfl
 
 private lemma rep_eq_mul (e j : ℕ) : rep e j = e * rep 1 j := by
   induction j with
@@ -37,13 +36,13 @@ private lemma repdigit_eq {m : ℕ} (h : IsRepdigit m) (hm : 0 < m) :
     ∃ k d, d < 9 ∧ rep (d + 1) (k + 1) = m := by
   have hne : Nat.digits 10 m ≠ [] := Nat.digits_ne_nil_iff_ne_zero.2 hm.ne'
   obtain ⟨d, l, hdl⟩ := List.exists_cons_of_ne_nil hne
-  have hdmem : d ∈ Nat.digits 10 m := by rw [hdl]; exact List.mem_cons_self
+  have hdmem : d ∈ Nat.digits 10 m := by grind
   have hrep : Nat.digits 10 m = List.replicate (Nat.digits 10 m).length d :=
     List.eq_replicate_iff.2 ⟨rfl, fun b hb => h b hb d hdmem⟩
   have hd10 : d < 10 := Nat.digits_lt_base (by norm_num) hdmem
   have hd0 : d ≠ 0 := by
     have h1 := Nat.getLast_digit_ne_zero 10 hm.ne'
-    rwa [h _ (List.getLast_mem _) d hdmem] at h1
+    grind
   have hlen1 : 1 ≤ (Nat.digits 10 m).length := by rw [hdl]; simp
   refine ⟨(Nat.digits 10 m).length - 1, d - 1, by omega, ?_⟩
   rw [Nat.sub_add_cancel hlen1, Nat.sub_add_cancel (by omega), rep, ← hrep, Nat.ofDigits_digits]
@@ -64,7 +63,7 @@ private lemma repdigit_mod_100 {N : ℕ} (h : IsRepdigit N) (hN : 10 ≤ N) :
   · simp [rep] at hN; omega
   · rw [rep_succ, rep_succ]
     have : (e + 1 + 10 * (e + 1 + 10 * rep (e + 1) j)) % 100 = 11 * (e + 1) := by omega
-    rw [this, Nat.mul_mod_right]
+    omega
 
 private lemma pow_mod_mem (D : ℕ) (T : List ℕ) (h1 : 1 ∈ T) (hT : ∀ t ∈ T, t * D % 100 ∈ T)
     (K : ℕ) : D ^ K % 100 ∈ T := by
@@ -108,7 +107,7 @@ private lemma inSeq_repunit (k : ℕ) : InSeq (repunit060 k) := by
   have hd := digits_rep (d := 1) le_rfl (by norm_num) k
   refine ⟨?_, ?_⟩
   · intro x hx y hy; rw [repunit060, ← rep, hd] at hx hy
-    rw [List.eq_of_mem_replicate hx, List.eq_of_mem_replicate hy]
+    grind
   · rw [digitProd, repunit060, ← rep, hd]; simp [IsRepdigit]
 
 private lemma infinite_inSeq : (Set.ofPred InSeq).Infinite := by
@@ -137,9 +136,9 @@ private lemma count_lt_1000 : Nat.count InSeq 1000 ≤ 15 := by
     have hdig := digits_rep (d := d + 1) (by omega) (by omega) (k + 1)
     have hlen : k + 1 ≤ 3 := by
       have := (Nat.digits_length_le_iff (by norm_num) (rep (d + 1) (k + 1))).2 (show rep (d + 1) (k + 1) < 10 ^ 3 by omega)
-      rwa [hdig, List.length_replicate] at this
+      grind
     simp only [repList3, Finset.mem_insert, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image]
-    exact Or.inr ⟨k, by omega, d, hd, rfl⟩
+    grind
   exact (Finset.card_le_card hsub).trans (by decide)
 
 private theorem main_proof : KrizekConjecture := by

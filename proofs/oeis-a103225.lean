@@ -48,11 +48,10 @@ private theorem injective : Function.Injective point := by
 
 private theorem columns_fit (i : Column) : (x i)^2 + (height i : ℤ)^2 < (6203 : ℤ)^2 := by
   have lo : (0 : ℤ) ≤ i.val := by positivity
-  have hi : (i.val : ℤ) ≤ 12404 := by
-    exact_mod_cast (show i.val ≤ 12404 by have := i.isLt; omega)
+  have hi : (i.val : ℤ) ≤ 12404 := by omega
   have rad : 0 ≤ radicand i.val := by
     dsimp [radicand]
-    nlinarith [mul_nonneg lo (sub_nonneg.mpr hi)]
+    nlinarith
   have hnat : height i * height i ≤ (radicand i.val).toNat := by
     by_cases h : newton (radicand i.val).toNat 16 8192 * newton (radicand i.val).toNat 16 8192 ≤ (radicand i.val).toNat
     · simpa only [height, heightAt, if_pos h] using h
@@ -70,7 +69,7 @@ private theorem inside (p : Points) : (point p).norm < (6203 : ℤ)^2 := by
   have hy₂ : 0 ≤ 2 * (height i : ℤ) - j.val := by omega
   have h := columns_fit i
   change x i * x i - (-1) * ((j.val : ℤ) - height i) * ((j.val : ℤ) - height i) < _
-  nlinarith [mul_nonneg hy₁ hy₂]
+  nlinarith
 
 private def widthSum : ℕ → ℕ
   | 0 => 0
@@ -101,10 +100,10 @@ private theorem finite_eligible : eligible.Finite := by
   have hn : z.re^2 + z.im^2 < (6203 : ℤ)^2 := by
     simpa [Zsqrtd.norm, sq] using hz.1
   have hre : |z.re| < (6203 : ℤ) := by
-    have h : z.re^2 < (6203 : ℤ)^2 := by nlinarith [sq_nonneg z.im]
+    have h : z.re^2 < (6203 : ℤ)^2 := by nlinarith
     simpa using sq_lt_sq.mp h
   have him : |z.im| < (6203 : ℤ) := by
-    have h : z.im^2 < (6203 : ℤ)^2 := by nlinarith [sq_nonneg z.re]
+    have h : z.im^2 < (6203 : ℤ)^2 := by nlinarith
     simpa using sq_lt_sq.mp h
   obtain ⟨hr₁, hr₂⟩ := abs_lt.mp hre
   obtain ⟨hi₁, hi₂⟩ := abs_lt.mp him
@@ -116,11 +115,9 @@ private theorem coprime_of_inside {z : GaussianInt} (hz : z ≠ 0)
   have hp := GaussianInt.prime_of_nat_prime_of_mod_four_eq_three 6203 (by decide)
   apply hp.coprime_iff_not_dvd.mpr
   rintro ⟨w, hw⟩
-  have hw₀ : w ≠ 0 := by intro h; simp [h] at hw; contradiction
+  have hw₀ : w ≠ 0 := by grind
   have hwpos := GaussianInt.norm_pos.mpr hw₀
-  have hpN : ((6203 : ℕ) : GaussianInt).norm = 38477209 := by
-    rw [Zsqrtd.norm_natCast]
-    norm_num
+  have hpN : ((6203 : ℕ) : GaussianInt).norm = 38477209 := by rfl
   rw [hw, Zsqrtd.norm_mul, hpN] at hn
   omega
 
@@ -128,7 +125,7 @@ private theorem lower : 120879728 ≤ a 6203 := by
   have hs : Set.range point ⊆ insert 0 eligible := by
     rintro _ ⟨p,rfl⟩
     by_cases hz : point p = 0
-    · exact Set.mem_insert_iff.mpr (.inl hz)
+    · grind
     · exact Set.mem_insert_iff.mpr (.inr ⟨inside p, coprime_of_inside hz (inside p)⟩)
   have h := Set.ncard_le_ncard hs (finite_eligible.insert 0)
   rw [Set.ncard_range_of_injective injective, number_of_points] at h

@@ -17,16 +17,13 @@ lemma fwd {d m N : ℕ} (A : Fin N → Mat (Fin d × Fin m)) (h : HasTensorForm 
     (1 : Mat (Fin d)) ⊗ₖ (Matrix.single a b (1 : ℂ))
   refine ⟨fun a b => Uᴴ * K a b * U, ?_, ?_, ?_, ?_⟩
   · intro a b c e
-    have : Uᴴ * K a b * U * (Uᴴ * K c e * U) = Uᴴ * (K a b * K c e) * U := by
-      calc Uᴴ * K a b * U * (Uᴴ * K c e * U) = Uᴴ * K a b * (U * Uᴴ) * K c e * U := by
-            simp only [Matrix.mul_assoc]
-        _ = _ := by rw [hU1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+    have : Uᴴ * K a b * U * (Uᴴ * K c e * U) = Uᴴ * (K a b * K c e) * U := by grind
     have hKK : K a b * K c e = (1 : Mat (Fin d)) ⊗ₖ (single a b (1:ℂ) * single c e 1) := by
       simp only [K]; rw [← mul_kronecker_mul, Matrix.mul_one]
     rw [this, hKK]
     split_ifs with hbc
     · subst hbc; simp [K]
-    · rw [single_mul_single_of_ne (c := (1:ℂ)) a b c hbc (1:ℂ)]; simp
+    · simp_all
   · intro a b
     simp [K, conjTranspose_mul, conjTranspose_kronecker, Matrix.mul_assoc]
   · have hs : (∑ a, K a a) = 1 := by
@@ -36,13 +33,12 @@ lemma fwd {d m N : ℕ} (A : Fin N → Mat (Fin d × Fin m)) (h : HasTensorForm 
       · subst hab; simp [Prod.ext_iff, one_apply]
       · simp only [hab, Prod.ext_iff, and_false, if_false]
         refine Finset.sum_eq_zero (fun c _ => ?_)
-        by_cases h1 : c = a <;> by_cases h2 : c = b <;> simp_all
+        grind
     rw [← Finset.sum_mul, ← Finset.mul_sum, hs, Matrix.mul_one, hU2]
   · intro i a b
     have hA : A i = Uᴴ * (B i ⊗ₖ (1 : Mat (Fin m))) * U := by
       rw [← hB i]
-      calc A i = (Uᴴ * U) * A i * (Uᴴ * U) := by rw [hU2, Matrix.one_mul, Matrix.mul_one]
-        _ = _ := by simp only [Matrix.mul_assoc]
+      grind
     rw [hA]
     have hc : K a b * (B i ⊗ₖ (1 : Mat (Fin m)))
         = (B i ⊗ₖ (1 : Mat (Fin m))) * K a b := by
@@ -50,13 +46,11 @@ lemma fwd {d m N : ℕ} (A : Fin N → Mat (Fin d × Fin m)) (h : HasTensorForm 
       rw [← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul,
         Matrix.mul_one, Matrix.one_mul]
     calc Uᴴ * K a b * U * (Uᴴ * (B i ⊗ₖ (1 : Mat (Fin m))) * U)
-        = Uᴴ * K a b * (U * Uᴴ) * (B i ⊗ₖ (1 : Mat (Fin m))) * U := by simp only [Matrix.mul_assoc]
-      _ = Uᴴ * (K a b * (B i ⊗ₖ (1 : Mat (Fin m)))) * U := by
-          rw [hU1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+        = Uᴴ * K a b * (U * Uᴴ) * (B i ⊗ₖ (1 : Mat (Fin m))) * U := by grind
+      _ = Uᴴ * (K a b * (B i ⊗ₖ (1 : Mat (Fin m)))) * U := by grind
       _ = Uᴴ * ((B i ⊗ₖ (1 : Mat (Fin m))) * K a b) * U := by rw [hc]
-      _ = Uᴴ * (B i ⊗ₖ (1 : Mat (Fin m))) * (U * Uᴴ) * K a b * U := by
-          rw [hU1, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-      _ = _ := by simp only [Matrix.mul_assoc]
+      _ = Uᴴ * (B i ⊗ₖ (1 : Mat (Fin m))) * (U * Uᴴ) * K a b * U := by grind
+      _ = _ := by grind
 
 /-- An isometry onto a subspace of the range of a projection of trace `d`. -/
 lemma iso {n : Type} [Fintype n] [DecidableEq n] (d : ℕ) (P : Matrix n n ℂ)
@@ -66,24 +60,17 @@ lemma iso {n : Type} [Fintype n] [DecidableEq n] (d : ℕ) (P : Matrix n n ℂ)
   set μ : n → ℂ := RCLike.ofReal ∘ hP.eigenvalues with hμ
   have hQ1 : Qᴴ * Q = 1 := by
     have := Unitary.coe_star_mul_self hP.eigenvectorUnitary
-    simpa [Matrix.star_eq_conjTranspose] using this
+    omega
   have hQ2 : Q * Qᴴ = 1 := by
     have := Unitary.coe_mul_star_self hP.eigenvectorUnitary
-    simpa [Matrix.star_eq_conjTranspose] using this
+    omega
   have hspec : P = Q * diagonal μ * Qᴴ := by
     have := hP.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at this
     simp only [Matrix.star_eq_conjTranspose] at this
     exact this
-  have hD : diagonal μ = Qᴴ * P * Q := by
-    rw [hspec]
-    calc diagonal μ = (Qᴴ * Q) * diagonal μ * (Qᴴ * Q) := by
-          rw [hQ1, Matrix.one_mul, Matrix.mul_one]
-      _ = _ := by simp only [Matrix.mul_assoc]
-  have hDD : diagonal μ * diagonal μ = diagonal μ := by
-    rw [hD]
-    calc Qᴴ * P * Q * (Qᴴ * P * Q) = Qᴴ * P * (Q * Qᴴ) * P * Q := by simp only [Matrix.mul_assoc]
-      _ = _ := by rw [hQ2, Matrix.mul_one, Matrix.mul_assoc Qᴴ P P, hPP]
+  have hD : diagonal μ = Qᴴ * P * Q := by grind
+  have hDD : diagonal μ * diagonal μ = diagonal μ := by grind
   have hμ01 : ∀ i, μ i = 0 ∨ μ i = 1 := by
     intro i
     have := congrFun (congrFun hDD i) i
@@ -97,7 +84,7 @@ lemma iso {n : Type} [Fintype n] [DecidableEq n] (d : ℕ) (P : Matrix n n ℂ)
     rw [hspec, trace_mul_comm, ← Matrix.mul_assoc, hQ1, Matrix.one_mul, trace_diagonal]
     rw [Finset.card_eq_sum_ones, Nat.cast_sum, Finset.sum_filter]
     refine Finset.sum_congr rfl (fun i _ => ?_)
-    rcases hμ01 i with h | h <;> simp [h]
+    grind
   have hcard : Fintype.card s = d := by
     rw [Fintype.card_coe]
     have := htrD.symm.trans htr
@@ -113,16 +100,12 @@ lemma iso {n : Type} [Fintype n] [DecidableEq n] (d : ℕ) (P : Matrix n n ℂ)
     simp only [Finset.mem_univ, if_true]
     by_cases hkl : k = l
     · subst hkl; simp
-    · have : (e k : n) ≠ e l := fun h => hkl (e.injective (Subtype.ext h))
-      simp [this, hkl]
+    · simp
   · have hDS : diagonal μ * Sel = Sel := by
       ext i k
       simp only [Sel, diagonal_mul, of_apply]
       split_ifs with h
-      · subst h
-        have := (e k).2
-        simp only [s, Finset.mem_filter] at this
-        rw [this.2, one_mul]
+      · grind
       · simp
     rw [hspec]
     calc Q * diagonal μ * Qᴴ * (Q * Sel) = Q * diagonal μ * (Qᴴ * Q) * Sel := by
@@ -146,7 +129,7 @@ lemma bwd {d m N : ℕ} (A : Fin N → Mat (Fin d × Fin m)) (hm : 0 < m)
       Fintype.card_prod, Nat.cast_mul] at this
     have hm' : (m : ℂ) ≠ 0 := by exact_mod_cast hm.ne'
     have := this.trans (mul_comm _ _)
-    exact mul_left_cancel₀ hm' this
+    grind
   have hPP : E z z * E z z = E z z := by rw [hmul]; simp
   have hPH : (E z z).IsHermitian := hstar z z
   obtain ⟨S, hS1, hPS⟩ := iso d (E z z) hPH hPP htr

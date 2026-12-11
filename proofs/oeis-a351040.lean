@@ -25,14 +25,11 @@ private lemma same_label {α : Type} [DecidableEq α] (f : ℕ → α) (i j : �
   · intro h
     have eq : first g i = first g j := by
       rcases lt_trichotomy (first g i) (first g j) with h'|h'|h'
-      · exact False.elim ((growth _ _ h').ne h)
+      · grind
       · exact h'
-      · exact False.elim ((growth _ _ h').ne h.symm)
+      · grind
     exact (spec i).symm.trans (eq ▸ spec j)
-  · intro eq
-    have hh : first g i=first g j :=
-      Nat.le_antisymm (least _ i ((spec j).trans eq.symm)) (least _ j ((spec i).trans eq))
-    rw [hh]
+  · grind
 
 private abbrev x : ℕ := 1575773496518793
 private abbrev y : ℕ := 1689439791457775
@@ -57,9 +54,7 @@ private lemma lx : primes x=L := by
 private lemma my : primes y=M := by
   apply cert
   · decide
-  · intro p hp
-    simp [M] at hp
-    rcases hp with h|h|h|h|h <;> subst p <;> norm_num
+  · decide
   · decide
   · decide
 

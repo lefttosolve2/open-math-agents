@@ -8,7 +8,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_185363.main := by
     funext x
     have h := (abs_lt.mp (hclose x)).1
     change -1 < g x - 2 at h
-    exact min_eq_left (le_trans (by linarith : 1 ≤ g x) (le_max_right _ _))
+    grind
   have hv := trunc g hg
   rw [heq] at hv
   have hE := loc 1 hv

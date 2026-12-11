@@ -14,8 +14,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a004129.main) := by
   let N : ℤ⟦X⟧ := (X ^ 4 + X ^ 3 + C 2 * X ^ 2 + C 2 * X + 1) * (X ^ 2 + X + 1)
   rw [show (X - 1) * (X ^ 5 + X ^ 4 + X ^ 3 - X - 1) = 1 - q by dsimp [q]; ring] at h
   change (1 - q) * F = N at h
-  have equation : F - F * q ^ 32 = P * N := by
-    linear_combination (norm := (dsimp only [P]; ring)) P * h
+  have equation : F - F * q ^ 32 = P * N := by grind
   have high : coeff 37 (F * q ^ 32) = 0 := by
     rw [show q = (1 + X - X ^ 4) * X ^ 2 by dsimp [q]; ring,
       mul_pow, ← pow_mul, ← mul_assoc, coeff_mul_X_pow']
@@ -34,7 +33,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a004129.main) := by
     have sub : Icc 1 m ⊆ (S ×ˢ S).image (fun p => p.1 + p.2) := by
       intro k hk
       obtain ⟨a, ha, b, hb, _, hab⟩ := cover k (mem_Icc.mp hk).1 (mem_Icc.mp hk).2
-      exact mem_image.mpr ⟨(a, b), mem_product.mpr ⟨ha, hb⟩, hab⟩
+      aesop
     simpa [card_product, hS] using (card_le_card sub).trans card_image_le
   change (A004129 39 : ℤ) = 1572 at hc
   omega

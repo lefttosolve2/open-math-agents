@@ -16,8 +16,7 @@ open OMA.S_oeis_a277560 PowerSeries
 private theorem state_one (p : ℤ × ℤ) : state 1 p = true := by
   obtain ⟨x, y⟩ := p
   by_cases h : (x, y) = ((0, 0) : ℤ × ℤ)
-  · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-    decide
+  · aesop
   by_cases h₁ : (x + 1, y) = ((0, 0) : ℤ × ℤ) <;>
     by_cases h₂ : (x - 1, y) = ((0, 0) : ℤ × ℤ) <;>
     by_cases h₃ : (x, y + 1) = ((0, 0) : ℤ × ℤ) <;>
@@ -71,17 +70,13 @@ private theorem recurrence_rat (n : ℕ) (hn : 4 < n) :
   · have h₂ : Even (n - 2) := by
       obtain ⟨k, hk⟩ := he
       exact ⟨k - 1, by omega⟩
-    have h₄ : Even (n - 4) := by
-      obtain ⟨k, hk⟩ := he
-      exact ⟨k - 2, by omega⟩
+    have h₄ : Even (n - 4) := by grind
     rw [even_value _ (by omega) he, even_value _ (by omega) h₂, even_value _ (by omega) h₄]
     norm_num
   · have h₂ : Odd (n - 2) := by
       obtain ⟨k, hk⟩ := ho
       exact ⟨k - 1, by omega⟩
-    have h₄ : Odd (n - 4) := by
-      obtain ⟨k, hk⟩ := ho
-      exact ⟨k - 2, by omega⟩
+    have h₄ : Odd (n - 4) := by grind
     have e₀ := odd_value _ ho
     have e₂ := odd_value _ h₂
     have e₄ := odd_value _ h₄
@@ -122,16 +117,10 @@ private theorem generating_function :
       if_neg hn₄, mul_zero, add_zero, sub_zero, A, coeff_mk]
     linarith [recurrence_rat n hn]
   · have a₀ : a 0 = 1 := by decide
-    have a₁ : a 1 = 11 := by
-      have h := odd_value 1 (by decide)
-      norm_num at h
-      exact_mod_cast (by linarith : (a 1 : ℚ) = 11)
-    have a₂ : a 2 = 0 := by exact_mod_cast even_value 2 (by decide) (by decide)
-    have a₃ : a 3 = 1111 := by
-      have h := odd_value 3 (by decide)
-      norm_num at h
-      exact_mod_cast (by linarith : (a 3 : ℚ) = 1111)
-    have a₄ : a 4 = 0 := by exact_mod_cast even_value 4 (by decide) (by decide)
+    have a₁ : a 1 = 11 := by rfl
+    have a₂ : a 2 = 0 := by rfl
+    have a₃ : a 3 = 1111 := by rfl
+    have a₄ : a 4 = 0 := by rfl
     interval_cases n <;> norm_num [coeff_C_mul, coeff_X_pow_mul', coeff_X, coeff_X_pow,
       coeff_one, A, a₀, a₁, a₂, a₃, a₄]
 

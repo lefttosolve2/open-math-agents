@@ -26,14 +26,8 @@ lemma card_zero_on (n : ℕ) (t : Finset (Fin n)) :
     ext r
     simp only [mem_filter, mem_univ, true_and, Fintype.mem_piFinset]
     constructor
-    · intro hr j
-      split_ifs with hj
-      · simp [hr j hj]
-      · simp
-    · intro hr j hj
-      have := hr j
-      rw [if_pos hj] at this
-      simpa using this
+    · grind
+    · grind
   rw [h, Fintype.card_piFinset]
   have h2 : ∀ j : Fin n, #(if j ∈ t then ({false} : Finset Bool) else univ) =
       2 ^ (if j ∈ t then 0 else 1) := by
@@ -42,7 +36,7 @@ lemma card_zero_on (n : ℕ) (t : Finset (Fin n)) :
   rw [prod_congr rfl fun j _ => h2 j, prod_pow_eq_pow_sum]
   congr 1
   calc (∑ i : Fin n, if i ∈ t then 0 else 1) = ∑ i : Fin n, if i ∈ tᶜ then 1 else 0 :=
-        sum_congr rfl fun i _ => by by_cases h : i ∈ t <;> simp [h]
+        sum_congr rfl fun i _ => by simp
     _ = #tᶜ := by rw [sum_boole, Nat.cast_id, filter_mem_eq_inter, univ_inter]
     _ = n - #t := by rw [card_compl, Fintype.card_fin]
 
@@ -52,15 +46,8 @@ lemma card_rows (n : ℕ) (t : Finset (Fin n)) : #(rows n t) = 2 ^ (n - #t) - 1 
     ext r
     simp only [rows, mem_filter, mem_univ, true_and, mem_erase]
     constructor
-    · rintro ⟨⟨j, hj⟩, h⟩
-      refine ⟨fun h0 => ?_, h⟩
-      rw [h0] at hj
-      simp at hj
-    · rintro ⟨hne, h⟩
-      refine ⟨?_, h⟩
-      by_contra hc
-      push_neg at hc
-      exact hne (funext fun j => by simpa using hc j)
+    · grind
+    · grind
   rw [h, card_erase_of_mem (by simp), card_zero_on]
 
 theorem count_eq (m n : ℕ) : (count m n : ℤ) =
@@ -75,17 +62,8 @@ theorem count_eq (m n : ℕ) : (count m n : ℤ) =
     ext f
     simp only [mem_filter, mem_inf, mem_univ, true_and, mem_compl, S, R, forall_const]
     constructor
-    · rintro ⟨hc, hr⟩
-      refine ⟨hr, fun j => ?_⟩
-      have := hc j
-      push_neg at this
-      obtain ⟨i, hi⟩ := this
-      exact ⟨i, by simpa using hi⟩
-    · rintro ⟨hr, hc⟩
-      refine ⟨fun j => ?_, hr⟩
-      obtain ⟨i, hi⟩ := hc j
-      push_neg
-      exact ⟨i, by simp [hi]⟩
+    · simp_all
+    · simp_all
   have hT : ∀ t : Finset (Fin n), ∑ a ∈ t.inf S, (if a ∈ R then (1 : ℤ) else 0) =
       ((2 ^ (n - #t) - 1 : ℕ) : ℤ) ^ m := by
     intro t
@@ -94,10 +72,8 @@ theorem count_eq (m n : ℕ) : (count m n : ℤ) =
       ext f
       simp only [mem_filter, mem_inf, Fintype.mem_piFinset, rows, mem_univ, true_and, S, R]
       constructor
-      · rintro ⟨hz, hr⟩ i
-        exact ⟨hr i, fun j hj => hz j hj i⟩
-      · intro h
-        exact ⟨fun j hj i => (h i).2 j hj, fun i => (h i).1⟩
+      · tauto
+      · grind
     rw [this, Fintype.card_piFinset_const, card_rows]
     push_cast
     rfl
