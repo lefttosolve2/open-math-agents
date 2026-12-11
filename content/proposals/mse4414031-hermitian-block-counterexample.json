@@ -1,0 +1,17 @@
+{
+  "id": "mse4414031-hermitian-block-counterexample",
+  "title": "The alternating Hermitian coefficient inequality has a block-diagonal counterexample",
+  "statement": "For a complex Hermitian positive semidefinite matrix \\(H\\), write \\(c_1(H)=H_{11}\\). For \\(n\\ge 2\\), set\n\\[\nc_n(H)=c_{n-1}(H)H_{nn}+c_{n-1}(H^{(n)}).\n\\]\nHere \\(c_{n-1}\\) uses only the leading \\((n-1)\\times(n-1)\\) block. If \\(n\\) is even, \\(H^{(n)}\\) changes row \\(n-1\\) of that block to entries \\(H_{n-1,n}H_{nj}\\). If \\(n\\) is odd, it changes column \\(n-1\\) to entries \\(H_{in}H_{n,n-1}\\).\n\nExhibit a Hermitian positive semidefinite \\(H\\) of some size \\(n\\ge1\\) with\n\\[\n\\Re c_n(H)\\lt\\prod_{j=1}^n H_{jj}.\n\\]",
+  "why_open": "The source conjectures the reverse inequality for all sizes, verifies the first three sizes, and has no posted answer. Multiplicativity across an even cut allows the nonreal phase of a four-by-four Gram block to yield a counterexample.",
+  "references": [
+    "https://math.stackexchange.com/questions/4414031"
+  ],
+  "fields": [
+    "Linear Algebra"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Joseph Malkoun"
+  ],
+  "year": 2022
+}
