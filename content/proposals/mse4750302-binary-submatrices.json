@@ -1,0 +1,17 @@
+{
+  "id": "mse4750302-binary-submatrices",
+  "title": "Maximum single-one submatrices in a two-column binary matrix",
+  "statement": "Let $M(n,m)$ be the maximum, over all $n\\times m$ binary matrices, of the number of $2\\times2$ submatrices containing exactly one entry equal to $1$. The rows and columns of a submatrix need not be consecutive. Is $M(n,2)=\\lfloor n^2/4\\rfloor$ for every positive integer $n$?",
+  "why_open": "The source conjectures this exact maximum for two columns after checking small sizes. It has no posted answer resolving the conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/4750302"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Fabius Wiesner"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
