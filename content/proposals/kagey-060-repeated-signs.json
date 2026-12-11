@@ -1,0 +1,16 @@
+{
+  "id": "kagey-060-repeated-signs",
+  "title": "Does length twelve permit at most 311 sign words when values may repeat?",
+  "statement": "For a real sequence of length twelve, associate to each subsequence of length at least two the word of signs of its consecutive differences, with symbols plus, minus, and zero. Count each different word just once. The conjecture is that the maximum of this count over the length-twelve sequences, with repeated values allowed, is 311.",
+  "why_open": "The note to Peter Kagey's Problem 60 explicitly conjectures the value 311 at length twelve in the variant that allows equality and suggests an alternating sequence. The source gives no proof of the conjectured value.",
+  "references": [
+    "https://peterkagey.com/problems/060/"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
