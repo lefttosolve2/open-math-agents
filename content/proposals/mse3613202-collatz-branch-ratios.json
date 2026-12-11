@@ -1,0 +1,17 @@
+{
+  "id": "mse3613202-collatz-branch-ratios",
+  "title": "Ratios of the two greedy reverse Collatz paths after a split",
+  "statement": "For a positive integer $x$, let $F(x)$ be its smallest positive preimage under the ordinary Collatz map $C(u)=u/2$ for even $u$ and $C(u)=3u+1$ for odd $u$. Explicitly, $F(x)=(x-1)/3$ if $x\\equiv4\\pmod 6$, and $F(x)=2x$ otherwise. Define $S_0=32$, $T_0=5$, $S_{n+1}=F(S_n)$ and $T_{n+1}=F(T_n)$. Does $6\\le S_n/T_n\\le7$ hold for every integer $n\\ge0$?\n\nMore generally, if a split has odd child $y\\ge3$ and even child $6y+2$, characterize the $y$ for which the ratio stays in $[6,7]$ when the same rule is applied to both children at every step.",
+  "why_open": "Micah Windsor asked for a proof of the ratio bound for the paths starting at 32 and 5 and suggested a pattern at other branches. The discussion gives the immediate split ratio but no proof for subsequent steps. The source has no posted answer.",
+  "references": [
+    "https://math.stackexchange.com/questions/3613202"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Micah Windsor"
+  ],
+  "year": 2020
+}
