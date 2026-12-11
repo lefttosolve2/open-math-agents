@@ -26,16 +26,13 @@ private lemma local_residue (q x : ℕ) (hq : q.Prime) (h3 : q % 4 = 3) (hq5 : 5
   have hz : z ≠ 0 := by
     dsimp [z]
     split_ifs with h
-    · rw [h]
-      have he : (1 : ZMod q) - 4 = -3 := by ring
-      rw [he]
-      exact neg_ne_zero.mpr hthree
+    · grind
     · exact sub_ne_zero.mpr h
   have hzs : ¬ IsSquare (z - (x : ZMod q)) := by
     dsimp [z]
     split_ifs with h
-    · simpa only [sub_sub_cancel_left] using hn4
-    · simpa only [sub_sub_cancel_left] using hn
+    · grind
+    · grind
   refine ⟨z.val, ?_, ?_⟩
   · apply (hq.coprime_iff_not_dvd).2 ?_ |>.symm
     have hv : 0 < z.val := Nat.pos_of_ne_zero (by simpa [ZMod.val_eq_zero] using hz)
@@ -50,7 +47,7 @@ private lemma moduli (L : List ℕ) : ∃ M r : ℕ, 0 < M ∧ r.Coprime M ∧
     obtain ⟨M, r, hM, hr, hL⟩ := ih
     obtain ⟨q, hqgt, hq, hqmod⟩ :=
       Nat.forall_exists_prime_gt_and_modEq (M + 5) (q := 4) (a := 3) (by decide) (by decide)
-    have hq3 : q % 4 = 3 := by simpa [Nat.ModEq] using hqmod
+    have hq3 : q % 4 = 3 := by tauto
     obtain ⟨s, hs, hns⟩ := local_residue q x hq hq3 (by omega)
     have hMq : M.Coprime q := ((hq.coprime_iff_not_dvd).2 (Nat.not_dvd_of_pos_of_lt hM (by omega))).symm
     let R := Nat.chineseRemainder hMq r s

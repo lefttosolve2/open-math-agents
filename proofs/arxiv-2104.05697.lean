@@ -27,7 +27,7 @@ lemma uv (n k j : ℕ) :
         ring
       rw [sum_congr rfl h1, sum_add_distrib, ih j, ih (j + 1), Nat.sub_self,
         Nat.choose_zero_succ, mul_zero, add_zero]
-      rw [show k + (j + 1) + 1 = (k + j + 1) + 1 by ring, Nat.choose_succ_succ (n + 1) (k + j + 1)]
+      rfl
 
 lemma coeff_c (t j v : ℕ) (hj : j + 1 ≤ t / 2) (hv : v < t) :
     catTrap v ((t : ℤ) - 1 - j - v) j =
@@ -37,10 +37,7 @@ lemma coeff_c (t j v : ℕ) (hj : j + 1 ≤ t / 2) (hv : v < t) :
   unfold catTrap binomZ
   rw [e1]
   by_cases hjv : (j : ℤ) < v
-  · rw [if_pos hjv, if_pos ⟨by positivity, by positivity⟩]
-    simp only [Int.toNat_natCast]
-    rw [Nat.choose_eq_zero_of_lt (n := t - 1 - v) (k := t - 1 - j) (by omega)]
-    simp
+  · grind
   · rw [if_neg hjv]
     have h2 : (j : ℤ) < (t : ℤ) - 1 - j - v + v := by omega
     rw [if_pos h2, if_pos ⟨by positivity, by positivity⟩]
@@ -78,7 +75,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2104_05697.main := by
       rw [mem_range] at hv
       unfold negDelta
       apply sum_subset
-      · intro k hk; rw [mem_range] at hk ⊢; omega
+      · grind
       · intro k _ hk
         rw [mem_range] at hk
         rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
@@ -111,7 +108,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2104_05697.main := by
       ∑ k ∈ range (t - j), (-1) ^ k * ((t.choose (k + j + 1) : ℕ) : R) * F k := by
     symm
     apply sum_subset
-    · intro k hk; rw [mem_range] at hk ⊢; omega
+    · simp
     · intro k _ hk
       rw [mem_range] at hk
       rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
@@ -119,7 +116,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2104_05697.main := by
       ∑ k ∈ range (j + 1), (-1) ^ k * ((t.choose (k + (t - 1 - j) + 1) : ℕ) : R) * F k := by
     symm
     apply sum_subset
-    · intro k hk; rw [mem_range] at hk ⊢; omega
+    · grind
     · intro k _ hk
       rw [mem_range] at hk
       rw [Nat.choose_eq_zero_of_lt (by omega)]; simp

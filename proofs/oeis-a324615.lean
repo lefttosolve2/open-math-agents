@@ -36,8 +36,7 @@ private lemma prod_one_add_kX_mod2 (m : ℕ) :
   induction m with
   | zero => simp
   | succ m ih =>
-    have hIcc : Finset.Icc 1 (m + 1) = insert (m + 1) (Finset.Icc 1 m) := by
-      ext k; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+    have hIcc : Finset.Icc 1 (m + 1) = insert (m + 1) (Finset.Icc 1 m) := by grind
     rw [hIcc, Finset.prod_insert (by simp), ih]
     by_cases hodd : (m + 1) % 2 = 1
     · have hk : ((m + 1 : ℕ) : PowerSeries (ZMod 2)) = 1 := by
@@ -46,7 +45,7 @@ private lemma prod_one_add_kX_mod2 (m : ℕ) :
     · have hev : (m + 1) % 2 = 0 := by omega
       have hk : ((m + 1 : ℕ) : PowerSeries (ZMod 2)) = 0 := by
         rw [← map_natCast (C (R := ZMod 2)), ← ZMod.natCast_mod, hev]; simp
-      rw [hk, zero_mul, add_zero, one_mul, show (m + 1 + 1) / 2 = (m + 1) / 2 by omega]
+      grind
 
 private def isTarget (n : ℕ) : Prop :=
   (∃ k : ℕ, n = 2 ^ k) ∨ (∃ k : ℕ, n = 3 * 2 ^ k)
@@ -65,8 +64,8 @@ private lemma u0_const : constantCoeff u0 = 0 := by
   classical
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_u0, if_neg]
   rintro (⟨k, hk⟩ | ⟨k, hk⟩)
-  · have := Nat.one_le_pow k 2 (by decide); omega
-  · have := Nat.one_le_pow k 2 (by decide); omega
+  · grind
+  · grind
 
 private lemma u0_quad :
     u0 + u0 ^ 2 = (X : PowerSeries (ZMod 2)) + X ^ 3 := by
@@ -82,11 +81,11 @@ private lemma u0_quad :
   · by_cases hn1 : n = 1
     · subst hn1
       have h1 : isTarget 1 := Or.inl ⟨0, by norm_num⟩
-      simp only [h1, show ¬ Even 1 by decide, ↓reduceIte, show (1 : ℕ) ≠ 3 by omega, add_zero]
+      grind
     · by_cases hn3 : n = 3
       · subst hn3
         have h3 : isTarget 3 := Or.inr ⟨0, by norm_num⟩
-        simp only [h3, show ¬ Even 3 by decide, ↓reduceIte, show (3 : ℕ) ≠ 1 by omega, add_zero, zero_add]
+        grind
       · rw [if_neg hn1, if_neg hn3, add_zero]
         by_cases hev : Even n
         · rw [if_pos hev, coeff_u0]
@@ -105,17 +104,13 @@ private lemma u0_quad :
               · exact Or.inl ⟨k + 1, by rw [pow_succ']; omega⟩
               · exact Or.inr ⟨k + 1, by rw [pow_succ']; omega⟩
           by_cases h : isTarget n
-          · rw [if_pos h, if_pos (hiff.mp h)]; decide
-          · rw [if_neg h, if_neg (fun h' => h (hiff.mpr h'))]; decide
+          · grind
+          · grind
         · rw [if_neg hev, add_zero]
           have hnot : ¬ isTarget n := by
             rintro (⟨k, hk⟩ | ⟨k, hk⟩)
-            · cases k with
-              | zero => simp at hk; omega
-              | succ k' => exact hev ⟨2 ^ k', by rw [pow_succ'] at hk; omega⟩
-            · cases k with
-              | zero => simp at hk; omega
-              | succ k' => exact hev ⟨3 * 2 ^ k', by rw [pow_succ'] at hk; omega⟩
+            · grind
+            · grind
           rw [if_neg hnot]
 
 private lemma odd_iff_zmod2_eq_one (z : ℤ) : Odd z ↔ (z : ZMod 2) = 1 := by
@@ -217,8 +212,7 @@ theorem solution : type_of% @OMA.S_oeis_a324615.main := by
       refine Finset.sum_congr rfl fun m _ => by rw [hT_step]
     rw [hshift]
     rcases n with _ | _ | n'
-    · simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-      rw [hT_lt 2 0 (by omega), hT_lt 1 0 (by omega), add_zero]
+    · aesop
     · simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
       rw [hT_lt 2 1 (by omega), hT_lt 3 1 (by omega), add_zero, add_zero]
     · set N := n' + 2
@@ -261,7 +255,7 @@ theorem solution : type_of% @OMA.S_oeis_a324615.main := by
       _ = (a2 + X * (1 + X)) +
             (a2 + X ^ 2 * (1 + X)) - 0 := by rw [hadd, h2, zero_mul]
       _ = X + X ^ 3 + 2 * (a2 + X ^ 2) := by ring
-      _ = X + X ^ 3 := by rw [h2, zero_mul, add_zero]
+      _ = X + X ^ 3 := by grind
   -- Let u := a2 + 1; then u + u^2 = X + X^3 and constantCoeff u = 0, so u = u0!
   let u : PowerSeries (ZMod 2) := a2 + 1
   have hu0 : constantCoeff u = 0 := by
@@ -270,7 +264,7 @@ theorem solution : type_of% @OMA.S_oeis_a324615.main := by
     dsimp only [u]
     rw [zmod2_ps_add_sq, one_pow]
     calc a2 + 1 + (a2 ^ 2 + 1) = (a2 ^ 2 + a2) + (1 + 1) := by ring
-      _ = (X + X ^ 3) + 0 := by rw [ha2_quad, zmod2_ps_add_self]
+      _ = (X + X ^ 3) + 0 := by aesop
       _ = X + X ^ 3 := add_zero _
   have hdiff : u + u0 = (u + u0) ^ 2 := by
     have hadd : (u + u ^ 2) + (u0 + u0 ^ 2) =

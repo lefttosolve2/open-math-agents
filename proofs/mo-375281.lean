@@ -18,11 +18,7 @@ theorem grad (x : E) : gradient L x = x := by
   rw [hasGradientAt_iff_hasFDerivAt]
   have h : HasFDerivAt L ((1 / 2 : ℝ) • (2 • innerSL ℝ x)) x :=
     ((hasStrictFDerivAt_norm_sq x).hasFDerivAt).const_mul (1 / 2 : ℝ)
-  have e : InnerProductSpace.toDual ℝ E x = (1 / 2 : ℝ) • (2 • innerSL ℝ x) := by
-    ext v
-    simp only [InnerProductSpace.toDual_apply_apply, ContinuousLinearMap.smul_apply,
-      innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul]
-    ring
+  have e : InnerProductSpace.toDual ℝ E x = (1 / 2 : ℝ) • (2 • innerSL ℝ x) := by aesop
   rw [e]
   exact h
 
@@ -55,4 +51,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_375281.main) := by
       have := hc 0 t
       simpa using this
     exact tendsto_nhds_unique hT' hT
-  exact hxy ((key x).trans (key y).symm)
+  grind

@@ -17,8 +17,6 @@ lemma w_lt {i j : ℕ} (h : i < j) : weight i < weight j := w_smono h
 
 lemma w_le {i j : ℕ} (h : i ≤ j) : weight i ≤ weight j := w_smono.monotone h
 
-lemma w_inj {i j : ℕ} (h : weight i = weight j) : i = j := w_smono.injective h
-
 lemma le_w (i : ℕ) : i ≤ weight i := w_smono.id_le i
 
 /-- number of strictly decreasing index lists of length `j`, entries `< K`, weight sum `m` -/
@@ -103,7 +101,7 @@ lemma one_top (j m K s : ℕ) (h : ∀ t, g j m t ≠ 0 → t = s) : cnt (j + 1)
         apply Finset.sum_le_sum_of_subset
         intro t ht
         simp only [mem_singleton]
-        exact h t (mem_filter.1 ht).2
+        grind
     _ = g j m s := by simp
 
 /-- if the count is at least two and all terms are at most one, two consecutive tops occur -/
@@ -123,8 +121,8 @@ lemma two_of_ge (j m K : ℕ) (hle : ∀ t, g j m t ≤ 1) (h2 : 2 ≤ cnt (j + 
   have h1 := tops_close ga gb
   have h2 := tops_close gb ga
   rcases Nat.lt_or_gt_of_ne hab with h | h
-  · exact ⟨a, by omega, ga, by rw [show a + 1 = b by omega]; exact gb⟩
-  · exact ⟨b, by omega, gb, by rw [show b + 1 = a by omega]; exact ga⟩
+  · grind
+  · grind
 
 lemma g_le {j B : ℕ} (h : ∀ m K, cnt j m K ≤ B) (m t : ℕ) : g j m t ≤ B := by
   simp only [g]; split_ifs
@@ -142,9 +140,7 @@ lemma g_zero (m t : ℕ) : g 0 m t = if weight t = m then 1 else 0 := by
   simp only [g, cnt]
   by_cases h : weight t = m
   · simp [h]
-  · by_cases h2 : weight t ≤ m
-    · rw [if_pos h2, if_neg (by omega), if_neg h]
-    · rw [if_neg h2, if_neg h]
+  · grind
 
 lemma cnt1_le (r t : ℕ) : cnt 1 r t ≤ 1 := by
   obtain ⟨u, hu⟩ := two_tops 0 r t
@@ -156,7 +152,7 @@ lemma cnt1_le (r t : ℕ) : cnt 1 r t ≤ 1 := by
 lemma cnt_ne {j m K : ℕ} (h : cnt (j + 1) m K ≠ 0) : ∃ t < K, g j m t ≠ 0 := by
   rw [cnt_succ] at h
   obtain ⟨t, ht, h2⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
-  exact ⟨t, mem_range.1 ht, h2⟩
+  grind
 
 lemma cnt1_ne {r t : ℕ} (h : cnt 1 r t ≠ 0) : ∃ b < t, weight b = r := by
   obtain ⟨b, hb, h2⟩ := cnt_ne (j := 0) h
@@ -284,23 +280,10 @@ lemma card_le : ∀ (j m K : ℕ) (s : Finset (List ℕ)),
     (∀ l ∈ s, l.Pairwise (· > ·) ∧ l.length = j ∧ (∀ x ∈ l, x < K) ∧ (l.map weight).sum = m) →
     s.card ≤ cnt j m K
   | 0, m, K, s, hs => by
-    have hsub : s ⊆ {[]} := by
-      intro l hl
-      have := (hs l hl).2.1
-      simp only [mem_singleton]
-      exact List.eq_nil_of_length_eq_zero this
+    have hsub : s ⊆ {[]} := by grind
     by_cases hm : m = 0
-    · simp only [cnt, hm, if_true]
-      exact (Finset.card_le_card hsub).trans (by simp)
-    · simp only [cnt, hm, if_false]
-      rw [Nat.le_zero, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
-      intro l hl
-      have h1 := hsub hl
-      simp only [mem_singleton] at h1
-      have := (hs l hl).2.2.2
-      rw [h1] at this
-      simp at this
-      exact hm this.symm
+    · aesop
+    · aesop
   | j + 1, m, K, s, hs => by
     rw [Finset.card_eq_sum_card_fiberwise (f := fun l => l.headD 0) (t := range K)]
     · rw [cnt_succ]

@@ -24,15 +24,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_143308.main := by
       simp only [hmod j hj]
       have hk0 : k ≠ 0 := by omega
       by_cases h0 : j = 0
-      · subst h0
-        have : (0:ℕ) ≠ 2 * k := by omega
-        simp [this, hc]
-        try ring
-      · by_cases h2 : j = 2 * k
-        · subst h2
-          simp [hk0, hc]
-          try ring
-        · simp [h0, h2]
+      · grind
+      · grind
     rw [Finset.sum_congr rfl hf]
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.sum_ite_eq']
     have h0m : 0 ∈ Finset.range (r + r) := Finset.mem_range.mpr (by omega)

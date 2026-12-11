@@ -20,7 +20,7 @@ theorem good_cons (b : Bool) (l : List Bool) :
   · intro h
     refine ⟨fun h₀ h₁ => h 0 b (by simp) (by simpa using h₀) (by simpa using h₁), ?_⟩
     intro i x h₀ h₁ h₂
-    exact h (i + 1) x (by simpa using h₀) (by simpa using h₁) (by simpa using h₂)
+    aesop
   · rintro ⟨h, ht⟩ i x h₀ h₁ h₂
     cases i with
     | zero =>
@@ -179,24 +179,13 @@ theorem counts_emit (b : Bool) (ds : List Bool) :
       cases b <;> cases d <;>
         simp_all [emit, splitRuns, weight_cons, Nat.add_comm] <;> omega
 
-theorem sum_counts (l : List Bool) : l.count false + l.count true = l.length := by
-  induction l with
-  | nil => rfl
-  | cons b l ih =>
-      cases b <;> simp <;> omega
+theorem sum_counts (l : List Bool) : l.count false + l.count true = l.length := by simp
 
 def listEquiv (k : ℕ) : (Fin k → Bool) ≃ {l : List Bool // l.length = k} where
   toFun v := ⟨List.ofFn v, by simp⟩
   invFun l i := l.1[i.val]'(by simpa only [l.2] using i.isLt)
-  left_inv v := by
-    funext i
-    simp [List.getElem_ofFn]
-  right_inv l := by
-    apply Subtype.ext
-    apply List.ext_getElem
-    · simpa using l.2.symm
-    · intro i hi hj
-      simp [List.getElem_ofFn]
+  left_inv v := by simp
+  right_inv l := by aesop
 
 theorem ofFn_get_some {k : ℕ} (v : Fin k → Bool) (i : ℕ) (b : Bool) :
     (List.ofFn v)[i]? = some b ↔ ∃ h : i < k, v ⟨i, h⟩ = b := by
@@ -225,27 +214,24 @@ theorem valid_list (n : ℕ) (v : Fin (2 * n) → Bool) :
     refine ⟨hc, ?_, ?_⟩
     · intro b h
       obtain ⟨hi, hv⟩ := (ofFn_get_some v 0 b).mp h
-      exact hv.symm.trans (hs ⟨0, hi⟩ rfl)
+      grind
     · intro i b h₀ h₁ h₂
       obtain ⟨hi, e₀⟩ := (ofFn_get_some v i b).mp h₀
       obtain ⟨hj, e₁⟩ := (ofFn_get_some v (i + 1) b).mp h₁
       obtain ⟨hk, e₂⟩ := (ofFn_get_some v (i + 2) b).mp h₂
-      exact hg ⟨i, hi⟩ ⟨i + 1, hj⟩ ⟨i + 2, hk⟩ rfl rfl
-        ⟨e₀.trans e₁.symm, e₁.trans e₂.symm⟩
+      grind
   · rintro ⟨hc, hs, hg⟩
     refine ⟨hc, ?_, ?_⟩
     · rintro ⟨i, hi⟩ e
       change i = 0 at e
       subst i
-      exact hs _ ((ofFn_get_some v 0 _).mpr ⟨hi, rfl⟩)
+      aesop
     · rintro ⟨i, hi⟩ ⟨j, hj⟩ ⟨k, hk⟩ e₁ e₂ ⟨h₁, h₂⟩
       change j = i + 1 at e₁
       change k = j + 1 at e₂
       subst j
       subst k
-      exact hg i (v ⟨i, hi⟩) ((ofFn_get_some v i _).mpr ⟨hi, rfl⟩)
-        ((ofFn_get_some v (i + 1) _).mpr ⟨hj, h₁.symm⟩)
-        ((ofFn_get_some v (i + 2) _).mpr ⟨hk, (h₁.trans h₂).symm⟩)
+      aesop
 
 def wordsEquiv (n : ℕ) : {v // isValidVector n v} ≃ Words n :=
   ((listEquiv (2 * n)).subtypeEquiv
@@ -265,11 +251,7 @@ def toPairs (n : ℕ) (l : Words n) : Pairs n := by
   rw [he] at hc
   refine ⟨splitRuns (parse l.1), ?_, ?_, shape_split _⟩
   · exact hc.1.symm.trans l.2.2.1
-  · have hs := sum_counts l.1
-    have hl := l.2.1
-    have h₀ := l.2.2.1
-    have h₁ : l.1.count true = weight (splitRuns (parse l.1)).2 := hc.2
-    omega
+  · grind
 
 def fromPairs (n : ℕ) (p : Pairs n) : Words n := by
   let ds := joinRuns p.1.1 p.1.2
@@ -443,8 +425,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a003440.main := by
     rw [squares n hn]
     apply Finset.sum_congr rfl
     intro k hk
-    have hkn : k ≤ n := by
-      have := Finset.mem_range.mp hk
-      omega
+    have hkn : k ≤ n := by grind
     have hs : k + 1 ≤ n ↔ k < n := by omega
     simp only [coeff, if_pos hkn, hs]

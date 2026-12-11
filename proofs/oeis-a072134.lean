@@ -13,7 +13,7 @@ private lemma R (n : ℕ) (hn : 5 < n) : a n = -a (n - 1) + 3 * a (n - 2) + 3 * 
   simp (disch := omega) only [F, show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega,
     show m + 6 - 3 = m + 3 by omega, show (m + 6) / 2 = m / 2 + 3 by omega, show (m + 5) / 2 = (m + 1) / 2 + 2 by omega,
     show (m + 4) / 2 = m / 2 + 2 by omega, show (m + 3) / 2 = (m + 1) / 2 + 1 by omega]
-  rcases Nat.mod_two_eq_zero_or_one m with h | h <;> simp (disch := omega) only [if_pos, if_neg] <;> ring
+  grind
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a072134.main := by
   refine ⟨?_, fun n hn => ?_, R⟩
