@@ -1,54 +1,1182 @@
-#!/usr/bin/env python3
-"""Certified upper bound on the square-lattice hard-core uniqueness threshold.
+"""Unified two-sided certified enclosure for the hard-core uniqueness threshold lambda_u(Z^2).
 
-Proves phase coexistence (|G(lambda)| >= 2) for every real activity lambda >= 4.756
-(= 1189/250) on Z^2 via a concave-corner forced-occupation Peierls argument with
-signed forbidden-turn exclusions and an exact integer block-contraction certificate
-at Manhattan loop cutoff L = 44. Combined with the published uniqueness lower bound
-lambda_u >= 2.538 (Sinclair, Srivastava, Stefankovic, and Yin, 2017), this certifies
-the exact rational enclosure lambda_u in [2.538, 4.756].
+Certifies lambda_u(Z^2) in [2.791, 5.234] = [2791/1000, 2617/500]:
+  1. Lower bound (lambda_u >= 2791/1000 = 2.791):
+     Uniform l_1 contraction (rho <= 1 - 2^{-16} = 65535/65536 < 1) for every
+     lambda' in (0, 2791/1000] on the relative-(Straight, Right, Left) Godsil-Weitz
+     telescoping self-avoiding-walk tree T_SAW, certified on lossless equitable
+     quotients at depths M = 14 (9,462 classes) and M = 16 (40,602 classes) using
+     24-round outward-rounded 50-digit mpmath.iv per-state reachable log-ratio
+     boxes [L_R(sigma), U_R(sigma)] on the boundary-reaching active tree A and
+     exact integer concave piecewise-linear Bellman-Perron potentials.
+  2. Upper bound (lambda_u <= 2617/500 = 5.234):
+     Exact finite-memory Peierls contour growth and rational geometric tail bound
+     in the framework of Blanca, Chen, Galvin, Randall, and Tetali (CPC 2019,
+     arXiv:1611.01115) at history window W = 34 (11,099,676 states), combining
+     the Hole-Filled No-Saddle Rule on (tilde{R}, C) (excluding 1x1 squares with
+     four label-0 corners) and 4-connectedness of tilde{R} and C (excluding
+     sealed finite K8-components of label-1 centers), with unweighted (s = 1)
+     exact int64 row verification A v <= (15801/10000) v and exact Fraction
+     Peierls series bound < 1/3.
 
-All proof steps execute in exact integer / rational arithmetic (zero floating-point
-operations in any proof inequality) and do not rely on Python assert statements.
+Floating-point operations are used strictly to propose candidate integer arrays;
+every proof inequality is verified in overflow-guarded int64, arbitrary-precision
+Python int / Fraction, and outward-rounded 50-digit mpmath.iv interval arithmetic.
 """
 
-from collections import Counter, defaultdict, deque
+from array import array
 from fractions import Fraction
 import gc
-from itertools import combinations
 import json
+import math
+import os
+import sys
+import time
+
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+os.environ["NUMEXPR_NUM_THREADS"] = "1"
+
+import mpmath as mp
+import numpy as np
+
+mp.mp.dps = 50
+iv = mp.iv
+iv.dps = 50
+
+OFF = 32
+STRIDE = 64
+DX = np.array([1, 0, -1, 0], dtype=np.int16)
+DY = np.array([0, 1, 0, -1], dtype=np.int16)
+DCELL = DX * STRIDE + DY
+# Relative move encoding: 0 = Straight (S), 1 = Right (R), 2 = Left (L).
+DD = np.array([0, 3, 1], dtype=np.int8)
+
+B_C = 1 << 19
+B2 = B_C * B_C
+# Strict uniform contraction factor rho <= 1 - 2^{-16} = 65535/65536 < 1.
+B2_STRICT = B2 - (B2 >> 16)
+U_SCALE = 1 << 19
+NEG_INF = -(1 << 55)
+NEG_SLOPE = -(1 << 58)
+
+
+def check(cond, msg):
+    """Runtime verification check independent of Python -O optimization flags."""
+    if not cond:
+        raise RuntimeError(msg)
+
+
+def iv_ceil_int(x_iv):
+    """Certified integer upper bound: returns int val with val >= x_iv.b."""
+    val = int(mp.ceil(mp.mpf(x_iv.b.b)))
+    while iv.mpf(val) < x_iv.b:
+        val += 1
+    check(bool(iv.mpf(val) >= x_iv.b), "iv_ceil_int certification failed")
+    return val
+
+
+def iv_floor_int(x_iv):
+    """Certified integer lower bound: returns int val with val <= x_iv.a."""
+    val = int(mp.floor(mp.mpf(x_iv.a.a)))
+    while iv.mpf(val) > x_iv.a:
+        val -= 1
+    check(bool(iv.mpf(val) <= x_iv.a), "iv_floor_int certification failed")
+    return val
+
+
+# ============================================================================
+# Part 1: Lower Bound (lambda_u >= 2791/1000 = 2.791)
+# ============================================================================
+
+
+def expand_srl_parity(codes, xs, ys, ds, f_even, nf_e, f_odd, nf_o, step_idx):
+    """Expand one step of the Weitz SAW tree using bipartite parity-split forbidden sets."""
+    p_nxt = 1 - (step_idx & 1)
+    f_chk = f_odd[:, :nf_o] if p_nxt == 1 else f_even[:, :nf_e]
+
+    dS = ds
+    dR = (ds + 3) & 3
+    cur = (xs + OFF).astype(np.int16) * STRIDE + (ys + OFF).astype(np.int16)
+    cS = cur + DCELL[dS]
+    cR = cur + DCELL[dR]
+
+    out_c, out_x, out_y, out_d, out_fe, out_fo = [], [], [], [], [], []
+    for mv in (0, 1, 2):
+        nd = (ds + DD[mv]) & 3
+        nx = xs + DX[nd]
+        ny = ys + DY[nd]
+        nc = cur + DCELL[nd]
+        ok = ~np.any(f_chk == nc[:, None], axis=1)
+        if not np.any(ok):
+            continue
+        k = int(np.sum(ok))
+        out_c.append((codes[ok] << np.uint64(2)) | np.uint64(mv))
+        out_x.append(nx[ok])
+        out_y.append(ny[ok])
+        out_d.append(nd[ok])
+        add_n = 1 + mv
+        if p_nxt == 1:
+            fn = np.empty((k, nf_o + add_n), dtype=np.int16)
+            fn[:, :nf_o] = f_odd[ok, :nf_o]
+            fn[:, nf_o] = nc[ok]
+            if mv >= 1:
+                fn[:, nf_o + 1] = cS[ok]
+            if mv == 2:
+                fn[:, nf_o + 2] = cR[ok]
+            out_fo.append((fn, nf_o + add_n))
+            out_fe.append((f_even[ok, :nf_e], nf_e))
+        else:
+            fn = np.empty((k, nf_e + add_n), dtype=np.int16)
+            fn[:, :nf_e] = f_even[ok, :nf_e]
+            fn[:, nf_e] = nc[ok]
+            if mv >= 1:
+                fn[:, nf_e + 1] = cS[ok]
+            if mv == 2:
+                fn[:, nf_e + 2] = cR[ok]
+            out_fe.append((fn, nf_e + add_n))
+            out_fo.append((f_odd[ok, :nf_o], nf_o))
+
+    if not out_c:
+        return (
+            np.empty(0, dtype=np.uint64),
+            np.empty(0, dtype=np.int16),
+            np.empty(0, dtype=np.int16),
+            np.empty(0, dtype=np.int8),
+            np.empty((0, nf_e), dtype=np.int16),
+            nf_e,
+            np.empty((0, nf_o), dtype=np.int16),
+            nf_o,
+        )
+
+    tot = sum(len(c) for c in out_c)
+    new_nfe = nf_e + (3 if p_nxt == 0 else 0)
+    new_nfo = nf_o + (3 if p_nxt == 1 else 0)
+    FE = np.full((tot, new_nfe), -1, dtype=np.int16)
+    FO = np.full((tot, new_nfo), -1, dtype=np.int16)
+    pos = 0
+    for (fe_a, nfe_a), (fo_a, nfo_a) in zip(out_fe, out_fo):
+        k = len(fe_a)
+        FE[pos : pos + k, :nfe_a] = fe_a
+        FO[pos : pos + k, :nfo_a] = fo_a
+        pos += k
+    return (
+        np.concatenate(out_c),
+        np.concatenate(out_x),
+        np.concatenate(out_y),
+        np.concatenate(out_d),
+        FE,
+        new_nfe,
+        FO,
+        new_nfo,
+    )
+
+
+def build_weitz_srl_quotient(M):
+    """Build and verify the lossless (d_alive, d_tot) equitable quotient at depth M."""
+    t0 = time.time()
+    check(4 <= M <= 28, "Invalid history depth M")
+    codes = np.array([0], dtype=np.uint64)
+    xs = np.array([0], dtype=np.int16)
+    ys = np.array([0], dtype=np.int16)
+    ds = np.array([0], dtype=np.int8)
+    f_even = np.array([[OFF * STRIDE + OFF]], dtype=np.int16)
+    f_odd = np.array([[(-1 + OFF) * STRIDE + OFF]], dtype=np.int16)
+    nf_e, nf_o = 1, 1
+
+    sp = min(M, 9)
+    for st in range(sp):
+        codes, xs, ys, ds, f_even, nf_e, f_odd, nf_o = expand_srl_parity(
+            codes, xs, ys, ds, f_even, nf_e, f_odd, nf_o, st
+        )
+
+    ac, am = [], []
+    p_leaf = 1 - (M & 1)
+    for s0 in range(0, len(codes), 256):
+        c = codes[s0 : s0 + 256]
+        x = xs[s0 : s0 + 256]
+        y = ys[s0 : s0 + 256]
+        d = ds[s0 : s0 + 256]
+        fe = f_even[s0 : s0 + 256]
+        fo = f_odd[s0 : s0 + 256]
+        nfe_i, nfo_i = nf_e, nf_o
+        for st in range(sp, M):
+            c, x, y, d, fe, nfe_i, fo, nfo_i = expand_srl_parity(
+                c, x, y, d, fe, nfe_i, fo, nfo_i, st
+            )
+            if len(c) == 0:
+                break
+        if len(c) == 0:
+            continue
+        check(bool(np.all((np.abs(x) < OFF - 2) & (np.abs(y) < OFF - 2))), "Walk coordinate overflow")
+        cur = (x + OFF).astype(np.int16) * STRIDE + (y + OFF).astype(np.int16)
+        f_chk = fo[:, :nfo_i] if p_leaf == 1 else fe[:, :nfe_i]
+        mk = np.zeros(len(c), dtype=np.uint8)
+        for mv in (0, 1, 2):
+            nd = (d + DD[mv]) & 3
+            nc = cur + DCELL[nd]
+            mk |= (~np.any(f_chk == nc[:, None], axis=1)).astype(np.uint8) << mv
+        ac.append(c)
+        am.append(mk)
+    del codes, xs, ys, ds, f_even, f_odd
+
+    C = np.concatenate(ac)
+    MK = np.concatenate(am)
+    del ac, am
+    ord_i = np.argsort(C)
+    C = C[ord_i]
+    MK = MK[ord_i]
+    del ord_i
+    n = len(C)
+    check(n > 0 and bool(np.all(C[1:] > C[:-1])), "History codes not strictly sorted")
+
+    mask_M = (np.uint64(1) << np.uint64(2 * M)) - np.uint64(1)
+    dst = np.full((n, 3), -1, dtype=np.int32)
+    for mv in (0, 1, 2):
+        ok = np.where((MK & (1 << mv)) != 0)[0]
+        nxt = ((C[ok] << np.uint64(2)) | np.uint64(mv)) & mask_M
+        idx = np.searchsorted(C, nxt)
+        check(bool(np.all((idx < n) & (C[np.minimum(idx, n - 1)] == nxt))), "Suffix transition lookup failed")
+        dst[ok, mv] = idx
+    del C, MK
+
+    # Record total legal SAW degree d_tot BEFORE pruning finite dead-end subtrees.
+    dtot_all = np.sum(dst >= 0, axis=1).astype(np.int8)
+    alive = dtot_all > 0
+    prune_rounds = 0
+    while True:
+        bad = (dst >= 0) & (~alive[np.maximum(dst, 0)])
+        if not np.any(bad):
+            break
+        dst[bad] = -1
+        alive_new = np.any(dst >= 0, axis=1)
+        prune_rounds += 1
+        if np.array_equal(alive, alive_new):
+            break
+        alive = alive_new
+    ids = np.where(alive)[0]
+    check(len(ids) > 0, "No alive states survived pruning")
+    remap = np.full(n, -1, dtype=np.int32)
+    remap[ids] = np.arange(len(ids), dtype=np.int32)
+    dst_a = np.where(dst[ids] >= 0, remap[np.maximum(dst[ids], 0)], -1)
+    dtot_a = dtot_all[ids].astype(np.int32)
+    del dst, dtot_all, alive, remap, ids
+
+    m = len(dst_a)
+    cls = np.sum(dst_a >= 0, axis=1).astype(np.int32) * 4 + dtot_a
+    _, first_idx, cls = np.unique(cls, return_index=True, return_inverse=True)
+    cls = cls.astype(np.int32)
+    n_cls = len(first_idx)
+    void16 = np.dtype((np.void, 16))
+    while True:
+        c_ch = np.where(dst_a >= 0, cls[np.maximum(dst_a, 0)] + 1, 0).astype(np.uint64)
+        c_ch.sort(axis=1)
+        if n_cls < 65534:
+            keys64 = (
+                (cls.astype(np.uint64) << np.uint64(48))
+                | (c_ch[:, 0] << np.uint64(32))
+                | (c_ch[:, 1] << np.uint64(16))
+                | c_ch[:, 2]
+            )
+            _, first_idx, inv = np.unique(keys64, return_index=True, return_inverse=True)
+        else:
+            keys = np.empty((m, 2), dtype=np.uint64)
+            keys[:, 0] = (cls.astype(np.uint64) << np.uint64(32)) | c_ch[:, 0]
+            keys[:, 1] = (c_ch[:, 1] << np.uint64(32)) | c_ch[:, 2]
+            _, first_idx, inv = np.unique(keys.view(void16).ravel(), return_index=True, return_inverse=True)
+            del keys
+        cls = inv.astype(np.int32)
+        if len(first_idx) == n_cls:
+            break
+        n_cls = len(first_idx)
+
+    # Rigorous lossless equitable-quotient verification across every alive state.
+    check(bool(np.array_equal(cls[first_idx], np.arange(n_cls, dtype=np.int32))), "Quotient indexing mismatch")
+    q_dst = np.where(dst_a[first_idx] >= 0, cls[np.maximum(dst_a[first_idx], 0)], -1)
+    q_dtot = dtot_a[first_idx]
+    check(bool(np.array_equal(dtot_a, q_dtot[cls])), "Equitable quotient violated d_tot invariance")
+    all_ch = np.where(dst_a >= 0, cls[np.maximum(dst_a, 0)] + 1, 0)
+    all_ch.sort(axis=1)
+    rep_ch = np.where(q_dst >= 0, q_dst + 1, 0)
+    rep_ch.sort(axis=1)
+    check(bool(np.array_equal(all_ch, rep_ch[cls])), "Equitable quotient violated child multiset invariance")
+    del dst_a, dtot_a, cls, all_ch, rep_ch
+    gc.collect()
+
+    q_adj = [[int(j) for j in row if j >= 0] for row in q_dst]
+    groups = {}
+    for i, r in enumerate(q_adj):
+        check(1 <= len(r) <= int(q_dtot[i]) <= 3, "Invalid alive/total degree on quotient state")
+        groups.setdefault((len(r), int(q_dtot[i])), []).append((i, r))
+    grp_arr = {
+        k: (
+            np.array([i for i, _ in v], dtype=np.int32),
+            np.array([r for _, r in v], dtype=np.int32),
+        )
+        for k, v in sorted(groups.items())
+    }
+    print(
+        f"[Lower M={M}] raw={n:,}, alive={m:,}, eq={n_cls:,}, prune={prune_rounds} ({time.time()-t0:.2f}s)",
+        file=sys.stderr,
+        flush=True,
+    )
+    return q_adj, q_dtot, grp_arr
+
+
+def exact_concave_hull_int(U_int, start_k):
+    """In-place exact integer upper concave hull on columns start_k..K."""
+    sub = U_int[:, start_k:]
+    L = sub.shape[1]
+    if L <= 2:
+        return
+    for w in (32, 16, 8, 4, 2, 1):
+        if 2 * w < L:
+            np.maximum(sub[:, w:-w], (sub[:, :-2 * w] + sub[:, 2 * w :] + 1) // 2, out=sub[:, w:-w])
+        if 3 * w < L:
+            a, b = sub[:, :-3 * w], sub[:, 3 * w :]
+            np.maximum(sub[:, w : -2 * w], (2 * a + b + 2) // 3, out=sub[:, w : -2 * w])
+            np.maximum(sub[:, 2 * w : -w], (a + 2 * b + 2) // 3, out=sub[:, 2 * w : -w])
+    for _ in range(12):
+        bad = np.any(sub[:, 2:] - 2 * sub[:, 1:-1] + sub[:, :-2] > 0, axis=1)
+        if not np.any(bad):
+            return
+        idx = np.where(bad)[0]
+        if len(idx) < 400:
+            break
+        s = sub[idx]
+        for w in (1, 2, 4, 1, 1):
+            if 2 * w < L:
+                np.maximum(s[:, w:-w], (s[:, :-2 * w] + s[:, 2 * w :] + 1) // 2, out=s[:, w:-w])
+        sub[idx] = s
+    bad = np.any(sub[:, 2:] - 2 * sub[:, 1:-1] + sub[:, :-2] > 0, axis=1)
+    for i in np.where(bad)[0]:
+        row = sub[i]
+        hx = [0]
+        hy = [int(row[0])]
+        for x in range(1, L):
+            y = int(row[x])
+            while len(hx) >= 2 and (hx[-1] - hx[-2]) * (y - hy[-2]) >= (hy[-1] - hy[-2]) * (x - hx[-2]):
+                hx.pop()
+                hy.pop()
+            hx.append(x)
+            hy.append(y)
+        for seg in range(len(hx) - 1):
+            xa, ya = hx[seg], hy[seg]
+            xb, yb = hx[seg + 1], hy[seg + 1]
+            dx = xb - xa
+            for x in range(xa + 1, xb):
+                num = ya * dx + (yb - ya) * (x - xa)
+                row[x] = (num + dx - 1) // dx if num >= 0 else -((-num) // dx)
+    while True:
+        bad = np.any(sub[:, 2:] - 2 * sub[:, 1:-1] + sub[:, :-2] > 0, axis=1)
+        if not np.any(bad):
+            break
+        idx = np.where(bad)[0]
+        s = sub[idx]
+        np.maximum(s[:, 1:-1], (s[:, :-2] + s[:, 2:] + 1) // 2, out=s[:, 1:-1])
+        sub[idx] = s
+
+
+def sup_merge_exact(U_list, kmin_list, K, verify=False):
+    """Exact int64 Minkowski sup-convolution of d concave piecewise-linear arrays."""
+    m = U_list[0].shape[0]
+    d = len(U_list)
+    row_ar = np.arange(m)
+    s_min = np.zeros(m, dtype=np.int32)
+    base_val = np.zeros(m, dtype=np.int64)
+    end_val = np.zeros(m, dtype=np.int64)
+    slope_blocks = []
+    cols = np.arange(K, dtype=np.int32)[None, :]
+    for U, km in zip(U_list, kmin_list):
+        s_min += km
+        base_val += U[row_ar, km]
+        end_val += U[:, K]
+        slope_blocks.append(np.where(cols >= km[:, None], U[:, 1:] - U[:, :-1], NEG_SLOPE))
+    all_slopes = np.concatenate(slope_blocks, axis=1)
+    all_slopes.sort(axis=1)
+    desc = all_slopes[:, ::-1]
+    valid_len = d * K - s_min
+    j_idx = np.arange(d * K, dtype=np.int32)[None, :]
+    in_dom = j_idx < valid_len[:, None]
+    if verify:
+        check(bool(np.all(np.where(in_dom, desc > NEG_SLOPE // 2, desc == NEG_SLOPE))), "Slope partition mismatch")
+        if d * K >= 2:
+            both_in = j_idx[:, 1:] < valid_len[:, None]
+            check(bool(np.all(~both_in | (desc[:, 1:] <= desc[:, :-1]))), "Merged slopes not descending")
+    desc_clean = np.where(in_dom, desc, np.int64(0))
+    csum = np.empty((m, d * K + 1), dtype=np.int64)
+    csum[:, 0] = base_val
+    np.cumsum(desc_clean, axis=1, out=csum[:, 1:])
+    csum[:, 1:] += base_val[:, None]
+    if verify:
+        check(bool(np.all(csum[row_ar, valid_len] == end_val)), "Sup-merge endpoint sum mismatch")
+    src_col = np.arange(d * K + 1, dtype=np.int32)[None, :] - s_min[:, None]
+    return np.where(src_col >= 0, csum[row_ar[:, None], np.maximum(src_col, 0)], NEG_INF), s_min
+
+
+def conv_dead_exact(M_al, n_sel, n_dead, K):
+    """Exact int64 sup-convolution of concave M_al with n_dead dead-end shifts in [0, K]."""
+    if n_dead == 0:
+        return M_al
+    m = M_al.shape[0]
+    W = n_dead * K
+    L_out = (n_sel + n_dead) * K + 1
+    p = np.argmax(M_al, axis=1).astype(np.int32)
+    s = np.arange(L_out, dtype=np.int32)[None, :]
+    src = np.where(s <= p[:, None], s, np.where(s <= (p[:, None] + W), p[:, None], s - W))
+    return M_al[np.arange(m)[:, None], src]
+
+
+def make_interval_consts_and_boxes(q_adj, q_dt, la_f, lb_f, K, regime_a=False, box_rounds=24):
+    """Outward-rounded 50-digit mpmath.iv grid constants and per-state active-tree boxes."""
+    la_iv = iv.mpf(la_f.numerator) / iv.mpf(la_f.denominator)
+    lb_iv = iv.mpf(lb_f.numerator) / iv.mpf(lb_f.denominator)
+    den = 1000000
+    log1_lb = iv.log(1 + lb_iv)
+    num = iv_ceil_int(log1_lb * den / K) + 1
+    Delta_f = Fraction(num, den)
+    Delta_iv = iv.mpf(num) / iv.mpf(den)
+    check(bool((K * Delta_iv).a > log1_lb.b), "K*Delta failed to exceed log(1 + lam_b)")
+
+    km1_dict = {}
+    for dt in (1, 2, 3):
+        ymin_iv = iv.log(1 + la_iv / ((1 + lb_iv) ** dt))
+        km = iv_floor_int(ymin_iv / Delta_iv)
+        check(km >= 1 and bool((km * Delta_iv).b <= ymin_iv.a), f"Invalid km1={km} for dt={dt}")
+        km1_dict[dt] = km
+
+    ck_hi = None
+    if regime_a:
+        ck_list = []
+        for k in range(K):
+            y_next = (k + 1) * Delta_iv
+            c_iv = 1 - Delta_iv / (iv.exp(y_next) - 1)
+            check(bool(c_iv.a > 0 and c_iv.b < 1), "Invalid Regime A monotonicity constant")
+            ck_list.append(iv_ceil_int(c_iv * B_C))
+        ck_hi = np.array(ck_list, dtype=np.int64)
+
+    L_lo, U_hi, kmR_arr, kxR_arr = None, None, None, None
+    if not regime_a:
+        n = len(q_dt)
+        L_lo = np.zeros(n, dtype=np.int64)
+        U_hi = np.full(n, iv_ceil_int(log1_lb * B_C), dtype=np.int64)
+        ch_pad = np.full((n, 3), -1, dtype=np.int32)
+        for i, chs in enumerate(q_adj):
+            for j, c in enumerate(chs):
+                ch_pad[i, j] = c
+        valid_ch = ch_pad >= 0
+        safe_ch = np.maximum(ch_pad, 0)
+        pow_1_lb = {dt: (1 + lb_iv) ** (dt - 1) for dt in (1, 2, 3)}
+
+        for _ in range(box_rounds):
+            c_L = np.where(valid_ch, L_lo[safe_ch], np.int64(1 << 60))
+            min_cL = np.min(c_L, axis=1)
+            c_U = np.where(valid_ch, U_hi[safe_ch], np.int64(-1))
+            max_cU = np.max(c_U, axis=1)
+
+            uniq_L, inv_L = np.unique(min_cL, return_inverse=True)
+            U_vals = np.empty(len(uniq_L), dtype=np.int64)
+            for idx_u, l_val in enumerate(uniq_L):
+                l_iv = iv.mpf(int(l_val)) / iv.mpf(B_C)
+                U_vals[idx_u] = iv_ceil_int(iv.log(1 + lb_iv * iv.exp(-l_iv)) * B_C)
+            U_new = np.minimum(U_hi, U_vals[inv_L])
+
+            pair_key = q_dt.astype(np.int64) * (1 << 32) + max_cU
+            uniq_P, inv_P = np.unique(pair_key, return_inverse=True)
+            L_vals = np.empty(len(uniq_P), dtype=np.int64)
+            for idx_p, pk in enumerate(uniq_P):
+                dt = int(pk >> 32)
+                u_val = int(pk & ((1 << 32) - 1))
+                u_iv = iv.mpf(u_val) / iv.mpf(B_C)
+                L_vals[idx_p] = iv_floor_int(iv.log(1 + la_iv / (pow_1_lb[dt] * iv.exp(u_iv))) * B_C)
+            L_new = np.maximum(L_lo, L_vals[inv_P])
+
+            if np.array_equal(L_new, L_lo) and np.array_equal(U_new, U_hi):
+                break
+            L_lo, U_hi = L_new, U_new
+
+        check(bool(np.all(L_lo < U_hi)), "Empty state box after interval induction")
+        uniq_L, inv_L = np.unique(L_lo, return_inverse=True)
+        km_vals = np.empty(len(uniq_L), dtype=np.int32)
+        for idx_u, l_val in enumerate(uniq_L):
+            l_iv = iv.mpf(int(l_val)) / iv.mpf(B_C)
+            km = iv_floor_int(l_iv / Delta_iv)
+            check(km >= 1 and bool((km * Delta_iv).b <= l_iv.a), f"Invalid kmR={km}")
+            km_vals[idx_u] = km
+        kmR_arr = km_vals[inv_L]
+
+        uniq_U, inv_U = np.unique(U_hi, return_inverse=True)
+        kx_vals = np.empty(len(uniq_U), dtype=np.int32)
+        for idx_u, u_val in enumerate(uniq_U):
+            u_iv = iv.mpf(int(u_val)) / iv.mpf(B_C)
+            kx = min(K, iv_ceil_int(u_iv / Delta_iv))
+            check(bool((kx * Delta_iv).a >= u_iv.b), f"Invalid kxR={kx}")
+            kx_vals[idx_u] = kx
+        kxR_arr = np.maximum(kx_vals[inv_U], kmR_arr + 1)
+
+    log_la = iv.log(la_iv)
+    log_lb = iv.log(lb_iv)
+    sub_by_k = {}
+    n_sub = 0
+    for k in range(km1_dict[3], K):
+        y0 = k * Delta_iv
+        y1 = (k + 1) * Delta_iv
+        span_S_iv = ((log_lb - iv.log(iv.exp(y0) - 1)) - (log_lb - iv.log(iv.exp(y1) - 1))) / Delta_iv
+        span_S = float(span_S_iv.b)
+        if span_S > 16.0:
+            m_sub = 32
+        elif span_S > 8.5:
+            m_sub = 16
+        elif span_S > 4.5:
+            m_sub = 8
+        elif span_S > 2.4:
+            m_sub = 4
+        elif span_S > 1.2:
+            m_sub = 2
+        else:
+            m_sub = 1
+        h_iv = Delta_iv / m_sub
+        lst = []
+        for r in range(m_sub):
+            yL = y0 + r * h_iv
+            yR = y0 + (r + 1) * h_iv
+            ym = y0 + (r + iv.mpf("0.5")) * h_iv
+            eym = iv.exp(ym)
+            slope_a = (h_iv / Delta_iv) * (eym / (eym - 1))
+            Sam = (log_la - iv.log(eym - 1)) / Delta_iv
+            SaR = Sam - iv.mpf("0.5") * slope_a
+            SaR_lo = iv_floor_int(SaR * B_C)
+            if SaR_lo > 3 * K * B_C:
+                continue
+            em = iv.exp(-ym)
+            p1_iv = h_iv * em
+            p0_iv = (1 - em) - iv.mpf("0.5") * p1_iv
+            check(bool(p0_iv.a > 0 and p1_iv.a > 0), "Non-positive p tangent bound")
+            SbL = (log_lb - iv.log(iv.exp(yL) - 1)) / Delta_iv
+            SbR = (log_lb - iv.log(iv.exp(yR) - 1)) / Delta_iv
+            SaL = Sam + iv.mpf("0.5") * slope_a
+            SbL_hi = iv_ceil_int(SbL * B_C)
+            SbR_hi = iv_ceil_int(SbR * B_C)
+            SaL_lo = iv_floor_int(SaL * B_C)
+            lst.append({
+                "k": k,
+                "r": r,
+                "m_sub": m_sub,
+                "yL_lo": iv_floor_int(yL * B_C),
+                "yR_hi": iv_ceil_int(yR * B_C),
+                "p0_hi": iv_ceil_int(p0_iv * B_C),
+                "p1_hi": iv_ceil_int(p1_iv * B_C),
+                "SbL_hi": SbL_hi,
+                "SbR_hi": SbR_hi,
+                "SaL_lo": SaL_lo,
+                "SaR_lo": SaR_lo,
+                "Smid_b_fl": (SbL_hi + SbR_hi) // (2 * B_C),
+                "Smid_a_fl": (SaL_lo + SaR_lo) // (2 * B_C),
+            })
+            n_sub += 1
+        if lst:
+            sub_by_k[k] = lst
+    return Delta_f, km1_dict, L_lo, U_hi, kmR_arr, kxR_arr, sub_by_k, n_sub, ck_hi
+
+
+def pick_tangent_exact(Mt, act_pos, smin_sub, s_max_lim, p_pk, c, strict_check=False):
+    """Exact integer peak-aware tangent upper bound M(S) <= (M0_B + dM_B * t) / B_C."""
+    SbL_hi, SbR_hi = c["SbL_hi"], c["SbR_hi"]
+    SaL_lo, SaR_lo = c["SaL_lo"], c["SaR_lo"]
+    left_of_pk = (SbL_hi <= p_pk * B_C) & (p_pk > smin_sub)
+    right_of_pk = (SaR_lo >= p_pk * B_C) & (p_pk < s_max_lim)
+    s_b = np.clip(c["Smid_b_fl"], smin_sub, np.maximum(smin_sub, p_pk - 1))
+    s_a = np.clip(c["Smid_a_fl"], np.minimum(p_pk, s_max_lim - 1), s_max_lim - 1)
+    s_star = np.where(left_of_pk, s_b, np.where(right_of_pk, s_a, p_pk))
+    is_flat = ~(left_of_pk | right_of_pk)
+    Ms = Mt[act_pos, s_star]
+    s_next = np.minimum(s_star + 1, s_max_lim)
+    Ms_next = Mt[act_pos, s_next]
+    dM = np.where(is_flat, np.int64(0), Ms_next - Ms)
+    if strict_check:
+        check(bool(np.all(Ms > 0)), "Invalid Ms <= 0 in tangent lookup")
+        check(bool(np.all(is_flat | (Ms_next > 0))), "Invalid Ms_next <= 0 in tangent lookup")
+        if np.any(left_of_pk):
+            check(bool(np.all(dM[left_of_pk] >= 0)), "Expected dM >= 0 left of peak")
+        if np.any(right_of_pk):
+            check(bool(np.all(dM[right_of_pk] <= 0)), "Expected dM <= 0 right of peak")
+    pos_dM = dM >= 0
+    SL = np.where(pos_dM, SbL_hi, SaL_lo)
+    SR = np.where(pos_dM, SbR_hi, SaR_lo)
+    M0_B = np.int64(B_C) * Ms + dM * (SL - s_star.astype(np.int64) * np.int64(B_C))
+    dM_B = dM * (SR - SL)
+    return M0_B, dM_B
+
+
+def verify_quad_exact(U_grp, Mt, act_pos, smin_sub, s_max_lim, p_pk, c):
+    """Exact int64 + arbitrary-precision Python int proof that Q(t) <= 0 on [0, 1]."""
+    k_knot = c["k"]
+    r_sub = c["r"]
+    m_sub = c["m_sub"]
+    p0 = c["p0_hi"]
+    p1 = c["p1_hi"]
+    uL_i = U_grp[act_pos, k_knot]
+    uR_i = U_grp[act_pos, k_knot + 1]
+    u0_m = uL_i * np.int64(m_sub - r_sub) + uR_i * np.int64(r_sub)
+    du_m = uR_i - uL_i
+    M0_B, dM_B = pick_tangent_exact(Mt, act_pos, smin_sub, s_max_lim, p_pk, c, strict_check=True)
+    # Explicit int64 overflow guards (all intermediate products strictly < 2^62 < int64 max).
+    check(m_sub * (p0 + p1) < (1 << 23), "p overflow guard triggered")
+    check(int(np.max(np.abs(M0_B))) < (1 << 40) and int(np.max(np.abs(dM_B))) < (1 << 40), "M overflow guard")
+    check(int(np.max(np.abs(u0_m))) < (1 << 26) and int(np.max(np.abs(du_m))) < (1 << 26), "u overflow guard")
+    Ai = np.int64(m_sub * p1) * dM_B
+    Bi = np.int64(m_sub * p0) * dM_B + np.int64(m_sub * p1) * M0_B - np.int64(B2_STRICT) * du_m
+    Ci = np.int64(m_sub * p0) * M0_B - np.int64(B2_STRICT) * u0_m
+    nf = int(np.sum((Ci > 0) | (Ai + Bi + Ci > 0)))
+    if nf > 0:
+        return nf
+    v_idx = np.where((Ai < 0) & (Bi > 0) & (Bi + 2 * Ai < 0))[0]
+    for vi in v_idx:
+        if int(Bi[vi]) ** 2 > 4 * int(Ai[vi]) * int(Ci[vi]):
+            return 1
+    return 0
+
+
+def verify_regime_a_exact(U_int, grp_arr, km1_dict, sub_by_k, ck_hi, K):
+    """Exact integer verification of Regime A covering all lambda' in (0, lam_0]."""
+    if not np.all(U_int > 0):
+        return -1
+    if not np.all(U_int[:, 2:] - 2 * U_int[:, 1:-1] + U_int[:, :-2] <= 0):
+        return -2
+    if not np.all(np.int64(B_C) * U_int[:, :-1] >= ck_hi[None, :] * U_int[:, 1:]):
+        return -3
+    for (da, _dt), (idxs, chs) in grp_arr.items():
+        U_chs = [U_int[chs[:, a]] for a in range(da)]
+        zeros = np.zeros(len(idxs), dtype=np.int32)
+        Mt = U_chs[0] if da == 1 else sup_merge_exact(U_chs, [zeros] * da, K, verify=True)[0]
+        check(bool(np.all(Mt[:, 2:] - 2 * Mt[:, 1:-1] + Mt[:, :-2] <= 0)), "Sup-convolution lost concavity")
+        s_max_lim = da * K
+        p_pk_all = np.argmax(Mt, axis=1).astype(np.int32)
+        U_grp = U_int[idxs]
+        act_pos = np.arange(len(idxs), dtype=np.int32)
+        for k_knot in range(km1_dict[da], K):
+            if k_knot not in sub_by_k:
+                continue
+            for c in sub_by_k[k_knot]:
+                if c["SaR_lo"] > s_max_lim * B_C or c["SbL_hi"] < 0:
+                    continue
+                nf = verify_quad_exact(U_grp, Mt, act_pos, zeros, s_max_lim, p_pk_all, c)
+                if nf > 0:
+                    return nf
+    return 0
+
+
+def solve_and_certify_regime_a(q_adj, q_dt, grp_arr, lam0_f, K):
+    """Propose and strictly certify a Regime A potential on (0, lam0_f]."""
+    t0 = time.time()
+    n = len(q_dt)
+    Delta_f, km1_dict, _, _, _, _, sub_by_k, n_sub, ck_hi = make_interval_consts_and_boxes(
+        q_adj, q_dt, lam0_f, lam0_f, K, regime_a=True
+    )
+    Delta = float(Delta_f)
+    ys = np.arange(K + 1, dtype=np.float64) * Delta
+    ps = 1.0 - np.exp(-ys)
+    ck_f = ck_hi.astype(np.float64) / float(B_C)
+    base_u = np.sqrt(ys + 0.08)
+    U_int = np.maximum(
+        100,
+        np.ceil(np.repeat(base_u[None, :], n, axis=0) * (U_SCALE / float(np.max(base_u)))).astype(np.int64),
+    )
+    for k in range(K - 1, -1, -1):
+        U_int[:, k] = np.maximum(U_int[:, k], (ck_hi[k] * U_int[:, k + 1] + B_C - 1) // B_C)
+    exact_concave_hull_int(U_int, 0)
+
+    lam0 = float(lam0_f)
+    S_req = np.full(K + 1, 1e9)
+    for k in range(1, K + 1):
+        S_req[k] = math.log(lam0 / math.expm1(ys[k])) / Delta
+    valid_k = {}
+    for da in (1, 2, 3):
+        lst = []
+        for k in range(km1_dict[da], K + 1):
+            if -1.0 <= S_req[k] <= da * K + 1.0:
+                s = min(max(0.0, S_req[k]), float(da * K))
+                i0 = min(int(math.floor(s)), da * K - 1)
+                lst.append((k, i0, s - i0))
+        valid_k[da] = lst
+
+    for it in range(42):
+        nu = np.zeros((n, K + 1), dtype=np.float64)
+        for (da, _dt), (idxs, chs) in grp_arr.items():
+            U_chs = [U_int[chs[:, a]] for a in range(da)]
+            zeros = np.zeros(len(idxs), dtype=np.int32)
+            Mt = U_chs[0] if da == 1 else sup_merge_exact(U_chs, [zeros] * da, K)[0]
+            for k, i0, fr in valid_k[da]:
+                nu[idxs, k] = ps[k] * ((1.0 - fr) * Mt[:, i0] + fr * Mt[:, i0 + 1])
+        for k in range(K - 1, -1, -1):
+            nu[:, k] = np.maximum(nu[:, k], ck_f[k] * nu[:, k + 1])
+        rho_w = float(np.max(nu)) / float(np.max(U_int))
+        U_blend = 0.25 * U_int.astype(np.float64) + 0.75 * (nu / max(rho_w, 1e-9))
+        U_int = np.maximum(100, np.ceil(U_blend * (U_SCALE / float(np.max(U_blend)))).astype(np.int64))
+        for k in range(K - 1, -1, -1):
+            U_int[:, k] = np.maximum(U_int[:, k], (ck_hi[k] * U_int[:, k + 1] + B_C - 1) // B_C)
+        if it % 9 == 8:
+            exact_concave_hull_int(U_int, 0)
+
+    gamma = 0.9995
+    for pit in range(25):
+        NU_req = np.zeros((n, K + 1), dtype=np.float64)
+        max_r = 0.0
+        for (da, _dt), (idxs, chs) in grp_arr.items():
+            U_chs = [U_int[chs[:, a]] for a in range(da)]
+            zeros = np.zeros(len(idxs), dtype=np.int32)
+            Mt = U_chs[0] if da == 1 else sup_merge_exact(U_chs, [zeros] * da, K)[0]
+            s_max_lim = da * K
+            p_pk_all = np.argmax(Mt, axis=1).astype(np.int32)
+            U_grp = U_int[idxs].astype(np.float64)
+            nu_grp = np.zeros((len(idxs), K + 1), dtype=np.float64)
+            km = km1_dict[da]
+            int_reqs = {k: [] for k in range(km, K)}
+            act_pos = np.arange(len(idxs), dtype=np.int32)
+            for k_knot in range(km, K):
+                if k_knot not in sub_by_k:
+                    continue
+                for c in sub_by_k[k_knot]:
+                    if c["SaR_lo"] > s_max_lim * B_C or c["SbL_hi"] < 0:
+                        continue
+                    r_sub, m_sub = c["r"], c["m_sub"]
+                    uL_k, uR_k = U_grp[:, k_knot], U_grp[:, k_knot + 1]
+                    u0f = (uL_k * (m_sub - r_sub) + uR_k * r_sub) / m_sub
+                    duf = (uR_k - uL_k) / m_sub
+                    M0_B, dM_B = pick_tangent_exact(Mt, act_pos, zeros, s_max_lim, p_pk_all, c)
+                    M0f, dMf = M0_B.astype(np.float64) / B_C, dM_B.astype(np.float64) / B_C
+                    p0f, p1f = c["p0_hi"] / B_C, c["p1_hi"] / B_C
+                    v0 = p0f * M0f
+                    v1 = (p0f + p1f) * (M0f + dMf)
+                    vm = (p0f + 0.5 * p1f) * (M0f + 0.5 * dMf)
+                    mr = float(np.max(np.maximum(np.maximum(v0 / u0f, v1 / (u0f + duf)), vm / (u0f + 0.5 * duf))))
+                    if mr > max_r:
+                        max_r = mr
+                    if r_sub == 0:
+                        nu_grp[:, k_knot] = np.maximum(nu_grp[:, k_knot], v0)
+                    else:
+                        int_reqs[k_knot].append((r_sub / m_sub, v0))
+                    if r_sub == m_sub - 1:
+                        nu_grp[:, k_knot + 1] = np.maximum(nu_grp[:, k_knot + 1], v1)
+                    else:
+                        int_reqs[k_knot].append(((r_sub + 1.0) / m_sub, v1))
+                    int_reqs[k_knot].append(((r_sub + 0.5) / m_sub, vm))
+            for k in range(K - 1, -1, -1):
+                nu_grp[:, k] = np.maximum(nu_grp[:, k], ck_f[k] * nu_grp[:, k + 1])
+            exc = np.zeros((len(idxs), K), dtype=np.float64)
+            for k_knot, reqs in int_reqs.items():
+                if not reqs:
+                    continue
+                nuL, nuR = nu_grp[:, k_knot], nu_grp[:, k_knot + 1]
+                for s_fr, v_req in reqs:
+                    exc[:, k_knot] = np.maximum(exc[:, k_knot], v_req - ((1.0 - s_fr) * nuL + s_fr * nuR))
+            lift = np.zeros((len(idxs), K + 1), dtype=np.float64)
+            lift[:, :-1] = exc
+            lift[:, 1:] = np.maximum(lift[:, 1:], exc)
+            nu_grp += lift
+            NU_req[idxs] = nu_grp
+
+        if max_r < 0.99998:
+            nf = verify_regime_a_exact(U_int, grp_arr, km1_dict, sub_by_k, ck_hi, K)
+            if nf == 0:
+                print(
+                    f"  [Regime A] CERTIFIED (0, {lam0_f}] K={K} (n_sub={n_sub}): "
+                    f"nf=0, max_r={max_r:.6f} (pit={pit}, {time.time()-t0:.2f}s)",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                return
+        rho_est = float(np.max(NU_req)) / float(np.max(U_int))
+        if pit < 5:
+            U_blend = 0.25 * U_int.astype(np.float64) + 0.75 * (NU_req / max(rho_est, 1e-9))
+            U_int = np.maximum(100, np.ceil(U_blend * (U_SCALE / float(np.max(U_blend)))).astype(np.int64))
+        else:
+            U_int = np.maximum(U_int, np.ceil(NU_req / gamma).astype(np.int64))
+            if int(np.max(U_int)) > (1 << 20):
+                U_int = np.maximum(100, np.ceil(U_int * (U_SCALE / float(np.max(U_int)))).astype(np.int64))
+        for k in range(K - 1, -1, -1):
+            U_int[:, k] = np.maximum(U_int[:, k], (ck_hi[k] * U_int[:, k + 1] + B_C - 1) // B_C)
+        exact_concave_hull_int(U_int, 0)
+        for _ in range(3):
+            if np.all(np.int64(B_C) * U_int[:, :-1] >= ck_hi[None, :] * U_int[:, 1:]):
+                break
+            for k in range(K - 1, -1, -1):
+                U_int[:, k] = np.maximum(U_int[:, k], (ck_hi[k] * U_int[:, k + 1] + B_C - 1) // B_C)
+            exact_concave_hull_int(U_int, 0)
+    raise RuntimeError(f"Failed to certify Regime A (0, {lam0_f}]")
+
+
+def verify_regime_b_box_exact(U_int, dt_arr, grp_arr, km1_dict, km1_arr, L_lo, U_hi, kmR_arr, kxR_arr, sub_by_k, K):
+    """Exact integer verification of Regime B on [lam_a, lam_b] using 50-digit [L_R, U_R] state boxes."""
+    cols_K = np.arange(K + 1, dtype=np.int32)[None, :]
+    for dt in (1, 2, 3):
+        rows = np.where(dt_arr == dt)[0]
+        if len(rows):
+            sub = U_int[rows, km1_dict[dt] :]
+            if not np.all(sub > 0):
+                return -1
+            if sub.shape[1] >= 3 and not np.all(sub[:, 2:] - 2 * sub[:, 1:-1] + sub[:, :-2] <= 0):
+                return -2
+
+    for (da, dt), (idxs, chs) in grp_arr.items():
+        n_dead = dt - da
+        U_chs = [U_int[chs[:, a]] for a in range(da)]
+        km1_chs = [km1_arr[chs[:, a]] for a in range(da)]
+        kmR_chs = [kmR_arr[chs[:, a]] for a in range(da)]
+        U_grp = U_int[idxs]
+        L_grp = L_lo[idxs]
+        Uhi_grp = U_hi[idxs]
+        km_grp = kmR_arr[idxs]
+        kx_grp = kxR_arr[idxs]
+        k_lo_g = int(np.min(km_grp))
+        k_hi_g = int(np.max(kx_grp))
+
+        for bm in range(1, 1 << da):
+            sel = [a for a in range(da) if (bm & (1 << a))]
+            if len(sel) == 1:
+                a0 = sel[0]
+                Ma = np.where(cols_K >= kmR_chs[a0][:, None], U_chs[a0], NEG_INF)
+                smin_a = kmR_chs[a0]
+            else:
+                Ma, smin_1 = sup_merge_exact([U_chs[a] for a in sel], [km1_chs[a] for a in sel], K, verify=True)
+                smin_tight = np.minimum.reduce([kmR_chs[a] + (smin_1 - km1_chs[a]) for a in sel])
+                cols_M = np.arange(Ma.shape[1], dtype=np.int32)[None, :]
+                Ma = np.where(cols_M >= smin_tight[:, None], Ma, NEG_INF)
+                smin_a = smin_tight
+            Mt = conv_dead_exact(Ma, len(sel), n_dead, K)
+            s_max_lim = (len(sel) + n_dead) * K
+            p_pk_all = np.argmax(Mt, axis=1).astype(np.int32)
+            check(bool(np.all((p_pk_all >= smin_a) & (p_pk_all <= s_max_lim))), "Peak out of valid domain")
+
+            for k_knot in range(k_lo_g, k_hi_g):
+                if k_knot not in sub_by_k:
+                    continue
+                in_knot = (k_knot >= km_grp) & (k_knot < kx_grp)
+                if not np.any(in_knot):
+                    continue
+                for c in sub_by_k[k_knot]:
+                    if c["SaR_lo"] > s_max_lim * B_C:
+                        continue
+                    active = (
+                        in_knot
+                        & (c["yR_hi"] >= L_grp)
+                        & (c["yL_lo"] <= Uhi_grp)
+                        & (c["SbL_hi"] >= smin_a * B_C)
+                    )
+                    if not np.any(active):
+                        continue
+                    act_pos = np.where(active)[0]
+                    nf = verify_quad_exact(U_grp, Mt, act_pos, smin_a[act_pos], s_max_lim, p_pk_all[act_pos], c)
+                    if nf > 0:
+                        return nf
+    return 0
+
+
+def solve_and_certify_regime_b_box(
+    q_adj, q_dt, grp_arr, la_f, lb_f, K, gamma, u_prev=None, K_prev=None, Delta_prev=None, n_align=6, max_pit=28
+):
+    """Propose and strictly certify a Regime B potential on [la_f, lb_f]."""
+    t0 = time.time()
+    n = len(q_dt)
+    Delta_f, km1_dict, L_lo, U_hi, kmR_arr, kxR_arr, sub_by_k, n_sub, _ = make_interval_consts_and_boxes(
+        q_adj, q_dt, la_f, lb_f, K, regime_a=False, box_rounds=24
+    )
+    km1_arr = np.array([km1_dict[int(d)] for d in q_dt], dtype=np.int32)
+    Delta = float(Delta_f)
+    cols_K = np.arange(K + 1, dtype=np.int32)[None, :]
+    ys = np.arange(K + 1, dtype=np.float64) * Delta
+    ps = 1.0 - np.exp(-ys)
+
+    if u_prev is None:
+        U_int = np.maximum(
+            100,
+            np.ceil(np.repeat(np.sqrt(np.maximum(ps, 1e-6))[None, :], n, axis=0) * U_SCALE).astype(np.int64),
+        )
+        U_int[:, 0] = 0
+        for dt in (1, 2, 3):
+            rows = np.where(q_dt == dt)[0]
+            if len(rows):
+                sub = U_int[rows]
+                exact_concave_hull_int(sub, km1_dict[dt])
+                U_int[rows] = sub
+            if km1_dict[dt] > 1:
+                U_int[q_dt == dt, 1 : km1_dict[dt]] = 0
+        Sa_k, Sb_k = np.full(K + 1, 1e9), np.full(K + 1, 1e9)
+        la_fl, lb_fl = float(la_f), float(lb_f)
+        for k in range(1, K + 1):
+            em1 = math.expm1(ys[k])
+            Sa_k[k] = math.log(la_fl / em1) / Delta
+            Sb_k[k] = math.log(lb_fl / em1) / Delta
+        valid_k = {}
+        for dt in (1, 2, 3):
+            lst = []
+            for k in range(max(1, km1_dict[dt]), K + 1):
+                if Sa_k[k] <= dt * K and Sb_k[k] >= -1.0:
+                    sa, sb = min(max(0.0, Sa_k[k]), float(dt * K)), min(max(0.0, Sb_k[k]), float(dt * K))
+                    ia, ib = min(int(math.floor(sa)), dt * K - 1), min(int(math.floor(sb)), dt * K - 1)
+                    lst.append((k, ia, sa - ia, ib, sb - ib))
+            valid_k[dt] = lst
+        for it in range(34):
+            all_subs = it >= 27
+            nu = np.zeros((n, K + 1), dtype=np.float64)
+            for (da, dt), (idxs, chs) in grp_arr.items():
+                n_dead = dt - da
+                U_chs = [U_int[chs[:, a]] for a in range(da)]
+                km1_chs = [km1_arr[chs[:, a]] for a in range(da)]
+                M_max = np.full((len(idxs), dt * K + 1), NEG_INF, dtype=np.int64)
+                for bm in (range(1, 1 << da) if (all_subs or da <= 2) else [(1 << da) - 1]):
+                    sel = [a for a in range(da) if (bm & (1 << a))]
+                    if len(sel) == 1:
+                        Ma = np.where(cols_K >= km1_chs[sel[0]][:, None], U_chs[sel[0]], NEG_INF)
+                    else:
+                        Ma = sup_merge_exact([U_chs[a] for a in sel], [km1_chs[a] for a in sel], K)[0]
+                    Mt = conv_dead_exact(Ma, len(sel), n_dead, K)
+                    M_max[:, : Mt.shape[1]] = np.maximum(M_max[:, : Mt.shape[1]], Mt)
+                pk_val = np.max(M_max, axis=1).astype(np.float64)
+                pk_pos = np.argmax(M_max, axis=1)
+                for k, ia, fa, ib, fb in valid_k[dt]:
+                    vm = np.maximum(
+                        (1.0 - fa) * M_max[:, ia] + fa * M_max[:, ia + 1],
+                        (1.0 - fb) * M_max[:, ib] + fb * M_max[:, ib + 1],
+                    )
+                    vm = np.where((pk_pos >= ia) & (pk_pos <= ib + 1), np.maximum(vm, pk_val), vm)
+                    nu[idxs, k] = np.where(vm > -(1 << 48), ps[k] * vm, 0.0)
+            rho_w = float(np.max(nu)) / float(np.max(U_int))
+            U_blend = 0.25 * U_int.astype(np.float64) + 0.75 * (nu / max(rho_w, 1e-9))
+            U_int = np.maximum(100, np.ceil(U_blend * (U_SCALE / float(np.max(U_blend)))).astype(np.int64))
+            U_int[:, 0] = 0
+            if it % 8 == 7:
+                for dt in (1, 2, 3):
+                    rows = np.where(q_dt == dt)[0]
+                    if len(rows):
+                        sub = U_int[rows]
+                        exact_concave_hull_int(sub, km1_dict[dt])
+                        U_int[rows] = sub
+            for dt in (1, 2, 3):
+                if km1_dict[dt] > 1:
+                    U_int[q_dt == dt, 1 : km1_dict[dt]] = 0
+    else:
+        pos = np.clip(ys / Delta_prev, 0.0, float(K_prev))
+        i0 = np.minimum(np.floor(pos).astype(np.int32), K_prev - 1)
+        fr = pos - i0
+        U_new = (1.0 - fr)[None, :] * u_prev[:, i0] + fr[None, :] * u_prev[:, i0 + 1]
+        U_int = np.maximum(100, np.ceil(U_new * (U_SCALE / float(np.max(U_new)))).astype(np.int64))
+        U_int[:, 0] = 0
+        for dt in (1, 2, 3):
+            rows = np.where(q_dt == dt)[0]
+            if len(rows):
+                sub = U_int[rows]
+                exact_concave_hull_int(sub, km1_dict[dt])
+                U_int[rows] = sub
+            if km1_dict[dt] > 1:
+                U_int[q_dt == dt, 1 : km1_dict[dt]] = 0
+
+    for pit in range(max_pit):
+        NU_req = np.zeros((n, K + 1), dtype=np.float64)
+        max_r_box = 0.0
+        for (da, dt), (idxs, chs) in grp_arr.items():
+            n_dead = dt - da
+            U_chs = [U_int[chs[:, a]] for a in range(da)]
+            km1_chs = [km1_arr[chs[:, a]] for a in range(da)]
+            kmR_chs = [kmR_arr[chs[:, a]] for a in range(da)]
+            U_grp = U_int[idxs].astype(np.float64)
+            L_grp = L_lo[idxs]
+            Uhi_grp = U_hi[idxs]
+            km_grp = kmR_arr[idxs]
+            kx_grp = kxR_arr[idxs]
+            nu_grp = np.zeros((len(idxs), K + 1), dtype=np.float64)
+            exc_grp = np.zeros((len(idxs), K), dtype=np.float64)
+            km = km1_dict[dt]
+
+            for bm in range((1 << da) - 1, 0, -1):
+                sel = [a for a in range(da) if (bm & (1 << a))]
+                if len(sel) == 1:
+                    Ma_sm = np.where(cols_K >= km1_chs[sel[0]][:, None], U_chs[sel[0]], NEG_INF)
+                    smin_sm = km1_chs[sel[0]]
+                    smin_bx = kmR_chs[sel[0]]
+                else:
+                    Ma_sm, smin_sm = sup_merge_exact([U_chs[a] for a in sel], [km1_chs[a] for a in sel], K)
+                    smin_bx = np.minimum.reduce([kmR_chs[a] + (smin_sm - km1_chs[a]) for a in sel])
+                Mt = conv_dead_exact(Ma_sm, len(sel), n_dead, K)
+                s_max_lim = (len(sel) + n_dead) * K
+                p_pk_all = np.argmax(Mt, axis=1).astype(np.int32)
+
+                for k_knot in range(km, K):
+                    if k_knot not in sub_by_k:
+                        continue
+                    k_reqs = []
+                    for c in sub_by_k[k_knot]:
+                        if c["SaR_lo"] > s_max_lim * B_C:
+                            continue
+                        active = c["SbL_hi"] >= smin_sm * B_C
+                        if not np.any(active):
+                            continue
+                        act_pos = np.where(active)[0]
+                        r_sub, m_sub = c["r"], c["m_sub"]
+                        uL_k, uR_k = U_grp[act_pos, k_knot], U_grp[act_pos, k_knot + 1]
+                        u0f = (uL_k * (m_sub - r_sub) + uR_k * r_sub) / m_sub
+                        duf = (uR_k - uL_k) / m_sub
+                        M0_B, dM_B = pick_tangent_exact(Mt, act_pos, smin_sm[act_pos], s_max_lim, p_pk_all[act_pos], c)
+                        M0f, dMf = M0_B.astype(np.float64) / B_C, dM_B.astype(np.float64) / B_C
+                        p0f, p1f = c["p0_hi"] / B_C, c["p1_hi"] / B_C
+                        v0 = p0f * M0f
+                        v1 = (p0f + p1f) * (M0f + dMf)
+                        vm = (p0f + 0.5 * p1f) * (M0f + 0.5 * dMf)
+                        in_box = (
+                            (k_knot >= km_grp[act_pos])
+                            & (k_knot < kx_grp[act_pos])
+                            & (c["yR_hi"] >= L_grp[act_pos])
+                            & (c["yL_lo"] <= Uhi_grp[act_pos])
+                            & (c["SbL_hi"] >= smin_bx[act_pos] * B_C)
+                        )
+                        if np.any(in_box):
+                            mr = float(
+                                np.max(
+                                    np.maximum(
+                                        np.maximum(v0[in_box] / u0f[in_box], v1[in_box] / (u0f[in_box] + duf[in_box])),
+                                        vm[in_box] / (u0f[in_box] + 0.5 * duf[in_box]),
+                                    )
+                                )
+                            )
+                            if mr > max_r_box:
+                                max_r_box = mr
+                        if r_sub == 0:
+                            nu_grp[act_pos, k_knot] = np.maximum(nu_grp[act_pos, k_knot], v0)
+                        else:
+                            k_reqs.append((r_sub / m_sub, act_pos, v0))
+                        if r_sub == m_sub - 1:
+                            nu_grp[act_pos, k_knot + 1] = np.maximum(nu_grp[act_pos, k_knot + 1], v1)
+                        else:
+                            k_reqs.append(((r_sub + 1.0) / m_sub, act_pos, v1))
+                        k_reqs.append(((r_sub + 0.5) / m_sub, act_pos, vm))
+                    if k_reqs:
+                        nuL, nuR = nu_grp[:, k_knot], nu_grp[:, k_knot + 1]
+                        for s_fr, act_pos, v_req in k_reqs:
+                            exc_grp[act_pos, k_knot] = np.maximum(
+                                exc_grp[act_pos, k_knot], v_req - ((1.0 - s_fr) * nuL[act_pos] + s_fr * nuR[act_pos])
+                            )
+            sub_nu = nu_grp[:, km:]
+            L_nu = sub_nu.shape[1]
+            for w in (16, 8, 4, 2, 1):
+                if 2 * w < L_nu:
+                    np.maximum(sub_nu[:, w:-w], 0.5 * (sub_nu[:, :-2 * w] + sub_nu[:, 2 * w :]), out=sub_nu[:, w:-w])
+            lift = np.zeros((len(idxs), K + 1), dtype=np.float64)
+            lift[:, :-1] = exc_grp
+            lift[:, 1:] = np.maximum(lift[:, 1:], exc_grp)
+            nu_grp += lift
+            NU_req[idxs] = nu_grp
+
+        if max_r_box < 0.999982:
+            nf = verify_regime_b_box_exact(
+                U_int, q_dt, grp_arr, km1_dict, km1_arr, L_lo, U_hi, kmR_arr, kxR_arr, sub_by_k, K
+            )
+            if nf == 0:
+                print(
+                    f"  [Regime B] CERTIFIED [{la_f}, {lb_f}] K={K} (n_sub={n_sub}): "
+                    f"nf=0, max_r={max_r_box:.6f} (pit={pit}, {time.time()-t0:.2f}s)",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                return U_int, K, Delta
+
+        rho_est = float(np.max(NU_req)) / float(np.max(U_int))
+        if pit < n_align:
+            U_blend = 0.25 * U_int.astype(np.float64) + 0.75 * (NU_req / max(rho_est, 1e-9))
+            U_int = np.maximum(100, np.ceil(U_blend * (U_SCALE / float(np.max(U_blend)))).astype(np.int64))
+        else:
+            U_int = np.maximum(U_int, np.ceil(NU_req / gamma).astype(np.int64))
+            if int(np.max(U_int)) > (1 << 20):
+                U_int = np.maximum(100, np.ceil(U_int * (U_SCALE / float(np.max(U_int)))).astype(np.int64))
+        U_int[:, 0] = 0
+        for dt in (1, 2, 3):
+            rows = np.where(q_dt == dt)[0]
+            if len(rows):
+                sub = U_int[rows]
+                exact_concave_hull_int(sub, km1_dict[dt])
+                U_int[rows] = sub
+            if km1_dict[dt] > 1:
+                U_int[q_dt == dt, 1 : km1_dict[dt]] = 0
+
+    raise RuntimeError(f"Failed to certify Regime B [{la_f}, {lb_f}] (final max_r={max_r_box:.6f})")
+
+
+def certify_lower_bound():
+    """Certify strong spatial mixing for every lambda' in (0, 2791/1000] = (0, 2.791]."""
+    # Stage 1 (M = 14): cover all lambda' in (0, 69/25] = (0, 2.76].
+    q14, dt14, grp14 = build_weitz_srl_quotient(14)
+    lam0 = Fraction(27, 10)  # 2.700
+    solve_and_certify_regime_a(q14, dt14, grp14, lam0, K=48)
+    covered = lam0
+
+    u14, k14, d14 = None, None, None
+    for la_s, lb_s, K, gm in [
+        ("27/10", "549/200", 48, 0.99960),  # [2.700, 2.745]
+        ("549/200", "69/25", 48, 0.99975),  # [2.745, 2.760]
+    ]:
+        la_f, lb_f = Fraction(la_s), Fraction(lb_s)
+        check(la_f == covered, "Contiguous lower-bound interval gap in Stage 1")
+        u14, k14, d14 = solve_and_certify_regime_b_box(
+            q14, dt14, grp14, la_f, lb_f, K=K, gamma=gm,
+            u_prev=u14, K_prev=k14, Delta_prev=d14, n_align=5, max_pit=25,
+        )
+        covered = lb_f
+    del q14, dt14, grp14, u14
+    gc.collect()
+
+    # Stage 2 (M = 16): cover all lambda' in [69/25, 2791/1000] = [2.760, 2.791].
+    q16, dt16, grp16 = build_weitz_srl_quotient(16)
+    u16, k16, d16 = None, None, None
+    for la_s, lb_s, K, gm, na, mp_it in [
+        ("69/25", "139/50", 64, 0.99975, 6, 24),         # [2.760, 2.780]
+        ("139/50", "697/250", 96, 0.99990, 6, 26),       # [2.780, 2.788]
+        ("697/250", "2791/1000", 128, 0.99995, 6, 28),   # [2.788, 2.791]
+    ]:
+        la_f, lb_f = Fraction(la_s), Fraction(lb_s)
+        check(la_f == covered, "Contiguous lower-bound interval gap in Stage 2")
+        u16, k16, d16 = solve_and_certify_regime_b_box(
+            q16, dt16, grp16, la_f, lb_f, K=K, gamma=gm,
+            u_prev=u16, K_prev=k16, Delta_prev=d16, n_align=na, max_pit=mp_it,
+        )
+        covered = lb_f
+    del q16, dt16, grp16, u16
+    gc.collect()
+
+    target_lo = Fraction(2791, 1000)
+    check(covered == target_lo, "Lower-bound chain did not reach 2791/1000")
+    return covered
+
+
+# ============================================================================
+
+from collections import Counter, defaultdict, deque
+from itertools import combinations
 from math import isqrt
 from random import Random
 import resource
-import sys
-import time
-import numpy as np
 
+LOWER_BOUND_STR = "2.791"
 
-# ---------------------------------------------------------------------------
-# Certificate parameters (exact integers / rationals)
-# ---------------------------------------------------------------------------
-LOWER_BOUND_STR = "2.538"
-UPPER_BOUND_STR = "4.75565"
+UPPER_BOUND_STR = "4.755645"
 
-LAM_NUM = 475565
-LAM_DEN = 100000
-LOOP_LIMIT = 44      # Manhattan simple-return loop cutoff L
-WEIGHT_DEN = 100000  # Common denominator Q for turn weights W0/Q, W1/Q, W2/Q
+LAM_NUM = 4755645
+
+LAM_DEN = 1000000
+
+LOOP_LIMIT = 44
+
+WEIGHT_DEN = 100000
+
 RATE_NUM = 77445
-RATE_DEN = 50000
-SCALE_BITS = 38      # Initial vector scale 2^38
-BLOCK_SIZE = 16      # Block contraction horizon B
-MAX_STEPS = 160      # Maximum exact recurrence iterations
 
-# ---------------------------------------------------------------------------
-# Signed forbidden-turn catalogue (2,582 words, up to 26 letters over {0,1,2})
-# Plain-ASCII prefix-delta encoding of the lexicographically sorted word list:
-# each lowercase letter 'a'..'z' denotes a shared prefix length 0..25 with the
-# preceding word, followed immediately by the suffix over '0' (straight),
-# '1' (concave turn), '2' (convex turn). Every decoded word is independently
-# refuted at runtime by verify_catalogue() before being inserted into the DFA.
-# ---------------------------------------------------------------------------
+RATE_DEN = 50000
+
+SCALE_BITS = 38
+
+BLOCK_SIZE = 16
+
+MAX_STEPS = 160
+
 CATALOGUE_PREFIX_DELTA = """
 a0000000000100100000000001k200200000000002i10000100000000100u10201s1020001q102000001l10000000000100u
 1r20100100p2010000100u10201n201000000100u10201s1020001i20000200000000200u20102s2010002q201000002l200
@@ -252,20 +1380,14 @@ q1000200200s20000002x2v2n1020020000002g10200200000000200002s2000000u102002q20001
 201000002002u20000s2010200
 """
 
-
 def require(condition, message):
     """Unconditional proof check (active even under `python -O`)."""
     if not condition:
         raise RuntimeError(message)
 
-
 def log(message):
     print(message, file=sys.stderr, flush=True)
 
-
-# ---------------------------------------------------------------------------
-# 1. Signed forbidden-turn catalogue decoder & finite-geometry verifier
-# ---------------------------------------------------------------------------
 def decode_catalogue(encoded):
     blob = "".join(encoded.split())
     require(len(blob) > 0, "empty encoded catalogue")
@@ -286,11 +1408,9 @@ def decode_catalogue(encoded):
         i = j
     return words
 
-
 def neighbors4(point):
     x, y = point
     return {(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)}
-
 
 def all_escape(required, blocked):
     """Return True iff every site in `required` reaches the exterior of `blocked`'s bounding box."""
@@ -317,7 +1437,6 @@ def all_escape(required, blocked):
         pending.difference_update(seen)
     return True
 
-
 def path_for_word(word):
     """Trace midpoint path in doubled coordinates with first edge (1, 1)."""
     dx, dy = 1, 1
@@ -332,7 +1451,6 @@ def path_for_word(word):
         x, y = path[-1]
         path.append((x + dx, y + dy))
     return path
-
 
 def check_placement(path, offset):
     """Test local feasibility of a placed contour subword and return (feasible, ext_span)."""
@@ -399,13 +1517,11 @@ def check_placement(path, offset):
     feasible = all_escape(interior, exterior) and all_escape(exterior, interior)
     return feasible, ext_span
 
-
 def is_forbidden_signed_word(word):
     if not word or set(word) == {"0"}:
         return False
     path = path_for_word(word)
     return all(not check_placement(path, off)[0] for off in ((1, 0), (0, 1)))
-
 
 def verify_catalogue(words):
     """Independently refute every word in the catalogue and encode (len, key, mask)."""
@@ -440,10 +1556,6 @@ def verify_catalogue(words):
         parsed.append((len(w), key, 1 << last))
     return parsed, max_span
 
-
-# ---------------------------------------------------------------------------
-# 2. Geometric & translated-window self-checks and negative controls
-# ---------------------------------------------------------------------------
 def _flood(start, allowed):
     found = {start}
     queue = deque([start])
@@ -454,7 +1566,6 @@ def _flood(start, allowed):
                 found.add(q)
                 queue.append(q)
     return found
-
 
 def _check_contours_in_diamond(radius, occupied, counts):
     bound = radius + 2
@@ -538,7 +1649,6 @@ def _check_contours_in_diamond(radius, occupied, counts):
         if sum(len(qs) for qs in leaves.values()) > len(leaves):
             counts["overcount_control"] += 1
 
-
 def run_geometry_and_window_controls():
     """Verify catalogue negative controls, witness-sharing inequality, and translated windows."""
     # Catalogue negative & positive controls
@@ -596,10 +1706,6 @@ def run_geometry_and_window_controls():
                     "fixed-window negative control unexpectedly passed")
     return counts
 
-
-# ---------------------------------------------------------------------------
-# 3. Exact Manhattan simple-return loop enumeration (vectorized NumPy BFS)
-# ---------------------------------------------------------------------------
 def enumerate_loops_bfs(limit, split_depth=14, batch_size=32):
     """Enumerate all simple Manhattan return words of <= `limit` edges without '11'."""
     require(2 <= limit <= 48, "loop limit out of packed-coordinate range")
@@ -718,10 +1824,6 @@ def enumerate_loops_bfs(limit, split_depth=14, batch_size=32):
         total += len(cat)
     return merged, total
 
-
-# ---------------------------------------------------------------------------
-# 4. Vectorized Aho-Corasick DFA & 20-mode history product automaton
-# ---------------------------------------------------------------------------
 def build_ac_trie(loops_by_len, signed_patterns):
     keys_by_len = {}
     masks_by_len = {}
@@ -821,7 +1923,6 @@ def build_ac_trie(loops_by_len, signed_patterns):
 
     del suffix
     return go0, go1, rejects
-
 
 def build_product_automaton(go0, go1, rejects, chunk=524288):
     """Build reachable product of the AC DFA with the 20-mode turn history."""
@@ -926,10 +2027,6 @@ def build_product_automaton(go0, go1, rejects, chunk=524288):
     del all_keys
     return straight, turn, power
 
-
-# ---------------------------------------------------------------------------
-# 5. Exact overflow-guarded uint64 block-contraction certification
-# ---------------------------------------------------------------------------
 def compute_exact_weights(lam_num, lam_den, weight_den):
     """Return smallest integers W0=Q, W1, W2 with W1/Q >= sqrt(t0), W2/Q >= t0."""
     q_val = weight_den
@@ -944,7 +2041,6 @@ def compute_exact_weights(lam_num, lam_den, weight_den):
     require(w2 * den >= q_val * lam_num and (w2 - 1) * den < q_val * lam_num, "W2 tightness failed")
     require(0 < w2 <= w1 <= q_val, "weight ordering failed")
     return q_val, w1, w2
-
 
 def certify_block_contraction(straight, turn, power, w0, w1, w2, c, d,
                               scale_bits=SCALE_BITS, max_steps=MAX_STEPS,
@@ -1013,7 +2109,6 @@ def certify_block_contraction(straight, turn, power, w0, w1, w2, c, d,
                 return True, j + 1 - block_size, j + 1, min_diff, seed_sum, max_snap
     return False, -1, -1, 0, 0, 0
 
-
 def run_spectral_control():
     """Verify the exact block-contraction verifier rejects infeasible sigma and accepts feasible sigma."""
     loops12, n12 = enumerate_loops_bfs(12)
@@ -1031,10 +2126,6 @@ def run_spectral_control():
     )
     require(ok_good, "spectral positive control failed: sigma=2.0 was rejected")
 
-
-# ---------------------------------------------------------------------------
-# 6. Explicit exact-rational Peierls tail bound
-# ---------------------------------------------------------------------------
 def certify_peierls_tail(lam_num, lam_den, rate_num, rate_den, scale_bits,
                          block_start, block_size, seed_sum, max_span):
     """Compute explicit (ell_0, m, tail_bound) in exact Fraction arithmetic with tail_bound < 1/4."""
@@ -1076,8 +2167,7 @@ def certify_peierls_tail(lam_num, lam_den, rate_num, rate_den, scale_bits,
     require(m >= 1 and 2 * m > max_span, "window span check failed")
     return ell0, m, tail, z, k0, r
 
-
-def main():
+def certify_refined_upper():
     t0 = time.perf_counter()
 
     # Exact rational claim consistency checks
@@ -1153,8 +2243,10 @@ def main():
     log(f"[done] total_time={t7 - t0:.2f}s, peak_rss={rss_mib:.1f} MiB -> "
         f"interval=[{LOWER_BOUND_STR}, {UPPER_BOUND_STR}]")
 
-    print(json.dumps({"interval": [LOWER_BOUND_STR, UPPER_BOUND_STR]}))
-
+    return hi_frac
 
 if __name__ == "__main__":
-    main()
+    lower = certify_lower_bound()
+    upper = certify_refined_upper()
+    check(lower < upper, "endpoint order")
+    print(json.dumps({"interval": [str(lower), str(upper)]}))

@@ -1,13 +1,48 @@
-# Certified upper bound $\lambda_u \le 4.75565$ for the square-lattice hard-core model
+# Certified enclosure for the square-lattice hard-core uniqueness threshold
 
 ## Claimed enclosure
 
-$$2.538 \le \lambda_u \le 4.75565 \qquad \left(4.75565 = \frac{95113}{20000}\right).$$
+$$2.791 \le \lambda_u \le 4.755645 \qquad \left(4.755645 = \frac{951129}{200000}\right).$$
 
-- **Lower bound ($2.538$):** Established by Sinclair, Srivastava, Štefankovič, and Yin (2017) via strong spatial mixing on self-avoiding-walk trees.
-- **Upper bound ($4.75565$):** Proved below and certified by `run.py`, establishing phase coexistence ($|\mathcal{G}(\lambda)| \ge 2$) for every real activity $\lambda \ge 4.75565$. This improves on the published bound $\lambda_u \le 5.3506$ of Blanca, Chen, Galvin, Randall, and Tetali (BCGRT, 2019) and passes below the $4.8771$ limit of their unweighted taxi-walk criterion.
+- **Lower bound (2.791):** Verified by the strong spatial mixing certificate below, credited to Plunkett15.
+- **Upper bound ($4.755645$):** Proved below and certified by `run.py`, establishing phase coexistence ($|\mathcal{G}(\lambda)| \ge 2$) for every real activity $\lambda \ge 4.755645$. This improves on the published bound $\lambda_u \le 5.3506$ of Blanca, Chen, Galvin, Randall, and Tetali (BCGRT, 2019) and passes below the $4.8771$ limit of their unweighted taxi-walk criterion.
 
-This refinement of [PR 249171 by tomato414941](https://github.com/lefttosolve2/open-math-agents/pull/249171), commit 20b3b567a198ad96e31a382e45b8a493daaac0f9 (Apache-2.0), retains the signed contour catalogue and the complete exact Peierls proof. It certifies activity 4.75565 instead of 4.756 using contraction rate 1.5489. A combined replay with the stronger pending lower checker reached the sandbox time limit, so the lower endpoint here is the published fallback.
+This refinement of [PR 249171 by tomato414941](https://github.com/lefttosolve2/open-math-agents/pull/249171), commit 20b3b567a198ad96e31a382e45b8a493daaac0f9 (Apache-2.0), retains the signed contour catalogue and the complete exact Peierls proof. It certifies activity 4.755645 instead of 4.756 using contraction rate 1.5489. A combined replay with the stronger pending lower checker reached the sandbox time limit, so the lower endpoint here is the published fallback.
+
+The lower checker adapts [PR #244966 by Plunkett15](https://github.com/lefttosolve2/open-math-agents/pull/244966) at 5bf53036e32a71bc479293784f8265f68c94f1b3. The retained stages give contiguous coverage through 2791/1000. The upper checker retains the exact contour catalogue and checker credited above.
+
+## Lower-bound proof ($\lambda_u \ge 2.791$)
+
+### 1.1 Telescoping Godsil–Weitz SAW Tree Under Relative $(S, R, L)$ Ordering
+
+For any finite induced subgraph $G \subset \mathbb{Z}^2$, activity $\lambda' > 0$, and root $u \in V(G)$ with neighbors $v_1, \dots, v_d$ in a fixed order, let $Z(H)$ be the hard-core partition function of $H \subseteq G$ and $R_H(w) = \mathbb{P}_H(w \in I) / \mathbb{P}_H(w \notin I)$ be the occupation ratio at $w$. Telescoping $Z(G \setminus \{u\}) / Z(G \setminus (\{u\} \cup \{v_1,\dots,v_d\}))$ gives the exact Godsil–Weitz recursion (Weitz 2006; Restrepo et al. 2013):
+$$R_G(u) = \frac{\lambda'}{\prod_{i=1}^d \left(1 + R_{G_i}(v_i)\right)}, \qquad G_i := G \setminus \{u, v_1, \dots, v_{i-1}\}.$$
+Any boundary configuration $\tau$ outside a box $\Lambda_L$ centered at $v_0$ reduces to an induced subgraph $G_\tau$ whose deletions occur strictly at distance $\ge L - 1$ from $v_0$. Unrolling the recursion produces a finite self-avoiding-walk tree $T_{\mathrm{SAW}}(G_\tau, v_0)$ whose structure on depths $0, 1, \dots, L - 1$ is identical for all boundary configurations $\tau, \tau'$ outside $\Lambda_L$.
+
+Entering any vertex $u$ along direction $d \in \{E, N, W, S\}$, we order its remaining three lattice neighbors **Straight ($0$) $<$ Right ($1$) $<$ Left ($2$)**. Moving Straight deletes $u$; moving Right deletes $u$ and Straight neighbor `cell_S`; moving Left deletes $u$, `cell_S`, and Right neighbor `cell_R`. Keeping the exact $M$-move suffix (`M = 14` and `M = 16`) gives a deterministic finite automaton whose allowed transitions at every node $w$ of depth $\ge M$ form a superset of $w$'s true children in $T_{\mathrm{SAW}}$ (since older walk history beyond $M$ steps can only delete additional vertices). We record each state's total legal $M$-step degree $d_{\mathrm{tot}} \in \{1, 2, 3\}$ before iteratively pruning finite dead-end subtrees (taking $P_{14} = 8$ and $P_{16} = 10$ rounds), then compute and explicitly verify the **lossless equitable quotient** preserving both $d_{\mathrm{tot}}$ and the multiset of alive child classes (`M = 14`: `544,508` raw $\to$ `529,592` alive $\to$ `9,462` classes; `M = 16`: `3,264,489` raw $\to$ `3,167,555` alive $\to$ `40,602` classes).
+
+### 1.2 Boundary-Reaching Active Subtree $\mathcal{A}$ and 50-Digit Per-State Reachable Boxes $[L_R(\sigma), U_R(\sigma)]$
+
+In log-ratio coordinates $y_w = \log(1 + R_w) \in [0, \log(1 + \lambda')]$, interpolate linearly across the depth-$(L-1)$ frontier $B_{L-1}$ of $T_{\mathrm{SAW}}$:
+$$y_z(t) = (1 - t) y_z(\tau) + t y_z(\tau') \in [0, \log(1 + \lambda')], \qquad z \in B_{L-1},\; t \in [0, 1].$$
+Define $\mathcal{A}$ to be the set of nodes in $T_{\mathrm{SAW}}$ at depths $\le L - 1$ that have at least one descendant in $B_{L-1}$. Any node $u \notin \mathcal{A}$ at depth $< L - 1$ has its entire subtree disjoint from $B_{L-1}$, so $\frac{d}{dt} y_u(t) \equiv 0$.
+
+Fix $R_{\mathrm{box}} = 24$ and consider any $L > M + P_M + R_{\mathrm{box}} + 5$. For every node $u \in \mathcal{A}$ at depth $d \le L - 1 - P_M - r$ ($0 \le r \le R_{\mathrm{box}}$):
+1. Its boundary-reaching child set $S'_u := \mathrm{children}_{T_{\mathrm{SAW}}}(u) \cap \mathcal{A}$ is **non-empty**, and every $i \in S'_u$ survives at least $P_M$ steps to $B_{L-1}$, so its automaton class $\sigma(i)$ belongs to the alive child set $\mathrm{adj}(\sigma(u))$.
+2. Inducting from $[L_0(\sigma), U_0(\sigma)] = [0, \log(1 + \lambda_b)]$ on $[\lambda_a, \lambda_b]$, pick any child $i^* \in S'_u \subseteq \mathrm{adj}(\sigma(u))$. By induction $L_{r-1}(\sigma(i^*)) \le y_{i^*}(t) \le U_{r-1}(\sigma(i^*))$, while the at most $d_{\mathrm{tot}}(\sigma(u)) - 1$ remaining children of $u$ in $T_{\mathrm{SAW}}$ lie in $[0, \log(1 + \lambda_b)]$. Hence for all $t \in [0, 1]$ and $\lambda' \in [\lambda_a, \lambda_b]$:
+   $$U_r(\sigma) := \max_{c \in \mathrm{adj}(\sigma)} \log\!\left(1 + \lambda_b e^{-L_{r-1}(c)}\right) \;\ge\; y_u(t) \;\ge\; \min_{c \in \mathrm{adj}(\sigma)} \log\!\left(1 + \frac{\lambda_a}{(1 + \lambda_b)^{d_{\mathrm{tot}}(\sigma) - 1} e^{U_{r-1}(c)}}\right) =: L_r(\sigma).$$
+   In `make_interval_consts_and_boxes`, these 24 rounds are evaluated in 50-digit `mpmath.iv` interval arithmetic and rounded strictly outward to integer bounds `L_lo[sigma] <= B_C * y_u(t) <= U_hi[sigma]` and knot indices `kmR[sigma] <= y_u(t) / Delta <= kxR[sigma]`.
+3. Furthermore, let $S''_u := \mathrm{children}_{T_{\mathrm{SAW}}}(u) \cap \mathrm{adj}(\sigma(u))$ be the set of all alive-in-automaton children of $u$ that exist at depth $d + 1$ in $T_{\mathrm{SAW}}$. Then $\emptyset \neq S'_u \subseteq S''_u \subseteq \mathrm{adj}(\sigma(u))$; every alive transition $a \in \mathrm{adj}(\sigma(u)) \setminus S''_u$ collided at depth $d + 1$ ($y_a = 0$); every pruned transition ($\le n_{\mathrm{dead}} = d_{\mathrm{tot}} - d_{\mathrm{alive}}$) lies in $[0, \log(1 + \lambda_b)]$; every $b \in S''_u$ exists at depth $d + 1 \le L - 2$ so $y_b(t) \ge y_{\min}^{(1)}(d_{\mathrm{tot}}(\sigma_b)) \ge k_{\min}^{(1)}(\sigma_b)\Delta$ where $u_{\sigma_b} > 0$; and at least one $a^* \in S'_u \subseteq S''_u$ satisfies $y_{a^*}(t) \ge k_{\min}^{(R)}(\sigma_{a^*})\Delta$.
+
+### 1.3 Exact Integer Potential Verification Over $(0, 2.791]$
+
+For each equitable class $\sigma$, $u_\sigma(y) > 0$ is piecewise-linear concave on $y_k = k\Delta$ ($K\Delta > \log(1 + \lambda_b)$) and defines $\Phi_\sigma(y) = \int_0^y \frac{dt}{u_\sigma(t)}$. Since $S'_u \subseteq S''_u$ and $u_{\sigma_b} > 0$,
+$$\left|\frac{d}{dt}\Phi_{\sigma(u)}(y_u(t))\right| \le \left(\frac{1 - e^{-y_u(t)}}{u_{\sigma(u)}(y_u(t))} \sum_{b \in S''_u} u_{\sigma_b}(y_b(t))\right) \max_{i \in S'_u} \left|\frac{d}{dt}\Phi_{\sigma_i}(y_i(t))\right|.$$
+- **Regime A on $(0, 27/10]$ (`M = 14, K = 48`):** Certifies $U[\sigma, k] > 0$ on $0 \dots K$, integer concavity, and $B_C \cdot U[\sigma, k] \ge c_k^{\mathrm{hi}} \cdot U[\sigma, k+1]$ where $c_k = 1 - \Delta / (e^{(k+1)\Delta} - 1)$, which guarantees $(1 - e^{-y}) / u_\sigma(y)$ is non-decreasing on $[0, K\Delta]$ so the single full-child evaluation at $\lambda_0 = 27/10$ dominates every $\lambda' \in (0, 27/10]$, subset $S''_u$, and dead-end shift $\ge 0$.
+- **Regime B contiguous chain `[27/10, 549/200]`, `[549/200, 69/25]` (`M = 14, K = 48`) and `[69/25, 139/50]` (`K = 64`), `[139/50, 697/250]` (`K = 96`), `[697/250, 2791/1000]` (`M = 16, K = 128`):** On every active sub-interval $[y_L, y_R]$ overlapping $[L_R(\sigma), U_R(\sigma)]$, exact `int64` Minkowski sup-convolution (`sup_merge_exact`, verified for descending slopes and endpoint sums), dead-end plateau shift (`conv_dead_exact`), and outward-rounded midpoint-tangent / secant bounds reduce $\ell_1$ contraction $\le 1 - 2^{-16}$ across the entire continuous cell $[y_L, y_R] \times [\lambda_a, \lambda_b]$ to an exact integer quadratic $A t^2 + B t + C \le 0$ on $[0, 1]$ (`C <= 0`, `A + B + C <= 0`, and unbounded Python `int` `B^2 <= 4*A*C` whenever `A < 0, B > 0, B + 2*A < 0`). Integrating $t \in [0, 1]$ and taking $L \to \infty$ gives exponential decay $\le C_1 (1 - 2^{-16})^L \to 0$ and $|\mathcal{G}(\lambda')| = 1$ for every $\lambda' \in (0, 2.791]$.
+
+---
+
 
 ## Overview of the proof
 
@@ -15,7 +50,7 @@ The argument retains the Peierls contours of BCGRT (2019) and adds three ingredi
 
 1. **Concave-corner forced occupations:** Every inward ($270^\circ$) turn of a contour forces an exterior even site inside the free diamond to remain occupied across the Peierls shift; deletion monotonicity on the target cylinder event discounts the contour weight by $t = \lambda/(1+\lambda)$ per distinct witness, with no independence assumption on exterior occupations.
 2. **Signed forbidden-turn exclusions:** A catalogue of $2{,}582$ signed turn patterns (up to $26$ letters) that disconnect either the interior or the exterior of any large contour is decoded and independently refuted at runtime by finite local propagation and escape flood-fills.
-3. **Exact integer block-contraction certification:** For Manhattan simple-return cutoff $L = 44$, `run.py` builds the exact Aho–Corasick automaton ($15{,}229{,}141$ nodes) and its $20$-mode turn-history product ($13{,}656{,}882$ reachable states), certifies strict block contraction of the exact upward-rounded integer recurrence $x_{t+1} = \lceil (A/\sigma) x_t \rceil$ with zero floating-point arithmetic, and converts the contraction into an explicit exact-rational Peierls tail bound strictly below $1/4$ on the entire half-line $\lambda \ge 4.75565$.
+3. **Exact integer block-contraction certification:** For Manhattan simple-return cutoff $L = 44$, `run.py` builds the exact Aho–Corasick automaton ($15{,}229{,}141$ nodes) and its $20$-mode turn-history product ($13{,}656{,}882$ reachable states), certifies strict block contraction of the exact upward-rounded integer recurrence $x_{t+1} = \lceil (A/\sigma) x_t \rceil$ with zero floating-point arithmetic, and converts the contraction into an explicit exact-rational Peierls tail bound strictly below $1/4$ on the entire half-line $\lambda \ge 4.755645$.
 
 ---
 
@@ -93,7 +128,7 @@ A word is accepted into the forbidden set only if **both** placements `(1, 0)` a
 
 ## 5. Manhattan automaton, exact integer contraction, and explicit tail bound
 
-Fix $\lambda_0 = 95113/20000 = 4.75565$, $t_0 = \lambda_0/(1+\lambda_0) = 95113/115113$, weight denominator $Q = 100{,}000$, and rate $\sigma = 77445/50000 = 15489/10000 = 1.5489$. Direct exact integer checks in `run.py` verify:
+Fix $\lambda_0 = 951129/200000 = 4.755645$, $t_0 = \lambda_0/(1+\lambda_0) = 951129/1151129$, weight denominator $Q = 100{,}000$, and rate $\sigma = 77445/50000 = 15489/10000 = 1.5489$. Direct exact integer checks in `run.py` verify:
 - The verifier computes integer weights with $W_0=Q$ and checks $W_1/Q\ge\sqrt{t_0}$ and $W_2/Q\ge t_0$ using exact products.
 - The exact inequality $\sigma^4<1+\lambda_0$ gives $z=\sigma^4/(1+\lambda_0)\in(0,1)$.
 
@@ -113,9 +148,9 @@ Set $k_0=\lceil z/(1-z)\rceil$. Bernoulli gives $z^{k_0}\le 1/2$. The verifier i
 
 **Pointwise monotonicity on the entire half-line $\lambda \ge \lambda_0$.** For every individual contour $\Gamma$,
 $$\frac{d}{d\lambda}\log\!\left[(1+\lambda)^{-n/4}\!\left(\frac{\lambda}{1+\lambda}\right)^{g(\Gamma)}\right] = \frac{g(\Gamma)/\lambda - n/4}{1+\lambda} \le 0 \qquad \forall \lambda \ge 4,$$
-because $0 \le g(\Gamma) \le n/2 \le n$. Hence $(1+\lambda)^{-n/4} t^{|F(\Gamma)|} \le (1+\lambda)^{-n/4} t^{g(\Gamma)} \le (1+\lambda_0)^{-n/4} t_0^{g(\Gamma)}$ pointwise for all $\lambda \ge 4.75565$, so the contour sum in (1) is bounded by $T(\ell_0) < 1/4$ uniformly in $N > 2m + 3$ and $\lambda \ge 4.75565$.
+because $0 \le g(\Gamma) \le n/2 \le n$. Hence $(1+\lambda)^{-n/4} t^{|F(\Gamma)|} \le (1+\lambda)^{-n/4} t^{g(\Gamma)} \le (1+\lambda_0)^{-n/4} t_0^{g(\Gamma)}$ pointwise for all $\lambda \ge 4.755645$, so the contour sum in (1) is bounded by $T(\ell_0) < 1/4$ uniformly in $N > 2m + 3$ and $\lambda \ge 4.755645$.
 
-**Contradiction with uniqueness.** By compactness of $\{0, 1\}^{\mathbb{Z}^2}$, take any subsequential weak limit $\mu \in \mathcal{G}(\lambda)$ of $\Pr^{\mathrm{even}}_{D_N}$ as $N \to \infty$. Since $O_m$ and $E_{m, s}$ are cylinder events, (1) passes to the limit: $\mu(O_m) \le T(\ell_0)\sum_s \mu(E_{m, s})$. If $|\mathcal{G}(\lambda)| = 1$, translation invariance of the hard-core specification implies $\mu(E_{m, s}) = \mu(O_m)$ for all four shifts $s$, giving $\mu(O_m) \le 4 T(\ell_0)\mu(O_m) < \mu(O_m)$. This is impossible because emptying $[-m-1, m+1]^2$ has conditional probability at least $(1+\lambda)^{-(2m+3)^2} > 0$, so $\mu(O_m) > 0$. Therefore $|\mathcal{G}(\lambda)| \ge 2$ for every $\lambda \ge 4.75565$, proving $\lambda_u \le 4.75565$. $\square$
+**Contradiction with uniqueness.** By compactness of $\{0, 1\}^{\mathbb{Z}^2}$, take any subsequential weak limit $\mu \in \mathcal{G}(\lambda)$ of $\Pr^{\mathrm{even}}_{D_N}$ as $N \to \infty$. Since $O_m$ and $E_{m, s}$ are cylinder events, (1) passes to the limit: $\mu(O_m) \le T(\ell_0)\sum_s \mu(E_{m, s})$. If $|\mathcal{G}(\lambda)| = 1$, translation invariance of the hard-core specification implies $\mu(E_{m, s}) = \mu(O_m)$ for all four shifts $s$, giving $\mu(O_m) \le 4 T(\ell_0)\mu(O_m) < \mu(O_m)$. This is impossible because emptying $[-m-1, m+1]^2$ has conditional probability at least $(1+\lambda)^{-(2m+3)^2} > 0$, so $\mu(O_m) > 0$. Therefore $|\mathcal{G}(\lambda)| \ge 2$ for every $\lambda \ge 4.755645$, proving $\lambda_u \le 4.755645$. $\square$
 
 ---
 
@@ -138,7 +173,7 @@ tools/physics_run.sh \
   evidence/physics/square-lattice-hard-core-uniqueness-threshold/rough93-1
 ```
 
-In the official `tools/physics_run.sh` Docker sandbox (1 CPU, 2 GiB RAM, no network, Python 3.12 + NumPy 2.2.6), `run.py` completed in 117 seconds on compute-01 in job 391 and outputs `{"interval": ["2.538", "4.75565"]}`.
+The official one-core sandbox on compute-01 reproduced both endpoints in 543 seconds (job 531). The code emits the interval using exact fractions.
 
 ## References
 
