@@ -1,0 +1,22 @@
+{
+  "id": "mo487276-midpoint-interpolation",
+  "title": "Strict interpolation for the real-exponent midpoint power-sum inequality",
+  "statement": "For an integer $m\\ge1$ and real $p\\ge2$, let $F(x)=(x+1/2)^{-p-1}\\sum_{j=0}^{m-1}(x-j)^p$. Is $F$ strictly increasing on $[m-1/2,m]$? In particular, does $\\sum_{j=1}^{m}j^p/\\sum_{j=1}^{m}(j-1/2)^p>((m+1/2)/m)^{p+1}$ hold for every real $p\\ge2$?",
+  "why_open": "Petrov proposes interpolation monotonicity on MathOverflow, and Martin R proposes the bound for every real exponent at least 2 on Mathematics Stack Exchange. The cross-post's existing answer covers the even-integer endpoints and a large-exponent range and leaves the full real range open.",
+  "references": [
+    "https://mathoverflow.net/questions/487276#comment1270603_487276",
+    "https://math.stackexchange.com/questions/5030165#comment10798331_5030165",
+    "https://mathoverflow.net/a/487337"
+  ],
+  "fields": [
+    "Analysis",
+    "Approximation"
+  ],
+  "authors": [
+    "Fedor Petrov",
+    "Martin R",
+    "Hans"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
