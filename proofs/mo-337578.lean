@@ -2,9 +2,6 @@ import OMAStatements.S_mo_337578
 
 open OMA.S_mo_337578
 
-namespace OMA.P_mo_337578
-end OMA.P_mo_337578
-
 theorem OMA.solution : type_of% @OMA.S_mo_337578.main := by
   intro h
   obtain ⟨s, hs⟩ := h (fun n => Finsupp.single n (1 : ℚ))

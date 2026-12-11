@@ -121,9 +121,6 @@ lemma occ_succ (n d : ℕ) : occ (n + 1) d = occ n d + if F (n + 1) = d then 1 e
   rw [show Finset.Ico (n + 1) (n + 1 + 1) = {n + 1} by simp, Finset.filter_singleton]
   split_ifs <;> simp
 
-lemma D_mono {a b : ℕ} (x : ℕ) (hab : a ≤ b) : D a x ≤ D b x := by
-  rw [D_split x hab]; omega
-
 /-- `D` as a sum of occurrence counts over divisors. -/
 theorem D_eq_sum (n : ℕ) {x : ℕ} (hx : x ≠ 0) : D n x = ∑ d ∈ x.divisors, occ n d := by
   unfold D occ
@@ -169,21 +166,6 @@ lemma two_le_F {n : ℕ} (hn : 2 ≤ n) : 2 ≤ F n := by
 lemma F_ne_one {n : ℕ} (hn : 2 ≤ n) : F n ≠ 1 := by
   have := two_le_F hn; omega
 
-lemma three_le_F {n : ℕ} (hn : 3 ≤ n) : 3 ≤ F n := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 + 1 := ⟨n - 3, by omega⟩
-  rw [F_succ]; unfold D
-  have hsub : ({0, 1, k + 2} : Finset ℕ) ⊆
-      (Finset.range (k + 2 + 1)).filter (fun j => F j ∣ F (k + 2)) := by
-    intro j hj
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hj
-    rcases hj with rfl | rfl | rfl
-    · exact mem_D.mpr ⟨by omega, by simp [F_zero]⟩
-    · exact mem_D.mpr ⟨by omega, by simp [F_one]⟩
-    · exact mem_D.mpr ⟨le_rfl, dvd_rfl⟩
-  refine (Finset.card_le_card hsub).trans' ?_
-  rw [Finset.card_insert_of_notMem (by simp), Finset.card_insert_of_notMem (by simp)]
-  simp
-
 /-- The value `1` occurs exactly twice. -/
 lemma occ_one {n : ℕ} (hn : 1 ≤ n) : occ n 1 = 2 := by
   unfold occ
@@ -199,35 +181,10 @@ lemma occ_one {n : ℕ} (hn : 1 ≤ n) : occ n 1 = 2 := by
       · exact ⟨by omega, F_one⟩]
   simp
 
-/-- The value `2` occurs exactly once. -/
-lemma occ_two {n : ℕ} (hn : 2 ≤ n) : occ n 2 = 1 := by
-  unfold occ
-  rw [show (Finset.range (n + 1)).filter (fun j => F j = 2) = {2} by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
-    constructor
-    · rintro ⟨_, h⟩
-      by_contra hj
-      rcases (show j = 0 ∨ j = 1 ∨ 3 ≤ j by omega) with rfl | rfl | h3
-      · simp [F_zero] at h
-      · simp [F_one] at h
-      · have := three_le_F h3; omega
-    · rintro rfl
-      exact ⟨by omega, F_two⟩]
-  simp
-
 /-- For `n ≥ 1`: `F (n+1) = 2 + ∑_{d ∣ F n, d ≠ 1} occ n d`. -/
 theorem F_succ_two_add {n : ℕ} (hn : 1 ≤ n) :
     F (n + 1) = 2 + ∑ d ∈ (F n).divisors.erase 1, occ n d := by
   rw [F_succ_sum, ← Finset.add_sum_erase _ _ (Nat.one_mem_divisors.mpr (F_pos n).ne'), occ_one hn]
-
-/-- The k-th occurrence (`k = occ n (F n)`) of a value `≥ 2` is followed by a term `≥ k + 2`. -/
-theorem occ_add_two_le {n : ℕ} (hn : 2 ≤ n) : occ n (F n) + 2 ≤ F (n + 1) := by
-  rw [F_succ_two_add (by omega)]
-  have hmem : F n ∈ (F n).divisors.erase 1 :=
-    Finset.mem_erase.mpr ⟨F_ne_one hn, Nat.mem_divisors_self _ (F_pos n).ne'⟩
-  have := Finset.single_le_sum (f := fun d => occ n d) (fun _ _ => Nat.zero_le _) hmem
-  omega
 
 /-- Difference of the successors of two occurrences of the same value. -/
 theorem succ_diff {a b v : ℕ} (hab : a ≤ b) (ha : F a = v) (hb : F b = v) :
@@ -394,52 +351,6 @@ theorem main_of_H2 (h : H2) : Main := by
   have bound := F_le t
   exact ⟨t + 1, by omega, new_prime_three prime ft (fun j hj => Nat.find_min occurs hj)⟩
 
-/-- `Main` implies that 3 recurs (each new prime is followed by 3). -/
-theorem threeRecurs_of_main (h : Main) : ThreeRecurs := by
-  classical
-  intro N
-  obtain ⟨p, hp, prime⟩ := Nat.exists_infinite_primes (N + 2)
-  have occurs := h p prime.one_lt.le
-  let t := Nat.find occurs
-  have ft : F t = p := Nat.find_spec occurs
-  have bound := F_le t
-  exact ⟨t + 1, by omega, new_prime_three prime ft (fun j hj => Nat.find_min occurs hj)⟩
-
-theorem H2_of_threeRecurs (h : ThreeRecurs) : H2 := ⟨3, h⟩
-
-theorem not_tendsto_of_H2 (h : H2) : ¬ Tendsto F atTop atTop := by
-  obtain ⟨d, hd⟩ := h
-  intro ht
-  obtain ⟨N, hN⟩ := (tendsto_atTop_atTop.mp ht) (d + 1)
-  obtain ⟨n, hn, fn⟩ := hd N
-  have := hN n hn.le
-  omega
-
-theorem H2_of_not_tendsto (h : ¬ Tendsto F atTop atTop) : H2 := by
-  rw [tendsto_atTop_atTop] at h
-  push Not at h
-  obtain ⟨B, hB⟩ := h
-  by_contra hH2
-  obtain ⟨N, hN⟩ := cutoff B (fun t _ ht => hH2 ⟨t, ht⟩)
-  obtain ⟨n, hn, fn⟩ := hB (N + 1)
-  have := hN n (by omega)
-  omega
-
-/-- **Dichotomy.** Either every positive integer appears, or `F n → ∞`. -/
-theorem dichotomy : Main ∨ Tendsto F atTop atTop := by
-  by_cases h : Tendsto F atTop atTop
-  · exact Or.inr h
-  · exact Or.inl (main_of_H2 (H2_of_not_tendsto h))
-
-theorem main_iff_H2 : Main ↔ H2 :=
-  ⟨fun h => H2_of_threeRecurs (threeRecurs_of_main h), main_of_H2⟩
-
-theorem main_iff_not_tendsto : Main ↔ ¬ Tendsto F atTop atTop :=
-  ⟨fun h => not_tendsto_of_H2 (main_iff_H2.mp h), fun h => main_of_H2 (H2_of_not_tendsto h)⟩
-
-theorem main_iff_threeRecurs : Main ↔ ThreeRecurs :=
-  ⟨threeRecurs_of_main, main_of_threeRecurs⟩
-
 end FactorCounting
 
 end M_FactorCounting_Dichotomy
@@ -472,36 +383,6 @@ lemma notH2_of_not_main (h : ¬ Main) : NotH2 := by
   push Not at hv
   exact h (main_of_H2 ⟨v, hv⟩)
 
-lemma notH2_iff_not_main : NotH2 ↔ ¬ Main := by
-  refine ⟨fun h hm => ?_, notH2_of_not_main⟩
-  obtain ⟨N, hN⟩ := h 3
-  obtain ⟨n, hn, fn⟩ := threeRecurs_of_main hm N
-  exact hN n hn fn
-
-/-- Under NOT-H2, `F n → ∞`. -/
-lemma eventually_gt (h : NotH2) (B : ℕ) : ∃ T, ∀ n ≥ T, B < F n := by
-  obtain ⟨N, hN⟩ := cutoff (B + 1) (fun t _ ht => by
-    obtain ⟨N, hN⟩ := h t
-    obtain ⟨n, hn, fn⟩ := ht N
-    exact hN n hn fn)
-  exact ⟨N + 1, fun n hn => by have := hN n (by omega); omega⟩
-
-/-- Under NOT-H2, the values taken at times `≤ T` all stop occurring after some time `N ≥ T`. -/
-lemma eventually_avoid (h : NotH2) (T : ℕ) : ∃ N, T ≤ N ∧ ∀ n > N, ∀ j ≤ T, F n ≠ F j := by
-  induction T with
-  | zero =>
-    obtain ⟨N, hN⟩ := h (F 0)
-    refine ⟨N, Nat.zero_le _, fun n hn j hj => ?_⟩
-    obtain rfl : j = 0 := by omega
-    exact hN n hn
-  | succ T ih =>
-    obtain ⟨N1, hN1T, h1⟩ := ih
-    obtain ⟨N2, h2⟩ := h (F (T + 1))
-    refine ⟨max N1 (max N2 (T + 1)), by omega, fun n hn j hj => ?_⟩
-    rcases Nat.lt_or_eq_of_le hj with hj | rfl
-    · exact h1 n (by omega) j (by omega)
-    · exact h2 n (by omega)
-
 /-- A proper divisor of a nonzero number has fewer prime factors. -/
 lemma cardFactors_lt_of_dvd {d w : ℕ} (hw : w ≠ 0) (hd : d ∣ w) (hne : d ≠ w) : Ω d < Ω w := by
   obtain ⟨e, rfl⟩ := hd
@@ -510,55 +391,6 @@ lemma cardFactors_lt_of_dvd {d w : ℕ} (hw : w ≠ 0) (hd : d ∣ w) (hne : d �
   have he1 : e ≠ 1 := by rintro rfl; simp at hne
   rw [cardFactors_mul hd0 he0]
   have : 0 < Ω e := cardFactors_pos_iff_one_lt.mpr (by omega)
-  omega
-
-/-- **Height theorem (Ω form).** Under NOT-H2, for every `K` all sufficiently late terms have at
-least `K` prime factors counted with multiplicity. -/
-theorem omega_eventually_ge (h : NotH2) (K : ℕ) : ∃ T, ∀ n ≥ T, K ≤ Ω (F n) := by
-  induction K with
-  | zero => exact ⟨0, fun _ _ => Nat.zero_le _⟩
-  | succ K ih =>
-    obtain ⟨T, hT⟩ := ih
-    obtain ⟨T1, hT1⟩ := eventually_gt h (T + 3)
-    obtain ⟨T2, hT2le, hT2⟩ := eventually_avoid h (max T T1 + 2)
-    refine ⟨T2 + 1, fun n hn => ?_⟩
-    by_contra hlt
-    push Not at hlt
-    have hK : Ω (F n) = K := le_antisymm (by omega) (hT n (by omega))
-    classical
-    have ex : ∃ t, F t = F n := ⟨n, rfl⟩
-    set t := Nat.find ex with ht_def
-    have ft : F t = F n := Nat.find_spec ex
-    have ht : max T T1 + 2 < t := by
-      by_contra hle
-      exact hT2 n (by omega) t (by omega) ft.symm
-    have hw0 : F n ≠ 0 := (F_pos n).ne'
-    have hsub : (Finset.range (t + 1)).filter (fun j => F j ∣ F t) ⊆
-        insert t (Finset.range (T + 2)) := by
-      intro j hj
-      rw [mem_D] at hj
-      rw [Finset.mem_insert, Finset.mem_range]
-      by_contra hcon
-      push Not at hcon
-      have hjt : j < t := by omega
-      have hne : F j ≠ F n := Nat.find_min ex hjt
-      have h1 := cardFactors_lt_of_dvd hw0 (ft ▸ hj.2) hne
-      have h2 := hT j (by omega)
-      omega
-    have hle : F (t + 1) ≤ T + 3 := by
-      rw [F_succ]
-      unfold D
-      refine (Finset.card_le_card hsub).trans ((Finset.card_insert_le _ _).trans ?_)
-      simp
-    have := hT1 (t + 1) (by omega)
-    omega
-
-/-- Under NOT-H2, eventually no term is prime. -/
-theorem eventually_not_prime (h : NotH2) : ∃ T, ∀ n ≥ T, ¬ (F n).Prime := by
-  obtain ⟨T, hT⟩ := omega_eventually_ge h 2
-  refine ⟨T, fun n hn hp => ?_⟩
-  have h2 := hT n hn
-  rw [cardFactors_eq_one_iff_prime.mpr hp] at h2
   omega
 
 end FactorCounting
@@ -951,22 +783,6 @@ theorem theoremA (h : NotH2) : ∃ J, 1 ≤ J ∧ ∀ n, 1 ≤ n →
   have := Nat.mul_le_mul_right ((2 * J * x.divisors.card) ^ (Ω x)) hc
   omega
 
-/-- **Corollary B.** Every positive integer appears iff, for some `K`, infinitely many terms have at
-most `K` prime factors counted with multiplicity. -/
-theorem main_iff_omega_liminf : Main ↔ ∃ K, ∀ N, ∃ n > N, Ω (F n) ≤ K := by
-  constructor
-  · intro hm
-    refine ⟨1, fun N => ?_⟩
-    obtain ⟨n, hn, fn⟩ := threeRecurs_of_main hm N
-    refine ⟨n, hn, ?_⟩
-    rw [fn, cardFactors_eq_one_iff_prime.mpr (by decide)]
-  · rintro ⟨K, hK⟩
-    by_contra hm
-    obtain ⟨T, hT⟩ := omega_eventually_ge (notH2_of_not_main hm) (K + 1)
-    obtain ⟨n, hn, hΩ⟩ := hK T
-    have := hT n hn.le
-    omega
-
 end FactorCounting
 
 end M_FactorCounting_TheoremA
@@ -1061,7 +877,7 @@ def Bd (J k : ℕ) : ℕ := 2 + Vb J k * (2 * J * Vb J k) ^ (Nat.log 2 (Vb J k))
 /-- Under NOT-H2: a term with `Ω < k` (at time `n ≥ 1`) is followed by a term `≤ Vb J k`. -/
 lemma succ_le_Vb {J : ℕ} (hJ : 1 ≤ J)
     (hA : ∀ n, 1 ≤ n → F (n + 1) ≤ 2 + (F n).divisors.card * (2 * J * (F n).divisors.card) ^ (Ω (F n)))
-    {n k : ℕ} (hn : 1 ≤ n) (hk : Ω (F n) < k) : F (n + 1) ≤ Vb J k := by
+    {n k : ℕ} (hk : Ω (F n) < k) (hn : 1 ≤ n := by omega) : F (n + 1) ≤ Vb J k := by
   have h1 := hA n hn
   have hτ := card_divisors_le_two_pow_cardFactors (F_pos n).ne'
   have hτk : (F n).divisors.card ≤ 2 ^ k := hτ.trans (Nat.pow_le_pow_right (by norm_num) hk.le)
@@ -1170,47 +986,12 @@ theorem main_of_F (K b : ℕ → ℕ) (hF : TheoremF K b)
     intro n hn
     simp only [S, Finset.mem_filter, Finset.mem_Ioc] at hn
     simp only [Finset.mem_filter, Finset.mem_range]
-    exact ⟨by omega, succ_le_Vb hJ hA' (by omega) hn.2⟩
+    exact ⟨by omega, succ_le_Vb hJ hA' hn.2⟩
   have hcard := Finset.card_le_card_of_injOn (fun n => n + 1) hmaps
     (fun a _ b _ hab => by simpa using hab)
   have hsmall := count_small_le hJ hocc' (N + 1) V
   have key : 2 + V * (2 * J * V) ^ (Nat.log 2 V) < b N := hlt
   have hb' : b N ≤ S.card := hb
-  omega
-
-/-- **Closing step, subsequence form.** It suffices to find, for every `J` and `N0`, one `N ≥ N0`
-and `k, b` with `Bd J k < b ≤ #{n ∈ (0, N] : Ω(F n) < k}`. -/
-theorem main_of_counts
-    (h : ∀ J N0, ∃ N ≥ N0, ∃ k b, Bd J k < b ∧
-      b ≤ ((Finset.Ioc 0 N).filter (fun n => Ω (F n) < k)).card) : Main := by
-  by_contra hm
-  have hN := notH2_of_not_main hm
-  obtain ⟨J1, hJ1, hocc⟩ := occ_le_pow hN
-  obtain ⟨J2, hJ2, hA⟩ := theoremA hN
-  set J := max J1 J2
-  have hJ : 1 ≤ J := le_trans hJ1 (le_max_left _ _)
-  have hocc' : ∀ v, 2 ≤ v → ∀ N, occ N v ≤ (2 * J * v.divisors.card) ^ (Ω v) := by
-    intro v hv N
-    refine (hocc v hv N).trans (Nat.pow_le_pow_left ?_ _)
-    exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (le_max_left _ _))
-  have hA' : ∀ n, 1 ≤ n → F (n + 1) ≤
-      2 + (F n).divisors.card * (2 * J * (F n).divisors.card) ^ (Ω (F n)) := by
-    intro n hn
-    refine (hA n hn).trans ?_
-    gcongr
-    exact le_max_right _ _
-  obtain ⟨N, -, k, b, hlt, hb⟩ := h J 0
-  set V := Vb J k
-  set S := (Finset.Ioc 0 N).filter (fun n => Ω (F n) < k)
-  have hmaps : ∀ n ∈ S, n + 1 ∈ (Finset.range (N + 1 + 1)).filter (fun m => F m ≤ V) := by
-    intro n hn
-    simp only [S, Finset.mem_filter, Finset.mem_Ioc] at hn
-    simp only [Finset.mem_filter, Finset.mem_range]
-    exact ⟨by omega, succ_le_Vb hJ hA' (by omega) hn.2⟩
-  have hcard := Finset.card_le_card_of_injOn (fun n => n + 1) hmaps
-    (fun a _ b _ hab => by simpa using hab)
-  have hsmall := count_small_le hJ hocc' (N + 1) V
-  have key : 2 + V * (2 * J * V) ^ (Nat.log 2 V) < b := hlt
   omega
 
 end FactorCounting
@@ -1234,17 +1015,6 @@ For an arbitrary integer `v`, the counter `D t v = #{j ≤ t : F j ∣ v}` moves
 
 namespace FactorCounting
 
-lemma D_one (v : ℕ) : D 1 v = 2 := by
-  unfold D
-  rw [show (Finset.range (1 + 1)).filter (fun j => F j ∣ v) = {0, 1} by
-    ext j; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨h, -⟩; omega
-    · rintro (rfl | rfl)
-      · exact ⟨by omega, by simp [F_zero]⟩
-      · exact ⟨by omega, by simp [F_one]⟩]
-  simp
-
 /-- Existence: the counter takes every intermediate value at a divisor event. -/
 theorem counter_hit_exists {v s N y : ℕ} (hsN : s ≤ N) (hy1 : D s v < y) (hy2 : y ≤ D N v) :
     ∃ t, s < t ∧ t ≤ N ∧ F t ∣ v ∧ D t v = y := by
@@ -1264,92 +1034,8 @@ theorem counter_hit_exists {v s N y : ℕ} (hsN : s ≤ N) (hy1 : D s v < y) (hy
   rw [if_pos hdv] at hstep
   exact ⟨s + k, by omega, by omega, hdv, by omega⟩
 
-/-- Uniqueness: two divisor events have different counter values. -/
-theorem counter_hit_unique {v t t' : ℕ} (ht : F t ∣ v) (ht' : F t' ∣ v) (hD : D t v = D t' v) :
-    t = t' := by
-  by_contra hne
-  wlog h : t < t' generalizing t t'
-  · exact this ht' ht hD.symm (Ne.symm hne) (by omega)
-  rw [D_split v h.le] at hD
-  have : t' ∈ (Finset.Ico (t + 1) (t' + 1)).filter (fun j => F j ∣ v) := by
-    simp only [Finset.mem_filter, Finset.mem_Ico]; exact ⟨⟨by omega, by omega⟩, ht'⟩
-  have := Finset.card_pos.mpr ⟨t', this⟩
-  omega
-
 theorem counter_hit_value {v t : ℕ} (ht : F t = v) : F (t + 1) = D t v := by
   rw [F_succ, ht]
-
-/-- `D N v = 2 + occ N v + E N v` for `N ≥ 1`, `v ≥ 2`. -/
-theorem D_eq_two_add_occ_add_E {N v : ℕ} (hN : 1 ≤ N) (hv : 2 ≤ v) :
-    D N v = 2 + occ N v + E N v := by
-  have hsplit := D_split v hN
-  rw [D_one] at hsplit
-  have h1 : occ N v = ((Finset.Ico 2 (N + 1)).filter (fun j => F j = v)).card := by
-    rw [occ_split v hN]
-    have : occ 1 v = 0 := by
-      unfold occ
-      rw [Finset.card_eq_zero]
-      ext j; simp only [Finset.mem_filter, Finset.mem_range, Finset.notMem_empty, iff_false, not_and]
-      intro hj; interval_cases j
-      · rw [F_zero]; omega
-      · rw [F_one]; omega
-    rw [this]; simp
-  have h2 : E N v = ((Finset.Ico 2 (N + 1)).filter
-      (fun j => F j ∣ v ∧ F j ≠ v ∧ F j ≠ 1)).card := by
-    unfold E
-    congr 1
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]
-    constructor
-    · rintro ⟨h1, h2, h3, h4⟩
-      refine ⟨⟨?_, h1⟩, h2, h3, h4⟩
-      by_contra hj; interval_cases j
-      · exact h4 F_zero
-      · exact h4 F_one
-    · rintro ⟨⟨h1, h2⟩, h3⟩; exact ⟨h2, h3⟩
-  rw [hsplit, h1, h2]
-  have hpart : (Finset.Ico 2 (N + 1)).filter (fun j => F j ∣ v) =
-      (Finset.Ico 2 (N + 1)).filter (fun j => F j = v) ∪
-      (Finset.Ico 2 (N + 1)).filter (fun j => F j ∣ v ∧ F j ≠ v ∧ F j ≠ 1) := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_union]
-    constructor
-    · rintro ⟨h1, h2⟩
-      by_cases hv' : F j = v
-      · exact Or.inl ⟨h1, hv'⟩
-      · exact Or.inr ⟨h1, h2, hv', F_ne_one h1.1⟩
-    · rintro (⟨h1, h2⟩ | ⟨h1, h2, -⟩)
-      · exact ⟨h1, h2 ▸ dvd_rfl⟩
-      · exact ⟨h1, h2⟩
-  rw [show (1 + 1 : ℕ) = 2 from rfl, hpart, Finset.card_union_of_disjoint]
-  · ring
-  · rw [Finset.disjoint_filter]; intro j _ h1 h2; exact h2.2.1 h1
-
-open Classical in
-/-- **Counter-visit identity (U11).** For `v ≥ 2`, the integers in `(2, D N v]` that never occur
-as terms number at most `E N v`. -/
-theorem nonvalue_count_le {N v : ℕ} (hN : 1 ≤ N) :
-    ((Finset.Ioc 2 (D N v)).filter (fun y => ∀ n, F n ≠ y)).card ≤ E N v := by
-  classical
-  -- map each non-value y to its hitting time
-  have hex : ∀ y ∈ (Finset.Ioc 2 (D N v)).filter (fun y => ∀ n, F n ≠ y),
-      ∃ t, 1 < t ∧ t ≤ N ∧ F t ∣ v ∧ D t v = y := by
-    intro y hy
-    simp only [Finset.mem_filter, Finset.mem_Ioc] at hy
-    exact counter_hit_exists hN (by rw [D_one]; omega) hy.1.2
-  choose! τ hτ using hex
-  have hmaps : ∀ y ∈ (Finset.Ioc 2 (D N v)).filter (fun y => ∀ n, F n ≠ y),
-      τ y ∈ (Finset.range (N + 1)).filter (fun j => F j ∣ v ∧ F j ≠ v ∧ F j ≠ 1) := by
-    intro y hy
-    obtain ⟨h1, h2, h3, h4⟩ := hτ y hy
-    simp only [Finset.mem_filter] at hy
-    simp only [Finset.mem_filter, Finset.mem_range]
-    refine ⟨by omega, h3, fun hv => hy.2 (τ y + 1) ?_, F_ne_one (by omega)⟩
-    rw [counter_hit_value hv, h4]
-  have hinj : Set.InjOn τ ((Finset.Ioc 2 (D N v)).filter (fun y => ∀ n, F n ≠ y) : Set ℕ) := by
-    intro a ha b hb hab
-    rw [← (hτ a ha).2.2.2, ← (hτ b hb).2.2.2, hab]
-  exact Finset.card_le_card_of_injOn τ hmaps hinj
 
 end FactorCounting
 
@@ -1370,212 +1056,6 @@ section M_FactorCounting_NT_SmallDivisor
   `#{m ∈ [a, a+H) : K ≤ Ω m} ≤ Σ_{d ∈ [1,D], Ω d = j} (H/d + 1)`.
 * `card_bigOmega_le_real`: the same, `≤ H · Σ_{d ∈ [1,D], Ω d = j} 1/d + D`.
 -/
-
-namespace FactorCounting
-
-open ArithmeticFunction
-open scoped ArithmeticFunction.Omega
-
-lemma sd_minFac_split {v : ℕ} (hv : 2 ≤ v) :
-    v = v.minFac * (v / v.minFac) ∧ (v.minFac).Prime ∧ 1 ≤ v / v.minFac ∧ v / v.minFac < v ∧
-      Ω v = Ω (v / v.minFac) + 1 := by
-  have hp : (v.minFac).Prime := Nat.minFac_prime (by omega)
-  have hdv := Nat.minFac_dvd v
-  have heq : v = v.minFac * (v / v.minFac) := (Nat.mul_div_cancel' hdv).symm
-  have hy : 1 ≤ v / v.minFac := Nat.div_pos (Nat.minFac_le (by omega)) hp.pos
-  refine ⟨heq, hp, hy, Nat.div_lt_self (by omega) hp.one_lt, ?_⟩
-  conv_lhs => rw [heq]
-  rw [cardFactors_mul hp.ne_zero (by omega), cardFactors_eq_one_iff_prime.mpr hp]
-  omega
-
-/-- `(minFac m)^Ω(m) ≤ m`. -/
-lemma minFac_pow_cardFactors_le {m : ℕ} (hm : 1 ≤ m) : m.minFac ^ Ω m ≤ m := by
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-  rcases (show m = 1 ∨ 2 ≤ m by omega) with rfl | h2
-  · simp
-  · obtain ⟨heq, hp, hy, hlt, hΩ⟩ := sd_minFac_split h2
-    set p := m.minFac
-    set y := m / p
-    have hyb := ih y hlt hy
-    have hpy : p ^ Ω y ≤ y := by
-      rcases (show y = 1 ∨ 2 ≤ y by omega) with h1 | hy2
-      · rw [h1]; simp
-      · have hle : p ≤ y.minFac := by
-          apply Nat.minFac_le_of_dvd (Nat.minFac_prime (by omega)).two_le
-          exact (Nat.minFac_dvd y).trans (heq ▸ Dvd.intro_left p rfl)
-        exact (Nat.pow_le_pow_left hle _).trans hyb
-    rw [hΩ, pow_succ]
-    calc p ^ Ω y * p ≤ y * p := Nat.mul_le_mul_right _ hpy
-      _ = m := by rw [mul_comm]; exact heq.symm
-
-/-- The geometric-mean claim: a divisor with exactly `j` prime factors and `d^K ≤ m^j`. -/
-theorem exists_small_divisor {m j K : ℕ} (hm : 1 ≤ m) (hjK : j ≤ K) (hK : K ≤ Ω m) :
-    ∃ d, d ∣ m ∧ Ω d = j ∧ d ^ K ≤ m ^ j := by
-  induction m using Nat.strong_induction_on generalizing j K with
-  | _ m ih =>
-  rcases Nat.eq_zero_or_pos j with rfl | hj
-  · exact ⟨1, one_dvd _, by simp, by simp⟩
-  have hm2 : 2 ≤ m := by
-    by_contra h
-    have : m = 1 := by omega
-    subst this; simp at hK; omega
-  obtain ⟨heq, hp, hy, hlt, hΩ⟩ := sd_minFac_split hm2
-  set p := m.minFac
-  set y := m / p
-  obtain ⟨d', hd'y, hΩd', hd'pow⟩ :=
-    ih y hlt hy (j := j - 1) (K := K - 1) (by omega) (by omega)
-  refine ⟨p * d', ?_, ?_, ?_⟩
-  · rw [heq]; exact Nat.mul_dvd_mul_left p hd'y
-  · rw [cardFactors_mul hp.ne_zero (by rintro rfl; simp at hd'y; omega),
-      cardFactors_eq_one_iff_prime.mpr hp, hΩd']; omega
-  · -- B: p^(K-1) ≤ y
-    have hB : p ^ (K - 1) ≤ y := by
-      have h1 : p ^ (K - 1) ≤ p ^ Ω y := Nat.pow_le_pow_right hp.pos (by omega)
-      have h2 : p ^ Ω y ≤ y := by
-        rcases (show y = 1 ∨ 2 ≤ y by omega) with h1 | hy2
-        · rw [h1]; simp
-        · have hle : p ≤ y.minFac := by
-            apply Nat.minFac_le_of_dvd (Nat.minFac_prime (by omega)).two_le
-            exact (Nat.minFac_dvd y).trans (heq ▸ Dvd.intro_left p rfl)
-          exact (Nat.pow_le_pow_left hle _).trans (minFac_pow_cardFactors_le hy)
-      exact h1.trans h2
-    rw [heq]
-    rcases (show K = 1 ∨ 2 ≤ K by omega) with hK1 | hK2
-    · -- K = 1, j = 1, d' = 1
-      subst hK1
-      have hj1 : j = 1 := by omega
-      subst hj1
-      have : d' = 1 := by
-        simp at hΩd'
-        rcases Nat.eq_zero_or_pos d' with h0 | h0
-        · subst h0; simp at hd'y; omega
-        · rcases (show d' = 1 ∨ 2 ≤ d' by omega) with h | h
-          · exact h
-          · exfalso
-            have := cardFactors_pos_iff_one_lt.mpr (show 1 < d' by omega)
-            omega
-      subst this
-      simp only [mul_one, pow_one]
-      exact Nat.le_mul_of_pos_right p (by omega)
-    · -- raise both sides to the (K-1)-th power
-      have hK1 : K - 1 ≠ 0 := by omega
-      rw [← pow_le_pow_iff_left₀ (Nat.zero_le _) (Nat.zero_le _) hK1]
-      simp only [← pow_mul, mul_pow]
-      -- (p^K)^(K-1) (d'^K)^(K-1) ≤ (p^j)^(K-1) (y^j)^(K-1)
-      have hA : d' ^ (K * (K - 1)) ≤ y ^ (K * (j - 1)) := by
-        rw [mul_comm K (K - 1), mul_comm K (j - 1), pow_mul, pow_mul]
-        exact Nat.pow_le_pow_left hd'pow K
-      have hBB : p ^ ((K - j) * (K - 1)) ≤ y ^ (K - j) := by
-        rw [mul_comm, pow_mul]; exact Nat.pow_le_pow_left hB _
-      -- exponents bookkeeping
-      have e1 : K * (K - 1) = j * (K - 1) + (K - j) * (K - 1) := by
-        rw [← add_mul]; congr 1; omega
-      have e2 : j * (K - 1) = K * (j - 1) + (K - j) := by
-        obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
-        obtain ⟨K', rfl⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
-        simp only [Nat.add_sub_cancel]
-        rw [show K' + 1 - (j' + 1) = K' - j' by omega]
-        have : j' ≤ K' := by omega
-        zify [this]; ring
-      calc p ^ (K * (K - 1)) * d' ^ (K * (K - 1))
-          = p ^ (j * (K - 1)) * p ^ ((K - j) * (K - 1)) * d' ^ (K * (K - 1)) := by
-            rw [← pow_add, ← e1]
-        _ ≤ p ^ (j * (K - 1)) * y ^ (K - j) * y ^ (K * (j - 1)) :=
-            Nat.mul_le_mul (Nat.mul_le_mul_left _ hBB) hA
-        _ = p ^ (j * (K - 1)) * y ^ (j * (K - 1)) := by rw [e2, pow_add]; ring
-
-/-- Multiples of `d` in `[a, a+H)` number at most `H/d + 1`. -/
-lemma card_multiples_Ico_le {a H d : ℕ} (ha : 1 ≤ a) (hd : 1 ≤ d) :
-    ((Finset.Ico a (a + H)).filter (fun m => d ∣ m)).card ≤ H / d + 1 := by
-  classical
-  set x := a - 1
-  have hsub : (Finset.Ico a (a + H)).filter (fun m => d ∣ m) ⊆
-      ((Finset.Ioc 0 (x + H)).filter (fun m => d ∣ m)) \ ((Finset.Ioc 0 x).filter (fun m => d ∣ m)) := by
-    intro m hm
-    simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_sdiff, Finset.mem_Ioc] at hm ⊢
-    refine ⟨⟨⟨by omega, by omega⟩, hm.2⟩, ?_⟩
-    rintro ⟨⟨_, h⟩, _⟩; omega
-  have hsub2 : (Finset.Ioc 0 x).filter (fun m => d ∣ m) ⊆ (Finset.Ioc 0 (x + H)).filter (fun m => d ∣ m) := by
-    intro m hm
-    simp only [Finset.mem_filter, Finset.mem_Ioc] at hm ⊢
-    exact ⟨⟨hm.1.1, by omega⟩, hm.2⟩
-  have hc := Finset.card_le_card hsub
-  rw [Finset.card_sdiff_of_subset hsub2, Nat.Ioc_filter_dvd_card_eq_div,
-    Nat.Ioc_filter_dvd_card_eq_div] at hc
-  have hdp : 0 < d := hd
-  have h1 := Nat.lt_div_mul_add (a := x) hdp
-  have h2 := Nat.lt_div_mul_add (a := H) hdp
-  have h3 : (x + H) / d < x / d + H / d + 2 := by
-    rw [Nat.div_lt_iff_lt_mul hdp]
-    have : (x / d + H / d + 2) * d = x / d * d + H / d * d + 2 * d := by ring
-    rw [this]; omega
-  generalize (x + H) / d = q3 at hc h3
-  generalize x / d = q1 at hc h3
-  generalize H / d = q2 at hc h3 ⊢
-  omega
-
-/-- Covering count by a finite family of moduli. -/
-theorem card_covered_le {a H : ℕ} (ha : 1 ≤ a) (𝒟 : Finset ℕ) (h𝒟 : ∀ d ∈ 𝒟, 1 ≤ d) :
-    ((Finset.Ico a (a + H)).filter (fun m => ∃ d ∈ 𝒟, d ∣ m)).card ≤ ∑ d ∈ 𝒟, (H / d + 1) := by
-  classical
-  have hsub : (Finset.Ico a (a + H)).filter (fun m => ∃ d ∈ 𝒟, d ∣ m) ⊆
-      𝒟.biUnion (fun d => (Finset.Ico a (a + H)).filter (fun m => d ∣ m)) := by
-    intro m hm
-    simp only [Finset.mem_filter, Finset.mem_biUnion] at hm ⊢
-    obtain ⟨hI, d, hd, hdm⟩ := hm
-    exact ⟨d, hd, hI, hdm⟩
-  calc _ ≤ _ := Finset.card_le_card hsub
-    _ ≤ ∑ d ∈ 𝒟, ((Finset.Ico a (a + H)).filter (fun m => d ∣ m)).card := Finset.card_biUnion_le
-    _ ≤ ∑ d ∈ 𝒟, (H / d + 1) :=
-        Finset.sum_le_sum fun d hd => card_multiples_Ico_le ha (h𝒟 d hd)
-
-/-- The small-divisor family. -/
-def smallDiv (D j : ℕ) : Finset ℕ := (Finset.Icc 1 D).filter (fun d => Ω d = j)
-
-/-- Integers with at least `K` prime factors in `[a, a+H) ⊆ [1, N+2)` are covered by `smallDiv D j`. -/
-theorem card_bigOmega_le {a H N K j D : ℕ} (ha : 1 ≤ a) (haH : a + H ≤ N + 2) (hK : 1 ≤ K)
-    (hjK : j ≤ K) (hD : (N + 1) ^ j ≤ D ^ K) :
-    ((Finset.Ico a (a + H)).filter (fun m => K ≤ Ω m)).card ≤
-      ∑ d ∈ smallDiv D j, (H / d + 1) := by
-  classical
-  refine le_trans (Finset.card_le_card ?_) (card_covered_le ha (smallDiv D j) ?_)
-  · intro m hm
-    simp only [Finset.mem_filter, Finset.mem_Ico] at hm ⊢
-    obtain ⟨⟨hma, hmH⟩, hΩ⟩ := hm
-    refine ⟨⟨hma, hmH⟩, ?_⟩
-    obtain ⟨d, hdm, hΩd, hpow⟩ := exists_small_divisor (by omega : 1 ≤ m) hjK hΩ
-    have hd1 : 1 ≤ d := Nat.pos_of_dvd_of_pos hdm (by omega)
-    have hdD : d ≤ D := by
-      have : d ^ K ≤ D ^ K :=
-        hpow.trans ((Nat.pow_le_pow_left (by omega : m ≤ N + 1) j).trans hD)
-      exact (pow_le_pow_iff_left₀ (Nat.zero_le _) (Nat.zero_le _) (by omega)).mp this
-    refine ⟨d, ?_, hdm⟩
-    simp only [smallDiv, Finset.mem_filter, Finset.mem_Icc]
-    exact ⟨⟨hd1, hdD⟩, hΩd⟩
-  · intro d hd
-    simp only [smallDiv, Finset.mem_filter, Finset.mem_Icc] at hd
-    exact hd.1.1
-
-/-- Real form: `#{m ∈ [a, a+H) : K ≤ Ω m} ≤ H · Σ_{d ∈ smallDiv D j} 1/d + D`. -/
-theorem card_bigOmega_le_real {a H N K j D : ℕ} (ha : 1 ≤ a) (haH : a + H ≤ N + 2) (hK : 1 ≤ K)
-    (hjK : j ≤ K) (hD : (N + 1) ^ j ≤ D ^ K) :
-    (((Finset.Ico a (a + H)).filter (fun m => K ≤ Ω m)).card : ℝ) ≤
-      H * ∑ d ∈ smallDiv D j, (1 / (d : ℝ)) + D := by
-  have h := card_bigOmega_le ha haH hK hjK hD
-  have hcast : (((Finset.Ico a (a + H)).filter (fun m => K ≤ Ω m)).card : ℝ) ≤
-      ∑ d ∈ smallDiv D j, ((H / d : ℕ) + 1 : ℝ) := by exact_mod_cast h
-  refine hcast.trans ?_
-  rw [Finset.sum_add_distrib, Finset.mul_sum]
-  gcongr with d hd
-  · rw [mul_one_div]; exact Nat.cast_div_le
-  · simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
-    have : (smallDiv D j).card ≤ D := by
-      calc (smallDiv D j).card ≤ (Finset.Icc 1 D).card := Finset.card_filter_le _ _
-        _ = D := by simp
-    exact_mod_cast this
-
-end FactorCounting
 
 end M_FactorCounting_NT_SmallDivisor
 
@@ -1776,31 +1256,6 @@ lemma winP_eq_sum {T N v : ℕ} (hv : v ≠ 0) :
 
 end Window
 
-open scoped ArithmeticFunction.Omega in
-/-- Glue L5 → L6: the small-divisor count gives the window density for `Φ = (Ω · < K)`. -/
-theorem windowDensity_of_smallDiv {N E K j D : ℕ} {R η : ℝ} (hK : 1 ≤ K) (hjK : j ≤ K)
-    (hD : (N + 1) ^ j ≤ D ^ K) (hR : ∑ d ∈ smallDiv D j, (1 / (d : ℝ)) ≤ R) (hE : 1 ≤ E)
-    (hη : R + D / E ≤ η) :
-    WindowDensity (fun y => Ω y < K) N E η := by
-  intro a H ha haH hEH
-  have hfil : (Finset.Ico a (a + H)).filter (fun y => ¬ (Ω y < K)) =
-      (Finset.Ico a (a + H)).filter (fun y => K ≤ Ω y) := by
-    ext y; simp only [Finset.mem_filter, not_lt]
-  rw [hfil]
-  have h := card_bigOmega_le_real ha haH hK hjK hD
-  have hE0 : (0 : ℝ) < E := by exact_mod_cast hE
-  have hHE : (E : ℝ) ≤ H := by exact_mod_cast hEH
-  have hH0 : (0 : ℝ) ≤ H := le_trans hE0.le hHE
-  have hDE : (D : ℝ) ≤ H * (D / E) := by
-    rw [mul_div_assoc', le_div_iff₀ hE0]
-    have : (0 : ℝ) ≤ D := by positivity
-    nlinarith
-  calc _ ≤ H * ∑ d ∈ smallDiv D j, (1 / (d : ℝ)) + D := h
-    _ ≤ H * R + H * (D / E) := by gcongr
-    _ = H * (R + D / E) := by ring
-    _ ≤ H * η := by gcongr
-    _ = η * H := by ring
-
 end FactorCounting
 
 end M_FactorCounting_WindowCounter
@@ -1923,18 +1378,6 @@ theorem pair_injective : Function.Injective (fun n => (F n, F (n + 1))) := by
   rcases Nat.lt_or_gt_of_ne hne with h | h
   · have := succ_lt_succ h rfl h1.symm; omega
   · have := succ_lt_succ h rfl h1; omega
-
-theorem distinct_values_sq (N : ℕ) : N ≤ ((Finset.range (N + 1)).image F).card ^ 2 := by
-  set V := (Finset.range (N + 1)).image F
-  have hmaps : ∀ n ∈ Finset.range N, (F n, F (n + 1)) ∈ V ×ˢ V := by
-    intro n hn
-    rw [Finset.mem_range] at hn
-    simp only [Finset.mem_product, V, Finset.mem_image, Finset.mem_range]
-    exact ⟨⟨n, by omega, rfl⟩, ⟨n + 1, by omega, rfl⟩⟩
-  have := Finset.card_le_card_of_injOn (fun n => (F n, F (n + 1))) hmaps
-    (fun a _ b _ h => pair_injective h)
-  rw [Finset.card_range, Finset.card_product] at this
-  rw [sq]; exact this
 
 end FactorCounting
 
@@ -2678,7 +2121,6 @@ theorem count_multiples (a L d : ℕ) (hd : 1 ≤ d) :
     nlinarith
   omega
 
-
 /-- divisors with `Ω = j` up to `B`. -/
 def Dset (j B : ℕ) : Finset ℕ := (Finset.Icc 1 B).filter (fun d => Ω d = j)
 
@@ -2732,7 +2174,6 @@ theorem recip_Dset_le {j B mm : ℕ} (hmm : 1 ≤ mm) (hB : B ≤ 2 ^ mm) :
     norm_num
   rw [heq]
   apply mul_le_mul_of_nonneg_left (le_trans hR hE) (by positivity)
-
 
 /-! ### Parameters and the final statement -/
 
@@ -2892,13 +2333,6 @@ namespace FactorCounting.NT
 open ArithmeticFunction
 open scoped ArithmeticFunction.Omega
 
-theorem recip_smallDiv_le {j D mm : ℕ} (hmm : 1 ≤ mm) (hD : D ≤ 2 ^ mm) :
-    ∑ d ∈ FactorCounting.smallDiv D j, (1 / (d : ℝ)) ≤
-      (2 / 3 : ℝ) ^ j * (4 * Real.exp 12 * (mm : ℝ) ^ 12) := by
-  have h : FactorCounting.smallDiv D j = Dset j D := rfl
-  rw [h]
-  exact recip_Dset_le hmm hD
-
 /-- the density constant `η = 1/(4(log₂ N + 1))`. -/
 noncomputable def etaD (N : ℕ) : ℝ := 1 / (4 * ((Nat.log 2 N : ℝ) + 1))
 
@@ -2940,7 +2374,6 @@ theorem windowDensity_eventually : ∃ N₀, ∀ N, N₀ ≤ N →
   unfold etaD
   rw [div_mul_eq_mul_div, one_mul, le_div_iff₀ (by positivity)]
   linarith
-
 
 /-- The bridge in the literal form consumed by `theoremF_core` (`hdens`); note
 `etaD N = 1 / (4 * ((Nat.log 2 N : ℝ) + 1))` is definitionally `NT.Sizes.ηp N`, so the remaining
@@ -3101,7 +2534,7 @@ lemma Hs_le (N : ℕ) : ∑ t ∈ Icc 2 (N + 1), (1 : ℝ) / t ≤ (Lg N : ℝ) 
 /-! ### The size conditions -/
 
 /-- `(N+1)/(2^h) ≤ 2^(L+1-h)` for `h ≤ L+1`. -/
-lemma div_pow_le (N h : ℕ) (hh : h ≤ Lg N + 1) : (N + 1) / 2 ^ h ≤ 2 ^ (Lg N + 1 - h) := by
+lemma div_pow_le (N h : ℕ) (hh : h ≤ Lg N + 1 := by omega) : (N + 1) / 2 ^ h ≤ 2 ^ (Lg N + 1 - h) := by
   have hle : N + 1 ≤ 2 ^ (Lg N + 1) := lt_two_pow_Lg N
   calc (N + 1) / 2 ^ h ≤ 2 ^ (Lg N + 1) / 2 ^ h := Nat.div_le_div_right hle
     _ = 2 ^ (Lg N + 1 - h) := Nat.pow_div hh (by norm_num)
@@ -3119,9 +2552,9 @@ theorem hbig_eventually : ∃ N0 : ℕ, ∀ N : ℕ, N ≥ N0 →
   rw [hDp]
   have hA : (N + 1) / (Hp N + 1) ≤ 2 ^ (L + 1 - h) := by
     calc (N + 1) / (Hp N + 1) ≤ (N + 1) / Hp N := Nat.div_le_div_left (by omega) (by unfold Hp; positivity)
-      _ ≤ 2 ^ (L + 1 - h) := div_pow_le N h (by omega)
+      _ ≤ 2 ^ (L + 1 - h) := div_pow_le N h
   have hB : (N + 1) / 2 ^ d + 1 ≤ 2 ^ (L + 2 - d) := by
-    have := div_pow_le N d (by omega)
+    have := div_pow_le N d
     change (N + 1) / 2 ^ d ≤ 2 ^ (L + 1 - d) at this
     have h1 : 1 ≤ 2 ^ (L + 1 - d) := Nat.one_le_two_pow
     have e : 2 ^ (L + 2 - d) = 2 * 2 ^ (L + 1 - d) := by

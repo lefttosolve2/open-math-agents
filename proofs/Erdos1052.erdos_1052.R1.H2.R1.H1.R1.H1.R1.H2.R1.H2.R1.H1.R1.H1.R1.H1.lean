@@ -1,7 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1_H1_R1
 import Mathlib
 
-
 -- Reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1
 -- Splits step H1 of Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1 (3 is the only repeated odd prime of n, its exponent is 13,
 -- a = padicValNat 2 n >= 262 is odd, the parent's sieve conditions, and some prime q in [401, 3613] of the
@@ -68,7 +67,7 @@ def H2 : Prop :=
     (((padicValNat 2 n).primeFactors.filter (fun p => p % 3 = 2)).card ≤ 8) →
     padicValNat 2 n ≤ A
 
-theorem gd {a b : ℕ} (h : b % a = 0) : a ∣ b := Nat.dvd_of_mod_eq_zero h
+theorem gd {a b : ℕ} (h : b % a = 0 := by decide +kernel) : a ∣ b := Nat.dvd_of_mod_eq_zero h
 
 theorem gb_lucas_cert (p a : ℕ) (fs : List (ℕ × ℕ))
     (hprod : p - 1 = (fs.map fun x => x.1 ^ x.2).prod)
@@ -83,7 +82,6 @@ theorem gb_lucas_cert (p a : ℕ) (fs : List (ℕ × ℕ))
   have hqx : q = x.1 := (Nat.prime_dvd_prime_iff_eq hq (hprime x hx)).mp (hq.dvd_of_dvd_pow hqy)
   subst hqx
   exact hne x hx
-
 
 set_option maxRecDepth 100000 in
 theorem gbp_37452571239931 : Nat.Prime 37452571239931 :=
@@ -1515,10 +1513,10 @@ theorem gbk_431 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (431) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g37452571239931 : 37452571239931 ∈ P := S2 37452571239931 gbp_37452571239931 (by norm_num) (hnz (by norm_num)) (R 37452571239931 (gd (by decide +kernel)))
-  have g67 : 67 ∈ P := S1 67 (by norm_num) (by norm_num) (hnz (by norm_num)) 37452571239931 g37452571239931 (gd (by decide +kernel))
+  have g37452571239931 : 37452571239931 ∈ P := S2 37452571239931 gbp_37452571239931 (by norm_num) (hnz (by norm_num)) (R 37452571239931 (gd))
+  have g67 : 67 ∈ P := S1 67 (by norm_num) (by norm_num) (hnz (by norm_num)) 37452571239931 g37452571239931 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 67 g67 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 67 g67 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1529,10 +1527,10 @@ theorem gbk_463 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (463) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g76834966209858049526107 : 76834966209858049526107 ∈ P := S2 76834966209858049526107 gbp_76834966209858049526107 (by norm_num) (hnz (by norm_num)) (R 76834966209858049526107 (gd (by decide +kernel)))
-  have g37 : 37 ∈ P := S1 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 76834966209858049526107 g76834966209858049526107 (gd (by decide +kernel))
+  have g76834966209858049526107 : 76834966209858049526107 ∈ P := S2 76834966209858049526107 gbp_76834966209858049526107 (by norm_num) (hnz (by norm_num)) (R 76834966209858049526107 (gd))
+  have g37 : 37 ∈ P := S1 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 76834966209858049526107 g76834966209858049526107 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 37 g37 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 37 g37 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1543,12 +1541,12 @@ theorem gbk_491 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (491) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g15395951896033322050978817 : 15395951896033322050978817 ∈ P := S2 15395951896033322050978817 gbp_15395951896033322050978817 (by norm_num) (hnz (by norm_num)) (R 15395951896033322050978817 (gd (by decide +kernel)))
-  have g6337 : 6337 ∈ P := S1 6337 (by norm_num) (by norm_num) (hnz (by norm_num)) 15395951896033322050978817 g15395951896033322050978817 (gd (by decide +kernel))
-  have g3169 : 3169 ∈ P := S1 3169 (by norm_num) (by norm_num) (hnz (by norm_num)) 6337 g6337 (gd (by decide +kernel))
+  have g15395951896033322050978817 : 15395951896033322050978817 ∈ P := S2 15395951896033322050978817 gbp_15395951896033322050978817 (by norm_num) (hnz (by norm_num)) (R 15395951896033322050978817 (gd))
+  have g6337 : 6337 ∈ P := S1 6337 (by norm_num) (by norm_num) (hnz (by norm_num)) 15395951896033322050978817 g15395951896033322050978817 (gd)
+  have g3169 : 3169 ∈ P := S1 3169 (by norm_num) (by norm_num) (hnz (by norm_num)) 6337 g6337 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 3169 g3169 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 3169 g3169 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1559,9 +1557,9 @@ theorem gbk_521 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (521) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g443418473521 : 443418473521 ∈ P := S2 443418473521 gbp_443418473521 (by norm_num) (hnz (by norm_num)) (R 443418473521 (gd (by decide +kernel)))
-  have g300012499 : 300012499 ∈ P := S1 300012499 gbp_300012499 (by norm_num) (hnz (by norm_num)) 443418473521 g443418473521 (gd (by decide +kernel))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 300012499 g300012499 (gd (by decide +kernel))
+  have g443418473521 : 443418473521 ∈ P := S2 443418473521 gbp_443418473521 (by norm_num) (hnz (by norm_num)) (R 443418473521 (gd))
+  have g300012499 : 300012499 ∈ P := S1 300012499 gbp_300012499 (by norm_num) (hnz (by norm_num)) 443418473521 g443418473521 (gd)
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 300012499 g300012499 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1572,8 +1570,8 @@ theorem gbk_547 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (547) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g1533926272849 : 1533926272849 ∈ P := S2 1533926272849 gbp_1533926272849 (by norm_num) (hnz (by norm_num)) (R 1533926272849 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1533926272849 g1533926272849 (gd (by decide +kernel))
+  have g1533926272849 : 1533926272849 ∈ P := S2 1533926272849 gbp_1533926272849 (by norm_num) (hnz (by norm_num)) (R 1533926272849 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1533926272849 g1533926272849 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1584,10 +1582,10 @@ theorem gbk_563 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (563) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g522114085011580241 : 522114085011580241 ∈ P := S2 522114085011580241 gbp_522114085011580241 (by norm_num) (hnz (by norm_num)) (R 522114085011580241 (gd (by decide +kernel)))
-  have g37 : 37 ∈ P := S1 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 522114085011580241 g522114085011580241 (gd (by decide +kernel))
+  have g522114085011580241 : 522114085011580241 ∈ P := S2 522114085011580241 gbp_522114085011580241 (by norm_num) (hnz (by norm_num)) (R 522114085011580241 (gd))
+  have g37 : 37 ∈ P := S1 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 522114085011580241 g522114085011580241 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 37 g37 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 37 g37 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1598,10 +1596,10 @@ theorem gbk_571 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (571) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g73205584889 : 73205584889 ∈ P := S2 73205584889 gbp_73205584889 (by norm_num) (hnz (by norm_num)) (R 73205584889 (gd (by decide +kernel)))
-  have g67 : 67 ∈ P := S1 67 (by norm_num) (by norm_num) (hnz (by norm_num)) 73205584889 g73205584889 (gd (by decide +kernel))
+  have g73205584889 : 73205584889 ∈ P := S2 73205584889 gbp_73205584889 (by norm_num) (hnz (by norm_num)) (R 73205584889 (gd))
+  have g67 : 67 ∈ P := S1 67 (by norm_num) (by norm_num) (hnz (by norm_num)) 73205584889 g73205584889 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 67 g67 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 67 g67 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1613,8 +1611,8 @@ theorem gbk_601 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (601) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g9293424294571360217 : 9293424294571360217 ∈ P := S2 9293424294571360217 gbp_9293424294571360217 (by norm_num) (hnz (by norm_num)) (R 9293424294571360217 (gd (by decide +kernel)))
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 9293424294571360217 g9293424294571360217 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g9293424294571360217 : 9293424294571360217 ∈ P := S2 9293424294571360217 gbp_9293424294571360217 (by norm_num) (hnz (by norm_num)) (R 9293424294571360217 (gd))
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 9293424294571360217 g9293424294571360217 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1625,10 +1623,10 @@ theorem gbk_643 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (643) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g1081756861144651 : 1081756861144651 ∈ P := S2 1081756861144651 gbp_1081756861144651 (by norm_num) (hnz (by norm_num)) (R 1081756861144651 (gd (by decide +kernel)))
-  have g87523 : 87523 ∈ P := S1 87523 (by norm_num) (by norm_num) (hnz (by norm_num)) 1081756861144651 g1081756861144651 (gd (by decide +kernel))
-  have g21881 : 21881 ∈ P := S1 21881 (by norm_num) (by norm_num) (hnz (by norm_num)) 87523 g87523 (gd (by decide +kernel))
-  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1081756861144651 g1081756861144651 21881 g21881 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g1081756861144651 : 1081756861144651 ∈ P := S2 1081756861144651 gbp_1081756861144651 (by norm_num) (hnz (by norm_num)) (R 1081756861144651 (gd))
+  have g87523 : 87523 ∈ P := S1 87523 (by norm_num) (by norm_num) (hnz (by norm_num)) 1081756861144651 g1081756861144651 (gd)
+  have g21881 : 21881 ∈ P := S1 21881 (by norm_num) (by norm_num) (hnz (by norm_num)) 87523 g87523 (gd)
+  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1081756861144651 g1081756861144651 21881 g21881 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1639,8 +1637,8 @@ theorem gbk_691 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (691) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g4668478921 : 4668478921 ∈ P := S2 4668478921 gbp_4668478921 (by norm_num) (hnz (by norm_num)) (R 4668478921 (gd (by decide +kernel)))
-  exact S6 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 4668478921 g4668478921 (gd (by decide +kernel))
+  have g4668478921 : 4668478921 ∈ P := S2 4668478921 gbp_4668478921 (by norm_num) (hnz (by norm_num)) (R 4668478921 (gd))
+  exact S6 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 4668478921 g4668478921 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1651,9 +1649,9 @@ theorem gbk_709 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (709) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g5045586197318561 : 5045586197318561 ∈ P := S2 5045586197318561 gbp_5045586197318561 (by norm_num) (hnz (by norm_num)) (R 5045586197318561 (gd (by decide +kernel)))
-  have g1637 : 1637 ∈ P := S1 1637 (by norm_num) (by norm_num) (hnz (by norm_num)) 5045586197318561 g5045586197318561 (gd (by decide +kernel))
-  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 5045586197318561 g5045586197318561 1637 g1637 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g5045586197318561 : 5045586197318561 ∈ P := S2 5045586197318561 gbp_5045586197318561 (by norm_num) (hnz (by norm_num)) (R 5045586197318561 (gd))
+  have g1637 : 1637 ∈ P := S1 1637 (by norm_num) (by norm_num) (hnz (by norm_num)) 5045586197318561 g5045586197318561 (gd)
+  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 5045586197318561 g5045586197318561 1637 g1637 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1664,9 +1662,9 @@ theorem gbk_733 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (733) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g396485324677401403 : 396485324677401403 ∈ P := S2 396485324677401403 gbp_396485324677401403 (by norm_num) (hnz (by norm_num)) (R 396485324677401403 (gd (by decide +kernel)))
-  have g20659087567 : 20659087567 ∈ P := S1 20659087567 gbp_20659087567 (by norm_num) (hnz (by norm_num)) 396485324677401403 g396485324677401403 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 20659087567 g20659087567 (gd (by decide +kernel))
+  have g396485324677401403 : 396485324677401403 ∈ P := S2 396485324677401403 gbp_396485324677401403 (by norm_num) (hnz (by norm_num)) (R 396485324677401403 (gd))
+  have g20659087567 : 20659087567 ∈ P := S1 20659087567 gbp_20659087567 (by norm_num) (hnz (by norm_num)) 396485324677401403 g396485324677401403 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 20659087567 g20659087567 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1677,8 +1675,8 @@ theorem gbk_757 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (757) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g417817067 : 417817067 ∈ P := S2 417817067 gbp_417817067 (by norm_num) (hnz (by norm_num)) (R 417817067 (gd (by decide +kernel)))
-  exact S6 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 417817067 g417817067 (gd (by decide +kernel))
+  have g417817067 : 417817067 ∈ P := S2 417817067 gbp_417817067 (by norm_num) (hnz (by norm_num)) (R 417817067 (gd))
+  exact S6 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 417817067 g417817067 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1689,8 +1687,8 @@ theorem gbk_761 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (761) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g1485778288798957523 : 1485778288798957523 ∈ P := S2 1485778288798957523 gbp_1485778288798957523 (by norm_num) (hnz (by norm_num)) (R 1485778288798957523 (gd (by decide +kernel)))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1485778288798957523 g1485778288798957523 (gd (by decide +kernel))
+  have g1485778288798957523 : 1485778288798957523 ∈ P := S2 1485778288798957523 gbp_1485778288798957523 (by norm_num) (hnz (by norm_num)) (R 1485778288798957523 (gd))
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1485778288798957523 g1485778288798957523 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1701,8 +1699,8 @@ theorem gbk_811 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (811) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g7102927740195899 : 7102927740195899 ∈ P := S2 7102927740195899 gbp_7102927740195899 (by norm_num) (hnz (by norm_num)) (R 7102927740195899 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 7102927740195899 g7102927740195899 (gd (by decide +kernel))
+  have g7102927740195899 : 7102927740195899 ∈ P := S2 7102927740195899 gbp_7102927740195899 (by norm_num) (hnz (by norm_num)) (R 7102927740195899 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 7102927740195899 g7102927740195899 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1713,10 +1711,10 @@ theorem gbk_829 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (829) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g131147801 : 131147801 ∈ P := S2 131147801 gbp_131147801 (by norm_num) (hnz (by norm_num)) (R 131147801 (gd (by decide +kernel)))
-  have g1009 : 1009 ∈ P := S1 1009 (by norm_num) (by norm_num) (hnz (by norm_num)) 131147801 g131147801 (gd (by decide +kernel))
-  have g29 : 29 ∈ P := S1 29 (by norm_num) (by norm_num) (hnz (by norm_num)) 131147801 g131147801 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 29 g29 1009 g1009 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g131147801 : 131147801 ∈ P := S2 131147801 gbp_131147801 (by norm_num) (hnz (by norm_num)) (R 131147801 (gd))
+  have g1009 : 1009 ∈ P := S1 1009 (by norm_num) (by norm_num) (hnz (by norm_num)) 131147801 g131147801 (gd)
+  have g29 : 29 ∈ P := S1 29 (by norm_num) (by norm_num) (hnz (by norm_num)) 131147801 g131147801 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 29 g29 1009 g1009 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1728,8 +1726,8 @@ theorem gbk_839 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (839) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g1377062372371126895706481139 : 1377062372371126895706481139 ∈ P := S2 1377062372371126895706481139 gbp_1377062372371126895706481139 (by norm_num) (hnz (by norm_num)) (R 1377062372371126895706481139 (gd (by decide +kernel)))
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 1377062372371126895706481139 g1377062372371126895706481139 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g1377062372371126895706481139 : 1377062372371126895706481139 ∈ P := S2 1377062372371126895706481139 gbp_1377062372371126895706481139 (by norm_num) (hnz (by norm_num)) (R 1377062372371126895706481139 (gd))
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 1377062372371126895706481139 g1377062372371126895706481139 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1740,9 +1738,9 @@ theorem gbk_863 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (863) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g535070645969 : 535070645969 ∈ P := S2 535070645969 gbp_535070645969 (by norm_num) (hnz (by norm_num)) (R 535070645969 (gd (by decide +kernel)))
-  have g29 : 29 ∈ P := S1 29 (by norm_num) (by norm_num) (hnz (by norm_num)) 535070645969 g535070645969 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 535070645969 g535070645969 29 g29 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g535070645969 : 535070645969 ∈ P := S2 535070645969 gbp_535070645969 (by norm_num) (hnz (by norm_num)) (R 535070645969 (gd))
+  have g29 : 29 ∈ P := S1 29 (by norm_num) (by norm_num) (hnz (by norm_num)) 535070645969 g535070645969 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 535070645969 g535070645969 29 g29 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1753,8 +1751,8 @@ theorem gbk_907 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (907) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g8156908781432775187914049 : 8156908781432775187914049 ∈ P := S2 8156908781432775187914049 gbp_8156908781432775187914049 (by norm_num) (hnz (by norm_num)) (R 8156908781432775187914049 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 8156908781432775187914049 g8156908781432775187914049 (gd (by decide +kernel))
+  have g8156908781432775187914049 : 8156908781432775187914049 ∈ P := S2 8156908781432775187914049 gbp_8156908781432775187914049 (by norm_num) (hnz (by norm_num)) (R 8156908781432775187914049 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 8156908781432775187914049 g8156908781432775187914049 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1766,8 +1764,8 @@ theorem gbk_953 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (953) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g425796183929 : 425796183929 ∈ P := S2 425796183929 gbp_425796183929 (by norm_num) (hnz (by norm_num)) (R 425796183929 (gd (by decide +kernel)))
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 425796183929 g425796183929 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g425796183929 : 425796183929 ∈ P := S2 425796183929 gbp_425796183929 (by norm_num) (hnz (by norm_num)) (R 425796183929 (gd))
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 425796183929 g425796183929 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1778,9 +1776,9 @@ theorem gbk_983 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (983) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g880060241 : 880060241 ∈ P := S2 880060241 gbp_880060241 (by norm_num) (hnz (by norm_num)) (R 880060241 (gd (by decide +kernel)))
-  have g97 : 97 ∈ P := S1 97 (by norm_num) (by norm_num) (hnz (by norm_num)) 880060241 g880060241 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 97 g97 (gd (by decide +kernel))
+  have g880060241 : 880060241 ∈ P := S2 880060241 gbp_880060241 (by norm_num) (hnz (by norm_num)) (R 880060241 (gd))
+  have g97 : 97 ∈ P := S1 97 (by norm_num) (by norm_num) (hnz (by norm_num)) 880060241 g880060241 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 97 g97 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1791,9 +1789,9 @@ theorem gbk_1019 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1019) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g31309721343425737972332358633 : 31309721343425737972332358633 ∈ P := S2 31309721343425737972332358633 gbp_31309721343425737972332358633 (by norm_num) (hnz (by norm_num)) (R 31309721343425737972332358633 (gd (by decide +kernel)))
-  have g2311 : 2311 ∈ P := S1 2311 (by norm_num) (by norm_num) (hnz (by norm_num)) 31309721343425737972332358633 g31309721343425737972332358633 (gd (by decide +kernel))
-  exact S6 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 2311 g2311 (gd (by decide +kernel))
+  have g31309721343425737972332358633 : 31309721343425737972332358633 ∈ P := S2 31309721343425737972332358633 gbp_31309721343425737972332358633 (by norm_num) (hnz (by norm_num)) (R 31309721343425737972332358633 (gd))
+  have g2311 : 2311 ∈ P := S1 2311 (by norm_num) (by norm_num) (hnz (by norm_num)) 31309721343425737972332358633 g31309721343425737972332358633 (gd)
+  exact S6 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 2311 g2311 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1805,8 +1803,8 @@ theorem gbk_1033 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1033) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g24651922299337 : 24651922299337 ∈ P := S2 24651922299337 gbp_24651922299337 (by norm_num) (hnz (by norm_num)) (R 24651922299337 (gd (by decide +kernel)))
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 24651922299337 g24651922299337 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g24651922299337 : 24651922299337 ∈ P := S2 24651922299337 gbp_24651922299337 (by norm_num) (hnz (by norm_num)) (R 24651922299337 (gd))
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 24651922299337 g24651922299337 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1817,11 +1815,11 @@ theorem gbk_1051 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1051) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g26015176530521 : 26015176530521 ∈ P := S2 26015176530521 gbp_26015176530521 (by norm_num) (hnz (by norm_num)) (R 26015176530521 (gd (by decide +kernel)))
-  have g2131 : 2131 ∈ P := S1 2131 (by norm_num) (by norm_num) (hnz (by norm_num)) 26015176530521 g26015176530521 (gd (by decide +kernel))
-  have g41 : 41 ∈ P := S1 41 (by norm_num) (by norm_num) (hnz (by norm_num)) 2131 g2131 (gd (by decide +kernel))
-  have g13 : 13 ∈ P := S1 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 2131 g2131 (gd (by decide +kernel))
-  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 13 g13 41 g41 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g26015176530521 : 26015176530521 ∈ P := S2 26015176530521 gbp_26015176530521 (by norm_num) (hnz (by norm_num)) (R 26015176530521 (gd))
+  have g2131 : 2131 ∈ P := S1 2131 (by norm_num) (by norm_num) (hnz (by norm_num)) 26015176530521 g26015176530521 (gd)
+  have g41 : 41 ∈ P := S1 41 (by norm_num) (by norm_num) (hnz (by norm_num)) 2131 g2131 (gd)
+  have g13 : 13 ∈ P := S1 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 2131 g2131 (gd)
+  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 13 g13 41 g41 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1832,12 +1830,12 @@ theorem gbk_1069 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1069) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g7681945177 : 7681945177 ∈ P := S2 7681945177 gbp_7681945177 (by norm_num) (hnz (by norm_num)) (R 7681945177 (gd (by decide +kernel)))
-  have g7573 : 7573 ∈ P := S1 7573 (by norm_num) (by norm_num) (hnz (by norm_num)) 7681945177 g7681945177 (gd (by decide +kernel))
-  have g541 : 541 ∈ P := S1 541 (by norm_num) (by norm_num) (hnz (by norm_num)) 7573 g7573 (gd (by decide +kernel))
-  have g271 : 271 ∈ P := S1 271 (by norm_num) (by norm_num) (hnz (by norm_num)) 541 g541 (gd (by decide +kernel))
+  have g7681945177 : 7681945177 ∈ P := S2 7681945177 gbp_7681945177 (by norm_num) (hnz (by norm_num)) (R 7681945177 (gd))
+  have g7573 : 7573 ∈ P := S1 7573 (by norm_num) (by norm_num) (hnz (by norm_num)) 7681945177 g7681945177 (gd)
+  have g541 : 541 ∈ P := S1 541 (by norm_num) (by norm_num) (hnz (by norm_num)) 7573 g7573 (gd)
+  have g271 : 271 ∈ P := S1 271 (by norm_num) (by norm_num) (hnz (by norm_num)) 541 g541 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 271 g271 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 271 g271 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1848,10 +1846,10 @@ theorem gbk_1087 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1087) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g121398914459 : 121398914459 ∈ P := S2 121398914459 gbp_121398914459 (by norm_num) (hnz (by norm_num)) (R 121398914459 (gd (by decide +kernel)))
-  have g227 : 227 ∈ P := S1 227 (by norm_num) (by norm_num) (hnz (by norm_num)) 121398914459 g121398914459 (gd (by decide +kernel))
+  have g121398914459 : 121398914459 ∈ P := S2 121398914459 gbp_121398914459 (by norm_num) (hnz (by norm_num)) (R 121398914459 (gd))
+  have g227 : 227 ∈ P := S1 227 (by norm_num) (by norm_num) (hnz (by norm_num)) 121398914459 g121398914459 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 227 g227 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 227 g227 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1862,10 +1860,10 @@ theorem gbk_1091 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1091) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g4176767728322304092689 : 4176767728322304092689 ∈ P := S2 4176767728322304092689 gbp_4176767728322304092689 (by norm_num) (hnz (by norm_num)) (R 4176767728322304092689 (gd (by decide +kernel)))
-  have g2617 : 2617 ∈ P := S1 2617 (by norm_num) (by norm_num) (hnz (by norm_num)) 4176767728322304092689 g4176767728322304092689 (gd (by decide +kernel))
+  have g4176767728322304092689 : 4176767728322304092689 ∈ P := S2 4176767728322304092689 gbp_4176767728322304092689 (by norm_num) (hnz (by norm_num)) (R 4176767728322304092689 (gd))
+  have g2617 : 2617 ∈ P := S1 2617 (by norm_num) (by norm_num) (hnz (by norm_num)) 4176767728322304092689 g4176767728322304092689 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 2617 g2617 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 2617 g2617 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1876,9 +1874,9 @@ theorem gbk_1109 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1109) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g4498094107721 : 4498094107721 ∈ P := S2 4498094107721 gbp_4498094107721 (by norm_num) (hnz (by norm_num)) (R 4498094107721 (gd (by decide +kernel)))
-  have g599 : 599 ∈ P := S1 599 (by norm_num) (by norm_num) (hnz (by norm_num)) 4498094107721 g4498094107721 (gd (by decide +kernel))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 599 g599 (gd (by decide +kernel))
+  have g4498094107721 : 4498094107721 ∈ P := S2 4498094107721 gbp_4498094107721 (by norm_num) (hnz (by norm_num)) (R 4498094107721 (gd))
+  have g599 : 599 ∈ P := S1 599 (by norm_num) (by norm_num) (hnz (by norm_num)) 4498094107721 g4498094107721 (gd)
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 599 g599 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1889,10 +1887,10 @@ theorem gbk_1117 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1117) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g70533063399945787 : 70533063399945787 ∈ P := S2 70533063399945787 gbp_70533063399945787 (by norm_num) (hnz (by norm_num)) (R 70533063399945787 (gd (by decide +kernel)))
-  have g10173539 : 10173539 ∈ P := S1 10173539 (by norm_num) (by norm_num) (hnz (by norm_num)) 70533063399945787 g70533063399945787 (gd (by decide +kernel))
-  have g1619 : 1619 ∈ P := S1 1619 (by norm_num) (by norm_num) (hnz (by norm_num)) 70533063399945787 g70533063399945787 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1619 g1619 10173539 g10173539 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g70533063399945787 : 70533063399945787 ∈ P := S2 70533063399945787 gbp_70533063399945787 (by norm_num) (hnz (by norm_num)) (R 70533063399945787 (gd))
+  have g10173539 : 10173539 ∈ P := S1 10173539 (by norm_num) (by norm_num) (hnz (by norm_num)) 70533063399945787 g70533063399945787 (gd)
+  have g1619 : 1619 ∈ P := S1 1619 (by norm_num) (by norm_num) (hnz (by norm_num)) 70533063399945787 g70533063399945787 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1619 g1619 10173539 g10173539 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1904,10 +1902,10 @@ theorem gbk_1129 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1129) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  have g5297035427 : 5297035427 ∈ P := S2 5297035427 gbp_5297035427 (by norm_num) (hnz (by norm_num)) (R 5297035427 (gd (by decide +kernel)))
-  have g89 : 89 ∈ P := S1 89 (by norm_num) (by norm_num) (hnz (by norm_num)) 5297035427 g5297035427 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 89 g89 19 g19 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  have g5297035427 : 5297035427 ∈ P := S2 5297035427 gbp_5297035427 (by norm_num) (hnz (by norm_num)) (R 5297035427 (gd))
+  have g89 : 89 ∈ P := S1 89 (by norm_num) (by norm_num) (hnz (by norm_num)) 5297035427 g5297035427 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 89 g89 19 g19 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1919,8 +1917,8 @@ theorem gbk_1163 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1163) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g59301371 : 59301371 ∈ P := S2 59301371 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 59301371 (gd (by decide +kernel)))
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 59301371 g59301371 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g59301371 : 59301371 ∈ P := S2 59301371 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 59301371 (gd))
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 59301371 g59301371 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1932,8 +1930,8 @@ theorem gbk_1187 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1187) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g626523937064728884681163 : 626523937064728884681163 ∈ P := S2 626523937064728884681163 gbp_626523937064728884681163 (by norm_num) (hnz (by norm_num)) (R 626523937064728884681163 (gd (by decide +kernel)))
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 626523937064728884681163 g626523937064728884681163 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g626523937064728884681163 : 626523937064728884681163 ∈ P := S2 626523937064728884681163 gbp_626523937064728884681163 (by norm_num) (hnz (by norm_num)) (R 626523937064728884681163 (gd))
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 626523937064728884681163 g626523937064728884681163 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1944,10 +1942,10 @@ theorem gbk_1213 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1213) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g3777892251034479160417 : 3777892251034479160417 ∈ P := S2 3777892251034479160417 gbp_3777892251034479160417 (by norm_num) (hnz (by norm_num)) (R 3777892251034479160417 (gd (by decide +kernel)))
-  have g52709 : 52709 ∈ P := S1 52709 (by norm_num) (by norm_num) (hnz (by norm_num)) 3777892251034479160417 g3777892251034479160417 (gd (by decide +kernel))
-  have g719 : 719 ∈ P := S1 719 (by norm_num) (by norm_num) (hnz (by norm_num)) 3777892251034479160417 g3777892251034479160417 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 719 g719 52709 g52709 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g3777892251034479160417 : 3777892251034479160417 ∈ P := S2 3777892251034479160417 gbp_3777892251034479160417 (by norm_num) (hnz (by norm_num)) (R 3777892251034479160417 (gd))
+  have g52709 : 52709 ∈ P := S1 52709 (by norm_num) (by norm_num) (hnz (by norm_num)) 3777892251034479160417 g3777892251034479160417 (gd)
+  have g719 : 719 ∈ P := S1 719 (by norm_num) (by norm_num) (hnz (by norm_num)) 3777892251034479160417 g3777892251034479160417 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 719 g719 52709 g52709 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1958,9 +1956,9 @@ theorem gbk_1231 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1231) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g5680156935617 : 5680156935617 ∈ P := S2 5680156935617 gbp_5680156935617 (by norm_num) (hnz (by norm_num)) (R 5680156935617 (gd (by decide +kernel)))
-  have g20360299 : 20360299 ∈ P := S1 20360299 (by norm_num) (by norm_num) (hnz (by norm_num)) 5680156935617 g5680156935617 (gd (by decide +kernel))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 20360299 g20360299 (gd (by decide +kernel))
+  have g5680156935617 : 5680156935617 ∈ P := S2 5680156935617 gbp_5680156935617 (by norm_num) (hnz (by norm_num)) (R 5680156935617 (gd))
+  have g20360299 : 20360299 ∈ P := S1 20360299 (by norm_num) (by norm_num) (hnz (by norm_num)) 5680156935617 g5680156935617 (gd)
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 20360299 g20360299 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1972,9 +1970,9 @@ theorem gbk_1297 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1297) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  have g155752053019 : 155752053019 ∈ P := S2 155752053019 gbp_155752053019 (by norm_num) (hnz (by norm_num)) (R 155752053019 (gd (by decide +kernel)))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 155752053019 g155752053019 19 g19 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  have g155752053019 : 155752053019 ∈ P := S2 155752053019 gbp_155752053019 (by norm_num) (hnz (by norm_num)) (R 155752053019 (gd))
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 155752053019 g155752053019 19 g19 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1985,9 +1983,9 @@ theorem gbk_1301 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1301) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g18216252210539 : 18216252210539 ∈ P := S2 18216252210539 gbp_18216252210539 (by norm_num) (hnz (by norm_num)) (R 18216252210539 (gd (by decide +kernel)))
-  have g303604203509 : 303604203509 ∈ P := S1 303604203509 gbp_303604203509 (by norm_num) (hnz (by norm_num)) 18216252210539 g18216252210539 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 18216252210539 g18216252210539 303604203509 g303604203509 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g18216252210539 : 18216252210539 ∈ P := S2 18216252210539 gbp_18216252210539 (by norm_num) (hnz (by norm_num)) (R 18216252210539 (gd))
+  have g303604203509 : 303604203509 ∈ P := S1 303604203509 gbp_303604203509 (by norm_num) (hnz (by norm_num)) 18216252210539 g18216252210539 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 18216252210539 g18216252210539 303604203509 g303604203509 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -1998,10 +1996,10 @@ theorem gbk_1303 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1303) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g53204563686868873577 : 53204563686868873577 ∈ P := S2 53204563686868873577 gbp_53204563686868873577 (by norm_num) (hnz (by norm_num)) (R 53204563686868873577 (gd (by decide +kernel)))
-  have g3793 : 3793 ∈ P := S1 3793 (by norm_num) (by norm_num) (hnz (by norm_num)) 53204563686868873577 g53204563686868873577 (gd (by decide +kernel))
-  have g13 : 13 ∈ P := S1 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 53204563686868873577 g53204563686868873577 (gd (by decide +kernel))
-  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 13 g13 3793 g3793 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g53204563686868873577 : 53204563686868873577 ∈ P := S2 53204563686868873577 gbp_53204563686868873577 (by norm_num) (hnz (by norm_num)) (R 53204563686868873577 (gd))
+  have g3793 : 3793 ∈ P := S1 3793 (by norm_num) (by norm_num) (hnz (by norm_num)) 53204563686868873577 g53204563686868873577 (gd)
+  have g13 : 13 ∈ P := S1 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 53204563686868873577 g53204563686868873577 (gd)
+  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 13 g13 3793 g3793 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2013,9 +2011,9 @@ theorem gbk_1321 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1321) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g617 : 617 ∈ P := S1 617 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  have g102725010187 : 102725010187 ∈ P := S2 102725010187 gbp_102725010187 (by norm_num) (hnz (by norm_num)) (R 102725010187 (gd (by decide +kernel)))
-  exact absurd (S3 103 (by norm_num) (by norm_num) (hnz (by norm_num)) 102725010187 g102725010187 617 g617 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g617 : 617 ∈ P := S1 617 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  have g102725010187 : 102725010187 ∈ P := S2 102725010187 gbp_102725010187 (by norm_num) (hnz (by norm_num)) (R 102725010187 (gd))
+  exact absurd (S3 103 (by norm_num) (by norm_num) (hnz (by norm_num)) 102725010187 g102725010187 617 g617 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2027,8 +2025,8 @@ theorem gbk_1373 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1373) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g542204060920476295985452379 : 542204060920476295985452379 ∈ P := S2 542204060920476295985452379 gbp_542204060920476295985452379 (by norm_num) (hnz (by norm_num)) (R 542204060920476295985452379 (gd (by decide +kernel)))
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 542204060920476295985452379 g542204060920476295985452379 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g542204060920476295985452379 : 542204060920476295985452379 ∈ P := S2 542204060920476295985452379 gbp_542204060920476295985452379 (by norm_num) (hnz (by norm_num)) (R 542204060920476295985452379 (gd))
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 542204060920476295985452379 g542204060920476295985452379 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2039,8 +2037,8 @@ theorem gbk_1381 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1381) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g113738319658736238418567892099 : 113738319658736238418567892099 ∈ P := S2 113738319658736238418567892099 gbp_113738319658736238418567892099 (by norm_num) (hnz (by norm_num)) (R 113738319658736238418567892099 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 113738319658736238418567892099 g113738319658736238418567892099 (gd (by decide +kernel))
+  have g113738319658736238418567892099 : 113738319658736238418567892099 ∈ P := S2 113738319658736238418567892099 gbp_113738319658736238418567892099 (by norm_num) (hnz (by norm_num)) (R 113738319658736238418567892099 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 113738319658736238418567892099 g113738319658736238418567892099 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2052,8 +2050,8 @@ theorem gbk_1423 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1423) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g16986794977 : 16986794977 ∈ P := S2 16986794977 gbp_16986794977 (by norm_num) (hnz (by norm_num)) (R 16986794977 (gd (by decide +kernel)))
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 16986794977 g16986794977 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g16986794977 : 16986794977 ∈ P := S2 16986794977 gbp_16986794977 (by norm_num) (hnz (by norm_num)) (R 16986794977 (gd))
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 16986794977 g16986794977 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2064,8 +2062,8 @@ theorem gbk_1429 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1429) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g1548733385688649 : 1548733385688649 ∈ P := S2 1548733385688649 gbp_1548733385688649 (by norm_num) (hnz (by norm_num)) (R 1548733385688649 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1548733385688649 g1548733385688649 (gd (by decide +kernel))
+  have g1548733385688649 : 1548733385688649 ∈ P := S2 1548733385688649 gbp_1548733385688649 (by norm_num) (hnz (by norm_num)) (R 1548733385688649 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1548733385688649 g1548733385688649 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2076,8 +2074,8 @@ theorem gbk_1447 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1447) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g1238047460871066723939449 : 1238047460871066723939449 ∈ P := S2 1238047460871066723939449 gbp_1238047460871066723939449 (by norm_num) (hnz (by norm_num)) (R 1238047460871066723939449 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1238047460871066723939449 g1238047460871066723939449 (gd (by decide +kernel))
+  have g1238047460871066723939449 : 1238047460871066723939449 ∈ P := S2 1238047460871066723939449 gbp_1238047460871066723939449 (by norm_num) (hnz (by norm_num)) (R 1238047460871066723939449 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1238047460871066723939449 g1238047460871066723939449 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2088,9 +2086,9 @@ theorem gbk_1453 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1453) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g52447489 : 52447489 ∈ P := S2 52447489 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 52447489 (gd (by decide +kernel)))
-  have g1567 : 1567 ∈ P := S1 1567 (by norm_num) (by norm_num) (hnz (by norm_num)) 52447489 g52447489 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1567 g1567 (gd (by decide +kernel))
+  have g52447489 : 52447489 ∈ P := S2 52447489 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 52447489 (gd))
+  have g1567 : 1567 ∈ P := S1 1567 (by norm_num) (by norm_num) (hnz (by norm_num)) 52447489 g52447489 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1567 g1567 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2101,9 +2099,9 @@ theorem gbk_1471 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1471) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g87238974742151728369 : 87238974742151728369 ∈ P := S2 87238974742151728369 gbp_87238974742151728369 (by norm_num) (hnz (by norm_num)) (R 87238974742151728369 (gd (by decide +kernel)))
-  have g1013 : 1013 ∈ P := S1 1013 (by norm_num) (by norm_num) (hnz (by norm_num)) 87238974742151728369 g87238974742151728369 (gd (by decide +kernel))
-  exact S6 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 1013 g1013 (gd (by decide +kernel))
+  have g87238974742151728369 : 87238974742151728369 ∈ P := S2 87238974742151728369 gbp_87238974742151728369 (by norm_num) (hnz (by norm_num)) (R 87238974742151728369 (gd))
+  have g1013 : 1013 ∈ P := S1 1013 (by norm_num) (by norm_num) (hnz (by norm_num)) 87238974742151728369 g87238974742151728369 (gd)
+  exact S6 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 1013 g1013 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2114,9 +2112,9 @@ theorem gbk_1489 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1489) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g98860422229961209 : 98860422229961209 ∈ P := S2 98860422229961209 gbp_98860422229961209 (by norm_num) (hnz (by norm_num)) (R 98860422229961209 (gd (by decide +kernel)))
-  have g12344417513 : 12344417513 ∈ P := S2 12344417513 gbp_12344417513 (by norm_num) (hnz (by norm_num)) (R 12344417513 (gd (by decide +kernel)))
-  exact absurd (S3 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 12344417513 g12344417513 98860422229961209 g98860422229961209 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g98860422229961209 : 98860422229961209 ∈ P := S2 98860422229961209 gbp_98860422229961209 (by norm_num) (hnz (by norm_num)) (R 98860422229961209 (gd))
+  have g12344417513 : 12344417513 ∈ P := S2 12344417513 gbp_12344417513 (by norm_num) (hnz (by norm_num)) (R 12344417513 (gd))
+  exact absurd (S3 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 12344417513 g12344417513 98860422229961209 g98860422229961209 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2128,9 +2126,9 @@ theorem gbk_1543 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1543) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  have g45512329 : 45512329 ∈ P := S2 45512329 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 45512329 (gd (by decide +kernel)))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 45512329 g45512329 19 g19 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  have g45512329 : 45512329 ∈ P := S2 45512329 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 45512329 (gd))
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 45512329 g45512329 19 g19 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2141,12 +2139,12 @@ theorem gbk_1549 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1549) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g1592062201 : 1592062201 ∈ P := S2 1592062201 gbp_1592062201 (by norm_num) (hnz (by norm_num)) (R 1592062201 (gd (by decide +kernel)))
-  have g7439543 : 7439543 ∈ P := S1 7439543 (by norm_num) (by norm_num) (hnz (by norm_num)) 1592062201 g1592062201 (gd (by decide +kernel))
-  have g29 : 29 ∈ P := S1 29 (by norm_num) (by norm_num) (hnz (by norm_num)) 7439543 g7439543 (gd (by decide +kernel))
+  have g1592062201 : 1592062201 ∈ P := S2 1592062201 gbp_1592062201 (by norm_num) (hnz (by norm_num)) (R 1592062201 (gd))
+  have g7439543 : 7439543 ∈ P := S1 7439543 (by norm_num) (by norm_num) (hnz (by norm_num)) 1592062201 g1592062201 (gd)
+  have g29 : 29 ∈ P := S1 29 (by norm_num) (by norm_num) (hnz (by norm_num)) 7439543 g7439543 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 29 g29 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 29 g29 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2158,8 +2156,8 @@ theorem gbk_1553 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1553) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19846184569 : 19846184569 ∈ P := S2 19846184569 gbp_19846184569 (by norm_num) (hnz (by norm_num)) (R 19846184569 (gd (by decide +kernel)))
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 19846184569 g19846184569 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19846184569 : 19846184569 ∈ P := S2 19846184569 gbp_19846184569 (by norm_num) (hnz (by norm_num)) (R 19846184569 (gd))
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 19846184569 g19846184569 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2170,9 +2168,9 @@ theorem gbk_1619 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1619) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g4934253470059 : 4934253470059 ∈ P := S2 4934253470059 gbp_4934253470059 (by norm_num) (hnz (by norm_num)) (R 4934253470059 (gd (by decide +kernel)))
-  have g1409134715929 : 1409134715929 ∈ P := S2 1409134715929 gbp_1409134715929 (by norm_num) (hnz (by norm_num)) (R 1409134715929 (gd (by decide +kernel)))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1409134715929 g1409134715929 4934253470059 g4934253470059 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g4934253470059 : 4934253470059 ∈ P := S2 4934253470059 gbp_4934253470059 (by norm_num) (hnz (by norm_num)) (R 4934253470059 (gd))
+  have g1409134715929 : 1409134715929 ∈ P := S2 1409134715929 gbp_1409134715929 (by norm_num) (hnz (by norm_num)) (R 1409134715929 (gd))
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1409134715929 g1409134715929 4934253470059 g4934253470059 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2184,10 +2182,10 @@ theorem gbk_1637 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1637) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  have g49666564149465937 : 49666564149465937 ∈ P := S2 49666564149465937 gbp_49666564149465937 (by norm_num) (hnz (by norm_num)) (R 49666564149465937 (gd (by decide +kernel)))
-  have g4705669 : 4705669 ∈ P := S1 4705669 (by norm_num) (by norm_num) (hnz (by norm_num)) 49666564149465937 g49666564149465937 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 4705669 g4705669 19 g19 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  have g49666564149465937 : 49666564149465937 ∈ P := S2 49666564149465937 gbp_49666564149465937 (by norm_num) (hnz (by norm_num)) (R 49666564149465937 (gd))
+  have g4705669 : 4705669 ∈ P := S1 4705669 (by norm_num) (by norm_num) (hnz (by norm_num)) 49666564149465937 g49666564149465937 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 4705669 g4705669 19 g19 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2198,12 +2196,12 @@ theorem gbk_1657 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1657) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g10645257313 : 10645257313 ∈ P := S2 10645257313 gbp_10645257313 (by norm_num) (hnz (by norm_num)) (R 10645257313 (gd (by decide +kernel)))
-  have g5322628657 : 5322628657 ∈ P := S1 5322628657 gbp_5322628657 (by norm_num) (hnz (by norm_num)) 10645257313 g10645257313 (gd (by decide +kernel))
-  have g409 : 409 ∈ P := S1 409 (by norm_num) (by norm_num) (hnz (by norm_num)) 5322628657 g5322628657 (gd (by decide +kernel))
+  have g10645257313 : 10645257313 ∈ P := S2 10645257313 gbp_10645257313 (by norm_num) (hnz (by norm_num)) (R 10645257313 (gd))
+  have g5322628657 : 5322628657 ∈ P := S1 5322628657 gbp_5322628657 (by norm_num) (hnz (by norm_num)) 10645257313 g10645257313 (gd)
+  have g409 : 409 ∈ P := S1 409 (by norm_num) (by norm_num) (hnz (by norm_num)) 5322628657 g5322628657 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 409 g409 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 409 g409 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2215,8 +2213,8 @@ theorem gbk_1663 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1663) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g2581722618387947 : 2581722618387947 ∈ P := S2 2581722618387947 gbp_2581722618387947 (by norm_num) (hnz (by norm_num)) (R 2581722618387947 (gd (by decide +kernel)))
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 2581722618387947 g2581722618387947 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g2581722618387947 : 2581722618387947 ∈ P := S2 2581722618387947 gbp_2581722618387947 (by norm_num) (hnz (by norm_num)) (R 2581722618387947 (gd))
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 2581722618387947 g2581722618387947 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2227,10 +2225,10 @@ theorem gbk_1723 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1723) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g12209847761303531 : 12209847761303531 ∈ P := S2 12209847761303531 gbp_12209847761303531 (by norm_num) (hnz (by norm_num)) (R 12209847761303531 (gd (by decide +kernel)))
-  have g37 : 37 ∈ P := S1 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 12209847761303531 g12209847761303531 (gd (by decide +kernel))
+  have g12209847761303531 : 12209847761303531 ∈ P := S2 12209847761303531 gbp_12209847761303531 (by norm_num) (hnz (by norm_num)) (R 12209847761303531 (gd))
+  have g37 : 37 ∈ P := S1 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 12209847761303531 g12209847761303531 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 37 g37 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 37 g37 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2242,8 +2240,8 @@ theorem gbk_1747 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1747) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g1016572313 : 1016572313 ∈ P := S2 1016572313 gbp_1016572313 (by norm_num) (hnz (by norm_num)) (R 1016572313 (gd (by decide +kernel)))
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 1016572313 g1016572313 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g1016572313 : 1016572313 ∈ P := S2 1016572313 gbp_1016572313 (by norm_num) (hnz (by norm_num)) (R 1016572313 (gd))
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 1016572313 g1016572313 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2255,10 +2253,10 @@ theorem gbk_1783 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1783) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  have g26617305107 : 26617305107 ∈ P := S2 26617305107 gbp_26617305107 (by norm_num) (hnz (by norm_num)) (R 26617305107 (gd (by decide +kernel)))
-  have g2218108759 : 2218108759 ∈ P := S1 2218108759 gbp_2218108759 (by norm_num) (hnz (by norm_num)) 26617305107 g26617305107 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 2218108759 g2218108759 19 g19 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  have g26617305107 : 26617305107 ∈ P := S2 26617305107 gbp_26617305107 (by norm_num) (hnz (by norm_num)) (R 26617305107 (gd))
+  have g2218108759 : 2218108759 ∈ P := S1 2218108759 gbp_2218108759 (by norm_num) (hnz (by norm_num)) 26617305107 g26617305107 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 2218108759 g2218108759 19 g19 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2269,9 +2267,9 @@ theorem gbk_1811 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1811) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g55137707 : 55137707 ∈ P := S2 55137707 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 55137707 (gd (by decide +kernel)))
-  have g1861 : 1861 ∈ P := S1 1861 (by norm_num) (by norm_num) (hnz (by norm_num)) 55137707 g55137707 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1861 g1861 (gd (by decide +kernel))
+  have g55137707 : 55137707 ∈ P := S2 55137707 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 55137707 (gd))
+  have g1861 : 1861 ∈ P := S1 1861 (by norm_num) (by norm_num) (hnz (by norm_num)) 55137707 g55137707 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1861 g1861 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2283,8 +2281,8 @@ theorem gbk_1831 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1831) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g44752800766129247787974857 : 44752800766129247787974857 ∈ P := S2 44752800766129247787974857 gbp_44752800766129247787974857 (by norm_num) (hnz (by norm_num)) (R 44752800766129247787974857 (gd (by decide +kernel)))
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 44752800766129247787974857 g44752800766129247787974857 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g44752800766129247787974857 : 44752800766129247787974857 ∈ P := S2 44752800766129247787974857 gbp_44752800766129247787974857 (by norm_num) (hnz (by norm_num)) (R 44752800766129247787974857 (gd))
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 44752800766129247787974857 g44752800766129247787974857 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2295,8 +2293,8 @@ theorem gbk_1847 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1847) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g793755076759499 : 793755076759499 ∈ P := S2 793755076759499 gbp_793755076759499 (by norm_num) (hnz (by norm_num)) (R 793755076759499 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 793755076759499 g793755076759499 (gd (by decide +kernel))
+  have g793755076759499 : 793755076759499 ∈ P := S2 793755076759499 gbp_793755076759499 (by norm_num) (hnz (by norm_num)) (R 793755076759499 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 793755076759499 g793755076759499 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2307,8 +2305,8 @@ theorem gbk_1861 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1861) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g46063260642243739 : 46063260642243739 ∈ P := S2 46063260642243739 gbp_46063260642243739 (by norm_num) (hnz (by norm_num)) (R 46063260642243739 (gd (by decide +kernel)))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 46063260642243739 g46063260642243739 (gd (by decide +kernel))
+  have g46063260642243739 : 46063260642243739 ∈ P := S2 46063260642243739 gbp_46063260642243739 (by norm_num) (hnz (by norm_num)) (R 46063260642243739 (gd))
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 46063260642243739 g46063260642243739 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2319,10 +2317,10 @@ theorem gbk_1867 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1867) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g78779287436921 : 78779287436921 ∈ P := S2 78779287436921 gbp_78779287436921 (by norm_num) (hnz (by norm_num)) (R 78779287436921 (gd (by decide +kernel)))
-  have g453020089 : 453020089 ∈ P := S1 453020089 gbp_453020089 (by norm_num) (hnz (by norm_num)) 78779287436921 g78779287436921 (gd (by decide +kernel))
-  have g239827826219 : 239827826219 ∈ P := S2 239827826219 gbp_239827826219 (by norm_num) (hnz (by norm_num)) (R 239827826219 (gd (by decide +kernel)))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 239827826219 g239827826219 453020089 g453020089 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g78779287436921 : 78779287436921 ∈ P := S2 78779287436921 gbp_78779287436921 (by norm_num) (hnz (by norm_num)) (R 78779287436921 (gd))
+  have g453020089 : 453020089 ∈ P := S1 453020089 gbp_453020089 (by norm_num) (hnz (by norm_num)) 78779287436921 g78779287436921 (gd)
+  have g239827826219 : 239827826219 ∈ P := S2 239827826219 gbp_239827826219 (by norm_num) (hnz (by norm_num)) (R 239827826219 (gd))
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 239827826219 g239827826219 453020089 g453020089 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2333,10 +2331,10 @@ theorem gbk_1877 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1877) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g329790326521 : 329790326521 ∈ P := S2 329790326521 gbp_329790326521 (by norm_num) (hnz (by norm_num)) (R 329790326521 (gd (by decide +kernel)))
-  have g164895163261 : 164895163261 ∈ P := S1 164895163261 gbp_164895163261 (by norm_num) (hnz (by norm_num)) 329790326521 g329790326521 (gd (by decide +kernel))
+  have g329790326521 : 329790326521 ∈ P := S2 329790326521 gbp_329790326521 (by norm_num) (hnz (by norm_num)) (R 329790326521 (gd))
+  have g164895163261 : 164895163261 ∈ P := S1 164895163261 gbp_164895163261 (by norm_num) (hnz (by norm_num)) 329790326521 g329790326521 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 164895163261 g164895163261 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 164895163261 g164895163261 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2347,9 +2345,9 @@ theorem gbk_1879 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1879) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g1522229335747 : 1522229335747 ∈ P := S2 1522229335747 gbp_1522229335747 (by norm_num) (hnz (by norm_num)) (R 1522229335747 (gd (by decide +kernel)))
-  have g121421 : 121421 ∈ P := S1 121421 (by norm_num) (by norm_num) (hnz (by norm_num)) 1522229335747 g1522229335747 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 121421 g121421 (gd (by decide +kernel))
+  have g1522229335747 : 1522229335747 ∈ P := S2 1522229335747 gbp_1522229335747 (by norm_num) (hnz (by norm_num)) (R 1522229335747 (gd))
+  have g121421 : 121421 ∈ P := S1 121421 (by norm_num) (by norm_num) (hnz (by norm_num)) 1522229335747 g1522229335747 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 121421 g121421 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2361,10 +2359,10 @@ theorem gbk_1901 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1901) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  have g1171910075673564673 : 1171910075673564673 ∈ P := S2 1171910075673564673 gbp_1171910075673564673 (by norm_num) (hnz (by norm_num)) (R 1171910075673564673 (gd (by decide +kernel)))
-  have g12079939 : 12079939 ∈ P := S1 12079939 (by norm_num) (by norm_num) (hnz (by norm_num)) 1171910075673564673 g1171910075673564673 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 12079939 g12079939 19 g19 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  have g1171910075673564673 : 1171910075673564673 ∈ P := S2 1171910075673564673 gbp_1171910075673564673 (by norm_num) (hnz (by norm_num)) (R 1171910075673564673 (gd))
+  have g12079939 : 12079939 ∈ P := S1 12079939 (by norm_num) (by norm_num) (hnz (by norm_num)) 1171910075673564673 g1171910075673564673 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 12079939 g12079939 19 g19 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2375,9 +2373,9 @@ theorem gbk_1907 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1907) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g977101033 : 977101033 ∈ P := S2 977101033 gbp_977101033 (by norm_num) (hnz (by norm_num)) (R 977101033 (gd (by decide +kernel)))
-  have g13 : 13 ∈ P := S1 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 977101033 g977101033 (gd (by decide +kernel))
-  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 977101033 g977101033 13 g13 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g977101033 : 977101033 ∈ P := S2 977101033 gbp_977101033 (by norm_num) (hnz (by norm_num)) (R 977101033 (gd))
+  have g13 : 13 ∈ P := S1 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 977101033 g977101033 (gd)
+  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 977101033 g977101033 13 g13 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2388,9 +2386,9 @@ theorem gbk_1951 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1951) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g40248121401154887811 : 40248121401154887811 ∈ P := S2 40248121401154887811 gbp_40248121401154887811 (by norm_num) (hnz (by norm_num)) (R 40248121401154887811 (gd (by decide +kernel)))
-  have g1390288661 : 1390288661 ∈ P := S1 1390288661 gbp_1390288661 (by norm_num) (hnz (by norm_num)) 40248121401154887811 g40248121401154887811 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1390288661 g1390288661 (gd (by decide +kernel))
+  have g40248121401154887811 : 40248121401154887811 ∈ P := S2 40248121401154887811 gbp_40248121401154887811 (by norm_num) (hnz (by norm_num)) (R 40248121401154887811 (gd))
+  have g1390288661 : 1390288661 ∈ P := S1 1390288661 gbp_1390288661 (by norm_num) (hnz (by norm_num)) 40248121401154887811 g40248121401154887811 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1390288661 g1390288661 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2401,8 +2399,8 @@ theorem gbk_1997 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1997) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g232930081 : 232930081 ∈ P := S2 232930081 gbp_232930081 (by norm_num) (hnz (by norm_num)) (R 232930081 (gd (by decide +kernel)))
-  exact S6 11 (by norm_num) (by norm_num) (hnz (by norm_num)) 232930081 g232930081 (gd (by decide +kernel))
+  have g232930081 : 232930081 ∈ P := S2 232930081 gbp_232930081 (by norm_num) (hnz (by norm_num)) (R 232930081 (gd))
+  exact S6 11 (by norm_num) (by norm_num) (hnz (by norm_num)) 232930081 g232930081 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2414,8 +2412,8 @@ theorem gbk_1999 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (1999) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g149239540543549140033403 : 149239540543549140033403 ∈ P := S2 149239540543549140033403 gbp_149239540543549140033403 (by norm_num) (hnz (by norm_num)) (R 149239540543549140033403 (gd (by decide +kernel)))
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 149239540543549140033403 g149239540543549140033403 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g149239540543549140033403 : 149239540543549140033403 ∈ P := S2 149239540543549140033403 gbp_149239540543549140033403 (by norm_num) (hnz (by norm_num)) (R 149239540543549140033403 (gd))
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 149239540543549140033403 g149239540543549140033403 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2426,10 +2424,10 @@ theorem gbk_2039 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2039) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g9541130609089 : 9541130609089 ∈ P := S2 9541130609089 gbp_9541130609089 (by norm_num) (hnz (by norm_num)) (R 9541130609089 (gd (by decide +kernel)))
-  have g7512701267 : 7512701267 ∈ P := S1 7512701267 gbp_7512701267 (by norm_num) (hnz (by norm_num)) 9541130609089 g9541130609089 (gd (by decide +kernel))
+  have g9541130609089 : 9541130609089 ∈ P := S2 9541130609089 gbp_9541130609089 (by norm_num) (hnz (by norm_num)) (R 9541130609089 (gd))
+  have g7512701267 : 7512701267 ∈ P := S1 7512701267 gbp_7512701267 (by norm_num) (hnz (by norm_num)) 9541130609089 g9541130609089 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 7512701267 g7512701267 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 7512701267 g7512701267 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2440,9 +2438,9 @@ theorem gbk_2053 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2053) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g13466353763 : 13466353763 ∈ P := S2 13466353763 gbp_13466353763 (by norm_num) (hnz (by norm_num)) (R 13466353763 (gd (by decide +kernel)))
-  have g2884823 : 2884823 ∈ P := S1 2884823 (by norm_num) (by norm_num) (hnz (by norm_num)) 13466353763 g13466353763 (gd (by decide +kernel))
-  exact absurd (S3 389 (by norm_num) (by norm_num) (hnz (by norm_num)) 13466353763 g13466353763 2884823 g2884823 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g13466353763 : 13466353763 ∈ P := S2 13466353763 gbp_13466353763 (by norm_num) (hnz (by norm_num)) (R 13466353763 (gd))
+  have g2884823 : 2884823 ∈ P := S1 2884823 (by norm_num) (by norm_num) (hnz (by norm_num)) 13466353763 g13466353763 (gd)
+  exact absurd (S3 389 (by norm_num) (by norm_num) (hnz (by norm_num)) 13466353763 g13466353763 2884823 g2884823 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2454,9 +2452,9 @@ theorem gbk_2063 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2063) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  have g122530012063067729 : 122530012063067729 ∈ P := S2 122530012063067729 gbp_122530012063067729 (by norm_num) (hnz (by norm_num)) (R 122530012063067729 (gd (by decide +kernel)))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 122530012063067729 g122530012063067729 19 g19 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  have g122530012063067729 : 122530012063067729 ∈ P := S2 122530012063067729 gbp_122530012063067729 (by norm_num) (hnz (by norm_num)) (R 122530012063067729 (gd))
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 122530012063067729 g122530012063067729 19 g19 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2467,9 +2465,9 @@ theorem gbk_2083 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2083) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g104616593 : 104616593 ∈ P := S2 104616593 gbp_104616593 (by norm_num) (hnz (by norm_num)) (R 104616593 (gd (by decide +kernel)))
-  have g109661 : 109661 ∈ P := S1 109661 (by norm_num) (by norm_num) (hnz (by norm_num)) 104616593 g104616593 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 109661 g109661 (gd (by decide +kernel))
+  have g104616593 : 104616593 ∈ P := S2 104616593 gbp_104616593 (by norm_num) (hnz (by norm_num)) (R 104616593 (gd))
+  have g109661 : 109661 ∈ P := S1 109661 (by norm_num) (by norm_num) (hnz (by norm_num)) 104616593 g104616593 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 109661 g109661 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2481,11 +2479,11 @@ theorem gbk_2087 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2087) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g617 : 617 ∈ P := S1 617 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  have g103 : 103 ∈ P := S1 103 (by norm_num) (by norm_num) (hnz (by norm_num)) 617 g617 (gd (by decide +kernel))
-  have g13 : 13 ∈ P := S1 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 103 g103 (gd (by decide +kernel))
-  have g2143284658318092077409348811 : 2143284658318092077409348811 ∈ P := S2 2143284658318092077409348811 gbp_2143284658318092077409348811 (by norm_num) (hnz (by norm_num)) (R 2143284658318092077409348811 (gd (by decide +kernel)))
-  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 2143284658318092077409348811 g2143284658318092077409348811 13 g13 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g617 : 617 ∈ P := S1 617 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  have g103 : 103 ∈ P := S1 103 (by norm_num) (by norm_num) (hnz (by norm_num)) 617 g617 (gd)
+  have g13 : 13 ∈ P := S1 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 103 g103 (gd)
+  have g2143284658318092077409348811 : 2143284658318092077409348811 ∈ P := S2 2143284658318092077409348811 gbp_2143284658318092077409348811 (by norm_num) (hnz (by norm_num)) (R 2143284658318092077409348811 (gd))
+  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 2143284658318092077409348811 g2143284658318092077409348811 13 g13 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2496,8 +2494,8 @@ theorem gbk_2089 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2089) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g76106449 : 76106449 ∈ P := S2 76106449 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 76106449 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 76106449 g76106449 (gd (by decide +kernel))
+  have g76106449 : 76106449 ∈ P := S2 76106449 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 76106449 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 76106449 g76106449 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2508,9 +2506,9 @@ theorem gbk_2131 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2131) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g18717206486633 : 18717206486633 ∈ P := S2 18717206486633 gbp_18717206486633 (by norm_num) (hnz (by norm_num)) (R 18717206486633 (gd (by decide +kernel)))
-  have g881 : 881 ∈ P := S1 881 (by norm_num) (by norm_num) (hnz (by norm_num)) 18717206486633 g18717206486633 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 881 g881 (gd (by decide +kernel))
+  have g18717206486633 : 18717206486633 ∈ P := S2 18717206486633 gbp_18717206486633 (by norm_num) (hnz (by norm_num)) (R 18717206486633 (gd))
+  have g881 : 881 ∈ P := S1 881 (by norm_num) (by norm_num) (hnz (by norm_num)) 18717206486633 g18717206486633 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 881 g881 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2521,9 +2519,9 @@ theorem gbk_2143 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2143) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g115734859 : 115734859 ∈ P := S2 115734859 gbp_115734859 (by norm_num) (hnz (by norm_num)) (R 115734859 (gd (by decide +kernel)))
-  have g42239 : 42239 ∈ P := S1 42239 (by norm_num) (by norm_num) (hnz (by norm_num)) 115734859 g115734859 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 115734859 g115734859 42239 g42239 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g115734859 : 115734859 ∈ P := S2 115734859 gbp_115734859 (by norm_num) (hnz (by norm_num)) (R 115734859 (gd))
+  have g42239 : 42239 ∈ P := S1 42239 (by norm_num) (by norm_num) (hnz (by norm_num)) 115734859 g115734859 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 115734859 g115734859 42239 g42239 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2534,9 +2532,9 @@ theorem gbk_2179 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2179) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g243535603793 : 243535603793 ∈ P := S2 243535603793 gbp_243535603793 (by norm_num) (hnz (by norm_num)) (R 243535603793 (gd (by decide +kernel)))
-  have g5798466757 : 5798466757 ∈ P := S1 5798466757 gbp_5798466757 (by norm_num) (hnz (by norm_num)) 243535603793 g243535603793 (gd (by decide +kernel))
-  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 243535603793 g243535603793 5798466757 g5798466757 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g243535603793 : 243535603793 ∈ P := S2 243535603793 gbp_243535603793 (by norm_num) (hnz (by norm_num)) (R 243535603793 (gd))
+  have g5798466757 : 5798466757 ∈ P := S1 5798466757 gbp_5798466757 (by norm_num) (hnz (by norm_num)) 243535603793 g243535603793 (gd)
+  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 243535603793 g243535603793 5798466757 g5798466757 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2547,9 +2545,9 @@ theorem gbk_2207 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2207) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g2986866089847401 : 2986866089847401 ∈ P := S2 2986866089847401 gbp_2986866089847401 (by norm_num) (hnz (by norm_num)) (R 2986866089847401 (gd (by decide +kernel)))
-  have g44969833 : 44969833 ∈ P := S2 44969833 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 44969833 (gd (by decide +kernel)))
-  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 44969833 g44969833 2986866089847401 g2986866089847401 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g2986866089847401 : 2986866089847401 ∈ P := S2 2986866089847401 gbp_2986866089847401 (by norm_num) (hnz (by norm_num)) (R 2986866089847401 (gd))
+  have g44969833 : 44969833 ∈ P := S2 44969833 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 44969833 (gd))
+  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 44969833 g44969833 2986866089847401 g2986866089847401 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2560,10 +2558,10 @@ theorem gbk_2287 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2287) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g140623057 : 140623057 ∈ P := S2 140623057 gbp_140623057 (by norm_num) (hnz (by norm_num)) (R 140623057 (gd (by decide +kernel)))
-  have g3057023 : 3057023 ∈ P := S1 3057023 (by norm_num) (by norm_num) (hnz (by norm_num)) 140623057 g140623057 (gd (by decide +kernel))
+  have g140623057 : 140623057 ∈ P := S2 140623057 gbp_140623057 (by norm_num) (hnz (by norm_num)) (R 140623057 (gd))
+  have g3057023 : 3057023 ∈ P := S1 3057023 (by norm_num) (by norm_num) (hnz (by norm_num)) 140623057 g140623057 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 3057023 g3057023 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 3057023 g3057023 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2574,9 +2572,9 @@ theorem gbk_2311 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2311) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g2294473067658889427 : 2294473067658889427 ∈ P := S2 2294473067658889427 gbp_2294473067658889427 (by norm_num) (hnz (by norm_num)) (R 2294473067658889427 (gd (by decide +kernel)))
-  have g257214817 : 257214817 ∈ P := S1 257214817 gbp_257214817 (by norm_num) (hnz (by norm_num)) 2294473067658889427 g2294473067658889427 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 257214817 g257214817 (gd (by decide +kernel))
+  have g2294473067658889427 : 2294473067658889427 ∈ P := S2 2294473067658889427 gbp_2294473067658889427 (by norm_num) (hnz (by norm_num)) (R 2294473067658889427 (gd))
+  have g257214817 : 257214817 ∈ P := S1 257214817 gbp_257214817 (by norm_num) (hnz (by norm_num)) 2294473067658889427 g2294473067658889427 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 257214817 g257214817 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2587,8 +2585,8 @@ theorem gbk_2371 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2371) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g60538279723351490656499 : 60538279723351490656499 ∈ P := S2 60538279723351490656499 gbp_60538279723351490656499 (by norm_num) (hnz (by norm_num)) (R 60538279723351490656499 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 60538279723351490656499 g60538279723351490656499 (gd (by decide +kernel))
+  have g60538279723351490656499 : 60538279723351490656499 ∈ P := S2 60538279723351490656499 gbp_60538279723351490656499 (by norm_num) (hnz (by norm_num)) (R 60538279723351490656499 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 60538279723351490656499 g60538279723351490656499 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2599,8 +2597,8 @@ theorem gbk_2389 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2389) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g1222886099 : 1222886099 ∈ P := S2 1222886099 gbp_1222886099 (by norm_num) (hnz (by norm_num)) (R 1222886099 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1222886099 g1222886099 (gd (by decide +kernel))
+  have g1222886099 : 1222886099 ∈ P := S2 1222886099 gbp_1222886099 (by norm_num) (hnz (by norm_num)) (R 1222886099 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1222886099 g1222886099 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2612,8 +2610,8 @@ theorem gbk_2411 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2411) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g74878248587 : 74878248587 ∈ P := S2 74878248587 gbp_74878248587 (by norm_num) (hnz (by norm_num)) (R 74878248587 (gd (by decide +kernel)))
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 74878248587 g74878248587 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g74878248587 : 74878248587 ∈ P := S2 74878248587 gbp_74878248587 (by norm_num) (hnz (by norm_num)) (R 74878248587 (gd))
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 74878248587 g74878248587 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2624,9 +2622,9 @@ theorem gbk_2417 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2417) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g11043040569992611 : 11043040569992611 ∈ P := S2 11043040569992611 gbp_11043040569992611 (by norm_num) (hnz (by norm_num)) (R 11043040569992611 (gd (by decide +kernel)))
-  have g61 : 61 ∈ P := S1 61 (by norm_num) (by norm_num) (hnz (by norm_num)) 11043040569992611 g11043040569992611 (gd (by decide +kernel))
-  exact absurd (S3 31 (by norm_num) (by norm_num) (hnz (by norm_num)) 11043040569992611 g11043040569992611 61 g61 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g11043040569992611 : 11043040569992611 ∈ P := S2 11043040569992611 gbp_11043040569992611 (by norm_num) (hnz (by norm_num)) (R 11043040569992611 (gd))
+  have g61 : 61 ∈ P := S1 61 (by norm_num) (by norm_num) (hnz (by norm_num)) 11043040569992611 g11043040569992611 (gd)
+  exact absurd (S3 31 (by norm_num) (by norm_num) (hnz (by norm_num)) 11043040569992611 g11043040569992611 61 g61 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2637,9 +2635,9 @@ theorem gbk_2423 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2423) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g18035401300978211 : 18035401300978211 ∈ P := S2 18035401300978211 gbp_18035401300978211 (by norm_num) (hnz (by norm_num)) (R 18035401300978211 (gd (by decide +kernel)))
-  have g166994456490539 : 166994456490539 ∈ P := S1 166994456490539 gbp_166994456490539 (by norm_num) (hnz (by norm_num)) 18035401300978211 g18035401300978211 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 166994456490539 g166994456490539 (gd (by decide +kernel))
+  have g18035401300978211 : 18035401300978211 ∈ P := S2 18035401300978211 gbp_18035401300978211 (by norm_num) (hnz (by norm_num)) (R 18035401300978211 (gd))
+  have g166994456490539 : 166994456490539 ∈ P := S1 166994456490539 gbp_166994456490539 (by norm_num) (hnz (by norm_num)) 18035401300978211 g18035401300978211 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 166994456490539 g166994456490539 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2650,10 +2648,10 @@ theorem gbk_2437 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2437) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g90388442024017 : 90388442024017 ∈ P := S2 90388442024017 gbp_90388442024017 (by norm_num) (hnz (by norm_num)) (R 90388442024017 (gd (by decide +kernel)))
-  have g37 : 37 ∈ P := S1 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 90388442024017 g90388442024017 (gd (by decide +kernel))
+  have g90388442024017 : 90388442024017 ∈ P := S2 90388442024017 gbp_90388442024017 (by norm_num) (hnz (by norm_num)) (R 90388442024017 (gd))
+  have g37 : 37 ∈ P := S1 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 90388442024017 g90388442024017 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 37 g37 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 37 g37 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2664,10 +2662,10 @@ theorem gbk_2473 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2473) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g277470601 : 277470601 ∈ P := S2 277470601 gbp_277470601 (by norm_num) (hnz (by norm_num)) (R 277470601 (gd (by decide +kernel)))
-  have g138735301 : 138735301 ∈ P := S1 138735301 gbp_138735301 (by norm_num) (hnz (by norm_num)) 277470601 g277470601 (gd (by decide +kernel))
+  have g277470601 : 277470601 ∈ P := S2 277470601 gbp_277470601 (by norm_num) (hnz (by norm_num)) (R 277470601 (gd))
+  have g138735301 : 138735301 ∈ P := S1 138735301 gbp_138735301 (by norm_num) (hnz (by norm_num)) 277470601 g277470601 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 138735301 g138735301 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 138735301 g138735301 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2678,9 +2676,9 @@ theorem gbk_2521 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2521) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g2430448959483187 : 2430448959483187 ∈ P := S2 2430448959483187 gbp_2430448959483187 (by norm_num) (hnz (by norm_num)) (R 2430448959483187 (gd (by decide +kernel)))
-  have g5573809993 : 5573809993 ∈ P := S2 5573809993 gbp_5573809993 (by norm_num) (hnz (by norm_num)) (R 5573809993 (gd (by decide +kernel)))
-  exact absurd (S3 47 (by norm_num) (by norm_num) (hnz (by norm_num)) 5573809993 g5573809993 2430448959483187 g2430448959483187 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g2430448959483187 : 2430448959483187 ∈ P := S2 2430448959483187 gbp_2430448959483187 (by norm_num) (hnz (by norm_num)) (R 2430448959483187 (gd))
+  have g5573809993 : 5573809993 ∈ P := S2 5573809993 gbp_5573809993 (by norm_num) (hnz (by norm_num)) (R 5573809993 (gd))
+  exact absurd (S3 47 (by norm_num) (by norm_num) (hnz (by norm_num)) 5573809993 g5573809993 2430448959483187 g2430448959483187 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2691,10 +2689,10 @@ theorem gbk_2531 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2531) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g491560697 : 491560697 ∈ P := S2 491560697 gbp_491560697 (by norm_num) (hnz (by norm_num)) (R 491560697 (gd (by decide +kernel)))
-  have g36107 : 36107 ∈ P := S1 36107 (by norm_num) (by norm_num) (hnz (by norm_num)) 491560697 g491560697 (gd (by decide +kernel))
+  have g491560697 : 491560697 ∈ P := S2 491560697 gbp_491560697 (by norm_num) (hnz (by norm_num)) (R 491560697 (gd))
+  have g36107 : 36107 ∈ P := S1 36107 (by norm_num) (by norm_num) (hnz (by norm_num)) 491560697 g491560697 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 36107 g36107 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 36107 g36107 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2705,9 +2703,9 @@ theorem gbk_2557 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2557) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g2200518343112291 : 2200518343112291 ∈ P := S2 2200518343112291 gbp_2200518343112291 (by norm_num) (hnz (by norm_num)) (R 2200518343112291 (gd (by decide +kernel)))
-  have g155612167241 : 155612167241 ∈ P := S2 155612167241 gbp_155612167241 (by norm_num) (hnz (by norm_num)) (R 155612167241 (gd (by decide +kernel)))
-  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 155612167241 g155612167241 2200518343112291 g2200518343112291 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g2200518343112291 : 2200518343112291 ∈ P := S2 2200518343112291 gbp_2200518343112291 (by norm_num) (hnz (by norm_num)) (R 2200518343112291 (gd))
+  have g155612167241 : 155612167241 ∈ P := S2 155612167241 gbp_155612167241 (by norm_num) (hnz (by norm_num)) (R 155612167241 (gd))
+  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 155612167241 g155612167241 2200518343112291 g2200518343112291 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2718,9 +2716,9 @@ theorem gbk_2591 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2591) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g20946695947 : 20946695947 ∈ P := S2 20946695947 gbp_20946695947 (by norm_num) (hnz (by norm_num)) (R 20946695947 (gd (by decide +kernel)))
-  have g149 : 149 ∈ P := S1 149 (by norm_num) (by norm_num) (hnz (by norm_num)) 20946695947 g20946695947 (gd (by decide +kernel))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 149 g149 (gd (by decide +kernel))
+  have g20946695947 : 20946695947 ∈ P := S2 20946695947 gbp_20946695947 (by norm_num) (hnz (by norm_num)) (R 20946695947 (gd))
+  have g149 : 149 ∈ P := S1 149 (by norm_num) (by norm_num) (hnz (by norm_num)) 20946695947 g20946695947 (gd)
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 149 g149 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2731,9 +2729,9 @@ theorem gbk_2621 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2621) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g43604081609419 : 43604081609419 ∈ P := S2 43604081609419 gbp_43604081609419 (by norm_num) (hnz (by norm_num)) (R 43604081609419 (gd (by decide +kernel)))
-  have g389 : 389 ∈ P := S1 389 (by norm_num) (by norm_num) (hnz (by norm_num)) 43604081609419 g43604081609419 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 43604081609419 g43604081609419 389 g389 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g43604081609419 : 43604081609419 ∈ P := S2 43604081609419 gbp_43604081609419 (by norm_num) (hnz (by norm_num)) (R 43604081609419 (gd))
+  have g389 : 389 ∈ P := S1 389 (by norm_num) (by norm_num) (hnz (by norm_num)) 43604081609419 g43604081609419 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 43604081609419 g43604081609419 389 g389 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2745,8 +2743,8 @@ theorem gbk_2633 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2633) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g215884937 : 215884937 ∈ P := S2 215884937 gbp_215884937 (by norm_num) (hnz (by norm_num)) (R 215884937 (gd (by decide +kernel)))
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 215884937 g215884937 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g215884937 : 215884937 ∈ P := S2 215884937 gbp_215884937 (by norm_num) (hnz (by norm_num)) (R 215884937 (gd))
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 215884937 g215884937 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2757,8 +2755,8 @@ theorem gbk_2659 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2659) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g56912491481 : 56912491481 ∈ P := S2 56912491481 gbp_56912491481 (by norm_num) (hnz (by norm_num)) (R 56912491481 (gd (by decide +kernel)))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 56912491481 g56912491481 (gd (by decide +kernel))
+  have g56912491481 : 56912491481 ∈ P := S2 56912491481 gbp_56912491481 (by norm_num) (hnz (by norm_num)) (R 56912491481 (gd))
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 56912491481 g56912491481 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2769,10 +2767,10 @@ theorem gbk_2663 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2663) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g135065727810019 : 135065727810019 ∈ P := S2 135065727810019 gbp_135065727810019 (by norm_num) (hnz (by norm_num)) (R 135065727810019 (gd (by decide +kernel)))
-  have g4861 : 4861 ∈ P := S1 4861 (by norm_num) (by norm_num) (hnz (by norm_num)) 135065727810019 g135065727810019 (gd (by decide +kernel))
+  have g135065727810019 : 135065727810019 ∈ P := S2 135065727810019 gbp_135065727810019 (by norm_num) (hnz (by norm_num)) (R 135065727810019 (gd))
+  have g4861 : 4861 ∈ P := S1 4861 (by norm_num) (by norm_num) (hnz (by norm_num)) 135065727810019 g135065727810019 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 4861 g4861 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 4861 g4861 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2783,10 +2781,10 @@ theorem gbk_2671 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2671) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g55972003226627 : 55972003226627 ∈ P := S2 55972003226627 gbp_55972003226627 (by norm_num) (hnz (by norm_num)) (R 55972003226627 (gd (by decide +kernel)))
-  have g569 : 569 ∈ P := S1 569 (by norm_num) (by norm_num) (hnz (by norm_num)) 55972003226627 g55972003226627 (gd (by decide +kernel))
+  have g55972003226627 : 55972003226627 ∈ P := S2 55972003226627 gbp_55972003226627 (by norm_num) (hnz (by norm_num)) (R 55972003226627 (gd))
+  have g569 : 569 ∈ P := S1 569 (by norm_num) (by norm_num) (hnz (by norm_num)) 55972003226627 g55972003226627 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 569 g569 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 569 g569 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2797,12 +2795,12 @@ theorem gbk_2677 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2677) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g98771333443337 : 98771333443337 ∈ P := S2 98771333443337 gbp_98771333443337 (by norm_num) (hnz (by norm_num)) (R 98771333443337 (gd (by decide +kernel)))
-  have g16461888907223 : 16461888907223 ∈ P := S1 16461888907223 gbp_16461888907223 (by norm_num) (hnz (by norm_num)) 98771333443337 g98771333443337 (gd (by decide +kernel))
-  have g109 : 109 ∈ P := S1 109 (by norm_num) (by norm_num) (hnz (by norm_num)) 16461888907223 g16461888907223 (gd (by decide +kernel))
+  have g98771333443337 : 98771333443337 ∈ P := S2 98771333443337 gbp_98771333443337 (by norm_num) (hnz (by norm_num)) (R 98771333443337 (gd))
+  have g16461888907223 : 16461888907223 ∈ P := S1 16461888907223 gbp_16461888907223 (by norm_num) (hnz (by norm_num)) 98771333443337 g98771333443337 (gd)
+  have g109 : 109 ∈ P := S1 109 (by norm_num) (by norm_num) (hnz (by norm_num)) 16461888907223 g16461888907223 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 109 g109 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 109 g109 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2813,9 +2811,9 @@ theorem gbk_2683 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2683) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g435024462708259 : 435024462708259 ∈ P := S2 435024462708259 gbp_435024462708259 (by norm_num) (hnz (by norm_num)) (R 435024462708259 (gd (by decide +kernel)))
-  have g250398288859 : 250398288859 ∈ P := S2 250398288859 gbp_250398288859 (by norm_num) (hnz (by norm_num)) (R 250398288859 (gd (by decide +kernel)))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 250398288859 g250398288859 435024462708259 g435024462708259 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g435024462708259 : 435024462708259 ∈ P := S2 435024462708259 gbp_435024462708259 (by norm_num) (hnz (by norm_num)) (R 435024462708259 (gd))
+  have g250398288859 : 250398288859 ∈ P := S2 250398288859 gbp_250398288859 (by norm_num) (hnz (by norm_num)) (R 250398288859 (gd))
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 250398288859 g250398288859 435024462708259 g435024462708259 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2827,9 +2825,9 @@ theorem gbk_2687 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2687) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  have g24273514517851107259627489 : 24273514517851107259627489 ∈ P := S2 24273514517851107259627489 gbp_24273514517851107259627489 (by norm_num) (hnz (by norm_num)) (R 24273514517851107259627489 (gd (by decide +kernel)))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 24273514517851107259627489 g24273514517851107259627489 19 g19 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  have g24273514517851107259627489 : 24273514517851107259627489 ∈ P := S2 24273514517851107259627489 gbp_24273514517851107259627489 (by norm_num) (hnz (by norm_num)) (R 24273514517851107259627489 (gd))
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 24273514517851107259627489 g24273514517851107259627489 19 g19 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2840,10 +2838,10 @@ theorem gbk_2713 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2713) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g24613155461651 : 24613155461651 ∈ P := S2 24613155461651 gbp_24613155461651 (by norm_num) (hnz (by norm_num)) (R 24613155461651 (gd (by decide +kernel)))
-  have g1865839 : 1865839 ∈ P := S1 1865839 (by norm_num) (by norm_num) (hnz (by norm_num)) 24613155461651 g24613155461651 (gd (by decide +kernel))
-  have g1099289 : 1099289 ∈ P := S1 1099289 (by norm_num) (by norm_num) (hnz (by norm_num)) 24613155461651 g24613155461651 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1099289 g1099289 1865839 g1865839 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g24613155461651 : 24613155461651 ∈ P := S2 24613155461651 gbp_24613155461651 (by norm_num) (hnz (by norm_num)) (R 24613155461651 (gd))
+  have g1865839 : 1865839 ∈ P := S1 1865839 (by norm_num) (by norm_num) (hnz (by norm_num)) 24613155461651 g24613155461651 (gd)
+  have g1099289 : 1099289 ∈ P := S1 1099289 (by norm_num) (by norm_num) (hnz (by norm_num)) 24613155461651 g24613155461651 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1099289 g1099289 1865839 g1865839 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2854,8 +2852,8 @@ theorem gbk_2729 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2729) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g356573483576567539 : 356573483576567539 ∈ P := S2 356573483576567539 gbp_356573483576567539 (by norm_num) (hnz (by norm_num)) (R 356573483576567539 (gd (by decide +kernel)))
-  exact S6 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 356573483576567539 g356573483576567539 (gd (by decide +kernel))
+  have g356573483576567539 : 356573483576567539 ∈ P := S2 356573483576567539 gbp_356573483576567539 (by norm_num) (hnz (by norm_num)) (R 356573483576567539 (gd))
+  exact S6 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 356573483576567539 g356573483576567539 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2867,8 +2865,8 @@ theorem gbk_2749 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2749) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g3566955543654474898601 : 3566955543654474898601 ∈ P := S2 3566955543654474898601 gbp_3566955543654474898601 (by norm_num) (hnz (by norm_num)) (R 3566955543654474898601 (gd (by decide +kernel)))
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 3566955543654474898601 g3566955543654474898601 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g3566955543654474898601 : 3566955543654474898601 ∈ P := S2 3566955543654474898601 gbp_3566955543654474898601 (by norm_num) (hnz (by norm_num)) (R 3566955543654474898601 (gd))
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 3566955543654474898601 g3566955543654474898601 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2879,8 +2877,8 @@ theorem gbk_2777 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2777) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g159394272162739049 : 159394272162739049 ∈ P := S2 159394272162739049 gbp_159394272162739049 (by norm_num) (hnz (by norm_num)) (R 159394272162739049 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 159394272162739049 g159394272162739049 (gd (by decide +kernel))
+  have g159394272162739049 : 159394272162739049 ∈ P := S2 159394272162739049 gbp_159394272162739049 (by norm_num) (hnz (by norm_num)) (R 159394272162739049 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 159394272162739049 g159394272162739049 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2891,9 +2889,9 @@ theorem gbk_2797 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2797) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g19182338609193979 : 19182338609193979 ∈ P := S2 19182338609193979 gbp_19182338609193979 (by norm_num) (hnz (by norm_num)) (R 19182338609193979 (gd (by decide +kernel)))
-  have g3527 : 3527 ∈ P := S1 3527 (by norm_num) (by norm_num) (hnz (by norm_num)) 19182338609193979 g19182338609193979 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 3527 g3527 (gd (by decide +kernel))
+  have g19182338609193979 : 19182338609193979 ∈ P := S2 19182338609193979 gbp_19182338609193979 (by norm_num) (hnz (by norm_num)) (R 19182338609193979 (gd))
+  have g3527 : 3527 ∈ P := S1 3527 (by norm_num) (by norm_num) (hnz (by norm_num)) 19182338609193979 g19182338609193979 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 3527 g3527 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2904,12 +2902,12 @@ theorem gbk_2833 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2833) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g11455360153 : 11455360153 ∈ P := S2 11455360153 gbp_11455360153 (by norm_num) (hnz (by norm_num)) (R 11455360153 (gd (by decide +kernel)))
-  have g818240011 : 818240011 ∈ P := S1 818240011 gbp_818240011 (by norm_num) (hnz (by norm_num)) 11455360153 g11455360153 (gd (by decide +kernel))
-  have g89 : 89 ∈ P := S1 89 (by norm_num) (by norm_num) (hnz (by norm_num)) 818240011 g818240011 (gd (by decide +kernel))
+  have g11455360153 : 11455360153 ∈ P := S2 11455360153 gbp_11455360153 (by norm_num) (hnz (by norm_num)) (R 11455360153 (gd))
+  have g818240011 : 818240011 ∈ P := S1 818240011 gbp_818240011 (by norm_num) (hnz (by norm_num)) 11455360153 g11455360153 (gd)
+  have g89 : 89 ∈ P := S1 89 (by norm_num) (by norm_num) (hnz (by norm_num)) 818240011 g818240011 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 89 g89 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 89 g89 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2920,9 +2918,9 @@ theorem gbk_2879 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2879) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g130384153 : 130384153 ∈ P := S2 130384153 gbp_130384153 (by norm_num) (hnz (by norm_num)) (R 130384153 (gd (by decide +kernel)))
-  have g17749 : 17749 ∈ P := S1 17749 (by norm_num) (by norm_num) (hnz (by norm_num)) 130384153 g130384153 (gd (by decide +kernel))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 17749 g17749 (gd (by decide +kernel))
+  have g130384153 : 130384153 ∈ P := S2 130384153 gbp_130384153 (by norm_num) (hnz (by norm_num)) (R 130384153 (gd))
+  have g17749 : 17749 ∈ P := S1 17749 (by norm_num) (by norm_num) (hnz (by norm_num)) 130384153 g130384153 (gd)
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 17749 g17749 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2933,9 +2931,9 @@ theorem gbk_2971 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2971) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g2632632811 : 2632632811 ∈ P := S2 2632632811 gbp_2632632811 (by norm_num) (hnz (by norm_num)) (R 2632632811 (gd (by decide +kernel)))
-  have g658158203 : 658158203 ∈ P := S1 658158203 gbp_658158203 (by norm_num) (hnz (by norm_num)) 2632632811 g2632632811 (gd (by decide +kernel))
-  exact S6 11 (by norm_num) (by norm_num) (hnz (by norm_num)) 658158203 g658158203 (gd (by decide +kernel))
+  have g2632632811 : 2632632811 ∈ P := S2 2632632811 gbp_2632632811 (by norm_num) (hnz (by norm_num)) (R 2632632811 (gd))
+  have g658158203 : 658158203 ∈ P := S1 658158203 gbp_658158203 (by norm_num) (hnz (by norm_num)) 2632632811 g2632632811 (gd)
+  exact S6 11 (by norm_num) (by norm_num) (hnz (by norm_num)) 658158203 g658158203 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2946,8 +2944,8 @@ theorem gbk_2999 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (2999) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g10630249234531161631644616499 : 10630249234531161631644616499 ∈ P := S2 10630249234531161631644616499 gbp_10630249234531161631644616499 (by norm_num) (hnz (by norm_num)) (R 10630249234531161631644616499 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 10630249234531161631644616499 g10630249234531161631644616499 (gd (by decide +kernel))
+  have g10630249234531161631644616499 : 10630249234531161631644616499 ∈ P := S2 10630249234531161631644616499 gbp_10630249234531161631644616499 (by norm_num) (hnz (by norm_num)) (R 10630249234531161631644616499 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 10630249234531161631644616499 g10630249234531161631644616499 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2958,11 +2956,11 @@ theorem gbk_3001 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3001) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g46935641 : 46935641 ∈ P := S2 46935641 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 46935641 (gd (by decide +kernel)))
-  have g73 : 73 ∈ P := S1 73 (by norm_num) (by norm_num) (hnz (by norm_num)) 46935641 g46935641 (gd (by decide +kernel))
-  have g37 : 37 ∈ P := S1 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 73 g73 (gd (by decide +kernel))
+  have g46935641 : 46935641 ∈ P := S2 46935641 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 46935641 (gd))
+  have g73 : 73 ∈ P := S1 73 (by norm_num) (by norm_num) (hnz (by norm_num)) 46935641 g46935641 (gd)
+  have g37 : 37 ∈ P := S1 37 (by norm_num) (by norm_num) (hnz (by norm_num)) 73 g73 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 37 g37 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 37 g37 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2973,12 +2971,12 @@ theorem gbk_3019 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3019) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g44999834993257 : 44999834993257 ∈ P := S2 44999834993257 gbp_44999834993257 (by norm_num) (hnz (by norm_num)) (R 44999834993257 (gd (by decide +kernel)))
-  have g277 : 277 ∈ P := S1 277 (by norm_num) (by norm_num) (hnz (by norm_num)) 44999834993257 g44999834993257 (gd (by decide +kernel))
-  have g139 : 139 ∈ P := S1 139 (by norm_num) (by norm_num) (hnz (by norm_num)) 277 g277 (gd (by decide +kernel))
+  have g44999834993257 : 44999834993257 ∈ P := S2 44999834993257 gbp_44999834993257 (by norm_num) (hnz (by norm_num)) (R 44999834993257 (gd))
+  have g277 : 277 ∈ P := S1 277 (by norm_num) (by norm_num) (hnz (by norm_num)) 44999834993257 g44999834993257 (gd)
+  have g139 : 139 ∈ P := S1 139 (by norm_num) (by norm_num) (hnz (by norm_num)) 277 g277 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 139 g139 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 139 g139 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -2990,8 +2988,8 @@ theorem gbk_3049 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3049) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g42246252507441315337 : 42246252507441315337 ∈ P := S2 42246252507441315337 gbp_42246252507441315337 (by norm_num) (hnz (by norm_num)) (R 42246252507441315337 (gd (by decide +kernel)))
-  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 42246252507441315337 g42246252507441315337 398581 g398581 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g42246252507441315337 : 42246252507441315337 ∈ P := S2 42246252507441315337 gbp_42246252507441315337 (by norm_num) (hnz (by norm_num)) (R 42246252507441315337 (gd))
+  exact absurd (S3 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 42246252507441315337 g42246252507441315337 398581 g398581 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3002,8 +3000,8 @@ theorem gbk_3083 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3083) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g25201499013751889 : 25201499013751889 ∈ P := S2 25201499013751889 gbp_25201499013751889 (by norm_num) (hnz (by norm_num)) (R 25201499013751889 (gd (by decide +kernel)))
-  exact S6 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 25201499013751889 g25201499013751889 (gd (by decide +kernel))
+  have g25201499013751889 : 25201499013751889 ∈ P := S2 25201499013751889 gbp_25201499013751889 (by norm_num) (hnz (by norm_num)) (R 25201499013751889 (gd))
+  exact S6 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 25201499013751889 g25201499013751889 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3014,10 +3012,10 @@ theorem gbk_3109 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3109) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g127647692666371 : 127647692666371 ∈ P := S2 127647692666371 gbp_127647692666371 (by norm_num) (hnz (by norm_num)) (R 127647692666371 (gd (by decide +kernel)))
-  have g191089360279 : 191089360279 ∈ P := S1 191089360279 gbp_191089360279 (by norm_num) (hnz (by norm_num)) 127647692666371 g127647692666371 (gd (by decide +kernel))
-  have g167 : 167 ∈ P := S1 167 (by norm_num) (by norm_num) (hnz (by norm_num)) 127647692666371 g127647692666371 (gd (by decide +kernel))
-  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 167 g167 191089360279 g191089360279 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g127647692666371 : 127647692666371 ∈ P := S2 127647692666371 gbp_127647692666371 (by norm_num) (hnz (by norm_num)) (R 127647692666371 (gd))
+  have g191089360279 : 191089360279 ∈ P := S1 191089360279 gbp_191089360279 (by norm_num) (hnz (by norm_num)) 127647692666371 g127647692666371 (gd)
+  have g167 : 167 ∈ P := S1 167 (by norm_num) (by norm_num) (hnz (by norm_num)) 127647692666371 g127647692666371 (gd)
+  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 167 g167 191089360279 g191089360279 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3028,12 +3026,12 @@ theorem gbk_3163 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3163) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g1800986897 : 1800986897 ∈ P := S2 1800986897 gbp_1800986897 (by norm_num) (hnz (by norm_num)) (R 1800986897 (gd (by decide +kernel)))
-  have g300164483 : 300164483 ∈ P := S1 300164483 gbp_300164483 (by norm_num) (hnz (by norm_num)) 1800986897 g1800986897 (gd (by decide +kernel))
-  have g14029 : 14029 ∈ P := S1 14029 (by norm_num) (by norm_num) (hnz (by norm_num)) 300164483 g300164483 (gd (by decide +kernel))
+  have g1800986897 : 1800986897 ∈ P := S2 1800986897 gbp_1800986897 (by norm_num) (hnz (by norm_num)) (R 1800986897 (gd))
+  have g300164483 : 300164483 ∈ P := S1 300164483 gbp_300164483 (by norm_num) (hnz (by norm_num)) 1800986897 g1800986897 (gd)
+  have g14029 : 14029 ∈ P := S1 14029 (by norm_num) (by norm_num) (hnz (by norm_num)) 300164483 g300164483 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 14029 g14029 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 19 g19 14029 g14029 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3044,10 +3042,10 @@ theorem gbk_3187 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3187) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g140961011 : 140961011 ∈ P := S2 140961011 gbp_140961011 (by norm_num) (hnz (by norm_num)) (R 140961011 (gd (by decide +kernel)))
-  have g84509 : 84509 ∈ P := S1 84509 (by norm_num) (by norm_num) (hnz (by norm_num)) 140961011 g140961011 (gd (by decide +kernel))
-  have g139 : 139 ∈ P := S1 139 (by norm_num) (by norm_num) (hnz (by norm_num)) 140961011 g140961011 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 139 g139 84509 g84509 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g140961011 : 140961011 ∈ P := S2 140961011 gbp_140961011 (by norm_num) (hnz (by norm_num)) (R 140961011 (gd))
+  have g84509 : 84509 ∈ P := S1 84509 (by norm_num) (by norm_num) (hnz (by norm_num)) 140961011 g140961011 (gd)
+  have g139 : 139 ∈ P := S1 139 (by norm_num) (by norm_num) (hnz (by norm_num)) 140961011 g140961011 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 139 g139 84509 g84509 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3058,8 +3056,8 @@ theorem gbk_3251 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3251) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g303636899 : 303636899 ∈ P := S2 303636899 gbp_303636899 (by norm_num) (hnz (by norm_num)) (R 303636899 (gd (by decide +kernel)))
-  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 303636899 g303636899 (gd (by decide +kernel))
+  have g303636899 : 303636899 ∈ P := S2 303636899 gbp_303636899 (by norm_num) (hnz (by norm_num)) (R 303636899 (gd))
+  exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 303636899 g303636899 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3071,10 +3069,10 @@ theorem gbk_3257 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3257) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd (by decide +kernel))
-  have g5967000268841 : 5967000268841 ∈ P := S2 5967000268841 gbp_5967000268841 (by norm_num) (hnz (by norm_num)) (R 5967000268841 (gd (by decide +kernel)))
-  have g20809 : 20809 ∈ P := S1 20809 (by norm_num) (by norm_num) (hnz (by norm_num)) 5967000268841 g5967000268841 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 20809 g20809 19 g19 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 (gd)
+  have g5967000268841 : 5967000268841 ∈ P := S2 5967000268841 gbp_5967000268841 (by norm_num) (hnz (by norm_num)) (R 5967000268841 (gd))
+  have g20809 : 20809 ∈ P := S1 20809 (by norm_num) (by norm_num) (hnz (by norm_num)) 5967000268841 g5967000268841 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 20809 g20809 19 g19 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3085,9 +3083,9 @@ theorem gbk_3259 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3259) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g6413534889097489 : 6413534889097489 ∈ P := S2 6413534889097489 gbp_6413534889097489 (by norm_num) (hnz (by norm_num)) (R 6413534889097489 (gd (by decide +kernel)))
-  have g41 : 41 ∈ P := S1 41 (by norm_num) (by norm_num) (hnz (by norm_num)) 6413534889097489 g6413534889097489 (gd (by decide +kernel))
-  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 6413534889097489 g6413534889097489 41 g41 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g6413534889097489 : 6413534889097489 ∈ P := S2 6413534889097489 gbp_6413534889097489 (by norm_num) (hnz (by norm_num)) (R 6413534889097489 (gd))
+  have g41 : 41 ∈ P := S1 41 (by norm_num) (by norm_num) (hnz (by norm_num)) 6413534889097489 g6413534889097489 (gd)
+  exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 6413534889097489 g6413534889097489 41 g41 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3098,8 +3096,8 @@ theorem gbk_3271 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3271) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g16343351415278579 : 16343351415278579 ∈ P := S2 16343351415278579 gbp_16343351415278579 (by norm_num) (hnz (by norm_num)) (R 16343351415278579 (gd (by decide +kernel)))
-  exact S6 11 (by norm_num) (by norm_num) (hnz (by norm_num)) 16343351415278579 g16343351415278579 (gd (by decide +kernel))
+  have g16343351415278579 : 16343351415278579 ∈ P := S2 16343351415278579 gbp_16343351415278579 (by norm_num) (hnz (by norm_num)) (R 16343351415278579 (gd))
+  exact S6 11 (by norm_num) (by norm_num) (hnz (by norm_num)) 16343351415278579 g16343351415278579 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3110,8 +3108,8 @@ theorem gbk_3319 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3319) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g1421083914337152785803 : 1421083914337152785803 ∈ P := S2 1421083914337152785803 gbp_1421083914337152785803 (by norm_num) (hnz (by norm_num)) (R 1421083914337152785803 (gd (by decide +kernel)))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1421083914337152785803 g1421083914337152785803 (gd (by decide +kernel))
+  have g1421083914337152785803 : 1421083914337152785803 ∈ P := S2 1421083914337152785803 gbp_1421083914337152785803 (by norm_num) (hnz (by norm_num)) (R 1421083914337152785803 (gd))
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 1421083914337152785803 g1421083914337152785803 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3122,9 +3120,9 @@ theorem gbk_3343 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3343) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g834307696081 : 834307696081 ∈ P := S2 834307696081 gbp_834307696081 (by norm_num) (hnz (by norm_num)) (R 834307696081 (gd (by decide +kernel)))
-  have g8111 : 8111 ∈ P := S1 8111 (by norm_num) (by norm_num) (hnz (by norm_num)) 834307696081 g834307696081 (gd (by decide +kernel))
-  exact S6 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 8111 g8111 (gd (by decide +kernel))
+  have g834307696081 : 834307696081 ∈ P := S2 834307696081 gbp_834307696081 (by norm_num) (hnz (by norm_num)) (R 834307696081 (gd))
+  have g8111 : 8111 ∈ P := S1 8111 (by norm_num) (by norm_num) (hnz (by norm_num)) 834307696081 g834307696081 (gd)
+  exact S6 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 8111 g8111 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3135,10 +3133,10 @@ theorem gbk_3463 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3463) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g25639297067 : 25639297067 ∈ P := S2 25639297067 gbp_25639297067 (by norm_num) (hnz (by norm_num)) (R 25639297067 (gd (by decide +kernel)))
-  have g269 : 269 ∈ P := S1 269 (by norm_num) (by norm_num) (hnz (by norm_num)) 25639297067 g25639297067 (gd (by decide +kernel))
-  have g29 : 29 ∈ P := S1 29 (by norm_num) (by norm_num) (hnz (by norm_num)) 25639297067 g25639297067 (gd (by decide +kernel))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 29 g29 269 g269 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g25639297067 : 25639297067 ∈ P := S2 25639297067 gbp_25639297067 (by norm_num) (hnz (by norm_num)) (R 25639297067 (gd))
+  have g269 : 269 ∈ P := S1 269 (by norm_num) (by norm_num) (hnz (by norm_num)) 25639297067 g25639297067 (gd)
+  have g29 : 29 ∈ P := S1 29 (by norm_num) (by norm_num) (hnz (by norm_num)) 25639297067 g25639297067 (gd)
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 29 g29 269 g269 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3149,9 +3147,9 @@ theorem gbk_3499 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3499) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g6349672641329 : 6349672641329 ∈ P := S2 6349672641329 gbp_6349672641329 (by norm_num) (hnz (by norm_num)) (R 6349672641329 (gd (by decide +kernel)))
-  have g503269084739 : 503269084739 ∈ P := S2 503269084739 gbp_503269084739 (by norm_num) (hnz (by norm_num)) (R 503269084739 (gd (by decide +kernel)))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 503269084739 g503269084739 6349672641329 g6349672641329 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g6349672641329 : 6349672641329 ∈ P := S2 6349672641329 gbp_6349672641329 (by norm_num) (hnz (by norm_num)) (R 6349672641329 (gd))
+  have g503269084739 : 503269084739 ∈ P := S2 503269084739 gbp_503269084739 (by norm_num) (hnz (by norm_num)) (R 503269084739 (gd))
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 503269084739 g503269084739 6349672641329 g6349672641329 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3162,9 +3160,9 @@ theorem gbk_3527 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3527) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g10560076335099259 : 10560076335099259 ∈ P := S2 10560076335099259 gbp_10560076335099259 (by norm_num) (hnz (by norm_num)) (R 10560076335099259 (gd (by decide +kernel)))
-  have g10115300083529 : 10115300083529 ∈ P := S2 10115300083529 gbp_10115300083529 (by norm_num) (hnz (by norm_num)) (R 10115300083529 (gd (by decide +kernel)))
-  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 10115300083529 g10115300083529 10560076335099259 g10560076335099259 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g10560076335099259 : 10560076335099259 ∈ P := S2 10560076335099259 gbp_10560076335099259 (by norm_num) (hnz (by norm_num)) (R 10560076335099259 (gd))
+  have g10115300083529 : 10115300083529 ∈ P := S2 10115300083529 gbp_10115300083529 (by norm_num) (hnz (by norm_num)) (R 10115300083529 (gd))
+  exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 10115300083529 g10115300083529 10560076335099259 g10560076335099259 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3175,10 +3173,10 @@ theorem gbk_3541 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3541) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g569572831523 : 569572831523 ∈ P := S2 569572831523 gbp_569572831523 (by norm_num) (hnz (by norm_num)) (R 569572831523 (gd (by decide +kernel)))
-  have g47464402627 : 47464402627 ∈ P := S1 47464402627 gbp_47464402627 (by norm_num) (hnz (by norm_num)) 569572831523 g569572831523 (gd (by decide +kernel))
+  have g569572831523 : 569572831523 ∈ P := S2 569572831523 gbp_569572831523 (by norm_num) (hnz (by norm_num)) (R 569572831523 (gd))
+  have g47464402627 : 47464402627 ∈ P := S1 47464402627 gbp_47464402627 (by norm_num) (hnz (by norm_num)) 569572831523 g569572831523 (gd)
   have g398581 : 398581 ∈ P := S7 398581 (by norm_num) (by norm_num) (hnz (by norm_num)) (by norm_num)
-  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 47464402627 g47464402627 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  exact absurd (S3 17 (by norm_num) (by norm_num) (hnz (by norm_num)) 398581 g398581 47464402627 g47464402627 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3189,9 +3187,9 @@ theorem gbk_3557 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3557) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g5272503459827 : 5272503459827 ∈ P := S2 5272503459827 gbp_5272503459827 (by norm_num) (hnz (by norm_num)) (R 5272503459827 (gd (by decide +kernel)))
-  have g468954881 : 468954881 ∈ P := S2 468954881 gbp_468954881 (by norm_num) (hnz (by norm_num)) (R 468954881 (gd (by decide +kernel)))
-  exact absurd (S3 11 (by norm_num) (by norm_num) (hnz (by norm_num)) 468954881 g468954881 5272503459827 g5272503459827 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g5272503459827 : 5272503459827 ∈ P := S2 5272503459827 gbp_5272503459827 (by norm_num) (hnz (by norm_num)) (R 5272503459827 (gd))
+  have g468954881 : 468954881 ∈ P := S2 468954881 gbp_468954881 (by norm_num) (hnz (by norm_num)) (R 468954881 (gd))
+  exact absurd (S3 11 (by norm_num) (by norm_num) (hnz (by norm_num)) 468954881 g468954881 5272503459827 g5272503459827 (gd) (gd)) (by norm_num)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3202,9 +3200,9 @@ theorem gbk_3559 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3559) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g913672095314742083 : 913672095314742083 ∈ P := S2 913672095314742083 gbp_913672095314742083 (by norm_num) (hnz (by norm_num)) (R 913672095314742083 (gd (by decide +kernel)))
-  have g97 : 97 ∈ P := S1 97 (by norm_num) (by norm_num) (hnz (by norm_num)) 913672095314742083 g913672095314742083 (gd (by decide +kernel))
-  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 97 g97 (gd (by decide +kernel))
+  have g913672095314742083 : 913672095314742083 ∈ P := S2 913672095314742083 gbp_913672095314742083 (by norm_num) (hnz (by norm_num)) (R 913672095314742083 (gd))
+  have g97 : 97 ∈ P := S1 97 (by norm_num) (by norm_num) (hnz (by norm_num)) 913672095314742083 g913672095314742083 (gd)
+  exact S6 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 97 g97 (gd)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -3215,10 +3213,10 @@ theorem gbk_3607 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ 13 → c ∈ ({3} : Finset ℕ) := prime_dvd_prime_pow (by norm_num)
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   have R : ∀ x : ℕ, x ∣ 2 ^ (3607) + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g157400574230808205685033 : 157400574230808205685033 ∈ P := S2 157400574230808205685033 gbp_157400574230808205685033 (by norm_num) (hnz (by norm_num)) (R 157400574230808205685033 (gd (by decide +kernel)))
-  have g215862943 : 215862943 ∈ P := S1 215862943 gbp_215862943 (by norm_num) (hnz (by norm_num)) 157400574230808205685033 g157400574230808205685033 (gd (by decide +kernel))
-  have g467640337 : 467640337 ∈ P := S2 467640337 gbp_467640337 (by norm_num) (hnz (by norm_num)) (R 467640337 (gd (by decide +kernel)))
-  exact absurd (S3 11 (by norm_num) (by norm_num) (hnz (by norm_num)) 467640337 g467640337 215862943 g215862943 (gd (by decide +kernel)) (gd (by decide +kernel))) (by norm_num)
+  have g157400574230808205685033 : 157400574230808205685033 ∈ P := S2 157400574230808205685033 gbp_157400574230808205685033 (by norm_num) (hnz (by norm_num)) (R 157400574230808205685033 (gd))
+  have g215862943 : 215862943 ∈ P := S1 215862943 gbp_215862943 (by norm_num) (hnz (by norm_num)) 157400574230808205685033 g157400574230808205685033 (gd)
+  have g467640337 : 467640337 ∈ P := S2 467640337 gbp_467640337 (by norm_num) (hnz (by norm_num)) (R 467640337 (gd))
+  exact absurd (S3 11 (by norm_num) (by norm_num) (hnz (by norm_num)) 467640337 g467640337 215862943 g215862943 (gd) (gd)) (by norm_num)
 
 theorem gbc_0 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hzP : 3 ∉ P)
     (E : (2 ^ m + 1) * (1 + 3 ^ 13) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 3 ^ 13 * ∏ p ∈ P, p)
@@ -3728,7 +3726,6 @@ def possiblePrime_u2 (p : Nat) : Bool := Id.run do
   for t in [2,3,5,7,11,13,17,19,23,29,31] do
     if p%t == 0 then return p == t
   return [2,3,5,7,11].all (fun t => powMod_u2 t p p == t%p)
-
 
 theorem powMod_correct_u2 (b e m : ℕ) : powMod_u2 b e m = b^e % m := by
   induction e using Nat.strong_induction_on with
@@ -4354,10 +4351,10 @@ open Finset ZFrontier
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
 
 theorem no_zero_complement_u2 {T G Y : ℕ} {P : Finset ℕ}
-    (large : 6≤T) (composite : ¬(T+1).Prime)
+    (composite : ¬(T+1).Prime)
     (big : 2^T≤Y) (factor : (2^T+1)*G=2^T*Y+1)
     (pr : ∀q∈P,q.Prime ∧ 3<q) (power : ∃v : ℕ, Y=2^v)
-    (balance : G*(∏q∈P,(q+1))=Y*(∏q∈P,q)) : False := by
+    (balance : G*(∏q∈P,(q+1))=Y*(∏q∈P,q)) (large : 6≤T := by omega) : False := by
   let Z : ℕ := 2^T
   change (Z+1)*G=Z*Y+1 at factor
   change Z≤Y at big
@@ -4438,7 +4435,6 @@ theorem no_zero_complement_u2 {T G Y : ℕ} {P : Finset ℕ}
   linarith only [gap,tail,strong,weak]
 
 end ZComponents
-
 
 /-! Identify the dyadic normalization of both source components. -/
 namespace ZComponents
@@ -4536,7 +4532,6 @@ theorem source_errors_u2 {T a G : ℕ} (big:100≤T) (le:T≤a)
   · nlinarith only [eq,diffZ]
   · linarith only [gyQ,show (0:ℚ)≤Y by positivity]
 
-
 end ZComponents
 
 /-! Bounds for the two exact dyadic valuations of the even exponent. -/
@@ -4623,7 +4618,7 @@ theorem exact_bound_u2 (key_2_8 : Impossible_u2 ⟨3,2,8,∅⟩)
     simp only [Nat.sub_self,pow_zero,mul_one,compnorm] at right
     have twoT : T≤a-T := by omega
     have ff : (2^T+1)*G=2^T*2^(a-T)+1 := by rw [←pow_add,show T+(a-T)=a by omega]; exact fac.symm
-    exact no_zero_complement_u2 (by omega) composite (Nat.pow_le_pow_right (by decide) twoT) ff
+    exact no_zero_complement_u2 composite (Nat.pow_le_pow_right (by decide) twoT) ff
         (fun p hp=>⟨(pr p (rp hp)).1,(pr p (rp hp)).2.1⟩) ⟨_,rfl⟩ right
   interval_cases h
   · exact hzero rfl
@@ -5079,245 +5074,25 @@ private theorem h_1 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R
 namespace ZFrontier
 open Finset
 
-theorem sum_excess_product_u4 (L : Finset ℕ) (w : ℕ → ℚ)
-    (hw : ∀ q ∈ L, 1 ≤ w q) :
-    (1 - ∑q ∈ L, (w q - 1)) * (∏q ∈ L,w q) ≤ 1 := by
-  classical
-  induction L using Finset.induction_on with
-  | empty => simp
-  | @insert q L hq ih =>
-    have hq1 := hw q (Finset.mem_insert_self q L)
-    have hL (j) (hj : j∈L) := hw j (Finset.mem_insert_of_mem hj)
-    have hS : 0 ≤ ∑j∈L,(w j-1) := Finset.sum_nonneg (fun j hj => sub_nonneg.mpr (hL j hj))
-    have hP : 0 ≤ ∏j∈L,w j := Finset.prod_nonneg (fun j hj => le_trans zero_le_one (hL j hj))
-    have hD := mul_nonneg (mul_nonneg (sub_nonneg.mpr hq1)
-       (add_nonneg (sub_nonneg.mpr hq1) hS)) hP
-    rw [Finset.sum_insert hq, Finset.prod_insert hq]
-    nlinarith only [ih hL,hD]
+end ZFrontier
 
-theorem gap_of_prod_u4 {L : Finset ℕ} {w : ℕ → ℚ} {x : ℚ}
-    (hw : ∀ q ∈ L, 1 ≤ w q) (hx : 0 ≤ x)
-    (h : 1 ≤ x*(∏q∈L,w q)) : 1-x ≤ ∑q∈L,(w q-1) := by
-  let S : ℚ := ∑q∈L,(w q-1)
-  let Z : ℚ := ∏q∈L,w q
-  change 1-x ≤ S
-  by_cases big : 1 ≤ S
-  · linarith
-  have hs : 0≤1-S := by linarith
-  have hz : (1-S)*Z≤1 := sum_excess_product_u4 L w hw
-  have z : 1-S ≤ x := calc
-    1-S = (1-S)*1 := (mul_one _).symm
-    _ ≤ (1-S)*(x*Z) := mul_le_mul_of_nonneg_left h hs
-    _ = x*((1-S)*Z) := by ring
-    _ ≤ x*1 := mul_le_mul_of_nonneg_left hz hx
-    _ = x := mul_one _
-  linarith
-
-theorem step_shape_u4 {y b : ℕ} {X : Finset ℕ}
-    (px : ∀ x∈X, x.Prime) (n2 : 2∉X) (n3 : 3∉X) (even : 2∣y+1)
-    (oddD : (y+1) / 2^((y+1).factorization 2) ∣ 3^b * ∏ x∈X,x) :
-    ∃ k j : ℕ, 1≤k ∧ j≤b ∧
-      y+1 = 2^k * 3^j * ∏ x∈X.filter (fun x => x∣y+1),x := by
-  classical
-  let k := (y+1).factorization 2
-  let t := (y+1)/2^k
-  have split : y+1 = 2^k*t := (Nat.ordProj_mul_ordCompl_eq_self (y+1) 2).symm
-  have kp : 1≤k := (Nat.prime_two.dvd_iff_one_le_factorization (Nat.succ_ne_zero _)).mp even
-  obtain ⟨d,e,hd,he,ht⟩ := exists_dvd_and_dvd_of_dvd_mul
-    (show t ∣ 3^b * ∏x∈X,x from oddD)
-  obtain ⟨j,hj,rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hd
-  have eqy : y+1 = 2^k*3^j*e := by rw [split,ht,mul_assoc]
-  have sq : Squarefree (∏x∈X,x) := by
-    refine Finset.squarefree_prod_of_pairwise_isCoprime (fun p hp q hq ne => ?_)
-      (fun p hp => (px p hp).squarefree)
-    exact Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes (px p hp) (px q hq)).mpr ne)
-  have free : Squarefree e := sq.squarefree_of_dvd he
-  have nx : (∏x∈X,x)≠0 := Finset.prod_ne_zero_iff.mpr (fun x hx => (px x hx).ne_zero)
-  have sub := Nat.primeFactors_mono he nx
-  rw [Nat.primeFactors_prod px] at sub
-  have filt : X.filter (fun x => x∣y+1) = e.primeFactors := by
-    ext x
-    constructor
-    · intro hx
-      obtain ⟨hx,dy⟩ := mem_filter.mp hx
-      have c2 := (Nat.coprime_primes (px x hx) Nat.prime_two).mpr (fun h => n2 (h ▸ hx))
-      have c3 := (Nat.coprime_primes (px x hx) Nat.prime_three).mpr (fun h => n3 (h ▸ hx))
-      rw [eqy] at dy
-      exact Nat.mem_primeFactors.mpr ⟨px x hx,
-        ((c2.pow_right k).mul_right (c3.pow_right j)).dvd_of_dvd_mul_left dy,free.ne_zero⟩
-    · intro hx
-      refine mem_filter.mpr ⟨sub hx,?_⟩
-      rw [eqy]
-      exact (Nat.dvd_of_mem_primeFactors hx).trans (dvd_mul_left _ _)
-  refine ⟨k,j,kp,hj,?_⟩
-  rw [filt,Nat.prod_primeFactors_of_squarefree free]
-  exact eqy
+namespace ZFrontier
+open Finset
 
 end ZFrontier
 
 namespace ZFrontier
 open Finset
 
-def oddShift_u4 (y : ℕ) := (y+1)/2^((y+1).factorization 2)
-
-theorem least_has_no_child_u4 {P : Finset ℕ} {y : ℕ} (pr : ∀q∈P,q.Prime ∧ 3<q)
-    (hy : y∈P) (least : ∀q∈P,y≤q) : ∀q∈P,¬q∣y+1 := by
-  intro q hq d
-  have y2 : y≠2 := by have := (pr y hy).2; omega
-  have q2 : q≠2 := by have := (pr q hq).2; omega
-  have t := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.two_mul_le
-    (pr q hq).1 q2 (pr y hy).1 y2 d
-  have := least q hq
-  have := (pr q hq).2
-  omega
-
 end ZFrontier
 
 namespace ZFrontier
 open Finset
 
-set_option maxHeartbeats 1200000 in
-private theorem sum_fourfold_u4 (f : ℕ → ℚ) : ∀ (n : ℕ) (T : Finset ℕ) (x : ℚ),
-    T.card=n → 0<x → (∀q∈T,x≤f q) →
-    (∀q∈T,∀r∈T,q<r → 4*f q≤f r) →
-    (∑q∈T, 2/f q) ≤ 8/(3*x) := by
-  classical
-  intro n
-  induction n with
-  | zero =>
-    intro T x card hx _ _
-    rw [Finset.card_eq_zero.mp card, Finset.sum_empty]
-    positivity
-  | succ n ih =>
-    intro T x card hx lo step
-    have ne : T.Nonempty := Finset.card_pos.mp (by omega)
-    obtain ⟨q,hq,small⟩ : ∃q∈T,∀r∈T,q≤r :=
-      ⟨T.min' ne, Finset.min'_mem T ne, fun r hr => Finset.min'_le T r hr⟩
-    have fq : 0<f q := hx.trans_le (lo q hq)
-    have rest := ih (T.erase q) (4*f q)
-      (by rw [Finset.card_erase_of_mem hq, card]; rfl) (by positivity)
-      (fun r hr => step q hq r (Finset.mem_of_mem_erase hr)
-        (lt_of_le_of_ne (small r (Finset.mem_of_mem_erase hr))
-          (Finset.ne_of_mem_erase hr).symm))
-      (fun y hy z hz => step y (Finset.mem_of_mem_erase hy) z (Finset.mem_of_mem_erase hz))
-    rw [← Finset.add_sum_erase T _ hq]
-    calc
-      2/f q + (∑r∈T.erase q,2/f r) ≤ 2/f q+8/(3*(4*f q)) := add_le_add_right rest _
-      _ = 8/(3*f q) := by field_simp [ne_of_gt fq] <;> ring
-      _ ≤ 8/(3*x) := by
-        rw [div_le_div_iff₀ (by positivity : 0<3*f q) (by positivity : 0<3*x)]
-        linarith [lo q hq]
-
-theorem mersenne_excess_sum_u4 {M : Finset ℕ} {e : ℕ} (he : 2≤e)
-    (hm : ∀ p∈M, ∃ k:ℕ, e≤k ∧ k%2=1 ∧ p+1=2^k) :
-    (∑p∈M, 2/((p:ℚ)-1)) ≤ 8/(3*((2:ℚ)^e-2)) := by
-  have cap : 4≤(2:ℕ)^e := Nat.pow_le_pow_right (by decide : 0<2) he
-  have cap' : (4:ℚ)≤(2:ℚ)^e := by exact_mod_cast cap
-  refine sum_fourfold_u4 (fun p:ℕ => (p:ℚ)-1) M.card M ((2:ℚ)^e-2) rfl (by linarith) ?_ ?_
-  · intro p hp
-    obtain ⟨k,hk,_,eq⟩ := hm p hp
-    have h : (2:ℕ)^e≤p+1 := by rw [eq]; exact Nat.pow_le_pow_right (by decide : 0<2) hk
-    have h' : (2:ℚ)^e≤(p:ℚ)+1 := by exact_mod_cast h
-    linarith
-  · intro p hp r hr pr
-    obtain ⟨k,_,hk,eq⟩ := hm p hp
-    obtain ⟨j,_,hj,er⟩ := hm r hr
-    have lt : k<j := by
-      by_contra! kj
-      have zz := Nat.pow_le_pow_right (by decide : 0<2) kj
-      omega
-    have kj : k+2≤j := by omega
-    have jump : (4:ℕ)*(p+1)≤r+1 := calc
-      4*(p+1) = (2:ℕ)^(k+2) := by rw [eq,pow_add]; ring
-      _ ≤ 2^j := Nat.pow_le_pow_right (by decide : 0<2) kj
-      _ = r+1 := er.symm
-    have z : (4:ℚ)*((p:ℚ)+1)≤(r:ℚ)+1 := by exact_mod_cast jump
-    linarith
-
 end ZFrontier
 
 namespace ZFrontier
 open Finset
-
-/-- Any nonnegative set of endpoint prices and a price per unit of 3-adic
-    valuation give an upper bound on the combined weight of the leaves. -/
-theorem price_bound_u4 {S X : Finset ℕ} {c : ℕ} {rate : ℚ}
-    {charge : ℕ → ℕ} {uses : ℕ → Finset ℕ} {weight price : ℕ → ℚ}
-    (rate0 : 0≤rate) (price0 : ∀f∈X,0≤price f)
-    (within : ∀y∈S,uses y⊆X)
-    (unique : ∀f∈X,∀y∈S,∀z∈S,f∈uses y → f∈uses z → y=z)
-    (total : (∑y∈S,charge y) ≤ c)
-    (localBound : ∀y∈S,weight y ≤ (charge y:ℚ)*rate+∑f∈uses y,price f) :
-    (∑y∈S,weight y) ≤ (c:ℚ)*rate+∑f∈X,price f := by
-  classical
-  have rows (y) (hy:y∈S) : (∑f∈uses y,price f) =
-      ∑f∈X,if f∈uses y then price f else 0 := by
-    rw [←Finset.sum_filter]
-    congr 1
-    ext f
-    simp only [mem_filter]
-    exact ⟨fun h => ⟨within y hy h,h⟩,fun h => h.2⟩
-  have cols (f) (hf:f∈X) : (∑y∈S,if f∈uses y then price f else 0) ≤ price f := by
-    rw [←Finset.sum_filter]
-    have card : (S.filter (fun y => f∈uses y)).card ≤ 1 :=
-      Finset.card_le_one.mpr (fun y hy z hz =>
-        unique f hf y (mem_filter.mp hy).1 z (mem_filter.mp hz).1
-          (mem_filter.mp hy).2 (mem_filter.mp hz).2)
-    rw [Finset.sum_const,nsmul_eq_mul]
-    exact (mul_le_mul_of_nonneg_right (by exact_mod_cast card) (price0 f hf)).trans_eq (one_mul _)
-  have endpoints : (∑y∈S,∑f∈uses y,price f) ≤ ∑f∈X,price f := by
-    simp_rw [Finset.sum_congr rfl rows, Finset.sum_comm (s:=S) (t:=X)]
-    exact Finset.sum_le_sum cols
-  have numeric : (∑y∈S,(charge y:ℚ)) ≤ (c:ℚ) := by exact_mod_cast total
-  calc
-    (∑y∈S,weight y) ≤ ∑y∈S,((charge y:ℚ)*rate+∑f∈uses y,price f) :=
-      Finset.sum_le_sum localBound
-    _ ≤ (c:ℚ)*rate+∑f∈X,price f := by
-      rw [Finset.sum_add_distrib,←Finset.sum_mul]
-      exact add_le_add (mul_le_mul_of_nonneg_right numeric rate0) endpoints
-
-end ZFrontier
-
-namespace ZFrontier
-open Finset
-
-/-- The integer divisibility budget supplies the two packing constraints:
-    total 3-adic charge and disjoint endpoint masks. -/
-theorem allocation_u4 {S X : Finset ℕ} {c : ℕ} {u : ℕ → ℕ}
-    (nonzero : ∀q∈S,u q≠0)
-    (prime : ∀f∈X,f.Prime) (no3 : 3∉X)
-    (mass : (∏q∈S,u q) ∣ 3^c*(∏f∈X,f)) :
-    (∑q∈S,(u q).factorization 3) ≤ c ∧
-    ∀f∈X,∀q∈S,∀r∈S,f∣u q → f∣u r → q=r := by
-  classical
-  have xNZ : (∏f∈X,f) ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun f hf => (prime f hf).ne_zero)
-  have uNZ : (∏q∈S,u q) ≠ 0 := Finset.prod_ne_zero_iff.mpr nonzero
-  have cNZ : (3:ℕ)^c ≠ 0 := by positivity
-  have bounded := (Nat.factorization_le_iff_dvd uNZ (Nat.mul_ne_zero cNZ xNZ)).mpr mass
-  have cop3 : ¬3∣∏f∈X,f := by
-    intro d
-    obtain ⟨f,hf,df⟩ := (Nat.prime_three.prime.dvd_finsetProd_iff _).mp d
-    have eq := (Nat.prime_dvd_prime_iff_eq Nat.prime_three (prime f hf)).mp df
-    exact no3 (eq ▸ hf)
-  constructor
-  · have b := bounded 3
-    rw [Nat.factorization_prod_apply nonzero,Nat.factorization_mul cNZ xNZ,
-      Finsupp.add_apply,Nat.factorization_eq_zero_of_not_dvd cop3] at b
-    simpa [Nat.factorization_pow, Nat.prime_three.factorization_self] using b
-  · have sq : Squarefree (∏f∈X,f) := by
-      refine Finset.squarefree_prod_of_pairwise_isCoprime (fun p hp q hq ne => ?_)
-        (fun p hp => (prime p hp).squarefree)
-      exact Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes (prime p hp) (prime q hq)).mpr ne)
-    intro f hf q hq r hr dq dr
-    by_contra diff
-    have sub : ({q,r}:Finset ℕ)⊆S := by simp [insert_subset_iff,hq,hr]
-    have both : f*f ∣ ∏y∈S,u y := by
-      have d := Finset.prod_dvd_prod_of_subset _ _ u sub
-      rw [Finset.prod_pair diff] at d
-      exact (Nat.mul_dvd_mul dq dr).trans d
-    have c3 := ((Nat.coprime_primes (prime f hf) Nat.prime_three).mpr (fun e=>no3 (e ▸ hf))).pow_right c
-    have repeatD := (c3.mul_left c3).dvd_of_dvd_mul_left (both.trans mass)
-    exact (Nat.squarefree_iff_prime_squarefree.mp sq f (prime f hf)) repeatD
 
 end ZFrontier
 
@@ -5334,7 +5109,6 @@ def possiblePrime_u4 (p : Nat) : Bool := Id.run do
   for t in [2,3,5,7,11,13,17,19,23,29,31] do
     if p%t == 0 then return p == t
   return [2,3,5,7,11].all (fun t => powMod_u4 t p p == t%p)
-
 
 theorem powMod_correct_u4 (b e m : ℕ) : powMod_u4 b e m = b^e % m := by
   induction e using Nat.strong_induction_on with
@@ -5396,377 +5170,13 @@ end ZSearch
 namespace ZFrontier
 open Finset
 
-/-- A non-Mersenne terminal spends either a unit of 3 or an endpoint. -/
-theorem terminal_spends_u4 {y c : ℕ} {X : Finset ℕ}
-    (px : ∀f∈X,f.Prime) (nonM : ¬∃ k : ℕ,y+1=2^k)
-    (ledger : oddShift_u4 y ∣ 3^c*(∏f∈X,f)) :
-    1≤(oddShift_u4 y).factorization 3 ∨ ∃f∈X,f∣oddShift_u4 y := by
-  have nz : oddShift_u4 y≠0 := fun eq => (Nat.not_dvd_ordCompl Nat.prime_two (Nat.succ_ne_zero y))
-    (by change 2∣oddShift_u4 y; rw [eq]; exact dvd_zero _)
-  have ne : oddShift_u4 y≠1 := by
-    intro eq
-    apply nonM
-    refine ⟨(y+1).factorization 2,?_⟩
-    have h := Nat.ordProj_mul_ordCompl_eq_self (y+1) 2
-    change 2^((y+1).factorization 2)*oddShift_u4 y = y+1 at h
-    simpa [eq] using h.symm
-  let f := (oddShift_u4 y).minFac
-  have pf := Nat.minFac_prime ne
-  have fd : f∣oddShift_u4 y := Nat.minFac_dvd _
-  rcases pf.dvd_mul.mp (fd.trans ledger) with d|d
-  · have eq : f=3 := (Nat.prime_dvd_prime_iff_eq pf Nat.prime_three).mp (pf.dvd_of_dvd_pow d)
-    exact Or.inl (Nat.prime_three.factorization_pos_of_dvd nz (eq ▸ fd))
-  · obtain ⟨g,hg,dg⟩ := (pf.prime.dvd_finsetProd_iff _).mp d
-    have eq : f=g := (Nat.prime_dvd_prime_iff_eq pf (px g hg)).mp dg
-    exact Or.inr ⟨f,eq ▸ hg,fd⟩
-
 end ZFrontier
 
 /-! The initial balance: strip the primes forced by 1 + 3^13. -/
-namespace ZComponents
-open Finset
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
-
-set_option maxHeartbeats 2000000 in
-theorem stripped_u4 {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
-    (kernel : ∀p,p.Prime ∧ p≠2 ∧ p^2∣n ↔ p=3) (ex:n.factorization 3=13) :
-    let a:=padicValNat 2 n
-    ∃P : Finset ℕ,(∀p∈P,p.Prime ∧ 3<p ∧ p∉({5,7,13,17,19,103,617,398581}:Finset ℕ)) ∧
-      (2^a+1)*32768*(∏p∈P,(p+1))=2^(a+1)*19683*(∏p∈P,p) := by
-  classical
-  dsimp only
-  rw [←Nat.factorization_def n Nat.prime_two]
-  let a:=n.factorization 2
-  have nn := perfect.2.ne'
-  have simple : ∀r∈n.primeFactors,r≠2 → r≠3 → n.factorization r=1 := by
-    intro r hr r2 r3
-    have p := Nat.prime_of_mem_primeFactors hr
-    have positive := p.factorization_pos_of_dvd nn (Nat.dvd_of_mem_primeFactors hr)
-    have less : ¬2≤n.factorization r := fun g => r3 ((kernel r).mp
-      ⟨p,r2,(p.pow_dvd_iff_le_factorization nn).mpr g⟩)
-    omega
-  have h3 := Nat.mem_primeFactors.mpr ⟨Nat.prime_three,
-    Nat.dvd_of_factorization_pos (p:=3) (n:=n) (by omega),nn⟩
-  let Q := (n.primeFactors.erase 2).filter (fun r => ¬r∈({3}:Finset ℕ))
-  obtain ⟨hp,E⟩ := kernel_balance_one perfect h3 (by decide) simple
-  rw [ex] at E
-  change (2^a+1)*(1+3^13)*(∏p∈Q,(p+1))=2^(a+1)*3^13*∏p∈Q,p at E
-  have F := facts hp (prime_dvd_three_pow (e:=13)) E
-  have down {p q : ℕ} (pP:p∈Q) (pq:q.Prime) (n2:q≠2) (n3:q≠3) (d:q∣p+1) : q∈Q :=
-    F.1 q pq n2 (by simpa using n3) p pP d
-  have p398581 : 398581∈Q := F.2.2.2.2.2.2.1 398581 (by norm_num) (by decide) (by decide) (by decide)
-  have p17 := down (q:=17) p398581 (by norm_num) (by decide) (by decide) (by decide)
-  have p19 := down (q:=19) p398581 (by norm_num) (by decide) (by decide) (by decide)
-  have p617 := down (q:=617) p398581 (by norm_num) (by decide) (by decide) (by decide)
-  have p5 := down (q:=5) p19 (by norm_num) (by decide) (by decide) (by decide)
-  have p103 := down (q:=103) p617 (by norm_num) (by decide) (by decide) (by decide)
-  have p13 := down (q:=13) p103 (by norm_num) (by decide) (by decide) (by decide)
-  have p7 := down (q:=7) p13 (by norm_num) (by decide) (by decide) (by decide)
-  let I : Finset ℕ := {5,7,13,17,19,103,617,398581}
-  let P := Q \ I
-  have sub : I ⊆ Q := by simp [I,insert_subset_iff,p398581,p17,p19,p617,p5,p103,p13,p7]
-  have balance : (2^a+1)*32768*(∏q∈P,(q+1)) = 2^(a+1)*19683*∏q∈P,q := by
-    rw [←prod_sdiff (f:=fun p : ℕ => p+1) sub,←prod_sdiff (f:=fun p : ℕ => p) sub] at E
-    change (2^a+1)*(1+3^13)*((∏q∈P,(q+1))*(∏q∈I,(q+1))) =
-      2^(a+1)*3^13*((∏q∈P,q)*(∏q∈I,q)) at E
-    have va : (∏q∈I,(q+1))=6197424864583680 := by decide +kernel
-    have vb : (∏q∈I,q)=3722655948517415 := by decide +kernel
-    rw [va,vb] at E
-    apply Nat.eq_of_mul_eq_mul_left (n:=301535131829910615) (by decide)
-    linear_combination E
-  refine ⟨P,?_,balance⟩
-  intro p h
-  obtain ⟨hQ,hI⟩ := mem_sdiff.mp h
-  have pr := hp p hQ
-  have pg := pr.1.two_le
-  have p3 : p≠3 := by simpa using (mem_filter.mp hQ).2
-  exact ⟨pr.1,by omega,hI⟩
-
-end ZComponents
 
 /-! Partition the prime successors according to two factors of the external source. -/
-namespace ZComponents
-open Finset
-
-theorem partition_source_u4 (P : Finset ℕ) (F G M : ℕ)
-    (pr : ∀p∈P,p.Prime ∧ 3<p)
-    (eq : F*G*(∏p∈P,(p+1))=M*(∏p∈P,p)) :
-    ∃ L R : Finset ℕ, Disjoint L R ∧ L∪R=P ∧ ∃ C D : ℕ, C*D=M ∧
-      F*(∏p∈L,(p+1))=C*(∏p∈L,p) ∧ G*(∏p∈R,(p+1))=D*(∏p∈R,p) := by
-  classical
-  induction P using Finset.strongInduction generalizing F G with
-  | H P ih =>
-    by_cases ne : P.Nonempty
-    · let p := P.max' ne
-      have pm : p∈P := P.max'_mem _
-      have prime := (pr p pm).1
-      have positive := prime.pos
-      have last (q) (hq:q∈P) := P.le_max' q hq
-      have ndiv (q) (hq:q∈P) : ¬p∣q+1 := by
-        intro d
-        have le := Nat.le_of_dvd (Nat.succ_pos q) d
-        have lq := last q hq
-        by_cases same : p=q
-        · subst q
-          have un := (Nat.dvd_add_right (dvd_refl p)).mp d
-          exact prime.not_dvd_one un
-        · have qp : q+1=p := by omega
-          have po := prime.odd_of_ne_two (by have := (pr p pm).2; omega)
-          have qo := (pr q hq).1.odd_of_ne_two (by have := (pr q hq).2; omega)
-          obtain ⟨_,py⟩ := po
-          obtain ⟨_,qy⟩ := qo
-          omega
-      have rhs : p∣M*(∏q∈P,q) := (dvd_prod_of_mem (fun q : ℕ=>q) pm).trans (dvd_mul_left _ _)
-      rw [←eq] at rhs
-      have fg : p∣F ∨ p∣G := by
-        rcases prime.dvd_mul.mp rhs with h|h
-        · exact prime.dvd_mul.mp h
-        · obtain ⟨q,hq,d⟩ := (prime.prime.dvd_finsetProd_iff _).mp h
-          exact (ndiv q hq d).elim
-      let T := P.erase p
-      have smaller : T ⊂ P := erase_ssubset pm
-      have sub (q) (hq:q∈T) := pr q (mem_of_mem_erase hq)
-      rw [←mul_prod_erase P (fun q:ℕ=>q+1) pm,←mul_prod_erase P (fun q:ℕ=>q) pm] at eq
-      rcases fg with ⟨f,hf⟩|⟨g,hg⟩
-      · have next : (f*(p+1))*G*(∏q∈T,(q+1))=M*(∏q∈T,q) := by
-          apply Nat.eq_of_mul_eq_mul_left positive
-          dsimp [T]
-          rw [hf] at eq
-          linear_combination eq
-        obtain ⟨L,R,dis,un,C,D,cd,left,right⟩ := ih T smaller (f*(p+1)) G sub next
-        have outside : p∉L∪R := by rw [un]; exact notMem_erase _ _
-        have l : p∉L := fun h=>outside (mem_union_left _ h)
-        have r : p∉R := fun h=>outside (mem_union_right _ h)
-        refine ⟨insert p L,R,Finset.disjoint_insert_left.mpr ⟨r,dis⟩,?_,C,D,cd,?_,right⟩
-        · rw [insert_union,un,insert_erase pm]
-        · rw [prod_insert l,prod_insert l,hf]
-          linear_combination p*left
-      · have next : F*(g*(p+1))*(∏q∈T,(q+1))=M*(∏q∈T,q) := by
-          apply Nat.eq_of_mul_eq_mul_left positive
-          dsimp [T]
-          rw [hg] at eq
-          linear_combination eq
-        obtain ⟨L,R,dis,un,C,D,cd,left,right⟩ := ih T smaller F (g*(p+1)) sub next
-        have outside : p∉L∪R := by rw [un]; exact notMem_erase _ _
-        have l : p∉L := fun h=>outside (mem_union_left _ h)
-        have r : p∉R := fun h=>outside (mem_union_right _ h)
-        refine ⟨L,insert p R,Finset.disjoint_insert_right.mpr ⟨l,dis⟩,?_,C,D,cd,left,?_⟩
-        · rw [union_insert,un,insert_erase pm]
-        · rw [prod_insert r,prod_insert r,hg]
-          linear_combination p*right
-    · have empty := Finset.not_nonempty_iff_eq_empty.mp ne
-      subst P
-      exact ⟨∅,∅,by simp,by simp,F,G,by simpa using eq,by simp,by simp⟩
-
-end ZComponents
 
 /-! Charge and successor bounds for a component of an arbitrary external source. -/
-namespace ZComponents
-open Finset ZFrontier
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
-
-theorem comp_budget_u4 {F m c D : ℕ} {P X T : Finset ℕ}
-    (pr : ∀q∈P,q.Prime ∧ 3<q)
-    (E : F*D*(∏q∈P,(q+1))=2^m*(3^c*(∏f∈X,f))*(∏q∈P,q))
-    (sub : T⊆P) (term : ∀y∈T,∀q∈P,¬q∣y+1) : (∏y∈T,oddShift_u4 y)∣3^c*(∏f∈X,f) := by
-  let v := ∏y∈T,oddShift_u4 y
-  have divshift (y : ℕ) : oddShift_u4 y ∣ y+1 := Nat.ordCompl_dvd _ _
-  have h : v ∣ ∏q∈P,(q+1) :=
-    (Finset.prod_dvd_prod_of_dvd oddShift_u4 (fun q => q+1) (fun i _ => divshift i)).trans
-      (Finset.prod_dvd_prod_of_subset _ _ (fun q => q+1) sub)
-  have d := h.trans (dvd_mul_left (∏q∈P,(q+1)) (F*D))
-  rw [E] at d
-  have cop2 : v.Coprime 2 := by
-    apply Nat.coprime_prod_left_iff.mpr
-    intro y _
-    exact ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
-      (Nat.not_dvd_ordCompl Nat.prime_two (Nat.succ_ne_zero y))).symm
-  have copq (q) (hq:q∈P) : v.Coprime q := by
-    apply Nat.coprime_prod_left_iff.mpr
-    intro y hy
-    exact (((pr q hq).1.coprime_iff_not_dvd).mpr
-      (fun d=>term y hy q hq (d.trans (divshift y)))).symm
-  exact (cop2.pow_right m).dvd_of_dvd_mul_left ((Nat.coprime_prod_right_iff.mpr copq).dvd_of_dvd_mul_right d)
-
-theorem component_step_u4 {F m c D p k j : ℕ} {P X U : Finset ℕ}
-    (hp : p∈P) (newp : p∉X) (sub : U⊆X) (budget : j≤c)
-    (pos : ∀q∈X,0<q) (shape_u4 : p+1=2^k*3^j*(∏q∈U,q))
-    (E : F*D*(∏q∈P,(q+1)) = 2^m*(3^c*(∏f∈X,f))*(∏q∈P,q)) :
-    let X' := insert p (X \ U)
-    F*(D*2^k)*(∏q∈P.erase p,(q+1)) =
-      2^m*(3^(c-j)*(∏f∈X',f))*(∏q∈P.erase p,q) := by
-  classical
-  intro X'
-  have fresh : p∉X \ U := fun h => newp (Finset.mem_sdiff.mp h).1
-  have prodX : (∏f∈X',f)=p*∏f∈X \ U,f := Finset.prod_insert fresh
-  have expo : 3^c = 3^j*3^(c-j) := by
-    rw [←pow_add]; congr 1; omega
-  rw [←Finset.mul_prod_erase P (fun q=>q+1) hp,←Finset.mul_prod_erase P (fun q=>q) hp,
-      shape_u4,expo,←Finset.prod_sdiff (f:=fun q=>q) sub] at E
-  have denpos : 0 < 3^j * (∏q∈U,q) := Nat.mul_pos (by positivity)
-    (Finset.prod_pos (fun q h => pos q (sub h)))
-  rw [prodX]
-  apply Nat.eq_of_mul_eq_mul_left denpos
-  linear_combination E
-
-theorem component_coordinates_u4 {F m c D y H : ℕ} {P X : Finset ℕ}
-    (pr : ∀q∈P,q.Prime ∧ 3<q) (px : ∀f∈X,f.Prime) (x2 : 2∉X) (x3 : 3∉X)
-    (balance : F*D*(∏q∈P,(q+1))=2^m*(3^c*(∏f∈X,f))*(∏q∈P,q))
-    (hy : y∈P) (terminal : ∀q∈P,¬q∣y+1) (small : y≤H) :
-    let j := (oddShift_u4 y).factorization 3
-    let U := X.filter (fun f=>f∣oddShift_u4 y)
-    ∃ k : ℕ,1≤k ∧ k≤(H+1).log2 ∧ j≤c ∧ U∈X.powerset ∧
-      y+1=2^k*3^j*(∏f∈U,f) := by
-  classical
-  dsimp only
-  have sub : ({y}:Finset ℕ)⊆P := singleton_subset_iff.mpr hy
-  have mass := comp_budget_u4 pr balance sub (fun q hq => (mem_singleton.mp hq) ▸ terminal)
-  have rd : oddShift_u4 y ∣ 3^c*(∏f∈X,f) := by simpa using mass
-  have op := (pr y hy).1.odd_of_ne_two (by have := (pr y hy).2; omega)
-  have even : 2∣y+1 := by obtain ⟨t,ht⟩ := op; omega
-  obtain ⟨k,j,kpos,jbound,shape_u4⟩ := step_shape_u4 px x2 x3 even rd
-  let U := X.filter (fun f=>f∣y+1)
-  have form : y+1=2^k*(3^j*(∏f∈U,f)) := by simpa [U,mul_assoc] using shape_u4
-  have noPower (t) (ht:t.Prime) (missing:t∉X) : ¬t∣∏f∈U,f := by
-    intro d
-    obtain ⟨f,hf,df⟩ := (ht.prime.dvd_finsetProd_iff _).mp d
-    have fx := (mem_filter.mp hf).1
-    exact missing (((Nat.prime_dvd_prime_iff_eq ht (px f fx)).mp df) ▸ fx)
-  have odd : ¬2∣3^j*(∏f∈U,f) := fun d => (Nat.prime_two.dvd_mul.mp d).elim
-    (fun h => (by decide : ¬2∣3) (Nat.prime_two.dvd_of_dvd_pow h)) (noPower 2 Nat.prime_two x2)
-  have om : oddShift_u4 y = 3^j*(∏f∈U,f) := by
-    unfold oddShift_u4
-    rw [form]
-    exact Nat.ordCompl_pow_mul_of_not_dvd k Nat.prime_two odd
-  have unz : (∏f∈U,f)≠0 := prod_ne_zero_iff.mpr (fun f hf => (px f (mem_filter.mp hf).1).ne_zero)
-  have jm : (oddShift_u4 y).factorization 3=j := by
-    rw [om,Nat.factorization_mul (by positivity) unz,Finsupp.add_apply,
-      Nat.factorization_eq_zero_of_not_dvd (noPower 3 Nat.prime_three x3)]
-    simp [Nat.factorization_pow,Nat.prime_three.factorization_self]
-  have um : X.filter (fun f=>f∣oddShift_u4 y) = U := by
-    ext f
-    simp only [U,mem_filter]
-    constructor
-    · rintro ⟨fx,fd⟩
-      exact ⟨fx,fd.trans (Nat.ordCompl_dvd _ _)⟩
-    · rintro ⟨fx,fd⟩
-      have cp : f.Coprime 2 := (Nat.coprime_primes (px f fx) Nat.prime_two).mpr (fun e=>x2 (e ▸ fx))
-      rw [form] at fd
-      exact ⟨fx,om ▸ (cp.pow_right k).dvd_of_dvd_mul_left fd⟩
-  have posR : 0<3^j*(∏f∈U,f) := Nat.mul_pos (by positivity) (Nat.pos_of_ne_zero unz)
-  have l : 2^k≤H+1 := (Nat.le_mul_of_pos_right _ posR).trans (form ▸ (by omega : y+1≤H+1))
-  rw [jm,um]
-  exact ⟨k,kpos,(Nat.le_log2 (by omega)).mpr l,jbound,mem_powerset.mpr (filter_subset _ _),
-    by simpa [mul_assoc] using form⟩
-
-theorem component_price_u4 {F m c D lo H y : ℕ} {P X : Finset ℕ}
-    {rate cut : ℚ} {price : ℕ→ℚ}
-    (pr : ∀q∈P,q.Prime ∧ 3<q) (px : ∀f∈X,f.Prime) (x2 : 2∉X) (x3 : 3∉X)
-    (balance : F*D*(∏q∈P,(q+1))=2^m*(3^c*(∏f∈X,f))*(∏q∈P,q))
-    (cut0 : 0≤cut) (cr : cut≤rate) (cp : ∀f∈X,cut≤price f)
-    (tail : ∀q:ℕ,H<q → 2/((q:ℚ)-1)≤cut)
-    (finite : ∀ k : Fin ((H+1).log2+1),∀j : Fin (c+1),∀U∈X.powerset,
-      let q := 2^(k:ℕ)*3^(j:ℕ)*(∏f∈U,f)-1
-      1≤(k:ℕ) → lo≤q → q≤H → q.Prime → (j:ℕ)≠0 ∨ U.Nonempty →
-        2/((q:ℚ)-1) ≤ (j.val:ℚ)*rate + ∑f∈U,price f)
-    (hy : y∈P) (terminal : ∀q∈P,¬q∣y+1)
-    (nonM : ¬∃k:ℕ,y+1=2^k) (floorY : lo≤y) :
-    2/((y:ℚ)-1) ≤ ((oddShift_u4 y).factorization 3:ℚ)*rate +
-      ∑f∈X.filter (fun f=>f∣oddShift_u4 y),price f := by
-  classical
-  let U := X.filter (fun f=>f∣oddShift_u4 y)
-  let j := (oddShift_u4 y).factorization 3
-  have st : ({y}:Finset ℕ)⊆P := singleton_subset_iff.mpr hy
-  have ledger := comp_budget_u4 pr balance st (fun q hq => (mem_singleton.mp hq) ▸ terminal)
-  have used := terminal_spends_u4 px nonM (by simpa using ledger)
-  by_cases small : y≤H
-  · obtain ⟨k,kg,kH,jc,us,sh⟩ := component_coordinates_u4 pr px x2 x3 balance hy terminal small
-    have z : 2^k*3^j*(∏f∈U,f)-1=y := by change y+1=2^k*3^j*(∏f∈U,f) at sh; omega
-    have check := finite ⟨k,by omega⟩ ⟨j,Nat.lt_succ_of_le jc⟩ U us
-    dsimp only at check
-    rw [z] at check
-    apply check kg floorY small (pr y hy).1
-    rcases used with h|⟨f,hf,d⟩
-    · exact Or.inl (Nat.ne_of_gt h)
-    · exact Or.inr ⟨f,mem_filter.mpr ⟨hf,d⟩⟩
-  · have r0 := cut0.trans cr
-    have prices (f) (hf:f∈U) : 0≤price f := cut0.trans (cp f (mem_filter.mp hf).1)
-    have sum0 : 0≤∑f∈U,price f := sum_nonneg prices
-    apply (tail y (by omega)).trans
-    rcases used with h|⟨f,hf,df⟩
-    · have hj : (1:ℚ)≤(j:ℚ) := by exact_mod_cast h
-      have large := mul_le_mul_of_nonneg_right hj r0
-      change cut ≤ (j:ℚ)*rate+∑f∈U,price f
-      linarith
-    · have hfU : f∈U := mem_filter.mpr ⟨hf,df⟩
-      have large := Finset.single_le_sum prices hfU
-      have jpos : 0≤(j:ℚ)*rate := mul_nonneg (by positivity) r0
-      change cut ≤ (j:ℚ)*rate+∑f∈U,price f
-      linarith [cp f hf]
-
-theorem component_gap_u4 {F m D c : ℕ} {P X : Finset ℕ}
-    (pr : ∀q∈P,q.Prime ∧ 3<q) (px : ∀f∈X,f.Prime)
-    (apart : ∀q∈P,q∉X)
-    (E : F*D*(∏q∈P,(q+1))=2^m*(3^c*(∏f∈X,f))*(∏q∈P,q))
-    (closeF : (F:ℚ) ≤ (1+2/(2:ℚ)^100)*(2:ℚ)^m)
-    (below : (D:ℚ)/(3^c*(∏f∈X,f):ℕ) ≤ 1) :
-    ∃ L : Finset ℕ, L⊆P ∧ (∀q∈L,∀r∈P,¬r∣q+1) ∧
-      1-(D:ℚ)/(3^c*(∏f∈X,f):ℕ)-2/(2:ℚ)^100 ≤ ∑q∈L,2/((q:ℚ)-1) := by
-  let K := 3^c*(∏f∈X,f)
-  let N := insert 2 (insert 3 X)
-  have kn : 0<K := Nat.mul_pos (by positivity) (prod_pos fun f hf=>(px f hf).pos)
-  have kq : (0:ℚ)<K := by exact_mod_cast kn
-  have pw : (0:ℚ)<(2:ℚ)^m := by positivity
-  have pp (q) (hq:q∈P) : q.Prime ∧ q≠2 := ⟨(pr q hq).1,by have := (pr q hq).2; omega⟩
-  have kpr (p : ℕ) (hp:p.Prime) (dvd:p∣2^m*K) : p∈N := by
-    rcases hp.dvd_mul.mp dvd with d|d
-    · exact mem_insert.mpr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow d)))
-    apply mem_insert_of_mem
-    rcases hp.dvd_mul.mp d with d|d
-    · exact mem_insert.mpr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow d)))
-    · obtain ⟨f,hf,df⟩ := (hp.prime.dvd_finsetProd_iff _).mp d
-      exact mem_insert_of_mem (((Nat.prime_dvd_prime_iff_eq hp (px f hf)).mp df) ▸ hf)
-  have doubling : (2^0+1)*(F*D)*(∏q∈P,(q+1))=2^(0+1)*(2^m*K)*(∏q∈P,q) := by
-    change F*D*(∏q∈P,(q+1))=2^m*K*(∏q∈P,q) at E
-    simpa [mul_assoc] using congrArg (fun t : ℕ=>2*t) E
-  let weight := fun q:ℕ=>((q:ℚ)+1)/((q:ℚ)-1)
-  obtain ⟨L,lp,leaf,lower⟩ := master_gen (m:=0) pp kpr (Nat.mul_pos (by positivity) kn) doubling weight
-    (fun q hq=>⟨one_add_le_B (pr q hq).1.two_le, le_rfl⟩) (fun _ _ _ _ _ _ bad=> (bad rfl).elim)
-  refine ⟨L,lp,?_,?_⟩
-  · intro q hq r hr d
-    have rh := leaf q hq r (pp r hr).1 (pp r hr).2 d
-    rcases mem_insert.mp rh with e|h
-    · exact (pp r hr).2 e
-    · rcases mem_insert.mp h with e|h
-      · have := (pr r hr).2; omega
-      · exact apart r hr h
-  have hw q (hq:q∈L) : 1 ≤ weight q := by
-    have v := one_add_le_B (pr q (lp hq)).1.two_le
-    dsimp [weight]; linarith [show 0≤1/(q:ℚ) by positivity]
-  let x := ((F:ℚ)*D)/((2:ℚ)^m*K)
-  have xx : 0≤x := by dsimp [x]; positivity
-  have chain : 1 ≤ x*(∏q∈L,weight q) := by
-    push_cast at lower
-    norm_num at lower
-    dsimp [x]; linarith only [lower]
-  have sumB := gap_of_prod_u4 hw xx chain
-  have rate : x ≤ (D:ℚ)/K+2/(2:ℚ)^100 := by
-    change (D:ℚ)/K ≤ 1 at below
-    have err := mul_le_mul_of_nonneg_left below (by norm_num : 0≤2/(2:ℚ)^100)
-    have fbound := (div_le_iff₀ pw).mpr closeF
-    calc x = ((F:ℚ)/(2:ℚ)^m)*((D:ℚ)/K) := by dsimp [x]; ring
-         _ ≤ (1+2/(2:ℚ)^100)*((D:ℚ)/K) := mul_le_mul_of_nonneg_right fbound (by positivity)
-         _ ≤ _ := by linarith only [err]
-  have sumEq : (∑q∈L,(weight q-1)) = ∑q∈L,2/((q:ℚ)-1) := by
-    apply sum_congr rfl
-    intro q hq
-    have gt : (3:ℚ)<q := by exact_mod_cast (pr q (lp hq)).2
-    dsimp [weight]; field_simp [show (q:ℚ)-1≠0 by linarith]; ring
-  rw [sumEq] at sumB
-  change 1-(D:ℚ)/K-2/(2:ℚ)^100≤_
-  linarith
-
-end ZComponents
 
 /-! A finite certificate for components with a prescribed supply of threes. -/
 namespace ZComponents
@@ -5791,9 +5201,8 @@ structure Realizes_u4 (t : Key_u4) where
   balance : F*t.D*(∏q∈P,(q+1))=2^m*(3^t.c*(∏f∈t.X,f))*(∏q∈P,q)
 
 abbrev Impossible_u4 (t : Key_u4) := Realizes_u4 t → False
-def shape_u4 (k j : ℕ) (U : Finset ℕ) := 2^k*3^j*(∏f∈U,f)-1
 def child_u4 (t : Key_u4) (k j : ℕ) (U : Finset ℕ) : Key_u4 :=
-  let y:=shape_u4 k j U
+  let y:=shape_u2 k j U
   ⟨y,t.c-j,t.D*2^k,insert y (t.X \ U)⟩
 
 def sameKey_u4 (s t : Key_u4) : Bool :=
@@ -5832,13 +5241,13 @@ def PriceOK_u4 (t : Key_u4) (h : Data_u4) : Prop :=
 
 def Table_u4 (t : Key_u4) (h : Data_u4) : Prop :=
   ∀k : Fin ((h.H+1).log2+1), ∀j : Fin (t.c+1), ∀U∈t.X.powerset,
-    let q:=shape_u4 k j U
+    let q:=shape_u2 k j U
     1≤k.val → h.z≤q → q≤h.H → j.val≠0 ∨ U.Nonempty →
     (2/((q:ℚ)-1) ≤ (j.val:ℚ)*h.rate+∑f∈U,h.cost f) ∨ ZSearch.possiblePrime_u4 q=false
 
 def Edges_u4 (t : Key_u4) (z : ℕ) (kids : List Key_u4) : Prop :=
   ∀k : Fin ((z+1).log2+1),∀j : Fin (t.c+1),∀U∈t.X.powerset,
-    let y:=shape_u4 k j U
+    let y:=shape_u2 k j U
     1≤k.val → t.b<y → y<z → y∉({5,7,13,17,19,103,617,398581}:Finset ℕ) →
     kids.any (sameKey_u4 (child_u4 t k j U))=true ∨ ZSearch.possiblePrime_u4 y=false
 
@@ -5856,14 +5265,14 @@ theorem price_cut_u4 {t : Key_u4} {h : Data_u4} (ok : PriceOK_u4 t h) (table : T
   have x2 : 2∉t.X := fun h=> (by decide : ¬3<2) (r.ends 2 h).2.1
   have x3 : 3∉t.X := fun h=> (lt_irrefl _) (r.ends 3 h).2.1
   have apart (q) (hq:q∈r.P) (xin:q∈t.X) := (Nat.not_le_of_lt (r.pr q hq).2.2.1) (r.ends q xin).2.2
-  obtain ⟨L,sub,term,gap⟩ := component_gap_u4 pr px apart r.balance r.hi below
+  obtain ⟨L,sub,term,gap⟩ := component_gap_u2 pr px apart r.balance r.hi below
   have pos : 0<(h.H:ℚ)-1 := by
     have : (2:ℚ)≤h.H := by exact_mod_cast Hmin
     linarith
   have cb : 0≤2/((h.H:ℚ)-1) := by positivity
   have cover (y) (hy:y∈r.P) (trm:∀q∈r.P,¬q∣y+1) (nm : ¬∃k:ℕ,y+1=2^k) :
-      2/((y:ℚ)-1) ≤ ((oddShift_u4 y).factorization 3:ℚ)*h.rate+∑f∈t.X.filter (fun f=>f∣oddShift_u4 y),h.cost f := by
-    apply component_price_u4 (H:=h.H) pr px x2 x3 r.balance cb cr cp _ _ hy trm nm (allBig y hy)
+      2/((y:ℚ)-1) ≤ ((oddShift_u2 y).factorization 3:ℚ)*h.rate+∑f∈t.X.filter (fun f=>f∣oddShift_u2 y),h.cost f := by
+    apply component_price_u2 (H:=h.H) pr px x2 x3 r.balance cb cr cp _ _ hy trm nm (allBig y hy)
     · intro q hq
       have qt : (h.H:ℚ)<q := by exact_mod_cast hq
       rw [div_le_div_iff₀ (by linarith : 0<(q:ℚ)-1) pos]; linarith
@@ -5886,17 +5295,17 @@ theorem price_cut_u4 {t : Key_u4} {h : Data_u4} (ok : PriceOK_u4 t h) (table : T
   let T := L.filter (fun q=>¬∃k:ℕ,q+1=2^k)
   have ot (q) (hq:q∈T) := (mem_filter.mp hq : q∈L ∧ ¬∃ k:ℕ,q+1=2^k)
   have tsub : T⊆r.P := fun q hq=>sub (ot q hq).1
-  have nz (q) (_:q∈T) : oddShift_u4 q≠0 := fun z =>
-    (Nat.not_dvd_ordCompl Nat.prime_two (Nat.succ_ne_zero q)) (by change 2∣oddShift_u4 q; rw [z]; exact dvd_zero _)
-  obtain ⟨charge,one⟩ := allocation_u4 nz px x3 (comp_budget_u4 pr r.balance tsub (fun y hy=>term y (ot y hy).1))
+  have nz (q) (_:q∈T) : oddShift_u2 q≠0 := fun z =>
+    (Nat.not_dvd_ordCompl Nat.prime_two (Nat.succ_ne_zero q)) (by change 2∣oddShift_u2 q; rw [z]; exact dvd_zero _)
+  obtain ⟨charge,one⟩ := allocation_u2 nz px x3 (comp_budget_u2 pr r.balance tsub (fun y hy=>term y (ot y hy).1))
   let W := fun q : ℕ=>2/((q:ℚ)-1)
   have tB : (∑q∈T,W q) ≤ (t.c:ℚ)*h.rate+∑f∈t.X,h.cost f := by
-    apply price_bound_u4 (cb.trans cr) (fun f hf=>cb.trans (cp f hf)) (fun q _=>filter_subset _ t.X)
+    apply price_bound_u2 (cb.trans cr) (fun f hf=>cb.trans (cp f hf)) (fun q _=>filter_subset _ t.X)
       (fun f hf q hq s hs dq ds=>one f hf q hq s hs (mem_filter.mp dq).2 (mem_filter.mp ds).2) charge
     intro q hq
     exact cover q (tsub hq) (term q (ot q hq).1) (ot q hq).2
   have mB : (∑q∈M,W q) ≤ 8/(3*((2:ℚ)^h.e-2)) := by
-    apply mersenne_excess_sum_u4 he
+    apply mersenne_excess_sum_u2 he
     intro q hq
     obtain ⟨qo,k,eq⟩ := mem_filter.mp hq
     have qP := sub qo
@@ -5926,17 +5335,17 @@ theorem certify_u4 {t : Key_u4} {h : Data_u4} {kids : List Key_u4}
   have px (f) (hf:f∈t.X) := (r.ends f hf).1
   have x2 : 2∉t.X := fun h=> (by decide : ¬3<2) (r.ends 2 h).2.1
   have x3 : 3∉t.X := fun h=> (lt_irrefl _) (r.ends 3 h).2.1
-  obtain ⟨k,kp,kz,jc,us,sh⟩ := component_coordinates_u4 pr px x2 x3 r.balance pm
-    (least_has_no_child_u4 pr pm least) (Nat.le_of_lt small)
-  let U:=t.X.filter (fun f=>f∣oddShift_u4 p)
-  let j:=(oddShift_u4 p).factorization 3
-  have y : shape_u4 k j U=p := by unfold shape_u4; change p+1=2^k*3^j*(∏f∈U,f) at sh; rw [←sh]; omega
+  obtain ⟨k,kp,kz,jc,us,sh⟩ := component_coordinates_u2 pr px x2 x3 r.balance pm
+    (least_has_no_child_u2 pr pm least) (Nat.le_of_lt small)
+  let U:=t.X.filter (fun f=>f∣oddShift_u2 p)
+  let j:=(oddShift_u2 p).factorization 3
+  have y : shape_u2 k j U=p := by unfold shape_u2; change p+1=2^k*3^j*(∏f∈U,f) at sh; rw [←sh]; omega
   obtain good|bad := edges ⟨k,Nat.lt_succ_of_le kz⟩ ⟨j,Nat.lt_succ_of_le jc⟩ U us kp
     (y ▸ (r.pr p pm).2.2.1) (y ▸ small) (y ▸ (r.pr p pm).2.2.2)
   · obtain ⟨v,hv,qv⟩:=List.any_eq_true.mp good
     have member : child_u4 t k j U∈kids := (sameKey_iff_u4.mp qv) ▸ hv
     apply children _ member
-    change Realizes_u4 ⟨shape_u4 k j U,t.c-j,t.D*2^k,insert (shape_u4 k j U) (t.X \ U)⟩
+    change Realizes_u4 ⟨shape_u2 k j U,t.c-j,t.D*2^k,insert (shape_u2 k j U) (t.X \ U)⟩
     rw [y]
     have gt := (r.pr p pm).2.2.1
     have fresh : p∉t.X := fun h => (Nat.not_le_of_lt gt) (r.ends p h).2.2
@@ -5949,102 +5358,12 @@ theorem certify_u4 {t : Key_u4} {h : Data_u4} {kids : List Key_u4}
       · exact ⟨(pr p pm).1,(pr p pm).2,le_rfl⟩
       · have hh:=r.ends f (mem_sdiff.mp h).1
         exact ⟨hh.1,hh.2.1,hh.2.2.trans gt.le⟩
-    · exact component_step_u4 pm fresh (mem_powerset.mp us) jc (fun f hf=>(px f hf).pos) sh r.balance
+    · exact component_step_u2 pm fresh (mem_powerset.mp us) jc (fun f hf=>(px f hf).pos) sh r.balance
   · exact Bool.noConfusion (bad.symm.trans (ZSearch.prime_passes_u4 (y ▸ (pr p pm).1)))
 
 end ZComponents
 
 /-! A complementary component with zero ternary charge. -/
-namespace ZComponents
-open Finset ZFrontier
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
-
-theorem no_zero_complement_u4 {T G Y : ℕ} {P : Finset ℕ}
-    (large : 6≤T) (composite : ¬(T+1).Prime)
-    (big : 2^T≤Y) (factor : (2^T+1)*G=2^T*Y+1)
-    (pr : ∀q∈P,q.Prime ∧ 3<q) (power : ∃v : ℕ, Y=2^v)
-    (balance : G*(∏q∈P,(q+1))=Y*(∏q∈P,q)) : False := by
-  let Z : ℕ := 2^T
-  change (Z+1)*G=Z*Y+1 at factor
-  change Z≤Y at big
-  have z4 : 4≤Z := (by decide : 4≤2^6).trans (Nat.pow_le_pow_right (by decide) large)
-  have yp : 0<Y := by omega
-  have gy : G≤Y := by nlinarith only [factor,big,z4]
-  have zy : Z*(Y-G)<G := by
-    have diff : Y-G+G=Y := Nat.sub_add_cancel gy
-    nlinarith only [factor,congrArg (Z*·) diff]
-  have floorP (q) (hq:q∈P) : Z<q := by
-    have product : 0<∏p∈P.erase q,p := prod_pos (fun p hp=>(pr p (mem_of_mem_erase hp)).1.pos)
-    have inc : (∏p∈P.erase q,p)≤∏p∈P.erase q,(p+1) := prod_le_prod' (fun _ _=>Nat.le_succ _)
-    have eq:=balance
-    rw [←mul_prod_erase P (fun p=>p+1) hq,←mul_prod_erase P (fun p=>p) hq] at eq
-    have qineq : (G*(q+1))*(∏p∈P.erase q,p)≤(Y*q)*(∏p∈P.erase q,p) := by
-      have step:=Nat.mul_le_mul_left (G*(q+1)) inc
-      simpa only [mul_assoc] using step.trans_eq (by simpa only [mul_assoc] using eq)
-    have qb:=Nat.le_of_mul_le_mul_right qineq product
-    by_contra! no
-    have d : Y-G+G=Y := Nat.sub_add_cancel gy
-    nlinarith only [zy,qb,congrArg (·*q) d,Nat.mul_le_mul_right (Y-G) no]
-  have pp (q) (hq:q∈P) : q.Prime ∧ q≠2 := ⟨(pr q hq).1,by have := (pr q hq).2; omega⟩
-  have only2 (q : ℕ) (pq:q.Prime) (d:q∣Y) : q∈({2}:Finset ℕ) := by
-    obtain ⟨v,hv⟩:=power
-    rw [hv] at d
-    exact mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq Nat.prime_two).mp (pq.dvd_of_dvd_pow d))
-  have twice : (2^0+1)*G*(∏p∈P,(p+1))=2^(0+1)*Y*(∏p∈P,p) := by
-    simpa [mul_assoc] using congrArg (fun t : ℕ=>2*t) balance
-  let W:=fun q:ℕ=>((q:ℚ)+1)/((q:ℚ)-1)
-  obtain ⟨L,sub,leaf,low⟩:=master_gen (m:=0) pp only2 yp twice W
-    (fun q h=>⟨one_add_le_B (pr q h).1.two_le,le_rfl⟩) (fun _ _ _ _ _ _ bad=>(bad rfl).elim)
-  have allM (q) (hq:q∈L) : ∃k:ℕ,T+2≤k ∧ k%2=1 ∧ q+1=2^k := by
-    have fac (p : ℕ) (hp:p.Prime) (d:p∣q+1) : p=2 := by
-      by_contra no
-      exact no (mem_singleton.mp (leaf q hq p hp no d))
-    let k := (q+1).primeFactorsList.length
-    have eq : q+1=2^k := Nat.eq_prime_pow_of_unique_prime_dvd (Nat.succ_ne_zero q) (fun hp hd=>fac _ hp hd)
-    have qprime := (pr q (sub hq)).1
-    have qbig := (pr q (sub hq)).2
-    have pk := (Nat.prime_of_pow_sub_one_prime (a:=2) (n:=k)
-      (by intro e; rw [e] at eq; norm_num at eq; omega) (by convert qprime using 1; omega)).2
-    have kodd := pk.mod_two_eq_one_iff_ne_two.mpr (by intro e; rw [e] at eq; norm_num at eq; omega)
-    have kt : T<k := by
-      by_contra! no
-      have le := Nat.pow_le_pow_right (by decide : 0<2) no
-      have lt := floorP q (sub hq)
-      change 2^T<q at lt; omega
-    have ne : k≠T+1 := fun e=>composite (e ▸ pk)
-    exact ⟨k,by omega,kodd,eq⟩
-  have tail := mersenne_excess_sum_u4 (by omega : 2≤T+2) allM
-  have wt (q) (hq:q∈L) : 1≤W q := by
-    have := one_add_le_B (pr q (sub hq)).1.two_le
-    dsimp [W]; linarith [show 0≤1/(q:ℚ) by positivity]
-  have rhs : 1≤((G:ℚ)/Y)*(∏q∈L,W q) := by norm_num at low; linarith only [low]
-  have gap:=gap_of_prod_u4 wt (show (0:ℚ)≤(G:ℚ)/Y by positivity) rhs
-  have mass : (∑q∈L,(W q-1))=∑q∈L,2/((q:ℚ)-1) := by
-    apply sum_congr rfl; intro q hq
-    have gt : (3:ℚ)<q := by exact_mod_cast (pr q (sub hq)).2
-    dsimp [W]; field_simp [show (q:ℚ)-1≠0 by linarith]; ring
-  rw [mass] at gap
-  have zp : (0:ℚ)<Z := by exact_mod_cast (show 0<Z by omega)
-  have lower : (4:ℚ)≤Z := by exact_mod_cast z4
-  have yy : (0:ℚ)<Y := by exact_mod_cast yp
-  have yz : (Z:ℚ)≤Y := by exact_mod_cast big
-  have eqQ : ((Z:ℚ)+1)*G=Z*Y+1 := by exact_mod_cast factor
-  have z8 : (8:ℚ)≤Z := by exact_mod_cast ((by decide : 8≤(2:ℕ)^6).trans (Nat.pow_le_pow_right (by decide) large))
-  have identity : 1-(G:ℚ)/Y=(Y-1)/(((Z:ℚ)+1)*Y) := by
-    field_simp [ne_of_gt yy,show (Z:ℚ)+1≠0 by linarith]; nlinarith only [eqQ]
-  have strong : 3/(4*(Z:ℚ))<1-(G:ℚ)/Y := by
-    rw [identity,div_lt_div_iff₀ (by positivity) (by positivity)]
-    nlinarith only [mul_nonneg (sub_nonneg.mpr yz) (show 0≤(Z:ℚ)-3 by linarith),
-      mul_nonneg (sub_nonneg.mpr z8) (le_of_lt zp),zp]
-  have denom : 0<3*(4*(Z:ℚ)-2) := by linarith
-  have weak : (8:ℚ)/(3*(4*(Z:ℚ)-2))<3/(4*(Z:ℚ)) := by
-    rw [div_lt_div_iff₀ denom (by positivity)]; linarith
-  have zpwr : (2:ℚ)^(T+2)=4*(Z:ℚ) := by dsimp [Z]; push_cast; rw [pow_add]; ring
-  rw [zpwr] at tail
-  linarith only [gap,tail,strong,weak]
-
-end ZComponents
-
 
 /-! Identify the dyadic normalization of both source components. -/
 namespace ZComponents
@@ -6055,25 +5374,6 @@ def level_u4 (h : ℕ) := (3^h).log2
 theorem levels_u4 {h : ℕ} (hh:h≤9) :
     2^(level_u4 h)≤3^h ∧ 3^h<2^(level_u4 h+1) ∧ level_u4 h≤14 := by
   interval_cases h <;> decide +kernel
-
-theorem dyadic_split_u4 {A B a : ℕ} (eq : A*B=2^(a-14)*3^9) :
-    ∃ u h : ℕ,u≤a-14 ∧ h≤9 ∧ A=2^u*3^h ∧ B=2^(a-14-u)*3^(9-h) := by
-  have cd : A∣2^(a-14)*3^9 := eq ▸ dvd_mul_right A B
-  obtain ⟨f,g,df,dg,fg⟩ := exists_dvd_and_dvd_of_dvd_mul cd
-  obtain ⟨u,hu,fu⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp df
-  obtain ⟨h,hh,gh⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp dg
-  rw [fu,gh] at fg
-  refine ⟨u,h,hu,hh,fg,?_⟩
-  apply Nat.eq_of_mul_eq_mul_left (n:=2^u*3^h) (by positivity)
-  conv_lhs => rw [←fg,eq]
-  have x : 2^(a-14)=2^u*2^(a-14-u) := by rw [←pow_add]; congr 1; omega
-  have y : 3^9=3^h*3^(9-h) := by rw [←pow_add]; congr 1; omega
-  rw [x,y]; ring
-
-theorem source_le_u4 {F C : ℕ} {P : Finset ℕ} (pr : ∀p∈P,0<p)
-    (eq : F*(∏q∈P,(q+1))=C*(∏q∈P,q)) : F≤C := by
-  have inc : (∏q∈P,q)≤∏q∈P,(q+1) := prod_le_prod' (fun _ _=>Nat.le_succ _)
-  exact Nat.le_of_mul_le_mul_right ((Nat.mul_le_mul_left F inc).trans_eq eq) (prod_pos pr)
 
 theorem normalized_u4 {T a G u h : ℕ} (hh:h≤9) (tbig : 100≤T) (ta:T≤a)
     (factor : (2^T+1)*G=2^a+1) (lo : 2^T+1≤2^u*3^h)
@@ -6107,41 +5407,6 @@ theorem normalized_u4 {T a G u h : ℕ} (hh:h≤9) (tbig : 100≤T) (ta:T≤a)
     have cmp:=Nat.mul_lt_mul_of_pos_left high (by positivity : 0<2^u)
     rw [pow_add] at lead
     omega
-
-theorem source_errors_u4 {T a G : ℕ} (big:100≤T) (le:T≤a)
-    (factor : (2^T+1)*G=2^a+1) :
-    0<G ∧ (2:ℚ)^T ≤ (1+1/(2:ℚ)^100)*((2:ℚ)^T+1) ∧
-    (2:ℚ)^T+1 ≤ (1+2/(2:ℚ)^100)*(2:ℚ)^T ∧
-    (2:ℚ)^(a-T) ≤ (1+1/(2:ℚ)^100)*G ∧
-    (G:ℚ) ≤ (1+2/(2:ℚ)^100)*(2:ℚ)^(a-T) := by
-  let Z : ℕ := 2^T
-  let Y : ℕ := 2^(a-T)
-  have za : Z*Y=2^a := by dsimp [Y,Z]; rw [←pow_add]; congr 1; omega
-  rw [←za] at factor
-  change (Z+1)*G=Z*Y+1 at factor
-  have g : 0<G := by
-    by_contra! bad
-    have hg:G=0 := by omega
-    simp [hg] at factor
-  have yy : 0<Y := by dsimp [Y]; positivity
-  have bound : (2:ℕ)^100≤Z := Nat.pow_le_pow_right (by decide) big
-  have eq : ((Z:ℚ)+1)*G=Z*Y+1 := by exact_mod_cast factor
-  have bnd : (2:ℚ)^100≤Z := by exact_mod_cast bound
-  have zy : (0:ℚ)<Z := by dsimp [Z]; positivity
-  have gy : G≤Y := by nlinarith only [factor,yy]
-  have gyQ : (G:ℚ)≤Y := by exact_mod_cast gy
-  have diff : 0≤(Y:ℚ)-G := sub_nonneg.mpr gyQ
-  have diffZ:=mul_nonneg (sub_nonneg.mpr bnd) diff
-  change 0<G ∧ (2:ℚ)^T≤_ ∧ _ ∧ _ ∧ _
-  have zq : (Z:ℚ)=(2:ℚ)^T := by dsimp [Z]; push_cast; rfl
-  have yq : (Y:ℚ)=(2:ℚ)^(a-T) := by dsimp [Y]; push_cast; rfl
-  rw [←zq,←yq]
-  refine ⟨g,?_,?_,?_,?_⟩
-  · nlinarith only [zy]
-  · linarith only [bnd]
-  · nlinarith only [eq,diffZ]
-  · linarith only [gyQ,show (0:ℚ)≤Y by positivity]
-
 
 end ZComponents
 
@@ -6184,7 +5449,7 @@ theorem exact_bound_u4 (key_2_8 : Impossible_u4 ⟨3,2,8,∅⟩)
     simp only [m0,mul_zero,zero_add,mul_one] at hm
     exact (Nat.ne_of_gt greater) hm
   have long : 3*T≤a := by nlinarith only [hm,Nat.mul_le_mul_left T posm]
-  obtain ⟨P,pr,balance⟩:=stripped_u4 perfect rep ex
+  obtain ⟨P,pr,balance⟩:=stripped_u2 perfect rep ex
   change (2^a+1)*32768*(∏p∈P,(p+1))=2^(a+1)*19683*(∏p∈P,p) at balance
   have raw : (2^a+1)*(∏p∈P,(p+1))=2^(a-14)*3^9*(∏p∈P,p) := by
     have pow : (2:ℕ)^(a+1)=32768*2^(a-14) := by
@@ -6199,19 +5464,19 @@ theorem exact_bound_u4 (key_2_8 : Impossible_u4 ⟨3,2,8,∅⟩)
     simpa only [one_pow,←pow_mul,←hm] using d
   obtain ⟨G,fac⟩:=fdiv
   have eqFG : (2^T+1)*G*(∏p∈P,(p+1))=2^(a-14)*3^9*(∏p∈P,p) := by rw [←fac]; exact raw
-  obtain ⟨L,R,_,un,C,D,cd,left,right⟩:=partition_source_u4 P (2^T+1) G _ (fun p hp=>⟨(pr p hp).1,(pr p hp).2.1⟩) eqFG
-  obtain ⟨u,h,hu,hh,cform,dform⟩:=dyadic_split_u4 cd
+  obtain ⟨L,R,_,un,C,D,cd,left,right⟩:=partition_source_u2 P (2^T+1) G _ (fun p hp=>⟨(pr p hp).1,(pr p hp).2.1⟩) eqFG
+  obtain ⟨u,h,hu,hh,cform,dform⟩:=dyadic_split_u2 cd
   have lp : L⊆P := un ▸ subset_union_left
   have rp : R⊆P := un ▸ subset_union_right
-  have fl := source_le_u4 (fun p hp=>(pr p (lp hp)).1.pos) left
-  have gr := source_le_u4 (fun p hp=>(pr p (rp hp)).1.pos) right
+  have fl := source_le_u2 (fun p hp=>(pr p (lp hp)).1.pos) left
+  have gr := source_le_u2 (fun p hp=>(pr p (rp hp)).1.pos) right
   rw [cform] at fl left
   rw [dform] at right
   have upper : (2^u*3^h)*G ≤ 2^(a-14)*3^9 := (Nat.mul_le_mul_left _ gr).trans_eq (by simpa [cform] using cd)
   have norm := normalized_u4 hh tbig greater.le fac.symm fl upper
   have lvS := (levels_u4 hh).2.2
   have compnorm : a-14-u + (14-level_u4 h)=a-T := by omega
-  obtain ⟨gp,fl,fu,gl,gu⟩ := source_errors_u4 tbig greater.le fac.symm
+  obtain ⟨gp,fl,fu,gl,gu⟩ := source_errors_u2 tbig greater.le fac.symm
   have lf := component_root_u4 norm (show 0<2^T+1 by positivity) (by exact_mod_cast fl) (by exact_mod_cast fu)
     (fun p hp=>pr p (lp hp)) left
   have rf := component_root_u4 compnorm gp gl gu (fun p hp=>pr p (rp hp)) right
@@ -6220,7 +5485,7 @@ theorem exact_bound_u4 (key_2_8 : Impossible_u4 ⟨3,2,8,∅⟩)
     have ll : level_u4 0=0 := by decide
     rw [ll,Nat.add_zero] at norm
     simp [norm] at left
-    have impossible := source_le_u4 (fun p hp=>(pr p (lp hp)).1.pos) left
+    have impossible := source_le_u2 (fun p hp=>(pr p (lp hp)).1.pos) left
     omega
   have hfiv (hh5:h=9) : False := by
     subst h
@@ -6229,7 +5494,7 @@ theorem exact_bound_u4 (key_2_8 : Impossible_u4 ⟨3,2,8,∅⟩)
     simp only [Nat.sub_self,pow_zero,mul_one,compnorm] at right
     have twoT : T≤a-T := by omega
     have ff : (2^T+1)*G=2^T*2^(a-T)+1 := by rw [←pow_add,show T+(a-T)=a by omega]; exact fac.symm
-    exact no_zero_complement_u4 (by omega) composite (Nat.pow_le_pow_right (by decide) twoT) ff
+    exact no_zero_complement_u2 composite (Nat.pow_le_pow_right (by decide) twoT) ff
         (fun p hp=>⟨(pr p (rp hp)).1,(pr p (rp hp)).2.1⟩) ⟨_,rfl⟩ right
   interval_cases h
   · exact hzero rfl
