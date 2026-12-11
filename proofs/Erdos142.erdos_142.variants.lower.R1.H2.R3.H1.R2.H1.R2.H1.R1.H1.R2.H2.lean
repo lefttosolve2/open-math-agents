@@ -40,5 +40,5 @@ theorem OMA.solution :
       (Finset.univ.filter (fun x : ZMod p => g x = s)).card := by
     simp only [e, Finset.card_filter]
   rw [hcount] at hsum
-  simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul] at hsum
+  simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, Nat.cast_id] at hsum
   omega
