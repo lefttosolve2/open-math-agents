@@ -1,0 +1,19 @@
+{
+  "id": "mse4714529-hadamard-frechet-hull",
+  "title": "Are points in a Hadamard convex hull weighted Fréchet means?",
+  "statement": "Given finitely many points $p_1,\\ldots,p_n$ in a Hadamard manifold, does every point $x$ of their closed geodesically convex hull minimize $\\sum_i w_i d(y,p_i)^2$ over $y$ for some nonnegative weights $w_i$ with $\\sum_i w_i=1$? The formal statement tests this on three points in the Riemannian product $\\mathbb H^2\\times\\mathbb R$.",
+  "why_open": "This is Spencer Kraisler's second conjecture in the Math Stack Exchange collection of original conjectures. The discussion raises a possible induction along geodesic segments and leaves the weighted mean question unresolved.",
+  "references": [
+    "https://math.stackexchange.com/a/4714529",
+    "https://math.stackexchange.com/posts/4714529/revisions"
+  ],
+  "fields": [
+    "Differential Geometry",
+    "Geometry"
+  ],
+  "authors": [
+    "Spencer Kraisler"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
