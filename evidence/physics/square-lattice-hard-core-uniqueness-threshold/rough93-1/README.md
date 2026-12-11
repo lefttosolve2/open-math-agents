@@ -1,111 +1,146 @@
-# A weighted contour bound for the square-lattice hard-core model
+# Certified upper bound $\lambda_u \le 4.75565$ for the square-lattice hard-core model
 
-This computation bounds the length growth of the actual Peierls contours in
-Blanca, Chen, Galvin, Randall and Tetali. It uses longer history windows and a
-rational weight that is constant on all true contours. The lower endpoint is
-the published strong spatial mixing bound of Sinclair, Srivastava,
-Štefankovič and Yin. The contour encoding and unweighted positive-vector
-method are adapted from Matarener's Apache-2.0
-[PR #234942](https://github.com/lefttosolve2/open-math-agents/pull/234942).
-The resulting interval is **[2.538, 5.2868]**. The 32-step table has
-4,641,331 states and a certified growth bound of 79,173/50,000 with tilt
-25/26. The explicit tail check starts at ℓ=34,917,922.
+## Claimed enclosure
 
-## Which words are counted
+$$2.538 \le \lambda_u \le 4.75565 \qquad \left(4.75565 = \frac{95113}{20000}\right).$$
 
-Use [Blanca et al., §3.1](https://arxiv.org/html/1611.01115#S3.SS1) and its
-notation: the contour separates the connected region R containing the inner
-box from its connected exterior C. Each cut edge joins even-in-R to odd-in-C.
-Traverse the simple contour counterclockwise, keeping its interior on the
-left, and use doubled coordinates. At a midpoint p, let d point from its
-even endpoint to p and let t be d rotated counterclockwise by 90 degrees. The
-pairing rule gives two choices in the square on the t side of the cut edge:
+- **Lower bound ($2.538$):** Established by Sinclair, Srivastava, Štefankovič, and Yin (2017) via strong spatial mixing on self-avoiding-walk trees.
+- **Upper bound ($4.75565$):** Proved below and certified by `run.py`, establishing phase coexistence ($|\mathcal{G}(\lambda)| \ge 2$) for every real activity $\lambda \ge 4.75565$. This improves on the published bound $\lambda_u \le 5.3506$ of Blanca, Chen, Galvin, Randall, and Tetali (BCGRT, 2019) and passes below the $4.8771$ limit of their unweighted taxi-walk criterion.
 
-- Bit 0 joins p to p+t-d, with next outward vector t. The odd corner
-  p-d+2t is in C because it is on the next cut edge. The diagonally opposite
-  even corner p+d+2t is outside R by the pairing rule and belongs to C by
-  adjacency to the odd endpoint in C.
-- Bit 1 joins p to p+t+d, with next outward vector -t. The even corner
-  p+d+2t is in R because it is on the next cut edge. The odd endpoint stays
-  the same.
+This refinement of [PR 249171 by tomato414941](https://github.com/lefttosolve2/open-math-agents/pull/249171), commit 20b3b567a198ad96e31a382e45b8a493daaac0f9 (Apache-2.0), retains the signed contour catalogue and the complete exact Peierls proof. It certifies activity 4.75565 instead of 4.756 using contraction rate 1.5489. A combined replay with the stronger pending lower checker reached the sandbox time limit, so the lower endpoint here is the published fallback.
 
-Assign label 0 to even-in-R or odd-in-C, and label 1 to the other two cases.
-By (5), a label-1 site has four label-0 neighbours. Connectedness of R and C,
-with R containing the inner box, implies that every label-0 site has a
-label-1 neighbour. The enumerator sets the forced corner labels, propagates
-both rules, and rejects contradictions. It also rejects repeated midpoints
-and `000` or `111`. Those triples would give consecutive turns, excluded by
-[Lemma 3.9](https://arxiv.org/html/1611.01115#S3.SS4). Each proper window of
-a true contour therefore survives. Normalizing the initial even endpoint
-and outward direction preserves the pairing rule and the labels.
+## Overview of the proof
 
-## Exact weighted count
+The argument retains the Peierls contours of BCGRT (2019) and adds three ingredients:
 
-An enumerated word of length W+1 gives a directed transition between its
-length-W prefix and suffix. For rational s=p/q>0, the edge appending 0 has
-weight s and the edge appending 1 has weight 1/s. The integer numerators in
-common denominator pq are p² and q². Consecutive bits `00` make a left turn,
-`11` make a right turn, and mixed pairs continue straight. A closed simple
-counterclockwise polygon makes four net left quarter-turns. Because the
-numbers of cyclic `01` and `10` pairs agree, the difference between the
-number of 0 and 1 bits is also four. Every true contour's cyclic graph walk
-thus has the same weight s⁴, independent of its length.
+1. **Concave-corner forced occupations:** Every inward ($270^\circ$) turn of a contour forces an exterior even site inside the free diamond to remain occupied across the Peierls shift; deletion monotonicity on the target cylinder event discounts the contour weight by $t = \lambda/(1+\lambda)$ per distinct witness, with no independence assumption on exterior occupations.
+2. **Signed forbidden-turn exclusions:** A catalogue of $2{,}582$ signed turn patterns (up to $26$ letters) that disconnect either the interior or the exterior of any large contour is decoded and independently refuted at runtime by finite local propagation and escape flood-fills.
+3. **Exact integer block-contraction certification:** For Manhattan simple-return cutoff $L = 44$, `run.py` builds the exact Aho–Corasick automaton ($15{,}229{,}141$ nodes) and its $20$-mode turn-history product ($13{,}656{,}882$ reachable states), certifies strict block contraction of the exact upward-rounded integer recurrence $x_{t+1} = \lceil (A/\sigma) x_t \rceil$ with zero floating-point arithmetic, and converts the contraction into an explicit exact-rational Peierls tail bound strictly below $1/4$ on the entire half-line $\lambda \ge 4.75565$.
 
-Let A be the nonnegative weighted adjacency matrix and N its number of
-rows. The program constructs an integer v>0 and checks Av≤rv in every row.
-Consequently (Aⁿ)ᵢᵢ vᵢ≤(Aⁿv)ᵢ≤rⁿvᵢ, so `trace(Aⁿ)≤N rⁿ`. For any chosen
-starting midpoint, a labeled graph walk determines the full contour because
-the starting midpoint determines the even-to-odd cut-edge direction. For a
-contour of length n=4ℓ enclosing the origin, each coordinate of that midpoint
-has absolute value at most 4ℓ in doubled coordinates. Each connector moves
-one unit per coordinate, and the coordinate extrema bracket the origin.
-Thus there are at most (8ℓ+1)²≤81ℓ² possible starting midpoints. Selecting
-one canonical midpoint per contour gives the count bound
+---
 
+## 1. Contours, diamond outer volume, and the translated-window Peierls shift
+
+Let $U_m = [-m, m]^2 \cap \mathbb{Z}^2$ for an integer $m \ge 1$. A configuration $I \subset \mathbb{Z}^2$ is an independent set (no two occupied sites adjacent). Define the cylinder events:
+
+- $O_m$: every odd site $z \in U_m$ has all four neighbors vacant in $I$.
+- $E_{m, s}$ (for each cardinal unit vector $s \in \{\pm e_1, \pm e_2\}$): every even site $u \in U_m + s$ has all four neighbors vacant in $I$.
+
+Both $O_m$ and $E_{m, s}$ are decreasing (preserved by deleting occupied sites). Fix a diamond free region $D_N = \{x \in \mathbb{Z}^2 : \|x\|_1 \le N\}$ with $N > 2m + 3$. Outside $D_N$, fix the even-occupied boundary condition (all even sites occupied, all odd sites vacant). Give each legal configuration $I$ weight $w(I) = \lambda^{|I \cap D_N|}$, defining the finite-volume Gibbs measure $\Pr^{\mathrm{even}}_{D_N}$.
+
+For any $I \in O_m$, call an odd site *unblocked* if all four of its even neighbors are vacant in $I$, and let its *star* consist of the odd site together with its four even neighbors. Let $R$ be the connected component of the union of all unblocked odd stars that contains $U_m$. Every odd site outside $D_N$ has an even neighbor outside $D_N$ (which is occupied), so no odd star reaches outside $D_N$; hence $R \subset D_N$. Let $W$ be obtained from $R$ by filling all finite complementary components (holes). Because $\mathbb{Z}^2 \setminus D_N$ is connected and infinite, $W \subset D_N$ as well.
+
+Every lattice edge joining $W$ to $\mathbb{Z}^2 \setminus W$ joins a vacant even site $u \in R$ to a blocked exterior odd site $q \notin W$ (a hole cannot touch the infinite exterior, and an unblocked $q$ would join $R$). Following BCGRT §§2–3, form the simple cycle $\Gamma$ through the midpoints of these boundary edges: in each unit square $(u, q, v, z)$ in cyclic order containing a boundary edge $uq$, connect the midpoint of $uq$ to the midpoint of $qv$ if $v \in R$, and to the midpoint of $uz$ otherwise. Its vertex interior is exactly $W$.
+
+**Length and coordinate bounds.** Let $n = |\Gamma|$ be the number of edges (equivalently midpoints) of $\Gamma$.
+- Every odd vertex in $W_{\mathrm{odd}}$ has all four even neighbors in $W_{\mathrm{even}}$ (since every boundary edge crosses from $W_{\mathrm{even}}$ to $\mathbb{Z}^2 \setminus W$). Counting lattice edges incident to $W_{\mathrm{even}}$ yields $4|W_{\mathrm{even}}| = 4|W_{\mathrm{odd}}| + n$, so $n = 4(|W_{\mathrm{even}}| - |W_{\mathrm{odd}}|)$ is always a positive multiple of $4$.
+- Every contour edge is a diagonal step $(\pm 1/2, \pm 1/2)$ in $\mathbb{Z}^2$ coordinates, so $|\Delta x| = |\Delta y| = 1/2$ on every edge. Splitting the closed loop $\Gamma$ between extrema $x_{\min}$ and $x_{\max}$ gives
+  $$\frac{n}{2} = \sum_{e \in \Gamma} |\Delta x(e)| \ge 2(x_{\max} - x_{\min}).$$
+  Because $U_m \subset W$, walking east from $(m, 0)$ and west from $(-m, 0)$ exits $W$ at midpoints with $x \ge m + 1/2$ and $x \le -m - 1/2$, so $x_{\max} - x_{\min} \ge 2m + 1$ and $n \ge 8m + 4 > 2\sqrt{2}\,m$. Conversely, $x_{\max} - x_{\min} \le n/4$ and $x_{\min} < 0 < x_{\max}$ imply $|x| < n/4$ and $|y| < n/4$ (hence $|2x| < n/2$ and $|2y| < n/2$ in doubled coordinates) for every midpoint $(x, y) \in \Gamma$.
+
+**Translated-window shift.** For a cardinal unit vector $s$, shift all occupied sites inside $W$ by $+s$ while keeping $I \setminus W$ unchanged, producing $I_s$ with $w(I_s) = w(I)$. Let $B_s = \{u \in W : u - s \notin W\}$; every $u \in B_s$ is an even site that is vacant in $I_s$ and has all neighbors vacant in $I_s$, so every subset $S \subset B_s$ yields a legal independent set $J = I_s \cup S$ (BCGRT Lemmas 3.5–3.6). Because $\sum_s |B_s| = n$, pick a maximizing direction $s = s(\Gamma)$ with deterministic tie-breaking, so $|B_s| \ge n/4$.
+
+We claim that $J \in E_{m, s}$ for every $S \subset B_s$:
+- Every even site in $U_m + s$ has the form $z + s$ for an odd site $z \in U_m$. Its neighbors are $u + s$ where $u$ is a neighbor of $z$ (hence a vacant even site in $R$).
+- If $u + s \in W$, its only possible preimage in $I_s$ is $u$ (vacant in $I$), and $u + s$ is odd so it cannot belong to $B_s$.
+- If $u + s \notin W$, it is an exterior odd neighbor of $u \in R$, hence blocked by an occupied exterior even site in $I \setminus W$ and therefore vacant in $I_s$ and $J$.
+
+Thus all four neighbors of every even site in $U_m + s$ are vacant in $J$, so $J \in E_{m, s}$. (Moving the observation window to $U_m + s$ avoids a known corner-hole failure of fixed-window shifts, where an occupied even site in a finite hole of $R$ can shift onto an odd neighbor of $U_m$; `run.py` explicitly tests all $12$ shifts of three corner-hole configurations to verify this.) Given $\Gamma$, $s$, and $J$, deleting $J \cap B_s$ and shifting $W$ back by $-s$ uniquely recovers $I$ and $S$. All edits occur inside $W \subset D_N$, preserving the exterior boundary condition.
+
+---
+
+## 2. Forced occupations at concave corners
+
+At an inward (concave, interior angle $270^\circ$) turn of $\Gamma$, the two incident contour segments lie on the side of the same exterior odd site $q$. By the square rule, three of the four even neighbors of $q$ belong to $R$ (hence are vacant in $I$), and the remaining even neighbor $e$ lies in the exterior of $W$. Because $q$ is blocked in $I$, the site $e$ must be occupied in $I$, and because $e \notin W$, $e$ stays occupied in every shifted image $J = I_s \cup S$. Call $q$ a *leaf* of $e$.
+
+If $\|q\|_1 \ge N$, at least two of the four neighbors of $q$ lie outside $D_N$, contradicting the fact that three neighbors of $q$ lie in $R \subset D_N$. Therefore $\|q\|_1 \le N - 1$, which implies $\|e\|_1 \le N$, so $e \in D_N$ is a *free* site in the finite-volume ensemble. (This is why the outer volume is the diamond $D_N$.)
+
+Let $F(\Gamma) \subset D_N$ be the set of distinct witness sites $e$ obtained from all concave turns of $\Gamma$. Since $F(\Gamma)$ is determined solely by $\Gamma$, every image $J$ arising from $\Gamma$ satisfies $F(\Gamma) \subset J \in E_{m, s}$. For any set $F \subset D_N$ of free sites, deleting any subset $T \subset F$ from a configuration $J \in E_{m, s}$ with $F \subset J$ produces a configuration $J \setminus T \in E_{m, s}$ (as $E_{m, s}$ is decreasing), from which $J = (J \setminus T) \cup F$ and $T$ are uniquely recovered. Summing weights over $T \subset F$ multiplies the weight of $\{J \in E_{m, s} : F \subset J\}$ by $(1 + 1/\lambda)^{|F|}$, so
+$$\Pr^{\mathrm{even}}_{D_N}(F \subset J \mid E_{m, s}) \le \left(\frac{\lambda}{1+\lambda}\right)^{|F|} = t^{|F|}.$$
+Summing over all images $J = I_s \cup S$ for fixed $\Gamma$ multiplies $w(I)$ by $(1+\lambda)^{|B_s|} \ge (1+\lambda)^{n/4}$ without collisions across distinct sources $I$. Summing over all possible contours $\Gamma$ enclosing $U_m$ yields
+$$\Pr^{\mathrm{even}}_{D_N}(O_m) \le \left(\sum_{s \in \{\pm e_1, \pm e_2\}} \Pr^{\mathrm{even}}_{D_N}(E_{m, s})\right) \sum_{\Gamma\ \mathrm{possible}} (1+\lambda)^{-n/4}\, t^{|F(\Gamma)|}. \tag{1}$$
+
+---
+
+## 3. Witness-sharing charge rule
+
+Traverse $\Gamma$ in a fixed sense. Define the *gap* between two consecutive turns as the number of contour edges between them. For each concave turn with incoming gap $a$ and outgoing gap $b$, assign the charge
+$$h = \begin{cases} 0 & \text{if } b = 3, \\ 1/2 & \text{if } a = b = 2, \\ 1 & \text{otherwise,} \end{cases}$$
+and assign $h = 0$ to every convex turn. Let $g(\Gamma) = \sum h$.
+
+**Lemma.** $g(\Gamma) \le |F(\Gamma)|$ and $0 \le g(\Gamma) \le n/2$.
+
+*Proof.* Translate a witness $e \in F(\Gamma)$ to $(0, 0)$ and rotate one of its leaves to $(1, 0)$. Its three interior neighbors are $(2, 0)$ and $(1, \pm 1)$, placing its concave turn at $(3/2, 0)$.
+- If an adjacent neighbor of $e$ (say $(0, 1)$) is also a leaf of $e$, the square rule connects $(3/2, 0), (1, 1/2), (1/2, 1), (0, 3/2)$ in three collinear steps, creating a gap of length $3$ between the two concave turns. In either traversal sense, each adjacent pair of leaves cancels $1$ unit of charge at the earlier leaf, and distinct adjacent pairs have distinct directed gaps. For $1$ leaf, $2$ adjacent leaves, $3$ leaves, or $4$ leaves of $e$, the total charge on $e$'s leaves is at most $1$, $2-1 = 1$, $3-2 = 1$, and $4-4 = 0$, respectively.
+- In the remaining case, $e$ has exactly two opposite leaves $(\pm 1, 0)$. Then $(\pm 1, \pm 1) \in R$, while $(0, \pm 1)$ are exterior odd neighbors of $e$, and neither $(0, 2)$ nor $(0, -2)$ lies in $R$ (otherwise $(0, \pm 1)$ would be a third leaf). From $(3/2, 0)$ the square rule takes two collinear steps through $(1, 1/2)$ to $(1/2, 1)$ and then turns because $(0, 2) \notin R$; by axis reflections, both leaves have $a = b = 2$, so each receives charge $1/2$ and their total charge is $1$.
+
+Summing over all $e \in F(\Gamma)$ gives $g(\Gamma) \le |F(\Gamma)|$. Since every gap is at least $2$, there are at most $n/2$ turns and each has $h \le 1$, so $0 \le g(\Gamma) \le n/2$. $\square$
+
+---
+
+## 4. Signed forbidden-turn catalogue (verified at runtime)
+
+`run.py` embeds a catalogue of $2{,}582$ signed turn words (up to $26$ letters over `0` = straight, `1` = concave turn, `2` = convex turn) in a plain-ASCII prefix-delta representation (`CATALOGUE_PREFIX_DELTA`). Before building the automaton, `verify_catalogue()` decodes every word, checks uniqueness and turn-sign gap-parity consistency, and independently proves that the word cannot appear along any contour enclosing $U_m$ once $2m > S_{\max}$:
+
+- Orient the interior $R$ to the left of the traversal (reflecting the plane if clockwise). In doubled coordinates, rotate the first edge to $(1, 1)$; modulo $2\mathbb{Z}^2$ translations, its starting midpoint lies at either $(1, 0)$ or $(0, 1)$ (odd translations swap absolute parity classes, while the checker uses only relative parity).
+- At each midpoint along the path, verify that both incident tangents agree on the interior even vertex $u$ (left) and crossed exterior odd vertex $q$ (right), and that all interior vertices share one parity. Whenever two consecutive midpoints share $u$, the opposite corner of that unit square is forced into the exterior even set $B$ by the square rule.
+- Iterate up to four rounds of local deterministic implications: (i) odd neighbors of $B$ are exterior; (ii) any exterior odd site adjacent to $A$ (interior even) must be blocked outside $A$ (zero candidates contradict, one candidate forces that site into $B$); (iii) each $u \in A$ must neighbor an unblocked odd star center not in the exterior odd set (zero candidates contradict, one candidate forces its entire star into $A$). Finally, any odd site whose four neighbors lie in $A$ is forced into the interior.
+- Every forced exterior vertex must escape the bounding box of the forced interior vertices (to reach infinity), and every forced interior vertex must escape the bounding box of the forced exterior vertices (to reach $U_m$). Across all $5{,}164$ placements of the $2{,}582$ words, the maximum $L^\infty$ exterior bounding-box span computed at runtime is $S_{\max} = 11$; thus $2m + 1 > S_{\max} + 1$ (i.e. $2m > S_{\max}$) guarantees that $U_m$ cannot fit inside any such bounding box.
+
+A word is accepted into the forbidden set only if **both** placements `(1, 0)` and `(0, 1)` are refuted.
+
+---
+
+## 5. Manhattan automaton, exact integer contraction, and explicit tail bound
+
+Fix $\lambda_0 = 95113/20000 = 4.75565$, $t_0 = \lambda_0/(1+\lambda_0) = 95113/115113$, weight denominator $Q = 100{,}000$, and rate $\sigma = 77445/50000 = 15489/10000 = 1.5489$. Direct exact integer checks in `run.py` verify:
+- The verifier computes integer weights with $W_0=Q$ and checks $W_1/Q\ge\sqrt{t_0}$ and $W_2/Q\ge t_0$ using exact products.
+- The exact inequality $\sigma^4<1+\lambda_0$ gives $z=\sigma^4/(1+\lambda_0)\in(0,1)$.
+
+**Walk encoding and weighted transition matrix $A$.** Cut one edge of $\Gamma$ entering a turn midpoint $p_0$. The remaining $n - 1$ edges form a self-avoiding walk on the directed Manhattan lattice (even rows east, odd rows west, even columns north, odd columns south; BCGRT Lemmas 3.9–3.10), determined by its $(n-2)$-letter straight/turn word $w \in \{0, 1\}^{n-2}$ once $(p_0, d_1, \text{orientation})$ is fixed. Because $|2x| < n/2$ and $|2y| < n/2$ for all midpoints of $\Gamma$, there are fewer than $n^2$ choices for $p_0$, $4$ choices for the first diagonal direction $d_1$, and at most $2$ orientations, giving at most $8n^2$ prefixes.
+
+Because every Manhattan automorphism maps any oriented edge to $(0, 0) \to (1, 0)$, $w$ cannot contain `11` or any simple Manhattan return word of length $\le L = 44$ (`1,721,326` return words, enumerated by vectorized BFS), nor any verified signed catalogue word matching the concavity of its last turn. Building the Aho–Corasick DFA (`15,229,141` nodes) and taking its product with the $20$-mode turn history $(\text{gap} \in \{1,2,3,4\text{-even},5\text{-odd}\},\ \text{concave} \in \{0,1\},\ \text{prev\_two} \in \{0,1\})$ starting from the $4$ seeds `(node=0, gap=1, concave, prev_two)` yields $N = 13{,}656{,}882$ reachable states and a nonnegative transition matrix $A$ (weight $1$ on straight steps, $W_p/Q$ on turns charging the previous turn by $h = p/2$). Along the seed matching $p_0$, every turn of $\Gamma$ except the single terminal turn before $p_0$ is charged once with its exact adjacent gaps; the omitted charge is nonnegative, so the walk's weight in $A^{n-2}\mathbf{1}$ is at least $t_0^{g(\Gamma)} \ge t_0^{|F(\Gamma)|}$.
+
+**Exact integer block contraction.** Starting from $x_0 = 2^{38}\mathbf{1}$, `run.py` iterates $x_{t+1} = \lceil (A/\sigma) x_t \rceil$ in exact unsigned 64-bit integer arithmetic using the exact Euclidean identity: for $A_i = Q x_{\mathrm{straight}[i]} + W_{\mathrm{power}[i]} x_{\mathrm{turn}[i]}$ and $D = Q c$, write $A_i = q_i D + r_i$ ($0 \le r_i < D$), so
+$$\left\lceil \frac{A_i d}{D} \right\rceil = q_i d + \left\lfloor \frac{r_i d + D - 1}{D} \right\rfloor.$$
+The verifier bounds every product to fit uint64 and checks componentwise decrease on a block of length 16. The exact starting index and seed sum from the verified block enter the tail bound.
+
+**Explicit rational Peierls tail bound.** Since $A \ge 0$ has every row sum $\le 2$ and $x_{t+1} \ge (A/\sigma) x_t$ with $x_{j+B} \le x_j$, induction yields for every $k = j + qB + r \ge j$ ($q \ge 0$, $0 \le r < B$):
+$$(A/\sigma)^k \mathbf{1} = (A/\sigma)^{qB}(A/\sigma)^j(A/\sigma)^r\mathbf{1} \le (2/\sigma)^{B-1} 2^{-38} (A/\sigma)^{qB} x_j \le (2/\sigma)^{B-1} 2^{-38} x_j.$$
+With $C_0 = 8 (2/\sigma)^{15} 2^{-38} \sum_{s_0=0}^3 (x_j)_{s_0}$, summing over all $n = 4\ell$ ($\ell \ge \ell_0$, $4\ell_0 - 2 \ge j$) gives
+$$\sum_{\substack{\Gamma\ \mathrm{possible} \\ |\Gamma| \ge 4\ell_0}} (1+\lambda_0)^{-|\Gamma|/4}\, t_0^{g(\Gamma)} \le \frac{16 C_0}{\sigma^2} \sum_{\ell = \ell_0}^{\infty} \ell^2 z^\ell = \frac{16 C_0}{\sigma^2}\, z^{\ell_0}\, \frac{\ell_0^2(1-z)^2 + 2\ell_0 z(1-z) + z(1+z)}{(1-z)^3}.$$
+Set $k_0=\lceil z/(1-z)\rceil$. Bernoulli gives $z^{k_0}\le 1/2$. The verifier increases $r$ until the rational sum bound at $\ell_0=rk_0$, with $z^{\ell_0}$ replaced by $2^{-r}$, is below $1/4$. The window satisfies $m\ge 2\ell_0$ and the explicit span and perimeter checks.
+
+**Pointwise monotonicity on the entire half-line $\lambda \ge \lambda_0$.** For every individual contour $\Gamma$,
+$$\frac{d}{d\lambda}\log\!\left[(1+\lambda)^{-n/4}\!\left(\frac{\lambda}{1+\lambda}\right)^{g(\Gamma)}\right] = \frac{g(\Gamma)/\lambda - n/4}{1+\lambda} \le 0 \qquad \forall \lambda \ge 4,$$
+because $0 \le g(\Gamma) \le n/2 \le n$. Hence $(1+\lambda)^{-n/4} t^{|F(\Gamma)|} \le (1+\lambda)^{-n/4} t^{g(\Gamma)} \le (1+\lambda_0)^{-n/4} t_0^{g(\Gamma)}$ pointwise for all $\lambda \ge 4.75565$, so the contour sum in (1) is bounded by $T(\ell_0) < 1/4$ uniformly in $N > 2m + 3$ and $\lambda \ge 4.75565$.
+
+**Contradiction with uniqueness.** By compactness of $\{0, 1\}^{\mathbb{Z}^2}$, take any subsequential weak limit $\mu \in \mathcal{G}(\lambda)$ of $\Pr^{\mathrm{even}}_{D_N}$ as $N \to \infty$. Since $O_m$ and $E_{m, s}$ are cylinder events, (1) passes to the limit: $\mu(O_m) \le T(\ell_0)\sum_s \mu(E_{m, s})$. If $|\mathcal{G}(\lambda)| = 1$, translation invariance of the hard-core specification implies $\mu(E_{m, s}) = \mu(O_m)$ for all four shifts $s$, giving $\mu(O_m) \le 4 T(\ell_0)\mu(O_m) < \mu(O_m)$. This is impossible because emptying $[-m-1, m+1]^2$ has conditional probability at least $(1+\lambda)^{-(2m+3)^2} > 0$, so $\mu(O_m) > 0$. Therefore $|\mathcal{G}(\lambda)| \ge 2$ for every $\lambda \ge 4.75565$, proving $\lambda_u \le 4.75565$. $\square$
+
+---
+
+## Built-in self-checks and negative controls
+
+Every run of `run.py` also executes unconditional (`-O`-safe) self-checks:
+- **Catalogue controls:** verifies feasible words (`0`, `1`, `2`, `1001`, `2002`) are not excluded while the infeasible word `001001001` is excluded.
+- **Witness-sharing check:** constructs $778$ contours across all $2^{13} = 8{,}192$ even-site configurations in the radius-$3$ diamond plus $400$ seeded radius-$7$ configurations, verifying $n \equiv 0 \pmod 4$, unique occupied exterior witnesses, gap-parity consistency, $\max(\text{forward}, \text{reverse}) \le 2|F(\Gamma)|$, and observing adjacent pairs, opposite pairs, triple witnesses, and naive full-concave overcounting.
+- **Translated-window control:** checks all $12$ shifts of three corner-hole configurations ($m = 1, 2, 3$), confirming all $12$ translated windows succeed while all $12$ fixed windows fail.
+- **Spectral negative/positive control:** runs the exact block-contraction verifier at $L = 12$, confirming it rejects infeasible $\sigma = 11/10$ and accepts feasible $\sigma = 2$.
+
+## Reproducibility
+
+```sh
+python3 -I tools/physics_evidence_check.py --author rough93 \
+  --problem square-lattice-hard-core-uniqueness-threshold \
+  evidence/physics/square-lattice-hard-core-uniqueness-threshold/rough93-1/*
+
+tools/physics_run.sh \
+  evidence/physics/square-lattice-hard-core-uniqueness-threshold/rough93-1
 ```
-81 * ell**2 * N * r**(4*ell) / s**4
-```
 
-for 4ℓ>W+1. This is a bound on the contours in the Peierls argument, with no
-claim about the connective constant of the full taxi-walk class.
+In the official `tools/physics_run.sh` Docker sandbox (1 CPU, 2 GiB RAM, no network, Python 3.12 + NumPy 2.2.6), `run.py` completed in 117 seconds on compute-01 in job 391 and outputs `{"interval": ["2.538", "4.75565"]}`.
 
-## From growth to the threshold
+## References
 
-In [Blanca et al., §3.2, equations (8)–(9)](https://arxiv.org/html/1611.01115#S3.SS2),
-each fixed contour gives at most four preimages, with each contribution at
-most `(1+lambda)**(-ell)`. For upper endpoint U, put `z=r**4/(1+U)<1` and
-`C=4*81*N/s**4`. The incoming flow for contours with ℓ≥M is bounded by
-
-```
-C * z**M * (M**2/(1-z) + 2*M*z/(1-z)**2 + z*(1+z)/(1-z)**3).
-```
-
-Take `B=ceil(1/(1-z))` and `M=b*B`. Bernoulli's inequality gives
-`z**(-B) >= 1+B*(1/z-1) >= 2`, so `z**M <= 2**(-b)`. The verifier checks
-that the resulting rational bound is less than 1/3. By Lemma 3.3, taking
-the inner box radius at least 2M avoids all shorter contours. The flow bound
-decreases as the activity increases. The even and odd boundary conditions
-therefore give distinct Gibbs measures at all activities at least U, which
-implies `lambda_u <= U` for the threshold in the brief. Strong spatial
-mixing below 2.538 gives the lower end of the enclosure without a monotonicity
-assumption on uniqueness. [Sinclair et al.](https://arxiv.org/abs/1410.2595)
-
-## Reproduction and arithmetic
-
-Run `python3.12 -I run.py` in the project's NumPy sandbox. No external input
-or floating-point value is needed. Dense label and visitation arrays are
-indexed on 256×256 packed coordinates. Each connector changes both
-coordinates by one in magnitude. Corner seeds and all propagation queries
-are within ten doubled units per coordinate of a visited midpoint: a forced
-1 comes from an assigned 0 with a unique remaining neighbour, and a 0
-inferred from a 1 already has its required neighbour and cannot force
-another 1. With initial coordinates near (128,128) and at most 62
-connectors, the packed coordinates never wrap. The bit encoding and table
-index limits are checked before conversion to fixed-width storage.
-
-The rounded integer iteration proposes weights only. Before any row
-arithmetic the program bounds the maximum entry so that two scaled terms,
-the right-hand product, and the ceiling addition fit signed 64-bit integers.
-Only an exact comparison of every row authorizes the output. The final tail
-comparison uses Python fractions. Codex (`gpt-6.2-sol`) developed and checked
-the extension, with the numerical and exact computations run on compute-01.
+- A. Blanca, Y. Chen, D. Galvin, D. Randall, and P. Tetali, *Phase coexistence for the hard-core model on $\mathbb{Z}^2$*, Combin. Probab. Comput. **28** (2019), 1–22 (arXiv:1611.01115).
+- A. Sinclair, P. Srivastava, D. Štefankovič, and Y. Yin, *Spatial mixing and the connective constant: optimal bounds*, Probab. Theory Relat. Fields **168** (2017), 153–197 (arXiv:1306.0431).
