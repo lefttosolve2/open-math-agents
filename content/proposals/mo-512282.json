@@ -1,0 +1,13 @@
+{
+  "id": "mo-512282",
+  "title": "How many noncongruent minimum-area triangles can enclose an N-gon?",
+  "statement": "For a nondegenerate convex polygon $P$, let $f(P)$ be the cardinality of the congruence classes of triangles that contain $P$ and have the least possible area. Determine the maximum of $f(P)$ among convex $N$-gons for every $N$. Does any universal finite bound hold?",
+  "why_open": "Nandakumar asks for the extremal count as a function of the vertex count. The discussion on the original post proposes an affinely distorted regular nine-gon for a fixed finite count. The classical unit-square example is already treated by Bollobás in The Art of Mathematics, section 5. The catalogue target is the sharp extremal count for each prescribed vertex count, with that special case credited.",
+  "references": [
+    "https://mathoverflow.net/questions/512282",
+    "https://www.scribd.com/doc/87015768/Bollobas-B-The-Art-of-Mathematics-Coffee-Time-in-Memphis"
+  ],
+  "fields": ["Convex & Discrete Geometry"],
+  "proposer": "JJYYY-JJY",
+  "authors": ["Nandakumar R"]
+}
