@@ -1,0 +1,19 @@
+{
+  "id": "feldman-zeta-tail-continued-fractions",
+  "title": "Feldman’s eventual quasipolynomial partial quotients",
+  "statement": "Let $R_N=\\sum_{m>N}m^{-3}$ and $g_N=\\sqrt{R_N/2}$. For each fixed index $j$ of the regular continued fraction of $g_N$, prove that for all sufficiently large integers $N$ the $j$th partial quotient exists and is a rational polynomial in $N$ on each residue class modulo some positive integer.",
+  "why_open": "This is the eventual all-position assertion in Conjecture 4.1 of Feldman’s arXiv:2607.04077v1. Trureturing has proved the explicit first three positive-index quotients. Hu’s dissertation treats the general relation between formal and numerical quasipolynomial continued fractions. The all-position assertion for this particular tail is the target.",
+  "references": [
+    "https://arxiv.org/html/2607.04077v1#S4.SS2",
+    "https://scholars.unh.edu/dissertation/2988/",
+    "https://www.trureturing.org/research/feldman-2026-zeta-tail-partial-quotients/"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "David Victor Feldman"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
