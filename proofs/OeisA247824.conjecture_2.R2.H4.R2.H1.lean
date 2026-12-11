@@ -5,6 +5,8 @@ import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.Tactic
+set_option maxRecDepth 200000 in
+section
 
 section
 open Finset
@@ -474,8 +476,8 @@ def Surv (k n : ℕ) : Prop := ∀ m < k, 2 ≤ m → ¬ m ∣ n
 instance (k n : ℕ) : Decidable (Surv k n) := by unfold Surv; infer_instance
 def Complete (k : ℕ) (L : List (ℕ × ℕ)) : Prop :=
   (∀ e ∈ L, 3 ≤ e.1 ∧ e.1 < k) ∧ (∀ p, p.Prime → 3 ≤ p → p < k → ∃ e ∈ L, e.1 = p)
-theorem surv_iff {k n : ℕ} {L : List (ℕ × ℕ)} (hk : 3 ≤ k) (hn : n % 2 = 1)
-    (hL : Complete k L) : (∀ e ∈ L, ¬ e.1 ∣ n) ↔ Surv k n := by
+theorem surv_iff {k n : ℕ} {L : List (ℕ × ℕ)} (hk : 3 ≤ k)
+    (hL : Complete k L) (hn : n % 2 = 1 := by omega) : (∀ e ∈ L, ¬ e.1 ∣ n) ↔ Surv k n := by
   constructor
   · intro h m hm h2 hdvd
     have hm1 : m ≠ 1 := by omega
@@ -522,7 +524,7 @@ theorem seg_count {A S t k : ℕ} {L : List (ℕ × ℕ)} (hk : 3 ≤ k) (ht : t
     have hjS : j < S := by omega
     rw [testBit_sieveSeg hjS L _ hv, Nat.testBit_two_pow_sub_one] at hbit
     refine ⟨⟨by omega, by omega⟩, ?_⟩
-    have := (surv_iff hk (by omega) hL).mp hbit.2
+    have := (surv_iff hk hL).mp hbit.2
     simpa using this
   · intro a _ b _ h; omega
   · intro i hi
@@ -537,7 +539,7 @@ theorem seg_count {A S t k : ℕ} {L : List (ℕ × ℕ)} (hk : 3 ≤ k) (ht : t
     refine ⟨by simp; omega, ?_⟩
     have : A + (i - A) = i := by omega
     rw [this]
-    exact (surv_iff hk (by omega) hL).mpr h3
+    exact (surv_iff hk hL).mpr h3
 end H2Count
 end
 
@@ -591,57 +593,6 @@ theorem testBit_full {g d i : ℕ} (hg : 0 < g) :
     (periodic g d).testBit i = true ↔ (i < g * 2 ^ d ∧ g ∣ i) := by
   rw [testBit_periodic hg]
   simp [Nat.dvd_iff_mod_eq_zero]
-theorem segG_count {A d g t k M : ℕ} {L : List (ℕ × ℕ)} (hk : 3 ≤ k) (hg : 0 < g)
-    (ht : t ≤ 2 ^ d) (hv : ∀ e ∈ L, ValidPatG (2 ^ d) g e) (hL : Complete k L)
-    (hgM : 2 ^ g ≡ 1 [MOD M]) :
-    sieveSegG A (2 ^ d) g L (periodic g d) % 2 ^ (g * t) ≡
-      ((Ico A (A + t)).filter (fun i => Surv k (2 * i + 1))).card [MOD M] := by
-  set s := sieveSegG A (2 ^ d) g L (periodic g d) % 2 ^ (g * t)
-  have hbits : ∀ i, s.testBit i = true → g ∣ i := by
-    intro i hi
-    simp only [s, Nat.testBit_mod_two_pow, Bool.and_eq_true, decide_eq_true_eq] at hi
-    have hi2 : i < g * 2 ^ d := by nlinarith
-    rw [testBit_sieveSegG hg L _ hv i hi2, testBit_full hg] at hi
-    exact hi.2.1.2
-  have hlt : s < 2 ^ (g * t) := Nat.mod_lt _ (by positivity)
-  have hc := modEq_count hgM hbits hlt
-  refine hc.trans ?_
-  rw [show cntBits s (g * t) = ((Ico A (A + t)).filter (fun i => Surv k (2 * i + 1))).card from ?_]
-  unfold cntBits
-  apply card_bij (fun i _ => A + i / g)
-  · intro i hi
-    simp only [mem_filter, mem_range] at hi
-    have hgi := hbits i hi.2
-    simp only [s, Nat.testBit_mod_two_pow, Bool.and_eq_true, decide_eq_true_eq] at hi
-    obtain ⟨hi1, hi3, hi4⟩ := hi
-    have hi2 : i < g * 2 ^ d := by nlinarith
-    rw [testBit_sieveSegG hg L _ hv i hi2, testBit_full hg] at hi4
-    obtain ⟨j, rfl⟩ := hgi
-    rw [Nat.mul_div_cancel_left j hg] at hi4 ⊢
-    simp only [mem_filter, mem_Ico]
-    refine ⟨⟨by omega, by nlinarith⟩, ?_⟩
-    exact (surv_iff hk (by omega) hL).mp (hi4.2 ⟨j, rfl⟩)
-  · intro a ha b hb h
-    have ha' := hbits a (mem_filter.mp ha).2
-    have hb' := hbits b (mem_filter.mp hb).2
-    obtain ⟨u, rfl⟩ := ha'; obtain ⟨v, rfl⟩ := hb'
-    rw [Nat.mul_div_cancel_left u hg, Nat.mul_div_cancel_left v hg] at h
-    have : u = v := by omega
-    rw [this]
-  · intro i hi
-    simp only [mem_filter, mem_Ico] at hi
-    obtain ⟨⟨h1, h2⟩, h3⟩ := hi
-    refine ⟨g * (i - A), ?_, by rw [Nat.mul_div_cancel_left _ hg]; omega⟩
-    simp only [mem_filter, mem_range, s, Nat.testBit_mod_two_pow, Bool.and_eq_true,
-      decide_eq_true_eq]
-    have hlt1 : g * (i - A) < g * t := by
-      exact Nat.mul_lt_mul_of_pos_left (by omega) hg
-    have hlt2 : g * (i - A) < g * 2 ^ d := lt_of_lt_of_le hlt1 (Nat.mul_le_mul_left g ht)
-    refine ⟨hlt1, hlt1, ?_⟩
-    rw [testBit_sieveSegG hg L _ hv _ hlt2, testBit_full hg]
-    refine ⟨⟨hlt2, dvd_mul_right _ _⟩, fun _ => ?_⟩
-    rw [Nat.mul_div_cancel_left _ hg, show A + (i - A) = i by omega]
-    exact (surv_iff hk (by omega) hL).mpr h3
 end H2SegG
 end
 
@@ -686,19 +637,6 @@ theorem oddPats_complete {S k : ℕ} : Complete k (oddPats S k) := by
       · exact h
     rw [Bool.and_eq_true]
     exact ⟨Nat.ble_eq.mpr h3, Nat.beq_eq.mpr hodd⟩
-theorem pi_mod {z k S W g M : ℕ} (hk : 3 ≤ k) (hz : z < k ^ 2) (hkz : k ≤ z + 1)
-    (hS : (z + 1) / 2 ≤ S) (hW : S ≤ g * 2 ^ W) (hg : 0 < g) (hgM : 2 ^ g ≡ 1 [MOD M]) :
-    1 + Nat.primeCounting z ≡
-      classSum (sieveSeg 0 S (oddPats S k) (2 ^ S - 1) % 2 ^ ((z + 1) / 2)) g W g +
-        Nat.primeCounting (k - 1) [MOD M] := by
-  have he := phi_easy (by omega : 2 ≤ k) hz hkz
-  rw [← he, phi_odd hk]
-  have hc := seg_count (A := 0) (S := S) (t := (z + 1) / 2) hk hS (oddPats_valid S k)
-    oddPats_complete (g * 2 ^ W) hW
-  have hcs := classSum_count (s := sieveSeg 0 S (oddPats S k) (2 ^ S - 1) % 2 ^ ((z + 1) / 2))
-    (W := W) hg hgM
-  rw [hc, zero_add, ← range_eq_Ico] at hcs
-  exact (hcs.symm.add_right _)
 end H2Demo
 end
 
@@ -884,26 +822,7 @@ theorem lsum_eq (f : ℕ → ℕ) (l : List ℕ) : lsum f l = (l.map f).sum := b
   induction l with
   | nil => rfl
   | cons a t ih => simp only [lsum] at ih ⊢; rw [List.map_cons, List.sum_cons, ← ih]; rfl
-theorem finset_sum_bits {B N : ℕ} {s : Finset ℕ} (hB : B < 2 ^ N)
-    (hs : ∀ n, n ∈ s ↔ B.testBit n = true) {α : Type*} [AddCommMonoid α] (f : ℕ → α) :
-    ∑ n ∈ s, f n = ((bitsDesc N B).map f).sum := by
-  obtain ⟨hm, hp, _⟩ := bitsDesc_spec N B hB
-  have hnd : (bitsDesc N B).Nodup := hp.imp (fun h => ne_of_gt h)
-  rw [← List.sum_toFinset f hnd]
-  congr 1
-  ext n; rw [List.mem_toFinset, hm, hs]
 def oddTab (S k : ℕ) : ℕ := sieveSeg 0 S (oddPats S k) (Nat.sub (Nat.pow 2 S) 1)
-def cntTab (T n g W : ℕ) : ℕ := classSum (Nat.mod T (Nat.pow 2 n)) g W g
-theorem phi_tab {z k S W g M : ℕ} (hk : 3 ≤ k) (hS : (z + 1) / 2 ≤ S) (hW : S ≤ g * 2 ^ W)
-    (hg : 0 < g) (hgM : 2 ^ g ≡ 1 [MOD M]) :
-    cntTab (oddTab S k) ((z + 1) / 2) g W ≡ Φ z k [MOD M] := by
-  rw [phi_odd hk]
-  have hc := seg_count (A := 0) (S := S) (t := (z + 1) / 2) hk hS (oddPats_valid S k)
-    oddPats_complete (g * 2 ^ W) hW
-  have hcs := classSum_count (s := sieveSeg 0 S (oddPats S k) (2 ^ S - 1) % 2 ^ ((z + 1) / 2))
-    (W := W) hg hgM
-  rw [hc, zero_add, ← range_eq_Ico] at hcs
-  exact hcs
 theorem surv_prime {k n : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n) (hn : n < k ^ 2) :
     Surv k n ↔ n.Prime := by
   constructor
@@ -944,7 +863,7 @@ theorem mem_primesIn {S k a b : ℕ} (hk : 3 ≤ k) (hka : k ≤ a) (hb : b ≤ 
     rw [show Nat.sub (Nat.pow 2 S) 1 = 2 ^ S - 1 from rfl,
       testBit_sieveSeg hjS _ _ (oddPats_valid S k), Nat.testBit_two_pow_sub_one] at hbit
     rw [zero_add] at hbit
-    have hsurv := (surv_iff hk (by omega) oddPats_complete).mp hbit.2
+    have hsurv := (surv_iff hk oddPats_complete).mp hbit.2
     have h1 : a ≤ 2 * (lo + j) + 1 := by omega
     have h2 : 2 * (lo + j) + 1 < b := by omega
     exact ⟨(surv_prime (by omega) (by omega) (by omega)).mp hsurv, h1, h2⟩
@@ -964,7 +883,7 @@ theorem mem_primesIn {S k a b : ℕ} (hk : 3 ≤ k) (hka : k ≤ a) (hb : b ≤ 
     refine ⟨by simp; omega, ?_⟩
     have heq : 2 * (0 + (lo + (p / 2 - lo))) + 1 = p := by omega
     rw [heq]
-    exact (surv_iff hk hodd oddPats_complete).mpr
+    exact (surv_iff hk oddPats_complete hodd).mpr
       ((surv_prime (by omega) (by omega) (by omega)).mpr hp)
 end H2Glue
 end
@@ -1386,7 +1305,7 @@ theorem mu_of_bits {y n : ℕ} {PL : List ℕ} (hPL : PrimeList y PL) (h1 : 1 �
   · have h' : (PL.filter (fun p => p ∣ n)).length % 2 = 0 := by omega
     rw [← Nat.even_iff] at h'; exact h'.neg_one_pow
 theorem testBit_negMask {y s n : ℕ} {PL : List ℕ} (hPL : PrimeList y PL)
-    (hs : ∀ m, m * m < y + 1 → m < s + 2) (hn : n ≤ y) :
+    (hs : ∀ m, m * m < y + 1 → m < s + 2) (hn : n ≤ y := by generalize y / r = Q at *; omega) :
     (negMask y s PL).testBit n = true ↔
       (1 ≤ n ∧ Squarefree n ∧ ArithmeticFunction.moebius n = -1) := by
   have hpos : ∀ p ∈ PL, 0 < p := fun p hp => ((hPL.mem p).mp hp).1.pos
@@ -1402,7 +1321,7 @@ theorem testBit_negMask {y s n : ℕ} {PL : List ℕ} (hPL : PrimeList y PL)
     rw [mu_of_bits hPL h1 hn h2] at h3
     by_contra hc; rw [if_neg hc] at h3; norm_num at h3
 theorem testBit_posMask {y s n : ℕ} {PL : List ℕ} (hPL : PrimeList y PL)
-    (hs : ∀ m, m * m < y + 1 → m < s + 2) (hn : n ≤ y) :
+    (hs : ∀ m, m * m < y + 1 → m < s + 2) (hn : n ≤ y := by generalize y / r = Q at *; omega) :
     (posMask y s PL).testBit n = true ↔
       (1 ≤ n ∧ Squarefree n ∧ ArithmeticFunction.moebius n = 1) := by
   have hpos : ∀ p ∈ PL, 0 < p := fun p hp => ((hPL.mem p).mp hp).1.pos
@@ -1601,7 +1520,7 @@ theorem inner_eq {y s d r x M : ℕ} {PL : List ℕ} (hPL : PrimeList y PL)
       · rintro ⟨h1, h2⟩
         rw [hbit _ n h1, Bool.and_eq_true] at h2
         have hny := mask_bit_le (posMask_lt y s PL) h2.1
-        rw [testBit_posMask hPL hs (by generalize y / r = Q at *; omega), hRbit n (by generalize y / r = Q at *; omega) (by generalize y / r = Q at *; omega)] at h2
+        rw [testBit_posMask hPL hs, hRbit n (by generalize y / r = Q at *; omega) (by generalize y / r = Q at *; omega)] at h2
         exact ⟨⟨h1, by generalize y / r = Q at *; omega, h2.1.2.1, h2.2⟩, h2.1.2.2⟩
   · rw [← sum_enum (hlt _ (negMask_lt y s PL)) (s := ((H2Lmo.SFP (fun q => r < q ∧ q < y + 1) y).filter
       (fun n => y < n * r)).filter (fun n => ArithmeticFunction.moebius n = -1))]
@@ -1618,147 +1537,8 @@ theorem inner_eq {y s d r x M : ℕ} {PL : List ℕ} (hPL : PrimeList y PL)
       · rintro ⟨h1, h2⟩
         rw [hbit _ n h1, Bool.and_eq_true] at h2
         have hny := mask_bit_le (negMask_lt y s PL) h2.1
-        rw [testBit_negMask hPL hs (by generalize y / r = Q at *; omega), hRbit n (by generalize y / r = Q at *; omega) (by generalize y / r = Q at *; omega)] at h2
+        rw [testBit_negMask hPL hs, hRbit n (by generalize y / r = Q at *; omega) (by generalize y / r = Q at *; omega)] at h2
         exact ⟨⟨h1, by generalize y / r = Q at *; omega, h2.1.2.1, h2.2⟩, h2.1.2.2⟩
-noncomputable def leafMaskR (sgn rough a b : ℕ) : ℕ :=
-  Nat.mod (Nat.shiftRight (Nat.land sgn rough) a) (Nat.pow 2 (Nat.sub b a))
-noncomputable def InnerR (r k y z a b : ℕ) : ℤ :=
-  ∑ n ∈ (H2Lmo.SFP (fun q => r < q ∧ q < k) y).filter (fun n => a ≤ n ∧ n < b),
-    if y < n * r then ArithmeticFunction.moebius n * ((H2Phi.Φ (z / (n * r)) r : ℕ) : ℤ) else 0
-theorem inner_range_eq {y s d r x M : ℕ} {PL : List ℕ} (hPL : PrimeList y PL)
-    (hs : ∀ m, m * m < y + 1 → m < s + 2) (hd : y + 1 ≤ 2 ^ d) (hr : r.Prime)
-    {a b : ℕ} (ha : y / r + 1 ≤ a) (hb : b ≤ y + 1)
-    (F : ℕ → ℕ) (hF : ∀ n, a ≤ n → n < b → (F n : ℤ) ≡ (H2Phi.Φ (x / (n * r)) r : ℤ) [ZMOD M]) :
-    InnerR r (y + 1) y x a b ≡
-      ((enumAcc d (leafMaskR (posMask y s PL) (roughMask (y + 1) (PL.filter (· ≤ r))) a b)
-          a []).map (fun n => (F n : ℤ))).sum -
-      ((enumAcc d (leafMaskR (negMask y s PL) (roughMask (y + 1) (PL.filter (· ≤ r))) a b)
-          a []).map (fun n => (F n : ℤ))).sum [ZMOD M] := by
-  set R := roughMask (y + 1) (PL.filter (· ≤ r)) with hR
-  have hpos : ∀ p ∈ PL.filter (· ≤ r), 0 < p := fun p hp =>
-    ((hPL.mem p).mp (List.mem_filter.mp hp).1).1.pos
-  have hRbit : ∀ n, 1 ≤ n → n ≤ y → (R.testBit n = true ↔ ∀ q ∈ n.primeFactors, r < q) := by
-    intro n h1 hn
-    rw [hR, testBit_roughMask (by generalize y / r = Q at *; omega) hpos]
-    constructor
-    · intro h q hq
-      by_contra hc
-      have hqp := Nat.prime_of_mem_primeFactors hq
-      have hqd := Nat.dvd_of_mem_primeFactors hq
-      have hqy : q ≤ y := le_trans (Nat.le_of_dvd (by generalize y / r = Q at *; omega) hqd) hn
-      exact h q (List.mem_filter.mpr ⟨(hPL.mem q).mpr ⟨hqp, hqy⟩, by simp; omega⟩) hqd
-    · intro h p hp hpd
-      obtain ⟨hpl, hpr⟩ := List.mem_filter.mp hp
-      have hpp := ((hPL.mem p).mp hpl).1
-      have := h p (Nat.mem_primeFactors.mpr ⟨hpp, hpd, by generalize y / r = Q at *; omega⟩)
-      simp at hpr; omega
-  have hlt : ∀ sg, leafMaskR sg R a b < 2 ^ 2 ^ d := by
-    intro sg
-    unfold leafMaskR
-    show ((sg &&& R) >>> a) % 2 ^ (b - a) < _
-    exact lt_of_lt_of_le (Nat.mod_lt _ (by positivity)) (Nat.pow_le_pow_right (by norm_num) (by generalize y / r = Q at *; omega))
-  have hbit : ∀ sg n, a ≤ n → ((leafMaskR sg R a b).testBit (n - a) =
-      (decide (n < b) && sg.testBit n && R.testBit n)) := by
-    intro sg n hn
-    unfold leafMaskR
-    show (((sg &&& R) >>> a) % 2 ^ (b - a)).testBit _ = _
-    rw [Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, Nat.testBit_and, show a + (n - a) = n by generalize y / r = Q at *; omega]
-    have : (n - a < b - a) ↔ n < b := by generalize y / r = Q at *; omega
-    simp only [this, Bool.and_assoc]
-  have hdiv : ∀ n, a ≤ n → y < n * r := by
-    intro n hn
-    have := (Nat.div_lt_iff_lt_mul hr.pos).mp (show y / r < n by generalize y / r = Q at *; omega)
-    linarith
-  have hmem : ∀ n, n ∈ (H2Lmo.SFP (fun q => r < q ∧ q < y + 1) y).filter (fun n => a ≤ n ∧ n < b) ↔
-      (a ≤ n ∧ n < b ∧ Squarefree n ∧ ∀ q ∈ n.primeFactors, r < q) := by
-    intro n
-    simp only [H2Lmo.SFP, mem_filter, mem_Icc]
-    constructor
-    · rintro ⟨⟨⟨h1, h2⟩, h3, h4⟩, h5, h6⟩
-      exact ⟨h5, h6, h3, fun q hq => (h4 q hq).1⟩
-    · rintro ⟨h1, h2, h3, h4⟩
-      refine ⟨⟨⟨by generalize y / r = Q at *; omega, by generalize y / r = Q at *; omega⟩, h3, fun q hq => ⟨h4 q hq, ?_⟩⟩, h1, h2⟩
-      have := Nat.le_of_dvd (by generalize y / r = Q at *; omega) (Nat.dvd_of_mem_primeFactors hq); omega
-  unfold InnerR
-  have hsplit : ∀ n ∈ (H2Lmo.SFP (fun q => r < q ∧ q < y + 1) y).filter (fun n => a ≤ n ∧ n < b),
-      (if y < n * r then ArithmeticFunction.moebius n * ((H2Phi.Φ (x / (n * r)) r : ℕ) : ℤ) else 0) =
-        (if ArithmeticFunction.moebius n = 1 then ((H2Phi.Φ (x / (n * r)) r : ℕ) : ℤ) else 0) -
-        (if ArithmeticFunction.moebius n = -1 then ((H2Phi.Φ (x / (n * r)) r : ℕ) : ℤ) else 0) := by
-    intro n hn
-    obtain ⟨h1, _, hsq, _⟩ := (hmem n).mp hn
-    rw [if_pos (hdiv n h1)]
-    have hmu : ArithmeticFunction.moebius n = 1 ∨ ArithmeticFunction.moebius n = -1 := by
-      rw [ArithmeticFunction.moebius_apply_of_squarefree hsq]
-      exact neg_one_pow_eq_or ℤ _
-    rcases hmu with h | h <;> simp [h]
-  rw [sum_congr rfl hsplit, sum_sub_distrib, ← sum_filter, ← sum_filter]
-  refine Int.ModEq.sub ?_ ?_
-  · rw [← sum_enum (hlt _) (s := ((H2Lmo.SFP (fun q => r < q ∧ q < y + 1) y).filter
-      (fun n => a ≤ n ∧ n < b)).filter (fun n => ArithmeticFunction.moebius n = 1))]
-    · exact Int.ModEq.symm (sum_modEq _ _ _ (fun n hn => by
-          obtain ⟨h1, h2, _, _⟩ := (hmem n).mp (mem_filter.mp hn).1
-          exact hF n h1 h2))
-    · intro n
-      rw [mem_filter, hmem]
-      constructor
-      · rintro ⟨⟨h1, h2, h3, h4⟩, h5⟩
-        refine ⟨h1, ?_⟩
-        rw [hbit _ n h1, Bool.and_eq_true, Bool.and_eq_true, testBit_posMask hPL hs (by generalize y / r = Q at *; omega),
-          hRbit n (by generalize y / r = Q at *; omega) (by generalize y / r = Q at *; omega)]
-        exact ⟨⟨by simpa using h2, by generalize y / r = Q at *; omega, h3, h5⟩, h4⟩
-      · rintro ⟨h1, h2⟩
-        rw [hbit _ n h1, Bool.and_eq_true, Bool.and_eq_true] at h2
-        obtain ⟨⟨h2a, h2b⟩, h2c⟩ := h2
-        have hnb : n < b := by simpa using h2a
-        rw [testBit_posMask hPL hs (by generalize y / r = Q at *; omega), ] at h2b
-        rw [hRbit n (by generalize y / r = Q at *; omega) (by generalize y / r = Q at *; omega)] at h2c
-        exact ⟨⟨h1, hnb, h2b.2.1, h2c⟩, h2b.2.2⟩
-  · rw [← sum_enum (hlt _) (s := ((H2Lmo.SFP (fun q => r < q ∧ q < y + 1) y).filter
-      (fun n => a ≤ n ∧ n < b)).filter (fun n => ArithmeticFunction.moebius n = -1))]
-    · exact Int.ModEq.symm (sum_modEq _ _ _ (fun n hn => by
-          obtain ⟨h1, h2, _, _⟩ := (hmem n).mp (mem_filter.mp hn).1
-          exact hF n h1 h2))
-    · intro n
-      rw [mem_filter, hmem]
-      constructor
-      · rintro ⟨⟨h1, h2, h3, h4⟩, h5⟩
-        refine ⟨h1, ?_⟩
-        rw [hbit _ n h1, Bool.and_eq_true, Bool.and_eq_true, testBit_negMask hPL hs (by generalize y / r = Q at *; omega),
-          hRbit n (by generalize y / r = Q at *; omega) (by generalize y / r = Q at *; omega)]
-        exact ⟨⟨by simpa using h2, by generalize y / r = Q at *; omega, h3, h5⟩, h4⟩
-      · rintro ⟨h1, h2⟩
-        rw [hbit _ n h1, Bool.and_eq_true, Bool.and_eq_true] at h2
-        obtain ⟨⟨h2a, h2b⟩, h2c⟩ := h2
-        have hnb : n < b := by simpa using h2a
-        rw [testBit_negMask hPL hs (by generalize y / r = Q at *; omega)] at h2b
-        rw [hRbit n (by generalize y / r = Q at *; omega) (by generalize y / r = Q at *; omega)] at h2c
-        exact ⟨⟨h1, hnb, h2b.2.1, h2c⟩, h2b.2.2⟩
-theorem innerR_split {r k y z a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
-    InnerR r k y z a b + InnerR r k y z b c = InnerR r k y z a c := by
-  unfold InnerR
-  rw [← sum_union]
-  · congr 1; ext n; simp only [mem_filter, mem_union]; constructor
-    · rintro (⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩) <;> exact ⟨h1, by omega, by omega⟩
-    · rintro ⟨h1, h2, h3⟩
-      by_cases hn : n < b
-      · exact Or.inl ⟨h1, h2, hn⟩
-      · exact Or.inr ⟨h1, by omega, h3⟩
-  · rw [disjoint_left]; intro n h1 h2; simp only [mem_filter] at h1 h2; omega
-theorem innerR_full {r y z : ℕ} (hr : 0 < r) :
-    InnerR r (y + 1) y z (y / r + 1) (y + 1) = H2Lmo.Inner r (y + 1) y z := by
-  unfold InnerR H2Lmo.Inner
-  rw [sum_filter]
-  apply sum_congr rfl
-  intro n hn
-  simp only [H2Lmo.SFP, mem_filter, mem_Icc] at hn
-  by_cases h : y / r + 1 ≤ n
-  · rw [if_pos ⟨h, by omega⟩]
-  · rw [if_neg (fun h' => h h'.1)]
-    have : ¬ y < n * r := by
-      intro hlt
-      have := (Nat.div_lt_iff_lt_mul hr).mpr hlt
-      omega
-    rw [if_neg this]
 end H2Masks
 end
 
@@ -1950,15 +1730,6 @@ theorem Fc_seg_gen {A S t k Y W g M : ℕ} {PL : List ℕ} (hPL : PrimeList (k -
   rcases hcase with rfl | ⟨h1, h2, h3⟩
   · exact Fc_seg hPL hk ht hW hg hgM
   · exact Fc_seg_lo hPL hk h1 h2 h3 ht hW hg hgM
-theorem primeList_filter {y z : ℕ} {PL : List ℕ} (hPL : PrimeList y PL) (hz : z ≤ y) :
-    PrimeList z (PL.filter (fun p => Nat.ble p z)) := by
-  constructor
-  · exact hPL.nodup.filter _
-  · intro p
-    rw [List.mem_filter, hPL.mem, Nat.ble_eq]
-    constructor
-    · rintro ⟨⟨h1, _⟩, h3⟩; exact ⟨h1, h3⟩
-    · rintro ⟨h1, h3⟩; exact ⟨⟨h1, by omega⟩, h3⟩
 end H2SegT
 end
 
@@ -2022,7 +1793,7 @@ theorem field {A d g k : ℕ} {PL : List ℕ} (hk : 3 ≤ k) (hg : 0 < g)
     · subst b
       simp only [Nat.add_zero, dvd_mul_right, Nat.mul_div_cancel_left _ hg,
         true_implies, true_and, hlim] at he
-      rw [surv_iff hk (by omega) (complete hPL hk)] at he
+      rw [surv_iff hk (complete hPL hk)] at he
       have hjg := Nat.mul_lt_mul_of_pos_left hj hg
       simp only [hjg, and_self, true_and] at he
       by_cases hs : Surv k (2*(A+j)+1)
@@ -2175,9 +1946,7 @@ theorem cnt_split {T o t C N1 N2 N3 : ℕ} (hot : o ≤ t) (htC : t ≤ o + C) (
   congr 1
   · congr 1; ext i
     simp only [mem_filter, mem_range, Nat.testBit_mod_two_pow, Bool.and_eq_true, decide_eq_true_eq]
-    constructor
-    · rintro ⟨_, hio, hb⟩; exact ⟨by omega, hio, hb⟩
-    · rintro ⟨_, hio, hb⟩; exact ⟨by omega, hio, hb⟩
+    constructor <;> (rintro ⟨_, hio, hb⟩; exact ⟨by omega, hio, hb⟩)
   · apply card_bij (fun i _ => i - o)
     · intro i hi
       simp only [mem_filter, mem_range, Nat.testBit_mod_two_pow, Bool.and_eq_true,
@@ -2194,27 +1963,6 @@ theorem cnt_split {T o t C N1 N2 N3 : ℕ} (hot : o ≤ t) (htC : t ≤ o + C) (
       refine ⟨o + j, ?_, by omega⟩
       simp only [mem_filter, mem_range]
       exact ⟨by omega, by omega, by omega, hb⟩
-def qAns (T c t g W w : ℕ) : ℕ :=
-  let o := Nat.mul (Nat.div t (Nat.pow 2 c)) (Nat.pow 2 c)
-  Nat.add (classSum (Nat.mod T (Nat.pow 2 o)) g W g)
-    (classSum (Nat.mod (Nat.mod (Nat.shiftRight T o) (Nat.pow 2 (Nat.pow 2 c))) (Nat.pow 2 (Nat.sub t o))) g w g)
-theorem qAns_spec {T c t g W w M : ℕ} (hg : 0 < g) (hgM : 2 ^ g ≡ 1 [MOD M])
-    (ht : t ≤ g * 2 ^ W) (hc : 2 ^ c ≤ g * 2 ^ w) :
-    qAns T c t g W w ≡ classSum (T % 2 ^ t) g W g [MOD M] := by
-  set C := 2 ^ c with hC
-  set o := t / C * C with ho
-  have hCpos : 0 < C := by positivity
-  have hot : o ≤ t := Nat.div_mul_le_self t C
-  have htC : t < o + C := by
-    have := Nat.lt_mul_div_succ t hCpos; rw [ho]; nlinarith
-  have e := cnt_split (T := T) (o := o) (t := t) (C := C) (N1 := g * 2 ^ W) (N2 := g * 2 ^ W)
-    (N3 := g * 2 ^ w) hot htC.le ht (le_trans hot ht) (by omega)
-  have a1 := classSum_count (s := T % 2 ^ o) (W := W) hg hgM
-  have a2 := classSum_count (s := (T >>> o) % 2 ^ C % 2 ^ (t - o)) (W := w) hg hgM
-  have a3 := classSum_count (s := T % 2 ^ t) (W := W) hg hgM
-  show classSum (T % 2 ^ o) g W g + classSum ((T >>> o) % 2 ^ C % 2 ^ (t - o)) g w g ≡ _ [MOD M]
-  rw [e] at a3
-  exact (a1.add a2).trans a3.symm
 end H2Query
 namespace H2Query
 open H2Pop
@@ -2338,7 +2086,7 @@ theorem primesSeg_spec {S k a b d : ℕ} {PL : List ℕ} (hPL : PrimeList (k - 1
     rw [show Nat.sub (Nat.pow 2 S) 1 = 2 ^ S - 1 from rfl,
       testBit_sieveSeg (by omega) _ _ primePats_valid, Nat.testBit_two_pow_sub_one]
     simp only [show j < S by omega, decide_true, true_and]
-    exact surv_iff hk (by omega) (primePats_complete hPL hk)
+    exact surv_iff hk (primePats_complete hPL hk)
   constructor
   · rintro ⟨j, hj, rfl⟩
     rw [hspec] at hj
@@ -2565,51 +2313,6 @@ theorem p2_final {x Y K S M NS : ℕ} {v : ℕ × ℕ} (hQ : Q x Y K S M NS v)
     ∑ p ∈ P2set Y K, ((1 + Nat.primeCounting (x / p) : ℕ) : ℤ) ≡ v.2 [ZMOD M] := by
   have := hQ.2
   rwa [filter_true_of_mem hall] at this
-noncomputable def p2stepQ (x Y K S W g M kp c cq wq : ℕ) (PLt PLp : List ℕ) (v : ℕ × ℕ) (s : ℕ) : ℕ × ℕ :=
-  let T := segTab (Nat.mul s S) S PLt
-  let ps := p2list x Y K S kp s PLp 0
-  (Nat.mod (Nat.add v.1 (classSum T g W g)) M,
-   Nat.mod (Nat.add (Nat.add v.2 (Nat.mul (lsum (fun _ => 1) ps) (Nat.add v.1 c)))
-      (lsum (fun p => H2Query.qAns T cq (Nat.sub (Nat.div (Nat.add (Nat.div x p) 1) 2) (Nat.mul s S)) g W wq) ps)) M)
-theorem lsum_modEq {M : ℕ} (l : List ℕ) (f g : ℕ → ℕ) (h : ∀ a ∈ l, f a ≡ g a [MOD M]) :
-    lsum f l ≡ lsum g l [MOD M] := by
-  rw [lsum_eq, lsum_eq]
-  induction l with
-  | nil => rfl
-  | cons a t ih =>
-    simp only [List.map_cons, List.sum_cons]
-    exact (h a (by simp)).add (ih (fun b hb => h b (List.mem_cons_of_mem _ hb)))
-theorem p2_stepQ {x Y K S W g M kp c cq wq : ℕ} {PLt PLp : List ℕ} {kt : ℕ}
-    (hPLt : PrimeList (kt - 1) PLt) (hkt : 3 ≤ kt) (hY : 3 ≤ Y) (hS1 : 1 ≤ S) (hW : S ≤ g * 2 ^ W) (hg : 0 < g)
-    (hgM : 2 ^ g ≡ 1 [MOD M]) (hPLp : PrimeList (kp - 1) PLp) (hkp : 3 ≤ kp) (hkpY : kp ≤ Y)
-    (hKk : K ≤ kp ^ 2) (hc : (c : ℤ) ≡ (Nat.primeCounting (Y - 1) : ℤ) [ZMOD M])
-    (hx : x < Y ^ 3) (hKx : (K - 1) ^ 2 ≤ x) (hcq : 2 ^ cq ≤ g * 2 ^ wq)
-    {s : ℕ} {v v' : ℕ × ℕ} (hQ : Q x Y K S M s v)
-    (hcase : kt = Y ∨ (kt ≤ Y ∧ Y ≤ 2 * (s * S) + 1 ∧ 2 * (s * S + S) < kt ^ 2))
-    (hstep : p2stepQ x Y K S W g M kp c cq wq PLt PLp v s = v') : Q x Y K S M (s + 1) v' := by
-  have h0 := p2_step (W := W) (g := g) (kp := kp) (c := c) hPLt hkt hY hS1 hW hg hgM hPLp hkp hkpY hKk hc hx hKx
-    hQ hcase rfl
-  subst hstep
-  obtain ⟨h1, h2⟩ := h0
-  refine ⟨h1, h2.trans ?_⟩
-  apply (Int.natCast_modEq_iff).mpr
-  show (_ + _ + _) % M ≡ (_ + _ + _) % M [MOD M]
-  refine Nat.ModEq.trans (Nat.mod_modEq _ _) (Nat.ModEq.trans ?_ (Nat.mod_modEq _ _).symm)
-  refine Nat.ModEq.add_left _ ?_
-  apply lsum_modEq
-  intro p hp
-  have hspec := (primesSeg_spec (S := 2 ^ (Nat.log2 ((pHi x K S s) / 2 - (pLo x Y S s) / 2) + 1))
-    (d := Nat.log2 ((pHi x K S s) / 2 - (pLo x Y S s) / 2) + 1) hPLp hkp
-    (le_trans hkpY (le_max_left _ _))
-    (le_trans (by unfold pHi; split_ifs <;> simp) hKk) (le_of_lt Nat.lt_log2_self)
-    (le_of_lt Nat.lt_log2_self)).2 p
-  obtain ⟨hpr, h1', h2'⟩ := hspec.mp hp
-  have hseg := (mem_seg_iff (x := x) (Y := Y) (K := K) hS1 hpr.pos).mpr ⟨h1', h2'⟩
-  have hd2 := Nat.lt_mul_div_succ ((x / p + 1) / 2) (show 0 < S by omega)
-  rw [hseg.2.2] at hd2
-  have hm : S * (s + 1) = s * S + S := by ring
-  have ht : (x / p + 1) / 2 - s * S ≤ S := by omega
-  exact (H2Query.qAns_spec hg hgM (le_trans ht hW) hcq).symm
 noncomputable def p2stepW (x Y K S W g M kp c C nC w : ℕ) (PLt PLp : List ℕ) (v : ℕ × ℕ) (s : ℕ) : ℕ × ℕ :=
   let T := segTab (Nat.mul s S) S PLt
   let ps := p2list x Y K S kp s PLp 0
@@ -3201,7 +2904,7 @@ open Finset H2Count H2Seg H2Pop H2Phi H2SegT H2Masks H2Glue H2Enum H2Demo
 namespace H2Middle
 def Matches (T A S r : ℕ) : Prop :=
   ∀ j < S, T.testBit j = true ↔ Surv r (2*(A+j)+1)
-theorem clear_spec {T A S p : ℕ} (ht : Matches T A S p) (hp : p.Prime) (h3 : 3 ≤ p) :
+theorem clear_spec {T A S p : ℕ} (ht : Matches T A S p) (hp : p.Prime) (h3 : 3 ≤ p := by omega) :
     Matches (clr A T p (depthOf S p) S) A S (p+1) := by
   intro j hj
   have hodd := hp.eq_two_or_odd.resolve_left (by omega)
@@ -3464,7 +3167,7 @@ namespace H2MiddleSweep
 noncomputable def prior (y k : ℕ) (PL : List ℕ) :=
   roughMask (y+1) (PL.filter (· < k))
 def nextR (R y p : ℕ) := Nat.land R (cEntry (Nat.add y 1) p).2
-theorem nextR_ok {y p : ℕ} {PL : List ℕ} (hPL : PrimeList y PL) (hp : p.Prime) (hy : p ≤ y) :
+theorem nextR_ok {y p : ℕ} {PL : List ℕ} (hPL : PrimeList y PL) (hp : p.Prime) (hy : p ≤ y := by omega) :
     nextR (prior y p PL) y p = rough y p PL := by
   have hpos (f : ℕ → Bool) : ∀ n ∈ PL.filter f, 0 < n :=
     fun n hn => ((hPL.mem n).mp (List.mem_filter.mp hn).1).1.pos
@@ -3547,11 +3250,11 @@ theorem sweep_step {x y A S g W V P N M b : ℕ} {PL : List ℕ} (hPL : PrimeLis
         have := (he q).mpr ⟨hpr,by omega,hub⟩
         exact (List.mem_cons.mp this).resolve_left (by omega)
     have ht' := skip_spec ht (by omega) hap hgap
-    have htail := ih (by omega : 3 ≤ p+1) hc' (clear_spec ht' hp (by omega))
+    have htail := ih (by omega : 3 ≤ p+1) hc' (clear_spec ht' hp)
     have hs' := level_step (x := x) (y := y) (P := P) (N := N) (R := rough y p PL)
       (by omega : 1 ≤ p) ht' hy hS hg hm
     simp only [total, List.map_cons, List.sum_cons, sweep] at htail ⊢
-    rw [gap hPL hap hgap, nextR_ok hPL hp (by omega)]
+    rw [gap hPL hap hgap, nextR_ok hPL hp]
     rw [succ_prior] at htail
     by_cases h17 : 17 ≤ p
     · simp only [if_pos h17]
@@ -3722,11 +3425,11 @@ theorem fast_ok {x y A S g W V P N M b : ℕ} {PL : List ℕ} (hPL : PrimeList y
       rw [Nat.ble_eq.mpr hf, if_pos rfl]
       exact Int.ModEq.add_left_cancel' (total x y A P N PL (p::ps)) (by simpa using hsw)
     · have ht' := skip_spec ht (by omega) hap hgap
-      have hi := ih (by omega : 3 ≤ p+1) hc' (clear_spec ht' hp (by omega))
+      have hi := ih (by omega : 3 ≤ p+1) hc' (clear_spec ht' hp)
       rw [succ_prior] at hi
       change (if Nat.ble (x/p/(2*A+1)) p then _ else _) ≡ _ [ZMOD M]
       rw [if_neg (fun h => hf (Nat.ble_eq.mp h))]
-      simp only [sweep, gap hPL hap hgap, nextR_ok hPL hp (by omega)]
+      simp only [sweep, gap hPL hap hgap, nextR_ok hPL hp]
       exact hi.add_left _
 end H2MiddlePrune
 end
@@ -3825,43 +3528,6 @@ end
 section
 open Finset
 namespace H2Phi
-theorem phi_const_of_no_primes {a b : ℕ} (hab : a ≤ b)
-    (h : ∀ p, a ≤ p → p < b → ¬ p.Prime) (z : ℕ) : Φ z b = Φ z a := by
-  induction b, hab using Nat.le_induction with
-  | base => rfl
-  | succ b hb ih =>
-    rw [phi_succ_of_not_prime (h b hb (by omega))]
-    exact ih (fun p h1 h2 => h p h1 (by omega))
-def DescPrimes : ℕ → List ℕ → Prop
-  | k, [] => ∀ p, p < k → ¬ p.Prime
-  | k, r :: t => r.Prime ∧ r < k ∧ (∀ p, r < p → p < k → ¬ p.Prime) ∧ DescPrimes r t
-def dfs (L : ℕ → ℕ → ℤ) (y : ℕ) : List ℕ → ℕ → ℕ → ℤ
-  | [], z, _ => z
-  | r :: t, z, n => dfs L y t z n -
-      (if y < n * r then L (z / r) r else dfs L y t (z / r) (n * r))
-theorem dfs_correct {L : ℕ → ℕ → ℤ} (hL : ∀ w r, L w r = Φ w r) (y : ℕ) :
-    ∀ (l : List ℕ) (k z n : ℕ), DescPrimes k l → dfs L y l z n = Φ z k := by
-  intro l
-  induction l with
-  | nil =>
-    intro k z n h
-    have hk : k ≤ 2 := by
-      by_contra hk
-      exact h 2 (by omega) Nat.prime_two
-    simp [dfs, phi_le_two z k hk]
-  | cons r t ih =>
-    intro k z n h
-    obtain ⟨hr, hrk, hgap, ht⟩ := h
-    have hchild : (if y < n * r then L (z / r) r else dfs L y t (z / r) (n * r)) =
-        Φ (z / r) r := by
-      split_ifs
-      · exact hL _ _
-      · exact ih r (z / r) (n * r) ht
-    rw [dfs, hchild, ih r z n ht,
-      phi_const_of_no_primes (show r + 1 ≤ k by omega)
-        (fun p h1 h2 => hgap p (by omega) h2) z]
-    have := phi_succ_of_prime hr z
-    omega
 theorem pi_assembly {x y K : ℕ} (hK : x < K ^ 2) (hK2 : (K - 1) ^ 2 ≤ x) (h2K : 2 ≤ K)
     (hy : x < (y + 1) ^ 3) (hyK : y + 1 ≤ K) :
     Φ x (y + 1) + ∑ p ∈ (Ico (y + 1) K).filter Nat.Prime, Nat.primeCounting (p - 1) +
@@ -3904,15 +3570,6 @@ section
 open Finset
 namespace H2Assemble
 open H2Phi H2Lmo H2Masks H2Enum H2Primes
-theorem primes_toFinset {y : ℕ} {PL : List ℕ} (hPL : PrimeList y PL) :
-    (range (y + 1)).filter Nat.Prime = PL.toFinset := by
-  ext p; simp only [mem_filter, mem_range, List.mem_toFinset, hPL.mem]; constructor
-  · rintro ⟨h1, h2⟩; exact ⟨h2, by omega⟩
-  · rintro ⟨h1, h2⟩; exact ⟨by omega, h1⟩
-theorem spec_eq {y : ℕ} {PL : List ℕ} (hPL : PrimeList y PL) (x : ℕ) :
-    Spec (y + 1) y x = (PL.map (fun r => Inner r (y + 1) y x)).sum := by
-  unfold Spec
-  rw [primes_toFinset hPL, List.sum_toFinset _ hPL.nodup]
 theorem master {x y K : ℕ} (hK : x < K ^ 2) (hK2 : (K - 1) ^ 2 ≤ x) (h2K : 2 ≤ K)
     (hy : x < (y + 1) ^ 3) (hyK : y + 1 ≤ K) (hy1 : 1 ≤ y) :
     ((1 + Nat.primeCounting x : ℕ) : ℤ) +
@@ -3939,12 +3596,9 @@ theorem primeCount_list {y : ℕ} {l : List ℕ} (h : PrimeList y l) :
     rw [Nat.mem_primesLE, List.mem_toFinset, h.mem]
     exact and_comm
   rw [← Nat.primesLE_card_eq_primeCounting, hs, List.toFinset_card_of_nodup h.nodup]
-set_option maxRecDepth 100000 in
 def size2399 : (primes 2399).length = 357 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem pi2399 : Nat.primeCounting 2399 = 357 :=
   (primeCount_list (primes_ok (by decide) (by decide))).trans size2399
-set_option maxRecDepth 100000 in
 theorem step {a t c d : ℕ} (ha : Fc 2400 a = c) (ht : t ≤ 131072)
     (hn : a+t < 16777215) (hd : d < 16777215)
     (h : (c + classSum (segTab a 131072 (primes 2399) % 2^t) 24 13 24) % 16777215 = d) :
@@ -3958,19 +3612,13 @@ theorem step {a t c d : ℕ} (ha : Fc 2400 a = c) (ht : t ≤ 131072)
   unfold Nat.ModEq at he
   rw [ha, Nat.mod_eq_of_lt (lt_of_le_of_lt hb hn), h] at he
   exact he
-set_option maxRecDepth 100000 in
 theorem fc0 : Fc 2400 0 = 0 := by simp [Fc]
-set_option maxRecDepth 100000 in
 def seg131072 : (0 + classSum (segTab 0 131072 (primes 2399) % 2^131072) 24 13 24) % 16777215 = 22644 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem fc131072 : Fc 2400 131072 = 22644 :=
   step (t := 131072) fc0 (by decide) (by decide) (by decide) seg131072
-set_option maxRecDepth 100000 in
 def seg262144 : (22644 + classSum (segTab 131072 131072 (primes 2399) % 2^131072) 24 13 24) % 16777215 = 43034 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem fc262144 : Fc 2400 262144 = 43034 :=
   step (t := 131072) fc131072 (by decide) (by decide) (by decide) seg262144
-set_option maxRecDepth 100000 in
 theorem pi_from_fc {z k a b c n : ℕ} (hk : 3 ≤ k) (hz : z < k^2)
     (hkz : k ≤ z+1) (ha : a = (z+1)/2) (hb : b = k-1)
     (hf : Fc k a = c) (hp : Nat.primeCounting b = n) :
@@ -3996,29 +3644,6 @@ theorem run_ind {f : V → ℕ → V} {I : ℕ → V → Prop} {s n : ℕ} {v : 
   | succ n ih => exact hf n (by omega) _ (ih (fun j hj => hf j (by omega)))
 noncomputable def trans (x Y K M g c kt : ℕ) : V → ℕ → V :=
   p2stepW x Y K 262144 16 g M 2400 c 512 512 7 (primes (kt-1)) (primes 2399)
-theorem block {x Y K M g c kt s n : ℕ} {u v : V}
-    (hkt : 177 ≤ kt) (ht : kt ≤ 31111) (hY : 2400 ≤ Y) (hK : K ≤ 2400^2)
-    (hcase : kt = Y ∨ (kt ≤ Y ∧ Y ≤ 2*(s*262144)+1 ∧ 2*((s+n)*262144) < kt^2))
-    (hg : 4 ≤ g) (hm : 2^g ≡ 1 [MOD M])
-    (hc : (c : ℤ) ≡ (Nat.primeCounting (Y-1) : ℤ) [ZMOD M])
-    (hx : x < Y^3) (hxK : (K-1)^2 ≤ x)
-    (hu : Q x Y K 262144 M s u) (hv : run (trans x Y K M g c kt) s u n = v) :
-    Q x Y K 262144 M (s+n) v := by
-  rw [← hv]
-  apply run_ind hu
-  intro j hj w hw
-  apply p2_stepW (kt := kt) (hPLt := primes_ok (by omega) (by omega)) (by omega) (by omega)
-    (by decide) (by omega) (by omega) hm (primes_ok (y := 2399) (by decide) (by decide))
-    (by decide) hY hK hc hx hxK (by omega) hw _ rfl
-  rcases hcase with h | ⟨h1,h2,h3⟩
-  · exact Or.inl h
-  · apply Or.inr
-    refine ⟨h1, ?_, ?_⟩
-    · exact h2.trans (by gcongr; exact Nat.le_add_right s j)
-    · apply lt_of_le_of_lt _ h3
-      rw [← Nat.succ_mul]
-      gcongr
-      omega
 end H2Blocks
 end
 
@@ -4049,14 +3674,11 @@ theorem filt_ok {y k : ℕ} {l : List ℕ} (hl : PrimeList y l) (hk : k - 1 ≤ 
   constructor
   · rintro ⟨⟨hp, _⟩, h⟩; exact ⟨hp, by omega⟩
   · rintro ⟨hp, h⟩; exact ⟨⟨hp, by omega⟩, by omega⟩
-set_option maxRecDepth 100000 in
 def FL : List ℕ := [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823,827,829,839,853,857,859,863,877,881,883,887,907,911,919,929,937,941,947,953,967,971,977,983,991,997,1009,1013,1019,1021,1031,1033,1039,1049,1051,1061,1063,1069,1087,1091,1093,1097,1103,1109,1117,1123,1129,1151,1153,1163,1171,1181,1187,1193,1201,1213,1217,1223,1229,1231,1237,1249,1259,1277,1279,1283,1289,1291,1297,1301,1303,1307,1319,1321,1327,1361,1367,1373,1381,1399,1409,1423,1427,1429,1433,1439,1447,1451,1453,1459,1471,1481,1483,1487,1489,1493,1499,1511,1523,1531,1543,1549,1553,1559,1567,1571,1579,1583,1597,1601,1607,1609,1613,1619,1621,1627,1637,1657,1663,1667,1669,1693,1697,1699,1709,1721,1723,1733,1741,1747,1753,1759,1777,1783,1787,1789,1801,1811,1823,1831,1847,1861,1867,1871,1873,1877,1879,1889,1901,1907,1913,1931,1933,1949,1951,1973,1979,1987,1993,1997,1999,2003,2011,2017,2027,2029,2039,2053,2063,2069,2081,2083,2087,2089,2099,2111,2113,2129,2131,2137,2141,2143,2153,2161,2179,2203,2207,2213,2221,2237,2239,2243,2251,2267,2269,2273,2281,2287,2293,2297,2309,2311,2333,2339,2341,2347,2351,2357,2371,2377,2381,2383,2389,2393,2399,2411,2417,2423,2437,2441,2447,2459,2467,2473,2477,2503,2521,2531,2539,2543,2549,2551,2557,2579,2591,2593,2609,2617,2621,2633,2647,2657,2659,2663,2671,2677,2683,2687,2689,2693,2699,2707,2711,2713,2719,2729,2731,2741,2749,2753,2767,2777,2789,2791,2797,2801,2803,2819,2833,2837,2843,2851,2857,2861,2879,2887,2897,2903,2909,2917,2927,2939,2953,2957,2963,2969,2971,2999,3001,3011,3019,3023,3037,3041,3049,3061,3067,3079,3083,3089,3109,3119,3121,3137,3163,3167,3169,3181,3187,3191,3203,3209,3217,3221,3229,3251,3253,3257,3259,3271,3299,3301,3307,3313,3319,3323,3329,3331,3343,3347,3359,3361,3371,3373,3389,3391,3407,3413,3433,3449,3457,3461,3463,3467,3469,3491,3499,3511,3517,3527,3529,3533,3539,3541,3547,3557,3559,3571,3581,3583,3593,3607,3613,3617,3623,3631,3637,3643,3659,3671,3673,3677,3691,3697,3701,3709,3719,3727,3733,3739,3761,3767,3769,3779,3793,3797,3803,3821,3823,3833,3847,3851,3853,3863,3877,3881,3889,3907,3911,3917,3919,3923,3929,3931,3943,3947,3967,3989,4001,4003,4007,4013,4019,4021,4027,4049,4051,4057,4073,4079,4091,4093,4099,4111,4127,4129,4133,4139,4153,4157,4159,4177,4201,4211,4217,4219,4229,4231,4241,4243,4253,4259,4261,4271,4273,4283,4289,4297,4327,4337,4339,4349,4357,4363,4373,4391,4397,4409,4421,4423,4441,4447,4451,4457,4463,4481,4483,4493,4507,4513,4517,4519,4523,4547,4549,4561,4567,4583,4591,4597,4603,4621,4637,4639,4643,4649,4651,4657,4663,4673,4679,4691,4703,4721,4723,4729,4733,4751,4759,4783,4787,4789,4793,4799,4801,4813,4817,4831,4861,4871,4877,4889,4903,4909,4919,4931,4933,4937,4943,4951,4957,4967,4969,4973,4987,4993,4999,5003,5009,5011,5021,5023,5039,5051,5059,5077,5081,5087,5099,5101,5107,5113,5119,5147,5153,5167,5171,5179,5189,5197,5209,5227,5231,5233,5237,5261,5273,5279,5281,5297,5303,5309,5323,5333,5347,5351,5381,5387,5393,5399,5407,5413,5417,5419,5431,5437,5441,5443,5449,5471,5477,5479,5483,5501,5503,5507,5519,5521,5527,5531,5557,5563,5569,5573,5581,5591,5623,5639,5641,5647,5651,5653,5657,5659,5669,5683,5689,5693,5701,5711,5717,5737,5741,5743,5749,5779,5783,5791,5801,5807,5813,5821,5827,5839,5843,5849,5851,5857,5861,5867,5869,5879,5881,5897,5903,5923,5927,5939,5953,5981,5987,6007,6011,6029,6037,6043,6047,6053,6067,6073,6079,6089,6091,6101,6113,6121,6131,6133,6143,6151,6163,6173,6197,6199,6203,6211,6217,6221,6229,6247,6257,6263,6269,6271,6277,6287,6299,6301,6311,6317,6323,6329,6337,6343,6353,6359,6361,6367,6373,6379,6389,6397,6421,6427,6449,6451,6469,6473,6481,6491,6521,6529,6547,6551,6553,6563,6569,6571,6577,6581,6599,6607,6619,6637,6653,6659,6661,6673,6679,6689,6691,6701,6703,6709,6719,6733,6737,6761,6763,6779,6781,6791,6793,6803,6823,6827,6829,6833,6841,6857,6863,6869,6871,6883,6899,6907,6911,6917,6947,6949,6959,6961,6967,6971,6977,6983,6991,6997,7001,7013,7019,7027,7039,7043,7057,7069,7079,7103,7109,7121,7127,7129,7151,7159,7177,7187,7193,7207,7211,7213,7219,7229,7237,7243,7247,7253,7283,7297,7307,7309,7321,7331,7333,7349,7351,7369,7393,7411,7417,7433,7451,7457,7459,7477,7481,7487,7489,7499,7507,7517,7523,7529,7537,7541,7547,7549,7559,7561,7573,7577,7583,7589,7591,7603,7607,7621,7639,7643,7649,7669,7673,7681,7687,7691,7699,7703,7717,7723,7727,7741,7753,7757,7759,7789,7793,7817,7823,7829,7841,7853,7867,7873,7877,7879,7883,7901,7907,7919,7927,7933,7937,7949,7951,7963,7993,8009,8011,8017,8039,8053,8059,8069,8081,8087,8089,8093,8101,8111,8117,8123,8147,8161,8167,8171,8179,8191,8209,8219]
-set_option maxRecDepth 100000 in
 theorem FL_eq : FL = primes 8219 := by decide +kernel
 theorem FLok : PrimeList 8219 FL := FL_eq ▸ primes_ok (by decide) (by decide)
 theorem okF {k : ℕ} (h1 : 1 ≤ k) (h2 : k ≤ 8220) : PrimeList (k-1) (filt k FL) :=
   filt_ok FLok (by omega) h1
-set_option maxRecDepth 100000 in
 def FLinc : incFrom FL 0 = true := by decide +kernel
 theorem sortedF (k : ℕ) : (filt k FL).Pairwise (· < ·) := by
   rw [filt_eq]; exact (incFrom_spec _ _ FLinc).2.filter _
@@ -4064,12 +3686,12 @@ noncomputable def transK (x Y K M g c kp W C nC w : ℕ) (lt lp : List ℕ) : V 
   p2stepW x Y K 262144 W g M kp c C nC w lt lp
 theorem blockK {x Y K M g c kt kp W C nC w s n : ℕ} {lt lp : List ℕ} {u v : V}
     (ht : PrimeList (kt-1) lt) (hp : PrimeList (kp-1) lp)
-    (hkt : 3 ≤ kt) (hkp : 3 ≤ kp) (hkpY : kp ≤ Y) (hK : K ≤ kp^2)
+    (hkt : 3 ≤ kt)
     (hcase : kt = Y ∨ (kt ≤ Y ∧ Y ≤ 2*(s*262144)+1 ∧ 2*((s+n)*262144) < kt^2))
-    (hg : 0 < g) (hW : 262144 ≤ g*2^W) (hw : C ≤ g*2^w) (hm : 2^g ≡ 1 [MOD M])
+    
     (hc : (c : ℤ) ≡ (Nat.primeCounting (Y-1) : ℤ) [ZMOD M])
-    (hx : x < Y^3) (hxK : (K-1)^2 ≤ x)
-    (hu : Q x Y K 262144 M s u) (hv : run (transK x Y K M g c kp W C nC w lt lp) s u n = v) :
+    
+    (hu : Q x Y K 262144 M s u) (hv : run (transK x Y K M g c kp W C nC w lt lp) s u n = v) (hkp : 3 ≤ kp := by decide) (hkpY : kp ≤ Y := by decide) (hK : K ≤ kp^2 := by decide) (hg : 0 < g := by decide) (hW : 262144 ≤ g*2^W := by decide) (hw : C ≤ g*2^w := by decide) (hm : 2^g ≡ 1 [MOD M] := by decide) (hx : x < Y^3 := by decide) (hxK : (K-1)^2 ≤ x := by decide) :
     Q x Y K 262144 M (s+n) v := by
   rw [← hv]
   apply run_ind hu
@@ -4086,8 +3708,8 @@ theorem blockK {x Y K M g c kt kp W C nC w s n : ℕ} {lt lp : List ℕ} {u v : 
       omega
 def remaining (x y K : ℕ) : ℤ :=
   Spec (y+1) y x + ∑ p ∈ (Ico (y+1) K).filter Nat.Prime, (Nat.primeCounting (x/p) : ℤ)
-theorem rank_identity {x y K : ℕ} (h1 : x < K^2) (h2 : (K-1)^2 ≤ x)
-    (h3 : 2 ≤ K) (h4 : x < (y+1)^3) (h5 : y+1 ≤ K) (h6 : 1 ≤ y) :
+theorem rank_identity {x y K : ℕ} (h1 : x < K^2 := by decide) (h2 : (K-1)^2 ≤ x := by decide)
+    (h3 : 2 ≤ K := by decide) (h4 : x < (y+1)^3 := by decide) (h5 : y+1 ≤ K := by decide) (h6 : 1 ≤ y := by decide) :
     (Nat.primeCounting x : ℤ) + remaining x y K =
       Ord (y+1) y x + ((∑ p ∈ (Ico (y+1) K).filter Nat.Prime, Nat.primeCounting (p-1) : ℕ) : ℤ)
       + Nat.primeCounting (K-1) - ((Ico (y+1) K).filter Nat.Prime).card - 1 := by
@@ -4207,7 +3829,6 @@ theorem ecntL_spec {u l N : ℕ} (hu : u < 2 ^ l) (hN : l ≤ N) :
       rcases List.mem_cons.mp he' with rfl | h
       · exact absurd hle hlt
       · exact ⟨e', h, hle⟩
-set_option maxRecDepth 10000 in
 theorem levels_ok : ∀ e ∈ levels, Lv e := by decide
 noncomputable def ecnt (u l : ℕ) : ℕ := ecntL u l levels
 theorem ecnt_spec {u l N : ℕ} (hu : u < 2 ^ l) (hl : l ≤ 524286) (hN : l ≤ N) :
@@ -4689,11 +4310,11 @@ theorem sweep_step6 {x y A S W P N b : ℕ} {PL : List ℕ} (hPL : PrimeList y P
         have := (he q).mpr ⟨hpr,by omega,hub⟩
         exact (List.mem_cons.mp this).resolve_left (by omega)
     have ht' := skip_spec ht (by omega) hap hgap
-    have htail := ih (by omega : 3 ≤ p+1) hc' (clear_spec ht' hp (by omega))
+    have htail := ih (by omega : 3 ≤ p+1) hc' (clear_spec ht' hp)
     have hs' := level_step6 (x := x) (y := y) (P := P) (N := N) (R := rough y p PL)
       (by omega : 1 ≤ p) ht' hy hS hW
     simp only [total, List.map_cons, List.sum_cons, sweep6] at htail ⊢
-    rw [gap hPL hap hgap, nextR_ok hPL hp (by omega)]
+    rw [gap hPL hap hgap, nextR_ok hPL hp]
     rw [succ_prior] at htail
     by_cases h17 : 17 ≤ p
     · simp only [if_pos h17]
@@ -4743,11 +4364,11 @@ theorem fast_ok6 {x y A S W P N b : ℕ} {PL : List ℕ} (hPL : PrimeList y PL)
       rw [Nat.ble_eq.mpr hf, if_pos rfl]
       exact Int.ModEq.add_left_cancel' (total x y A P N PL (p::ps)) (by simpa using hsw)
     · have ht' := skip_spec ht (by omega) hap hgap
-      have hi := ih (by omega : 3 ≤ p+1) hc' (clear_spec ht' hp (by omega))
+      have hi := ih (by omega : 3 ≤ p+1) hc' (clear_spec ht' hp)
       rw [succ_prior] at hi
       change (if Nat.ble (x/p/(2*A+1)) p then _ else _) ≡ _ [ZMOD 6]
       rw [if_neg (fun h => hf (Nat.ble_eq.mp h))]
-      simp only [sweep6, gap hPL hap hgap, nextR_ok hPL hp (by omega)]
+      simp only [sweep6, gap hPL hap hgap, nextR_ok hPL hp]
       exact hi.add_left _
 noncomputable def blockValue6 (x y Re s A S W : ℕ) : ℤ :=
   fastSweep6 x y A S W (posMask y s (primes y)) (negMask y s (primes y))
@@ -4781,22 +4402,17 @@ section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T1
 theorem PLy : PrimeList 454 (primes 454) := primes_ok (by decide) (by decide)
-set_option maxRecDepth 100000 in
 def sortedB : incFrom (primes 454) 0 = true := by decide +kernel
 theorem sorted : (primes 454).Pairwise (· < ·) := (incFrom_spec _ _ sortedB).2
-set_option maxRecDepth 100000 in
 def piYL : (filt 455 FL).length = 87 := by decide +kernel
 theorem piY : Nat.primeCounting 454 = 87 :=
   (primeCount_list (okF (k := 455) (by decide) (by decide))).trans piYL
-set_option maxRecDepth 100000 in
 def piKeL : (filt 454 FL).length = 87 := by decide +kernel
 theorem piKe : Nat.primeCounting 453 = 87 :=
   (primeCount_list (okF (k := 454) (by decide) (by decide))).trans piKeL
-set_option maxRecDepth 100000 in
 def piReL : (filt 99 FL).length = 25 := by decide +kernel
 theorem piRe : Nat.primeCounting 98 = 25 :=
   (primeCount_list (okF (k := 99) (by decide) (by decide))).trans piReL
-set_option maxRecDepth 100000 in
 def segK : (0 + H2Pop.classSum (segTab 0 131072 (primes 2399) % 2^4850) 24 13 24) % 16777215 = 841 := by decide +kernel
 theorem fcK : Fc 2400 4850 = 841 := step (t := 4850) fc0 (by decide) (by decide) (by decide) segK
 theorem piK : Nat.primeCounting 9699 = 1197 :=
@@ -4807,9 +4423,7 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T1
-set_option maxRecDepth 100000 in
 def pos : lsum (fun n => 94085731 / n) (enumAcc 15 (posMask 454 20 (primes 454)) 0 []) = 223962691 := by decide +kernel
-set_option maxRecDepth 100000 in
 def neg : lsum (fun n => 94085731 / n) (enumAcc 15 (negMask 454 20 (primes 454)) 0 []) = 224362423 := by decide +kernel
 theorem ord : H2Lmo.Ord (454+1) 454 94085731 = (-399732 : ℤ) := by
   rw [ord_eq PLy (s := 20) (d := 15) (fun m hm => by nlinarith) (by decide), ← lsum_cast, ← lsum_cast, pos, neg]
@@ -4822,7 +4436,7 @@ theorem identity : (Nat.primeCounting 94085731 : ℤ) + remaining 94085731 454 9
   have hr := sum_pi_sub_one 454 9700
   rw [hn, piY] at hr
   have hr' : (∑ p ∈ (Ico (454+1) 9700).filter Nat.Prime, Nat.primeCounting (p-1)) = 712065 := by omega
-  rw [rank_identity (by decide) (by decide) (by decide) (by decide) (by decide) (by decide), ord, hr', hn]
+  rw [rank_identity, ord, hr', hn]
   change _ + _ + (Nat.primeCounting 9699 : ℤ) - _ - _ = _
   rw [piK]
   decide
@@ -4840,8 +4454,8 @@ theorem advance (a n t : ℕ) (u v : V) (h : C a u)
     (ht : t = 455 ∨ (t ≤ 455 ∧ 455 ≤ 2*(a*262144)+1 ∧ 2*((a+n)*262144) < t^2) := by decide)
     (he : run (transK 94085731 455 9700 134217727 27 87 455 14 8192 32 9 (filt t FL) (filt 455 FL)) a u n = v := by set_option maxRecDepth 200000 in decide +kernel) :
     C (a+n) v :=
-  blockK (okF (k := t) (by omega) hb.2) (okF (k := 455) (by decide) (by decide)) hb.1 (by decide)
-    (by decide) (by decide) ht (by decide) (by decide) (by decide) (by decide) cut (by decide) (by decide) h he
+  blockK (okF (k := t) (by omega) hb.2) (okF (k := 455) (by decide) (by decide)) hb.1
+    ht cut h he
 def p1 : C 1 (45296,3900552) := advance 0 1 455 (0,0) (45296,3900552) p0
 theorem quotient : (∑ p ∈ (Ico (454+1) 9700).filter Nat.Prime,
     (Nat.primeCounting (94085731/p) : ℤ)) % 134217727 = 3899442 := by
@@ -4865,54 +4479,42 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T1
-set_option maxRecDepth 100000 in
 def vP2 : leafSum 94085731 454 20 2 f2 (posMask 454 20 (primes 454)) = 6222733 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN2 : leafSum 94085731 454 20 2 f2 (negMask 454 20 (primes 454)) = 6965230 := by decide +kernel
 theorem inner_2 : Inner 2 (454+1) 454 94085731 ≡ 133475230 [ZMOD 134217727] := by
   have h := level (x := 94085731) (y := 454) (s := 20) (r := 2) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok2 134217727
   rw [vP2, vN2] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP3 : leafSum 94085731 454 20 3 f3 (posMask 454 20 (primes 454)) = 2172522 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN3 : leafSum 94085731 454 20 3 f3 (negMask 454 20 (primes 454)) = 2968955 := by decide +kernel
 theorem inner_3 : Inner 3 (454+1) 454 94085731 ≡ 133421294 [ZMOD 134217727] := by
   have h := level (x := 94085731) (y := 454) (s := 20) (r := 3) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok3 134217727
   rw [vP3, vN3] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP5 : leafSum 94085731 454 20 5 f5 (posMask 454 20 (primes 454)) = 756673 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN5 : leafSum 94085731 454 20 5 f5 (negMask 454 20 (primes 454)) = 1802441 := by decide +kernel
 theorem inner_5 : Inner 5 (454+1) 454 94085731 ≡ 133171959 [ZMOD 134217727] := by
   have h := level (x := 94085731) (y := 454) (s := 20) (r := 5) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok5 134217727
   rw [vP5, vN5] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP7 : leafSum 94085731 454 20 7 f7 (posMask 454 20 (primes 454)) = 203633 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN7 : leafSum 94085731 454 20 7 f7 (negMask 454 20 (primes 454)) = 1311866 := by decide +kernel
 theorem inner_7 : Inner 7 (454+1) 454 94085731 ≡ 133109494 [ZMOD 134217727] := by
   have h := level (x := 94085731) (y := 454) (s := 20) (r := 7) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok7 134217727
   rw [vP7, vN7] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP11 : leafSum 94085731 454 20 11 f11 (posMask 454 20 (primes 454)) = 48864 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN11 : leafSum 94085731 454 20 11 f11 (negMask 454 20 (primes 454)) = 904697 := by decide +kernel
 theorem inner_11 : Inner 11 (454+1) 454 94085731 ≡ 133361894 [ZMOD 134217727] := by
   have h := level (x := 94085731) (y := 454) (s := 20) (r := 11) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok11 134217727
   rw [vP11, vN11] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP13 : leafSum 94085731 454 20 13 f13 (posMask 454 20 (primes 454)) = 11944 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN13 : leafSum 94085731 454 20 13 f13 (negMask 454 20 (primes 454)) = 773258 := by decide +kernel
 theorem inner_13 : Inner 13 (454+1) 454 94085731 ≡ 133456413 [ZMOD 134217727] := by
   have h := level (x := 94085731) (y := 454) (s := 20) (r := 13) (by decide) (by decide)
@@ -4935,9 +4537,7 @@ theorem advI (a b : ℕ) (u v : ℕ × ℕ) (l : List (ℕ × ℕ × ℕ)) (h : 
     (okF (k := 455) (by decide) (by decide)) (sortedF 455) (okF (k := 454) (by decide) (by decide))
     (by decide) (by decide) (by decide) (by decide) l a u hok h
   rwa [hlen,he] at hh
-set_option maxRecDepth 200000 in
 def i5 : CI 5 (1168,368282) := advI 0 5 (0,0) (1168,368282) [(0,102,454),(1,99,213),(2,99,151),(3,99,123),(4,99,106)] i0
-set_option maxRecDepth 100000 in
 theorem cardS : (Sset 99 454).card = 62 := card_S (a' := 98) (A := 25) (B := 87) (by decide) (by decide) rfl piRe piY
 theorem catI_res : (∑ r ∈ Sset 99 454, Inner r (454 + 1) 454 94085731) % 134217727 = 133770023 := by
   have hU := QI_final i5 (by
@@ -4973,13 +4573,9 @@ def PLm : ℕ := 0x68e0200842a8884ec4620824480428c6ca8422ec8880440a48628028042ee
 def NLm : ℕ := 0x20ccee42c0646a0228864c0a62a02080462c800246e22a4868842c2e8c00800aac46864a824a00e0c80066ae20208c2cc28208e20e08a28ac
 def RLm : ℕ := 0x2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 def MLm : List ℕ := [3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]
-set_option maxRecDepth 200000 in
 theorem PLm_eq : PLm = posMask 454 20 (primes 454) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem NLm_eq : NLm = negMask 454 20 (primes 454) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem RLm_eq : RLm = prior 454 3 (primes 454) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem MLm_eq : MLm = H2MiddleChain.primesIn (primes 454) 99 := by decide +kernel
 noncomputable def blockValueL (A S W : ℕ) : ℤ :=
   H2MiddlePrune.fastSweep 94085731 454 A S 27 W 5 PLm NLm MLm (Nat.sub (Nat.pow 2 S) 1) RLm
@@ -5045,22 +4641,17 @@ section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T2
 theorem PLy : PrimeList 838 (primes 838) := primes_ok (by decide) (by decide)
-set_option maxRecDepth 100000 in
 def sortedB : incFrom (primes 838) 0 = true := by decide +kernel
 theorem sorted : (primes 838).Pairwise (· < ·) := (incFrom_spec _ _ sortedB).2
-set_option maxRecDepth 100000 in
 def piYL : (filt 839 FL).length = 145 := by decide +kernel
 theorem piY : Nat.primeCounting 838 = 145 :=
   (primeCount_list (okF (k := 839) (by decide) (by decide))).trans piYL
-set_option maxRecDepth 100000 in
 def piKeL : (filt 838 FL).length = 145 := by decide +kernel
 theorem piKe : Nat.primeCounting 837 = 145 :=
   (primeCount_list (okF (k := 838) (by decide) (by decide))).trans piKeL
-set_option maxRecDepth 100000 in
 def piReL : (filt 156 FL).length = 36 := by decide +kernel
 theorem piRe : Nat.primeCounting 155 = 36 :=
   (primeCount_list (okF (k := 156) (by decide) (by decide))).trans piReL
-set_option maxRecDepth 100000 in
 def segK : (0 + H2Pop.classSum (segTab 0 131072 (primes 2399) % 2^12147) 24 13 24) % 16777215 = 2344 := by decide +kernel
 theorem fcK : Fc 2400 12147 = 2344 := step (t := 12147) fc0 (by decide) (by decide) (by decide) segK
 theorem piK : Nat.primeCounting 24294 = 2700 :=
@@ -5071,9 +4662,7 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T2
-set_option maxRecDepth 100000 in
 def pos : lsum (fun n => 590237761 / n) (enumAcc 15 (posMask 838 27 (primes 838)) 0 []) = 1516251141 := by decide +kernel
-set_option maxRecDepth 100000 in
 def neg : lsum (fun n => 590237761 / n) (enumAcc 15 (negMask 838 27 (primes 838)) 0 []) = 1516350635 := by decide +kernel
 theorem ord : H2Lmo.Ord (838+1) 838 590237761 = (-99494 : ℤ) := by
   rw [ord_eq PLy (s := 27) (d := 15) (fun m hm => by nlinarith) (by decide), ← lsum_cast, ← lsum_cast, pos, neg]
@@ -5086,7 +4675,7 @@ theorem identity : (Nat.primeCounting 590237761 : ℤ) + remaining 590237761 838
   have hr := sum_pi_sub_one 838 24295
   rw [hn, piY] at hr
   have hr' : (∑ p ∈ (Ico (838+1) 24295).filter Nat.Prime, Nat.primeCounting (p-1)) = 3633210 := by omega
-  rw [rank_identity (by decide) (by decide) (by decide) (by decide) (by decide) (by decide), ord, hr', hn]
+  rw [rank_identity, ord, hr', hn]
   change _ + _ + (Nat.primeCounting 24294 : ℤ) - _ - _ = _
   rw [piK]
   decide
@@ -5104,8 +4693,8 @@ theorem advance (a n t : ℕ) (u v : V) (h : C a u)
     (ht : t = 839 ∨ (t ≤ 839 ∧ 839 ≤ 2*(a*262144)+1 ∧ 2*((a+n)*262144) < t^2) := by decide)
     (he : run (transK 590237761 839 24295 7 6 5 839 16 8192 32 11 (filt t FL) (filt 839 FL)) a u n = v := by set_option maxRecDepth 200000 in decide +kernel) :
     C (a+n) v :=
-  blockK (okF (k := t) (by omega) hb.2) (okF (k := 839) (by decide) (by decide)) hb.1 (by decide)
-    (by decide) (by decide) ht (by decide) (by decide) (by decide) (by decide) cut (by decide) (by decide) h he
+  blockK (okF (k := t) (by omega) hb.2) (okF (k := 839) (by decide) (by decide)) hb.1
+    ht cut h he
 def p1 : C 1 (0,5) := advance 0 1 839 (0,0) (0,5) p0
 def p2 : C 2 (0,4) := advance 1 1 839 (0,5) (0,4) p1
 theorem quotient : (∑ p ∈ (Ico (838+1) 24295).filter Nat.Prime,
@@ -5130,54 +4719,42 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T2
-set_option maxRecDepth 100000 in
 def vP2 : leafSum 590237761 838 27 2 f2 (posMask 838 27 (primes 838)) = 40483688 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN2 : leafSum 590237761 838 27 2 f2 (negMask 838 27 (primes 838)) = 42325416 := by decide +kernel
 theorem inner_2 : Inner 2 (838+1) 838 590237761 ≡ 0 [ZMOD 7] := by
   have h := level (x := 590237761) (y := 838) (s := 27) (r := 2) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok2 7
   rw [vP2, vN2] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP3 : leafSum 590237761 838 27 3 f3 (posMask 838 27 (primes 838)) = 15159026 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN3 : leafSum 590237761 838 27 3 f3 (negMask 838 27 (primes 838)) = 17829538 := by decide +kernel
 theorem inner_3 : Inner 3 (838+1) 838 590237761 ≡ 2 [ZMOD 7] := by
   have h := level (x := 590237761) (y := 838) (s := 27) (r := 3) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok3 7
   rw [vP3, vN3] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP5 : leafSum 590237761 838 27 5 f5 (posMask 838 27 (primes 838)) = 5663506 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN5 : leafSum 590237761 838 27 5 f5 (negMask 838 27 (primes 838)) = 10283909 := by decide +kernel
 theorem inner_5 : Inner 5 (838+1) 838 590237761 ≡ 3 [ZMOD 7] := by
   have h := level (x := 590237761) (y := 838) (s := 27) (r := 5) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok5 7
   rw [vP5, vN5] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP7 : leafSum 590237761 838 27 7 f7 (posMask 838 27 (primes 838)) = 2266558 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN7 : leafSum 590237761 838 27 7 f7 (negMask 838 27 (primes 838)) = 7266719 := by decide +kernel
 theorem inner_7 : Inner 7 (838+1) 838 590237761 ≡ 2 [ZMOD 7] := by
   have h := level (x := 590237761) (y := 838) (s := 27) (r := 7) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok7 7
   rw [vP7, vN7] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP11 : leafSum 590237761 838 27 11 f11 (posMask 838 27 (primes 838)) = 690563 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN11 : leafSum 590237761 838 27 11 f11 (negMask 838 27 (primes 838)) = 5107119 := by decide +kernel
 theorem inner_11 : Inner 11 (838+1) 838 590237761 ≡ 3 [ZMOD 7] := by
   have h := level (x := 590237761) (y := 838) (s := 27) (r := 11) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok11 7
   rw [vP11, vN11] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP13 : leafSum 590237761 838 27 13 f13 (posMask 838 27 (primes 838)) = 262812 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN13 : leafSum 590237761 838 27 13 f13 (negMask 838 27 (primes 838)) = 4331485 := by decide +kernel
 theorem inner_13 : Inner 13 (838+1) 838 590237761 ≡ 0 [ZMOD 7] := by
   have h := level (x := 590237761) (y := 838) (s := 27) (r := 13) (by decide) (by decide)
@@ -5200,9 +4777,7 @@ theorem advI (a b : ℕ) (u v : ℕ × ℕ) (l : List (ℕ × ℕ × ℕ)) (h : 
     (okF (k := 839) (by decide) (by decide)) (sortedF 839) (okF (k := 838) (by decide) (by decide))
     (by decide) (by decide) (by decide) (by decide) l a u hok h
   rwa [hlen,he] at hh
-set_option maxRecDepth 200000 in
 def i12 : CI 12 (5,6) := advI 0 12 (0,0) (5,6) [(0,344,838),(1,172,536),(2,156,379),(3,156,309),(4,156,267),(5,156,239),(6,156,218),(7,156,202),(8,156,189),(9,156,178),(10,156,169),(11,156,161)] i0
-set_option maxRecDepth 100000 in
 theorem cardS : (Sset 156 838).card = 109 := card_S (a' := 155) (A := 36) (B := 145) (by decide) (by decide) rfl piRe piY
 theorem catI_res : (∑ r ∈ Sset 156 838, Inner r (838 + 1) 838 590237761) % 7 = 2 := by
   have hU := QI_final i12 (by
@@ -5238,13 +4813,9 @@ def PLm : ℕ := 0x488006a08cc6a22c0cc84a2602480a660c8ec6a284a84082000e24c048002
 def NLm : ℕ := 0x46ce04a60284c422206a480e82480886220080c6242ac68ee40880ea6c6ca48424a0a280820440a40248c4888844aa2820ccee42c0646a0228864c0a62a02080462c800246e22a4868842c2e8c00800aac46864a824a00e0c80066ae20208c2cc28208e20e08a28ac
 def RLm : ℕ := 0x2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 def MLm : List ℕ := [3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151]
-set_option maxRecDepth 200000 in
 theorem PLm_eq : PLm = posMask 838 27 (primes 838) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem NLm_eq : NLm = negMask 838 27 (primes 838) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem RLm_eq : RLm = prior 838 3 (primes 838) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem MLm_eq : MLm = H2MiddleChain.primesIn (primes 838) 156 := by decide +kernel
 noncomputable def blockValueL (A S W : ℕ) : ℤ :=
   H2MiddlePrune.fastSweep 590237761 838 A S 6 W 8 PLm NLm MLm (Nat.sub (Nat.pow 2 S) 1) RLm
@@ -5309,22 +4880,17 @@ section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T3
 theorem PLy : PrimeList 2184 (primes 2184) := primes_ok (by decide) (by decide)
-set_option maxRecDepth 100000 in
 def sortedB : incFrom (primes 2184) 0 = true := by decide +kernel
 theorem sorted : (primes 2184).Pairwise (· < ·) := (incFrom_spec _ _ sortedB).2
-set_option maxRecDepth 100000 in
 def piYL : (filt 2185 FL).length = 327 := by decide +kernel
 theorem piY : Nat.primeCounting 2184 = 327 :=
   (primeCount_list (okF (k := 2185) (by decide) (by decide))).trans piYL
-set_option maxRecDepth 100000 in
 def piKeL : (filt 2184 FL).length = 327 := by decide +kernel
 theorem piKe : Nat.primeCounting 2183 = 327 :=
   (primeCount_list (okF (k := 2184) (by decide) (by decide))).trans piKeL
-set_option maxRecDepth 100000 in
 def piReL : (filt 320 FL).length = 66 := by decide +kernel
 theorem piRe : Nat.primeCounting 319 = 66 :=
   (primeCount_list (okF (k := 320) (by decide) (by decide))).trans piReL
-set_option maxRecDepth 100000 in
 def segK : (0 + H2Pop.classSum (segTab 0 131072 (primes 2399) % 2^51053) 24 13 24) % 16777215 = 9423 := by decide +kernel
 theorem fcK : Fc 2400 51053 = 9423 := step (t := 51053) fc0 (by decide) (by decide) (by decide) segK
 theorem piK : Nat.primeCounting 102105 = 9779 :=
@@ -5335,9 +4901,7 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T3
-set_option maxRecDepth 100000 in
 def pos : lsum (fun n => 10425579253 / n) (enumAcc 15 (posMask 2184 45 (primes 2184)) 0 []) = 29820312146 := by decide +kernel
-set_option maxRecDepth 100000 in
 def neg : lsum (fun n => 10425579253 / n) (enumAcc 15 (negMask 2184 45 (primes 2184)) 0 []) = 29786836763 := by decide +kernel
 theorem ord : H2Lmo.Ord (2184+1) 2184 10425579253 = (33475383 : ℤ) := by
   rw [ord_eq PLy (s := 45) (d := 15) (fun m hm => by nlinarith) (by decide), ← lsum_cast, ← lsum_cast, pos, neg]
@@ -5350,7 +4914,7 @@ theorem identity : (Nat.primeCounting 10425579253 : ℤ) + remaining 10425579253
   have hr := sum_pi_sub_one 2184 102106
   rw [hn, piY] at hr
   have hr' : (∑ p ∈ (Ico (2184+1) 102106).filter Nat.Prime, Nat.primeCounting (p-1)) = 47756230 := by omega
-  rw [rank_identity (by decide) (by decide) (by decide) (by decide) (by decide) (by decide), ord, hr', hn]
+  rw [rank_identity, ord, hr', hn]
   change _ + _ + (Nat.primeCounting 102105 : ℤ) - _ - _ = _
   rw [piK]
   decide
@@ -5368,8 +4932,8 @@ theorem advance (a n t : ℕ) (u v : V) (h : C a u)
     (ht : t = 2185 ∨ (t ≤ 2185 ∧ 2185 ≤ 2*(a*262144)+1 ∧ 2*((a+n)*262144) < t^2) := by decide)
     (he : run (transK 10425579253 2185 102106 11 10 8 2185 15 8192 32 10 (filt t FL) (filt 2185 FL)) a u n = v := by set_option maxRecDepth 200000 in decide +kernel) :
     C (a+n) v :=
-  blockK (okF (k := t) (by omega) hb.2) (okF (k := 2185) (by decide) (by decide)) hb.1 (by decide)
-    (by decide) (by decide) ht (by decide) (by decide) (by decide) (by decide) cut (by decide) (by decide) h he
+  blockK (okF (k := t) (by omega) hb.2) (okF (k := 2185) (by decide) (by decide)) hb.1
+    ht cut h he
 def p1 : C 1 (10,9) := advance 0 1 2185 (0,0) (10,9) p0
 def p5 : C 5 (0,1) := advance 1 4 1620 (10,9) (0,1) p1
 def p9 : C 9 (5,4) := advance 5 4 2173 (0,1) (5,4) p5
@@ -5396,54 +4960,42 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T3
-set_option maxRecDepth 100000 in
 def vP2 : leafSum 10425579253 2184 45 2 f2 (posMask 2184 45 (primes 2184)) = 746558021 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN2 : leafSum 10425579253 2184 45 2 f2 (negMask 2184 45 (primes 2184)) = 729374809 := by decide +kernel
 theorem inner_2 : Inner 2 (2184+1) 2184 10425579253 ≡ 2 [ZMOD 11] := by
   have h := level (x := 10425579253) (y := 2184) (s := 45) (r := 2) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok2 11
   rw [vP2, vN2] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP3 : leafSum 10425579253 2184 45 3 f3 (posMask 2184 45 (primes 2184)) = 279509486 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN3 : leafSum 10425579253 2184 45 3 f3 (negMask 2184 45 (primes 2184)) = 299897224 := by decide +kernel
 theorem inner_3 : Inner 3 (2184+1) 2184 10425579253 ≡ 3 [ZMOD 11] := by
   have h := level (x := 10425579253) (y := 2184) (s := 45) (r := 3) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok3 11
   rw [vP3, vN3] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP5 : leafSum 10425579253 2184 45 5 f5 (posMask 2184 45 (primes 2184)) = 121373166 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN5 : leafSum 10425579253 2184 45 5 f5 (negMask 2184 45 (primes 2184)) = 163714956 := by decide +kernel
 theorem inner_5 : Inner 5 (2184+1) 2184 10425579253 ≡ 4 [ZMOD 11] := by
   have h := level (x := 10425579253) (y := 2184) (s := 45) (r := 5) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok5 11
   rw [vP5, vN5] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP7 : leafSum 10425579253 2184 45 7 f7 (posMask 2184 45 (primes 2184)) = 59694280 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN7 : leafSum 10425579253 2184 45 7 f7 (negMask 2184 45 (primes 2184)) = 113038306 := by decide +kernel
 theorem inner_7 : Inner 7 (2184+1) 2184 10425579253 ≡ 1 [ZMOD 11] := by
   have h := level (x := 10425579253) (y := 2184) (s := 45) (r := 7) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok7 11
   rw [vP7, vN7] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP11 : leafSum 10425579253 2184 45 11 f11 (posMask 2184 45 (primes 2184)) = 26377432 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN11 : leafSum 10425579253 2184 45 11 f11 (negMask 2184 45 (primes 2184)) = 77974091 := by decide +kernel
 theorem inner_11 : Inner 11 (2184+1) 2184 10425579253 ≡ 7 [ZMOD 11] := by
   have h := level (x := 10425579253) (y := 2184) (s := 45) (r := 11) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok11 11
   rw [vP11, vN11] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP13 : leafSum 10425579253 2184 45 13 f13 (posMask 2184 45 (primes 2184)) = 13014449 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN13 : leafSum 10425579253 2184 45 13 f13 (negMask 2184 45 (primes 2184)) = 65376774 := by decide +kernel
 theorem inner_13 : Inner 13 (2184+1) 2184 10425579253 ≡ 7 [ZMOD 11] := by
   have h := level (x := 10425579253) (y := 2184) (s := 45) (r := 13) (by decide) (by decide)
@@ -5466,11 +5018,8 @@ theorem advI (a b : ℕ) (u v : ℕ × ℕ) (l : List (ℕ × ℕ × ℕ)) (h : 
     (okF (k := 2185) (by decide) (by decide)) (sortedF 2185) (okF (k := 2184) (by decide) (by decide))
     (by decide) (by decide) (by decide) (by decide) l a u hok h
   rwa [hlen,he] at hh
-set_option maxRecDepth 200000 in
 def i10 : CI 10 (6,0) := advI 0 10 (0,0) (6,0) [(0,2185,2184),(1,1166,2184),(2,777,1594),(3,583,1302),(4,467,1127),(5,389,1008),(6,333,920),(7,320,852),(8,320,797),(9,320,751)] i0
-set_option maxRecDepth 200000 in
 def i50 : CI 50 (8,4) := advI 10 50 (6,0) (8,4) [(10,320,712),(11,320,679),(12,320,650),(13,320,625),(14,320,602),(15,320,582),(16,320,563),(17,320,546),(18,320,531),(19,320,517),(20,320,504),(21,320,491),(22,320,480),(23,320,469),(24,320,460),(25,320,450),(26,320,441),(27,320,433),(28,320,425),(29,320,418),(30,320,411),(31,320,404),(32,320,398),(33,320,392),(34,320,386),(35,320,380),(36,320,375),(37,320,370),(38,320,365),(39,320,360),(40,320,356),(41,320,351),(42,320,347),(43,320,343),(44,320,339),(45,320,335),(46,320,332),(47,320,328),(48,320,325),(49,320,321)] i10
-set_option maxRecDepth 100000 in
 theorem cardS : (Sset 320 2184).card = 261 := card_S (a' := 319) (A := 66) (B := 327) (by decide) (by decide) rfl piRe piY
 theorem catI_res : (∑ r ∈ Sset 320 2184, Inner r (2184 + 1) 2184 10425579253) % 11 = 4 := by
   have hU := QI_final i50 (by
@@ -5506,13 +5055,9 @@ def PLm : ℕ := 0xe26ca0a82a0404cca002e484006284480ae642c42c04240c82e242caa402e
 def NLm : ℕ := 0x8000e4604aaca0246e0086aee042a80e000a82842e84aa24c0c242048ac002c00424a6402e0e2ac2080c40684800c06406c860880c228e4260a00224ea0402068ca20202c4c28e2e2e804ec0c84c2aac0684808c60cae8a8480c8a8cc8e2c8842c0c440246486420044c08280e8a68a0aa0460c0260a8a0e22202060a64284c4284000e086226c2ace00466a04a20c6c0e8a626248c860e84220c668200888cc244aa2400aa6000846ce04a60284c422206a480e82480886220080c6242ac68ee40880ea6c6ca48424a0a280820440a40248c4888844aa2820ccee42c0646a0228864c0a62a02080462c800246e22a4868842c2e8c00800aac46864a824a00e0c80066ae20208c2cc28208e20e08a28ac
 def RLm : ℕ := 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 def MLm : List ℕ := [3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317]
-set_option maxRecDepth 200000 in
 theorem PLm_eq : PLm = posMask 2184 45 (primes 2184) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem NLm_eq : NLm = negMask 2184 45 (primes 2184) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem RLm_eq : RLm = prior 2184 3 (primes 2184) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem MLm_eq : MLm = H2MiddleChain.primesIn (primes 2184) 320 := by decide +kernel
 noncomputable def blockValueL (A S W : ℕ) : ℤ :=
   H2MiddlePrune.fastSweep 10425579253 2184 A S 10 W 8 PLm NLm MLm (Nat.sub (Nat.pow 2 S) 1) RLm
@@ -5588,22 +5133,17 @@ section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T4
 theorem PLy : PrimeList 3036 (primes 3036) := primes_ok (by decide) (by decide)
-set_option maxRecDepth 100000 in
 def sortedB : incFrom (primes 3036) 0 = true := by decide +kernel
 theorem sorted : (primes 3036).Pairwise (· < ·) := (incFrom_spec _ _ sortedB).2
-set_option maxRecDepth 100000 in
 def piYL : (filt 3037 FL).length = 434 := by decide +kernel
 theorem piY : Nat.primeCounting 3036 = 434 :=
   (primeCount_list (okF (k := 3037) (by decide) (by decide))).trans piYL
-set_option maxRecDepth 100000 in
 def piKeL : (filt 2400 FL).length = 357 := by decide +kernel
 theorem piKe : Nat.primeCounting 2399 = 357 :=
   (primeCount_list (okF (k := 2400) (by decide) (by decide))).trans piKeL
-set_option maxRecDepth 100000 in
 def piReL : (filt 410 FL).length = 80 := by decide +kernel
 theorem piRe : Nat.primeCounting 409 = 80 :=
   (primeCount_list (okF (k := 410) (by decide) (by decide))).trans piReL
-set_option maxRecDepth 100000 in
 def segK : (0 + H2Pop.classSum (segTab 0 131072 (primes 2399) % 2^83675) 24 13 24) % 16777215 = 14933 := by decide +kernel
 theorem fcK : Fc 2400 83675 = 14933 := step (t := 83675) fc0 (by decide) (by decide) (by decide) segK
 theorem piK : Nat.primeCounting 167350 = 15289 :=
@@ -5614,9 +5154,7 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T4
-set_option maxRecDepth 100000 in
 def pos : lsum (fun n => 28006150079 / n) (enumAcc 15 (posMask 3036 54 (primes 3036)) 0 []) = 82858223986 := by decide +kernel
-set_option maxRecDepth 100000 in
 def neg : lsum (fun n => 28006150079 / n) (enumAcc 15 (negMask 3036 54 (primes 3036)) 0 []) = 82895525918 := by decide +kernel
 theorem ord : H2Lmo.Ord (3036+1) 3036 28006150079 = (-37301932 : ℤ) := by
   rw [ord_eq PLy (s := 54) (d := 15) (fun m hm => by nlinarith) (by decide), ← lsum_cast, ← lsum_cast, pos, neg]
@@ -5629,7 +5167,7 @@ theorem identity : (Nat.primeCounting 28006150079 : ℤ) + remaining 28006150079
   have hr := sum_pi_sub_one 3036 167351
   rw [hn, piY] at hr
   have hr' : (∑ p ∈ (Ico (3036+1) 167351).filter Nat.Prime, Nat.primeCounting (p-1)) = 116775155 := by omega
-  rw [rank_identity (by decide) (by decide) (by decide) (by decide) (by decide) (by decide), ord, hr', hn]
+  rw [rank_identity, ord, hr', hn]
   change _ + _ + (Nat.primeCounting 167350 : ℤ) - _ - _ = _
   rw [piK]
   decide
@@ -5647,8 +5185,8 @@ theorem advance (a n t : ℕ) (u v : V) (h : C a u)
     (ht : t = 3037 ∨ (t ≤ 3037 ∧ 3037 ≤ 2*(a*262144)+1 ∧ 2*((a+n)*262144) < t^2) := by decide)
     (he : run (transK 28006150079 3037 167351 3 4 2 2400 16 8192 32 11 (filt t FL) (filt 2400 FL)) a u n = v := by set_option maxRecDepth 200000 in decide +kernel) :
     C (a+n) v :=
-  blockK (okF (k := t) (by omega) hb.2) (okF (k := 2400) (by decide) (by decide)) hb.1 (by decide)
-    (by decide) (by decide) ht (by decide) (by decide) (by decide) (by decide) cut (by decide) (by decide) h he
+  blockK (okF (k := t) (by omega) hb.2) (okF (k := 2400) (by decide) (by decide)) hb.1
+    ht cut h he
 def p1 : C 1 (0,2) := advance 0 1 3037 (0,0) (0,2) p0
 def p5 : C 5 (0,0) := advance 1 4 1620 (0,2) (0,0) p1
 def p9 : C 9 (2,0) := advance 5 4 2173 (0,0) (2,0) p5
@@ -5677,54 +5215,42 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T4
-set_option maxRecDepth 100000 in
 def vP2 : leafSum 28006150079 3036 54 2 f2 (posMask 3036 54 (primes 3036)) = 1932664361 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN2 : leafSum 28006150079 3036 54 2 f2 (negMask 3036 54 (primes 3036)) = 1970398698 := by decide +kernel
 theorem inner_2 : Inner 2 (3036+1) 3036 28006150079 ≡ 2 [ZMOD 3] := by
   have h := level (x := 28006150079) (y := 3036) (s := 54) (r := 2) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok2 3
   rw [vP2, vN2] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP3 : leafSum 28006150079 3036 54 3 f3 (posMask 3036 54 (primes 3036)) = 747909300 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN3 : leafSum 28006150079 3036 54 3 f3 (negMask 3036 54 (primes 3036)) = 813617948 := by decide +kernel
 theorem inner_3 : Inner 3 (3036+1) 3036 28006150079 ≡ 1 [ZMOD 3] := by
   have h := level (x := 28006150079) (y := 3036) (s := 54) (r := 3) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok3 3
   rw [vP3, vN3] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP5 : leafSum 28006150079 3036 54 5 f5 (posMask 3036 54 (primes 3036)) = 334610516 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN5 : leafSum 28006150079 3036 54 5 f5 (negMask 3036 54 (primes 3036)) = 426205555 := by decide +kernel
 theorem inner_5 : Inner 5 (3036+1) 3036 28006150079 ≡ 1 [ZMOD 3] := by
   have h := level (x := 28006150079) (y := 3036) (s := 54) (r := 5) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok5 3
   rw [vP5, vN5] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP7 : leafSum 28006150079 3036 54 7 f7 (posMask 3036 54 (primes 3036)) = 171747104 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN7 : leafSum 28006150079 3036 54 7 f7 (negMask 3036 54 (primes 3036)) = 291316536 := by decide +kernel
 theorem inner_7 : Inner 7 (3036+1) 3036 28006150079 ≡ 2 [ZMOD 3] := by
   have h := level (x := 28006150079) (y := 3036) (s := 54) (r := 7) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok7 3
   rw [vP7, vN7] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP11 : leafSum 28006150079 3036 54 11 f11 (posMask 3036 54 (primes 3036)) = 80424300 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN11 : leafSum 28006150079 3036 54 11 f11 (negMask 3036 54 (primes 3036)) = 201723830 := by decide +kernel
 theorem inner_11 : Inner 11 (3036+1) 3036 28006150079 ≡ 1 [ZMOD 3] := by
   have h := level (x := 28006150079) (y := 3036) (s := 54) (r := 11) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok11 3
   rw [vP11, vN11] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP13 : leafSum 28006150079 3036 54 13 f13 (posMask 3036 54 (primes 3036)) = 44101928 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN13 : leafSum 28006150079 3036 54 13 f13 (negMask 3036 54 (primes 3036)) = 167446023 := by decide +kernel
 theorem inner_13 : Inner 13 (3036+1) 3036 28006150079 ≡ 2 [ZMOD 3] := by
   have h := level (x := 28006150079) (y := 3036) (s := 54) (r := 13) (by decide) (by decide)
@@ -5747,15 +5273,10 @@ theorem advI (a b : ℕ) (u v : ℕ × ℕ) (l : List (ℕ × ℕ × ℕ)) (h : 
     (okF (k := 3037) (by decide) (by decide)) (sortedF 3037) (okF (k := 2400) (by decide) (by decide))
     (by decide) (by decide) (by decide) (by decide) l a u hok h
   rwa [hlen,he] at hh
-set_option maxRecDepth 200000 in
 def i5 : CI 5 (1,0) := advI 0 5 (0,0) (1,0) [(0,3037,3036),(1,2252,3036),(2,1502,2614),(3,1126,2134),(4,901,1848)] i0
-set_option maxRecDepth 200000 in
 def i17 : CI 17 (0,1) := advI 5 17 (1,0) (0,1) [(5,751,1653),(6,644,1509),(7,563,1397),(8,501,1306),(9,451,1232),(10,410,1168),(11,410,1114),(12,410,1066),(13,410,1025),(14,410,987),(15,410,954),(16,410,923)] i5
-set_option maxRecDepth 200000 in
 def i65 : CI 65 (0,1) := advI 17 65 (0,1) (0,1) [(17,410,896),(18,410,871),(19,410,847),(20,410,826),(21,410,806),(22,410,787),(23,410,770),(24,410,754),(25,410,739),(26,410,724),(27,410,711),(28,410,698),(29,410,686),(30,410,674),(31,410,663),(32,410,653),(33,410,643),(34,410,633),(35,410,624),(36,410,615),(37,410,607),(38,410,599),(39,410,591),(40,410,584),(41,410,577),(42,410,570),(43,410,563),(44,410,556),(45,410,550),(46,410,544),(47,410,538),(48,410,533),(49,410,527),(50,410,522),(51,410,517),(52,410,512),(53,410,507),(54,410,502),(55,410,498),(56,410,493),(57,410,489),(58,410,485),(59,410,480),(60,410,476),(61,410,472),(62,410,469),(63,410,465),(64,410,461)] i17
-set_option maxRecDepth 200000 in
 def i82 : CI 82 (2,0) := advI 65 82 (0,1) (2,0) [(65,410,458),(66,410,454),(67,410,451),(68,410,447),(69,410,444),(70,410,441),(71,410,438),(72,410,435),(73,410,432),(74,410,429),(75,410,426),(76,410,423),(77,410,420),(78,410,418),(79,410,415),(80,410,412),(81,410,410)] i65
-set_option maxRecDepth 100000 in
 theorem cardS : (Sset 410 3036).card = 354 := card_S (a' := 409) (A := 80) (B := 434) (by decide) (by decide) rfl piRe piY
 theorem catI_res : (∑ r ∈ Sset 410 3036, Inner r (3036 + 1) 3036 28006150079) % 3 = 1 := by
   have hU := QI_final i82 (by
@@ -5791,13 +5312,9 @@ def PLm : ℕ := 0x8e84224a84acce66064c0a860aa4a42c4686062406c8cc062c08884e8a040
 def NLm : ℕ := 0x404ac4a068402000a882e060e0484ac22828084a402220a88266068044e2ca44646e04aa06a0e40aec8ce66e8e48e8e00808e442222804a860804002aa4c848460446804064220a0848a26080c24e60e268ee28202c8aae640044e0266686466e20888cea4060288c420208000e4604aaca0246e0086aee042a80e000a82842e84aa24c0c242048ac002c00424a6402e0e2ac2080c40684800c06406c860880c228e4260a00224ea0402068ca20202c4c28e2e2e804ec0c84c2aac0684808c60cae8a8480c8a8cc8e2c8842c0c440246486420044c08280e8a68a0aa0460c0260a8a0e22202060a64284c4284000e086226c2ace00466a04a20c6c0e8a626248c860e84220c668200888cc244aa2400aa6000846ce04a60284c422206a480e82480886220080c6242ac68ee40880ea6c6ca48424a0a280820440a40248c4888844aa2820ccee42c0646a0228864c0a62a02080462c800246e22a4868842c2e8c00800aac46864a824a00e0c80066ae20208c2cc28208e20e08a28ac
 def RLm : ℕ := 0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 def MLm : List ℕ := [3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409]
-set_option maxRecDepth 200000 in
 theorem PLm_eq : PLm = posMask 3036 54 (primes 3036) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem NLm_eq : NLm = negMask 3036 54 (primes 3036) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem RLm_eq : RLm = prior 3036 3 (primes 3036) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem MLm_eq : MLm = H2MiddleChain.primesIn (primes 3036) 410 := by decide +kernel
 noncomputable def blockValueL (A S W : ℕ) : ℤ :=
   H2MiddlePrune.fastSweep 28006150079 3036 A S 4 W 10 PLm NLm MLm (Nat.sub (Nat.pow 2 S) 1) RLm
@@ -5878,23 +5395,16 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T5
+open H1T4 (piKeL piKe)
 theorem PLy : PrimeList 5894 (primes 5894) := primes_ok (by decide) (by decide)
-set_option maxRecDepth 100000 in
 def sortedB : incFrom (primes 5894) 0 = true := by decide +kernel
 theorem sorted : (primes 5894).Pairwise (· < ·) := (incFrom_spec _ _ sortedB).2
-set_option maxRecDepth 100000 in
 def piYL : (filt 5895 FL).length = 775 := by decide +kernel
 theorem piY : Nat.primeCounting 5894 = 775 :=
   (primeCount_list (okF (k := 5895) (by decide) (by decide))).trans piYL
-set_option maxRecDepth 100000 in
-def piKeL : (filt 2400 FL).length = 357 := by decide +kernel
-theorem piKe : Nat.primeCounting 2399 = 357 :=
-  (primeCount_list (okF (k := 2400) (by decide) (by decide))).trans piKeL
-set_option maxRecDepth 100000 in
 def piReL : (filt 673 FL).length = 121 := by decide +kernel
 theorem piRe : Nat.primeCounting 672 = 121 :=
   (primeCount_list (okF (k := 673) (by decide) (by decide))).trans piReL
-set_option maxRecDepth 100000 in
 def segK : (22644 + H2Pop.classSum (segTab 131072 131072 (primes 2399) % 2^95190) 24 13 24) % 16777215 = 37550 := by decide +kernel
 theorem fcK : Fc 2400 226262 = 37550 := step (t := 95190) fc131072 (by decide) (by decide) (by decide) segK
 theorem piK : Nat.primeCounting 452524 = 37906 :=
@@ -5905,9 +5415,8 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T5
-set_option maxRecDepth 100000 in
+open H1T4 (piKeL piKe)
 def pos : lsum (fun n => 204778727327 / n) (enumAcc 15 (posMask 5894 75 (primes 5894)) 0 []) = 647150927549 := by decide +kernel
-set_option maxRecDepth 100000 in
 def neg : lsum (fun n => 204778727327 / n) (enumAcc 15 (negMask 5894 75 (primes 5894)) 0 []) = 647329046756 := by decide +kernel
 theorem ord : H2Lmo.Ord (5894+1) 5894 204778727327 = (-178119207 : ℤ) := by
   rw [ord_eq PLy (s := 75) (d := 15) (fun m hm => by nlinarith) (by decide), ← lsum_cast, ← lsum_cast, pos, neg]
@@ -5920,7 +5429,7 @@ theorem identity : (Nat.primeCounting 204778727327 : ℤ) + remaining 2047787273
   have hr := sum_pi_sub_one 5894 452525
   rw [hn, piY] at hr
   have hr' : (∑ p ∈ (Ico (5894+1) 452525).filter Nat.Prime, Nat.primeCounting (p-1)) = 718113540 := by omega
-  rw [rank_identity (by decide) (by decide) (by decide) (by decide) (by decide) (by decide), ord, hr', hn]
+  rw [rank_identity, ord, hr', hn]
   change _ + _ + (Nat.primeCounting 452524 : ℤ) - _ - _ = _
   rw [piK]
   decide
@@ -5930,6 +5439,7 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T5
+open H1T4 (piKeL piKe)
 abbrev C := Q 204778727327 5895 452525 262144 5
 theorem p0 : C 0 (0,0) := Q_zero _ _ _ _ _
 theorem cut : (0:ℤ) ≡ (Nat.primeCounting 5894 : ℤ) [ZMOD 5] := by rw [piY]; decide
@@ -5938,8 +5448,8 @@ theorem advance (a n t : ℕ) (u v : V) (h : C a u)
     (ht : t = 5895 ∨ (t ≤ 5895 ∧ 5895 ≤ 2*(a*262144)+1 ∧ 2*((a+n)*262144) < t^2) := by decide)
     (he : run (transK 204778727327 5895 452525 5 4 0 2400 16 8192 32 11 (filt t FL) (filt 2400 FL)) a u n = v := by set_option maxRecDepth 200000 in decide +kernel) :
     C (a+n) v :=
-  blockK (okF (k := t) (by omega) hb.2) (okF (k := 2400) (by decide) (by decide)) hb.1 (by decide)
-    (by decide) (by decide) ht (by decide) (by decide) (by decide) (by decide) cut (by decide) (by decide) h he
+  blockK (okF (k := t) (by omega) hb.2) (okF (k := 2400) (by decide) (by decide)) hb.1
+    ht cut h he
 def p1 : C 1 (1,1) := advance 0 1 5895 (0,0) (1,1) p0
 def p5 : C 5 (4,3) := advance 1 4 1620 (1,1) (4,3) p1
 def p9 : C 9 (3,1) := advance 5 4 2173 (4,3) (3,1) p5
@@ -5980,54 +5490,43 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T5
-set_option maxRecDepth 100000 in
+open H1T4 (piKeL piKe)
 def vP2 : leafSum 204778727327 5894 75 2 f2 (posMask 5894 75 (primes 5894)) = 14420778050 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN2 : leafSum 204778727327 5894 75 2 f2 (negMask 5894 75 (primes 5894)) = 14409411620 := by decide +kernel
 theorem inner_2 : Inner 2 (5894+1) 5894 204778727327 ≡ 0 [ZMOD 5] := by
   have h := level (x := 204778727327) (y := 5894) (s := 75) (r := 2) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok2 5
   rw [vP2, vN2] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP3 : leafSum 204778727327 5894 75 3 f3 (posMask 5894 75 (primes 5894)) = 5514223932 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN3 : leafSum 204778727327 5894 75 3 f3 (negMask 5894 75 (primes 5894)) = 5864135417 := by decide +kernel
 theorem inner_3 : Inner 3 (5894+1) 5894 204778727327 ≡ 0 [ZMOD 5] := by
   have h := level (x := 204778727327) (y := 5894) (s := 75) (r := 3) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok3 5
   rw [vP3, vN3] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP5 : leafSum 204778727327 5894 75 5 f5 (posMask 5894 75 (primes 5894)) = 2552206261 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN5 : leafSum 204778727327 5894 75 5 f5 (negMask 5894 75 (primes 5894)) = 3008908874 := by decide +kernel
 theorem inner_5 : Inner 5 (5894+1) 5894 204778727327 ≡ 2 [ZMOD 5] := by
   have h := level (x := 204778727327) (y := 5894) (s := 75) (r := 5) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok5 5
   rw [vP5, vN5] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP7 : leafSum 204778727327 5894 75 7 f7 (posMask 5894 75 (primes 5894)) = 1382622970 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN7 : leafSum 204778727327 5894 75 7 f7 (negMask 5894 75 (primes 5894)) = 1982028757 := by decide +kernel
 theorem inner_7 : Inner 7 (5894+1) 5894 204778727327 ≡ 3 [ZMOD 5] := by
   have h := level (x := 204778727327) (y := 5894) (s := 75) (r := 7) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok7 5
   rw [vP7, vN7] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP11 : leafSum 204778727327 5894 75 11 f11 (posMask 5894 75 (primes 5894)) = 719268564 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN11 : leafSum 204778727327 5894 75 11 f11 (negMask 5894 75 (primes 5894)) = 1364854701 := by decide +kernel
 theorem inner_11 : Inner 11 (5894+1) 5894 204778727327 ≡ 3 [ZMOD 5] := by
   have h := level (x := 204778727327) (y := 5894) (s := 75) (r := 11) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok11 5
   rw [vP11, vN11] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP13 : leafSum 204778727327 5894 75 13 f13 (posMask 5894 75 (primes 5894)) = 449619658 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN13 : leafSum 204778727327 5894 75 13 f13 (negMask 5894 75 (primes 5894)) = 1128488889 := by decide +kernel
 theorem inner_13 : Inner 13 (5894+1) 5894 204778727327 ≡ 4 [ZMOD 5] := by
   have h := level (x := 204778727327) (y := 5894) (s := 75) (r := 13) (by decide) (by decide)
@@ -6040,6 +5539,7 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T5
+open H1T4 (piKeL piKe)
 abbrev CI := QI 204778727327 5894 673 2400 (2^10) 5
 theorem i0 : CI 0 (0,0) := QI_zero _ _ _ _ _ _
 theorem advI (a b : ℕ) (u v : ℕ × ℕ) (l : List (ℕ × ℕ × ℕ)) (h : CI a u)
@@ -6050,29 +5550,17 @@ theorem advI (a b : ℕ) (u v : ℕ × ℕ) (l : List (ℕ × ℕ × ℕ)) (h : 
     (okF (k := 5895) (by decide) (by decide)) (sortedF 5895) (okF (k := 2400) (by decide) (by decide))
     (by decide) (by decide) (by decide) (by decide) l a u hok h
   rwa [hlen,he] at hh
-set_option maxRecDepth 200000 in
 def i5 : CI 5 (3,4) := advI 0 5 (0,0) (3,4) [(0,5895,5894),(1,5895,5894),(2,5654,5894),(3,4241,5772),(4,3393,4998)] i0
-set_option maxRecDepth 200000 in
 def i7 : CI 7 (0,0) := advI 5 7 (3,4) (0,0) [(5,2828,4471),(6,2424,4081)] i5
-set_option maxRecDepth 200000 in
 def i9 : CI 9 (4,2) := advI 7 9 (0,0) (4,2) [(7,2121,3778),(8,1885,3534)] i7
-set_option maxRecDepth 200000 in
 def i12 : CI 12 (4,1) := advI 9 12 (4,2) (4,1) [(9,1697,3332),(10,1543,3161),(11,1414,3014)] i9
-set_option maxRecDepth 200000 in
 def i16 : CI 16 (1,3) := advI 12 16 (4,1) (1,3) [(12,1305,2886),(13,1212,2772),(14,1131,2671),(15,1061,2581)] i12
-set_option maxRecDepth 200000 in
 def i23 : CI 23 (2,2) := advI 16 23 (1,3) (2,2) [(16,998,2499),(17,943,2424),(18,893,2356),(19,849,2293),(20,808,2235),(21,772,2181),(22,738,2131)] i16
-set_option maxRecDepth 200000 in
 def i38 : CI 38 (3,2) := advI 23 38 (2,2) (3,2) [(23,707,2084),(24,679,2040),(25,673,1999),(26,673,1960),(27,673,1923),(28,673,1889),(29,673,1856),(30,673,1825),(31,673,1795),(32,673,1767),(33,673,1740),(34,673,1714),(35,673,1689),(36,673,1666),(37,673,1643)] i23
-set_option maxRecDepth 200000 in
 def i86 : CI 86 (2,2) := advI 38 86 (3,2) (2,2) [(38,673,1621),(39,673,1600),(40,673,1580),(41,673,1561),(42,673,1542),(43,673,1524),(44,673,1506),(45,673,1490),(46,673,1473),(47,673,1458),(48,673,1442),(49,673,1427),(50,673,1413),(51,673,1399),(52,673,1386),(53,673,1373),(54,673,1360),(55,673,1347),(56,673,1335),(57,673,1323),(58,673,1312),(59,673,1301),(60,673,1290),(61,673,1279),(62,673,1269),(63,673,1259),(64,673,1249),(65,673,1239),(66,673,1230),(67,673,1221),(68,673,1212),(69,673,1203),(70,673,1194),(71,673,1186),(72,673,1177),(73,673,1169),(74,673,1161),(75,673,1154),(76,673,1146),(77,673,1139),(78,673,1131),(79,673,1124),(80,673,1117),(81,673,1110),(82,673,1103),(83,673,1097),(84,673,1090),(85,673,1084)] i38
-set_option maxRecDepth 200000 in
 def i134 : CI 134 (1,0) := advI 86 134 (2,2) (1,0) [(86,673,1077),(87,673,1071),(88,673,1065),(89,673,1059),(90,673,1053),(91,673,1047),(92,673,1042),(93,673,1036),(94,673,1030),(95,673,1025),(96,673,1020),(97,673,1014),(98,673,1009),(99,673,1004),(100,673,999),(101,673,994),(102,673,989),(103,673,984),(104,673,980),(105,673,975),(106,673,970),(107,673,966),(108,673,961),(109,673,957),(110,673,952),(111,673,948),(112,673,944),(113,673,940),(114,673,936),(115,673,931),(116,673,927),(117,673,923),(118,673,920),(119,673,916),(120,673,912),(121,673,908),(122,673,904),(123,673,901),(124,673,897),(125,673,893),(126,673,890),(127,673,886),(128,673,883),(129,673,879),(130,673,876),(131,673,873),(132,673,869),(133,673,866)] i86
-set_option maxRecDepth 200000 in
 def i182 : CI 182 (4,4) := advI 134 182 (1,0) (4,4) [(134,673,863),(135,673,860),(136,673,856),(137,673,853),(138,673,850),(139,673,847),(140,673,844),(141,673,841),(142,673,838),(143,673,835),(144,673,832),(145,673,829),(146,673,827),(147,673,824),(148,673,821),(149,673,818),(150,673,815),(151,673,813),(152,673,810),(153,673,807),(154,673,805),(155,673,802),(156,673,800),(157,673,797),(158,673,795),(159,673,792),(160,673,790),(161,673,787),(162,673,785),(163,673,782),(164,673,780),(165,673,777),(166,673,775),(167,673,773),(168,673,770),(169,673,768),(170,673,766),(171,673,764),(172,673,761),(173,673,759),(174,673,757),(175,673,755),(176,673,753),(177,673,751),(178,673,748),(179,673,746),(180,673,744),(181,673,742)] i134
-set_option maxRecDepth 200000 in
 def i221 : CI 221 (3,1) := advI 182 221 (4,4) (3,1) [(182,673,740),(183,673,738),(184,673,736),(185,673,734),(186,673,732),(187,673,730),(188,673,728),(189,673,726),(190,673,724),(191,673,723),(192,673,721),(193,673,719),(194,673,717),(195,673,715),(196,673,713),(197,673,711),(198,673,710),(199,673,708),(200,673,706),(201,673,704),(202,673,703),(203,673,701),(204,673,699),(205,673,697),(206,673,696),(207,673,694),(208,673,692),(209,673,691),(210,673,689),(211,673,687),(212,673,686),(213,673,684),(214,673,683),(215,673,681),(216,673,679),(217,673,678),(218,673,676),(219,673,675),(220,673,673)] i182
-set_option maxRecDepth 100000 in
 theorem cardS : (Sset 673 5894).card = 654 := card_S (a' := 672) (A := 121) (B := 775) (by decide) (by decide) rfl piRe piY
 theorem catI_res : (∑ r ∈ Sset 673 5894, Inner r (5894 + 1) 5894 204778727327) % 5 = 2 := by
   have hU := QI_final i221 (by
@@ -6104,17 +5592,14 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T5
+open H1T4 (piKeL piKe)
 def PLm : ℕ := 0x2c00460200e080664004864886600268a2ce08080e0e0608cc4040248c84802462a80aaa4ea44acc00a20422ac64000a6446222446226c80804e6440484a4424864ccae622484cc26e82086080606c8a8a260404ac608288ccc2262a4820a20a880cc646aa40c0a2c2202402280204e22022280c080c0408c4804888424c2e0608caa2eaac286c0c084486264a6c642c6a848026e26844e6640c2800a202a84c22860e240e6a048a0426ee0408c06a40e0c4ec20220c882c42e860822e2a0680c280a02846aa2e8888e6c46a440284200cc420806a2ce44e4c0082a4c442a866a200884460a4c028a6c44002446486aa600ae2242284820060ec6828022e480222a0ac024e24888a2644084c2cc640040aca00e088802e602ac2882040080e88280c424a0482c0400a42068662c402040ca04ca0882c860a644e8a022006a02640c06c2600ac82a662a0c086ca4c84c4a4e6608020464aa8c8e880620ceeec602286c220e888e84224a84acce66064c0a860aa4a42c4686062406c8cc062c08884e8a0400a082806a00c80e00e00062000020060206a0e40a8c4c86c8468662acec402022400ea28268e8ac4e0e4a24c0e2c0ca084088400460e82044082caa80e4008288080c6226004ac0e84428ce4e26ca0a82a0404cca002e484006284480ae642c42c04240c82e242caa402ee428a8c2482e80c044206280ae8606a40c8ae0228466e24820888c4668c800aa0c28024ca4e8280c4040804e202422a0c04268284662862004462262240026040068c2e22aac808682cae8a26446a044864640288e2e08a444c0c48acc8e40242a0ac2a6ea0468cc0284006a2080a80ce20080408c84a22486060c8a088644e26422ca240c0e6440a0c488006a08cc6a22c0cc84a2602480a660c8ec6a284a84082000e24c0480020a4a824648686c6a0c0acc262222642a44468e0200842a8884ec4620824480428c6ca8422ec8880440a48628028042ee66e040a860042c806e0620cc88400e8e42422468840ce0460c442
 def NLm : ℕ := 0x422e80ece60a6c882c6228866886a8040c2022a6c0c0e0e220ae2e42224a6ac28044e044200a80206608e884400a8ec48aa0c0c8a0cc022a4e2080aa24a4aa0a280224008884a00c002cc68a6682806460402ac842866060222c4884868c44e044e22828048a2604288800ec44acca0c86c8c462e4628ac62a46a0648ca240a0c624400040c48262828a68c020808882042a4e48048288088262864a4ce440a0cc28208ac004e240a8c8004aa60e84a40a0002c648a246c0a0028c68c044284c2c264a44884440264608228028e86a46a00a8e4680c00a2002ae0c4a228840804c6e268286422a8448282aac8a88604004e40c0a8c4a4ce68a008646640086e8c44a40aca04a2644c802e28002282e888424620a6466c00e800c6680aae0e06646a00ca4e2082caec42c88488c2060e8e24a220e04c260e088a0446c8ac80ec0aa0c82c86e024440844a286820202a024a0088640ea8240206064688e000020e84482cc2022404ac4a068402000a882e060e0484ac22828084a402220a88266068044e2ca44646e04aa06a0e40aec8ce66e8e48e8e00808e442222804a860804002aa4c848460446804064220a0848a26080c24e60e268ee28202c8aae640044e0266686466e20888cea4060288c420208000e4604aaca0246e0086aee042a80e000a82842e84aa24c0c242048ac002c00424a6402e0e2ac2080c40684800c06406c860880c228e4260a00224ea0402068ca20202c4c28e2e2e804ec0c84c2aac0684808c60cae8a8480c8a8cc8e2c8842c0c440246486420044c08280e8a68a0aa0460c0260a8a0e22202060a64284c4284000e086226c2ace00466a04a20c6c0e8a626248c860e84220c668200888cc244aa2400aa6000846ce04a60284c422206a480e82480886220080c6242ac68ee40880ea6c6ca48424a0a280820440a40248c4888844aa2820ccee42c0646a0228864c0a62a02080462c800246e22a4868842c2e8c00800aac46864a824a00e0c80066ae20208c2cc28208e20e08a28ac
 def RLm : ℕ := 0x2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 def MLm : List ℕ := [3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661]
-set_option maxRecDepth 200000 in
 theorem PLm_eq : PLm = posMask 5894 75 (primes 5894) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem NLm_eq : NLm = negMask 5894 75 (primes 5894) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem RLm_eq : RLm = prior 5894 3 (primes 5894) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem MLm_eq : MLm = H2MiddleChain.primesIn (primes 5894) 673 := by decide +kernel
 noncomputable def blockValueL (A S W : ℕ) : ℤ :=
   H2MiddlePrune.fastSweep 204778727327 5894 A S 4 W 11 PLm NLm MLm (Nat.sub (Nat.pow 2 S) 1) RLm
@@ -6197,6 +5682,7 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T5
+open H1T4 (piKeL piKe)
 theorem spec_res : Spec (5894+1) 5894 204778727327 % 5 = 1 := by
   have hi := catI_res
   have hs := (((((inner_2.add inner_3).add inner_5).add inner_7).add inner_11).add inner_13)
@@ -6219,23 +5705,16 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T6
+open H1T4 (piKeL piKe)
 theorem PLy : PrimeList 8218 (primes 8218) := primes_ok (by decide) (by decide)
-set_option maxRecDepth 100000 in
 def sortedB : incFrom (primes 8218) 0 = true := by decide +kernel
 theorem sorted : (primes 8218).Pairwise (· < ·) := (incFrom_spec _ _ sortedB).2
-set_option maxRecDepth 100000 in
 def piYL : (filt 8219 FL).length = 1029 := by decide +kernel
 theorem piY : Nat.primeCounting 8218 = 1029 :=
   (primeCount_list (okF (k := 8219) (by decide) (by decide))).trans piYL
-set_option maxRecDepth 100000 in
-def piKeL : (filt 2400 FL).length = 357 := by decide +kernel
-theorem piKe : Nat.primeCounting 2399 = 357 :=
-  (primeCount_list (okF (k := 2400) (by decide) (by decide))).trans piKeL
-set_option maxRecDepth 100000 in
 def piReL : (filt 864 FL).length = 150 := by decide +kernel
 theorem piRe : Nat.primeCounting 863 = 150 :=
   (primeCount_list (okF (k := 864) (by decide) (by decide))).trans piReL
-set_option maxRecDepth 100000 in
 def segK : (43034 + H2Pop.classSum (segTab 262144 131072 (primes 2399) % 2^110401) 24 13 24) % 16777215 = 59527 := by decide +kernel
 theorem fcK : Fc 2400 372545 = 59527 := step (t := 110401) fc262144 (by decide) (by decide) (by decide) segK
 theorem piK : Nat.primeCounting 745089 = 59883 :=
@@ -6246,9 +5725,8 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T6
-set_option maxRecDepth 100000 in
+open H1T4 (piKeL piKe)
 def pos : lsum (fun n => 555157672301 / n) (enumAcc 15 (posMask 8218 89 (primes 8218)) 0 []) = 1811694142280 := by decide +kernel
-set_option maxRecDepth 100000 in
 def neg : lsum (fun n => 555157672301 / n) (enumAcc 15 (negMask 8218 89 (primes 8218)) 0 []) = 1810165789099 := by decide +kernel
 theorem ord : H2Lmo.Ord (8218+1) 8218 555157672301 = (1528353181 : ℤ) := by
   rw [ord_eq PLy (s := 89) (d := 15) (fun m hm => by nlinarith) (by decide), ← lsum_cast, ← lsum_cast, pos, neg]
@@ -6261,7 +5739,7 @@ theorem identity : (Nat.primeCounting 555157672301 : ℤ) + remaining 5551576723
   have hr := sum_pi_sub_one 8218 745090
   rw [hn, piY] at hr
   have hr' : (∑ p ∈ (Ico (8218+1) 745090).filter Nat.Prime, Nat.primeCounting (p-1)) = 1792427997 := by omega
-  rw [rank_identity (by decide) (by decide) (by decide) (by decide) (by decide) (by decide), ord, hr', hn]
+  rw [rank_identity, ord, hr', hn]
   change _ + _ + (Nat.primeCounting 745089 : ℤ) - _ - _ = _
   rw [piK]
   decide
@@ -6271,6 +5749,7 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T6
+open H1T4 (piKeL piKe)
 abbrev C := Q 555157672301 8219 745090 262144 6
 theorem p0 : C 0 (0,0) := Q_zero _ _ _ _ _
 theorem cut : (3:ℤ) ≡ (Nat.primeCounting 8218 : ℤ) [ZMOD 6] := by rw [piY]; decide
@@ -6336,54 +5815,43 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T6
-set_option maxRecDepth 100000 in
+open H1T4 (piKeL piKe)
 def vP2 : leafSum 555157672301 8218 89 2 f2 (posMask 8218 89 (primes 8218)) = 39415824044 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN2 : leafSum 555157672301 8218 89 2 f2 (negMask 8218 89 (primes 8218)) = 38505439993 := by decide +kernel
 theorem inner_2 : Inner 2 (8218+1) 8218 555157672301 ≡ 1 [ZMOD 6] := by
   have h := level (x := 555157672301) (y := 8218) (s := 89) (r := 2) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok2 6
   rw [vP2, vN2] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP3 : leafSum 555157672301 8218 89 3 f3 (posMask 8218 89 (primes 8218)) = 15395612911 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN3 : leafSum 555157672301 8218 89 3 f3 (negMask 8218 89 (primes 8218)) = 15549808196 := by decide +kernel
 theorem inner_3 : Inner 3 (8218+1) 8218 555157672301 ≡ 5 [ZMOD 6] := by
   have h := level (x := 555157672301) (y := 8218) (s := 89) (r := 3) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok3 6
   rw [vP3, vN3] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP5 : leafSum 555157672301 8218 89 5 f5 (posMask 8218 89 (primes 8218)) = 7136912784 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN5 : leafSum 555157672301 8218 89 5 f5 (negMask 8218 89 (primes 8218)) = 7914829781 := by decide +kernel
 theorem inner_5 : Inner 5 (8218+1) 8218 555157672301 ≡ 1 [ZMOD 6] := by
   have h := level (x := 555157672301) (y := 8218) (s := 89) (r := 5) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok5 6
   rw [vP5, vN5] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP7 : leafSum 555157672301 8218 89 7 f7 (posMask 8218 89 (primes 8218)) = 3919734254 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN7 : leafSum 555157672301 8218 89 7 f7 (negMask 8218 89 (primes 8218)) = 5197429940 := by decide +kernel
 theorem inner_7 : Inner 7 (8218+1) 8218 555157672301 ≡ 0 [ZMOD 6] := by
   have h := level (x := 555157672301) (y := 8218) (s := 89) (r := 7) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok7 6
   rw [vP7, vN7] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP11 : leafSum 555157672301 8218 89 11 f11 (posMask 8218 89 (primes 8218)) = 2102302150 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN11 : leafSum 555157672301 8218 89 11 f11 (negMask 8218 89 (primes 8218)) = 3528511775 := by decide +kernel
 theorem inner_11 : Inner 11 (8218+1) 8218 555157672301 ≡ 5 [ZMOD 6] := by
   have h := level (x := 555157672301) (y := 8218) (s := 89) (r := 11) (by decide) (by decide)
     (fun m hm => by nlinarith) (by decide) (by decide) _ ok11 6
   rw [vP11, vN11] at h
   exact h.trans (by decide)
-set_option maxRecDepth 100000 in
 def vP13 : leafSum 555157672301 8218 89 13 f13 (posMask 8218 89 (primes 8218)) = 1372350672 := by decide +kernel
-set_option maxRecDepth 100000 in
 def vN13 : leafSum 555157672301 8218 89 13 f13 (negMask 8218 89 (primes 8218)) = 2922398785 := by decide +kernel
 theorem inner_13 : Inner 13 (8218+1) 8218 555157672301 ≡ 5 [ZMOD 6] := by
   have h := level (x := 555157672301) (y := 8218) (s := 89) (r := 13) (by decide) (by decide)
@@ -6396,6 +5864,7 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T6
+open H1T4 (piKeL piKe)
 abbrev CI := QI 555157672301 8218 864 2400 (2^10) 6
 theorem i0 : CI 0 (0,0) := QI_zero _ _ _ _ _ _
 theorem advI (a b : ℕ) (u v : ℕ × ℕ) (l : List (ℕ × ℕ × ℕ)) (h : CI a u)
@@ -6406,51 +5875,28 @@ theorem advI (a b : ℕ) (u v : ℕ × ℕ) (l : List (ℕ × ℕ × ℕ)) (h : 
     (okF (k := 8219) (by decide) (by decide)) (sortedF 8219) (okF (k := 2400) (by decide) (by decide))
     (by decide) (by decide) (by decide) (by decide) l a u hok h
   rwa [hlen,he] at hh
-set_option maxRecDepth 200000 in
 def i6 : CI 6 (3,0) := advI 0 6 (0,0) (3,0) [(0,8219,8218),(1,8219,8218),(2,8219,8218),(3,8219,8218),(4,6597,8218),(5,5498,7362)] i0
-set_option maxRecDepth 200000 in
 def i7 : CI 7 (5,5) := advI 6 7 (3,0) (5,5) [(6,4712,6720)] i6
-set_option maxRecDepth 200000 in
 def i8 : CI 8 (2,5) := advI 7 8 (5,5) (2,5) [(7,4123,6222)] i7
-set_option maxRecDepth 200000 in
 def i9 : CI 9 (2,5) := advI 8 9 (2,5) (2,5) [(8,3665,5820)] i8
-set_option maxRecDepth 200000 in
 def i10 : CI 10 (0,4) := advI 9 10 (2,5) (0,4) [(9,3299,5487)] i9
-set_option maxRecDepth 200000 in
 def i11 : CI 11 (1,5) := advI 10 11 (0,4) (1,5) [(10,2999,5205)] i10
-set_option maxRecDepth 200000 in
 def i13 : CI 13 (0,4) := advI 11 13 (1,5) (0,4) [(11,2749,4963),(12,2538,4752)] i11
-set_option maxRecDepth 200000 in
 def i15 : CI 15 (0,3) := advI 13 15 (0,4) (0,3) [(13,2357,4565),(14,2199,4399)] i13
-set_option maxRecDepth 200000 in
 def i17 : CI 17 (0,5) := advI 15 17 (0,3) (0,5) [(15,2062,4250),(16,1941,4115)] i15
-set_option maxRecDepth 200000 in
 def i20 : CI 20 (2,4) := advI 17 20 (0,5) (2,4) [(17,1833,3992),(18,1737,3880),(19,1650,3776)] i17
-set_option maxRecDepth 200000 in
 def i24 : CI 24 (3,5) := advI 20 24 (2,4) (3,5) [(20,1571,3680),(21,1500,3592),(22,1435,3509),(23,1375,3432)] i20
-set_option maxRecDepth 200000 in
 def i29 : CI 29 (1,1) := advI 24 29 (3,5) (1,1) [(24,1320,3360),(25,1269,3292),(26,1222,3228),(27,1179,3168),(28,1138,3110)] i24
-set_option maxRecDepth 200000 in
 def i36 : CI 36 (1,5) := advI 29 36 (1,1) (1,5) [(29,1100,3056),(30,1065,3005),(31,1031,2956),(32,1000,2909),(33,971,2865),(34,943,2823),(35,917,2782)] i29
-set_option maxRecDepth 200000 in
 def i46 : CI 46 (1,0) := advI 36 46 (1,5) (1,0) [(36,892,2743),(37,869,2706),(38,864,2670),(39,864,2635),(40,864,2602),(41,864,2570),(42,864,2539),(43,864,2510),(44,864,2481),(45,864,2453)] i36
-set_option maxRecDepth 200000 in
 def i68 : CI 68 (3,1) := advI 46 68 (1,0) (3,1) [(46,864,2427),(47,864,2401),(48,864,2375),(49,864,2351),(50,864,2327),(51,864,2304),(52,864,2282),(53,864,2261),(54,864,2239),(55,864,2219),(56,864,2199),(57,864,2180),(58,864,2161),(59,864,2142),(60,864,2125),(61,864,2107),(62,864,2090),(63,864,2073),(64,864,2057),(65,864,2041),(66,864,2026),(67,864,2010)] i46
-set_option maxRecDepth 200000 in
 def i116 : CI 116 (2,1) := advI 68 116 (3,1) (2,1) [(68,864,1996),(69,864,1981),(70,864,1967),(71,864,1953),(72,864,1939),(73,864,1926),(74,864,1913),(75,864,1900),(76,864,1888),(77,864,1875),(78,864,1863),(79,864,1851),(80,864,1840),(81,864,1828),(82,864,1817),(83,864,1806),(84,864,1795),(85,864,1785),(86,864,1774),(87,864,1764),(88,864,1754),(89,864,1744),(90,864,1734),(91,864,1725),(92,864,1716),(93,864,1706),(94,864,1697),(95,864,1688),(96,864,1679),(97,864,1671),(98,864,1662),(99,864,1654),(100,864,1645),(101,864,1637),(102,864,1629),(103,864,1621),(104,864,1613),(105,864,1606),(106,864,1598),(107,864,1591),(108,864,1583),(109,864,1576),(110,864,1569),(111,864,1562),(112,864,1555),(113,864,1548),(114,864,1541),(115,864,1534)] i68
-set_option maxRecDepth 200000 in
 def i164 : CI 164 (3,2) := advI 116 164 (2,1) (3,2) [(116,864,1528),(117,864,1521),(118,864,1515),(119,864,1508),(120,864,1502),(121,864,1496),(122,864,1490),(123,864,1484),(124,864,1478),(125,864,1472),(126,864,1466),(127,864,1460),(128,864,1454),(129,864,1449),(130,864,1443),(131,864,1437),(132,864,1432),(133,864,1427),(134,864,1421),(135,864,1416),(136,864,1411),(137,864,1406),(138,864,1401),(139,864,1395),(140,864,1390),(141,864,1386),(142,864,1381),(143,864,1376),(144,864,1371),(145,864,1366),(146,864,1362),(147,864,1357),(148,864,1352),(149,864,1348),(150,864,1343),(151,864,1339),(152,864,1334),(153,864,1330),(154,864,1326),(155,864,1321),(156,864,1317),(157,864,1313),(158,864,1309),(159,864,1305),(160,864,1301),(161,864,1297),(162,864,1293),(163,864,1289)] i116
-set_option maxRecDepth 200000 in
 def i212 : CI 212 (5,4) := advI 164 212 (3,2) (5,4) [(164,864,1285),(165,864,1281),(166,864,1277),(167,864,1273),(168,864,1269),(169,864,1265),(170,864,1262),(171,864,1258),(172,864,1254),(173,864,1251),(174,864,1247),(175,864,1244),(176,864,1240),(177,864,1237),(178,864,1233),(179,864,1230),(180,864,1226),(181,864,1223),(182,864,1219),(183,864,1216),(184,864,1213),(185,864,1209),(186,864,1206),(187,864,1203),(188,864,1200),(189,864,1197),(190,864,1193),(191,864,1190),(192,864,1187),(193,864,1184),(194,864,1181),(195,864,1178),(196,864,1175),(197,864,1172),(198,864,1169),(199,864,1166),(200,864,1163),(201,864,1160),(202,864,1157),(203,864,1155),(204,864,1152),(205,864,1149),(206,864,1146),(207,864,1143),(208,864,1141),(209,864,1138),(210,864,1135),(211,864,1132)] i164
-set_option maxRecDepth 200000 in
 def i260 : CI 260 (5,1) := advI 212 260 (5,4) (5,1) [(212,864,1130),(213,864,1127),(214,864,1124),(215,864,1122),(216,864,1119),(217,864,1117),(218,864,1114),(219,864,1112),(220,864,1109),(221,864,1107),(222,864,1104),(223,864,1102),(224,864,1099),(225,864,1097),(226,864,1094),(227,864,1092),(228,864,1089),(229,864,1087),(230,864,1085),(231,864,1082),(232,864,1080),(233,864,1078),(234,864,1075),(235,864,1073),(236,864,1071),(237,864,1068),(238,864,1066),(239,864,1064),(240,864,1062),(241,864,1060),(242,864,1057),(243,864,1055),(244,864,1053),(245,864,1051),(246,864,1049),(247,864,1047),(248,864,1044),(249,864,1042),(250,864,1040),(251,864,1038),(252,864,1036),(253,864,1034),(254,864,1032),(255,864,1030),(256,864,1028),(257,864,1026),(258,864,1024),(259,864,1022)] i212
-set_option maxRecDepth 200000 in
 def i308 : CI 308 (0,5) := advI 260 308 (5,1) (0,5) [(260,864,1020),(261,864,1018),(262,864,1016),(263,864,1014),(264,864,1012),(265,864,1010),(266,864,1008),(267,864,1007),(268,864,1005),(269,864,1003),(270,864,1001),(271,864,999),(272,864,997),(273,864,995),(274,864,994),(275,864,992),(276,864,990),(277,864,988),(278,864,986),(279,864,985),(280,864,983),(281,864,981),(282,864,979),(283,864,978),(284,864,976),(285,864,974),(286,864,973),(287,864,971),(288,864,969),(289,864,967),(290,864,966),(291,864,964),(292,864,962),(293,864,961),(294,864,959),(295,864,958),(296,864,956),(297,864,954),(298,864,953),(299,864,951),(300,864,950),(301,864,948),(302,864,946),(303,864,945),(304,864,943),(305,864,942),(306,864,940),(307,864,939)] i260
-set_option maxRecDepth 200000 in
 def i356 : CI 356 (2,3) := advI 308 356 (0,5) (2,3) [(308,864,937),(309,864,936),(310,864,934),(311,864,933),(312,864,931),(313,864,930),(314,864,928),(315,864,927),(316,864,925),(317,864,924),(318,864,922),(319,864,921),(320,864,919),(321,864,918),(322,864,917),(323,864,915),(324,864,914),(325,864,912),(326,864,911),(327,864,909),(328,864,908),(329,864,907),(330,864,905),(331,864,904),(332,864,903),(333,864,901),(334,864,900),(335,864,899),(336,864,897),(337,864,896),(338,864,895),(339,864,893),(340,864,892),(341,864,891),(342,864,889),(343,864,888),(344,864,887),(345,864,885),(346,864,884),(347,864,883),(348,864,882),(349,864,880),(350,864,879),(351,864,878),(352,864,877),(353,864,875),(354,864,874),(355,864,873)] i308
-set_option maxRecDepth 200000 in
 def i364 : CI 364 (0,3) := advI 356 364 (2,3) (0,3) [(356,864,872),(357,864,870),(358,864,869),(359,864,868),(360,864,867),(361,864,866),(362,864,864),(363,864,863)] i356
-set_option maxRecDepth 100000 in
 theorem cardS : (Sset 864 8218).card = 879 := card_S (a' := 863) (A := 150) (B := 1029) (by decide) (by decide) rfl piRe piY
 theorem catI_res : (∑ r ∈ Sset 864 8218, Inner r (8218 + 1) 8218 555157672301) % 6 = 5 := by
   have hU := QI_final i364 (by
@@ -6482,17 +5928,14 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T6
+open H1T4 (piKeL piKe)
 def PLm : ℕ := 0x288a622e442404e2a4eaae02840646c008a0caa64aa44ecce0606ce8e22e0a8220002844002a628acc404080ec8a406c8c486c828848ac2a2c0c8a0a82420ce442400080c6a0a8c462ec0aa24626040008484800844c04c22020a40c4086c4e0e2c888ac822e2c884e248a2c04e80088cec080aa40a6a6608a464ec482c402ac04a80ee6222ae0ec086e840ae88642cce468222ec0c24208c8604824000600e668c40602642c8680462000c88c042a46a2e048c422a022a4c84a4460c80a444820ccc40242c8a4e26a244e28840000a8026aa0884ca6ca24e804088e802ce6a08488ee0a0ac2480400286c6c40860002860a84082c022cc2484402800aaa2c02c6e802084084e86a8400a62482080a664280ce2226e2a08a0e2a808866e042a4e6082c00460200e080664004864886600268a2ce08080e0e0608cc4040248c84802462a80aaa4ea44acc00a20422ac64000a6446222446226c80804e6440484a4424864ccae622484cc26e82086080606c8a8a260404ac608288ccc2262a4820a20a880cc646aa40c0a2c2202402280204e22022280c080c0408c4804888424c2e0608caa2eaac286c0c084486264a6c642c6a848026e26844e6640c2800a202a84c22860e240e6a048a0426ee0408c06a40e0c4ec20220c882c42e860822e2a0680c280a02846aa2e8888e6c46a440284200cc420806a2ce44e4c0082a4c442a866a200884460a4c028a6c44002446486aa600ae2242284820060ec6828022e480222a0ac024e24888a2644084c2cc640040aca00e088802e602ac2882040080e88280c424a0482c0400a42068662c402040ca04ca0882c860a644e8a022006a02640c06c2600ac82a662a0c086ca4c84c4a4e6608020464aa8c8e880620ceeec602286c220e888e84224a84acce66064c0a860aa4a42c4686062406c8cc062c08884e8a0400a082806a00c80e00e00062000020060206a0e40a8c4c86c8468662acec402022400ea28268e8ac4e0e4a24c0e2c0ca084088400460e82044082caa80e4008288080c6226004ac0e84428ce4e26ca0a82a0404cca002e484006284480ae642c42c04240c82e242caa402ee428a8c2482e80c044206280ae8606a40c8ae0228466e24820888c4668c800aa0c28024ca4e8280c4040804e202422a0c04268284662862004462262240026040068c2e22aac808682cae8a26446a044864640288e2e08a444c0c48acc8e40242a0ac2a6ea0468cc0284006a2080a80ce20080408c84a22486060c8a088644e26422ca240c0e6440a0c488006a08cc6a22c0cc84a2602480a660c8ec6a284a84082000e24c0480020a4a824648686c6a0c0acc262222642a44468e0200842a8884ec4620824480428c6ca8422ec8880440a48628028042ee66e040a860042c806e0620cc88400e8e42422468840ce0460c442
 def NLm : ℕ := 0x486640c800a4ae2080804004c2ac0a826c2442448200a8020068a80060040244ccea60228ccc40c2400aea6680060ae02208682646224420442a204a46488e00aac0eae46284642288c00640c88c0e2ca64a6a62a2a82ca20ca8c4ae226280a0a002264426c000246804260c0aa066e06002e4640ac40400e2088a0206828e4426a064008c0800402c60028c00660a0200a824c800c28a462248ea64aaa88ae008008e8cc08804846a0c2e806626884804c06a2284c4a4c0a06a4028824e4aa2686022a602824400c048a8046626aac46ac040e46824020c806e266204ac2004820460064a40c22e2aa8482820c28ceec60e060e6c248800ca422e86ce44442240806a4e0ac4a06042ace48c248e4e0882c2400ccc0084c6060442e068804884008e6422e80ece60a6c882c6228866886a8040c2022a6c0c0e0e220ae2e42224a6ac28044e044200a80206608e884400a8ec48aa0c0c8a0cc022a4e2080aa24a4aa0a280224008884a00c002cc68a6682806460402ac842866060222c4884868c44e044e22828048a2604288800ec44acca0c86c8c462e4628ac62a46a0648ca240a0c624400040c48262828a68c020808882042a4e48048288088262864a4ce440a0cc28208ac004e240a8c8004aa60e84a40a0002c648a246c0a0028c68c044284c2c264a44884440264608228028e86a46a00a8e4680c00a2002ae0c4a228840804c6e268286422a8448282aac8a88604004e40c0a8c4a4ce68a008646640086e8c44a40aca04a2644c802e28002282e888424620a6466c00e800c6680aae0e06646a00ca4e2082caec42c88488c2060e8e24a220e04c260e088a0446c8ac80ec0aa0c82c86e024440844a286820202a024a0088640ea8240206064688e000020e84482cc2022404ac4a068402000a882e060e0484ac22828084a402220a88266068044e2ca44646e04aa06a0e40aec8ce66e8e48e8e00808e442222804a860804002aa4c848460446804064220a0848a26080c24e60e268ee28202c8aae640044e0266686466e20888cea4060288c420208000e4604aaca0246e0086aee042a80e000a82842e84aa24c0c242048ac002c00424a6402e0e2ac2080c40684800c06406c860880c228e4260a00224ea0402068ca20202c4c28e2e2e804ec0c84c2aac0684808c60cae8a8480c8a8cc8e2c8842c0c440246486420044c08280e8a68a0aa0460c0260a8a0e22202060a64284c4284000e086226c2ace00466a04a20c6c0e8a626248c860e84220c668200888cc244aa2400aa6000846ce04a60284c422206a480e82480886220080c6242ac68ee40880ea6c6ca48424a0a280820440a40248c4888844aa2820ccee42c0646a0228864c0a62a02080462c800246e22a4868842c2e8c00800aac46864a824a00e0c80066ae20208c2cc28208e20e08a28ac
 def RLm : ℕ := 0x2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 def MLm : List ℕ := [3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461,463,467,479,487,491,499,503,509,521,523,541,547,557,563,569,571,577,587,593,599,601,607,613,617,619,631,641,643,647,653,659,661,673,677,683,691,701,709,719,727,733,739,743,751,757,761,769,773,787,797,809,811,821,823,827,829,839,853,857,859,863]
-set_option maxRecDepth 200000 in
 theorem PLm_eq : PLm = posMask 8218 89 (primes 8218) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem NLm_eq : NLm = negMask 8218 89 (primes 8218) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem RLm_eq : RLm = prior 8218 3 (primes 8218) := by decide +kernel
-set_option maxRecDepth 200000 in
 theorem MLm_eq : MLm = H2MiddleChain.primesIn (primes 8218) 864 := by decide +kernel
 noncomputable def blockValueL (A S W : ℕ) : ℤ :=
   H1Mid6.fastSweep6 555157672301 8218 A S W PLm NLm MLm (Nat.sub (Nat.pow 2 S) 1) RLm
@@ -6595,6 +6038,7 @@ end
 section
 open Finset H2Lmo H2EasyI H2Masks H2TargetOrd H2TargetRank H2P2 H2Blocks H2Rank H2Glue H2Enum H2SegT H2Cursor H1Gen H2MiddleChain H2MiddleRun H2MiddleTotal H2Levels H2EasyIFinal H2MiddleSweep
 namespace H1T6
+open H1T4 (piKeL piKe)
 theorem spec_res : Spec (8218+1) 8218 555157672301 % 6 = 1 := by
   have hi := catI_res
   have hs := (((((inner_2.add inner_3).add inner_5).add inner_7).add inner_11).add inner_13)

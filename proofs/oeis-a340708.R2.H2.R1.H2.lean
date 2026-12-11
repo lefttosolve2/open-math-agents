@@ -1,4 +1,6 @@
 import OMAReductions.R_oeis_a340708_R2_H2_R1
+set_option maxRecDepth 100000 in
+section
 
 /-!
 OEIS A340708 (largest reduced denominator of a network of 19 or 20 unit
@@ -53,10 +55,6 @@ theorem det_eq_of_unit_row {M M' : Matrix V V ℤ} (y : V)
   · simp [hb]
   · simp [hb, h a b hb]
 
-theorem det_row_add_unit (M : Matrix V V ℤ) (y : V) :
-    (M.updateRow y (M y + Pi.single y 1)).det = M.det + (M.updateRow y (Pi.single y 1)).det := by
-  rw [det_updateRow_add, updateRow_eq_self]
-
 theorem gmat_row_not_mem {w : V → V → ℕ} {A S : Finset V} {a : V} (ha : a ∉ S) (b : V) :
     gmat w A S a b = if b = a then 1 else 0 := by
   unfold gmat
@@ -64,181 +62,6 @@ theorem gmat_row_not_mem {w : V → V → ℕ} {A S : Finset V} {a : V} (ha : a 
   by_cases h : a = b
   · subst h; simp
   · simp [h, Ne.symm h]
-
-theorem tau_eq_one_of_erase_empty (w : V → V → ℕ) (A : Finset V) (g : V) (h : A.erase g = ∅) :
-    tau w A g = 1 := by
-  unfold tau
-  have : gmat w A (A.erase g) = 1 := by
-    ext a b
-    rw [gmat_row_not_mem (by simp [h])]
-    by_cases hab : b = a
-    · subst hab; simp
-    · simp [hab, Ne.symm hab, Matrix.one_apply]
-  rw [this, det_one]
-
-theorem tau_eq_zero_of_isolated {w : V → V → ℕ} {A : Finset V} {g y : V} (hy : y ∈ A) (hyg : y ≠ g)
-    (h : ∀ b ∈ A, b ≠ y → w y b = 0) : tau w A g = 0 := by
-  unfold tau
-  refine det_eq_zero_of_row_eq_zero y ?_
-  intro b
-  unfold gmat
-  have hyS : y ∈ A.erase g := Finset.mem_erase.mpr ⟨hyg, hy⟩
-  by_cases hb : b ∈ A.erase g
-  · simp only [hyS, hb, and_self, if_true]
-    by_cases hyb : y = b
-    · subst hyb
-      simp only [if_true]
-      have : deg w A y = 0 := by
-        unfold deg
-        refine Finset.sum_eq_zero ?_
-        intro c hc
-        exact h c (Finset.mem_of_mem_erase hc) (Finset.ne_of_mem_erase hc)
-      simp [this]
-    · simp only [hyb, if_false]
-      have := h b (Finset.mem_of_mem_erase hb) (Ne.symm hyb)
-      simp [this]
-  · have hyb : y ≠ b := fun e => hb (e ▸ hyS)
-    simp [hb, hyb]
-
-def dec (w : V → V → ℕ) (y u : V) : V → V → ℕ :=
-  fun a b => if (a = y ∧ b = u) ∨ (a = u ∧ b = y) then w a b - 1 else w a b
-
-def move (w : V → V → ℕ) (y u : V) : V → V → ℕ :=
-  fun a b => if a = u then w u b + w y b else if b = u then w a u + w a y else w a b
-
-theorem dec_symm {w : V → V → ℕ} (hw : Symm w) (y u : V) : Symm (dec w y u) := by
-  intro a b
-  unfold dec
-  by_cases h1 : (a = y ∧ b = u) ∨ (a = u ∧ b = y)
-  · have h2 : (b = y ∧ a = u) ∨ (b = u ∧ a = y) := by tauto
-    simp [h1, h2, hw a b]
-  · have h2 : ¬((b = y ∧ a = u) ∨ (b = u ∧ a = y)) := by tauto
-    simp [h1, h2, hw a b]
-
-theorem move_symm {w : V → V → ℕ} (hw : Symm w) (y u : V) : Symm (move w y u) := by
-  intro a b
-  unfold move
-  by_cases ha : a = u <;> by_cases hb : b = u
-  · subst ha; subst hb; rfl
-  · simp [ha, hb, hw u b, hw y b]
-  · simp [ha, hb, hw a u, hw a y]
-  · simp [ha, hb, hw a b]
-
-theorem deg_dec_of_ne {w : V → V → ℕ} {A : Finset V} {y u a : V} (hay : a ≠ y) (hau : a ≠ u) :
-    deg (dec w y u) A a = deg w A a := by
-  unfold deg dec
-  refine Finset.sum_congr rfl ?_
-  intro c _
-  simp [hay, hau]
-
-theorem deg_dec_self {w : V → V → ℕ} {A : Finset V} {y u : V} (hu : u ∈ A) (hyu : y ≠ u)
-    (hpos : 1 ≤ w y u) : deg (dec w y u) A y + 1 = deg w A y := by
-  unfold deg
-  have hmem : u ∈ A.erase y := Finset.mem_erase.mpr ⟨Ne.symm hyu, hu⟩
-  rw [← Finset.add_sum_erase _ _ hmem, ← Finset.add_sum_erase _ _ hmem]
-  have h1 : dec w y u y u = w y u - 1 := by simp [dec]
-  have h2 : ∑ c ∈ (A.erase y).erase u, dec w y u y c = ∑ c ∈ (A.erase y).erase u, w y c := by
-    refine Finset.sum_congr rfl ?_
-    intro c hc
-    have hcu : c ≠ u := Finset.ne_of_mem_erase hc
-    simp [dec, hcu, hyu]
-  rw [h1, h2]
-  omega
-
-theorem deg_move {w : V → V → ℕ} {A : Finset V} {y u a : V} (hu : u ∈ A) (hyu : y ≠ u)
-    (hay : a ≠ y) (hau : a ≠ u) (hy : y ∈ A) :
-    deg (move w y u) (A.erase y) a = deg w A a := by
-  unfold deg
-  have hu1 : u ∈ (A.erase y).erase a :=
-    Finset.mem_erase.mpr ⟨Ne.symm hau, Finset.mem_erase.mpr ⟨Ne.symm hyu, hu⟩⟩
-  have hy2 : y ∈ A.erase a := Finset.mem_erase.mpr ⟨Ne.symm hay, hy⟩
-  have hu2 : u ∈ (A.erase a).erase y :=
-    Finset.mem_erase.mpr ⟨Ne.symm hyu, Finset.mem_erase.mpr ⟨Ne.symm hau, hu⟩⟩
-  rw [← Finset.add_sum_erase _ _ hu1, ← Finset.add_sum_erase _ _ hy2, ← Finset.add_sum_erase _ _ hu2]
-  have e1 : move w y u a u = w a u + w a y := by simp [move, hau]
-  have e2 : ((A.erase y).erase a).erase u = ((A.erase a).erase y).erase u := by
-    ext x; simp only [Finset.mem_erase]; tauto
-  have e3 : ∑ c ∈ ((A.erase a).erase y).erase u, move w y u a c =
-      ∑ c ∈ ((A.erase a).erase y).erase u, w a c := by
-    refine Finset.sum_congr rfl ?_
-    intro c hc
-    have hcu : c ≠ u := Finset.ne_of_mem_erase hc
-    simp [move, hau, hcu]
-  rw [e1, e2, e3]
-  ring
-
-theorem tau_dc {w : V → V → ℕ} {A : Finset V} {y u : V} (hy : y ∈ A) (hu : u ∈ A) (hyu : y ≠ u)
-    (hpos : 1 ≤ w y u) :
-    tau w A u = tau (dec w y u) A u + tau (move w y u) (A.erase y) u := by
-  unfold tau
-  set S := A.erase u with hS
-  have hyS : y ∈ S := Finset.mem_erase.mpr ⟨hyu, hy⟩
-  set M₁ := gmat (dec w y u) A S with hM₁
-  have hM : gmat w A S = M₁.updateRow y (M₁ y + Pi.single y 1) := by
-    ext a b
-    by_cases hay : a = y
-    · subst hay
-      rw [updateRow_self]
-      simp only [Pi.add_apply, hM₁]
-      unfold gmat
-      by_cases hb : b ∈ S
-      · simp only [hyS, hb, and_self, if_true]
-        by_cases hab : a = b
-        · subst hab
-          have := deg_dec_self (w := w) (A := A) hu hyu hpos
-          simp only [if_true, Pi.single_eq_same]
-          rw [← this]; push_cast; ring
-        · have hbu : b ≠ u := Finset.ne_of_mem_erase hb
-          simp [hab, Ne.symm hab, dec, hbu, hyu]
-      · have hab : a ≠ b := fun e => hb (e ▸ hyS)
-        simp [hb, hab, Ne.symm hab]
-    · rw [updateRow_ne hay]
-      simp only [hM₁]
-      unfold gmat
-      by_cases hab' : a ∈ S ∧ b ∈ S
-      · have hau : a ≠ u := Finset.ne_of_mem_erase hab'.1
-        simp only [hab', and_self, if_true]
-        by_cases hab : a = b
-        · simp [hab, deg_dec_of_ne (w := w) (A := A) (y := y) (u := u) (hab ▸ hay) (hab ▸ hau)]
-        · simp [hab, dec, hay, hau]
-      · simp [hab']
-  rw [hM, det_row_add_unit]
-  congr 1
-  refine det_eq_of_unit_row y ?_ ?_ ?_
-  · intro b
-    rw [updateRow_self]
-    by_cases hb : b = y
-    · subst hb; simp
-    · simp [hb, Pi.single_apply]
-  · intro b
-    exact gmat_row_not_mem (by simp) b
-  · intro a b hby
-    by_cases hay : a = y
-    · subst hay
-      rw [updateRow_self, gmat_row_not_mem (by simp)]
-      simp [hby, Pi.single_apply]
-    · rw [updateRow_ne hay]
-      simp only [hM₁]
-      have hSS : (A.erase y).erase u = S.erase y := by
-        rw [hS, Finset.erase_right_comm]
-      rw [hSS]
-      unfold gmat
-      by_cases haS : a ∈ S
-      · have hau : a ≠ u := Finset.ne_of_mem_erase haS
-        have haA : a ∈ A := Finset.mem_of_mem_erase haS
-        have haS' : a ∈ S.erase y := Finset.mem_erase.mpr ⟨hay, haS⟩
-        by_cases hbS : b ∈ S
-        · have hbS' : b ∈ S.erase y := Finset.mem_erase.mpr ⟨hby, hbS⟩
-          have hbu : b ≠ u := Finset.ne_of_mem_erase hbS
-          simp only [haS, hbS, haS', hbS', and_self, if_true]
-          by_cases hab : a = b
-          · simp [hab, deg_dec_of_ne (w := w) (A := A) (y := y) (u := u) (hab ▸ hay) (hab ▸ hau),
-              deg_move (w := w) hu hyu (hab ▸ hay) (hab ▸ hau) hy]
-          · simp [hab, dec, move, hay, hau, hbu]
-        · have hbS' : b ∉ S.erase y := fun h => hbS (Finset.mem_of_mem_erase h)
-          simp [hbS, hbS']
-      · have haS' : a ∉ S.erase y := fun h => haS (Finset.mem_of_mem_erase h)
-        simp [haS, haS']
 
 theorem gmat_full_symm {w : V → V → ℕ} (hw : Symm w) (A : Finset V) :
     (gmat w A A)ᵀ = gmat w A A := by
@@ -364,234 +187,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 def degs (w : V → V → ℕ) (A : Finset V) : Multiset ℕ := A.val.map (deg w A)
 
-def dsum (w : V → V → ℕ) (A : Finset V) : ℕ := ∑ a ∈ A, deg w A a
-
-theorem degs_sum (w : V → V → ℕ) (A : Finset V) : (degs w A).sum = dsum w A := rfl
-
-theorem degs_card (w : V → V → ℕ) (A : Finset V) : Multiset.card (degs w A) = A.card := by
-  simp [degs]
-
 def Simple (w : V → V → ℕ) (A : Finset V) : Prop := ∀ a ∈ A, ∀ b ∈ A, a ≠ b → w a b ≤ 1
-
-theorem dec_comm (w : V → V → ℕ) (y u : V) : dec w y u = dec w u y := by
-  funext a b
-  unfold dec
-  by_cases h : (a = y ∧ b = u) ∨ (a = u ∧ b = y)
-  · have h' : (a = u ∧ b = y) ∨ (a = y ∧ b = u) := h.symm
-    simp [h, h']
-  · have h' : ¬((a = u ∧ b = y) ∨ (a = y ∧ b = u)) := fun x => h x.symm
-    simp [h, h']
-
-theorem le_deg {w : V → V → ℕ} {A : Finset V} {y u : V} (hu : u ∈ A) (hyu : y ≠ u) :
-    w y u ≤ deg w A y := by
-  unfold deg
-  have hmem : u ∈ A.erase y := Finset.mem_erase.mpr ⟨Ne.symm hyu, hu⟩
-  exact Finset.single_le_sum (f := fun c => w y c) (fun _ _ => Nat.zero_le _) hmem
-
-theorem deg_move_self {w : V → V → ℕ} {A : Finset V} {y u : V} (hy : y ∈ A) (hu : u ∈ A)
-    (hyu : y ≠ u) :
-    deg (move w y u) (A.erase y) u + w u y + w y u = deg w A u + deg w A y := by
-  unfold deg
-  have h1 : y ∈ A.erase u := Finset.mem_erase.mpr ⟨hyu, hy⟩
-  have h2 : u ∈ A.erase y := Finset.mem_erase.mpr ⟨Ne.symm hyu, hu⟩
-  rw [← Finset.add_sum_erase _ _ h1, ← Finset.add_sum_erase _ _ h2]
-  have e2 : (A.erase u).erase y = (A.erase y).erase u := by
-    ext x; simp only [Finset.mem_erase]; tauto
-  have e3 : ∑ c ∈ (A.erase y).erase u, move w y u u c =
-      ∑ c ∈ (A.erase y).erase u, w u c + ∑ c ∈ (A.erase y).erase u, w y c := by
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl ?_
-    intro c _
-    simp [move]
-  rw [e2, e3]
-  ring
-
-theorem val_split {A : Finset V} {y : V} (hy : y ∈ A) : A.val = y ::ₘ (A.erase y).val := by
-  rw [Finset.erase_val, Multiset.cons_erase hy]
-
-def restDegs (w : V → V → ℕ) (A : Finset V) (y u : V) : Multiset ℕ :=
-  ((A.erase y).erase u).val.map (deg w A)
-
-theorem degs_split {w : V → V → ℕ} {A : Finset V} {y u : V} (hy : y ∈ A) (hu : u ∈ A)
-    (hyu : y ≠ u) : degs w A = deg w A y ::ₘ deg w A u ::ₘ restDegs w A y u := by
-  have h2 : u ∈ A.erase y := Finset.mem_erase.mpr ⟨Ne.symm hyu, hu⟩
-  unfold degs restDegs
-  rw [val_split hy, val_split h2, Multiset.map_cons, Multiset.map_cons]
-
-theorem degs_dec {w : V → V → ℕ} {A : Finset V} {y u : V} (hy : y ∈ A) (hu : u ∈ A)
-    (hyu : y ≠ u) (h1 : 1 ≤ w y u) (h2 : 1 ≤ w u y) :
-    degs (dec w y u) A = (deg w A y - 1) ::ₘ (deg w A u - 1) ::ₘ restDegs w A y u := by
-  rw [degs_split (w := dec w y u) hy hu hyu]
-  have e1 : deg (dec w y u) A y = deg w A y - 1 := by
-    have := deg_dec_self (w := w) (A := A) hu hyu h1
-    omega
-  have e2 : deg (dec w y u) A u = deg w A u - 1 := by
-    have := deg_dec_self (w := w) (A := A) hy (Ne.symm hyu) h2
-    rw [dec_comm]
-    omega
-  have e3 : restDegs (dec w y u) A y u = restDegs w A y u := by
-    unfold restDegs
-    refine Multiset.map_congr rfl ?_
-    intro a ha
-    have ha' : a ∈ (A.erase y).erase u := ha
-    have hau : a ≠ u := Finset.ne_of_mem_erase ha'
-    have hay : a ≠ y := Finset.ne_of_mem_erase (Finset.mem_of_mem_erase ha')
-    exact deg_dec_of_ne hay hau
-  rw [e1, e2, e3]
-
-theorem degs_move {w : V → V → ℕ} {A : Finset V} {y u : V} (hy : y ∈ A) (hu : u ∈ A)
-    (hyu : y ≠ u) :
-    degs (move w y u) (A.erase y) =
-      (deg w A u + deg w A y - w u y - w y u) ::ₘ restDegs w A y u := by
-  have h2 : u ∈ A.erase y := Finset.mem_erase.mpr ⟨Ne.symm hyu, hu⟩
-  unfold degs restDegs
-  rw [val_split h2, Multiset.map_cons]
-  have e1 : deg (move w y u) (A.erase y) u = deg w A u + deg w A y - w u y - w y u := by
-    have := deg_move_self (w := w) hy hu hyu
-    omega
-  rw [e1]
-  congr 1
-  refine Multiset.map_congr rfl ?_
-  intro a ha
-  have ha' : a ∈ (A.erase y).erase u := ha
-  have hau : a ≠ u := Finset.ne_of_mem_erase ha'
-  have hay : a ≠ y := Finset.ne_of_mem_erase (Finset.mem_of_mem_erase ha')
-  exact deg_move hu hyu hay hau hy
-
-theorem dsum_dec {w : V → V → ℕ} {A : Finset V} {y u : V} (hy : y ∈ A) (hu : u ∈ A)
-    (hyu : y ≠ u) (h1 : 1 ≤ w y u) (h2 : 1 ≤ w u y) :
-    dsum (dec w y u) A + 2 = dsum w A := by
-  rw [← degs_sum, ← degs_sum, degs_dec hy hu hyu h1 h2, degs_split (w := w) hy hu hyu]
-  simp only [Multiset.sum_cons]
-  have a1 := le_deg (w := w) hu hyu
-  have a2 := le_deg (w := w) hy (Ne.symm hyu)
-  omega
-
-theorem dsum_move {w : V → V → ℕ} {A : Finset V} {y u : V} (hy : y ∈ A) (hu : u ∈ A)
-    (hyu : y ≠ u) :
-    dsum (move w y u) (A.erase y) + w u y + w y u = dsum w A := by
-  rw [← degs_sum, ← degs_sum, degs_move hy hu hyu, degs_split (w := w) hy hu hyu]
-  simp only [Multiset.sum_cons]
-  have a1 := le_deg (w := w) hu hyu
-  have a2 := le_deg (w := w) hy (Ne.symm hyu)
-  omega
-
-theorem tau_nonneg : ∀ (n : ℕ) (w : V → V → ℕ) (A : Finset V) (g : V), Symm w → g ∈ A →
-    A.card + dsum w A ≤ n → 0 ≤ tau w A g := by
-  intro n
-  induction n with
-  | zero =>
-    intro w A g _ hg hn
-    have : 0 < A.card := Finset.card_pos.mpr ⟨g, hg⟩
-    omega
-  | succ n ih =>
-    intro w A g hw hg hn
-    by_cases hE : A.erase g = ∅
-    · rw [tau_eq_one_of_erase_empty w A g hE]; exact zero_le_one
-    · obtain ⟨y, hyE⟩ := Finset.nonempty_iff_ne_empty.mpr hE
-      have hy : y ∈ A := Finset.mem_of_mem_erase hyE
-      have hyg : y ≠ g := Finset.ne_of_mem_erase hyE
-      by_cases hiso : ∀ b ∈ A, b ≠ y → w y b = 0
-      · rw [tau_eq_zero_of_isolated hy hyg hiso]
-      · push Not at hiso
-        obtain ⟨u, hu, huy, hwu⟩ := hiso
-        have hyu : y ≠ u := Ne.symm huy
-        have h1 : 1 ≤ w y u := Nat.one_le_iff_ne_zero.mpr hwu
-        have h2 : 1 ≤ w u y := by rw [hw u y]; exact h1
-        rw [tau_ground hw hg hu, tau_dc hy hu hyu h1]
-        have d1 := dsum_dec (w := w) hy hu hyu h1 h2
-        have d2 := dsum_move (w := w) hy hu hyu
-        have c1 : (A.erase y).card + 1 = A.card := Finset.card_erase_add_one hy
-        refine add_nonneg ?_ ?_
-        · exact ih (dec w y u) A u (dec_symm hw y u) hu (by omega)
-        · exact ih (move w y u) (A.erase y) u (move_symm hw y u)
-            (Finset.mem_erase.mpr ⟨huy, hu⟩) (by omega)
-
-theorem tau_nonneg' {w : V → V → ℕ} {A : Finset V} {g : V} (hw : Symm w) (hg : g ∈ A) :
-    0 ≤ tau w A g := tau_nonneg _ w A g hw hg le_rfl
-
-def Adj (w : V → V → ℕ) (A : Finset V) (a b : V) : Prop := a ∈ A ∧ b ∈ A ∧ a ≠ b ∧ 0 < w a b
-
-def Conn (w : V → V → ℕ) (A : Finset V) : Prop :=
-  ∀ a ∈ A, ∀ b ∈ A, Relation.ReflTransGen (Adj w A) a b
-
-theorem conn_move {w : V → V → ℕ} {A : Finset V} {y u : V} (hw : Symm w) (hy : y ∈ A)
-    (hu : u ∈ A) (hyu : y ≠ u) (hc : Conn w A) : Conn (move w y u) (A.erase y) := by
-  intro a ha b hb
-  have hay : a ≠ y := Finset.ne_of_mem_erase ha
-  have hby : b ≠ y := Finset.ne_of_mem_erase hb
-  have huE : u ∈ A.erase y := Finset.mem_erase.mpr ⟨Ne.symm hyu, hu⟩
-  have step : ∀ x x', Adj w A x x' → Relation.ReflTransGen (Adj (move w y u) (A.erase y))
-      (if x = y then u else x) (if x' = y then u else x') := by
-    intro x x' hxx
-    obtain ⟨hx, hx', hne, hpos⟩ := hxx
-    by_cases hxy : x = y
-    · subst hxy
-      have hx'y : x' ≠ x := Ne.symm hne
-      simp only [if_true, hx'y, if_false]
-      by_cases hx'u : x' = u
-      · subst hx'u; exact Relation.ReflTransGen.refl
-      · refine Relation.ReflTransGen.single ⟨huE, Finset.mem_erase.mpr ⟨hx'y, hx'⟩, Ne.symm hx'u, ?_⟩
-        simp only [move, if_true]
-        omega
-    · by_cases hx'y : x' = y
-      · subst hx'y
-        simp only [hxy, if_false, if_true]
-        by_cases hxu : x = u
-        · subst hxu; exact Relation.ReflTransGen.refl
-        · refine Relation.ReflTransGen.single ⟨Finset.mem_erase.mpr ⟨hxy, hx⟩, huE, hxu, ?_⟩
-          simp only [move, hxu, if_false, if_true]
-          omega
-      · simp only [hxy, hx'y, if_false]
-        refine Relation.ReflTransGen.single ⟨Finset.mem_erase.mpr ⟨hxy, hx⟩,
-          Finset.mem_erase.mpr ⟨hx'y, hx'⟩, hne, ?_⟩
-        unfold move
-        by_cases hxu : x = u
-        · simp only [hxu, if_true]
-          subst hxu
-          omega
-        · by_cases hx'u : x' = u
-          · simp only [hxu, hx'u, if_false, if_true]
-            subst hx'u
-            omega
-          · simp only [hxu, hx'u, if_false]
-            exact hpos
-  have key : ∀ a' b', Relation.ReflTransGen (Adj w A) a' b' →
-      Relation.ReflTransGen (Adj (move w y u) (A.erase y))
-        (if a' = y then u else a') (if b' = y then u else b') := by
-    intro a' b' h0
-    induction h0 with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ hxx ih => exact ih.trans (step _ _ hxx)
-  simpa [hay, hby] using key a b (hc a (Finset.mem_of_mem_erase ha) b (Finset.mem_of_mem_erase hb))
-
-theorem tau_pos : ∀ (n : ℕ) (w : V → V → ℕ) (A : Finset V) (g : V), Symm w → g ∈ A →
-    Conn w A → A.card ≤ n → 0 < tau w A g := by
-  intro n
-  induction n with
-  | zero =>
-    intro w A g _ hg _ hn
-    have : 0 < A.card := Finset.card_pos.mpr ⟨g, hg⟩
-    omega
-  | succ n ih =>
-    intro w A g hw hg hc hn
-    by_cases hE : A.erase g = ∅
-    · rw [tau_eq_one_of_erase_empty w A g hE]; exact zero_lt_one
-    · obtain ⟨y, hyE⟩ := Finset.nonempty_iff_ne_empty.mpr hE
-      have hy : y ∈ A := Finset.mem_of_mem_erase hyE
-      have hyg : y ≠ g := Finset.ne_of_mem_erase hyE
-      have hpath := hc y hy g hg
-      rcases Relation.ReflTransGen.cases_head hpath with h | ⟨u, hadj, _⟩
-      · exact absurd h hyg
-      · obtain ⟨_, hu, hyu, hpos⟩ := hadj
-        have h1 : 1 ≤ w y u := hpos
-        rw [tau_ground hw hg hu, tau_dc hy hu hyu h1]
-        have c1 : (A.erase y).card + 1 = A.card := Finset.card_erase_add_one hy
-        have p1 : 0 ≤ tau (dec w y u) A u := tau_nonneg' (dec_symm hw y u) hu
-        have p2 : 0 < tau (move w y u) (A.erase y) u :=
-          ih (move w y u) (A.erase y) u (move_symm hw y u)
-            (Finset.mem_erase.mpr ⟨Ne.symm hyu, hu⟩) (conn_move hw hy hu hyu hc) (by omega)
-        linarith
 
 end A340708F
 
@@ -692,48 +288,6 @@ inductive Step where
   | stop (certs : List Nat)
   | fail
   | cont (certs : List Nat)
-
-def nodeStep (C : Cls) (p b hi hj : Nat) (certs : List Nat) : Step :=
-  bif ovr C p b hi || ovr C p b hj then Step.stop certs else
-  match certs with
-  | [] => Step.cont []
-  | c :: cs =>
-    bif Nat.beq (Nat.mod c 1048576) 0 then
-      (bif symCheck C (Nat.div c 1048576) p b then Step.stop cs else Step.fail)
-    else Step.cont (Nat.sub c 1 :: cs)
-
-def visit (C : Cls) (B : Nat) (exc : List Nat) :
-    List (Nat × Nat) → Nat → Nat → Nat → Nat → List Nat → Option (List Nat)
-  | [], p, b, hi, hj, certs =>
-    match nodeStep C p b hi hj certs with
-    | Step.stop r => some r
-    | Step.fail => none
-    | Step.cont certs' => bif leafCheck C B exc b then some certs' else none
-  | (i, j) :: rest, p, b, hi, hj, certs =>
-    match nodeStep C p b hi hj certs with
-    | Step.stop r => some r
-    | Step.fail => none
-    | Step.cont certs' =>
-      match visit C B exc rest (Nat.add p 1) (Nat.mul 2 b) i j certs' with
-      | none => none
-      | some c1 => visit C B exc rest (Nat.add p 1) (Nat.add (Nat.mul 2 b) 1) i j c1
-
-def visitList (C : Cls) (B : Nat) (exc : List Nat) :
-    List (Nat × Nat × Nat × Nat) → List Nat → Bool
-  | [], certs => certs.isEmpty
-  | (p, b, hi, hj) :: rest, certs =>
-    match visit C B exc (C.pairs.drop p) p b hi hj certs with
-    | some c1 => visitList C B exc rest c1
-    | none => false
-
-def chk (C : Cls) (B : Nat) (exc : List Nat) (ch : List (Nat × Nat × Nat × Nat) × List Nat) : Bool :=
-  visitList C B exc ch.1 ch.2
-
-def tiles (P : Nat) : List (Nat × Nat × Nat × Nat) → Nat → Bool
-  | [], nxt => Nat.beq nxt (Nat.pow 2 P)
-  | (p, b, _, _) :: rest, nxt =>
-    Nat.ble p P && Nat.beq (Nat.shiftLeft b (Nat.sub P p)) nxt &&
-      tiles P rest (Nat.shiftLeft (Nat.add b 1) (Nat.sub P p))
 
 def wf (C : Cls) : Bool :=
   Nat.blt 1 C.v && Nat.blt C.v 16 && Nat.beq C.pairs.length C.P && Nat.beq C.degs.length C.v &&
@@ -1134,412 +688,6 @@ theorem detQ_spec : ∀ (fuel : ℕ) (vs : List V) (μ : V → ℕ) (w : V → V
 
 end A340708F
 
-namespace A340708F
-
-open Matrix Finset OMA.S_oeis_a340708
-
-section General
-
-variable {V : Type*} [Fintype V] [DecidableEq V]
-
-def IsRes (w : V → V → ℕ) (A : Finset V) (s t : V) (r : ℚ) : Prop :=
-  ∃ f : V → ℚ, r = f s - f t ∧ ∀ x ∈ A,
-    (∑ c ∈ A, (w x c : ℚ) * (f x - f c)) = (if x = s then 1 else if x = t then -1 else 0)
-
-theorem IsRes.swap {w : V → V → ℕ} {A : Finset V} {s t : V} {r : ℚ} (hst : s ≠ t)
-    (h : IsRes w A s t r) : IsRes w A t s r := by
-  obtain ⟨f, hr, hf⟩ := h
-  refine ⟨fun x => -f x, by rw [hr]; ring, ?_⟩
-  intro x hx
-  have h1 := hf x hx
-  have h2 : (∑ c ∈ A, (w x c : ℚ) * (-f x - -f c)) = -(∑ c ∈ A, (w x c : ℚ) * (f x - f c)) := by
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl (fun c _ => by ring)
-  rw [h2, h1]
-  by_cases hxs : x = s
-  · subst hxs
-    simp [hst]
-  · by_cases hxt : x = t
-    · simp [hxt, Ne.symm hst]
-    · simp [hxs, hxt]
-
-theorem green {w : V → V → ℕ} (hw : Symm w) (A : Finset V) (f g : V → ℚ) :
-    ∑ x ∈ A, g x * (∑ c ∈ A, (w x c : ℚ) * (f x - f c)) =
-      ∑ x ∈ A, f x * (∑ c ∈ A, (w x c : ℚ) * (g x - g c)) := by
-  have key : ∑ x ∈ A, ∑ c ∈ A, (w x c : ℚ) * (f x * g c - g x * f c) = 0 := by
-    have h1 : ∑ x ∈ A, ∑ c ∈ A, (w x c : ℚ) * (f x * g c - g x * f c) =
-        ∑ x ∈ A, ∑ c ∈ A, (w c x : ℚ) * (f c * g x - g c * f x) := Finset.sum_comm
-    have h2 : ∑ x ∈ A, ∑ c ∈ A, (w c x : ℚ) * (f c * g x - g c * f x) =
-        -∑ x ∈ A, ∑ c ∈ A, (w x c : ℚ) * (f x * g c - g x * f c) := by
-      rw [← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl (fun x _ => ?_)
-      rw [← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl (fun c _ => ?_)
-      rw [hw c x]; ring
-    linarith
-  have hdiff : ∑ x ∈ A, g x * (∑ c ∈ A, (w x c : ℚ) * (f x - f c)) -
-      ∑ x ∈ A, f x * (∑ c ∈ A, (w x c : ℚ) * (g x - g c)) =
-      ∑ x ∈ A, ∑ c ∈ A, (w x c : ℚ) * (f x * g c - g x * f c) := by
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl (fun x _ => ?_)
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl (fun c _ => by ring)
-  linarith
-
-theorem res_of_potential {w : V → V → ℕ} (hw : Symm w) {A : Finset V} {s t : V} (hs : s ∈ A)
-    (ht : t ∈ A) (hst : s ≠ t) (y : V → ℤ) (D : ℤ)
-    (hy : ∀ x ∈ A, x ≠ t → (∑ c ∈ A, (w x c : ℤ) * (y x - y c)) = if x = s then D else 0)
-    {r : ℚ} (hr : IsRes w A s t r) : (D : ℚ) * r = ((y s - y t : ℤ) : ℚ) := by
-  obtain ⟨f, hrf, hf⟩ := hr
-  have hg := green hw A (fun x => f x - f t) (fun x => (y x : ℚ))
-  have hL : ∑ x ∈ A, (y x : ℚ) * (∑ c ∈ A, (w x c : ℚ) * ((f x - f t) - (f c - f t))) =
-      (y s : ℚ) - (y t : ℚ) := by
-    have e : ∀ x ∈ A, (y x : ℚ) * (∑ c ∈ A, (w x c : ℚ) * ((f x - f t) - (f c - f t))) =
-        (if x = s then (y x : ℚ) else 0) - (if x = t then (y x : ℚ) else 0) := by
-      intro x hx
-      have e1 : (∑ c ∈ A, (w x c : ℚ) * ((f x - f t) - (f c - f t))) =
-          ∑ c ∈ A, (w x c : ℚ) * (f x - f c) :=
-        Finset.sum_congr rfl (fun c _ => by ring)
-      rw [e1, hf x hx]
-      by_cases hxs : x = s
-      · have hxt : x ≠ t := fun h => hst (hxs.symm.trans h)
-        simp [hxs, hst]
-      · by_cases hxt : x = t
-        · simp [hxt, Ne.symm hst]
-        · simp [hxs, hxt]
-    rw [Finset.sum_congr rfl e, Finset.sum_sub_distrib, Finset.sum_ite_eq' A s, Finset.sum_ite_eq' A t]
-    simp [hs, ht]
-  have hR : ∑ x ∈ A, (f x - f t) * (∑ c ∈ A, (w x c : ℚ) * ((y x : ℚ) - (y c : ℚ))) =
-      (f s - f t) * (D : ℚ) := by
-    have e : ∀ x ∈ A, (f x - f t) * (∑ c ∈ A, (w x c : ℚ) * ((y x : ℚ) - (y c : ℚ))) =
-        if x = s then (f s - f t) * (D : ℚ) else 0 := by
-      intro x hx
-      by_cases hxt : x = t
-      · have hxs : x ≠ s := fun h => hst (h.symm.trans hxt)
-        rw [if_neg hxs, hxt]; simp
-      · have h1 := hy x hx hxt
-        have h2 : (∑ c ∈ A, (w x c : ℚ) * ((y x : ℚ) - (y c : ℚ))) =
-            ((∑ c ∈ A, (w x c : ℤ) * (y x - y c) : ℤ) : ℚ) := by push_cast; rfl
-        rw [h2, h1]
-        by_cases hxs : x = s
-        · simp [hxs]
-        · simp [hxs]
-    rw [Finset.sum_congr rfl e, Finset.sum_ite_eq' A s]
-    simp [hs]
-  have hg' : (y s : ℚ) - (y t : ℚ) = (f s - f t) * (D : ℚ) := by
-    rw [← hL, ← hR]; exact hg
-  rw [hrf]; push_cast; linarith
-
-theorem den_dvd_of_mul_eq_int {r : ℚ} {q : ℕ} (hq : 0 < q) {z : ℤ} (h : (q : ℚ) * r = (z : ℚ)) :
-    r.den ∣ q := by
-  have hq' : (q : ℚ) ≠ 0 := by positivity
-  have hr : r = Rat.divInt z (q : ℤ) := by
-    rw [Rat.divInt_eq_div, eq_div_iff (by exact_mod_cast hq')]
-    push_cast
-    linarith
-  have := Rat.den_dvd z (q : ℤ)
-  rw [← hr] at this
-  exact_mod_cast this
-
-theorem den_dvd_tau {w : V → V → ℕ} (hw : Symm w) {A : Finset V} {s t : V} (hs : s ∈ A)
-    (ht : t ∈ A) (hst : s ≠ t) {r : ℚ} (hr : IsRes w A s t r) (hpos : 0 < tau w A t) :
-    r.den ∣ (tau w A t).toNat := by
-  set S := A.erase t with hS
-  set M := gmat w A S with hM
-  have hsS : s ∈ S := Finset.mem_erase.mpr ⟨hst, hs⟩
-  have htS : t ∉ S := by simp [hS]
-  let y : V → ℤ := fun x => adjugate M x s
-  have hMy : ∀ x, ∑ b, M x b * y b = if x = s then tau w A t else 0 := by
-    intro x
-    have h1 := congrFun (congrFun (mul_adjugate M) x) s
-    rw [Matrix.mul_apply] at h1
-    rw [h1]
-    simp [Matrix.smul_apply, Matrix.one_apply, tau, hM, hS]
-  have hyt : y t = 0 := by
-    have h1 := hMy t
-    have h2 : ∑ b, M t b * y b = y t := by
-      rw [Finset.sum_eq_single t]
-      · rw [hM, gmat_row_not_mem htS]; simp
-      · intro b _ hb
-        rw [hM, gmat_row_not_mem htS]; simp [hb]
-      · intro h; exact absurd (Finset.mem_univ t) h
-    rw [h2] at h1
-    rw [h1, if_neg (Ne.symm hst)]
-  have hpot : ∀ x ∈ A, x ≠ t →
-      (∑ c ∈ A, (w x c : ℤ) * (y x - y c)) = if x = s then tau w A t else 0 := by
-    intro x hx hxt
-    have hxS : x ∈ S := Finset.mem_erase.mpr ⟨hxt, hx⟩
-    rw [← hMy x]
-
-    have r1 : ∑ b, M x b * y b = ∑ b ∈ S, M x b * y b := by
-      symm
-      refine Finset.sum_subset (Finset.subset_univ S) ?_
-      intro b _ hb
-      have hxb : x ≠ b := fun e => hb (e ▸ hxS)
-      have : M x b = 0 := by
-        rw [hM]; unfold gmat; simp [hb, hxb]
-      rw [this, zero_mul]
-    have r2 : ∑ b ∈ S, M x b * y b =
-        (deg w A x : ℤ) * y x - ∑ b ∈ S.erase x, (w x b : ℤ) * y b := by
-      rw [← Finset.add_sum_erase _ _ hxS]
-      have d : M x x = (deg w A x : ℤ) := by rw [hM]; unfold gmat; simp [hxS]
-      have o : ∑ b ∈ S.erase x, M x b * y b = -∑ b ∈ S.erase x, (w x b : ℤ) * y b := by
-        rw [← Finset.sum_neg_distrib]
-        refine Finset.sum_congr rfl ?_
-        intro b hb
-        have hbS : b ∈ S := Finset.mem_of_mem_erase hb
-        have hxb : x ≠ b := Ne.symm (Finset.ne_of_mem_erase hb)
-        have : M x b = -(w x b : ℤ) := by rw [hM]; unfold gmat; simp [hxS, hbS, hxb]
-        rw [this]; ring
-      rw [d, o]; ring
-
-    have l1 : (∑ c ∈ A, (w x c : ℤ) * (y x - y c)) = ∑ c ∈ A.erase x, (w x c : ℤ) * (y x - y c) := by
-      symm
-      refine Finset.sum_erase A ?_
-      simp
-    have l2 : ∑ c ∈ A.erase x, (w x c : ℤ) * (y x - y c) =
-        (deg w A x : ℤ) * y x - ∑ c ∈ A.erase x, (w x c : ℤ) * y c := by
-      unfold deg
-      push_cast
-      rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl (fun c _ => by ring)
-    have l3 : ∑ c ∈ A.erase x, (w x c : ℤ) * y c = ∑ c ∈ S.erase x, (w x c : ℤ) * y c := by
-      have htx : t ∈ A.erase x := Finset.mem_erase.mpr ⟨Ne.symm hxt, ht⟩
-      rw [← Finset.add_sum_erase _ _ htx, hyt, mul_zero, zero_add]
-      have e : (A.erase x).erase t = S.erase x := by
-        ext z; simp only [hS, Finset.mem_erase]; tauto
-      rw [e]
-    rw [l1, l2, l3, r1, r2]
-  have hmain := res_of_potential hw hs ht hst y (tau w A t) hpot hr
-  have hcast : (((tau w A t).toNat : ℕ) : ℚ) = ((tau w A t : ℤ) : ℚ) := by
-    have : (((tau w A t).toNat : ℕ) : ℤ) = tau w A t := Int.toNat_of_nonneg (le_of_lt hpos)
-    exact_mod_cast this
-  refine den_dvd_of_mul_eq_int (z := y s - y t) ?_ ?_
-  · have : (0 : ℤ) < ((tau w A t).toNat : ℤ) := by
-      rw [Int.toNat_of_nonneg (le_of_lt hpos)]; exact hpos
-    exact_mod_cast this
-  · rw [hcast]; exact hmain
-
-theorem den_le_of_tau_le {w : V → V → ℕ} (hw : Symm w) {A : Finset V} {s t : V} (hs : s ∈ A)
-    (ht : t ∈ A) (hst : s ≠ t) (hc : Conn w A) {r : ℚ} (hr : IsRes w A s t r) {B : ℕ}
-    (hB : tau w A t ≤ (B : ℤ)) : r.den ≤ B := by
-  have hpos : 0 < tau w A t := tau_pos _ w A t hw ht hc le_rfl
-  have hdvd := den_dvd_tau hw hs ht hst hr hpos
-  have h1 : r.den ≤ (tau w A t).toNat :=
-    Nat.le_of_dvd (by
-      have : (0 : ℤ) < ((tau w A t).toNat : ℤ) := by
-        rw [Int.toNat_of_nonneg (le_of_lt hpos)]; exact hpos
-      exact_mod_cast this) hdvd
-  have h2 : (tau w A t).toNat ≤ B := by
-    have : (((tau w A t).toNat : ℕ) : ℤ) ≤ (B : ℤ) := by
-      rw [Int.toNat_of_nonneg (le_of_lt hpos)]; exact hB
-    exact_mod_cast this
-  exact le_trans h1 h2
-
-end General
-
-section Circuit
-
-variable {n : ℕ}
-
-def wOf (R : Resistors n) : Vertex n → Vertex n → ℕ :=
-  fun a b => (Finset.univ.filter (fun e : Fin n => R e = (a, b) ∨ R e = (b, a))).card
-
-def AOf (R : Resistors n) : Finset (Vertex n) :=
-  Finset.univ.filter (fun x => ∃ e : Fin n, (R e).1 = x ∨ (R e).2 = x)
-
-theorem wOf_symm (R : Resistors n) : Symm (wOf R) := by
-  intro a b
-  unfold wOf
-  congr 1
-  ext e
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  tauto
-
-theorem mem_AOf_fst (R : Resistors n) (e : Fin n) : (R e).1 ∈ AOf R := by
-  unfold AOf
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  exact ⟨e, Or.inl rfl⟩
-
-theorem mem_AOf_snd (R : Resistors n) (e : Fin n) : (R e).2 ∈ AOf R := by
-  unfold AOf
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  exact ⟨e, Or.inr rfl⟩
-
-theorem sum_wOf (R : Resistors n) (hloop : ∀ e, (R e).1 ≠ (R e).2) (x : Vertex n)
-    (h : Vertex n → ℚ) :
-    ∑ c ∈ AOf R, (wOf R x c : ℚ) * h c =
-      ∑ e : Fin n, ((if (R e).1 = x then h (R e).2 else 0) + (if (R e).2 = x then h (R e).1 else 0)) := by
-  have e1 : ∀ c, (wOf R x c : ℚ) * h c =
-      ∑ e : Fin n, if R e = (x, c) ∨ R e = (c, x) then h c else 0 := by
-    intro c
-    unfold wOf
-    rw [Finset.card_filter]
-    push_cast
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl (fun e _ => ?_)
-    split_ifs <;> simp
-  simp_rw [e1]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl (fun e _ => ?_)
-  have hl := hloop e
-  have h1 := mem_AOf_fst R e
-  have h2 := mem_AOf_snd R e
-  rcases hRe : R e with ⟨a, b⟩
-  rw [hRe] at hl h1 h2
-  simp only at hl h1 h2
-  simp only [Prod.mk.injEq]
-  by_cases hax : a = x
-  · have hbx : b ≠ x := fun hb => hl (hax.trans hb.symm)
-    have e2 : ∀ c ∈ AOf R, (if (a = x ∧ b = c) ∨ (a = c ∧ b = x) then h c else 0) =
-        if b = c then h c else 0 := by
-      intro c _
-      simp [hax, hbx]
-    rw [Finset.sum_congr rfl e2, Finset.sum_ite_eq (AOf R) b]
-    simp [hax, hbx, h2]
-  · by_cases hbx : b = x
-    · have e2 : ∀ c ∈ AOf R, (if (a = x ∧ b = c) ∨ (a = c ∧ b = x) then h c else 0) =
-          if a = c then h c else 0 := by
-        intro c _
-        simp [hax, hbx]
-      rw [Finset.sum_congr rfl e2, Finset.sum_ite_eq (AOf R) a]
-      simp [hax, hbx, h1]
-    · have e2 : ∀ c ∈ AOf R, (if (a = x ∧ b = c) ∨ (a = c ∧ b = x) then h c else 0) = 0 := by
-        intro c _
-        simp [hax, hbx]
-      rw [Finset.sum_congr rfl e2]
-      simp [hax, hbx]
-
-theorem wOf_self (R : Resistors n) (hloop : ∀ e, (R e).1 ≠ (R e).2) (x : Vertex n) :
-    wOf R x x = 0 := by
-  unfold wOf
-  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  intro e _ h
-  have : R e = (x, x) := by tauto
-  exact hloop e (by rw [this])
-
-theorem dsum_wOf (R : Resistors n) (hloop : ∀ e, (R e).1 ≠ (R e).2) :
-    dsum (wOf R) (AOf R) = 2 * n := by
-  have hdeg : ∀ x ∈ AOf R, (deg (wOf R) (AOf R) x : ℚ) =
-      ∑ e : Fin n, ((if (R e).1 = x then 1 else 0) + (if (R e).2 = x then 1 else 0)) := by
-    intro x _
-    have h1 : deg (wOf R) (AOf R) x = ∑ c ∈ AOf R, wOf R x c := by
-      unfold deg
-      exact Finset.sum_erase _ (wOf_self R hloop x)
-    rw [h1]
-    push_cast
-    have := sum_wOf R hloop x (fun _ => 1)
-    simpa using this
-  have hq : (dsum (wOf R) (AOf R) : ℚ) = ((2 * n : ℕ) : ℚ) := by
-    unfold dsum
-    push_cast
-    rw [Finset.sum_congr rfl hdeg, Finset.sum_comm]
-    have he2 : ∀ e : Fin n, (∑ x ∈ AOf R,
-        (((if (R e).1 = x then 1 else 0) + (if (R e).2 = x then 1 else 0)) : ℚ)) = 2 := by
-      intro e
-      rw [Finset.sum_add_distrib, Finset.sum_ite_eq (AOf R) (R e).1, Finset.sum_ite_eq (AOf R) (R e).2]
-      simp [mem_AOf_fst R e, mem_AOf_snd R e]
-      norm_num
-    rw [Finset.sum_congr rfl (fun e _ => he2 e)]
-    simp
-    ring
-  exact_mod_cast hq
-
-theorem bridge (hn : 0 < n) {r : ℚ} (h : IsResistance n r) :
-    ∃ (w : Vertex n → Vertex n → ℕ) (A : Finset (Vertex n)) (s t : Vertex n),
-      Symm w ∧ s ∈ A ∧ t ∈ A ∧ s ≠ t ∧ Conn w A ∧ dsum w A = 2 * n ∧ IsRes w A s t r := by
-  obtain ⟨R, s, t, hst, hpaths, volt, hr, hkcl⟩ := h
-  have hloop : ∀ e, (R e).1 ≠ (R e).2 := by
-    intro e
-    obtain ⟨len, vs, path, _, _, hinj, hsteps, j, hj⟩ := hpaths e
-    have hne : vs j.castSucc ≠ vs j.succ := hinj.ne (ne_of_lt Fin.castSucc_lt_succ)
-    rcases hsteps j with h1 | h1
-    · rw [hj] at h1; rw [h1]; exact hne
-    · rw [hj] at h1; rw [h1]; exact Ne.symm hne
-  have hw := wOf_symm R
-
-  have hadj : ∀ (len : ℕ) (vs : Fin (len + 1) → Vertex n) (path : Fin len → Fin n),
-      Function.Injective vs →
-      (∀ j : Fin len, R (path j) = (vs j.castSucc, vs j.succ) ∨
-        R (path j) = (vs j.succ, vs j.castSucc)) →
-      ∀ j : Fin len, Adj (wOf R) (AOf R) (vs j.castSucc) (vs j.succ) := by
-    intro len vs path hinj hsteps j
-    have hne : vs j.castSucc ≠ vs j.succ := hinj.ne (ne_of_lt Fin.castSucc_lt_succ)
-    have hpos : 0 < wOf R (vs j.castSucc) (vs j.succ) := by
-      unfold wOf
-      rw [Finset.card_pos]
-      exact ⟨path j, by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hsteps j⟩
-    rcases hsteps j with h1 | h1
-    · refine ⟨?_, ?_, hne, hpos⟩
-      · have := mem_AOf_fst R (path j); rw [h1] at this; exact this
-      · have := mem_AOf_snd R (path j); rw [h1] at this; exact this
-    · refine ⟨?_, ?_, hne, hpos⟩
-      · have := mem_AOf_snd R (path j); rw [h1] at this; exact this
-      · have := mem_AOf_fst R (path j); rw [h1] at this; exact this
-  have hreach : ∀ (len : ℕ) (vs : Fin (len + 1) → Vertex n) (path : Fin len → Fin n),
-      vs 0 = s → Function.Injective vs →
-      (∀ j : Fin len, R (path j) = (vs j.castSucc, vs j.succ) ∨
-        R (path j) = (vs j.succ, vs j.castSucc)) →
-      ∀ i : Fin (len + 1), Relation.ReflTransGen (Adj (wOf R) (AOf R)) s (vs i) := by
-    intro len vs path h0 hinj hsteps i
-    induction i using Fin.induction with
-    | zero => rw [h0]
-    | succ j ih => exact Relation.ReflTransGen.tail ih (hadj len vs path hinj hsteps j)
-
-  have e0 : Fin n := ⟨0, hn⟩
-  obtain ⟨len, vs, path, h0, hl, hinj, hsteps, j, hj⟩ := hpaths e0
-  have hsA : s ∈ AOf R := by
-    cases len with
-    | zero => exact j.elim0
-    | succ len' =>
-      have := (hadj _ vs path hinj hsteps 0).1
-      rwa [Fin.castSucc_zero, h0] at this
-  have htA : t ∈ AOf R := by
-    cases len with
-    | zero => exact j.elim0
-    | succ len' =>
-      have := (hadj _ vs path hinj hsteps (Fin.last len')).2.1
-      rwa [Fin.succ_last, hl] at this
-  have hsymm : ∀ a b, Adj (wOf R) (AOf R) a b → Adj (wOf R) (AOf R) b a := by
-    intro a b hab
-    exact ⟨hab.2.1, hab.1, Ne.symm hab.2.2.1, by rw [hw b a]; exact hab.2.2.2⟩
-  have hrev : ∀ a b, Relation.ReflTransGen (Adj (wOf R) (AOf R)) a b →
-      Relation.ReflTransGen (Adj (wOf R) (AOf R)) b a := by
-    intro a b h
-    induction h with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ hbc ih => exact Relation.ReflTransGen.head (hsymm _ _ hbc) ih
-  have hfrom : ∀ a ∈ AOf R, Relation.ReflTransGen (Adj (wOf R) (AOf R)) s a := by
-    intro a ha
-    unfold AOf at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha
-    obtain ⟨e, he⟩ := ha
-    obtain ⟨len, vs, path, h0, _, hinj, hsteps, j, hj⟩ := hpaths e
-    have hr1 := hreach len vs path h0 hinj hsteps j.castSucc
-    have hr2 := hreach len vs path h0 hinj hsteps j.succ
-    rcases hsteps j with h1 | h1
-    · rw [hj] at h1
-      rcases he with he | he
-      · rw [h1] at he; rw [← he]; exact hr1
-      · rw [h1] at he; rw [← he]; exact hr2
-    · rw [hj] at h1
-      rcases he with he | he
-      · rw [h1] at he; rw [← he]; exact hr2
-      · rw [h1] at he; rw [← he]; exact hr1
-  have hconn : Conn (wOf R) (AOf R) := by
-    intro a ha b hb
-    exact Relation.ReflTransGen.trans
-      (hrev _ _ (hfrom a ha)) (hfrom b hb)
-  refine ⟨wOf R, AOf R, s, t, hw, hsA, htA, hst, hconn, dsum_wOf R hloop, volt, hr, ?_⟩
-  intro x _
-  rw [← hkcl x]
-  have := sum_wOf R hloop x (fun c => volt x - volt c)
-  rw [this]
-
-end Circuit
-
-end A340708F
-
 namespace A340708F.Enum
 
 theorem nb_eq (c k : ℕ) : nb c k = c / 2 ^ k % 2 := by
@@ -1795,139 +943,6 @@ theorem sym_lt {C : Cls} (hwf : WF C) {s p b c : ℕ} (h : Pre C p b c)
 
 def Closed (C : Cls) (B : ℕ) (exc : List ℕ) (c : ℕ) : Prop :=
   BadDeg C c ∨ SymLt C c ∨ leafCheck C B exc c = true
-
-theorem nodeStep_stop {C : Cls} (hwf : WF C) {B : ℕ} {exc : List ℕ} {p b c hi hj : ℕ}
-    {certs r : List ℕ} (h : Pre C p b c) (hs : nodeStep C p b hi hj certs = Step.stop r) :
-    Closed C B exc c := by
-  unfold nodeStep at hs
-  cases ho : (ovr C p b hi || ovr C p b hj) with
-  | true =>
-    rw [Bool.or_eq_true] at ho
-    rcases ho with ho | ho
-    · exact Or.inl ⟨hi, over_bad hwf h ho⟩
-    · exact Or.inl ⟨hj, over_bad hwf h ho⟩
-  | false =>
-    rw [ho] at hs
-    simp only [cond_false] at hs
-    cases certs with
-    | nil => cases hs
-    | cons c' cs =>
-      simp only at hs
-      cases hm : Nat.beq (Nat.mod c' 1048576) 0 with
-      | false => rw [hm] at hs; cases hs
-      | true =>
-        rw [hm] at hs
-        simp only [cond_true] at hs
-        cases hsym : symCheck C (Nat.div c' 1048576) p b with
-        | false => rw [hsym] at hs; cases hs
-        | true => exact Or.inr (Or.inl (sym_lt hwf h hsym))
-
-theorem visit_sound {C : Cls} (hwf : WF C) {B : ℕ} {exc : List ℕ} :
-    ∀ (ps : List (ℕ × ℕ)) (p b hi hj : ℕ) (certs certs' : List ℕ),
-      visit C B exc ps p b hi hj certs = some certs' → p + ps.length = C.P →
-      ∀ c, c >>> (C.P - p) = b → Closed C B exc c
-  | [], p, b, hi, hj, certs, certs', hv, hlen, c, hpre => by
-    have hpP : p = C.P := by simpa using hlen
-    rw [visit] at hv
-    cases hn : nodeStep C p b hi hj certs with
-    | stop r => exact nodeStep_stop hwf ⟨by omega, hpre⟩ hn
-    | fail => rw [hn] at hv; cases hv
-    | cont certs1 =>
-      rw [hn] at hv
-      simp only at hv
-      cases hl : leafCheck C B exc b with
-      | false => rw [hl] at hv; cases hv
-      | true =>
-        have hcb : c = b := by
-          rw [← hpre, hpP, Nat.sub_self]; rfl
-        rw [hcb]
-        exact Or.inr (Or.inr hl)
-  | (i, j) :: rest, p, b, hi, hj, certs, certs', hv, hlen, c, hpre => by
-    have hlen' : p + 1 + rest.length = C.P := by
-      simp only [List.length_cons] at hlen; omega
-    rw [visit] at hv
-    cases hn : nodeStep C p b hi hj certs with
-    | stop r => exact nodeStep_stop hwf ⟨by omega, hpre⟩ hn
-    | fail => rw [hn] at hv; cases hv
-    | cont certs1 =>
-      rw [hn] at hv
-      simp only at hv
-      have hd : c >>> (C.P - (p + 1)) = 2 * b ∨ c >>> (C.P - (p + 1)) = 2 * b + 1 := by
-        have e : C.P - p = (C.P - (p + 1)) + 1 := by omega
-        rw [e, Nat.shiftRight_succ] at hpre
-        omega
-      cases h0 : visit C B exc rest (Nat.add p 1) (Nat.mul 2 b) i j certs1 with
-      | none => rw [h0] at hv; cases hv
-      | some c1 =>
-        rw [h0] at hv
-        simp only at hv
-        rcases hd with hd | hd
-        · exact visit_sound hwf rest (p + 1) (2 * b) i j certs1 c1 h0 hlen' c hd
-        · exact visit_sound hwf rest (p + 1) (2 * b + 1) i j c1 certs' hv hlen' c hd
-
-def RootOK (C : Cls) (B : ℕ) (exc : List ℕ) (r : ℕ × ℕ × ℕ × ℕ) : Prop :=
-  ∃ certs certs', visit C B exc (C.pairs.drop r.1) r.1 r.2.1 r.2.2.1 r.2.2.2 certs = some certs'
-
-def RootsOK (C : Cls) (B : ℕ) (exc : List ℕ) (l : List (ℕ × ℕ × ℕ × ℕ)) : Prop :=
-  ∀ r ∈ l, RootOK C B exc r
-
-theorem visitList_ok {C : Cls} {B : ℕ} {exc : List ℕ} :
-    ∀ (roots : List (ℕ × ℕ × ℕ × ℕ)) (certs : List ℕ),
-      visitList C B exc roots certs = true → RootsOK C B exc roots
-  | [], _, _, r, hr => by cases hr
-  | (p, b, hi, hj) :: rest, certs, h, r, hr => by
-    rw [visitList] at h
-    cases hv : visit C B exc (C.pairs.drop p) p b hi hj certs with
-    | none => rw [hv] at h; cases h
-    | some c1 =>
-      rw [hv] at h
-      simp only at h
-      rcases List.mem_cons.mp hr with hr' | hr'
-      · subst hr'; exact ⟨certs, c1, hv⟩
-      · exact visitList_ok rest c1 h r hr'
-
-theorem RootsOK.of_chk {C : Cls} {B : ℕ} {exc : List ℕ}
-    {ch : List (ℕ × ℕ × ℕ × ℕ) × List ℕ} (h : chk C B exc ch = true) : RootsOK C B exc ch.1 :=
-  visitList_ok _ _ h
-
-theorem RootsOK.append {C : Cls} {B : ℕ} {exc : List ℕ} {l1 l2 : List (ℕ × ℕ × ℕ × ℕ)}
-    (h1 : RootsOK C B exc l1) (h2 : RootsOK C B exc l2) : RootsOK C B exc (l1 ++ l2) := by
-  intro r hr
-  rcases List.mem_append.mp hr with h | h
-  · exact h1 r h
-  · exact h2 r h
-
-theorem tiles_cover (P : ℕ) : ∀ (roots : List (ℕ × ℕ × ℕ × ℕ)) (nxt : ℕ),
-    tiles P roots nxt = true → ∀ c, nxt ≤ c → c < 2 ^ P →
-      ∃ r ∈ roots, r.1 ≤ P ∧ c >>> (P - r.1) = r.2.1
-  | [], nxt, h, c, h1, h2 => by
-    have : nxt = 2 ^ P := Nat.eq_of_beq_eq_true h
-    omega
-  | (p, b, hi, hj) :: rest, nxt, h, c, h1, h2 => by
-    have h' : (Nat.ble p P && Nat.beq (Nat.shiftLeft b (Nat.sub P p)) nxt &&
-        tiles P rest (Nat.shiftLeft (Nat.add b 1) (Nat.sub P p))) = true := h
-    rw [Bool.and_eq_true, Bool.and_eq_true] at h'
-    obtain ⟨⟨ha, hb⟩, hc⟩ := h'
-    have hpP : p ≤ P := Nat.le_of_ble_eq_true ha
-    have hlo : b <<< (P - p) = nxt := Nat.eq_of_beq_eq_true hb
-    by_cases hlt : c < (b + 1) <<< (P - p)
-    · refine ⟨(p, b, hi, hj), List.mem_cons_self, hpP, ?_⟩
-      show c >>> (P - p) = b
-      rw [Nat.shiftRight_eq_div_pow]
-      rw [Nat.shiftLeft_eq] at hlo hlt
-      exact Nat.div_eq_of_lt_le (by omega) hlt
-    · obtain ⟨r, hr, hr2⟩ := tiles_cover P rest _ hc c (not_lt.mp hlt) h2
-      exact ⟨r, List.mem_cons_of_mem _ hr, hr2⟩
-
-theorem allClosed {C : Cls} (hwf : WF C) {B : ℕ} {exc : List ℕ} {roots : List (ℕ × ℕ × ℕ × ℕ)}
-    (ht : tiles C.P roots 0 = true) (hr : RootsOK C B exc roots) :
-    ∀ c, c < 2 ^ C.P → Closed C B exc c := by
-  intro c hc
-  obtain ⟨r, hrm, hrP, hpre⟩ := tiles_cover C.P roots 0 ht c (Nat.zero_le _) hc
-  obtain ⟨certs, certs', hv⟩ := hr r hrm
-  refine visit_sound hwf _ _ _ _ _ certs certs' hv ?_ c hpre
-  rw [List.length_drop, hwf.plen]
-  omega
 
 end A340708F.Enum
 
@@ -2313,172 +1328,6 @@ theorem exc_tau {C : Cls} (hwf : WF C) {w : V → V → ℕ} {A : Finset V} {e :
   rw [tau_ground hw hg (hl.memA (i := 0) (by have := hwf.vgt; omega))]
   exact tauLe_sound hwf hw hl hc ht
 
-theorem pairsOK_get (C : Cls) (T c : ℕ) : ∀ (ps : List (ℕ × ℕ)) (cs : List (ℕ × ℕ × List ℕ)),
-    pairsOK C T c ps cs = true → ∀ k, k < ps.length →
-      ∃ cert, pairOK C T c (ps.getD k (0, 0)).1 (ps.getD k (0, 0)).2 cert = true
-  | [], _, _, k, hk => by simp at hk
-  | (a, b) :: ps, [], h, _, _ => by cases h
-  | (a, b) :: ps, cert :: cs, h, k, hk => by
-    have h' : (pairOK C T c a b cert && pairsOK C T c ps cs) = true := h
-    rw [Bool.and_eq_true] at h'
-    cases k with
-    | zero => exact ⟨cert, by simpa using h'.1⟩
-    | succ k' =>
-      have := pairsOK_get C T c ps cs h'.2 k' (by simp only [List.length_cons] at hk; omega)
-      simpa using this
-
-theorem degSum_cons (C : Cls) (c i j : ℕ) (js : List ℕ) :
-    degSum C c i (j :: js) = if j = i then degSum C c i js
-      else nb c (C.P - 1 - upos C.v i j) + degSum C c i js := by
-  show (bif Nat.beq j i then degSum C c i js
-    else Nat.add (nb c (Nat.sub (Nat.sub C.P 1) (upos C.v i j))) (degSum C c i js)) = _
-  cases h : Nat.beq j i with
-  | true => rw [if_pos (Nat.eq_of_beq_eq_true h)]; rfl
-  | false => rw [if_neg (Nat.ne_of_beq_eq_false h)]; rfl
-
-theorem lapSum_cons (C : Cls) (c : ℕ) (ys : List ℕ) (i j : ℕ) (js : List ℕ) :
-    lapSum C c ys i (j :: js) = if j = i then lapSum C c ys i js
-      else nb c (C.P - 1 - upos C.v i j) * ys.getD j 0 + lapSum C c ys i js := by
-  show (bif Nat.beq j i then lapSum C c ys i js
-    else Nat.add (Nat.mul (nb c (Nat.sub (Nat.sub C.P 1) (upos C.v i j))) (ys.getD j 0))
-      (lapSum C c ys i js)) = _
-  cases h : Nat.beq j i with
-  | true => rw [if_pos (Nat.eq_of_beq_eq_true h)]; rfl
-  | false => rw [if_neg (Nat.ne_of_beq_eq_false h)]; rfl
-
-theorem lap_list {C : Cls} {w : V → V → ℕ} {e : ℕ → V} {c : ℕ} (hw : Symm w)
-    (hc : IsCode C w e c) (ys : List ℕ) {i : ℕ} (hi : i < C.v) :
-    ∀ J : List ℕ, (∀ k ∈ J, k < C.v) →
-      ((degSum C c i J : ℕ) : ℤ) * (ys.getD i 0 : ℤ) - ((lapSum C c ys i J : ℕ) : ℤ) =
-        (J.map (fun k => (w (e i) (e k) : ℤ) * ((ys.getD i 0 : ℤ) - (ys.getD k 0 : ℤ)))).sum
-  | [], _ => by simp [degSum, lapSum]
-  | j :: js, h => by
-    have ih := lap_list hw hc ys hi js (fun k hk => h k (List.mem_cons_of_mem _ hk))
-    rw [degSum_cons, lapSum_cons, List.map_cons, List.sum_cons, ← ih]
-    by_cases hji : j = i
-    · rw [if_pos hji, if_pos hji, hji]; ring
-    · rw [if_neg hji, if_neg hji,
-        code_upos hw hc hi (h j List.mem_cons_self) (Ne.symm hji)]
-      push_cast
-      ring
-
-theorem pairOK_sound {C : Cls} (hwf : WF C) {w : V → V → ℕ} {A : Finset V} {e : ℕ → V}
-    {c T a b : ℕ} {cert : ℕ × ℕ × List ℕ} (hw : Symm w) (hl : Lab C w A e) (hc : IsCode C w e c)
-    (ha : a < C.v) (hb : b < C.v) (hab : a ≠ b) (hok : pairOK C T c a b cert = true) {r : ℚ}
-    (hr : IsRes w A (e a) (e b) r) : r.den ≤ T := by
-  obtain ⟨D, q, ys⟩ := cert
-  unfold pairOK at hok
-  simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true] at hok
-  obtain ⟨⟨⟨⟨⟨hD, hq⟩, hqT⟩, hyab⟩, hdiv⟩, hrows⟩ := hok
-  have hD' : 0 < D := lt_of_blt hD
-  have hq' : 0 < q := lt_of_blt hq
-  have hqT' : q ≤ T := Nat.le_of_ble_eq_true hqT
-  have hyab' : ys.getD b 0 ≤ ys.getD a 0 := Nat.le_of_ble_eq_true hyab
-  have hdiv' : (q * (ys.getD a 0 - ys.getD b 0)) % D = 0 := Nat.eq_of_beq_eq_true hdiv
-
-  classical
-  let ι : V → ℕ := fun x => if h : ∃ k, k < C.v ∧ e k = x then Classical.choose h else 0
-  have hι : ∀ k, k < C.v → ι (e k) = k := by
-    intro k hk
-    have hex : ∃ k', k' < C.v ∧ e k' = e k := ⟨k, hk, rfl⟩
-    have hspec := Classical.choose_spec hex
-    show (if h : ∃ k', k' < C.v ∧ e k' = e k then Classical.choose h else 0) = k
-    rw [dif_pos hex]
-    exact hl.inj _ hspec.1 _ hk hspec.2
-  let y : V → ℤ := fun x => (ys.getD (ι x) 0 : ℤ)
-  have hy : ∀ k, k < C.v → y (e k) = (ys.getD k 0 : ℤ) := by
-    intro k hk
-    show ((ys.getD (ι (e k)) 0 : ℕ) : ℤ) = _
-    rw [hι k hk]
-  have hA : A = (Finset.range C.v).image e := by
-    ext x
-    rw [hl.mem, Finset.mem_image]
-    constructor
-    · rintro ⟨i, hi, rfl⟩; exact ⟨i, Finset.mem_range.mpr hi, rfl⟩
-    · rintro ⟨i, hi, rfl⟩; exact ⟨i, Finset.mem_range.mp hi, rfl⟩
-  have hsum : ∀ i, i < C.v → (∑ x ∈ A, (w (e i) x : ℤ) * (y (e i) - y x)) =
-      ((degSum C c i (List.range C.v) : ℕ) : ℤ) * (ys.getD i 0 : ℤ) -
-        ((lapSum C c ys i (List.range C.v) : ℕ) : ℤ) := by
-    intro i hi
-    rw [lap_list hw hc ys hi (List.range C.v) (fun k hk => List.mem_range.mp hk), hA,
-      Finset.sum_image (fun x hx z hz hxz =>
-        hl.inj x (Finset.mem_range.mp hx) z (Finset.mem_range.mp hz) hxz),
-      ← List.toFinset_range, List.sum_toFinset _ List.nodup_range]
-    congr 1
-    refine List.map_congr_left ?_
-    intro k hk
-    rw [hy i hi, hy k (List.mem_range.mp hk)]
-  have hpot : ∀ x ∈ A, x ≠ e b →
-      (∑ z ∈ A, (w x z : ℤ) * (y x - y z)) = if x = e a then (D : ℤ) else 0 := by
-    intro x hx hxb
-    obtain ⟨i, hi, rfl⟩ := (hl.mem x).mp hx
-    have hib : i ≠ b := fun h => hxb (by rw [h])
-    rw [hsum i hi]
-    rcases hrows i hi with h | h
-    · exact absurd (Nat.eq_of_beq_eq_true h) hib
-    · have h' := Nat.eq_of_beq_eq_true h
-      have h'' : degSum C c i (List.range C.v) * ys.getD i 0 =
-          lapSum C c ys i (List.range C.v) + (bif Nat.beq i a then D else 0) := h'
-      by_cases hia : i = a
-      · subst hia
-        have : Nat.beq i i = true := by simp
-        rw [this] at h''
-        simp only [cond_true] at h''
-        rw [if_pos rfl]
-        have hz : ((degSum C c i (List.range C.v) * ys.getD i 0 : ℕ) : ℤ) =
-            ((lapSum C c ys i (List.range C.v) + D : ℕ) : ℤ) := by rw [h'']
-        push_cast at hz
-        linarith
-      · have hne : e i ≠ e a := fun h => hia (hl.inj i hi a ha h)
-        have hbeq : Nat.beq i a = false := by
-          cases hh : Nat.beq i a with
-          | true => exact absurd (Nat.eq_of_beq_eq_true hh) hia
-          | false => rfl
-        rw [hbeq] at h''
-        simp only [cond_false, Nat.add_zero] at h''
-        rw [if_neg hne]
-        have hz : ((degSum C c i (List.range C.v) * ys.getD i 0 : ℕ) : ℤ) =
-            ((lapSum C c ys i (List.range C.v) : ℕ) : ℤ) := by rw [h'']
-        push_cast at hz
-        linarith
-  have hea : e a ∈ A := hl.memA ha
-  have heb : e b ∈ A := hl.memA hb
-  have hne : e a ≠ e b := fun h => hab (hl.inj a ha b hb h)
-  have hmain := res_of_potential hw hea heb hne y (D : ℤ) hpot hr
-  rw [hy a ha, hy b hb] at hmain
-  obtain ⟨z, hz⟩ := Nat.dvd_of_mod_eq_zero hdiv'
-  have hDq : (D : ℚ) ≠ 0 := by positivity
-  have hzq : (q : ℚ) * r = ((z : ℤ) : ℚ) := by
-    have h1 : ((q * (ys.getD a 0 - ys.getD b 0) : ℕ) : ℚ) = ((D * z : ℕ) : ℚ) := by rw [hz]
-    rw [Nat.cast_mul, Nat.cast_sub hyab', Nat.cast_mul] at h1
-    have h2 : (D : ℚ) * r = (ys.getD a 0 : ℚ) - (ys.getD b 0 : ℚ) := by
-      rw [show ((D : ℤ) : ℚ) = (D : ℚ) from by norm_cast] at hmain
-      rw [hmain]; push_cast; ring
-    have h3 : (D : ℚ) * ((q : ℚ) * r) = (D : ℚ) * (z : ℚ) := by
-      rw [← h1, ← h2]; ring
-    have := mul_left_cancel₀ hDq h3
-    rw [this]; norm_cast
-  have hdvd := den_dvd_of_mul_eq_int hq' hzq
-  exact le_trans (Nat.le_of_dvd hq' hdvd) hqT'
-
-theorem excOK_sound {C : Cls} (hwf : WF C) {w : V → V → ℕ} {A : Finset V} {e : ℕ → V}
-    {c T : ℕ} {certs : List (ℕ × ℕ × List ℕ)} (hw : Symm w) (hl : Lab C w A e)
-    (hc : IsCode C w e c) (hok : excOK C T c certs = true) {s t : V} (hs : s ∈ A) (ht : t ∈ A)
-    (hst : s ≠ t) {r : ℚ} (hr : IsRes w A s t r) : r.den ≤ T := by
-  obtain ⟨i, hi, rfl⟩ := (hl.mem s).mp hs
-  obtain ⟨j, hj, rfl⟩ := (hl.mem t).mp ht
-  have hij : i ≠ j := fun h => hst (by rw [h])
-  have key : ∀ a b, a < b → b < C.v → ∀ r', IsRes w A (e a) (e b) r' → r'.den ≤ T := by
-    intro a b hab hb r' hr'
-    obtain ⟨h1, h2⟩ := hwf.posOK a b hab hb
-    obtain ⟨cert, hcert⟩ := pairsOK_get C T c C.pairs certs hok (pos C.v a b)
-      (by rw [hwf.plen]; exact h1)
-    rw [h2] at hcert
-    exact pairOK_sound hwf hw hl hc (lt_trans hab hb) hb (by omega) hcert hr'
-  by_cases h : i < j
-  · exact key i j h hj r hr
-  · exact key j i (by omega) hi r (hr.swap hst)
-
 end Enum
 
 end A340708F
@@ -2512,16 +1361,6 @@ theorem class_sb {C : Cls} (hwf : wf C = true) {B Bmax T S : ℕ} {exc : List �
   · have h := exc_tau (WF.of_wf hwf) hw hl hc (hexc c hmem).1 hg
     have : (Bmax : ℤ) ≤ (S : ℤ) := by exact_mod_cast hBm
     exact le_trans h this
-
-theorem class_den {C : Cls} (hwf : wf C = true) {B Bmax T : ℕ} {exc : List ℕ}
-    (hall : ∀ c, c < 2 ^ C.P → Closed C B exc c) (hexc : ∀ c ∈ exc, ExcOK C Bmax T c)
-    (hBT : B ≤ T) {w : V → V → ℕ} {A : Finset V} {s t : V} {r : ℚ} (hw : Symm w)
-    (hs : Simple w A) (hd : degs w A = (C.degs : Multiset ℕ)) (hsA : s ∈ A) (htA : t ∈ A)
-    (hst : s ≠ t) (hc : Conn w A) (hr : IsRes w A s t r) : r.den ≤ T := by
-  rcases class_bound (WF.of_wf hwf) hall hw hs hd htA with h | ⟨e, c, hl, hcode, hmem⟩
-  · exact le_trans (den_le_of_tau_le hw hsA htA hst hc hr h) hBT
-  · obtain ⟨_, certs, hok⟩ := hexc c hmem
-    exact excOK_sound (WF.of_wf hwf) hw hl hcode hok hsA htA hst hr
 
 end Enum
 
@@ -3813,9 +2652,6 @@ open Finset
 def SBH (L : List (ℕ × ℕ)) : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (w : V → V → ℕ) (A : Finset V) (g : V), (∀ a b, w a b = w b a) → (∀ a ∈ A, ∀ b ∈ A, a ≠ b → w a b ≤ 1) → g ∈ A → ∀ p ∈ (L : List (ℕ × ℕ)), A.val.map (fun a => ∑ c ∈ A.erase a, w a c) = (Nat.digits 10 p.1 : Multiset ℕ) → Matrix.det (fun a b : V => if a ∈ A.erase g ∧ b ∈ A.erase g then (if a = b then ((∑ c ∈ A.erase a, w a c : ℕ) : ℤ) else -(w a b : ℤ)) else if a = b then 1 else 0) ≤ (p.2 : ℤ)
 
-def DENH (L : List (ℕ × ℕ)) : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (w : V → V → ℕ) (A : Finset V) (s t : V) (r : ℚ), (∀ a b, w a b = w b a) → (∀ a ∈ A, ∀ b ∈ A, a ≠ b → w a b ≤ 1) → s ∈ A → t ∈ A → s ≠ t → (∀ a ∈ A, ∀ b ∈ A, Relation.ReflTransGen (fun x y => x ∈ A ∧ y ∈ A ∧ x ≠ y ∧ 0 < w x y) a b) → (∃ f : V → ℚ, r = f s - f t ∧ ∀ x ∈ A, (∑ c ∈ A, (w x c : ℚ) * (f x - f c)) = (if x = s then 1 else if x = t then -1 else 0)) → ∀ p ∈ (L : List (ℕ × ℕ)), A.val.map (fun a => ∑ c ∈ A.erase a, w a c) = (Nat.digits 10 p.1 : Multiset ℕ) → r.den ≤ p.2
-
 theorem sbh_nil : SBH [] := by
   intro V _ _ w A g hw hs hg p hp hd
   exact absurd hp List.not_mem_nil
@@ -3829,42 +2665,6 @@ theorem sbh_cons {d : List ℕ} {s n : ℕ} {l : List (ℕ × ℕ)}
   · subst hn
     exact h V w A g hw hs hg hd
   · exact ht V w A g hw hs hg p hp hd
-
-theorem SBH.get {L : List (ℕ × ℕ)} (h : SBH L) {V : Type} [Fintype V] [DecidableEq V]
-    {d : List ℕ} {s n : ℕ} (hmem : (n, s) ∈ L) (hn : Nat.digits 10 n = d) (w : V → V → ℕ)
-    (A : Finset V) (g : V) (hw : Symm w) (hs : Simple w A) (hg : g ∈ A)
-    (hd : degs w A = (d : Multiset ℕ)) : tau w A g ≤ (s : ℤ) := by
-  subst hn
-  exact h V w A g hw hs hg (n, s) hmem hd
-
-theorem SBH.append {L1 L2 : List (ℕ × ℕ)} (h1 : SBH L1) (h2 : SBH L2) : SBH (L1 ++ L2) := by
-  intro V _ _ w A g hw hs hg p hp hd
-  rcases List.mem_append.mp hp with hp | hp
-  · exact h1 V w A g hw hs hg p hp hd
-  · exact h2 V w A g hw hs hg p hp hd
-
-theorem denh_nil : DENH [] := by
-  intro V _ _ w A s t r hw hs hsA htA hst hc hr p hp hd
-  exact absurd hp List.not_mem_nil
-
-theorem denh_cons {d : List ℕ} {T n : ℕ} {l : List (ℕ × ℕ)}
-    (h : ∀ (V : Type) [Fintype V] [DecidableEq V] (w : V → V → ℕ) (A : Finset V) (s t : V) (r : ℚ),
-      Symm w → Simple w A → degs w A = (d : Multiset ℕ) → s ∈ A → t ∈ A → s ≠ t → Conn w A →
-      IsRes w A s t r → r.den ≤ T)
-    (hn : Nat.digits 10 n = d) (ht : DENH l) : DENH ((n, T) :: l) := by
-  intro V _ _ w A s t r hw hs hsA htA hst hc hr p hp hd
-  rcases List.mem_cons.mp hp with rfl | hp
-  · subst hn
-    exact h V w A s t r hw hs hd hsA htA hst hc hr
-  · exact ht V w A s t r hw hs hsA htA hst hc hr p hp hd
-
-theorem DENH.get {L : List (ℕ × ℕ)} (h : DENH L) {V : Type} [Fintype V] [DecidableEq V]
-    {w : V → V → ℕ} {A : Finset V} {s t : V} {r : ℚ} (hw : Symm w) (hs : Simple w A) (hsA : s ∈ A)
-    (htA : t ∈ A) (hst : s ≠ t) (hc : Conn w A) (hr : IsRes w A s t r) {d : List ℕ} {n T : ℕ}
-    (hmem : (n, T) ∈ L) (hn : Nat.digits 10 n = d) (hd : degs w A = (d : Multiset ℕ)) :
-    r.den ≤ T := by
-  subst hn
-  exact h V w A s t r hw hs hsA htA hst hc hr (n, T) hmem hd
 
 end A340708F
 
@@ -3886,7 +2686,6 @@ def c5 : K 247261267230720 [4223089,2111545,1055773,527887,65986] [413697,204806
 def c6 : K 247939872063488 [263948] [135173,135169,40674328577,622593,106041346,40674328578,204803,204802,204802,270338,270338,40674328578,2664482955722767,270346,270338,31745908739,159588377,40674328578,270339,274433,40926126081,40674328577,40674328577,88285187,88285186,274436,40674328578,88285187,88285186,397334,397315,40674328578,88285189,397315,40674328600,274437,8131517358083,40890474498,31762685954,40890474510,40890474499,397333,397314,397315,31511023622,40890474510,397315,31477600264,40890474509,397314,40890474522,11524813864282612456030221,40674328579,274436,274434,335876,335874,40674328587,31511023628,10477124132868,40674328588,31511023622,31511023620,682411171098198023,31511023620,40134508551,40674328578,40674328578,10477124132869,30939680775,682107620057022483,10477124132896,10476300144647,2385275638579231,40674328578,40674328578,40674328577,274438,397323,40674328590,397322,31512006658,682411171349856262,397320,31512006657,682411171349856262,40674328578,40674328578,274434,274436,397320,397338,31191339021,10412746670086,10412746670083,274442,274435,397320,10412681658386,10476551802893,10412681658373,10468012265481,10412681658378,40674328579,40674328578,622593,483329,40674328577,344065,204806,204801,31511941121,483329,204802,204801,204804,87302150,344069,397315,397326,483346,344069,397316,123080712,124076035,10412746670083,483336,397323,10412746670090,483331,10412746670083,87302151,87302148,397315,397326,44722497682414052114440,483336,159588353,344069,2665650852003842,123080712,124076035,159588357,2665650852003847,483330,397323,174697237832767963150,159588353,483331,159588357,87302152,87302147,397316,123080712,31762685955,10412746670083,40889491467,2665651103662082,123080712,10477123149827,10477123149832,2665651103662090,10412663832579,10412663832578,397323,10412663832597,483330,622593,40674328578,483329,274433,339969,204806,204801,270342,397323,622606,483331,40674328581,622594] = 248077311016960 := by decide +kernel
 def c7 : K 248077311016960 [263949,131975,16497,8249,4125,2063] [135173,135169,135170,200708,200705,200706,266244,6958721798146,27164610562,27164610562,274435,274434,124006402,533489936111046662,483329,274436,274433,344065,8067074953220,274435,274435,339973,2064076241244166,483329,344069,483340,274436,274434,344069,483329,200709,200705,204801,159518721,27164610562,27164610562,274434,274434,124006403,533489936111046662,159518721,483329,274436,274433,344065,8067074953220,274434,274436,344069,2064076241244166,483329,344069,483340,159518721,274436,274434,344069,483329,106041346,106041346,204803,106041345,123936771,270339,274433,2682152653361153,270355,274433,274433,88285187,88285186,274437,8131517358083,335876,124067843,106041345,2682148106735624,106041348,31763669006,274436,274434,335876,335874,335877,27182370819,10476585160710,27182370820,533207357294317578,10476585160711,8062798008325,10476585160723,10476585160707,274447,274433,27182370818,2083945061879816,106041354,274437,274433,533207357294317583,204806,40908230657,123936770,40908230657,270340,274433,274433,88285187,88285185,40908230657,31763668994,274436,274434,335877,10472542834692,31763668997,10472542834692,533207357294317578,31763668997,31763669009,274447,274433,10472542834690,2083945061879816,40908230674,274437,274433,533207357294317583,40908230658,483329,204805,204801,204801,270340,270337,88285186,483329,274437,2065175769518084,88285189,88285198,8067074953229,274434,274436,2064076241244170,40922124290,2064076241244177,483334,274435,274435,2064076241244170,119934977,2064076241244177,483338,274436,274434,483345,344065,31511941124,204802,204801,31511941121,483329,204803,204801,10476872404993,483329,204804,204801,204802,87302150,344069,397334,87302151,87302148,123936780,8062798008333,30939680769,10476300144642,483335,274433,339969,204806,204801,270342,397323,397314,462851,483333,159780865,622593,413697,479233,135174,135169,135169,200709,200705,200705,266244,22601207810,483329,274437,106180610,413697,479233,88215554,483329,204804,88215553,106110978,1783705087774726,88215557,106110977,483329,413697,479233,274433,26930712579,204804,204803,270342,331781,331777,413697,274438,123936769,26930712582,123936769,413697,483329,413697,344065,409601,475137,274433,339969,405505,204801,270337,335873] = 281474976710656 := by decide +kernel
 def c8 : K 281474976710656 [129,65,33,17,9,5,3] [552961,618497,65543,65537,65537,131078,131073,131073,196613,8122371604482,413697,2365406582079491,344065,409601,274437,274433,339973,31710117898,622593,204804,204802,141762562,106110979,36344897538,2365406582079491,274436,274433,274433,344065,156249950643180208132,274436,274434,344069,274445,274433,339973,552961,618497,413697,9239851565059,204803,204801,204803,270339,270337,274434,552973,88285186,88285187,274436,274434,335876,106180611,40890474501,40890474509,552961,413697,274437,274433,622606,552961,344065,409601,204805,204801,204801,87302150,344069,413697,274433,339969,405505,123797506,622593,135173,123797505,141692930,200708,204801,141692929,266244,6958721798147,27164610563,27164610561,141692929,274435,274434,31745703938,123797505,141692929,344065,156249950643180208132,274435,274435,344069,123797513,141692929,123797505,622593,106041347,622593,204803,106041345,123797505,270340,274433,274433,45018803874706098421762,88285188,2381908384354306,123797505,274437,274433,335878,27182370818,44740945272003563290631,123797513,106041345,123797505,36344827906,204803,36344827905,31727878147,270339,274433,10477088342017,36344827917,88285187,36344827905,274437,2081668443734019,36344827905,40890474501,8131499327499,274436,274434,335877,9304311730179,2682143778078725,2682143778078734,274444,274433,9304311730179,44740945272003563290630,44740945272003563290640,36344827911,274437,274433,622606,123797505,204805,204801,204801,686932432151248898,88285186,88285185,274437,45018732103058366529540,88285189,622599,175854422277552734212,274434,274436,175917435138130378762,175917435138130378766,123797507,622593,274436,274434,123797518,344065,610351369682026500,204802,204801,610351369698803715,682408963736731650,175926197288512389123,123797505,622593,204804,204801,204802,682691538225070082,87302151,87302148,31727878153,156317769555518947341,622594,123797508,274433,339969,204806,204801,270342,397324,397313,141955075,622594,552961,618497,413697,36093100035,135172,135169,36093100033,552961,88215554,36093100034,204803,40890404865,36093100034,1783705087774728,26661359620,26661359619,36344897544,40890404880,10472021823490,686929056039636994,687210526721314822,36344897546,36093100034,36344897537,36093100033,552961,413697,36093100033,274433,26930712581,204802,204805,274438,331779,26930712578,413700,331783,26930712578,26930712579,141832196,331781,26930712578,413710,552961,36093100034,413697,204803,204804,270342,331780,331779,10472291176450,175853838355023532033,175853838355023532034,331781,331779,413709,274438,141762561,331781,10472291176449,141762561,413697,274438,9239869325314,9239869325314,413697,552961,36093100034,413697,622593,552961,344065,409601,135174,135169,135169,10343745126401,70389762,413697,10343745126402,344065,409601,274433,339969,405505,204801,270337,335873,483329,548865,614401,413697,479233,544769,344065,409601,475137,274433,339969,405505,204801,270337,335873,135169,200705,266241] = 36028797018963968 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (cv w c1 (cv w c2 (cv w c3 (cv w c4 (cv w c5 (cv w c6 (cv w c7 (ce w c8)))))))))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 6020 0 c :=
@@ -3898,13 +2697,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x10_4x1
 
 namespace D3x8_4x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 9 [3,3,3,3,3,3,3,3,4]
 def bound : Nat := 1200
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [344091,274436,204808,270341,274433,274439,274439,274447,274433,483329,204803,204801,88285186,274436,344075,204804,204801,344074,483335,8067073835015,87302154,344073,483339,204802,204801,204802,87302149,483337,274433,339969,204804,204801,270340,135185,105971713,200708,204801,123867137,266242,105971722,123867146,274435,27182301186,105971713,123867137,200707,204801,204801,274439,105971723,274435,204805,88215553,105971713,88215570,105971713,204803,31763599361,31763599370,31763599370,27164475398,31763599394,204802,204802,204801,27164475394,105971734,204803,204801,204801,274452,204805,105971738,274436,105971723,274436,7998119477264,27182301189,105971719,204802,204803,274436,105971731,204803,204802,270340,274449,27164475393,105971713,483329,135172,135169,135169,200707,200705,22601207810,274436,88215554,483329,204802,88215553,533472270641004553,204812,204801,8067073835010,483348,204802,204801,204802,483340,274433,204805,331785,331777,331783,331777,483329,7998119477253,483334,274436,331779,7998119477253,483333,274436,7998119477255,204803,204803,274436,274444,483335,204804,204801,270340,344065,135173,135169,31511871489,483329,70389762,31511871490,204803,204802,266242,266243,31511871490,87298055,31763669001,31763669000,31511871498,31511871490,483329,344065,31511871489,135171,135169,135170,200706,200705,200706,200716,200705,204801,123867137,70389762,70389762,204803,204802,266243,88285187,70389764,31761567748,70389770,204804,204801,266243,88285186,31745773573,87298050,31745773578,344065,204804,204801,483339,274433,339969,135172,135169,135169,69406725,274436,344065,204801,270337,335873,413697,479233,65541,65537,65537,131076,131073,131073,196611,5785909395458,22583312386,483329,204802,204802,106110978,413697,479233,274433,6894262550531,204802,204803,274436,413700,483329,413697,88145922,483329,135171,88145921,106041346,200706,204801,106041345,483335,70389763,483329,204804,6958704955394,88145921,70389764,27182370821,204803,204802,266244,22601072643,27182370820,27182370824,483331,88145921,204804,204801,413704,479233,274433,26930642947,135170,135169,26930642945,413697,483329,413697,204801,270337,135173,135169,200709,344073,409601,475137,274433,339969,405505,204801,270337,335873,135169,200705,266241] = 68719476736 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 1200 0 c :=
@@ -3916,9 +2714,9 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x8_4x1
 
 namespace D3x8_4x3
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 11 [3,3,3,3,3,3,3,3,4,4,4]
 def bound : Nat := 11760
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [256,514,1030,131968,263938,527878,8446064] [483346,413700,479233,344068,344065,409604,274448,344079,344065,344065,413697,344071,344066,413700,344078,344065,409604,622593,688129,483329,274437,274433,339973,339969,344066,622606,106180610,344070,344066,405507,124076035,45471772676,45471772686,622593,483329,344068,344065,692240,622593,413697,479233,274436,274433,274433,105197573,413700,483329,344065,409601,475137,204807,270342,344079,344065,413697,344071,344066,409604,413710,344068,344065,270341,274433,159588353,335875,159588360,344066,344066,344072,344065,159588353,413697,344070,344067,413700,413710,159588353,344068,344065,692225,274438,123936769,339974,344065,344065,344090,344065,31763668999,123936801,344068,344065,274447,40926126081,339973,344065,344066,40926126094,106180611,40926126081,344068,40926126084,45471772676,344080,344066,405508,10477124132867,344100,344065,10477124132867,40926126111,344068,344065,692240,274437,274433,339973,339969,339971,339969,106180610,344070,45471772680,344077,344102,344067,344093,344066,344097,344065,692225,274436,274433,274433,339971,339969,106180610,106180609,344068,692241,344069,692272,344067,344066,344082,344065,413697,274437,274433,413710,413716,45470789661,413716,413711,45470789671,413707,413721,692245,274435,274433,274434,105197573,413700,105197599,105197571,413710,692241,274442,274433,274433,105197573,344080,409601,274437,274433,339973,692244,622593,688129] = 246775935926272 := by decide +kernel
@@ -3995,7 +2793,6 @@ def c70 : K 882461160505344 [1074259] [274433,204807,331791,393221,393219,105971
 def c71 : K 882495520243712 [1074260] [135170,45471563777,123867139,45471563777,200708,204801,40926056449,266244,22601207811,22601207810,45471563777,274437,10477106237443,10477106237466,10477106237441,45471563777,40926056464,274437,11640773869570,45471563777,40926056449,200709,204801,204801,22601207811,8131499462659,274435,11640773869581,274448,11640773869571,45471563790,274437,88215555,88215554,45471563777,204803,40890404865,45471563777,533472270641004558,7929131696131,763789312554827790,763789312554827785,45471563786,40890404870,45471563789,40890404865,40890404865,40890404879,45471563777,31763599363,204802,31763599361,533472270641004559,763788083691126792,2681941410447366,195376942730798235649,12814278024410059823710222,11640756043795,31763599365,50055773516281509314562,11640756043780,31763599380,31763599372,11640756043782,11640756043777,533472270641004556,7929131696132,50016569118588163915791,11576384094210,2681941410447369,2978813828268041,2962459095924738,2681941410447364,11576384094209,2681941410447361,136573705123716661264,31763599391,195377206549198143489,5734386761736,2962459095924740,764071753412771841,11576384094210,50016569680434344230927,11576384094210,31763599376,50055773516281509314562,11576384094223,11576384094210,31763599383,31763599375,11576384094227,533472270641004561,2681941410447371,195377206549198143517,764071753412771848,763790278436061211,2963416387158026,50055773516281509314562,31763599406,204803,10477124063233,11640756043779,10477124063233,533472270641004557,7929131696131,2681941410447374,2681941410447369,2981008573202449,195377206549198143498,764071753412771854,764071753412771842,763790278436061203,763790278436061188,763790278436061185,2963416387158029,2963416387158018,50055773516281509314562,10477124063292,204804,204802,204801,11640756043778,533472270641004558,195377206549198143507,50055773516281509314587,45471563789,204805,204801,204801,45471563794] = 882529879982080 := by decide +kernel
 def c72 : K 882529879982080 [1074261,537131,134283] [274433,204807,331790,331778,393218,393219,124063747,763790489728450568,2981215553519624,331799,331778,393218,393219,124063747,763790489728450568,11654512574474,2981215553519617,11654512574478,331792,331778,393218,159715330,124063747,2682152702836744,2981215553519617,124063747,763790489728450562,40926253062,2981215553519625,331785,124063747,2981215553519630,331786,331778,456909986070659083,159715331,124063747,124063745,40926253058,7998119477262,393218,393223,11640805326853,393224,274449,11640756043777,331780,331778,393218,393219,124063747,11640756043789,124063747,11576348639234,11640756043784,10477106434052,11640756043777,10477106434049,11640756043790,331781,124063747,11640756043786,331791,331778,195602385439661686789,456909986070659077,763154760731918337,124063756,124063745,11654512574473,11640756043782,274438,331780,331778,393218,159715330,124063747,123076615,45484408833,2682152702836738,2981215553519617,11576331862018,40926253068,2981215553519626,11576331862018,331781,124063747,2981215553519623,40926253067,331782,331778,456909986070659076,2981073215946753,195530327845623758850,159715330,124063747,124063745,40926253058,7998119477265,393218,7998119477249,195530328932233707531,393220,123076616,2981215553519617,11576331862018,274442,331782,124063747,7998119477267,393218,393219,274447,331782,331778,7998119477267,7998119477250,2682010398228484,274456,393227,45471563781,204803,204804,270342,331780,331778,393218,159715330,124063747,123076615,45471563777,11658807541762,45471563777,764071960393089026,40926253064,45471563780,331781,124063747,45471563789,764071960393089026,40926253058,331782,331778,194147722760020951053,50055696953996938969090,159715330,124063747,124063745,40926253058,45471563786,274438,331782,124063747,40926253064,45471563777,274438,331782,331778,159715336,763790347423842314,2963485374939138,763790347423842310,11640773869572,45471563787,204804,204803,274438,331782,11640773869593,45471563787,204805,204802,270342,274466,11640756043777,45471563777,622593] = 882907837104128 := by decide +kernel
 def c73 : K 882907837104128 [33571,8393,4197,2099,525,263,33,17,9,5,3] [483329,135174,135169,135169,200709,200705,22601207810,274438,274434,622593,88215554,483329,204804,88215553,533472270641004557,195377206549198143491,622593,533472270641004565,195377206549198143491,50055773516281509314564,622605,204806,204801,8067073835010,622621,483340,204802,204801,2981146515341314,2981146515341351,763790278436061186,483340,622593,204804,204801,204802,622618,483329,274433,204807,331789,331777,331783,331777,622598,331780,331777,483329,7998119477255,483335,274438,331778,331777,331784,331777,331788,331777,483329,7998119477255,483337,622593,274438,331781,7998119477255,483335,274438,7998119477259,204803,204805,270342,331778,331777,331784,331777,331788,331777,483329,2981077560983559,483337,274438,159588353,331780,331777,483329,2981077560983559,159588363,483329,274438,331781,2981077560983559,483335,274438,2981077560983563,622594,204804,204803,274438,622608,274438,483342,204806,204801,270342,344065,135175,135169,31511871489,483329,70389762,31511871490,204805,204802,266244,266245,31511871490,87298059,195377224141384187913,2981142002401284,622599,31763668997,31763669004,31511871504,31511871490,483329,344065,31511871489,135171,135169,11645103439873,483329,70389762,11645103439874,204805,204802,266244,266245,11645103439874,87298057,87298050,40889487369,31763669007,31763669004,11645103439888,11645103439874,483329,344065,11645103439873,622593,135173,135169,135170,200708,200705,200706,200727,200705,204801,123867137,70389762,70389762,204805,204802,266245,88285187,70389766,31761567750,70389779,204806,204801,266245,88285186,31745773575,87298052,31745773586,344065,204806,204801,393233,483331,274433,339969,135174,135169,135169,69406727,274438,344065,204801,270337,335873,692225,622593,413697,479233,65543,65537,65537,131078,131073,131073,196613,5785909395458,22583312386,483329,204804,204802,106110978,413697,479233,274433,6894262550531,204804,204803,274438,413709,483329,413697,88145922,483329,135173,88145921,106041346,200708,204801,106041345,483346,70389763,483329,204806,6958704955394,88145921,70389766,27182370830,204805,204802,266246,22601072643,27182370822,27182370835,483340,88145921,204806,204801,7929131696145,413698,479233,274433,26930642947,135172,135169,26930642945,413697,483329,413697,204801,270337,135175,135169,200711,327693,327681,393220,344066,409601,475137,274433,339969,405505,204801,270337,335873,135169,200705,266241] = 36028797018963968 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (cv w c1 (cv w c2 (cv w c3 (cv w c4 (cv w c5 (cv w c6 (cv w c7 (cv w c8 (cv w c9 (cv w c10 (cv w c11 (cv w c12 (cv w c13 (cv w c14 (cv w c15 (cv w c16 (cv w c17 (cv w c18 (cv w c19 (cv w c20 (cv w c21 (cv w c22 (cv w c23 (cv w c24 (cv w c25 (cv w c26 (cv w c27 (cv w c28 (cv w c29 (cv w c30 (cv w c31 (cv w c32 (cv w c33 (cv w c34 (cv w c35 (cv w c36 (cv w c37 (cv w c38 (cv w c39 (cv w c40 (cv w c41 (cv w c42 (cv w c43 (cv w c44 (cv w c45 (cv w c46 (cv w c47 (cv w c48 (cv w c49 (cv w c50 (cv w c51 (cv w c52 (cv w c53 (cv w c54 (cv w c55 (cv w c56 (cv w c57 (cv w c58 (cv w c59 (cv w c60 (cv w c61 (cv w c62 (cv w c63 (cv w c64 (cv w c65 (cv w c66 (cv w c67 (cv w c68 (cv w c69 (cv w c70 (cv w c71 (cv w c72 (ce w c73))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 11760 0 c :=
@@ -4007,13 +2804,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x8_4x3
 
 namespace D3x8_6x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 9 [3,3,3,3,3,3,3,3,6]
 def bound : Nat := 1728
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [344091,274436,204815,270341,274433,274439,274446,274452,274433,483329,204803,204801,88285186,274436,344073,204804,204801,483349,344067,483333,8067073835015,87302152,344071,483335,204802,204801,204802,87302149,483332,274433,339969,204804,204801,270340,135177,105971713,200708,204801,123867137,266242,105971729,123867144,274435,27182301186,105971713,123867137,200707,204801,204801,274439,105971721,274435,204805,88215553,105971713,88215572,105971713,204803,31763599361,27164475409,31763599369,31763599368,27164475396,31763599390,204802,204802,204801,27164475394,105971727,204803,204801,204801,274443,204805,105971733,124063764,105971716,274436,105971721,274436,7998119477262,105971717,204802,204803,274436,105971718,204803,204802,270340,274439,27164475393,105971713,483329,135172,135169,135169,200707,200705,22601207810,274436,88215554,483329,204802,88215553,533472270641004553,204807,204801,8067073835010,483339,204802,204801,204802,483331,274433,204805,331785,331777,331781,331777,483329,7998119477253,483330,274436,483334,274436,204805,204803,483334,204804,204801,344068,135173,135169,31511871489,483329,70389762,31511871490,204803,204802,266242,266243,31511871490,87298055,31511871497,483329,344065,31511871489,135171,135169,135170,200706,200705,200706,200709,200705,204801,123867137,70389762,70389762,204803,204802,88285189,204809,204801,88285188,344070,204804,204801,483332,274433,339969,135172,135169,135169,69406725,344068,204801,270337,335873,413697,479233,65541,65537,65537,131076,131073,131073,22583312387,483329,413698,479233,274433,6894262550531,483330,413697,88145922,483329,135171,88145921,106041346,483330,70389763,483329,27182370819,483330,88145921,413700,479233,274433,26930642947,135170,135169,26930642945,413697,483329,413697,204801,270337,135173,135169,344069,409601,475137,274433,339969,405505,204801,270337,335873,135169,200705,266241] = 68719476736 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 1728 0 c :=
@@ -4025,9 +2821,9 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x8_6x1
 
 namespace D3x7_4x2_5x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 10 [3,3,3,3,3,3,3,4,4,5]
 def bound : Nat := 6552
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [128,258,518,16608,66436,132874] [413718,344068,274440,339973,344065,344071,344071,344079,344065,552961,274435,274433,106180610,344068,413707,274436,274433,413706,552967,105197586,413705,552971,274434,274433,274434,105197573,552969,344065,409601,274436,274433,339972,204817,270341,335877,344071,344082,344067,270340,274433,141762561,335874,141762582,344067,344078,344066,141762561,270339,274433,274433,344071,344078,344067,274437,106110977,106110986,106111007,274445,36344897537,36344897546,36344897546,36344897586,274434,274434,274433,274492,274433,274505,274433,274434,274455,274433,274433,344084,274437,344108,344091,344099,274444,274435,344068,344086,274442,274434,339972,344081,274447,274433,339972,552961,204804,204801,204801,270339,270337,27182505986,344068,106110978,552961,274434,106110977,274458,274433,552984,552980,274434,274433,274434,552972,344065,274437,401417,401409,401415,401409,552961,552977,344068,401411,552975,344068,274445,274435,344068,344076,552967,274436,274433,339972,413697,204805,204801,270340,270337,552985,270338,270337,274434,552984,88285186,274437,335876,335874,552961,106180619,552970,88285196,36327071771,552971,88285188,274435,274434,335874,335875,106180611,105193479,106180617,105193490,36344967177,36344967176,553004,413697,274436,274433,204817,204801,204802,270338,270337,270338,270348,270337,274433,141762561,88285186,88285186,274435,274434,335875,106180611,88285188,36342865924,88285194,274436,274433,335875,106180610,36327071749,105193474,36327071754,413697,274436,274433,552971,344065,409601,204804,204801,204801,87302149,344068,413697,274433,339969,405505] = 483989127168 := by decide +kernel
@@ -4069,7 +2865,6 @@ def c35 : K 970662608896 [4209,2105,1053,527,66,536] [344065,135174,135169,20070
 def c36 : K 1717986918400 [4296,17188,68756] [65537,65537,131078,131073,196613,5785909395458,196611,5785909395458,552961,22583312386,204804,204802,552975,552979,204802,204802,106110979,36344897573,552961,413697,204804,204801,274433,204806,552983,413703,274437,141832222,413709,552961,274437,413703,204802,204804,270341,413725,413711,274437,141762561,141762571,413697,274437,413703,552961,204804,204802,274437,413697,131076,131073,135170,196611,5785909395458,196612,5785909395458,22583312386,204804,204802,204867,204802,106110979,204843,204802,106110978,413721,204804,204801,274433,204806,413745,413710,274437,413725,413711,274437,413713,413702,413717,274437,413703,204802,204804,270341,413725,274437,102039560,413717,274437,413703,204803,204803,270341,413725,274437,413705,204804,204802,274437,413697,552961,88145920,135171,88145921,200709,204801,106041345,200716,204801,204803,552992,200708,204801,204801,70389763,204806,70389765,552970,70389762,70389763,552971,88145921,70389765,204810,266246,27181387779,266253,266260,88145944,88145944,552971,204806,266246,552969,266243,27182370818,552971,266245,552983,22601072644,27182370827,553018,27182370821,27182370828,204808,204803,266243,266259,141762575,266245,22601072644,22601072671,22601072660,9299730432045,9299730432015,9299730432009,9299730432010,9299730432001,9299730432009,553036,204805,204801,22601072642,552975,88145921,204805,204801] = 1729261207552 := by decide +kernel
 def c37 : K 1729261207552 [68757,34379,8595] [135171,135170,135170,200706,200706,27164610563,200732,200706,27164610563,141692943,106041347,200706,204801,106041345,200717,204801,36344827905,200720,204801,204801,70389763,70389762,204804,6958704955395,70389762,70389763,70389772,70389762,327697,327682,327683,70389774,327682,327683,70389773,327683,70389777,204811,6958704955395,36309176322,27181387778,36309176329,36309176323,36309176326,327691,327682,327683,26929725446,36309176329,327682,327683,26896302088,36309176329,327682,36309176321,36309176338,27182370827,204803,204803,266243,266242,266253,27182370817,266251,26929725476,27182370855,27182370855,9303487741960,27182370849,27182370828,204809,204802,266244,266242,9304311730182,266245,26929725452,26929725457,26929725444,26929725451,26929725443,26929725451,9304311730195,26358382613,9304311730209,9303487741959,9303487741954,9304311730183,9304311730201,9304311730190,204812,204801,26929725451,26929725442,26929725443,204910,327691,327691,327692,26930708481,327693,26930708490,204803,204804,327687,327691,327696,204817,204803,327688,327697,9303739400205,204810,204802,204818,204801,552972,413697,135173,135169,135169,200708,200705,70389762,413697,204805,552976,70389765,552970,204806,552988,413708,204802,204804,102039574,141762562,413712,552961,204804,204802,413708] = 1735166787584 := by decide +kernel
 def c38 : K 1735166787584 [2149,1075,269,135,17,9,5,3] [274433,135174,135169,26930642945,413697,135170,135169,135172,69406726,274437,327682,327686,327693,413700,274437,327683,36308193292,36308193282,327684,413704,274437,327684,413706,327691,69406730,69406724,327683,36309176332,36309176322,327684,413704,141692929,274437,327684,105185288,141692930,413700,327691,141692935,69406728,69406723,327684,36308193293,327684,105185288,274443,274445,327697,413700,552961,135172,135169,135170,69406726,274437,327697,69406727,69406724,106041351,413711,204801,270337,135174,135169,200710,327691,65543,65537,65538,131076,131073,131074,196611,5785909395458,196612,5785909395458,22583312386,22583312386,204802,204802,106110979,456628502470590469,456628502470590472,204806,204802,106110978,456628502470590470,413700,204804,204801,274433,6894262550532,204802,204804,270341,413702,274437,413702,274437,413701,204803,204803,270341,413702,274437,413701,204804,204802,274437,413697,131077,131073,135169,141623297,22583312386,22583312386,204802,204802,106110979,456628502470590469,456628502470590473,9304293834754,141623297,413697,204804,204801,274433,6894262550532,204802,204804,270341,413703,274437,36291280897,413700,274437,413701,141623297,204804,204802,274437,413697,88145922,88145922,135171,88145921,106041347,200706,204801,106041345,200715,204801,2381912678203393,200716,204801,204801,70389763,70389762,204804,6958704955395,70389762,70389763,70389765,70389762,88145923,70389765,204809,6958704955395,266243,27181387778,266246,106172419,88145924,2381908131577864,27182370826,204803,204803,266243,266242,266246,27182370817,266247,22601072644,27182370821,27182370830,27182370830,27182370826,204807,204802,266244,266242,266248,22601072643,9303772758022,9303772758033,9303772758031,204811,204801,22601072642,1783705086722056,88145924,204805,204801,135181,36326932481,106041346,36326932481,200708,204801,204801,70389763,70389761,36326932481,27182370818,204804,204802,266244,266241,266247,9299730432004,27182370821,156101030524849618946,9299730432008,27182370821,27182370826,204808,204801,9299730432002,1783705086722056,36326932484,204805,204801,413706,135173,135169,135169,200708,200705,70389762,413697,204805,1764935794360324,70389765,70389768,6894262550534,204802,204804,413718,204803,204803,413712,204804,204802,413706,274433,26930642948,135170,135169,26930642945,413697,135171,135169,9304060002305,413697,135172,135169,135170,69406726,274437,69406741,69406724,106041349,413707,204801,270337,135174,135169,200710,552971,344065,409601,65542,65537,65537,131077,131073,131073,196612,18019909634,413697,204805,88285186,344065,409601,70320130,413697,135172,70320129,88215554,1483465112616966,70320133,88215553,413697,344065,409601,204801,22349414403,135172,135171,200710,262149,262145,344065,204806,106041345,22349414406,106041345,344065,413697,344065,274433,339969,405505,204801,270337,335873,135169,200705,266241] = 35184372088832 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (cv w c1 (cv w c2 (cv w c3 (cv w c4 (cv w c5 (cv w c6 (cv w c7 (cv w c8 (cv w c9 (cv w c10 (cv w c11 (cv w c12 (cv w c13 (cv w c14 (cv w c15 (cv w c16 (cv w c17 (cv w c18 (cv w c19 (cv w c20 (cv w c21 (cv w c22 (cv w c23 (cv w c24 (cv w c25 (cv w c26 (cv w c27 (cv w c28 (cv w c29 (cv w c30 (cv w c31 (cv w c32 (cv w c33 (cv w c34 (cv w c35 (cv w c36 (cv w c37 (ce w c38)))))))))))))))))))))))))))))))))))))))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 6552 0 c :=
@@ -4081,9 +2876,9 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x7_4x2_5x1
 
 namespace D3x7_4x1_5x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 9 [3,3,3,3,3,3,3,4,5]
 def bound : Nat := 2016
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [64,130,262,4208] [274448,344067,274436,344078,274434,274434,204805,270340,27163492353,270348,274433,270338,274433,88285194,88285199,274436,274454,274446,274462,274434,274442,274433,204804,204801,88285186,274436,274449,274434,204809,204801,88285186,274436,274450,274434,344065,204804,204801,344086,344078,87302161,344078,344071,87302162,344067,204812,204801,204802,87302148,344067,87302155,87302146,204809,204801,204801,274433,339969,204804,204801,270340] = 1895825408 := by decide +kernel
@@ -4091,7 +2886,6 @@ def c1 : K 1895825408 [4209] [135174,105971713,200708,204801,266243,266242,10597
 def c2 : K 1912602624 [2105,1053,527] [344065,135173,135169,200708,200705,200735,200705,204802,200724,200705,204801,70389770,204805,266244,266242,266243,88285201,88285198,70389770,70389809,70389775,204803,204802,266242,266243,88285187,87298055,88285196,88285189,87298063,204855,204801,266243,88285186,87298055,88285187,344088,204804,204801,135180,135169,135170,200706,200705,200706,200718,200705,204801,70389768,70389762,204803,204802,266242,266243,88285187,70389764,70389769,70389769,204804,204801,266243,88285186,87298053,87298058,344068,204804,204801,135179,135169,135169,200707,200705,200705,70389762,70389761,204804,204801,88285186,70389764,344065,204804,204801,274440,339969,135172,135169,135169,69406725,274436,344065,204801,270337,335873] = 2147483648 := by decide +kernel
 def c3 : K 2147483648 [33] [413697,65542,65537,131077,131073,196612,5785909395458,196611,5785909395458,22583312386,204803,204802,204823,204802,106110978,413710,204803,204801,274433,204805,413714,274436,413706,413707,274436,413699,204802,204803,270340,413716,274436,413702,204803,204802,274436,413697,131076,131073,135169,196611,5785909395458,22583312386,204803,204802,204829,204802,106110978,413706,204803,204801,274433,204805,413722,413707,274436,102039557,413708,274436,413702,204802,204803,270340,413700,274436,413700,204803,204802,274436,413697,88145922,135172,88145921,200708,204801,106041345,200711,204801,204802,200723,204801,204801,70389763,204805,70389764,70389767,70389762,88145926,70389764,204806,266245,27181387778,266248,88145932,88145934,204811,266245,266247,27182370817,266249,27182370839,27182370826,27182370835,27182370823,204804,204802,266243,266254,22601072643,22601072664,22601072646,204848,204801,22601072642,88145930,204804,204801,135177,135170,135169,200706,200706,27164610562,106041351,200706,204801,106041345,200713,204801,204801,70389763,70389761,204804,6958704955394,70389762,70389762,327690,327682,26929725445,70389765,70389768,27182370821,204803,204802,266243,266241,266245,26929725450,27182370818,26929725447,26929725447,27182370827,27182370826,27182370824,204806,204801,26929725449,26929725442,204834,327689,327689,26930708481,327688,26930708488,204803,204803,204821,204802,204811,204801,413704,135172,135169,135169,200707,200705,70389762,413697,204804,70389774,204806,413718,204802,204803,413708,204803,204802,413703,274433,135173,135169,26930642945,413697,135170,135169,135171,69406725,274436,413700,274436,413702,69406734,69406723,274441,274439,413708,135171,135169,135170,69406725,274436,69406735,69406723,106041347,413704,204801,270337,135173,135169,200709,65548,65537,65537,131076,131073,131073,196611,5785909395458,22583312386,22583312385,204802,204802,106110978,413698,204803,204801,274433,6894262550531,204802,204803,413700,204803,204802,413700,88145922,88145921,135171,88145921,106041346,200706,204801,106041345,200709,204801,204801,70389763,70389761,204804,6958704955394,88145922,27182370821,204803,204802,22601072646,204810,204801,22601072642,88145924,204804,204801,413700,135172,135169,135169,200707,200705,70389762,413697,204804,1764935794360323,6894262550532,204802,204803,413700,204803,204802,413700,274433,26930642947,135170,135169,26930642945,413697,135171,135169,135170,69406725,69406733,106041347,413701,204801,270337,135173,135169,200709] = 4294967296 := by decide +kernel
 def c4 : K 4294967296 [17,9,5,3] [344065,409601,65541,65537,65537,131076,131073,131073,196611,18019909634,413697,204804,88285186,344065,409601,70320130,413697,135171,70320129,88215554,1483465112616965,88215556,413697,344065,409601,204801,22349414403,135171,135171,200709,344068,204805,106041345,344069,413697,344065,274433,339969,405505,204801,270337,335873,135169,200705,266241] = 68719476736 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (cv w c1 (cv w c2 (cv w c3 (ce w c4)))))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 2016 0 c :=
@@ -4103,13 +2897,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x7_4x1_5x1
 
 namespace D3x7_5x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,3,3,3,3,3,5]
 def bound : Nat := 640
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [204826,413708,204802,204801,274433,204804,413713,274435,413701,204802,204802,274435,413697,135173,88145921,200707,204801,106041345,200712,204801,204801,70389770,88145927,70389763,204808,22601072665,27182370825,27182370824,204806,204801,22601072642,88145928,204803,204801,413702,135171,135169,135169,200706,200705,70389762,413697,204803,204812,102039560,413702,204802,204802,413699,274433,135172,135169,26930642945,413697,135170,135169,135170,69406724,69406730,106041346,413700,204801,270337,135172,135169,200708,344068,409601,65540,65537,65537,131075,131073,131073,18019909635,413697,344066,409601,70320130,413697,135170,70320129,88215554,413698,344065,409601,204801,22349414403,135170,135171,344068,413697,344065,274433,339969,405505,204801,270337,335873,135169,200705,266241] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 640 0 c :=
@@ -4121,13 +2914,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x7_5x1
 
 namespace D3x6_4x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 7 [3,3,3,3,3,3,4]
 def bound : Nat := 231
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [344092,204802,135172,70320129,70320140,88215553,344077,135170,135169,135169,204807,135172,344078,204803,22349414405,344066,135170,135170,200707,204805,88215553,344065,274433,339969,65539,65537,65537,131074,131073,131073,52494339,344065,135171,135169,70389763,344066,274433,339969,204801,270337,335873,135169,200705,266241] = 2097152 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 231 0 c :=
@@ -4139,13 +2931,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x6_4x1
 
 namespace D3x6_4x2
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,3,3,3,3,4,4]
 def bound : Nat := 720
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [204829,483351,204803,204801,483329,274433,204804,274450,123936769,274441,483329,204803,204801,135173,88145921,200707,204801,483343,70389775,483336,88145921,70389763,204810,22601072661,483366,88145921,204803,204801,135178,135169,200707,200705,200706,200705,70389762,204804,70389770,204808,31745773589,204804,204819,204802,204818,204801,483329,274433,135172,135169,274448,274446,69406733,123867148,274435,69406740,31744790531,274438,483334,135171,135169,135169,69406724,204806,270337,135172,135169,200708,344070,65541,65537,131076,131073,196611,196610,18019909634,204804,204808,88285186,344070,204803,131075,131073,135169,123797505,18019909634,204804,123797515,344065,204803,70320130,135171,70320129,88215569,70320144,70320140,135187,31745703937,88215554,31745703937,344086,135171,135169,135169,204809,135173,262153,344072,204804,262146,22349414401,31710248961,262147,344068,204804,344068,135170,135171,200708,262146,262155,344069,204804,262147,8131247669252,344066,135171,135170,200708,204806,88215553,344065,483329,274433,339969,65540,65537,65537,131075,131073,131073,52494343,344065,135172,135169,196611,70389762,52494340,344067,274433,339969,204801,270337,335873,135169,200705,266241] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 720 0 c :=
@@ -4157,16 +2948,15 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x6_4x2
 
 namespace D3x6_4x3
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 9 [3,3,3,3,3,3,4,4,4]
 def bound : Nat := 2223
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [32,132,266] [274461,483333,548865,344065,274436,344070,483335,552961,483329,204805,270340,270343,274433,123936769,552969,88285199,274442,31763669003,31763669002,552966,274436,552979,274435,274433,483338,548865,344065,204804,204801,344074,483338,87302159,141762570,344067,9308892045314,483339,552961,483329,274433,339969,204804,204801,270340,135184,200709,266244,266243,552961,274454,552991,274436,552961,274435,200708,204801,123867137,266242,123867175,274435,274433,123867164,274436,274434,123867137,552961,204805,88215553,88215567,552972,552979,88215555,204819,31763599361,31763599370,31763599373,31763599367,31763599428,552961,204804,204801,141762583,552998,204803,204801,204801,552974,274439,204805,274471,141762561,141762574,274446,124063756,36023111681,274455,552965,204803,204802,270340,552980,274439,204814,204801,270340,483329,548865,344065,135173,135169,200708,200705,483343,200706,200705,204802,141692929,483342,70389762,204805,266244,266242,483329,483343,70389768,31745773589,483333,70389764,204803,204802,266242,266243,88285187,36309176333,88285187,36057649154,36309176328,31763668996,36309176321,31763668993,36309176334,483329,344065,204804,204801,552969,483329,274433,339969,135172,135169,135169,69406725,274436,344065,204801,270337,335873] = 2952790016 := by decide +kernel
 def c1 : K 2952790016 [2136] [65537,131078,196613,274444,552968,196612,274451,274446,274433,552969,204805,553003,552969,552968,204812,204802,8131498344457,8131498344461,8131498344455,141762586,141762571,553038,204804,204801,552961,204803,204801,274433,204805,274463,274458,552961,204803,204802,270340,552970,274449,204804,204801,131077,135169,123797505,196611,141692951,123797505,141692929,204805,22600089602,22600089609,31727878154,9299729448999,123797582,204802,204802,204801,2384176125968385,123797525,123797532,204804,204801,204802,204801,123797505,274433,204805,123797519,274440,31745703957,123797509,274436,204802,204803,270340,274463,31727878145,274446,123797505,204804,204801,552961] = 2986344448 := by decide +kernel
 def c2 : K 2986344448 [4274] [135173,88145921,200708,204801,552976,200707,204801,204801,70389798,88145924,88145921,88145931,552968,70389764,552965,70389763,70389761,88145930,70389764,204806,88145930,88145921,88145931,88145932,88145935,8131246686209,141762566,141762576,88145923,8131246686261,8131246686265,8131246686215,88145966,88145943,552971,204805,141762576,553059,204804,204801,552983,22601072642,552983,22601072643,552982,88145930,204804,204801,135177,31763529729,200708,204801,31763529743,200706,204801,204802,31763529748,70389763,31763529729,204804,204801,266243,36309176330,31763529753,31763529736,36309176327,36309176347,36309176331,36309176333,36309176321,31763529735,36309176324,204815,266245,266251,266259,204939,204802,266243,141824010,266244,141824010,8131499327491,8131499327552,8131499327501,8131499327495,204833,204801,266244,8131499327500,8131499327512,8131499327501,8131499327495,8131499327499,31763529750,204804,204801,552969] = 3003121664 := by decide +kernel
 def c3 : K 3003121664 [4275,1069,535,67,17,9,5,3] [135173,135169,200708,200705,200706,200705,200707,200705,70389762,204805,70389779,204807,36309176339,204813,204857,204824,204803,204824,204802,204826,204801,552961,135172,135169,135169,200707,200705,70389762,70389761,204804,552983,70389764,204809,553005,204803,204802,204823,204801,274433,135173,135169,274471,274454,141692957,274436,2383071782699019,141692929,274446,69406736,36308193301,124059659,36308193281,274446,36005281803,274447,69406748,36308193283,274437,274450,552967,135171,135169,135170,69406725,274436,274449,69406748,69406723,274441,135182,135169,135169,69406725,204807,270337,135173,135169,200709,483335,548865,344065,65542,65537,131077,131073,196612,196610,483329,18019909634,204805,483338,204803,88285187,483339,344065,204804,131075,131073,135170,141623297,196611,18019909634,204805,141623313,204804,88285186,344073,204804,483329,70320130,135172,70320129,483350,70320132,88215553,70320158,70320146,483335,483346,135176,36309106689,88215555,36309106689,22080061450,610067622399180830,36309106689,31763599377,36309106692,31763599361,36309106711,2383076094312450,483335,344065,135172,135169,135169,483342,204801,135174,262155,262148,483334,262148,344067,204805,262146,262157,22349414402,123936777,262148,344069,483329,204805,262148,22349414405,344066,135170,135172,200709,262146,262153,156177311343066677253,9299478773761,156177311343066677250,262148,344069,204805,123867137,262148,9299478773761,123867137,344065,204805,262148,9299478773765,344066,483329,135172,135170,200709,204812,88215553,344065,552961,483329,274433,339969,65541,65537,65537,131076,131073,131073,52494348,344065,135173,135169,196612,70389762,52494341,344071,274433,339969,204801,270337,335873,135169,200705,266241] = 68719476736 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (cv w c1 (cv w c2 (ce w c3))))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 2223 0 c :=
@@ -4178,13 +2968,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x6_4x3
 
 namespace D3x6_5x2
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,3,3,3,3,5,5]
 def bound : Nat := 1080
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [204834,483340,483346,204803,204801,483329,274433,204804,274446,123936769,274438,483329,204803,204801,135173,88145921,200707,204801,483338,483348,70389763,483337,88145921,70389763,204807,483377,88145921,204803,204801,135176,135169,200707,200705,200706,200705,70389762,204804,204810,204817,204808,204802,204811,204801,483329,274433,135172,135169,123867168,274435,31744790541,483333,135171,135169,135169,69406724,204803,270337,135172,135169,200708,344067,65541,65537,131076,131073,196611,18019909634,204804,344070,131076,131073,135169,123797505,18019909634,204804,123797510,344065,204803,70320130,135171,70320129,135185,31745703937,88215554,31745703937,344073,135171,135169,135169,204802,135173,262153,344068,344066,135170,135171,200708,344068,204804,344068,135171,135170,344068,483329,274433,339969,65540,65537,65537,131075,131073,131073,52494339,344065,135172,135169,70389763,344066,274433,339969,204801,270337,335873,135169,200705,266241] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 1080 0 c :=
@@ -4196,9 +2985,9 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x6_5x2
 
 namespace D3x5_4x3_5x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 9 [3,3,3,3,3,4,4,4,5]
 def bound : Nat := 3765
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [64,130,262,4208] [274453,483335,274434,274433,483342,274442,483335,483343,274434,274434,483333,204805,270340,27163492353,270350,274433,123936769,270346,274433,274433,274464,274471,274433,274451,274481,274434,274448,274433,483341,204803,204801,204801,270338,270337,483354,274435,274441,483345,483341,274434,274434,483336,204805,483460,204802,204802,204801,483352,483339,483351,204804,204801,483339,483352,483342,483396,204802,204801,204802,123936812,123936779,123936781,483329,274433,204805,483357,274436,483339,204808,204803,274454,483344,204804,204801,270340,483340] = 1895825408 := by decide +kernel
@@ -4214,7 +3003,6 @@ def c9 : K 5150605312 [4403] [413697,131076,135169,135169,196611,413727,413787,4
 def c10 : K 5167382528 [2202] [135173,70320129,413724,413723,70320178,413713,135171,31745703937,31745703983,31745704037,31745703984,31745703967,31745703946,31745703952,135190,135171,135169,106041439,106041369,106041367,106041381,106041360,123994132,31441813528,123994149,123994144,123994152,31441813508,414022,135171,135170,135169,413722,123994115,413710,123994137,413698,123994134,31781552132,413700,413717,413732,413724,413737,413744,413709,413717,413815] = 5200936960 := by decide +kernel
 def c11 : K 5200936960 [2203,551,69,35] [135173,135169,413712,413709,413724,135170,135169,135171,413709,413717,135171,135169,135170,106041395,413697,204801,135174,413756,204811,413734,204811,123994156,106110986,413723,204805,135175,135172,200709,413715,204811,106111016,413707,204805,135176,135171,200709,123994142,122945540,204816,106041345,106041363,204805,413702,135173,135169,200709,483329,65540,65538,65537,131075,131074,131073,196610,27146715138,196610,483329,18019909635,483329,204804,204801,1781428468776963,483330,483335,6958687059973,204803,204802,483346,204805,204802,483329,204804,105971714,131075,135169,105971713,196611,18019909635,18019909633,204804,204801,27164475395,105971730,204804,204801,105971726,204805,204802,204803,105971713,483329,70320131,483329,135170,70320129,483355,70320132,483357,483350,483333,27182301193,135170,27182301185,27182301234,27182301194,27182301194,27182301187,27182301258,483329,135173,135169,483341,483362,483353,135177,135169,135171,123867159,483350,135172,135169,135169,483342,204804,135174,106168333,483337,106168324,483344,262149,262145,106168331,106168321,483329,204820,106168324,106168328,123936770,262149,262145,106168323,483340,204805,262149,262145,106168323,483330,483345,204808,135175,135172,200709,204815,123867137,204812,204812,483333,135172,135170,200709,204812,135177,135169,200709,413697,479233] = 8589934592 := by decide +kernel
 def c12 : K 8589934592 [9,5,3] [274433,65542,65537,131077,131073,483346,413697,131074,131073,135171,413712,483329,413697,52494338,135174,196613,196610,483329,413697,483344,413697,52494346,413713,483334,413697,52494341,135171,135171,196610,196611,413697,70389764,413714,31745773606,413705,413712,483329,413697,274433,135173,135169,65549,65537,65539,131074,131073,131075,413710,131075,131073,135170,123797505,413705,52494338,52494339,135171,135171,196610,196611,413697,70389764,52494341,413700,52494345,413706,52494341,135172,135170,196611,196612,70389763,31727878150,31727878146,31727878156,31727878156,413697,274433,135173,135169,483338,413697,204801,270337,65541,65537,65537,51511302,204805,274433,135169,200705,266241] = 68719476736 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (cv w c1 (cv w c2 (cv w c3 (cv w c4 (cv w c5 (cv w c6 (cv w c7 (cv w c8 (cv w c9 (cv w c10 (cv w c11 (ce w c12)))))))))))))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 3765 0 c :=
@@ -4226,14 +3014,13 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x5_4x3_5x1
 
 namespace D3x5_4x2_5x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,3,3,3,4,4,5]
 def bound : Nat := 1215
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [8] [413728,274434,204804,106111005,413709,204802,204801,204801,274439,204804,413710,274435,413706,204802,204802,270339,274437,106110977,413697,135173,200708,200725,204801,106041345,200715,204801,204801,70389779,70389774,70389761,70389778,204811,27182370827,27182370824,27182370817,27182370841,27182370829,27182370823,204803,204801,204850,204817,204802,204810,204801,413702,135171,135169,135169,200706,200705,200705,70389763,413697,204803,204801,413710,413698,204804,413711,204802,204802,413700,274433,135172,135169,413714,274455,413703,135170,135169,135170,69406724,69406731,106041346,413700,204801,270337,135172,135169,200708,65545,131077,196612,196611,196610,204828,204853,204801,204822,204802,204803,131076,135169,105971713,196610,27164475420,105971745,204803,204801,105971723,105971727,204804,204802,105971713,131075,135169,135169,196610,204852,204852,204801,204814,204802,204803,135173,70320129,70320172,135177,27182301185,27182301248,135170,135170,135169,135265,135169,135197,135169,135170,135186,135169,135169,204812,135173,204834,204820,135171,135171,204810,204809,135172,135170,200708,204809,135175,135169,200708,413697,65540,65537,65537,131075,131073,131073,18019909635,413697,204805,413698,70320130,413697,135170,70320129,413712,413698,413701,135172,135169,413707,413706,135170,135169,135170,413700,204801,135173,262162,413698,204809,413703,204804,135173,135171,413703,135172,135169] = 33554432 := by decide +kernel
 def c1 : K 33554432 [9,5,3] [274433,65541,65537,131076,131073,413705,131074,131073,135170,413706,52494338,135173,196612,196610,413697,413713,52494340,135171,135170,196610,196611,70389763,413724,274433,135172,135169,65544,65537,65538,131074,131073,131074,131078,131073,135169,105971713,52494338,52494338,135171,135170,70389766,135178,135169,70389764,274438,135172,135169,413700,204801,270337,65540,65537,65537,51511301,274436,135169,200705,266241] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (ce w c1))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 1215 0 c :=
@@ -4245,13 +3032,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x5_4x2_5x1
 
 namespace D3x5_4x2_7x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,3,3,3,4,4,7]
 def bound : Nat := 1568
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [413729,204805,106110997,413698,274434,204804,413708,413698,413698,135173,200708,200717,204801,106041345,70389777,204822,27182370827,204823,413707,274434,135172,135169,413707,413701,413698,204801,270337,65545,131077,196612,196611,204820,204825,131079,135169,105971713,27164475415,105971721,204805,105971714,135174,70320129,135182,27182301185,27182301201,135173,135169,204814,135173,413718,274434,65541,65537,131076,131073,413703,413698,52494338,135173,196612,413698,413706,413701,274433,413701,204801,270337,135172,200705,266241] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 1568 0 c :=
@@ -4263,13 +3049,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x5_4x2_7x1
 
 namespace D3x5_4x1_5x1_6x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,3,3,3,4,5,6]
 def bound : Nat := 1782
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [274477,274434,204804,204852,204801,204814,204801,204801,274434,204804,274446,274438,204803,204802,204806,204801,135175,200708,200724,204801,200714,204801,204801,70389781,70389774,70389761,70389778,204806,204856,204801,204821,204812,204802,204806,204801,135174,135169,200707,200705,200710,200705,204801,70389763,204804,266243,204811,204801,204815,204808,204802,204806,204801,135172,135169,135169,70389763,70389761,204805,274444,135172,135169,135204,135169,135170,135174,135169,135169,204803,270337,135172,135169,65545,131077,196612,196611,196610,204827,204834,204801,204812,204802,204803,131076,135169,196611,196610,204850,204815,204801,204813,204802,204803,131075,135169,135169,204836,204820,135176,70320129,135201,135170,135242,135170,135169,135191,135169,135188,135169,135170,135174,135169,135169,204803,135173,204818,204807,135171,135171,135177,135170,135177,135169,65544,65537,131076,131073,196611,18019909634,204804,204810,131076,131073,135169,18019909635,204804,204811,70320133,135171,70320129,135181,135170,135169,135186,135169,135179,135169,135170,135174,135169,135169,204802,135173,135184,135171,135177,135170,135175,135169,65542,65537,65537,70320131,70320129,135173,135169,204815,135173,274456,65541,65537,131076,131073,131080,131073,135170,131078,131073,135169,52494339,135173,196612,135183,135170,70389766,135178,135169,70389763,274436,135172,135169,65541,65537,65538,52494341,52494338,274436,65543,65537,65537,52494340,52494337,274435,204804,270337,65540,65537,65537,135172,200705,266241] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 1782 0 c :=
@@ -4281,13 +3066,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x5_4x1_5x1_6x1
 
 namespace D3x4_4x4
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,3,3,4,4,4,4]
 def bound : Nat := 1280
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [413721,479233,204804,106110989,483334,413697,479233,483340,413706,479233,204804,413703,123936787,413697,483329,413697,135173,88145921,200707,204801,106041345,123936778,106041345,483329,483344,88145921,483342,204804,22601072663,483367,88145921,204803,204801,483338,413700,479233,135173,483355,483367,483343,483354,413697,479233,135172,135169,413720,123867157,123867152,413707,483329,413697,204801,135173,413722,204804,483339,413697,135172,135169,200708,344070,409601,475137,65542,131077,483337,344065,131088,135170,105971713,105971739,483329,344065,131075,135169,135169,31511871489,483371,344065,52494339,344065,483344,483335,344078,135173,123867174,27164475405,88215553,31512002562,27164475394,31763599361,27164475402,27164475401,27164475394,27164475401,27164475399,27164475434,483339,344065,135172,135169,483348,8067074818049,483329,344065,8067074818049,344095,483329,483342,8067074818050,8067074818051,344065,135173,344075,483329,135171,135170,344082,413697,479233,344065,409601,204801,65541,65537,413711,344065,123797518,344078,413702,344065,483329,413697,344065,135169,200705,65541,65537,131077] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 1280 0 c :=
@@ -4299,9 +3083,9 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x4_4x4
 
 namespace D3x4_4x5
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 9 [3,3,3,3,4,4,4,4,4]
 def bound : Nat := 4032
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [64,130,262,2104] [483352,548865,344065,483339,344066,552961,483329,204805,552973,552986,552983,552991,483329,548865,344065,204804,204801,483336,344066,344065,344075,8067073835013,483332,344076,141762568,141762576,344067,483335,552961,483329,552980,552968,344073,344083,552968,483329,548865,204805,483350,483340,88285186,483329,36327071766,36327071753,483335,483339,483349,483343,552961,483329,344065,204804,204801,552979,483329,548865,483342,552961,483329,135174,105971713,200708,204801,123867137,105971733,123867149,123867156,105971721,123867137,552961,204805,88215553,105971713,88215565,552968,105971713,88215555,204809,31763599361,31763599372,31763599361,27164475398,31763599364,27164475394,31763599364,9304293834783,31763599382,552961,105971713,204803,204801,204801,610070998528688130,552980,105971713,105971736,552968,552988,105971713,204805,553167,105971713,204804,204801,105971744,105971719,105971729,552967,552985,552978,105971713,204805,105971727,105971721,141762576,105971713,141762574,105971784,552961,204803,204802,552977,552980,552988,552979,27164475393,552970,105971716,483329,548865] = 1912602624 := by decide +kernel
@@ -4309,7 +3093,6 @@ def c1 : K 1912602624 [2105] [344065,135173,135169,31511871489,483329,344085,344
 def c2 : K 1946157056 [1053,527,33,17,144,290,582] [135174,552975,344084,123867155,123867147,344070,552961,553066,552982,552989,552996,552979,344065,344090,344074,344065,552966,552988,344067,552969,552979,552989,344065,483329,548865,135172,135170,483358,483352,483343,483340,141692951,141692943,141692968,141692957,483329,483345,88215554,483329,88215577,88215562,88215553,483334,483339,483343,483340,88215553,36327002164,36327002147,36327002122,36327002119,36327002181,483329,483344,483343,483340,483395,483346,483333,483355,483337,483348,552961,483329,344065,135172,135169,135169,483351,344066,344065,483348,552961,483329,483343,548865,552965,483329,344065,204801,135174,483351,483339,344071,204805,141692929,141692960,344065,483329,204805,483346,483358,88285186,483329,344071,552961,483329,135172,135170,200709,483358,548865,483339,548865,204805,88215553,344065,413697,479233,544769,344065,409601,475137,65537,131078,552991,413697,552983,344065,409601,131075,135171,123797505,123797537,106041346,123797534,344065,123797538,344066,344065,552967,413697,131075,135170,135169,36093100033,88215554,36093100034,413697,344065,409601] = 9529458688 := by decide +kernel
 def c3 : K 9529458688 [583,73,37,19] [552987,413697,344075,409601,52494341,344110,344085,344074,344065,552966,413697,52494340,413697,552975,22601072648,552988,22601072643,552969,413697,344065,409601,413727,344065,552961,52494341,552992,344065,413697,344065,135174,31727878156,344102,344091,344069,344065,31727878154,31727878145,141692929,141692946,344078,141692957,344067,141692937,31727878149,106041345,36093231106,106041353,8131499327493,8131499327489,106041346,106041356,106041353,106041361,106041393,31727878147,36344827905,31727878164,8131499327491,36344827905,8131499327531,8131499327496,8131499327489,36344827908,31727878148,31727878146,31727878163,31727878145,8131499327491,8131499327530,8131499327496,8131499327489,8131499327492,9170863718435,9170863718428,344069,31727878148,344065,610351369698803715,344114,31727878149,344108,31727878150,31727878157,344088,31727878149,31727878162,8131499327533,8131499327489,344071,552961,413697,135173,135169,552980,9239869325319,552961,413697,9239869325313,413721,121831437,413698,121831426,552961,605548620767363074,413697,88215554,9239869325315,88215553,9239869325315,413697,413717,413717,413719,413713,413725,552962,552988,9239869325314,9239869325315,552992,552973,413697,9239869325317,552985,413697,9239869325313,344065,409601,135174,413747,344065,552961,135171,135171,553004,344065,413697,344065,483329,548865,413697,479233,344065,409601] = 17179869184 := by decide +kernel
 def c4 : K 17179869184 [5,3] [204801,65542,65537,483357,413697,344065,204805,413720,344065,483329,413697,344065,51511326,413720,344065,141623297,204805,9308856254466,141623317,344065,413697,344065,483350,413697,344065,552961,483329,413697,344065,135169,200705,65542,65537,131078] = 68719476736 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (cv w c1 (cv w c2 (cv w c3 (ce w c4)))))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 4032 0 c :=
@@ -4321,9 +3104,9 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x4_4x5
 
 namespace D3x4_4x4_6x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 9 [3,3,3,3,4,4,4,4,6]
 def bound : Nat := 6000
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [64,130,262,4208] [483351,344068,483348,344066,344073,483329,204805,88285219,483495,204803,204801,204801,88285189,483329,483357,483348,344065,204804,204801,483352,344066,344065,483345,344067,8067073835013,483330,344080,344075,344065,344086,344069,483331,204802,204801,204802,344071,123936796,123936782,123936770,483329,344116,344087,344075,344065,483329,204804,204801,483345,344065,483346,204806,483349,483345,483363,88285186,483329,483375,483343,483351,483339,204803,204802,88285202,88285193,483393,344065,204804,204801,483348,483341,483330] = 1895825408 := by decide +kernel
@@ -4336,7 +3119,6 @@ def c6 : K 2147483648 [33,17,144,290,582] [413697,479233,65541,65537,65537,13107
 def c7 : K 9529458688 [9328] [413725,344079,409601,52494341,27164475432,344100,344093,344078,344065,52494341,52494337,27164475398,344081,344083,413706,52494340,413697,22601072659,22601072669,413702,344065,409601,413735,344065,52494341,413709,344065,52494341,344095,413697,344065] = 9537847296 := by decide +kernel
 def c8 : K 9537847296 [9329] [135174,31727878163,122880026,344099,344103,344069,344065,31727878150,31727878145,344116,344094,31727878154,106041345,106041359,106041365,8131499327504,8131499327489,106041346,106041358,106041361,106041419,31727878147,31727878146,31727878171,8131499327491,8131499327554,31727878188,31727878146,31727878159,31727878145,8131499327491,8131499327524,8131499327491,344104,31727878148,344065,31727878160,31727878152,344138,31727878149,344102,31727878150,31727878155,344084,31727878149,31727878160,344104,135173,135169,344098,106041349,106041367,106041357,106041363,123928595,344136,344088,123928612,344108,344126,344083,344087,344099] = 9546235904 := by decide +kernel
 def c9 : K 9546235904 [4665,2333,1167,73,37,19,5,3] [413697,135173,135169,123928600,413698,413719,413707,88215554,88215586,123928583,31781486596,88215556,413700,413725,413733,413713,413734,413734,413718,413712,344069,409601,135174,413751,344065,135170,135172,413710,344065,135171,135171,344080,413697,344065,483329,65539,65539,65537,131074,131075,131073,27146715139,483330,344065,105971717,131074,135170,105971713,88215557,105971716,483329,344065,131076,135169,135169,31511871489,52494340,483329,135173,135169,6954123657219,483330,344065,483352,344068,483330,344068,27164475394,135172,135170,88215558,483381,344065,135173,135169,483365,483331,344068,483330,344068,135174,483357,344073,135170,135172,344071,483329,135172,135170,344072,413697,479233,344065,409601,204801,65542,65537,483366,413697,344065,204805,413720,344065,483329,413697,344065,51511328,413720,344065,204805,413700,344065,204805,344070,413697,344065,483339,413697,344065,65538,65537,65540,51511302,413700,344065,51511308,123797506,344068,413702,344065,483329,413697,344065,135169,200705,65542,65537,131078] = 68719476736 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (cv w c1 (cv w c2 (cv w c3 (cv w c4 (cv w c5 (cv w c6 (cv w c7 (cv w c8 (ce w c9))))))))))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 6000 0 c :=
@@ -4348,14 +3130,13 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x4_4x4_6x1
 
 namespace D3x4_4x2_5x2
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,3,3,4,4,5,5]
 def bound : Nat := 2025
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [8] [483358,204804,483343,483347,204803,204801,483343,483345,483359,204804,123936797,483341,204803,204801,135179,88145921,200707,204801,123936787,483332,483351,88145921,483344,204804,483389,88145921,204803,204801,135178,135169,200707,200705,200712,200705,204801,123867137,204880,204820,204801,204838,204814,204802,204820,204801,483330,135173,483357,483368,483342,135189,135170,483412,135172,135169,123867166,483363,135171,135169,135169,204810,135173,204828,483331,135171,135170,204809,135174,135169,200708,344067,65541,65537,131076,131073,196611,196609,344100,204805,344079,131076,131073,135169,123797505,123797526,123797517,344065,204810,123797519,344065,204803,204801,135174,344095,344120,344081,135171,135170,135203,135170,135169,88215569,88215570,344074,135171,135169,135169,204802,135173,344081,344066,135170,135171,200708,344068,204804,344068,135171,135170,344068,483329] = 33554432 := by decide +kernel
 def c1 : K 33554432 [9,5,3] [65542,131077,483337,344065,131088,135170,483357,344065,131075,135169,135169,483383,344065,52494339,344065,483346,344078,135173,123867163,88215580,31763599392,483413,344065,135172,135169,344082,344082,483329,344074,135173,344075,483329,135171,135170,344074,65540,65538,131075,131074,131084,131074,135169,123797505,123797511,131081,135169,88145921,131075,135169,31763529729,131080,135169,135169,52494340,135173,52494351,135196,135169,31727878160,31727878159,31727878162,31727878145,31727878166,135175,196613,22601072652,135194,135170,196611,8131499327501,196614,8131499327488,8131499327489,8131499327529,8131499327496,8131499327490,135172,135169,135188,135178,135171,135182,135170,135175,135169,483331,344065,65540,65537,65537,131075,131073,131073,52494339,344065,135172,135169,344071,135173,344073,483329,135171,135170,344068,204801,65541,65537,344077,123797516,344070,344086,483329,65539,65537,65538,51511301,51511308,88145922,344068,135169,200705,65541,65537,131077] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (ce w c1))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 2025 0 c :=
@@ -4367,13 +3148,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x4_4x2_5x2
 
 namespace D3x4_4x2_6x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 7 [3,3,3,3,4,4,6]
 def bound : Nat := 585
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [344100,135173,88215569,344066,204802,135172,344071,344066,65541,131076,131080,135169,88145921,135194,135193,344071,204802,65540,65537,344073,344066,135169,200705] = 2097152 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 585 0 c :=
@@ -4385,9 +3165,9 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x4_4x2_6x1
 
 namespace D3x3_4x5_5x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 9 [3,3,3,4,4,4,4,4,5]
 def bound : Nat := 6776
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [64,130,262,4208] [344081,274436,344069,483329,274434,274433,274460,274448,274433,274452,274433,274433,483329,274452,483340,274434,274433,344065,483355,344073,344078,344073,344065,344082,344073,483335,483342,344066,483345,344067,483333,344085,344073,344086,344085,344066,344089,344071,344071,344081,483329,274433,339969,483353,344066,274436,124006429,483341,274434,274433,274433,344071,274436,483342,344067,483338,274434,274434,339971,344069,124006401,483329] = 1895825408 := by decide +kernel
@@ -4403,7 +3183,6 @@ def c9 : K 3900702720 [8657,4329] [483329,135173,135169,274452,483338,106041347,
 def c10 : K 3925868544 [2165,1083,271,17,9] [135174,413722,483329,483337,413700,479233,483353,483339,413703,479233,483341,413698,483343,413697,413740,413750,413717,413725,413717,483329,413697,27182370853,483329,483337,413700,479233,70389762,413697,479233,483339,413727,413713,483330,70389763,483329,27182370824,483342,413697,479233,413745,413719,413707,413724,413733,413821,413730,483331,413697,483349,483345,483348,413697,479233,483346,413698,479233,413727,483329,483343,413700,479233,135171,135171,413714,413714,413718,123867155,123867150,123867138,123867151,123867165,413698,70389764,413716,70389763,413697,413723,70389766,413724,31745773603,31745773589,31745773572,31745773581,31745773569,31745773618,31745773592,31745773580,413703,413738,413730,413715,413718,483331,413697,274433,135173,135169,413725,483331,413698,479233,483345,413697,483330,413697,344065,409601,475137,274433,339969,405505] = 17179869184 := by decide +kernel
 def c11 : K 17179869184 [80] [65539,344090,409601,274435,274433,339971,413700,339973,344065,409602,274434,274433,274433,339970,339969,344074,409601,274435,274433,339971,413705,339970,344065,274434,274433,274433,344084,274436,344074,344078,344065,274435,274433,339971,339978,344065,274437,274433,274433,339970,339969,413697,344065,274433,123797525,344070,274436,344075,31745703937,344072,344065,123797510,274434,274433,274433,339970,339969,344086,274436,344074,344078,344065,274435,274433,339971,339978,344065,274437,274433,274433,339970,339969,123797505,123797530,123797539,123797513,274439,31745703959,123797522,274434,274433,274433,123797515,344065,274433,344089,274436,344074,344078,344065,274435,274433,339971,339978,344065,274437,274433,274433,339970,339969,344074,274436,344069,274441,274433,339971,339979,344065,274434,274433,274433,344078,274436,344078,344075,344065,274435,274433,339971,339970,274434,274433,274433,274506,274467,274433,274464,274433,274433,344066,274433,413697,413723,106180645,413732,274435,274433,413716,274438,274433,274433,413776,274435,274433,413707,274450,274433,274433,274501,274484,274433,274446,274433,274433,413698,413726,413707,413792,413717,413723,413735,274435,344065,409601,274433,339969] = 18253611008 := by decide +kernel
 def c12 : K 18253611008 [81,41,21,11,3] [483329,65538,65540,65537,344083,274436,344078,124006401,344069,344065,483329,274434,274433,274433,344075,274436,344069,274439,274433,339971,483331,483364,274437,124006421,483330,344066,274433,105971714,105971786,274435,274433,105971723,274450,274433,274433,105971740,274435,274433,274493,274458,274433,105971722,105971732,105971763,105971746,274436,483329,344065,483354,483351,483339,344065,31511871489,483329,483346,483341,483330,344104,344078,344103,483351,31511871490,344065,483363,483368,344066,31511871489,483329,274433,339969,413697,479233,344065,409601,274433,339969,135169,65543,483353,413698,344068,409601,475137,274434,274433,274433,339970,339969,405506,413720,344065,409601,274435,274433,339971,339976,344065,409602,274435,274433,274433,339970,339969,483330,413697,344065,274433,135174,344083,409601,274435,274433,339971,413704,339971,344065,274435,274433,274433,123867156,344068,274436,344079,31745773569,344072,344065,123867138,274434,274433,274433,413698,344065,274433,483329,413697,344065,274433,65538,65541,131078,344074,409601,274435,274433,339971,344092,274436,344074,274444,274433,339971,413703,344065,274433,135174,123797505,123797526,123797533,106041346,123797505,344066,274433,413697,344065,274433,483329,413697,344065,274433] = 68719476736 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (cv w c1 (cv w c2 (cv w c3 (cv w c4 (cv w c5 (cv w c6 (cv w c7 (cv w c8 (cv w c9 (cv w c10 (cv w c11 (ce w c12)))))))))))))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 6776 0 c :=
@@ -4415,14 +3194,13 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x3_4x5_5x1
 
 namespace D3x3_4x4_5x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,3,4,4,4,4,5]
 def bound : Nat := 2112
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [4] [413733,274440,413730,274434,274433,274456,274443,274433,413697,135173,88145921,88145936,106041345,88145947,70389763,88145929,70389762,70389761,27182370859,27182370824,27182370817,88145967,88145943,88145931,413713,135171,135169,135169,70389772,413697,413712,413712,413719,413707,413731,274433,135172,135169,26930642945,413697,135170,135169,135170,274444,106041381,106041357,106041346,413697,274527,274461,274446,274433,413698,135172,135169,413717,413711,274433,413724,135174,413714,413718,413726,70389762,413697,413761,413711,413713,413706,135171,135170,106041371,70389763,70389777,27182370862,413737,274433,135172,135169,413712,413704,344065,409601,65540,65537,65537,131075,131073,131073,18019909635,413697,344066,409601,70320130,413697,135170,70320129,88215554,413698,344065,409601,106041380,344079,344097,344081,344086,344121,413697,135172,135169,88215555,413698,413725,413699,344068,409601,135173,413712,344074,409601,344085,413699,344065,135170,135171,344068,413697,344065,274433,339969,405505] = 67108864 := by decide +kernel
 def c1 : K 67108864 [5,3] [65542,344103,274433,105971744,105971727,274439,274487,344065,344090,344101,344081,274445,339969,413697,65538,65539,65537,413713,274436,88145922,88145946,413701,274433,413728,413699,26930642946,274433,344065,409601,274433,339969,135169,65542,413728,344065,274433,135173,344088,274433,413697,344065,274433,65538,65540,131077,344068,274433,135173,105971713,274436,344065,274433,413697,344065,274433] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (ce w c1))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 2112 0 c :=
@@ -4434,13 +3212,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x3_4x4_5x1
 
 namespace D3x3_4x4_7x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,3,4,4,4,4,7]
 def bound : Nat := 2800
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [413733,274434,413724,413699,135173,88145921,106041360,88145932,70389763,27182370862,88145924,413699,274434,135172,135169,26930642945,413697,413698,274483,413700,135174,413712,413698,413724,413699,413701,274433,344068,409601,274434,339969,405505,65542,344086,274433,105971733,274436,344066,274435,339969,413697,344066,409601,274433,339969,135169,65542,413719,344065,274433,413698,344065,274433,413698,344065,274433] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 2800 0 c :=
@@ -4452,13 +3229,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x3_4x4_7x1
 
 namespace D3x3_4x3_5x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 7 [3,3,3,4,4,4,5]
 def bound : Nat := 657
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [344087,135178,70320129,88215562,70320130,344079,135170,135169,135169,344096,344079,135172,344084,135170,135170,344068,274433,339969,65539,65537,65537,274457,344067,274434,339969,65541,274457,274449,344065,65538,65538,65537,70320131,344066,274433,339969,135169,65541,344074,274433,65538,65539,274436,344065,274433] = 2097152 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 657 0 c :=
@@ -4470,14 +3246,13 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x3_4x3_5x1
 
 namespace D3x3_4x3_5x1_6x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,3,4,4,4,5,6]
 def bound : Nat := 3096
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [16] [274498,274471,274437,274433,274461,274462,135174,88145921,88145935,88145956,70389763,88145928,70389763,70389761,88146022,88145939,135179,135169,70389782,70389783,135289,135169,135169,70389763,70389761,274476,135172,135169,274449,274456,135202,135169,135170,135174,135169,135169,274540,274461,135176,274490,135197,135169,274456,135176,70389828,135256,135170,70389766,135178,135169,70389764,274438,135172,135169] = 16777216 := by decide +kernel
 def c1 : K 16777216 [17,9,5,3] [344065,65541,65537,131076,131073,18019909642,344084,131076,131073,135169,18019909635,344085,70320132,135171,70320129,135193,135170,135169,88215555,344068,135171,135169,135169,344094,344099,344090,344089,344101,135173,135223,135169,88215555,344100,135172,135169,344071,135173,344082,344067,135170,135171,344068,135171,135170,344068,65540,65537,65537,70320131,70320129,344066,344112,344083,344080,135173,344123,135175,344082,344069,344068,274433,339969,65540,65537,65537,344089,274435,344093,274435,339969,135173,274439,344068,274435,339969,65542,344109,274433,274490,274457,344065,344088,274437,339969,65539,65539,274451,274453,88145943,274478,274444,65538,65539,65537,88145923,274436,344068,65539,65538,65537,70320132,344067,274433,339969,135169,65542,344087,274433,135173,344068,274433,135173,274436,344065,274433,65538,65540,344068,274433,65539,65539,274438,344065,274433] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (ce w c1))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 3096 0 c :=
@@ -4489,13 +3264,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x3_4x3_5x1_6x1
 
 namespace D3x3_4x2_5x1_6x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 7 [3,3,3,4,4,5,6]
 def bound : Nat := 960
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [135202,70320129,135183,135169,135201,274440,65540,65537,274452,274436,65543,274445,65541,65538,274440,135171,65541,274438,274436] = 2097152 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 960 0 c :=
@@ -4507,13 +3281,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x3_4x2_5x1_6x1
 
 namespace D3x2_4x4
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 6 [3,3,4,4,4,4]
 def bound : Nat := 225
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [274449,339969,204801,270337,335873,274448,339969,204801,270337] = 32768 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 225 0 c :=
@@ -4541,7 +3314,6 @@ def c7 : K 17798344474624 [49344] [483351,274439,106110977,483333,274435,274433,
 def c8 : K 17799418216448 [49345,49346] [141623324,344066,344065,274437,106110977,141623300,274443,274433,141623320,274434,274433,274433,274433,344079,274437,344073,344065,344076,344066,344078,344065,141623307,274434,274434,274433,339971,344073,141623310,344066,344066,141623306,274436,274433,339973,344066,141623312,274434,274433,274434,339970,339970,339980,344065,36309106689,141623297,413697,204805,204801,270340,270337,413709,270352,270337,274433,36291280897,413704,36291280903,270349,270337,274433,274433,413713,88285196,274437,335879,88285185,88285185,88285193,88285185,88285203,88285186,88285193,88285185,274446,274433,335876,9299730432002,9299730432001,106180618,9299730432006,9299730432001,9299730432031,9299730432002,9299730432018,9299730432002,9299730432010,274435,274433,274433,335874,106180621,106180609,106180615,106180623,9304058953773,105193501,9304058953738,413738,274436,274433,413712,413716,413708,274445,274433,274434,413708,413727,413705,274451,274433,274433,413717,413710,141623307,204803,204801,204801,204801,270338,270337,270337,270337,88285206,88285185,88285185,274435,274433,274433,335874,335873,106180610,106180609,88285187,88285198,141623316,88285186,88285186,141623304,413697,274436,274433,413706,141623306,413724,413705,141623313,274434,274433,274434,413714,36309106719,413699,36309106693,141623308,344065,409601,204804,204801,204801,87302149,344069,344066,141623306,413697,344068,87302151,344068,87302146,344075,344066,344078,344065,413706,344068,141623301,204802,204801,204801,204802,87302147,87302146,344066,344066,344073,344065,413707,344068,87302152,87302146,344066,87302145,36291280907,413697,344068,141623307,274433,339969,405505,204804,204801,204801,270340,270337,335876,622597,483328] = 17801565700096 := by decide +kernel
 def c9 : K 17801565700096 [789552] [483354,40674328577,622593,274437,124006419,10412681658385,622601,483329,40674328577,622593,344065,274437,483338,344079,622621,483329,344067,344065,10412681658369,274435,274434,339972,40674328578,339980,159657996,40674328578,344066,40926195713,40674328577,40674328577,622593,483329,40674328577,204806,270341,622649,270340,274433,123936769,123936795,622593,270339,274433,274433,10412663832577,10412663832577,622593,88285202,88285191,88285185,622593,88285204,622599,88285188,622616,88285187,88285185,274437,31763668999,31763668998,31763668993,2665650852003841,622601,31763669019,622621,31763668997,31763669005,622603,31763668996,31763668992,31763668993,274445,274433,2665651103662188,2665651103662091,2665651103662090,2665651103662095,2665651103662081,2665651103662082,2665651103662089,2665651103662096,2665651103662081,622593,274437,622637,622632,622609,622613,274441,274434,159658005,622725,274436,274433,159658044,159657995,622668,274435,274433,274433,622608,483336,40674328577,622593] = 17801632808960 := by decide +kernel
 def c10 : K 17801632808960 [789553,394777,197389,98695,12337,6169,3085,1543,193,97,49,25,13,7] [344065,204805,204801,483343,344074,622618,483329,344067,344065,622603,483351,622593,344068,622616,483329,87302153,344093,344090,344065,344101,687212789934129170,344066,344066,344099,344065,2665650852003842,344099,344099,344090,622612,483329,87302152,483329,622603,344074,10412663832591,10412663832597,622593,483329,10412663832577,483343,159727632,483347,622593,10412663832578,483329,204803,204801,204802,87302149,344068,40674328578,344071,40674328592,344066,344066,40674328597,40674328577,344092,10412699484170,40674328597,40674328578,87302148,344068,159588367,344068,31762685954,40890474506,687212794212319240,159588353,2665650852003842,159588394,344068,344078,159588363,40674328581,87302148,87302147,87302146,40674328597,40889491458,40889491468,10477124132871,10412699484162,40926126081,40674328577,40926126154,40674328578,40926126081,40674328577,622593,483329,40674328577,274433,339969,204805,204801,270341,483346,344068,483344,344068,483349,270338,274435,159588353,344068,2665650852003842,159588369,483329,270339,274434,10412663832578,10412663832578,483329,622593,40674328578,483329,413697,479233,344065,409601,274433,339969,204801,270337,552961,618497,483329,548865,413697,479233,344065,409601,274433,339969,204801,270337] = 35184372088832 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (cv w c1 (cv w c2 (cv w c3 (cv w c4 (cv w c5 (cv w c6 (cv w c7 (cv w c8 (cv w c9 (ce w c10)))))))))))
 def e5 : tauLe cls 22720 17801678596748 = true := by decide +kernel
@@ -4571,13 +3343,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x2_4x8
 
 namespace D3x2_4x5_6x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,4,4,4,4,4,6]
 def bound : Nat := 3256
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [274457,204804,274446,106110977,274437,274433,413697,204802,204801,204801,88145991,204803,204801,88145931,204818,204801,204801,413698,413730,204805,106110997,413698,274434,413716,413719,413707,274433,26930642945,413697,413714,413709,413698,274472,274446,274471,413719,204801,270337,413729,204805,106110993,413698,274434,204804,413703,413698,344065,409601,65540,65537,65537,70320131,413697,344066,409601,204801,22349414403,413698,344065,274433,339969,405505,204801,270337,335873,274462,339969,204803,204801,270339,344072,270339,274433,204803,204801,204801,105971732,274436,204804,274447,27164475393,274440,274433,105971714,204802,204801,204801,274450,204804,274442,204812,204801,270339,344071,344130,204803,204801,274441,339969,204801,270337,413697,65541,65537,88145923,413698,274433,204804,270337,344065,409601,274433,339969,204801,270337] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 3256 0 c :=
@@ -4589,14 +3360,13 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x2_4x5_6x1
 
 namespace D3x2_4x4_5x2
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,4,4,4,4,5,5]
 def bound : Nat := 3480
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [8] [274459,204804,483343,274435,483337,204803,204801,270339,270338,483329,483349,483364,483347,88145921,204803,204801,123936787,483332,204866,204849,204801,204808,204801,204801,483335,274433,274507,274452,274440,274433,274454,274453,274474,274437,274433,274447,274438,483330,483357,483338,274433,483349,274435,483332,483340,274435,274452,483337,204801,270337,483364,274435,483332,204804,483349,204803,204801,483335,274433,204804,483335,204803,204801,344066,65541,65537,344107,204803,204801,123797548,123797514,344065,204803,204801,123797509,70320130,70320161,70320149,70320162,31745703993,31745703965,31745703941,31745703965,31745703968,344065,344080,344101,344077,204802,344108,204803,204801,344093,204805,22349414403,22349414404,344068,88285220,344091,204803,204801,204808,204801,204801,344099,8131247669251,204806,8131247669251,8131247669252,204806,204801,88285187,344068,204803,204801,204836,204820,204801,204840,204810,344070,483329] = 33554432 := by decide +kernel
 def c1 : K 33554432 [9,5,3] [274433,339969,65540,65537,65537,344082,274434,339969,52494340,344065,344089,344086,344068,274434,339969,204801,270337,335873,483361,274433,339969,204803,204801,270339,270344,274433,123936769,483329,274460,204804,274448,274440,274433,204809,204801,270339,204805,204801,204801,270338,270337,483330,344065,483347,483363,483341,344065,204803,204801,483335,274433,339969,204801,270337,65542,274448,204804,274449,204806,204801,270339,274450,204804,123797521,274435,123797508,204803,204801,270339,123797505,88145979,204803,204801,31763529823,204803,204801,31763529735,204847,204820,204801,274435,274472,274449,204830,270337,483329,344065,65541,65537,344099,70320132,70320153,344089,204801,344096,344084,344068,274434,339969,204801,270337] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (ce w c1))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 3480 0 c :=
@@ -4608,13 +3378,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x2_4x4_5x2
 
 namespace D3x2_4x4_6x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 7 [3,3,4,4,4,4,6]
 def bound : Nat := 1024
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [344104,204802,344091,344067,274433,339969,204802,270337,335873,274466,204803,270337,344065,274434,339969,204801,270337] = 2097152 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 1024 0 c :=
@@ -4626,15 +3395,14 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x2_4x4_6x1
 
 namespace D3x2_4x3_5x2_6x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 8 [3,3,4,4,4,5,5,6]
 def bound : Nat := 5088
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [16] [413722,274436,204804,274447,106110977,274440,274433,413698,204802,204801,204801,204894,204817,204801,204823,204801,204801,413698,413716,413725,204805,106110993,413698,274434,413716,413713,413706,274433,274449,413703,413710,413704,274474,274468,413709,204801,270337,413728,204805,413703,274434,204804,413700] = 16777216 := by decide +kernel
 def c1 : K 16777216 [17,9,5] [65542,204848,204808,204802,105971747,105971729,105971722,204804,105971719,204802,204801,204801,204857,204808,204801,70320171,70320145,27182301269,27182301213,205188,204843,204807,204802,204822,204808,204832,204876,204809,204801,204826,204811,204835,413715,65540,65537,65537,70320131,413697,413718,413701,413714,413704,413710,413699,204801,413729,204805,413703,413717,204805,413700,413698,274436,65541,65537,274449,274456,413705,52494338,52494364,413763,274433,274450,65541,65537,65538,52494341,52494338,274436,413700,204801,270337,65540,65537,65537] = 134217728 := by decide +kernel
 def c2 : K 134217728 [3] [274463,204804,274445,204803,204802,105971732,274439,204804,274445,105971714,204802,204801,204801,274456,204804,204815,204801,270339,204861,204807,204802,204842,204871,204809,204801,274436,274459,204811,270337,413697,65541,65537,413718,413724,204805,413703,413699,274433,204804,270337,65542,204837,204840,413701,70320154,413759,204831,65572,65538,70320134,204807,413701,274433,65541,65537,52494341,274436,204801,270337] = 268435456 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (cv w c0 (cv w c1 (ce w c2)))
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 5088 0 c :=
@@ -4646,13 +3414,12 @@ theorem sb {V : Type*} [Fintype V] [DecidableEq V] (w' : V → V → ℕ) (A : F
 end D3x2_4x3_5x2_6x1
 
 namespace D3x1_4x4_5x1_6x1
+open A340708F.Enum.D3x10_4x1 (exc)
 def cls : Cls := mkCls 7 [3,4,4,4,4,5,6]
 def bound : Nat := 1648
-def exc : List Nat := []
 def K := ckG cls bound exc
 def w : (wf cls && wf2 cls) = true := by decide +kernel
 def c0 : K 0 [1] [204828,135172,204814,135174,135169,274436,274474,204804,270337,135171,200705,266241] = 2097152 := by decide +kernel
-set_option maxRecDepth 100000 in
 theorem closed : ∀ c, c < 2 ^ cls.P → Closed cls bound exc c :=
   Cov.closed (ce w c0)
 theorem exc_ok : ∀ c ∈ exc, ExcOK cls 1648 0 c :=

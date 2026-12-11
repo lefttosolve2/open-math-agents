@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 4096 in
+section
 
 -- Derived from the merged proof of Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1 for descendant step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.
 
@@ -8,27 +12,18 @@ the binary valuation is at most10000. Partitioning the binary seed separates
 the remaining eight ternary charges; exact finite component exclusions close
 all possible allocations.
 
-Credits: @adammcarter for the parent and merged source/path/tail framework;
-@drdedge #47497 for source partition and normalization, copied here in full
-and adapted to charge eight; @gregplumbly #41247 and @aroth01 for the exact
-finite forest checker and chunk boundaries; @ryansolves #43638 for checked
 divisor-hint acceleration. New arithmetic certificates were independently
 audited. No local Lean download was used; the project checker is decisive.
 -/
 
-
-
 /- BEGIN ElevenComponentsNormalizationUnchecked.lean -/
 /-! Component partition and normalization for the residual sole-3^11 balance.
-Adapted from @drdedge, PR47497; eight-charge normalization and exceptional
 charge-three/five cases are new. This file contains no finite certificates.
 -/
 
 namespace ElevenComponentTail
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem sum_excess_product (L : Finset ℕ) (w : ℕ → ℚ)
     (hw : ∀ q ∈ L, 1 ≤ w q) :
     (1 - ∑q ∈ L, (w q - 1)) * (∏q ∈ L,w q) ≤ 1 := by
@@ -45,8 +40,6 @@ theorem sum_excess_product (L : Finset ℕ) (w : ℕ → ℚ)
     rw [Finset.sum_insert hq, Finset.prod_insert hq]
     nlinarith only [ih hL,hD]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem gap_of_prod {L : Finset ℕ} {w : ℕ → ℚ} {x : ℚ}
     (hw : ∀ q ∈ L, 1 ≤ w q) (hx : 0 ≤ x)
     (h : 1 ≤ x*(∏q∈L,w q)) : 1-x ≤ ∑q∈L,(w q-1) := by
@@ -70,9 +63,6 @@ end ElevenComponentTail
 namespace ElevenComponentTail
 open Finset
 
-set_option maxHeartbeats 1200000 in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 private theorem sum_fourfold (f : ℕ → ℚ) : ∀ (n : ℕ) (T : Finset ℕ) (x : ℚ),
     T.card=n → 0<x → (∀q∈T,x≤f q) →
     (∀q∈T,∀r∈T,q<r → 4*f q≤f r) →
@@ -104,8 +94,6 @@ private theorem sum_fourfold (f : ℕ → ℚ) : ∀ (n : ℕ) (T : Finset ℕ) 
         rw [div_le_div_iff₀ (by positivity : 0<3*f q) (by positivity : 0<3*x)]
         linarith [lo q hq]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem mersenne_excess_sum {M : Finset ℕ} {e : ℕ} (he : 2≤e)
     (hm : ∀ p∈M, ∃ k:ℕ, e≤k ∧ k%2=1 ∧ p+1=2^k) :
     (∑p∈M, 2/((p:ℚ)-1)) ≤ 8/(3*((2:ℚ)^e-2)) := by
@@ -138,8 +126,6 @@ end ElevenComponentTail
 namespace ElevenComponents
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem partition_source (P : Finset ℕ) (F G M : ℕ)
     (pr : ∀p∈P,p.Prime ∧ 3<p)
     (eq : F*G*(∏p∈P,(p+1))=M*(∏p∈P,p)) :
@@ -216,15 +202,10 @@ end ElevenComponents
 namespace ElevenComponents
 open Finset
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem levels {h : ℕ} (hh:h≤8) :
     2^(((3^h:ℕ).log2))≤3^h ∧ 3^h<2^(((3^h:ℕ).log2)+1) := by
   interval_cases h <;> decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem dyadic_split {C D a : ℕ} (eq : C*D=2^(a-12)*3^8) :
     ∃ u h : ℕ,u≤a-12 ∧ h≤8 ∧ C=2^u*3^h ∧ D=2^(a-12-u)*3^(8-h) := by
   have cd : C∣2^(a-12)*3^8 := eq ▸ dvd_mul_right C D
@@ -239,15 +220,11 @@ theorem dyadic_split {C D a : ℕ} (eq : C*D=2^(a-12)*3^8) :
   have y : 3^8=3^h*3^(8-h) := by rw [←pow_add]; congr 1; omega
   rw [x,y]; ring
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem source_le {F C : ℕ} {P : Finset ℕ} (pr : ∀p∈P,0<p)
     (eq : F*(∏q∈P,(q+1))=C*(∏q∈P,q)) : F≤C := by
   have inc : (∏q∈P,q)≤∏q∈P,(q+1) := prod_le_prod' (fun _ _=>Nat.le_succ _)
   exact Nat.le_of_mul_le_mul_right ((Nat.mul_le_mul_left F inc).trans_eq eq) (prod_pos pr)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem normalized {T a G u h : ℕ} (hh:h≤8) (tbig : 100≤T) (ta:T≤a)
     (factor : (2^T+1)*G=2^a+1) (lo : 2^T+1≤2^u*3^h)
     (hi : (2^u*3^h)*G≤2^(a-12)*3^8) : u+((3^h:ℕ).log2)=T := by
@@ -281,8 +258,6 @@ theorem normalized {T a G u h : ℕ} (hh:h≤8) (tbig : 100≤T) (ta:T≤a)
     rw [pow_add] at lead
     omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem source_errors {T a G : ℕ} (big:100≤T) (le:T≤a)
     (factor : (2^T+1)*G=2^a+1) :
     0<G ∧ (2:ℚ)^T ≤ (1+1/(2:ℚ)^100)*((2:ℚ)^T+1) ∧
@@ -324,8 +299,6 @@ namespace ElevenComponents
 open Finset ElevenComponentTail
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem no_zero_complement {T G Y : ℕ} {P : Finset ℕ}
     (large : 6≤T) (composite : ¬(T+1).Prime)
     (big : 2^T≤Y) (factor : (2^T+1)*G=2^T*Y+1)
@@ -415,16 +388,12 @@ end ElevenComponents
 namespace ElevenComponents
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem complementary_levels {h : ℕ} (hh : h ≤ 8) (h3 : h ≠ 3) (h5 : h ≠ 5) :
     (3 ^ h : ℕ).log2 + (3 ^ (8 - h) : ℕ).log2 = 12 := by
   interval_cases h <;> norm_num at * <;> decide +kernel
 
 /- The two exceptional logarithm carries force the complementary source
 strictly below its elementary lower bound. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem exclude_log_carry {a T G D u h : ℕ}
     (large : 100 ≤ T) (long : 3 * T ≤ a) (hu : u ≤ a - 12)
     (norm : u + (3 ^ h : ℕ).log2 = T)
@@ -458,8 +427,6 @@ theorem exclude_log_carry {a T G D u h : ℕ}
 
 /- An odd source factor at least 2^100+1 contradicts the normalized
 eight-charge balance, conditional on the three finite component exclusions. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem source_split_excluded
     (small : ∀ (h m F : ℕ) (P : Finset ℕ), h = 1 ∨ h = 2 → 0 < F →
       (2 : ℚ) ^ m ≤ (1 + 1 / (2 : ℚ) ^ 100) * F →
@@ -564,9 +531,6 @@ namespace ElevenComponents
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
 
-set_option maxHeartbeats 2000000 in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem stripped {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
     (kernel : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
     (eleven : n.factorization 3 = 11) :
@@ -624,8 +588,6 @@ theorem stripped {n : ℕ} (perfect : Erdos1052.IsUnitaryPerfect n)
   have p3 : p ≠ 3 := by simpa using (mem_filter.mp hQ).2
   exact ⟨pr.1, by omega, hI⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem small_divisor_bound
     (small : ∀ (h m F : ℕ) (P : Finset ℕ), h = 1 ∨ h = 2 → 0 < F →
       (2 : ℚ) ^ m ≤ (1 + 1 / (2 : ℚ) ^ 100) * F →
@@ -680,8 +642,7 @@ end ElevenComponents
 /- END ElevenComponentsNormalizationUnchecked.lean -/
 
 /- BEGIN ElevenSmallComponentsCombinedUnchecked.lean -/
-/-! Tiny interval forest cores. Adapted from the accepted @adammcarter forest
-bounds and @aroth01/@gregplumbly finite ledger checker. Every lower/upper
+/-! Tiny interval forest cores. Adapted from the accepted  forest
 interval inequality is an explicit hypothesis. No local Lean compilation. -/
 namespace Erdos1052ElevenSmallComponents.One
 
@@ -703,8 +664,6 @@ def subProdsLe (N : ℕ) : List ℕ → List ℕ
       let D := subProdsLe N t
       D ++ ((D.map (fun d => c * d)).filter (fun d => decide (d ≤ N)))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem mem_subProdsLe (N : ℕ) : ∀ (l : List ℕ), (∀ c ∈ l, 1 ≤ c) →
     ∀ d : ℕ, d ∈ subProds l → d ≤ N → d ∈ subProdsLe N l
   | [], _, d, hd, _ => by simpa only [subProds, subProdsLe] using hd
@@ -721,7 +680,6 @@ theorem mem_subProdsLe (N : ℕ) : ∀ (l : List ℕ), (∀ c ∈ l, 1 ≤ c) �
       refine Or.inr ?_
       simp only [List.mem_filter, List.mem_map, decide_eq_true_eq]
       exact ⟨⟨u, mem_subProdsLe N t ht u hu huN, rfl⟩, hle⟩
-
 
 /- The open members of `X`: not closed, and dividing no `x + 1` with `x` in `X`. -/
 def opens (X : List ℕ) : List ℕ :=
@@ -773,8 +731,6 @@ in `X`. -/
 def St (P : Finset ℕ) (X Y : List ℕ) (N : ℕ) : Prop :=
   (∀ x ∈ X, x ∈ P) ∧ X.Nodup ∧ (∀ y ∈ Y, y ∉ P) ∧ ∀ p ∈ P, p < N → p ∈ X
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem incl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy : y ∈ P) (hyX : y ∉ X) :
     St P (y :: X) Y N := by
   obtain ⟨hXP, hXn, hY, hcl⟩ := h
@@ -783,8 +739,6 @@ theorem incl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy 
   · exact hy
   · exact hXP x hx
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem excl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy : y ∉ P) : St P X (y :: Y) N := by
   obtain ⟨hXP, hXn, hY, hcl⟩ := h
   refine ⟨hXP, hXn, fun x hx => ?_, hcl⟩
@@ -794,8 +748,6 @@ theorem excl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy 
 
 -- Section 3. Elementary lemmas.
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem mem_subProds : ∀ (l : List ℕ), (∀ c ∈ l, c.Prime) → ∀ d : ℕ, d ∣ l.prod → d ∈ subProds l
   | [], _, d, hd => by
     rw [List.prod_nil, Nat.dvd_one] at hd
@@ -814,8 +766,6 @@ theorem mem_subProds : ∀ (l : List ℕ), (∀ c ∈ l, c.Prime) → ∀ d : �
       rw [mul_comm] at hd
       exact Or.inl (mem_subProds t ht d (Nat.Coprime.dvd_of_dvd_mul_right hcop hd))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem dvd_of_primes {d D : ℕ} (hsq : ∀ c : ℕ, c.Prime → ¬ c * c ∣ d)
     (h : ∀ c : ℕ, c.Prime → c ∣ d → c ∣ D) : d ∣ D := by
   refine (Nat.dvd_iff_prime_pow_dvd_dvd D d).mpr fun c k hc hck => ?_
@@ -826,26 +776,18 @@ theorem dvd_of_primes {d D : ℕ} (hsq : ∀ c : ℕ, c.Prime → ¬ c * c ∣ d
     exact h c hc hck
   · exact absurd ((Dvd.intro (c ^ k) (by ring) : c * c ∣ c ^ (k + 1 + 1)).trans hck) (hsq c hc)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem mem_opens {X : List ℕ} {c : ℕ} (hc : c ∈ X)
     (hopen : ∀ x ∈ X, ¬ c ∣ x + 1) : c ∈ opens X := by
   simp only [opens, List.mem_filter, List.all_eq_true, bne_iff_ne]
   exact ⟨hc, fun x hx => fun he => hopen x hx (Nat.dvd_of_mod_eq_zero he)⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem succProd_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, (x + 1) = succProd X :=
   List.prod_toFinset _ hn
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem prod_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, x = X.prod := by
   rw [List.prod_toFinset _ hn, List.map_id']
 
 /- The ledger: a set `T` of simple primes outside `X` contributes its `q + 1` next to those of `X`. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem prod_mul_dvd {P : Finset ℕ} {X : List ℕ} (hXP : ∀ x ∈ X, x ∈ P) (hn : X.Nodup)
     {T : Finset ℕ} (hT : T ⊆ P) (hTX : ∀ q ∈ T, q ∉ X) :
     (∏ q ∈ T, (q + 1)) * succProd X ∣ ∏ p ∈ P, (p + 1) := by
@@ -855,14 +797,10 @@ theorem prod_mul_dvd {P : Finset ℕ} {X : List ℕ} (hXP : ∀ x ∈ X, x ∈ P
   exact Finset.prod_dvd_prod_of_subset _ _ _
     (Finset.union_subset hT fun x hx => hXP x (List.mem_toFinset.mp hx))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem pow_mul_dvd {a b s : ℕ} (hab : a ≤ b) (h : 3 ^ 2 ∣ 3 ^ a * s) : 3 ^ 2 ∣ 3 ^ b * s :=
   h.trans (Nat.mul_dvd_mul_right (pow_dvd_pow 3 hab) s)
 
 /- The only `2 ^ i * w` in `(N, 2 * N)` is the one given by the binary logarithm of `N / w`. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem pow_window {N w i t : ℕ} (hw : 0 < w) (hwN : w ≤ N) (ht : t = 2 ^ i * w) (h1 : N < t) (h2 : t < 2 * N) :
     2 ^ (Nat.log2 (N / w) + 1) * w = t := by
   have hq0 : N / w ≠ 0 := Nat.pos_iff_ne_zero.mp (Nat.div_pos hwN hw)
@@ -883,8 +821,6 @@ theorem pow_window {N w i t : ℕ} (hw : 0 < w) (hwN : w ≤ N) (ht : t = 2 ^ i 
 
 -- Section 4. The window lemma: the closure of the known set moves from `N` to `N'`.
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem extend {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y F : List ℕ} {N N' : ℕ}
     (h : St P X Y N) (hchk : winOk X Y F N N' = true) : St P X Y N' := by
   obtain ⟨hXP, hXn, hY, hcl⟩ := h
@@ -969,8 +905,6 @@ theorem extend {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y F : List ℕ} {N N'
 
 -- Section 3. The two contradictions.
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem up_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : ℕ}
     (h : St P X Y N) (hchk : upOk X = true) : False := by
   obtain ⟨hXP, hXn, -, -⟩ := h
@@ -990,8 +924,6 @@ theorem up_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : �
   have hle := Nat.mul_le_mul_left ((2 ^ 100 + 1) * 3 * X.prod) hQ
   nlinarith only [hupper, hstrict, hle]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem weight_list : ∀ X : List ℕ, (∀ x ∈ X, 0 < x) →
     (X.map (fun x : ℕ => 1 + 1 / (x : ℚ))).prod = (succProd X : ℚ) / (X.prod : ℚ)
   | [], _ => by simp [succProd]
@@ -1005,8 +937,6 @@ theorem weight_list : ∀ X : List ℕ, (∀ x ∈ X, 0 < x) →
     push_cast
     field_simp
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem final_ineq {S Pi N E : ℕ} (hN : 5 ≤ N) (hPi : 0 < Pi)
     (h : (2 ^ 100 + 2) * 2 * S * (N + 1) ^ (E + 1) <
       2 ^ 100 * 3 * Pi * (N - 1) ^ E * (N - 3)) :
@@ -1035,8 +965,6 @@ theorem final_ineq {S Pi N E : ℕ} (hN : 5 ≤ N) (hPi : 0 < Pi)
   rw [e, div_lt_iff₀ (by positivity)]
   nlinarith only [hq]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem low_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : ℕ}
     (h : St P X Y N) (hchk : lowOk X N = true) : False := by
   obtain ⟨hXP, hXn, -, hcl⟩ := h
@@ -1200,7 +1128,6 @@ theorem low_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : 
 
 end Erdos1052ElevenSmallComponents.One
 
-
 namespace Erdos1052ElevenSmallComponents.One
 
 inductive Cert where
@@ -1215,8 +1142,6 @@ def check (F : List ℕ) : Cert → List ℕ → List ℕ → ℕ → Bool
   | w NN child, X, Y, N => winOk X Y F N NN && check F child X Y NN
   | b left right, X, Y, N => decide (N ∉ X) &&
       check F left (N :: X) Y N && check F right X (N :: Y) N
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m) (F : List ℕ) :
     ∀ (cert : Cert) (X Y : List ℕ) (N : ℕ), check F cert X Y N = true → St P X Y N → False
   | u, _, _, _, h, hs => up_kill C hs (by simpa only [check] using h)
@@ -1232,19 +1157,10 @@ theorem sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m) (F : List ℕ) :
 
 def factors : List ℕ := [3,11]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def certificate : Cert := (w 5 (b (w 9 (w 17 (w 19 (b (w 31 (b (w 37 (b (w 61 (b (w 73 (b (w 127 l) (w 127 l))) (w 73 l))) (w 61 l))) (w 37 l))) (w 31 l))))) (w 9 (w 11 (b (w 21 l) (w 21 l))))))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem certificate_checked : check factors certificate [] [3,7,17,67,83,331,661] 3 = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem excluded {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     (hY : ∀ y ∈ ([3,7,17,67,83,331,661] : List ℕ), y ∉ P) : False := by
   apply sound C factors certificate [] [3,7,17,67,83,331,661] 3 certificate_checked
@@ -1256,10 +1172,10 @@ theorem excluded {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
 
 end Erdos1052ElevenSmallComponents.One
 
-/-! Tiny interval forest cores. Adapted from the accepted @adammcarter forest
-bounds and @aroth01/@gregplumbly finite ledger checker. Every lower/upper
+/-! Tiny interval forest cores. Adapted from the accepted  forest
 interval inequality is an explicit hypothesis. No local Lean compilation. -/
 namespace Erdos1052ElevenSmallComponents.Two
+open Erdos1052ElevenSmallComponents.One (subProds subProdsLe mem_subProdsLe opens succProd candOk St incl excl mem_subProds dvd_of_primes mem_opens succProd_eq prod_eq prod_mul_dvd pow_window weight_list)
 
 open scoped BigOperators
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
@@ -1267,50 +1183,11 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
    B_nonneg one_add_le_B two_pow_of_no_odd_prime prime_dvd_prime_pow)
 
 /- The products of the sublists of a list. -/
-def subProds : List ℕ → List ℕ
-  | [] => [1]
-  | c :: t => subProds t ++ (subProds t).map (fun d => c * d)
-
 /- Generate only subproducts that can fit the current candidate window.
 The harmless empty product is retained even for N=0. -/
-def subProdsLe (N : ℕ) : List ℕ → List ℕ
-  | [] => [1]
-  | c :: t =>
-      let D := subProdsLe N t
-      D ++ ((D.map (fun d => c * d)).filter (fun d => decide (d ≤ N)))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem mem_subProdsLe (N : ℕ) : ∀ (l : List ℕ), (∀ c ∈ l, 1 ≤ c) →
-    ∀ d : ℕ, d ∈ subProds l → d ≤ N → d ∈ subProdsLe N l
-  | [], _, d, hd, _ => by simpa only [subProds, subProdsLe] using hd
-  | c :: t, hl, d, hd, hle => by
-    have ht : ∀ x ∈ t, 1 ≤ x := fun x hx => hl x (List.mem_cons_of_mem _ hx)
-    simp only [subProds, List.mem_append, List.mem_map] at hd
-    rw [subProdsLe, List.mem_append]
-    rcases hd with hd | ⟨u, hu, rfl⟩
-    · exact Or.inl (mem_subProdsLe N t ht d hd hle)
-    · have huN : u ≤ N := by
-        have humul : u ≤ c * u := by
-          simpa only [one_mul] using Nat.mul_le_mul_right u (hl c List.mem_cons_self)
-        exact humul.trans hle
-      refine Or.inr ?_
-      simp only [List.mem_filter, List.mem_map, decide_eq_true_eq]
-      exact ⟨⟨u, mem_subProdsLe N t ht u hu huN, rfl⟩, hle⟩
-
-
 /- The open members of `X`: not closed, and dividing no `x + 1` with `x` in `X`. -/
-def opens (X : List ℕ) : List ℕ :=
-  X.filter (fun c => X.all (fun x => (x + 1) % c != 0))
-
 /- The product of the `x + 1`. -/
-def succProd (X : List ℕ) : ℕ := (X.map (fun x => x + 1)).prod
-
 /- A candidate `v` is harmless: above the window, known, excluded, or with a proper factor in `F`. -/
-def candOk (X Y F : List ℕ) (N' v : ℕ) : Bool :=
-  decide (N' ≤ v) || decide (v ∈ X) || decide (v ∈ Y) ||
-    F.any (fun f => decide (1 < f) && decide (f < v) && v % f == 0)
-
 /- The window check: for `d` a product of distinct open members of `X` and `3 ^ j` allowed by the ledger, the
 only number `2 ^ i * 3 ^ j * d - 1` in `[N, 2 * N)` is harmless. -/
 def winOk (X Y F : List ℕ) (N N' : ℕ) : Bool :=
@@ -1347,121 +1224,15 @@ structure Ctx (P : Finset ℕ) (m : ℕ) : Prop where
 
 /- The state: the members of `X` are simple primes, those of `Y` are not, and every simple prime below `N` is
 in `X`. -/
-def St (P : Finset ℕ) (X Y : List ℕ) (N : ℕ) : Prop :=
-  (∀ x ∈ X, x ∈ P) ∧ X.Nodup ∧ (∀ y ∈ Y, y ∉ P) ∧ ∀ p ∈ P, p < N → p ∈ X
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem incl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy : y ∈ P) (hyX : y ∉ X) :
-    St P (y :: X) Y N := by
-  obtain ⟨hXP, hXn, hY, hcl⟩ := h
-  refine ⟨fun x hx => ?_, List.nodup_cons.mpr ⟨hyX, hXn⟩, hY, fun p hp hpN => List.mem_cons_of_mem _ (hcl p hp hpN)⟩
-  rcases List.mem_cons.mp hx with rfl | hx
-  · exact hy
-  · exact hXP x hx
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem excl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy : y ∉ P) : St P X (y :: Y) N := by
-  obtain ⟨hXP, hXn, hY, hcl⟩ := h
-  refine ⟨hXP, hXn, fun x hx => ?_, hcl⟩
-  rcases List.mem_cons.mp hx with rfl | hx
-  · exact hy
-  · exact hY x hx
-
 -- Section 3. Elementary lemmas.
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem mem_subProds : ∀ (l : List ℕ), (∀ c ∈ l, c.Prime) → ∀ d : ℕ, d ∣ l.prod → d ∈ subProds l
-  | [], _, d, hd => by
-    rw [List.prod_nil, Nat.dvd_one] at hd
-    rw [hd]
-    exact List.mem_singleton.mpr rfl
-  | c :: t, hl, d, hd => by
-    have hc : c.Prime := hl c List.mem_cons_self
-    have ht : ∀ x ∈ t, x.Prime := fun x hx => hl x (List.mem_cons_of_mem _ hx)
-    rw [List.prod_cons] at hd
-    unfold subProds
-    rw [List.mem_append, List.mem_map]
-    by_cases hcd : c ∣ d
-    · obtain ⟨d', rfl⟩ := hcd
-      exact Or.inr ⟨d', mem_subProds t ht d' (Nat.dvd_of_mul_dvd_mul_left hc.pos hd), rfl⟩
-    · have hcop : Nat.Coprime d c := ((Nat.Prime.coprime_iff_not_dvd hc).mpr hcd).symm
-      rw [mul_comm] at hd
-      exact Or.inl (mem_subProds t ht d (Nat.Coprime.dvd_of_dvd_mul_right hcop hd))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem dvd_of_primes {d D : ℕ} (hsq : ∀ c : ℕ, c.Prime → ¬ c * c ∣ d)
-    (h : ∀ c : ℕ, c.Prime → c ∣ d → c ∣ D) : d ∣ D := by
-  refine (Nat.dvd_iff_prime_pow_dvd_dvd D d).mpr fun c k hc hck => ?_
-  rcases k with _ | _ | k
-  · rw [pow_zero]
-    exact one_dvd _
-  · rw [zero_add, pow_one] at hck ⊢
-    exact h c hc hck
-  · exact absurd ((Dvd.intro (c ^ k) (by ring) : c * c ∣ c ^ (k + 1 + 1)).trans hck) (hsq c hc)
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem mem_opens {X : List ℕ} {c : ℕ} (hc : c ∈ X)
-    (hopen : ∀ x ∈ X, ¬ c ∣ x + 1) : c ∈ opens X := by
-  simp only [opens, List.mem_filter, List.all_eq_true, bne_iff_ne]
-  exact ⟨hc, fun x hx => fun he => hopen x hx (Nat.dvd_of_mod_eq_zero he)⟩
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem succProd_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, (x + 1) = succProd X :=
-  List.prod_toFinset _ hn
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem prod_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, x = X.prod := by
-  rw [List.prod_toFinset _ hn, List.map_id']
-
 /- The ledger: a set `T` of simple primes outside `X` contributes its `q + 1` next to those of `X`. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem prod_mul_dvd {P : Finset ℕ} {X : List ℕ} (hXP : ∀ x ∈ X, x ∈ P) (hn : X.Nodup)
-    {T : Finset ℕ} (hT : T ⊆ P) (hTX : ∀ q ∈ T, q ∉ X) :
-    (∏ q ∈ T, (q + 1)) * succProd X ∣ ∏ p ∈ P, (p + 1) := by
-  have hdisj : Disjoint T X.toFinset :=
-    Finset.disjoint_left.mpr fun q hq hqX => hTX q hq (List.mem_toFinset.mp hqX)
-  rw [← succProd_eq hn, ← Finset.prod_union hdisj]
-  exact Finset.prod_dvd_prod_of_subset _ _ _
-    (Finset.union_subset hT fun x hx => hXP x (List.mem_toFinset.mp hx))
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem pow_mul_dvd {a b s : ℕ} (hab : a ≤ b) (h : 3 ^ 3 ∣ 3 ^ a * s) : 3 ^ 3 ∣ 3 ^ b * s :=
   h.trans (Nat.mul_dvd_mul_right (pow_dvd_pow 3 hab) s)
 
 /- The only `2 ^ i * w` in `(N, 2 * N)` is the one given by the binary logarithm of `N / w`. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem pow_window {N w i t : ℕ} (hw : 0 < w) (hwN : w ≤ N) (ht : t = 2 ^ i * w) (h1 : N < t) (h2 : t < 2 * N) :
-    2 ^ (Nat.log2 (N / w) + 1) * w = t := by
-  have hq0 : N / w ≠ 0 := Nat.pos_iff_ne_zero.mp (Nat.div_pos hwN hw)
-  have hk1 : 2 ^ Nat.log2 (N / w) * w ≤ N :=
-    (Nat.mul_le_mul_right _ (Nat.log2_self_le hq0)).trans (Nat.div_mul_le_self _ _)
-  have hk2 : N < 2 ^ (Nat.log2 (N / w) + 1) * w := (Nat.div_lt_iff_lt_mul hw).mp Nat.lt_log2_self
-  have hgt : Nat.log2 (N / w) < i := by
-    by_contra hle
-    have h3 := Nat.mul_le_mul_right w (Nat.pow_le_pow_right (by norm_num : 0 < 2) (not_lt.mp hle))
-    omega
-  have hlt : i < Nat.log2 (N / w) + 2 := by
-    by_contra hge
-    have h3 := Nat.mul_le_mul_right w (Nat.pow_le_pow_right (by norm_num : 0 < 2) (not_lt.mp hge))
-    have e : 2 ^ (Nat.log2 (N / w) + 2) * w = 2 * (2 ^ (Nat.log2 (N / w) + 1) * w) := by ring
-    omega
-  have hi : i = Nat.log2 (N / w) + 1 := by omega
-  rw [ht, hi]
-
 -- Section 4. The window lemma: the closure of the known set moves from `N` to `N'`.
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem extend {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y F : List ℕ} {N N' : ℕ}
     (h : St P X Y N) (hchk : winOk X Y F N N' = true) : St P X Y N' := by
   obtain ⟨hXP, hXn, hY, hcl⟩ := h
@@ -1546,8 +1317,6 @@ theorem extend {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y F : List ℕ} {N N'
 
 -- Section 3. The two contradictions.
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem up_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : ℕ}
     (h : St P X Y N) (hchk : upOk X = true) : False := by
   obtain ⟨hXP, hXn, -, -⟩ := h
@@ -1567,23 +1336,6 @@ theorem up_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : �
   have hle := Nat.mul_le_mul_left ((2 ^ 100 + 1) * 9 * X.prod) hQ
   nlinarith only [hupper, hstrict, hle]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem weight_list : ∀ X : List ℕ, (∀ x ∈ X, 0 < x) →
-    (X.map (fun x : ℕ => 1 + 1 / (x : ℚ))).prod = (succProd X : ℚ) / (X.prod : ℚ)
-  | [], _ => by simp [succProd]
-  | x :: t, h => by
-    have hx : (0 : ℚ) < x := by exact_mod_cast h x List.mem_cons_self
-    have ht : (0 : ℚ) < (t.prod : ℚ) := by
-      exact_mod_cast List.prod_pos (fun a ha => h a (List.mem_cons_of_mem _ ha))
-    have ih := weight_list t (fun a ha => h a (List.mem_cons_of_mem _ ha))
-    unfold succProd at ih ⊢
-    rw [List.map_cons, List.prod_cons, ih, List.map_cons, List.prod_cons, List.prod_cons]
-    push_cast
-    field_simp
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem final_ineq {S Pi N E : ℕ} (hN : 5 ≤ N) (hPi : 0 < Pi)
     (h : (2 ^ 100 + 2) * 8 * S * (N + 1) ^ (E + 1) <
       2 ^ 100 * 9 * Pi * (N - 1) ^ E * (N - 3)) :
@@ -1612,8 +1364,6 @@ theorem final_ineq {S Pi N E : ℕ} (hN : 5 ≤ N) (hPi : 0 < Pi)
   rw [e, div_lt_iff₀ (by positivity)]
   nlinarith only [hq]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem low_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : ℕ}
     (h : St P X Y N) (hchk : lowOk X N = true) : False := by
   obtain ⟨hXP, hXn, -, hcl⟩ := h
@@ -1778,8 +1528,8 @@ theorem low_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : 
 
 end Erdos1052ElevenSmallComponents.Two
 
-
 namespace Erdos1052ElevenSmallComponents.Two
+open Erdos1052ElevenSmallComponents.One (subProds subProdsLe mem_subProdsLe opens succProd candOk St incl excl mem_subProds dvd_of_primes mem_opens succProd_eq prod_eq prod_mul_dvd pow_window weight_list)
 
 inductive Cert where
   | u
@@ -1793,8 +1543,6 @@ def check (F : List ℕ) : Cert → List ℕ → List ℕ → ℕ → Bool
   | w NN child, X, Y, N => winOk X Y F N NN && check F child X Y NN
   | b left right, X, Y, N => decide (N ∉ X) &&
       check F left (N :: X) Y N && check F right X (N :: Y) N
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m) (F : List ℕ) :
     ∀ (cert : Cert) (X Y : List ℕ) (N : ℕ), check F cert X Y N = true → St P X Y N → False
   | u, _, _, _, h, hs => up_kill C hs (by simpa only [check] using h)
@@ -1810,19 +1558,10 @@ theorem sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m) (F : List ℕ) :
 
 def factors : List ℕ := [3,5,7,11,13,17,19,23,29,31,37,41,47,53,83,97,107,167,173,181,419,1361]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def certificate : Cert := (w 5 (b u (w 9 (w 11 (b (w 21 (w 23 (b u (w 31 (b u (w 43 (b (w 47 (b u (w 93 (w 127 (b u (w 191 (b (w 381 (w 761 (w 1521 (w 3041 (w 5503 l))))) (w 257 (b (w 513 (w 1025 (w 2049 l))) (w 383 (b (w 765 (w 1529 (w 1531 (b (w 3061 l) (w 3061 l))))) (w 765 (w 1031 l))))))))))))) (w 47 (b (w 93 (w 127 (b (w 253 (w 505 (w 751 (b (w 1501 (w 3001 (w 6001 (w 6007 (b (w 8191 (b (w 16381 (b (w 32761 (w 65521 l)) (w 32761 (w 65521 l)))) (w 16381 (w 32761 l)))) (w 8191 (b (w 16381 (b (w 32761 (w 65521 l)) (w 32761 l))) (w 16381 (w 32761 l))))))))) (w 1033 (b (w 2065 (w 4129 (w 8191 (b (w 8263 (b (w 16381 l) (w 16381 l))) (w 8263 (b (w 16525 l) (w 16525 l))))))) (w 2065 (w 4129 (w 8191 l))))))))) (w 253 (w 505 (w 751 (b (w 1501 l) (w 1033 l)))))))) (w 93 (w 127 (b (w 131 (b (w 261 (w 521 (w 523 l))) (w 191 (b (w 381 (w 761 l)) (w 263 (b (w 525 l) (w 383 (b (w 765 l) (w 761 l))))))))) (w 131 (b (w 261 l) (w 191 (b (w 381 l) (w 263 l))))))))))))))))) (w 21 (w 23 (b (w 31 (b (w 47 (b (w 61 (b (w 121 (w 127 (b u (w 253 (w 367 (b (w 487 (b (w 733 (b (w 751 (b u (w 1501 (w 3001 (w 6001 (w 8191 (b u (w 15583 (b u (w 31165 (w 62329 (w 124657 (w 131071 (b (w 137803 (b (w 275605 (w 524287 (b (w 1048573 (b (w 2097145 l) (w 2097145 l))) (w 1048573 l)))) (w 275605 (w 524287 (b (w 713941 (b (w 770047 (b (w 1048573 l) (w 1048573 l))) (w 770047 (b (w 1048573 l) (w 1048573 l))))) (w 713941 l)))))) (w 137803 (b (w 275605 (w 524287 l)) (w 275605 (w 524287 l)))))))))))))))))) (w 751 (b (w 1501 (w 3001 (w 6001 (w 6007 (b u (w 8191 (b u (w 11743 (b u (w 15583 (b u (w 31165 (w 62329 (w 124657 (w 131071 (b (w 262141 l) (w 262141 l))))))))))))))))) (w 1501 (w 3001 (w 6001 (w 8191 l)))))))) (w 733 (b (w 751 (b (w 1501 (w 1951 (b (w 3901 (w 6007 (b (w 8191 (b u (w 15607 (b (w 31213 (w 62425 (w 124849 (w 131071 (b u (w 262141 (w 499423 (b (w 524287 (b u (w 1048573 (w 2097145 (w 4194289 (w 8388577 (w 8806261 (b (w 17612521 l) (w 17612521 l))))))))) (w 524287 (b (w 1048573 (b u (w 2097145 (w 4194289 (w 8388577 (w 8806261 (b (w 16777183 l) (w 16777183 l)))))))) (w 1048573 (w 2097145 (w 4194289 l))))))))))))) (w 31213 (w 62425 (w 124849 (w 131071 (b (w 249727 l) (w 249727 l)))))))))) (w 8191 (b (w 15607 (b (w 16381 (b u (w 32761 (w 65521 (w 131041 (w 131071 (b (w 262111 (b (w 499423 l) (w 499423 l))) (w 262111 l)))))))) (w 16381 (b (w 32761 (w 65521 (w 131041 (w 131071 (b (w 249727 (b (w 499453 l) (w 499453 l))) (w 249727 l)))))) (w 32761 (w 65521 (w 131041 l))))))) (w 15607 (b (w 31213 (w 62425 l)) (w 31213 (w 62425 l))))))))) (w 3901 (w 6007 (b (w 8191 (b (w 16381 (b (w 31231 l) (w 31231 l))) (w 16381 (w 31231 l)))) (w 8191 (b (w 16381 (b (w 31231 l) (w 31231 l))) (w 16381 l))))))))) (w 1501 (w 1951 (b (w 3901 (w 7801 l)) (w 3901 (w 7801 l))))))) (w 751 (b (w 1501 (w 1951 (b (w 3901 (w 6007 (b (w 8191 l) (w 8191 l)))) (w 3901 (w 6007 l))))) (w 1501 (w 1951 (b (w 3901 l) (w 3901 l)))))))))) (w 487 (b (w 751 (b (w 1471 (b (w 2941 (w 5881 l)) (w 2941 (w 5881 l)))) (w 1471 (b (w 2941 l) (w 2161 (b (w 4321 l) (w 4321 l))))))) (w 751 (b (w 1471 (b (w 1951 (b (w 3901 l) (w 3901 l))) (w 1951 (b (w 3901 l) (w 3901 l))))) (w 1471 (b (w 1951 l) (w 1951 l))))))))))))) (w 121 (w 127 (b (w 253 (w 367 (b (w 733 (b (w 751 (b (w 991 (b (w 1981 l) (w 1981 l))) (w 991 (b (w 1981 l) (w 1981 l))))) (w 751 (b (w 991 (b (w 1981 l) (w 1981 l))) (w 991 (b (w 1981 l) (w 1981 l))))))) (w 733 (w 751 (b (w 991 l) (w 991 l))))))) (w 253 (w 367 (b (w 733 l) (w 733 l))))))))) (w 61 (b (w 121 (w 127 (b (w 137 (b (w 273 (w 487 (b (w 547 (b (w 1093 (b (w 2185 l) (w 2185 l))) (w 1093 l))) (w 547 (b (w 1093 l) (w 1093 l)))))) (w 191 (b (w 367 (b (w 487 (b (w 733 (b (w 1465 (w 2929 l)) (w 1465 l))) (w 733 (b (w 1465 l) (w 1465 l))))) (w 487 (b (w 973 (w 1471 l)) (w 973 l))))) (w 367 (b (w 383 (b (w 487 (b (w 733 (b (w 1465 l) (w 1465 l))) (w 733 (b (w 1465 l) (w 1465 l))))) (w 487 (b (w 733 (b (w 761 (b (w 1521 l) (w 1521 l))) (w 761 (b l (w 1521 l))))) (w 733 l))))) (w 383 (b (w 487 (b (w 973 l) (w 973 l))) (w 487 (b (w 761 l) (w 761 l))))))))))) (w 137 (b (w 273 (w 487 l)) (w 191 (b (w 367 (b (w 487 (b (w 733 l) (w 733 l))) (w 487 l))) (w 367 (b (w 383 (b (w 487 l) (w 487 l))) (w 383 l)))))))))) (w 121 (w 127 (b (w 137 (b (w 273 (w 545 l)) (w 191 (b (w 367 (b (w 733 l) (w 733 l))) (w 367 l))))) (w 137 (b (w 273 l) (w 191 (b (w 367 l) (w 367 l)))))))))))) (w 47 (b (w 93 (w 127 (b (w 253 l) (w 253 l)))) (w 93 (w 127 l)))))) (w 31 (b (w 47 (b (w 61 (b (w 121 (w 127 (b (w 191 (b (w 381 l) (w 281 (b l (w 383 l))))) (w 191 (b (w 381 l) (w 281 l)))))) (w 121 (w 127 (b (w 191 (b (w 381 l) (w 281 l))) (w 191 l)))))) (w 61 (b (w 71 (b (w 127 (b (w 253 l) (w 253 l))) (w 127 (b (w 191 (b (w 381 l) (w 381 l))) (w 191 l))))) (w 71 (b (w 127 l) (w 127 l))))))) (w 47 (b (w 93 l) (w 71 l)))))))))))))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem certificate_checked : check factors certificate [] [3,7,17,67,83,331,661] 3 = true := by
   decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem excluded {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     (hY : ∀ y ∈ ([3,7,17,67,83,331,661] : List ℕ), y ∉ P) : False := by
   apply sound C factors certificate [] [3,7,17,67,83,331,661] 3 certificate_checked
@@ -1838,8 +1577,6 @@ namespace Erdos1052ElevenSmallComponents
 open scoped BigOperators
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem component_facts {m F D b : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (h3 : 3 ∉ P)
     (E : F * D * ∏ p ∈ P, (p + 1) = 2 ^ m * 3 ^ b * ∏ p ∈ P, p) :
@@ -1885,8 +1622,6 @@ theorem component_facts {m F D b : ℕ} {P : Finset ℕ}
       subst p
       exact h3 hp
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem interval_bounds {m F num den : ℕ} {P : Finset ℕ}
     (hF : 0 < F) (hP : ∀ p ∈ P, 0 < p)
     (hlo : (2 : ℚ) ^ m ≤ (1 + 1 / (2 : ℚ) ^ 100) * F)
@@ -1937,13 +1672,9 @@ theorem interval_bounds {m F num den : ℕ} {P : Finset ℕ}
 
 end Erdos1052ElevenSmallComponents
 
-
 namespace Erdos1052ElevenSmallComponents
 open scoped BigOperators
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem one_excluded {m F : ℕ} {P : Finset ℕ}
     (hF : 0 < F)
     (hlo : (2 : ℚ) ^ m ≤ (1 + 1 / (2 : ℚ) ^ 100) * F)
@@ -1963,9 +1694,6 @@ theorem one_excluded {m F : ℕ} {P : Finset ℕ}
   · exact h3
   · exact hY y hy
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem two_excluded {m F : ℕ} {P : Finset ℕ}
     (hF : 0 < F)
     (hlo : (2 : ℚ) ^ m ≤ (1 + 1 / (2 : ℚ) ^ 100) * F)
@@ -1993,8 +1721,6 @@ namespace Erdos1052ElevenSmallComponents
 open scoped BigOperators
 
 /- The exact small-component interface used by the source partition argument. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem small_excluded (h m F : ℕ) (P : Finset ℕ) (hh : h = 1 ∨ h = 2)
     (hF : 0 < F)
     (hlo : (2 : ℚ) ^ m ≤ (1 + 1 / (2 : ℚ) ^ 100) * F)
@@ -2026,9 +1752,6 @@ end Erdos1052ElevenSmallComponents
 /-!
 Exact odd binary-source component with total 3-charge four. Its mandatory seed
 factor 3 leaves successor ledger three. The source exponent is at least 100.
-The checker and soundness adapt @gregplumbly #41247, @aroth01 and
-@adammcarter's merged path/tail bounds; the component strategy follows
-@drdedge #47497. All numerical acceptance requires an exact proper divisor
 or rational inequality; GitHub Lean checking remains required.
 -/
 
@@ -2052,8 +1775,6 @@ def subProdsLe (N : ℕ) : List ℕ → List ℕ
       let D := subProdsLe N t
       D ++ ((D.map (fun d => c * d)).filter (fun d => decide (d ≤ N)))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem mem_subProdsLe (N : ℕ) : ∀ (l : List ℕ), (∀ c ∈ l, 1 ≤ c) →
     ∀ d : ℕ, d ∈ subProds l → d ≤ N → d ∈ subProdsLe N l
   | [], _, d, hd, _ => by simpa only [subProds, subProdsLe] using hd
@@ -2071,7 +1792,6 @@ theorem mem_subProdsLe (N : ℕ) : ∀ (l : List ℕ), (∀ c ∈ l, 1 ≤ c) �
       simp only [List.mem_filter, List.mem_map, decide_eq_true_eq]
       exact ⟨⟨u, mem_subProdsLe N t ht u hu huN, rfl⟩, hle⟩
 
-
 /- The open members of `X`: not closed, and dividing no `x + 1` with `x` in `X`. -/
 def opens (X : List ℕ) : List ℕ :=
   X.filter (fun c => X.all (fun x => (x + 1) % c != 0))
@@ -2080,9 +1800,7 @@ def opens (X : List ℕ) : List ℕ :=
 def succProd (X : List ℕ) : ℕ := (X.map (fun x => x + 1)).prod
 
 /- Untrusted numerical hints; every accepted hint is checked as a proper divisor.
-Bucket acceleration follows @ryansolves #43638. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
+Bucket acceleration follows  #43638. -/
 def factorHint (k : ℕ) : ℕ :=
   (if k < 128 then (if k < 64 then (if k < 32 then (if k < 16 then (if k < 8 then (if k < 4 then (if k < 2 then (if k < 1 then 273769818025806777389 else 113989413897348089) else (if k < 3 then 221776666182983762962079683 else 2311267902471410597)) else (if k < 6 then (if k < 5 then 48492431711867 else 3523782936383) else (if k < 7 then 2143621527782869224548532778638565081 else 567537293586985579))) else (if k < 12 then (if k < 10 then (if k < 9 then 4353575317631969 else 460524779156299) else (if k < 11 then 10732274267 else 19858639823737)) else (if k < 14 then (if k < 13 then 213084443 else 60644450773065260495251) else (if k < 15 then 12213243139 else 5078702690227309)))) else (if k < 24 then (if k < 20 then (if k < 18 then (if k < 17 then 375159221723 else 723949466353616156797) else (if k < 19 then 4576784241606470774023 else 1619359239634200572651)) else (if k < 22 then (if k < 21 then 46183560777499153491144137229544147672639181 else 715279792909661837) else (if k < 23 then 324620021642476929311899021 else 14038773426448441816717))) else (if k < 28 then (if k < 26 then (if k < 25 then 13494366361008793 else 26912710591) else (if k < 27 then 20047550237 else 3549772781680301)) else (if k < 30 then (if k < 29 then 114703253255858264569 else 7136206634139869) else (if k < 31 then 158118326301991 else 1380181944615617))))) else (if k < 48 then (if k < 40 then (if k < 36 then (if k < 34 then (if k < 33 then 267862325194327127407 else 97021160410760271257) else (if k < 35 then 26516572511 else 187643052562969)) else (if k < 38 then (if k < 37 then 32378601144096380311697 else 2300484826394398423) else (if k < 39 then 187737095117 else 33504495054950669))) else (if k < 44 then (if k < 42 then (if k < 41 then 300733946227 else 286924648341326281) else (if k < 43 then 794909770191999627793799149 else 870102290114629)) else (if k < 46 then (if k < 45 then 1172425859 else 7122303852916989659) else (if k < 47 then 750168256287361493756674279 else 52831970741)))) else (if k < 56 then (if k < 52 then (if k < 50 then (if k < 49 then 2239159373857513003 else 218310665172705106469611) else (if k < 51 then 7073443 else 164846605523576224261)) else (if k < 54 then (if k < 53 then 60931 else 4853205071) else (if k < 55 then 143887085605241 else 44786992428687424487))) else (if k < 60 then (if k < 58 then (if k < 57 then 457909622963247169 else 3265874042232659) else (if k < 59 then 289946003948887 else 4993670081007339482293)) else (if k < 62 then (if k < 61 then 7775382347425147599001 else 379208535204402552207561835261) else (if k < 63 then 2078638133 else 17757999292319)))))) else (if k < 96 then (if k < 80 then (if k < 72 then (if k < 68 then (if k < 66 then (if k < 65 then 218693047957736697389 else 52233933441357867166153043) else (if k < 67 then 53042776127 else 1767781261185258871081)) else (if k < 70 then (if k < 69 then 1919165228803537 else 293436394210201099) else (if k < 71 then 326765179566098905026837928673 else 16185649909))) else (if k < 76 then (if k < 74 then (if k < 73 then 1157909818429963 else 1855893096024239423281) else (if k < 75 then 103868074323233 else 8018127451441362893)) else (if k < 78 then (if k < 77 then 3473058241 else 26606695159) else (if k < 79 then 103863864193508633383 else 965819723)))) else (if k < 88 then (if k < 84 then (if k < 82 then (if k < 81 then 150361656240653 else 587344405459191646981) else (if k < 83 then 271014014610200741 else 4635054715901635360111770084323088245716015039)) else (if k < 86 then (if k < 85 then 285894266187448206869834931021988547917 else 82272599585891) else (if k < 87 then 3008224883947353593 else 369283169097493332058131498523))) else (if k < 92 then (if k < 90 then (if k < 89 then 5524671825082511311067 else 4983175224281082293167444339) else (if k < 91 then 1615380420738865321619 else 1098456930864071207)) else (if k < 94 then (if k < 93 then 1439850761 else 401424039206539063) else (if k < 95 then 1249273388824273537180039121060237 else 44060154916022166643183759))))) else (if k < 112 then (if k < 104 then (if k < 100 then (if k < 98 then (if k < 97 then 28532913366217 else 13387070508617) else (if k < 99 then 13026485779757243181125803887161197 else 231299981225097499)) else (if k < 102 then (if k < 101 then 6757954783537867427437439 else 198714371713) else (if k < 103 then 4032272976017 else 7893610816717113499))) else (if k < 108 then (if k < 106 then (if k < 105 then 4776274843969324027517967067 else 1153357664490889) else (if k < 107 then 7047576610229563847958233 else 3964811754615628631)) else (if k < 110 then (if k < 109 then 236347350174894673 else 603353318857354021712331753853) else (if k < 111 then 188609574913573 else 4764902098849288721)))) else (if k < 120 then (if k < 116 then (if k < 114 then (if k < 113 then 4667450359 else 2556172637323891157) else (if k < 115 then 32173046737 else 1892742203)) else (if k < 118 then (if k < 117 then 886167701931941 else 1779430595602107877) else (if k < 119 then 1026578769025540133 else 135397352384437))) else (if k < 124 then (if k < 122 then (if k < 121 then 2262584460037839486263 else 293211371377124609123) else (if k < 123 then 14356568820940922237609233 else 79394921296496663)) else (if k < 126 then (if k < 125 then 84644491842229603141 else 46276604240469516518073382507) else (if k < 127 then 2791855635815865405687888365233999 else 12341573796339783281))))))) else (if k < 192 then (if k < 160 then (if k < 144 then (if k < 136 then (if k < 132 then (if k < 130 then (if k < 129 then 154334217479 else 7663286694947656142378822263440352803727) else (if k < 131 then 822859803623 else 3737974437125484080560607)) else (if k < 134 then (if k < 133 then 64685082114174609559043 else 90300533332589462171278921) else (if k < 135 then 13440970541141 else 39635639688636688227570611))) else (if k < 140 then (if k < 138 then (if k < 137 then 617299434037163773776328373019991 else 202465191782952241) else (if k < 139 then 235463080283886099359 else 112956455047189)) else (if k < 142 then (if k < 141 then 184407612526196261026299117409 else 1639704403204109) else (if k < 143 then 950641994819 else 10798865668981)))) else (if k < 152 then (if k < 148 then (if k < 146 then (if k < 145 then 868620206622599529153180767395039 else 1011179354779) else (if k < 147 then 10706864899482982948014869 else 572925068960189)) else (if k < 150 then (if k < 149 then 1300218129590141419894093 else 5181912174967) else (if k < 151 then 604747399901064871 else 273640673821337537))) else (if k < 156 then (if k < 154 then (if k < 153 then 965718541 else 5543911536890467203558833837) else (if k < 155 then 2840438369797929675759413 else 1435600035352849607698338935911)) else (if k < 158 then (if k < 157 then 9508931260372254921463328867 else 303822398832502926563) else (if k < 159 then 478207974671070677891 else 112411714754067968818510789))))) else (if k < 176 then (if k < 168 then (if k < 164 then (if k < 162 then (if k < 161 then 403474323446922818233 else 1024085616796957) else (if k < 163 then 2014930297523 else 4176678077)) else (if k < 166 then (if k < 165 then 109445430767027641 else 58226578847987) else (if k < 167 then 2897084470689363079411 else 1465552231))) else (if k < 172 then (if k < 170 then (if k < 169 then 247446025139863 else 18799841688342182897) else (if k < 171 then 4163691964519569383 else 482321082344952104744740627)) else (if k < 174 then (if k < 173 then 7615260059962812023 else 632424458868965983) else (if k < 175 then 26210237244763 else 6337489049128949323183)))) else (if k < 184 then (if k < 180 then (if k < 178 then (if k < 177 then 1885559940636229 else 1420938147623479233369930023) else (if k < 179 then 10227851127084767 else 61578160932431)) else (if k < 182 then (if k < 181 then 44527210899467584300918760423899 else 16861557930645192405345991) else (if k < 183 then 3601050109137615629 else 5287435471797543924495779))) else (if k < 188 then (if k < 186 then (if k < 185 then 568394864925220277098306321 else 78360965622982788463044305954833) else (if k < 187 then 5455676521712649633727469 else 5618859891554497807140711647)) else (if k < 190 then (if k < 189 then 12558563 else 23248546181098612723828028050563057853) else (if k < 191 then 228211402861 else 15541966034023)))))) else (if k < 224 then (if k < 208 then (if k < 200 then (if k < 196 then (if k < 194 then (if k < 193 then 88484428483538976307656393587026453 else 864231547157) else (if k < 195 then 408202327 else 6981001570631)) else (if k < 198 then (if k < 197 then 2234949821507693719 else 553684303325902951350623573995919) else (if k < 199 then 3805311497273 else 15260334215647068037633))) else (if k < 204 then (if k < 202 then (if k < 201 then 15837580023150103091995693 else 46913426848587069787) else (if k < 203 then 3041074103805051498041 else 8869933787)) else (if k < 206 then (if k < 205 then 19600601060500131699313 else 137883697526399) else (if k < 207 then 3184952350859782046673233 else 92328430488581169314861)))) else (if k < 216 then (if k < 212 then (if k < 210 then (if k < 209 then 159698492756423 else 18124383310063324151) else (if k < 211 then 363010232284271 else 889831223379527)) else (if k < 214 then (if k < 213 then 9786377577783169 else 8905156260909325663197875209) else (if k < 215 then 41577449848561 else 676453220483454089))) else (if k < 220 then (if k < 218 then (if k < 217 then 7090618661950109 else 743029441727478888012090687847864633179619) else (if k < 219 then 365072804653063793 else 15580302252557835991)) else (if k < 222 then (if k < 221 then 424660410692895773 else 20913095172263175345383909561) else (if k < 223 then 60774423853 else 27405772793201))))) else (if k < 240 then (if k < 232 then (if k < 228 then (if k < 226 then (if k < 225 then 421911457 else 20367207710093377848434291) else (if k < 227 then 229369375146970244141 else 23656992533842987)) else (if k < 230 then (if k < 229 then 24068652751 else 557904848062029671328311965626133) else (if k < 231 then 82383550514002701985879 else 2750807115032233813369))) else (if k < 236 then (if k < 234 then (if k < 233 then 597333378207328326421 else 1084751) else (if k < 235 then 14799913418695810807753 else 26139358109604750440085227)) else (if k < 238 then (if k < 237 then 8726266290643478023245227 else 34114832201281873327) else (if k < 239 then 125082704500073519668923251690321 else 119985726443)))) else (if k < 248 then (if k < 244 then (if k < 242 then (if k < 241 then 34725947442914849 else 14981) else (if k < 243 then 5788438513 else 16878404193987548231875921)) else (if k < 246 then (if k < 245 then 38687305943 else 1684349381) else (if k < 247 then 9493423317257 else 825735362904023))) else (if k < 252 then (if k < 250 then (if k < 249 then 71769132585293 else 636167206302032819788121) else (if k < 251 then 8668908173672478661639307 else 80923014164202353)) else (if k < 254 then (if k < 253 then 177330290738361872969 else 866224123380671) else (if k < 255 then 684827 else (if k < 256 then 1007350487 else 1)))))))))
 
@@ -2098,8 +1816,6 @@ def hasFactor (F : List ℕ) (v : ℕ) : Bool :=
     (let d := hintedDivisor v
      decide (1 < d) && decide (d < v) && v % d == 0)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem hasFactor_sound {F : List ℕ} {v : ℕ} (h : hasFactor F v = true) :
     ∃ f : ℕ, 1 < f ∧ f < v ∧ f ∣ v := by
   unfold hasFactor at h
@@ -2156,8 +1872,6 @@ in `X`. -/
 def St (P : Finset ℕ) (X Y : List ℕ) (N : ℕ) : Prop :=
   (∀ x ∈ X, x ∈ P) ∧ X.Nodup ∧ (∀ y ∈ Y, y ∉ P) ∧ ∀ p ∈ P, p < N → p ∈ X
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem incl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy : y ∈ P) (hyX : y ∉ X) :
     St P (y :: X) Y N := by
   obtain ⟨hXP, hXn, hY, hcl⟩ := h
@@ -2166,8 +1880,6 @@ theorem incl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy 
   · exact hy
   · exact hXP x hx
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem excl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy : y ∉ P) : St P X (y :: Y) N := by
   obtain ⟨hXP, hXn, hY, hcl⟩ := h
   refine ⟨hXP, hXn, fun x hx => ?_, hcl⟩
@@ -2177,8 +1889,6 @@ theorem excl {P : Finset ℕ} {X Y : List ℕ} {N y : ℕ} (h : St P X Y N) (hy 
 
 -- Section 3. Elementary lemmas.
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem mem_subProds : ∀ (l : List ℕ), (∀ c ∈ l, c.Prime) → ∀ d : ℕ, d ∣ l.prod → d ∈ subProds l
   | [], _, d, hd => by
     rw [List.prod_nil, Nat.dvd_one] at hd
@@ -2197,8 +1907,6 @@ theorem mem_subProds : ∀ (l : List ℕ), (∀ c ∈ l, c.Prime) → ∀ d : �
       rw [mul_comm] at hd
       exact Or.inl (mem_subProds t ht d (Nat.Coprime.dvd_of_dvd_mul_right hcop hd))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem dvd_of_primes {d D : ℕ} (hsq : ∀ c : ℕ, c.Prime → ¬ c * c ∣ d)
     (h : ∀ c : ℕ, c.Prime → c ∣ d → c ∣ D) : d ∣ D := by
   refine (Nat.dvd_iff_prime_pow_dvd_dvd D d).mpr fun c k hc hck => ?_
@@ -2209,26 +1917,18 @@ theorem dvd_of_primes {d D : ℕ} (hsq : ∀ c : ℕ, c.Prime → ¬ c * c ∣ d
     exact h c hc hck
   · exact absurd ((Dvd.intro (c ^ k) (by ring) : c * c ∣ c ^ (k + 1 + 1)).trans hck) (hsq c hc)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem mem_opens {X : List ℕ} {c : ℕ} (hc : c ∈ X)
     (hopen : ∀ x ∈ X, ¬ c ∣ x + 1) : c ∈ opens X := by
   simp only [opens, List.mem_filter, List.all_eq_true, bne_iff_ne]
   exact ⟨hc, fun x hx => fun he => hopen x hx (Nat.dvd_of_mod_eq_zero he)⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem succProd_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, (x + 1) = succProd X :=
   List.prod_toFinset _ hn
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem prod_eq {X : List ℕ} (hn : X.Nodup) : ∏ x ∈ X.toFinset, x = X.prod := by
   rw [List.prod_toFinset _ hn, List.map_id']
 
 /- The ledger: a set `T` of simple primes outside `X` contributes its `q + 1` next to those of `X`. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem prod_mul_dvd {P : Finset ℕ} {X : List ℕ} (hXP : ∀ x ∈ X, x ∈ P) (hn : X.Nodup)
     {T : Finset ℕ} (hT : T ⊆ P) (hTX : ∀ q ∈ T, q ∉ X) :
     (∏ q ∈ T, (q + 1)) * succProd X ∣ ∏ p ∈ P, (p + 1) := by
@@ -2238,14 +1938,10 @@ theorem prod_mul_dvd {P : Finset ℕ} {X : List ℕ} (hXP : ∀ x ∈ X, x ∈ P
   exact Finset.prod_dvd_prod_of_subset _ _ _
     (Finset.union_subset hT fun x hx => hXP x (List.mem_toFinset.mp hx))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem pow_mul_dvd {a b s : ℕ} (hab : a ≤ b) (h : 3 ^ 4 ∣ 3 ^ a * s) : 3 ^ 4 ∣ 3 ^ b * s :=
   h.trans (Nat.mul_dvd_mul_right (pow_dvd_pow 3 hab) s)
 
 /- The only `2 ^ i * w` in `(N, 2 * N)` is the one given by the binary logarithm of `N / w`. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem pow_window {N w i t : ℕ} (hw : 0 < w) (hwN : w ≤ N) (ht : t = 2 ^ i * w) (h1 : N < t) (h2 : t < 2 * N) :
     2 ^ (Nat.log2 (N / w) + 1) * w = t := by
   have hq0 : N / w ≠ 0 := Nat.pos_iff_ne_zero.mp (Nat.div_pos hwN hw)
@@ -2266,8 +1962,6 @@ theorem pow_window {N w i t : ℕ} (hw : 0 < w) (hwN : w ≤ N) (ht : t = 2 ^ i 
 
 -- Section 4. The window lemma: the closure of the known set moves from `N` to `N'`.
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem extend {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y F : List ℕ} {N N' : ℕ}
     (h : St P X Y N) (hchk : winOk X Y F N N' = true) : St P X Y N' := by
   obtain ⟨hXP, hXn, hY, hcl⟩ := h
@@ -2353,8 +2047,6 @@ theorem extend {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y F : List ℕ} {N N'
 
 -- Section 3. The two contradictions.
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem up_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : ℕ}
     (h : St P X Y N) (hchk : upOk X = true) : False := by
   obtain ⟨hXP, hXn, -, -⟩ := h
@@ -2385,8 +2077,6 @@ theorem up_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : �
       _ = (2 ^ m + 1) * 128 * ((∏ p ∈ P \ X.toFinset, (p + 1)) * succProd X) := by ring
   exact absurd E.symm (Nat.ne_of_lt key)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem balance_q {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
     (1 + 1 / (2 : ℚ) ^ m) * (128 / 81) * ∏ p ∈ P, (1 + 1 / (p : ℚ)) = 2 := by
   have hpos : ∀ p ∈ P, 0 < p := fun p hp => (C.hP p hp).1.pos
@@ -2406,8 +2096,6 @@ theorem balance_q {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
   rw [pow_succ] at hcast
   linarith
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem weight_list : ∀ X : List ℕ, (∀ x ∈ X, 0 < x) →
     (X.map (fun x : ℕ => 1 + 1 / (x : ℚ))).prod = (succProd X : ℚ) / (X.prod : ℚ)
   | [], _ => by simp [succProd]
@@ -2421,8 +2109,6 @@ theorem weight_list : ∀ X : List ℕ, (∀ x ∈ X, 0 < x) →
     push_cast
     field_simp
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem final_ineq {S Pi N E : ℕ} (hN : 5 ≤ N) (hPi : 0 < Pi)
     (h : (2 ^ 100 + 1) * 128 * S * (N + 1) ^ (E + 1) < 2 * 2 ^ 100 * 81 * Pi * (N - 1) ^ E * (N - 3)) :
     (1 + 1 / (2 : ℚ) ^ 100) * (128 / 81) * ((S : ℚ) / Pi) * (((N : ℚ) + 1) / ((N : ℚ) - 1)) ^ E *
@@ -2449,8 +2135,6 @@ theorem final_ineq {S Pi N E : ℕ} (hN : 5 ≤ N) (hPi : 0 < Pi)
   rw [e, div_lt_iff₀ (by positivity)]
   linarith
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem low_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : ℕ}
     (h : St P X Y N) (hchk : lowOk X N = true) : False := by
   obtain ⟨hXP, hXn, -, hcl⟩ := h
@@ -2630,10 +2314,7 @@ theorem low_kill {m : ℕ} {P : Finset ℕ} (C : Ctx P m) {X Y : List ℕ} {N : 
       _ = _ := by ring
   linarith
 
-
 /- Proper-divisor witnesses, in frequency order. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def factors : List ℕ := [3, 5, 7]
 
 /- The least candidate not already certified harmless, capped by the window. -/
@@ -2653,21 +2334,10 @@ def cachedLedger (S : ℕ) : ℕ :=
   else if (3 ^ 2 * S) % 3 ^ 4 == 0 then 1
   else if (3 ^ 3 * S) % 3 ^ 4 == 0 then 2 else 3
 
-def cachedUpOk (S Pi : ℕ) : Bool :=
-  decide (2 * 81 * Pi ≤ 128 * S)
-
 def cachedLowOk (O : List ℕ) (S Pi N : ℕ) : Bool :=
   decide (5 ≤ N) &&
     decide ((2 ^ 100 + 1) * 128 * S * (N + 1) ^ (O.length + cachedLedger S + 1) <
       2 * 2 ^ 100 * 81 * Pi * (N - 1) ^ (O.length + cachedLedger S) * (N - 3))
-
-def cachedAdvance (O : List ℕ) (S : ℕ) (X Y : List ℕ) (N : ℕ) : ℕ :=
-  (subProdsLe N O).foldl (fun b d =>
-    (List.range 4).foldl (fun b j =>
-      if (3 ^ j * S) % 3 ^ 4 == 0 || decide (N < 3 ^ j * d) then b
-      else
-        let v := 2 ^ (Nat.log2 (N / (3 ^ j * d)) + 1) * (3 ^ j * d) - 1
-        if candOk X Y factors b v then b else v) b) (2 * N - 1)
 
 def cachedWinOk (O : List ℕ) (S : ℕ) (X Y F : List ℕ) (N N' : ℕ) : Bool :=
   decide (N' < 2 * N) &&
@@ -2675,99 +2345,7 @@ def cachedWinOk (O : List ℕ) (S : ℕ) (X Y F : List ℕ) (N N' : ℕ) : Bool 
       (3 ^ j * S) % 3 ^ 4 == 0 || decide (N < 3 ^ j * d) ||
         candOk X Y F N' (2 ^ (Nat.log2 (N / (3 ^ j * d)) + 1) * (3 ^ j * d) - 1)))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem cachedUpOk_eq (X : List ℕ) : cachedUpOk (succProd X) X.prod = upOk X := rfl
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem cachedLowOk_eq (X : List ℕ) (N : ℕ) :
-    cachedLowOk (opens X) (succProd X) X.prod N = lowOk X N := rfl
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem cachedAdvance_eq (X Y : List ℕ) (N : ℕ) :
-    cachedAdvance (opens X) (succProd X) X Y N = advance X Y N := rfl
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem cachedWinOk_eq (X Y F : List ℕ) (N N' : ℕ) :
-    cachedWinOk (opens X) (succProd X) X Y F N N' = winOk X Y F N N' := rfl
-
-def cachedChunkSearch (holes : List (List ℕ × List ℕ × ℕ)) :
-    ℕ → List ℕ → List ℕ → ℕ → List ℕ → ℕ → ℕ → Bool
-  | 0, _, _, _, _, _, _ => false
-  | fuel + 1, X, Y, N, O, S, Pi =>
-      if (X, Y, N) ∈ holes then true
-      else if cachedUpOk S Pi = true then true
-      else if cachedLowOk O S Pi N = true then true
-      else
-        let N' := cachedAdvance O S X Y N
-        if N < N' then cachedWinOk O S X Y factors N N' && cachedChunkSearch holes fuel X Y N' O S Pi
-        else decide (N ∉ X) &&
-          cachedChunkSearch holes fuel (N :: X) Y N (opens (N :: X)) ((N + 1) * S) (N * Pi) &&
-          cachedChunkSearch holes fuel X (N :: Y) N O S Pi
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem cached_chunk_sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
-    (holes : List (List ℕ × List ℕ × ℕ))
-    (hh : ∀ A B k, (A, B, k) ∈ holes → St P A B k → False) :
-    ∀ (fuel : ℕ) (X Y : List ℕ) (N : ℕ) (O : List ℕ) (S Pi : ℕ),
-      O = opens X → S = succProd X → Pi = X.prod →
-      cachedChunkSearch holes fuel X Y N O S Pi = true → St P X Y N → False
-  | 0, _, _, _, _, _, _, _, _, _, h, _ => by simp [cachedChunkSearch] at h
-  | fuel + 1, X, Y, N, O, S, Pi, hO, hS, hPi, h, hs => by
-      subst O
-      subst S
-      subst Pi
-      by_cases hhole : (X, Y, N) ∈ holes
-      · exact hh X Y N hhole hs
-      by_cases hu : upOk X = true
-      · exact up_kill C hs hu
-      by_cases hl : lowOk X N = true
-      · exact low_kill C hs hl
-      change (if (X, Y, N) ∈ holes then true
-        else if upOk X = true then true
-        else if lowOk X N = true then true
-        else if N < advance X Y N then
-          winOk X Y factors N (advance X Y N) &&
-            cachedChunkSearch holes fuel X Y (advance X Y N) (opens X) (succProd X) X.prod
-        else decide (N ∉ X) &&
-          cachedChunkSearch holes fuel (N :: X) Y N (opens (N :: X))
-            ((N + 1) * succProd X) (N * X.prod) &&
-          cachedChunkSearch holes fuel X (N :: Y) N (opens X) (succProd X) X.prod) = true at h
-      rw [if_neg hhole, if_neg hu, if_neg hl] at h
-      by_cases hw : N < advance X Y N
-      · rw [if_pos hw] at h
-        simp only [Bool.and_eq_true] at h
-        exact cached_chunk_sound C holes hh fuel X Y (advance X Y N) _ _ _ rfl rfl rfl
-          h.2 (extend C hs h.1)
-      · rw [if_neg hw] at h
-        have hstep : (N ∉ X ∧
-            cachedChunkSearch holes fuel (N :: X) Y N (opens (N :: X))
-              ((N + 1) * succProd X) (N * X.prod) = true) ∧
-            cachedChunkSearch holes fuel X (N :: Y) N (opens X) (succProd X) X.prod = true := by
-          simpa only [Bool.and_eq_true, decide_eq_true_eq] using h
-        by_cases hy : N ∈ P
-        · exact cached_chunk_sound C holes hh fuel (N :: X) Y N _ _ _ rfl rfl rfl
-            hstep.1.2 (incl hs hy hstep.1.1)
-        · exact cached_chunk_sound C holes hh fuel X (N :: Y) N _ _ _ rfl rfl rfl
-            hstep.2 (excl hs hy)
-
-
-def cachedSearch (holes : List (List ℕ × List ℕ × ℕ)) (fuel : ℕ) (X Y : List ℕ) (N : ℕ) : Bool :=
-  cachedChunkSearch holes fuel X Y N (opens X) (succProd X) X.prod
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
-theorem cached_sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
-    (holes : List (List ℕ × List ℕ × ℕ))
-    (hh : ∀ A B k, (A, B, k) ∈ holes → St P A B k → False)
-    (fuel : ℕ) (X Y : List ℕ) (N : ℕ) (h : cachedSearch holes fuel X Y N = true) :
-    St P X Y N → False :=
-  cached_chunk_sound C holes hh fuel X Y N _ _ _ rfl rfl rfl h
-
 end Erdos1052ElevenFourComponentCertificate
-
 
 /- Primitive and forced guards for the exact charge-four certificate.
 The initial exclusion list is checked once per chunk. Every short skip
@@ -2778,55 +2356,37 @@ open Erdos1052ElevenFourComponentCertificate
   (Ctx St opens succProd subProdsLe candOk hasFactor factors cachedLedger
    cachedWinOk upOk lowOk up_kill low_kill extend incl excl)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def memL (q : ℕ) : List ℕ → Bool
   | [] => false
   | p :: ps => Nat.beq p q || memL q ps
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem memL_true (q : ℕ) : ∀ ps, memL q ps = true ↔ q ∈ ps
   | [] => by simp [memL]
   | p :: ps => by
       simp only [memL, Bool.or_eq_true, Nat.beq_eq, List.mem_cons, memL_true q ps]
       exact ⟨fun h => h.imp Eq.symm id, fun h => h.imp Eq.symm id⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def withNat {α : Sort u} (n : ℕ) (f : ℕ → α) : α :=
   match n with
   | 0 => f 0
   | k + 1 => f (k + 1)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem withNat_eq {α : Sort u} (n : ℕ) (f : ℕ → α) : withNat n f = f n := by
   cases n <;> rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def base : List ℕ := [3,7,17,67,83,331,661]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def baseOk (Y : List ℕ) : Bool := base.all (fun q => memL q Y)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem baseOk_sound {Y : List ℕ} (h : baseOk Y = true) :
     ∀ q ∈ base, q ∈ Y := by
   intro q hq
   exact (memL_true q Y).mp (List.all_eq_true.mp h q hq)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def candidateOk (X Y F : List ℕ) (N N' q : ℕ) : Bool :=
   Nat.ble N' q ||
     (Nat.beq q N && (memL N X || memL N Y)) ||
     (Nat.ble N 661 && memL q base) || hasFactor F q
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem candidate_old {X Y F : List ℕ} {N N' q : ℕ}
     (hb : ∀ q ∈ base, q ∈ Y) (h : candidateOk X Y F N N' q = true) :
     candOk X Y F N' q = true := by
@@ -2842,8 +2402,6 @@ theorem candidate_old {X Y F : List ℕ} {N N' q : ℕ}
   · exact Or.inl (Or.inr (hb q hbase))
   · exact Or.inr hf
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def window (O : List ℕ) (S : ℕ) (X Y F : List ℕ) (N N' : ℕ) : Bool :=
   Nat.blt N' (2 * N) &&
     (subProdsLe N O).all (fun d => (List.range 4).all (fun j =>
@@ -2851,8 +2409,6 @@ def window (O : List ℕ) (S : ℕ) (X Y F : List ℕ) (N N' : ℕ) : Bool :=
         withNat (2 ^ (Nat.log2 (N / (3 ^ j * d)) + 1) * (3 ^ j * d) - 1)
           (candidateOk X Y F N N')))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem window_old {O : List ℕ} {S : ℕ} {X Y F : List ℕ} {N N' : ℕ}
     (hb : ∀ q ∈ base, q ∈ Y) (h : window O S X Y F N N' = true) :
     cachedWinOk O S X Y F N N' = true := by
@@ -2867,8 +2423,6 @@ theorem window_old {O : List ℕ} {S : ℕ} {X Y F : List ℕ} {N N' : ℕ}
   · exact Or.inl (Or.inr hwide)
   · exact Or.inr (candidate_old hb hc)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def advance (O : List ℕ) (S : ℕ) (X Y : List ℕ) (N : ℕ) : ℕ :=
   (subProdsLe N O).foldl (fun b d =>
     (List.range 4).foldl (fun b j =>
@@ -2876,23 +2430,15 @@ def advance (O : List ℕ) (S : ℕ) (X Y : List ℕ) (N : ℕ) : ℕ :=
       else withNat (2 ^ (Nat.log2 (N / (3 ^ j * d)) + 1) * (3 ^ j * d) - 1)
         (fun q => if candidateOk X Y factors N b q then b else q)) b) (2 * N - 1)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def upper (S Pi : ℕ) : Bool := Nat.ble (2 * 81 * Pi) (128 * S)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def lower (O : List ℕ) (S Pi N : ℕ) : Bool :=
   Nat.ble 5 N &&
     Nat.blt ((2 ^ 100 + 1) * 128 * S * (N + 1) ^ (O.length + cachedLedger S + 1))
       (2 * 2 ^ 100 * 81 * Pi * (N - 1) ^ (O.length + cachedLedger S) * (N - 3))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem upper_old (X : List ℕ) : upper (succProd X) X.prod = true ↔ upOk X = true := by
   simp only [upper, upOk, Nat.ble_eq, decide_eq_true_eq]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem lower_old (X : List ℕ) (N : ℕ) :
     lower (opens X) (succProd X) X.prod N = true ↔ lowOk X N = true := by
   change lower (opens X) (succProd X) X.prod N = true ↔
@@ -2900,8 +2446,6 @@ theorem lower_old (X : List ℕ) (N : ℕ) :
   simp only [lower, Erdos1052ElevenFourComponentCertificate.cachedLowOk,
     Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, decide_eq_true_eq]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def chunk (holes : List (List ℕ × List ℕ × ℕ)) :
     ℕ → List ℕ → List ℕ → ℕ → List ℕ → ℕ → ℕ → Bool
   | 0, _, _, _, _, _, _ => false
@@ -2915,8 +2459,6 @@ def chunk (holes : List (List ℕ × List ℕ × ℕ)) :
           chunk holes fuel (N :: X) Y N (opens (N :: X)) ((N + 1) * S) (N * Pi) &&
           chunk holes fuel X (N :: Y) N O S Pi)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem chunk_sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     (holes : List (List ℕ × List ℕ × ℕ))
     (hh : ∀ A B k, (A,B,k) ∈ holes → St P A B k → False) :
@@ -2958,14 +2500,10 @@ theorem chunk_sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
         · exact chunk_sound C holes hh fuel X (N :: Y) N _ _ _ rfl rfl rfl
             (fun q hq => List.mem_cons_of_mem N (hb q hq)) hsteps.2 (excl hs hy)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 def search (holes : List (List ℕ × List ℕ × ℕ)) (fuel : ℕ)
     (X Y : List ℕ) (N : ℕ) : Bool :=
   baseOk Y && chunk holes fuel X Y N (opens X) (succProd X) X.prod
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem sound {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     (holes : List (List ℕ × List ℕ × ℕ))
     (hh : ∀ A B k, (A,B,k) ∈ holes → St P A B k → False)
@@ -3000,7 +2538,6 @@ private def chunkX9 : List ℕ := [30637, 15319, 8191, 383, 127, 23, 5]
 private def chunkY9 : List ℕ := [94207, 16381, 10159, 5119, 2539, 1531, 1471, 1279, 919, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX10 : List ℕ := [16381, 8191, 383, 127, 23, 5]
 private def chunkY10 : List ℕ := [29209, 20479, 15319, 10159, 5119, 2539, 1531, 1471, 1279, 919, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX11 : List ℕ := [16381, 8191, 383, 127, 23, 5]
 private def chunkY11 : List ℕ := [15319, 10159, 5119, 2539, 1531, 1471, 1279, 919, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX12 : List ℕ := [8191, 383, 127, 23, 5]
 private def chunkY12 : List ℕ := [10159, 5119, 2539, 1531, 1471, 1279, 919, 367, 239, 229, 191, 137, 79, 59, 47, 31, 29, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3046,7 +2583,6 @@ private def chunkX32 : List ℕ := [524287, 16381, 8191, 3967, 47, 31, 5]
 private def chunkY32 : List ℕ := [491429, 476039, 393143, 360959, 327619, 288767, 245759, 238019, 144383, 131071, 126943, 120319, 90239, 81919, 45119, 23801, 20479, 18047, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX33 : List ℕ := [16381, 8191, 3967, 47, 31, 5]
 private def chunkY33 : List ℕ := [360959, 327619, 288767, 245759, 238019, 144383, 131071, 126943, 120319, 90239, 81919, 45119, 23801, 20479, 18047, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX34 : List ℕ := [16381, 8191, 3967, 47, 31, 5]
 private def chunkY34 : List ℕ := [131071, 126943, 120319, 90239, 81919, 45119, 23801, 20479, 18047, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX35 : List ℕ := [126943, 18047, 8191, 3967, 47, 31, 5]
 private def chunkY35 : List ℕ := [163819, 131071, 81919, 20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3057,7 +2593,6 @@ private def chunkY37 : List ℕ := [288751, 262111, 163819, 126943, 81919, 20479
 private def chunkX38 : List ℕ := [2031103, 1310719, 1048447, 524287, 131071, 18047, 8191, 3967, 47, 31, 5]
 private def chunkY38 : List ℕ := [1048573, 288751, 262111, 163819, 126943, 81919, 20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX39 : List ℕ := [1048447, 524287, 131071, 18047, 8191, 3967, 47, 31, 5]
-private def chunkY39 : List ℕ := [288751, 262111, 163819, 126943, 81919, 20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX40 : List ℕ := [131071, 18047, 8191, 3967, 47, 31, 5]
 private def chunkY40 : List ℕ := [163819, 126943, 81919, 20479, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX41 : List ℕ := [262111, 18047, 8191, 3967, 47, 31, 5]
@@ -3084,7 +2619,6 @@ private def chunkX51 : List ℕ := [262111, 126943, 20479, 8191, 3967, 47, 31, 5
 private def chunkY51 : List ℕ := [245747, 196583, 144383, 131071, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX52 : List ℕ := [126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY52 : List ℕ := [196583, 144383, 131071, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX53 : List ℕ := [126943, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY53 : List ℕ := [131071, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX54 : List ℕ := [524287, 144383, 131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY54 : List ℕ := [577531, 262111, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3097,7 +2631,6 @@ private def chunkY57 : List ℕ := [196583, 144383, 126943, 23801, 18047, 16381,
 private def chunkX58 : List ℕ := [770047, 524287, 524221, 262111, 131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY58 : List ℕ := [288767, 245747, 196583, 144383, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX59 : List ℕ := [524221, 262111, 131071, 20479, 8191, 3967, 47, 31, 5]
-private def chunkY59 : List ℕ := [288767, 245747, 196583, 144383, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX60 : List ℕ := [262111, 131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY60 : List ℕ := [245747, 196583, 144383, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX61 : List ℕ := [524287, 131071, 20479, 8191, 3967, 47, 31, 5]
@@ -3106,7 +2639,6 @@ private def chunkX62 : List ℕ := [131071, 20479, 8191, 3967, 47, 31, 5]
 private def chunkY62 : List ℕ := [126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX63 : List ℕ := [20479, 8191, 3967, 47, 31, 5]
 private def chunkY63 : List ℕ := [196583, 144383, 131071, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX64 : List ℕ := [20479, 8191, 3967, 47, 31, 5]
 private def chunkY64 : List ℕ := [131071, 126943, 23801, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX65 : List ℕ := [95203, 81919, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY65 : List ℕ := [262111, 131071, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3117,7 +2649,6 @@ private def chunkY67 : List ℕ := [262111, 95203, 20479, 18047, 16381, 15359, 1
 private def chunkX68 : List ℕ := [655351, 524287, 131071, 81919, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY68 : List ℕ := [770047, 262111, 95203, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX69 : List ℕ := [131071, 81919, 23801, 8191, 3967, 47, 31, 5]
-private def chunkY69 : List ℕ := [262111, 95203, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX70 : List ℕ := [524221, 262111, 131071, 95203, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY70 : List ℕ := [163819, 120319, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX71 : List ℕ := [761623, 524287, 262111, 131071, 95203, 23801, 8191, 3967, 47, 31, 5]
@@ -3127,14 +2658,11 @@ private def chunkY72 : List ℕ := [761623, 524221, 163819, 120319, 81919, 20479
 private def chunkX73 : List ℕ := [761623, 524287, 131071, 95203, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY73 : List ℕ := [262111, 163819, 120319, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX74 : List ℕ := [131071, 95203, 23801, 8191, 3967, 47, 31, 5]
-private def chunkY74 : List ℕ := [262111, 163819, 120319, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX75 : List ℕ := [95203, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY75 : List ℕ := [163819, 131071, 120319, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX76 : List ℕ := [95203, 23801, 8191, 3967, 47, 31, 5]
 private def chunkY76 : List ℕ := [81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX77 : List ℕ := [23801, 8191, 3967, 47, 31, 5]
 private def chunkY77 : List ℕ := [120319, 95203, 81919, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX78 : List ℕ := [23801, 8191, 3967, 47, 31, 5]
 private def chunkY78 : List ℕ := [20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX79 : List ℕ := [8191, 3967, 47, 31, 5]
 private def chunkY79 : List ℕ := [45119, 23801, 20479, 18047, 16381, 15359, 11279, 7933, 6143, 5639, 5119, 3719, 2819, 1879, 1487, 1409, 1279, 991, 929, 751, 743, 619, 563, 479, 383, 281, 239, 191, 127, 79, 61, 59, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3193,7 +2721,6 @@ private def chunkY105 : List ℕ := [117119, 81919, 78079, 36671, 31231, 30559, 
 private def chunkX106 : List ℕ := [6143, 3823, 1951, 239, 61, 31, 5]
 private def chunkY106 : List ℕ := [1433, 487, 383, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX107 : List ℕ := [239, 61, 31, 5]
-private def chunkY107 : List ℕ := [1433, 487, 383, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX108 : List ℕ := [131071, 8191, 2297, 487, 383, 61, 31, 5]
 private def chunkY108 : List ℕ := [81919, 38959, 20479, 16381, 15583, 9739, 9187, 5119, 1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX109 : List ℕ := [8191, 2297, 487, 383, 61, 31, 5]
@@ -3205,9 +2732,7 @@ private def chunkY111 : List ℕ := [5843, 2297, 1531, 1279, 479, 359, 239, 191,
 private def chunkX112 : List ℕ := [24571, 19477, 16381, 9739, 8191, 6143, 487, 383, 61, 31, 5]
 private def chunkY112 : List ℕ := [5843, 5119, 2297, 1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX113 : List ℕ := [8191, 6143, 487, 383, 61, 31, 5]
-private def chunkY113 : List ℕ := [5843, 5119, 2297, 1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX114 : List ℕ := [487, 383, 61, 31, 5]
-private def chunkY114 : List ℕ := [5843, 5119, 2297, 1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX115 : List ℕ := [487, 383, 61, 31, 5]
 private def chunkY115 : List ℕ := [1531, 1279, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX116 : List ℕ := [40903, 15607, 5113, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
@@ -3223,7 +2748,6 @@ private def chunkY120 : List ℕ := [15607, 8191, 6143, 3061, 487, 479, 359, 239
 private def chunkX121 : List ℕ := [1048573, 1048447, 524287, 8191, 6143, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY121 : List ℕ := [262111, 249727, 195967, 131071, 48991, 24571, 16381, 15607, 5113, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX122 : List ℕ := [8191, 6143, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
-private def chunkY122 : List ℕ := [262111, 249727, 195967, 131071, 48991, 24571, 16381, 15607, 5113, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX123 : List ℕ := [6143, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY123 : List ℕ := [5113, 3061, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX124 : List ℕ := [16381, 15607, 8191, 2557, 1951, 1531, 1279, 383, 61, 31, 5]
@@ -3234,7 +2758,6 @@ private def chunkX126 : List ℕ := [6143, 6121, 3061, 1951, 1531, 1279, 383, 61
 private def chunkY126 : List ℕ := [8191, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX127 : List ℕ := [524287, 499423, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY127 : List ℕ := [2619391, 2350463, 1048573, 1048447, 982271, 786431, 783487, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX128 : List ℕ := [524287, 499423, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY128 : List ℕ := [982271, 786431, 783487, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX129 : List ℕ := [783487, 499423, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY129 : List ℕ := [524287, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3246,7 +2769,6 @@ private def chunkX132 : List ℕ := [1048573, 1048447, 524287, 15607, 8191, 6121
 private def chunkY132 : List ℕ := [982271, 786431, 783487, 499423, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX133 : List ℕ := [524287, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY133 : List ℕ := [786431, 783487, 499423, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX134 : List ℕ := [524287, 15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY134 : List ℕ := [499423, 262111, 196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX135 : List ℕ := [15607, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY135 : List ℕ := [196583, 131071, 40927, 16381, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3258,7 +2780,6 @@ private def chunkX138 : List ℕ := [67108351, 33548287, 131071, 16381, 8191, 61
 private def chunkY138 : List ℕ := [536866807, 479103167, 383582207, 286609703, 255721471, 250520287, 143304851, 95895551, 75214847, 31432703, 15657517, 14971973, 12535807, 10477567, 4194271, 3995647, 2619391, 2350463, 982271, 786431, 783487, 749183, 524287, 393143, 249727, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX139 : List ℕ := [33548287, 131071, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY139 : List ℕ := [67108351, 31432703, 15657517, 14971973, 12535807, 10477567, 4194271, 3995647, 2619391, 2350463, 982271, 786431, 783487, 749183, 524287, 393143, 249727, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX140 : List ℕ := [33548287, 131071, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY140 : List ℕ := [31432703, 15657517, 14971973, 12535807, 10477567, 4194271, 3995647, 2619391, 2350463, 982271, 786431, 783487, 749183, 524287, 393143, 249727, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX141 : List ℕ := [131071, 16381, 8191, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY141 : List ℕ := [33548287, 31432703, 15657517, 14971973, 12535807, 10477567, 4194271, 3995647, 2619391, 2350463, 982271, 786431, 783487, 749183, 524287, 393143, 249727, 40927, 15607, 12241, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3283,7 +2804,6 @@ private def chunkY150 : List ℕ := [131071, 40927, 8191, 7673, 6143, 2557, 487,
 private def chunkX151 : List ℕ := [524287, 499423, 391711, 81853, 40927, 15607, 12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY151 : List ℕ := [146891, 131071, 97927, 24481, 8191, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX152 : List ℕ := [81853, 40927, 15607, 12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
-private def chunkY152 : List ℕ := [146891, 131071, 97927, 24481, 8191, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX153 : List ℕ := [97927, 40927, 15607, 12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY153 : List ℕ := [81853, 24481, 8191, 7673, 6143, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX154 : List ℕ := [131071, 40927, 15607, 12241, 6121, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
@@ -3295,7 +2815,6 @@ private def chunkY156 : List ℕ := [8191, 7673, 6143, 2557, 487, 479, 359, 239,
 private def chunkX157 : List ℕ := [524287, 499423, 15607, 8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY157 : List ℕ := [262111, 131071, 40927, 24571, 16381, 6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX158 : List ℕ := [15607, 8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
-private def chunkY158 : List ℕ := [262111, 131071, 40927, 24571, 16381, 6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX159 : List ℕ := [83820511, 4194271, 2619391, 131071, 16381, 8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
 private def chunkY159 : List ℕ := [1022698591, 300859567, 255721471, 100646911, 63918661, 47776087, 33554167, 33548287, 25161727, 3995647, 1572607, 524287, 249727, 40927, 24571, 15607, 6121, 2557, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX160 : List ℕ := [2619391, 131071, 16381, 8191, 6143, 3061, 1951, 1531, 1279, 383, 61, 31, 5]
@@ -3324,11 +2843,9 @@ private def chunkX171 : List ℕ := [524287, 131071, 40903, 12241, 6121, 5113, 3
 private def chunkY171 : List ℕ := [1048573, 786431, 499711, 391711, 374783, 245417, 146891, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX172 : List ℕ := [131071, 40903, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY172 : List ℕ := [499711, 391711, 374783, 245417, 146891, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX173 : List ℕ := [131071, 40903, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY173 : List ℕ := [374783, 245417, 146891, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX174 : List ℕ := [40903, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY174 : List ℕ := [245417, 146891, 131071, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX175 : List ℕ := [40903, 12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY175 : List ℕ := [131071, 97927, 31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX176 : List ℕ := [12241, 6121, 5113, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY176 : List ℕ := [31231, 30677, 24481, 8191, 6143, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3340,7 +2857,6 @@ private def chunkX179 : List ℕ := [12241, 6143, 6121, 3061, 2557, 1531, 1279, 
 private def chunkY179 : List ℕ := [24481, 8191, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX180 : List ℕ := [24481, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY180 : List ℕ := [374783, 245471, 131071, 31231, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX181 : List ℕ := [24481, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY181 : List ℕ := [131071, 31231, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX182 : List ℕ := [783421, 749543, 524287, 391711, 131071, 31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY182 : List ℕ := [1048573, 393143, 374771, 245471, 146891, 97927, 24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3350,16 +2866,13 @@ private def chunkX184 : List ℕ := [524287, 391711, 131071, 31231, 16381, 12241
 private def chunkY184 : List ℕ := [749543, 393143, 374771, 245471, 146891, 97927, 24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX185 : List ℕ := [131071, 31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY185 : List ℕ := [374771, 245471, 146891, 97927, 24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX186 : List ℕ := [131071, 31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY186 : List ℕ := [146891, 97927, 24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX187 : List ℕ := [31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY187 : List ℕ := [146891, 131071, 97927, 24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX188 : List ℕ := [31231, 16381, 12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY188 : List ℕ := [24481, 6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX189 : List ℕ := [12241, 8191, 6121, 3061, 2557, 1531, 1279, 383, 61, 31, 5]
 private def chunkY189 : List ℕ := [6143, 5113, 2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX190 : List ℕ := [2557, 1531, 1279, 383, 61, 31, 5]
-private def chunkY190 : List ℕ := [2927, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX191 : List ℕ := [16381, 12241, 8191, 6121, 3061, 2927, 1531, 1279, 383, 61, 31, 5]
 private def chunkY191 : List ℕ := [2557, 1951, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX192 : List ℕ := [6121, 3061, 1531, 1279, 383, 61, 31, 5]
@@ -3373,11 +2886,9 @@ private def chunkY195 : List ℕ := [1048573, 262111, 40903, 16381, 1531, 487, 4
 private def chunkX196 : List ℕ := [293983, 131071, 15607, 9187, 8191, 5113, 2557, 2297, 1951, 1279, 383, 61, 31, 5]
 private def chunkY196 : List ℕ := [262111, 40903, 16381, 1531, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX197 : List ℕ := [15607, 9187, 8191, 5113, 2557, 2297, 1951, 1279, 383, 61, 31, 5]
-private def chunkY197 : List ℕ := [40903, 16381, 1531, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX198 : List ℕ := [5113, 2557, 2297, 1951, 1279, 383, 61, 31, 5]
 private def chunkY198 : List ℕ := [1531, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX199 : List ℕ := [1279, 383, 61, 31, 5]
-private def chunkY199 : List ℕ := [1531, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX200 : List ℕ := [3061, 1951, 1531, 383, 61, 31, 5]
 private def chunkY200 : List ℕ := [5119, 1279, 487, 479, 359, 239, 191, 179, 127, 89, 79, 71, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX201 : List ℕ := [1951, 1531, 383, 61, 31, 5]
@@ -3389,7 +2900,6 @@ private def chunkY203 : List ℕ := [239, 191, 179, 127, 89, 79, 71, 59, 47, 29,
 private def chunkX204 : List ℕ := [507901, 253951, 131071, 947, 127, 79, 31, 5]
 private def chunkY204 : List ℕ := [195071, 117427, 95231, 90911, 63487, 60607, 48767, 22727, 11903, 8191, 7873, 6143, 3967, 1523, 1487, 991, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX205 : List ℕ := [131071, 947, 127, 79, 31, 5]
-private def chunkY205 : List ℕ := [195071, 117427, 95231, 90911, 63487, 60607, 48767, 22727, 11903, 8191, 7873, 6143, 3967, 1523, 1487, 991, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX206 : List ℕ := [947, 127, 79, 31, 5]
 private def chunkY206 : List ℕ := [95231, 90911, 63487, 60607, 48767, 22727, 11903, 8191, 7873, 6143, 3967, 1523, 1487, 991, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX207 : List ℕ := [947, 127, 79, 31, 5]
@@ -3438,7 +2948,6 @@ private def chunkX228 : List ℕ := [8191, 3967, 1523, 127, 79, 31, 5]
 private def chunkY228 : List ℕ := [23801, 16381, 10111, 9137, 7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX229 : List ℕ := [3967, 1523, 127, 79, 31, 5]
 private def chunkY229 : List ℕ := [7933, 7583, 6143, 6091, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX230 : List ℕ := [3967, 1523, 127, 79, 31, 5]
 private def chunkY230 : List ℕ := [1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX231 : List ℕ := [2147483647, 1987903471, 124243967, 1048573, 1048447, 524287, 194911, 131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY231 : List ℕ := [2147477503, 67108351, 24948607, 20707327, 12189503, 6291437, 6290681, 4194271, 2096893, 786431, 262111, 196583, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3456,7 +2965,6 @@ private def chunkX237 : List ℕ := [524221, 262111, 131071, 63487, 10111, 8191,
 private def chunkY237 : List ℕ := [292367, 196583, 194911, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX238 : List ℕ := [131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY238 : List ℕ := [196583, 194911, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX239 : List ℕ := [131071, 63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY239 : List ℕ := [73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX240 : List ℕ := [63487, 10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY240 : List ℕ := [131071, 73091, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3476,7 +2984,6 @@ private def chunkX247 : List ℕ := [131071, 10111, 8191, 6091, 1523, 127, 79, 3
 private def chunkY247 : List ℕ := [196583, 194911, 95231, 73091, 63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX248 : List ℕ := [10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY248 : List ℕ := [131071, 95231, 73091, 63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
-private def chunkX249 : List ℕ := [10111, 8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY249 : List ℕ := [73091, 63487, 16381, 11903, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX250 : List ℕ := [8191, 6091, 1523, 127, 79, 31, 5]
 private def chunkY250 : List ℕ := [10111, 7583, 6143, 3967, 1487, 1151, 991, 947, 761, 743, 631, 557, 383, 191, 157, 71, 61, 59, 47, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
@@ -3523,7 +3030,6 @@ private def chunkY270 : List ℕ := [29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX271 : List ℕ := [524287, 388111, 131071, 16381, 8191, 191, 157, 127, 79, 47, 5]
 private def chunkY271 : List ℕ := [39877, 5023, 751, 313, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX272 : List ℕ := [16381, 8191, 191, 157, 127, 79, 47, 5]
-private def chunkY272 : List ℕ := [39877, 5023, 751, 313, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX273 : List ℕ := [262111, 24571, 8191, 6143, 6007, 2503, 751, 313, 157, 127, 79, 47, 5]
 private def chunkY273 : List ℕ := [131071, 20023, 16381, 1877, 1523, 761, 563, 383, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX274 : List ℕ := [24571, 8191, 6143, 6007, 2503, 751, 313, 157, 127, 79, 47, 5]
@@ -3539,7 +3045,6 @@ private def chunkY278 : List ℕ := [16381, 12241, 6007, 313, 281, 191, 59, 31, 
 private def chunkX279 : List ℕ := [262111, 131071, 8191, 6121, 5023, 3061, 1531, 751, 383, 157, 127, 79, 47, 5]
 private def chunkY279 : List ℕ := [190753, 16381, 12241, 6007, 313, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX280 : List ℕ := [8191, 6121, 5023, 3061, 1531, 751, 383, 157, 127, 79, 47, 5]
-private def chunkY280 : List ℕ := [16381, 12241, 6007, 313, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX281 : List ℕ := [5023, 3061, 1531, 751, 383, 157, 127, 79, 47, 5]
 private def chunkY281 : List ℕ := [313, 281, 191, 59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX282 : List ℕ := [16381, 12241, 8191, 6121, 3061, 1531, 751, 383, 157, 127, 79, 47, 5]
@@ -3549,7 +3054,6 @@ private def chunkY283 : List ℕ := [5023, 313, 281, 191, 59, 31, 29, 23, 19, 11
 private def chunkX284 : List ℕ := [157, 127, 79, 47, 5]
 private def chunkY284 : List ℕ := [59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX285 : List ℕ := [47, 5]
-private def chunkY285 : List ℕ := [59, 31, 29, 23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX286 : List ℕ := [5]
 private def chunkY286 : List ℕ := [23, 19, 11, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX287 : List ℕ := [5]
@@ -3561,13 +3065,10 @@ private def chunkY289 : List ℕ := [487, 5, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX290 : List ℕ := [43, 31, 23, 11]
 private def chunkY290 : List ℕ := [5, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX291 : List ℕ := [11]
-private def chunkY291 : List ℕ := [5, 3, 7, 17, 67, 83, 331, 661]
 private def chunkX292 : List ℕ := []
 private def chunkY292 : List ℕ := [3, 7, 17, 67, 83, 331, 661]
 
 /- Complete finite search with no remaining arithmetic branch. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     (hExcluded : ∀ y ∈ ([3, 7, 17, 67, 83, 331, 661] : List ℕ), y ∉ P) : False := by
   -- Chunk 0: 274 search states, depth 19.
@@ -3674,22 +3175,22 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 11: 273 search states, depth 39.
-  have chunkChecked11 : Erdos1052ElevenFourFast.search [(chunkX10, chunkY10, 40639)] 192 chunkX11 chunkY11 20479 = true := by
+  have chunkChecked11 : Erdos1052ElevenFourFast.search [(chunkX10, chunkY10, 40639)] 192 chunkX10 chunkY11 20479 = true := by
     decide +kernel
   have chunkKill11 :
-      St P chunkX11 chunkY11 20479 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX10, chunkY10, 40639)] ?_ 192 chunkX11 chunkY11 20479 chunkChecked11
+      St P chunkX10 chunkY11 20479 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX10, chunkY10, 40639)] ?_ 192 chunkX10 chunkY11 20479 chunkChecked11
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
     exact chunkKill10
 
   -- Chunk 12: 387 search states, depth 33.
-  have chunkChecked12 : Erdos1052ElevenFourFast.search [(chunkX9, chunkY9, 131071), (chunkX11, chunkY11, 20479)] 192 chunkX12 chunkY12 15319 = true := by
+  have chunkChecked12 : Erdos1052ElevenFourFast.search [(chunkX9, chunkY9, 131071), (chunkX10, chunkY11, 20479)] 192 chunkX12 chunkY12 15319 = true := by
     decide +kernel
   have chunkKill12 :
       St P chunkX12 chunkY12 15319 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX9, chunkY9, 131071), (chunkX11, chunkY11, 20479)] ?_ 192 chunkX12 chunkY12 15319 chunkChecked12
+    apply Erdos1052ElevenFourFast.sound C [(chunkX9, chunkY9, 131071), (chunkX10, chunkY11, 20479)] ?_ 192 chunkX12 chunkY12 15319 chunkChecked12
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -3898,11 +3399,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact chunkKill32
 
   -- Chunk 34: 283 search states, depth 31.
-  have chunkChecked34 : Erdos1052ElevenFourFast.search [(chunkX28, chunkY28, 327619), (chunkX31, chunkY31, 524287), (chunkX33, chunkY33, 393143)] 192 chunkX34 chunkY34 144383 = true := by
+  have chunkChecked34 : Erdos1052ElevenFourFast.search [(chunkX28, chunkY28, 327619), (chunkX31, chunkY31, 524287), (chunkX33, chunkY33, 393143)] 192 chunkX33 chunkY34 144383 = true := by
     decide +kernel
   have chunkKill34 :
-      St P chunkX34 chunkY34 144383 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX28, chunkY28, 327619), (chunkX31, chunkY31, 524287), (chunkX33, chunkY33, 393143)] ?_ 192 chunkX34 chunkY34 144383 chunkChecked34
+      St P chunkX33 chunkY34 144383 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX28, chunkY28, 327619), (chunkX31, chunkY31, 524287), (chunkX33, chunkY33, 393143)] ?_ 192 chunkX33 chunkY34 144383 chunkChecked34
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -3943,11 +3444,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 39: 318 search states, depth 24.
-  have chunkChecked39 : Erdos1052ElevenFourFast.search [(chunkX37, chunkY37, 2031103), (chunkX38, chunkY38, 2096893)] 192 chunkX39 chunkY39 1048573 = true := by
+  have chunkChecked39 : Erdos1052ElevenFourFast.search [(chunkX37, chunkY37, 2031103), (chunkX38, chunkY38, 2096893)] 192 chunkX39 chunkY37 1048573 = true := by
     decide +kernel
   have chunkKill39 :
-      St P chunkX39 chunkY39 1048573 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX37, chunkY37, 2031103), (chunkX38, chunkY38, 2096893)] ?_ 192 chunkX39 chunkY39 1048573 chunkChecked39
+      St P chunkX39 chunkY37 1048573 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX37, chunkY37, 2031103), (chunkX38, chunkY38, 2096893)] ?_ 192 chunkX39 chunkY37 1048573 chunkChecked39
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -3955,11 +3456,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     · exact chunkKill38
 
   -- Chunk 40: 467 search states, depth 43.
-  have chunkChecked40 : Erdos1052ElevenFourFast.search [(chunkX36, chunkY36, 1048447), (chunkX39, chunkY39, 1048573)] 192 chunkX40 chunkY40 262111 = true := by
+  have chunkChecked40 : Erdos1052ElevenFourFast.search [(chunkX36, chunkY36, 1048447), (chunkX39, chunkY37, 1048573)] 192 chunkX40 chunkY40 262111 = true := by
     decide +kernel
   have chunkKill40 :
       St P chunkX40 chunkY40 262111 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX36, chunkY36, 1048447), (chunkX39, chunkY39, 1048573)] ?_ 192 chunkX40 chunkY40 262111 chunkChecked40
+    apply Erdos1052ElevenFourFast.sound C [(chunkX36, chunkY36, 1048447), (chunkX39, chunkY37, 1048573)] ?_ 192 chunkX40 chunkY40 262111 chunkChecked40
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -4084,11 +3585,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact chunkKill51
 
   -- Chunk 53: 259 search states, depth 30.
-  have chunkChecked53 : Erdos1052ElevenFourFast.search [(chunkX52, chunkY52, 245747)] 192 chunkX53 chunkY53 144383 = true := by
+  have chunkChecked53 : Erdos1052ElevenFourFast.search [(chunkX52, chunkY52, 245747)] 192 chunkX52 chunkY53 144383 = true := by
     decide +kernel
   have chunkKill53 :
-      St P chunkX53 chunkY53 144383 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX52, chunkY52, 245747)] ?_ 192 chunkX53 chunkY53 144383 chunkChecked53
+      St P chunkX52 chunkY53 144383 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX52, chunkY52, 245747)] ?_ 192 chunkX52 chunkY53 144383 chunkChecked53
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -4141,22 +3642,22 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 59: 274 search states, depth 20.
-  have chunkChecked59 : Erdos1052ElevenFourFast.search [(chunkX58, chunkY58, 786431)] 192 chunkX59 chunkY59 524287 = true := by
+  have chunkChecked59 : Erdos1052ElevenFourFast.search [(chunkX58, chunkY58, 786431)] 192 chunkX59 chunkY58 524287 = true := by
     decide +kernel
   have chunkKill59 :
-      St P chunkX59 chunkY59 524287 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX58, chunkY58, 786431)] ?_ 192 chunkX59 chunkY59 524287 chunkChecked59
+      St P chunkX59 chunkY58 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX58, chunkY58, 786431)] ?_ 192 chunkX59 chunkY58 524287 chunkChecked59
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
     exact chunkKill58
 
   -- Chunk 60: 392 search states, depth 23.
-  have chunkChecked60 : Erdos1052ElevenFourFast.search [(chunkX59, chunkY59, 524287)] 192 chunkX60 chunkY60 288767 = true := by
+  have chunkChecked60 : Erdos1052ElevenFourFast.search [(chunkX59, chunkY58, 524287)] 192 chunkX60 chunkY60 288767 = true := by
     decide +kernel
   have chunkKill60 :
       St P chunkX60 chunkY60 288767 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX59, chunkY59, 524287)] ?_ 192 chunkX60 chunkY60 288767 chunkChecked60
+    apply Erdos1052ElevenFourFast.sound C [(chunkX59, chunkY58, 524287)] ?_ 192 chunkX60 chunkY60 288767 chunkChecked60
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -4193,11 +3694,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 64: 251 search states, depth 22.
-  have chunkChecked64 : Erdos1052ElevenFourFast.search [(chunkX63, chunkY63, 245747)] 192 chunkX64 chunkY64 144383 = true := by
+  have chunkChecked64 : Erdos1052ElevenFourFast.search [(chunkX63, chunkY63, 245747)] 192 chunkX63 chunkY64 144383 = true := by
     decide +kernel
   have chunkKill64 :
-      St P chunkX64 chunkY64 144383 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX63, chunkY63, 245747)] ?_ 192 chunkX64 chunkY64 144383 chunkChecked64
+      St P chunkX63 chunkY64 144383 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX63, chunkY63, 245747)] ?_ 192 chunkX63 chunkY64 144383 chunkChecked64
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -4236,11 +3737,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 69: 257 search states, depth 18.
-  have chunkChecked69 : Erdos1052ElevenFourFast.search [(chunkX67, chunkY67, 1048447), (chunkX68, chunkY68, 1048447)] 192 chunkX69 chunkY69 524287 = true := by
+  have chunkChecked69 : Erdos1052ElevenFourFast.search [(chunkX67, chunkY67, 1048447), (chunkX68, chunkY68, 1048447)] 192 chunkX69 chunkY67 524287 = true := by
     decide +kernel
   have chunkKill69 :
-      St P chunkX69 chunkY69 524287 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX67, chunkY67, 1048447), (chunkX68, chunkY68, 1048447)] ?_ 192 chunkX69 chunkY69 524287 chunkChecked69
+      St P chunkX69 chunkY67 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX67, chunkY67, 1048447), (chunkX68, chunkY68, 1048447)] ?_ 192 chunkX69 chunkY67 524287 chunkChecked69
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -4280,11 +3781,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 74: 262 search states, depth 19.
-  have chunkChecked74 : Erdos1052ElevenFourFast.search [(chunkX73, chunkY73, 770047)] 192 chunkX74 chunkY74 524287 = true := by
+  have chunkChecked74 : Erdos1052ElevenFourFast.search [(chunkX73, chunkY73, 770047)] 192 chunkX74 chunkY73 524287 = true := by
     decide +kernel
   have chunkKill74 :
-      St P chunkX74 chunkY74 524287 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX73, chunkY73, 770047)] ?_ 192 chunkX74 chunkY74 524287 chunkChecked74
+      St P chunkX74 chunkY73 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX73, chunkY73, 770047)] ?_ 192 chunkX74 chunkY73 524287 chunkChecked74
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -4299,11 +3800,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 76: 365 search states, depth 29.
-  have chunkChecked76 : Erdos1052ElevenFourFast.search [(chunkX70, chunkY70, 524287), (chunkX71, chunkY71, 1048573), (chunkX72, chunkY72, 770047), (chunkX74, chunkY74, 524287), (chunkX75, chunkY75, 262111)] 192 chunkX76 chunkY76 120319 = true := by
+  have chunkChecked76 : Erdos1052ElevenFourFast.search [(chunkX70, chunkY70, 524287), (chunkX71, chunkY71, 1048573), (chunkX72, chunkY72, 770047), (chunkX74, chunkY73, 524287), (chunkX75, chunkY75, 262111)] 192 chunkX75 chunkY76 120319 = true := by
     decide +kernel
   have chunkKill76 :
-      St P chunkX76 chunkY76 120319 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX70, chunkY70, 524287), (chunkX71, chunkY71, 1048573), (chunkX72, chunkY72, 770047), (chunkX74, chunkY74, 524287), (chunkX75, chunkY75, 262111)] ?_ 192 chunkX76 chunkY76 120319 chunkChecked76
+      St P chunkX75 chunkY76 120319 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX70, chunkY70, 524287), (chunkX71, chunkY71, 1048573), (chunkX72, chunkY72, 770047), (chunkX74, chunkY73, 524287), (chunkX75, chunkY75, 262111)] ?_ 192 chunkX75 chunkY76 120319 chunkChecked76
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -4322,11 +3823,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 78: 340 search states, depth 23.
-  have chunkChecked78 : Erdos1052ElevenFourFast.search [(chunkX65, chunkY65, 524287), (chunkX66, chunkY66, 524221), (chunkX69, chunkY69, 524287), (chunkX76, chunkY76, 120319), (chunkX77, chunkY77, 131071)] 192 chunkX78 chunkY78 81919 = true := by
+  have chunkChecked78 : Erdos1052ElevenFourFast.search [(chunkX65, chunkY65, 524287), (chunkX66, chunkY66, 524221), (chunkX69, chunkY67, 524287), (chunkX75, chunkY76, 120319), (chunkX77, chunkY77, 131071)] 192 chunkX77 chunkY78 81919 = true := by
     decide +kernel
   have chunkKill78 :
-      St P chunkX78 chunkY78 81919 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX65, chunkY65, 524287), (chunkX66, chunkY66, 524221), (chunkX69, chunkY69, 524287), (chunkX76, chunkY76, 120319), (chunkX77, chunkY77, 131071)] ?_ 192 chunkX78 chunkY78 81919 chunkChecked78
+      St P chunkX77 chunkY78 81919 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX65, chunkY65, 524287), (chunkX66, chunkY66, 524221), (chunkX69, chunkY67, 524287), (chunkX75, chunkY76, 120319), (chunkX77, chunkY77, 131071)] ?_ 192 chunkX77 chunkY78 81919 chunkChecked78
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -4345,11 +3846,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 80: 294 search states, depth 35.
-  have chunkChecked80 : Erdos1052ElevenFourFast.search [(chunkX34, chunkY34, 144383), (chunkX42, chunkY42, 81919), (chunkX50, chunkY50, 262111), (chunkX53, chunkY53, 144383), (chunkX62, chunkY62, 144383), (chunkX64, chunkY64, 144383), (chunkX78, chunkY78, 81919), (chunkX79, chunkY79, 81919)] 192 chunkX80 chunkY80 15359 = true := by
+  have chunkChecked80 : Erdos1052ElevenFourFast.search [(chunkX33, chunkY34, 144383), (chunkX42, chunkY42, 81919), (chunkX50, chunkY50, 262111), (chunkX52, chunkY53, 144383), (chunkX62, chunkY62, 144383), (chunkX63, chunkY64, 144383), (chunkX77, chunkY78, 81919), (chunkX79, chunkY79, 81919)] 192 chunkX80 chunkY80 15359 = true := by
     decide +kernel
   have chunkKill80 :
       St P chunkX80 chunkY80 15359 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX34, chunkY34, 144383), (chunkX42, chunkY42, 81919), (chunkX50, chunkY50, 262111), (chunkX53, chunkY53, 144383), (chunkX62, chunkY62, 144383), (chunkX64, chunkY64, 144383), (chunkX78, chunkY78, 81919), (chunkX79, chunkY79, 81919)] ?_ 192 chunkX80 chunkY80 15359 chunkChecked80
+    apply Erdos1052ElevenFourFast.sound C [(chunkX33, chunkY34, 144383), (chunkX42, chunkY42, 81919), (chunkX50, chunkY50, 262111), (chunkX52, chunkY53, 144383), (chunkX62, chunkY62, 144383), (chunkX63, chunkY64, 144383), (chunkX77, chunkY78, 81919), (chunkX79, chunkY79, 81919)] ?_ 192 chunkX80 chunkY80 15359 chunkChecked80
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -4618,11 +4119,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 107: 289 search states, depth 26.
-  have chunkChecked107 : Erdos1052ElevenFourFast.search [(chunkX106, chunkY106, 8191)] 192 chunkX107 chunkY107 1951 = true := by
+  have chunkChecked107 : Erdos1052ElevenFourFast.search [(chunkX106, chunkY106, 8191)] 192 chunkX107 chunkY106 1951 = true := by
     decide +kernel
   have chunkKill107 :
-      St P chunkX107 chunkY107 1951 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX106, chunkY106, 8191)] ?_ 192 chunkX107 chunkY107 1951 chunkChecked107
+      St P chunkX107 chunkY106 1951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX106, chunkY106, 8191)] ?_ 192 chunkX107 chunkY106 1951 chunkChecked107
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -4672,33 +4173,33 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 113: 367 search states, depth 23.
-  have chunkChecked113 : Erdos1052ElevenFourFast.search [(chunkX112, chunkY112, 38953)] 192 chunkX113 chunkY113 9739 = true := by
+  have chunkChecked113 : Erdos1052ElevenFourFast.search [(chunkX112, chunkY112, 38953)] 192 chunkX113 chunkY112 9739 = true := by
     decide +kernel
   have chunkKill113 :
-      St P chunkX113 chunkY113 9739 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX112, chunkY112, 38953)] ?_ 192 chunkX113 chunkY113 9739 chunkChecked113
+      St P chunkX113 chunkY112 9739 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX112, chunkY112, 38953)] ?_ 192 chunkX113 chunkY112 9739 chunkChecked113
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
     exact chunkKill112
 
   -- Chunk 114: 285 search states, depth 21.
-  have chunkChecked114 : Erdos1052ElevenFourFast.search [(chunkX113, chunkY113, 9739)] 192 chunkX114 chunkY114 6143 = true := by
+  have chunkChecked114 : Erdos1052ElevenFourFast.search [(chunkX113, chunkY112, 9739)] 192 chunkX114 chunkY112 6143 = true := by
     decide +kernel
   have chunkKill114 :
-      St P chunkX114 chunkY114 6143 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX113, chunkY113, 9739)] ?_ 192 chunkX114 chunkY114 6143 chunkChecked114
+      St P chunkX114 chunkY112 6143 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX113, chunkY112, 9739)] ?_ 192 chunkX114 chunkY112 6143 chunkChecked114
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
     exact chunkKill113
 
   -- Chunk 115: 474 search states, depth 35.
-  have chunkChecked115 : Erdos1052ElevenFourFast.search [(chunkX109, chunkY109, 9739), (chunkX110, chunkY110, 16381), (chunkX111, chunkY111, 15583), (chunkX114, chunkY114, 6143)] 192 chunkX115 chunkY115 2297 = true := by
+  have chunkChecked115 : Erdos1052ElevenFourFast.search [(chunkX109, chunkY109, 9739), (chunkX110, chunkY110, 16381), (chunkX111, chunkY111, 15583), (chunkX114, chunkY112, 6143)] 192 chunkX115 chunkY115 2297 = true := by
     decide +kernel
   have chunkKill115 :
       St P chunkX115 chunkY115 2297 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX109, chunkY109, 9739), (chunkX110, chunkY110, 16381), (chunkX111, chunkY111, 15583), (chunkX114, chunkY114, 6143)] ?_ 192 chunkX115 chunkY115 2297 chunkChecked115
+    apply Erdos1052ElevenFourFast.sound C [(chunkX109, chunkY109, 9739), (chunkX110, chunkY110, 16381), (chunkX111, chunkY111, 15583), (chunkX114, chunkY112, 6143)] ?_ 192 chunkX115 chunkY115 2297 chunkChecked115
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -4760,22 +4261,22 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 122: 265 search states, depth 22.
-  have chunkChecked122 : Erdos1052ElevenFourFast.search [(chunkX121, chunkY121, 1572607)] 192 chunkX122 chunkY122 524287 = true := by
+  have chunkChecked122 : Erdos1052ElevenFourFast.search [(chunkX121, chunkY121, 1572607)] 192 chunkX122 chunkY121 524287 = true := by
     decide +kernel
   have chunkKill122 :
-      St P chunkX122 chunkY122 524287 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX121, chunkY121, 1572607)] ?_ 192 chunkX122 chunkY122 524287 chunkChecked122
+      St P chunkX122 chunkY121 524287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX121, chunkY121, 1572607)] ?_ 192 chunkX122 chunkY121 524287 chunkChecked122
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
     exact chunkKill121
 
   -- Chunk 123: 403 search states, depth 39.
-  have chunkChecked123 : Erdos1052ElevenFourFast.search [(chunkX122, chunkY122, 524287)] 192 chunkX123 chunkY123 8191 = true := by
+  have chunkChecked123 : Erdos1052ElevenFourFast.search [(chunkX122, chunkY121, 524287)] 192 chunkX123 chunkY123 8191 = true := by
     decide +kernel
   have chunkKill123 :
       St P chunkX123 chunkY123 8191 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX122, chunkY122, 524287)] ?_ 192 chunkX123 chunkY123 8191 chunkChecked123
+    apply Erdos1052ElevenFourFast.sound C [(chunkX122, chunkY121, 524287)] ?_ 192 chunkX123 chunkY123 8191 chunkChecked123
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -4821,11 +4322,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 128: 251 search states, depth 31.
-  have chunkChecked128 : Erdos1052ElevenFourFast.search [(chunkX127, chunkY127, 2996537)] 192 chunkX128 chunkY128 982271 = true := by
+  have chunkChecked128 : Erdos1052ElevenFourFast.search [(chunkX127, chunkY127, 2996537)] 192 chunkX127 chunkY128 982271 = true := by
     decide +kernel
   have chunkKill128 :
-      St P chunkX128 chunkY128 982271 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX127, chunkY127, 2996537)] ?_ 192 chunkX128 chunkY128 982271 chunkChecked128
+      St P chunkX127 chunkY128 982271 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX127, chunkY127, 2996537)] ?_ 192 chunkX127 chunkY128 982271 chunkChecked128
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -4875,11 +4376,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact chunkKill132
 
   -- Chunk 134: 324 search states, depth 30.
-  have chunkChecked134 : Erdos1052ElevenFourFast.search [(chunkX131, chunkY131, 1048447), (chunkX133, chunkY133, 982271)] 192 chunkX134 chunkY134 783487 = true := by
+  have chunkChecked134 : Erdos1052ElevenFourFast.search [(chunkX131, chunkY131, 1048447), (chunkX133, chunkY133, 982271)] 192 chunkX133 chunkY134 783487 = true := by
     decide +kernel
   have chunkKill134 :
-      St P chunkX134 chunkY134 783487 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX131, chunkY131, 1048447), (chunkX133, chunkY133, 982271)] ?_ 192 chunkX134 chunkY134 783487 chunkChecked134
+      St P chunkX133 chunkY134 783487 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX131, chunkY131, 1048447), (chunkX133, chunkY133, 982271)] ?_ 192 chunkX133 chunkY134 783487 chunkChecked134
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -4887,11 +4388,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     · exact chunkKill133
 
   -- Chunk 135: 331 search states, depth 37.
-  have chunkChecked135 : Erdos1052ElevenFourFast.search [(chunkX128, chunkY128, 982271), (chunkX129, chunkY129, 786431), (chunkX130, chunkY130, 786431), (chunkX134, chunkY134, 783487)] 192 chunkX135 chunkY135 262111 = true := by
+  have chunkChecked135 : Erdos1052ElevenFourFast.search [(chunkX127, chunkY128, 982271), (chunkX129, chunkY129, 786431), (chunkX130, chunkY130, 786431), (chunkX133, chunkY134, 783487)] 192 chunkX135 chunkY135 262111 = true := by
     decide +kernel
   have chunkKill135 :
       St P chunkX135 chunkY135 262111 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX128, chunkY128, 982271), (chunkX129, chunkY129, 786431), (chunkX130, chunkY130, 786431), (chunkX134, chunkY134, 783487)] ?_ 192 chunkX135 chunkY135 262111 chunkChecked135
+    apply Erdos1052ElevenFourFast.sound C [(chunkX127, chunkY128, 982271), (chunkX129, chunkY129, 786431), (chunkX130, chunkY130, 786431), (chunkX133, chunkY134, 783487)] ?_ 192 chunkX135 chunkY135 262111 chunkChecked135
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -4933,11 +4434,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 140: 251 search states, depth 40.
-  have chunkChecked140 : Erdos1052ElevenFourFast.search [(chunkX137, chunkY137, 2147483647), (chunkX138, chunkY138, 805300211), (chunkX139, chunkY139, 75214847)] 192 chunkX140 chunkY140 33548287 = true := by
+  have chunkChecked140 : Erdos1052ElevenFourFast.search [(chunkX137, chunkY137, 2147483647), (chunkX138, chunkY138, 805300211), (chunkX139, chunkY139, 75214847)] 192 chunkX139 chunkY140 33548287 = true := by
     decide +kernel
   have chunkKill140 :
-      St P chunkX140 chunkY140 33548287 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX137, chunkY137, 2147483647), (chunkX138, chunkY138, 805300211), (chunkX139, chunkY139, 75214847)] ?_ 192 chunkX140 chunkY140 33548287 chunkChecked140
+      St P chunkX139 chunkY140 33548287 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX137, chunkY137, 2147483647), (chunkX138, chunkY138, 805300211), (chunkX139, chunkY139, 75214847)] ?_ 192 chunkX139 chunkY140 33548287 chunkChecked140
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5007,11 +4508,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 148: 397 search states, depth 46.
-  have chunkChecked148 : Erdos1052ElevenFourFast.search [(chunkX136, chunkY136, 63918661), (chunkX140, chunkY140, 33548287), (chunkX141, chunkY141, 63918661), (chunkX145, chunkY145, 783487), (chunkX146, chunkY146, 393143), (chunkX147, chunkY147, 249727)] 192 chunkX148 chunkY148 16381 = true := by
+  have chunkChecked148 : Erdos1052ElevenFourFast.search [(chunkX136, chunkY136, 63918661), (chunkX139, chunkY140, 33548287), (chunkX141, chunkY141, 63918661), (chunkX145, chunkY145, 783487), (chunkX146, chunkY146, 393143), (chunkX147, chunkY147, 249727)] 192 chunkX148 chunkY148 16381 = true := by
     decide +kernel
   have chunkKill148 :
       St P chunkX148 chunkY148 16381 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX136, chunkY136, 63918661), (chunkX140, chunkY140, 33548287), (chunkX141, chunkY141, 63918661), (chunkX145, chunkY145, 783487), (chunkX146, chunkY146, 393143), (chunkX147, chunkY147, 249727)] ?_ 192 chunkX148 chunkY148 16381 chunkChecked148
+    apply Erdos1052ElevenFourFast.sound C [(chunkX136, chunkY136, 63918661), (chunkX139, chunkY140, 33548287), (chunkX141, chunkY141, 63918661), (chunkX145, chunkY145, 783487), (chunkX146, chunkY146, 393143), (chunkX147, chunkY147, 249727)] ?_ 192 chunkX148 chunkY148 16381 chunkChecked148
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5050,11 +4551,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 152: 270 search states, depth 21.
-  have chunkChecked152 : Erdos1052ElevenFourFast.search [(chunkX151, chunkY151, 783421)] 192 chunkX152 chunkY152 391711 = true := by
+  have chunkChecked152 : Erdos1052ElevenFourFast.search [(chunkX151, chunkY151, 783421)] 192 chunkX152 chunkY151 391711 = true := by
     decide +kernel
   have chunkKill152 :
-      St P chunkX152 chunkY152 391711 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX151, chunkY151, 783421)] ?_ 192 chunkX152 chunkY152 391711 chunkChecked152
+      St P chunkX152 chunkY151 391711 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX151, chunkY151, 783421)] ?_ 192 chunkX152 chunkY151 391711 chunkChecked152
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -5088,11 +4589,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact chunkKill154
 
   -- Chunk 156: 335 search states, depth 47.
-  have chunkChecked156 : Erdos1052ElevenFourFast.search [(chunkX150, chunkY150, 499423), (chunkX152, chunkY152, 391711), (chunkX153, chunkY153, 131071), (chunkX155, chunkY155, 131071)] 192 chunkX156 chunkY156 15607 = true := by
+  have chunkChecked156 : Erdos1052ElevenFourFast.search [(chunkX150, chunkY150, 499423), (chunkX152, chunkY151, 391711), (chunkX153, chunkY153, 131071), (chunkX155, chunkY155, 131071)] 192 chunkX156 chunkY156 15607 = true := by
     decide +kernel
   have chunkKill156 :
       St P chunkX156 chunkY156 15607 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX150, chunkY150, 499423), (chunkX152, chunkY152, 391711), (chunkX153, chunkY153, 131071), (chunkX155, chunkY155, 131071)] ?_ 192 chunkX156 chunkY156 15607 chunkChecked156
+    apply Erdos1052ElevenFourFast.sound C [(chunkX150, chunkY150, 499423), (chunkX152, chunkY151, 391711), (chunkX153, chunkY153, 131071), (chunkX155, chunkY155, 131071)] ?_ 192 chunkX156 chunkY156 15607 chunkChecked156
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5110,11 +4611,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 158: 325 search states, depth 24.
-  have chunkChecked158 : Erdos1052ElevenFourFast.search [(chunkX157, chunkY157, 1048447)] 192 chunkX158 chunkY158 499423 = true := by
+  have chunkChecked158 : Erdos1052ElevenFourFast.search [(chunkX157, chunkY157, 1048447)] 192 chunkX158 chunkY157 499423 = true := by
     decide +kernel
   have chunkKill158 :
-      St P chunkX158 chunkY158 499423 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX157, chunkY157, 1048447)] ?_ 192 chunkX158 chunkY158 499423 chunkChecked158
+      St P chunkX158 chunkY157 499423 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX157, chunkY157, 1048447)] ?_ 192 chunkX158 chunkY157 499423 chunkChecked158
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -5175,11 +4676,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact chunkKill163
 
   -- Chunk 165: 287 search states, depth 32.
-  have chunkChecked165 : Erdos1052ElevenFourFast.search [(chunkX158, chunkY158, 499423), (chunkX160, chunkY160, 3995647), (chunkX161, chunkY161, 4194271), (chunkX162, chunkY162, 4194271), (chunkX164, chunkY164, 24571)] 192 chunkX165 chunkY165 8191 = true := by
+  have chunkChecked165 : Erdos1052ElevenFourFast.search [(chunkX158, chunkY157, 499423), (chunkX160, chunkY160, 3995647), (chunkX161, chunkY161, 4194271), (chunkX162, chunkY162, 4194271), (chunkX164, chunkY164, 24571)] 192 chunkX165 chunkY165 8191 = true := by
     decide +kernel
   have chunkKill165 :
       St P chunkX165 chunkY165 8191 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX158, chunkY158, 499423), (chunkX160, chunkY160, 3995647), (chunkX161, chunkY161, 4194271), (chunkX162, chunkY162, 4194271), (chunkX164, chunkY164, 24571)] ?_ 192 chunkX165 chunkY165 8191 chunkChecked165
+    apply Erdos1052ElevenFourFast.sound C [(chunkX158, chunkY157, 499423), (chunkX160, chunkY160, 3995647), (chunkX161, chunkY161, 4194271), (chunkX162, chunkY162, 4194271), (chunkX164, chunkY164, 24571)] ?_ 192 chunkX165 chunkY165 8191 chunkChecked165
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5260,11 +4761,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     · exact chunkKill171
 
   -- Chunk 173: 270 search states, depth 39.
-  have chunkChecked173 : Erdos1052ElevenFourFast.search [(chunkX172, chunkY172, 524287)] 192 chunkX173 chunkY173 391711 = true := by
+  have chunkChecked173 : Erdos1052ElevenFourFast.search [(chunkX172, chunkY172, 524287)] 192 chunkX172 chunkY173 391711 = true := by
     decide +kernel
   have chunkKill173 :
-      St P chunkX173 chunkY173 391711 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX172, chunkY172, 524287)] ?_ 192 chunkX173 chunkY173 391711 chunkChecked173
+      St P chunkX172 chunkY173 391711 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX172, chunkY172, 524287)] ?_ 192 chunkX172 chunkY173 391711 chunkChecked173
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -5279,22 +4780,22 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 175: 336 search states, depth 28.
-  have chunkChecked175 : Erdos1052ElevenFourFast.search [(chunkX174, chunkY174, 374783)] 192 chunkX175 chunkY175 146891 = true := by
+  have chunkChecked175 : Erdos1052ElevenFourFast.search [(chunkX174, chunkY174, 374783)] 192 chunkX174 chunkY175 146891 = true := by
     decide +kernel
   have chunkKill175 :
-      St P chunkX175 chunkY175 146891 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX174, chunkY174, 374783)] ?_ 192 chunkX175 chunkY175 146891 chunkChecked175
+      St P chunkX174 chunkY175 146891 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX174, chunkY174, 374783)] ?_ 192 chunkX174 chunkY175 146891 chunkChecked175
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
     exact chunkKill174
 
   -- Chunk 176: 291 search states, depth 36.
-  have chunkChecked176 : Erdos1052ElevenFourFast.search [(chunkX173, chunkY173, 391711), (chunkX175, chunkY175, 146891)] 192 chunkX176 chunkY176 40903 = true := by
+  have chunkChecked176 : Erdos1052ElevenFourFast.search [(chunkX172, chunkY173, 391711), (chunkX174, chunkY175, 146891)] 192 chunkX176 chunkY176 40903 = true := by
     decide +kernel
   have chunkKill176 :
       St P chunkX176 chunkY176 40903 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX173, chunkY173, 391711), (chunkX175, chunkY175, 146891)] ?_ 192 chunkX176 chunkY176 40903 chunkChecked176
+    apply Erdos1052ElevenFourFast.sound C [(chunkX172, chunkY173, 391711), (chunkX174, chunkY175, 146891)] ?_ 192 chunkX176 chunkY176 40903 chunkChecked176
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5338,11 +4839,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 181: 263 search states, depth 26.
-  have chunkChecked181 : Erdos1052ElevenFourFast.search [(chunkX180, chunkY180, 393143)] 192 chunkX181 chunkY181 245471 = true := by
+  have chunkChecked181 : Erdos1052ElevenFourFast.search [(chunkX180, chunkY180, 393143)] 192 chunkX180 chunkY181 245471 = true := by
     decide +kernel
   have chunkKill181 :
-      St P chunkX181 chunkY181 245471 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX180, chunkY180, 393143)] ?_ 192 chunkX181 chunkY181 245471 chunkChecked181
+      St P chunkX180 chunkY181 245471 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX180, chunkY180, 393143)] ?_ 192 chunkX180 chunkY181 245471 chunkChecked181
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -5388,11 +4889,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     · exact chunkKill184
 
   -- Chunk 186: 304 search states, depth 27.
-  have chunkChecked186 : Erdos1052ElevenFourFast.search [(chunkX185, chunkY185, 391711)] 192 chunkX186 chunkY186 245471 = true := by
+  have chunkChecked186 : Erdos1052ElevenFourFast.search [(chunkX185, chunkY185, 391711)] 192 chunkX185 chunkY186 245471 = true := by
     decide +kernel
   have chunkKill186 :
-      St P chunkX186 chunkY186 245471 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX185, chunkY185, 391711)] ?_ 192 chunkX186 chunkY186 245471 chunkChecked186
+      St P chunkX185 chunkY186 245471 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX185, chunkY185, 391711)] ?_ 192 chunkX185 chunkY186 245471 chunkChecked186
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -5407,11 +4908,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 188: 254 search states, depth 28.
-  have chunkChecked188 : Erdos1052ElevenFourFast.search [(chunkX186, chunkY186, 245471), (chunkX187, chunkY187, 245471)] 192 chunkX188 chunkY188 97927 = true := by
+  have chunkChecked188 : Erdos1052ElevenFourFast.search [(chunkX185, chunkY186, 245471), (chunkX187, chunkY187, 245471)] 192 chunkX187 chunkY188 97927 = true := by
     decide +kernel
   have chunkKill188 :
-      St P chunkX188 chunkY188 97927 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX186, chunkY186, 245471), (chunkX187, chunkY187, 245471)] ?_ 192 chunkX188 chunkY188 97927 chunkChecked188
+      St P chunkX187 chunkY188 97927 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX185, chunkY186, 245471), (chunkX187, chunkY187, 245471)] ?_ 192 chunkX187 chunkY188 97927 chunkChecked188
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5419,11 +4920,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     · exact chunkKill187
 
   -- Chunk 189: 330 search states, depth 27.
-  have chunkChecked189 : Erdos1052ElevenFourFast.search [(chunkX181, chunkY181, 245471), (chunkX188, chunkY188, 97927)] 192 chunkX189 chunkY189 16381 = true := by
+  have chunkChecked189 : Erdos1052ElevenFourFast.search [(chunkX180, chunkY181, 245471), (chunkX187, chunkY188, 97927)] 192 chunkX189 chunkY189 16381 = true := by
     decide +kernel
   have chunkKill189 :
       St P chunkX189 chunkY189 16381 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX181, chunkY181, 245471), (chunkX188, chunkY188, 97927)] ?_ 192 chunkX189 chunkY189 16381 chunkChecked189
+    apply Erdos1052ElevenFourFast.sound C [(chunkX180, chunkY181, 245471), (chunkX187, chunkY188, 97927)] ?_ 192 chunkX189 chunkY189 16381 chunkChecked189
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5431,11 +4932,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     · exact chunkKill188
 
   -- Chunk 190: 435 search states, depth 28.
-  have chunkChecked190 : Erdos1052ElevenFourFast.search [(chunkX177, chunkY177, 6121), (chunkX178, chunkY178, 131071), (chunkX179, chunkY179, 24571), (chunkX189, chunkY189, 16381)] 192 chunkX190 chunkY190 3061 = true := by
+  have chunkChecked190 : Erdos1052ElevenFourFast.search [(chunkX177, chunkY177, 6121), (chunkX178, chunkY178, 131071), (chunkX179, chunkY179, 24571), (chunkX189, chunkY189, 16381)] 192 chunkX190 chunkY177 3061 = true := by
     decide +kernel
   have chunkKill190 :
-      St P chunkX190 chunkY190 3061 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX177, chunkY177, 6121), (chunkX178, chunkY178, 131071), (chunkX179, chunkY179, 24571), (chunkX189, chunkY189, 16381)] ?_ 192 chunkX190 chunkY190 3061 chunkChecked190
+      St P chunkX190 chunkY177 3061 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX177, chunkY177, 6121), (chunkX178, chunkY178, 131071), (chunkX179, chunkY179, 24571), (chunkX189, chunkY189, 16381)] ?_ 192 chunkX190 chunkY177 3061 chunkChecked190
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5461,11 +4962,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 193: 254 search states, depth 29.
-  have chunkChecked193 : Erdos1052ElevenFourFast.search [(chunkX125, chunkY125, 5113), (chunkX166, chunkY166, 3061), (chunkX167, chunkY167, 3061), (chunkX190, chunkY190, 3061), (chunkX191, chunkY191, 24481), (chunkX192, chunkY192, 6143)] 192 chunkX193 chunkY193 1951 = true := by
+  have chunkChecked193 : Erdos1052ElevenFourFast.search [(chunkX125, chunkY125, 5113), (chunkX166, chunkY166, 3061), (chunkX167, chunkY167, 3061), (chunkX190, chunkY177, 3061), (chunkX191, chunkY191, 24481), (chunkX192, chunkY192, 6143)] 192 chunkX193 chunkY193 1951 = true := by
     decide +kernel
   have chunkKill193 :
       St P chunkX193 chunkY193 1951 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX125, chunkY125, 5113), (chunkX166, chunkY166, 3061), (chunkX167, chunkY167, 3061), (chunkX190, chunkY190, 3061), (chunkX191, chunkY191, 24481), (chunkX192, chunkY192, 6143)] ?_ 192 chunkX193 chunkY193 1951 chunkChecked193
+    apply Erdos1052ElevenFourFast.sound C [(chunkX125, chunkY125, 5113), (chunkX166, chunkY166, 3061), (chunkX167, chunkY167, 3061), (chunkX190, chunkY177, 3061), (chunkX191, chunkY191, 24481), (chunkX192, chunkY192, 6143)] ?_ 192 chunkX193 chunkY193 1951 chunkChecked193
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5504,11 +5005,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact chunkKill195
 
   -- Chunk 197: 291 search states, depth 20.
-  have chunkChecked197 : Erdos1052ElevenFourFast.search [(chunkX194, chunkY194, 293983), (chunkX196, chunkY196, 499423)] 192 chunkX197 chunkY197 131071 = true := by
+  have chunkChecked197 : Erdos1052ElevenFourFast.search [(chunkX194, chunkY194, 293983), (chunkX196, chunkY196, 499423)] 192 chunkX197 chunkY194 131071 = true := by
     decide +kernel
   have chunkKill197 :
-      St P chunkX197 chunkY197 131071 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX194, chunkY194, 293983), (chunkX196, chunkY196, 499423)] ?_ 192 chunkX197 chunkY197 131071 chunkChecked197
+      St P chunkX197 chunkY194 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX194, chunkY194, 293983), (chunkX196, chunkY196, 499423)] ?_ 192 chunkX197 chunkY194 131071 chunkChecked197
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5516,22 +5017,22 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     · exact chunkKill196
 
   -- Chunk 198: 272 search states, depth 31.
-  have chunkChecked198 : Erdos1052ElevenFourFast.search [(chunkX197, chunkY197, 131071)] 192 chunkX198 chunkY198 8191 = true := by
+  have chunkChecked198 : Erdos1052ElevenFourFast.search [(chunkX197, chunkY194, 131071)] 192 chunkX198 chunkY198 8191 = true := by
     decide +kernel
   have chunkKill198 :
       St P chunkX198 chunkY198 8191 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX197, chunkY197, 131071)] ?_ 192 chunkX198 chunkY198 8191 chunkChecked198
+    apply Erdos1052ElevenFourFast.sound C [(chunkX197, chunkY194, 131071)] ?_ 192 chunkX198 chunkY198 8191 chunkChecked198
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
     exact chunkKill197
 
   -- Chunk 199: 334 search states, depth 21.
-  have chunkChecked199 : Erdos1052ElevenFourFast.search [(chunkX198, chunkY198, 8191)] 192 chunkX199 chunkY199 1951 = true := by
+  have chunkChecked199 : Erdos1052ElevenFourFast.search [(chunkX198, chunkY198, 8191)] 192 chunkX199 chunkY198 1951 = true := by
     decide +kernel
   have chunkKill199 :
-      St P chunkX199 chunkY199 1951 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX198, chunkY198, 8191)] ?_ 192 chunkX199 chunkY199 1951 chunkChecked199
+      St P chunkX199 chunkY198 1951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX198, chunkY198, 8191)] ?_ 192 chunkX199 chunkY198 1951 chunkChecked199
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -5557,11 +5058,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact chunkKill200
 
   -- Chunk 202: 285 search states, depth 31.
-  have chunkChecked202 : Erdos1052ElevenFourFast.search [(chunkX115, chunkY115, 2297), (chunkX193, chunkY193, 1951), (chunkX199, chunkY199, 1951), (chunkX201, chunkY201, 3061)] 192 chunkX202 chunkY202 479 = true := by
+  have chunkChecked202 : Erdos1052ElevenFourFast.search [(chunkX115, chunkY115, 2297), (chunkX193, chunkY193, 1951), (chunkX199, chunkY198, 1951), (chunkX201, chunkY201, 3061)] 192 chunkX202 chunkY202 479 = true := by
     decide +kernel
   have chunkKill202 :
       St P chunkX202 chunkY202 479 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX115, chunkY115, 2297), (chunkX193, chunkY193, 1951), (chunkX199, chunkY199, 1951), (chunkX201, chunkY201, 3061)] ?_ 192 chunkX202 chunkY202 479 chunkChecked202
+    apply Erdos1052ElevenFourFast.sound C [(chunkX115, chunkY115, 2297), (chunkX193, chunkY193, 1951), (chunkX199, chunkY198, 1951), (chunkX201, chunkY201, 3061)] ?_ 192 chunkX202 chunkY202 479 chunkChecked202
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5590,22 +5091,22 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 205: 255 search states, depth 25.
-  have chunkChecked205 : Erdos1052ElevenFourFast.search [(chunkX204, chunkY204, 524287)] 192 chunkX205 chunkY205 253951 = true := by
+  have chunkChecked205 : Erdos1052ElevenFourFast.search [(chunkX204, chunkY204, 524287)] 192 chunkX205 chunkY204 253951 = true := by
     decide +kernel
   have chunkKill205 :
-      St P chunkX205 chunkY205 253951 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX204, chunkY204, 524287)] ?_ 192 chunkX205 chunkY205 253951 chunkChecked205
+      St P chunkX205 chunkY204 253951 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX204, chunkY204, 524287)] ?_ 192 chunkX205 chunkY204 253951 chunkChecked205
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
     exact chunkKill204
 
   -- Chunk 206: 428 search states, depth 37.
-  have chunkChecked206 : Erdos1052ElevenFourFast.search [(chunkX205, chunkY205, 253951)] 192 chunkX206 chunkY206 117427 = true := by
+  have chunkChecked206 : Erdos1052ElevenFourFast.search [(chunkX205, chunkY204, 253951)] 192 chunkX206 chunkY206 117427 = true := by
     decide +kernel
   have chunkKill206 :
       St P chunkX206 chunkY206 117427 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX205, chunkY205, 253951)] ?_ 192 chunkX206 chunkY206 117427 chunkChecked206
+    apply Erdos1052ElevenFourFast.sound C [(chunkX205, chunkY204, 253951)] ?_ 192 chunkX206 chunkY206 117427 chunkChecked206
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -5831,11 +5332,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact chunkKill228
 
   -- Chunk 230: 368 search states, depth 51.
-  have chunkChecked230 : Erdos1052ElevenFourFast.search [(chunkX216, chunkY216, 1572607), (chunkX218, chunkY218, 36551), (chunkX229, chunkY229, 8191)] 192 chunkX230 chunkY230 6091 = true := by
+  have chunkChecked230 : Erdos1052ElevenFourFast.search [(chunkX216, chunkY216, 1572607), (chunkX218, chunkY218, 36551), (chunkX229, chunkY229, 8191)] 192 chunkX229 chunkY230 6091 = true := by
     decide +kernel
   have chunkKill230 :
-      St P chunkX230 chunkY230 6091 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX216, chunkY216, 1572607), (chunkX218, chunkY218, 36551), (chunkX229, chunkY229, 8191)] ?_ 192 chunkX230 chunkY230 6091 chunkChecked230
+      St P chunkX229 chunkY230 6091 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX216, chunkY216, 1572607), (chunkX218, chunkY218, 36551), (chunkX229, chunkY229, 8191)] ?_ 192 chunkX229 chunkY230 6091 chunkChecked230
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -5924,11 +5425,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact chunkKill237
 
   -- Chunk 239: 303 search states, depth 49.
-  have chunkChecked239 : Erdos1052ElevenFourFast.search [(chunkX235, chunkY235, 786431), (chunkX238, chunkY238, 262111)] 192 chunkX239 chunkY239 194911 = true := by
+  have chunkChecked239 : Erdos1052ElevenFourFast.search [(chunkX235, chunkY235, 786431), (chunkX238, chunkY238, 262111)] 192 chunkX238 chunkY239 194911 = true := by
     decide +kernel
   have chunkKill239 :
-      St P chunkX239 chunkY239 194911 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX235, chunkY235, 786431), (chunkX238, chunkY238, 262111)] ?_ 192 chunkX239 chunkY239 194911 chunkChecked239
+      St P chunkX238 chunkY239 194911 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX235, chunkY235, 786431), (chunkX238, chunkY238, 262111)] ?_ 192 chunkX238 chunkY239 194911 chunkChecked239
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -6015,11 +5516,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 249: 327 search states, depth 27.
-  have chunkChecked249 : Erdos1052ElevenFourFast.search [(chunkX246, chunkY246, 253951), (chunkX247, chunkY247, 253951), (chunkX248, chunkY248, 131071)] 192 chunkX249 chunkY249 95231 = true := by
+  have chunkChecked249 : Erdos1052ElevenFourFast.search [(chunkX246, chunkY246, 253951), (chunkX247, chunkY247, 253951), (chunkX248, chunkY248, 131071)] 192 chunkX248 chunkY249 95231 = true := by
     decide +kernel
   have chunkKill249 :
-      St P chunkX249 chunkY249 95231 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX246, chunkY246, 253951), (chunkX247, chunkY247, 253951), (chunkX248, chunkY248, 131071)] ?_ 192 chunkX249 chunkY249 95231 chunkChecked249
+      St P chunkX248 chunkY249 95231 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX246, chunkY246, 253951), (chunkX247, chunkY247, 253951), (chunkX248, chunkY248, 131071)] ?_ 192 chunkX248 chunkY249 95231 chunkChecked249
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -6036,11 +5537,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 251: 299 search states, depth 43.
-  have chunkChecked251 : Erdos1052ElevenFourFast.search [(chunkX239, chunkY239, 194911), (chunkX240, chunkY240, 194911), (chunkX244, chunkY244, 253951), (chunkX245, chunkY245, 253951), (chunkX249, chunkY249, 95231), (chunkX250, chunkY250, 11903)] 192 chunkX251 chunkY251 6143 = true := by
+  have chunkChecked251 : Erdos1052ElevenFourFast.search [(chunkX238, chunkY239, 194911), (chunkX240, chunkY240, 194911), (chunkX244, chunkY244, 253951), (chunkX245, chunkY245, 253951), (chunkX248, chunkY249, 95231), (chunkX250, chunkY250, 11903)] 192 chunkX251 chunkY251 6143 = true := by
     decide +kernel
   have chunkKill251 :
       St P chunkX251 chunkY251 6143 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX239, chunkY239, 194911), (chunkX240, chunkY240, 194911), (chunkX244, chunkY244, 253951), (chunkX245, chunkY245, 253951), (chunkX249, chunkY249, 95231), (chunkX250, chunkY250, 11903)] ?_ 192 chunkX251 chunkY251 6143 chunkChecked251
+    apply Erdos1052ElevenFourFast.sound C [(chunkX238, chunkY239, 194911), (chunkX240, chunkY240, 194911), (chunkX244, chunkY244, 253951), (chunkX245, chunkY245, 253951), (chunkX248, chunkY249, 95231), (chunkX250, chunkY250, 11903)] ?_ 192 chunkX251 chunkY251 6143 chunkChecked251
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -6116,11 +5617,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 259: 323 search states, depth 39.
-  have chunkChecked259 : Erdos1052ElevenFourFast.search [(chunkX212, chunkY212, 78367), (chunkX215, chunkY215, 6143), (chunkX230, chunkY230, 6091), (chunkX251, chunkY251, 6143), (chunkX256, chunkY256, 6143), (chunkX257, chunkY257, 6143), (chunkX258, chunkY258, 4463)] 192 chunkX259 chunkY259 1151 = true := by
+  have chunkChecked259 : Erdos1052ElevenFourFast.search [(chunkX212, chunkY212, 78367), (chunkX215, chunkY215, 6143), (chunkX229, chunkY230, 6091), (chunkX251, chunkY251, 6143), (chunkX256, chunkY256, 6143), (chunkX257, chunkY257, 6143), (chunkX258, chunkY258, 4463)] 192 chunkX259 chunkY259 1151 = true := by
     decide +kernel
   have chunkKill259 :
       St P chunkX259 chunkY259 1151 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX212, chunkY212, 78367), (chunkX215, chunkY215, 6143), (chunkX230, chunkY230, 6091), (chunkX251, chunkY251, 6143), (chunkX256, chunkY256, 6143), (chunkX257, chunkY257, 6143), (chunkX258, chunkY258, 4463)] ?_ 192 chunkX259 chunkY259 1151 chunkChecked259
+    apply Erdos1052ElevenFourFast.sound C [(chunkX212, chunkY212, 78367), (chunkX215, chunkY215, 6143), (chunkX229, chunkY230, 6091), (chunkX251, chunkY251, 6143), (chunkX256, chunkY256, 6143), (chunkX257, chunkY257, 6143), (chunkX258, chunkY258, 4463)] ?_ 192 chunkX259 chunkY259 1151 chunkChecked259
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -6235,11 +5736,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     · exact chunkKill268
 
   -- Chunk 270: 266 search states, depth 85.
-  have chunkChecked270 : Erdos1052ElevenFourFast.search [(chunkX96, chunkY96, 383), (chunkX97, chunkY97, 353), (chunkX105, chunkY105, 131071), (chunkX107, chunkY107, 1951), (chunkX203, chunkY203, 359), (chunkX269, chunkY269, 71)] 192 chunkX270 chunkY270 47 = true := by
+  have chunkChecked270 : Erdos1052ElevenFourFast.search [(chunkX96, chunkY96, 383), (chunkX97, chunkY97, 353), (chunkX105, chunkY105, 131071), (chunkX107, chunkY106, 1951), (chunkX203, chunkY203, 359), (chunkX269, chunkY269, 71)] 192 chunkX270 chunkY270 47 = true := by
     decide +kernel
   have chunkKill270 :
       St P chunkX270 chunkY270 47 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX96, chunkY96, 383), (chunkX97, chunkY97, 353), (chunkX105, chunkY105, 131071), (chunkX107, chunkY107, 1951), (chunkX203, chunkY203, 359), (chunkX269, chunkY269, 71)] ?_ 192 chunkX270 chunkY270 47 chunkChecked270
+    apply Erdos1052ElevenFourFast.sound C [(chunkX96, chunkY96, 383), (chunkX97, chunkY97, 353), (chunkX105, chunkY105, 131071), (chunkX107, chunkY106, 1951), (chunkX203, chunkY203, 359), (chunkX269, chunkY269, 71)] ?_ 192 chunkX270 chunkY270 47 chunkChecked270
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -6259,11 +5760,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 272: 278 search states, depth 19.
-  have chunkChecked272 : Erdos1052ElevenFourFast.search [(chunkX271, chunkY271, 770047)] 192 chunkX272 chunkY272 131071 = true := by
+  have chunkChecked272 : Erdos1052ElevenFourFast.search [(chunkX271, chunkY271, 770047)] 192 chunkX272 chunkY271 131071 = true := by
     decide +kernel
   have chunkKill272 :
-      St P chunkX272 chunkY272 131071 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX271, chunkY271, 770047)] ?_ 192 chunkX272 chunkY272 131071 chunkChecked272
+      St P chunkX272 chunkY271 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX271, chunkY271, 770047)] ?_ 192 chunkX272 chunkY271 131071 chunkChecked272
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -6338,11 +5839,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact fun _ _ _ h => (List.not_mem_nil h).elim
 
   -- Chunk 280: 292 search states, depth 20.
-  have chunkChecked280 : Erdos1052ElevenFourFast.search [(chunkX278, chunkY278, 262111), (chunkX279, chunkY279, 524221)] 192 chunkX280 chunkY280 131071 = true := by
+  have chunkChecked280 : Erdos1052ElevenFourFast.search [(chunkX278, chunkY278, 262111), (chunkX279, chunkY279, 524221)] 192 chunkX280 chunkY278 131071 = true := by
     decide +kernel
   have chunkKill280 :
-      St P chunkX280 chunkY280 131071 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX278, chunkY278, 262111), (chunkX279, chunkY279, 524221)] ?_ 192 chunkX280 chunkY280 131071 chunkChecked280
+      St P chunkX280 chunkY278 131071 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX278, chunkY278, 262111), (chunkX279, chunkY279, 524221)] ?_ 192 chunkX280 chunkY278 131071 chunkChecked280
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -6350,11 +5851,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     · exact chunkKill279
 
   -- Chunk 281: 353 search states, depth 37.
-  have chunkChecked281 : Erdos1052ElevenFourFast.search [(chunkX280, chunkY280, 131071)] 192 chunkX281 chunkY281 6007 = true := by
+  have chunkChecked281 : Erdos1052ElevenFourFast.search [(chunkX280, chunkY278, 131071)] 192 chunkX281 chunkY281 6007 = true := by
     decide +kernel
   have chunkKill281 :
       St P chunkX281 chunkY281 6007 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX280, chunkY280, 131071)] ?_ 192 chunkX281 chunkY281 6007 chunkChecked281
+    apply Erdos1052ElevenFourFast.sound C [(chunkX280, chunkY278, 131071)] ?_ 192 chunkX281 chunkY281 6007 chunkChecked281
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
@@ -6380,11 +5881,11 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact chunkKill282
 
   -- Chunk 284: 266 search states, depth 27.
-  have chunkChecked284 : Erdos1052ElevenFourFast.search [(chunkX272, chunkY272, 131071), (chunkX277, chunkY277, 563), (chunkX281, chunkY281, 6007), (chunkX283, chunkY283, 6007)] 192 chunkX284 chunkY284 191 = true := by
+  have chunkChecked284 : Erdos1052ElevenFourFast.search [(chunkX272, chunkY271, 131071), (chunkX277, chunkY277, 563), (chunkX281, chunkY281, 6007), (chunkX283, chunkY283, 6007)] 192 chunkX284 chunkY284 191 = true := by
     decide +kernel
   have chunkKill284 :
       St P chunkX284 chunkY284 191 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX272, chunkY272, 131071), (chunkX277, chunkY277, 563), (chunkX281, chunkY281, 6007), (chunkX283, chunkY283, 6007)] ?_ 192 chunkX284 chunkY284 191 chunkChecked284
+    apply Erdos1052ElevenFourFast.sound C [(chunkX272, chunkY271, 131071), (chunkX277, chunkY277, 563), (chunkX281, chunkY281, 6007), (chunkX283, chunkY283, 6007)] ?_ 192 chunkX284 chunkY284 191 chunkChecked284
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -6394,22 +5895,22 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     · exact chunkKill283
 
   -- Chunk 285: 266 search states, depth 23.
-  have chunkChecked285 : Erdos1052ElevenFourFast.search [(chunkX284, chunkY284, 191)] 192 chunkX285 chunkY285 79 = true := by
+  have chunkChecked285 : Erdos1052ElevenFourFast.search [(chunkX284, chunkY284, 191)] 192 chunkX285 chunkY284 79 = true := by
     decide +kernel
   have chunkKill285 :
-      St P chunkX285 chunkY285 79 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX284, chunkY284, 191)] ?_ 192 chunkX285 chunkY285 79 chunkChecked285
+      St P chunkX285 chunkY284 79 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX284, chunkY284, 191)] ?_ 192 chunkX285 chunkY284 79 chunkChecked285
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
     exact chunkKill284
 
   -- Chunk 286: 312 search states, depth 24.
-  have chunkChecked286 : Erdos1052ElevenFourFast.search [(chunkX270, chunkY270, 47), (chunkX285, chunkY285, 79)] 192 chunkX286 chunkY286 29 = true := by
+  have chunkChecked286 : Erdos1052ElevenFourFast.search [(chunkX270, chunkY270, 47), (chunkX285, chunkY284, 79)] 192 chunkX286 chunkY286 29 = true := by
     decide +kernel
   have chunkKill286 :
       St P chunkX286 chunkY286 29 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX270, chunkY270, 47), (chunkX285, chunkY285, 79)] ?_ 192 chunkX286 chunkY286 29 chunkChecked286
+    apply Erdos1052ElevenFourFast.sound C [(chunkX270, chunkY270, 47), (chunkX285, chunkY284, 79)] ?_ 192 chunkX286 chunkY286 29 chunkChecked286
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -6462,22 +5963,22 @@ theorem forest_contradiction {m : ℕ} {P : Finset ℕ} (C : Ctx P m)
     exact chunkKill289
 
   -- Chunk 291: 253 search states, depth 22.
-  have chunkChecked291 : Erdos1052ElevenFourFast.search [(chunkX290, chunkY290, 47)] 192 chunkX291 chunkY291 23 = true := by
+  have chunkChecked291 : Erdos1052ElevenFourFast.search [(chunkX290, chunkY290, 47)] 192 chunkX291 chunkY290 23 = true := by
     decide +kernel
   have chunkKill291 :
-      St P chunkX291 chunkY291 23 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX290, chunkY290, 47)] ?_ 192 chunkX291 chunkY291 23 chunkChecked291
+      St P chunkX291 chunkY290 23 → False := by
+    apply Erdos1052ElevenFourFast.sound C [(chunkX290, chunkY290, 47)] ?_ 192 chunkX291 chunkY290 23 chunkChecked291
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩
     exact chunkKill290
 
   -- Chunk 292: 66 search states, depth 18.
-  have chunkChecked292 : Erdos1052ElevenFourFast.search [(chunkX287, chunkY287, 19), (chunkX291, chunkY291, 23)] 192 chunkX292 chunkY292 3 = true := by
+  have chunkChecked292 : Erdos1052ElevenFourFast.search [(chunkX287, chunkY287, 19), (chunkX291, chunkY290, 23)] 192 chunkX292 chunkY292 3 = true := by
     decide +kernel
   have chunkKill292 :
       St P chunkX292 chunkY292 3 → False := by
-    apply Erdos1052ElevenFourFast.sound C [(chunkX287, chunkY287, 19), (chunkX291, chunkY291, 23)] ?_ 192 chunkX292 chunkY292 3 chunkChecked292
+    apply Erdos1052ElevenFourFast.sound C [(chunkX287, chunkY287, 19), (chunkX291, chunkY290, 23)] ?_ 192 chunkX292 chunkY292 3 chunkChecked292
     intro X Y N h
     simp only [List.mem_cons, List.mem_nil_iff, or_false, Prod.mk.injEq] at h
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -6501,8 +6002,6 @@ open scoped BigOperators
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
   (facts prime_dvd_prime_pow one_add_pow_dvd_of_odd_mul)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem residual_normalize {a : ℕ} {Q : Finset ℕ}
     (ha : a % 2 = 1) (ha6 : 6 ≤ a)
     (E : (2 ^ a + 1) * 64 * ∏ q ∈ Q, (q + 1) =
@@ -6520,8 +6019,6 @@ theorem residual_normalize {a : ℕ} {Q : Finset ℕ}
   norm_num only [show (2 : ℕ) ^ 6 = 64 by norm_num] at E
   nlinarith only [E]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem residual_facts {a : ℕ} {Q : Finset ℕ}
     (ha : a % 2 = 1) (ha6 : 6 ≤ a)
     (hQ : ∀ q ∈ Q, q.Prime ∧ q ≠ 2) (h3 : 3 ∉ Q)
@@ -6573,8 +6070,6 @@ theorem residual_facts {a : ℕ} {Q : Finset ℕ}
       subst q
       exact h3 hqQ
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem excluded {T : ℕ} {P : Finset ℕ}
     (hT : 100 ≤ T) (hodd : T % 2 = 1)
     (hP : ∀ p ∈ P, p.Prime ∧ 3 < p)
@@ -6603,8 +6098,6 @@ end Erdos1052ElevenFourComponent
 namespace Erdos1052ElevenSmallComponents
 open scoped BigOperators
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 4096 in
 theorem four_excluded (T : ℕ) (P : Finset ℕ) (hodd : Odd T) (hT : 100 ≤ T)
     (pr : ∀ p ∈ P, p.Prime ∧ 3 < p ∧
       p ∉ ({7, 17, 67, 83, 331, 661} : Finset ℕ))
@@ -6619,9 +6112,6 @@ theorem four_excluded (T : ℕ) (P : Finset ℕ) (hodd : Odd T) (hT : 100 ≤ T)
 
 end Erdos1052ElevenSmallComponents
 
-
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 private theorem anc_solved : ∀ (n d : ℕ), Erdos1052.IsUnitaryPerfect n → (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3) → n.factorization 3 = 11 → padicValNat 2 n % 2 = 1 → 3 ≤ d → d ≤ 13 → d ∣ padicValNat 2 n → padicValNat 2 n ≤ 10000 :=
   fun _ _ h1 h2 h3 h4 h5 h6 h7 =>
     ElevenComponents.small_divisor_bound
@@ -6629,8 +6119,6 @@ private theorem anc_solved : ∀ (n d : ℕ), Erdos1052.IsUnitaryPerfect n → (
       Erdos1052ElevenSmallComponents.four_excluded
       h1 h2 h3 h4 h5 h6 h7
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 4096 in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1.H1 := by
   refine ⟨10000, ?_⟩
   intro n h0 h1 h2 h3 h4 _ _ _ _ _ _ _ _ _ _
