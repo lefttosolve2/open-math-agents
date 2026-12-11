@@ -1,0 +1,18 @@
+{
+  "id": "mse5085524-gaussian-extremes",
+  "title": "Negative dependence of opposite extremes of a stationary Gaussian process",
+  "statement": "Let $(X_t)_{t\\in[0,1]}$ be a centered stationary Gaussian process with continuous paths and $X_0=-X_1$ almost surely. For $x\\gt 0$ put $U_x=\\{\\sup_{0\\lt t\\lt 1}X_t\\gt x\\}$ and $V_x=\\{\\inf_{0\\lt t\\lt 1}X_t\\lt -x\\}$. Is $\\Pr(U_x\\cap V_x)\\le\\Pr(U_x)\\Pr(V_x)$ for every $x\\gt 0$?",
+  "why_open": "The original asks for a proof or disproof under stationarity and an endpoint sign reversal. The comments give heuristics, mention a possible Brownian model, and cite a paper on random-interval suprema. They supply no proof or explicit violation under the stated hypotheses. The question has no answers.",
+  "references": [
+    "https://math.stackexchange.com/questions/5085524"
+  ],
+  "fields": [
+    "Probability",
+    "Analysis"
+  ],
+  "authors": [
+    "Neremintos"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
