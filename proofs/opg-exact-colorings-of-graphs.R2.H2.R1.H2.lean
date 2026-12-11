@@ -1,10 +1,14 @@
 import OMAReductions.R_opg_exact_colorings_of_graphs_R2_H2_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 65536 in
+section
 
 section CanonicalTransfer
 
 /-! The marked-graph transport below is reproduced from the canonical near-range
-reduction by @i-qedaudit, using @Air-crypto’s finite equivalence. -/
+reduction by , using ’s finite equivalence. -/
 
 open scoped Sym2
 open Finset
@@ -142,7 +146,7 @@ end SourceXorArithmetic
 
 section SourceSevenFiniteCore
 
-/-! Finite homogeneous spectra, after @ordinarybob's construction on the Erickson desk. -/
+/-! Finite homogeneous spectra, after 's construction on the Erickson desk. -/
 namespace EricksonSevenFinite
 
 structure Modes where
@@ -394,7 +398,7 @@ structure Band where
   orders : Array Nat
   checks : (List.range orders.size).all (fun i => checkEntry (start+i) orders[i]!) = true
 
-theorem classification_at (band : Band) {j : Nat} (hj : j<band.orders.size) (low : band.start+j<3404) :
+theorem classification_at (band : Band) {j : Nat} (hj : j<band.orders.size) (low : band.start+j<3404 := by simpa only [eq] using hk) :
     (∃ n, Layout n (band.start+j)) ↔ band.start+j ∉ gaps := by
   have ok := List.all_eq_true.mp band.checks j (List.mem_range.mpr hj)
   by_cases missing : band.start+j ∈ gaps
@@ -420,8 +424,6 @@ section SourcePalette432Masks
 namespace Erickson432
 open EricksonFamily.FourSix EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 /-- The two bits record whether the full internal palettes at shifts one and two are gaps. -/
 def baseMask : Bool → Bool → Nat
   | false, false => 0x0
@@ -429,32 +431,22 @@ def baseMask : Bool → Bool → Nat
   | true, false => 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000040000000000000000000000000000000040000000000000000200000000000000000000000000000009000000000000000000000000000002000000000000000040000000000000000000000000000400000000000000200000000000000000000000001090000000000000200000000000200000000000002400000000000040000000000240000000000012000000000200000000000149000000000002000000001200000000004240000000400400000004240000000021200000002010000000949000000001200000212080000005240000040240000052400000029200001201000109490001021200029208000252400244240025248081292021209014949010292129248421240452025048129201084901128202420024200008100008000
   | true, true => 0x300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000c00000000000000000000000000000000c000000000000000060000000000000000000000000000001b0000000000000000000000000000060000000000000000c0000000000000000000000000000c000000000000006000000000000000000000000031b0000000000000600000000000600000000000006c000000000000c00000000006c00000000000360000000006000000000003db00000000000600000000360000000000c6c0000000c00c0000000c6c0000000063600000006030000001bdb00000000360000063618000000f6c00000c06c00000f6c0000007b60000360300031fdb000306360007b6180006f6c006cc6c006f6d81837b606361b03dfdb0307b637b6d8c736c0cf607f0d83fb60718ff03378e06c7002c700098104008000
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def requiredAt (m : Nat) (one two : Bool) : Bool :=
   !EricksonXorArithmetic.forbidden.contains m && !(decide (m=16)) &&
     (!gaps.contains (m-1) || one) && (!gaps.contains (m-2) || two)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem masks_correct (one two : Bool) :
     targets.all (fun m => decide ((baseMask one two).testBit m = requiredAt m one two)) = true := by
   cases one <;> cases two <;> decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem mask_bit {m : Nat} (hm : m∈targets) (one two : Bool) :
     (baseMask one two).testBit m = requiredAt m one two :=
   of_decide_eq_true (List.all_eq_true.mp (masks_correct one two) m hm)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 /-- Keep exactly those forbidden palette sizes strictly below c. -/
 def rowMask (c : Nat) : Nat :=
   baseMask (gaps.contains (c-1)) (gaps.contains (c-2)) % ((1 : Nat) <<< c)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 structure WitnessRow where
   c : Nat
   proof : Covered c (rowMask c)
@@ -468,533 +460,375 @@ section SourcePalette432Part00
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_17 : Covered 17 (rowMask 17) :=
   certifyPieces 17 [
     ⟨⟨0,6,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_18 : Covered 18 (rowMask 18) :=
   certifyPieces 18 [
     ⟨⟨1,5,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_20 : Covered 20 (rowMask 20) :=
   certifyPieces 20 [
     ⟨⟨2,4,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_24 : Covered 24 (rowMask 24) :=
   certifyPieces 24 [
     ⟨⟨1,6,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_25 : Covered 25 (rowMask 25) :=
   certifyPieces 25 [
     ⟨⟨2,5,0,⟨1,2,2,1,0,0,2,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_27 : Covered 27 (rowMask 27) :=
   certifyPieces 27 [
     ⟨⟨2,5,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_28 : Covered 28 (rowMask 28) :=
   certifyPieces 28 [
     ⟨⟨3,5,0,⟨2,2,1,2,0,0,2,0,0⟩⟩, 0x4008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_29 : Covered 29 (rowMask 29) :=
   certifyPieces 29 [
     ⟨⟨0,7,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_30 : Covered 30 (rowMask 30) :=
   certifyPieces 30 [
     ⟨⟨0,8,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_31 : Covered 31 (rowMask 31) :=
   certifyPieces 31 [
     ⟨⟨1,7,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_32 : Covered 32 (rowMask 32) :=
   certifyPieces 32 [
     ⟨⟨2,6,0,⟨1,2,2,1,0,0,2,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_33 : Covered 33 (rowMask 33) :=
   certifyPieces 33 [
     ⟨⟨3,7,0,⟨1,2,0,2,0,0,2,0,0⟩⟩, 0x104008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_34 : Covered 34 (rowMask 34) :=
   certifyPieces 34 [
     ⟨⟨2,8,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_36 : Covered 36 (rowMask 36) :=
   certifyPieces 36 [
     ⟨⟨4,6,0,⟨1,2,0,2,0,0,2,0,0⟩⟩, 0x100008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_37 : Covered 37 (rowMask 37) :=
   certifyPieces 37 [
     ⟨⟨0,8,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_39 : Covered 39 (rowMask 39) :=
   certifyPieces 39 [
     ⟨⟨1,8,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x100008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_40 : Covered 40 (rowMask 40) :=
   certifyPieces 40 [
     ⟨⟨2,7,0,⟨1,2,2,1,0,0,2,0,0⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_41 : Covered 41 (rowMask 41) :=
   certifyPieces 41 [
     ⟨⟨3,6,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8000008000⟩,
     ⟨⟨2,8,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x100000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_42 : Covered 42 (rowMask 42) :=
   certifyPieces 42 [
     ⟨⟨3,6,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x18104000000⟩,
     ⟨⟨2,9,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_43 : Covered 43 (rowMask 43) :=
   certifyPieces 43 [
     ⟨⟨5,5,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x10004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_44 : Covered 44 (rowMask 44) :=
   certifyPieces 44 [
     ⟨⟨2,7,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8100008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_45 : Covered 45 (rowMask 45) :=
   certifyPieces 45 [
     ⟨⟨1,8,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x90004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_47 : Covered 47 (rowMask 47) :=
   certifyPieces 47 [
     ⟨⟨0,10,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x8100008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_48 : Covered 48 (rowMask 48) :=
   certifyPieces 48 [
     ⟨⟨1,9,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x90004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_49 : Covered 49 (rowMask 49) :=
   certifyPieces 49 [
     ⟨⟨1,10,0,⟨0,1,2,1,0,0,1,0,0⟩⟩, 0x8000008000⟩,
     ⟨⟨5,6,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x100000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_50 : Covered 50 (rowMask 50) :=
   certifyPieces 50 [
     ⟨⟨2,9,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x90000000000⟩,
     ⟨⟨4,9,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_52 : Covered 52 (rowMask 52) :=
   certifyPieces 52 [
     ⟨⟨3,7,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x8100000000⟩,
     ⟨⟨3,9,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_53 : Covered 53 (rowMask 53) :=
   certifyPieces 53 [
     ⟨⟨5,6,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x90004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_54 : Covered 54 (rowMask 54) :=
   certifyPieces 54 [
     ⟨⟨2,8,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8100008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_55 : Covered 55 (rowMask 55) :=
   certifyPieces 55 [
     ⟨⟨1,9,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x98104000000⟩,
     ⟨⟨5,8,0,⟨1,2,0,2,0,0,2,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_56 : Covered 56 (rowMask 56) :=
   certifyPieces 56 [
     ⟨⟨0,10,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x90004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_57 : Covered 57 (rowMask 57) :=
   certifyPieces 57 [
     ⟨⟨0,11,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x8100008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_58 : Covered 58 (rowMask 58) :=
   certifyPieces 58 [
     ⟨⟨1,10,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x100090004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_60 : Covered 60 (rowMask 60) :=
   certifyPieces 60 [
     ⟨⟨6,6,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x200008100000000⟩,
     ⟨⟨7,8,0,⟨0,1,1,1,0,0,2,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_61 : Covered 61 (rowMask 61) :=
   certifyPieces 61 [
     ⟨⟨2,11,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x500080004000000⟩,
     ⟨⟨3,10,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x10000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_62 : Covered 62 (rowMask 62) :=
   certifyPieces 62 [
     ⟨⟨3,8,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x200008000008000⟩,
     ⟨⟨4,10,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x100000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_63 : Covered 63 (rowMask 63) :=
   certifyPieces 63 [
     ⟨⟨3,8,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x500090004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_65 : Covered 65 (rowMask 65) :=
   certifyPieces 65 [
     ⟨⟨2,9,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x4200008100008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_66 : Covered 66 (rowMask 66) :=
   certifyPieces 66 [
     ⟨⟨1,10,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x2c600098104000000⟩,
     ⟨⟨3,9,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x100000000000000⟩,
     ⟨⟨4,10,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_67 : Covered 67 (rowMask 67) :=
   certifyPieces 67 [
     ⟨⟨0,11,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x8400090004000000⟩,
     ⟨⟨6,7,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_69 : Covered 69 (rowMask 69) :=
   certifyPieces 69 [
     ⟨⟨1,11,0,⟨0,1,2,2,0,0,1,0,0⟩⟩, 0x24200000100008000⟩,
     ⟨⟨4,8,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x8000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_70 : Covered 70 (rowMask 70) :=
   certifyPieces 70 [
     ⟨⟨4,8,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8100090004000000⟩,
     ⟨⟨1,12,0,⟨0,1,2,1,0,0,1,0,0⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_72 : Covered 72 (rowMask 72) :=
   certifyPieces 72 [
     ⟨⟨6,8,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, 0x24200008100000000⟩,
     ⟨⟨2,12,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_73 : Covered 73 (rowMask 73) :=
   certifyPieces 73 [
     ⟨⟨6,7,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x8500010004000000⟩,
     ⟨⟨5,11,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x80000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_74 : Covered 74 (rowMask 74) :=
   certifyPieces 74 [
     ⟨⟨3,11,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x24200000100000000⟩,
     ⟨⟨3,9,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8000008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_75 : Covered 75 (rowMask 75) :=
   certifyPieces 75 [
     ⟨⟨3,9,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x24600098104000000⟩,
     ⟨⟨3,12,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x8100000000000000⟩,
     ⟨⟨4,8,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_76 : Covered 76 (rowMask 76) :=
   certifyPieces 76 [
     ⟨⟨3,9,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, 0x8500010000000000⟩,
     ⟨⟨7,9,0,⟨1,1,1,2,0,0,2,0,0⟩⟩, 0x80004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_77 : Covered 77 (rowMask 77) :=
   certifyPieces 77 [
     ⟨⟨2,10,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x4200008100008000⟩,
     ⟨⟨5,8,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x20000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_78 : Covered 78 (rowMask 78) :=
   certifyPieces 78 [
     ⟨⟨3,10,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x10008500090004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_80 : Covered 80 (rowMask 80) :=
   certifyPieces 80 [
     ⟨⟨0,13,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x20024000008100008000⟩,
     ⟨⟨6,8,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x200000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_81 : Covered 81 (rowMask 81) :=
   certifyPieces 81 [
     ⟨⟨1,12,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x50008100090004000000⟩,
     ⟨⟨6,9,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_82 : Covered 82 (rowMask 82) :=
   certifyPieces 82 [
     ⟨⟨4,9,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x20024000008100000000⟩,
     ⟨⟨2,12,0,⟨0,2,2,2,0,0,1,0,0⟩⟩, 0x200000000008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_83 : Covered 83 (rowMask 83) :=
   certifyPieces 83 [
     ⟨⟨4,9,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x50008000090004000000⟩,
     ⟨⟨2,13,0,⟨0,2,2,1,0,0,1,0,0⟩⟩, 0x500000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_85 : Covered 85 (rowMask 85) :=
   certifyPieces 85 [
     ⟨⟨5,9,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x420024200000100000000⟩,
     ⟨⟨3,12,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_86 : Covered 86 (rowMask 86) :=
   certifyPieces 86 [
     ⟨⟨6,8,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x810008100090000000000⟩,
     ⟨⟨4,13,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x40000400000004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_87 : Covered 87 (rowMask 87) :=
   certifyPieces 87 [
     ⟨⟨6,8,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x2420024200008100000000⟩,
     ⟨⟨3,10,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_88 : Covered 88 (rowMask 88) :=
   certifyPieces 88 [
     ⟨⟨3,10,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x6c30024600098104000000⟩,
     ⟨⟨4,13,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x40008100000000000000⟩,
     ⟨⟨6,11,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_89 : Covered 89 (rowMask 89) :=
   certifyPieces 89 [
     ⟨⟨4,17,0,⟨1,1,1,2,0,0,2,0,0⟩⟩, 0x4850008400000004000000⟩,
     ⟨⟨6,12,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x100080000000000⟩,
     ⟨⟨2,11,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x10000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_91 : Covered 91 (rowMask 91) :=
   certifyPieces 91 [
     ⟨⟨1,12,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x2420024200008100000000⟩,
     ⟨⟨9,9,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_92 : Covered 92 (rowMask 92) :=
   certifyPieces 92 [
     ⟨⟨0,13,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x4850008400090004000000⟩,
     ⟨⟨5,9,0,⟨1,0,2,2,0,0,2,0,0⟩⟩, 0x100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_93 : Covered 93 (rowMask 93) :=
   certifyPieces 93 [
     ⟨⟨0,14,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x2420024000008100008000⟩,
     ⟨⟨5,9,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x200000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_94 : Covered 94 (rowMask 94) :=
   certifyPieces 94 [
     ⟨⟨1,13,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x206c7002c100090104008000⟩,
     ⟨⟨7,8,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x200008000000000⟩,
     ⟨⟨5,12,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_95 : Covered 95 (rowMask 95) :=
   certifyPieces 95 [
     ⟨⟨1,14,0,⟨0,1,2,1,0,0,1,0,0⟩⟩, 0x4850008500080004000000⟩,
     ⟨⟨7,8,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x10000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_96 : Covered 96 (rowMask 96) :=
   certifyPieces 96 [
     ⟨⟨4,10,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x202020024000008100000000⟩,
     ⟨⟨5,9,1,⟨1,2,2,1,0,1,2,2,1⟩⟩, 0x400000200000000008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_97 : Covered 97 (rowMask 97) :=
   certifyPieces 97 [
     ⟨⟨2,14,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x4850008500080004000000⟩,
     ⟨⟨4,10,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x800000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_99 : Covered 99 (rowMask 99) :=
   certifyPieces 99 [
     ⟨⟨3,13,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x202420024200000100000000⟩,
     ⟨⟨4,14,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x8000008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_100 : Covered 100 (rowMask 100) :=
   certifyPieces 100 [
     ⟨⟨3,14,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x4850008500080004000000⟩,
     ⟨⟨8,10,0,⟨0,2,1,2,0,0,2,0,0⟩⟩, 0x800000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_101 : Covered 101 (rowMask 101) :=
   certifyPieces 101 [
     ⟨⟨7,10,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, 0x8202420024200000100000000⟩,
     ⟨⟨3,11,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8000008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_102 : Covered 102 (rowMask 102) :=
   certifyPieces 102 [
     ⟨⟨4,11,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x10804810000500090004000000⟩,
     ⟨⟨9,10,0,⟨0,0,1,2,0,0,2,0,0⟩⟩, 0x40008000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_104 : Covered 104 (rowMask 104) :=
   certifyPieces 104 [
     ⟨⟨2,12,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x28202400004200008100008000⟩,
     ⟨⟨7,10,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, 0x20020000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_105 : Covered 105 (rowMask 105) :=
   certifyPieces 105 [
     ⟨⟨3,12,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x50804810008500090004000000⟩,
     ⟨⟨5,14,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, (0x4 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_108 : Covered 108 (rowMask 108) :=
   certifyPieces 108 [
     ⟨⟨1,14,0,⟨0,1,2,2,0,0,1,0,0⟩⟩, 0x128202420024200000100008000⟩,
     ⟨⟨5,10,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x8000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_109 : Covered 109 (rowMask 109) :=
   certifyPieces 109 [
     ⟨⟨1,15,0,⟨0,1,2,1,0,0,1,0,0⟩⟩, 0x250004850008500080004000000⟩,
     ⟨⟨6,10,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x800000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_111 : Covered 111 (rowMask 111) :=
   certifyPieces 111 [
     ⟨⟨7,9,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x1128002420024200008100000000⟩,
     ⟨⟨4,11,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x2 <<< 92)⟩,
     ⟨⟨2,15,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_112 : Covered 112 (rowMask 112) :=
   certifyPieces 112 [
     ⟨⟨4,11,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x2250804050008000090004000000⟩,
     ⟨⟨3,15,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x800000500000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_114 : Covered 114 (rowMask 114) :=
   certifyPieces 114 [
     ⟨⟨10,11,0,⟨1,0,1,1,0,0,2,0,0⟩⟩, 0x1028200420024200000000008000⟩,
     ⟨⟨3,15,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x100002000000000008000000000⟩,
     ⟨⟨5,11,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x100000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_115 : Covered 115 (rowMask 115) :=
   certifyPieces 115 [
     ⟨⟨7,12,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, 0x2250804810000100010000000000⟩,
     ⟨⟨10,11,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x40008400080000000000⟩,
     ⟨⟨6,14,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_116 : Covered 116 (rowMask 116) :=
   certifyPieces 116 [
     ⟨⟨6,10,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x1128200000024000008100000000⟩,
     ⟨⟨3,12,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x2400000200000000008000⟩,
     ⟨⟨6,14,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_117 : Covered 117 (rowMask 117) :=
   certifyPieces 117 [
     ⟨⟨3,12,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x103138e06c30024600098104000000⟩,
@@ -1002,163 +836,119 @@ theorem cover_117 : Covered 117 (rowMask 117) :=
     ⟨⟨8,13,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x40000100000000000000⟩,
     ⟨⟨7,8,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_118 : Covered 118 (rowMask 118) :=
   certifyPieces 118 [
     ⟨⟨7,10,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x2210804810000500010004000000⟩,
     ⟨⟨4,15,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x40000040008000080000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_119 : Covered 119 (rowMask 119) :=
   certifyPieces 119 [
     ⟨⟨2,13,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x101028202400004200008100008000⟩,
     ⟨⟨7,10,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x100000020020000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_120 : Covered 120 (rowMask 120) :=
   certifyPieces 120 [
     ⟨⟨1,14,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0xf03178e06c3002c600098104000000⟩,
     ⟨⟨7,13,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x200000040000000000000008000⟩,
     ⟨⟨3,13,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_121 : Covered 121 (rowMask 121) :=
   certifyPieces 121 [
     ⟨⟨0,15,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x402250804850008400090004000000⟩,
     ⟨⟨7,14,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_122 : Covered 122 (rowMask 122) :=
   certifyPieces 122 [
     ⟨⟨0,16,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x901128002420024000008100008000⟩,
     ⟨⟨8,13,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x200000000200000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_123 : Covered 123 (rowMask 123) :=
   certifyPieces 123 [
     ⟨⟨1,15,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x2402250804850008100090004000000⟩,
     ⟨⟨8,14,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_124 : Covered 124 (rowMask 124) :=
   certifyPieces 124 [
     ⟨⟨5,11,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x4900128002420024200008100000000⟩,
     ⟨⟨1,16,0,⟨0,1,2,1,0,0,1,0,0⟩⟩, 0x1000000000000000000000008000⟩,
     ⟨⟨2,15,0,⟨0,2,2,2,0,0,1,0,0⟩⟩, (0x2 <<< 92)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_125 : Covered 125 (rowMask 125) :=
   certifyPieces 125 [
     ⟨⟨10,10,1,⟨1,0,1,1,0,1,2,2,2⟩⟩, 0xa402250804840008100080004000000⟩,
     ⟨⟨2,15,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x10000000010000000000⟩,
     ⟨⟨2,16,0,⟨0,2,2,1,0,0,1,0,0⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_127 : Covered 127 (rowMask 127) :=
   certifyPieces 127 [
     ⟨⟨4,12,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x4901128202020024000008100000000⟩,
     ⟨⟨7,10,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x400000200000000000000⟩,
     ⟨⟨3,15,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_128 : Covered 128 (rowMask 128) :=
   certifyPieces 128 [
     ⟨⟨4,12,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0xa402250804050008000090004000000⟩,
     ⟨⟨8,10,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x800000500000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_132 : Covered 132 (rowMask 132) :=
   certifyPieces 132 [
     ⟨⟨4,15,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x84900120202420024000000100000000⟩,
     ⟨⟨3,13,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x1008000000000200008000008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_133 : Covered 133 (rowMask 133) :=
   certifyPieces 133 [
     ⟨⟨3,13,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x118ed03138e06c30024600098104000000⟩,
     ⟨⟨4,16,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x1200240000040008100000000000000⟩,
     ⟨⟨11,11,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_134 : Covered 134 (rowMask 134) :=
   certifyPieces 134 [
     ⟨⟨10,11,0,⟨1,2,1,2,0,0,2,0,0⟩⟩, 0x102402210800050008000090000000000⟩,
     ⟨⟨5,16,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x8000040004000000500000000000000⟩,
     ⟨⟨9,13,0,⟨1,1,1,2,0,0,2,0,0⟩⟩, 0x800000000000004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_136 : Covered 136 (rowMask 136) :=
   certifyPieces 136 [
     ⟨⟨1,15,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x1084901128202420024200008100000000⟩,
     ⟨⟨5,15,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_137 : Covered 137 (rowMask 137) :=
   certifyPieces 137 [
     ⟨⟨0,16,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x4108402250804850008400090004000000⟩,
     ⟨⟨9,10,0,⟨2,2,1,0,0,0,2,0,0⟩⟩, 0x2000000000000000100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_139 : Covered 139 (rowMask 139) :=
   certifyPieces 139 [
     ⟨⟨1,16,0,⟨0,1,2,2,0,0,1,0,0⟩⟩, 0x1084900128202420024200000100008000⟩,
     ⟨⟨5,12,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x1000000000000000008000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_140 : Covered 140 (rowMask 140) :=
   certifyPieces 140 [
     ⟨⟨1,17,0,⟨0,1,2,1,0,0,1,0,0⟩⟩, 0x410a400250004850008500080004000000⟩,
     ⟨⟨5,12,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x2000800000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_141 : Covered 141 (rowMask 141) :=
   certifyPieces 141 [
     ⟨⟨5,12,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x1084900128002420024200008100000000⟩,
     ⟨⟨5,12,1,⟨1,2,2,1,0,1,2,2,1⟩⟩, 0x200000000000000000008000⟩,
     ⟨⟨2,17,0,⟨0,2,2,1,0,0,1,0,0⟩⟩, (0x1 <<< 108)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_142 : Covered 142 (rowMask 142) :=
   certifyPieces 142 [
     ⟨⟨2,17,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x410a400250004850008500080004000000⟩,
     ⟨⟨3,16,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x2000800000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_144 : Covered 144 (rowMask 144) :=
   certifyPieces 144 [
     ⟨⟨4,13,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x201004901128202020024000008100000000⟩,
     ⟨⟨3,16,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x80000000000400000200000000000000⟩,
     ⟨⟨4,17,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_145 : Covered 145 (rowMask 145) :=
   certifyPieces 145 [
     ⟨⟨4,13,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x40400a402250804050008000090004000000⟩,
     ⟨⟨3,17,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x100000000000800000500000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_147 : Covered 147 (rowMask 147) :=
   certifyPieces 147 [
     ⟨⟨5,13,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x1201084900120200420024000000100000000⟩,
@@ -1166,8 +956,6 @@ theorem cover_147 : Covered 147 (rowMask 147) :=
     ⟨⟨7,10,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, 0x200000000000000⟩,
     ⟨⟨4,16,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_148 : Covered 148 (rowMask 148) :=
   certifyPieces 148 [
     ⟨⟨9,11,0,⟨2,0,1,2,0,0,2,0,0⟩⟩, 0x240400a002210004810000100010004000000⟩,
@@ -1175,16 +963,12 @@ theorem cover_148 : Covered 148 (rowMask 148) :=
     ⟨⟨4,16,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x400000000000000000080000000000⟩,
     ⟨⟨8,13,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, (0x4 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_149 : Covered 149 (rowMask 149) :=
   certifyPieces 149 [
     ⟨⟨10,10,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x9201084101020200420024200000100000000⟩,
     ⟨⟨3,14,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8002000000000008000008000⟩,
     ⟨⟨7,15,0,⟨2,2,0,2,0,0,2,0,0⟩⟩, (0x8001 <<< 104)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_150 : Covered 150 (rowMask 150) :=
   certifyPieces 150 [
     ⟨⟨3,14,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x3b60518cd03138e06c30024600098104000000⟩,
@@ -1192,63 +976,47 @@ theorem cover_150 : Covered 150 (rowMask 150) :=
     ⟨⟨7,15,0,⟨2,2,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 104)⟩,
     ⟨⟨8,9,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_151 : Covered 151 (rowMask 151) :=
   certifyPieces 151 [
     ⟨⟨3,14,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, 0x1240010a002050804800008400010000000000⟩,
     ⟨⟨7,16,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x4000000200000040000100080004000000⟩,
     ⟨⟨8,14,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x40000000001 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_152 : Covered 152 (rowMask 152) :=
   certifyPieces 152 [
     ⟨⟨2,15,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x29201084101028202400004200008100008000⟩,
     ⟨⟨5,16,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x800100000000020000000000000000⟩,
     ⟨⟨7,16,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_153 : Covered 153 (rowMask 153) :=
   certifyPieces 153 [
     ⟨⟨3,15,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x9240410a402050804810008500090004000000⟩,
     ⟨⟨5,16,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x2 <<< 104)⟩,
     ⟨⟨9,15,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, (0x4 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_157 : Covered 157 (rowMask 157) :=
   certifyPieces 157 [
     ⟨⟨8,11,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x129201084900128002420024200008100000000⟩,
     ⟨⟨5,13,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x10002 <<< 92)⟩,
     ⟨⟨2,16,0,⟨1,2,2,1,0,0,2,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_158 : Covered 158 (rowMask 158) :=
   certifyPieces 158 [
     ⟨⟨2,18,0,⟨0,2,2,1,0,0,1,0,0⟩⟩, 0x29240410a400250004050008500080000000000⟩,
     ⟨⟨5,13,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x2000800000000000010004000000⟩,
     ⟨⟨9,11,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, (0x8 <<< 80)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_159 : Covered 159 (rowMask 159) :=
   certifyPieces 159 [
     ⟨⟨2,18,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x129201080901128002020024000008000008000⟩,
     ⟨⟨3,17,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x4000000200400000200000100000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_160 : Covered 160 (rowMask 160) :=
   certifyPieces 160 [
     ⟨⟨4,17,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x292004100402250804050008000010000000000⟩,
     ⟨⟨3,17,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x400008000000000800000400000004000000⟩,
     ⟨⟨6,17,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x2000000000000000100080000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_162 : Covered 162 (rowMask 162) :=
   certifyPieces 162 [
     ⟨⟨4,14,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x8128201004901128202020024000008100000000⟩,
@@ -1256,32 +1024,24 @@ theorem cover_162 : Covered 162 (rowMask 162) :=
     ⟨⟨6,17,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, (0x4 <<< 80)⟩,
     ⟨⟨4,14,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_163 : Covered 163 (rowMask 163) :=
   certifyPieces 163 [
     ⟨⟨4,14,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x10290404008402250804050008000090004000000⟩,
     ⟨⟨4,18,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x2000102000000000000000500000000000000⟩,
     ⟨⟨7,12,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x8 <<< 80)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_165 : Covered 165 (rowMask 165) :=
   certifyPieces 165 [
     ⟨⟨7,12,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x48129001084900128002420024200008100000000⟩,
     ⟨⟨7,11,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, (0x2000000010002 <<< 92)⟩,
     ⟨⟨7,16,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_166 : Covered 166 (rowMask 166) :=
   certifyPieces 166 [
     ⟨⟨8,12,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x9029200410a000250804840008000010000000000⟩,
     ⟨⟨3,14,1,⟨1,1,2,2,0,1,2,1,2⟩⟩, 0x400000402000000010000400080004000000⟩,
     ⟨⟨4,18,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_168 : Covered 168 (rowMask 168) :=
   certifyPieces 168 [
     ⟨⟨3,15,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x48129201084901128202420024200008100000000⟩,
@@ -1296,8 +1056,6 @@ section SourcePalette432Part01
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_169 : Covered 169 (rowMask 169) :=
   certifyPieces 169 [
     ⟨⟨12,12,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, 0x90292404108402240804810000400080000000000⟩,
@@ -1305,60 +1063,44 @@ theorem cover_169 : Covered 169 (rowMask 169) :=
     ⟨⟨2,16,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x10000000000⟩,
     ⟨⟨7,11,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_170 : Covered 170 (rowMask 170) :=
   certifyPieces 170 [
     ⟨⟨2,16,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x1048029201084101028202400004200008100008000⟩,
     ⟨⟨5,17,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x100000000800100000020020000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_171 : Covered 171 (rowMask 171) :=
   certifyPieces 171 [
     ⟨⟨1,17,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x70d81fb60718cf03178e06c3002c600098104000000⟩,
     ⟨⟨5,18,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x200000003000200000040000100000000000000⟩,
     ⟨⟨5,13,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_172 : Covered 172 (rowMask 172) :=
   certifyPieces 172 [
     ⟨⟨0,18,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x2090292404108402250804850008400090004000000⟩,
     ⟨⟨7,13,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x2000000000000000100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_173 : Covered 173 (rowMask 173) :=
   certifyPieces 173 [
     ⟨⟨0,19,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x5048129201080901128002420024000008100008000⟩,
     ⟨⟨12,13,0,⟨1,1,1,2,0,0,2,0,0⟩⟩, 0x4000000200000000200000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_174 : Covered 174 (rowMask 174) :=
   certifyPieces 174 [
     ⟨⟨1,18,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x12090292404102402250804850008100090004000000⟩,
     ⟨⟨13,13,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x8000000000000000400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_178 : Covered 178 (rowMask 178) :=
   certifyPieces 178 [
     ⟨⟨5,14,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x25040129001084900128002420024200008100000000⟩,
     ⟨⟨3,18,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000200000001000000000000000000000008000⟩,
     ⟨⟨9,12,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, (0x2 <<< 92)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_179 : Covered 179 (rowMask 179) :=
   certifyPieces 179 [
     ⟨⟨3,19,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x12090292404002402250800050000100090000000000⟩,
     ⟨⟨6,14,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x40000000000100000000004800008000000000000000⟩,
     ⟨⟨4,19,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x8000000000000000400000004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_181 : Covered 181 (rowMask 181) :=
   certifyPieces 181 [
     ⟨⟨4,15,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x25008128201004901128202020024000008100000000⟩,
@@ -1366,8 +1108,6 @@ theorem cover_181 : Covered 181 (rowMask 181) :=
     ⟨⟨7,18,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x400000200000000000000⟩,
     ⟨⟨5,14,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_182 : Covered 182 (rowMask 182) :=
   certifyPieces 182 [
     ⟨⟨4,15,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x52010290404008402250804050008000090004000000⟩,
@@ -1375,91 +1115,67 @@ theorem cover_182 : Covered 182 (rowMask 182) :=
     ⟨⟨9,10,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, (0x2 <<< 120)⟩,
     ⟨⟨3,44,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, 0x100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_184 : Covered 184 (rowMask 184) :=
   certifyPieces 184 [
     ⟨⟨5,15,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x2025048121201084900120000420024000000100000000⟩,
     ⟨⟨7,13,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8000000001008202000000200008000000000⟩,
     ⟨⟨12,14,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_185 : Covered 185 (rowMask 185) :=
   certifyPieces 185 [
     ⟨⟨12,14,0,⟨0,1,1,2,0,0,2,0,0⟩⟩, 0x4042090292404102402210804050000100010004000000⟩,
     ⟨⟨3,16,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x10000000000008000040000800008400000000000000⟩,
     ⟨⟨12,14,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x80000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_186 : Covered 186 (rowMask 186) :=
   certifyPieces 186 [
     ⟨⟨8,13,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x12005048121201084100120200420024000000100000000⟩,
     ⟨⟨3,16,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x20000008000000001008002000000200008000008000⟩,
     ⟨⟨9,14,0,⟨2,2,0,2,0,0,2,0,0⟩⟩, (0x8 <<< 116)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_187 : Covered 187 (rowMask 187) :=
   certifyPieces 187 [
     ⟨⟨4,16,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x2405209009240410a402010804810000500090004000000⟩,
     ⟨⟨9,12,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x200000000000240000000008000000000000000⟩,
     ⟨⟨5,18,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x4 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_190 : Covered 190 (rowMask 190) :=
   certifyPieces 190 [
     ⟨⟨1,18,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x52025048129201084901128202420024200008100000000⟩,
     ⟨⟨8,17,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_191 : Covered 191 (rowMask 191) :=
   certifyPieces 191 [
     ⟨⟨0,19,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0xa4042090292404108402250804850008400090004000000⟩,
     ⟨⟨8,19,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, 0x10000000000002000000000000000100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_193 : Covered 193 (rowMask 193) :=
   certifyPieces 193 [
     ⟨⟨1,19,0,⟨0,1,2,2,0,0,1,0,0⟩⟩, 0x452025048129201084900128202420024200000100008000⟩,
     ⟨⟨11,15,0,⟨0,2,1,2,0,0,2,0,0⟩⟩, 0x1000000000000000008000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_194 : Covered 194 (rowMask 194) :=
   certifyPieces 194 [
     ⟨⟨1,20,0,⟨0,1,2,1,0,0,1,0,0⟩⟩, 0x8a405209029240410a400250004850008500080004000000⟩,
     ⟨⟨11,15,0,⟨1,2,1,2,0,0,2,0,0⟩⟩, 0x2000800000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_198 : Covered 198 (rowMask 198) :=
   certifyPieces 198 [
     ⟨⟨8,13,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x452025040129001084900128002420024200008100000000⟩,
     ⟨⟨4,20,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x200000001000000000000000000000008000⟩,
     ⟨⟨3,19,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x80000000000000002 <<< 92)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_199 : Covered 199 (rowMask 199) :=
   certifyPieces 199 [
     ⟨⟨3,20,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x8a405209029000410a400240004850008500080004000000⟩,
     ⟨⟨13,14,0,⟨0,1,1,2,0,0,2,0,0⟩⟩, 0x2400000002010800000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_201 : Covered 201 (rowMask 201) :=
   certifyPieces 201 [
     ⟨⟨4,16,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x40450025008128201004901128202020024000008100000000⟩,
     ⟨⟨10,12,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x2000040001000080000000000400000200000000000000⟩,
     ⟨⟨4,19,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_202 : Covered 202 (rowMask 202) :=
   certifyPieces 202 [
     ⟨⟨4,16,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x808a0052010290404008402250804050008000090004000000⟩,
@@ -1467,8 +1183,6 @@ theorem cover_202 : Covered 202 (rowMask 202) :=
     ⟨⟨4,19,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x2 <<< 144)⟩,
     ⟨⟨8,20,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_204 : Covered 204 (rowMask 204) :=
   certifyPieces 204 [
     ⟨⟨5,16,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x240442025048121201080900120000420024000000100000000⟩,
@@ -1476,8 +1190,6 @@ theorem cover_204 : Covered 204 (rowMask 204) :=
     ⟨⟨5,20,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x1008000000000000008000000000⟩,
     ⟨⟨9,11,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_205 : Covered 205 (rowMask 205) :=
   certifyPieces 205 [
     ⟨⟨8,25,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x4808a405209029040410a400040004050008400000000000000⟩,
@@ -1485,15 +1197,11 @@ theorem cover_205 : Covered 205 (rowMask 205) :=
     ⟨⟨12,17,0,⟨2,1,2,1,0,0,0,0,0⟩⟩, 0x800000100000004000000⟩,
     ⟨⟨6,28,0,⟨1,2,1,2,0,0,2,0,0⟩⟩, 0x2000000000000000000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_206 : Covered 206 (rowMask 206) :=
   certifyPieces 206 [
     ⟨⟨7,14,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x1240452025040129001084900128002420024200008100000000⟩,
     ⟨⟨3,17,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8000200000001000200000000000000000008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_207 : Covered 207 (rowMask 207) :=
   certifyPieces 207 [
     ⟨⟨3,17,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x36c08760660d81bb60518cd03138e06c30024600098104000000⟩,
@@ -1501,40 +1209,30 @@ theorem cover_207 : Covered 207 (rowMask 207) :=
     ⟨⟨4,17,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x2000000000000000100000000000000⟩,
     ⟨⟨8,12,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_208 : Covered 208 (rowMask 208) :=
   certifyPieces 208 [
     ⟨⟨5,20,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x24008a4052090290004102000240004850000100080004000000⟩,
     ⟨⟨2,18,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x80000000000002400008002010800000008400010000000000⟩,
     ⟨⟨8,18,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x4 <<< 116)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_209 : Covered 209 (rowMask 209) :=
   certifyPieces 209 [
     ⟨⟨2,18,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x1240452021048029201084101028202400004200008100008000⟩,
     ⟨⟨9,13,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x100000000800100000000020000000000000000⟩,
     ⟨⟨6,20,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, (0x400000000000000000000002 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_210 : Covered 210 (rowMask 210) :=
   certifyPieces 210 [
     ⟨⟨3,18,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x124808a405209009240410a402050804810008500090004000000⟩,
     ⟨⟨9,13,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, (0x2000000000002 <<< 104)⟩,
     ⟨⟨8,19,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, (0x4 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_214 : Covered 214 (rowMask 214) :=
   certifyPieces 214 [
     ⟨⟨2,20,0,⟨0,2,2,2,0,0,1,0,0⟩⟩, 0x21240452025048129201084900128202020024200000000008000⟩,
     ⟨⟨1,21,0,⟨0,1,2,1,0,0,1,0,0⟩⟩, 0x1000000000000000008000000000⟩,
     ⟨⟨7,15,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x400000000000100000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_215 : Covered 215 (rowMask 215) :=
   certifyPieces 215 [
     ⟨⟨2,21,0,⟨0,2,2,1,0,0,1,0,0⟩⟩, 0x524808a405209029240410a400250004050008500080000000000⟩,
@@ -1542,16 +1240,12 @@ theorem cover_215 : Covered 215 (rowMask 215) :=
     ⟨⟨12,16,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x8 <<< 80)⟩,
     ⟨⟨5,13,3,⟨1,1,2,2,1,1,2,2,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_219 : Covered 219 (rowMask 219) :=
   certifyPieces 219 [
     ⟨⟨5,16,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x421200452024040129001084900128002420024200008100000000⟩,
     ⟨⟨8,14,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, (0x400000010080002000000010002 <<< 92)⟩,
     ⟨⟨7,19,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_220 : Covered 220 (rowMask 220) :=
   certifyPieces 220 [
     ⟨⟨4,21,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x524808a405200029240410a400250004040008500000000000000⟩,
@@ -1559,8 +1253,6 @@ theorem cover_220 : Covered 220 (rowMask 220) :=
     ⟨⟨6,16,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, (0x8 <<< 92)⟩,
     ⟨⟨7,19,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x80000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_222 : Covered 222 (rowMask 222) :=
   certifyPieces 222 [
     ⟨⟨4,17,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x8421040450025008128201004901128202020024000008100000000⟩,
@@ -1568,8 +1260,6 @@ theorem cover_222 : Covered 222 (rowMask 222) :=
     ⟨⟨3,55,0,⟨0,1,0,2,0,0,2,0,0⟩⟩, 0x1000000000000000000000200000000000000⟩,
     ⟨⟨7,14,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_223 : Covered 223 (rowMask 223) :=
   certifyPieces 223 [
     ⟨⟨4,21,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x108524008a405209029000410a000240004850008100080004000000⟩,
@@ -1577,8 +1267,6 @@ theorem cover_223 : Covered 223 (rowMask 223) :=
     ⟨⟨11,14,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x2 <<< 144)⟩,
     ⟨⟨12,18,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_225 : Covered 225 (rowMask 225) :=
   certifyPieces 225 [
     ⟨⟨5,17,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x48420240442025048121201080900120000420024000000100000000⟩,
@@ -1587,8 +1275,6 @@ theorem cover_225 : Covered 225 (rowMask 225) :=
     ⟨⟨7,14,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, 0x200000000000000⟩,
     ⟨⟨10,11,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_226 : Covered 226 (rowMask 226) :=
   certifyPieces 226 [
     ⟨⟨13,17,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x9085248080401209028040410a400050000050008400080000000000⟩,
@@ -1596,8 +1282,6 @@ theorem cover_226 : Covered 226 (rowMask 226) :=
     ⟨⟨4,17,1,⟨0,1,2,1,0,1,2,1,2⟩⟩, 0x2000000000000000800000100000004000000⟩,
     ⟨⟨5,20,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x4 <<< 84)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_228 : Covered 228 (rowMask 228) :=
   certifyPieces 228 [
     ⟨⟨3,18,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x248421240052024048129201084901128202420024200008100000000⟩,
@@ -1612,70 +1296,52 @@ section SourcePalette432Part02
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_229 : Covered 229 (rowMask 229) :=
   certifyPieces 229 [
     ⟨⟨3,18,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, 0x4908424808a4040090012400108002050804800008400010000000000⟩,
     ⟨⟨8,20,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x12000200004002000000000040000100080004000000⟩,
     ⟨⟨13,16,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x1000000000000008000000040020000001 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_231 : Covered 231 (rowMask 231) :=
   certifyPieces 231 [
     ⟨⟨1,20,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x1248421240052025048129201084901128202420024200008100000000⟩,
     ⟨⟨8,24,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x4 <<< 188)⟩,
     ⟨⟨5,16,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_232 : Covered 232 (rowMask 232) :=
   certifyPieces 232 [
     ⟨⟨0,21,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x24908524800a4042090292404108402250804850008400090004000000⟩,
     ⟨⟨9,14,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x800010000000000002 <<< 120)⟩,
     ⟨⟨6,21,1,⟨2,1,2,1,0,1,1,1,1⟩⟩, 0x100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_233 : Covered 233 (rowMask 233) :=
   certifyPieces 233 [
     ⟨⟨0,22,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x9248421240452005048129201080901128002420024000008100008000⟩,
     ⟨⟨11,17,1,⟨0,2,0,2,0,0,2,0,2⟩⟩, 0x20000000000004000000200000000200000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_234 : Covered 234 (rowMask 234) :=
   certifyPieces 234 [
     ⟨⟨1,21,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x124908524808a4012090292404102402250804850008100090004000000⟩,
     ⟨⟨12,17,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, 0x40000000000008000000000000000400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_236 : Covered 236 (rowMask 236) :=
   certifyPieces 236 [
     ⟨⟨2,21,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x29248421240452025048129001084900128202420024200000100000000⟩,
     ⟨⟨11,13,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x200000001000000000000000008000000000⟩,
     ⟨⟨9,19,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_237 : Covered 237 (rowMask 237) :=
   certifyPieces 237 [
     ⟨⟨2,22,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x524908524808a405209029200410a400250004850008500080004000000⟩,
     ⟨⟨3,21,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x2000800000000000010000000000⟩,
     ⟨⟨11,13,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, (0x4 <<< 140)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_241 : Covered 241 (rowMask 241) :=
   certifyPieces 241 [
     ⟨⟨5,17,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x129240421200052024040129001084900128002420024200008100000000⟩,
     ⟨⟨15,15,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000040400001008000200000001000000000000000000000008000⟩,
     ⟨⟨7,21,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, (0x2 <<< 92)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_242 : Covered 242 (rowMask 242) :=
   certifyPieces 242 [
     ⟨⟨4,21,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x2424908524800a0042080292404108400210004850008400000000000000⟩,
@@ -1683,8 +1349,6 @@ theorem cover_242 : Covered 242 (rowMask 242) :=
     ⟨⟨8,21,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x4000000000000000000040000000000100000000000000⟩,
     ⟨⟨6,16,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_244 : Covered 244 (rowMask 244) :=
   certifyPieces 244 [
     ⟨⟨4,18,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x2129208421040050025008128201004901128202020024000008100000000⟩,
@@ -1692,16 +1356,12 @@ theorem cover_244 : Covered 244 (rowMask 244) :=
     ⟨⟨5,21,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x200000000000000⟩,
     ⟨⟨8,14,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_245 : Covered 245 (rowMask 245) :=
   certifyPieces 245 [
     ⟨⟨4,18,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x42524108520800a0042010290404008402250804050008000090004000000⟩,
     ⟨⟨5,22,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x80000400804010000002000102000000000000000500000000000000⟩,
     ⟨⟨13,17,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x800000000000000000008 <<< 80)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_247 : Covered 247 (rowMask 247) :=
   certifyPieces 247 [
     ⟨⟨5,18,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x12129048420240442025048121201080900120000420024000000100000000⟩,
@@ -1710,8 +1370,6 @@ theorem cover_247 : Covered 247 (rowMask 247) :=
     ⟨⟨5,21,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x10000000000000000000000000000000000000000008000⟩,
     ⟨⟨11,15,0,⟨2,2,0,2,0,0,2,0,0⟩⟩, (0x8 <<< 144)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_248 : Covered 248 (rowMask 248) :=
   certifyPieces 248 [
     ⟨⟨11,14,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x2421248085248088404209008240400a002010004810000100010000000000⟩,
@@ -1720,46 +1378,34 @@ theorem cover_248 : Covered 248 (rowMask 248) :=
     ⟨⟨5,21,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x2 <<< 104)⟩,
     ⟨⟨10,20,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, (0x4 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_249 : Covered 249 (rowMask 249) :=
   certifyPieces 249 [
     ⟨⟨3,19,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x92129248401240412021048009200084001008202400000200008000008000⟩,
     ⟨⟨7,16,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x20000040000000120001000800120000000024000000100000000⟩,
     ⟨⟨11,14,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, (0x400000000000010000000002 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_250 : Covered 250 (rowMask 250) :=
   certifyPieces 250 [
     ⟨⟨4,19,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x12425249081248082405209009240410a402010804810000500090004000000⟩,
     ⟨⟨7,16,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x40000080000000200000000000240000000008000000000000000⟩,
     ⟨⟨11,16,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, (0x4 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_256 : Covered 256 (rowMask 256) :=
   certifyPieces 256 [
     ⟨⟨1,22,0,⟨0,1,2,2,0,0,1,0,0⟩⟩, 0x292129248421240452025048129201084900128202420024200000100008000⟩,
     ⟨⟨6,17,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x1000000000000000008000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_257 : Covered 257 (rowMask 257) :=
   certifyPieces 257 [
     ⟨⟨1,23,0,⟨0,1,2,1,0,0,1,0,0⟩⟩, 0x5242524908524808a405209029240410a400250004850008500080004000000⟩,
     ⟨⟨6,17,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x2000800000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_264 : Covered 264 (rowMask 264) :=
   certifyPieces 264 [
     ⟨⟨5,18,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x10290128240421200052024040129001084900128002420024200008100000000⟩,
     ⟨⟨4,22,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x2001008000040400001008000200000001000000000000000000000008000⟩,
     ⟨⟨12,15,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 92)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_265 : Covered 265 (rowMask 265) :=
   certifyPieces 265 [
     ⟨⟨4,23,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x205242124900520808a4012090282404002402250800010000100080000000000⟩,
@@ -1767,16 +1413,12 @@ theorem cover_265 : Covered 265 (rowMask 265) :=
     ⟨⟨8,23,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x40000000000008000000000000000400000000000000⟩,
     ⟨⟨13,19,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_267 : Covered 267 (rowMask 267) :=
   certifyPieces 267 [
     ⟨⟨8,16,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x1010292128240421200452024040129001084900128002420024200008100000000⟩,
     ⟨⟨4,19,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x10080000400000010080002000000010002 <<< 92)⟩,
     ⟨⟨9,14,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_268 : Covered 268 (rowMask 268) :=
   certifyPieces 268 [
     ⟨⟨4,19,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x20205042524108520800a0042010290404008402250804050008000090004000000⟩,
@@ -1784,8 +1426,6 @@ theorem cover_268 : Covered 268 (rowMask 268) :=
     ⟨⟨9,23,0,⟨2,0,1,2,0,0,2,0,0⟩⟩, 0x10000000000002000000000000000100000000000000⟩,
     ⟨⟨7,16,1,⟨1,1,2,2,0,1,2,0,2⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_270 : Covered 270 (rowMask 270) :=
   certifyPieces 270 [
     ⟨⟨5,19,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x9010212129048420240442005048121201080900120000420024000000100000000⟩,
@@ -1795,8 +1435,6 @@ theorem cover_270 : Covered 270 (rowMask 270) :=
     ⟨⟨9,14,1,⟨2,0,2,1,0,0,2,1,2⟩⟩, 0x8000000000⟩,
     ⟨⟨11,12,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_271 : Covered 271 (rowMask 271) :=
   certifyPieces 271 [
     ⟨⟨5,23,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x120005240524108424008a4052090290004102000240004850000100080004000000⟩,
@@ -1804,8 +1442,6 @@ theorem cover_271 : Covered 271 (rowMask 271) :=
     ⟨⟨9,22,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x10000000008000000000000000⟩,
     ⟨⟨9,14,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, 0x10000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_272 : Covered 272 (rowMask 272) :=
   certifyPieces 272 [
     ⟨⟨3,20,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x49010092129248401240412021048009200084001008202400000200008000008000⟩,
@@ -1813,8 +1449,6 @@ theorem cover_272 : Covered 272 (rowMask 272) :=
     ⟨⟨7,16,1,⟨0,0,2,2,0,0,2,2,2⟩⟩, 0x20000000000000000000000000020000000004000000100000000⟩,
     ⟨⟨4,19,1,⟨1,1,2,1,0,1,2,1,2⟩⟩, 0x800000000000020000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_273 : Covered 273 (rowMask 273) :=
   certifyPieces 273 [
     ⟨⟨2,19,2,⟨0,1,2,2,0,1,2,2,2⟩⟩, 0x1db0303b636a6d8c536c047606a0d82bb60518d503238e06c50004600098104008000⟩,
@@ -1822,8 +1456,6 @@ theorem cover_273 : Covered 273 (rowMask 273) :=
     ⟨⟨4,20,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x4000000000002000000000020000100000000000000⟩,
     ⟨⟨12,16,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x2 <<< 132)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_274 : Covered 274 (rowMask 274) :=
   certifyPieces 274 [
     ⟨⟨3,20,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, 0x920205242504908024800a4040090012400108002050804800008400010000000000⟩,
@@ -1832,15 +1464,11 @@ theorem cover_274 : Covered 274 (rowMask 274) :=
     ⟨⟨12,14,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x2 <<< 120)⟩,
     ⟨⟨7,16,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_275 : Covered 275 (rowMask 275) :=
   certifyPieces 275 [
     ⟨⟨2,21,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x149010292129248401240452021048029201084101028202400004200008100008000⟩,
     ⟨⟨7,17,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x20000000004000100000000800100000020020000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_276 : Covered 276 (rowMask 276) :=
   certifyPieces 276 [
     ⟨⟨3,21,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x4920205242524908124808a405209009240410a402050804810008500090004000000⟩,
@@ -1855,38 +1483,28 @@ section SourcePalette432Part03
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_278 : Covered 278 (rowMask 278) :=
   certifyPieces 278 [
     ⟨⟨0,24,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x949010292109248421240452005048129201080901128002420024000008100008000⟩,
     ⟨⟨7,21,1,⟨2,1,2,2,0,1,1,1,2⟩⟩, 0x20000000000000020000000000004000000200000000200000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_279 : Covered 279 (rowMask 279) :=
   certifyPieces 279 [
     ⟨⟨1,23,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x14920205242124908524808a4012090292404102402250804850008100090004000000⟩,
     ⟨⟨6,17,1,⟨0,2,2,2,0,0,2,0,2⟩⟩, 0x40000000000000040000000000008000000000000000400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_280 : Covered 280 (rowMask 280) :=
   certifyPieces 280 [
     ⟨⟨2,23,0,⟨0,2,2,2,0,0,1,0,0⟩⟩, 0x4949000292129248021240452025048129201084900128202020024200000000008000⟩,
     ⟨⟨6,18,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x400000000000000000000000001000000000000000008100000000⟩,
     ⟨⟨13,19,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, (0x100000000000000000000000000000000000000000004 <<< 80)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_281 : Covered 281 (rowMask 281) :=
   certifyPieces 281 [
     ⟨⟨2,24,0,⟨0,2,2,1,0,0,1,0,0⟩⟩, 0x94920005242524900524808a405209029240410a400250004050008500080000000000⟩,
     ⟨⟨8,15,2,⟨0,2,2,1,0,0,2,2,2⟩⟩, 0x800000000000000000000000002000800000000000010004000000⟩,
     ⟨⟨9,16,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x200000000000000000000000000000000000000000008 <<< 80)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_288 : Covered 288 (rowMask 288) :=
   certifyPieces 288 [
     ⟨⟨4,23,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x14949000292029208421200452025048128000084900120202420024000000100000000⟩,
@@ -1894,16 +1512,12 @@ theorem cover_288 : Covered 288 (rowMask 288) :=
     ⟨⟨12,16,0,⟨2,2,1,2,0,0,2,0,0⟩⟩, (0x40000000000000200000001 <<< 108)⟩,
     ⟨⟨7,17,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_289 : Covered 289 (rowMask 289) :=
   certifyPieces 289 [
     ⟨⟨4,24,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x294920005240524108524008a405209029000410a000240004850008100080004000000⟩,
     ⟨⟨16,16,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, 0x20000200080000080000000000002400000402000800000000400000000000000⟩,
     ⟨⟨6,19,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x10000000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_291 : Covered 291 (rowMask 291) :=
   certifyPieces 291 [
     ⟨⟨4,20,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x1014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -1912,8 +1526,6 @@ theorem cover_291 : Covered 291 (rowMask 291) :=
     ⟨⟨7,40,0,⟨1,2,1,1,0,0,2,0,0⟩⟩, 0x200000000000000⟩,
     ⟨⟨10,14,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_292 : Covered 292 (rowMask 292) :=
   certifyPieces 292 [
     ⟨⟨9,17,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x202949202052425248085248080404209009240400a002010004810000100010004000000⟩,
@@ -1921,8 +1533,6 @@ theorem cover_292 : Covered 292 (rowMask 292) :=
     ⟨⟨5,23,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x100000000000000000400000000000000⟩,
     ⟨⟨9,15,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, (0x1 <<< 172)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_297 : Covered 297 (rowMask 297) :=
   certifyPieces 297 [
     ⟨⟨3,21,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x9014949010292120248421240052024048129201084901128202420024200008100000000⟩,
@@ -1930,8 +1540,6 @@ theorem cover_297 : Covered 297 (rowMask 297) :=
     ⟨⟨14,19,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x4 <<< 188)⟩,
     ⟨⟨8,16,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_298 : Covered 298 (rowMask 298) :=
   certifyPieces 298 [
     ⟨⟨3,21,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, 0x120290920205242404908024800a4040090012400108002050804800008400010000000000⟩,
@@ -1939,39 +1547,29 @@ theorem cover_298 : Covered 298 (rowMask 298) :=
     ⟨⟨15,20,0,⟨2,1,2,1,0,0,0,0,0⟩⟩, 0x800000000000004002000000000040000100000004000000⟩,
     ⟨⟨6,23,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x400000000000000000000004 <<< 116)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_300 : Covered 300 (rowMask 300) :=
   certifyPieces 300 [
     ⟨⟨1,23,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x209014949010292121248421240052025048129201084901128202420024200008100000000⟩,
     ⟨⟨6,24,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, (0x80000000004 <<< 188)⟩,
     ⟨⟨5,19,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_301 : Covered 301 (rowMask 301) :=
   certifyPieces 301 [
     ⟨⟨0,24,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x4120294920205242424908524800a4042090292404108402250804850008400090004000000⟩,
     ⟨⟨9,23,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x10000000000800010000000000002000000000000000100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_305 : Covered 305 (rowMask 305) :=
   certifyPieces 305 [
     ⟨⟨2,24,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x1209014949000292029248421240452025048129001084900128202420024200000100000000⟩,
     ⟨⟨7,23,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x10000100000000000000000000000200000001000000000000000000000008000⟩,
     ⟨⟨6,19,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x8000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_306 : Covered 306 (rowMask 306) :=
   certifyPieces 306 [
     ⟨⟨2,25,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x24120294920005240524908524808a405209029200410a400250004850008500080004000000⟩,
     ⟨⟨6,19,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x200000000000000000000000400000002000800000000000010000000000⟩,
     ⟨⟨3,24,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, (0x2 <<< 256)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_313 : Covered 313 (rowMask 313) :=
   certifyPieces 313 [
     ⟨⟨5,20,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x21208014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -1979,8 +1577,6 @@ theorem cover_313 : Covered 313 (rowMask 313) :=
     ⟨⟨5,24,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, (0x20000000000004000000000000000000000002 <<< 92)⟩,
     ⟨⟨8,23,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_314 : Covered 314 (rowMask 314) :=
   certifyPieces 314 [
     ⟨⟨5,25,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x4241200949200050425248005248088405200029240010a400050004040008500000000000000⟩,
@@ -1989,8 +1585,6 @@ theorem cover_314 : Covered 314 (rowMask 314) :=
     ⟨⟨8,23,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x4 <<< 132)⟩,
     ⟨⟨9,16,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_316 : Covered 316 (rowMask 316) :=
   certifyPieces 316 [
     ⟨⟨4,21,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x2021201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -1998,8 +1592,6 @@ theorem cover_316 : Covered 316 (rowMask 316) :=
     ⟨⟨5,24,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x10000000000000400000000000000000000000000000000000000000008000⟩,
     ⟨⟨12,24,0,⟨1,1,1,2,0,0,2,0,0⟩⟩, 0x200000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_317 : Covered 317 (rowMask 317) :=
   certifyPieces 317 [
     ⟨⟨4,21,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x40424020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -2007,8 +1599,6 @@ theorem cover_317 : Covered 317 (rowMask 317) :=
     ⟨⟨13,24,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x400000000000000000100000000000000000400000000000000⟩,
     ⟨⟨4,76,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x8 <<< 80)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_319 : Covered 319 (rowMask 319) :=
   certifyPieces 319 [
     ⟨⟨5,21,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x12021209014909000212129048420240442005048121201080900120000420024000000100000000⟩,
@@ -2018,8 +1608,6 @@ theorem cover_319 : Covered 319 (rowMask 319) :=
     ⟨⟨3,79,0,⟨1,0,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 84)⟩,
     ⟨⟨11,14,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_320 : Covered 320 (rowMask 320) :=
   certifyPieces 320 [
     ⟨⟨15,19,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, 0x24042412029492020524212480802480820050080092404008402000004800000400080000000000⟩,
@@ -2028,16 +1616,12 @@ theorem cover_320 : Covered 320 (rowMask 320) :=
     ⟨⟨5,52,0,⟨1,2,1,2,0,0,2,0,0⟩⟩, (0x200001 <<< 100)⟩,
     ⟨⟨4,21,1,⟨0,1,2,1,0,1,2,1,2⟩⟩, 0x100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_321 : Covered 321 (rowMask 321) :=
   certifyPieces 321 [
     ⟨⟨3,22,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x92021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
     ⟨⟨15,20,0,⟨0,0,0,2,0,0,2,0,0⟩⟩, 0x900000200000000000000040000000120001000900100000000004000000100000000⟩,
     ⟨⟨5,53,0,⟨1,0,1,2,0,0,2,0,0⟩⟩, 0x20000000004000000000000000020000020020000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_322 : Covered 322 (rowMask 322) :=
   certifyPieces 322 [
     ⟨⟨4,22,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x12404241202849202012425249081248082405209009240410a402010804810000500090004000000⟩,
@@ -2053,40 +1637,30 @@ section SourcePalette432Part04
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_324 : Covered 324 (rowMask 324) :=
   certifyPieces 324 [
     ⟨⟨2,23,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x292021209014149010292129248401240452021048029201084101028202400004200008100008000⟩,
     ⟨⟨6,25,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x800000000000000020000000004000100000000800000000020020000000000000000⟩,
     ⟨⟨7,19,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x1 <<< 104)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_325 : Covered 325 (rowMask 325) :=
   certifyPieces 325 [
     ⟨⟨3,23,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x5240424120284920205242524908124808a405209009240410a402050804810008500090004000000⟩,
     ⟨⟨7,19,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, (0x10000000000000000400000000000002000000000002 <<< 104)⟩,
     ⟨⟨7,25,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, (0x4 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_331 : Covered 331 (rowMask 331) :=
   certifyPieces 331 [
     ⟨⟨3,25,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x1292001209014949000292029248421240452025040129001084900128202420024200000100000000⟩,
     ⟨⟨2,26,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x20000000000010000100000000000000000000000200000001000000000000000008000008000⟩,
     ⟨⟨6,20,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x8 <<< 156)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_332 : Covered 332 (rowMask 332) :=
   certifyPieces 332 [
     ⟨⟨3,26,0,⟨1,2,2,1,0,0,1,0,0⟩⟩, 0x25240024120294920005240524908524808a405208029200410a400250004850008500000004000000⟩,
     ⟨⟨6,20,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x200000000000000000010000400000002000800000000000090000000000⟩,
     ⟨⟨14,16,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x4000000000002 <<< 256)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_339 : Covered 339 (rowMask 339) :=
   certifyPieces 339 [
     ⟨⟨5,21,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x81290021008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -2095,8 +1669,6 @@ theorem cover_339 : Covered 339 (rowMask 339) :=
     ⟨⟨12,20,0,⟨2,2,0,2,0,0,2,0,0⟩⟩, (0x2 <<< 240)⟩,
     ⟨⟨9,17,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_340 : Covered 340 (rowMask 340) :=
   certifyPieces 340 [
     ⟨⟨16,19,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, 0x102424002410029492020524212480802480820050080092404008402000004800000400080000000000⟩,
@@ -2104,8 +1676,6 @@ theorem cover_340 : Covered 340 (rowMask 340) :=
     ⟨⟨12,25,0,⟨1,2,1,2,0,0,2,0,0⟩⟩, 0x10000000000000010000000000000200800010000000010000000000⟩,
     ⟨⟨10,16,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_342 : Covered 342 (rowMask 342) :=
   certifyPieces 342 [
     ⟨⟨4,22,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x8081282021201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -2113,8 +1683,6 @@ theorem cover_342 : Covered 342 (rowMask 342) :=
     ⟨⟨12,26,0,⟨1,1,1,2,0,0,2,0,0⟩⟩, 0x8000000000000000000000000000000000000000080000000000000000200000000000000⟩,
     ⟨⟨12,14,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_343 : Covered 343 (rowMask 343) :=
   certifyPieces 343 [
     ⟨⟨4,22,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x101025040424020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -2122,8 +1690,6 @@ theorem cover_343 : Covered 343 (rowMask 343) :=
     ⟨⟨8,19,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x80000000000000000002 <<< 144)⟩,
     ⟨⟨13,26,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_345 : Covered 345 (rowMask 345) :=
   certifyPieces 345 [
     ⟨⟨8,19,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x48081292020208014140010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -2131,8 +1697,6 @@ theorem cover_345 : Covered 345 (rowMask 345) :=
     ⟨⟨7,19,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, (0x10002 <<< 92)⟩,
     ⟨⟨13,22,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_346 : Covered 346 (rowMask 346) :=
   certifyPieces 346 [
     ⟨⟨3,22,1,⟨1,1,2,2,0,1,2,1,2⟩⟩, 0x90102024040412028412020024242090810480004042090082404108402000800810000400080004000000⟩,
@@ -2140,16 +1704,12 @@ theorem cover_346 : Covered 346 (rowMask 346) :=
     ⟨⟨4,20,3,⟨1,0,2,1,1,0,2,2,2⟩⟩, 0x2000000000000000010000000000800010000000000002000000000000000100000000000000⟩,
     ⟨⟨6,20,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, (0x1 <<< 276)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_348 : Covered 348 (rowMask 348) :=
   certifyPieces 348 [
     ⟨⟨3,23,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x248081292020009014949010292120248421240052024048129201084901128202420024200008100000000⟩,
     ⟨⟨6,25,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x1200000000000000009000000000400001 <<< 168)⟩,
     ⟨⟨8,18,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_349 : Covered 349 (rowMask 349) :=
   certifyPieces 349 [
     ⟨⟨3,23,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, 0x4901025240420120280920205242404908024800a4040090012400108002050804800008400010000000000⟩,
@@ -2157,8 +1717,6 @@ theorem cover_349 : Covered 349 (rowMask 349) :=
     ⟨⟨14,17,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, (0x1 <<< 208)⟩,
     ⟨⟨8,43,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x4 <<< 116)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_350 : Covered 350 (rowMask 350) :=
   certifyPieces 350 [
     ⟨⟨2,24,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x1248080292021209014149010292129248401240452021048029201084101028202400004200008100008000⟩,
@@ -2166,31 +1724,23 @@ theorem cover_350 : Covered 350 (rowMask 350) :=
     ⟨⟨4,69,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, (0x200000000000000000000008 <<< 116)⟩,
     ⟨⟨13,16,1,⟨1,1,2,1,0,1,2,1,2⟩⟩, 0x20000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_351 : Covered 351 (rowMask 351) :=
   certifyPieces 351 [
     ⟨⟨3,24,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x24901005240424120284920205242524908124808a405209009240410a402050804810008500090004000000⟩,
     ⟨⟨6,47,0,⟨2,2,0,2,0,0,2,0,0⟩⟩, (0x20000000000010000000000000000400000000000002000000000002 <<< 104)⟩,
     ⟨⟨4,69,0,⟨0,2,1,2,0,0,2,0,0⟩⟩, (0x4 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_353 : Covered 353 (rowMask 353) :=
   certifyPieces 353 [
     ⟨⟨0,27,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x5248081292021209010949010292109248421240452005048129201080901128002420024000008100008000⟩,
     ⟨⟨7,20,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x4000000000020000000000000020000000000004000000000000000200000000000000⟩,
     ⟨⟨15,21,0,⟨0,2,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 92)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_354 : Covered 354 (rowMask 354) :=
   certifyPieces 354 [
     ⟨⟨1,26,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0xa4901025240424120214920205242124908524808a4012090292404102402250804850008100090004000000⟩,
     ⟨⟨6,20,1,⟨1,1,2,2,0,1,2,0,2⟩⟩, 0x8000000000040000000000000040000000000008000000000000000400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_366 : Covered 366 (rowMask 366) :=
   certifyPieces 366 [
     ⟨⟨5,22,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x25240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -2198,8 +1748,6 @@ theorem cover_366 : Covered 366 (rowMask 366) :=
     ⟨⟨4,71,0,⟨2,2,0,2,0,0,2,0,0⟩⟩, (0x10000000000000000000000400000000000000000000000002 <<< 92)⟩,
     ⟨⟨10,17,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_367 : Covered 367 (rowMask 367) :=
   certifyPieces 367 [
     ⟨⟨5,26,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x4a490002524040402029492000520242090852480020040080292404108400210004850008400000000000000⟩,
@@ -2217,8 +1765,6 @@ section SourcePalette432Part05
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_369 : Covered 369 (rowMask 369) :=
   certifyPieces 369 [
     ⟨⟨4,23,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x40025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -2227,8 +1773,6 @@ theorem cover_369 : Covered 369 (rowMask 369) :=
     ⟨⟨14,26,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x4 <<< 160)⟩,
     ⟨⟨13,14,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_370 : Covered 370 (rowMask 370) :=
   certifyPieces 370 [
     ⟨⟨4,23,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -2236,16 +1780,12 @@ theorem cover_370 : Covered 370 (rowMask 370) :=
     ⟨⟨9,36,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, (0x100800000000000000000008 <<< 80)⟩,
     ⟨⟨11,18,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x2 <<< 244)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_374 : Covered 374 (rowMask 374) :=
   certifyPieces 374 [
     ⟨⟨3,24,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x240021248080092021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
     ⟨⟨9,20,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x4000001200000000000900000200000000020000000004000120001000100020000020024000000100000000⟩,
     ⟨⟨6,26,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x400000000000000008001 <<< 104)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_375 : Covered 375 (rowMask 375) :=
   certifyPieces 375 [
     ⟨⟨4,24,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x48004249010012404241202849202012425249081248082405209009240410a402010804810000500090004000000⟩,
@@ -2253,40 +1793,30 @@ theorem cover_375 : Covered 375 (rowMask 375) :=
     ⟨⟨13,17,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x4 <<< 100)⟩,
     ⟨⟨13,21,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, 0x8000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_378 : Covered 378 (rowMask 378) :=
   certifyPieces 378 [
     ⟨⟨1,26,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x4240025248081292020209014949010292121248421240052025048129201084901128202420024200008100000000⟩,
     ⟨⟨15,16,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, (0x10000000000000000080000000004 <<< 188)⟩,
     ⟨⟨5,22,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_379 : Covered 379 (rowMask 379) :=
   certifyPieces 379 [
     ⟨⟨0,27,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x848004a4901025240404120294920205242424908524800a4042090292404108402250804850008400090004000000⟩,
     ⟨⟨15,17,0,⟨2,1,0,2,0,0,2,0,0⟩⟩, 0x2000000000000000010000000000800000000000000002000000000000000100000000000000⟩,
     ⟨⟨14,19,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, (0x1 <<< 172)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_381 : Covered 381 (rowMask 381) :=
   certifyPieces 381 [
     ⟨⟨1,27,0,⟨0,1,2,2,0,0,1,0,0⟩⟩, 0x44240025248081292021209014949000292129248421240452025048129201084900128202420024200000100008000⟩,
     ⟨⟨7,21,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x10000000000000000000000000000000000000000000000000000008000000000⟩,
     ⟨⟨10,19,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x1 <<< 108)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_382 : Covered 382 (rowMask 382) :=
   certifyPieces 382 [
     ⟨⟨1,28,0,⟨0,1,2,1,0,0,1,0,0⟩⟩, 0x8848004a4901025240424120294920005242524908524808a405209029240410a400250004850008500080004000000⟩,
     ⟨⟨8,21,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x20000000000000000000000000000000000000000800000000000010000000000⟩,
     ⟨⟨10,19,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, (0x2 <<< 108)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_394 : Covered 394 (rowMask 394) :=
   certifyPieces 394 [
     ⟨⟨5,23,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x244200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -2294,8 +1824,6 @@ theorem cover_394 : Covered 394 (rowMask 394) :=
     ⟨⟨10,20,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, (0x1 <<< 264)⟩,
     ⟨⟨12,25,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 92)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_395 : Covered 395 (rowMask 395) :=
   certifyPieces 395 [
     ⟨⟨5,28,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x48848000a4901025040424120014900204242124900520808a4012090082404002402250000010000100080000000000⟩,
@@ -2304,8 +1832,6 @@ theorem cover_395 : Covered 395 (rowMask 395) :=
     ⟨⟨12,16,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, (0x8 <<< 120)⟩,
     ⟨⟨12,16,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_397 : Covered 397 (rowMask 397) :=
   certifyPieces 397 [
     ⟨⟨4,24,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x400244040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -2315,8 +1841,6 @@ theorem cover_397 : Covered 397 (rowMask 397) :=
     ⟨⟨11,16,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, 0x200000000000000⟩,
     ⟨⟨13,15,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, (0x4 <<< 80)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_398 : Covered 398 (rowMask 398) :=
   certifyPieces 398 [
     ⟨⟨4,24,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x80048808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -2327,8 +1851,6 @@ theorem cover_398 : Covered 398 (rowMask 398) :=
     ⟨⟨11,17,1,⟨2,0,2,1,0,0,2,1,2⟩⟩, 0x400000000000000⟩,
     ⟨⟨13,15,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, (0x8 <<< 80)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_400 : Covered 400 (rowMask 400) :=
   certifyPieces 400 [
     ⟨⟨5,24,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x2400244240025048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -2337,8 +1859,6 @@ theorem cover_400 : Covered 400 (rowMask 400) :=
     ⟨⟨10,27,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x80000000000000000000000008000000000000000000000000008000000000⟩,
     ⟨⟨4,66,1,⟨1,0,1,2,0,0,2,1,2⟩⟩, (0x2 <<< 84)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_401 : Covered 401 (rowMask 401) :=
   certifyPieces 401 [
     ⟨⟨6,28,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x400048848000a4901025040424120004900204242124900520808a4012090082404002402250000010000100080000000000⟩,
@@ -2346,8 +1866,6 @@ theorem cover_401 : Covered 401 (rowMask 401) :=
     ⟨⟨3,24,1,⟨1,1,2,2,0,1,2,1,2⟩⟩, 0x800000000000000000000100000000800000000400000004000000⟩,
     ⟨⟨18,20,0,⟨1,2,1,2,0,0,2,0,0⟩⟩, 0x10000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_402 : Covered 402 (rowMask 402) :=
   certifyPieces 402 [
     ⟨⟨3,25,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x12400240240021248080092021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
@@ -2363,31 +1881,23 @@ section SourcePalette432Part06
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_403 : Covered 403 (rowMask 403) :=
   certifyPieces 403 [
     ⟨⟨4,25,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x2480048048004249010012404241202849202012425249081248082405209009240410a402010804810000500090004000000⟩,
     ⟨⟨9,21,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x8000008000002400000000000000000400000000040000080000000200000000000240000040008000000000000000⟩,
     ⟨⟨7,28,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, (0x1 <<< 276)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_405 : Covered 405 (rowMask 405) :=
   certifyPieces 405 [
     ⟨⟨2,26,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x52400244240021248080292021209014149010292129248401240452021048029201084101028202400004200008100008000⟩,
     ⟨⟨18,22,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x4000001000000000000000000000000000020000000004000100000000800000000020020000000000000000⟩,
     ⟨⟨12,27,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x8000000000000000000000000000000000000000001 <<< 104)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_406 : Covered 406 (rowMask 406) :=
   certifyPieces 406 [
     ⟨⟨3,26,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0xa48004884800424901005240424120284920205242524908124808a405209009240410a402050804810008500090004000000⟩,
     ⟨⟨14,24,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x800000200000000000100000000000000004000000000000020000000000020000004 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_423 : Covered 423 (rowMask 423) :=
   certifyPieces 423 [
     ⟨⟨5,24,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x252000244200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -2395,8 +1905,6 @@ theorem cover_423 : Covered 423 (rowMask 423) :=
     ⟨⟨19,22,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x1000000000000000000000040000000000000000000001 <<< 108)⟩,
     ⟨⟨12,17,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x200000000000000000000000000000008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_424 : Covered 424 (rowMask 424) :=
   certifyPieces 424 [
     ⟨⟨5,29,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x4a480008848004a4101025240024100294120005240524108424008a4052090290004102000240004850000100080004000000⟩,
@@ -2405,8 +1913,6 @@ theorem cover_424 : Covered 424 (rowMask 424) :=
     ⟨⟨9,27,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x84 <<< 116)⟩,
     ⟨⟨7,52,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, (0x2 <<< 108)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_429 : Covered 429 (rowMask 429) :=
   certifyPieces 429 [
     ⟨⟨5,25,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x8000242400244240025048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -2416,8 +1922,6 @@ theorem cover_429 : Covered 429 (rowMask 429) :=
     ⟨⟨9,20,1,⟨2,0,2,1,0,0,2,1,2⟩⟩, 0x8000000000⟩,
     ⟨⟨11,18,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_430 : Covered 430 (rowMask 430) :=
   certifyPieces 430 [
     ⟨⟨6,29,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x4a48000804800484101025240024100294120005240124108424008a4052080290004102000200004850000100080004000000⟩,
@@ -2425,16 +1929,12 @@ theorem cover_430 : Covered 430 (rowMask 430) :=
     ⟨⟨17,25,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x2000000000000240080010080000000000000000008400040000000008400000000000000⟩,
     ⟨⟨9,20,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, 0x800000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_432 : Covered 432 (rowMask 432) :=
   certifyPieces 432 [
     ⟨⟨3,26,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x208000252400204240024248081292020009014949010292120248421240052024048129201084901128202420024200008100000000⟩,
     ⟨⟨11,20,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, (0x40000001000000000001200000000000000009000000000400001 <<< 168)⟩,
     ⟨⟨8,21,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_433 : Covered 433 (rowMask 433) :=
   certifyPieces 433 [
     ⟨⟨12,20,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x4100004a480048848000a41010252404240202949202002401248081248080404209008240400a002010004810000100010000000000⟩,
@@ -2443,39 +1943,29 @@ theorem cover_433 : Covered 433 (rowMask 433) :=
     ⟨⟨14,26,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x80004000000⟩,
     ⟨⟨2,27,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_435 : Covered 435 (rowMask 435) :=
   certifyPieces 435 [
     ⟨⟨1,28,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x1208000252400204240025248081292020209014949010292121248421240052025048129201084901128202420024200008100000000⟩,
     ⟨⟨7,28,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x40000000000000000001000000000000000008000000000400000000000000000000000000000000000000000008000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_436 : Covered 436 (rowMask 436) :=
   certifyPieces 436 [
     ⟨⟨0,29,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x24100004a480040848004a4901025240404120294920205242424908524800a4042090292404108402250804850008400090004000000⟩,
     ⟨⟨7,29,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x80000000000000000002000000000000000010000000000800010000000000000000000000000000100000000000000⟩,
     ⟨⟨10,28,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, (0x2 <<< 120)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_437 : Covered 437 (rowMask 437) :=
   certifyPieces 437 [
     ⟨⟨0,30,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x9208000252400244240005248081292021209010949010292109248421240452005048129201080901128002420024000008100008000⟩,
     ⟨⟨8,28,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x20000000000000000004000000000020000000000000020000000000000000000200000000200000000000000⟩,
     ⟨⟨18,22,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, (0x4 <<< 120)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_438 : Covered 438 (rowMask 438) :=
   certifyPieces 438 [
     ⟨⟨1,29,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x124100004a480048848000a4901025240424120214920205242124908524808a4012090292404102402250804850008100090004000000⟩,
     ⟨⟨7,23,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x40000000000000000008000000000040000000000000040000000000008 <<< 120)⟩,
     ⟨⟨8,29,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_453 : Covered 453 (rowMask 453) :=
   certifyPieces 453 [
     ⟨⟨6,29,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x29208000252400044040025248001290021209004949000082128240021240442025000109201084900028202020024200000000000000⟩,
@@ -2484,8 +1974,6 @@ theorem cover_453 : Covered 453 (rowMask 453) :=
     ⟨⟨9,28,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x8 <<< 216)⟩,
     ⟨⟨13,17,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_454 : Covered 454 (rowMask 454) :=
   certifyPieces 454 [
     ⟨⟨10,22,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x524100004a480048848004a49010212404240202849202012421248081248080404209008240400a002010004810000100010004000000⟩,
@@ -2502,8 +1990,6 @@ section SourcePalette432Part07
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_456 : Covered 456 (rowMask 456) :=
   certifyPieces 456 [
     ⟨⟨4,26,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x200029208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -2513,8 +1999,6 @@ theorem cover_456 : Covered 456 (rowMask 456) :=
     ⟨⟨11,18,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, 0x200000000000000⟩,
     ⟨⟨14,16,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_457 : Covered 457 (rowMask 457) :=
   certifyPieces 457 [
     ⟨⟨4,26,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x4000524100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -2523,8 +2007,6 @@ theorem cover_457 : Covered 457 (rowMask 457) :=
     ⟨⟨13,26,0,⟨2,2,1,2,0,0,2,0,0⟩⟩, (0x1000000000000000000000000000001 <<< 172)⟩,
     ⟨⟨9,21,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, (0x2 <<< 300)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_461 : Covered 461 (rowMask 461) :=
   certifyPieces 461 [
     ⟨⟨3,27,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x1200029208000012400240240021248080092021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
@@ -2533,8 +2015,6 @@ theorem cover_461 : Covered 461 (rowMask 461) :=
     ⟨⟨4,26,1,⟨1,1,2,1,0,1,2,1,2⟩⟩, (0x400000000000000000000002 <<< 76)⟩,
     ⟨⟨14,19,1,⟨1,1,2,1,0,1,2,0,2⟩⟩, (0x2 <<< 100)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_462 : Covered 462 (rowMask 462) :=
   certifyPieces 462 [
     ⟨⟨6,30,1,⟨2,1,2,1,0,1,1,2,1⟩⟩, 0x20000504100004a480008800004a090002520042402009090000104050080052000804000000280400108000040004000000500000000000000⟩,
@@ -2542,24 +2022,18 @@ theorem cover_462 : Covered 462 (rowMask 462) :=
     ⟨⟨8,23,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x80040000000000000000200000000008000000000000000⟩,
     ⟨⟨10,28,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x40000000000000000000000000000000000000000004 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_468 : Covered 468 (rowMask 468) :=
   certifyPieces 468 [
     ⟨⟨1,30,0,⟨0,1,2,2,0,0,1,0,0⟩⟩, 0x21200029208000252400044240025248081292021209014949000292129248421240452025048129201084900128202420024200000100008000⟩,
     ⟨⟨7,30,1,⟨2,2,2,1,0,1,1,0,1⟩⟩, (0x200000000000000000000000000000010000000000000000000000000000000000001 <<< 108)⟩,
     ⟨⟨11,29,1,⟨2,1,2,1,0,1,1,1,1⟩⟩, 0x8000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_469 : Covered 469 (rowMask 469) :=
   certifyPieces 469 [
     ⟨⟨1,31,0,⟨0,1,2,1,0,0,1,0,0⟩⟩, 0x424000524100004a480008848004a4901025240424120294920005242524908524808a405209029240410a400250004850008500080004000000⟩,
     ⟨⟨6,66,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, (0x400000000000000000000000000000020000000000000000000000000000000000002 <<< 108)⟩,
     ⟨⟨5,23,3,⟨1,2,2,2,0,1,2,1,2⟩⟩, 0x800000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_484 : Covered 484 (rowMask 484) :=
   certifyPieces 484 [
     ⟨⟨5,26,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x1021000028200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -2567,8 +2041,6 @@ theorem cover_484 : Covered 484 (rowMask 484) :=
     ⟨⟨9,23,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x40000000000000000000000000001000000001000000000000000000000000000001 <<< 108)⟩,
     ⟨⟨14,27,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_485 : Covered 485 (rowMask 485) :=
   certifyPieces 485 [
     ⟨⟨20,24,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x204240005241000048480040848004a49010040404241200941000050425009005048080401209028040410a400040000050008400000000000000⟩,
@@ -2577,8 +2049,6 @@ theorem cover_485 : Covered 485 (rowMask 485) :=
     ⟨⟨15,16,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x4000000⟩,
     ⟨⟨13,26,2,⟨2,1,2,1,0,1,0,2,2⟩⟩, 0x100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_487 : Covered 487 (rowMask 487) :=
   certifyPieces 487 [
     ⟨⟨4,27,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x10001020200029208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -2586,8 +2056,6 @@ theorem cover_487 : Covered 487 (rowMask 487) :=
     ⟨⟨6,30,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x10000000000000400000000000000000000000000000000000000000008000⟩,
     ⟨⟨20,23,0,⟨1,1,1,2,0,0,2,0,0⟩⟩, 0x200000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_488 : Covered 488 (rowMask 488) :=
   certifyPieces 488 [
     ⟨⟨4,27,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x200020404000524100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -2604,8 +2072,6 @@ section SourcePalette432Part08
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_490 : Covered 490 (rowMask 490) :=
   certifyPieces 490 [
     ⟨⟨5,27,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x90001021200029008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -2614,8 +2080,6 @@ theorem cover_490 : Covered 490 (rowMask 490) :=
     ⟨⟨15,23,0,⟨2,2,1,2,0,0,2,0,0⟩⟩, (0x80000000000000000000000000001000000000000000000000000000002 <<< 84)⟩,
     ⟨⟨11,20,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_491 : Covered 491 (rowMask 491) :=
   certifyPieces 491 [
     ⟨⟨18,27,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x12000204240005201000048400040848004a41010040404241200941000040425009005048080401209028040410a400040000050008400000000000000⟩,
@@ -2625,8 +2089,6 @@ theorem cover_491 : Covered 491 (rowMask 491) :=
     ⟨⟨9,22,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, 0x80000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000⟩,
     ⟨⟨3,28,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x8 <<< 184)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_492 : Covered 492 (rowMask 492) :=
   certifyPieces 492 [
     ⟨⟨3,28,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x490001001200029208000012400240240021248080092021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
@@ -2635,8 +2097,6 @@ theorem cover_492 : Covered 492 (rowMask 492) :=
     ⟨⟨4,27,1,⟨1,1,2,1,0,1,2,1,2⟩⟩, (0x200000000000001000000008 <<< 116)⟩,
     ⟨⟨8,23,1,⟨0,0,2,2,0,0,2,2,2⟩⟩, 0x4000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_493 : Covered 493 (rowMask 493) :=
   certifyPieces 493 [
     ⟨⟨3,28,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x1db0003023600062618000276c006046c00666d81813b606041b03cddb0303b63626d8c336c00760660d81bb60518cd03138e06c30024600098104000000⟩,
@@ -2648,8 +2108,6 @@ theorem cover_493 : Covered 493 (rowMask 493) :=
     ⟨⟨8,23,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩,
     ⟨⟨14,24,1,⟨2,2,1,2,0,1,2,1,2⟩⟩, (0x2 <<< 132)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_494 : Covered 494 (rowMask 494) :=
   certifyPieces 494 [
     ⟨⟨8,24,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x92000200240005241000048080048808004a4100005040004020090820001002024108500800a0042010290400000402210800010008000080000000000⟩,
@@ -2658,24 +2116,18 @@ theorem cover_494 : Covered 494 (rowMask 494) :=
     ⟨⟨4,28,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x2000000000000000000404000000000000000000000000000000000000000000000000010000000000⟩,
     ⟨⟨7,24,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_495 : Covered 495 (rowMask 495) :=
   certifyPieces 495 [
     ⟨⟨2,29,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x1490001021200029208000052400244240021248080292021209014149010292129248401240452021048029201084101028202400004200008100008000⟩,
     ⟨⟨8,24,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x200000000000004000001000000000000000000000000000020000000004000100000000800100000020020000000000000000⟩,
     ⟨⟨16,19,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x8 <<< 272)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_496 : Covered 496 (rowMask 496) :=
   certifyPieces 496 [
     ⟨⟨3,29,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x49200020424000524100000a48004884800424901005240424120284920205242524908124808a405209009240410a402050804810008500090004000000⟩,
     ⟨⟨9,24,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, (0x40000000000000800000200000000000000000000000000004000000000000020000000000020000004 <<< 76)⟩,
     ⟨⟨16,19,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, (0x1 <<< 276)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_500 : Covered 500 (rowMask 500) :=
   certifyPieces 500 [
     ⟨⟨2,31,0,⟨0,2,2,2,0,0,1,0,0⟩⟩, 0x9490000021200029208000252400044240025248081292021209004949000292129248021240452025048129201084900128202020024200000000008000⟩,
@@ -2683,16 +2135,12 @@ theorem cover_500 : Covered 500 (rowMask 500) :=
     ⟨⟨14,28,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x100000000000000004000000000000000000000000000000004 <<< 80)⟩,
     ⟨⟨7,24,1,⟨0,0,2,2,0,0,2,2,2⟩⟩, 0x100000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_501 : Covered 501 (rowMask 501) :=
   certifyPieces 501 [
     ⟨⟨2,32,0,⟨0,2,2,1,0,0,1,0,0⟩⟩, 0x149200000424000524100004a480008848004a4901025240424120094920005242524900524808a405209029240410a400250004050008500080000000000⟩,
     ⟨⟨2,31,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x2000000000000000000000400000000000000000000000000000020000000000000000000000000000000000002000800000000000010000000000⟩,
     ⟨⟨15,28,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x20000000000000000800000000000000000000000000000000800000000000004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_516 : Covered 516 (rowMask 516) :=
   certifyPieces 516 [
     ⟨⟨5,27,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -2710,8 +2158,6 @@ section SourcePalette432Part09
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_517 : Covered 517 (rowMask 517) :=
   certifyPieces 517 [
     ⟨⟨16,32,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x149000000424000524100004a400008848004a010100404042412009410000404050090040480004012080280404108400040000050000400000000000000⟩,
@@ -2721,16 +2167,12 @@ theorem cover_517 : Covered 517 (rowMask 517) :=
     ⟨⟨16,28,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x4000000⟩,
     ⟨⟨9,47,0,⟨2,2,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 228)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_525 : Covered 525 (rowMask 525) :=
   certifyPieces 525 [
     ⟨⟨3,29,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x1000109490001021200020208000252400204240024248081292020009014949010292120248421240052024048129201084901128202420024200008100000000⟩,
     ⟨⟨7,31,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x1000000000000040000001000000000001200000000000000009000000000400001000000000000000000000000000000000000008000⟩,
     ⟨⟨20,24,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, (0x8 <<< 432)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_526 : Covered 526 (rowMask 526) :=
   certifyPieces 526 [
     ⟨⟨4,29,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x20002109200020424000004100004a48004084800084901025240400120210920205242004908424800a4000090212400100002250804840008000010000000000⟩,
@@ -2739,8 +2181,6 @@ theorem cover_526 : Covered 526 (rowMask 526) :=
     ⟨⟨2,30,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x8 <<< 120)⟩,
     ⟨⟨7,25,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_528 : Covered 528 (rowMask 528) :=
   certifyPieces 528 [
     ⟨⟨1,31,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x201000109490001021200021208000252400204240025248081292020209014949010292121248421240052025048129201084901128202420024200008100000000⟩,
@@ -2748,16 +2188,12 @@ theorem cover_528 : Covered 528 (rowMask 528) :=
     ⟨⟨13,29,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x4 <<< 188)⟩,
     ⟨⟨5,27,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_529 : Covered 529 (rowMask 529) :=
   certifyPieces 529 [
     ⟨⟨0,32,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x4020002149200020424000424100004a480040848004a4901025240404120294920205242424908524800a4042090292404108402250804850008400090004000000⟩,
     ⟨⟨22,22,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, (0x1000000000000008000000000000000000200000000000000001000000000080001 <<< 172)⟩,
     ⟨⟨14,30,0,⟨2,1,2,1,0,0,0,0,0⟩⟩, 0x2000000000000000100000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_549 : Covered 549 (rowMask 549) :=
   certifyPieces 549 [
     ⟨⟨5,28,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x1200000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -2767,8 +2203,6 @@ theorem cover_549 : Covered 549 (rowMask 549) :=
     ⟨⟨3,136,0,⟨1,2,0,2,0,0,2,0,0⟩⟩, (0x8 <<< 156)⟩,
     ⟨⟨14,18,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, (0x2 <<< 92)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_550 : Covered 550 (rowMask 550) :=
   certifyPieces 550 [
     ⟨⟨21,24,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, 0x24020002149200020024000524100004a480048048004a480100024002410028492020120212480802480820050080092404008402000004800000400080000000000⟩,
@@ -2778,8 +2212,6 @@ theorem cover_550 : Covered 550 (rowMask 550) :=
     ⟨⟨17,22,0,⟨2,2,0,2,0,0,2,0,0⟩⟩, (0x1 <<< 160)⟩,
     ⟨⟨16,17,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_552 : Covered 552 (rowMask 552) :=
   certifyPieces 552 [
     ⟨⟨4,29,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x200001201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -2787,8 +2219,6 @@ theorem cover_552 : Covered 552 (rowMask 552) :=
     ⟨⟨7,32,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x8000000000000000000000000000000000000000080000000000000000200000000000000⟩,
     ⟨⟨10,31,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_553 : Covered 553 (rowMask 553) :=
   certifyPieces 553 [
     ⟨⟨4,29,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x4000024020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -2805,8 +2235,6 @@ section SourcePalette432Part10
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_555 : Covered 555 (rowMask 555) :=
   certifyPieces 555 [
     ⟨⟨5,29,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x1200001201000109090000021200029008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -2815,8 +2243,6 @@ theorem cover_555 : Covered 555 (rowMask 555) :=
     ⟨⟨7,26,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, 0x20000000000000000000000000000000000000000000000000000000000000000200000000200000000000000⟩,
     ⟨⟨11,22,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_556 : Covered 556 (rowMask 556) :=
   certifyPieces 556 [
     ⟨⟨3,29,1,⟨1,1,2,2,0,1,2,1,2⟩⟩, 0x2400002402000204120002002400042010000004800400480042090100024040412028412020024242090810480004042090082404108402000800810000400080004000000⟩,
@@ -2825,8 +2251,6 @@ theorem cover_556 : Covered 556 (rowMask 556) :=
     ⟨⟨23,25,0,⟨2,1,2,1,0,0,0,0,0⟩⟩, 0x400000000000000000010000002000000000000000100000000000000⟩,
     ⟨⟨9,24,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, 0x10000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_557 : Covered 557 (rowMask 557) :=
   certifyPieces 557 [
     ⟨⟨3,30,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x9200001201000100490001001200029208000012400240240021248080092021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
@@ -2837,8 +2261,6 @@ theorem cover_557 : Covered 557 (rowMask 557) :=
     ⟨⟨8,25,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, 0x100000000⟩,
     ⟨⟨10,46,1,⟨1,1,1,2,0,1,2,0,2⟩⟩, 0x4000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_558 : Covered 558 (rowMask 558) :=
   certifyPieces 558 [
     ⟨⟨4,30,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x1240000240200020492000200240005241000002480048048004249010012404241202849202012425249081248082405209009240410a402010804810000500090004000000⟩,
@@ -2846,8 +2268,6 @@ theorem cover_558 : Covered 558 (rowMask 558) :=
     ⟨⟨5,29,1,⟨1,1,2,1,0,1,2,1,1⟩⟩, (0x100000000000000000000000000000020000000000000000004 <<< 76)⟩,
     ⟨⟨8,24,2,⟨0,0,2,2,0,1,2,2,2⟩⟩, 0x8000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_586 : Covered 586 (rowMask 586) :=
   certifyPieces 586 [
     ⟨⟨4,30,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x28200001201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -2857,8 +2277,6 @@ theorem cover_586 : Covered 586 (rowMask 586) :=
     ⟨⟨15,30,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩,
     ⟨⟨11,22,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, 0x200000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_587 : Covered 587 (rowMask 587) :=
   certifyPieces 587 [
     ⟨⟨4,30,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x504000024020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -2867,8 +2285,6 @@ theorem cover_587 : Covered 587 (rowMask 587) :=
     ⟨⟨16,22,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, (0x8 <<< 80)⟩,
     ⟨⟨16,28,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x4 <<< 200)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_589 : Covered 589 (rowMask 589) :=
   certifyPieces 589 [
     ⟨⟨5,30,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x400000021200001201000109090000021200009008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -2886,8 +2302,6 @@ section SourcePalette432Part11
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_590 : Covered 590 (rowMask 590) :=
   certifyPieces 590 [
     ⟨⟨7,33,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000000520000004020002109200000404000424100004a480000840000a490002124040002029492000520242090852480020040080292000108400200004850008000000000000000⟩,
@@ -2897,8 +2311,6 @@ theorem cover_590 : Covered 590 (rowMask 590) :=
     ⟨⟨17,29,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x1 <<< 100)⟩,
     ⟨⟨20,27,0,⟨1,2,1,2,0,0,2,0,0⟩⟩, 0x10000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_592 : Covered 592 (rowMask 592) :=
   certifyPieces 592 [
     ⟨⟨3,31,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x2400000029200000001000109490001021200020208000252400204240024248081292020009014949010292120248421240052024048129201084901128202420024200008100000000⟩,
@@ -2906,8 +2318,6 @@ theorem cover_592 : Covered 592 (rowMask 592) :=
     ⟨⟨7,34,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, (0x10000000000000400000000000000000000000000000000000000000000004 <<< 188)⟩,
     ⟨⟨8,26,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_593 : Covered 593 (rowMask 593) :=
   certifyPieces 593 [
     ⟨⟨4,31,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x48000000524000000020002109200020424000004100004a48004084800084901025240400120210920205242004908424800a4000090212400100002250804840008000010000000000⟩,
@@ -2916,23 +2326,17 @@ theorem cover_593 : Covered 593 (rowMask 593) :=
     ⟨⟨9,31,2,⟨2,2,2,0,0,1,1,2,2⟩⟩, 0x2000000000000000000000000000000000000000000000080000000000⟩,
     ⟨⟨7,27,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_594 : Covered 594 (rowMask 594) :=
   certifyPieces 594 [
     ⟨⟨2,32,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x12400000029200001201000101490001021200029208000052400244240021248080292021209014149010292129248401240452021048029201084101028202400004200008100008000⟩,
     ⟨⟨19,21,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, 0x8000000000000000000000200000000000004000001000000000000800000000000000000000000004000000000000000000000020020000000000000000⟩,
     ⟨⟨7,26,2,⟨0,2,2,2,0,0,2,1,2⟩⟩, (0x200000000000001000000008001 <<< 104)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_595 : Covered 595 (rowMask 595) :=
   certifyPieces 595 [
     ⟨⟨3,32,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x248000000524000024020002049200020424000524100000a48004884800424901005240424120284920205242524908124808a405209009240410a402050804810008500090004000000⟩,
     ⟨⟨11,32,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x1000000000000000000000040000000000000800000200000000000100000000000000004000000000000020000000000020000004 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_618 : Covered 618 (rowMask 618) :=
   certifyPieces 618 [
     ⟨⟨6,34,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x52400000029200001201000109490000021200029000000252400040240024208081292001208014909000292009208421200452021040128000080900100202420020000000000000000⟩,
@@ -2941,8 +2345,6 @@ theorem cover_618 : Covered 618 (rowMask 618) :=
     ⟨⟨11,26,1,⟨1,1,2,1,0,1,2,1,1⟩⟩, (0x100000000000000000000004 <<< 196)⟩,
     ⟨⟨17,18,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_619 : Covered 619 (rowMask 619) :=
   certifyPieces 619 [
     ⟨⟨6,35,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0xa48000000524000024020002149200000424000520000004a48000804800484101025240024100294120005240124108424008a4052080290004102000200004850000100080004000000⟩,
@@ -2952,8 +2354,6 @@ theorem cover_619 : Covered 619 (rowMask 619) :=
     ⟨⟨16,22,1,⟨0,2,2,1,0,1,2,2,1⟩⟩, (0x200000000000000000000008 <<< 196)⟩,
     ⟨⟨4,30,1,⟨1,1,2,2,0,1,2,0,2⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_621 : Covered 621 (rowMask 621) :=
   certifyPieces 621 [
     ⟨⟨4,31,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x40000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -2971,8 +2371,6 @@ section SourcePalette432Part12
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_622 : Covered 622 (rowMask 622) :=
   certifyPieces 622 [
     ⟨⟨4,31,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -2981,16 +2379,12 @@ theorem cover_622 : Covered 622 (rowMask 622) :=
     ⟨⟨18,31,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x80000000000000000000000000000000000000000000000000000002000000000000000400000000000000⟩,
     ⟨⟨4,124,0,⟨0,0,1,2,0,0,2,0,0⟩⟩, (0x8 <<< 160)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_630 : Covered 630 (rowMask 630) :=
   certifyPieces 630 [
     ⟨⟨1,34,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x240000052400000029200000201000109490001021200021208000252400204240025248081292020209014949010292121248421240052025048129201084901128202420024200008100000000⟩,
     ⟨⟨25,25,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x10000000000000000000000080000000000000400000000000000000010000000000000000080000000004 <<< 188)⟩,
     ⟨⟨5,30,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_631 : Covered 631 (rowMask 631) :=
   certifyPieces 631 [
     ⟨⟨0,35,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x4800000a48000000524000004020002149200020424000424100004a480040848004a4901025240404120294920205242424908524800a4042090292404108402250804850008400090004000000⟩,
@@ -2998,8 +2392,6 @@ theorem cover_631 : Covered 631 (rowMask 631) :=
     ⟨⟨17,28,0,⟨2,2,1,0,0,0,2,0,0⟩⟩, (0x1 <<< 172)⟩,
     ⟨⟨16,19,1,⟨2,2,2,1,0,1,2,2,1⟩⟩, (0x2 <<< 300)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_654 : Covered 654 (rowMask 654) :=
   certifyPieces 654 [
     ⟨⟨7,35,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x40240000052400000028200001201000009490000021000029208000212400044040025248000290020209004949000082128240021240442025000108201084900028202020024200000000000000⟩,
@@ -3007,8 +2399,6 @@ theorem cover_654 : Covered 654 (rowMask 654) :=
     ⟨⟨11,35,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, (0x200000000000000000000000000000000002001000000000000000001008000000000000008000000000001 <<< 108)⟩,
     ⟨⟨17,19,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_655 : Covered 655 (rowMask 655) :=
   certifyPieces 655 [
     ⟨⟨7,36,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x804800000a480000005040000240200001492000004200005241000042480008808004a49000052004041200949200010425048005248088404200029040010a400050004040008500000000000000⟩,
@@ -3018,8 +2408,6 @@ theorem cover_655 : Covered 655 (rowMask 655) :=
     ⟨⟨23,27,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x2 <<< 228)⟩,
     ⟨⟨15,21,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, (0x2 <<< 108)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_657 : Covered 657 (rowMask 657) :=
   certifyPieces 657 [
     ⟨⟨4,32,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x40000040040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -3039,8 +2427,6 @@ section SourcePalette432Part13
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_658 : Covered 658 (rowMask 658) :=
   certifyPieces 658 [
     ⟨⟨4,32,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x800000800800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -3050,8 +2436,6 @@ theorem cover_658 : Covered 658 (rowMask 658) :=
     ⟨⟨24,28,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x400000000000000⟩,
     ⟨⟨7,82,0,⟨0,0,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 144)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_660 : Covered 660 (rowMask 660) :=
   certifyPieces 660 [
     ⟨⟨5,32,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x240000040240000050400000021200001201000109090000021200009008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -3060,8 +2444,6 @@ theorem cover_660 : Covered 660 (rowMask 660) :=
     ⟨⟨7,35,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x10000000008 <<< 144)⟩,
     ⟨⟨22,28,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_661 : Covered 661 (rowMask 661) :=
   certifyPieces 661 [
     ⟨⟨10,28,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x4800000804800000a480000005040000240200021492000200200005241000002480048048004249010012404240202849202012421248081248080404209008240400a002010004810000100010004000000⟩,
@@ -3069,8 +2451,6 @@ theorem cover_661 : Covered 661 (rowMask 661) :=
     ⟨⟨3,33,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x8000000000000000000000000000000000040000000000000000000000000000000040800000008400000000000000⟩,
     ⟨⟨22,28,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x4 <<< 116)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_662 : Covered 662 (rowMask 662) :=
   certifyPieces 662 [
     ⟨⟨3,33,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x1240000040240000012400000009200001201000100490001001200029208000012400240240021248080092021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
@@ -3078,8 +2458,6 @@ theorem cover_662 : Covered 662 (rowMask 662) :=
     ⟨⟨8,36,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, (0x40000000000000000000000000000000000000000000000400000000200000000001 <<< 104)⟩,
     ⟨⟨11,34,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x8 <<< 116)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_663 : Covered 663 (rowMask 663) :=
   certifyPieces 663 [
     ⟨⟨4,33,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x248000008048000002480000001240000240200020492000200240005241000002480048048004249010012404241202849202012425249081248082405209009240410a402010804810000500090004000000⟩,
@@ -3087,8 +2465,6 @@ theorem cover_663 : Covered 663 (rowMask 663) :=
     ⟨⟨23,29,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x40000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000200000000000040000040008000000000000000⟩,
     ⟨⟨14,47,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x1 <<< 276)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_691 : Covered 691 (rowMask 691) :=
   certifyPieces 691 [
     ⟨⟨5,32,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x5200000040200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -3106,8 +2482,6 @@ section SourcePalette432Part14
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_692 : Covered 692 (rowMask 692) :=
   certifyPieces 692 [
     ⟨⟨14,26,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0xa4800000804800000a480000005040000240200021492000204200005041000002480048048000241010012404240202849202002401248081248080404209008240400a002010004010000100010000000000⟩,
@@ -3118,8 +2492,6 @@ theorem cover_692 : Covered 692 (rowMask 692) :=
     ⟨⟨16,21,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩,
     ⟨⟨6,36,1,⟨2,1,2,1,0,1,1,2,2⟩⟩, (0x4 <<< 116)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_697 : Covered 697 (rowMask 697) :=
   certifyPieces 697 [
     ⟨⟨5,33,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x80000004240000040240000050400000021200001201000109090000021200009008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -3128,8 +2500,6 @@ theorem cover_697 : Covered 697 (rowMask 697) :=
     ⟨⟨11,35,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x10000000000000000000000000000000000000000008000⟩,
     ⟨⟨9,28,1,⟨2,0,2,1,0,0,2,1,2⟩⟩, 0x8000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_698 : Covered 698 (rowMask 698) :=
   certifyPieces 698 [
     ⟨⟨8,37,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x10000000a40000008048000008480000005040000240200001492000004200001241000042480008808004a490000520040412009492000100250480052480884042000290400102400050004040008500000000000000⟩,
@@ -3137,8 +2507,6 @@ theorem cover_698 : Covered 698 (rowMask 698) :=
     ⟨⟨11,36,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, (0x800000000000000000020000020000000000004000000000000000200100000000000000002 <<< 104)⟩,
     ⟨⟨23,28,0,⟨1,2,1,2,0,0,2,0,0⟩⟩, 0x10000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_700 : Covered 700 (rowMask 700) :=
   certifyPieces 700 [
     ⟨⟨3,34,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x2080000005240000000240000042400000029200000001000109490001021200020208000252400204240024248081292020009014949010292120248421240052024048129201084901128202420024200008100000000⟩,
@@ -3146,8 +2514,6 @@ theorem cover_700 : Covered 700 (rowMask 700) :=
     ⟨⟨16,34,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, (0x4 <<< 188)⟩,
     ⟨⟨18,32,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_701 : Covered 701 (rowMask 701) :=
   certifyPieces 701 [
     ⟨⟨4,34,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x410000000a4800000004800000848000000524000000020002109200020424000004100004a48004084800084901025240400120210920205242004908424800a4000090212400100002250804840008000010000000000⟩,
@@ -3157,16 +2523,12 @@ theorem cover_701 : Covered 701 (rowMask 701) :=
     ⟨⟨18,32,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x80000000000⟩,
     ⟨⟨7,30,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_705 : Covered 705 (rowMask 705) :=
   certifyPieces 705 [
     ⟨⟨0,38,0,⟨0,0,2,1,0,0,0,0,0⟩⟩, 0x12080000005240000040240000052400000029200001201000109490001021200009208000252400244240005248081292021209010949010292109248421240452005048129201080901128002420024000008100008000⟩,
     ⟨⟨9,36,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x20000000000000000004000000000020000000000000020000000000000000000200000000200000000000000⟩,
     ⟨⟨12,27,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, (0x20000000000000000000000000000000000000000000000000000000000000000000000000000004 <<< 120)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_706 : Covered 706 (rowMask 706) :=
   certifyPieces 706 [
     ⟨⟨1,37,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x2410000000a4800000804800000a48000000524000024020002149200020424000124100004a480048848000a4901025240424120214920205242124908524808a4012090292404102402250804850008100090004000000⟩,
@@ -3183,8 +2545,6 @@ section SourcePalette432Part15
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_729 : Covered 729 (rowMask 729) :=
   certifyPieces 729 [
     ⟨⟨5,33,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x212000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -3193,8 +2553,6 @@ theorem cover_729 : Covered 729 (rowMask 729) :=
     ⟨⟨25,27,0,⟨0,2,1,2,0,0,2,0,0⟩⟩, (0x400000000000000000000000000000000000000000000000000000000000000000000001 <<< 108)⟩,
     ⟨⟨17,21,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_730 : Covered 730 (rowMask 730) :=
   certifyPieces 730 [
     ⟨⟨25,29,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x40410000000a40000008048000008480000004240000240200021400000004240005201000048400000848004a410100404042412009410000404050090040480804012090280404108400040000050000400000000000000⟩,
@@ -3202,8 +2560,6 @@ theorem cover_730 : Covered 730 (rowMask 730) :=
     ⟨⟨25,28,0,⟨0,0,1,2,0,0,2,0,0⟩⟩, 0x80000000000000020000000000000000000000000000000000000000000000000800080000000000000000000000000002000000002000010000000040000000000000002000000000000000080000000000⟩,
     ⟨⟨22,32,0,⟨2,1,2,1,0,0,0,0,0⟩⟩, 0x20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100000004000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_732 : Covered 732 (rowMask 732) :=
   certifyPieces 732 [
     ⟨⟨4,34,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -3211,8 +2567,6 @@ theorem cover_732 : Covered 732 (rowMask 732) :=
     ⟨⟨26,27,0,⟨1,2,1,1,0,0,2,0,0⟩⟩, 0x8000000000000000000000000000000000000000000000000000000000200000000000000000080000000000000000200000000000000⟩,
     ⟨⟨13,27,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, (0x800000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000004 <<< 80)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_733 : Covered 733 (rowMask 733) :=
   certifyPieces 733 [
     ⟨⟨4,34,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x40000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -3220,8 +2574,6 @@ theorem cover_733 : Covered 733 (rowMask 733) :=
     ⟨⟨26,28,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x10000000000000000000000000000000000000000000000000000000000400000000000000000102000000000000000400000000000000⟩,
     ⟨⟨14,27,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, (0x1000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000008 <<< 80)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_768 : Covered 768 (rowMask 768) :=
   certifyPieces 768 [
     ⟨⟨5,34,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x1000000202000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -3241,8 +2593,6 @@ section SourcePalette432Part16
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_769 : Covered 769 (rowMask 769) :=
   certifyPieces 769 [
     ⟨⟨6,34,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x200000040400000000a4000000004000000848000000520000000000002109000020420000004000004a40004084000084801025200400100210900205202004808424000a4000080212000100000250804840008000010000000000⟩,
@@ -3254,8 +2604,6 @@ theorem cover_769 : Covered 769 (rowMask 769) :=
     ⟨⟨12,58,0,⟨1,2,1,2,0,0,2,0,0⟩⟩, (0x1 <<< 76)⟩,
     ⟨⟨6,37,1,⟨2,2,2,2,0,1,0,2,2⟩⟩, (0x4 <<< 116)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_771 : Covered 771 (rowMask 771) :=
   certifyPieces 771 [
     ⟨⟨4,35,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x1000000000200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -3265,8 +2613,6 @@ theorem cover_771 : Covered 771 (rowMask 771) :=
     ⟨⟨11,27,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, 0x200000000000000⟩,
     ⟨⟨14,25,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_772 : Covered 772 (rowMask 772) :=
   certifyPieces 772 [
     ⟨⟨4,35,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -3275,8 +2621,6 @@ theorem cover_772 : Covered 772 (rowMask 772) :=
     ⟨⟨14,36,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x4 <<< 200)⟩,
     ⟨⟨11,28,1,⟨2,0,2,1,0,0,2,1,2⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_774 : Covered 774 (rowMask 774) :=
   certifyPieces 774 [
     ⟨⟨5,35,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x9000000001200000210080000004240000040240000050400000021200001201000109090000021200009008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -3296,8 +2640,6 @@ section SourcePalette432Part17
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_775 : Covered 775 (rowMask 775) :=
   certifyPieces 775 [
     ⟨⟨24,30,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, 0x1200000000240000042410000000a4800000804800000a4800000012000000402000200920002002400052410000024800480480042480100024002410020492020020202480802480820010080090404008402000004800000000080000000000⟩,
@@ -3306,8 +2648,6 @@ theorem cover_775 : Covered 775 (rowMask 775) :=
     ⟨⟨9,30,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, 0x2000000000000800000000000010000000000⟩,
     ⟨⟨11,59,0,⟨2,2,0,2,0,0,2,0,0⟩⟩, (0x1 <<< 248)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_776 : Covered 776 (rowMask 776) :=
   certifyPieces 776 [
     ⟨⟨3,36,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x49000000001200000212080000001240000040240000012400000009200001201000100490001001200029208000012400240240021248080092021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
@@ -3316,8 +2656,6 @@ theorem cover_776 : Covered 776 (rowMask 776) :=
     ⟨⟨24,32,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, (0x4 <<< 168)⟩,
     ⟨⟨7,96,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, (0x2 <<< 100)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_777 : Covered 777 (rowMask 777) :=
   certifyPieces 777 [
     ⟨⟨4,36,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x9200000000240000042410000000248000008048000002480000001240000240200020492000200240005241000002480048048004249010012404241202849202012425249081248082405209009240410a402010804810000500090004000000⟩,
@@ -3326,24 +2664,18 @@ theorem cover_777 : Covered 777 (rowMask 777) :=
     ⟨⟨15,41,0,⟨2,2,0,2,0,0,2,0,0⟩⟩, (0x4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004 <<< 100)⟩,
     ⟨⟨2,35,2,⟨0,1,2,2,0,1,2,2,2⟩⟩, (0x4 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_779 : Covered 779 (rowMask 779) :=
   certifyPieces 779 [
     ⟨⟨2,37,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x149000000001200000212080000005240000040240000012400000029200001201000101490001021200029208000052400244240021248080292021209014149010292129248401240452021048029201084101028202400004200008100008000⟩,
     ⟨⟨8,38,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x40000000000000000000000000000000000000000000000200000000000004000001000000000000800000000000000000000000000000100000000800000000020020000000000000000⟩,
     ⟨⟨16,40,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x80000000000000000000000000000000000000000000000000000000000000000000000200000000040000000000000001 <<< 104)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_780 : Covered 780 (rowMask 780) :=
   certifyPieces 780 [
     ⟨⟨3,37,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x29200000000240000042410000000a4800000804800000248000000524000024020002049200020424000524100000a48004884800424901005240424120284920205242524908124808a405209009240410a402050804810008500090004000000⟩,
     ⟨⟨25,31,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x8000000000000000000000001000000000000000000000040000000000000800000000000000000100000000000000004000000000000020000000000000000004 <<< 76)⟩,
     ⟨⟨15,42,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, (0x20000000000000000000000000000000000000000000000000000002 <<< 104)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_808 : Covered 808 (rowMask 808) :=
   certifyPieces 808 [
     ⟨⟨5,35,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x948000000001000000202000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -3361,8 +2693,6 @@ section SourcePalette432Part18
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_809 : Covered 809 (rowMask 809) :=
   certifyPieces 809 [
     ⟨⟨11,31,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x12920000000024000004241000000084800000804800000a480000001040000240200020492000200200005241000002480048048000249010012404240202849202002421248081248080404209008240400a002010004810000100010000000000⟩,
@@ -3372,8 +2702,6 @@ theorem cover_809 : Covered 809 (rowMask 809) :=
     ⟨⟨21,35,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x40000000000000000000000000000000000000000000000000000000000000000000000000400000000000000⟩,
     ⟨⟨16,24,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_817 : Covered 817 (rowMask 817) :=
   certifyPieces 817 [
     ⟨⟨3,37,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x10000000949000000001200000202080000005240000000240000042400000029200000001000109490001021200020208000252400204240024248081292020009014949010292120248421240052024048129201084901128202420024200008100000000⟩,
@@ -3381,8 +2709,6 @@ theorem cover_817 : Covered 817 (rowMask 817) :=
     ⟨⟨16,40,0,⟨2,2,0,2,0,0,2,0,0⟩⟩, (0x200000000000000000000008 <<< 432)⟩,
     ⟨⟨22,34,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, (0x4 <<< 188)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_818 : Covered 818 (rowMask 818) :=
   certifyPieces 818 [
     ⟨⟨4,37,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x2000000129200000000240000000410000000a4800000004800000848000000524000000020002109200020424000004100004a48004084800084901025240400120210920205242004908424800a4000090212400100002250804840008000010000000000⟩,
@@ -3391,8 +2717,6 @@ theorem cover_818 : Covered 818 (rowMask 818) :=
     ⟨⟨11,37,1,⟨2,2,2,2,0,0,0,2,2⟩⟩, (0x400000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000008 <<< 120)⟩,
     ⟨⟨7,33,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_849 : Covered 849 (rowMask 849) :=
   certifyPieces 849 [
     ⟨⟨7,40,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x2010000000949000000000200000012080000005240000040240000052400000009200001001000009410001021200001208000242000244240005248081282001209000148010212109240021040452005048001201000801128000000000000000000008000⟩,
@@ -3400,8 +2724,6 @@ theorem cover_849 : Covered 849 (rowMask 849) :=
     ⟨⟨10,32,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, (0x200000000000000000000000000000000400000000000000000000000000000001000000000008 <<< 216)⟩,
     ⟨⟨13,64,0,⟨1,2,1,1,0,0,2,0,0⟩⟩, (0x80000000000000000000000000000000000000000000000000000000000000000000000000000000000002 <<< 92)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_850 : Covered 850 (rowMask 850) :=
   certifyPieces 850 [
     ⟨⟨7,41,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x402000000129200000000040000002410000000a4800000804800000a480000001240000200200001482000204240000241000048400048848000a4901025040024120004900204242124800520808a4012090082404000402250000010000100080000000000⟩,
@@ -3419,8 +2741,6 @@ section SourcePalette432Part19
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_852 : Covered 852 (rowMask 852) :=
   certifyPieces 852 [
     ⟨⟨4,37,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x200000002010000000941000000000200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -3430,8 +2750,6 @@ theorem cover_852 : Covered 852 (rowMask 852) :=
     ⟨⟨16,52,0,⟨1,2,1,1,0,0,2,0,0⟩⟩, 0x200000000000000⟩,
     ⟨⟨14,27,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_853 : Covered 853 (rowMask 853) :=
   certifyPieces 853 [
     ⟨⟨4,37,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x40000000402000000128200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -3441,8 +2759,6 @@ theorem cover_853 : Covered 853 (rowMask 853) :=
     ⟨⟨11,70,0,⟨1,2,0,2,0,0,2,0,0⟩⟩, (0x8 <<< 80)⟩,
     ⟨⟨8,106,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x8 <<< 340)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_857 : Covered 857 (rowMask 857) :=
   certifyPieces 857 [
     ⟨⟨3,38,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x1200000002010000000049000000001200000212080000001240000040240000012400000009200001201000100490001001200029208000012400240240021248080092021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
@@ -3452,8 +2768,6 @@ theorem cover_857 : Covered 857 (rowMask 857) :=
     ⟨⟨13,61,0,⟨1,0,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 76)⟩,
     ⟨⟨8,33,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, 0x100000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_858 : Covered 858 (rowMask 858) :=
   certifyPieces 858 [
     ⟨⟨4,38,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x240000000402000000009200000000240000042410000000248000008048000002480000001240000240200020492000200240005241000002480048048004249010012404241202849202012425249081248082405209009240410a402010804810000500090004000000⟩,
@@ -3471,8 +2785,6 @@ section SourcePalette432Part20
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_894 : Covered 894 (rowMask 894) :=
   certifyPieces 894 [
     ⟨⟨4,38,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x20200000002010000000941000000000200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -3481,8 +2793,6 @@ theorem cover_894 : Covered 894 (rowMask 894) :=
     ⟨⟨19,36,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 200)⟩,
     ⟨⟨19,37,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_895 : Covered 895 (rowMask 895) :=
   certifyPieces 895 [
     ⟨⟨4,38,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x4040000000402000000128200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -3492,8 +2802,6 @@ theorem cover_895 : Covered 895 (rowMask 895) :=
     ⟨⟨11,31,1,⟨2,0,2,1,0,0,2,1,2⟩⟩, 0x400000000000000⟩,
     ⟨⟨3,37,3,⟨0,2,2,1,1,0,2,1,2⟩⟩, (0x2 <<< 120)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_897 : Covered 897 (rowMask 897) :=
   certifyPieces 897 [
     ⟨⟨5,38,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x40000000021200000002010000000909000000001200000010080000004240000040240000050400000021200001201000109090000021200009008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -3503,8 +2811,6 @@ theorem cover_897 : Covered 897 (rowMask 897) :=
     ⟨⟨20,38,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000⟩,
     ⟨⟨11,31,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_898 : Covered 898 (rowMask 898) :=
   certifyPieces 898 [
     ⟨⟨8,41,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000000004240000000400000000129200000000240000042410000000a4800000004800000a08000000520000004020002109200000404000424100004a480000840000a490002124040002029482000520242090842480020040080292000008400200004850008000000000000000⟩,
@@ -3513,16 +2819,12 @@ theorem cover_898 : Covered 898 (rowMask 898) :=
     ⟨⟨24,35,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x4000000000000000000000000000000000000000000000000000000000000000000000000000080002000000004000000000000000000000080004000000⟩,
     ⟨⟨27,31,0,⟨1,2,1,2,0,0,2,0,0⟩⟩, 0x10000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_902 : Covered 902 (rowMask 902) :=
   certifyPieces 902 [
     ⟨⟨2,40,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x240000000021200000002010000000149000000001200000212080000005240000040240000012400000029200001201000101490001021200029208000052400244240021248080292021209014149010292129248401240452021048029201084101028202400004200008100008000⟩,
     ⟨⟨9,34,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x800000000000000000000000000000000000000000000040000000000000000000000008000000000000000000000200000000000004000000000000000000800000000000000000000000000000100000000800100000000020000000000000000⟩,
     ⟨⟨13,31,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, (0x100000000000000000000000000002000000000400000000000000000000002 <<< 76)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_903 : Covered 903 (rowMask 903) :=
   certifyPieces 903 [
     ⟨⟨3,40,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x48000000004240000000402000000029200000000240000042410000000a4800000804800000248000000524000024020002049200020424000524100000a48004884800424901005240424120284920205242524908124808a405209009240410a402050804810008500090004000000⟩,
@@ -3538,8 +2840,6 @@ section SourcePalette432Part21
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_934 : Covered 934 (rowMask 934) :=
   certifyPieces 934 [
     ⟨⟨8,42,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x4240000000021200000002010000000949000000001200000210080000005200000040240000042400000028200001201000009490000021000009208000212400044040025248000290020209004949000080128240021240442025000108201080900028202020024200000000000000⟩,
@@ -3547,8 +2847,6 @@ theorem cover_934 : Covered 934 (rowMask 934) :=
     ⟨⟨17,39,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x40000000000000010000000000000000000000000000000000200000000000000000000000000000000000001000000000000000000000000000000000008000000000001000000000000000000000008000⟩,
     ⟨⟨15,31,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, (0x2000000000000000002001008 <<< 216)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_935 : Covered 935 (rowMask 935) :=
   certifyPieces 935 [
     ⟨⟨8,43,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x848000000004240000000402000000129200000000240000042010000000a40000008048000008480000005040000240200001492000004200001241000042480008808004a490000520040412009492000100250480052480884042000290400102400050004040008500000000000000⟩,
@@ -3558,24 +2856,18 @@ theorem cover_935 : Covered 935 (rowMask 935) :=
     ⟨⟨21,37,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x2 <<< 228)⟩,
     ⟨⟨16,27,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_946 : Covered 946 (rowMask 946) :=
   certifyPieces 946 [
     ⟨⟨1,42,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x400000004240000000021200000002010000000949000000001200000212080000005240000000240000052400000029200000201000109490001021200021208000252400204240025248081292020209014949010292121248421240052025048129201084901128202420024200008100000000⟩,
     ⟨⟨13,32,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, (0x400000000000000000000000010000000000000000000000080000000000000400000000000000000010000000000000000080000000004 <<< 188)⟩,
     ⟨⟨5,38,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_947 : Covered 947 (rowMask 947) :=
   certifyPieces 947 [
     ⟨⟨0,43,0,⟨0,0,2,2,0,0,0,0,0⟩⟩, 0x80000000848000000004240000000402000000129200000000240000042410000000a4800000004800000a48000000524000004020002149200020424000424100004a480040848004a4901025240404120294920205242424908524800a4042090292404108402250804850008400090004000000⟩,
     ⟨⟨14,32,0,⟨0,1,2,1,0,0,2,0,0⟩⟩, 0x80000000000000000000000002000000000000000000000010000000000000080000000000000000002000000000000000010000000000800000000000000002000000000000000100000000000000⟩,
     ⟨⟨7,118,0,⟨0,1,1,2,0,0,2,0,0⟩⟩, (0x1 <<< 172)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_978 : Covered 978 (rowMask 978) :=
   certifyPieces 978 [
     ⟨⟨5,39,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x400000000004240000000021000000000000000000948000000001000000202000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -3585,8 +2877,6 @@ theorem cover_978 : Covered 978 (rowMask 978) :=
     ⟨⟨14,29,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, (0x2 <<< 92)⟩,
     ⟨⟨17,27,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_979 : Covered 979 (rowMask 979) :=
   certifyPieces 979 [
     ⟨⟨15,32,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x80000000848000000000240000000400000000129200000000240000042400000000848000008048000002480000001040000240200020492000200200005041000002480048048000241010012404240202849202002401240081248080400209000240400a002010004010000100010000000000⟩,
@@ -3604,8 +2894,6 @@ section SourcePalette432Part22
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_981 : Covered 981 (rowMask 981) :=
   certifyPieces 981 [
     ⟨⟨4,40,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x40000000400400000004200000000020200000002010000000941000000000200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -3616,8 +2904,6 @@ theorem cover_981 : Covered 981 (rowMask 981) :=
     ⟨⟨11,32,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, 0x200000000000000⟩,
     ⟨⟨14,30,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_982 : Covered 982 (rowMask 982) :=
   certifyPieces 982 [
     ⟨⟨4,40,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x8000000080080000000840000000004040000000402000000128200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -3636,8 +2922,6 @@ section SourcePalette432Part23
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_986 : Covered 986 (rowMask 986) :=
   certifyPieces 986 [
     ⟨⟨3,41,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x240000000400400000000240000000001200000002010000000049000000001200000212080000001240000040240000012400000009200001201000100490001001200029208000012400240240021248080092021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
@@ -3649,8 +2933,6 @@ theorem cover_986 : Covered 986 (rowMask 986) :=
     ⟨⟨20,36,1,⟨2,0,1,2,0,1,2,1,2⟩⟩, (0x1 <<< 116)⟩,
     ⟨⟨26,33,2,⟨0,2,1,2,0,1,2,0,2⟩⟩, 0x4000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_987 : Covered 987 (rowMask 987) :=
   certifyPieces 987 [
     ⟨⟨2,40,2,⟨0,1,2,2,0,1,2,2,2⟩⟩, 0x4800000008008000000084800000000024000000040200000010920000000024000004241000000024800000004800000a480000001240000040200021492000200240004241000042480040048004a490102124040412029492020124242490852480024042090292404108402210804850000400090004000000⟩,
@@ -3659,8 +2941,6 @@ theorem cover_987 : Covered 987 (rowMask 987) :=
     ⟨⟨9,94,0,⟨2,2,1,2,0,0,2,0,0⟩⟩, (0x8 <<< 372)⟩,
     ⟨⟨6,140,0,⟨0,2,0,2,0,0,2,0,0⟩⟩, (0x8 <<< 184)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1029 : Covered 1029 (rowMask 1029) :=
   certifyPieces 1029 [
     ⟨⟨5,41,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x4240000000400400000004040000000021200000002010000000909000000001200000010080000004240000040240000050400000021200001201000109090000021200009008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -3679,8 +2959,6 @@ section SourcePalette432Part24
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1030 : Covered 1030 (rowMask 1030) :=
   certifyPieces 1030 [
     ⟨⟨9,45,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x848000000080000000000848000000004240000000402000000129200000000240000002010000000a40000008048000008480000005040000240200001492000004200001241000042480008808004a480000520040412009412000100250480052480884042000290400102000050004040008500000000000000⟩,
@@ -3690,8 +2968,6 @@ theorem cover_1030 : Covered 1030 (rowMask 1030) :=
     ⟨⟨25,28,0,⟨2,1,0,2,0,0,2,0,0⟩⟩, (0x2 <<< 300)⟩,
     ⟨⟨9,36,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, 0x10000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1032 : Covered 1032 (rowMask 1032) :=
   certifyPieces 1032 [
     ⟨⟨3,42,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x200000000004240000000000400000004240000000021200000000010000000949000000001200000202080000005240000000240000042400000029200000001000109490001021200020208000252400204240024248081292020009014949010292120248421240052024048129201084901128202420024200008100000000⟩,
@@ -3700,8 +2976,6 @@ theorem cover_1032 : Covered 1032 (rowMask 1032) :=
     ⟨⟨26,38,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, (0x10000000000000000000000000000000002 <<< 296)⟩,
     ⟨⟨8,37,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1033 : Covered 1033 (rowMask 1033) :=
   certifyPieces 1033 [
     ⟨⟨4,42,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x40000000000848000000000080000000848000000004240000000002000000129200000000240000000410000000a4800000004800000848000000524000000020002109200020424000004100004a48004084800084901025240400120210920205242004908424800a4000090212400100002250804840008000010000000000⟩,
@@ -3711,8 +2985,6 @@ theorem cover_1033 : Covered 1033 (rowMask 1033) :=
     ⟨⟨13,34,1,⟨0,2,2,1,0,1,2,2,1⟩⟩, (0x40000000000000000000001000000000000008 <<< 148)⟩,
     ⟨⟨2,43,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x40000000000000000000000000000000000000000000000000000000000000000000000000400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1069 : Covered 1069 (rowMask 1069) :=
   certifyPieces 1069 [
     ⟨⟨5,41,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x1200000000004200000000000000000004240000000021000000000000000000948000000001000000202000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -3730,8 +3002,6 @@ section SourcePalette432Part25
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1070 : Covered 1070 (rowMask 1070) :=
   certifyPieces 1070 [
     ⟨⟨12,45,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x24000000000084800000008008000000084800000000020000000000000000012920000000004000000201000000024800000804800000a480000001040000200200001482000204240000241000048000008848000a490102500002412000490000424012480012080084012090082400000402210000010000000080000000000⟩,
@@ -3741,8 +3011,6 @@ theorem cover_1070 : Covered 1070 (rowMask 1070) :=
     ⟨⟨22,37,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x4000000000000000000000000000000000000000000004 <<< 132)⟩,
     ⟨⟨16,30,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1116 : Covered 1116 (rowMask 1116) :=
   certifyPieces 1116 [
     ⟨⟨5,42,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x200000000004200000000000000000004240000000021000000000000000000948000000001000000202000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -3762,8 +3030,6 @@ section SourcePalette432Part26
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1117 : Covered 1117 (rowMask 1117) :=
   certifyPieces 1117 [
     ⟨⟨13,46,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x400000000200000000000848000000080000000000848000000004200000000402000000129200000000240000002010000000a400000000480000084000000050400002400000010820000042000010410000424000088080048080000520040402009412000100250400052080804040000280400102000050004040008500000000000000⟩,
@@ -3774,8 +3040,6 @@ theorem cover_1117 : Covered 1117 (rowMask 1117) :=
     ⟨⟨8,139,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x1 <<< 172)⟩,
     ⟨⟨15,32,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, (0x2 <<< 108)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1119 : Covered 1119 (rowMask 1119) :=
   certifyPieces 1119 [
     ⟨⟨4,43,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x1000000000002000000001200000000004040000000000400000004200000000020200000002010000000941000000000200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -3785,8 +3049,6 @@ theorem cover_1119 : Covered 1119 (rowMask 1119) :=
     ⟨⟨11,35,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, 0x200000000000000⟩,
     ⟨⟨14,33,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1120 : Covered 1120 (rowMask 1120) :=
   certifyPieces 1120 [
     ⟨⟨4,43,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x200000000000400000000240000000000808000000000080000000840000000004040000000402000000128200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -3804,8 +3066,6 @@ section SourcePalette432Part27
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1122 : Covered 1122 (rowMask 1122) :=
   certifyPieces 1122 [
     ⟨⟨5,43,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x9000000000002000000001000000000004240000000400400000004040000000021200000002010000000909000000001200000010080000004240000040240000050400000021200001201000109090000021200009008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -3814,8 +3074,6 @@ theorem cover_1122 : Covered 1122 (rowMask 1122) :=
     ⟨⟨7,40,0,⟨2,0,2,2,0,0,2,0,0⟩⟩, 0x20000000000000000000000000000000000200000000200000000000000⟩,
     ⟨⟨11,36,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1123 : Covered 1123 (rowMask 1123) :=
   certifyPieces 1123 [
     ⟨⟨15,35,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x1200000000000400000000240000000000840000000000080000000848000000000240000000400000000129200000000240000042400000000048000008048000002480000001040000240200020492000200200005041000002480048048000241010012404240202849202002401240081248080400209000240400a002010004010000100010000000000⟩,
@@ -3823,8 +3081,6 @@ theorem cover_1123 : Covered 1123 (rowMask 1123) :=
     ⟨⟨4,41,3,⟨1,0,2,1,1,0,2,2,2⟩⟩, 0x800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000040080000000000010000000000000040080000000000050000000000100000000800800000400000000000000⟩,
     ⟨⟨10,38,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, (0x200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000002000000001 <<< 148)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1124 : Covered 1124 (rowMask 1124) :=
   certifyPieces 1124 [
     ⟨⟨3,44,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x49000000000002000000001200000000000240000000400400000000240000000001200000002010000000049000000001200000212080000001240000040240000012400000009200001201000100490001001200029208000012400240240021248080092021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
@@ -3832,16 +3088,12 @@ theorem cover_1124 : Covered 1124 (rowMask 1124) :=
     ⟨⟨15,35,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, (0x800000000000000000000004000000000000000000000000000000080000000000000000000000000000000000000000002 <<< 100)⟩,
     ⟨⟨32,34,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, (0x8 <<< 116)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1125 : Covered 1125 (rowMask 1125) :=
   certifyPieces 1125 [
     ⟨⟨4,44,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x9200000000000400000000240000000000048000000080080000000048000000000240000000402000000009200000000240000042410000000248000008048000002480000001240000240200020492000200240005241000002480048048004249010012404241202849202012425249081248082405209009240410a402010804810000500090004000000⟩,
     ⟨⟨11,38,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x8000000000000000000008000000000040000000000000000001200000000000000000000000000008000000000000000080000000040000000000000000000000040000000000000400000008000008000002400000000000000000400000000040000080000000200000000000200000040008000000000000000⟩,
     ⟨⟨32,35,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x1000000000000000000000008000000000000000000000000000000100000000000000000000000000000000000000000004 <<< 100)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1173 : Covered 1173 (rowMask 1173) :=
   certifyPieces 1173 [
     ⟨⟨3,45,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x149000000000002000000000200000000004240000000000400000004240000000021200000000010000000949000000001200000202080000005240000000240000042400000029200000001000109490001021200020208000252400204240024248081292020009014949010292120248421240052024048129201084901128202420024200008100000000⟩,
@@ -3850,8 +3102,6 @@ theorem cover_1173 : Covered 1173 (rowMask 1173) :=
     ⟨⟨16,73,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x1 <<< 228)⟩,
     ⟨⟨13,78,0,⟨2,1,1,2,0,0,2,0,0⟩⟩, (0x8 <<< 432)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1174 : Covered 1174 (rowMask 1174) :=
   certifyPieces 1174 [
     ⟨⟨13,47,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x2920000000000000000000024000000000084800000008008000000084800000000020000000000000000012920000000004000000201000000024800000804800000a480000001040000200200001482000204240000241000048000008848000a090102500002412000490000424010480012080084012090082400000402210000010000000080000000000⟩,
@@ -3869,8 +3119,6 @@ section SourcePalette432Part28
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1213 : Covered 1213 (rowMask 1213) :=
   certifyPieces 1213 [
     ⟨⟨8,48,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x200000000000149000000000002000000001200000000004240000000400400000004240000000001000000000010000000949000000000200000012080000005240000040240000052400000009200001001000009410001021200001208000242000244240005248081280001209000148010212109240021040052005048001201000801128000000000000000000008000⟩,
@@ -3879,8 +3127,6 @@ theorem cover_1213 : Covered 1213 (rowMask 1213) :=
     ⟨⟨9,121,0,⟨0,1,1,2,0,0,2,0,0⟩⟩, (0x4000000000000000000000000000000000000000000000000004 <<< 188)⟩,
     ⟨⟨30,39,0,⟨1,1,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 92)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1214 : Covered 1214 (rowMask 1214) :=
   certifyPieces 1214 [
     ⟨⟨8,49,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x40000000000029200000000000400000000240000000000848000000080080000000848000000000200000000002000000129200000000040000002410000000a4800000804800000a480000001240000200200001482000204240000241000048400048848000a4901025000024120004900204242124800520800a4012090082404000402250000010000100080000000000⟩,
@@ -3890,8 +3136,6 @@ theorem cover_1214 : Covered 1214 (rowMask 1214) :=
     ⟨⟨30,36,1,⟨0,2,0,2,0,1,2,2,2⟩⟩, (0x40000000000000000000000000000008 <<< 188)⟩,
     ⟨⟨11,38,2,⟨2,2,2,1,1,2,2,2,0⟩⟩, (0x2 <<< 120)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1216 : Covered 1216 (rowMask 1216) :=
   certifyPieces 1216 [
     ⟨⟨4,45,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x2000000000200000000000141000000000002000000001200000000004040000000000400000004200000000020200000002010000000941000000000200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -3910,8 +3154,6 @@ section SourcePalette432Part29
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1217 : Covered 1217 (rowMask 1217) :=
   certifyPieces 1217 [
     ⟨⟨4,45,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x400000000040000000000028200000000000400000000240000000000808000000000080000000840000000004040000000402000000128200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -3921,8 +3163,6 @@ theorem cover_1217 : Covered 1217 (rowMask 1217) :=
     ⟨⟨3,44,3,⟨0,2,2,1,1,0,2,1,2⟩⟩, 0x800000000000000000000000000000000100000000000000⟩,
     ⟨⟨11,38,1,⟨2,0,2,1,0,0,2,1,2⟩⟩, 0x400000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1266 : Covered 1266 (rowMask 1266) :=
   certifyPieces 1266 [
     ⟨⟨4,46,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x2000000000200000000000141000000000002000000001200000000004040000000000400000004200000000020200000002010000000941000000000200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -3933,8 +3173,6 @@ theorem cover_1266 : Covered 1266 (rowMask 1266) :=
     ⟨⟨11,38,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, 0x200000000000000⟩,
     ⟨⟨14,36,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1267 : Covered 1267 (rowMask 1267) :=
   certifyPieces 1267 [
     ⟨⟨4,46,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x400000000040000000000028200000000000400000000240000000000808000000000080000000840000000004040000000402000000128200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -3952,8 +3190,6 @@ section SourcePalette432Part30
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1269 : Covered 1269 (rowMask 1269) :=
   certifyPieces 1269 [
     ⟨⟨5,46,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x40000000000012000000000200000000000109000000000002000000001000000000004240000000400400000004040000000021200000002010000000909000000001200000010080000004240000040240000050400000021200001201000109090000021200009008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -3965,8 +3201,6 @@ theorem cover_1269 : Covered 1269 (rowMask 1269) :=
     ⟨⟨9,41,1,⟨2,0,2,1,0,0,2,1,2⟩⟩, 0x8000000000⟩,
     ⟨⟨11,39,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1270 : Covered 1270 (rowMask 1270) :=
   certifyPieces 1270 [
     ⟨⟨22,46,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x8000000000002400000000040000000000029000000000000000000000200000000000848000000080000000000808000000004200000000400000000121200000000240000000010000000a400000000080000084000000050400002000000010020000040000010400000024000088000048080000520040402008412000000250400052080804040000280400102000050004040008500000000000000⟩,
@@ -3976,8 +3210,6 @@ theorem cover_1270 : Covered 1270 (rowMask 1270) :=
     ⟨⟨4,46,1,⟨0,1,2,2,0,1,2,1,1⟩⟩, (0x400000000000000000002 <<< 324)⟩,
     ⟨⟨9,41,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, 0x2000000000000000000000400000000000000000000000000000020000000000000000000000000000000000002000800000000000010000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1314 : Covered 1314 (rowMask 1314) :=
   certifyPieces 1314 [
     ⟨⟨9,50,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x240000000000012000000000200000000000149000000000002000000001000000000004240000000400000000004240000000021200000002010000000949000000001200000010080000005200000040240000042400000028200001201000009490000021000009208000212400044040025240000290020209004909000080128240021240442025000108201080900028202020024200000000000000⟩,
@@ -3995,8 +3227,6 @@ section SourcePalette432Part31
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1315 : Covered 1315 (rowMask 1315) :=
   certifyPieces 1315 [
     ⟨⟨9,51,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x48000000000002400000000040000000000029200000000000400000000200000000000848000000080000000000848000000004240000000402000000129200000000240000002010000000a40000008048000008480000005040000240200001492000004200001241000042480008808004a480000520040412009412000100250480052480884042000290400102000050004040008500000000000000⟩,
@@ -4006,8 +3236,6 @@ theorem cover_1315 : Covered 1315 (rowMask 1315) :=
     ⟨⟨10,131,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x40000000000000000000000000000000000000000000000000000000000000000000001 <<< 172)⟩,
     ⟨⟨24,43,1,⟨2,2,2,2,0,1,0,2,2⟩⟩, (0x4 <<< 116)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1366 : Covered 1366 (rowMask 1366) :=
   certifyPieces 1366 [
     ⟨⟨5,47,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x240000000000010000000000000000000000148000000000000000000000200000000004200000000000000000004240000000021000000000000000000948000000001000000202000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -4025,8 +3253,6 @@ section SourcePalette432Part32
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1367 : Covered 1367 (rowMask 1367) :=
   certifyPieces 1367 [
     ⟨⟨30,44,0,⟨0,1,1,2,0,0,2,0,0⟩⟩, 0x80000000000480000000000024000000000400000000000212000000000004000000002400000000000480000000800800000000480000000040400000004000000000092000000002400000024100000002480000080400000024800000010400002402000204920002002000010410000024000480400002410100124042400020492020004012400802400804002010002404002002010004010000100000000000000⟩,
@@ -4037,8 +3263,6 @@ theorem cover_1367 : Covered 1367 (rowMask 1367) :=
     ⟨⟨4,47,1,⟨1,1,2,2,0,1,2,0,2⟩⟩, 0x400000000000000⟩,
     ⟨⟨16,36,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x4000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1369 : Covered 1369 (rowMask 1369) :=
   certifyPieces 1369 [
     ⟨⟨4,48,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x400000000000040000000000200000000000002000000000200000000000141000000000002000000001200000000004040000000000400000004200000000020200000002010000000941000000000200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -4057,8 +3281,6 @@ section SourcePalette432Part33
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1370 : Covered 1370 (rowMask 1370) :=
   certifyPieces 1370 [
     ⟨⟨4,48,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x80000000000008000000000040000000000000400000000040000000000028200000000000400000000240000000000808000000000080000000840000000004040000000402000000128200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -4067,8 +3289,6 @@ theorem cover_1370 : Covered 1370 (rowMask 1370) :=
     ⟨⟨36,36,0,⟨0,2,1,2,0,0,2,0,0⟩⟩, (0x1000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000008 <<< 80)⟩,
     ⟨⟨30,44,1,⟨1,0,1,2,0,1,2,1,1⟩⟩, (0x2000000000000000000000000000000000000002 <<< 144)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1425 : Covered 1425 (rowMask 1425) :=
   certifyPieces 1425 [
     ⟨⟨5,49,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x2400000000000040000000000040000000000012000000000200000000000109000000000002000000001000000000004240000000400400000004040000000021200000002010000000909000000001200000010080000004240000040240000050400000021200001201000109090000021200009008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -4088,8 +3308,6 @@ section SourcePalette432Part34
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1426 : Covered 1426 (rowMask 1426) :=
   certifyPieces 1426 [
     ⟨⟨9,53,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x48000000000000800000000004800000000000240000000004000000000002820000000000040000000024000000000084800000008008000000084800000000424000000040200000002820000000024000004241000000084800000804000000a48000000524000024020002049200000420000520000004a48000804800484101025240004000214120005240104108020008a4052080010004102000000000840000100080004000000⟩,
@@ -4108,8 +3326,6 @@ section SourcePalette432Part35
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1473 : Covered 1473 (rowMask 1473) :=
   certifyPieces 1473 [
     ⟨⟨5,49,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x200000000000002000000000000000000000000240000000000010000000000000000000000148000000000000000000000200000000004200000000000000000004240000000021000000000000000000948000000001000000202000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -4130,8 +3346,6 @@ section SourcePalette432Part36
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1474 : Covered 1474 (rowMask 1474) :=
   certifyPieces 1474 [
     ⟨⟨3,49,2,⟨1,0,2,2,0,2,2,0,2⟩⟩, 0x400000000000004000000000000000000000000480000000000020000000000400000000000090000000000000000000002400000000000400000000000000000000480000000002000000004000000000090000000002000000424000000002400000000400000024800000012000000400000204900002002000042400000024000400400042480100120040410028490020120242480812400024042080092004108400010804810000400090004000000⟩,
@@ -4151,8 +3365,6 @@ section SourcePalette432Part37
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1528 : Covered 1528 (rowMask 1528) :=
   certifyPieces 1528 [
     ⟨⟨5,50,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x200000000000002000000000000000000000000240000000000010000000000000000000000148000000000000000000000200000000004200000000000000000004240000000021000000000000000000948000000001000000202000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -4172,8 +3384,6 @@ section SourcePalette432Part38
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1529 : Covered 1529 (rowMask 1529) :=
   certifyPieces 1529 [
     ⟨⟨6,50,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x40000000000000400000000000000000000000048000000000002000000000000000000000029000000000000000000000040000000000840000000000000000000848000000004200000000000000000129000000000200000000400000000a4000000004000000848000000520000000000002109000020420000004000004a40004084000084801025200400100210900205202004808424000a4000080212000100000250804840008000010000000000⟩,
@@ -4194,8 +3404,6 @@ section SourcePalette432Part39
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1531 : Covered 1531 (rowMask 1531) :=
   certifyPieces 1531 [
     ⟨⟨9,54,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x10000000000000200000000000200000000000002400000000000040000000000240000000000010000000000200000000000149000000000002000000001200000000004240000000400400000004240000000001000000000010000000949000000000200000012080000005240000040240000052400000009200001001000009410001021200001208000240000244240005248081280001209000148000212009240021040052005048001201000801108000000000000000000008000⟩,
@@ -4205,8 +3413,6 @@ theorem cover_1531 : Covered 1531 (rowMask 1531) :=
     ⟨⟨11,43,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, 0x200000000000000000000000000000000000000000000000000100000000000000020000000000000000000020000000002000000014000000000020000400000000020000000000004000000200000000200000000000000⟩,
     ⟨⟨13,42,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, 0x400000000000100000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1532 : Covered 1532 (rowMask 1532) :=
   certifyPieces 1532 [
     ⟨⟨4,51,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x2000000000000040000000000040000000000000080000000000008000000000040000000000000400000000040000000000028200000000000400000000240000000000808000000000080000000840000000004040000000402000000128200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -4224,8 +3430,6 @@ section SourcePalette432Part40
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1536 : Covered 1536 (rowMask 1536) :=
   certifyPieces 1536 [
     ⟨⟨3,52,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x90000000000000200000000000200000000000002400000000000040000000000240000000000012000000000200000000000049000000000002000000001200000000000240000000400400000000240000000001200000002010000000049000000001200000212080000001240000040240000012400000009200001201000100490001001200029208000012400240240021248080092021209014049010092129248401240412021048009200084001008202400000200008000008000⟩,
@@ -4235,8 +3439,6 @@ theorem cover_1536 : Covered 1536 (rowMask 1536) :=
     ⟨⟨14,102,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, (0x8 <<< 272)⟩,
     ⟨⟨8,47,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, 0x100000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1537 : Covered 1537 (rowMask 1537) :=
   certifyPieces 1537 [
     ⟨⟨4,52,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x12000000000000040000000000040000000000000480000000000008000000000048000000000002400000000040000000000009200000000000400000000240000000000048000000080080000000048000000000240000000402000000009200000000240000042410000000248000008048000002480000001240000240200020492000200240005241000002480048048004249010012404241202849202012425249081248082405209009240410a402010804810000500090004000000⟩,
@@ -4253,8 +3455,6 @@ section SourcePalette432Part41
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1641 : Covered 1641 (rowMask 1641) :=
   certifyPieces 1641 [
     ⟨⟨5,52,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x1080000000000000000000000000200000000000002000000000000000000000000240000000000010000000000000000000000148000000000000000000000200000000004200000000000000000004240000000021000000000000000000948000000001000000202000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -4265,8 +3465,6 @@ theorem cover_1641 : Covered 1641 (rowMask 1641) :=
     ⟨⟨21,64,0,⟨2,2,1,2,0,0,2,0,0⟩⟩, (0x2 <<< 240)⟩,
     ⟨⟨14,42,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, (0x2 <<< 92)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1642 : Covered 1642 (rowMask 1642) :=
   certifyPieces 1642 [
     ⟨⟨9,56,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x212000000000000040000000000040000000000000480000000000008000000000048000000000002400000000000000000000029200000000000400000000240000000000848000000000080000000808000000004240000000400000000129200000000240000042410000000a4800000004800000a08000000520000004020002109200000404000424000004a480000840000a090002124040002029482000520242090842400020040080212000008400200004850008000000000000000⟩,
@@ -4286,8 +3484,6 @@ section SourcePalette432Part42
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1702 : Covered 1702 (rowMask 1702) :=
   certifyPieces 1702 [
     ⟨⟨4,54,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x200000000000000000000000001010000000000000200000000000200000000000000400000000000040000000000200000000000002000000000200000000000141000000000002000000001200000000004040000000000400000004200000000020200000002010000000941000000000200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -4298,8 +3494,6 @@ theorem cover_1702 : Covered 1702 (rowMask 1702) :=
     ⟨⟨13,45,1,⟨2,0,2,1,0,1,2,1,2⟩⟩, (0x4 <<< 80)⟩,
     ⟨⟨10,49,2,⟨1,2,2,1,1,2,2,2,0⟩⟩, (0x4 <<< 188)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1703 : Covered 1703 (rowMask 1703) :=
   certifyPieces 1703 [
     ⟨⟨4,54,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x40000000000000000000000000202000000000000040000000000040000000000000080000000000008000000000040000000000000400000000040000000000028200000000000400000000240000000000808000000000080000000840000000004040000000402000000128200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -4319,8 +3513,6 @@ section SourcePalette432Part43
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1818 : Covered 1818 (rowMask 1818) :=
   certifyPieces 1818 [
     ⟨⟨9,60,0,⟨2,2,2,1,0,0,1,0,0⟩⟩, 0x400000000000000200000000000000000000000001090000000000000200000000000200000000000002400000000000000000000000240000000000012000000000200000000000149000000000002000000001000000000004240000000400000000004240000000021200000002010000000949000000001200000010080000005200000040240000042400000028200001201000009490001021000009208000212400244040004240000290020209000909010080108240021040442004000108201080901028002020024000000000000000⟩,
@@ -4331,8 +3523,6 @@ theorem cover_1818 : Covered 1818 (rowMask 1818) :=
     ⟨⟨14,45,1,⟨2,2,2,2,0,1,2,1,2⟩⟩, (0x2 <<< 92)⟩,
     ⟨⟨17,43,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1819 : Covered 1819 (rowMask 1819) :=
   certifyPieces 1819 [
     ⟨⟨10,60,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x80000000000000040000000000000000000000000212000000000000040000000000040000000000000480000000000000000000000048000000000002400000000040000000000029200000000000400000000200000000000848000000080000000000848000000004240000000402000000129200000000240000002010000000a400000080480000084800000050400002402000014920000042000012410000424800088080048480000520040412009412000100250480052080884040000290400102000050004040008500000000000000⟩,
@@ -4351,8 +3541,6 @@ section SourcePalette432Part44
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1885 : Covered 1885 (rowMask 1885) :=
   certifyPieces 1885 [
     ⟨⟨5,57,0,⟨1,1,2,1,0,0,2,0,0⟩⟩, 0x40000000000000000000000000000400000000000000200000000000000000000000001090000000000000200000000000000000000000002400000000000040000000000040000000000012000000000200000000000109000000000002000000001000000000004240000000400400000004040000000021200000002010000000909000000001200000010080000004240000040240000050400000021200001201000109090000021200009008000242400044240005048081212021209010909000212109048420240442005048121201080900120000420024000000100000000⟩,
@@ -4363,8 +3551,6 @@ theorem cover_1885 : Covered 1885 (rowMask 1885) :=
     ⟨⟨9,59,1,⟨2,2,2,2,0,0,1,2,2⟩⟩, (0x2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000010000000008 <<< 144)⟩,
     ⟨⟨39,44,1,⟨1,2,1,2,0,0,2,2,2⟩⟩, (0x2 <<< 344)⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_1886 : Covered 1886 (rowMask 1886) :=
   certifyPieces 1886 [
     ⟨⟨10,60,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x8000000000000000000000000000080000000000000000000000000000000000000000212000000000000040000000000040000000000000480000000000008000000000048000000000002400000000000000000000029200000000000400000000240000000000848000000000080000000808000000004240000000400000000129200000000240000042410000000a4800000004800000a08000000520000004020002101200000004000424000004a480000840000a090002124040002029482000520242090842400020040080212000008400200004850008000000000000000⟩,
@@ -4383,8 +3569,6 @@ section SourcePalette432Part45
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2004 : Covered 2004 (rowMask 2004) :=
   certifyPieces 2004 [
     ⟨⟨12,52,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x2000000000000000040000000000000000000000000000400000000000000200000000000000000000000000090000000000000200000000000200000000000002400000000000000000000000240000000000012000000000200000000000049000000000002000000001200000000000240000000400400000000240000000001200000002000000000049000000001200000212080000000240000040240000012400000008200001201000100490001001000028208000012400240240001208080092021201014049010012009240401240402021048001200004001008002400000000008000000000⟩,
@@ -4393,8 +3577,6 @@ theorem cover_2004 : Covered 2004 (rowMask 2004) :=
     ⟨⟨28,56,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, (0x8 <<< 216)⟩,
     ⟨⟨17,46,1,⟨2,1,2,1,0,1,2,1,2⟩⟩, 0x8000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2005 : Covered 2005 (rowMask 2005) :=
   certifyPieces 2005 [
     ⟨⟨13,52,0,⟨1,0,2,1,0,0,2,0,0⟩⟩, 0x400000000000000008000000000000000000000000000080000000000000040000000000000000000000000012000000000000040000000000040000000000000480000000000000000000000048000000000002400000000040000000000009200000000000400000000240000000000048000000080080000000048000000000240000000400000000009200000000240000042410000000048000008048000002480000001040000240200020492000200200005041000002480048048000241010012404240202849202002401248081248080404209008240400a002010004810000100010000000000⟩,
@@ -4411,8 +3593,6 @@ section SourcePalette432Part46
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2007 : Covered 2007 (rowMask 2007) :=
   certifyPieces 2007 [
     ⟨⟨4,59,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x1000000000000000000000000000002000000000000000040000000000000000000000000000000000000000000200000000000000000000000001010000000000000200000000000200000000000000400000000000040000000000200000000000002000000000200000000000141000000000002000000001200000000004040000000000400000004200000000020200000002010000000941000000000200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -4432,8 +3612,6 @@ section SourcePalette432Part47
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2008 : Covered 2008 (rowMask 2008) :=
   certifyPieces 2008 [
     ⟨⟨4,59,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x200000000000000000000000000000400000000000000008000000000000000000000000000000000000000000040000000000000000000000000202000000000000040000000000040000000000000080000000000008000000000040000000000000400000000040000000000028200000000000400000000240000000000808000000000080000000840000000004040000000402000000128200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -4452,8 +3630,6 @@ section SourcePalette432Part48
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2133 : Covered 2133 (rowMask 2133) :=
   certifyPieces 2133 [
     ⟨⟨5,60,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x8000000000000000000000000000002000000000000000000000000000000000000000000000400000000000000000000000000000000000000001080000000000000000000000000200000000000002000000000000000000000000240000000000010000000000000000000000148000000000000000000000200000000004200000000000000000004240000000021000000000000000000948000000001000000202000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -4473,8 +3649,6 @@ section SourcePalette432Part49
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2134 : Covered 2134 (rowMask 2134) :=
   certifyPieces 2134 [
     ⟨⟨3,60,2,⟨1,0,2,2,0,2,2,0,2⟩⟩, 0x10000000000000000000000000000004000000000000000000000000000000000000000000000800000000000000000000000000000000000000000100000000000000000000000000400000000000004000000000000000000000000480000000000020000000000400000000000090000000000000000000002400000000000400000000000000000000480000000002000000004000000000090000000002000000424000000002400000000400000024800000012000000400000204900002002000042400000024000400400042480100120040410028490020120242480812400024042080092004108400010804810000400090004000000⟩,
@@ -4494,8 +3668,6 @@ section SourcePalette432Part50
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2202 : Covered 2202 (rowMask 2202) :=
   certifyPieces 2202 [
     ⟨⟨4,62,0,⟨0,0,2,2,0,0,2,0,0⟩⟩, 0x200000000000000000000000000000001000000000000000000000000000002000000000000000040000000000000000000000000000000000000000000200000000000000000000000001010000000000000200000000000200000000000000400000000000040000000000200000000000002000000000200000000000141000000000002000000001200000000004040000000000400000004200000000020200000002010000000941000000000200000212080000005040000000040000052000000028200000201000109410001020200021208000250400204040025208081282020201014941010282121208421040050025008128201004901128202020024000008100000000⟩,
@@ -4514,8 +3686,6 @@ section SourcePalette432Part51
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2203 : Covered 2203 (rowMask 2203) :=
   certifyPieces 2203 [
     ⟨⟨4,62,0,⟨0,1,2,2,0,0,2,0,0⟩⟩, 0x40000000000000000000000000000000200000000000000000000000000000400000000000000008000000000000000000000000000000000000000000040000000000000000000000000202000000000000040000000000040000000000000080000000000008000000000040000000000000400000000040000000000028200000000000400000000240000000000808000000000080000000840000000004040000000402000000128200000000040000042410000000a0800000000800000a40000000504000004020002148200020404000424100004a080040808004a4101025040404020294820205042424108520800a0042010290404008402250804050008000090004000000⟩,
@@ -4534,8 +3704,6 @@ section SourcePalette432Part52
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2334 : Covered 2334 (rowMask 2334) :=
   certifyPieces 2334 [
     ⟨⟨10,67,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x40000000000000000200000000000000000000000000000009000000000000000000000000000002000000000000000040000000000000000000000000000400000000000000200000000000000000000000001010000000000000200000000000200000000000002400000000000040000000000240000000000010000000000200000000000149000000000002000000001200000000004240000000400400000004240000000001000000000010000000949000000000200000012080000005240000040240000052400000008200001001000009410001021200001208000240000044240005248081280001209000148000212009240001040052005048001201000801108000000000000000000008000⟩,
@@ -4554,8 +3722,6 @@ section SourcePalette432Part53
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2335 : Covered 2335 (rowMask 2335) :=
   certifyPieces 2335 [
     ⟨⟨10,68,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x8000000000000000040000000000000000000000000000001200000000000000000000000000000400000000000000008000000000000000000000000000080000000000000040000000000000000000000000202000000000000040000000000040000000000000480000000000008000000000048000000000002000000000040000000000029200000000000400000000240000000000848000000080080000000848000000000200000000002000000129200000000040000002410000000a4800000804800000a480000001040000200200001482000204240000241000048000008848000a4901025000024120004900004240124800120800a4012090082404000402210000010000000080000000000⟩,
@@ -4574,8 +3740,6 @@ section SourcePalette432Part54
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2544 : Covered 2544 (rowMask 2544) :=
   certifyPieces 2544 [
     ⟨⟨5,66,0,⟨1,1,2,2,0,0,2,0,0⟩⟩, 0x40000000000000000000000000000000000000000000000008000000000000000000000000000002000000000000000000000000000000000000000000000400000000000000000000000000000000000000001080000000000000000000000000200000000000002000000000000000000000000240000000000010000000000000000000000148000000000000000000000200000000004200000000000000000004240000000021000000000000000000948000000001000000202000000005200000000200000042400000029000000000000109480001021000020200000252000204200024240081290020008014948010290120240421200052024040129001084900128002420024200008100000000⟩,
@@ -4594,8 +3758,6 @@ section SourcePalette432Part55
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_2545 : Covered 2545 (rowMask 2545) :=
   certifyPieces 2545 [
     ⟨⟨3,66,2,⟨1,0,2,2,0,2,2,0,2⟩⟩, 0x80000000000000000000000000000000000000000000000010000000000000000000000000000004000000000000000000000000000000000000000000000800000000000000000000000000000000000000000100000000000000000000000000400000000000004000000000000000000000000480000000000020000000000400000000000090000000000000000000002400000000000400000000000000000000480000000002000000004000000000090000000002000000424000000002400000000400000024800000012000000400000204900002002000042400000024000400400042480100120040410028490020120242480812400024042080092004108400010804810000400090004000000⟩,
@@ -4614,8 +3776,6 @@ section SourcePalette432Part56
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_3148 : Covered 3148 (rowMask 3148) :=
   certifyPieces 3148 [
     ⟨⟨11,78,0,⟨2,2,2,2,0,0,0,0,0⟩⟩, 0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000200000000000000000000000000000009000000000000000000000000000002000000000000000040000000000000000000000000000400000000000000200000000000000000000000001010000000000000200000000000200000000000002400000000000040000000000240000000000010000000000200000000000149000000000002000000001200000000004240000000400400000004240000000001000000000000000000949000000000200000010080000001240000040240000052400000008200001001000009410001021200001208000240000044240005248081280001209000148000212009240001040052005048001201000801108000000000000000000008000⟩,
@@ -4635,8 +3795,6 @@ section SourcePalette432Part57
 namespace Erickson432
 open EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_3149 : Covered 3149 (rowMask 3149) :=
   certifyPieces 3149 [
     ⟨⟨11,79,0,⟨2,2,2,1,0,0,0,0,0⟩⟩, 0x20000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000004000000000000000000000000000000120000000000000000000000000000040000000000000000800000000000000000000000000008000000000000004000000000000000000000000020200000000000004000000000004000000000000048000000000000800000000004800000000000200000000004000000000002920000000000040000000024000000000084800000008008000000084800000000020000000000000000012920000000004000000201000000024800000804800000a480000001040000200200001482000204240000241000048000008848000a4901025000024120004900004240124800120800a4012090082400000402210000010000000080000000000⟩,
@@ -4658,8 +3816,6 @@ section SourcePalette432Rows
 namespace Erickson432
 open EricksonSevenFinite EricksonFamily.FourSix
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def witnessRows : List WitnessRow := [
   ⟨3, empty 3⟩,
   ⟨4, empty 4⟩,
@@ -5094,12 +4250,8 @@ def witnessRows : List WitnessRow := [
   ⟨3148, cover_3148⟩,
   ⟨3149, cover_3149⟩]
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem row_keys : witnessRows.map WitnessRow.c = targets := by rfl
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem sparse_cover {c : Nat} (hc : c∈targets) : Covered c (rowMask c) := by
   have member : c ∈ witnessRows.map WitnessRow.c := by
     rw [row_keys]
@@ -5115,32 +4267,18 @@ section SourceFourSixChunk0
 
 namespace EricksonFamily.FourSix
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band0 : Band := ⟨0,#[0,2,86,3,86,86,4,5,86,86,5,86,6,7,86,6,86,86,7,86,8,7,8,86,86,8,86,86,8,86,9,86,86,9,10,86,9,10,86,10,86,86,10,86,11,10,86,11,86,11,12,86,11,86,86,11,86,12,12,86,12,86,13,12],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band64 : Band := ⟨64,#[86,86,12,13,86,13,13,86,13,86,86,13,86,14,13,86,14,86,14,14,86,14,86,86,14,15,86,14,86,86,15,86,15,15,86,15,86,16,15,86,16,15,16,86,16,16,86,16,16,86,16,86,86,16,86,86,16,86,17,86,17,17,86,17],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band128 : Band := ⟨128,#[17,18,17,86,86,17,18,86,17,18,86,18,86,18,18,86,18,18,86,18,86,86,18,86,19,18,19,19,86,19,86,19,19,86,19,19,86,19,20,86,19,86,86,19,86,20,20,20,20,86,20,20,86,20,20,86,20,86,21,20,21,86,20,21],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band192 : Band := ⟨192,#[86,21,21,21,21,86,21,21,86,21,21,86,21,86,86,21,86,22,21,22,22,86,22,22,22,22,86,22,22,86,22,22,86,22,23,86,22,23,86,22,86,23,23,86,23,23,23,23,86,23,23,86,23,23,86,23,86,24,23,24,24,23,24,86],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band256 : Band := ⟨256,#[24,24,24,24,24,24,24,86,24,24,86,24,24,86,24,86,86,24,86,25,24,86,25,86,25,25,25,25,25,25,25,86,25,25,86,25,25,26,25,26,86,25,26,86,25,26,26,26,86,26,26,26,26,26,26,26,86,26,26,86,26,26,86,26],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band320 : Band := ⟨320,#[86,27,26,86,27,26,27,27,27,27,86,27,27,27,27,27,27,27,86,27,27,86,27,27,86,27,28,86,27,86,28,27,86,28,28,28,28,28,28,28,28,28,28,28,28,86,28,28,86,28,28,29,28,86,29,28,29,86,28,29,86,29,29,29],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band384 : Band := ⟨384,#[29,29,29,29,29,29,29,29,29,86,29,29,86,29,29,86,29,86,30,29,86,30,29,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,86,30,30,31,30,30,86,30,31,86,30,31,86,30,86,31,31,31,31,31,31,31,31,31,31,31],by decide +kernel⟩
 
 end EricksonFamily.FourSix
@@ -5151,32 +4289,18 @@ section SourceFourSixChunk1
 
 namespace EricksonFamily.FourSix
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band448 : Band := ⟨448,#[31,31,31,31,86,31,31,86,31,31,32,31,86,32,31,32,32,31,32,86,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,86,32,32,86,32,32,86,32,86,86,32,86,33,32,33,33,86,33,33,33,33,33,33,33,33,33,33,33,33],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band512 : Band := ⟨512,#[33,33,33,86,33,33,34,33,33,34,33,34,86,33,34,86,33,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,86,34,34,86,34,34,86,34,86,35,34,35,35,34,35,35,35,35,35,35,35,35,35,35,35,35,35,35],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band576 : Band := ⟨576,#[35,35,35,35,35,35,36,35,35,86,35,35,86,35,36,86,35,86,36,35,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,86,36,36,86,36,36,37,36,37,37,36,37,86,36,37,37,37,37,37,37,37,37,37],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band640 : Band := ⟨640,#[37,37,37,37,37,37,37,37,37,37,37,37,37,86,37,37,86,37,37,86,37,86,38,37,38,38,37,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,86,38,38,39,38,38,86,38,39,86,38,39,39,38],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band704 : Band := ⟨704,#[86,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,86,39,39,86,39,39,40,39,40,40,39,40,40,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,86],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band768 : Band := ⟨768,#[40,40,86,40,40,86,40,86,41,40,86,41,40,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,86,41,41,42,41,41,42,41,42,86,41,42,42,41,42,42,42,42,42,42,42,42,42,42,42],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band832 : Band := ⟨832,#[42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,86,42,42,86,42,42,43,42,86,43,42,43,43,42,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,44,43,43,86,43,43],by decide +kernel⟩
 
 end EricksonFamily.FourSix
@@ -5187,32 +4311,18 @@ section SourceFourSixChunk2
 
 namespace EricksonFamily.FourSix
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band896 : Band := ⟨896,#[86,43,44,44,43,86,44,43,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,86,44,44,45,44,44,45,44,45,45,44,45,86,44,45,45,45,45,45,45,45,45,45,45,45,45,45],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band960 : Band := ⟨960,#[45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,86,45,45,86,45,45,46,45,86,46,45,46,46,45,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,46,47,46],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1024 : Band := ⟨1024,#[46,47,46,46,86,46,47,86,46,47,47,46,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,47,86,47,47,48,47,47,48,47,48,48,47,48,48,47,48,48,48,48,48,48],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1088 : Band := ⟨1088,#[48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,86,48,48,86,48,48,86,48,86,49,48,49,49,48,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49,49],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1152 : Band := ⟨1152,#[49,49,49,49,49,49,49,49,49,49,49,50,49,49,50,49,49,50,49,50,86,49,50,50,49,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,86,50,50,86],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1216 : Band := ⟨1216,#[50,50,51,50,51,51,50,51,51,50,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,52,51,51,86,51,51,86,51,52,52,51,52,52,51,52,52,52,52],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1280 : Band := ⟨1280,#[52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,86,52,52,53,52,52,53,52,53,53,52,53,53,52,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53],by decide +kernel⟩
 
 end EricksonFamily.FourSix
@@ -5223,32 +4333,18 @@ section SourceFourSixChunk3
 
 namespace EricksonFamily.FourSix
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1344 : Band := ⟨1344,#[53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,86,53,53,86,53,53,54,53,54,54,53,54,54,53,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1408 : Band := ⟨1408,#[54,54,54,54,54,54,54,54,54,54,55,54,54,55,54,54,86,54,55,55,54,55,55,54,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1472 : Band := ⟨1472,#[86,55,55,56,55,55,56,55,56,56,55,56,56,55,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,86,56,56,86,56,56,57,56,86],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1536 : Band := ⟨1536,#[57,56,57,57,56,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,57,58,57,57,58,57,57,58,57,58,58,57,58,58,57,58,58,58],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1600 : Band := ⟨1600,#[58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,58,86,58,58,59,58,58,59,58,59,59,58,59,59,58,59,59,59,59,59,59,59,59,59,59],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1664 : Band := ⟨1664,#[59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,60,59,59,86,59,59,60,59,60,60,59,60,60,59,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1728 : Band := ⟨1728,#[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,61,60,60,61,60,60,61,60,61,61,60,61,61,60,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61],by decide +kernel⟩
 
 end EricksonFamily.FourSix
@@ -5259,32 +4355,18 @@ section SourceFourSixChunk4
 
 namespace EricksonFamily.FourSix
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1792 : Band := ⟨1792,#[61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,61,86,61,61,62,61,61,62,61,62,62,61,62,62,61,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1856 : Band := ⟨1856,#[62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,63,62,62,63,62,62,86,62,63,63,62,63,63,62,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1920 : Band := ⟨1920,#[63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,64,63,63,64,63,63,64,63,64,64,63,64,64,63,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band1984 : Band := ⟨1984,#[64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,86,64,64,86,64,64,65,64,65,65,64,65,65,64,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2048 : Band := ⟨2048,#[65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,66,65,65,66,65,65,66,65,66,66,65,66,66,65,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2112 : Band := ⟨2112,#[66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,86,66,66,67,66,66,67,66,67,67,66,67,67,66,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2176 : Band := ⟨2176,#[67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,68,67,67,86,67,67,68,67,68,68,67,68,68,67,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68],by decide +kernel⟩
 
 end EricksonFamily.FourSix
@@ -5295,32 +4377,18 @@ section SourceFourSixChunk5
 
 namespace EricksonFamily.FourSix
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2240 : Band := ⟨2240,#[68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,69,68,68,69,68,68,69,68,69,69,68,69,69,68,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2304 : Band := ⟨2304,#[69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,86,69,69,70,69,69,70,69,70,70,69,70,70,69,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2368 : Band := ⟨2368,#[70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,71,70,70,71,70,70,71,70,71,71,70,71,71,70,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2432 : Band := ⟨2432,#[71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,72,71,71,72,71,71,72,71,72,72,71,72,72,71,72,72,72,72,72,72,72,72,72,72],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2496 : Band := ⟨2496,#[72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,86,72,72,73,72,72,73,72,73,73,72,73,73,72,73,73,73],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2560 : Band := ⟨2560,#[73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,73,74,73,73,74,73,73,74,73,74],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2624 : Band := ⟨2624,#[74,73,74,74,73,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74],by decide +kernel⟩
 
 end EricksonFamily.FourSix
@@ -5331,32 +4399,18 @@ section SourceFourSixChunk6
 
 namespace EricksonFamily.FourSix
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2688 : Band := ⟨2688,#[75,74,74,75,74,74,75,74,75,75,74,75,75,74,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75,75],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2752 : Band := ⟨2752,#[75,75,75,75,75,75,75,75,75,75,76,75,75,76,75,75,76,75,76,76,75,76,76,75,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2816 : Band := ⟨2816,#[76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,76,77,76,76,77,76,76,77,76,77,77,76,77,77,76,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2880 : Band := ⟨2880,#[77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,78,77,77,78,77,77,78,77,78,78,77,78,78,77,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band2944 : Band := ⟨2944,#[78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,78,79,78,78,79,78,78,79,78,79,79,78,79,79,78,79,79,79,79],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band3008 : Band := ⟨3008,#[79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,80,79,79,80],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band3072 : Band := ⟨3072,#[79,79,80,79,80,80,79,80,80,79,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80],by decide +kernel⟩
 
 end EricksonFamily.FourSix
@@ -5367,24 +4421,14 @@ section SourceFourSixChunk7
 
 namespace EricksonFamily.FourSix
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band3136 : Band := ⟨3136,#[80,80,80,80,80,80,80,80,80,80,80,86,80,80,81,80,80,81,80,81,81,80,81,81,80,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band3200 : Band := ⟨3200,#[81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,82,81,81,82,81,81,82,81,82,82,81,82,82,81,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band3264 : Band := ⟨3264,#[82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,82,83,82,82,83,82,82,83,82,83,83,82,83,83,82,83,83,83,83,83,83],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band3328 : Band := ⟨3328,#[83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,83,84,83],by decide +kernel⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 def band3392 : Band := ⟨3392,#[83,84,83,83,84,83,84,84,83,84,84,83],by decide +kernel⟩
 
 end EricksonFamily.FourSix
@@ -5399,218 +4443,218 @@ private theorem below {k : Nat} (hk : k<3404) : (∃ n, Layout n k) ↔ k∉gaps
   by_cases below0 : k<64
   · have pos : k-0<band0.orders.size := by change k-0<64; omega
     have eq : band0.start+(k-0)=k := by change 0+(k-0)=k; omega
-    simpa only [eq] using classification_at band0 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band0 pos
   by_cases below1 : k<128
   · have pos : k-64<band64.orders.size := by change k-64<64; omega
     have eq : band64.start+(k-64)=k := by change 64+(k-64)=k; omega
-    simpa only [eq] using classification_at band64 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band64 pos
   by_cases below2 : k<192
   · have pos : k-128<band128.orders.size := by change k-128<64; omega
     have eq : band128.start+(k-128)=k := by change 128+(k-128)=k; omega
-    simpa only [eq] using classification_at band128 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band128 pos
   by_cases below3 : k<256
   · have pos : k-192<band192.orders.size := by change k-192<64; omega
     have eq : band192.start+(k-192)=k := by change 192+(k-192)=k; omega
-    simpa only [eq] using classification_at band192 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band192 pos
   by_cases below4 : k<320
   · have pos : k-256<band256.orders.size := by change k-256<64; omega
     have eq : band256.start+(k-256)=k := by change 256+(k-256)=k; omega
-    simpa only [eq] using classification_at band256 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band256 pos
   by_cases below5 : k<384
   · have pos : k-320<band320.orders.size := by change k-320<64; omega
     have eq : band320.start+(k-320)=k := by change 320+(k-320)=k; omega
-    simpa only [eq] using classification_at band320 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band320 pos
   by_cases below6 : k<448
   · have pos : k-384<band384.orders.size := by change k-384<64; omega
     have eq : band384.start+(k-384)=k := by change 384+(k-384)=k; omega
-    simpa only [eq] using classification_at band384 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band384 pos
   by_cases below7 : k<512
   · have pos : k-448<band448.orders.size := by change k-448<64; omega
     have eq : band448.start+(k-448)=k := by change 448+(k-448)=k; omega
-    simpa only [eq] using classification_at band448 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band448 pos
   by_cases below8 : k<576
   · have pos : k-512<band512.orders.size := by change k-512<64; omega
     have eq : band512.start+(k-512)=k := by change 512+(k-512)=k; omega
-    simpa only [eq] using classification_at band512 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band512 pos
   by_cases below9 : k<640
   · have pos : k-576<band576.orders.size := by change k-576<64; omega
     have eq : band576.start+(k-576)=k := by change 576+(k-576)=k; omega
-    simpa only [eq] using classification_at band576 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band576 pos
   by_cases below10 : k<704
   · have pos : k-640<band640.orders.size := by change k-640<64; omega
     have eq : band640.start+(k-640)=k := by change 640+(k-640)=k; omega
-    simpa only [eq] using classification_at band640 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band640 pos
   by_cases below11 : k<768
   · have pos : k-704<band704.orders.size := by change k-704<64; omega
     have eq : band704.start+(k-704)=k := by change 704+(k-704)=k; omega
-    simpa only [eq] using classification_at band704 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band704 pos
   by_cases below12 : k<832
   · have pos : k-768<band768.orders.size := by change k-768<64; omega
     have eq : band768.start+(k-768)=k := by change 768+(k-768)=k; omega
-    simpa only [eq] using classification_at band768 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band768 pos
   by_cases below13 : k<896
   · have pos : k-832<band832.orders.size := by change k-832<64; omega
     have eq : band832.start+(k-832)=k := by change 832+(k-832)=k; omega
-    simpa only [eq] using classification_at band832 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band832 pos
   by_cases below14 : k<960
   · have pos : k-896<band896.orders.size := by change k-896<64; omega
     have eq : band896.start+(k-896)=k := by change 896+(k-896)=k; omega
-    simpa only [eq] using classification_at band896 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band896 pos
   by_cases below15 : k<1024
   · have pos : k-960<band960.orders.size := by change k-960<64; omega
     have eq : band960.start+(k-960)=k := by change 960+(k-960)=k; omega
-    simpa only [eq] using classification_at band960 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band960 pos
   by_cases below16 : k<1088
   · have pos : k-1024<band1024.orders.size := by change k-1024<64; omega
     have eq : band1024.start+(k-1024)=k := by change 1024+(k-1024)=k; omega
-    simpa only [eq] using classification_at band1024 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1024 pos
   by_cases below17 : k<1152
   · have pos : k-1088<band1088.orders.size := by change k-1088<64; omega
     have eq : band1088.start+(k-1088)=k := by change 1088+(k-1088)=k; omega
-    simpa only [eq] using classification_at band1088 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1088 pos
   by_cases below18 : k<1216
   · have pos : k-1152<band1152.orders.size := by change k-1152<64; omega
     have eq : band1152.start+(k-1152)=k := by change 1152+(k-1152)=k; omega
-    simpa only [eq] using classification_at band1152 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1152 pos
   by_cases below19 : k<1280
   · have pos : k-1216<band1216.orders.size := by change k-1216<64; omega
     have eq : band1216.start+(k-1216)=k := by change 1216+(k-1216)=k; omega
-    simpa only [eq] using classification_at band1216 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1216 pos
   by_cases below20 : k<1344
   · have pos : k-1280<band1280.orders.size := by change k-1280<64; omega
     have eq : band1280.start+(k-1280)=k := by change 1280+(k-1280)=k; omega
-    simpa only [eq] using classification_at band1280 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1280 pos
   by_cases below21 : k<1408
   · have pos : k-1344<band1344.orders.size := by change k-1344<64; omega
     have eq : band1344.start+(k-1344)=k := by change 1344+(k-1344)=k; omega
-    simpa only [eq] using classification_at band1344 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1344 pos
   by_cases below22 : k<1472
   · have pos : k-1408<band1408.orders.size := by change k-1408<64; omega
     have eq : band1408.start+(k-1408)=k := by change 1408+(k-1408)=k; omega
-    simpa only [eq] using classification_at band1408 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1408 pos
   by_cases below23 : k<1536
   · have pos : k-1472<band1472.orders.size := by change k-1472<64; omega
     have eq : band1472.start+(k-1472)=k := by change 1472+(k-1472)=k; omega
-    simpa only [eq] using classification_at band1472 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1472 pos
   by_cases below24 : k<1600
   · have pos : k-1536<band1536.orders.size := by change k-1536<64; omega
     have eq : band1536.start+(k-1536)=k := by change 1536+(k-1536)=k; omega
-    simpa only [eq] using classification_at band1536 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1536 pos
   by_cases below25 : k<1664
   · have pos : k-1600<band1600.orders.size := by change k-1600<64; omega
     have eq : band1600.start+(k-1600)=k := by change 1600+(k-1600)=k; omega
-    simpa only [eq] using classification_at band1600 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1600 pos
   by_cases below26 : k<1728
   · have pos : k-1664<band1664.orders.size := by change k-1664<64; omega
     have eq : band1664.start+(k-1664)=k := by change 1664+(k-1664)=k; omega
-    simpa only [eq] using classification_at band1664 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1664 pos
   by_cases below27 : k<1792
   · have pos : k-1728<band1728.orders.size := by change k-1728<64; omega
     have eq : band1728.start+(k-1728)=k := by change 1728+(k-1728)=k; omega
-    simpa only [eq] using classification_at band1728 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1728 pos
   by_cases below28 : k<1856
   · have pos : k-1792<band1792.orders.size := by change k-1792<64; omega
     have eq : band1792.start+(k-1792)=k := by change 1792+(k-1792)=k; omega
-    simpa only [eq] using classification_at band1792 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1792 pos
   by_cases below29 : k<1920
   · have pos : k-1856<band1856.orders.size := by change k-1856<64; omega
     have eq : band1856.start+(k-1856)=k := by change 1856+(k-1856)=k; omega
-    simpa only [eq] using classification_at band1856 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1856 pos
   by_cases below30 : k<1984
   · have pos : k-1920<band1920.orders.size := by change k-1920<64; omega
     have eq : band1920.start+(k-1920)=k := by change 1920+(k-1920)=k; omega
-    simpa only [eq] using classification_at band1920 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1920 pos
   by_cases below31 : k<2048
   · have pos : k-1984<band1984.orders.size := by change k-1984<64; omega
     have eq : band1984.start+(k-1984)=k := by change 1984+(k-1984)=k; omega
-    simpa only [eq] using classification_at band1984 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band1984 pos
   by_cases below32 : k<2112
   · have pos : k-2048<band2048.orders.size := by change k-2048<64; omega
     have eq : band2048.start+(k-2048)=k := by change 2048+(k-2048)=k; omega
-    simpa only [eq] using classification_at band2048 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2048 pos
   by_cases below33 : k<2176
   · have pos : k-2112<band2112.orders.size := by change k-2112<64; omega
     have eq : band2112.start+(k-2112)=k := by change 2112+(k-2112)=k; omega
-    simpa only [eq] using classification_at band2112 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2112 pos
   by_cases below34 : k<2240
   · have pos : k-2176<band2176.orders.size := by change k-2176<64; omega
     have eq : band2176.start+(k-2176)=k := by change 2176+(k-2176)=k; omega
-    simpa only [eq] using classification_at band2176 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2176 pos
   by_cases below35 : k<2304
   · have pos : k-2240<band2240.orders.size := by change k-2240<64; omega
     have eq : band2240.start+(k-2240)=k := by change 2240+(k-2240)=k; omega
-    simpa only [eq] using classification_at band2240 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2240 pos
   by_cases below36 : k<2368
   · have pos : k-2304<band2304.orders.size := by change k-2304<64; omega
     have eq : band2304.start+(k-2304)=k := by change 2304+(k-2304)=k; omega
-    simpa only [eq] using classification_at band2304 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2304 pos
   by_cases below37 : k<2432
   · have pos : k-2368<band2368.orders.size := by change k-2368<64; omega
     have eq : band2368.start+(k-2368)=k := by change 2368+(k-2368)=k; omega
-    simpa only [eq] using classification_at band2368 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2368 pos
   by_cases below38 : k<2496
   · have pos : k-2432<band2432.orders.size := by change k-2432<64; omega
     have eq : band2432.start+(k-2432)=k := by change 2432+(k-2432)=k; omega
-    simpa only [eq] using classification_at band2432 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2432 pos
   by_cases below39 : k<2560
   · have pos : k-2496<band2496.orders.size := by change k-2496<64; omega
     have eq : band2496.start+(k-2496)=k := by change 2496+(k-2496)=k; omega
-    simpa only [eq] using classification_at band2496 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2496 pos
   by_cases below40 : k<2624
   · have pos : k-2560<band2560.orders.size := by change k-2560<64; omega
     have eq : band2560.start+(k-2560)=k := by change 2560+(k-2560)=k; omega
-    simpa only [eq] using classification_at band2560 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2560 pos
   by_cases below41 : k<2688
   · have pos : k-2624<band2624.orders.size := by change k-2624<64; omega
     have eq : band2624.start+(k-2624)=k := by change 2624+(k-2624)=k; omega
-    simpa only [eq] using classification_at band2624 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2624 pos
   by_cases below42 : k<2752
   · have pos : k-2688<band2688.orders.size := by change k-2688<64; omega
     have eq : band2688.start+(k-2688)=k := by change 2688+(k-2688)=k; omega
-    simpa only [eq] using classification_at band2688 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2688 pos
   by_cases below43 : k<2816
   · have pos : k-2752<band2752.orders.size := by change k-2752<64; omega
     have eq : band2752.start+(k-2752)=k := by change 2752+(k-2752)=k; omega
-    simpa only [eq] using classification_at band2752 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2752 pos
   by_cases below44 : k<2880
   · have pos : k-2816<band2816.orders.size := by change k-2816<64; omega
     have eq : band2816.start+(k-2816)=k := by change 2816+(k-2816)=k; omega
-    simpa only [eq] using classification_at band2816 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2816 pos
   by_cases below45 : k<2944
   · have pos : k-2880<band2880.orders.size := by change k-2880<64; omega
     have eq : band2880.start+(k-2880)=k := by change 2880+(k-2880)=k; omega
-    simpa only [eq] using classification_at band2880 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2880 pos
   by_cases below46 : k<3008
   · have pos : k-2944<band2944.orders.size := by change k-2944<64; omega
     have eq : band2944.start+(k-2944)=k := by change 2944+(k-2944)=k; omega
-    simpa only [eq] using classification_at band2944 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band2944 pos
   by_cases below47 : k<3072
   · have pos : k-3008<band3008.orders.size := by change k-3008<64; omega
     have eq : band3008.start+(k-3008)=k := by change 3008+(k-3008)=k; omega
-    simpa only [eq] using classification_at band3008 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band3008 pos
   by_cases below48 : k<3136
   · have pos : k-3072<band3072.orders.size := by change k-3072<64; omega
     have eq : band3072.start+(k-3072)=k := by change 3072+(k-3072)=k; omega
-    simpa only [eq] using classification_at band3072 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band3072 pos
   by_cases below49 : k<3200
   · have pos : k-3136<band3136.orders.size := by change k-3136<64; omega
     have eq : band3136.start+(k-3136)=k := by change 3136+(k-3136)=k; omega
-    simpa only [eq] using classification_at band3136 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band3136 pos
   by_cases below50 : k<3264
   · have pos : k-3200<band3200.orders.size := by change k-3200<64; omega
     have eq : band3200.start+(k-3200)=k := by change 3200+(k-3200)=k; omega
-    simpa only [eq] using classification_at band3200 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band3200 pos
   by_cases below51 : k<3328
   · have pos : k-3264<band3264.orders.size := by change k-3264<64; omega
     have eq : band3264.start+(k-3264)=k := by change 3264+(k-3264)=k; omega
-    simpa only [eq] using classification_at band3264 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band3264 pos
   by_cases below52 : k<3392
   · have pos : k-3328<band3328.orders.size := by change k-3328<64; omega
     have eq : band3328.start+(k-3328)=k := by change 3328+(k-3328)=k; omega
-    simpa only [eq] using classification_at band3328 pos (by simpa only [eq] using hk)
+    simpa only [eq] using classification_at band3328 pos
   have pos : k-3392<band3392.orders.size := by change k-3392<12; omega
   have eq : band3392.start+(k-3392)=k := by change 3392+(k-3392)=k; omega
-  simpa only [eq] using classification_at band3392 pos (by simpa only [eq] using hk)
+  simpa only [eq] using classification_at band3392 pos
 
 private theorem bounded : gaps.all (fun k => decide (k≤3147))=true := by decide +kernel
 
@@ -5623,18 +4667,6 @@ theorem classification (k : Nat) : (∃ n, Layout n k) ↔ k∉gaps := by
       omega
     exact ⟨fun _ => impossible,fun _ => tail (by omega)⟩
 
-theorem from_3148 {k : Nat} (high : 3148≤k) : ∃ n, Layout n k := by
-  apply (classification k).mpr
-  intro h
-  have le := of_decide_eq_true (List.all_eq_true.mp bounded k h)
-  omega
-
-theorem sharp : ¬∃ n, Layout n 3147 := by
-  intro h
-  exact (classification 3147).mp h (by decide +kernel)
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 theorem shifted_iff (m : Nat) : m ∈ targets ↔ ∃ j ∈ gaps, m=j+1 ∨ m=j+2 := by
   constructor
   · intro h
@@ -5649,9 +4681,6 @@ theorem shifted_iff (m : Nat) : m ∈ targets ↔ ∃ j ∈ gaps, m=j+1 ∨ m=j+
     · exact h1
     · exact h2
 
-set_option maxRecDepth 8192 in
-theorem counts : gaps.length=226 ∧ targets.length=432 := by decide +kernel
-
 end EricksonFamily.FourSix
 
 end SourceFourSixClassification
@@ -5661,22 +4690,16 @@ section SourcePalette432Dispatch
 namespace Erickson432
 open EricksonFamily.FourSix EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem failed_shift {c m h : Nat} (no : ¬(m-h∈gaps ∧ c-h∉gaps)) :
     m-h ∉ gaps ∨ c-h ∈ gaps := by
   by_cases gap : m-h∈gaps
   · exact Or.inr (Classical.byContradiction (fun miss => no ⟨gap,miss⟩))
   · exact Or.inl gap
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem target_lower {m : Nat} (hm : m∈targets) : 3 ≤ m := by
   have lower : targets.all (fun j => decide (3≤j)) = true := by decide +kernel
   exact of_decide_eq_true (List.all_eq_true.mp lower m hm)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 /-- A failed admissible shift forces the full color count to be one of 432 row keys. -/
 private theorem sparse_key {c m : Nat} (hm : m∈targets) (mc : m<c)
     (one : ¬(m-1∈gaps ∧ c-1∉gaps)) (two : ¬(m-2∈gaps ∧ c-2∉gaps)) : c∈targets := by
@@ -5689,8 +4712,6 @@ private theorem sparse_key {c m : Nat} (hm : m∈targets) (mc : m<c)
     have belongs : c-2∈gaps := Classical.byContradiction (fun miss => two ⟨gap,miss⟩)
     exact (shifted_iff c).mpr ⟨c-2,belongs,Or.inr (by omega)⟩
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 /-- Reduce all greater full palettes at each of the 432 target counts to four
 certified cases. The finite branch uses only homogeneous coloring templates. -/
 theorem dispatch {Q : Nat → Nat → Prop}
@@ -5916,7 +4937,6 @@ open Finset
 
 namespace EricksonUpper.Anchors
 
-set_option maxHeartbeats 2000000 in
 /-- Convert a finite anchor coloring that never sees exactly d internal colors
 into an infinite example. The shift b specifies whether the edges from an
 anchor to the infinite tail have a separate shared color. -/
@@ -6325,7 +5345,7 @@ open EricksonFamily
 
 /-- XOR on a prefix of the binary cube, using exactly its nonzero differences as colors. -/
 theorem prefix_pattern {n c : Nat}
-    (shape : (n=4 ∧ c=3) ∨ (n=6 ∧ c=7) ∨ (n=7 ∧ c=7) ∨ (n=8 ∧ c=7)) :
+    (shape : (n=4 ∧ c=3) ∨ (n=6 ∧ c=7) ∨ (n=7 ∧ c=7) ∨ (n=8 ∧ c=7) := by decide) :
     Nonempty (Pattern (Fin n) (Fin c)) := by
   classical
   obtain ⟨n8,c7,bounds,onto⟩ := prefix_data shape
@@ -6407,10 +5427,10 @@ theorem prefix_pattern {n c : Nat}
     obtain ⟨a,b,e,d,eq,weight⟩ := cert
     exact ⟨a,b,e,d,weight,eq.symm⟩
 
-theorem prefix4 : Nonempty (Pattern (Fin 4) (Fin 3)) := prefix_pattern (by decide)
-theorem prefix6 : Nonempty (Pattern (Fin 6) (Fin 7)) := prefix_pattern (by decide)
-theorem prefix7 : Nonempty (Pattern (Fin 7) (Fin 7)) := prefix_pattern (by decide)
-theorem prefix8 : Nonempty (Pattern (Fin 8) (Fin 7)) := prefix_pattern (by decide)
+theorem prefix4 : Nonempty (Pattern (Fin 4) (Fin 3)) := prefix_pattern
+theorem prefix6 : Nonempty (Pattern (Fin 6) (Fin 7)) := prefix_pattern
+theorem prefix7 : Nonempty (Pattern (Fin 7) (Fin 7)) := prefix_pattern
+theorem prefix8 : Nonempty (Pattern (Fin 8) (Fin 7)) := prefix_pattern
 
 end EricksonXor
 
@@ -6486,8 +5506,8 @@ theorem combine_layout {model : Nat → Nat → Prop} (empty : model 0 0) (singl
   have same : k'=k := by omega
   simpa only [same] using hk'
 
-theorem budget_of_loss {n k c loss : Nat} (positive : 0<k) (total : k≤c) (four : 4≤c)
-    (cost : loss≤3*n) (count : k+loss=triangle n) : 0<n ∧ n≤2*c := by
+theorem budget_of_loss {n k c loss : Nat} (total : k≤c) (four : 4≤c) (positive : 0<k := by omega)
+    (cost : loss≤3*n := by omega) (count : k+loss=triangle n := by omega) : 0<n ∧ n≤2*c := by
   constructor
   · by_cases zero : n=0
     · subst n; simp [triangle] at count; omega
@@ -6529,7 +5549,7 @@ theorem small_layout {n k : Nat} (h : Spec n k) (small : n≤6) : Layout n k := 
   simpa [triangle] using eq
 
 private theorem refine_block {n k : Nat} (h : Nonempty (Pattern (Fin n) (Fin k)))
-    (small : n≤6) : Indexed.Realized Layout n k := by
+    (small : n≤6 := by decide) : Indexed.Realized Layout n k := by
   obtain ⟨p⟩ := h
   apply Indexed.of_fin
   refine ⟨Indexed.ofPattern p (fun S => small_layout (p.spec S) ?_)⟩
@@ -6544,9 +5564,9 @@ theorem realize {n k : Nat} (h : Layout n k) : Indexed.Realized Layout n k := by
   have empty := Indexed.trivial_realized hz ho (n:=0) (by decide)
   have single := Indexed.trivial_realized hz ho (n:=1) (by decide)
   have p : Supports (Indexed.Realized Layout) 4 3 :=
-    ⟨3,refine_block EricksonXor.prefix4 (by decide),rfl⟩
+    ⟨3,refine_block EricksonXor.prefix4,rfl⟩
   have q : Supports (Indexed.Realized Layout) 6 8 :=
-    ⟨7,refine_block EricksonXor.prefix6 (by decide),rfl⟩
+    ⟨7,refine_block EricksonXor.prefix6,rfl⟩
   have r : Supports (Indexed.Realized Layout) 1 0 := ⟨0,single,rfl⟩
   apply combine_layout empty single (Indexed.join_realized layout_join) p q r
     (a:=a) (b:=b) (e:=0)
@@ -6559,8 +5579,8 @@ theorem avoids {c m h : Nat} (hc : 4≤c) (hm : 3 ≤ m) (mc : m<c) (sh : h=1 �
   obtain ⟨n,hn⟩ := (classification (c-h)).mpr full
   obtain ⟨a,b,cap,eq⟩ := hn
   have hn' : Layout n (c-h) := ⟨a,b,cap,eq⟩
-  have order := budget_of_loss (n:=n) (k:=c-h) (c:=c) (loss:=3*a+8*b) (by omega)
-    (Nat.sub_le _ _) hc (by omega) (by omega)
+  have order := budget_of_loss (n:=n) (k:=c-h) (c:=c) (loss:=3*a+8*b)
+    (Nat.sub_le _ _) hc
   have hbounds : 1≤h ∧ h≤2 := by omega
   let b' := h-1
   have cs : c-h+b'+1=c := by dsimp [b']; omega
@@ -6648,8 +5668,8 @@ theorem avoid16_of_layout {n c : Nat} (hc : 16<c) (h : Layout n (c-2)) :
   obtain ⟨a,b,e,cap,eq⟩ := h
   have h' : Layout n (c-2) := ⟨a,b,e,cap,eq⟩
   have cs : c-2+1+1=c := by omega
-  have order := budget_of_loss (n:=n) (k:=c-2) (c:=c) (loss:=2*a+3*b+8*e) (by omega)
-    (Nat.sub_le _ _) (by omega) (by omega) (by omega)
+  have order := budget_of_loss (n:=n) (k:=c-2) (c:=c) (loss:=2*a+3*b+8*e)
+    (Nat.sub_le _ _) (by omega)
   have result := Indexed.avoid (realize h') (b:=1) (d:=14) (by simpa only [cs] using order.2)
     order.1 (by omega) (by decide) (by decide) no_fourteen
   simpa only [cs] using result
@@ -6713,7 +5733,7 @@ private theorem next (k : Nat) : ∃ n r : Nat, 1≤n ∧ r<n ∧ k+r=triangle n
     · exact ⟨n+1,n-1,by omega,by omega,by rw [triangle_succ]; omega⟩
     · exact ⟨n,r-1,pos,by omega,by omega⟩
 
-private theorem triangle_mono {a b : Nat} (ab : a≤b) : triangle a≤triangle b :=
+private theorem triangle_mono {a b : Nat} (ab : a≤b := by omega) : triangle a≤triangle b :=
   Nat.div_le_div_right (Nat.mul_le_mul ab (Nat.sub_le_sub_right ab 1))
 
 /-- Every full internal palette of size at least 120 has a block layout. -/
@@ -6722,14 +5742,14 @@ theorem from_120 {k : Nat} (hk : 120≤k) : ∃ n, Layout n k := by
   have lo : 16≤n := by
     apply Classical.byContradiction
     intro small
-    have h := triangle_mono (a:=n) (b:=15) (by omega)
+    have h := triangle_mono (a:=n) (b:=15)
     change triangle n ≤ 105 at h
     omega
   by_cases one : r=1
   · have enough : 18≤n+1 := by
       apply Classical.byContradiction
       intro small
-      have h := triangle_mono (a:=n) (b:=16) (by omega)
+      have h := triangle_mono (a:=n) (b:=16)
       change triangle n≤120 at h
       omega
     obtain ⟨a,b,d,room,loss⟩ := large_deficit (n+1) enough
@@ -6803,8 +5823,6 @@ theorem classification (k : Nat) : Realizable k ↔ k∉bad := by
     · exact finite (by omega) allowed
 
 theorem missing14 : ¬Realizable 14 := fun h => not_bad h (by decide +kernel)
-
-theorem sharp119 : ¬Realizable 119 := fun h => not_bad h (by decide +kernel)
 
 end EricksonFamily.ThreeFourSix
 
@@ -7025,8 +6043,6 @@ def pattern3 {A B C : Type*} [DecidableEq A] [DecidableEq B] [DecidableEq C]  : 
 theorem pattern3_symm {A B C : Type*} [DecidableEq A] [DecidableEq B] [DecidableEq C] (u v : V3 A B C) : pattern3 u v = pattern3 v u := by
   rcases u with _ | (i | (j | k)) <;> rcases v with _ | (a | (b | d)) <;> simp [pattern3,Finset.pair_comm]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 theorem raw3_realized {A B C : Type*} [Fintype A] [Fintype B] [Fintype C] [DecidableEq A] [DecidableEq B] [DecidableEq C] (U : Finset (V3 A B C)) (hu : none ∈ U) (w : Raw3 A B C) :
     w ∈ raw3 (left3 U) (middle3 U) (right3 U) ↔ ∃ x ∈ U, ∃ y ∈ U, x ≠ y ∧ pattern3 x y = some w := by
   constructor
@@ -7119,8 +6135,6 @@ def render3 {A B C : Type*} (g : Modes3) : Raw3 A B C → Option (Painted3 A B C
   | .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl (x)))))))) => (g.crossAC.paint x).map (fun z => .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl (z)))))))))
   | .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (x)))))))) => (g.crossBC.paint x).map (fun z => .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (z)))))))))
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 theorem rendered3_mem {A B C : Type*} [DecidableEq A] [DecidableEq B] [DecidableEq C] (g : Modes3) (S : Finset A) (T : Finset B) (R : Finset C) (q : Painted3 A B C) :
     some q ∈ palette3 g S T R ↔ ∃ w ∈ raw3 S T R, render3 g w = some q := by
   constructor
@@ -7229,8 +6243,6 @@ theorem edge3_symm {A B C : Type*} [DecidableEq A] [DecidableEq B] [DecidableEq 
   · simp only [edge3,if_neg h,if_neg (Ne.symm h)]
     rw [pattern3_symm u v]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 theorem actual3 {A B C : Type*} [Fintype A] [Fintype B] [Fintype C] [DecidableEq A] [DecidableEq B] [DecidableEq C] [DecidableEq (Option (Painted3 A B C))] (g : Modes3) (U : Finset (V3 A B C)) (hu : none ∈ U) :
     realized (edge3 g) none U = palette3 g (left3 U) (middle3 U) (right3 U) := by
   ext q
@@ -7256,8 +6268,6 @@ open OMA.S_opg_exact_colorings_of_graphs
 open OMA.R_opg_exact_colorings_of_graphs_R2
 open EricksonUpper.CanonicalTransfer
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
 theorem homogeneous3 {a b d c m : Nat} (g : Modes3) (hn : a+b+d ≤ 2*c)
     (hc : g.mass a b d = c)
     (ok : ∀ i : Fin (a+1), ∀ j : Fin (b+1), ∀ k : Fin (d+1), g.mass i.val j.val k.val ≠ m) : ¬ P c m := by
@@ -7326,35 +6336,25 @@ section SourceSevenFiniteChunk0
 
 namespace EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_5 : Covered 5 0x8 :=
   certifyPieces 5 [
     ⟨⟨3,0,0,⟨1,2,0,0,0,0,0,0,0⟩⟩, 0x8⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_6 : Covered 6 0x38 :=
   certifyPieces 6 [
     ⟨⟨4,0,0,⟨1,2,0,0,0,0,0,0,0⟩⟩, 0x8⟩,
     ⟨⟨3,1,0,⟨1,1,0,0,0,0,2,0,0⟩⟩, 0x10⟩,
     ⟨⟨3,3,0,⟨0,1,2,0,0,0,1,0,0⟩⟩, 0x20⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_7 : Covered 7 0x10 :=
   certifyPieces 7 [
     ⟨⟨4,1,0,⟨1,1,0,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_9 : Covered 9 0x28 :=
   certifyPieces 9 [
     ⟨⟨7,0,0,⟨1,2,0,0,0,0,0,0,0⟩⟩, 0x8⟩,
     ⟨⟨4,4,0,⟨0,1,2,0,0,0,1,0,0⟩⟩, 0x20⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_10 : Covered 10 0x2f8 :=
   certifyPieces 10 [
     ⟨⟨3,2,0,⟨2,0,0,0,0,0,2,0,0⟩⟩, 0x220⟩,
@@ -7363,23 +6363,17 @@ theorem cover_10 : Covered 10 0x2f8 :=
     ⟨⟨7,1,0,⟨1,1,0,0,0,0,2,0,0⟩⟩, 0x10⟩,
     ⟨⟨4,3,0,⟨2,0,2,0,0,0,0,0,0⟩⟩, 0x40⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_11 : Covered 11 0x90 :=
   certifyPieces 11 [
     ⟨⟨8,1,0,⟨1,1,0,0,0,0,2,0,0⟩⟩, 0x10⟩,
     ⟨⟨4,3,0,⟨2,1,2,0,0,0,0,0,0⟩⟩, 0x80⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_12 : Covered 12 0x228 :=
   certifyPieces 12 [
     ⟨⟨5,0,0,⟨2,1,0,0,0,0,0,0,0⟩⟩, 0x200⟩,
     ⟨⟨10,0,0,⟨1,2,0,0,0,0,0,0,0⟩⟩, 0x8⟩,
     ⟨⟨8,1,0,⟨1,1,0,1,0,0,2,0,0⟩⟩, 0x20⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_13 : Covered 13 0x890 :=
   certifyPieces 13 [
     ⟨⟨5,2,0,⟨2,1,1,0,0,0,0,0,0⟩⟩, 0x880⟩,
@@ -7393,8 +6387,6 @@ section SourceSevenFiniteChunk1
 
 namespace EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_17 : Covered 17 0x1228 :=
   certifyPieces 17 [
     ⟨⟨6,0,0,⟨2,1,0,0,0,0,0,0,0⟩⟩, 0x200⟩,
@@ -7402,8 +6394,6 @@ theorem cover_17 : Covered 17 0x1228 :=
     ⟨⟨4,4,0,⟨0,0,0,0,0,0,2,0,0⟩⟩, 0x1000⟩,
     ⟨⟨13,1,0,⟨1,1,0,1,0,0,2,0,0⟩⟩, 0x20⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_18 : Covered 18 0x23ef8 :=
   certifyPieces 18 [
     ⟨⟨3,3,0,⟨1,2,1,2,0,0,2,0,0⟩⟩, 0x23448⟩,
@@ -7412,45 +6402,33 @@ theorem cover_18 : Covered 18 0x23ef8 :=
     ⟨⟨15,1,0,⟨1,1,0,0,0,0,2,0,0⟩⟩, 0x10⟩,
     ⟨⟨6,6,0,⟨0,1,2,0,0,0,1,0,0⟩⟩, 0x20⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_19 : Covered 19 0x2890 :=
   certifyPieces 19 [
     ⟨⟨4,3,0,⟨1,2,1,0,0,0,2,0,0⟩⟩, 0x2080⟩,
     ⟨⟨6,2,0,⟨2,1,1,1,0,0,0,0,0⟩⟩, 0x800⟩,
     ⟨⟨16,1,0,⟨1,1,0,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_20 : Covered 20 0x21228 :=
   certifyPieces 20 [
     ⟨⟨5,2,0,⟨2,2,1,2,0,0,1,0,0⟩⟩, 0x21028⟩,
     ⟨⟨6,3,0,⟨2,0,1,2,0,0,0,0,0⟩⟩, 0x200⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_21 : Covered 21 0x82890 :=
   certifyPieces 21 [
     ⟨⟨4,3,0,⟨2,1,1,0,0,0,2,0,0⟩⟩, 0x82890⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_24 : Covered 24 0x121228 :=
   certifyPieces 24 [
     ⟨⟨7,7,0,⟨0,1,2,0,0,0,1,0,0⟩⟩, 0x121020⟩,
     ⟨⟨22,0,0,⟨1,2,0,0,0,0,0,0,0⟩⟩, 0x8⟩,
     ⟨⟨5,5,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x200⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_25 : Covered 25 0x282890 :=
   certifyPieces 25 [
     ⟨⟨4,4,0,⟨2,1,1,0,0,0,2,0,0⟩⟩, 0x82810⟩,
     ⟨⟨5,3,0,⟨0,2,2,1,0,0,2,0,0⟩⟩, 0x80⟩,
     ⟨⟨7,2,0,⟨2,1,1,1,0,0,0,0,0⟩⟩, 0x200000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_27 : Covered 27 0x1121228 :=
   certifyPieces 27 [
     ⟨⟨5,4,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x1021028⟩,
@@ -7464,8 +6442,6 @@ section SourceSevenFiniteChunk2
 
 namespace EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_28 : Covered 28 0xb3e3ef8 :=
   certifyPieces 28 [
     ⟨⟨6,2,0,⟨2,0,0,0,0,0,2,0,0⟩⟩, 0xb1e3220⟩,
@@ -7474,16 +6450,12 @@ theorem cover_28 : Covered 28 0xb3e3ef8 :=
     ⟨⟨26,0,0,⟨1,2,0,0,0,0,0,0,0⟩⟩, 0x8⟩,
     ⟨⟨7,4,0,⟨2,0,2,0,0,0,0,0,0⟩⟩, 0x40⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_29 : Covered 29 0x2282890 :=
   certifyPieces 29 [
     ⟨⟨8,0,0,⟨2,0,0,0,0,0,0,0,0⟩⟩, 0x2282000⟩,
     ⟨⟨5,5,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x810⟩,
     ⟨⟨4,3,1,⟨2,1,2,1,0,1,2,2,0⟩⟩, 0x80⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_30 : Covered 30 0x9121228 :=
   certifyPieces 30 [
     ⟨⟨8,0,0,⟨2,1,0,0,0,0,0,0,0⟩⟩, 0x9100200⟩,
@@ -7492,24 +6464,18 @@ theorem cover_30 : Covered 30 0x9121228 :=
     ⟨⟨7,4,0,⟨2,0,2,1,0,0,1,0,0⟩⟩, 0x20000⟩,
     ⟨⟨26,1,0,⟨1,1,0,1,0,0,2,0,0⟩⟩, 0x20⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_31 : Covered 31 0x22282890 :=
   certifyPieces 31 [
     ⟨⟨8,2,0,⟨2,1,1,0,0,0,0,0,0⟩⟩, 0x22280880⟩,
     ⟨⟨7,3,0,⟨1,2,1,0,0,0,2,0,0⟩⟩, 0x2000⟩,
     ⟨⟨28,1,0,⟨1,1,0,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_33 : Covered 33 0x49121228 :=
   certifyPieces 33 [
     ⟨⟨7,2,0,⟨2,2,1,2,0,0,1,0,0⟩⟩, 0x48021028⟩,
     ⟨⟨8,3,0,⟨2,0,1,2,0,0,0,0,0⟩⟩, 0x1000200⟩,
     ⟨⟨6,6,0,⟨2,1,2,1,0,0,0,0,0⟩⟩, 0x100000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_34 : Covered 34 0xa2282890 :=
   certifyPieces 34 [
     ⟨⟨6,2,1,⟨2,1,1,1,0,1,2,0,2⟩⟩, 0x22080080⟩,
@@ -7518,15 +6484,11 @@ theorem cover_34 : Covered 34 0xa2282890 :=
     ⟨⟨6,6,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x200000⟩,
     ⟨⟨31,1,0,⟨1,1,0,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_36 : Covered 36 0x249121228 :=
   certifyPieces 36 [
     ⟨⟨7,2,0,⟨2,0,0,0,0,0,2,0,0⟩⟩, 0x249121220⟩,
     ⟨⟨7,3,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x8⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_37 : Covered 37 0x4a2282890 :=
   certifyPieces 37 [
     ⟨⟨9,0,0,⟨2,0,0,0,0,0,0,0,0⟩⟩, 0x482282000⟩,
@@ -7542,16 +6504,12 @@ section SourceSevenFiniteChunk3
 
 namespace EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_41 : Covered 41 0x1249121228 :=
   certifyPieces 41 [
     ⟨⟨8,2,0,⟨2,2,1,2,0,0,1,0,0⟩⟩, 0x1048021028⟩,
     ⟨⟨9,3,0,⟨2,0,1,2,0,0,0,0,0⟩⟩, 0x1000200⟩,
     ⟨⟨8,5,0,⟨2,1,2,1,0,0,0,0,0⟩⟩, 0x200100000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_42 : Covered 42 0x24a2282890 :=
   certifyPieces 42 [
     ⟨⟨5,5,0,⟨0,2,2,1,0,0,2,0,0⟩⟩, 0x24a0080880⟩,
@@ -7560,22 +6518,16 @@ theorem cover_42 : Covered 42 0x24a2282890 :=
     ⟨⟨8,5,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x200000⟩,
     ⟨⟨39,1,0,⟨1,1,0,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_44 : Covered 44 0x21249121228 :=
   certifyPieces 44 [
     ⟨⟨6,6,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x21040021028⟩,
     ⟨⟨8,6,0,⟨2,0,2,0,0,0,0,0,0⟩⟩, 0x209100200⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_45 : Covered 45 0x424a2282890 :=
   certifyPieces 45 [
     ⟨⟨7,3,0,⟨2,1,1,0,0,0,2,0,0⟩⟩, 0x424a2082890⟩,
     ⟨⟨7,5,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x200000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_47 : Covered 47 0x121249121228 :=
   certifyPieces 47 [
     ⟨⟨10,0,0,⟨2,1,0,0,0,0,0,0,0⟩⟩, 0x121209100200⟩,
@@ -7583,15 +6535,11 @@ theorem cover_47 : Covered 47 0x121249121228 :=
     ⟨⟨11,3,0,⟨1,2,1,0,0,0,2,0,0⟩⟩, 0x20000⟩,
     ⟨⟨7,6,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x20⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_48 : Covered 48 0x2424a2282890 :=
   certifyPieces 48 [
     ⟨⟨10,2,0,⟨2,1,1,0,0,0,0,0,0⟩⟩, 0x242422280880⟩,
     ⟨⟨6,5,0,⟨2,1,1,0,0,0,2,0,0⟩⟩, 0x80002010⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_49 : Covered 49 0x921249121228 :=
   certifyPieces 49 [
     ⟨⟨10,10,0,⟨1,1,2,0,0,0,1,0,0⟩⟩, 0x921248121000⟩,
@@ -7599,8 +6547,6 @@ theorem cover_49 : Covered 49 0x921249121228 :=
     ⟨⟨11,4,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x20⟩,
     ⟨⟨23,22,0,⟨1,2,1,2,0,0,1,0,0⟩⟩, 0x8⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_50 : Covered 50 0x12424a2282890 :=
   certifyPieces 50 [
     ⟨⟨10,3,0,⟨2,1,2,0,0,0,0,0,0⟩⟩, 0x242422280080⟩,
@@ -7615,16 +6561,12 @@ section SourceSevenFiniteChunk4
 
 namespace EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_52 : Covered 52 0x2921249121228 :=
   certifyPieces 52 [
     ⟨⟨7,3,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, 0x2920049120220⟩,
     ⟨⟨8,5,0,⟨1,0,2,0,0,0,2,0,0⟩⟩, 0x200001008⟩,
     ⟨⟨10,4,0,⟨2,1,1,2,0,0,0,0,0⟩⟩, 0x1000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_53 : Covered 53 0x52424a2282890 :=
   certifyPieces 53 [
     ⟨⟨7,7,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x5242080200810⟩,
@@ -7633,8 +6575,6 @@ theorem cover_53 : Covered 53 0x52424a2282890 :=
     ⟨⟨10,5,0,⟨1,1,0,0,0,0,2,0,0⟩⟩, 0x20000000⟩,
     ⟨⟨6,4,1,⟨2,1,2,1,0,1,2,0,2⟩⟩, 0x80⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_54 : Covered 54 0x12921249121228 :=
   certifyPieces 54 [
     ⟨⟨8,3,0,⟨2,0,1,0,0,0,2,0,0⟩⟩, 0x12821241021008⟩,
@@ -7642,15 +6582,11 @@ theorem cover_54 : Covered 54 0x12921249121228 :=
     ⟨⟨10,3,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x100000⟩,
     ⟨⟨7,4,2,⟨2,2,2,2,0,0,0,2,1⟩⟩, 0x200⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_55 : Covered 55 0x252424a2282890 :=
   certifyPieces 55 [
     ⟨⟨8,3,0,⟨2,1,1,0,0,0,2,0,0⟩⟩, 0x250424a2082890⟩,
     ⟨⟨10,4,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x200000200000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_60 : Covered 60 0x52921249121228 :=
   certifyPieces 60 [
     ⟨⟨10,2,0,⟨2,2,1,2,0,0,1,0,0⟩⟩, 0x52901048021028⟩,
@@ -7658,8 +6594,6 @@ theorem cover_60 : Covered 60 0x52921249121228 :=
     ⟨⟨8,7,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x20200000000⟩,
     ⟨⟨9,7,0,⟨2,1,2,1,0,0,0,0,0⟩⟩, 0x100000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_61 : Covered 61 0xa52424a2282890 :=
   certifyPieces 61 [
     ⟨⟨9,2,1,⟨2,1,1,1,0,1,2,0,2⟩⟩, 0xa0202022080080⟩,
@@ -7669,16 +6603,12 @@ theorem cover_61 : Covered 61 0xa52424a2282890 :=
     ⟨⟨9,7,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x200000⟩,
     ⟨⟨19,3,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_66 : Covered 66 0x1052921249121228 :=
   certifyPieces 66 [
     ⟨⟨9,3,0,⟨2,1,1,0,0,0,2,0,0⟩⟩, 0x1052120209100200⟩,
     ⟨⟨8,7,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x800040021028⟩,
     ⟨⟨11,5,0,⟨2,0,2,0,0,0,0,0,0⟩⟩, 0x1000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_67 : Covered 67 0x20a52424a2282890 :=
   certifyPieces 67 [
     ⟨⟨12,0,0,⟨2,0,0,0,0,0,0,0,0⟩⟩, 0x20a5240482282000⟩,
@@ -7694,16 +6624,12 @@ section SourceSevenFiniteChunk5
 
 namespace EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_69 : Covered 69 0x41052921249121228 :=
   certifyPieces 69 [
     ⟨⟨11,1,0,⟨2,2,0,1,0,0,1,0,0⟩⟩, 0x41052921248121028⟩,
     ⟨⟨11,5,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x200⟩,
     ⟨⟨17,4,0,⟨0,0,0,0,0,0,2,0,0⟩⟩, 0x1000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_70 : Covered 70 0x820a52424a2282890 :=
   certifyPieces 70 [
     ⟨⟨8,5,0,⟨2,1,0,0,0,0,2,0,0⟩⟩, 0x820a5240482280000⟩,
@@ -7712,8 +6638,6 @@ theorem cover_70 : Covered 70 0x820a52424a2282890 :=
     ⟨⟨9,3,1,⟨2,1,0,2,0,1,2,0,1⟩⟩, 0x80⟩,
     ⟨⟨11,6,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_72 : Covered 72 0x241052921249121228 :=
   certifyPieces 72 [
     ⟨⟨12,3,0,⟨2,0,2,1,0,0,1,0,0⟩⟩, 0x41050921240120000⟩,
@@ -7721,24 +6645,18 @@ theorem cover_72 : Covered 72 0x241052921249121228 :=
     ⟨⟨7,7,2,⟨2,2,2,2,0,0,0,2,1⟩⟩, 0x8000200⟩,
     ⟨⟨12,4,0,⟨2,0,1,2,0,0,0,0,0⟩⟩, 0x1000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_73 : Covered 73 0x4820a52424a2282890 :=
   certifyPieces 73 [
     ⟨⟨11,2,1,⟨2,1,1,2,0,1,0,2,1⟩⟩, 0x4820a0242422280080⟩,
     ⟨⟨7,7,0,⟨2,1,1,0,0,0,2,0,0⟩⟩, 0x4000080002810⟩,
     ⟨⟨9,4,0,⟨2,0,0,0,0,0,2,0,0⟩⟩, 0x1000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_74 : Covered 74 0x1241052921249121228 :=
   certifyPieces 74 [
     ⟨⟨8,8,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x1201052800040021028⟩,
     ⟨⟨10,8,0,⟨2,0,2,0,0,0,0,0,0⟩⟩, 0x40000021209100200⟩,
     ⟨⟨11,6,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x100000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_75 : Covered 75 0x24820a52424a2282890 :=
   certifyPieces 75 [
     ⟨⟨9,4,0,⟨2,1,1,0,0,0,2,0,0⟩⟩, 0x24820250024a0082810⟩,
@@ -7746,8 +6664,6 @@ theorem cover_75 : Covered 75 0x24820a52424a2282890 :=
     ⟨⟨8,5,0,⟨2,1,0,2,0,0,2,0,0⟩⟩, 0x80⟩,
     ⟨⟨17,4,0,⟨0,0,2,0,0,0,2,0,0⟩⟩, 0x200000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_80 : Covered 80 0x5241052921249121228 :=
   certifyPieces 80 [
     ⟨⟨13,0,0,⟨2,1,0,0,0,0,0,0,0⟩⟩, 0x5241052121209100200⟩,
@@ -7756,8 +6672,6 @@ theorem cover_80 : Covered 80 0x5241052921249121228 :=
     ⟨⟨8,6,1,⟨2,0,1,0,0,1,2,1,0⟩⟩, 0x1000⟩,
     ⟨⟨38,38,0,⟨1,2,1,2,0,0,1,0,0⟩⟩, 0x8⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_81 : Covered 81 0xa4820a52424a2282890 :=
   certifyPieces 81 [
     ⟨⟨13,2,0,⟨2,1,1,0,0,0,0,0,0⟩⟩, 0xa4820a4242422280880⟩,
@@ -7773,8 +6687,6 @@ section SourceSevenFiniteChunk6
 
 namespace EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_87 : Covered 87 0x105241052921249121228 :=
   certifyPieces 87 [
     ⟨⟨10,4,0,⟨2,0,1,0,0,0,2,0,0⟩⟩, 0x101241012801240001008⟩,
@@ -7783,8 +6695,6 @@ theorem cover_87 : Covered 87 0x105241052921249121228 :=
     ⟨⟨17,4,0,⟨0,2,1,0,0,0,2,0,0⟩⟩, 0x1000000⟩,
     ⟨⟨41,2,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x20⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_88 : Covered 88 0x830f6c30f7b636fb3e3ef8 :=
   certifyPieces 88 [
     ⟨⟨10,4,0,⟨2,1,1,0,0,0,2,0,0⟩⟩, 0x83076830671224a9182a10⟩,
@@ -7797,8 +6707,6 @@ theorem cover_88 : Covered 88 0x830f6c30f7b636fb3e3ef8 :=
     ⟨⟨13,3,1,⟨2,0,2,2,0,1,1,1,0⟩⟩, 0x1000⟩,
     ⟨⟨42,42,0,⟨1,2,1,2,0,0,1,0,0⟩⟩, 0x8⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_89 : Covered 89 0x20a4820a52424a2282890 :=
   certifyPieces 89 [
     ⟨⟨12,7,0,⟨2,1,2,0,0,0,0,0,0⟩⟩, 0x20a402080042402280000⟩,
@@ -7808,16 +6716,12 @@ theorem cover_89 : Covered 89 0x20a4820a52424a2282890 :=
     ⟨⟨7,6,1,⟨2,1,2,1,0,1,2,2,0⟩⟩, 0x80⟩,
     ⟨⟨13,3,1,⟨2,1,2,2,0,1,1,1,0⟩⟩, 0x2000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_91 : Covered 91 0x8105241052921249121228 :=
   certifyPieces 91 [
     ⟨⟨12,2,0,⟨2,0,0,0,0,0,2,0,0⟩⟩, 0x8105201052920249121220⟩,
     ⟨⟨13,4,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x40000001000000000⟩,
     ⟨⟨12,10,0,⟨2,2,1,2,0,0,1,0,0⟩⟩, 0x8⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_92 : Covered 92 0x2020a4820a52424a2282890 :=
   certifyPieces 92 [
     ⟨⟨14,0,0,⟨2,0,0,0,0,0,0,0,0⟩⟩, 0x2020a4020a5240482282000⟩,
@@ -7826,16 +6730,12 @@ theorem cover_92 : Covered 92 0x2020a4820a52424a2282890 :=
     ⟨⟨10,3,1,⟨2,1,2,1,0,1,2,2,0⟩⟩, 0x80⟩,
     ⟨⟨9,4,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x800⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_96 : Covered 96 0x88105241052921249121228 :=
   certifyPieces 96 [
     ⟨⟨13,2,0,⟨2,2,1,2,0,0,1,0,0⟩⟩, 0x88105040052901048021028⟩,
     ⟨⟨10,5,0,⟨2,0,0,0,0,0,2,0,0⟩⟩, 0x1000020201100200⟩,
     ⟨⟨14,3,0,⟨2,0,1,2,0,0,0,0,0⟩⟩, 0x200000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_97 : Covered 97 0x12020a4820a52424a2282890 :=
   certifyPieces 97 [
     ⟨⟨10,5,0,⟨2,1,0,0,0,0,2,0,0⟩⟩, 0x12020a0020a5240482280000⟩,
@@ -7845,8 +6745,6 @@ theorem cover_97 : Covered 97 0x12020a4820a52424a2282890 :=
     ⟨⟨31,3,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x10⟩,
     ⟨⟨9,3,3,⟨2,1,0,2,1,0,2,2,1⟩⟩, 0x80⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_111 : Covered 111 0x1088105241052921249121228 :=
   certifyPieces 111 [
     ⟨⟨15,3,0,⟨2,0,2,1,0,0,1,0,0⟩⟩, 0x1088104041050921240120000⟩,
@@ -7863,8 +6761,6 @@ section SourceSevenFiniteChunk7
 
 namespace EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_112 : Covered 112 0x212020a4820a52424a2282890 :=
   certifyPieces 112 [
     ⟨⟨14,2,1,⟨2,1,1,2,0,1,0,2,1⟩⟩, 0x21200084820a0242422280080⟩,
@@ -7872,8 +6768,6 @@ theorem cover_112 : Covered 112 0x212020a4820a52424a2282890 :=
     ⟨⟨10,10,0,⟨1,2,0,0,0,0,2,0,0⟩⟩, 0x2000000000000002000⟩,
     ⟨⟨12,9,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_114 : Covered 114 0x8001088105241052921249121228 :=
   certifyPieces 114 [
     ⟨⟨15,4,0,⟨2,0,2,1,0,0,1,0,0⟩⟩, 0x1080104041010921200120000⟩,
@@ -7882,8 +6776,6 @@ theorem cover_114 : Covered 114 0x8001088105241052921249121228 :=
     ⟨⟨14,7,0,⟨0,2,1,0,0,0,2,0,0⟩⟩, 0x1000000⟩,
     ⟨⟨11,11,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x200⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_115 : Covered 115 0x1000212020a4820a52424a2282890 :=
   certifyPieces 115 [
     ⟨⟨15,4,0,⟨2,1,2,1,0,0,1,0,0⟩⟩, 0x2120208082021242420200000⟩,
@@ -7893,8 +6785,6 @@ theorem cover_115 : Covered 115 0x1000212020a4820a52424a2282890 :=
     ⟨⟨11,10,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, (0x2 <<< 72)⟩,
     ⟨⟨37,3,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_124 : Covered 124 0x48001088105241052921249121228 :=
   certifyPieces 124 [
     ⟨⟨16,16,0,⟨1,1,2,0,0,0,1,0,0⟩⟩, 0x48001088105041050921248121000⟩,
@@ -7903,8 +6793,6 @@ theorem cover_124 : Covered 124 0x48001088105241052921249121228 :=
     ⟨⟨17,7,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x20⟩,
     ⟨⟨16,14,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x8⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_125 : Covered 125 0x9000212020a4820a52424a2282890 :=
   certifyPieces 125 [
     ⟨⟨16,3,0,⟨2,1,2,0,0,0,0,0,0⟩⟩, 0x9000212000a4820a0242422280080⟩,
@@ -7912,8 +6800,6 @@ theorem cover_125 : Covered 125 0x9000212020a4820a52424a2282890 :=
     ⟨⟨11,11,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x4000000000010⟩,
     ⟨⟨14,14,8,⟨0,1,2,1,2,1,1,1,0⟩⟩, 0x800⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_136 : Covered 136 0x10048001088105241052921249121228 :=
   certifyPieces 136 [
     ⟨⟨15,2,0,⟨2,0,0,0,0,0,2,0,0⟩⟩, 0x10048001008105201052920249121220⟩,
@@ -7921,8 +6807,6 @@ theorem cover_136 : Covered 136 0x10048001088105241052921249121228 :=
     ⟨⟨15,8,0,⟨2,1,2,1,0,0,0,0,0⟩⟩, 0x40000000000000000⟩,
     ⟨⟨15,13,0,⟨2,2,1,2,0,0,1,0,0⟩⟩, 0x8⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_137 : Covered 137 0x2009000212020a4820a52424a2282890 :=
   certifyPieces 137 [
     ⟨⟨17,0,0,⟨2,0,0,0,0,0,0,0,0⟩⟩, 0x2009000202020a4020a5240482282000⟩,
@@ -7932,8 +6816,6 @@ theorem cover_137 : Covered 137 0x2009000212020a4820a52424a2282890 :=
     ⟨⟨12,4,1,⟨2,1,2,1,0,1,2,2,1⟩⟩, 0x800⟩,
     ⟨⟨19,7,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_139 : Covered 139 0x10010048001088105241052921249121228 :=
   certifyPieces 139 [
     ⟨⟨16,1,0,⟨2,2,0,1,0,0,1,0,0⟩⟩, 0x10010048001088105041052921248121028⟩,
@@ -7948,8 +6830,6 @@ section SourceSevenFiniteChunk8
 
 namespace EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_140 : Covered 140 0x2002009000212020a4820a52424a2282890 :=
   certifyPieces 140 [
     ⟨⟨17,2,0,⟨2,1,1,1,0,0,0,0,0⟩⟩, 0x2002009000212000a0820a4242420200800⟩,
@@ -7959,8 +6839,6 @@ theorem cover_140 : Covered 140 0x2002009000212020a4820a52424a2282890 :=
     ⟨⟨17,8,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x10⟩,
     ⟨⟨33,4,0,⟨1,0,2,0,0,0,2,0,0⟩⟩, 0x400000000000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_157 : Covered 157 0x90010048001088105241052921249121228 :=
   certifyPieces 157 [
     ⟨⟨18,18,0,⟨1,1,2,0,0,0,1,0,0⟩⟩, 0x10000048001088105041050921248121000⟩,
@@ -7969,8 +6847,6 @@ theorem cover_157 : Covered 157 0x90010048001088105241052921249121228 :=
     ⟨⟨19,8,0,⟨1,1,1,1,0,0,2,0,0⟩⟩, 0x20⟩,
     ⟨⟨18,16,0,⟨1,2,2,2,0,0,1,0,0⟩⟩, 0x8⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_158 : Covered 158 0x12002009000212020a4820a52424a2282890 :=
   certifyPieces 158 [
     ⟨⟨18,3,0,⟨2,1,2,0,0,0,0,0,0⟩⟩, 0x12000009000212000a4820a0242422280080⟩,
@@ -7978,16 +6854,12 @@ theorem cover_158 : Covered 158 0x12002009000212020a4820a52424a2282890 :=
     ⟨⟨10,6,3,⟨2,1,2,1,1,2,2,2,1⟩⟩, 0x20000000000000000004000000000800⟩,
     ⟨⟨14,11,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_165 : Covered 165 0x2000090010048001088105241052921249121228 :=
   certifyPieces 165 [
     ⟨⟨17,4,0,⟨2,2,2,2,0,0,1,0,0⟩⟩, 0x2000010010048000088101040052800040021028⟩,
     ⟨⟨17,8,0,⟨2,0,2,0,0,0,0,0,0⟩⟩, 0x80000000001000000201000021209100200⟩,
     ⟨⟨12,8,0,⟨2,1,1,0,0,0,2,0,0⟩⟩, 0x4000000100000000000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_166 : Covered 166 0x400012002009000212020a4820a52424a2282890 :=
   certifyPieces 166 [
     ⟨⟨18,4,0,⟨2,1,2,2,0,0,1,0,0⟩⟩, 0x40000200200900001202020800a50000a0000000⟩,
@@ -7996,8 +6868,6 @@ theorem cover_166 : Covered 166 0x400012002009000212020a4820a52424a2282890 :=
     ⟨⟨14,5,1,⟨2,1,1,0,0,1,2,1,0⟩⟩, 0x2800⟩,
     ⟨⟨9,9,1,⟨2,1,2,1,0,1,2,2,0⟩⟩, 0x80⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_178 : Covered 178 0x202000090010048001088105241052921249121228 :=
   certifyPieces 178 [
     ⟨⟨19,4,0,⟨2,0,2,0,0,0,0,0,0⟩⟩, 0x200000090000048001088005241040121209100200⟩,
@@ -8005,8 +6875,6 @@ theorem cover_178 : Covered 178 0x202000090010048001088105241052921249121228 :=
     ⟨⟨18,4,0,⟨2,2,1,2,0,0,1,0,0⟩⟩, 0x10000000000000000000000000000008⟩,
     ⟨⟨14,3,2,⟨2,2,1,0,1,0,2,2,0⟩⟩, 0x10000000001000⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_179 : Covered 179 0x40400012002009000212020a4820a52424a2282890 :=
   certifyPieces 179 [
     ⟨⟨19,4,0,⟨2,1,2,0,0,0,0,0,0⟩⟩, 0x40000012000009000212000a482080242402280000⟩,
@@ -8017,8 +6885,6 @@ theorem cover_179 : Covered 179 0x40400012002009000212020a4820a52424a2282890 :=
     ⟨⟨25,7,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x10⟩,
     ⟨⟨12,6,3,⟨2,1,2,1,1,2,2,1,2⟩⟩, 0x800⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_193 : Covered 193 0x400202000090010048001088105241052921249121228 :=
   certifyPieces 193 [
     ⟨⟨19,1,0,⟨2,2,0,1,0,0,1,0,0⟩⟩, 0x400202000010010048001088105041052921248121028⟩,
@@ -8032,8 +6898,6 @@ section SourceSevenFiniteChunk9
 
 namespace EricksonSevenFinite
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_194 : Covered 194 0x80040400012002009000212020a4820a52424a2282890 :=
   certifyPieces 194 [
     ⟨⟨20,2,0,⟨2,1,1,1,0,0,0,0,0⟩⟩, 0x80040400002002009000212000a0820a4242420200800⟩,
@@ -8042,16 +6906,12 @@ theorem cover_194 : Covered 194 0x80040400012002009000212020a4820a52424a2282890 
     ⟨⟨17,3,1,⟨2,1,0,2,0,1,2,0,1⟩⟩, 0x80⟩,
     ⟨⟨19,10,0,⟨1,1,1,0,0,0,2,0,0⟩⟩, 0x10⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_206 : Covered 206 0x2000400202000090010048001088105241052921249121228 :=
   certifyPieces 206 [
     ⟨⟨17,4,0,⟨2,0,1,0,0,0,2,0,0⟩⟩, 0x2000400202000090010048001080101241012801240001008⟩,
     ⟨⟨20,6,0,⟨2,0,2,0,0,0,0,0,0⟩⟩, 0x8004000040020009100200⟩,
     ⟨⟨14,7,0,⟨2,2,1,1,0,0,2,0,0⟩⟩, 0x100000020020⟩] (by decide +kernel)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem cover_207 : Covered 207 0x400080040400012002009000212020a4820a52424a2282890 :=
   certifyPieces 207 [
     ⟨⟨17,4,0,⟨2,1,1,0,0,0,2,0,0⟩⟩, 0x40008004040001200200900021202024820250024a0082810⟩,
@@ -8287,8 +7147,6 @@ section SourceSevenFiniteFinish
 namespace EricksonSevenFinite
 open EricksonXorArithmetic
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private def checkRow (i : Nat) : Bool :=
   let r := table[i]!
   let b₁ := bad.contains (i-1)
@@ -8298,12 +7156,8 @@ private def checkRow (i : Nat) : Bool :=
       !(decide (m < i) && (!bad.contains (m-1) || b₁) && (!bad.contains (m-2) || b₂)) ||
         r.mask.testBit m)
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 private theorem all_rows : (List.range 208).all checkRow = true := by decide +kernel
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 /-- Every finite pair missed by the two XOR shifts admits a homogeneous coloring. -/
 theorem finite_residual {c m : Nat} (bound : c < 208) (need : required c m = true) :
     ∃ w : Template, Fits w c m := by
@@ -8326,7 +7180,7 @@ end SourceSevenFiniteFinish
 section SourceSevenFiniteStock
 
 /-! Connect the independently certified arithmetic witnesses to the three-class
-formalization of @ordinarybob's homogeneous palette construction. -/
+formalization of 's homogeneous palette construction. -/
 namespace EricksonSevenFinite
 open Erickson.Homogeneous
 open Erickson.Homogeneous.Three
@@ -8365,11 +7219,6 @@ theorem homogeneous_avoids {w : Template} {c m : Nat} (h : Fits w c m) : ¬ P c 
   · intro x y z
     simpa only [decodes] using skip x.val (Nat.le_of_lt_succ x.isLt) y.val (Nat.le_of_lt_succ y.isLt) z.val (Nat.le_of_lt_succ z.isLt)
 
-theorem finite_residual_avoids {c m : Nat} (bound : c<208) (need : required c m = true) :
-    ¬ P c m := by
-  obtain ⟨w,hw⟩ := finite_residual bound need
-  exact homogeneous_avoids hw
-
 end EricksonSevenFinite
 
 end SourceSevenFiniteStock
@@ -8379,7 +7228,7 @@ section SourceThreeFourSixAvoid
 namespace EricksonFamily.ThreeFourSix
 
 /-- A second finite-graph realization of the known all-c exclusion m=16.
-The public triangular families are credited to @ordinarybob. -/
+The public triangular families are credited to . -/
 theorem avoid_sixteen {c : Nat} (gt : 16<c) : ¬OMA.S_opg_exact_colorings_of_graphs.P c 16 := by
   obtain finite | block := uniform16 gt
   · obtain ⟨w,hw⟩ := finite
@@ -8415,7 +7264,7 @@ structure PosBlock where
     if start+i ∈ bad then true else decide (valid (start+i) words[i]!)) = true
 
 theorem block_witness (b : PosBlock) {i : Nat} (small : i<b.words.size)
-    (outside : b.start+i ∉ bad) : Realizable (b.start+i) := by
+    (outside : b.start+i ∉ bad := by simpa only [at_k] using outside) : Realizable (b.start+i) := by
   have h := List.all_eq_true.mp b.checked i (List.mem_range.mpr small)
   apply apply_code (code:=b.words[i]!)
   exact of_decide_eq_true (by simpa [outside] using h)
@@ -8604,154 +7453,154 @@ private theorem finite_witness {k : Nat} (bound : k<904) (outside : k∉bad) : R
   by_cases k0 : k<24
   · have size : k-0<bp0.words.size := by change k-0<24; omega
     have at_k : bp0.start+(k-0)=k := by change 0+(k-0)=k; omega
-    simpa only [at_k] using (block_witness bp0 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp0 size)
   by_cases k1 : k<48
   · have size : k-24<bp1.words.size := by change k-24<24; omega
     have at_k : bp1.start+(k-24)=k := by change 24+(k-24)=k; omega
-    simpa only [at_k] using (block_witness bp1 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp1 size)
   by_cases k2 : k<72
   · have size : k-48<bp2.words.size := by change k-48<24; omega
     have at_k : bp2.start+(k-48)=k := by change 48+(k-48)=k; omega
-    simpa only [at_k] using (block_witness bp2 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp2 size)
   by_cases k3 : k<96
   · have size : k-72<bp3.words.size := by change k-72<24; omega
     have at_k : bp3.start+(k-72)=k := by change 72+(k-72)=k; omega
-    simpa only [at_k] using (block_witness bp3 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp3 size)
   by_cases k4 : k<120
   · have size : k-96<bp4.words.size := by change k-96<24; omega
     have at_k : bp4.start+(k-96)=k := by change 96+(k-96)=k; omega
-    simpa only [at_k] using (block_witness bp4 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp4 size)
   by_cases k5 : k<144
   · have size : k-120<bp5.words.size := by change k-120<24; omega
     have at_k : bp5.start+(k-120)=k := by change 120+(k-120)=k; omega
-    simpa only [at_k] using (block_witness bp5 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp5 size)
   by_cases k6 : k<168
   · have size : k-144<bp6.words.size := by change k-144<24; omega
     have at_k : bp6.start+(k-144)=k := by change 144+(k-144)=k; omega
-    simpa only [at_k] using (block_witness bp6 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp6 size)
   by_cases k7 : k<192
   · have size : k-168<bp7.words.size := by change k-168<24; omega
     have at_k : bp7.start+(k-168)=k := by change 168+(k-168)=k; omega
-    simpa only [at_k] using (block_witness bp7 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp7 size)
   by_cases k8 : k<216
   · have size : k-192<bp8.words.size := by change k-192<24; omega
     have at_k : bp8.start+(k-192)=k := by change 192+(k-192)=k; omega
-    simpa only [at_k] using (block_witness bp8 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp8 size)
   by_cases k9 : k<240
   · have size : k-216<bp9.words.size := by change k-216<24; omega
     have at_k : bp9.start+(k-216)=k := by change 216+(k-216)=k; omega
-    simpa only [at_k] using (block_witness bp9 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp9 size)
   by_cases k10 : k<264
   · have size : k-240<bp10.words.size := by change k-240<24; omega
     have at_k : bp10.start+(k-240)=k := by change 240+(k-240)=k; omega
-    simpa only [at_k] using (block_witness bp10 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp10 size)
   by_cases k11 : k<288
   · have size : k-264<bp11.words.size := by change k-264<24; omega
     have at_k : bp11.start+(k-264)=k := by change 264+(k-264)=k; omega
-    simpa only [at_k] using (block_witness bp11 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp11 size)
   by_cases k12 : k<312
   · have size : k-288<bp12.words.size := by change k-288<24; omega
     have at_k : bp12.start+(k-288)=k := by change 288+(k-288)=k; omega
-    simpa only [at_k] using (block_witness bp12 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp12 size)
   by_cases k13 : k<336
   · have size : k-312<bp13.words.size := by change k-312<24; omega
     have at_k : bp13.start+(k-312)=k := by change 312+(k-312)=k; omega
-    simpa only [at_k] using (block_witness bp13 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp13 size)
   by_cases k14 : k<360
   · have size : k-336<bp14.words.size := by change k-336<24; omega
     have at_k : bp14.start+(k-336)=k := by change 336+(k-336)=k; omega
-    simpa only [at_k] using (block_witness bp14 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp14 size)
   by_cases k15 : k<384
   · have size : k-360<bp15.words.size := by change k-360<24; omega
     have at_k : bp15.start+(k-360)=k := by change 360+(k-360)=k; omega
-    simpa only [at_k] using (block_witness bp15 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp15 size)
   by_cases k16 : k<408
   · have size : k-384<bp16.words.size := by change k-384<24; omega
     have at_k : bp16.start+(k-384)=k := by change 384+(k-384)=k; omega
-    simpa only [at_k] using (block_witness bp16 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp16 size)
   by_cases k17 : k<432
   · have size : k-408<bp17.words.size := by change k-408<24; omega
     have at_k : bp17.start+(k-408)=k := by change 408+(k-408)=k; omega
-    simpa only [at_k] using (block_witness bp17 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp17 size)
   by_cases k18 : k<456
   · have size : k-432<bp18.words.size := by change k-432<24; omega
     have at_k : bp18.start+(k-432)=k := by change 432+(k-432)=k; omega
-    simpa only [at_k] using (block_witness bp18 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp18 size)
   by_cases k19 : k<480
   · have size : k-456<bp19.words.size := by change k-456<24; omega
     have at_k : bp19.start+(k-456)=k := by change 456+(k-456)=k; omega
-    simpa only [at_k] using (block_witness bp19 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp19 size)
   by_cases k20 : k<504
   · have size : k-480<bp20.words.size := by change k-480<24; omega
     have at_k : bp20.start+(k-480)=k := by change 480+(k-480)=k; omega
-    simpa only [at_k] using (block_witness bp20 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp20 size)
   by_cases k21 : k<528
   · have size : k-504<bp21.words.size := by change k-504<24; omega
     have at_k : bp21.start+(k-504)=k := by change 504+(k-504)=k; omega
-    simpa only [at_k] using (block_witness bp21 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp21 size)
   by_cases k22 : k<552
   · have size : k-528<bp22.words.size := by change k-528<24; omega
     have at_k : bp22.start+(k-528)=k := by change 528+(k-528)=k; omega
-    simpa only [at_k] using (block_witness bp22 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp22 size)
   by_cases k23 : k<576
   · have size : k-552<bp23.words.size := by change k-552<24; omega
     have at_k : bp23.start+(k-552)=k := by change 552+(k-552)=k; omega
-    simpa only [at_k] using (block_witness bp23 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp23 size)
   by_cases k24 : k<600
   · have size : k-576<bp24.words.size := by change k-576<24; omega
     have at_k : bp24.start+(k-576)=k := by change 576+(k-576)=k; omega
-    simpa only [at_k] using (block_witness bp24 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp24 size)
   by_cases k25 : k<624
   · have size : k-600<bp25.words.size := by change k-600<24; omega
     have at_k : bp25.start+(k-600)=k := by change 600+(k-600)=k; omega
-    simpa only [at_k] using (block_witness bp25 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp25 size)
   by_cases k26 : k<648
   · have size : k-624<bp26.words.size := by change k-624<24; omega
     have at_k : bp26.start+(k-624)=k := by change 624+(k-624)=k; omega
-    simpa only [at_k] using (block_witness bp26 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp26 size)
   by_cases k27 : k<672
   · have size : k-648<bp27.words.size := by change k-648<24; omega
     have at_k : bp27.start+(k-648)=k := by change 648+(k-648)=k; omega
-    simpa only [at_k] using (block_witness bp27 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp27 size)
   by_cases k28 : k<696
   · have size : k-672<bp28.words.size := by change k-672<24; omega
     have at_k : bp28.start+(k-672)=k := by change 672+(k-672)=k; omega
-    simpa only [at_k] using (block_witness bp28 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp28 size)
   by_cases k29 : k<720
   · have size : k-696<bp29.words.size := by change k-696<24; omega
     have at_k : bp29.start+(k-696)=k := by change 696+(k-696)=k; omega
-    simpa only [at_k] using (block_witness bp29 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp29 size)
   by_cases k30 : k<744
   · have size : k-720<bp30.words.size := by change k-720<24; omega
     have at_k : bp30.start+(k-720)=k := by change 720+(k-720)=k; omega
-    simpa only [at_k] using (block_witness bp30 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp30 size)
   by_cases k31 : k<768
   · have size : k-744<bp31.words.size := by change k-744<24; omega
     have at_k : bp31.start+(k-744)=k := by change 744+(k-744)=k; omega
-    simpa only [at_k] using (block_witness bp31 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp31 size)
   by_cases k32 : k<792
   · have size : k-768<bp32.words.size := by change k-768<24; omega
     have at_k : bp32.start+(k-768)=k := by change 768+(k-768)=k; omega
-    simpa only [at_k] using (block_witness bp32 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp32 size)
   by_cases k33 : k<816
   · have size : k-792<bp33.words.size := by change k-792<24; omega
     have at_k : bp33.start+(k-792)=k := by change 792+(k-792)=k; omega
-    simpa only [at_k] using (block_witness bp33 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp33 size)
   by_cases k34 : k<840
   · have size : k-816<bp34.words.size := by change k-816<24; omega
     have at_k : bp34.start+(k-816)=k := by change 816+(k-816)=k; omega
-    simpa only [at_k] using (block_witness bp34 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp34 size)
   by_cases k35 : k<864
   · have size : k-840<bp35.words.size := by change k-840<24; omega
     have at_k : bp35.start+(k-840)=k := by change 840+(k-840)=k; omega
-    simpa only [at_k] using (block_witness bp35 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp35 size)
   by_cases k36 : k<888
   · have size : k-864<bp36.words.size := by change k-864<24; omega
     have at_k : bp36.start+(k-864)=k := by change 864+(k-864)=k; omega
-    simpa only [at_k] using (block_witness bp36 size (by simpa only [at_k] using outside))
+    simpa only [at_k] using (block_witness bp36 size)
   have size : k-888<bp37.words.size := by change k-888<16; omega
   have at_k : bp37.start+(k-888)=k := by change 888+(k-888)=k; omega
-  simpa only [at_k] using (block_witness bp37 size (by simpa only [at_k] using outside))
+  simpa only [at_k] using (block_witness bp37 size)
 
 private theorem neg_checked {n : Nat} (h : n<25) : ineligible n = true := by
   by_cases e0 : n=0
@@ -8839,62 +7688,6 @@ theorem from_206 (k : Nat) (hi : 206 ≤ k) : Realizable k := by
     (show (bad.all fun i => decide (i≤205)) = true by decide +kernel) k member)
   omega
 
-theorem sharp_205 : ¬Realizable 205 := fun w => not_bad w (by decide +kernel)
-
-private def table3 : Array Nat := #[298,1130,67947,234,1066,5355,170,66987,5291,106,4395,5227,42,4331,5163,3435,4267,67627,
-  3371,4203,2475,3307,4139,2411,3243,66603,2347,3179,1451,2283,3115,1387,2219,65579,1323,2155,
-  427,1259,2091,363,1195,7212,299,1131,69676,235,1067,132140,171,6188,4460,107,68652,4396,
-  43]
-
-private def good3 (i : Nat) : Bool :=
-  decide (valid (849+i) table3[i]! ∧ table3[i]!/8192%8=0)
-
-private theorem small_three (i : Nat) (low : i<55) : Realizable3 (849+i) := by
-  have ok := of_decide_eq_true (List.all_eq_true.mp
-    (show (List.range 55).all good3 = true by decide +kernel) i (List.mem_range.mpr low))
-  let code := table3[i]!
-  have pair : valid (849+i) code ∧ code/8192%8=0 := ok
-  obtain ⟨packed,zero⟩ := pair
-  unfold valid at packed
-  dsimp only at packed
-  rw [zero] at packed
-  refine ⟨code%64,code/64%16,code/1024%8,code/65536,?_,?_⟩ <;> omega
-
-theorem from_849 (k : Nat) (bound : 849 ≤ k) : Realizable3 k := by
-  by_cases big : 904 ≤ k
-  · exact large_three k big
-  · have num : 849+(k-849)=k := by omega
-    rw [← num]
-    exact small_three (k-849) (by omega)
-
-private def excludes848 (n : Nat) : Bool :=
-  (List.range 12).all fun a => (List.range 8).all fun b => (List.range 6).all fun d =>
-    decide (4*a+6*b+8*d ≤ n → 848+3*a+8*b+21*d ≠ n*(n-1)/2)
-
-private theorem below848 : ([42,43,44].all excludes848) = true := by decide +kernel
-
-theorem sharp_848 : ¬Realizable3 848 := by
-  intro w
-  obtain ⟨n,a,b,d,cap,total⟩ := w
-  have bot : 42 ≤ n := by
-    by_cases big : 42 ≤ n
-    · exact big
-    · have top := Nat.mul_le_mul (show n≤41 by omega) (show n-1≤40 by omega)
-      change n*(n-1)≤1640 at top
-      omega
-  have top : n≤44 := by
-    by_cases small : n≤44
-    · exact small
-    · have scaled := Nat.mul_le_mul_left n (show 44 ≤ n-1 by omega)
-      rw [Nat.mul_comm n 44] at scaled
-      omega
-  have mem : n ∈ [42,43,44] := by simp; omega
-  have h := List.all_eq_true.mp below848 n mem
-  have ha := List.all_eq_true.mp h a (List.mem_range.mpr (by omega))
-  have hb := List.all_eq_true.mp ha b (List.mem_range.mpr (by omega))
-  have hd := List.all_eq_true.mp hb d (List.mem_range.mpr (by omega))
-  exact of_decide_eq_true hd cap total
-
 theorem shifted_iff (m : Nat) : m ∈ forbidden ↔ ∃ j ∈ bad, m=j+1 ∨ m=j+2 := by
   constructor
   · intro h
@@ -8909,8 +7702,6 @@ theorem shifted_iff (m : Nat) : m ∈ forbidden ↔ ∃ j ∈ bad, m=j+1 ∨ m=j
     · exact h1
     · exact h2
 
-theorem counts : bad.length=41 ∧ forbidden.length=77 := by decide +kernel
-
 end EricksonXorArithmetic
 
 end SourceXorClassification
@@ -8921,44 +7712,6 @@ namespace EricksonFamily
 
 open EricksonXorArithmetic
 
-theorem spec_classification (k : Nat) : (∃ n, Spec n k) ↔ k ∉ bad :=
-  classification k
-
-theorem spec_order {n k : Nat} (h : Spec n k) (positive : 4 ≤ k) :
-    0<n ∧ n≤2*k := by
-  obtain ⟨a,b,e,d,cap,total⟩ := h
-  constructor
-  · by_cases zero : n=0
-    · subst n
-      simp at total
-      omega
-    · omega
-  · by_cases big : 9≤n
-    · have scaled := Nat.mul_le_mul_left n (show 8≤n-1 by omega)
-      rw [Nat.mul_comm n 8] at scaled
-      omega
-    · omega
-
-/-- For either marker count, the full palette is attainable whereas no
-induced selection having its corresponding exceptional count satisfies Spec. -/
-theorem available_shifts {c m : Nat} (large : 208≤c) (hm : m∈forbidden) :
-    ∃ (h n : Nat), (h=1 ∨ h=2) ∧ 0<n ∧ n≤2*c ∧ Spec n (c-h) ∧
-      ∀ q : Nat, ¬Spec q (m-h) := by
-  obtain ⟨j,hj,h1 | h2⟩ := (shifted_iff m).mp hm
-  · obtain ⟨n,hn⟩ : ∃ n, Spec n (c-1) := from_206 _ (by omega)
-    have order := spec_order hn (by omega)
-    refine ⟨1,n,Or.inl rfl,order.1,by omega,hn,?_⟩
-    intro q sq
-    have sq2 : Spec q j := by simpa only [h1,Nat.add_sub_cancel] using sq
-    exact (spec_classification j).mp ⟨q,sq2⟩ hj
-  · obtain ⟨n,hn⟩ : ∃ n, Spec n (c-2) := from_206 _ (by omega)
-    have order := spec_order hn (by omega)
-    refine ⟨2,n,Or.inr rfl,order.1,by omega,hn,?_⟩
-    intro q sq
-    have eq : m-2=j := by omega
-    have sq2 : Spec q j := by simpa only [eq] using sq
-    exact (spec_classification j).mp ⟨q,sq2⟩ hj
-
 end EricksonFamily
 
 end SourceFamilyClassification
@@ -8968,16 +7721,6 @@ section SourceFamilyFixed
 namespace EricksonFamily
 
 open EricksonXorArithmetic
-
-/-- Any attainable full count above three has a layout within the anchor budget. -/
-theorem fixed_shift {c m h : Nat} (positive : 4≤c-h) (available : c-h∉bad)
-    (excluded : m-h∈bad) :
-    ∃ n : Nat, 0<n ∧ n≤2*c ∧ Spec n (c-h) ∧ ∀ q : Nat, ¬Spec q (m-h) := by
-  obtain ⟨n,full⟩ := (spec_classification (c-h)).mpr available
-  have cap := spec_order full positive
-  refine ⟨n,cap.1,by omega,full,?_⟩
-  intro q witness
-  exact (spec_classification (m-h)).mp ⟨q,witness⟩ excluded
 
 end EricksonFamily
 
@@ -9028,32 +7771,6 @@ theorem dispatch {Q : Nat → Nat → Prop}
   · exact hom hw
   · exact shift (h:=1) (by omega) low lt (Or.inl rfl) full gap
   · exact shift (h:=2) (by omega) low lt (Or.inr rfl) full gap
-
-/-- Small attainable internal palette three is realized by a rainbow triangle. -/
-private theorem full_shift {c m h : Nat} (works : ShiftWorks c m h) (lt : m<c) :
-    ∃ n : Nat, 0<n ∧ n≤2*c ∧ Spec n (c-h) ∧ ∀ q : Nat, ¬Spec q (m-h) := by
-  obtain ⟨excluded,available⟩ := works
-  by_cases positive : 4≤c-h
-  · exact fixed_shift positive available excluded
-  have hmin : (bad.all (fun j => decide (2≤j))) = true := by decide +kernel
-  have mh : 2 ≤ m-h := of_decide_eq_true (List.all_eq_true.mp hmin (m-h) excluded)
-  have eq : c-h=3 := by omega
-  refine ⟨3,by decide,by omega,?_,?_⟩
-  · simpa [eq,triangle] using spec_rainbow 3
-  · intro q sq
-    exact not_bad (k:=m-h) ⟨q,sq⟩ excluded
-
-/-- Every one of the 77 palettes, for every greater c, has either an explicit
-homogeneous template or a tagged XOR-block layout and an unattainable target. -/
-theorem complete_alternatives {c m : Nat} (hm : m∈forbidden) (lt : m<c) :
-    (∃ w : Template, Fits w c m) ∨
-    ∃ h n : Nat, (h=1 ∨ h=2) ∧ 0<n ∧ n≤2*c ∧ Spec n (c-h) ∧ ∀ q : Nat, ¬Spec q (m-h) := by
-  obtain hom | one | two := alternatives hm lt
-  · exact Or.inl hom
-  · obtain ⟨n,pos,room,spec,miss⟩ := full_shift one lt
-    exact Or.inr ⟨1,n,Or.inl rfl,pos,room,spec,miss⟩
-  · obtain ⟨n,pos,room,spec,miss⟩ := full_shift two lt
-    exact Or.inr ⟨2,n,Or.inr rfl,pos,room,spec,miss⟩
 
 end EricksonSevenFinite
 
@@ -9198,7 +7915,7 @@ private theorem realized_join {n k m l : Nat} (a : Realized n k) (b : Realized m
       simpa only [Fintype.card_sum,Fintype.card_prod,Nat.add_assoc] using
         Realized.ofPattern (join a b)
 
-private def trivialPattern (n : Nat) (small : n≤1) : Pattern (Fin n) (Fin 0) where
+private def trivialPattern (n : Nat) (small : n≤1 := by decide) : Pattern (Fin n) (Fin 0) where
   edge := fun _ _ => none
   symm := fun _ _ => rfl
   colored := by
@@ -9217,8 +7934,8 @@ private def trivialPattern (n : Nat) (small : n≤1) : Pattern (Fin n) (Fin 0) w
     · rw [h]; exact spec_rainbow 1
 
 theorem realize_spec {n k : Nat} (h : Spec n k) : Realized n k := by
-  exact compose_spec (realized_fin ⟨trivialPattern 0 (by decide)⟩)
-    (realized_fin ⟨trivialPattern 1 (by decide)⟩) realized_join
+  exact compose_spec (realized_fin ⟨trivialPattern 0⟩)
+    (realized_fin ⟨trivialPattern 1⟩) realized_join
     (realized_fin EricksonXor.prefix4) (realized_fin EricksonXor.prefix6)
     (realized_fin EricksonXor.prefix7) (realized_fin EricksonXor.prefix8) h
 

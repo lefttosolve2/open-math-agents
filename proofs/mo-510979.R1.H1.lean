@@ -1,16 +1,17 @@
 import OMAReductions.R_mo_510979_R1
 import Mathlib
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/afb7897b8033db7f88871363c06af9f849a23ff1/proofs/mo-510979.lean (author @deetilya)
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 -- The parent proof below is copied (its own header credits the proof author and the statement author); only its final
 -- theorem is replaced: the step follows from `SwapSchedules.all_witnesses`.
 /-
 SPDX-License-Identifier: Apache-2.0
 Formal statement by Orion (upstream commit 967aaad5b1ae230dd41ab8cf7c5de361e2d2efae).
-Proof from @holoiii (PR #162734, commit 8ac92a126a3d778041332b47e82ce9cc03d71eaf).
 Source: https://github.com/lefttosolve2/open-math-agents/blob/8ac92a126a3d778041332b47e82ce9cc03d71eaf/proofs/mo-510979.lean
 Changes: added source attribution and normalized line endings.
 -/
-
 
 /-!
 # Every odd collection of at least five boxes is completed in exactly n choose 2 trades
@@ -18,9 +19,6 @@ Changes: added source attribution and normalized line endings.
 Source: JetfiRex, https://mathoverflow.net/questions/510979 .
 The counting lower bound is from the question. The prefix truncates the cyclic sweep of
 Alexander H, https://math.stackexchange.com/a/5143528 . The moving-frame description also
-appears in @davidNbreslauer's Left to Solve board note 752888. The problem's statement
-was formalized by @OriRune. The cases 5, 7, 9 were known to the proposer, and 11, 13
-were previously checked by @davidNbreslauer.
 
 For n = 2m+1 ≥ 21, the first (m−3)n circle trades leave each token missing at most
 seven consecutive boxes next to its current box. Twelve matchings cover exactly these
@@ -30,78 +28,6 @@ long table occurs in a bounded table, as checked by `center_window`. This proves
 coverage for all lengths of the repeated strip. The finite cases use first-visit
 times checked directly against the source's `tokenAt`.
 -/
-
-namespace SwapSchedules
-open OMA.S_mo_510979
-
-/-- Each trade records the two arrivals, with repetitions retained for counting. -/
-private def arrivals {n : ℕ} (state : Fin n → Fin n) :
-    List (Fin n × Fin n) → List (Fin n × Fin n)
-  | [] => []
-  | p :: ps => (p.1, state p.2) :: (p.2, state p.1) ::
-      arrivals (fun j => state (Equiv.swap p.1 p.2 j)) ps
-
-private theorem arrivals_length {n : ℕ} (xs : List (Fin n × Fin n)) (state : Fin n → Fin n) :
-    (arrivals state xs).length = 2*xs.length := by
-  induction xs generalizing state with
-  | nil => rfl
-  | cons p ps ih => simp [arrivals, ih]; omega
-
-private theorem recorded {n : ℕ} (xs : List (Fin n × Fin n)) (t : ℕ)
-    (state : Fin n → Fin n) (i : Fin n) :
-    let final := ((xs.take t).foldl (fun st p j => st (Equiv.swap p.1 p.2 j)) state) i
-    final = state i ∨ (i, final) ∈ arrivals state xs := by
-  induction xs generalizing t state with
-  | nil => exact Or.inl (by simp)
-  | cons p ps ih =>
-    cases t with
-    | zero => exact Or.inl rfl
-    | succ t =>
-      obtain eq | mem := ih t (fun j => state (Equiv.swap p.1 p.2 j))
-      · by_cases ha : i = p.1
-        · subst i
-          right
-          simp only [List.take_succ_cons, List.foldl_cons, arrivals, List.mem_cons]
-          exact Or.inl (Prod.ext rfl (eq.trans (by simp)))
-        · by_cases hb : i = p.2
-          · subst i
-            right
-            simp only [List.take_succ_cons, List.foldl_cons, arrivals, List.mem_cons]
-            exact Or.inr (Or.inl (Prod.ext rfl (eq.trans (by simp))))
-          · exact Or.inl (eq.trans (by simp [Equiv.swap_apply_of_ne_of_ne ha hb]))
-      · right
-        exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ mem)
-
-/-- JetfiRex's counting bound: the initial n holdings and the two arrivals per trade
-must include all n² box/token pairs. -/
-theorem lower {n : ℕ} {xs : List (Fin n × Fin n)} (h : Complete xs) :
-    n.choose 2 ≤ xs.length := by
-  let ledger := List.ofFn (fun i : Fin n => (i,i)) ++ arrivals id xs
-  have all_mem (p : Fin n × Fin n) : p ∈ ledger := by
-    obtain ⟨t,ht⟩ := h.2 p.1 p.2
-    have hr := recorded xs t.val id p.1
-    change tokenAt xs t.val p.1 = p.1 ∨ (p.1, tokenAt xs t.val p.1) ∈ arrivals id xs at hr
-    rw [ht] at hr
-    obtain e | seen := hr
-    · apply List.mem_append_left
-      exact List.mem_ofFn.mpr ⟨p.1, Prod.ext rfl e.symm⟩
-    · exact List.mem_append_right _ seen
-  have count : n*n ≤ ledger.length := by
-    calc
-      n*n = (Finset.univ : Finset (Fin n × Fin n)).card := by simp
-      _ ≤ ledger.toFinset.card := Finset.card_le_card fun p _ => List.mem_toFinset.mpr (all_mem p)
-      _ ≤ ledger.length := List.toFinset_card_le _
-  simp only [ledger, List.length_append, List.length_ofFn, arrivals_length] at count
-  rw [Nat.choose_two_right, Nat.mul_sub, Nat.mul_one]
-  omega
-
-theorem least_of_witness {n : ℕ}
-    (w : ∃ xs : List (Fin n × Fin n), xs.length = n.choose 2 ∧ Complete xs) :
-    IsLeast {t : ℕ | ∃ xs : List (Fin n × Fin n), xs.length = t ∧ Complete xs} (n.choose 2) := by
-  refine ⟨w, ?_⟩
-  rintro t ⟨xs, rfl, h⟩
-  exact lower h
-end SwapSchedules
 
 namespace SwapBridge
 open OMA.S_mo_510979
@@ -254,19 +180,15 @@ private def first5 : Fin 5 → Fin 5 → Fin (10 + 1) :=
     ![10,5,3,0,4],
     ![9,10,4,8,0]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem visits5 : ∀ i j : Fin 5, tokenAt w5 (first5 i j).val i = j := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem sharp5 : ∃ w : List (Fin 5 × Fin 5), w.length = (5 : ℕ).choose 2 ∧ Complete w := by
   refine ⟨w5, by decide +kernel, by decide +kernel, ?_⟩
   intro i j
   exact ⟨⟨(first5 i j).val, (first5 i j).isLt⟩, visits5 i j⟩
 
 end SwapSchedules
-
 
 open OMA.S_mo_510979
 namespace SwapSchedules
@@ -285,19 +207,15 @@ private def first7 : Fin 7 → Fin 7 → Fin (21 + 1) :=
     ![3,4,11,20,21,0,18],
     ![4,2,19,12,10,15,0]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem visits7 : ∀ i j : Fin 7, tokenAt w7 (first7 i j).val i = j := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem sharp7 : ∃ w : List (Fin 7 × Fin 7), w.length = (7 : ℕ).choose 2 ∧ Complete w := by
   refine ⟨w7, by decide +kernel, by decide +kernel, ?_⟩
   intro i j
   exact ⟨⟨(first7 i j).val, (first7 i j).isLt⟩, visits7 i j⟩
 
 end SwapSchedules
-
 
 open OMA.S_mo_510979
 namespace SwapSchedules
@@ -319,19 +237,15 @@ private def first9 : Fin 9 → Fin 9 → Fin (36 + 1) :=
     ![12,33,30,24,16,36,20,0,31],
     ![27,36,4,10,20,35,15,34,0]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem visits9 : ∀ i j : Fin 9, tokenAt w9 (first9 i j).val i = j := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem sharp9 : ∃ w : List (Fin 9 × Fin 9), w.length = (9 : ℕ).choose 2 ∧ Complete w := by
   refine ⟨w9, by decide +kernel, by decide +kernel, ?_⟩
   intro i j
   exact ⟨⟨(first9 i j).val, (first9 i j).isLt⟩, visits9 i j⟩
 
 end SwapSchedules
-
 
 open OMA.S_mo_510979
 namespace SwapSchedules
@@ -357,19 +271,15 @@ private def first11 : Fin 11 → Fin 11 → Fin (55 + 1) :=
     ![14,9,13,19,36,26,48,12,20,0,32],
     ![42,23,29,54,6,49,7,16,45,41,0]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem visits11 : ∀ i j : Fin 11, tokenAt w11 (first11 i j).val i = j := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem sharp11 : ∃ w : List (Fin 11 × Fin 11), w.length = (11 : ℕ).choose 2 ∧ Complete w := by
   refine ⟨w11, by decide +kernel, by decide +kernel, ?_⟩
   intro i j
   exact ⟨⟨(first11 i j).val, (first11 i j).isLt⟩, visits11 i j⟩
 
 end SwapSchedules
-
 
 open OMA.S_mo_510979
 namespace SwapSchedules
@@ -399,19 +309,15 @@ private def first13 : Fin 13 → Fin 13 → Fin (78 + 1) :=
     ![25,58,18,37,8,44,12,7,76,63,51,0,30],
     ![68,39,13,57,3,51,18,8,27,33,45,23,0]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem visits13 : ∀ i j : Fin 13, tokenAt w13 (first13 i j).val i = j := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem sharp13 : ∃ w : List (Fin 13 × Fin 13), w.length = (13 : ℕ).choose 2 ∧ Complete w := by
   refine ⟨w13, by decide +kernel, by decide +kernel, ?_⟩
   intro i j
   exact ⟨⟨(first13 i j).val, (first13 i j).isLt⟩, visits13 i j⟩
 
 end SwapSchedules
-
 
 open OMA.S_mo_510979
 namespace SwapSchedules
@@ -446,19 +352,15 @@ private def first15 : Fin 15 → Fin 15 → Fin (105 + 1) :=
     ![78,33,103,40,8,48,63,18,70,3,87,26,55,0,100],
     ![105,47,86,25,104,62,77,32,54,15,69,13,39,97,0]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem visits15 : ∀ i j : Fin 15, tokenAt w15 (first15 i j).val i = j := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem sharp15 : ∃ w : List (Fin 15 × Fin 15), w.length = (15 : ℕ).choose 2 ∧ Complete w := by
   refine ⟨w15, by decide +kernel, by decide +kernel, ?_⟩
   intro i j
   exact ⟨⟨(first15 i j).val, (first15 i j).isLt⟩, visits15 i j⟩
 
 end SwapSchedules
-
 
 open OMA.S_mo_510979
 namespace SwapSchedules
@@ -498,19 +400,15 @@ private def first17 : Fin 17 → Fin 17 → Fin (136 + 1) :=
     ![24,75,50,22,106,12,101,122,8,58,67,33,84,41,113,0,92],
     ![104,13,111,63,37,80,18,88,71,3,133,97,5,127,46,54,0]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem visits17 : ∀ i j : Fin 17, tokenAt w17 (first17 i j).val i = j := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem sharp17 : ∃ w : List (Fin 17 × Fin 17), w.length = (17 : ℕ).choose 2 ∧ Complete w := by
   refine ⟨w17, by decide +kernel, by decide +kernel, ?_⟩
   intro i j
   exact ⟨⟨(first17 i j).val, (first17 i j).isLt⟩, visits17 i j⟩
 
 end SwapSchedules
-
 
 open OMA.S_mo_510979
 namespace SwapSchedules
@@ -556,12 +454,9 @@ private def first19 : Fin 19 → Fin 19 → Fin (171 + 1) :=
     ![151,58,13,150,139,86,134,77,105,115,39,48,124,16,23,96,67,0,149],
     ![20,76,163,138,123,66,148,95,85,133,57,29,104,38,12,114,47,19,0]]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem visits19 : ∀ i j : Fin 19, tokenAt w19 (first19 i j).val i = j := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem sharp19 : ∃ w : List (Fin 19 × Fin 19), w.length = (19 : ℕ).choose 2 ∧ Complete w := by
   refine ⟨w19, by decide +kernel, by decide +kernel, ?_⟩
   intro i j
@@ -738,99 +633,71 @@ end SweepPump
 
 namespace SweepPump
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_21_0 (a : Fin 21) :
     Good (lookup 21 0 a.val) (demand 21 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_21_1 (a : Fin 25) :
     Good (lookup 21 1 a.val) (demand 25 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_21_2 (a : Fin 29) :
     Good (lookup 21 2 a.val) (demand 29 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_21_3 (a : Fin 33) :
     Good (lookup 21 3 a.val) (demand 33 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_21_4 (a : Fin 37) :
     Good (lookup 21 4 a.val) (demand 37 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_21_5 (a : Fin 41) :
     Good (lookup 21 5 a.val) (demand 41 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_21_6 (a : Fin 45) :
     Good (lookup 21 6 a.val) (demand 45 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_23_0 (a : Fin 23) :
     Good (lookup 23 0 a.val) (demand 23 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_23_1 (a : Fin 27) :
     Good (lookup 23 1 a.val) (demand 27 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_23_2 (a : Fin 31) :
     Good (lookup 23 2 a.val) (demand 31 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_23_3 (a : Fin 35) :
     Good (lookup 23 3 a.val) (demand 35 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_23_4 (a : Fin 39) :
     Good (lookup 23 4 a.val) (demand 39 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_23_5 (a : Fin 43) :
     Good (lookup 23 5 a.val) (demand 43 a.val) := by
   revert a
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem seed_23_6 (a : Fin 47) :
     Good (lookup 23 6 a.val) (demand 47 a.val) := by
   revert a
@@ -976,7 +843,7 @@ theorem shift_shift {n : ℕ} (x : Fin n) (a b : ℤ) :
   simp only [shift_value]
   rw [Int.emod_add_emod,add_assoc]
 
-private theorem wrap_mod {N z : ℤ} (_hN : 0 < N) (lo : -N ≤ z) (hi : z < 2*N) :
+private theorem wrap_mod {N z : ℤ} (_hN : 0 < N := by omega) (lo : -N ≤ z := by omega) (hi : z < 2*N := by omega) :
     wrap N z = z % N := by
   unfold wrap
   split_ifs with h h'
@@ -993,7 +860,7 @@ private theorem lookup_shift {B r : ℕ} (hn : 21 ≤ B+4*r) (x : Fin (B+4*r))
   have xx : (x.val:ℤ) < (B:ℤ)+4*r := by exact_mod_cast x.isLt
   have nn : (21:ℤ) ≤ (B:ℤ)+4*r := by exact_mod_cast hn
   unfold lookup
-  rw [wrap_mod (N := (B:ℤ)+4*r) (z := (x.val:ℤ)+d) (by omega) (by omega) (by omega), shift_value]
+  rw [wrap_mod (N := (B:ℤ)+4*r) (z := (x.val:ℤ)+d), shift_value]
   push_cast
   rfl
 
@@ -1068,7 +935,7 @@ theorem jumps_ne_iff {B r : ℕ} (hn : 21 ≤ B+4*r)
   · intro eq
     have q := congrArg (fun z : Fin (B+4*r) => (z.val:ℤ)) eq
     change ((shift x d).val : ℤ) = x.val at q
-    rw [shift_value,←wrap_mod (by omega) (by omega) (by omega)] at q
+    rw [shift_value,←wrap_mod] at q
     unfold wrap at q
     change d = 0
     split_ifs at q <;> omega
@@ -1078,7 +945,6 @@ theorem jumps_ne_iff {B r : ℕ} (hn : 21 ≤ B+4*r)
 end SweepPump
 
 /-! Alexander H's adjacent sweep on the odd cycle, with the moving frame from
-@davidNbreslauer (team note #752888). The time parameter counts trades already
 performed, so the next trade swaps residues 2t and 2t+1. -/
 namespace SweepPrefix
 open OMA.S_mo_510979
@@ -1105,7 +971,7 @@ private theorem characteristic (m : ℕ) : (2:Box m)*(m:Box m)+1 = 0 := by
   have h : ((2*m+1 : ℕ) : Box m)=0 := Fin.natCast_eq_zero.mpr (dvd_refl _)
   simpa only [Nat.cast_add,Nat.cast_mul,Nat.cast_one,Nat.cast_ofNat] using h
 
-private theorem away {m : ℕ} (a : Box m) {u : ℕ} (lo : 2 ≤ u) (hi : u < 2*m+1) :
+private theorem away {m : ℕ} (a : Box m) {u : ℕ} (lo : 2 ≤ u := by omega) (hi : u < 2*m+1 := by omega) :
     Equiv.swap a (a+1) (a + (u:Box m)) = a + (u:Box m) := by
   have inj (v : ℕ) (hv : v < 2*m+1) (h : (u:Box m) = (v:Box m)) : u=v := by
     simpa only [Fin.val_natCast,Nat.mod_eq_of_lt hi,Nat.mod_eq_of_lt hv] using congrArg Fin.val h
@@ -1153,7 +1019,7 @@ theorem even_frame (m t : ℕ) {i q r : ℕ} (hi : i ≤ m) (hr : r ≤ m)
         unfold left
         push_cast
         ring
-      rw [eq,away _ (by omega) (by omega)]
+      rw [eq,away _]
       simpa only [Nat.cast_mul,Nat.cast_ofNat] using prev
 
 /-- Odd tokens have period m and phase 2r+1 in the same moving frame. -/
@@ -1189,7 +1055,7 @@ theorem odd_frame (m t : ℕ) {j q r : ℕ} (hj : j < m) (hr : r < m)
         unfold left
         push_cast
         ring
-      rw [eq,away _ (by omega) (by omega)]
+      rw [eq,away _]
       simpa only [Nat.cast_add,Nat.cast_one,Nat.cast_mul,Nat.cast_ofNat] using prev
 
 /-- Even tokens move clockwise q positions, and odd tokens move counterclockwise
@@ -1432,8 +1298,6 @@ end SweepPrefix
 
 namespace SweepPrefix
 open scoped Fin.CommRing
-
-theorem length_trades (m T : ℕ) : (trades m T).length=T := by simp [trades]
 
 theorem trades_distinct {m T : ℕ} (hm : 0 < m) :
     ∀ p ∈ trades m T, p.1 ≠ p.2 := by

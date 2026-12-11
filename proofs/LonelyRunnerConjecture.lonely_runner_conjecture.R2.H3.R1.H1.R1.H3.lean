@@ -1,5 +1,7 @@
 import OMAReductions.R_LonelyRunnerConjecture_lonely_runner_conjecture_R2_H3_R1_H1_R1
 import Mathlib
+set_option maxRecDepth 12000 in
+section
 
 section
 namespace LonelyRunnerCertificate.Tree
@@ -13,7 +15,6 @@ structure Entry (W : Type) where
 def minimum (start : Nat) (center : Bool) : Nat :=
   max start (if center then 8 else 1)
 
-
 def checkTree {W : Type} (get : Nat → Entry W)
     (test : W → List Nat → List Bool → Nat → Bool)
     (known : List Nat) (start idx : Nat) : List Bool → Bool
@@ -25,17 +26,9 @@ def checkTree {W : Type} (get : Nat → Entry W)
       (List.range (e.cut - lo)).all fun j =>
         checkTree get test (known ++ [lo+j]) (lo+j) (e.firstChild+j) tags
 
-
 end LonelyRunnerCertificate.Tree
 
 namespace LonelyRunnerCertificate.Shift
-
-def expand (tags : List Bool) (vs : List Nat) : List Nat :=
-  (tags.zip vs).flatMap fun (tag, v) => if tag then List.range' (v - 7) 15 else [v]
-
-def orderTags (i : Fin 4) : List Bool :=
-  List.ofFn fun k : Fin 4 => decide (k = i)
-
 
 structure Window where
   den : Nat
@@ -49,26 +42,9 @@ def fits (w : Window) (v : Nat) : Bool :=
   let k := w.left * v / w.den
   decide ((19*k+1)*w.den ≤ 19*w.left*v ∧ 19*w.right*v ≤ (19*k+18)*w.den)
 
-def radiusNum (w : Window) : Nat :=
-  max (w.anchor*w.den - w.modulus*w.left) (w.modulus*w.right - w.anchor*w.den)
-
-def blockBudget (w : Window) (s T : Nat) : Bool :=
-  let d := w.den
-  let e := w.modulus
-  let width := w.right - w.left
-  let z := e*d + 133*radiusNum w
-  decide (0 < e ∧ 2*z ≤ 19*d ∧
-    2*(s*d+z)*width*e*T + 2*(s*d*e+z)*d < 19*d*width*e*T)
-
 def plainBudget (w : Window) (s T : Nat) : Bool :=
   let width := w.right - w.left
   decide (2*s*(width*T+w.den) < 19*width*T)
-
-def windowCheck (w : Window) (fixed : List Nat) (tags : List Bool) (T : Nat) : Bool :=
-  decide (0 < w.den ∧ w.left ≤ w.right ∧ 0 < T) && fixed.all (fits w) &&
-    (tags.isEmpty || (if true ∈ tags then blockBudget w (tags.count false) T
-      else plainBudget w (tags.count false) T))
-
 
 end LonelyRunnerCertificate.Shift
 end
@@ -80,8 +56,6 @@ noncomputable section
 
 def lower (w : Window) : ℝ := w.left / (w.den : ℝ)
 def upper (w : Window) : ℝ := w.right / (w.den : ℝ)
-def eta (w : Window) : ℝ := (radiusNum w : ℝ) / ((w.modulus : ℝ)*w.den)
-
 theorem fits_sound {w : Window} {v : ℕ} (hd : 0 < w.den) (hf : fits w v = true)
     {t : ℝ} (ht : t ∈ Set.Icc (lower w) (upper w)) :
     1/19 ≤ dist ((t*(v:ℝ) : ℝ) : UnitAddCircle) 0 := by
@@ -104,27 +78,6 @@ theorem fits_sound {w : Window} {v : ℕ} (hd : 0 < w.den) (hf : fits w v = true
   · have hc : (k:ℝ)+1 ≤ (round (t*v):ℝ) := by exact_mod_cast (by omega : (k:ℤ)+1 ≤ round (t*v))
     exact (by linarith : 1/19 ≤ -(t*v-(round (t*v):ℝ))).trans (neg_le_abs _)
 
-theorem gate_sound {w : Window} (hd : 0 < w.den) (he : 0 < w.modulus)
-    {t : ℝ} (ht : t ∈ Set.Icc (lower w) (upper w)) :
-    |t - (w.anchor:ℝ)/w.modulus| ≤ eta w := by
-  have hlo : w.anchor*w.den ≤ radiusNum w + w.modulus*w.left := by
-    have := le_max_left (w.anchor*w.den - w.modulus*w.left) (w.modulus*w.right - w.anchor*w.den)
-    unfold radiusNum; omega
-  have hhi : w.modulus*w.right ≤ radiusNum w + w.anchor*w.den := by
-    have := le_max_right (w.anchor*w.den - w.modulus*w.left) (w.modulus*w.right - w.anchor*w.den)
-    unfold radiusNum; omega
-  have hlo' : (w.anchor:ℝ)*w.den ≤ radiusNum w + (w.modulus:ℝ)*w.left := by exact_mod_cast hlo
-  have hhi' : (w.modulus:ℝ)*w.right ≤ radiusNum w + (w.anchor:ℝ)*w.den := by exact_mod_cast hhi
-  have hd' : 0 < (w.den:ℝ) := Nat.cast_pos.mpr hd
-  have he' : 0 < (w.modulus:ℝ) := Nat.cast_pos.mpr he
-  apply abs_le.mpr
-  constructor
-  · calc -eta w ≤ lower w - (w.anchor:ℝ)/w.modulus := by
-           unfold eta lower; field_simp; linarith
-         _ ≤ _ := sub_le_sub_right ht.1 _
-  · calc _ ≤ upper w - (w.anchor:ℝ)/w.modulus := sub_le_sub_right ht.2 _
-         _ ≤ _ := by unfold eta upper; field_simp; linarith
-
 theorem plain_sound {w : Window} {s T : ℕ} (hd : 0 < w.den) (hT : 0 < T)
     (hlr : w.left ≤ w.right) (hb : plainBudget w s T = true) :
     (2*(s:ℝ)/19)*((upper w-lower w)+1/(T:ℝ)) < upper w-lower w := by
@@ -135,30 +88,6 @@ theorem plain_sound {w : Window} {s T : ℕ} (hd : 0 < w.den) (hT : 0 < T)
   have hd' := Nat.cast_pos (α:=ℝ).mpr hd
   have hT' := Nat.cast_pos (α:=ℝ).mpr hT
   unfold upper lower; field_simp; nlinarith only [hh']
-
-theorem block_sound {w : Window} {s T : ℕ} (hd : 0 < w.den) (hT : 0 < T)
-    (hlr : w.left ≤ w.right) (hb : blockBudget w s T = true) :
-    0 < w.modulus ∧ (w.modulus:ℝ)*(1/19+7*eta w) ≤ 1/2 ∧
-    (2*(s:ℝ)/19+2*(w.modulus:ℝ)*(1/19+7*eta w))*(upper w-lower w) +
-      (2*(s:ℝ)/19+2*(1/19+7*eta w))/(T:ℝ) < upper w-lower w := by
-  let z := w.modulus*w.den + 133*radiusNum w
-  let l := w.right-w.left
-  have h : 0 < w.modulus ∧ 2*z ≤ 19*w.den ∧
-       2*(s*w.den+z)*l*w.modulus*T + 2*(s*w.den*w.modulus+z)*w.den <
-         19*w.den*l*w.modulus*T := of_decide_eq_true hb
-  have hd' := Nat.cast_pos (α:=ℝ).mpr hd
-  have hT' := Nat.cast_pos (α:=ℝ).mpr hT
-  have he' := Nat.cast_pos (α:=ℝ).mpr h.1
-  have hz : (z:ℝ) = (w.modulus:ℝ)*w.den + 133*(radiusNum w:ℝ) := by dsimp [z]; push_cast; rfl
-  have hl : (l:ℝ) = (w.right:ℝ)-w.left := Nat.cast_sub hlr
-  have hh : 2*(z:ℝ) ≤ 19*(w.den:ℝ) := by exact_mod_cast h.2.1
-  have hh' : 2*((s:ℝ)*w.den+z)*l*w.modulus*T + 2*((s:ℝ)*w.den*w.modulus+z)*w.den <
-      19*(w.den:ℝ)*l*w.modulus*T := by exact_mod_cast h.2.2
-  rw [hz,hl] at hh'
-  rw [hz] at hh
-  refine ⟨h.1, ?_, ?_⟩
-  · unfold eta; field_simp; nlinarith only [hh]
-  · unfold eta upper lower; field_simp; nlinarith only [hh']
 
 end
 
@@ -295,7 +224,6 @@ theorem bad_integral_bound (α A B v : ℝ) (hα : 0 ≤ α) (hα' : α ≤ 1/2)
   calc _ ≤ _ := h₃
        _ = _ := by field_simp
 
-
 theorem simultaneous {ι : Type*} [Fintype ι] (A B : ℝ) (hAB : A ≤ B)
     (v α : ι → ℝ) (hv : ∀ i, 0 < v i) (ha : ∀ i, 0 ≤ α i)
     (ha' : ∀ i, α i ≤ 1/2)
@@ -320,110 +248,6 @@ theorem simultaneous {ι : Type*} [Fintype ι] (A B : ℝ) (hAB : A ≤ B)
   rw [intervalIntegral.integral_const, smul_eq_mul, mul_one, intervalIntegral.integral_finsetSum (fun i _ => hInt i)] at h
   exact (not_lt_of_ge (h.trans (Finset.sum_le_sum (fun i _ => bad_integral_bound (α i) A B (v i) (ha i) (ha' i) hAB (hv i))))) hc
 
-/-- On a time window near h/e, one phase constraint controls all fifteen consecutive
-velocities centered at M. -/
-theorem block_compression (t η : ℝ) (e : ℕ) (h M j : ℤ) (he : 0 < e)
-    (hj : |j| ≤ 7) (ht : |t - (h:ℝ) / e| ≤ η)
-    (hphase : (e:ℝ) * (1/19 + 7*η) ≤ dist ((t * (e:ℝ) * M : ℝ) : UnitAddCircle) 0) :
-    1/19 ≤ dist ((t * ((M:ℝ) + j) : ℝ) : UnitAddCircle) 0 := by
-  rw [dist_zero_right, UnitAddCircle.norm_eq] at hphase ⊢
-  by_contra! hbad
-  let n : ℤ := round (t * ((M:ℝ) + j))
-  have he' : (0:ℝ) < e := Nat.cast_pos.mpr he
-  have hb := round_le (t * (e:ℝ) * M) ((e:ℤ)*n-j*h)
-  have hident : t * (e:ℝ) * M - (((e:ℤ)*n-j*h : ℤ):ℝ) =
-      (e:ℝ) * ((t*((M:ℝ)+j) - n) - (j:ℝ) * (t - (h:ℝ) / e)) := by
-    push_cast
-    field_simp
-    ring
-  have habs : |(j:ℝ) * (t - (h:ℝ) / e)| ≤ 7*η := by
-    rw [abs_mul]
-    exact mul_le_mul (by exact_mod_cast hj) ht (abs_nonneg _) (by norm_num)
-  rw [hident, abs_mul, abs_of_pos he'] at hb
-  have hlim : |(t*((M:ℝ)+j) - n) - (j:ℝ) * (t - (h:ℝ) / e)| < 1/19 + 7*η :=
-    (abs_sub _ _).trans_lt (add_lt_add_of_lt_of_le hbad habs)
-  linarith [mul_lt_mul_of_pos_left hlim he']
-
-/-- A certified interval for the slow speeds can be completed whenever the
-indicated bound holds for all fast parameters. The block starts at m. -/
-theorem compressed_window (A B η : ℝ) (e m T n : ℕ) (h : ℤ) (v : Fin n → ℕ)
-    (he : 0 < e) (hT : 0 < T) (hM : T ≤ m+7) (hv : ∀ i, T ≤ v i)
-    (hAB : A ≤ B) (hη : 0 ≤ η)
-    (hgate : ∀ t ∈ Icc A B, |t - (h:ℝ)/e| ≤ η)
-    (hsize : (e:ℝ) * (1/19 + 7*η) ≤ 1/2)
-    (hbudget :
-      2 * (e:ℝ) * (1/19+7*η) * (B-A) + (2 * (1/19+7*η))/(T:ℝ) +
-      n * (2/19*((B-A)+1/(T:ℝ))) < B-A) :
-    ∃ t ∈ Icc A B,
-      (∀ j : Fin 15, 1/19 ≤ dist ((t * ((m+j.val : ℕ):ℝ) : ℝ) : UnitAddCircle) 0) ∧
-      ∀ i, 1/19 ≤ dist ((t * (v i:ℝ) : ℝ) : UnitAddCircle) 0 := by
-  classical
-  let M : ℝ := m+7
-  let β : ℝ := 1/19 + 7*η
-  let V : Unit ⊕ Fin n → ℝ := Sum.elim (fun _ => (e:ℝ)*M) fun i => (v i:ℝ)
-  let α : Unit ⊕ Fin n → ℝ := Sum.elim (fun _ => (e:ℝ)*β) fun _ => 1/19
-  have hT' : (0:ℝ)<T := Nat.cast_pos.mpr hT
-  have he' : (0:ℝ)<e := Nat.cast_pos.mpr he
-  have hM' : (T:ℝ) ≤ M := by dsimp [M]; exact_mod_cast hM
-  have hm' : 0<M := hT'.trans_le hM'
-  have hβ : 0≤β := by dsimp [β]; positivity
-  have hvc : ∀ i, 0 < V i := by
-    rintro (i|i)
-    · exact mul_pos he' hm'
-    · exact Nat.cast_pos.mpr (hT.trans_le (hv i))
-  have hα : ∀ i, 0 ≤ α i := by
-    rintro (i|i)
-    · exact mul_nonneg he'.le hβ
-    · norm_num [α]
-  have hα' : ∀ i, α i ≤ 1/2 := by
-    rintro (i|i)
-    · exact hsize
-    · norm_num [α]
-  have hb : (∑ i, 2 * α i * (B-A+1/V i)) < B-A := by
-    rw [Fintype.sum_sum_type]
-    simp only [α,V,Sum.elim_inl,Sum.elim_inr,Fintype.sum_unique]
-    have hcon : 2*((e:ℝ)*β)*(B-A+1/(e*M)) =
-        2*(e:ℝ)*β*(B-A) + (2*β)/M := by field_simp
-    have hcost : (2*β)/M ≤ (2*β)/T := div_le_div_of_nonneg_left (by positivity) hT' hM'
-    have hrest : (∑ i, 2*(1/19:ℝ)*(B-A+1/(v i:ℝ))) ≤
-        n*(2/19*((B-A)+1/(T:ℝ))) := by
-      calc _ ≤ ∑ _i : Fin n, 2/19*((B-A)+1/(T:ℝ)) := by
-             apply Finset.sum_le_sum
-             intro i _
-             have := one_div_le_one_div_of_le hT' (Nat.cast_le.mpr (hv i))
-             linarith
-           _ = _ := by simp
-    rw [hcon]
-    exact (add_le_add (add_le_add_right hcost _) hrest).trans_lt hbudget
-  obtain ⟨t, ht, hall⟩ := simultaneous _ _ hAB _ _ hvc hα hα' hb
-  refine ⟨t,ht,?_,fun i => hall (.inr i)⟩
-  intro j
-  have hphase := hall (.inl ())
-  change (e:ℝ)*β ≤ dist ((t*((e:ℝ)*M):ℝ):UnitAddCircle) 0 at hphase
-  rw [←mul_assoc] at hphase
-  have hc := block_compression t η e h ((m:ℤ)+7) ((j.val:ℤ)-7) he (by
-    have := j.isLt; rw [abs_le]; omega) (hgate t ht) (by simpa [M,β] using hphase)
-  push_cast at hc ⊢
-  convert hc using 3
-  ring
-
-theorem large_parameters (m : ℕ) (v : Fin 3 → ℕ) (hm : 50 ≤ m) (hv : ∀ i, 57 ≤ v i) :
-    ∃ t : ℝ, 0 ≤ t ∧
-      (∀ j : Fin 15, 1/19 ≤ dist ((t * ((m+j.val : ℕ):ℝ) : ℝ) : UnitAddCircle) 0) ∧
-      ∀ i, 1/19 ≤ dist ((t * (v i:ℝ) : ℝ) : UnitAddCircle) 0 := by
-  obtain ⟨t, _, h₁, h₂⟩ := compressed_window (-(1/64)) (1/64) (1/64) 1 m 57 3 0 v
-    (by decide) (by decide) (by omega) hv (by norm_num) (by norm_num)
-    (by intro t ht; simpa [abs_le] using ht) (by norm_num) (by norm_num)
-  refine ⟨|t|, abs_nonneg _, ?_, ?_⟩
-  · intro j
-    rcases le_or_gt 0 t with ht | ht
-    · simpa [abs_of_nonneg ht] using h₁ j
-    · simpa [abs_of_neg ht, neg_mul, QuotientAddGroup.mk_neg, dist_zero_right] using h₁ j
-  · intro i
-    rcases le_or_gt 0 t with ht | ht
-    · simpa [abs_of_nonneg ht] using h₂ i
-    · simpa [abs_of_neg ht, neg_mul, QuotientAddGroup.mk_neg, dist_zero_right] using h₂ i
-
 theorem fast_window (A B : ℝ) (T : ℕ) (fast : List ℕ)
     (hT : 0<T) (hv : ∀ v ∈ fast, T ≤ v) (hAB : A ≤ B)
     (hb : (2*(fast.length:ℝ)/19)*((B-A)+1/(T:ℝ)) < B-A) :
@@ -444,27 +268,6 @@ theorem fast_window (A B : ℝ) (T : ℕ) (fast : List ℕ)
   obtain ⟨i,rfl⟩ := List.mem_iff_get.mp hw
   exact hh i
 
-theorem fast_block_window (A B η : ℝ) (e m T : ℕ) (h : ℤ) (fast : List ℕ)
-    (he : 0<e) (hT : 0<T) (hM : T ≤ m + 7) (hv : ∀ v ∈ fast, T ≤ v)
-    (hAB : A ≤ B) (hη : 0 ≤ η)
-    (hgate : ∀ t ∈ Icc A B, |t-(h:ℝ)/e| ≤ η)
-    (hsize : (e:ℝ)*(1/19+7*η) ≤ 1/2)
-    (hb : (2*(fast.length:ℝ)/19+2*(e:ℝ)*(1/19+7*η))*(B-A) +
-      (2*(fast.length:ℝ)/19+2*(1/19+7*η))/(T:ℝ) < B-A) :
-    ∃ t ∈ Icc A B,
-      (∀ j : ℕ, m ≤ j → j ≤ m+14 → 1/19 ≤ dist ((t*(j:ℝ):ℝ):UnitAddCircle) 0) ∧
-      ∀ v ∈ fast, 1/19 ≤ dist ((t*(v:ℝ):ℝ):UnitAddCircle) 0 := by
-  have hb' : 2*(e:ℝ)*(1/19+7*η)*(B-A) + 2*(1/19+7*η)/(T:ℝ) +
-      (fast.length:ℝ)*(2/19*((B-A)+1/(T:ℝ))) < B-A := by
-    convert hb using 1
-    ring
-  obtain ⟨t,ht,hj,hv'⟩ := compressed_window A B η e m T fast.length h fast.get he hT hM
-    (fun i => hv _ (List.get_mem ..)) hAB hη hgate hsize hb'
-  refine ⟨t,ht,fun j hlow hhigh => ?_, fun w hw => ?_⟩
-  · simpa [show m+(j-m)=j by omega] using hj ⟨j-m,by omega⟩
-  · obtain ⟨i,rfl⟩ := List.mem_iff_get.mp hw
-    exact hv' i
-
 end LonelyRunnerDensity
 end
 
@@ -484,21 +287,11 @@ def B : Nat := 4096
 
 def up (num den : Nat) := min S ((S*num+den-1)/den)
 def len (w : Window) := (w.r-w.l).toNat
-def radius (w : Window) := max ((w.e : Int)*w.l-(w.h : Int)*D).natAbs
-  ((w.e : Int)*w.r-(w.h : Int)*D).natAbs
 def prim (u : Int) : Int := 2*(D:Int)*(u/D) + min (19*(u%D)) (D:Int) +
   max 0 (19*(u%D)-18*(D:Int))
 def exactRisk (w : Window) (v : Nat) := up
   ((prim (w.r*v)-prim (w.l*v)).toNat) (19*v*len w)
 def tailRisk (w : Window) (v : Nat) := up (2*(v*len w+D)) (19*v*len w)
-def simpleRisk (w : Window) (v : Nat) :=
-  if v < B then min (exactRisk w v) (tailRisk w v) else tailRisk w B
-def baseHigh (w : Window) := up (2*(w.e*D+133*radius w)*(w.e*633*len w+D))
-  (19*D*w.e*633*len w)
-def valid (w : Window) := decide (w.l < w.r ∧ 0 < w.e ∧ 2*(w.e*D+133*radius w) ≤ 19*D)
-
-def highCost (w : Window) := if valid w then baseHigh w else S
-
 end FiveRisk
 end
 
@@ -525,7 +318,7 @@ lemma integrable_bad (a l r : ℝ) : IntervalIntegrable (bad a) volume l r := by
   apply IntegrableOn.mono_set _ inter_subset_right
   exact integrableOn_const (by rw [Set.uIoc, Real.volume_Ioc]; exact ENNReal.ofReal_ne_top)
 
-private lemma dist_unit (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1) :
+private lemma dist_unit (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1 := by linarith) :
     dist (x : UnitAddCircle) 0 = min x (1-x) := by
   rw [dist_zero_right]
   rcases le_or_gt x (1/2) with h|h
@@ -556,14 +349,14 @@ private lemma unit_integral (t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
     simpa using integral_const_on (k:=1) ha (by
       rintro x ⟨h0,hx⟩
       have hh := hx.trans_le (min_le_right t (1/19))
-      rw [bad, dist_unit x h0.le (by linarith), if_pos ((min_le_left ..).trans_lt hh)])
+      rw [bad, dist_unit x h0.le, if_pos ((min_le_left ..).trans_lt hh)])
   have h₂ : (∫ x in a..b, bad (1/19) x) = 0 := by
     simpa using integral_const_on (k:=0) hab (by
       rintro x ⟨hx,hx'⟩
       have hh := hx'.trans_le (min_le_right t (18/19))
       have ht0 := hx'.trans_le hbt
       have ha' : 1/19 < x := (min_lt_iff.mp hx).resolve_left (not_lt.mpr ht0.le)
-      rw [bad, dist_unit x (by linarith) (by linarith), if_neg (not_lt.mpr (le_min ha'.le (by linarith)))])
+      rw [bad, dist_unit x (by linarith), if_neg (not_lt.mpr (le_min ha'.le (by linarith)))])
   have h₃ : (∫ x in b..t, bad (1/19) x) = t-b := by
     simpa using integral_const_on (k:=1) hbt (by
       rintro x ⟨hx,hx'⟩
@@ -659,7 +452,7 @@ theorem exact_integral (w : Window) (v : ℕ) (hv : 0 < v) :
   push_cast
   field_simp [hv'.ne']
 
-theorem up_bound (n d : ℕ) (hd : 0 < d) (h : up n d < S) :
+theorem up_bound (n d : ℕ) (h : up n d < S) (hd : 0 < d := by positivity) :
     (n:ℝ)/d ≤ (up n d:ℝ)/S := by
   have he : up n d = (S*n+d-1)/d := by unfold up at *; omega
   have ht := Nat.lt_div_mul_add (a:=S*n+d-1) hd
@@ -687,7 +480,7 @@ theorem exact_bound (w : Window) (v : ℕ) (hl : w.l < w.r) (hv : 0 < v)
   let n : ℤ := prim (w.r*v)-prim (w.l*v)
   have hn : n ≤ (n.toNat:ℤ) := Int.self_le_toNat n
   have hn' : (n:ℝ) ≤ (n.toNat:ℝ) := by exact_mod_cast hn
-  have hc := up_bound n.toNat (19*v*len w) (by positivity) h
+  have hc := up_bound n.toNat (19*v*len w) h
   change (n.toNat:ℝ)/(↑(19*v*len w:ℕ)) ≤ (exactRisk w v:ℝ)/S at hc
   push_cast at hc
   rw [exact_integral _ _ hv, length_eq _ hl]
@@ -708,7 +501,7 @@ theorem tail_bound (w : Window) (v T : ℕ) (hl : w.l < w.r) (hT : 0 < T) (hv : 
   have hL : 0 < right w-left w := by rw [length_eq _ hl]; positivity
   have hint := bad_integral_bound (1/19) (left w) (right w) (v:ℝ)
     (by norm_num) (by norm_num) (by linarith) (ht.trans_le ht')
-  have hfrac := up_bound (2*(T*len w+D)) (19*T*len w) (by positivity) h
+  have hfrac := up_bound (2*(T*len w+D)) (19*T*len w) h
   change (↑(2*(T*len w+D):ℕ):ℝ)/(↑(19*T*len w:ℕ):ℝ) ≤ (tailRisk w T:ℝ)/S at hfrac
   push_cast at hfrac
   apply hint.trans
@@ -717,20 +510,6 @@ theorem tail_bound (w : Window) (v T : ℕ) (hl : w.l < w.r) (hT : 0 < T) (hv : 
   rw [length_eq _ hl]
   calc _ ≤ 2*(1/19)*((len w:ℝ)/D+1/(T:ℝ)) := by linarith
        _ = _ := by field_simp
-
-theorem simple_bound (w : Window) (v : ℕ) (hl : w.l < w.r) (hv : 0 < v)
-    (h : simpleRisk w v < S) :
-    (∫ t in left w..right w, bad (1/19) (t*v)) ≤
-      (right w-left w)*((simpleRisk w v:ℝ)/S) := by
-  by_cases hvb : v < B
-  · simp only [simpleRisk,if_pos hvb] at h ⊢
-    rcases le_total (exactRisk w v) (tailRisk w v) with hh|hh
-    · rw [min_eq_left hh] at h ⊢
-      exact exact_bound _ _ hl hv h
-    · rw [min_eq_right hh] at h ⊢
-      exact tail_bound _ _ _ hl hv le_rfl h
-  · simp only [simpleRisk,if_neg hvb] at h ⊢
-    exact tail_bound _ _ _ hl (by decide) (by omega) h
 
 end FiveRisk
 end
@@ -1262,13 +1041,10 @@ namespace LonelyRunnerCertificate.StationarySeven
 
 private def kids0 := kid [12, 13] 13 2938 4
 
-set_option maxRecDepth 12000 in
 private theorem g0_0 : span kids0 0 2 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g0_2 : span kids0 2 3 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g0_3 : span kids0 3 6 = true := by decide +kernel
 
 private theorem replay0 : replay [12, 13] 13 2938 5 = true := by
@@ -1279,10 +1055,8 @@ private theorem replay0 : replay [12, 13] 13 2938 5 = true := by
 
 private def kids1 := kid [12, 15] 15 2940 4
 
-set_option maxRecDepth 12000 in
 private theorem g1_0 : span kids1 0 8 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g1_8 : span kids1 8 34 = true := by decide +kernel
 
 private theorem replay1 : replay [12, 15] 15 2940 5 = true := by
@@ -1293,17 +1067,14 @@ private theorem replay1 : replay [12, 15] 15 2940 5 = true := by
 
 private def kids2 := kid [12] 12 17580 5
 
-set_option maxRecDepth 12000 in
 private theorem g2_0 : span kids2 0 1 = true := by decide +kernel
 
 private theorem g2_1 : kids2 1 = true := replay0
 
-set_option maxRecDepth 12000 in
 private theorem g2_2 : span kids2 2 3 = true := by decide +kernel
 
 private theorem g2_3 : kids2 3 = true := replay1
 
-set_option maxRecDepth 12000 in
 private theorem g2_4 : span kids2 4 7 = true := by decide +kernel
 
 private theorem replay2 : replay [12] 12 17580 6 = true := by
@@ -1314,10 +1085,8 @@ private theorem replay2 : replay [12] 12 17580 6 = true := by
 
 private def kids3 := kid [13, 13] 13 11004 4
 
-set_option maxRecDepth 12000 in
 private theorem g3_0 : span kids3 0 3 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g3_3 : span kids3 3 6 = true := by decide +kernel
 
 private theorem replay3 : replay [13, 13] 13 11004 5 = true := by
@@ -1328,13 +1097,10 @@ private theorem replay3 : replay [13, 13] 13 11004 5 = true := by
 
 private def kids4 := kid [13, 14, 17] 17 5237 3
 
-set_option maxRecDepth 12000 in
 private theorem g4_0 : span kids4 0 5 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g4_5 : span kids4 5 27 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g4_27 : span kids4 27 47 = true := by decide +kernel
 
 private theorem replay4 : replay [13, 14, 17] 17 5237 4 = true := by
@@ -1345,15 +1111,12 @@ private theorem replay4 : replay [13, 14, 17] 17 5237 4 = true := by
 
 private def kids5 := kid [13, 14] 14 11005 4
 
-set_option maxRecDepth 12000 in
 private theorem g5_0 : span kids5 0 2 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g5_2 : span kids5 2 3 = true := by decide +kernel
 
 private theorem g5_3 : kids5 3 = true := replay4
 
-set_option maxRecDepth 12000 in
 private theorem g5_4 : span kids5 4 22 = true := by decide +kernel
 
 private theorem replay5 : replay [13, 14] 14 11005 5 = true := by
@@ -1364,13 +1127,10 @@ private theorem replay5 : replay [13, 14] 14 11005 5 = true := by
 
 private def kids6 := kid [13, 15, 17] 17 7165 3
 
-set_option maxRecDepth 12000 in
 private theorem g6_0 : span kids6 0 3 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g6_3 : span kids6 3 16 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g6_16 : span kids6 16 51 = true := by decide +kernel
 
 private theorem replay6 : replay [13, 15, 17] 17 7165 4 = true := by
@@ -1381,15 +1141,12 @@ private theorem replay6 : replay [13, 15, 17] 17 7165 4 = true := by
 
 private def kids7 := kid [13, 15] 15 11006 4
 
-set_option maxRecDepth 12000 in
 private theorem g7_0 : span kids7 0 2 = true := by decide +kernel
 
 private theorem g7_2 : kids7 2 = true := replay6
 
-set_option maxRecDepth 12000 in
 private theorem g7_3 : span kids7 3 14 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g7_14 : span kids7 14 36 = true := by decide +kernel
 
 private theorem replay7 : replay [13, 15] 15 11006 5 = true := by
@@ -1400,10 +1157,8 @@ private theorem replay7 : replay [13, 15] 15 11006 5 = true := by
 
 private def kids8 := kid [13, 16, 17] 17 8442 3
 
-set_option maxRecDepth 12000 in
 private theorem g8_0 : span kids8 0 10 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g8_10 : span kids8 10 43 = true := by decide +kernel
 
 private theorem replay8 : replay [13, 16, 17] 17 8442 4 = true := by
@@ -1414,15 +1169,12 @@ private theorem replay8 : replay [13, 16, 17] 17 8442 4 = true := by
 
 private def kids9 := kid [13, 16] 16 11007 4
 
-set_option maxRecDepth 12000 in
 private theorem g9_0 : span kids9 0 1 = true := by decide +kernel
 
 private theorem g9_1 : kids9 1 = true := replay8
 
-set_option maxRecDepth 12000 in
 private theorem g9_2 : span kids9 2 8 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g9_8 : span kids9 8 35 = true := by decide +kernel
 
 private theorem replay9 : replay [13, 16] 16 11007 5 = true := by
@@ -1433,16 +1185,12 @@ private theorem replay9 : replay [13, 16] 16 11007 5 = true := by
 
 private def kids10 := kid [13, 17] 17 11008 4
 
-set_option maxRecDepth 12000 in
 private theorem g10_0 : span kids10 0 6 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g10_6 : span kids10 6 12 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g10_12 : span kids10 12 14 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g10_14 : span kids10 14 30 = true := by decide +kernel
 
 private theorem replay10 : replay [13, 17] 17 11008 5 = true := by
@@ -1463,13 +1211,10 @@ private theorem g11_3 : kids11 3 = true := replay9
 
 private theorem g11_4 : kids11 4 = true := replay10
 
-set_option maxRecDepth 12000 in
 private theorem g11_5 : span kids11 5 16 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g11_16 : span kids11 16 18 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g11_18 : span kids11 18 23 = true := by decide +kernel
 
 private theorem replay11 : replay [13] 13 17581 6 = true := by
@@ -1480,10 +1225,8 @@ private theorem replay11 : replay [13] 13 17581 6 = true := by
 
 private def kids12 := kid [14, 17] 17 13632 4
 
-set_option maxRecDepth 12000 in
 private theorem g12_0 : span kids12 0 7 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g12_7 : span kids12 7 32 = true := by decide +kernel
 
 private theorem replay12 : replay [14, 17] 17 13632 5 = true := by
@@ -1494,21 +1237,16 @@ private theorem replay12 : replay [14, 17] 17 13632 5 = true := by
 
 private def kids13 := kid [14] 14 17582 5
 
-set_option maxRecDepth 12000 in
 private theorem g13_0 : span kids13 0 1 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g13_1 : span kids13 1 2 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g13_2 : span kids13 2 3 = true := by decide +kernel
 
 private theorem g13_3 : kids13 3 = true := replay12
 
-set_option maxRecDepth 12000 in
 private theorem g13_4 : span kids13 4 12 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g13_12 : span kids13 12 30 = true := by decide +kernel
 
 private theorem replay13 : replay [14] 14 17582 6 = true := by
@@ -1519,22 +1257,16 @@ private theorem replay13 : replay [14] 14 17582 6 = true := by
 
 private def kids14 := kid [15] 15 17583 5
 
-set_option maxRecDepth 12000 in
 private theorem g14_0 : span kids14 0 2 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g14_2 : span kids14 2 3 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g14_3 : span kids14 3 5 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g14_5 : span kids14 5 11 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g14_11 : span kids14 11 51 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g14_51 : span kids14 51 56 = true := by decide +kernel
 
 private theorem replay14 : replay [15] 15 17583 6 = true := by
@@ -1545,10 +1277,8 @@ private theorem replay14 : replay [15] 15 17583 6 = true := by
 
 private def kids15 := kid [16] 16 17584 5
 
-set_option maxRecDepth 12000 in
 private theorem g15_0 : span kids15 0 10 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g15_10 : span kids15 10 14 = true := by decide +kernel
 
 private theorem replay15 : replay [16] 16 17584 6 = true := by
@@ -1559,10 +1289,8 @@ private theorem replay15 : replay [16] 16 17584 6 = true := by
 
 private def kids16 := kid [17] 17 17585 5
 
-set_option maxRecDepth 12000 in
 private theorem g16_0 : span kids16 0 11 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g16_11 : span kids16 11 13 = true := by decide +kernel
 
 private theorem replay16 : replay [17] 17 17585 6 = true := by
@@ -1585,10 +1313,8 @@ private theorem g17_4 : kids17 4 = true := replay15
 
 private theorem g17_5 : kids17 5 = true := replay16
 
-set_option maxRecDepth 12000 in
 private theorem g17_6 : span kids17 6 16 = true := by decide +kernel
 
-set_option maxRecDepth 12000 in
 private theorem g17_16 : span kids17 16 26 = true := by decide +kernel
 
 theorem root_pass : replay [] 12 0 7 = true := by
@@ -1692,7 +1418,6 @@ theorem window_sound (w : Shift.Window) (fixed : List ℕ) (tags : List Bool)
   obtain ⟨t, ht, hall⟩ := pass
   exact ⟨t,hzero.trans ht.1,fun v hm => (List.mem_append.mp hm).elim
     (fun hf' => Shift.fits_sound hd (hf v hf') ht) (hall v)⟩
-
 
 end LonelyRunnerCertificate.StationarySeven
 end

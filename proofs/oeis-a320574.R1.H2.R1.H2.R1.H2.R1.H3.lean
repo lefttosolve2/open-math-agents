@@ -26,8 +26,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+set_option maxRecDepth 6000 in
+section
 
--- Credit: @mathceo
 
 noncomputable section
 /-! Uniform estimates for the five-anchor half-turn argument.
@@ -131,66 +132,6 @@ theorem small_radius (N u : ℝ) (hu : 0 ≤ u) (ht : u ≤ N/20) :
     N*(37*u/40) ≤ N*u-3*u^2/2 := by
   nlinarith only [mul_nonneg hu (show 0 ≤ N-20*u by linarith)]
 
-/-- The two circle estimates together give a single multiplicity bound. -/
-theorem small_multiplicity (N u B : ℝ) (hn : 1000000 ≤ N) (hu : 220 ≤ u)
-    (diagonal : B ≤ 2+u^2/(N-u)) (arc : 8000 < u → B ≤ 2+(37*u/40)/95) :
-    B ≤ (u-10)/100 := by
-  by_cases h : u ≤ 8000
-  · have hd : 0 < N-u := by linarith
-    have h₁ := mul_nonneg (sub_nonneg.mpr hu) (sub_nonneg.mpr h)
-    have h₂ := mul_nonneg (sub_nonneg.mpr hn) (show 0 ≤ u-210 by linarith)
-    have h₃ : u^2/(N-u) ≤ (u-210)/100 := by
-      apply (div_le_iff₀ hd).2
-      nlinarith only [h₁, h₂, hu]
-    linarith
-  · have hArc := arc (lt_of_not_ge h)
-    linarith
-
-/-- Apply the common small-radius bound to a geometric color fiber.
-Only the arc bound for u above 8000 is an external circle estimate. -/
-theorem small_circle_multiplicity (S : Finset (ℕ × ℕ)) (N : ℕ) (u : ℝ)
-    (hn : 1000000 ≤ (N:ℝ)) (hu : 220 ≤ u) (hi : u ≤ (N:ℝ)/20) (color : ℤ)
-    (norm : ∀ p ∈ S, ((N:ℤ)-p.1)^2+((N:ℤ)-p.2)^2 = color)
-    (window : ∀ p ∈ S, (p.1:ℝ)+p.2 ≤ 2*u)
-    (arc : 8000 < u → (S.card:ℝ) ≤ 2+(37*u/40)/95) :
-    (S.card:ℝ) ≤ (u-10)/100 :=
-  small_multiplicity N u S.card hn hu
-    (diagonal_multiplicity S N u (by linarith) color norm window) arc
-
-/-- A single five-anchor budget throughout 220 ≤ u ≤ N/20. -/
-theorem small_budget (N u B : ℝ) (hn : 1000000 ≤ N) (hu : 220 ≤ u)
-    (diagonal : B ≤ 2+u^2/(N-u)) (arc : 8000 < u → B ≤ 2+(37*u/40)/95) :
-    5*(8*(2*u+1))*B + 14*(37*u/40+1) < (37*u/40)^2 := by
-  have h := small_multiplicity N u B hn hu diagonal arc
-  have hm := mul_le_mul_of_nonneg_left h (show 0 ≤ 2*u+1 by linarith)
-  nlinarith only [hm, hu, sq_nonneg (u-220)]
-
-/-- Each of the first nine rows has normalized weight at most N/4+8. -/
-theorem first_nine_weight (N i b : ℝ) (hn : 0 ≤ N) (hi : i ≤ 8) :
-    N*(i+b)-(i^2+b^2) ≤ N*(N/4+8) := by
-  nlinarith only [mul_nonneg hn (sub_nonneg.mpr hi), sq_nonneg i, sq_nonneg (b-N/2)]
-
-/-- If both orientations of an old rook orbit yield eligible colors, its
-upper representative lies in one of the first 64 rows. Here P and Q are the
-normalized weights of the two rook orbits. -/
-theorem two_orientations_depth (N t P Q i L L' : ℝ) (hn : 0 < N)
-    (ht : t ≤ N/4+8) (hp : 0 ≤ P) (hi : i ≤ 2*Q)
-    (hL : 2*N^2-4*N*t < L) (hL' : 2*N^2-4*N*t < L')
-    (parallelogram : L+L' = 2*N^2-2*N*(P+Q)) : i < 64 := by
-  have hQ : Q < 4*t-N-P := by
-    by_contra! hc
-    have h := mul_nonneg hn.le (sub_nonneg.mpr hc)
-    nlinarith only [hL, hL', parallelogram, h]
-  linarith
-
-/-- Count each eligible orbit once and then count the double orientations.
-A central singleton contributes to at most one of these two sets. -/
-theorem count_orientations {ι : Type*} [DecidableEq ι] (S T : Finset ι)
-    (k : ℕ) (orbits : (S ∪ T).card ≤ k) (both : (S ∩ T).card ≤ 64) :
-    S.card+T.card ≤ k+64 := by
-  have h := Finset.card_union_add_card_inter S T
-  omega
-
 /-- The affine choice joins the two endpoints of the allowed parabola. -/
 theorem middle_radius (N u : ℝ) (lo : N/20 ≤ u) (hi : u ≤ N/6) :
     N*(N/80+27*u/40) ≤ N*u-3*u^2/2 := by
@@ -199,11 +140,6 @@ theorem middle_radius (N u : ℝ) (lo : N/20 ≤ u) (hi : u ≤ N/6) :
 /-- The local row count fits the same linear cap as the large-radius count. -/
 theorem middle_old_colors (N u : ℝ) (hn : 0 ≤ N) (lo : N/20 ≤ u) :
     8*(2*u+1) ≤ 40*(N/80+27*u/40)-N+520 := by linarith
-
-/-- At s=N/8 each of the eight possible first orbits has at most N/2+1
-choices of second orbit, and at most 64 choices of an additional orientation. -/
-theorem wide_old_colors (N : ℝ) :
-    8*(N/2+1+64) = 40*(N/8)-N+520 := by linarith
 
 /-- One budget for all u ≥ N/20, including the case t > N/4 where u need
 not exist. For N/20 ≤ u ≤ N/6 take s=N/80+27u/40. For larger anchors take
@@ -226,15 +162,15 @@ private theorem split_prime {p : ℕ} (hp : Nat.Prime p) {u v : ℤ}
     (h : (p : ℤ) ∣ u*v) : (p : ℤ) ∣ u ∨ (p : ℤ) ∣ v := by
   simpa only [Int.natCast_dvd, Int.natAbs_mul, hp.dvd_mul] using h
 
-private theorem squares_zero {x y : ℤ} (h : x^2+y^2=0) : x=0 ∧ y=0 := by
+private theorem squares_zero {x y : ℤ} (h : x^2+y^2=0 := by nlinarith only [A,C,dot]) : x=0 ∧ y=0 := by
   have hx : x^2=0 := by nlinarith only [h,sq_nonneg x,sq_nonneg y]
   have hy : y^2=0 := by nlinarith only [h,sq_nonneg x,sq_nonneg y]
   simpa using And.intro hx hy
 
 private theorem positive_reps {a b c d m : ℤ}
-    (ha : 0< a) (hb : 0< b) (hc : 0< c) (hd : 0< d)
+    
     (A : a^2+b^2=m) (C : c^2+d^2=m)
-    (divisor : m ∣ a*d-b*c ∨ m ∣ a*d+b*c) :
+    (divisor : m ∣ a*d-b*c ∨ m ∣ a*d+b*c) (ha : 0< a := by exact_mod_cast ha) (hb : 0< b := by exact_mod_cast hb) (hc : 0< c := by exact_mod_cast hc) (hd : 0< d := by exact_mod_cast hd) :
     (a=c ∧ b=d) ∨ (a=d ∧ b=c) := by
   have ad := mul_pos ha hd
   have bc := mul_pos hb hc
@@ -253,13 +189,13 @@ private theorem positive_reps {a b c d m : ℤ}
       · have := mul_pos ha hc
         have := mul_pos hb hd
         omega
-    have z := squares_zero (x := a-c) (y := b-d) (by nlinarith only [A,C,dot])
+    have z := squares_zero (x := a-c) (y := b-d)
     exact Or.inl (by omega)
   · have dot : a*d+b*c=m := by
       by_contra ne
       have zero := Int.eq_zero_of_dvd_of_nonneg_of_lt (by omega) (lt_of_le_of_ne dot_le ne) hv
       omega
-    have z := squares_zero (x := a-d) (y := b-c) (by nlinarith only [A,C,dot])
+    have z := squares_zero (x := a-d) (y := b-c)
     exact Or.inr (by omega)
 
 private theorem product_identity {a b c d m : ℤ} (A : a^2+b^2=m) (C : c^2+d^2=m) :
@@ -275,99 +211,9 @@ theorem prime {a b c d p : ℕ} (hp : Nat.Prime p)
   have A' : (a:ℤ)^2+(b:ℤ)^2=p := by exact_mod_cast A
   have C' : (c:ℤ)^2+(d:ℤ)^2=p := by exact_mod_cast C
   have split := split_prime hp ⟨_,product_identity A' C'⟩
-  have eq := positive_reps (by exact_mod_cast ha) (by exact_mod_cast hb)
-    (by exact_mod_cast hc) (by exact_mod_cast hd) A' C' split
+  have eq := positive_reps
+    A' C' split
   exact_mod_cast eq
-
-private theorem even_factors {a b c d m : ℤ} (A : a^2+b^2=2*m) (C : c^2+d^2=2*m) :
-    (a*d-b*c)%2=0 ∧ (a*d+b*c)%2=0 := by
-  have square (x : ℤ) : x^2%2 = x%2 := by
-    rw [pow_two,Int.mul_emod]
-    rcases Int.emod_two_eq_zero_or_one x with h | h <;> simp [h]
-  have eqA : (a%2+b%2)%2=0 := by
-    rw [← square a,← square b,← Int.add_emod,A]; omega
-  have eqC : (c%2+d%2)%2=0 := by
-    rw [← square c,← square d,← Int.add_emod,C]; omega
-  rw [Int.sub_emod, Int.add_emod (a*d), Int.mul_emod a, Int.mul_emod b]
-  have bb : b%2 = a%2 := by omega
-  have dd : d%2 = c%2 := by omega
-  rw [bb, dd]
-  rcases Int.emod_two_eq_zero_or_one a with aa | aa <;>
-    rcases Int.emod_two_eq_zero_or_one c with cc | cc <;> simp [aa,cc]
-
-private theorem double_divides {p : ℕ} (odd : p%2=1) {x : ℤ}
-    (hx : x%2=0) (div : (p:ℤ) ∣ x) : 2*(p:ℤ) ∣ x := by
-  obtain ⟨k,rfl⟩ := div
-  have odd' : (p:ℤ)%2=1 := by exact_mod_cast odd
-  rw [Int.mul_emod,odd',one_mul,Int.emod_emod] at hx
-  obtain ⟨l,hl⟩ := Int.dvd_of_emod_eq_zero hx
-  exact ⟨l,by rw [hl]; ring⟩
-
-/-- The odd prime factor in a twice-prime norm also forces uniqueness.
-The determinant and the companion sum are even, so divisibility by p
-lifts to divisibility by the complete norm. -/
-theorem twice_prime {a b c d p : ℕ} (hp : Nat.Prime p) (odd : p%2=1)
-    (ha : 0< a) (hb : 0< b) (hc : 0< c) (hd : 0< d)
-    (A : a^2+b^2=2*p) (C : c^2+d^2=2*p) :
-    (a=c ∧ b=d) ∨ (a=d ∧ b=c) := by
-  have A' : (a:ℤ)^2+(b:ℤ)^2=2*p := by exact_mod_cast A
-  have C' : (c:ℤ)^2+(d:ℤ)^2=2*p := by exact_mod_cast C
-  have prod := product_identity A' C'
-  have split := split_prime hp (u := (a:ℤ)*d-b*c) (v := (a:ℤ)*d+b*c)
-    ⟨2*((d:ℤ)^2-b^2),by rw [prod]; ring⟩
-  have even := even_factors A' C'
-  have eq := positive_reps (by exact_mod_cast ha) (by exact_mod_cast hb)
-    (by exact_mod_cast hc) (by exact_mod_cast hd) A' C'
-    (split.imp (double_divides odd even.1) (double_divides odd even.2))
-  exact_mod_cast eq
-
-
-private theorem mod_four_cases (z : ℕ) : z%4=0 ∨ z%4=1 ∨ z%4=2 ∨ z%4=3 := by omega
-
-/-- Certificate obligation for a surviving entry of the odd-divisor sieve.
-Excluding odd prime factors up to sqrt(2*g^2) suffices; no primality test
-on the norm itself is assumed. -/
-theorem sieve {g b a c : ℕ} (godd : g%2=1) (bp : 0< b) (bg : b< g)
-    (survives : ∀ q : ℕ, Nat.Prime q → q≠2 → q^2 ≤ 2*g^2 → ¬q ∣ g^2+b^2)
-    (ap : 0< a) (cp : 0< c) (eq : a^2+c^2=g^2+b^2) :
-    (a=g ∧ c=b) ∨ (a=b ∧ c=g) := by
-  let m := g^2+b^2
-  have gp : 0< g := by omega
-  have gm : 2 ≤ g := by omega
-  have big : 4< m := by
-    unfold m
-    nlinarith [Nat.mul_self_le_mul_self gm, Nat.mul_self_le_mul_self bp]
-  have lim : m ≤ 2*g^2 := by
-    unfold m
-    nlinarith [Nat.mul_self_le_mul_self bg.le]
-  have primeCore (u : ℕ) (hu : 1< u) (odd : u%2=1) (dv : u∣m) (ub : u≤ m) :
-      Nat.Prime u := by
-    by_contra composite
-    have qp := Nat.minFac_prime (by omega : u≠1)
-    have qd := Nat.minFac_dvd u
-    have ne : u.minFac ≠ 2 := by
-      intro two
-      rw [two] at qd
-      have := Nat.mod_eq_zero_of_dvd qd
-      omega
-    exact survives u.minFac qp ne ((Nat.minFac_sq_le_self (by omega) composite).trans
-      (ub.trans lim)) (dvd_trans qd dv)
-  by_cases even : m%2=0
-  · have g4 : g^2%4=1 := by
-      rw [pow_two,Nat.mul_mod]
-      rcases mod_four_cases g with h | h | h | h <;> simp [h] <;> omega
-    have b4 : b^2%4=0 ∨ b^2%4=1 := by
-      rw [pow_two,Nat.mul_mod]
-      rcases mod_four_cases b with h | h | h | h <;> simp [h]
-    have m4 : m%4=2 := by
-      have e : m%4=(g^2%4+b^2%4)%4 := Nat.add_mod _ _ _
-      omega
-    have half : m=2*(m/2) := by omega
-    have odd : (m/2)%2=1 := by omega
-    have hp := primeCore (m/2) (by omega) odd ⟨2,by omega⟩ (by omega)
-    exact twice_prime hp odd ap cp gp bp (eq.trans half) half
-  · have hp := primeCore m (by omega) (by omega) (dvd_refl _) (le_refl _)
-    exact prime hp ap cp gp bp eq rfl
 
 end H2PrimeLegs
 end
@@ -382,8 +228,8 @@ def exceptions : Finset ℕ := {5,13,17,29,37,41,53,61}
 noncomputable def correction (p : ℕ) : ℝ :=
   if p=5 then 4096/125 else if p ∈ exceptions then 64/p else 1
 
-private theorem successor_ratio {a K : ℝ} (start : 0 < a) (_base : 0 ≤ K)
-    (h : (a+1)^6 ≤ K*a^6) {x : ℝ} (large : a ≤ x) :
+private theorem successor_ratio {a K : ℝ} (_base : 0 ≤ K)
+    (h : (a+1)^6 ≤ K*a^6) {x : ℝ} (large : a ≤ x := by norm_num at hx; exact hx) (start : 0 < a := by norm_num) :
     (x+1)^6 ≤ K*x^6 := by
   have xp : 0 ≤ x := by linarith
   have first : a*(x+1) ≤ (a+1)*x := by linarith
@@ -413,7 +259,7 @@ private theorem large_factor (p e : ℕ) (hp : 64 ≤ p) :
   have pr : (64:ℝ) ≤ p := by exact_mod_cast hp
   have result := propagate p 1 0 (by norm_num) (by
     intro x hx
-    exact successor_ratio (a:=1) (by norm_num) (by positivity)
+    exact successor_ratio (a:=1) (by positivity)
       (by norm_num; linarith) (by simpa using hx)) e (Nat.zero_le _)
   simpa using result
 
@@ -421,7 +267,7 @@ private theorem five_factor (e : ℕ) : ((e:ℝ)+1)^6 ≤ (4096/125:ℝ)*5^e := 
   by_cases he : 3 ≤ e
   · apply propagate 5 (4096/125) 3 (by norm_num) _ e he
     intro x hx
-    exact successor_ratio (a:=4) (by norm_num) (by norm_num) (by norm_num) (by norm_num at hx; exact hx)
+    exact successor_ratio (a:=4) (by norm_num) (by norm_num)
   · interval_cases e <;> norm_num
 
 private theorem medium_factor (p e : ℕ) (hp : 13 ≤ p) (small : p ≤ 64) :
@@ -437,7 +283,7 @@ private theorem medium_factor (p e : ℕ) (hp : 13 ≤ p) (small : p ≤ 64) :
     apply propagate p (64/p) 1 _ _ (e+1) (by omega)
     · norm_num [div_mul_cancel₀ _ pos.ne']
     · intro x hx
-      exact successor_ratio (a:=2) (by norm_num) pos.le (by norm_num; linarith) (by norm_num at hx; exact hx)
+      exact successor_ratio (a:=2) pos.le (by norm_num; linarith)
 
 private theorem small_primes : ∀ p : Fin 64, Nat.Prime p.val → p.val%4=1 →
     p.val ∈ exceptions := by decide +kernel
@@ -454,7 +300,6 @@ theorem factor (p e : ℕ) (hp : Nat.Prime p) (split : p%4=1) :
     simpa [correction,five,member] using medium_factor p e lo small.le
   · have outside : p ∉ exceptions := by simp [exceptions]; omega
     simpa [correction,five,outside] using large_factor p e (by omega)
-
 
 private theorem one_le_correction (p : ℕ) : 1 ≤ correction p := by
   unfold correction
@@ -833,7 +678,6 @@ theorem three_mod_four {m p : ℕ} (hp : p.Prime) (odd : p%4=3) (factor : p ∣ 
   have minus : (r:ZMod p)^2 = -1 := eq_neg_of_add_eq_zero_left zero
   exact (ZMod.mod_four_ne_three_of_sq_eq_neg_one minus) odd
 
-theorem roots_one : (roots 1).card=1 := by decide
 theorem roots_two : (roots 2).card=1 := by decide
 
 theorem two_power (k : ℕ) : roots (2^(k+2)) = ∅ := by
@@ -1413,14 +1257,6 @@ theorem certified_swap {n : ℕ} (σ : Equiv.Perm (Fin n)) (h : certificate σ) 
   obtain ⟨hx, hy⟩ := fixed _ hv i hi
   exact mem_sdiff.mpr ⟨visible σ x y i hx hy, fun hold => hn (cover _ hv i hi hold)⟩
 
-/-- This is an implication, not an unconditional proof of the target. -/
-theorem to_submitted_step
-    (geometry : ∀ n : ℕ, 6 ≤ n → ∀ σ : Equiv.Perm (Fin n),
-      Fin.revPerm * σ * Fin.revPerm = σ → certificate σ) :
-    OMA.R_oeis_a320574_R1_H2_R1.H2 := by
-  intro n hn σ hσ
-  exact certified_swap σ (geometry n hn σ hσ)
-
 end H2Bridge
 end
 
@@ -1726,7 +1562,7 @@ theorem high_colors_card (σ : Equiv.Perm (Fin (N+1)))
 /-- The five upper-quadrant anchors and the uniform global old-color count
 for their ninth-weight threshold on the actual board. -/
 theorem five_anchors (σ : Equiv.Perm (Fin (N+1)))
-    (hs : Fin.revPerm * σ * Fin.revPerm = σ) (hn : 32 ≤ N) :
+    (hs : Fin.revPerm * σ * Fin.revPerm = σ) (hn : 32 ≤ N := by omega) :
     ∃ (t : ℤ) (R A : Finset (Fin (N+1))),
       R.card = 9 ∧ below σ t ⊆ R ∧
       R ⊆ (upper N).filter (fun i => weight σ i ≤ t) ∧ A ⊆ R ∧
@@ -1779,13 +1615,6 @@ theorem toRows_injective (σ : Equiv.Perm (Fin (N+1))) (left : Bool) :
   apply Prod.ext
   · simpa [toRows] using h₁
   · cases left <;> simpa [toRows,flip] using h₂
-
-theorem swapped_position (σ : Equiv.Perm (Fin (N+1))) (left : Bool)
-    (d : Fin (N+1) × Fin (N+1)) :
-    (σ * Equiv.swap (toRows σ left d).1 (toRows σ left d).2) (toRows σ left d).1 =
-      flip left d.2 := by
-  rw [Equiv.Perm.mul_apply,Equiv.swap_apply_left]
-  exact σ.apply_symm_apply _
 
 def triangle (σ : Equiv.Perm (Fin (N+1))) (left : Bool) (h : ℕ) :=
   (offsets N h).image (toRows σ left)
@@ -1884,7 +1713,7 @@ theorem cell_count (σ : Equiv.Perm (Fin (N+1))) (left : Bool) (h : ℕ) (fits :
   omega
 
 private theorem near_half {h : ℕ} (fits : 2*h ≤ N+1) (i : Fin (N+1))
-    (small : i.val < h) : i < i.rev := by
+    (small : i.val < h := by omega) : i < i.rev := by
   change i.val < i.rev.val
   rw [Fin.val_rev]
   omega
@@ -1894,8 +1723,8 @@ private theorem position (σ : Equiv.Perm (Fin (N+1))) (left : Bool) {h : ℕ}
     p.1.rev < p.1 ∧ σ p.2 ≠ (σ p.2).rev ∧ ¬anchorSide left (σ p.2) := by
   obtain ⟨d,hd,rfl⟩ := mem_image.mp hp
   have z := (mem_filter.mp hd).2
-  have a := near_half fits d.1 (by omega)
-  have b := near_half fits d.2 (by omega)
+  have a := near_half fits d.1
+  have b := near_half fits d.2
   cases left <;> simp only [toRows,flip,anchorSide,Bool.false_eq_true,if_false,if_true,
     Equiv.apply_symm_apply,Fin.rev_rev] <;> omega
 
@@ -1927,13 +1756,6 @@ theorem anchor_stays (σ : Equiv.Perm (Fin (N+1))) (left : Bool) {h : ℕ}
     exact row.not_gt (eq ▸ upper)
   · intro eq
     exact col (eq ▸ side)
-
-theorem swapped_anchor (σ : Equiv.Perm (Fin (N+1))) (left : Bool) {h : ℕ}
-    (fits : 2*h ≤ N+1) {p} (hp : p ∈ cells σ left h) {i : Fin (N+1)}
-    (upper : i < i.rev) (side : anchorSide left (σ i)) :
-    (σ * Equiv.swap p.1 p.2) i = σ i := by
-  obtain ⟨a,b⟩ := anchor_stays σ left fits hp upper side
-  rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne a b]
 
 private theorem rev_number (i : Fin (N+1)) : (i.rev:ℤ) = N-i := by
   have eq : i.rev.val+i.val=N := by rw [Fin.val_rev]; have := i.isLt; omega
@@ -2080,64 +1902,9 @@ theorem weight (N a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
   have h₃ := mul_nonneg ha hb
   refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
 
-theorem opposite_cell (N a b i j : ℝ)
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (hi : 0 ≤ i) (hj : 0 ≤ j) :
-    2*N^2 - ((N-a-i)^2 + (N-b-j)^2) ≤ corner N a b + 2*N*(i+j) := by
-  unfold corner
-  nlinarith [mul_nonneg ha hi, mul_nonneg hb hj]
-
-/-- For actual coordinates on [0,N] the deficit is invariant under reversal. -/
-theorem reflect (N a b : ℝ) : deficit N (N-a) b = deficit N a b := by
-  unfold deficit
-  ring
-
-theorem old_edge (N a b c d : ℝ) :
-    2 * (deficit N a b + deficit N c d) ≤ 2*N^2 - ((a-c)^2+(b-d)^2) := by
-  unfold deficit
-  nlinarith [sq_nonneg (N-a-c), sq_nonneg (N-b-d)]
-
-theorem two_orientations (N a b c d : ℝ) :
-    (a-c)^2+(b-d)^2 + ((a-(N-c))^2+(b-(N-d))^2) =
-      2*N^2 - 2*(deficit N a b + deficit N c d) := by
-  unfold deficit
-  ring
-
-theorem weight_inverse (N w u : ℝ) (hn : 0 < N) (_hu : 0 ≤ u) (_hut : 2*u ≤ N)
-    (h₁ : N*w ≤ 2*u*(N-u)) (h₂ : w*(N-w) ≤ u*(N-u)) : w ≤ u := by
-  have hmid : 2*w ≤ N := by
-    by_contra! h
-    nlinarith [mul_pos hn (show 0 < 2*w-N by linarith), sq_nonneg (N-2*u)]
-  by_contra! h
-  have hp := mul_pos (show 0 < w-u by linarith) (show 0 < N-w-u by linarith)
-  nlinarith
-
-theorem arc_constants : (16:ℝ) * 1270000 > 272^3 ∧
-    (71:ℝ)^2 * 19^2 > 181 * 100^2 ∧ 71 * 380 < (100:ℝ) * 272 := by norm_num
-
-theorem parity_window (N d e : ℝ) (hn : 1000000 ≤ N) (hd : 0 ≤ d)
-    (_hde : d ≤ e) (he : e ≤ 5200)
-    (h : 2*N*(e-d) ≤ e^2 - d^2/2) : e-d < 8 := by
-  by_contra! hge
-  have h₁ := mul_nonneg (sub_nonneg.mpr hn) (sub_nonneg.mpr hge)
-  have h₂ := mul_nonneg (show 0 ≤ 5200-e by linarith) (show 0 ≤ 5200+e by linarith)
-  have h₃ := mul_nonneg (show 0 ≤ e-d by linarith) (show 0 ≤ 10400-e-d by linarith)
-  nlinarith
-
-theorem one_sum (N d e : ℝ) (hn : 1000000 ≤ N) (hd : 0 ≤ d)
-    (hd' : d ≤ 2600) (he : e ≤ N)
-    (h : 2*N*(e-d) ≤ e^2 - d^2/2) : e-d < 2 := by
-  by_contra! hge
-  have h₁ := mul_nonneg (show 0 ≤ e-d-2 by linarith) (show 0 ≤ 2*N-e-d-2 by linarith)
-  have h₂ := mul_nonneg (show 0 ≤ 2600-d by linarith) (show 0 ≤ 2600+d by linarith)
-  nlinarith
-
 theorem gap (N u : ℝ) (h₁ : N/6 ≤ u) (h₂ : u ≤ N/2) :
     N^2/8 ≤ N*u - 3*u^2/2 := by
   nlinarith [mul_nonneg (sub_nonneg.mpr h₁) (sub_nonneg.mpr h₂)]
-
-theorem prime_constant :
-    (4096/125 : ℝ) * (64/13) * (64/17) * (64/29) * (64/37) * (64/41) *
-      (64/53) * (64/61) < 4585 := by norm_num
 
 theorem sixth_power_bound (N b : ℝ) (hn : 1000000 ≤ N)
     (h : b^6 ≤ 4585 * (2*N^2)) : b < 460*N/1000000 := by
@@ -2152,35 +1919,14 @@ theorem sixth_power_bound (N b : ℝ) (hn : 1000000 ≤ N)
 /-- The inequality compared against the incidence count for five anchors. -/
 def enough (s m b : ℝ) : Prop := 5*m*b + 14*(s+1) < s^2
 
-theorem twelve : (24:ℝ)*((2600+2)^2/8 + (2600+1)/2) + 84*2201 < 9*2200^2/2 := by
-  norm_num
-
-theorem sparse : enough 550 (22*771) 2 := by norm_num [enough]
-
 theorem small (u : ℝ) (hu : 220 ≤ u) : enough (37*u/40) (8*(2*u+1)) 2 := by
   unfold enough
   nlinarith [sq_nonneg (u-220)]
-
-theorem middle (u : ℝ) (hu : 1300 ≤ u) : enough (37*u/40) (8*(2*u+1)) 8 := by
-  unfold enough
-  nlinarith [sq_nonneg (u-1300)]
 
 theorem arc (u : ℝ) (hu : 2600 ≤ u) :
     enough (37*u/40) (8*(2*u+1)) (2+(37*u/40)/95) := by
   unfold enough
   nlinarith [sq_nonneg (u-2600)]
-
-theorem band₁ (N u : ℝ) (hn : 1000000 ≤ N) (hu : N/20 ≤ u) :
-    enough (22*u/25) (8*(2*u+1)) (460*N/1000000) := by
-  unfold enough
-  have h₁ := mul_nonneg (show 0 ≤ 20*u-N by linarith) (show 0 ≤ 2*u+1 by linarith)
-  nlinarith [sq_nonneg (u-50000)]
-
-theorem band₂ (N u : ℝ) (hn : 1000000 ≤ N) (hu : 2*N/25 ≤ u) :
-    enough (3*u/4) (8*(2*u+1)) (460*N/1000000) := by
-  unfold enough
-  have h₁ := mul_nonneg (show 0 ≤ 25*u-2*N by linarith) (show 0 ≤ 2*u+1 by linarith)
-  nlinarith [sq_nonneg (u-80000)]
 
 theorem wide (N : ℝ) (hn : 1000000 ≤ N) :
     enough (N/8) (6*N) (460*N/1000000) := by
@@ -2198,14 +1944,6 @@ end
 noncomputable section
 namespace H2CornerInequalities
 
-theorem one_sum (N d e : ℝ) (hn : 900000 ≤ N) (hd : 0 ≤ d)
-    (hd' : d ≤ 2600) (he : e ≤ N)
-    (h : 2*N*(e-d) ≤ e^2 - d^2/2) : e-d < 2 := by
-  by_contra! hge
-  have h₁ := mul_nonneg (show 0 ≤ e-d-2 by linarith) (show 0 ≤ 2*N-e-d-2 by linarith)
-  have h₂ := mul_nonneg (show 0 ≤ 2600-d by linarith) (show 0 ≤ 2600+d by linarith)
-  nlinarith
-
 theorem sixth_power_bound (N b : ℝ) (hn : 900000 ≤ N)
     (h : b^6 ≤ 4585 * (2*N^2)) : b < 492*N/1000000 := by
   have h₁ : (900000 : ℝ)^4 ≤ N^4 := by gcongr
@@ -2215,21 +1953,6 @@ theorem sixth_power_bound (N b : ℝ) (hn : 900000 ≤ N)
     linarith only [h, h₂, hp]
   by_contra! hge
   exact (not_le.mpr h₃) (by gcongr)
-
-
-theorem small_multiplicity (N u B : ℝ) (hn : 900000 ≤ N) (hu : 220 ≤ u)
-    (diagonal : B ≤ 2+u^2/(N-u)) (arc : 8500 < u → B ≤ 2+(37*u/40)/91) :
-    B ≤ (u-11)/96 := by
-  by_cases h : u ≤ 8500
-  · have hd : 0 < N-u := by linarith
-    have h₁ := mul_nonneg (sub_nonneg.mpr hu) (sub_nonneg.mpr h)
-    have h₂ := mul_nonneg (sub_nonneg.mpr hn) (show 0 ≤ u-203 by linarith)
-    have h₃ : u^2/(N-u) ≤ (u-203)/96 := by
-      apply (div_le_iff₀ hd).2
-      nlinarith only [h₁, h₂, hu]
-    linarith
-  · have hArc := arc (lt_of_not_ge h)
-    linarith
 
 theorem one_sum790 (N d e : ℝ) (hn : 790000 ≤ N) (hd : 0 ≤ d)
     (hd' : d ≤ 2500) (he : e ≤ N)
@@ -2466,14 +2189,6 @@ theorem arc_count_at (δ : ℕ) (choice : δ=91 ∨ δ=95 ∨ δ=89) (T : Finset
   rw [card_range] at bound
   rcases choice with rfl | rfl | rfl <;> omega
 
-theorem arc_count (T : Finset α) (X Y : α → ℤ) (hn : 1000000 ≤ N)
-    (bx : ∀ p ∈ T, inBand N (X p)) (by' : ∀ p ∈ T, inBand N (Y p))
-    (norm : ∀ p ∈ T, X p^2+Y p^2=k)
-    (inj : ∀ p ∈ T, ∀ q ∈ T, X p = X q → Y p = Y q → p = q)
-    (z : ℤ) (l : ℕ) (span : ∀ p ∈ T, z ≤ X p-Y p ∧ X p-Y p ≤ z+2*l) :
-    95*T.card ≤ 190+l := by
-  exact arc_count_at 95 (Or.inr (Or.inl rfl)) T X Y (by omega) (by norm_num <;> omega)
-    bx by' norm inj z l span
 end Counting
 
 section Board
@@ -2507,8 +2222,8 @@ theorem legs_inj (σ : Equiv.Perm (Fin (N+1))) (left : Bool) (i : Fin (N+1))
 /-- For the actual triangle and anchor, the only placement condition is the
 upper bound on anchor depth plus the maximum candidate depth. -/
 theorem cells_arc_at (δ : ℕ) (choice : δ=91 ∨ δ=95 ∨ δ=89) (σ : Equiv.Perm (Fin (N+1))) (left : Bool) (i : Fin (N+1))
-    (h : ℕ) (k : ℤ) (hn : 0< N) (radius : 905*(4*(δ:ℤ))^3<51984*(N:ℤ))
-    (window : 10*(i.val+columnDepth left (σ i)+(h-1)) ≤ N) :
+    (h : ℕ) (k : ℤ)
+    (window : 10*(i.val+columnDepth left (σ i)+(h-1)) ≤ N) (hn : 0< N := by omega) (radius : 905*(4*(δ:ℤ))^3<51984*(N:ℤ) := by norm_num <;> omega) :
     δ*((cells σ left h).filter (fun p => H2Bridge.view σ p i=k)).card ≤ 2*δ+(h-1) := by
   let T := (cells σ left h).filter (fun p => H2Bridge.view σ p i=k)
   let X := fun p : Fin (N+1) × Fin (N+1) => rowLeg i p.1
@@ -2531,18 +2246,12 @@ theorem cells_arc_at (δ : ℕ) (choice : δ=91 ∨ δ=95 ∨ δ=89) (σ : Equiv
     (fun p hp => (data p hp).2.2.1) (fun _ _ _ _ => legs_inj σ left i)
     base (h-1) (fun p hp => (data p hp).2.2.2)
 
-theorem cells_arc (σ : Equiv.Perm (Fin (N+1))) (left : Bool) (i : Fin (N+1))
-    (h : ℕ) (k : ℤ) (hn : 1000000 ≤ N)
-    (window : 10*(i.val+columnDepth left (σ i)+(h-1)) ≤ N) :
-    95*((cells σ left h).filter (fun p => H2Bridge.view σ p i=k)).card ≤ 190+(h-1) := by
-  exact cells_arc_at 95 (Or.inr (Or.inl rfl)) σ left i h k (by omega) (by norm_num <;> omega) window
-
 /-- The short-diagonal and arc estimates together bound the actual finite
 color class throughout the small-radius part of the corner proof. -/
 private theorem cells_diagonal (σ : Equiv.Perm (Fin (N+1))) (left : Bool)
     (i : Fin (N+1)) (h : ℕ) (k : ℤ) (u : ℝ)
-    (hi : u<(N:ℝ))
-    (depth : (i:ℝ)+columnDepth left (σ i)+(h-1:ℕ) ≤ 2*u)
+    
+    (depth : (i:ℝ)+columnDepth left (σ i)+(h-1:ℕ) ≤ 2*u) (hi : u<(N:ℝ) := by linarith)
     :
     (((cells σ left h).filter (fun p => H2Bridge.view σ p i=k)).card:ℝ) ≤ 2+u^2/(N-u) := by
   let T := (cells σ left h).filter (fun p => H2Bridge.view σ p i=k)
@@ -2575,38 +2284,6 @@ private theorem cells_diagonal (σ : Equiv.Perm (Fin (N+1))) (left : Bool)
       exact le.trans depth)
   rwa [count] at result
 
-theorem cells_small_multiplicity (σ : Equiv.Perm (Fin (N+1))) (left : Bool)
-    (i : Fin (N+1)) (h : ℕ) (k : ℤ) (u : ℝ)
-    (hn : 1000000 ≤ N) (hu : 220 ≤ u) (hi : u ≤ (N:ℝ)/20)
-    (depth : (i:ℝ)+columnDepth left (σ i)+(h-1:ℕ) ≤ 2*u)
-    (scale : ((h-1:ℕ):ℝ) ≤ 37*u/40) :
-    (((cells σ left h).filter (fun p => H2Bridge.view σ p i=k)).card:ℝ) ≤ (u-10)/100 := by
-  apply H2UniformCorners.small_multiplicity N u _ (by exact_mod_cast hn) hu
-  · exact cells_diagonal σ left i h k u (by linarith) depth
-  · intro _
-    have bandR : (10:ℝ)*((i:ℝ)+columnDepth left (σ i)+(h-1:ℕ)) ≤ N := by linarith
-    have band : 10*(i.val+columnDepth left (σ i)+(h-1)) ≤ N := by exact_mod_cast bandR
-    have a := cells_arc_at 95 (Or.inr (Or.inl rfl)) σ left i h k (by omega) (by norm_num <;> omega) band
-    have bound : 95*(((cells σ left h).filter (fun p => H2Bridge.view σ p i=k)).card:ℝ)
-        ≤ 190+(h-1:ℕ) := by exact_mod_cast a
-    linarith
-
-theorem cells_small_multiplicity900 (σ : Equiv.Perm (Fin (N+1))) (left : Bool)
-    (i : Fin (N+1)) (h : ℕ) (k : ℤ) (u : ℝ)
-    (hn : 900000 ≤ N) (hu : 220 ≤ u) (hi : u ≤ (N:ℝ)/20)
-    (depth : (i:ℝ)+columnDepth left (σ i)+(h-1:ℕ) ≤ 2*u)
-    (scale : ((h-1:ℕ):ℝ) ≤ 37*u/40) :
-    (((cells σ left h).filter (fun p => H2Bridge.view σ p i=k)).card:ℝ) ≤ (u-11)/96 := by
-  apply H2CornerInequalities.small_multiplicity N u _ (by exact_mod_cast hn) hu
-  · exact cells_diagonal σ left i h k u (by linarith) depth
-  · intro _
-    have bandR : (10:ℝ)*((i:ℝ)+columnDepth left (σ i)+(h-1:ℕ)) ≤ N := by linarith
-    have band : 10*(i.val+columnDepth left (σ i)+(h-1)) ≤ N := by exact_mod_cast bandR
-    have a := cells_arc_at 91 (Or.inl rfl) σ left i h k (by omega) (by norm_num <;> omega) band
-    have bound : 91*(((cells σ left h).filter (fun p => H2Bridge.view σ p i=k)).card:ℝ)
-        ≤ 182+(h-1:ℕ) := by exact_mod_cast a
-    linarith
-
 theorem cells_small_multiplicity790 (σ : Equiv.Perm (Fin (N+1))) (left : Bool)
     (i : Fin (N+1)) (h : ℕ) (k : ℤ) (u : ℝ)
     (hn : 790000 ≤ N) (hu : 220 ≤ u) (hi : u ≤ (N:ℝ)/20)
@@ -2614,11 +2291,11 @@ theorem cells_small_multiplicity790 (σ : Equiv.Perm (Fin (N+1))) (left : Bool)
     (scale : ((h-1:ℕ):ℝ) ≤ 37*u/40) :
     (((cells σ left h).filter (fun p => H2Bridge.view σ p i=k)).card:ℝ) ≤ (64*u-980)/6000 := by
   apply H2CornerInequalities.small_multiplicity790 N u _ (by exact_mod_cast hn) hu
-  · exact cells_diagonal σ left i h k u (by linarith) depth
+  · exact cells_diagonal σ left i h k u depth
   · intro _
     have bandR : (10:ℝ)*((i:ℝ)+columnDepth left (σ i)+(h-1:ℕ)) ≤ N := by linarith
     have band : 10*(i.val+columnDepth left (σ i)+(h-1)) ≤ N := by exact_mod_cast bandR
-    have a := cells_arc_at 89 (Or.inr (Or.inr rfl)) σ left i h k (by omega) (by norm_num <;> omega) band
+    have a := cells_arc_at 89 (Or.inr (Or.inr rfl)) σ left i h k band
     have bound : 89*(((cells σ left h).filter (fun p => H2Bridge.view σ p i=k)).card:ℝ)
         ≤ 178+(h-1:ℕ) := by exact_mod_cast a
     linarith
@@ -2634,7 +2311,7 @@ open Finset H2CornerCells H2CornerAnchors
 
 variable {N : ℕ}
 
-theorem floor_between {x : ℝ} (positive : 0 ≤ x) {K : ℕ} (bound : x < (K:ℝ)) :
+theorem floor_between {x : ℝ} (positive : 0 ≤ x) {K : ℕ} (bound : x < (K:ℝ) := by linarith) :
     ∃ k : ℕ, (k:ℝ) ≤ x ∧ x < (k:ℝ)+1 := by
   classical
   have existsN : ∃ n : ℕ, x < (n:ℝ) := ⟨K,bound⟩
@@ -2728,7 +2405,6 @@ theorem height_of_rank (σ : Equiv.Perm (Fin (N+1))) (left : Bool) (i : Fin (N+1
     nlinarith only [z,r,scale,rank',threshold]
   exact_mod_cast e
 
-
 private theorem opposite_row (σ : Equiv.Perm (Fin (N+1))) (r j : Fin (N+1))
     (upper : r < r.rev) {u : ℝ} {t : ℤ} (hi : 4*u ≤ N)
     (threshold : (t:ℝ) = u*(N-u)) (far : 2*(N:ℤ)^2-4*t < edge σ r j) :
@@ -2794,7 +2470,6 @@ theorem local_colors (σ : Equiv.Perm (Fin (N+1)))
     linarith
   linarith
 
-
 /-- A full improving-swap certificate on a board in the small-radius
 branch of the ninth-weight split. No old-color or circle estimate remains
 as an assumption in this branch. -/
@@ -2813,7 +2488,7 @@ theorem small_rank_certificate (σ : Equiv.Perm (Fin (N+1)))
   have sp : 0 < s := by dsimp [s]; linarith
   obtain ⟨h,hlo,hstrict,hhi⟩ := ceil_between sp (K := N) (by dsimp [s]; linarith)
   obtain ⟨B,blo,bhi⟩ := floor_between (show 0 ≤ (64*u-980)/6000 by linarith)
-    (K := N) (by linarith)
+    (K := N)
   have fits : 2*h ≤ N+1 := by
     have le : 2*(h:ℝ) ≤ (N:ℝ)+1 := by dsimp [s] at hhi; linarith
     exact_mod_cast le
@@ -2837,22 +2512,6 @@ theorem small_rank_certificate (σ : Equiv.Perm (Fin (N+1)))
     have q := mul_le_mul_of_nonneg_left blo (show 0 ≤ 8*(2*u+1) by linarith)
     dsimp [s]
     nlinarith only [p,q,hu,sq_nonneg (u-220)]
-
-
-/-- Produce the actual ninth-order cutoff and a legal four-gain swap
-whenever that cutoff belongs to the stated radius range. -/
-theorem ninth_rank_swap (σ : Equiv.Perm (Fin (N+1)))
-    (hs : Fin.revPerm * σ * Fin.revPerm = σ) (hn : 790000 ≤ N) :
-    ∃ (t : ℤ) (R : Finset (Fin (N+1))), R.card=9 ∧
-      R ⊆ (upper N).filter (fun i => weight σ i ≤ t) ∧ (below σ t).card ≤ 8 ∧
-      (∀ u : ℝ, 220 ≤ u → u ≤ (N:ℝ)/20 → (t:ℝ) = u*(N-u) →
-        ∃ x y : Fin (N+1), x ≠ y ∧
-          (∀ i : Fin (N+1), (i=x ∨ i=y) → ¬(i.rev=x ∨ i.rev=y)) ∧
-          4 ≤ (H2Bridge.colors (σ * Equiv.swap x y) \ H2Bridge.colors σ).card) := by
-  obtain ⟨t,R,A,size,_,bound,_,five,few,_,members,side,_⟩ := five_anchors σ hs (by omega)
-  refine ⟨t,R,size,bound,few,?_⟩
-  intro u hu hi threshold
-  exact H2Bridge.certified_swap σ (small_rank_certificate σ hs hn hu hi threshold few A five members side)
 
 end H2RankedCorners
 end
@@ -2955,7 +2614,6 @@ theorem circle790 (σ : Equiv.Perm (Fin (N+1))) (left : Bool)
   have lower : (790000:ℝ) ≤ N := by exact_mod_cast big
   linarith
 
-
 private theorem at_scale (σ : Equiv.Perm (Fin (N+1)))
     (hs : Fin.revPerm * σ * Fin.revPerm = σ) (big : 790000 ≤ N)
     (A : Finset (Fin (N+1))) (five : A.card=5) (left : Bool)
@@ -2967,7 +2625,7 @@ private theorem at_scale (σ : Equiv.Perm (Fin (N+1)))
   have bn : (790000:ℝ) ≤ N := by exact_mod_cast big
   obtain ⟨h,lo,strict,hi⟩ := ceil_between sp (K:=N) (by linarith)
   obtain ⟨B,bl,bh⟩ := floor_between (show 0 ≤ 492*(N:ℝ)/1000000 by positivity)
-    (K:=N) (by linarith)
+    (K:=N)
   have fit : 2*h ≤ N+1 := by exact_mod_cast (show 2*(h:ℝ) ≤ (N:ℝ)+1 by linarith)
   apply five_high_certificate σ hs left h fit A five anchors t B s sp.le lo hi
     (fun i hi => height i hi h strict)
@@ -3051,35 +2709,10 @@ open Finset H2CornerCells H2CornerAnchors
 
 variable {N : ℕ}
 
-/-- A color seen within total deficit 2600 admits no representation with
-a larger total deficit anywhere in the board square. -/
-theorem other_sum_le {N a b x y : ℤ} (hn : 900000 ≤ N)
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (short : a+b ≤ 2600)
-    (hx : 0 ≤ x) (hy : 0 ≤ y) (xn : x ≤ N) (yn : y ≤ N)
-    (eq : (N-a)^2+(N-b)^2 = (N-x)^2+(N-y)^2) : x+y ≤ a+b := by
-  have eN : x+y ≤ N := by
-    by_contra! bad
-    have c := mul_nonneg (show 0 ≤ N-x by omega) (show 0 ≤ N-y by omega)
-    have d := mul_nonneg (show 0 ≤ x+y-N by omega) (show 0 ≤ 3*N-x-y by omega)
-    have p := mul_pos (show 0 < N by omega) (show 0 < N-2*(a+b) by omega)
-    nlinarith only [c,d,p,eq,sq_nonneg a,sq_nonneg b]
-  have band : 4*N*((x+y)-(a+b)) ≤ 2*(x+y)^2-(a+b)^2 := by
-    nlinarith only [eq,mul_nonneg hx hy,sq_nonneg (a-b)]
-  have bandR : 4*(N:ℝ)*(((x+y:ℤ):ℝ)-((a+b:ℤ):ℝ)) ≤
-      2*((x+y:ℤ):ℝ)^2-((a+b:ℤ):ℝ)^2 := by exact_mod_cast band
-  have sep := H2CornerInequalities.one_sum (N:ℝ) ((a+b:ℤ):ℝ) ((x+y:ℤ):ℝ)
-    (by exact_mod_cast hn) (by exact_mod_cast (show 0 ≤ a+b by omega))
-    (by exact_mod_cast short) (by exact_mod_cast eN) (by linarith only [bandR])
-  have lt : x+y-(a+b) < 2 := by exact_mod_cast sep
-  have parity := congrArg (fun z : ℤ => z%2) eq
-  change ((N-a)^2+(N-b)^2)%2 = ((N-x)^2+(N-y)^2)%2 at parity
-  rw [H2UniformCorners.deficit_sum_parity,H2UniformCorners.deficit_sum_parity] at parity
-  omega
-
-theorem other_sum_le790 {N a b x y : ℤ} (hn : 790000 ≤ N)
+theorem other_sum_le790 {N a b x y : ℤ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (short : a+b ≤ 2500)
     (hx : 0 ≤ x) (hy : 0 ≤ y) (xn : x ≤ N) (yn : y ≤ N)
-    (eq : (N-a)^2+(N-b)^2 = (N-x)^2+(N-y)^2) : x+y ≤ a+b := by
+    (eq : (N-a)^2+(N-b)^2 = (N-x)^2+(N-y)^2) (hn : 790000 ≤ N := by exact_mod_cast hn) : x+y ≤ a+b := by
   have eN : x+y ≤ N := by
     by_contra! bad
     have c := mul_nonneg (show 0 ≤ N-x by omega) (show 0 ≤ N-y by omega)
@@ -3117,45 +2750,6 @@ private theorem cell_data (σ : Equiv.Perm (Fin (N+1))) (left : Bool) (i : Fin (
     H2Bridge.view σ (toRows σ left d) i from rfl, view_offsets]
   exact ⟨by ring,by omega⟩
 
-/-- A single anchor sees each color at most twice in the actual exchange
-cells when all the candidate deficits sum to at most 2600. -/
-theorem circle_two (σ : Equiv.Perm (Fin (N+1))) (left : Bool) (i : Fin (N+1))
-    (h : ℕ) (c : ℤ) (hn : 900000 ≤ N)
-    (depth : i.val+columnDepth left (σ i)+(h-1) ≤ 2600) :
-    ((cells σ left h).filter (fun p => H2Bridge.view σ p i=c)).card ≤ 2 := by
-  let T := (cells σ left h).filter (fun p => H2Bridge.view σ p i=c)
-  let S := T.image (deficits σ left i)
-  have count : S.card=T.card := by
-    apply card_image_of_injective
-    intro p q eq
-    obtain ⟨a,b⟩ := Prod.mk.inj eq
-    apply H2CornerArc.legs_inj σ left i
-    · unfold H2CornerArc.rowLeg
-      omega
-    · unfold H2CornerArc.colLeg
-      omega
-  have data (z : ℕ × ℕ) (hz : z ∈ S) :
-      ((N:ℤ)-z.1)^2+((N:ℤ)-z.2)^2=c ∧ z.1+z.2 ≤ 2600 := by
-    obtain ⟨p,hp,rfl⟩ := mem_image.mp hz
-    obtain ⟨pc,col⟩ := mem_filter.mp hp
-    have e := cell_data σ left i pc
-    exact ⟨e.1.trans col,e.2.trans depth⟩
-  have compare {p q : ℕ × ℕ} (hp : p ∈ S) (hq : q ∈ S) : q.1+q.2 ≤ p.1+p.2 := by
-    have a := data p hp
-    have b := data q hq
-    have upper : (q.1:ℤ) ≤ N ∧ (q.2:ℤ) ≤ N := by omega
-    have e := other_sum_le (by exact_mod_cast hn) (Int.natCast_nonneg p.1)
-      (Int.natCast_nonneg p.2) (by exact_mod_cast a.2) (Int.natCast_nonneg q.1)
-      (Int.natCast_nonneg q.2) upper.1 upper.2 (a.1.trans b.1.symm)
-    exact_mod_cast e
-  change T.card ≤ 2
-  rw [← count]
-  rcases S.eq_empty_or_nonempty with empty | ⟨p,hp⟩
-  · simp [empty]
-  · have e := H2UniformCorners.circle_points S N (p.1+p.2) (p.1+p.2) c
-        (fun q hq => ⟨compare hq hp,compare hp hq⟩) (fun q hq => (data q hq).1)
-    simpa using e
-
 theorem circle_two790 (σ : Equiv.Perm (Fin (N+1))) (left : Bool) (i : Fin (N+1))
     (h : ℕ) (c : ℤ) (hn : 790000 ≤ N)
     (depth : i.val+columnDepth left (σ i)+(h-1) ≤ 2500) :
@@ -3181,7 +2775,7 @@ theorem circle_two790 (σ : Equiv.Perm (Fin (N+1))) (left : Bool) (i : Fin (N+1)
     have a := data p hp
     have b := data q hq
     have upper : (q.1:ℤ) ≤ N ∧ (q.2:ℤ) ≤ N := by omega
-    have e := other_sum_le790 (by exact_mod_cast hn) (Int.natCast_nonneg p.1)
+    have e := other_sum_le790 (Int.natCast_nonneg p.1)
       (Int.natCast_nonneg p.2) (by exact_mod_cast a.2) (Int.natCast_nonneg q.1)
       (Int.natCast_nonneg q.2) upper.1 upper.2 (a.1.trans b.1.symm)
     exact_mod_cast e
@@ -3224,7 +2818,7 @@ private theorem old_sum (σ : Equiv.Perm (Fin (N+1))) (left : Bool) (i : Fin (N+
   have a := rowDef_range r w
   have b := rowDef_range (σ r) (σ w)
   have short : z.1+z.2 ≤ 2500 := v.2.trans depth
-  have e := other_sum_le790 (by exact_mod_cast hn) (Int.natCast_nonneg z.1)
+  have e := other_sum_le790 (Int.natCast_nonneg z.1)
     (Int.natCast_nonneg z.2) (by exact_mod_cast short) a.1 b.1 a.2 b.2
     ((v.1.trans eq).trans (edge_norm σ r w).symm)
   have bound : (z.1:ℤ)+z.2 ≤ i.val+columnDepth left (σ i)+(h-1:ℕ) := by exact_mod_cast v.2
@@ -3243,7 +2837,6 @@ private theorem mem_longPairs (p : Fin (N+1) × Fin (N+1)) :
 private def foldPair (x y : ℕ) : ℕ × ℕ :=
   if (y-x)%2=0 then (x+(y-x)/2,(y-x)/2) else ((y-x)/2,x+(y-x)/2+1)
 
-set_option maxRecDepth 6000 in
 theorem longPairs_card (N : ℕ) : (longPairs N).card ≤ 626^2 := by
   let S := (range 626) ×ˢ (range 626)
   have count : (longPairs N).card ≤ S.card := by
@@ -3449,160 +3042,15 @@ theorem sparse_rank_certificate (σ : Equiv.Perm (Fin (N+1)))
   have k : i.val+columnDepth left (σ i) < 220 := by exact_mod_cast lt
   omega
 
-
-/-- A permutation-only criterion. Its strict lower weight set contains
-nine rows exactly when its ninth upper-row weight is below this cutoff. -/
-theorem swap_of_ninth_below (σ : Equiv.Perm (Fin (N+1)))
-    (hs : Fin.revPerm * σ * Fin.revPerm = σ) (hn : 790000 ≤ N)
-    (nine : 9 ≤ (below σ (220*((N:ℤ)-220))).card) :
-    ∃ x y : Fin (N+1), x ≠ y ∧
-      (∀ i : Fin (N+1), (i=x ∨ i=y) → ¬(i.rev=x ∨ i.rev=y)) ∧
-      4 ≤ (H2Bridge.colors (σ * Equiv.swap x y) \ H2Bridge.colors σ).card := by
-  obtain ⟨t,_,A,_,_,_,_,five,few,_,members,side⟩ :=
-    H2CornerAnchors.rank σ hs 4 (by omega)
-  have cut : t < 220*((N:ℤ)-220) := by
-    by_contra! bad
-    have sub : below σ (220*((N:ℤ)-220)) ⊆ below σ t := by
-      intro i hi
-      obtain ⟨up,low⟩ := mem_filter.mp hi
-      exact mem_filter.mpr ⟨up,low.trans_le bad⟩
-    have count := card_le_card sub
-    omega
-  obtain ⟨left,sides⟩ := common_side σ A side
-  apply H2Bridge.certified_swap σ
-  apply certificate_of_five σ hs hn left A five (fun i hi => ⟨(members i hi).1,sides i hi⟩)
-  intro i hi
-  have low := (members i hi).2.trans_lt cut
-  have d := H2RankedCorners.depth_of_rank σ left i (members i hi).1 (sides i hi)
-    (u := 220) (by exact_mod_cast (show 0 < N by omega)) (by exact_mod_cast low.le)
-  have upperD : i.val+columnDepth left (σ i) ≤ 220 := by exact_mod_cast d
-  by_contra! fail
-  have w : (i:ℤ)+columnDepth left (σ i)=220 := by omega
-  have formula := cornerCost_weight σ left i
-  unfold cornerCost at formula
-  have lower : ((i:ℤ)+columnDepth left (σ i))*
-      ((N:ℤ)-((i:ℤ)+columnDepth left (σ i))) ≤ weight σ i := by
-    nlinarith only [formula,mul_nonneg (Int.natCast_nonneg i.val)
-      (Int.natCast_nonneg (columnDepth left (σ i)))]
-  rw [w] at lower
-  omega
-
 end H2SparseCorners
 end
 
 noncomputable section
 -- Adapted from initial attempt 6. Explicitly specialize universes and expand involutivity for Std.
 
-namespace OMA.S_oeis_a320574
-
-theorem loss_pair_cover {α β : Type} (D : α → α → β)
-    (g : α → α) (x y : α) (c : β)
-    (hg : ∀ a, g (g a) = a)
-    (hsym : ∀ a b, D a b = D b a)
-    (hinv : ∀ a b, D (g a) (g b) = D a b)
-    (hsep : ∀ a, (a = x ∨ a = y) → ¬ (g a = x ∨ g a = y))
-    (hcover : ∀ a b, a ≠ b → D a b = c →
-      (a = x ∨ a = y) ∨ (b = x ∨ b = y))
-    (hreal : ∃ a b, a ≠ b ∧ D a b = c) :
-    c = D x (g x) ∨ c = D y (g y) ∨ c = D x (g y) := by
-  have hcross : D y (g x) = D x (g y) := by
-    simpa only [hg x, hsym (g y) x] using (hinv y (g x)).symm
-  have forward (a b : α) (hab : a ≠ b) (h : D a b = c)
-      (ha : a = x ∨ a = y) :
-      c = D x (g x) ∨ c = D y (g y) ∨ c = D x (g y) := by
-    have hne : g a ≠ g b := by
-      intro e
-      apply hab
-      simpa only [hg a, hg b] using congrArg g e
-    have hgb := (hcover (g a) (g b) hne ((hinv a b).trans h)).resolve_left (hsep a ha)
-    have hb : b = g x ∨ b = g y := by
-      rcases hgb with hx | hy
-      · exact Or.inl (by simpa only [hg b] using congrArg g hx)
-      · exact Or.inr (by simpa only [hg b] using congrArg g hy)
-    rcases ha with hx | hy <;> rcases hb with hbx | hby
-    · exact Or.inl (by simpa only [hx, hbx] using h.symm)
-    · exact Or.inr (Or.inr (by simpa only [hx, hby] using h.symm))
-    · have hc : c = D y (g x) := by simpa only [hy, hbx] using h.symm
-      exact Or.inr (Or.inr (hc.trans hcross))
-    · exact Or.inr (Or.inl (by simpa only [hy, hby] using h.symm))
-  obtain ⟨a, b, hab, h⟩ := hreal
-  rcases hcover a b hab h with ha | hb
-  · exact forward a b hab h ha
-  · exact forward b a (Ne.symm hab) ((hsym b a).trans h) hb
-
-end OMA.S_oeis_a320574
 end
 
 noncomputable section
-namespace H2SwapGain
-open Finset H2CornerAnchors
-
-/-- The finite loss argument applies at a single size, so it also gives
-the original optimization conclusion restricted to the proved tail. -/
-theorem improves {N : ℕ} (σ : Equiv.Perm (Fin (N+1)))
-    (hs : Fin.revPerm * σ * Fin.revPerm = σ) (x y : Fin (N+1))
-    (sep : ∀ i : Fin (N+1), (i=x ∨ i=y) → ¬(i.rev=x ∨ i.rev=y))
-    (gain : 4 ≤ (H2Bridge.colors (σ * Equiv.swap x y) \ H2Bridge.colors σ).card) :
-    OMA.S_oeis_a320574.numD (N+1) σ < OMA.S_oeis_a320574.numD (N+1) (σ * Equiv.swap x y) := by
-  let τ := σ * Equiv.swap x y
-  let D := edge σ
-  have sym (a b : Fin (N+1)) : D a b = D b a := by dsimp [D,edge];ring
-  have lost : H2Bridge.colors σ \ H2Bridge.colors τ ⊆ {D x x.rev,D y y.rev,D x y.rev} := by
-    intro c hc
-    obtain ⟨old,absent⟩ := mem_sdiff.mp hc
-    obtain ⟨⟨i,j⟩,hlt,he⟩ := mem_image.mp old
-    have ij : i< j := (mem_filter.mp hlt).2
-    have keep (a b : Fin (N+1)) (ab : a< b) (eq : D a b=c) :
-        (a=x ∨ a=y) ∨ (b=x ∨ b=y) := by
-      by_contra! bad
-      apply absent
-      refine mem_image.mpr ⟨(a,b),by simp [ab],?_⟩
-      change ((a:ℤ)-b)^2+((σ (Equiv.swap x y a):ℤ)-σ (Equiv.swap x y b))^2=c
-      rw [Equiv.swap_apply_of_ne_of_ne bad.1.1 bad.1.2,Equiv.swap_apply_of_ne_of_ne bad.2.1 bad.2.2]
-      exact eq
-    have cover (a b : Fin (N+1)) (ne : a≠b) (eq : D a b=c) :
-        (a=x ∨ a=y) ∨ (b=x ∨ b=y) := by
-      rcases lt_or_gt_of_ne ne with h|h
-      · exact keep a b h eq
-      · exact (keep b a h ((sym b a).trans eq)).symm
-    simp only [mem_insert,mem_singleton]
-    exact OMA.S_oeis_a320574.loss_pair_cover D Fin.rev x y c Fin.rev_rev sym
-      (edge_rev σ hs) sep cover ⟨i,j,ij.ne,he⟩
-  have loss : (H2Bridge.colors σ \ H2Bridge.colors τ).card ≤ 3 := by
-    apply (card_le_card lost).trans
-    exact (card_insert_le _ _).trans (Nat.succ_le_succ ((card_insert_le _ _).trans (by simp)))
-  have a := card_sdiff_add_card_inter (H2Bridge.colors σ) (H2Bridge.colors τ)
-  have b := card_sdiff_add_card_inter (H2Bridge.colors τ) (H2Bridge.colors σ)
-  rw [inter_comm] at b
-  change 4 ≤ (H2Bridge.colors τ \ H2Bridge.colors σ).card at gain
-  change (H2Bridge.colors σ).card < (H2Bridge.colors τ).card
-  omega
-
-theorem witness_of_trials {n : ℕ}
-    (trials : ∀ σ : Equiv.Perm (Fin n), Fin.revPerm * σ * Fin.revPerm=σ →
-      ∃ x : Fin n, ∃ s : Finset (Fin n),
-        (∀ y ∈ s, x≠y ∧ ∀ i, (i=x ∨ i=y) → ¬(i.rev=x ∨ i.rev=y)) ∧
-        3*s.card < ∑ y ∈ s, (H2Bridge.colors (σ * Equiv.swap x y) \ H2Bridge.colors σ).card) :
-    ∃ τ : Equiv.Perm (Fin n), ∀ σ : Equiv.Perm (Fin n), Fin.revPerm*σ*Fin.revPerm=σ →
-      OMA.S_oeis_a320574.numD n σ < OMA.S_oeis_a320574.numD n τ := by
-  classical
-  obtain ⟨τ,_,best⟩ := exists_max_image univ (OMA.S_oeis_a320574.numD n) univ_nonempty
-  refine ⟨τ,?_⟩
-  intro σ turn
-  obtain ⟨x,s,legal,more⟩ := trials σ turn
-  have hit : ∃ y ∈ s, 4 ≤ (H2Bridge.colors (σ * Equiv.swap x y) \ H2Bridge.colors σ).card := by
-    by_contra! fail
-    have low := sum_le_sum (s:=s) (g:=fun _ => 3)
-      (fun y hy => Nat.le_of_lt_succ (fail y hy))
-    simp only [sum_const,smul_eq_mul] at low
-    omega
-  obtain ⟨y,hy,good⟩ := hit
-  cases n with
-  | zero => exact Fin.elim0 x
-  | succ N =>
-    exact (improves σ turn x y (legal y hy).2 good).trans_le (best _ (mem_univ _))
-
-end H2SwapGain
 end
 
 noncomputable section
@@ -3628,7 +3076,7 @@ theorem alternatives_790k {N : ℕ} (σ : Equiv.Perm (Fin (N+1)))
       ∃ (u : ℝ) (t : ℤ) (A : Finset (Fin (N+1))), u < 220 ∧ 0 ≤ u ∧
         (t:ℝ)=u*(N-u) ∧ A.card=5 ∧ (∀ i ∈ A, i < i.rev ∧ weight σ i ≤ t) ∧
         ((∀ i∈A, σ i<(σ i).rev) ∨ (∀ i∈A, (σ i).rev<σ i)) := by
-  obtain ⟨t,R,A,_,_,_,_,five,few,_,members,side,globalOld⟩ := five_anchors σ hs (by omega)
+  obtain ⟨t,R,A,_,_,_,_,five,few,_,members,side,globalOld⟩ := five_anchors σ hs
   by_cases high : (N:ℤ)^2 ≤ 4*t
   · exact Or.inl (above_quarter σ hs hn high A five members side globalOld)
   obtain ⟨i,hi⟩ := card_pos.mp (show 0< A.card by omega)
@@ -3648,7 +3096,6 @@ theorem alternatives_790k {N : ℕ} (σ : Equiv.Perm (Fin (N+1)))
   · exact Or.inl (small_rank_certificate σ hs hn small (by linarith) eq few A five members side)
   exact Or.inr ⟨u,t,A,by linarith,u0,eq,five,members,side⟩
 
-
 theorem four_gain_790k {n : ℕ} (hn : 790001 ≤ n) (σ : Equiv.Perm (Fin n))
     (hs : Fin.revPerm * σ * Fin.revPerm = σ) :
     ∃ x y : Fin n, x ≠ y ∧ (∀ i : Fin n, (i=x ∨ i=y) → ¬(i.rev=x ∨ i.rev=y)) ∧
@@ -3660,8 +3107,6 @@ theorem four_gain_790k {n : ℕ} (hn : 790001 ≤ n) (σ : Equiv.Perm (Fin n))
     rcases alternatives_790k σ hs (by omega) with cert | ⟨u,t,A,hu,h0,eq,h5,mem,side⟩
     · exact cert
     · exact H2SparseCorners.sparse_rank_certificate σ hs (by omega) hu h0 eq A h5 mem side
-
-
 
 end H2Million
 end

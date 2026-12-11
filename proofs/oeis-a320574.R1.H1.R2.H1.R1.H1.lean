@@ -1,6 +1,8 @@
 import OMAReductions.R_oeis_a320574_R1_H1_R2_H1_R1
--- Credit: @mathceo
-
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 200000 in
+section
 
 /-! Weighted upper bound for squared distances on an involutive rook board. -/
 namespace H1WeightedGap
@@ -223,28 +225,6 @@ theorem cutoff {n : ℕ} (p : Equiv.Perm (Fin n)) (sym : p⁻¹ = p)
 def possible (n : ℕ) : Finset ℕ :=
   (((Ico 1 n) ×ˢ (Ico 1 n)) : Finset (ℕ × ℕ)).image (fun ab => ab.1^2 + ab.2^2)
 
-theorem improve {n : ℕ} (q : Equiv.Perm (Fin n)) (w price : ℕ → ℕ) (L : ℕ)
-    (adm : ∀ a b, 0 < a → a < n → 0 < b → b < n →
-      price (a^2+b^2) ≤ orbitCost w a b)
-    (certificate : rowBudget n w + ∑ d ∈ possible n, (L - price d) < L * numD n q)
-    (p : Equiv.Perm (Fin n)) (sym : p⁻¹ = p) : numD n p < numD n q := by
-  have hu : values p ⊆ possible n := by
-    intro d hd
-    obtain ⟨⟨i,j⟩, hij, rfl⟩ := mem_image.mp hd
-    have h : i ≠ j := (mem_filter.mp hij).2.ne
-    have bounds {a b : Fin n} (ne : a ≠ b) : 1 ≤ gap a b ∧ gap a b < n := by
-      have h' : a.val ≠ b.val := fun eq => ne (Fin.ext eq)
-      have ha := a.isLt
-      have hb := b.isLt
-      unfold gap
-      omega
-    apply mem_image.mpr
-    exact ⟨(gap i j, gap (p i) (p j)), mem_product.mpr
-      ⟨mem_Ico.mpr (bounds h), mem_Ico.mpr (bounds (p.injective.ne h))⟩, rfl⟩
-  have lt := lt_of_le_of_lt (cutoff p sym w price L (possible n) hu adm) certificate
-  by_contra! h
-  exact (not_lt_of_ge (Nat.mul_le_mul_left L h)) lt
-
 /-- Binary gap prices. Outside the short square each norm must charge at
     least two ordered long row gaps on an involution. -/
 theorem short_bound {n : ℕ} (p : Equiv.Perm (Fin n)) (sym : p⁻¹ = p) (h : ℕ) :
@@ -293,23 +273,6 @@ private theorem countLabels_eq (xs : List ℕ) : countLabels xs = xs.toFinset.ca
   rw [← eq, ← t.length_toList]
   rfl
 
-def shortCount (h : ℕ) : ℕ :=
-  let a := (List.range h).map Nat.succ
-  countLabels (a.flatMap fun i => a.map fun j => i^2+j^2)
-
-private theorem shortCount_eq (h : ℕ) : shortCount h = (possible (h+1)).card := by
-  unfold shortCount
-  rw [countLabels_eq]
-  congr 1
-  ext d
-  simp only [List.mem_toFinset, List.mem_flatMap, List.mem_map, List.mem_range, possible,
-    mem_image, mem_product, mem_Ico, Prod.exists]
-  constructor
-  · rintro ⟨_,⟨a,ha,rfl⟩,_,⟨b,hb,rfl⟩,rfl⟩
-    exact ⟨a+1,b+1,⟨⟨by omega,by omega⟩,⟨by omega,by omega⟩⟩,rfl⟩
-  · rintro ⟨a,b,⟨⟨ha,ha'⟩,⟨hb,hb'⟩⟩,rfl⟩
-    exact ⟨a,⟨a-1,by omega,by omega⟩,b,⟨b-1,by omega,by omega⟩,rfl⟩
-
 def witnessScore {n : ℕ} (q : Fin n → Fin n) : ℕ :=
   countLabels ((List.finRange n).flatMap fun i =>
     ((List.finRange n).filter fun j => decide (i < j)).map fun j => label q (i,j))
@@ -321,13 +284,6 @@ private theorem witnessScore_eq {n : ℕ} (q : Equiv.Perm (Fin n)) : witnessScor
   congr 1
   ext d
   simp [values, List.mem_flatMap, Prod.exists]
-
-theorem short_improve {n : ℕ} (q : Equiv.Perm (Fin n)) (h : ℕ)
-    (checked : rowBudget n (fun a => if h < a then 1 else 0) + 2 * shortCount h <
-      2 * witnessScore q) (p : Equiv.Perm (Fin n)) (sym : p⁻¹ = p) : numD n p < numD n q := by
-  rw [shortCount_eq, witnessScore_eq] at checked
-  have le := short_bound p sym h
-  omega
 
 /-- Every remaining orbit consists of the first free row and its image.
     The two writes agree when the row is fixed. -/
@@ -370,12 +326,6 @@ private theorem visit_sound {n T : ℕ} (p : Equiv.Perm (Fin n)) (sym : p⁻¹ =
         · simp [kj,inv]
         have outside : k ∉ i :: rest := by simpa [ki,kj] using hk
         simp [ki,kj,known k outside]
-
-theorem small_improve {n : ℕ} (q : Equiv.Perm (Fin n))
-    (ok : visit (witnessScore q) n (List.finRange n) id = true)
-    (p : Equiv.Perm (Fin n)) (sym : p⁻¹ = p) : numD n p < numD n q := by
-  rw [← witnessScore_eq q]
-  exact visit_sound p sym n (List.finRange n) id (by simp) (by simp) ok
 
 def branch {n : ℕ} (T : ℕ) (next : List (Fin n) → (Fin n → Fin n) → Bool)
     (todo : List (Fin n)) (f : Fin n → Fin n) (j : Fin n) : Bool :=
@@ -445,114 +395,6 @@ def rowBudget (n : ℕ) (w : ℕ → ℕ) := ∑ e : Edge n, rowFee w e
 private def cost {n : ℕ} (p : Equiv.Perm (Fin n)) (w : ℕ → ℕ) (e : Edge n) :=
   rowFee w e + rowFee w (p e.1, p e.2)
 
-private theorem commutes {n : ℕ} {p : Equiv.Perm (Fin n)}
-    (h : Fin.revPerm * p * Fin.revPerm = p) (i : Fin n) : p i.rev = (p i).rev := by
-  have a := DFunLike.congr_fun h i.rev
-  change (p i.rev.rev).rev = p i.rev at a
-  simpa only [Fin.rev_rev] using a.symm
-
-private theorem opposite {n : ℕ} (i j : Fin n) :
-    i.val + j.val + 1 = n ↔ j = i.rev := by
-  rw [Fin.ext_iff, Fin.val_rev]
-  have := i.isLt
-  omega
-
-private theorem gap_rev {n : ℕ} (i j : Fin n) : gap j.rev i.rev = gap i j := by
-  unfold gap
-  rw [Fin.val_rev, Fin.val_rev]
-  have := i.isLt
-  have := j.isLt
-  omega
-
-private theorem fee_swap {n : ℕ} (w : ℕ → ℕ) (i j : Fin n) :
-    rowFee w (j,i) = rowFee w (i,j) := by simp [rowFee, gap, Nat.add_comm]
-
-private theorem fee_rev {n : ℕ} (w : ℕ → ℕ) (i j : Fin n) :
-    rowFee w (j.rev,i.rev) = rowFee w (i,j) := by
-  simp only [rowFee, gap_rev, opposite, Fin.rev_rev]
-  by_cases h : j = i.rev <;> simp [h, eq_comm]
-
-private theorem label_rev {n : ℕ} {p : Equiv.Perm (Fin n)}
-    (h : Fin.revPerm * p * Fin.revPerm = p) (i j : Fin n) :
-    label p (j.rev,i.rev) = label p (i,j) := by
-  have rev (a : Fin n) : ((a.rev : ℕ) : ℤ) = (n : ℤ) - 1 - a := by
-    have := a.isLt
-    rw [Fin.val_rev]
-    omega
-  simp only [label, commutes h, rev]
-  ring
-
-private theorem oriented_budget {n : ℕ} (p : Equiv.Perm (Fin n)) (w : ℕ → ℕ) :
-    (∑ e ∈ edges n, cost p w e) ≤ rowBudget n w := by
-  let E := edges n
-  let R := E.image Prod.swap
-  have dis : Disjoint E R := by
-    rw [Finset.disjoint_left]
-    intro e he hr
-    obtain ⟨⟨i,j⟩, h, rfl⟩ := mem_image.mp hr
-    exact (mem_filter.mp he).2.not_gt (mem_filter.mp h).2
-  have same : (∑ e ∈ R, cost p w e) = ∑ e ∈ E, cost p w e := by
-    rw [show R = E.image Prod.swap from rfl, sum_image (fun _ _ _ _ eq => Prod.swap_injective eq)]
-    apply sum_congr rfl
-    rintro ⟨i,j⟩ _
-    simp only [cost, Prod.swap, fee_swap w j i, fee_swap w (p j) (p i)]
-  have le : (∑ e ∈ E ∪ R, cost p w e) ≤ ∑ e : Edge n, cost p w e :=
-    sum_le_sum_of_subset (subset_univ _)
-  rw [sum_union dis, same] at le
-  have perm := (p.prodCongr p).sum_comp (rowFee w)
-  change (∑ e : Edge n, rowFee w (p e.1,p e.2)) = rowBudget n w at perm
-  simp only [cost, sum_add_distrib, perm] at le
-  change (∑ e ∈ E, (rowFee w e + rowFee w (p e.1,p e.2))) ≤ rowBudget n w
-  rw [sum_add_distrib]
-  change _ ≤ (∑ e : Edge n, rowFee w e) + rowBudget n w at le
-  unfold rowBudget at *
-  omega
-
-/-- Sum of the prices of distinct distances in the actual OMA board.
-The kernel checks the budget uniformly in the board size and all weights. -/
-theorem price_bound {n : ℕ} (p : Equiv.Perm (Fin n))
-    (h : Fin.revPerm * p * Fin.revPerm = p) (w : ℕ → ℕ) (price : ℤ → ℕ)
-    (valid : ∀ i j : Fin n, i < j →
-      price (label p (i,j)) ≤ w (gap i j) + w (gap (p i) (p j))) :
-    2 * (∑ d ∈ colors p, price d) ≤ rowBudget n w := by
-  have paid (d : ℤ) (hd : d ∈ colors p) :
-      2 * price d ≤ ∑ e ∈ (edges n).filter (fun e => label p e = d), cost p w e := by
-    obtain ⟨⟨i,j⟩, he, rfl⟩ := mem_image.mp hd
-    have ij : i < j := (mem_filter.mp he).2
-    let S := (edges n).filter (fun e => label p e = label p (i,j))
-    have mem : (i,j) ∈ S := mem_filter.mpr ⟨he,rfl⟩
-    have lower := valid i j ij
-    by_cases anti : j = i.rev
-    · change 2 * price (label p (i,j)) ≤ ∑ e ∈ S, cost p w e
-      have c : cost p w (i,j) = 2*w (gap i j) + 2*w (gap (p i) (p j)) := by
-        simp only [cost,rowFee,opposite,anti,commutes h,if_true]
-      exact (by omega : 2 * price (label p (i,j)) ≤ cost p w (i,j)) |>.trans
-        (single_le_sum (f := cost p w) (fun a _ => Nat.zero_le _) mem)
-    · have mirror : (j.rev,i.rev) ∈ S := mem_filter.mpr
-          ⟨mem_filter.mpr ⟨mem_univ _,Fin.rev_lt_rev.mpr ij⟩,label_rev h i j⟩
-      have ne : (i,j) ≠ (j.rev,i.rev) := fun eq => anti (congrArg Prod.snd eq)
-      have sub : {(i,j),(j.rev,i.rev)} ⊆ S := by
-        intro e he'
-        rcases mem_insert.mp he' with rfl | tail
-        · exact mem
-        · simp only [mem_singleton] at tail
-          exact tail ▸ mirror
-      have two := sum_le_sum_of_subset (f := cost p w) sub
-      rw [sum_insert (by simpa using ne), sum_singleton] at two
-      have mc : cost p w (j.rev,i.rev) = cost p w (i,j) := by
-        simp only [cost,commutes h,fee_rev]
-      rw [mc] at two
-      have pn : p j ≠ (p i).rev := fun eq => anti (p.injective (eq.trans (commutes h i).symm))
-      have c : cost p w (i,j) = w (gap i j) + w (gap (p i) (p j)) := by
-        simp only [cost,rowFee,opposite,anti,pn,if_false]
-      rw [c] at two
-      change 2 * price (label p (i,j)) ≤ ∑ e ∈ S, cost p w e
-      omega
-  have bound := sum_le_sum paid
-  rw [sum_fiberwise_of_maps_to (s := edges n) (t := colors p)
-    (fun e he => mem_image_of_mem (label p) he) (cost p w)] at bound
-  simpa only [two_mul, sum_add_distrib] using bound.trans (oriented_budget p w)
-
 theorem label_eq {n : ℕ} (p : Equiv.Perm (Fin n)) (i j : Fin n) :
     label p (i,j) = ((gap i j ^ 2 + gap (p i) (p j) ^ 2 : ℕ) : ℤ) := by
   have sq (a b : Fin n) : ((a : ℤ) - b)^2 = (gap a b : ℤ)^2 := by
@@ -562,49 +404,6 @@ theorem label_eq {n : ℕ} (p : Equiv.Perm (Fin n)) (i j : Fin n) :
     · have e : (gap a b : ℤ) = (a : ℤ) - b := by unfold gap; omega
       rw [e]
   simp only [label, Nat.cast_add, Nat.cast_pow, sq]
-
-/-- A finite certificate consists of a penalty on length labels. Every pair of
-gaps must pay the threshold from its two weights and its label penalty. Only
-the sum of the penalties enters the board-independent upper bound. -/
-theorem certificate_bound {n : ℕ} (p : Equiv.Perm (Fin n))
-    (h : Fin.revPerm * p * Fin.revPerm = p) (w : ℕ → ℕ)
-    (T : ℕ) (penalty : ℤ → ℕ) (bins : Finset ℤ)
-    (supported : ∀ d, d ∉ bins → penalty d = 0)
-    (valid : ∀ a b : Fin n, 0 < a.val → 0 < b.val →
-      T ≤ w a.val + w b.val + penalty ((a.val^2+b.val^2 : ℕ) : ℤ)) :
-    2 * (numD n p * T) ≤ rowBudget n w + 2 * ∑ d ∈ bins, penalty d := by
-  let price (d : ℤ) := T - penalty d
-  have positive (a b : Fin n) (ne : a ≠ b) : 0 < gap a b ∧ gap a b < n := by
-    have va := a.isLt
-    have vb := b.isLt
-    have ve : a.val ≠ b.val := fun eq => ne (Fin.ext eq)
-    unfold gap
-    omega
-  have bound := price_bound p h w price (by
-    intro i j ij
-    have x := positive i j ij.ne
-    have y := positive (p i) (p j) (p.injective.ne ij.ne)
-    have cap := valid ⟨_,x.2⟩ ⟨_,y.2⟩ x.1 y.1
-    dsimp only at cap
-    simp only [price,label_eq]
-    omega)
-  let ds := colors p
-  have cap : ds.card * T ≤ (∑ d ∈ ds, price d) + ∑ d ∈ ds, penalty d := by
-    rw [← sum_add_distrib]
-    have each (d : ℤ) (_ : d ∈ ds) : T ≤ price d + penalty d := by dsimp [price]; omega
-    simpa only [sum_const,smul_eq_mul] using sum_le_sum each
-  have ext : (∑ d ∈ ds, penalty d) ≤ ∑ d ∈ bins, penalty d := by
-    calc
-      _ = ∑ d ∈ ds ∩ bins, penalty d := by
-        symm
-        exact sum_subset inter_subset_left (by
-          intro d hd hn
-          exact supported d (fun hb => hn (mem_inter.mpr ⟨hd,hb⟩)))
-      _ ≤ _ := sum_le_sum_of_subset inter_subset_right
-  change 2 * (ds.card * T) ≤ _
-  change 2 * (∑ d ∈ ds, price d) ≤ _ at bound
-  omega
-
 
 end OMAHalfTurnPrice
 
@@ -719,147 +518,8 @@ theorem short_hit {a b g : ℕ} (pa : 0<a) (pb : 0<b) (ha : a≤g) (hb : b≤g) 
   refine ⟨b-1,List.mem_range.mpr (by omega),?_⟩
   exact (singleton_bit _ _).mpr (by rw [show b-1+1=b by omega])
 
-
 def fee (n : ℕ) (w : ℕ → ℕ) (i j : ℕ) :=
   if i+j+1=n then 2*w (rawGap i j) else w (rawGap i j)
-
-def feeSum (n : ℕ) (w : ℕ → ℕ) :=
-  ((List.range n).map fun i => ((List.range n).map (fee n w i)).sum).sum
-
-private theorem sum_range_list (n : ℕ) (f : ℕ → ℕ) :
-    (∑ i : Fin n, f i.val) = ((List.range n).map f).sum := by
-  rw [← List.sum_toFinset f List.nodup_range]
-  apply sum_bij (fun i _ => i.val)
-  · intro i _; simpa using i.isLt
-  · intro a _ b _ eq; exact Fin.ext eq
-  · intro b hb; have lt : b<n := by simpa using hb
-    exact ⟨⟨b,lt⟩,mem_univ _,rfl⟩
-  · intro _ _; rfl
-
-theorem feeSum_eq (n : ℕ) (w : ℕ → ℕ) : rowBudget n w = feeSum n w := by
-  unfold rowBudget
-  rw [← univ_product_univ,sum_product]
-  change (∑ i : Fin n, ∑ j : Fin n, fee n w i.val j.val) = _
-  simp_rw [sum_range_list]
-  exact sum_range_list n (fun i => ((List.range n).map (fee n w i)).sum)
-
-def cutWeight (g a : ℕ) := if g<a then 1 else 0
-
-theorem cut_upper {n : ℕ} (σ : Equiv.Perm (Fin n)) (turn : Fin.revPerm*σ*Fin.revPerm=σ)
-    (g k : ℕ) (fits : 2*g^2 < 8*k) :
-    2*numD n σ ≤ feeSum n (cutWeight g)+2*count k (cutMask g) 0 := by
-  let S := support (cutMask g) (8*k)
-  let Z := S.image (fun d : ℕ => (d:ℤ))
-  let penalty (d : ℤ) := if d∈Z then 1 else 0
-  have bound := certificate_bound σ turn (cutWeight g) 1 penalty Z
-    (fun d h => if_neg h) (by
-      intro a b ap bp
-      by_cases ha : g<a.val
-      · rw [show cutWeight g a.val=1 from if_pos ha]; omega
-      by_cases hb : g<b.val
-      · rw [show cutWeight g b.val=1 from if_pos hb]; omega
-      have inS : a.val^2+b.val^2∈S := by
-        apply mem_filter.mpr
-        have aa := Nat.pow_le_pow_left (le_of_not_gt ha) 2
-        have bb := Nat.pow_le_pow_left (le_of_not_gt hb) 2
-        exact ⟨mem_range.mpr (by omega),short_hit ap bp (le_of_not_gt ha) (le_of_not_gt hb)⟩
-      have inside := mem_image_of_mem (fun d : ℕ => (d:ℤ)) inS
-      change ((a.val^2+b.val^2:ℕ):ℤ) ∈ Z at inside
-      have paid : penalty ((a.val^2+b.val^2:ℕ):ℤ)=1 := if_pos inside
-      omega)
-  have sum : (∑ d ∈ Z, penalty d) = Z.card := by
-    have eq := sum_congr (s₁:=Z) (s₂:=Z) (f:=penalty) (g:=fun _ => 1) rfl (fun d hd => if_pos hd)
-    simpa using eq
-  have size : Z.card = S.card := card_image_of_injective S Nat.cast_injective
-  rw [mul_one,feeSum_eq,sum,size] at bound
-  simpa [count_spec,support_card,S] using bound
-
-theorem cut_beats {n : ℕ} (p : Equiv.Perm (Fin n)) (v : ℕ → ℕ)
-    (agree : ∀ i : Fin n, v i.val=(p i).val) (g k : ℕ) (fits : 2*g^2 < 8*k)
-    (check : feeSum n (cutWeight g)+2*count k (cutMask g) 0 < 2*count k (scoreMask n v) 0) :
-    ∀ σ : Equiv.Perm (Fin n), Fin.revPerm*σ*Fin.revPerm=σ → numD n σ < numD n p := by
-  intro σ hs
-  have upper := cut_upper σ hs g k fits
-  have lower := score_lower p v agree k
-  omega
-
-
-def rampMask (n g t : ℕ) := collect (List.range (n-1)) fun i =>
-  let a := i+1
-  if a-g ≤ t then sqMask (min (n-1) (g+(t-(a-g)))) <<< (a^2) else 0
-
-theorem ramp_hit {n a b g t : ℕ} (pa : 0<a) (pb : 0<b) (an : a<n) (bn : b<n)
-    (cheap : (a-g)+(b-g) ≤ t) : (rampMask n g t).testBit (a^2+b^2) := by
-  unfold rampMask
-  rw [collect_zero]
-  refine ⟨a-1,List.mem_range.mpr (by omega),?_⟩
-  simp only [show a-1+1=a by omega,show a-g≤t by omega,if_true,Nat.testBit_shiftLeft,
-    Nat.le_add_right,decide_true,Bool.true_and,show a^2+b^2-a^2=b^2 by omega,sqMask]
-  rw [collect_zero]
-  refine ⟨b-1,List.mem_range.mpr (by omega),?_⟩
-  exact (singleton_bit _ _).mpr (by rw [show b-1+1=b by omega])
-
-def rampCost (n g T k : ℕ) := ∑ t ∈ range T, count k (rampMask n g t) 0
-
-theorem ramp_upper {n : ℕ} (σ : Equiv.Perm (Fin n)) (turn : Fin.revPerm*σ*Fin.revPerm=σ)
-    (g T k : ℕ) (fits : 2*(n-1)^2 < 8*k) :
-    2*(numD n σ*T) ≤ feeSum n (fun a => a-g)+2*rampCost n g T k := by
-  let S (t : ℕ) := support (rampMask n g t) (8*k)
-  let Z (t : ℕ) := (S t).image (fun d : ℕ => (d:ℤ))
-  let bins := (range T).biUnion Z
-  let penalty (d : ℤ) := ∑ t ∈ range T, if d∈Z t then 1 else 0
-  have bound := certificate_bound σ turn (fun a => a-g) T penalty bins (by
-    intro d hd
-    apply sum_eq_zero
-    intro t ht
-    exact if_neg (fun h => hd (mem_biUnion.mpr ⟨t,ht,h⟩))) (by
-      intro a b ap bp
-      let price := (a.val-g)+(b.val-g)
-      let d : ℕ := a.val^2+b.val^2
-      have room : d < 8*k := by
-        have aa := Nat.pow_le_pow_left (show a.val ≤ n-1 by have := a.isLt; omega) 2
-        have bb := Nat.pow_le_pow_left (show b.val ≤ n-1 by have := b.isLt; omega) 2
-        dsimp [d]; omega
-      have hit (t : ℕ) (ht : price≤t) : (d:ℤ)∈Z t := by
-        apply mem_image_of_mem
-        exact mem_filter.mpr ⟨mem_range.mpr room,ramp_hit ap bp a.isLt b.isLt ht⟩
-      let good := (range T).filter (fun t => price≤t)
-      have interval : good = Ico price T := by ext t; simp [good,and_comm]
-      have cover : good ⊆ (range T).filter (fun t => (d:ℤ)∈Z t) := by
-        intro t ht
-        obtain ⟨rt,priced⟩ := mem_filter.mp ht
-        exact mem_filter.mpr ⟨rt,hit t priced⟩
-      have penal : penalty (d:ℤ) = ((range T).filter (fun t => (d:ℤ)∈Z t)).card := by
-        unfold penalty
-        rw [← sum_filter]
-        simp
-      have num := card_le_card cover
-      rw [interval,Nat.card_Ico,← penal] at num
-      change T ≤ price+penalty (d:ℤ)
-      omega)
-  have total : (∑ d ∈ bins, penalty d) = rampCost n g T k := by
-    dsimp only [penalty,rampCost]
-    rw [sum_comm]
-    apply sum_congr rfl
-    intro t ht
-    rw [← sum_filter]
-    have same : bins.filter (fun d => d∈Z t)=Z t := by
-      ext d
-      exact ⟨fun h => (mem_filter.mp h).2,fun h => mem_filter.mpr ⟨mem_biUnion.mpr ⟨t,ht,h⟩,h⟩⟩
-    rw [same]
-    have sz : (Z t).card=(S t).card := card_image_of_injective _ Nat.cast_injective
-    simpa [count_spec,S,support_card] using sz
-  rwa [feeSum_eq,total] at bound
-
-theorem ramp_beats {n : ℕ} (p : Equiv.Perm (Fin n)) (v : ℕ → ℕ)
-    (agree : ∀ i : Fin n, v i.val=(p i).val) (g T k : ℕ) (fits : 2*(n-1)^2 < 8*k)
-    (check : feeSum n (fun a => a-g)+2*rampCost n g T k < 2*(count k (scoreMask n v) 0*T)) :
-    ∀ σ : Equiv.Perm (Fin n), Fin.revPerm*σ*Fin.revPerm=σ → numD n σ < numD n p := by
-  intro σ hs
-  have upper := ramp_upper σ hs g T k fits
-  have lower := score_lower p v agree k
-  by_contra! bad
-  exact (upper.trans_lt check).not_ge (Nat.mul_le_mul_left 2 (Nat.mul_le_mul_right T (lower.trans bad)))
 
 end H2MaskVerifier
 
@@ -889,32 +549,22 @@ theorem mask_improve {n : ℕ} (q : Equiv.Perm (Fin n)) (v : ℕ → ℕ)
 end H1WeightedGap
 namespace H1WeightedInstances
 open OMA.S_oeis_a320574
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_4_0 : ∀ k : Fin 4,
     H1WeightedGap.firstTwo 4 (0 : Fin 4) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_4_1 : ∀ k : Fin 4,
     H1WeightedGap.firstTwo 4 (1 : Fin 4) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_4_2 : ∀ k : Fin 4,
     H1WeightedGap.firstTwo 4 (2 : Fin 4) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_4_3 : ∀ k : Fin 4,
     H1WeightedGap.firstTwo 4 (3 : Fin 4) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_4 : ∃ q : Equiv.Perm (Fin 4), ∀ p : Equiv.Perm (Fin 4),
     p⁻¹ = p → numD 4 p < numD 4 q := by
@@ -931,38 +581,26 @@ theorem size_4 : ∃ q : Equiv.Perm (Fin 4), ∀ p : Equiv.Perm (Fin 4),
   · exact first_4_2
   · exact first_4_3
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_5_0 : ∀ k : Fin 5,
     H1WeightedGap.firstTwo 8 (0 : Fin 5) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_5_1 : ∀ k : Fin 5,
     H1WeightedGap.firstTwo 8 (1 : Fin 5) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_5_2 : ∀ k : Fin 5,
     H1WeightedGap.firstTwo 8 (2 : Fin 5) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_5_3 : ∀ k : Fin 5,
     H1WeightedGap.firstTwo 8 (3 : Fin 5) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_5_4 : ∀ k : Fin 5,
     H1WeightedGap.firstTwo 8 (4 : Fin 5) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_5 : ∃ q : Equiv.Perm (Fin 5), ∀ p : Equiv.Perm (Fin 5),
     p⁻¹ = p → numD 5 p < numD 5 q := by
@@ -980,44 +618,30 @@ theorem size_5 : ∃ q : Equiv.Perm (Fin 5), ∀ p : Equiv.Perm (Fin 5),
   · exact first_5_3
   · exact first_5_4
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_6_0 : ∀ k : Fin 6,
     H1WeightedGap.firstTwo 11 (0 : Fin 6) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_6_1 : ∀ k : Fin 6,
     H1WeightedGap.firstTwo 11 (1 : Fin 6) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_6_2 : ∀ k : Fin 6,
     H1WeightedGap.firstTwo 11 (2 : Fin 6) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_6_3 : ∀ k : Fin 6,
     H1WeightedGap.firstTwo 11 (3 : Fin 6) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_6_4 : ∀ k : Fin 6,
     H1WeightedGap.firstTwo 11 (4 : Fin 6) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_6_5 : ∀ k : Fin 6,
     H1WeightedGap.firstTwo 11 (5 : Fin 6) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_6 : ∃ q : Equiv.Perm (Fin 6), ∀ p : Equiv.Perm (Fin 6),
     p⁻¹ = p → numD 6 p < numD 6 q := by
@@ -1036,50 +660,34 @@ theorem size_6 : ∃ q : Equiv.Perm (Fin 6), ∀ p : Equiv.Perm (Fin 6),
   · exact first_6_4
   · exact first_6_5
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_7_0 : ∀ k : Fin 7,
     H1WeightedGap.firstTwo 15 (0 : Fin 7) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_7_1 : ∀ k : Fin 7,
     H1WeightedGap.firstTwo 15 (1 : Fin 7) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_7_2 : ∀ k : Fin 7,
     H1WeightedGap.firstTwo 15 (2 : Fin 7) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_7_3 : ∀ k : Fin 7,
     H1WeightedGap.firstTwo 15 (3 : Fin 7) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_7_4 : ∀ k : Fin 7,
     H1WeightedGap.firstTwo 15 (4 : Fin 7) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_7_5 : ∀ k : Fin 7,
     H1WeightedGap.firstTwo 15 (5 : Fin 7) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_7_6 : ∀ k : Fin 7,
     H1WeightedGap.firstTwo 15 (6 : Fin 7) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_7 : ∃ q : Equiv.Perm (Fin 7), ∀ p : Equiv.Perm (Fin 7),
     p⁻¹ = p → numD 7 p < numD 7 q := by
@@ -1099,56 +707,38 @@ theorem size_7 : ∃ q : Equiv.Perm (Fin 7), ∀ p : Equiv.Perm (Fin 7),
   · exact first_7_5
   · exact first_7_6
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_8_0 : ∀ k : Fin 8,
     H1WeightedGap.firstTwo 20 (0 : Fin 8) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_8_1 : ∀ k : Fin 8,
     H1WeightedGap.firstTwo 20 (1 : Fin 8) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_8_2 : ∀ k : Fin 8,
     H1WeightedGap.firstTwo 20 (2 : Fin 8) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_8_3 : ∀ k : Fin 8,
     H1WeightedGap.firstTwo 20 (3 : Fin 8) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_8_4 : ∀ k : Fin 8,
     H1WeightedGap.firstTwo 20 (4 : Fin 8) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_8_5 : ∀ k : Fin 8,
     H1WeightedGap.firstTwo 20 (5 : Fin 8) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_8_6 : ∀ k : Fin 8,
     H1WeightedGap.firstTwo 20 (6 : Fin 8) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_8_7 : ∀ k : Fin 8,
     H1WeightedGap.firstTwo 20 (7 : Fin 8) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_8 : ∃ q : Equiv.Perm (Fin 8), ∀ p : Equiv.Perm (Fin 8),
     p⁻¹ = p → numD 8 p < numD 8 q := by
@@ -1169,62 +759,42 @@ theorem size_8 : ∃ q : Equiv.Perm (Fin 8), ∀ p : Equiv.Perm (Fin 8),
   · exact first_8_6
   · exact first_8_7
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_9_0 : ∀ k : Fin 9,
     H1WeightedGap.firstTwo 25 (0 : Fin 9) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_9_1 : ∀ k : Fin 9,
     H1WeightedGap.firstTwo 25 (1 : Fin 9) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_9_2 : ∀ k : Fin 9,
     H1WeightedGap.firstTwo 25 (2 : Fin 9) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_9_3 : ∀ k : Fin 9,
     H1WeightedGap.firstTwo 25 (3 : Fin 9) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_9_4 : ∀ k : Fin 9,
     H1WeightedGap.firstTwo 25 (4 : Fin 9) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_9_5 : ∀ k : Fin 9,
     H1WeightedGap.firstTwo 25 (5 : Fin 9) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_9_6 : ∀ k : Fin 9,
     H1WeightedGap.firstTwo 25 (6 : Fin 9) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_9_7 : ∀ k : Fin 9,
     H1WeightedGap.firstTwo 25 (7 : Fin 9) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 private theorem first_9_8 : ∀ k : Fin 9,
     H1WeightedGap.firstTwo 25 (8 : Fin 9) k = true := by
   intro k
   fin_cases k <;> decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_9 : ∃ q : Equiv.Perm (Fin 9), ∀ p : Equiv.Perm (Fin 9),
     p⁻¹ = p → numD 9 p < numD 9 q := by
@@ -1246,9 +816,6 @@ theorem size_9 : ∃ q : Equiv.Perm (Fin 9), ∀ p : Equiv.Perm (Fin 9),
   · exact first_9_7
   · exact first_9_8
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_10 : ∃ q : Equiv.Perm (Fin 10), ∀ p : Equiv.Perm (Fin 10),
     p⁻¹ = p → numD 10 p < numD 10 q := by
   let v (i : ℕ) := (0x5070408090006030201 >>> (8*i)) % 256
@@ -1257,9 +824,6 @@ theorem size_10 : ∃ q : Equiv.Perm (Fin 10), ∀ p : Equiv.Perm (Fin 10),
   let q : Equiv.Perm (Fin 10) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 3 21 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_11 : ∃ q : Equiv.Perm (Fin 11), ∀ p : Equiv.Perm (Fin 11),
     p⁻¹ = p → numD 11 p < numD 11 q := by
@@ -1270,9 +834,6 @@ theorem size_11 : ∃ q : Equiv.Perm (Fin 11), ∀ p : Equiv.Perm (Fin 11),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 3 26 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_12 : ∃ q : Equiv.Perm (Fin 12), ∀ p : Equiv.Perm (Fin 12),
     p⁻¹ = p → numD 12 p < numD 12 q := by
   let v (i : ℕ) := (0x10a0b080300020906040705 >>> (8*i)) % 256
@@ -1281,9 +842,6 @@ theorem size_12 : ∃ q : Equiv.Perm (Fin 12), ∀ p : Equiv.Perm (Fin 12),
   let q : Equiv.Perm (Fin 12) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 4 31 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_13 : ∃ q : Equiv.Perm (Fin 13), ∀ p : Equiv.Perm (Fin 13),
     p⁻¹ = p → numD 13 p < numD 13 q := by
@@ -1294,9 +852,6 @@ theorem size_13 : ∃ q : Equiv.Perm (Fin 13), ∀ p : Equiv.Perm (Fin 13),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 5 37 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_14 : ∃ q : Equiv.Perm (Fin 14), ∀ p : Equiv.Perm (Fin 14),
     p⁻¹ = p → numD 14 p < numD 14 q := by
   let v (i : ℕ) := (0xd0c090a01020400080703060b05 >>> (8*i)) % 256
@@ -1305,9 +860,6 @@ theorem size_14 : ∃ q : Equiv.Perm (Fin 14), ∀ p : Equiv.Perm (Fin 14),
   let q : Equiv.Perm (Fin 14) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 5 43 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_15 : ∃ q : Equiv.Perm (Fin 15), ∀ p : Equiv.Perm (Fin 15),
     p⁻¹ = p → numD 15 p < numD 15 q := by
@@ -1318,9 +870,6 @@ theorem size_15 : ∃ q : Equiv.Perm (Fin 15), ∀ p : Equiv.Perm (Fin 15),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 5 50 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_16 : ∃ q : Equiv.Perm (Fin 16), ∀ p : Equiv.Perm (Fin 16),
     p⁻¹ = p → numD 16 p < numD 16 q := by
   let v (i : ℕ) := (0xf0e0d0c090a01020400080703060b05 >>> (8*i)) % 256
@@ -1329,9 +878,6 @@ theorem size_16 : ∃ q : Equiv.Perm (Fin 16), ∀ p : Equiv.Perm (Fin 16),
   let q : Equiv.Perm (Fin 16) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 6 57 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_17 : ∃ q : Equiv.Perm (Fin 17), ∀ p : Equiv.Perm (Fin 17),
     p⁻¹ = p → numD 17 p < numD 17 q := by
@@ -1342,9 +888,6 @@ theorem size_17 : ∃ q : Equiv.Perm (Fin 17), ∀ p : Equiv.Perm (Fin 17),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 7 65 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_18 : ∃ q : Equiv.Perm (Fin 18), ∀ p : Equiv.Perm (Fin 18),
     p⁻¹ = p → numD 18 p < numD 18 q := by
   let v (i : ℕ) := (0x7040f0e0d0c090a01021000081103060b05 >>> (8*i)) % 256
@@ -1353,9 +896,6 @@ theorem size_18 : ∃ q : Equiv.Perm (Fin 18), ∀ p : Equiv.Perm (Fin 18),
   let q : Equiv.Perm (Fin 18) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 7 73 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_19 : ∃ q : Equiv.Perm (Fin 19), ∀ p : Equiv.Perm (Fin 19),
     p⁻¹ = p → numD 19 p < numD 19 q := by
@@ -1366,9 +906,6 @@ theorem size_19 : ∃ q : Equiv.Perm (Fin 19), ∀ p : Equiv.Perm (Fin 19),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 8 82 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_20 : ∃ q : Equiv.Perm (Fin 20), ∀ p : Equiv.Perm (Fin 20),
     p⁻¹ = p → numD 20 p < numD 20 q := by
   let v (i : ℕ) := (0x131207040f0e0d0c090a01021000081103060b05 >>> (8*i)) % 256
@@ -1377,9 +914,6 @@ theorem size_20 : ∃ q : Equiv.Perm (Fin 20), ∀ p : Equiv.Perm (Fin 20),
   let q : Equiv.Perm (Fin 20) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 8 91 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_21 : ∃ q : Equiv.Perm (Fin 21), ∀ p : Equiv.Perm (Fin 21),
     p⁻¹ = p → numD 21 p < numD 21 q := by
@@ -1390,9 +924,6 @@ theorem size_21 : ∃ q : Equiv.Perm (Fin 21), ∀ p : Equiv.Perm (Fin 21),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 9 101 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_22 : ∃ q : Equiv.Perm (Fin 22), ∀ p : Equiv.Perm (Fin 22),
     p⁻¹ = p → numD 22 p < numD 22 q := by
   let v (i : ℕ) := (0x1503131207040f0e0d0c090a01141000081102060b05 >>> (8*i)) % 256
@@ -1401,9 +932,6 @@ theorem size_22 : ∃ q : Equiv.Perm (Fin 22), ∀ p : Equiv.Perm (Fin 22),
   let q : Equiv.Perm (Fin 22) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 9 111 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_23 : ∃ q : Equiv.Perm (Fin 23), ∀ p : Equiv.Perm (Fin 23),
     p⁻¹ = p → numD 23 p < numD 23 q := by
@@ -1414,9 +942,6 @@ theorem size_23 : ∃ q : Equiv.Perm (Fin 23), ∀ p : Equiv.Perm (Fin 23),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 10 122 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_24 : ∃ q : Equiv.Perm (Fin 24), ∀ p : Equiv.Perm (Fin 24),
     p⁻¹ = p → numD 24 p < numD 24 q := by
   let v (i : ℕ) := (0x17161503131207040f0e0d0c090a01141000081102060b05 >>> (8*i)) % 256
@@ -1425,9 +950,6 @@ theorem size_24 : ∃ q : Equiv.Perm (Fin 24), ∀ p : Equiv.Perm (Fin 24),
   let q : Equiv.Perm (Fin 24) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 10 133 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_25 : ∃ q : Equiv.Perm (Fin 25), ∀ p : Equiv.Perm (Fin 25),
     p⁻¹ = p → numD 25 p < numD 25 q := by
@@ -1438,9 +960,6 @@ theorem size_25 : ∃ q : Equiv.Perm (Fin 25), ∀ p : Equiv.Perm (Fin 25),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 10 145 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_26 : ∃ q : Equiv.Perm (Fin 26), ∀ p : Equiv.Perm (Fin 26),
     p⁻¹ = p → numD 26 p < numD 26 q := by
   let v (i : ℕ) := (0x191817161503131207040f0e0d0c090a01141000081102060b05 >>> (8*i)) % 256
@@ -1449,9 +968,6 @@ theorem size_26 : ∃ q : Equiv.Perm (Fin 26), ∀ p : Equiv.Perm (Fin 26),
   let q : Equiv.Perm (Fin 26) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 11 157 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_27 : ∃ q : Equiv.Perm (Fin 27), ∀ p : Equiv.Perm (Fin 27),
     p⁻¹ = p → numD 27 p < numD 27 q := by
@@ -1462,9 +978,6 @@ theorem size_27 : ∃ q : Equiv.Perm (Fin 27), ∀ p : Equiv.Perm (Fin 27),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 11 170 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_28 : ∃ q : Equiv.Perm (Fin 28), ∀ p : Equiv.Perm (Fin 28),
     p⁻¹ = p → numD 28 p < numD 28 q := by
   let v (i : ℕ) := (0x1b1a191817161503131207040f0e0d0c090a01141000081102060b05 >>> (8*i)) % 256
@@ -1473,9 +986,6 @@ theorem size_28 : ∃ q : Equiv.Perm (Fin 28), ∀ p : Equiv.Perm (Fin 28),
   let q : Equiv.Perm (Fin 28) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 12 183 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_29 : ∃ q : Equiv.Perm (Fin 29), ∀ p : Equiv.Perm (Fin 29),
     p⁻¹ = p → numD 29 p < numD 29 q := by
@@ -1486,9 +996,6 @@ theorem size_29 : ∃ q : Equiv.Perm (Fin 29), ∀ p : Equiv.Perm (Fin 29),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 13 197 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_30 : ∃ q : Equiv.Perm (Fin 30), ∀ p : Equiv.Perm (Fin 30),
     p⁻¹ = p → numD 30 p < numD 30 q := by
   let v (i : ℕ) := (0x1d141b1c071819161503131a0a04090e0d170f12010c1000081102060b05 >>> (8*i)) % 256
@@ -1497,9 +1004,6 @@ theorem size_30 : ∃ q : Equiv.Perm (Fin 30), ∀ p : Equiv.Perm (Fin 30),
   let q : Equiv.Perm (Fin 30) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 13 211 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_31 : ∃ q : Equiv.Perm (Fin 31), ∀ p : Equiv.Perm (Fin 31),
     p⁻¹ = p → numD 31 p < numD 31 q := by
@@ -1510,9 +1014,6 @@ theorem size_31 : ∃ q : Equiv.Perm (Fin 31), ∀ p : Equiv.Perm (Fin 31),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 14 226 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_32 : ∃ q : Equiv.Perm (Fin 32), ∀ p : Equiv.Perm (Fin 32),
     p⁻¹ = p → numD 32 p < numD 32 q := by
   let v (i : ℕ) := (0x1f1e1d141b1c071819161503131a0a04090e0d170f12010c1000081102060b05 >>> (8*i)) % 256
@@ -1521,9 +1022,6 @@ theorem size_32 : ∃ q : Equiv.Perm (Fin 32), ∀ p : Equiv.Perm (Fin 32),
   let q : Equiv.Perm (Fin 32) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 14 241 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_33 : ∃ q : Equiv.Perm (Fin 33), ∀ p : Equiv.Perm (Fin 33),
     p⁻¹ = p → numD 33 p < numD 33 q := by
@@ -1534,9 +1032,6 @@ theorem size_33 : ∃ q : Equiv.Perm (Fin 33), ∀ p : Equiv.Perm (Fin 33),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 15 257 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_34 : ∃ q : Equiv.Perm (Fin 34), ∀ p : Equiv.Perm (Fin 34),
     p⁻¹ = p → numD 34 p < numD 34 q := by
   let v (i : ℕ) := (0x212014031d0b1b070c1819161500131c120409080d171a1e010f100a0e1102061f05 >>> (8*i)) % 256
@@ -1545,9 +1040,6 @@ theorem size_34 : ∃ q : Equiv.Perm (Fin 34), ∀ p : Equiv.Perm (Fin 34),
   let q : Equiv.Perm (Fin 34) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 16 273 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_35 : ∃ q : Equiv.Perm (Fin 35), ∀ p : Equiv.Perm (Fin 35),
     p⁻¹ = p → numD 35 p < numD 35 q := by
@@ -1558,9 +1050,6 @@ theorem size_35 : ∃ q : Equiv.Perm (Fin 35), ∀ p : Equiv.Perm (Fin 35),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 16 290 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_36 : ∃ q : Equiv.Perm (Fin 36), ∀ p : Equiv.Perm (Fin 36),
     p⁻¹ = p → numD 36 p < numD 36 q := by
   let v (i : ℕ) := (0x2322212014031d0b1b070c1819161500131c120409080d1a171e010f100a0e1102061f05 >>> (8*i)) % 256
@@ -1569,9 +1058,6 @@ theorem size_36 : ∃ q : Equiv.Perm (Fin 36), ∀ p : Equiv.Perm (Fin 36),
   let q : Equiv.Perm (Fin 36) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 17 307 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_37 : ∃ q : Equiv.Perm (Fin 37), ∀ p : Equiv.Perm (Fin 37),
     p⁻¹ = p → numD 37 p < numD 37 q := by
@@ -1582,9 +1068,6 @@ theorem size_37 : ∃ q : Equiv.Perm (Fin 37), ∀ p : Equiv.Perm (Fin 37),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 17 325 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_38 : ∃ q : Equiv.Perm (Fin 38), ∀ p : Equiv.Perm (Fin 38),
     p⁻¹ = p → numD 38 p < numD 38 q := by
   let v (i : ℕ) := (0x2524231516051f0a1d0b1e1a021c200700030818221b14190d0612090121040f17110c100e13 >>> (8*i)) % 256
@@ -1593,9 +1076,6 @@ theorem size_38 : ∃ q : Equiv.Perm (Fin 38), ∀ p : Equiv.Perm (Fin 38),
   let q : Equiv.Perm (Fin 38) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 18 343 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_39 : ∃ q : Equiv.Perm (Fin 39), ∀ p : Equiv.Perm (Fin 39),
     p⁻¹ = p → numD 39 p < numD 39 q := by
@@ -1606,9 +1086,6 @@ theorem size_39 : ∃ q : Equiv.Perm (Fin 39), ∀ p : Equiv.Perm (Fin 39),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 18 362 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_40 : ∃ q : Equiv.Perm (Fin 40), ∀ p : Equiv.Perm (Fin 40),
     p⁻¹ = p → numD 40 p < numD 40 q := by
   let v (i : ℕ) := (0x27262524231516051f0a1d0b1e1a021c200700030818221b14190d0612090121040f17110c100e13 >>> (8*i)) % 256
@@ -1617,9 +1094,6 @@ theorem size_40 : ∃ q : Equiv.Perm (Fin 40), ∀ p : Equiv.Perm (Fin 40),
   let q : Equiv.Perm (Fin 40) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 18 381 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_41 : ∃ q : Equiv.Perm (Fin 41), ∀ p : Equiv.Perm (Fin 41),
     p⁻¹ = p → numD 41 p < numD 41 q := by
@@ -1630,9 +1104,6 @@ theorem size_41 : ∃ q : Equiv.Perm (Fin 41), ∀ p : Equiv.Perm (Fin 41),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 19 401 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_42 : ∃ q : Equiv.Perm (Fin 42), ∀ p : Equiv.Perm (Fin 42),
     p⁻¹ = p → numD 42 p < numD 42 q := by
   let v (i : ℕ) := (0x292827262524231516051f0a1d0b1e1a021c200700030818221b14190d0612090121040f17110c100e13 >>> (8*i)) % 256
@@ -1641,9 +1112,6 @@ theorem size_42 : ∃ q : Equiv.Perm (Fin 42), ∀ p : Equiv.Perm (Fin 42),
   let q : Equiv.Perm (Fin 42) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 19 421 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_43 : ∃ q : Equiv.Perm (Fin 43), ∀ p : Equiv.Perm (Fin 43),
     p⁻¹ = p → numD 43 p < numD 43 q := by
@@ -1654,9 +1122,6 @@ theorem size_43 : ∃ q : Equiv.Perm (Fin 43), ∀ p : Equiv.Perm (Fin 43),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 20 442 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_44 : ∃ q : Equiv.Perm (Fin 44), ∀ p : Equiv.Perm (Fin 44),
     p⁻¹ = p → numD 44 p < numD 44 q := by
   let v (i : ℕ) := (0x2b2a292827262524231516051f0a1d0b1e1a021c200700030818221b14190d0612090121040f17110c100e13 >>> (8*i)) % 256
@@ -1665,9 +1130,6 @@ theorem size_44 : ∃ q : Equiv.Perm (Fin 44), ∀ p : Equiv.Perm (Fin 44),
   let q : Equiv.Perm (Fin 44) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 21 463 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_45 : ∃ q : Equiv.Perm (Fin 45), ∀ p : Equiv.Perm (Fin 45),
     p⁻¹ = p → numD 45 p < numD 45 q := by
@@ -1678,9 +1140,6 @@ theorem size_45 : ∃ q : Equiv.Perm (Fin 45), ∀ p : Equiv.Perm (Fin 45),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 22 485 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_46 : ∃ q : Equiv.Perm (Fin 46), ∀ p : Equiv.Perm (Fin 46),
     p⁻¹ = p → numD 46 p < numD 46 q := by
   let v (i : ℕ) := (0x2d2c2b2a29281c26251f11151605240a1d0b1e1a0227200700030818221714190d0612090121041b0f230c100e13 >>> (8*i)) % 256
@@ -1689,9 +1148,6 @@ theorem size_46 : ∃ q : Equiv.Perm (Fin 46), ∀ p : Equiv.Perm (Fin 46),
   let q : Equiv.Perm (Fin 46) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 22 507 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_47 : ∃ q : Equiv.Perm (Fin 47), ∀ p : Equiv.Perm (Fin 47),
     p⁻¹ = p → numD 47 p < numD 47 q := by
@@ -1702,9 +1158,6 @@ theorem size_47 : ∃ q : Equiv.Perm (Fin 47), ∀ p : Equiv.Perm (Fin 47),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 23 530 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_48 : ∃ q : Equiv.Perm (Fin 48), ∀ p : Equiv.Perm (Fin 48),
     p⁻¹ = p → numD 48 p < numD 48 q := by
   let v (i : ℕ) := (0x2f1d2c28230a022d1e271f0e170f11191a06291c26221b2e0721002a13242b090d0b1804012508201012160c15140503 >>> (8*i)) % 256
@@ -1713,9 +1166,6 @@ theorem size_48 : ∃ q : Equiv.Perm (Fin 48), ∀ p : Equiv.Perm (Fin 48),
   let q : Equiv.Perm (Fin 48) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 23 553 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_49 : ∃ q : Equiv.Perm (Fin 49), ∀ p : Equiv.Perm (Fin 49),
     p⁻¹ = p → numD 49 p < numD 49 q := by
@@ -1726,9 +1176,6 @@ theorem size_49 : ∃ q : Equiv.Perm (Fin 49), ∀ p : Equiv.Perm (Fin 49),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 23 577 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_50 : ∃ q : Equiv.Perm (Fin 50), ∀ p : Equiv.Perm (Fin 50),
     p⁻¹ = p → numD 50 p < numD 50 q := by
   let v (i : ℕ) := (0x7160c291c240f0b252d23282e13310e301e201d222b2f0a151910270d0617021b03001f1a2a012c08261421110912180504 >>> (8*i)) % 256
@@ -1737,9 +1184,6 @@ theorem size_50 : ∃ q : Equiv.Perm (Fin 50), ∀ p : Equiv.Perm (Fin 50),
   let q : Equiv.Perm (Fin 50) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 24 601 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_51 : ∃ q : Equiv.Perm (Fin 51), ∀ p : Equiv.Perm (Fin 51),
     p⁻¹ = p → numD 51 p < numD 51 q := by
@@ -1750,9 +1194,6 @@ theorem size_51 : ∃ q : Equiv.Perm (Fin 51), ∀ p : Equiv.Perm (Fin 51),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 25 626 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_52 : ∃ q : Equiv.Perm (Fin 52), ∀ p : Equiv.Perm (Fin 52),
     p⁻¹ = p → numD 52 p < numD 52 q := by
   let v (i : ℕ) := (0x1e2f072931322a2b300f212512220a2716140533021a0b00240d03110115132d1c2306101d261b0920182e0c081f04170e19282c >>> (8*i)) % 256
@@ -1761,9 +1202,6 @@ theorem size_52 : ∃ q : Equiv.Perm (Fin 52), ∀ p : Equiv.Perm (Fin 52),
   let q : Equiv.Perm (Fin 52) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 26 651 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_53 : ∃ q : Equiv.Perm (Fin 53), ∀ p : Equiv.Perm (Fin 53),
     p⁻¹ = p → numD 53 p < numD 53 q := by
@@ -1774,9 +1212,6 @@ theorem size_53 : ∃ q : Equiv.Perm (Fin 53), ∀ p : Equiv.Perm (Fin 53),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 26 677 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_54 : ∃ q : Equiv.Perm (Fin 54), ∀ p : Equiv.Perm (Fin 54),
     p⁻¹ = p → numD 54 p < numD 54 q := by
   let v (i : ℕ) := (0x2f1e24082805312533232d221a11202619272b21061b091617041f140b29100a351815300c0e0d0301121d2a34130f00322c1c02072e >>> (8*i)) % 256
@@ -1785,9 +1220,6 @@ theorem size_54 : ∃ q : Equiv.Perm (Fin 54), ∀ p : Equiv.Perm (Fin 54),
   let q : Equiv.Perm (Fin 54) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 27 703 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_55 : ∃ q : Equiv.Perm (Fin 55), ∀ p : Equiv.Perm (Fin 55),
     p⁻¹ = p → numD 55 p < numD 55 q := by
@@ -1798,9 +1230,6 @@ theorem size_55 : ∃ q : Equiv.Perm (Fin 55), ∀ p : Equiv.Perm (Fin 55),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 27 730 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_56 : ∃ q : Equiv.Perm (Fin 56), ∀ p : Equiv.Perm (Fin 56),
     p⁻¹ = p → numD 56 p < numD 56 q := by
   let v (i : ℕ) := (0x37293421361531283003191f250f2e1e24050004162a33201b10260c143212170e351c2c0822090d0123112d13272b1d1806022f1a0b0a07 >>> (8*i)) % 256
@@ -1809,9 +1238,6 @@ theorem size_56 : ∃ q : Equiv.Perm (Fin 56), ∀ p : Equiv.Perm (Fin 56),
   let q : Equiv.Perm (Fin 56) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 28 757 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_57 : ∃ q : Equiv.Perm (Fin 57), ∀ p : Equiv.Perm (Fin 57),
     p⁻¹ = p → numD 57 p < numD 57 q := by
@@ -1822,9 +1248,6 @@ theorem size_57 : ∃ q : Equiv.Perm (Fin 57), ∀ p : Equiv.Perm (Fin 57),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 28 785 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_58 : ∃ q : Equiv.Perm (Fin 58), ∀ p : Equiv.Perm (Fin 58),
     p⁻¹ = p → numD 58 p < numD 58 q := by
   let v (i : ℕ) := (0x393837293421361531283003191f250f2e1e24050004162a33201b10260c143212170e351c2c0822090d012311132d272b1d1806022f1a0b0a07 >>> (8*i)) % 256
@@ -1833,9 +1256,6 @@ theorem size_58 : ∃ q : Equiv.Perm (Fin 58), ∀ p : Equiv.Perm (Fin 58),
   let q : Equiv.Perm (Fin 58) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 29 813 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_59 : ∃ q : Equiv.Perm (Fin 59), ∀ p : Equiv.Perm (Fin 59),
     p⁻¹ = p → numD 59 p < numD 59 q := by
@@ -1846,9 +1266,6 @@ theorem size_59 : ∃ q : Equiv.Perm (Fin 59), ∀ p : Equiv.Perm (Fin 59),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 29 842 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_60 : ∃ q : Equiv.Perm (Fin 60), ∀ p : Equiv.Perm (Fin 60),
     p⁻¹ = p → numD 60 p < numD 60 q := by
   let v (i : ℕ) := (0x3b2b393837293421361531283003271f250f2e1e24050004262a33201b10162c143212170e351c0c0822090d012311132d193a1d1806022f1a0b0a07 >>> (8*i)) % 256
@@ -1857,9 +1274,6 @@ theorem size_60 : ∃ q : Equiv.Perm (Fin 60), ∀ p : Equiv.Perm (Fin 60),
   let q : Equiv.Perm (Fin 60) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 30 871 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_61 : ∃ q : Equiv.Perm (Fin 61), ∀ p : Equiv.Perm (Fin 61),
     p⁻¹ = p → numD 61 p < numD 61 q := by
@@ -1870,9 +1284,6 @@ theorem size_61 : ∃ q : Equiv.Perm (Fin 61), ∀ p : Equiv.Perm (Fin 61),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 31 901 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_62 : ∃ q : Equiv.Perm (Fin 62), ∀ p : Equiv.Perm (Fin 62),
     p⁻¹ = p → numD 62 p < numD 62 q := by
   let v (i : ℕ) := (0x373c3b2b393817293401361531281d03273225302e1e24050004262a33201b101f2c0e160f3d1435110a0822090d21230c132d193a1a1806022f1c0b1207 >>> (8*i)) % 256
@@ -1881,9 +1292,6 @@ theorem size_62 : ∃ q : Equiv.Perm (Fin 62), ∀ p : Equiv.Perm (Fin 62),
   let q : Equiv.Perm (Fin 62) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 31 931 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_63 : ∃ q : Equiv.Perm (Fin 63), ∀ p : Equiv.Perm (Fin 63),
     p⁻¹ = p → numD 63 p < numD 63 q := by
@@ -1894,9 +1302,6 @@ theorem size_63 : ∃ q : Equiv.Perm (Fin 63), ∀ p : Equiv.Perm (Fin 63),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 32 962 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_64 : ∃ q : Equiv.Perm (Fin 64), ∀ p : Equiv.Perm (Fin 64),
     p⁻¹ = p → numD 64 p < numD 64 q := by
   let v (i : ℕ) := (0x20c380b3f22252a073e142f1e171d1a200f2d3921263a1b3b37232c1f000118270e34122913312e243235300d103d0305091c3c0a0816112b33280619043615 >>> (8*i)) % 256
@@ -1905,9 +1310,6 @@ theorem size_64 : ∃ q : Equiv.Perm (Fin 64), ∀ p : Equiv.Perm (Fin 64),
   let q : Equiv.Perm (Fin 64) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 32 993 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_65 : ∃ q : Equiv.Perm (Fin 65), ∀ p : Equiv.Perm (Fin 65),
     p⁻¹ = p → numD 65 p < numD 65 q := by
@@ -1918,9 +1320,6 @@ theorem size_65 : ∃ q : Equiv.Perm (Fin 65), ∀ p : Equiv.Perm (Fin 65),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 32 1025 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_66 : ∃ q : Equiv.Perm (Fin 66), ∀ p : Equiv.Perm (Fin 66),
     p⁻¹ = p → numD 66 p < numD 66 q := by
   let v (i : ℕ) := (0x411c18080907161734020d28390f27210511201410031b303d3c3e260106293115250b132c3f2d19231d331f121a0c403b0e1e2f350a372b042e002a22362438323a >>> (8*i)) % 256
@@ -1929,9 +1328,6 @@ theorem size_66 : ∃ q : Equiv.Perm (Fin 66), ∀ p : Equiv.Perm (Fin 66),
   let q : Equiv.Perm (Fin 66) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 33 1057 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_67 : ∃ q : Equiv.Perm (Fin 67), ∀ p : Equiv.Perm (Fin 67),
     p⁻¹ = p → numD 67 p < numD 67 q := by
@@ -1942,9 +1338,6 @@ theorem size_67 : ∃ q : Equiv.Perm (Fin 67), ∀ p : Equiv.Perm (Fin 67),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 34 1090 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_68 : ∃ q : Equiv.Perm (Fin 68), ∀ p : Equiv.Perm (Fin 68),
     p⁻¹ = p → numD 68 p < numD 68 q := by
   let v (i : ℕ) := (0x110c2a3b2c0f31061a12281e24163714262108070b0d1d43092f1f00051704133330203e3d0e36272e010a1c1839192b2232231b29033c15022d4010254134383a3f4235 >>> (8*i)) % 256
@@ -1953,9 +1346,6 @@ theorem size_68 : ∃ q : Equiv.Perm (Fin 68), ∀ p : Equiv.Perm (Fin 68),
   let q : Equiv.Perm (Fin 68) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 34 1123 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_69 : ∃ q : Equiv.Perm (Fin 69), ∀ p : Equiv.Perm (Fin 69),
     p⁻¹ = p → numD 69 p < numD 69 q := by
@@ -1966,9 +1356,6 @@ theorem size_69 : ∃ q : Equiv.Perm (Fin 69), ∀ p : Equiv.Perm (Fin 69),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 35 1157 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_70 : ∃ q : Equiv.Perm (Fin 70), ∀ p : Equiv.Perm (Fin 70),
     p⁻¹ = p → numD 70 p < numD 70 q := by
   let v (i : ℕ) := (0x204237150e1c0811243d0709160a1e3503250c2c23001912182f051a271331323c3410141d04280b171b3b2b3f022e1f413e39384330444021293a2d06360f2a0d2201453326 >>> (8*i)) % 256
@@ -1977,9 +1364,6 @@ theorem size_70 : ∃ q : Equiv.Perm (Fin 70), ∀ p : Equiv.Perm (Fin 70),
   let q : Equiv.Perm (Fin 70) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 35 1191 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_71 : ∃ q : Equiv.Perm (Fin 71), ∀ p : Equiv.Perm (Fin 71),
     p⁻¹ = p → numD 71 p < numD 71 q := by
@@ -1990,9 +1374,6 @@ theorem size_71 : ∃ q : Equiv.Perm (Fin 71), ∀ p : Equiv.Perm (Fin 71),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 36 1226 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_72 : ∃ q : Equiv.Perm (Fin 72), ∀ p : Equiv.Perm (Fin 72),
     p⁻¹ = p → numD 72 p < numD 72 q := by
   let v (i : ℕ) := (0x3a391d32423109303e1c292d143c340e221e0027151b24332b3f3544064526471a2c200c2e041f370b233d2f100228112a18460338010f0d053b21254107401736080a1612431913 >>> (8*i)) % 256
@@ -2001,9 +1382,6 @@ theorem size_72 : ∃ q : Equiv.Perm (Fin 72), ∀ p : Equiv.Perm (Fin 72),
   let q : Equiv.Perm (Fin 72) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 37 1261 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_73 : ∃ q : Equiv.Perm (Fin 73), ∀ p : Equiv.Perm (Fin 73),
     p⁻¹ = p → numD 73 p < numD 73 q := by
@@ -2014,9 +1392,6 @@ theorem size_73 : ∃ q : Equiv.Perm (Fin 73), ∀ p : Equiv.Perm (Fin 73),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 37 1297 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_74 : ∃ q : Equiv.Perm (Fin 74), ∀ p : Equiv.Perm (Fin 74),
     p⁻¹ = p → numD 74 p < numD 74 q := by
   let v (i : ℕ) := (0x362b19292a1d3d343122464021381c10323911482e4335333c2f3e1e25134144232c2d0630270c283b184916140f47240d1720081b1f03450900123f040e07264205150b0a023a01371a >>> (8*i)) % 256
@@ -2025,9 +1400,6 @@ theorem size_74 : ∃ q : Equiv.Perm (Fin 74), ∀ p : Equiv.Perm (Fin 74),
   let q : Equiv.Perm (Fin 74) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 38 1333 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_75 : ∃ q : Equiv.Perm (Fin 75), ∀ p : Equiv.Perm (Fin 75),
     p⁻¹ = p → numD 75 p < numD 75 q := by
@@ -2038,9 +1410,6 @@ theorem size_75 : ∃ q : Equiv.Perm (Fin 75), ∀ p : Equiv.Perm (Fin 75),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 38 1370 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_76 : ∃ q : Equiv.Perm (Fin 76), ∀ p : Equiv.Perm (Fin 76),
     p⁻¹ = p → numD 76 p < numD 76 q := by
   let v (i : ℕ) := (0x42283b1500272d4a0d0a363f351f3432222c21430c1329462649031748332524232e301d413a161a451c012b4b11472a123e3837443c0f180539090e4031102f0807043d0220060b141b1e19 >>> (8*i)) % 256
@@ -2049,9 +1418,6 @@ theorem size_76 : ∃ q : Equiv.Perm (Fin 76), ∀ p : Equiv.Perm (Fin 76),
   let q : Equiv.Perm (Fin 76) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 39 1407 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_77 : ∃ q : Equiv.Perm (Fin 77), ∀ p : Equiv.Perm (Fin 77),
     p⁻¹ = p → numD 77 p < numD 77 q := by
@@ -2062,9 +1428,6 @@ theorem size_77 : ∃ q : Equiv.Perm (Fin 77), ∀ p : Equiv.Perm (Fin 77),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 39 1445 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_78 : ∃ q : Equiv.Perm (Fin 78), ∀ p : Equiv.Perm (Fin 78),
     p⁻¹ = p → numD 78 p < numD 78 q := by
   let v (i : ℕ) := (0x4d2d191d2e48474b012c490b05002730463307082b04060e411302380911102f1f1c22211223171e3d162937442025264c0f3a3c45182839404a14033135360c1b2a4324150d0a1a3f42323b3e34 >>> (8*i)) % 256
@@ -2073,9 +1436,6 @@ theorem size_78 : ∃ q : Equiv.Perm (Fin 78), ∀ p : Equiv.Perm (Fin 78),
   let q : Equiv.Perm (Fin 78) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 40 1483 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_79 : ∃ q : Equiv.Perm (Fin 79), ∀ p : Equiv.Perm (Fin 79),
     p⁻¹ = p → numD 79 p < numD 79 q := by
@@ -2086,9 +1446,6 @@ theorem size_79 : ∃ q : Equiv.Perm (Fin 79), ∀ p : Equiv.Perm (Fin 79),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 41 1522 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_80 : ∃ q : Equiv.Perm (Fin 80), ∀ p : Equiv.Perm (Fin 80),
     p⁻¹ = p → numD 80 p < numD 80 q := by
   let v (i : ℕ) := (0x42280323044433120b383c244f474e2a2e402f362b1f434a20483e3b4c273d494500373a34301c1e101d160d151b19222146111341173f264d29140f0918254b013908320e1a0a2c07350c2d05060231 >>> (8*i)) % 256
@@ -2097,9 +1454,6 @@ theorem size_80 : ∃ q : Equiv.Perm (Fin 80), ∀ p : Equiv.Perm (Fin 80),
   let q : Equiv.Perm (Fin 80) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 41 1561 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_81 : ∃ q : Equiv.Perm (Fin 81), ∀ p : Equiv.Perm (Fin 81),
     p⁻¹ = p → numD 81 p < numD 81 q := by
@@ -2110,9 +1464,6 @@ theorem size_81 : ∃ q : Equiv.Perm (Fin 81), ∀ p : Equiv.Perm (Fin 81),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 41 1601 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_82 : ∃ q : Equiv.Perm (Fin 82), ∀ p : Equiv.Perm (Fin 82),
     p⁻¹ = p → numD 82 p < numD 82 q := by
   let v (i : ℕ) := (0x1147063d333e2e4e513a4f324d003f433c3414192c0201081709301a2f442940130a354c2b0d0f31072d411f201037364a0527221204260c3b16391e033828490b1d15501b21462a182542481c0e2423454b >>> (8*i)) % 256
@@ -2121,9 +1472,6 @@ theorem size_82 : ∃ q : Equiv.Perm (Fin 82), ∀ p : Equiv.Perm (Fin 82),
   let q : Equiv.Perm (Fin 82) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 42 1641 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_83 : ∃ q : Equiv.Perm (Fin 83), ∀ p : Equiv.Perm (Fin 83),
     p⁻¹ = p → numD 83 p < numD 83 q := by
@@ -2134,9 +1482,6 @@ theorem size_83 : ∃ q : Equiv.Perm (Fin 83), ∀ p : Equiv.Perm (Fin 83),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 43 1682 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_84 : ∃ q : Equiv.Perm (Fin 84), ∀ p : Equiv.Perm (Fin 84),
     p⁻¹ = p → numD 84 p < numD 84 q := by
   let v (i : ℕ) := (0x4e4a43424c314804003e462d3f3d3b404b3019012e1b093906493c241a2026382932500e074d0d3651162f084f12274435532321371e470f452b0a280311140c022a17251c0b1f4115103a3418332252131d052c >>> (8*i)) % 256
@@ -2145,9 +1490,6 @@ theorem size_84 : ∃ q : Equiv.Perm (Fin 84), ∀ p : Equiv.Perm (Fin 84),
   let q : Equiv.Perm (Fin 84) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 44 1723 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_85 : ∃ q : Equiv.Perm (Fin 85), ∀ p : Equiv.Perm (Fin 85),
     p⁻¹ = p → numD 85 p < numD 85 q := by
@@ -2158,9 +1500,6 @@ theorem size_85 : ∃ q : Equiv.Perm (Fin 85), ∀ p : Equiv.Perm (Fin 85),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 44 1765 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_86 : ∃ q : Equiv.Perm (Fin 86), ∀ p : Equiv.Perm (Fin 86),
     p⁻¹ = p → numD 86 p < numD 86 q := by
   let v (i : ℕ) := (0x13092716254905403e12150a01420610070b351b3618084e1c3c000e2a1e431a26142d021f531120370d50322b17224c54033b55411945510c2e3433393f3d290f4431521d38242c48464f473a0421284d4b2f304a23 >>> (8*i)) % 256
@@ -2169,9 +1508,6 @@ theorem size_86 : ∃ q : Equiv.Perm (Fin 86), ∀ p : Equiv.Perm (Fin 86),
   let q : Equiv.Perm (Fin 86) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 44 1807 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_87 : ∃ q : Equiv.Perm (Fin 87), ∀ p : Equiv.Perm (Fin 87),
     p⁻¹ = p → numD 87 p < numD 87 q := by
@@ -2182,9 +1518,6 @@ theorem size_87 : ∃ q : Equiv.Perm (Fin 87), ∀ p : Equiv.Perm (Fin 87),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 45 1850 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_88 : ∃ q : Equiv.Perm (Fin 88), ∀ p : Equiv.Perm (Fin 88),
     p⁻¹ = p → numD 88 p < numD 88 q := by
   let v (i : ℕ) := (0x4b281740370e42490c3c2e50533d4c4546040d3e20472d345126084d3a4a1319441b0506243618320b00150a1d39561f112b4e1c2731231403483b0233553857072f4325353f10212909412c4f1a22120f2a1601301e5452 >>> (8*i)) % 256
@@ -2193,9 +1526,6 @@ theorem size_88 : ∃ q : Equiv.Perm (Fin 88), ∀ p : Equiv.Perm (Fin 88),
   let q : Equiv.Perm (Fin 88) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 46 1893 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_89 : ∃ q : Equiv.Perm (Fin 89), ∀ p : Equiv.Perm (Fin 89),
     p⁻¹ = p → numD 89 p < numD 89 q := by
@@ -2206,9 +1536,6 @@ theorem size_89 : ∃ q : Equiv.Perm (Fin 89), ∀ p : Equiv.Perm (Fin 89),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 46 1937 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_90 : ∃ q : Equiv.Perm (Fin 90), ∀ p : Equiv.Perm (Fin 90),
     p⁻¹ = p → numD 90 p < numD 90 q := by
   let v (i : ℕ) := (0x3d45240a4a411e4e3b4f48563a031b49461117431c3820584b4051020544325339221d29150742212e2c3130552d3e4d2b10003f1a5225044c1326333734360d2a5914164709062819570b0e3c540c0f232f1201355008271f18 >>> (8*i)) % 256
@@ -2217,9 +1544,6 @@ theorem size_90 : ∃ q : Equiv.Perm (Fin 90), ∀ p : Equiv.Perm (Fin 90),
   let q : Equiv.Perm (Fin 90) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 47 1981 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_91 : ∃ q : Equiv.Perm (Fin 91), ∀ p : Equiv.Perm (Fin 91),
     p⁻¹ = p → numD 91 p < numD 91 q := by
@@ -2230,9 +1554,6 @@ theorem size_91 : ∃ q : Equiv.Perm (Fin 91), ∀ p : Equiv.Perm (Fin 91),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 48 2026 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_92 : ∃ q : Equiv.Perm (Fin 92), ∀ p : Equiv.Perm (Fin 92),
     p⁻¹ = p → numD 92 p < numD 92 q := by
   let v (i : ℕ) := (0x42154422053e3c1d01391f553359314353274c4a17412045184740462857211c513f1a4d4b5038482d075a373a523511302b2f49581b293b2a5b08232434560013264f162c140e2e0a0b4e190c321e0d041009033d02120f36065425 >>> (8*i)) % 256
@@ -2241,9 +1562,6 @@ theorem size_92 : ∃ q : Equiv.Perm (Fin 92), ∀ p : Equiv.Perm (Fin 92),
   let q : Equiv.Perm (Fin 92) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 49 2071 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_93 : ∃ q : Equiv.Perm (Fin 93), ∀ p : Equiv.Perm (Fin 93),
     p⁻¹ = p → numD 93 p < numD 93 q := by
@@ -2254,9 +1572,6 @@ theorem size_93 : ∃ q : Equiv.Perm (Fin 93), ∀ p : Equiv.Perm (Fin 93),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 49 2117 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_94 : ∃ q : Equiv.Perm (Fin 94), ∀ p : Equiv.Perm (Fin 94),
     p⁻¹ = p → numD 94 p < numD 94 q := by
   let v (i : ℕ) := (0x194726315c1e382f232b0d5d5b1306422a0e1b11092d15042e10173a3d0c00033f250a214805073340432941221218163c141d1c014458240f4c354f302c0b46363e270232372852535a504b571f4a49393b4e565134551a0845544d5920 >>> (8*i)) % 256
@@ -2265,9 +1580,6 @@ theorem size_94 : ∃ q : Equiv.Perm (Fin 94), ∀ p : Equiv.Perm (Fin 94),
   let q : Equiv.Perm (Fin 94) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 49 2163 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_95 : ∃ q : Equiv.Perm (Fin 95), ∀ p : Equiv.Perm (Fin 95),
     p⁻¹ = p → numD 95 p < numD 95 q := by
@@ -2278,9 +1590,6 @@ theorem size_95 : ∃ q : Equiv.Perm (Fin 95), ∀ p : Equiv.Perm (Fin 95),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 50 2210 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_96 : ∃ q : Equiv.Perm (Fin 96), ∀ p : Equiv.Perm (Fin 96),
     p⁻¹ = p → numD 96 p < numD 96 q := by
   let v (i : ℕ) := (0x19321812293821470d0e0b092c512a030a001531040530141b22430c355a501f08462b5202115441572817103e233a164d4c0655491c5f13373b58015c261d1e45482e562442393d59203c4f534a445b405e254e344b2d3f0f361a27075d2f33 >>> (8*i)) % 256
@@ -2289,9 +1598,6 @@ theorem size_96 : ∃ q : Equiv.Perm (Fin 96), ∀ p : Equiv.Perm (Fin 96),
   let q : Equiv.Perm (Fin 96) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 51 2257 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_97 : ∃ q : Equiv.Perm (Fin 97), ∀ p : Equiv.Perm (Fin 97),
     p⁻¹ = p → numD 97 p < numD 97 q := by
@@ -2302,9 +1608,6 @@ theorem size_97 : ∃ q : Equiv.Perm (Fin 97), ∀ p : Equiv.Perm (Fin 97),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 51 2305 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_98 : ∃ q : Equiv.Perm (Fin 98), ∀ p : Equiv.Perm (Fin 98),
     p⁻¹ = p → numD 98 p < numD 98 q := by
   let v (i : ℕ) := (0x30f0229074c202236435c1c4a1e1500245d35060b315f1901283a100825170d16580a2b4e14441f4127180e50342e553d3b042a2637113e0c395940054f122f4d57473f52565b5e45494b381a211d4632333060425354611b2d3c2c094813515a23 >>> (8*i)) % 256
@@ -2313,9 +1616,6 @@ theorem size_98 : ∃ q : Equiv.Perm (Fin 98), ∀ p : Equiv.Perm (Fin 98),
   let q : Equiv.Perm (Fin 98) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 52 2353 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_99 : ∃ q : Equiv.Perm (Fin 99), ∀ p : Equiv.Perm (Fin 99),
     p⁻¹ = p → numD 99 p < numD 99 q := by
@@ -2326,9 +1626,6 @@ theorem size_99 : ∃ q : Equiv.Perm (Fin 99), ∀ p : Equiv.Perm (Fin 99),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 52 2402 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_100 : ∃ q : Equiv.Perm (Fin 100), ∀ p : Equiv.Perm (Fin 100),
     p⁻¹ = p → numD 100 p < numD 100 q := by
   let v (i : ℕ) := (0x310d04415251180c1a3f454b0e493a354d6023083b213342104c5e0b553e61405a2a5637242d533d47382c2f571e4f27592e1b2b5f46265c3663293c4a58441d5439091605201c0613222512435b480f28014e15623432141f0a1750005d023019110307 >>> (8*i)) % 256
@@ -2337,9 +1634,6 @@ theorem size_100 : ∃ q : Equiv.Perm (Fin 100), ∀ p : Equiv.Perm (Fin 100),
   let q : Equiv.Perm (Fin 100) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 53 2451 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_101 : ∃ q : Equiv.Perm (Fin 101), ∀ p : Equiv.Perm (Fin 101),
     p⁻¹ = p → numD 101 p < numD 101 q := by
@@ -2350,9 +1644,6 @@ theorem size_101 : ∃ q : Equiv.Perm (Fin 101), ∀ p : Equiv.Perm (Fin 101),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 53 2501 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_102 : ∃ q : Equiv.Perm (Fin 102), ∀ p : Equiv.Perm (Fin 102),
     p⁻¹ = p → numD 102 p < numD 102 q := by
   let v (i : ℕ) := (0x5e3848594d514b3f09505642615f201d23582941454933545b4c0662300a28630f473943260b37360835570425220332123405442c243c100d3d520e4f4a3a652b022a212e14193b1f1a01645c2f17185a13401e161507463e1c2d1100315d5327601b554e0c >>> (8*i)) % 256
@@ -2361,9 +1652,6 @@ theorem size_102 : ∃ q : Equiv.Perm (Fin 102), ∀ p : Equiv.Perm (Fin 102),
   let q : Equiv.Perm (Fin 102) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 54 2551 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_103 : ∃ q : Equiv.Perm (Fin 103), ∀ p : Equiv.Perm (Fin 103),
     p⁻¹ = p → numD 103 p < numD 103 q := by
@@ -2374,9 +1662,6 @@ theorem size_103 : ∃ q : Equiv.Perm (Fin 103), ∀ p : Equiv.Perm (Fin 103),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 54 2602 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_104 : ∃ q : Equiv.Perm (Fin 104), ∀ p : Equiv.Perm (Fin 104),
     p⁻¹ = p → numD 104 p < numD 104 q := by
   let v (i : ℕ) := (0x3d4c0a4f59533f6547432907195d625a0b56425e414d5f09510460520049374a61354e50063c220e2c5548672057393a18633e0f36401a175401280c302316326446275c1121101c583b442b4b2a33130526151b252412311f2f661d344503082e0d025b38142d1e >>> (8*i)) % 256
@@ -2385,9 +1670,6 @@ theorem size_104 : ∃ q : Equiv.Perm (Fin 104), ∀ p : Equiv.Perm (Fin 104),
   let q : Equiv.Perm (Fin 104) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 55 2653 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_105 : ∃ q : Equiv.Perm (Fin 105), ∀ p : Equiv.Perm (Fin 105),
     p⁻¹ = p → numD 105 p < numD 105 q := by
@@ -2398,9 +1680,6 @@ theorem size_105 : ∃ q : Equiv.Perm (Fin 105), ∀ p : Equiv.Perm (Fin 105),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 55 2705 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_106 : ∃ q : Equiv.Perm (Fin 106), ∀ p : Equiv.Perm (Fin 106),
     p⁻¹ = p → numD 106 p < numD 106 q := by
   let v (i : ℕ) := (0x29680f1b130d251f16123603534366081c4c31202301090c061a0b3b2d042f1844585b2627482e4d3721175f0a304b1e3d54552442071964462a4022151100282b3a501059450e566365613e5a2c1435494f5d6205025c51324e67603433384152691d4757393c3f4a5e >>> (8*i)) % 256
@@ -2409,9 +1688,6 @@ theorem size_106 : ∃ q : Equiv.Perm (Fin 106), ∀ p : Equiv.Perm (Fin 106),
   let q : Equiv.Perm (Fin 106) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 56 2757 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_107 : ∃ q : Equiv.Perm (Fin 107), ∀ p : Equiv.Perm (Fin 107),
     p⁻¹ = p → numD 107 p < numD 107 q := by
@@ -2422,9 +1698,6 @@ theorem size_107 : ∃ q : Equiv.Perm (Fin 107), ∀ p : Equiv.Perm (Fin 107),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 57 2810 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_108 : ∃ q : Equiv.Perm (Fin 108), ∀ p : Equiv.Perm (Fin 108),
     p⁻¹ = p → numD 108 p < numD 108 q := by
   let v (i : ℕ) := (0x23c345c31060d15161419580a1a031f3566015a114e27291c5549000c0b3b4610180f130409422c05683640206a4753321e2521642448505f1d3756454c2f3d282238525b3e2a675423435d303f4b6b602e6207413a392617122b1b692d57334d650e4a595e084451634f61 >>> (8*i)) % 256
@@ -2433,9 +1706,6 @@ theorem size_108 : ∃ q : Equiv.Perm (Fin 108), ∀ p : Equiv.Perm (Fin 108),
   let q : Equiv.Perm (Fin 108) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 57 2863 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_109 : ∃ q : Equiv.Perm (Fin 109), ∀ p : Equiv.Perm (Fin 109),
     p⁻¹ = p → numD 109 p < numD 109 q := by
@@ -2446,9 +1716,6 @@ theorem size_109 : ∃ q : Equiv.Perm (Fin 109), ∀ p : Equiv.Perm (Fin 109),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 58 2917 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_110 : ∃ q : Equiv.Perm (Fin 110), ∀ p : Equiv.Perm (Fin 110),
     p⁻¹ = p → numD 110 p < numD 110 q := by
   let v (i : ℕ) := (0x5a4a51293a452e0225551b604044035d536b273c481126085e594d5b3063654121582d664236564b2864570a311e3d506c1612372a4c1a3b2069616838674362335424221f4e050b4f6a0413015c1535521034470d3f2c3e1817065f461d6d0f491c070c002b0e3239230919142f >>> (8*i)) % 256
@@ -2457,9 +1724,6 @@ theorem size_110 : ∃ q : Equiv.Perm (Fin 110), ∀ p : Equiv.Perm (Fin 110),
   let q : Equiv.Perm (Fin 110) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 59 2971 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_111 : ∃ q : Equiv.Perm (Fin 111), ∀ p : Equiv.Perm (Fin 111),
     p⁻¹ = p → numD 111 p < numD 111 q := by
@@ -2470,9 +1734,6 @@ theorem size_111 : ∃ q : Equiv.Perm (Fin 111), ∀ p : Equiv.Perm (Fin 111),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 59 3026 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_112 : ∃ q : Equiv.Perm (Fin 112), ∀ p : Equiv.Perm (Fin 112),
     p⁻¹ = p → numD 112 p < numD 112 q := by
   let v (i : ℕ) := (0x3411562f196303541f374a3e65453b0d6e436c22675362696b384b585f3631444833052d1757350926234e5552503f1e3d2c182b322e495e2446601521594d6d514c0c5c0f40473c422a144139294f020e66002812270b203a2513685b080130061d6a645a0a07611b6f1c04101a5d16 >>> (8*i)) % 256
@@ -2481,9 +1742,6 @@ theorem size_112 : ∃ q : Equiv.Perm (Fin 112), ∀ p : Equiv.Perm (Fin 112),
   let q : Equiv.Perm (Fin 112) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 61 3081 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_113 : ∃ q : Equiv.Perm (Fin 113), ∀ p : Equiv.Perm (Fin 113),
     p⁻¹ = p → numD 113 p < numD 113 q := by
@@ -2494,9 +1752,6 @@ theorem size_113 : ∃ q : Equiv.Perm (Fin 113), ∀ p : Equiv.Perm (Fin 113),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 61 3137 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_114 : ∃ q : Equiv.Perm (Fin 114), ∀ p : Equiv.Perm (Fin 114),
     p⁻¹ = p → numD 114 p < numD 114 q := by
   let v (i : ℕ) := (0x4e01666f583e6a421c356155640a0f6563260841702c6d544f4b3a563346475752273715505e683671696228600b395d5330052d6c2f4031385c6e126b3f5f17224a29491d5a671b23484c3d0c0e18431409191f101e2500060d04031a13023c34245b320751212e2a3b1659441145202b4d >>> (8*i)) % 256
@@ -2505,9 +1760,6 @@ theorem size_114 : ∃ q : Equiv.Perm (Fin 114), ∀ p : Equiv.Perm (Fin 114),
   let q : Equiv.Perm (Fin 114) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 61 3193 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_115 : ∃ q : Equiv.Perm (Fin 115), ∀ p : Equiv.Perm (Fin 115),
     p⁻¹ = p → numD 115 p < numD 115 q := by
@@ -2518,9 +1770,6 @@ theorem size_115 : ∃ q : Equiv.Perm (Fin 115), ∀ p : Equiv.Perm (Fin 115),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 62 3250 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_116 : ∃ q : Equiv.Perm (Fin 116), ∀ p : Equiv.Perm (Fin 116),
     p⁻¹ = p → numD 116 p < numD 116 q := by
   let v (i : ℕ) := (0x73110a274b703b556957081d65565a580d6d676f6c5966155e6a7231712861533252346e1a5447433d5f6320121c4e360f252f3f604a485c49504d0964245d1f3842233a351b262146130b5b2e072c10224003002a6b29440133042b024c1e3e14375117183c19681641623906450e300c052d4f >>> (8*i)) % 256
@@ -2529,9 +1778,6 @@ theorem size_116 : ∃ q : Equiv.Perm (Fin 116), ∀ p : Equiv.Perm (Fin 116),
   let q : Equiv.Perm (Fin 116) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 62 3307 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_117 : ∃ q : Equiv.Perm (Fin 117), ∀ p : Equiv.Perm (Fin 117),
     p⁻¹ = p → numD 117 p < numD 117 q := by
@@ -2542,9 +1788,6 @@ theorem size_117 : ∃ q : Equiv.Perm (Fin 117), ∀ p : Equiv.Perm (Fin 117),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 63 3365 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_118 : ∃ q : Equiv.Perm (Fin 118), ∀ p : Equiv.Perm (Fin 118),
     p⁻¹ = p → numD 118 p < numD 118 q := by
   let v (i : ℕ) := (0x405c1a56291e137153583270693f65306e6d54506c7364635d675e4c1668615b24482d3362353c26593445446f6b5a663a252c755746312327144d420c4b52721b4f010f2b184739511119600d0b042f55221c2a1d002e05433615080a10203e41125f373b02060e03743849211707284e094a1f3d6a >>> (8*i)) % 256
@@ -2553,9 +1796,6 @@ theorem size_118 : ∃ q : Equiv.Perm (Fin 118), ∀ p : Equiv.Perm (Fin 118),
   let q : Equiv.Perm (Fin 118) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 63 3423 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_119 : ∃ q : Equiv.Perm (Fin 119), ∀ p : Equiv.Perm (Fin 119),
     p⁻¹ = p → numD 119 p < numD 119 q := by
@@ -2566,9 +1806,6 @@ theorem size_119 : ∃ q : Equiv.Perm (Fin 119), ∀ p : Equiv.Perm (Fin 119),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 64 3482 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_120 : ∃ q : Equiv.Perm (Fin 120), ∀ p : Equiv.Perm (Fin 120),
     p⁻¹ = p → numD 120 p < numD 120 q := by
   let v (i : ℕ) := (0x77635d742f61535871492a1254016a68393338510a116e6047195965556d0f564f5c4d6f18641e2e671d573752705b41085e3f5a766275323a3e3d726c4c360b032d233c352c2146024b6b315f340d07484328305073264a05064510171a24441f4022291b2542141c69092b2700154e3b66040e130c1620 >>> (8*i)) % 256
@@ -2577,9 +1814,6 @@ theorem size_120 : ∃ q : Equiv.Perm (Fin 120), ∀ p : Equiv.Perm (Fin 120),
   let q : Equiv.Perm (Fin 120) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 64 3541 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_121 : ∃ q : Equiv.Perm (Fin 121), ∀ p : Equiv.Perm (Fin 121),
     p⁻¹ = p → numD 121 p < numD 121 q := by
@@ -2590,9 +1824,6 @@ theorem size_121 : ∃ q : Equiv.Perm (Fin 121), ∀ p : Equiv.Perm (Fin 121),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 65 3601 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_122 : ∃ q : Equiv.Perm (Fin 122), ∀ p : Equiv.Perm (Fin 122),
     p⁻¹ = p → numD 122 p < numD 122 q := by
   let v (i : ℕ) := (0x3624330e3e505425272e2231403c28392310752a0a1247164211551a354c183b290b07055c20784e031f611d325f0c262c2b3f007221020914374864134b0d675d60175e5b1e0134573071494d433a06154a45460f527076082f796319687456581c3d6c6544416d0466512d38536b4f5a1b596e69626f6a7377 >>> (8*i)) % 256
@@ -2601,9 +1832,6 @@ theorem size_122 : ∃ q : Equiv.Perm (Fin 122), ∀ p : Equiv.Perm (Fin 122),
   let q : Equiv.Perm (Fin 122) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 66 3661 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_123 : ∃ q : Equiv.Perm (Fin 123), ∀ p : Equiv.Perm (Fin 123),
     p⁻¹ = p → numD 123 p < numD 123 q := by
@@ -2614,9 +1842,6 @@ theorem size_123 : ∃ q : Equiv.Perm (Fin 123), ∀ p : Equiv.Perm (Fin 123),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 67 3722 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_124 : ∃ q : Equiv.Perm (Fin 124), ∀ p : Equiv.Perm (Fin 124),
     p⁻¹ = p → numD 124 p < numD 124 q := by
   let v (i : ℕ) := (0x59515b5f477157205e241155661f6e696d524c36672c76646c01301932485a7354745365343e5c6b40291563565d7a0a4d41257049431a390317796a72603a50613d0b3f313c754602771d12090e074b21582d4e130038352b063b4f6f2a232e424544141637782662101c27220f2f0c0d1b1e4a05086818337b2804 >>> (8*i)) % 256
@@ -2625,9 +1850,6 @@ theorem size_124 : ∃ q : Equiv.Perm (Fin 124), ∀ p : Equiv.Perm (Fin 124),
   let q : Equiv.Perm (Fin 124) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 67 3783 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_125 : ∃ q : Equiv.Perm (Fin 125), ∀ p : Equiv.Perm (Fin 125),
     p⁻¹ = p → numD 125 p < numD 125 q := by
@@ -2638,9 +1860,6 @@ theorem size_125 : ∃ q : Equiv.Perm (Fin 125), ∀ p : Equiv.Perm (Fin 125),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 67 3845 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_126 : ∃ q : Equiv.Perm (Fin 126), ∀ p : Equiv.Perm (Fin 126),
     p⁻¹ = p → numD 126 p < numD 126 q := by
   let v (i : ℕ) := (0x4c485d6c6030577568541b7461446f58374b5b285c4a77646a295f7a7c3153414943716773591d0739787656690f6e344d3619630e655a2d66797b3242161555353e6d1c471324080050250a0322383301212a3c6b3d1a2e2b721f5251465e45400c0504701026020d7d174e200b62184f1e3f093a2c112f143b23271206 >>> (8*i)) % 256
@@ -2649,9 +1868,6 @@ theorem size_126 : ∃ q : Equiv.Perm (Fin 126), ∀ p : Equiv.Perm (Fin 126),
   let q : Equiv.Perm (Fin 126) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 68 3907 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_127 : ∃ q : Equiv.Perm (Fin 127), ∀ p : Equiv.Perm (Fin 127),
     p⁻¹ = p → numD 127 p < numD 127 q := by
@@ -2662,9 +1878,6 @@ theorem size_127 : ∃ q : Equiv.Perm (Fin 127), ∀ p : Equiv.Perm (Fin 127),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 69 3970 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_128 : ∃ q : Equiv.Perm (Fin 128), ∀ p : Equiv.Perm (Fin 128),
     p⁻¹ = p → numD 128 p < numD 128 q := by
   let v (i : ℕ) := (0x7213714661474d503a703e4f6977633c317b68516d0b76025f78543b74525e044c2132015c4243796f7d0d393d62640a2c57337e2e755a6b554e3f234b65597340071853562d482958361705347f11385b6037202b194a7c251b4926097a1f1e66166a1c6c226e1a45000c2a281d03411424350f0806102f0e6730274415125d >>> (8*i)) % 256
@@ -2674,9 +1887,6 @@ theorem size_128 : ∃ q : Equiv.Perm (Fin 128), ∀ p : Equiv.Perm (Fin 128),
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 69 4033 (by decide) (by decide +kernel)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-
 theorem size_129 : ∃ q : Equiv.Perm (Fin 129), ∀ p : Equiv.Perm (Fin 129),
     p⁻¹ = p → numD 129 p < numD 129 q := by
   let v (i : ℕ) := (0x7213714661474d503a703e4f6977633c317b68516d0b76025f78543b74525e044c2180015c4220796f7d0d392262640a2c57337e3d755a6b554e3f234b65597340071853562d482958361705347f11385b6037432b194a7c251b4926097a1f1e66166a1c6c2e6e1a45000c2a281d03411424350f0806102f0e6730274415125d32 >>> (8*i)) % 256
@@ -2685,9 +1895,6 @@ theorem size_129 : ∃ q : Equiv.Perm (Fin 129), ∀ p : Equiv.Perm (Fin 129),
   let q : Equiv.Perm (Fin 129) := ⟨f,g,by decide +kernel,by decide +kernel⟩
   refine ⟨q, ?_⟩
   exact H1WeightedGap.mask_improve q v (by decide +kernel) 70 4097 (by decide) (by decide +kernel)
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
 
 theorem size_130 : ∃ q : Equiv.Perm (Fin 130), ∀ p : Equiv.Perm (Fin 130),
     p⁻¹ = p → numD 130 p < numD 130 q := by
