@@ -1,0 +1,18 @@
+{
+  "id": "kagey-089-equal-sum-intervals",
+  "title": "Minimum number of equal-sum interval pairs in two dice words",
+  "statement": "For two words of length $n$ over $\\{1,\\ldots,n\\}$, determine the minimum possible number of pairs of nonempty contiguous intervals, one from each word, whose sums agree. Intervals are distinguished by their endpoint positions.",
+  "why_open": "Peter Kagey's Open Problem Collection, Problem 89, asks for the minimum guaranteed number of equal-sum substring pairs. Peter Winkler's existence result and the linked discussion give a single guaranteed pair. No earlier exact minimum for pairs of interval occurrences was found.",
+  "references": [
+    "https://peterkagey.com/problems/089/",
+    "https://math.stackexchange.com/questions/3035452/error-in-solution-of-peter-winkler-red-and-blue-dice-puzzle"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Number Theory"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
