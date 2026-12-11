@@ -1,0 +1,18 @@
+{
+  "id": "mse4981523-principal-trace-eccentricity",
+  "title": "Two principal trace eccentricities do not determine the third",
+  "statement": "Find two ellipsoids with their principal axes along the coordinate axes, whose central traces in the planes $x=0$ and $y=0$ have the same eccentricities, respectively, and whose central traces in the plane $z=0$ have different eccentricities. Require all six trace eccentricities to be strictly below $1$.",
+  "why_open": "The first conjecture in the source asserts that two labeled trace eccentricities different from one uniquely determine the third. The source has no posted answer. A reciprocal change to one of the principal semiaxes gives a counterexample among triaxial ellipsoids.",
+  "references": [
+    "https://math.stackexchange.com/questions/4981523",
+    "https://math.stackexchange.com/questions/4981488"
+  ],
+  "fields": [
+    "Geometry"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "SRobertJames"
+  ],
+  "year": 2024
+}
