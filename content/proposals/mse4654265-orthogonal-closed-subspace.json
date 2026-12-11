@@ -1,0 +1,17 @@
+{
+  "id": "mse4654265-orthogonal-closed-subspace",
+  "title": "Trivial orthogonal complement for a closed subspace of C¹",
+  "statement": "Let $X=C^1([0,1],\\mathbb R^n)$ with its standard $C^1$ norm and the bilinear form $b(f,g)=\\int_0^1\\langle f(t),g(t)\\rangle\\,dt$. Let $A$ be a closed linear subspace. Assume every bounded linear functional on $X$ which has no bounded extension to $L^2([0,1],\\mathbb R^n)$ is nonzero on some element of $A$. If the orthogonal complement of $A$ within $X$ is trivial, must $A=X$?",
+  "why_open": "The original author strengthened the hypothesis following examples concerning the earlier evaluation-only condition. The subsequent discussion does not settle the current conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/4654265"
+  ],
+  "fields": [
+    "Functional Analysis"
+  ],
+  "authors": [
+    "Alex"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
