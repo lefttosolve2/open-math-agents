@@ -1,0 +1,18 @@
+{
+  "id": "mse4681703-signed-subspace",
+  "title": "Which signed-basis spaces admit a proper common invariant subspace?",
+  "statement": "Over any field $K$, give a $2n$-dimensional vector space the basis $(v_{-n},\\ldots,v_{-1},v_1,\\ldots,v_n)$. Let $e_{i,j}$ take $v_j$ to $v_i$ and kill the remaining basis vectors, and set $A_{i,j}=e_{i,j}-e_{-j,-i}$. The linked question asks whether every nonzero subspace invariant under all $A_{i,j}$ with $i+j<0$ is the whole space. Is this property true precisely when $n\\ne1$?",
+  "why_open": "The original post asks for the common invariant-subspace result over an arbitrary field. It has no answers, and comments suggest looking at individual operators without giving a joint argument. No answer for the stated operator family in all characteristics and dimensions was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/4681703"
+  ],
+  "fields": [
+    "Linear Algebra",
+    "Representation Theory"
+  ],
+  "authors": [
+    "Anonmath101"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
