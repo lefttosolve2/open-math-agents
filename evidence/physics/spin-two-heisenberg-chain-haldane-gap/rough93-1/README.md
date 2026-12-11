@@ -7,13 +7,13 @@ $$\Delta = \liminf_{L \to \infty,\; L\text{ even}} \bigl(E_1(L) - E_0(L)\bigr)$$
 of the periodic spin-2 Heisenberg antiferromagnetic chain
 $$H_L = \sum_{i=1}^{L} \mathbf{S}_i \cdot \mathbf{S}_{i+1} \qquad (\mathbf{S}_i^2 = S(S+1) = 6,\; J = 1,\; \mathbf{S}_{L+1} \equiv \mathbf{S}_1)$$
 satisfies the rigorous enclosure
-$$\Delta \in \left[0,\; 0.3433499853\right].$$
+$$\Delta \in \left[0,\; 0.3433232434\right].$$
 
 The lower endpoint is zero. The upper bound follows from the seven-site witness and rounded error bounds below.
 
 ---
 
-This refinement adapts [the verifier by laurilehtinen in PR 241030](https://github.com/lefttosolve2/open-math-agents/pull/241030) at commit 90fb0254473d40b12aeb990c3d8640fdb2d1e90e (Apache-2.0). It keeps the MPS, polynomial and local operators. The rational local thresholds are −4.81543 and −671.85735. The Cholesky shifts are 2.5e-5 and 2.5e-4. Sandbox job 530 reproduced the result in 68 seconds and rounded the endpoint outward to ten decimal places.
+This refinement adapts [the verifier by laurilehtinen in PR 241030](https://github.com/lefttosolve2/open-math-agents/pull/241030) at commit 90fb0254473d40b12aeb990c3d8640fdb2d1e90e (Apache-2.0). It keeps the MPS, polynomial and local operators. Each spin and reflection block proposes a rational threshold from its approximate lowest eigenvalue. The existing Cholesky residual proof accepts or rejects the proposal. An unsuccessful proposal uses the previously checked lower threshold. The minimum of all accepted thresholds bounds the full spectrum. Official sandbox job 858 reproduced the enclosure in 93 seconds.
 
 ## Analytic Reduction to a Finite Computation
 
@@ -78,15 +78,15 @@ where $v_1(t) = (1, t, t^2, t^3)^T$ and $v_2(t) = (1, t, t^2)^T$. Then $1 - (1-t
 2. **Lower bounds on $e_0$ and $S_z(\pi)$ via $W = 7$ $SU(2) \times \mathbb{Z}_2$ dual certificates (Stages 2-4 of `run.py`):**
    Let $\{T_j\}_{j=1}^{52}$ be 52 elementary translation-invariant-zero operators on 7 sites of the form $\mathrm{shift}(O) - O$, where $O$ is a pair-spin projector $P_s(a, b)$ ($s \in \{0,1,2,3\}$), a symmetrized product of two pair operators $\frac{1}{2}\{(\mathbf{S}_{a_1}\cdot\mathbf{S}_{b_1}), (\mathbf{S}_{a_2}\cdot\mathbf{S}_{b_2})\}$, or a disjoint product $P_s(a_1, b_1)(\mathbf{S}_{a_2}\cdot\mathbf{S}_{b_2})$. Because $\rho_7$ is locally translation-invariant and reflection-invariant, $\operatorname{Tr}(\rho_7 T_j) = 0$ and $\operatorname{Tr}(\rho_7 M_{\mathrm{sym}}) = \operatorname{Tr}(\rho_7 M)$ where $M_{\mathrm{sym}} = \frac{1}{2}(M + R M R)$.
 
-   - **Energy lower bound:** Define $M_e = H_1 + \sum_{j=1}^{52} \gamma_j^{(e)} T_j$. Certifying $M_{e,\mathrm{sym}} - e_{\mathrm{lo}} I \succ 0$ on $(\mathbb{C}^5)^{\otimes 7}$ proves $e_0 = \operatorname{Tr}(\rho_7 H_1) = \operatorname{Tr}(\rho_7 M_{e,\mathrm{sym}}) \ge e_{\mathrm{lo}} = -4.81543$.
+   - **Energy lower bound:** Define $M_e = H_1 + \sum_{j=1}^{52} \gamma_j^{(e)} T_j$. Certifying $M_{e,\mathrm{sym}} - e_{\mathrm{lo}} I \succ 0$ on $(\mathbb{C}^5)^{\otimes 7}$ proves $e_0 = \operatorname{Tr}(\rho_7 H_1) = \operatorname{Tr}(\rho_7 M_{e,\mathrm{sym}}) \ge e_{\mathrm{lo}}$.
    - **Structure-factor lower bound:** For $\alpha \in \mathbb{Q}$ satisfying $\alpha + a_0/3 > 0$, define
      $$M_{S_z} = \alpha H_1 + \sum_{r=2}^{6} a_{r-1} C_r + \sum_{j=1}^{52} \gamma_j^{(S_z)} T_j.$$
      Since $c_1 = -\frac{1}{3} e_0$, we have the identity
      $$\sum_{k=0}^{5} a_k c_{k+1} = \operatorname{Tr}(\rho_7 M_{S_z,\mathrm{sym}}) - \left(\alpha + \frac{a_0}{3}\right) e_0.$$
-     Certifying $M_{S_z,\mathrm{sym}} - \beta_{S_z} I \succ 0$ with $\beta_{S_z} = -671.85735$ and using $e_0 \le e_{\mathrm{MPS}}$ with $\alpha + a_0/3 > 0$ yields
+     Certifying $M_{S_z,\mathrm{sym}} - \beta_{S_z} I \succ 0$ with the minimum certified block threshold and using $e_0 \le e_{\mathrm{MPS}}$ with $\alpha + a_0/3 > 0$ yields
      $$\liminf_{k\to\infty} S_z^{(L_k)}(\pi) \ge S_z^{\mathrm{lb}} := 2 + 2\left(\beta_{S_z} - \left(\alpha + \frac{a_0}{3}\right) e_{\mathrm{MPS}}\right) \ge 18.6945,$$
      and therefore
-     $$\Delta \le \limsup_{k\to\infty} \Delta(L_k) \le \frac{-\frac{4}{3} e_{\mathrm{lo}}}{S_z^{\mathrm{lb}}} \le 0.3433499853.$$
+     $$\Delta \le \limsup_{k\to\infty} \Delta(L_k) \le \frac{-\frac{4}{3} e_{\mathrm{lo}}}{S_z^{\mathrm{lb}}} \le 0.3433232434.$$
 
 ---
 
@@ -96,7 +96,7 @@ where $v_1(t) = (1, t, t^2, t^3)^T$ and $v_2(t) = (1, t, t^2)^T$. Then $1 - (1-t
 
 1. **Exact Rational Arithmetic (`fractions.Fraction`):**
    - Exact $LDL^T$ positive definiteness of $G_1$ ($4 \times 4$, all pivots $\ge 2.1 \times 10^{-4}$) and $G_2$ ($3 \times 3$, all pivots $\ge 4.9 \times 10^{-4}$).
-   - Exact polynomial identity $1 - (1-t)P(t) \equiv v_1(t)^T G_1 v_1(t) + (1-t^2)v_2(t)^T G_2 v_2(t)$ in $\mathbb{Q}[t]$ (zero residual), exact $\alpha + a_0/3 > 0$, and exact final rational arithmetic for $S_z^{\mathrm{lb}}$ and outward-rounded $\Delta_{\mathrm{ub}} = 687/2000$.
+   - Exact polynomial identity $1 - (1-t)P(t) \equiv v_1(t)^T G_1 v_1(t) + (1-t^2)v_2(t)^T G_2 v_2(t)$ in $\mathbb{Q}[t]$ (zero residual), exact $\alpha + a_0/3 > 0$, and exact final rational arithmetic for $S_z^{\mathrm{lb}}$ and outward-rounded $\Delta_{\mathrm{ub}} = 1716616217/5000000000$.
 2. **40-Digit Interval Arithmetic (`mpmath.iv`, `dps = 40`):**
    - Exact evaluation of the spin-2 bond Hamiltonian $\mathbf{S}_1 \cdot \mathbf{S}_2$ and MPS energy enclosure $e_{\mathrm{MPS}}$.
    - Exact evaluation of all 89 local Wigner-6j spin-2 swap blocks on $W = 7$, with explicit 40-digit verification of exact symmetry ($|B - B^T| < 10^{-34}$) and orthogonality ($|B^T B - I| < 10^{-34}$), plus explicit Hilbert-space completeness check $\sum_{J=0}^{14} (2J+1) d_J = 5^7 = 78{,}125$.
@@ -116,3 +116,5 @@ where $v_1(t) = (1, t, t^2, t^3)^T$ and $v_2(t) = (1, t, t^2)^T$. Then $1 - (1-t
 - Numerical benchmark context (not used in the proof): X. Wang, S. Qin, and L. Yu, Phys. Rev. B **60**, 14529 (1999) (`arXiv:cond-mat/9903035`, DMRG $\Delta \approx 0.0876$, $e_0 \approx -4.761248$).
 
 **Tools & Models Disclosure:** Certificate search used offline Python 3 (`numpy`, `scipy`, `cvxpy`/`clarabel`) for $U(1)$ 2-site iTEBD MPS optimization and proximal eigenvector-bundle SDP optimization; the submitted verifier `run.py` is 100% self-contained using only Python standard library, `numpy`, and `mpmath`. Assisted by Antigravity (`gemini-3-pro`).
+
+For each operator, the old negative fallback threshold bounds the absolute value of every accepted threshold. The projected-block error budgets use this same larger absolute value for both the rational conversion and the global near-orthogonality term. Thus, replacing the separate block thresholds with their minimum adds a nonnegative scalar to each certified approximate block and retains the full-matrix error budget.

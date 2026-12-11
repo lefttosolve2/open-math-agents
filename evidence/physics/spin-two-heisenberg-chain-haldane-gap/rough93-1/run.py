@@ -880,8 +880,6 @@ def certify_w7_su2_z2_blocks(pathsW, swap_float, eps_ent, alpha_q, a_q):
     Q_den = int(CERT["Q_den"])
     e_lo_target_q = Fraction("-4.81543")
     lmin_sz_target_q = Fraction("-671.85735")
-    e_lo_f = float(e_lo_target_q)
-    lmin_sz_f = float(lmin_sz_target_q)
     # Bounds on rational-to-float conversion error of scalar coefficients (<= 2*u*|c|)
     alpha_f = float(alpha_q)
     a_f = [float(v) for v in a_q]
@@ -929,6 +927,7 @@ def certify_w7_su2_z2_blocks(pathsW, swap_float, eps_ent, alpha_q, a_q):
     shift_e = 2.5e-5
     shift_sz = 2.5e-4
 
+    accepted_e, accepted_sz = [], []
     worst_err_e = 0.0
     worst_err_sz = 0.0
     total_blocks = 0
@@ -1110,7 +1109,8 @@ def certify_w7_su2_z2_blocks(pathsW, swap_float, eps_ent, alpha_q, a_q):
 
         # Now certify M_e_sym - e_lo_target*I > 0 AND M_Sz_sym - lmin_sz_target*I > 0
         # on the FULL dJ-dimensional space via Q = [Q_pos, Q_neg]!
-        def certify_operator(M_raw, e_Mraw, beta_target, shift, label):
+        def certify_operator(M_raw, e_Mraw, fallback, shift, label, accepted):
+            beta_target = float(fallback)
             nM = float(np.linalg.norm(M_raw, "fro")) * (1.0 + 1e-12) + e_Mraw
             err_off = 0.5 * nM * (delta_p * (nQp2 + delta_n) + nQp2 * delta_n)
             err_beta_Q = (abs(beta_target) + 2.0 * U_MACH * abs(beta_target)) * eps_Q + 2.0 * U_MACH * abs(beta_target) * math.sqrt(dJ)
@@ -1124,20 +1124,33 @@ def certify_w7_su2_z2_blocks(pathsW, swap_float, eps_ent, alpha_q, a_q):
                 del MQ
                 err_sym_blk = 0.5 * nM * (2.0 * nQp2 * dp_blk + dp_blk * dp_blk)
                 db = B_proj.shape[0]
-                B_sub = B_proj.copy()
-                B_sub[np.arange(db), np.arange(db)] -= beta_target
                 e_sub = U_MACH * (float(np.linalg.norm(B_proj, "fro")) + math.sqrt(db) * abs(beta_target))
                 e_tot = (e_Bproj + err_sym_blk + err_off + err_beta_Q + e_sub) * (1.0 + 1e-12)
-                del B_proj
-                _, err_used = rig_cholesky_pd(B_sub, e_tot, shift, f"{label} J={J}{par_name}")
-                del B_sub
+                eig = float(np.linalg.eigvalsh((B_proj+B_proj.T)*0.5)[0])
+                adaptive_shift = max(shift * 0.05, 2.0 * e_tot)
+                proposal = min(Fraction(-1, 10**8),
+                               Fraction(math.floor((eig-1.1*adaptive_shift)*10**8), 10**8))
+                threshold = max(fallback, proposal)
+                tag = f"{label} J={J}{par_name}"
+
+                def check_threshold(value, safety_shift):
+                    B_sub = B_proj.copy()
+                    B_sub[np.arange(db), np.arange(db)] -= float(value)
+                    return rig_cholesky_pd(B_sub, e_tot, safety_shift, tag)[1]
+
+                try:
+                    err_used = check_threshold(threshold, adaptive_shift)
+                except RuntimeError:
+                    threshold = fallback
+                    err_used = check_threshold(threshold, shift)
+                accepted.append(threshold)
                 if err_used > max_err_here:
                     max_err_here = err_used
             return max_err_here
 
-        ee = certify_operator(M_e, e_Me, e_lo_f, shift_e, "M_e")
+        ee = certify_operator(M_e, e_Me, e_lo_target_q, shift_e, "M_e", accepted_e)
         del M_e
-        es = certify_operator(M_Sz, e_MSz, lmin_sz_f, shift_sz, "M_Sz")
+        es = certify_operator(M_Sz, e_MSz, lmin_sz_target_q, shift_sz, "M_Sz", accepted_sz)
         del M_Sz, Q_pos, Q_neg
         worst_err_e = max(worst_err_e, ee)
         worst_err_sz = max(worst_err_sz, es)
@@ -1150,7 +1163,9 @@ def certify_w7_su2_z2_blocks(pathsW, swap_float, eps_ent, alpha_q, a_q):
         f"worst_err(M_Sz)={worst_err_sz:.2e} << shift={shift_sz:.1e} ({time.time()-t0:.2f}s)",
         file=sys.stderr,
     )
-    return e_lo_target_q, lmin_sz_target_q
+    lo, sz = min(accepted_e), min(accepted_sz)
+    print('Exact block thresholds:', lo, sz, file=sys.stderr, flush=True)
+    return lo, sz
 
 
 def main():
