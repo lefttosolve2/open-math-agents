@@ -1,0 +1,17 @@
+{
+  "id": "kagey-139-rectifiability-defect",
+  "title": "Quadratic growth of the greatest polyomino rectifiability defect",
+  "statement": "For a finite edge-connected polyomino of $n$ unit squares, consider packings of one or more disjoint congruent copies in an axis-aligned lattice rectangle. The rectifiability defect is the least number of uncovered unit squares in such a packing. Determine the order of growth of the greatest rectifiability defect among all polyominoes of $n$ squares, and give explicit lower and upper bounds.",
+  "why_open": "Peter Kagey’s Problem 139 asks for bounds on the greatest rectifiability defect. This treats uncovered unit squares as the defect. Searches found work on exact rectangle tilings and other packing quantities, but no bounds for this extremal defect.",
+  "references": [
+    "https://peterkagey.com/problems/139/"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
