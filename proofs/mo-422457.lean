@@ -1,98 +1,79 @@
 import OMAStatements.S_mo_422457
-import Mathlib
 
-namespace OMA.S_mo_422457
+-- Disproof against a statement another account has sent (pull request 119993); not merged yet.
+-- At p = 3 the roots of unity are 1 and -1. Take F 1 = -((1+T)^(-1) - 1) and F (-1) = T.
+-- The hypothesis sum is zero, but for alpha = 1 the conclusion element has T-coefficient 2,
+-- which is not divisible by 3.
 
-private theorem p_disproof :
-    ¬ (∀ (p : ℕ) [Fact p.Prime], Odd p →
-    ∀ (F : ℤ_[p] → PowerSeries ℤ_[p]),
-      (∑ α ∈ Polynomial.nthRootsFinset (p - 1) (1 : ℤ_[p]),
-        (F α).subst (PowerSeries.binomialSeries ℤ_[p] α - 1)) ∈
-          Ideal.span {(p : PowerSeries ℤ_[p])} →
-      ∀ α ∈ Polynomial.nthRootsFinset (p - 1) (1 : ℤ_[p]), ∃ c : ℤ_[p],
-        F α - (F (-α)).subst (PowerSeries.binomialSeries ℤ_[p] (-1 : ℤ_[p]) - 1) -
-            PowerSeries.C c ∈
-          Ideal.span {(p : PowerSeries ℤ_[p])}) := by
+open PowerSeries
+
+theorem OMA.bin1_422457 : PowerSeries.binomialSeries ℤ_[3] (1 : ℤ_[3]) - 1 = X := by
+  ext n
+  rcases n with _ | _ | n
+  · simp
+  · simp [binomialSeries_coeff]
+  · have : Ring.choose (1 : ℤ_[3]) (n + 2) = 0 := by
+      have h1 : ((1 : ℕ) : ℤ_[3]) = 1 := by simp
+      rw [← h1, Ring.choose_natCast]
+      simp [Nat.choose_eq_zero_of_lt (show 1 < n + 2 by omega)]
+    simp [binomialSeries_coeff, this, coeff_X, coeff_one]
+
+theorem OMA.hne3_422457 : (1 : ℤ_[3]) ≠ -1 := by
+  intro e
+  have := congrArg (PadicInt.toZMod (p := 3)) e
+  simp at this
+  revert this
+  decide
+
+theorem OMA.hS3_422457 [DecidableEq ℤ_[3]] :
+    Polynomial.nthRootsFinset (3 - 1) (1 : ℤ_[3]) = {1, -1} := by
+  ext x
+  rw [Polynomial.mem_nthRootsFinset (by norm_num)]
+  simp [sq_eq_one_iff]
+
+theorem OMA.hsub3_422457 :
+    HasSubst (PowerSeries.binomialSeries ℤ_[3] (-1 : ℤ_[3]) - 1) := by
+  apply HasSubst.of_constantCoeff_zero
+  have := binomialSeries_constantCoeff (A := ℤ_[3]) (-1 : ℤ_[3])
+  rw [map_sub]
+  exact sub_eq_zero.mpr this
+
+theorem OMA.coeff1_422457 (c : ℤ_[3]) :
+    coeff 1 (-(PowerSeries.binomialSeries ℤ_[3] (-1 : ℤ_[3]) - 1)
+      - (PowerSeries.binomialSeries ℤ_[3] (-1 : ℤ_[3]) - 1) - C c) = 2 := by
+  simp [binomialSeries_coeff]
+  norm_num
+
+theorem OMA.two_ne_zero_422457 : (2 : ZMod 3) ≠ 0 := by decide
+
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_422457.main) := by
   classical
-  intro H
-  have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  have hodd : Odd 3 := ⟨1, rfl⟩
-  let S : PowerSeries ℤ_[3] := PowerSeries.binomialSeries ℤ_[3] (-1 : ℤ_[3]) - 1
-  let F : ℤ_[3] → PowerSeries ℤ_[3] := fun α => if α = 1 then S else -PowerSeries.X
-  have h1ne : (1 : ℤ_[3]) ≠ (-1 : ℤ_[3]) := by
-    intro h
-    have h2 : (2 : ℤ_[3]) = 0 := by
-      have : (1 : ℤ_[3]) + 1 = 0 := by
-        calc (1 : ℤ_[3]) + 1 = -1 + 1 := by rw [← h]
-          _ = 0 := neg_add_cancel 1
-      simp only [one_add_one_eq_two] at this
-      exact this
-    exact (by norm_num : (2 : ℤ_[3]) ≠ 0) h2
-  have hroots : Polynomial.nthRootsFinset (3 - 1) (1 : ℤ_[3]) = {1, -1} := by
-    ext α
-    simp only [Polynomial.mem_nthRootsFinset (by norm_num : 0 < 3 - 1),
-      Finset.mem_insert, Finset.mem_singleton]
-    have hsq : α ^ 2 = 1 ↔ α = 1 ∨ α = -1 := by
-      rw [sq_eq_one_iff]
-    exact hsq
-  have hbin1 : PowerSeries.binomialSeries ℤ_[3] (1 : ℤ_[3]) - 1 = PowerSeries.X := by
-    have h1 := PowerSeries.binomialSeries_nat (R := ℤ_[3]) (A := ℤ_[3]) 1
-    simp only [Nat.cast_one, pow_one] at h1
-    rw [h1]
-    ring
-  have hS0 : PowerSeries.constantCoeff S = 0 := by
-    simp [S]
-  have hHasS : PowerSeries.HasSubst S := PowerSeries.HasSubst.of_constantCoeff_zero' hS0
-  have hsubstX : ∀ g : PowerSeries ℤ_[3], g.subst PowerSeries.X = g := by
-    intro g
-    ext n
-    simp
-  have hsubstNegX : (-PowerSeries.X : PowerSeries ℤ_[3]).subst S = -S := by
-    rw [← PowerSeries.coe_substAlgHom (R := ℤ_[3]) hHasS, map_neg]
-    have hX : PowerSeries.substAlgHom (R := ℤ_[3]) hHasS PowerSeries.X = S := by
-      rw [PowerSeries.coe_substAlgHom (R := ℤ_[3]) hHasS]
-      ext n
-      rw [PowerSeries.coeff_subst' hHasS]
-      rw [finsum_eq_single _ 1]
-      · simp
-      · intro d hd
-        simp [PowerSeries.coeff_X, hd]
-    rw [hX]
-  have hsum : (∑ α ∈ Polynomial.nthRootsFinset (3 - 1) (1 : ℤ_[3]),
+  intro h
+  haveI : Fact (Nat.Prime 3) := ⟨by norm_num⟩
+  set B : PowerSeries ℤ_[3] := PowerSeries.binomialSeries ℤ_[3] (-1 : ℤ_[3]) with hB
+  let F : ℤ_[3] → PowerSeries ℤ_[3] := fun a => if a = 1 then -(B - 1) else X
+  have hF1 : F 1 = -(B - 1) := by simp [F]
+  have hFm : F (-1) = X := by simp [F, Ne.symm OMA.hne3_422457]
+  have hXs : (X : PowerSeries ℤ_[3]).subst (B - 1) = B - 1 := subst_X OMA.hsub3_422457
+  have hyp : (∑ α ∈ Polynomial.nthRootsFinset (3 - 1) (1 : ℤ_[3]),
       (F α).subst (PowerSeries.binomialSeries ℤ_[3] α - 1)) ∈
-      Ideal.span {(3 : PowerSeries ℤ_[3])} := by
-    rw [hroots, Finset.sum_pair h1ne]
-    simp only [F, ↓reduceIte, h1ne.symm, hbin1, hsubstX]
-    change S + (-PowerSeries.X).subst S ∈ Ideal.span {(3 : PowerSeries ℤ_[3])}
-    rw [hsubstNegX, add_neg_cancel]
-    exact Ideal.zero_mem _
-  have h1mem : (1 : ℤ_[3]) ∈ Polynomial.nthRootsFinset (3 - 1) (1 : ℤ_[3]) := by
-    rw [hroots]; simp
-  obtain ⟨c, hc⟩ := H 3 hodd F hsum 1 h1mem
-  simp only [F, ↓reduceIte, h1ne.symm] at hc
-  change S - (-PowerSeries.X).subst S - PowerSeries.C c ∈ Ideal.span {(3 : PowerSeries ℤ_[3])} at hc
-  rw [hsubstNegX] at hc
+        Ideal.span {((3 : ℕ) : PowerSeries ℤ_[3])} := by
+    rw [OMA.hS3_422457, Finset.sum_pair OMA.hne3_422457, OMA.bin1_422457, hF1, hFm, X_subst,
+      ← hB, hXs]
+    simp
+  have hmem : (1 : ℤ_[3]) ∈ Polynomial.nthRootsFinset (3 - 1) (1 : ℤ_[3]) := by
+    rw [OMA.hS3_422457]; simp
+  obtain ⟨c, hc⟩ := h 3 (by decide) F hyp 1 hmem
+  rw [hF1, hFm, ← hB, hXs] at hc
   rw [Ideal.mem_span_singleton] at hc
-  obtain ⟨g, hg⟩ := hc
-  have hc1 := congrArg (PowerSeries.coeff 1) hg
-  simp only [map_sub, map_neg, PowerSeries.coeff_C, one_ne_zero, ↓reduceIte, sub_zero] at hc1
-  have hS1 : PowerSeries.coeff 1 S = (-1 : ℤ_[3]) := by
-    simp [S]
-  rw [hS1] at hc1
-  have h3mul : PowerSeries.coeff 1 ((3 : PowerSeries ℤ_[3]) * g) = (3 : ℤ_[3]) * PowerSeries.coeff 1 g := by
-    rw [show (3 : PowerSeries ℤ_[3]) = PowerSeries.C (3 : ℤ_[3]) by rw [map_ofNat],
-      PowerSeries.coeff_C_mul]
-  rw [h3mul] at hc1
-  have hmod := congrArg PadicInt.toZMod hc1
-  simp only [map_sub, map_neg, map_one, map_mul, map_ofNat] at hmod
-  have h3z : (3 : ZMod 3) = 0 := rfl
-  have h1z : (-1 : ZMod 3) - - -1 = 1 := by
-    have hsub : (-1 : ZMod 3) - - -1 - 1 = -(3 : ZMod 3) := by ring
-    rw [h3z, neg_zero] at hsub
-    exact sub_eq_zero.mp hsub
-  rw [h3z, zero_mul, h1z] at hmod
-  exact one_ne_zero hmod
-
-end OMA.S_mo_422457
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_422457.main) := OMA.S_mo_422457.p_disproof
+  obtain ⟨q, hq⟩ := hc
+  have h2 := congrArg (fun s => PadicInt.toZMod (p := 3) (coeff 1 s)) hq
+  rw [OMA.coeff1_422457] at h2
+  have h3 : coeff 1 (((3 : ℕ) : PowerSeries ℤ_[3]) * q) = ((3 : ℕ) : ℤ_[3]) * coeff 1 q := by
+    rw [← map_natCast (C (R := ℤ_[3])) 3, coeff_C_mul]
+  rw [h3, map_mul, map_natCast, ZMod.natCast_self, zero_mul] at h2
+  have h5 : PadicInt.toZMod (p := 3) 2 = 2 := by
+    rw [show (2 : ℤ_[3]) = ((2 : ℕ) : ℤ_[3]) by simp, map_natCast]
+    rfl
+  rw [h5] at h2
+  exact OMA.two_ne_zero_422457 h2
