@@ -36,10 +36,12 @@ def emit(z):
     lines.append(f"""theorem cascade_excludes_{z} {{n : ℕ}} (hn : ThmA.IsUnitaryPerfect n)
     (honly : ∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = {z})
     (hfact : n.factorization {z} = 2) : False :=
-  Cascade.cascade_sound (z := {z}) (s := {s}) (by decide) (by norm_num) hn honly hfact
+  Cascade.cascade_sound (z := {z}) (s := {s}) (by norm_num) (by norm_num) hn honly hfact
     witL{z} (by decide) (fun r => (witF{z}.lookup r).getD []) witFz{z}
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide)""")
+    (by intro r hr; simp only [witL{z}] at hr; fin_cases hr <;> exact ⟨by norm_num, by norm_num, by norm_num⟩)
+    (by intro r hr; simp only [witL{z}] at hr; fin_cases hr <;> simp only [witF{z}] <;> refine ⟨by decide, ?_⟩ <;> intro pe hpe <;> fin_cases hpe <;> norm_num)
+    (by refine ⟨by decide, ?_⟩; intro pe hpe; simp only [witFz{z}] at hpe; fin_cases hpe <;> norm_num)
+    (by decide) (by decide) (by decide) (by norm_num) (by decide) (by decide)""")
     return "\n".join(lines)
 
 

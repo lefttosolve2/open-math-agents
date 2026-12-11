@@ -125,7 +125,14 @@ Remaining packaging steps: (i) ~~convert H1-set membership
 199/271 templates; all compile rc=0, standard axioms) proves the
 fixed-`z` H1 set finite from `ABoundLocal z 2 A` via
 `finite_of_abound` (largest-prime-factor bound
-`p ≤ cA a·(z^e+1)`); (ii) cascade `z<1269 → 7 survivors` in Lean (or
+`p ≤ cA a·(z^e+1)`); (ii) cascade `z<1269 → 7 survivors` in Lean —
+**soundness + witnesses done** (`CascadeSound.lean` generic
+soundness compiles; per-prime witness theorems for all 193 excluded
+primes in `CascadeWit0–8.lean` compile rc=0 after replacing
+kernel-`decide` primality with `norm_num` — `decide` on
+`Nat.Prime 7673` alone exceeded 180 s); remaining: abundance
+exclusion for `31,179,349,499` (`K_z>2` lemma) and the
+`cascade_complete` assembly (204-case `fin_cases`); (or
 ShapeP2 classification via ThmC chain); (iii) ~~11/181
 compositional-inline leaves~~ — **done**: `Single11.lean`
 (606 KB, compiles 186 s, 10.0 GB RSS) and `Single181.lean`
