@@ -1,0 +1,18 @@
+{
+  "id": "mse4606519-gradient-at-infinity",
+  "title": "Must the gradient vanish along a minimizing sequence escaping to infinity?",
+  "statement": "Let $f:[0,\\infty)^m\\to\\mathbb R$ be convex and differentiable, with finite infimum $L$. Suppose $z_n\\in[0,\\infty)^m$ tends coordinatewise to $+\\infty$ and $f(z_n)\\to L$. Must $\\nabla f(z_n)\\to0$?",
+  "why_open": "The original question proposes this for points of the orthant drifting to infinity as their values approach the infimum. It has no posted answer or comment resolving the proposed implication.",
+  "references": [
+    "https://math.stackexchange.com/questions/4606519"
+  ],
+  "fields": [
+    "Analysis",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "Trevor Song"
+  ],
+  "year": 2022,
+  "proposer": "JJYYY-JJY"
+}
