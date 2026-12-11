@@ -1,0 +1,15 @@
+{
+  "id": "mse3641451-arcsec-angle-sum",
+  "title": "Cyclic inverse-secant angle sum lies between pi and three pi over two",
+  "statement": "For real numbers $a,b,c$ all greater than $\\sqrt 3$, put\n$$f(a,b,c)=\\frac{a^2+b^2-c^2-(abc)^2}{2ab(1-c^2)}.$$\nUsing the principal inverse secant, prove that\n$$\\pi\\le \\operatorname{arcsec}(f(a,b,c))+\\operatorname{arcsec}(f(b,c,a))+\\operatorname{arcsec}(f(c,a,b))\\le \\frac{3\\pi}{2}.$$",
+  "why_open": "The exact cyclic angle bound was posted by Kapes Mate in 2020. The public discussion asks about the geometric motivation and leaves both inequalities without a proof. The original proposer is not identified in the discussion.",
+  "references": [
+    "https://math.stackexchange.com/questions/3641451/conjecture-pi-le-sum-cyc-operatornamearcsecfa-b-c-le3-pi-2-where-f"
+  ],
+  "fields": [
+    "Geometry",
+    "Analysis"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2020
+}
