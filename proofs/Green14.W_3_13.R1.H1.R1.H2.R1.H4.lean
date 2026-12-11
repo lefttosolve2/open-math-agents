@@ -138,14 +138,6 @@ private def redHits (board : Nat) : Nat :=
 
 private def erase (a p : Nat) := a ^^^ (a &&& (1 <<< (5*p)))
 
-private theorem erase_safe {R : Nat → Prop} {a p : Nat}
-    (ha : ∀ x, R x → a.testBit (5*x) = true) (hp : ¬R p) :
-    ∀ x, R x → (erase a p).testBit (5*x) = true := by
-  intro t ht
-  have hne : p ≠ t := fun he => hp (he ▸ ht)
-  simp [erase, Nat.testBit_xor, ha t ht, Nat.shiftLeft_eq, Nat.testBit_two_pow, show 5*p ≠ 5*t by omega]
-
-
 private abbrev State := (Marks × Nat) × (Nat × Nat)
 private def leftStep (s : State) (p : Nat) : State :=
   (addRed s.1.1 s.1.2 p, (s.2.1 ||| pointHits p, s.2.2))
@@ -216,33 +208,6 @@ private def dfs : Nat → State → Bool
       let left := dfs fuel (leftStep s p)
       if rest = 1 <<< (5*p) then left else left && dfs fuel (rightStep s p)
 
-private theorem dfs_sound (fuel : Nat) (s : State) (ok : dfs fuel s = true) : Closed s := by
-  induction fuel generalizing s with
-  | zero => contradiction
-  | succ fuel ih =>
-    intro R bound hn hit hs ha
-    let i := splitSlot s
-    let rest := live s i
-    let p := pointIndex rest
-    obtain ⟨t, ht, hrt⟩ := hit i
-    have hbit : rest.testBit (5*t) = true := by simp [rest, live, ht, ha t hrt]
-    change (if rest = 0 then true else if rest = 1 <<< (5*p) then dfs fuel (leftStep s p)
-      else dfs fuel (leftStep s p) && dfs fuel (rightStep s p)) = true at ok
-    split at ok
-    · rename_i he
-      simp [he] at hbit
-    · have left (hp : R p) (hl : dfs fuel (leftStep s p) = true) : False :=
-        ih _ hl R bound hn hit (join_good hs (mark_good hn hp (bound _ hp))) (add_safe hs ha hp)
-      split at ok
-      · rename_i he
-        rw [he, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow] at hbit
-        exact left ((show t = p by have := of_decide_eq_true hbit; omega) ▸ hrt) ok
-      · obtain ⟨hl,hr⟩ := Bool.and_eq_true_iff.mp ok
-        by_cases hp : R p
-        · exact left hp hl
-        · exact ih _ hr R bound hn hit hs (erase_safe ha hp)
-
-
 private def minMask (z : Nat) : Nat → Nat → Nat
   | 0, _ => 0
   | fuel+1, tallies =>
@@ -254,40 +219,6 @@ private def skipPoints : Nat → Nat → Nat
   | j+1, v => skipPoints j (Nat.land v (Nat.sub v 1))
 
 private def medianPoint (v : Nat) : Nat := pointIndex (skipPoints ((v%31)/2) v)
-
-private theorem liveRed {R : Nat → Prop} {n a : Nat} (hits : Hits n R)
-    (allowed : ∀ x, R x → a.testBit (5*x) = true) (i : Nat) :
-    ∃ x, R x ∧ (pattern n i &&& a).testBit (5*x) = true := by
-  obtain ⟨x, hx, red⟩ := hits i
-  exact ⟨x, red, by simp [hx, allowed x red]⟩
-
-private theorem singleRed {R : Nat → Prop} {mask p : Nat}
-    (h : ∃ x, R x ∧ mask.testBit (5*x) = true) (one : mask = 1 <<< (5*p)) : R p := by
-  obtain ⟨x, hx, bit⟩ := h
-  rw [one, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow] at bit
-  have eq : p = x := by have := of_decide_eq_true bit; omega
-  exact eq ▸ hx
-
-private theorem emptyCover (s : State) (i : Nat) (empty : live s i = 0) : Closed s := by
-  intro R _ _ hits _ allowed
-  obtain ⟨x, _, bit⟩ := liveRed hits allowed i
-  change (live s i).testBit (5*x) = true at bit
-  simp [empty] at bit
-
-private theorem forcedCover (s : State) (i p : Nat) (one : live s i = 1 <<< (5*p))
-    (child : Closed (leftStep s p)) : Closed s := by
-  intro R bound free hits good allowed
-  have red := singleRed (liveRed hits allowed i) one
-  exact child R bound free hits (join_good good (mark_good free red (bound _ red)))
-    (add_safe good allowed red)
-
-private theorem splitCover (s : State) (p : Nat)
-    (red : Closed (leftStep s p)) (blue : Closed (rightStep s p)) : Closed s := by
-  intro R bound free hits good allowed
-  by_cases hp : R p
-  · exact red R bound free hits (join_good good (mark_good free hp (bound _ hp)))
-      (add_safe good allowed hp)
-  · exact blue R bound free hits good (erase_safe allowed hp)
 
 end OMA.GreenH2Windows
 
@@ -381,29 +312,6 @@ private theorem red_hits {r : Fin 160 → Bool} (hn : ¬ Goal r) {o a d : Nat}
 
 private def Flip159 (S : Nat → Prop) (x : Nat) : Prop := x ≤ 158 ∧ S (158-x)
 
-private theorem flip_noTriple {S : Nat → Prop} (hn : NoTriple S) :
-    NoTriple (Flip159 S) := by
-  intro a d hd h₀ h₁ h₂
-  obtain ⟨_,h₀⟩ := h₀
-  obtain ⟨_,h₁⟩ := h₁
-  obtain ⟨he,h₂⟩ := h₂
-  apply hn (158-(a+2*d)) d hd h₂
-  · simpa only [show 158-(a+2*d)+d = 158-(a+d) by omega] using h₁
-  · simpa only [show 158-(a+2*d)+2*d = 158-a by omega] using h₀
-
-private theorem flip_lineMeets {S : Nat → Prop} (hh : WindowMeets 159 S) :
-    WindowMeets 159 (Flip159 S) := by
-  intro a d hd he
-  obtain ⟨t,ht,hr⟩ := hh (158-(a+12*d)) d hd (by omega)
-  have hmul := Nat.mul_le_mul_right d ht
-  refine ⟨12-t, by omega, ?_, ?_⟩
-  · rw [Nat.sub_mul]
-    omega
-  · have heq : 158-(a+(12-t)*d) = 158-(a+12*d)+t*d := by
-      rw [Nat.sub_mul]
-      omega
-    exact heq.symm ▸ hr
-
 private structure NearCase (S : Nat → Prop) : Prop where
   bound : ∀ x, S x → x ≤ 157
   triples : NoTriple S
@@ -411,122 +319,9 @@ private structure NearCase (S : Nat → Prop) : Prop where
   center : S 78
   shape : (¬S 79 ∧ ¬S 80) ∨ (S 76 ∧ S 79)
 
-private theorem shiftWindow {T : Nat → Prop} (ht : NoTriple T)
-    (hm : WindowMeets 159 T) (hr : T 79)
-    (shape : (¬T 80 ∧ ¬T 81) ∨ (T 77 ∧ T 80)) : ∃ S, NearCase S := by
-  let S := fun x => x ≤ 157 ∧ T (x+1)
-  refine ⟨S, fun _ h => h.1, ?_, ?_, ⟨by decide, hr⟩, ?_⟩
-  · intro a d hd h₀ h₁ h₂
-    apply ht (a+1) d hd h₀.2
-    · simpa only [show a+1+d=(a+d)+1 by omega] using h₁.2
-    · simpa only [show a+1+2*d=(a+2*d)+1 by omega] using h₂.2
-  · intro a d hd he
-    obtain ⟨t, h, hred⟩ := hm (a+1) d hd (by omega)
-    have htd := Nat.mul_le_mul_right d h
-    exact ⟨t, h, by omega, by simpa only [show a+1+t*d = a+t*d+1 by omega] using hred⟩
-  · rcases shape with ⟨h₁,h₂⟩|⟨h₁,h₂⟩
-    · exact Or.inl ⟨fun h => h₁ h.2, fun h => h₂ h.2⟩
-    · exact Or.inr ⟨⟨by decide,h₁⟩,⟨by decide,h₂⟩⟩
-
-private theorem windowZero {r : Fin 160 → Bool} (hn : ¬Goal r)
-    (ha : r (Fin.ofNat 160 79) = true) : ∃ S, NearCase S := by
-  let T := fun x => x ≤ 158 ∧ R 0 r x
-  have ht : NoTriple T := fun a d hd h₀ h₁ h₂ => noTriple_of hn 0 a d hd h₀.2 h₁.2 h₂.2
-  have hm : WindowMeets 159 T := by
-    intro a d hd he
-    obtain ⟨t,h,hr⟩ := red_hits hn (o:=0) (a:=a) (by omega) hd (by omega)
-    have htd := Nat.mul_le_mul_right d h
-    exact ⟨t,h,by omega,hr⟩
-  have hc : T 79 := ⟨by decide,by decide,by decide,ha⟩
-  have flip := shiftWindow (T:=Flip159 T) (flip_noTriple ht) (flip_lineMeets hm)
-    (show Flip159 T 79 from ⟨by decide,hc⟩)
-  by_cases h80 : T 80
-  · have h78 : ¬T 78 := fun h => ht 78 1 (by decide) h hc h80
-    by_cases h77 : T 77
-    · exact shiftWindow ht hm hc (Or.inr ⟨h77,h80⟩)
-    · exact flip (Or.inl ⟨fun h => h78 h.2, fun h => h77 h.2⟩)
-  · by_cases h81 : T 81
-    · have h77 : ¬T 77 := fun h => ht 77 2 (by decide) h hc h81
-      by_cases h78 : T 78
-      · exact flip (Or.inr ⟨⟨by decide,h81⟩,⟨by decide,h78⟩⟩)
-      · exact flip (Or.inl ⟨fun h => h78 h.2, fun h => h77 h.2⟩)
-    · exact shiftWindow ht hm hc (Or.inl ⟨h80,h81⟩)
-
-private theorem windowOne {r : Fin 160 → Bool} (hn : ¬Goal r)
-    (ha : r (Fin.ofNat 160 78) = true)
-    (hb : ∀ i : Fin 160, 78 < i.val → i.val < 81 → r i = false) : ∃ S, NearCase S := by
-  let S := fun x => x ≤ 157 ∧ R 0 r x
-  refine ⟨S, fun _ h => h.1, ?_, ?_, ⟨by decide,by decide,by decide,ha⟩, Or.inl ⟨?_,?_⟩⟩
-  · exact fun a d hd h₀ h₁ h₂ => noTriple_of hn 0 a d hd h₀.2 h₁.2 h₂.2
-  · intro a d hd he
-    obtain ⟨t,h,hr⟩ := red_hits hn (o:=0) (a:=a) (by omega) hd (by omega)
-    have htd := Nat.mul_le_mul_right d h
-    exact ⟨t,h,by omega,hr⟩
-  · intro h
-    have he : r (Fin.ofNat 160 79) = true := h.2.2.2
-    rw [hb (Fin.ofNat 160 79) (by decide) (by decide)] at he
-    cases he
-  · intro h
-    have he : r (Fin.ofNat 160 80) = true := h.2.2.2
-    rw [hb (Fin.ofNat 160 80) (by decide) (by decide)] at he
-    cases he
-
 end Near
 
 private def nearFull : Nat := widen (2^158-1)
-
-private theorem nearSeedA :
-    (fromBits 158 0x40000000000000000000 0x3ffffffffffffffffffe7fffffffffffffffffff).1 =
-      (mark 78, widen 0x3ffffffffffffffffffe7fffffffffffffffffff) := by decide +kernel
-
-private theorem nearSeedB :
-    (fromBits 158 0xd0000000000000000000 0x3ffffffffffffffffffad9ffffffffffffffffff).1 =
-      addRed (join (mark 78) (mark 79)) (addRed (mark 78) nearFull 79).2 76 := by decide +kernel
-
-private theorem nearAllowedA : ∀ i : Fin 158, i.val ≠ 79 → i.val ≠ 80 →
-    (widen 0x3ffffffffffffffffffe7fffffffffffffffffff).testBit (5*i.val) = true := by
-  decide +kernel
-
-private theorem nearAllowedFull : ∀ i : Fin 158, nearFull.testBit (5*i.val) = true := by
-  decide +kernel
-
-private theorem commonNearImpossible {S : Nat → Prop} (h : Near.NearCase S)
-    (coverA : GapRule 158 78 2)
-    (coverB : Cover 158 0xd0000000000000000000 0x3ffffffffffffffffffad9ffffffffffffffffff) : False := by
-  have hb (x : Nat) (hx : S x) : x < 158 := by have := h.bound x hx; omega
-  have bound (x : Nat) (hx : S x) : x ≤ 160 := by have := hb x hx; omega
-  have hit : Hits 158 S := windowHits (by decide) h.meets
-  have good := mark_good h.triples h.center (by decide)
-  rcases h.shape with ⟨h79, h80⟩ | ⟨h76, h79⟩
-  · apply coverA S hb h.triples h.meets h.center
-    intro x lo hi
-    rcases (show x = 79 ∨ x = 80 by omega) with rfl | rfl
-    · exact h79
-    · exact h80
-  · change Bad (Hits 158) (fromBits 158 _ _).1 at coverB
-    rw [nearSeedB] at coverB
-    have start (x : Nat) (hx : S x) : nearFull.testBit (5*x) = true :=
-      nearAllowedFull ⟨x, hb x hx⟩
-    have g1 := join_good good (mark_good h.triples h79 (by decide))
-    exact coverB S bound h.triples hit
-      (join_good g1 (mark_good h.triples h76 (by decide)))
-      (add_safe g1 (add_safe good start h79) h76)
-
-theorem greenNear_of_commonCovers
-    (coverA : GapRule 158 78 2)
-    (coverB : Cover 158 0xd0000000000000000000
-      0x3ffffffffffffffffffad9ffffffffffffffffff) :
-    OMA.R_Green14_W_3_13_R1.H1 := by
-  intro r j _ hhi hr hb
-  change Near.Goal r
-  apply Classical.byContradiction
-  intro hn
-  rcases (show j.val = 0 ∨ j.val = 1 by omega) with hj | hj
-  · obtain ⟨S, h⟩ := Near.windowZero hn (by simpa only [hj] using hr)
-    exact commonNearImpossible h coverA coverB
-  · obtain ⟨S, h⟩ := Near.windowOne hn
-      (by simpa only [hj] using hr) (by simpa only [hj] using hb)
-    exact commonNearImpossible h coverA coverB
 
 end OMA.GreenH2Windows
 namespace OMA.GreenH2Windows
@@ -543,155 +338,10 @@ private def FarMono160 (r : Nat → Bool) := ∃ (b : Bool) (a d : Nat),
   0 < d ∧ a + (if b then 12 else 2) * d < 160 ∧
   ∀ t ≤ (if b then 12 else 2), r (a + t*d) = b
 
-private theorem farNoTriple159 {r : Nat → Bool} (hmono : ¬ FarMono159 r) :
-    NoTriple (FarRed159 r) := by
-  intro a d hd h0 h1 h2
-  apply hmono
-  refine ⟨false, a, d, hd, ?_, ?_⟩
-  · exact h2.1
-  · intro t ht
-    change t ≤ 2 at ht
-    rcases (show t = 0 ∨ t = 1 ∨ t = 2 by omega) with ht | ht | ht
-    · simpa [ht] using h0.2
-    · simpa [ht] using h1.2
-    · simpa [ht] using h2.2
-
-private theorem farNoTriple160 {r : Nat → Bool} (hmono : ¬ FarMono160 r) :
-    NoTriple (FarRed160 r) := by
-  intro a d hd h0 h1 h2
-  apply hmono
-  refine ⟨false, a, d, hd, ?_, ?_⟩
-  · exact h2.1
-  · intro t ht
-    change t ≤ 2 at ht
-    rcases (show t = 0 ∨ t = 1 ∨ t = 2 by omega) with ht | ht | ht
-    · simpa [ht] using h0.2
-    · simpa [ht] using h1.2
-    · simpa [ht] using h2.2
-
-private theorem farLineMeets159 {r : Nat → Bool} (hmono : ¬ FarMono159 r) :
-    WindowMeets 159 (FarRed159 r) := by
-  intro a d hd hend
-  by_contra hn
-  apply hmono
-  refine ⟨true, a, d, hd, hend, ?_⟩
-  intro t ht
-  have htd : t*d ≤ 12*d := Nat.mul_le_mul_right d ht
-  have hpos : a + t*d < 159 := by omega
-  cases hr : r (a+t*d) with
-  | false => exact False.elim (hn ⟨t, ht, ⟨hpos, hr⟩⟩)
-  | true => rfl
-
-private theorem farLineMeets160 {r : Nat → Bool} (hmono : ¬ FarMono160 r) :
-    WindowMeets 160 (FarRed160 r) := by
-  intro a d hd hend
-  by_contra hn
-  apply hmono
-  refine ⟨true, a, d, hd, hend, ?_⟩
-  intro t ht
-  have htd : t*d ≤ 12*d := Nat.mul_le_mul_right d ht
-  have hpos : a + t*d < 160 := by omega
-  cases hr : r (a+t*d) with
-  | false => exact False.elim (hn ⟨t, ht, ⟨hpos, hr⟩⟩)
-  | true => rfl
-
-private theorem farPaint160 : paint 161 0x2000000000000000000 (⟨0,0,0,0⟩,0) =
-    (mark 73, 1 <<< (5*73)) := by decide +kernel
-
-private theorem farMask160 : ∀ i : Fin 160, i.val ≤ 73 ∨ 85 < i.val →
-    (widen 0xffffffffffffffffffc003ffffffffffffffffff).testBit (5*i.val) = true :=
-  by decide +kernel
-
-private theorem farNoMono159
-    (hcover : GapRule 159 74 8)
-    (r : Nat → Bool) (hr : r 74 = false) (hb : ∀ x, 74 < x → x ≤ 82 → r x = true) :
-    FarMono159 r := by
-  by_contra hmono
-  let R := FarRed159 r
-  have htriple : NoTriple R := farNoTriple159 hmono
-  have hmeets : WindowMeets 159 R := farLineMeets159 hmono
-  apply hcover R (fun _ hx => hx.1) htriple hmeets ⟨by decide, hr⟩
-  intro x lo hi hx
-  have hfalse : r x = false := hx.2
-  have htrue := hb x lo hi
-  simp [hfalse] at htrue
-
-private theorem farNoMono160
-    (hcover : Cover 160 0x2000000000000000000 0xffffffffffffffffffc003ffffffffffffffffff)
-    (r : Nat → Bool) (hr : r 73 = false) (hb : ∀ x, 73 < x → x ≤ 85 → r x = true) :
-    FarMono160 r := by
-  by_contra hmono
-  let R := FarRed160 r
-  have htriple : NoTriple R := farNoTriple160 hmono
-  have hmeets : WindowMeets 160 R := farLineMeets160 hmono
-  have hhit : Hits 160 R := windowHits ⟨by omega, by omega⟩ hmeets
-  have hmark : Good R (mark 73) := mark_good htriple ⟨by decide, hr⟩ (by decide)
-  have hallowed : ∀ x, R x → (widen 0xffffffffffffffffffc003ffffffffffffffffff).testBit (5*x) = true := by
-    intro x hx
-    have hside : x ≤ 73 ∨ 85 < x := by
-      by_cases h : x ≤ 73
-      · exact Or.inl h
-      · right
-        by_contra hgt
-        have hle : x ≤ 85 := Nat.le_of_not_gt hgt
-        have htrue : r x = true := hb x (by omega) hle
-        change x < 160 ∧ r x = false at hx
-        rw [htrue] at hx
-        cases hx.2
-    exact farMask160 ⟨x, hx.1⟩ hside
-  have hpaint := farPaint160
-  have hclosed : Bad (Hits 160) ((mark 73, widen 0xffffffffffffffffffc003ffffffffffffffffff)) := by
-    simpa only [Cover, Closed, fromBits, hpaint] using hcover
-  exact hclosed R (by intro x hx; change x < 160 ∧ _ at hx; omega) htriple hhit hmark hallowed
-
 private def FarGoal (r : Fin 160 → Bool) :=
   ∃ (b : Bool) (a d : Fin 160), 0 < d.val ∧
     a.val + (if b then 2 else 12)*d.val < 160 ∧
     ∀ t : Fin 13, t.val ≤ (if b then 2 else 12) → r (Fin.ofNat 160 (a.val+t.val*d.val)) = b
-
-private lemma farShift {width o : Nat} (hw : o+width≤160) (r : Fin 160 → Bool)
-    (h : ∃ (b : Bool) (a d : Nat), 0<d ∧ a+(if b then 12 else 2)*d<width ∧
-      ∀ t≤(if b then 12 else 2), (!r (Fin.ofNat 160 (o+(a+t*d))))=b) : FarGoal r := by
-  obtain ⟨b,a,d,hd,he,hh⟩ := h
-  have hlen : (if b then 12 else 2 : Nat) ≥ 1 := by cases b <;> decide
-  have hdb := Nat.mul_le_mul_right d hlen
-  refine ⟨!b, ⟨o+a, by omega⟩, ⟨d, by omega⟩, hd, ?_, ?_⟩
-  · have hend : o+(a+(if b then 12 else 2)*d)<160 := by omega
-    cases b <;> simpa [Nat.add_assoc] using hend
-  · intro t ht
-    cases b <;> simp_all [Nat.add_assoc]
-
-private theorem greenFar_of_roots
-    (h159 : GapRule 159 74 8)
-    (h160 : Cover 160 0x2000000000000000000 0xffffffffffffffffffc003ffffffffffffffffff) :
-    OMA.R_Green14_W_3_13_R1.H3 := by
-  intro r j hlo hhi hr hb
-  have mid (x : Nat) (hx : x < 160) (hl : 79-j.val < x) (hu : x < 80+j.val) :
-      r (Fin.ofNat 160 x) = false := by
-    apply hb
-    · simpa only [Fin.val_ofNat, Nat.mod_eq_of_lt hx] using hl
-    · simpa only [Fin.val_ofNat, Nat.mod_eq_of_lt hx] using hu
-  rcases (show j.val = 4 ∨ j.val = 5 ∨ j.val = 6 by omega) with h|h|h
-  · apply farShift (width := 159) (o := 1) (by omega)
-    exact farNoMono159 h159 (fun x => !r (Fin.ofNat 160 (1+x)))
-      (by simpa [h] using hr) (by
-        intro x hl hu
-        have hmid := mid (1+x) (by omega) (by omega) (by omega)
-        simpa [hmid])
-  · apply farShift (width := 159) (o := 0) (by omega)
-    simpa [FarMono159, Nat.zero_add] using
-      (farNoMono159 h159 (fun x => !r (Fin.ofNat 160 x))
-        (by simpa [h] using hr) (by
-          intro x hl hu
-          have hmid := mid x (by omega) (by omega) (by omega)
-          simpa [hmid]))
-  · apply farShift (width := 160) (o := 0) (by decide)
-    simpa [FarMono160, Nat.zero_add] using
-      (farNoMono160 h160 (fun x => !r (Fin.ofNat 160 x))
-        (by simpa [h] using hr) (by
-          intro x hl hu
-          have hmid := mid x (by omega) (by omega) (by omega)
-          simpa [hmid]))
 
 end OMA.GreenH2Windows
 
@@ -762,19 +412,6 @@ private theorem slice_window {m n off : Nat} {S : Nat → Prop} (h : Window m S)
 
 private def mirror (n : Nat) (S : Nat → Prop) (x : Nat) := x<n ∧ S (n-1-x)
 
-private theorem mirror_window {n : Nat} {S : Nat → Prop} (h : Window n S) : Window n (mirror n S) := by
-  refine ⟨fun _ hx => hx.1, ?_, ?_⟩
-  · intro a d hd h₀ h₁ h₂
-    apply h.triples (n-1-(a+2*d)) d hd h₂.2
-    · simpa only [show n-1-(a+2*d)+d=n-1-(a+d) by have := h₂.1; omega] using h₁.2
-    · simpa only [show n-1-(a+2*d)+2*d=n-1-a by have := h₂.1; omega] using h₀.2
-  · intro a d hd he
-    obtain ⟨t,ht,hs⟩ := h.meets (n-1-(a+12*d)) d hd (by omega)
-    have hmul := Nat.mul_le_mul_right d ht
-    refine ⟨12-t,by omega, ?_, ?_⟩
-    · rw [Nat.sub_mul]; omega
-    · simpa only [show n-1-(a+(12-t)*d)=n-1-(a+12*d)+t*d by rw [Nat.sub_mul]; omega] using hs
-
 private theorem least {P : Nat → Prop} (v : Nat) (hv : P v) :
     ∃ k ≤ v, P k ∧ ∀ t < k, ¬P t := by
   induction v using Nat.strongRecOn with
@@ -793,92 +430,6 @@ private structure Arrangement (n p q u : Nat) (S : Nat → Prop) : Prop where
   extra : u>0 → S (p-u)
   nearBlue : ∀ t, 0<t → t<u → ¬S (p-t) ∧ ¬S (q+t)
 
-private theorem orient {n p q : Nat} {S : Nat → Prop} (h : Window n S)
-    (hc : p+q+1=n) (enough : 13≤p) (hpq : p<q)
-    (hp : S p) (hq : S q) (blue : ∀ x, p<x → x<q → ¬S x) :
-    ∃ u, 1≤u ∧ u≤13 ∧ ∃ T, Arrangement n p q u T := by
-  obtain ⟨k,hk,hS⟩ := h.meets (p-13) 1 (by decide) (by omega)
-  let P := fun u => 0<u ∧ (S (p-u) ∨ S (q+u))
-  have ex : P (13-k) := ⟨by omega,Or.inl (by
-    simpa only [Nat.mul_one, show p-13+k=p-(13-k) by omega] using hS)⟩
-  obtain ⟨u,hu,huP,hmin⟩ := least (P:=P) (13-k) ex
-  obtain ⟨positive, side⟩ := huP
-  have near (t : Nat) (ht : 0<t) (ht' : t<u) : ¬S (p-t) ∧ ¬S (q+t) :=
-    ⟨fun a => hmin t ht' ⟨ht, Or.inl a⟩, fun a => hmin t ht' ⟨ht,Or.inr a⟩⟩
-  refine ⟨u,by omega,by omega,?_⟩
-  rcases side with hl|hr
-  · exact ⟨S,h,hp,hq,blue,fun _ => hl,near⟩
-  · refine ⟨mirror n S,mirror_window h,?_,?_,?_,?_,?_⟩
-    · exact ⟨by omega, (show n-1-p=q by omega) ▸ hq⟩
-    · exact ⟨by omega, (show n-1-q=p by omega) ▸ hp⟩
-    · intro a h₁ h₂ hm
-      exact blue (n-1-a) (by omega) (by omega) hm.2
-    · intro _
-      exact ⟨by omega, (show n-1-(p-u)=q+u by omega) ▸ hr⟩
-    · intro t ht hlt
-      obtain ⟨nl,nr⟩ := near t ht hlt
-      exact ⟨fun a => nr ((show n-1-(p-t)=q+t by omega) ▸ a.2),
-        fun a => nl ((show n-1-(q+t)=p-t by omega) ▸ a.2)⟩
-
-private theorem original_window {r : Fin 160 → Bool} (hn : ¬ Goal r) : Window 160 (R 0 r) := by
-  exact ⟨fun x hx => by have := hx.2.1; omega, noTriple_of hn 0,
-    fun a d hd he => red_hits hn (by omega) hd (by omega)⟩
-
-private theorem cases_for {r : Fin 160 → Bool} {j : Fin 7} (hn : ¬ Goal r)
-    (hlo : 2≤j.val) (hhi : j.val≤3)
-    (hr : r (Fin.ofNat 160 (79-j.val))=true)
-    (hb : ∀ i : Fin 160, (79 - j.val < i.val) → (i.val < 80 + j.val) → r i=false) :
-    (∃ g u T, 5≤g ∧ g≤9 ∧ 1≤u ∧ u≤13 ∧ Arrangement (165-g) (82-g) 82 u T) ∨
-    (∃ g T, 10≤g ∧ g≤13 ∧ Arrangement 159 76 (76+g) 0 T) := by
-  let S := R 0 r
-  let x := 79-j.val
-  have hx : 76≤x ∧ x≤77 := by dsimp [x]; omega
-  have win : Window 160 S := original_window hn
-  have base : S x := ⟨by omega,by omega,by simpa [S,x] using hr⟩
-  obtain ⟨k,hk,hS⟩ := win.meets (x+1) 1 (by decide) (by omega)
-  let P := fun g => 0<g ∧ S (x+g)
-  have e : P (1+k) := ⟨by omega,by simpa [Nat.add_assoc] using hS⟩
-  obtain ⟨g,hg,⟨hgpos,hred⟩,minimal⟩ := least (P:=P) (1+k) e
-  have gap : 2*j.val<g := by
-    apply Classical.byContradiction
-    intro h
-    let i := Fin.ofNat 160 (x+g)
-    have hi : i.val=x+g := by dsimp [i]; exact Nat.mod_eq_of_lt (by omega)
-    have eq := hb i (by rw [hi]; dsimp [x] at *; omega) (by rw [hi]; dsimp [x] at *; omega)
-    have red : r i=true := by simpa [S,R,i] using hred.2.2
-    simp [eq] at red
-  have noMid (a : Nat) (ha : x<a) (hb : a<x+g) : ¬S a := by
-    intro h
-    exact minimal (a-x) (by omega) ⟨by omega, by simpa only [show x+(a-x)=a by omega] using h⟩
-  by_cases small : g≤9
-  · left
-    let p := 82-g
-    let n := 165-g
-    let off := x-p
-    let T := slice n off S
-    have hp : 13≤p ∧ p<82 := by dsimp [p]; omega
-    have shifted : off+p=x := by dsimp [off,p,x] at *; omega
-    have sum : off+82=x+g := by dsimp [off,p,x] at *; omega
-    have length : off+n≤160 := by dsimp [off,n,p,x] at *; omega
-    have hh : Window n T := slice_window win length
-    have r₁ : T p := ⟨by dsimp [n,p]; omega,by simpa only [shifted] using base⟩
-    have r₂ : T 82 := ⟨by dsimp [n]; omega,by simpa only [sum] using hred⟩
-    have blue (a : Nat) (aa : p<a) (ab : a<82) : ¬T a :=
-      fun ha => noMid (off+a) (by omega) (by omega) ha.2
-    obtain ⟨u,h₁,h₂,U,hU⟩ := orient hh (by dsimp [n,p]; omega) hp.1 hp.2 r₁ r₂ blue
-    exact ⟨g,u,U,by omega,small,h₁,h₂,hU⟩
-  · right
-    let off := x-76
-    let T := slice 159 off S
-    have h₁ : off+76=x := by dsimp [off]; omega
-    have h₂ : off+(76+g)=x+g := by omega
-    refine ⟨g,T,by omega,by omega,slice_window win (by dsimp [off]; omega),?_,?_,?_,?_,?_⟩
-    · exact ⟨by decide, by simpa only [h₁] using base⟩
-    · exact ⟨by omega, by simpa only [h₂] using hred⟩
-    · intro a aa ab ha
-      exact noMid (off+a) (by omega) (by omega) ha.2
-    · omega
-    · intro t _ ht; omega
 private theorem base_bit : ∀ d : Fin 14, 0 < d.val → ∀ t : Fin 13,
     bases[d.val-1]!.testBit (5*(t.val*d.val)) = true := by decide +kernel
 
@@ -955,335 +506,7 @@ private theorem checked {n p q u r a : Nat} {S : Nat → Prop} (raw : Nat)
     exact cl S lim h.window.triples hit (join_good both (mark_good h.window.triples hu (lim _ hu)))
       (add_safe both safeQ hu)
 
-private theorem g5u1 (c212 : Cover 160 0x430000000000000000000 0xfffffffffffffffffe7c36bfffffffffffffffff) {S} (h : Arrangement 160 77 82 1 S) : False :=
-  checked 0xfffffffffffffffffffc3fffffffffffffffffff h c212 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g5u10 (c213 : Cover 160 0x420080000000000000000 0xfffffffffffffffdf004200ffdefffffffffffff) {S} (h : Arrangement 160 77 82 10 S) : False :=
-  checked 0xfffffffffffffffff004200fffffffffffffffff h c213 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g5u11 (c214 : Cover 160 0x420040000000000000000 0xfffffffffffffffbe0042007ff7bffffffffffff) {S} (h : Arrangement 160 77 82 11 S) : False :=
-  checked 0xffffffffffffffffe0042007ffffffffffffffff h c214 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g5u12 (c215 : Cover 160 0x420020000000000000000 0xfffffffffffffff7c0042003ffdeffffffffffff) {S} (h : Arrangement 160 77 82 12 S) : False :=
-  checked 0xffffffffffffffffc0042003ffffffffffffffff h c215 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g5u13 (c216 : Cover 160 0x420010000000000000000 0xffffffffffffffef80042001fff7bfffffffffff) {S} (h : Arrangement 160 77 82 13 S) : False :=
-  checked 0xffffffffffffffff80042001ffffffffffffffff h c216 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g5u2 (c237 : Cover 160 0x428000000000000000000 0xfffffffffffffffffd742cefffffffffffffffff) {S} (h : Arrangement 160 77 82 2 S) : False :=
-  checked 0xfffffffffffffffffff42fffffffffffffffffff h c237 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g5u3 (c240 : Cover 160 0x424000000000000000000 0xfffffffffffffffffb64267bffffffffffffffff) {S} (h : Arrangement 160 77 82 3 S) : False :=
-  checked 0xffffffffffffffffffe427ffffffffffffffffff h c240 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g5u4 (c244 : Cover 160 0x422000000000000000000 0xfffffffffffffffff74422deffffffffffffffff) {S} (h : Arrangement 160 77 82 4 S) : False :=
-  checked 0xffffffffffffffffffc423ffffffffffffffffff h c244 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g5u6 (c248 : Cover 160 0x420800000000000000000 0xffffffffffffffffdf0420fdefffffffffffffff) {S} (h : Arrangement 160 77 82 6 S) : False :=
-  checked 0xffffffffffffffffff0420ffffffffffffffffff h c248 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g5u7 (c252 : Cover 160 0x420400000000000000000 0xffffffffffffffffbe04207f7bffffffffffffff) {S} (h : Arrangement 160 77 82 7 S) : False :=
-  checked 0xfffffffffffffffffe04207fffffffffffffffff h c252 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g5u8 (c255 : Cover 160 0x420200000000000000000 0xffffffffffffffff7c04203fdeffffffffffffff) {S} (h : Arrangement 160 77 82 8 S) : False :=
-  checked 0xfffffffffffffffffc04203fffffffffffffffff h c255 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g5u9 (c256 : Cover 160 0x420100000000000000000 0xfffffffffffffffef804201ff7bfffffffffffff) {S} (h : Arrangement 160 77 82 9 S) : False :=
-  checked 0xfffffffffffffffff804201fffffffffffffffff h c256 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u1 (c272 : Cover 159 0x418000000000000000000 0x7ffffffffffffffffcfc1bafffffffffffffffff) {S} (h : Arrangement 159 76 82 1 S) : False :=
-  checked 0x7ffffffffffffffffffc1fffffffffffffffffff h c272 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u10 (c273 : Cover 159 0x410040000000000000000 0x7ffffffffffffffbf0041007fefbffffffffffff) {S} (h : Arrangement 159 76 82 10 S) : False :=
-  checked 0x7ffffffffffffffff0041007ffffffffffffffff h c273 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u11 (c274 : Cover 159 0x410020000000000000000 0x7ffffffffffffff7e0041003ffbeffffffffffff) {S} (h : Arrangement 159 76 82 11 S) : False :=
-  checked 0x7fffffffffffffffe0041003ffffffffffffffff h c274 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u12 (c275 : Cover 159 0x410010000000000000000 0x7fffffffffffffefc0041001ffefbfffffffffff) {S} (h : Arrangement 159 76 82 12 S) : False :=
-  checked 0x7fffffffffffffffc0041001ffffffffffffffff h c275 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u13 (c276 : Cover 159 0x410008000000000000000 0x7fffffffffffffdf80041000fffbefffffffffff) {S} (h : Arrangement 159 76 82 13 S) : False :=
-  checked 0x7fffffffffffffff80041000ffffffffffffffff h c276 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u2 (c285 : Cover 159 0x414000000000000000000 0x7ffffffffffffffffaf416bbffffffffffffffff) {S} (h : Arrangement 159 76 82 2 S) : False :=
-  checked 0x7ffffffffffffffffff417ffffffffffffffffff h c285 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u3 (c291 : Cover 159 0x412000000000000000000 0x7ffffffffffffffff6e413beffffffffffffffff) {S} (h : Arrangement 159 76 82 3 S) : False :=
-  checked 0x7fffffffffffffffffe413ffffffffffffffffff h c291 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u4 (c296 : Cover 159 0x411000000000000000000 0x7fffffffffffffffeec411afbfffffffffffffff) {S} (h : Arrangement 159 76 82 4 S) : False :=
-  checked 0x7fffffffffffffffffc411ffffffffffffffffff h c296 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u5 (c300 : Cover 159 0x410800000000000000000 0x7fffffffffffffffde8410bbefffffffffffffff) {S} (h : Arrangement 159 76 82 5 S) : False :=
-  checked 0x7fffffffffffffffff8410ffffffffffffffffff h c300 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u7 (c304 : Cover 159 0x410200000000000000000 0x7fffffffffffffff7e04103fbeffffffffffffff) {S} (h : Arrangement 159 76 82 7 S) : False :=
-  checked 0x7ffffffffffffffffe04103fffffffffffffffff h c304 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u8 (c305 : Cover 159 0x410100000000000000000 0x7ffffffffffffffefc04101fefbfffffffffffff) {S} (h : Arrangement 159 76 82 8 S) : False :=
-  checked 0x7ffffffffffffffffc04101fffffffffffffffff h c305 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g6u9 (c306 : Cover 159 0x410080000000000000000 0x7ffffffffffffffdf804100ffbefffffffffffff) {S} (h : Arrangement 159 76 82 9 S) : False :=
-  checked 0x7ffffffffffffffff804100fffffffffffffffff h c306 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u1 (c327 : Cover 158 0x40c000000000000000000 0x3ffffffffffffffff9fc0debffffffffffffffff) {S} (h : Arrangement 158 75 82 1 S) : False :=
-  checked 0x3ffffffffffffffffffc0fffffffffffffffffff h c327 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u10 (c330 : Cover 158 0x408020000000000000000 0x3ffffffffffffff7f0040803ff7effffffffffff) {S} (h : Arrangement 158 75 82 10 S) : False :=
-  checked 0x3ffffffffffffffff0040803ffffffffffffffff h c330 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u11 (c331 : Cover 158 0x408010000000000000000 0x3fffffffffffffefe0040801ffdfbfffffffffff) {S} (h : Arrangement 158 75 82 11 S) : False :=
-  checked 0x3fffffffffffffffe0040801ffffffffffffffff h c331 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u12 (c332 : Cover 158 0x408008000000000000000 0x3fffffffffffffdfc0040800fff7efffffffffff) {S} (h : Arrangement 158 75 82 12 S) : False :=
-  checked 0x3fffffffffffffffc0040800ffffffffffffffff h c332 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u13 (c333 : Cover 158 0x408004000000000000000 0x3fffffffffffffbf800408007ffdfbffffffffff) {S} (h : Arrangement 158 75 82 13 S) : False :=
-  checked 0x3fffffffffffffff800408007fffffffffffffff h c333 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u2 (c342 : Cover 158 0x40a000000000000000000 0x3ffffffffffffffff5f40b6effffffffffffffff) {S} (h : Arrangement 158 75 82 2 S) : False :=
-  checked 0x3ffffffffffffffffff40bffffffffffffffffff h c342 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u3 (c347 : Cover 158 0x409000000000000000000 0x3fffffffffffffffede409cfbfffffffffffffff) {S} (h : Arrangement 158 75 82 3 S) : False :=
-  checked 0x3fffffffffffffffffe409ffffffffffffffffff h c347 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u4 (c354 : Cover 158 0x408800000000000000000 0x3fffffffffffffffddc408e7efffffffffffffff) {S} (h : Arrangement 158 75 82 4 S) : False :=
-  checked 0x3fffffffffffffffffc408ffffffffffffffffff h c354 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u5 (c357 : Cover 158 0x408400000000000000000 0x3fffffffffffffffbd84086dfbffffffffffffff) {S} (h : Arrangement 158 75 82 5 S) : False :=
-  checked 0x3fffffffffffffffff84087fffffffffffffffff h c357 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u6 (c359 : Cover 158 0x408200000000000000000 0x3fffffffffffffff7d04082f7effffffffffffff) {S} (h : Arrangement 158 75 82 6 S) : False :=
-  checked 0x3fffffffffffffffff04083fffffffffffffffff h c359 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u8 (c362 : Cover 158 0x408080000000000000000 0x3ffffffffffffffdfc04080ff7efffffffffffff) {S} (h : Arrangement 158 75 82 8 S) : False :=
-  checked 0x3ffffffffffffffffc04080fffffffffffffffff h c362 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g7u9 (c365 : Cover 158 0x408040000000000000000 0x3ffffffffffffffbf8040807fdfbffffffffffff) {S} (h : Arrangement 158 75 82 9 S) : False :=
-  checked 0x3ffffffffffffffff8040807ffffffffffffffff h c365 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u1 (c376 : Cover 157 0x406000000000000000000 0x1ffffffffffffffff3fc06faffffffffffffffff) {S} (h : Arrangement 157 74 82 1 S) : False :=
-  checked 0x1ffffffffffffffffffc07ffffffffffffffffff h c376 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u10 (c377 : Cover 157 0x404010000000000000000 0x1fffffffffffffeff0040401ffbfbfffffffffff) {S} (h : Arrangement 157 74 82 10 S) : False :=
-  checked 0x1ffffffffffffffff0040401ffffffffffffffff h c377 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u11 (c378 : Cover 157 0x404008000000000000000 0x1fffffffffffffdfe0040400ffefefffffffffff) {S} (h : Arrangement 157 74 82 11 S) : False :=
-  checked 0x1fffffffffffffffe0040400ffffffffffffffff h c378 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u12 (c379 : Cover 157 0x404004000000000000000 0x1fffffffffffffbfc00404007ffbfbffffffffff) {S} (h : Arrangement 157 74 82 12 S) : False :=
-  checked 0x1fffffffffffffffc00404007fffffffffffffff h c379 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u13 (c380 : Cover 157 0x404002000000000000000 0x1fffffffffffff7f800404003ffefeffffffffff) {S} (h : Arrangement 157 74 82 13 S) : False :=
-  checked 0x1fffffffffffffff800404003fffffffffffffff h c380 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u2 (c389 : Cover 157 0x405000000000000000000 0x1fffffffffffffffebf405bbbfffffffffffffff) {S} (h : Arrangement 157 74 82 2 S) : False :=
-  checked 0x1ffffffffffffffffff405ffffffffffffffffff h c389 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u3 (c392 : Cover 157 0x404800000000000000000 0x1fffffffffffffffdbe404ebefffffffffffffff) {S} (h : Arrangement 157 74 82 3 S) : False :=
-  checked 0x1fffffffffffffffffe404ffffffffffffffffff h c392 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u4 (c395 : Cover 157 0x404400000000000000000 0x1fffffffffffffffbbc4047bfbffffffffffffff) {S} (h : Arrangement 157 74 82 4 S) : False :=
-  checked 0x1fffffffffffffffffc4047fffffffffffffffff h c395 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u5 (c398 : Cover 157 0x404200000000000000000 0x1fffffffffffffff7b84043afeffffffffffffff) {S} (h : Arrangement 157 74 82 5 S) : False :=
-  checked 0x1fffffffffffffffff84043fffffffffffffffff h c398 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u6 (c399 : Cover 157 0x404100000000000000000 0x1ffffffffffffffefb04041bbfbfffffffffffff) {S} (h : Arrangement 157 74 82 6 S) : False :=
-  checked 0x1fffffffffffffffff04041fffffffffffffffff h c399 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u7 (c400 : Cover 157 0x404080000000000000000 0x1ffffffffffffffdfa04040befefffffffffffff) {S} (h : Arrangement 157 74 82 7 S) : False :=
-  checked 0x1ffffffffffffffffe04040fffffffffffffffff h c400 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g8u9 (c401 : Cover 157 0x404020000000000000000 0x1ffffffffffffff7f8040403fefeffffffffffff) {S} (h : Arrangement 157 74 82 9 S) : False :=
-  checked 0x1ffffffffffffffff8040403ffffffffffffffff h c401 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u1 (c413 : Cover 156 0x403000000000000000000 0xfffffffffffffffe7fc037ebfffffffffffffff) {S} (h : Arrangement 156 73 82 1 S) : False :=
-  checked 0xffffffffffffffffffc03ffffffffffffffffff h c413 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u10 (c414 : Cover 156 0x402008000000000000000 0xfffffffffffffdff0040200ffdfefffffffffff) {S} (h : Arrangement 156 73 82 10 S) : False :=
-  checked 0xffffffffffffffff0040200ffffffffffffffff h c414 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u11 (c415 : Cover 156 0x402004000000000000000 0xfffffffffffffbfe00402007ff7fbffffffffff) {S} (h : Arrangement 156 73 82 11 S) : False :=
-  checked 0xfffffffffffffffe00402007fffffffffffffff h c415 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u12 (c416 : Cover 156 0x402002000000000000000 0xfffffffffffff7fc00402003ffdfeffffffffff) {S} (h : Arrangement 156 73 82 12 S) : False :=
-  checked 0xfffffffffffffffc00402003fffffffffffffff h c416 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u13 (c417 : Cover 156 0x402001000000000000000 0xffffffffffffeff800402001fff7fbfffffffff) {S} (h : Arrangement 156 73 82 13 S) : False :=
-  checked 0xfffffffffffffff800402001fffffffffffffff h c417 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u2 (c427 : Cover 156 0x402800000000000000000 0xfffffffffffffffd7f402deefffffffffffffff) {S} (h : Arrangement 156 73 82 2 S) : False :=
-  checked 0xffffffffffffffffff402ffffffffffffffffff h c427 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u3 (c431 : Cover 156 0x402400000000000000000 0xfffffffffffffffb7e40276fbffffffffffffff) {S} (h : Arrangement 156 73 82 3 S) : False :=
-  checked 0xfffffffffffffffffe4027fffffffffffffffff h c431 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u4 (c434 : Cover 156 0x402200000000000000000 0xfffffffffffffff77c4023cfeffffffffffffff) {S} (h : Arrangement 156 73 82 4 S) : False :=
-  checked 0xfffffffffffffffffc4023fffffffffffffffff h c434 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u5 (c438 : Cover 156 0x402100000000000000000 0xffffffffffffffef784021e7fbfffffffffffff) {S} (h : Arrangement 156 73 82 5 S) : False :=
-  checked 0xfffffffffffffffff84021fffffffffffffffff h c438 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u6 (c441 : Cover 156 0x402080000000000000000 0xffffffffffffffdf704020edfefffffffffffff) {S} (h : Arrangement 156 73 82 6 S) : False :=
-  checked 0xfffffffffffffffff04020fffffffffffffffff h c441 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u7 (c443 : Cover 156 0x402040000000000000000 0xffffffffffffffbf6040206f7fbffffffffffff) {S} (h : Arrangement 156 73 82 7 S) : False :=
-  checked 0xffffffffffffffffe040207ffffffffffffffff h c443 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem g9u8 (c444 : Cover 156 0x402020000000000000000 0xffffffffffffff7f4040202fdfeffffffffffff) {S} (h : Arrangement 156 73 82 8 S) : False :=
-  checked 0xffffffffffffffffc040203ffffffffffffffff h c444 (by decide) (by decide +kernel) (by decide +kernel)
-
-private theorem noSmall (c212 : Cover 160 0x430000000000000000000 0xfffffffffffffffffe7c36bfffffffffffffffff) (c213 : Cover 160 0x420080000000000000000 0xfffffffffffffffdf004200ffdefffffffffffff) (c214 : Cover 160 0x420040000000000000000 0xfffffffffffffffbe0042007ff7bffffffffffff) (c215 : Cover 160 0x420020000000000000000 0xfffffffffffffff7c0042003ffdeffffffffffff) (c216 : Cover 160 0x420010000000000000000 0xffffffffffffffef80042001fff7bfffffffffff) (c237 : Cover 160 0x428000000000000000000 0xfffffffffffffffffd742cefffffffffffffffff) (c240 : Cover 160 0x424000000000000000000 0xfffffffffffffffffb64267bffffffffffffffff) (c244 : Cover 160 0x422000000000000000000 0xfffffffffffffffff74422deffffffffffffffff) (c248 : Cover 160 0x420800000000000000000 0xffffffffffffffffdf0420fdefffffffffffffff) (c252 : Cover 160 0x420400000000000000000 0xffffffffffffffffbe04207f7bffffffffffffff) (c255 : Cover 160 0x420200000000000000000 0xffffffffffffffff7c04203fdeffffffffffffff) (c256 : Cover 160 0x420100000000000000000 0xfffffffffffffffef804201ff7bfffffffffffff) (c272 : Cover 159 0x418000000000000000000 0x7ffffffffffffffffcfc1bafffffffffffffffff) (c273 : Cover 159 0x410040000000000000000 0x7ffffffffffffffbf0041007fefbffffffffffff) (c274 : Cover 159 0x410020000000000000000 0x7ffffffffffffff7e0041003ffbeffffffffffff) (c275 : Cover 159 0x410010000000000000000 0x7fffffffffffffefc0041001ffefbfffffffffff) (c276 : Cover 159 0x410008000000000000000 0x7fffffffffffffdf80041000fffbefffffffffff) (c285 : Cover 159 0x414000000000000000000 0x7ffffffffffffffffaf416bbffffffffffffffff) (c291 : Cover 159 0x412000000000000000000 0x7ffffffffffffffff6e413beffffffffffffffff) (c296 : Cover 159 0x411000000000000000000 0x7fffffffffffffffeec411afbfffffffffffffff) (c300 : Cover 159 0x410800000000000000000 0x7fffffffffffffffde8410bbefffffffffffffff) (c304 : Cover 159 0x410200000000000000000 0x7fffffffffffffff7e04103fbeffffffffffffff) (c305 : Cover 159 0x410100000000000000000 0x7ffffffffffffffefc04101fefbfffffffffffff) (c306 : Cover 159 0x410080000000000000000 0x7ffffffffffffffdf804100ffbefffffffffffff) (c327 : Cover 158 0x40c000000000000000000 0x3ffffffffffffffff9fc0debffffffffffffffff) (c330 : Cover 158 0x408020000000000000000 0x3ffffffffffffff7f0040803ff7effffffffffff) (c331 : Cover 158 0x408010000000000000000 0x3fffffffffffffefe0040801ffdfbfffffffffff) (c332 : Cover 158 0x408008000000000000000 0x3fffffffffffffdfc0040800fff7efffffffffff) (c333 : Cover 158 0x408004000000000000000 0x3fffffffffffffbf800408007ffdfbffffffffff) (c342 : Cover 158 0x40a000000000000000000 0x3ffffffffffffffff5f40b6effffffffffffffff) (c347 : Cover 158 0x409000000000000000000 0x3fffffffffffffffede409cfbfffffffffffffff) (c354 : Cover 158 0x408800000000000000000 0x3fffffffffffffffddc408e7efffffffffffffff) (c357 : Cover 158 0x408400000000000000000 0x3fffffffffffffffbd84086dfbffffffffffffff) (c359 : Cover 158 0x408200000000000000000 0x3fffffffffffffff7d04082f7effffffffffffff) (c362 : Cover 158 0x408080000000000000000 0x3ffffffffffffffdfc04080ff7efffffffffffff) (c365 : Cover 158 0x408040000000000000000 0x3ffffffffffffffbf8040807fdfbffffffffffff) (c376 : Cover 157 0x406000000000000000000 0x1ffffffffffffffff3fc06faffffffffffffffff) (c377 : Cover 157 0x404010000000000000000 0x1fffffffffffffeff0040401ffbfbfffffffffff) (c378 : Cover 157 0x404008000000000000000 0x1fffffffffffffdfe0040400ffefefffffffffff) (c379 : Cover 157 0x404004000000000000000 0x1fffffffffffffbfc00404007ffbfbffffffffff) (c380 : Cover 157 0x404002000000000000000 0x1fffffffffffff7f800404003ffefeffffffffff) (c389 : Cover 157 0x405000000000000000000 0x1fffffffffffffffebf405bbbfffffffffffffff) (c392 : Cover 157 0x404800000000000000000 0x1fffffffffffffffdbe404ebefffffffffffffff) (c395 : Cover 157 0x404400000000000000000 0x1fffffffffffffffbbc4047bfbffffffffffffff) (c398 : Cover 157 0x404200000000000000000 0x1fffffffffffffff7b84043afeffffffffffffff) (c399 : Cover 157 0x404100000000000000000 0x1ffffffffffffffefb04041bbfbfffffffffffff) (c400 : Cover 157 0x404080000000000000000 0x1ffffffffffffffdfa04040befefffffffffffff) (c401 : Cover 157 0x404020000000000000000 0x1ffffffffffffff7f8040403fefeffffffffffff) (c413 : Cover 156 0x403000000000000000000 0xfffffffffffffffe7fc037ebfffffffffffffff) (c414 : Cover 156 0x402008000000000000000 0xfffffffffffffdff0040200ffdfefffffffffff) (c415 : Cover 156 0x402004000000000000000 0xfffffffffffffbfe00402007ff7fbffffffffff) (c416 : Cover 156 0x402002000000000000000 0xfffffffffffff7fc00402003ffdfeffffffffff) (c417 : Cover 156 0x402001000000000000000 0xffffffffffffeff800402001fff7fbfffffffff) (c427 : Cover 156 0x402800000000000000000 0xfffffffffffffffd7f402deefffffffffffffff) (c431 : Cover 156 0x402400000000000000000 0xfffffffffffffffb7e40276fbffffffffffffff) (c434 : Cover 156 0x402200000000000000000 0xfffffffffffffff77c4023cfeffffffffffffff) (c438 : Cover 156 0x402100000000000000000 0xffffffffffffffef784021e7fbfffffffffffff) (c441 : Cover 156 0x402080000000000000000 0xffffffffffffffdf704020edfefffffffffffff) (c443 : Cover 156 0x402040000000000000000 0xffffffffffffffbf6040206f7fbffffffffffff) (c444 : Cover 156 0x402020000000000000000 0xffffffffffffff7f4040202fdfeffffffffffff) (g u : Nat) {S} (hg : 5≤g) (hg' : g≤9) (hu : 1≤u) (hu' : u≤13)
-    (h : Arrangement (165-g) (82-g) 82 u S) : False := by
-  rcases (show g=5 ∨ g=6 ∨ g=7 ∨ g=8 ∨ g=9 by omega) with rfl|rfl|rfl|rfl|rfl
-  · rcases (show u=1 ∨ u=2 ∨ u=3 ∨ u=4 ∨ u=5 ∨ u=6 ∨ u=7 ∨ u=8 ∨ u=9 ∨ u=10 ∨ u=11 ∨ u=12 ∨ u=13 by omega) with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-    · exact (g5u1 c212) h
-    · exact (g5u2 c237) h
-    · exact (g5u3 c240) h
-    · exact (g5u4 c244) h
-    · exact h.window.triples 72 5 (by decide) (h.extra (by decide)) h.leftRed h.rightRed
-    · exact (g5u6 c248) h
-    · exact (g5u7 c252) h
-    · exact (g5u8 c255) h
-    · exact (g5u9 c256) h
-    · exact (g5u10 c213) h
-    · exact (g5u11 c214) h
-    · exact (g5u12 c215) h
-    · exact (g5u13 c216) h
-  · rcases (show u=1 ∨ u=2 ∨ u=3 ∨ u=4 ∨ u=5 ∨ u=6 ∨ u=7 ∨ u=8 ∨ u=9 ∨ u=10 ∨ u=11 ∨ u=12 ∨ u=13 by omega) with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-    · exact (g6u1 c272) h
-    · exact (g6u2 c285) h
-    · exact (g6u3 c291) h
-    · exact (g6u4 c296) h
-    · exact (g6u5 c300) h
-    · exact h.window.triples 70 6 (by decide) (h.extra (by decide)) h.leftRed h.rightRed
-    · exact (g6u7 c304) h
-    · exact (g6u8 c305) h
-    · exact (g6u9 c306) h
-    · exact (g6u10 c273) h
-    · exact (g6u11 c274) h
-    · exact (g6u12 c275) h
-    · exact (g6u13 c276) h
-  · rcases (show u=1 ∨ u=2 ∨ u=3 ∨ u=4 ∨ u=5 ∨ u=6 ∨ u=7 ∨ u=8 ∨ u=9 ∨ u=10 ∨ u=11 ∨ u=12 ∨ u=13 by omega) with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-    · exact (g7u1 c327) h
-    · exact (g7u2 c342) h
-    · exact (g7u3 c347) h
-    · exact (g7u4 c354) h
-    · exact (g7u5 c357) h
-    · exact (g7u6 c359) h
-    · exact h.window.triples 68 7 (by decide) (h.extra (by decide)) h.leftRed h.rightRed
-    · exact (g7u8 c362) h
-    · exact (g7u9 c365) h
-    · exact (g7u10 c330) h
-    · exact (g7u11 c331) h
-    · exact (g7u12 c332) h
-    · exact (g7u13 c333) h
-  · rcases (show u=1 ∨ u=2 ∨ u=3 ∨ u=4 ∨ u=5 ∨ u=6 ∨ u=7 ∨ u=8 ∨ u=9 ∨ u=10 ∨ u=11 ∨ u=12 ∨ u=13 by omega) with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-    · exact (g8u1 c376) h
-    · exact (g8u2 c389) h
-    · exact (g8u3 c392) h
-    · exact (g8u4 c395) h
-    · exact (g8u5 c398) h
-    · exact (g8u6 c399) h
-    · exact (g8u7 c400) h
-    · exact h.window.triples 66 8 (by decide) (h.extra (by decide)) h.leftRed h.rightRed
-    · exact (g8u9 c401) h
-    · exact (g8u10 c377) h
-    · exact (g8u11 c378) h
-    · exact (g8u12 c379) h
-    · exact (g8u13 c380) h
-  · rcases (show u=1 ∨ u=2 ∨ u=3 ∨ u=4 ∨ u=5 ∨ u=6 ∨ u=7 ∨ u=8 ∨ u=9 ∨ u=10 ∨ u=11 ∨ u=12 ∨ u=13 by omega) with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-    · exact (g9u1 c413) h
-    · exact (g9u2 c427) h
-    · exact (g9u3 c431) h
-    · exact (g9u4 c434) h
-    · exact (g9u5 c438) h
-    · exact (g9u6 c441) h
-    · exact (g9u7 c443) h
-    · exact (g9u8 c444) h
-    · exact h.window.triples 64 9 (by decide) (h.extra (by decide)) h.leftRed h.rightRed
-    · exact (g9u10 c414) h
-    · exact (g9u11 c415) h
-    · exact (g9u12 c416) h
-    · exact (g9u13 c417) h
-private theorem noLarge (gap : GapRule 159 76 8) (g : Nat) {S} (hg : 10≤g)
-    (h : Arrangement 159 76 (76+g) 0 S) : False :=
-  gap S h.window.inside h.window.triples h.window.meets h.leftRed
-    (fun x lo hi => h.blue x lo (by omega))
 end OMA.GreenH2Windows
-
-open OMA.GreenH2Windows in
-theorem OMA.greenMiddle
-    (longGap : GapRule 159 76 8)
-    (c212 : Cover 160 0x430000000000000000000 0xfffffffffffffffffe7c36bfffffffffffffffff)
-    (c213 : Cover 160 0x420080000000000000000 0xfffffffffffffffdf004200ffdefffffffffffff)
-    (c214 : Cover 160 0x420040000000000000000 0xfffffffffffffffbe0042007ff7bffffffffffff)
-    (c215 : Cover 160 0x420020000000000000000 0xfffffffffffffff7c0042003ffdeffffffffffff)
-    (c216 : Cover 160 0x420010000000000000000 0xffffffffffffffef80042001fff7bfffffffffff)
-    (c237 : Cover 160 0x428000000000000000000 0xfffffffffffffffffd742cefffffffffffffffff)
-    (c240 : Cover 160 0x424000000000000000000 0xfffffffffffffffffb64267bffffffffffffffff)
-    (c244 : Cover 160 0x422000000000000000000 0xfffffffffffffffff74422deffffffffffffffff)
-    (c248 : Cover 160 0x420800000000000000000 0xffffffffffffffffdf0420fdefffffffffffffff)
-    (c252 : Cover 160 0x420400000000000000000 0xffffffffffffffffbe04207f7bffffffffffffff)
-    (c255 : Cover 160 0x420200000000000000000 0xffffffffffffffff7c04203fdeffffffffffffff)
-    (c256 : Cover 160 0x420100000000000000000 0xfffffffffffffffef804201ff7bfffffffffffff)
-    (c272 : Cover 159 0x418000000000000000000 0x7ffffffffffffffffcfc1bafffffffffffffffff)
-    (c273 : Cover 159 0x410040000000000000000 0x7ffffffffffffffbf0041007fefbffffffffffff)
-    (c274 : Cover 159 0x410020000000000000000 0x7ffffffffffffff7e0041003ffbeffffffffffff)
-    (c275 : Cover 159 0x410010000000000000000 0x7fffffffffffffefc0041001ffefbfffffffffff)
-    (c276 : Cover 159 0x410008000000000000000 0x7fffffffffffffdf80041000fffbefffffffffff)
-    (c285 : Cover 159 0x414000000000000000000 0x7ffffffffffffffffaf416bbffffffffffffffff)
-    (c291 : Cover 159 0x412000000000000000000 0x7ffffffffffffffff6e413beffffffffffffffff)
-    (c296 : Cover 159 0x411000000000000000000 0x7fffffffffffffffeec411afbfffffffffffffff)
-    (c300 : Cover 159 0x410800000000000000000 0x7fffffffffffffffde8410bbefffffffffffffff)
-    (c304 : Cover 159 0x410200000000000000000 0x7fffffffffffffff7e04103fbeffffffffffffff)
-    (c305 : Cover 159 0x410100000000000000000 0x7ffffffffffffffefc04101fefbfffffffffffff)
-    (c306 : Cover 159 0x410080000000000000000 0x7ffffffffffffffdf804100ffbefffffffffffff)
-    (c327 : Cover 158 0x40c000000000000000000 0x3ffffffffffffffff9fc0debffffffffffffffff)
-    (c330 : Cover 158 0x408020000000000000000 0x3ffffffffffffff7f0040803ff7effffffffffff)
-    (c331 : Cover 158 0x408010000000000000000 0x3fffffffffffffefe0040801ffdfbfffffffffff)
-    (c332 : Cover 158 0x408008000000000000000 0x3fffffffffffffdfc0040800fff7efffffffffff)
-    (c333 : Cover 158 0x408004000000000000000 0x3fffffffffffffbf800408007ffdfbffffffffff)
-    (c342 : Cover 158 0x40a000000000000000000 0x3ffffffffffffffff5f40b6effffffffffffffff)
-    (c347 : Cover 158 0x409000000000000000000 0x3fffffffffffffffede409cfbfffffffffffffff)
-    (c354 : Cover 158 0x408800000000000000000 0x3fffffffffffffffddc408e7efffffffffffffff)
-    (c357 : Cover 158 0x408400000000000000000 0x3fffffffffffffffbd84086dfbffffffffffffff)
-    (c359 : Cover 158 0x408200000000000000000 0x3fffffffffffffff7d04082f7effffffffffffff)
-    (c362 : Cover 158 0x408080000000000000000 0x3ffffffffffffffdfc04080ff7efffffffffffff)
-    (c365 : Cover 158 0x408040000000000000000 0x3ffffffffffffffbf8040807fdfbffffffffffff)
-    (c376 : Cover 157 0x406000000000000000000 0x1ffffffffffffffff3fc06faffffffffffffffff)
-    (c377 : Cover 157 0x404010000000000000000 0x1fffffffffffffeff0040401ffbfbfffffffffff)
-    (c378 : Cover 157 0x404008000000000000000 0x1fffffffffffffdfe0040400ffefefffffffffff)
-    (c379 : Cover 157 0x404004000000000000000 0x1fffffffffffffbfc00404007ffbfbffffffffff)
-    (c380 : Cover 157 0x404002000000000000000 0x1fffffffffffff7f800404003ffefeffffffffff)
-    (c389 : Cover 157 0x405000000000000000000 0x1fffffffffffffffebf405bbbfffffffffffffff)
-    (c392 : Cover 157 0x404800000000000000000 0x1fffffffffffffffdbe404ebefffffffffffffff)
-    (c395 : Cover 157 0x404400000000000000000 0x1fffffffffffffffbbc4047bfbffffffffffffff)
-    (c398 : Cover 157 0x404200000000000000000 0x1fffffffffffffff7b84043afeffffffffffffff)
-    (c399 : Cover 157 0x404100000000000000000 0x1ffffffffffffffefb04041bbfbfffffffffffff)
-    (c400 : Cover 157 0x404080000000000000000 0x1ffffffffffffffdfa04040befefffffffffffff)
-    (c401 : Cover 157 0x404020000000000000000 0x1ffffffffffffff7f8040403fefeffffffffffff)
-    (c413 : Cover 156 0x403000000000000000000 0xfffffffffffffffe7fc037ebfffffffffffffff)
-    (c414 : Cover 156 0x402008000000000000000 0xfffffffffffffdff0040200ffdfefffffffffff)
-    (c415 : Cover 156 0x402004000000000000000 0xfffffffffffffbfe00402007ff7fbffffffffff)
-    (c416 : Cover 156 0x402002000000000000000 0xfffffffffffff7fc00402003ffdfeffffffffff)
-    (c417 : Cover 156 0x402001000000000000000 0xffffffffffffeff800402001fff7fbfffffffff)
-    (c427 : Cover 156 0x402800000000000000000 0xfffffffffffffffd7f402deefffffffffffffff)
-    (c431 : Cover 156 0x402400000000000000000 0xfffffffffffffffb7e40276fbffffffffffffff)
-    (c434 : Cover 156 0x402200000000000000000 0xfffffffffffffff77c4023cfeffffffffffffff)
-    (c438 : Cover 156 0x402100000000000000000 0xffffffffffffffef784021e7fbfffffffffffff)
-    (c441 : Cover 156 0x402080000000000000000 0xffffffffffffffdf704020edfefffffffffffff)
-    (c443 : Cover 156 0x402040000000000000000 0xffffffffffffffbf6040206f7fbffffffffffff)
-    (c444 : Cover 156 0x402020000000000000000 0xffffffffffffff7f4040202fdfeffffffffffff) : OMA.R_Green14_W_3_13_R1.H2 := by
-  intro r j hlo hhi hr hb
-  change Goal r
-  apply Classical.byContradiction
-  intro hn
-  rcases cases_for hn hlo hhi hr hb with ⟨g,u,S,hg,hg',hu,hu',h⟩|⟨g,S,hg,hg',h⟩
-  · exact (noSmall c212 c213 c214 c215 c216 c237 c240 c244 c248 c252 c255 c256 c272 c273 c274 c275 c276 c285 c291 c296 c300 c304 c305 c306 c327 c330 c331 c332 c333 c342 c347 c354 c357 c359 c362 c365 c376 c377 c378 c379 c380 c389 c392 c395 c398 c399 c400 c401 c413 c414 c415 c416 c417 c427 c431 c434 c438 c441 c443 c444) g u hg hg' hu hu' h
-  · exact noLarge longGap g hg h
 
 namespace OMA.GreenH2Windows
 private def ClosedOpt : Option State → Prop
@@ -1303,29 +526,6 @@ private def advanceOne (pick : Nat → Nat) : Nat → Bool → State → Option 
         let p := pick rest
         some (if direction then rightStep s p else leftStep s p)
 
-set_option maxRecDepth 20000 in
-private theorem advanceOne_sound (pick : Nat → Nat) (fuel : Nat) (s : State)
-    (hl : ClosedOpt (advanceOne pick fuel false s)) (hr : ClosedOpt (advanceOne pick fuel true s)) :
-    Closed s := by
-  induction fuel generalizing s with
-  | zero => exact hl
-  | succ k ih =>
-    let i := splitSlot s
-    let v := live s i
-    let forced := leftStep s (pointIndex v)
-    change ClosedOpt (if v = 0 then none else if v = 1 <<< (5 * pointIndex v)
-      then advanceOne pick k false forced else some (leftStep s (pick v))) at hl
-    change ClosedOpt (if v = 0 then none else if v = 1 <<< (5 * pointIndex v)
-      then advanceOne pick k true forced else some (rightStep s (pick v))) at hr
-    by_cases empty : v = 0
-    · exact emptyCover s i empty
-    · rw [if_neg empty] at hl hr
-      by_cases one : v = 1 <<< (5 * pointIndex v)
-      · rw [if_pos one] at hl hr
-        exact forcedCover s i _ one (ih forced hl hr)
-      · rw [if_neg one] at hl hr
-        exact splitCover s (pick v) hl hr
-
 private def walkList (pick : Nat → Nat) (seed : State) : List Bool → Option State
   | [] => some seed
   | direction :: path =>
@@ -1333,24 +533,6 @@ private def walkList (pick : Nat → Nat) (seed : State) : List Bool → Option 
 
 private structure Branch (pick : Nat → Nat) (seed : State) (path : List Bool) : Prop where
   closed : ClosedOpt (walkList pick seed path)
-
-private theorem bind_fork (f g : State → Option State)
-    (joiner : ∀ s, ClosedOpt (f s) → ClosedOpt (g s) → Closed s) :
-    ∀ o : Option State, ClosedOpt (o.bind f) → ClosedOpt (o.bind g) → ClosedOpt o
-  | none, _, _ => True.intro
-  | some s, hl, hr => joiner s hl hr
-
-
-private theorem forkList {pick : Nat → Nat} {seed : State} (path : List Bool)
-    (left : Branch pick seed (false :: path))
-    (right : Branch pick seed (true :: path)) :
-    Branch pick seed path := by
-  have hleft : ClosedOpt
-      ((walkList pick seed path).bind (advanceOne pick 162 false)) := left.closed
-  have hright : ClosedOpt
-      ((walkList pick seed path).bind (advanceOne pick 162 true)) := right.closed
-  exact ⟨bind_fork _ _ (advanceOne_sound pick 162) (walkList pick seed path) hleft hright⟩
-
 
 private def bits : Nat → Nat → List Bool
   | 0, _ => []
@@ -1670,11 +852,6 @@ private def legalRow (n : Nat) (i : Fin 2093) : Nat :=
 private def legalWord (n : Nat) :=
   (List.finRange 2093).foldr (fun i w => legalRow n i ||| w) 0
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private theorem legalWords : ∀ j : Fin 5, masks[j.val]! = legalWord (156+j.val) := by
-  decide +kernel
-
 private theorem legalFold (n k : Nat) (l : List (Fin 2093))
     (h : (l.foldr (fun i w => legalRow n i ||| w) 0).testBit k = true) : validBit n k := by
   induction l with
@@ -1689,15 +866,6 @@ private theorem legalFold (n k : Nat) (l : List (Fin 2093))
         exact ⟨i, eq.symm, eq ▸ yes.1, yes.2⟩
       · simp at row
     · exact ih tail
-
-private theorem activeValid {s : State} (hn : 156 ≤ s.2.2 ∧ s.2.2 ≤ 160)
-    (k : Nat) (hk : (active s).testBit k = true) : validBit s.2.2 k := by
-  simp only [active, Nat.testBit_and, Bool.and_eq_true] at hk
-  let j : Fin 5 := ⟨s.2.2-156, by omega⟩
-  have hr := legalWords j
-  change masks[s.2.2-156]! = legalWord (156+(s.2.2-156)) at hr
-  rw [show 156+(s.2.2-156) = s.2.2 by omega] at hr
-  exact legalFold _ _ _ (hr ▸ hk.1)
 
 private theorem landSubset (z t k : Nat) (h : (Nat.land z t).testBit k = true) :
     z.testBit k = true := by
@@ -1820,17 +988,6 @@ private theorem adviceFork_zero {next : AdviceWorker} (zero : AdviceZero next) (
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 60000000 in
-private theorem adviceThird_zero {next : AdviceWorker} (zero : AdviceZero next) (rest q2 z a m : Nat) :
-    adviceThird next rest q2 z a m 0 = 0 := by
-  simp only [adviceThird, Bool.cond_eq_ite]
-  split
-  · exact adviceFork_zero zero _ _ _ _ _
-  · split
-    · rfl
-    · exact adviceFork_zero zero _ _ _ _ _
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem adviceStep_zero {next : AdviceWorker} (zero : AdviceZero next) : AdviceZero (adviceStep next) := by
   intro z a m
   simp only [adviceStep, Bool.cond_eq_ite]
@@ -1839,13 +996,6 @@ private theorem adviceStep_zero {next : AdviceWorker} (zero : AdviceZero next) :
   · split
     · exact adviceRed_zero zero _ _ _ _ _
     · exact adviceFork_zero zero _ _ _ _ _
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private theorem adviceLoop_zero (fuel : Nat) : AdviceZero (adviceLoop fuel) := by
-  induction fuel with
-  | zero => intro z a m; rfl
-  | succ fuel ih => exact adviceStep_zero ih
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 60000000 in
@@ -1961,117 +1111,10 @@ private theorem thirdMask_subset (a first second : Nat)
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 60000000 in
-private theorem adviceStep_sound {n : Nat} (window : 156 ≤ n ∧ n ≤ 160)
-    (next : AdviceWorker) (sound : AdviceSound n next) (zero : AdviceZero next) :
-    AdviceSound n (adviceStep next) := by
-  intro z a m tape valid yes R hb hn hit hm ha
-  let q := primMin z (Nat.sub high (Nat.land (Nat.mul a convolution) fieldMask))
-  let rest := reverseRest q a
-  let q2 := Nat.land q (Nat.sub q 1)
-  let tail := Nat.shiftRight tape 1
-  let suffix := Nat.shiftRight tail 1
-  have qValid (k : Nat) (h : q.testBit k = true) : validBit n k :=
-    valid k (primMinSubset _ _ _ h)
-  have restHit (h : q ≠ 0) := reverseRest_hits R n q a window h qValid hit hb ha
-  have fork (q' tape' : Nat) (h : q' ≠ 0) (qv : ∀ k, q'.testBit k = true → validBit n k)
-      (ng : reverseRest q' a &&& (reverseRest q' a - 1) ≠ 0) (flip : Bool)
-      (ok : adviceFork next (reverseRest q' a) z a m tape' flip ≠ 0) : False := by
-    obtain ⟨t, ht, hbit⟩ := reverseRest_hits R n q' a window h qv hit hb ha
-    exact adviceFork_sound sound zero valid ng R hb hn hit hm ha t ht hbit ok
-  simp only [adviceStep, Bool.cond_eq_ite] at yes
-  split at yes
-  · rename_i h0
-    have nq : q ≠ 0 := by intro h; exact yes (by simp [q] at h; simp [q,h])
-    obtain ⟨t, _, hbit⟩ := restHit nq
-    change Nat.beq rest 0 = true at h0
-    change rest.testBit (5*t) = true at hbit
-    simp [Nat.eq_of_beq_eq_true h0] at hbit
-  · rename_i h0
-    change Nat.beq rest 0 ≠ true at h0
-    have nz : rest ≠ 0 := by intro h; exact h0 (by simp [h])
-    have nq : q ≠ 0 := by intro h; apply nz; simp [rest,reverseRest,h]
-    split at yes
-    · rename_i he
-      obtain ⟨t, ht, hbit⟩ := restHit nq
-      change Nat.beq (rest &&& (rest-1)) 0 = true at he
-      obtain ⟨k,hk⟩ := (Nat.and_sub_one_eq_zero_iff_isPowerOfTwo nz).mp (Nat.eq_of_beq_eq_true he)
-      have kt : k = 5*t := by simpa [rest,hk,Nat.testBit_two_pow] using hbit
-      have rt : rest = 1 <<< (5*t) := by simp [hk,kt,Nat.shiftLeft_eq]
-      have er : hotPoint rest = t := rt ▸ hotRows ⟨t,Nat.lt_succ_of_le (hb t ht)⟩
-      change adviceRed next (hotPoint rest) rest z a m tape ≠ 0 at yes
-      rw [er,rt] at yes
-      exact adviceRed_sound sound valid yes R hb hn hit hm ha ht
-    · rename_i he
-      change Nat.beq (rest &&& (rest-1)) 0 ≠ true at he
-      have ng : rest &&& (rest-1) ≠ 0 := by intro h; exact he (by simp [h])
-      split at yes
-      · exact fork q tail nq qValid ng false yes
-      · have q2Valid (k : Nat) (h : q2.testBit k = true) := qValid k (landSubset _ _ _ h)
-        split at yes
-        · split at yes
-          · exact fork q suffix nq qValid ng true yes
-          · rename_i h2
-            change Nat.beq q2 0 ≠ true at h2
-            have nq2 : q2 ≠ 0 := by intro h; exact h2 (by simp [h])
-            split at yes
-            · exact yes rfl
-            · rename_i hrest
-              exact fork q2 suffix nq2 q2Valid
-                (fun h => hrest (by change Nat.beq (reverseRest q2 a &&& (reverseRest q2 a-1)) 0 = true; simp [h])) false yes
-        · let first := adviceSignature rest
-          let second := adviceSignature (reverseRest q2 a)
-          let q3 := thirdMask a first second 2093 (q2 &&& (q2-1))
-          change adviceThird next rest q2 z a m suffix ≠ 0 at yes
-          simp only [adviceThird, Bool.cond_eq_ite] at yes
-          split at yes
-          · exact fork q suffix nq qValid ng true yes
-          · rename_i h3
-            change Nat.beq q3 0 ≠ true at h3
-            have nq3 : q3 ≠ 0 := by intro h; exact h3 (by simp [h])
-            have q3Valid (k : Nat) (h : q3.testBit k = true) :=
-              q2Valid k (landSubset _ _ _ (thirdMask_subset _ _ _ _ _ _ h))
-            split at yes
-            · exact yes rfl
-            · rename_i hrest
-              exact fork q3 suffix nq3 q3Valid
-                (fun h => hrest (by change Nat.beq (reverseRest q3 a &&& (reverseRest q3 a-1)) 0 = true; simp [h])) false yes
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private theorem adviceLoop_sound {n : Nat} (window : 156 ≤ n ∧ n ≤ 160) (fuel : Nat) :
-    AdviceSound n (adviceLoop fuel) := by
-  induction fuel with
-  | zero => intro z a m tape valid yes; exact False.elim (yes rfl)
-  | succ fuel ih => exact adviceStep_sound window _ ih (adviceLoop_zero fuel)
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private def adviceOpt (tape : Nat) : Option State → Bool
   | none => Nat.beq tape (nat_lit 1)
   | some s => decide (156 ≤ s.2.2 ∧ s.2.2 ≤ 160) &&
       Nat.beq (adviceLoop (nat_lit 162) (active s) s.1.2 (pack s.1.1) tape) (nat_lit 1)
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private theorem adviceOpt_sound (tape : Nat) {o : Option State}
-    (ok : adviceOpt tape o = true) : ClosedOpt o := by
-  cases o with
-  | none => trivial
-  | some s =>
-    change (decide (156 ≤ s.2.2 ∧ s.2.2 ≤ 160) &&
-      Nat.beq (adviceLoop 162 (active s) s.1.2 (pack s.1.1) tape) 1) = true at ok
-    obtain ⟨hn,hs⟩ := Bool.and_eq_true_iff.mp ok
-    have hwindow := of_decide_eq_true hn
-    have nz : adviceLoop 162 (active s) s.1.2 (pack s.1.1) tape ≠ 0 := by
-      rw [Nat.eq_of_beq_eq_true hs]; decide
-    intro R hb hnt hit hm ha
-    exact adviceLoop_sound hwindow 162 _ _ _ _ (activeValid hwindow) nz R hb hnt hit (pack_good hm) ha
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private theorem advised (s : State) (d p tape : Nat)
-    (ok : adviceOpt tape (walkList medianPoint s (bits d p)) = true) : At s d p :=
-  ⟨adviceOpt_sound tape ok⟩
 
 section
 set_option maxRecDepth 20000 in
@@ -3805,13 +2848,6 @@ private def sharedBoundaryRows159_0 : List (Nat × SharedGapBoundary.Row) := com
 (70,7,0x642e73534a08736158328d614a243f154a328b732e0800003a2e),
 (70,7,0x642e73534a08736158328d614a243f154a328b732e0800003a2e)
 ]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem sharedBoundaryRefute159_0 (hm : m ∈ commonCatalog)
-    (hcolor : SharedGapBoundary.Contains R 0 m) (ht : SharedGapBoundary.NoTriple R)
-    (hg : SharedGapBoundary.Gap R 0) (hw : SharedGapBoundary.WindowMeets 159 R) : False := by
-  apply SharedGapBoundary.rows_sound (rows := sharedBoundaryRows159_0) (by decide +kernel) ?_ hcolor ht hg hw
-  exact SharedGapBoundary.row_for_model hm (rows := sharedBoundaryRows159_0) (by decide +kernel)
 private def sharedBoundaryRows159_2 : List (Nat × SharedGapBoundary.Row) := commonCatalog.zip [
 (1,8,0x3f1d3f250000682a5d2528172417351d2a18240e1d1725176935),
 (1,8,0x3f1d3f2500002807240728175b0718072a18240e1d1725176935),
@@ -3874,14 +2910,6 @@ private def sharedBoundaryRows159_2 : List (Nat × SharedGapBoundary.Row) := com
 (72,7,0x663075554c0a75635a348f634c2641174c348d75300a00003c30),
 (72,7,0x663075554c0a75635a348f634c2641174c348d75300a00003c30)
 ]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem sharedBoundaryRefute159_2 (hm : m ∈ commonCatalog)
-    (hcolor : SharedGapBoundary.Contains R 2 m) (ht : SharedGapBoundary.NoTriple R)
-    (hg : SharedGapBoundary.Gap R 2) (hw : SharedGapBoundary.WindowMeets 159 R) : False := by
-  apply SharedGapBoundary.rows_sound (rows := sharedBoundaryRows159_2) (by decide +kernel) ?_ hcolor ht hg hw
-  exact SharedGapBoundary.row_for_model hm (rows := sharedBoundaryRows159_2) (by decide +kernel)
-
 end
 
 private def GapEvidence (K : (Nat → Prop) → Prop) (g : Nat) : Prop :=
