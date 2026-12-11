@@ -1,0 +1,15 @@
+{
+  "id": "circle-graph-three-coloring-complexity",
+  "title": "Polynomial-time 3-coloring of circle graphs",
+  "statement": "An input is a cyclic order of $2n$ distinct endpoints paired into $n$ chords. Two chords are adjacent if their endpoints alternate in that order. Does a deterministic algorithm running in time polynomial in $n$ decide whether the chords can be assigned three colors so that adjacent chords receive different colors?",
+  "why_open": "Sergey Pupyrev's Open Problems in Linear Graph Layouts lists this as the complexity of fixed-order 3-stack layout, equivalent to 3-coloring circle graphs. Dujmović and Wood asked for a polynomial-time algorithm in their 2004 survey. Bachmann, Rutter, and Stumpf showed that Unger's claimed algorithm can accept a non-3-colorable circle graph. Ajaykrishnan E S, Ganian, Lokshtanov, and Surianarayanan gave a deterministic quasi-polynomial algorithm. The Graph Drawing 2026 follow-up by Ganian, Mauve, and Surianarayanan benchmarks that algorithm and still lists polynomial-time solvability as open.",
+  "references": [
+    "https://spupyrev.github.io/layoutproblems.html#3-coloring-circle-graphs",
+    "https://doi.org/10.46298/dmtcs.317",
+    "https://doi.org/10.7155/jgaa.v28i1.2991",
+    "https://doi.org/10.1137/1.9781611978964.6",
+    "https://doi.org/10.4230/LIPIcs.GD.2026.29"
+  ],
+  "fields": ["Graph Theory", "Combinatorics"],
+  "proposer": "rpinho"
+}
