@@ -1,0 +1,17 @@
+{
+  "id": "mse5090254-prime-square-uniqueness",
+  "title": "A unique square in the prime quadratic family from A145016",
+  "statement": "Let $p\\ge17$ be a prime congruent to $1$ modulo $4$ such that $p-\\lfloor\\sqrt p\\rfloor^2$ is a square. Prove that there is exactly one integer $x$ with $1\\le x\\le\\lfloor p/2\\rfloor$ for which $p^2+x(p-x)$ is a square.",
+  "why_open": "The source poses the exact uniqueness assertion and has no posted answer. The comments suggest a sum-of-two-squares reformulation. Combining that reformulation with a modulus-p-squared argument proves the conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/5090254"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "user929945"
+  ],
+  "year": 2025
+}
