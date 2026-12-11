@@ -1,14 +1,6 @@
 import OMAStatements.S_mo_472112
-import Mathlib
 
 open OMA.S_mo_472112
 
-theorem OMA.solution : type_of% @OMA.S_mo_472112.main := by
-  intro p d hd a ha P evalTop
-  have he : P.support.filter (fun e => pontryaginDegree e = 2 * d - 1) = ∅ := by
-    apply Finset.eq_empty_iff_forall_notMem.mpr
-    intro e hm
-    have h := (Finset.mem_filter.mp hm).2
-    unfold pontryaginDegree at h
-    omega
-  simp [topPart, he]
+theorem OMA.solution : type_of% @OMA.S_mo_472112.main := fun p d hd a ha P evalTop => by
+  rw [show topPart (2 * d - 1) P = 0 from Finset.sum_eq_zero fun e he => absurd (Finset.mem_filter.1 he).2 (by unfold pontryaginDegree; omega), map_zero]
