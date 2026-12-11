@@ -1,0 +1,18 @@
+{
+  "id": "mse-4567487-exponential-root",
+  "title": "The positive-root threshold for a two-term exponential equation",
+  "statement": "For $a\\in(0,1)$ and $b\\in(0,1/2)$, does the equation $2(1+a)^x=2^x(a^{bx}+a^{(1-b)x})$ have a positive real solution exactly when $b<(log(1+a)-log 2)/log a$? If a solution exists, is it unique?",
+  "why_open": "The original conjectures the precise threshold from asymptotics and numerical examples and asks for a formal proof. The post has no answer.",
+  "references": [
+    "https://math.stackexchange.com/questions/4567487/solution-space-for-exponential-function"
+  ],
+  "fields": [
+    "Real Functions",
+    "Analysis"
+  ],
+  "authors": [
+    "Andreas"
+  ],
+  "year": 2022,
+  "proposer": "JJYYY-JJY"
+}
