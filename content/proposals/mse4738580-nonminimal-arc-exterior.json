@@ -1,0 +1,17 @@
+{
+  "id": "mse4738580-nonminimal-arc-exterior",
+  "title": "Inclusion-minimal circular arc and exterior point for planar triples",
+  "statement": "Let $F$ be a closed circular arc of angle $240^\\circ$. Say a plane set is universal if it contains a similar image of every set of three distinct points, including collinear triples. Does there exist a point $P$ exterior to the circle such that $F\\cup\\{P\\}$ is inclusion-minimal among universal sets?",
+  "why_open": "The original post conjectures minimality after adjoining an exterior point in a suitable region. Its arc-only and ray-and-point claims are different cases. The arc-and-exterior-point claim has no posted resolution.",
+  "references": [
+    "https://math.stackexchange.com/questions/4738580"
+  ],
+  "fields": [
+    "Geometry"
+  ],
+  "authors": [
+    "Calder Ruhl Hansen"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
