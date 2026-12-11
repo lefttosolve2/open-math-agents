@@ -1,24 +1,24 @@
 import OMAStatements.S_mse_3616238
-import Mathlib
-
-open OMA.S_mse_3616238
 
 theorem OMA.solution : type_of% @OMA.S_mse_3616238.main := by
   intro h N
-  let b : Fin 2 → ℕ := ![0, 2]
-  have hadm : ∀ p : ℕ, p.Prime → ∃ n : ℕ, ∀ i : Fin 2, ¬ p ∣ 1 * n + b i := by
+  let b : Fin 2 → ℕ := fun i => if i = 0 then 0 else 2
+  have admissible : ∀ p : ℕ, p.Prime → ∃ n : ℕ, ∀ i : Fin 2, ¬ p ∣ 1 * n + b i := by
     intro p hp
-    by_cases he : p = 3
+    by_cases h3 : p = 3
     · subst p
       refine ⟨2, ?_⟩
       intro i
-      fin_cases i <;> decide
+      fin_cases i <;> norm_num [b]
     · refine ⟨1, ?_⟩
       intro i
       fin_cases i
-      · simpa [b] using hp.not_dvd_one
+      · change ¬ p ∣ 1
+        exact fun hd => hp.ne_one (Nat.dvd_one.mp hd)
       · change ¬ p ∣ 3
-        intro hd
-        exact he ((Nat.dvd_prime (by decide : Nat.Prime 3)).mp hd |>.resolve_left hp.ne_one)
-  obtain ⟨n, hn, hall⟩ := h 2 (fun _ => 1) b (by simp) hadm N
-  exact ⟨n, hn, by simpa [b] using hall 0, by simpa [b] using hall 1⟩
+        exact fun hd => h3 ((Nat.dvd_prime_two_le Nat.prime_three hp.two_le).mp hd)
+  obtain ⟨n, hn, hprime⟩ :=
+    h 2 (fun _ => 1) b (fun _ => Nat.zero_lt_one) admissible N
+  refine ⟨n, hn, ?_, ?_⟩
+  · simpa [b] using hprime (0 : Fin 2)
+  · simpa [b] using hprime (1 : Fin 2)
