@@ -1,0 +1,19 @@
+{
+  "id": "even-exponential-energy-monotonicity",
+  "title": "Monotone critical exponents for the even symmetric exponential-energy branch",
+  "statement": "For $m\\ge2$, consider the configuration with $m-1$ points at each endpoint of $[0,1]$ and two symmetric points $a,1-a$. Its energy is the sum of $e^{-|x_i-x_j|^q}$ over unordered index pairs. The exponent where its best energy first equals that of the balanced endpoint configuration is strictly increasing in $m$ and tends to the exponent $q_*$ determined by $2e^{-2^{-q_*}}=1+e^{-1}$.",
+  "why_open": "Appendix A.2 of Emmerich's arXiv:2603.28179v2 conjectures monotonicity for the critical exponents estimated numerically in Section 5.2. The energies in that section are explicit, but their optimized crossings are compared only numerically.",
+  "references": [
+    "https://arxiv.org/html/2603.28179v2",
+    "https://arxiv.org/abs/2603.28179v2"
+  ],
+  "fields": [
+    "Analysis",
+    "Calculus of Variations"
+  ],
+  "authors": [
+    "Michael T. M. Emmerich"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
