@@ -1,0 +1,18 @@
+{
+  "id": "mse5097514-bipartite-degree-good-edges",
+  "title": "Maximum number of good edges in a bipartite graph with sides 25 and 26",
+  "statement": "Let $G=(U,V,E)$ be a simple bipartite graph with $|U|=25$, $|V|=26$, $|E|=105$, and no isolated vertices. An edge $uv$, where $u\\in U$ and $v\\in V$, is good when $\\deg(u)>\\deg(v)$. What is the maximum possible number of good edges? The source conjectures that the maximum is $84$.",
+  "why_open": "The source explicitly asks to determine the maximum and reports a construction with 84 good edges. It has no answers or comments giving the optimum.",
+  "references": [
+    "https://math.stackexchange.com/questions/5097514"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Racunity"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
