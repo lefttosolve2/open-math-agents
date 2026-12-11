@@ -1,0 +1,18 @@
+{
+  "id": "mse-3576594",
+  "title": "A weighted tripartite matching conjecture with a doubled third part",
+  "statement": "Let $X,Y,Z$ have respectively $n,n,2n$ vertices. Give every hyperedge a positive weight so that the incident weights sum to $1/n$ at each vertex in $X$ or $Y$ and to $1/(2n)$ at each vertex in $Z$. Must the tripartite hypergraph contain a matching of size $n$?",
+  "why_open": "The source refutes the equal-part version and explicitly conjectures a matching after doubling the third part. No answers give a proof or counterexample to the doubled version.",
+  "references": [
+    "https://math.stackexchange.com/questions/3576594/extending-a-theorem-from-bipartite-graphs-to-tripartite-hypergraphs"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Erel Segal-Halevi"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2020
+}
