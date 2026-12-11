@@ -1,0 +1,18 @@
+{
+  "id": "bivariate-catalan-triangle",
+  "title": "Wirdane's bivariate Catalan triangle conjecture",
+  "statement": "Let T be the triangle in two variables q and p with T(0,0)=1, T(n,0)=q raised to the binomial coefficient (n choose 2), and zero entries outside the triangle. For 1 through n, column k of row n is the preceding entry plus q^(n-k-1) p^k T(n-1,k), interpreting the extra term as zero at k=n. For every n at least 1 and every column k from 0 to n, T(n,k) equals the sum of q raised to the inversion count times p raised to the coinversion count over the 312-avoiding permutations of n elements whose maximum occurs in one of the first k+1 positions. A coinversion is a pair of increasing entries in increasing positions.",
+  "why_open": "Wirdane states this bivariate identity as Conjecture 5.4 and lists it among the open problems. The cited companion manuscript is listed as in preparation. This proof uses deletion and insertion of the maximum to establish the two weights simultaneously.",
+  "references": [
+    "https://arxiv.org/html/2605.14682#S5",
+    "https://arxiv.org/abs/2605.14682"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Youssouf Wirdane"
+  ],
+  "year": 2026
+}
