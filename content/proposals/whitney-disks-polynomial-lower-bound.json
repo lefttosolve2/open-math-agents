@@ -1,0 +1,23 @@
+{
+  "id": "whitney-disks-polynomial-lower-bound",
+  "title": "A polynomial lower bound for the Whitney disk embedding",
+  "statement": "For persistence diagrams $A$ and $B$ with at most $n$ particles each, there is a positive $c(n)\\geq 1/\\operatorname{poly}(n)$ such that the Whitney disk embedding satisfies $\\|\\Lambda(A)-\\Lambda(B)\\|\\geq c(n)\\operatorname{OT}_1(A,B)$. Here the embedding reads disks of radius equal to the center's diagonal distance in the ground infinity norm.",
+  "why_open": "Bagchi, Majhi, Mitra, Shiu and Virk pose this polynomial lower bound in Conjecture 5.9 of arXiv:2612.06154v1. They establish the upper bound and lower bounds in cases such as one-point diagrams, splits and clusters small relative to their height, leaving arbitrary finite diagrams open.",
+  "references": [
+    "https://arxiv.org/html/2612.06154v1#S5.SS2",
+    "https://arxiv.org/abs/2612.06154v1"
+  ],
+  "fields": [
+    "Geometry",
+    "Measure & Integration"
+  ],
+  "authors": [
+    "Pramita Bagchi",
+    "Sushovan Majhi",
+    "Atish Mitra",
+    "Gary Shiu",
+    "Žiga Virk"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
