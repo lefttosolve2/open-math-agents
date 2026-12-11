@@ -1,10 +1,10 @@
 # Bounds on the Shastry–Sutherland dimer phase boundary
 
-The interval is [66561/102400, 68543/100000]. The lower endpoint is about 0.650009765625 and the upper endpoint is 0.68543. Each tightens the best pending endpoint found at the time of this run.
+The interval is [8321/12800, 17135619/25000000]. The lower endpoint is about 0.650078125 and the upper endpoint is 0.68542476. Each tightens the best pending endpoint found at the time of this run.
 
-The cluster checker and proof below follow ajghergich's PR #240507, commit `075667a92368328ba2000cd4beea7a4d656b2638`. The new cluster adds one unit to the numerator of the first triangle weight on the same denominator 51200. This increases the coupling by 1/102400. Exact wallpaper summation, the singlet kernel, and all positivity residuals are checked for the perturbed operator. [Original cluster verifier](https://github.com/lefttosolve2/open-math-agents/pull/240507)
+The cluster checker and proof below follow ajghergich's PR #240507, commit `075667a92368328ba2000cd4beea7a4d656b2638`. The new cluster adds eight units to the numerator of the first triangle weight on the same denominator 51200. This increases the coupling by 1/102400. Exact wallpaper summation, the singlet kernel, and all positivity residuals are checked for the perturbed operator. [Original cluster verifier](https://github.com/lefttosolve2/open-math-agents/pull/240507)
 
-The tiled state and all verified energy calculations below are from Hrishikesh Huilgolkar's PR #245869, commit `e7d306b44713b73f20ef6c9d4315a482f6c6cef7`. The state and gate parameters stay fixed and its strict energy test is rerun at 68543/100000. Both code paths use one numerical-library thread. [Original tiled-state verifier](https://github.com/lefttosolve2/open-math-agents/pull/245869)
+The tiled state and all verified energy calculations below are from Hrishikesh Huilgolkar's PR #245869, commit `e7d306b44713b73f20ef6c9d4315a482f6c6cef7`. The state and gate parameters stay fixed and its strict energy test is rerun at 17135619/25000000. Both code paths use one numerical-library thread. [Original tiled-state verifier](https://github.com/lefttosolve2/open-math-agents/pull/245869)
 
 ## Lower certificate and lattice decomposition
 
@@ -29,7 +29,7 @@ The proof does not rely on this construction. The checker tests the 13 integer t
 
 ## Exact local operator and lattice sum
 
-Let \(K\) be the weighted sum of the 142 operators plus \(D(O)\), and \(g_*=66561/102400\). The checker builds the 23 rational local tables of the 142 operators as in the \(16/25\) certificate. The original tables come from \(\mathbf S_i\cdot\mathbf S_j=P_{ij}/2-I/4\), where \(P_{ij}\) swaps spin factors. Twelve six-site overlap directions use a projected site permutation or a signed triplet hop times a spectator triplet projector. For each six-site table the checker verifies Hermiticity, commutation with magnetization and total spin raising, and annihilation of the local dimer product. For each direction it verifies that its signed ordered placements are invariant under the patch symmetries and cancel in the lattice sum.
+Let \(K\) be the weighted sum of the 142 operators plus \(D(O)\), and \(g_*=8321/12800\). The checker builds the 23 rational local tables of the 142 operators as in the \(16/25\) certificate. The original tables come from \(\mathbf S_i\cdot\mathbf S_j=P_{ij}/2-I/4\), where \(P_{ij}\) swaps spin factors. Twelve six-site overlap directions use a projected site permutation or a signed triplet hop times a spectator triplet projector. For each six-site table the checker verifies Hermiticity, commutation with magnetization and total spin raising, and annihilation of the local dimer product. For each direction it verifies that its signed ordered placements are invariant under the patch symmetries and cancel in the lattice sum.
 
 The checker sums the full weighted operator, including the eight placements of \(O\), over the eight point actions modulo translations by \(2\mathbb Z^2\). It expands each dimer triangle into two spin dot products and accounts for the sign of a hop when a point action reverses a dimer. The result has coefficient 4 on the two dimer-triplet projector classes and \(4g_*\) on the eight square-bond classes. Every other coefficient vanishes exactly.
 
@@ -59,9 +59,11 @@ For each row \(i\) in every block it verifies \(\sum_j|R_{ij}|<\mu s_i\). Theref
 
 ## Energy bounds and replay
 
-The lattice sum yields energy per site at least \(-3/8\) on every such torus at \(g_*=66561/102400\). The product of dimer singlets attains \(-3/8\). At \(g=0\) the shifted Hamiltonian is the sum of the dimer triplet projectors, and at every coupling between 0 and \(g_*\) it is a convex combination of the two positive endpoints, so the dimer product stays a ground state. This equality persists in the thermodynamic energy density, so \(g_d\ge66561/102400\). The Néel product state has energy per site \(1/8-g/2\), below \(-3/8\) for every \(g>1\), which proves the upper endpoint.
+The lattice sum yields energy per site at least \(-3/8\) on every such torus at \(g_*=8321/12800\). The product of dimer singlets attains \(-3/8\). At \(g=0\) the shifted Hamiltonian is the sum of the dimer triplet projectors, and at every coupling between 0 and \(g_*\) it is a convex combination of the two positive endpoints, so the dimer product stays a ground state. This equality persists in the thermodynamic energy density, so \(g_d\ge8321/12800\). The Néel product state has energy per site \(1/8-g/2\), below \(-3/8\) for every \(g>1\), which proves the upper endpoint.
 
 ## Upper certificate from the tiled trial state
+
+The exact upper interval endpoints of the dimer and square-bond energies give an affine upper bound in the positive coupling. The verifier checks a strictly negative square-bond slope, computes its rational crossing with −3/8, then rounds up strictly on a grid of spacing 10^−8 and checks the resulting energy again.
 
 ## 2. Disjoint 4-Spin Cayley Seam Dressing on a $96 \times 6$ Periodic Tiling
 

@@ -4212,8 +4212,8 @@ def verify_positive(matrix, sizes, denominator, shift):
 def setup():
     data = dict(CERTIFICATE_DATA)
     data["numerators"] = list(data["numerators"])
-    data["numerators"][4] += 1
-    data["g"] = str(Fraction(data["g"]) + Fraction(1, 2 * data["weight_denominator"]))
+    data["numerators"][4] += 8
+    data["g"] = str(Fraction(data["g"]) + Fraction(8, 2 * data["weight_denominator"]))
     sites = tuple(site for dimer in DIMERS for site in dimer_sites(dimer))
     permutations = patch_permutations(sites)
     specs, nums = data["specs"], data["numerators"]
@@ -5942,7 +5942,6 @@ def certify_upper_bound():
     g_opt = 0.684
     D_schedule = [48, 96, 176, 256]
     n_lanc_sched = [7, 8, 9, 11]
-    g_hi = Fraction(68543, 100000)
 
     gate_params = {
         "HE": [Fraction(1, 200), Fraction(-31, 1000), Fraction(7, 1000), Fraction(0)],
@@ -6200,6 +6199,13 @@ def certify_upper_bound():
 
     sq_ps = sq_ival.scale(Fraction(1, N))
     dm_ps = dm_ival.scale(Fraction(1, N))
+    slope = sq_ps.hi()
+    require(slope < 0, "certified square-bond slope must be negative")
+    crossing = (Fraction(-3, 8) - dm_ps.hi()) / slope
+    require(crossing > 0, "certified crossing must be positive")
+    grid = 10**8
+    floor = (crossing.numerator * grid) // crossing.denominator
+    g_hi = Fraction(floor + 1, grid)
     e_total = dm_ps + sq_ps.scale(g_hi)
     e_upper = e_total.hi()
     require(e_upper < Fraction(-3, 8), f"Energy upper {float(e_upper):.12f} not below -3/8")
