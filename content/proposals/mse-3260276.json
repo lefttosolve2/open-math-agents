@@ -1,0 +1,18 @@
+{
+  "id": "mse-3260276",
+  "title": "An affinely self-similar noncollinear planar set is unbounded",
+  "statement": "Suppose that for every invertible affine transformation $T$ of the plane, there is a Euclidean similarity $S$ with $S(T(X))=X$. If $X$ is not contained in a line, must it be infinite and must it be unbounded?",
+  "why_open": "Both claims are explicitly conjectured in the 2019 Math StackExchange question, which has no answers. The related MathOverflow question concerns examples and stabilizers.",
+  "references": [
+    "https://math.stackexchange.com/questions/3260276/subsets-of-plane-similar-to-any-of-their-affine-images",
+    "https://mathoverflow.net/questions/375339/which-subsets-of-the-plane-are-similar-to-all-their-affine-images"
+  ],
+  "fields": [
+    "Geometry"
+  ],
+  "authors": [
+    "Bartek"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2019
+}
