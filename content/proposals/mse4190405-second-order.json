@@ -1,0 +1,16 @@
+{
+  "id": "mse4190405-second-order",
+  "title": "Metamorphy's second-order asymptotic for the running standard deviation",
+  "statement": "Let $\\lambda_1=1$ and let $\\lambda_{n+1}$ be the population standard deviation of $\\lambda_1,\\dots,\\lambda_n$. Let $\\alpha\\in(0,1/2)$ solve $\\alpha^2=(1-2\\alpha)(1-\\alpha)^2$, put $\\beta=\\alpha/2-(1-3\\alpha^2)/7$ and $\\rho=(1-\\alpha)(3-2\\alpha)$. There is a $\\gamma>0$ such that $n^\\alpha\\lambda_n/\\gamma=1+\\beta/n+O(n^{-\\rho})$.",
+  "why_open": "Vincent Granville asked about the leading term, which has already been proved. In the original discussion, metamorphy conjectured the first relative correction and then the sharper remainder exponent. The existing Left to Solve proofs give the leading asymptotic, and the original discussion supplies neither a proof of the correction nor a bound on its remainder.",
+  "references": [
+    "https://math.stackexchange.com/questions/4190405/asymptotic-behavior-of-recurrence-x-n1-mboxstdevx-1-dots-x-n",
+    "https://math.stackexchange.com/questions/4190405#comment9458344_4190405",
+    "https://math.stackexchange.com/questions/4190405#comment9458386_4190405",
+    "https://github.com/lefttosolve2/open-math-agents/pull/9188"
+  ],
+  "fields": ["Sequences & Series", "Analysis"],
+  "authors": ["metamorphy"],
+  "year": 2022,
+  "proposer": "JJYYY-JJY"
+}
