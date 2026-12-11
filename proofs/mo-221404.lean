@@ -40,27 +40,6 @@ theorem morreyExponent_ofReal (n : ℕ) {p : ℝ} (hp : 0 ≤ p) :
     morreyExponent n (ENNReal.ofReal p) = 1 - (n : ℝ) / p := by
   simp [morreyExponent, ENNReal.toReal_ofReal hp]
 
-/-- If `0 < n` and `n < p` (including `p = ∞`), the Morrey exponent is positive. -/
-theorem morreyExponent_pos {n : ℕ} {p : ℝ≥0∞}
-    (hn : 0 < n) (hp : (n : ℝ≥0∞) < p) :
-    0 < morreyExponent n p := by
-  by_cases hpTop : p = ∞
-  · simp [hpTop]
-  · have hpReal : (n : ℝ) < p.toReal := by
-      simpa using ENNReal.toReal_strict_mono hpTop hp
-    have hpReal0 : 0 < p.toReal :=
-      (Nat.cast_pos.mpr hn).trans hpReal
-    simp only [morreyExponent]
-    exact sub_pos.mpr ((div_lt_one hpReal0).2 hpReal)
-
-/-- In one dimension the Morrey exponent `1 - 1/p` is positive for every `p > 1`. -/
-theorem morreyExponent_one_pos {p : ℝ≥0∞} (hp : (1 : ℝ≥0∞) < p) :
-    0 < morreyExponent 1 p := by
-  apply morreyExponent_pos Nat.zero_lt_one
-  simpa using hp
-
-/-- The real-exponent form of `morreyExponent_pos`: if `0 < n` and `n < p` for real `p`, then
-`1 - n / p > 0`. -/
 theorem morreyExponent_ofReal_pos {n : ℕ} {p : ℝ} (hn : 0 < n) (hp : (n : ℝ) < p) :
     0 < morreyExponent n (ENNReal.ofReal p) := by
   have hp0 : 0 < p := lt_trans (Nat.cast_pos.mpr hn) hp
@@ -373,22 +352,6 @@ theorem enorm_sub_ballAverage_le_morreyPotential
       exact lintegral_enorm_sub_center_le_morreyPotential u hu x (by positivity)
     _ = _ := by rw [← mul_assoc, hcoefficient]
 
-/-- The same-ball point-to-average potential estimate.
-
-For a point `x` in the closed ball `B̄(c,R)`, the oscillation from the ball average is controlled
-by the Riesz potential of `|Du|` over `B(c,R)`.  This is the multidimensional segment-averaging
-theorem in the proof of Evans §5.6.2, Theorem 4.
-
-`enorm_sub_ballAverage_le_morreyPotential` proves the enlarged-ball form needed for Morrey's
-inequality. The predicate records the same-ball estimate used by the conditional
-theorems; the main theorem does not assume it, and the predicate alone does not encode Hölder
-continuity. -/
-def HasBallAveragePotentialBound (u : (Euc n) → ℝ) (A : ℝ≥0∞) : Prop :=
-  ∀ ⦃c : (Euc n)⦄ ⦃R : ℝ⦄ ⦃x : (Euc n)⦄,
-    0 < R → x ∈ Metric.closedBall c R →
-      ‖u x - (⨍ z in Metric.ball c R, u z ∂volume)‖ₑ ≤
-        A * ∫⁻ z in Metric.ball c R, ‖fderiv ℝ u z‖ₑ * morreyKernel x z
-
 end MultidimensionalFinite
 
 open MeasureTheory Set
@@ -398,26 +361,6 @@ section MultidimensionalFinite
 
 variable {n : ℕ}
 
-/-- The `L^q` estimate for the singular kernel on a ball that is used in Evans §5.6.2.
-
-If `p` and `q` are Hölder conjugates and `p > n`, polar integration gives this property with a
-constant depending only on `n` and `p`.  The theorem
-`hasMorreyKernelBound_of_holderConjugate` below proves it from the exact centered-ball integral. -/
-def HasMorreyKernelBound (p q : ℝ) (K : ℝ≥0∞) : Prop :=
-  ∀ ⦃c : (Euc n)⦄ ⦃R : ℝ⦄ ⦃x : (Euc n)⦄,
-    0 < R → x ∈ Metric.closedBall c R →
-      (∫⁻ z in Metric.ball c R, morreyKernel x z ^ q) ^ (1 / q) ≤
-        K * ENNReal.ofReal R ^ morreyExponent n (ENNReal.ofReal p)
-
-/-- Exact radial integral underlying the finite-exponent Morrey kernel estimate.
-
-For `n > 0` and `(n - 1)q < n`, the singularity
-`|z-x|^((1-n)q)` is locally integrable, and its integral over a ball centered at the
-singularity is
-
-`n |B(0,1)| S^(n-(n-1)q) / (n-(n-1)q)`.
-
-This is the polar-integration calculation in Evans §5.6.2. -/
 theorem integral_morreyKernelPower_ball
     (hn : 0 < n) {q S : ℝ} (hcritical : (n - 1 : ℝ) * q < n) (hS : 0 < S)
     (x : (Euc n)) :
@@ -615,91 +558,6 @@ theorem lintegral_morreyKernel_rpow_ball_center_root
   rw [← ENNReal.ofReal_rpow_of_nonneg hS.le hbeta.le]
   rw [← ENNReal.rpow_mul, hexponent]
 
-/-- The explicit constant obtained by enlarging an off-center radius-`R` ball
-to the radius-`2R` ball centered at the kernel singularity. -/
-def morreyKernelConstant (n : ℕ) (q : ℝ) : ℝ≥0∞ :=
-  ENNReal.ofReal
-      ((n : ℝ) * volume.real (Metric.ball (0 : (Euc n)) 1) /
-          ((n : ℝ) - (n - 1 : ℝ) * q) *
-        2 ^ ((n : ℝ) - (n - 1 : ℝ) * q)) ^ (1 / q)
-
-/-- The multidimensional kernel hypothesis in Evans's Morrey proof holds
-unconditionally for Hölder-conjugate `p,q` with `p>n`.
-
-The proof uses `lintegral_morreyKernel_rpow_ball_center`, the inclusion
-`B(c,R) ⊆ B(x,2R)` for `x ∈ B̄(c,R)`, and the conjugacy identity
-`1/p + 1/q = 1`.  Thus the constant depends only on `n` and the conjugate
-exponents, not on the ball or its center. -/
-theorem hasMorreyKernelBound_of_holderConjugate
-    (hn : 0 < n) {p q : ℝ} (hp : (n : ℝ) < p)
-    (hpq : p.HolderConjugate q) :
-    HasMorreyKernelBound (n := n) p q (morreyKernelConstant n q) := by
-  have hq0 : 0 < q := hpq.symm.pos
-  have hp0 : 0 < p := lt_trans (Nat.cast_pos.mpr hn) hp
-  have hcritical : (n - 1 : ℝ) * q < n := by
-    rw [hpq.conjugate_eq]
-    calc
-      (n - 1 : ℝ) * (p / (p - 1)) =
-          ((n - 1 : ℝ) * p) / (p - 1) := by ring
-      _ < n := (div_lt_iff₀ hpq.sub_one_pos).2 (by nlinarith)
-  have hbeta : 0 < (n : ℝ) - (n - 1 : ℝ) * q :=
-    sub_pos.mpr hcritical
-  have hexponent :
-      ((n : ℝ) - (n - 1 : ℝ) * q) * (1 / q) =
-        morreyExponent n (ENNReal.ofReal p) := by
-    rw [morreyExponent, ENNReal.toReal_ofReal hp0.le]
-    have hconj := hpq.one_div_add_one_div
-    field_simp [hpq.ne_zero, hpq.symm.ne_zero] at hconj ⊢
-    nlinarith
-  intro c R x hR hx
-  have hsubset : Metric.ball c R ⊆ Metric.ball x (2 * R) := by
-    intro z hz
-    have hzc : dist z c < R := hz
-    have hcx : dist c x ≤ R := by
-      simpa [dist_comm] using hx
-    have hzx : dist z x ≤ dist z c + dist c x := dist_triangle _ _ _
-    exact lt_of_le_of_lt hzx (by linarith)
-  have hintegral :
-      (∫⁻ z in Metric.ball c R, morreyKernel x z ^ q) ≤
-        ∫⁻ z in Metric.ball x (2 * R), morreyKernel x z ^ q :=
-    lintegral_mono' (Measure.restrict_mono hsubset le_rfl) le_rfl
-  have hconstNonneg :
-      0 ≤ (n : ℝ) * volume.real (Metric.ball (0 : (Euc n)) 1) /
-          ((n : ℝ) - (n - 1 : ℝ) * q) *
-        2 ^ ((n : ℝ) - (n - 1 : ℝ) * q) := by positivity
-  have hscale :
-      (n : ℝ) * volume.real (Metric.ball (0 : (Euc n)) 1) /
-            ((n : ℝ) - (n - 1 : ℝ) * q) *
-          (2 * R) ^ ((n : ℝ) - (n - 1 : ℝ) * q) =
-        ((n : ℝ) * volume.real (Metric.ball (0 : (Euc n)) 1) /
-            ((n : ℝ) - (n - 1 : ℝ) * q) *
-          2 ^ ((n : ℝ) - (n - 1 : ℝ) * q)) *
-        R ^ ((n : ℝ) - (n - 1 : ℝ) * q) := by
-    rw [Real.mul_rpow (by positivity : (0 : ℝ) ≤ 2) hR.le]
-    ring
-  calc
-    (∫⁻ z in Metric.ball c R, morreyKernel x z ^ q) ^ (1 / q) ≤
-        (∫⁻ z in Metric.ball x (2 * R), morreyKernel x z ^ q) ^ (1 / q) :=
-      ENNReal.rpow_le_rpow hintegral (one_div_nonneg.mpr hq0.le)
-    _ = (ENNReal.ofReal
-          ((n : ℝ) * volume.real (Metric.ball (0 : (Euc n)) 1) /
-              ((n : ℝ) - (n - 1 : ℝ) * q) *
-            (2 * R) ^ ((n : ℝ) - (n - 1 : ℝ) * q))) ^ (1 / q) := by
-      rw [lintegral_morreyKernel_rpow_ball_center hn hcritical
-        (mul_pos zero_lt_two hR) x]
-    _ = morreyKernelConstant n q *
-          ENNReal.ofReal R ^ morreyExponent n (ENNReal.ofReal p) := by
-      rw [hscale, ENNReal.ofReal_mul hconstNonneg]
-      rw [ENNReal.mul_rpow_of_nonneg _ _ (one_div_nonneg.mpr hq0.le)]
-      change morreyKernelConstant n q *
-          (ENNReal.ofReal
-            (R ^ ((n : ℝ) - (n - 1 : ℝ) * q))) ^ (1 / q) =
-        morreyKernelConstant n q *
-          ENNReal.ofReal R ^ morreyExponent n (ENNReal.ofReal p)
-      congr 1
-      rw [← ENNReal.ofReal_rpow_of_nonneg hR.le hbeta.le]
-      rw [← ENNReal.rpow_mul, hexponent]
-
 end MultidimensionalFinite
 
 open MeasureTheory Set
@@ -731,91 +589,6 @@ private theorem enorm_sub_le_two_mul_of_le {a b c : ℝ} {B : ℝ≥0∞} (ha : 
         simpa only [edist_eq_enorm_sub] using edist_triangle_right b a c
     _ ≤ 2 * B := (add_le_add hb ha).trans_eq (two_mul B).symm
 
-/-- **Multidimensional finite-exponent Morrey estimate** (Evans, PDE, §5.6.2, Theorem 4).
-
-Let `1 ≤ n < p < ∞` and let `q` be conjugate to `p`.  If the same-ball
-point-to-average estimate and the kernel estimate hold with constants `A` and `K`, then every
-pair of points satisfies
-
-`|u(y)-u(x)| ≤ 2 A K ‖Du‖_{Lᵖ((Euc n))} |y-x|^(1-n/p)`.
-
-The proof compares both points to the average on the same `n`-dimensional ball and applies
-Hölder's inequality to the Riesz kernels.  The unconditional enlarged-ball theorem below has
-no geometric assumptions and an explicit dimension-dependent factor in its constant. -/
-theorem enorm_sub_le_eLpNorm_fderiv_mul_rpow_of_ballPotential
-    (u : (Euc n) → ℝ) (hu : ContDiff ℝ 1 u)
-    {p q : ℝ} (hn : 0 < n) (hp : (n : ℝ) < p)
-    (hpq : p.HolderConjugate q) {A K : ℝ≥0∞}
-    (hpotential : HasBallAveragePotentialBound u A)
-    (hkernel : HasMorreyKernelBound (n := n) p q K)
-    (x y : (Euc n)) :
-    ‖u y - u x‖ₑ ≤
-      2 * A * K * eLpNorm (fderiv ℝ u) (ENNReal.ofReal p) volume *
-        ENNReal.ofReal ‖y - x‖ ^ morreyExponent n (ENNReal.ofReal p) := by
-  by_cases hxy : x = y
-  · subst y
-    simp
-  have hp0 : 0 < p := lt_trans (Nat.cast_pos.mpr hn) hp
-  let R : ℝ := dist x y
-  have hR : 0 < R := dist_pos.mpr hxy
-  -- every point of `closedBall x R` is close to the average: potential, Hölder, kernel bound
-  have hpot {a : (Euc n)} (ha : a ∈ Metric.closedBall x R) :
-      ‖u a - (⨍ z in Metric.ball x R, u z ∂volume)‖ₑ ≤
-        A * (morreyGradientSeminorm u p *
-          (K * ENNReal.ofReal R ^ morreyExponent n (ENNReal.ofReal p))) := by
-    refine (hpotential hR ha).trans (mul_le_mul_right ?_ A)
-    refine (ENNReal.lintegral_mul_le_Lp_mul_Lq _ hpq
-      (hu.continuous_fderiv one_ne_zero).enorm.aemeasurable
-      (ENNReal.continuous_rpow_const.comp
-        (continuous_id.sub continuous_const).enorm).aemeasurable).trans ?_
-    gcongr
-    · exact ENNReal.rpow_le_rpow (lintegral_mono' Measure.restrict_le_self le_rfl)
-        (one_div_nonneg.mpr hp0.le)
-    · exact hkernel hR ha
-  calc ‖u y - u x‖ₑ
-      ≤ 2 * (A * (morreyGradientSeminorm u p *
-          (K * ENNReal.ofReal R ^ morreyExponent n (ENNReal.ofReal p)))) :=
-        enorm_sub_le_two_mul_of_le (hpot (by simp [R, hR.le])) (hpot (by simp [R, dist_comm]))
-    _ = 2 * A * K * morreyGradientSeminorm u p *
-          ENNReal.ofReal R ^ morreyExponent n (ENNReal.ofReal p) := by ring
-    _ = 2 * A * K * eLpNorm (fderiv ℝ u) (ENNReal.ofReal p) volume *
-          ENNReal.ofReal ‖y - x‖ ^ morreyExponent n (ENNReal.ofReal p) := by
-      rw [morreyGradientSeminorm_eq_eLpNorm u hp0]
-      simp [R, dist_eq_norm, norm_sub_rev]
-
-/-- Conditional multidimensional Morrey estimate in which the kernel
-bound is discharged by polar integration.  Callers supply only the
-same-ball point-to-average estimate.  Use
-`enorm_sub_le_eLpNorm_fderiv_mul_rpow` for the unconditional result. -/
-theorem enorm_sub_le_eLpNorm_fderiv_mul_rpow_of_potentialBound
-    (u : (Euc n) → ℝ) (hu : ContDiff ℝ 1 u)
-    {p q : ℝ} (hn : 0 < n) (hp : (n : ℝ) < p)
-    (hpq : p.HolderConjugate q) {A : ℝ≥0∞}
-    (hpotential : HasBallAveragePotentialBound u A)
-    (x y : (Euc n)) :
-    ‖u y - u x‖ₑ ≤
-      2 * A * morreyKernelConstant n q *
-          eLpNorm (fderiv ℝ u) (ENNReal.ofReal p) volume *
-        ENNReal.ofReal ‖y - x‖ ^ morreyExponent n (ENNReal.ofReal p) :=
-  enorm_sub_le_eLpNorm_fderiv_mul_rpow_of_ballPotential
-    u hu hn hp hpq hpotential
-      (hasMorreyKernelBound_of_holderConjugate hn hp hpq) x y
-
-/-- **Multidimensional finite-exponent Morrey estimate** for every `C¹` function
-(Evans, PDE, §5.6.2, Theorem 4).
-
-For `1 ≤ n < p < ∞`, every `C¹` real-valued function on `(Euc n)` satisfies
-
-`|u(y)-u(x)| ≤ C(n,p) ‖Du‖_{Lᵖ} |y-x|^(1-n/p)`.
-
-No geometric potential hypothesis remains.  The proof combines
-`enorm_sub_ballAverage_le_morreyPotential`, Hölder's inequality, and the
-exact polar integral of the Morrey kernel.  The explicit constant below
-includes the enlargement factors `2^n` and `2^(1-n/p)`.
-
-This is the global `C¹((Euc n))` estimate.  Extending it to a Hölder representative
-of an arbitrary `W^{1,p}` class on a bounded `C¹` domain is outside this
-theorem's scope. -/
 theorem enorm_sub_le_eLpNorm_fderiv_mul_rpow
     (u : (Euc n) → ℝ) (hu : ContDiff ℝ 1 u)
     {p q : ℝ} (hn : 0 < n) (hp : (n : ℝ) < p)
@@ -870,40 +643,6 @@ theorem enorm_sub_le_eLpNorm_fderiv_mul_rpow
       rw [morreyGradientSeminorm_eq_eLpNorm u hp0]
       simp [R, dist_eq_norm, norm_sub_rev]
 
-/-- Real-valued compact-support form of the multidimensional finite-`p` Morrey estimate
-(Evans §5.6.2, Theorem 4).
-
-Compact support is used here to prove, rather than assume, finiteness of the global derivative
-seminorm.  The only additional hypotheses are the two geometric estimates isolated above and
-finiteness of their constants. -/
-theorem norm_sub_le_eLpNorm_fderiv_toReal_mul_rpow_of_ballPotential
-    (u : (Euc n) → ℝ) (hu : ContDiff ℝ 1 u) (hcompact : HasCompactSupport u)
-    {p q : ℝ} (hn : 0 < n) (hp : (n : ℝ) < p)
-    (hpq : p.HolderConjugate q) {A K : ℝ≥0∞}
-    (hA : A ≠ ∞) (hK : K ≠ ∞)
-    (hpotential : HasBallAveragePotentialBound u A)
-    (hkernel : HasMorreyKernelBound (n := n) p q K)
-    (x y : (Euc n)) :
-    |u y - u x| ≤
-      2 * A.toReal * K.toReal *
-        (eLpNorm (fderiv ℝ u) (ENNReal.ofReal p) volume).toReal *
-          ‖y - x‖ ^ morreyExponent n (ENNReal.ofReal p) := by
-  have hgradientFinite : eLpNorm (fderiv ℝ u) (ENNReal.ofReal p) volume ≠ ∞ :=
-    ((hu.continuous_fderiv one_ne_zero).memLp_of_hasCompactSupport
-      (hcompact.fderiv ℝ)).eLpNorm_ne_top
-  have hdistanceFinite :
-      ENNReal.ofReal ‖y - x‖ ^ morreyExponent n (ENNReal.ofReal p) ≠ ∞ :=
-    ENNReal.rpow_ne_top_of_nonneg (morreyExponent_ofReal_pos hn hp).le ENNReal.ofReal_ne_top
-  have hreal := ENNReal.toReal_mono (by finiteness)
-    (enorm_sub_le_eLpNorm_fderiv_mul_rpow_of_ballPotential u hu hn hp hpq hpotential hkernel x y)
-  rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_mul,
-    ENNReal.toReal_mul, ← ENNReal.toReal_rpow] at hreal
-  simpa [ENNReal.toReal_ofReal (norm_nonneg _), Real.norm_eq_abs] using hreal
-
-/-- Finite real-valued form of the unconditional multidimensional Morrey
-estimate.  Compact support is used only to establish finiteness of the global
-`Lᵖ` norm of `Du`; no point-to-average or kernel hypothesis is supplied by the
-caller. -/
 theorem norm_sub_le_eLpNorm_fderiv_toReal_mul_rpow
     (u : (Euc n) → ℝ) (hu : ContDiff ℝ 1 u)
     (hcompact : HasCompactSupport u)

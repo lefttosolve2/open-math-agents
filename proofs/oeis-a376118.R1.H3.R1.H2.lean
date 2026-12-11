@@ -127,42 +127,6 @@ theorem covers {p q : Nat} {key reps : List Nat} (m : Models p key reps) (same :
   rw [getD_is_get ds _ (by simpa [ds] using hk)]
   simpa only [ds, List.getElem_map] using w.symm
 
-/-- The threshold discards only numbers shorter than the original digit pattern. -/
-def boundedChoices (key : List Nat) (k : Nat) :=
-  (choices key k).filter (fun q => decide (10^key.length ≤ 10*q))
-
-def exclusions (p : Nat) : List Nat → List Nat → Bool
-  | [], [] => true
-  | x::xs, d::ds => (x == p || (1 < d && d < x && x%d == 0)) && exclusions p xs ds
-  | _, _ => false
-
-theorem exclusion_sound {p q : Nat} (xs factors : List Nat) (ok : exclusions p xs factors = true)
-    (mem : q ∈ xs) (prime : q.Prime) : q = p := by
-  induction xs generalizing factors with
-  | nil => simp at mem
-  | cons x xs ih =>
-    cases factors with
-    | nil => simp [exclusions] at ok
-    | cons d ds =>
-      simp only [exclusions, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
-        decide_eq_true_eq] at ok
-      rcases List.mem_cons.mp mem with rfl | ht
-      · rcases ok.1 with h | ⟨⟨h1,h2⟩,h3⟩
-        · exact h
-        · rcases (Nat.dvd_prime prime).mp (Nat.dvd_of_mod_eq_zero h3) with h | h <;> omega
-      · exact ih ds ok.2 ht
-
-theorem term_of_cert {p : Nat} (key reps factors : List Nat) (hp : p.Prime)
-    (pal : (Nat.digits 10 p).reverse = Nat.digits 10 p) (m : Models p key reps)
-    (check : exclusions p (boundedChoices key reps.length) factors = true) : IsTerm p := by
-  refine ⟨hp, pal, fun q hq same => ?_⟩
-  apply exclusion_sound _ _ check _ hq
-  apply List.mem_filter.mpr
-  refine ⟨covers m same, ?_⟩
-  simp only [decide_eq_true_eq]
-  rw [m.len, same.1]
-  exact Nat.base_pow_length_digits_le _ _ (by decide) hq.ne_zero
-
 end CryptPrime
 
 namespace CryptPrime
@@ -290,14 +254,6 @@ theorem decomposeKeys (k r : Nat) : keysOf (k+r) = (keysOf k).flatMap (extension
 def Captures (keys : List (List Nat)) (hits : List Nat) :=
   ∀ t ∈ keys, ∀ p : Nat, IsTerm p → signature (Nat.digits 10 p) = mirror t → p ∈ hits
 
-theorem fullFromPrefixes {k r h : Nat} {hits : List Nat} (hcount : h+1 = k+r)
-    (allKeys : ∀ pre ∈ keysOf k, Captures (extensions k r pre) hits)
-    {p : Nat} (hp : IsTerm p) (hl : (Nat.digits 10 p).length=2*h+1) : p ∈ hits := by
-  obtain ⟨t,ht,hs⟩ := odd_key hp hl
-  rw [hcount,decomposeKeys] at ht
-  obtain ⟨pre,hm,he⟩ := List.mem_flatMap.mp ht
-  exact allKeys pre hm t he p hp hs
-
 end CryptPrime
 
 namespace CryptPrime
@@ -398,8 +354,6 @@ def peelSmallAux : List Nat → Nat → List Nat → List Nat × Nat
     let (e,q) := strip p 80 n
     peelSmallAux ps q (List.replicate e p ++ acc)
 
-
-
 def peelBig : Nat → Nat → Nat → List Nat × Nat
   | 0,n,b => (if n=1 then [] else [n],b)
   | fuel+1,n,b =>
@@ -449,7 +403,6 @@ theorem smallPrime_sound {n : Nat} (ok : smallPrime n = true) : n.Prime := by
   simp only [smallPrime,Bool.and_eq_true,decide_eq_true_eq] at ok
   apply Nat.prime_def_le_sqrt.mpr
   exact ⟨ok.1,fun k lower upper => noDivisors_sound ok.2 lower (by omega)⟩
-
 
 abbrev Trial := List (Nat × List Nat)
 
@@ -563,13 +516,7 @@ def verify (trial : Trial) (base : Nat) : Nat → (n : Nat) → Nat → Option (
             vs.primes q (by simpa using hq)) ok⟩
         else return none
 
-/-- Any successful witness is a proof of actual primality. -/
-theorem witnessed {trial : Trial} {base fuel n bits : Nat}
-    (ok : (verify trial base fuel n bits).isSome = true) : n.Prime :=
-  ((verify trial base fuel n bits).get ok).prime
-
 end CryptPrime.Stream
-
 
 namespace CompactPainting
 
@@ -766,7 +713,6 @@ def singleRow (t : List Nat) (a : Nat) (pr : Verified a) : Option (RowProof t) :
         scan_sound xs run (forward_covers h.1 same hq) hq⟩ h.2.1)
   else none
 
-
 def rankValid (t : List Nat) (r : Nat) := CompactPainting.check (scanKey t) (assignment t.eraseDups.length r)
 
 theorem rankShape {t : List Nat} {r : Nat} (canonical : signature t=t) (valid : rankValid t r = true) :
@@ -820,7 +766,6 @@ def runRows (trial : Trial) : (ts : List (List Nat)) → Nat → Option (BlockPr
 
 end CryptPrime.Stream
 
-
 namespace CryptPrime.Stream
 open OMA.S_oeis_a376118
 
@@ -840,46 +785,9 @@ theorem boundedFrame_sound {trial : Trial} {keys : List (List Nat)} {ans : List 
     intro t ht p hp eq
     simpa using List.all_eq_true.mp h.1 p (r.upper t ht p hp eq)
 
-def checkGroup (trial : Trial) (answers : List Nat) (width : Nat) : List Nat → List (List Nat) → Bool
-  | [],ts => ts.isEmpty
-  | b::bs,ts => boundedFrame trial (ts.take width) answers b &&
-      checkGroup trial answers width bs (ts.drop width)
-
-theorem checkGroup_sound {trial : Trial} {answers : List Nat} {width : Nat} (bs : List Nat) (ts : List (List Nat))
-    (ok : checkGroup trial answers width bs ts = true) : Captures ts answers := by
-  induction bs generalizing ts with
-  | nil =>
-    have empty : ts=[] := by simpa [checkGroup] using ok
-    subst ts
-    intro t impossible
-    simp at impossible
-  | cons b bs ih =>
-    simp only [checkGroup,Bool.and_eq_true] at ok
-    intro t ht p hp he
-    have hmem : t ∈ ts.take width ++ ts.drop width := by simpa only [List.take_append_drop] using ht
-    rcases List.mem_append.mp hmem with m | m
-    · exact boundedFrame_sound ok.1 t m p hp he
-    · exact ih (ts.drop width) ok.2 t m p hp he
-
 def readPrefix : Nat → Nat → List Nat
   | 0,_ => []
   | k+1,b => if b ≤ 1 then [] else b%8 :: readPrefix k (b/8)
-
-abbrev Entry := Nat × List Nat
-
-def goodEntry (trial : Trial) (answers : List Nat) (cut depth width : Nat) (e : Entry) :=
-  checkGroup trial answers width e.2 (extensions cut depth (readPrefix 10 e.1))
-
-theorem prefixCoverage {trial : Trial} {answers : List Nat} {cut depth width j : Nat}
-    (eqLen : j+1=cut+depth) (rows : List Entry)
-    (complete : rows.map (fun e => readPrefix 10 e.1) = keysOf cut)
-    (all : ∀ e ∈ rows, goodEntry trial answers cut depth width e = true)
-    {p : Nat} (hp : IsTerm p) (hl : (Nat.digits 10 p).length=2*j+1) : p ∈ answers := by
-  apply fullFromPrefixes eqLen _ hp hl
-  intro pre hpre
-  rw [← complete] at hpre
-  obtain ⟨e,he,rfl⟩ := List.mem_map.mp hpre
-  exact checkGroup_sound _ _ (all e he)
 
 theorem goodAppend {α : Type} {f : α → Bool} {xs ys : List α}
     (l : ∀ x ∈ xs, f x = true) (r : ∀ x ∈ ys, f x = true) :
@@ -927,29 +835,7 @@ theorem symbolsCount {p : Nat} {t : List Nat} (h : signature (Nat.digits 10 p) =
     (Nat.digits 10 p).toFinset.card = t.toFinset.card := by
   rw [← signature_card,h,mirror_set]
 
-def selectGroup (trial : Trial) (answers : List Nat) (mode : Nat → Bool)
-    (cut depth width : Nat) (e : Entry) :=
-  checkGroup trial answers width e.2
-    ((extensions cut depth (readPrefix 10 e.1)).filter (fun t => mode t.toFinset.card))
-
-theorem selectedPrefixCoverage {trial : Trial} {answers : List Nat} {cut depth width j : Nat} {mode : Nat → Bool}
-    (eqLen : j+1=cut+depth) (rows : List Entry)
-    (complete : rows.map (fun e => readPrefix 10 e.1) = keysOf cut)
-    (all : ∀ e ∈ rows, selectGroup trial answers mode cut depth width e = true)
-    {p : Nat} (hp : IsTerm p) (hl : (Nat.digits 10 p).length=2*j+1)
-    (selected : mode (Nat.digits 10 p).toFinset.card = true) : p ∈ answers := by
-  obtain ⟨t,ht,sig⟩ := odd_key hp hl
-  rw [eqLen,decomposeKeys] at ht
-  obtain ⟨pre,hm,he⟩ := List.mem_flatMap.mp ht
-  rw [← complete] at hm
-  obtain ⟨e,mem,rfl⟩ := List.mem_map.mp hm
-  have ok := checkGroup_sound _ _ (all e mem)
-  have belongs : t ∈ (extensions cut depth (readPrefix 10 e.1)).filter (fun w => mode w.toFinset.card) :=
-    List.mem_filter.mpr ⟨he,symbolsCount sig ▸ selected⟩
-  exact ok t belongs p hp sig
-
 end CryptPrime.Stream
-
 
 namespace CryptPrime
 open OMA.S_oeis_a376118
@@ -965,83 +851,10 @@ theorem prefix_subset {k d : Nat} {pre t : List Nat} (h : t ∈ extensions k d p
     obtain ⟨a, _, rfl⟩ := List.mem_map.mp hf
     exact fun _ hx => ih he (List.mem_append_left _ hx)
 
-theorem keys_length {k : Nat} {pre : List Nat} (hp : pre ∈ keysOf k) : pre.length = k := by
-  induction k generalizing pre with
-  | zero => simpa [keysOf] using hp
-  | succ k ih =>
-    obtain ⟨t, ht, hm⟩ := List.mem_flatMap.mp hp
-    obtain ⟨a, _, rfl⟩ := List.mem_map.mp hm
-    simp [ih ht]
-
-theorem take_extension {k d : ℕ} {pre t : List ℕ} (h : t ∈ extensions k d pre)
-    (hk : pre.length = k) : t.take k = pre := by
-  induction d generalizing k pre with
-  | zero =>
-    simp only [extensions, List.mem_singleton] at h
-    subst t
-    simp [← hk]
-  | succ d ih =>
-    obtain ⟨f, hf, he⟩ := List.mem_flatMap.mp h
-    obtain ⟨a, _, rfl⟩ := List.mem_map.mp hf
-    have hlen : (pre++[a]).length = k+1 := by simp [hk]
-    have z := congrArg (List.take k) (ih he hlen)
-    simpa [List.take_take, Nat.min_eq_left (Nat.le_succ k), ← hk] using z
-
-theorem sig_take (w : List Nat) (k : ℕ) : signature (w.take k) = (signature w).take k := by
-  change (w.take k).map (w.take k).idxOf = (w.map w.idxOf).take k
-  rw [← List.map_take]
-  apply List.map_congr_left
-  intro a ha
-  have he : w.idxOf a = (w.take k).idxOf a := by
-    conv_lhs => rw [← List.take_append_drop k w]
-    exact List.idxOf_append_of_mem ha
-  exact he.symm
-
-theorem half_prefix {p j k : ℕ} {pre t : List ℕ} (hkey : signature (Nat.digits 10 p) = mirror t)
-    (ht : t ∈ extensions k j pre) (hk : pre.length = k) (hkt : k ≤ t.length) :
-    signature ((Nat.digits 10 p).take k) = pre := by
-  rw [sig_take, hkey, mirror, List.take_append_of_le_length hkt, take_extension ht hk]
-
 end CryptPrime
 
 namespace CryptPrime.Stream
 open OMA.S_oeis_a376118
-
-theorem prefixCoverageOn {trial : Trial} {answers : List Nat} {cut depth width j : Nat}
-    {mode : Nat → Bool} {prefMode : List Nat → Bool} (eqLen : j+1=cut+depth)
-    (rows : List Entry)
-    (complete : rows.map (fun e => readPrefix 10 e.1) = (keysOf cut).filter prefMode)
-    (all : ∀ e ∈ rows, selectGroup trial answers mode cut depth width e = true)
-    {p : Nat} (hp : IsTerm p) (hl : (Nat.digits 10 p).length=2*j+1)
-    (selected : mode (Nat.digits 10 p).toFinset.card = true)
-    (usePrefix : ∀ pre ∈ keysOf cut, ∀ t ∈ extensions cut depth pre,
-      signature (Nat.digits 10 p) = mirror t → prefMode pre = true) : p ∈ answers := by
-  obtain ⟨t,ht,sig⟩ := odd_key hp hl
-  rw [eqLen,decomposeKeys] at ht
-  obtain ⟨pre,hm,he⟩ := List.mem_flatMap.mp ht
-  have hmem : pre ∈ (keysOf cut).filter prefMode :=
-    List.mem_filter.mpr ⟨hm,usePrefix pre hm t he sig⟩
-  rw [← complete] at hmem
-  obtain ⟨e,mem,rfl⟩ := List.mem_map.mp hmem
-  have ok := checkGroup_sound _ _ (all e mem)
-  have belongs : t ∈ (extensions cut depth (readPrefix 10 e.1)).filter (fun w => mode w.toFinset.card) :=
-    List.mem_filter.mpr ⟨he,symbolsCount sig ▸ selected⟩
-  exact ok t belongs p hp sig
-
-theorem eleven : IsTerm 11 := by
-  refine ⟨by decide, by decide, fun q hq same => ?_⟩
-  have len : (Nat.digits 10 q).length = 2 := same.1.symm.trans (by decide)
-  have eq := (same.2 0 1 (by decide) (by decide)).mp (by decide)
-  have pal : (Nat.digits 10 q).reverse = Nat.digits 10 q := by
-    obtain ⟨a,b,ab⟩ := List.length_eq_two.mp len
-    rw [ab] at eq ⊢
-    have hab : a = b := by simpa using eq
-    subst b
-    rfl
-  obtain h | h := hq.eq_one_or_self_of_dvd _
-    (Nat.eleven_dvd_of_palindrome (List.Palindrome.of_reverse_eq pal) (by rw [len]; decide))
-  · omega
-  · exact h.symm
 
 end CryptPrime.Stream
 namespace CryptPrime.Stream

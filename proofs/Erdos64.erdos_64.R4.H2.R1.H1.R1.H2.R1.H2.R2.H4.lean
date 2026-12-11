@@ -1,10 +1,8 @@
 import OMAReductions.R_Erdos64_erdos_64_R4_H2_R1_H1_R1_H2_R1_H2_R2
 import Mathlib
 
-
 /- Standalone replay of the UniqueTwo/triple dodecagon-chain scout.
 All new source declarations retain their explicit cubic, girth, and uniqueness assumptions. -/
-
 
 -- Source: girth12-q2/CleanDodecagonChain.lean
 
@@ -181,7 +179,6 @@ theorem cycle32_of_clean_chain {V : Type*} {G : SimpleGraph V}
 
 end CleanDodecagonChain
 
-
 -- Source: girth12-q2/ShortDetourCycle.lean
 
 namespace ShortDetourCycle
@@ -225,7 +222,6 @@ theorem cycle12_through_edge_of_short_detour {V : Type*} {G : SimpleGraph V}
 
 end ShortDetourCycle
 
-
 -- Source: girth12-q2/DodecagonArcs.lean
 
 namespace DodecagonArcs
@@ -268,7 +264,6 @@ theorem exists_short_walk {V : Type*} {G : SimpleGraph V} (c : (cycleGraph 12).C
   exact ⟨k, rfl⟩
 
 end DodecagonArcs
-
 
 -- Source: girth12-q2/DodecagonSupport.lean
 
@@ -331,60 +326,12 @@ theorem exists_copy_of_cycle12 {V : Type*} {G : SimpleGraph V} {x : V}
 
 end DodecagonSupport
 
-
 -- Source: girth12-q2/OuterDodecagons.lean
 
 namespace OuterDodecagons
 open SimpleGraph
 
-/-- If every dodecagon through a connector edge must contain z, two outer
- dodecagons avoiding z and the opposite connector endpoints cannot meet. -/
-theorem disjoint_of_forced_vertex {V : Type*} {G : SimpleGraph V}
-    (hbip : G.IsBipartite)
-    (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
-    (a b : (cycleGraph 12).Copy G) {x y z : V}
-    (hx : x ∈ Set.range a) (hy : y ∈ Set.range b) (hxy : G.Adj x y)
-    (hyNotA : y ∉ Set.range a) (hxNotB : x ∉ Set.range b)
-    (hzNotA : z ∉ Set.range a) (hzNotB : z ∉ Set.range b)
-    (hforced : ∀ q : G.Walk x x, q.IsCycle → q.length = 12 →
-      s(x,y) ∈ q.edges → z ∈ q.support) :
-    Disjoint (Set.range a) (Set.range b) := by
-  classical
-  apply Set.disjoint_left.mpr
-  intro w hwa hwb
-  obtain ⟨pa, hpaLen, hpaS⟩ := DodecagonArcs.exists_short_walk a hx hwa
-  obtain ⟨pb, hpbLen, hpbS⟩ := DodecagonArcs.exists_short_walk b hy hwb
-  have hpaAvoid : s(x,y) ∉ pa.edges := by
-    intro he
-    exact hyNotA (hpaS y (pa.snd_mem_support_of_mem_edges he))
-  have hpbAvoid : s(x,y) ∉ pb.edges := by
-    intro he
-    exact hxNotB (hpbS x (pb.fst_mem_support_of_mem_edges he))
-  let p : G.Walk y x := pb.append pa.reverse
-  have hpLen : p.length ≤ 12 := by
-    simp only [p, Walk.length_append, Walk.length_reverse]
-    omega
-  have hpAvoid : s(x,y) ∉ p.edges := by
-    simp only [p, Walk.edges_append, Walk.edges_reverse, List.mem_append, List.mem_reverse]
-    exact not_or.mpr ⟨hpbAvoid, hpaAvoid⟩
-  have hpS : ∀ v ∈ p.support, v ∈ Set.range a ∨ v ∈ Set.range b := by
-    intro v hv
-    simp only [p, Walk.support_append, Walk.support_reverse, List.mem_append] at hv
-    rcases hv with hv | hv
-    · exact Or.inr (hpbS v hv)
-    · exact Or.inl (hpaS v (List.mem_reverse.mp (List.mem_of_mem_tail hv)))
-  obtain ⟨q, hq, hqLen, hqEdge, hqS⟩ :=
-    ShortDetourCycle.cycle12_through_edge_of_short_detour hbip hmin hxy p hpLen hpAvoid
-  have hz := hqS z (hforced q hq hqLen hqEdge)
-  simp only [List.mem_cons] at hz
-  rcases hz with hz | hz
-  · exact hzNotA (hz ▸ hx)
-  · rcases hpS z hz with hz | hz
-    · exact hzNotA hz
-    · exact hzNotB hz
-
 end OuterDodecagons
-
 
 -- Source: girth12-q2/LocalDodecagonChain.lean
 
@@ -401,66 +348,7 @@ lemma not_mem_other_cycle {V : Type*} {G : SimpleGraph V}
   · exact hjp (c.injective (ha0.symm.trans hi)).symm
   · exact hjq (c.injective (ha1.symm.trans hi)).symm
 
-/-- Local dodecagon-chain criterion. Outer-face disjointness follows from
-uniqueness of the central connector's dodecagon support, expressed here by
-one forced central vertex. This statement assumes no global edge coloring. -/
-theorem cycle32_of_local_unique_edge {V : Type*} {G : SimpleGraph V}
-    (hbip : G.IsBipartite)
-    (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
-    (c a b : (cycleGraph 12).Copy G)
-    (ha0 : a 0 = c 0) (ha1 : a 1 = c 1)
-    (hb0 : b 0 = c 2) (hb1 : b 1 = c 3)
-    (hac : ∀ i j, a i = c j → i = 0 ∨ i = 1)
-    (hbc : ∀ i j, b i = c j → i = 0 ∨ i = 1)
-    (hforced : ∀ q : G.Walk (c 1) (c 1), q.IsCycle → q.length = 12 →
-      s(c 1,c 2) ∈ q.edges → c 4 ∈ q.support) : cycleGraph 32 ⊑ G := by
-  have hx : c 1 ∈ Set.range a := ⟨1, ha1⟩
-  have hy : c 2 ∈ Set.range b := ⟨0, hb0⟩
-  have hxy : G.Adj (c 1) (c 2) := c.toHom.map_rel' (by decide)
-  have hnA2 := not_mem_other_cycle c a 0 1 2 ha0 ha1 hac (by decide) (by decide)
-  have hnB1 := not_mem_other_cycle c b 2 3 1 hb0 hb1 hbc (by decide) (by decide)
-  have hnA4 := not_mem_other_cycle c a 0 1 4 ha0 ha1 hac (by decide) (by decide)
-  have hnB4 := not_mem_other_cycle c b 2 3 4 hb0 hb1 hbc (by decide) (by decide)
-  have hd := OuterDodecagons.disjoint_of_forced_vertex hbip hmin a b hx hy hxy
-    hnA2 hnB1 hnA4 hnB4 hforced
-  apply CleanDodecagonChain.cycle32_of_clean_chain c a b ha0 ha1 hb0 hb1 hac hbc
-  intro i j heq
-  apply Set.disjoint_left.mp hd (show a i ∈ Set.range a from ⟨i, rfl⟩)
-  exact ⟨j, heq.symm⟩
-
-
-/-- The connector-uniqueness premise follows from having only the two displayed
-cycle supports through its first endpoint. The outer cycles need not be
-assumed disjoint. -/
-theorem cycle32_of_two_supports_at_connector {V : Type*} {G : SimpleGraph V}
-    (hbip : G.IsBipartite)
-    (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
-    (c a b : (cycleGraph 12).Copy G)
-    (ha0 : a 0 = c 0) (ha1 : a 1 = c 1)
-    (hb0 : b 0 = c 2) (hb1 : b 1 = c 3)
-    (hac : ∀ i j, a i = c j → i = 0 ∨ i = 1)
-    (hbc : ∀ i j, b i = c j → i = 0 ∨ i = 1)
-    (hcover : ∀ d : (cycleGraph 12).Copy G, c 1 ∈ Set.range d →
-      Set.range d = Set.range a ∨ Set.range d = Set.range c) : cycleGraph 32 ⊑ G := by
-  apply cycle32_of_local_unique_edge hbip hmin c a b ha0 ha1 hb0 hb1 hac hbc
-  intro q hq hlen he
-  obtain ⟨d, hd⟩ := DodecagonSupport.exists_copy_of_cycle12 q hq hlen
-  have hx : c 1 ∈ Set.range d := by
-    rw [hd]
-    exact q.start_mem_support
-  rcases hcover d hx with ha | hc
-  · have hy : c 2 ∈ Set.range d := by
-      rw [hd]
-      exact q.snd_mem_support_of_mem_edges he
-    have hn := not_mem_other_cycle c a 0 1 2 ha0 ha1 hac (by decide) (by decide)
-    exact False.elim (hn (ha ▸ hy))
-  · have hz : c 4 ∈ Set.range d := by
-      rw [hc]
-      exact ⟨4, rfl⟩
-    rwa [hd] at hz
-
 end LocalDodecagonChain
-
 
 -- Source: girth12-q2/LocalPairPropagation.lean
 
@@ -502,7 +390,6 @@ theorem ranges_eq_of_local_agreement {V : Type*} {G : SimpleGraph V}
   rw [hc, hd]
 
 end LocalPairPropagation
-
 
 -- Source: girth12-q2/InducedDodecagon.lean
 
@@ -551,7 +438,6 @@ lemma port_iff_of_range_eq {V : Type*} {G : SimpleGraph V}
   rw [port_iff_adj_mem hmin c hv, port_iff_adj_mem hmin d (heq ▸ hv), heq]
 
 end InducedDodecagon
-
 
 -- Source: girth12-q2/UniformTwoSupports.lean
 
@@ -642,7 +528,6 @@ theorem not_same_pair {V : Type*} {G : SimpleGraph V}
     (fun u huc hud w hp => hall u c d huc hud w hp)
 
 end UniformTwoSupports
-
 
 -- Source: girth12-q2/CanonicalMatching.lean
 
@@ -754,41 +639,7 @@ theorem existsUnique_common {V : Type*} [Fintype V] {G : SimpleGraph V} [Decidab
   have hz' := (hiff z).mp hz
   rwa [hw, Finset.mem_singleton] at hz'
 
-lemma common_symm {V : Type*} {G : SimpleGraph V}
-    (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
-    (htwo : TwoSupports G) {v w : V} (hvw : CommonPort G v w) : CommonPort G w v := by
-  obtain ⟨c, d, hc, hd, hne, _⟩ := htwo v
-  have hpc := hvw c hc
-  have hpd := hvw d hd
-  obtain ⟨_, i, _, hi, _⟩ := hpc
-  obtain ⟨_, j, _, hj, _⟩ := hpd
-  apply (common_iff_two hmin htwo c d ⟨i, hi⟩ ⟨j, hj⟩ hne).mpr
-  exact ⟨port_symm (hvw c hc), port_symm (hvw d hd)⟩
-
-noncomputable def partner {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hdeg : ∀ v, G.degree v = 3)
-    (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
-    (hvt : ∀ x y, ∃ e : G ≃g G, e x = y) (htwo : TwoSupports G) (v : V) : V :=
-  (existsUnique_common hdeg hmin hvt htwo v).exists.choose
-
-lemma partner_spec {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hdeg : ∀ v, G.degree v = 3)
-    (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
-    (hvt : ∀ x y, ∃ e : G ≃g G, e x = y) (htwo : TwoSupports G) (v : V) :
-    CommonPort G v (partner hdeg hmin hvt htwo v) :=
-  (existsUnique_common hdeg hmin hvt htwo v).exists.choose_spec
-
-lemma partner_involutive {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hdeg : ∀ v, G.degree v = 3)
-    (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
-    (hvt : ∀ x y, ∃ e : G ≃g G, e x = y) (htwo : TwoSupports G) :
-    Function.Involutive (partner hdeg hmin hvt htwo) := by
-  intro v
-  exact (existsUnique_common hdeg hmin hvt htwo _).unique
-    (partner_spec hdeg hmin hvt htwo _) (common_symm hmin htwo (partner_spec hdeg hmin hvt htwo v))
-
 end CanonicalMatching
-
 
 -- Source: girth12-q2/TwoCycleIntersection.lean
 
@@ -940,7 +791,6 @@ theorem shared_edge_only {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableR
     have hcLen : (walk5 c i).length = 5 := rfl
     omega
 
-
 lemma outer_indices_only {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (hdeg : ∀ v, G.degree v = 3)
     (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
@@ -954,7 +804,6 @@ lemma outer_indices_only {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableR
   · exact Or.inr (a.injective (he.trans ha1.symm))
 
 end TwoCycleIntersection
-
 
 -- Source: girth12-q2/DodecagonAlignment.lean
 
@@ -1004,88 +853,12 @@ theorem align_edge {V : Type*} {G : SimpleGraph V} (c : (cycleGraph 12).Copy G)
 
 end DodecagonAlignment
 
-
 -- Source: girth12-q2/UniformQ2Cycle32.lean
 
 namespace UniformQ2Cycle32
 open SimpleGraph LocalPairPropagation UniformTwoSupports CanonicalMatching DodecagonAlignment
 
-lemma exists_other_support {V : Type*} {G : SimpleGraph V} (htwo : TwoSupports G)
-    (c : (cycleGraph 12).Copy G) (i : Fin 12) :
-    ∃ a : (cycleGraph 12).Copy G, c i ∈ Set.range a ∧ Set.range a ≠ Set.range c := by
-  obtain ⟨a, b, ha, hb, hne, _⟩ := htwo (c i)
-  by_cases heq : Set.range a = Set.range c
-  · exact ⟨b, hb, fun he => hne (heq.trans he.symm)⟩
-  · exact ⟨a, ha, heq⟩
-
-lemma next_common_edge {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hdeg : ∀ v, G.degree v = 3)
-    (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
-    (hvt : ∀ x y, ∃ e : G ≃g G, e x = y) (htwo : TwoSupports G)
-    (c : (cycleGraph 12).Copy G) (h01 : CommonPort G (c 0) (c 1)) :
-    CommonPort G (c 2) (c 3) := by
-  obtain ⟨w, hw, _⟩ := existsUnique_common hdeg hmin hvt htwo (c 2)
-  have hpc := hw c ⟨2, rfl⟩
-  obtain ⟨r, s, hr, hs, hrs⟩ := hpc
-  have hr2 : r = 2 := c.injective hr
-  subst r
-  have hop : ∀ s : Fin 12, (cycleGraph 12).Adj 2 s → s = 1 ∨ s = 3 := by decide
-  rcases hop s hrs with rfl | rfl
-  · have hw1 : w = c 1 := hs.symm
-    subst w
-    have h10 := common_symm hmin htwo h01
-    have h12 := common_symm hmin htwo hw
-    have he : c 0 = c 2 := (existsUnique_common hdeg hmin hvt htwo (c 1)).unique h10 h12
-    have hf := c.injective he
-    exact False.elim ((by decide : (0 : Fin 12) ≠ 2) hf)
-  · simpa only [hs] using hw
-
-/-- A nonempty finite cubic vertex-transitive bipartite graph of girth at
-least twelve, with exactly two dodecagon supports through every vertex,
-contains a C32. No edge-coloring or no-C16 assumption is required. -/
-theorem cycle32_of_uniform_two_supports {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    (hdeg : ∀ v, G.degree v = 3)
-    (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
-    (hvt : ∀ x y, ∃ e : G ≃g G, e x = y) (hbip : G.IsBipartite)
-    (htwo : TwoSupports G) (v : V) : cycleGraph 32 ⊑ G := by
-  obtain ⟨c0, a0, hc0, ha0, hne0, _⟩ := htwo v
-  obtain ⟨w, hcommon, _⟩ := existsUnique_common hdeg hmin hvt htwo v
-  obtain ⟨c, hc0v, hc1w, hcRange⟩ := align_edge c0 (hcommon c0 hc0)
-  obtain ⟨a, ha0v, ha1w, haRange⟩ := align_edge a0 (hcommon a0 ha0)
-  have ha0c : a 0 = c 0 := ha0v.trans hc0v.symm
-  have ha1c : a 1 = c 1 := ha1w.trans hc1w.symm
-  have hCa : Set.range c ≠ Set.range a := by
-    intro he
-    exact hne0 (hcRange.symm.trans (he.trans haRange))
-  have h01 : CommonPort G (c 0) (c 1) := by
-    rw [hc0v, hc1w]
-    exact hcommon
-  have h23 := next_common_edge hdeg hmin hvt htwo c h01
-  obtain ⟨b0, hbMem, hbNe⟩ := exists_other_support htwo c 2
-  obtain ⟨b, hb0c, hb1c, hbRange⟩ := align_edge b0 (h23 b0 hbMem)
-  have hCb : Set.range c ≠ Set.range b := by
-    intro he
-    exact hbNe (hbRange.symm.trans he.symm)
-  have hac := TwoCycleIntersection.outer_indices_only hdeg hmin hvt htwo c a hCa ha0c ha1c
-  let cr := reparam c 2 false
-  have hcrRange : Set.range cr = Set.range c := range_reparam c 2 false
-  have hcr0 : cr 0 = c 2 := by simp [cr, reparam, reindex]
-  have hcr1 : cr 1 = c 3 := by rfl
-  have hcrb : Set.range cr ≠ Set.range b := fun he => hCb (hcrRange.symm.trans he)
-  have hbc' := TwoCycleIntersection.outer_indices_only hdeg hmin hvt htwo cr b hcrb
-    (hb0c.trans hcr0.symm) (hb1c.trans hcr1.symm)
-  have hbc : ∀ i j, b i = c j → i = 0 ∨ i = 1 := by
-    intro i j he
-    have hj : c j ∈ Set.range cr := by rw [hcrRange]; exact ⟨j, rfl⟩
-    obtain ⟨k, hk⟩ := hj
-    exact hbc' i k (he.trans hk.symm)
-  apply LocalDodecagonChain.cycle32_of_two_supports_at_connector hbip hmin c a b
-    ha0c ha1c hb0c hb1c hac hbc
-  exact cover_of_two_distinct htwo a c ⟨1, ha1c⟩ ⟨1, rfl⟩ hCa.symm
-
 end UniformQ2Cycle32
-
 
 -- Source: girth12-q2/UniformQ2Girth.lean
 
@@ -1108,19 +881,7 @@ lemma cycle_length_ge_twelve {V : Type*} {G : SimpleGraph V}
   · exact h8 ((cycleGraph_isContained_iff (by decide : 2 < 8)).mpr ⟨v, q, hq, hL⟩)
   · exact h10 ((cycleGraph_isContained_iff (by decide : 2 < 10)).mpr ⟨v, q, hq, hL⟩)
 
-/-- Uniform q2 closure for the actual bipartite girth-twelve graph hypotheses.
-The absence of C16, finiteness bounds and global edge colors are unnecessary. -/
-theorem cycle32_of_cubic_vt_q2 {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    (hdeg : ∀ v, G.degree v = 3) (hvt : ∀ x y, ∃ e : G ≃g G, e x = y)
-    (hbip : G.IsBipartite) (h4 : ¬ cycleGraph 4 ⊑ G) (h6 : ¬ cycleGraph 6 ⊑ G)
-    (h8 : ¬ cycleGraph 8 ⊑ G) (h10 : ¬ cycleGraph 10 ⊑ G)
-    (htwo : TwoSupports G) (v : V) : cycleGraph 32 ⊑ G :=
-  UniformQ2Cycle32.cycle32_of_uniform_two_supports G hdeg
-    (cycle_length_ge_twelve hbip h4 h6 h8 h10) hvt hbip htwo v
-
 end UniformQ2Girth
-
 
 -- Source: girth12-unique-two/UniqueTwoPorts.lean
 
@@ -1259,7 +1020,6 @@ lemma shared_neighbor_xor {V : Type*} [Fintype V] {G : SimpleGraph V} [Decidable
     have hpA := (InducedDodecagon.port_iff_adj_mem hmin A hi).mpr ⟨CanonicalMatching.port_adj hNext,hp⟩
     exact step_ne i (C.injective (huniq _ ⟨hNext,hpA⟩))
 
-
 lemma same_support_of_avoiding_neighbor {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (hdeg : ∀ v, G.degree v = 3)
     (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
@@ -1297,7 +1057,6 @@ lemma same_support_of_avoiding_neighbor {V : Type*} [Fintype V] {G : SimpleGraph
   · exact (hB _).mpr (hAB ▸ (hA _).mp hPrev)
 
 end UniqueTwoScout
-
 
 -- Source: girth12-unique-two/UniqueTwoIntersection.lean
 
@@ -1386,7 +1145,6 @@ theorem shared_edge_only {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableR
     have hcLen : (walk5 c i).length = 5 := rfl
     omega
 
-
 lemma outer_indices_only {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (hdeg : ∀ v, G.degree v = 3)
     (hmin : ∀ v (q : G.Walk v v), q.IsCycle → 12 ≤ q.length)
@@ -1398,7 +1156,6 @@ lemma outer_indices_only {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableR
   rcases shared_edge_only hdeg hmin hu c a hne ha0 ha1 j ⟨i, he⟩ with rfl | rfl
   · exact Or.inl (a.injective (he.trans ha0.symm))
   · exact Or.inr (a.injective (he.trans ha1.symm))
-
 
 /-- Any two distinct dodecagon supports through x have at most two common vertices. -/
 theorem intersection_two_vertices {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -1426,7 +1183,6 @@ theorem intersection_two_vertices {V : Type*} [Fintype V] {G : SimpleGraph V} [D
   · exact Or.inr (hi.symm.trans hC1)
 
 end UniqueTwoScout
-
 
 -- Source: girth12-unique-two/UniqueTwoOuter.lean
 
@@ -1512,7 +1268,6 @@ theorem outer_disjoint {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel
 
 end UniqueTwoScout
 
-
 -- Source: girth12-unique-two/TripleCoverage.lean
 
 namespace UniqueTwoScout
@@ -1589,7 +1344,6 @@ theorem exists_other_on_edge {V : Type*} [Fintype V] {G : SimpleGraph V} [Decida
 
 end UniqueTwoScout
 
-
 -- Source: girth12-unique-two/UniqueTwoChain.lean
 
 namespace UniqueTwoScout
@@ -1630,7 +1384,6 @@ theorem cycle32_of_side_supports {V : Type*} [Fintype V] {G : SimpleGraph V} [De
   exact ⟨j,he.symm⟩
 
 end UniqueTwoScout
-
 
 -- Source: girth12-unique-two/UniqueTwoTriple.lean
 

@@ -237,21 +237,11 @@ noncomputable def profiniteEquivCompletedStalks :
     profCompl R ≃+* ∀ m : MaximalSpectrum R, Completed m :=
   RingEquiv.ofBijective (toProduct hres) ⟨toProduct_injective hres, toProduct_surjective hres⟩
 
-
 end ProfiniteDomain.Decomposition
 
 namespace ProfiniteDomain.Decomposition
 
 variable {R : Type} [CommRing R] [IsNoetherianRing R]
-
-/-- Localization at a maximal ideal followed by completion keeps the closed
-point's residue field. -/
-noncomputable def closedResidueEquiv (m : MaximalSpectrum R) :
-    (R ⧸ m.1) ≃+* IsLocalRing.ResidueField (Completed m) :=
-  (IsLocalization.AtPrime.equivQuotMaximalIdeal m.1 (Stalk m)).trans
-    (RingEquiv.ofBijective (IsLocalRing.ResidueField.map (algebraMap (Stalk m) (Completed m)))
-      (AdicCompletion.residueField_map_bijective (Stalk m)))
-
 
 end ProfiniteDomain.Decomposition
 
@@ -306,7 +296,6 @@ theorem finite_closed_residue (R : Type*) [CommRing R] [Algebra.FiniteType ℤ R
   exact Algebra.FiniteType.of_surjective (Ideal.Quotient.mk m.1).toIntAlgHom
     Ideal.Quotient.mk_surjective
 
-
 end ProfiniteDomain.Arithmetic
 
 /-!
@@ -316,21 +305,12 @@ This verifies the local-factor step of the w02 proof for MO 361229. The index
 types of the two products can be infinite or empty.
 -/
 
-
 namespace ProfiniteDomain.LocalFactors
 
 /-- An atom among the nonzero idempotents, ordered by multiplication. -/
 def Primitive {A : Type*} [CommRing A] (e : A) : Prop :=
   e ≠ 0 ∧ IsIdempotentElem e ∧
     ∀ f : A, IsIdempotentElem f → e * f = f → f = 0 ∨ f = e
-
-theorem local_idempotent_zero_or_one {A : Type*} [CommRing A] [IsLocalRing A]
-    {e : A} (he : IsIdempotentElem e) : e = 0 ∨ e = 1 := by
-  rcases IsLocalRing.isUnit_or_isUnit_one_sub_self e with h | h
-  · exact Or.inr ((IsIdempotentElem.iff_eq_one_of_isUnit h).mp he)
-  · left
-    have hc := (IsIdempotentElem.iff_eq_one_of_isUnit h).mp he.one_sub
-    simpa using hc
 
 variable {ι κ : Type*}
 variable (R : ι → Type*) (S : κ → Type*)
@@ -343,61 +323,7 @@ noncomputable def coordinate (i : ι) : ∀ k, R k := by
 @[simp] theorem coordinate_same (i : ι) : coordinate R i i = 1 := by
   classical simp [coordinate]
 
-theorem coordinate_other {i k : ι} (h : k ≠ i) : coordinate R i k = 0 := by
-  classical simp [coordinate, h]
-
-theorem coordinate_idempotent (i : ι) : IsIdempotentElem (coordinate R i) := by
-  classical
-  change Pi.single i (1 : R i) * Pi.single i 1 = Pi.single i 1
-  rw [← Pi.single_mul, one_mul]
-
 variable [∀ i, IsLocalRing (R i)] [∀ j, IsLocalRing (S j)]
-
-theorem coordinate_nonzero (i : ι) : coordinate R i ≠ 0 := by
-  intro h
-  simpa using congrFun h i
-
-theorem coordinate_primitive (i : ι) : Primitive (coordinate R i) := by
-  classical
-  refine ⟨coordinate_nonzero R i, coordinate_idempotent R i, ?_⟩
-  intro f hf h
-  have hsingle : Pi.single i (f i) = f := by
-    simpa [coordinate] using ((Pi.single_mul_left (f := f) (i := i) (1 : R i)).trans h)
-  have hi : IsIdempotentElem (f i) := congrFun hf.eq i
-  rcases local_idempotent_zero_or_one hi with hz | ho
-  · exact Or.inl (by simpa [hz] using hsingle.symm)
-  · exact Or.inr (by simpa [ho, coordinate] using hsingle.symm)
-
-theorem primitive_iff_coordinate (e : ∀ i, R i) :
-    Primitive e ↔ ∃ i, e = coordinate R i := by
-  classical
-  constructor
-  · rintro ⟨hne, he, hmin⟩
-    obtain ⟨i, hi⟩ : ∃ i, e i ≠ 0 := by
-      by_contra! h
-      exact hne (funext h)
-    have hoi : e i = 1 :=
-      (local_idempotent_zero_or_one (show IsIdempotentElem (e i) from congrFun he.eq i)).resolve_left hi
-    have hfix : e * coordinate R i = coordinate R i := by
-      simpa [coordinate, hoi] using (Pi.single_mul_right (f := e) (i := i) (1 : R i)).symm
-    exact ⟨i, ((hmin _ (coordinate_idempotent R i) hfix).resolve_left (coordinate_nonzero R i)).symm⟩
-  · rintro ⟨i, rfl⟩
-    exact coordinate_primitive R i
-
-theorem coordinate_injective : Function.Injective (coordinate R) := by
-  intro i j h
-  by_contra hne
-  have h' := congrFun h i
-  rw [coordinate_same, coordinate_other R hne] at h'
-  exact one_ne_zero h'
-
-/-- All primitive idempotents in the product, indexed without repetition. -/
-noncomputable def coordinateEquiv : ι ≃ {e : ∀ i, R i // Primitive e} :=
-  Equiv.ofBijective (fun i => ⟨coordinate R i, coordinate_primitive R i⟩)
-    ⟨fun _ _ h => coordinate_injective R (congrArg Subtype.val h), by
-      intro e
-      obtain ⟨i, hi⟩ := (primitive_iff_coordinate R e.val).mp e.property
-      exact ⟨i, Subtype.ext hi.symm⟩⟩
 
 section Transport
 
@@ -418,122 +344,17 @@ theorem Primitive.map (f : A ≃+* B) {e : A} (h : Primitive e) : Primitive (f e
     · exact Or.inl (by simpa using congrArg f hz)
     · exact Or.inr (by simpa using congrArg f he)
 
-/-- An abstract ring isomorphism carries primitive idempotents bijectively. -/
-def primitiveEquiv (f : A ≃+* B) : {e : A // Primitive e} ≃ {e : B // Primitive e} where
-  toFun e := ⟨f e.val, e.property.map f⟩
-  invFun e := ⟨f.symm e.val, e.property.map f.symm⟩
-  left_inv _ := Subtype.ext (f.symm_apply_apply _)
-  right_inv _ := Subtype.ext (f.apply_symm_apply _)
-
 end Transport
 
 variable (φ : (∀ i, R i) ≃+* (∀ j, S j))
 
-/-- The induced bijection of the indices of the two products. -/
-noncomputable def indexEquiv : ι ≃ κ :=
-  (coordinateEquiv R).trans ((primitiveEquiv φ).trans (coordinateEquiv S).symm)
-
-theorem map_coordinate (i : ι) :
-    φ (coordinate R i) = coordinate S (indexEquiv R S φ i) :=
-  congrArg Subtype.val ((coordinateEquiv S).apply_symm_apply
-    (primitiveEquiv φ (coordinateEquiv R i))).symm
-
 section Factor
-
-omit [∀ i, IsLocalRing (R i)] [∀ j, IsLocalRing (S j)] in
-open Classical in
-theorem eval_single {i : ι} {j : κ}
-    (h : φ (coordinate R i) = coordinate S j) (x : ∀ i, R i) :
-    φ (Pi.single i (x i)) j = φ x j := by
-  have heq : Pi.single i (x i) = coordinate R i * x := by
-    simpa [coordinate] using (Pi.single_mul_left (f := x) (i := i) (1 : R i))
-  simp [heq, map_mul, h]
-
-/-- The isomorphism on factors cut out by a corresponding pair of idempotents. -/
-noncomputable def factorEquivOfCoordinate {i : ι} {j : κ}
-    (h : φ (coordinate R i) = coordinate S j) : R i ≃+* S j := by
-  classical
-  have hh : φ.symm (coordinate S j) = coordinate R i := by rw [← h, φ.symm_apply_apply]
-  refine
-    { toFun := fun a => φ (Pi.single i a) j
-      invFun := fun b => φ.symm (Pi.single j b) i
-      left_inv := ?_
-      right_inv := ?_
-      map_mul' := ?_
-      map_add' := ?_ }
-  · intro a
-    simpa using eval_single S R φ.symm hh (φ (Pi.single i a))
-  · intro b
-    simpa using eval_single R S φ h (φ.symm (Pi.single j b))
-  · intro a b
-    simp [Pi.single_mul, map_mul]
-  · intro a b
-    simp [Pi.single_add, map_add]
-
-/-- An abstract isomorphism between products of commutative local rings
-restricts to a ring isomorphism on each corresponding pair of factors. -/
-noncomputable def factorEquiv (i : ι) : R i ≃+* S (indexEquiv R S φ i) :=
-  factorEquivOfCoordinate R S φ (map_coordinate R S φ i)
-
-/-- Evaluation at the matched coordinate intertwines the original isomorphism
-with the recovered factor isomorphism. -/
-theorem factorEquiv_eval (i : ι) (x : ∀ i, R i) :
-    factorEquiv R S φ i (x i) = φ x (indexEquiv R S φ i) := by
-  classical
-  exact eval_single R S φ (map_coordinate R S φ i) x
-
-include φ in
-/-- Reconstruct the indices and ring isomorphisms at once. -/
-theorem exists_factor_equivs :
-    ∃ σ : ι ≃ κ, ∀ i, Nonempty (R i ≃+* S (σ i)) :=
-  ⟨indexEquiv R S φ, fun i => ⟨factorEquiv R S φ i⟩⟩
 
 end Factor
 
 end ProfiniteDomain.LocalFactors
 
 namespace ProfiniteDomain.Decomposition
-
-/-- Homomorphisms into a finite target are determined by their values on a
-finite set of algebra generators. -/
-theorem finite_homs_to_finite (R K : Type*) [CommRing R] [CommRing K]
-    [Algebra.FiniteType ℤ R] [Finite K] : Finite (R →+* K) := by
-  classical
-  obtain ⟨s, hs⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra ℤ R).FG)
-  let eval (f : R →+* K) (i : s) := f i.1
-  apply Finite.of_injective eval
-  intro f g he
-  apply RingHom.toIntAlgHom_injective
-  apply AlgHom.ext_of_adjoin_eq_top hs
-  intro x hx
-  exact congrFun he ⟨x, hx⟩
-
-/-- Every residue-field norm occurs at only finitely many closed points of
-a finite-type integer algebra with finite residue fields. -/
-theorem finite_closedPointsOfNorm (R : Type*) [CommRing R] [Algebra.FiniteType ℤ R]
-    (hres : ∀ m : MaximalSpectrum R, Finite (R ⧸ m.1)) (q : ℕ) :
-    Finite {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} := by
-  classical
-  let T := {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q}
-  rcases isEmpty_or_nonempty T with h | h
-  · exact inferInstanceAs (Finite T)
-  let b : T := Classical.choice h
-  let k (m : T) := R ⧸ m.1.1
-  let (m : T) : Field (k m) := Ideal.Quotient.field m.1.1
-  let (m : T) : Fintype (k m) := @Fintype.ofFinite (k m) (hres m.1)
-  let e (m : T) : k m ≃+* k b := FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]
-    exact m.2.trans b.2.symm)
-  let f (m : T) : R →+* k b := (e m).toRingHom.comp (Ideal.Quotient.mk m.1.1)
-  have hk (m : T) : RingHom.ker (f m) = m.1.1 :=
-    (RingHom.ker_comp_of_injective _ (e m).injective).trans Ideal.mk_ker
-  let : Finite (R →+* k b) := finite_homs_to_finite R (k b)
-  apply Finite.of_injective f
-  intro u v huv
-  apply Subtype.ext
-  apply MaximalSpectrum.ext
-  exact (hk u).symm.trans ((congrArg RingHom.ker huv).trans (hk v))
-
 
 end ProfiniteDomain.Decomposition
 
@@ -546,32 +367,6 @@ variable (hR : ∀ m : MaximalSpectrum R, Finite (R ⧸ m.1))
 variable (hS : ∀ m : MaximalSpectrum S, Finite (S ⧸ m.1))
 
 include hR hS hNR hNS
-
-/-- An abstract isomorphism of profinite completions matches closed points, identifying
-the complete local ring and the original residue field at each pair of points. -/
-theorem exists_closedPointMatching_of_finiteResidues (e : profCompl R ≃+* profCompl S) :
-    ∃ σ : MaximalSpectrum R ≃ MaximalSpectrum S, ∀ m,
-      Nonempty (Completed m ≃+* Completed (σ m)) ∧
-      Nonempty ((R ⧸ m.1) ≃+* (S ⧸ (σ m).1)) := by
-  let f := ((profiniteEquivCompletedStalks hR).symm.trans e).trans (profiniteEquivCompletedStalks hS)
-  let σ := LocalFactors.indexEquiv (Completed (R := R)) (Completed (R := S)) f
-  refine ⟨σ, fun m => ?_⟩
-  let g : Completed m ≃+* Completed (σ m) :=
-    LocalFactors.factorEquiv (Completed (R := R)) (Completed (R := S)) f m
-  exact ⟨⟨g⟩, ⟨((closedResidueEquiv m).trans
-    (IsLocalRing.ResidueField.mapEquiv g)).trans (closedResidueEquiv (σ m)).symm⟩⟩
-
-/-- Abstractly isomorphic completions give the same closed-point counts at
-every residue-field cardinality (the coefficients determining the Euler factors). -/
-theorem closedPointsOfNorm_equiv_of_finiteResidues (e : profCompl R ≃+* profCompl S) (q : ℕ) :
-    Nonempty ({m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} ≃
-      {n : MaximalSpectrum S // Nat.card (S ⧸ n.1) = q}) := by
-  obtain ⟨σ, hσ⟩ := exists_closedPointMatching_of_finiteResidues hR hS e
-  have hcard (m : MaximalSpectrum R) : Nat.card (R ⧸ m.1) = Nat.card (S ⧸ (σ m).1) := by
-    obtain ⟨g⟩ := (hσ m).2
-    exact Nat.card_congr g.toEquiv
-  exact ⟨σ.subtypeEquiv (fun m => by rw [hcard])⟩
-
 
 end ProfiniteDomain.Decomposition
 
@@ -586,7 +381,6 @@ noncomputable def finiteTypeProfiniteEquiv (R : Type) [CommRing R] [Algebra.Fini
   let : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing ℤ R
   exact profiniteEquivCompletedStalks (Arithmetic.finite_closed_residue R)
 
-
 end ProfiniteDomain.Decomposition
 
 namespace ProfiniteDomain.Decomposition
@@ -595,41 +389,7 @@ open OMA.S_mo_361229
 
 variable {R S : Type} [CommRing R] [CommRing S] [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S]
 
-/-- An abstract isomorphism of profinite completions matches closed points, identifying
-the complete local ring and the original residue field at each pair of points. -/
-theorem exists_closedPointMatching (e : profCompl R ≃+* profCompl S) :
-    ∃ σ : MaximalSpectrum R ≃ MaximalSpectrum S, ∀ m,
-      Nonempty (Completed m ≃+* Completed (σ m)) ∧
-      Nonempty ((R ⧸ m.1) ≃+* (S ⧸ (σ m).1)) := by
-  let : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing ℤ R
-  let : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing ℤ S
-  exact exists_closedPointMatching_of_finiteResidues (Arithmetic.finite_closed_residue R)
-    (Arithmetic.finite_closed_residue S) e
-
-/-- Abstractly isomorphic completions give the same closed-point counts at
-every residue-field cardinality (the coefficients determining the Euler factors). -/
-theorem closedPointsOfNorm_equiv (e : profCompl R ≃+* profCompl S) (q : ℕ) :
-    Nonempty ({m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} ≃
-      {n : MaximalSpectrum S // Nat.card (S ⧸ n.1) = q}) := by
-  let : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing ℤ R
-  let : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing ℤ S
-  exact closedPointsOfNorm_equiv_of_finiteResidues (Arithmetic.finite_closed_residue R)
-    (Arithmetic.finite_closed_residue S) e q
-
-/-- The finite coefficient of every Euler factor agrees for the two rings. -/
-theorem closedPointCount_eq (e : profCompl R ≃+* profCompl S) (q : ℕ) :
-    (Finite {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q}) ∧
-    (Finite {m : MaximalSpectrum S // Nat.card (S ⧸ m.1) = q}) ∧
-    Nat.card {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} =
-      Nat.card {m : MaximalSpectrum S // Nat.card (S ⧸ m.1) = q} := by
-  obtain ⟨g⟩ := closedPointsOfNorm_equiv e q
-  exact ⟨finite_closedPointsOfNorm R (Arithmetic.finite_closed_residue R) q,
-    finite_closedPointsOfNorm S (Arithmetic.finite_closed_residue S) q, Nat.card_congr g⟩
-
-
 end ProfiniteDomain.Decomposition
-
-
 
 namespace ProfiniteDomainResearch
 
@@ -678,11 +438,7 @@ theorem toCompletion_injective_of_finiteType (R : Type) [CommRing R] [Algebra.Fi
   let : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing ℤ R
   exact toCompletion_injective_of_finite_residues R (ProfiniteDomain.Arithmetic.finite_closed_residue R)
 
-
 end ProfiniteDomainResearch
-
-
-
 
 namespace ProfiniteDomain.GenericSmoothOpen
 
@@ -720,7 +476,6 @@ theorem exists_nonzero_smooth_open (R : Type) [CommRing R] [IsDomain R] [CharZer
 
 end ProfiniteDomain.GenericSmoothOpen
 
-
 namespace ProfiniteDomain.Reducedness
 
 open OMA.S_mo_361229 ProfiniteDomain.Decomposition
@@ -748,19 +503,6 @@ theorem faithfulCompletionMap_injective : Function.Injective (faithfulCompletion
 
 variable {R} {S : Type} [CommRing S] [Algebra.FiniteType ℤ S]
 
-/-- A finite-type completion remembers each equation between integer constants. -/
-theorem intCast_eq_iff (e : profCompl R ≃+* profCompl S) (i j : ℤ) :
-    (i : R) = j ↔ (i : S) = j := by
-  constructor
-  · intro h
-    apply faithfulCompletionMap_injective S
-    simpa only [map_intCast] using congrArg (fun x : R ↦ e (faithfulCompletionMap R x)) h
-  · intro h
-    apply faithfulCompletionMap_injective R
-    simpa only [map_intCast] using congrArg (fun x : S ↦ e.symm (faithfulCompletionMap S x)) h
-
-/-- A nonzero integer in a source domain acts regularly on each of its completed stalks,
-by localization and flatness of Noetherian completion. -/
 theorem completed_int_mul_injective [IsDomain R] (m : MaximalSpectrum R) (z : ℤ) (hz : (z : R) ≠ 0) :
     Function.Injective (fun x : Completed m ↦ (z : Completed m) * x) := by
   letI : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing ℤ R
@@ -801,7 +543,6 @@ theorem charZero_int_mul_injective [IsDomain R] [CharZero R]
   int_mul_injective_of_equiv e z (Int.cast_ne_zero.mpr hz)
 
 end ProfiniteDomain.Reducedness
-
 
 namespace ProfiniteDomain.Reducedness
 
@@ -914,7 +655,6 @@ theorem reduced_of_completion_equiv_charP {R S : Type} [CommRing R] [CommRing S]
     (e.symm.injective.comp (faithfulCompletionMap_injective S))
 
 end ProfiniteDomain.Reducedness
-
 
 namespace ProfiniteDomain.Reducedness
 
@@ -1066,7 +806,6 @@ theorem reduced_completion_mod_int_of_reduced_fiber_completion (A : Type) [CommR
 
 end ProfiniteDomain.Reducedness
 
-
 namespace ProfiniteDomain.Reducedness
 
 open OMA.S_mo_361229 ProfiniteDomainResearch
@@ -1164,7 +903,6 @@ theorem reduced_special_fiber_of_equiv {R S : Type} [CommRing R] [CommRing S]
 
 end ProfiniteDomain.Reducedness
 
-
 namespace ProfiniteDomain.Reducedness
 
 open OMA.S_mo_361229
@@ -1259,7 +997,6 @@ theorem reduced_of_source_good_fibers {R S : Type} [CommRing R] [CommRing S]
     exact reduced_special_fiber_of_equiv e p
 
 end ProfiniteDomain.Reducedness
-
 
 namespace ProfiniteDomain.Reducedness
 
@@ -1378,7 +1115,6 @@ theorem regular_element_spreads (A : Type*) [CommRing A] [IsNoetherianRing A]
 
 end ProfiniteDomain.Reducedness
 
-
 namespace ProfiniteDomain.Reducedness
 
 /-- Frobenius-root detection at an arbitrary ideal of a reduced finite-type
@@ -1459,7 +1195,6 @@ theorem reduced_of_smooth_prime_field (p : ℕ) [Fact p.Prime] (A : Type)
   exact reduced_of_formallySmooth_presentation p f hf
 
 end ProfiniteDomain.Reducedness
-
 
 namespace ProfiniteDomain.Reducedness
 
@@ -1545,7 +1280,6 @@ theorem good_fibers_of_smooth_principal_open (A : Type) [CommRing A] [IsDomain A
   exact reduced_mod_prime_of_regular_away A h h0 p (hgood p hp hpd)
 
 end ProfiniteDomain.Reducedness
-
 
 namespace ProfiniteDomain.Reducedness
 

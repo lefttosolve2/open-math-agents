@@ -31,79 +31,6 @@ theorem project_surjective : Function.Surjective project := by
   refine ⟨(r, (AddCircle.equivIco 1 0 z).val, x, y), ?_⟩
   simp [project]
 
-theorem project_shift (n : ℤ) (p : R4) : project (shift n p) = project p := by
-  simp only [project, shift, Prod.mk.injEq, true_and, and_true]
-  have h : ((n : ℝ) : Angle) = 0 :=
-    (AddCircle.coe_eq_zero_iff (p := (1 : ℝ))).2 ⟨n, by simp [zsmul_eq_mul]⟩
-  rw [AddCircle.coe_add, h, add_zero]
-
-theorem develop_shift (c s : ℝ) (p : R4) :
-    develop c (shift s p) = boost (c * s) (develop c p) := by
-  simp only [develop, shift, boost]
-  rw [show p.1 + c * (p.2.1 + s) = c * s + (p.1 + c * p.2.1) by ring,
-      show p.1 - c * (p.2.1 + s) = -(c * s) + (p.1 - c * p.2.1) by ring]
-  simp only [Real.exp_add]
-
-theorem develop_range (c : ℝ) (hc : c ≠ 0) : range (develop c) = positiveWedge := by
-  ext p
-  constructor
-  · rintro ⟨x, rfl⟩
-    exact ⟨Real.exp_pos _, Real.exp_pos _⟩
-  · rintro (hp : 0 < p.1 ∧ 0 < p.2.1)
-    let r := (Real.log p.1 + Real.log p.2.1) / 2
-    let s := (Real.log p.1 - Real.log p.2.1) / (2 * c)
-    refine ⟨(r,s,p.2.2.1,p.2.2.2), ?_⟩
-    have h₁ : r + c*s = Real.log p.1 := by dsimp [r,s]; field_simp; ring
-    have h₂ : r - c*s = Real.log p.2.1 := by dsimp [r,s]; field_simp; ring
-    change (Real.exp (r+c*s), Real.exp (r-c*s), p.2.2.1, p.2.2.2) = p
-    rw [h₁, h₂, Real.exp_log hp.1, Real.exp_log hp.2]
-
-theorem develop_injective (c : ℝ) (hc : c ≠ 0) : Function.Injective (develop c) := by
-  intro p q h
-  have h₁ := Real.exp_injective (congrArg Prod.fst h)
-  have h₂ := Real.exp_injective (congrArg (fun v : R4 => v.2.1) h)
-  have h₃ := congrArg (fun v : R4 => v.2.2) h
-  have h₁' : p.1 + c*p.2.1 = q.1 + c*q.2.1 := h₁
-  have h₂' : p.1 - c*p.2.1 = q.1 - c*q.2.1 := h₂
-  have hpq : c * p.2.1 = c * q.2.1 := by linarith
-  exact Prod.ext (by linarith) (Prod.ext (mul_left_cancel₀ hc hpq) h₃)
-
-theorem positiveConj_commutes : ∀ z, positiveConj (realConj z) = realConj (positiveConj z) := by
-  intro z
-  simp [positiveConj, realConj]
-
-theorem positiveConj_positive : PositiveRealStructure positiveConj := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro x
-    simp [positiveConj]
-  · intro z w
-    simp [positiveConj, star_add, neg_add_rev, add_comm]
-  · intro a z
-    simp [positiveConj, smul_eq_mul, star_mul, mul_comm]
-  · intro z w
-    simp only [minkowski, positiveConj, Complex.star_def, map_add, map_sub, map_mul,
-      map_neg, neg_neg, mul_neg, neg_mul]
-    ring
-  · intro z hz
-    have hex :
-        minkowski z (positiveConj z) =
-          ((Complex.normSq z.1 + Complex.normSq z.2.1 +
-            Complex.normSq z.2.2.1 + Complex.normSq z.2.2.2 : ℝ) : ℂ) := by
-      simp only [minkowski, positiveConj, mul_neg, neg_mul, neg_neg, sub_neg_eq_add,
-        Complex.ofReal_add, Complex.star_def]
-      rw [← Complex.mul_conj, ← Complex.mul_conj, ← Complex.mul_conj, ← Complex.mul_conj]
-    rw [hex, Complex.ofReal_im, Complex.ofReal_re]
-    refine ⟨rfl, ?_⟩
-    have h₁ := Complex.normSq_nonneg z.1
-    have h₂ := Complex.normSq_nonneg z.2.1
-    have h₃ := Complex.normSq_nonneg z.2.2.1
-    have h₄ := Complex.normSq_nonneg z.2.2.2
-    by_contra! hx
-    obtain ⟨a,b,d,e⟩ := z
-    exact hz (Prod.ext (Complex.normSq_eq_zero.mp (by linarith))
-      (Prod.ext (Complex.normSq_eq_zero.mp (by linarith))
-        (Prod.ext (Complex.normSq_eq_zero.mp (by linarith)) (Complex.normSq_eq_zero.mp (by linarith)))))
-
 theorem boost_preserves_minkowski (c : ℝ) (x y : C4) :
     minkowski (complexBoost c x) (complexBoost c y) = minkowski x y := by
   have h : (Real.exp c : ℂ) * (Real.exp (-c) : ℂ) = 1 := by
@@ -278,52 +205,6 @@ theorem past_distinguishing {c : ℝ} (hc : 0 < c) {P Q : Spacetime}
     simp only [timeShift, spatialSquared, neg_one_mul, ← ht] at hb ⊢
     linear_combination hb
 
-theorem project_fibers (p q : R4) : project p = project q ↔ ∃ n : ℤ, shift n p = q := by
-  constructor
-  · intro h
-    have hr : p.1 = q.1 := congrArg (fun a : Spacetime => a.1) h
-    have hx : p.2.2 = q.2.2 := by
-      simpa only [project] using congrArg (fun a : Spacetime => a.2.2) h
-    have hθ : (q.2.1 : Angle) = (p.2.1 : Angle) := by
-      simpa only [project] using (congrArg (fun a : Spacetime => a.2.1) h).symm
-    have hz : ((q.2.1-p.2.1 : ℝ) : Angle) = 0 := by
-      rw [AddCircle.coe_sub, hθ, sub_self]
-    obtain ⟨n, hn⟩ := (AddCircle.coe_eq_zero_iff (p := (1 : ℝ))).mp hz
-    have hn' : (n : ℝ) = q.2.1-p.2.1 := by simpa [zsmul_eq_mul] using hn
-    exact ⟨n, Prod.ext hr (Prod.ext (show p.2.1 + n = q.2.1 by linarith) hx)⟩
-  · rintro ⟨n,rfl⟩
-    exact (project_shift n p).symm
-
-theorem develop_analytic (c : ℝ) (p : R4) : AnalyticAt ℝ (develop c) p := by
-  let u := ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ × ℝ)
-  let v := (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)).comp
-    (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ × ℝ))
-  let w := (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)).comp
-    (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ × ℝ))
-  have h₁ : AnalyticAt ℝ (fun y => Real.exp (y.1+c*y.2.1)) p := by
-    have he : AnalyticAt ℝ Real.exp (p.1+c*p.2.1) := by fun_prop
-    have hlin : AnalyticAt ℝ (fun y : R4 => y.1+c*y.2.1) p :=
-      (u.analyticAt p).add (analyticAt_const.mul (v.analyticAt p))
-    exact he.comp (f := fun y : R4 => y.1+c*y.2.1) hlin
-  have h₂ : AnalyticAt ℝ (fun y => Real.exp (y.1-c*y.2.1)) p := by
-    have he : AnalyticAt ℝ Real.exp (p.1-c*p.2.1) := by fun_prop
-    have hlin : AnalyticAt ℝ (fun y : R4 => y.1-c*y.2.1) p :=
-      (u.analyticAt p).sub (analyticAt_const.mul (v.analyticAt p))
-    exact he.comp (f := fun y : R4 => y.1-c*y.2.1) hlin
-  exact h₁.prod (h₂.prod (w.analyticAt p))
-
-theorem project_continuous : Continuous project := by
-  unfold project
-  fun_prop
-
-theorem angle_lift_exists (γ : C(unitInterval, Spacetime)) (s : ℝ)
-    (hs : (γ 0).2.1 = (s : Angle)) :
-    ∃ θ : C(unitInterval, ℝ), (∀ t, (θ t : Angle) = (γ t).2.1) ∧ θ 0 = s := by
-  let angle : C(unitInterval, Angle) := ⟨fun t => (γ t).2.1, by fun_prop⟩
-  let hcov := AddCircle.isCoveringMap_coe (1 : ℝ)
-  obtain ⟨f, hf, h0⟩ := hcov.exists_path_lifts angle s hs
-  exact ⟨f, fun t => congrFun hf t, h0⟩
-
 def boostLinear (c : ℝ) : C4 →L[ℂ] C4 :=
   (Real.exp c : ℂ) • ContinuousLinearMap.id ℂ ℂ |>.prodMap
     (((Real.exp (-c) : ℂ) • ContinuousLinearMap.id ℂ ℂ).prodMap
@@ -338,34 +219,8 @@ theorem complexBoost_derivative (c : ℝ) (z : C4) :
   rw [← he]
   exact (boostLinear c).hasFDerivAt
 
-theorem boost_complexifies (c : ℝ) (p : R4) :
-    complexBoost c (complexify p) = complexify (boost c p) := by
-  simp [complexBoost, complexify, boost, Complex.ofReal_mul]
-
-theorem futureCone_boost (c : ℝ) (v : R4) : futureCone (boost c v) ↔ futureCone v := by
-  have h₁ := Real.exp_pos c
-  have h₂ := Real.exp_pos (-c)
-  have he : Real.exp c * Real.exp (-c) = 1 := by
-    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-  have hf : 2 * (Real.exp c * v.1) * (Real.exp (-c) * v.2.1) = 2 * v.1 * v.2.1 := by
-    linear_combination (2 * v.1 * v.2.1) * he
-  change (0 < Real.exp c * v.1 ∧ 0 < Real.exp (-c) * v.2.1 ∧
-    v.2.2.1 ^ 2 + v.2.2.2 ^ 2 < 2 * (Real.exp c * v.1) * (Real.exp (-c) * v.2.1)) ↔
-      (0 < v.1 ∧ 0 < v.2.1 ∧ v.2.2.1 ^ 2 + v.2.2.2 ^ 2 < 2 * v.1 * v.2.1)
-  rw [mul_pos_iff_of_pos_left h₁, mul_pos_iff_of_pos_left h₂, hf]
-
 def euclideanEmbedding (v : R4) : C4 :=
   ((v.1 : ℂ) + (v.2.1 : ℂ)*Complex.I, -(v.1 : ℂ)+(v.2.1 : ℂ)*Complex.I, v.2.2.1, v.2.2.2)
-
-theorem euclideanEmbedding_isReal (v : R4) :
-    positiveConj (euclideanEmbedding v) = euclideanEmbedding v := by
-  refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
-  · simp [positiveConj, euclideanEmbedding]
-    ring
-  · simp [positiveConj, euclideanEmbedding]
-    ring
-  · simp [positiveConj, euclideanEmbedding]
-  · simp [positiveConj, euclideanEmbedding]
 
 theorem euclideanEmbedding_metric (v w : R4) :
     minkowski (euclideanEmbedding v) (euclideanEmbedding w) =
@@ -373,30 +228,6 @@ theorem euclideanEmbedding_metric (v w : R4) :
   simp only [minkowski, euclideanEmbedding]
   ring_nf
   simp [Complex.I_sq]
-
-theorem euclideanEmbedding_range :
-    range euclideanEmbedding = {v | positiveConj v = v} := by
-  ext z
-  constructor
-  · rintro ⟨v,rfl⟩
-    exact euclideanEmbedding_isReal v
-  · intro hz
-    let a : R4 := (z.1.re, z.1.im, z.2.2.1.re, z.2.2.2.re)
-    have hB := congrArg (fun v : C4 => v.2.1) hz
-    have hC := congrArg (fun v : C4 => v.2.2.1) hz
-    have hD := congrArg (fun v : C4 => v.2.2.2) hz
-    refine ⟨a, Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))⟩
-    · apply Complex.ext <;> simp [a, euclideanEmbedding]
-    · rw [← hB]
-      apply Complex.ext <;> simp [a, euclideanEmbedding, positiveConj]
-    · change star z.2.2.1 = z.2.2.1 at hC
-      have hi := congrArg Complex.im hC
-      apply Complex.ext <;> simp [a, euclideanEmbedding] at hi ⊢
-      linarith
-    · change star z.2.2.2 = z.2.2.2 at hD
-      have hi := congrArg Complex.im hD
-      apply Complex.ext <;> simp [a, euclideanEmbedding] at hi ⊢
-      linarith
 
 theorem realConj_complexify (v : R4) : realConj (complexify v) = complexify v := by
   simp [realConj, complexify]
