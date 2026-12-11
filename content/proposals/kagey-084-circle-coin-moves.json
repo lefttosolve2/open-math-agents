@@ -1,0 +1,17 @@
+{
+  "id": "kagey-084-circle-coin-moves",
+  "title": "Optimal directional coin-flipping strategies on a circle",
+  "statement": "Put n at least three coins on a circle. A move selects a heads-up coin, then flips it with its clockwise neighbor with fixed probability p, or its counterclockwise neighbor otherwise, independently of prior moves. Find the maximum and minimum expected number of moves until all coins are tails. Prove the parity obstruction for odd starting head count, the two optimal policies and exact expectations for even starting head count, and the behavior for deterministic directions.",
+  "why_open": "This is the circle case of related question 5 in Peter Kagey's Problem 84. Targeted searches found coin-flipping games and voter dynamics, but no prior solution for this controlled circular move rule.",
+  "references": [
+    "https://peterkagey.com/problems/084/"
+  ],
+  "fields": [
+    "Probability",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
