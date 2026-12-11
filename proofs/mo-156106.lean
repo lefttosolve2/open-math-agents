@@ -1,6 +1,8 @@
 import OMAStatements.S_mo_156106
 import Mathlib
 
+open OMA.S_mo_156106
+
 namespace OMA.P_mo_156106
 
 open Finset
@@ -11,12 +13,12 @@ def sorted (n r : ℕ) : Finset (Fin r → ℕ) :=
     (fun f => ∀ i j : Fin r, i ≤ j → f i ≤ f j)
 
 lemma sumN (n r W : ℕ) (hW : r * n < W) :
-    ∑ w ∈ Finset.range W, OMA.S_mo_156106.p w n r = (sorted n r).card := by
+    ∑ w ∈ Finset.range W, p w n r = (sorted n r).card := by
   unfold sorted
   rw [Finset.card_eq_sum_card_fiberwise (f := fun f : Fin r → ℕ => ∑ i, f i)
     (t := Finset.range W)]
   · refine Finset.sum_congr rfl fun w _ => ?_
-    unfold OMA.S_mo_156106.p
+    unfold p
     rw [Finset.filter_filter]
   · intro f hf
     rw [Finset.mem_coe, Finset.mem_filter, Fintype.mem_piFinset] at hf
@@ -54,11 +56,11 @@ lemma lowN (n r m : ℕ) (h : r * m ≤ n + 1) : m ^ r ≤ (sorted n r).card := 
     have := congrFun hgg i
     simpa using this
 
-lemma upD (w n k : ℕ) : OMA.S_mo_156106.p w n (k + 1) ≤ (n + 1) ^ k := by
+lemma upD (w n k : ℕ) : p w n (k + 1) ≤ (n + 1) ^ k := by
   have hc : (Fintype.piFinset fun _ : Fin k => Finset.range (n + 1)).card = (n + 1) ^ k := by
     simp [Fintype.card_piFinset]
   rw [← hc]
-  unfold OMA.S_mo_156106.p
+  unfold p
   refine Finset.card_le_card_of_injOn (fun f => Fin.tail f) ?_ ?_
   · intro f hf
     simp only [Finset.coe_filter, Set.mem_setOf_eq, Fintype.mem_piFinset] at hf
@@ -78,8 +80,8 @@ lemma upD (w n k : ℕ) : OMA.S_mo_156106.p w n (k + 1) ≤ (n + 1) ^ k := by
     funext i
     refine Fin.cases h0 hs i
 
-lemma posD (n s : ℕ) : 0 < OMA.S_mo_156106.p (n * s) n (2 * s) := by
-  unfold OMA.S_mo_156106.p
+lemma posD (n s : ℕ) : 0 < p (n * s) n (2 * s) := by
+  unfold p
   rw [Finset.card_pos]
   refine ⟨fun i => if i.val < s then 0 else n, ?_⟩
   simp only [Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range]
@@ -95,8 +97,8 @@ lemma posD (n s : ℕ) : 0 < OMA.S_mo_156106.p (n * s) n (2 * s) := by
     simp [mul_comm]
 
 lemma key (n s k : ℕ) (hk : 2 * s = k + 1) :
-    ((n + 1) / (2 * s)) * OMA.S_mo_156106.p (n * s) n (2 * s)
-      ≤ (∑ w ∈ Finset.range (2 * n * s + 1), OMA.S_mo_156106.p w n (2 * s))
+    ((n + 1) / (2 * s)) * p (n * s) n (2 * s)
+      ≤ (∑ w ∈ Finset.range (2 * n * s + 1), p w n (2 * s))
         * (2 * (2 * s)) ^ k := by
   rw [sumN n (2 * s) (2 * n * s + 1) (by nlinarith)]
   set r := 2 * s with hr
@@ -110,9 +112,9 @@ lemma key (n s k : ℕ) (hk : 2 * s = k + 1) :
     simpa [hm] using this
   have h3 : n + 1 ≤ 2 * r * m := by nlinarith
   have hN := lowN n r m h1
-  have hD : OMA.S_mo_156106.p (n * s) n r ≤ (n + 1) ^ k := by
+  have hD : p (n * s) n r ≤ (n + 1) ^ k := by
     rw [hk]; exact upD _ _ _
-  calc m * OMA.S_mo_156106.p (n * s) n r ≤ m * (n + 1) ^ k := Nat.mul_le_mul_left _ hD
+  calc m * p (n * s) n r ≤ m * (n + 1) ^ k := Nat.mul_le_mul_left _ hD
     _ ≤ m * (2 * r * m) ^ k := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h3 k)
     _ = m ^ r * (2 * r) ^ k := by rw [hk, mul_pow, pow_succ]; ring
     _ ≤ (sorted n r).card * (2 * r) ^ k := Nat.mul_le_mul_right _ hN
@@ -133,22 +135,22 @@ theorem OMA.solution : type_of% @OMA.S_mo_156106.main := by
   have hm : ⌈b⌉₊ * c ≤ (n + 1) / (2 * s) := by
     rw [Nat.le_div_iff_mul_le (by omega)]
     nlinarith
-  have hDr : (0 : ℝ) < (OMA.S_mo_156106.p (n * s) n (2 * s) : ℝ) := by exact_mod_cast hD
+  have hDr : (0 : ℝ) < (p (n * s) n (2 * s) : ℝ) := by exact_mod_cast hD
   rw [le_div_iff₀ hDr]
-  have h1 : ⌈b⌉₊ * c * OMA.S_mo_156106.p (n * s) n (2 * s)
-      ≤ (∑ w ∈ Finset.range (2 * n * s + 1), OMA.S_mo_156106.p w n (2 * s)) * c :=
+  have h1 : ⌈b⌉₊ * c * p (n * s) n (2 * s)
+      ≤ (∑ w ∈ Finset.range (2 * n * s + 1), p w n (2 * s)) * c :=
     le_trans (Nat.mul_le_mul_right _ hm) hkey
-  have h2 : ⌈b⌉₊ * OMA.S_mo_156106.p (n * s) n (2 * s)
-      ≤ ∑ w ∈ Finset.range (2 * n * s + 1), OMA.S_mo_156106.p w n (2 * s) := by
-    have : ⌈b⌉₊ * OMA.S_mo_156106.p (n * s) n (2 * s) * c
-        ≤ (∑ w ∈ Finset.range (2 * n * s + 1), OMA.S_mo_156106.p w n (2 * s)) * c := by
-      calc _ = ⌈b⌉₊ * c * OMA.S_mo_156106.p (n * s) n (2 * s) := by ring
+  have h2 : ⌈b⌉₊ * p (n * s) n (2 * s)
+      ≤ ∑ w ∈ Finset.range (2 * n * s + 1), p w n (2 * s) := by
+    have : ⌈b⌉₊ * p (n * s) n (2 * s) * c
+        ≤ (∑ w ∈ Finset.range (2 * n * s + 1), p w n (2 * s)) * c := by
+      calc _ = ⌈b⌉₊ * c * p (n * s) n (2 * s) := by ring
         _ ≤ _ := h1
     exact Nat.le_of_mul_le_mul_right this hcpos
-  have h3 : ((⌈b⌉₊ : ℝ)) * (OMA.S_mo_156106.p (n * s) n (2 * s) : ℝ)
-      ≤ ∑ w ∈ Finset.range (2 * n * s + 1), (OMA.S_mo_156106.p w n (2 * s) : ℝ) := by
+  have h3 : ((⌈b⌉₊ : ℝ)) * (p (n * s) n (2 * s) : ℝ)
+      ≤ ∑ w ∈ Finset.range (2 * n * s + 1), (p w n (2 * s) : ℝ) := by
     exact_mod_cast h2
-  calc b * (OMA.S_mo_156106.p (n * s) n (2 * s) : ℝ)
-      ≤ (⌈b⌉₊ : ℝ) * (OMA.S_mo_156106.p (n * s) n (2 * s) : ℝ) :=
+  calc b * (p (n * s) n (2 * s) : ℝ)
+      ≤ (⌈b⌉₊ : ℝ) * (p (n * s) n (2 * s) : ℝ) :=
         mul_le_mul_of_nonneg_right (Nat.le_ceil b) hDr.le
     _ ≤ _ := h3
