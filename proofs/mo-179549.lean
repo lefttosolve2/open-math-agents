@@ -27,35 +27,11 @@ lemma gap (u v : Bool) : IsGap (graph u v) (if u && v then 4 else 2) := by
     cases u <;> cases v <;> simp <;>
       nlinarith [sq_nonneg (x 0 + x 1), sq_nonneg (x 0 - x 1),
         sq_nonneg (x 0 + x 1 + 2 * x 2)]
-  · cases u <;> cases v
-    · refine ⟨(fun i : Fin 4 => if i.val = 0 then (1 : ℝ) else if i.val = 1 then -1 else 0), ?_, ?_, ?_⟩
-      · intro h
-        have := congrFun h 0
-        norm_num at this
-      · norm_num [Fin.sum_univ_four] <;> simp +decide <;> norm_num
-      · rw [adjEnergy]
-        norm_num [Fin.sum_univ_four] <;> simp +decide <;> norm_num
-    · refine ⟨(fun i : Fin 4 => if i.val = 0 then (1 : ℝ) else if i.val = 1 then -1 else 0), ?_, ?_, ?_⟩
-      · intro h
-        have := congrFun h 0
-        norm_num at this
-      · norm_num [Fin.sum_univ_four] <;> simp +decide <;> norm_num
-      · rw [adjEnergy]
-        norm_num [Fin.sum_univ_four] <;> simp +decide <;> norm_num
-    · refine ⟨(fun i : Fin 4 => if i.val = 2 then (1 : ℝ) else if i.val = 3 then -1 else 0), ?_, ?_, ?_⟩
-      · intro h
-        have := congrFun h 2
-        norm_num at this
-      · norm_num [Fin.sum_univ_four] <;> simp +decide <;> norm_num
-      · rw [adjEnergy]
-        norm_num [Fin.sum_univ_four] <;> simp +decide <;> norm_num
-    · refine ⟨(fun i : Fin 4 => if i.val = 0 then (1 : ℝ) else if i.val = 1 then -1 else 0), ?_, ?_, ?_⟩
-      · intro h
-        have := congrFun h 0
-        norm_num at this
-      · norm_num [Fin.sum_univ_four] <;> simp +decide <;> norm_num
-      · rw [adjEnergy]
-        norm_num [Fin.sum_univ_four] <;> simp +decide <;> norm_num
+  · cases u <;> cases v <;> [refine ⟨(fun i : Fin 4 => if i.val = 0 then (1 : ℝ) else if i.val = 1 then -1 else 0), ?_, ?_, ?_⟩; refine ⟨(fun i : Fin 4 => if i.val = 0 then (1 : ℝ) else if i.val = 1 then -1 else 0), ?_, ?_, ?_⟩;
+      refine ⟨(fun i : Fin 4 => if i.val = 2 then (1 : ℝ) else if i.val = 3 then -1 else 0), ?_, ?_, ?_⟩; refine ⟨(fun i : Fin 4 => if i.val = 0 then (1 : ℝ) else if i.val = 1 then -1 else 0), ?_, ?_, ?_⟩]
+    all_goals first
+      | (intro h; have := congrFun h 0; have := congrFun h 2; norm_num at *)
+      | (try rw [adjEnergy]); norm_num [Fin.sum_univ_four] <;> simp +decide <;> norm_num
 
 theorem main :
     ¬ ∀ (n : ℕ), 2 ≤ n → ∀ (G H : SimpleGraph (Fin n)), (G ⊓ H).Connected →
