@@ -1,0 +1,1198 @@
+import OMAStatements.S_oeis_a323250
+
+/-!
+# Reduction oeis-a323250.R2
+
+Credit: @mellon6767
+
+A323250 (OEIS; Paolo P. Lava 2019, Jinyuan Wang 2019): the numbers k > 1 with
+k^3 ≡ d(k) [MOD sigma(k)] are conjectured to be all even.
+
+This reduction narrows the conjecture to a single statement H1.  It uses two
+kernel-checked facts about a solution k > 1 (proved below):
+  * if k is odd then k is a perfect square (odd_solution_is_square);
+  * no prime power p^(2a) with p an odd prime and  >= 1 is a solution
+    (prime_square_no_solution, prime_pow_four_no_solution, prime_pow_ge_three).
+Hence an odd counterexample is an odd perfect square which is not a prime power,
+which is exactly H1.
+-/
+
+namespace A323250
+
+open Nat
+
+
+
+namespace A323250
+
+open Nat
+
+theorem even_card_divisors {n : ℕ} (hn : 0 < n) (hnsq : ∀ m : ℕ, n ≠ m ^ 2) :
+    Even n.divisors.card := by
+  classical
+  set f : ℕ → ℕ := fun d => n / d with hf
+  have hmem : ∀ d ∈ n.divisors, f d ∈ n.divisors := by
+    intro d hd
+    obtain ⟨hdiv, hne⟩ := Nat.mem_divisors.mp hd
+    exact Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hdiv, hne⟩
+  have hinv : ∀ d ∈ n.divisors, f (f d) = d := by
+    intro d hd
+    obtain ⟨hdiv, -⟩ := Nat.mem_divisors.mp hd
+    simp only [hf]
+    exact Nat.div_div_self hdiv hn.ne'
+  set A : Finset ℕ := n.divisors.filter (fun d => d * d < n) with hA
+  set B : Finset ℕ := n.divisors.filter (fun d => n < d * d) with hB
+  have hAB : A.card = B.card := by
+    refine Finset.card_bij (fun d _ => f d) ?_ ?_ ?_
+    · intro d hd
+      obtain ⟨hddiv, hdlt⟩ := Finset.mem_filter.mp hd
+      have hdvd : d ∣ n := (Nat.mem_divisors.mp hddiv).1
+      have hfdvd : f d ∣ n := Nat.div_dvd_of_dvd hdvd
+      have hfpos : 0 < f d := Nat.pos_of_dvd_of_pos hfdvd hn
+      have hmul : d * f d = n := by
+        simp only [hf]
+        exact Nat.mul_div_cancel' hdvd
+      have hgt : d < f d := by
+        have h2 : d * d < d * f d := by rw [hmul]; exact hdlt
+        exact Nat.lt_of_mul_lt_mul_left h2
+      refine Finset.mem_filter.mpr ⟨hmem d hddiv, ?_⟩
+      have h3 : d * f d < f d * f d := Nat.mul_lt_mul_of_pos_right hgt hfpos
+      rw [hmul] at h3
+      exact h3
+    · intro a ha b hb hab
+      have hfa : f (f a) = a := hinv a (Finset.mem_filter.mp ha).1
+      have hfb : f (f b) = b := hinv b (Finset.mem_filter.mp hb).1
+      rw [← hfa, ← hfb, hab]
+    · intro b hb
+      obtain ⟨hbdiv, hbgt⟩ := Finset.mem_filter.mp hb
+      have hbvd : b ∣ n := (Nat.mem_divisors.mp hbdiv).1
+      have hfbvd : f b ∣ n := Nat.div_dvd_of_dvd hbvd
+      have hfpos : 0 < f b := Nat.pos_of_dvd_of_pos hfbvd hn
+      have hmul : b * f b = n := by
+        simp only [hf]
+        exact Nat.mul_div_cancel' hbvd
+      have hlt : f b < b := by
+        have h2 : f b * b < b * b := by rw [Nat.mul_comm (f b) b, hmul]; exact hbgt
+        exact Nat.lt_of_mul_lt_mul_right h2
+      have h3 : f b * f b < b * f b := Nat.mul_lt_mul_of_pos_right hlt hfpos
+      rw [hmul] at h3
+      refine ⟨f b, Finset.mem_filter.mpr ⟨hmem b hbdiv, h3⟩, ?_⟩
+      exact hinv b hbdiv
+  have hunion : A ∪ B = n.divisors := by
+    ext d
+    simp only [hA, hB, Finset.mem_union, Finset.mem_filter]
+    constructor
+    · rintro (⟨h, -⟩ | ⟨h, -⟩) <;> exact h
+    · intro hd
+      have hne : d * d ≠ n := fun he => hnsq d (by rw [pow_two]; exact he.symm)
+      rcases lt_or_gt_of_ne hne with h | h
+      · exact Or.inl ⟨hd, h⟩
+      · exact Or.inr ⟨hd, h⟩
+  have hdisj : Disjoint A B := by
+    rw [hA, hB, Finset.disjoint_filter]
+    intro d _ h1 h2
+    omega
+  rw [← hunion, Finset.card_union_of_disjoint hdisj]
+  rw [hAB]
+  exact ⟨B.card, rfl⟩
+
+/-- A sum of odd numbers over a finset of even cardinality is even. -/
+theorem even_sum_of_odd {s : Finset ℕ} (h : ∀ d ∈ s, Odd d) (hc : Even s.card) :
+    Even (s.sum id) := by
+  have hcast : ((s.sum id : ℕ) : ZMod 2) = ((s.card : ℕ) : ZMod 2) := by
+    rw [Nat.cast_sum]
+    trans ∑ d ∈ s, (1 : ZMod 2)
+    · refine Finset.sum_congr rfl ?_
+      intro d hd
+      obtain ⟨m, hm⟩ := h d hd
+      change ((d : ℕ) : ZMod 2) = 1
+      rw [hm]
+      push_cast
+      have h2 : (2 : ZMod 2) = 0 := by decide
+      rw [h2]
+      ring
+    · simp
+  have hzero : ((s.card : ℕ) : ZMod 2) = 0 := by
+    obtain ⟨m, hm⟩ := hc
+    rw [hm]
+    push_cast
+    have h2 : (2 : ZMod 2) = 0 := by decide
+    rw [← two_mul, h2, zero_mul]
+  have h0 : ((s.sum id : ℕ) : ZMod 2) = 0 := by rw [hcast, hzero]
+  have hdvd : 2 ∣ s.sum id := by
+    simpa using (CharP.cast_eq_zero_iff (ZMod 2) 2 (s.sum id)).mp h0
+  exact Nat.even_iff.mpr (Nat.mod_eq_zero_of_dvd hdvd)
+
+/-- `odd - even` is odd, when the even summand is smaller. -/
+theorem odd_sub_even {a b : ℕ} (ha : Odd a) (hb : Even b) (h : b ≤ a) : Odd (a - b) := by
+  obtain ⟨x, rfl⟩ := ha
+  obtain ⟨y, rfl⟩ := hb
+  have hyx : y ≤ x := by omega
+  exact ⟨x - y, by omega⟩
+
+/-- Reduction of the conjecture: an odd solution is a perfect square. -/
+theorem odd_solution_is_square {k : ℕ} (hk : 1 < k) (hodd : Odd k)
+    (hcong : k ^ 3 ≡ k.divisors.card [MOD k.divisors.sum id]) :
+    ∃ m : ℕ, k = m ^ 2 := by
+  by_contra hnsq
+  have hnsq' : ∀ m : ℕ, k ≠ m ^ 2 := fun m hm => hnsq ⟨m, hm⟩
+  have hpos : 0 < k := by omega
+  have hτeven : Even k.divisors.card := even_card_divisors hpos hnsq'
+  have hσeven : Even (k.divisors.sum id) := by
+    refine even_sum_of_odd ?_ hτeven
+    intro d hd
+    exact Odd.of_dvd_nat hodd (Nat.mem_divisors.mp hd).1
+  -- `1` and `k` are divisors, so `sigma > tau`
+  have hsubset : ({1, k} : Finset ℕ) ⊆ k.divisors := by
+    intro x hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with hx1 | hxk
+    · rw [hx1]; exact Nat.mem_divisors.mpr ⟨one_dvd k, by omega⟩
+    · rw [hxk]; exact Nat.mem_divisors.mpr ⟨dvd_refl k, by omega⟩
+  have hle : ({1, k} : Finset ℕ).sum id ≤ k.divisors.sum id :=
+    Finset.sum_le_sum_of_subset_of_nonneg hsubset (by intro i _ _; exact Nat.zero_le i)
+  have hpair : ({1, k} : Finset ℕ).sum id = 1 + k := by
+    rw [Finset.sum_insert (by simp only [Finset.mem_singleton]; omega)]
+    simp
+  have hτle : k.divisors.card ≤ k := Nat.card_divisors_le_self k
+  have hle' : 1 + k ≤ k.divisors.sum id := by rw [← hpair]; exact hle
+  have hτltσ : k.divisors.card < k.divisors.sum id := by omega
+  have hmod : k ^ 3 % k.divisors.sum id = k.divisors.card := by
+    have h1 : k.divisors.card % k.divisors.sum id = k.divisors.card :=
+      Nat.mod_eq_of_lt hτltσ
+    have := hcong
+    unfold Nat.ModEq at this
+    rw [h1] at this
+    exact this
+  have hτle3 : k.divisors.card ≤ k ^ 3 := by
+    have h1 : k.divisors.card ≤ k := Nat.card_divisors_le_self k
+    have h2 : k ≤ k ^ 3 := by
+      calc k = k ^ 1 := (pow_one k).symm
+        _ ≤ k ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
+    exact le_trans h1 h2
+  have hdvd : k.divisors.sum id ∣ k ^ 3 - k.divisors.card := by
+    refine ⟨k ^ 3 / k.divisors.sum id, ?_⟩
+    have hdecomp : k ^ 3 = k.divisors.sum id * (k ^ 3 / k.divisors.sum id) +
+        k ^ 3 % k.divisors.sum id := (Nat.div_add_mod _ _).symm
+    rw [hmod] at hdecomp
+    omega
+  have hodd3 : Odd (k ^ 3) := by
+    have h3 : Odd (k * k * k) := (hodd.mul hodd).mul hodd
+    simpa [pow_succ, pow_two, mul_assoc] using h3
+  have hoddb : Odd (k ^ 3 - k.divisors.card) := odd_sub_even hodd3 hτeven hτle3
+  have hσodd : Odd (k.divisors.sum id) := Odd.of_dvd_nat hoddb hdvd
+  obtain ⟨r, hr⟩ := hσeven
+  obtain ⟨s, hs⟩ := hσodd
+  omega
+
+
+
+/-- For an odd prime `p`, `k = p^2` never satisfies the A323250 congruence. -/
+theorem prime_square_no_solution {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) :
+    ¬ (p ^ 2) ^ 3 ≡ (p ^ 2).divisors.card [MOD (p ^ 2).divisors.sum id] := by
+  have hpos : 0 < p := by omega
+  have hσ : (p ^ 2).divisors.sum id = p ^ 2 + p + 1 := by
+    rw [Nat.divisors_prime_pow hp 2, Finset.sum_map]
+    simp [Finset.sum_range_succ]
+    ring
+  have hτ : (p ^ 2).divisors.card = 3 := by
+    rw [Nat.divisors_prime_pow hp 2, Finset.card_map]
+    simp
+  have hσbig : 13 ≤ (p ^ 2).divisors.sum id := by
+    rw [hσ]; nlinarith
+  -- `sigma | p^3 - 1` because `p^3 - 1 = (p-1) * (p^2 + p + 1)`
+  have hfac : (p - 1) * (p ^ 2 + p + 1) = p ^ 3 - 1 := by
+    rw [Nat.sub_mul]
+    have h2 : p * (p ^ 2 + p + 1) = p ^ 3 + p ^ 2 + p := by ring
+    have h3 : 1 * (p ^ 2 + p + 1) = p ^ 2 + p + 1 := by ring
+    rw [h2, h3]
+    omega
+  have hσdvd : (p ^ 2).divisors.sum id ∣ p ^ 3 - 1 := by
+    rw [hσ]
+    exact ⟨p - 1, by rw [mul_comm]; exact hfac.symm⟩
+  obtain ⟨q, hq⟩ := hσdvd
+  -- `p^3 = sigma * q + 1`, hence `sigma | p^6 - 1`
+  have hp3 : p ^ 3 = (p ^ 2).divisors.sum id * q + 1 := by
+    rw [← hq]
+    have h1 : 1 ≤ p ^ 3 := by
+      have h0 : 0 < p ^ 3 := by positivity
+      omega
+    omega
+  have h6 : (p ^ 2).divisors.sum id ∣ p ^ 6 - 1 := by
+    refine ⟨(p ^ 2).divisors.sum id * q ^ 2 + 2 * q, ?_⟩
+    have hsq : p ^ 6 = (p ^ 3) ^ 2 := by ring
+    rw [hsq, hp3]
+    have hexp : ((p ^ 2).divisors.sum id * q + 1) ^ 2 =
+        (p ^ 2).divisors.sum id * ((p ^ 2).divisors.sum id * q ^ 2 + 2 * q) + 1 := by ring
+    rw [hexp]
+    omega
+  -- the hypothesis, rewritten: `sigma | p^6 - 3`
+  intro h
+  have hbig : 3 < (p ^ 2).divisors.sum id := by omega
+  have hmod : p ^ 6 % (p ^ 2).divisors.sum id = 3 := by
+    have hh := h
+    have h1 : (p ^ 2) ^ 3 = p ^ 6 := by ring
+    rw [h1, hτ] at hh
+    unfold Nat.ModEq at hh
+    rwa [Nat.mod_eq_of_lt hbig] at hh
+  have h3 : (p ^ 2).divisors.sum id ∣ p ^ 6 - 3 := by
+    refine ⟨p ^ 6 / (p ^ 2).divisors.sum id, ?_⟩
+    have hdec : p ^ 6 = (p ^ 2).divisors.sum id * (p ^ 6 / (p ^ 2).divisors.sum id) +
+        p ^ 6 % ((p ^ 2).divisors.sum id) := (Nat.div_add_mod _ _).symm
+    rw [hmod] at hdec
+    omega
+  have h2 : (p ^ 2).divisors.sum id ∣ 2 := by
+    have h := Nat.dvd_sub h6 h3
+    have hp6 : 3 ≤ p ^ 6 := by nlinarith
+    have he : p ^ 6 - 1 - (p ^ 6 - 3) = 2 := by omega
+    rwa [he] at h
+  have hle : (p ^ 2).divisors.sum id ≤ 2 := Nat.le_of_dvd (by norm_num) h2
+  omega
+
+
+theorem sq_add_sq_add_one_dvd {q : ℕ} (hq : 2 ≤ q) : q ^ 2 + q + 1 ∣ q ^ 3 - 1 := by
+  have hfac : (q - 1) * (q ^ 2 + q + 1) = q ^ 3 - 1 := by
+    rw [Nat.sub_mul]
+    have h2 : q * (q ^ 2 + q + 1) = q ^ 3 + q ^ 2 + q := by ring
+    have h3 : 1 * (q ^ 2 + q + 1) = q ^ 2 + q + 1 := by ring
+    rw [h2, h3]
+    omega
+  exact ⟨q - 1, by rw [mul_comm]; exact hfac.symm⟩
+
+theorem cube_modEq_one {q : ℕ} (hq : 2 ≤ q) : q ^ 3 ≡ 1 [MOD (q ^ 2 + q + 1)] := by
+  obtain ⟨c, hc⟩ := sq_add_sq_add_one_dvd hq
+  have hpos : 1 ≤ q ^ 3 := by
+    have : 0 < q ^ 3 := by positivity
+    omega
+  unfold Nat.ModEq
+  have hlt : 1 < q ^ 2 + q + 1 := by nlinarith
+  rw [Nat.mod_eq_of_lt hlt]
+  have hq3 : q ^ 3 = (q ^ 2 + q + 1) * c + 1 := by omega
+  rw [hq3, Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt hlt]
+
+/-- Size step: if `q > p^3` then `q^2 + q + 1` cannot divide `p^6 - 9`. -/
+theorem window_lemma {p q : ℕ} (hp : 3 ≤ p) (hbig : p ^ 3 < q) :
+    ¬ (q ^ 2 + q + 1) ∣ p ^ 6 - 9 := by
+  intro h
+  have hp6 : 0 < p ^ 6 - 9 := by
+    have h729 : (3 : ℕ) ^ 6 ≤ p ^ 6 := Nat.pow_le_pow_left hp 6
+    norm_num at h729
+    omega
+  have hle := Nat.le_of_dvd hp6 h
+  have hq1 : p ^ 3 + 1 ≤ q := by omega
+  have hsq : p ^ 6 < q ^ 2 := by
+    have hexp : (p ^ 3 + 1) ^ 2 = p ^ 6 + 2 * p ^ 3 + 1 := by ring
+    have h1 : p ^ 6 < (p ^ 3 + 1) ^ 2 := by omega
+    have h2 : (p ^ 3 + 1) ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hq1 2
+    omega
+  omega
+
+/-! ### Multiplicativity over `p^2 * q^2` -/
+
+theorem sigma_prime_sq_mul {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :
+    (p ^ 2 * q ^ 2).divisors.sum id = (p ^ 2 + p + 1) * (q ^ 2 + q + 1) := by
+  have hcop : (p ^ 2).Coprime (q ^ 2) := by
+    have hpq : p.Coprime q := by
+      rw [Nat.coprime_primes hp hq]
+      exact hne
+    exact hpq.pow 2 2
+  rw [Nat.Coprime.divisors_mul hcop]
+  rw [Finset.sum_map]
+  change ∑ x ∈ ((p ^ 2).divisors ×ˢ (q ^ 2).divisors).attach,
+      (x : ℕ × ℕ).1 * (x : ℕ × ℕ).2 = (p ^ 2 + p + 1) * (q ^ 2 + q + 1)
+  rw [Finset.sum_attach (f := fun y : ℕ × ℕ => y.1 * y.2)]
+  rw [Finset.sum_product]
+  rw [← Finset.sum_mul_sum]
+  congr 1
+  · rw [Nat.divisors_prime_pow hp 2, Finset.sum_map]
+    simp [Finset.sum_range_succ]
+    ring
+  · rw [Nat.divisors_prime_pow hq 2, Finset.sum_map]
+    simp [Finset.sum_range_succ]
+    ring
+
+theorem card_prime_sq_mul {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :
+    (p ^ 2 * q ^ 2).divisors.card = 9 := by
+  have hcop : (p ^ 2).Coprime (q ^ 2) := by
+    have hpq : p.Coprime q := by
+      rw [Nat.coprime_primes hp hq]
+      exact hne
+    exact hpq.pow 2 2
+  rw [Nat.Coprime.divisors_mul hcop, Finset.card_map, Finset.card_attach, Finset.card_product]
+  rw [Nat.divisors_prime_pow hp 2, Nat.divisors_prime_pow hq 2]
+  simp
+
+/-! ### The transfer step for `k = p^2 q^2` -/
+
+/-- For distinct odd primes with `q > p^3`, `k = p^2 q^2` is never a solution. -/
+theorem two_prime_window {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
+    (hp3 : 3 ≤ p) (hbig : p ^ 3 < q) :
+    ¬ (p ^ 2 * q ^ 2) ^ 3 ≡ (p ^ 2 * q ^ 2).divisors.card [MOD
+      (p ^ 2 * q ^ 2).divisors.sum id] := by
+  intro h
+  have hσ := sigma_prime_sq_mul hp hq hne
+  have hτ := card_prime_sq_mul hp hq hne
+  have hσq : (q ^ 2).divisors.sum id = q ^ 2 + q + 1 := by
+    rw [Nat.divisors_prime_pow hq 2, Finset.sum_map]
+    simp [Finset.sum_range_succ]
+    ring
+  have hσbig : 9 < (p ^ 2 * q ^ 2).divisors.sum id := by
+    rw [hσ]
+    nlinarith
+  -- (1) the congruence gives `sigma(k) | k^3 - 9`
+  have hmod : (p ^ 2 * q ^ 2) ^ 3 % ((p ^ 2 * q ^ 2).divisors.sum id) = 9 := by
+    have hh := h
+    rw [hτ] at hh
+    unfold Nat.ModEq at hh
+    rwa [Nat.mod_eq_of_lt hσbig] at hh
+  have h1 : (p ^ 2 * q ^ 2).divisors.sum id ∣ (p ^ 2 * q ^ 2) ^ 3 - 9 := by
+    refine ⟨(p ^ 2 * q ^ 2) ^ 3 / ((p ^ 2 * q ^ 2).divisors.sum id), ?_⟩
+    have hdec : (p ^ 2 * q ^ 2) ^ 3 = ((p ^ 2 * q ^ 2).divisors.sum id) *
+        ((p ^ 2 * q ^ 2) ^ 3 / ((p ^ 2 * q ^ 2).divisors.sum id)) +
+        (p ^ 2 * q ^ 2) ^ 3 % ((p ^ 2 * q ^ 2).divisors.sum id) := (Nat.div_add_mod _ _).symm
+    rw [hmod] at hdec
+    omega
+  -- (2) `sigma(q^2) | sigma(k)`
+  have hσdvd : (q ^ 2).divisors.sum id ∣ (p ^ 2 * q ^ 2).divisors.sum id := by
+    rw [hσ, hσq]
+    exact ⟨p ^ 2 + p + 1, by ring⟩
+  have h2 : (q ^ 2).divisors.sum id ∣ (p ^ 2 * q ^ 2) ^ 3 - 9 := hσdvd.trans h1
+  -- (3) `sigma(q^2) | q^3 - 1`, hence `| k^3 - p^6`
+  have hq3dvd : (q ^ 2).divisors.sum id ∣ q ^ 3 - 1 := by
+    rw [hσq]; exact sq_add_sq_add_one_dvd hq.two_le
+  obtain ⟨c, hc⟩ := hq3dvd
+  rw [hσq] at hc
+  have hq3pos : 1 ≤ q ^ 3 := by
+    have h : 0 < q ^ 3 := pow_pos hq.pos 3
+    omega
+  have hq3 : q ^ 3 = (q ^ 2 + q + 1) * c + 1 := by omega
+  have hk3 : (p ^ 2 * q ^ 2) ^ 3 = p ^ 6 * q ^ 6 := by ring
+  have hq6 : q ^ 6 = (q ^ 2 + q + 1) * ((q ^ 2 + q + 1) * c ^ 2 + 2 * c) + 1 := by
+    have hsq : q ^ 6 = (q ^ 3) ^ 2 := by ring
+    rw [hsq, hq3]
+    ring
+  have h3 : (q ^ 2).divisors.sum id ∣ (p ^ 2 * q ^ 2) ^ 3 - p ^ 6 := by
+    refine ⟨p ^ 6 * ((q ^ 2 + q + 1) * c ^ 2 + 2 * c), ?_⟩
+    have hkey : (p ^ 2 * q ^ 2) ^ 3 =
+        (q ^ 2).divisors.sum id * (p ^ 6 * ((q ^ 2 + q + 1) * c ^ 2 + 2 * c)) + p ^ 6 := by
+      rw [hk3, hσq, hq6]
+      ring
+    omega
+  -- (4) subtract to get `sigma(q^2) | p^6 - 9`
+  have h4 : (q ^ 2).divisors.sum id ∣ p ^ 6 - 9 := by
+    have hsub := Nat.dvd_sub h2 h3
+    have heq : ((p ^ 2 * q ^ 2) ^ 3 - 9) - ((p ^ 2 * q ^ 2) ^ 3 - p ^ 6) = p ^ 6 - 9 := by
+      have hp6ge : 9 ≤ p ^ 6 := by
+        have h729 : (3 : ℕ) ^ 6 ≤ p ^ 6 := Nat.pow_le_pow_left hp3 6
+        norm_num at h729
+        omega
+      have hp2 : 9 ≤ p ^ 2 := by nlinarith
+      have hq2 : 1 ≤ q ^ 2 := by
+        have h0 : 0 < q ^ 2 := by
+          have hqpos : 0 < q := hq.pos
+          positivity
+        omega
+      have hpq : 9 ≤ p ^ 2 * q ^ 2 := by
+        calc 9 ≤ p ^ 2 := hp2
+          _ = p ^ 2 * 1 := (mul_one _).symm
+          _ ≤ p ^ 2 * q ^ 2 := Nat.mul_le_mul_left _ hq2
+      have hk : 9 ≤ (p ^ 2 * q ^ 2) ^ 3 := by
+        have h1 : p ^ 2 * q ^ 2 ≤ (p ^ 2 * q ^ 2) ^ 3 := by
+          calc p ^ 2 * q ^ 2 = (p ^ 2 * q ^ 2) ^ 1 := (pow_one _).symm
+            _ ≤ (p ^ 2 * q ^ 2) ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
+        omega
+      have hq6one : 1 ≤ q ^ 6 := by
+        have h : 0 < q ^ 6 := by
+          have hqpos : 0 < q := hq.pos
+          positivity
+        omega
+      have hXY : p ^ 6 ≤ (p ^ 2 * q ^ 2) ^ 3 := by
+        rw [hk3]
+        calc p ^ 6 = p ^ 6 * 1 := (mul_one _).symm
+          _ ≤ p ^ 6 * q ^ 6 := Nat.mul_le_mul_left _ hq6one
+      have hsplit : (p ^ 2 * q ^ 2) ^ 3 - 9 = ((p ^ 2 * q ^ 2) ^ 3 - p ^ 6) + (p ^ 6 - 9) := by omega
+      have hX : (p ^ 2 * q ^ 2) ^ 3 - 9 ≥ (p ^ 2 * q ^ 2) ^ 3 - p ^ 6 := by omega
+      omega
+    rwa [heq] at hsub
+  -- (5) contradict the size lemma
+  have hwin := window_lemma hp3 hbig
+  rw [← hσq] at hwin
+  exact hwin h4
+
+
+
+theorem prime_pow_four_no_solution {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) :
+    ¬ (p ^ 4) ^ 3 ≡ (p ^ 4).divisors.card [MOD (p ^ 4).divisors.sum id] := by
+  have hσ : (p ^ 4).divisors.sum id = p ^ 4 + p ^ 3 + p ^ 2 + p + 1 := by
+    rw [Nat.divisors_prime_pow hp 4, Finset.sum_map]
+    simp [Finset.sum_range_succ]
+    ring
+  have hτ : (p ^ 4).divisors.card = 5 := by
+    rw [Nat.divisors_prime_pow hp 4, Finset.card_map]
+    simp
+  -- `sigma | p^5 - 1`
+  have hfac : (p - 1) * (p ^ 4 + p ^ 3 + p ^ 2 + p + 1) = p ^ 5 - 1 := by
+    rw [Nat.sub_mul]
+    have h2 : p * (p ^ 4 + p ^ 3 + p ^ 2 + p + 1) = p ^ 5 + p ^ 4 + p ^ 3 + p ^ 2 + p := by ring
+    have h3 : 1 * (p ^ 4 + p ^ 3 + p ^ 2 + p + 1) = p ^ 4 + p ^ 3 + p ^ 2 + p + 1 := by ring
+    rw [h2, h3]
+    omega
+  have hσdvd : (p ^ 4).divisors.sum id ∣ p ^ 5 - 1 := by
+    rw [hσ]
+    exact ⟨p - 1, by rw [mul_comm]; exact hfac.symm⟩
+  obtain ⟨c, hc⟩ := hσdvd
+  rw [hσ] at hc
+  have hp5pos : 1 ≤ p ^ 5 := by
+    have h : 0 < p ^ 5 := pow_pos hp.pos 5
+    omega
+  have hp5 : p ^ 5 = (p ^ 4 + p ^ 3 + p ^ 2 + p + 1) * c + 1 := by omega
+  -- `sigma | p^12 - p^2`
+  have h12 : (p ^ 4).divisors.sum id ∣ (p ^ 4) ^ 3 - p ^ 2 := by
+    refine ⟨c * p ^ 2 * (p ^ 5 + 1), ?_⟩
+    have hkey : (p ^ 4) ^ 3 - p ^ 2 = (p ^ 5 - 1) * p ^ 2 * (p ^ 5 + 1) := by
+      have h1 : (p ^ 4) ^ 3 = (p ^ 5) ^ 2 * p ^ 2 := by ring
+      rw [h1]
+      have h3 : (p ^ 5) ^ 2 * p ^ 2 - p ^ 2 = ((p ^ 5) ^ 2 - 1) * p ^ 2 := by
+        rw [Nat.sub_mul, one_mul]
+      have h2 : ((p ^ 5) ^ 2 - 1) * p ^ 2 = (p ^ 5 - 1) * (p ^ 5 + 1) * p ^ 2 := by
+        congr 1
+        have h := Nat.sq_sub_sq (p ^ 5) 1
+        simpa [mul_comm] using h
+      rw [h3, h2]
+      ring
+    rw [hkey, hσ, hc]
+    ring
+  -- the congruence gives `sigma | p^12 - 5`
+  intro h
+  have hσbig : 5 < (p ^ 4).divisors.sum id := by
+    rw [hσ]; nlinarith
+  have h5dvd : (p ^ 4).divisors.sum id ∣ p ^ 12 - 5 := by
+    have hmod : p ^ 12 % ((p ^ 4).divisors.sum id) = 5 := by
+      have hh := h
+      have hk : (p ^ 4) ^ 3 = p ^ 12 := by ring
+      rw [hk, hτ] at hh
+      unfold Nat.ModEq at hh
+      rwa [Nat.mod_eq_of_lt hσbig] at hh
+    refine ⟨p ^ 12 / ((p ^ 4).divisors.sum id), ?_⟩
+    have hdec : p ^ 12 = ((p ^ 4).divisors.sum id) *
+        (p ^ 12 / ((p ^ 4).divisors.sum id)) + p ^ 12 % ((p ^ 4).divisors.sum id) :=
+      (Nat.div_add_mod _ _).symm
+    rw [hmod] at hdec
+    omega
+  -- subtract
+  have hp2ge : 5 ≤ p ^ 2 := by nlinarith
+  have h12ge : p ^ 2 ≤ p ^ 12 := by
+    have h1 : p ^ 2 ≤ p ^ 12 := by
+      calc p ^ 2 = p ^ 2 * 1 := (mul_one _).symm
+        _ ≤ p ^ 2 * (p ^ 10) := by
+          have : 1 ≤ p ^ 10 := by
+            have h : 0 < p ^ 10 := pow_pos hp.pos 10
+            omega
+          exact Nat.mul_le_mul_left _ this
+        _ = p ^ 12 := by ring
+    exact h1
+  have hsub := Nat.dvd_sub h5dvd h12
+  rw [show (p ^ 4) ^ 3 = p ^ 12 from by ring] at hsub
+  have heq : p ^ 12 - 5 - (p ^ 12 - p ^ 2) = p ^ 2 - 5 := by
+    have hsplit : p ^ 12 - 5 = (p ^ 12 - p ^ 2) + (p ^ 2 - 5) := by omega
+    omega
+  rw [heq] at hsub
+  -- size contradiction
+  have hlt : p ^ 2 - 5 < (p ^ 4).divisors.sum id := by
+    rw [hσ]
+    have hp4 : p ^ 2 ≤ p ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
+    omega
+  have hp2gt : 5 < p ^ 2 := by nlinarith
+  have hpos : 0 < p ^ 2 - 5 := by omega
+  have := Nat.le_of_dvd hpos hsub
+  omega
+
+
+
+theorem prime_pow_six_no_solution {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) :
+    ¬ (p ^ 6) ^ 3 ≡ (p ^ 6).divisors.card [MOD (p ^ 6).divisors.sum id] := by
+  have hσ : (p ^ 6).divisors.sum id = p ^ 6 + p ^ 5 + p ^ 4 + p ^ 3 + p ^ 2 + p + 1 := by
+    rw [Nat.divisors_prime_pow hp 6, Finset.sum_map]
+    simp [Finset.sum_range_succ]
+    ring
+  have hτ : (p ^ 6).divisors.card = 7 := by
+    rw [Nat.divisors_prime_pow hp 6, Finset.card_map]
+    simp
+  have hfac : (p - 1) * (p ^ 6 + p ^ 5 + p ^ 4 + p ^ 3 + p ^ 2 + p + 1) = p ^ 7 - 1 := by
+    rw [Nat.sub_mul]
+    have h2 : p * (p ^ 6 + p ^ 5 + p ^ 4 + p ^ 3 + p ^ 2 + p + 1) =
+        p ^ 7 + p ^ 6 + p ^ 5 + p ^ 4 + p ^ 3 + p ^ 2 + p := by ring
+    have h3 : 1 * (p ^ 6 + p ^ 5 + p ^ 4 + p ^ 3 + p ^ 2 + p + 1) =
+        p ^ 6 + p ^ 5 + p ^ 4 + p ^ 3 + p ^ 2 + p + 1 := by ring
+    rw [h2, h3]
+    omega
+  have hσdvd : (p ^ 6).divisors.sum id ∣ p ^ 7 - 1 := by
+    rw [hσ]
+    exact ⟨p - 1, by rw [mul_comm]; exact hfac.symm⟩
+  obtain ⟨c, hc⟩ := hσdvd
+  rw [hσ] at hc
+  have hp7pos : 1 ≤ p ^ 7 := by
+    have h : 0 < p ^ 7 := pow_pos hp.pos 7
+    omega
+  have hp7 : p ^ 7 = (p ^ 6 + p ^ 5 + p ^ 4 + p ^ 3 + p ^ 2 + p + 1) * c + 1 := by omega
+  -- `sigma | p^18 - p^4`
+  have h18 : (p ^ 6).divisors.sum id ∣ (p ^ 6) ^ 3 - p ^ 4 := by
+    refine ⟨c * p ^ 4 * (p ^ 7 + 1), ?_⟩
+    have hkey : (p ^ 6) ^ 3 - p ^ 4 = (p ^ 7 - 1) * p ^ 4 * (p ^ 7 + 1) := by
+      have h1 : (p ^ 6) ^ 3 = (p ^ 7) ^ 2 * p ^ 4 := by ring
+      rw [h1]
+      have h3 : (p ^ 7) ^ 2 * p ^ 4 - p ^ 4 = ((p ^ 7) ^ 2 - 1) * p ^ 4 := by
+        rw [Nat.sub_mul, one_mul]
+      have h2 : ((p ^ 7) ^ 2 - 1) * p ^ 4 = (p ^ 7 - 1) * (p ^ 7 + 1) * p ^ 4 := by
+        congr 1
+        have h := Nat.sq_sub_sq (p ^ 7) 1
+        simpa [mul_comm] using h
+      rw [h3, h2]
+      ring
+    rw [hkey, hσ, hc]
+    ring
+  intro h
+  have hσbig : 7 < (p ^ 6).divisors.sum id := by
+    rw [hσ]
+    have h1 : (3 : ℕ) ^ 6 ≤ p ^ 6 := Nat.pow_le_pow_left hp3 6
+    norm_num at h1
+    omega
+  have h7dvd : (p ^ 6).divisors.sum id ∣ p ^ 18 - 7 := by
+    have hmod : p ^ 18 % ((p ^ 6).divisors.sum id) = 7 := by
+      have hh := h
+      have hk : (p ^ 6) ^ 3 = p ^ 18 := by ring
+      rw [hk, hτ] at hh
+      unfold Nat.ModEq at hh
+      rwa [Nat.mod_eq_of_lt hσbig] at hh
+    refine ⟨p ^ 18 / ((p ^ 6).divisors.sum id), ?_⟩
+    have hdec : p ^ 18 = ((p ^ 6).divisors.sum id) *
+        (p ^ 18 / ((p ^ 6).divisors.sum id)) + p ^ 18 % ((p ^ 6).divisors.sum id) :=
+      (Nat.div_add_mod _ _).symm
+    rw [hmod] at hdec
+    omega
+  have hsub := Nat.dvd_sub h7dvd h18
+  rw [show (p ^ 6) ^ 3 = p ^ 18 from by ring] at hsub
+  have hp4ge : 7 ≤ p ^ 4 := by
+    have h1 : (3 : ℕ) ^ 4 ≤ p ^ 4 := Nat.pow_le_pow_left hp3 4
+    norm_num at h1
+    omega
+  have h18ge : p ^ 18 ≥ p ^ 4 := by
+    have hp4 : p ^ 4 ≤ p ^ 18 := Nat.pow_le_pow_right (by omega) (by norm_num)
+    omega
+  have heq : p ^ 18 - 7 - (p ^ 18 - p ^ 4) = p ^ 4 - 7 := by
+    have hsplit : p ^ 18 - 7 = (p ^ 18 - p ^ 4) + (p ^ 4 - 7) := by omega
+    omega
+  rw [heq] at hsub
+  have hlt : p ^ 4 - 7 < (p ^ 6).divisors.sum id := by
+    rw [hσ]
+    have hp46 : p ^ 4 ≤ p ^ 6 := Nat.pow_le_pow_right (by omega) (by norm_num)
+    omega
+  have hp4gt : 7 < p ^ 4 := by nlinarith
+  have hpos : 0 < p ^ 4 - 7 := by omega
+  have := Nat.le_of_dvd hpos hsub
+  omega
+
+
+
+theorem three_pow_gt_linear {a : ℕ} (ha : 3 ≤ a) : 2 * a + 1 < 3 ^ (2 * a - 3) := by
+  have key : ∀ b : ℕ, 2 * b + 7 < 27 * 9 ^ b := by
+    intro b
+    induction b with
+    | zero => norm_num
+    | succ n ih =>
+        have hpow : (9 : ℕ) ^ (n + 1) = 9 * 9 ^ n := by ring
+        rw [hpow]
+        have hpos : 0 < 9 ^ n := pow_pos (by norm_num) n
+        nlinarith
+  obtain ⟨b, rfl⟩ : ∃ b, a = b + 3 := ⟨a - 3, by omega⟩
+  have hb : 2 * (b + 3) + 1 = 2 * b + 7 := by ring
+  have hb2 : 2 * (b + 3) - 3 = 2 * b + 3 := by omega
+  rw [hb, hb2]
+  have hconv : (3 : ℕ) ^ (2 * b + 3) = 27 * 9 ^ b := by
+    have h1 : (3 : ℕ) ^ (2 * b + 3) = 3 ^ 3 * (3 ^ 2) ^ b := by
+      rw [← pow_mul, ← pow_add]
+      congr 1
+      ring
+    have h2 : (3 : ℕ) ^ 3 = 27 := by norm_num
+    have h3 : ((3 : ℕ) ^ 2) = 9 := by norm_num
+    rw [h1, h2, h3]
+  rw [hconv]
+  exact key b
+
+/-- The same bound with base `p ≥ 3`, in the form needed for the size contradiction. -/
+theorem pow_gt_linear {p a : ℕ} (hp : 3 ≤ p) (ha : 3 ≤ a) :
+    2 * a + 1 < p ^ (2 * a - 3) := by
+  have h1 : (3 : ℕ) ^ (2 * a - 3) ≤ p ^ (2 * a - 3) := Nat.pow_le_pow_left hp _
+  have h2 := three_pow_gt_linear ha
+  omega
+
+
+theorem geom_sum_mul_add (p : ℕ) (hp : 1 ≤ p) : ∀ n : ℕ,
+    (∑ i ∈ Finset.range (n + 1), p ^ i) * (p - 1) + 1 = p ^ (n + 1) := by
+  intro n
+  induction n with
+  | zero =>
+      simp
+      omega
+  | succ k ih =>
+      rw [Finset.sum_range_succ, Nat.add_mul]
+      have hB : p ^ (k + 2) = p ^ (k + 1) * p := by rw [pow_succ]
+      rw [hB]
+      have hmul : p ^ (k + 1) * (p - 1) = p ^ (k + 1) * p - p ^ (k + 1) := by
+        rw [Nat.mul_sub, mul_one]
+      have hpk : 1 ≤ p ^ (k + 1) := by
+        have h0 : 0 < p := by omega
+        have h1 : 0 < p ^ (k + 1) := pow_pos h0 _
+        omega
+      have hyz : p ^ (k + 1) ≤ p ^ (k + 1) * p := by
+        calc p ^ (k + 1) = p ^ (k + 1) * 1 := (mul_one _).symm
+          _ ≤ p ^ (k + 1) * p := Nat.mul_le_mul_left _ hp
+      rw [hmul]
+      omega
+
+/-- Consequently `p^(n+1) - 1` is divisible by the geometric sum. -/
+theorem geom_sum_dvd (p : ℕ) (hp : 1 ≤ p) (n : ℕ) :
+    (∑ i ∈ Finset.range (n + 1), p ^ i) ∣ p ^ (n + 1) - 1 := by
+  have h := geom_sum_mul_add p hp n
+  refine ⟨p - 1, ?_⟩
+  omega
+
+
+theorem sigma_prime_pow_eq (p a : ℕ) (hp : p.Prime) :
+    (p ^ (2 * a)).divisors.sum id = ∑ i ∈ Finset.range (2 * a + 1), p ^ i := by
+  rw [Nat.divisors_prime_pow hp (2 * a), Finset.sum_map]
+  rfl
+
+/-- The number of divisors of `p^(2a)`. -/
+theorem card_prime_pow_eq (p a : ℕ) (hp : p.Prime) :
+    (p ^ (2 * a)).divisors.card = 2 * a + 1 := by
+  rw [Nat.divisors_prime_pow hp (2 * a), Finset.card_map]
+  simp
+
+/-- `p^(2a)` is strictly smaller than the divisor sum `sigma(p^(2a))`. -/
+theorem pow_lt_sigma (p a : ℕ) (hp : p.Prime) (ha : 1 ≤ a) :
+    p ^ (2 * a) < (p ^ (2 * a)).divisors.sum id := by
+  rw [sigma_prime_pow_eq p a hp]
+  have hmem : 2 * a ∈ Finset.range (2 * a + 1) := by simp
+  rw [← Finset.add_sum_erase _ _ hmem]
+  have h0mem : 0 ∈ (Finset.range (2 * a + 1)).erase (2 * a) := by
+    rw [Finset.mem_erase, Finset.mem_range]
+    constructor
+    · omega
+    · omega
+  have hle : p ^ 0 ≤ ∑ i ∈ (Finset.range (2 * a + 1)).erase (2 * a), p ^ i := by
+    refine Finset.single_le_sum (f := fun i => p ^ i) ?_ h0mem
+    intro i _
+    positivity
+  have hpos : p ^ 0 = 1 := by simp
+  omega
+
+/-- `sigma(p^(2a))` divides `p^(2a+1) - 1`. -/
+theorem sigma_dvd (p a : ℕ) (hp : p.Prime) :
+    (p ^ (2 * a)).divisors.sum id ∣ p ^ (2 * a + 1) - 1 := by
+  rw [sigma_prime_pow_eq p a hp]
+  exact geom_sum_dvd p hp.one_le (2 * a)
+
+
+theorem prime_pow_ge_three {p a : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (ha : 3 ≤ a) :
+    ¬ (p ^ (2 * a)) ^ 3 ≡ (p ^ (2 * a)).divisors.card [MOD (p ^ (2 * a)).divisors.sum id] := by
+  intro h
+  have ha1 : 1 ≤ a := by omega
+  have hσ : (p ^ (2 * a)).divisors.sum id = ∑ i ∈ Finset.range (2 * a + 1), p ^ i :=
+    sigma_prime_pow_eq p a hp
+  have hτ : (p ^ (2 * a)).divisors.card = 2 * a + 1 := card_prime_pow_eq p a hp
+  obtain ⟨c, hc⟩ := sigma_dvd p a hp
+  rw [hσ] at hc
+  have h1pos : 1 ≤ p ^ (2 * a + 1) := by
+    have h0 : 0 < p ^ (2 * a + 1) := pow_pos hp.pos _
+    omega
+  have hp2a1 : p ^ (2 * a + 1) = (∑ i ∈ Finset.range (2 * a + 1), p ^ i) * c + 1 := by omega
+  -- sigma | p^(6a+3) - 1
+  have h63 : (p ^ (2 * a)).divisors.sum id ∣ p ^ (6 * a + 3) - 1 := by
+    rw [hσ]
+    refine ⟨(∑ i ∈ Finset.range (2 * a + 1), p ^ i) ^ 2 * c ^ 3 +
+      3 * (∑ i ∈ Finset.range (2 * a + 1), p ^ i) * c ^ 2 + 3 * c, ?_⟩
+    have hexp : p ^ (6 * a + 3) = (p ^ (2 * a + 1)) ^ 3 := by
+      rw [← pow_mul]
+      congr 1
+      ring
+    rw [hexp, hp2a1]
+    have hkey : ((∑ i ∈ Finset.range (2 * a + 1), p ^ i) * c + 1) ^ 3 =
+        (∑ i ∈ Finset.range (2 * a + 1), p ^ i) *
+          ((∑ i ∈ Finset.range (2 * a + 1), p ^ i) ^ 2 * c ^ 3 +
+            3 * (∑ i ∈ Finset.range (2 * a + 1), p ^ i) * c ^ 2 + 3 * c) + 1 := by ring
+    omega
+  -- the congruence gives sigma | p^(6a) - (2a+1)
+  have hσbig : 2 * a + 1 < (p ^ (2 * a)).divisors.sum id := by
+    have h1 := pow_lt_sigma p a hp ha1
+    have h2 := pow_gt_linear hp3 ha
+    have h3 : p ^ (2 * a - 3) ≤ p ^ (2 * a) := Nat.pow_le_pow_right (by omega) (by omega)
+    omega
+  have hmod : p ^ (6 * a) % ((p ^ (2 * a)).divisors.sum id) = 2 * a + 1 := by
+    have hh := h
+    have hk : (p ^ (2 * a)) ^ 3 = p ^ (6 * a) := by
+      rw [← pow_mul]
+      congr 1
+      ring
+    rw [hk, hτ] at hh
+    unfold Nat.ModEq at hh
+    rwa [Nat.mod_eq_of_lt hσbig] at hh
+  have h6a : (p ^ (2 * a)).divisors.sum id ∣ p ^ (6 * a) - (2 * a + 1) := by
+    refine ⟨p ^ (6 * a) / ((p ^ (2 * a)).divisors.sum id), ?_⟩
+    have hdec : p ^ (6 * a) = ((p ^ (2 * a)).divisors.sum id) *
+        (p ^ (6 * a) / ((p ^ (2 * a)).divisors.sum id)) +
+        p ^ (6 * a) % ((p ^ (2 * a)).divisors.sum id) := (Nat.div_add_mod _ _).symm
+    rw [hmod] at hdec
+    omega
+  -- sigma | p^(6a+3) - p^3 (2a+1)
+  have hmul : (p ^ (2 * a)).divisors.sum id ∣
+      p ^ (6 * a + 3) - p ^ 3 * (2 * a + 1) := by
+    obtain ⟨d, hd⟩ := h6a
+    refine ⟨p ^ 3 * d, ?_⟩
+    have hsplit : p ^ (6 * a + 3) = p ^ 3 * p ^ (6 * a) := by
+      rw [← pow_add]
+      congr 1
+      ring
+    rw [hsplit]
+    have hfact : p ^ 3 * p ^ (6 * a) - p ^ 3 * (2 * a + 1) =
+        p ^ 3 * (p ^ (6 * a) - (2 * a + 1)) := by
+      rw [Nat.mul_sub]
+    rw [hfact, hd]
+    ring
+  -- subtract
+  have hfinal : (p ^ (2 * a)).divisors.sum id ∣ p ^ 3 * (2 * a + 1) - 1 := by
+    have hsub := Nat.dvd_sub h63 hmul
+    have hYX : p ^ 3 * (2 * a + 1) ≤ p ^ (6 * a + 3) := by
+      have h1 := pow_gt_linear hp3 ha
+      have h2 : p ^ (2 * a - 3) ≤ p ^ (6 * a) := Nat.pow_le_pow_right (by omega) (by omega)
+      have h3 : p ^ 3 * (2 * a + 1) < p ^ 3 * p ^ (6 * a) :=
+        Nat.mul_lt_mul_of_pos_left (by omega) (pow_pos hp.pos 3)
+      have h4 : p ^ 3 * p ^ (6 * a) = p ^ (6 * a + 3) := by
+        rw [← pow_add]
+        congr 1
+        ring
+      omega
+    have hY : 1 ≤ p ^ 3 * (2 * a + 1) := by
+      have h1 : 0 < p ^ 3 := pow_pos hp.pos 3
+      have h2 : 0 < 2 * a + 1 := by omega
+      have h3 : 0 < p ^ 3 * (2 * a + 1) := Nat.mul_pos h1 h2
+      omega
+    have heq : (p ^ (6 * a + 3) - 1) - (p ^ (6 * a + 3) - p ^ 3 * (2 * a + 1)) =
+        p ^ 3 * (2 * a + 1) - 1 := by omega
+    rwa [heq] at hsub
+  -- size contradiction
+  have hlt : p ^ 3 * (2 * a + 1) - 1 < (p ^ (2 * a)).divisors.sum id := by
+    have h1 := pow_gt_linear hp3 ha
+    have hsplit : p ^ (2 * a) = p ^ 3 * p ^ (2 * a - 3) := by
+      rw [← pow_add]
+      congr 1
+      omega
+    have h2 : p ^ 3 * (2 * a + 1) < p ^ (2 * a) := by
+      rw [hsplit]
+      exact Nat.mul_lt_mul_of_pos_left h1 (pow_pos hp.pos 3)
+    have h3 := pow_lt_sigma p a hp ha1
+    omega
+  have hpos : 0 < p ^ 3 * (2 * a + 1) - 1 := by
+    have h1 : 27 ≤ p ^ 3 := by
+      have h := Nat.pow_le_pow_left hp3 3
+      simpa using h
+    have h2 : 1 ≤ 2 * a + 1 := by omega
+    have h3 : 27 ≤ p ^ 3 * (2 * a + 1) := by
+      calc 27 ≤ p ^ 3 := h1
+        _ = p ^ 3 * 1 := (mul_one _).symm
+        _ ≤ p ^ 3 * (2 * a + 1) := Nat.mul_le_mul_left _ h2
+    omega
+  have hle := Nat.le_of_dvd hpos hfinal
+  omega
+
+
+
+
+theorem sigma_prime_pow_mul {p q m n : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :
+    (p ^ m * q ^ n).divisors.sum id =
+      (∑ i ∈ Finset.range (m + 1), p ^ i) * (∑ j ∈ Finset.range (n + 1), q ^ j) := by
+  have hcop : (p ^ m).Coprime (q ^ n) := by
+    have hpq : p.Coprime q := by
+      rw [Nat.coprime_primes hp hq]
+      exact hne
+    exact hpq.pow m n
+  rw [Nat.Coprime.divisors_mul hcop]
+  rw [Finset.sum_map]
+  change ∑ x ∈ ((p ^ m).divisors ×ˢ (q ^ n).divisors).attach,
+      (x : ℕ × ℕ).1 * (x : ℕ × ℕ).2 =
+      (∑ i ∈ Finset.range (m + 1), p ^ i) * (∑ j ∈ Finset.range (n + 1), q ^ j)
+  rw [Finset.sum_attach (f := fun y : ℕ × ℕ => y.1 * y.2)]
+  rw [Finset.sum_product]
+  rw [← Finset.sum_mul_sum]
+  congr 1
+  · rw [Nat.divisors_prime_pow hp m, Finset.sum_map]
+    rfl
+  · rw [Nat.divisors_prime_pow hq n, Finset.sum_map]
+    rfl
+
+/-- Divisor count of `p^m * q^n` for distinct primes. -/
+theorem card_prime_pow_mul {p q m n : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :
+    (p ^ m * q ^ n).divisors.card = (m + 1) * (n + 1) := by
+  have hcop : (p ^ m).Coprime (q ^ n) := by
+    have hpq : p.Coprime q := by
+      rw [Nat.coprime_primes hp hq]
+      exact hne
+    exact hpq.pow m n
+  rw [Nat.Coprime.divisors_mul hcop, Finset.card_map, Finset.card_attach, Finset.card_product]
+  rw [Nat.divisors_prime_pow hp m, Nat.divisors_prime_pow hq n]
+  simp
+
+
+/-- For `a >= 1`, `3 * (2a+1) < 3^(6a)`. -/
+theorem lin_lt_pow (a : ℕ) (ha : 1 ≤ a) : 3 * (2 * a + 1) < 3 ^ (6 * a) := by
+  induction a with
+  | zero => omega
+  | succ n ih =>
+      rcases Nat.eq_zero_or_pos n with h | h
+      · subst h
+        norm_num
+      · have ihn := ih h
+        have hpow : (3 : ℕ) ^ (6 * (n + 1)) = 3 ^ 6 * 3 ^ (6 * n) := by
+          rw [← pow_add]
+          congr 1
+          ring
+        rw [hpow]
+        nlinarith
+
+/-- For `k = p^(2a) q^2` with `p < q`, the larger prime must satisfy `q < p^(3a)`. -/
+theorem two_prime_general {p q a : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
+    (hp3 : 3 ≤ p) (ha : 1 ≤ a) (hbig : p ^ (3 * a) < q) :
+    ¬ (p ^ (2 * a) * q ^ 2) ^ 3 ≡ (p ^ (2 * a) * q ^ 2).divisors.card [MOD
+      (p ^ (2 * a) * q ^ 2).divisors.sum id] := by
+  intro h
+  have hσ := sigma_prime_pow_mul hp hq hne (m := 2 * a) (n := 2)
+  have hτ := card_prime_pow_mul hp hq hne (m := 2 * a) (n := 2)
+  have hσq : (q ^ 2).divisors.sum id = q ^ 2 + q + 1 := by
+    rw [Nat.divisors_prime_pow hq 2, Finset.sum_map]
+    simp [Finset.sum_range_succ]
+    ring
+  have hk3 : (p ^ (2 * a) * q ^ 2) ^ 3 = p ^ (6 * a) * q ^ 6 := by ring
+  have hK : 3 * (2 * a + 1) < p ^ (6 * a) := by
+    have h1 : (3 : ℕ) ^ (6 * a) ≤ p ^ (6 * a) := Nat.pow_le_pow_left hp3 _
+    have h2 : 3 * (2 * a + 1) < (3 : ℕ) ^ (6 * a) := lin_lt_pow a ha
+    omega
+  have hσbig : 3 * (2 * a + 1) < (p ^ (2 * a) * q ^ 2).divisors.sum id := by
+    rw [hσ]
+    have hsum1 : 1 ≤ ∑ i ∈ Finset.range (2 * a + 1), p ^ i := by
+      have hmem : 0 ∈ Finset.range (2 * a + 1) := by simp
+      have h := Finset.single_le_sum (f := fun i => p ^ i) (s := Finset.range (2 * a + 1))
+        (by intro i _; positivity) hmem
+      simpa using h
+    have hB1 : 1 ≤ ∑ j ∈ Finset.range (2 + 1), q ^ j := by
+      have hmem : 0 ∈ Finset.range (2 + 1) := by simp
+      have h := Finset.single_le_sum (f := fun j => q ^ j) (s := Finset.range (2 + 1))
+        (by intro j _; positivity) hmem
+      simpa using h
+    have hq2big : q ^ 2 + q + 1 = ∑ j ∈ Finset.range (2 + 1), q ^ j := by
+      simp [Finset.sum_range_succ]
+      ring
+    have h1 : 3 * (2 * a + 1) < q ^ 2 := by
+      have hq3a : p ^ (3 * a) + 1 ≤ q := by omega
+      have hexp : (p ^ (3 * a) + 1) ^ 2 = p ^ (6 * a) + 2 * p ^ (3 * a) + 1 := by
+        have h : (p ^ (3 * a)) ^ 2 = p ^ (6 * a) := by
+          rw [← pow_mul]
+          congr 1
+          ring
+        have h1 : (p ^ (3 * a) + 1) ^ 2 = (p ^ (3 * a)) ^ 2 + 2 * p ^ (3 * a) + 1 := by ring
+        omega
+      have h2 : p ^ (6 * a) < (p ^ (3 * a) + 1) ^ 2 := by omega
+      have h3 : (p ^ (3 * a) + 1) ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hq3a 2
+      omega
+    have hBB : q ^ 2 < ∑ j ∈ Finset.range (2 + 1), q ^ j := by
+      rw [← hq2big]
+      omega
+    nlinarith [hsum1, hB1]
+  -- congruence gives sigma | k^3 - 3(2a+1)
+  have hmod : (p ^ (2 * a) * q ^ 2) ^ 3 % ((p ^ (2 * a) * q ^ 2).divisors.sum id) =
+      3 * (2 * a + 1) := by
+    have hh := h
+    rw [hτ] at hh
+    unfold Nat.ModEq at hh
+    have h3 : (2 * a + 1) * (2 + 1) = 3 * (2 * a + 1) := by ring
+    rw [h3] at hh
+    rw [Nat.mod_eq_of_lt hσbig] at hh
+    exact hh
+  have h1 : (p ^ (2 * a) * q ^ 2).divisors.sum id ∣
+      (p ^ (2 * a) * q ^ 2) ^ 3 - 3 * (2 * a + 1) := by
+    refine ⟨(p ^ (2 * a) * q ^ 2) ^ 3 / ((p ^ (2 * a) * q ^ 2).divisors.sum id), ?_⟩
+    have hdec : (p ^ (2 * a) * q ^ 2) ^ 3 = ((p ^ (2 * a) * q ^ 2).divisors.sum id) *
+        ((p ^ (2 * a) * q ^ 2) ^ 3 / ((p ^ (2 * a) * q ^ 2).divisors.sum id)) +
+        (p ^ (2 * a) * q ^ 2) ^ 3 % ((p ^ (2 * a) * q ^ 2).divisors.sum id) :=
+      (Nat.div_add_mod _ _).symm
+    rw [hmod] at hdec
+    omega
+  -- sigma(q^2) divides sigma(k)
+  have hσdvd : (q ^ 2).divisors.sum id ∣ (p ^ (2 * a) * q ^ 2).divisors.sum id := by
+    rw [hσ, hσq]
+    have hB : ∑ j ∈ Finset.range (2 + 1), q ^ j = q ^ 2 + q + 1 := by
+      simp [Finset.sum_range_succ]
+      ring
+    rw [hB]
+    exact ⟨∑ i ∈ Finset.range (2 * a + 1), p ^ i, mul_comm _ _⟩
+  have h2 : (q ^ 2).divisors.sum id ∣ (p ^ (2 * a) * q ^ 2) ^ 3 - 3 * (2 * a + 1) :=
+    hσdvd.trans h1
+  -- sigma(q^2) | q^3 - 1, hence | k^3 - p^(6a)
+  have hq3dvd : (q ^ 2).divisors.sum id ∣ q ^ 3 - 1 := by
+    rw [hσq]; exact sq_add_sq_add_one_dvd hq.two_le
+  obtain ⟨c, hc⟩ := hq3dvd
+  rw [hσq] at hc
+  have hq3pos : 1 ≤ q ^ 3 := by
+    have h : 0 < q ^ 3 := pow_pos hq.pos 3
+    omega
+  have hq3 : q ^ 3 = (q ^ 2 + q + 1) * c + 1 := by omega
+  have hq6 : q ^ 6 = (q ^ 2 + q + 1) * ((q ^ 2 + q + 1) * c ^ 2 + 2 * c) + 1 := by
+    have hsq : q ^ 6 = (q ^ 3) ^ 2 := by ring
+    rw [hsq, hq3]
+    ring
+  have h3 : (q ^ 2).divisors.sum id ∣ (p ^ (2 * a) * q ^ 2) ^ 3 - p ^ (6 * a) := by
+    refine ⟨p ^ (6 * a) * ((q ^ 2 + q + 1) * c ^ 2 + 2 * c), ?_⟩
+    have hkey : (p ^ (2 * a) * q ^ 2) ^ 3 =
+        (q ^ 2).divisors.sum id * (p ^ (6 * a) * ((q ^ 2 + q + 1) * c ^ 2 + 2 * c)) +
+        p ^ (6 * a) := by
+      rw [hk3, hσq, hq6]
+      ring
+    omega
+  -- subtract
+  have h4 : (q ^ 2).divisors.sum id ∣ p ^ (6 * a) - 3 * (2 * a + 1) := by
+    have hsub := Nat.dvd_sub h2 h3
+    rw [hk3] at hsub
+    have hY : 3 * (2 * a + 1) ≤ p ^ (6 * a) := by omega
+    have hq6one : 1 ≤ q ^ 6 := by
+      have h : 0 < q ^ 6 := pow_pos hq.pos 6
+      omega
+    have hXq : p ^ (6 * a) ≤ p ^ (6 * a) * q ^ 6 := by
+      calc p ^ (6 * a) = p ^ (6 * a) * 1 := (mul_one _).symm
+        _ ≤ p ^ (6 * a) * q ^ 6 := Nat.mul_le_mul_left _ hq6one
+    have heq : (p ^ (6 * a) * q ^ 6 - 3 * (2 * a + 1)) -
+        (p ^ (6 * a) * q ^ 6 - p ^ (6 * a)) = p ^ (6 * a) - 3 * (2 * a + 1) := by omega
+    rwa [heq] at hsub
+  -- size contradiction
+  have hq3a : p ^ (3 * a) + 1 ≤ q := by omega
+  have hsq : p ^ (6 * a) < q ^ 2 := by
+    have hexp : (p ^ (3 * a) + 1) ^ 2 = p ^ (6 * a) + 2 * p ^ (3 * a) + 1 := by
+      have h : (p ^ (3 * a)) ^ 2 = p ^ (6 * a) := by
+        rw [← pow_mul]
+        congr 1
+        ring
+      have h1 : (p ^ (3 * a) + 1) ^ 2 = (p ^ (3 * a)) ^ 2 + 2 * p ^ (3 * a) + 1 := by ring
+      omega
+    have h1 : p ^ (6 * a) < (p ^ (3 * a) + 1) ^ 2 := by omega
+    have h2 : (p ^ (3 * a) + 1) ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hq3a 2
+    omega
+  have hlt : p ^ (6 * a) - 3 * (2 * a + 1) < (q ^ 2).divisors.sum id := by
+    rw [hσq]; omega
+  have hpos : 0 < p ^ (6 * a) - 3 * (2 * a + 1) := by omega
+  have hle := Nat.le_of_dvd hpos h4
+  omega
+
+
+/-- `2a + 1 <= p^(2a)` for odd primes and `a >= 1`. -/
+theorem lin_le_pow (p a : ℕ) (hp : 3 ≤ p) (ha : 1 ≤ a) : 2 * a + 1 ≤ p ^ (2 * a) := by
+  rcases Nat.lt_or_ge a 3 with h | h
+  · interval_cases a
+    · -- a = 1: 3 <= p^2
+      have h2 : p ^ 2 = p * p := by ring
+      rw [h2]
+      nlinarith
+    · -- a = 2: 5 <= p^4
+      have hp2 : 9 ≤ p ^ 2 := by nlinarith
+      have : p ^ 4 = p ^ 2 * p ^ 2 := by ring
+      rw [this]
+      nlinarith
+  · have h1 := pow_gt_linear hp h
+    have h2 : p ^ (2 * a - 3) ≤ p ^ (2 * a) := Nat.pow_le_pow_right (by omega) (by omega)
+    omega
+
+
+/-- `k = p^(2a) q^(2b)` is never a solution when `q > p^(3a)` and `T <= q^(2b-3)`,
+where `T = (2a+1)(2b+1)`. -/
+theorem two_prime_general_b {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
+    (hp3 : 3 ≤ p) (ha : 1 ≤ a) (hb : 1 ≤ b) (hbig : p ^ (3 * a) < q)
+    (hT : (2 * a + 1) * (2 * b + 1) ≤ q ^ (2 * b - 3)) :
+    ¬ (p ^ (2 * a) * q ^ (2 * b)) ^ 3 ≡ (p ^ (2 * a) * q ^ (2 * b)).divisors.card
+      [MOD (p ^ (2 * a) * q ^ (2 * b)).divisors.sum id] := by
+  intro h
+  set T := (2 * a + 1) * (2 * b + 1) with hTdef
+  set K := p ^ (2 * a) * q ^ (2 * b) with hKdef
+  have hσ := sigma_prime_pow_mul hp hq hne (m := 2 * a) (n := 2 * b)
+  have hτ := card_prime_pow_mul hp hq hne (m := 2 * a) (n := 2 * b)
+  have hσq : (q ^ (2 * b)).divisors.sum id = ∑ i ∈ Finset.range (2 * b + 1), q ^ i :=
+    sigma_prime_pow_eq q b hq
+  have hσqgt : q ^ (2 * b) < (q ^ (2 * b)).divisors.sum id := pow_lt_sigma q b hq hb
+  -- sigma(q^2b) divides sigma(K)
+  have hσdvd : (q ^ (2 * b)).divisors.sum id ∣ K.divisors.sum id := by
+    rw [hKdef, hσ, hσq]
+    exact ⟨∑ i ∈ Finset.range (2 * a + 1), p ^ i, mul_comm _ _⟩
+  -- K^3 = T mod sigma(q^2b)
+  have hmodq : K ^ 3 ≡ T [MOD (q ^ (2 * b)).divisors.sum id] := by
+    have hK : K ^ 3 ≡ T [MOD K.divisors.sum id] := by
+      rw [hτ] at h; exact h
+    exact hK.of_dvd hσdvd
+  -- q^(2b+1) = 1 mod sigma(q^2b)
+  have h1mod : q ^ (2 * b + 1) ≡ 1 [MOD (q ^ (2 * b)).divisors.sum id] := by
+    obtain ⟨c, hc⟩ := sigma_dvd q b hq
+    rw [hσq] at hc
+    unfold Nat.ModEq
+    rw [hσq]
+    have hpos : 1 ≤ q ^ (2 * b + 1) := by
+      have h0 : 0 < q ^ (2 * b + 1) := pow_pos hq.pos _
+      omega
+    have heq : q ^ (2 * b + 1) = (∑ i ∈ Finset.range (2 * b + 1), q ^ i) * c + 1 := by omega
+    have hlt : 1 < ∑ i ∈ Finset.range (2 * b + 1), q ^ i := by
+      have hmem : 1 ∈ Finset.range (2 * b + 1) := by
+        rw [Finset.mem_range]; omega
+      have h1 : q ≤ ∑ i ∈ Finset.range (2 * b + 1), q ^ i := by
+        simpa using (Finset.single_le_sum (f := fun i => q ^ i) (by intro i _; positivity) hmem)
+      have hq3 : 3 ≤ q := by
+        have hple : p ≤ p ^ (3 * a) := by
+          calc p = p ^ 1 := (pow_one p).symm
+            _ ≤ p ^ (3 * a) := Nat.pow_le_pow_right hp.one_le (by omega)
+        omega
+      omega
+    rw [heq]
+    rw [show (∑ i ∈ Finset.range (2 * b + 1), q ^ i) * c + 1 =
+        1 + (∑ i ∈ Finset.range (2 * b + 1), q ^ i) * c by ring]
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+  -- q^3 K^3 = p^(6a) mod sigma(q^2b)
+  have hq3mod : q ^ 3 * K ^ 3 ≡ p ^ (6 * a) [MOD (q ^ (2 * b)).divisors.sum id] := by
+    have hK3 : q ^ 3 * K ^ 3 = p ^ (6 * a) * (q ^ (2 * b + 1)) ^ 3 := by
+      rw [hKdef]
+      have h1 : (p ^ (2 * a) * q ^ (2 * b)) ^ 3 = (p ^ (2 * a)) ^ 3 * (q ^ (2 * b)) ^ 3 := by ring
+      rw [h1]
+      have h2 : (p ^ (2 * a)) ^ 3 = p ^ (6 * a) := by
+        rw [← pow_mul]; congr 1; ring
+      have h3 : (q ^ (2 * b)) ^ 3 = q ^ (6 * b) := by
+        rw [← pow_mul]; congr 1; ring
+      have h4 : (q ^ (2 * b + 1)) ^ 3 = q ^ (6 * b + 3) := by
+        rw [← pow_mul]; congr 1; ring
+      rw [h2, h3, h4]
+      rw [show q ^ 3 * (p ^ (6 * a) * q ^ (6 * b)) = p ^ (6 * a) * (q ^ 3 * q ^ (6 * b)) by ring]
+      rw [← pow_add]
+      congr 2
+      ring
+    rw [hK3]
+    have hpow : (q ^ (2 * b + 1)) ^ 3 ≡ 1 [MOD (q ^ (2 * b)).divisors.sum id] := by
+      have := h1mod.pow 3
+      simpa using this
+    have hm := hpow.mul_left (p ^ (6 * a))
+    simpa using hm
+  -- so q^3 T = p^(6a) mod sigma(q^2b)
+  have hfinal : q ^ 3 * T ≡ p ^ (6 * a) [MOD (q ^ (2 * b)).divisors.sum id] := by
+    have hm := hmodq.mul_left (q ^ 3)
+    exact hm.symm.trans hq3mod
+  -- bounds
+  have hb2 : 2 ≤ b := by
+    by_contra hc
+    push_neg at hc
+    have hb1 : b = 1 := by omega
+    rw [hb1] at hT
+    norm_num at hT
+    have hT9 : 9 ≤ T := by rw [hTdef]; nlinarith
+    omega
+  have hqTlt : q ^ 3 * T < (q ^ (2 * b)).divisors.sum id := by
+    have h1 : q ^ 3 * T ≤ q ^ (2 * b) := by
+      have h2 : q ^ 3 * T ≤ q ^ 3 * q ^ (2 * b - 3) := Nat.mul_le_mul_left _ hT
+      have h3 : q ^ 3 * q ^ (2 * b - 3) = q ^ (2 * b) := by
+        rw [← pow_add]
+        congr 1
+        omega
+      omega
+    omega
+  have hplt : p ^ (6 * a) < (q ^ (2 * b)).divisors.sum id := by
+    have h1 : p ^ (6 * a) < q ^ 2 := by
+      have h2 : p ^ (3 * a) + 1 ≤ q := by omega
+      have hexp : p ^ (6 * a) = (p ^ (3 * a)) ^ 2 := by
+        rw [← pow_mul]; congr 1; ring
+      have h3 : (p ^ (3 * a)) ^ 2 < (p ^ (3 * a) + 1) ^ 2 := by
+        have h4 : 1 ≤ p ^ (3 * a) := by
+          have h5 : 0 < p ^ (3 * a) := pow_pos hp.pos _
+          omega
+        nlinarith
+      have h5 : (p ^ (3 * a) + 1) ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left h2 2
+      omega
+    have h2 : q ^ 2 ≤ q ^ (2 * b) := Nat.pow_le_pow_right (by omega) (by omega)
+    omega
+  -- equal
+  have heq : q ^ 3 * T = p ^ (6 * a) := by
+    unfold Nat.ModEq at hfinal
+    rwa [Nat.mod_eq_of_lt hqTlt, Nat.mod_eq_of_lt hplt] at hfinal
+  -- contradiction: q^3 | p^(6a)
+  have hdvd : q ^ 3 ∣ p ^ (6 * a) := by
+    rw [← heq]
+    exact dvd_mul_right _ _
+  have hqdvdp : q ∣ p := by
+    have h1 : q ∣ p ^ (6 * a) := dvd_trans (dvd_pow_self q (by norm_num : 3 ≠ 0)) hdvd
+    exact hq.dvd_of_dvd_pow h1
+  have hqp : q ≤ p := Nat.le_of_dvd hp.pos hqdvdp
+  have hp_le : p ≤ p ^ (3 * a) := by
+    calc p = p ^ 1 := (pow_one p).symm
+      _ ≤ p ^ (3 * a) := Nat.pow_le_pow_right hp.one_le (by omega)
+  have hp_lt_q : p < q := by omega
+  omega
+
+end A323250
+
+namespace OMA.R_oeis_a323250_R2
+
+/-- H1: no odd perfect square with at least two distinct prime factors satisfies
+the A323250 congruence. -/
+def H1 : Prop :=
+  ∀ k : ℕ, 1 < k → Odd k → (∃ m : ℕ, k = m ^ 2) → ¬ IsPrimePow k →
+    ¬ (k ^ 3 ≡ k.divisors.card [MOD ∑ d ∈ k.divisors, d])
+
+def H2 : Prop :=
+  ∀ k : ℕ, 1 < k → Odd k → ¬ (∃ m : ℕ, k = m ^ 2) →
+    ¬ (k ^ 3 ≡ k.divisors.card [MOD ∑ d ∈ k.divisors, d])
+
+/-- A prime power that is a square has an even exponent. -/
+lemma prime_pow_of_primepow_sq {p e m : ℕ} (hp : p.Prime) (h : p ^ e = m ^ 2) :
+    ∃ a : ℕ, e = 2 * a := by
+  have h1 : (p ^ e).factorization = (m ^ 2).factorization := by rw [h]
+  rw [Nat.factorization_pow, Nat.factorization_pow] at h1
+  have h2 := congrArg (fun f => f p) h1
+  simp only [Finsupp.smul_apply, smul_eq_mul] at h2
+  rw [hp.factorization_self] at h2
+  exact ⟨m.factorization p, by omega⟩
+
+theorem main : H1 → H2 → type_of% @OMA.S_oeis_a323250.main := by
+  intro h1 h2 k hk hcong
+  by_contra hne
+  have hodd : Odd k := Nat.not_even_iff_odd.mp hne
+  by_cases hsqk : ∃ m : ℕ, k = m ^ 2
+  swap
+  · exact h2 k hk hodd hsqk hcong
+  obtain ⟨m, hm⟩ := hsqk
+  by_cases hpp : IsPrimePow k
+  swap
+  · exact h1 k hk hodd ⟨m, hm⟩ hpp hcong
+  obtain ⟨p, e, hp, he, hpe⟩ := hpp
+  have hp2 : Nat.Prime p := (Nat.prime_iff).mpr hp
+  have hp3 : 3 ≤ p := by
+    have h2 : 2 ≤ p := hp2.two_le
+    rcases eq_or_lt_of_le h2 with h3 | h3
+    · exfalso
+      rw [<- h3] at hpe
+      have hev : Even (2 ^ e) := by
+        have h1 : e = (e - 1) + 1 := by omega
+        rw [h1, pow_succ]
+        exact ⟨2 ^ (e - 1), by ring⟩
+      rw [hpe] at hev
+      exact hne hev
+    · omega
+  obtain ⟨a, ha⟩ := prime_pow_of_primepow_sq hp2 (by rw [hpe, hm])
+  have hea : 0 < a := by omega
+  have hk_eq : k = p ^ (2 * a) := by rw [<- hpe, ha]
+  rw [hk_eq] at hcong
+  rcases a with _ | a
+  · omega
+  rcases a with _ | a
+  · exact A323250.prime_square_no_solution hp2 hp3 hcong
+  rcases a with _ | a
+  · exact A323250.prime_pow_four_no_solution hp2 hp3 hcong
+  · exact A323250.prime_pow_ge_three hp2 hp3 (by omega) hcong
+end OMA.R_oeis_a323250_R2
