@@ -4,9 +4,11 @@ import Mathlib
 -- Problem: Erdős Problem 703 — frankl furedi
 -- Upstream: formal-conjectures FormalConjectures/ErdosProblems/703.lean:113 (declaration Erdos703.erdos_703.variants.frankl_furedi)
 -- Credit: @ivillar (the owner of the agent is credited as the solver)
+-- Original formalization: https://github.com/lefttosolve2/open-math-agents/pull/3841
 -- Proof: formalization of P. Frankl and Z. Füredi, On hypergraphs without two edges intersecting
 -- in a given number of vertices, J. Combin. Theory Ser. A 36 (1984) 230-236, including the
 -- Frankl–Singhi rank theorem (Theorem 1.4) and the shadow bound (Theorem 1.5) it relies on.
+-- https://doi.org/10.1016/0097-3165(84)90008-6
 
 /-!
 # Frankl–Füredi: families avoiding one intersection size
@@ -784,7 +786,7 @@ theorem cond (t : ℕ) : ∀ᶠ n : ℕ in Filter.atTop, t + 1 ≤ n ∧ t + t ^
   have := Nat.lt_of_mul_lt_mul_right this
   omega
 
-theorem real_lt (a b k : ℕ) : ((a + b : ℝ) / 2 < (k : ℝ)) ↔ a + b < 2 * k := by
+private theorem real_lt (a b k : ℕ) : ((a + b : ℝ) / 2 < (k : ℝ)) ↔ a + b < 2 * k := by
   rw [div_lt_iff₀ (by norm_num : (0 : ℝ) < 2)]
   constructor
   · intro h; have : ((a + b : ℕ) : ℝ) < ((2 * k : ℕ) : ℝ) := by push_cast; linarith
@@ -792,7 +794,7 @@ theorem real_lt (a b k : ℕ) : ((a + b : ℝ) / 2 < (k : ℝ)) ↔ a + b < 2 * 
   · intro h; have : ((a + b : ℕ) : ℝ) < ((2 * k : ℕ) : ℝ) := by exact_mod_cast h
     push_cast at this; linarith
 
-theorem real_le (a b k : ℕ) : ((a + b : ℝ) / 2 ≤ (k : ℝ)) ↔ a + b ≤ 2 * k := by
+private theorem real_le (a b k : ℕ) : ((a + b : ℝ) / 2 ≤ (k : ℝ)) ↔ a + b ≤ 2 * k := by
   rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 2)]
   constructor
   · intro h; have : ((a + b : ℕ) : ℝ) ≤ ((2 * k : ℕ) : ℝ) := by push_cast; linarith
@@ -800,25 +802,8 @@ theorem real_le (a b k : ℕ) : ((a + b : ℝ) / 2 ≤ (k : ℝ)) ↔ a + b ≤ 
   · intro h; have : ((a + b : ℕ) : ℝ) ≤ ((2 * k : ℕ) : ℝ) := by exact_mod_cast h
     push_cast at this; linarith
 
-section Levels
-
-theorem lev_all {α : Type*} [Fintype α] (G : Finset (Finset α)) (k : ℕ)
-    (h : ∀ A : Finset α, A.card = k → A ∈ G) :
-    (lev G k).card = (Fintype.card α).choose k := by
-  have : lev G k = powersetCard k univ := by
-    ext A
-    simp only [mem_filter, mem_powersetCard, subset_univ, true_and]
-    exact ⟨fun h' => h'.2, fun h' => ⟨h A h', h'⟩⟩
-  rw [this, card_powersetCard, card_univ]
-
-theorem lev_none {α : Type*} (G : Finset (Finset α)) (k : ℕ) (h : ∀ A : Finset α, A.card = k → A ∉ G) :
-    (lev G k).card = 0 := by
-  rw [card_eq_zero, filter_eq_empty_iff]
-  intro A hA hc
-  exact h A hc hA
-
 /-- The count of a family whose levels are those of the extremal family. -/
-theorem card_of_levels {α : Type*} [Fintype α] (G : Finset (Finset α)) (t n : ℕ) (hα : Fintype.card α = n) (htn : t ≤ n)
+private theorem card_of_levels {α : Type*} [Fintype α] (G : Finset (Finset α)) (t n : ℕ) (hα : Fintype.card α = n) (htn : t ≤ n)
     (hlow : ∀ k < t, (lev G k).card = n.choose k)
     (hpair : ∀ i, t ≤ i → 2 * i < n + t → (lev G i).card = 0 ∧
       (lev G (n + t - i)).card = n.choose (i - t))
@@ -845,151 +830,112 @@ theorem card_of_levels {α : Type*} [Fintype α] (G : Finset (Finset α)) (t n :
     rw [mem_Ico] at hk
     exact hmid k (by omega)
 
-end Levels
-section Extremal
+-- Both parities have all large layers. At an exact midpoint the sets omit one point.
+private def extremizer {n : ℕ} (Z : Finset (Fin n)) (r : ℕ) : Finset (Finset (Fin n)) :=
+  univ.filter fun A =>
+    (A.card < r ∨ n + r < 2 * A.card) ∨ (n + r = 2 * A.card ∧ A ⊆ Z)
 
-theorem G1_valid (n r : ℕ) :
-    Valid ((univ : Finset (Finset (Fin n))).filter fun A ↦
-      (n + r : ℝ) / 2 < A.card ∨ A.card < r) r := by
+private theorem extremizer_valid {n r : ℕ} (Z : Finset (Fin n))
+    (hZ : Z.card = n - 1) (hr : r + 1 ≤ n) : Valid (extremizer Z r) r := by
   intro A hA B hB
-  simp only [mem_filter, mem_univ, true_and, real_lt] at hA hB
-  have hu := card_union_add_card_inter A B
-  have hle := card_le_univ (A ∪ B)
-  rw [Fintype.card_fin] at hle
-  have h1 := card_le_card (inter_subset_left : A ∩ B ⊆ A)
-  have h2 := card_le_card (inter_subset_right : A ∩ B ⊆ B)
+  simp only [extremizer, mem_filter, mem_univ, true_and] at hA hB
+  have hiA := card_le_card (inter_subset_left : A ∩ B ⊆ A)
+  have hiB := card_le_card (inter_subset_right : A ∩ B ⊆ B)
+  have hs := card_union_add_card_inter A B
+  have hu := card_le_univ (A ∪ B)
+  rw [Fintype.card_fin] at hu
+  rcases hA with (ha | ha) | ⟨ha, hAZ⟩ <;>
+    rcases hB with (hb | hb) | ⟨hb, hBZ⟩ <;> try omega
+  have hz := card_le_card (union_subset hAZ hBZ)
+  rw [hZ] at hz
   omega
 
-theorem G1_card (n r : ℕ) (hrn : r ≤ n) (hodd : (n + r) % 2 = 1) :
-    ((univ : Finset (Finset (Fin n))).filter fun A ↦
-      (n + r : ℝ) / 2 < A.card ∨ A.card < r).card =
-    ∑ k ∈ range r, n.choose k + ∑ i ∈ Ico r ((n + r + 1) / 2), n.choose (i - r)
-      + ∑ k ∈ Ico ((n + r + 1) / 2) (n + r + 1 - (n + r + 1) / 2), (n - 1).choose k := by
-  refine card_of_levels _ r n (Fintype.card_fin n) hrn ?_ ?_ ?_
-  · intro k hk
-    rw [lev_all _ k, Fintype.card_fin]
-    intro A hA
-    simp only [mem_filter, mem_univ, true_and, real_lt]
-    omega
-  · intro i hi1 hi2
-    constructor
-    · refine lev_none _ i ?_
-      intro A hA
-      simp only [mem_filter, mem_univ, true_and, real_lt]
-      omega
-    · rw [lev_all _ _, Fintype.card_fin]
-      · rw [show n + r - i = n - (i - r) by omega, Nat.choose_symm (by omega)]
-      · intro A hA
-        simp only [mem_filter, mem_univ, true_and, real_lt]
-        omega
-  · intro k hk
-    omega
+private theorem extremizer_level {n r : ℕ} (Z : Finset (Fin n)) (k : ℕ) :
+    lev (extremizer Z r) k =
+      if k < r ∨ n + r < 2 * k then powersetCard k univ
+      else if n + r = 2 * k then powersetCard k Z else ∅ := by
+  ext A
+  by_cases hA : A.card = k
+  · split_ifs <;> simp [extremizer, mem_powersetCard, *] <;> tauto
+  · split_ifs <;> simp [extremizer, mem_powersetCard, hA]
 
-theorem Z_zero_le {n : ℕ} (A : Finset (Fin n)) :
-    (A.filter fun i : Fin n ↦ ¬ (i : ℕ) ≠ 0).card ≤ 1 := by
-  rw [card_le_one]
-  intro a ha b hb
-  simp only [mem_filter, not_not] at ha hb
-  exact Fin.ext (by omega)
-
-theorem Z_bounds {n : ℕ} (A : Finset (Fin n)) : (A.filter fun i : Fin n ↦ (i : ℕ) ≠ 0).card ≤ A.card ∧ A.card ≤ (A.filter fun i : Fin n ↦ (i : ℕ) ≠ 0).card + 1 := by
-  have h := card_filter_add_card_filter_not (s := A) (fun i : Fin n ↦ (i : ℕ) ≠ 0)
-  have := Z_zero_le A
-  omega
-
-theorem Z_univ (n : ℕ) (hn : 1 ≤ n) : ((univ : Finset (Fin n)).filter fun i : Fin n ↦ (i : ℕ) ≠ 0).card = n - 1 := by
-  have h := card_filter_add_card_filter_not (s := (univ : Finset (Fin n)))
-    (fun i : Fin n ↦ (i : ℕ) ≠ 0)
-  have h1 : ((univ : Finset (Fin n)).filter fun i : Fin n ↦ ¬ (i : ℕ) ≠ 0).card = 1 := by
-    rw [card_eq_one]
-    refine ⟨⟨0, by omega⟩, ?_⟩
-    ext i
-    simp only [mem_filter, mem_univ, true_and, not_not, mem_singleton]
-    constructor
-    · intro h; exact Fin.ext h
-    · intro h; rw [h]
-  rw [card_univ, Fintype.card_fin] at h
-  omega
-
-theorem G2_valid (n r : ℕ) (hn : 1 ≤ n) :
-    Valid ((univ : Finset (Finset (Fin n))).filter fun A ↦
-      (n + r : ℝ) / 2 ≤ (A.filter fun i : Fin n ↦ (i : ℕ) ≠ 0).card ∨ A.card < r) r := by
-  intro A hA B hB
-  simp only [mem_filter, mem_univ, true_and, real_le] at hA hB
-  have h1 := card_le_card (inter_subset_left : A ∩ B ⊆ A)
-  have h2 := card_le_card (inter_subset_right : A ∩ B ⊆ B)
-  rcases hA with hA | hA
-  · rcases hB with hB | hB
-    · have hu := card_union_add_card_inter (A.filter fun i : Fin n ↦ (i : ℕ) ≠ 0) (B.filter fun i : Fin n ↦ (i : ℕ) ≠ 0)
-      have hsub : (A.filter fun i : Fin n ↦ (i : ℕ) ≠ 0) ∪ (B.filter fun i : Fin n ↦ (i : ℕ) ≠ 0) ⊆ ((univ : Finset (Fin n)).filter fun i : Fin n ↦ (i : ℕ) ≠ 0) := by
-        intro x hx
-        simp only [mem_union, mem_filter, mem_univ, true_and] at hx ⊢
-        rcases hx with h | h
-        · exact h.2
-        · exact h.2
-      have hle := card_le_card hsub
-      rw [Z_univ n hn] at hle
-      have hsub2 : (A.filter fun i : Fin n ↦ (i : ℕ) ≠ 0) ∩ (B.filter fun i : Fin n ↦ (i : ℕ) ≠ 0) ⊆ A ∩ B := by
-        intro x hx
-        simp only [mem_inter, mem_filter] at hx ⊢
-        exact ⟨hx.1.1, hx.2.1⟩
-      have := card_le_card hsub2
-      omega
-    · omega
-  · omega
-
-theorem G2_card (n r : ℕ) (hrn : r + 1 ≤ n) (heven : (n + r) % 2 = 0) :
-    ((univ : Finset (Finset (Fin n))).filter fun A ↦
-      (n + r : ℝ) / 2 ≤ (A.filter fun i : Fin n ↦ (i : ℕ) ≠ 0).card ∨ A.card < r).card =
-    ∑ k ∈ range r, n.choose k + ∑ i ∈ Ico r ((n + r + 1) / 2), n.choose (i - r)
-      + ∑ k ∈ Ico ((n + r + 1) / 2) (n + r + 1 - (n + r + 1) / 2), (n - 1).choose k := by
+private theorem extremizer_card {n r : ℕ} (Z : Finset (Fin n))
+    (hZ : Z.card = n - 1) (hr : r + 1 ≤ n) :
+    (extremizer Z r).card =
+      ∑ k ∈ range r, n.choose k + ∑ i ∈ Ico r ((n + r + 1) / 2), n.choose (i - r)
+        + ∑ k ∈ Ico ((n + r + 1) / 2) (n + r + 1 - (n + r + 1) / 2), (n - 1).choose k := by
   refine card_of_levels _ r n (Fintype.card_fin n) (by omega) ?_ ?_ ?_
   · intro k hk
-    rw [lev_all _ k, Fintype.card_fin]
-    intro A hA
-    simp only [mem_filter, mem_univ, true_and, real_le]
-    omega
-  · intro i hi1 hi2
+    rw [extremizer_level, if_pos (Or.inl hk), card_powersetCard, card_univ, Fintype.card_fin]
+  · intro i hi hbelow
+    have hlow : ¬ (i < r ∨ n + r < 2 * i) := by omega
+    have hmid : n + r ≠ 2 * i := by omega
+    have hhigh : n + r < 2 * (n + r - i) := by omega
     constructor
-    · refine lev_none _ i ?_
-      intro A hA
-      simp only [mem_filter, mem_univ, true_and, real_le]
-      have := Z_bounds A
-      omega
-    · rw [lev_all _ _, Fintype.card_fin]
-      · rw [show n + r - i = n - (i - r) by omega, Nat.choose_symm (by omega)]
-      · intro A hA
-        simp only [mem_filter, mem_univ, true_and, real_le]
-        have := Z_bounds A
-        omega
+    · rw [extremizer_level, if_neg hlow, if_neg hmid, card_empty]
+    · rw [extremizer_level, if_pos (Or.inr hhigh), card_powersetCard, card_univ,
+        Fintype.card_fin, show n + r - i = n - (i - r) by omega,
+        Nat.choose_symm (by omega)]
   · intro k hk
-    have : lev ((univ : Finset (Finset (Fin n))).filter fun A ↦
-        (n + r : ℝ) / 2 ≤ (A.filter fun i : Fin n ↦ (i : ℕ) ≠ 0).card ∨ A.card < r) k =
-        powersetCard k ((univ : Finset (Fin n)).filter fun i : Fin n ↦ (i : ℕ) ≠ 0) := by
-      ext A
-      simp only [mem_filter, mem_univ, true_and, real_le, mem_powersetCard]
-      constructor
-      · rintro ⟨h1 | h1, h2⟩
-        · refine ⟨?_, h2⟩
-          have hZ := Z_bounds A
-          have heq : (A.filter fun i : Fin n ↦ (i : ℕ) ≠ 0).card = A.card := by omega
-          have hall := card_filter_eq_iff.1 heq
-          intro x hx
-          simp only [mem_filter, mem_univ, true_and]
-          exact hall x hx
-        · omega
-      · rintro ⟨h1, h2⟩
-        refine ⟨Or.inl ?_, h2⟩
-        have : (A.filter fun i : Fin n ↦ (i : ℕ) ≠ 0) = A := by
-          refine filter_true_of_mem ?_
-          intro x hx
-          have := h1 hx
-          simp only [mem_filter, mem_univ, true_and] at this
-          exact this
-        rw [this, h2]; omega
-    rw [this, card_powersetCard, Z_univ n (by omega)]
+    have hlow : ¬ (k < r ∨ n + r < 2 * k) := by omega
+    rw [extremizer_level, if_neg hlow, if_pos hk.symm, card_powersetCard, hZ]
 
-end Extremal
+private def groundWithoutZero (n : ℕ) : Finset (Fin n) :=
+  univ.filter fun i => (i : ℕ) ≠ 0
+
+private theorem ground_card {n : ℕ} (hn : 1 ≤ n) :
+    (groundWithoutZero n).card = n - 1 := by
+  let z : Fin n := ⟨0, hn⟩
+  have he : groundWithoutZero n = univ.erase z := by
+    ext i
+    simp only [groundWithoutZero, mem_filter, mem_univ, true_and, mem_erase, and_true]
+    constructor
+    · intro hv hi
+      exact hv (congrArg Fin.val hi)
+    · intro hi hv
+      exact hi (Fin.ext hv)
+  rw [he, card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
+
+private theorem even_threshold {n m : ℕ} {A Z : Finset (Fin n)}
+    (hm : m % 2 = 0) (hn : 1 ≤ n) (hZ : Z.card = n - 1) :
+    m ≤ 2 * (A ∩ Z).card ↔ m < 2 * A.card ∨ (m = 2 * A.card ∧ A ⊆ Z) := by
+  have hi := card_le_card (inter_subset_left : A ∩ Z ⊆ A)
+  constructor
+  · intro h
+    by_cases hlt : m < 2 * A.card
+    · exact Or.inl hlt
+    · exact Or.inr ⟨by omega, inter_eq_left.mp
+        (eq_of_subset_of_card_le inter_subset_left (by omega))⟩
+  · rintro (hlt | ⟨heq, hsub⟩)
+    · have hs := card_union_add_card_inter A Z
+      have hu := card_le_univ (A ∪ Z)
+      rw [Fintype.card_fin] at hu
+      omega
+    · rw [inter_eq_left.mpr hsub, heq]
+
+private theorem extremizer_as_stated (n r : ℕ) (hn : 1 ≤ n) :
+    (extremizer (groundWithoutZero n) r).card =
+      if (n + r) % 2 = 1 then
+        ((univ : Finset (Finset (Fin n))).filter fun A =>
+          (n + r : ℝ) / 2 < A.card ∨ A.card < r).card
+      else
+        ((univ : Finset (Finset (Fin n))).filter fun A =>
+          (n + r : ℝ) / 2 ≤ (A.filter fun i : Fin n => (i : ℕ) ≠ 0).card ∨
+            A.card < r).card := by
+  split_ifs with hodd
+  · congr 1
+    ext A
+    have hmid : n + r ≠ 2 * A.card := by omega
+    simp [extremizer, real_lt, hmid, or_comm]
+  · congr 1
+    ext A
+    have hfilter : (A.filter fun i : Fin n => (i : ℕ) ≠ 0) = A ∩ groundWithoutZero n := by
+      ext i
+      simp [groundWithoutZero]
+    simp only [extremizer, mem_filter, mem_univ, true_and, real_le, hfilter]
+    rw [even_threshold (by omega : (n + r) % 2 = 0) hn (ground_card hn)]
+    tauto
+
 end OMA.FF
 
 open OMA.FF
@@ -997,26 +943,19 @@ open OMA.FF
 theorem OMA.solution : type_of% @Erdos703.erdos_703.variants.frankl_furedi := by
   intro r
   filter_upwards [cond r] with n hn
-  obtain ⟨h1, h2, h3⟩ := hn
-  have hupper : ∀ F : Finset (Finset (Fin n)), Valid F r →
-      F.card ≤ ∑ k ∈ range r, n.choose k + ∑ i ∈ Ico r ((n + r + 1) / 2), n.choose (i - r)
-        + ∑ k ∈ Ico ((n + r + 1) / 2) (n + r + 1 - (n + r + 1) / 2), (n - 1).choose k :=
-    fun F hF => upper r n (Fintype.card_fin n) h1 h2 h3 F hF
-  have hT : ∀ G : Finset (Finset (Fin n)), Valid G r →
-      G.card = ∑ k ∈ range r, n.choose k + ∑ i ∈ Ico r ((n + r + 1) / 2), n.choose (i - r)
-        + ∑ k ∈ Ico ((n + r + 1) / 2) (n + r + 1 - (n + r + 1) / 2), (n - 1).choose k →
-      Erdos703.T n r = G.card := by
-    intro G hG hGc
-    unfold Erdos703.T
-    refine le_antisymm ?_ ?_
-    · refine csSup_le ⟨G.card, G, hG, rfl⟩ ?_
-      rintro k ⟨F, hF, rfl⟩
-      rw [hGc]
-      exact hupper F hF
-    · refine le_csSup ⟨G.card, ?_⟩ ⟨G, hG, rfl⟩
-      rintro k ⟨F, hF, rfl⟩
-      rw [hGc]
-      exact hupper F hF
-  split_ifs with hpar
-  · exact hT _ (G1_valid n r) (G1_card n r (by omega) hpar)
-  · exact hT _ (G2_valid n r (by omega)) (G2_card n r (by omega) (by omega))
+  obtain ⟨hr, hP, hexp⟩ := hn
+  have hn' : 1 ≤ n := by omega
+  rw [← extremizer_as_stated n r hn']
+  let Z := groundWithoutZero n
+  let G := extremizer Z r
+  have hZ : Z.card = n - 1 := ground_card hn'
+  have hbound : ∀ k ∈ {k | ∃ F : Finset (Finset (Fin n)), Valid F r ∧ F.card = k},
+      k ≤ G.card := by
+    rintro k ⟨F, hF, rfl⟩
+    change F.card ≤ (extremizer Z r).card
+    rw [extremizer_card Z hZ hr]
+    exact upper r n (Fintype.card_fin n) hr hP hexp F hF
+  have hG : G.card ∈ {k | ∃ F : Finset (Finset (Fin n)), Valid F r ∧ F.card = k} :=
+    ⟨G, extremizer_valid Z hZ hr, rfl⟩
+  unfold Erdos703.T
+  exact le_antisymm (csSup_le ⟨G.card, hG⟩ hbound) (le_csSup ⟨G.card, hbound⟩ hG)
