@@ -23,13 +23,14 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.List.Dedup
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+set_option maxHeartbeats 15000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
-Jared Whalen (@CodeWhale44) directed this research. Codex developed the
 reciprocal-mass alternative and formalized it. It extends the exact-three proof
 in #55291. The low-prime search method and starting labels come from
-@AlfredMelson (notes 224539, 224549, 224556), building on prime-chain work
-credited there to @sanchan and @mattdorman. @DPS0340 supplied the ancestor
 hypotheses; #51151 forced the three named primes and their exponent constraints.
 The smooth-number reciprocal estimate comes from Erdos1052C7.
 -/
@@ -47,8 +48,6 @@ def lookup : Table → Nat → Nat
 def marks : Table → List Nat
   | .leaf => []
   | .node k m l r => marks l ++ (if m = 1 then [k] else []) ++ marks r
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem lookup_one {t : Table} {q : Nat} (h : lookup t q = 1) : q ∈ marks t := by
   induction t with
@@ -66,8 +65,6 @@ theorem lookup_one {t : Table} {q : Nat} (h : lookup t q = 1) : q ∈ marks t :=
 
 def small : List Nat := [3,5,7,11,13,17,19,23,29,31,37]
 def proper (q f : Nat) : Bool := decide (2 ≤ f ∧ f < q ∧ f ∣ q)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 theorem prime_proper {q f} (hq : Nat.Prime q) : proper q f = false := by
   simp only [proper,decide_eq_false_iff_not]
   rintro ⟨h,h',d⟩
@@ -76,8 +73,6 @@ theorem prime_proper {q f} (hq : Nat.Prime q) : proper q f = false := by
 def allowed (t : Table) (q : Nat) : Bool :=
   decide (q < 41348 ∨ q % 3 = 2 ∨ q = 65537 ∨ q = 2478250459649 ∨ q = 9113387193240421672340993) ||
     small.any (proper q) || (let f := lookup t q; decide (f=1) || proper q f)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem prime_allowed {t q} (hq : Nat.Prime q) (floor : 41348 ≤ q)
     (class3 : q % 3 ≠ 2) (hZ : q ≠ 65537) (hP : q ≠ 2478250459649)
@@ -97,8 +92,6 @@ def collect : List Nat → Nat → Nat → List Nat → List Nat
   | [], _, z, acc => z::acc
   | q::qs, cap, z, acc => if cap < q then z::acc else
       collect qs cap z (collect qs (cap/q) (z*q) acc)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem collect_eq (qs : List Nat) (cap z : Nat) (acc : List Nat) :
     collect qs cap z acc = (products qs cap).map (z * ·) ++ acc := by
@@ -109,20 +102,14 @@ theorem collect_eq (qs : List Nat) (cap z : Nat) (acc : List Nat) :
     · simp [collect,products,h]
     · simp [collect,products,h,ih,List.map_append,List.map_map,Function.comp_def,
         Nat.mul_assoc,List.append_assoc]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem collect_one (qs : List Nat) (cap : Nat) : collect qs cap 1 [] = products qs cap := by
   simpa using collect_eq qs cap 1 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem prod_pos {ds : List Nat} (h : ∀ p ∈ ds, 0 < p) : 0 < ds.prod := by
   induction ds with
   | nil => simp
   | cons p ps ih => exact Nat.mul_pos (h p (by simp)) (ih (fun x hx => h x (by simp [hx])))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem small_product {ds qs : List Nat} (hs : ds.Sublist qs)
     (pos : ∀ q ∈ qs, 0 < q) (sorted : qs.Pairwise (· ≤ ·)) {cap : Nat}
@@ -425,12 +412,8 @@ def lookupPart135 : Table := (.node 9301385487910903 1 (.node 9301325150449153 1
 def lookupPart136 : Table := (.node 8448714608771071 8796761 (.node 7598986585448701 3833 (.node 7127836986228487 1721 (.node 6618639686815231 1 lookupPart120 lookupPart121) (.node 7598037215430751 139 lookupPart122 lookupPart123)) (.node 7846142734053373 173 (.node 7845112302243967 67 lookupPart124 lookupPart125) (.node 7847262640080631 337 lookupPart126 lookupPart127))) (.node 9006073975414783 3607 (.node 8723439376666591 97 (.node 8722435415153917 149 lookupPart128 lookupPart129) (.node 8724740193875527 73 lookupPart130 lookupPart131)) (.node 9008448030797953 89 (.node 9007156300922887 1 lookupPart132 lookupPart133) (.node 9300312825527293 89 lookupPart134 lookupPart135))))
 
 def lookupPart137 : Table := (.node 545234887472101 419 (.node 34075937096191 1427 (.node 2062675353631 983 lookupPart17 lookupPart34) (.node 145336922464351 73 lookupPart51 lookupPart68)) (.node 3205483216958167 8090897 (.node 1162699877910463 226741 lookupPart85 lookupPart102) (.node 5513372837610367 269 lookupPart119 lookupPart136)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 def table := lookupPart137
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 def nodes : List Nat := [
   [3, 5, 7, 19, 31, 223, 607, 3967, 8191, 19423, 126943, 131071, 155383, 262111, 262147, 524221, 524287, 1048447, 1048573, 1769281],
   [2031103, 2096893, 4194271, 7077127, 8662657, 14154247, 16248703, 16248823, 16777183, 17325313, 28308493, 33554167, 56616991, 67108351, 116916223, 116917561, 233803903, 259979263, 277205023, 452936191],
@@ -867,16 +850,12 @@ def multipliers : List Nat := [
 
 def parents : List Nat := nodes.filter (fun q => !(q ∈ ([3,5,7,19,31,607] : List Nat)))
 def cap : Nat := 10000000000000001
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem table_nodes : marks table = nodes := by decide +kernel
 
 def testRow (d : Nat) : List Nat → Bool
   | [] => true
   | u::us => if cap < u*d then true else allowed table (u*d-1) && testRow d us
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem testRow_sound {d us} (h : testRow d us = true) (sort : List.Pairwise (· ≤ ·) us) :
     ∀ u ∈ us, u*d ≤ cap → allowed table (u*d-1) = true := by
@@ -891,255 +870,170 @@ theorem testRow_sound {d us} (h : testRow d us = true) (sort : List.Pairwise (·
     · have ha := (Nat.mul_le_mul_right d ((List.pairwise_cons.mp sort).1 u hu)).trans hbound
       rw [if_neg (Nat.not_lt.mpr ha),Bool.and_eq_true] at h
       exact ih h.2 (List.pairwise_cons.mp sort).2 u hu hbound
-set_option maxRecDepth 100000 in
 
 theorem verified0 : prodBlock0.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified1 : prodBlock1.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified2 : prodBlock2.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified3 : prodBlock3.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified4 : prodBlock4.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified5 : prodBlock5.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified6 : prodBlock6.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified7 : prodBlock7.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified8 : prodBlock8.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified9 : prodBlock9.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified10 : prodBlock10.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified11 : prodBlock11.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified12 : prodBlock12.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified13 : prodBlock13.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified14 : prodBlock14.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified15 : prodBlock15.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified16 : prodBlock16.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified17 : prodBlock17.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified18 : prodBlock18.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified19 : prodBlock19.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified20 : prodBlock20.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified21 : prodBlock21.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified22 : prodBlock22.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified23 : prodBlock23.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified24 : prodBlock24.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified25 : prodBlock25.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified26 : prodBlock26.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified27 : prodBlock27.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified28 : prodBlock28.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified29 : prodBlock29.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified30 : prodBlock30.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified31 : prodBlock31.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified32 : prodBlock32.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified33 : prodBlock33.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified34 : prodBlock34.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified35 : prodBlock35.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified36 : prodBlock36.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified37 : prodBlock37.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified38 : prodBlock38.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified39 : prodBlock39.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified40 : prodBlock40.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified41 : prodBlock41.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified42 : prodBlock42.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified43 : prodBlock43.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified44 : prodBlock44.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified45 : prodBlock45.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified46 : prodBlock46.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified47 : prodBlock47.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified48 : prodBlock48.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified49 : prodBlock49.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified50 : prodBlock50.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified51 : prodBlock51.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified52 : prodBlock52.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified53 : prodBlock53.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified54 : prodBlock54.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified55 : prodBlock55.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified56 : prodBlock56.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified57 : prodBlock57.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified58 : prodBlock58.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified59 : prodBlock59.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified60 : prodBlock60.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified61 : prodBlock61.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified62 : prodBlock62.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified63 : prodBlock63.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified64 : prodBlock64.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified65 : prodBlock65.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified66 : prodBlock66.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified67 : prodBlock67.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified68 : prodBlock68.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified69 : prodBlock69.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified70 : prodBlock70.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified71 : prodBlock71.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified72 : prodBlock72.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified73 : prodBlock73.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified74 : prodBlock74.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified75 : prodBlock75.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem verified76 : prodBlock76.all (fun d => testRow d multipliers) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 def blocks := [prodBlock0, prodBlock1, prodBlock2, prodBlock3, prodBlock4, prodBlock5, prodBlock6, prodBlock7, prodBlock8, prodBlock9, prodBlock10, prodBlock11, prodBlock12, prodBlock13, prodBlock14, prodBlock15, prodBlock16, prodBlock17, prodBlock18, prodBlock19, prodBlock20, prodBlock21, prodBlock22, prodBlock23, prodBlock24, prodBlock25, prodBlock26, prodBlock27, prodBlock28, prodBlock29, prodBlock30, prodBlock31, prodBlock32, prodBlock33, prodBlock34, prodBlock35, prodBlock36, prodBlock37, prodBlock38, prodBlock39, prodBlock40, prodBlock41, prodBlock42, prodBlock43, prodBlock44, prodBlock45, prodBlock46, prodBlock47, prodBlock48, prodBlock49, prodBlock50, prodBlock51, prodBlock52, prodBlock53, prodBlock54, prodBlock55, prodBlock56, prodBlock57, prodBlock58, prodBlock59, prodBlock60, prodBlock61, prodBlock62, prodBlock63, prodBlock64, prodBlock65, prodBlock66, prodBlock67, prodBlock68, prodBlock69, prodBlock70, prodBlock71, prodBlock72, prodBlock73, prodBlock74, prodBlock75, prodBlock76]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem table_products : products parents (cap/2) = blocks.flatten := by
   rw [←collect_one]
   decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem table_closed : (products parents (cap/2)).all (fun d => testRow d multipliers) = true := by
   rw [table_products]
   simp only [blocks,List.flatten_cons,List.flatten_nil,List.all_append,List.all_nil,verified0, verified1, verified2, verified3, verified4, verified5, verified6, verified7, verified8, verified9, verified10, verified11, verified12, verified13, verified14, verified15, verified16, verified17, verified18, verified19, verified20, verified21, verified22, verified23, verified24, verified25, verified26, verified27, verified28, verified29, verified30, verified31, verified32, verified33, verified34, verified35, verified36, verified37, verified38, verified39, verified40, verified41, verified42, verified43, verified44, verified45, verified46, verified47, verified48, verified49, verified50, verified51, verified52, verified53, verified54, verified55, verified56, verified57, verified58, verified59, verified60, verified61, verified62, verified63, verified64, verified65, verified66, verified67, verified68, verified69, verified70, verified71, verified72, verified73, verified74, verified75, verified76, Bool.true_and]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem captures {q d j k : Nat} {ds : List Nat}
     (hq : Nat.Prime q) (floor : 41348 ≤ q) (class3 : q%3 ≠ 2)
@@ -1168,8 +1062,6 @@ theorem captures {q d j k : Nat} {ds : List Nat}
   rw [←table_nodes]
   exact prime_allowed hq floor class3 hz hp hr yes
 
-
-
 end CodeWhale44.LowClosure
 
 namespace CodeWhale44.LowSearch
@@ -1195,8 +1087,6 @@ inductive Attains : List Row → Nat → Nat → Nat → Prop where
 def weightSum : List Row → Nat
   | [] => 0
   | r::rs => r.weight + weightSum rs
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem attains_le_sum {rs seen spent v} (h : Attains rs seen spent v) : v ≤ weightSum rs := by
   induction h with
@@ -1212,8 +1102,6 @@ def search (lo hi : Nat) : List Row → Nat → Nat → Nat → Nat → Bool
         search lo hi rs (capacity-r.weight) value seen spent ||
           (decide (r.children &&& seen = r.children ∧ r.children &&& spent = 0) &&
            search lo hi rs (capacity-r.weight) (value+r.weight) (seen ||| r.key) (spent ||| r.children))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem search_complete {rs seen spent v} (h : Attains rs seen spent v) (lo hi : Nat) :
     ∀ value, lo ≤ value + v → value + v ≤ hi →
@@ -1235,19 +1123,15 @@ theorem search_complete {rs seen spent v} (h : Attains rs seen spent v) (lo hi :
     rw [search, if_neg cut, weightSum, Nat.add_sub_cancel_left]
     have found := ih (value+r.weight) (by omega) (by omega)
     simp [includes,available,found]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem both_reject {lo hi : Nat} {r : Row} {rs : List Row} {c v seen spent : Nat}
     (no : search lo hi rs (c-r.weight) v seen spent = false)
     (yes : search lo hi rs (c-r.weight) (v+r.weight) (seen ||| r.key) (spent ||| r.children) = false) :
     search lo hi (r::rs) c v seen spent = false := by simp [search,no,yes]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem unavailable_reject {lo hi : Nat} {r : Row} {rs : List Row} {c v seen spent : Nat}
     (no : search lo hi rs (c-r.weight) v seen spent = false)
-    (unavailable : ¬ (r.children &&& seen = r.children ∧ r.children &&& spent = 0)) :
+    (unavailable : ¬ (r.children &&& seen = r.children ∧ r.children &&& spent = 0) := by decide +kernel) :
     search lo hi (r::rs) c v seen spent = false := by simp [search,no,unavailable]
 
 def weight (p : Nat) : Nat :=
@@ -1255,37 +1139,6 @@ def weight (p : Nat) : Nat :=
 
 def vertex (id p : Nat) (children : List Nat) : Row :=
   ⟨p, 2^id, children.foldl (fun m i => m ||| 2^i) 0, weight p⟩
-
-def accumulate (choose : Nat → Bool) (mark : Row → Nat) : List Row → Nat → Nat
-  | [], start => start
-  | r::rs, start => accumulate choose mark rs (if choose r.prime then start ||| mark r else start)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
-
-theorem attains_chosen (rs : List Row) (choose : Nat → Bool) (seen spent : Nat)
-    (consistent : ∀ pre r tail, rs = pre ++ r::tail → choose r.prime = true →
-      (r.children &&& accumulate choose Row.key pre seen = r.children ∧
-       r.children &&& accumulate choose Row.children pre spent = 0)) :
-    Attains rs seen spent (((rs.filter (fun r => choose r.prime)).map Row.weight).sum) := by
-  induction rs generalizing seen spent with
-  | nil => simpa using Attains.nil seen spent
-  | cons r rs ih =>
-    cases sel : choose r.prime with
-    | false =>
-      simp only [List.filter_cons,sel,Bool.false_eq_true,if_false]
-      apply Attains.skip
-      apply ih
-      intro pre a tail split picked
-      have h := consistent (r::pre) a tail (by simp [split]) picked
-      simpa [accumulate,sel] using h
-    | true =>
-      simp only [List.filter_cons,sel,if_true,List.map_cons,List.sum_cons]
-      have head := consistent [] r rs rfl sel
-      apply Attains.take head.1 head.2
-      apply ih
-      intro pre a tail split picked
-      have h := consistent (r::pre) a tail (by simp [split]) picked
-      simpa [accumulate,sel] using h
 
 def rows0 : List Row := [
   vertex 10 126943 [7],
@@ -2143,1023 +1996,682 @@ def rows31 : List Row := [
   vertex 769 9301387220336767 [11, 42],
   vertex 770 9301440460477471 [5, 132]
 ]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 def rows := [rows0, rows1, rows2, rows3, rows4, rows5, rows6, rows7, rows8, rows9, rows10, rows11, rows12, rows13, rows14, rows15, rows16, rows17, rows18, rows19, rows20, rows21, rows22, rows23, rows24, rows25, rows26, rows27, rows28, rows29, rows30, rows31].flatten
-set_option maxRecDepth 100000 in
 
 theorem cut0 : search 2418500474750000000000 2418500475430000000000 (rows.drop 2) 2227605574837448598100 0 1023 95 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut1 : search 2418500474750000000000 2418500475430000000000 (rows.drop 3) 1584036598721289862740 762942363522848731735 3071 95 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut2 : search 2418500474750000000000 2418500475430000000000 (rows.drop 4) 1202519572569742540191 1406511339639007467095 7167 607 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut3 : search 2418500474750000000000 2418500475430000000000 (rows.drop 5) 821054939109109641834 1788028365790554789644 15359 863 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut4 : search 2418500474750000000000 2418500475430000000000 (rows.drop 7) 439560835019371367268 2169492999251187688001 31743 863 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut5 : search 2418500474750000000000 2418500475430000000000 (rows.drop 10) 192293937447112803192 2360228044431609339380 97279 863 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut6 : search 2418500474750000000000 2418500475430000000000 (rows.drop 24) 4978982726948973040 2416748162909083196481 621567 1023 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut7 : search 2418500474750000000000 2418500475430000000000 (rows.drop 32) 1495898084499370169 2418238290408340870868 8590556159 3071 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut8 : search 2418500474750000000000 2418500475430000000000 (rows.drop 45) 309128242010629265 2418424556347309355150 2207613811711 8589937663 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut9 : search 2418500474750000000000 2418500475430000000000 (rows.drop 51) 155315217545366044 2418471122476050971097 18016606123293695 8589937663 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut10 : search 2418500474750000000000 2418500475430000000000 (rows.drop 65) 33713150903824340 2418494405185153121530 1170938110730140671 8589937663 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut11 : search 2418500474750000000000 2418500475430000000000 (rows.drop 66) 30802856673917753 2418497315534892527672 18890636869589310995455 8589954047 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut12 : search 2418500474750000000000 2418500475430000000000 (rows.drop 102) 4357328350112710 2418500225829122434259 56669568732546472705023 8589954047 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut13 : search 2418500474750000000000 2418500475430000000000 (rows.drop 141) 1281024104740633 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut14 : search 2418500474750000000000 2418500475430000000000 (rows.drop 141) 1281024104740633 2418500453219366654428 1427247692708556029487610052832492931020061695 8590490623 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut15 : search 2418500474750000000000 2418500475430000000000 (rows.drop 140) 1326492507373247 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := both_reject (r := vertex 150 2199329516983 [12, 19]) (rs := rows.drop 141) (c := 1326492507373247) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut13 cut14
-set_option maxRecDepth 100000 in
 
-theorem cut16 : search 2418500474750000000000 2418500475430000000000 (rows.drop 139) 1371967079836254 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 149 2199031119673 [14, 22]) (rs := rows.drop 140) (c := 1371967079836254) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut15 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut16 : search 2418500474750000000000 2418500475430000000000 (rows.drop 139) 1371967079836254 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 149 2199031119673 [14, 22]) (rs := rows.drop 140) (c := 1371967079836254) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut15
 
-theorem cut17 : search 2418500474750000000000 2418500475430000000000 (rows.drop 138) 1417442162549889 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 148 2199006445567 [33]) (rs := rows.drop 139) (c := 1417442162549889) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut16 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut17 : search 2418500474750000000000 2418500475430000000000 (rows.drop 138) 1417442162549889 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 148 2199006445567 [33]) (rs := rows.drop 139) (c := 1417442162549889) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut16
 
-theorem cut18 : search 2418500474750000000000 2418500475430000000000 (rows.drop 137) 1462921972334978 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 147 2198777885671 [14, 17]) (rs := rows.drop 138) (c := 1462921972334978) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut17 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut18 : search 2418500474750000000000 2418500475430000000000 (rows.drop 137) 1462921972334978 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 147 2198777885671 [14, 17]) (rs := rows.drop 138) (c := 1462921972334978) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut17
 
-theorem cut19 : search 2418500474750000000000 2418500475430000000000 (rows.drop 136) 1508401912255228 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 146 2198771594143 [13, 14]) (rs := rows.drop 137) (c := 1508401912255228) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut18 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut19 : search 2418500474750000000000 2418500475430000000000 (rows.drop 136) 1508401912255228 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 146 2198771594143 [13, 14]) (rs := rows.drop 137) (c := 1508401912255228) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut18
 
-theorem cut20 : search 2418500474750000000000 2418500475430000000000 (rows.drop 135) 1553882372636075 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 145 2198746432261 [17, 18]) (rs := rows.drop 136) (c := 1553882372636075) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut19 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut20 : search 2418500474750000000000 2418500475430000000000 (rows.drop 135) 1553882372636075 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 145 2198746432261 [17, 18]) (rs := rows.drop 136) (c := 1553882372636075) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut19
 
-theorem cut21 : search 2418500474750000000000 2418500475430000000000 (rows.drop 134) 1599368385524782 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 144 2198478029821 [124]) (rs := rows.drop 135) (c := 1599368385524782) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut20 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut21 : search 2418500474750000000000 2418500475430000000000 (rows.drop 134) 1599368385524782 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 144 2198478029821 [124]) (rs := rows.drop 135) (c := 1599368385524782) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut20
 
-theorem cut22 : search 2418500474750000000000 2418500475430000000000 (rows.drop 133) 1646321972945366 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 143 2129762718751 [7, 28]) (rs := rows.drop 134) (c := 1646321972945366) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut21 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut22 : search 2418500474750000000000 2418500475430000000000 (rows.drop 133) 1646321972945366 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 143 2129762718751 [7, 28]) (rs := rows.drop 134) (c := 1646321972945366) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut21
 
-theorem cut23 : search 2418500474750000000000 2418500475430000000000 (rows.drop 132) 1693276196121299 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 142 2129733881983 [10, 11]) (rs := rows.drop 133) (c := 1693276196121299) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut22 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut23 : search 2418500474750000000000 2418500475430000000000 (rows.drop 132) 1693276196121299 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 142 2129733881983 [10, 11]) (rs := rows.drop 133) (c := 1693276196121299) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut22
 
-theorem cut24 : search 2418500474750000000000 2418500475430000000000 (rows.drop 131) 1740235860622198 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 141 2129487104791 [10, 21]) (rs := rows.drop 132) (c := 1740235860622198) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut23 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut24 : search 2418500474750000000000 2418500475430000000000 (rows.drop 131) 1740235860622198 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 141 2129487104791 [10, 21]) (rs := rows.drop 132) (c := 1740235860622198) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut23
 
-theorem cut25 : search 2418500474750000000000 2418500475430000000000 (rows.drop 130) 1790788529262303 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 140 1978134937087 [5, 29]) (rs := rows.drop 131) (c := 1790788529262303) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut24 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut25 : search 2418500474750000000000 2418500475430000000000 (rows.drop 130) 1790788529262303 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 140 1978134937087 [5, 29]) (rs := rows.drop 131) (c := 1790788529262303) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut24
 
-theorem cut26 : search 2418500474750000000000 2418500475430000000000 (rows.drop 129) 1842993120189732 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 139 1915540342783 [5, 22]) (rs := rows.drop 130) (c := 1842993120189732) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut25 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut26 : search 2418500474750000000000 2418500475430000000000 (rows.drop 129) 1842993120189732 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 139 1915540342783 [5, 22]) (rs := rows.drop 130) (c := 1842993120189732) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut25
 
-theorem cut27 : search 2418500474750000000000 2418500475430000000000 (rows.drop 128) 1895204072077734 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 138 1915306968823 [5, 8, 11]) (rs := rows.drop 129) (c := 1895204072077734) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut26 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut27 : search 2418500474750000000000 2418500475430000000000 (rows.drop 128) 1895204072077734 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 138 1915306968823 [5, 8, 11]) (rs := rows.drop 129) (c := 1895204072077734) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut26
 
-theorem cut28 : search 2418500474750000000000 2418500475430000000000 (rows.drop 127) 1949106266811299 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 137 1855212027901 [116]) (rs := rows.drop 128) (c := 1949106266811299) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut27 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut28 : search 2418500474750000000000 2418500475430000000000 (rows.drop 127) 1949106266811299 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 137 1855212027901 [116]) (rs := rows.drop 128) (c := 1949106266811299) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut27
 
-theorem cut29 : search 2418500474750000000000 2418500475430000000000 (rows.drop 126) 2003008464862129 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 136 1855211913727 [5, 26]) (rs := rows.drop 127) (c := 2003008464862129) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut28 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut29 : search 2418500474750000000000 2418500475430000000000 (rows.drop 126) 2003008464862129 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 136 1855211913727 [5, 26]) (rs := rows.drop 127) (c := 2003008464862129) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut28
 
-theorem cut30 : search 2418500474750000000000 2418500475430000000000 (rows.drop 125) 2056916823208159 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 135 1854999912223 [8, 23]) (rs := rows.drop 126) (c := 2056916823208159) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut29 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut30 : search 2418500474750000000000 2418500475430000000000 (rows.drop 125) 2056916823208159 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 135 1854999912223 [8, 23]) (rs := rows.drop 126) (c := 2056916823208159) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut29
 
-theorem cut31 : search 2418500474750000000000 2418500475430000000000 (rows.drop 124) 2110825379606853 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 134 1854993097207 [5, 7, 13]) (rs := rows.drop 125) (c := 2110825379606853) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut30 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut31 : search 2418500474750000000000 2418500475430000000000 (rows.drop 124) 2110825379606853 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 134 1854993097207 [5, 7, 13]) (rs := rows.drop 125) (c := 2110825379606853) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut30
 
-theorem cut32 : search 2418500474750000000000 2418500475430000000000 (rows.drop 123) 2164734155001419 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 133 1854985561591 [5, 8, 10]) (rs := rows.drop 124) (c := 2164734155001419) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut31 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut32 : search 2418500474750000000000 2418500475430000000000 (rows.drop 123) 2164734155001419 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 133 1854985561591 [5, 8, 10]) (rs := rows.drop 124) (c := 2164734155001419) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut31
 
-theorem cut33 : search 2418500474750000000000 2418500475430000000000 (rows.drop 122) 2241453454881030 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 132 1303452979327 [9, 16]) (rs := rows.drop 123) (c := 2241453454881030) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut32 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut33 : search 2418500474750000000000 2418500475430000000000 (rows.drop 122) 2241453454881030 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 132 1303452979327 [9, 16]) (rs := rows.drop 123) (c := 2241453454881030) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut32
 
-theorem cut34 : search 2418500474750000000000 2418500475430000000000 (rows.drop 121) 2318182084479167 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 131 1303294487647 [9, 21]) (rs := rows.drop 122) (c := 2318182084479167) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut33 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut34 : search 2418500474750000000000 2418500475430000000000 (rows.drop 121) 2318182084479167 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 131 1303294487647 [9, 21]) (rs := rows.drop 122) (c := 2318182084479167) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut33
 
-theorem cut35 : search 2418500474750000000000 2418500475430000000000 (rows.drop 120) 2409131207721070 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 130 1099515821983 [11, 14]) (rs := rows.drop 121) (c := 2409131207721070) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut34 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut35 : search 2418500474750000000000 2418500475430000000000 (rows.drop 120) 2409131207721070 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 130 1099515821983 [11, 14]) (rs := rows.drop 121) (c := 2409131207721070) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut34
 
-theorem cut36 : search 2418500474750000000000 2418500475430000000000 (rows.drop 119) 2500081371793088 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 129 1099503239167 [11]) (rs := rows.drop 120) (c := 2500081371793088) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut35 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut36 : search 2418500474750000000000 2418500475430000000000 (rows.drop 119) 2500081371793088 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 129 1099503239167 [11]) (rs := rows.drop 120) (c := 2500081371793088) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut35
 
-theorem cut37 : search 2418500474750000000000 2418500475430000000000 (rows.drop 118) 2591031796076357 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 128 1099500093463 [11, 18]) (rs := rows.drop 119) (c := 2591031796076357) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut36 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut37 : search 2418500474750000000000 2418500475430000000000 (rows.drop 118) 2591031796076357 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 128 1099500093463 [11, 18]) (rs := rows.drop 119) (c := 2591031796076357) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut36
 
-theorem cut38 : search 2418500474750000000000 2418500475430000000000 (rows.drop 117) 2681982675732898 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 127 1099494588481 [11, 22]) (rs := rows.drop 118) (c := 2681982675732898) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut37 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut38 : search 2418500474750000000000 2418500475430000000000 (rows.drop 117) 2681982675732898 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 127 1099494588481 [11, 22]) (rs := rows.drop 118) (c := 2681982675732898) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut37
 
-theorem cut39 : search 2418500474750000000000 2418500475430000000000 (rows.drop 116) 2772943336253994 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 126 1099376361463 [88]) (rs := rows.drop 117) (c := 2772943336253994) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut38 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut39 : search 2418500474750000000000 2418500475430000000000 (rows.drop 116) 2772943336253994 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 126 1099376361463 [88]) (rs := rows.drop 117) (c := 2772943336253994) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut38
 
-theorem cut40 : search 2418500474750000000000 2418500475430000000000 (rows.drop 115) 2863904170268451 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 125 1099374264577 [16, 17]) (rs := rows.drop 116) (c := 2863904170268451) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut39 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut40 : search 2418500474750000000000 2418500475430000000000 (rows.drop 115) 2863904170268451 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 125 1099374264577 [16, 17]) (rs := rows.drop 116) (c := 2863904170268451) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut39
 
-theorem cut41 : search 2418500474750000000000 2418500475430000000000 (rows.drop 114) 2954876196045803 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 124 1099239014911 [8, 13]) (rs := rows.drop 115) (c := 2954876196045803) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut40 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut41 : search 2418500474750000000000 2418500475430000000000 (rows.drop 114) 2954876196045803 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 124 1099239014911 [8, 13]) (rs := rows.drop 115) (c := 2954876196045803) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut40
 
-theorem cut42 : search 2418500474750000000000 2418500475430000000000 (rows.drop 113) 3048782851256721 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 123 1064887251871 [10, 14]) (rs := rows.drop 114) (c := 3048782851256721) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut41 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut42 : search 2418500474750000000000 2418500475430000000000 (rows.drop 113) 3048782851256721 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 123 1064887251871 [10, 14]) (rs := rows.drop 114) (c := 3048782851256721) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut41
 
-theorem cut43 : search 2418500474750000000000 2418500475430000000000 (rows.drop 112) 3142689841567489 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 122 1064883451903 [40]) (rs := rows.drop 113) (c := 3142689841567489) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut42 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut43 : search 2418500474750000000000 2418500475430000000000 (rows.drop 112) 3142689841567489 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 122 1064883451903 [40]) (rs := rows.drop 113) (c := 3142689841567489) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut42
 
-theorem cut44 : search 2418500474750000000000 2418500475430000000000 (rows.drop 111) 3236609041980333 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 121 1064745010183 [8, 26]) (rs := rows.drop 112) (c := 3236609041980333) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut43 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut44 : search 2418500474750000000000 2418500475430000000000 (rows.drop 111) 3236609041980333 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 121 1064745010183 [8, 26]) (rs := rows.drop 112) (c := 3236609041980333) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut43
 
-theorem cut45 : search 2418500474750000000000 2418500475430000000000 (rows.drop 110) 3333569773250711 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 120 1031345356927 [7, 20]) (rs := rows.drop 111) (c := 3333569773250711) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut44 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut45 : search 2418500474750000000000 2418500475430000000000 (rows.drop 110) 3333569773250711 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 120 1031345356927 [7, 20]) (rs := rows.drop 111) (c := 3333569773250711) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut44
 
-theorem cut46 : search 2418500474750000000000 2418500475430000000000 (rows.drop 109) 3437991029744884 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 119 957659420671 [5, 21]) (rs := rows.drop 110) (c := 3437991029744884) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut45 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut46 : search 2418500474750000000000 2418500475430000000000 (rows.drop 109) 3437991029744884 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 119 957659420671 [5, 21]) (rs := rows.drop 110) (c := 3437991029744884) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut45
 
-theorem cut47 : search 2418500474750000000000 2418500475430000000000 (rows.drop 108) 3545793397214521 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 118 927623412613 [14, 19]) (rs := rows.drop 109) (c := 3545793397214521) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut46 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut47 : search 2418500474750000000000 2418500475430000000000 (rows.drop 108) 3545793397214521 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 118 927623412613 [14, 19]) (rs := rows.drop 109) (c := 3545793397214521) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut46
 
-theorem cut48 : search 2418500474750000000000 2418500475430000000000 (rows.drop 107) 3653596938375700 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 117 927613313281 [7, 34]) (rs := rows.drop 108) (c := 3653596938375700) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut47 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut48 : search 2418500474750000000000 2418500475430000000000 (rows.drop 107) 3653596938375700 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 117 927613313281 [7, 34]) (rs := rows.drop 108) (c := 3653596938375700) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut47
 
-theorem cut49 : search 2418500474750000000000 2418500475430000000000 (rows.drop 106) 3761401327842744 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 116 927606013951 [5, 10]) (rs := rows.drop 107) (c := 3761401327842744) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut48 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut49 : search 2418500474750000000000 2418500475430000000000 (rows.drop 106) 3761401327842744 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 116 927606013951 [5, 10]) (rs := rows.drop 107) (c := 3761401327842744) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut48
 
-theorem cut50 : search 2418500474750000000000 2418500475430000000000 (rows.drop 105) 3881260253791853 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 115 834314167327 [5, 34]) (rs := rows.drop 106) (c := 3881260253791853) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut49 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut50 : search 2418500474750000000000 2418500475430000000000 (rows.drop 105) 3881260253791853 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 115 834314167327 [5, 34]) (rs := rows.drop 106) (c := 3881260253791853) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut49
 
-theorem cut51 : search 2418500474750000000000 2418500475430000000000 (rows.drop 104) 4005016862986268 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 114 808037652703 [71]) (rs := rows.drop 105) (c := 4005016862986268) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut50 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut51 : search 2418500474750000000000 2418500475430000000000 (rows.drop 104) 4005016862986268 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 114 808037652703 [71]) (rs := rows.drop 105) (c := 4005016862986268) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut50
 
-theorem cut52 : search 2418500474750000000000 2418500475430000000000 (rows.drop 103) 4181162421051972 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 113 567712300543 [48]) (rs := rows.drop 104) (c := 4181162421051972) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut51 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut52 : search 2418500474750000000000 2418500475430000000000 (rows.drop 103) 4181162421051972 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 113 567712300543 [48]) (rs := rows.drop 104) (c := 4181162421051972) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut51
 
-theorem cut53 : search 2418500474750000000000 2418500475430000000000 (rows.drop 102) 4357328350112710 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 112 567646652977 [5, 49]) (rs := rows.drop 103) (c := 4357328350112710) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut52 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut53 : search 2418500474750000000000 2418500475430000000000 (rows.drop 102) 4357328350112710 2418500407750964021814 2596148429324083382997794637315071 8589962239 = false := unavailable_reject (r := vertex 112 567646652977 [5, 49]) (rs := rows.drop 103) (c := 4357328350112710) (v := 2418500407750964021814) (seen := 2596148429324083382997794637315071) (spent := 8589962239) cut52
 
 theorem cut54 : search 2418500474750000000000 2418500475430000000000 (rows.drop 101) 4539250191700265 2418500225829122434259 56669568732546472705023 8589954047 = false := both_reject (r := vertex 111 549686607871 [13]) (rs := rows.drop 102) (c := 4539250191700265) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut12 cut53
-set_option maxRecDepth 100000 in
 
-theorem cut55 : search 2418500474750000000000 2418500475430000000000 (rows.drop 100) 4727088760125227 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 110 532372030081 [95]) (rs := rows.drop 101) (c := 4727088760125227) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut54 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut55 : search 2418500474750000000000 2418500475430000000000 (rows.drop 100) 4727088760125227 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 110 532372030081 [95]) (rs := rows.drop 101) (c := 4727088760125227) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut54
 
-theorem cut56 : search 2418500474750000000000 2418500475430000000000 (rows.drop 99) 4921011750292355 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 109 515668616257 [10, 20]) (rs := rows.drop 100) (c := 4921011750292355) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut55 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut56 : search 2418500474750000000000 2418500475430000000000 (rows.drop 99) 4921011750292355 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 109 515668616257 [10, 20]) (rs := rows.drop 100) (c := 4921011750292355) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut55
 
-theorem cut57 : search 2418500474750000000000 2418500475430000000000 (rows.drop 98) 5129850777862056 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 108 478837701763 [5, 8]) (rs := rows.drop 99) (c := 5129850777862056) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut56 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut57 : search 2418500474750000000000 2418500475430000000000 (rows.drop 98) 5129850777862056 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 108 478837701763 [5, 8]) (rs := rows.drop 99) (c := 5129850777862056) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut56
 
-theorem cut58 : search 2418500474750000000000 2418500475430000000000 (rows.drop 97) 5338692992955663 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 107 478830393343 [36]) (rs := rows.drop 98) (c := 5338692992955663) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut57 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut58 : search 2418500474750000000000 2418500475430000000000 (rows.drop 97) 5338692992955663 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 107 478830393343 [36]) (rs := rows.drop 98) (c := 5338692992955663) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut57
 
-theorem cut59 : search 2418500474750000000000 2418500475430000000000 (rows.drop 96) 5561311373692239 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 106 449199206593 [7, 32]) (rs := rows.drop 97) (c := 5561311373692239) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut58 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut59 : search 2418500474750000000000 2418500475430000000000 (rows.drop 96) 5561311373692239 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 106 449199206593 [7, 32]) (rs := rows.drop 97) (c := 5561311373692239) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut58
 
-theorem cut60 : search 2418500474750000000000 2418500475430000000000 (rows.drop 95) 5868186450951717 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 105 325865498407 [12, 14]) (rs := rows.drop 96) (c := 5868186450951717) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut59 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut60 : search 2418500474750000000000 2418500475430000000000 (rows.drop 95) 5868186450951717 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 105 325865498407 [12, 14]) (rs := rows.drop 96) (c := 5868186450951717) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut59
 
-theorem cut61 : search 2418500474750000000000 2418500475430000000000 (rows.drop 94) 6175063650470517 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 104 325863244831 [9, 16]) (rs := rows.drop 95) (c := 6175063650470517) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut60 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut61 : search 2418500474750000000000 2418500475430000000000 (rows.drop 94) 6175063650470517 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 104 325863244831 [9, 16]) (rs := rows.drop 95) (c := 6175063650470517) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut60
 
-theorem cut62 : search 2418500474750000000000 2418500475430000000000 (rows.drop 93) 6538808376383524 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 103 274918075441 [9, 23]) (rs := rows.drop 94) (c := 6538808376383524) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut61 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut62 : search 2418500474750000000000 2418500475430000000000 (rows.drop 93) 6538808376383524 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 103 274918075441 [9, 23]) (rs := rows.drop 94) (c := 6538808376383524) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut61
 
-theorem cut63 : search 2418500474750000000000 2418500475430000000000 (rows.drop 92) 6902601746884117 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 102 274881314803 [18]) (rs := rows.drop 93) (c := 6902601746884117) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut62 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut63 : search 2418500474750000000000 2418500475430000000000 (rows.drop 92) 6902601746884117 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 102 274881314803 [18]) (rs := rows.drop 93) (c := 6902601746884117) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut62
 
 theorem cut64 : search 2418500474750000000000 2418500475430000000000 (rows.drop 92) 6902601746884117 2418500589673499587777 2535301257126027535539879115775 8590027775 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut65 : search 2418500474750000000000 2418500475430000000000 (rows.drop 91) 7266446124037635 2418500225829122434259 56669568732546472705023 8589954047 = false := both_reject (r := vertex 101 274842779713 [13, 16]) (rs := rows.drop 92) (c := 7266446124037635) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut63 cut64
-set_option maxRecDepth 100000 in
 
-theorem cut66 : search 2418500474750000000000 2418500475430000000000 (rows.drop 90) 7630290501278525 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 100 274842779647 [15]) (rs := rows.drop 91) (c := 7630290501278525) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut65 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut66 : search 2418500474750000000000 2418500475430000000000 (rows.drop 90) 7630290501278525 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 100 274842779647 [15]) (rs := rows.drop 91) (c := 7630290501278525) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut65
 
-theorem cut67 : search 2418500474750000000000 2418500475430000000000 (rows.drop 89) 7994135572418061 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 99 274842255487 [52]) (rs := rows.drop 90) (c := 7994135572418061) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut66 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut67 : search 2418500474750000000000 2418500475430000000000 (rows.drop 89) 7994135572418061 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 99 274842255487 [52]) (rs := rows.drop 90) (c := 7994135572418061) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut66
 
-theorem cut68 : search 2418500474750000000000 2418500475430000000000 (rows.drop 88) 8358022634307656 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 98 274810540063 [8, 17]) (rs := rows.drop 89) (c := 8358022634307656) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut67 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut68 : search 2418500474750000000000 2418500475430000000000 (rows.drop 88) 8358022634307656 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 98 274810540063 [8, 17]) (rs := rows.drop 89) (c := 8358022634307656) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut67
 
-theorem cut69 : search 2418500474750000000000 2418500475430000000000 (rows.drop 87) 8733654628549147 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 97 266218004677 [10, 18]) (rs := rows.drop 88) (c := 8733654628549147) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut68 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut69 : search 2418500474750000000000 2418500475430000000000 (rows.drop 87) 8733654628549147 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 97 266218004677 [10, 18]) (rs := rows.drop 88) (c := 8733654628549147) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut68
 
-theorem cut70 : search 2418500474750000000000 2418500475430000000000 (rows.drop 86) 9109328985162925 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 96 266187984991 [7, 21]) (rs := rows.drop 87) (c := 9109328985162925) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut69 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut70 : search 2418500474750000000000 2418500475430000000000 (rows.drop 86) 9109328985162925 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 96 266187984991 [7, 21]) (rs := rows.drop 87) (c := 9109328985162925) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut69
 
-theorem cut71 : search 2418500474750000000000 2418500475430000000000 (rows.drop 85) 9485006122011791 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 95 266186015041 [10, 17]) (rs := rows.drop 86) (c := 9485006122011791) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut70 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut71 : search 2418500474750000000000 2418500475430000000000 (rows.drop 85) 9485006122011791 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 95 266186015041 [10, 17]) (rs := rows.drop 86) (c := 9485006122011791) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut70
 
-theorem cut72 : search 2418500474750000000000 2418500475430000000000 (rows.drop 84) 9902634787735513 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 94 239447164927 [35]) (rs := rows.drop 85) (c := 9902634787735513) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut71 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut72 : search 2418500474750000000000 2418500475430000000000 (rows.drop 84) 9902634787735513 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 94 239447164927 [35]) (rs := rows.drop 85) (c := 9902634787735513) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut71
 
-theorem cut73 : search 2418500474750000000000 2418500475430000000000 (rows.drop 83) 10333901867788123 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 93 231874874353 [8, 25]) (rs := rows.drop 84) (c := 10333901867788123) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut72 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut73 : search 2418500474750000000000 2418500475430000000000 (rows.drop 83) 10333901867788123 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 93 231874874353 [8, 25]) (rs := rows.drop 84) (c := 10333901867788123) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut72
 
-theorem cut74 : search 2418500474750000000000 2418500475430000000000 (rows.drop 82) 11038479564959303 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 92 141928988671 [5, 9]) (rs := rows.drop 83) (c := 11038479564959303) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut73 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut74 : search 2418500474750000000000 2418500475430000000000 (rows.drop 82) 11038479564959303 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 92 141928988671 [5, 9]) (rs := rows.drop 83) (c := 11038479564959303) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut73
 
-theorem cut75 : search 2418500474750000000000 2418500475430000000000 (rows.drop 81) 11743143361995451 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 91 141911646973 [8, 24]) (rs := rows.drop 82) (c := 11743143361995451) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut74 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut75 : search 2418500474750000000000 2418500475430000000000 (rows.drop 81) 11743143361995451 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 91 141911646973 [8, 24]) (rs := rows.drop 82) (c := 11743143361995451) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut74
 
-theorem cut76 : search 2418500474750000000000 2418500475430000000000 (rows.drop 80) 12470744848048951 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 90 137437872127 [22]) (rs := rows.drop 81) (c := 12470744848048951) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut75 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut76 : search 2418500474750000000000 2418500475430000000000 (rows.drop 80) 12470744848048951 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 90 137437872127 [22]) (rs := rows.drop 81) (c := 12470744848048951) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut75
 
-theorem cut77 : search 2418500474750000000000 2418500475430000000000 (rows.drop 79) 13198423886775442 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 89 137423224633 [13, 14]) (rs := rows.drop 80) (c := 13198423886775442) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut76 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut77 : search 2418500474750000000000 2418500475430000000000 (rows.drop 79) 13198423886775442 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 89 137423224633 [13, 14]) (rs := rows.drop 80) (c := 13198423886775442) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut76
 
-theorem cut78 : search 2418500474750000000000 2418500475430000000000 (rows.drop 78) 13926109170941237 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 88 137422045183 [17]) (rs := rows.drop 79) (c := 13926109170941237) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut77 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut78 : search 2418500474750000000000 2418500475430000000000 (rows.drop 78) 13926109170941237 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 88 137422045183 [17]) (rs := rows.drop 79) (c := 13926109170941237) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut77
 
-theorem cut79 : search 2418500474750000000000 2418500475430000000000 (rows.drop 77) 14677367241351609 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 87 133110050911 [7, 18]) (rs := rows.drop 78) (c := 14677367241351609) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut78 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut79 : search 2418500474750000000000 2418500475430000000000 (rows.drop 77) 14677367241351609 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 87 133110050911 [7, 18]) (rs := rows.drop 78) (c := 14677367241351609) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut78
 
-theorem cut80 : search 2418500474750000000000 2418500475430000000000 (rows.drop 76) 15512624565656813 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 86 119723583487 [5, 14]) (rs := rows.drop 77) (c := 15512624565656813) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut79 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut80 : search 2418500474750000000000 2418500475430000000000 (rows.drop 76) 15512624565656813 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 86 119723583487 [5, 14]) (rs := rows.drop 77) (c := 15512624565656813) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut79
 
-theorem cut81 : search 2418500474750000000000 2418500475430000000000 (rows.drop 75) 16347893091657675 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 85 119721977887 [5, 28]) (rs := rows.drop 76) (c := 16347893091657675) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut80 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut81 : search 2418500474750000000000 2418500475430000000000 (rows.drop 75) 16347893091657675 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 85 119721977887 [5, 28]) (rs := rows.drop 76) (c := 16347893091657675) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut80
 
-theorem cut82 : search 2418500474750000000000 2418500475430000000000 (rows.drop 74) 17210321901034421 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 84 115951599613 [77]) (rs := rows.drop 75) (c := 17210321901034421) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut81 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut82 : search 2418500474750000000000 2418500475430000000000 (rows.drop 74) 17210321901034421 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 84 115951599613 [77]) (rs := rows.drop 75) (c := 17210321901034421) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut81
 
-theorem cut83 : search 2418500474750000000000 2418500475430000000000 (rows.drop 73) 18619649332421711 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 83 70955831677 [5, 8, 9]) (rs := rows.drop 74) (c := 18619649332421711) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut82 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut83 : search 2418500474750000000000 2418500475430000000000 (rows.drop 73) 18619649332421711 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 83 70955831677 [5, 8, 9]) (rs := rows.drop 74) (c := 18619649332421711) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut82
 
-theorem cut84 : search 2418500474750000000000 2418500475430000000000 (rows.drop 72) 20074835304302090 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 82 68719738873 [11, 14]) (rs := rows.drop 73) (c := 20074835304302090) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut83 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut84 : search 2418500474750000000000 2418500475430000000000 (rows.drop 72) 20074835304302090 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 82 68719738873 [11, 14]) (rs := rows.drop 73) (c := 20074835304302090) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut83
 
-theorem cut85 : search 2418500474750000000000 2418500475430000000000 (rows.drop 71) 21530037929464313 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 81 68718952447 [11]) (rs := rows.drop 72) (c := 21530037929464313) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut84 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut85 : search 2418500474750000000000 2418500475430000000000 (rows.drop 71) 21530037929464313 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 81 68718952447 [11]) (rs := rows.drop 72) (c := 21530037929464313) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut84
 
-theorem cut86 : search 2418500474750000000000 2418500475430000000000 (rows.drop 70) 23147723232589157 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 80 61816720351 [5, 24]) (rs := rows.drop 71) (c := 23147723232589157) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut85 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut86 : search 2418500474750000000000 2418500475430000000000 (rows.drop 70) 23147723232589157 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 80 61816720351 [5, 24]) (rs := rows.drop 71) (c := 23147723232589157) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut85
 
-theorem cut87 : search 2418500474750000000000 2418500475430000000000 (rows.drop 69) 24818260185025901 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 79 59860992511 [5, 16]) (rs := rows.drop 70) (c := 24818260185025901) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut86 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut87 : search 2418500474750000000000 2418500475430000000000 (rows.drop 69) 24818260185025901 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 79 59860992511 [5, 16]) (rs := rows.drop 70) (c := 24818260185025901) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut86
 
-theorem cut88 : search 2418500474750000000000 2418500475430000000000 (rows.drop 68) 26543117072588506 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 78 57975824383 [23]) (rs := rows.drop 69) (c := 26543117072588506) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut87 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut88 : search 2418500474750000000000 2418500475430000000000 (rows.drop 68) 26543117072588506 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 78 57975824383 [23]) (rs := rows.drop 69) (c := 26543117072588506) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut87
 
 theorem cut89 : search 2418500474750000000000 2418500475430000000000 (rows.drop 68) 26543117072588506 2418501950686741165438 207785296184375119543295 8590478335 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut90 : search 2418500474750000000000 2418500475430000000000 (rows.drop 67) 28267974691319685 2418500225829122434259 56669568732546472705023 8589954047 = false := both_reject (r := vertex 77 57975799807 [19]) (rs := rows.drop 68) (c := 28267974691319685) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut88 cut89
-set_option maxRecDepth 100000 in
 
-theorem cut91 : search 2418500474750000000000 2418500475430000000000 (rows.drop 66) 30802856673917753 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 76 39449568337 [10, 12]) (rs := rows.drop 67) (c := 30802856673917753) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut90 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut91 : search 2418500474750000000000 2418500475430000000000 (rows.drop 66) 30802856673917753 2418500225829122434259 56669568732546472705023 8589954047 = false := unavailable_reject (r := vertex 76 39449568337 [10, 12]) (rs := rows.drop 67) (c := 30802856673917753) (v := 2418500225829122434259) (seen := 56669568732546472705023) (spent := 8589954047) cut90
 
 theorem cut92 : search 2418500474750000000000 2418500475430000000000 (rows.drop 65) 33713150903824340 2418497315534892527672 18890636869589310995455 8589954047 = false := both_reject (r := vertex 75 34360786951 []) (rs := rows.drop 66) (c := 33713150903824340) (v := 2418497315534892527672) (seen := 18890636869589310995455) (spent := 8589954047) cut11 cut91
-set_option maxRecDepth 100000 in
 
 theorem cut93 : search 2418500474750000000000 2418500475430000000000 (rows.drop 64) 36623500643230482 2418494405185153121530 1170938110730140671 8589937663 = false := both_reject (r := vertex 74 34360131583 [14]) (rs := rows.drop 65) (c := 36623500643230482) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut10 cut92
-set_option maxRecDepth 100000 in
 
-theorem cut94 : search 2418500474750000000000 2418500475430000000000 (rows.drop 63) 39628548011226668 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 73 33277345663 [37]) (rs := rows.drop 64) (c := 39628548011226668) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut93 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut94 : search 2418500474750000000000 2418500475430000000000 (rows.drop 63) 39628548011226668 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 73 33277345663 [37]) (rs := rows.drop 64) (c := 39628548011226668) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut93
 
-theorem cut95 : search 2418500474750000000000 2418500475430000000000 (rows.drop 62) 43588759226832155 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 72 25251178423 [55]) (rs := rows.drop 63) (c := 43588759226832155) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut94 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut95 : search 2418500474750000000000 2418500475430000000000 (rows.drop 62) 43588759226832155 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 72 25251178423 [55]) (rs := rows.drop 63) (c := 43588759226832155) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut94
 
-theorem cut96 : search 2418500474750000000000 2418500475430000000000 (rows.drop 61) 47548970720972588 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 71 25251176647 [5, 25]) (rs := rows.drop 62) (c := 47548970720972588) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut95 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut96 : search 2418500474750000000000 2418500475430000000000 (rows.drop 61) 47548970720972588 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 71 25251176647 [5, 25]) (rs := rows.drop 62) (c := 47548970720972588) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut95
 
 theorem cut97 : search 2418500474750000000000 2418500475430000000000 (rows.drop 61) 47548970720972588 2418500225862428150934 1181762558828141444095 8589937663 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut98 : search 2418500474750000000000 2418500475430000000000 (rows.drop 60) 53369647996001992 2418494405185153121530 1170938110730140671 8589937663 = false := both_reject (r := vertex 70 17180131327 []) (rs := rows.drop 61) (c := 53369647996001992) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut96 cut97
-set_option maxRecDepth 100000 in
 
-theorem cut99 : search 2418500474750000000000 2418500475430000000000 (rows.drop 59) 59380429102438415 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 69 16636772863 [7, 8]) (rs := rows.drop 60) (c := 59380429102438415) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut98 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut99 : search 2418500474750000000000 2418500475430000000000 (rows.drop 59) 59380429102438415 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 69 16636772863 [7, 8]) (rs := rows.drop 60) (c := 59380429102438415) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut98
 
-theorem cut100 : search 2418500474750000000000 2418500475430000000000 (rows.drop 58) 65391218808428235 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 68 16636749061 [7, 21]) (rs := rows.drop 59) (c := 65391218808428235) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut99 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut100 : search 2418500474750000000000 2418500475430000000000 (rows.drop 58) 65391218808428235 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 68 16636749061 [7, 21]) (rs := rows.drop 59) (c := 65391218808428235) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut99
 
-theorem cut101 : search 2418500474750000000000 2418500475430000000000 (rows.drop 57) 71861960021084625 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 67 15454180087 [5, 24]) (rs := rows.drop 58) (c := 71861960021084625) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut100 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut101 : search 2418500474750000000000 2418500475430000000000 (rows.drop 57) 71861960021084625 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 67 15454180087 [5, 24]) (rs := rows.drop 58) (c := 71861960021084625) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut100
 
-theorem cut102 : search 2418500474750000000000 2418500475430000000000 (rows.drop 56) 83504735808761087 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 66 8589017071 [8]) (rs := rows.drop 57) (c := 83504735808761087) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut101 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut102 : search 2418500474750000000000 2418500475430000000000 (rows.drop 56) 83504735808761087 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 66 8589017071 [8]) (rs := rows.drop 57) (c := 83504735808761087) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut101
 
-theorem cut103 : search 2418500474750000000000 2418500475430000000000 (rows.drop 55) 95147700356049247 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 65 8588877823 [17]) (rs := rows.drop 56) (c := 95147700356049247) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut102 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut103 : search 2418500474750000000000 2418500475430000000000 (rows.drop 55) 95147700356049247 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 65 8588877823 [17]) (rs := rows.drop 56) (c := 95147700356049247) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut102
 
-theorem cut104 : search 2418500474750000000000 2418500475430000000000 (rows.drop 54) 108511817545769702 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 64 7482723967 [5, 14]) (rs := rows.drop 55) (c := 108511817545769702) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut103 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut104 : search 2418500474750000000000 2418500475430000000000 (rows.drop 54) 108511817545769702 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 64 7482723967 [5, 14]) (rs := rows.drop 55) (c := 108511817545769702) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut103
 
-theorem cut105 : search 2418500474750000000000 2418500475430000000000 (rows.drop 53) 121876125911267008 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 63 7482616927 [5, 18]) (rs := rows.drop 54) (c := 121876125911267008) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut104 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut105 : search 2418500474750000000000 2418500475430000000000 (rows.drop 53) 121876125911267008 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 63 7482616927 [5, 18]) (rs := rows.drop 54) (c := 121876125911267008) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut104
 
-theorem cut106 : search 2418500474750000000000 2418500475430000000000 (rows.drop 52) 135674987836841392 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 62 7246974463 [25]) (rs := rows.drop 53) (c := 135674987836841392) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut105 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut106 : search 2418500474750000000000 2418500475430000000000 (rows.drop 52) 135674987836841392 2418494405185153121530 1170938110730140671 8589937663 = false := unavailable_reject (r := vertex 62 7246974463 [25]) (rs := rows.drop 53) (c := 135674987836841392) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut105
 
 theorem cut107 : search 2418500474750000000000 2418500475430000000000 (rows.drop 52) 135674987836841392 2418514045414861646182 3476781119943834623 8589941759 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut108 : search 2418500474750000000000 2418500475430000000000 (rows.drop 51) 155315217545366044 2418494405185153121530 1170938110730140671 8589937663 = false := both_reject (r := vertex 61 5091590143 [12]) (rs := rows.drop 52) (c := 155315217545366044) (v := 2418494405185153121530) (seen := 1170938110730140671) (spent := 8589937663) cut106 cut107
-set_option maxRecDepth 100000 in
 
 theorem cut109 : search 2418500474750000000000 2418500475430000000000 (rows.drop 50) 178597926647516477 2418471122476050971097 18016606123293695 8589937663 = false := both_reject (r := vertex 60 4295032831 []) (rs := rows.drop 51) (c := 178597926647516477) (v := 2418471122476050971097) (seen := 18016606123293695) (spent := 8589937663) cut9 cut108
-set_option maxRecDepth 100000 in
 
-theorem cut110 : search 2418500474750000000000 2418500475430000000000 (rows.drop 49) 202637749305134120 2418471122476050971097 18016606123293695 8589937663 = false := unavailable_reject (r := vertex 59 4159764463 [7]) (rs := rows.drop 50) (c := 202637749305134120) (v := 2418471122476050971097) (seen := 18016606123293695) (spent := 8589937663) cut109 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut110 : search 2418500474750000000000 2418500475430000000000 (rows.drop 49) 202637749305134120 2418471122476050971097 18016606123293695 8589937663 = false := unavailable_reject (r := vertex 59 4159764463 [7]) (rs := rows.drop 50) (c := 202637749305134120) (v := 2418471122476050971097) (seen := 18016606123293695) (spent := 8589937663) cut109
 
-theorem cut111 : search 2418500474750000000000 2418500475430000000000 (rows.drop 48) 226677938827569296 2418471122476050971097 18016606123293695 8589937663 = false := unavailable_reject (r := vertex 58 4159700983 [40]) (rs := rows.drop 49) (c := 226677938827569296) (v := 2418471122476050971097) (seen := 18016606123293695) (spent := 8589937663) cut110 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut111 : search 2418500474750000000000 2418500475430000000000 (rows.drop 48) 226677938827569296 2418471122476050971097 18016606123293695 8589937663 = false := unavailable_reject (r := vertex 58 4159700983 [40]) (rs := rows.drop 49) (c := 226677938827569296) (v := 2418471122476050971097) (seen := 18016606123293695) (spent := 8589937663) cut110
 
-theorem cut112 : search 2418500474750000000000 2418500475430000000000 (rows.drop 47) 250718317681596907 2418471122476050971097 18016606123293695 8589937663 = false := unavailable_reject (r := vertex 57 4159668223 [10]) (rs := rows.drop 48) (c := 250718317681596907) (v := 2418471122476050971097) (seen := 18016606123293695) (spent := 8589937663) cut111 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut112 : search 2418500474750000000000 2418500475430000000000 (rows.drop 47) 250718317681596907 2418471122476050971097 18016606123293695 8589937663 = false := unavailable_reject (r := vertex 57 4159668223 [10]) (rs := rows.drop 48) (c := 250718317681596907) (v := 2418471122476050971097) (seen := 18016606123293695) (spent := 8589937663) cut111
 
-theorem cut113 : search 2418500474750000000000 2418500475430000000000 (rows.drop 46) 277446552291431341 2418471122476050971097 18016606123293695 8589937663 = false := unavailable_reject (r := vertex 56 3741361951 [35]) (rs := rows.drop 47) (c := 277446552291431341) (v := 2418471122476050971097) (seen := 18016606123293695) (spent := 8589937663) cut112 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut113 : search 2418500474750000000000 2418500475430000000000 (rows.drop 46) 277446552291431341 2418471122476050971097 18016606123293695 8589937663 = false := unavailable_reject (r := vertex 56 3741361951 [35]) (rs := rows.drop 47) (c := 277446552291431341) (v := 2418471122476050971097) (seen := 18016606123293695) (spent := 8589937663) cut112
 
-theorem cut114 : search 2418500474750000000000 2418500475430000000000 (rows.drop 45) 309128242010629265 2418471122476050971097 18016606123293695 8589937663 = false := unavailable_reject (r := vertex 55 3156397303 [5, 19]) (rs := rows.drop 46) (c := 309128242010629265) (v := 2418471122476050971097) (seen := 18016606123293695) (spent := 8589937663) cut113 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut114 : search 2418500474750000000000 2418500475430000000000 (rows.drop 45) 309128242010629265 2418471122476050971097 18016606123293695 8589937663 = false := unavailable_reject (r := vertex 55 3156397303 [5, 19]) (rs := rows.drop 46) (c := 309128242010629265) (v := 2418471122476050971097) (seen := 18016606123293695) (spent := 8589937663) cut113
 
 theorem cut115 : search 2418500474750000000000 2418500475430000000000 (rows.drop 44) 355694370752245212 2418424556347309355150 2207613811711 8589937663 = false := both_reject (r := vertex 54 2147483647 []) (rs := rows.drop 45) (c := 355694370752245212) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut8 cut114
-set_option maxRecDepth 100000 in
 
-theorem cut116 : search 2418500474750000000000 2418500475430000000000 (rows.drop 43) 402260632721005342 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 53 2147477503 [18]) (rs := rows.drop 44) (c := 402260632721005342) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut115 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut116 : search 2418500474750000000000 2418500475430000000000 (rows.drop 43) 402260632721005342 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 53 2147477503 [18]) (rs := rows.drop 44) (c := 402260632721005342) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut115
 
-theorem cut117 : search 2418500474750000000000 2418500475430000000000 (rows.drop 42) 448832801815936405 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 52 2147205121 [8, 11]) (rs := rows.drop 43) (c := 448832801815936405) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut116 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut117 : search 2418500474750000000000 2418500475430000000000 (rows.drop 42) 448832801815936405 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 52 2147205121 [8, 11]) (rs := rows.drop 43) (c := 448832801815936405) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut116
 
-theorem cut118 : search 2418500474750000000000 2418500475430000000000 (rows.drop 41) 496912630544143475 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 51 2079874297 [7, 14]) (rs := rows.drop 42) (c := 496912630544143475) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut117 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut118 : search 2418500474750000000000 2418500475430000000000 (rows.drop 41) 496912630544143475 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 51 2079874297 [7, 14]) (rs := rows.drop 42) (c := 496912630544143475) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut117
 
-theorem cut119 : search 2418500474750000000000 2418500475430000000000 (rows.drop 40) 544993391217030133 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 50 2079833983 [26]) (rs := rows.drop 41) (c := 544993391217030133) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut118 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut119 : search 2418500474750000000000 2418500475430000000000 (rows.drop 40) 544993391217030133 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 50 2079833983 [26]) (rs := rows.drop 41) (c := 544993391217030133) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut118
 
-theorem cut120 : search 2418500474750000000000 2418500475430000000000 (rows.drop 39) 623563395547184140 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 49 1272750343 [8, 9]) (rs := rows.drop 40) (c := 623563395547184140) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut119 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut120 : search 2418500474750000000000 2418500475430000000000 (rows.drop 39) 623563395547184140 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 49 1272750343 [8, 9]) (rs := rows.drop 40) (c := 623563395547184140) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut119
 
-theorem cut121 : search 2418500474750000000000 2418500475430000000000 (rows.drop 38) 713749921236077580 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 48 1108813087 [5, 12]) (rs := rows.drop 39) (c := 713749921236077580) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut120 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut121 : search 2418500474750000000000 2418500475430000000000 (rows.drop 38) 713749921236077580 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 48 1108813087 [5, 12]) (rs := rows.drop 39) (c := 713749921236077580) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut120
 
 theorem cut122 : search 2418500474750000000000 2418500475430000000000 (rows.drop 38) 713749921236077580 2418517687183750481957 142945102167039 8589937663 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut123 : search 2418500474750000000000 2418500475430000000000 (rows.drop 37) 806880757677204387 2418424556347309355150 2207613811711 8589937663 = false := both_reject (r := vertex 47 1073758207 []) (rs := rows.drop 38) (c := 806880757677204387) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut121 cut122
-set_option maxRecDepth 100000 in
 
-theorem cut124 : search 2418500474750000000000 2418500475430000000000 (rows.drop 36) 900013750710683746 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 46 1073733343 [31]) (rs := rows.drop 37) (c := 900013750710683746) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut123 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut124 : search 2418500474750000000000 2418500475430000000000 (rows.drop 36) 900013750710683746 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 46 1073733343 [31]) (rs := rows.drop 37) (c := 900013750710683746) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut123
 
-theorem cut125 : search 2418500474750000000000 2418500475430000000000 (rows.drop 35) 996175242304120900 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 45 1039917313 [7, 11]) (rs := rows.drop 36) (c := 996175242304120900) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut124 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut125 : search 2418500474750000000000 2418500475430000000000 (rows.drop 35) 996175242304120900 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 45 1039917313 [7, 11]) (rs := rows.drop 36) (c := 996175242304120900) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut124
 
-theorem cut126 : search 2418500474750000000000 2418500475430000000000 (rows.drop 34) 1153296068896175348 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 44 636452863 [9]) (rs := rows.drop 35) (c := 1153296068896175348) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut125 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut126 : search 2418500474750000000000 2418500475430000000000 (rows.drop 34) 1153296068896175348 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 44 636452863 [9]) (rs := rows.drop 35) (c := 1153296068896175348) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut125
 
-theorem cut127 : search 2418500474750000000000 2418500475430000000000 (rows.drop 33) 1315526193861513360 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 43 616408327 [7, 9]) (rs := rows.drop 34) (c := 1315526193861513360) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut126 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut127 : search 2418500474750000000000 2418500475430000000000 (rows.drop 33) 1315526193861513360 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 43 616408327 [7, 9]) (rs := rows.drop 34) (c := 1315526193861513360) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut126
 
-theorem cut128 : search 2418500474750000000000 2418500475430000000000 (rows.drop 32) 1495898084499370169 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 42 554410111 [5, 9]) (rs := rows.drop 33) (c := 1495898084499370169) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut127 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut128 : search 2418500474750000000000 2418500475430000000000 (rows.drop 32) 1495898084499370169 2418424556347309355150 2207613811711 8589937663 = false := unavailable_reject (r := vertex 42 554410111 [5, 9]) (rs := rows.drop 33) (c := 1495898084499370169) (v := 2418424556347309355150) (seen := 2207613811711) (spent := 8589937663) cut127
 
 theorem cut129 : search 2418500474750000000000 2418500475430000000000 (rows.drop 31) 1682164023467854451 2418238290408340870868 8590556159 3071 = false := both_reject (r := vertex 41 536866807 [33]) (rs := rows.drop 32) (c := 1682164023467854451) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut7 cut128
-set_option maxRecDepth 100000 in
 
-theorem cut130 : search 2418500474750000000000 2418500475430000000000 (rows.drop 30) 1874485539439280808 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 40 519962623 [7]) (rs := rows.drop 31) (c := 1874485539439280808) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut129 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut130 : search 2418500474750000000000 2418500475430000000000 (rows.drop 30) 1874485539439280808 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 40 519962623 [7]) (rs := rows.drop 31) (c := 1874485539439280808) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut129
 
-theorem cut131 : search 2418500474750000000000 2418500475430000000000 (rows.drop 29) 2095267190092604676 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 39 452936191 [5, 7]) (rs := rows.drop 30) (c := 2095267190092604676) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut130 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut131 : search 2418500474750000000000 2418500475430000000000 (rows.drop 29) 2095267190092604676 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 39 452936191 [5, 7]) (rs := rows.drop 30) (c := 2095267190092604676) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut130
 
-theorem cut132 : search 2418500474750000000000 2418500475430000000000 (rows.drop 28) 2456011013337207601 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 38 277205023 [24]) (rs := rows.drop 29) (c := 2456011013337207601) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut131 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut132 : search 2418500474750000000000 2418500475430000000000 (rows.drop 28) 2456011013337207601 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 38 277205023 [24]) (rs := rows.drop 29) (c := 2456011013337207601) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut131
 
-theorem cut133 : search 2418500474750000000000 2418500475430000000000 (rows.drop 27) 2840657075695177163 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 37 259979263 [10]) (rs := rows.drop 28) (c := 2840657075695177163) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut132 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut133 : search 2418500474750000000000 2418500475430000000000 (rows.drop 27) 2840657075695177163 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 37 259979263 [10]) (rs := rows.drop 28) (c := 2840657075695177163) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut132
 
-theorem cut134 : search 2418500474750000000000 2418500475430000000000 (rows.drop 26) 3268365931291764754 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 36 233803903 [5, 8]) (rs := rows.drop 27) (c := 3268365931291764754) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut133 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut134 : search 2418500474750000000000 2418500475430000000000 (rows.drop 26) 3268365931291764754 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 36 233803903 [5, 8]) (rs := rows.drop 27) (c := 3268365931291764754) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut133
 
-theorem cut135 : search 2418500474750000000000 2418500475430000000000 (rows.drop 25) 4123669435034442457 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 35 116917561 [5, 14]) (rs := rows.drop 26) (c := 4123669435034442457) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut134 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut135 : search 2418500474750000000000 2418500475430000000000 (rows.drop 25) 4123669435034442457 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 35 116917561 [5, 14]) (rs := rows.drop 26) (c := 4123669435034442457) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut134
 
-theorem cut136 : search 2418500474750000000000 2418500475430000000000 (rows.drop 24) 4978982726948973040 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 34 116916223 [5]) (rs := rows.drop 25) (c := 4978982726948973040) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut135 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut136 : search 2418500474750000000000 2418500475430000000000 (rows.drop 24) 4978982726948973040 2418238290408340870868 8590556159 3071 = false := unavailable_reject (r := vertex 34 116916223 [5]) (rs := rows.drop 25) (c := 4978982726948973040) (v := 2418238290408340870868) (seen := 8590556159) (spent := 3071) cut135
 
 theorem cut137 : search 2418500474750000000000 2418500475430000000000 (rows.drop 23) 6469110226206647427 2416748162909083196481 621567 1023 = false := both_reject (r := vertex 33 67108351 [11]) (rs := rows.drop 24) (c := 6469110226206647427) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut6 cut136
-set_option maxRecDepth 100000 in
 
 theorem cut138 : search 2418500474750000000000 2418500475430000000000 (rows.drop 23) 6469110226206647427 2418514417126246960871 4295588863 525311 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut139 : search 2418500474750000000000 2418500475430000000000 (rows.drop 22) 8235364443370411817 2416748162909083196481 621567 1023 = false := both_reject (r := vertex 32 56616991 [19]) (rs := rows.drop 23) (c := 8235364443370411817) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut137 cut138
-set_option maxRecDepth 100000 in
 
-theorem cut140 : search 2418500474750000000000 2418500475430000000000 (rows.drop 21) 11215620174644329055 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 31 33554167 [22]) (rs := rows.drop 22) (c := 11215620174644329055) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut139 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut140 : search 2418500474750000000000 2418500475430000000000 (rows.drop 21) 11215620174644329055 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 31 33554167 [22]) (rs := rows.drop 22) (c := 11215620174644329055) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut139
 
-theorem cut141 : search 2418500474750000000000 2418500475430000000000 (rows.drop 20) 14748128889740736795 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 30 28308493 [25]) (rs := rows.drop 21) (c := 14748128889740736795) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut140 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut141 : search 2418500474750000000000 2418500475430000000000 (rows.drop 20) 14748128889740736795 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 30 28308493 [25]) (rs := rows.drop 21) (c := 14748128889740736795) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut140
 
-theorem cut142 : search 2418500474750000000000 2418500475430000000000 (rows.drop 19) 20520030217817716629 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 29 17325313 [24]) (rs := rows.drop 20) (c := 20520030217817716629) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut141 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut142 : search 2418500474750000000000 2418500475430000000000 (rows.drop 19) 20520030217817716629 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 29 17325313 [24]) (rs := rows.drop 20) (c := 20520030217817716629) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut141
 
 theorem cut143 : search 2418500474750000000000 2418500475430000000000 (rows.drop 19) 20520030217817716629 2422708638932964083854 269057023 66559 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut144 : search 2418500474750000000000 2418500475430000000000 (rows.drop 18) 26480506241698604002 2416748162909083196481 621567 1023 = false := both_reject (r := vertex 28 16777183 [16]) (rs := rows.drop 19) (c := 26480506241698604002) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut142 cut143
-set_option maxRecDepth 100000 in
 
-theorem cut145 : search 2418500474750000000000 2418500475430000000000 (rows.drop 17) 32634797966265618442 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 27 16248823 [20]) (rs := rows.drop 18) (c := 32634797966265618442) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut144 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut145 : search 2418500474750000000000 2418500475430000000000 (rows.drop 17) 32634797966265618442 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 27 16248823 [20]) (rs := rows.drop 18) (c := 32634797966265618442) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut144
 
-theorem cut146 : search 2418500474750000000000 2418500475430000000000 (rows.drop 16) 38789135141536250438 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 26 16248703 [10]) (rs := rows.drop 17) (c := 38789135141536250438) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut145 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut146 : search 2418500474750000000000 2418500475430000000000 (rows.drop 16) 38789135141536250438 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 26 16248703 [10]) (rs := rows.drop 17) (c := 38789135141536250438) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut145
 
 theorem cut147 : search 2418500474750000000000 2418500475430000000000 (rows.drop 16) 38789135141536250438 2423813179964917499335 34175999 525311 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut148 : search 2418500474750000000000 2418500475430000000000 (rows.drop 15) 45854152197370553292 2416748162909083196481 621567 1023 = false := both_reject (r := vertex 25 14154247 [19]) (rs := rows.drop 16) (c := 45854152197370553292) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut146 cut147
-set_option maxRecDepth 100000 in
 
-theorem cut149 : search 2418500474750000000000 2418500475430000000000 (rows.drop 14) 57397953854079260873 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 24 8662657 [5, 9]) (rs := rows.drop 15) (c := 57397953854079260873) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut148 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut149 : search 2418500474750000000000 2418500475430000000000 (rows.drop 14) 57397953854079260873 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 24 8662657 [5, 9]) (rs := rows.drop 15) (c := 57397953854079260873) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut148
 
-theorem cut150 : search 2418500474750000000000 2418500475430000000000 (rows.drop 13) 71527980478581951601 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 23 7077127 [5, 7]) (rs := rows.drop 14) (c := 71527980478581951601) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut149 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut150 : search 2418500474750000000000 2418500475430000000000 (rows.drop 13) 71527980478581951601 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 23 7077127 [5, 7]) (rs := rows.drop 14) (c := 71527980478581951601) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut149
 
 theorem cut151 : search 2418500474750000000000 2418500475430000000000 (rows.drop 13) 71527980478581951601 2440590205561782353820 4815871 3071 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut152 : search 2418500474750000000000 2418500475430000000000 (rows.drop 12) 95370023131281108940 2416748162909083196481 621567 1023 = false := both_reject (r := vertex 22 4194271 [11]) (rs := rows.drop 13) (c := 95370023131281108940) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut150 cut151
-set_option maxRecDepth 100000 in
 
-theorem cut153 : search 2418500474750000000000 2418500475430000000000 (rows.drop 11) 143059617285682319706 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 21 2096893 [17]) (rs := rows.drop 12) (c := 143059617285682319706) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut152 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut153 : search 2418500474750000000000 2418500475430000000000 (rows.drop 11) 143059617285682319706 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 21 2096893 [17]) (rs := rows.drop 12) (c := 143059617285682319706) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut152
 
-theorem cut154 : search 2418500474750000000000 2418500475430000000000 (rows.drop 10) 192293937447112803192 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 20 2031103 [7]) (rs := rows.drop 11) (c := 192293937447112803192) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut153 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut154 : search 2418500474750000000000 2418500475430000000000 (rows.drop 10) 192293937447112803192 2416748162909083196481 621567 1023 = false := unavailable_reject (r := vertex 20 2031103 [7]) (rs := rows.drop 11) (c := 192293937447112803192) (v := 2416748162909083196481) (seen := 621567) (spent := 1023) cut153
 
 theorem cut155 : search 2418500474750000000000 2418500475430000000000 (rows.drop 9) 248814055924586660293 2360228044431609339380 97279 863 = false := both_reject (r := vertex 19 1769281 [5, 7]) (rs := rows.drop 10) (c := 248814055924586660293) (v := 2360228044431609339380) (seen := 97279) (spent := 863) cut5 cut154
-set_option maxRecDepth 100000 in
 
 theorem cut156 : search 2418500474750000000000 2418500475430000000000 (rows.drop 9) 248814055924586660293 2455595703446459113056 359423 66399 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut157 : search 2418500474750000000000 2418500475430000000000 (rows.drop 8) 344181714939436433969 2360228044431609339380 97279 863 = false := both_reject (r := vertex 18 1048573 [16]) (rs := rows.drop 9) (c := 344181714939436433969) (v := 2360228044431609339380) (seen := 97279) (spent := 863) cut155 cut156
-set_option maxRecDepth 100000 in
 
-theorem cut158 : search 2418500474750000000000 2418500475430000000000 (rows.drop 7) 439560835019371367268 2360228044431609339380 97279 863 = false := unavailable_reject (r := vertex 17 1048447 [8]) (rs := rows.drop 8) (c := 439560835019371367268) (v := 2360228044431609339380) (seen := 97279) (spent := 863) cut157 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut158 : search 2418500474750000000000 2418500475430000000000 (rows.drop 7) 439560835019371367268 2360228044431609339380 97279 863 = false := unavailable_reject (r := vertex 17 1048447 [8]) (rs := rows.drop 8) (c := 439560835019371367268) (v := 2360228044431609339380) (seen := 97279) (spent := 863) cut157
 
 theorem cut159 : search 2418500474750000000000 2418500475430000000000 (rows.drop 6) 630295880199793018647 2169492999251187688001 31743 863 = false := both_reject (r := vertex 16 524287 []) (rs := rows.drop 7) (c := 630295880199793018647) (v := 2169492999251187688001) (seen := 31743) (spent := 863) cut4 cut158
-set_option maxRecDepth 100000 in
 
 theorem cut160 : search 2418500474750000000000 2418500475430000000000 (rows.drop 10) 192293937447112803192 2360252058160504311188 64511 9055 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut161 : search 2418500474750000000000 2418500475430000000000 (rows.drop 24) 4978982726948973040 2416772176637978168289 588799 9215 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut162 : search 2418500474750000000000 2418500475430000000000 (rows.drop 32) 1495898084499370169 2418262304137235842676 8590523391 11263 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut163 : search 2418500474750000000000 2418500475430000000000 (rows.drop 45) 309128242010629265 2418448570076204326958 2207613778943 8589945855 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut164 : search 2418500474750000000000 2418500475430000000000 (rows.drop 66) 30802856673917753 2418495136204945942905 18016606123260927 8589945855 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut165 : search 2418500474750000000000 2418500475430000000000 (rows.drop 68) 26543117072588506 2418498046499175849492 37778949879563284970495 8589945855 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut166 : search 2418500474750000000000 2418500475430000000000 (rows.drop 91) 7266446124037635 2418499771356794580671 188894677331391931808767 8590470143 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut167 : search 2418500474750000000000 2418500475430000000000 (rows.drop 96) 5561311373692239 2418500135201171821561 1267650789122906732888635014143 8590502911 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut168 : search 2418500474750000000000 2418500475430000000000 (rows.drop 156) 862444373838739 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut169 : search 2418500474750000000000 2418500475430000000000 (rows.drop 156) 862444373838739 2418500464813269685963 46768052394588893424350384643347304209772978961407 8590523391 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut170 : search 2418500474750000000000 2418500475430000000000 (rows.drop 155) 885181394443663 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := both_reject (r := vertex 165 4398113619967 []) (rs := rows.drop 156) (c := 885181394443663) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut168 cut169
-set_option maxRecDepth 100000 in
 
-theorem cut171 : search 2418500474750000000000 2418500475430000000000 (rows.drop 154) 907918480099911 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 164 4398101036863 [18]) (rs := rows.drop 155) (c := 907918480099911) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut170 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut171 : search 2418500474750000000000 2418500475430000000000 (rows.drop 154) 907918480099911 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 164 4398101036863 [18]) (rs := rows.drop 155) (c := 907918480099911) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut170
 
-theorem cut172 : search 2418500474750000000000 2418500475430000000000 (rows.drop 153) 930658493438627 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 163 4397534799583 [14, 15]) (rs := rows.drop 154) (c := 930658493438627) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut171 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut172 : search 2418500474750000000000 2418500475430000000000 (rows.drop 153) 930658493438627 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 163 4397534799583 [14, 15]) (rs := rows.drop 154) (c := 930658493438627) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut171
 
-theorem cut173 : search 2418500474750000000000 2418500475430000000000 (rows.drop 152) 954135427366581 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 162 4259499997183 [50]) (rs := rows.drop 153) (c := 954135427366581) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut172 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut173 : search 2418500474750000000000 2418500475430000000000 (rows.drop 152) 954135427366581 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 162 4259499997183 [50]) (rs := rows.drop 153) (c := 954135427366581) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut172
 
-theorem cut174 : search 2418500474750000000000 2418500475430000000000 (rows.drop 151) 977612544551968 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 161 4259466748423 [10, 22]) (rs := rows.drop 152) (c := 977612544551968) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut173 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut174 : search 2418500474750000000000 2418500475430000000000 (rows.drop 151) 977612544551968 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 161 4259466748423 [10, 22]) (rs := rows.drop 152) (c := 977612544551968) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut173
 
-theorem cut175 : search 2418500474750000000000 2418500475430000000000 (rows.drop 150) 1001092191840287 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 160 4259007759871 [7, 21]) (rs := rows.drop 151) (c := 1001092191840287) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut174 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut175 : search 2418500474750000000000 2418500475430000000000 (rows.drop 150) 1001092191840287 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 160 4259007759871 [7, 21]) (rs := rows.drop 151) (c := 1001092191840287) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut174
 
-theorem cut176 : search 2418500474750000000000 2418500475430000000000 (rows.drop 149) 1024572012893299 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 159 4258976240671 [10, 17]) (rs := rows.drop 150) (c := 1024572012893299) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut175 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut176 : search 2418500474750000000000 2418500475430000000000 (rows.drop 149) 1024572012893299 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 159 4258976240671 [10, 17]) (rs := rows.drop 150) (c := 1024572012893299) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut175
 
-theorem cut177 : search 2418500474750000000000 2418500475430000000000 (rows.drop 148) 1048812195710884 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 158 4125381427711 [7, 20]) (rs := rows.drop 149) (c := 1048812195710884) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut176 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut177 : search 2418500474750000000000 2418500475430000000000 (rows.drop 148) 1048812195710884 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 158 4125381427711 [7, 20]) (rs := rows.drop 149) (c := 1048812195710884) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut176
 
-theorem cut178 : search 2418500474750000000000 2418500475430000000000 (rows.drop 147) 1074088528572008 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 157 3956270102527 [5, 24]) (rs := rows.drop 148) (c := 1074088528572008) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut177 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut178 : search 2418500474750000000000 2418500475430000000000 (rows.drop 147) 1074088528572008 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 157 3956270102527 [5, 24]) (rs := rows.drop 148) (c := 1074088528572008) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut177
 
-theorem cut179 : search 2418500474750000000000 2418500475430000000000 (rows.drop 146) 1099364862892070 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 156 3956269874173 [140]) (rs := rows.drop 147) (c := 1099364862892070) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut178 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut179 : search 2418500474750000000000 2418500475430000000000 (rows.drop 146) 1099364862892070 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 156 3956269874173 [140]) (rs := rows.drop 147) (c := 1099364862892070) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut178
 
-theorem cut180 : search 2418500474750000000000 2418500475430000000000 (rows.drop 145) 1129329251211835 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 155 3337294889281 [5, 64]) (rs := rows.drop 146) (c := 1129329251211835) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut179 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut180 : search 2418500474750000000000 2418500475430000000000 (rows.drop 145) 1129329251211835 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 155 3337294889281 [5, 64]) (rs := rows.drop 146) (c := 1129329251211835) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut179
 
-theorem cut181 : search 2418500474750000000000 2418500475430000000000 (rows.drop 144) 1160268403513468 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 154 3232150610497 [5, 62]) (rs := rows.drop 145) (c := 1160268403513468) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut180 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut181 : search 2418500474750000000000 2418500475430000000000 (rows.drop 144) 1160268403513468 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 154 3232150610497 [5, 62]) (rs := rows.drop 145) (c := 1160268403513468) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut180
 
-theorem cut182 : search 2418500474750000000000 2418500475430000000000 (rows.drop 143) 1198627541302546 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 153 2606940764671 [9, 14]) (rs := rows.drop 144) (c := 1198627541302546) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut181 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut182 : search 2418500474750000000000 2418500475430000000000 (rows.drop 143) 1198627541302546 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 153 2606940764671 [9, 14]) (rs := rows.drop 144) (c := 1198627541302546) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut181
 
-theorem cut183 : search 2418500474750000000000 2418500475430000000000 (rows.drop 142) 1236987657612710 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 152 2606874264703 [11, 12]) (rs := rows.drop 143) (c := 1236987657612710) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut182 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut183 : search 2418500474750000000000 2418500475430000000000 (rows.drop 142) 1236987657612710 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 152 2606874264703 [11, 12]) (rs := rows.drop 143) (c := 1236987657612710) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut182
 
-theorem cut184 : search 2418500474750000000000 2418500475430000000000 (rows.drop 141) 1281024104740633 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 151 2270846231293 [11, 24]) (rs := rows.drop 142) (c := 1281024104740633) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut183 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut184 : search 2418500474750000000000 2418500475430000000000 (rows.drop 141) 1281024104740633 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 151 2270846231293 [11, 24]) (rs := rows.drop 142) (c := 1281024104740633) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut183
 
-theorem cut185 : search 2418500474750000000000 2418500475430000000000 (rows.drop 140) 1326492507373247 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 150 2199329516983 [12, 19]) (rs := rows.drop 141) (c := 1326492507373247) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut184 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut185 : search 2418500474750000000000 2418500475430000000000 (rows.drop 140) 1326492507373247 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 150 2199329516983 [12, 19]) (rs := rows.drop 141) (c := 1326492507373247) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut184
 
-theorem cut186 : search 2418500474750000000000 2418500475430000000000 (rows.drop 139) 1371967079836254 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 149 2199031119673 [14, 22]) (rs := rows.drop 140) (c := 1371967079836254) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut185 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut186 : search 2418500474750000000000 2418500475430000000000 (rows.drop 139) 1371967079836254 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 149 2199031119673 [14, 22]) (rs := rows.drop 140) (c := 1371967079836254) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut185
 
-theorem cut187 : search 2418500474750000000000 2418500475430000000000 (rows.drop 138) 1417442162549889 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 148 2199006445567 [33]) (rs := rows.drop 139) (c := 1417442162549889) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut186 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut187 : search 2418500474750000000000 2418500475430000000000 (rows.drop 138) 1417442162549889 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 148 2199006445567 [33]) (rs := rows.drop 139) (c := 1417442162549889) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut186
 
-theorem cut188 : search 2418500474750000000000 2418500475430000000000 (rows.drop 137) 1462921972334978 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 147 2198777885671 [14, 17]) (rs := rows.drop 138) (c := 1462921972334978) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut187 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut188 : search 2418500474750000000000 2418500475430000000000 (rows.drop 137) 1462921972334978 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 147 2198777885671 [14, 17]) (rs := rows.drop 138) (c := 1462921972334978) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut187
 
-theorem cut189 : search 2418500474750000000000 2418500475430000000000 (rows.drop 136) 1508401912255228 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 146 2198771594143 [13, 14]) (rs := rows.drop 137) (c := 1508401912255228) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut188 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut189 : search 2418500474750000000000 2418500475430000000000 (rows.drop 136) 1508401912255228 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 146 2198771594143 [13, 14]) (rs := rows.drop 137) (c := 1508401912255228) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut188
 
-theorem cut190 : search 2418500474750000000000 2418500475430000000000 (rows.drop 135) 1553882372636075 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 145 2198746432261 [17, 18]) (rs := rows.drop 136) (c := 1553882372636075) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut189 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut190 : search 2418500474750000000000 2418500475430000000000 (rows.drop 135) 1553882372636075 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 145 2198746432261 [17, 18]) (rs := rows.drop 136) (c := 1553882372636075) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut189
 
-theorem cut191 : search 2418500474750000000000 2418500475430000000000 (rows.drop 134) 1599368385524782 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 144 2198478029821 [124]) (rs := rows.drop 135) (c := 1599368385524782) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut190 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut191 : search 2418500474750000000000 2418500475430000000000 (rows.drop 134) 1599368385524782 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 144 2198478029821 [124]) (rs := rows.drop 135) (c := 1599368385524782) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut190
 
-theorem cut192 : search 2418500474750000000000 2418500475430000000000 (rows.drop 133) 1646321972945366 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 143 2129762718751 [7, 28]) (rs := rows.drop 134) (c := 1646321972945366) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut191 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut192 : search 2418500474750000000000 2418500475430000000000 (rows.drop 133) 1646321972945366 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 143 2129762718751 [7, 28]) (rs := rows.drop 134) (c := 1646321972945366) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut191
 
-theorem cut193 : search 2418500474750000000000 2418500475430000000000 (rows.drop 132) 1693276196121299 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 142 2129733881983 [10, 11]) (rs := rows.drop 133) (c := 1693276196121299) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut192 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut193 : search 2418500474750000000000 2418500475430000000000 (rows.drop 132) 1693276196121299 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 142 2129733881983 [10, 11]) (rs := rows.drop 133) (c := 1693276196121299) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut192
 
-theorem cut194 : search 2418500474750000000000 2418500475430000000000 (rows.drop 131) 1740235860622198 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 141 2129487104791 [10, 21]) (rs := rows.drop 132) (c := 1740235860622198) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut193 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut194 : search 2418500474750000000000 2418500475430000000000 (rows.drop 131) 1740235860622198 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 141 2129487104791 [10, 21]) (rs := rows.drop 132) (c := 1740235860622198) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut193
 
-theorem cut195 : search 2418500474750000000000 2418500475430000000000 (rows.drop 130) 1790788529262303 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 140 1978134937087 [5, 29]) (rs := rows.drop 131) (c := 1790788529262303) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut194 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut195 : search 2418500474750000000000 2418500475430000000000 (rows.drop 130) 1790788529262303 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 140 1978134937087 [5, 29]) (rs := rows.drop 131) (c := 1790788529262303) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut194
 
-theorem cut196 : search 2418500474750000000000 2418500475430000000000 (rows.drop 129) 1842993120189732 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 139 1915540342783 [5, 22]) (rs := rows.drop 130) (c := 1842993120189732) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut195 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut196 : search 2418500474750000000000 2418500475430000000000 (rows.drop 129) 1842993120189732 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 139 1915540342783 [5, 22]) (rs := rows.drop 130) (c := 1842993120189732) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut195
 
-theorem cut197 : search 2418500474750000000000 2418500475430000000000 (rows.drop 128) 1895204072077734 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 138 1915306968823 [5, 8, 11]) (rs := rows.drop 129) (c := 1895204072077734) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut196 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut197 : search 2418500474750000000000 2418500475430000000000 (rows.drop 128) 1895204072077734 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 138 1915306968823 [5, 8, 11]) (rs := rows.drop 129) (c := 1895204072077734) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut196
 
-theorem cut198 : search 2418500474750000000000 2418500475430000000000 (rows.drop 127) 1949106266811299 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 137 1855212027901 [116]) (rs := rows.drop 128) (c := 1949106266811299) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut197 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut198 : search 2418500474750000000000 2418500475430000000000 (rows.drop 127) 1949106266811299 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 137 1855212027901 [116]) (rs := rows.drop 128) (c := 1949106266811299) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut197
 
-theorem cut199 : search 2418500474750000000000 2418500475430000000000 (rows.drop 126) 2003008464862129 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 136 1855211913727 [5, 26]) (rs := rows.drop 127) (c := 2003008464862129) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut198 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut199 : search 2418500474750000000000 2418500475430000000000 (rows.drop 126) 2003008464862129 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 136 1855211913727 [5, 26]) (rs := rows.drop 127) (c := 2003008464862129) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut198
 
-theorem cut200 : search 2418500474750000000000 2418500475430000000000 (rows.drop 125) 2056916823208159 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 135 1854999912223 [8, 23]) (rs := rows.drop 126) (c := 2056916823208159) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut199 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut200 : search 2418500474750000000000 2418500475430000000000 (rows.drop 125) 2056916823208159 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 135 1854999912223 [8, 23]) (rs := rows.drop 126) (c := 2056916823208159) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut199
 
-theorem cut201 : search 2418500474750000000000 2418500475430000000000 (rows.drop 124) 2110825379606853 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 134 1854993097207 [5, 7, 13]) (rs := rows.drop 125) (c := 2110825379606853) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut200 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut201 : search 2418500474750000000000 2418500475430000000000 (rows.drop 124) 2110825379606853 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 134 1854993097207 [5, 7, 13]) (rs := rows.drop 125) (c := 2110825379606853) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut200
 
-theorem cut202 : search 2418500474750000000000 2418500475430000000000 (rows.drop 123) 2164734155001419 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 133 1854985561591 [5, 8, 10]) (rs := rows.drop 124) (c := 2164734155001419) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut201 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut202 : search 2418500474750000000000 2418500475430000000000 (rows.drop 123) 2164734155001419 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 133 1854985561591 [5, 8, 10]) (rs := rows.drop 124) (c := 2164734155001419) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut201
 
-theorem cut203 : search 2418500474750000000000 2418500475430000000000 (rows.drop 122) 2241453454881030 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 132 1303452979327 [9, 16]) (rs := rows.drop 123) (c := 2241453454881030) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut202 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut203 : search 2418500474750000000000 2418500475430000000000 (rows.drop 122) 2241453454881030 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 132 1303452979327 [9, 16]) (rs := rows.drop 123) (c := 2241453454881030) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut202
 
-theorem cut204 : search 2418500474750000000000 2418500475430000000000 (rows.drop 121) 2318182084479167 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 131 1303294487647 [9, 21]) (rs := rows.drop 122) (c := 2318182084479167) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut203 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut204 : search 2418500474750000000000 2418500475430000000000 (rows.drop 121) 2318182084479167 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 131 1303294487647 [9, 21]) (rs := rows.drop 122) (c := 2318182084479167) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut203
 
-theorem cut205 : search 2418500474750000000000 2418500475430000000000 (rows.drop 120) 2409131207721070 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 130 1099515821983 [11, 14]) (rs := rows.drop 121) (c := 2409131207721070) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut204 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut205 : search 2418500474750000000000 2418500475430000000000 (rows.drop 120) 2409131207721070 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 130 1099515821983 [11, 14]) (rs := rows.drop 121) (c := 2409131207721070) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut204
 
-theorem cut206 : search 2418500474750000000000 2418500475430000000000 (rows.drop 119) 2500081371793088 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 129 1099503239167 [11]) (rs := rows.drop 120) (c := 2500081371793088) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut205 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut206 : search 2418500474750000000000 2418500475430000000000 (rows.drop 119) 2500081371793088 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 129 1099503239167 [11]) (rs := rows.drop 120) (c := 2500081371793088) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut205
 
-theorem cut207 : search 2418500474750000000000 2418500475430000000000 (rows.drop 118) 2591031796076357 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 128 1099500093463 [11, 18]) (rs := rows.drop 119) (c := 2591031796076357) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut206 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut207 : search 2418500474750000000000 2418500475430000000000 (rows.drop 118) 2591031796076357 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 128 1099500093463 [11, 18]) (rs := rows.drop 119) (c := 2591031796076357) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut206
 
-theorem cut208 : search 2418500474750000000000 2418500475430000000000 (rows.drop 117) 2681982675732898 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 127 1099494588481 [11, 22]) (rs := rows.drop 118) (c := 2681982675732898) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut207 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut208 : search 2418500474750000000000 2418500475430000000000 (rows.drop 117) 2681982675732898 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 127 1099494588481 [11, 22]) (rs := rows.drop 118) (c := 2681982675732898) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut207
 
-theorem cut209 : search 2418500474750000000000 2418500475430000000000 (rows.drop 116) 2772943336253994 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 126 1099376361463 [88]) (rs := rows.drop 117) (c := 2772943336253994) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut208 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut209 : search 2418500474750000000000 2418500475430000000000 (rows.drop 116) 2772943336253994 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 126 1099376361463 [88]) (rs := rows.drop 117) (c := 2772943336253994) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut208
 
-theorem cut210 : search 2418500474750000000000 2418500475430000000000 (rows.drop 115) 2863904170268451 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 125 1099374264577 [16, 17]) (rs := rows.drop 116) (c := 2863904170268451) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut209 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut210 : search 2418500474750000000000 2418500475430000000000 (rows.drop 115) 2863904170268451 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 125 1099374264577 [16, 17]) (rs := rows.drop 116) (c := 2863904170268451) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut209
 
-theorem cut211 : search 2418500474750000000000 2418500475430000000000 (rows.drop 114) 2954876196045803 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 124 1099239014911 [8, 13]) (rs := rows.drop 115) (c := 2954876196045803) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut210 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut211 : search 2418500474750000000000 2418500475430000000000 (rows.drop 114) 2954876196045803 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 124 1099239014911 [8, 13]) (rs := rows.drop 115) (c := 2954876196045803) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut210
 
-theorem cut212 : search 2418500474750000000000 2418500475430000000000 (rows.drop 113) 3048782851256721 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 123 1064887251871 [10, 14]) (rs := rows.drop 114) (c := 3048782851256721) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut211 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut212 : search 2418500474750000000000 2418500475430000000000 (rows.drop 113) 3048782851256721 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 123 1064887251871 [10, 14]) (rs := rows.drop 114) (c := 3048782851256721) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut211
 
-theorem cut213 : search 2418500474750000000000 2418500475430000000000 (rows.drop 112) 3142689841567489 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 122 1064883451903 [40]) (rs := rows.drop 113) (c := 3142689841567489) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut212 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut213 : search 2418500474750000000000 2418500475430000000000 (rows.drop 112) 3142689841567489 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 122 1064883451903 [40]) (rs := rows.drop 113) (c := 3142689841567489) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut212
 
-theorem cut214 : search 2418500474750000000000 2418500475430000000000 (rows.drop 111) 3236609041980333 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 121 1064745010183 [8, 26]) (rs := rows.drop 112) (c := 3236609041980333) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut213 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut214 : search 2418500474750000000000 2418500475430000000000 (rows.drop 111) 3236609041980333 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 121 1064745010183 [8, 26]) (rs := rows.drop 112) (c := 3236609041980333) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut213
 
-theorem cut215 : search 2418500474750000000000 2418500475430000000000 (rows.drop 110) 3333569773250711 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 120 1031345356927 [7, 20]) (rs := rows.drop 111) (c := 3333569773250711) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut214 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut215 : search 2418500474750000000000 2418500475430000000000 (rows.drop 110) 3333569773250711 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 120 1031345356927 [7, 20]) (rs := rows.drop 111) (c := 3333569773250711) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut214
 
-theorem cut216 : search 2418500474750000000000 2418500475430000000000 (rows.drop 109) 3437991029744884 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 119 957659420671 [5, 21]) (rs := rows.drop 110) (c := 3437991029744884) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut215 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut216 : search 2418500474750000000000 2418500475430000000000 (rows.drop 109) 3437991029744884 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 119 957659420671 [5, 21]) (rs := rows.drop 110) (c := 3437991029744884) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut215
 
-theorem cut217 : search 2418500474750000000000 2418500475430000000000 (rows.drop 108) 3545793397214521 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 118 927623412613 [14, 19]) (rs := rows.drop 109) (c := 3545793397214521) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut216 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut217 : search 2418500474750000000000 2418500475430000000000 (rows.drop 108) 3545793397214521 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 118 927623412613 [14, 19]) (rs := rows.drop 109) (c := 3545793397214521) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut216
 
-theorem cut218 : search 2418500474750000000000 2418500475430000000000 (rows.drop 107) 3653596938375700 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 117 927613313281 [7, 34]) (rs := rows.drop 108) (c := 3653596938375700) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut217 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut218 : search 2418500474750000000000 2418500475430000000000 (rows.drop 107) 3653596938375700 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 117 927613313281 [7, 34]) (rs := rows.drop 108) (c := 3653596938375700) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut217
 
-theorem cut219 : search 2418500474750000000000 2418500475430000000000 (rows.drop 106) 3761401327842744 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 116 927606013951 [5, 10]) (rs := rows.drop 107) (c := 3761401327842744) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut218 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut219 : search 2418500474750000000000 2418500475430000000000 (rows.drop 106) 3761401327842744 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 116 927606013951 [5, 10]) (rs := rows.drop 107) (c := 3761401327842744) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut218
 
-theorem cut220 : search 2418500474750000000000 2418500475430000000000 (rows.drop 105) 3881260253791853 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 115 834314167327 [5, 34]) (rs := rows.drop 106) (c := 3881260253791853) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut219 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut220 : search 2418500474750000000000 2418500475430000000000 (rows.drop 105) 3881260253791853 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 115 834314167327 [5, 34]) (rs := rows.drop 106) (c := 3881260253791853) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut219
 
-theorem cut221 : search 2418500474750000000000 2418500475430000000000 (rows.drop 104) 4005016862986268 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 114 808037652703 [71]) (rs := rows.drop 105) (c := 4005016862986268) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut220 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut221 : search 2418500474750000000000 2418500475430000000000 (rows.drop 104) 4005016862986268 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 114 808037652703 [71]) (rs := rows.drop 105) (c := 4005016862986268) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut220
 
-theorem cut222 : search 2418500474750000000000 2418500475430000000000 (rows.drop 103) 4181162421051972 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 113 567712300543 [48]) (rs := rows.drop 104) (c := 4181162421051972) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut221 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut222 : search 2418500474750000000000 2418500475430000000000 (rows.drop 103) 4181162421051972 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 113 567712300543 [48]) (rs := rows.drop 104) (c := 4181162421051972) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut221
 
-theorem cut223 : search 2418500474750000000000 2418500475430000000000 (rows.drop 102) 4357328350112710 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 112 567646652977 [5, 49]) (rs := rows.drop 103) (c := 4357328350112710) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut222 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut223 : search 2418500474750000000000 2418500475430000000000 (rows.drop 102) 4357328350112710 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 112 567646652977 [5, 49]) (rs := rows.drop 103) (c := 4357328350112710) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut222
 
-theorem cut224 : search 2418500474750000000000 2418500475430000000000 (rows.drop 101) 4539250191700265 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 111 549686607871 [13]) (rs := rows.drop 102) (c := 4539250191700265) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut223 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut224 : search 2418500474750000000000 2418500475430000000000 (rows.drop 101) 4539250191700265 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 111 549686607871 [13]) (rs := rows.drop 102) (c := 4539250191700265) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut223
 
-theorem cut225 : search 2418500474750000000000 2418500475430000000000 (rows.drop 100) 4727088760125227 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 110 532372030081 [95]) (rs := rows.drop 101) (c := 4727088760125227) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut224 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut225 : search 2418500474750000000000 2418500475430000000000 (rows.drop 100) 4727088760125227 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 110 532372030081 [95]) (rs := rows.drop 101) (c := 4727088760125227) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut224
 
-theorem cut226 : search 2418500474750000000000 2418500475430000000000 (rows.drop 99) 4921011750292355 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 109 515668616257 [10, 20]) (rs := rows.drop 100) (c := 4921011750292355) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut225 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut226 : search 2418500474750000000000 2418500475430000000000 (rows.drop 99) 4921011750292355 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 109 515668616257 [10, 20]) (rs := rows.drop 100) (c := 4921011750292355) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut225
 
-theorem cut227 : search 2418500474750000000000 2418500475430000000000 (rows.drop 98) 5129850777862056 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 108 478837701763 [5, 8]) (rs := rows.drop 99) (c := 5129850777862056) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut226 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut227 : search 2418500474750000000000 2418500475430000000000 (rows.drop 98) 5129850777862056 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 108 478837701763 [5, 8]) (rs := rows.drop 99) (c := 5129850777862056) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut226
 
-theorem cut228 : search 2418500474750000000000 2418500475430000000000 (rows.drop 97) 5338692992955663 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 107 478830393343 [36]) (rs := rows.drop 98) (c := 5338692992955663) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut227 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut228 : search 2418500474750000000000 2418500475430000000000 (rows.drop 97) 5338692992955663 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 107 478830393343 [36]) (rs := rows.drop 98) (c := 5338692992955663) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut227
 
-theorem cut229 : search 2418500474750000000000 2418500475430000000000 (rows.drop 96) 5561311373692239 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 106 449199206593 [7, 32]) (rs := rows.drop 97) (c := 5561311373692239) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut228 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut229 : search 2418500474750000000000 2418500475430000000000 (rows.drop 96) 5561311373692239 2418500442076249081039 41832469996426247580783137586175 8590523391 = false := unavailable_reject (r := vertex 106 449199206593 [7, 32]) (rs := rows.drop 97) (c := 5561311373692239) (v := 2418500442076249081039) (seen := 41832469996426247580783137586175) (spent := 8590523391) cut228
 
 theorem cut230 : search 2418500474750000000000 2418500475430000000000 (rows.drop 95) 5868186450951717 2418500135201171821561 1267650789122906732888635014143 8590502911 = false := both_reject (r := vertex 105 325865498407 [12, 14]) (rs := rows.drop 96) (c := 5868186450951717) (v := 2418500135201171821561) (seen := 1267650789122906732888635014143) (spent := 8590502911) cut167 cut229
-set_option maxRecDepth 100000 in
 
-theorem cut231 : search 2418500474750000000000 2418500475430000000000 (rows.drop 94) 6175063650470517 2418500135201171821561 1267650789122906732888635014143 8590502911 = false := unavailable_reject (r := vertex 104 325863244831 [9, 16]) (rs := rows.drop 95) (c := 6175063650470517) (v := 2418500135201171821561) (seen := 1267650789122906732888635014143) (spent := 8590502911) cut230 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut231 : search 2418500474750000000000 2418500475430000000000 (rows.drop 94) 6175063650470517 2418500135201171821561 1267650789122906732888635014143 8590502911 = false := unavailable_reject (r := vertex 104 325863244831 [9, 16]) (rs := rows.drop 95) (c := 6175063650470517) (v := 2418500135201171821561) (seen := 1267650789122906732888635014143) (spent := 8590502911) cut230
 
-theorem cut232 : search 2418500474750000000000 2418500475430000000000 (rows.drop 93) 6538808376383524 2418500135201171821561 1267650789122906732888635014143 8590502911 = false := unavailable_reject (r := vertex 103 274918075441 [9, 23]) (rs := rows.drop 94) (c := 6538808376383524) (v := 2418500135201171821561) (seen := 1267650789122906732888635014143) (spent := 8590502911) cut231 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut232 : search 2418500474750000000000 2418500475430000000000 (rows.drop 93) 6538808376383524 2418500135201171821561 1267650789122906732888635014143 8590502911 = false := unavailable_reject (r := vertex 103 274918075441 [9, 23]) (rs := rows.drop 94) (c := 6538808376383524) (v := 2418500135201171821561) (seen := 1267650789122906732888635014143) (spent := 8590502911) cut231
 
-theorem cut233 : search 2418500474750000000000 2418500475430000000000 (rows.drop 92) 6902601746884117 2418500135201171821561 1267650789122906732888635014143 8590502911 = false := unavailable_reject (r := vertex 102 274881314803 [18]) (rs := rows.drop 93) (c := 6902601746884117) (v := 2418500135201171821561) (seen := 1267650789122906732888635014143) (spent := 8590502911) cut232 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut233 : search 2418500474750000000000 2418500475430000000000 (rows.drop 92) 6902601746884117 2418500135201171821561 1267650789122906732888635014143 8590502911 = false := unavailable_reject (r := vertex 102 274881314803 [18]) (rs := rows.drop 93) (c := 6902601746884117) (v := 2418500135201171821561) (seen := 1267650789122906732888635014143) (spent := 8590502911) cut232
 
-theorem cut234 : search 2418500474750000000000 2418500475430000000000 (rows.drop 91) 7266446124037635 2418500135201171821561 1267650789122906732888635014143 8590502911 = false := unavailable_reject (r := vertex 101 274842779713 [13, 16]) (rs := rows.drop 92) (c := 7266446124037635) (v := 2418500135201171821561) (seen := 1267650789122906732888635014143) (spent := 8590502911) cut233 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut234 : search 2418500474750000000000 2418500475430000000000 (rows.drop 91) 7266446124037635 2418500135201171821561 1267650789122906732888635014143 8590502911 = false := unavailable_reject (r := vertex 101 274842779713 [13, 16]) (rs := rows.drop 92) (c := 7266446124037635) (v := 2418500135201171821561) (seen := 1267650789122906732888635014143) (spent := 8590502911) cut233
 
 theorem cut235 : search 2418500474750000000000 2418500475430000000000 (rows.drop 90) 7630290501278525 2418499771356794580671 188894677331391931808767 8590470143 = false := both_reject (r := vertex 100 274842779647 [15]) (rs := rows.drop 91) (c := 7630290501278525) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut166 cut234
-set_option maxRecDepth 100000 in
 
-theorem cut236 : search 2418500474750000000000 2418500475430000000000 (rows.drop 89) 7994135572418061 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 99 274842255487 [52]) (rs := rows.drop 90) (c := 7994135572418061) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut235 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut236 : search 2418500474750000000000 2418500475430000000000 (rows.drop 89) 7994135572418061 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 99 274842255487 [52]) (rs := rows.drop 90) (c := 7994135572418061) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut235
 
-theorem cut237 : search 2418500474750000000000 2418500475430000000000 (rows.drop 88) 8358022634307656 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 98 274810540063 [8, 17]) (rs := rows.drop 89) (c := 8358022634307656) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut236 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut237 : search 2418500474750000000000 2418500475430000000000 (rows.drop 88) 8358022634307656 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 98 274810540063 [8, 17]) (rs := rows.drop 89) (c := 8358022634307656) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut236
 
-theorem cut238 : search 2418500474750000000000 2418500475430000000000 (rows.drop 87) 8733654628549147 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 97 266218004677 [10, 18]) (rs := rows.drop 88) (c := 8733654628549147) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut237 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut238 : search 2418500474750000000000 2418500475430000000000 (rows.drop 87) 8733654628549147 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 97 266218004677 [10, 18]) (rs := rows.drop 88) (c := 8733654628549147) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut237
 
-theorem cut239 : search 2418500474750000000000 2418500475430000000000 (rows.drop 86) 9109328985162925 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 96 266187984991 [7, 21]) (rs := rows.drop 87) (c := 9109328985162925) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut238 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut239 : search 2418500474750000000000 2418500475430000000000 (rows.drop 86) 9109328985162925 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 96 266187984991 [7, 21]) (rs := rows.drop 87) (c := 9109328985162925) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut238
 
-theorem cut240 : search 2418500474750000000000 2418500475430000000000 (rows.drop 85) 9485006122011791 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 95 266186015041 [10, 17]) (rs := rows.drop 86) (c := 9485006122011791) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut239 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut240 : search 2418500474750000000000 2418500475430000000000 (rows.drop 85) 9485006122011791 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 95 266186015041 [10, 17]) (rs := rows.drop 86) (c := 9485006122011791) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut239
 
-theorem cut241 : search 2418500474750000000000 2418500475430000000000 (rows.drop 84) 9902634787735513 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 94 239447164927 [35]) (rs := rows.drop 85) (c := 9902634787735513) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut240 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut241 : search 2418500474750000000000 2418500475430000000000 (rows.drop 84) 9902634787735513 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 94 239447164927 [35]) (rs := rows.drop 85) (c := 9902634787735513) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut240
 
-theorem cut242 : search 2418500474750000000000 2418500475430000000000 (rows.drop 83) 10333901867788123 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 93 231874874353 [8, 25]) (rs := rows.drop 84) (c := 10333901867788123) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut241 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut242 : search 2418500474750000000000 2418500475430000000000 (rows.drop 83) 10333901867788123 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 93 231874874353 [8, 25]) (rs := rows.drop 84) (c := 10333901867788123) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut241
 
-theorem cut243 : search 2418500474750000000000 2418500475430000000000 (rows.drop 82) 11038479564959303 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 92 141928988671 [5, 9]) (rs := rows.drop 83) (c := 11038479564959303) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut242 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut243 : search 2418500474750000000000 2418500475430000000000 (rows.drop 82) 11038479564959303 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 92 141928988671 [5, 9]) (rs := rows.drop 83) (c := 11038479564959303) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut242
 
-theorem cut244 : search 2418500474750000000000 2418500475430000000000 (rows.drop 81) 11743143361995451 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 91 141911646973 [8, 24]) (rs := rows.drop 82) (c := 11743143361995451) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut243 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut244 : search 2418500474750000000000 2418500475430000000000 (rows.drop 81) 11743143361995451 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 91 141911646973 [8, 24]) (rs := rows.drop 82) (c := 11743143361995451) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut243
 
-theorem cut245 : search 2418500474750000000000 2418500475430000000000 (rows.drop 80) 12470744848048951 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 90 137437872127 [22]) (rs := rows.drop 81) (c := 12470744848048951) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut244 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut245 : search 2418500474750000000000 2418500475430000000000 (rows.drop 80) 12470744848048951 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 90 137437872127 [22]) (rs := rows.drop 81) (c := 12470744848048951) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut244
 
-theorem cut246 : search 2418500474750000000000 2418500475430000000000 (rows.drop 79) 13198423886775442 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 89 137423224633 [13, 14]) (rs := rows.drop 80) (c := 13198423886775442) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut245 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut246 : search 2418500474750000000000 2418500475430000000000 (rows.drop 79) 13198423886775442 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 89 137423224633 [13, 14]) (rs := rows.drop 80) (c := 13198423886775442) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut245
 
-theorem cut247 : search 2418500474750000000000 2418500475430000000000 (rows.drop 78) 13926109170941237 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 88 137422045183 [17]) (rs := rows.drop 79) (c := 13926109170941237) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut246 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut247 : search 2418500474750000000000 2418500475430000000000 (rows.drop 78) 13926109170941237 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 88 137422045183 [17]) (rs := rows.drop 79) (c := 13926109170941237) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut246
 
-theorem cut248 : search 2418500474750000000000 2418500475430000000000 (rows.drop 77) 14677367241351609 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 87 133110050911 [7, 18]) (rs := rows.drop 78) (c := 14677367241351609) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut247 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut248 : search 2418500474750000000000 2418500475430000000000 (rows.drop 77) 14677367241351609 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 87 133110050911 [7, 18]) (rs := rows.drop 78) (c := 14677367241351609) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut247
 
-theorem cut249 : search 2418500474750000000000 2418500475430000000000 (rows.drop 76) 15512624565656813 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 86 119723583487 [5, 14]) (rs := rows.drop 77) (c := 15512624565656813) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut248 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut249 : search 2418500474750000000000 2418500475430000000000 (rows.drop 76) 15512624565656813 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 86 119723583487 [5, 14]) (rs := rows.drop 77) (c := 15512624565656813) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut248
 
-theorem cut250 : search 2418500474750000000000 2418500475430000000000 (rows.drop 75) 16347893091657675 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 85 119721977887 [5, 28]) (rs := rows.drop 76) (c := 16347893091657675) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut249 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut250 : search 2418500474750000000000 2418500475430000000000 (rows.drop 75) 16347893091657675 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 85 119721977887 [5, 28]) (rs := rows.drop 76) (c := 16347893091657675) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut249
 
 theorem cut251 : search 2418500474750000000000 2418500475430000000000 (rows.drop 75) 16347893091657675 2418500633785603957417 19531707791165458727107583 151115727451837237308415 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut252 : search 2418500474750000000000 2418500475430000000000 (rows.drop 74) 17210321901034421 2418499771356794580671 188894677331391931808767 8590470143 = false := both_reject (r := vertex 84 115951599613 [77]) (rs := rows.drop 75) (c := 17210321901034421) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut250 cut251
-set_option maxRecDepth 100000 in
 
-theorem cut253 : search 2418500474750000000000 2418500475430000000000 (rows.drop 73) 18619649332421711 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 83 70955831677 [5, 8, 9]) (rs := rows.drop 74) (c := 18619649332421711) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut252 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut253 : search 2418500474750000000000 2418500475430000000000 (rows.drop 73) 18619649332421711 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 83 70955831677 [5, 8, 9]) (rs := rows.drop 74) (c := 18619649332421711) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut252
 
-theorem cut254 : search 2418500474750000000000 2418500475430000000000 (rows.drop 72) 20074835304302090 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 82 68719738873 [11, 14]) (rs := rows.drop 73) (c := 20074835304302090) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut253 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut254 : search 2418500474750000000000 2418500475430000000000 (rows.drop 72) 20074835304302090 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 82 68719738873 [11, 14]) (rs := rows.drop 73) (c := 20074835304302090) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut253
 
-theorem cut255 : search 2418500474750000000000 2418500475430000000000 (rows.drop 71) 21530037929464313 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 81 68718952447 [11]) (rs := rows.drop 72) (c := 21530037929464313) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut254 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut255 : search 2418500474750000000000 2418500475430000000000 (rows.drop 71) 21530037929464313 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 81 68718952447 [11]) (rs := rows.drop 72) (c := 21530037929464313) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut254
 
-theorem cut256 : search 2418500474750000000000 2418500475430000000000 (rows.drop 70) 23147723232589157 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 80 61816720351 [5, 24]) (rs := rows.drop 71) (c := 23147723232589157) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut255 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut256 : search 2418500474750000000000 2418500475430000000000 (rows.drop 70) 23147723232589157 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 80 61816720351 [5, 24]) (rs := rows.drop 71) (c := 23147723232589157) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut255
 
-theorem cut257 : search 2418500474750000000000 2418500475430000000000 (rows.drop 69) 24818260185025901 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 79 59860992511 [5, 16]) (rs := rows.drop 70) (c := 24818260185025901) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut256 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut257 : search 2418500474750000000000 2418500475430000000000 (rows.drop 69) 24818260185025901 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 79 59860992511 [5, 16]) (rs := rows.drop 70) (c := 24818260185025901) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut256
 
-theorem cut258 : search 2418500474750000000000 2418500475430000000000 (rows.drop 68) 26543117072588506 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 78 57975824383 [23]) (rs := rows.drop 69) (c := 26543117072588506) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut257 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut258 : search 2418500474750000000000 2418500475430000000000 (rows.drop 68) 26543117072588506 2418499771356794580671 188894677331391931808767 8590470143 = false := unavailable_reject (r := vertex 78 57975824383 [23]) (rs := rows.drop 69) (c := 26543117072588506) (v := 2418499771356794580671) (seen := 188894677331391931808767) (spent := 8590470143) cut257
 
 theorem cut259 : search 2418500474750000000000 2418500475430000000000 (rows.drop 67) 28267974691319685 2418498046499175849492 37778949879563284970495 8589945855 = false := both_reject (r := vertex 77 57975799807 [19]) (rs := rows.drop 68) (c := 28267974691319685) (v := 2418498046499175849492) (seen := 37778949879563284970495) (spent := 8589945855) cut165 cut258
-set_option maxRecDepth 100000 in
 
-theorem cut260 : search 2418500474750000000000 2418500475430000000000 (rows.drop 66) 30802856673917753 2418498046499175849492 37778949879563284970495 8589945855 = false := unavailable_reject (r := vertex 76 39449568337 [10, 12]) (rs := rows.drop 67) (c := 30802856673917753) (v := 2418498046499175849492) (seen := 37778949879563284970495) (spent := 8589945855) cut259 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut260 : search 2418500474750000000000 2418500475430000000000 (rows.drop 66) 30802856673917753 2418498046499175849492 37778949879563284970495 8589945855 = false := unavailable_reject (r := vertex 76 39449568337 [10, 12]) (rs := rows.drop 67) (c := 30802856673917753) (v := 2418498046499175849492) (seen := 37778949879563284970495) (spent := 8589945855) cut259
 
 theorem cut261 : search 2418500474750000000000 2418500475430000000000 (rows.drop 65) 33713150903824340 2418495136204945942905 18016606123260927 8589945855 = false := both_reject (r := vertex 75 34360786951 []) (rs := rows.drop 66) (c := 33713150903824340) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut164 cut260
-set_option maxRecDepth 100000 in
 
 theorem cut262 : search 2418500474750000000000 2418500475430000000000 (rows.drop 65) 33713150903824340 2418498046554685349047 18889483948084704115711 8589962239 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut263 : search 2418500474750000000000 2418500475430000000000 (rows.drop 64) 36623500643230482 2418495136204945942905 18016606123260927 8589945855 = false := both_reject (r := vertex 74 34360131583 [14]) (rs := rows.drop 65) (c := 36623500643230482) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut261 cut262
-set_option maxRecDepth 100000 in
 
-theorem cut264 : search 2418500474750000000000 2418500475430000000000 (rows.drop 63) 39628548011226668 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 73 33277345663 [37]) (rs := rows.drop 64) (c := 39628548011226668) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut263 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut264 : search 2418500474750000000000 2418500475430000000000 (rows.drop 63) 39628548011226668 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 73 33277345663 [37]) (rs := rows.drop 64) (c := 39628548011226668) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut263
 
-theorem cut265 : search 2418500474750000000000 2418500475430000000000 (rows.drop 62) 43588759226832155 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 72 25251178423 [55]) (rs := rows.drop 63) (c := 43588759226832155) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut264 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut265 : search 2418500474750000000000 2418500475430000000000 (rows.drop 62) 43588759226832155 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 72 25251178423 [55]) (rs := rows.drop 63) (c := 43588759226832155) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut264
 
-theorem cut266 : search 2418500474750000000000 2418500475430000000000 (rows.drop 61) 47548970720972588 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 71 25251176647 [5, 25]) (rs := rows.drop 62) (c := 47548970720972588) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut265 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut266 : search 2418500474750000000000 2418500475430000000000 (rows.drop 61) 47548970720972588 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 71 25251176647 [5, 25]) (rs := rows.drop 62) (c := 47548970720972588) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut265
 
 theorem cut267 : search 2418500474750000000000 2418500475430000000000 (rows.drop 61) 47548970720972588 2418500956882220972309 1180609637323534564351 8589945855 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut268 : search 2418500474750000000000 2418500475430000000000 (rows.drop 60) 53369647996001992 2418495136204945942905 18016606123260927 8589945855 = false := both_reject (r := vertex 70 17180131327 []) (rs := rows.drop 61) (c := 53369647996001992) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut266 cut267
-set_option maxRecDepth 100000 in
 
-theorem cut269 : search 2418500474750000000000 2418500475430000000000 (rows.drop 59) 59380429102438415 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 69 16636772863 [7, 8]) (rs := rows.drop 60) (c := 59380429102438415) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut268 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut269 : search 2418500474750000000000 2418500475430000000000 (rows.drop 59) 59380429102438415 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 69 16636772863 [7, 8]) (rs := rows.drop 60) (c := 59380429102438415) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut268
 
-theorem cut270 : search 2418500474750000000000 2418500475430000000000 (rows.drop 58) 65391218808428235 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 68 16636749061 [7, 21]) (rs := rows.drop 59) (c := 65391218808428235) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut269 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut270 : search 2418500474750000000000 2418500475430000000000 (rows.drop 58) 65391218808428235 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 68 16636749061 [7, 21]) (rs := rows.drop 59) (c := 65391218808428235) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut269
 
-theorem cut271 : search 2418500474750000000000 2418500475430000000000 (rows.drop 57) 71861960021084625 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 67 15454180087 [5, 24]) (rs := rows.drop 58) (c := 71861960021084625) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut270 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut271 : search 2418500474750000000000 2418500475430000000000 (rows.drop 57) 71861960021084625 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 67 15454180087 [5, 24]) (rs := rows.drop 58) (c := 71861960021084625) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut270
 
-theorem cut272 : search 2418500474750000000000 2418500475430000000000 (rows.drop 56) 83504735808761087 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 66 8589017071 [8]) (rs := rows.drop 57) (c := 83504735808761087) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut271 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut272 : search 2418500474750000000000 2418500475430000000000 (rows.drop 56) 83504735808761087 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 66 8589017071 [8]) (rs := rows.drop 57) (c := 83504735808761087) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut271
 
-theorem cut273 : search 2418500474750000000000 2418500475430000000000 (rows.drop 55) 95147700356049247 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 65 8588877823 [17]) (rs := rows.drop 56) (c := 95147700356049247) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut272 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut273 : search 2418500474750000000000 2418500475430000000000 (rows.drop 55) 95147700356049247 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 65 8588877823 [17]) (rs := rows.drop 56) (c := 95147700356049247) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut272
 
-theorem cut274 : search 2418500474750000000000 2418500475430000000000 (rows.drop 54) 108511817545769702 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 64 7482723967 [5, 14]) (rs := rows.drop 55) (c := 108511817545769702) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut273 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut274 : search 2418500474750000000000 2418500475430000000000 (rows.drop 54) 108511817545769702 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 64 7482723967 [5, 14]) (rs := rows.drop 55) (c := 108511817545769702) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut273
 
-theorem cut275 : search 2418500474750000000000 2418500475430000000000 (rows.drop 53) 121876125911267008 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 63 7482616927 [5, 18]) (rs := rows.drop 54) (c := 121876125911267008) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut274 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut275 : search 2418500474750000000000 2418500475430000000000 (rows.drop 53) 121876125911267008 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 63 7482616927 [5, 18]) (rs := rows.drop 54) (c := 121876125911267008) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut274
 
-theorem cut276 : search 2418500474750000000000 2418500475430000000000 (rows.drop 52) 135674987836841392 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 62 7246974463 [25]) (rs := rows.drop 53) (c := 135674987836841392) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut275 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut276 : search 2418500474750000000000 2418500475430000000000 (rows.drop 52) 135674987836841392 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 62 7246974463 [25]) (rs := rows.drop 53) (c := 135674987836841392) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut275
 
 theorem cut277 : search 2418500474750000000000 2418500475430000000000 (rows.drop 52) 135674987836841392 2418514776434654467557 2323859615336954879 8589949951 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut278 : search 2418500474750000000000 2418500475430000000000 (rows.drop 51) 155315217545366044 2418495136204945942905 18016606123260927 8589945855 = false := both_reject (r := vertex 61 5091590143 [12]) (rs := rows.drop 52) (c := 155315217545366044) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut276 cut277
-set_option maxRecDepth 100000 in
 
 theorem cut279 : search 2418500474750000000000 2418500475430000000000 (rows.drop 51) 155315217545366044 2418518418914048093338 1170938110730107903 8589945855 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut280 : search 2418500474750000000000 2418500475430000000000 (rows.drop 50) 178597926647516477 2418495136204945942905 18016606123260927 8589945855 = false := both_reject (r := vertex 60 4295032831 []) (rs := rows.drop 51) (c := 178597926647516477) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut278 cut279
-set_option maxRecDepth 100000 in
 
-theorem cut281 : search 2418500474750000000000 2418500475430000000000 (rows.drop 49) 202637749305134120 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 59 4159764463 [7]) (rs := rows.drop 50) (c := 202637749305134120) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut280 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut281 : search 2418500474750000000000 2418500475430000000000 (rows.drop 49) 202637749305134120 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 59 4159764463 [7]) (rs := rows.drop 50) (c := 202637749305134120) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut280
 
-theorem cut282 : search 2418500474750000000000 2418500475430000000000 (rows.drop 48) 226677938827569296 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 58 4159700983 [40]) (rs := rows.drop 49) (c := 226677938827569296) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut281 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut282 : search 2418500474750000000000 2418500475430000000000 (rows.drop 48) 226677938827569296 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 58 4159700983 [40]) (rs := rows.drop 49) (c := 226677938827569296) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut281
 
-theorem cut283 : search 2418500474750000000000 2418500475430000000000 (rows.drop 47) 250718317681596907 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 57 4159668223 [10]) (rs := rows.drop 48) (c := 250718317681596907) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut282 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut283 : search 2418500474750000000000 2418500475430000000000 (rows.drop 47) 250718317681596907 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 57 4159668223 [10]) (rs := rows.drop 48) (c := 250718317681596907) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut282
 
-theorem cut284 : search 2418500474750000000000 2418500475430000000000 (rows.drop 46) 277446552291431341 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 56 3741361951 [35]) (rs := rows.drop 47) (c := 277446552291431341) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut283 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut284 : search 2418500474750000000000 2418500475430000000000 (rows.drop 46) 277446552291431341 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 56 3741361951 [35]) (rs := rows.drop 47) (c := 277446552291431341) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut283
 
-theorem cut285 : search 2418500474750000000000 2418500475430000000000 (rows.drop 45) 309128242010629265 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 55 3156397303 [5, 19]) (rs := rows.drop 46) (c := 309128242010629265) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut284 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut285 : search 2418500474750000000000 2418500475430000000000 (rows.drop 45) 309128242010629265 2418495136204945942905 18016606123260927 8589945855 = false := unavailable_reject (r := vertex 55 3156397303 [5, 19]) (rs := rows.drop 46) (c := 309128242010629265) (v := 2418495136204945942905) (seen := 18016606123260927) (spent := 8589945855) cut284
 
 theorem cut286 : search 2418500474750000000000 2418500475430000000000 (rows.drop 44) 355694370752245212 2418448570076204326958 2207613778943 8589945855 = false := both_reject (r := vertex 54 2147483647 []) (rs := rows.drop 45) (c := 355694370752245212) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut163 cut285
-set_option maxRecDepth 100000 in
 
-theorem cut287 : search 2418500474750000000000 2418500475430000000000 (rows.drop 43) 402260632721005342 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 53 2147477503 [18]) (rs := rows.drop 44) (c := 402260632721005342) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut286 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut287 : search 2418500474750000000000 2418500475430000000000 (rows.drop 43) 402260632721005342 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 53 2147477503 [18]) (rs := rows.drop 44) (c := 402260632721005342) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut286
 
-theorem cut288 : search 2418500474750000000000 2418500475430000000000 (rows.drop 42) 448832801815936405 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 52 2147205121 [8, 11]) (rs := rows.drop 43) (c := 448832801815936405) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut287 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut288 : search 2418500474750000000000 2418500475430000000000 (rows.drop 42) 448832801815936405 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 52 2147205121 [8, 11]) (rs := rows.drop 43) (c := 448832801815936405) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut287
 
-theorem cut289 : search 2418500474750000000000 2418500475430000000000 (rows.drop 41) 496912630544143475 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 51 2079874297 [7, 14]) (rs := rows.drop 42) (c := 496912630544143475) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut288 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut289 : search 2418500474750000000000 2418500475430000000000 (rows.drop 41) 496912630544143475 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 51 2079874297 [7, 14]) (rs := rows.drop 42) (c := 496912630544143475) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut288
 
-theorem cut290 : search 2418500474750000000000 2418500475430000000000 (rows.drop 40) 544993391217030133 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 50 2079833983 [26]) (rs := rows.drop 41) (c := 544993391217030133) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut289 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut290 : search 2418500474750000000000 2418500475430000000000 (rows.drop 40) 544993391217030133 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 50 2079833983 [26]) (rs := rows.drop 41) (c := 544993391217030133) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut289
 
-theorem cut291 : search 2418500474750000000000 2418500475430000000000 (rows.drop 39) 623563395547184140 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 49 1272750343 [8, 9]) (rs := rows.drop 40) (c := 623563395547184140) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut290 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut291 : search 2418500474750000000000 2418500475430000000000 (rows.drop 39) 623563395547184140 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 49 1272750343 [8, 9]) (rs := rows.drop 40) (c := 623563395547184140) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut290
 
-theorem cut292 : search 2418500474750000000000 2418500475430000000000 (rows.drop 38) 713749921236077580 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 48 1108813087 [5, 12]) (rs := rows.drop 39) (c := 713749921236077580) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut291 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut292 : search 2418500474750000000000 2418500475430000000000 (rows.drop 38) 713749921236077580 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 48 1108813087 [5, 12]) (rs := rows.drop 39) (c := 713749921236077580) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut291
 
 theorem cut293 : search 2418500474750000000000 2418500475430000000000 (rows.drop 38) 713749921236077580 2418541700912645453765 142945102134271 8589945855 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut294 : search 2418500474750000000000 2418500475430000000000 (rows.drop 37) 806880757677204387 2418448570076204326958 2207613778943 8589945855 = false := both_reject (r := vertex 47 1073758207 []) (rs := rows.drop 38) (c := 806880757677204387) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut292 cut293
-set_option maxRecDepth 100000 in
 
-theorem cut295 : search 2418500474750000000000 2418500475430000000000 (rows.drop 36) 900013750710683746 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 46 1073733343 [31]) (rs := rows.drop 37) (c := 900013750710683746) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut294 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut295 : search 2418500474750000000000 2418500475430000000000 (rows.drop 36) 900013750710683746 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 46 1073733343 [31]) (rs := rows.drop 37) (c := 900013750710683746) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut294
 
-theorem cut296 : search 2418500474750000000000 2418500475430000000000 (rows.drop 35) 996175242304120900 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 45 1039917313 [7, 11]) (rs := rows.drop 36) (c := 996175242304120900) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut295 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut296 : search 2418500474750000000000 2418500475430000000000 (rows.drop 35) 996175242304120900 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 45 1039917313 [7, 11]) (rs := rows.drop 36) (c := 996175242304120900) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut295
 
-theorem cut297 : search 2418500474750000000000 2418500475430000000000 (rows.drop 34) 1153296068896175348 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 44 636452863 [9]) (rs := rows.drop 35) (c := 1153296068896175348) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut296 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut297 : search 2418500474750000000000 2418500475430000000000 (rows.drop 34) 1153296068896175348 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 44 636452863 [9]) (rs := rows.drop 35) (c := 1153296068896175348) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut296
 
-theorem cut298 : search 2418500474750000000000 2418500475430000000000 (rows.drop 33) 1315526193861513360 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 43 616408327 [7, 9]) (rs := rows.drop 34) (c := 1315526193861513360) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut297 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut298 : search 2418500474750000000000 2418500475430000000000 (rows.drop 33) 1315526193861513360 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 43 616408327 [7, 9]) (rs := rows.drop 34) (c := 1315526193861513360) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut297
 
-theorem cut299 : search 2418500474750000000000 2418500475430000000000 (rows.drop 32) 1495898084499370169 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 42 554410111 [5, 9]) (rs := rows.drop 33) (c := 1495898084499370169) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut298 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut299 : search 2418500474750000000000 2418500475430000000000 (rows.drop 32) 1495898084499370169 2418448570076204326958 2207613778943 8589945855 = false := unavailable_reject (r := vertex 42 554410111 [5, 9]) (rs := rows.drop 33) (c := 1495898084499370169) (v := 2418448570076204326958) (seen := 2207613778943) (spent := 8589945855) cut298
 
 theorem cut300 : search 2418500474750000000000 2418500475430000000000 (rows.drop 31) 1682164023467854451 2418262304137235842676 8590523391 11263 = false := both_reject (r := vertex 41 536866807 [33]) (rs := rows.drop 32) (c := 1682164023467854451) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut162 cut299
-set_option maxRecDepth 100000 in
 
-theorem cut301 : search 2418500474750000000000 2418500475430000000000 (rows.drop 30) 1874485539439280808 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 40 519962623 [7]) (rs := rows.drop 31) (c := 1874485539439280808) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut300 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut301 : search 2418500474750000000000 2418500475430000000000 (rows.drop 30) 1874485539439280808 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 40 519962623 [7]) (rs := rows.drop 31) (c := 1874485539439280808) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut300
 
-theorem cut302 : search 2418500474750000000000 2418500475430000000000 (rows.drop 29) 2095267190092604676 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 39 452936191 [5, 7]) (rs := rows.drop 30) (c := 2095267190092604676) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut301 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut302 : search 2418500474750000000000 2418500475430000000000 (rows.drop 29) 2095267190092604676 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 39 452936191 [5, 7]) (rs := rows.drop 30) (c := 2095267190092604676) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut301
 
-theorem cut303 : search 2418500474750000000000 2418500475430000000000 (rows.drop 28) 2456011013337207601 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 38 277205023 [24]) (rs := rows.drop 29) (c := 2456011013337207601) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut302 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut303 : search 2418500474750000000000 2418500475430000000000 (rows.drop 28) 2456011013337207601 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 38 277205023 [24]) (rs := rows.drop 29) (c := 2456011013337207601) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut302
 
-theorem cut304 : search 2418500474750000000000 2418500475430000000000 (rows.drop 27) 2840657075695177163 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 37 259979263 [10]) (rs := rows.drop 28) (c := 2840657075695177163) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut303 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut304 : search 2418500474750000000000 2418500475430000000000 (rows.drop 27) 2840657075695177163 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 37 259979263 [10]) (rs := rows.drop 28) (c := 2840657075695177163) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut303
 
-theorem cut305 : search 2418500474750000000000 2418500475430000000000 (rows.drop 26) 3268365931291764754 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 36 233803903 [5, 8]) (rs := rows.drop 27) (c := 3268365931291764754) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut304 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut305 : search 2418500474750000000000 2418500475430000000000 (rows.drop 26) 3268365931291764754 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 36 233803903 [5, 8]) (rs := rows.drop 27) (c := 3268365931291764754) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut304
 
-theorem cut306 : search 2418500474750000000000 2418500475430000000000 (rows.drop 25) 4123669435034442457 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 35 116917561 [5, 14]) (rs := rows.drop 26) (c := 4123669435034442457) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut305 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut306 : search 2418500474750000000000 2418500475430000000000 (rows.drop 25) 4123669435034442457 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 35 116917561 [5, 14]) (rs := rows.drop 26) (c := 4123669435034442457) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut305
 
-theorem cut307 : search 2418500474750000000000 2418500475430000000000 (rows.drop 24) 4978982726948973040 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 34 116916223 [5]) (rs := rows.drop 25) (c := 4978982726948973040) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut306 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut307 : search 2418500474750000000000 2418500475430000000000 (rows.drop 24) 4978982726948973040 2418262304137235842676 8590523391 11263 = false := unavailable_reject (r := vertex 34 116916223 [5]) (rs := rows.drop 25) (c := 4978982726948973040) (v := 2418262304137235842676) (seen := 8590523391) (spent := 11263) cut306
 
 theorem cut308 : search 2418500474750000000000 2418500475430000000000 (rows.drop 23) 6469110226206647427 2416772176637978168289 588799 9215 = false := both_reject (r := vertex 33 67108351 [11]) (rs := rows.drop 24) (c := 6469110226206647427) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut161 cut307
-set_option maxRecDepth 100000 in
 
 theorem cut309 : search 2418500474750000000000 2418500475430000000000 (rows.drop 23) 6469110226206647427 2418538430855141932679 4295556095 533503 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut310 : search 2418500474750000000000 2418500475430000000000 (rows.drop 22) 8235364443370411817 2416772176637978168289 588799 9215 = false := both_reject (r := vertex 32 56616991 [19]) (rs := rows.drop 23) (c := 8235364443370411817) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut308 cut309
-set_option maxRecDepth 100000 in
 
-theorem cut311 : search 2418500474750000000000 2418500475430000000000 (rows.drop 21) 11215620174644329055 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 31 33554167 [22]) (rs := rows.drop 22) (c := 11215620174644329055) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut310 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut311 : search 2418500474750000000000 2418500475430000000000 (rows.drop 21) 11215620174644329055 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 31 33554167 [22]) (rs := rows.drop 22) (c := 11215620174644329055) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut310
 
-theorem cut312 : search 2418500474750000000000 2418500475430000000000 (rows.drop 20) 14748128889740736795 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 30 28308493 [25]) (rs := rows.drop 21) (c := 14748128889740736795) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut311 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut312 : search 2418500474750000000000 2418500475430000000000 (rows.drop 20) 14748128889740736795 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 30 28308493 [25]) (rs := rows.drop 21) (c := 14748128889740736795) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut311
 
-theorem cut313 : search 2418500474750000000000 2418500475430000000000 (rows.drop 19) 20520030217817716629 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 29 17325313 [24]) (rs := rows.drop 20) (c := 20520030217817716629) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut312 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut313 : search 2418500474750000000000 2418500475430000000000 (rows.drop 19) 20520030217817716629 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 29 17325313 [24]) (rs := rows.drop 20) (c := 20520030217817716629) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut312
 
-theorem cut314 : search 2418500474750000000000 2418500475430000000000 (rows.drop 18) 26480506241698604002 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 28 16777183 [16]) (rs := rows.drop 19) (c := 26480506241698604002) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut313 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut314 : search 2418500474750000000000 2418500475430000000000 (rows.drop 18) 26480506241698604002 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 28 16777183 [16]) (rs := rows.drop 19) (c := 26480506241698604002) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut313
 
-theorem cut315 : search 2418500474750000000000 2418500475430000000000 (rows.drop 17) 32634797966265618442 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 27 16248823 [20]) (rs := rows.drop 18) (c := 32634797966265618442) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut314 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut315 : search 2418500474750000000000 2418500475430000000000 (rows.drop 17) 32634797966265618442 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 27 16248823 [20]) (rs := rows.drop 18) (c := 32634797966265618442) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut314
 
-theorem cut316 : search 2418500474750000000000 2418500475430000000000 (rows.drop 16) 38789135141536250438 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 26 16248703 [10]) (rs := rows.drop 17) (c := 38789135141536250438) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut315 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut316 : search 2418500474750000000000 2418500475430000000000 (rows.drop 16) 38789135141536250438 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 26 16248703 [10]) (rs := rows.drop 17) (c := 38789135141536250438) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut315
 
 theorem cut317 : search 2418500474750000000000 2418500475430000000000 (rows.drop 16) 38789135141536250438 2423837193693812471143 34143231 533503 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut318 : search 2418500474750000000000 2418500475430000000000 (rows.drop 15) 45854152197370553292 2416772176637978168289 588799 9215 = false := both_reject (r := vertex 25 14154247 [19]) (rs := rows.drop 16) (c := 45854152197370553292) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut316 cut317
-set_option maxRecDepth 100000 in
 
-theorem cut319 : search 2418500474750000000000 2418500475430000000000 (rows.drop 14) 57397953854079260873 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 24 8662657 [5, 9]) (rs := rows.drop 15) (c := 57397953854079260873) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut318 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut319 : search 2418500474750000000000 2418500475430000000000 (rows.drop 14) 57397953854079260873 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 24 8662657 [5, 9]) (rs := rows.drop 15) (c := 57397953854079260873) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut318
 
-theorem cut320 : search 2418500474750000000000 2418500475430000000000 (rows.drop 13) 71527980478581951601 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 23 7077127 [5, 7]) (rs := rows.drop 14) (c := 71527980478581951601) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut319 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut320 : search 2418500474750000000000 2418500475430000000000 (rows.drop 13) 71527980478581951601 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 23 7077127 [5, 7]) (rs := rows.drop 14) (c := 71527980478581951601) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut319
 
 theorem cut321 : search 2418500474750000000000 2418500475430000000000 (rows.drop 13) 71527980478581951601 2440614219290677325628 4783103 11263 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut322 : search 2418500474750000000000 2418500475430000000000 (rows.drop 12) 95370023131281108940 2416772176637978168289 588799 9215 = false := both_reject (r := vertex 22 4194271 [11]) (rs := rows.drop 13) (c := 95370023131281108940) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut320 cut321
-set_option maxRecDepth 100000 in
 
-theorem cut323 : search 2418500474750000000000 2418500475430000000000 (rows.drop 11) 143059617285682319706 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 21 2096893 [17]) (rs := rows.drop 12) (c := 143059617285682319706) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut322 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut323 : search 2418500474750000000000 2418500475430000000000 (rows.drop 11) 143059617285682319706 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 21 2096893 [17]) (rs := rows.drop 12) (c := 143059617285682319706) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut322
 
-theorem cut324 : search 2418500474750000000000 2418500475430000000000 (rows.drop 10) 192293937447112803192 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 20 2031103 [7]) (rs := rows.drop 11) (c := 192293937447112803192) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut323 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut324 : search 2418500474750000000000 2418500475430000000000 (rows.drop 10) 192293937447112803192 2416772176637978168289 588799 9215 = false := unavailable_reject (r := vertex 20 2031103 [7]) (rs := rows.drop 11) (c := 192293937447112803192) (v := 2416772176637978168289) (seen := 588799) (spent := 9215) cut323
 
 theorem cut325 : search 2418500474750000000000 2418500475430000000000 (rows.drop 9) 248814055924586660293 2360252058160504311188 64511 9055 = false := both_reject (r := vertex 19 1769281 [5, 7]) (rs := rows.drop 10) (c := 248814055924586660293) (v := 2360252058160504311188) (seen := 64511) (spent := 9055) cut160 cut324
-set_option maxRecDepth 100000 in
 
-theorem cut326 : search 2418500474750000000000 2418500475430000000000 (rows.drop 8) 344181714939436433969 2360252058160504311188 64511 9055 = false := unavailable_reject (r := vertex 18 1048573 [16]) (rs := rows.drop 9) (c := 344181714939436433969) (v := 2360252058160504311188) (seen := 64511) (spent := 9055) cut325 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut326 : search 2418500474750000000000 2418500475430000000000 (rows.drop 8) 344181714939436433969 2360252058160504311188 64511 9055 = false := unavailable_reject (r := vertex 18 1048573 [16]) (rs := rows.drop 9) (c := 344181714939436433969) (v := 2360252058160504311188) (seen := 64511) (spent := 9055) cut325
 
-theorem cut327 : search 2418500474750000000000 2418500475430000000000 (rows.drop 7) 439560835019371367268 2360252058160504311188 64511 9055 = false := unavailable_reject (r := vertex 17 1048447 [8]) (rs := rows.drop 8) (c := 439560835019371367268) (v := 2360252058160504311188) (seen := 64511) (spent := 9055) cut326 (by decide +kernel)
-set_option maxRecDepth 100000 in
+theorem cut327 : search 2418500474750000000000 2418500475430000000000 (rows.drop 7) 439560835019371367268 2360252058160504311188 64511 9055 = false := unavailable_reject (r := vertex 17 1048447 [8]) (rs := rows.drop 8) (c := 439560835019371367268) (v := 2360252058160504311188) (seen := 64511) (spent := 9055) cut326
 
 theorem cut328 : search 2418500474750000000000 2418500475430000000000 (rows.drop 7) 439560835019371367268 2550987103340925962567 130047 9055 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut329 : search 2418500474750000000000 2418500475430000000000 (rows.drop 6) 630295880199793018647 2360252058160504311188 64511 9055 = false := both_reject (r := vertex 16 524287 []) (rs := rows.drop 7) (c := 630295880199793018647) (v := 2360252058160504311188) (seen := 64511) (spent := 9055) cut327 cut328
-set_option maxRecDepth 100000 in
 
 theorem cut330 : search 2418500474750000000000 2418500475430000000000 (rows.drop 5) 821054939109109641834 2169492999251187688001 31743 863 = false := both_reject (r := vertex 15 524221 [13]) (rs := rows.drop 6) (c := 821054939109109641834) (v := 2169492999251187688001) (seen := 31743) (spent := 863) cut159 cut329
-set_option maxRecDepth 100000 in
 
 theorem cut331 : search 2418500474750000000000 2418500475430000000000 (rows.drop 4) 1202519572569742540191 1788028365790554789644 15359 863 = false := both_reject (r := vertex 14 262147 []) (rs := rows.drop 5) (c := 1202519572569742540191) (v := 1788028365790554789644) (seen := 15359) (spent := 863) cut3 cut330
-set_option maxRecDepth 100000 in
 
 theorem cut332 : search 2418500474750000000000 2418500475430000000000 (rows.drop 3) 1584036598721289862740 1406511339639007467095 7167 607 = false := both_reject (r := vertex 13 262111 [8]) (rs := rows.drop 4) (c := 1584036598721289862740) (v := 1406511339639007467095) (seen := 7167) (spent := 607) cut2 cut331
-set_option maxRecDepth 100000 in
 
 theorem cut333 : search 2418500474750000000000 2418500475430000000000 (rows.drop 2) 2227605574837448598100 762942363522848731735 3071 95 = false := both_reject (r := vertex 12 155383 [9]) (rs := rows.drop 3) (c := 2227605574837448598100) (v := 762942363522848731735) (seen := 3071) (spent := 95) cut1 cut332
-set_option maxRecDepth 100000 in
 
 theorem cut334 : search 2418500474750000000000 2418500475430000000000 (rows.drop 1) 2990547938360297329835 0 1023 95 = false := both_reject (r := vertex 11 131071 []) (rs := rows.drop 2) (c := 2990547938360297329835) (v := 0) (seen := 1023) (spent := 95) cut0 cut333
-set_option maxRecDepth 100000 in
 
 theorem cut335 : search 2418500474750000000000 2418500475430000000000 (rows.drop 1) 2990547938360297329835 787752031419624696964 2047 223 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 
 theorem cut336 : search 2418500474750000000000 2418500475430000000000 (rows.drop 0) 3778299969779922026799 0 1023 95 = false := both_reject (r := vertex 10 126943 [7]) (rs := rows.drop 1) (c := 3778299969779922026799) (v := 0) (seen := 1023) (spent := 95) cut334 cut335
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 15000000 in
 
 theorem excludes_window {v : ℕ} (h : Attains rows 1023 95 v) :
     ¬ (2418500474750000000000 ≤ v ∧ v ≤ 2418500475430000000000) := by
@@ -3170,8 +2682,6 @@ theorem excludes_window {v : ℕ} (h : Attains rows 1023 95 v) :
     rw [total]; exact cut336
   rw [empty] at found
   contradiction
-
-
 
 end CodeWhale44.LowSearch
 
@@ -3217,7 +2727,6 @@ def block0 : List Entry := [
   ⟨33, 67108351, [11]⟩,
   ⟨34, 116916223, [5]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok0 : block0.all valid = true := by decide +kernel
 
 def block1 : List Entry := [
@@ -3247,7 +2756,6 @@ def block1 : List Entry := [
   ⟨58, 4159700983, [40]⟩,
   ⟨59, 4159764463, [7]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok1 : block1.all valid = true := by decide +kernel
 
 def block2 : List Entry := [
@@ -3277,7 +2785,6 @@ def block2 : List Entry := [
   ⟨83, 70955831677, [5, 8, 9]⟩,
   ⟨84, 115951599613, [77]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok2 : block2.all valid = true := by decide +kernel
 
 def block3 : List Entry := [
@@ -3307,7 +2814,6 @@ def block3 : List Entry := [
   ⟨108, 478837701763, [5, 8]⟩,
   ⟨109, 515668616257, [10, 20]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok3 : block3.all valid = true := by decide +kernel
 
 def block4 : List Entry := [
@@ -3337,7 +2843,6 @@ def block4 : List Entry := [
   ⟨133, 1854985561591, [5, 8, 10]⟩,
   ⟨134, 1854993097207, [5, 7, 13]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok4 : block4.all valid = true := by decide +kernel
 
 def block5 : List Entry := [
@@ -3367,7 +2872,6 @@ def block5 : List Entry := [
   ⟨158, 4125381427711, [7, 20]⟩,
   ⟨159, 4258976240671, [10, 17]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok5 : block5.all valid = true := by decide +kernel
 
 def block6 : List Entry := [
@@ -3397,7 +2901,6 @@ def block6 : List Entry := [
   ⟨183, 7661373937207, [8, 35]⟩,
   ⟨184, 7662161135647, [5, 46]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok6 : block6.all valid = true := by decide +kernel
 
 def block7 : List Entry := [
@@ -3427,7 +2930,6 @@ def block7 : List Entry := [
   ⟨208, 14842030170223, [25]⟩,
   ⟨209, 14842030956667, [32]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok7 : block7.all valid = true := by decide +kernel
 
 def block8 : List Entry := [
@@ -3457,7 +2959,6 @@ def block8 : List Entry := [
   ⟨233, 33002807681281, [7, 57]⟩,
   ⟨234, 33003067599121, [7, 58]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok8 : block8.all valid = true := by decide +kernel
 
 def block9 : List Entry := [
@@ -3487,7 +2988,6 @@ def block9 : List Entry := [
   ⟨258, 61299643920583, [5, 75]⟩,
   ⟨259, 66005615378431, [7, 10]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok9 : block9.all valid = true := by decide +kernel
 
 def block10 : List Entry := [
@@ -3517,7 +3017,6 @@ def block10 : List Entry := [
   ⟨283, 72667062076093, [22, 24]⟩,
   ⟨284, 72667495208941, [242]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok10 : block10.all valid = true := by decide +kernel
 
 def block11 : List Entry := [
@@ -3547,7 +3046,6 @@ def block11 : List Entry := [
   ⟨308, 122596714608013, [16, 35]⟩,
   ⟨309, 122613464810257, [7, 67]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok11 : block11.all valid = true := by decide +kernel
 
 def block12 : List Entry := [
@@ -3577,7 +3075,6 @@ def block12 : List Entry := [
   ⟨333, 161587744735231, [7, 9]⟩,
   ⟨334, 161590210329697, [9, 59]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok12 : block12.all valid = true := by decide +kernel
 
 def block13 : List Entry := [
@@ -3607,7 +3104,6 @@ def block13 : List Entry := [
   ⟨358, 272543223117301, [8, 68]⟩,
   ⟨359, 272573767089853, [7, 11, 13]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok13 : block13.all valid = true := by decide +kernel
 
 def block14 : List Entry := [
@@ -3637,7 +3133,6 @@ def block14 : List Entry := [
   ⟨383, 344583584710471, [12, 38]⟩,
   ⟨384, 383119965930271, [9, 43]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok14 : block14.all valid = true := by decide +kernel
 
 def block15 : List Entry := [
@@ -3667,7 +3162,6 @@ def block15 : List Entry := [
   ⟨408, 490327931981311, [8, 35]⟩,
   ⟨409, 490384052410591, [11, 35]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok15 : block15.all valid = true := by decide +kernel
 
 def block16 : List Entry := [
@@ -3697,7 +3191,6 @@ def block16 : List Entry := [
   ⟨433, 581344048635577, [14, 48]⟩,
   ⟨434, 625985750387383, [7, 10, 12]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok16 : block16.all valid = true := by decide +kernel
 
 def block17 : List Entry := [
@@ -3727,7 +3220,6 @@ def block17 : List Entry := [
   ⟨458, 949756331569663, [13, 23]⟩,
   ⟨459, 949861311364417, [5, 142]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok17 : block17.all valid = true := by decide +kernel
 
 def block18 : List Entry := [
@@ -3757,7 +3249,6 @@ def block18 : List Entry := [
   ⟨483, 1056089843769937, [10, 58]⟩,
   ⟨484, 1056089846054911, [7, 10]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok18 : block18.all valid = true := by decide +kernel
 
 def block19 : List Entry := [
@@ -3787,7 +3278,6 @@ def block19 : List Entry := [
   ⟨508, 1162672993217503, [22, 24]⟩,
   ⟨509, 1292534606154733, [7, 12, 17]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok19 : block19.all valid = true := by decide +kernel
 
 def block20 : List Entry := [
@@ -3817,7 +3307,6 @@ def block20 : List Entry := [
   ⟨533, 1899494344687231, [5, 10, 15]⟩,
   ⟨534, 1899505098166471, [5, 121]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok20 : block20.all valid = true := by decide +kernel
 
 def block21 : List Entry := [
@@ -3847,7 +3336,6 @@ def block21 : List Entry := [
   ⟨558, 2180610765244063, [263]⟩,
   ⟨559, 2180611973046271, [96]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok21 : block21.all valid = true := by decide +kernel
 
 def block22 : List Entry := [
@@ -3877,7 +3365,6 @@ def block22 : List Entry := [
   ⟨583, 2503977604389361, [20, 43]⟩,
   ⟨584, 2585071677926911, [7, 8, 12]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok22 : block22.all valid = true := by decide +kernel
 
 def block23 : List Entry := [
@@ -3907,7 +3394,6 @@ def block23 : List Entry := [
   ⟨608, 3799032506185087, [21, 25]⟩,
   ⟨609, 3799444339594207, [5, 10, 22]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok23 : block23.all valid = true := by decide +kernel
 
 def block24 : List Entry := [
@@ -3937,7 +3423,6 @@ def block24 : List Entry := [
   ⟨633, 4224390581972983, [414]⟩,
   ⟨634, 4360691570122561, [8, 96]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok24 : block24.all valid = true := by decide +kernel
 
 def block25 : List Entry := [
@@ -3967,7 +3452,6 @@ def block25 : List Entry := [
   ⟨658, 4650113716940287, [5, 12, 13]⟩,
   ⟨659, 4650154178348311, [21, 38]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok25 : block25.all valid = true := by decide +kernel
 
 def block26 : List Entry := [
@@ -3997,7 +3481,6 @@ def block26 : List Entry := [
   ⟨683, 5953734082477303, [5, 155]⟩,
   ⟨684, 6329195035458313, [9, 12, 18]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok26 : block26.all valid = true := by decide +kernel
 
 def block27 : List Entry := [
@@ -4027,7 +3510,6 @@ def block27 : List Entry := [
   ⟨708, 7845089861721823, [349]⟩,
   ⟨709, 7845134752021471, [5, 125]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok27 : block27.all valid = true := by decide +kernel
 
 def block28 : List Entry := [
@@ -4057,7 +3539,6 @@ def block28 : List Entry := [
   ⟨733, 8723431543734367, [18, 37]⟩,
   ⟨734, 8723433741535441, [7, 128]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok28 : block28.all valid = true := by decide +kernel
 
 def block29 : List Entry := [
@@ -4087,7 +3568,6 @@ def block29 : List Entry := [
   ⟨758, 9007310923464703, [102]⟩,
   ⟨759, 9007336691597311, [60]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok29 : block29.all valid = true := by decide +kernel
 
 def block30 : List Entry := [
@@ -4103,33 +3583,20 @@ def block30 : List Entry := [
   ⟨769, 9301387220336767, [11, 42]⟩,
   ⟨770, 9301440460477471, [5, 132]⟩
 ]
-set_option maxRecDepth 10000 in
 theorem ok30 : block30.all valid = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 def entries : List Entry := [block0, block1, block2, block3, block4, block5, block6, block7, block8, block9, block10, block11, block12, block13, block14, block15, block16, block17, block18, block19, block20, block21, block22, block23, block24, block25, block26, block27, block28, block29, block30].flatten
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 theorem every_valid : entries.all valid = true := by
   simp only [entries,List.flatten_cons,List.flatten_nil,List.all_append,List.all_nil,ok0, ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12, ok13, ok14, ok15, ok16, ok17, ok18, ok19, ok20, ok21, ok22, ok23, ok24, ok25, ok26, ok27, ok28, ok29, ok30,Bool.true_and]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem actual_edges {v : Entry} (h : v ∈ entries) :
     number v.id = v.p ∧ 100000 ≤ v.p ∧ v.kids.Nodup ∧ ∀ j ∈ v.kids, j < v.id ∧ number j ∣ v.p+1 := by
   have hh := List.all_eq_true.mp every_valid v h
   simp only [valid,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] at hh
   exact ⟨hh.1.1,hh.1.2.1,hh.1.2.2,hh.2⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem placed : entries.map Entry.p = CodeWhale44.LowClosure.nodes.filter (fun x => !seeds.contains x) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 theorem root_count : (entries.filter (fun v => v.kids.isEmpty)).length = 13 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 theorem count : entries.length = 761 := by decide +kernel
 
 end CodeWhale44.EdgeFacts
@@ -4173,45 +3640,6 @@ theorem no_low_root {j d : ℕ} (hj : 1 ≤ j) (hd : d = 1 ∨ d = 223)
 
 -- Among the smooth parts containing P or R, only P and 65537*P are below 10^18.
 -- For these, every childless candidate through that cutoff is composite.
-theorem no_small_childless {j d : ℕ} (hj : 1 ≤ j) (hd : d = 1 ∨ d = 65537)
-    (bound : 2^j * 2478250459649 * d ≤ 10^18) :
-    ¬ Nat.Prime (2^j * 2478250459649 * d - 1) := by
-  rcases hd with rfl | rfl
-  · have upper : j ≤ 18 := by
-      by_contra! h
-      have hpow : (2:ℕ)^19 ≤ 2^j := Nat.pow_le_pow_right (by decide) h
-      have hmul := Nat.mul_le_mul_right 2478250459649 hpow
-      norm_num only [Nat.reducePow, Nat.reduceMul] at hmul bound
-      omega
-    interval_cases j
-    · exact Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 29) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 13) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 19) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 571) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
-  · have upper : j ≤ 2 := by
-      by_contra! h
-      have hpow : (2:ℕ)^3 ≤ 2^j := Nat.pow_le_pow_right (by decide) h
-      have hmul := Nat.mul_le_mul_right 162417100374016513 hpow
-      norm_num only [Nat.reducePow, Nat.reduceMul] at hmul bound
-      omega
-    interval_cases j
-    · exact Nat.not_prime_of_dvd_of_lt (m := 5) (by decide) (by decide) (by decide)
-    · exact Nat.not_prime_of_dvd_of_lt (m := 3) (by decide) (by decide) (by decide)
-
 -- Ratio arithmetic for the transfer to AlfredMelson's existing 161/T allowance.
 theorem allowance :
     let Z : ℚ := 65537
@@ -4398,8 +3826,6 @@ theorem scan_sound {as : List ℕ} {z : ℕ} (h : coprimeScan as z = true) :
 
 def kernels : Nat := 2*65537*2478250459649*9113387193240421672340993
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
 theorem node_certificate : nodes.Pairwise Nat.Coprime ∧ ∀ a ∈ nodes, a.Coprime kernels :=
   scan_sound (by decide +kernel : coprimeScan nodes kernels = true)
 
@@ -4530,15 +3956,6 @@ theorem dyadic_gap {u a b : Nat} (ha : ∃ j : Nat, a = 2^j*u)
 
 -- A coarse tail bound suffices for the exact triple. Only five kernel-smooth
 -- multipliers are below the cutoff; larger ones have one of four fixed divisors.
-theorem triple_budget :
-    let M : ℚ := 10^16
-    let Z : ℚ := 65537
-    let P : ℚ := 2478250459649
-    let R : ℚ := 9113387193240421672340993
-    17*(2/(M-1)) + 5*(4/(M-2)) +
-      8*(1/Z^4 + 1/(Z*P) + 1/P^2 + 1/R) +
-      1/(2^80) + 1/Z^256 + 1/P^32 + 1/R^32 < 67/10^16 := by decide +kernel
-
 end CodeWhale44.SparseSuppliers
 
 namespace CodeWhale44.BitSelection
@@ -4585,8 +4002,6 @@ namespace CodeWhale44.CheckedEnclosure
 
 open CodeWhale44
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 theorem same_entries :
     EdgeFacts.entries.map (fun v => LowSearch.vertex v.id v.p v.kids) = LowSearch.rows := by
   rfl
@@ -4799,14 +4214,10 @@ structure Data (n : Nat) : Prop where
   simple : ∀ p, p.Prime → ordinary p → p ≤ 10^16 → ¬ p^2 ∣ n
   seedsDivide : ∀ p ∈ seeds, p ∣ n
   low : ∀ p, p.Prime → p ∣ n → ¬p^2 ∣ n → p < 41348 → p = 2 ∨ p ∈ seeds
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem exponent {n p : Nat} (D : Data n) (hp : p.Prime) (hn : p ∣ n) (ho : ordinary p) (below : p ≤ 10^16) :
     n.factorization p = 1 :=
   SuccessorFactor.valuation_one D.nonzero hp hn (D.simple p hp ho below)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem seed_facts {p : Nat} (h : p ∈ seeds) : p.Prime ∧ ordinary p ∧ p < 41348 ∧ p ∈ nodes := by
   constructor
@@ -4814,15 +4225,11 @@ theorem seed_facts {p : Nat} (h : p ∈ seeds) : p.Prime ∧ ordinary p ∧ p < 
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
   · have checked : seeds.all (fun s => decide (ordinary s ∧ s < 41348 ∧ s ∈ nodes)) = true := by decide +kernel
     exact of_decide_eq_true (List.all_eq_true.mp checked p h)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem occupies {r : Nat} (hr : r ∈ occupied) :
     ∃ s ∈ seeds, r ∣ s+1 ∧ r ∈ seeds := by
   have cert : occupied.all (fun r => seeds.any (fun s => decide (r ∣ s+1 ∧ r ∈ seeds))) = true := by decide +kernel
   simpa only [List.any_eq_true,decide_eq_true_eq] using List.all_eq_true.mp cert r hr
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem source {n q : Nat} (D : Data n) (hq : q.Prime) (hn : q ∣ n) (ho : ordinary q)
     (below : q ≤ 10^16) (floor : 41348 ≤ q) {r : Nat} (hr : r ∈ occupied) : ¬ r ∣ q+1 := by
@@ -4837,15 +4244,11 @@ theorem source {n q : Nat} (D : Data n) (hq : q.Prime) (hn : q ∣ n) (ho : ordi
     (by simpa [term,exponent D hq hn ho below,Nat.add_comm] using child)
     ((rp.odd_of_ne_two ro.1).coprime_two_right) (D.simple _ rp ro (by omega))
   omega
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem seed_or_223 {r : Nat} (seed : r ∈ seeds) (small : r ≤ 2017) (available : r ∉ occupied) : r = 223 := by
   simp [seeds] at seed
   simp [occupied] at available
   omega
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem covers {n : Nat} (D : Data n) (q : Nat) (pq : q.Prime) (nq : q ∣ n)
     (oq : ordinary q) (below : q ≤ 10^16) : q ∈ nodes := by
@@ -4914,23 +4317,17 @@ end CodeWhale44.ActualLow
 namespace CodeWhale44.ActualSelector
 
 open LowClosure EdgeFacts ActualLow UnitarySources
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem label_manifest {p : Nat} (hm : p ∈ nodes) :
     3 ≤ p ∧ p ≤ 10^16 ∧ p%2 = 1 ∧ ordinary p := by
   have cert : nodes.all (fun p => decide (3 ≤ p ∧ p ≤ 10^16 ∧ p%2 = 1 ∧ ordinary p)) = true := by decide +kernel
   exact of_decide_eq_true (List.all_eq_true.mp cert p hm)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem id_label {j : Nat} (h : j < 771) : number j ∈ nodes := by
   have bound : j < nodeArray.size := by simpa only [show nodeArray.size = 771 by decide +kernel] using h
   have b : j < nodes.length := by simpa [nodeArray] using bound
   change (nodes.toArray[j]?).getD 0 ∈ _
   simpa [List.getElem?_eq_getElem b] using nodes.getElem_mem b
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem label_prime {n p : Nat} (D : Data n) (hm : p ∈ nodes) (hd : p ∣ n) : p.Prime := by
   obtain ⟨lo,hi,-,-⟩ := label_manifest hm
@@ -4941,29 +4338,19 @@ theorem label_prime {n p : Nat} (D : Data n) (hm : p ∈ nodes) (hd : p ∣ n) :
   · right
     simp only [ordinary,not_and_or,not_not] at reg
     rcases reg with rfl | rfl | rfl | rfl <;> decide
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem entry_label {e : Entry} (he : e ∈ entries) : e.p ∈ nodes := by
   have h : e.p ∈ entries.map Entry.p := List.mem_map_of_mem he
   rw [placed] at h
   exact (List.mem_filter.mp h).1
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem order_id : entries.Pairwise (fun a b => a.id < b.id) :=
   List.isChain_iff_pairwise.mp (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem order_p : entries.Pairwise (fun a b => a.p < b.p) :=
   List.isChain_iff_pairwise.mp (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem ids : entries.map Entry.id = List.range' 10 761 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem early {j : Nat} {pre tail : List Entry} {e : Entry}
     (s : entries = pre ++ e::tail) (lo : 10 ≤ j) (hi : j < e.id) : ∃ a ∈ pre, a.id = j := by
@@ -4981,8 +4368,6 @@ theorem early {j : Nat} {pre tail : List Entry} {e : Entry}
     · omega
     · have := ordered.2.1.1 a ht
       omega
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem select_ready {n : Nat} (D : Data n) : Selector.ready entries (fun p => decide (p ∣ n)) 1023 95 := by
   intro pre e rest split chosen j child
@@ -5106,7 +4491,6 @@ def small : Finset Nat := {1,Z,Z^2,Z^3,P}
 def marks : Finset Nat := {Z^4,Z*P,P^2,R}
 def Smooth (u : Nat) : Prop := u ≠ 0 ∧ ∀ r : Nat, r.Prime → r ∣ u → r ∈ core
 def Budget := ∀ U : Finset Nat, (∀ u ∈ U, Smooth u) → ∑ u ∈ U, (1:ℚ)/u ≤ 2
-set_option maxRecDepth 10000 in
 
 theorem product {u : Nat} (hu : Smooth u) :
     u = Z^(u.factorization Z) * P^(u.factorization P) * R^(u.factorization R) := by
@@ -5119,7 +4503,6 @@ theorem product {u : Nat} (hu : Smooth u) :
   calc
     u = _ := factor.symm.trans eq
     _ = _ := by simp [core,Nat.mul_assoc]
-set_option maxRecDepth 10000 in
 
 theorem classify {u : Nat} (hu : Smooth u) : u ∈ small ∨ ∃ b ∈ marks, b ∣ u := by
   by_cases rr : R ∣ u
@@ -5142,7 +4525,6 @@ theorem classify {u : Nat} (hu : Smooth u) : u ∈ small ∨ ∃ b ∈ marks, b 
   rw [zr,pow_zero,mul_one] at h
   interval_cases a : u.factorization Z <;> interval_cases b : u.factorization P <;>
     subst u <;> first | decide +kernel | exact False.elim (zp (by decide +kernel))
-set_option maxRecDepth 10000 in
 
 theorem multiples {T : Finset Nat} {b : Nat} (b0 : 0 < b)
     (sm : ∀ u ∈ T, Smooth u) (div : ∀ u ∈ T, b ∣ u) (budget : Budget) :
@@ -5172,7 +4554,6 @@ theorem multiples {T : Finset Nat} {b : Nat} (b0 : 0 < b)
   have eq : (f u:ℚ)*(b:ℚ) = (u:ℚ) := by exact_mod_cast prod hu
   rw [←eq]
   field_simp
-set_option maxRecDepth 10000 in
 
 theorem large_mass (T : Finset Nat) (sm : ∀ u ∈ T, Smooth u)
     (big : ∀ u ∈ T, u ∉ small) (budget : Budget) :
@@ -5769,14 +5150,10 @@ namespace CodeWhale44.ManyBound
 open ActualLow ActualEnclosure PrimePartition SmoothMass ActualHigh MassBalance ExtraMass GeneralRoots
 
 abbrev kernelWeight : ℚ := 1/(2:ℚ)^80 + 1/(Z:ℚ)^256 + 1/(P:ℚ)^32 + 1/(R:ℚ)^32
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem allowance :
     kernelWeight + (1/100:ℚ)*(6/M) + (baseAllowance + (201/100)*(5001/5000)*(6/M))
       < 67/10^16 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem mass_floor {n : Nat} (D : Data n) (kern : K ⊆ n.primeFactors) (budget : fullBudget n)
     (a : 80 ≤ n.factorization 2) (z : 256 ≤ n.factorization Z)
@@ -5828,24 +5205,6 @@ theorem mass_floor {n : Nat} (D : Data n) (kern : K ⊆ n.primeFactors) (budget 
   have allow_real := (Rat.cast_lt (K := ℝ)).mpr allowance
   push_cast at high_real extra_real allow_real core_log
   exact (add_le_add (add_le_add core_log (extras.trans extra_real)) (high_log.trans high_real)).trans allow_real.le
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-
-theorem many {n : Nat} (D : Data n) (h : (6:ℚ)/M < reciprocal (extra n)) :
-    7 ≤ (extra n).card := by
-  have mass : reciprocal (extra n) ≤ ((extra n).card:ℚ)/M := by
-    unfold reciprocal
-    calc
-      _ ≤ ∑ _q ∈ extra n, (1:ℚ)/M := by
-        apply Finset.sum_le_sum
-        intro q hq
-        have le : (M:ℚ) ≤ q := by exact_mod_cast (extra_large D hq).le
-        exact one_div_le_one_div_of_le (by norm_num [M]) le
-      _ = _ := by rw [Finset.sum_const,nsmul_eq_mul,←mul_div_assoc,mul_one]
-  have hh := (div_lt_div_iff_of_pos_right (by norm_num [M] : (0:ℚ) < M)).mp (h.trans_le mass)
-  exact_mod_cast hh
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 
 theorem thin_euler (S : Finset Nat) (pr : ∀ z ∈ S, z.Prime) :
     (∏ z ∈ S, ((z:ℚ)/((z:ℚ)-1))) ≤ ∏ z ∈ S, (1+5/(z:ℚ)) := by
@@ -5869,8 +5228,6 @@ open CodeWhale44.SmoothMass
 open CodeWhale44.ExtraMass
 open CodeWhale44.EdgeFacts
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H2_R1_H1_R1_H3_R1_H2_R1.H1 := by
   intro n hn S hS sub far hthin seeddiv lowBound fa zmin pmin rmin
   have unpack {q : Nat} : q ∉ core ↔ q ≠ Z ∧ q ≠ P ∧ q ≠ R := by

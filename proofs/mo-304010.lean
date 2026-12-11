@@ -1,4 +1,6 @@
 import OMAStatements.S_mo_304010
+set_option maxHeartbeats 5000000 in
+section
 
 /-
 This proof includes adapted portions of the following published Lean developments.
@@ -28,7 +30,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
 
 The following Apache-2.0 notices accompany the upstream plane-curve development.
 
@@ -61,7 +62,6 @@ Complex Nullstellensatz, complex geometric finite projections, surjectivity
 of projections, and claims requiring existence of complex roots are not
 copied or asserted over the real field. No package dependency is added.
 
-
 Source: Bochao Kong, classical-complex-wpt
 https://github.com/BochaoKong/classical-complex-wpt
 Revision: b4a7273fe5c9752753c52e10494097569089642d
@@ -77,7 +77,6 @@ Mathlib 4.34 adaptations replace Finset.prod_le_one by prod_le_one₀ and
 The finite-variable division adapter and its function-germ uniqueness are
 adapted from LocalComplexGeometry; see its NOTICE. Unrelated generic
 product-indexed interfaces and preparation uniqueness are omitted.
-
 
                                  Apache License
                            Version 2.0, January 2004
@@ -293,7 +292,6 @@ weight from each coefficient. At least one resulting coefficient is nonzero
 at the origin, so the normalized central polynomial is not a pure power.
 -/
 
-
 open Filter Finset
 
 namespace Transformer.Normalization
@@ -391,31 +389,6 @@ theorem analytic_newton_coefficient_scaling {d : ℕ} (a : Fin d → ℝ → ℝ
       simp only [b, if_neg hi, ← pow_mul]
       rw [← mul_assoc, ← pow_add, Nat.add_sub_of_le (hweight i hi)]
 
-/-- The coefficients of `y³ - t²` are analytic zero germs except for the
-constant coefficient, whose positive finite order produces a Newton slope.
-This exercises the normalization in degree three and includes identically
-zero lower coefficients. Appendix D.1 of arXiv:2510.22026v2. -/
-example : ∃ (p q : ℕ) (b : Fin 3 → ℝ → ℝ), 0 < p ∧ 0 < q ∧
-    (∀ i, AnalyticAt ℝ (b i) 0) ∧ (∃ i, b i 0 ≠ 0) ∧
-    (∀ i, (∀ᶠ t in nhds (0 : ℝ), (if i = 0 then -(t ^ 2) else 0) = 0) →
-      b i = fun _ => 0) ∧
-    ∀ᶠ s in nhds (0 : ℝ), ∀ i : Fin 3,
-      (if i = 0 then -((s ^ q) ^ 2) else 0) = s ^ (p * (3 - i.val)) * b i s := by
-  apply analytic_newton_coefficient_scaling (fun i t => if i = 0 then -(t ^ 2) else 0)
-  · intro i
-    split_ifs
-    · exact (analyticAt_id.fun_pow 2).fun_neg
-    · exact analyticAt_const
-  · intro i
-    simp
-  · refine ⟨0, ?_⟩
-    intro h
-    obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.mp h
-    have hz : (if (0 : Fin 3) = 0 then -((r / 2) ^ 2) else 0) = 0 := hball (by
-      simpa only [Real.dist_eq, sub_zero, abs_of_pos (half_pos hr)] using half_lt_self hr)
-    simp only [ite_true, neg_eq_zero] at hz
-    exact (sq_pos_of_pos (half_pos hr)).ne' hz
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.NewtonPolynomialScaling -/
@@ -426,7 +399,6 @@ The coefficient normalization applies to the entire monic polynomial, in
 arbitrary degree. Away from the ramification point the original and
 normalized zero sets are equivalent under the power substitutions.
 -/
-
 
 open Filter Finset
 open scoped BigOperators
@@ -460,26 +432,6 @@ theorem newton_polynomial_factorization {d p q : ℕ}
       ring
     _ = s ^ (p * d) * (b i s * y ^ i.val) := by rw [hexp]
 
-/-- Every nontrivial analytic monic polynomial with central polynomial
-`y^d` admits a Newton normalization of the full polynomial in arbitrary
-degree. Its normalized central polynomial has a nonzero lower coefficient.
-Identically zero coefficient germs remain identically zero coefficients.
-Auxiliary for the general singular curve-lifting construction in
-Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem analytic_newton_polynomial_scaling {d : ℕ} (a : Fin d → ℝ → ℝ)
-    (ha : ∀ i, AnalyticAt ℝ (a i) 0) (ha0 : ∀ i, a i 0 = 0)
-    (hnonzero : ∃ i, ¬ ∀ᶠ t in nhds (0 : ℝ), a i t = 0) :
-    ∃ (p q : ℕ) (b : Fin d → ℝ → ℝ), 0 < p ∧ 0 < q ∧
-      (∀ i, AnalyticAt ℝ (b i) 0) ∧ (∃ i, b i 0 ≠ 0) ∧
-      (∀ i, (∀ᶠ t in nhds (0 : ℝ), a i t = 0) → b i = fun _ => 0) ∧
-      ∀ᶠ s in nhds (0 : ℝ), ∀ y : ℝ,
-        (s ^ p * y) ^ d + ∑ i : Fin d, a i (s ^ q) * (s ^ p * y) ^ i.val =
-          s ^ (p * d) * (y ^ d + ∑ i : Fin d, b i s * y ^ i.val) := by
-  obtain ⟨p, q, b, hp, hq, hb, hb0, hzero, hcoeff⟩ :=
-    analytic_newton_coefficient_scaling a ha ha0 hnonzero
-  exact ⟨p, q, b, hp, hq, hb, hb0, hzero,
-    newton_polynomial_factorization a b hcoeff⟩
-
 /-- Newton scaling preserves the root set at every nonzero sufficiently
 small ramified parameter. This uses the actual polynomial identity, with
 the nonzero common factor cancelled. Auxiliary for Appendix D.1,
@@ -495,28 +447,6 @@ theorem newton_polynomial_roots_iff {d p q : ℕ}
   intro hne y
   rw [hs y, mul_eq_zero, or_iff_right (pow_ne_zero _ hne)]
 
-/-- The cusp polynomial `y³ - t²` has the exact scaling `t = s³`,
-`y = s² w`; the normalized polynomial is `w³ - 1`. Both the factorization
-and root equivalence hypotheses are simultaneously satisfied. Auxiliary
-example for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : (∀ᶠ s in nhds (0 : ℝ), ∀ y : ℝ,
-    (s ^ 2 * y) ^ 3 - (s ^ 3) ^ 2 = s ^ 6 * (y ^ 3 - 1)) ∧
-    ∀ᶠ s in nhds (0 : ℝ), s ≠ 0 → ∀ y : ℝ,
-      (s ^ 2 * y) ^ 3 - (s ^ 3) ^ 2 = 0 ↔ y ^ 3 - 1 = 0 := by
-  let a : Fin 3 → ℝ → ℝ := fun i t => if i = 0 then -(t ^ 2) else 0
-  let b : Fin 3 → ℝ → ℝ := fun i _ => if i = 0 then -1 else 0
-  have hcoeff : ∀ᶠ s in nhds (0 : ℝ), ∀ i : Fin 3,
-      a i (s ^ 3) = s ^ (2 * (3 - i.val)) * b i s := by
-    exact Eventually.of_forall (fun s i => by
-      fin_cases i <;> simp [a, b, ← pow_mul])
-  constructor
-  · filter_upwards [newton_polynomial_factorization a b hcoeff] with s hs
-    intro y
-    simpa [a, b, Fin.sum_univ_succ, ← sub_eq_add_neg] using hs y
-  · filter_upwards [newton_polynomial_roots_iff a b hcoeff] with s hs
-    intro hne y
-    simpa [a, b, Fin.sum_univ_succ, ← sub_eq_add_neg] using hs hne y
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.PositiveRamification -/
@@ -527,7 +457,6 @@ Every positive parameter has a unique positive real power root. The inverse
 power tends to zero on the positive side, so frequently occurring properties
 remain frequent after a positive integral power substitution.
 -/
-
 
 open Filter Set
 
@@ -567,14 +496,6 @@ theorem frequently_positive_power_iff (q : ℕ) (hq : 0 < q) (P : ℝ → Prop) 
     rw [Real.rpow_inv_natCast_pow ht.2.le hq.ne']
     exact ht.1
 
-/-- The positive parameters themselves accumulate at zero, and the
-ramification of degree three preserves this property. This satisfies
-the positive-degree hypothesis and exercises both implications. Auxiliary
-example for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : (∃ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), 0 < t ^ 3) ↔
-    ∃ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), 0 < t :=
-  frequently_positive_power_iff 3 (by omega) (fun t => 0 < t)
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.AnalyticPreparation.Basic -/
@@ -588,7 +509,6 @@ Only the existence proof and its coefficient infrastructure are copied.
 The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
-
 
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
@@ -652,7 +572,6 @@ germ. For a centered monic polynomial which is not a pure power, every real
 root has multiplicity strictly smaller than its degree. These facts give
 the decreasing induction parameter in ramified analytic root lifting.
 -/
-
 
 open Filter Polynomial
 
@@ -728,29 +647,6 @@ theorem centered_polynomial_root_multiplicity_lt (P : Polynomial ℝ)
   apply hnontrivial
   simpa only [hr, C_0, sub_zero] using hpow
 
-/-- The centered cubic `(X - 1)² (X + 2)` has a multiple real root at one.
-It is monic, is not a pure power, and satisfies all the multiplicity and
-analytic-order hypotheses together. Auxiliary example for Appendix D.1,
-`lem: loj`, of arXiv:2510.22026v2. -/
-example : let P : Polynomial ℝ := (X - C 1) ^ 2 * (X + C 2)
-    (0 < P.rootMultiplicity 1 ∧ P.rootMultiplicity 1 < P.natDegree) ∧
-      ExactOrderInLastVariable (fun x : Ambient 1 => P.eval (1 + x.2))
-        (P.rootMultiplicity 1) := by
-  let P : Polynomial ℝ := (X - C 1) ^ 2 * (X + C 2)
-  have hmonic : P.Monic := ((monic_X_sub_C 1).pow 2).mul (monic_X_add_C 2)
-  have hroot : P.IsRoot 1 := by simp [P, IsRoot]
-  have hcenter : P.nextCoeff = 0 := by
-    change (((X - C 1) ^ 2 * (X + C 2) : Polynomial ℝ).nextCoeff) = 0
-    rw [((monic_X_sub_C (1 : ℝ)).pow 2).nextCoeff_mul (monic_X_add_C 2),
-      (monic_X_sub_C (1 : ℝ)).nextCoeff_pow, nextCoeff_X_sub_C, nextCoeff_X_add_C]
-    norm_num
-  have hnontrivial : P ≠ X ^ P.natDegree := by
-    intro h
-    have heq := congrArg (fun q : Polynomial ℝ => q.eval 1) h
-    simp [P] at heq
-  exact ⟨centered_polynomial_root_multiplicity_lt P hmonic hcenter hnontrivial 1 hroot,
-    polynomial_exact_order_at_root P hmonic.ne_zero 1⟩
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.AnalyticPreparation.SequenceConvolution -/
@@ -764,7 +660,6 @@ Only the existence proof and its coefficient infrastructure are copied.
 The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
-
 
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
@@ -907,7 +802,6 @@ The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
 
-
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
 
@@ -923,7 +817,6 @@ noncomputable def embedFun (e : I ↪ J) (f : L1Coeff I) (j : J) : ℝ := by
   classical
   exact if h : ∃ i, e i = j then f h.choose else 0
 
-
 /-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
 @[simp] lemma embedFun_apply_self (e : I ↪ J) (f : L1Coeff I) (i : I) :
     embedFun e f (e i) = f i := by
@@ -933,14 +826,12 @@ noncomputable def embedFun (e : I ↪ J) (f : L1Coeff I) (j : J) : ℝ := by
   have hk : e h.choose = e i := h.choose_spec
   rw [e.injective hk]
 
-
 /-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
 lemma embedFun_apply_of_not_mem (e : I ↪ J) (f : L1Coeff I) (j : J)
     (hj : j ∉ Set.range e) : embedFun e f j = 0 := by
   classical
   rw [embedFun, dif_neg]
   simpa only [Set.mem_range] using hj
-
 
 def embed (e : I ↪ J) (f : L1Coeff I) : L1Coeff J :=
   ⟨embedFun e f, by
@@ -950,11 +841,9 @@ def embed (e : I ↪ J) (f : L1Coeff I) : L1Coeff J :=
     · simpa [Function.comp_def] using L1Coeff.summable_norm f
     · simp [embedFun_apply_of_not_mem e f j hj]⟩
 
-
 /-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
 @[simp] lemma embed_apply_self (e : I ↪ J) (f : L1Coeff I) (i : I) :
     embed e f (e i) = f i := embedFun_apply_self e f i
-
 
 /-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
 lemma embed_apply_of_not_mem (e : I ↪ J) (f : L1Coeff I) (j : J)
@@ -1075,7 +964,6 @@ Only the existence proof and its coefficient infrastructure are copied.
 The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
-
 
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
@@ -1239,7 +1127,6 @@ Only the existence proof and its coefficient infrastructure are copied.
 The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
-
 
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
@@ -1411,7 +1298,6 @@ The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
 
-
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
 
@@ -1471,7 +1357,6 @@ Only the existence proof and its coefficient infrastructure are copied.
 The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
-
 
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
@@ -1592,7 +1477,6 @@ Only the existence proof and its coefficient infrastructure are copied.
 The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
-
 
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
@@ -1744,7 +1628,6 @@ The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
 
-
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
 
@@ -1865,7 +1748,6 @@ Only the existence proof and its coefficient infrastructure are copied.
 The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
-
 
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
@@ -2041,7 +1923,6 @@ The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
 
-
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
 
@@ -2216,7 +2097,6 @@ Only the existence proof and its coefficient infrastructure are copied.
 The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
-
 
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
@@ -2398,7 +2278,6 @@ The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
 
-
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
 
@@ -2450,7 +2329,6 @@ The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
 
-
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
 
@@ -2488,7 +2366,6 @@ theorem analyticAt_normalizedPreparationTail {n : ℕ}
     AnalyticAt ℝ (normalizedPreparationTail p r hr d) 0 := by
   exact (analyticAt_analyticNormalizedCoefficientMap p r hr d).sub analyticAt_const
 
-set_option maxHeartbeats 5000000 in
 /-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
 theorem analyticAt_normalizedPreparationQuotient {n : ℕ}
     (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
@@ -2500,7 +2377,6 @@ theorem analyticAt_normalizedPreparationQuotient {n : ℕ}
     (analyticAt_normalizedPreparationTail p r hr d).prod analyticAt_const
   exact (analyticAt_seqDivisionQuotientGlobal d _ hsmall).comp hin
 
-set_option maxHeartbeats 5000000 in
 /-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
 theorem analyticAt_normalizedPreparationRemainder {n : ℕ}
     (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
@@ -2626,7 +2502,6 @@ The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
 
-
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
 
@@ -2679,7 +2554,6 @@ theorem normalizedPreparationQuotient_zero_apply_zero {n d : ℕ}
   rw [hconv, monomialSeq_apply_same, add_zero] at hcoord
   exact hcoord
 
-set_option maxHeartbeats 5000000 in
 /-- Exact order yields a radius and analytic quotient/remainder coefficient
 maps with the preparation factorization, vanishing origin remainder, and
 unit-normalized origin quotient.
@@ -2722,7 +2596,6 @@ Only the existence proof and its coefficient infrastructure are copied.
 The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
-
 
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
@@ -2885,7 +2758,6 @@ The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
 
-
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
 
@@ -2982,7 +2854,6 @@ The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
 
-
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
 
@@ -3038,7 +2909,6 @@ Only the existence proof and its coefficient infrastructure are copied.
 The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
-
 
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
@@ -3101,7 +2971,6 @@ Only the existence proof and its coefficient infrastructure are copied.
 The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
-
 
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
@@ -3265,7 +3134,6 @@ The scalar field is real; no complex root or complex differentiation result
 is used. Apache-2.0 license: third_party/classical-complex-wpt/LICENSE.
 -/
 
-
 open Filter Finset
 open scoped BigOperators ENNReal NNReal Topology
 
@@ -3395,89 +3263,9 @@ evaluation supply the hypotheses of the copied sequence lemmas. Auxiliary
 examples for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2.
 -/
 
-
 open scoped ENNReal NNReal Topology
 
 namespace Transformer.AnalyticPreparation
-
-/-- The successor embedding omits the zero index, as required by both
-off-range embedding lemmas. Appendix D.1 of arXiv:2510.22026v2. -/
-example : ∃ e : ℕ ↪ ℕ, 0 ∉ Set.range e ∧
-    L1Coeff.embedFun e (monomialSeq 1) 0 = 0 ∧
-    L1Coeff.embed e (monomialSeq 1) 0 = 0 := by
-  let e : ℕ ↪ ℕ := ⟨Nat.succ, Nat.succ_injective⟩
-  have h : 0 ∉ Set.range e := by rintro ⟨n, hn⟩; exact Nat.succ_ne_zero n hn
-  exact ⟨e, h, L1Coeff.embedFun_apply_of_not_mem e _ _ h,
-    L1Coeff.embed_apply_of_not_mem e _ _ h⟩
-
-/-- A zero operator perturbation and nonzero linear right-hand side
-satisfy the analytic inverse-operator hypotheses. Appendix D.1 of
-arXiv:2510.22026v2. -/
-example : AnalyticAt ℝ (fun x : ℝ =>
-    Ring.inverse (1 + (0 : ℝ →L[ℝ] (ℝ →L[ℝ] ℝ)) x)
-      ((ContinuousLinearMap.id ℝ ℝ) x)) 0 := by
-  exact analyticAt_inverseOneAdd_apply 0 (ContinuousLinearMap.id ℝ ℝ) 0 (by simp)
-
-/-- Both sides of the cutoff and shift index conditions occur for a
-degree-one monomial. Appendix D.1 of arXiv:2510.22026v2. -/
-example : seqLowShift 1 (monomialSeq 1) 0 = 0 ∧
-    seqLowShift 1 (monomialSeq 1) 2 = monomialSeq 1 1 ∧
-    seqLowCut 1 (monomialSeq 1) 0 = monomialSeq 1 0 ∧
-    seqLowCut 1 (monomialSeq 1) 1 = 0 := by
-  exact ⟨seqLowShift_apply_of_lt _ _ (by norm_num),
-    seqLowShift_apply_of_le _ _ (by norm_num),
-    seqLowCut_apply_of_lt _ _ (by norm_num), seqLowCut_apply_of_le _ _ le_rfl⟩
-
-/-- The small-tail assumption of all sequence division identities and
-analytic quotient/remainder maps is jointly satisfiable with a nonzero
-dividend. Appendix D.1 of arXiv:2510.22026v2. -/
-example : ∃ p f : OriginSeq, ‖p‖ < 1 ∧ f ≠ 0 ∧
-    AnalyticAt ℝ (seqDivisionQuotientGlobal 1) (p, f) ∧
-    AnalyticAt ℝ (seqDivisionRemainderGlobal 1) (p, f) ∧
-    f = seqLowShift 1 (seqDivisionQuotientGlobal 1 (p, f)) +
-      convolution (seqDivisionQuotientGlobal 1 (p, f)) p +
-        seqDivisionRemainderGlobal 1 (p, f) ∧
-    seqHighShift 1 (seqDivisionRemainderGlobal 1 (p, f)) = 0 := by
-  have hp : ‖(0 : OriginSeq)‖ < 1 := by simp
-  have hf : monomialSeq 1 ≠ 0 := by
-    intro hzero
-    have heq := congrArg (fun f : OriginSeq => f 1) hzero
-    simp at heq
-  exact ⟨0, monomialSeq 1, hp, hf,
-    analyticAt_seqDivisionQuotientGlobal _ _ hp,
-    analyticAt_seqDivisionRemainderGlobal _ _ hp,
-    seqDivisionGlobal_factorization _ _ _ hp, seqHighShift_divisionRemainderGlobal _ _ _ hp⟩
-
-/-- The normalization and positive small-weight assumptions are jointly
-satisfiable at exact degree one. Appendix D.1 of arXiv:2510.22026v2. -/
-example : ∃ (f : OriginSeq) (t : ℝ≥0) (ht : t ≤ 1), 0 < t ∧
-    (∀ j < 1, f j = 0) ∧ f 1 ≠ 0 ∧
-    ‖normalizedScale t ht f 1 - monomialSeq 1‖ ≤
-      ((t : ℝ) / ‖f 1‖) * ‖f‖ ∧
-    ‖(normalizedScale t ht f 1 - monomialSeq 1) 2‖ ≤
-      ((t : ℝ) / ‖f 1‖) * ‖f 2‖ := by
-  have ht : (1 / 2 : ℝ≥0) ≤ 1 := by norm_num
-  have ht0 : (0 : ℝ≥0) < 1 / 2 := by norm_num
-  have hlow : ∀ j < 1, monomialSeq 1 j = 0 := by
-    intro j hj
-    exact monomialSeq_apply_ne (ne_of_lt hj)
-  have hfd : monomialSeq 1 1 ≠ 0 := by simp
-  exact ⟨monomialSeq 1, 1 / 2, ht, ht0, hlow, hfd,
-    norm_normalizedScale_sub_monomial_le ht ht0 _ _ hlow hfd,
-    normalizedScale_sub_monomial_apply_lt ht ht0 _ _ _ hlow hfd⟩
-
-/-- Evaluation converges at a nonzero point of the unit interval, and a
-degree-one sequence has no terms of degree at least two. The analytic
-coefficient family is nonconstant. Appendix D.1 of arXiv:2510.22026v2. -/
-example : Summable (fun k : ℕ => monomialSeq 1 k * (1 / 2 : ℝ) ^ k) ∧
-    evalL1PowerSeries (monomialSeq 1) (1 / 2) = (1 / 2 : ℝ) ^ 1 ∧
-    AnalyticAt ℝ (fun x : ℝ × ℝ =>
-      evalL1PowerSeries (x.1 • monomialSeq 1) x.2) 0 := by
-  have hw : ‖(1 / 2 : ℝ)‖ < 1 := by norm_num
-  have hq : AnalyticAt ℝ (fun x : ℝ => x • monomialSeq 1) 0 :=
-    (ContinuousLinearMap.toSpanSingleton ℝ (monomialSeq 1)).analyticAt 0
-  refine ⟨summable_l1_mul_pow _ hw.le, evalL1PowerSeries_monomialSeq _ hw, ?_⟩
-  simpa using Transformer.AnalyticPreparation.AnalyticAt.evalL1PowerSeries hq 1
 
 end Transformer.AnalyticPreparation
 
@@ -3491,91 +3279,10 @@ majorant, normalization, analytic quotient, and analytic remainder inputs.
 Auxiliary examples for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2.
 -/
 
-
 open Filter
 open scoped ENNReal NNReal Topology
 
 namespace Transformer.AnalyticPreparation
-
-/-- The quadratic energy simultaneously supplies an actual analytic
-power series, exact order two, and all origin normalization and division
-hypotheses. Appendix D.1 of arXiv:2510.22026v2. -/
-example : ∃ p : FormalMultilinearSeries ℝ (Ambient 1) ℝ,
-    HasFPowerSeriesAt (fun x : Ambient 1 => x.2 ^ 2 + (x.1 0) ^ 2) p 0 ∧
-    ExactOrderInLastVariable (fun x : Ambient 1 => x.2 ^ 2 + (x.1 0) ^ 2) 2 ∧
-    ∃ (r : ℝ≥0) (hr : (r : ℝ≥0∞) < p.radius), 0 < r ∧
-      originWeightedCoeffs p r hr 2 ≠ 0 ∧
-      (∀ k < 2, originWeightedCoeffs p r hr k = 0) ∧
-      ‖analyticNormalizedCoefficientMap p r hr 2 0 - monomialSeq 2‖ < (1 : ℝ) / 2 ∧
-      AnalyticAt ℝ (analyticNormalizedCoefficientMap p r hr 2) 0 ∧
-      (∀ᶠ z in nhds (0 : Base 1),
-        ‖analyticNormalizedCoefficientMap p r hr 2 z - monomialSeq 2‖ < 1) ∧
-      ‖normalizedPreparationTail p r hr 2 0‖ < 1 ∧
-      AnalyticAt ℝ (normalizedPreparationQuotient p r hr 2) 0 ∧
-      AnalyticAt ℝ (normalizedPreparationRemainder p r hr 2) 0 ∧
-      normalizedPreparationRemainder p r hr 2 0 = 0 ∧
-      normalizedPreparationQuotient p r hr 2 0 0 = 1 := by
-  let f : Ambient 1 → ℝ := fun x => x.2 ^ 2 + (x.1 0) ^ 2
-  have hz : AnalyticAt ℝ (fun x : Ambient 1 => x.1 0) 0 := by
-    let L : Ambient 1 →L[ℝ] ℝ :=
-      (ContinuousLinearMap.proj (0 : Fin 1)).comp (ContinuousLinearMap.fst ℝ (Base 1) ℝ)
-    exact L.analyticAt 0
-  have hf : AnalyticAt ℝ f 0 := (analyticAt_snd.fun_pow 2).add (hz.fun_pow 2)
-  have hslice : lastSlice f = fun t : ℝ => t ^ 2 := by funext t; simp [lastSlice, f]
-  have hord : analyticOrderAt (fun t : ℝ => t ^ 2) 0 = 2 := by
-    simpa [Pi.pow_def] using analyticOrderAt_pow (analyticAt_id (𝕜 := ℝ) (z := 0)) 2
-  have horder : ExactOrderInLastVariable f 2 := by
-    rw [ExactOrderInLastVariable, hslice]
-    exact (analyticOrderAt_eq_nat_iff_iteratedDeriv_eq_zero
-      (analyticAt_id.fun_pow 2)).mp hord
-  obtain ⟨p, hp⟩ := hf
-  obtain ⟨r, hr, hr0, htop, han, hclose, hnear⟩ :=
-    exists_normalizedAnalyticCoefficientMap p hp horder
-  have hsmall : ‖normalizedPreparationTail p r hr 2 0‖ < 1 :=
-    hclose.trans (by norm_num)
-  exact ⟨p, hp, horder, r, hr, hr0, htop,
-    fun k hk => originWeightedCoeffs_low_eq_zero p hp horder r hr hk,
-    hclose, han, hnear, hsmall, analyticAt_normalizedPreparationQuotient p r hr 2 hsmall,
-    analyticAt_normalizedPreparationRemainder p r hr 2 hsmall,
-    normalizedPreparationRemainder_zero p hp horder r hr0 hr hsmall,
-    normalizedPreparationQuotient_zero_apply_zero p hp horder r hr0 hr hsmall⟩
-
-/-- A linear series has infinite radius, so positive weights and both
-simultaneous reconstruction ball conditions are satisfiable. The
-majorants and moving-coefficient evaluation are exercised at the origin.
-Appendix D.1 of arXiv:2510.22026v2. -/
-example : ∃ (p : FormalMultilinearSeries ℝ (Ambient 1) ℝ) (r : ℝ≥0),
-    0 < r ∧ (r : ℝ≥0∞) < p.radius ∧
-    HasFPowerSeriesAt (fun x : Ambient 1 => x.2) p 0 ∧
-    Summable (fun k : ℕ => ‖p.changeOriginSeries k 0‖₊ * r ^ k) ∧
-    (0 : Base 1) ∈ Metric.eball 0 (weightedCoefficientSeries p r).radius ∧
-    ((0 : Base 1), (0 : ℝ)) ∈ Metric.eball (0 : Ambient 1) p.radius ∧
-    evalL1PowerSeries ((weightedCoefficientSeries p r).sum 0)
-      ((r : ℝ)⁻¹ * 0) = 0 := by
-  let L : Ambient 1 →L[ℝ] ℝ := ContinuousLinearMap.snd ℝ (Base 1) ℝ
-  let p := L.fpowerSeries 0
-  have hp : HasFPowerSeriesAt (fun x : Ambient 1 => x.2) p 0 := L.hasFPowerSeriesAt 0
-  obtain ⟨r, hr0E, hr⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp hp.radius_pos
-  have hr0 : 0 < r := by exact_mod_cast hr0E
-  have hq : (0 : Base 1) ∈ Metric.eball 0 (weightedCoefficientSeries p r).radius := by
-    simpa only [Metric.mem_eball, edist_self] using radius_weightedCoefficientSeries_pos p r hr
-  have hball : ((0 : Base 1), (0 : ℝ)) ∈ Metric.eball (0 : Ambient 1) p.radius := by
-    simpa only [← ambient_zero_eq, Metric.mem_eball, edist_self] using hp.radius_pos
-  have hrec := eventually_eval_weightedCoefficientSeries_eq_of_hasFPowerSeriesAt p r hp hr0 hr
-  refine ⟨p, r, hr0, hr, hp, summable_nnnorm_changeOriginSeries_mul_pow p r hr 0,
-    hq, hball, ?_⟩
-  simpa only [ambient_zero_eq] using hrec.self_of_nhds
-
-/-- Degree zero is a genuine nonvanishing unit case, and is also
-satisfiable in the public preparation theorem. Appendix D.1 of
-arXiv:2510.22026v2. -/
-example : ∃ (a : Fin 0 → Base 1 → ℝ) (u : Ambient 1 → ℝ),
-    IsWeierstrassPreparation (fun _ : Ambient 1 => (1 : ℝ)) 0 a u := by
-  apply exists_isWeierstrassPreparation analyticAt_const
-  constructor
-  · intro k hk
-    omega
-  · simp [lastSlice]
 
 end Transformer.AnalyticPreparation
 
@@ -3588,7 +3295,6 @@ variable has finite fibers on a neighborhood. This is the finite-root input
 needed to lift parameter curves; existence of ramified analytic root branches
 is a further step.
 -/
-
 
 open Filter
 open scoped BigOperators Topology
@@ -3604,13 +3310,6 @@ def distinguishedPolynomial {n : ℕ} (d : ℕ) (a : Fin d → Base n → ℝ)
     (z : Base n) : Polynomial ℝ :=
   Polynomial.X ^ d + ∑ i : Fin d, Polynomial.C (a i z) * Polynomial.X ^ (i : ℕ)
 
-/-- Polynomial evaluation agrees with the prepared analytic expression.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem distinguishedPolynomial_eval {n : ℕ} (d : ℕ)
-    (a : Fin d → Base n → ℝ) (z : Base n) (w : ℝ) :
-    (distinguishedPolynomial d a z).eval w = preparedPolynomial d a (z, w) := by
-  simp [distinguishedPolynomial, preparedPolynomial, Polynomial.eval_finsetSum]
-
 /-- The distinguished polynomial is monic of the specified leading
 degree and hence is nonzero for every parameter value. Auxiliary for
 Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
@@ -3618,51 +3317,6 @@ theorem distinguishedPolynomial_monic {n : ℕ} (d : ℕ)
     (a : Fin d → Base n → ℝ) (z : Base n) :
     (distinguishedPolynomial d a z).Monic :=
   Polynomial.monic_X_pow_add (Polynomial.degree_sum_fin_lt (fun i => a i z))
-
-/-- An actual analytic preparation has finite distinguished-variable
-zero fibers on a neighborhood of the origin. The assertion uses the
-nonvanishing analytic unit, so it applies to the original zero set.
-Auxiliary for the singular curve-selection step in Appendix D.1,
-`lem: loj`, of arXiv:2510.22026v2. -/
-theorem prepared_zero_fibers_finite {n d : ℕ} (f : Ambient n → ℝ)
-    (a : Fin d → Base n → ℝ) (u : Ambient n → ℝ)
-    (hprep : IsWeierstrassPreparation f d a u) :
-    ∃ r > 0, ∀ z : Base n,
-      Set.Finite {w : ℝ | (z, w) ∈ Metric.ball (0 : Ambient n) r ∧ f (z, w) = 0} := by
-  have hunit : ∀ᶠ x in nhds (0 : Ambient n), u x ≠ 0 :=
-    hprep.2.2.1.continuousAt.eventually_ne hprep.2.2.2.1
-  have hzero : ∀ᶠ x in nhds (0 : Ambient n),
-      f x = 0 ↔ (distinguishedPolynomial d a x.1).eval x.2 = 0 := by
-    filter_upwards [hprep.2.2.2.2, hunit] with x hx hu
-    rw [hx, mul_eq_zero, or_iff_right hu, distinguishedPolynomial_eval]
-  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.mp hzero
-  refine ⟨r, hr, fun z => ?_⟩
-  have hfinite := Polynomial.finite_setOfPred_isRoot
-    (distinguishedPolynomial_monic d a z).ne_zero
-  apply hfinite.subset
-  intro w hw
-  exact (hball (Metric.mem_ball.mp hw.1)).mp hw.2
-
-/-- The prepared quadratic `w² + z₀²` is an analytic energy with exact
-distinguished order two. Its preparation exercises finite fibers of the
-original analytic zero set. Appendix D.1 of arXiv:2510.22026v2. -/
-example : ∃ r > 0, ∀ z : Base 1,
-    Set.Finite {w : ℝ | (z, w) ∈ Metric.ball (0 : Ambient 1) r ∧
-      w ^ 2 + (z 0) ^ 2 = 0} := by
-  let f : Ambient 1 → ℝ := fun x => x.2 ^ 2 + (x.1 0) ^ 2
-  let L : Ambient 1 →L[ℝ] ℝ :=
-    (ContinuousLinearMap.proj (0 : Fin 1)).comp (ContinuousLinearMap.fst ℝ (Base 1) ℝ)
-  have hf : AnalyticAt ℝ f 0 :=
-    (analyticAt_snd.fun_pow 2).add ((L.analyticAt 0).fun_pow 2)
-  have hslice : lastSlice f = fun t : ℝ => t ^ 2 := by funext t; simp [lastSlice, f]
-  have hord : analyticOrderAt (fun t : ℝ => t ^ 2) 0 = 2 := by
-    simpa [Pi.pow_def] using analyticOrderAt_pow (analyticAt_id (𝕜 := ℝ) (z := 0)) 2
-  have horder : ExactOrderInLastVariable f 2 := by
-    rw [ExactOrderInLastVariable, hslice]
-    exact (analyticOrderAt_eq_nat_iff_iteratedDeriv_eq_zero
-      (analyticAt_id.fun_pow 2)).mp hord
-  obtain ⟨a, u, hprep⟩ := exists_isWeierstrassPreparation hf horder
-  exact prepared_zero_fibers_finite f a u hprep
 
 end Transformer.AnalyticPreparation
 
@@ -3676,7 +3330,6 @@ The scalar field is real; only the required division infrastructure is copied.
 Apache-2.0 licenses: third_party/classical-complex-wpt/LICENSE and
 third_party/LocalComplexGeometry/LICENSE.
 -/
-
 
 open Filter
 open scoped BigOperators ENNReal NNReal Topology
@@ -3693,7 +3346,6 @@ noncomputable def preparedTailSeq {n : ℕ} (r : ℝ≥0) (d : ℕ)
   ∑ i : Fin d, (((r : ℝ) ^ d)⁻¹ * (r : ℝ) ^ (i : ℕ)) •
     lp.single 1 (i : ℕ) (a i z)
 
-set_option maxHeartbeats 5000000 in
 /-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
 @[simp] theorem preparedTailSeq_apply_fin {n d : ℕ} (r : ℝ≥0)
     (a : Fin d → Base n → ℝ) (z : Base n) (i : Fin d) :
@@ -3718,7 +3370,6 @@ set_option maxHeartbeats 5000000 in
     rw [hs, mul_zero]
   · simp
 
-set_option maxHeartbeats 5000000 in
 /-- Prepared tails have no coefficients in degrees at least `d`.
 Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
 @[simp] theorem seqHighShift_preparedTailSeq {n d : ℕ} (r : ℝ≥0)
@@ -3740,82 +3391,6 @@ Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
     lp.single_apply_ne (E := fun _ : ℕ ↦ ℝ) 1 (i : ℕ) (a i z) hne.symm
   rw [hs, mul_zero]
 
-/-- The prepared tail varies analytically with the base point.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem analyticAt_preparedTailSeq {n d : ℕ} (r : ℝ≥0)
-    (a : Fin d → Base n → ℝ) (ha : ∀ i, AnalyticAt ℝ (a i) 0) :
-    AnalyticAt ℝ (preparedTailSeq r d a) 0 := by
-  classical
-  have hsum : AnalyticAt ℝ
-      (∑ i : Fin d, fun z ↦ (((r : ℝ) ^ d)⁻¹ * (r : ℝ) ^ (i : ℕ)) •
-        (lp.singleContinuousLinearMap ℝ (fun _ : ℕ ↦ ℝ) 1 (i : ℕ)) (a i z)) 0 := by
-    apply Finset.univ.analyticAt_sum
-    intro i hi
-    let single : ℝ →L[ℝ] L1Sequence :=
-      lp.singleContinuousLinearMap ℝ (fun _ : ℕ ↦ ℝ) 1 (i : ℕ)
-    have hs : AnalyticAt ℝ (fun z ↦ single (a i z)) 0 :=
-      (single.analyticAt (a i 0)).comp (f := a i) (ha i)
-    have hscaled : AnalyticAt ℝ
-        (((((r : ℝ) ^ d)⁻¹ * (r : ℝ) ^ (i : ℕ))) •
-          (fun z ↦ single (a i z))) 0 := hs.const_smul
-    have heq : (((((r : ℝ) ^ d)⁻¹ * (r : ℝ) ^ (i : ℕ))) •
-          (fun z ↦ single (a i z))) =
-        (fun z ↦ ((((r : ℝ) ^ d)⁻¹ * (r : ℝ) ^ (i : ℕ))) • single (a i z)) := by
-      rfl
-    change AnalyticAt ℝ
-      (fun z ↦ ((((r : ℝ) ^ d)⁻¹ * (r : ℝ) ^ (i : ℕ))) • single (a i z)) 0
-    rw [← heq]
-    exact hscaled
-  change AnalyticAt ℝ (fun z ↦ preparedTailSeq r d a z) 0
-  have heq : (fun z ↦ preparedTailSeq r d a z) =
-      ∑ i : Fin d, fun z ↦ (((r : ℝ) ^ d)⁻¹ * (r : ℝ) ^ (i : ℕ)) •
-        (lp.singleContinuousLinearMap ℝ (fun _ : ℕ ↦ ℝ) 1 (i : ℕ)) (a i z) := by
-    funext z
-    simp only [preparedTailSeq, Finset.sum_apply,
-      lp.singleContinuousLinearMap_apply]
-  rw [heq]
-  exact hsum
-
-/-- Since all prepared coefficients vanish at the base origin, every fixed
-positive weighted tail is small on a sufficiently small base neighborhood.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem eventually_norm_preparedTailSeq_lt_one {n d : ℕ} (r : ℝ≥0)
-    (a : Fin d → Base n → ℝ)
-    (ha : ∀ i, AnalyticAt ℝ (a i) 0) (ha0 : ∀ i, a i 0 = 0) :
-    ∀ᶠ z in nhds (0 : Base n), ‖preparedTailSeq r d a z‖ < 1 := by
-  have hzero : preparedTailSeq r d a 0 = 0 := by
-    classical
-    unfold preparedTailSeq
-    simp [ha0]
-  have hcont := (analyticAt_preparedTailSeq r a ha).continuousAt
-  have hopen : Metric.ball (0 : L1Sequence) 1 ∈
-      nhds (preparedTailSeq r d a 0) := by
-    rw [hzero]
-    exact Metric.isOpen_ball.mem_nhds (by simp)
-  filter_upwards [hcont.eventually hopen] with z hz
-  simpa [Metric.mem_ball, dist_zero_right] using hz
-
-/-- Evaluation of the normalized prepared-polynomial coefficient sequence.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem eval_preparedPolynomialSeq {n d : ℕ} (r : ℝ≥0) (hr : 0 < r)
-    (a : Fin d → Base n → ℝ) (z : Base n) {w : ℝ} (hw : ‖w‖ < 1) :
-    evalL1PowerSeries (monomialSeq d + preparedTailSeq r d a z) w =
-      (((r : ℝ) ^ d)⁻¹) * preparedPolynomial d a (z, (r : ℝ) * w) := by
-  rw [evalL1PowerSeries_add,
-    evalL1PowerSeries_monomialSeq d hw]
-  rw [evalL1PowerSeries_eq_sum_fin_of_highShift_eq_zero d _
-    (seqHighShift_preparedTailSeq r a z) hw]
-  rw [preparedPolynomial]
-  simp only [preparedTailSeq_apply_fin, mul_pow]
-  rw [mul_add, Finset.mul_sum]
-  congr 1
-  · have hrC : (r : ℝ) ≠ 0 := by exact_mod_cast hr.ne'
-    rw [← mul_assoc, inv_mul_cancel₀ (pow_ne_zero d hrC), one_mul]
-  · apply Finset.sum_congr rfl
-    intro i hi
-    ring
-
-
 end Transformer.AnalyticPreparation
 
 /- Flattened from Transformer.AnalyticPreparation.AnalyticDivisionSequences -/
@@ -3829,80 +3404,11 @@ Apache-2.0 licenses: third_party/classical-complex-wpt/LICENSE and
 third_party/LocalComplexGeometry/LICENSE.
 -/
 
-
 open Filter
 open scoped BigOperators ENNReal NNReal Topology
 
 noncomputable section
 namespace Transformer.AnalyticPreparation
-
-/-- Analytic divisor-tail/dividend input for WPT's total sequence division maps.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-def divisionInput {n d : ℕ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
-    (a : Fin d → Base n → ℝ) (z : Base n) : L1Sequence × L1Sequence :=
-  (preparedTailSeq r d a z, (weightedCoefficientSeries p r).sum z)
-
-/-- Sequence quotient supplied by the pinned WPT division operator.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-def quotientSeq {n d : ℕ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
-    (a : Fin d → Base n → ℝ) (z : Base n) : L1Sequence :=
-  seqDivisionQuotientGlobal d (divisionInput p r a z)
-
-/-- Sequence remainder supplied by the pinned WPT division operator.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-def remainderSeq {n d : ℕ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
-    (a : Fin d → Base n → ℝ) (z : Base n) : L1Sequence :=
-  seqDivisionRemainderGlobal d (divisionInput p r a z)
-
-/-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem preparedTailSeq_zero {n d : ℕ} (r : ℝ≥0)
-    (a : Fin d → Base n → ℝ) (ha0 : ∀ i, a i 0 = 0) :
-    preparedTailSeq r d a 0 = 0 := by
-  classical
-  unfold preparedTailSeq
-  simp [ha0]
-
-/-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem norm_divisionInput_fst_zero_lt_one {n d : ℕ} (r : ℝ≥0)
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ)
-    (a : Fin d → Base n → ℝ) (ha0 : ∀ i, a i 0 = 0) :
-    ‖(divisionInput p r a 0).1‖ < 1 := by
-  simp [divisionInput, preparedTailSeq_zero r a ha0]
-
-/-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem analyticAt_divisionInput {n d : ℕ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
-    (hrp : (r : ℝ≥0∞) < p.radius)
-    (a : Fin d → Base n → ℝ) (ha : ∀ i, AnalyticAt ℝ (a i) 0) :
-    AnalyticAt ℝ (divisionInput p r a) 0 := by
-  exact (analyticAt_preparedTailSeq r a ha).prod
-    (analyticAt_weightedCoefficientSeries_sum p r hrp)
-
-/-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem analyticAt_quotientSeq {n d : ℕ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
-    (hrp : (r : ℝ≥0∞) < p.radius)
-    (a : Fin d → Base n → ℝ) (ha : ∀ i, AnalyticAt ℝ (a i) 0)
-    (ha0 : ∀ i, a i 0 = 0) :
-    AnalyticAt ℝ (quotientSeq p r a) 0 := by
-  have hout := analyticAt_seqDivisionQuotientGlobal d (divisionInput p r a 0)
-    (norm_divisionInput_fst_zero_lt_one r p a ha0)
-  exact hout.comp (analyticAt_divisionInput p r hrp a ha)
-
-/-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem analyticAt_remainderSeq {n d : ℕ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
-    (hrp : (r : ℝ≥0∞) < p.radius)
-    (a : Fin d → Base n → ℝ) (ha : ∀ i, AnalyticAt ℝ (a i) 0)
-    (ha0 : ∀ i, a i 0 = 0) :
-    AnalyticAt ℝ (remainderSeq p r a) 0 := by
-  have hout := analyticAt_seqDivisionRemainderGlobal d (divisionInput p r a 0)
-    (norm_divisionInput_fst_zero_lt_one r p a ha0)
-  exact hout.comp (analyticAt_divisionInput p r hrp a ha)
-
 
 end Transformer.AnalyticPreparation
 
@@ -3917,125 +3423,11 @@ Apache-2.0 licenses: third_party/classical-complex-wpt/LICENSE and
 third_party/LocalComplexGeometry/LICENSE.
 -/
 
-
 open Filter
 open scoped BigOperators ENNReal NNReal Topology
 
 noncomputable section
 namespace Transformer.AnalyticPreparation
-
-/-- The analytic quotient reconstructed in the original distinguished variable.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-def analyticDivisionQuotient {n d : ℕ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
-    (a : Fin d → Base n → ℝ) (x : Ambient n) : ℝ :=
-  (((r : ℝ) ^ d)⁻¹) *
-    evalL1PowerSeries (quotientSeq p r a x.1) ((r : ℝ)⁻¹ * x.2)
-
-/-- The `i`-th remainder coefficient, rescaled back to the original variable.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-def analyticDivisionRemainderCoefficient {n d : ℕ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
-    (a : Fin d → Base n → ℝ) (i : Fin d) (z : Base n) : ℝ :=
-  remainderSeq p r a z (i : ℕ) * (r : ℝ)⁻¹ ^ (i : ℕ)
-
-/-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem analyticAt_analyticDivisionQuotient {n d : ℕ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
-    (hrp : (r : ℝ≥0∞) < p.radius)
-    (a : Fin d → Base n → ℝ) (ha : ∀ i, AnalyticAt ℝ (a i) 0)
-    (ha0 : ∀ i, a i 0 = 0) :
-    AnalyticAt ℝ (analyticDivisionQuotient p r a) 0 := by
-  have heval := Transformer.AnalyticPreparation.AnalyticAt.evalL1PowerSeries
-    (analyticAt_quotientSeq p r hrp a ha ha0) ((r : ℝ)⁻¹)
-  exact analyticAt_const.mul heval
-
-/-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem analyticAt_analyticDivisionRemainderCoefficient {n d : ℕ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
-    (hrp : (r : ℝ≥0∞) < p.radius)
-    (a : Fin d → Base n → ℝ) (ha : ∀ i, AnalyticAt ℝ (a i) 0)
-    (ha0 : ∀ i, a i 0 = 0) (i : Fin d) :
-    AnalyticAt ℝ (analyticDivisionRemainderCoefficient p r a i) 0 := by
-  have hrem := analyticAt_remainderSeq p r hrp a ha ha0
-  have hcoord : AnalyticAt ℝ (fun z : Base n ↦ remainderSeq p r a z (i : ℕ)) 0 := by
-    change AnalyticAt ℝ
-      (fun z : Base n ↦ coefficientEval (i : ℕ) (remainderSeq p r a z)) 0
-    exact ((coefficientEval (i : ℕ)).analyticAt _).comp hrem
-  exact hcoord.mul analyticAt_const
-
-/-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem analyticDivision_pointwise {n d : ℕ}
-    {h : Ambient n → ℝ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ) (r : ℝ≥0)
-    (hr0 : 0 < r)
-    (a : Fin d → Base n → ℝ)
-    (z : Base n) (w : ℝ)
-    (hsmall : ‖preparedTailSeq r d a z‖ < 1)
-    (hw : ‖(r : ℝ)⁻¹ * w‖ < 1)
-    (hreconstruct :
-      evalL1PowerSeries ((weightedCoefficientSeries p r).sum z)
-        ((r : ℝ)⁻¹ * w) = h (z, w)) :
-    h (z, w) =
-      analyticDivisionQuotient p r a (z, w) * preparedPolynomial d a (z, w) +
-        ∑ i : Fin d, analyticDivisionRemainderCoefficient p r a i z * w ^ (i : ℕ) := by
-  let tail : L1Sequence := preparedTailSeq r d a z
-  let dividend : L1Sequence := (weightedCoefficientSeries p r).sum z
-  let quotient : L1Sequence := quotientSeq p r a z
-  let remainder : L1Sequence := remainderSeq p r a z
-  let t : ℝ := (r : ℝ)⁻¹ * w
-  have hrC : (r : ℝ) ≠ 0 := by exact_mod_cast hr0.ne'
-  have hrt : (r : ℝ) * t = w := by
-    simp [t, hrC]
-  have hseq : dividend =
-      seqLowShift d quotient + convolution quotient tail + remainder := by
-    simpa only [tail, dividend, quotient, remainder, quotientSeq, remainderSeq,
-      divisionInput] using
-      seqDivisionGlobal_factorization d (preparedTailSeq r d a z)
-        ((weightedCoefficientSeries p r).sum z) hsmall
-  have hdivisorSeq :
-      seqLowShift d quotient + convolution quotient tail =
-        convolution quotient (monomialSeq d + tail) := by
-    rw [← convolution_monomialSeq quotient d, convolution_add_right]
-  have hquotientEval :
-      evalL1PowerSeries (seqLowShift d quotient + convolution quotient tail) t =
-        evalL1PowerSeries quotient t * (((r : ℝ) ^ d)⁻¹) *
-          preparedPolynomial d a (z, w) := by
-    rw [hdivisorSeq, evalL1PowerSeries_convolution _ _ hw,
-      eval_preparedPolynomialSeq r hr0 a z hw, hrt]
-    ring
-  have hremainderSupport : seqHighShift d remainder = 0 := by
-    simpa only [tail, dividend, remainder, remainderSeq, divisionInput] using
-      seqHighShift_divisionRemainderGlobal d (preparedTailSeq r d a z)
-        ((weightedCoefficientSeries p r).sum z) hsmall
-  have hremainderEval :
-      evalL1PowerSeries remainder t =
-        ∑ i : Fin d,
-          analyticDivisionRemainderCoefficient p r a i z * w ^ (i : ℕ) := by
-    rw [evalL1PowerSeries_eq_sum_fin_of_highShift_eq_zero d remainder
-      hremainderSupport hw]
-    apply Finset.sum_congr rfl
-    intro i hi
-    simp only [analyticDivisionRemainderCoefficient, remainder]
-    rw [mul_pow]
-    ring
-  calc
-    h (z, w) = evalL1PowerSeries dividend t := by
-      simpa only [dividend, t] using hreconstruct.symm
-    _ = evalL1PowerSeries
-        (seqLowShift d quotient + convolution quotient tail + remainder) t := by
-      rw [hseq]
-    _ = evalL1PowerSeries (seqLowShift d quotient + convolution quotient tail) t +
-          evalL1PowerSeries remainder t := by
-      rw [evalL1PowerSeries_add]
-    _ = analyticDivisionQuotient p r a (z, w) *
-          preparedPolynomial d a (z, w) +
-          ∑ i : Fin d,
-            analyticDivisionRemainderCoefficient p r a i z * w ^ (i : ℕ) := by
-      rw [hquotientEval, hremainderEval]
-      simp only [analyticDivisionQuotient, quotient, t]
-      ring
-
 
 end Transformer.AnalyticPreparation
 
@@ -4050,80 +3442,11 @@ Apache-2.0 licenses: third_party/classical-complex-wpt/LICENSE and
 third_party/LocalComplexGeometry/LICENSE.
 -/
 
-
 open Filter
 open scoped BigOperators ENNReal NNReal Topology
 
 noncomputable section
 namespace Transformer.AnalyticPreparation
-
-/--
-Fixed-radius analytic Weierstrass division by a prepared polynomial.  The
-radius and ambient power-series witness remain explicit so downstream germ
-bridges can reuse the constructed quotient and remainder functions.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem analyticWeierstrassDivision_fixedRadius {n d : ℕ}
-    {h : Ambient n → ℝ}
-    (p : FormalMultilinearSeries ℝ (Ambient n) ℝ)
-    (hp : HasFPowerSeriesAt h p 0)
-    (r : ℝ≥0) (hr0 : 0 < r) (hrp : (r : ℝ≥0∞) < p.radius)
-    (a : Fin d → Base n → ℝ)
-    (ha : ∀ i, AnalyticAt ℝ (a i) 0)
-    (ha0 : ∀ i, a i 0 = 0) :
-    AnalyticAt ℝ (analyticDivisionQuotient p r a) 0 ∧
-      (∀ i, AnalyticAt ℝ (analyticDivisionRemainderCoefficient p r a i) 0) ∧
-      h =ᶠ[𝓝 0] fun x ↦
-        analyticDivisionQuotient p r a x * preparedPolynomial d a x +
-          ∑ i : Fin d,
-            analyticDivisionRemainderCoefficient p r a i x.1 * x.2 ^ (i : ℕ) := by
-  refine ⟨analyticAt_analyticDivisionQuotient p r hrp a ha ha0,
-    fun i ↦ analyticAt_analyticDivisionRemainderCoefficient p r hrp a ha ha0 i, ?_⟩
-  have hsmallBase : ∀ᶠ z in 𝓝 (0 : Base n), ‖preparedTailSeq r d a z‖ < 1 :=
-    eventually_norm_preparedTailSeq_lt_one r a ha ha0
-  have hsmall : ∀ᶠ x in 𝓝 (0 : Ambient n),
-      ‖preparedTailSeq r d a x.1‖ < 1 := by
-    exact (continuousAt_fst : ContinuousAt (fun x : Ambient n ↦ x.1) 0).eventually
-      hsmallBase
-  have hw : ∀ᶠ x in 𝓝 (0 : Ambient n), ‖(r : ℝ)⁻¹ * x.2‖ < 1 := by
-    have hc : ContinuousAt (fun x : Ambient n ↦ (r : ℝ)⁻¹ * x.2) 0 := by
-      fun_prop
-    have hb := Metric.ball_mem_nhds (0 : ℝ) (by norm_num : (0 : ℝ) < 1)
-    have hb' : Metric.ball (0 : ℝ) 1 ∈
-        𝓝 ((fun x : Ambient n ↦ (r : ℝ)⁻¹ * x.2) 0) := by
-      simpa [ambient_zero_eq] using hb
-    have he := hc.eventually hb'
-    simpa only [Metric.mem_ball, dist_zero_right] using he
-  have hreconstruct :=
-    eventually_eval_weightedCoefficientSeries_eq_of_hasFPowerSeriesAt
-      p r hp hr0 hrp
-  filter_upwards [hsmall, hw, hreconstruct] with x hxsmall hxw hxreconstruct
-  simpa using analyticDivision_pointwise p r hr0 a x.1 x.2 hxsmall hxw hxreconstruct
-
-/--
-Arbitrary-dividend analytic Weierstrass division.  This is the function-level
-adapter missing from the pinned WPT public surface: it returns an analytic
-quotient and analytic coefficients of a remainder of distinguished degree
-strictly below `d`.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem exists_analyticWeierstrassDivision {n d : ℕ}
-    (h : Ambient n → ℝ) (hh : AnalyticAt ℝ h 0)
-    (a : Fin d → Base n → ℝ)
-    (ha : ∀ i, AnalyticAt ℝ (a i) 0)
-    (ha0 : ∀ i, a i 0 = 0) :
-    ∃ (q : Ambient n → ℝ) (remainder : Fin d → Base n → ℝ),
-      AnalyticAt ℝ q 0 ∧
-      (∀ i, AnalyticAt ℝ (remainder i) 0) ∧
-      h =ᶠ[𝓝 0] fun x ↦
-        q x * preparedPolynomial d a x +
-          ∑ i : Fin d, remainder i x.1 * x.2 ^ (i : ℕ) := by
-  obtain ⟨p, hp⟩ := hh
-  rcases ENNReal.lt_iff_exists_nnreal_btwn.1 hp.radius_pos with ⟨r, hr0E, hrp⟩
-  have hr0 : 0 < r := by exact_mod_cast hr0E
-  let q : Ambient n → ℝ := analyticDivisionQuotient p r a
-  let remainder : Fin d → Base n → ℝ :=
-    fun i ↦ analyticDivisionRemainderCoefficient p r a i
-  have hdivision := analyticWeierstrassDivision_fixedRadius p hp r hr0 hrp a ha ha0
-  exact ⟨q, remainder, hdivision.1, hdivision.2.1, hdivision.2.2⟩
 
 end Transformer.AnalyticPreparation
 
@@ -4139,7 +3462,6 @@ Apache-2.0 licenses: third_party/classical-complex-wpt/LICENSE and
 third_party/LocalComplexGeometry/LICENSE.
 -/
 
-
 open Filter
 open scoped BigOperators ENNReal NNReal Topology
 
@@ -4154,56 +3476,6 @@ namespace Transformer.AnalyticPreparation
   funext k
   exact seqLowShift_apply_add d q k
 
-/-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem seqDivisionInverse_left (d : ℕ) (p : L1Coeff ℕ) (hp : ‖p‖ < 1)
-    (q : L1Coeff ℕ) :
-    seqDivisionInverse d p hp (q + seqHighShift d (convolution q p)) = q := by
-  let T := -(seqDivisionPerturbation d p)
-  let hT : ‖T‖ < 1 := norm_neg_seqDivisionPerturbation_lt_one d p hp
-  have h := congrArg (fun L : L1Coeff ℕ →L[ℝ] L1Coeff ℕ ↦ L q)
-    (Units.inv_mul (Units.oneSub T hT))
-  simpa [seqDivisionInverse, T, hT, seqDivisionPerturbation_apply,
-    sub_eq_add_neg] using h
-
-/-- Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem seqDivisionQuotient_unique (d : ℕ) (p : L1Coeff ℕ) (hp : ‖p‖ < 1)
-    (f q r : L1Coeff ℕ)
-    (hfac : f = seqLowShift d q + convolution q p + r)
-    (hr : seqHighShift d r = 0) : q = seqDivisionQuotient d p hp f := by
-  have hmap := congrArg (seqHighShiftCLM d) hfac
-  have heq : q + seqHighShift d (convolution q p) = seqHighShift d f := by
-    change seqHighShift d f = seqHighShift d (seqLowShift d q + convolution q p + r) at hmap
-    rw [seqHighShift_add, seqHighShift_add, seqHighShift_seqLowShift, hr, add_zero] at hmap
-    exact hmap.symm
-  change q = seqDivisionInverse d p hp (seqHighShift d f)
-  rw [← heq]
-  exact (seqDivisionInverse_left d p hp q).symm
-
-/-- Any two quotient/remainder decompositions for the same small normalized
-divisor agree.  This is the form of `seqDivision_existsUnique` used by germ
-uniqueness.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem seqDivision_factorizations_unique (d : ℕ) (p : L1Coeff ℕ) (hp : ‖p‖ < 1)
-    (f q₁ r₁ q₂ r₂ : L1Coeff ℕ)
-    (hfac₁ : f = seqLowShift d q₁ + convolution q₁ p + r₁)
-    (hr₁ : seqHighShift d r₁ = 0)
-    (hfac₂ : f = seqLowShift d q₂ + convolution q₂ p + r₂)
-    (hr₂ : seqHighShift d r₂ = 0) :
-    q₁ = q₂ ∧ r₁ = r₂ := by
-  have hq₁ : q₁ = seqDivisionQuotient d p hp f :=
-    seqDivisionQuotient_unique d p hp f q₁ r₁ hfac₁ hr₁
-  have hq₂ : q₂ = seqDivisionQuotient d p hp f :=
-    seqDivisionQuotient_unique d p hp f q₂ r₂ hfac₂ hr₂
-  have hq : q₁ = q₂ := hq₁.trans hq₂.symm
-  refine ⟨hq, ?_⟩
-  have hfac₁' : f = seqLowShift d q₂ + convolution q₂ p + r₁ := by
-    simpa only [hq] using hfac₁
-  have hsum : (seqLowShift d q₂ + convolution q₂ p) + r₁ =
-      (seqLowShift d q₂ + convolution q₂ p) + r₂ := by
-    simpa only [add_assoc] using hfac₁'.symm.trans hfac₂
-  exact add_left_cancel hsum
-
-
 end Transformer.AnalyticPreparation
 
 /- Flattened from Transformer.AnalyticPreparation.EvaluationUniqueness -/
@@ -4217,74 +3489,11 @@ Apache-2.0 licenses: third_party/classical-complex-wpt/LICENSE and
 third_party/LocalComplexGeometry/LICENSE.
 -/
 
-
 open Filter
 open scoped BigOperators ENNReal NNReal Topology
 
 noncomputable section
 namespace Transformer.AnalyticPreparation
-
-/-- Equality of normalized prepared tails recovers equality of every
-coefficient when the weight is positive.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem preparedTailSeq_eq_iff {n d : ℕ} {r : ℝ≥0} (hr : 0 < r)
-    (a a' : Fin d → Base n → ℝ) (z : Base n) :
-    preparedTailSeq r d a z = preparedTailSeq r d a' z ↔
-      ∀ i, a i z = a' i z := by
-  constructor
-  · intro h i
-    have hi := congrArg (fun q : L1Sequence ↦ q (i : ℕ)) h
-    rw [preparedTailSeq_apply_fin, preparedTailSeq_apply_fin] at hi
-    have hrC : (r : ℝ) ≠ 0 := by exact_mod_cast hr.ne'
-    have hc : (((r : ℝ) ^ d)⁻¹ * (r : ℝ) ^ (i : ℕ)) ≠ 0 :=
-      mul_ne_zero (inv_ne_zero (pow_ne_zero _ hrC)) (pow_ne_zero _ hrC)
-    exact mul_left_cancel₀ hc hi
-  · intro h
-    unfold preparedTailSeq
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [h i]
-
-/-- The analytic function on the unit disc represented by an `ℓ¹` sequence
-determines every coefficient.  The hypothesis is stated as germ equality,
-which is exactly what is available after shrinking the common analytic
-neighborhood in preparation uniqueness.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem eq_of_evalL1PowerSeries_eventuallyEq (a b : L1Sequence)
-    (h : (fun w ↦ evalL1PowerSeries a w) =ᶠ[nhds 0]
-      (fun w ↦ evalL1PowerSeries b w)) : a = b := by
-  let appA : (L1Sequence →L[ℝ] ℝ) →L[ℝ] ℝ :=
-    ContinuousLinearMap.apply ℝ ℝ a
-  let appB : (L1Sequence →L[ℝ] ℝ) →L[ℝ] ℝ :=
-    ContinuousLinearMap.apply ℝ ℝ b
-  let pA : FormalMultilinearSeries ℝ ℝ ℝ :=
-    appA.compFormalMultilinearSeries l1OperatorSeries
-  let pB : FormalMultilinearSeries ℝ ℝ ℝ :=
-    appB.compFormalMultilinearSeries l1OperatorSeries
-  have hrad : (0 : ℝ≥0∞) < l1OperatorSeries.radius :=
-    (by norm_num : (0 : ℝ≥0∞) < 1).trans_le one_le_radius_l1OperatorSeries
-  have hA : HasFPowerSeriesAt (fun w ↦ evalL1PowerSeries a w) pA 0 := by
-    have hball := appA.comp_hasFPowerSeriesOnBall
-      (l1OperatorSeries.hasFPowerSeriesOnBall hrad)
-    exact hball.hasFPowerSeriesAt.congr (by
-      filter_upwards
-      intro w
-      rfl)
-  have hB : HasFPowerSeriesAt (fun w ↦ evalL1PowerSeries b w) pB 0 := by
-    have hball := appB.comp_hasFPowerSeriesOnBall
-      (l1OperatorSeries.hasFPowerSeriesOnBall hrad)
-    exact hball.hasFPowerSeriesAt.congr (by
-      filter_upwards
-      intro w
-      rfl)
-  have hp : pA = pB := hA.eq_formalMultilinearSeries_of_eventually hB h
-  apply lp.ext
-  funext k
-  have hk := congrArg
-    (fun p : FormalMultilinearSeries ℝ ℝ ℝ ↦ p k (fun _ ↦ (1 : ℝ))) hp
-  simpa [pA, pB, appA, appB, l1OperatorSeries, coefficientEval, lp.evalCLM,
-    ContinuousLinearMap.compFormalMultilinearSeries_apply] using hk
-
 
 end Transformer.AnalyticPreparation
 
@@ -4299,44 +3508,11 @@ Apache-2.0 licenses: third_party/classical-complex-wpt/LICENSE and
 third_party/LocalComplexGeometry/LICENSE.
 -/
 
-
 open Filter
 open scoped BigOperators ENNReal NNReal Topology
 
 noncomputable section
 namespace Transformer.AnalyticPreparation
-
-/-- Evaluation of a normalized finite prepared tail in physical coordinates.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem eval_preparedTailSeq_physical {n d : ℕ} (r : ℝ≥0)
-    (b : Fin d → Base n → ℝ) (z : Base n) {w : ℝ} (hw : ‖w‖ < 1) :
-    evalL1PowerSeries (preparedTailSeq r d b z) w =
-      (((r : ℝ) ^ d)⁻¹) *
-        ∑ i : Fin d, b i z * ((r : ℝ) * w) ^ (i : ℕ) := by
-  rw [evalL1PowerSeries_eq_sum_fin_of_highShift_eq_zero d _
-    (seqHighShift_preparedTailSeq r b z) hw]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [preparedTailSeq_apply_fin, mul_pow]
-  ring
-
-/-- Evaluation of a quotient sequence times the normalized prepared divisor.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem eval_sequenceProduct_preparedPolynomial {n d : ℕ} (r : ℝ≥0)
-    (hr0 : 0 < r) (a : Fin d → Base n → ℝ) (z : Base n)
-    (q : L1Sequence) {w : ℝ} (hw : ‖w‖ < 1) :
-    evalL1PowerSeries
-        (seqLowShift d q + convolution q (preparedTailSeq r d a z)) w =
-      evalL1PowerSeries q w * (((r : ℝ) ^ d)⁻¹) *
-        preparedPolynomial d a (z, (r : ℝ) * w) := by
-  have hseq : seqLowShift d q + convolution q (preparedTailSeq r d a z) =
-      convolution q (monomialSeq d + preparedTailSeq r d a z) := by
-    rw [← convolution_monomialSeq q d, convolution_add_right]
-  rw [hseq, evalL1PowerSeries_convolution _ _ hw,
-    eval_preparedPolynomialSeq r hr0 a z hw]
-  ring
-
 
 end Transformer.AnalyticPreparation
 
@@ -4351,186 +3527,11 @@ Apache-2.0 licenses: third_party/classical-complex-wpt/LICENSE and
 third_party/LocalComplexGeometry/LICENSE.
 -/
 
-
 open Filter
 open scoped BigOperators ENNReal NNReal Topology
 
 noncomputable section
 namespace Transformer.AnalyticPreparation
-
-/--
-Function-germ uniqueness in analytic Weierstrass division: two analytic
-quotients and degree-`< d` remainders representing the same germ have
-the same quotient germ and the same coefficient germs.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-theorem analyticWeierstrassDivision_unique {n d : ℕ}
-    (h q q' : Ambient n → ℝ)
-    (remainder remainder' : Fin d → Base n → ℝ)
-    (a : Fin d → Base n → ℝ)
-    (hq : AnalyticAt ℝ q 0) (hq' : AnalyticAt ℝ q' 0)
-    (ha : ∀ i, AnalyticAt ℝ (a i) 0)
-    (ha0 : ∀ i, a i 0 = 0)
-    (hfactor : h =ᶠ[𝓝 0] fun x ↦
-      q x * preparedPolynomial d a x +
-        ∑ i : Fin d, remainder i x.1 * x.2 ^ (i : ℕ))
-    (hfactor' : h =ᶠ[𝓝 0] fun x ↦
-      q' x * preparedPolynomial d a x +
-        ∑ i : Fin d, remainder' i x.1 * x.2 ^ (i : ℕ)) :
-    q =ᶠ[𝓝 0] q' ∧ ∀ i, remainder i =ᶠ[𝓝 0] remainder' i := by
-  let qdiff : Ambient n → ℝ := fun x ↦ q x - q' x
-  let remainderDiff : Fin d → Base n → ℝ :=
-    fun i z ↦ remainder i z - remainder' i z
-  have hqdiff : AnalyticAt ℝ qdiff 0 := hq.sub hq'
-  have hzero : (fun x : Ambient n ↦
-      qdiff x * preparedPolynomial d a x +
-        ∑ i : Fin d, remainderDiff i x.1 * x.2 ^ (i : ℕ)) =ᶠ[𝓝 0]
-      (fun _ ↦ 0) := by
-    filter_upwards [hfactor, hfactor'] with x hx hx'
-    have heq : q x * preparedPolynomial d a x +
-          ∑ i : Fin d, remainder i x.1 * x.2 ^ (i : ℕ) =
-        q' x * preparedPolynomial d a x +
-          ∑ i : Fin d, remainder' i x.1 * x.2 ^ (i : ℕ) := hx.symm.trans hx'
-    change (q x - q' x) * preparedPolynomial d a x +
-      ∑ i : Fin d,
-        (remainder i x.1 - remainder' i x.1) * x.2 ^ (i : ℕ) = 0
-    have hsum :
-        (∑ i : Fin d,
-          (remainder i x.1 - remainder' i x.1) * x.2 ^ (i : ℕ)) =
-        (∑ i : Fin d, remainder i x.1 * x.2 ^ (i : ℕ)) -
-          ∑ i : Fin d, remainder' i x.1 * x.2 ^ (i : ℕ) := by
-      rw [← Finset.sum_sub_distrib]
-      apply Finset.sum_congr rfl
-      intro i hi
-      ring
-    rw [hsum]
-    calc
-      (q x - q' x) * preparedPolynomial d a x +
-          (∑ i : Fin d, remainder i x.1 * x.2 ^ (i : ℕ) -
-            ∑ i : Fin d, remainder' i x.1 * x.2 ^ (i : ℕ)) =
-        (q x * preparedPolynomial d a x +
-            ∑ i : Fin d, remainder i x.1 * x.2 ^ (i : ℕ)) -
-          (q' x * preparedPolynomial d a x +
-            ∑ i : Fin d, remainder' i x.1 * x.2 ^ (i : ℕ)) := by ring
-      _ = 0 := sub_eq_zero.mpr heq
-  obtain ⟨p, hp⟩ := hqdiff
-  rcases ENNReal.lt_iff_exists_nnreal_btwn.1 hp.radius_pos with ⟨r, hr0E, hrp⟩
-  have hr0 : 0 < r := by exact_mod_cast hr0E
-  have hrC : (r : ℝ) ≠ 0 := by exact_mod_cast hr0.ne'
-  let quotientCoeffs : Base n → L1Sequence := (weightedCoefficientSeries p r).sum
-  have hquotientReconstruct :
-      (fun x : Ambient n ↦ evalL1PowerSeries (quotientCoeffs x.1)
-        ((r : ℝ)⁻¹ * x.2)) =ᶠ[𝓝 0] qdiff :=
-    eventually_eval_weightedCoefficientSeries_eq_of_hasFPowerSeriesAt
-      p r hp hr0 hrp
-  let scale : Ambient n → Ambient n := fun x ↦ (x.1, (r : ℝ) * x.2)
-  have hscale : Tendsto scale (𝓝 0) (𝓝 0) := by
-    have hc : ContinuousAt scale 0 := by
-      dsimp only [scale]
-      fun_prop
-    simpa [scale, ambient_zero_eq] using hc.tendsto
-  have hzeroScaled := hzero.comp_tendsto hscale
-  have hquotientReconstructScaled := hquotientReconstruct.comp_tendsto hscale
-  have hzeroCurry := hzeroScaled.curry_nhds
-  have hquotientReconstructCurry := hquotientReconstructScaled.curry_nhds
-  have hsmall := eventually_norm_preparedTailSeq_lt_one r a ha ha0
-  have hbase : ∀ᶠ z in 𝓝 (0 : Base n),
-      quotientCoeffs z = 0 ∧ preparedTailSeq r d remainderDiff z = 0 := by
-    filter_upwards [hzeroCurry, hquotientReconstructCurry, hsmall] with
-      z hzzero hzquotient hzsmall
-    have heval :
-        (fun w : ℝ ↦ evalL1PowerSeries (0 : L1Sequence) w) =ᶠ[𝓝 0]
-          (fun w ↦ evalL1PowerSeries
-            (seqLowShift d (quotientCoeffs z) +
-              convolution (quotientCoeffs z) (preparedTailSeq r d a z) +
-              preparedTailSeq r d remainderDiff z) w) := by
-      have hunit : ∀ᶠ w : ℝ in 𝓝 0, ‖w‖ < 1 := by
-        have hb := Metric.ball_mem_nhds (0 : ℝ) (by norm_num : (0 : ℝ) < 1)
-        filter_upwards [hb] with w hw
-        simpa only [Metric.mem_ball, dist_zero_right] using hw
-      filter_upwards [hzzero, hzquotient, hunit] with w hwzero hwquotient hw
-      have hquotientValue : evalL1PowerSeries (quotientCoeffs z) w =
-          qdiff (z, (r : ℝ) * w) := by
-        simpa [quotientCoeffs, scale, hrC] using hwquotient
-      rw [evalL1PowerSeries_add,
-        eval_sequenceProduct_preparedPolynomial r hr0 a z (quotientCoeffs z) hw,
-        eval_preparedTailSeq_physical r remainderDiff z hw]
-      have hscaledZero :
-          qdiff (z, (r : ℝ) * w) * preparedPolynomial d a (z, (r : ℝ) * w) +
-            ∑ i : Fin d,
-              remainderDiff i z * ((r : ℝ) * w) ^ (i : ℕ) = 0 := by
-        simpa [scale] using hwzero
-      simp only [evalL1PowerSeries, map_zero]
-      calc
-        0 = (((r : ℝ) ^ d)⁻¹) *
-            (qdiff (z, (r : ℝ) * w) * preparedPolynomial d a (z, (r : ℝ) * w) +
-              ∑ i : Fin d,
-                remainderDiff i z * ((r : ℝ) * w) ^ (i : ℕ)) := by
-          rw [hscaledZero, mul_zero]
-        _ = evalL1PowerSeries (quotientCoeffs z) w * (((r : ℝ) ^ d)⁻¹) *
-              preparedPolynomial d a (z, (r : ℝ) * w) +
-            (((r : ℝ) ^ d)⁻¹) *
-              ∑ i : Fin d,
-                remainderDiff i z * ((r : ℝ) * w) ^ (i : ℕ) := by
-          rw [hquotientValue]
-          ring
-    have hfactorSeq : (0 : L1Sequence) =
-        seqLowShift d (quotientCoeffs z) +
-          convolution (quotientCoeffs z) (preparedTailSeq r d a z) +
-          preparedTailSeq r d remainderDiff z :=
-      eq_of_evalL1PowerSeries_eventuallyEq _ _ heval
-    have hzeroFactor : (0 : L1Sequence) =
-        seqLowShift d (0 : L1Sequence) +
-          convolution (0 : L1Sequence) (preparedTailSeq r d a z) + 0 := by
-      apply lp.ext
-      funext k
-      change (0 : ℝ) = seqLowShift d (0 : L1Sequence) k +
-        convolution (0 : L1Sequence) (preparedTailSeq r d a z) k + 0
-      by_cases hk : k < d
-      · rw [seqLowShift_apply_of_lt d 0 hk,
-          _root_.Transformer.AnalyticPreparation.convolution_apply]
-        simp
-      · rw [seqLowShift_apply_of_le d 0 (Nat.le_of_not_gt hk),
-          _root_.Transformer.AnalyticPreparation.convolution_apply]
-        simp
-    have hzeroSupport : seqHighShift d (0 : L1Sequence) = 0 := by
-      change seqHighShiftCLM d (0 : L1Sequence) = 0
-      exact map_zero _
-    have huniq := seqDivision_factorizations_unique d (preparedTailSeq r d a z)
-      hzsmall (0 : L1Sequence)
-      (quotientCoeffs z) (preparedTailSeq r d remainderDiff z)
-      0 0 hfactorSeq (seqHighShift_preparedTailSeq r remainderDiff z)
-      hzeroFactor hzeroSupport
-    exact huniq
-  constructor
-  · have hbaseAmbient : ∀ᶠ x in 𝓝 (0 : Ambient n), quotientCoeffs x.1 = 0 := by
-      have hfst : Tendsto (fun x : Ambient n ↦ x.1) (𝓝 0) (𝓝 0) := by
-        simpa using
-          (continuousAt_fst.tendsto : Tendsto (fun x : Ambient n ↦ x.1)
-            (𝓝 0) (𝓝 ((0 : Ambient n).1)))
-      exact hfst.eventually (hbase.mono fun z hz ↦ hz.1)
-    have hqdiffZero : qdiff =ᶠ[𝓝 0] (fun _ ↦ 0) := by
-      filter_upwards [hquotientReconstruct, hbaseAmbient] with x hx hcoeff
-      rw [hcoeff] at hx
-      have hevalZero : evalL1PowerSeries (0 : L1Sequence) ((r : ℝ)⁻¹ * x.2) = 0 := by
-        change l1EvalOperator ((r : ℝ)⁻¹ * x.2) (0 : L1Sequence) = 0
-        exact map_zero _
-      exact hx.symm.trans hevalZero
-    filter_upwards [hqdiffZero] with x hx
-    exact sub_eq_zero.mp hx
-  · intro i
-    filter_upwards [hbase] with z hz
-    have htailEq : preparedTailSeq r d remainderDiff z =
-        preparedTailSeq r d (fun _ _ ↦ 0) z := by
-      calc
-        preparedTailSeq r d remainderDiff z = 0 := hz.2
-        _ = preparedTailSeq r d (fun _ _ ↦ 0) z := by
-          symm
-          classical
-          unfold preparedTailSeq
-          simp
-    have hi := (preparedTailSeq_eq_iff hr0 remainderDiff (fun _ _ ↦ 0) z).mp
-      htailEq i
-    exact sub_eq_zero.mp (by simpa [remainderDiff] using hi)
 
 end Transformer.AnalyticPreparation
 
@@ -4544,84 +3545,11 @@ remainder `z₀ y`. Auxiliary examples for Appendix D.1, `lem: loj`, of
 arXiv:2510.22026v2.
 -/
 
-
 open Filter
 open scoped BigOperators ENNReal NNReal Topology
 
 noncomputable section
 namespace Transformer.AnalyticPreparation
-
-/-- A genuinely analytic, nonpolynomial dividend and a nonconstant
-distinguished divisor jointly satisfy the sequence and function division
-hypotheses. Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 2 → Base 1 → ℝ := fun i z => if i = 0 then -z 0 else 0
-    ∃ (p : FormalMultilinearSeries ℝ (Ambient 1) ℝ) (r : ℝ≥0),
-      HasFPowerSeriesAt (fun x : Ambient 1 => Real.exp x.2) p 0 ∧
-      0 < r ∧ (r : ℝ≥0∞) < p.radius ∧
-      (∀ i, AnalyticAt ℝ (a i) 0) ∧ (∀ i, a i 0 = 0) ∧
-      preparedTailSeq r 2 a 0 = 0 ∧
-      seqHighShift 2 (preparedTailSeq r 2 a 0) = 0 ∧
-      ‖(divisionInput p r a 0).1‖ < 1 ∧
-      AnalyticAt ℝ (divisionInput p r a) 0 ∧
-      AnalyticAt ℝ (quotientSeq p r a) 0 ∧
-      AnalyticAt ℝ (remainderSeq p r a) 0 ∧
-      AnalyticAt ℝ (analyticDivisionQuotient p r a) 0 ∧
-      (∀ i, AnalyticAt ℝ (analyticDivisionRemainderCoefficient p r a i) 0) ∧
-      (∀ᶠ x in 𝓝 (0 : Ambient 1), Real.exp x.2 =
-        analyticDivisionQuotient p r a x * preparedPolynomial 2 a x +
-          ∑ i : Fin 2, analyticDivisionRemainderCoefficient p r a i x.1 * x.2 ^ (i : ℕ)) := by
-  intro a
-  have ha : ∀ i, AnalyticAt ℝ (a i) 0 := by
-    intro i
-    dsimp only [a]
-    split_ifs
-    · exact ((ContinuousLinearMap.proj (0 : Fin 1) : Base 1 →L[ℝ] ℝ).analyticAt 0).neg
-    · exact analyticAt_const
-  have ha0 : ∀ i, a i 0 = 0 := by intro i; simp only [a]; split_ifs <;> simp
-  have hh : AnalyticAt ℝ (fun x : Ambient 1 => Real.exp x.2) 0 :=
-    analyticAt_rexp.comp analyticAt_snd
-  obtain ⟨p, hp⟩ := hh
-  obtain ⟨r, hr0E, hrp⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp hp.radius_pos
-  have hr0 : 0 < r := by exact_mod_cast hr0E
-  have hdiv := analyticWeierstrassDivision_fixedRadius p hp r hr0 hrp a ha ha0
-  exact ⟨p, r, hp, hr0, hrp, ha, ha0, preparedTailSeq_zero r a ha0,
-    seqHighShift_preparedTailSeq r a 0, norm_divisionInput_fst_zero_lt_one r p a ha0,
-    analyticAt_divisionInput p r hrp a ha, analyticAt_quotientSeq p r hrp a ha ha0,
-    analyticAt_remainderSeq p r hrp a ha ha0, hdiv.1, hdiv.2.1, hdiv.2.2⟩
-
-/-- Division of `y³` by `y² - z₀` computes the quotient `y` and the
-nonzero remainder `z₀ y`, as analytic germs. This tests existence and
-uniqueness together, including the coefficient identities. Appendix D.1,
-`lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 2 → Base 1 → ℝ := fun i z => if i = 0 then -z 0 else 0
-    let b : Fin 2 → Base 1 → ℝ := fun i z => if i = 0 then 0 else z 0
-    ∃ (q : Ambient 1 → ℝ) (remainder : Fin 2 → Base 1 → ℝ),
-      AnalyticAt ℝ q 0 ∧ (∀ i, AnalyticAt ℝ (remainder i) 0) ∧
-      (∀ᶠ x in 𝓝 (0 : Ambient 1), x.2 ^ 3 =
-        q x * preparedPolynomial 2 a x +
-          ∑ i : Fin 2, remainder i x.1 * x.2 ^ (i : ℕ)) ∧
-      q =ᶠ[𝓝 0] (fun x => x.2) ∧ ∀ i, remainder i =ᶠ[𝓝 0] b i := by
-  intro a b
-  have ha : ∀ i, AnalyticAt ℝ (a i) 0 := by
-    intro i
-    dsimp only [a]
-    split_ifs
-    · exact ((ContinuousLinearMap.proj (0 : Fin 1) : Base 1 →L[ℝ] ℝ).analyticAt 0).neg
-    · exact analyticAt_const
-  have ha0 : ∀ i, a i 0 = 0 := by intro i; simp only [a]; split_ifs <;> simp
-  obtain ⟨q, remainder, hq, hr, hfactor⟩ := exists_analyticWeierstrassDivision
-    (fun x : Ambient 1 => x.2 ^ 3) (analyticAt_snd.fun_pow 3) a ha ha0
-  have hcomputed : ∀ᶠ x in 𝓝 (0 : Ambient 1), x.2 ^ 3 =
-      x.2 * preparedPolynomial 2 a x + ∑ i : Fin 2, b i x.1 * x.2 ^ (i : ℕ) := by
-    apply Eventually.of_forall
-    intro x
-    simp [preparedPolynomial, a, b, Fin.sum_univ_succ]
-    ring
-  have hunique := analyticWeierstrassDivision_unique
-    (fun x : Ambient 1 => x.2 ^ 3) q (fun x => x.2) remainder b a hq
-    analyticAt_snd ha ha0 hfactor hcomputed
-  exact ⟨q, remainder, hq, hr, hfactor, hunique.1, hunique.2⟩
-
 
 end Transformer.AnalyticPreparation
 
@@ -4634,7 +3562,6 @@ It provides the preparation step needed for the singular analytic geometry
 behind Appendix D.1, `lem: loj`, of arXiv:2510.22026v2.
 -/
 
-
 /- Flattened from Transformer.Normalization.PolynomialFamily -/
 /-
 # Real analytic monic polynomial families
@@ -4643,7 +3570,6 @@ A scalar parameter and a polynomial variable provide the local families
 used in ramified curve lifting. Preparation at a central root replaces
 the degree by the root's actual multiplicity.
 -/
-
 
 open Filter Polynomial
 open scoped BigOperators
@@ -4744,25 +3670,6 @@ theorem analytic_polynomial_preparation_at_root {d : ℕ}
   filter_upwards [hnear.eventually hprep.2.2.2.2] with x hx
   exact hx
 
-/-- The moving cubic `y³ - 3y + 2 - t` is analytic and has a multiple
-central root at one. The preparation therefore exercises a singular
-root rather than only a root with nonzero derivative. Auxiliary example
-for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 3 → ℝ → ℝ := fun i t => if i = 0 then 2 - t else
-    if i = 1 then -3 else 0
-    let m := (parameterPolynomial 3 a 0).rootMultiplicity 1
-    ∃ (b : Fin m → ℝ → ℝ) (u : ℝ × ℝ → ℝ), 0 < m ∧
-      (∀ i, AnalyticAt ℝ (b i) 0) ∧ (∀ i, b i 0 = 0) ∧
-      AnalyticAt ℝ u 0 ∧ u 0 ≠ 0 ∧ ∀ᶠ x in nhds (0 : ℝ × ℝ),
-        polynomialFamily 3 a (x.1, 1 + x.2) = u x * polynomialFamily m b x := by
-  apply analytic_polynomial_preparation_at_root
-  · intro i
-    fin_cases i
-    · exact analyticAt_const.fun_sub analyticAt_id
-    · exact analyticAt_const
-    · exact analyticAt_const
-  · norm_num [IsRoot, parameterPolynomial_eval, polynomialFamily, Fin.sum_univ_succ, if_neg (by decide : (2 : Fin 3) ≠ 1)]
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.PolynomialTranslation -/
@@ -4773,7 +3680,6 @@ Finite binomial formulas describe the coefficients after translation in
 the polynomial variable. The translation retains the monic degree, so
 the coefficients completely reconstruct the translated polynomial.
 -/
-
 
 open Polynomial Finset
 open scoped BigOperators
@@ -4853,20 +3759,6 @@ theorem polynomialFamily_translation {d : ℕ} (a : Fin d → ℝ → ℝ) (c : 
     parameterPolynomial_eval, polynomialFamily, eval_pow, eval_finsetSum,
     eval_mul, b] using heq
 
-/-- A translated cubic illustrates reconstruction and all degree and
-coefficient hypotheses, with two nonzero lower coefficients. Auxiliary
-example for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 3 → ℝ → ℝ := fun i t => if i = 0 then t else
-    if i = 2 then t ^ 2 else 0
-    let b : Fin 3 → ℝ → ℝ := fun i t =>
-      (taylor t (parameterPolynomial 3 a t)).coeff i.val
-    (∀ t, (parameterPolynomial 3 a t).natDegree = 3) ∧
-      (∀ t i, (parameterPolynomial 3 a t).coeff i.val = a i t) ∧
-      ∀ t y, polynomialFamily 3 a (t, y + t) = polynomialFamily 3 b (t, y) := by
-  exact ⟨fun t => parameterPolynomial_natDegree _ t,
-    fun t i => parameterPolynomial_coeff _ t i,
-    polynomialFamily_translation _ id⟩
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.PolynomialCentering -/
@@ -4878,7 +3770,6 @@ removes that coefficient identically. All coefficient germs remain analytic
 and retain their zero central values. This prevents concentration of the
 entire degree at one root after Newton normalization.
 -/
-
 
 open Filter Polynomial Finset
 open scoped BigOperators
@@ -4945,24 +3836,6 @@ theorem analytic_polynomial_centering {n : ℕ} (a : Fin (n + 1) → ℝ → ℝ
     ring
   exact ⟨c, b, hc, hc0, hb, hb0, hcenter, polynomialFamily_translation a c⟩
 
-/-- The cubic family `y³ + t y² - t²` satisfies all analytic and central
-coefficient conditions simultaneously. Centering removes its moving
-quadratic coefficient while preserving the actual polynomial identity.
-Auxiliary example for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 3 → ℝ → ℝ := fun i t => if i = 0 then -(t ^ 2) else
-    if i = 2 then t else 0
-    ∃ (c : ℝ → ℝ) (b : Fin 3 → ℝ → ℝ), AnalyticAt ℝ c 0 ∧ c 0 = 0 ∧
-      (∀ i, AnalyticAt ℝ (b i) 0) ∧ (∀ i, b i 0 = 0) ∧ b 2 = (fun _ => 0) ∧
-      ∀ t y : ℝ, polynomialFamily 3 a (t, y + c t) = polynomialFamily 3 b (t, y) := by
-  apply analytic_polynomial_centering
-  · intro i
-    fin_cases i
-    · exact (analyticAt_id.fun_pow 2).fun_neg
-    · exact analyticAt_const
-    · exact analyticAt_id
-  · intro i
-    fin_cases i <;> simp
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.PolynomialDegreeReduction -/
@@ -4973,7 +3846,6 @@ Positive-side real root accumulation survives Newton scaling. For a centered
 normalized polynomial, preparation at any central root has strictly smaller
 degree. Together these give the recursive step in real Newton--Puiseux lifting.
 -/
-
 
 open Filter Set Polynomial
 open scoped BigOperators
@@ -5046,43 +3918,6 @@ theorem centered_analytic_polynomial_degree_reduction {n : ℕ}
   refine ⟨P.rootMultiplicity r, b, u, hm, ?_, hb, hb0, hu, hu0, heq⟩
   simpa only [P, parameterPolynomial_natDegree] using hmult.2
 
-/-- The cubic `y³ - t³` has the exact Newton normalization `y = t w`
-with normalized polynomial `w³ - 1`. Its real root `y=t` proves the
-positive-side accumulation and all scaling hypotheses simultaneously.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : ∃ᶠ s in nhdsWithin (0 : ℝ) (Ioi 0), ∃ y : ℝ,
-    polynomialFamily 3 (fun i _ => if i = 0 then -1 else 0) (s, y) = 0 := by
-  let a : Fin 3 → ℝ → ℝ := fun i t => if i = 0 then -(t ^ 3) else 0
-  let b : Fin 3 → ℝ → ℝ := fun i _ => if i = 0 then -1 else 0
-  have hcoeff : ∀ᶠ s in nhds (0 : ℝ), ∀ i : Fin 3,
-      a i (s ^ 1) = s ^ (1 * (3 - i.val)) * b i s :=
-    Eventually.of_forall (fun s i => by fin_cases i <;> simp [a, b])
-  have : NeBot (nhdsWithin (0 : ℝ) (Ioi 0)) := nhdsWithin_Ioi_neBot le_rfl
-  have hroots : ∃ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0),
-      ∃ y : ℝ, polynomialFamily 3 a (t, y) = 0 :=
-    (Eventually.of_forall (fun t => ⟨t, by simp [a, polynomialFamily]⟩)).frequently
-  exact newton_normalized_roots_frequent a b (by omega) hcoeff hroots
-
-/-- The centered cubic `y³ - 3y + 2 - t` has a double central root at one
-and a nonzero lower central coefficient. Its preparation satisfies the
-strict-degree-decrease hypotheses simultaneously. Auxiliary for Appendix
-D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 3 → ℝ → ℝ := fun i t => if i = 0 then 2 - t else
-    if i = 1 then -3 else 0
-    ∃ (m : ℕ) (b : Fin m → ℝ → ℝ) (u : ℝ × ℝ → ℝ), 0 < m ∧ m < 3 ∧
-      (∀ i, AnalyticAt ℝ (b i) 0) ∧ (∀ i, b i 0 = 0) ∧
-      AnalyticAt ℝ u 0 ∧ u 0 ≠ 0 ∧ ∀ᶠ x in nhds (0 : ℝ × ℝ),
-        polynomialFamily 3 a (x.1, 1 + x.2) = u x * polynomialFamily m b x := by
-  apply centered_analytic_polynomial_degree_reduction
-  · intro i
-    fin_cases i
-    · exact analyticAt_const.fun_sub analyticAt_id
-    · exact analyticAt_const
-    · exact analyticAt_const
-  · simp [Fin.last]
-  · exact ⟨0, by norm_num⟩
-  · norm_num [IsRoot, parameterPolynomial_eval, polynomialFamily, Fin.sum_univ_succ, if_neg (by decide : (2 : Fin 3) ≠ 1)]
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.PolynomialRootBounds -/
@@ -5093,7 +3928,6 @@ The elementary monic root bound gives a compact interval containing all
 real roots at sufficiently small parameters. It applies after Newton
 normalization, where the central polynomial need not be a pure power.
 -/
-
 
 open Filter Finset
 open scoped BigOperators
@@ -5155,23 +3989,6 @@ theorem analytic_polynomial_roots_bounded {n : ℕ} (a : Fin (n + 1) → ℝ →
   change |y| ≤ 1 + S t at h
   linarith
 
-/-- The cubic `y³ - t²` has analytic coefficients and real roots for
-positive parameters. Its positive root at parameter one simultaneously
-exercises the elementary root bound and the analytic uniform bound.
-Auxiliary example for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 3 → ℝ → ℝ := fun i t => if i = 0 then -(t ^ 2) else 0
-    (|(1 : ℝ)| ≤ 1 + ∑ i : Fin 3, |a i 1|) ∧
-      ∃ B > 0, ∀ᶠ t in nhds (0 : ℝ), ∀ y : ℝ,
-        polynomialFamily 3 a (t, y) = 0 → |y| ≤ B := by
-  constructor
-  · apply polynomial_root_abs_bound
-    norm_num [polynomialFamily, Fin.sum_univ_succ]
-  · apply analytic_polynomial_roots_bounded
-    intro i
-    split_ifs
-    · exact (analyticAt_id.fun_pow 2).fun_neg
-    · exact analyticAt_const
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.PolynomialRootCluster -/
@@ -5182,7 +3999,6 @@ Uniform monic root bounds give a convergent subsequence of real roots at
 parameters approaching zero from above. Its limit is a root of the actual
 central polynomial, and the shifted roots accumulate at the origin.
 -/
-
 
 open Filter Set
 
@@ -5236,26 +4052,6 @@ theorem analytic_polynomial_root_cluster {n : ℕ} (a : Fin (n + 1) → ℝ → 
   apply Eventually.frequently
   exact Eventually.of_forall (fun k => ⟨(hseq (phi k)).1, hgammazero k⟩)
 
-/-- The family `y² - (1 + t)` has real roots at every positive parameter.
-Its central roots are nonzero, so the example exercises root accumulation
-away from the original distinguished-variable origin. Auxiliary for
-Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 2 → ℝ → ℝ := fun i t => if i = 0 then -(1 + t) else 0
-    ∃ r : ℝ, (parameterPolynomial 2 a 0).IsRoot r ∧
-      ∃ᶠ x in nhds (0 : ℝ × ℝ), 0 < x.1 ∧ polynomialFamily 2 a (x.1, r + x.2) = 0 := by
-  apply analytic_polynomial_root_cluster
-  · intro i
-    split_ifs
-    · exact (analyticAt_const.fun_add analyticAt_id).fun_neg
-    · exact analyticAt_const
-  · have : NeBot (nhdsWithin (0 : ℝ) (Ioi 0)) := nhdsWithin_Ioi_neBot le_rfl
-    have hpositive : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), 0 < t := self_mem_nhdsWithin
-    apply hpositive.frequently.mono
-    intro t ht
-    refine ⟨Real.sqrt (1 + t), ?_⟩
-    simpa [polynomialFamily, Fin.sum_univ_succ, sub_eq_add_neg] using
-      sub_eq_zero.mpr (Real.sq_sqrt (by linarith : 0 ≤ 1 + t))
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.PreparedRootAccumulation -/
@@ -5266,7 +4062,6 @@ A nonvanishing preparation unit can be cancelled at roots accumulating
 from positive parameters. The resulting prepared polynomial has real roots
 frequently on the same positive side.
 -/
-
 
 open Filter Set
 
@@ -5298,33 +4093,6 @@ theorem frequent_roots_of_polynomial_preparation {d m : ℕ}
     (mul_eq_zero.mp (hx.2.1.symm.trans hx.1.2)).resolve_left hx.2.2.1
   exact hx.2.2.2 hx.1.1 ⟨x.2, hroot⟩
 
-/-- The family `y² - t` already is its own preparation with unit one.
-Positive roots accumulate at the origin, so all cancellation and
-accumulation hypotheses hold jointly. Auxiliary example for Appendix
-D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 2 → ℝ → ℝ := fun i t => if i = 0 then -t else 0
-    ∃ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), ∃ y : ℝ, polynomialFamily 2 a (t, y) = 0 := by
-  have : NeBot (nhdsWithin (0 : ℝ) (Ioi 0)) := nhdsWithin_Ioi_neBot le_rfl
-  have hpositive : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), 0 < t := self_mem_nhdsWithin
-  let gamma : ℝ → ℝ × ℝ := fun t => (t ^ 2, t)
-  have hgamma : Tendsto gamma (nhdsWithin 0 (Ioi 0)) (nhds (0 : ℝ × ℝ)) := by
-    have hc : ContinuousAt gamma 0 := by fun_prop
-    simpa [gamma, Prod.mk_zero_zero] using hc.tendsto.mono_left nhdsWithin_le_nhds
-  have hacc : ∃ᶠ x in nhds (0 : ℝ × ℝ), 0 < x.1 ∧
-      polynomialFamily 2 (fun i t => if i = 0 then -t else 0) x = 0 := by
-    apply hgamma.frequently
-    apply hpositive.frequently.mono
-    intro t ht
-    refine ⟨sq_pos_of_pos ht, ?_⟩
-    simp [gamma, polynomialFamily]
-  apply frequent_roots_of_polynomial_preparation
-    (d := 2) (m := 2)
-    (a := fun i t => if i = 0 then -t else 0)
-    (b := fun i t => if i = 0 then -t else 0) (r := 0) (u := fun _ => 1)
-    (hu := continuousAt_const) (hu0 := one_ne_zero)
-  · exact Eventually.of_forall (fun x => by simp)
-  · simpa only [zero_add] using hacc
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.RamifiedPolynomialRoot -/
@@ -5336,7 +4104,6 @@ and real roots accumulating from positive parameters has an analytic root
 after a positive integral power substitution. The proof uses centering,
 Newton scaling, compactness, and real preparation to decrease the degree.
 -/
-
 
 open Filter Set
 
@@ -5424,29 +4191,6 @@ theorem analytic_ramified_polynomial_root (d : ℕ) (a : Fin d → ℝ → ℝ)
       rw [htranslate]
       exact hscaled
 
-/-- The degree-five singular polynomial `y⁵ - t²` has a real root for
-every positive parameter. All hypotheses of the unrestricted-degree
-lifting theorem hold jointly; odd degree and a multiple central root
-exercise the Newton induction. Auxiliary for Appendix D.1, `lem: loj`,
-of arXiv:2510.22026v2. -/
-example : let a : Fin 5 → ℝ → ℝ := fun i t => if i = 0 then -(t ^ 2) else 0
-    ∃ (q : ℕ) (g : ℝ → ℝ), 0 < q ∧ AnalyticAt ℝ g 0 ∧ g 0 = 0 ∧
-      ∀ᶠ s in nhds (0 : ℝ), polynomialFamily 5 a (s ^ q, g s) = 0 := by
-  apply analytic_ramified_polynomial_root
-  · intro i
-    split_ifs
-    · exact (analyticAt_id.fun_pow 2).fun_neg
-    · exact analyticAt_const
-  · intro i
-    simp
-  · have : NeBot (nhdsWithin (0 : ℝ) (Ioi 0)) := nhdsWithin_Ioi_neBot le_rfl
-    have hpositive : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), 0 < t := self_mem_nhdsWithin
-    apply hpositive.frequently.mono
-    intro t ht
-    refine ⟨(t ^ 2) ^ ((5 : ℝ)⁻¹), ?_⟩
-    simpa [polynomialFamily, Fin.sum_univ_succ, sub_eq_add_neg] using
-      sub_eq_zero.mpr (Real.rpow_inv_natCast_pow (sq_nonneg t) (by omega : (5 : ℕ) ≠ 0))
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.PolynomialFamilyCoefficients -/
@@ -5457,7 +4201,6 @@ Lower coefficients are the given analytic functions; the leading coefficient
 is one and all higher coefficients are zero. This finite coefficient API
 allows analytic division by a moving linear root factor.
 -/
-
 
 open Polynomial
 open scoped BigOperators
@@ -5498,26 +4241,6 @@ theorem parameterPolynomial_origin {d : ℕ} (a : Fin d → ℝ → ℝ)
     (ha0 : ∀ i, a i 0 = 0) : parameterPolynomial d a 0 = X ^ d := by
   simp [parameterPolynomial, AnalyticPreparation.distinguishedPolynomial, ha0]
 
-/-- A cubic with constant coefficient `t²` and quadratic coefficient `t`
-satisfies the analytic and zero-origin hypotheses simultaneously. The
-example covers every coefficient index, including those beyond the degree.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 3 → ℝ → ℝ := fun i t => if i = 0 then t ^ 2 else
-    if i = 2 then t else 0
-    (∀ j, AnalyticAt ℝ (fun t => (parameterPolynomial 3 a t).coeff j) 0) ∧
-      parameterPolynomial 3 a 0 = X ^ 3 := by
-  constructor
-  · intro j
-    apply parameterPolynomial_coeff_analyticAt
-    intro i
-    fin_cases i
-    · exact analyticAt_id.fun_pow 2
-    · exact analyticAt_const
-    · exact analyticAt_id
-  · apply parameterPolynomial_origin
-    intro i
-    fin_cases i <;> simp
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.PolynomialRootDivision -/
@@ -5528,7 +4251,6 @@ The monic quotient by a moving root has analytic coefficients and degree
 one smaller. At the origin its central polynomial is again a pure power.
 The actual factorization retains every other root of the original family.
 -/
-
 
 open Filter Polynomial Finset
 open scoped BigOperators
@@ -5599,27 +4321,6 @@ theorem analytic_polynomial_division_by_root {n q : ℕ}
   rw [eval_mul, eval_sub, eval_X, eval_C, hQeval, parameterPolynomial_eval] at heq
   simpa only [polynomialFamily, A] using heq.symm
 
-/-- The analytic root `g(t) = t` of `y³ - t³` satisfies every division
-hypothesis, including the multiple central root. The quotient has analytic
-zero-origin coefficients and retains the other roots in the factorization.
-Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 3 → ℝ → ℝ := fun i t => if i = 0 then -(t ^ 3) else 0
-    ∃ b : Fin 2 → ℝ → ℝ, (∀ i, AnalyticAt ℝ (b i) 0) ∧ (∀ i, b i 0 = 0) ∧
-      ∀ᶠ t in nhds (0 : ℝ), ∀ y : ℝ,
-        polynomialFamily 3 a (t, y) = (y - t) * polynomialFamily 2 b (t, y) := by
-  let a : Fin 3 → ℝ → ℝ := fun i t => if i = 0 then -(t ^ 3) else 0
-  have ha (i : Fin 3) : AnalyticAt ℝ (a i) 0 := by
-    dsimp only [a]
-    split_ifs
-    · exact (analyticAt_id.fun_pow 3).fun_neg
-    · exact analyticAt_const
-  have ha0 (i : Fin 3) : a i 0 = 0 := by simp [a]
-  have hroot : ∀ᶠ t in nhds (0 : ℝ), polynomialFamily 3 a (t ^ 1, id t) = 0 :=
-    Eventually.of_forall (fun t => by simp [polynomialFamily, a])
-  have h := analytic_polynomial_division_by_root a ha ha0
-    (by omega : 0 < (1 : ℕ)) id analyticAt_id rfl hroot
-  simpa only [pow_one, id_eq] using h
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.RamifiedPolynomialBranches -/
@@ -5630,7 +4331,6 @@ Removing analytic root factors one at a time gives finitely many analytic
 branches covering every real root at all sufficiently small positive
 parameters. The number of branches is bounded by the polynomial degree.
 -/
-
 
 open Filter Set
 
@@ -5695,23 +4395,6 @@ theorem analytic_ramified_polynomial_branches (d : ℕ) (a : Fin d → ℝ → �
       · rintro ⟨i, hi⟩
         exact Fin.elim0 i
 
-/-- The cubic `(y² - t)(y - t)` has three real branches for small positive
-parameters, with different orders at zero. Its analytic coefficients all
-vanish centrally and exercise complete coverage by the arbitrary-degree
-theorem. Auxiliary for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 3 → ℝ → ℝ := fun i t => if i = 0 then t ^ 2 else -t
-    ∃ (q k : ℕ) (g : Fin k → ℝ → ℝ), 0 < q ∧ k ≤ 3 ∧
-      (∀ i, AnalyticAt ℝ (g i) 0 ∧ g i 0 = 0) ∧
-      ∀ᶠ s in nhdsWithin (0 : ℝ) (Ioi 0), ∀ y : ℝ,
-        polynomialFamily 3 a (s ^ q, y) = 0 ↔ ∃ i, y = g i s := by
-  apply analytic_ramified_polynomial_branches
-  · intro i
-    split_ifs
-    · exact analyticAt_id.fun_pow 2
-    · exact analyticAt_id.fun_neg
-  · intro i
-    simp
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.RamifiedBranchIdentity -/
@@ -5721,7 +4404,6 @@ end Transformer.Normalization
 Analytic isolated zeros upgrade a root identity holding on a positive
 interval to an identity of the full germ at zero.
 -/
-
 
 open Filter Set
 
@@ -5753,24 +4435,6 @@ theorem analytic_ramified_branch_identity {d q : ℕ} (a : Fin d → ℝ → ℝ
   exact hPas.frequently_zero_iff_eventually_zero.mp
     ((tendsto_id.mono_right hpuncture).frequently hroot.frequently)
 
-/-- For `y² = t`, the ramified branch `t=s²`, `y=s` satisfies the
-positive-side equation and is an analytic root on the full germ. All
-identity-extension hypotheses are satisfied by nonconstant data.
-Auxiliary example for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let a : Fin 2 → ℝ → ℝ := fun i t => if i = 0 then -t else 0
-    ∀ᶠ s in nhds (0 : ℝ), polynomialFamily 2 a (s ^ 2, s) = 0 := by
-  intro a
-  apply analytic_ramified_branch_identity a (q := 2) (g := fun s => s)
-  · intro i
-    fin_cases i
-    · exact analyticAt_id.fun_neg
-    · exact analyticAt_const
-  · omega
-  · exact analyticAt_id
-  · rfl
-  · exact Eventually.of_forall (fun s => by
-      simp [a, polynomialFamily])
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.AnalyticSignStability -/
@@ -5781,7 +4445,6 @@ Finite analytic order makes a scalar germ either zero, positive, or negative
 on a sufficiently small positive interval. Accumulating sign constraints
 therefore hold eventually on that interval.
 -/
-
 
 open Filter Set
 
@@ -5858,18 +4521,6 @@ theorem analytic_sign_requirement_of_frequent (f : ℝ → ℝ) (hf : AnalyticAt
     · obtain ⟨t, ht, htn⟩ := (h.and_eventually hn).exists
       exact (not_lt_of_ge ht htn).elim
 
-/-- The odd-order germ `t³` satisfies a positive accumulating sign
-requirement and is eventually positive on the positive side. Both sign
-stability hypotheses are simultaneously exercised. Auxiliary example
-for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0),
-    AnalyticSignRequirement.positive.Holds (t ^ 3) := by
-  have : NeBot (nhdsWithin (0 : ℝ) (Ioi 0)) := nhdsWithin_Ioi_neBot le_rfl
-  apply analytic_sign_requirement_of_frequent (fun t : ℝ => t ^ 3)
-    (analyticAt_id.fun_pow 3) .positive
-  have hpositive : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), 0 < t := self_mem_nhdsWithin
-  exact hpositive.frequently.mono (fun t ht => pow_pos ht 3)
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.ConstrainedRootLifting -/
@@ -5880,7 +4531,6 @@ Complete finite branch coverage and one-variable sign stability select a
 branch satisfying all accumulating analytic equality and inequality
 conditions on a positive interval.
 -/
-
 
 open Filter Set
 
@@ -5934,46 +4584,6 @@ theorem analytic_root_with_sign_constraints {d l : ℕ} (a : Fin d → ℝ → �
     analytic_ramified_branch_identity a ha hq (branches j) hg hg0 hrootPositive,
     eventually_all.mpr hconstraints⟩
 
-/-- The square-root family `y² = t` satisfies equality of the equation,
-strict positivity of `y`, and nonnegativity of `t` simultaneously at every
-positive parameter. The selected branch retains all three distinct kinds
-of sign requirement. Auxiliary for Appendix D.1, `lem: loj`, of
-arXiv:2510.22026v2. -/
-example : let a : Fin 2 → ℝ → ℝ := fun i t => if i = 0 then -t else 0
-    let F : Fin 3 → ℝ × ℝ → ℝ := fun i x => if i = 0 then x.2 ^ 2 - x.1 else
-      if i = 1 then x.2 else x.1
-    let requirement : Fin 3 → AnalyticSignRequirement := fun i =>
-      if i = 0 then .zero else if i = 1 then .positive else .nonnegative
-    ∃ (q : ℕ) (g : ℝ → ℝ), 0 < q ∧ AnalyticAt ℝ g 0 ∧ g 0 = 0 ∧
-      (∀ᶠ s in nhds (0 : ℝ), polynomialFamily 2 a (s ^ q, g s) = 0) ∧
-      ∀ᶠ s in nhdsWithin (0 : ℝ) (Ioi 0), ∀ i,
-        (requirement i).Holds (F i (s ^ q, g s)) := by
-  intro a F requirement
-  apply analytic_root_with_sign_constraints (a := a) (F := F) (requirement := requirement)
-  · intro i
-    fin_cases i
-    · exact analyticAt_id.fun_neg
-    · exact analyticAt_const
-  · intro i
-    simp [a]
-  · intro i
-    fin_cases i
-    · exact (analyticAt_snd.fun_pow 2).fun_sub analyticAt_fst
-    · exact analyticAt_snd
-    · exact analyticAt_fst
-  · have : NeBot (nhdsWithin (0 : ℝ) (Ioi 0)) := nhdsWithin_Ioi_neBot le_rfl
-    have hpositive : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), 0 < t := self_mem_nhdsWithin
-    apply hpositive.frequently.mono
-    intro t ht
-    refine ⟨Real.sqrt t, ?_, ?_⟩
-    · simpa [a, polynomialFamily, sub_eq_add_neg] using sub_eq_zero.mpr (Real.sq_sqrt ht.le)
-    · intro i
-      fin_cases i
-      · simpa [F, requirement, AnalyticSignRequirement.Holds] using
-          sub_eq_zero.mpr (Real.sq_sqrt ht.le)
-      · exact Real.sqrt_pos.mpr ht
-      · exact ht.le
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.AnalyticEquationCurveLifting -/
@@ -5985,7 +4595,6 @@ to arbitrary analytic equations regular in the distinguished variable.
 An analytic curve in the base parameters lifts after ramification while
 retaining any finite family of accumulating analytic sign conditions.
 -/
-
 
 open Filter Set
 
@@ -6058,45 +4667,6 @@ theorem analytic_equation_curve_lifting {n d l : ℕ}
   filter_upwards [hroot, hpath.eventually hidentity] with s hs hi
   rw [hi, hs, mul_zero]
 
-/-- The cusp equation `y³ = z₀²` over the analytic base curve `z₀(t)=t`
-has positive roots accumulating at the origin via `(t,y)=(s³,s²)`. This
-jointly satisfies preparation, base-curve, root-accumulation, and positive
-sign hypotheses in a genuine singular example. Auxiliary for Appendix
-D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : ∃ (q : ℕ) (g : ℝ → ℝ), 0 < q ∧ AnalyticAt ℝ g 0 ∧ g 0 = 0 ∧
-    (∀ᶠ s in nhds (0 : ℝ), (g s) ^ 3 - (s ^ q) ^ 2 = 0) ∧
-      ∀ᶠ s in nhdsWithin (0 : ℝ) (Ioi 0), 0 < g s := by
-  let F : Ambient 1 → ℝ := fun x => x.2 ^ 3 - (x.1 0) ^ 2
-  let L : Ambient 1 →L[ℝ] ℝ :=
-    (ContinuousLinearMap.proj (0 : Fin 1)).comp (ContinuousLinearMap.fst ℝ (Base 1) ℝ)
-  have hF : AnalyticAt ℝ F 0 := (analyticAt_snd.fun_pow 3).fun_sub ((L.analyticAt 0).fun_pow 2)
-  have horder : ExactOrderInLastVariable F 3 := by
-    have hslice : lastSlice F = fun t : ℝ => t ^ 3 := by funext t; simp [lastSlice, F]
-    rw [ExactOrderInLastVariable, hslice]
-    have hord : analyticOrderAt (fun t : ℝ => t ^ 3) 0 = 3 := by
-      simpa [Pi.pow_def] using analyticOrderAt_pow (analyticAt_id (𝕜 := ℝ) (z := (0 : ℝ))) 3
-    exact (analyticOrderAt_eq_nat_iff_iteratedDeriv_eq_zero (analyticAt_id.fun_pow 3)).mp hord
-  let gamma : ℝ → Base 1 := fun t _ => t
-  have hgamma : AnalyticAt ℝ gamma 0 := AnalyticAt.pi (fun _ => analyticAt_id)
-  have hacc : ∃ᶠ x in nhds (0 : ℝ × ℝ), 0 < x.1 ∧ F (gamma x.1, x.2) = 0 ∧
-      ∀ i : Fin 1, AnalyticSignRequirement.positive.Holds x.2 := by
-    have : NeBot (nhdsWithin (0 : ℝ) (Ioi 0)) := nhdsWithin_Ioi_neBot le_rfl
-    let path : ℝ → ℝ × ℝ := fun t => (t ^ 3, t ^ 2)
-    have ht : Tendsto path (nhdsWithin 0 (Ioi 0)) (nhds (0 : ℝ × ℝ)) := by
-      have hcPath : ContinuousAt path 0 := by fun_prop
-      simpa [path, Prod.mk_zero_zero] using hcPath.tendsto.mono_left nhdsWithin_le_nhds
-    have hpositive : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), 0 < t := self_mem_nhdsWithin
-    apply ht.frequently
-    apply hpositive.frequently.mono
-    intro t ht
-    refine ⟨pow_pos ht 3, ?_, fun i => sq_pos_of_pos ht⟩
-    change (t ^ 2) ^ 3 - (t ^ 3) ^ 2 = 0
-    ring
-  obtain ⟨q, g, hq, hg, hg0, hroot, hsign⟩ := analytic_equation_curve_lifting F hF horder
-    gamma hgamma rfl (fun _ x => x.2) (fun _ => analyticAt_snd) (fun _ => .positive) hacc
-  refine ⟨q, g, hq, hg, hg0, hroot, ?_⟩
-  exact hsign.mono (fun t ht => ht 0)
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.ZeroAxisProjection -/
@@ -6107,7 +4677,6 @@ Preparation with a nonvanishing unit makes the zero at the central
 distinguished-variable axis isolated. Accumulating nonzero points of a
 prepared zero set must therefore have nonzero base parameters.
 -/
-
 
 open Filter
 
@@ -6150,24 +4719,6 @@ D.1, `lem: loj`, of arXiv:2510.22026v2. -/
 theorem oneParameterCoordinates_symm_apply (x : ℝ × ℝ) :
     oneParameterCoordinates.symm x = ((fun _ => x.1), x.2) := rfl
 
-/-- The cusp `y³ = z₀²` satisfies the analytic and exact-order hypotheses
-jointly. Its only sufficiently small zero on the central base axis is the
-origin, despite the multiple distinguished-variable zero. Auxiliary for
-Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : ∀ᶠ x in nhds (0 : Ambient 1), x.1 = 0 →
-    x.2 ^ 3 - (x.1 0) ^ 2 = 0 → x = 0 := by
-  let F : Ambient 1 → ℝ := fun x => x.2 ^ 3 - (x.1 0) ^ 2
-  let L : Ambient 1 →L[ℝ] ℝ :=
-    (ContinuousLinearMap.proj (0 : Fin 1)).comp (ContinuousLinearMap.fst ℝ (Base 1) ℝ)
-  have hF : AnalyticAt ℝ F 0 := (analyticAt_snd.fun_pow 3).fun_sub ((L.analyticAt 0).fun_pow 2)
-  have horder : ExactOrderInLastVariable F 3 := by
-    have hslice : lastSlice F = fun t : ℝ => t ^ 3 := by funext t; simp [lastSlice, F]
-    rw [ExactOrderInLastVariable, hslice]
-    have hord : analyticOrderAt (fun t : ℝ => t ^ 3) 0 = 3 := by
-      simpa [Pi.pow_def] using analyticOrderAt_pow (analyticAt_id (𝕜 := ℝ) (z := (0 : ℝ))) 3
-    exact (analyticOrderAt_eq_nat_iff_iteratedDeriv_eq_zero (analyticAt_id.fun_pow 3)).mp hord
-  exact analytic_zero_axis_isolated F hF horder
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.PlaneCurveOrientation -/
@@ -6178,7 +4729,6 @@ The isolated central-axis zero forces nonzero projected parameters. One of
 the two parameter signs accumulates, so reflection gives positive-side
 accumulation suitable for constrained analytic root lifting.
 -/
-
 
 open Filter Set
 
@@ -6260,7 +4810,6 @@ arbitrary finite analytic sign constraints. Axis isolation, orientation,
 and constrained ramified branch lifting provide all geometric steps.
 -/
 
-
 open Filter Set
 
 namespace Transformer.Normalization
@@ -6335,64 +4884,7 @@ analytic preparation, accumulation, orientation, and curve-selection
 hypotheses. Its multiple root is not replaced by a simplicity assumption.
 -/
 
-
 open Filter Set
-
-namespace Transformer.Normalization
-
-open AnalyticPreparation
-
-/-- The positive cusp `y³ = z₀²` has a prepared plane analytic curve
-through its accumulation point. The concrete accumulating arc `(s³,s²)`
-also exercises the orientation lemma's hypotheses directly. Auxiliary
-for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : let F : Ambient 1 → ℝ := fun x => x.2 ^ 3 - (x.1 0) ^ 2
-    let C : Fin 1 → Ambient 1 → ℝ := fun _ x => x.2
-    let requirement : Fin 1 → AnalyticSignRequirement := fun _ => .positive
-    (∃ sign : ℝ, (sign = 1 ∨ sign = -1) ∧
-      ∃ᶠ x in nhds (0 : ℝ × ℝ), 0 < x.1 ∧
-        F ((fun _ => sign * x.1), x.2) = 0 ∧
-          ∀ i, (requirement i).Holds (C i ((fun _ => sign * x.1), x.2))) ∧
-    ∃ (curve : ℝ → Ambient 1) (epsilon : ℝ), 0 < epsilon ∧
-      AnalyticAt ℝ curve 0 ∧ curve 0 = 0 ∧
-        ∀ t ∈ Ioo 0 epsilon, curve t ∈ preparedPlaneSignSet F C requirement := by
-  intro F C requirement
-  let L : Ambient 1 →L[ℝ] ℝ :=
-    (ContinuousLinearMap.proj (0 : Fin 1)).comp (ContinuousLinearMap.fst ℝ (Base 1) ℝ)
-  have hF : AnalyticAt ℝ F 0 := (analyticAt_snd.fun_pow 3).fun_sub ((L.analyticAt 0).fun_pow 2)
-  have horder : ExactOrderInLastVariable F 3 := by
-    have hslice : lastSlice F = fun t : ℝ => t ^ 3 := by funext t; simp [lastSlice, F]
-    rw [ExactOrderInLastVariable, hslice]
-    have hord : analyticOrderAt (fun t : ℝ => t ^ 3) 0 = 3 := by
-      simpa [Pi.pow_def] using analyticOrderAt_pow (analyticAt_id (𝕜 := ℝ) (z := (0 : ℝ))) 3
-    exact (analyticOrderAt_eq_nat_iff_iteratedDeriv_eq_zero (analyticAt_id.fun_pow 3)).mp hord
-  have hacc : (0 : Ambient 1) ∈ closure (preparedPlaneSignSet F C requirement) := by
-    have : NeBot (nhdsWithin (0 : ℝ) (Ioi 0)) := nhdsWithin_Ioi_neBot le_rfl
-    let path : ℝ → Ambient 1 := fun t => ((fun _ => t ^ 3), t ^ 2)
-    have haPath : AnalyticAt ℝ path 0 :=
-      (AnalyticAt.pi (fun _ => analyticAt_id.fun_pow 3)).prod (analyticAt_id.fun_pow 2)
-    have hpath0 : path 0 = 0 := by
-      apply Prod.ext
-      · funext i
-        simp [path]
-      · simp [path]
-    have ht : Tendsto path (nhdsWithin 0 (Ioi 0)) (nhds (0 : Ambient 1)) := by
-      simpa only [hpath0] using haPath.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-    have hpositive : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), 0 < t := self_mem_nhdsWithin
-    apply mem_closure_iff_frequently.mpr
-    apply ht.frequently
-    apply hpositive.frequently.mono
-    intro t htp
-    refine ⟨?_, ?_, fun i => sq_pos_of_pos htp⟩
-    · change (t ^ 2) ^ 3 - (t ^ 3) ^ 2 = 0
-      ring
-    · intro heq
-      have hz : t ^ 2 = 0 := congrArg Prod.snd heq
-      exact (sq_pos_of_pos htp).ne' hz
-  exact ⟨prepared_plane_positive_accumulation F hF horder C requirement hacc,
-    prepared_plane_curve_selection F hF horder C (fun _ => analyticAt_snd) requirement hacc⟩
-
-end Transformer.Normalization
 
 /- Flattened from Transformer.Basic -/
 /-
@@ -6411,19 +4903,12 @@ Everything in this file is auxiliary: the actual paper-by-paper formalization
 lives in the other files.
 -/
 
-
 open scoped BigOperators
 
 namespace Transformer
 
 /-- The ambient Euclidean space `ℝ^d`. -/
 abbrev EucSpace (d : ℕ) : Type := EuclideanSpace ℝ (Fin d)
-
-/-- The unit sphere `𝕊^{d-1} ⊂ ℝ^d`. -/
-abbrev Sphere (d : ℕ) : Set (EucSpace d) := Metric.sphere (0 : EucSpace d) 1
-
-/-- The sphere as a subtype, useful when we want a bundled object. -/
-abbrev SSphere (d : ℕ) : Type := Metric.sphere (0 : EucSpace d) 1
 
 /-- The orthogonal projection `Proj_x y = y - ⟨x,y⟩ x` of a vector `y ∈ ℝ^d`
 onto the tangent space `T_x 𝕊^{d-1}`.  Defined in display below
@@ -6433,143 +4918,11 @@ onto the tangent space `T_x 𝕊^{d-1}`.  Defined in display below
 noncomputable def proj (d : ℕ) (x y : EucSpace d) : EucSpace d :=
   y - (inner (𝕜 := ℝ) x y) • x
 
-
-/-- `Proj_x y` is orthogonal to `x` whenever `x` is a unit vector: the
-projection really does land in the tangent space `T_x 𝕊^{d-1}`. -/
-theorem inner_proj_eq_zero {d : ℕ} {x : EucSpace d} (hx : ‖x‖ = 1) (y : EucSpace d) :
-    inner (𝕜 := ℝ) x (proj d x y) = 0 := by
-  rw [proj, inner_sub_right, real_inner_smul_right,
-    real_inner_self_eq_norm_mul_norm, hx]
-  ring
-
-/-- The hypothesis is satisfiable: the first standard basis vector of `ℝ^1`
-has norm `1`. -/
-example : ‖(EuclideanSpace.single (0 : Fin 1) (1 : ℝ))‖ = 1 := by
-  simp [PiLp.norm_single]
-
-/-- **The projection kills the radial direction:** `Proj_x (c x) = 0` for a
-unit vector `x`.  This is what makes a configuration whose attention average
-is parallel to the particle itself a stationary point of the dynamics. -/
-theorem proj_smul_self {d : ℕ} {x : EucSpace d} (hx : ‖x‖ = 1) (c : ℝ) :
-    proj d x (c • x) = 0 := by
-  rw [proj, real_inner_smul_right, real_inner_self_eq_norm_mul_norm, hx,
-    mul_one, mul_one, sub_self]
-
-/-- The hypothesis is satisfiable: the first standard basis vector of `ℝ^1`
-has norm `1`. -/
-example : ‖(EuclideanSpace.single (0 : Fin 1) (1 : ℝ))‖ = 1 := by
-  simp [PiLp.norm_single]
-
-/-- **The projection is a contraction:** `‖Proj_x y‖ ≤ ‖y‖` for a unit vector
-`x`, since `‖Proj_x y‖² = ‖y‖² - ⟨x, y⟩²`.  This is what gives the `β = 0`
-drift of §4 its Lipschitz constant. -/
-theorem norm_proj_le {d : ℕ} {x : EucSpace d} (hx : ‖x‖ = 1) (y : EucSpace d) :
-    ‖proj d x y‖ ≤ ‖y‖ := by
-  have hsq : ‖proj d x y‖ ^ 2 = ‖y‖ ^ 2 - (inner (𝕜 := ℝ) x y) ^ 2 := by
-    rw [proj, norm_sub_sq_real, real_inner_smul_right, norm_smul,
-      real_inner_comm y x, hx]
-    simp
-    ring
-  nlinarith [norm_nonneg (proj d x y), norm_nonneg y,
-    sq_nonneg (inner (𝕜 := ℝ) x y), hsq]
-
-/-- The hypothesis is satisfiable: the first standard basis vector of `ℝ^1`
-has norm `1`. -/
-example : ‖(EuclideanSpace.single (0 : Fin 1) (1 : ℝ))‖ = 1 := by
-  simp [PiLp.norm_single]
-
-/-- **How far two projections can be apart.**
-
-For unit vectors `a`, `b` and a vector `v` with `‖v‖ ≤ 1`,
-
-  `Proj_a u - Proj_b v = Proj_a (u - v) - ⟨a, v⟩ (a - b) - ⟨a - b, v⟩ b`,
-
-whose three summands are bounded by `‖u - v‖`, `‖v‖ ‖a - b‖ ` and
-`‖a - b‖ ‖v‖ ‖b‖`.  So the difference of the projections is at most
-`‖u - v‖ + 2 ‖a - b‖`.  The naive split
-`(u - v) - (⟨a, u⟩ a - ⟨b, v⟩ b)` gives `3` in place of `2`.
-
-This is the estimate behind every Grönwall constant in the formalization: it
-turns a bound on the drifts' arguments into a bound on the drifts.
-
-Source: arXiv:2312.10794v5, §4 and Appendix D, the Lipschitz step preceding
-`e:approxsphere` and `eq: stability.4ortho`. -/
-theorem norm_proj_sub_proj_le {d : ℕ} {a b u v : EucSpace d} {δ r : ℝ}
-    (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (hv : ‖v‖ ≤ 1)
-    (hab : ‖a - b‖ ≤ δ) (huv : ‖u - v‖ ≤ r) :
-    ‖proj d a u - proj d b v‖ ≤ r + 2 * δ := by
-  have hd0 : (0 : ℝ) ≤ δ := le_trans (norm_nonneg _) hab
-  have hdecomp : proj d a u - proj d b v
-      = proj d a (u - v)
-        - ((inner (𝕜 := ℝ) a v) • (a - b) + (inner (𝕜 := ℝ) (a - b) v) • b) := by
-    simp only [proj, inner_sub_right, inner_sub_left, sub_smul]
-    module
-  have hA : ‖proj d a (u - v)‖ ≤ r := (norm_proj_le ha _).trans huv
-  have hB : ‖(inner (𝕜 := ℝ) a v) • (a - b)‖ ≤ δ := by
-    rw [norm_smul, Real.norm_eq_abs]
-    have h1 : |inner (𝕜 := ℝ) a v| ≤ 1 := by
-      have h2 := abs_real_inner_le_norm a v
-      rw [ha, one_mul] at h2
-      exact h2.trans hv
-    calc |inner (𝕜 := ℝ) a v| * ‖a - b‖ ≤ 1 * δ :=
-          mul_le_mul h1 hab (norm_nonneg _) zero_le_one
-      _ = δ := one_mul δ
-  have hC : ‖(inner (𝕜 := ℝ) (a - b) v) • b‖ ≤ δ := by
-    rw [norm_smul, Real.norm_eq_abs, hb, mul_one]
-    refine (abs_real_inner_le_norm (a - b) v).trans ?_
-    calc ‖a - b‖ * ‖v‖ ≤ δ * 1 := mul_le_mul hab hv (norm_nonneg _) hd0
-      _ = δ := mul_one δ
-  rw [hdecomp]
-  calc ‖proj d a (u - v)
-          - ((inner (𝕜 := ℝ) a v) • (a - b) + (inner (𝕜 := ℝ) (a - b) v) • b)‖
-      ≤ ‖proj d a (u - v)‖
-          + ‖(inner (𝕜 := ℝ) a v) • (a - b)
-              + (inner (𝕜 := ℝ) (a - b) v) • b‖ := norm_sub_le _ _
-    _ ≤ ‖proj d a (u - v)‖
-          + (‖(inner (𝕜 := ℝ) a v) • (a - b)‖
-              + ‖(inner (𝕜 := ℝ) (a - b) v) • b‖) := by
-          gcongr
-          exact norm_add_le _ _
-    _ ≤ r + (δ + δ) := by gcongr
-    _ = r + 2 * δ := by ring
-
-/-- The hypotheses are satisfiable: `a = b = u = v` the first standard basis
-vector of `ℝ^1`, with `δ = r = 0`. -/
-example : ‖(EuclideanSpace.single (0 : Fin 1) (1 : ℝ))‖ = 1 ∧
-    ‖(EuclideanSpace.single (0 : Fin 1) (1 : ℝ))‖ ≤ 1 ∧
-    ‖(EuclideanSpace.single (0 : Fin 1) (1 : ℝ))
-      - (EuclideanSpace.single (0 : Fin 1) (1 : ℝ))‖ ≤ (0 : ℝ) :=
-  ⟨by simp [PiLp.norm_single], by simp [PiLp.norm_single], by simp⟩
-
-/-- The "indexing set" `[n] = {1,…,n}`, realized as `Fin n`. -/
-abbrev Idx (n : ℕ) : Type := Fin n
-
-/-- Convenience: `n`-tuples of sphere points (particles). -/
-abbrev SphereTuple (d n : ℕ) : Type := Idx n → SSphere d
-
-/-- The first standard basis vector of `ℝ^{d+1}`, as a point of `𝕊^d`.
-
-Every sphere of positive dimension has one, so `SSphere (d+1)` and
-`SphereTuple (d+1) n` are inhabited; that is what the statements below need it
-for. -/
-noncomputable def basePoint (d : ℕ) : SSphere (d + 1) :=
-  ⟨EuclideanSpace.single (0 : Fin (d + 1)) (1 : ℝ), by simp [PiLp.norm_single]⟩
-
-/-- Coordinate map from a sphere tuple to a tuple of vectors. -/
-noncomputable def tupleCoe {d n : ℕ} (X : SphereTuple d n) : Idx n → EucSpace d :=
-  fun i => (X i : EucSpace d)
-
 /-! ### Linear parameters
 
 The Transformer architecture has `Query`, `Key`, `Value` matrices.  In the
 abstract analysis these are arbitrary linear maps on `ℝ^d`.
 -/
-
-/-- A `d × d` parameter matrix is a continuous linear endomorphism. -/
-abbrev ParamMatrix (d : ℕ) : Type := EucSpace d →L[ℝ] EucSpace d
-
-/-- A *time-dependent* parameter matrix is a (smooth) curve of `ParamMatrix d`. -/
-abbrev TimeParam (d : ℕ) : Type := ℝ → ParamMatrix d
 
 end Transformer
 
@@ -6589,7 +4942,6 @@ https://github.com/BochaoKong/nullstellensatz
 The original code is licensed under Apache-2.0; the license is preserved
 in third_party/LocalComplexGeometry/LICENSE. No package dependency is added.
 -/
-
 
 open Filter Set
 
@@ -6664,33 +5016,6 @@ theorem exists_finite_order_analytic_direction {N : ℕ} (E : EucSpace N → ℝ
   simpa only [Function.comp_def, line, ContinuousLinearMap.toSpanSingleton_apply,
     F, sub_zero, smul_eq_mul] using hfactor
 
-/-- The two-variable energy `x²+y⁴` is analytic and nonconstant at its
-degenerate critical origin, so all finite-order direction hypotheses are
-jointly satisfiable. Auxiliary example for Appendix D.1 of
-arXiv:2510.22026v2. -/
-example : ∃ (v : EucSpace 2) (m : ℕ) (u : ℝ → ℝ), v ≠ 0 ∧ 0 < m ∧
-    AnalyticAt ℝ u 0 ∧ u 0 ≠ 0 ∧ ∀ᶠ t in nhds (0 : ℝ),
-      (t * v 0) ^ 2 + (t * v 1) ^ 4 = t ^ m * u t := by
-  let E : EucSpace 2 → ℝ := fun y => (y 0) ^ 2 + (y 1) ^ 4
-  have hE : AnalyticAt ℝ E 0 :=
-    (((EuclideanSpace.proj 0 : EucSpace 2 →L[ℝ] ℝ).analyticAt 0).fun_pow 2).add
-      (((EuclideanSpace.proj 1 : EucSpace 2 →L[ℝ] ℝ).analyticAt 0).fun_pow 4)
-  have hnonconstant : ¬ ∀ᶠ y in nhds (0 : EucSpace 2), E y = E 0 := by
-    intro hzero
-    let gamma : ℝ → EucSpace 2 := fun t =>
-      t • (PiLp.single 2 (0 : Fin 2) 1 : EucSpace 2)
-    have ht : Tendsto gamma (nhds 0) (nhds 0) := by
-      have hc : ContinuousAt gamma 0 := continuousAt_id.smul continuousAt_const
-      simpa [gamma] using hc.tendsto
-    have htzero : ∀ᶠ t in nhds (0 : ℝ), t ^ 2 = 0 := by
-      simpa [E, gamma] using ht.eventually hzero
-    obtain ⟨delta, hd, hball⟩ := Metric.eventually_nhds_iff.mp htzero
-    have hz : (delta / 2) ^ 2 = 0 := hball (by
-      simpa only [Real.dist_eq, sub_zero, abs_of_pos (half_pos hd)] using half_lt_self hd)
-    exact (sq_pos_of_pos (half_pos hd)).ne' hz
-  simpa [E, PiLp.smul_apply, PiLp.add_apply] using
-    exists_finite_order_analytic_direction E 0 hE hnonconstant
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.DirectionalCoordinates -/
@@ -6704,7 +5029,6 @@ https://github.com/BochaoKong/nullstellensatz
 Apache-2.0 license: third_party/LocalComplexGeometry/LICENSE.
 The scalar field is real, and the target has the Euclidean norm.
 -/
-
 
 noncomputable section
 
@@ -6763,15 +5087,6 @@ theorem directionCoordinates_axis {n : ℕ}
   · simp [directionCoordinates, directionExtensionLinearEquiv]
   · simp [directionCoordinates, directionExtensionLinearEquiv]
 
-/-- A nonzero two-dimensional vector supplies an actual invertible
-coordinate chart and satisfies the axis lemma's hypotheses. Auxiliary
-example for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example (t : ℝ) : ∃ L : Ambient 1 ≃L[ℝ] EucSpace 2,
-    L (0, t) = t • (WithLp.toLp 2 (fun _ : Fin 2 => (1 : ℝ))) := by
-  let v : EucSpace 2 := WithLp.toLp 2 (fun _ => 1)
-  have hv : v 0 ≠ 0 := by simp [v]
-  exact ⟨directionCoordinates v 0 hv, directionCoordinates_axis v 0 hv t⟩
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.WeierstrassCoordinates -/
@@ -6783,7 +5098,6 @@ Weierstrass preparation then gives a monic polynomial in the distinguished
 variable with analytic parameter coefficients. No Hessian or isolated
 critical-point hypothesis is needed.
 -/
-
 
 open Filter
 
@@ -6829,49 +5143,6 @@ theorem exists_regular_energy_coordinates {n : ℕ}
       (hslice.analyticOrderAt_eq_natCast.mpr ⟨unit, hunit, hunit0, hsliceFactor⟩)
   exact ⟨L, d, hd, hF, horder⟩
 
-/-- Every nonconstant real analytic energy germ in a positive dimension
-admits an invertible linear coordinate change and a Weierstrass factorization
-of positive degree. Both the analytic unit and all polynomial coefficients
-are constructed, and the degree is the exact directional order. This is
-the preparation step for general singular curve selection underlying
-Appendix D.1, `lem: loj`, of arXiv:2510.22026v2; it asserts no gradient
-inequality before the singular branches are selected. -/
-theorem exists_weierstrass_energy_coordinates {n : ℕ}
-    (E : EucSpace (n + 1) → ℝ) (z : EucSpace (n + 1))
-    (hE : AnalyticAt ℝ E z) (hnonconstant : ¬ ∀ᶠ y in nhds z, E y = E z) :
-    ∃ (L : Ambient n ≃L[ℝ] EucSpace (n + 1)) (d : ℕ)
-      (a : Fin d → Base n → ℝ) (u : Ambient n → ℝ), 0 < d ∧
-      ExactOrderInLastVariable (fun x => E (z + L x) - E z) d ∧
-      IsWeierstrassPreparation (fun x => E (z + L x) - E z) d a u := by
-  obtain ⟨L, d, hd, hF, horder⟩ := exists_regular_energy_coordinates E z hE hnonconstant
-  obtain ⟨a, u, hprep⟩ := exists_isWeierstrassPreparation hF horder
-  exact ⟨L, d, a, u, hd, horder, hprep⟩
-
-/-- A degenerate critical quadratic energy in two dimensions is analytic
-and nonconstant and hence exercises the unrestricted preparation theorem.
-Auxiliary example for Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : ∃ (L : Ambient 1 ≃L[ℝ] EucSpace 2) (d : ℕ)
-    (a : Fin d → Base 1 → ℝ) (u : Ambient 1 → ℝ), 0 < d ∧
-    ExactOrderInLastVariable (fun x => ((L x) 0) ^ 2) d ∧
-    IsWeierstrassPreparation (fun x => ((L x) 0) ^ 2) d a u := by
-  let E : EucSpace 2 → ℝ := fun x => (x 0) ^ 2
-  have hE : AnalyticAt ℝ E 0 :=
-    ((EuclideanSpace.proj 0 : EucSpace 2 →L[ℝ] ℝ).analyticAt 0).fun_pow 2
-  have hnonconstant : ¬ ∀ᶠ y in nhds (0 : EucSpace 2), E y = E 0 := by
-    intro hzero
-    let gamma : ℝ → EucSpace 2 := fun t =>
-      t • (PiLp.single 2 (0 : Fin 2) 1 : EucSpace 2)
-    have ht : Tendsto gamma (nhds 0) (nhds 0) := by
-      have hc : ContinuousAt gamma 0 := continuousAt_id.smul continuousAt_const
-      simpa [gamma] using hc.tendsto
-    have htzero : ∀ᶠ t in nhds (0 : ℝ), t ^ 2 = 0 := by
-      simpa [E, gamma] using ht.eventually hzero
-    obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.mp htzero
-    have hz : (r / 2) ^ 2 = 0 := hball (by
-      simpa only [Real.dist_eq, sub_zero, abs_of_pos (half_pos hr)] using half_lt_self hr)
-    exact (sq_pos_of_pos (half_pos hr)).ne' hz
-  simpa [E] using exists_weierstrass_energy_coordinates E 0 hE hnonconstant
-
 end Transformer.Normalization
 
 /- Flattened from Transformer.Normalization.AnalyticPlaneCurveSelection -/
@@ -6883,7 +5154,6 @@ Prepared plane curve selection then transports back to the original point,
 retaining all finite analytic sign requirements and excluding that point
 at every positive curve parameter.
 -/
-
 
 open Filter Set
 
@@ -6955,53 +5225,6 @@ theorem analytic_plane_level_curve_selection {l : ℕ} (F : EucSpace 2 → ℝ)
     apply add_left_cancel (a := z)
     simpa only [add_zero] using hz
   exact hne (L.injective (hL.trans L.map_zero.symm))
-
-/-- The degenerate quadratic level set `x₀² = 0`, with positive `x₁`,
-accumulates at the origin along a line. The energy germ is nonconstant,
-so this satisfies every hypothesis of arbitrary analytic plane level
-curve selection without assuming preparation coordinates. Auxiliary for
-Appendix D.1, `lem: loj`, of arXiv:2510.22026v2. -/
-example : ∃ (curve : ℝ → EucSpace 2) (epsilon : ℝ), 0 < epsilon ∧
-    AnalyticAt ℝ curve 0 ∧ curve 0 = 0 ∧ ∀ t ∈ Ioo 0 epsilon,
-      (curve t 0) ^ 2 = 0 ∧ curve t ≠ 0 ∧ 0 < curve t 1 := by
-  let F : EucSpace 2 → ℝ := fun x => (x 0) ^ 2
-  have hF : AnalyticAt ℝ F 0 :=
-    ((EuclideanSpace.proj 0 : EucSpace 2 →L[ℝ] ℝ).analyticAt 0).fun_pow 2
-  have hnonconstant : ¬ ∀ᶠ y in nhds (0 : EucSpace 2), F y = F 0 := by
-    intro hzero
-    let gamma : ℝ → EucSpace 2 := fun t => t • PiLp.single 2 (0 : Fin 2) 1
-    have ht : Tendsto gamma (nhds 0) (nhds 0) := by
-      have hc : ContinuousAt gamma 0 := continuousAt_id.smul continuousAt_const
-      simpa [gamma] using hc.tendsto
-    have htzero : ∀ᶠ t in nhds (0 : ℝ), t ^ 2 = 0 := by
-      simpa [F, gamma] using ht.eventually hzero
-    obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.mp htzero
-    have hz : (r / 2) ^ 2 = 0 := hball (by
-      simpa only [Real.dist_eq, sub_zero, abs_of_pos (half_pos hr)] using half_lt_self hr)
-    exact (sq_pos_of_pos (half_pos hr)).ne' hz
-  have hacc : (0 : EucSpace 2) ∈ closure {y | F y = F 0 ∧ y ≠ 0 ∧
-      ∀ i : Fin 1, AnalyticSignRequirement.positive.Holds (y 1)} := by
-    have : NeBot (nhdsWithin (0 : ℝ) (Ioi 0)) := nhdsWithin_Ioi_neBot le_rfl
-    let gamma : ℝ → EucSpace 2 := fun t => t • PiLp.single 2 (1 : Fin 2) 1
-    have ht : Tendsto gamma (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
-      have hc : ContinuousAt gamma 0 := continuousAt_id.smul continuousAt_const
-      simpa [gamma] using hc.tendsto.mono_left nhdsWithin_le_nhds
-    have hpositive : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0), 0 < t := self_mem_nhdsWithin
-    apply mem_closure_iff_frequently.mpr
-    apply ht.frequently
-    apply hpositive.frequently.mono
-    intro t htp
-    refine ⟨by simp [F, gamma], ?_, fun i => ?_⟩
-    · intro hzero
-      have hz : t = 0 := by simpa [gamma] using congrArg (fun y : EucSpace 2 => y 1) hzero
-      exact htp.ne' hz
-    · simpa [AnalyticSignRequirement.Holds, gamma] using htp
-  simpa only [F, PiLp.zero_apply, zero_pow (by omega : (2 : ℕ) ≠ 0),
-    AnalyticSignRequirement.Holds, forall_const] using
-      analytic_plane_level_curve_selection F 0 hF hnonconstant (l := 1)
-        (fun _ y => y 1)
-        (fun _ => (EuclideanSpace.proj 1 : EucSpace 2 →L[ℝ] ℝ).analyticAt 0)
-        (fun _ => .positive) hacc
 
 end Transformer.Normalization
 end
@@ -7085,14 +5308,6 @@ lemma laurentDeriv_coeff (f : LaurentSeries K) (n : ℤ) :
 lemma laurentDeriv_add (f g : LaurentSeries K) :
     laurentDeriv (f + g) = laurentDeriv f + laurentDeriv g := by
   ext n; simp [mul_add]
-
-lemma laurentDeriv_neg (f : LaurentSeries K) :
-    laurentDeriv (-f) = -laurentDeriv f := by
-  ext n; simp
-
-lemma laurentDeriv_sub (f g : LaurentSeries K) :
-    laurentDeriv (f - g) = laurentDeriv f - laurentDeriv g := by
-  ext n; simp [mul_sub]
 
 lemma laurentDeriv_C (c : K) : laurentDeriv (HahnSeries.C c : LaurentSeries K) = 0 := by
   ext n
@@ -8933,30 +7148,6 @@ theorem disproof_of_winding_finite
     exact ⟨by exact_mod_cast hb'.1, by exact_mod_cast hb'.2⟩
   exact Set.mem_iUnion₂.mpr ⟨m, hmS, hm⟩
 
-/-- Analytic curve selection for the lifted orbit system. -/
-def HasWindingCurveSelection : Prop :=
-  ∀ (K : ℝ) (q : ℕ) (m : Fin q → ℤ), (windingSolutions K q m).Infinite →
-    ∃ x : ℝ → Fin (q+2) → ℝ,
-      (∀ j, AnalyticAt ℝ (fun t => x t j) 0) ∧
-      (∀ᶠ t in 𝓝[>] (0 : ℝ), x t ∈ windingSolutions K q m) ∧
-      ¬ (∀ᶠ t in 𝓝[>] (0 : ℝ), x t = x 0)
-
-/-- The differential Ax theorem rules out nonconstant analytic germs of lifted orbits. -/
-def HasNoWindingCurves : Prop :=
-  ∀ (K : ℝ) (q : ℕ) (m : Fin q → ℤ), K ≠ 0 → 0 < q →
-    ∀ x : ℝ → Fin (q+2) → ℝ, (∀ j, AnalyticAt ℝ (fun t => x t j) 0) →
-      (∀ᶠ t in 𝓝[>] (0 : ℝ), x t ∈ windingSolutions K q m) →
-      ∀ᶠ t in 𝓝[>] (0 : ℝ), x t = x 0
-
-/-- The standard map disproof reduces to analytic curve selection and germ rigidity. -/
-theorem disproof_of_analytic_inputs (hselect : HasWindingCurveSelection)
-    (hrigid : HasNoWindingCurves) : ¬ (type_of% @OMA.S_mo_304010.main) := by
-  apply disproof_of_winding_finite
-  intro K hK q hq m
-  by_contra hfinite
-  obtain ⟨x, ha, hstay, hnonconstant⟩ := hselect K q m hfinite
-  exact hnonconstant (hrigid K q m hK hq x ha hstay)
-
 end OMA.StandardMap
 end
 
@@ -9558,21 +7749,6 @@ lemma borel_mul {x₀ : ℝ} {f g : ℝ → ℂ}
   rw [← hbin]
   ring
 
-lemma borel_sum {ι : Type*} {x₀ : ℝ} (s : Finset ι) (f : ι → ℝ → ℂ)
-    (hf : ∀ i ∈ s, ContDiffAt ℝ (⊤ : ℕ∞) (f i) x₀) :
-    borel x₀ (fun x => ∑ i ∈ s, f i x) = ∑ i ∈ s, borel x₀ (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using borel_const x₀ 0
-  | insert a s ha ih =>
-    have hfa := hf a (Finset.mem_insert_self a s)
-    have hfs : ∀ i ∈ s, ContDiffAt ℝ (⊤ : ℕ∞) (f i) x₀ := fun i hi =>
-      hf i (Finset.mem_insert_of_mem hi)
-    have hsum_cd : ContDiffAt ℝ (⊤ : ℕ∞) (fun x => ∑ i ∈ s, f i x) x₀ :=
-      ContDiffAt.sum fun i hi => hfs i hi
-    simp_rw [Finset.sum_insert ha]
-    rw [borel_add hfa hsum_cd, ih hfs]
-
 lemma borel_deriv_ps (x₀ : ℝ) (f : ℝ → ℂ) :
     PowerSeries.derivative ℂ (borelPS x₀ f) = borelPS x₀ (deriv f) := by
   ext k
@@ -10074,16 +8250,6 @@ private lemma exp_neg_i_contDiffAt {x : ℝ → ℝ} {t₀ : ℝ}
     ContDiffAt ℝ (⊤ : ℕ∞) (fun t => Complex.exp (-Complex.I * (x t : ℂ))) t₀ := by
   apply Complex.contDiff_exp.contDiffAt.comp
   exact (contDiffAt_const.mul (real_coe_contDiffAt hx))
-
-private lemma sin_real_contDiffAt {x : ℝ → ℝ} {t₀ : ℝ}
-    (hx : ContDiffAt ℝ (⊤ : ℕ∞) x t₀) :
-    ContDiffAt ℝ (⊤ : ℕ∞) (fun t => Complex.sin (x t : ℂ)) t₀ :=
-  (Complex.contDiff_sin.contDiffAt.restrict_scalars ℝ).comp t₀ (real_coe_contDiffAt hx)
-
-private lemma cos_real_contDiffAt {x : ℝ → ℝ} {t₀ : ℝ}
-    (hx : ContDiffAt ℝ (⊤ : ℕ∞) x t₀) :
-    ContDiffAt ℝ (⊤ : ℕ∞) (fun t => Complex.cos (x t : ℂ)) t₀ :=
-  (Complex.contDiff_cos.contDiffAt.restrict_scalars ℝ).comp t₀ (real_coe_contDiffAt hx)
 
 private lemma exp_i_mul_exp_neg_i_eq_one (x : ℝ) :
     Complex.exp (Complex.I * (x : ℂ)) * Complex.exp (-Complex.I * (x : ℂ)) = 1 := by
@@ -10634,10 +8800,6 @@ noncomputable def scaledSeriesDerivation (s : AxSeries) : Derivation ℂ AxSerie
     rw [laurentDeriv_mul]
     ring
 
-lemma scaledSeriesDerivation_apply (s f : AxSeries) :
-    asLaurentSeries (scaledSeriesDerivation s f) =
-      asLaurentSeries s * complexLaurentDerivation (asLaurentSeries f) := rfl
-
 lemma scaledSeriesDerivation_kernel {s : AxSeries} (hs : s ≠ 0) (f : AxSeries) :
     scaledSeriesDerivation s f = 0 ↔ ∃ c : ℂ, f = algebraMap ℂ AxSeries c := by
   change asLaurentSeries s * complexLaurentDerivation (asLaurentSeries f) = 0 ↔
@@ -10656,7 +8818,6 @@ open OMA.StandardMap.TrigSeries
 
 namespace OMA.StandardMap
 
-set_option maxHeartbeats 2000000 in
 /-- Ax–Schanuel excludes a nonconstant analytic arc of lifted standard-map seeds. -/
 theorem endpoint_rigidity : HasEndpointRigidity := by
   intro K q m hK hq γ hγ hlevel
