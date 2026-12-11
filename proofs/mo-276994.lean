@@ -16,6 +16,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_276994.main := by
       obtain ⟨⟨q, rfl⟩, h⟩ := Nat.mem_divisors.1 hd
       simp [Nat.le_sqrt]
       by_cases d * d ≤ d * q
-      · left; exact ⟨Nat.pos_of_ne_zero (by simp_all), by assumption⟩
+      · grind
       · right; exact ⟨q, ⟨Nat.pos_of_ne_zero (by simp_all), Nat.le_sub_one_of_lt (by nlinarith)⟩, by simp_all⟩
     nlinarith [Nat.pow_le_pow_left this 2, sq_nonneg (n.sqrt - (n-1).sqrt : ℤ)]

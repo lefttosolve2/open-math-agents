@@ -43,17 +43,14 @@ theorem c_succ (k : ℕ) (I : Finset ℤ) (s : ℤ) : c (k + 1) I s = ∑ v ∈ 
         refine Fin.cases ?_ (fun j => ?_) i
         · simpa using hv
         · simpa using hy1 j
-      · rw [Fin.sum_univ_succ]
-        simp only [Fin.cons_zero, Fin.cons_succ]
-        linarith
+      · simp_all
     · intro x hx
       simp only [Finset.mem_coe, Finset.mem_filter] at hx
       rw [← hx.2]
       exact Fin.cons_self_tail x
-    · intro y hy
-      exact Fin.tail_cons (α := fun _ => ℤ) v y
+    · tauto
   · intro x hx
-    exact Fintype.mem_piFinset.1 (Finset.mem_filter.1 (Finset.mem_coe.1 hx)).1 0
+    grind
 
 /-- Shifted difference. -/
 def E (L : ℤ) (g : ℤ → ℤ) : ℤ → ℤ := fun m => g m - g (m - L)
@@ -104,28 +101,17 @@ theorem Q_pascal (k : ℕ) : Q k = E 1 (Q (k + 1)) := by
   funext m
   simp only [E, Q]
   rcases lt_trichotomy m 0 with h | h | h
-  · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]; simp
+  · omega
   · subst h; simp
-  · obtain ⟨t, rfl⟩ : ∃ t : ℕ, m = (t : ℤ) + 1 := ⟨(m - 1).toNat, by omega⟩
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega)]
-    have h1 : ((t : ℤ) + 1).toNat = t + 1 := by omega
-    have h2 : ((t : ℤ) + 1 - 1).toNat = t := by omega
-    rw [h1, h2]
-    have := Nat.choose_succ_succ (t + k) k
-    have e1 : t + 1 + k = t + k + 1 := by ring
-    have e2 : t + 1 + (k + 1) = t + k + 1 + 1 := by ring
-    have e3 : t + (k + 1) = t + k + 1 := by ring
-    rw [e1, e2, e3, Nat.choose_succ_succ (t + k + 1) k]
-    push_cast
-    ring
+  · grind
 
 theorem delta_eq : (fun m : ℤ => if m = 0 then (1 : ℤ) else 0) = E 1 (Q 0) := by
   funext m
   simp only [E, Q, Nat.choose_zero_right, Nat.cast_one]
   rcases lt_trichotomy m 0 with h | h | h
-  · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]; simp
+  · omega
   · subst h; simp
-  · rw [if_neg (by omega), if_pos (by omega), if_pos (by omega)]; simp
+  · omega
 
 theorem T_iter (L k : ℕ) : (T L)^[k] (E 1 (Q 0)) = (E L)^[k] (E 1 (Q k)) := by
   induction k with
@@ -182,7 +168,7 @@ theorem choose5 (m : ℕ) :
   · obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' h
     have := Nat.descFactorial_eq_factorial_mul_choose (t + 5) 5
     simp only [Nat.descFactorial] at this
-    have h2 : (Nat.factorial 5 : ℤ) = 120 := by norm_num [Nat.factorial]
+    have h2 : (Nat.factorial 5 : ℤ) = 120 := by rfl
     rw [← h2]
     rw [← Nat.cast_mul, ← this]
     push_cast
@@ -192,11 +178,8 @@ theorem choose5 (m : ℕ) :
 theorem Qv (m : ℤ) (r : ℕ) (h : m + 5 = r) : Q 5 m = (r.choose 5 : ℤ) := by
   unfold Q
   split_ifs with h0
-  · have : m.toNat + 5 = r := by omega
-    rw [this]
-  · have : r < 5 := by omega
-    rw [Nat.choose_eq_zero_of_lt this]
-    rfl
+  · grind
+  · grind
 
 theorem Qneg (m : ℤ) (h : m < 0) : Q 5 m = 0 := by
   unfold Q

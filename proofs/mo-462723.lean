@@ -21,34 +21,21 @@ private theorem clusterNotRigid {n : ℕ} (hn : 2 ≤ n) {G : SimpleGraph (Fin n
     let R : Fin n → Fin n → Prop := fun x y => x = y ∨ G.Adj x y
     have hrtr : ∀ {x y z}, R x y → R y z → R x z := fun {x y z} => hG x y z
     have hrs : ∀ {x y}, R x y → R y x := fun h => h.elim (fun e => .inl e.symm) (fun e => .inr e.symm)
-    have hswap : ∀ x, R (Equiv.swap a b x) x := by
-      intro x
-      by_cases ha : x = a
-      · subst x
-        rw [Equiv.swap_apply_left]
-        exact .inr hab.symm
-      by_cases hb : x = b
-      · subst x
-        rw [Equiv.swap_apply_right]
-        exact .inr hab
-      rw [Equiv.swap_apply_of_ne_of_ne ha hb]
-      exact .inl rfl
+    have hswap : ∀ x, R (Equiv.swap a b x) x := by grind
     apply pairOfNotRigid hab.ne
     intro x y
     have hR : R (Equiv.swap a b x) (Equiv.swap a b y) ↔ R x y :=
       ⟨fun h => hrtr (hrs (hswap x)) (hrtr h (hswap y)),
        fun h => hrtr (hswap x) (hrtr h (hrs (hswap y)))⟩
     constructor
-    · intro he
-      exact (hR.mp (.inr he)).resolve_left (fun hxy => he.ne (congrArg (Equiv.swap a b) hxy))
-    · intro he
-      exact (hR.mpr (.inr he)).resolve_left (fun hxy => he.ne ((Equiv.swap a b).injective hxy))
+    · aesop
+    · aesop
   · let a : Fin n := ⟨0, by omega⟩
     let b : Fin n := ⟨1, by omega⟩
-    have hab : a ≠ b := by intro e; have h := congrArg Fin.val e; simp [a, b] at h
+    have hab : a ≠ b := by grind
     apply pairOfNotRigid hab
     intro x y
-    exact ⟨fun h => (hEdge ⟨_,_,h⟩).elim, fun h => (hEdge ⟨_,_,h⟩).elim⟩
+    grind
 
 private def label {k : ℕ} (σ : Equiv.Perm (Fin k)) (v : Fin (k + k)) : Fin k :=
   Sum.elim id σ (finSumFinEquiv.symm v)

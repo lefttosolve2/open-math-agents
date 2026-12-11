@@ -41,8 +41,7 @@ lemma gf : mk (fun k => (c k : ℚ)) * ((1 - X) ^ 3 * (1 + X) ^ 2 * (1 + X ^ 2))
       C 1 * X ^ 0 + C (-1) * X ^ 1 + C (-1) * X ^ 2 + C 1 * X ^ 3 + C (-1) * X ^ 4
         + C 1 * X ^ 5 + C 1 * X ^ 6 + C (-1) * X ^ 7 := by
     simp only [map_one, map_neg]; ring
-  have hN : (1 - X + X ^ 2 : ℚ⟦X⟧) = C 1 * X ^ 0 + C (-1) * X ^ 1 + C 1 * X ^ 2 := by
-    simp only [map_one, map_neg]; ring
+  have hN : (1 - X + X ^ 2 : ℚ⟦X⟧) = C 1 * X ^ 0 + C (-1) * X ^ 1 + C 1 * X ^ 2 := by grind
   rw [hD, hN]
   ext n
   simp only [mul_add, map_add, coeff_term, coeff_C_mul_X_pow]
@@ -60,17 +59,11 @@ lemma gf : mk (fun k => (c k : ℚ)) * ((1 - X) ^ 3 * (1 + X) ^ 2 * (1 + X ^ 2))
     simp
     linarith
 
-lemma sq_even (t : ℕ) : (2 * t) ^ 2 / 4 = t ^ 2 := by
-  rw [show (2 * t) ^ 2 = 4 * t ^ 2 by ring]
-  exact Nat.mul_div_cancel_left _ (by norm_num)
+lemma sq_even (t : ℕ) : (2 * t) ^ 2 / 4 = t ^ 2 := by grind
 
-lemma sq_even2 (t : ℕ) : (2 * t + 2) ^ 2 / 4 = (t + 1) ^ 2 := by
-  rw [show (2 * t + 2) ^ 2 = 4 * (t + 1) ^ 2 by ring]
-  exact Nat.mul_div_cancel_left _ (by norm_num)
+lemma sq_even2 (t : ℕ) : (2 * t + 2) ^ 2 / 4 = (t + 1) ^ 2 := by grind
 
-lemma sq_odd (t : ℕ) : (2 * t + 1) ^ 2 / 4 = t ^ 2 + t := by
-  rw [show (2 * t + 1) ^ 2 = 1 + 4 * (t ^ 2 + t) by ring, Nat.add_mul_div_left _ _ (by norm_num)]
-  norm_num
+lemma sq_odd (t : ℕ) : (2 * t + 1) ^ 2 / 4 = t ^ 2 + t := by grind
 
 open OMA.S_oeis_a346370 in
 lemma nat_id (n : ℕ) (hn : 1 ≤ n) : a n = c (n - 1) + A093907 n := by

@@ -13,7 +13,7 @@ private theorem prime_power_bound {p : ℕ} (hp : 2 ≤ p) (e : ℕ) :
       (Nat.pow_le_pow_left hp _).trans (Nat.pow_le_pow_right (by omega) (by omega))
     calc
       (e + 1) ^ 4 ≤ (4 * 2 ^ (e / 4)) ^ 4 := Nat.pow_le_pow_left he _
-      _ = 256 * 2 ^ (e / 4 * 4) := by norm_num [mul_pow, pow_mul]
+      _ = 256 * 2 ^ (e / 4 * 4) := by ring
       _ ≤ 256 * p ^ e := Nat.mul_le_mul_left _ hpow
   · simp only [one_mul]
     calc
@@ -39,17 +39,17 @@ private theorem divisors_pow_bound {m : ℕ} (hm : m ≠ 0) :
         prime_power_bound (Nat.prime_of_mem_primeFactors hp).two_le _
     _ ≤ 256 ^ 16 * m := by
       rw [Finset.prod_mul_distrib, ← Nat.prod_primeFactors_pow_factorization hm]
-      exact Nat.mul_le_mul_right m hsmall
+      nlinarith
 
 private theorem dvd_divisor_count {n k : ℕ} (hn : 0 < n) (hk : 0 < k)
     (hden : (((k * n).divisors.card : ℚ) / ((k * n : ℕ) : ℚ)).den = n) :
     k ∣ (k * n).divisors.card := by
   let q : ℚ := ((k * n).divisors.card : ℚ) / ((k * n : ℕ) : ℚ)
   have hq : q.den = n := hden
-  have hnq : (n : ℚ) ≠ 0 := by exact_mod_cast (ne_of_gt hn)
+  have hnq : (n : ℚ) ≠ 0 := by positivity
   have hkq : (k : ℚ) ≠ 0 := by exact_mod_cast hk.ne'
   have heq : ((k * n).divisors.card : ℚ) / k = (q.num : ℚ) := calc
-    _ = q * n := by dsimp [q]; push_cast; field_simp
+    _ = q * n := by grind
     _ = _ := by
       rw [← hq, ← Rat.num_div_den q]
       simp
@@ -72,9 +72,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a352834.main := by
     Nat.le_of_dvd (Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hm⟩) hd
   have hfour := (Nat.pow_le_pow_left hle 4).trans
     (divisors_pow_bound hm)
-  have hcube : a n ^ 3 ≤ 256 ^ 16 * n := by
-    apply Nat.le_of_mul_le_mul_left _ hkpos
-    nlinarith [hfour]
+  have hcube : a n ^ 3 ≤ 256 ^ 16 * n := by nlinarith
   have hreal : (a n : ℝ) ^ 3 ≤ (256 : ℝ) ^ 16 * (n : ℝ) := by exact_mod_cast hcube
   have hrpow : ((n : ℝ) ^ ((1 : ℝ) / 3)) ^ (3 : ℕ) = n := by
     rw [← Real.rpow_mul_natCast (Nat.cast_nonneg n)]
@@ -82,4 +80,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a352834.main := by
   apply le_of_pow_le_pow_left₀ (n := 3) (by decide) (by positivity)
   rw [mul_pow, hrpow]
   refine hreal.trans (mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg n))
-  exact le_self_pow₀ (by norm_num) (by decide)
+  grind

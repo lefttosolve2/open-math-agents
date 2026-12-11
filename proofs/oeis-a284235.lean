@@ -99,14 +99,7 @@ theorem key (t : ℕ) (x y : ℤ) (hp : (x + y + t) % 2 = 1) :
   push_cast
   constructor
   · rintro (h | h | h | h) <;> omega
-  · intro h
-    rcases (show 0 < x ∨ x < 0 ∨ (x = 0 ∧ 0 < y) ∨ (x = 0 ∧ y < 0) ∨ (x = 0 ∧ y = 0) by omega)
-      with hx | hx | hx | hx | hx
-    · left; omega
-    · right; left; omega
-    · right; right; left; omega
-    · right; right; right; omega
-    · left; omega
+  · omega
 
 theorem trans (t : ℕ) (h : ∀ x y, state t x y = decide (¬ Dm t x y)) :
     ∀ x y, state (t + 1) x y = decide (¬ Dm (t + 1) x y) := by
@@ -119,13 +112,11 @@ theorem trans (t : ℕ) (h : ∀ x y, state t x y = decide (¬ Dm t x y)) :
     have n4 : ¬ Dm t x (y + 1) := by unfold Dm; omega
     have q : ¬ Dm (t + 1) x y := by unfold Dm; push_cast; omega
     unfold nb
-    by_cases hc : Dm t x y <;> simp [n1, n2, n3, n4, q, hc]
+    grind
   · have hc : ¬ Dm t x y := by unfold Dm; omega
     have hk := key t x y hp
     unfold nb
-    by_cases h1 : Dm t (x - 1) y <;> by_cases h2 : Dm t (x + 1) y <;>
-      by_cases h3 : Dm t x (y - 1) <;> by_cases h4 : Dm t x (y + 1) <;>
-      simp [h1, h2, h3, h4, hc, ← hk]
+    grind
 
 theorem pattern (r : ℕ) : ∀ x y, state (r + 3) x y = decide (¬ Dm (r + 3) x y) := by
   induction r with
@@ -144,15 +135,8 @@ theorem axis (n j : ℕ) (hn : 3 ≤ n) (hj : j ≤ n) :
   omega
 
 theorem a_zero : a 0 = 1 := by decide
-theorem a_one : a 1 = 0 := by
-  unfold a
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero, stage1, stage1]
-  decide
-theorem a_two : a 2 = 11 := by
-  unfold a
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero,
-    stage2, stage2, stage2]
-  decide
+theorem a_one : a 1 = 0 := by rfl
+theorem a_two : a 2 = 11 := by rfl
 
 /-- From stage 3 on, `a(n)` is the sum of `10^j` over the `j ≤ n` with `j + n` odd. -/
 theorem a_form (n : ℕ) (hn : 3 ≤ n) :
@@ -163,8 +147,8 @@ theorem a_form (n : ℕ) (hn : 3 ≤ n) :
   rw [Finset.mem_range] at hj
   rw [axis n j hn (by omega)]
   by_cases h : (j + n) % 2 = 1
-  · rw [if_pos h, if_pos (show decide ((j + n) % 2 = 1) = true by simp [h])]
-  · rw [if_neg h, if_neg (show ¬ decide ((j + n) % 2 = 1) = true by simp [h])]
+  · simp
+  · simp
 
 theorem odd_sum (m : ℕ) :
     99 * (∑ i ∈ Finset.range (2 * m), if i % 2 = 1 then 10 ^ i else 0) + 10 = 10 * 100 ^ m := by
@@ -196,8 +180,8 @@ theorem a_even_z (m : ℕ) (hm : 2 ≤ m) : 99 * (a (2 * m) : ℤ) = 10 * 100 ^ 
     apply Finset.sum_congr rfl
     intro j _
     by_cases h : j % 2 = 1
-    · rw [if_pos h, if_pos (show (j + 2 * m) % 2 = 1 by omega)]
-    · rw [if_neg h, if_neg (show ¬ ((j + 2 * m) % 2 = 1) by omega)]
+    · simp
+    · simp
   rw [e]
   have h := odd_sum m
   have h' : ((99 * (∑ i ∈ Finset.range (2 * m), if i % 2 = 1 then 10 ^ i else 0) + 10 : ℕ) :
@@ -213,8 +197,8 @@ theorem a_odd_z (m : ℕ) (hm : 1 ≤ m) : 99 * (a (2 * m + 1) : ℤ) = 100 * 10
     apply Finset.sum_congr rfl
     intro j _
     by_cases h : j % 2 = 0
-    · rw [if_pos h, if_pos (show (j + (2 * m + 1)) % 2 = 1 by omega)]
-    · rw [if_neg h, if_neg (show ¬ ((j + (2 * m + 1)) % 2 = 1) by omega)]
+    · grind
+    · grind
   rw [e]
   have h := even_sum (m + 1)
   have h' : ((99 * (∑ i ∈ Finset.range (2 * (m + 1)), if i % 2 = 0 then 10 ^ i else 0) + 1 :
@@ -249,11 +233,7 @@ theorem recurrence (n : ℕ) (hn : 5 < n) :
     simp only [pow_succ] at e0 e1 e2 e3
     linarith
 
-theorem a_values : a 3 = 101 ∧ a 4 = 1010 ∧ a 5 = 10101 := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [a_form 3 (by norm_num)]; decide
-  · rw [a_form 4 (by norm_num)]; decide
-  · rw [a_form 5 (by norm_num)]; decide
+theorem a_values : a 3 = 101 ∧ a 4 = 1010 ∧ a 5 = 10101 := by tauto
 
 /-- Wu's g.f. with the denominator multiplied out. -/
 theorem gf : mk (fun n => (a n : ℤ)) * ((X - 1) * (X + 1) * (10 * X - 1)) =

@@ -35,10 +35,7 @@ private lemma odd_iff_zmod2_eq_one (z : ℤ) : Odd z ↔ (z : ZMod 2) = 1 := by
     rw [h2, zero_mul, zero_add]
   · intro h
     rcases Int.even_or_odd z with ⟨k, rfl⟩ | hodd
-    · push_cast at h
-      have h2 : (k : ZMod 2) + (k : ZMod 2) = 0 := by
-        generalize (k : ZMod 2) = x; revert x; decide
-      rw [h2] at h; exact absurd h (by decide)
+    · grind
     · exact hodd
 
 /-- General engine: if `a2 : (ZMod 2)⟦X⟧` has `a2(0) = 1`, `a2⁻¹` has zero even coefficients for `n ≥ 2`,
@@ -52,7 +49,7 @@ private lemma parity_from_two_inverses (a2 b d : PowerSeries (ZMod 2))
     ∀ n : ℕ, 1 ≤ n → (coeff n a2 = 1 ↔ ∃ k : ℕ, n = 2 ^ k) := by
   have hb0 : constantCoeff b = 1 := by
     have := congrArg constantCoeff hb
-    simp [map_mul, ha0] at this; exact this
+    grind
   have hd0 : constantCoeff d = 1 := by
     have := congrArg constantCoeff hd
     simp [map_mul, map_add, ha0] at this; exact this
@@ -63,22 +60,14 @@ private lemma parity_from_two_inverses (a2 b d : PowerSeries (ZMod 2))
     | h n ih =>
       intro hodd
       have hc := congrArg (coeff n) hd
-      have hn0 : n ≠ 0 := by rcases hodd with ⟨k, rfl⟩; omega
+      have hn0 : n ≠ 0 := by grind
       rw [coeff_one, if_neg hn0, coeff_mul,
         Finset.Nat.sum_antidiagonal_eq_sum_range_succ
           (fun i j => coeff i (a2 + X) * coeff j d)] at hc
       rw [Finset.sum_eq_single n] at hc
-      · rw [Nat.sub_self, coeff_zero_eq_constantCoeff, hd0, mul_one] at hc
-        exact hc
-      · intro i hi hne
-        have hilt : i < n := by have := Finset.mem_range.mp hi; omega
-        rcases Nat.even_or_odd (n - i) with hev | hodd_j
-        · have hodd_i : Odd i := by
-            rcases hodd with ⟨k, rfl⟩; rcases hev with ⟨m, hm⟩
-            exact ⟨k - m, by omega⟩
-          rw [ih i hilt hodd_i, zero_mul]
-        · rw [hd_odd (n - i) hodd_j, mul_zero]
-      · intro h; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self n)) h
+      · simp_all
+      · grind
+      · simp
   have ha1 : coeff 1 a2 = 1 := by
     have h1 := haX_odd 1 ⟨0, rfl⟩
     rw [map_add, coeff_X, if_pos rfl] at h1
@@ -100,15 +89,11 @@ private lemma parity_from_two_inverses (a2 b d : PowerSeries (ZMod 2))
       (fun i j => coeff i a2 * coeff j b)] at hc
     rw [map_add, ← pow_one (X : PowerSeries (ZMod 2)), coeff_X_pow_mul',
       coeff_mk, coeff_mk, coeff_one]
-    have h1eq : coeff (2 * k) (1 : PowerSeries (ZMod 2)) = if k = 0 then 1 else 0 := by
-      rw [coeff_one]; by_cases hk : k = 0 <;> simp [hk]
+    have h1eq : coeff (2 * k) (1 : PowerSeries (ZMod 2)) = if k = 0 then 1 else 0 := by simp
     rw [h1eq] at hc
     -- Only i = 2*k (j = 0) and (if k ≥ 1) i = 1 (j = 2*k - 1) survive!
     by_cases hk0 : k = 0
-    · subst hk0
-      simp only [mul_zero, Finset.range_one, Finset.sum_singleton, Nat.sub_zero,
-        coeff_zero_eq_constantCoeff, hb0, mul_one, ite_true] at hc
-      simp [hc]
+    · simp_all
     · have hk1 : 1 ≤ k := by omega
       rw [if_pos hk1]
       rw [if_neg hk0] at hc ⊢
@@ -124,9 +109,8 @@ private lemma parity_from_two_inverses (a2 b d : PowerSeries (ZMod 2))
           intro i hi
           simp only [Finset.mem_erase, Finset.mem_range] at hi
           rcases Nat.even_or_odd i with hev | hodd
-          · have hjeven : Even (2 * k - i) := by rcases hev with ⟨m, rfl⟩; exact ⟨k - m, by omega⟩
-            rw [hb_even (2 * k - i) (by omega) hjeven, mul_zero]
-          · rcases hodd with ⟨m, rfl⟩; rw [ha_odd_ge3 (2 * m + 1) (by omega) ⟨m, rfl⟩, zero_mul]
+          · grind
+          · grind
         rw [hrest, add_zero, Nat.sub_self, coeff_zero_eq_constantCoeff, hb0, mul_one,
           ha1, one_mul, show 2 * k - 1 = 2 * (k - 1) + 1 by omega]
       rw [hsum] at hc
@@ -143,21 +127,18 @@ private lemma parity_from_two_inverses (a2 b d : PowerSeries (ZMod 2))
     -- Split i ∈ range (2*k + 2) into even i = 2*p and odd i!
     let Ev := (Finset.range (2 * k + 2)).filter Even
     let Od := (Finset.range (2 * k + 2)).filter (fun i => ¬ Even i)
-    have hsplit : Finset.range (2 * k + 2) = Ev ∪ Od := by
-      ext i; simp only [Ev, Od, Finset.mem_union, Finset.mem_filter, Finset.mem_range]
-      tauto
+    have hsplit : Finset.range (2 * k + 2) = Ev ∪ Od := by grind
     have hdisj : Disjoint Ev Od := by
       rw [Finset.disjoint_left]; intro i h1 h2; simp only [Ev, Od, Finset.mem_filter] at h1 h2; exact h2.2 h1.2
     rw [hsplit, Finset.sum_union hdisj] at hc
     have hEv : ∑ i ∈ Ev, coeff i a2 * coeff (2 * k + 1 - i) b =
         ∑ p ∈ Finset.range (k + 1), coeff p F * coeff (k - p) C := by
       refine (Finset.sum_bij (fun p _ => 2 * p) ?_ ?_ ?_ ?_).symm
-      · intro p hp; simp only [Ev, Finset.mem_filter, Finset.mem_range] at hp ⊢
-        exact ⟨by omega, ⟨p, by omega⟩⟩
+      · grind
       · intro p1 _ p2 _ h; omega
       · intro i hi; simp only [Ev, Finset.mem_filter, Finset.mem_range] at hi
         rcases hi.2 with ⟨p, rfl⟩
-        exact ⟨p, Finset.mem_range.mpr (by omega), by omega⟩
+        grind
       · intro p hp
         have hpk : p ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hp)
         rw [coeff_mk, coeff_mk, show 2 * k + 1 - 2 * p = 2 * (k - p) + 1 by omega]
@@ -166,13 +147,13 @@ private lemma parity_from_two_inverses (a2 b d : PowerSeries (ZMod 2))
       rw [Finset.sum_eq_single 1]
       · rw [ha1, one_mul, show 2 * k + 1 - 1 = 2 * k by omega]
         by_cases hk0 : k = 0
-        · subst hk0; simp [coeff_zero_eq_constantCoeff, hb0]
-        · rw [if_neg hk0, hb_even (2 * k) (by omega) ⟨k, by omega⟩]
+        · simp_all
+        · grind
       · intro i hi hne
         simp only [Od, Finset.mem_filter, Finset.mem_range] at hi
         have hodd_i : Odd i := Nat.not_even_iff_odd.mp hi.2
-        have hi3 : 3 ≤ i := by rcases hodd_i with ⟨m, rfl⟩; omega
-        rw [ha_odd_ge3 i hi3 hodd_i, zero_mul]
+        have hi3 : 3 ≤ i := by grind
+        grind
       · intro h1; exfalso; apply h1
         simp only [Od, Finset.mem_filter, Finset.mem_range]
         exact ⟨by omega, by decide⟩
@@ -211,14 +192,12 @@ private lemma parity_from_two_inverses (a2 b d : PowerSeries (ZMod 2))
         rw [map_add, coeff_sq_zmod2, coeff_X, if_neg (by omega : ¬ k = 1)] at hc
         by_cases hev : Even k
         · rw [if_pos hev] at hc
-          have heq : coeff k F = coeff (k / 2) F := by
-            have hsum : ∀ x y : ZMod 2, x + y = 0 → y = x := by decide
-            exact hsum _ _ hc
+          have heq : coeff k F = coeff (k / 2) F := by grind
           rw [heq, ih (k / 2) (by rcases hev with ⟨m, rfl⟩; omega) (by rcases hev with ⟨m, rfl⟩; omega)]
           constructor
           · rintro ⟨m, hm⟩
             refine ⟨m + 1, ?_⟩
-            rcases hev with ⟨t, rfl⟩; rw [pow_succ']; omega
+            grind
           · rintro ⟨m, hm⟩
             cases m with
             | zero => simp at hm; omega
@@ -287,14 +266,14 @@ private theorem prove_main : type_of% @OMA.S_oeis_a393173.main := by
         rcases hev with ⟨m, rfl⟩
         rw [Nat.cast_pow, Nat.cast_add, zmod2_ps_add_self, zero_pow (by norm_num)]
       rw [hn0, zero_mul, add_zero] at hmul
-      exact hua.mul_left_cancel (hmul.trans hb.symm)
+      grind
     · rw [if_neg hev]
       have hn1 : ((n ^ 2 : ℕ) : PowerSeries (ZMod 2)) = 1 := by
         rcases Nat.not_even_iff_odd.mp hev with ⟨m, rfl⟩
         rw [Nat.cast_pow, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one, zmod2_ps_two,
           zero_mul, zero_add, one_pow]
       rw [hn1, one_mul] at hmul
-      exact huax.mul_left_cancel (hmul.trans hd.symm)
+      grind
   have hb_even : ∀ n : ℕ, 1 ≤ n → Even n → coeff n b = 0 := by
     intro n hn hev
     have h0 := congrArg (Int.cast (R := ZMod 2)) (hInv n hn)
@@ -306,7 +285,7 @@ private theorem prove_main : type_of% @OMA.S_oeis_a393173.main := by
     exact h0
   have hd_odd : ∀ n : ℕ, Odd n → coeff n d = 0 := by
     intro n hodd
-    have hn : 1 ≤ n := by rcases hodd with ⟨m, rfl⟩; omega
+    have hn : 1 ≤ n := by grind
     have h0 := congrArg (Int.cast (R := ZMod 2)) (hInv n hn)
     rw [Int.cast_zero] at h0
     have hmap : ((coeff n (Ring.inverse (A - ((n ^ 2 : ℕ) : PowerSeries ℤ) * X)) : ℤ) : ZMod 2) =
