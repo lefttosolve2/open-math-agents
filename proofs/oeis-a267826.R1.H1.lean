@@ -1,5 +1,7 @@
 import OMAReductions.R_oeis_a267826_R1
 
+/-! Adapted from the merged finite proof. One complement-mask identity verifies the exception list. -/
+
 namespace OMA.A267826Bits
 
 open OMA.S_oeis_a267826
@@ -32,11 +34,8 @@ def EL : List ℕ := [18, 22, 39, 60, 63, 74, 76, 77, 100, 103, 106, 107, 117, 1
 def Z : ℕ := (EL.map (2 ^ ·)).sum
 
 set_option maxRecDepth 100000 in
-theorem check1 : M4 &&& Z = 0 := by decide +kernel
-
-set_option maxRecDepth 100000 in
-theorem check2 : (M4 ||| Z) &&& (2 ^ 41406 - 1) = 2 ^ 41406 - 1 := by decide +kernel
-
+theorem check_mask : Z = (2 ^ 41406 - 1) ^^^ (M4 &&& (2 ^ 41406 - 1)) := by
+  decide +kernel
 
 theorem cub_mem {k c : ℕ} : c ∈ cub k ↔ ∃ w < 36, k * w ^ 3 = c := by
   simp [cub]
@@ -49,24 +48,14 @@ theorem rep_iff (n : ℕ) (hn : n ≤ 41405) : Rep n ↔ M4.testBit n = true := 
   simp only [M4, testBit_orShift, cub_mem, one_bit]
   constructor
   · rintro ⟨w, x, y, z, h⟩
-    have bw : w < 36 := by
-      by_contra hc
-      have : 36 ^ 3 ≤ w ^ 3 := Nat.pow_le_pow_left (by omega) 3
+    have small (v : ℕ) (hv : v ^ 3 ≤ n) : v < 36 := by
+      by_contra! hc
+      have := Nat.pow_le_pow_left hc 3
       omega
-    have bx : x < 36 := by
-      by_contra hc
-      have : 36 ^ 3 ≤ x ^ 3 := Nat.pow_le_pow_left (by omega) 3
-      omega
-    have byy : y < 36 := by
-      by_contra hc
-      have : 36 ^ 3 ≤ y ^ 3 := Nat.pow_le_pow_left (by omega) 3
-      omega
-    have bz : z < 36 := by
-      by_contra hc
-      have : 36 ^ 3 ≤ z ^ 3 := Nat.pow_le_pow_left (by omega) 3
-      omega
-    refine ⟨4 * z ^ 3, ⟨z, bz, rfl⟩, by omega, 3 * y ^ 3, ⟨y, byy, rfl⟩, by omega,
-      2 * x ^ 3, ⟨x, bx, rfl⟩, by omega, 1 * w ^ 3, ⟨w, bw, rfl⟩, by omega, by omega⟩
+    exact ⟨4 * z ^ 3, ⟨z, small z (by omega), rfl⟩, by omega,
+      3 * y ^ 3, ⟨y, small y (by omega), rfl⟩, by omega,
+      2 * x ^ 3, ⟨x, small x (by omega), rfl⟩, by omega,
+      1 * w ^ 3, ⟨w, small w (by omega), rfl⟩, by omega, by omega⟩
   · rintro ⟨_, ⟨z, -, rfl⟩, h4, _, ⟨y, -, rfl⟩, h3, _, ⟨x, -, rfl⟩, h2, _, ⟨w, -, rfl⟩, h1, h0⟩
     exact ⟨w, x, y, z, by omega⟩
 
@@ -75,26 +64,14 @@ theorem EL_sorted : EL.SortedLT := by decide +kernel
 theorem mem_EL (n : ℕ) : n ∈ EL ↔ Z.testBit n = true := by
   rw [← Nat.mem_bitIndices, Z, Nat.bitIndices_sum_map_two_pow EL_sorted]
 
-theorem EL_le : ∀ n ∈ EL, n ≤ 41405 := by decide +kernel
-
 theorem key (n : ℕ) : (n ≤ 41405 ∧ ¬ Rep n) ↔ n ∈ EL := by
-  constructor
-  · rintro ⟨hn, hr⟩
-    rw [rep_iff n hn] at hr
-    rw [mem_EL]
-    have h2 := congrArg (fun t => Nat.testBit t n) check2
-    simp only [Nat.testBit_and, Nat.testBit_or, Nat.testBit_two_pow_sub_one] at h2
-    have : n < 41406 := by omega
-    simp [this] at h2
-    simp_all
-  · intro h
-    have hn := EL_le n h
-    refine ⟨hn, ?_⟩
-    rw [rep_iff n hn]
-    rw [mem_EL] at h
-    have h1 := congrArg (fun t => Nat.testBit t n) check1
-    simp only [Nat.testBit_and, Nat.zero_testBit] at h1
-    simp_all
+  rw [mem_EL, check_mask, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_two_pow_sub_one]
+  by_cases hn : n ≤ 41405
+  · rw [rep_iff n hn]
+    have h : n < 41406 := by omega
+    cases M4.testBit n <;> simp [hn, h]
+  · have h : ¬ n < 41406 := by omega
+    simp [hn, h]
 
 theorem card_EL : EL.toFinset.card = 122 := by decide +kernel
 
