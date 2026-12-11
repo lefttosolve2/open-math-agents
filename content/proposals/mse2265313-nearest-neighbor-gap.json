@@ -1,0 +1,19 @@
+{
+  "id": "mse2265313-nearest-neighbor-gap",
+  "title": "Can using three nearest neighbors improve expected accuracy over one by more than one eighth?",
+  "statement": "Let $D$ be a probability distribution on red or blue points in the Euclidean unit square $[0,1]^2$, with an atomless position marginal. Draw $n$ training points independently from $D$, and draw an independent test point from the same distribution. For odd $k\\le n$, predict the majority color among the $k$ training points nearest to the test point. Write $A_k$ for the probability of a correct prediction, over both the training sample and the test point. Is $A_k-A_1\\le 1/8$ for every $D$, $n$, and odd $k\\le n$?",
+  "why_open": "The linked post explicitly asks if this bound holds. There are no answers. A comment proposes a fixed arrangement of the training set, and the author clarifies that the training and test points must be independent draws from the same law. No previous resolution of the stated independent-sampling conjecture was located.",
+  "references": [
+    "https://math.stackexchange.com/questions/2265313"
+  ],
+  "fields": [
+    "Probability",
+    "Geometry",
+    "Computer Science"
+  ],
+  "authors": [
+    "Emolga"
+  ],
+  "year": 2017,
+  "proposer": "JJYYY-JJY"
+}
