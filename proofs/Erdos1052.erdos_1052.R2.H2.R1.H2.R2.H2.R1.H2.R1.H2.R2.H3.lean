@@ -1530,33 +1530,6 @@ theorem inert_divisor {t : ℕ} (cls : t%3=2) (div : t∣2^a+1) : z∣t := by
     exact (by decide : ¬2∣1) ((Nat.dvd_add_right (dvd_pow_self 2 (by omega : a≠0))).mp (qt.trans div))
   exact seed_inert h qp q2 qm (qt.trans div) ▸ qt
 
-theorem two_blocks {v x y : ℕ} (div : F v∣2^a+1) (xc : x%3=2) (yc : y%3=2)
-    (xd : x∣F v) (yd : y∣F v) (cop : x.Coprime y) : False :=
-  h.prime.not_dvd_one (cop ▸ Nat.dvd_gcd (inert_divisor h xc (xd.trans div)) (inert_divisor h yc (yd.trans div)))
-
-theorem split_root {v p : ℕ} (div : F v∣2^a+1) (pp : p.Prime) (cls : p%3=1)
-    (hit : p∣F v) : p∈S := by
-  have zm := (conditions h).2.2.1
-  exact (facts h.simple (Kcond h) h.balance).2.1 p pp (by omega) (by simp; omega) (hit.trans div)
-
-theorem split_child {p q : ℕ} (ps : p∈S) (qp : q.Prime) (cls : q%3=1)
-    (hit : q∣p+1) : q∈S := by
-  have zm := (conditions h).2.2.1
-  exact (facts h.simple (Kcond h) h.balance).1 q qp (by omega) (by simp; omega) p ps hit
-
-theorem bad_terminal {v p d : ℕ} (zF : z∣F v) (ps : p∈S) (hit : d∣p+1)
-    (cls : d%3=2) (odd : ¬2∣d) (small : d.Coprime (5*11*23*41*47))
-    (clean : d.Coprime (F v)) : False := by
-  obtain ⟨q,qp,qd,qm⟩ := exists_prime_mod3 d cls
-  have q2 : q≠2 := fun eq => odd (eq ▸ qd)
-  have qz : q≠z := fun eq => qp.not_dvd_one (clean ▸ Nat.dvd_gcd qd (eq.symm ▸ zF))
-  have qs := (facts h.simple (Kcond h) h.balance).1 q qp q2 (by simpa using qz) p ps (qd.trans hit)
-  have list := allowed_inert h qs qm
-  have mult : q∣5*11*23*41*47 := by
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at list
-    rcases list with rfl|rfl|rfl|rfl|rfl <;> decide
-  exact qp.not_dvd_one (small ▸ Nat.dvd_gcd qd mult)
-
 end SingleCoreFermat
 namespace SingleCoreFermat
 variable {a c z : ℕ} {S : Finset ℕ} (h : Data a c z S)
@@ -1685,9 +1658,6 @@ theorem small_edge (r : ℕ) (rm : r∈modes) (c : ℕ) (ck : c∈keys) (cn : c�
 
 theorem large_edge : ∀ r∈modes,∀ c∈keys,c≠3 → (1+1/(c:ℚ))*env 1001≤ supplier r c := by decide +kernel
 
-theorem key_min : ∀ c∈keys,3≤c := by decide +kernel
-theorem key_max : ∀ c∈keys,c<1001 := by decide +kernel
-
 theorem roots : ∀ r∈modes,1≤ supplier r 3 ∧ 1≤ supplier r 7 ∧ 1≤ supplier r 31 ∧ 1≤ supplier r 127 := by decide +kernel
 
 theorem cost : ∀ r∈modes,1025/1024*(supplier r 3*supplier r 7*supplier r 31*supplier r 127)*(2048/2047)*(2101/2097)<2 := by decide +kernel
@@ -1756,42 +1726,6 @@ def Admits (c a : ℕ) : Prop :=
 abbrev core (n : ℕ) :=
   ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p ≠ 1), p ^ n.factorization p
 
-theorem admits_of_perfect {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
-    Admits (core n) (n.factorization 2) := by
-  obtain ⟨_, _, S, _, hS, hbal, _, _⟩ := OMA.R_Erdos1052_erdos_1052_R2.decompose hn
-  exact ⟨S, fun q hq => (hS q hq).1, hbal⟩
-
-theorem squarefree_product_valuation (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime) (p : ℕ) :
-    (∏ q ∈ S, q).factorization p = if p ∈ S then 1 else 0 := by
-  rw [Nat.factorization_prod (fun q hq => (hS q hq).ne_zero), Finsupp.finsetSum_apply]
-  rw [Finset.sum_congr rfl (fun q hq => by rw [(hS q hq).factorization, Finsupp.single_apply])]
-  exact Finset.sum_ite_eq' S p _
-
-theorem square_obstruction {p v : ℕ} {S : Finset ℕ} (hp : p.Prime)
-    (hv : v ≠ 0) (hpv : ¬ p ∣ v) (hS : ∀ q ∈ S, q.Prime) :
-    ¬ p ^ 2 ∣ v * ∏ q ∈ S, q := by
-  have hprod := Finset.prod_ne_zero_iff.mpr (fun q hq => (hS q hq).ne_zero)
-  intro hd
-  have h := (Nat.factorization_le_iff_dvd (pow_ne_zero 2 hp.ne_zero) (mul_ne_zero hv hprod)).2 hd p
-  rw [hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_mul hv hprod,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hpv, zero_add,
-    squarefree_product_valuation S hS] at h
-  split at h <;> omega
-
-theorem forced_member {p u v : ℕ} {S : Finset ℕ} (hp : p.Prime) (hpv : ¬ p ∣ v)
-    (hS : ∀ q ∈ S, q.Prime) (hbal : u * (∏ q ∈ S, (1 + q)) = v * ∏ q ∈ S, q)
-    (hd : p ∣ u * ∏ q ∈ S, (1 + q)) : p ∈ S := by
-  rw [hbal] at hd
-  obtain ⟨q, hq, hdiv⟩ := (hp.prime.dvd_finsetProd_iff (fun q : ℕ => q)).mp
-    ((hp.dvd_mul.mp hd).resolve_left hpv)
-  simpa only [((hS q hq).dvd_iff_eq hp.ne_one).mp hdiv] using hq
-
-theorem sigma_factor {b p : ℕ} (hp : p ∈ b.primeFactors) :
-    1 + p ^ b.factorization p ∣ sigmaU b :=
-  Finset.dvd_prod_of_mem (fun q => 1 + q ^ b.factorization q) hp
-
--- A multiplicative weight bounds the entire contribution of primes above x.
--- For an odd prime q in the completion, d q is the odd part of q+1.
 def weight (x p : ℕ) : ℚ :=
   if p ≤ x then 1 + 2 / (x : ℚ) else (p : ℚ) / (p - 1 : ℚ)
 
@@ -1863,18 +1797,6 @@ theorem oddPart_prod (S : Finset ℕ) (f : ℕ → ℕ) :
   | @insert q S hq ih =>
     rw [Finset.prod_insert hq, Finset.prod_insert hq, ← ih]
     exact Nat.ordCompl_mul _ _ 2
-
-theorem compatible_from_balance {u c a : ℕ} {S : Finset ℕ}
-    (hbal : u * (∏ q ∈ S, (1 + q)) = (2 * (2 ^ a * c)) * ∏ q ∈ S, q) :
-    oddPart u * (∏ q ∈ S, oddPart (1 + q)) ∣ c * ∏ q ∈ S, q := by
-  have hb : 2 * (2 ^ a * c) * (∏ q ∈ S, q) = 2 ^ (a + 1) * (c * ∏ q ∈ S, q) := by
-    rw [pow_succ]
-    ac_rfl
-  have h := congrArg oddPart (hbal.trans hb)
-  change ordCompl[2] (u * (∏ q ∈ S, (1 + q))) = ordCompl[2] (2 ^ (a + 1) * (c * ∏ q ∈ S, q)) at h
-  rw [Nat.ordCompl_mul, Nat.ordCompl_self_pow_mul _ _ Nat.prime_two] at h
-  rw [← oddPart_prod]
-  exact dvd_trans (dvd_of_eq h) (Nat.ordCompl_dvd _ _)
 
 theorem twice_oddPart_shift_le {q : ℕ} (hq : Odd q) : 2 * oddPart (1 + q) ≤ q + 1 := by
   have h2 : 2 ∣ 1 + q := by
@@ -2076,10 +1998,6 @@ theorem no_prime_chain_before {k : ℕ} (hk : 12 ≤ k) :
       omega
     have heq := ((hall i hi hile).dvd_iff_eq hN.ne').1 hdiv
     omega
-
-theorem no_prime_chain {k : ℕ} (hk : 12 ≤ k) :
-    ¬ ∀ i : ℕ, 1 ≤ i → i ≤ k+1 → (chain k i).Prime :=
-  fun h => no_prime_chain_before hk (fun i hi hj => h i hi (by omega))
 
 abbrev demand (q : ℕ) := oddPart (1 + q)
 abbrev demands (T : Finset ℕ) := ∏ q ∈ T, demand q
@@ -2917,103 +2835,6 @@ theorem omega_bound_of_perfect {n h b p q m : ℕ} (hn : Erdos1052.IsUnitaryPerf
   obtain ⟨hS,hout,hB,hd⟩ := normalize ha hc hc.pos.ne' hpS hbal
   rw [hexp] at hd
   exact omega_from_balance hh he hb hp hpdiv hq hqdiv hm hmq hS hB hc.pos.ne' hout hd
-
-/-- A bound involving only the repeated core and the power-of-two part h. -/
-theorem uniform_omega_bound {n h b : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hh : 16 ≤ h) (he : Even h) (hb : Odd b) (hexp : n.factorization 2=h*b) :
-    let c := core n
-    let K := c.primeFactorsList.length-(c.gcd (oddPart (sigmaU c)*(2^h+1))).primeFactorsList.length
-    b.primeFactorsList.length ≤ h*((h+2)*(K+1)+1) := by
-  let p := (h+1).minFac
-  let q := (h*p+1).minFac
-  have hp : p.Prime := Nat.minFac_prime (by omega)
-  have hd : p ∣ h+1 := Nat.minFac_dvd _
-  have hp' : p ≤ h+1 := Nat.le_of_dvd (by omega) hd
-  have hz : 0<h*p := Nat.mul_pos (by omega) hp.pos
-  have hq : q.Prime := Nat.minFac_prime (by omega)
-  have hdq : q ∣ h*p+1 := Nat.minFac_dvd _
-  have hq' : q ≤ h*p+1 := Nat.le_of_dvd (by omega) hdq
-  have cop : p.Coprime q := hq.coprime_iff_not_dvd.mpr (by
-    intro H
-    have hqp : q ∣ h*p := dvd_mul_of_dvd_right H h
-    have h1 : q ∣ 1 := (Nat.dvd_add_iff_right hqp).mpr hdq
-    exact hq.not_dvd_one h1) |>.symm
-  have hm := Nat.ModEq.pow_totient cop
-  have hr := omega_bound_of_perfect hn hh he hb hexp hp hd hq hdq (Nat.totient_pos.mpr hq.pos) hm
-  let K := (core n).primeFactorsList.length-((core n).gcd (oddPart (sigmaU (core n))*(2^h+1))).primeFactorsList.length
-  change b.primeFactorsList.length ≤ (p-1)*(K+2)+q.totient*(K+1) at hr
-  change b.primeFactorsList.length ≤ h*((h+2)*(K+1)+1)
-  rw [Nat.totient_prime hq] at hr
-  have ht : q-1 ≤ h*(h+1) := (show q-1 ≤ h*p by omega).trans (Nat.mul_le_mul_left _ hp')
-  calc _ ≤ _ := hr
-       _ ≤ h*(K+2)+(h*(h+1))*(K+1) :=
-         Nat.add_le_add (Nat.mul_le_mul_right _ (show p-1 ≤ h by omega)) (Nat.mul_le_mul_right _ ht)
-       _ = _ := by ring
-
-/-- Finiteness for every specified bound on the prime divisors of the odd part. -/
-theorem finite_smooth_exponents (h c L : ℕ) (hh : 16 ≤ h) (he : Even h) (hL : 1 ≤ L) :
-    {b : ℕ | Odd b ∧ (∀ p ∈ b.primeFactorsList, p ≤ L) ∧
-      ∃ n, Erdos1052.IsUnitaryPerfect n ∧ core n = c ∧ n.factorization 2=h*b}.Finite := by
-  let K := c.primeFactorsList.length-(c.gcd (oddPart (sigmaU c)*(2^h+1))).primeFactorsList.length
-  let B := h*((h+2)*(K+1)+1)
-  refine (Set.finite_Iic (L^B)).subset ?_
-  intro b hb
-  obtain ⟨ho,hfac,n,hn,hc,hexp⟩ := hb
-  have hc' := uniform_omega_bound hn hh he ho hexp
-  simp only [hc] at hc'
-  have prodBound (F : List ℕ) (hf : ∀ p ∈ F, p ≤ L) : F.prod ≤ L^F.length := by
-    induction F with
-    | nil => simp
-    | cons p F ih =>
-      simp only [List.prod_cons,List.length_cons,pow_succ']
-      exact Nat.mul_le_mul (hf p List.mem_cons_self) (ih (fun q hq => hf q (List.mem_cons_of_mem p hq)))
-  have hz := prodBound b.primeFactorsList hfac
-  rw [Nat.prod_primeFactorsList ho.pos.ne'] at hz
-  exact hz.trans (Nat.pow_le_pow_right (by omega) hc')
-
-/-- A simple prime forced by a repeated component cannot have a shift divisible
-    by the square of another prime outside the core. -/
-theorem double_shift_obstruction {a c p r t : ℕ} (hc : c ≠ 0)
-    (hp : p ∈ c.primeFactors) (hp2 : p ≠ 2)
-    (hr : r.Prime) (hr2 : ¬r ∣ 2) (hrc : ¬r ∣ c)
-    (ht : t.Prime) (ht2 : ¬t ∣ 2) (htc : ¬t ∣ c)
-    (hrp : r ∣ 1+p^c.factorization p) (htr : t^2 ∣ 1+r) : ¬ Admits c a := by
-  let b := 2^a*c
-  have hpow : (2:ℕ)^a ≠ 0 := by positivity
-  have hb : b ≠ 0 := mul_ne_zero hpow hc
-  have outside {z : ℕ} (hz : z.Prime) (h2 : ¬z ∣ 2) (hzc : ¬z ∣ c) : ¬z ∣ 2*b := by
-    simpa [b,hz.dvd_mul,hzc,h2] using (show ¬z ∣ 2^a from fun H => h2 (hz.dvd_of_dvd_pow H))
-  have hpb : p ∈ b.primeFactors := Nat.mem_primeFactors.mpr
-    ⟨Nat.prime_of_mem_primeFactors hp,dvd_mul_of_dvd_right (Nat.dvd_of_mem_primeFactors hp) _,hb⟩
-  have hval : b.factorization p = c.factorization p := by
-    simp [b,Nat.factorization_mul hpow hc,Nat.prime_two.factorization_pow,Ne.symm hp2]
-  rintro ⟨S,hS,hbal⟩
-  have hrS := forced_member hr (outside hr hr2 hrc) hS hbal
-    (dvd_mul_of_dvd_left (hrp.trans (hval ▸ sigma_factor hpb)) _)
-  apply square_obstruction ht (mul_ne_zero (by decide : (2:ℕ) ≠ 0) hb) (outside ht ht2 htc) hS
-  rw [← hbal]
-  exact dvd_mul_of_dvd_right (htr.trans (Finset.dvd_prod_of_mem (fun z : ℕ => 1+z) hrS)) _
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
-/-- In particular, every exponent is excluded for this infinite family of fixed cores. -/
-theorem no_65537_sixteen_class (a k : ℕ) : ¬ Admits (65537^(16*(2*k+1))) a := by
-  let e := 16*(2*k+1)
-  have hp : Nat.Prime 65537 := by norm_num1
-  have hr : Nat.Prime 4365089 := by norm_num1
-  have ho : Odd (2*k+1) := ⟨k,rfl⟩
-  have ha := ho.nat_add_dvd_pow_add_pow (65537^16) 1
-  rw [one_pow,← pow_mul] at ha
-  have hv : 4365089 ∣ 1+65537^e := by
-    rw [Nat.add_comm]
-    exact dvd_trans (by decide +kernel : 4365089 ∣ 65537^16+1) ha
-  have hmem := Nat.mem_primeFactors.mpr
-    ⟨hp,dvd_pow_self 65537 (show e ≠ 0 by dsimp [e]; omega),pow_ne_zero e hp.ne_zero⟩
-  apply double_shift_obstruction (pow_ne_zero e hp.ne_zero) hmem (by decide) hr (by decide)
-    (fun h => (by decide : ¬4365089 ∣ 65537) (hr.dvd_of_dvd_pow h))
-    Nat.prime_three (by decide) (fun h => (by decide : ¬3 ∣ 65537) (Nat.prime_three.dvd_of_dvd_pow h))
-    _ (by decide)
-  simpa [hp.factorization_pow] using hv
 
 end Erdos1052.OddExponent
 
@@ -4279,35 +4100,6 @@ theorem square_binary_exponent {a c z : ℕ} {S : Finset ℕ} (h : Data a c z S)
   refine ⟨index ▸ form.symm,?_⟩
   rw [←form]
   simpa only [pow_succ'] using order
-
-theorem square_shift_bound {a c z p : ℕ} {S : Finset ℕ} (h : Data a c z S)
-    (c2 : c=z^2) (outside : ∀ t∈S,¬t∣2^a*c)
-    (budget : (1+p).factorization 2≤a+1) : (1+p).factorization 2≤z := by
-  have large := h.threshold
-  have := Nat.le_of_dvd (by omega : 0<z-1) (square_binary_exponent h c2 outside).2
-  omega
-
-theorem square_binary_order {a c z : ℕ} {S : Finset ℕ} (h : Data a c z S)
-    (c2 : c=z^2) (outside : ∀ p∈S,¬p∣2^a*c) :
-    2*a=orderOf (2:ZMod z) := by
-  letI : Fact z.Prime := ⟨h.prime⟩
-  have zl := h.threshold
-  have form := (square_binary_exponent h c2 outside).1
-  have hit := (conditions h).2.1
-  have zero := (ZMod.natCast_eq_zero_iff _ _).mpr hit
-  push_cast at zero
-  have power : (2:ZMod z)^(2^(a.factorization 2)) = -1 := by
-    rw [←form]
-    exact eq_neg_of_add_eq_zero_left zero
-  have minus : (-1:ZMod z)≠1 := by
-    intro eq
-    have two : (2:ZMod z)=0 := by linear_combination -eq
-    have d : z∣2 := (ZMod.natCast_eq_zero_iff 2 z).mp (by simpa using two)
-    have := Nat.le_of_dvd (by decide : 0<2) d
-    omega
-  have ord : orderOf (2:ZMod z)=2^(a.factorization 2+1) := orderOf_eq_prime_pow (p:=2) (n:=a.factorization 2)
-    (by rw [power]; exact minus) (by rw [pow_succ,pow_mul,power]; ring)
-  rw [ord,pow_succ',←form]
 
 end SingleCoreFermat
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H2_R2_H2_R1_H2_R1_H2_R2.H3 := by
