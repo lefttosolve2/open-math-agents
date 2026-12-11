@@ -1,0 +1,13 @@
+{
+  "id": "mse-5027400",
+  "title": "A Hoeffding bound with the matrix trace norm",
+  "statement": "Suppose $X_1,\\ldots,X_n$ are independent mean-zero random $d$-by-$d$ Hermitian matrices with trace norm at most $1$ almost surely. Is it true that for all $t\\geq0$, $\\mathbb P(\\|\\sum_iX_i\\|_1\\geq t)\\leq 2d\\exp(-t^2/(8n))$, where the trace norm is the sum of the singular values?",
+  "why_open": "The original question proposes this exact bound and asks whether replacing the operator norm by the trace norm is valid. The cited matrix Hoeffding inequalities concern the operator norm.",
+  "references": [
+    "https://math.stackexchange.com/questions/5027400/matrix-concentration-inequalities-but-for-trace-norm"
+  ],
+  "fields": ["Probability", "Linear Algebra"],
+  "authors": ["AAA"],
+  "proposer": "JJYYY-JJY",
+  "year": 2025
+}
