@@ -1,0 +1,18 @@
+{
+  "id": "mse4059027-tie-sensitive-walk",
+  "title": "A tie-breaking effect in a three-faced coin walk",
+  "statement": "An independent toss gives Heads, Tails or Empty with probabilities $(1-m)p,(1-m)(1-p),m$. An Empty is interpreted as a vote for the current strict majority with probability $g$, and as Heads with probability $\\theta$ when tied. Starting tied, can the limiting probability of a strict Heads majority depend on $\\theta$?",
+  "why_open": "The source conjectures that favoring Heads at a tie cannot be assumed without loss of generality and asks for the limiting majority probability. Its discussion suggests a fair tie but does not establish the effect of changing that rule.",
+  "references": [
+    "https://math.stackexchange.com/questions/4059027"
+  ],
+  "fields": [
+    "Probability",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Marcos RF"
+  ],
+  "year": 2021,
+  "proposer": "JJYYY-JJY"
+}
