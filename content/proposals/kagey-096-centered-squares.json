@@ -1,0 +1,17 @@
+{
+  "id": "kagey-096-centered-squares",
+  "title": "Maximum chain of centered squares on a square lattice",
+  "statement": "Inside a square with side $L$ lattice spacings, how many distinct squares with lattice vertices and with the same center as the board can be nested? Containment includes boundary contact, and the board itself counts as a square.",
+  "why_open": "This is the main question of Peter Kagey's Open Problem Collection, Problem 96. Its size-six illustration supplies an example, and no earlier exact bound for arbitrary board size was found.",
+  "references": [
+    "https://peterkagey.com/problems/096/"
+  ],
+  "fields": [
+    "Geometry",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
