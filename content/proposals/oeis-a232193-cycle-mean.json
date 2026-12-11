@@ -1,0 +1,23 @@
+{
+  "id": "oeis-a232193-cycle-mean",
+  "title": "Exact expected cycle length in a uniformly random permutation",
+  "statement": "Choose a uniformly random permutation of $n\\ge1$ letters, then a uniformly random cycle of that permutation, including fixed points. Let $E_n$ be its expected length and put $C_k=\\int_0^1 x(x+1)\\cdots(x+k-1)\\,dx$, where $C_0=1$. Then\n$$E_n=\\sum_{k=0}^{n-1}\\frac{C_k}{k!}.$$\nThe reduced numerator and denominator are respectively A232193 and A232248. Define $H_k=\\prod_{p\\text{ prime},\\ p\\le k+1}p^{\\lfloor k/(p-1)\\rfloor}$ and $T_n=\\sum_{k=0}^{n-1}\\operatorname{num}(C_k)/H_k$. The reduced numerators of $T_{16}$ and $E_{16}$ differ, and the reduced denominators of $T_{17}$ and $E_{17}$ differ.",
+  "why_open": "Michel Marcus proposed a formula for the numerator and denominator on A232193 and A232248. Earlier formal results refuted the printed inclusive formula at the first index. The corrected all-index identity and the need to replace the Hirzebruch denominators after changing the cutoff are the subjects of this proof.",
+  "references": [
+    "https://oeis.org/A232193",
+    "https://oeis.org/A232248",
+    "https://oeis.org/A002657",
+    "https://oeis.org/A091137",
+    "https://github.com/lefttosolve2/open-math-agents/pull/53633",
+    "https://github.com/lefttosolve2/open-math-agents/pull/119229"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Probability"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Michel Marcus"
+  ],
+  "year": 2019
+}
