@@ -1,10 +1,15 @@
 import OMAStatements.S_mo_461669
 
+-- Construction and proof by @CydeWeys, PR #67026; statement by @Dugongue, PR #59363.
+-- Reused from the merged proof at
+-- https://github.com/lefttosolve2/open-math-agents/blob/2833412018b05ee918168e6fb62de938663c18a3/proofs/mo-461669.lean
+-- This revision removes definitional wrappers and consolidates decidability cases.
+
 /-!
 Proof of `OMA.S_mo_461669.main`: every finite simple graph `G` with maximum degree at most `d`
 (`2 ≤ d`) embeds as an induced subgraph into a `d`-regular finite simple graph `H` together with
 an injective linear intertwiner `T : (V → ℝ) →ₗ[ℝ] (W → ℝ)` satisfying `H.adjMatrix ℝ *ᵥ T f =
-T (G.adjMatrix ℝ *ᵥ f)`.
+T (Matrix.mulVec (G.adjMatrix ℝ) f)`.
 
 Construction:
 Take `2 * d` signed pairs of copies of `G` indexed by `(s, r, b) : Bool × Fin d × Bool`,
@@ -81,31 +86,9 @@ private def regGraph {V : Type} [Fintype V] [DecidableEq V]
 private instance decidableRegAdj {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) :
     DecidableRel (regGraph G d).Adj := fun x y => by
-  dsimp [regGraph]
-  cases x with
-  | inl x =>
-    rcases x with ⟨v, s, r, b⟩
-    cases y with
-    | inl y =>
-      rcases y with ⟨v', s', r', b'⟩
-      dsimp [regAdj]
-      infer_instance
-    | inr y =>
-      rcases y with ⟨⟨v', j'⟩, r', b'⟩
-      dsimp [regAdj]
-      infer_instance
-  | inr x =>
-    rcases x with ⟨p, r, b⟩
-    cases y with
-    | inl y =>
-      rcases p with ⟨v', j'⟩
-      rcases y with ⟨v, s, r', b'⟩
-      dsimp [regAdj]
-      infer_instance
-    | inr y =>
-      rcases y with ⟨p', r', b'⟩
-      dsimp [regAdj]
-      infer_instance
+  rcases x with ⟨v, s, r, b⟩ | ⟨⟨v, j⟩, r, b⟩ <;>
+    rcases y with ⟨v', s', r', b'⟩ | ⟨⟨v', j'⟩, r', b'⟩ <;>
+    dsimp [regGraph, regAdj] <;> infer_instance
 
 private def inlGraphEmb {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
@@ -115,19 +98,6 @@ private def inlGraphEmb {V : Type} [Fintype V] [DecidableEq V]
     rcases Sum.inl.inj h with h'
     exact (Prod.mk.inj h').1
 
-@[simp]
-private lemma regGraph_adj_inl_inl {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
-    (v v' : V) (s s' : Bool) (r r' : Fin d) (b b' : Bool) :
-    (regGraph G d).Adj (Sum.inl (v, s, r, b)) (Sum.inl (v', s', r', b')) ↔
-      s = s' ∧ r = r' ∧ b = b' ∧ G.Adj v v' := Iff.rfl
-
-@[simp]
-private lemma inlGraphEmb_apply {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
-    (s : Bool) (r : Fin d) (b : Bool) (v : V) :
-    inlGraphEmb G d s r b v = Sum.inl (v, s, r, b) := rfl
-
 private def inlDummyEmb {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
     (v : V) (r : Fin d) (b : Bool) : Fin (d - G.degree v) ↪ RegV G d where
@@ -136,12 +106,6 @@ private def inlDummyEmb {V : Type} [Fintype V] [DecidableEq V]
     rcases Sum.inr.inj h with h'
     have hs := (Prod.mk.inj h').1
     exact eq_of_heq (Sigma.mk.inj hs).2
-
-@[simp]
-private lemma inlDummyEmb_apply {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
-    (v : V) (r : Fin d) (b : Bool) (j : Fin (d - G.degree v)) :
-    inlDummyEmb G d v r b j = Sum.inr (⟨v, j⟩, r, b) := rfl
 
 private lemma neighborFinset_inl {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
@@ -196,12 +160,6 @@ private def inrBoolEmb {V : Type} [Fintype V] [DecidableEq V]
   inj' _ _ h := by
     rcases Sum.inl.inj h with h'
     exact (Prod.mk.inj (Prod.mk.inj h').2).1
-
-@[simp]
-private lemma inrBoolEmb_apply {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
-    (v : V) (r : Fin d) (b : Bool) (s : Bool) :
-    inrBoolEmb G d v r b s = Sum.inl (v, s, r, b) := rfl
 
 private def inrShiftEmb {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) (hd : 2 ≤ d)
@@ -332,18 +290,6 @@ private def embedMap {V : Type} [Fintype V] [DecidableEq V]
     | inr x =>
       simp
 
-@[simp]
-private lemma embedMap_inl {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
-    (f : V → ℝ) (v : V) (s : Bool) (r : Fin d) (b : Bool) :
-    embedMap G d f (Sum.inl (v, s, r, b)) = if s then f v else -f v := rfl
-
-@[simp]
-private lemma embedMap_inr {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
-    (f : V → ℝ) (p : (Σ v : V, Fin (d - G.degree v)) × Fin d × Bool) :
-    embedMap G d f (Sum.inr p) = 0 := rfl
-
 end OMA.Mo461669
 
 theorem OMA.solution : type_of% @OMA.S_mo_461669.main := by
@@ -354,7 +300,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_461669.main := by
   let T : (V → ℝ) →ₗ[ℝ] (OMA.Mo461669.RegV G d → ℝ) := OMA.Mo461669.embedMap G d
   refine ⟨ι, T, ?_, ?_, ?_, ?_⟩
   · intro v w
-    simp [ι]
+    change (true = true ∧ r0 = r0 ∧ false = false ∧ G.Adj v w) ↔ G.Adj v w
+    simp
   · intro w
     cases w with
     | inl w =>
@@ -375,7 +322,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_461669.main := by
   · intro f g hfg
     ext v
     have hv := congrFun hfg (ι v)
-    simpa [T, ι] using hv
+    exact hv
   · intro f
     ext w
     rw [SimpleGraph.adjMatrix_mulVec_apply]
@@ -386,18 +333,22 @@ theorem OMA.solution : type_of% @OMA.S_mo_461669.main := by
         Finset.sum_map, Finset.sum_map]
       have hzero :
           (∑ j : Fin (d - G.degree v), T f (OMA.Mo461669.inlDummyEmb G d v r b j)) = 0 := by
-        simp [T]
+        change (∑ _j : Fin (d - G.degree v), (0 : ℝ)) = 0
+        simp
       rw [hzero, add_zero]
-      cases s <;> simp [T, SimpleGraph.adjMatrix_mulVec_apply]
+      change (∑ x ∈ G.neighborFinset v, if s then f x else -f x) =
+        if s then (Matrix.mulVec (G.adjMatrix ℝ) f) v else -(Matrix.mulVec (G.adjMatrix ℝ) f) v
+      cases s <;> simp [SimpleGraph.adjMatrix_mulVec_apply]
     | inr w =>
       rcases w with ⟨⟨v, j⟩, r, b⟩
       rw [OMA.Mo461669.neighborFinset_inr G d hd, Finset.sum_disjUnion,
         Finset.sum_map, Finset.sum_map]
       have hzero :
           (∑ t : Fin (d - 2), T f (OMA.Mo461669.inrShiftEmb G d hd v j r b t)) = 0 := by
-        simp [T]
+        simp [T, OMA.Mo461669.embedMap]
       rw [hzero, add_zero]
       have hbool : (∑ s : Bool, T f (OMA.Mo461669.inrBoolEmb G d v r b s)) = 0 := by
-        simp [T]
+        change (∑ s : Bool, if s then f v else -f v) = 0
+        simp
       rw [hbool]
       rfl
