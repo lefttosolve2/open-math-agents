@@ -8,18 +8,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_321766.main := by
   · rintro N ⟨m, a, b, c, d, hm, h₁, h₂, hd⟩
     refine ⟨?_, fun hp => ?_⟩
     · by_contra! hN
-      have hb0 : b = 0 := by
-        by_contra hb
-        have h1 : 1 ≤ b := by omega
-        nlinarith [Nat.mul_le_mul h1 h1]
-      have hd0 : d = 0 := by
-        by_contra hd'
-        have h1 : 1 ≤ d := by omega
-        nlinarith [Nat.mul_le_mul h1 h1]
+      have hb0 : b = 0 := by nlinarith
+      have hd0 : d = 0 := by nlinarith
       simp [hb0, hd0] at h₁ h₂ hd
-      have ha1 : a ≤ 1 := by by_contra! ha; nlinarith [Nat.mul_le_mul ha ha]
-      have hc1 : c ≤ 1 := by by_contra! hc; nlinarith [Nat.mul_le_mul hc hc]
-      interval_cases a <;> interval_cases c <;> omega
+      have ha1 : a ≤ 1 := by aesop
+      have hc1 : c ≤ 1 := by aesop
+      aesop
     · have ha : (a : ℤ) ^ 2 + m * (b : ℤ) ^ 2 = N := by exact_mod_cast h₁
       have hc : (c : ℤ) ^ 2 + m * (d : ℤ) ^ 2 = N := by exact_mod_cast h₂
       have hm' : (2 : ℤ) ≤ m := by exact_mod_cast hm
@@ -43,8 +37,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_321766.main := by
           have : 0 ≤ (b : ℤ) * c := by positivity
           omega
         · exact hsq _ ((a : ℤ) * c + m * b * d) (by linear_combination hN2) h
-      have hv2 : ((a : ℤ) * c + m * b * d) ^ 2 = (N : ℤ) ^ 2 := by
-        linear_combination hN2 - (m : ℤ) * ((a : ℤ) * d - b * c) * ht0
+      have hv2 : ((a : ℤ) * c + m * b * d) ^ 2 = (N : ℤ) ^ 2 := by grind
       have hv0 : 0 ≤ (a : ℤ) * c + m * b * d := by positivity
       have hv : (a : ℤ) * c + m * b * d = N := by nlinarith
       have hz : ((a : ℤ) - c) ^ 2 + m * ((b : ℤ) - d) ^ 2 = 0 := by

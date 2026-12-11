@@ -14,19 +14,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_231734.main := by
     simp only [map_mul, map_inv] at h; exact mul_inv_eq_one.mp h
   have hs : x * y * y * x = 1 := by
     have h := PresentedGroup.one_of_mem (rels := rels) (Set.mem_insert_of_mem _ rfl)
-    simp only [map_mul] at h; exact h
-  have hyx : y * x * x * y = 1 := by
-    have h1 : y * y * x * x = 1 := by
-      calc y * y * x * x = x⁻¹ * (x * y * y * x) * x := by group
-        _ = 1 := by rw [hs]; group
-    calc y * x * x * y = y * x * x * (y * y * x * x) * (x * x)⁻¹ * y⁻¹ := by group
-      _ = 1 := by rw [h1]; group
-  have hcxc : c * x * c = x := by
-    calc c * x * c = (y * x * x * y) * x := by simp only [c]; group
-      _ = x := by rw [hyx, one_mul]
+    tauto
+  have hyx : y * x * x * y = 1 := by grind
+  have hcxc : c * x * c = x := by grind
   have hc3 : c ^ 3 = x * x := by
     calc c ^ 3 = y * x * (y * x * y) * x := by simp only [c, pow_succ, pow_zero, one_mul, mul_assoc]
-      _ = (y * x * x * y) * (x * x) := by rw [← hb]; simp only [mul_assoc]
+      _ = (y * x * x * y) * (x * x) := by grind
       _ = x * x := by rw [hyx, one_mul]
   have hck : ∀ k : ℕ, c ^ k * x * c ^ k = x := fun k => by
     induction k with
@@ -38,11 +31,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_231734.main := by
         _ = x := by rw [ih, hcxc]
   have hx4 : x ^ 4 = 1 := mul_right_cancel (b := x) <| by
     have h := hck 3; rw [hc3] at h
-    calc x ^ 4 * x = x * x * x * (x * x) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-      _ = 1 * x := by rw [h, one_mul]
+    tauto
   have hc6 : c ^ 6 = 1 := by
     rw [show (6 : ℕ) = 3 * 2 by rfl, pow_mul, hc3, ← hx4]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
+    rfl
   have hcm : ∀ n : ℕ, c ^ n = c ^ (n : ZMod 6).val := fun n => by
     rw [ZMod.val_natCast]
     conv_lhs => rw [← Nat.div_add_mod n 6, pow_add, pow_mul, hc6, one_pow, one_mul]

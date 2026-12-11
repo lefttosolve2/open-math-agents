@@ -14,29 +14,18 @@ private theorem flip_pair {a b : A} (h : f (a * b) = f a * f b) :
     f (b * a) = f b * f a := by
   rcases half b a with hn | hr
   · exact hn
-  · by_cases hab : a * b = b * a
-    · exact hr.trans (comm a b hab)
-    · exact False.elim (hab (injective (h.trans hr.symm)))
+  · grind
 
 private theorem flip_pair_rev {a b : A} (h : f (a * b) = f b * f a) :
     f (b * a) = f a * f b := by
   rcases half b a with hn | hr
-  · by_cases hab : a * b = b * a
-    · exact hn.trans (comm a b hab).symm
-    · exact False.elim (hab (injective (h.trans hn.symm)))
+  · grind
   · exact hr
 
 private theorem sandwich (x y : A) : f (x * y * x) = f x * f y * f x := by
   have hxx : f (x * x) = f x * f x := (half x x).elim id id
   by_cases hxy : x * y = y * x
-  · have hfx := comm x y hxy
-    have hc : f (x * y) = f x * f y := (half x y).elim id (·.trans hfx.symm)
-    rcases half (x * y) x with h | h
-    · simpa only [hc] using h
-    · calc
-        f (x * y * x) = f x * (f x * f y) := by simpa only [hc] using h
-        _ = f x * (f y * f x) := congrArg (f x * ·) hfx
-        _ = f x * f y * f x := (mul_assoc _ _ _).symm
+  · grind
   · have hl : x * y * x ≠ (x * x) * y := by
       intro he
       exact hxy (mul_left_cancel (by simpa only [mul_assoc] using he.symm))
@@ -49,15 +38,15 @@ private theorem sandwich (x y : A) : f (x * y * x) = f x * f y * f x := by
       rcases hmid with hm | hm
       · exact hm
       · rcases half (x * x) y with ha | hb
-        · exact False.elim (hl (injective (hm.trans (by rw [ha, hxx, mul_assoc]))))
+        · grind
         · have hyxx := flip_pair_rev f injective half comm hb
-          exact False.elim (hr (injective (hm.trans (by rw [hyxx, hxx, mul_assoc]))))
+          grind
     · rw [h] at hmid
       rcases hmid with hm | hm
       · rcases half (x * x) y with ha | hb
         · have hyxx := flip_pair f injective half comm ha
-          exact False.elim (hr (injective (hm.trans (by rw [hyxx, hxx, mul_assoc]))))
-        · exact False.elim (hl (injective (hm.trans (by rw [hb, hxx, mul_assoc]))))
+          grind
+        · grind
       · simpa only [mul_assoc] using hm
 
 private theorem middle_interchange {x y z : A}
@@ -87,8 +76,7 @@ private theorem middle_interchange {x y z : A}
               have hh := h'.symm.trans h''
               rw [hcomm, mul_assoc] at hh
               exact mul_left_cancel hh
-        have hxyz' : f (x * (y * z)) = f x * f (y * z) := by
-          simpa only [hyz, mul_assoc] using hxyz
+        have hxyz' : f (x * (y * z)) = f x * f (y * z) := by grind
         have hyzx := flip_pair f injective half comm hxyz'
         have he : y * x * z = (y * z) * x := injective (by
           rw [h, hyzx, hyz, mul_assoc])
@@ -100,8 +88,8 @@ private theorem middle_interchange {x y z : A}
         · exact hcomm (mul_right_cancel (by simpa only [← mul_assoc] using h.symm.trans h'))
     · simpa only [mul_assoc] using h
   rcases h₂ with h | h
-  · simpa only [mul_assoc] using hzxy.symm.trans h
-  · exact False.elim (hxy' (mul_left_cancel (hzxy.symm.trans h)))
+  · grind
+  · simp_all
 
 private theorem no_mixed {x y z : A}
     (hxy : f (x * y) = f x * f y) (hxy' : f x * f y ≠ f y * f x)
@@ -114,24 +102,21 @@ private theorem no_mixed {x y z : A}
   rcases hl with hl | hl <;> rcases hr with hr | hr
   · have he := hl.symm.trans hr
     simp only [mul_assoc] at he
-    exact hxz' (mul_left_cancel (mul_left_cancel he))
+    simp_all
   · have he := hl.symm.trans hr
-    have hmove : f x * f y * f x * f z = f x * f z * (f x * f y) := by
-      calc
-        _ = f x * (f y * f x * f z) := by simp only [mul_assoc]
-        _ = _ := by rw [← hinter]; simp only [mul_assoc]
+    have hmove : f x * f y * f x * f z = f x * f z * (f x * f y) := by grind
     rw [hmove] at he
-    exact hxz' (mul_right_cancel he)
+    simp_all
   · have he := hl.symm.trans hr
     have hmove : f z * (f x * f y * f x) = f y * f x * (f z * f x) := by
       calc
         _ = (f z * f x * f y) * f x := by simp only [mul_assoc]
         _ = _ := by rw [hinter]; simp only [mul_assoc]
     rw [hmove] at he
-    exact hxy' (mul_right_cancel he).symm
+    simp_all
   · have he := hl.symm.trans hr
     simp only [mul_assoc] at he
-    exact hxy' (mul_left_cancel (mul_left_cancel he)).symm
+    simp_all
 
 /-- Scott's half-isomorphism theorem in the case where commuting pairs are preserved.
 See W. R. Scott, Proc. Amer. Math. Soc. 8 (1957), 1141–1144, doi:10.1090/S0002-9939-1957-0095890-3. -/

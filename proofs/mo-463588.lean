@@ -37,21 +37,19 @@ private lemma abs_det_eq_one_of_finite_relIndex {n : ℕ}
       have hpow : (x ^ i)⁻¹ * x ^ j = x ^ (j - i) := by
         rw [inv_mul_eq_iff_eq_mul, ← pow_add, Nat.add_sub_of_le hlt.le]
       rw [hpow] at hmem
-      simpa [Subgroup.mem_subgroupOf, x] using hmem
+      tauto
     · refine ⟨i - j, Nat.sub_pos_of_lt hgt, ?_⟩
       have hmem : (x ^ j)⁻¹ * x ^ i ∈ (OMA.S_mo_463588.glZ n).subgroupOf Γ :=
         QuotientGroup.eq.mp heq.symm
       have hpow : (x ^ j)⁻¹ * x ^ i = x ^ (i - j) := by
         rw [inv_mul_eq_iff_eq_mul, ← pow_add, Nat.add_sub_of_le hgt.le]
       rw [hpow] at hmem
-      simpa [Subgroup.mem_subgroupOf, x] using hmem
+      tauto
   rcases hex with ⟨k, hk, hmem⟩
   have h1 : |((γ ^ k : Matrix.GeneralLinearGroup (Fin n) ℝ) :
       Matrix (Fin n) (Fin n) ℝ).det| = 1 :=
     abs_det_eq_one_of_mem_glZ hmem
-  have hpow_det : |(γ : Matrix (Fin n) (Fin n) ℝ).det| ^ k = 1 := by
-    rw [← abs_pow, ← Matrix.det_pow]
-    simpa [Units.val_pow_eq_pow_val] using h1
+  have hpow_det : |(γ : Matrix (Fin n) (Fin n) ℝ).det| ^ k = 1 := by simp_all
   exact (pow_eq_one_iff_of_nonneg (abs_nonneg _) hk.ne').mp hpow_det
 
 private lemma not_compact_quotient_of_abs_det_eq_one {n : ℕ} (hn : 0 < n)
@@ -73,12 +71,8 @@ private lemma not_compact_quotient_of_abs_det_eq_one {n : ℕ} (hn : 0 < n)
   have hbdd : BddAbove (Set.range f) := (isCompact_range hf_cont).bddAbove
   rcases hbdd with ⟨M, hM⟩
   let r : ℝ := max M 0 + 1
-  have hr_pos : 0 < r := by
-    dsimp [r]
-    linarith [le_max_right M 0]
-  have hM_lt : M < r := by
-    dsimp [r]
-    linarith [le_max_left M 0]
+  have hr_pos : 0 < r := by grind
+  have hM_lt : M < r := by grind
   let i₀ : Fin n := ⟨0, hn⟩
   let D : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (fun i => if i = i₀ then r else 1)
   have hD_det : D.det = r := by
@@ -88,7 +82,7 @@ private lemma not_compact_quotient_of_abs_det_eq_one {n : ℕ} (hn : 0 < n)
   have hfg : f (QuotientGroup.mk g) = r := by
     change |(g : Matrix (Fin n) (Fin n) ℝ).det| = r
     change |D.det| = r
-    rw [hD_det, abs_of_pos hr_pos]
+    grind
   have hle : r ≤ M := hM ⟨QuotientGroup.mk g, hfg⟩
   linarith
 

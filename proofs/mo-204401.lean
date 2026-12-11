@@ -28,7 +28,7 @@ def B : Subgroup (GL (Fin 2) (ZMod 3)) where
     simp only [mul_apply, Fin.sum_univ_two, hg, zero_mul, zero_add, one_apply] at e10 e11
     norm_num at e10 e11
     rcases e10 with h' | h'
-    · rw [h', zero_mul] at e11; exact absurd e11 (by decide)
+    · grind
     · simpa using h'
 
 /-- The upper triangular matrices as a subalgebra. -/
@@ -38,15 +38,8 @@ def UT : Subalgebra (ZMod 3) M where
     intro a b ha hb
     simp only [Set.mem_setOf_eq, mul_apply, Fin.sum_univ_two] at *
     rw [ha, hb]; ring
-  add_mem' := by
-    intro a b ha hb
-    have ha' : a 1 0 = 0 := ha
-    have hb' : b 1 0 = 0 := hb
-    show (a + b : M) 1 0 = 0
-    rw [Matrix.add_apply, ha', hb', add_zero]
-  algebraMap_mem' := by
-    intro c
-    simp [Matrix.algebraMap_eq_diagonal]
+  add_mem' := by simp_all
+  algebraMap_mem' := by tauto
 
 lemma mem_B (g : GL (Fin 2) (ZMod 3)) : g ∈ B ↔ g.val 1 0 = 0 := by
   rfl
@@ -68,13 +61,9 @@ lemma comm_E (Y : M) (hD : (D : M) * Y = Y * D) (hU : (U : M) * Y = Y * U) :
   have d10 := congrFun (congrFun hD 1) 0
   have u01 := congrFun (congrFun hU 0) 1
   simp [D, U, mul_apply, Fin.sum_univ_two] at d01 d10 u01
-  have y01 : Y 0 1 = 0 := by
-    have : (Y 0 1) * 1 = 0 := by linear_combination (-1 : ZMod 3) * d01 + (3 : ZMod 3) * Y 0 1
-    simpa using this
-  have y10 : Y 1 0 = 0 := by
-    have : (Y 1 0) * 1 = 0 := by linear_combination d10 + (-3 : ZMod 3) * Y 1 0
-    simpa using this
-  have y : Y 0 0 = Y 1 1 := by linear_combination -u01
+  have y01 : Y 0 1 = 0 := by grind
+  have y10 : Y 1 0 = 0 := by grind
+  have y : Y 0 0 = Y 1 1 := by grind
   ext i j
   fin_cases i <;> fin_cases j <;> simp [E, mul_apply, Fin.sum_univ_two, y01, y10, y]
 
@@ -102,4 +91,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_204401.main) := by
     exact (mem_UT _).2 ((mem_B g).1 hg)
   have := hle hE
   rw [mem_UT] at this
-  exact absurd this (by decide)
+  tauto

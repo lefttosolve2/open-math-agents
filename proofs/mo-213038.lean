@@ -24,8 +24,8 @@ private lemma branch_price (q t : ℕ) (hq : 1 < q) (ht : 1 ≤ t) (htq : t ≤ 
   let b : ℝ := (t-1)/(q-1)
   have ha : 0 ≤ a := div_nonneg (by linarith) (by linarith)
   have hb : 0 ≤ b := div_nonneg (by linarith) (by linarith)
-  have hab : a+b=1 := by dsimp [a,b]; field_simp [ne_of_gt (sub_pos.mpr hQ)]; ring
-  have hab' : a*1+b*q=t := by dsimp [a,b]; field_simp [ne_of_gt (sub_pos.mpr hQ)]; ring
+  have hab : a+b=1 := by grind
+  have hab' : a*1+b*q=t := by grind
   have h := strictConcaveOn_log_Ioi.concaveOn.2 (show (1:ℝ)∈Set.Ioi 0 by simp)
     (show (q:ℝ)∈Set.Ioi 0 by exact zero_lt_one.trans hQ) ha hb hab
   simp only [smul_eq_mul,Real.log_one,mul_zero,zero_add,hab'] at h
@@ -66,20 +66,18 @@ private lemma separator (s : Finset (Fin n → K)) (hs : s.Nonempty) :
     _ = ∑ _b ∈ A, (fiber a).card := by simp
     _ ≤ ∑ b ∈ A, (fiber b).card := sum_le_sum hmin
     _ = s.card := (card_eq_sum_card_image g s).symm
-  have hf_lt : (fiber a).card < s.card := by
-    have hfp := card_pos.mpr hf
-    nlinarith
+  have hf_lt : (fiber a).card < s.card := by nlinarith
   obtain ⟨x,hx,H,hHx,hHy,hdeg⟩ := separator (fiber a) hf
   let B : MvPolynomial (Fin n) K := ∏ b ∈ A.erase a, (X i - C b)
   have hBx : eval x B ≠ 0 := by
     have he := (mem_filter.mp hx).2
     simp only [B,map_prod,map_sub,eval_X,eval_C,Finset.prod_ne_zero_iff]
     intro b hb
-    exact sub_ne_zero.mpr (by rw [show x i=a from he]; exact (ne_of_mem_erase hb).symm)
+    grind
   refine ⟨x,(mem_filter.mp hx).1,H*B,by simpa using mul_ne_zero hHx hBx,?_,?_⟩
   · intro y hy hyx
     by_cases he : g y=a
-    · simp [hHy y (mem_filter.mpr ⟨hy,he⟩) hyx]
+    · grind
     · have hb : g y ∈ A.erase a := mem_erase.mpr ⟨he,mem_image_of_mem g hy⟩
       rw [map_mul]
       apply mul_eq_zero_of_right
@@ -90,7 +88,7 @@ private lemma separator (s : Finset (Fin n → K)) (hs : s.Nonempty) :
         totalDegree_finsetProd _ _
       _ ≤ ∑ _b ∈ A.erase a, 1 := sum_le_sum fun b _ =>
         (totalDegree_sub_C_le _ _).trans (by simp)
-      _ = _ := by simp [card_erase_of_mem ha]
+      _ = _ := by simp_all
     change q^_ ≤ s.card^(q-1)
     calc
       _ ≤ q^(H.totalDegree+(A.card-1)) := Nat.pow_le_pow_right (by omega)
@@ -98,7 +96,7 @@ private lemma separator (s : Finset (Fin n → K)) (hs : s.Nonempty) :
       _ = q^H.totalDegree * q^(A.card-1) := pow_add .. 
       _ ≤ (fiber a).card^(q-1) * A.card^(q-1) := Nat.mul_le_mul hdeg
         (branch_price q A.card hq (by omega) (Finset.card_le_univ _))
-      _ = (A.card * (fiber a).card)^(q-1) := by rw [mul_comm A.card, mul_pow]
+      _ = (A.card * (fiber a).card)^(q-1) := by ring
       _ ≤ s.card^(q-1) := Nat.pow_le_pow_left hcount _
 termination_by s.card
 
@@ -143,10 +141,7 @@ private lemma warning_bound {K : Type*} [Field K] [Fintype K] {n m : ℕ}
     have hsum := (P*H).sum_eval_eq_zero (by simpa [q] using hsmall)
     rw [sum_eq_single a] at hsum
     · simp [hp,ha,hHa] at hsum
-    · intro y _ hya
-      by_cases hy : y∈Z
-      · simp [hother y hy hya]
-      · simp [hp,hy]
+    · grind
     · simp
   have hdegree' : (q-1)*(n-D) ≤ H.totalDegree := by
     have hh := hmult.trans ((totalDegree_mul ..).trans (Nat.add_le_add_right hpdeg _))
@@ -170,7 +165,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_213038.main := by
     change coeff 0 (f i)=0
     by_contra hc
     have := hf i hc
-    exact hd.ne' (by simpa using this.symm)
+    grind
   have degrees : (∑ i, (f i).totalDegree) ≤ m*d := calc
     _ ≤ ∑ _i : Fin m, d := sum_le_sum fun i _ => (hf i).totalDegree_le
     _ = _ := by simp

@@ -44,32 +44,24 @@ theorem intersection_fibers {α β : Type*} (T : α → β) (P Q : Set α) (x : 
     x ∈ T '' P ∩ T '' Q ↔
       ∃ p ∈ P, ∃ q ∈ Q, T p = T q ∧ T p = x := by
   constructor
-  · rintro ⟨⟨p, hp, hpx⟩, ⟨q, hq, hqx⟩⟩
-    exact ⟨p, hp, q, hq, hpx.trans hqx.symm, hpx⟩
-  · rintro ⟨p, hp, q, hq, hpq, hpx⟩
-    exact ⟨⟨p, hp, hpx⟩, ⟨q, hq, hpq.symm.trans hpx⟩⟩
+  · grind
+  · grind
 
 theorem intersection_image_of_injective {α β : Type*} (T : α → β)
     (hT : Function.Injective T) (P Q : Set α) :
     T '' (P ∩ Q) = T '' P ∩ T '' Q := by
   ext x
   constructor
-  · rintro ⟨p, ⟨hp, hq⟩, hpx⟩
-    exact ⟨⟨p, hp, hpx⟩, ⟨p, hq, hpx⟩⟩
-  · intro hx
-    obtain ⟨p, hp, q, hq, hpq, hpx⟩ := (intersection_fibers T P Q x).mp hx
-    exact ⟨p, ⟨hp, hT hpq ▸ hq⟩, hpx⟩
+  · grind
+  · grind
 
 theorem image_polar {V W : Type*} [AddCommMonoid V] [Module ℝ V]
     [AddCommMonoid W] [Module ℝ W] (T : V →ₗ[ℝ] W)
     (P : Set V) (y : W →ₗ[ℝ] ℝ) :
     (∀ w ∈ T '' P, y w ≤ 1) ↔ (∀ p ∈ P, (y.comp T) p ≤ 1) := by
   constructor
-  · intro hy p hp
-    exact hy (T p) ⟨p, hp, rfl⟩
-  · intro hy w hw
-    obtain ⟨p, hp, rfl⟩ := hw
-    exact hy p hp
+  · simp
+  · simp
 
 
 end SimplexDesign
@@ -79,4 +71,3 @@ open SimplexDesign
 theorem OMA.solution : type_of% @OMA.S_mo_214496.main := by
   exact ⟨vertex_intersection, vertex_feasible, distinct_interior_witness,
     intersection_fibers, intersection_image_of_injective, image_polar⟩
-

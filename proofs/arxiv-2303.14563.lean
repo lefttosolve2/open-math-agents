@@ -5,8 +5,7 @@ open MeasureTheory OMA.S_arxiv_2303_14563
 theorem OMA.solution : type_of% @OMA.S_arxiv_2303_14563.main := by
   intro N _ α T R l k hα hT _ hl Ψ σ f _
   have hweight (x : Boundary N) : harmonicWeight α x = ((N : ℝ) - 2) / α := by
-    have hnorm : ‖x.1‖ = 1 := by
-      simpa only [Metric.mem_sphere, dist_zero_right] using x.property
+    have hnorm : ‖x.1‖ = 1 := by simp
     rw [harmonicWeight, hnorm, Real.one_rpow, add_div, div_self hα.ne', add_sub_cancel_right]
   have htime : (∫ t in (0 : ℝ)..T, (1 - t / T) ^ l) = T / (l + 1) := by
     have hl' : 0 < l + 1 := by linarith
