@@ -54,11 +54,6 @@ lemma state_iff (t : ℕ) (i : ℤ) : state t i = true ↔ live t i := by
 
 def g (t k : ℕ) : ℕ := if state t ((k:ℤ) - (t:ℤ)) = true then 1 else 0
 
-lemma ind (t k : ℕ) :
-    (if state t ((k:ℤ) - (t:ℤ)) = true then 1 else 0) = g t k := by
-  unfold g
-  cases state t ((k:ℤ) - (t:ℤ)) <;> simp
-
 lemma split (T a L R : ℕ) :
     ∑ k ∈ Finset.range (L + R), g T (a + k) =
       ∑ k ∈ Finset.range L, g T (a + k) + ∑ k ∈ Finset.range R, g T ((a + L) + k) := by
@@ -70,23 +65,11 @@ lemma seg_c (T a L v : ℕ) (h : ∀ k < L, g T (a + k) = v) :
   rw [Finset.sum_congr rfl (fun k hk => h k (Finset.mem_range.mp hk))]
   simp
 
-lemma par_count (L o : ℕ) :
-    ∑ k ∈ Finset.range L, (if (o + k) % 2 = 0 then 1 else 0) = (L + 1 - o % 2) / 2 := by
-  induction L with
-  | zero => simp; omega
-  | succ L ih =>
-    rw [Finset.sum_range_succ, ih]
-    split_ifs <;> omega
-
-lemma seg_p (T a L o : ℕ) (h : ∀ k < L, g T (a + k) = if (o + k) % 2 = 0 then 1 else 0) :
-    ∑ k ∈ Finset.range L, g T (a + k) = (L + 1 - o % 2) / 2 := by
-  rw [Finset.sum_congr rfl (fun k hk => h k (Finset.mem_range.mp hk)), par_count]
-
 lemma cells_g (t : ℕ) : cells t = ∑ k ∈ Finset.range (2 * t + 1), g t (0 + k) := by
   unfold cells
   rw [Finset.card_filter]
   simp only [zero_add]
-  exact Finset.sum_congr rfl (fun k _ => ind t k)
+  rfl
 
 
 lemma cls0 (m : ℕ) : cells (2 * m + 2) = 0 * m + 3 := by
@@ -210,14 +193,12 @@ lemma c2 : mk (fun n => (a n : ℤ)) * ((1 - X) ^ 3 * (1 + X) ^ 2) =
       (1 + 2 * X + X ^ 2 + 2 * X ^ 3 - 2 * X ^ 4 : PowerSeries ℤ) := by
   have v0 : a 0 = 1 := by decide
   have v1 : a 1 = 3 := by decide
-  have v2 : a 2 = 6 := by have h := tot0 0; push_cast at h; omega
-  have v3 : a 3 = 12 := by have h := tot1 0; push_cast at h; omega
-  have v4 : a 4 = 15 := by have h := tot0 1; push_cast at h; omega
+  have v2 : a 2 = 6 := by rfl
+  have v3 : a 3 = 12 := by rfl
+  have v4 : a 4 = 15 := by rfl
   set F : PowerSeries ℤ := mk (fun n => (a n : ℤ)) with hF
-  have product : F * ((1 - X) ^ 3 * (1 + X) ^ 2) = F + (-1 : ℤ) • (F * X ^ 1) + (-2 : ℤ) • (F * X ^ 2) + (2 : ℤ) • (F * X ^ 3) + (1 : ℤ) • (F * X ^ 4) + (-1 : ℤ) • (F * X ^ 5) := by
-    simp only [zsmul_eq_mul]; push_cast; ring
-  have rhs : (1 + 2 * X + X ^ 2 + 2 * X ^ 3 - 2 * X ^ 4 : PowerSeries ℤ) = (1 : ℤ) • X ^ 0 + (2 : ℤ) • X ^ 1 + (1 : ℤ) • X ^ 2 + (2 : ℤ) • X ^ 3 + (-2 : ℤ) • X ^ 4 := by
-    simp only [zsmul_eq_mul]; push_cast; ring
+  have product : F * ((1 - X) ^ 3 * (1 + X) ^ 2) = F + (-1 : ℤ) • (F * X ^ 1) + (-2 : ℤ) • (F * X ^ 2) + (2 : ℤ) • (F * X ^ 3) + (1 : ℤ) • (F * X ^ 4) + (-1 : ℤ) • (F * X ^ 5) := by grind
+  have rhs : (1 + 2 * X + X ^ 2 + 2 * X ^ 3 - 2 * X ^ 4 : PowerSeries ℤ) = (1 : ℤ) • X ^ 0 + (2 : ℤ) • X ^ 1 + (1 : ℤ) • X ^ 2 + (2 : ℤ) • X ^ 3 + (-2 : ℤ) • X ^ 4 := by grind
   rw [product, rhs]
   ext n
   simp only [map_add, map_zsmul, coeff_mul_X_pow', hF, coeff_mk, coeff_X_pow, smul_eq_mul]
@@ -225,7 +206,7 @@ lemma c2 : mk (fun n => (a n : ℤ)) * ((1 - X) ^ 3 * (1 + X) ^ 2) =
   · have hr := c1 n (by omega)
     simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show 4 ≤ n by omega, show 5 ≤ n by omega, show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega, if_true, if_false]
     linarith
-  · interval_cases n <;> simp [v0, v1, v2, v3, v4]
+  · grind
 
 
 end J

@@ -5,8 +5,7 @@ set_option maxHeartbeats 1000000 in
 theorem OMA.solution : type_of% @OMA.S_mo_285161.main := by
   let f : ℂ ≃ ℂ := Equiv.addRight 1
   refine ⟨f, ?_, isometry_add_right 1, ?_⟩
-  · change Differentiable ℂ (fun x : ℂ => x + 1)
-    fun_prop
+  · aesop
   · rintro ⟨F,hF,h⟩
     let a : M := ⟨(-1,1), by norm_num⟩
     let b : M := ⟨(-1,-1), by norm_num⟩
@@ -21,7 +20,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_285161.main := by
     simp only [OMA.S_mo_285161.sq,A,B] at D E G
     norm_num [a,b,c, Complex.normSq_apply,Complex.sub_re,Complex.sub_im] at D E G
     simp [moment,Complex.normSq_apply] at ha hb
-    have S : ((F a).val.2.re + (F b).val.2.re)^2 + ((F a).val.2.im + (F b).val.2.im)^2 = 0 := by linear_combination 2*ha+2*hb-D
+    have S : ((F a).val.2.re + (F b).val.2.re)^2 + ((F a).val.2.im + (F b).val.2.im)^2 = 0 := by grind
     obtain ⟨r,i⟩ := (add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)).mp S
     have zeroSq : ∀ {x : ℝ}, x^2 = 0 → x = 0 := (pow_eq_zero_iff (by decide : 2 ≠ 0)).mp
     have R := eq_neg_of_add_eq_zero_left (zeroSq r)

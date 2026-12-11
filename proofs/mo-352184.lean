@@ -47,8 +47,7 @@ lemma Q5 (j : ℕ → ℕ) (hj : ∀ i, i < 16 → i ≤ j i ∧ j i < 16)
       unfold upd
       by_cases hki : k = i
       · simp [hki]
-      · simp only [hki, if_false]
-        exact hf k (by omega)
+      · grind
     have hsc : sc (upd f i (j i)) i = sc j i := Q4 _ _ _ hagree
     have hrec : go fuel (i + 1) (upd f i (j i)) = true :=
       ih (i + 1) _ (by omega) (fun k hk => hagree k (by omega))
@@ -65,25 +64,17 @@ lemma Q8 {T : Digraph (Fin 16)} (hT : IsTournament T) (jf : Fin 16 → Fin 16)
     (hjf : ∀ i, i ≤ jf i ∧ ∀ k, i < k → (T.Adj i k ↔ jf i < k)) (i k : Fin 16) :
     T.Adj i k ↔ (i < k ∧ jf i < k) ∨ (k < i ∧ i ≤ jf k) := by
   rcases lt_trichotomy i k with h | h | h
-  · rw [(hjf i).2 k h]
-    constructor
-    · intro h'
-      exact Or.inl ⟨h, h'⟩
-    · rintro (⟨_, h'⟩ | ⟨h', _⟩)
-      · exact h'
-      · exact absurd h (lt_asymm h')
+  · grind
   · subst h
     constructor
     · intro h'
       exact absurd h' (hT.1 i)
-    · rintro (⟨h', _⟩ | ⟨h', _⟩) <;> exact absurd h' (lt_irrefl _)
+    · simp
   · rw [hT.2 i k (ne_of_gt h), (hjf k).2 i h, not_lt]
     constructor
     · intro h'
       exact Or.inr ⟨h, h'⟩
-    · rintro (⟨h', _⟩ | ⟨_, h'⟩)
-      · exact absurd h (lt_asymm h')
-      · exact h'
+    · omega
 
 /-- The thresholds as a function on `ℕ`. -/
 def toNat (jf : Fin 16 → Fin 16) : ℕ → ℕ := fun k => if h : k < 16 then (jf ⟨k, h⟩ : ℕ) else 0
@@ -169,4 +160,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_352184.main) := by
     exact h3
   have htrue := N0.Q5 (N0.toNat jf) hj hsc 16 0 (fun _ => 0) rfl (fun k hk => absurd hk (Nat.not_lt_zero k))
   rw [N0.Q3] at htrue
-  exact Bool.noConfusion htrue
+  grind

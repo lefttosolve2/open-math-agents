@@ -38,8 +38,8 @@ theorem a_block (j d : ℕ) (hd : d ≤ 2^(j+1)) :
     let p := 2^j
     have hp : 0 < p := by positivity
     change a (2^(j+1+1)+d) = 2^(j+1) + min d (2^(j+1))
-    have pow₁ : 2^(j+1) = 2*p := by simp [p, pow_succ, Nat.mul_comm]
-    have pow₂ : 2^(j+1+1) = 2*(2*p) := by rw [pow_succ, pow₁, Nat.mul_comm]
+    have pow₁ : 2^(j+1) = 2*p := by omega
+    have pow₂ : 2^(j+1+1) = 2*(2*p) := by omega
     rw [pow₂] at hd ⊢
     rw [pow₁]
     by_cases he : d % 2 = 0
@@ -92,11 +92,7 @@ theorem iter_small (k n : ℕ) (hn : 1≤n) (hl : n≤2^k) : a^[k] n=1 := by
         rw [show n=2 by omega]
         norm_num [a]
       | succ k =>
-        have bound : n-2^(k+1) ≤ 2^(k+1+0) := by
-          simp only [Nat.add_zero]
-          change n ≤ 2^((k+1)+1) at hl
-          rw [pow_succ] at hl
-          omega
+        have bound : n-2^(k+1) ≤ 2^(k+1+0) := by grind
         have hi := iter_block (k+1) 0 (n-2^(k+1)) (by omega) bound
         simp only [Nat.add_zero, pow_zero] at hi
         rw [← hn'] at hi
@@ -121,18 +117,10 @@ private theorem fixed_on_block {n p : ℕ} (hn : 16*p ≤ n) (hn' : n ≤ 32*p)
     (low : ∀ x, 8*p ≤ x → x ≤ 16*p → a x = 4*p + min (x-8*p) (4*p))
     (high : ∀ x, 16*p ≤ x → x ≤ 32*p → a x = 8*p + min (x-16*p) (8*p)) :
     FixedAt n := by
-  have r₁ (x : ℕ) (h : 8*p ≤ x) (h' : x ≤ 12*p) : a x = x-4*p := by
-    rw [low x h (by omega), min_eq_left (by omega)]
-    omega
-  have r₂ (x : ℕ) (h : 12*p ≤ x) (h' : x ≤ 16*p) : a x = 8*p := by
-    rw [low x (by omega) h', min_eq_right (by omega)]
-    omega
-  have r₃ (x : ℕ) (h : 16*p ≤ x) (h' : x ≤ 24*p) : a x = x-8*p := by
-    rw [high x h (by omega), min_eq_left (by omega)]
-    omega
-  have r₄ (x : ℕ) (h : 24*p ≤ x) (h' : x ≤ 32*p) : a x = 16*p := by
-    rw [high x (by omega) h', min_eq_right (by omega)]
-    omega
+  have r₁ (x : ℕ) (h : 8*p ≤ x) (h' : x ≤ 12*p) : a x = x-4*p := by grind
+  have r₂ (x : ℕ) (h : 12*p ≤ x) (h' : x ≤ 16*p) : a x = 8*p := by grind
+  have r₃ (x : ℕ) (h : 16*p ≤ x) (h' : x ≤ 24*p) : a x = x-8*p := by grind
+  have r₄ (x : ℕ) (h : 24*p ≤ x) (h' : x ≤ 32*p) : a x = 16*p := by grind
   have cases : n ≤ 20*p ∨ (20*p ≤ n ∧ n ≤ 24*p) ∨
       (24*p ≤ n ∧ n ≤ 28*p) ∨ 28*p ≤ n := by omega
   rcases cases with c | ⟨c, d⟩ | ⟨c, d⟩ | c <;>
@@ -154,7 +142,7 @@ private theorem fixed_at
   change n/16 < p * 2 at h2
   have clip (i s x : ℕ) (hs : (2 : ℕ)^i = s) (hx : 2*s ≤ x) (hx' : x ≤ 4*s) :
       a x = s + min (x-2*s) s := by
-    have hi : (2 : ℕ)^(i+1) = 2*s := by rw [pow_succ, hs, mul_comm]
+    have hi : (2 : ℕ)^(i+1) = 2*s := by omega
     have hh := block i (x-2*s)
     rw [hi, hs, show 2*s+(x-2*s) = x by omega] at hh
     exact hh (by omega)
@@ -203,17 +191,16 @@ private theorem reflection_block (k j d y : ℕ) (hk : 2≤k)
     | succ j =>
       let q := 2^j
       let b := 2^(k+j)
-      have hj : 2^(j+1) = 2*q := by simp [q, pow_succ, Nat.mul_comm]
-      have hb : 2^(k+(j+1)) = 2*b := by
-        rw [show k+(j+1)=k+j+1 by omega, pow_succ, Nat.mul_comm]
+      have hj : 2^(j+1) = 2*q := by omega
+      have hb : 2^(k+(j+1)) = 2*b := by grind
       have hbq : 4*q ≤ b := by
         change 4*q ≤ 2^(k+j)
         rw [pow_add]
-        exact Nat.mul_le_mul_right _ hfour
+        aesop
       rw [hj] at h hy ⊢
       rw [hb] at hd ⊢
       let t := 2*b+d-(2*q+y)-b
-      have ht : t≤2^(k+j) := by change t≤b; dsimp [t]; omega
+      have ht : t≤2^(k+j) := by omega
       have hqt : q≤t := by dsimp [t]; omega
       rw [show 2*b+d-(2*q+y)=2^(k+j)+t by change _=b+t; dsimp [t]; omega]
       rw [iter_block k j t (by omega) ht]
@@ -241,7 +228,7 @@ theorem sixth (k : ℕ) (hk : 2≤k) (n : ℕ) (hn : 2≤n) :
       dsimp [b]
       rw [hj]
       omega
-    have hd : d≤2^(k+j) := by change d≤b; dsimp [d]; omega
+    have hd : d≤2^(k+j) := by omega
     have hdecomp : b+d=n := by dsimp [d]; omega
     let x := min d p
     let T := fun y : ℕ => min (d-(p+y)) p
@@ -312,11 +299,10 @@ theorem repeated_fibres (k : ℕ) (hk : 1 ≤ k)
   let v (j : ℕ) : ℕ := (2^k - 1) * p j
   have ppos (j : ℕ) : 0 < p j := by dsimp [p]; positivity
   have size (j : ℕ) : 2*p j ≤ q j := by
-    have h : 2 ≤ (2:ℕ)^k := by
-      simpa using (pow_le_pow_right₀ (show (1:ℕ) ≤ 2 by decide) hk)
+    have h : 2 ≤ (2:ℕ)^k := by grind
     simpa [p, q, pow_add] using Nat.mul_le_mul_right (p j) h
-  have pstep (j : ℕ) : p (j+1) = 2*p j := by simp [p, pow_succ, Nat.mul_comm]
-  have qstep (j : ℕ) : q (j+1) = 2*q j := by simp [q, ← Nat.add_assoc, pow_succ, Nat.mul_comm]
+  have pstep (j : ℕ) : p (j+1) = 2*p j := by grind
+  have qstep (j : ℕ) : q (j+1) = 2*q j := by grind
   have qzero : q 0 = 2^k := by simp [q]
   have vrel (j : ℕ) : v j + p j = q j := by
     rw [show v j = q j - p j by simp [v, q, p, pow_add, Nat.sub_mul]]
@@ -340,8 +326,7 @@ theorem repeated_fibres (k : ℕ) (hk : 1 ≤ k)
     | succ n =>
       rcases difference (n+1) (by omega) with h | h
       · exact Nat.le_of_eq h.symm
-      · change B (n+1+1) = B (n+1)+1 at h
-        omega
+      · grind
   have covers (n : ℕ) (hn : q 0 ≤ n) : ∃ j d, n = q j+d ∧ d < q j := by
     have exists_upper : ∃ t, n < q t := by
       refine ⟨n, ?_⟩
@@ -353,8 +338,7 @@ theorem repeated_fibres (k : ℕ) (hk : 1 ≤ k)
           have hp : 0 < (2:ℕ)^t := by positivity
           omega
       have h := below_pow n
-      have hh : (2:ℕ)^n ≤ q n := by
-        exact pow_le_pow_right₀ (by decide) (by change n ≤ k+n; omega)
+      have hh : (2:ℕ)^n ≤ q n := by grind
       omega
     have first_pos : Nat.find exists_upper ≠ 0 := by
       intro he

@@ -89,7 +89,7 @@ theorem search_sound : ∀ (l : List ℤ) (i q s m1 m2 m3 : ℤ), 0 ≤ q →
     have hb' : Bad (l ++ [x7, x8, x9, x10]) (i + 1) (q + a * a) (s + a) (m1 + i * a)
         (m2 + i * i * a) (m3 + i * i * i * a) := hb
     have hle := Bad_le _ _ _ _ _ _ _ hb'
-    have hq8 : q ≤ 8 := by nlinarith [mul_self_nonneg a]
+    have hq8 : q ≤ 8 := by nlinarith
     have ha1 : -2 ≤ a := by nlinarith
     have ha2 : a ≤ 2 := by nlinarith
     have hmem : a ∈ ([-2, -1, 0, 1, 2] : List ℤ) := by
@@ -98,10 +98,7 @@ theorem search_sound : ∀ (l : List ℤ) (i q s m1 m2 m3 : ℤ), 0 ≤ q →
       at hs
     rcases hs with hs | hs
     · omega
-    · refine ih _ _ _ _ _ _ (by nlinarith [mul_self_nonneg a]) (hs a hmem) ?_ x7 x8 x9 x10 hb'
-      simp only [List.length_cons] at hi
-      push_cast at hi
-      linarith
+    · grind
 
 theorem search_ok : search 7 0 0 0 0 0 0 = true := by decide +kernel
 
@@ -135,12 +132,9 @@ theorem int_lemma (c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 : ℤ)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · linarith [hn, e1, e2]
   · linarith
-  · obtain ⟨w, hw⟩ := h1
-    exact Int.emod_eq_zero_of_dvd ⟨w - 5 * u, by linarith⟩
-  · obtain ⟨w, hw⟩ := h2
-    exact Int.emod_eq_zero_of_dvd ⟨w - 35 * u, by linarith⟩
-  · obtain ⟨w, hw⟩ := h3
-    exact Int.emod_eq_zero_of_dvd ⟨w - 275 * u, by linarith⟩
+  · grind
+  · grind
+  · grind
 
 instance fact11 : Fact (Nat.Prime 11) := ⟨by norm_num⟩
 
@@ -154,12 +148,12 @@ theorem h0 : ∑ i ∈ Finset.range 11, z ^ i = 0 := by
   have h : AdjoinRoot.mk (cyclotomic 11 ℤ) (∑ i ∈ Finset.range 11, X ^ i) = 0 := by
     rw [← cyclotomic_prime ℤ 11]
     exact AdjoinRoot.mk_self
-  simpa [map_sum, map_pow, AdjoinRoot.mk_X, zeta] using h
+  tauto
 
 theorem h11 : z ^ 11 = 1 := by
   have h := geom_sum_mul z 11
   rw [h0, zero_mul] at h
-  exact sub_eq_zero.mp h.symm
+  grind
 
 theorem hmonic : (cyclotomic 11 ℤ).Monic := cyclotomic.monic 11 ℤ
 
@@ -195,11 +189,11 @@ theorem repr_pow (m : ℕ) (i : Fin 10) :
   by_cases h : r = 10
   · subst h
     rw [z10]
-    simp [map_neg, map_sum, Finsupp.single_apply]
+    simp
   · have hr' : r < 10 := by omega
     have e : z ^ r = b ⟨r, hr'⟩ := by rw [b_apply]
     rw [e, Module.Basis.repr_self]
-    simp [h, Finsupp.single_apply, Fin.ext_iff]
+    grind
 
 theorem trace_eq (x : R) :
     Algebra.trace ℤ R x = ∑ i : Fin 10, b.repr (x * z ^ (i : ℕ)) i := by
@@ -257,7 +251,7 @@ theorem trace_form (x : R) :
     nth_rewrite 1 [hx]
     rw [Finset.sum_mul_sum]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    rw [smul_mul_smul_comm, pow_add]
+    grind
   rw [hprod]
   simp only [map_sum, map_zsmul, trace_pow, g_val, smul_eq_mul]
   simp only [mul_sub, mul_one, Finset.sum_sub_distrib, mul_ite, mul_zero, Finset.sum_ite_eq,

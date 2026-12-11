@@ -18,7 +18,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_436661.main := by
     have hnat (n : ℕ) : s ≠ -(n : ℂ) := by
       intro h
       rw [h, neg_re, natCast_re] at hs
-      linarith [Nat.cast_nonneg (α := ℝ) n]
+      grind
     have hone : s ≠ 1 := by
       intro h
       simpa [h] using hs
@@ -30,13 +30,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_436661.main := by
   have hgamma : HasDerivAt Gamma (1 - (Real.eulerMascheroniConstant : ℂ)) 2 := by
     simpa [harmonic_succ, sub_eq_add_neg, add_comm, one_add_one_eq_two] using
       hasDerivAt_Gamma_nat 1
-  have hgamma_val : Gamma 2 = 1 := by
-    simpa using Gamma_nat_eq_factorial 1
+  have hgamma_val : Gamma 2 = 1 := by simp
   have hgamma_ne : Gamma 2 ≠ 0 := hgamma_val ▸ one_ne_zero
   have hangle : (Real.pi : ℂ) * 2 / 2 = Real.pi := by ring
-  have hcos_val : cosineFactor 2 = -1 := by
-    change cos ((Real.pi : ℂ) * 2 / 2) = -1
-    rw [hangle, cos_pi]
+  have hcos_val : cosineFactor 2 = -1 := by aesop
   have hcos : HasDerivAt cosineFactor 0 2 := by
     simpa [cosineFactor, hangle] using
       (((hasDerivAt_id (2 : ℂ)).const_mul (Real.pi : ℂ)).div_const 2).ccos
@@ -46,7 +43,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_436661.main := by
   have hzeta := differentiableAt_riemannZeta (s := (2 : ℂ)) (by norm_num)
   have hzeta_ne : riemannZeta 2 ≠ 0 := by
     rw [riemannZeta_two]
-    exact div_ne_zero (pow_ne_zero _ (ofReal_ne_zero.mpr Real.pi_ne_zero)) (by norm_num)
+    simp
   have hreflection := (logDeriv_congr_nhds hfunctional).eq_of_nhds
   rw [logDeriv_const_mul _ _ two_ne_zero,
     logDeriv_mul (f := powerFactor) (g := fun s => Gamma s * (cosineFactor s * riemannZeta s))
@@ -72,4 +69,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_436661.main := by
     rw [logDeriv_apply, deriv_riemannZeta_zero, riemannZeta_zero]
     ring
   rw [hzero]
-  linear_combination hreflection
+  grind
