@@ -14,5 +14,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a014484.main := by
   have h1 := h (k+1)
   have h0 := h k
   simp [Nat.factorial_succ, pow_succ, add_assoc] at h0 h1 h2 ⊢
-  exact mul_right_cancel₀ (by norm_num : (6:ℤ) ≠ 0) (by
-    linear_combination h2 + (-2*((k:ℤ)+2)-9)*h1 + 6*((k:ℤ)+3)*h0)
+  grind

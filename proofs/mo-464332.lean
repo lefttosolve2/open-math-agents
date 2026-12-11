@@ -12,18 +12,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_464332.main := by
   obtain ⟨p, hp, hdvd⟩ := Nat.exists_prime_and_dvd (Fintype.one_lt_card (α := G)).ne'
   have hpf : Fact p.Prime := ⟨hp⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card p hdvd
-  have hx1 : x ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hx
-    exact hp.one_lt.ne hx
+  have hx1 : x ≠ 1 := by aesop
   have hpow : ∀ g : G, g ^ p = 1 := by
     intro g
     by_cases hg : g = 1
     · rw [hg, one_pow]
     · obtain ⟨φ, hφg⟩ := hφ x g hx1 hg
-      have : orderOf g = p := by
-        rw [← hφg, ← hx]
-        exact orderOf_injective φ.toMonoidHom φ.injective x
+      have : orderOf g = p := by aesop
       rw [← this]
       exact pow_orderOf_eq_one g
   refine ⟨p, hp, hpow, ?_⟩

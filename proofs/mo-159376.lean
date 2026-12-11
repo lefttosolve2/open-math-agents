@@ -31,8 +31,7 @@ private lemma trace_pow {R A : Type*} [CommRing R] [CommRing A] [Algebra R A] (N
       have h2 : (N * t + i) / N = t := by
         rw [Nat.mul_add_div hN, Nat.div_eq_of_lt i.2, add_zero]
       have h3 : (⟨(N * t + i) % N, Nat.mod_lt _ hN⟩ : Fin N) = i := Fin.ext h1
-      rw [if_pos h3, if_pos (dvd_mul_right N t), h2, Nat.mul_div_cancel_left t hN, smul_eq_mul,
-        mul_one]
+      simp_all
     · rw [if_neg h]
       have h3 : (⟨(s + i) % N, Nat.mod_lt _ hN⟩ : Fin N) ≠ i := by
         intro heq
@@ -42,7 +41,7 @@ private lemma trace_pow {R A : Type*} [CommRing R] [CommRing A] [Algebra R A] (N
           rw [zero_add]
           unfold Nat.ModEq
           rw [h4, Nat.mod_eq_of_lt i.2]
-        exact (Nat.modEq_zero_iff_dvd).1 (Nat.ModEq.add_right_cancel' i h5)
+        simp_all
       rw [if_neg h3, smul_zero]
   simp only [hd, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
   split_ifs <;> simp [nsmul_eq_mul]
@@ -55,10 +54,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_159376.main := by
   have hf : f.Monic := monic_X_pow_sub_C _ (Nat.succ_ne_zero m)
   have hdeg : f.natDegree = m + 1 := natDegree_X_pow_sub_C
   let b := (AdjoinRoot.powerBasis' hf).basis.reindex (finCongr hdeg)
-  have hb : ∀ i : Fin (m + 1), b i = AdjoinRoot.root f ^ (i : ℕ) := by
-    intro i
-    rw [Module.Basis.reindex_apply, PowerBasis.basis_eq_pow]
-    rfl
+  have hb : ∀ i : Fin (m + 1), b i = AdjoinRoot.root f ^ (i : ℕ) := by aesop
   have hx : AdjoinRoot.root f ^ (m + 1) = algebraMap (Polynomial k) (AdjoinRoot f) X := by
     have := AdjoinRoot.eval₂_root f
     rw [hfdef, eval₂_sub, eval₂_X_pow, eval₂_C] at this
@@ -75,10 +71,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_159376.main := by
     have hi := i.2
     have hj := j.2
     by_cases h0 : (i : ℕ) + j = 0
-    · have hi0 : i = 0 := Fin.ext (by rw [Fin.val_zero]; omega)
-      have hj0 : j = 0 := Fin.ext (by rw [Fin.val_zero]; omega)
-      subst hi0 hj0
-      simp [e]
+    · aesop
     by_cases h1 : (i : ℕ) + j = m + 1
     · have hneg : -i = j := by
         apply Fin.ext
@@ -98,15 +91,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_159376.main := by
         · omega
         · omega
         · nlinarith
-      have hneg : -i ≠ j := by
-        intro h
-        have := congrArg Fin.val h
-        rw [Fin.val_neg'] at this
-        by_cases hi0 : (i : ℕ) = 0
-        · rw [hi0, Nat.sub_zero, Nat.mod_self] at this
-          omega
-        · rw [Nat.mod_eq_of_lt (by omega)] at this
-          omega
+      have hneg : -i ≠ j := by grind
       rw [if_neg hnd, if_neg hneg]
   rw [hM, Matrix.det_permute, Matrix.det_diagonal, Fin.prod_univ_succ]
   have hprod : ∏ i : Fin m, e i.succ = (((m + 1 : ℕ) : Polynomial k) * X) ^ m := by

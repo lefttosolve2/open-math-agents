@@ -44,10 +44,7 @@ theorem ramsey {κ : Type} [DecidableEq κ] (χ : ℕ → ℕ → κ) :
     intro C hC T hT hχ
     have hTpos : 0 < T.card := lt_of_lt_of_le (by decide) (le_trans (two_le_B (k + 1)) hT)
     obtain ⟨v, hv⟩ := Finset.card_pos.mp hTpos
-    have hmaps : ∀ u ∈ T.erase v, χ v u ∈ C := by
-      intro u hu
-      have hu' := Finset.mem_erase.mp hu
-      exact hχ v hv u hu'.2 (Ne.symm hu'.1)
+    have hmaps : ∀ u ∈ T.erase v, χ v u ∈ C := by grind
     have hcard : C.card * (B k - 1) < (T.erase v).card := by
       rw [Finset.card_erase_of_mem hv]
       have hB : B (k + 1) = (k + 1) * B k + 2 := rfl
@@ -56,28 +53,16 @@ theorem ramsey {κ : Type} [DecidableEq κ] (χ : ℕ → ℕ → κ) :
       omega
     obtain ⟨y, hy, hU⟩ := Finset.exists_lt_card_fiber_of_mul_lt_card_of_maps_to hmaps hcard
     obtain ⟨U, hUeq⟩ : ∃ U, U = (T.erase v).filter (fun u => χ v u = y) := ⟨_, rfl⟩
-    have hBU : B k ≤ U.card := by
-      have h2 := two_le_B k
-      have h3 : B k - 1 < U.card := by rw [hUeq]; exact hU
-      omega
-    have hUT : ∀ u ∈ U, u ∈ T ∧ u ≠ v ∧ χ v u = y := by
-      intro u hu
-      rw [hUeq] at hu
-      have h1 := Finset.mem_filter.mp hu
-      have h2 := Finset.mem_erase.mp h1.1
-      exact ⟨h2.2, h2.1, h1.2⟩
+    have hBU : B k ≤ U.card := by grind
+    have hUT : ∀ u ∈ U, u ∈ T ∧ u ≠ v ∧ χ v u = y := by grind
     by_cases hex : ∃ a ∈ U, ∃ b ∈ U, a ≠ b ∧ χ a b = y
-    · obtain ⟨a, ha, b, hb, hab, hc⟩ := hex
-      obtain ⟨haT, hav, hva⟩ := hUT a ha
-      obtain ⟨hbT, hbv, hvb⟩ := hUT b hb
-      exact ⟨v, hv, a, haT, b, hbT, Ne.symm hav, hab, Ne.symm hbv, by rw [hva, hc], by rw [hva, hvb]⟩
+    · grind
     · push_neg at hex
-      have hC' : (C.erase y).card ≤ k := by
-        rw [Finset.card_erase_of_mem hy]; omega
+      have hC' : (C.erase y).card ≤ k := by grind
       obtain ⟨a, ha, b, hb, c, hc, h⟩ := ih (C.erase y) hC' U hBU (by
         intro a ha b hb hab
         exact Finset.mem_erase.mpr ⟨hex a ha b hb hab, hχ a (hUT a ha).1 b (hUT b hb).1 hab⟩)
-      exact ⟨a, (hUT a ha).1, b, (hUT b hb).1, c, (hUT c hc).1, h⟩
+      grind
 
 end OMA.Proof273002
 
@@ -97,8 +82,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_273002.main := by
   -- the colouring of pairs
   obtain ⟨χ, hχdef⟩ : ∃ χ : ℕ → ℕ → ZMod q,
       ∀ a b, χ a b = (((max a b - min a b : ℕ) : ZMod q)) ^ e := ⟨fun a b => _, fun a b => rfl⟩
-  have hχsymm : ∀ a b, χ a b = χ b a := by
-    intro a b; rw [hχdef, hχdef, max_comm, min_comm]
+  have hχsymm : ∀ a b, χ a b = χ b a := by grind
   -- the colours are p-th roots of unity
   obtain ⟨C, hCdef⟩ : ∃ C : Finset (ZMod q), C = (Polynomial.nthRoots p (1 : ZMod q)).toFinset :=
     ⟨_, rfl⟩
@@ -117,8 +101,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_273002.main := by
     rw [Finset.mem_range] at ha hb
     have hdd : 0 < max a b - min a b ∧ max a b - min a b < q := by
       rcases Nat.lt_or_gt_of_ne hab with h | h
-      · rw [max_eq_right h.le, min_eq_left h.le]; omega
-      · rw [max_eq_left h.le, min_eq_right h.le]; omega
+      · omega
+      · omega
     rw [hCdef, Multiset.mem_toFinset, Polynomial.mem_nthRoots hp.pos, hχdef]
     exact hpow _ hdd.1 hdd.2
   obtain ⟨a, ha, b, hb, c, hc, hab, hbc, hac, h1, h2⟩ :=

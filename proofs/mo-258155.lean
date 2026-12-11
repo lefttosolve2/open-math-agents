@@ -33,9 +33,7 @@ private theorem floor_goldenRatio_nat (n : ℕ) :
   have hb : 5 * n ^ 2 < (a + 1)^2 := Nat.lt_succ_sqrt' _
   have ha' : (a : ℝ)^2 ≤ 5 * (n : ℝ)^2 := by exact_mod_cast ha
   have hb' : 5 * (n : ℝ)^2 < ((a : ℝ)+1)^2 := by exact_mod_cast hb
-  have hsq : ((n : ℝ) * Real.sqrt 5)^2 = 5 * (n : ℝ)^2 := by
-    rw [mul_pow, Real.sq_sqrt (by norm_num : 0 ≤ (5 : ℝ))]
-    ring
+  have hsq : ((n : ℝ) * Real.sqrt 5)^2 = 5 * (n : ℝ)^2 := by grind
   have h0 : 0 ≤ (n : ℝ) * Real.sqrt 5 := by positivity
   have hal : (a : ℝ) ≤ (n : ℝ) * Real.sqrt 5 := by nlinarith
   have har : (n : ℝ) * Real.sqrt 5 < (a : ℝ)+1 := by nlinarith
@@ -84,7 +82,7 @@ theorem cb (n : ℕ) : conv g b n = if n=0 then 1 else 0 := by
     simp only [Nat.sub_self]
     have h (i : ℕ) (hi : i ∈ Finset.range (n+1)) :
         g (n+1-i) * b i = (-1:ℤ)^(n+1) * (f (n+1-i) * c i) := by
-      have hle : i ≤ n+1 := by have := Finset.mem_range.mp hi; omega
+      have hle : i ≤ n+1 := by grind
       unfold g b
       rw [f_val]
       have hh : (-1:ℤ)^(n+1-i) * (-1)^i = (-1:ℤ)^(n+1) := by rw [← pow_add, Nat.sub_add_cancel hle]
@@ -100,7 +98,7 @@ theorem conv_shift (a b : ℕ → ℤ) (n : ℕ) : conv (shift a) b (n+1) = conv
   simp only [Nat.sub_self, shift, zero_mul, add_zero]
   apply Finset.sum_congr rfl
   intro i hi
-  rw [show n+1-i = (n-i)+1 by have := Finset.mem_range.mp hi; omega]
+  grind
 
 theorem cd (n : ℕ) : conv d b (n+3) = 0 := by
   have he : conv d b (n+3) = conv g b (n+3) + 2*conv (shift g) b (n+3) +
@@ -119,66 +117,42 @@ theorem box (v : ℕ → ℤ) (e : ℤ)
     8*v 0 ≤ 5*((1)*v 0 + (1)*v 1 + (1)*v 2 + (0)*v 3 + (-1)*v 4 + (-1)*v 5 + (-1)*v 6 + (-1)*v 7 + (0)*v 8 + (1)*v 9 + (1)*v 10 + (0)*v 11 + e) ∧ 5*((1)*v 0 + (1)*v 1 + (1)*v 2 + (0)*v 3 + (-1)*v 4 + (-1)*v 5 + (-1)*v 6 + (-1)*v 7 + (0)*v 8 + (1)*v 9 + (1)*v 10 + (0)*v 11 + e) ≤ 9*v 0 := by
   let z12 := e
   let z11 := (0)*v 11 + z12
-  have l11 : (-5)*v 11 ≤ 3*z11 := by
-    dsimp only [z11]; linarith only [hl, lo 11 (by decide)]
-  have u11 : 3*z11 ≤ (5)*v 11 := by
-    dsimp only [z11]; linarith only [hu, lo 11 (by decide)]
+  have l11 : (-5)*v 11 ≤ 3*z11 := by grind
+  have u11 : 3*z11 ≤ (5)*v 11 := by grind
   let z10 := (1)*v 10 + z11
-  have l10 : (-1)*v 10 ≤ 24*z10 := by
-    dsimp only [z10]; linarith only [l11, lo 10 (by decide)]
-  have u10 : 24*z10 ≤ (49)*v 10 := by
-    dsimp only [z10]; linarith only [u11, lo 10 (by decide)]
+  have l10 : (-1)*v 10 ≤ 24*z10 := by grind
+  have u10 : 24*z10 ≤ (49)*v 10 := by grind
   let z9 := (1)*v 9 + z10
-  have l9 : (187)*v 9 ≤ 192*z9 := by
-    dsimp only [z9]; linarith only [l10, lo 9 (by decide)]
-  have u9 : 192*z9 ≤ (437)*v 9 := by
-    dsimp only [z9]; linarith only [u10, lo 9 (by decide)]
+  have l9 : (187)*v 9 ≤ 192*z9 := by grind
+  have u9 : 192*z9 ≤ (437)*v 9 := by grind
   let z8 := (0)*v 8 + z9
-  have l8 : (935)*v 8 ≤ 1728*z8 := by
-    dsimp only [z8]; linarith only [l9, hi 8 (by decide)]
-  have u8 : 1536*z8 ≤ (2185)*v 8 := by
-    dsimp only [z8]; linarith only [u9, lo 8 (by decide)]
+  have l8 : (935)*v 8 ≤ 1728*z8 := by grind
+  have u8 : 1536*z8 ≤ (2185)*v 8 := by grind
   let z7 := (-1)*v 7 + z8
-  have l7 : (-10877)*v 7 ≤ 15552*z7 := by
-    dsimp only [z7]; linarith only [l8, hi 7 (by decide)]
-  have u7 : 12288*z7 ≤ (-1363)*v 7 := by
-    dsimp only [z7]; linarith only [u8, lo 7 (by decide)]
+  have l7 : (-10877)*v 7 ≤ 15552*z7 := by grind
+  have u7 : 12288*z7 ≤ (-1363)*v 7 := by grind
   let z6 := (-1)*v 6 + z7
-  have l6 : (-178801)*v 6 ≤ 124416*z6 := by
-    dsimp only [z6]; linarith only [l7, lo 6 (by decide)]
-  have u6 : 110592*z6 ≤ (-117407)*v 6 := by
-    dsimp only [z6]; linarith only [u7, hi 6 (by decide)]
+  have l6 : (-178801)*v 6 ≤ 124416*z6 := by grind
+  have u6 : 110592*z6 ≤ (-117407)*v 6 := by grind
   let z5 := (-1)*v 5 + z6
-  have l5 : (-1889333)*v 5 ≤ 995328*z5 := by
-    dsimp only [z5]; linarith only [l6, lo 5 (by decide)]
-  have u5 : 995328*z5 ≤ (-1582363)*v 5 := by
-    dsimp only [z5]; linarith only [u6, hi 5 (by decide)]
+  have l5 : (-1889333)*v 5 ≤ 995328*z5 := by grind
+  have u5 : 995328*z5 ≤ (-1582363)*v 5 := by grind
   let z4 := (-1)*v 4 + z5
-  have l4 : (-17409289)*v 4 ≤ 7962624*z4 := by
-    dsimp only [z4]; linarith only [l5, lo 4 (by decide)]
-  have u4 : 8957952*z4 ≤ (-16869767)*v 4 := by
-    dsimp only [z4]; linarith only [u5, hi 4 (by decide)]
+  have l4 : (-17409289)*v 4 ≤ 7962624*z4 := by grind
+  have u4 : 8957952*z4 ≤ (-16869767)*v 4 := by grind
   let z3 := (0)*v 3 + z4
-  have l3 : (-87046445)*v 3 ≤ 63700992*z3 := by
-    dsimp only [z3]; linarith only [l4, lo 3 (by decide)]
-  have u3 : 80621568*z3 ≤ (-84348835)*v 3 := by
-    dsimp only [z3]; linarith only [u4, hi 3 (by decide)]
+  have l3 : (-87046445)*v 3 ≤ 63700992*z3 := by grind
+  have u3 : 80621568*z3 ≤ (-84348835)*v 3 := by grind
   let z2 := (1)*v 2 + z3
-  have l2 : (74375711)*v 2 ≤ 509607936*z2 := by
-    dsimp only [z2]; linarith only [l3, lo 2 (by decide)]
-  have u2 : 725594112*z2 ≤ (303849937)*v 2 := by
-    dsimp only [z2]; linarith only [u3, hi 2 (by decide)]
+  have l2 : (74375711)*v 2 ≤ 509607936*z2 := by grind
+  have u2 : 725594112*z2 ≤ (303849937)*v 2 := by grind
   let z1 := (1)*v 1 + z2
-  have l1 : (4958349979)*v 1 ≤ 4586471424*z1 := by
-    dsimp only [z1]; linarith only [l2, hi 1 (by decide)]
-  have u1 : 5804752896*z1 ≤ (7324002581)*v 1 := by
-    dsimp only [z1]; linarith only [u2, lo 1 (by decide)]
+  have l1 : (4958349979)*v 1 ≤ 4586471424*z1 := by grind
+  have u1 : 5804752896*z1 ≤ (7324002581)*v 1 := by grind
   let z0 := (1)*v 0 + z1
-  have l0 : (66069992711)*v 0 ≤ 41278242816*z0 := by
-    dsimp only [z0]; linarith only [l1, hi 0 (by decide)]
-  have u0 : 46438023168*z0 ≤ (83058036073)*v 0 := by
-    dsimp only [z0]; linarith only [u1, lo 0 (by decide)]
-  have heq : z0 = (1)*v 0 + (1)*v 1 + (1)*v 2 + (0)*v 3 + (-1)*v 4 + (-1)*v 5 + (-1)*v 6 + (-1)*v 7 + (0)*v 8 + (1)*v 9 + (1)*v 10 + (0)*v 11 + e := by dsimp [z0, z1, z2, z3, z4, z5, z6, z7, z8, z9, z10, z11, z12]; ring
+  have l0 : (66069992711)*v 0 ≤ 41278242816*z0 := by grind
+  have u0 : 46438023168*z0 ≤ (83058036073)*v 0 := by grind
+  have heq : z0 = (1)*v 0 + (1)*v 1 + (1)*v 2 + (0)*v 3 + (-1)*v 4 + (-1)*v 5 + (-1)*v 6 + (-1)*v 7 + (0)*v 8 + (1)*v 9 + (1)*v 10 + (0)*v 11 + e := by omega
   rw [← heq]
   constructor <;> linarith only [l0,u0,hv]
 
@@ -361,7 +335,7 @@ theorem answer (n : ℕ) : 0 ≤ c n ↔ Even n := by
   · rw [he.neg_one_pow, one_mul] at hb
     exact iff_of_true hb.le he
   · rw [ho.neg_one_pow, neg_one_mul] at hb
-    exact iff_of_false (by omega) (Nat.not_even_iff_odd.mpr ho)
+    grind
 
 end BeattyRatio
 

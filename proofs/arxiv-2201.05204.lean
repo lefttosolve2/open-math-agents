@@ -13,15 +13,8 @@ theorem sgn_ne_iff (a b t : ℝ) :
     sgn (a + t) ≠ sgn (b + t) ↔ (-a ≤ t ∧ t < -b) ∨ (-b ≤ t ∧ t < -a) := by
   unfold sgn
   constructor
-  · intro h
-    split_ifs at h with h1 h2 h2
-    · exact absurd rfl h
-    · left; constructor <;> linarith
-    · right; constructor <;> linarith
-    · exact absurd rfl h
-  · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
-    · rw [if_pos (by linarith), if_neg (by linarith)]; norm_num
-    · rw [if_neg (by linarith), if_pos (by linarith)]; norm_num
+  · grind
+  · grind
 
 theorem vol_eq (lam a b : ℝ) :
     volume (Set.Icc (-lam) lam ∩ {t : ℝ | sgn (a + t) ≠ sgn (b + t)}) =
@@ -32,12 +25,8 @@ theorem vol_eq (lam a b : ℝ) :
     rintro t ⟨⟨h1, h2⟩, h3⟩
     replace h3 := (sgn_ne_iff a b t).mp h3
     refine ⟨max_le h1 ?_, le_min h2 ?_⟩
-    · rcases h3 with h | h
-      · exact (min_le_left _ _).trans h.1
-      · exact (min_le_right _ _).trans h.1
-    · rcases h3 with h | h
-      · exact h.2.le.trans (le_max_right _ _)
-      · exact h.2.le.trans (le_max_left _ _)
+    · grind
+    · grind
   · rw [← Real.volume_Ioo]
     apply measure_mono
     rintro t ⟨h1, h2⟩
@@ -46,12 +35,8 @@ theorem vol_eq (lam a b : ℝ) :
     refine ⟨⟨h1.1.le, h2.1.le⟩, ?_⟩
     apply (sgn_ne_iff a b t).mpr
     rcases le_total (-a) (-b) with h | h
-    · rw [min_eq_left h] at h1
-      rw [max_eq_right h] at h2
-      exact Or.inl ⟨h1.2.le, h2.2⟩
-    · rw [min_eq_right h] at h1
-      rw [max_eq_left h] at h2
-      exact Or.inr ⟨h1.2.le, h2.2⟩
+    · grind
+    · grind
 
 end OMA.Proof_arxiv_2201_05204
 

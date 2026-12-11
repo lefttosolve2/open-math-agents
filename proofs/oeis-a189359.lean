@@ -31,22 +31,9 @@ private lemma cf_telescope {Q : ℕ → PowerSeries ℚ} (hQ : IsCF189359 Q) (k 
   rcases hQ k with ⟨_, D1, D2, _, _, hD2, hD1, hQk⟩
   let a : PowerSeries ℚ := 1 - (1 - X) ^ (2 * k + 2)
   let b : PowerSeries ℚ := 1 - (1 - X) ^ (2 * k + 3)
-  have h1 : D1 * (b * Q (k + 1) + 1) = 1 := by
-    have h := congrArg (· * Q (k + 1)) hD1
-    calc D1 * (b * Q (k + 1) + 1)
-        = D1 * (D2 * Q (k + 1)) := by rw [hD2]
-      _ = D1 * D2 * Q (k + 1) := by ring
-      _ = (D2 - b) * Q (k + 1) := h
-      _ = D2 * Q (k + 1) - b * Q (k + 1) := by ring
-      _ = (b * Q (k + 1) + 1) - b * Q (k + 1) := by rw [hD2]
-      _ = 1 := by ring
+  have h1 : D1 * (b * Q (k + 1) + 1) = 1 := by grind
   have h2 := congrArg (· * (b * Q (k + 1) + 1)) hQk
-  have h3 : Q k - 1 = a * (b * Q (k + 1) + 1) := by
-    calc Q k - 1
-        = (Q k - 1) * 1 := by ring
-      _ = (Q k - 1) * (D1 * (b * Q (k + 1) + 1)) := by rw [h1]
-      _ = (Q k - 1) * D1 * (b * Q (k + 1) + 1) := by ring
-      _ = a * (b * Q (k + 1) + 1) := h2
+  have h3 : Q k - 1 = a * (b * Q (k + 1) + 1) := by grind
   calc Q k = (Q k - 1) + 1 := by ring
     _ = a * (b * Q (k + 1) + 1) + 1 := by rw [h3]
     _ = 1 + a + a * b * Q (k + 1) := by ring
@@ -82,9 +69,7 @@ private lemma Q_sol_coeff_extend (k n N : ℕ) (hN : n ≤ N) :
   simp only [Q_sol, coeff_mk]
   apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hN))
   intro m _ hm
-  have hlt : n < m := by
-    simp only [Finset.mem_range] at hm
-    omega
+  have hlt : n < m := by grind
   exact coeff_P_eq_zero_of_lt hlt
 
 /-- `P k (m + 2) = (1 - (1 - X)^(2k+2)) * (1 - (1 - X)^(2k+3)) * P (k + 1) m`. -/
@@ -167,8 +152,7 @@ private lemma telescope_unique {Q1 Q2 : ℕ → PowerSeries ℚ}
       have hi' : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
       by_cases hi0 : i = 0
       · rw [hi0, hF0, zero_mul, zero_mul]
-      · have hlt : n - i < n := by omega
-        rw [ih (n - i) hlt (k + 1)]
+      · grind
 
 /-- Relation between `fishburnProd (m + 1)` and `X * P 0 m`. -/
 private lemma fishburnProd_succ (m : ℕ) :

@@ -5,10 +5,7 @@ import Mathlib
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a297835.main := by
   rintro a b ⟨a0, a1, b0, b1, e, ha, hb, c⟩ n hn
-  have r : ∀ m, a (m+1+1) + b m = 2 * b (m+1) + 2*m+5 := fun m => by
-    have h := e (m+1+1) (by omega)
-    simp [a0, a1] at h
-    omega
+  have r : ∀ m, a (m+1+1) + b m = 2 * b (m+1) + 2*m+5 := fun m => by grind
   have g : ∀ n, n + 3 ≤ b n := fun n => by simpa [b0] using hb.add_le_nat n 0
   have M : ∀ n, b n < b (n+1) := fun n => hb n.lt_succ_self
   have A : ∀ J i, a i ≤ a J ∨ a (J+1) ≤ a i := fun J i =>
@@ -21,7 +18,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a297835.main := by
     intro n
     induction' n using Nat.strong_induction_on with n ih
     rcases n with _ | n
-    · exact ⟨0, by omega, by simp [*], by have := r 0; simp at this ⊢; omega, by simp⟩
+    · grind
     · obtain ⟨j, h2, h3, h4, -⟩ := ih n n.lt_succ_self
       have := M n
       by_cases hcase : b n + 1 = a (j+1+1)
@@ -54,10 +51,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a297835.main := by
       have hj : j < m ∨ m = 0 ∧ j = 0 := by
         rcases j with _ | q
         · omega
-        · have := r q
-          have := g (q+1)
-          have := M q
-          omega
+        · grind
       obtain ⟨h6, h7, h8, h9⟩ : 3*m+10+j ≤ a (m+1+1) ∧ a (m+1+1) ≤ 3*m+11+j ∧
         a (j+1) + 1 ≤ m+j+4 ∧ m+j+5 ≤ a (j+1+1) := by omega
       rify at h6 h7 h8 h9

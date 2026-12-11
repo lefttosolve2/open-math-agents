@@ -11,7 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_503981.main := by
     fin_cases i <;> fin_cases j <;>
       simp [contract, cocharacter, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul,
         dotProduct, h0]
-    all_goals first | linear_combination (-(p.val 0 0)) * hu | ring1
+    grind
   · intro a
     constructor
     · intro h

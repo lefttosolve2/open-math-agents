@@ -13,8 +13,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_421885.main := by
     · intro a ha
       have hm : max a η < c.ord := max_lt ha hη
       refine ⟨Order.succ (max a η), ⟨?_, hlim.succ_lt hm⟩, ?_⟩
-      · exact (le_max_right a η).trans_lt (Order.lt_succ (max a η))
-      · exact (le_max_left a η).trans_lt (Order.lt_succ (max a η))
+      · simp
+      · simp
     · intro b hb hb0 hcof
       obtain ⟨ξ, hξ, _, hξb⟩ := hcof 0 (pos_of_ne_zero hb0)
       exact ⟨hξ.1.trans hξb, hb⟩

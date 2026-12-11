@@ -12,4 +12,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_320515.main := by
   rw [← Polynomial.cyclotomic_eq_minpoly hζ hp] at hd
   have hh := Polynomial.natDegree_le_of_dvd hd A.charpoly_monic.ne_zero
   rw [Polynomial.natDegree_cyclotomic] at hh
-  simpa [Matrix.charpoly_natDegree_eq_dim] using hh
+  simp_all

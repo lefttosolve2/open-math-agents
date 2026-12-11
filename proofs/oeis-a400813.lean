@@ -296,14 +296,10 @@ private theorem small (j : ℕ) (hj : j≤5) : (T^j) (v 0)=v j := by
     exact funext (checked_steps ⟨j,by omega⟩)
 
 set_option maxRecDepth 6000 in
-private theorem residual : v 6=v 5-(13:ℤ) • v 4+(44:ℤ) • v 3-(28:ℤ) • v 2-(5:ℤ) • v 1+v 0 := by
-  funext i
-  exact (by decide +kernel : ∀ j : Index, v 6 j=v 5 j-13*v 4 j+44*v 3 j-28*v 2 j-5*v 1 j+v 0 j) i
+private theorem residual : v 6=v 5-(13:ℤ) • v 4+(44:ℤ) • v 3-(28:ℤ) • v 2-(5:ℤ) • v 1+v 0 := by decide
 
 set_option maxRecDepth 6000 in
-private theorem residual_step : T (v 6)=v 7 ∧ T (v 7)= -v 7 := by
-  have eq : ∀ i : Index, advance (v 6) i=v 7 i ∧ advance (v 7) i= -v 7 i := by decide +kernel
-  exact ⟨funext fun i => (eq i).1,funext fun i => (eq i).2⟩
+private theorem residual_step : T (v 6)=v 7 ∧ T (v 7)= -v 7 := by decide
 
 private theorem annihilate (n : ℕ) : (T^n) (v 6) 0=0 ∧ (T^n) (v 7) 0=0 := by
   induction n with
@@ -328,9 +324,7 @@ theorem initial : a 0=0 ∧ a 1=0 ∧ a 2=0 ∧ a 3=18 ∧ a 4=236 := by
   have base (j : ℕ) (hj : j≤5) : (a j:ℤ)=v j 0 := by simpa using (term 0 j hj).symm
   have hs : v 0 0=0 ∧ v 1 0=0 ∧ v 2 0=0 ∧ v 3 0=18 ∧ v 4 0=236 := by decide +kernel
   obtain ⟨h0,h1,h2,h3,h4⟩ := hs
-  exact ⟨by exact_mod_cast (base 0 (by decide)).trans h0,
-    by exact_mod_cast (base 1 (by decide)).trans h1,by exact_mod_cast (base 2 (by decide)).trans h2,
-    by exact_mod_cast (base 3 (by decide)).trans h3,by exact_mod_cast (base 4 (by decide)).trans h4⟩
+  grind
 
 end OMA.A400813
 
@@ -357,10 +351,8 @@ theorem series_of_recurrence (a : ℕ → ℕ) (h0 : a 0=0) (h1 : a 1=0)
   ext n
   simp only [map_sub,map_add,coeff_C_mul,coeff_X_pow_mul',coeff_X_pow,F,coeff_mk]
   by_cases hn : 5≤n
-  · simp only [if_pos (by omega : 1≤n),if_pos (by omega : 2≤n),if_pos (by omega : 3≤n),
-      if_pos (by omega : 4≤n),if_pos hn,if_neg (by omega : n≠3),if_neg (by omega : n≠4)]
-    linarith [recurrence n hn]
-  · interval_cases n <;> norm_num [h0,h1,h2,h3,h4]
+  · grind
+  · grind
 
 end OMA.A400813
 

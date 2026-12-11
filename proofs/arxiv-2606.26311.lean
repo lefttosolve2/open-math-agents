@@ -46,8 +46,7 @@ theorem pell_dvd (K : ℕ) : ∃ j, 2 ≤ (pell j).1 ∧ 3 ^ K ∣ (pell j).1 :=
   have hn : 0 < n := orderOf_pos _
   have h := pell_cast (3 ^ K) n
   rw [pow_orderOf_eq_one] at h
-  have h1 : ((pell n).1 : ZMod (3 ^ K)) = 0 := by
-    have := congrArg Prod.fst h; simpa using this
+  have h1 : ((pell n).1 : ZMod (3 ^ K)) = 0 := by simp_all
   refine ⟨n, ?_, (ZMod.natCast_eq_zero_iff _ _).1 h1⟩
   obtain ⟨m, hm⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   rw [hm]; exact pell_ge m
@@ -55,8 +54,7 @@ theorem pell_dvd (K : ℕ) : ∃ j, 2 ≤ (pell j).1 ∧ 3 ^ K ∣ (pell j).1 :=
 theorem dist_line (x y : ℤ) : eDist ((x : ℝ), 0) ((y : ℝ), 0) = |(x : ℝ) - y| := by
   unfold eDist; simp [Real.sqrt_sq_eq_abs]
 
-theorem sqrt_four_mul (N : ℕ) : (2 * Real.sqrt N) ^ 2 = 4 * (N : ℝ) := by
-  rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg N)]; ring
+theorem sqrt_four_mul (N : ℕ) : (2 * Real.sqrt N) ^ 2 = 4 * (N : ℝ) := by grind
 
 theorem dist_q (N : ℕ) (x s : ℤ) (hs : 0 ≤ s) (h : x ^ 2 + 4 * (N : ℤ) = s ^ 2) :
     eDist (0, 2 * Real.sqrt N) ((x : ℝ), 0) = s ∧ eDist ((x : ℝ), 0) (0, 2 * Real.sqrt N) = s := by
@@ -90,9 +88,7 @@ theorem construct (N : ℕ) (hN : 6 ≤ N) (L : Finset ℤ) (y : ℤ)
   have hq2 : q.2 ≠ 0 := by simp [hq]; omega
   have hfinj : Function.Injective f := by
     intro x y h; simpa [hf] using congrArg Prod.fst h
-  have hqnot : q ∉ L.image f := by
-    simp only [Finset.mem_image, not_exists, not_and]
-    intro x _ h; exact hq2 (by rw [← h])
+  have hqnot : q ∉ L.image f := by grind
   set P := insert q (L.image f) with hP
   have memP : ∀ p, p ∈ P ↔ p = q ∨ ∃ x ∈ L, f x = p := by
     intro p; simp [hP]
@@ -111,18 +107,11 @@ theorem construct (N : ℕ) (hN : 6 ≤ N) (L : Finset ℤ) (y : ℤ)
     rcases (memP p).1 hp with rfl | ⟨x, hx, rfl⟩ <;>
       rcases (memP p').1 hp' with rfl | ⟨x', hx', rfl⟩
     · exact ⟨0, by simp [eDist]⟩
-    · obtain ⟨s, _, h, _⟩ := hqd x' hx'; exact ⟨s, h⟩
-    · obtain ⟨s, _, _, h⟩ := hqd x hx; exact ⟨s, h⟩
+    · grind
+    · grind
     · exact ⟨|x - x'|, hll x x'⟩
   · intro hcol
-    have hsub : ({f (-1), f 1, q} : Set (ℝ × ℝ)) ⊆ (P : Set (ℝ × ℝ)) := by
-      intro p hp
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp
-      rw [Finset.mem_coe, memP]
-      rcases hp with rfl | rfl | rfl
-      · exact Or.inr ⟨-1, hm1, rfl⟩
-      · exact Or.inr ⟨1, h1, rfl⟩
-      · exact Or.inl rfl
+    have hsub : ({f (-1), f 1, q} : Set (ℝ × ℝ)) ⊆ (P : Set (ℝ × ℝ)) := by grind
     have h3 := hcol.subset hsub
     rw [collinear_iff_of_mem (p₀ := f (-1)) (by simp)] at h3
     obtain ⟨v, hv⟩ := h3
@@ -132,17 +121,13 @@ theorem construct (N : ℕ) (hN : 6 ≤ N) (L : Finset ℤ) (y : ℤ)
     have e2 := congrArg Prod.snd hr1
     have e3 := congrArg Prod.snd hr2
     simp [hf, hq, vadd_eq_add] at e1 e2 e3
-    have hr1ne : r1 ≠ 0 := by rintro rfl; norm_num at e1
-    have hv2 : v.2 = 0 := by
-      rcases e2 with h | h <;> first | exact h | exact absurd h hr1ne
+    have hr1ne : r1 ≠ 0 := by grind
+    have hv2 : v.2 = 0 := by grind
     rw [hv2, mul_zero] at e3
     exact hsN.ne' (by linarith)
   · refine ⟨q, Finset.mem_insert_self _ _, 0, 1, 0, Or.inr one_ne_zero, ?_, ?_⟩
     · simpa using hq2
-    · intro p hp hpq
-      rcases (memP p).1 hp with h | ⟨x, _, rfl⟩
-      · exact absurd h hpq
-      · simp [hf]
+    · grind
   · refine ⟨f (-1), (memP _).2 (Or.inr ⟨_, hm1, rfl⟩), f 1, (memP _).2 (Or.inr ⟨_, h1, rfl⟩), ?_⟩
     rw [hll]; norm_num
   · refine ⟨f y, (memP _).2 (Or.inr ⟨_, hy, rfl⟩), f (y + 4), (memP _).2 (Or.inr ⟨_, hy4, rfl⟩), ?_⟩
@@ -163,14 +148,9 @@ theorem construct (N : ℕ) (hN : 6 ≤ N) (L : Finset ℤ) (y : ℤ)
 
 theorem line_pt (N d e : ℕ) (hN : Even N) (hd : Odd d) (hde : d * e = N) :
     Odd ((e : ℤ) - d) ∧ ∃ s : ℤ, 0 ≤ s ∧ ((e : ℤ) - d) ^ 2 + 4 * (N : ℤ) = s ^ 2 := by
-  have he : Even e := by
-    rcases Nat.even_or_odd e with h | h
-    · exact h
-    · exact absurd (hde ▸ hN) (Nat.not_even_iff_odd.2 (hd.mul h))
+  have he : Even e := by grind
   refine ⟨?_, (e : ℤ) + d, by positivity, ?_⟩
-  · have he' : Even (e : ℤ) := by exact_mod_cast he
-    have hd' : Odd (d : ℤ) := by exact_mod_cast hd
-    exact he'.sub_odd hd'
+  · grind
   · rw [← hde]; push_cast; ring
 
 theorem anti_pt (N i j : ℕ) (hN : 0 < N) (hi : 3 ^ i ∣ N) (hj : 3 ^ j ∣ N) (hij : i < j) :
@@ -206,7 +186,7 @@ theorem main_proof : ∀ n : ℕ, ∃ P : Finset (ℝ × ℝ), n ≤ P.card ∧ 
   have hNpos : 0 < N := by omega
   have hNe : Even N := Nat.even_mul_succ_self a
   have hNa : (N : ℤ) = a * (a + 1) := by push_cast [hNdef]; ring
-  have hNb : (N : ℤ) = 3 * (b * (b + 1)) := by rw [hab]; push_cast; ring
+  have hNb : (N : ℤ) = 3 * (b * (b + 1)) := by grind
   have hdvd : ∀ i ∈ Finset.range (n + 1), 3 ^ i ∣ N := fun i hi =>
     dvd_mul_of_dvd_left ((pow_dvd_pow 3 (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))).trans hd) _
   set g : ℕ → ℤ := fun i => ((N / 3 ^ i : ℕ) : ℤ) - 3 ^ i with hg
@@ -218,10 +198,7 @@ theorem main_proof : ∀ n : ℕ, ∃ P : Finset (ℝ × ℝ), n ≤ P.card ∧ 
     · exact absurd hik (anti_pt N i k hNpos (hdvd i hi) (hdvd k hk) h).ne'
     · exact h
     · exact absurd hik (anti_pt N k i hNpos (hdvd k hk) (hdvd i hi) h).ne
-  have hcard : n + 1 ≤ L.card := by
-    calc n + 1 = ((Finset.range (n + 1)).image g).card := by
-          rw [Finset.card_image_of_injOn hginj, Finset.card_range]
-      _ ≤ L.card := Finset.card_le_card Finset.subset_union_left
+  have hcard : n + 1 ≤ L.card := by grind
   have hprop : ∀ x ∈ L, Odd x ∧ ∃ s : ℤ, 0 ≤ s ∧ x ^ 2 + 4 * (N : ℤ) = s ^ 2 := by
     intro x hx
     rw [hL, Finset.mem_union, Finset.mem_image] at hx

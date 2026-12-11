@@ -4,9 +4,9 @@ open OMA.S_mo_90573
 private theorem gap (i : ℤ) : (1/2 : ℝ) ≤ |(1/2:ℝ)-i| := by
   rcases le_or_gt i 0 with h|h
   · have h' : (i:ℝ) ≤ 0 := by exact_mod_cast h
-    exact le_trans (by linarith) (le_abs_self _)
+    grind
   · have h' : (1:ℝ) ≤ i := by exact_mod_cast (show (1:ℤ) ≤ i by omega)
-    exact le_trans (by linarith) (neg_le_abs _)
+    grind
 private theorem miss (R : ℝ) (h : 0 < R) (k : R < 1/2) (p : P) (hp : p.1 = 1/2 ∨ p.2 = 1/2) : ¬ approached (fun _ => R) p := by
   intro H
   obtain ⟨t, -, q, ⟨i,j,hq⟩, hx, hy⟩ := H (1/2-R) (by linarith)
@@ -26,7 +26,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_90573.main := by
   let R := Real.sqrt (1/(2*Real.pi))
   have h : 0 < R := Real.sqrt_pos.2 (by positivity)
   have he : R^2 = 1/(2*Real.pi) := Real.sq_sqrt (by positivity)
-  have ha : Real.pi*R^2 = 1/2 := by rw [he]; field_simp <;> ring
+  have ha : Real.pi*R^2 = 1/2 := by grind
   have hk : R < 1/2 := by nlinarith [Real.pi_gt_three, mul_pos (sub_pos.mpr Real.pi_gt_three) (sq_pos_of_pos h)]
   refine ⟨fun _ => R, fun _ => ⟨h,hk,ha⟩, ?_, ?_⟩
   · intro t s
