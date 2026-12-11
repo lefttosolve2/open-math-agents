@@ -9,10 +9,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_86662.main := by
   · rintro ⟨A, hs, rfl⟩
     refine ⟨A, hs, rfl, ?_⟩
     let B := A.map (Int.castRingHom ℝ)
-    have hB : B.IsHermitian := by
-      ext i j
-      change (A j i : ℝ) = (A i j : ℝ)
-      rw [hs.apply]
+    have hB : B.IsHermitian := by aesop
     rw [← Matrix.charpoly_map]
     let C : ℝ := B.charpoly.cauchyBound
     have hC : 0 ≤ C := B.charpoly.cauchyBound.coe_nonneg
@@ -26,7 +23,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_86662.main := by
     have hentry : B i j = ∑ k, (U i k * hB.eigenvalues k) * U j k := by
       conv_lhs => rw [hB.spectral_theorem, Unitary.conjStarAlgAut_apply]
       rw [Matrix.mul_apply]
-      simp [Matrix.mul_diagonal, U, Matrix.star_apply]
+      aesop
     rw [hentry]
     calc
       _ ≤ ∑ k : Fin n, ‖U i k * hB.eigenvalues k * U j k‖ := norm_sum_le _ _
@@ -38,5 +35,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_86662.main := by
           _ ≤ (1 * C) * 1 := by gcongr <;> first | exact hu _ _ | exact ev _
           _ = C := by ring
       _ = _ := by simp
-  · rintro ⟨A, hA, hp, _⟩
-    exact ⟨A, hA, hp⟩
+  · grind
