@@ -1,0 +1,18 @@
+{
+  "id": "kagey-042-left-turn-walks",
+  "title": "Exact count of returning mid-block walks with no right turns",
+  "statement": "In the square street grid, start at a designated edge midpoint. Each block step goes through one intersection to another edge midpoint. At an intersection the walker may go straight or turn left. At each midpoint the walker may choose either endpoint for the next step. How many walks of \\(n\\) steps return to the starting midpoint?",
+  "why_open": "This is the no-right-turn case of related question 6 in Peter Kagey's Open Problem Collection, Problem 42. The page presents the question without a count. Searches found related lattice-walk models and shortest-path restrictions, while the exact enumeration for this mid-block convention remains the target here.",
+  "references": [
+    "https://peterkagey.com/problems/042/",
+    "https://www.gathering4gardner.org/g4g14gift/G4G14-PeterKagey-OpenishProblems.pdf#page=43"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Graph Theory"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
