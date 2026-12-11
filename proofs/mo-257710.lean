@@ -41,15 +41,7 @@ private lemma main_proof : type_of% @OMA.S_mo_257710.main := by
       exact ⟨q x, rfl⟩
   let eqv : Quotient (fiberRelation f) ≃ Y := Equiv.ofBijective (fiberMap f) hbij
   have heqv_coe : (⇑eqv : Quotient (fiberRelation f) → Y) = fiberMap f := rfl
-  have hmeas_to : Measurable (eqv : Quotient (fiberRelation f) → Y) := by
-    intro s hs
-    change MeasurableSet[m.comap f] (q ⁻¹' ((eqv : Quotient (fiberRelation f) → Y) ⁻¹' s))
-    have hpre : q ⁻¹' ((eqv : Quotient (fiberRelation f) → Y) ⁻¹' s) = f ⁻¹' s := by
-      ext x
-      change fiberMap f (q x) ∈ s ↔ f x ∈ s
-      rfl
-    rw [hpre]
-    exact ⟨s, hs, rfl⟩
+  have hmeas_to : Measurable (eqv : Quotient (fiberRelation f) → Y) := by tauto
   have hmeas_inv : Measurable eqv.symm := by
     intro u hu
     change MeasurableSet[m.comap f] (q ⁻¹' u) at hu

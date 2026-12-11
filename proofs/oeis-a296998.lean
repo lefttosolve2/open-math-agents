@@ -9,10 +9,8 @@ def gridEmbed {m n : ℕ} (h : m ≤ n) : Grid m ↪ Grid n where
   inj' := by
     intro p q he
     apply Prod.ext
-    · apply Fin.ext
-      exact congrArg (fun r => r.1.val) he
-    · apply Fin.ext
-      exact congrArg (fun r => r.2.val) he
+    · simp_all
+    · simp_all
 
 theorem bad_embed {m n : ℕ} (h : m ≤ n) (p q r : Grid m) :
     badTriple n (gridEmbed h p) (gridEmbed h q) (gridEmbed h r) ↔ badTriple m p q r := by
@@ -37,8 +35,7 @@ theorem a_mono {m n : ℕ} (h : m ≤ n) : a296998 m ≤ a296998 n := by
     have hgood : good m s := (Finset.mem_filter.mp hs).2
     apply Finset.mem_filter.mpr
     exact ⟨by simp [subsets], good_embed h s hgood⟩
-  · intro s hs t ht heq
-    exact Finset.map_injective (gridEmbed h) heq
+  · simp
 
 /-- Four points on the diagonal form an admissible placement. -/
 theorem a_four_pos : 0 < a296998 4 := by
@@ -51,8 +48,8 @@ theorem a_four_pos : 0 < a296998 4 := by
     obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp hp
     obtain ⟨j, _, rfl⟩ := Finset.mem_map.mp hq
     rintro (⟨hne, _, _, heq, _⟩ | ⟨hne, _, _, heq, _⟩)
-    · exact hne (congrArg diag (show i = j from heq))
-    · exact hne (congrArg diag (show i = j from heq))
+    · tauto
+    · tauto
   apply Finset.card_pos.mpr
   exact ⟨s, Finset.mem_filter.mpr ⟨by simp [subsets], good_diag⟩⟩
 
@@ -65,8 +62,7 @@ lemma upper (n : ℕ) : a296998 n ≤ n ^ 8 := by
       have hs' : good n s := (Finset.mem_filter.mp hs).2
       simp only [Finset.mem_powersetCard, Finset.subset_univ, true_and]
       exact hs'.1
-    _ = (n * n).choose 4 := by
-      rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_prod, Fintype.card_fin]
+    _ = (n * n).choose 4 := by simp
     _ ≤ (n * n) ^ 4 := Nat.choose_le_pow _ _
     _ = n ^ 8 := by ring
 

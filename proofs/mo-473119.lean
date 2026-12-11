@@ -101,8 +101,7 @@ def chain : List ℕ → Module.End ℤ ℤ[X]
   | f::rs => chain rs * blockOp f
 
 @[simp] lemma mulX_apply (P : ℤ[X]) : mulXOp P=X*P := rfl
-@[simp] lemma diff_apply (P : ℤ[X]) : diffOp P=X*(P.comp (X+1)-P) := by
-  simp [diffOp,Module.End.mul_apply,taylor_apply]
+@[simp] lemma diff_apply (P : ℤ[X]) : diffOp P=X*(P.comp (X+1)-P) := by rfl
 @[simp] lemma chain_append (r s : List ℕ) : chain (r++s)=chain s * chain r := by
   induction r with
   | nil => simp [chain]
@@ -147,7 +146,7 @@ lemma coeff_chain (r : List ℕ) (m d : ℕ) (hd : 0 < d) :
   | nil =>
     simp only [chain,Module.End.one_apply,List.length_nil,add_zero,coeff_rising,reverseEntry]
     by_cases h : d ≤ m
-    · rw [if_pos (by omega),show m-(m+1-d)+1=d by omega]
+    · grind
     · rw [if_neg (by omega),Nat.stirlingFirst_eq_zero_of_lt (by omega)];rfl
   | cons f rs ih =>
     rw [chain_cons_rising,coeff_sub,coeff_smul,coeff_smul,ih,ih]
@@ -155,8 +154,7 @@ lemma coeff_chain (r : List ℕ) (m d : ℕ) (hd : 0 < d) :
     by_cases hk : m+(rs.length+1)+1-d=0
     · rw [if_pos hk,show m+1+rs.length+1-d=0 by omega,show m+rs.length+1-d=0 by omega]
       simp [reverse_zero]
-    · rw [if_neg hk,show (m+(rs.length+1)+1-d)-1=m+rs.length+1-d by omega,
-        show m+(rs.length+1)+1-d=m+1+rs.length+1-d by omega]
+    · grind
 end
 end OMA.S_mo_473119
 
@@ -181,8 +179,7 @@ lemma row_run (n : ℕ) : row n=chain (runs n).reverse X := by
     rw [he,runs_bit,ih]
     cases b
     · simp only [Bool.false_eq_true,↓reduceIte,chain_bump]
-    · simp only [↓reduceIte,List.reverse_cons,chain_append,chain,one_mul,blockOp,pow_zero,
-        Module.End.mul_apply]
+    · aesop
 
 theorem reversed_stirling_rows (n k : ℕ) (hk : 0 < k) (_hk' : k ≤ n.bits.count true+1) :
     (row n).coeff k=b n 1 (n.bits.count true+2-k) := by
@@ -194,4 +191,3 @@ theorem reversed_stirling_rows (n k : ℕ) (hk : 0 < k) (_hk' : k ≤ n.bits.cou
 end
 end OMA.S_mo_473119
 theorem OMA.solution : type_of% @OMA.S_mo_473119.main := OMA.S_mo_473119.reversed_stirling_rows
-

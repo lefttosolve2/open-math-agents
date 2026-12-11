@@ -13,4 +13,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_488756.main := by
     by_cases hv : v ∈ s
     · have := Finset.erase_subset_erase v hs
       exact .delete ⟨hv, fun x hx a ha b hb => hc.2 x (this hx) a (this ha) b (this hb)⟩ (ih _ this)
-    · exact ih s (Finset.subset_erase.2 ⟨hs, hv⟩)
+    · grind

@@ -75,25 +75,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_143522.main := by
             rw [← Int.natAbs_neg (a j), Int.natAbs_of_nonneg (by omega)]
           rw [← zpow_natCast, habs, zpow_neg, ← hj, inv_one]
       · rintro ⟨z, hzpow, hxy⟩
-        have hne : z ≠ 0 := by
-          intro hz0
-          subst hz0
-          have hpos : 0 < (a j).natAbs := Int.natAbs_pos.mpr (hane j)
-          rw [zero_pow hpos.ne'] at hzpow
-          exact zero_ne_one hzpow
+        have hne : z ≠ 0 := by aesop
         exact ⟨z, hne, hxy⟩
   · intro n w
     constructor
     · intro hw
       have hex : ∀ i : Fin n, ∃ k : ℤ, w i = (k : ℝ) := by
         intro i
-        have hexp : Complex.exp (2 * Real.pi * Complex.I) = Complex.exp 0 := by
-          rw [Complex.exp_two_pi_mul_I, Complex.exp_zero]
+        have hexp : Complex.exp (2 * Real.pi * Complex.I) = Complex.exp 0 := by simp
         have hi := hw (2 * Real.pi * Complex.I) 0 hexp i
         rw [mul_zero, Complex.exp_zero] at hi
         obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.mp hi
-        have h2pi : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 := by
-          simp [Real.pi_ne_zero, Complex.I_ne_zero]
+        have h2pi : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 := by simp
         have hwC : (w i : ℂ) = (k : ℂ) := mul_right_cancel₀ h2pi hk
         have hwre := congrArg Complex.re hwC
         simp only [Complex.ofReal_re, Complex.intCast_re] at hwre

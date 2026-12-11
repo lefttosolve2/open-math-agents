@@ -21,10 +21,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2002_03417.main := by
     exact_mod_cast h2
   have qp : (0 : ℚ) < ((a + b + 1).choose (a + 1) : ℚ) := by exact_mod_cast hpos
   push_cast at q1 ⊢
-  have hn : ((a : ℚ) + 2 + b - 1) ≠ 0 := by
-    have : (0:ℚ) ≤ a := by positivity
-    have : (0:ℚ) ≤ b := by positivity
-    linarith
+  have hn : ((a : ℚ) + 2 + b - 1) ≠ 0 := by grind
   rw [div_eq_iff qp.ne']
   field_simp
   linear_combination q1 - (2 * (a:ℚ) + 2 * (b:ℚ) + 2) * q2

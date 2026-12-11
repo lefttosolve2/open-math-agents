@@ -14,23 +14,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_178624.main := by
     rw [DirectSum.decompose_of_mem_ne G hx (Nat.pos_iff_ne_zero.mp hn)]
     rfl
   refine ⟨p, hs, hid, hpos, ?_, ⟨RingHom.quotientKerEquivOfSurjective hs⟩, ?_⟩
-  · intro x
-    constructor
-    · intro h
-      apply Subtype.ext
-      have := congrArg Subtype.val h
-      rw [GradedRing.coe_projZeroRingHom'_apply, GradedRing.projZeroRingHom_apply] at this
-      exact this
-    · intro h
-      apply Subtype.ext
-      rw [GradedRing.coe_projZeroRingHom'_apply, GradedRing.projZeroRingHom_apply]
-      exact congrArg Subtype.val h
+  · tauto
   · letI := Module.compHom (G 0) p
     refine ⟨fun a x => rfl, ?_, ?_⟩
     · intro n m a ha x hx hnm
       by_cases hn : n = 0
-      · have hx0 : x = 0 := hx (by omega)
-        rw [hx0, smul_zero]
+      · simp_all
       · show p a * x = 0
         rw [hpos n (Nat.pos_of_ne_zero hn) a ha, zero_mul]
     · haveI : RingHomSurjective p := ⟨hs⟩

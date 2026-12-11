@@ -82,13 +82,7 @@ theorem realization (v : E) (_hv : v ≠ 0) :
       ((𝓕 f : 𝓢(E,ℂ)) : E → ℂ) := (hf f).coeFn_toLp
   let T : 𝓢(E,ℂ) →ₗ[ℂ] Lp ℂ 2 (freqMeasure v) :=
     { toFun := lift
-      map_add' := fun f g => by
-        apply Lp.ext
-        filter_upwards [lift_ae (f+g), lift_ae f, lift_ae g,
-          Lp.coeFn_add (lift f) (lift g)] with x hfg hf' hg' ha
-        rw [hfg, ha]
-        change (𝓕 (f+g) : 𝓢(E,ℂ)) x = lift f x + lift g x
-        rw [hf', hg', FourierTransform.fourier_add, SchwartzMap.add_apply]
+      map_add' := fun f g => by aesop
       map_smul' := fun c f => by
         apply Lp.ext
         filter_upwards [lift_ae (c • f), lift_ae f, Lp.coeFn_smul c (lift f)] with x hcf hf' hs

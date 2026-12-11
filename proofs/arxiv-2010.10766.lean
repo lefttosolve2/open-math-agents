@@ -18,10 +18,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2010_10766.main := by
   have hc8 : 8 ≤ c := by
     nlinarith only [hcx, mul_nonneg (show 0 ≤ k - 2 by linarith)
       (show 0 ≤ k + 2 by linarith)]
-  have hcs : c - s ≤ 1 := by
-    dsimp [c, s]
-    rw [cosh_sub_sinh, ← exp_zero]
-    exact exp_le_exp.mpr (by linarith)
+  have hcs : c - s ≤ 1 := by aesop
   have hA := mul_nonneg (show 0 ≤ 8 * s - 7 * c by linarith) (show 0 ≤ k * c ^ 3 by positivity)
   have hB := mul_nonneg (show 0 ≤ k - 2 by linarith) (show 0 ≤ c ^ 4 by positivity)
   have hC := mul_nonneg (show 0 ≤ c - 8 by linarith) (show 0 ≤ c ^ 3 by positivity)

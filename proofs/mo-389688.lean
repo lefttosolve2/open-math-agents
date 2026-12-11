@@ -48,11 +48,7 @@ theorem main389 : ∀ V : Set (ℝ × ℝ × ℝ), MeasurableSet V →
     ⟨subset_toMeasurable _ _ ⟨p, hp, rfl⟩, subset_toMeasurable _ _ ⟨p, hp, rfl⟩,
       subset_toMeasurable _ _ ⟨p, hp, rfl⟩⟩
   set F : ℝ × ℝ × ℝ → ℝ≥0∞ := fun p => a (p.1, p.2.1) * (b (p.1, p.2.2) * c p.2) with hF
-  have hFm : Measurable F := by
-    have h1 : Measurable fun p : ℝ × ℝ × ℝ => a (p.1, p.2.1) := ham.comp (by fun_prop)
-    have h2 : Measurable fun p : ℝ × ℝ × ℝ => b (p.1, p.2.2) := hbm.comp (by fun_prop)
-    have h3 : Measurable fun p : ℝ × ℝ × ℝ => c p.2 := hcm.comp (by fun_prop)
-    exact h1.mul (h2.mul h3)
+  have hFm : Measurable F := by fun_prop
   have hV : volume V ≤ ∫⁻ p, F p := by
     calc volume V ≤ volume W := measure_mono hVW
       _ ≤ ∫⁻ p, F p := by
@@ -64,14 +60,10 @@ theorem main389 : ∀ V : Set (ℝ × ℝ × ℝ), MeasurableSet V →
         apply lintegral_mono
         intro p
         by_cases hp : p ∈ W
-        · obtain ⟨h1, h2, h3⟩ := hp
-          simp [hF, ha, hb, hc, hW, h1, h2, h3]
+        · simp_all
         · simp [hp]
   set h : ℝ × ℝ → ℝ≥0∞ := fun q => ∫⁻ z, b (q.1, z) * c (q.2, z) with hh
-  have hhm : Measurable h := by
-    have : Measurable fun r : (ℝ × ℝ) × ℝ => b (r.1.1, r.2) * c (r.1.2, r.2) :=
-      (hbm.comp (by fun_prop)).mul (hcm.comp (by fun_prop))
-    exact this.lintegral_prod_right'
+  have hhm : Measurable h := by fun_prop
   have hI : ∫⁻ p, F p = ∫⁻ q, a q * h q := by
     have e1 : ∫⁻ p, F p = ∫⁻ x, ∫⁻ q : ℝ × ℝ, F (x, q) :=
       lintegral_prod (μ := (volume : Measure ℝ)) (ν := (volume : Measure (ℝ × ℝ))) F hFm.aemeasurable
@@ -111,7 +103,7 @@ theorem main389 : ∀ V : Set (ℝ × ℝ × ℝ), MeasurableSet V →
     _ ≤ (∫⁻ q, a q ^ 2) * (∫⁻ q, h q ^ 2) := cs389 volume a h ham.aemeasurable hhm.aemeasurable
     _ ≤ volume A * (volume B * volume C) := by
         gcongr
-        · simp only [ha, sq]; rw [lintegral_indicator_one hAm]
+        · simp_all
     _ = volume A * volume B * volume C := (mul_assoc _ _ _).symm
 
 end Claude389688

@@ -34,22 +34,8 @@ theorem OMA.zero_diag_type (M : Matrix (Fin 3) (Fin 3) ℂ)
   have c12 := congrFun (congrFun h2 1) 2
   simp [Matrix.mul_apply, Fin.sum_univ_three, d0, d1, d2] at r00 r11 r22 r01 r02 r12 c12
   by_cases h : M 0 1 = 0
-  · left
-    have h02 : M 0 2 ≠ 0 := by
-      intro h'
-      simp [h, h'] at r00
-    have h12 : M 1 2 = 0 := r01.resolve_left h02
-    have h10 : M 1 0 ≠ 0 := by
-      intro h'
-      simp [h12, h'] at r11
-    exact ⟨h, h12, r12.resolve_left h10⟩
-  · right
-    have h02 : M 0 2 = 0 := c12.resolve_left h
-    have h21 : M 2 1 = 0 := r02.resolve_left h
-    have h20 : M 2 0 ≠ 0 := by
-      intro h'
-      simp [h21, h'] at r22
-    exact ⟨h02, r12.resolve_right h20, h21⟩
+  · grind
+  · grind
 
 /-- Among three zero-diagonal `3 × 3` unitaries, one of `AB`, `BC`, `ABC` has zero diagonal. -/
 theorem OMA.no_three (A B C : Matrix (Fin 3) (Fin 3) ℂ)
@@ -88,10 +74,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_45330.main) := by
   have hC : star (U 2).1 * (U 3).1 ∈ Matrix.unitaryGroup (Fin 3) ℂ := ((U 2)⁻¹ * U 3).2
   have u1 : (U 1).1 * star (U 1).1 = 1 := Matrix.mem_unitaryGroup_iff.mp (U 1).2
   have u2 : (U 2).1 * star (U 2).1 = 1 := Matrix.mem_unitaryGroup_iff.mp (U 2).2
-  have e1 : star (U 0).1 * (U 1).1 * (star (U 1).1 * (U 2).1) = star (U 0).1 * (U 2).1 := by
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc (U 1).1, u1, Matrix.one_mul]
-  have e2 : star (U 1).1 * (U 2).1 * (star (U 2).1 * (U 3).1) = star (U 1).1 * (U 3).1 := by
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc (U 2).1, u2, Matrix.one_mul]
+  have e1 : star (U 0).1 * (U 1).1 * (star (U 1).1 * (U 2).1) = star (U 0).1 * (U 2).1 := by grind
+  have e2 : star (U 1).1 * (U 2).1 * (star (U 2).1 * (U 3).1) = star (U 1).1 * (U 3).1 := by grind
   have e3 : star (U 0).1 * (U 1).1 * (star (U 1).1 * (U 2).1) * (star (U 2).1 * (U 3).1)
       = star (U 0).1 * (U 3).1 := by
     rw [e1, Matrix.mul_assoc, ← Matrix.mul_assoc (U 2).1, u2, Matrix.one_mul]
