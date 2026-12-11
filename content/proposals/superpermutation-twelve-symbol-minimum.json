@@ -1,0 +1,15 @@
+{
+  "id": "superpermutation-twelve-symbol-minimum",
+  "title": "Minimum length of a twelve-symbol superpermutation",
+  "statement": "Let $A=\\{0,1,\\ldots,11\\}$. Determine the minimum length of a word over $A$ in which every permutation of $A$ occurs as a contiguous block. Each permutation may occur more than once. Jay Pantone's Superpermutation Almanac tracks this minimum.",
+  "why_open": "The Almanac records Stefan Djokovic's kernel-checked lower bound of 522,622,407 and William Echols's explicit word W-0271 of length 522,735,883. These bounds leave 113,477 possible integer lengths. The existing wp-superpermutation theorem improves a uniform upper bound. This question asks for the exact minimum at 12 symbols.",
+  "references": [
+    "https://superpermutations.com/n/12",
+    "https://superpermutations.com/b/61",
+    "https://superpermutations.com/w/W-0271"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "proposer": "rpinho"
+}
