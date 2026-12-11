@@ -1,21 +1,13 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R2_H1_R1_H2_R1_H2_R1_H2_R1
--- Reused by lts-wiki: OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R2_H1_R1_H2_R1_H2_R1_H2_R1.H3 states the same proposition as OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H2_R1_H1_R2_H1_R1_H1_R1.H3,
--- solved in proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H2.R1.H1.R2.H1.R1.H1.R1.H3.lean (LTS c3af89f). Not compiled here: LTS CI decides.
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/c3af89f11f062f6a645ce4b08a52d443f2152a0e/proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H2.R1.H1.R2.H1.R1.H1.R1.H3.lean (via LTS Wiki)
-
 -- adapted from proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R2.H1.R1.H2.R1.H2.R1.H1.R1.H3.lean by @parker-spec
-import Mathlib
-
-private lemma r2_prod_eq_two_mul {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
-    ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
-  obtain ⟨hpos, hsum⟩ := OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_of_isUnitaryPerfect hn
-  exact (OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_prod hpos.ne').symm.trans hsum
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R2_H1_R1_H2_R1_H2_R1_H2_R1.H3 := by
 
   intro n hn
   have hpos : 0 < n := hn.2
-  have hbal := r2_prod_eq_two_mul hn
+  have hbal : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
+    obtain ⟨h, hsum⟩ := OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_of_isUnitaryPerfect hn
+    exact (OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_prod h.ne').symm.trans hsum
   have hself := OMA.R_Erdos1052_erdos_1052_R2.prod_primeFactors_pow_self hpos.ne'
   have hab : (∏ p ∈ n.primeFactors, (1 + ((p : ℚ) ^ n.factorization p)⁻¹)) = 2 := by
     have hprod_div : (∏ p ∈ n.primeFactors, (1 + ((p : ℚ) ^ n.factorization p)⁻¹)) =
@@ -44,7 +36,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R2_H1_R1_H2_R1_H2_
       · intro q hq
         have hqf := Finset.mem_filter.mp hq
         have hp : q.Prime := Nat.prime_of_mem_primeFactors hqf.1
-        have hq1 : (1 : ℚ) ≤ (q : ℚ) := by exact_mod_cast hp.one_lt.le
+        have hq1 : (1 : ℚ) ≤ (q : ℚ) := by exact_mod_cast hp.one_le
         have hpow : (q : ℚ) ^ 2 ≤ (q : ℚ) ^ n.factorization q := pow_le_pow_right₀ hq1 hqf.2.2
         have hqpos : (0 : ℚ) < (q : ℚ) ^ 2 := by have := hp.pos; positivity
         linarith [inv_anti₀ hqpos hpow]
