@@ -11,6 +11,7 @@ import Mathlib.Topology.MetricSpace.Bounded
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.FinCases
+open OMA.S_oeis_a343755 (Point Point boundaryPoints fullLine complementOfLines regions totalRegions boundedRegions)
 
 /- Sign cells by Team 4. Affine arrangement, exterior count, and boundary labels
 by Team 5. Exact line inventory and assembly by Team 3. -/
@@ -89,17 +90,6 @@ theorem pattern_subset {U : Set E} {s : Finset ι} {f : ι → E → ℝ} {p : F
     (h : p ∈ patterns U s f) : p ⊆ s := by
   obtain ⟨x,_,_,rfl⟩ := mem_patterns.mp h
   exact Finset.filter_subset _ _
-
-theorem patterns_union (U V : Set E) (s : Finset ι) (f : ι → E → ℝ) :
-    patterns (U ∪ V) s f = patterns U s f ∪ patterns V s f := by
-  ext p
-  simp only [Finset.mem_union, mem_patterns]
-  constructor
-  · rintro ⟨x,hx,ha,hp⟩
-    exact hx.elim (fun h => Or.inl ⟨x,h,ha,hp⟩) (fun h => Or.inr ⟨x,h,ha,hp⟩)
-  · rintro (⟨x,hx,ha,hp⟩ | ⟨x,hx,ha,hp⟩)
-    · exact ⟨x,Or.inl hx,ha,hp⟩
-    · exact ⟨x,Or.inr hx,ha,hp⟩
 
 def up (f : E → ℝ) : Set E := {x | 0 < f x}
 def down (f : E → ℝ) : Set E := {x | f x < 0}
@@ -374,33 +364,6 @@ theorem card_trace_patterns (W : Set E) (s : Finset ι) (f : ι → E → ℝ)
       exact hdist j (Finset.mem_insert_self ..) k (Finset.mem_insert_of_mem hk)
         (fun e => hj (e.symm ▸ hk)) x hx'.1 hx'.2
 
-/-- Inserting a chord meeting the domain adds one region plus one region
-for each distinct intersection with an earlier chord. -/
-theorem card_patterns_insert_of_simple (U : Set E) (s : Finset ι) (f : ι → E → ℝ)
-    (i : ι) (hi : i ∉ s) (hU : Convex ℝ U)
-    (hc : ∀ j, Continuous (f j)) (hf : ∀ j, AffineLaw (f j))
-    (hcross : Crosses U (f i))
-    (htrace : Convex ℝ (U ∩ zeroSet (f i))) (hne : (U ∩ zeroSet (f i)).Nonempty)
-    (hx : ∀ j ∈ s, Crosses (U ∩ zeroSet (f i)) (f j))
-    (hunique : ∀ j ∈ s, (U ∩ zeroSet (f i) ∩ zeroSet (f j)).Subsingleton)
-    (hdist : ∀ j ∈ s, ∀ k ∈ s, j ≠ k → ∀ x ∈ U ∩ zeroSet (f i), f j x = 0 → f k x ≠ 0) :
-    (patterns U (insert i s) f).card = (patterns U s f).card +
-      (1 + (s.filter fun j => (U ∩ zeroSet (f i) ∩ zeroSet (f j)).Nonempty).card) := by
-  rw [card_patterns_insert U s f i hi hU hc hf hcross,
-    card_trace_patterns _ _ _ htrace hne hc hf hx hunique hdist]
-
-omit [TopologicalSpace E] in
-theorem convex_zeroSet (f : E → ℝ) (hf : AffineLaw f) : Convex ℝ (zeroSet f) := by
-  apply convex_iff_segment_subset.mpr
-  intro x hx y hy z hz
-  rw [segment_eq_image'] at hz
-  obtain ⟨t, _, rfl⟩ := hz
-  change f x = 0 at hx
-  change f y = 0 at hy
-  change f (along x y t) = 0
-  rw [hf, hx, hy]
-  ring
-
 variable [ContinuousAdd E] [ContinuousSMul ℝ E]
 
 /-- On the intersection of an open set and an affine flat, a function
@@ -522,158 +485,7 @@ theorem component_eq_pattern (U : Set E) (s : Finset ι) (f : ι → E → ℝ)
   ext z
   exact and_congr_right (fun _ => mem_sameSigns s f x z hx.2)
 
-/-- The sign-pattern count is the cardinality of the connected components
-of the actual open complement, without changing the topology or the count. -/
-theorem card_components_eq_patterns (U : Set E) (s : Finset ι) (f : ι → E → ℝ)
-    (hU : Convex ℝ U) (hc : ∀ i, Continuous (f i)) (hf : ∀ i, AffineLaw (f i)) :
-    Nat.card (ConnectedComponents {x : E // x ∈ U ∧ Avoids s f x}) =
-      (patterns U s f).card := by
-  classical
-  let W : Set E := {x | x ∈ U ∧ Avoids s f x}
-
-  let P := (↑(patterns U s f) : Type _)
-  let toPat : W → P := fun x =>
-    ⟨positiveIndices s f x.1, mem_patterns.mpr ⟨x.1,x.2.1,x.2.2,rfl⟩⟩
-  have equivFiber (x y : W) :
-      (ConnectedComponents.mk x = ConnectedComponents.mk y) ↔ toPat x = toPat y := by
-    rw [ConnectedComponents.coe_eq_coe']
-    have hmem : x ∈ connectedComponent y ↔ x.1 ∈ connectedComponentIn W y.1 := by
-      rw [connectedComponentIn_eq_image y.2]
-      constructor
-      · exact fun h => ⟨x,h,rfl⟩
-      · rintro ⟨z,hz,he⟩
-        exact (show z = x from Subtype.ext he) ▸ hz
-    rw [hmem, component_eq_pattern U s f hU hc hf y.1 y.2]
-    change (x.1 ∈ U ∧ Avoids s f x.1 ∧ _) ↔ _
-    simp only [x.2.1, x.2.2, true_and]
-    constructor
-    · intro h
-      apply Subtype.ext
-      exact h
-    · intro h
-      exact congrArg (fun p : P => p.val) h
-  let lift : ConnectedComponents W → P :=
-    Quotient.lift toPat (fun x y h => (equivFiber x y).mp (Quotient.sound h))
-  have onMk (x : W) : lift (ConnectedComponents.mk x) = toPat x := rfl
-  have bij : Function.Bijective lift := by
-    constructor
-    · intro x y h
-      obtain ⟨a,rfl⟩ := ConnectedComponents.surjective_coe x
-      obtain ⟨b,rfl⟩ := ConnectedComponents.surjective_coe y
-      exact (equivFiber a b).mpr (by simpa only [onMk] using h)
-    · intro p
-      obtain ⟨x,hx,ha,he⟩ := mem_patterns.mp p.2
-      refine ⟨ConnectedComponents.mk (⟨x,hx,ha⟩ : W), ?_⟩
-      rw [onMk]
-      exact Subtype.ext he.symm
-  change Nat.card (ConnectedComponents W) = _
-  calc
-    Nat.card (ConnectedComponents W) = Nat.card P := Nat.card_congr (Equiv.ofBijective lift bij)
-    _ = (patterns U s f).card := by simp [P, Nat.card_eq_fintype_card]
-
 end Components
-
-private theorem ordered_hits_insert (s : Finset ι) (i : ι) (hi : i ∉ s)
-    (R : ι → ι → Prop) (hsym : ∀ ⦃a b⦄, R a b → R b a) :
-    (((insert i s).offDiag).filter (fun p => R p.1 p.2)).card =
-      (s.offDiag.filter (fun p => R p.1 p.2)).card + 2 * (s.filter (R i)).card := by
-  classical
-  let p : ι × ι → Prop := fun q => R q.1 q.2
-  let A := s.offDiag.filter p
-  let B := ({i} : Finset ι) ×ˢ s.filter (R i)
-  let C := s.filter (R i) ×ˢ ({i} : Finset ι)
-  have hB : ((({i} : Finset ι) ×ˢ s).filter p) = B := by
-    ext q
-    simp only [B, Finset.mem_filter, Finset.mem_product, Finset.mem_singleton, p]
-    constructor
-    · rintro ⟨⟨h,hq⟩,hr⟩
-      exact ⟨h,hq,h ▸ hr⟩
-    · rintro ⟨h,hq,hr⟩
-      exact ⟨⟨h,hq⟩,h.symm ▸ hr⟩
-  have hC : ((s ×ˢ ({i} : Finset ι)).filter p) = C := by
-    ext q
-    simp only [C, Finset.mem_filter, Finset.mem_product, Finset.mem_singleton, p]
-    constructor
-    · rintro ⟨⟨hq,h⟩,hr⟩
-      exact ⟨⟨hq,h ▸ hsym hr⟩,h⟩
-    · rintro ⟨⟨hq,hr⟩,h⟩
-      exact ⟨⟨hq,h⟩,h.symm ▸ hsym hr⟩
-  have dAB : Disjoint A B := by
-    apply Finset.disjoint_left.mpr
-    intro q hq hq'
-    simp only [A, B, Finset.mem_filter, Finset.mem_offDiag, Finset.mem_product,
-      Finset.mem_singleton] at hq hq'
-    exact hi (hq'.1 ▸ hq.1.1)
-  have dAC : Disjoint A C := by
-    apply Finset.disjoint_left.mpr
-    intro q hq hq'
-    simp only [A, C, Finset.mem_filter, Finset.mem_offDiag, Finset.mem_product,
-      Finset.mem_singleton] at hq hq'
-    exact hi (hq'.2 ▸ hq.1.2.1)
-  have dBC : Disjoint B C := by
-    apply Finset.disjoint_left.mpr
-    intro q hq hq'
-    simp only [B, C, Finset.mem_filter, Finset.mem_product, Finset.mem_singleton] at hq hq'
-    exact hi (hq.1 ▸ hq'.1.1)
-  change (((insert i s).offDiag).filter p).card = A.card + 2 * (s.filter (R i)).card
-  rw [Finset.offDiag_insert hi, Finset.filter_union, Finset.filter_union, hB, hC]
-  change ((A ∪ B) ∪ C).card = _
-  have dABC : Disjoint (A ∪ B) C := by
-    apply Finset.disjoint_left.mpr
-    intro q hq hqc
-    exact (Finset.mem_union.mp hq).elim (fun h => Finset.disjoint_left.mp dAC h hqc)
-      (fun h => Finset.disjoint_left.mp dBC h hqc)
-  rw [Finset.card_union_of_disjoint dABC, Finset.card_union_of_disjoint dAB]
-  simp only [B, C, Finset.card_product, Finset.card_singleton, one_mul, mul_one]
-  omega
-
-section Total
-
-variable [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
-
-/-- Region count for a finite simple arrangement. The rightmost term counts
-ordered intersecting pairs, so the formula needs no division. -/
-theorem twice_card_patterns_simple (U : Set E) (s : Finset ι) (f : ι → E → ℝ)
-    (hU : Convex ℝ U) (hUne : U.Nonempty)
-    (hc : ∀ j, Continuous (f j)) (hf : ∀ j, AffineLaw (f j))
-    (hcross : ∀ i ∈ s, Crosses U (f i))
-    (htrace : ∀ i ∈ s, (U ∩ zeroSet (f i)).Nonempty)
-    (hx : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → Crosses (U ∩ zeroSet (f i)) (f j))
-    (hunique : ∀ i ∈ s, ∀ j ∈ s, i ≠ j →
-      (U ∩ zeroSet (f i) ∩ zeroSet (f j)).Subsingleton)
-    (hdist : ∀ i ∈ s, ∀ j ∈ s, ∀ k ∈ s, i ≠ j → i ≠ k → j ≠ k →
-      ∀ x ∈ U ∩ zeroSet (f i), f j x = 0 → f k x ≠ 0) :
-    2 * (patterns U s f).card = 2 + 2 * s.card +
-      (s.offDiag.filter fun p => (U ∩ zeroSet (f p.1) ∩ zeroSet (f p.2)).Nonempty).card := by
-  classical
-  let R (i j : ι) := (U ∩ zeroSet (f i) ∩ zeroSet (f j)).Nonempty
-  have hs : ∀ ⦃a b⦄, R a b → R b a := by
-    rintro i j ⟨x,⟨⟨hu,hi⟩,hj⟩⟩
-    exact ⟨x,⟨⟨hu,hj⟩,hi⟩⟩
-  induction s using Finset.induction_on with
-  | empty => simp [patterns_empty_indices U f hUne]
-  | @insert i s hi ih =>
-    have he (j : ι) (hj : j ∈ s) : i ≠ j := fun h => hi (h.symm ▸ hj)
-    have hinj (j : ι) (hj : j ∈ s) : j ∈ insert i s := Finset.mem_insert_of_mem hj
-    have hmi := Finset.mem_insert_self i s
-    have step := card_patterns_insert_of_simple U s f i hi hU hc hf
-      (hcross _ hmi) (hU.inter (convex_zeroSet _ (hf i))) (htrace _ hmi)
-      (fun j hj => hx _ hmi _ (hinj _ hj) (he _ hj))
-      (fun j hj => hunique _ hmi _ (hinj _ hj) (he _ hj))
-      (fun j hj k hk hn => hdist _ hmi _ (hinj _ hj) _ (hinj _ hk) (he _ hj) (he _ hk) hn)
-    have old := ih (fun j hj => hcross _ (hinj _ hj)) (fun j hj => htrace _ (hinj _ hj))
-      (fun j hj k hk => hx _ (hinj _ hj) _ (hinj _ hk))
-      (fun j hj k hk => hunique _ (hinj _ hj) _ (hinj _ hk))
-      (fun j hj k hk l hl => hdist _ (hinj _ hj) _ (hinj _ hk) _ (hinj _ hl))
-    change 2 * _ = 2 + 2 * (insert i s).card +
-      ((insert i s).offDiag.filter (fun p => R p.1 p.2)).card
-    rw [step, Finset.card_insert_of_notMem hi, ordered_hits_insert s i hi R hs]
-    change _ = 2 + 2 * _ +
-      ((s.offDiag.filter fun p => (U ∩ zeroSet (f p.1) ∩ zeroSet (f p.2)).Nonempty).card +
-      2 * (s.filter fun j => (U ∩ zeroSet (f i) ∩ zeroSet (f j)).Nonempty).card)
-    omega
-
-end Total
 
 end Team5.Insertion
 
@@ -683,8 +495,6 @@ open Set Finset Team5.Insertion
 open scoped Classical
 
 variable {ι : Type*} [DecidableEq ι]
-
-abbrev Point := ℝ × ℝ
 
 def height (m b : ι → ℝ) (i : ι) (x : ℝ) := m i * x + b i
 
@@ -998,11 +808,9 @@ private theorem exteriorPatterns_eq (s : Finset ι) (m b : ι → ℝ) :
     have hp : p ⊆ s := (Finset.mem_union.mp h).elim pattern_subset pattern_subset
     refine ⟨?_,(far_cell s p m b hp).mpr h⟩
     apply mem_patterns.mpr
-    rcases Finset.mem_union.mp h with h | h
-    · obtain ⟨y,hy,he⟩ := mem_slice.mp h
-      exact ⟨(_,y),Set.mem_univ _,hy,he.symm⟩
-    · obtain ⟨y,hy,he⟩ := mem_slice.mp h
-      exact ⟨(_,y),Set.mem_univ _,hy,he.symm⟩
+    rcases Finset.mem_union.mp h with h | h <;> (
+      obtain ⟨y,hy,he⟩ := mem_slice.mp h
+      exact ⟨(_,y),Set.mem_univ _,hy,he.symm⟩)
 
 omit [DecidableEq ι] in
 private theorem slices_distinct (s : Finset ι) (m b : ι → ℝ)
@@ -1150,31 +958,6 @@ theorem region_count_difference (s : Finset ι) (m b : ι → ℝ)
   rw [he, exterior_ncard s m b hinj hn] at h
   change Q.ncard = B.ncard + 2 * s.card
   omega
-
-/-- For an all-parallel family the two slices yield the same patterns.
-In particular, the two ends of a strip belong to the same component. -/
-theorem all_parallel_exterior_ncard (s : Finset ι) (m b : ι → ℝ)
-    (hinj : Set.InjOn (fun i => (m i,b i)) (↑s : Set ι))
-    (hpar : ∀ i ∈ s, ∀ j ∈ s, m i = m j) :
-    {C | C ∈ regions s m b ∧ ¬ Bornology.IsBounded C}.ncard = 1 + s.card := by
-  classical
-  let M := sweepBound s m b
-  have hsame : slice s m b (-M) = slice s m b M := by
-    ext p
-    have conv (x y : ℝ) (hx : p ∈ slice s m b x) : p ∈ slice s m b y := by
-      have hp : p ⊆ s := pattern_subset hx
-      have h := (slice_feasible s p m b x hp).mp (mem_slice.mp hx)
-      apply mem_slice.mpr ((slice_feasible s p m b y hp).mpr ?_)
-      intro i hi j hj
-      have he := hpar i (hp hi) j (Finset.mem_sdiff.mp hj).1
-      have hxy := h i hi j hj
-      simp only [height,he,add_lt_add_iff_left] at hxy ⊢
-      exact hxy
-    exact ⟨conv _ _,conv _ _⟩
-  rw [exterior_ncard_eq_patterns, exteriorPatterns_eq, show slice s m b (-sweepBound s m b) =
-    slice s m b (sweepBound s m b) from hsame, Finset.union_self]
-  exact card_slice s m b _ (slices_distinct s m b hinj).1
-
 
 /-- Region sets of an arbitrary planar domain. -/
 def components (U : Set Point) : Set (Set Point) :=
@@ -1351,40 +1134,11 @@ theorem equation_region_count (s : Finset ι) (a b c : ι → ℝ)
     exact hfin.of_finite_image (Set.image_injective.mpr (shear t).injective).injOn
   · rwa [hc.1,hc.2] at hcount
 
-
 end Team5.Exterior
 
 namespace A343755TriangleRegions
 
-abbrev Point := ℝ × ℝ
-
-/-- The affine image of the equilateral triangle with corner coordinates
-(0,0), (n,0), and (0,n). An invertible affine map preserves bounded regions. -/
-def boundaryPoints (n : ℕ) : Set Point :=
-  {p | ∃ i : Fin (n + 1),
-    p = ((i.val : ℝ), 0) ∨ p = (0, (i.val : ℝ)) ∨
-      p = ((i.val : ℝ), (n : ℝ) - (i.val : ℝ))}
-
-def fullLine (p q : Point) : Set Point :=
-  {x | (q.1 - p.1) * (x.2 - p.2) = (q.2 - p.2) * (x.1 - p.1)}
-
-def complementOfLines (n : ℕ) : Set Point :=
-  {x | ¬ ∃ p ∈ boundaryPoints n, ∃ q ∈ boundaryPoints n, p ≠ q ∧ x ∈ fullLine p q}
-
-def regions (n : ℕ) : Set (Set Point) :=
-  {C | ∃ x ∈ complementOfLines n, C = connectedComponentIn (complementOfLines n) x}
-
-noncomputable def totalRegions (n : ℕ) : ℕ := (regions n).ncard
-
-noncomputable def boundedRegions (n : ℕ) : ℕ :=
-  {C | C ∈ regions n ∧ Bornology.IsBounded C}.ncard
-
-def polynomialClaim : Prop :=
-  ∀ n : ℕ, 1 ≤ n → totalRegions n = boundedRegions n + 6 * (n ^ 2 + 1 - n)
-
 def radixPolynomial (b : ℕ) : ℕ := 6 * (b ^ 2 + b + 1)
-
-def literal666 (b : ℕ) : Option ℕ := if 7 ≤ b then some (radixPolynomial b) else none
 
 theorem radix_polynomial_shift (n : ℕ) (hn : 1 ≤ n) :
     radixPolynomial (n - 1) = 6 * (n ^ 2 + 1 - n) := by
@@ -1396,42 +1150,6 @@ theorem radix_polynomial_shift (n : ℕ) (hn : 1 ≤ n) :
   rw [h]
   simp
 
-theorem printed_radix_boundary :
-    literal666 (7 - 1) = none ∧
-      radixPolynomial (7 - 1) = 258 ∧ literal666 (8 - 1) = some 342 := by
-  decide
-
-theorem literal_shift (n : ℕ) (hn : 8 ≤ n) :
-    literal666 (n - 1) = some (6 * (n ^ 2 + 1 - n)) := by
-  unfold literal666
-  rw [if_pos (by omega), radix_polynomial_shift n (by omega)]
-
-def literalClaimFrom (threshold : ℕ) : Prop :=
-  ∀ n : ℕ, threshold ≤ n → ∃ d, literal666 (n - 1) = some d ∧
-    totalRegions n = boundedRegions n + d
-
-theorem literal_printed_claim_fails_at_seven : ¬ literalClaimFrom 7 := by
-  intro h
-  obtain ⟨d, hd, _⟩ := h 7 (by decide)
-  rw [printed_radix_boundary.1] at hd
-  cases hd
-
-theorem literal_corrected_claim_from_polynomial (h : polynomialClaim) : literalClaimFrom 8 := by
-  intro n hn
-  exact ⟨_, literal_shift n hn, h n (by omega)⟩
-
-/-- The pair count, insertion count and finite-graph Euler count imply the
-claimed difference. The three formula hypotheses are the geometric inputs. -/
-theorem region_difference_from_incidence (n L total bounded incidence : ℤ)
-    (hLines : 2 * L = (3 * n) * (3 * n - 1) - 3 * n * (n + 1) + 6)
-    (hTotal : total = 1 + L + incidence)
-    (hBounded : bounded = 1 - L + incidence) :
-    total = bounded + 6 * (n ^ 2 - n + 1) := by
-  have hh : (3 * n) * (3 * n - 1) - 3 * n * (n + 1) + 6 =
-      6 * (n ^ 2 - n + 1) := by ring
-  rw [hh] at hLines
-  omega
-
 /-- Side lines, corner-to-opposite-side-interior lines, and lines through
 interior points on two different sides. The geometric bijection is separate. -/
 abbrev LineInventory (k : ℕ) := Fin 3 ⊕ (Fin 3 × Fin k) ⊕ (Fin 3 × Fin k × Fin k)
@@ -1440,21 +1158,6 @@ theorem card_line_inventory (k : ℕ) :
     Fintype.card (LineInventory k) = 3 * (k ^ 2 + k + 1) := by
   simp [LineInventory]
   ring
-
-/-- The graph on lines with edges between different directions is connected
-when there are two directions. Used to rule out repeated exterior sign cells. -/
-theorem constant_on_nonparallel_pairs {L D C : Type*} (direction : L → D) (color : L → C)
-    (u v : L) (huv : direction u ≠ direction v)
-    (h : ∀ a b : L, direction a ≠ direction b → color a = color b) :
-    ∀ a b : L, color a = color b := by
-  classical
-  intro a b
-  by_cases hab : direction a = direction b
-  · by_cases hau : direction a = direction u
-    · have hav : direction a ≠ direction v := by rwa [hau]
-      exact (h a v hav).trans (h b v (by rwa [← hab])).symm
-    · exact (h a u hau).trans (h b u (by rwa [← hab])).symm
-  · exact h a b hab
 
 def inTriangle (n : ℝ) (p : Point) : Prop :=
   0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ n
@@ -1536,7 +1239,6 @@ theorem nonside_param_boundary_endpoints (n : ℝ) (p q : Point) (t : ℝ)
   · exact Or.inr h₁
   exact False.elim (hsep (strict_chord_boundary_forces_shared_side n p q t hp hq
     (by exact lt_of_le_of_ne hlow (Ne.symm h₀)) (lt_of_le_of_ne hhigh h₁) hrb))
-
 
 end A343755TriangleRegions
 
@@ -1801,7 +1503,6 @@ theorem boundary_labels (k : ℕ) (p : Point) :
     · exact ⟨⟨k+1, by omega⟩, Or.inr (Or.inl h)⟩
     · exact ⟨⟨j.val+1, by have := j.isLt; omega⟩, h⟩
 
-
 end Team5.Boundary
 
 namespace A343755Inventory
@@ -1872,7 +1573,6 @@ theorem point_injective (k : ℕ) : Function.Injective (point k) := by
     · have hh := congrArg Prod.fst h
       simp [interior] at hh
       omega
-
 
 theorem point_boundary (k : ℕ) (l : Label k) : point k l ∈ boundaryPoints (k+1) := by
   rcases l with i | ⟨i,j⟩
@@ -1961,7 +1661,6 @@ theorem side_line {k : ℕ} (i : Fin 3) : line (.inl i : LineInventory k) = supp
   on_support_line i (fun h => ends_ne (Sum.inl i) (point_injective k h))
     (sideCorners_mem k i).1 (sideCorners_mem k i).2
 
-
 theorem chordEnds_injective {k : ℕ} : Function.Injective (@chordEnds k) := by
   rintro (⟨i,j⟩ | ⟨i,j,l⟩) (⟨a,b⟩ | ⟨a,b,d⟩) h
   · simpa [chordEnds, Prod.mk.injEq] using h
@@ -2017,7 +1716,6 @@ theorem line_injective {k : ℕ} : Function.Injective (@line k) := by
     · exact congrArg Sum.inr (chordEnds_injective (Prod.ext h₁ h₂)).symm
     · exact (chordEnds_not_swap j i ⟨h₁,h₂⟩).elim
     · exact (chordEnds_ne j (h₁.trans h₂.symm)).elim
-
 
 theorem point_surjective_on_boundary {k : ℕ} {p : Point} (h : p ∈ boundaryPoints (k+1)) :
     ∃ l : Label k, p = point k l := by

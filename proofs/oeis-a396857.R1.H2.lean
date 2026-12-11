@@ -13,7 +13,6 @@ via a unimodular system of six Størmer smooth ratios evaluated with a 4-term `a
 and approximate each `Real.log k` by a 13-smooth rational ratio plus a 2-term `artanh` correction.
 -/
 
--- Credit: @Typelin
 
 namespace OMA.OEISA396857_R1_H2
 
@@ -142,12 +141,12 @@ private lemma log_div_eq_artanh {p q : ℝ} (hq : 0 < q) (hpq : q ≤ p) :
   have hden : 1 - (p - q) / (p + q) = 2 * q / (p + q) := by rw [one_sub_div h1]; ring
   rw [hnum, hden, div_div_div_cancel_right₀ h1, mul_div_mul_left _ _ two_ne_zero]
 
-private lemma log_div_bounds_4 {p q lo hi : ℝ} (hq : 0 < q) (hpq : q ≤ p)
+private lemma log_div_bounds_4 {p q lo hi : ℝ} (hq : 0 < q := by norm_num) (hpq : q ≤ p := by norm_num)
     (hlo : lo ≤ 2 * (((p - q) / (p + q)) + ((p - q) / (p + q)) ^ 3 / 3 +
-      ((p - q) / (p + q)) ^ 5 / 5 + ((p - q) / (p + q)) ^ 7 / 7))
+      ((p - q) / (p + q)) ^ 5 / 5 + ((p - q) / (p + q)) ^ 7 / 7) := by norm_num)
     (hhi : 2 * (((p - q) / (p + q)) + ((p - q) / (p + q)) ^ 3 / 3 +
       ((p - q) / (p + q)) ^ 5 / 5 + ((p - q) / (p + q)) ^ 7 / 7) +
-      2 * ((p - q) / (p + q)) ^ 9 / (9 * (1 - ((p - q) / (p + q)) ^ 2)) ≤ hi) :
+      2 * ((p - q) / (p + q)) ^ 9 / (9 * (1 - ((p - q) / (p + q)) ^ 2)) ≤ hi := by norm_num) :
     lo ≤ Real.log (p / q) ∧ Real.log (p / q) ≤ hi := by
   obtain ⟨hu0, hu1, heq⟩ := log_div_eq_artanh hq hpq
   have hb := artanh_bounds 4 hu0 hu1
@@ -202,7 +201,7 @@ private lemma stormer_L0 :
     have hden : (728 : ℝ) = (2 : ℝ) ^ 3 * 3 ^ 0 * 5 ^ 0 * 7 ^ 1 * 11 ^ 0 * 13 ^ 1 := by norm_num
     rw [Real.log_div (by norm_num) (by norm_num), hnum, hden, log_pow6, log_pow6]; ring
   rw [← heq]
-  exact log_div_bounds_4 (p := 729) (q := 728) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact log_div_bounds_4 (p := 729) (q := 728)
 
 private lemma stormer_L1 :
     (4165798852162327384864631 : ℝ) / 10 ^ 28 ≤ -5 * Real.log 2 - Real.log 3 - 2 * Real.log 5 + 4 * Real.log 7 ∧ -5 * Real.log 2 - Real.log 3 - 2 * Real.log 5 + 4 * Real.log 7 ≤ (4165798852162327384864632 : ℝ) / 10 ^ 28 := by
@@ -211,7 +210,7 @@ private lemma stormer_L1 :
     have hden : (2400 : ℝ) = (2 : ℝ) ^ 5 * 3 ^ 1 * 5 ^ 2 * 7 ^ 0 * 11 ^ 0 * 13 ^ 0 := by norm_num
     rw [Real.log_div (by norm_num) (by norm_num), hnum, hden, log_pow6, log_pow6]; ring
   rw [← heq]
-  exact log_div_bounds_4 (p := 2401) (q := 2400) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact log_div_bounds_4 (p := 2401) (q := 2400)
 
 private lemma stormer_L2 :
     (2285975550016543244412964 : ℝ) / 10 ^ 28 ≤ -Real.log 2 - 7 * Real.log 3 + 4 * Real.log 5 + Real.log 7 ∧ -Real.log 2 - 7 * Real.log 3 + 4 * Real.log 5 + Real.log 7 ≤ (2285975550016543244412965 : ℝ) / 10 ^ 28 := by
@@ -220,7 +219,7 @@ private lemma stormer_L2 :
     have hden : (4374 : ℝ) = (2 : ℝ) ^ 1 * 3 ^ 7 * 5 ^ 0 * 7 ^ 0 * 11 ^ 0 * 13 ^ 0 := by norm_num
     rw [Real.log_div (by norm_num) (by norm_num), hnum, hden, log_pow6, log_pow6]; ring
   rw [← heq]
-  exact log_div_bounds_4 (p := 4375) (q := 4374) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact log_div_bounds_4 (p := 4375) (q := 4374)
 
 private lemma stormer_L3 :
     (1502516718325140219864675 : ℝ) / 10 ^ 28 ≤ 9 * Real.log 2 - Real.log 5 - 3 * Real.log 11 + Real.log 13 ∧ 9 * Real.log 2 - Real.log 5 - 3 * Real.log 11 + Real.log 13 ≤ (1502516718325140219864676 : ℝ) / 10 ^ 28 := by
@@ -229,7 +228,7 @@ private lemma stormer_L3 :
     have hden : (6655 : ℝ) = (2 : ℝ) ^ 0 * 3 ^ 0 * 5 ^ 1 * 7 ^ 0 * 11 ^ 3 * 13 ^ 0 := by norm_num
     rw [Real.log_div (by norm_num) (by norm_num), hnum, hden, log_pow6, log_pow6]; ring
   rw [← heq]
-  exact log_div_bounds_4 (p := 6656) (q := 6655) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact log_div_bounds_4 (p := 6656) (q := 6655)
 
 private lemma stormer_L4 :
     (939187603414004347089978 : ℝ) / 10 ^ 28 ≤ 3 * Real.log 2 - 2 * Real.log 3 - Real.log 7 + 3 * Real.log 11 - 2 * Real.log 13 ∧ 3 * Real.log 2 - 2 * Real.log 3 - Real.log 7 + 3 * Real.log 11 - 2 * Real.log 13 ≤ (939187603414004347089979 : ℝ) / 10 ^ 28 := by
@@ -238,7 +237,7 @@ private lemma stormer_L4 :
     have hden : (10647 : ℝ) = (2 : ℝ) ^ 0 * 3 ^ 2 * 5 ^ 0 * 7 ^ 1 * 11 ^ 0 * 13 ^ 2 := by norm_num
     rw [Real.log_div (by norm_num) (by norm_num), hnum, hden, log_pow6, log_pow6]; ring
   rw [← heq]
-  exact log_div_bounds_4 (p := 10648) (q := 10647) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact log_div_bounds_4 (p := 10648) (q := 10647)
 
 private lemma stormer_L5 :
     (81168501751656062385880 : ℝ) / 10 ^ 28 ≤ -6 * Real.log 2 + 6 * Real.log 3 - 2 * Real.log 5 - Real.log 7 - Real.log 11 + 2 * Real.log 13 ∧ -6 * Real.log 2 + 6 * Real.log 3 - 2 * Real.log 5 - Real.log 7 - Real.log 11 + 2 * Real.log 13 ≤ (81168501751656062385881 : ℝ) / 10 ^ 28 := by
@@ -247,7 +246,7 @@ private lemma stormer_L5 :
     have hden : (123200 : ℝ) = (2 : ℝ) ^ 6 * 3 ^ 0 * 5 ^ 2 * 7 ^ 1 * 11 ^ 1 * 13 ^ 0 := by norm_num
     rw [Real.log_div (by norm_num) (by norm_num), hnum, hden, log_pow6, log_pow6]; ring
   rw [← heq]
-  exact log_div_bounds_4 (p := 123201) (q := 123200) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact log_div_bounds_4 (p := 123201) (q := 123200)
 
 private lemma log2_bounds :
     (6931471805599453094172320 : ℝ) / 10 ^ 25 ≤ Real.log 2 ∧ Real.log 2 ≤ (6931471805599453094172323 : ℝ) / 10 ^ 25 := by
@@ -316,34 +315,34 @@ private lemma bracket_of_log {a b k : ℕ} (ha : 2 ≤ a) (hk : 80 ≤ k)
   have hright : (a : ℝ) ^ b + 16777212 < ((k + 1 : ℕ) : ℝ) ^ (k + 1) := by linarith
   exact ⟨by exact_mod_cast hleft, by exact_mod_cast hright⟩
 
-private lemma bracket_case {a b k : ℕ} (ha : 2 ≤ a) (hk : 80 ≤ k)
+private lemma bracket_case {a b k : ℕ}
     (e2 e3 e5 e7 e11 e13 a2 a3 a5 a7 a11 a13 b2 b3 b5 b7 b11 b13 P Q : ℕ)
-    (u_hi la_lo la_hi lo_s hi_s lo_r hi_r : ℝ)
-    (ha_fac : (a : ℝ) = (2 : ℝ) ^ e2 * 3 ^ e3 * 5 ^ e5 * 7 ^ e7 * 11 ^ e11 * 13 ^ e13)
-    (hP : (P : ℝ) = (2 : ℝ) ^ a2 * 3 ^ a3 * 5 ^ a5 * 7 ^ a7 * 11 ^ a11 * 13 ^ a13)
-    (hQ : (Q : ℝ) = (2 : ℝ) ^ b2 * 3 ^ b3 * 5 ^ b5 * 7 ^ b7 * 11 ^ b11 * 13 ^ b13)
-    (hPQ : P ≤ k * Q)
-    (hu_hi : (((k * Q : ℝ) - P) / ((k * Q : ℝ) + P)) ≤ u_hi)
-    (hu1 : u_hi < 1)
+    (u_hi la_lo la_hi lo_s hi_s lo_r hi_r : ℝ) (ha : 2 ≤ a := by norm_num) (hk : 80 ≤ k := by norm_num)
+    (ha_fac : (a : ℝ) = (2 : ℝ) ^ e2 * 3 ^ e3 * 5 ^ e5 * 7 ^ e7 * 11 ^ e11 * 13 ^ e13 := by norm_num)
+    (hP : (P : ℝ) = (2 : ℝ) ^ a2 * 3 ^ a3 * 5 ^ a5 * 7 ^ a7 * 11 ^ a11 * 13 ^ a13 := by norm_num)
+    (hQ : (Q : ℝ) = (2 : ℝ) ^ b2 * 3 ^ b3 * 5 ^ b5 * 7 ^ b7 * 11 ^ b11 * 13 ^ b13 := by norm_num)
+    (hPQ : P ≤ k * Q := by norm_num)
+    (hu_hi : (((k * Q : ℝ) - P) / ((k * Q : ℝ) + P)) ≤ u_hi := by norm_num)
+    (hu1 : u_hi < 1 := by norm_num)
     (h_lo_r : lo_r ≤ 2 * ((((k * Q : ℝ) - P) / ((k * Q : ℝ) + P)) +
-        (((k * Q : ℝ) - P) / ((k * Q : ℝ) + P)) ^ 3 / 3))
+        (((k * Q : ℝ) - P) / ((k * Q : ℝ) + P)) ^ 3 / 3) := by norm_num)
     (h_hi_r : 2 * ((((k * Q : ℝ) - P) / ((k * Q : ℝ) + P)) +
         (((k * Q : ℝ) - P) / ((k * Q : ℝ) + P)) ^ 3 / 3) +
-        2 * u_hi ^ 5 / (5 * (1 - u_hi ^ 2)) ≤ hi_r)
+        2 * u_hi ^ 5 / (5 * (1 - u_hi ^ 2)) ≤ hi_r := by norm_num)
     (h_la_lo : la_lo ≤ e2 * Real.log 2 + e3 * Real.log 3 + e5 * Real.log 5 +
-        e7 * Real.log 7 + e11 * Real.log 11 + e13 * Real.log 13)
+        e7 * Real.log 7 + e11 * Real.log 11 + e13 * Real.log 13 := by linarith)
     (h_la_hi : e2 * Real.log 2 + e3 * Real.log 3 + e5 * Real.log 5 +
-        e7 * Real.log 7 + e11 * Real.log 11 + e13 * Real.log 13 ≤ la_hi)
+        e7 * Real.log 7 + e11 * Real.log 11 + e13 * Real.log 13 ≤ la_hi := by linarith)
     (h_lo_s : lo_s ≤
         ((a2 : ℝ) - b2) * Real.log 2 + ((a3 : ℝ) - b3) * Real.log 3 +
         ((a5 : ℝ) - b5) * Real.log 5 + ((a7 : ℝ) - b7) * Real.log 7 +
-        ((a11 : ℝ) - b11) * Real.log 11 + ((a13 : ℝ) - b13) * Real.log 13)
+        ((a11 : ℝ) - b11) * Real.log 11 + ((a13 : ℝ) - b13) * Real.log 13 := by linarith)
     (h_hi_s :
         ((a2 : ℝ) - b2) * Real.log 2 + ((a3 : ℝ) - b3) * Real.log 3 +
         ((a5 : ℝ) - b5) * Real.log 5 + ((a7 : ℝ) - b7) * Real.log 7 +
-        ((a11 : ℝ) - b11) * Real.log 11 + ((a13 : ℝ) - b13) * Real.log 13 ≤ hi_s)
-    (hL : (k : ℝ) * (hi_s + hi_r) + 1 / 10 < (b : ℝ) * la_lo)
-    (hR : (b : ℝ) * la_hi + 1 / 10 < ((k + 1 : ℕ) : ℝ) * (lo_s + lo_r + 2 / (2 * (k : ℝ) + 1))) :
+        ((a11 : ℝ) - b11) * Real.log 11 + ((a13 : ℝ) - b13) * Real.log 13 ≤ hi_s := by linarith)
+    (hL : (k : ℝ) * (hi_s + hi_r) + 1 / 10 < (b : ℝ) * la_lo := by norm_num)
+    (hR : (b : ℝ) * la_hi + 1 / 10 < ((k + 1 : ℕ) : ℝ) * (lo_s + lo_r + 2 / (2 * (k : ℝ) + 1)) := by norm_num) :
     k ^ k + 16777212 < a ^ b ∧ a ^ b + 16777212 < (k + 1) ^ (k + 1) := by
   have hk0 : (0 : ℝ) < k := by positivity
   have hPpos : (0 : ℝ) < P := by rw [hP]; positivity
@@ -399,14 +398,11 @@ private lemma case_1 :
     5297 ^ 5297 + 16777212 < 2 ^ 65536 ∧ 2 ^ 65536 + 16777212 < (5297 + 1) ^ (5297 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     1 0 0 0 0 0 16 2 0 0 1 0 0 0 2 2 0 0 6488064 1225 (59 / 1000000)
     (6931471805599453094172320 / 10 ^ 25) (6931471805599453094172323 / 10 ^ 25)
     (85747786161148875181159193 / 10 ^ 25) (85747786161148875181159291 / 10 ^ 25)
     (1172854296391610574292 / 10 ^ 25) (1172854296391610577153 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_2 :
     11 ^ 11 + 16777212 < 3 ^ 27 ∧ 3 ^ 27 + 16777212 < (11 + 1) ^ (11 + 1) := by decide
@@ -415,183 +411,141 @@ private lemma case_3 :
     316371496058 ^ 316371496058 + 16777212 < 3 ^ 7625597484987 ∧ 3 ^ 7625597484987 + 16777212 < (316371496058 + 1) ^ (316371496058 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     0 1 0 0 0 0 45 2 0 0 0 0 0 0 0 1 1 1 316659348799488 1001 (23 / 500000)
     (10986122886681096913952450 / 10 ^ 25) (10986122886681096913952455 / 10 ^ 25)
     (264800929232185377213451447 / 10 ^ 25) (264800929232185377213451620 / 10 ^ 25)
     (900572509135493462209 / 10 ^ 25) (900572509135493463034 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_4 :
     80 ^ 80 + 16777212 < 4 ^ 256 ∧ 4 ^ 256 + 16777212 < (80 + 1) ^ (80 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     2 0 0 0 0 0 4 0 1 0 0 0 0 0 0 0 0 0 80 1 0
     (13862943611198906188344640 / 10 ^ 25) (13862943611198906188344646 / 10 ^ 25)
     (43820266346738816122696870 / 10 ^ 25) (43820266346738816122696889 / 10 ^ 25)
     (0 / 10 ^ 25) (0 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_5 :
     758 ^ 758 + 16777212 < 5 ^ 3125 ∧ 5 ^ 3125 + 16777212 < (758 + 1) ^ (758 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     0 0 1 0 0 0 9 0 0 0 0 3 0 3 1 0 1 0 1124864 1485 (341 / 1000000)
     (16094379124341003746007590 / 10 ^ 25) (16094379124341003746007597 / 10 ^ 25)
     (66300026461873180000671087 / 10 ^ 25) (66300026461873180000671176 / 10 ^ 25)
     (6807394550536553400360 / 10 ^ 25) (6807394550536571843377 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_6 :
     9163 ^ 9163 + 16777212 < 6 ^ 46656 ∧ 6 ^ 46656 + 16777212 < (9163 + 1) ^ (9163 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     1 1 0 0 0 0 13 3 0 1 0 0 0 0 0 0 0 2 1548288 169 (21 / 250000)
     (17917594692280550008124770 / 10 ^ 25) (17917594692280550008124778 / 10 ^ 25)
     (91227616474158579296081274 / 10 ^ 25) (91227616474158579296081356 / 10 ^ 25)
     (1672675493553049124158 / 10 ^ 25) (1672675493553049140887 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_7 :
     135607 ^ 135607 + 16777212 < 7 ^ 823543 ∧ 7 ^ 823543 + 16777212 < (135607 + 1) ^ (135607 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     0 0 0 1 0 0 26 0 0 0 0 0 0 2 1 0 1 0 67108864 495 (31 / 250000)
     (19459101490553133051053524 / 10 ^ 25) (19459101490553133051053532 / 10 ^ 25)
     (118172689319898877433948372 / 10 ^ 25) (118172689319898877433948477 / 10 ^ 25)
     (2473435850323480004801 / 10 ^ 25) (2473435850323480122067 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_8 :
     2376341 ^ 2376341 + 16777212 < 8 ^ 16777216 ∧ 8 ^ 16777216 + 16777212 < (2376341 + 1) ^ (2376341 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     3 0 0 0 0 0 22 4 0 0 0 0 0 0 0 0 1 1 339738624 143 (23 / 200000)
     (20794415416798359282516960 / 10 ^ 25) (20794415416798359282516969 / 10 ^ 25)
     (146808424967313282926446519 / 10 ^ 25) (146808424967313282926446625 / 10 ^ 25)
     (2299709540655168367635 / 10 ^ 25) (2299709540655168448090 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_9 :
     48122413 ^ 48122413 + 16777212 < 9 ^ 387420489 ∧ 9 ^ 387420489 + 16777212 < (48122413 + 1) ^ (48122413 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     0 2 0 0 0 0 28 0 0 0 2 0 0 3 2 0 0 0 32480690176 675 (3 / 100000)
     (21972245773362193827904900 / 10 ^ 25) (21972245773362193827904910 / 10 ^ 25)
     (176891989104026799284191263 / 10 ^ 25) (176891989104026799284191396 / 10 ^ 25)
     (596828804894552521930 / 10 ^ 25) (596828804894552522029 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_10 :
     1105747502 ^ 1105747502 + 16777212 < 10 ^ 10000000000 ∧ 10 ^ 10000000000 + 16777212 < (1105747502 + 1) ^ (1105747502 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     1 0 1 0 0 0 29 2 0 0 1 1 0 0 4 0 0 0 690952863744 625 (101 / 1000000)
     (23025850929940456840179910 / 10 ^ 25) (23025850929940456840179920 / 10 ^ 25)
     (208235857940981391376026093 / 10 ^ 25) (208235857940981391376026238 / 10 ^ 25)
     (2016215118610724840198 / 10 ^ 25) (2016215118610724882240 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_11 :
     28422708555 ^ 28422708555 + 16777212 < 11 ^ 285311670611 ∧ 11 ^ 285311670611 + 16777212 < (28422708555 + 1) ^ (28422708555 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     0 0 0 0 1 0 25 0 0 1 2 0 0 0 0 0 0 0 28420603904 1 (19 / 500000)
     (23978952727983705440619431 / 10 ^ 25) (23978952727983705440619441 / 10 ^ 25)
     (240703802086506871286600386 / 10 ^ 25) (240703802086506871286600489 / 10 ^ 25)
     (740509625465542827560 / 10 ^ 25) (740509625465542827878 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_12 :
     808072924335 ^ 808072924335 + 16777212 < 12 ^ 8916100448256 ∧ 12 ^ 8916100448256 + 16777212 < (808072924335 + 1) ^ (808072924335 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     2 1 0 0 0 0 41 0 4 0 0 0 0 5 0 1 0 0 1374389534720000 1701 (13 / 250000)
     (24849066497880003102297090 / 10 ^ 25) (24849066497880003102297101 / 10 ^ 25)
     (274178144602982974224279673 / 10 ^ 25) (274178144602982974224279857 / 10 ^ 25)
     (1036839865135723285973 / 10 ^ 25) (1036839865135723287495 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_13 :
     25176178504163 ^ 25176178504163 + 16777212 < 13 ^ 302875106592253 ∧ 13 ^ 302875106592253 + 16777212 < (25176178504163 + 1) ^ (25176178504163 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     0 0 0 0 0 1 47 0 0 0 0 2 0 3 1 1 0 0 23784635532050432 945 (29 / 200000)
     (25649493574615367360534870 / 10 ^ 25) (25649493574615367360534880 / 10 ^ 25)
     (308566312737467602608250286 / 10 ^ 25) (308566312737467602608250477 / 10 ^ 25)
     (2880921699098688502854 / 10 ^ 25) (2880921699098688759244 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_14 :
     852979371086831 ^ 852979371086831 + 16777212 < 14 ^ 11112006825558016 ∧ 14 ^ 11112006825558016 + 16777212 < (852979371086831 + 1) ^ (852979371086831 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     1 0 0 1 0 0 50 0 2 0 0 0 0 1 0 0 1 0 28147497671065600 33 (3 / 200000)
     (26390573296152586145225844 / 10 ^ 25) (26390573296152586145225855 / 10 ^ 25)
     (343797272913989859846059284 / 10 ^ 25) (343797272913989859846059463 / 10 ^ 25)
     (291877743276601184491 / 10 ^ 25) (291877743276601184495 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_15 :
     31222775265851433 ^ 31222775265851433 + 16777212 < 15 ^ 437893890380859375 ∧ 15 ^ 437893890380859375 + 16777212 < (31222775265851433 + 1) ^ (31222775265851433 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     0 1 1 0 0 0 46 0 0 0 3 0 0 1 0 0 0 0 93660798500470784 3 (41 / 1000000)
     (27080502011022100659960040 / 10 ^ 25) (27080502011022100659960052 / 10 ^ 25)
     (379798438354844861739832558 / 10 ^ 25) (379798438354844861739832731 / 10 ^ 25)
     (803644079987360693169 / 10 ^ 25) (803644079987360693634 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 private lemma case_16 :
     1227922129080763866 ^ 1227922129080763866 + 16777212 < 16 ^ 18446744073709551616 ∧ 16 ^ 18446744073709551616 + 16777212 < (1227922129080763866 + 1) ^ (1227922129080763866 + 1) := by
   have h2 := log2_bounds; have h3 := log3_bounds; have h5 := log5_bounds
   have h7 := log7_bounds; have h11 := log11_bounds; have h13 := log13_bounds
-  exact bracket_case (by norm_num) (by norm_num)
+  exact bracket_case
     4 0 0 0 0 0 59 4 1 1 0 0 0 0 0 0 3 0 1634266232780205588480 1331 (31 / 1000000)
     (27725887222397812376689280 / 10 ^ 25) (27725887222397812376689292 / 10 ^ 25)
     (416517950508035140687179471 / 10 ^ 25) (416517950508035140687179713 / 10 ^ 25)
     (600380029014258006438 / 10 ^ 25) (600380029014258006554 / 10 ^ 25)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
 
 end OMA.OEISA396857_R1_H2
 

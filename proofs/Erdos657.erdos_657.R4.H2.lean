@@ -1,4 +1,3 @@
--- Credit: @MBimrose
 import OMAReductions.R_Erdos657_erdos_657_R4
 import Mathlib.Combinatorics.Additive.PluenneckeRuzsa
 import Mathlib.Combinatorics.SimpleGraph.Triangle.Tripartite
@@ -37,7 +36,6 @@ Credits.  The 1-D bound `bnd_size` is copied verbatim from the merged step
 `proofs/Erdos657.erdos_657.variants.higher_dim.R3.H1.lean`, itself adapted from
 `proofs/Erdos657.erdos_657.variants.dim_one.lean` (PR `#65013`), building on
 PR `#16178` and PR `#1630`.
-Statement source: `reductions/Erdos657.erdos_657.R4.lean` (`@MBimrose`).
 
 The arcs-to-chords step is proved here by an explicit injection `δ ↦ (sin (δ/2), δ ≤ π)` of the
 realised arcs into `chordSet × Bool`, rather than by counting fibres of `δ ↦ sin (δ/2)`.  An earlier
@@ -170,20 +168,6 @@ theorem dist_eq_complex (x y : ℝ²) : dist x y = ‖zc x - zc y‖ := by
   congr 1
   ring
 
-/-- `‖1 - exp (ψ I)‖ = 2 |sin (ψ/2)|`. -/
-theorem norm_one_sub_exp (ψ : ℝ) :
-    ‖(1 : ℂ) - Complex.exp (ψ * Complex.I)‖ = 2 * |Real.sin (ψ / 2)| := by
-  rw [norm_sub_rev, ← mul_comm Complex.I (ψ : ℂ), Complex.norm_exp_I_mul_ofReal_sub_one,
-    Real.norm_eq_abs, abs_mul, abs_two]
-
-/-- On the unit circle, the argument determines the point. -/
-theorem arg_inj {u v : ℂ} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
-    (h : Complex.arg u = Complex.arg v) : u = v := by
-  calc u = ‖u‖ * Complex.exp (Complex.arg u * Complex.I) :=
-        (Complex.norm_mul_exp_arg_mul_I u).symm
-    _ = ‖v‖ * Complex.exp (Complex.arg v * Complex.I) := by rw [hu, hv, h]
-    _ = v := Complex.norm_mul_exp_arg_mul_I v
-
 /-- The angular coordinate of `x` with respect to the circle with centre `c` and
 radius `r`. -/
 noncomputable def ang (c : ℝ²) (r : ℝ) (x : ℝ²) : ℝ := Complex.arg ((zc x - zc c) / r)
@@ -268,7 +252,6 @@ theorem exists_angle (A : Finset ℝ²) (c : ℝ²) (r : ℝ) (hr : 0 < r)
     ang_exp c r hr (hcirc x hx), ang_exp c r hr (hcirc y hy)]
   exact norm_chord r hr _ _ h2
 
-
 /- 3. The combinatorial core
 
 On a circle the realised distances are a function `δ ↦ sin(δ/2)` of the realised arcs, and on arcs
@@ -279,8 +262,8 @@ turned into a cardinal bound (`#Λ ≤ 2 #image`) by exhibiting the explicit inj
 open Real
 
 /-- `sin` is injective on `[0, π/2]`. -/
-theorem sin_inj_of_le_half_pi {u v : ℝ} (hu : u ≤ π / 2) (hv : v ≤ π / 2)
-    (hu' : -(π / 2) ≤ u) (hv' : -(π / 2) ≤ v) (h : Real.sin u = Real.sin v) : u = v :=
+theorem sin_inj_of_le_half_pi {u v : ℝ}
+    (h : Real.sin u = Real.sin v) (hu : u ≤ π / 2 := by linarith) (hv : v ≤ π / 2 := by linarith) (hu' : -(π / 2) ≤ u := by linarith) (hv' : -(π / 2) ≤ v := by linarith) : u = v :=
   Real.injOn_sin ⟨hu', hu⟩ ⟨hv', hv⟩ h
 
 /-- **The two-to-one fact.**  For arcs `δ, δ' ∈ (0, 2π)` the chord `sin(δ/2)` together with the side
@@ -290,8 +273,8 @@ theorem sin_half_fibre_inj {d d' : ℝ} (h1 : 0 < d) (h2 : d < 2 * π) (h1' : 0 
     d = d' := by
   by_cases hd : d ≤ π
   · have hd' : d' ≤ π := hπ.mp hd
-    have := sin_inj_of_le_half_pi (u := d / 2) (v := d' / 2) (by linarith) (by linarith)
-      (by linarith) (by linarith) hs
+    have := sin_inj_of_le_half_pi (u := d / 2) (v := d' / 2)
+      hs
     linarith
   · have hdlt : π < d := not_le.1 hd
     have hd' : π < d' := by
@@ -301,8 +284,8 @@ theorem sin_half_fibre_inj {d d' : ℝ} (h1 : 0 < d) (h2 : d < 2 * π) (h1' : 0 
       · exact h
     have hs' : Real.sin (π - d / 2) = Real.sin (π - d' / 2) := by
       rw [sin_pi_sub, sin_pi_sub]; exact hs
-    have := sin_inj_of_le_half_pi (u := π - d / 2) (v := π - d' / 2) (by linarith) (by linarith)
-      (by linarith) (by linarith) hs'
+    have := sin_inj_of_le_half_pi (u := π - d / 2) (v := π - d' / 2)
+      hs'
     linarith
 
 /-- **The cardinal form of the two-to-one fact**: a finite set of arcs in `(0, 2π)` has at most
@@ -334,21 +317,6 @@ theorem card_le_two_mul_card_image_sin {Λ : Finset ℝ}
   have h2 : (Finset.univ : Finset Bool).card = 2 := by decide
   rw [Finset.card_product, h2] at hcard
   omega
-
-/-- Every realised arc `|a - b|` of a set `Λ ⊆ (0, 2π)` lies in `(0, 2π)`. -/
-theorem distanceSet_bounds {Λ : Finset ℝ} (hΛ : ∀ x ∈ Λ, 0 < x ∧ x < 2 * π) :
-    ∀ d ∈ distanceSet Λ, 0 < d ∧ d < 2 * π := by
-  intro d hd
-  have hd' : d ∈ Λ.offDiag.image (fun p : ℝ × ℝ => dist p.1 p.2) := by
-    simpa [distanceSet] using hd
-  obtain ⟨p, hp, hpd⟩ := Finset.mem_image.1 hd'
-  rw [← hpd]
-  have hoff := Finset.mem_offDiag.1 hp
-  have h1 : 0 < p.1 ∧ p.1 < 2 * π := hΛ p.1 hoff.1
-  have h2 : 0 < p.2 ∧ p.2 < 2 * π := hΛ p.2 hoff.2.1
-  refine ⟨dist_pos.2 hoff.2.2, ?_⟩
-  rw [Real.dist_eq, abs_lt]
-  exact ⟨by linarith [h2.2, h1.1], by linarith [h1.2, h2.1]⟩
 
 /-- The set of chord half-sines of the realised arcs of `Λ`. -/
 noncomputable def chordSet (Λ : Finset ℝ) : Finset ℝ :=
