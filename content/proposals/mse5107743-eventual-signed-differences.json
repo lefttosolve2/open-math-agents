@@ -1,0 +1,17 @@
+{
+  "id": "mse5107743-eventual-signed-differences",
+  "title": "Eventually completely monotonic subsequences of null sequences",
+  "statement": "Let $(a_n)_{n\\geq0}$ be a real sequence converging to zero, and write $\\Delta b_n=b_{n+1}-b_n$. Is there a strictly increasing sequence of indices $(s_n)$ such that either $b_n=a_{s_n}$ or $b_n=-a_{s_n}$ satisfies $\\forall k\\geq0\\ \\exists N_k\\ \\forall n\\geq N_k,\\ (-1)^k\\Delta^k b_n\\geq0$?",
+  "why_open": "The author poses this subsequence statement explicitly. The original question timeline shows no answers, and its comments discuss scope and further questions without settling the subsequence conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/5107743"
+  ],
+  "fields": [
+    "Sequences & Series"
+  ],
+  "authors": [
+    "PriderBill"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
