@@ -8,8 +8,6 @@ Eisenstein CM sextic Hecke characters (both even-at-`2` and odd-at-`2` conductor
 weight-`2` cusp forms on `Γ₀(12 m²)`, and complete `p`-adic minimal/additive/good reduction
 classification at `p = 2`, `p = 3`, and `p ≥ 5`.
 
-Credit: @rorcores (local Euler factor & 1D Jacobi theta / Gauss sum helpers),
-@7fff-zip (Eisenstein `ℤ[ω]` arithmetic, cubic reciprocity & Jacobi-Williams supplement,
 even/odd-at-`2` sextic Hecke characters, diagonal `Γ₀(12 m²)` theta cusp form, and
 `p`-adic `j = 0` reduction classification).
 -/
@@ -53,6 +51,7 @@ theorem isMultiplicative_LFunction {K : Type*} [Field K] [NumberField K] (W : We
 end OMAHecke
 
 namespace OMABridge
+open OMAHecke (constantCoeff_localPowerSeries)
 
 section PrimePowers
 open IsDedekindDomain NumberField ArithmeticFunction
@@ -167,13 +166,6 @@ theorem coeff_of_quadratic_mul_eq_one (a c : ℤ) (S : PowerSeries ℤ)
   · rw [hsucc 0, h0, PowerSeries.coeff_zero_X_mul]
     ring
   · rw [show k + 2 = (k + 1) + 1 from rfl, hsucc (k + 1), PowerSeries.coeff_succ_X_mul]
-
-/-- The constant coefficient of the local power series. -/
-theorem constantCoeff_localPowerSeries (R : Type*) [CommRing R] [IsDomain R]
-    [IsDiscreteValuationRing R] {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
-    (W : WeierstrassCurve K) : PowerSeries.constantCoeff (W.localPowerSeries R) = 1 := by
-  unfold WeierstrassCurve.localPowerSeries
-  simp
 
 /-- The coefficient of the L-function at a prime power is the coefficient of the local power
   series at that prime. -/
@@ -933,23 +925,6 @@ namespace OMATW
 
 section tw4A1_Divisibility
 
-/-- If the cube of an element `a` of a domain is divisible by `π ^ (3 * k)`, where `π` is prime,
-  then `a` is divisible by `π ^ k`. -/
-lemma tw4A1_pow_dvd_of_pow_dvd_cube {R : Type*} [CommRing R] [IsDomain R] {π : R}
-    (hπ : Prime π) (k : ℕ) (a : R) (h : π ^ (3 * k) ∣ a ^ 3) : π ^ k ∣ a := by
-  induction k generalizing a with
-  | zero => simp
-  | succ k ih =>
-    obtain ⟨b, rfl⟩ : π ∣ a :=
-      hπ.dvd_of_dvd_pow ((dvd_pow_self π (by omega)).trans h)
-    obtain ⟨c, hc⟩ := h
-    have hb : π ^ (3 * k) ∣ b ^ 3 := by
-      refine ⟨c, mul_left_cancel₀ (pow_ne_zero 3 hπ.ne_zero) ?_⟩
-      rw [← mul_pow, hc]
-      ring
-    rw [pow_succ']
-    exact mul_dvd_mul_left π (ih b hb)
-
 /-- In a commutative ring in which the prime number `p` is not a unit, an integer that is
   divisible by `p` in the ring is divisible by `p` in the integers: otherwise it would be
   coprime to `p`, and `p` would divide `1` in the ring. -/
@@ -1103,103 +1078,6 @@ lemma sqrt_mul_sqrt {w : ℂ} (hw : 0 < w.im) :
   rw [← Complex.cpow_add _ _ h]
   norm_num
 
-/-- The dual side of the inversion formula. -/
-lemma inversion_R (a₁ a₂ : ℂ) {w : ℂ} (hw : 0 < w.im) :
-    HasSum (fun p : ℤ × ℤ => ((p.1 : ℂ) + I * (p.2 : ℂ)) *
-        cexp (2 * π * I * ((p.1 : ℂ) * a₁ + (p.2 : ℂ) * a₂) +
-          π * I * ((p.1 : ℂ) ^ 2 + (p.2 : ℂ) ^ 2) * w))
-      (jacobiTheta₂' a₁ w / (2 * π * I) * jacobiTheta₂ a₂ w +
-          I * (jacobiTheta₂ a₁ w * (jacobiTheta₂' a₂ w / (2 * π * I)))) := by
-  have q0₁ := hasSum_Q0 a₁ hw
-  have q0₂ := hasSum_Q0 a₂ hw
-  have q1₁ := hasSum_Q1 a₁ hw
-  have q1₂ := hasSum_Q1 a₂ hw
-  have n0₁ := q0₁.summable.norm
-  have n0₂ := q0₂.summable.norm
-  have n1₁ := q1₁.summable.norm
-  have n1₂ := q1₂.summable.norm
-  have s1 := summable_mul_of_summable_norm n1₁ n0₂
-  have s2 := summable_mul_of_summable_norm n0₁ n1₂
-  have hR1 := q1₁.mul q0₂ s1
-  have hR2 := (q0₁.mul q1₂ s2).mul_left I
-  have hR := hR1.add hR2
-  refine hR.congr_fun fun p => ?_
-  have e : cexp (2 * π * I * ((p.1 : ℂ) * a₁ + (p.2 : ℂ) * a₂) +
-        π * I * ((p.1 : ℂ) ^ 2 + (p.2 : ℂ) ^ 2) * w) =
-      cexp (2 * π * I * p.1 * a₁ + π * I * (p.1 : ℂ) ^ 2 * w) *
-        cexp (2 * π * I * p.2 * a₂ + π * I * (p.2 : ℂ) ^ 2 * w) := by
-    rw [← Complex.exp_add]
-    congr 1
-    ring
-  rw [e]
-  ring
-
-/-- The direct side of the inversion formula. -/
-lemma inversion_L (a₁ a₂ : ℂ) {w : ℂ} (hw : 0 < w.im) :
-    HasSum (fun p : ℤ × ℤ => (((p.1 : ℂ) + a₁) + I * ((p.2 : ℂ) + a₂)) *
-        cexp (π * I * (((p.1 : ℂ) + a₁) ^ 2 + ((p.2 : ℂ) + a₂) ^ 2) * w))
-      (cexp (π * I * a₁ ^ 2 * w) *
-            (jacobiTheta₂' (a₁ * w) w / (2 * π * I) + a₁ * jacobiTheta₂ (a₁ * w) w) *
-          (cexp (π * I * a₂ ^ 2 * w) * jacobiTheta₂ (a₂ * w) w) +
-        I * (cexp (π * I * a₁ ^ 2 * w) * jacobiTheta₂ (a₁ * w) w *
-          (cexp (π * I * a₂ ^ 2 * w) *
-            (jacobiTheta₂' (a₂ * w) w / (2 * π * I) + a₂ * jacobiTheta₂ (a₂ * w) w)))) := by
-  have p0₁ := hasSum_P0 a₁ hw
-  have p0₂ := hasSum_P0 a₂ hw
-  have p1₁ := hasSum_P1 a₁ hw
-  have p1₂ := hasSum_P1 a₂ hw
-  have n0₁ := p0₁.summable.norm
-  have n0₂ := p0₂.summable.norm
-  have n1₁ := p1₁.summable.norm
-  have n1₂ := p1₂.summable.norm
-  have s1 := summable_mul_of_summable_norm n1₁ n0₂
-  have s2 := summable_mul_of_summable_norm n0₁ n1₂
-  have hL1 := p1₁.mul p0₂ s1
-  have hL2 := (p0₁.mul p1₂ s2).mul_left I
-  have hL := hL1.add hL2
-  refine hL.congr_fun fun p => ?_
-  have e : cexp (π * I * (((p.1 : ℂ) + a₁) ^ 2 + ((p.2 : ℂ) + a₂) ^ 2) * w) =
-      cexp (π * I * ((p.1 : ℂ) + a₁) ^ 2 * w) * cexp (π * I * ((p.2 : ℂ) + a₂) ^ 2 * w) := by
-    rw [← Complex.exp_add]
-    congr 1
-    ring
-  rw [e]
-  ring
-
-/-- The algebraic identity between the two sides. -/
-lemma inversion_key (A₁ A₂ B₁ B₂ s w : ℂ) (hs : s * s = -I * w) (hw0 : w ≠ 0) :
-    (1 / s * (1 / w) * B₁) * (1 / s * A₂) + I * ((1 / s * A₁) * (1 / s * (1 / w) * B₂)) =
-      I / w ^ 2 * (B₁ * A₂ + I * (A₁ * B₂)) := by
-  have hs0 : s ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hs
-    exact (mul_ne_zero (neg_ne_zero.mpr I_ne_zero) hw0) hs.symm
-  have e : 1 / s * (1 / s) = I / w := by
-    rw [one_div_mul_one_div, hs,
-      div_eq_div_iff (mul_ne_zero (neg_ne_zero.mpr I_ne_zero) hw0) hw0]
-    linear_combination w * Complex.I_sq
-  calc (1 / s * (1 / w) * B₁) * (1 / s * A₂) + I * ((1 / s * A₁) * (1 / s * (1 / w) * B₂))
-      = (1 / s * (1 / s)) * (1 / w) * (B₁ * A₂ + I * (A₁ * B₂)) := by ring
-    _ = I / w ^ 2 * (B₁ * A₂ + I * (A₁ * B₂)) := by
-        rw [e]
-        field_simp
-
-/-- **Inversion formula with characteristic**, two-dimensional, weight one. -/
-theorem inversion_char (a₁ a₂ : ℂ) {w : ℂ} (hw : 0 < w.im) :
-    ∃ R : ℂ,
-      HasSum (fun p : ℤ × ℤ => ((p.1 : ℂ) + I * (p.2 : ℂ)) *
-        cexp (2 * π * I * ((p.1 : ℂ) * a₁ + (p.2 : ℂ) * a₂) +
-          π * I * ((p.1 : ℂ) ^ 2 + (p.2 : ℂ) ^ 2) * (-1 / w))) R ∧
-      HasSum (fun p : ℤ × ℤ => (((p.1 : ℂ) + a₁) + I * ((p.2 : ℂ) + a₂)) *
-        cexp (π * I * (((p.1 : ℂ) + a₁) ^ 2 + ((p.2 : ℂ) + a₂) ^ 2) * w)) (I / w ^ 2 * R) := by
-  have hw' := im_neg_one_div_pos hw
-  have hw0 : w ≠ 0 := ne_zero_of_im_pos hw
-  refine ⟨_, inversion_R a₁ a₂ hw', ?_⟩
-  have h := inversion_L a₁ a₂ hw
-  rw [fe_P0 a₁ hw, fe_P0 a₂ hw, fe_P1 a₁ hw, fe_P1 a₂ hw] at h
-  rw [inversion_key _ _ _ _ _ _ (sqrt_mul_sqrt hw) hw0] at h
-  exact h
-
 /- ## Stage 2: theta series with periodic weights -/
 
 /-- `e(x) = exp(2 pi i x)`. -/
@@ -1207,13 +1085,6 @@ noncomputable def ee (x : ℂ) : ℂ := cexp (2 * π * I * x)
 
 /-- The additive character `j ↦ exp (2 π i j / M)` of the integers. -/
 noncomputable def eM (M : ℕ) (j : ℤ) : ℂ := cexp (2 * π * I * j / M)
-
-/-- The term of the weight one theta series. -/
-noncomputable def tt (σ : ℂ) (p : ℤ × ℤ) : ℂ :=
-  ((p.1 : ℂ) + I * (p.2 : ℂ)) * ee (((p.1 : ℂ) ^ 2 + (p.2 : ℂ) ^ 2) * σ)
-
-/-- The weight one theta series with weights `w`. -/
-noncomputable def Th (w : ℤ → ℤ → ℂ) (σ : ℂ) : ℂ := ∑' p : ℤ × ℤ, w p.1 p.2 * tt σ p
 
 /-- The finite Fourier transform of a weight on `(ℤ/M)²`. -/
 noncomputable def FT (M : ℕ) (f : ℤ → ℤ → ℂ) (k l : ℤ) : ℂ :=
@@ -1283,77 +1154,6 @@ lemma eM_eq_ee (M : ℕ) (j : ℤ) : eM M j = ee ((j : ℂ) / M) := by
   congr 1
   ring
 
-/-- The norm of the term of the theta series. -/
-lemma norm_tt (σ : ℂ) (p : ℤ × ℤ) :
-    ‖tt σ p‖ = ‖(p.1 : ℂ) + I * (p.2 : ℂ)‖ *
-      Real.exp (-2 * π * (((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2) * σ.im)) := by
-  unfold tt
-  rw [norm_mul, norm_ee]
-  congr 3
-  have e : ((p.1 : ℂ) ^ 2 + (p.2 : ℂ) ^ 2) * σ = (((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2 : ℝ) : ℂ) * σ := by
-    push_cast
-    ring
-  rw [e, Complex.im_ofReal_mul]
-
-/-- The norm of the term decreases with the imaginary part. -/
-lemma norm_tt_le {σ σ' : ℂ} (h : σ.im ≤ σ'.im) (p : ℤ × ℤ) : ‖tt σ' p‖ ≤ ‖tt σ p‖ := by
-  rw [norm_tt, norm_tt]
-  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
-  rw [Real.exp_le_exp]
-  have h1 : 0 ≤ (p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2 := by positivity
-  have h2 := mul_le_mul_of_nonneg_left h h1
-  have h3 : 0 < 2 * π := by positivity
-  nlinarith
-
-/-- One residue class: the sum over `g + M ℤ²` and its dual sum. -/
-lemma class_inversion {M : ℕ} (hM : 0 < M) (g₁ g₂ : ℤ) {σ : ℂ} (hσ : 0 < σ.im) :
-    ∃ R : ℂ,
-      HasSum (fun k : ℤ × ℤ => eM M (g₁ * k.1 + g₂ * k.2) * tt (-1 / (4 * (M : ℂ) ^ 2 * σ)) k) R ∧
-      HasSum (fun n : ℤ × ℤ => tt σ (g₁ + M * n.1, g₂ + M * n.2))
-        (I / (4 * (M : ℂ) ^ 3 * σ ^ 2) * R) := by
-  have hM' : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hM.ne'
-  have hσ0 : σ ≠ 0 := ne_zero_of_im_pos hσ
-  have hw : 0 < (2 * (M : ℂ) ^ 2 * σ).im := by
-    have e : 2 * (M : ℂ) ^ 2 * σ = ((2 * (M : ℝ) ^ 2 : ℝ) : ℂ) * σ := by push_cast; ring
-    rw [e, Complex.im_ofReal_mul]
-    have : (0 : ℝ) < M := by exact_mod_cast hM
-    positivity
-  obtain ⟨R, hR, hL⟩ := inversion_char ((g₁ : ℂ) / M) ((g₂ : ℂ) / M) hw
-  refine ⟨R, hR.congr_fun fun k => ?_, ?_⟩
-  · unfold tt eM ee
-    rw [mul_left_comm, ← Complex.exp_add]
-    congr 2
-    push_cast
-    field_simp
-    ring
-  · have h := hL.mul_left (M : ℂ)
-    have e : (M : ℂ) * (I / (2 * (M : ℂ) ^ 2 * σ) ^ 2 * R) = I / (4 * (M : ℂ) ^ 3 * σ ^ 2) * R := by
-      field_simp
-      ring
-    rw [e] at h
-    refine h.congr_fun fun n => ?_
-    have e1 : (M : ℂ) * ((n.1 : ℂ) + (g₁ : ℂ) / M + I * ((n.2 : ℂ) + (g₂ : ℂ) / M)) =
-        ((g₁ + M * n.1 : ℤ) : ℂ) + I * ((g₂ + M * n.2 : ℤ) : ℂ) := by
-      push_cast
-      field_simp
-      ring
-    have e2 : (π : ℂ) * I * (((n.1 : ℂ) + (g₁ : ℂ) / M) ^ 2 + ((n.2 : ℂ) + (g₂ : ℂ) / M) ^ 2) *
-          (2 * (M : ℂ) ^ 2 * σ) =
-        2 * π * I * ((((g₁ + M * n.1 : ℤ) : ℂ) ^ 2 + ((g₂ + M * n.2 : ℤ) : ℂ) ^ 2) * σ) := by
-      push_cast
-      field_simp
-      ring
-    unfold tt ee
-    simp only
-    rw [← e1, ← e2]
-    exact mul_assoc _ _ _
-
-/-- The terms of the theta series are summable. -/
-lemma summable_tt {σ : ℂ} (hσ : 0 < σ.im) : Summable (tt σ) := by
-  obtain ⟨R, -, hL⟩ := class_inversion (M := 1) one_pos 0 0 hσ
-  refine hL.summable.congr fun n => ?_
-  simp
-
 /-- A periodic weight is bounded. -/
 lemma Per.bounded {M : ℕ} (hM : 0 < M) {w : ℤ → ℤ → ℂ} (hw : Per M w) :
     ∃ C : ℝ, ∀ x y : ℤ, ‖w x y‖ ≤ C := by
@@ -1382,14 +1182,6 @@ lemma FT_bounded (M : ℕ) (w : ℤ → ℤ → ℂ) : ∃ C : ℝ, ∀ k l : �
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun r _ => ?_)
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun s _ => ?_)
   rw [norm_mul, norm_eM, mul_one]
-
-/-- The theta series of a bounded weight converges. -/
-lemma summable_Th {w : ℤ → ℤ → ℂ} (hw : ∃ C : ℝ, ∀ x y : ℤ, ‖w x y‖ ≤ C) {σ : ℂ}
-    (hσ : 0 < σ.im) : Summable (fun p : ℤ × ℤ => w p.1 p.2 * tt σ p) := by
-  obtain ⟨C, hC⟩ := hw
-  refine Summable.of_norm_bounded ((summable_tt hσ).norm.mul_left C) fun p => ?_
-  rw [norm_mul]
-  exact mul_le_mul_of_nonneg_right (hC _ _) (norm_nonneg _)
 
 /-- The term of the theta series restricted to a residue class. -/
 noncomputable def mask (M : ℕ) (g : ℤ × ℤ) (F : ℤ × ℤ → ℂ) (p : ℤ × ℤ) : ℂ :=
@@ -1444,43 +1236,6 @@ lemma sum_mask {M : ℕ} (hM : 0 < M) {w : ℤ → ℤ → ℂ} (hw : Per M w) (
     exact Prod.ext e1.symm e2.symm
   · intro h
     exact absurd (Finset.mem_product.mpr ⟨hx, hy⟩) h
-
-/-- **The inversion formula** of the theta series of a periodic weight. -/
-theorem Th_inversion {M : ℕ} (hM : 0 < M) {w : ℤ → ℤ → ℂ} (hw : Per M w) {σ : ℂ}
-    (hσ : 0 < σ.im) :
-    Th w σ = I / (4 * (M : ℂ) ^ 3 * σ ^ 2) * Th (FT M w) (-1 / (4 * (M : ℂ) ^ 2 * σ)) := by
-  classical
-  -- the dual sums of the classes
-  choose R hR hL using fun g : ℤ × ℤ => class_inversion hM g.1 g.2 hσ
-  -- the direct side
-  have h1 : HasSum (fun p : ℤ × ℤ => w p.1 p.2 * tt σ p)
-      (∑ g ∈ Finset.Ico (0 : ℤ) M ×ˢ Finset.Ico (0 : ℤ) M,
-        w g.1 g.2 * (I / (4 * (M : ℂ) ^ 3 * σ ^ 2) * R g)) := by
-    have h := hasSum_sum (s := Finset.Ico (0 : ℤ) M ×ˢ Finset.Ico (0 : ℤ) M)
-      (f := fun (g : ℤ × ℤ) (p : ℤ × ℤ) => w g.1 g.2 * mask M g (tt σ) p)
-      (a := fun g => w g.1 g.2 * (I / (4 * (M : ℂ) ^ 3 * σ ^ 2) * R g))
-      (fun g _ => (hasSum_mask hM g (tt σ) (hL g)).mul_left (w g.1 g.2))
-    refine h.congr_fun fun p => ?_
-    exact (sum_mask hM hw (tt σ) p).symm
-  -- the dual side
-  have h2 : HasSum (fun k : ℤ × ℤ => FT M w k.1 k.2 * tt (-1 / (4 * (M : ℂ) ^ 2 * σ)) k)
-      (∑ g ∈ Finset.Ico (0 : ℤ) M ×ˢ Finset.Ico (0 : ℤ) M, w g.1 g.2 * R g) := by
-    have h := hasSum_sum (s := Finset.Ico (0 : ℤ) M ×ˢ Finset.Ico (0 : ℤ) M)
-      (f := fun (g : ℤ × ℤ) (k : ℤ × ℤ) =>
-        w g.1 g.2 * (eM M (g.1 * k.1 + g.2 * k.2) * tt (-1 / (4 * (M : ℂ) ^ 2 * σ)) k))
-      (a := fun g => w g.1 g.2 * R g)
-      (fun g _ => (hR g).mul_left (w g.1 g.2))
-    refine h.congr_fun fun k => ?_
-    unfold FT
-    rw [Finset.sum_product, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun r _ => ?_
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun s _ => ?_
-    ring
-  unfold Th
-  rw [h1.tsum_eq, h2.tsum_eq, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun g _ => ?_
-  ring
 
 /- ## Stage 3: finite Fourier analysis on `(ℤ/M)²` -/
 
@@ -1684,81 +1439,7 @@ lemma quad_shift {d : ℕ} (hd : 0 < d) (k c u : ℤ) (h : (d : ℤ) ∣ 4 * k *
   show eM d (k * (x + (d : ℤ) * q) ^ 2) = eM d (k * x ^ 2)
   rw [e, eM_add_mul hd]
 
-/-- The Fourier transform of a Gaussian weight. -/
-lemma FT_gauss {d : ℕ} (hd : 0 < d) (k c : ℤ) (h : (d : ℤ) ∣ 4 * k * c + 1) (u v : ℤ) :
-    FT d (fun x y => eM d (k * (x ^ 2 + y ^ 2))) u v =
-      eM d (c * (u ^ 2 + v ^ 2)) * GS d k ^ 2 := by
-  unfold FT
-  have hterm : ∀ r s : ℤ, eM d (k * (r ^ 2 + s ^ 2)) * eM d (r * u + s * v) =
-      eM d (k * r ^ 2 + r * u) * eM d (k * s ^ 2 + s * v) := by
-    intro r s
-    rw [← eM_add, ← eM_add]
-    congr 1
-    ring
-  rw [Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => hterm r s,
-    ← Finset.sum_mul_sum, quad_shift hd k c u h, quad_shift hd k c v h]
-  have e : c * (u ^ 2 + v ^ 2) = c * u ^ 2 + c * v ^ 2 := by ring
-  rw [e, eM_add]
-  ring
-
-/-- The Fourier transform of the weight twisted by a Gaussian of coprime modulus. -/
-lemma FT_twist {m d : ℕ} (hm : 0 < m) (hd : 0 < d) (hcop : Nat.Coprime m d) {φ : ℤ → ℤ → ℂ}
-    (hφ : Per m φ) (ε : ℂ) (hε : ∀ x y : ℤ, φ (d * x) (d * y) = ε * φ x y) (hε2 : ε * ε = 1)
-    (b c : ℤ) (h : (d : ℤ) ∣ 4 * (b * (m : ℤ) ^ 2) * c + 1)
-    (hG : GS d (b * (m : ℤ) ^ 2) ^ 2 = ε * d) (u v : ℤ) :
-    FT (m * d) (fun x y => φ x y * eM d (b * (x ^ 2 + y ^ 2))) u v *
-        eM d (-(c * (u ^ 2 + v ^ 2))) = d * FT m φ u v := by
-  have hper : Per d (fun x y => eM d (b * (x ^ 2 + y ^ 2))) := by
-    intro x y q
-    constructor
-    · have e : b * ((x + (d : ℤ) * q) ^ 2 + y ^ 2) =
-          b * (x ^ 2 + y ^ 2) + (d : ℤ) * (b * (2 * x * q + d * q ^ 2)) := by ring
-      simp only
-      rw [e, eM_add_mul hd]
-    · have e : b * (x ^ 2 + (y + (d : ℤ) * q) ^ 2) =
-          b * (x ^ 2 + y ^ 2) + (d : ℤ) * (b * (2 * y * q + d * q ^ 2)) := by ring
-      simp only
-      rw [e, eM_add_mul hd]
-  rw [FT_mul hm hd hcop hφ hper]
-  have e1 : FT m (fun a b => φ (d * a) (d * b)) u v = ε * FT m φ u v := by
-    unfold FT
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun r _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun s _ => ?_
-    show φ (d * r) (d * s) * eM m (r * u + s * v) = ε * (φ r s * eM m (r * u + s * v))
-    rw [hε]
-    ring
-  have e2 : (fun a b' : ℤ => eM d (b * (((m : ℤ) * a) ^ 2 + ((m : ℤ) * b') ^ 2))) =
-      fun x y => eM d (b * (m : ℤ) ^ 2 * (x ^ 2 + y ^ 2)) := by
-    funext x y
-    congr 1
-    ring
-  rw [e1, e2, FT_gauss hd _ c h, hG]
-  have e3 : eM d (c * (u ^ 2 + v ^ 2)) * eM d (-(c * (u ^ 2 + v ^ 2))) = 1 := by
-    rw [← eM_add, add_neg_cancel]
-    simp [eM]
-  linear_combination (d : ℂ) * FT m φ u v * ε * ε * e3 + (d : ℂ) * FT m φ u v * hε2
-
 /- ## Stage 4: the quadratic Gauss sum modulo an odd number -/
-
-/-- The sign `(-1 | d)` of an odd `d`. -/
-noncomputable def eps (d : ℤ) : ℂ := if d % 4 = 1 then 1 else -1
-
-lemma eps_mul {a b : ℤ} (ha : Odd a) (hb : Odd b) : eps (a * b) = eps a * eps b := by
-  have ha' : a % 4 = 1 ∨ a % 4 = 3 := by
-    obtain ⟨j, rfl⟩ := ha
-    omega
-  have hb' : b % 4 = 1 ∨ b % 4 = 3 := by
-    obtain ⟨j, rfl⟩ := hb
-    omega
-  unfold eps
-  rw [Int.mul_emod]
-  rcases ha' with h | h <;> rcases hb' with h' | h' <;> rw [h, h'] <;> norm_num
-
-lemma eps_mul_self (d : ℤ) : eps d * eps d = 1 := by
-  unfold eps
-  split_ifs <;> norm_num
 
 /-- The Gauss sum is multiplicative in the modulus. -/
 lemma GS_mul {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (h : Nat.Coprime a b) (k : ℤ) :
@@ -2025,103 +1706,7 @@ lemma sum_sq (hp2 : p ≠ 2) {t : ZMod p} (ht : t ≠ 0) :
   rw [h1, Finset.sum_congr rfl fun x _ ↦ h2 x, Finset.sum_add_distrib, chiP_mul_GP hp2 t,
     AddChar.sum_mulShift t (ZMod.isPrimitive_stdAddChar p), if_neg ht, Nat.cast_zero, add_zero]
 
-/-- The square of the Gauss sum modulo an odd prime. -/
-lemma GS_prime_sq (hp2 : p ≠ 2) (k : ℤ) (hk : ¬ (p : ℤ) ∣ k) :
-    GS p k ^ 2 = eps (p : ℤ) * (p : ℂ) := by
-  have hk0 : (k : ZMod p) ≠ 0 := by
-    rwa [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
-  have e : GS p k = chiP p (k : ZMod p) * GP p := by
-    rw [← sum_sq hp2 hk0,
-      ← sum_Ico_zmod p (fun a : ZMod p => (ZMod.stdAddChar ((k : ZMod p) * a ^ 2) : ℂ))]
-    unfold GS
-    refine Finset.sum_congr rfl fun r _ => ?_
-    show eM p (k * r ^ 2) = ZMod.stdAddChar ((k : ZMod p) * (r : ZMod p) ^ 2)
-    rw [← Int.cast_pow, ← Int.cast_mul, ZMod.stdAddChar_coe]
-    rfl
-  have hodd : p % 2 = 1 := (Fact.out : p.Prime).eq_two_or_odd.resolve_left hp2
-  have e2 : chiP p (-1) = eps (p : ℤ) := by
-    unfold chiP eps
-    rw [MulChar.ringHomComp_apply, quadraticChar_neg_one (ringChar_ne_two hp2), ZMod.card,
-      ZMod.χ₄_nat_eq_if_mod_four, if_neg (by omega)]
-    have h4 : ((p : ℤ) % 4 = 1) ↔ (p % 4 = 1) := by omega
-    simp only [h4]
-    split_ifs <;> simp
-  rw [e, mul_pow, GP_sq hp2, pow_two, chiP_sq hk0, one_mul, e2]
-
 end Prime
-
-/-- The square of the Gauss sum modulo a power of an odd prime. -/
-lemma GS_prime_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (n : ℕ) (k : ℤ) (hk : ¬ (p : ℤ) ∣ k) :
-    GS (p ^ n) k ^ 2 = eps ((p ^ n : ℕ) : ℤ) * ((p ^ n : ℕ) : ℂ) := by
-  have hodd : Odd (p : ℤ) := by
-    have h := hp.eq_two_or_odd.resolve_left hp2
-    exact ⟨(p / 2 : ℕ), by omega⟩
-  induction n using Nat.twoStepInduction with
-  | zero =>
-    have e : Finset.Ico (0 : ℤ) ((1 : ℕ) : ℤ) = {0} := by decide
-    unfold GS
-    rw [pow_zero, e]
-    simp [eps, eM]
-  | one =>
-    have : Fact p.Prime := ⟨hp⟩
-    rw [pow_one]
-    exact GS_prime_sq hp2 k hk
-  | more n ih0 _ =>
-    rw [GS_pow_succ_succ hp hp2 n k hk, mul_pow, ih0]
-    have he : eps ((p ^ (n + 2) : ℕ) : ℤ) = eps ((p ^ n : ℕ) : ℤ) := by
-      have e : ((p ^ (n + 2) : ℕ) : ℤ) = ((p ^ n : ℕ) : ℤ) * ((p : ℤ) * (p : ℤ)) := by
-        push_cast
-        ring
-      have ho : Odd (((p ^ n : ℕ) : ℤ)) := by
-        push_cast
-        exact hodd.pow
-      rw [e, eps_mul ho (hodd.mul hodd), eps_mul hodd hodd, eps_mul_self, mul_one]
-    rw [he]
-    push_cast
-    ring
-
-/-- **The quadratic Gauss sum**: for odd `d` and `k` prime to `d`, the square of
-`∑ e(k r² / d)` is `(-1 | d) d`. -/
-theorem GS_sq (d : ℕ) (hodd : Odd d) :
-    ∀ k : ℤ, IsCoprime k (d : ℤ) → GS d k ^ 2 = eps (d : ℤ) * (d : ℂ) := by
-  induction d using Nat.recOnPosPrimePosCoprime with
-  | prime_pow p n hp hn =>
-    intro k hk
-    have hp2 : p ≠ 2 := by
-      rintro rfl
-      exact (Nat.not_even_iff_odd.mpr hodd) ((Nat.even_pow.mpr ⟨even_two, hn.ne'⟩))
-    have hpk : ¬ (p : ℤ) ∣ k := by
-      intro h
-      have h1 : (p : ℤ) ∣ ((p ^ n : ℕ) : ℤ) := by
-        push_cast
-        exact dvd_pow_self _ hn.ne'
-      have h2 : IsUnit (p : ℤ) := hk.isUnit_of_dvd' h h1
-      rw [Int.ofNat_isUnit, Nat.isUnit_iff] at h2
-      exact hp.one_lt.ne' h2
-    exact GS_prime_pow hp hp2 n k hpk
-  | zero => exact absurd hodd (by decide)
-  | one =>
-    intro k _
-    have e : Finset.Ico (0 : ℤ) ((1 : ℕ) : ℤ) = {0} := by decide
-    unfold GS
-    rw [e]
-    simp [eps, eM]
-  | coprime a b ha hb hab iha ihb =>
-    intro k hk
-    have hoa : Odd a := (Nat.odd_mul.mp hodd).1
-    have hob : Odd b := (Nat.odd_mul.mp hodd).2
-    have hk' : IsCoprime k ((a : ℤ) * (b : ℤ)) := by
-      have e : ((a * b : ℕ) : ℤ) = (a : ℤ) * b := by push_cast; ring
-      rwa [e] at hk
-    have hcab : IsCoprime (a : ℤ) (b : ℤ) := Nat.isCoprime_iff_coprime.mpr hab
-    have h1 : IsCoprime (k * b) (a : ℤ) := (hk'.of_mul_right_left).mul_left hcab.symm
-    have h2 : IsCoprime (k * a) (b : ℤ) := (hk'.of_mul_right_right).mul_left hcab
-    have hoa' : Odd (a : ℤ) := by exact_mod_cast hoa
-    have hob' : Odd (b : ℤ) := by exact_mod_cast hob
-    rw [GS_mul (by omega) (by omega) hab, mul_pow, iha hoa (k * b) h1, ihb hob (k * a) h2]
-    push_cast
-    rw [eps_mul hoa' hob']
-    ring
 
 /- ## Stage 5: transformation of the theta series under the modular group -/
 
@@ -2131,7 +1716,6 @@ lemma Per.mul_right {m : ℕ} {w : ℤ → ℤ → ℂ} (hw : Per m w) (n : ℕ)
   have e : ((m * n : ℕ) : ℤ) * q = (m : ℤ) * (n * q) := by push_cast; ring
   rw [e]
   exact hw a b (n * q)
-
 
 open UpperHalfPlane hiding I
 open ModularForm
@@ -2159,7 +1743,6 @@ lemma isZero_of_exp_bound (g : ℍ → ℂ) (K A κ κ₀ : ℝ) (hκ : 0 < κ)
     _ ≤ (|K| + 1) * (ε / (|K| + 1)) := mul_le_mul_of_nonneg_left h4 hK.le
     _ = ε := by field_simp
 
-
 lemma det_SL2 (γ : SL(2, ℤ)) : γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 = 1 := by
   have h1 := γ.det_coe
   rw [Matrix.det_fin_two] at h1
@@ -2176,7 +1759,6 @@ lemma smul_rel (γ : SL(2, ℤ)) (z : ℍ) :
     rw [UpperHalfPlane.coe_specialLinearGroup_apply]
     simp
   rw [e, div_mul_cancel₀ _ hden]
-
 
 end OMAThetaStep
 
@@ -2321,10 +1903,6 @@ lemma four_mul_norm (z : EisensteinInt) :
 
 lemma four_mul_norm' (z : EisensteinInt) :
     4 * z.norm = 3 * z.a ^ 2 + (2 * z.b - z.a) ^ 2 := by
-  unfold norm; ring
-
-lemma two_mul_norm (z : EisensteinInt) :
-    2 * z.norm = z.a ^ 2 + z.b ^ 2 + (z.a - z.b) ^ 2 := by
   unfold norm; ring
 
 lemma norm_nonneg (z : EisensteinInt) : 0 ≤ z.norm := by
@@ -2603,22 +2181,6 @@ lemma eis_conj_mem {n : ℕ} {α : EisensteinInt} (h : α ∈ eisSet n) : α.con
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨by rw [norm_conj]; exact h1, ?_, ?_⟩ <;> simp <;> omega
 
-lemma eisSum_b_eq_zero (n : ℕ) : (eisSum n).b = 0 := by
-  have hconj : (eisSum n).conj = eisSum n := by
-    unfold eisSum
-    rw [conj_sum]
-    refine Finset.sum_nbij' (fun α ↦ α.conj) (fun α ↦ α.conj)
-      (fun α hα ↦ eis_conj_mem hα) (fun α hα ↦ eis_conj_mem hα)
-      (fun α _ ↦ conj_conj α) (fun α _ ↦ conj_conj α) (fun _ _ ↦ rfl)
-  have hb := congrArg EisensteinInt.b hconj
-  simp only [conj_b] at hb
-  omega
-
-lemma eisSum_eq_intCast (n : ℕ) : eisSum n = ((c27 n : ℤ) : EisensteinInt) := by
-  refine EisensteinInt.ext ?_ ?_
-  · rfl
-  · exact eisSum_b_eq_zero n
-
 lemma eisSet_eq_empty {n : ℕ} (h : n % 3 ≠ 1) : eisSet n = ∅ := by
   apply Finset.eq_empty_of_forall_notMem
   intro α hα
@@ -2798,37 +2360,6 @@ lemma eis_factor_unique {m n : ℕ} (h : m.Coprime n) {β β' γ γ' : Eisenstei
   have hβ0 : β ≠ 0 := by rintro rfl; simp at hβ
   exact mul_left_cancel₀ hβ0 he
 
-lemma eisSum_mul {m n : ℕ} (h : m.Coprime n) : eisSum (m * n) = eisSum m * eisSum n := by
-  have himg : eisSet (m * n) = (eisSet m ×ˢ eisSet n).image
-      (fun q : EisensteinInt × EisensteinInt ↦ q.1 * q.2) := by
-    ext α
-    simp only [Finset.mem_image, Finset.mem_product, Prod.exists]
-    constructor
-    · intro hα
-      obtain ⟨β, hβ, γ, hγ, e⟩ := eis_exists_factor h hα
-      exact ⟨β, γ, ⟨hβ, hγ⟩, e⟩
-    · rintro ⟨β, γ, ⟨hβ, hγ⟩, rfl⟩
-      exact eis_mul_mem hβ hγ
-  have hinj : Set.InjOn (fun q : EisensteinInt × EisensteinInt ↦ q.1 * q.2)
-      ((eisSet m ×ˢ eisSet n : Finset (EisensteinInt × EisensteinInt)) :
-        Set (EisensteinInt × EisensteinInt)) := by
-    rintro ⟨β, γ⟩ hq ⟨β', γ'⟩ hq' he
-    rw [Finset.mem_coe, Finset.mem_product] at hq hq'
-    obtain ⟨e1, e2⟩ := eis_factor_unique h hq.1 hq'.1 hq.2 hq'.2 he
-    exact Prod.ext e1 e2
-  unfold eisSum
-  rw [himg, Finset.sum_image hinj, Finset.sum_product, Finset.sum_mul_sum]
-
-lemma c27_mul {m n : ℕ} (h : m.Coprime n) : c27 (m * n) = c27 m * c27 n := by
-  have heq := eisSum_mul h
-  rw [eisSum_eq_intCast, eisSum_eq_intCast, eisSum_eq_intCast] at heq
-  simpa using congrArg EisensteinInt.a heq
-
-/-- Prime-power recurrences of `c27` for ramified (`p = 3`), inert (`p ≡ 2 mod 3`, including `2`),
-and split (`p ≡ 1 mod 3`) primes. -/
-lemma c27_three_pow (j : ℕ) : c27 (3 ^ (j + 1)) = 0 :=
-  c27_eq_zero_of_mod_three (by rw [pow_succ]; omega)
-
 lemma eis_norm_ne_of_mod_three_eq_two {p : ℕ} (h2 : p % 3 = 2) (z : EisensteinInt) :
     z.norm ≠ p := by
   intro hn
@@ -2880,62 +2411,6 @@ lemma eis_prime_natCast_of_mod_three_eq_two {p : ℕ} (hp : p.Prime) (h2 : p % 3
       have hv1 : v.norm.natAbs = 1 :=
         Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos 2) (by rw [hn_nat, mul_one])
       exact (norm_eq_one_iff_isUnit v).mp (by have := norm_nonneg v; omega)
-
-lemma eisSum_inert_succ_succ {p : ℕ} (hp : p.Prime) (h2 : p % 3 = 2) (j : ℕ) :
-    eisSum (p ^ (j + 2)) = -(p : EisensteinInt) * eisSum (p ^ j) := by
-  have hprime := eis_prime_natCast_of_mod_three_eq_two hp h2
-  have hpp : -(p : EisensteinInt) ∈ eisSet (p * p) := by
-    rw [eis_mem_set]
-    refine ⟨by rw [EisensteinInt.norm_neg, norm_natCast, Nat.cast_mul], ?_, ?_⟩
-    · simp; omega
-    · simp
-  have hpow : p ^ (j + 2) = p * p * p ^ j := by ring
-  have himg : eisSet (p ^ (j + 2)) =
-      (eisSet (p ^ j)).image (fun β ↦ -(p : EisensteinInt) * β) := by
-    ext α
-    rw [Finset.mem_image]
-    constructor
-    · intro hα
-      have hα' := eis_mem_set.mp hα
-      have hdvd : (p : EisensteinInt) ∣ α * α.conj := by
-        rw [mul_conj, hα'.1]
-        push_cast
-        exact ⟨(p : EisensteinInt) ^ (j + 1), by ring⟩
-      have hdvd' : (p : EisensteinInt) ∣ α := by
-        rcases hprime.dvd_or_dvd hdvd with hd | hd
-        · exact hd
-        · have e : ((p : ℤ) : EisensteinInt) = (p : EisensteinInt) := Int.cast_natCast p
-          rw [← e, intCast_dvd] at hd ⊢
-          simp only [conj_a, conj_b, dvd_neg] at hd
-          exact ⟨by obtain ⟨hd1, hd2⟩ := hd; simpa using dvd_add hd1 hd2, hd.2⟩
-      obtain ⟨β, hβ⟩ := hdvd'
-      refine ⟨-β, ?_, by rw [hβ]; ring⟩
-      have e : α = -(p : EisensteinInt) * -β := by rw [hβ]; ring
-      rw [e, hpow] at hα
-      exact eis_mem_of_mul_mem hpp hα
-    · rintro ⟨β, hβ, rfl⟩
-      rw [hpow]
-      exact eis_mul_mem hpp hβ
-  have hinj : Set.InjOn (fun β ↦ -(p : EisensteinInt) * β)
-      (eisSet (p ^ j) : Set EisensteinInt) := by
-    intro x _ y _ hxy
-    have hp0 : -(p : EisensteinInt) ≠ 0 := by
-      intro h0
-      have := congrArg EisensteinInt.a h0
-      simp at this
-      exact hp.ne_zero this
-    exact mul_left_cancel₀ hp0 hxy
-  unfold eisSum
-  rw [himg, Finset.sum_image hinj, Finset.mul_sum]
-
-lemma c27_inert_prime {p : ℕ} (h2 : p % 3 = 2) : c27 p = 0 :=
-  c27_eq_zero_of_mod_three (by omega)
-
-lemma c27_inert_succ_succ {p : ℕ} (hp : p.Prime) (h2 : p % 3 = 2) (j : ℕ) :
-    c27 (p ^ (j + 2)) = -(p : ℤ) * c27 (p ^ j) := by
-  have heq := eisSum_inert_succ_succ hp h2 j
-  rw [eisSum_eq_intCast, eisSum_eq_intCast] at heq
-  simpa using congrArg EisensteinInt.a heq
 
 lemma eis_prime_of_norm {p : ℕ} (hp : p.Prime) {w : EisensteinInt} (h : w.norm = p) :
     Prime w := by
@@ -3026,44 +2501,6 @@ lemma eisSet_split_succ {p : ℕ} (hp : p.Prime) {w : EisensteinInt} (hw : w ∈
     · exact hwpow
     · rw [pow_succ']
       exact eis_mul_mem hs hβ
-
-lemma eisSum_split_succ {p : ℕ} (hp : p.Prime) {w : EisensteinInt} (hw : w ∈ eisSet p) (k : ℕ) :
-    eisSum (p ^ (k + 1)) = w ^ (k + 1) + w.conj * eisSum (p ^ k) := by
-  have hs : w.conj ∈ eisSet p := eis_conj_mem hw
-  have hsprime : Prime w.conj := eis_prime_of_norm hp (eis_mem_set.mp hs).1
-  have hnotin : w ^ (k + 1) ∉ (eisSet (p ^ k)).image (fun β ↦ w.conj * β) := by
-    rw [Finset.mem_image]
-    rintro ⟨β, -, hβ⟩
-    exact eis_not_conj_dvd hp hw (hsprime.dvd_of_dvd_pow ⟨β, hβ.symm⟩)
-  have hinj : Set.InjOn (fun β ↦ w.conj * β) (eisSet (p ^ k) : Set EisensteinInt) := by
-    intro x _ y _ hxy
-    exact mul_left_cancel₀ hsprime.ne_zero hxy
-  unfold eisSum
-  rw [eisSet_split_succ hp hw k, Finset.sum_insert hnotin, Finset.sum_image hinj, Finset.mul_sum]
-
-lemma eisSum_split_prime {p : ℕ} (hp : p.Prime) {w : EisensteinInt} (hw : w ∈ eisSet p) :
-    eisSum p = w + w.conj := by
-  simpa using eisSum_split_succ hp hw 0
-
-lemma c27_split_prime {p : ℕ} (hp : p.Prime) {w : EisensteinInt} (hw : w ∈ eisSet p) :
-    c27 p = 2 * w.a - w.b := by
-  unfold c27
-  rw [eisSum_split_prime hp hw]
-  simp; ring
-
-lemma c27_split_succ_succ {p : ℕ} (hp : p.Prime) {w : EisensteinInt} (hw : w ∈ eisSet p) (k : ℕ) :
-    c27 (p ^ (k + 2)) = c27 p * c27 (p ^ (k + 1)) - (p : ℤ) * c27 (p ^ k) := by
-  have h1 := eisSum_split_succ hp hw (k + 1)
-  have h2 := eisSum_split_succ hp hw k
-  have hws : w * w.conj = (p : EisensteinInt) := by
-    rw [mul_conj, (eis_mem_set.mp hw).1, Int.cast_natCast]
-  have hrec : eisSum (p ^ (k + 2)) =
-      (w + w.conj) * eisSum (p ^ (k + 1)) - (p : EisensteinInt) * eisSum (p ^ k) := by
-    rw [← hws]
-    linear_combination h1 + (-w) * h2
-  rw [← eisSum_split_prime hp hw, eisSum_eq_intCast, eisSum_eq_intCast, eisSum_eq_intCast,
-    eisSum_eq_intCast] at hrec
-  simpa using congrArg EisensteinInt.a hrec
 
 /- ### 3. Cubic Jacobi Sum `J(χ₃, χ₃)` over `ZMod p` for `p ≡ 1 (mod 3)` -/
 
@@ -3857,7 +3294,6 @@ lemma card_point_short_inert {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p �
   rw [Finset.sum_congr rfl fun y _ ↦ h1 y, Finset.sum_const, Finset.card_univ, ZMod.card,
     nsmul_eq_mul, mul_one, add_comm]
 
-
 end DirectWeakBSD_EisensteinArith
 
 namespace OMAThetaStep3
@@ -4493,14 +3929,12 @@ lemma Th3Dual_decay {W : ℤ → ℤ → ℂ} {C : ℝ} (hC : ∀ x y : ℤ, ‖
       mul_nonneg (by linarith) (by linarith)
     nlinarith
 
-
 lemma four_dvd_of_even_sum {x y : ℤ} (h : (x + y) % 2 = 0) :
     (4 : ℤ) ∣ x ^ 2 + 3 * y ^ 2 := by
   obtain ⟨r, hr⟩ : ∃ r, x + y = 2 * r := ⟨(x + y) / 2, by omega⟩
   refine ⟨r ^ 2 - r * y + y ^ 2, ?_⟩
   have hx : x = 2 * r - y := by linarith
   rw [hx]; ring
-
 
 lemma differentiableOn_Th3 {φ : ℤ → ℤ → ℂ} (hb : ∃ C : ℝ, ∀ x y : ℤ, ‖φ x y‖ ≤ C) :
     DifferentiableOn ℂ (Th3 φ) {z : ℂ | 0 < z.im} := by
@@ -4523,7 +3957,6 @@ lemma differentiableOn_Th3 {φ : ℤ → ℤ → ℂ} (hb : ∃ C : ℝ, ∀ x y
         ((norm_nonneg _).trans (hC 0 0))
       rw [hIim]; exact le_of_lt hw
   exact (hdiff.differentiableAt (hU.mem_nhds hzU)).differentiableWithinAt
-
 
 end OMAThetaStep3
 
@@ -4587,13 +4020,6 @@ lemma eisUnit3_neg (k : ℤ) : eisUnit3 (-k) = (eisUnit3 k).conj := by
 lemma eisUnit3_mul_conj (k : ℤ) : eisUnit3 k * (eisUnit3 k).conj = 1 := by
   rcases eisUnit3_cases k with h | h | h <;> rw [h] <;> decide
 
-lemma eisUnit3_pow (k : ℤ) (n : ℕ) : eisUnit3 k ^ n = eisUnit3 (k * (n : ℤ)) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, ih, ← eisUnit3_add]
-    exact eisUnit3_congr (by push_cast; ring_nf)
-
 /- ### 2. Ring Homomorphism `eisHom : EisensteinInt →+* F` and Root Lift `eisLift` -/
 
 def eisHom {F : Type*} [CommRing F] (W : F) (hW : W ^ 2 + W + 1 = 0) : EisensteinInt →+* F where
@@ -4619,10 +4045,6 @@ lemma eisHom_conj {F : Type*} [CommRing F] (W : F) (hW : W ^ 2 + W + 1 = 0) (z :
 lemma eisHom_intCast {F : Type*} [CommRing F] (W : F) (hW : W ^ 2 + W + 1 = 0) (n : ℤ) :
     eisHom W hW (n : EisensteinInt) = (n : F) := by
   rw [eisHom_apply, intCast_a, intCast_b, Int.cast_zero, zero_mul, add_zero]
-
-lemma eisHom_natCast {F : Type*} [CommRing F] (W : F) (hW : W ^ 2 + W + 1 = 0) (n : ℕ) :
-    eisHom W hW (n : EisensteinInt) = (n : F) :=
-  map_natCast (eisHom W hW) n
 
 lemma eisHom_mul_conj {F : Type*} [CommRing F] (W : F) (hW : W ^ 2 + W + 1 = 0)
     (z : EisensteinInt) :
@@ -4740,26 +4162,6 @@ lemma eisLift_mul (hW : W ^ 2 + W + 1 = 0) (h3 : (3 : F) ≠ 0) {s t : F}
   · rw [mul_one, eisLift_one, mul_one]
   · rw [eW2W, eisLift_one, eisLift_W hW h3, eisLift_W_sq hW h3]; decide
   · rw [eW2W2, eisLift_W hW h3, eisLift_W_sq hW h3]; decide
-
-lemma eisHom_lift (hW : W ^ 2 + W + 1 = 0) (h3 : (3 : F) ≠ 0) {t : F} (ht : eisIsRoot W t) :
-    eisHom W hW (eisLift W t) = t := by
-  rcases ht with rfl | rfl | rfl | rfl
-  · rw [eisLift_zero hW, map_zero]
-  · rw [eisLift_one, map_one]
-  · rw [eisLift_W hW h3, eisHom_apply]; simp
-  · rw [eisLift_W_sq hW h3, eisHom_apply]
-    push_cast
-    linear_combination -hW
-
-lemma eisLift_cases (W t : F) :
-    eisLift W t = 0 ∨ eisLift W t = ⟨1, 0⟩ ∨ eisLift W t = ⟨0, 1⟩ ∨
-      eisLift W t = ⟨-1, -1⟩ := by
-  unfold eisLift
-  split_ifs
-  · exact Or.inr (Or.inl rfl)
-  · exact Or.inr (Or.inr (Or.inl rfl))
-  · exact Or.inr (Or.inr (Or.inr rfl))
-  · exact Or.inl rfl
 
 lemma eisLift_hom (hW : W ^ 2 + W + 1 = 0) (h3 : (3 : F) ≠ 0) {u : EisensteinInt}
     (hu : u = 0 ∨ u = ⟨1, 0⟩ ∨ u = ⟨0, 1⟩ ∨ u = ⟨-1, -1⟩) :
@@ -6295,7 +5697,6 @@ lemma eisCub_intCast (D : ℤ) {n : ℤ}
 
 end DirectWeakBSD_CubicRecip
 
-
 namespace DirectWeakBSD_SexticHecke
 
 open scoped BigOperators
@@ -6349,7 +5750,7 @@ lemma eisTwistSum_eq_intCast {ψ : EisensteinInt → EisensteinInt} (hψ : eisIs
   · rfl
   · exact eisTwistSum_b hψ n
 
-lemma eisTwistSum_eq_zero (ψ : EisensteinInt → EisensteinInt) {n : ℕ} (h : n % 3 ≠ 1) :
+lemma eisTwistSum_eq_zero (ψ : EisensteinInt → EisensteinInt) {n : ℕ} (h : n % 3 ≠ 1 := by omega) :
     eisTwistSum ψ n = 0 := by
   rw [eisTwistSum, eisSet_eq_empty h, Finset.sum_empty]
 
@@ -6825,7 +6226,7 @@ lemma eisCoeff_bad_prime_pow {B : ℤ} (hB : B ≠ 0) {p : ℕ} (hp : p.Prime)
     have hall : ∀ k : ℕ, eisTwistSum (eisPsi (epsSextic B)) (p ^ (k + 1)) = 0 := by
       intro k
       induction k using Nat.twoStepInduction with
-      | zero => rw [zero_add, pow_one]; exact eisTwistSum_eq_zero _ (by omega)
+      | zero => rw [zero_add, pow_one]; exact eisTwistSum_eq_zero _
       | one => rw [eisTwistSum_inert hψ hp hp2 0, hpsi0, zero_mul]
       | more k _ _ => rw [eisTwistSum_inert hψ hp hp2 (k + 1), hpsi0, zero_mul]
     unfold eisCoeff
@@ -7101,30 +6502,6 @@ lemma eisOmegaC_sq : eisOmegaC ^ 2 + eisOmegaC + 1 = 0 := by
   linear_combination (1 / 4 : ℂ) * Complex.I ^ 2 * h3 + (3 / 4 : ℂ) * hI
 
 noncomputable def eisToComplex : EisensteinInt →+* ℂ := eisHom eisOmegaC eisOmegaC_sq
-
-lemma eisToComplex_inj : Function.Injective eisToComplex := by
-  intro z w h
-  have hsub : eisToComplex (z - w) = 0 := by rw [map_sub, h, sub_self]
-  unfold eisToComplex eisHom eisOmegaC at hsub
-  simp only [RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk] at hsub
-  have him : (0 : ℂ).im = 0 := Complex.zero_im
-  rw [← hsub] at him
-  have heq : (((z - w).a : ℂ) + ((z - w).b : ℂ) * ((-1 + Complex.I * (Real.sqrt 3 : ℂ)) / 2)) =
-      ((((z - w).a : ℝ) - ((z - w).b : ℝ) / 2 : ℝ) : ℂ) +
-        Complex.I * ((((z - w).b : ℝ) * Real.sqrt 3 / 2 : ℝ) : ℂ) := by
-    push_cast; ring
-  rw [heq, Complex.add_im, Complex.ofReal_im, Complex.I_mul_im, Complex.ofReal_re, zero_add] at him
-  have hsqrt : Real.sqrt 3 ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
-  have hbR : ((z - w).b : ℝ) = 0 := by
-    have : ((z - w).b : ℝ) * Real.sqrt 3 = 0 := by linarith
-    exact (mul_eq_zero.mp this).resolve_right hsqrt
-  have hb : (z - w).b = 0 := Int.cast_eq_zero.mp hbR
-  have hre : (0 : ℂ).re = 0 := Complex.zero_re
-  rw [← hsub, heq, Complex.add_re, Complex.ofReal_re, Complex.I_mul_re, Complex.ofReal_im,
-    neg_zero, add_zero, hbR] at hre
-  have haR : ((z - w).a : ℝ) = 0 := by linarith
-  have ha : (z - w).a = 0 := Int.cast_eq_zero.mp haR
-  exact sub_eq_zero.mp (EisensteinInt.ext ha hb)
 
 lemma isUnit_mk3 {m : ℕ} {z : EisensteinInt} (h : IsCoprime z.norm (m : ℤ)) :
     IsUnit (Ideal.Quotient.mk (Ideal.span ({(m : EisensteinInt)} : Set EisensteinInt)) z) := by
@@ -8305,7 +7682,7 @@ lemma eisCoeff_epsOdd2_bad {c : ℤ} (hc4 : c % 4 = 1) {p : ℕ} (hp : p.Prime)
     have hall : ∀ k : ℕ, eisTwistSum (eisPsi (epsOdd2 c)) (p ^ (k + 1)) = 0 := by
       intro k
       induction k using Nat.twoStepInduction with
-      | zero => rw [zero_add, pow_one]; exact eisTwistSum_eq_zero _ (by omega)
+      | zero => rw [zero_add, pow_one]; exact eisTwistSum_eq_zero _
       | one => rw [eisTwistSum_inert hψ hp hp2 0, hpsi0, zero_mul]
       | more k _ _ => rw [eisTwistSum_inert hψ hp hp2 (k + 1), hpsi0, zero_mul]
     unfold eisCoeff
@@ -8376,7 +7753,7 @@ lemma eisCoeff_epsOdd2_good_eq_sextic {c : ℤ} (hc4 : c % 4 = 1) {p : ℕ} (hp 
       intro j
       induction j using Nat.twoStepInduction with
       | zero => rw [pow_zero, eisTwistSum_one hψ1, eisTwistSum_one hψ2]
-      | one => rw [pow_one, eisTwistSum_eq_zero _ (by omega), eisTwistSum_eq_zero _ (by omega)]
+      | one => rw [pow_one, eisTwistSum_eq_zero _, eisTwistSum_eq_zero _]
       | more j ih0 _ =>
         rw [eisTwistSum_inert hψ1 hp hpmod2 j, eisTwistSum_inert hψ2 hp hpmod2 j, hpsi_eq, ih0]
     unfold eisCoeff
@@ -8576,18 +7953,6 @@ open DirectWeakBSD_CubicRecip
 open DirectWeakBSD_SexticHecke
 open DirectWeakBSD_Theta3Level
 open DirectWeakBSD_J0FullModularityA
-
-def TargetR4H1 : Prop :=
-  ∀ (B : ℤ), B ≠ 0 →
-    let E : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, 0, (B : ℚ)⟩
-    ∃ N : ℕ, 0 < N ∧
-      ∃ f : CuspForm ((CongruenceSubgroup.Gamma0 N).map (Matrix.SpecialLinearGroup.mapGL ℝ)) 2,
-        (UpperHalfPlane.qExpansion 1 f).coeff 1 = 1 ∧
-        (∀ m n : ℕ, m.Coprime n →
-          (UpperHalfPlane.qExpansion 1 f).coeff (m * n) =
-            (UpperHalfPlane.qExpansion 1 f).coeff m * (UpperHalfPlane.qExpansion 1 f).coeff n) ∧
-        (∀ p : ℕ, p.Prime → ∀ k : ℕ, 1 ≤ k →
-          (UpperHalfPlane.qExpansion 1 f).coeff (p ^ k) = (E.LFunction (p ^ k) : ℂ))
 
 /- ### 1. Even-at-2 Cusp Form Wrapper (`exists_cuspForm_even2`) -/
 
@@ -9389,7 +8754,6 @@ theorem solution_R4H1 : OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R1_H2_R2
         rw [eisCoeff_bad_prime_pow hb₀ hp (Or.inr (Or.inr hpb)) r,
           LFunction_j0_bad_ge5 E hb₀ hfree D₀ hD₀ hp hp2 hp3 hpb hk]
       · exact hgood_sextic hp hp2 hp3 hpb k
-
 
 end DirectWeakBSD_J0FullModularityB
 

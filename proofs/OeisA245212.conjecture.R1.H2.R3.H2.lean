@@ -1,4 +1,8 @@
 import OMAReductions.R_OeisA245212_conjecture_R1_H2_R3
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 20000 in
+section
 
 /-! Nonexistence for the even-input branch with at most two distinct odd primes. -/
 section
@@ -150,9 +154,6 @@ theorem x_factor {p : ℕ} (hp : Nat.Prime p) (e : ℕ) :
   dsimp [X]
   field_simp [sub_ne_zero.mpr pp.ne']
   linear_combination -h - y
-theorem prime_prime (i : I) : Nat.Prime (prime i) := by fin_cases i <;> decide
-theorem different : Function.Injective prime := by decide
-def number (e : I → ℕ) := ∏ i, prime i^(e i)
 section General
 variable {ι : Type*} [Fintype ι] (p : ι → ℕ)
 def total (e : ι → ℕ) : ℕ := ∏ i, p i^(e i)
@@ -207,9 +208,6 @@ theorem normalized_of_eq (hp : ∀ i, Nat.Prime (p i)) (hinj : Function.Injectiv
       exact prod_congr rfl fun i _ => y_factor (hp i) (e i),factors]
   linarith only [balanced]
 end General
-theorem score_of_eq (e : I → ℕ)
-    (heq : OeisA245212.a (number e)=(σ 1 (number e) : ℤ)) : score e=2 :=
-  normalized_of_eq prime prime_prime different e heq
 end OMA.Smooth245212
 end
 section
@@ -586,7 +584,7 @@ theorem moments {p : ℕ} (hp : p.Prime) (e : ℕ) :
   have w := OMA.PrimePowerDiv245212.weighted hp e
   zify [Nat.cast_sub hp.pos] at w
   linear_combination ((p:ℤ)-1)*w-g
-theorem bounds {p : ℕ} (hp : p.Prime) (odd : 3≤p) (e : ℕ) :
+theorem bounds {p : ℕ} (hp : p.Prime) (e : ℕ) (odd : 3≤p := by omega) :
     2*(σ 1 (p^e))≤3*p^e ∧ 2*W (p^e)≤3*(e+1)*p^e ∧
     (e+1)*p^e≤W (p^e) ∧ σ 1 (p^e)≤W (p^e) := by
   have g := (moments hp e).1
@@ -611,7 +609,7 @@ theorem bounds {p : ℕ} (hp : p.Prime) (odd : 3≤p) (e : ℕ) :
 theorem last {p : ℕ} (hp : p.Prime) (odd : 3≤p) (e : ℕ) :
     W (p^(e+1))=(e+2)*p^(e+1)+W (p^e) ∧
     σ 1 (p^(e+1))=p^(e+1)+σ 1 (p^e) ∧ 2*W (p^e)≤3*(e+1)*p^e := by
-  refine ⟨?_,?_,(bounds hp odd e).2.1⟩
+  refine ⟨?_,?_,(bounds hp e odd).2.1⟩
   · rw [w_pow hp,w_pow hp,sum_range_succ]; ring
   · rw [sigma_one_apply_prime_pow hp,sigma_one_apply_prime_pow hp,sum_range_succ,add_comm]
 private theorem binary (k : ℕ) :
@@ -619,9 +617,9 @@ private theorem binary (k : ℕ) :
   have h := moments Nat.prime_two k
   norm_num at h
   rw [pow_succ]; constructor <;> nlinarith only [h.1,h.2]
-theorem physical {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (op : p≠2)
-    (oq : q≠2) (pq : p≠q) (a d k : ℕ)
-    (eqn : OeisA245212.a (2^k*p^a*q^d)=(σ 1 (2^k*p^a*q^d):ℤ)) :
+theorem physical {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (pq : p≠q) (a d k : ℕ)
+    (eqn : OeisA245212.a (2^k*p^a*q^d)=(σ 1 (2^k*p^a*q^d):ℤ)) (op : p≠2 := by omega) (oq : q≠2 := by omega) :
     (1+k*(2:ℤ)^(k+1))*(W (p^a):ℤ)*(W (q^d):ℤ)+
       ((2:ℤ)^(k+1)-1)*(σ 1 (p^a):ℤ)*(σ 1 (q^d):ℤ) =
       (2:ℤ)^(k+1)*(k+1)*(a+1)*(d+1)*p^a*q^d := by
@@ -646,7 +644,7 @@ theorem original_separations {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3�
     (eqn : OeisA245212.a (2^k*p^a*q^d)=(σ 1 (2^k*p^a*q^d):ℤ)) :
     OMA.TwoOddGlobalGap245212.defect k 1 p q (a+1) (d+1)≠0 ∧
     OMA.TwoOddGlobalGap245212.defect (1+k*(2:ℤ)^(k+1)) ((2:ℤ)^(k+1)-1) p q (a+1) (d+1)≠0 := by
-  have bal := physical hp hq (by omega) (by omega) pq.ne a d k eqn
+  have bal := physical hp hq pq.ne a d k eqn
   let P : ℤ := (p:ℤ)^a
   let Q : ℤ := (q:ℤ)^d
   let W : ℤ := OMA.Smooth245212.W (p^a)
@@ -660,8 +658,8 @@ theorem original_separations {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3�
   have hfg : F+G=(2:ℤ)^(k+1)*(k+1) := by dsimp [F,G];ring
   change F*W*V+G*S*T=(2:ℤ)^(k+1)*(k+1)*B*C*P*Q at bal
   rw [←hfg] at bal
-  have w₁ : B*P ≤ W := by dsimp [B,P,W]; exact_mod_cast (bounds hp op a).2.2.1
-  have w₂ : C*Q ≤ V := by dsimp [C,Q,V]; exact_mod_cast (bounds hq (by omega) d).2.2.1
+  have w₁ : B*P ≤ W := by dsimp [B,P,W]; exact_mod_cast (bounds hp a op).2.2.1
+  have w₂ : C*Q ≤ V := by dsimp [C,Q,V]; exact_mod_cast (bounds hq d).2.2.1
   have ww : B*C*P*Q ≤ W*V := by
     have := mul_le_mul w₁ w₂ (by dsimp [C,Q];positivity) (by dsimp [W];positivity)
     nlinarith only [this]
@@ -746,8 +744,8 @@ theorem tail {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p) (oq : 3≤q)
   have hb : 1≤b := by dsimp [b];omega
   have hh : 2≤h := by dsimp [h];omega
   have dy := dyad k
-  have bP := bounds hp op a
-  have bQ := bounds hq oq d
+  have bP := bounds hp a op
+  have bQ := bounds hq d oq
   have w₀ : b*P≤w := by dsimp [b,P,w]; exact_mod_cast bP.2.2.1
   have wMax : 2*w≤3*b*P := by dsimp [b,P,w]; exact_mod_cast bP.2.1
   have sMax : 2*s≤3*P := by dsimp [s,P]; exact_mod_cast bP.1
@@ -759,7 +757,7 @@ theorem tail {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p) (oq : 3≤q)
   have vPos : 0<V := (mul_pos (by positivity) pU).trans_le vMin
   have s0 : 0 ≤ s := by dsimp [s];positivity
   have t0 : 0≤T := by dsimp [T];positivity
-  have bal := physical hp hq (by omega) (by omega) pq a (d+1) k eqn
+  have bal := physical hp hq pq a (d+1) k eqn
   have ends := last hq oq d
   rw [ends.1,ends.2.1] at bal
   push_cast at bal
@@ -1084,7 +1082,7 @@ theorem of_separations {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3�
   have oq' : (3:ℤ)≤q := by omega
   have pp : 0<P := by dsimp [P];positivity
   have qq : 0<Q := by dsimp [Q];positivity
-  have phys := physical hp hq (by omega) (by omega) pq a d k eqn
+  have phys := physical hp hq pq a d k eqn
   change F k*W*V+G k*S*T=z k*(k+1)*B*C*P*Q at phys
   rw [←zz] at phys
   have bound (f g : ℤ) (fg : f≤K*g) (f0 : 0≤f) (g0 : 0≤g) : |terms f g|≤g*err :=
@@ -1114,8 +1112,8 @@ theorem of_separations {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3�
     simp only [one_mul] at km
     dsimp only [U]
     linear_combination (G k)*km - ((p:ℤ)-1)^2*((q:ℤ)-1)^2*rel
-  have bp := bounds hp op a
-  have bq := bounds hq oq d
+  have bp := bounds hp a op
+  have bq := bounds hq d oq
   have wmin : B*P≤W := by dsimp [B,P,W];exact_mod_cast bp.2.2.1
   have vmin : C*Q≤V := by dsimp [C,Q,V];exact_mod_cast bq.2.2.1
   have wmax : 2*W≤3*B*P := by dsimp [B,P,W];exact_mod_cast bp.2.1
@@ -1316,7 +1314,7 @@ theorem mono {x y : ℝ} (hx : 0<x) (xy : x≤y) : logSize x≤logSize y :=
 theorem reflect {x y : ℝ} (hx : 0<x) (hy : 0<y) : logSize x≤logSize y ↔ x≤y := by
   unfold logSize; rw [mul_le_mul_iff_right₀ (by norm_num : (0:ℝ)<16)]
   exact Real.logb_le_logb (by norm_num) hx hy
-theorem enclosed (n : ℕ) (pos : 0<n) : (down n:ℝ)≤logSize n ∧ logSize n≤up n := by
+theorem enclosed (n : ℕ) (pos : 0<n := by decide) : (down n:ℝ)≤logSize n ∧ logSize n≤up n := by
   have x : 0≤Real.logb 2 ((n:ℝ)^16) :=
     Real.logb_nonneg (by norm_num) (one_le_pow₀ (by exact_mod_cast pos : (1:ℝ)≤n))
   have fid := Nat.floor_le x
@@ -1417,7 +1415,7 @@ theorem separations {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p)
     (eqn : OeisA245212.a (2^k*p^a*q^d)=(σ 1 (2^k*p^a*q^d):ℤ)) :
     OMA.TwoOddGlobalGap245212.defect k 1 p q (a+1) (d+1)≠0 ∧
     OMA.TwoOddGlobalGap245212.defect (1+k*(2:ℤ)^(k+1)) ((2:ℤ)^(k+1)-1) p q (a+1) (d+1)≠0 := by
-  have bal := physical hp hq (by omega) (by omega) pq.ne a d k eqn
+  have bal := physical hp hq pq.ne a d k eqn
   let P : ℤ := (p:ℤ)^a
   let Q : ℤ := (q:ℤ)^d
   let W : ℤ := OMA.Smooth245212.W (p^a)
@@ -1431,8 +1429,8 @@ theorem separations {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p)
   have hfg : F+G=(2:ℤ)^(k+1)*(k+1) := by dsimp [F,G];ring
   change F*W*V+G*S*T=(2:ℤ)^(k+1)*(k+1)*B*C*P*Q at bal
   rw [←hfg] at bal
-  have w₁ : B*P ≤ W := by dsimp [B,P,W]; exact_mod_cast (bounds hp op a).2.2.1
-  have w₂ : C*Q ≤ V := by dsimp [C,Q,V]; exact_mod_cast (bounds hq (by omega) d).2.2.1
+  have w₁ : B*P ≤ W := by dsimp [B,P,W]; exact_mod_cast (bounds hp a op).2.2.1
+  have w₂ : C*Q ≤ V := by dsimp [C,Q,V]; exact_mod_cast (bounds hq d).2.2.1
   have ww : B*C*P*Q ≤ W*V := by
     have := mul_le_mul w₁ w₂ (by dsimp [C,Q];positivity) (by dsimp [W];positivity)
     nlinarith only [this]
@@ -1694,46 +1692,6 @@ open Nat Finset ArithmeticFunction OMA.Smooth245212 OMA.LastDigit245212 OMA.Larg
 open scoped ArithmeticFunction.sigma
 open OMA.Large245212 (force)
 open OMA.Large245212 (moments)
-theorem last_log_base {a q f b : ℕ} (ha : 0<a) (hq : q.Prime) (oq : q≠2) (cop : a.Coprime q)
-    (base : 1<b) (below : b≤q)
-    (pos : 0<f) (eq : OeisA245212.a (a*q^f)=(σ 1 (a*q^f):ℤ)) :
-    f≤Nat.log b (W a+σ 1 a)+1 := by
-  obtain ⟨g,rfl⟩ := Nat.exists_eq_succ_of_ne_zero pos.ne'
-  have raw := OMA.PrimePowerDiv245212.cofactor_bound ha hq oq cop (g+1) eq
-  let A := W a
-  let S := σ 1 a
-  have q1 : (1:ℤ)≤q := by exact_mod_cast hq.one_le
-  have absBound : ((A:ℤ)-((q:ℤ)-1)*(S:ℤ)).natAbs≤q*(A+S) := by
-    apply Int.ofNat_le.mp
-    rw [Int.natCast_natAbs]
-    push_cast
-    apply abs_le.mpr
-    constructor <;> nlinarith only [Int.natCast_nonneg A,Int.natCast_nonneg S,
-      mul_nonneg (sub_nonneg.mpr q1) (Int.natCast_nonneg A),
-      mul_nonneg (sub_nonneg.mpr q1) (Int.natCast_nonneg S)]
-  have power := raw.trans absBound
-  change q^(g+1)≤q*(A+S) at power
-  rw [pow_succ'] at power
-  have small := (Nat.pow_le_pow_left below g).trans (Nat.le_of_mul_le_mul_left power hq.pos)
-  have sz : 0<S := sigma_pos 1 a ha.ne'
-  exact Nat.add_le_add_right ((Nat.le_log_iff_pow_le base (by omega)).mpr small) 1
-def lowerBase (R A T : ℕ) := max 2 (max R (A/(2*(2*T-A))))
-theorem lowerBase_le {R A S T q f : ℕ} (q2 : 2≤q) (rq : R≤q) (fp : 0<f)
-    (pos : 0<denom A S T f) (digit : A*f+S≤denom A S T f*q) : lowerBase R A T≤q := by
-  have a : A<2*T := by
-    by_contra! le
-    have ge := Nat.mul_le_mul_right (f+1) le
-    unfold denom at pos; omega
-  have gd : 0<2*T-A := Nat.sub_pos_of_lt a
-  have cap : denom A S T f≤(2*T-A)*(f+1) := by
-    rw [Nat.sub_mul]; unfold denom; omega
-  have two : (2*T-A)*(f+1)≤(2*T-A)*(2*f) := Nat.mul_le_mul_left _ (by omega)
-  have lim := digit.trans (Nat.mul_le_mul_right q (cap.trans two))
-  have val : A*f≤(2*(2*T-A)*q)*f := by nlinarith only [lim,Nat.zero_le S]
-  have num := Nat.le_of_mul_le_mul_right val fp
-  have le : A/(2*(2*T-A))≤q := by
-    exact (Nat.div_le_div_right num).trans_eq (by rw [Nat.mul_comm (2*_) q,Nat.mul_div_cancel _ (by omega)])
-  exact max_le q2 (max_le rq le)
 def permitted (A S T q f : ℕ) : Bool :=
   decide (q∣A+S) && decide (A*wt q f+S*sig q f=2*T*OMA.Large245212.tax q f)
 theorem fit {a q f : ℕ} (ha : 0<a) (hq : q.Prime) (cop : a.Coprime q)
@@ -1746,22 +1704,6 @@ theorem fit {a q f : ℕ} (ha : 0<a) (hq : q.Prime) (cop : a.Coprime q)
     isMultiplicative_sigma.map_mul_of_coprime cf,sigma_zero_apply_prime_pow hq] at b
   simp only [permitted,Bool.and_eq_true,decide_eq_true_eq,ss,ww,OMA.Large245212.tax]
   exact ⟨OMA.OddCofactor245212.last_dvd ha hq cop hf eq,by linear_combination b⟩
-def free (R A S T : ℕ) : Bool := (List.range (Nat.log (lowerBase R A T) (A+S)+1)).all fun i =>
-  let f := i+1
-  let q := candidate A S T f
-  decide (denom A S T f=0 ∨ q<R) || !permitted A S T q f
-theorem free_sound {a q f R : ℕ} (ha : 0<a) (hq : q.Prime) (oq : q≠2) (cop : a.Coprime q)
-    (hf : 0<f) (lo : R≤q) (check : free R (W a) (σ 1 a) (a*(σ 0 a))=true) :
-    OeisA245212.a (a*q^f)≠(σ 1 (a*q^f):ℤ) := by
-  intro eq
-  obtain ⟨g,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hf.ne'
-  obtain ⟨pos,low,high,_⟩ := balance_digits ha hq cop hf eq
-  have base := lowerBase_le hq.two_le lo hf pos high
-  have limit := last_log_base (b:=lowerBase R (W a) (a*(σ 0 a))) ha hq oq cop
-    (lt_of_lt_of_le (by decide : 1<2) (le_max_left _ _)) base hf eq
-  have val := OMA.Large245212.force (sigma_pos 1 a ha.ne') hq.one_lt pos low high
-  have h := List.all_eq_true.mp check g (List.mem_range.mpr (by omega))
-  simp [val,pos.ne',Nat.not_lt_of_ge lo,fit ha hq cop hf eq] at h
 def known (A S T q : ℕ) : Bool :=
   let C := OMA.ReverseDigit245212.numerator q A S
   let D := OMA.ReverseDigit245212.denominator q A T
@@ -1931,20 +1873,6 @@ theorem reject (t : Tree) {b : Box} (cert : check t b=true)
       intro j; by_cases ji : j=i
       · subst j; simpa [right,Band.Contains] using And.intro (by omega : cut+1≤e i) (h i).2
       · simpa [right,ji] using h j
-def Excluded (b : Box) : Prop := ∀ e : I → ℕ, (∀ i,(b i).Contains (e i)) →
-  Nat.Prime (e 3) → value e ≠ 2
-theorem bisect (b : Box) (i : I) (cut : ℕ)
-    (hl : Excluded (left b i cut)) (hr : Excluded (right b i cut)) : Excluded b := by
-  intro e h
-  by_cases ec : e i≤cut
-  · apply hl
-    intro j; by_cases ji : j=i
-    · subst j; simpa [left,Band.Contains] using And.intro (h i).1 ec
-    · simpa [left,ji] using h j
-  · apply hr
-    intro j; by_cases ji : j=i
-    · subst j; simpa [right,Band.Contains] using And.intro (by omega : cut+1≤e i) (h i).2
-    · simpa [right,ji] using h j
 end OMA.Moving245212
 end
 section
@@ -2283,10 +2211,6 @@ theorem y_pos {p : ℕ} (hp : Nat.Prime p) (e : ℕ) : 0<Y p (some e) := by
 end OMA.FixedExponents245212
 end
 section
-namespace OMA.SquareFinite245212
-open Finset OMA.Smooth245212 OMA.SquareCompact245212
-open scoped ArithmeticFunction.sigma
-end OMA.SquareFinite245212
 end
 section
 namespace OMA.WeightVal245212
@@ -2349,7 +2273,7 @@ private theorem even_weight {p t : ℕ} (odd : Odd p) (tp : 0<t) (even : Even t)
     have reduced : u*2^h ≡ 2^h [MOD 2^(h+1)] := by
       simpa [pow_succ,mul_comm] using o.mul_right' (2^h)
     exact ⟨h,vv,prod ▸ b.2.trans reduced,prod ▸ Nat.modEq_zero_iff_dvd.mp b.1⟩
-private theorem weight_pos {p t : ℕ} (ht : 0<t) : 0<weight p t :=
+private theorem weight_pos {p t : ℕ} (ht : 0<t := by omega) : 0<weight p t :=
   sum_pos' (fun _ _=>Nat.zero_le _) ⟨0,mem_range.mpr ht,by simp⟩
 theorem weight_local {p : ℕ} (hp : p.Prime) (odd : Odd p) (e : ℕ) :
     val (W (p^e))+1=val (e+1)+val (e+2) := by
@@ -2358,7 +2282,7 @@ theorem weight_local {p : ℕ} (hp : p.Prime) (odd : Odd p) (e : ℕ) :
   rcases Nat.even_or_odd (e+1) with ev|od
   · obtain ⟨h,vv,ww,_⟩ := even_weight odd (by omega) ev
     have vo := val_odd (show Odd (e+2) from ev.add_one)
-    rw [identify (weight_pos (by omega)) ww,vv,vo,Nat.add_zero]
+    rw [identify (weight_pos) ww,vv,vo,Nat.add_zero]
   · have ev : Even (e+2) := od.add_one
     obtain ⟨h,vv,ww,_⟩ := even_weight odd (by omega) ev
     have d : 2^(h+1)∣e+2 := (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : e+2≠0)).mpr vv.ge
@@ -2368,7 +2292,7 @@ theorem weight_local {p : ℕ} (hp : p.Prime) (odd : Odd p) (e : ℕ) :
       dsimp only [weight]
       rw [sum_range_succ _ (e+1)]
       simpa only [weight,add_zero] using (Nat.ModEq.refl (weight p (e+1))).add off
-    rw [identify (weight_pos (by omega)) (next.symm.trans ww),val_odd od,vv,zero_add]
+    rw [identify (weight_pos) (next.symm.trans ww),val_odd od,vv,zero_add]
 theorem sigma_local {p : ℕ} (hp : p.Prime) (odd : Odd p) (e : ℕ) :
     2^val (e+1)∣ArithmeticFunction.sigma 1 (p^e) := by
   rcases Nat.even_or_odd (e+1) with ev|od
@@ -2463,10 +2387,6 @@ theorem normalized_dyadic {K : ℕ} (k : ℕ) (p e : Fin K → ℕ) (hp : ∀ i,
 end OMA.BoundedAtom245212
 end
 section
-namespace OMA.TwoOddFinite245212
-open Nat Finset ArithmeticFunction OMA.Smooth245212
-open scoped ArithmeticFunction.sigma
-end OMA.TwoOddFinite245212
 end
 section
 namespace OMA.DyadicLeast245212
@@ -2581,11 +2501,6 @@ theorem run_true {k p e : ℕ} (hp : p.Prime) (po : 2<p) (test : ℕ → ℕ →
 private theorem cop {k p q e : ℕ} (hp : p.Prime) (hq : q.Prime) (oq : 2<q) (diff : p≠q) :
     (2^k*p^e).Coprime q := (((Nat.coprime_primes prime_two hq).mpr (by omega)).pow_left k).mul_left
       (((Nat.coprime_primes hp hq).mpr diff).pow_left e)
-private theorem test_free {k p q e f : ℕ} (hp : p.Prime) (hq : q.Prime) (po : 2<p) (pq : p<q)
-    (fp : 0<f) (ok : run (free (p+1)) k p e=true) :
-    OeisA245212.a (2^k*p^e*q^f)≠(σ 1 (2^k*p^e*q^f):ℤ) :=
-  free_sound (by have := hp.pos; positivity) hq (by omega) (cop hp hq (by omega) pq.ne) fp pq
-    (run_true hp po _ ok)
 private theorem test_known {k p q e f : ℕ} (hp : p.Prime) (hq : q.Prime) (po : 2<p)
     (qo : 2<q) (diff : p≠q) (fp : 0<f) (ok : run (fun a s t => known a s t q) k p e=true) :
     OeisA245212.a (2^k*p^e*q^f)≠(σ 1 (2^k*p^e*q^f):ℤ) :=
@@ -2606,19 +2521,6 @@ private theorem each {test : ℕ → ℕ → ℕ → Bool} {k p B e : ℕ}
     (all : many test k p B=true) (ep : 0<e) (eb : e≤B) : run test k p e=true := by
   obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero ep.ne'
   exact List.all_eq_true.mp all i (List.mem_range.mpr (by omega))
-theorem free_case {k p q e f B : ℕ} (hp : p.Prime) (hq : q.Prime) (po : 2<p) (pq : p<q)
-    (ep : 0<e) (fp : 0<f) (high : 2≤X 2 (some k)*X p (some (B+1)))
-    (check : many (free (p+1)) k p B=true) :
-    OeisA245212.a (2^k*p^e*q^f)≠(σ 1 (2^k*p^e*q^f):ℤ) := by
-  by_cases eb : e≤B
-  · exact test_free hp hq po pq fp (each check ep eb)
-  intro eq
-  have q1 : 1≤X q (some f) := le_add_of_nonneg_right (div_nonneg (sub_nonneg.mpr (y_one hq.one_lt _))
-    (sub_nonneg.mpr (by exact_mod_cast hq.one_le)))
-  have step := mul_le_mul (x_mono hp.one_lt (by omega : B+1≤e)) q1 (by norm_num) (x_nonneg hp.one_lt _)
-  rw [mul_one] at step
-  exact ((high.trans (mul_le_mul_of_nonneg_left step (x_nonneg (by decide) _))).not_gt
-    (strict hp hq po pq eq))
 theorem known_case {k p q e f B : ℕ} (hp : p.Prime) (hq : q.Prime) (po : 2<p) (pq : p<q)
     (ep : 0<e) (fp : 0<f)
     (high : 2≤X 2 (some k)*(X p (some (B+1))*X q (some (B+1))))
@@ -2699,7 +2601,7 @@ theorem near {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p) (oq : 
   have cut' : ((k:ℤ)+1)*(e+2)*(a+1)*(p:ℤ)^a≤G k := by
     have h : ((k:ℤ)+1)*(e+1+1)*(a+1)*(p:ℤ)^a<(2:ℤ)^(k+1) := by exact_mod_cast cut
     dsimp [G,z]; linarith only [h]
-  have bd := bounds hp op a
+  have bd := bounds hp a op
   have dg := integer_round (by positivity : (0:ℤ)<e+2)
     (by exact_mod_cast bd.2.2.1) (by exact_mod_cast bd.2.1) dp cut'
   change (q:ℤ)*D≤3*(e+2)*(k+1)*(a+1)*G k*(p:ℤ)^a at qu
@@ -2716,16 +2618,16 @@ theorem level {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p) (oq :
   let Wq : ℤ:=W (q^(e+1))
   let Sq : ℤ:=σ 1 (q^(e+1))
   let J:ℤ:=((k:ℤ)+1)*(a+1)*(e+1+1)*p^a*q^(e+1)
-  have phy := physical hp hq (by omega) (by omega) pq a (e+1) k eqn
+  have phy := physical hp hq pq a (e+1) k eqn
   change (1+k*z k)*Wp*Wq+(z k-1)*Sp*Sq=z k*(k+1)*(a+1)*(e+1+1)*p^a*q^(e+1) at phy
   have dv : z k∣Wp*Wq-Sp*Sq := ⟨J-k*Wp*Wq-Sp*Sq,by dsimp [J];linear_combination phy⟩
-  have bd := bounds hp op a
-  have bq := bounds hq oq (e+1)
+  have bd := bounds hp a op
+  have bq := bounds hq (e+1) oq
   have sub : Sq<Wq := by
     dsimp [Sq,Wq]
     have endq := last hq oq e
     rw [endq.1,endq.2.1]
-    have rest := (bounds hq oq e).2.2.2
+    have rest := (bounds hq e oq).2.2.2
     have top : 0<q^(e+1) := pow_pos hq.pos _
     exact_mod_cast (show q^(e+1)+σ 1 (q^e)<(e+2)*q^(e+1)+W (q^e) by
       nlinarith only [top,rest,Nat.zero_le (e*q^(e+1))])
@@ -2852,13 +2754,13 @@ theorem cleared {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p) (oq
   apply clear p (a+1) k (2^(k+1)) (p^a) (W (p^a)) (σ 1 (p^a))
     (((d:ℤ)+1)*q^d) (W (q^d)) (σ 1 (q^d))
     (by linear_combination weight) (moments hp a).1
-  linear_combination physical hp hq (by omega) (by omega) pq a d k eqn
+  linear_combination physical hp hq pq a d k eqn
 private theorem moments_sep {q d : ℕ} (hq : q.Prime) (oq : 3≤q) (hd : 1≤d) :
     (d:ℤ)*q^d ≤ (W (q^d):ℤ)-(σ 1 (q^d):ℤ) ∧
     2*q*((W (q^d):ℤ)-((d:ℤ)+1)*q^d) ≤ 3*d*(q:ℤ)^d := by
   obtain ⟨e,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d≠0)
   have ends := last hq oq e
-  have rest := (bounds hq oq e).2.2.2
+  have rest := (bounds hq e oq).2.2.2
   rw [ends.1,ends.2.1]
   have b : 2*(W (q^e):ℤ)≤3*((e:ℤ)+1)*q^e := by exact_mod_cast ends.2.2
   have l : (σ 1 (q^e):ℤ)≤W (q^e) := by exact_mod_cast rest
@@ -2883,7 +2785,7 @@ theorem original {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p) (o
     A p (a+1) (((d:ℤ)+1)*q^d) (σ 1 (q^d)) ≠ (k:ℤ)*H p (a+1) (((d:ℤ)+1)*q^d) (W (q^d)) := by
   intro hit
   have clr := cleared hp hq op oq pq eqn
-  have bd := bounds hq oq d
+  have bd := bounds hq d oq
   have ps : 0<σ 1 (q^d) := by
     rw [sigma_one_apply_prime_pow hq]
     exact Finset.sum_pos (fun i _ => pow_pos hq.pos i) (by simp)
@@ -2975,7 +2877,7 @@ theorem height {p q a d k B : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p) (o
   have v0 : 0≤V := by dsimp [V];positivity
   have s0 : 0 ≤ S := by dsimp [S];positivity
   have j0 : 0≤J := by dsimp [J];positivity
-  have bd := bounds hq oq d
+  have bd := bounds hq d oq
   have jv : J≤V := by dsimp [J,V,h,Q];exact_mod_cast bd.2.2.1
   have vh : 2*V≤3*h*Q := by dsimp [V,h,Q];exact_mod_cast bd.2.1
   have sh : 2*S≤3*Q := by dsimp [S,Q];exact_mod_cast bd.1
@@ -3148,7 +3050,7 @@ private theorem scaled {p k : ℕ} (hp : p.Prime) (op : 3≤p) (large : 5*(k+1)<
     (a : ℕ) : (5*((k:ℤ)+1))*(W (p^a):ℤ) ≤ (5*((k:ℤ)+1)+1)*((a:ℤ)+1)*p^a := by
   have w := OMA.PrimePowerDiv245212.weighted hp a
   zify [Nat.cast_sub hp.pos] at w
-  have bottom : ((a:ℤ)+1)*p^a ≤ (W (p^a):ℤ) := by exact_mod_cast (bounds hp op a).2.2.1
+  have bottom : ((a:ℤ)+1)*p^a ≤ (W (p^a):ℤ) := by exact_mod_cast (bounds hp a op).2.2.1
   have big : 0≤((p:ℤ)-1)-5*(k+1) := by omega
   nlinarith only [w,mul_nonneg big (sub_nonneg.mpr bottom),
     (show (0:ℤ)≤σ 1 (p^a) by positivity)]
@@ -3173,12 +3075,12 @@ theorem small_prime {p q k a d : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p)
   have l := scaled hp op bad.1 a
   have r := scaled hq oq bad.2 d
   have h := mul_le_mul l r (by positivity) (by positivity)
-  have h₁ : 2*(σ 1 (p^a):ℤ)≤3*p^a := by exact_mod_cast (bounds hp op a).1
-  have h₂ : 2*(σ 1 (q^d):ℤ)≤3*q^d := by exact_mod_cast (bounds hq oq d).1
+  have h₁ : 2*(σ 1 (p^a):ℤ)≤3*p^a := by exact_mod_cast (bounds hp a op).1
+  have h₂ : 2*(σ 1 (q^d):ℤ)≤3*q^d := by exact_mod_cast (bounds hq d oq).1
   have ord := mul_le_mul h₁ h₂ (by positivity) (by positivity)
   have mb : (5:ℤ)≤((a:ℤ)+1)*(d+1) := by exact_mod_cast many
   have up := mul_le_mul_of_nonneg_right mb (by positivity : 0≤(p:ℤ)^a*q^d)
-  have e := physical hp hq (by omega) (by omega) pq a d k eqn
+  have e := physical hp hq pq a d k eqn
   have y := dyad k
   change F k*(W (p^a):ℤ)*(W (q^d):ℤ)+G k*(σ 1 (p^a):ℤ)*(σ 1 (q^d):ℤ)=z k*(k+1)*(a+1)*(d+1)*p^a*q^d at e
   rw [←y.2.2.2] at e
@@ -3207,10 +3109,10 @@ theorem cofactor {p q k a d : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p)
   have g : (σ 1 (2^k):ℤ)=G k := by dsimp [G,z];rw [pow_succ];nlinarith only [geom.1]
   have f : (W (2^k):ℤ)=F k := by dsimp [F,z];rw [pow_succ];nlinarith only [geom.2]
   have first : (W (q^d):ℤ)≤2*((d:ℤ)+1)*q^d := by
-    have hh : 2*(W (q^d):ℤ)≤3*((d:ℤ)+1)*q^d := by exact_mod_cast (bounds hq oq d).2.1
+    have hh : 2*(W (q^d):ℤ)≤3*((d:ℤ)+1)*q^d := by exact_mod_cast (bounds hq d oq).2.1
     nlinarith only [hh, (show (0:ℤ)≤((d:ℤ)+1)*q^d by positivity)]
   have second : (σ 1 (q^d):ℤ)≤2*q^d := by
-    have hh : 2*(σ 1 (q^d):ℤ)≤3*q^d := by exact_mod_cast (bounds hq oq d).1
+    have hh : 2*(σ 1 (q^d):ℤ)≤3*q^d := by exact_mod_cast (bounds hq d oq).1
     nlinarith only [hh, (show (0:ℤ)≤q^d by positivity)]
   have dy := dyad k
   have gz : G k≤z k := by unfold G; omega
@@ -3459,8 +3361,6 @@ def cell (K m : ℕ) : Bool :=
   decide (exact ∨ (2*(K*t*h*R+g*u*K)≤g*R ∧
     4*g*(a*R+b)+9*K*h^2*y^2*t*R^2<4*g*R^2))
 def row (K : ℕ) := tail K && (List.range' 33 86).all (cell K)
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem checked : (List.range' 3 253).all row = true := by decide +kernel
 theorem ranges {K m : ℕ} (lo : 3 ≤ K) (hi : K ≤ 255) (ml : 33 ≤ m) (mh : m ≤ 118) :
     tail K=true ∧ cell K m=true := by
@@ -3505,15 +3405,15 @@ theorem reciprocal {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p) 
   have px : P=x*p := by dsimp [P,x];rw [pow_succ]
   have first : B*P+((e:ℤ)+1)*x≤W0 := by
     dsimp [B,P,x,W0];rw [(last hp op e).1];push_cast
-    have low : ((e:ℤ)+1)*(p:ℤ)^e≤W (p^e) := by exact_mod_cast (bounds hp op e).2.2.1
+    have low : ((e:ℤ)+1)*(p:ℤ)^e≤W (p^e) := by exact_mod_cast (bounds hp e op).2.2.1
     linarith only [low]
-  have second : C*Q≤V := by dsimp [C,Q,V];exact_mod_cast (bounds hq oq d).2.2.1
+  have second : C*Q≤V := by dsimp [C,Q,V];exact_mod_cast (bounds hq d oq).2.2.1
   have w0 : 0≤W0 := by dsimp [W0];positivity
   have pos (r t : ℕ) (prime : r.Prime) : (0:ℤ)<σ 1 (r^t) := by
     exact_mod_cast (show 0<σ 1 (r^t) by
       rw [sigma_one_apply_prime_pow prime]
       exact Finset.sum_pos (fun i _=>pow_pos prime.pos i) (by simp))
-  have phy := physical hp hq (by omega) (by omega) pq (e+1) d k eqn
+  have phy := physical hp hq pq (e+1) d k eqn
   change F k*W0*V+G k*S*T=z k*(k+1)*(e+1+1)*C*P*Q at phy
   have ar : ((e:ℤ)+1+1)=B := by dsimp [B];ring
   rw [←(dyad k).2.2.2, ar] at phy
@@ -3602,7 +3502,7 @@ theorem complement {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p) 
   have v0 : 0≤V := by dsimp [V];positivity
   have s0 : 0 ≤ S := by dsimp [S];positivity
   have j0 : 0≤J := by dsimp [J];positivity
-  have bd := bounds hq oq d
+  have bd := bounds hq d oq
   have jv : J≤V := by dsimp [J,V,h,Q];exact_mod_cast bd.2.2.1
   have vh : 2*V≤3*h*Q := by dsimp [V,h,Q];exact_mod_cast bd.2.1
   have sh : 2*S≤3*Q := by dsimp [S,Q];exact_mod_cast bd.1
@@ -4349,8 +4249,6 @@ def ceiling (d : ℕ) (few reversed : Bool) :=
   | 2,false,false => 230 | 2,false,true => 137 | 2,true,false => 138 | 2,true,true => 280
   | 3,false,false => 354 | 3,false,true => 174 | 3,true,false => 203 | 3,true,true => 497
   | _,false,false => 485 | _,false,true => 212 | _,true,false => 271 | _,true,true => 779
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 16000000 in
 private theorem checked {d : ℕ} (lo : 2≤d) (hi : d≤4) (f r : Bool) :
     search 32 d (ceiling d f r+1) (512*(d+1)^4) f r=true := by
   interval_cases d <;> cases f <;> cases r <;> decide +kernel
@@ -4413,10 +4311,10 @@ theorem prime_bound {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 13≤p
   zify [Nat.cast_sub hq.pos] at qw
   change u*W+S=(p:ℤ)*D at pw
   change v*V+T=(q:ℤ)*E at qw
-  have wl : D≤W := by dsimp [D,P,W];exact_mod_cast (bounds hp (by omega) a).2.2.1
-  have vl : E≤V := by dsimp [E,Q,V];exact_mod_cast (bounds hq (by omega) d).2.2.1
-  have ss : 2*S≤3*P := by dsimp [S,P];exact_mod_cast (bounds hp (by omega) a).1
-  have tt : 2*T≤3*Q := by dsimp [T,Q];exact_mod_cast (bounds hq (by omega) d).1
+  have wl : D≤W := by dsimp [D,P,W];exact_mod_cast (bounds hp a).2.2.1
+  have vl : E≤V := by dsimp [E,Q,V];exact_mod_cast (bounds hq d).2.2.1
+  have ss : 2*S≤3*P := by dsimp [S,P];exact_mod_cast (bounds hp a).1
+  have tt : 2*T≤3*Q := by dsimp [T,Q];exact_mod_cast (bounds hq d).1
   have s0 : 0 ≤ S := by dsimp [S];positivity
   have t0 : 0≤T := by dsimp [T];positivity
   have p0 : 0<P := by dsimp [P];positivity
@@ -4428,7 +4326,7 @@ theorem prime_bound {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 13≤p
   have st := mul_le_mul ss tt (by positivity : 0≤2*T) (by positivity : 0≤3*P)
   have bc := mul_le_mul (show (6:ℤ)≤a+1 by omega) (show (6:ℤ)≤d+1 by omega) (by decide) (by positivity)
   have sm : 16*S*T≤D*E := by dsimp only [D,E];nlinarith only [st,mul_le_mul_of_nonneg_right bc (mul_nonneg p0.le q0.le)]
-  have eq := physical hp hq (by omega) (by omega) pq.ne a d k eqn
+  have eq := physical hp hq pq.ne a d k eqn
   change F k*W*V+G k*S*T=z k*(k+1)*(a+1)*(d+1)*P*Q at eq
   rw [←(dyad k).2.2.2] at eq
   have r := ratio up (dyad k).1 (dyad k).2.1 (dyad k).2.2.1
@@ -4484,10 +4382,10 @@ private theorem ordered {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 13
   zify [Nat.cast_sub hq.pos] at qw
   change u*W+S=(p:ℤ)*D at pw
   change v*V+T=(q:ℤ)*E at qw
-  have wl : D≤W := by dsimp [D,P,W];exact_mod_cast (bounds hp (by omega) a).2.2.1
-  have vl : E≤V := by dsimp [E,Q,V];exact_mod_cast (bounds hq (by omega) d).2.2.1
-  have ss : 2*S≤3*P := by dsimp [S,P];exact_mod_cast (bounds hp (by omega) a).1
-  have tt : 2*T≤3*Q := by dsimp [T,Q];exact_mod_cast (bounds hq (by omega) d).1
+  have wl : D≤W := by dsimp [D,P,W];exact_mod_cast (bounds hp a).2.2.1
+  have vl : E≤V := by dsimp [E,Q,V];exact_mod_cast (bounds hq d).2.2.1
+  have ss : 2*S≤3*P := by dsimp [S,P];exact_mod_cast (bounds hp a).1
+  have tt : 2*T≤3*Q := by dsimp [T,Q];exact_mod_cast (bounds hq d).1
   have s0 : 0 ≤ S := by dsimp [S];positivity
   have t0 : 0≤T := by dsimp [T];positivity
   have p0 : 0<P := by dsimp [P];positivity
@@ -4499,7 +4397,7 @@ private theorem ordered {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 13
   have st := mul_le_mul ss tt (by positivity : 0≤2*T) (by positivity : 0≤3*P)
   have bc : (36:ℤ) ≤ ((a:ℤ)+1)*(d+1) := by exact_mod_cast bc
   have sm : 16*S*T≤D*E := by dsimp only [D,E];nlinarith only [st,mul_le_mul_of_nonneg_right bc (mul_nonneg p0.le q0.le)]
-  have eq := physical hp hq (by omega) (by omega) pq.ne a d k eqn
+  have eq := physical hp hq pq.ne a d k eqn
   change F k*W*V+G k*S*T=z k*(k+1)*(a+1)*(d+1)*P*Q at eq
   rw [←(dyad k).2.2.2] at eq
   have r := OMA.OddBox245212.ratio up (dyad k).1 (dyad k).2.1 (dyad k).2.2.1
@@ -4614,7 +4512,7 @@ theorem necessary {p q e f k : ℕ} (hp : p.Prime) (hq : q.Prime)
     (eqn : OeisA245212.a (2^k*p^e*q^f)=(σ 1 (2^k*p^e*q^f):ℤ)) :
     compatible p e f=true := by
   have eq:=congrArg (fun z : ℤ => (z:ZMod 8))
-    (physical hp hq (by omega) (by omega) pq e f k eqn)
+    (physical hp hq pq e f k eqn)
   have zero : (2:ZMod 8)^(k+1)=0 := by
     rw [show k+1=3+(k-2) by omega,pow_add,show (2:ZMod 8)^3=0 by decide,zero_mul]
   push_cast at eq
@@ -4666,7 +4564,6 @@ private theorem not_composite {n : ℕ} (h : n.Prime) : composite n=false := by
   rcases (Nat.dvd_prime h).mp div with one'|eq <;> omega
 private def present (n : ℕ) := composite n ||
   (interval (book (n/32)) (book (n/32+1))).any fun i => decide (primeAt i=n)
-set_option maxRecDepth 10000 in
 private theorem coverage (b : Fin 32) : (List.range' (128*b.val) 128).all present=true := by
   fin_cases b <;> decide +kernel
 def scan (lo hi : ℕ) (f : ℕ→Bool) : Bool :=
@@ -5019,15 +4916,8 @@ def rowOK (rows : ℕ→ℕ) (i : ℕ) : Bool :=
     | none => false
   else
     decide (0 < raw ∧ raw ≤ i ∧ halves (trim t)=(unpackCell (rows (i-raw)),unpackCell (rows (i-1))))
-def block (rows : ℕ→ℕ) (i n : ℕ) := (List.range' i n).all (rowOK rows)
 def Ready (rows : ℕ→ℕ) (n : ℕ) := ∀ i<n,rowOK rows i=true
 theorem start (rows : ℕ→ℕ) : Ready rows 0 := by simp [Ready]
-theorem extend {rows : ℕ→ℕ} {off last : ℕ} (prev : Ready rows off)
-    (next : block rows off (last-off)=true) : Ready rows last := by
-  intro i h
-  by_cases small : i<off
-  · exact prev i small
-  · exact List.all_eq_true.mp next i (List.mem_range'_1.mpr ⟨by omega,by omega⟩)
 theorem atRow {rows : ℕ→ℕ} {n : ℕ} (valid : Ready rows n)
     (i : ℕ) (lim : i<n) : Closed (unpackCell (rows i)) := by
   induction i using Nat.strong_induction_on with
@@ -5043,7 +4933,7 @@ theorem atRow {rows : ℕ→ℕ} {n : ℕ} (valid : Ready rows n)
       exact join _ (ih _ (by omega) (by omega)) (ih (i-1) (by omega) (by omega)) edges
 theorem atRoot {rows : ℕ→ℕ} {n i m kl kh : ℕ} {dir : Bool}
     (valid : Ready rows n)
-    (hit : decide (i<n ∧ unpackCell (rows i)=root m kl kh dir)=true) :
+    (hit : decide (i<n ∧ unpackCell (rows i)=root m kl kh dir)=true := by decide +kernel) :
     Closed (root m kl kh dir) := by
   obtain ⟨lt,ident⟩:=of_decide_eq_true hit
   rw [←ident];exact atRow valid i lt
@@ -5078,7 +4968,7 @@ namespace OMA.OddBox245212
 noncomputable abbrev L (n : ℕ) := logSize (n:ℝ)
 theorem lmono {a b : ℕ} (ha : 0<a) (hab : a≤b) : L a≤L b :=
   mono (by exact_mod_cast ha) (by exact_mod_cast hab)
-theorem lreflect {a b : ℕ} (ha : 0<a) (hb : 0<b) : L a≤L b ↔ a≤b := by
+theorem lreflect {a b : ℕ} (ha : 0<a := by positivity) (hb : 0<b := by positivity) : L a≤L b ↔ a≤b := by
   simpa [L] using reflect (x:=(a:ℝ)) (y:=(b:ℝ)) (by exact_mod_cast ha) (by exact_mod_cast hb)
 theorem lmul {a b : ℕ} (ha : 0<a) (hb : 0<b) : L (a*b)=L a+L b := by
   push_cast [L];exact mul (by exact_mod_cast ha) (by exact_mod_cast hb)
@@ -5088,7 +4978,7 @@ theorem lpow (a n : ℕ) : L (a^n)=n*L a := by simp only [L,Nat.cast_pow,pow]
 @[simp] theorem lfour : L 4=32 := by rw [show (4:ℕ)=2*2 by decide,lmul (by decide) (by decide),ltwo];norm_num
 theorem le_up {a b : ℕ} (ha : 0<a) (h : a≤b) : L a≤up b := (lmono ha h).trans (enclosed b (ha.trans_le h)).2
 theorem down_le {a b : ℕ} (ha : 0<a) (h : a≤b) : (down a:ℝ)≤L b := (enclosed a ha).1.trans (lmono ha h)
-theorem lmax {a b : ℕ} (ha : 0<a) (hb : 0<b) : L (max a b)=max (L a) (L b) := by
+theorem lmax {a b : ℕ} (ha : 0<a) (hb : 0<b := by omega) : L (max a b)=max (L a) (L b) := by
   rcases le_total a b with h|h
   · rw [max_eq_right h,max_eq_right (lmono ha h)]
   · rw [max_eq_left h,max_eq_left (lmono hb h)]
@@ -5096,14 +4986,14 @@ theorem sum_three {x a b c : ℕ} (hx : 0<x) (ha : 0<a) (hb : 0<b) (hc : 0<c)
     (ub : x≤a+b+c) : L x≤L 3+max (L a) (max (L b) (L c)) := by
   have h : x≤3*(max a (max b c)) := by omega
   have z := lmono hx h
-  rwa [lmul (by decide) (by omega),lmax ha (by omega),lmax hb hc] at z
+  rwa [lmul (by decide) (by omega),lmax ha,lmax hb hc] at z
 theorem sum_four {x a b c d : ℕ} (hx : 0<x) (ha : 0<a) (hb : 0<b) (hc : 0<c) (hd : 0<d)
     (ub : x≤a+b+c+d) : L x≤32+max (max (L a) (max (L b) (L c))) (L d) := by
   have h : x≤4*(max (max a (max b c)) d) := by omega
   have z := lmono hx h
-  rwa [lmul (by decide) (by omega),lmax (by omega) hd,lmax ha (by omega),lmax hb hc,lfour] at z
+  rwa [lmul (by decide) (by omega),lmax (by omega) hd,lmax ha,lmax hb hc,lfour] at z
 theorem increasing_gap {e lo q a b : ℕ} (he : 1≤e) (hl : 0<lo) (lq : lo≤q)
-    (positive : 0<a+b*lo) : L (a+b*q)-e*L q≤L (a+b*lo)-e*L lo := by
+    (positive : 0<a+b*lo := by positivity) : L (a+b*q)-e*L q≤L (a+b*lo)-e*L lo := by
   have h : (a+b*q)*lo≤(a+b*lo)*q := by nlinarith only [Nat.mul_le_mul_left a lq]
   have posq : 0<a+b*q := positive.trans_le (by gcongr)
   have h' := lmono (Nat.mul_pos posq hl) h
@@ -5148,7 +5038,7 @@ theorem complement {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 3≤p) 
   have v0 : 0≤V := by dsimp [V];positivity
   have s0 : 0 ≤ S := by dsimp [S];positivity
   have j0 : 0≤J := by dsimp [J];positivity
-  have bd := bounds hq oq d
+  have bd := bounds hq d oq
   have jv : J≤V := by dsimp [J,V,h,Q];exact_mod_cast bd.2.2.1
   have vh : 2*V≤3*h*Q := by dsimp [V,h,Q];exact_mod_cast bd.2.1
   have sh : 2*S≤3*Q := by dsimp [S,Q];exact_mod_cast bd.1
@@ -5334,7 +5224,7 @@ theorem model {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 13≤p) (pq 
     change p^a≤2*2^K*(s+2)*K ∨ q≤6*(s+2)*K*B*2^K*p^2 at raw
     have Cs : C=s+2 := by dsimp [C];omega
     rw [←Cs] at raw
-    have poles : 2^K*(2*C*K)≤p^a := (lreflect (by positivity) (by positivity)).mp (by
+    have poles : 2^K*(2*C*K)≤p^a := (lreflect).mp (by
       rw [lmul (by positivity) (by positivity),lpow,lpow,ltwo];linarith only [pole])
     rcases raw with le|qt
     · have equal : p^a=2*(2^K*C*K) := by nlinarith only [le,poles]
@@ -5345,9 +5235,9 @@ theorem model {p q a d k : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 13≤p) (pq 
       rw [lmul (by positivity) (by dsimp [rest];positivity),lpow,ltwo] at tmp
       linarith only [tmp]
   · rw [a1,k1];intro first second
-    have g : 4*(C*K*B*p)≤2^k := (lreflect (by positivity) (by positivity)).mp (by
+    have g : 4*(C*K*B*p)≤2^k := (lreflect).mp (by
       rw [lmul (by decide) (by positivity),lfour,lpow,ltwo];linarith only [first])
-    have s : 4*(C*K)≤p^a := (lreflect (by positivity) (by positivity)).mp (by
+    have s : 4*(C*K)≤p^a := (lreflect).mp (by
       rw [lmul (by decide) (by positivity),lfour,lpow];linarith only [second])
     have longer : 2^k<2^K := by dsimp [K];rw [pow_succ];have:=Nat.two_pow_pos k;omega
     have qcap := OMA.ComplementaryFar245212.far hp hq (by omega) (by omega) pq.ne (by omega) (by omega) eqn
@@ -5474,10 +5364,8 @@ end
 section
 namespace OMA.OddBox245212
 open scoped ArithmeticFunction.sigma
-set_option maxHeartbeats 1400000 in
 private theorem down_nonneg (n : ℕ) : 0≤(down n:ℝ) := by
   simp only [down,Int.cast_natCast,Nat.cast_nonneg]
-set_option maxHeartbeats 1400000 in
 private theorem comp_false {kl kh bl bh ch K B C : ℕ} {x y : ℝ} {X Y : ℤ}
     (kp : 0<K) (bp : 0<B) (cp : 0<C) (klK : kl≤K) (Kkh : K≤kh)
     (blB : bl≤B) (Bbh : B≤bh) (Cch : C≤ch) (y0 : 0≤y) (lx : x≤X) (ly : y≤Y)
@@ -5495,7 +5383,7 @@ private theorem comp_false {kl kh bl bh ch K B C : ℕ} {x y : ℝ} {X Y : ℤ}
   have cy : (C-1:ℕ)*y≤(ch-1:ℕ)*(Y:ℝ) :=
     mul_le_mul (by exact_mod_cast Nat.sub_le_sub_right Cch 1) ly y0 (by positivity)
   have mk := max_le_max (le_up kp Kkh) lx
-  have a := (enclosed 3 (by decide)).2
+  have a := (enclosed 3).2
   have z : 16*(kl:ℤ) ≤ max 0 (max (up (2*ch*bh*kh)+2*X+(ch-1:ℕ)*Y)
       (up (6*ch^2*bh)+16+max (up kh) X+2*(ch-1:ℕ)*Y))+up 3 := by
     apply Int.cast_le (R:=ℝ) |>.mp
@@ -5507,7 +5395,6 @@ private theorem comp_false {kl kh bl bh ch K B C : ℕ} {x y : ℝ} {X Y : ℤ}
         by nlinarith only [cut',mk,cy]))
     linarith only [low,bound,le,a]
   omega
-set_option maxHeartbeats 6000000 in
 theorem Fits.retain {f : Frame} {K B C p q : ℕ} (t : Fits f K B C p q) (m : Model K B C p q) :
     f.reject=false := by
   obtain ⟨kp,bp,cp,pp,qp⟩:=t.pos
@@ -5548,9 +5435,9 @@ theorem Fits.retain {f : Frame} {K B C p q : ℕ} (t : Fits f K B C p q) (m : Mo
     mul_le_mul (by exact_mod_cast Nat.sub_le_sub_right t.lc 1) (enclosed _ lq0).1 dqn (Nat.cast_nonneg (α:=ℝ) (C-1))
   have termle : terms K B C p q≤f.largest := by
     have c2 : 1≤C-1 := by have := t.cl0;have := t.lc;omega
-    have nr := increasing_gap (a:=K*B) (b:=1) c2 lq0 t.lq (by positivity)
+    have nr := increasing_gap (a:=K*B) (b:=1) c2 lq0 t.lq
     simp only [one_mul] at nr
-    have ns := increasing_gap (a:=K) (b:=p) c2 lq0 t.lq (by positivity)
+    have ns := increasing_gap (a:=K) (b:=p) c2 lq0 t.lq
     have u1:=le_up (by positivity : 0<K*C+p) (show K*C+p≤f.kh*f.ch+f.hi by with_reducible gcongr <;> first | exact t.hk | exact t.hc | exact t.hp)
     have u2:=le_up (by positivity : 0<K*B+f.qlo) (show K*B+f.qlo≤f.kh*f.bh+f.qlo by with_reducible gcongr <;> first | exact t.hk | exact t.hb)
     have u3:=le_up (by positivity : 0<K+p*f.qlo) (show K+p*f.qlo≤f.kh+f.hi*f.qlo by with_reducible gcongr <;> first | exact t.hk | exact t.hp)
@@ -5563,7 +5450,7 @@ theorem Fits.retain {f : Frame} {K B C p q : ℕ} (t : Fits f K B C p q) (m : Mo
   have ex : 0≤f.largest+up 3+f.dz := by
     apply Int.cast_le (R:=ℝ) |>.mp
     push_cast
-    linarith only [m.exactInt,kmax,termle,(enclosed 3 (by decide)).2]
+    linarith only [m.exactInt,kmax,termle,(enclosed 3).2]
   have lim : 0 ≤ max f.largest f.drift+32 := by
     apply Int.cast_le (R:=ℝ) |>.mp
     push_cast
@@ -5587,7 +5474,6 @@ theorem Fits.retain {f : Frame} {K B C p q : ℕ} (t : Fits f K B C p q) (m : Mo
   rw [cmp,swp]
   simp only [Bool.or_false,decide_eq_false_iff_not,not_or,not_lt]
   exact ⟨pl,qco,order,qcut,rev,z,ex,lim⟩
-set_option maxHeartbeats 1400000 in
 theorem veto_false {p q a d k kl kh bl bh cl ch pl ph : ℕ}
     (hp : p.Prime) (hq : q.Prime) (op : 13≤p) (pq : p<q) (ha : 5≤a) (hd : 5≤d)
     (eqn : OeisA245212.a (2^k*p^a*q^d)=(σ 1 (2^k*p^a*q^d):ℤ))
@@ -5648,8 +5534,6 @@ def exterior (m : ℕ) : Bool :=
     let ml := if swap then m+1 else m
     scan 40 m 1251 (512*m^4) ml (32768*m^6) swap &&
       scan 40 m 6 1250 (max 226 ml) (32768*m^6) swap
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 16000000 in
 theorem table {m : ℕ} (lo : 6 ≤ m) (hi : m ≤ 32) : exterior m=true := by
   interval_cases m <;> decide +kernel
 theorem rectangle {m M K : ℕ} (swap : Bool) (hm : 6 ≤ m) (small : m ≤ 32)
@@ -6182,315 +6066,111 @@ private def tests (i : ℕ) : Bool :=
 private def g0 (i : ℕ) := tests i
 private abbrev C0 := Cursor g0
 private def c0_0 := Cursor.start g0
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_2:C0:=c0_0.step 0 2 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_5:C0:=c0_2.step 2 5 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_10:C0:=c0_5.step 5 10 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_18:C0:=c0_10.step 10 18 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_23:C0:=c0_18.step 18 23 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_38:C0:=c0_23.step 23 38 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_40:C0:=c0_38.step 38 40 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_46:C0:=c0_40.step 40 46 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_55:C0:=c0_46.step 46 55 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_70:C0:=c0_55.step 55 70 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_73:C0:=c0_70.step 70 73 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_78:C0:=c0_73.step 73 78 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_82:C0:=c0_78.step 78 82 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_87:C0:=c0_82.step 82 87 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_92:C0:=c0_87.step 87 92 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_106:C0:=c0_92.step 92 106 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_107:C0:=c0_106.step 106 107 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_111:C0:=c0_107.step 107 111 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_116:C0:=c0_111.step 111 116 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_123:C0:=c0_116.step 116 123 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_134:C0:=c0_123.step 123 134 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_139:C0:=c0_134.step 134 139 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_150:C0:=c0_139.step 139 150 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_167:C0:=c0_150.step 150 167 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_190:C0:=c0_167.step 167 190 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_194:C0:=c0_190.step 190 194 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_195:C0:=c0_194.step 194 195 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_200:C0:=c0_195.step 195 200 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_204:C0:=c0_200.step 200 204 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_211:C0:=c0_204.step 204 211 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_219:C0:=c0_211.step 211 219 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_223:C0:=c0_219.step 219 223 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_227:C0:=c0_223.step 223 227 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_238:C0:=c0_227.step 227 238 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_243:C0:=c0_238.step 238 243 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_250:C0:=c0_243.step 243 250 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_264:C0:=c0_250.step 250 264 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_281:C0:=c0_264.step 264 281 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_283:C0:=c0_281.step 281 283 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_286:C0:=c0_283.step 283 286 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_292:C0:=c0_286.step 286 292 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_296:C0:=c0_292.step 292 296 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_309:C0:=c0_296.step 296 309 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_313:C0:=c0_309.step 309 313 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_319:C0:=c0_313.step 313 319 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_322:C0:=c0_319.step 319 322 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_326:C0:=c0_322.step 322 326 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_330:C0:=c0_326.step 326 330 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c0_337:C0:=c0_330.step 330 337 rfl (by decide +kernel)
 private theorem pass0 : Before g0 337 := c0_337.checked
 private def g1 (i : ℕ) := tests (337+i)
 private abbrev C1 := Cursor g1
 private def c1_0 := Cursor.start g1
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_8:C1:=c1_0.step 0 8 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_23:C1:=c1_8.step 8 23 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_26:C1:=c1_23.step 23 26 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_38:C1:=c1_26.step 26 38 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_44:C1:=c1_38.step 38 44 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_60:C1:=c1_44.step 44 60 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_66:C1:=c1_60.step 60 66 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_71:C1:=c1_66.step 66 71 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_76:C1:=c1_71.step 71 76 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_81:C1:=c1_76.step 76 81 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_91:C1:=c1_81.step 81 91 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_94:C1:=c1_91.step 91 94 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_101:C1:=c1_94.step 94 101 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_116:C1:=c1_101.step 101 116 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_122:C1:=c1_116.step 116 122 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_130:C1:=c1_122.step 122 130 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_140:C1:=c1_130.step 130 140 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_145:C1:=c1_140.step 140 145 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_158:C1:=c1_145.step 145 158 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_164:C1:=c1_158.step 158 164 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_170:C1:=c1_164.step 164 170 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_185:C1:=c1_170.step 170 185 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_187:C1:=c1_185.step 185 187 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_191:C1:=c1_187.step 187 191 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_195:C1:=c1_191.step 191 195 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_205:C1:=c1_195.step 195 205 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_213:C1:=c1_205.step 205 213 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_218:C1:=c1_213.step 213 218 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_221:C1:=c1_218.step 218 221 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_231:C1:=c1_221.step 221 231 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_233:C1:=c1_231.step 231 233 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_237:C1:=c1_233.step 233 237 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_247:C1:=c1_237.step 237 247 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_255:C1:=c1_247.step 247 255 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_259:C1:=c1_255.step 255 259 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_263:C1:=c1_259.step 259 263 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_266:C1:=c1_263.step 263 266 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_274:C1:=c1_266.step 266 274 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_287:C1:=c1_274.step 274 287 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_292:C1:=c1_287.step 287 292 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_302:C1:=c1_292.step 292 302 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_318:C1:=c1_302.step 302 318 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_324:C1:=c1_318.step 318 324 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_335:C1:=c1_324.step 324 335 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_342:C1:=c1_335.step 335 342 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_356:C1:=c1_342.step 342 356 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_358:C1:=c1_356.step 356 358 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_372:C1:=c1_358.step 358 372 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_375:C1:=c1_372.step 372 375 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_392:C1:=c1_375.step 375 392 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_398:C1:=c1_392.step 392 398 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_414:C1:=c1_398.step 398 414 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c1_415:C1:=c1_414.step 414 415 rfl (by decide +kernel)
 private theorem pass1 : Before g1 415 := c1_415.checked
 private theorem valid : Before tests 752 := by
@@ -6504,8 +6184,8 @@ private theorem ready : Ready rows6 68 := by
   unfold tests at got
   rw [if_pos (by omega)] at got
   simpa only [show 0+i-0=i by omega] using got
-theorem normal : Closed (root 6 6 1250 false) := atRoot (i:=36) ready (by decide +kernel)
-theorem reverse : Closed (root 6 6 1250 true) := atRoot (i:=67) ready (by decide +kernel)
+theorem normal : Closed (root 6 6 1250 false) := atRoot (i:=36) ready
+theorem reverse : Closed (root 6 6 1250 true) := atRoot (i:=67) ready
 end M6
 namespace M7
 private theorem ready : Ready rows7 120 := by
@@ -6515,8 +6195,8 @@ private theorem ready : Ready rows7 120 := by
   iterate 1 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 68+i-68=i by omega] using got
-theorem normal : Closed (root 7 6 1250 false) := atRoot (i:=36) ready (by decide +kernel)
-theorem reverse : Closed (root 7 6 1250 true) := atRoot (i:=119) ready (by decide +kernel)
+theorem normal : Closed (root 7 6 1250 false) := atRoot (i:=36) ready
+theorem reverse : Closed (root 7 6 1250 true) := atRoot (i:=119) ready
 end M7
 namespace M8
 private theorem ready : Ready rows8 92 := by
@@ -6526,8 +6206,8 @@ private theorem ready : Ready rows8 92 := by
   iterate 2 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 188+i-188=i by omega] using got
-theorem normal : Closed (root 8 6 1250 false) := atRoot (i:=32) ready (by decide +kernel)
-theorem reverse : Closed (root 8 6 1250 true) := atRoot (i:=91) ready (by decide +kernel)
+theorem normal : Closed (root 8 6 1250 false) := atRoot (i:=32) ready
+theorem reverse : Closed (root 8 6 1250 true) := atRoot (i:=91) ready
 end M8
 namespace M9
 private theorem ready : Ready rows9 30 := by
@@ -6537,8 +6217,8 @@ private theorem ready : Ready rows9 30 := by
   iterate 3 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 280+i-280=i by omega] using got
-theorem normal : Closed (root 9 6 1250 false) := atRoot (i:=26) ready (by decide +kernel)
-theorem reverse : Closed (root 9 6 1250 true) := atRoot (i:=29) ready (by decide +kernel)
+theorem normal : Closed (root 9 6 1250 false) := atRoot (i:=26) ready
+theorem reverse : Closed (root 9 6 1250 true) := atRoot (i:=29) ready
 end M9
 namespace M10
 private theorem ready : Ready rows10 84 := by
@@ -6548,8 +6228,8 @@ private theorem ready : Ready rows10 84 := by
   iterate 4 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 310+i-310=i by omega] using got
-theorem normal : Closed (root 10 6 1250 false) := atRoot (i:=46) ready (by decide +kernel)
-theorem reverse : Closed (root 10 6 1250 true) := atRoot (i:=83) ready (by decide +kernel)
+theorem normal : Closed (root 10 6 1250 false) := atRoot (i:=46) ready
+theorem reverse : Closed (root 10 6 1250 true) := atRoot (i:=83) ready
 end M10
 namespace M11
 private theorem ready : Ready rows11 126 := by
@@ -6559,8 +6239,8 @@ private theorem ready : Ready rows11 126 := by
   iterate 5 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 394+i-394=i by omega] using got
-theorem normal : Closed (root 11 6 1250 false) := atRoot (i:=56) ready (by decide +kernel)
-theorem reverse : Closed (root 11 6 1250 true) := atRoot (i:=125) ready (by decide +kernel)
+theorem normal : Closed (root 11 6 1250 false) := atRoot (i:=56) ready
+theorem reverse : Closed (root 11 6 1250 true) := atRoot (i:=125) ready
 end M11
 namespace M12
 private theorem ready : Ready rows12 32 := by
@@ -6570,8 +6250,8 @@ private theorem ready : Ready rows12 32 := by
   iterate 6 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 520+i-520=i by omega] using got
-theorem normal : Closed (root 12 6 1250 false) := atRoot (i:=28) ready (by decide +kernel)
-theorem reverse : Closed (root 12 6 1250 true) := atRoot (i:=31) ready (by decide +kernel)
+theorem normal : Closed (root 12 6 1250 false) := atRoot (i:=28) ready
+theorem reverse : Closed (root 12 6 1250 true) := atRoot (i:=31) ready
 end M12
 namespace M13
 private theorem ready : Ready rows13 14 := by
@@ -6581,8 +6261,8 @@ private theorem ready : Ready rows13 14 := by
   iterate 7 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 552+i-552=i by omega] using got
-theorem normal : Closed (root 13 6 1250 false) := atRoot (i:=12) ready (by decide +kernel)
-theorem reverse : Closed (root 13 6 1250 true) := atRoot (i:=13) ready (by decide +kernel)
+theorem normal : Closed (root 13 6 1250 false) := atRoot (i:=12) ready
+theorem reverse : Closed (root 13 6 1250 true) := atRoot (i:=13) ready
 end M13
 namespace M14
 private theorem ready : Ready rows14 26 := by
@@ -6592,8 +6272,8 @@ private theorem ready : Ready rows14 26 := by
   iterate 8 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 566+i-566=i by omega] using got
-theorem normal : Closed (root 14 6 1250 false) := atRoot (i:=24) ready (by decide +kernel)
-theorem reverse : Closed (root 14 6 1250 true) := atRoot (i:=25) ready (by decide +kernel)
+theorem normal : Closed (root 14 6 1250 false) := atRoot (i:=24) ready
+theorem reverse : Closed (root 14 6 1250 true) := atRoot (i:=25) ready
 end M14
 namespace M15
 private theorem ready : Ready rows15 28 := by
@@ -6603,8 +6283,8 @@ private theorem ready : Ready rows15 28 := by
   iterate 9 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 592+i-592=i by omega] using got
-theorem normal : Closed (root 15 6 1250 false) := atRoot (i:=26) ready (by decide +kernel)
-theorem reverse : Closed (root 15 6 1250 true) := atRoot (i:=27) ready (by decide +kernel)
+theorem normal : Closed (root 15 6 1250 false) := atRoot (i:=26) ready
+theorem reverse : Closed (root 15 6 1250 true) := atRoot (i:=27) ready
 end M15
 namespace M16
 private theorem ready : Ready rows16 32 := by
@@ -6614,8 +6294,8 @@ private theorem ready : Ready rows16 32 := by
   iterate 10 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 620+i-620=i by omega] using got
-theorem normal : Closed (root 16 6 1250 false) := atRoot (i:=30) ready (by decide +kernel)
-theorem reverse : Closed (root 16 6 1250 true) := atRoot (i:=31) ready (by decide +kernel)
+theorem normal : Closed (root 16 6 1250 false) := atRoot (i:=30) ready
+theorem reverse : Closed (root 16 6 1250 true) := atRoot (i:=31) ready
 end M16
 namespace M17
 private theorem ready : Ready rows17 16 := by
@@ -6625,8 +6305,8 @@ private theorem ready : Ready rows17 16 := by
   iterate 11 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 652+i-652=i by omega] using got
-theorem normal : Closed (root 17 6 1250 false) := atRoot (i:=14) ready (by decide +kernel)
-theorem reverse : Closed (root 17 6 1250 true) := atRoot (i:=15) ready (by decide +kernel)
+theorem normal : Closed (root 17 6 1250 false) := atRoot (i:=14) ready
+theorem reverse : Closed (root 17 6 1250 true) := atRoot (i:=15) ready
 end M17
 namespace M18
 private theorem ready : Ready rows18 24 := by
@@ -6636,8 +6316,8 @@ private theorem ready : Ready rows18 24 := by
   iterate 12 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 668+i-668=i by omega] using got
-theorem normal : Closed (root 18 6 1250 false) := atRoot (i:=22) ready (by decide +kernel)
-theorem reverse : Closed (root 18 6 1250 true) := atRoot (i:=23) ready (by decide +kernel)
+theorem normal : Closed (root 18 6 1250 false) := atRoot (i:=22) ready
+theorem reverse : Closed (root 18 6 1250 true) := atRoot (i:=23) ready
 end M18
 namespace M19
 private theorem ready : Ready rows19 16 := by
@@ -6647,8 +6327,8 @@ private theorem ready : Ready rows19 16 := by
   iterate 13 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 692+i-692=i by omega] using got
-theorem normal : Closed (root 19 6 1250 false) := atRoot (i:=14) ready (by decide +kernel)
-theorem reverse : Closed (root 19 6 1250 true) := atRoot (i:=15) ready (by decide +kernel)
+theorem normal : Closed (root 19 6 1250 false) := atRoot (i:=14) ready
+theorem reverse : Closed (root 19 6 1250 true) := atRoot (i:=15) ready
 end M19
 namespace M20
 private theorem ready : Ready rows20 16 := by
@@ -6658,8 +6338,8 @@ private theorem ready : Ready rows20 16 := by
   iterate 14 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 708+i-708=i by omega] using got
-theorem normal : Closed (root 20 6 1250 false) := atRoot (i:=14) ready (by decide +kernel)
-theorem reverse : Closed (root 20 6 1250 true) := atRoot (i:=15) ready (by decide +kernel)
+theorem normal : Closed (root 20 6 1250 false) := atRoot (i:=14) ready
+theorem reverse : Closed (root 20 6 1250 true) := atRoot (i:=15) ready
 end M20
 namespace M21
 private theorem ready : Ready rows21 4 := by
@@ -6669,8 +6349,8 @@ private theorem ready : Ready rows21 4 := by
   iterate 15 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 724+i-724=i by omega] using got
-theorem normal : Closed (root 21 6 1250 false) := atRoot (i:=2) ready (by decide +kernel)
-theorem reverse : Closed (root 21 6 1250 true) := atRoot (i:=3) ready (by decide +kernel)
+theorem normal : Closed (root 21 6 1250 false) := atRoot (i:=2) ready
+theorem reverse : Closed (root 21 6 1250 true) := atRoot (i:=3) ready
 end M21
 namespace M22
 private theorem ready : Ready rows22 4 := by
@@ -6680,8 +6360,8 @@ private theorem ready : Ready rows22 4 := by
   iterate 16 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 728+i-728=i by omega] using got
-theorem normal : Closed (root 22 6 1250 false) := atRoot (i:=2) ready (by decide +kernel)
-theorem reverse : Closed (root 22 6 1250 true) := atRoot (i:=3) ready (by decide +kernel)
+theorem normal : Closed (root 22 6 1250 false) := atRoot (i:=2) ready
+theorem reverse : Closed (root 22 6 1250 true) := atRoot (i:=3) ready
 end M22
 namespace M23
 private theorem ready : Ready rows23 2 := by
@@ -6691,8 +6371,8 @@ private theorem ready : Ready rows23 2 := by
   iterate 17 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 732+i-732=i by omega] using got
-theorem normal : Closed (root 23 6 1250 false) := atRoot (i:=0) ready (by decide +kernel)
-theorem reverse : Closed (root 23 6 1250 true) := atRoot (i:=1) ready (by decide +kernel)
+theorem normal : Closed (root 23 6 1250 false) := atRoot (i:=0) ready
+theorem reverse : Closed (root 23 6 1250 true) := atRoot (i:=1) ready
 end M23
 namespace M24
 private theorem ready : Ready rows24 2 := by
@@ -6702,8 +6382,8 @@ private theorem ready : Ready rows24 2 := by
   iterate 18 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 734+i-734=i by omega] using got
-theorem normal : Closed (root 24 6 1250 false) := atRoot (i:=0) ready (by decide +kernel)
-theorem reverse : Closed (root 24 6 1250 true) := atRoot (i:=1) ready (by decide +kernel)
+theorem normal : Closed (root 24 6 1250 false) := atRoot (i:=0) ready
+theorem reverse : Closed (root 24 6 1250 true) := atRoot (i:=1) ready
 end M24
 namespace M25
 private theorem ready : Ready rows25 2 := by
@@ -6713,8 +6393,8 @@ private theorem ready : Ready rows25 2 := by
   iterate 19 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 736+i-736=i by omega] using got
-theorem normal : Closed (root 25 6 1250 false) := atRoot (i:=0) ready (by decide +kernel)
-theorem reverse : Closed (root 25 6 1250 true) := atRoot (i:=1) ready (by decide +kernel)
+theorem normal : Closed (root 25 6 1250 false) := atRoot (i:=0) ready
+theorem reverse : Closed (root 25 6 1250 true) := atRoot (i:=1) ready
 end M25
 namespace M26
 private theorem ready : Ready rows26 2 := by
@@ -6724,8 +6404,8 @@ private theorem ready : Ready rows26 2 := by
   iterate 20 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 738+i-738=i by omega] using got
-theorem normal : Closed (root 26 6 1250 false) := atRoot (i:=0) ready (by decide +kernel)
-theorem reverse : Closed (root 26 6 1250 true) := atRoot (i:=1) ready (by decide +kernel)
+theorem normal : Closed (root 26 6 1250 false) := atRoot (i:=0) ready
+theorem reverse : Closed (root 26 6 1250 true) := atRoot (i:=1) ready
 end M26
 namespace M27
 private theorem ready : Ready rows27 2 := by
@@ -6735,8 +6415,8 @@ private theorem ready : Ready rows27 2 := by
   iterate 21 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 740+i-740=i by omega] using got
-theorem normal : Closed (root 27 6 1250 false) := atRoot (i:=0) ready (by decide +kernel)
-theorem reverse : Closed (root 27 6 1250 true) := atRoot (i:=1) ready (by decide +kernel)
+theorem normal : Closed (root 27 6 1250 false) := atRoot (i:=0) ready
+theorem reverse : Closed (root 27 6 1250 true) := atRoot (i:=1) ready
 end M27
 namespace M28
 private theorem ready : Ready rows28 2 := by
@@ -6746,8 +6426,8 @@ private theorem ready : Ready rows28 2 := by
   iterate 22 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 742+i-742=i by omega] using got
-theorem normal : Closed (root 28 6 1250 false) := atRoot (i:=0) ready (by decide +kernel)
-theorem reverse : Closed (root 28 6 1250 true) := atRoot (i:=1) ready (by decide +kernel)
+theorem normal : Closed (root 28 6 1250 false) := atRoot (i:=0) ready
+theorem reverse : Closed (root 28 6 1250 true) := atRoot (i:=1) ready
 end M28
 namespace M29
 private theorem ready : Ready rows29 2 := by
@@ -6757,8 +6437,8 @@ private theorem ready : Ready rows29 2 := by
   iterate 23 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 744+i-744=i by omega] using got
-theorem normal : Closed (root 29 6 1250 false) := atRoot (i:=0) ready (by decide +kernel)
-theorem reverse : Closed (root 29 6 1250 true) := atRoot (i:=1) ready (by decide +kernel)
+theorem normal : Closed (root 29 6 1250 false) := atRoot (i:=0) ready
+theorem reverse : Closed (root 29 6 1250 true) := atRoot (i:=1) ready
 end M29
 namespace M30
 private theorem ready : Ready rows30 2 := by
@@ -6768,8 +6448,8 @@ private theorem ready : Ready rows30 2 := by
   iterate 24 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 746+i-746=i by omega] using got
-theorem normal : Closed (root 30 6 1250 false) := atRoot (i:=0) ready (by decide +kernel)
-theorem reverse : Closed (root 30 6 1250 true) := atRoot (i:=1) ready (by decide +kernel)
+theorem normal : Closed (root 30 6 1250 false) := atRoot (i:=0) ready
+theorem reverse : Closed (root 30 6 1250 true) := atRoot (i:=1) ready
 end M30
 namespace M31
 private theorem ready : Ready rows31 2 := by
@@ -6779,8 +6459,8 @@ private theorem ready : Ready rows31 2 := by
   iterate 25 (rw [if_neg (by omega)] at got)
   rw [if_pos (by omega)] at got
   simpa only [show 748+i-748=i by omega] using got
-theorem normal : Closed (root 31 6 1250 false) := atRoot (i:=0) ready (by decide +kernel)
-theorem reverse : Closed (root 31 6 1250 true) := atRoot (i:=1) ready (by decide +kernel)
+theorem normal : Closed (root 31 6 1250 false) := atRoot (i:=0) ready
+theorem reverse : Closed (root 31 6 1250 true) := atRoot (i:=1) ready
 end M31
 namespace M32
 private theorem ready : Ready rows32 2 := by
@@ -6789,8 +6469,8 @@ private theorem ready : Ready rows32 2 := by
   unfold tests at got
   iterate 26 (rw [if_neg (by omega)] at got)
   simpa only [show 750+i-750=i by omega] using got
-theorem normal : Closed (root 32 6 1250 false) := atRoot (i:=0) ready (by decide +kernel)
-theorem reverse : Closed (root 32 6 1250 true) := atRoot (i:=1) ready (by decide +kernel)
+theorem normal : Closed (root 32 6 1250 false) := atRoot (i:=0) ready
+theorem reverse : Closed (root 32 6 1250 true) := atRoot (i:=1) ready
 end M32
 end OMA.RankTwoJoined245212
 namespace OMA.RankTwoJoined245212
@@ -7107,8 +6787,6 @@ section
 namespace OMA.SmallLinear245212
 open OMA.SmallLinearReplay245212
 open scoped ArithmeticFunction.sigma
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 16000000 in
 private theorem tables {j : ℕ} (bound : j≤24) :
     stripe (3+32*j) (34+32*j)=true := by
   interval_cases j <;> decide +kernel
@@ -7250,7 +6928,7 @@ private theorem local_upper {p : ℕ} (hp : p.Prime) (op : 3≤p) (a : ℕ) {r :
   have sl : P≤S := by
     apply (mul_le_mul_iff_right₀ (by omega : 0<(p:ℤ)-1)).mp
     nlinarith only [geo,positive]
-  have wl : b*P≤V := by dsimp [b,P,V];exact_mod_cast (bounds hp op a).2.2.1
+  have wl : b*P≤V := by dsimp [b,P,V];exact_mod_cast (bounds hp a op).2.2.1
   change (r-1)*S≤r*P ∧ (r-1)*V≤(b*r-1)*P
   constructor
   · nlinarith only [geo,mul_nonneg (sub_nonneg.mpr rp) (sub_nonneg.mpr sl)]
@@ -7298,7 +6976,7 @@ theorem bound {p q a d k M : ℕ} (hp : p.Prime) (hq : q.Prime)
   have wu := mul_le_mul up.2 uq.2 (mul_nonneg (by omega) (by positivity))
     (mul_nonneg (by nlinarith only [mul_nonneg (by omega : 0≤b) (by omega : 0≤r-1),b1] : 0≤b*r-1) Ppos.le)
   have su := mul_le_mul up.1 uq.1 (mul_nonneg (by omega) (by positivity)) (mul_nonneg (by omega : 0≤r) Ppos.le)
-  have phy := physical hp hq (by omega) (by omega) pq a d k eqn
+  have phy := physical hp hq pq a d k eqn
   change F k*_*_+G k*_*_=z k*(k+1)*b*h*P*Q at phy
   rw [←(dyad k).2.2.2] at phy
   have ratio : (F k+G k)*b*h*(r-1)^2 ≤ F k*(b*r-1)*(h*r-1)+G k*r^2 := by
@@ -7473,338 +7151,116 @@ private def test (i : ℕ) : Bool :=
   let j:=i-175; stripe 4 true true (3+32*j) (34+32*j)
 private abbrev C := Cursor test
 private def c0 := Cursor.start test
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c2:C:=c0.step 0 2 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c4:C:=c2.step 2 4 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c6:C:=c4.step 4 6 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c8:C:=c6.step 6 8 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c10:C:=c8.step 8 10 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c12:C:=c10.step 10 12 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c14:C:=c12.step 12 14 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c16:C:=c14.step 14 16 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c18:C:=c16.step 16 18 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c20:C:=c18.step 18 20 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c22:C:=c20.step 20 22 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c24:C:=c22.step 22 24 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c26:C:=c24.step 24 26 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c28:C:=c26.step 26 28 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c30:C:=c28.step 28 30 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c32:C:=c30.step 30 32 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c34:C:=c32.step 32 34 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c36:C:=c34.step 34 36 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c38:C:=c36.step 36 38 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c40:C:=c38.step 38 40 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c42:C:=c40.step 40 42 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c44:C:=c42.step 42 44 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c46:C:=c44.step 44 46 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c48:C:=c46.step 46 48 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c50:C:=c48.step 48 50 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c52:C:=c50.step 50 52 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c54:C:=c52.step 52 54 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c56:C:=c54.step 54 56 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c58:C:=c56.step 56 58 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c60:C:=c58.step 58 60 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c62:C:=c60.step 60 62 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c64:C:=c62.step 62 64 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c66:C:=c64.step 64 66 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c68:C:=c66.step 66 68 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c70:C:=c68.step 68 70 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c72:C:=c70.step 70 72 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c74:C:=c72.step 72 74 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c76:C:=c74.step 74 76 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c78:C:=c76.step 76 78 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c80:C:=c78.step 78 80 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c82:C:=c80.step 80 82 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c84:C:=c82.step 82 84 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c86:C:=c84.step 84 86 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c88:C:=c86.step 86 88 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c90:C:=c88.step 88 90 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c92:C:=c90.step 90 92 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c94:C:=c92.step 92 94 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c96:C:=c94.step 94 96 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c98:C:=c96.step 96 98 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c100:C:=c98.step 98 100 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c102:C:=c100.step 100 102 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c104:C:=c102.step 102 104 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c106:C:=c104.step 104 106 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c108:C:=c106.step 106 108 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c110:C:=c108.step 108 110 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c112:C:=c110.step 110 112 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c114:C:=c112.step 112 114 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c116:C:=c114.step 114 116 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c118:C:=c116.step 116 118 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c120:C:=c118.step 118 120 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c122:C:=c120.step 120 122 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c124:C:=c122.step 122 124 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c126:C:=c124.step 124 126 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c128:C:=c126.step 126 128 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c130:C:=c128.step 128 130 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c132:C:=c130.step 130 132 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c134:C:=c132.step 132 134 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c136:C:=c134.step 134 136 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c138:C:=c136.step 136 138 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c140:C:=c138.step 138 140 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c142:C:=c140.step 140 142 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c144:C:=c142.step 142 144 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c146:C:=c144.step 144 146 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c148:C:=c146.step 146 148 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c150:C:=c148.step 148 150 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c152:C:=c150.step 150 152 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c154:C:=c152.step 152 154 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c156:C:=c154.step 154 156 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c158:C:=c156.step 156 158 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c160:C:=c158.step 158 160 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c162:C:=c160.step 160 162 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c164:C:=c162.step 162 164 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c166:C:=c164.step 164 166 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c168:C:=c166.step 166 168 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c170:C:=c168.step 168 170 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c172:C:=c170.step 170 172 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c174:C:=c172.step 172 174 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c176:C:=c174.step 174 176 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c178:C:=c176.step 176 178 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c180:C:=c178.step 178 180 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c182:C:=c180.step 180 182 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c184:C:=c182.step 182 184 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c186:C:=c184.step 184 186 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c188:C:=c186.step 186 188 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c190:C:=c188.step 188 190 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c192:C:=c190.step 190 192 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c194:C:=c192.step 192 194 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c196:C:=c194.step 194 196 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c198:C:=c196.step 196 198 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c200:C:=c198.step 198 200 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c202:C:=c200.step 200 202 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c204:C:=c202.step 202 204 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c206:C:=c204.step 204 206 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c208:C:=c206.step 206 208 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c210:C:=c208.step 208 210 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c212:C:=c210.step 210 212 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c214:C:=c212.step 212 214 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c216:C:=c214.step 214 216 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c218:C:=c216.step 216 218 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c220:C:=c218.step 218 220 rfl (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
 private def c221:C:=c220.step 220 221 rfl (by decide +kernel)
 private theorem valid : Before test 221 := c221.checked
 theorem part2_00 : Checked 2 false false := by
@@ -7975,14 +7431,12 @@ section
 namespace OMA.Least7Pair245212
 open Nat Finset ArithmeticFunction OMA.PairSweep245212
 open scoped ArithmeticFunction.sigma
-set_option maxHeartbeats 50000000 in
 theorem at_0 {q e f : ℕ} (hq : q.Prime) (pq : 7<q) (ep : 0<e) (fp : 0<f) :
     OeisA245212.a (2^0*7^e*q^f)≠(σ 1 (2^0*7^e*q^f):ℤ) := by
   by_cases big : 8≤q
   · exact OMA.DyadicEuler245212.pair_small (by decide) hq (by decide) pq ep (u:=7) (v:=8)
       (by decide) (by decide) le_rfl big (by decide +kernel)
   interval_cases q <;> norm_num at *
-set_option maxHeartbeats 50000000 in
 theorem at_1 {q e f : ℕ} (hq : q.Prime) (pq : 7<q) (ep : 0<e) (fp : 0<f) :
     OeisA245212.a (2^1*7^e*q^f)≠(σ 1 (2^1*7^e*q^f):ℤ) := by
   by_cases big : 8≤q
@@ -7995,14 +7449,12 @@ section
 namespace OMA.Least11Pair245212
 open Nat Finset ArithmeticFunction OMA.PairSweep245212
 open scoped ArithmeticFunction.sigma
-set_option maxHeartbeats 50000000 in
 theorem at_0 {q e f : ℕ} (hq : q.Prime) (pq : 11<q) (ep : 0<e) (fp : 0<f) :
     OeisA245212.a (2^0*11^e*q^f)≠(σ 1 (2^0*11^e*q^f):ℤ) := by
   by_cases big : 12≤q
   · exact OMA.DyadicEuler245212.pair_small (by decide) hq (by decide) pq ep (u:=11) (v:=12)
       (by decide) (by decide) le_rfl big (by decide +kernel)
   interval_cases q <;> norm_num at *
-set_option maxHeartbeats 50000000 in
 theorem at_1 {q e f : ℕ} (hq : q.Prime) (pq : 11<q) (ep : 0<e) (fp : 0<f) :
     OeisA245212.a (2^1*11^e*q^f)≠(σ 1 (2^1*11^e*q^f):ℤ) := by
   by_cases big : 12≤q
@@ -8050,8 +7502,6 @@ theorem sound {p q k e f : ℕ} (hp : p.Prime) (hq : q.Prime) (op : 2<p)
     have out:=OMA.RankTwoReplay245212.member passes.2 (by omega : e≤f) (by omega : f≤1+Nat.log p (OMA.SmallExponent245212.cap e (k+1) p true))
     simp only [↓reduceIte,he,hc,Bool.not_true,Bool.false_or] at out
     exact OMA.RankTwoMoment245212.point hp op hq pq (by omega) out eqn
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem table {p k : ℕ} (prime : p=3 ∨ p=5 ∨ p=7 ∨ p=11) (lo : 2≤k) (hi : k<2*p) :
     audit p k=true := by
   rcases prime with rfl|rfl|rfl|rfl <;> interval_cases k <;> decide +kernel
@@ -8061,14 +7511,12 @@ section
 namespace OMA.Least3Pair245212
 open Nat Finset ArithmeticFunction OMA.PairSweep245212
 open scoped ArithmeticFunction.sigma
-set_option maxHeartbeats 50000000 in
 theorem at_0 {q e f : ℕ} (hq : q.Prime) (pq : 3<q) (ep : 0<e) (fp : 0<f) :
     OeisA245212.a (2^0*3^e*q^f)≠(σ 1 (2^0*3^e*q^f):ℤ) := by
   by_cases big : 5≤q
   · exact OMA.DyadicEuler245212.pair_small (by decide) hq (by decide) pq ep (u:=3) (v:=5)
       (by decide) (by decide) le_rfl big (by decide +kernel)
   interval_cases q <;> norm_num at *
-set_option maxHeartbeats 50000000 in
 theorem at_1 {q e f : ℕ} (hq : q.Prime) (pq : 3<q) (ep : 0<e) (fp : 0<f) :
     OeisA245212.a (2^1*3^e*q^f)≠(σ 1 (2^1*3^e*q^f):ℤ) := by
   by_cases big : 17≤q
@@ -8087,14 +7535,12 @@ section
 namespace OMA.Least5Pair245212
 open Nat Finset ArithmeticFunction OMA.PairSweep245212
 open scoped ArithmeticFunction.sigma
-set_option maxHeartbeats 50000000 in
 theorem at_0 {q e f : ℕ} (hq : q.Prime) (pq : 5<q) (ep : 0<e) (fp : 0<f) :
     OeisA245212.a (2^0*5^e*q^f)≠(σ 1 (2^0*5^e*q^f):ℤ) := by
   by_cases big : 6≤q
   · exact OMA.DyadicEuler245212.pair_small (by decide) hq (by decide) pq ep (u:=5) (v:=6)
       (by decide) (by decide) le_rfl big (by decide +kernel)
   interval_cases q <;> norm_num at *
-set_option maxHeartbeats 50000000 in
 theorem at_1 {q e f : ℕ} (hq : q.Prime) (pq : 5<q) (ep : 0<e) (fp : 0<f) :
     OeisA245212.a (2^1*5^e*q^f)≠(σ 1 (2^1*5^e*q^f):ℤ) := by
   by_cases big : 6≤q

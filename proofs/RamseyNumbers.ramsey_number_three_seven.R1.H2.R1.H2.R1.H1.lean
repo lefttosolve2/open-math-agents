@@ -1,4 +1,8 @@
 import OMAReductions.R_RamseyNumbers_ramsey_number_three_seven_R1_H2_R1_H2_R1
+set_option maxHeartbeats 50000000 in
+section
+set_option maxRecDepth 50000 in
+section
 
 /-! Building on the R(3,7) reduction and on the extremal method of Graver and
 Yackel (1968), we classify rooted graphs by their independent neighbourhoods.
@@ -9,7 +13,7 @@ For each candidate, assign integer weights to its independent five-sets.
 Each five-set misses the contacts of at most one neighbour of the root,
 yet every contact set misses more than a sixth of the total weight.
 Graph relabellings and all finite inequalities are checked by the kernel.
-The incidence-sum argument follows @TheWaler's R(3,9) reduction. -/
+The incidence-sum argument follows 's R(3,9) reduction. -/
 open SimpleGraph
 namespace OMA.RamseyFinite
 
@@ -175,7 +179,6 @@ private theorem inds_complete {V : Type*} [DecidableEq V] (G : SimpleGraph V) [D
         exact List.mem_toFinset.mpr (h.resolve_left (fun e => ha (e ▸ hx)))
       exact Or.inl ⟨_,ih hn'.2 S hT hI,by simp [ind0,mark,bits,ha]⟩
 
-
 private def countBits : Nat → Nat → Nat
   | 0,_ => 0
   | n+1,x => (x%2) + countBits n (x/2)
@@ -227,7 +230,6 @@ private theorem sizeAt_finset {V : Type*} [DecidableEq V] (G : SimpleGraph V) [D
   simp only [decide_eq_true_eq] at h
   rw [← h, List.toFinset_card_of_nodup (hn.filter _)]
   rfl
-
 
 private def Small {V : Type*} (G : SimpleGraph V) (A : Finset V) (k : Nat) :=
   ∀ I ⊆ A, Gᶜ.IsClique (I : Set V) → I.card < k
@@ -296,7 +298,6 @@ private theorem ok_contacts {V : Type*} [DecidableEq V] (G : SimpleGraph V) [Dec
   simp only [decide_eq_true_eq,List.filter_map,List.length_map]
   change S.card + F.length < k
   simpa only [F, Nat.add_comm S.card] using w
-
 
 private theorem bit_and {α : Type*} (l : List α) (f g : α → Bool) :
     bits (l.map f) &&& bits (l.map g) = bits (l.map fun x => f x && g x) := by
@@ -389,7 +390,6 @@ private theorem traverse_complete (opts : List (Nat × Nat)) (I : List (Nat × N
       (fun x hx => vals x (by simp [hx])) (List.pairwise_cons.mp hs).1 (List.pairwise_cons.mp hs).2
       (by intro u w h; simpa [List.append_assoc] using hg (a::u) w (by simp [h]))
       (by simpa [List.append_assoc] using hf)
-
 
 private def contactsOf {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj] (base front : List V) :=
   front.map fun x => bits (base.map fun y => decide (G.Adj x y))
@@ -601,7 +601,6 @@ private theorem levels_complete {V : Type*} [DecidableEq V] (G : SimpleGraph V) 
       refine ⟨d,List.mem_range.mpr (by omega),List.mem_flatMap.mpr ⟨encode G base,?_,List.mem_map.mpr ⟨_,grown,rfl⟩⟩⟩
       simpa only [show A.card-1-d=B.card by omega] using cls
 
-
 private def swapAt {α : Type*} : Nat → List α → List α
   | 0,x::y::xs => y::x::xs
   | i+1,x::xs => x::swapAt i xs
@@ -668,7 +667,6 @@ private theorem relabel_real {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj
       exact ⟨t,ht.trans (swap_perm ..),by simpa [relabel,encode_length,hi,swap_encode G i l hi] using he⟩
     · simpa [relabel,encode_length,hi] using ih l
 
-
 private theorem degrees_length (g : List Nat) : (degrees g).length=g.length := by
   have step (xs : List Nat) (m : Nat) : (bump m xs).length=xs.length := by
     induction xs generalizing m with | nil => rfl | cons a xs ih => simp [bump,ih]
@@ -715,7 +713,6 @@ private theorem edges_attached (xs b : List Nat) : edges_ (attach xs b) =
     | nil => simp [shifted]
     | cons a ls ih => simp [shifted,edges_,shifted_length,count_shift,ih,Nat.add_assoc]
   simp [attach,edges_,shifted_length,count_full,h,Nat.add_assoc]
-
 
 private def weighted (cost : Nat × Nat → Nat) (xs : List (Nat × Nat)) := (xs.map cost).sum
 
@@ -796,7 +793,6 @@ private theorem cut_contains {k d edgeBound : Nat} {base : List Nat} {opts : Lis
   change weighted (costAt base) xs ≤ edgeBound-edges_ base-d+0
   omega
 
-
 private theorem point_weight (b : List Nat) {a : Nat × Nat} (ha : a∈inds b) :
     countBits b.length a.1=a.2 := by
   induction b generalizing a with
@@ -827,64 +823,6 @@ private theorem parent_low {k d : Nat} {b g : List Nat} (hg : g∈grow k d b) (h
   simp only [List.length_map,List.length_reverse,e,sum'] at he
   change 0+d*(d-1)≤weighted (costAt b) xs at wt
   omega
-
-private def fives (b : List Nat) := ((inds b).filter (fun p=>p.2==5)).map Prod.fst
-private def score (W : List (Nat × Nat)) (x : Nat) := ((W.filter (fun w => x &&& w.1 == 0)).map Prod.snd).sum
-private def weightCheck (b : List Nat) (W : List (Nat × Nat)) (lo : Nat) :=
-  W.all (fun w=>decide (w.1∈fives b)) && (fives b).all (fun x=>decide (lo≤ score W x)) &&
-    decide ((W.map Prod.snd).sum<6*lo)
-
-private theorem score_row (w : Nat × Nat) (W : List (Nat × Nat)) (cs : List Nat) :
-    (cs.map (score (w::W))).sum =
-    (cs.filter (fun x => x &&& w.1 == 0)).length*w.2 + (cs.map (score W)).sum := by
-  induction cs with
-  | nil => simp
-  | cons x cs ih =>
-    by_cases e : x &&& w.1 = 0
-    · simp [score,e,Nat.succ_mul] at ih ⊢
-      omega
-    · simp [score,e] at ih ⊢
-      omega
-
-private theorem pack_bound (b cs : List Nat) (W : List (Nat × Nat))
-    (valid : ∀ w∈W,w.1∈fives b) (good : okContacts 7 (inds b) cs=true) :
-    (cs.map (score W)).sum ≤ (W.map Prod.snd).sum := by
-  induction W with
-  | nil =>
-    have e : score [] = fun _ => 0 := rfl
-    simp [e]
-  | cons w W ih =>
-    have sub := ih (fun q hq => valid q (.tail _ hq))
-    obtain ⟨t,ht,eq⟩ := List.mem_map.mp (valid w (.head _))
-    obtain ⟨ht,sz⟩ := List.mem_filter.mp ht
-    have sz' : t.2=5 := beq_iff_eq.mp sz
-    have n := of_decide_eq_true (List.all_eq_true.mp good t ht)
-    rw [eq,sz'] at n
-    have le1 : (cs.filter (fun x => x &&& w.1 == 0)).length≤1 := by omega
-    have lh := Nat.mul_le_mul_right w.2 le1
-    rw [score_row]
-    simp only [Nat.one_mul,List.map_cons,List.sum_cons] at lh ⊢
-    omega
-
-private theorem pack_lower (cs : List Nat) (W : List (Nat × Nat)) (lo : Nat)
-    (h : ∀ x∈cs,lo≤ score W x) : cs.length*lo≤(cs.map (score W)).sum := by
-  induction cs with
-  | nil => simp
-  | cons x cs ih =>
-    have hh := ih (fun y hy => h y (.tail _ hy))
-    have hx := h x (.head _)
-    simp only [List.length_cons,Nat.succ_mul,List.map_cons,List.sum_cons]
-    omega
-
-private theorem no_packing (b cs : List Nat) (W : List (Nat × Nat)) (lo : Nat)
-    (cert : weightCheck b W lo=true) (len : cs.length=6) (mem : ∀ x∈cs,x∈fives b)
-    (good : okContacts 7 (inds b) cs=true) : False := by
-  obtain ⟨both,total⟩ := Bool.and_eq_true_iff.mp cert
-  obtain ⟨valid,each⟩ := Bool.and_eq_true_iff.mp both
-  have up := pack_bound b cs W (fun w hw => of_decide_eq_true (List.all_eq_true.mp valid w hw)) good
-  have low := pack_lower cs W lo (fun x hx => of_decide_eq_true (List.all_eq_true.mp each x (mem x hx)))
-  rw [len] at low
-  exact (Nat.not_lt_of_ge (low.trans up)) (of_decide_eq_true total)
 
 def Extension (k d : Nat) (b cs : List Nat) : Prop :=
   cs.length = d ∧ (∀ x ∈ cs, x ∈ usable k d b) ∧ okContacts k (inds b) cs = true ∧ cs.Pairwise (·≤·) ∧ (degrees (attach cs b)).all (d≤·)=true
@@ -1020,203 +958,6 @@ theorem rootSplitting {V : Type*} [DecidableEq V] (G : SimpleGraph V) [Decidable
     rw [enc] at gg
     exact ⟨r::front++base, d, encode G base, cs, nodup, cover, hu', by simpa only [show A.card-1-d=B.card by omega] using cls, hcs, gg, enc⟩
 
-theorem classify_by_extension (norm : List Nat → List Nat) (atlas : List (List Nat))
-    (G : SimpleGraph (Fin 23)) [DecidableRel G.Adj]
-    (hnorm : ∀ l : List (Fin 23),
-      ∃ v,v.Perm l ∧ encode G v=norm (encode G l))
-    (classify : ∀ d≤3,∀ b∈levels norm 5 (15-d) 4,∀ cs,Extension 6 d b cs → attach cs b∈grow 6 d b →
-      edges_ (attach cs b)≤33 → norm (attach cs b)∈atlas)
-    (B : Finset (Fin 23))
-    (bc : B.card=16) (internal : (∑ x∈B,(B.filter (G.Adj x)).card)≤66)
-    (ht : G.CliqueFree 3) (small : Small G B 6)
-    (low : B.Nonempty → ∃ x∈B,(B.filter (G.Adj x)).card≤3) :
-    ∃ base : List (Fin 23), base.Nodup ∧ base.toFinset=B ∧ encode G base∈atlas := by
-  classical
-  obtain ⟨vs,d,b,cs,hv,cover,hd,hb,ex,gg,enc⟩ := rootSplitting G ht norm hnorm 5 B
-    (Finset.card_pos.mp (by omega)) 3 small low
-  have re : (degrees (encode G vs)).sum=∑ x∈B,(B.filter (G.Adj x)).card := by
-    have eq : degrees (encode G vs)=vs.map (fun x => (B.filter (G.Adj x)).card) := by
-      rw [degrees_encode]
-      apply List.map_congr_left
-      intro x _
-      rw [sizeAt_finset G hv,cover]
-    rw [eq,← List.sum_toFinset _ hv,cover]
-  have htri : edges_ (attach cs b)≤33 := by rw [enc,energy] at re; omega
-  obtain ⟨ordered,hperm,he⟩ := hnorm vs
-  refine ⟨ordered,hperm.nodup_iff.mpr hv,?_,?_⟩
-  · rw [← cover]
-    ext x
-    exact List.mem_toFinset.trans (hperm.mem_iff.trans List.mem_toFinset.symm)
-  · rw [he,enc]
-    apply classify d hd b _ cs ex gg htri
-    simpa only [bc] using hb
-
-private theorem regular_absurd (norm : List Nat → List Nat) (atlas : List (List Nat))
-    (class16 : ∀ d≤3,∀ b∈levels norm 5 (15-d) 4,∀ cs,Extension 6 d b cs →
-      attach cs b∈grow 6 d b → edges_ (attach cs b)≤33 → norm (attach cs b)∈atlas)
-    (noext : ∀ b∈atlas, ∃ W lo,weightCheck b W lo=true)
-    (G : SimpleGraph (Fin 23)) [DecidableRel G.Adj] (ht : G.CliqueFree 3) (hi : Gᶜ.CliqueFree 7)
-    (reg : ∀ x,G.degree x=6) (r : Fin 23)
-    (w : Fin 23) (hw : w∈Gᶜ.neighborFinset r)
-    (many : 3≤(G.neighborFinset r ∩ G.neighborFinset w).card)
-    (hnorm : ∀ l : List (Fin 23), ∃ l',l'.Perm l ∧ encode G l'=norm (encode G l))
-    (count : let B := Gᶜ.neighborFinset r; B.card=16 ∧ (∑ x∈B,(B.filter (G.Adj x)).card)≤66) : False := by
-  classical
-  let A : Finset (Fin 23) := Finset.univ
-  let N := G.neighborFinset r
-  let B := Gᶜ.neighborFinset r
-  have bc : B.card=16 := count.1
-  have internal : (∑ x∈B,(B.filter (G.Adj x)).card)≤66 := count.2
-  have hreg (x : Fin 23) : (A.filter (G.Adj x)).card=6 := by
-    simpa only [A,← SimpleGraph.neighborFinset_eq_filter,SimpleGraph.card_neighborFinset_eq_degree] using reg x
-  have bound : Small G A 7 := by
-    intro I _ hI
-    by_contra! h
-    exact (hi.mono h) I ⟨hI,rfl⟩
-  have rN : r∉N := by simp [N]
-  have rB : r∉B := by simp [B]
-  have low : B.Nonempty → ∃ x∈B,(B.filter (G.Adj x)).card≤3 := by
-    intro _
-    let C := G.neighborFinset r ∩ G.neighborFinset w
-    let D := B.filter (G.Adj w)
-    have dis : Disjoint C D := by
-      apply Finset.disjoint_left.mpr
-      intro x hC hD
-      have hx := (Finset.mem_inter.mp hC).1
-      have hy := (Finset.mem_filter.mp hD).1
-      exact ((Gᶜ.mem_neighborFinset ..).mp hy).2 ((G.mem_neighborFinset ..).mp hx)
-    have sub : C∪D⊆G.neighborFinset w := by
-      intro x hx
-      rcases Finset.mem_union.mp hx with c|d
-      · exact (Finset.mem_inter.mp c).2
-      · exact (G.mem_neighborFinset ..).mpr (Finset.mem_filter.mp d).2
-    have le := Finset.card_le_card sub
-    rw [Finset.card_union_of_disjoint dis,SimpleGraph.card_neighborFinset_eq_degree,reg w] at le
-    change 3≤C.card at many
-    exact ⟨w,hw,show D.card≤3 by omega⟩
-  have small : Small G B 6 := by
-    intro S hS hI
-    have rn : r∉S := fun h => rB (hS h)
-    have ii : Gᶜ.IsClique (insert r S : Finset (Fin 23)) := by
-      rw [Finset.coe_insert,SimpleGraph.isClique_insert_of_notMem rn]
-      exact ⟨hI,fun x hx => (Gᶜ.mem_neighborFinset ..).mp (hS hx)⟩
-    have h := bound (insert r S) (Finset.subset_univ _) ii
-    rw [Finset.card_insert_of_notMem rn] at h
-    omega
-  obtain ⟨base,hbn,hb,ab⟩ := classify_by_extension norm atlas G hnorm class16 B bc internal ht small low
-  obtain ⟨front,hfn,hf,sorted_⟩ := sorted_neigh G N base
-  have ha (x) (hx : x∈front) : G.Adj r x := (G.mem_neighborFinset ..).mp (show x∈N from hf ▸ List.mem_toFinset.mpr hx)
-  have hnot (x) (hx : x∈base) : ¬G.Adj r x := ((Gᶜ.mem_neighborFinset ..).mp (show x∈B from hb ▸ List.mem_toFinset.mpr hx)).2
-  have dl : front.length=6 := by rw [← List.toFinset_card_of_nodup hfn,hf]; exact reg r
-  have nodup : (r::front++base).Nodup := by
-    apply List.nodup_cons.mpr
-    constructor
-    · change r ∉ front++base
-      rw [List.mem_append,not_or]
-      exact ⟨fun h => rN (hf ▸ List.mem_toFinset.mpr h), fun h => rB (hb ▸ List.mem_toFinset.mpr h)⟩
-    · exact List.nodup_append.mpr ⟨hfn,hbn,fun x hx y hy e => hnot y hy (e ▸ ha x hx)⟩
-  have cover : (r::front++base).toFinset=A := by
-    ext x
-    simp only [List.toFinset_cons,List.toFinset_append,hf,hb,B,N,Finset.mem_insert,Finset.mem_union,
-      SimpleGraph.mem_neighborFinset,SimpleGraph.compl_adj,A,Finset.mem_univ,iff_true]
-    by_cases e : x=r <;> by_cases a : G.Adj r x <;> grind
-  have hcount (x) (hx : x∈front) : 6≤ sizeAt G base x+1 ∧ sizeAt G base x+1 < 7 := by
-    have adj := ha x hx
-    have eq : A.filter (G.Adj x)=insert r (B.filter (G.Adj x)) := by
-      ext y
-      simp only [A,B,Finset.mem_filter,Finset.mem_insert,Finset.mem_univ,true_and,SimpleGraph.mem_neighborFinset,SimpleGraph.compl_adj]
-      constructor
-      · intro xy
-        by_cases e : y=r
-        · exact Or.inl e
-        · refine Or.inr ⟨⟨Ne.symm e,fun ra => ?_⟩,xy⟩
-          exact G.isIndepSet_neighborSet_of_triangleFree ht r adj ra xy.ne xy
-      · rintro (rfl|⟨_,xy⟩)
-        · exact adj.symm
-        · exact xy
-    have rn : r∉B.filter (G.Adj x) := fun h => rB (Finset.mem_filter.mp h).1
-    have mm := hreg x
-    rw [eq,Finset.card_insert_of_notMem rn] at mm
-    rw [sizeAt_finset G hbn,hb]; omega
-  let cs := contactsOf G base front
-  have inc (a) (hh : a∈cs) : a∈fives (encode G base) := by
-    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hh
-    let S := base.toFinset.filter (G.Adj x)
-    have ind := inds_complete G base hbn S (Finset.filter_subset ..) (neighbors_small G ht _ x)
-    have sz := hcount x hx
-    rw [sizeAt_finset G hbn] at sz
-    have five : S.card=5 := by change (base.toFinset.filter (G.Adj x)).card=5; omega
-    apply List.mem_map.mpr
-    refine ⟨_,List.mem_filter.mpr ⟨ind,by simp [five]⟩,?_⟩
-    exact (row_mark G base x).symm
-  have indep : Gᶜ.IsClique (front.toFinset : Set (Fin 23)) := by
-    rw [G.isClique_compl]
-    intro x hx y hy e
-    exact G.isIndepSet_neighborSet_of_triangleFree ht r (ha x (List.mem_toFinset.mp hx)) (ha y (List.mem_toFinset.mp hy)) e
-  have on : (front++base).toFinset⊆A := Finset.subset_univ _
-  have ok := ok_contacts G A 7 bound front base (List.nodup_cons.mp nodup).2 on indep
-  have len : cs.length=6 := by simp [cs,contactsOf,dl]
-  obtain ⟨W,lo,cert⟩ := noext _ ab
-  exact no_packing _ _ W lo cert len inc ok
-
-theorem regular_non_neighbors (G : SimpleGraph (Fin 23)) [DecidableRel G.Adj]
-    (ht : G.CliqueFree 3) (regular : ∀ i, G.degree i = 6) (v : Fin 23) :
-    let B := Gᶜ.neighborFinset v
-    B.card = 16 ∧ (∑ i ∈ B, (B.filter (G.Adj i)).card) ≤ 66 := by
-  classical
-  let U : Finset (Fin 23) := Finset.univ
-  let N := G.neighborFinset v
-  let B := Gᶜ.neighborFinset v
-  change B.card = 16 ∧ _
-  constructor
-  · change Gᶜ.degree v = 16
-    rw [G.degree_compl, Fintype.card_fin, regular]
-  let W (S T : Finset (Fin 23)) := ∑ i ∈ S, ∑ j ∈ T, (if G.Adj i j then 1 else 0 : ℕ)
-  have sym (S T) : W S T = W T S := by
-    unfold W
-    rw [Finset.sum_comm]
-    simp only [G.adj_comm]
-  have split (S T) : W S T + W Sᶜ T = W U T := Finset.sum_add_sum_compl S _
-  have total (S) : W S U = 6 * S.card := by
-    have h : W S U = ∑ i ∈ S, G.degree i := by
-      unfold W U
-      simp [SimpleGraph.degree, SimpleGraph.neighborFinset_eq_filter]
-    simpa [regular, Nat.mul_comm] using h
-  have bsub : B ⊆ Nᶜ := by
-    intro i h
-    exact Finset.mem_compl.mpr fun hn => ((Gᶜ.mem_neighborFinset _ _).mp h).2
-      ((G.mem_neighborFinset _ _).mp hn)
-  have inc (S T V : Finset (Fin 23)) (h : S ⊆ T) : W S V ≤ W T V :=
-    Finset.sum_le_sum_of_subset_of_nonneg h (by intros; omega)
-  have hsub : W B B ≤ W Nᶜ Nᶜ :=
-    (inc B Nᶜ B bsub).trans ((sym Nᶜ B) ▸ inc B Nᶜ Nᶜ bsub)
-  have zero : W N N = 0 := by
-    apply Finset.sum_eq_zero
-    intro i hi
-    apply Finset.sum_eq_zero
-    intro j hj
-    have hh : ¬ G.Adj i j := by
-      intro edge
-      exact G.isIndepSet_neighborSet_of_triangleFree ht v
-        ((G.mem_neighborFinset _ _).mp hi) ((G.mem_neighborFinset _ _).mp hj) edge.ne edge
-    simp [hh]
-  have a := split N U
-  have b := split N N
-  have c := split N Nᶜ
-  have s1 := sym Nᶜ U
-  have s2 := sym N U
-  have s3 := sym Nᶜ N
-  have nc : N.card = 6 := regular v
-  have uc : U.card = 23 := by simp [U]
-  have t1 := total U
-  have t2 := total N
-  have count : W B B ≤ 66 := by omega
-  have eqn : W B B = ∑ i ∈ B, (B.filter (G.Adj i)).card := by
-    unfold W
-    exact Finset.sum_congr rfl fun i _ => Finset.sum_boole (R := ℕ) (G.Adj i) B
-  exact eqn ▸ count
-
-
 private structure Move where
   source : List Nat
   target : List Nat
@@ -1233,195 +974,106 @@ private def mkMove (n s t l p : Nat) (h : relabel (nibbles l p) (decodeRows n s)
 private def trivialMove : Move := ⟨[],[],[],rfl⟩
 private def keyRows (xs : List Nat) := xs.foldl (fun n x => (65599*n+x)%4294967291) 0
 
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit8_0 (k : Nat) : Move := (if k < 0x96e98a3a then (if k < 0x78b32d61 then (if k < 0x5a7cd088 then mkMove 8 0xc8e4803 0xc8cc103 6 0x564345 (by decide +kernel) else mkMove 8 0xc8e0c03 0xc8cc103 9 0x564534561 (by decide +kernel)) else (if k < 0x926f7a64 then mkMove 8 0xc8e2c03 0xc8d2603 8 0x56453456 (by decide +kernel) else mkMove 8 0xc8d2203 0xc8cc103 2 0x53 (by decide +kernel))) else (if k < 0xcd8ae691 then (if k < 0xb50c23a0 then mkMove 8 0xc8e4c03 0xc8d2603 10 0x6564563456 (by decide +kernel) else mkMove 8 0xc8e2403 0xc8cc103 4 0x5634 (by decide +kernel)) else (if k < 0xe5f5e60f then mkMove 8 0xc8e4903 0xc8d2603 4 0x6453 (by decide +kernel) else mkMove 8 0xc8e2603 0xc8d2603 2 0x64 (by decide +kernel))))
 
 private def orbit8 (k : Nat) : Move := orbit8_0 k
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit4_0 (k : Nat) : Move := mkMove 4 0x31 0x29 1 0x2 (by decide +kernel)
 
 private def orbit4 (k : Nat) : Move := orbit4_0 k
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit13_0 (k : Nat) : Move := mkMove 13 0x3233040e4618c424800f 0x3233040e4a24c223000f 2 0x75 (by decide +kernel)
 
 private def orbit13 (k : Nat) : Move := orbit13_0 k
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit12_0 (k : Nat) : Move := (if k < 0x1751cedf then (if k < 0x8e8d422 then (if k < 0x38448c0 then (if k < 0xc47db3 then mkMove 12 0x3233040e4618c0007 0x3233040e45240c007 27 0x9a89789a6789a56789a456789a2 (by decide +kernel) else mkMove 12 0x3233040e2618c0007 0x3233040e45840c007 27 0x9a89789a6789a56789a456789a2 (by decide +kernel)) else (if k < 0x89e3e88 then mkMove 12 0x3234980e5224c2007 0x3234980e261862007 29 0xa9a89a7896789a56789a456789a12 (by decide +kernel) else mkMove 12 0x3233040e25840c007 0x3233040e45240c007 3 0xa82 (by decide +kernel))) else (if k < 0x14f22115 then (if k < 0x13dbd503 then mkMove 12 0x3233040e05840c007 0x3233040e45040c007 3 0xa82 (by decide +kernel) else mkMove 12 0x3233040e492484007 0x3233040e45840c007 32 0x9a89789a678567845634523123450123 (by decide +kernel)) else (if k < 0x15874c49 then mkMove 12 0x3233040e45848c007 0x3233040e45248c007 36 0xa86453456789a23456789a1230123456789a (by decide +kernel) else mkMove 12 0x3233040e05848c007 0x3233040e45240c007 36 0xa86453456789a23456789a1230123456789a (by decide +kernel)))) else (if k < 0x25b39e4d then (if k < 0x1cdc718f then (if k < 0x1addeb62 then mkMove 12 0x3234980e5224c0007 0x3234980e24c40c007 28 0xa9a89a7896789a56789a456789a2 (by decide +kernel) else mkMove 12 0x3233040e4a24c4007 0x3233040e45248c007 34 0xa896745345678923456789a10123456789 (by decide +kernel)) else (if k < 0x1db06cf7 then mkMove 12 0x3234980e461892007 0x3234980e261862007 3 0x975 (by decide +kernel) else mkMove 12 0x2991074a89489800f 0x3233032631889400f 33 0xa9786756345623456789123456789a012 (by decide +kernel))) else (if k < 0x4197de9d then (if k < 0x2eab7181 then mkMove 12 0x3233040e411882007 0x3233040e45040c007 26 0x9a89789a678956789a45678912 (by decide +kernel) else mkMove 12 0x3233040e4a24c2007 0x3233040e25848c007 26 0x9a89789a6789a56789a456789a (by decide +kernel)) else (if k < 0x4278f7a0 then mkMove 12 0x3234980e4618c2007 0x3234980e2618c2007 3 0x975 (by decide +kernel) else mkMove 12 0x3233040e4a24c0007 0x3233040e45240c007 29 0xa9a89a789a6789a56789a456789a2 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit12_1 (k : Nat) : Move := (if k < 0x5d89bb2b then (if k < 0x54fb73c7 then (if k < 0x4cfc13b5 then (if k < 0x455896d0 then mkMove 12 0x3233040e41248c007 0x3233040e45840c007 27 0x9a89789a678956789a456789212 (by decide +kernel) else mkMove 12 0x3233040e4a248c007 0x3233040e25848c007 6 0xa86421 (by decide +kernel)) else (if k < 0x53e527b5 then mkMove 12 0x3234980e45240c007 0x3234980e24c40c007 3 0x975 (by decide +kernel) else mkMove 12 0x3233040e452484007 0x3233040e45240c007 21 0x9a8678943456234101234 (by decide +kernel))) else (if k < 0x55affa56 then (if k < 0x556564bc then mkMove 12 0x3233040e41848c007 0x3233040e45240c007 27 0x9a89789a678956789a456789212 (by decide +kernel) else mkMove 12 0x3234980e4618c0007 0x3233040e45248c007 42 0xa89a78675678456783456782345671234560123456 (by decide +kernel)) else (if k < 0x5d3f2591 then mkMove 12 0x3234980e2618c0007 0x3233040e45248c007 43 0xa89a786756784567834567892345671234501234567 (by decide +kernel) else mkMove 12 0x3234980e45840c007 0x3233040e45248c007 47 0xa89786756789a4567893456782345678123456780123456 (by decide +kernel)))) else (if k < 0x6379ba78 then (if k < 0x62e48f44 then (if k < 0x5dd450c5 then mkMove 12 0x3234980e25840c007 0x3233040e45248c007 48 0xa89786756789a45678934567234567812345678901234567 (by decide +kernel) else mkMove 12 0x3234980e05840c007 0x3233040e45840c007 19 0x9a89789a54534523450 (by decide +kernel)) else (if k < 0x63546fab then mkMove 12 0x3233040e498812007 0x3233040e45840c007 2 0x64 (by decide +kernel) else mkMove 12 0x3233040e198812007 0x3233040e45240c007 5 0xa8642 (by decide +kernel))) else (if k < 0x6b37707e then (if k < 0x665d25e4 then mkMove 12 0x3233040e098812007 0x3233040e45040c007 5 0xa8642 (by decide +kernel) else mkMove 12 0x3233040e461882007 0x3233040e45240c007 32 0xa8645345678923456789a10123456789 (by decide +kernel)) else (if k < 0x6f83076b then mkMove 12 0x3233040e1a04c4007 0x3233040e45240c007 23 0x9a896789a45345234120123 (by decide +kernel) else mkMove 12 0x3233040e498892007 0x3233040e45248c007 38 0xa8967453456789a23456789a1230123456789a (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit12_2 (k : Nat) : Move := (if k < 0x94ebc9ec then (if k < 0x8e22e79d then (if k < 0x7f04f69d then (if k < 0x7018329f then mkMove 12 0x3233040e198892007 0x3233040e25848c007 2 0x64 (by decide +kernel) else mkMove 12 0x3233040e098892007 0x3233040e45240c007 38 0xa8967453456789a23456789a1230123456789a (by decide +kernel)) else (if k < 0x811e43cd then mkMove 12 0x3233040e1a04c2007 0x3233040e45840c007 32 0x9a878967856745634523412345601234 (by decide +kernel) else mkMove 12 0x3233040e2608c4007 0x3233040e45840c007 30 0x9a8789678567456345234123450123 (by decide +kernel))) else (if k < 0x93ee7a67 then (if k < 0x92d27cbc then mkMove 12 0x3233032629889800f 0x3233032631889400f 6 0xa82312 (by decide +kernel) else mkMove 12 0x3233040e1a04c0007 0x3233040e45040c007 26 0x9a89789a6789a56789a456789a (by decide +kernel)) else (if k < 0x948eaf4c then mkMove 12 0x3233040e412484007 0x3233040e45040c007 28 0xa9a89a789a678956789a45678912 (by decide +kernel) else mkMove 12 0x3233040e4a2484007 0x3233040e45240c007 34 0xa896745345678923456789a10123456789 (by decide +kernel)))) else (if k < 0xa28b221d then (if k < 0x99a30c40 then (if k < 0x95dcdd63 then mkMove 12 0x3233040e2608c2007 0x3233040e45240c007 25 0x9a896789a4534562341201234 (by decide +kernel) else mkMove 12 0x3234980e2610c2007 0x3234980e261842007 28 0xa9a89a7896789a56789a456789a1 (by decide +kernel)) else (if k < 0x9ce5b86a then mkMove 12 0x3234980e4628c2007 0x3234980e261862007 27 0xa989a789a6789a56789456789a1 (by decide +kernel) else mkMove 12 0x3234980e45040c007 0x3233040e45240c007 16 0x9a87894534523450 (by decide +kernel))) else (if k < 0xa8b9500b then (if k < 0xa5a0f8e4 then mkMove 12 0x3233040e490812007 0x3233040e45040c007 2 0x64 (by decide +kernel) else mkMove 12 0x3233040e491882007 0x3233040e45240c007 19 0x9a86789434523410123 (by decide +kernel)) else (if k < 0xa9aa6382 then mkMove 12 0x3233040e2608c0007 0x3233040e45040c007 28 0xa9a89a789a6789a56789a456789a (by decide +kernel) else mkMove 12 0x3234980e2610c0007 0x3233040e45240c007 28 0xa8978456789a3456789234567890 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit12_3 (k : Nat) : Move := (if k < 0xdcd6e0dd then (if k < 0xc7f0f4e7 then (if k < 0xbb48a287 then (if k < 0xaf8c5a1d then mkMove 12 0x3234980e4628c0007 0x3234980e24c40c007 26 0xa989a789a6789a56789456789a (by decide +kernel) else mkMove 12 0x3233040e458892007 0x3233040e25848c007 26 0x9a89789a678956789a45678912 (by decide +kernel)) else (if k < 0xc4a5bc82 then mkMove 12 0x3234980e461882007 0x3234980e261842007 3 0x975 (by decide +kernel) else mkMove 12 0x3233040e49248c007 0x3233040e45248c007 3 0x641 (by decide +kernel))) else (if k < 0xd8dedbd6 then (if k < 0xd4e8ce5e then mkMove 12 0x3233040e461892007 0x3233040e25848c007 4 0xa821 (by decide +kernel) else mkMove 12 0x3233040e49848c007 0x3233040e25848c007 28 0xa9a89a789a678956789a45678912 (by decide +kernel)) else (if k < 0xd9297170 then mkMove 12 0x3233040e4618c4007 0x3233040e25848c007 28 0xa9a89a789a6789a56789a456789a (by decide +kernel) else mkMove 12 0x3233040e2618c4007 0x3233040e45248c007 7 0xa864212 (by decide +kernel)))) else (if k < 0xecac61f5 then (if k < 0xe7bdf95f then (if k < 0xe5aa4b96 then mkMove 12 0x3234980e24840c007 0x3233040e45240c007 13 0x9a78453452340 (by decide +kernel) else mkMove 12 0x3233040e451882007 0x3233040e45840c007 34 0x9a89789a67856784563452312345601234 (by decide +kernel)) else (if k < 0xe98cb0f5 then mkMove 12 0x3234980e1a04c0007 0x3233040e45840c007 23 0x8456789a345678923456780 (by decide +kernel) else mkMove 12 0x3234980e4608c2007 0x3234980e261842007 27 0xa989a789a6789a56789456789a1 (by decide +kernel))) else (if k < 0xef95accf then (if k < 0xecf6f78f then mkMove 12 0x3233040e4618c2007 0x3233040e45248c007 32 0xa8645345678923456789a10123456789 (by decide +kernel) else mkMove 12 0x3233040e2618c2007 0x3233040e45248c007 4 0xa821 (by decide +kernel)) else (if k < 0xfa964fc0 then mkMove 12 0x3233040e418892007 0x3233040e45240c007 29 0xa9a89a789a678956789a456789212 (by decide +kernel) else mkMove 12 0x3233040e491812007 0x3233040e45240c007 2 0x64 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit12_4 (k : Nat) : Move := mkMove 12 0x3234980e4608c0007 0x3233040e45240c007 27 0xa89a7456789a345678923456780 (by decide +kernel)
 
 private def orbit12 (k : Nat) : Move := (if k < 0x6ff2e7d2 then (if k < 0x44b861eb then orbit12_0 k else orbit12_1 k) else (if k < 0xad70925f then orbit12_2 k else (if k < 0xfd5a3714 then orbit12_3 k else orbit12_4 k)))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit7_0 (k : Nat) : Move := (if k < 0x51256a35 then (if k < 0x1518d17e then (if k < 0x8ab5aad then (if k < 0x6cbb84b then mkMove 7 0x191c41 0x191981 4 0x4523 (by decide +kernel) else mkMove 7 0x14cc03 0x14c883 5 0x23450 (by decide +kernel)) else (if k < 0x14c70dfc then mkMove 7 0x14c283 0x14c883 11 0x32341230123 (by decide +kernel) else mkMove 7 0x191a41 0x191981 2 0x42 (by decide +kernel))) else (if k < 0x29d45961 then (if k < 0x24b051a2 then mkMove 7 0x14ca03 0x10d283 12 0x234512012345 (by decide +kernel) else mkMove 7 0x191c81 0x191981 6 0x453234 (by decide +kernel)) else (if k < 0x414a8408 then mkMove 7 0x19c203 0x14c883 15 0x434523451230123 (by decide +kernel) else mkMove 7 0x191881 0x191841 2 0x42 (by decide +kernel)))) else (if k < 0x8c12a280 then (if k < 0x72ae89e4 then (if k < 0x6f6a2487 then mkMove 7 0x19a083 0x14c883 18 0x434523451234012345 (by decide +kernel) else mkMove 7 0x191b01 0x191981 8 0x45342345 (by decide +kernel)) else (if k < 0x7db73dba then mkMove 7 0x19ca03 0x14cc83 13 0x3423451230123 (by decide +kernel) else mkMove 7 0x191901 0x191841 4 0x4523 (by decide +kernel))) else (if k < 0x9a5fbbb3 then (if k < 0x8d74355c then mkMove 7 0x14d483 0x14ca83 7 0x5453451 (by decide +kernel) else mkMove 7 0x10cb03 0x10d283 2 0x51 (by decide +kernel)) else (if k < 0x9c3f5e15 then mkMove 7 0x14d283 0x14ca83 12 0x545342123012 (by decide +kernel) else mkMove 7 0x14c903 0x10d283 8 0x52312012 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit7_1 (k : Nat) : Move := (if k < 0xe2d9cb3b then (if k < 0xb0fae5f8 then (if k < 0xa8acd4e6 then mkMove 7 0x19c303 0x14cc83 10 0x3234123012 (by decide +kernel) else mkMove 7 0x14d083 0x14c883 16 0x3423451234501234 (by decide +kernel)) else (if k < 0xbf71092a then mkMove 7 0x19c103 0x14c883 16 0x4345234512301234 (by decide +kernel) else mkMove 7 0x199083 0x14c883 19 0x4345234512345012345 (by decide +kernel))) else (if k < 0xf690b11e then (if k < 0xe84397eb then mkMove 7 0x19b083 0x14cc83 16 0x3423451234012345 (by decide +kernel) else mkMove 7 0x191c01 0x191841 8 0x45342345 (by decide +kernel)) else (if k < 0xf9d5167b then mkMove 7 0x191a01 0x191841 6 0x453234 (by decide +kernel) else mkMove 7 0x19c903 0x14cc83 14 0x34234512301234 (by decide +kernel))))
 
 private def orbit7 (k : Nat) : Move := (if k < 0xa2adccc5 then orbit7_0 k else orbit7_1 k)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_0 (k : Nat) : Move := (if k < 0x823fa85 then (if k < 0x63204f3 then (if k < 0x5a8fbb5 then (if k < 0x482c763 then mkMove 16 0xc8cc103916103001e20a084c100007 0xc8cc103916103001e4112088420007 5 0xec621 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003c1900220003 0xc8cc10392893088c003d0820060003 28 0xdecdbcde9789a678545678345678 (by decide +kernel)) else (if k < 0x5e5a0e2 then mkMove 16 0xc8cc103916103001e4111848040007 0xc8cc103914103001cc8430401c0007 85 0xedecdebcdeabc9abc89a786789a56789abc456789abc3456789abc23456789abc1234567890123456789a (by decide +kernel) else mkMove 16 0xc8cc103914103001e24a090c400007 0xc8cc103914103001d204c8410c0007 60 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde2 (by decide +kernel))) else (if k < 0x7b23fa9 then (if k < 0x7a99613 then mkMove 16 0xc8cc10392893088c003e200c080003 0xc8cc10392893088c003d0820060003 57 0xdebabc9abcde89abcd786789abc56789abc456789abcde3456789abc1 (by decide +kernel) else mkMove 16 0xc8cc103914103001e0198280c20007 0xc8cc103914103001e30488401c0007 16 0xdecbcd8978967842 (by decide +kernel)) else (if k < 0x7fc8e80 then mkMove 16 0xc8cc103914903001e3008384020007 0xc8cc103914103001cc842441180007 100 0xdecdbcdeabcd9abcde89abcde789abcde67856789abc456789abcd34567823456789abcd123456789abcde0123456789abcd (by decide +kernel) else mkMove 16 0xc8cc10392893088c003d1800220003 0xc8cc10392893088c003d0820060003 36 0xcbcde9abcd8789abc6789abc567843456789 (by decide +kernel)))) else (if k < 0x970068d then (if k < 0x900ea5e then (if k < 0x8e7d7fe then mkMove 16 0xc8cc10392893088c003e2400480003 0xc8cc10392893088c003d0820060003 42 0xcbcde9abcde89a789abc6789ab567894563456789a (by decide +kernel) else mkMove 16 0xc8cc103914103001cc902441180007 0xc8cc103914103001d244c841080007 75 0xecdbc89abcde789abc6789abcde4563456789abcd234567123456789abcde0123456789abcd (by decide +kernel)) else (if k < 0x90b6314 then mkMove 16 0xc8cc103914103001cc8024411c0007 0xc8cc103914103001cc8430401c0007 39 0xecabc989abc789abc6789abc56789456789a212 (by decide +kernel) else mkMove 16 0xc8cc103914103001e3008444180007 0xc8cc103914103001cc0430401c0007 68 0xdecdabcde8789a67854567893456789abcd23456789abcde1234560123456789abcd (by decide +kernel))) else (if k < 0xbf88518 then (if k < 0x9ad742a then mkMove 16 0xc8cc103914903001e0098288420007 0xc8cc103914903001e00588401c0007 67 0xedecdbcdabcde9abcd89abcde789abcde67856789abcd42345123456789abcde012 (by decide +kernel) else mkMove 16 0xc8cc103914103001e30188440c0007 0xc8cc103914103001e20588401c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel)) else (if k < 0xcbd2cc6 then mkMove 16 0xc8cc103914103001d204c8010c0007 0xc8cc103914103001e20488401c0007 37 0xecabc989abc789abc6789abc56789456789a1 (by decide +kernel) else mkMove 16 0xc8cc103914903001e2018284420007 0xc8cc103914903001e18580400c0007 54 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc12 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_1 (k : Nat) : Move := (if k < 0x104a80fa then (if k < 0xde786b9 then (if k < 0xd493b18 then (if k < 0xd22c0fc then mkMove 16 0xc8cc103914103001d044c181880007 0xc8cc103914103001e30484401c0007 58 0xecdab8789abc6789abc5456789a345678923456123456789a012345678 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003c8420840003 0xc8cc10392893088c003d0820060003 28 0xedcdeabcd8786789567894534567 (by decide +kernel)) else (if k < 0xdb444bb then mkMove 16 0xc8cc103916103001e4090280c20007 0xc8cc103914103001e30488401c0007 78 0xdecbcdabc9ab89a789a656789abc456789abc3456789abc23456789abc1234567890123456789a (by decide +kernel) else mkMove 16 0xc8cc103914103001e182048c500007 0xc8cc103914103001cc842441180007 35 0xdecdbcdeabc9abc89a789656789a4567821 (by decide +kernel))) else (if k < 0xfd525ef then (if k < 0xe708857 then mkMove 16 0xc8cc103914103001e186008c100007 0xc8cc103914103001cc0430401c0007 78 0xdecdbcdeabcde9abcde89abcde789abcde656789abc4567834562345678123456789abcd012345 (by decide +kernel) else mkMove 16 0xc8cc103914103001e31104440c0007 0xc8cc103914103001d204c8401c0007 34 0xdecdbcdeabcd9abcde87856789abcd4521 (by decide +kernel)) else (if k < 0xfff015e then mkMove 16 0xc8cc10392893088c003e4048800003 0xc8cc10392893088c003d0820060003 54 0xdbcab9abcde89abcd789a6789abc56789ab456789abcd3456789ab (by decide +kernel) else mkMove 16 0xc8cc103914103001e3008b04220007 0xc8cc103914103001e30484401c0007 44 0xecdeabc8789678545678934567892345678123401234 (by decide +kernel)))) else (if k < 0x1407d25a then (if k < 0x11f785dc then (if k < 0x10eaf40f then mkMove 16 0xc8cc103914103001e0818a01240007 0xc8cc103914103001cc8420401c0007 34 0xdecdbcdeabc9abc89a789656789a456782 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4111808240007 0xc8cc103914103001cc0430401c0007 35 0xdecabcd8789678545673456234512340123 (by decide +kernel)) else (if k < 0x135a1887 then mkMove 16 0xc8cc103916103001e204c801140007 0xc8cc103914103001d204c8410c0007 79 0xedcdebcdeabc9abc89a7678956789a4567893456789abcde23456789abc1234560123456789abcd (by decide +kernel) else mkMove 16 0xc8cc103914103001e24a090c100007 0xc8cc103914103001d204c8401c0007 60 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde2 (by decide +kernel))) else (if k < 0x1798c033 then (if k < 0x174b57ff then mkMove 16 0xc8cc103914103001e3018444080007 0xc8cc103914103001cc8420401c0007 54 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc12 (by decide +kernel) else mkMove 16 0xc8cc103916103001e0198080c20007 0xc8cc103914103001e30488401c0007 80 0xdecdbcdeabc9abc89a789a656789abc456789abc3456789abc23456789ab1234567890123456789a (by decide +kernel)) else (if k < 0x19104b22 then mkMove 16 0xc8cc103914103001e4818a01240007 0xc8cc103914103001cc8430401c0007 34 0xdecdbcdeabc9abc89a789656789a456782 (by decide +kernel) else mkMove 16 0xc8cc103914103001d244c801180007 0xc8cc103914103001e304c0401c0007 37 0xecabc989abc789abc6789abc56789456789a1 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_2 (k : Nat) : Move := (if k < 0x2710d847 then (if k < 0x219d5d7a then (if k < 0x2000ca42 then (if k < 0x1f58a4f4 then mkMove 16 0xc8cc103914903001e1818840240007 0xc8cc103914903001e0858840140007 43 0xedecdebcdabcde9ab89abc6789a5456783452345670 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e3004080003 0xc8cc10392893088c003d0820060003 45 0xecdbab9abc89ab789abc6789a567456789abc3456789a (by decide +kernel)) else (if k < 0x202b0057 then mkMove 16 0xc8cc103914103001e300c444180007 0xc8cc103914103001cc4430401c0007 68 0xdecdabcde8789a67854567893456789abcd23456789abcde1234560123456789abcd (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e008c200003 0xc8cc10392893088c003d0820060003 44 0xebc9ab89789abc6789abc56789abcde453456789abc1 (by decide +kernel))) else (if k < 0x268fb678 then (if k < 0x23b53f4b then mkMove 16 0xc8cc103914103001e4192088420007 0xc8cc103914103001d204c8410c0007 16 0xdecbcd8978967842 (by decide +kernel) else mkMove 16 0xc8cc103914103001d044c901880007 0xc8cc103914103001e304c0401c0007 34 0xdecdbcdeabcd9abcde87856789abcd4512 (by decide +kernel)) else (if k < 0x26ecf4ad then mkMove 16 0xc8cc10392893088c003c2440480003 0xc8cc10392893088c003d0820060003 24 0xdecbcd789675674567834567 (by decide +kernel) else mkMove 16 0xc8d2603893103001e10580400c0007 0xc8cc103914903001e2098280420007 36 0xecdbc89abcde789abcd6789abcd534523450 (by decide +kernel)))) else (if k < 0x30555bb5 then (if k < 0x2d4eedb6 then (if k < 0x2c3a8918 then mkMove 16 0xc8cc10392893088c003cc041800003 0xc8cc10392893088c003d0820060003 43 0xabc989abc789abcd678956789ab456789a3456789ab (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e4008180003 0xc8cc10392893088c003d0820060003 45 0xedcbcabcd9a89abc6789a56789abc456789abcde34561 (by decide +kernel)) else (if k < 0x2f2d80cc then mkMove 16 0xc8cc103914103001cc8030411c0007 0xc8cc103914103001cc8424401c0007 39 0xecabc989abc789abc6789abc56789456789a212 (by decide +kernel) else mkMove 16 0xc8cc103914103001e3018446080007 0xc8cc103914103001cc8424401c0007 54 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc12 (by decide +kernel))) else (if k < 0x31221f0b then (if k < 0x30a86e47 then mkMove 16 0xc8cc103914103001e4190080c20007 0xc8cc103914103001cc8420401c0007 15 0xdecbcd897896784 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003d3202000003 0xc8cc10392893088c003c03c0010003 43 0xecbc9abc8789abc6789ab56789abcd45673456789ab (by decide +kernel)) else (if k < 0x316c740e then mkMove 16 0xc8cc103914103001d044c9010c0007 0xc8cc103914103001e30580401c0007 34 0xdecdbcdeabcd9abcde87856789abcd4512 (by decide +kernel) else mkMove 16 0xc8cc103914103001cc0430411c0007 0xc8cc103914103001cc842441180007 39 0x8978967843456789a2345612345678012345678 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_3 (k : Nat) : Move := (if k < 0x390cad76 then (if k < 0x36494806 then (if k < 0x3539a520 then (if k < 0x35240c26 then mkMove 16 0xc8cc103916103001e0098280c20007 0xc8cc103914103001cc8430401c0007 77 0xdecbcdabc9ab89a789a656789abc456789abc3456789abc23456789ab1234567890123456789a (by decide +kernel) else mkMove 16 0xc8cc103916103001cc802441180007 0xc8cc103914103001d244c901080007 75 0xecdbc89abcde789abc6789abcde4563456789abcd234567123456789abcde0123456789abcd (by decide +kernel)) else (if k < 0x35839e8b then mkMove 16 0xc8cc10392893088c003e40c8000003 0xc8cc10392893088c003c03c0010003 37 0xecdb9789abcd656456789abcde3456789abcd (by decide +kernel) else mkMove 16 0xc8cc103914103001e1918801240007 0xc8cc103914103001e24488401c0007 33 0xdecdbcdeabc9abc89a789656789a45678 (by decide +kernel))) else (if k < 0x38f18e3e then (if k < 0x36b9526a then mkMove 16 0xc8cc103914103001e244c801180007 0xc8cc103914103001e30484401c0007 67 0xdecabcd89789a67854567893456789abcd23456789abcde1234560123456789abcd (by decide +kernel) else mkMove 16 0xc8cc103916103001d30440401c0007 0xc8cc103914103001d244c841080007 48 0xdecdabcde9abcde8978956789abcde45673423456789ab01 (by decide +kernel)) else (if k < 0x38fe176e then mkMove 16 0xc8cc103914103001e4192488400007 0xc8cc103914103001d244c841080007 16 0xdecbcd8978967842 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4112488420007 0xc8cc103914103001e30488401c0007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel)))) else (if k < 0x3e9cea30 then (if k < 0x3951a058 then (if k < 0x392c3da8 then mkMove 16 0xc8cc10392893088c003cc400840003 0xc8cc10392893088c003d0820060003 54 0xecdebca9abcde89abcde789abc6789abcde56456789a3456789abc (by decide +kernel) else mkMove 16 0xc8cc103914103001e20488411c0007 0xc8cc103914103001d204c8410c0007 37 0xecabc989abc789abc6789abc56789456789a1 (by decide +kernel)) else (if k < 0x3bd00f4c then mkMove 16 0xc8cc10392893088c003e1084200003 0xc8cc10392893088c003d0820060003 39 0xedcdebabcd9abcde8789abcd5678456789abc34 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4192080c20007 0xc8cc103914103001d204c8401c0007 16 0xdecbcd8978967842 (by decide +kernel))) else (if k < 0x40a0545d then (if k < 0x3fbc1f33 then mkMove 16 0xc8cc103914103001cc803301220007 0xc8cc103914103001cc4430401c0007 38 0xa8789678545678934567892345678123401234 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4112488500007 0xc8cc103914103001e30484401c0007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel)) else (if k < 0x40bb9cb5 then mkMove 16 0xc8cc103914103001e20a084c100007 0xc8cc103914103001e20488401c0007 60 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde2 (by decide +kernel) else mkMove 16 0xc8cc103914103001e24a180c100007 0xc8cc103914103001cc8430401c0007 59 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_4 (k : Nat) : Move := (if k < 0x4c88ae1d then (if k < 0x48c47273 then (if k < 0x46593f05 then (if k < 0x454f8e8e then mkMove 16 0xc8cc10392893088c003e4820100003 0xc8cc10392893088c003c03c0010003 37 0xdecbc89abcde789a6789abc56789abcde3456 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4111848040007 0xc8cc103914103001cc8420401c0007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel)) else (if k < 0x46cec743 then mkMove 16 0xc8cc10392893088c003c1820120003 0xc8cc10392893088c003d0820060003 35 0xdecbcdabcd9ab89ab7896789a5674345678 (by decide +kernel) else mkMove 16 0xc8cc103914103001e30180440c0007 0xc8cc103914103001e20488401c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel))) else (if k < 0x4b907ece then (if k < 0x4a04cdc5 then mkMove 16 0xc8cc10392893088c003c1180210003 0xc8cc10392893088c003d0820060003 32 0xdcdbcdab9ab789abcd6789abcd456734 (by decide +kernel) else mkMove 16 0xc8cc103914103001e40a184c100007 0xc8cc103914103001e30484401c0007 60 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde2 (by decide +kernel)) else (if k < 0x4c1a1f83 then mkMove 16 0xc8cc10392893088c003e000c180003 0xc8cc10392893088c003c03c0010003 42 0xec9789abcde6785678456789abcde3456789abcde1 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4091848140007 0xc8cc103914103001cc842441180007 43 0xdec89789a6789453456789abcd23451234567012345 (by decide +kernel)))) else (if k < 0x4f348e46 then (if k < 0x4dcc14e5 then (if k < 0x4cefcdf1 then mkMove 16 0xc8cc103914103001e4812488500007 0xc8cc103914103001d244c841080007 43 0xdec89a789ab674534567823456789abcd1234012345 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4090280c20007 0xc8cc103914103001cc0430401c0007 15 0xdecbcd897896784 (by decide +kernel)) else (if k < 0x4f00894a then mkMove 16 0xc8cc103914103001d304c8010c0007 0xc8cc103914103001e24488401c0007 37 0xecabc989abc789abc6789abc56789456789a1 (by decide +kernel) else mkMove 16 0xc8cc103914103001d244c801880007 0xc8cc103914103001e30484401c0007 37 0xecabc989abc789abc6789abc56789456789a1 (by decide +kernel))) else (if k < 0x5155ae4b then (if k < 0x514c3c86 then mkMove 16 0xc8cc103914103001e24a080c140007 0xc8cc103914103001cc902381020007 35 0xdecdbcdeabc9abc89a789656789a4567821 (by decide +kernel) else mkMove 16 0xc8cc103914103001e186008c500007 0xc8cc103914103001d244c841080007 34 0xdecdbcdeabc9abc89a789656789a456781 (by decide +kernel)) else (if k < 0x51afde26 then mkMove 16 0xc8cc10392893088c003d1820020003 0xc8cc10392893088c003c03c0010003 26 0xdcdebcd89a789abcd678956783 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003c4801300003 0xc8cc10392893088c003d0820060003 44 0xdba9abc89abc7896789abc56789ab4567893456789a1 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_5 (k : Nat) : Move := (if k < 0x586a8188 then (if k < 0x54d23096 then (if k < 0x52d0d964 then (if k < 0x52c7bf2b then mkMove 16 0xc8cc103914103001e1818a01240007 0xc8cc103914103001cc8424401c0007 34 0xdecdbcdeabc9abc89a789656789a456782 (by decide +kernel) else mkMove 16 0xc8cc103914103001e300c0441c0007 0xc8cc103914103001e30484401c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel)) else (if k < 0x548f9ad6 then mkMove 16 0xc8cc103914103001e4911801240007 0xc8cc103914103001e30484401c0007 33 0xdecdbcdeabc9abc89a789656789a45678 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e00cc000003 0xc8cc10392893088c003d0820060003 38 0xedcbcabcd89ab678956789abcd456789abcd34 (by decide +kernel))) else (if k < 0x576c8827 then (if k < 0x56f1ead8 then mkMove 16 0xc8cc10392893088c003c0820160003 0xc8cc10392893088c003d0820060003 27 0xdcdebcd89a789abcd6789567831 (by decide +kernel) else mkMove 16 0xc8cc103914103001e0198080c20007 0xc8cc103914103001e20488401c0007 16 0xdecbcd8978967842 (by decide +kernel)) else (if k < 0x579be45e then mkMove 16 0xc8cc103914103001e3018444480007 0xc8cc103914103001d204c8401c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel) else mkMove 16 0xc8cc103914103001e3008384020007 0xc8cc103914103001cc0430401c0007 81 0xdecdbcdeabcde9abcde89abcde789abc67856789ab456789a3456723456789123456789a012345678 (by decide +kernel)))) else (if k < 0x5af9908c then (if k < 0x5a4f52df then (if k < 0x5932864f then mkMove 16 0xc8cc103914103001e4092280c20007 0xc8cc103914103001e30484401c0007 82 0xdeab89789abc6789abcde567456789abcd3456789abc23456789abc123456789abcde0123456789abc (by decide +kernel) else mkMove 16 0xc8cc10392893088c003c4901200003 0xc8cc10392893088c003d0820060003 39 0xedcdebcdabc9ab89a789656789456789a345678 (by decide +kernel)) else (if k < 0x5aa4a4a0 then mkMove 16 0xc8cc103914903001e4018848140007 0xc8cc103914903001e0858840140007 40 0x9678456789abcde3456789abcde23456789ab012 (by decide +kernel) else mkMove 16 0xc8cc103914903001e30480401c0007 0xc8cc103914103001cc842441180007 66 0xdecdbcdabcde9abc89a789656789abcd456783456789a234567812345012345678 (by decide +kernel))) else (if k < 0x5cd1b28a then (if k < 0x5c6d690a then mkMove 16 0xc8cc103914103001e4191808240007 0xc8cc103914103001cc842441180007 16 0xdecbcd8978967841 (by decide +kernel) else mkMove 16 0xc8cc103914103001d244c8010c0007 0xc8cc103914103001e30488401c0007 37 0xecabc989abc789abc6789abc56789456789a1 (by decide +kernel)) else (if k < 0x5e402a11 then mkMove 16 0xc8cc103914103001d204c8011c0007 0xc8cc103914103001e204c8401c0007 37 0xecabc989abc789abc6789abc56789456789a1 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4198080c20007 0xc8cc103914103001e204c8401c0007 16 0xdecbcd8978967842 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_6 (k : Nat) : Move := (if k < 0x629e7454 then (if k < 0x6046c886 then (if k < 0x5e85da48 then (if k < 0x5e6cc7e8 then mkMove 16 0xc8cc103914103001e4112088c20007 0xc8cc103914103001e204c8401c0007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel) else mkMove 16 0xc8cc103914103001e192048c100007 0xc8cc103914103001e30484401c0007 39 0xdecdabcde897896785645673456234512340123 (by decide +kernel)) else (if k < 0x6043900b then mkMove 16 0xc8cc103914103001e182048c140007 0xc8cc103914103001d244c841080007 42 0xec89abcde789abcd6789abcd434562345123450123 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003d1002220003 0xc8cc10392893088c003d0820060003 31 0xedecabcd9a789a56789abcd45678931 (by decide +kernel))) else (if k < 0x61e4c353 then (if k < 0x60d69264 then mkMove 16 0xc8cc103914103001e0918809240007 0xc8cc103914103001d204c9010c0007 60 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde1 (by decide +kernel) else mkMove 16 0xc8cc103914103001d044c101880007 0xc8cc103914103001cc0430401c0007 35 0xdecdbcdeabcd9abcde87856789abcd45212 (by decide +kernel)) else (if k < 0x61f475b5 then mkMove 16 0xc8cc103914103001e20488441c0007 0xc8cc103914103001d204c9010c0007 37 0xecabc989abc789abc6789abc56789456789a1 (by decide +kernel) else mkMove 16 0xc8cc103914103001e30180460c0007 0xc8cc103914103001e24488401c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel)))) else (if k < 0x66958c81 then (if k < 0x657bfc15 then (if k < 0x64e0ffcc then mkMove 16 0xc8cc103914103001e2192046400007 0xc8cc103914103001e20588401c0007 37 0xecabc989abc789abc6789abc56789456789a2 (by decide +kernel) else mkMove 16 0xc8cc103914103001e3018444180007 0xc8cc103914103001cc8430401c0007 54 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc12 (by decide +kernel)) else (if k < 0x66435c54 then mkMove 16 0xc8cc10392893088c003c8400c40003 0xc8cc10392893088c003d0820060003 44 0xdebcab9abc89abc76789abc56789abc4567834567891 (by decide +kernel) else mkMove 16 0xc8cc103914103001e186018c100007 0xc8cc103914103001e30580401c0007 59 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde (by decide +kernel))) else (if k < 0x6ae7b67c then (if k < 0x6989c2a5 then mkMove 16 0xc8cc10392893088c003c1980200003 0xc8cc10392893088c003c03c0010003 24 0xdecbcd789675674567834567 (by decide +kernel) else mkMove 16 0xc8d2603893103001e106018c000007 0xc8cc103914903001e2098280420007 41 0xdbc8786756789abcde3456789abcd23456789abc0 (by decide +kernel)) else (if k < 0x6b149e32 then mkMove 16 0xc8cc103916103001e30480401c0007 0xc8cc103914103001d244c841080007 47 0xdecdabcde9abcde8978956789abcd4563423456789abc01 (by decide +kernel) else mkMove 16 0xc8cc103914903001e24a080c100007 0xc8cc103914103001cc8424401c0007 49 0xedcdebcdabc9ab89a78967895678945673456234512340123 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_7 (k : Nat) : Move := (if k < 0x75ac5d5b then (if k < 0x70b22d05 then (if k < 0x6f6b4ba0 then (if k < 0x6f56dd2a then mkMove 16 0xc8cc103914903001e182048c400007 0xc8cc103914903001e10580401c0007 39 0xdecdabcde897896785645673456234512340123 (by decide +kernel) else mkMove 16 0xc8cc103914103001e186048c100007 0xc8cc103914103001e304c0401c0007 59 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde (by decide +kernel)) else (if k < 0x6f7310d6 then mkMove 16 0xc8cc103914103001e4811a01240007 0xc8cc103914103001cc4430401c0007 34 0xdecdbcdeabc9abc89a789656789a456782 (by decide +kernel) else mkMove 16 0xc8cc103914103001d844c101880007 0xc8cc103914103001cc842441180007 68 0xdecdbcde989a789a674563456789abcde23456789abcde12345670123456789abcde (by decide +kernel))) else (if k < 0x738c5d14 then (if k < 0x715784e4 then mkMove 16 0xc8cc103914103001cc048381820007 0xc8cc103914103001d244c841080007 69 0xdecdbcde989789678945345678923456789abcde123456789abcde0123456789abcde (by decide +kernel) else mkMove 16 0xc8d2603893103001e4010848140007 0xc8cc103914903001e2098280420007 49 0xdcbabc8789ab656789abcde43456789abcde23456789ab012 (by decide +kernel)) else (if k < 0x74ca9eff then mkMove 16 0xc8cc103914103001e0098280c20007 0xc8cc103914103001cc0430401c0007 77 0xdecbcdabc9ab89a789a656789abc456789abc3456789abc23456789ab1234567890123456789a (by decide +kernel) else mkMove 16 0xc8cc103914103001cc802441180007 0xc8cc103914103001cc0430401c0007 39 0xa87896785645678934567892345678123401234 (by decide +kernel)))) else (if k < 0x79ff2e48 then (if k < 0x78471eac then (if k < 0x76732100 then mkMove 16 0xc8cc103914103001e4112488c00007 0xc8cc103914103001e304c0401c0007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel) else mkMove 16 0xc8cc103914903001e4090848140007 0xc8cc103914903001e10580401c0007 81 0xdeab8789abc6789abcde567456789abcd3456789abc23456789abc123456789abcde0123456789abc (by decide +kernel)) else (if k < 0x787888e1 then mkMove 16 0xc8cc10392893088c003e0820120003 0xc8cc10392893088c003d0820060003 29 0xedecdebcdeabcd9abcde89abcd456 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4912088420007 0xc8cc103914103001d204c9010c0007 16 0xdecbcd8978967842 (by decide +kernel))) else (if k < 0x7a3a3cf8 then (if k < 0x7a0aaf6e then mkMove 16 0xc8cc103914103001e2112446400007 0xc8cc103914103001e30580401c0007 37 0xecabc989abc789abc6789abc56789456789a2 (by decide +kernel) else mkMove 16 0xc8cc103914103001e204c8011c0007 0xc8cc103914103001d204c8401c0007 37 0xecabc989abc789abc6789abc56789456789a1 (by decide +kernel)) else (if k < 0x7a46d2e5 then mkMove 16 0xc8cc103914103001e3110444080007 0xc8cc103914103001cc8420401c0007 33 0xdecdbcdeabcd9abcde87856789abcd451 (by decide +kernel) else mkMove 16 0xc8cc103914903001e101884c040007 0xc8cc103914903001e0858840140007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_8 (k : Nat) : Move := (if k < 0x80c8475c then (if k < 0x7bcb62f8 then (if k < 0x7aed577f then (if k < 0x7ada9c4d then mkMove 16 0xc8cc103914903001e182048c100007 0xc8cc103914103001e30580401c0007 39 0xdecdabcde897896785645673456234512340123 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4098280c20007 0xc8cc103914103001e304c0401c0007 16 0xdecbcd8978967842 (by decide +kernel)) else (if k < 0x7b57b00e then mkMove 16 0xc8cc10392893088c003cc440800003 0xc8cc10392893088c003c03c0010003 36 0xcbcde9abcd8789abc6789abc567843456789 (by decide +kernel) else mkMove 16 0xc8cc103916103001e24a080c100007 0xc8cc103914103001cc8430401c0007 49 0xedcdebcdabc9ab89a78967895678945673456234512340123 (by decide +kernel))) else (if k < 0x7d29dae1 then (if k < 0x7ce13ac2 then mkMove 16 0xc8cc103914103001e2110444480007 0xc8cc103914103001e20488401c0007 34 0xdecdbcdeabcd9abcde87856789abcd4521 (by decide +kernel) else mkMove 16 0xc8cc103914103001e0818a09240007 0xc8cc103914103001cc902381020007 62 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde212 (by decide +kernel)) else (if k < 0x7dcb2ad1 then mkMove 16 0xc8cc103914903001e4910801240007 0xc8cc103914103001cc4430401c0007 48 0xdecdbcdeabc9abc89a789656789456734562345612340123 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4910a01240007 0xc8cc103914103001e304c0401c0007 33 0xdecdbcdeabc9abc89a789656789a45678 (by decide +kernel)))) else (if k < 0x85b4f08f then (if k < 0x84050a2a then (if k < 0x83b48d70 then mkMove 16 0xc8cc103914103001e4118088c20007 0xc8cc103914103001d204c8401c0007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel) else mkMove 16 0xc8cc103916103001cc802381020007 0xc8cc103914103001cc842381020007 102 0xdecdbcdeabcd9abcde89abcde789abcde67856789abcd456789abcde34567823456789abcd123456789abcde0123456789abcd (by decide +kernel)) else (if k < 0x84a6c5da then mkMove 16 0xc8cc103914103001e20a084c500007 0xc8cc103914103001d204c8410c0007 35 0xdecdbcdeabc9abc89a789656789a4567812 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e2024080003 0xc8cc10392893088c003d0820060003 39 0xa897896789abcde56789abcd4563456789abcde (by decide +kernel))) else (if k < 0x8746168f then (if k < 0x865ac971 then mkMove 16 0xc8cc103914103001e3112444080007 0xc8cc103914103001cc902381020007 53 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc2 (by decide +kernel) else mkMove 16 0xc8cc103914903001e3008844140007 0xc8cc103914903001e10580401c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel)) else (if k < 0x87a51c43 then mkMove 16 0xc8cc103914103001e2112444480007 0xc8cc103914103001d204c9010c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel) else mkMove 16 0xc8cc103914903001e4112088420007 0xc8cc103914103001e24488401c0007 95 0xdecbcdeabc9abcd89abc789abcde67856789ab456789abcd3456789abc23456789ab123456789abcde0123456789abc (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_9 (k : Nat) : Move := (if k < 0x8eb54013 then (if k < 0x8aa8fc10 then (if k < 0x89f35905 then (if k < 0x88908ad2 then mkMove 16 0xc8cc103914103001e4112288420007 0xc8cc103914103001e24488401c0007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel) else mkMove 16 0xc8cc103916103001d244c801080007 0xc8cc103914103001d244c841080007 56 0xecdabc9abcde89abcd789abc56789abcde456789abc3456789a23450 (by decide +kernel)) else (if k < 0x8a975df9 then mkMove 16 0xc8cc10392893088c003e208c000003 0xc8cc10392893088c003d0820060003 66 0xedcdebcdeabcde9abcde89abcde789678956789abcde456789abcd3456789abcde (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e4008900003 0xc8cc10392893088c003d0820060003 59 0xedcdebcdabcde9abcd89abcde76756789abcde456789abc3456789abcd1 (by decide +kernel))) else (if k < 0x8c55d151 then (if k < 0x8ad2894f then mkMove 16 0xc8cc103916103001e182048c100007 0xc8cc103914103001e304c0401c0007 39 0xdecdabcde897896785645673456234512340123 (by decide +kernel) else mkMove 16 0xc8cc103914103001cc848381020007 0xc8cc103914103001cc902381020007 37 0xecabc989abc789abc6789abc56789456789a2 (by decide +kernel)) else (if k < 0x8d6cecbd then mkMove 16 0xc8cc10392893088c003c24200c0003 0xc8cc10392893088c003d0820060003 37 0xdecdbcdabcde9ab89abc78967895645634567 (by decide +kernel) else mkMove 16 0xc8cc103916103001e4910801240007 0xc8cc103914103001cc8430401c0007 48 0xdecdbcdeabc9abc89a789656789456734562345612340123 (by decide +kernel)))) else (if k < 0x915738b7 then (if k < 0x8fccb9a5 then (if k < 0x8f5e2b0b then mkMove 16 0xc8cc103914103001e4850a01240007 0xc8cc103914103001e30484401c0007 59 0xecdab89789abcd6789abcde56456783456782345123456789abcd012345 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4191848040007 0xc8cc103914103001cc842381020007 15 0xdecbcd897896784 (by decide +kernel)) else (if k < 0x9115384f then mkMove 16 0xc8cc103914103001e4912488400007 0xc8cc103914103001d244c901080007 16 0xdecbcd8978967842 (by decide +kernel) else mkMove 16 0xc8cc103914103001e24a084c100007 0xc8cc103914103001e204c8401c0007 60 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde2 (by decide +kernel))) else (if k < 0x92bfe753 then (if k < 0x91c4b226 then mkMove 16 0xc8cc103914903001e3018844040007 0xc8cc103914903001e00588401c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4190480c20007 0xc8cc103914103001cc8424401c0007 15 0xdecbcd897896784 (by decide +kernel)) else (if k < 0x955feb6a then mkMove 16 0xc8cc103914903001e4058840140007 0xc8cc103914903001e18580400c0007 37 0xedecdebcdeabcd9abcde89abcd54534562340 (by decide +kernel) else mkMove 16 0xc8cc103914103001e3110446080007 0xc8cc103914103001cc8430401c0007 33 0xdecdbcdeabcd9abcde87856789abcd451 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_10 (k : Nat) : Move := (if k < 0x9d289c0e then (if k < 0x99c44d1d then (if k < 0x97a7f4b5 then (if k < 0x96f1116a then mkMove 16 0xc8cc103914103001e4111848140007 0xc8cc103914103001cc8424401c0007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel) else mkMove 16 0xc8cc103914103001e2110446480007 0xc8cc103914103001e30488401c0007 34 0xdecdbcdeabcd9abcde87856789abcd4521 (by decide +kernel)) else (if k < 0x981c7820 then mkMove 16 0xc8cc103914103001e30180441c0007 0xc8cc103914103001e30488401c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4118488c00007 0xc8cc103914103001e30484401c0007 69 0xdecabcd8789abc67895456789abc3456789abc23456789abc1234567890123456789a (by decide +kernel))) else (if k < 0x9b44f1ec then (if k < 0x9b08fdf1 then mkMove 16 0xc8cc103914903001e4810a01240007 0xc8cc103914103001e30484401c0007 47 0xdecdbcdeabc9abc89a78965678945673456234512340123 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003c4821100003 0xc8cc10392893088c003d0820060003 34 0xedecdeabcde897678956789a4567345678 (by decide +kernel)) else (if k < 0x9cebd3ac then mkMove 16 0xc8cc103914103001e482248c100007 0xc8cc103914103001cc8424401c0007 60 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde2 (by decide +kernel) else mkMove 16 0xc8cc103914103001d044c901080007 0xc8cc103914103001cc0430401c0007 65 0xdecdbcdeabcd9abcde89abcd78967856789456789345678923456789123401234 (by decide +kernel)))) else (if k < 0x9ef94d07 then (if k < 0x9d64b1e3 then (if k < 0x9d41ae6e then mkMove 16 0xc8cc103914103001e3108444180007 0xc8cc103914103001cc842441180007 33 0xdecdbcdeabcd9abcde87856789abcd451 (by decide +kernel) else mkMove 16 0xc8cc103914103001e30084441c0007 0xc8cc103914103001e304c0401c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel)) else (if k < 0x9dd91158 then mkMove 16 0xc8cc103914103001e4490280c20007 0xc8cc103914103001cc4430401c0007 15 0xdecbcd897896784 (by decide +kernel) else mkMove 16 0xc8cc103914903001e3018084420007 0xc8cc103914903001e08580401c0007 54 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc12 (by decide +kernel))) else (if k < 0xa21dd213 then (if k < 0xa1d31051 then mkMove 16 0xc8cc103914903001e4112488400007 0xc8cc103914103001cc4430401c0007 94 0xdecdbcdabcd9ab89abc789abcde67856789ab456789abcd3456789abc23456789ab123456789abcde0123456789abc (by decide +kernel) else mkMove 16 0xc8cc10392893088c003cc001900003 0xc8cc10392893088c003d0820060003 49 0xeabcde9ab89abcde789ab67856789abc456789ab3456789a1 (by decide +kernel)) else (if k < 0xa319f906 then mkMove 16 0xc8cc103914103001e186008c140007 0xc8cc103914103001d244c901080007 35 0xeca89789abcd6789abcde56456789abcd21 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e3084000003 0xc8cc10392893088c003c03c0010003 43 0xebc9ab89789abc6789abc56789abcde453456789abc (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_11 (k : Nat) : Move := (if k < 0xa85e4ad5 then (if k < 0xa75ca61e then (if k < 0xa44ab39f then (if k < 0xa3c66a04 then mkMove 16 0xc8cc103914103001e4910841240007 0xc8cc103914103001e30580401c0007 33 0xdecdbcdeabc9abc89a789656789a45678 (by decide +kernel) else mkMove 16 0xc8cc103914903001e0918801240007 0xc8cc103914103001e24488401c0007 45 0xdecbcdabc9ab89a789656789456734562345612340123 (by decide +kernel)) else (if k < 0xa467b9f4 then mkMove 16 0xc8cc103914103001d304c0401c0007 0xc8cc103914103001e30484401c0007 82 0xea89789abcde6789abcde56456789abcde345678923456789abcde123456789abcd0123456789abcde (by decide +kernel) else mkMove 16 0xc8cc103914103001e0918a01240007 0xc8cc103914103001e204c8401c0007 33 0xdecdbcdeabc9abc89a789656789a45678 (by decide +kernel))) else (if k < 0xa8250b54 then (if k < 0xa7efbc3b then mkMove 16 0xc8cc10392893088c003c8440c00003 0xc8cc10392893088c003d0820060003 41 0xedecdebcdeabc9abc89a786785678945678934567 (by decide +kernel) else mkMove 16 0xc8cc103914103001e40a1848140007 0xc8cc103914103001d244c841080007 68 0xedecbcd989786789abc453456789abc23456789abcde123456789ab0123456789abc (by decide +kernel)) else (if k < 0xa83e1db4 then mkMove 16 0xc8cc103914103001e3118444080007 0xc8cc103914103001cc842381020007 32 0xdecdbcdeabcd9abcde87856789abcd45 (by decide +kernel) else mkMove 16 0xc8cc103914103001e30184440c0007 0xc8cc103914103001e204c8401c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel)))) else (if k < 0xa9b63154 then (if k < 0xa99cafd6 then (if k < 0xa955b87a then mkMove 16 0xc8cc103914103001e4822488500007 0xc8cc103914103001cc842441180007 68 0xdecdbcd989abc789ab678453456789abcde23456789ab123456789a0123456789abc (by decide +kernel) else mkMove 16 0xc8cc10392893088c003cc101800003 0xc8cc10392893088c003d0820060003 45 0xcabc9a89ab789abcde6756789ab456789ab3456789abc (by decide +kernel)) else (if k < 0xa9a07a3c then mkMove 16 0xc8cc10392893088c003d1022020003 0xc8cc10392893088c003d0820060003 35 0xdab8976789abcde56789abc43456789abcd (by decide +kernel) else mkMove 16 0xc8cc103914103001e186018c040007 0xc8cc103914103001d204c9010c0007 35 0xeca89789abcd6789abcde56456789abcd21 (by decide +kernel))) else (if k < 0xaa8e4955 then (if k < 0xaa075ef9 then mkMove 16 0xc8cc103914103001e2118444480007 0xc8cc103914103001d204c8410c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel) else mkMove 16 0xc8cc103916103001e4810a01240007 0xc8cc103914103001e30488401c0007 47 0xdecdbcdeabc9abc89a78965678945673456234512340123 (by decide +kernel)) else (if k < 0xaaaf49ff then mkMove 16 0xc8cc103914103001e30480401c0007 0xc8cc103914103001cc0430401c0007 75 0xdecdbcdabc9ab89a789656789a4567893456789abcde23456789abc1234560123456789abcd (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e4020180003 0xc8cc10392893088c003d0820060003 58 0xdecbcdeabcd9abcde89abcd789abcde6789abcd56745673456789abcde (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_12 (k : Nat) : Move := (if k < 0xb1afbfd6 then (if k < 0xaf627401 then (if k < 0xaedacaf5 then (if k < 0xae12b150 then mkMove 16 0xc8cc103914103001d844c901080007 0xc8cc103914103001d244c841080007 53 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc2 (by decide +kernel) else mkMove 16 0xc8cc103914103001e3048444180007 0xc8cc103914103001d244c841080007 50 0xcbc989abcd789abcde6789a456345678923451234567801234 (by decide +kernel)) else (if k < 0xaf3c5ee3 then mkMove 16 0xc8cc10392893088c003c2640400003 0xc8cc10392893088c003c03c0010003 28 0xdecdbcde9789a678545678345678 (by decide +kernel) else mkMove 16 0xc8cc103916103001e4112488400007 0xc8cc103914103001cc8430401c0007 52 0xedecdebcdeabc9abc89a78678956789456734562345612340123 (by decide +kernel))) else (if k < 0xaffbdd2a then (if k < 0xafcabf67 then mkMove 16 0xc8cc103914903001e1018844240007 0xc8cc103914903001e18580400c0007 50 0xeabc989abc789abc456789abcd3456789a23456789abcde012 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e2420080003 0xc8cc10392893088c003c03c0010003 30 0xdcdebc9a89a789abcde6789a567345 (by decide +kernel)) else (if k < 0xb0896a5a then mkMove 16 0xc8cc10392893088c003e4088100003 0xc8cc10392893088c003d0820060003 41 0xec9789abcde6785678456789abcde3456789abcde (by decide +kernel) else mkMove 16 0xc8cc103914903001e186008c400007 0xc8cc103914903001e00588401c0007 42 0xedecbca9a89a789a6789a5423456789abcde123401 (by decide +kernel)))) else (if k < 0xb7c46f7f then (if k < 0xb4097be0 then (if k < 0xb1d4bbf3 then mkMove 16 0xc8cc103914103001d044c101980007 0xc8cc103914103001cc4430401c0007 35 0xdecdbcdeabcd9abcde87856789abcd45212 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4911808240007 0xc8cc103914103001d244c841080007 75 0xedcdebcde989abcde789a6789abcde4563456789abc23456789a123456789abc0123456789a (by decide +kernel)) else (if k < 0xb551cf36 then mkMove 16 0xc8cc103916103001e0918801240007 0xc8cc103914103001e30488401c0007 45 0xdecbcdabc9ab89a789656789456734562345612340123 (by decide +kernel) else mkMove 16 0xc8cc103914103001e0858a01240007 0xc8cc103914103001d204c8401c0007 33 0xdecdbcdeabc9abc89a789656789a45678 (by decide +kernel))) else (if k < 0xb821208e then (if k < 0xb815a167 then mkMove 16 0xc8cc103916103001d20448401c0007 0xc8cc103914103001d204c8410c0007 104 0xedcdebcdeabcd9abcde89abcde786789abcde56789abcd456789abcde3456789abcde2345678123456789abcd0123456789abcde (by decide +kernel) else mkMove 16 0xc8cc10392893088c003d0022060003 0xc8cc10392893088c003d0820060003 38 0xdcdebcdabcde9abc89789a6789456789abcd31 (by decide +kernel)) else (if k < 0xb8614149 then mkMove 16 0xc8cc103914103001e30480411c0007 0xc8cc103914103001d244c841080007 37 0xecabc989abc789abc6789abc56789456789a1 (by decide +kernel) else mkMove 16 0xc8cc103914103001e0198480c20007 0xc8cc103914103001e24488401c0007 16 0xdecbcd8978967842 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_13 (k : Nat) : Move := (if k < 0xc1014f55 then (if k < 0xbd9ef2c5 then (if k < 0xbafe42e7 then (if k < 0xb921be5a then mkMove 16 0xc8cc103914103001e3058444080007 0xc8cc103914103001cc902381020007 32 0xdecdbcdeabcd9abcde87856789abcd45 (by decide +kernel) else mkMove 16 0xc8cc103914903001e3008444180007 0xc8cc103914103001d244c841080007 70 0xedecdebcdabcde9abc89a7678956789abcd45678345678923456789a12345012345678 (by decide +kernel)) else (if k < 0xbb2fbdfe then mkMove 16 0xc8cc103914103001e24a080c100007 0xc8cc103914103001cc8420401c0007 59 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde (by decide +kernel) else mkMove 16 0xc8d2603893103001e4090280420007 0xc8cc103914903001e2098280420007 42 0xedcdbabc89abcde789abc6789abcde543423456780 (by decide +kernel))) else (if k < 0xc060dc40 then (if k < 0xbdfde1ff then mkMove 16 0xc8cc103914103001e3110444480007 0xc8cc103914103001e204c8401c0007 34 0xdecdbcdeabcd9abcde87856789abcd4521 (by decide +kernel) else mkMove 16 0xc8cc103914903001e186008c100007 0xc8cc103914903001e0098280c20007 53 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc2 (by decide +kernel)) else (if k < 0xc081bd7d then mkMove 16 0xc8cc103914903001e0818a01240007 0xc8cc103914103001cc8424401c0007 44 0xdecbcdabc9ab89a78965678945673456234512340123 (by decide +kernel) else mkMove 16 0xc8cc103914903001e4110848140007 0xc8cc103914903001e1818801240007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel)))) else (if k < 0xc388a4a0 then (if k < 0xc1bd04fe then (if k < 0xc1a29f45 then mkMove 16 0xc8cc103914903001e4111808240007 0xc8cc103914103001e30484401c0007 94 0xdecbcdabcd9ab89abc789abcde67856789ab456789abcd3456789abc23456789abc123456789abcde0123456789abc (by decide +kernel) else mkMove 16 0xc8cc103914103001e4111a08240007 0xc8cc103914103001cc4430401c0007 35 0xdecabcd8789678545673456234512340123 (by decide +kernel)) else (if k < 0xc35b2049 then mkMove 16 0xc8cc103914903001e0058844140007 0xc8cc103914903001e1058844040007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel) else mkMove 16 0xc8cc103914103001cc802381020007 0xc8cc103914103001cc8420401c0007 38 0xecabc989abc789abc6789abc56789456789a12 (by decide +kernel))) else (if k < 0xc41e2da0 then (if k < 0xc4014106 then mkMove 16 0xc8cc103914103001e0198088c20007 0xc8cc103914103001d204c8410c0007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel) else mkMove 16 0xc8cc103914103001e0498280c20007 0xc8cc103914103001e30484401c0007 16 0xdecbcd8978967842 (by decide +kernel)) else (if k < 0xc462bc4f then mkMove 16 0xc8cc103914903001e3018444080007 0xc8cc103914103001cc902381020007 58 0xecdabc9abcde89abcd789abc6789abc56789abcde4345623456789abc0 (by decide +kernel) else mkMove 16 0xc8cc103914103001e44a180c100007 0xc8cc103914103001cc4430401c0007 73 0xdecdabcde89789abc678956456789abc3456789abc23456789abc1234567890123456789a (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_14 (k : Nat) : Move := (if k < 0xca053fb5 then (if k < 0xc6ab3fd6 then (if k < 0xc5d9ff75 then (if k < 0xc5808a28 then mkMove 16 0xc8cc10392893088c003d00200e0003 0xc8cc10392893088c003d0820060003 38 0xdecbcda989abcde7896789abcd56789abcd341 (by decide +kernel) else mkMove 16 0xc8cc103914903001e186018c000007 0xc8cc103914903001e2098280420007 53 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc2 (by decide +kernel)) else (if k < 0xc65dae26 then mkMove 16 0xc8cc103914103001e2190444480007 0xc8cc103914103001e20588401c0007 34 0xdecdbcdeabcd9abcde87856789abcd4521 (by decide +kernel) else mkMove 16 0xc8cc103914103001e20a184c100007 0xc8cc103914103001e30488401c0007 60 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde2 (by decide +kernel))) else (if k < 0xc8371dab then (if k < 0xc6ac9f41 then mkMove 16 0xc8cc103914103001e4118809240007 0xc8cc103914103001e30580401c0007 36 0xeca89789abcd6789abcde56456789abcd212 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e4808100003 0xc8cc10392893088c003d0820060003 43 0xecbc9abc8789abc6789ab56789abcd45673456789ab (by decide +kernel)) else (if k < 0xc9c70421 then mkMove 16 0xc8cc103914103001d244c801080007 0xc8cc103914103001cc0430401c0007 100 0xdecdbcdabcde9abc89abcde789abcde6756789abcd456789abcde3456789abcde2345678123456789abcd0123456789abcde (by decide +kernel) else mkMove 16 0xc8cc103914103001e0918841240007 0xc8cc103914103001e20588401c0007 33 0xdecdbcdeabc9abc89a789656789a45678 (by decide +kernel)))) else (if k < 0xcb136a6a then (if k < 0xca4f8ee9 then (if k < 0xca0be8b9 then mkMove 16 0xc8cc10392893088c003e0024180003 0xc8cc10392893088c003d0820060003 40 0xcdebcdabcde9abcd8789ab678456789abcde3451 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003d3002020003 0xc8cc10392893088c003d0820060003 43 0xecdebcabc9abc89ab789abc67895456789ab3456789 (by decide +kernel)) else (if k < 0xcadac151 then mkMove 16 0xc8cc103914103001e182048c100007 0xc8cc103914103001cc0430401c0007 74 0xdecdabcde89789abc6789567456789abc3456789abc23456789abc1234567890123456789a (by decide +kernel) else mkMove 16 0xc8cc10392893088c003d8020060003 0xc8cc10392893088c003d0820060003 50 0xdecbcdeabc9abcde89abc789abcde6789abc5453456789abcd (by decide +kernel))) else (if k < 0xcca4906a then (if k < 0xcc51f23a then mkMove 16 0xc8cc103914103001e3110444180007 0xc8cc103914103001cc8424401c0007 33 0xdecdbcdeabcd9abcde87856789abcd451 (by decide +kernel) else mkMove 16 0xc8cc103916103001d204c8010c0007 0xc8cc103914103001d204c8410c0007 82 0xedcdebcdeabc9abc89a7678956789a4567893456789abcde23456789abcd12345670123456789abcde (by decide +kernel)) else (if k < 0xcd137f96 then mkMove 16 0xc8cc103914103001e2110444580007 0xc8cc103914103001e24488401c0007 34 0xdecdbcdeabcd9abcde87856789abcd4521 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4910801240007 0xc8cc103914103001cc0430401c0007 48 0xdecdbcdeabc9abc89a789656789456734562345612340123 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_15 (k : Nat) : Move := (if k < 0xd4bd8d57 then (if k < 0xd1191411 then (if k < 0xcf51d2e0 then (if k < 0xce40f3db then mkMove 16 0xc8cc103916103001e244c801100007 0xc8cc103914103001d244c841080007 55 0xecdabc9abcde89abcd789abc56789abcd456789ab3456789a234560 (by decide +kernel) else mkMove 16 0xc8cc103916103001e186008c100007 0xc8cc103914103001cc8430401c0007 82 0xedcdebcdabc9ab89a7896789a56789abc456789abc3456789abc23456789ab1234567890123456789a (by decide +kernel)) else (if k < 0xd0a3ee1c then mkMove 16 0xc8cc10392893088c003e008c100003 0xc8cc10392893088c003d0820060003 38 0xecdb9789abcd656456789abcde3456789abcd1 (by decide +kernel) else mkMove 16 0xc8cc103916103001e0818a01240007 0xc8cc103914103001cc8430401c0007 44 0xdecbcdabc9ab89a78965678945673456234512340123 (by decide +kernel))) else (if k < 0xd1b44b2c then (if k < 0xd1446131 then mkMove 16 0xc8cc103916103001e2048841140007 0xc8cc103916103001d20448410c0007 3 0xec6 (by decide +kernel) else mkMove 16 0xc8cc103916103001e4111808240007 0xc8cc103914103001e304c0401c0007 36 0xdecabcd87896785456734562345612340123 (by decide +kernel)) else (if k < 0xd3eff81b then mkMove 16 0xc8cc10392893088c003c04201c0003 0xc8cc10392893088c003d0820060003 31 0xdcdebc9a89a789abcde6789a5673451 (by decide +kernel) else mkMove 16 0xc8cc103914903001cc0430401c0007 0xc8cc103914103001d244c841080007 100 0xedcdebcdeabcd9abcde89abcde786789abcde56789abc456789abcd3456789abcd234567123456789abcde0123456789abcd (by decide +kernel)))) else (if k < 0xdaec003d then (if k < 0xd78ec0f8 then (if k < 0xd4d69fb7 then mkMove 16 0xc8cc103914103001e21a084c100007 0xc8cc103914103001e20588401c0007 60 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde2 (by decide +kernel) else mkMove 16 0xc8cc103914103001e20a084c140007 0xc8cc103914103001d204c9010c0007 35 0xdecdbcdeabc9abc89a789656789a4567812 (by decide +kernel)) else (if k < 0xda990a72 then mkMove 16 0xc8cc103914103001e4112088420007 0xc8cc103914103001e20488401c0007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel) else mkMove 16 0xc8cc103914103001e2198080c20007 0xc8cc103914103001e20588401c0007 16 0xdecbcd8978967842 (by decide +kernel))) else (if k < 0xdcb0ba72 then (if k < 0xdbafc1b5 then mkMove 16 0xc8cc103914103001e31180440c0007 0xc8cc103914103001d204c8410c0007 34 0xdecdbcdeabcd9abcde87856789abcd4521 (by decide +kernel) else mkMove 16 0xc8cc103914903001e20488401c0007 0xc8cc103914103001d204c9010c0007 101 0xedcdebcdeabcd9abcde89abcde786789abcde56789abcd456789abcde3456789abcde234567123456789abc0123456789abcd (by decide +kernel)) else (if k < 0xdd0000f3 then mkMove 16 0xc8cc10392893088c003d04200c0003 0xc8cc10392893088c003d0820060003 29 0xdecdbcdeabcde9abcde89abcde654 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e2004480003 0xc8cc10392893088c003d0820060003 35 0xedecabc9a8978956789abcde456789a3451 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_16 (k : Nat) : Move := (if k < 0xe47db1fe then (if k < 0xe06bb6fb then (if k < 0xdedce9b7 then (if k < 0xdde85199 then mkMove 16 0xc8cc10392893088c003e00201a0003 0xc8cc10392893088c003d0820060003 38 0xdecbc89abcde789a6789abc56789abcde34561 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003cc801100003 0xc8cc10392893088c003d0820060003 56 0xecdbcabc9abcde89abcde789abc6789abcd5678456789ab3456789ab (by decide +kernel)) else (if k < 0xe02316dc then mkMove 16 0xc8cc103914103001e486208c100007 0xc8cc103914103001e24488401c0007 59 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde (by decide +kernel) else mkMove 16 0xc8cc103914103001e0098288c20007 0xc8cc103914103001d244c841080007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel))) else (if k < 0xe22ef215 then (if k < 0xe10d06eb then mkMove 16 0xc8cc103914903001e4190080c20007 0xc8cc103914103001cc8424401c0007 99 0xedcdebcdeabc9abcd89abc7896789abcde56789ab456789abcd3456789abc23456789abc123456789abcde0123456789abc (by decide +kernel) else mkMove 16 0xc8cc103914103001e4190280c20007 0xc8cc103914103001cc8430401c0007 15 0xdecbcd897896784 (by decide +kernel)) else (if k < 0xe43309f7 then mkMove 16 0xc8cc10392893088c003d8420040003 0xc8cc10392893088c003c03c0010003 37 0xdecbcda989abcde7896789abcd56789abcd34 (by decide +kernel) else mkMove 16 0xc8cc103916103001cc0430401c0007 0xc8cc103914103001d244c901080007 65 0xdecdbcde9897896789434567823456789abcd123456789abcde0123456789abcd (by decide +kernel)))) else (if k < 0xe6395672 then (if k < 0xe5302e39 then (if k < 0xe4af0c6a then mkMove 16 0xc8cc103914103001d244c101880007 0xc8cc103914103001d244c841080007 47 0xdcb89789abcd67456345678923456789a12345012345678 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003c24004c0003 0xc8cc10392893088c003d0820060003 40 0xedebcdeabc989abcd6789abcde56789a45673451 (by decide +kernel)) else (if k < 0xe56af9c2 then mkMove 16 0xc8cc10392893088c003cc001840003 0xc8cc10392893088c003d0820060003 43 0xeabcde989abcd789a656789abc456789abc34567891 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003cc901000003 0xc8cc10392893088c003c03c0010003 42 0xcbcde9abcde89a789abc6789ab567894563456789a (by decide +kernel))) else (if k < 0xe98e87e0 then (if k < 0xe701e972 then mkMove 16 0xc8cc103914103001e4911848040007 0xc8cc103914103001cc902381020007 15 0xdecbcd897896784 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4111848240007 0xc8cc103914103001cc8430401c0007 35 0xeca89789abcd6789abcde56456789abcd12 (by decide +kernel)) else (if k < 0xe9adf1d2 then mkMove 16 0xc8cc103914903001e2048844140007 0xc8cc103914903001e10580440c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4810a01240007 0xc8cc103914103001cc0430401c0007 34 0xdecdbcdeabc9abc89a789656789a456782 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_17 (k : Nat) : Move := (if k < 0xef1c6636 then (if k < 0xebf2d391 then (if k < 0xebb91d58 then (if k < 0xeba2565d then mkMove 16 0xc8cc103914103001e41a1848040007 0xc8cc103914103001cc902381020007 34 0xeca89789abcd6789abcde56456789abcd2 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4922488400007 0xc8cc103914103001d244c841080007 59 0xedcdebcdeabcde9abcde89abcde7896789abcde56789abcd456789abcde (by decide +kernel)) else (if k < 0xebd6157f then mkMove 16 0xc8cc103914103001e3108384020007 0xc8cc103914103001d244c841080007 33 0xdecdbcdeabcd9abcde87856789abcd452 (by decide +kernel) else mkMove 16 0xc8cc103914103001e30580440c0007 0xc8cc103914103001d204c9010c0007 34 0xdecdbcdeabcd9abcde87856789abcd4521 (by decide +kernel))) else (if k < 0xee4fca46 then (if k < 0xedc5011e then mkMove 16 0xc8cc103916103001e20488401c0007 0xc8cc103914103001d204c8410c0007 101 0xedcdebcdeabcd9abcde89abcde786789abcde56789abcd456789abcde3456789abcde234567123456789abc0123456789abcd (by decide +kernel) else mkMove 16 0xc8cc103914103001d044c901180007 0xc8cc103914103001e30484401c0007 34 0xdecdbcdeabcd9abcde87856789abcd4512 (by decide +kernel)) else (if k < 0xeee2f1bc then mkMove 16 0xc8cc10392893088c003d2202400003 0xc8cc10392893088c003d0820060003 39 0xedcdeabc9abcde789abcde56789456789ab3456 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4112488400007 0xc8cc103914103001cc0430401c0007 94 0xdecdbcdabcd9ab89abc789abcde67856789ab456789abcd3456789abc23456789ab123456789abcde0123456789abc (by decide +kernel)))) else (if k < 0xf3b00eb9 then (if k < 0xf0b6afa3 then (if k < 0xf0aec8d7 then mkMove 16 0xc8cc103914903001cc8420401c0007 0xc8cc103914103001cc902381020007 18 0xa987653456789a2301 (by decide +kernel) else mkMove 16 0xc8cc103916103001e4190080c20007 0xc8cc103914103001cc8430401c0007 81 0xdecdbcdeabc9abc89a789a656789abc456789abc3456789abc23456789abc1234567890123456789a (by decide +kernel)) else (if k < 0xf2790758 then mkMove 16 0xc8cc103914903001e20a084c100007 0xc8cc103914903001e0198080c20007 52 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc (by decide +kernel) else mkMove 16 0xc8cc10392893088c003c2240410003 0xc8cc10392893088c003d0820060003 38 0xdcdbcdab9abc89789abc6789abcde456783456 (by decide +kernel))) else (if k < 0xf565e9d4 then (if k < 0xf5293942 then mkMove 16 0xc8cc103914103001e0918801240007 0xc8cc103914103001e20488401c0007 33 0xdecdbcdeabc9abc89a789656789a45678 (by decide +kernel) else mkMove 16 0xc8cc10392893088c003e0420180003 0xc8cc10392893088c003d0820060003 8 0xeca85645 (by decide +kernel)) else (if k < 0xf6e52289 then mkMove 16 0xc8cc103914903001e4111848040007 0xc8cc103914103001cc8424401c0007 97 0xdecdbcdeabc9abcd89abc789abcde67856789ab456789abcd3456789abc23456789abc123456789abcde0123456789abc (by decide +kernel) else mkMove 16 0xc8cc103914903001e30180440c0007 0xc8cc103914103001d204c9010c0007 70 0xedecdebcdabcde9abc89abcd7867895678945673456723456789a12345678012345678 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16_18 (k : Nat) : Move := (if k < 0xfd001f35 then (if k < 0xfb0fda55 then (if k < 0xfafe4df2 then mkMove 16 0xc8cc103914103001e2098280c20007 0xc8cc103914103001e30580401c0007 16 0xdecbcd8978967842 (by decide +kernel) else mkMove 16 0xc8cc103914103001e4918801240007 0xc8cc103914103001e30488401c0007 33 0xdecdbcdeabc9abc89a789656789a45678 (by decide +kernel)) else (if k < 0xfca3329a then mkMove 16 0xc8cc103914103001e4118849040007 0xc8cc103914103001e20588401c0007 36 0xeca89789abcd6789abcde56456789abcd212 (by decide +kernel) else mkMove 16 0xc8cc103914103001e3048384020007 0xc8cc103914103001d244c901080007 36 0xecabc989abc789abc6789abc56789456789a (by decide +kernel))) else (if k < 0xfe62f8b4 then (if k < 0xfd062937 then mkMove 16 0xc8cc10392893088c003c1800320003 0xc8cc10392893088c003d0820060003 38 0xedecbcdeabc9a89abc6789abcd567894567831 (by decide +kernel) else mkMove 16 0xc8cc103914903001e4090280c20007 0xc8cc103914103001e30580401c0007 82 0xdeab89789abc6789abcde567456789abcd3456789abc23456789abc123456789abcde0123456789abc (by decide +kernel)) else (if k < 0xfeb104df then mkMove 16 0xc8cc103914103001e24a080c500007 0xc8cc103914103001cc842381020007 35 0xdecdbcdeabc9abc89a789656789a4567821 (by decide +kernel) else (if k < 0xff5f7812 then mkMove 16 0xc8cc103914103001e30088441c0007 0xc8cc103914103001e30580401c0007 55 0xecdbcabc9abcde89abcd789abc6789abc56789abcde456789abc212 (by decide +kernel) else mkMove 16 0xc8cc103916103001cc8420401c0007 0xc8cc103914103001cc842381020007 79 0xdecdbcdeabc9abc89a789656789a4567893456789abcd234567123456789abcde0123456789abcd (by decide +kernel)))))
 
 private def orbit16 (k : Nat) : Move := (if k < 0x88466c33 then (if k < 0x4521602d then (if k < 0x1a00df06 then (if k < 0xd047d34 then orbit16_0 k else orbit16_1 k) else (if k < 0x33e5ca3b then orbit16_2 k else orbit16_3 k)) else (if k < 0x5e582c97 then (if k < 0x521e10c7 then orbit16_4 k else orbit16_5 k) else (if k < 0x6cf1728f then orbit16_6 k else (if k < 0x7a65ea34 then orbit16_7 k else orbit16_8 k)))) else (if k < 0xc55c89ae then (if k < 0xa32a74fe then (if k < 0x9628bc00 then orbit16_9 k else orbit16_10 k) else (if k < 0xab88521e then orbit16_11 k else (if k < 0xb90f2096 then orbit16_12 k else orbit16_13 k))) else (if k < 0xddd5087e then (if k < 0xce361e6f then orbit16_14 k else orbit16_15 k) else (if k < 0xeb33c7c3 then orbit16_16 k else (if k < 0xf7337cae then orbit16_17 k else orbit16_18 k)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit11_0 (k : Nat) : Move := (if k < 0xfa59d32 then (if k < 0xc2699fa then (if k < 0x4d689cc then (if k < 0x4204303 then mkMove 11 0x6466081c308803 0x6466081c8a4003 26 0x89786789567894567893456789 (by decide +kernel) else mkMove 11 0x6466081a308803 0x6466081c924003 26 0x89786789567894567893456789 (by decide +kernel)) else (if k < 0x7af7164 then mkMove 11 0x5352503c802003 0x6469301c300803 21 0x987896789567894562340 (by decide +kernel) else mkMove 11 0x53525038500803 0x6469301c300803 9 0x987867520 (by decide +kernel))) else (if k < 0xf464afa then (if k < 0xc8af45e then mkMove 11 0x6469301c881003 0x6469301c8a0003 25 0x8978967895678945634567230 (by decide +kernel) else mkMove 11 0x53220e12111007 0x6461064a211007 20 0x97867895678342345670 (by decide +kernel)) else (if k < 0xf90e094 then mkMove 11 0x6466081c883003 0x6466081c330003 26 0x98978967895678456789345678 (by decide +kernel) else mkMove 11 0x6466081c483003 0x6466081c930003 26 0x98978967895678456789345678 (by decide +kernel)))) else (if k < 0x10e6f659 then (if k < 0x10375e71 then (if k < 0xfdb762e then mkMove 11 0x64693019881003 0x6466081c630003 30 0x896234567891234567890123456789 (by decide +kernel) else mkMove 11 0x6466081c083003 0x6466081c130003 25 0x4234567891234567012345678 (by decide +kernel)) else (if k < 0x10cff39a then mkMove 11 0x6469301c884003 0x6469301c488003 3 0x864 (by decide +kernel) else mkMove 11 0x64693018881003 0x6466081c920003 28 0x8978967856789456783456789230 (by decide +kernel))) else (if k < 0x11e58d64 then (if k < 0x1105cc96 then mkMove 11 0x53525039208003 0x6469301c300803 17 0x97896756745234560 (by decide +kernel) else mkMove 11 0x6466081b083003 0x6466081c330003 28 0x9897896789567894567893456789 (by decide +kernel)) else (if k < 0x123022fe then mkMove 11 0x6466081a483003 0x6466081c930003 28 0x9897896789567894567893456789 (by decide +kernel) else mkMove 11 0x6466081a083003 0x6466081c130003 27 0x423456789123456780123456789 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit11_1 (k : Nat) : Move := (if k < 0x1a071652 then (if k < 0x16b18d86 then (if k < 0x13efa49a then (if k < 0x135a7966 then mkMove 11 0x64660819883003 0x6466081c630003 26 0x98978967895678456789345678 (by decide +kernel) else mkMove 11 0x64660819083003 0x6466081c920003 30 0x974234567891234567890123456789 (by decide +kernel)) else (if k < 0x143a3a34 then mkMove 11 0x64660818883003 0x6466081c920003 28 0x9742345678123456789012345678 (by decide +kernel) else mkMove 11 0x64660818483003 0x6466081c830003 25 0x8978678956784567893456781 (by decide +kernel))) else (if k < 0x17b26982 then (if k < 0x16d612a9 then mkMove 11 0x53220e82221007 0x6461064a112007 16 0x8786753456781230 (by decide +kernel) else mkMove 11 0x64660819886003 0x6466081c618003 26 0x98978967895678456789345678 (by decide +kernel)) else (if k < 0x1815295b then mkMove 11 0x6466081c489003 0x6466081c8a4003 28 0x9897896789567894567893456789 (by decide +kernel) else mkMove 11 0x6466081c419003 0x6466081c611003 25 0x8978678956784567893456781 (by decide +kernel)))) else (if k < 0x20c505e7 then (if k < 0x1bb1784a then (if k < 0x1a69d62b then mkMove 11 0x6466081a489003 0x6466081c924003 28 0x9897896789567894567893456789 (by decide +kernel) else mkMove 11 0x6466081a419003 0x6466081c611003 27 0x897867895678945678934567891 (by decide +kernel)) else (if k < 0x20b7e559 then mkMove 11 0x5352503a081003 0x6469301c300803 13 0x9767895678230 (by decide +kernel) else mkMove 11 0x6469301ca20003 0x6466081c630003 17 0x98789678234123012 (by decide +kernel))) else (if k < 0x20ec9329 then (if k < 0x20dd3026 then mkMove 11 0x6469301c490003 0x6469301c8a0003 3 0x864 (by decide +kernel) else mkMove 11 0x6469301c820003 0x6466081c920003 15 0x876545323456780 (by decide +kernel)) else (if k < 0x21e1d984 then mkMove 11 0x53525039084003 0x6469301c300803 10 0x6756723450 (by decide +kernel) else mkMove 11 0x6466081c920803 0x6466081c8a1003 2 0x53 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit11_2 (k : Nat) : Move := (if k < 0x26b35cf4 then (if k < 0x23fce126 then (if k < 0x2283d103 then (if k < 0x227704b8 then mkMove 11 0x6466081c320803 0x6466081c8a1003 26 0x89786789567894567893456789 (by decide +kernel) else mkMove 11 0x6466081c120803 0x6466081c0a1003 2 0x53 (by decide +kernel)) else (if k < 0x22d9c491 then mkMove 11 0x6466060b005007 0x6461064a112007 24 0x545673456723456123401234 (by decide +kernel) else mkMove 11 0x6466081c0b0803 0x6466081c330003 23 0x98978967894234123450123 (by decide +kernel))) else (if k < 0x24a666bb then (if k < 0x2491c828 then mkMove 11 0x6466081c822003 0x6466081c920003 15 0x897678234123012 (by decide +kernel) else mkMove 11 0x434a0e42112007 0x6461064a211007 25 0x8978967895456734512345670 (by decide +kernel)) else (if k < 0x26437c8d then mkMove 11 0x6466081a320803 0x6466081c330003 26 0x23456789123456780123456789 (by decide +kernel) else mkMove 11 0x6469301c804803 0x6469301c408803 3 0x864 (by decide +kernel)))) else (if k < 0x36d12403 then (if k < 0x2ac78b60 then (if k < 0x2a32602c then mkMove 11 0x6469301c204803 0x6469301c820803 27 0x987896789567894567834567891 (by decide +kernel) else mkMove 11 0x64693019204803 0x6466081c924003 33 0x978674234567891234567890123456789 (by decide +kernel)) else (if k < 0x2ff92dbb then mkMove 11 0x64693018a04803 0x6469301c418003 28 0x9897896785678945678934567891 (by decide +kernel) else mkMove 11 0x64610612119007 0x6461064a211007 18 0x897867893234120123 (by decide +kernel))) else (if k < 0x3850b779 then (if k < 0x38388d3a then mkMove 11 0x6469301c410803 0x6469301c820803 3 0x864 (by decide +kernel) else mkMove 11 0x6466081c4a1003 0x6466081c8a1003 28 0x9897896789567894567893456789 (by decide +kernel)) else (if k < 0x389b4d13 then mkMove 11 0x6466081c831003 0x6466081c930003 3 0x971 (by decide +kernel) else mkMove 11 0x6466081c431003 0x6466081c924003 3 0x971 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit11_3 (k : Nat) : Move := (if k < 0x51455a81 then (if k < 0x448c558e then (if k < 0x3a8d3a0a then (if k < 0x38e5e2ad then mkMove 11 0x6466081c231003 0x6466081c8a4003 5 0x97531 (by decide +kernel) else mkMove 11 0x6466081c031003 0x6466081c920003 3 0x971 (by decide +kernel)) else (if k < 0x4237a8be then mkMove 11 0x6466081a4a1003 0x6466081c330003 28 0x8623456789123456780123456789 (by decide +kernel) else mkMove 11 0x6466081c218803 0x6466081c611003 27 0x989789678956784567893456781 (by decide +kernel))) else (if k < 0x4c8c638d then (if k < 0x4c41cdf3 then mkMove 11 0x6466081a218803 0x6466081c611003 29 0x98978967895678945678934567891 (by decide +kernel) else mkMove 11 0x6466081c8b0003 0x6466081c930003 2 0x53 (by decide +kernel)) else (if k < 0x4cd6f927 then mkMove 11 0x6466081c4b0003 0x6466081c330003 2 0x53 (by decide +kernel) else mkMove 11 0x6466081c0b0003 0x6466081c130003 2 0x53 (by decide +kernel)))) else (if k < 0x5304dc1d then (if k < 0x51da85b5 then (if k < 0x51b53ae8 then mkMove 11 0x6466081c904803 0x6466081c330003 24 0x897867895678456789345678 (by decide +kernel) else mkMove 11 0x6466081c304803 0x6466081c930003 24 0x897867895678456789345678 (by decide +kernel)) else (if k < 0x520ada33 then mkMove 11 0x6466081c104803 0x6466081c130003 24 0x897867895678456789345678 (by decide +kernel) else mkMove 11 0x6466081c824803 0x6466081c330003 5 0x97531 (by decide +kernel))) else (if k < 0x5409e7b8 then (if k < 0x539a698e then mkMove 11 0x6466081b104803 0x6466081c330003 26 0x89786789567894567893456789 (by decide +kernel) else mkMove 11 0x64693019a04003 0x6466081c618003 11 0x97234123012 (by decide +kernel)) else (if k < 0x542f3285 then mkMove 11 0x6466081a304803 0x6466081c930003 26 0x89786789567894567893456789 (by decide +kernel) else mkMove 11 0x6466081a104803 0x6466081c130003 26 0x89786789567894567893456789 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit11_4 (k : Nat) : Move := (if k < 0x5b017c7b then (if k < 0x56df655b then (if k < 0x55eeb421 then (if k < 0x555988ed then mkMove 11 0x64660819904803 0x6466081c630003 24 0x897867895678456789345678 (by decide +kernel) else mkMove 11 0x64660819104803 0x6466081c920003 32 0x97864234567891234567890123456789 (by decide +kernel)) else (if k < 0x56dc5da3 then mkMove 11 0x64660818904803 0x6466081c920003 30 0x978642345678123456789012345678 (by decide +kernel) else mkMove 11 0x6469301c108803 0x6469301c820803 28 0x9897896785678945678934567891 (by decide +kernel))) else (if k < 0x59eb1e37 then (if k < 0x59310a73 then mkMove 11 0x64660819806003 0x6466081c610003 33 0x897867895678456789345678234123012 (by decide +kernel) else mkMove 11 0x6469301a108803 0x6466081c924003 32 0x97896423456789123456780123456789 (by decide +kernel)) else (if k < 0x5a106904 then mkMove 11 0x6466081a609003 0x6466081c611003 2 0x97 (by decide +kernel) else mkMove 11 0x6466081a409003 0x6466081c411003 2 0x97 (by decide +kernel)))) else (if k < 0x61f84cc4 then (if k < 0x61b92318 then (if k < 0x60ce5899 then mkMove 11 0x6469301a40a003 0x6466081c611003 33 0x897867856789456783456789234123012 (by decide +kernel) else mkMove 11 0x6469301c410003 0x6466081c920003 14 0x87675432345670 (by decide +kernel)) else (if k < 0x61eb2c36 then mkMove 11 0x6469301c130003 0x6466081c930003 19 0x8978678942341234012 (by decide +kernel) else mkMove 11 0x6466081c8a0803 0x6466081c330003 20 0x98789678234123450123 (by decide +kernel))) else (if k < 0x629881a9 then (if k < 0x624dec0f then mkMove 11 0x6466081c310803 0x6466081c924003 24 0x897867895678456789345678 (by decide +kernel) else mkMove 11 0x6466081c830803 0x6466081c930003 5 0x97531 (by decide +kernel)) else (if k < 0x62bdcc76 then mkMove 11 0x6466081c430803 0x6466081c8a4003 3 0x971 (by decide +kernel) else mkMove 11 0x6466081c230803 0x6466081c924003 5 0x97531 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit11_5 (k : Nat) : Move := (if k < 0x68db213d then (if k < 0x66bfb75e then (if k < 0x64c6f2d1 then (if k < 0x644cf994 then mkMove 11 0x6466081c030803 0x6466081c920003 5 0x97531 (by decide +kernel) else mkMove 11 0x6466081a310803 0x6466081c8a4003 24 0x897867895678456789345678 (by decide +kernel)) else (if k < 0x65559493 then mkMove 11 0x6469301c083003 0x6469301c0b0003 26 0x98789678956789456783456789 (by decide +kernel) else mkMove 11 0x434a0e13009007 0x6461064a211007 22 0x9786567456345234510123 (by decide +kernel))) else (if k < 0x677d4d77 then (if k < 0x671b9fa1 then mkMove 11 0x64660819882003 0x6466081c610003 26 0x98978967895678456789345678 (by decide +kernel) else mkMove 11 0x6469301a083003 0x6466081c930003 28 0x7423456789123456780123456789 (by decide +kernel)) else (if k < 0x6845f609 then mkMove 11 0x6461060b10a007 0x6461064a112007 3 0x972 (by decide +kernel) else mkMove 11 0x64693019083003 0x6466081c930003 29 0x94234567891234567890123456789 (by decide +kernel)))) else (if k < 0x77df2013 then (if k < 0x6e3ef48a then (if k < 0x6925b6d7 then mkMove 11 0x64693018883003 0x6469301c830003 27 0x989789678567894567893456789 (by decide +kernel) else mkMove 11 0x64693018483003 0x6469301c830003 26 0x98789678956789456783456789 (by decide +kernel)) else (if k < 0x6e756a2c then mkMove 11 0x6466081a618003 0x6466081c618003 2 0x97 (by decide +kernel) else mkMove 11 0x64610613109007 0x6461064a211007 3 0x972 (by decide +kernel))) else (if k < 0x7a33cce3 then (if k < 0x77f74a52 then mkMove 11 0x6466081c491003 0x6466081c924003 26 0x98978967895678456789345678 (by decide +kernel) else mkMove 11 0x6466081c821003 0x6466081c130003 3 0x971 (by decide +kernel)) else (if k < 0x7c080ec9 then mkMove 11 0x6466081a491003 0x6466081c8a4003 26 0x98978967895678456789345678 (by decide +kernel) else mkMove 11 0x6466081c824003 0x6466081c920003 17 0x89767823451230123 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit11_6 (k : Nat) : Move := (if k < 0x8c530428 then (if k < 0x861e8f49 then (if k < 0x83e852cd then (if k < 0x82e3a96f then mkMove 11 0x64660819904003 0x6466081c610003 24 0x897867895678456789345678 (by decide +kernel) else mkMove 11 0x6469301a508003 0x6466081c618003 14 0x97862341234012 (by decide +kernel)) else (if k < 0x8432e867 then mkMove 11 0x6466081a608803 0x6466081c611003 4 0x9753 (by decide +kernel) else mkMove 11 0x6466081a208803 0x6466081c411003 4 0x9753 (by decide +kernel))) else (if k < 0x8be860cc then (if k < 0x888b6ab7 then mkMove 11 0x5352503c022003 0x6469301c300803 21 0x978656789452345678901 (by decide +kernel) else mkMove 11 0x64660642105007 0x6461064a112007 26 0x97654567893456723456789012 (by decide +kernel)) else (if k < 0x8c086e8e then mkMove 11 0x6466081c8a0003 0x6466081c920003 2 0x53 (by decide +kernel) else mkMove 11 0x53220e12811007 0x6461064a211007 27 0x897434567821234567801234567 (by decide +kernel)))) else (if k < 0x8ce04bd9 then (if k < 0x8c95b63f then (if k < 0x8c784ef5 then mkMove 11 0x53220e12411007 0x6461064a211007 28 0x5456734567234567123450123456 (by decide +kernel) else mkMove 11 0x53220e12211007 0x6461064a211007 25 0x8976785674563452123450123 (by decide +kernel)) else (if k < 0x8cbb010c then mkMove 11 0x6466081c430003 0x6466081c920003 20 0x89786789423451230123 (by decide +kernel) else mkMove 11 0x6466081c230003 0x6466081c920003 18 0x897867894234123012 (by decide +kernel))) else (if k < 0xa19edf9d then (if k < 0x908e5077 then mkMove 11 0x6466081c030003 0x6466081c820003 3 0x971 (by decide +kernel) else mkMove 11 0x6466081c0a3003 0x6466081c8a1003 25 0x8978678956784567893456781 (by decide +kernel)) else (if k < 0xa1f47ee8 then mkMove 11 0x6466081c300803 0x6466081c920003 24 0x897867895678456789345678 (by decide +kernel) else mkMove 11 0x6466081c820803 0x6466081c130003 5 0x97531 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit11_7 (k : Nat) : Move := (if k < 0xb785b2ec then (if k < 0xade58763 then (if k < 0xa3f38c6d then (if k < 0xa3ea3bbd then mkMove 11 0x6466081c340803 0x6466081c330003 24 0x234567891234567012345678 (by decide +kernel) else mkMove 11 0x6466081c922003 0x6466081c8a4003 2 0x53 (by decide +kernel)) else (if k < 0xa648393d then mkMove 11 0x6466081a300803 0x6466081c920003 26 0x89786789567894567893456789 (by decide +kernel) else mkMove 11 0x64660818300803 0x6466081c820003 24 0x897867895678456789345678 (by decide +kernel))) else (if k < 0xb668a581 then (if k < 0xae00bc3d then mkMove 11 0x6466081a608003 0x6466081c610003 2 0x97 (by decide +kernel) else mkMove 11 0x5352503c120003 0x6469301c300803 15 0x545678923456780 (by decide +kernel)) else (if k < 0xb7091434 then mkMove 11 0x434a0e0b00c007 0x6461064a211007 23 0x89789678456734561234560 (by decide +kernel) else mkMove 11 0x6469301c110803 0x6469301c220803 3 0x864 (by decide +kernel)))) else (if k < 0xb8d9863c then (if k < 0xb876c663 then (if k < 0xb7ce93e6 then mkMove 11 0x6466081c481003 0x6466081c920003 26 0x98978967895678456789345678 (by decide +kernel) else mkMove 11 0x6469301c030803 0x6469301c300803 27 0x987896789567894567834567891 (by decide +kernel)) else (if k < 0xb8d33d44 then mkMove 11 0x6469301c482003 0x6469301c8a0003 26 0x98789678956789456783456789 (by decide +kernel) else mkMove 11 0x6466081c131003 0x6466081c330003 21 0x989789678942341234012 (by decide +kernel))) else (if k < 0xb9da5fbc then (if k < 0xb8eb6783 then mkMove 11 0x6469301c412003 0x6466081c924003 13 0x8967234123012 (by decide +kernel) else mkMove 11 0x6466081c4c1003 0x6466081c330003 26 0x86234567891234567012345678 (by decide +kernel)) else (if k < 0xbacb7333 then mkMove 11 0x6466081a481003 0x6466081c920003 28 0x9897896789567894567893456789 (by decide +kernel) else mkMove 11 0x6469301a482003 0x6466081c630003 29 0x86723456789123456780123456789 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit11_8 (k : Nat) : Move := (if k < 0xd4133c6c then (if k < 0xcce2c6f5 then (if k < 0xc0e64ee0 then (if k < 0xbd202003 then mkMove 11 0x64660818481003 0x6466081c820003 26 0x98978967895678456789345678 (by decide +kernel) else mkMove 11 0x64693018482003 0x6466081c920003 31 0x8978967895678945678934567892340 (by decide +kernel)) else (if k < 0xc1229c6c then mkMove 11 0x64693018885003 0x6469301c418003 26 0x98789678956789456783456789 (by decide +kernel) else mkMove 11 0x5352503900c003 0x6469301c300803 17 0x97567456723456701 (by decide +kernel))) else (if k < 0xd0f38b6c then (if k < 0xd00277f5 then mkMove 11 0x6469301c821003 0x6466081c924003 16 0x8976782341234012 (by decide +kernel) else mkMove 11 0x6466081c823003 0x6466081c330003 3 0x971 (by decide +kernel)) else (if k < 0xd28d5ffe then mkMove 11 0x6469301c824003 0x6469301c418003 3 0x864 (by decide +kernel) else mkMove 11 0x6466081c124803 0x6466081c8a1003 27 0x989789678956784567893456781 (by decide +kernel)))) else (if k < 0xe1a67daf then (if k < 0xe0bbb330 then (if k < 0xd6ccbff2 then mkMove 11 0x6466081c826003 0x6466081c630003 3 0x971 (by decide +kernel) else mkMove 11 0x64660819906003 0x6466081c618003 24 0x897867895678456789345678 (by decide +kernel)) else (if k < 0xe18132e2 then mkMove 11 0x6469301c510003 0x6466081c630003 16 0x9789672341234012 (by decide +kernel) else mkMove 11 0x6469301c430003 0x6469301c830003 3 0x864 (by decide +kernel))) else (if k < 0xe1cbc87c then (if k < 0xe1c05c8e then mkMove 11 0x6469301c230003 0x6466081c930003 20 0x98978967894234123012 (by decide +kernel) else mkMove 11 0x6466081c610803 0x6466081c611003 2 0x53 (by decide +kernel)) else (if k < 0xe20af228 then mkMove 11 0x6469301c030003 0x6466081c830003 19 0x8978678942341234012 (by decide +kernel) else mkMove 11 0x6466081c210803 0x6466081c411003 2 0x53 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit11_9 (k : Nat) : Move := (if k < 0xf8dc8ff6 then (if k < 0xf7e4a4e9 then (if k < 0xe3f38e6f then mkMove 11 0x6466081c130803 0x6466081c8a1003 3 0x971 (by decide +kernel) else mkMove 11 0x6466081c8a2003 0x6466081c924003 2 0x53 (by decide +kernel)) else (if k < 0xf854411e then mkMove 11 0x6466081c921003 0x6466081c330003 18 0x987896782341234012 (by decide +kernel) else mkMove 11 0x434a0e42411007 0x6461064a211007 24 0x978967567456734523410123 (by decide +kernel))) else (if k < 0xfce8d4c9 then (if k < 0xfb33b5e0 then mkMove 11 0x6466081c0b1003 0x6466081c8a1003 5 0x97531 (by decide +kernel) else mkMove 11 0x64693018300803 0x6466081c830003 27 0x723456789123456780123456789 (by decide +kernel)) else (if k < 0xffc54b2a then mkMove 11 0x6461060a219007 0x6461064a211007 17 0x89767832341230123 (by decide +kernel) else mkMove 11 0x64693019805003 0x6466081c611003 36 0x897867895678945678934567892341234012 (by decide +kernel))))
 
 private def orbit11 (k : Nat) : Move := (if k < 0x62e31743 then (if k < 0x2251b9eb then (if k < 0x12c54e32 then orbit11_0 k else orbit11_1 k) else (if k < 0x38c097e0 then orbit11_2 k else (if k < 0x54c45db9 then orbit11_3 k else orbit11_4 k))) else (if k < 0xa3049434 then (if k < 0x7ec1924f then orbit11_5 k else orbit11_6 k) else (if k < 0xbc2f0c8c then orbit11_7 k else (if k < 0xe2d071da then orbit11_8 k else orbit11_9 k))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16high_0 (k : Nat) : Move := (if k < 0x2bfca791 then (if k < 0x1adf967b then (if k < 0xcfbb100 then (if k < 0xc5a6110 then mkMove 16 0xc8cc1039240007189088850124000f 0xc8cc1034601007226211048448000f 80 0xbc9abc89a786789abcde56789abcd456789abc345678923456789ab123456789abcd0123456789ab (by decide +kernel) else mkMove 16 0xc8cc1039248007089088850124000f 0xc8cc1034601007246211048448000f 74 0xdecbcdeabc9abcd89ab767895678456783456789abcde234123456789abc0123456789abcd (by decide +kernel)) else (if k < 0xf199ee5 then mkMove 16 0xc8cc1039240007089088870124000f 0xc8cc1034601007246211048448000f 48 0xecdebc789656784567893456789a23412345678012345678 (by decide +kernel) else mkMove 16 0xc8d26038601007025809210288000f 0xc8cc1034601007226211048448000f 49 0xecbabcde89abcd789abc56789ab456789a345623456789ab0 (by decide +kernel))) else (if k < 0x24b6e27e then (if k < 0x1c987adb then mkMove 16 0xc8cc10392480070c2049808038000f 0xc8cc1034601007246211048448000f 48 0xdcdebca9a786789a56456789abcde3456789123456780123 (by decide +kernel) else mkMove 16 0xc8cc10390400071250888700c8000f 0xc8cc103060100724a249808818000f 30 0xedecdebcdeabcd9abcde789abcd512 (by decide +kernel)) else (if k < 0x27bf49db then mkMove 16 0xc8cc1038822007245121048228000f 0xc8cc103441100711a089048448000f 40 0xecdebcda89789ab6756789456789ab3456723450 (by decide +kernel) else mkMove 16 0xc8cc1039040007129848188058000f 0xc8cc103060100724a249808818000f 26 0xedecdebcdeabcd9abcde89abcd (by decide +kernel)))) else (if k < 0x430d3afd then (if k < 0x33dc6d9f then (if k < 0x2f914c79 then mkMove 16 0xc8cc1038822007045121048238000f 0xc8cc103441100711a089048448000f 18 0x456345231234501234 (by decide +kernel) else mkMove 16 0xc8cc1039240007089249088428000f 0xc8cc1034601007226211048448000f 30 0xedecdebcdeabcd9abcde89abcd2123 (by decide +kernel)) else (if k < 0x3b202997 then mkMove 16 0xc8cc10390400070c5848250058000f 0xc8cc103060100724a249808818000f 33 0xedecdebcdeabc9abc89a789a678567831 (by decide +kernel) else mkMove 16 0xc8cc1039240007125808190038000f 0xc8cc103060100724a249808818000f 19 0x4563452341234501234 (by decide +kernel))) else (if k < 0x4e542161 then (if k < 0x466cd0b0 then mkMove 16 0xc8cc1038822007045849120228000f 0xc8cc103441100711a089048448000f 47 0xecdebcde9789a6756789456789abc345678212345012345 (by decide +kernel) else mkMove 16 0xc8cc1039248007025808190038000f 0xc8cc103060100724a249808818000f 37 0xcdebcdabc9ab89a7896784567345612345670 (by decide +kernel)) else (if k < 0x4f76a6f0 then mkMove 16 0xc8cc1038822007205181070824000f 0xc8cc1034601007226211048448000f 44 0xdcdebcda9786789a456789abcd345678912345678012 (by decide +kernel) else mkMove 16 0xc8cc10392480070250888600c8000f 0xc8cc1034601007206211248448000f 37 0xdecabcd785456789342345678123401234567 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16high_1 (k : Nat) : Move := (if k < 0x6ae08437 then (if k < 0x5fcb5a4a then (if k < 0x5c4405c5 then (if k < 0x5c1c96e4 then mkMove 16 0xc8cc10392400071258088500c8000f 0xc8cc103060100724a249808818000f 64 0xec97896785678456789abcde34562345678123456789abcde0123456789abcde (by decide +kernel) else mkMove 16 0xc8cc1039040007125888190038000f 0xc8cc103060100724a249808818000f 31 0xedecdebcdeabc9abc89a78967856731 (by decide +kernel)) else (if k < 0x5d0432ad then mkMove 16 0xc8cc1039240007089088850124000f 0xc8cc1034601007206211048448000f 32 0xedecdebcdeabcd9abcde89abcd323123 (by decide +kernel) else mkMove 16 0xc8cc10390400070c9888248038000f 0xc8cc103060100724a249808818000f 24 0xdecdbcdeabcd9abcde89abcd (by decide +kernel))) else (if k < 0x69c1ff92 then (if k < 0x69498f52 then mkMove 16 0xc8cc1038660007025088490130000f 0xc8cc1034601007226211048448000f 63 0xdcbc89abc6789abc5456789a3456789abc23456789123456789ab0123456789 (by decide +kernel) else mkMove 16 0xc8d26039140007045808250098000f 0xc8cc103060100724a249808818000f 60 0xdbc896785674567893456789abcde23456789abcd12340123456789abcde (by decide +kernel)) else (if k < 0x69e74a5f then mkMove 16 0xc8cc1038c22007205181048038000f 0xc8cc1034601007226211048448000f 83 0xecdba9abc89abc789ab6789abcde56789abcd456789abc3456789abcd23456789ab12340123456789ab (by decide +kernel) else mkMove 16 0xc8cc1038822007205181048038000f 0xc8cc1034601007206211048448000f 19 0x4563456231234501234 (by decide +kernel)))) else (if k < 0x6f40b319 then (if k < 0x6e70c54c then (if k < 0x6b48b6fe then mkMove 16 0xc8cc1039240007089888850124000f 0xc8cc1034601007206211248448000f 32 0xedecdebcdeabcd9abcde89abcd323123 (by decide +kernel) else mkMove 16 0xc8cc1038822007205849180038000f 0xc8cc1034601007206211848448000f 20 0x45634562341234501234 (by decide +kernel)) else (if k < 0x6e961019 then mkMove 16 0xc8cc1038c220072210490300c4000f 0xc8cc1034601007226211048448000f 83 0xeabc9a89abc789ab6789abcde56789abcd456789abc345623456789abc123456789abcd0123456789ab (by decide +kernel) else mkMove 16 0xc8cc10388220072210490300c4000f 0xc8cc1034601007206211048448000f 31 0xdcba978675456789abcd34561234501 (by decide +kernel))) else (if k < 0x74de5a7c then (if k < 0x73396cf3 then mkMove 16 0xc8cc1038822007045131048228000f 0xc8cc103441100711a089048448000f 6 0xeca823 (by decide +kernel) else mkMove 16 0xc8cc1039240007089088c50124000f 0xc8cc1034601007226211048448000f 64 0xecdab87896789abc56789abc456789abc3456789a23456789abc10123456789a (by decide +kernel)) else (if k < 0x7c0d4203 then mkMove 16 0xc8cc10390400070c50488b0128000f 0xc8cc103060100724a249808818000f 28 0xdecdbcdeabcd9abcde789abcd512 (by decide +kernel) else mkMove 16 0xc8cc10388220070451a1048228000f 0xc8cc103441100711a089048448000f 18 0xdeabc8789678567123 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16high_2 (k : Nat) : Move := (if k < 0x9c857660 then (if k < 0x9221bc58 then (if k < 0x87aa4680 then (if k < 0x850cf8d1 then mkMove 16 0xc8cc10388220072218490300c4000f 0xc8cc1034601007206211248448000f 35 0xecdebc45634567892341234567801234567 (by decide +kernel) else mkMove 16 0xc8cc1038822007205181048238000f 0xc8cc1034601007246211048448000f 49 0xdecdbcdabcde9abc89abcd434567892312345678901234567 (by decide +kernel)) else (if k < 0x8ce05575 then mkMove 16 0xc8d26039140007045808910128000f 0xc8cc103060100724a249808818000f 47 0xdcdbcdab9abc89ab6567456789abcd3456789abcd234012 (by decide +kernel) else mkMove 16 0xc8cc1038822007221189048818000f 0xc8cc1034601007226211048448000f 29 0xdcba97867456789abcd3456123450 (by decide +kernel))) else (if k < 0x9ae6b607 then (if k < 0x952936e9 then mkMove 16 0xc8cc10388220072051a1048038000f 0xc8cc1034601007246211048448000f 51 0xdecbcd96453456789abcd23123456789abcde0123456789abcd (by decide +kernel) else mkMove 16 0xc8cc10388220072250490300c4000f 0xc8cc1034601007226211048448000f 35 0xecdebc45634567892341234567801234567 (by decide +kernel)) else (if k < 0x9bb1f715 then mkMove 16 0xc8cc103882200722a089120824000f 0xc8cc103441100711a089048448000f 39 0xedcdeabcd89789abcd6789abcde56789abcd212 (by decide +kernel) else mkMove 16 0xc8d26038601007025808c10148000f 0xc8cc1034601007226211048448000f 48 0xecbabcde89abcd789abcd56789ab456789345623456789a0 (by decide +kernel)))) else (if k < 0xa1a61bc2 then (if k < 0x9e179592 then (if k < 0x9ce83639 then mkMove 16 0xc8d26039140007044848250098000f 0xc8cc1034601007246211048448000f 23 0xa7895456345234512301234 (by decide +kernel) else mkMove 16 0xc8d26039060007044848250098000f 0xc8cc1034601007206211848448000f 23 0xa7895456345234512301234 (by decide +kernel)) else (if k < 0x9e8080e4 then mkMove 16 0xc8cc1039240007089188850124000f 0xc8cc1034601007206211848448000f 32 0xedecdebcdeabcd9abcde89abcd323123 (by decide +kernel) else mkMove 16 0xc8cc1038822007225181048038000f 0xc8cc1034601007226211048448000f 19 0x4563456231234501234 (by decide +kernel))) else (if k < 0xad885433 then (if k < 0xaa195259 then mkMove 16 0xc8cc103924800708a049088430000f 0xc8cc103441100711a089048448000f 49 0xdecdebcda9ab8786789abcde545678345678123456789abc0 (by decide +kernel) else mkMove 16 0xc8cc1038822007222189048818000f 0xc8cc1034601007246211048448000f 43 0xdecdbcdeabcd9abcde89abcd4534562312345601234 (by decide +kernel)) else (if k < 0xb25fbde3 then mkMove 16 0xc8cc10388220070c5121048228000f 0xc8cc103441100711a089048448000f 32 0xecdebc64567893231234567801234567 (by decide +kernel) else mkMove 16 0xc8d260391400071090489100c4000f 0xc8cc1034601007246211048448000f 35 0xdcba9a7856456789abcd345234512012345 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16high_3 (k : Nat) : Move := (if k < 0xd6c78ad5 then (if k < 0xbfefc8cb then (if k < 0xb817dc25 then (if k < 0xb7e0554d then mkMove 16 0xc8cc1038822007205189048038000f 0xc8cc1034601007226211048448000f 51 0xdecbcd96453456789abcd23123456789abcde0123456789abcd (by decide +kernel) else mkMove 16 0xc8d260390600070448482500d0000f 0xc8cc1034601007206211848448000f 41 0xedecdeabcde789545678934234567812301234567 (by decide +kernel)) else (if k < 0xbbbc5db9 then mkMove 16 0xc8cc1038822007045249120228000f 0xc8cc103441100711a089048448000f 47 0xecdb7896785678456789a34567234512345678012345678 (by decide +kernel) else mkMove 16 0xc8cc10388220072290490300c4000f 0xc8cc1034601007246211048448000f 35 0xecdebc45634567892341234567801234567 (by decide +kernel))) else (if k < 0xcebd90de then (if k < 0xc57672cf then mkMove 16 0xc8cc10390400071290488b00c4000f 0xc8cc103060100724a249808818000f 29 0xdecdbcdeabc9abc89a78967856732 (by decide +kernel) else mkMove 16 0xc8cc10392400070c9088850124000f 0xc8cc1034601007246211048448000f 66 0xdecbca9a89a6789abcde567456789a3456789abc23456123456789abcde0123456 (by decide +kernel)) else (if k < 0xd319b769 then mkMove 16 0xc8d260391400071088488300c4000f 0xc8cc103060100724a249808818000f 30 0xdcbca986567456789abc3456234501 (by decide +kernel) else mkMove 16 0xc8cc1038822007245181048038000f 0xc8cc1034601007246211048448000f 19 0x4563456231234501234 (by decide +kernel)))) else (if k < 0xe4fb5be4 then (if k < 0xdd5a0f50 then (if k < 0xdb237a1a then mkMove 16 0xc8cc10388220072211310480c4000f 0xc8cc1034601007246211048448000f 60 0xdecbcdeabc9abc89a6453456789abcde23123456789abc0123456789abcd (by decide +kernel) else mkMove 16 0xc8cc1038822007045121048228000f 0xc8cc1034411007112089048448000f 6 0xeca823 (by decide +kernel)) else (if k < 0xe0535826 then mkMove 16 0xc8d260391400071090488300c4000f 0xc8cc103060100724a249808818000f 58 0xc989678956456789abcde34567823456789abcd12340123456789abcde (by decide +kernel) else mkMove 16 0xc8cc1038822007205249180038000f 0xc8cc1034601007206211248448000f 20 0x45634562341234501234 (by decide +kernel))) else (if k < 0xebce2a37 then (if k < 0xe568defa then mkMove 16 0xc8cc1039240007126111088428000f 0xc8cc1034601007246211048448000f 29 0xedecdebcdeabcd9abcde89abcd212 (by decide +kernel) else mkMove 16 0xc8cc10388220072210710480c4000f 0xc8cc1034601007226211048448000f 56 0xdecbcda9a8786789abcde54567893456789abc123456789abcde0123 (by decide +kernel)) else (if k < 0xf23d2fb3 then mkMove 16 0xc8cc10392400071250888500c8000f 0xc8cc103060100724a249808818000f 40 0xedcdeabcd7854563456789234567891201234567 (by decide +kernel) else mkMove 16 0xc8cc10388220072212490300c4000f 0xc8cc1034601007206211848448000f 35 0xecdebc45634567892341234567801234567 (by decide +kernel)))))
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private def orbit16high_4 (k : Nat) : Move := mkMove 16 0xc8cc10390400070c9088870124000f 0xc8cc103060100724a249808818000f 31 0xdecdbcdeabc9abc89a789a678567832 (by decide +kernel)
 
 private def orbit16high (k : Nat) : Move := (if k < 0x7d328e8b then (if k < 0x5980e0c5 then orbit16high_0 k else orbit16high_1 k) else (if k < 0xb3f5e6dc then orbit16high_2 k else (if k < 0xf640c36e then orbit16high_3 k else orbit16high_4 k)))
@@ -1439,7 +1091,6 @@ private def pickMove (g : List Nat) := match g.length with
   | 13 => orbit13 (keyRows g)
   | 16 => pickMove16 g
   | _ => trivialMove
-
 
 private def norm2 (g : List Nat) := if 33<edges_ g then g else
   let move := pickMove g
@@ -1459,9 +1110,6 @@ private theorem norm2_real {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj] 
     have root : encode G l = m.source := e
     exact (congrArg (relabel m.swaps) root).trans m.verify
   next => exact ⟨l,List.Perm.refl _,rfl⟩
-
-
-
 
 private def atlas : List (List Nat) := [[3,2,30,15,560,388,274,146,3,2,6,3,2,2,1,0],
   [3,12,2113,15,560,388,274,146,3,2,6,3,2,2,1,0],
@@ -1507,131 +1155,6 @@ private def atlas : List (List Nat) := [[3,2,30,15,560,388,274,146,3,2,6,3,2,2,1
   [15,2192,3108,2180,1153,3,2,70,3,2,6,3,2,2,1,0],
   [15,2192,2084,2082,1092,3,34,68,3,2,6,3,2,2,1,0],
   [15,2192,2084,2082,1094,3,34,68,3,2,6,3,2,2,1,0]]
-
-private def bases0 : List (List Nat) := []
-
-private def bases1 : List (List Nat) := []
-
-private def bases2 : List (List Nat) := [[15,560,388,274,146,3,2,6,3,2,2,1,0]]
-
-private def bases3 : List (List Nat) := [[7,24,130,145,3,2,6,3,2,2,1,0],
-  [7,24,146,145,3,2,6,3,2,2,1,0],
-  [7,24,194,145,3,2,6,3,2,2,1,0],
-  [7,280,146,145,3,2,6,3,2,2,1,0],
-  [7,280,194,137,3,2,6,3,2,2,1,0],
-  [7,24,98,137,3,12,9,3,2,2,1,0],
-  [7,132,268,137,3,12,9,3,2,2,1,0],
-  [7,196,268,137,3,12,9,3,2,2,1,0],
-  [7,388,258,134,3,12,9,3,2,2,1,0],
-  [7,388,268,137,3,12,9,3,2,2,1,0],
-  [15,296,196,140,73,1,6,3,2,2,1,0],
-  [15,352,196,146,82,3,10,10,1,0,1,0]]
-
-private def bases4 : List (List Nat) := [[3,2,6,3,2,6,3,2,2,1,0],
-  [3,2,70,3,2,6,3,2,2,1,0],
-  [3,8,49,3,2,6,3,2,2,1,0],
-  [3,12,9,3,2,6,3,2,2,1,0],
-  [3,12,49,3,2,6,3,2,2,1,0],
-  [3,12,65,3,2,6,3,2,2,1,0],
-  [3,12,73,3,2,6,3,2,2,1,0],
-  [3,12,97,3,2,6,3,2,2,1,0],
-  [3,24,49,3,2,6,3,2,2,1,0],
-  [3,34,68,3,2,6,3,2,2,1,0],
-  [3,34,70,3,2,6,3,2,2,1,0],
-  [3,34,76,3,2,6,3,2,2,1,0],
-  [3,34,134,3,2,6,3,2,2,1,0],
-  [3,98,70,3,2,6,3,2,2,1,0],
-  [3,98,76,3,2,6,3,2,2,1,0],
-  [3,130,130,3,2,6,3,2,2,1,0],
-  [3,130,134,3,2,6,3,2,2,1,0],
-  [3,140,73,3,2,6,3,2,2,1,0],
-  [3,140,97,3,2,6,3,2,2,1,0],
-  [3,140,137,3,2,6,3,2,2,1,0],
-  [3,140,145,3,2,6,3,2,2,1,0],
-  [3,2,134,3,12,9,3,2,2,1,0],
-  [3,4,145,3,12,9,3,2,2,1,0],
-  [3,12,9,3,12,9,3,2,2,1,0],
-  [3,12,49,3,12,9,3,2,2,1,0],
-  [3,12,129,3,12,9,3,2,2,1,0],
-  [3,12,137,3,12,9,3,2,2,1,0],
-  [3,16,145,3,12,9,3,2,2,1,0],
-  [3,18,20,3,12,9,3,2,2,1,0],
-  [3,18,52,3,12,9,3,2,2,1,0],
-  [3,18,132,3,12,9,3,2,2,1,0],
-  [3,18,134,3,12,9,3,2,2,1,0],
-  [3,18,144,3,12,9,3,2,2,1,0],
-  [3,18,145,3,12,9,3,2,2,1,0],
-  [3,18,148,3,12,9,3,2,2,1,0],
-  [3,20,145,3,12,9,3,2,2,1,0],
-  [3,66,130,3,12,9,3,2,2,1,0],
-  [3,66,134,3,12,9,3,2,2,1,0],
-  [3,66,137,3,12,9,3,2,2,1,0],
-  [3,66,138,3,12,9,3,2,2,1,0],
-  [3,72,137,3,12,9,3,2,2,1,0],
-  [3,98,74,3,12,9,3,2,2,1,0],
-  [3,98,134,3,12,9,3,2,2,1,0],
-  [3,98,137,3,12,9,3,2,2,1,0],
-  [3,98,138,3,12,9,3,2,2,1,0],
-  [3,104,74,3,12,9,3,2,2,1,0],
-  [3,104,137,3,12,9,3,2,2,1,0],
-  [3,194,129,3,12,9,3,2,2,1,0],
-  [3,194,134,3,12,9,3,2,2,1,0],
-  [3,194,137,3,12,9,3,2,2,1,0],
-  [3,274,145,3,12,9,3,2,2,1,0],
-  [3,2,14,7,20,18,10,1,1,1,0],
-  [3,12,17,7,20,18,10,1,1,1,0],
-  [3,12,65,7,20,18,10,1,1,1,0],
-  [3,12,81,7,20,18,10,1,1,1,0],
-  [3,20,33,7,20,18,10,1,1,1,0],
-  [3,20,81,7,20,18,10,1,1,1,0],
-  [3,20,144,7,20,18,10,1,1,1,0],
-  [3,20,145,7,20,18,10,1,1,1,0],
-  [3,28,81,7,20,18,10,1,1,1,0],
-  [3,28,145,7,20,18,10,1,1,1,0],
-  [7,36,98,66,1,1,3,2,2,1,0],
-  [7,36,98,74,1,1,3,2,2,1,0],
-  [7,40,98,65,1,1,3,2,2,1,0],
-  [7,40,98,69,1,1,3,2,2,1,0],
-  [7,100,66,74,1,1,3,2,2,1,0],
-  [7,100,68,69,1,1,3,2,2,1,0],
-  [7,100,68,73,1,1,3,2,2,1,0],
-  [7,100,74,74,1,1,3,2,2,1,0],
-  [7,100,98,74,1,1,3,2,2,1,0],
-  [7,104,66,73,1,1,3,2,2,1,0],
-  [7,104,74,73,1,1,3,2,2,1,0],
-  [7,104,98,73,1,1,3,2,2,1,0],
-  [7,148,100,73,1,1,3,2,2,1,0],
-  [7,196,100,73,1,1,3,2,2,1,0],
-  [7,20,72,73,1,6,3,2,2,1,0],
-  [7,20,74,73,1,6,3,2,2,1,0],
-  [7,20,76,73,1,6,3,2,2,1,0],
-  [7,36,74,68,1,6,3,2,2,1,0],
-  [7,36,74,69,1,6,3,2,2,1,0],
-  [7,36,74,70,1,6,3,2,2,1,0],
-  [7,96,74,69,1,6,3,2,2,1,0],
-  [7,100,74,69,1,6,3,2,2,1,0],
-  [7,100,74,70,1,6,3,2,2,1,0],
-  [7,132,74,73,1,6,3,2,2,1,0],
-  [7,144,98,69,1,6,3,2,2,1,0],
-  [7,144,138,73,1,6,3,2,2,1,0],
-  [7,148,74,72,1,6,3,2,2,1,0],
-  [7,148,74,73,1,6,3,2,2,1,0],
-  [7,148,98,69,1,6,3,2,2,1,0],
-  [7,148,98,70,1,6,3,2,2,1,0],
-  [7,148,98,73,1,6,3,2,2,1,0],
-  [7,24,98,73,3,10,10,1,0,1,0],
-  [7,36,98,82,3,10,10,1,0,1,0],
-  [7,48,98,81,3,10,10,1,0,1,0],
-  [7,164,98,82,3,10,10,1,0,1,0],
-  [7,176,98,73,3,10,10,1,0,1,0],
-  [7,24,146,81,3,10,9,1,1,1,0],
-  [7,36,44,81,3,10,9,1,1,1,0],
-  [7,88,82,81,3,10,9,1,1,1,0],
-  [7,88,146,81,3,10,9,1,1,1,0],
-  [7,144,162,81,3,10,9,1,1,1,0],
-  [7,88,82,81,3,18,9,1,1,1,0],
-  [7,24,98,73,3,12,9,3,2,1,0],
-  [15,168,148,82,42,1,5,1,1,1,0]]
 
 structure TrioAtom where
   mask : Nat
@@ -1829,11 +1352,11 @@ theorem trioTest_sound (b : List Nat) (as_ : List TrioAtom) (Q : List Nat) (fs :
 theorem triExtension (norm : List Nat→List Nat) (atlas : List (List Nat))
     (b : List Nat) (as_ : List TrioAtom) (Q : List Nat) (fs : Array TriFeature)
     (costs : Array Nat) (budget : Nat) (known : List (List Nat))
-    (bound : 33-edges_ b-3 = budget)
+    
     (valid : trioValidated b as_ Q fs costs budget=true)
     (run : trioTest as_ fs costs budget (fun x y z=> decide ([x,y,z]∈known))=true)
     (close : known.all (fun cs=>decide (norm (attach cs b)∈atlas))=true)
-    {cs : List Nat} (ex : Extension 6 3 b cs) (he : edges_ (attach cs b)≤33) :
+    {cs : List Nat} (ex : Extension 6 3 b cs) (he : edges_ (attach cs b)≤33) (bound : 33-edges_ b-3 = budget := by decide +kernel) :
     norm (attach cs b)∈atlas := by
   obtain ⟨x,y,z,rfl⟩ : ∃ x y z,cs=[x,y,z] :=
     ⟨_,_,_,List.eq_getElem_of_length_eq_three cs ex.1⟩
@@ -1845,8 +1368,6 @@ theorem triExtension (norm : List Nat→List Nat) (atlas : List (List Nat))
 private abbrev B2_0 : List Nat := [15,560,388,274,146,3,2,6,3,2,2,1,0]
 private def B2_0opt : List (Nat × Nat) := [(4096,0x5bdb7b6dbdfabffedadbffeaaabfffffffffdbdb7b6dbd),(2048,0x3eb7d6dbebffffffffffffffffeababaaaaabeb7d6dbeb),(1024,0x767ecfff67ffeadbb7b7fffffff9e9e9e7f9f67ecfff67),(3072,0x3636c6db63ffeadbb7b7ffffffe8a8a8a2a8b636c6db63),(512,0x71fe3fff1fbe79ff8f8fdbf9fe7fe7e7fffff1fe3fff1f),(4608,0x51da3b6d1dba39fe8a8bdbe8aa3fe7e7ffffd1da3b6d1d),(1536,0x707e0fff07be68db8787dbf9fe79e1e1e7f9f07e0fff07),(256,0xffffe38ffe9ffb67e7ffebf99ffffff9e678ffffe38ff),(4352,0xbdb7a28bde8bfb65a5bfeaa88bfffff9e678bdb7a28bd),(2304,0xeb7d618ebe9ffb67e7ffebf99eababa8a228eb7d618eb),(128,0x7ff1fe07fffffffffffeb66787e79f9ffe1ffff1fe07ff),(4224,0x5bd17a05bdfabffedadab66282a79f9ffe1fdbd17a05bd),(2176,0x3eb1d603ebfffffffffeb66787e29a9aaa0abeb1d603eb),(384,0xff1fe00ffe9ffb67e7eb62781e79f9f9e078ff1fe00ff),(4480,0xbd17a00bde8bfb65a5ab62280a79f9f9e078bd17a00bd),(2432,0xeb1d600ebe9ffb67e7eb62781e29a9a8a028eb1d600eb),(64,0x7ff001ffffffffffffff8fe07fff807ffffffff001ffff),(4160,0x5bd0016dbdfabffedadb8fe02abf807fffffdbd0016dbd),(2112,0x3eb000dbebffffffffff8fe07fea803aaaaabeb000dbeb),(1088,0x767001ff67ffeadbb7b78fe07ff98069e7f9f67001ff67),(3136,0x363000db63ffeadbb7b78fe07fe88028a2a8b63000db63),(576,0x71f001ff1fbe79ff8f8f8be07e7f8067fffff1f001ff1f),(4672,0x51d0016d1dba39fe8a8b8be02a3f8067ffffd1d0016d1d),(1600,0x707001ff07be68db87878be07e798061e7f9f07001ff07),(192,0x7ff00007fffffffffffe866007e7801ffe1ffff00007ff),(4288,0x5bd00005bdfabffedada866002a7801ffe1fdbd00005bd),(2240,0x3eb00003ebfffffffffe866007e2801aaa0abeb00003eb),(32,0xfffffffffff8e01ffffffffffffff81ff800fffffff),(4128,0xb7b6dbdfabf8e00dbffeaaabfffff81ff800b7b6dbd),(2080,0x7d6dbebffff8e01ffffffffeababa80aa8007d6dbeb),(1056,0xecfff67ffea8a01b7fffffff9e9e981f9800ecfff67),(3104,0x6c6db63ffea8a01b7ffffffe8a8a880a88006c6db63),(544,0xe3fff1fbe798e018fdbf9fe7fe7e781ff800e3fff1f),(4640,0xa3b6d1dba398e008bdbe8aa3fe7e781ff800a3b6d1d),(1568,0xe0fff07be688a0187dbf9fe79e1e181f9800e0fff07),(288,0xffe38ffe9ff86007ffebf99ffffff8067800ffe38ff),(4384,0xb7a28bde8bf86005bfeaa88bfffff8067800b7a28bd),(2336,0x7d618ebe9ff86007ffebf99eababa80228007d618eb),(16,0x7fffffffff67e781fffe7e1fffe07fff80007fffffffff),(2064,0x3eb7d6dbeb67e781fffe7e1fffe03aba80003eb7d6dbeb),(1040,0x767ecfff6767e281b7b67e1fffe069e98000767ecfff67),(3088,0x3636c6db6367e281b7b67e1fffe028a880003636c6db63),(272,0xffffe38ff61e7807e7e7e1f99e07fff80000ffffe38ff),(2320,0xeb7d618eb61e7807e7e7e1f99e03aba80000eb7d618eb),(144,0x7ff1fe07ff67e781fffe360787e01f9f80007ff1fe07ff),(2192,0x3eb1d603eb67e781fffe360787e01a9a80003eb1d603eb),(400,0xff1fe00ff61e7807e7e360781e01f9f80000ff1fe00ff),(2448,0xeb1d600eb61e7807e7e360781e01a9a80000eb1d600eb),(48,0xfffffff67e78001fe7e1fffe07fff8000000fffffff),(2096,0x7d6dbeb67e78001fe7e1fffe03aba80000007d6dbeb),(1072,0xecfff6767e28001b67e1fffe069e98000000ecfff67),(3120,0x6c6db6367e28001b67e1fffe028a880000006c6db63),(304,0xffe38ff61e780007e7e1f99e07fff8000000ffe38ff),(2352,0x7d618eb61e780007e7e1f99e03aba80000007d618eb),(8,0x7fffffffff1fe07ffffe01ffffe000007fffffffffffff),(2056,0x3eb7d6dbeb1fe07ffffe01ffffe000002aaabeb7d6dbeb),(1032,0x767ecfff671fe05bb7b601ffffe0000067f9f67ecfff67),(3080,0x3636c6db631fe05bb7b601ffffe0000022a8b636c6db63),(520,0x71fe3fff1f1e607f8f8e01f9fe6000007ffff1fe3fff1f),(1544,0x707e0fff071e605b878601f9fe60000067f9f07e0fff07),(136,0x7ff1fe07ff1fe07ffffe006787e000007e1ffff1fe07ff),(2184,0x3eb1d603eb1fe07ffffe006787e000002a0abeb1d603eb),(72,0x7ff001ffff1fe07ffffe01e07fe000007ffffff001ffff),(2120,0x3eb000dbeb1fe07ffffe01e07fe000002aaabeb000dbeb),(1096,0x767001ff671fe05bb7b601e07fe0000067f9f67001ff67),(3144,0x363000db631fe05bb7b601e07fe0000022a8b63000db63),(584,0x71f001ff1f1e607f8f8e01e07e6000007ffff1f001ff1f),(1608,0x707001ff071e605b878601e07e60000067f9f07001ff07),(200,0x7ff00007ff1fe07ffffe006007e000007e1ffff00007ff),(2248,0x3eb00003eb1fe07ffffe006007e000002a0abeb00003eb),(24,0x7fffffffff07e001fffe001fffe0000000007fffffffff),(2072,0x3eb7d6dbeb07e001fffe001fffe0000000003eb7d6dbeb),(1048,0x767ecfff6707e001b7b6001fffe000000000767ecfff67),(3096,0x3636c6db6307e001b7b6001fffe0000000003636c6db63),(152,0x7ff1fe07ff07e001fffe000787e0000000007ff1fe07ff),(2200,0x3eb1d603eb07e001fffe000787e0000000003eb1d603eb),(4,0x7fffffffff001ffffffe0000001fffffffffffffffffff),(4100,0x5bdb7b6dbd001ffedada0000001fffffffffdbdb7b6dbd),(516,0x71fe3fff1f0019ff8f8e0000001fe7e7fffff1fe3fff1f),(4612,0x51da3b6d1d0019fe8a8a0000001fe7e7ffffd1da3b6d1d),(260,0xffffe38ff001fb67e7e0000001fffff9e678ffffe38ff),(4356,0xbdb7a28bd001fb65a5a0000001fffff9e678bdb7a28bd),(132,0x7ff1fe07ff001ffffffe000000079f9ffe1ffff1fe07ff),(4228,0x5bd17a05bd001ffedada000000079f9ffe1fdbd17a05bd),(388,0xff1fe00ff001fb67e7e000000079f9f9e078ff1fe00ff),(4484,0xbd17a00bd001fb65a5a000000079f9f9e078bd17a00bd),(68,0x7ff001ffff001ffffffe0000001f807ffffffff001ffff),(4164,0x5bd0016dbd001ffedada0000001f807fffffdbd0016dbd),(580,0x71f001ff1f0019ff8f8e0000001f8067fffff1f001ff1f),(4676,0x51d0016d1d0019fe8a8a0000001f8067ffffd1d0016d1d),(196,0x7ff00007ff001ffffffe00000007801ffe1ffff00007ff),(4292,0x5bd00005bd001ffedada00000007801ffe1fdbd00005bd),(20,0x7fffffffff000781fffe000000007fff80007fffffffff),(276,0xffffe38ff0007807e7e000000007fff80000ffffe38ff),(148,0x7ff1fe07ff000781fffe000000001f9f80007ff1fe07ff),(404,0xff1fe00ff0007807e7e000000001f9f80000ff1fe00ff),(12,0x7fffffffff00007ffffe0000000000007fffffffffffff),(524,0x71fe3fff1f00007f8f8e0000000000007ffff1fe3fff1f),(140,0x7ff1fe07ff00007ffffe0000000000007e1ffff1fe07ff),(76,0x7ff001ffff00007ffffe0000000000007ffffff001ffff),(588,0x71f001ff1f00007f8f8e0000000000007ffff1f001ff1f),(204,0x7ff00007ff00007ffffe0000000000007e1ffff00007ff),(28,0x7fffffffff000001fffe00000000000000007fffffffff),(156,0x7ff1fe07ff000001fffe00000000000000007ff1fe07ff),(2,0x7fffffffff0000000001ffffffffffffffffffffffffff),(4098,0x5bdb7b6dbd0000000001ffeaaabfffffffffdbdb7b6dbd),(1026,0x767ecfff670000000001fffffff9e9e9e7f9f67ecfff67),(514,0x71fe3fff1f0000000001dbf9fe7fe7e7fffff1fe3fff1f),(4610,0x51da3b6d1d0000000001dbe8aa3fe7e7ffffd1da3b6d1d),(1538,0x707e0fff070000000001dbf9fe79e1e1e7f9f07e0fff07),(258,0xffffe38ff0000000001febf99ffffff9e678ffffe38ff),(4354,0xbdb7a28bd0000000001feaa88bfffff9e678bdb7a28bd),(34,0xfffffff0000000001ffffffffffff81ff800fffffff),(4130,0xb7b6dbd0000000001ffeaaabfffff81ff800b7b6dbd),(1058,0xecfff670000000001fffffff9e9e981f9800ecfff67),(546,0xe3fff1f0000000001dbf9fe7fe7e781ff800e3fff1f),(4642,0xa3b6d1d0000000001dbe8aa3fe7e781ff800a3b6d1d),(1570,0xe0fff070000000001dbf9fe79e1e181f9800e0fff07),(290,0xffe38ff0000000001febf99ffffff8067800ffe38ff),(4386,0xb7a28bd0000000001feaa88bfffff8067800b7a28bd),(18,0x7fffffffff00000000007e1fffe07fff80007fffffffff),(1042,0x767ecfff6700000000007e1fffe069e98000767ecfff67),(274,0xffffe38ff00000000007e1f99e07fff80000ffffe38ff),(50,0xfffffff00000000007e1fffe07fff8000000fffffff),(1074,0xecfff6700000000007e1fffe069e98000000ecfff67),(306,0xffe38ff00000000007e1f99e07fff8000000ffe38ff),(10,0x7fffffffff000000000001ffffe000007fffffffffffff),(1034,0x767ecfff67000000000001ffffe0000067f9f67ecfff67),(522,0x71fe3fff1f000000000001f9fe6000007ffff1fe3fff1f),(1546,0x707e0fff07000000000001f9fe60000067f9f07e0fff07),(26,0x7fffffffff0000000000001fffe0000000007fffffffff),(1050,0x767ecfff670000000000001fffe000000000767ecfff67),(6,0x7fffffffff00000000000000001fffffffffffffffffff),(4102,0x5bdb7b6dbd00000000000000001fffffffffdbdb7b6dbd),(518,0x71fe3fff1f00000000000000001fe7e7fffff1fe3fff1f),(4614,0x51da3b6d1d00000000000000001fe7e7ffffd1da3b6d1d),(262,0xffffe38ff00000000000000001fffff9e678ffffe38ff),(4358,0xbdb7a28bd00000000000000001fffff9e678bdb7a28bd),(22,0x7fffffffff0000000000000000007fff80007fffffffff),(278,0xffffe38ff0000000000000000007fff80000ffffe38ff),(14,0x7fffffffff00000000000000000000007fffffffffffff),(526,0x71fe3fff1f00000000000000000000007ffff1fe3fff1f),(30,0x7fffffffff000000000000000000000000007fffffffff),(1,0xffffffffffffffffffffffffffffffffffff),(4097,0xfabffedadbffeaaabfffffffffdbdb7b6dbd),(2049,0xffffffffffffffffeababaaaaabeb7d6dbeb),(1025,0xffeadbb7b7fffffff9e9e9e7f9f67ecfff67),(3073,0xffeadbb7b7ffffffe8a8a8a2a8b636c6db63),(513,0xbe79ff8f8fdbf9fe7fe7e7fffff1fe3fff1f),(4609,0xba39fe8a8bdbe8aa3fe7e7ffffd1da3b6d1d),(1537,0xbe68db8787dbf9fe79e1e1e7f9f07e0fff07),(257,0xe9ffb67e7ffebf99ffffff9e678ffffe38ff),(4353,0xe8bfb65a5bfeaa88bfffff9e678bdb7a28bd),(2305,0xe9ffb67e7ffebf99eababa8a228eb7d618eb),(129,0xfffffffffeb66787e79f9ffe1ffff1fe07ff),(4225,0xfabffedadab66282a79f9ffe1fdbd17a05bd),(2177,0xfffffffffeb66787e29a9aaa0abeb1d603eb),(385,0xe9ffb67e7eb62781e79f9f9e078ff1fe00ff),(4481,0xe8bfb65a5ab62280a79f9f9e078bd17a00bd),(2433,0xe9ffb67e7eb62781e29a9a8a028eb1d600eb),(65,0xffffffffff8fe07fff807ffffffff001ffff),(4161,0xfabffedadb8fe02abf807fffffdbd0016dbd),(2113,0xffffffffff8fe07fea803aaaaabeb000dbeb),(1089,0xffeadbb7b78fe07ff98069e7f9f67001ff67),(3137,0xffeadbb7b78fe07fe88028a2a8b63000db63),(577,0xbe79ff8f8f8be07e7f8067fffff1f001ff1f),(4673,0xba39fe8a8b8be02a3f8067ffffd1d0016d1d),(1601,0xbe68db87878be07e798061e7f9f07001ff07),(193,0xfffffffffe866007e7801ffe1ffff00007ff),(4289,0xfabffedada866002a7801ffe1fdbd00005bd),(2241,0xfffffffffe866007e2801aaa0abeb00003eb),(33,0xffff8e01ffffffffffffff81ff800fffffff),(4129,0xfabf8e00dbffeaaabfffff81ff800b7b6dbd),(2081,0xffff8e01ffffffffeababa80aa8007d6dbeb),(1057,0xffea8a01b7fffffff9e9e981f9800ecfff67),(3105,0xffea8a01b7ffffffe8a8a880a88006c6db63),(545,0xbe798e018fdbf9fe7fe7e781ff800e3fff1f),(4641,0xba398e008bdbe8aa3fe7e781ff800a3b6d1d),(1569,0xbe688a0187dbf9fe79e1e181f9800e0fff07),(289,0xe9ff86007ffebf99ffffff8067800ffe38ff),(4385,0xe8bf86005bfeaa88bfffff8067800b7a28bd),(2337,0xe9ff86007ffebf99eababa80228007d618eb)]
 private def B2_0lim : List Nat := [0x0,0x6d0da18000d51461600161144014540051000000000000,0x7feffdf6d0ffdf7dfd61fddf751f7f547dd46d0da18000,0x7ffffffffefffffffffdffffffdfffff7fff7feffdf6d0,0x7ffffffffffffffffffffffffffffffffffffffffffffe,0x7fffffffffffffffffffffffffffffffffffffffffffff]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private theorem B2_0ok {g : List Nat} (hg : g∈grow 6 2 B2_0) (he : edges_ g≤33) : norm2 g∈atlas := by
   have opt : tagged 6 2 B2_0=B2_0opt := by decide +kernel
   have uni : universal (inds B2_0)=0x7fffffffffffffffffffffffffffffffffffffffffffff := by decide +kernel
@@ -2076,17 +1597,11 @@ private def T0c : Array Nat := #[0x0,0x0,0x2004125c008010497002122e4b848b85df7,0
 private abbrev T0b : List Nat := [7,24,130,145,3,2,6,3,2,2,1,0]
 private def T0q : List Nat := [1224,1576,1128,2244,2340,804,2148,204,556,108,1554,2322,786,2194,1170,1546,1162,2310,774,2182,526,142,2241,1217,1569,2337,801,2145,1121,1553,2321,785,2193,1169]
 private def T0k : List (List Nat) := [[14,129,801],[14,145,801],[14,193,769],[14,193,785],[14,193,801],[14,513,2241],[14,529,2241],[14,545,2177],[14,545,2193],[14,545,2241],[14,769,1217],[14,769,2241],[14,801,1153],[14,801,2177],[14,1537,2241],[14,1569,2177],[97,1026,2310],[97,1034,2306],[97,1034,2310],[97,1034,2322],[97,1042,2310],[97,1154,2310],[97,1162,2306],[97,1538,2054],[97,1538,2182],[97,1538,2310],[97,1546,2050],[97,1546,2054],[97,1546,2066],[97,1546,2178],[97,1546,2306],[97,1554,2054],[129,142,800],[129,142,801],[129,142,804],[129,526,801],[132,800,1169],[132,801,1169],[132,804,1041],[132,804,1169],[132,804,1553],[134,800,1153],[134,800,1169],[134,800,1217],[134,801,1153],[134,804,1041],[134,804,1153],[140,145,800],[140,145,801],[140,145,804],[140,800,1169],[140,800,2193],[140,804,1041],[142,145,800],[142,193,769],[142,193,800],[142,513,2241],[142,545,2177],[142,800,1153],[142,800,2177],[145,204,800],[146,1056,2340],[146,1057,2340],[146,1064,2336],[146,1064,2337],[146,1064,2340],[146,1120,2340],[146,1128,2336],[146,1568,2084],[146,1568,2148],[146,1568,2340],[146,1569,2084],[146,1576,2080],[146,1576,2081],[146,1576,2084],[146,1576,2144],[146,1576,2336],[193,526,769],[196,772,1041],[196,772,1169],[196,772,1553],[196,774,1041],[196,800,1169],[196,804,1041],[204,772,1041],[513,526,2240],[513,526,2241],[513,526,2244],[516,1041,2244],[516,1169,2244],[516,1553,2240],[516,1553,2241],[516,1553,2244],[518,1041,2244],[518,1537,2240],[518,1537,2241],[518,1537,2244],[518,1553,2240],[518,1569,2240],[524,529,2240],[524,529,2241],[524,529,2244],[524,785,2240],[524,1041,2244],[524,1553,2240],[526,529,2240],[526,545,2177],[526,545,2240],[526,769,2240],[526,1537,2240],[529,556,2240],[548,1041,2180],[548,1041,2182],[548,1041,2244],[548,1169,2180],[548,1553,2180],[548,1553,2240],[556,1041,2180],[772,1041,2244],[772,1553,2240],[774,1537,2240],[800,1153,2182],[800,1169,2180],[804,1041,2180],[1026,1121,2308],[1026,1121,2310],[1026,1121,2340],[1026,2145,2310],[1034,1121,2306],[1034,1121,2308],[1034,2145,2306],[1042,1120,2308],[1042,1120,2310],[1042,1120,2340],[1042,1121,2308],[1042,1128,2308],[1056,1170,2308],[1056,1170,2310],[1056,1170,2340],[1056,2194,2340],[1057,1154,2308],[1057,1154,2310],[1057,1154,2340],[1057,1162,2308],[1057,1170,2308],[1064,1170,2308],[1064,1170,2336],[1064,2194,2336],[1120,1170,2308],[1120,1554,2308],[1121,1154,2308],[1121,1538,2054],[1121,1538,2308],[1121,1546,2050],[1154,1569,2308],[1170,1568,2084],[1170,1568,2308],[1170,1576,2080],[1538,2054,2145],[1544,2050,2145],[1544,2054,2145],[1544,2066,2144],[1544,2066,2145],[1544,2066,2148],[1544,2080,2194],[1544,2081,2178],[1544,2081,2182],[1544,2081,2194],[1544,2084,2194],[1544,2144,2194],[1544,2144,2322],[1544,2145,2178],[1544,2145,2306],[1544,2178,2337],[1544,2194,2336],[1546,2050,2145],[1546,2066,2144],[1546,2080,2194],[1546,2081,2178],[1568,2084,2194],[1576,2050,2145],[1576,2066,2144],[1576,2080,2194],[1576,2081,2178]]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T0checked : trioTest T0a T0f T0c 10 (fun x y z=>decide ([x,y,z]∈T0k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T0valid : trioValidated T0b T0a T0q T0f T0c 10=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T0close : T0k.all (fun cs=>decide (norm2 (attach cs T0b)∈atlas))=true := by decide +kernel
 private theorem B3_0ok {cs : List Nat} (ex : Extension 6 3 T0b cs) (he : edges_ (attach cs T0b)≤33) : norm2 (attach cs T0b)∈atlas :=
-  triExtension norm2 atlas T0b T0a T0q T0f T0c 10 T0k (by decide +kernel) T0valid T0checked T0close ex he
+  triExtension norm2 atlas T0b T0a T0q T0f T0c 10 T0k T0valid T0checked T0close ex he
 private def T1a : List TrioAtom := [⟨6,2,0x3ffc0007,0xffffc0000007ffff,0x400048490924840000000000008000⟩,
 ⟨10,2,0x3ffc0038,0xffffc00003f80fff,0x24200410040000104010008002000008040⟩,
 ⟨12,2,0x3ffc1f00,0xffffc07fe0000fff,0x4010002008010000802001000401000010⟩,
@@ -2294,17 +1809,11 @@ private def T1c : Array Nat := #[0x0,0x0,0x1010497002004125c00848b92e4b85df7,0x1
 private abbrev T1b : List Nat := [7,24,146,145,3,2,6,3,2,2,1,0]
 private def T1q : List Nat := [1224,1576,1128,2340,804,2148,556,108,1554,2322,786,2194,1170,1546,1162,2310,774,526,2241,1217,1569,2337,801,2145,1121,1553,2321,785,2193,1169]
 private def T1k : List (List Nat) := [[6,1537,2145],[10,1569,2081],[10,1569,2305],[14,129,801],[14,193,769],[14,513,2241],[14,545,2177],[14,1537,2081],[14,1537,2113],[14,1569,2049],[18,1569,2144],[33,1546,2178],[97,1026,2310],[97,1034,2306],[97,1538,2054],[97,1546,2050],[146,1056,2340],[146,1064,2336],[146,1568,2084],[146,1568,2144],[146,1576,2080],[513,526,2240],[514,1569,2113],[514,1569,2240],[516,1553,2240],[518,1537,2113],[518,1537,2240],[522,545,2177],[522,545,2240],[522,1569,2049],[524,529,2240],[530,1569,2112],[545,1538,2240],[545,1546,2176],[1026,1121,2308],[1034,1057,2306],[1034,1057,2308],[1034,1569,2304],[1042,1120,2308],[1056,1170,2308],[1057,1154,2308],[1057,1546,2050],[1536,2054,2145],[1538,1569,2112],[1544,2050,2145],[1544,2066,2144],[1544,2080,2194],[1544,2081,2178],[1568,2050,2145],[1568,2066,2144]]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T1checked : trioTest T1a T1f T1c 9 (fun x y z=>decide ([x,y,z]∈T1k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T1valid : trioValidated T1b T1a T1q T1f T1c 9=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T1close : T1k.all (fun cs=>decide (norm2 (attach cs T1b)∈atlas))=true := by decide +kernel
 private theorem B3_1ok {cs : List Nat} (ex : Extension 6 3 T1b cs) (he : edges_ (attach cs T1b)≤33) : norm2 (attach cs T1b)∈atlas :=
-  triExtension norm2 atlas T1b T1a T1q T1f T1c 9 T1k (by decide +kernel) T1valid T1checked T1close ex he
+  triExtension norm2 atlas T1b T1a T1q T1f T1c 9 T1k T1valid T1checked T1close ex he
 private def T2a : List TrioAtom := [⟨6,2,0x3ffc0007,0xffffc0000007ffff,0x80009092124908000000000008000⟩,
 ⟨10,2,0x3ffc0038,0xffffc00003f80fff,0x24248492420000020000000000000008000⟩,
 ⟨12,2,0x3ffc1f00,0xffffc07fe0000fff,0x4008000401002000100804010010000010⟩,
@@ -2512,17 +2021,11 @@ private def T2c : Array Nat := #[0x0,0x0,0x1002092e00400824b8092e4b848b85df7,0x1
 private abbrev T2b : List Nat := [7,24,194,145,3,2,6,3,2,2,1,0]
 private def T2q : List Nat := [1224,1576,1128,2244,2340,2148,204,108,1554,2322,786,2194,1170,1546,1162,2310,2182,142,2241,1217,1569,2337,801,2145,1121,1553,2321,785,2193,1169]
 private def T2k : List (List Nat) := [[14,129,801],[14,193,769],[14,257,1217],[14,289,1153],[14,513,2241],[14,545,2177],[97,1026,2310],[97,1034,2306],[97,1538,2054],[97,1546,2050],[129,142,800],[132,800,1169],[134,289,1153],[134,800,1153],[136,800,2193],[138,545,2177],[138,800,2177],[140,145,800],[146,1056,2340],[146,1064,2336],[146,1568,2084],[146,1576,2080],[1026,1121,2308],[1042,1120,2308],[1056,1170,2308],[1057,1154,2308],[1544,2050,2145],[1544,2066,2144],[1544,2080,2194],[1544,2081,2178]]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T2checked : trioTest T2a T2f T2c 9 (fun x y z=>decide ([x,y,z]∈T2k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T2valid : trioValidated T2b T2a T2q T2f T2c 9=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T2close : T2k.all (fun cs=>decide (norm2 (attach cs T2b)∈atlas))=true := by decide +kernel
 private theorem B3_2ok {cs : List Nat} (ex : Extension 6 3 T2b cs) (he : edges_ (attach cs T2b)≤33) : norm2 (attach cs T2b)∈atlas :=
-  triExtension norm2 atlas T2b T2a T2q T2f T2c 9 T2k (by decide +kernel) T2valid T2checked T2close ex he
+  triExtension norm2 atlas T2b T2a T2q T2f T2c 9 T2k T2valid T2checked T2close ex he
 private def T3a : List TrioAtom := [⟨6,2,0x3ffc007,0xffffc000007ffff,0x2000292924a40000000000008000⟩,
 ⟨10,2,0x3ffc038,0xffffc0003f80fff,0x121002080200020810008002000008040⟩,
 ⟨12,2,0x3ffc700,0xffffc0fe0000fff,0x121080010080800202001000401000010⟩,
@@ -2717,17 +2220,11 @@ private def T3c : Array Nat := #[0x0,0x0,0x80824b8080825c00848b92e4b85df7,0x97a7
 private abbrev T3b : List Nat := [7,280,146,145,3,2,6,3,2,2,1,0]
 private def T3q : List Nat := [1224,1576,1128,2340,804,2148,556,108,2322,786,2194,2310,774,526,2241,1217,1569,2337,801,2145,1121,1553,2321,785,2193,1169]
 private def T3k : List (List Nat) := []
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T3checked : trioTest T3a T3f T3c 8 (fun x y z=>decide ([x,y,z]∈T3k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T3valid : trioValidated T3b T3a T3q T3f T3c 8=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T3close : T3k.all (fun cs=>decide (norm2 (attach cs T3b)∈atlas))=true := by decide +kernel
 private theorem B3_3ok {cs : List Nat} (ex : Extension 6 3 T3b cs) (he : edges_ (attach cs T3b)≤33) : norm2 (attach cs T3b)∈atlas :=
-  triExtension norm2 atlas T3b T3a T3q T3f T3c 8 T3k (by decide +kernel) T3valid T3checked T3close ex he
+  triExtension norm2 atlas T3b T3a T3q T3f T3c 8 T3k T3valid T3checked T3close ex he
 private def T4a : List TrioAtom := [⟨6,2,0x7ff8007,0xffffc000007ffff,0x2000008200a4020810020020000008040⟩,
 ⟨10,2,0x7ff8038,0xffffc0003f80fff,0x242484924200020000000000000008000⟩,
 ⟨12,2,0x7ff8700,0xffffc0fe0000fff,0x242080004020400202004004001000010⟩,
@@ -2923,17 +2420,11 @@ private def T4c : Array Nat := #[0x0,0x0,0x1002092e020825c0092e122e4b85df7,0x12f
 private abbrev T4b : List Nat := [7,280,194,137,3,2,6,3,2,2,1,0]
 private def T4q : List Nat := [1576,808,1128,2244,2340,2148,300,108,2322,786,2194,778,2310,2182,270,2241,1217,1569,2337,801,2145,1121,1553,2321,785,2193,1169]
 private def T4k : List (List Nat) := []
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T4checked : trioTest T4a T4f T4c 8 (fun x y z=>decide ([x,y,z]∈T4k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T4valid : trioValidated T4b T4a T4q T4f T4c 8=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T4close : T4k.all (fun cs=>decide (norm2 (attach cs T4b)∈atlas))=true := by decide +kernel
 private theorem B3_4ok {cs : List Nat} (ex : Extension 6 3 T4b cs) (he : edges_ (attach cs T4b)≤33) : norm2 (attach cs T4b)∈atlas :=
-  triExtension norm2 atlas T4b T4a T4q T4f T4c 8 T4k (by decide +kernel) T4valid T4checked T4close ex he
+  triExtension norm2 atlas T4b T4a T4q T4f T4c 8 T4k T4valid T4checked T4close ex he
 private def T5a : List TrioAtom := [⟨6,2,0x3ff0001,0xffff8000000ffff,0x24800240021000000048490a420008400⟩,
 ⟨10,2,0x3ff000e,0xffff800007f03ff,0x1212080002001000000000008008040⟩,
 ⟨12,2,0x3ff07c0,0xffff80ffc0003ff,0x40200010200400200080100401000010⟩,
@@ -3128,17 +2619,11 @@ private def T5c : Array Nat := #[0x0,0x0,0x400824b8080109170024b92e4b85df7,0x13c
 private abbrev T5b : List Nat := [7,24,98,137,3,12,9,3,2,2,1,0]
 private def T5q : List Nat := [840,2212,1188,2148,1068,108,1554,2322,786,2194,1170,1546,778,2182,1158,1038,2369,833,2209,1185,2145,1553,2321,785,2193,1169]
 private def T5k : List (List Nat) := [[6,1537,2113],[33,1034,2306],[1034,1057,2304],[1536,2054,2113]]
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T5checked : trioTest T5a T5f T5c 8 (fun x y z=>decide ([x,y,z]∈T5k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T5valid : trioValidated T5b T5a T5q T5f T5c 8=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T5close : T5k.all (fun cs=>decide (norm2 (attach cs T5b)∈atlas))=true := by decide +kernel
 private theorem B3_5ok {cs : List Nat} (ex : Extension 6 3 T5b cs) (he : edges_ (attach cs T5b)≤33) : norm2 (attach cs T5b)∈atlas :=
-  triExtension norm2 atlas T5b T5a T5q T5f T5c 8 T5k (by decide +kernel) T5valid T5checked T5close ex he
+  triExtension norm2 atlas T5b T5a T5q T5f T5c 8 T5k T5valid T5checked T5close ex he
 private def T6a : List TrioAtom := [⟨6,2,0x3ff0001,0xffff8000000ffff,0x148012008400000012124224020008400⟩,
 ⟨10,2,0x3ff000e,0xffff800007f03ff,0x40400108410008002004004001000010⟩,
 ⟨12,2,0x3ff03c0,0xffff807fc0003ff,0x1490400000000000000000000008000⟩,
@@ -3333,17 +2818,11 @@ private def T6c : Array Nat := #[0x0,0x0,0x40412e02004245c0092e122e4b85df7,0xbcb
 private abbrev T6b : List Nat := [7,132,268,137,3,12,9,3,2,2,1,0]
 private def T6q : List Nat := [840,1556,788,1172,1548,780,2370,2210,1186,2146,330,1066,106,1158,1038,270,2369,833,2209,1185,2145,1553,2321,785,2193,1169]
 private def T6k : List (List Nat) := []
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T6checked : trioTest T6a T6f T6c 8 (fun x y z=>decide ([x,y,z]∈T6k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T6valid : trioValidated T6b T6a T6q T6f T6c 8=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T6close : T6k.all (fun cs=>decide (norm2 (attach cs T6b)∈atlas))=true := by decide +kernel
 private theorem B3_6ok {cs : List Nat} (ex : Extension 6 3 T6b cs) (he : edges_ (attach cs T6b)≤33) : norm2 (attach cs T6b)∈atlas :=
-  triExtension norm2 atlas T6b T6a T6q T6f T6c 8 T6k (by decide +kernel) T6valid T6checked T6close ex he
+  triExtension norm2 atlas T6b T6a T6q T6f T6c 8 T6k T6valid T6checked T6close ex he
 private def T7a : List TrioAtom := [⟨6,2,0x7fe001,0xffff800000ffff,0x2a0048021000000048490a420008400⟩,
 ⟨10,2,0x7fe00e,0xffff80007f03ff,0x810004210400200080100401000010⟩,
 ⟨12,2,0x7fe1c0,0xffff81fc0003ff,0x52410002001000000000008008040⟩,
@@ -3526,17 +3005,11 @@ private def T7c : Array Nat := #[0x0,0x0,0x10104b8080109170024b92e4b85df7,0x172f
 private abbrev T7b : List Nat := [7,196,268,137,3,12,9,3,2,2,1,0]
 private def T7q : List Nat := [840,1556,788,1172,1548,780,2210,1186,2146,1066,106,1158,1038,2369,833,2209,1185,2145,1553,2321,785,2193,1169]
 private def T7k : List (List Nat) := []
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T7checked : trioTest T7a T7f T7c 7 (fun x y z=>decide ([x,y,z]∈T7k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T7valid : trioValidated T7b T7a T7q T7f T7c 7=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T7close : T7k.all (fun cs=>decide (norm2 (attach cs T7b)∈atlas))=true := by decide +kernel
 private theorem B3_7ok {cs : List Nat} (ex : Extension 6 3 T7b cs) (he : edges_ (attach cs T7b)≤33) : norm2 (attach cs T7b)∈atlas :=
-  triExtension norm2 atlas T7b T7a T7q T7f T7c 7 T7k (by decide +kernel) T7valid T7checked T7close ex he
+  triExtension norm2 atlas T7b T7a T7q T7f T7c 7 T7k T7valid T7checked T7close ex he
 private def T8a : List TrioAtom := [⟨6,2,0x3ff0007,0xffff8000001ffff,0x40400108410020080100100010000010⟩,
 ⟨10,2,0x3ff0018,0xffff80001fe03ff,0x10008400000000000000000008000⟩,
 ⟨12,2,0x3ff0700,0xffff80fe00003ff,0x149492520000000000000000000008000⟩,
@@ -3731,17 +3204,11 @@ private def T8c : Array Nat := #[0x0,0x0,0x40412e02004970024b848b848b85df7,0xbcb
 private abbrev T8b : List Nat := [7,388,258,134,3,12,9,3,2,2,1,0]
 private def T8q : List Nat := [1560,792,1176,836,1188,1548,780,1164,2370,2210,2146,326,166,102,270,142,2369,833,2209,1185,2145,1553,2321,785,2193,1169]
 private def T8k : List (List Nat) := []
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T8checked : trioTest T8a T8f T8c 8 (fun x y z=>decide ([x,y,z]∈T8k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T8valid : trioValidated T8b T8a T8q T8f T8c 8=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T8close : T8k.all (fun cs=>decide (norm2 (attach cs T8b)∈atlas))=true := by decide +kernel
 private theorem B3_8ok {cs : List Nat} (ex : Extension 6 3 T8b cs) (he : edges_ (attach cs T8b)≤33) : norm2 (attach cs T8b)∈atlas :=
-  triExtension norm2 atlas T8b T8a T8q T8f T8c 8 T8k (by decide +kernel) T8valid T8checked T8close ex he
+  triExtension norm2 atlas T8b T8a T8q T8f T8c 8 T8k T8valid T8checked T8close ex he
 private def T9a : List TrioAtom := [⟨6,2,0x3ff001,0xffff800000ffff,0xa40090042000012124224020008400⟩,
 ⟨10,2,0x3ff00e,0xffff80007f03ff,0x202000842100802004004001000010⟩,
 ⟨12,2,0x3ff1c0,0xffff81fc0003ff,0xa4a492900000000000000000008000⟩,
@@ -3923,17 +3390,11 @@ private def T9c : Array Nat := #[0x0,0x0,0x202097010125c0092e122e4b85df7,0x5e5e7
 private abbrev T9b : List Nat := [7,388,268,137,3,12,9,3,2,2,1,0]
 private def T9q : List Nat := [840,1556,788,1172,1548,780,2370,2210,2146,330,106,270,2369,833,2209,1185,2145,1553,2321,785,2193,1169]
 private def T9k : List (List Nat) := []
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T9checked : trioTest T9a T9f T9c 7 (fun x y z=>decide ([x,y,z]∈T9k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T9valid : trioValidated T9b T9a T9q T9f T9c 7=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T9close : T9k.all (fun cs=>decide (norm2 (attach cs T9b)∈atlas))=true := by decide +kernel
 private theorem B3_9ok {cs : List Nat} (ex : Extension 6 3 T9b cs) (he : edges_ (attach cs T9b)≤33) : norm2 (attach cs T9b)∈atlas :=
-  triExtension norm2 atlas T9b T9a T9q T9f T9c 7 T9k (by decide +kernel) T9valid T9checked T9close ex he
+  triExtension norm2 atlas T9b T9a T9q T9f T9c 7 T9k T9valid T9checked T9close ex he
 private def T10a : List TrioAtom := [⟨6,2,0xfe00f,0xfff800003ffff,0x4218080000000000000000⟩,
 ⟨10,2,0xfe031,0xfff8000fc07ff,0x2d080005a400000000016202000⟩,
 ⟨12,2,0xfe001,0xfff807c0007ff,0x2d080425a484000000016202000⟩,
@@ -4104,17 +3565,11 @@ private def T10c : Array Nat := #[0x0,0x0,0x80857010125c048b9170ae2f8b7,0x1797bf
 private abbrev T10b : List Nat := [15,296,196,140,73,1,6,3,2,2,1,0]
 private def T10q : List Nat := [1232,1576,808,1560,2244,212,778,538,2310,2118,86,270,30,2241,1217,1569,2337,801,2209,1185]
 private def T10k : List (List Nat) := []
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T10checked : trioTest T10a T10f T10c 6 (fun x y z=>decide ([x,y,z]∈T10k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T10valid : trioValidated T10b T10a T10q T10f T10c 6=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T10close : T10k.all (fun cs=>decide (norm2 (attach cs T10b)∈atlas))=true := by decide +kernel
 private theorem B3_10ok {cs : List Nat} (ex : Extension 6 3 T10b cs) (he : edges_ (attach cs T10b)≤33) : norm2 (attach cs T10b)∈atlas :=
-  triExtension norm2 atlas T10b T10a T10q T10f T10c 6 T10k (by decide +kernel) T10valid T10checked T10close ex he
+  triExtension norm2 atlas T10b T10a T10q T10f T10c 6 T10k T10valid T10checked T10close ex he
 private def T11a : List TrioAtom := [⟨6,2,0x3f007,0xfff800001ffff,0x3492121000100000000000⟩,
 ⟨10,2,0x3f00b,0xfff80007e07ff,0x68000092100000121000000000⟩,
 ⟨12,2,0x3f0c3,0xfff80fc0007ff,0x68003400000000000000000000⟩,
@@ -4283,46 +3738,29 @@ private def T11c : Array Nat := #[0x0,0x0,0x8425c20109709709708b8bb8b7,0x27bdffd
 private abbrev T11b : List Nat := [15,352,196,146,82,3,10,10,1,0,1,0]
 private def T11q : List Nat := [1424,1328,1176,404,204,156,2626,2594,586,2118,78,30,1409,2625,2593,1569,2337,1313]
 private def T11k : List (List Nat) := []
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T11checked : trioTest T11a T11f T11c 6 (fun x y z=>decide ([x,y,z]∈T11k))=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T11valid : trioValidated T11b T11a T11q T11f T11c 6=true := by decide +kernel
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem T11close : T11k.all (fun cs=>decide (norm2 (attach cs T11b)∈atlas))=true := by decide +kernel
 private theorem B3_11ok {cs : List Nat} (ex : Extension 6 3 T11b cs) (he : edges_ (attach cs T11b)≤33) : norm2 (attach cs T11b)∈atlas :=
-  triExtension norm2 atlas T11b T11a T11q T11f T11c 6 T11k (by decide +kernel) T11valid T11checked T11close ex he
+  triExtension norm2 atlas T11b T11a T11q T11f T11c 6 T11k T11valid T11checked T11close ex he
 private def viable0 : List (List Nat) := []
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private theorem allsmall0 : (levels norm2 5 15 4).all (fun b=> decide (33 < edges_ b+0*(0-1)+0 ∨ b∈viable0)) = true := by decide +kernel
-
 
 private theorem bybase0 {b g : List Nat} (hb : b∈levels norm2 5 15 4) (hg : g∈grow 6 0 b) (he : edges_ g≤33) : norm2 g∈atlas := by
   have h := of_decide_eq_true (List.all_eq_true.mp allsmall0 b hb)
   have allowed := h.resolve_left (Nat.not_lt.mpr (parent_low hg he))
   simp [viable0] at allowed
 
-
 private def viable1 : List (List Nat) := []
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private theorem allsmall1 : (levels norm2 5 14 4).all (fun b=> decide (33 < edges_ b+1*(1-1)+1 ∨ b∈viable1)) = true := by decide +kernel
-
 
 private theorem bybase1 {b g : List Nat} (hb : b∈levels norm2 5 14 4) (hg : g∈grow 6 1 b) (he : edges_ g≤33) : norm2 g∈atlas := by
   have h := of_decide_eq_true (List.all_eq_true.mp allsmall1 b hb)
   have allowed := h.resolve_left (Nat.not_lt.mpr (parent_low hg he))
   simp [viable1] at allowed
 
-
 private def viable2 : List (List Nat) := [[15,560,388,274,146,3,2,6,3,2,2,1,0]]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private theorem allsmall2 : (levels norm2 5 13 4).all (fun b=> decide (33 < edges_ b+2*(2-1)+2 ∨ b∈viable2)) = true := by decide +kernel
-
 
 private theorem bybase2 {b g : List Nat} (hb : b∈levels norm2 5 13 4) (hg : g∈grow 6 2 b) (he : edges_ g≤33) : norm2 g∈atlas := by
   have h := of_decide_eq_true (List.all_eq_true.mp allsmall2 b hb)
@@ -4331,12 +3769,8 @@ private theorem bybase2 {b g : List Nat} (hb : b∈levels norm2 5 13 4) (hg : g�
   rcases allowed with rfl
   · exact B2_0ok hg he
 
-
 private def viable3 : List (List Nat) := [[7,24,130,145,3,2,6,3,2,2,1,0],[7,24,146,145,3,2,6,3,2,2,1,0],[7,24,194,145,3,2,6,3,2,2,1,0],[7,280,146,145,3,2,6,3,2,2,1,0],[7,280,194,137,3,2,6,3,2,2,1,0],[7,24,98,137,3,12,9,3,2,2,1,0],[7,132,268,137,3,12,9,3,2,2,1,0],[7,196,268,137,3,12,9,3,2,2,1,0],[7,388,258,134,3,12,9,3,2,2,1,0],[7,388,268,137,3,12,9,3,2,2,1,0],[15,296,196,140,73,1,6,3,2,2,1,0],[15,352,196,146,82,3,10,10,1,0,1,0]]
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 50000000 in
 private theorem allsmall3 : (levels norm2 5 12 4).all (fun b=> decide (33 < edges_ b+3*(3-1)+3 ∨ b∈viable3)) = true := by decide +kernel
-
 
 private theorem bybase3 {b cs : List Nat} (hb : b∈levels norm2 5 12 4) (ex : Extension 6 3 b cs) (hg : attach cs b∈grow 6 3 b) (he : edges_ (attach cs b)≤33) : norm2 (attach cs b)∈atlas := by
   have h := of_decide_eq_true (List.all_eq_true.mp allsmall3 b hb)
@@ -4356,17 +3790,6 @@ private theorem bybase3 {b cs : List Nat} (hb : b∈levels norm2 5 12 4) (ex : E
   · exact B3_10ok ex he
   · exact B3_11ok ex he
 
-
-private theorem classify16 (d : Nat) (hd : d≤3) (b : List Nat) (hb : b∈levels norm2 5 (15-d) 4)
-    (cs : List Nat) (ex : Extension 6 d b cs) (hg : attach cs b∈grow 6 d b) (he : edges_ (attach cs b)≤33) :
-    norm2 (attach cs b)∈atlas := by
-  interval_cases d
-  · exact bybase0 hb hg he
-  · exact bybase1 hb hg he
-  · exact bybase2 hb hg he
-  · exact bybase3 hb ex hg he
-
-
 /-- Split kernel certificates for the missing minimum-degree-four case.
 The level enumeration only proves that every feasible base is one of the 26
 canonical representatives; the extension enumeration for each representative is
@@ -4375,36 +3798,26 @@ private def viable4 : List (List Nat) := [[3,128,144,3,2,6,3,2,2,1,0],[3,128,146
 
 private def level4_6memo : List (List Nat) := [[0,3,2,2,1,0],[1,0,1,0,1,0],[1,8,1,0,1,0],[1,4,1,0,1,0],[1,2,1,0,1,0],[1,10,1,0,1,0],[1,6,1,0,1,0],[1,1,1,0,1,0],[1,9,1,0,1,0],[1,5,1,0,1,0],[1,0,1,1,1,0],[1,8,1,1,1,0],[1,4,1,1,1,0],[1,2,1,1,1,0],[1,10,1,1,1,0],[1,1,1,1,1,0],[1,9,1,1,1,0],[1,5,1,1,1,0],[1,0,3,2,1,0],[1,8,3,2,1,0],[1,4,3,2,1,0],[1,2,3,2,1,0],[1,6,3,2,1,0],[1,1,3,2,1,0],[1,9,3,2,1,0],[3,6,5,0,1,0],[3,8,5,1,1,0],[3,4,5,1,1,0],[3,2,4,1,1,0],[3,2,5,1,1,0],[3,10,5,1,1,0],[7,12,6,3,0,0]]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem level4_6memo_eq : level4_6memo = levels norm2 4 6 3 := by
   decide +kernel
 
 private def level4_7memo : List (List Nat) := [[1,0,3,2,2,1,0],[1,1,3,2,2,1,0],[1,6,3,2,2,1,0],[3,10,10,1,0,1,0],[3,2,9,1,1,1,0],[3,2,8,1,1,1,0],[3,10,9,1,1,1,0],[3,18,9,1,1,1,0],[3,12,9,3,2,1,0]]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem level4_7memo_eq : level4_7memo = levels norm2 4 7 3 := by
   decide +kernel
 
 private def level4_8memo : List (List Nat) := [[3,2,6,3,2,2,1,0],[3,12,9,3,2,2,1,0],[7,20,18,10,1,1,1,0]]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem level4_8memo_eq : level4_8memo = levels norm2 4 8 3 := by
   decide +kernel
 
 private def level4_9memo : List (List Nat) := []
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem level4_9memo_eq : level4_9memo = levels norm2 4 9 3 := by
   decide +kernel
 
 private def level4_10memo : List (List Nat) := []
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem level4_10memo_eq : level4_10memo = levels norm2 4 10 3 := by
   decide +kernel
 
@@ -4429,32 +3842,22 @@ private theorem mem_levels_step {norm : List Nat → List Nat} {k n cap : Nat} {
   rw [List.mem_range] at hd
   exact ⟨d,hd,hmem⟩
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem allsmall4_d0 : (levelPart4 0).all (fun b =>
     decide (33<edges_ b+4*(4-1)+4 ∨ b∈viable4))=true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem allsmall4_d1 : (levelPart4 1).all (fun b =>
     decide (33<edges_ b+4*(4-1)+4 ∨ b∈viable4))=true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem allsmall4_d2 : (levelPart4 2).all (fun b =>
     decide (33<edges_ b+4*(4-1)+4 ∨ b∈viable4))=true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem allsmall4_d3 : (levelPart4 3).all (fun b =>
     decide (33<edges_ b+4*(4-1)+4 ∨ b∈viable4))=true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem allsmall4_d4 : (levelPart4 4).all (fun b =>
     decide (33<edges_ b+4*(4-1)+4 ∨ b∈viable4))=true := by
   decide +kernel
@@ -4586,105 +3989,62 @@ private def b0opts_c15 : List (Nat × Nat) := ((b0rawopts.drop 74).take 5)
 private def b0opts_c16 : List (Nat × Nat) := ((b0rawopts.drop 79).take 8)
 private def b0opts : List (Nat × Nat) := (b0opts_c0 ++ (b0opts_c1 ++ (b0opts_c2 ++ (b0opts_c3 ++ (b0opts_c4 ++ (b0opts_c5 ++ (b0opts_c6 ++ (b0opts_c7 ++ (b0opts_c8 ++ (b0opts_c9 ++ (b0opts_c10 ++ (b0opts_c11 ++ (b0opts_c12 ++ (b0opts_c13 ++ (b0opts_c14 ++ (b0opts_c15 ++ b0opts_c16))))))))))))))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0opts_eq : b0opts = tagged 6 4 b0base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cut_branches :
     cutGrow 4 33 b0base b0opts b0u b0lims = (branchTraces b0opts b0base b0opts b0u b0lims b0budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b0base) := by
   rfl
 
-private theorem b0branches_decomp :
-    branchTraces b0opts b0base b0opts b0u b0lims b0budget =
-    branchTraces b0opts_c0 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c1 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c2 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c3 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c4 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c5 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c6 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c7 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c8 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c9 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c10 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c11 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c12 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c13 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c14 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c15 b0base b0opts b0u b0lims b0budget ++ branchTraces b0opts_c16 b0base b0opts b0u b0lims b0budget := by
-  simp [b0opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_0 : branchCheck b0opts_c0 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_1 : branchCheck b0opts_c1 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_2 : branchCheck b0opts_c2 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_3 : branchCheck b0opts_c3 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_4 : branchCheck b0opts_c4 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_5 : branchCheck b0opts_c5 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_6 : branchCheck b0opts_c6 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_7 : branchCheck b0opts_c7 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_8 : branchCheck b0opts_c8 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_9 : branchCheck b0opts_c9 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_10 : branchCheck b0opts_c10 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_11 : branchCheck b0opts_c11 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_12 : branchCheck b0opts_c12 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_13 : branchCheck b0opts_c13 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_14 : branchCheck b0opts_c14 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_15 : branchCheck b0opts_c15 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b0cert_16 : branchCheck b0opts_c16 b0base b0opts b0u b0lims b0budget = true := by
   decide +kernel
 
@@ -4692,8 +4052,6 @@ private theorem b0cert_all : branchCheck b0opts b0base b0opts b0u b0lims b0budge
   conv => lhs; arg 1; rw [b0opts]
   simp [branchCheck_append,b0cert_0,b0cert_1,b0cert_2,b0cert_3,b0cert_4,b0cert_5,b0cert_6,b0cert_7,b0cert_8,b0cert_9,b0cert_10,b0cert_11,b0cert_12,b0cert_13,b0cert_14,b0cert_15,b0cert_16]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_0ok {cs : List Nat} (hg : attach cs b0base ∈ grow 6 4 b0base) (he : edges_ (attach cs b0base)≤33) : norm2 (attach cs b0base)∈atlas := by
   have hgA : attach cs b0base ∈ assemble 6 4 b0base b0opts b0u b0lims := by
     rw [b0opts_eq]
@@ -4728,80 +4086,47 @@ private def b1opts_c10 : List (Nat × Nat) := ((b1rawopts.drop 70).take 6)
 private def b1opts_c11 : List (Nat × Nat) := ((b1rawopts.drop 76).take 3)
 private def b1opts : List (Nat × Nat) := (b1opts_c0 ++ (b1opts_c1 ++ (b1opts_c2 ++ (b1opts_c3 ++ (b1opts_c4 ++ (b1opts_c5 ++ (b1opts_c6 ++ (b1opts_c7 ++ (b1opts_c8 ++ (b1opts_c9 ++ (b1opts_c10 ++ b1opts_c11)))))))))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1opts_eq : b1opts = tagged 6 4 b1base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cut_branches :
     cutGrow 4 33 b1base b1opts b1u b1lims = (branchTraces b1opts b1base b1opts b1u b1lims b1budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b1base) := by
   rfl
 
-private theorem b1branches_decomp :
-    branchTraces b1opts b1base b1opts b1u b1lims b1budget =
-    branchTraces b1opts_c0 b1base b1opts b1u b1lims b1budget ++ branchTraces b1opts_c1 b1base b1opts b1u b1lims b1budget ++ branchTraces b1opts_c2 b1base b1opts b1u b1lims b1budget ++ branchTraces b1opts_c3 b1base b1opts b1u b1lims b1budget ++ branchTraces b1opts_c4 b1base b1opts b1u b1lims b1budget ++ branchTraces b1opts_c5 b1base b1opts b1u b1lims b1budget ++ branchTraces b1opts_c6 b1base b1opts b1u b1lims b1budget ++ branchTraces b1opts_c7 b1base b1opts b1u b1lims b1budget ++ branchTraces b1opts_c8 b1base b1opts b1u b1lims b1budget ++ branchTraces b1opts_c9 b1base b1opts b1u b1lims b1budget ++ branchTraces b1opts_c10 b1base b1opts b1u b1lims b1budget ++ branchTraces b1opts_c11 b1base b1opts b1u b1lims b1budget := by
-  simp [b1opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_0 : branchCheck b1opts_c0 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_1 : branchCheck b1opts_c1 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_2 : branchCheck b1opts_c2 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_3 : branchCheck b1opts_c3 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_4 : branchCheck b1opts_c4 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_5 : branchCheck b1opts_c5 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_6 : branchCheck b1opts_c6 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_7 : branchCheck b1opts_c7 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_8 : branchCheck b1opts_c8 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_9 : branchCheck b1opts_c9 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_10 : branchCheck b1opts_c10 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b1cert_11 : branchCheck b1opts_c11 b1base b1opts b1u b1lims b1budget = true := by
   decide +kernel
 
@@ -4809,8 +4134,6 @@ private theorem b1cert_all : branchCheck b1opts b1base b1opts b1u b1lims b1budge
   conv => lhs; arg 1; rw [b1opts]
   simp [branchCheck_append,b1cert_0,b1cert_1,b1cert_2,b1cert_3,b1cert_4,b1cert_5,b1cert_6,b1cert_7,b1cert_8,b1cert_9,b1cert_10,b1cert_11]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_1ok {cs : List Nat} (hg : attach cs b1base ∈ grow 6 4 b1base) (he : edges_ (attach cs b1base)≤33) : norm2 (attach cs b1base)∈atlas := by
   have hgA : attach cs b1base ∈ assemble 6 4 b1base b1opts b1u b1lims := by
     rw [b1opts_eq]
@@ -4847,90 +4170,53 @@ private def b2opts_c12 : List (Nat × Nat) := ((b2rawopts.drop 76).take 5)
 private def b2opts_c13 : List (Nat × Nat) := ((b2rawopts.drop 81).take 3)
 private def b2opts : List (Nat × Nat) := (b2opts_c0 ++ (b2opts_c1 ++ (b2opts_c2 ++ (b2opts_c3 ++ (b2opts_c4 ++ (b2opts_c5 ++ (b2opts_c6 ++ (b2opts_c7 ++ (b2opts_c8 ++ (b2opts_c9 ++ (b2opts_c10 ++ (b2opts_c11 ++ (b2opts_c12 ++ b2opts_c13)))))))))))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2opts_eq : b2opts = tagged 6 4 b2base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cut_branches :
     cutGrow 4 33 b2base b2opts b2u b2lims = (branchTraces b2opts b2base b2opts b2u b2lims b2budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b2base) := by
   rfl
 
-private theorem b2branches_decomp :
-    branchTraces b2opts b2base b2opts b2u b2lims b2budget =
-    branchTraces b2opts_c0 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c1 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c2 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c3 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c4 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c5 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c6 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c7 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c8 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c9 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c10 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c11 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c12 b2base b2opts b2u b2lims b2budget ++ branchTraces b2opts_c13 b2base b2opts b2u b2lims b2budget := by
-  simp [b2opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_0 : branchCheck b2opts_c0 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_1 : branchCheck b2opts_c1 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_2 : branchCheck b2opts_c2 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_3 : branchCheck b2opts_c3 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_4 : branchCheck b2opts_c4 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_5 : branchCheck b2opts_c5 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_6 : branchCheck b2opts_c6 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_7 : branchCheck b2opts_c7 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_8 : branchCheck b2opts_c8 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_9 : branchCheck b2opts_c9 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_10 : branchCheck b2opts_c10 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_11 : branchCheck b2opts_c11 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_12 : branchCheck b2opts_c12 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b2cert_13 : branchCheck b2opts_c13 b2base b2opts b2u b2lims b2budget = true := by
   decide +kernel
 
@@ -4938,8 +4224,6 @@ private theorem b2cert_all : branchCheck b2opts b2base b2opts b2u b2lims b2budge
   conv => lhs; arg 1; rw [b2opts]
   simp [branchCheck_append,b2cert_0,b2cert_1,b2cert_2,b2cert_3,b2cert_4,b2cert_5,b2cert_6,b2cert_7,b2cert_8,b2cert_9,b2cert_10,b2cert_11,b2cert_12,b2cert_13]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_2ok {cs : List Nat} (hg : attach cs b2base ∈ grow 6 4 b2base) (he : edges_ (attach cs b2base)≤33) : norm2 (attach cs b2base)∈atlas := by
   have hgA : attach cs b2base ∈ assemble 6 4 b2base b2opts b2u b2lims := by
     rw [b2opts_eq]
@@ -4974,80 +4258,47 @@ private def b3opts_c10 : List (Nat × Nat) := ((b3rawopts.drop 60).take 10)
 private def b3opts_c11 : List (Nat × Nat) := ((b3rawopts.drop 70).take 9)
 private def b3opts : List (Nat × Nat) := (b3opts_c0 ++ (b3opts_c1 ++ (b3opts_c2 ++ (b3opts_c3 ++ (b3opts_c4 ++ (b3opts_c5 ++ (b3opts_c6 ++ (b3opts_c7 ++ (b3opts_c8 ++ (b3opts_c9 ++ (b3opts_c10 ++ b3opts_c11)))))))))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3opts_eq : b3opts = tagged 6 4 b3base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cut_branches :
     cutGrow 4 33 b3base b3opts b3u b3lims = (branchTraces b3opts b3base b3opts b3u b3lims b3budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b3base) := by
   rfl
 
-private theorem b3branches_decomp :
-    branchTraces b3opts b3base b3opts b3u b3lims b3budget =
-    branchTraces b3opts_c0 b3base b3opts b3u b3lims b3budget ++ branchTraces b3opts_c1 b3base b3opts b3u b3lims b3budget ++ branchTraces b3opts_c2 b3base b3opts b3u b3lims b3budget ++ branchTraces b3opts_c3 b3base b3opts b3u b3lims b3budget ++ branchTraces b3opts_c4 b3base b3opts b3u b3lims b3budget ++ branchTraces b3opts_c5 b3base b3opts b3u b3lims b3budget ++ branchTraces b3opts_c6 b3base b3opts b3u b3lims b3budget ++ branchTraces b3opts_c7 b3base b3opts b3u b3lims b3budget ++ branchTraces b3opts_c8 b3base b3opts b3u b3lims b3budget ++ branchTraces b3opts_c9 b3base b3opts b3u b3lims b3budget ++ branchTraces b3opts_c10 b3base b3opts b3u b3lims b3budget ++ branchTraces b3opts_c11 b3base b3opts b3u b3lims b3budget := by
-  simp [b3opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_0 : branchCheck b3opts_c0 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_1 : branchCheck b3opts_c1 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_2 : branchCheck b3opts_c2 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_3 : branchCheck b3opts_c3 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_4 : branchCheck b3opts_c4 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_5 : branchCheck b3opts_c5 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_6 : branchCheck b3opts_c6 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_7 : branchCheck b3opts_c7 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_8 : branchCheck b3opts_c8 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_9 : branchCheck b3opts_c9 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_10 : branchCheck b3opts_c10 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b3cert_11 : branchCheck b3opts_c11 b3base b3opts b3u b3lims b3budget = true := by
   decide +kernel
 
@@ -5055,8 +4306,6 @@ private theorem b3cert_all : branchCheck b3opts b3base b3opts b3u b3lims b3budge
   conv => lhs; arg 1; rw [b3opts]
   simp [branchCheck_append,b3cert_0,b3cert_1,b3cert_2,b3cert_3,b3cert_4,b3cert_5,b3cert_6,b3cert_7,b3cert_8,b3cert_9,b3cert_10,b3cert_11]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_3ok {cs : List Nat} (hg : attach cs b3base ∈ grow 6 4 b3base) (he : edges_ (attach cs b3base)≤33) : norm2 (attach cs b3base)∈atlas := by
   have hgA : attach cs b3base ∈ assemble 6 4 b3base b3opts b3u b3lims := by
     rw [b3opts_eq]
@@ -5084,45 +4333,26 @@ private def b4opts_c3 : List (Nat × Nat) := ((b4rawopts.drop 42).take 19)
 private def b4opts_c4 : List (Nat × Nat) := ((b4rawopts.drop 61).take 13)
 private def b4opts : List (Nat × Nat) := (b4opts_c0 ++ (b4opts_c1 ++ (b4opts_c2 ++ (b4opts_c3 ++ b4opts_c4))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b4opts_eq : b4opts = tagged 6 4 b4base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b4cut_branches :
     cutGrow 4 33 b4base b4opts b4u b4lims = (branchTraces b4opts b4base b4opts b4u b4lims b4budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b4base) := by
   rfl
 
-private theorem b4branches_decomp :
-    branchTraces b4opts b4base b4opts b4u b4lims b4budget =
-    branchTraces b4opts_c0 b4base b4opts b4u b4lims b4budget ++ branchTraces b4opts_c1 b4base b4opts b4u b4lims b4budget ++ branchTraces b4opts_c2 b4base b4opts b4u b4lims b4budget ++ branchTraces b4opts_c3 b4base b4opts b4u b4lims b4budget ++ branchTraces b4opts_c4 b4base b4opts b4u b4lims b4budget := by
-  simp [b4opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b4cert_0 : branchCheck b4opts_c0 b4base b4opts b4u b4lims b4budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b4cert_1 : branchCheck b4opts_c1 b4base b4opts b4u b4lims b4budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b4cert_2 : branchCheck b4opts_c2 b4base b4opts b4u b4lims b4budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b4cert_3 : branchCheck b4opts_c3 b4base b4opts b4u b4lims b4budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b4cert_4 : branchCheck b4opts_c4 b4base b4opts b4u b4lims b4budget = true := by
   decide +kernel
 
@@ -5130,8 +4360,6 @@ private theorem b4cert_all : branchCheck b4opts b4base b4opts b4u b4lims b4budge
   conv => lhs; arg 1; rw [b4opts]
   simp [branchCheck_append,b4cert_0,b4cert_1,b4cert_2,b4cert_3,b4cert_4]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_4ok {cs : List Nat} (hg : attach cs b4base ∈ grow 6 4 b4base) (he : edges_ (attach cs b4base)≤33) : norm2 (attach cs b4base)∈atlas := by
   have hgA : attach cs b4base ∈ assemble 6 4 b4base b4opts b4u b4lims := by
     rw [b4opts_eq]
@@ -5164,70 +4392,41 @@ private def b5opts_c8 : List (Nat × Nat) := ((b5rawopts.drop 61).take 10)
 private def b5opts_c9 : List (Nat × Nat) := ((b5rawopts.drop 71).take 6)
 private def b5opts : List (Nat × Nat) := (b5opts_c0 ++ (b5opts_c1 ++ (b5opts_c2 ++ (b5opts_c3 ++ (b5opts_c4 ++ (b5opts_c5 ++ (b5opts_c6 ++ (b5opts_c7 ++ (b5opts_c8 ++ b5opts_c9)))))))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5opts_eq : b5opts = tagged 6 4 b5base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5cut_branches :
     cutGrow 4 33 b5base b5opts b5u b5lims = (branchTraces b5opts b5base b5opts b5u b5lims b5budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b5base) := by
   rfl
 
-private theorem b5branches_decomp :
-    branchTraces b5opts b5base b5opts b5u b5lims b5budget =
-    branchTraces b5opts_c0 b5base b5opts b5u b5lims b5budget ++ branchTraces b5opts_c1 b5base b5opts b5u b5lims b5budget ++ branchTraces b5opts_c2 b5base b5opts b5u b5lims b5budget ++ branchTraces b5opts_c3 b5base b5opts b5u b5lims b5budget ++ branchTraces b5opts_c4 b5base b5opts b5u b5lims b5budget ++ branchTraces b5opts_c5 b5base b5opts b5u b5lims b5budget ++ branchTraces b5opts_c6 b5base b5opts b5u b5lims b5budget ++ branchTraces b5opts_c7 b5base b5opts b5u b5lims b5budget ++ branchTraces b5opts_c8 b5base b5opts b5u b5lims b5budget ++ branchTraces b5opts_c9 b5base b5opts b5u b5lims b5budget := by
-  simp [b5opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5cert_0 : branchCheck b5opts_c0 b5base b5opts b5u b5lims b5budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5cert_1 : branchCheck b5opts_c1 b5base b5opts b5u b5lims b5budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5cert_2 : branchCheck b5opts_c2 b5base b5opts b5u b5lims b5budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5cert_3 : branchCheck b5opts_c3 b5base b5opts b5u b5lims b5budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5cert_4 : branchCheck b5opts_c4 b5base b5opts b5u b5lims b5budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5cert_5 : branchCheck b5opts_c5 b5base b5opts b5u b5lims b5budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5cert_6 : branchCheck b5opts_c6 b5base b5opts b5u b5lims b5budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5cert_7 : branchCheck b5opts_c7 b5base b5opts b5u b5lims b5budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5cert_8 : branchCheck b5opts_c8 b5base b5opts b5u b5lims b5budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b5cert_9 : branchCheck b5opts_c9 b5base b5opts b5u b5lims b5budget = true := by
   decide +kernel
 
@@ -5235,8 +4434,6 @@ private theorem b5cert_all : branchCheck b5opts b5base b5opts b5u b5lims b5budge
   conv => lhs; arg 1; rw [b5opts]
   simp [branchCheck_append,b5cert_0,b5cert_1,b5cert_2,b5cert_3,b5cert_4,b5cert_5,b5cert_6,b5cert_7,b5cert_8,b5cert_9]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_5ok {cs : List Nat} (hg : attach cs b5base ∈ grow 6 4 b5base) (he : edges_ (attach cs b5base)≤33) : norm2 (attach cs b5base)∈atlas := by
   have hgA : attach cs b5base ∈ assemble 6 4 b5base b5opts b5u b5lims := by
     rw [b5opts_eq]
@@ -5265,50 +4462,29 @@ private def b6opts_c4 : List (Nat × Nat) := ((b6rawopts.drop 46).take 20)
 private def b6opts_c5 : List (Nat × Nat) := ((b6rawopts.drop 66).take 6)
 private def b6opts : List (Nat × Nat) := (b6opts_c0 ++ (b6opts_c1 ++ (b6opts_c2 ++ (b6opts_c3 ++ (b6opts_c4 ++ b6opts_c5)))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b6opts_eq : b6opts = tagged 6 4 b6base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b6cut_branches :
     cutGrow 4 33 b6base b6opts b6u b6lims = (branchTraces b6opts b6base b6opts b6u b6lims b6budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b6base) := by
   rfl
 
-private theorem b6branches_decomp :
-    branchTraces b6opts b6base b6opts b6u b6lims b6budget =
-    branchTraces b6opts_c0 b6base b6opts b6u b6lims b6budget ++ branchTraces b6opts_c1 b6base b6opts b6u b6lims b6budget ++ branchTraces b6opts_c2 b6base b6opts b6u b6lims b6budget ++ branchTraces b6opts_c3 b6base b6opts b6u b6lims b6budget ++ branchTraces b6opts_c4 b6base b6opts b6u b6lims b6budget ++ branchTraces b6opts_c5 b6base b6opts b6u b6lims b6budget := by
-  simp [b6opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b6cert_0 : branchCheck b6opts_c0 b6base b6opts b6u b6lims b6budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b6cert_1 : branchCheck b6opts_c1 b6base b6opts b6u b6lims b6budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b6cert_2 : branchCheck b6opts_c2 b6base b6opts b6u b6lims b6budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b6cert_3 : branchCheck b6opts_c3 b6base b6opts b6u b6lims b6budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b6cert_4 : branchCheck b6opts_c4 b6base b6opts b6u b6lims b6budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b6cert_5 : branchCheck b6opts_c5 b6base b6opts b6u b6lims b6budget = true := by
   decide +kernel
 
@@ -5316,8 +4492,6 @@ private theorem b6cert_all : branchCheck b6opts b6base b6opts b6u b6lims b6budge
   conv => lhs; arg 1; rw [b6opts]
   simp [branchCheck_append,b6cert_0,b6cert_1,b6cert_2,b6cert_3,b6cert_4,b6cert_5]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_6ok {cs : List Nat} (hg : attach cs b6base ∈ grow 6 4 b6base) (he : edges_ (attach cs b6base)≤33) : norm2 (attach cs b6base)∈atlas := by
   have hgA : attach cs b6base ∈ assemble 6 4 b6base b6opts b6u b6lims := by
     rw [b6opts_eq]
@@ -5347,55 +4521,32 @@ private def b7opts_c5 : List (Nat × Nat) := ((b7rawopts.drop 56).take 13)
 private def b7opts_c6 : List (Nat × Nat) := ((b7rawopts.drop 69).take 3)
 private def b7opts : List (Nat × Nat) := (b7opts_c0 ++ (b7opts_c1 ++ (b7opts_c2 ++ (b7opts_c3 ++ (b7opts_c4 ++ (b7opts_c5 ++ b7opts_c6))))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b7opts_eq : b7opts = tagged 6 4 b7base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b7cut_branches :
     cutGrow 4 33 b7base b7opts b7u b7lims = (branchTraces b7opts b7base b7opts b7u b7lims b7budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b7base) := by
   rfl
 
-private theorem b7branches_decomp :
-    branchTraces b7opts b7base b7opts b7u b7lims b7budget =
-    branchTraces b7opts_c0 b7base b7opts b7u b7lims b7budget ++ branchTraces b7opts_c1 b7base b7opts b7u b7lims b7budget ++ branchTraces b7opts_c2 b7base b7opts b7u b7lims b7budget ++ branchTraces b7opts_c3 b7base b7opts b7u b7lims b7budget ++ branchTraces b7opts_c4 b7base b7opts b7u b7lims b7budget ++ branchTraces b7opts_c5 b7base b7opts b7u b7lims b7budget ++ branchTraces b7opts_c6 b7base b7opts b7u b7lims b7budget := by
-  simp [b7opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b7cert_0 : branchCheck b7opts_c0 b7base b7opts b7u b7lims b7budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b7cert_1 : branchCheck b7opts_c1 b7base b7opts b7u b7lims b7budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b7cert_2 : branchCheck b7opts_c2 b7base b7opts b7u b7lims b7budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b7cert_3 : branchCheck b7opts_c3 b7base b7opts b7u b7lims b7budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b7cert_4 : branchCheck b7opts_c4 b7base b7opts b7u b7lims b7budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b7cert_5 : branchCheck b7opts_c5 b7base b7opts b7u b7lims b7budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b7cert_6 : branchCheck b7opts_c6 b7base b7opts b7u b7lims b7budget = true := by
   decide +kernel
 
@@ -5403,8 +4554,6 @@ private theorem b7cert_all : branchCheck b7opts b7base b7opts b7u b7lims b7budge
   conv => lhs; arg 1; rw [b7opts]
   simp [branchCheck_append,b7cert_0,b7cert_1,b7cert_2,b7cert_3,b7cert_4,b7cert_5,b7cert_6]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_7ok {cs : List Nat} (hg : attach cs b7base ∈ grow 6 4 b7base) (he : edges_ (attach cs b7base)≤33) : norm2 (attach cs b7base)∈atlas := by
   have hgA : attach cs b7base ∈ assemble 6 4 b7base b7opts b7u b7lims := by
     rw [b7opts_eq]
@@ -5432,45 +4581,26 @@ private def b8opts_c3 : List (Nat × Nat) := ((b8rawopts.drop 46).take 22)
 private def b8opts_c4 : List (Nat × Nat) := ((b8rawopts.drop 68).take 8)
 private def b8opts : List (Nat × Nat) := (b8opts_c0 ++ (b8opts_c1 ++ (b8opts_c2 ++ (b8opts_c3 ++ b8opts_c4))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b8opts_eq : b8opts = tagged 6 4 b8base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b8cut_branches :
     cutGrow 4 33 b8base b8opts b8u b8lims = (branchTraces b8opts b8base b8opts b8u b8lims b8budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b8base) := by
   rfl
 
-private theorem b8branches_decomp :
-    branchTraces b8opts b8base b8opts b8u b8lims b8budget =
-    branchTraces b8opts_c0 b8base b8opts b8u b8lims b8budget ++ branchTraces b8opts_c1 b8base b8opts b8u b8lims b8budget ++ branchTraces b8opts_c2 b8base b8opts b8u b8lims b8budget ++ branchTraces b8opts_c3 b8base b8opts b8u b8lims b8budget ++ branchTraces b8opts_c4 b8base b8opts b8u b8lims b8budget := by
-  simp [b8opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b8cert_0 : branchCheck b8opts_c0 b8base b8opts b8u b8lims b8budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b8cert_1 : branchCheck b8opts_c1 b8base b8opts b8u b8lims b8budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b8cert_2 : branchCheck b8opts_c2 b8base b8opts b8u b8lims b8budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b8cert_3 : branchCheck b8opts_c3 b8base b8opts b8u b8lims b8budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b8cert_4 : branchCheck b8opts_c4 b8base b8opts b8u b8lims b8budget = true := by
   decide +kernel
 
@@ -5478,8 +4608,6 @@ private theorem b8cert_all : branchCheck b8opts b8base b8opts b8u b8lims b8budge
   conv => lhs; arg 1; rw [b8opts]
   simp [branchCheck_append,b8cert_0,b8cert_1,b8cert_2,b8cert_3,b8cert_4]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_8ok {cs : List Nat} (hg : attach cs b8base ∈ grow 6 4 b8base) (he : edges_ (attach cs b8base)≤33) : norm2 (attach cs b8base)∈atlas := by
   have hgA : attach cs b8base ∈ assemble 6 4 b8base b8opts b8u b8lims := by
     rw [b8opts_eq]
@@ -5507,45 +4635,26 @@ private def b9opts_c3 : List (Nat × Nat) := ((b9rawopts.drop 39).take 19)
 private def b9opts_c4 : List (Nat × Nat) := ((b9rawopts.drop 58).take 13)
 private def b9opts : List (Nat × Nat) := (b9opts_c0 ++ (b9opts_c1 ++ (b9opts_c2 ++ (b9opts_c3 ++ b9opts_c4))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b9opts_eq : b9opts = tagged 6 4 b9base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b9cut_branches :
     cutGrow 4 33 b9base b9opts b9u b9lims = (branchTraces b9opts b9base b9opts b9u b9lims b9budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b9base) := by
   rfl
 
-private theorem b9branches_decomp :
-    branchTraces b9opts b9base b9opts b9u b9lims b9budget =
-    branchTraces b9opts_c0 b9base b9opts b9u b9lims b9budget ++ branchTraces b9opts_c1 b9base b9opts b9u b9lims b9budget ++ branchTraces b9opts_c2 b9base b9opts b9u b9lims b9budget ++ branchTraces b9opts_c3 b9base b9opts b9u b9lims b9budget ++ branchTraces b9opts_c4 b9base b9opts b9u b9lims b9budget := by
-  simp [b9opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b9cert_0 : branchCheck b9opts_c0 b9base b9opts b9u b9lims b9budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b9cert_1 : branchCheck b9opts_c1 b9base b9opts b9u b9lims b9budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b9cert_2 : branchCheck b9opts_c2 b9base b9opts b9u b9lims b9budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b9cert_3 : branchCheck b9opts_c3 b9base b9opts b9u b9lims b9budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b9cert_4 : branchCheck b9opts_c4 b9base b9opts b9u b9lims b9budget = true := by
   decide +kernel
 
@@ -5553,8 +4662,6 @@ private theorem b9cert_all : branchCheck b9opts b9base b9opts b9u b9lims b9budge
   conv => lhs; arg 1; rw [b9opts]
   simp [branchCheck_append,b9cert_0,b9cert_1,b9cert_2,b9cert_3,b9cert_4]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_9ok {cs : List Nat} (hg : attach cs b9base ∈ grow 6 4 b9base) (he : edges_ (attach cs b9base)≤33) : norm2 (attach cs b9base)∈atlas := by
   have hgA : attach cs b9base ∈ assemble 6 4 b9base b9opts b9u b9lims := by
     rw [b9opts_eq]
@@ -5582,45 +4689,26 @@ private def b10opts_c3 : List (Nat × Nat) := ((b10rawopts.drop 44).take 18)
 private def b10opts_c4 : List (Nat × Nat) := ((b10rawopts.drop 62).take 10)
 private def b10opts : List (Nat × Nat) := (b10opts_c0 ++ (b10opts_c1 ++ (b10opts_c2 ++ (b10opts_c3 ++ b10opts_c4))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b10opts_eq : b10opts = tagged 6 4 b10base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b10cut_branches :
     cutGrow 4 33 b10base b10opts b10u b10lims = (branchTraces b10opts b10base b10opts b10u b10lims b10budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b10base) := by
   rfl
 
-private theorem b10branches_decomp :
-    branchTraces b10opts b10base b10opts b10u b10lims b10budget =
-    branchTraces b10opts_c0 b10base b10opts b10u b10lims b10budget ++ branchTraces b10opts_c1 b10base b10opts b10u b10lims b10budget ++ branchTraces b10opts_c2 b10base b10opts b10u b10lims b10budget ++ branchTraces b10opts_c3 b10base b10opts b10u b10lims b10budget ++ branchTraces b10opts_c4 b10base b10opts b10u b10lims b10budget := by
-  simp [b10opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b10cert_0 : branchCheck b10opts_c0 b10base b10opts b10u b10lims b10budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b10cert_1 : branchCheck b10opts_c1 b10base b10opts b10u b10lims b10budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b10cert_2 : branchCheck b10opts_c2 b10base b10opts b10u b10lims b10budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b10cert_3 : branchCheck b10opts_c3 b10base b10opts b10u b10lims b10budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b10cert_4 : branchCheck b10opts_c4 b10base b10opts b10u b10lims b10budget = true := by
   decide +kernel
 
@@ -5628,8 +4716,6 @@ private theorem b10cert_all : branchCheck b10opts b10base b10opts b10u b10lims b
   conv => lhs; arg 1; rw [b10opts]
   simp [branchCheck_append,b10cert_0,b10cert_1,b10cert_2,b10cert_3,b10cert_4]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_10ok {cs : List Nat} (hg : attach cs b10base ∈ grow 6 4 b10base) (he : edges_ (attach cs b10base)≤33) : norm2 (attach cs b10base)∈atlas := by
   have hgA : attach cs b10base ∈ assemble 6 4 b10base b10opts b10u b10lims := by
     rw [b10opts_eq]
@@ -5660,60 +4746,35 @@ private def b11opts_c6 : List (Nat × Nat) := ((b11rawopts.drop 60).take 13)
 private def b11opts_c7 : List (Nat × Nat) := ((b11rawopts.drop 73).take 1)
 private def b11opts : List (Nat × Nat) := (b11opts_c0 ++ (b11opts_c1 ++ (b11opts_c2 ++ (b11opts_c3 ++ (b11opts_c4 ++ (b11opts_c5 ++ (b11opts_c6 ++ b11opts_c7)))))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b11opts_eq : b11opts = tagged 6 4 b11base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b11cut_branches :
     cutGrow 4 33 b11base b11opts b11u b11lims = (branchTraces b11opts b11base b11opts b11u b11lims b11budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b11base) := by
   rfl
 
-private theorem b11branches_decomp :
-    branchTraces b11opts b11base b11opts b11u b11lims b11budget =
-    branchTraces b11opts_c0 b11base b11opts b11u b11lims b11budget ++ branchTraces b11opts_c1 b11base b11opts b11u b11lims b11budget ++ branchTraces b11opts_c2 b11base b11opts b11u b11lims b11budget ++ branchTraces b11opts_c3 b11base b11opts b11u b11lims b11budget ++ branchTraces b11opts_c4 b11base b11opts b11u b11lims b11budget ++ branchTraces b11opts_c5 b11base b11opts b11u b11lims b11budget ++ branchTraces b11opts_c6 b11base b11opts b11u b11lims b11budget ++ branchTraces b11opts_c7 b11base b11opts b11u b11lims b11budget := by
-  simp [b11opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b11cert_0 : branchCheck b11opts_c0 b11base b11opts b11u b11lims b11budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b11cert_1 : branchCheck b11opts_c1 b11base b11opts b11u b11lims b11budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b11cert_2 : branchCheck b11opts_c2 b11base b11opts b11u b11lims b11budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b11cert_3 : branchCheck b11opts_c3 b11base b11opts b11u b11lims b11budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b11cert_4 : branchCheck b11opts_c4 b11base b11opts b11u b11lims b11budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b11cert_5 : branchCheck b11opts_c5 b11base b11opts b11u b11lims b11budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b11cert_6 : branchCheck b11opts_c6 b11base b11opts b11u b11lims b11budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b11cert_7 : branchCheck b11opts_c7 b11base b11opts b11u b11lims b11budget = true := by
   decide +kernel
 
@@ -5721,8 +4782,6 @@ private theorem b11cert_all : branchCheck b11opts b11base b11opts b11u b11lims b
   conv => lhs; arg 1; rw [b11opts]
   simp [branchCheck_append,b11cert_0,b11cert_1,b11cert_2,b11cert_3,b11cert_4,b11cert_5,b11cert_6,b11cert_7]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_11ok {cs : List Nat} (hg : attach cs b11base ∈ grow 6 4 b11base) (he : edges_ (attach cs b11base)≤33) : norm2 (attach cs b11base)∈atlas := by
   have hgA : attach cs b11base ∈ assemble 6 4 b11base b11opts b11u b11lims := by
     rw [b11opts_eq]
@@ -5750,45 +4809,26 @@ private def b12opts_c3 : List (Nat × Nat) := ((b12rawopts.drop 45).take 21)
 private def b12opts_c4 : List (Nat × Nat) := ((b12rawopts.drop 66).take 3)
 private def b12opts : List (Nat × Nat) := (b12opts_c0 ++ (b12opts_c1 ++ (b12opts_c2 ++ (b12opts_c3 ++ b12opts_c4))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b12opts_eq : b12opts = tagged 6 4 b12base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b12cut_branches :
     cutGrow 4 33 b12base b12opts b12u b12lims = (branchTraces b12opts b12base b12opts b12u b12lims b12budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b12base) := by
   rfl
 
-private theorem b12branches_decomp :
-    branchTraces b12opts b12base b12opts b12u b12lims b12budget =
-    branchTraces b12opts_c0 b12base b12opts b12u b12lims b12budget ++ branchTraces b12opts_c1 b12base b12opts b12u b12lims b12budget ++ branchTraces b12opts_c2 b12base b12opts b12u b12lims b12budget ++ branchTraces b12opts_c3 b12base b12opts b12u b12lims b12budget ++ branchTraces b12opts_c4 b12base b12opts b12u b12lims b12budget := by
-  simp [b12opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b12cert_0 : branchCheck b12opts_c0 b12base b12opts b12u b12lims b12budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b12cert_1 : branchCheck b12opts_c1 b12base b12opts b12u b12lims b12budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b12cert_2 : branchCheck b12opts_c2 b12base b12opts b12u b12lims b12budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b12cert_3 : branchCheck b12opts_c3 b12base b12opts b12u b12lims b12budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b12cert_4 : branchCheck b12opts_c4 b12base b12opts b12u b12lims b12budget = true := by
   decide +kernel
 
@@ -5796,8 +4836,6 @@ private theorem b12cert_all : branchCheck b12opts b12base b12opts b12u b12lims b
   conv => lhs; arg 1; rw [b12opts]
   simp [branchCheck_append,b12cert_0,b12cert_1,b12cert_2,b12cert_3,b12cert_4]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_12ok {cs : List Nat} (hg : attach cs b12base ∈ grow 6 4 b12base) (he : edges_ (attach cs b12base)≤33) : norm2 (attach cs b12base)∈atlas := by
   have hgA : attach cs b12base ∈ assemble 6 4 b12base b12opts b12u b12lims := by
     rw [b12opts_eq]
@@ -5831,75 +4869,44 @@ private def b13opts_c9 : List (Nat × Nat) := ((b13rawopts.drop 70).take 6)
 private def b13opts_c10 : List (Nat × Nat) := ((b13rawopts.drop 76).take 3)
 private def b13opts : List (Nat × Nat) := (b13opts_c0 ++ (b13opts_c1 ++ (b13opts_c2 ++ (b13opts_c3 ++ (b13opts_c4 ++ (b13opts_c5 ++ (b13opts_c6 ++ (b13opts_c7 ++ (b13opts_c8 ++ (b13opts_c9 ++ b13opts_c10))))))))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13opts_eq : b13opts = tagged 6 4 b13base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cut_branches :
     cutGrow 4 33 b13base b13opts b13u b13lims = (branchTraces b13opts b13base b13opts b13u b13lims b13budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b13base) := by
   rfl
 
-private theorem b13branches_decomp :
-    branchTraces b13opts b13base b13opts b13u b13lims b13budget =
-    branchTraces b13opts_c0 b13base b13opts b13u b13lims b13budget ++ branchTraces b13opts_c1 b13base b13opts b13u b13lims b13budget ++ branchTraces b13opts_c2 b13base b13opts b13u b13lims b13budget ++ branchTraces b13opts_c3 b13base b13opts b13u b13lims b13budget ++ branchTraces b13opts_c4 b13base b13opts b13u b13lims b13budget ++ branchTraces b13opts_c5 b13base b13opts b13u b13lims b13budget ++ branchTraces b13opts_c6 b13base b13opts b13u b13lims b13budget ++ branchTraces b13opts_c7 b13base b13opts b13u b13lims b13budget ++ branchTraces b13opts_c8 b13base b13opts b13u b13lims b13budget ++ branchTraces b13opts_c9 b13base b13opts b13u b13lims b13budget ++ branchTraces b13opts_c10 b13base b13opts b13u b13lims b13budget := by
-  simp [b13opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cert_0 : branchCheck b13opts_c0 b13base b13opts b13u b13lims b13budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cert_1 : branchCheck b13opts_c1 b13base b13opts b13u b13lims b13budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cert_2 : branchCheck b13opts_c2 b13base b13opts b13u b13lims b13budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cert_3 : branchCheck b13opts_c3 b13base b13opts b13u b13lims b13budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cert_4 : branchCheck b13opts_c4 b13base b13opts b13u b13lims b13budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cert_5 : branchCheck b13opts_c5 b13base b13opts b13u b13lims b13budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cert_6 : branchCheck b13opts_c6 b13base b13opts b13u b13lims b13budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cert_7 : branchCheck b13opts_c7 b13base b13opts b13u b13lims b13budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cert_8 : branchCheck b13opts_c8 b13base b13opts b13u b13lims b13budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cert_9 : branchCheck b13opts_c9 b13base b13opts b13u b13lims b13budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b13cert_10 : branchCheck b13opts_c10 b13base b13opts b13u b13lims b13budget = true := by
   decide +kernel
 
@@ -5907,8 +4914,6 @@ private theorem b13cert_all : branchCheck b13opts b13base b13opts b13u b13lims b
   conv => lhs; arg 1; rw [b13opts]
   simp [branchCheck_append,b13cert_0,b13cert_1,b13cert_2,b13cert_3,b13cert_4,b13cert_5,b13cert_6,b13cert_7,b13cert_8,b13cert_9,b13cert_10]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_13ok {cs : List Nat} (hg : attach cs b13base ∈ grow 6 4 b13base) (he : edges_ (attach cs b13base)≤33) : norm2 (attach cs b13base)∈atlas := by
   have hgA : attach cs b13base ∈ assemble 6 4 b13base b13opts b13u b13lims := by
     rw [b13opts_eq]
@@ -5936,45 +4941,26 @@ private def b14opts_c3 : List (Nat × Nat) := ((b14rawopts.drop 56).take 15)
 private def b14opts_c4 : List (Nat × Nat) := ((b14rawopts.drop 71).take 3)
 private def b14opts : List (Nat × Nat) := (b14opts_c0 ++ (b14opts_c1 ++ (b14opts_c2 ++ (b14opts_c3 ++ b14opts_c4))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b14opts_eq : b14opts = tagged 6 4 b14base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b14cut_branches :
     cutGrow 4 33 b14base b14opts b14u b14lims = (branchTraces b14opts b14base b14opts b14u b14lims b14budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b14base) := by
   rfl
 
-private theorem b14branches_decomp :
-    branchTraces b14opts b14base b14opts b14u b14lims b14budget =
-    branchTraces b14opts_c0 b14base b14opts b14u b14lims b14budget ++ branchTraces b14opts_c1 b14base b14opts b14u b14lims b14budget ++ branchTraces b14opts_c2 b14base b14opts b14u b14lims b14budget ++ branchTraces b14opts_c3 b14base b14opts b14u b14lims b14budget ++ branchTraces b14opts_c4 b14base b14opts b14u b14lims b14budget := by
-  simp [b14opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b14cert_0 : branchCheck b14opts_c0 b14base b14opts b14u b14lims b14budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b14cert_1 : branchCheck b14opts_c1 b14base b14opts b14u b14lims b14budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b14cert_2 : branchCheck b14opts_c2 b14base b14opts b14u b14lims b14budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b14cert_3 : branchCheck b14opts_c3 b14base b14opts b14u b14lims b14budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b14cert_4 : branchCheck b14opts_c4 b14base b14opts b14u b14lims b14budget = true := by
   decide +kernel
 
@@ -5982,8 +4968,6 @@ private theorem b14cert_all : branchCheck b14opts b14base b14opts b14u b14lims b
   conv => lhs; arg 1; rw [b14opts]
   simp [branchCheck_append,b14cert_0,b14cert_1,b14cert_2,b14cert_3,b14cert_4]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_14ok {cs : List Nat} (hg : attach cs b14base ∈ grow 6 4 b14base) (he : edges_ (attach cs b14base)≤33) : norm2 (attach cs b14base)∈atlas := by
   have hgA : attach cs b14base ∈ assemble 6 4 b14base b14opts b14u b14lims := by
     rw [b14opts_eq]
@@ -6012,50 +4996,29 @@ private def b15opts_c4 : List (Nat × Nat) := ((b15rawopts.drop 46).take 13)
 private def b15opts_c5 : List (Nat × Nat) := ((b15rawopts.drop 59).take 12)
 private def b15opts : List (Nat × Nat) := (b15opts_c0 ++ (b15opts_c1 ++ (b15opts_c2 ++ (b15opts_c3 ++ (b15opts_c4 ++ b15opts_c5)))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b15opts_eq : b15opts = tagged 6 4 b15base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b15cut_branches :
     cutGrow 4 33 b15base b15opts b15u b15lims = (branchTraces b15opts b15base b15opts b15u b15lims b15budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b15base) := by
   rfl
 
-private theorem b15branches_decomp :
-    branchTraces b15opts b15base b15opts b15u b15lims b15budget =
-    branchTraces b15opts_c0 b15base b15opts b15u b15lims b15budget ++ branchTraces b15opts_c1 b15base b15opts b15u b15lims b15budget ++ branchTraces b15opts_c2 b15base b15opts b15u b15lims b15budget ++ branchTraces b15opts_c3 b15base b15opts b15u b15lims b15budget ++ branchTraces b15opts_c4 b15base b15opts b15u b15lims b15budget ++ branchTraces b15opts_c5 b15base b15opts b15u b15lims b15budget := by
-  simp [b15opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b15cert_0 : branchCheck b15opts_c0 b15base b15opts b15u b15lims b15budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b15cert_1 : branchCheck b15opts_c1 b15base b15opts b15u b15lims b15budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b15cert_2 : branchCheck b15opts_c2 b15base b15opts b15u b15lims b15budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b15cert_3 : branchCheck b15opts_c3 b15base b15opts b15u b15lims b15budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b15cert_4 : branchCheck b15opts_c4 b15base b15opts b15u b15lims b15budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b15cert_5 : branchCheck b15opts_c5 b15base b15opts b15u b15lims b15budget = true := by
   decide +kernel
 
@@ -6063,8 +5026,6 @@ private theorem b15cert_all : branchCheck b15opts b15base b15opts b15u b15lims b
   conv => lhs; arg 1; rw [b15opts]
   simp [branchCheck_append,b15cert_0,b15cert_1,b15cert_2,b15cert_3,b15cert_4,b15cert_5]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_15ok {cs : List Nat} (hg : attach cs b15base ∈ grow 6 4 b15base) (he : edges_ (attach cs b15base)≤33) : norm2 (attach cs b15base)∈atlas := by
   have hgA : attach cs b15base ∈ assemble 6 4 b15base b15opts b15u b15lims := by
     rw [b15opts_eq]
@@ -6093,50 +5054,29 @@ private def b16opts_c4 : List (Nat × Nat) := ((b16rawopts.drop 42).take 20)
 private def b16opts_c5 : List (Nat × Nat) := ((b16rawopts.drop 62).take 9)
 private def b16opts : List (Nat × Nat) := (b16opts_c0 ++ (b16opts_c1 ++ (b16opts_c2 ++ (b16opts_c3 ++ (b16opts_c4 ++ b16opts_c5)))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b16opts_eq : b16opts = tagged 6 4 b16base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b16cut_branches :
     cutGrow 4 33 b16base b16opts b16u b16lims = (branchTraces b16opts b16base b16opts b16u b16lims b16budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b16base) := by
   rfl
 
-private theorem b16branches_decomp :
-    branchTraces b16opts b16base b16opts b16u b16lims b16budget =
-    branchTraces b16opts_c0 b16base b16opts b16u b16lims b16budget ++ branchTraces b16opts_c1 b16base b16opts b16u b16lims b16budget ++ branchTraces b16opts_c2 b16base b16opts b16u b16lims b16budget ++ branchTraces b16opts_c3 b16base b16opts b16u b16lims b16budget ++ branchTraces b16opts_c4 b16base b16opts b16u b16lims b16budget ++ branchTraces b16opts_c5 b16base b16opts b16u b16lims b16budget := by
-  simp [b16opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b16cert_0 : branchCheck b16opts_c0 b16base b16opts b16u b16lims b16budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b16cert_1 : branchCheck b16opts_c1 b16base b16opts b16u b16lims b16budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b16cert_2 : branchCheck b16opts_c2 b16base b16opts b16u b16lims b16budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b16cert_3 : branchCheck b16opts_c3 b16base b16opts b16u b16lims b16budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b16cert_4 : branchCheck b16opts_c4 b16base b16opts b16u b16lims b16budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b16cert_5 : branchCheck b16opts_c5 b16base b16opts b16u b16lims b16budget = true := by
   decide +kernel
 
@@ -6144,8 +5084,6 @@ private theorem b16cert_all : branchCheck b16opts b16base b16opts b16u b16lims b
   conv => lhs; arg 1; rw [b16opts]
   simp [branchCheck_append,b16cert_0,b16cert_1,b16cert_2,b16cert_3,b16cert_4,b16cert_5]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_16ok {cs : List Nat} (hg : attach cs b16base ∈ grow 6 4 b16base) (he : edges_ (attach cs b16base)≤33) : norm2 (attach cs b16base)∈atlas := by
   have hgA : attach cs b16base ∈ assemble 6 4 b16base b16opts b16u b16lims := by
     rw [b16opts_eq]
@@ -6173,45 +5111,26 @@ private def b17opts_c3 : List (Nat × Nat) := ((b17rawopts.drop 37).take 16)
 private def b17opts_c4 : List (Nat × Nat) := ((b17rawopts.drop 53).take 16)
 private def b17opts : List (Nat × Nat) := (b17opts_c0 ++ (b17opts_c1 ++ (b17opts_c2 ++ (b17opts_c3 ++ b17opts_c4))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b17opts_eq : b17opts = tagged 6 4 b17base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b17cut_branches :
     cutGrow 4 33 b17base b17opts b17u b17lims = (branchTraces b17opts b17base b17opts b17u b17lims b17budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b17base) := by
   rfl
 
-private theorem b17branches_decomp :
-    branchTraces b17opts b17base b17opts b17u b17lims b17budget =
-    branchTraces b17opts_c0 b17base b17opts b17u b17lims b17budget ++ branchTraces b17opts_c1 b17base b17opts b17u b17lims b17budget ++ branchTraces b17opts_c2 b17base b17opts b17u b17lims b17budget ++ branchTraces b17opts_c3 b17base b17opts b17u b17lims b17budget ++ branchTraces b17opts_c4 b17base b17opts b17u b17lims b17budget := by
-  simp [b17opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b17cert_0 : branchCheck b17opts_c0 b17base b17opts b17u b17lims b17budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b17cert_1 : branchCheck b17opts_c1 b17base b17opts b17u b17lims b17budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b17cert_2 : branchCheck b17opts_c2 b17base b17opts b17u b17lims b17budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b17cert_3 : branchCheck b17opts_c3 b17base b17opts b17u b17lims b17budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b17cert_4 : branchCheck b17opts_c4 b17base b17opts b17u b17lims b17budget = true := by
   decide +kernel
 
@@ -6219,8 +5138,6 @@ private theorem b17cert_all : branchCheck b17opts b17base b17opts b17u b17lims b
   conv => lhs; arg 1; rw [b17opts]
   simp [branchCheck_append,b17cert_0,b17cert_1,b17cert_2,b17cert_3,b17cert_4]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_17ok {cs : List Nat} (hg : attach cs b17base ∈ grow 6 4 b17base) (he : edges_ (attach cs b17base)≤33) : norm2 (attach cs b17base)∈atlas := by
   have hgA : attach cs b17base ∈ assemble 6 4 b17base b17opts b17u b17lims := by
     rw [b17opts_eq]
@@ -6248,45 +5165,26 @@ private def b18opts_c3 : List (Nat × Nat) := ((b18rawopts.drop 46).take 13)
 private def b18opts_c4 : List (Nat × Nat) := ((b18rawopts.drop 59).take 12)
 private def b18opts : List (Nat × Nat) := (b18opts_c0 ++ (b18opts_c1 ++ (b18opts_c2 ++ (b18opts_c3 ++ b18opts_c4))))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b18opts_eq : b18opts = tagged 6 4 b18base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b18cut_branches :
     cutGrow 4 33 b18base b18opts b18u b18lims = (branchTraces b18opts b18base b18opts b18u b18lims b18budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b18base) := by
   rfl
 
-private theorem b18branches_decomp :
-    branchTraces b18opts b18base b18opts b18u b18lims b18budget =
-    branchTraces b18opts_c0 b18base b18opts b18u b18lims b18budget ++ branchTraces b18opts_c1 b18base b18opts b18u b18lims b18budget ++ branchTraces b18opts_c2 b18base b18opts b18u b18lims b18budget ++ branchTraces b18opts_c3 b18base b18opts b18u b18lims b18budget ++ branchTraces b18opts_c4 b18base b18opts b18u b18lims b18budget := by
-  simp [b18opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b18cert_0 : branchCheck b18opts_c0 b18base b18opts b18u b18lims b18budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b18cert_1 : branchCheck b18opts_c1 b18base b18opts b18u b18lims b18budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b18cert_2 : branchCheck b18opts_c2 b18base b18opts b18u b18lims b18budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b18cert_3 : branchCheck b18opts_c3 b18base b18opts b18u b18lims b18budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b18cert_4 : branchCheck b18opts_c4 b18base b18opts b18u b18lims b18budget = true := by
   decide +kernel
 
@@ -6294,8 +5192,6 @@ private theorem b18cert_all : branchCheck b18opts b18base b18opts b18u b18lims b
   conv => lhs; arg 1; rw [b18opts]
   simp [branchCheck_append,b18cert_0,b18cert_1,b18cert_2,b18cert_3,b18cert_4]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_18ok {cs : List Nat} (hg : attach cs b18base ∈ grow 6 4 b18base) (he : edges_ (attach cs b18base)≤33) : norm2 (attach cs b18base)∈atlas := by
   have hgA : attach cs b18base ∈ assemble 6 4 b18base b18opts b18u b18lims := by
     rw [b18opts_eq]
@@ -6322,40 +5218,23 @@ private def b19opts_c2 : List (Nat × Nat) := ((b19rawopts.drop 39).take 20)
 private def b19opts_c3 : List (Nat × Nat) := ((b19rawopts.drop 59).take 12)
 private def b19opts : List (Nat × Nat) := (b19opts_c0 ++ (b19opts_c1 ++ (b19opts_c2 ++ b19opts_c3)))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b19opts_eq : b19opts = tagged 6 4 b19base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b19cut_branches :
     cutGrow 4 33 b19base b19opts b19u b19lims = (branchTraces b19opts b19base b19opts b19u b19lims b19budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b19base) := by
   rfl
 
-private theorem b19branches_decomp :
-    branchTraces b19opts b19base b19opts b19u b19lims b19budget =
-    branchTraces b19opts_c0 b19base b19opts b19u b19lims b19budget ++ branchTraces b19opts_c1 b19base b19opts b19u b19lims b19budget ++ branchTraces b19opts_c2 b19base b19opts b19u b19lims b19budget ++ branchTraces b19opts_c3 b19base b19opts b19u b19lims b19budget := by
-  simp [b19opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b19cert_0 : branchCheck b19opts_c0 b19base b19opts b19u b19lims b19budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b19cert_1 : branchCheck b19opts_c1 b19base b19opts b19u b19lims b19budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b19cert_2 : branchCheck b19opts_c2 b19base b19opts b19u b19lims b19budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b19cert_3 : branchCheck b19opts_c3 b19base b19opts b19u b19lims b19budget = true := by
   decide +kernel
 
@@ -6363,8 +5242,6 @@ private theorem b19cert_all : branchCheck b19opts b19base b19opts b19u b19lims b
   conv => lhs; arg 1; rw [b19opts]
   simp [branchCheck_append,b19cert_0,b19cert_1,b19cert_2,b19cert_3]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_19ok {cs : List Nat} (hg : attach cs b19base ∈ grow 6 4 b19base) (he : edges_ (attach cs b19base)≤33) : norm2 (attach cs b19base)∈atlas := by
   have hgA : attach cs b19base ∈ assemble 6 4 b19base b19opts b19u b19lims := by
     rw [b19opts_eq]
@@ -6391,40 +5268,23 @@ private def b20opts_c2 : List (Nat × Nat) := ((b20rawopts.drop 40).take 16)
 private def b20opts_c3 : List (Nat × Nat) := ((b20rawopts.drop 56).take 15)
 private def b20opts : List (Nat × Nat) := (b20opts_c0 ++ (b20opts_c1 ++ (b20opts_c2 ++ b20opts_c3)))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b20opts_eq : b20opts = tagged 6 4 b20base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b20cut_branches :
     cutGrow 4 33 b20base b20opts b20u b20lims = (branchTraces b20opts b20base b20opts b20u b20lims b20budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b20base) := by
   rfl
 
-private theorem b20branches_decomp :
-    branchTraces b20opts b20base b20opts b20u b20lims b20budget =
-    branchTraces b20opts_c0 b20base b20opts b20u b20lims b20budget ++ branchTraces b20opts_c1 b20base b20opts b20u b20lims b20budget ++ branchTraces b20opts_c2 b20base b20opts b20u b20lims b20budget ++ branchTraces b20opts_c3 b20base b20opts b20u b20lims b20budget := by
-  simp [b20opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b20cert_0 : branchCheck b20opts_c0 b20base b20opts b20u b20lims b20budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b20cert_1 : branchCheck b20opts_c1 b20base b20opts b20u b20lims b20budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b20cert_2 : branchCheck b20opts_c2 b20base b20opts b20u b20lims b20budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b20cert_3 : branchCheck b20opts_c3 b20base b20opts b20u b20lims b20budget = true := by
   decide +kernel
 
@@ -6432,8 +5292,6 @@ private theorem b20cert_all : branchCheck b20opts b20base b20opts b20u b20lims b
   conv => lhs; arg 1; rw [b20opts]
   simp [branchCheck_append,b20cert_0,b20cert_1,b20cert_2,b20cert_3]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_20ok {cs : List Nat} (hg : attach cs b20base ∈ grow 6 4 b20base) (he : edges_ (attach cs b20base)≤33) : norm2 (attach cs b20base)∈atlas := by
   have hgA : attach cs b20base ∈ assemble 6 4 b20base b20opts b20u b20lims := by
     rw [b20opts_eq]
@@ -6460,40 +5318,23 @@ private def b21opts_c2 : List (Nat × Nat) := ((b21rawopts.drop 37).take 20)
 private def b21opts_c3 : List (Nat × Nat) := ((b21rawopts.drop 57).take 12)
 private def b21opts : List (Nat × Nat) := (b21opts_c0 ++ (b21opts_c1 ++ (b21opts_c2 ++ b21opts_c3)))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b21opts_eq : b21opts = tagged 6 4 b21base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b21cut_branches :
     cutGrow 4 33 b21base b21opts b21u b21lims = (branchTraces b21opts b21base b21opts b21u b21lims b21budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b21base) := by
   rfl
 
-private theorem b21branches_decomp :
-    branchTraces b21opts b21base b21opts b21u b21lims b21budget =
-    branchTraces b21opts_c0 b21base b21opts b21u b21lims b21budget ++ branchTraces b21opts_c1 b21base b21opts b21u b21lims b21budget ++ branchTraces b21opts_c2 b21base b21opts b21u b21lims b21budget ++ branchTraces b21opts_c3 b21base b21opts b21u b21lims b21budget := by
-  simp [b21opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b21cert_0 : branchCheck b21opts_c0 b21base b21opts b21u b21lims b21budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b21cert_1 : branchCheck b21opts_c1 b21base b21opts b21u b21lims b21budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b21cert_2 : branchCheck b21opts_c2 b21base b21opts b21u b21lims b21budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b21cert_3 : branchCheck b21opts_c3 b21base b21opts b21u b21lims b21budget = true := by
   decide +kernel
 
@@ -6501,8 +5342,6 @@ private theorem b21cert_all : branchCheck b21opts b21base b21opts b21u b21lims b
   conv => lhs; arg 1; rw [b21opts]
   simp [branchCheck_append,b21cert_0,b21cert_1,b21cert_2,b21cert_3]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_21ok {cs : List Nat} (hg : attach cs b21base ∈ grow 6 4 b21base) (he : edges_ (attach cs b21base)≤33) : norm2 (attach cs b21base)∈atlas := by
   have hgA : attach cs b21base ∈ assemble 6 4 b21base b21opts b21u b21lims := by
     rw [b21opts_eq]
@@ -6529,40 +5368,23 @@ private def b22opts_c2 : List (Nat × Nat) := ((b22rawopts.drop 39).take 18)
 private def b22opts_c3 : List (Nat × Nat) := ((b22rawopts.drop 57).take 12)
 private def b22opts : List (Nat × Nat) := (b22opts_c0 ++ (b22opts_c1 ++ (b22opts_c2 ++ b22opts_c3)))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b22opts_eq : b22opts = tagged 6 4 b22base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b22cut_branches :
     cutGrow 4 33 b22base b22opts b22u b22lims = (branchTraces b22opts b22base b22opts b22u b22lims b22budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b22base) := by
   rfl
 
-private theorem b22branches_decomp :
-    branchTraces b22opts b22base b22opts b22u b22lims b22budget =
-    branchTraces b22opts_c0 b22base b22opts b22u b22lims b22budget ++ branchTraces b22opts_c1 b22base b22opts b22u b22lims b22budget ++ branchTraces b22opts_c2 b22base b22opts b22u b22lims b22budget ++ branchTraces b22opts_c3 b22base b22opts b22u b22lims b22budget := by
-  simp [b22opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b22cert_0 : branchCheck b22opts_c0 b22base b22opts b22u b22lims b22budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b22cert_1 : branchCheck b22opts_c1 b22base b22opts b22u b22lims b22budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b22cert_2 : branchCheck b22opts_c2 b22base b22opts b22u b22lims b22budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b22cert_3 : branchCheck b22opts_c3 b22base b22opts b22u b22lims b22budget = true := by
   decide +kernel
 
@@ -6570,8 +5392,6 @@ private theorem b22cert_all : branchCheck b22opts b22base b22opts b22u b22lims b
   conv => lhs; arg 1; rw [b22opts]
   simp [branchCheck_append,b22cert_0,b22cert_1,b22cert_2,b22cert_3]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_22ok {cs : List Nat} (hg : attach cs b22base ∈ grow 6 4 b22base) (he : edges_ (attach cs b22base)≤33) : norm2 (attach cs b22base)∈atlas := by
   have hgA : attach cs b22base ∈ assemble 6 4 b22base b22opts b22u b22lims := by
     rw [b22opts_eq]
@@ -6597,35 +5417,20 @@ private def b23opts_c1 : List (Nat × Nat) := ((b23rawopts.drop 26).take 18)
 private def b23opts_c2 : List (Nat × Nat) := ((b23rawopts.drop 44).take 25)
 private def b23opts : List (Nat × Nat) := (b23opts_c0 ++ (b23opts_c1 ++ b23opts_c2))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b23opts_eq : b23opts = tagged 6 4 b23base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b23cut_branches :
     cutGrow 4 33 b23base b23opts b23u b23lims = (branchTraces b23opts b23base b23opts b23u b23lims b23budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b23base) := by
   rfl
 
-private theorem b23branches_decomp :
-    branchTraces b23opts b23base b23opts b23u b23lims b23budget =
-    branchTraces b23opts_c0 b23base b23opts b23u b23lims b23budget ++ branchTraces b23opts_c1 b23base b23opts b23u b23lims b23budget ++ branchTraces b23opts_c2 b23base b23opts b23u b23lims b23budget := by
-  simp [b23opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b23cert_0 : branchCheck b23opts_c0 b23base b23opts b23u b23lims b23budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b23cert_1 : branchCheck b23opts_c1 b23base b23opts b23u b23lims b23budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b23cert_2 : branchCheck b23opts_c2 b23base b23opts b23u b23lims b23budget = true := by
   decide +kernel
 
@@ -6633,8 +5438,6 @@ private theorem b23cert_all : branchCheck b23opts b23base b23opts b23u b23lims b
   conv => lhs; arg 1; rw [b23opts]
   simp [branchCheck_append,b23cert_0,b23cert_1,b23cert_2]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_23ok {cs : List Nat} (hg : attach cs b23base ∈ grow 6 4 b23base) (he : edges_ (attach cs b23base)≤33) : norm2 (attach cs b23base)∈atlas := by
   have hgA : attach cs b23base ∈ assemble 6 4 b23base b23opts b23u b23lims := by
     rw [b23opts_eq]
@@ -6660,35 +5463,20 @@ private def b24opts_c1 : List (Nat × Nat) := ((b24rawopts.drop 22).take 19)
 private def b24opts_c2 : List (Nat × Nat) := ((b24rawopts.drop 41).take 26)
 private def b24opts : List (Nat × Nat) := (b24opts_c0 ++ (b24opts_c1 ++ b24opts_c2))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b24opts_eq : b24opts = tagged 6 4 b24base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b24cut_branches :
     cutGrow 4 33 b24base b24opts b24u b24lims = (branchTraces b24opts b24base b24opts b24u b24lims b24budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b24base) := by
   rfl
 
-private theorem b24branches_decomp :
-    branchTraces b24opts b24base b24opts b24u b24lims b24budget =
-    branchTraces b24opts_c0 b24base b24opts b24u b24lims b24budget ++ branchTraces b24opts_c1 b24base b24opts b24u b24lims b24budget ++ branchTraces b24opts_c2 b24base b24opts b24u b24lims b24budget := by
-  simp [b24opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b24cert_0 : branchCheck b24opts_c0 b24base b24opts b24u b24lims b24budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b24cert_1 : branchCheck b24opts_c1 b24base b24opts b24u b24lims b24budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b24cert_2 : branchCheck b24opts_c2 b24base b24opts b24u b24lims b24budget = true := by
   decide +kernel
 
@@ -6696,8 +5484,6 @@ private theorem b24cert_all : branchCheck b24opts b24base b24opts b24u b24lims b
   conv => lhs; arg 1; rw [b24opts]
   simp [branchCheck_append,b24cert_0,b24cert_1,b24cert_2]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_24ok {cs : List Nat} (hg : attach cs b24base ∈ grow 6 4 b24base) (he : edges_ (attach cs b24base)≤33) : norm2 (attach cs b24base)∈atlas := by
   have hgA : attach cs b24base ∈ assemble 6 4 b24base b24opts b24u b24lims := by
     rw [b24opts_eq]
@@ -6724,40 +5510,23 @@ private def b25opts_c2 : List (Nat × Nat) := ((b25rawopts.drop 38).take 25)
 private def b25opts_c3 : List (Nat × Nat) := ((b25rawopts.drop 63).take 3)
 private def b25opts : List (Nat × Nat) := (b25opts_c0 ++ (b25opts_c1 ++ (b25opts_c2 ++ b25opts_c3)))
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b25opts_eq : b25opts = tagged 6 4 b25base := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b25cut_branches :
     cutGrow 4 33 b25base b25opts b25u b25lims = (branchTraces b25opts b25base b25opts b25u b25lims b25budget).map
       (fun cs => attach (cs.reverse.map Prod.fst) b25base) := by
   rfl
 
-private theorem b25branches_decomp :
-    branchTraces b25opts b25base b25opts b25u b25lims b25budget =
-    branchTraces b25opts_c0 b25base b25opts b25u b25lims b25budget ++ branchTraces b25opts_c1 b25base b25opts b25u b25lims b25budget ++ branchTraces b25opts_c2 b25base b25opts b25u b25lims b25budget ++ branchTraces b25opts_c3 b25base b25opts b25u b25lims b25budget := by
-  simp [b25opts,branchTraces,List.flatMap_append,List.append_assoc]
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b25cert_0 : branchCheck b25opts_c0 b25base b25opts b25u b25lims b25budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b25cert_1 : branchCheck b25opts_c1 b25base b25opts b25u b25lims b25budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b25cert_2 : branchCheck b25opts_c2 b25base b25opts b25u b25lims b25budget = true := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem b25cert_3 : branchCheck b25opts_c3 b25base b25opts b25u b25lims b25budget = true := by
   decide +kernel
 
@@ -6765,8 +5534,6 @@ private theorem b25cert_all : branchCheck b25opts b25base b25opts b25u b25lims b
   conv => lhs; arg 1; rw [b25opts]
   simp [branchCheck_append,b25cert_0,b25cert_1,b25cert_2,b25cert_3]
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
 private theorem B4_25ok {cs : List Nat} (hg : attach cs b25base ∈ grow 6 4 b25base) (he : edges_ (attach cs b25base)≤33) : norm2 (attach cs b25base)∈atlas := by
   have hgA : attach cs b25base ∈ assemble 6 4 b25base b25opts b25u b25lims := by
     rw [b25opts_eq]
@@ -6816,7 +5583,6 @@ private theorem bybase4 {b cs : List Nat} (hb : b∈levels norm2 5 11 4)
   · exact B4_23ok hg he
   · exact B4_24ok hg he
   · exact B4_25ok hg he
-
 
 private theorem classify16cap4 (d : Nat) (hd : d≤4) (b : List Nat) (hb : b∈levels norm2 5 (15-d) 4)
     (cs : List Nat) (ex : Extension 6 d b cs) (hg : attach cs b∈grow 6 d b) (he : edges_ (attach cs b)≤33) :

@@ -19,6 +19,10 @@ import Mathlib.Algebra.BigOperators.Group.List.Lemmas
 import Mathlib.Tactic
 import Mathlib.Algebra.GCDMonoid.Nat
 import Mathlib.Algebra.Order.Ring.Pow
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 section RedScope
 namespace OMA.R_Erdos137_erdos_137_variants_perfect_power_R1_H3_R1
@@ -207,8 +211,6 @@ lemma squarefree_capacity (n k s : ℕ) (a : ℕ → ℕ)
   exact (squarefree_capacity_with_bad n k s a hSquare hInj hDvd hSupport).trans
     (Nat.add_le_add_left hBadCard _)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma square_capacity_certificate :
     ∀ k : Fin 676, 3 ≤ k.val → k.val ≠ 4 → k.val ≠ 6 → k.val ≠ 8 →
       2 ^ (smallPrimes k.val (cutoff k.val)).card +
@@ -655,14 +657,11 @@ def baseDivisor (k : ℕ) : ℕ :=
 def blockDivisor : ℕ :=
   ∏ p ∈ savingPrimes, p ^ (factorialValuation 650 p - oddBound 650 p)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma base_block_certificate :
     ∀ r : Fin 650, 2 ^ (674 + r.val) * (675 + r.val) * 4 ^ (676 + r.val) <
       3 ^ (674 + r.val) * baseDivisor (676 + r.val) := by
   decide
 
-set_option maxRecDepth 100000 in
 lemma gain_certificate :
     8 ^ 650 * (675 + 650) < (3 ^ 650 * blockDivisor) * 675 := by
   decide
@@ -684,7 +683,6 @@ lemma extend_gain {a c start interval length : ℕ} (hStart : start ≤ length)
     _ < c * start + c * (length - start) := Nat.add_lt_add_of_lt_of_le hGain hTail
     _ = c * length := by rw [← Nat.mul_add, ← hRight]
 
-set_option maxRecDepth 100000 in
 theorem quadratic_block_inequality (r : Fin 650) (q : ℕ) :
     let k := 676 + r.val + q * 650
     2 ^ (k - 2) * (k - 1) * 4 ^ k <
@@ -1035,8 +1033,6 @@ lemma prime_power_product_factorization {s : Finset ℕ} (hs : ∀ p ∈ s, p.Pr
     intro t ht
     exact hZero t ht (fun h => hm (h ▸ ht))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma block_savings_nat :
     ∀ p : Fin 20, p.val ∈ savingPrimes → oddBound 650 p.val ≤ factorialValuation 650 p.val := by
   decide
@@ -1195,16 +1191,13 @@ theorem h3_square_of_sylvester {n k : ℕ} (hk : 3 ≤ k)
 
 end Erdos137H3Square
 
-
 /- Sylvester–Schur for the interval used in Erdős 137.
 
-The binomial theorem below is the existing Lean proof credited to @senamakel
 in proofs/Erdos683.erdos_683.variant.sylvester_schur.lean. The last lemma
 adapts its conclusion to the interval product used here.
 -/
 
 open Nat Finset
-
 
 namespace SylvesterSchurOMA
 
@@ -1268,15 +1261,7 @@ lemma counting_bound {N k : ℕ} (h2k : 2 * k ≤ N) (hN : 0 < N)
         Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (choose_le_pow_primeCounting hN (by omega) H))
     _ = 2 ^ k * k ! * N ^ pc k := by ring
 
-
 /- ## Step 4a: upper and lower bounds for `N.choose k` -/
-
-lemma pc_mono {a b : ℕ} (h : a ≤ b) : pc a ≤ pc b := by
-  unfold pc
-  apply Finset.card_le_card
-  intro p hp
-  simp only [Finset.mem_filter, Finset.mem_range] at hp ⊢
-  exact ⟨by omega, hp.2⟩
 
 /-- Upper bound when no prime above `k` divides `N.choose k`. -/
 lemma choose_le_upper {N k : ℕ} (h2k : 2 * k ≤ N)
@@ -1384,7 +1369,6 @@ lemma lower_bound {N k : ℕ} (hk : 0 < k) (h2k : 2 * k ≤ N) :
     _ ≤ 2 * k * (N.choose k * (2 * k) ^ k) := Nat.mul_le_mul_left _ key'
     _ = 2 * k * (2 * k) ^ k * N.choose k := by ring
 
-
 /- ## Step 4b: prime counting by the mod-30 wheel -/
 
 lemma pc_eq_count (x : ℕ) : pc x = Nat.count Nat.Prime (x + 1) := by
@@ -1400,7 +1384,6 @@ lemma pc_wheel {x : ℕ} (hx : 30 ≤ x) : pc x ≤ 10 + 8 * ((x - 30) / 30 + 1)
   rw [this] at h
   exact h
 
-set_option maxRecDepth 100000 in
 lemma three_pc_lt {k : ℕ} (hk : 34 ≤ k) : 3 * pc k < k := by
   rcases lt_or_ge k 160 with h | h
   · have key : ∀ k < 160, 34 ≤ k → 3 * pc k < k := by decide
@@ -1434,7 +1417,6 @@ lemma not_large_region {N k : ℕ} (hk : 34 ≤ k) (h2k : 2 * k ≤ N)
   have h6 : (2 * k) ^ (3 * (k - pc k)) ≤ (2 * k) ^ (k * 2) := le_trans h4 h5
   have h7 := (Nat.pow_le_pow_iff_right (show 1 < 2 * k by omega)).1 h6
   omega
-
 
 /- ## Step 4d: elementary growth lemmas -/
 
@@ -1502,7 +1484,6 @@ lemma three_pow (k : ℕ) : 2 ^ (k / 2) * 2 ^ k ≤ 3 ^ k := by
   have h2 : 2 ^ t ≤ 3 ^ t := Nat.pow_le_pow_left (by norm_num) t
   calc 2 ^ q * ((2 ^ 2) ^ q * 2 ^ t) = (2 ^ q * (2 ^ 2) ^ q) * 2 ^ t := by ring
     _ ≤ (3 ^ 2) ^ q * 3 ^ t := Nat.mul_le_mul h1 h2
-
 
 lemma aux_lin (j : ℕ) : 114 * j + 228 ≤ 48 * (j + 3) ^ 2 := by nlinarith
 
@@ -1771,10 +1752,10 @@ lemma window_ok (g N : ℕ) (hg : 0 < g) :
         (by simp only [lastD] at h2; exact h2)
       exact ⟨p, List.mem_cons_of_mem _ hp, h⟩
 
-lemma band_ok (L : List ℕ) (lo hi : ℕ) (hlo : 0 < lo) (hpr : ∀ p ∈ L, p.Prime)
+lemma band_ok (L : List ℕ) (lo hi : ℕ) (hpr : ∀ p ∈ L, p.Prime)
     (hch : chainOK lo L = true) (ha2 : L.headD 0 ≤ 2 * lo) (hb2 : (2 * hi) ^ 3 ≤ lastD L ^ 2)
-    {N k : ℕ} (hk1 : lo ≤ k) (hk2 : k < hi)
-    (h2k : 2 * k ≤ N) (hsm : N ^ 2 < (2 * k) ^ 3) : ∃ p, p.Prime ∧ k < p ∧ p ∣ N.choose k := by
+    {N k : ℕ} (hk2 : k < hi)
+    (h2k : 2 * k ≤ N) (hsm : N ^ 2 < (2 * k) ^ 3) (hlo : 0 < lo := by norm_num) (hk1 : lo ≤ k := by omega) : ∃ p, p.Prime ∧ k < p ∧ p ∣ N.choose k := by
   have hNb : N ≤ lastD L := by
     have h3 : (2 * k) ^ 3 ≤ (2 * hi) ^ 3 := Nat.pow_le_pow_left (by omega) 3
     have : N ^ 2 < lastD L ^ 2 := by omega
@@ -1791,112 +1772,85 @@ lemma band_ok (L : List ℕ) (lo hi : ℕ) (hlo : 0 < lo) (hpr : ∀ p ∈ L, p.
     exact prime_dvd_choose_of_dvd_term (i := N - p) (hpr p hpL) (by omega) (by omega)
       (by rw [show N - (N - p) = p by omega])
 
-set_option maxRecDepth 100000 in
 lemma band0_prime : ∀ p ∈ band0, p.Prime := by
   simp only [band0, List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
     and_true]
   norm_num
 
-set_option maxRecDepth 100000 in
 lemma band0_chain : chainOK 34 band0 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band0_ends : band0.headD 0 ≤ 2 * 34 ∧ (2 * 64) ^ 3 ≤ lastD band0 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band1_prime : ∀ p ∈ band1, p.Prime := by
   simp only [band1, List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
     and_true]
   norm_num
 
-set_option maxRecDepth 100000 in
 lemma band1_chain : chainOK 64 band1 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band1_ends : band1.headD 0 ≤ 2 * 64 ∧ (2 * 128) ^ 3 ≤ lastD band1 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band2_prime : ∀ p ∈ band2, p.Prime := by
   simp only [band2, List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
     and_true]
   norm_num
 
-set_option maxRecDepth 100000 in
 lemma band2_chain : chainOK 128 band2 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band2_ends : band2.headD 0 ≤ 2 * 128 ∧ (2 * 256) ^ 3 ≤ lastD band2 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band3_prime : ∀ p ∈ band3, p.Prime := by
   simp only [band3, List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
     and_true]
   norm_num
 
-set_option maxRecDepth 100000 in
 lemma band3_chain : chainOK 256 band3 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band3_ends : band3.headD 0 ≤ 2 * 256 ∧ (2 * 512) ^ 3 ≤ lastD band3 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band4_prime : ∀ p ∈ band4, p.Prime := by
   simp only [band4, List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
     and_true]
   norm_num
 
-set_option maxRecDepth 100000 in
 lemma band4_chain : chainOK 512 band4 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band4_ends : band4.headD 0 ≤ 2 * 512 ∧ (2 * 1024) ^ 3 ≤ lastD band4 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band5_prime : ∀ p ∈ band5, p.Prime := by
   simp only [band5, List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
     and_true]
   norm_num
 
-set_option maxRecDepth 100000 in
 lemma band5_chain : chainOK 1024 band5 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band5_ends : band5.headD 0 ≤ 2 * 1024 ∧ (2 * 2048) ^ 3 ≤ lastD band5 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band6_prime : ∀ p ∈ band6, p.Prime := by
   simp only [band6, List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
     and_true]
   norm_num
 
-set_option maxRecDepth 100000 in
 lemma band6_chain : chainOK 2048 band6 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band6_ends : band6.headD 0 ≤ 2 * 2048 ∧ (2 * 4096) ^ 3 ≤ lastD band6 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band7_prime : ∀ p ∈ band7, p.Prime := by
   simp only [band7, List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
     and_true]
   norm_num
 
-set_option maxRecDepth 100000 in
 lemma band7_chain : chainOK 4096 band7 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band7_ends : band7.headD 0 ≤ 2 * 4096 ∧ (2 * 8192) ^ 3 ≤ lastD band7 ^ 2 := by decide
 
-set_option maxRecDepth 100000 in
 lemma band8_prime : ∀ p ∈ band8, p.Prime := by
   simp only [band8, List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true,
     and_true]
   norm_num
 
-set_option maxRecDepth 100000 in
 lemma band8_chain : chainOK 8192 band8 = true := by decide
 
-set_option maxRecDepth 100000 in
 lemma band8_ends : band8.headD 0 ≤ 2 * 8192 ∧ (2 * 16384) ^ 3 ≤ lastD band8 ^ 2 := by decide
 
 lemma small_bound {N k B : ℕ} (hB : 2 ^ k * k ! < B ^ (k - pc k)) (hpk : pc k ≤ k)
@@ -1908,16 +1862,13 @@ lemma small_bound {N k B : ℕ} (hB : 2 ^ k * k ! < B ^ (k - pc k)) (hpk : pc k 
   have h4 : B ^ (k - pc k) * N ^ pc k ≤ N ^ k := by rw [h1]; exact Nat.mul_le_mul_right _ h2
   omega
 
-set_option maxRecDepth 100000 in
 lemma small_table : ∀ k < 34, 1 ≤ k → pc k ≤ k ∧ 2 ^ k * k ! < (bnd.getD k 0) ^ (k - pc k) := by
   decide
 
-set_option maxRecDepth 100000 in
 lemma small_witness : ∀ k < 34, ∀ N < 147, 1 ≤ k → 2 * k ≤ N → N < bnd.getD k 0 →
     ∃ i < k, k < lpf.getD (N - i) 0 := by
   decide
 
-set_option maxRecDepth 100000 in
 lemma lpf_mem : ∀ j < 147, 2 ≤ j → lpf.getD j 0 ∈ smallPrimes ∧ lpf.getD j 0 ∣ j := by
   decide
 
@@ -1950,31 +1901,31 @@ theorem sylvester (k N : ℕ) (hk : 0 < k) (h2k : 2 * k ≤ N) :
     · apply hcon
 
       rcases lt_or_ge k 64 with h0 | h0
-      · exact band_ok band0 34 64 (by norm_num) band0_prime band0_chain band0_ends.1
-          band0_ends.2 (by omega) h0 h2k hsm
+      · exact band_ok band0 34 64 band0_prime band0_chain band0_ends.1
+          band0_ends.2 h0 h2k hsm
       rcases lt_or_ge k 128 with h1 | h1
-      · exact band_ok band1 64 128 (by norm_num) band1_prime band1_chain band1_ends.1
-          band1_ends.2 (by omega) h1 h2k hsm
+      · exact band_ok band1 64 128 band1_prime band1_chain band1_ends.1
+          band1_ends.2 h1 h2k hsm
       rcases lt_or_ge k 256 with h2 | h2
-      · exact band_ok band2 128 256 (by norm_num) band2_prime band2_chain band2_ends.1
-          band2_ends.2 (by omega) h2 h2k hsm
+      · exact band_ok band2 128 256 band2_prime band2_chain band2_ends.1
+          band2_ends.2 h2 h2k hsm
       rcases lt_or_ge k 512 with h3 | h3
-      · exact band_ok band3 256 512 (by norm_num) band3_prime band3_chain band3_ends.1
-          band3_ends.2 (by omega) h3 h2k hsm
+      · exact band_ok band3 256 512 band3_prime band3_chain band3_ends.1
+          band3_ends.2 h3 h2k hsm
       rcases lt_or_ge k 1024 with h4 | h4
-      · exact band_ok band4 512 1024 (by norm_num) band4_prime band4_chain band4_ends.1
-          band4_ends.2 (by omega) h4 h2k hsm
+      · exact band_ok band4 512 1024 band4_prime band4_chain band4_ends.1
+          band4_ends.2 h4 h2k hsm
       rcases lt_or_ge k 2048 with h5 | h5
-      · exact band_ok band5 1024 2048 (by norm_num) band5_prime band5_chain band5_ends.1
-          band5_ends.2 (by omega) h5 h2k hsm
+      · exact band_ok band5 1024 2048 band5_prime band5_chain band5_ends.1
+          band5_ends.2 h5 h2k hsm
       rcases lt_or_ge k 4096 with h6 | h6
-      · exact band_ok band6 2048 4096 (by norm_num) band6_prime band6_chain band6_ends.1
-          band6_ends.2 (by omega) h6 h2k hsm
+      · exact band_ok band6 2048 4096 band6_prime band6_chain band6_ends.1
+          band6_ends.2 h6 h2k hsm
       rcases lt_or_ge k 8192 with h7 | h7
-      · exact band_ok band7 4096 8192 (by norm_num) band7_prime band7_chain band7_ends.1
-          band7_ends.2 (by omega) h7 h2k hsm
-      exact band_ok band8 8192 16384 (by norm_num) band8_prime band8_chain band8_ends.1
-        band8_ends.2 (by omega) hkb h2k hsm
+      · exact band_ok band7 4096 8192 band7_prime band7_chain band7_ends.1
+          band7_ends.2 h7 h2k hsm
+      exact band_ok band8 8192 16384 band8_prime band8_chain band8_ends.1
+        band8_ends.2 hkb h2k hsm
     · exact middle_region (by norm_num; omega) h2k hsm H
 
 end SylvesterSchurOMA
@@ -1996,7 +1947,6 @@ theorem sylvester_block (n k : ℕ) (hk : 0 < k) (hn : k < n) :
   exact ⟨p, hp, hpBig, hpTerm.trans (Finset.dvd_prod_of_mem (fun t : ℕ => t) ht)⟩
 
 end Erdos137H3Square
-
 
 theorem solution : OMA.R_Erdos137_erdos_137_variants_perfect_power_R1_H3_R1.H1 := by
   intro k n hk hn
@@ -2021,7 +1971,6 @@ case requested by the project.
 
 noncomputable def ErdosSelfridge.firstPrimeAtLeast (k : ℕ) : ℕ :=
   Nat.find (Nat.exists_infinite_primes k)
-
 
 open Finset
 
@@ -2218,7 +2167,7 @@ private theorem six_sqrt_le {n k : ℕ} (hk : 2048 ≤ k) (h : n^2 ≤ k^3) :
     exact (Nat.mul_le_mul_left _ (hsq.trans h)).trans he
   exact le_of_pow_le_pow_left₀ (by decide : 4 ≠ 0) (Nat.zero_le _) hh
 
-private theorem scaled_sqrt_le {n k a b : ℕ} (hab : a^2*b ≤ k) (hn : n ≤ b*k) :
+private theorem scaled_sqrt_le {n k a b : ℕ} (hab : a^2*b ≤ k := by omega) (hn : n ≤ b*k := by omega) :
     a*n.sqrt ≤ k := by
   have h : (a*n.sqrt)^2 ≤ k^2 := by
     rw [mul_pow, pow_two k]
@@ -2294,14 +2243,14 @@ private theorem large_k_choose_has_factor {n k : ℕ} (hk : 2048 ≤ k) (hkn : 2
         _ = k*(5^k*(2*k).choose k) := by ring
         _ ≤ k*(4^k*n.choose k) := Nat.mul_le_mul_left _ hcm
         _ = 4^k*(k*n.choose k) := by ring
-    have hs : 20*n.sqrt ≤ k := scaled_sqrt_le (a := 20) (b := 4) (by omega) (by omega)
+    have hs : 20*n.sqrt ≤ k := scaled_sqrt_le (a := 20) (b := 4)
     have hus : k*n.choose k ≤ 5^k := calc
       k*n.choose k ≤ 2^(k/40)*4^(k+2*n.sqrt) := Nat.mul_le_mul hkp hu
       _ = 4^k*2^(k/40+4*n.sqrt) := by rw [four_pow_split, pow_add]; ring
       _ ≤ 4^k*2^(k/4) := Nat.mul_le_mul_left _ (pow_right_mono₀ (by decide) (by omega))
       _ ≤ 5^k := pow_near_ratio k
     exact (not_lt_of_ge hus) hl
-  have hs : 24*n.sqrt ≤ k := scaled_sqrt_le (a := 24) (b := 3) (by omega) (by omega)
+  have hs : 24*n.sqrt ≤ k := scaled_sqrt_le (a := 24) (b := 3)
   have hUpper := upper_choose_of_factor_bound hn hkN (prime_cutoff hk hkn hK)
   have hLower : 4^k < k*n.choose k :=
     hc.trans_le (Nat.mul_le_mul_left _ (Nat.choose_le_choose k hkn))
@@ -2322,7 +2271,6 @@ private def countUpper (b : ℕ) : ℕ :=
   if b ≤ 210 then Nat.primeCounting b
   else min (10+8*((b-30)/30+1)) (46+48*((b-210)/210+1))
 
-set_option maxRecDepth 10000 in
 private theorem prime_count_le_count_upper (b : ℕ) : Nat.primeCounting b ≤ countUpper b := by
   unfold countUpper
   split_ifs with h
@@ -2377,8 +2325,6 @@ private theorem count_bound_of_list (l : List (ℕ × ℕ)) {a k : ℕ} (ha : a 
         _ ≤ 16^k := pow_right_mono₀ (by decide) ha
     · exact ih (by omega) hl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 private theorem count_table :
     CountBounds 1 [(1, 32), (2, 40), (3, 45), (4, 48), (6, 53), (7, 55), (10, 59),
    (12, 61), (16, 64), (20, 67), (28, 71), (40, 75), (58, 79), (82, 83),
@@ -2428,8 +2374,6 @@ private theorem prime_from_chain (l : List ℕ) {N p n : ℕ} (hpn : p ≤ n) (h
     · exact ih hqn hl
     · exact ⟨p,hpn,hp,by omega⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 private theorem prime_chain_table :
     PrimeChain 32767 127
   [131, 139, 149, 157, 167, 179, 191, 199, 211, 223, 233, 241,
@@ -2481,8 +2425,6 @@ private theorem window_from_table (l : List (List (ℕ × ℕ))) {a n k : ℕ}
       exact window_of_certificate l hk hnk hw
     · exact ih (by omega) ht
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 5000000 in
 private theorem small_window_table :
     WindowTable 0
   [[], [], [(0, 2)], [(0, 3)], [(0, 2), (1, 3)],
@@ -2688,7 +2630,6 @@ private theorem prod_erased_gaps {n k m : ℕ}
       omega
   rw [hpartition, prod_union hdisjoint, hleft, hright]
 
-
 private theorem factorization_after_max_removal_le {n k p m : ℕ} {a : ℕ → ℕ} {S : Finset ℕ}
     (hp : p.Prime) (hm : m ∈ Icc (n + 1) (n + k))
     (hmmax : ∀ j ∈ Icc (n + 1) (n + k), j.factorization p ≤ m.factorization p)
@@ -2840,7 +2781,7 @@ private theorem powerFreePart_mul_powerRoot (l m : ℕ) (hm : m ≠ 0) :
 theorem powerFreePart_of_failed_large_prime (n k l : ℕ)
     (hf : ∀ p, k ≤ p → p.Prime →
       l ∣ (∏ j ∈ Icc (n + 1) (n + k), j).factorization p)
-    {m : ℕ} (hm : m ∈ Icc (n + 1) (n + k)) {p : ℕ} (hpk : k ≤ p) :
+    {m : ℕ} (hm : m ∈ Icc (n + 1) (n + k)) {p : ℕ} (hpk : k ≤ p := by omega) :
     (powerFreePart l m).factorization p = 0 := by
   rw [powerFreePart_factorization]
   by_cases hp : p.Prime
@@ -3228,7 +3169,7 @@ theorem three_factors (l n : ℕ) (hl : 2 ≤ l) :
       m.factorization q % l = 0 := by
     by_cases hqprime : q.Prime
     · have hqlo := hqprime.two_le
-      exact powerFreePart_factorization l m q ▸ powerFreePart_of_failed_large_prime n 3 l h hm (by omega)
+      exact powerFreePart_factorization l m q ▸ powerFreePart_of_failed_large_prime n 3 l h hm
     · simp [Nat.factorization_eq_zero_of_not_prime m hqprime]
   by_cases he : n % 2 = 0
   · have h₁ : n + 1 ∈ Icc (n + 1) (n + 3) := mem_Icc.mpr ⟨by omega, by omega⟩
@@ -3303,7 +3244,6 @@ theorem three_factors (l n : ℕ) (hl : 2 ≤ l) :
   have hmem : z ∈ S := heq ▸ Multiset.mem_cons_self z _
   exact hyz (Multiset.eq_of_mem_replicate hmem).symm
 
-
 private theorem multiset_factorization_mod_eq_zero (l p : ℕ) (S : Multiset ℕ)
     (h0 : ∀ j ∈ S, j ≠ 0) (h : ∀ j ∈ S, j.factorization p % l = 0) :
     S.prod.factorization p % l = 0 := by
@@ -3370,9 +3310,8 @@ theorem prime_counting_bound_of_failure {n k l r : ℕ} (hk : 3 ≤ k) (hn : k ^
     exact powerFreePart_of_failed_large_prime n k l hf hj hpk
   · simp [Nat.factorization_eq_zero_of_not_prime _ hpPrime]
 
-
-private theorem small_width_large_prime {n k : ℕ} (hk : 3 ≤ k) (hK : k ≤ 5)
-    (hn : k < n) :
+private theorem small_width_large_prime {n k : ℕ} (hk : 3 ≤ k)
+    (hn : k < n) (hK : k ≤ 5 := by decide) :
     ∃ p m, k < p ∧ p.Prime ∧ m ∈ Icc (n + 1) (n + k) ∧ p ∣ m := by
   by_cases h : k ≤ 4
   · obtain ⟨p, m, hp3, hp, hm, hd⟩ := three_factor_has_large_prime (by omega : 3 < n)
@@ -3441,14 +3380,14 @@ private theorem choose_three_gt_sq {l : ℕ} (hl : 3 ≤ l) :
   have h' : 6 * l ^ 2 < 6 * (l + 2).choose 3 := by omega
   omega
 
-theorem four_or_five_factors_of_exponent_ge_three (k l n : ℕ) (hk : 4 ≤ k) (hK : k ≤ 5)
-    (hl : 3 ≤ l) (hend : ErdosSelfridge.firstPrimeAtLeast k ≤ n + k) :
+theorem four_or_five_factors_of_exponent_ge_three (k l n : ℕ)
+    (hl : 3 ≤ l) (hend : ErdosSelfridge.firstPrimeAtLeast k ≤ n + k) (hk : 4 ≤ k := by decide) (hK : k ≤ 5 := by decide) :
     ∃ p, k ≤ p ∧ p.Prime ∧
       ¬ (l ∣ Nat.factorization (∏ m ∈ Icc (n + 1) (n + k), m) p) := by
   by_cases hn : n ≤ k
   · exact short_interval k l n (by omega) (by omega) hend hn
   by_contra! h
-  obtain ⟨p, m, hpk, hp, hm, hd⟩ := small_width_large_prime (by omega) hK (by omega : k < n)
+  obtain ⟨p, m, hpk, hp, hm, hd⟩ := small_width_large_prime (by omega) (by omega : k < n) hK
   have hgrowth := modulus_growth_of_large_prime (by omega) (by omega) hpk hp hm hd (h p hpk.le hp)
   have hcount := prime_counting_bound_of_failure (by omega) hgrowth
     (r := l - 1) (by omega) (by omega) h
@@ -3462,21 +3401,20 @@ theorem five_factors (l n : ℕ) (hl : 2 ≤ l) (hend : ErdosSelfridge.firstPrim
     ∃ p, 5 ≤ p ∧ p.Prime ∧
       ¬ (l ∣ Nat.factorization (∏ m ∈ Icc (n + 1) (n + 5), m) p) := by
   by_cases hl3 : 3 ≤ l
-  · exact four_or_five_factors_of_exponent_ge_three 5 l n (by decide) (by decide) hl3 hend
+  · exact four_or_five_factors_of_exponent_ge_three 5 l n hl3 hend
   have hl2 : l = 2 := by omega
   subst l
   by_cases hn : n ≤ 5
   · exact short_interval 5 2 n (by decide) (by decide) hend hn
   by_contra! h
   obtain ⟨p, m, hpk, hp, hm, hd⟩ :=
-    small_width_large_prime (by decide : 3 ≤ 5) (by decide) (by omega : 5 < n)
+    small_width_large_prime (by decide : 3 ≤ 5) (by omega : 5 < n)
   have hgrowth := modulus_growth_of_large_prime (by decide) (by decide) hpk hp hm hd (h p hpk.le hp)
   have hcount := prime_counting_bound_of_failure (by decide) hgrowth
     (r := 1) (by decide) (by decide) h
   have hf : ((range 5).filter Nat.Prime).card = 2 := by decide
   rw [hf] at hcount
   norm_num at hcount
-
 
 private theorem not_square_four_factors (n b : ℕ) :
     (∏ j ∈ Icc (n + 1) (n + 4), j) ≠ b ^ 2 := by
@@ -3509,14 +3447,14 @@ theorem four_factors (l n : ℕ) (hl : 2 ≤ l) (hend : ErdosSelfridge.firstPrim
     ∃ p, 4 ≤ p ∧ p.Prime ∧
       ¬ (l ∣ Nat.factorization (∏ m ∈ Icc (n + 1) (n + 4), m) p) := by
   by_cases hl3 : 3 ≤ l
-  · exact four_or_five_factors_of_exponent_ge_three 4 l n (by decide) (by decide) hl3 hend
+  · exact four_or_five_factors_of_exponent_ge_three 4 l n hl3 hend
   have hl2 : l = 2 := by omega
   subst l
   by_cases hn : n ≤ 4
   · exact short_interval 4 2 n (by decide) (by decide) hend hn
   by_contra! h
   obtain ⟨p, m, hpk, hp, hm, hd⟩ :=
-    small_width_large_prime (by decide : 3 ≤ 4) (by decide) (by omega : 4 < n)
+    small_width_large_prime (by decide : 3 ≤ 4) (by omega : 4 < n)
   have hlarge := modulus_growth_of_large_prime (by decide) (by decide) hpk hp hm hd (h p hpk.le hp)
   let I := Icc (n + 1) (n + 4)
   let f (j : I) : Fin 2 × Fin 2 :=
@@ -3530,7 +3468,7 @@ theorem four_factors (l n : ℕ) (hl : 2 ≤ l) (hend : ErdosSelfridge.firstPrim
     by_cases hp : p.Prime
     · have := hp.two_le
       rw [← powerFreePart_factorization]
-      exact powerFreePart_of_failed_large_prime n 4 2 h hj (by omega)
+      exact powerFreePart_of_failed_large_prime n 4 2 h hj
     · simp [Nat.factorization_eq_zero_of_not_prime j hp]
   have hinj : Function.Injective f := by
     intro a b hab
@@ -3586,7 +3524,6 @@ theorem four_factors (l n : ℕ) (hl : 2 ≤ l) (hend : ErdosSelfridge.firstPrim
   rw [hFree, one_mul] at hPow
   exact not_square_four_factors n (powerRoot 2 A) hPow.symm
 
-
 private theorem powerFreePart_nonzero {l m : ℕ} (hm : m ≠ 0) :
     powerFreePart l m ≠ 0 :=
   fun h => hm (zero_dvd_iff.mp (h ▸ powerFreePart_dvd l m))
@@ -3598,7 +3535,6 @@ private theorem powerFreePart_mul_residue {l x y p : ℕ} (hx : x ≠ 0) (hy : y
     Nat.factorization_mul hx hy]
   simp only [Finsupp.add_apply, powerFreePart_factorization]
   exact (Nat.add_mod _ _ _).symm
-
 
 theorem full_product_powerFreePart_dvd_factorial_mul_primorial_pow (n k l : ℕ)
     (hk : 0 < k) (hl : 0 < l)
@@ -3648,10 +3584,9 @@ theorem full_product_powerFreePart_dvd_factorial_mul_primorial_pow (n k l : ℕ)
     · change (∏ j ∈ I, powerFreePart l j).factorization p ≤ _
       rw [Nat.factorization_prod_apply h0, sum_eq_zero]
       · exact Nat.zero_le _
-      · exact fun j hj => powerFreePart_of_failed_large_prime n k l hf hj (by omega)
+      · exact fun j hj => powerFreePart_of_failed_large_prime n k l hf hj
   · rw [Nat.factorization_eq_zero_of_not_prime _ hp]
     exact Nat.zero_le _
-
 
 private theorem scaled_prod_ge_of_card_below (A : Finset ℕ) (D a b : ℕ) (ha : 0 < a)
     (hA : ∀ j ∈ A, 0 < j)
@@ -3704,8 +3639,8 @@ private theorem scaled_prod_ge_of_card_below (A : Finset ℕ) (D a b : ℕ) (ha 
       rfl
     _ ≤ _ := Nat.mul_le_mul_left _ (prod_le_prod_of_subset_of_one_le' hA' (fun _ hj _ => hA _ hj))
 
-private theorem powerFreePart_injOn_interval {n k l : ℕ} (hk : 3 ≤ k) (hl : 2 ≤ l)
-    (hn : k ^ l < n) (S : Finset ℕ) (hS : S ⊆ Icc (n + 1) (n + k)) :
+private theorem powerFreePart_injOn_interval {n k l : ℕ} (hk : 3 ≤ k)
+    (hn : k ^ l < n) (S : Finset ℕ) (hS : S ⊆ Icc (n + 1) (n + k)) (hl : 2 ≤ l := by omega) :
     Set.InjOn (powerFreePart l) S := by
   intro x hx y hy hxy
   have hxl := (mem_Icc.mp (hS hx)).1
@@ -3717,11 +3652,10 @@ private theorem powerFreePart_injOn_interval {n k l : ℕ} (hk : 3 ≤ k) (hl : 
   intro p
   rw [← powerFreePart_factorization, ← powerFreePart_factorization, hxy]
 
-
 private def intervalMultipleCount (n k d : ℕ) : ℕ :=
   ((Icc (n + 1) (n + k)).filter (d ∣ ·)).card
 
-private theorem intervalMultipleCount_bounds (n k d : ℕ) (hd : 0 < d) :
+private theorem intervalMultipleCount_bounds (n k d : ℕ) (hd : 0 < d := by decide) :
     k / d ≤ intervalMultipleCount n k d ∧ intervalMultipleCount n k d ≤ k / d + 1 := by
   have hI : Icc (n + 1) (n + k) = Ioc 0 (n + k) \ Ioc 0 n := by
     ext j
@@ -3810,13 +3744,12 @@ private theorem squareFreePart_two_factorization_plus_two_four_le (n k : ℕ) :
   change (∏ j ∈ I, powerFreePart 2 j).factorization 2 + k / 4 + k / 16 ≤ _
   rw [Nat.factorization_prod_apply hP]
   simp only [powerFreePart_factorization]
-  have h1 := (intervalMultipleCount_bounds n k 2 (by decide)).2
-  have h2 := (intervalMultipleCount_bounds n k 4 (by decide)).1
-  have h3 := (intervalMultipleCount_bounds n k 8 (by decide)).2
-  have h4 := (intervalMultipleCount_bounds n k 16 (by decide)).1
-  have h5 := (intervalMultipleCount_bounds n k 32 (by decide)).2
+  have h1 := (intervalMultipleCount_bounds n k 2).2
+  have h2 := (intervalMultipleCount_bounds n k 4).1
+  have h3 := (intervalMultipleCount_bounds n k 8).2
+  have h4 := (intervalMultipleCount_bounds n k 16).1
+  have h5 := (intervalMultipleCount_bounds n k 32).2
   omega
-
 
 private theorem squarefree_count_le (x : ℕ) :
     3 * ((Icc 1 x).filter Squarefree).card ≤ 2 * x + 6 := by
@@ -3871,7 +3804,7 @@ private theorem squareFreePart_prod_lower_bound {n k : ℕ} (hk : 3 ≤ k) (hn :
   let f := powerFreePart 2
   let A := I.image f
   have hI : I.card = k := by simp [I, Nat.card_Icc]
-  have hi : Set.InjOn f I := powerFreePart_injOn_interval hk (by decide) hn I Subset.rfl
+  have hi : Set.InjOn f I := powerFreePart_injOn_interval hk hn I Subset.rfl (by decide)
   have hA (a : ℕ) (ha : a ∈ A) : 0 < a ∧ Squarefree a := by
     obtain ⟨j, hj, rfl⟩ := mem_image.mp ha
     have hjpos := (mem_Icc.mp hj).1
@@ -3889,7 +3822,6 @@ private theorem squareFreePart_prod_lower_bound {n k : ℕ} (hk : 3 ≤ k) (hn :
   have h := scaled_prod_ge_of_card_below A 6 3 2 (by decide) (fun a ha => (hA a ha).1) hcount
   simpa only [A, card_image_of_injOn hi, hI, prod_image hi, id_eq] using h
 
-
 private def squareSavingPrimes : Finset ℕ := {2, 3, 5, 7, 11, 13}
 
 private def squareSaving (p : ℕ) : ℕ :=
@@ -3902,13 +3834,11 @@ private def squareSaving (p : ℕ) : ℕ :=
   | 13 => 11
   | _ => 0
 
-
 private theorem squareSavingPrime {p : ℕ} (hp : p ∈ squareSavingPrimes) : p.Prime := by
   simp only [squareSavingPrimes, mem_insert, mem_singleton] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
-
-private theorem real_nat_div_bounds (x d : ℕ) (hd : 0 < d) :
+private theorem real_nat_div_bounds (x d : ℕ) (hd : 0 < d := by decide) :
     (x : ℝ) / d - 1 ≤ ((x / d : ℕ) : ℝ) ∧ ((x / d : ℕ) : ℝ) ≤ (x : ℝ) / d := by
   have hdR : 0 < (d : ℝ) := by exact_mod_cast hd
   have h : (d : ℝ) * ((x / d : ℕ) : ℝ) + ((x % d : ℕ) : ℝ) = (x : ℝ) := by
@@ -3921,7 +3851,6 @@ private theorem real_nat_div_bounds (x d : ℕ) (hd : 0 < d) :
       mul_comm (d : ℝ) (((x / d : ℕ) : ℝ)), one_mul (d : ℝ)]
   · rw [le_div_iff₀ hdR]
     linarith only [h, hm0, mul_comm (d : ℝ) (((x / d : ℕ) : ℝ))]
-
 
 private theorem offDiag_eq_of_valuation_differences {n k l : ℕ} (hk : 3 ≤ k) (hl : 3 ≤ l)
     (hn : k ^ l < n) (S : Finset ℕ) (hSI : S ⊆ Icc (n + 1) (n + k))
@@ -4044,9 +3973,8 @@ private theorem small_prime_sieve {n k l : ℕ} (P : Finset ℕ)
         ⟨p, hpQ, mem_filter.mpr ⟨hj'.1, h⟩⟩)
       simp [Nat.factorization_eq_zero_of_not_dvd hdvd]
     · rw [← powerFreePart_factorization]
-      exact powerFreePart_of_failed_large_prime n k l hf hj'.1 (by omega)
+      exact powerFreePart_of_failed_large_prime n k l hf hj'.1
   · simp [Nat.factorization_eq_zero_of_not_prime j hprime]
-
 
 private theorem power_ratio_from_five {f m l : ℕ} (hl : 5 ≤ l)
     (hBase : 5 * 6 ^ m ≤ (f - 1 + 5) * 5 ^ m) :
@@ -4113,7 +4041,6 @@ private theorem choose_gt_pow_from_five {f m l : ℕ} (hf : 2 ≤ f) (hl : 5 ≤
     rw [he, h1] at hi
     exact Nat.lt_of_mul_lt_mul_right (hr.trans_lt hi)
 
-
 private def sievePrimeSet (m : ℕ) : Finset ℕ :=
   ([2, 3, 5, 7, 11, 13, 17, 19].take m).toFinset
 
@@ -4124,26 +4051,24 @@ private structure SieveSeed (f m : ℕ) : Prop where
   fifth : 5 ^ m < (f + 3).choose 4
   ratio : 5 * 6 ^ m ≤ (f - 1 + 5) * 5 ^ m
 
-
-private theorem fifthCertificate {f m : ℕ} (h : 5 ^ m < f.ascFactorial 4 / (4 : ℕ).factorial) :
+private theorem fifthCertificate {f m : ℕ} (h : 5 ^ m < f.ascFactorial 4 / (4 : ℕ).factorial := by decide) :
     5 ^ m < (f + 3).choose 4 := by
   rw [show f + 3 = f + 4 - 1 by omega, Nat.choose_eq_asc_factorial_div_factorial' f 4]
   exact h
 
-private theorem sieveSeed2 : SieveSeed 4 2 := ⟨by decide, by decide, by decide, fifthCertificate (by decide), by decide⟩
-private theorem sieveSeed3 : SieveSeed 6 3 := ⟨by decide, by decide, by decide, fifthCertificate (by decide), by decide⟩
-private theorem sieveSeed4 : SieveSeed 10 4 := ⟨by decide, by decide, by decide, fifthCertificate (by decide), by decide⟩
-private theorem sieveSeed5 : SieveSeed 17 5 := ⟨by decide, by decide, by decide, fifthCertificate (by decide), by decide⟩
-private theorem sieveSeed6 : SieveSeed 28 6 := ⟨by decide, by decide, by decide, fifthCertificate (by decide), by decide⟩
-private theorem sieveSeed7 : SieveSeed 48 7 := ⟨by decide, by decide, by decide, fifthCertificate (by decide), by decide⟩
-private theorem sieveSeed8 : SieveSeed 82 8 := ⟨by decide, by decide, by decide, fifthCertificate (by decide), by decide⟩
+private theorem sieveSeed2 : SieveSeed 4 2 := ⟨by decide, by decide, by decide, fifthCertificate, by decide⟩
+private theorem sieveSeed3 : SieveSeed 6 3 := ⟨by decide, by decide, by decide, fifthCertificate, by decide⟩
+private theorem sieveSeed4 : SieveSeed 10 4 := ⟨by decide, by decide, by decide, fifthCertificate, by decide⟩
+private theorem sieveSeed5 : SieveSeed 17 5 := ⟨by decide, by decide, by decide, fifthCertificate, by decide⟩
+private theorem sieveSeed6 : SieveSeed 28 6 := ⟨by decide, by decide, by decide, fifthCertificate, by decide⟩
+private theorem sieveSeed7 : SieveSeed 48 7 := ⟨by decide, by decide, by decide, fifthCertificate, by decide⟩
+private theorem sieveSeed8 : SieveSeed 82 8 := ⟨by decide, by decide, by decide, fifthCertificate, by decide⟩
 
 private inductive SieveCover : ℕ → ℕ → Prop
   | done (a : ℕ) : SieveCover a a
   | more {a b c f m : ℕ} (seed : SieveSeed f m) (hab : a < b)
       (cover : f + sieveUpperCount (b - 1) (sievePrimeSet m) ≤ a)
       (rest : SieveCover b c) : SieveCover a c
-
 
 private def avoidsDivisors (n : ℕ) : ℕ → ℕ → Bool
   | _, 0 => true
@@ -4190,7 +4115,6 @@ private theorem primeTest_eq_true {p : ℕ} : primeTest p = true ↔ p.Prime := 
   · intro h q hq _ hqp
     exact h q hq hqp
 
-set_option maxRecDepth 4096 in
 private def sievePrimeList : List ℕ := [
     2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37,
     41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89,
@@ -4208,10 +4132,8 @@ private def sievePrimeList : List ℕ := [
     919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997
   ]
 
-set_option maxRecDepth 4096 in
 private def sievePrimeTable : Finset ℕ := ⟨sievePrimeList, by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimeList_eq : ((List.range 1001).filter primeTest) = sievePrimeList := by
   decide +kernel
 
@@ -4234,8 +4156,6 @@ private theorem sieveUpperCount_use_table {k : ℕ} (hk : k ≤ 1001) (P : Finse
       exact ⟨hpk, hp⟩
   simp only [sieveUpperCount, unretainedPrimes, h]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem sieveCover_to_thousand : SieveCover 6 1001 := by
   refine .more (b := 8) sieveSeed2 (by decide) (by rw [sieveUpperCount_use_table (by decide)]; decide) ?_
   refine .more (b := 12) sieveSeed3 (by decide) (by rw [sieveUpperCount_use_table (by decide)]; decide) ?_
@@ -4317,7 +4237,6 @@ theorem width_up_to_thousand_for_exponent_three_or_five_le {n k l : ℕ}
       exact hs ▸ seed.fifth
     exact (not_lt_of_ge (hchoose.trans h))
       (choose_gt_pow_from_five seed.width hl hBase seed.ratio)
-
 
 private def optionalValuation {Q : Finset ℕ} (t : Option Q) (p : Q) : ℕ :=
   if t = some p then 1 else 0
@@ -4425,7 +4344,6 @@ theorem counting_obstruction_with_sparse_tail {n k l r : ℕ} (hk : 3 ≤ k) (hn
   have he : Q.card + 1 + r - 1 = Q.card + r := by omega
   simpa [T, Sym.card_sym_eq_choose, Fintype.card_fun, he] using h
 
-
 private theorem factorial_factorization_of_lt_sq {n p : ℕ} (hp : p.Prime)
     (hn : n < p^2) : n.factorial.factorization p = n/p := by
   have hlog : Nat.log p n < 2 := Nat.log_lt_of_lt_pow' (by decide) hn
@@ -4530,8 +4448,6 @@ private theorem primorial_cert_lookup (l : List ℕ) {a n : ℕ}
         (hb.trans (pow_right_mono₀ (by decide) han))
     · exact ih (by omega) hl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private theorem primorial_certificate :
     PrimorialCertificate 0 [0, 1, 3, 6, 10, 16, 22, 30, 40, 52, 66, 82, 102, 127, 156, 191, 232, 278, 299] := by
   simp only [PrimorialCertificate]
@@ -4633,7 +4549,7 @@ private theorem count_small_square_kernels {n k m : ℕ} (hk : 3 ≤ k) (hn : k^
   let f (j : T) : A :=
     ⟨(powerFreePart 2 j.val).primeFactors, Finset.mem_powerset.mpr (fun p hp =>
       Nat.mem_primesLE.mpr ⟨hs j.val j.property p hp, Nat.prime_of_mem_primeFactors hp⟩)⟩
-  have hInj := powerFreePart_injOn_interval hk (by decide : 2 ≤ 2) hn T hTI
+  have hInj := powerFreePart_injOn_interval hk hn T hTI (by decide : 2 ≤ 2)
   have hF : Function.Injective f := by
     intro a b he
     apply Subtype.ext
@@ -4741,8 +4657,6 @@ private theorem small_square_width_cert_lookup (l : List (ℕ × ℕ)) {a k : �
     · exact ⟨m, (squareKernelCap_monotone m hkb).trans_lt (hb.trans_le hak)⟩
     · exact ih (by omega) hs
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private theorem small_square_width_cert :
     SquareWidthCertificate 9
     [(10, 3), (11, 3), (13, 3), (14, 3), (15, 3), (17, 3), (19, 3), (20, 3),
@@ -4783,7 +4697,6 @@ private theorem cleanSquareOffsets_mod (n k : ℕ) :
   ext i
   simp only [cleanSquareOffsets, mem_filter, h 5 i (by decide), h 7 i (by decide)]
 
-set_option maxRecDepth 10000 in
 private theorem cleanSquareOffsets_cert : ∀ r : Fin 35,
     (5 ≤ (cleanSquareOffsets r 6).card ∨ Icc 2 5 ⊆ cleanSquareOffsets r 6) ∧
     (5 ≤ (cleanSquareOffsets r 8).card ∨ Icc 3 6 ⊆ cleanSquareOffsets r 8) := by decide
@@ -4821,7 +4734,7 @@ private theorem four_consecutive_kernels_cannot_all_be_small {n k d : ℕ}
     intro j hj
     have hm := mem_Icc.mp hj
     exact mem_Icc.mpr ⟨by omega, by omega⟩
-  have hInj := powerFreePart_injOn_interval hk (by decide : 2 ≤ 2) hn J hJ
+  have hInj := powerFreePart_injOn_interval hk hn J hJ (by decide : 2 ≤ 2)
   have hin : J.image (powerFreePart 2) ⊆ A := by
     intro a ha
     obtain ⟨j,hj,rfl⟩ := mem_image.mp ha
@@ -4984,9 +4897,9 @@ private theorem square_product_adjusted_dvd {n k : ℕ} (hk : 3 ≤ k)
       omega
   · simpa only [if_neg hp, add_zero] using hF0
 
-private theorem scaled_square_upper {n k E W : ℕ} (hk : 6 ≤ k) (hn : k^2 < n)
+private theorem scaled_square_upper {n k E W : ℕ} (hn : k^2 < n)
     (h : (∏ j ∈ Icc (n+1) (n+k), powerFreePart 2 j)*E ∣
-      ((k-1).factorial*primorial (k-1))*W) (hw : 0 < W) :
+      ((k-1).factorial*primorial (k-1))*W) (hw : 0 < W) (hk : 6 ≤ k := by omega) :
     3^(k-6)*E ≤ 2^(k-6)*k^5*primorial (k-1)*W := by
   let A := ∏ j ∈ Icc (n+1) (n+k), powerFreePart 2 j
   let m := k-6
@@ -5043,14 +4956,14 @@ private theorem square_factorization_additive_saving {n k p : ℕ} (hk : 1 ≤ k
       ((k/2 : ℕ) : ℝ) + ((k/8 : ℕ) : ℝ) + ((k/32 : ℕ) : ℝ) + 3 := by
     exact_mod_cast squareFreePart_two_factorization_plus_two_four_le n k
   have hTwo : (A.factorization 2 : ℝ) ≤ (11/32 : ℝ) * (k : ℝ) + 5 := by
-    have h₂ := (real_nat_div_bounds k 2 (by decide)).2
-    have h₄ := (real_nat_div_bounds k 4 (by decide)).1
-    have h₈ := (real_nat_div_bounds k 8 (by decide)).2
-    have h₁₆ := (real_nat_div_bounds k 16 (by decide)).1
-    have h₃₂ := (real_nat_div_bounds k 32 (by decide)).2
+    have h₂ := (real_nat_div_bounds k 2).2
+    have h₄ := (real_nat_div_bounds k 4).1
+    have h₈ := (real_nat_div_bounds k 8).2
+    have h₁₆ := (real_nat_div_bounds k 16).1
+    have h₃₂ := (real_nat_div_bounds k 32).2
     norm_num at h₂ h₄ h₈ h₁₆ h₃₂
     linarith only [h2, h₂, h₄, h₈, h₁₆, h₃₂]
-  have hQ : ((k/100 : ℕ) : ℝ) ≤ (k : ℝ)/100 := (real_nat_div_bounds k 100 (by decide)).2
+  have hQ : ((k/100 : ℕ) : ℝ) ≤ (k : ℝ)/100 := (real_nat_div_bounds k 100).2
   rw [show Ico 1 9 = ({1,2,3,4,5,6,7,8} : Finset ℕ) by decide] at hL
   suffices h : (A.factorization p : ℝ) + (squareRate p : ℝ) * ((k/100 : ℕ) : ℝ) ≤
       (F.factorization p : ℝ) + 15 by exact_mod_cast h
@@ -5066,11 +4979,9 @@ private def squareRateProduct : ℕ := squarePrimeProduct squareRate
 
 private def squareTaxProduct : ℕ := squarePrimeProduct (fun _ => 15)
 
-set_option maxRecDepth 8192 in
 private theorem square_pow_rate :
     7^100*2^16 < 3^100*squareRateProduct := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem square_pow_tax :
     3^6*squareTaxProduct ≤ 2^233 := by decide
 
@@ -5132,7 +5043,7 @@ theorem square_prime_obstruction_from_4000 {n k : ℕ} (hk : 4000 ≤ k) (hn : k
   have hD := square_product_adjusted_dvd (by omega : 3 ≤ k) hf (fun p => squareRate p*q)
     (fun _ => 15) (fun p hp _ => square_factorization_additive_saving (n := n) (k := k) (by omega) hp)
   rw [squarePrimeProduct_pow] at hD
-  have h := scaled_square_upper (by omega) hn hD (squarePrimeProduct_pos _)
+  have h := scaled_square_upper hn hD (squarePrimeProduct_pos _)
   change 3^(k-6)*squareRateProduct^q ≤ 2^(k-6)*k^5*primorial (k-1)*squareTaxProduct at h
   have hprim : 2^(k-6)*primorial (k-1) ≤ 7^k :=
     (Nat.mul_le_mul (pow_right_mono₀ (by decide) (Nat.sub_le _ _))
@@ -5250,8 +5161,6 @@ private def SquareMidCertificate (a : ℕ) : List (ℕ × ℕ) → Prop
   | [] => 4000 ≤ a
   | (b,t)::l => b ≤ 2^t ∧ 180*b+320*t < squareMidExponent a b ∧ SquareMidCertificate (b+1) l
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
 private theorem square_mid_certificate :
     SquareMidCertificate 824
     [(832, 10), (844, 10), (855, 10), (869, 10), (881, 10), (895, 10), (909, 10), (923, 10),
@@ -5293,7 +5202,7 @@ theorem square_prime_obstruction_middle {n k : ℕ} (hk : 824 ≤ k) (hk' : k < 
       (fun _ => 0) (fun p hp hn => (square_mid_save_applies ha hb (squareSavingPrime hp) hn).trans
         (Nat.le_add_right _ _))
     simpa only [E, squarePrimeProduct, pow_zero, prod_const_one] using h
-  have h := scaled_square_upper (by omega) hn hdiv (by decide)
+  have h := scaled_square_upper hn hdiv (by decide)
   rw [mul_one] at h
   have hP : 2^k*primorial (k-1) ≤ 7^b :=
     ((Nat.mul_le_mul_left _ (primorial_mono (Nat.sub_le _ _))).trans
@@ -5332,7 +5241,6 @@ theorem square_prime_obstruction_all {n k : ℕ} (hk : 3 ≤ k)
   · obtain ⟨q,hq,hq',hbad⟩ := square_prime_obstruction_middle (by omega) (by omega) hgt
     exact hbad (hf q hq hq')
 
-
 theorem consecutive_strong_of_even_exponent {n k l : ℕ} (hk : 3 ≤ k) (hl : 2 ∣ l)
     (hend : ErdosSelfridge.firstPrimeAtLeast k ≤ n + k) :
     ∃ p, k ≤ p ∧ p.Prime ∧
@@ -5352,7 +5260,6 @@ theorem consecutive_strong_through_thousand {n k l : ℕ} (hk : 3 ≤ k) (hu : k
   · exact three_factors l n hl
   · exact four_factors l n hl hend
   · exact five_factors l n hl hend
-
 
 theorem ordered_pair_counting_obstruction_with_sparse_tail {n k l : ℕ}
     (hk : 3 ≤ k) (hl : 3 ≤ l) (hn : k ^ l < n) (S P Q : Finset ℕ)
@@ -5439,7 +5346,6 @@ private theorem small_prime_sieve_with_sparse_tail {n k l : ℕ} (P Q : Finset �
       ⟨s(p, q), mk_mem_sym2_iff.mpr ⟨hp, hq⟩, mem_filter.mpr ⟨hTI (hTS hj), hd⟩⟩
     exact (mem_sdiff.mp hj).2 hbad
 
-
 private theorem power_ratio_from_five_with_tail {f m q l : ℕ} (hl : 5 ≤ l)
     (hBase : (q + 5) * 6 ^ m ≤ (f - 1 + 5) * 5 ^ m) :
     (l + 1) ^ m * (l + q) ≤ (l + (f - 1)) * l ^ m := by
@@ -5518,7 +5424,6 @@ private theorem choose_gt_pow_from_five_with_tail {f m q l : ℕ}
       _ = (f + (l + 1) - 2).choose (f - 1) * l := by
         rw [hF, show f + l - 2 + 1 = f + (l + 1) - 2 by omega]
 
-
 theorem consecutive_strong_of_sparse_sieve_bound {n k l f : ℕ}
     (hk : 3 ≤ k) (hl : l = 3 ∨ 5 ≤ l)
     (hend : ErdosSelfridge.firstPrimeAtLeast k ≤ n + k) (P Q : Finset ℕ)
@@ -5560,7 +5465,6 @@ theorem consecutive_strong_of_sparse_sieve_bound {n k l f : ℕ}
     rw [hqChoose] at h
     exact (not_lt_of_ge (hfchoose.trans h))
       (choose_gt_pow_from_five_with_tail hwidth hl hfifth hratio)
-
 
 private inductive SparseSieveCover : ℕ → ℕ → Prop
   | done (a : ℕ) : SparseSieveCover a a
@@ -5744,14 +5648,14 @@ private theorem tail_choose_four (n : ℕ) :
 
 private theorem sparseSieveRow {limit a b c f cut : ℕ} {blocks : List (List ℕ)}
     {P Q : Finset ℕ} (hblocks : VerifiedPrimeBlocks 0 limit blocks)
-    (hretained : P ∪ Q = (primesIn 0 (cut + 1)).toFinset)
-    (hlimit : b - 1 ≤ limit) (hab : a < b) (hf : 2 ≤ f)
-    (hcost : f + primeBlockCost (b - 1) cut blocks + pairSieveUpperCount (b - 1) Q ≤ a)
-    (hcube : 3 ^ P.card * (Q.card + 1) ^ 2 < f * (f - 1))
-    (hfifth : 5 ^ P.card * ((Q.card + 4).descFactorial 4 / 24) <
-      (f + 3).descFactorial 4 / 24)
-    (hratio : (Q.card + 5) * 6 ^ P.card ≤ (f - 1 + 5) * 5 ^ P.card)
-    (rest : SparseSieveCover b c) : SparseSieveCover a c := by
+    
+    
+    
+    
+    
+    
+    (rest : SparseSieveCover b c) (hretained : P ∪ Q = (primesIn 0 (cut + 1)).toFinset := by decide +kernel) (hlimit : b - 1 ≤ limit := by decide) (hab : a < b := by decide) (hf : 2 ≤ f := by decide) (hcost : f + primeBlockCost (b - 1) cut blocks + pairSieveUpperCount (b - 1) Q ≤ a := by rw [sieveTailPairCost]; decide +kernel) (hcube : 3 ^ P.card * (Q.card + 1) ^ 2 < f * (f - 1) := by decide +kernel) (hfifth : 5 ^ P.card * ((Q.card + 4).descFactorial 4 / 24) <
+      (f + 3).descFactorial 4 / 24 := by decide +kernel) (hratio : (Q.card + 5) * 6 ^ P.card ≤ (f - 1 + 5) * 5 ^ P.card := by decide +kernel) : SparseSieveCover a c := by
   have hret : ∀ p, p ∈ P ∪ Q ↔ p.Prime ∧ p ≤ cut := by
     intro p
     rw [hretained, List.mem_toFinset, mem_primesIn]
@@ -5811,382 +5715,256 @@ private def dg : ℕ → ℕ → ℕ → List ℕ
   | n + 1, p, x => p :: dg n (p + x % 128) (x / 128)
   | _, _, _ => []
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock0 : List ℕ := dg 303 2 0x1040c2031604401120c1860a04101040c38808182860208189060c1840a043050208601040c5050604182020c10704101040608186081830304041010a18181041018202083851210183220c0860404103020c1011214303020c1820c101830a10281160c184060c10104241810a0428302140830418184060c107060c1040a1010a040410704041070a041010a043050e08202061010306102840a101820c0418304042860208183020c18506041830a0c4810c0c10404103020208203040c0850214202080c1030610182021418704041070a04103020c1830a0418202083060208085020c182060c085020c107040410104101820604103020c18202081810608082020808101
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock1 : List ℕ := dg 247 2003 0xb1408301060808304242020e140820e140890608385020c5830610284040c38202184030610182061c2810a1808506041820214186082c0820208208140c40110042810c0830106081830604706020808b08082030c081860208688021450304181860808382081408e020c1820e18284060c2841208184060838802081810c14382081408506041040608082060c202021438604104010c2c1810608205123410308181820e0c1860608181040c383040c0831604302060c2020220202022020304304840a0410302200860a041010c0c2870a0428308
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock2 : List ℕ := dg 233 4001 0xc7070c08503100428106081810608303080c185080878302085030a101030e1408202081811040284040c18d040c0860404482020c58302081860208184060c18f041c287060c4010618602020848608142020e0c703060c08606084840c20085020c103061c1010a0c2030404305061c3030a3c3820c041820208604120818112183030a0c1810608088120c184100c3011808082061c281120c18206240860c0c48506102810a3c2030a04281061408502140830a30481041c182022030302181880604583020c18202
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock3 : List ℕ := dg 224 6007 0x7860218103081818904041030e18303063010f0208307040c38208081840428182121c106020c1820c0428106082030614205020c109020c488062460902200850c042871e0c1030814181041c1851210581061818c0a183820c10186040c20306081810a047830410406020c18808080821414085022008c041c2830214085061808310243041208181061408212107850808481160c6040a0c183020c283080c1830a0430506041830a24202061010118143040a042840c14085060c383040c20904
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock4 : List ℕ := dg 222 8009 0x624205020c4030e08306020c30304181840c081860224182061808b08140880c0c30106081860e48104061828706181830404581040428106141830e0c5830208382082428104284010c0c30304181840c08187040c4830c30205060430802081811c041860a101031e0c502021828106140860428109080c1820618183080c104041018806180820e14088081450202141840c441870418083043c085080c28c0c0c3820208382062818202140851218202061c6030614202020c305061c58302
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock5 : List ℕ := dg 209 10007 0xc2810a0c301060c107060c28a0430181040c203061818202443060220085080850c0c0850206107011610403060418604281030e183030a1c40116101030c182030c08184043440a04042810a2430104281820c042810a286050610188081408e0618083100c08306141900a102890e0c1030c0448214081830c10107060c104161070110180860a1c10104281011c105860e0c1010a102810c20082080c18214184860410182081408316101030218281062c08e02
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock6 : List ℕ := dg 214 12007 0x23c10f0214203040448202083890a045840a10482020c5830214086040410302145080610188061c287101c2870c14203060c28a040c301101c70106083820c0c6040a10305023c10306101040428186060818f0e0c18218041011208183080c3090404182080c1120c181810c14205120c38212102830824303060c1090604286060c208060c0860a0c2030608203100c3820c101040a180821a083831618202080c2810a04308080c881041018c0608083043008b060410d04
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock7 : List ℕ := dg 210 14009 0x120430b0e0818306180830424903080c183041c1830c140820208b02080818602080860a1818902182840a1c40704281830a101060e1828406083010a24085060c205021418106084840614483061c3060a041850e0c2840608304161c10f0e18182081418d06082050220206040c2080e08202080c183040c203041c4070c08383040418e02380820604183041c4070a243010a0c202080818602245830e080890a18781062c3851408383040c90a0404287062410902
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock8 : List ℕ := dg 202 16001 0x20c1030c04485060428106182890c1808514200831618085082018c02182811e083850220083042430a0a18181060c182120c306022020202081890814203060848302444841604106020c404161c185080c40c060c202020c289060c088140c1820624086060820e0c04186183010606186820604486040c08802183021e0c184062428d060c10c0208383060818f0c0c0860a0c3891c0c382120418318080822a04308080c1820e08082020860d06
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock9 : List ℕ := dg 198 18013 0x4043030a043060a1018b022c1840a045830c10407040c0860c14205021418a340c187060c3030a0428c061818306041830a0c20202080820e18103020ca070a103080610286061818104300890620089220c0830424383120820b061c30e02080861e14512060818710101860c0c3050c1028c14301821e1808802083850c2810308081830e1810908083860c2008206180890c08089040c1830c10286140c281040c08b08184010a041011c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock10 : List ℕ := dg 202 20011 0x61c40906104890c142020814089041c1060e0c2830c042870c242860c04782021408502142030404703020838206041030e443860608184040478312080821e0c20b140c2890208205060c20304243830c2c1811c101010404289022410608142090404284062021402244010c0c10104183010a1c30916043080c0c786020c2860c04602024408514082030428281040c1840608685121030802184890608306020838306081830c2420604241810a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock11 : List ℕ := dg 204 22003 0x302061c706060428306101820c30082080c306100c184060808b1e04283020c7820208383040c30704041040a0418b0c30386101c48e0218483060c28704043051230483020820806104060e243030a101010418085020c103081450502241880e0c6030a0419206085020610485021818208140830c1448404044010650082120c08514144810c2018308303030a1808906481060808082021830924084860208187040c30110043030608306020c1070a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock12 : List ℕ := dg 192 24001 0x880c2420206043030a1c403120418b120418b080830308203850e0c1850e081860c0c0860608088140839a020c182061040602244830a1018212180820250203040c2051e0c301061418a06081870a1c40a040448c0a041820e145020214486121010314182830c1c1071030303080c1861c1030916281070614205121010d0424083062030302185840c48782081418a0620085121c1060808082060c20306143030e0c10606
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock13 : List ℕ := dg 195 26003 0x7100c203040458110102900428103080c103021818304180830404110040c088140c407063808f0a04281122c181161030304240851e0c6041e20082061818602383830c484090208307040c1811018383120c18b060410a06242810a044010c141860818483122c181060c1010a04183040430b061018f0624302123430208145050c0c2030a10183101c284120820604341010a04305120c383060c2840c2c181041040f0c182020e
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock14 : List ℕ := dg 190 28001 0x63030a0608901060c1060e083880e380830c241910c0418b08084860c0c202023c1821a2428a0a0c2030c140850208508080c188080c28912103050c041850c0c1870614181062c6070434182020820f1218403061820b080820806281030e0848606045830c10185120c082080c3020604302060c303021828106085020e0c40710101821204185064808f0a0428406080980a10289022430e0c042810a0c306062810412
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock15 : List ℕ := dg 187 30011 0x5081419910102870a04789062c0890a18082022c30a040c20310281890a0c5020214382022c2020890101041058a040c1810c3c182080c1010a0c2021a08181042418104104011e1408506183030e0c783062c20206284860a0428302140850c1018b081418f0e0c10308181850c0c1832620481041c2860818101160448904303011628189040c18716042830c243040614186082c0820e0c103060c0890c1848802
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock16 : List ℕ := dg 206 32003 0x1e0c50206103090424203062c0880218189040428302144840a30803041018202083010a04182080c40704104850610284043c382061838906080820c043030a18094181820208140890a0478306202050224106080c287060c10602184010620181162468206047010410182082c781040c383220c3860a04188080c103023010118081830c186010c0c2810a28103020c1030c1c1010c0c10124081870428286020c28710045811214183080c101062c08906
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock17 : List ℕ := dg 186 34019 0x61418406184850c180890a0c306020c5830208686060c401340cd87060808904341820208186022078602143820c0c2061214386040c18a0a04305063018a1e1818208183030410283021828302301151204305140c407060c58104045861a241010a102841214184060c40112241820c04191060c48302140860418086121420916180830a1c28406140820e14183020c58704047060c042830c0411f04241810c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock18 : List ℕ := dg 193 36007 0x808214081832c1420508142031024086100488f120c08e06101850e184010a0c08206180850818182061010314201890e1848506041090220202023c10a0a2818802142050c284031414682081448106141890634106020c1030c04305061c2870c18401040c08606182890808303080c1890a0c20b081810608082050c0410d041c18202141892c0c28a0a045830610188080c3050c182090434287062c0850e14183182810104
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock19 : List ℕ := dg 186 38011 0x6082091010707040c20306141810a0418b08182840c201840a0c60404107040418686061828a0a04182261420214143070a04104100448304182150a04182021420508144810424187060c1030814802022410d100c30314140820e1848306143030c243041024085080c281041018806044010c1448106146010608395280418202209880628482020c10704181840c2c0830c24104060c287043c18f0e201841c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock20 : List ℕ := dg 189 40009 0x200860a04103061c404060818410180831e0820c061408b08148030c14202061c1820604183041c783042408306203060e147810c14083180c2842224303061c281040c2050218182022030302143822008503041040306245060c14183180c3820c1c1010618182061838808082061e1408236042890c0c20312203010a1820306083061a080822434103086c18318181031228106080c28116041060c0c18c180418904
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock21 : List ℕ := dg 187 42013 0x3041c1030214205142c08b0e682020208082120c80206285840a044030e0808506180821e046090c0c6030a1c404040419e0a0418b081828c0e201860c24209101c28d0418086120c2870a181840a0c2031604902061808508301030e0c40406142050604104060c289060478b0c0c0861830284041c18202081840608601040c186061c2860610404061408c12181010c18103060428612107860614085122810104
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock22 : List ℕ := dg 182 44017 0xa10303040cc83120c286080c101044c302060c38f0a0c3820610485121c281121810608145030614a83061c2870c2048104102810a1c1041208307240c281122c083040c0920620214062810608081870c14208061030808085050c103020224306121408604341820610281043c2080e0c1820218303040c20f044070302143833a180830404103083838202182840c38083041028602203030c1808304
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock23 : List ℕ := dg 185 46021 0x82030c08203100c20b0c18383121408506180910208502021408916041070a0c38508143031414183080c18206404850c04289020c4850218584060c1030814487101c48e0c04103080c104120c701061460a0448607121830506105810a041822404303042810a0c08181101c182061c48502201840a3430208143030e0c10302383091e04305120418b060428c08145060404289060c20f040c0890c1408b06
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock24 : List ℕ := dg 187 48017 0x3024438202141811c1c1890a18206040c301043428302184071018082180c1870a0c985021418106304820e0820904181811004581043018118144811010786040c083100c0861220082080c5860c1c18202182830c0440a06504830c042810a3008208143030218182062409a0208306023010412084841604183043418206041850e186020214386121810c02184850c182091808184100c6850214486063050306
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock25 : List ℕ := dg 186 50021 0xe0808b0818403080c5810a0c38502143830a240891c0418b08081870c141890610186041c3061208184100c0830c182810608181060c60b0c041010c2c502140c4010a183820208606061c101164c2810c0830f08084810c0c5830e2008906142050618806040c3861220606140850e06041031e041820c1c2832404489060c602061c10908082051408385023c1030e3c483062008304102840614208020838502
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock26 : List ℕ := dg 181 52009 0xc7040c1810312041820628104121818b080c1071c1808906186020e0c103060c0860404589022c5021834302121010314084831a0838512042811c0c08f04104010a180890c08304040428412087870424203040c187122008606084811628103181c3050e0c185021818906382021234104040c20502183030a1880214541040a0c094081828116101820c1c58606041070a0c503122c3010a0c6030c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock27 : List ℕ := dg 183 54001 0x51424401040c481041048b060c2030404103080c18c1e181030e0c284060808b06042810a0c385200c3090a1c486100470612105840404101122c805061c281040c18f0820505080c6030c081811c18209040c385082c0851a082091208786080c188180c2021e0c18a100418310240820e083030224107040410c140c188020c1030230182061c40404104830a1049118183820c18186141420c0a186010a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock28 : List ℕ := dg 190 56003 0xe08682140c401122c18308145030a04103082c38304101820c102860e0820224101880c04701181418a0a3c388080c28312044011c1c1060214205120448502181850e0c1040c182840c083860608983040c5030614303021408604044880e201840404602060c50506240850e0c28404341090c0418b1a1408208141810c14082061c283061c4040a0c2051a2c30f0208385023808512101091210286020c1831c1808f06
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock29 : List ℕ := dg 184 58013 0x4850e0c584221040f181818608241820e0c404062c0830410581060818f0e0c1091a0830c020838304045810a101830a10281061421a0814502061808502143880814209040c1870a0c2030a0458302140860618302140c40404041820874a811010188080c406060c2090434485022c183120c18d1e086010a0430506102810c140821a2020226381830218182080c109022008212240851a0c182080c3020e
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock30 : List ℕ := dg 175 60013 0x206043030c201891e102890624190180c583061c403080c283080c1820e0818a160418304302020e0c106020c58c080c581100c3820604883082c20b0818a8802143041610883081810a0650205061c101041808502242930a243830a0410a040c2080e144810a04283080c1820618c86061830224101880e2038514141830e301090c0418e0610a01061828306281010a04183240820604
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock31 : List ℕ := dg 181 62003 0x2870a100c1930608301101c1820618206120c2840a0c18302241040a0448606081810a042891210183160c1870608502120428606043050610185061c1010c2410f063c301123c4820e14189060c20e0250082021408f0a0418906301040a302090a243040a1820b0e086030e0c1850e0c185121c2831a0c1070608184240c40920085020c101011850383060c2811238082060428a1214382061058308
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock32 : List ℕ := dg 178 64007 0xa04483062c083162438808080830424506103c0850208183021828a06083820c102860604403061010110045891e04287040c1870c143821a083880624085123428a040c082140c30304102810a242051408088080c7090e141811214301062411006242811220784101c302023818308082050c04287281c2831e043031e08484280c2080224104220c2031c04407040470712143821a0838306
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock33 : List ℕ := dg 183 66029 0x308181820e081810434284101c2870a18186060c382020c2840a1c28a1c2830606182810a1030506103060608202180c382020c2810a1058a060880910042871018082022c0830c181060214209180c302080c28612341070a041060808783061c2810a2830606383010a0c3040c0838f0a1c308080c4011018202061c2841808184122428a06083010c08192082c8091e181820830701041c186042818208
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock34 : List ℕ := dg 161 68023 0xc8090a0448616240850e080830c3c302022c08e0c0c388083c79212500820214203040c4840430086060820f0428119040428406184830404706020c4040a481831e042840a10788141420304041850220a81062c383042418308200860c08385140c587101c60208143830a041830430082064c289142c48f0224586080c10124143831c04306101818612
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock35 : List ℕ := dg 193 70001 0xc1820c1040308202050c0c086061818310180890c2050b0604104062c2080e4810c06180860a3050206044850610283021828118081830604182021460318041040c08609140818406083851e103051420306020c2810a181810c200830c143010a1c10302247850e20606082c502062430302184830a04586082c186020c58106182831e18083163018404182091610104062018110041070620088020818614181850c2828302
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock36 : List ℕ := dg 173 72019 0x3430508088050e0c2840a046022418383180c3050618083161018c040428406182840624183220c18606283021e102830214502120c30712201980850203063c3080224101120c106140838304181840c08184040c3010a4818a1e0860306103030c141810a18082140c11212101071e0c1060c0418f0a4c1060e1810c0628283022008b02080852608083163c1810a04302140c1060c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock37 : List ℕ := dg 183 74017 0x3020c1061a081891e1c40a0c30103061018c0c14301041c182140c3060a0418e060c3820c04183061420c2a0c60202140860a1c185080c4090c104070c081830220306020c308183411304103020268484040c50306083820808386040c60908140861004281040c206223c3010c14383061450206180891224104160c08e0208383043c1830e08184163430506041040c141810a0c30f020c403140850304
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock38 : List ℕ := dg 178 76001 0x100c20912087831a083851a181070a183820c101030218281062c303140818a041c103060c083100c2021204281063040602441840a10104100c6860a041010c0c101181828a041c3022410306160c303061c30e021818c060c6050230283021448a040c3821420509060c4011230103122448104242020e0c185082c4811220205023028f0e0c5810608186120cb0202144831408205025020e02
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock39 : List ℕ := dg 175 78007 0x10a1018318088020218403061c1010c0c18202146040c740820208486180410308082060a240850c0c9861e241820c180820e182840c0838508241030e242811c10183160c082080c584103050208542812418289080808514083880e0c183040c0951010185064c1031420385060c0880c0458302182840c380851a44503180c103120c48908086850218183040c481102858a0a102870a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock40 : List ℕ := dg 180 80021 0x820e141830214481101c403082c48d04103060a281010c1818212042840a10a83040c0820e0c2842e0c4890c107010c0c1030c302030a04a830a2810110102831a184820e0c18b020808508080820c18685140818306043110e200860a0c383040440602146060e08082060430316041850808805141438b022008b022458a120c4030c1820b080c2860c0c0850c04407040c382020c7821e0c50612
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock41 : List ℕ := dg 173 82003 0x838f06182840c241060e1450b0e0830c12044061a14301120820606184010428a0a0618283060c2030a0c08506344011c18682021438502081810c0869414202020c0c2020c30383062048c1a14301064828c021818306241011c0410116541890e0c1040a2810302144811610183041808306487030e182810a4018b0c0c50206101010a1c1030c102860214e0310180830a1010104
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock42 : List ℕ := dg 172 84011 0x21d022c187240c10306042811818789100c206160418904181810c0c10a062c484060868910041040a0440f0c0c08e02242832618103080c286020c8860e183030a041031418305061848602141871c0ca810a04788022018d0a1c1860618103121c1821204a0f08242810c0c1090e08184060c1850e0c2810c3808e0208184242020506042860814088140c1820640583020c18f06
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock43 : List ℕ := dg 181 86011 0x1c10602203070630182082050b080c10d10101090224103080820b060428106146010430082060c088060c0890a10785060c382143058706083830c085020238085180c08e02203010c08506161010c02243060a103050208d84040c203183c3020e1438508241063004706080c30b06045840a1c28308184850e1420502181010a243070404109060c203043c2020e08205120c1870404703085008506
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock44 : List ℕ := dg 170 88001 0x60c38214201840a0418c12141860214307041820340102810a0410a0620202020c6020238183020c3050e242830c1c107060c18508443070a28104180c107040c392101c103060c3820c043030a28104060c10c121c488061c283061028c0208082060418212301860850382020818422044012a30287062c08324083071250085062830e02241070c442140c30385202430202
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock45 : List ℕ := dg 174 90001 0x1c0418206101090c4818d041c281040c5050e0850b08184910814784060808f0c203831e080821414307040c184040490b060c1841e08183083c18514081810a04281062c088025c3850c103031820383040c38c100c2050224283262458306240890c0c28602244120e080820c18484043c08f04041090604303283020508202060a1c10106083850e2c1871220082080c584040418206
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock46 : List ℕ := dg 183 92003 0x7041010908083850214202022050c100458c022c5080224b84160c509040410c062818202081811048206180c191080c106140808906080850214786081448606044850610183120c197080c7010614383160c68202082090a18205021430308203830a1018502140860a0c086043c3060214196041c286060470606180860404104060c1030e201871c24203040c181101c281042828c08086031a1420c06
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock47 : List ℕ := dg 182 94007 0x2203010a24183062828404189830a0428106146850610182060cc89041010706203040c142021430104040c4810c14186081438f0c1418c080c18304241810c0c28602186050c2810308080820c109030c0c10320140881a0838818041820e0820904101031828107100c9011c102830e143010c0808502207830e20181060c18b022470106181030c044090c106050c0c808023c1030214508061040c02
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock48 : List ℕ := dg 166 96001 0xe0c1890c0821204102810a041010c206010a0ca89181c581240808c0404185080808c0c14092040c3060634283020c101283008918242891a141810a0418c0a1c58422243820208205061c18b14083920608502022c085081418308140831c0c6820624a86020c6021a145020610284040c2060c2460c100c0831e082060608685021430902182840c5048a06146820c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock49 : List ℕ := dg 174 98009 0x224290062018a040c30a0608183082018a063830106080890a18189141810d040c202082c0821a1448f082c202061c182120478e0c240830a102900a1060502080860a0c383043430906083830c2428308140880214082061c1011218701062c1920604302022c5031604303183028112143861018183080c2870a10109021420b1408082120470606301840638907062c50c0a0c60302
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock50 : List ℕ := dg 174 100003 0xc1438312142021a1818206300821a1420916041820e084840c242860e20202121030c04041070a04303061448a0a10308061c106061028f060c083065c301040c3850c04284160410104242090c301860a1818c0e0c1820e0cd83120c305021848b0610782062810a1c1010920140850e080830a102870a18783081408610041070a284030c1010f180c382061c40116281910c1018c10
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock51 : List ℕ := dg 167 102001 0x202140850208310061438b180410c02143892e281060618303083018b080c103061010a123830706380860a0c0821e104070c2009a061c883063c48c06041040a04483240c4880e2c088023c1030c243090e086030278581040c38304401070630104041018514080881414382180428f082c206100419106042840418382020c28a0c14487040458106140880c101030c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock52 : List ℕ := dg 173 104003 0x1c183041c287100c2080c108863004185120c6850814187043c183064c1880808085080c104182430f0608205060c181120818404542030a04305022030d063018f0a34883080850610181830e2018a0c1448112086010c141860220383060c103081408212103081a083890a041830a1c5860604315120c2810c2c5020c04305064c1030230602061830118081831204703061c30606
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock53 : List ℕ := dg 168 106013 0x4851414382140c4040614382021490704183831604107060c40c0628303042449b0244187041100a06082080e3c18212104090808386221c1090214303021810a0c383880208206101c10d0608181063c5870404583020820606241030c1818104103050604718020818f0e44085080c2830e0c483040c2090a04302060c301041848c0208189020c4910604303106c08606
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock54 : List ℕ := dg 179 108007 0xd120c4830a0c1840a1c28104042810a1838226145022c1408b1204286080c106140c109021468502200850814683041030206342840a0c4860e3048502380850c0c0830c142031814386181828a040c0850208383061438304041040648189040c08b0814306120478e060c196101c1060808307040488104244840c2c0890c08a840404404101c2830610281041048b0808481121448a041c28104
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock55 : List ℕ := dg 167 110017 0xa041c1821e0c50b020c1850e080831610281060c409021460f080c3020e183030c089830c18302020850c041010924341820e0c40f020c28c021418a044c18806042830c4c1030c04a060824104060c1010410289022038e020c18f0624109022478f040c3030e0c1850610101040c38506300850c04489040c31e1420085141420208143820c4c5900a48383041030806
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock56 : List ℕ := dg 169 112019 0xc38306143860c0c104300c4850c1c101100428908080911a146011e302890230302082c388144408508080880c04a042e0c3821418101040c0830404106080c189040c0890c1408604041030e243080c18181060820c122030c08184060220c82180c38b12043030608086104818a163c6832204305020c10c060c0851210101060838506104890a1c2840a10185120418f0c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock57 : List ℕ := dg 175 114001 0x302207811c042840404106020c10606103020e1408206041830614203221c403140c48502082090a1018c0a1c7010a3c20b240448306081810a0c08b14143070c1448a0a04483040c48a0c0c112020c302180c68e0c1818c0c1c1890a044040410104063c5810a102810a0c08c0418083100c483360c20306208061e0c7070a10309041028f08083820208683041c78c060c10318042890c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock58 : List ℕ := dg 171 116009 0x10a0410716281860a0c0821a140831604305080c28306281030c0c08b06043081804a03082c0850c0c202026c183041c608021420b021430d0c1420502203830a046021e0c205083c485020838318082060a0c5020208304161c48806104030604a830a18309020c483125c38f0a0410118202060a1c1030e186030a182050c48383041838226140860a10485120c1810a5418712
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock59 : List ℕ := dg 166 118033 0xa042840a301811e1430902142020e083070a043060a1c5810a042830c0410a061418a160c18302205050e5448502386822614301040460c060819208081871c0458302140820e18284060cd832408383040410312184860c240861e0c104161048206101041c180880e0c30b061c90b080c10c06180850c1c104125c5020e0c1011c0c08b1204188144430a040c20304
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock60 : List ℕ := dg 174 120011 0x43410602181850c281880e14d8118481850e1468c0404286022030106181831010403080c488060c08912302810a0c0830a0c18404242060410794081408606184150e0808b1204183060850f04041040a042840a181840c08382060c1900c08385022020212043030a1c1890418505080c1830c3820f2a08386040c206162430a061418f0e14385061838206484830618085120418c06
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock61 : List ℕ := dg 176 122011 0x203040c5060a1030c18145020808386043c50202082060630283082018612102811c0410a0a1c10302185840a0c1840c0c10902088090c0848a0a28286080c30b1a2018416101890a24385063c203041c2841e08481061828306107861010281162420f0a04a010a04489043018906041040c0c48206540830404608140808b140c1820c28305020808e06240880e24486100428106080830a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock62 : List ℕ := dg 167 124001 0x21210101062c08518542050c0430c0a0c1870608383041c2840a0430304281940c184810a344860c0c4040c083090e14484041848412182810c0c10722102860208183083c28c0c1c30206047100a04296063010a061408206042830e24107040c38304342901814189021840a04181860c1c1013c08301060808e06041030e38088121c1850214483080c281181451714
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock63 : List ℕ := dg 169 126001 0x2418b1414212040c205060c4810a34488080c18506041860a0428306101831c04182061010f0818587060c703182810d0a2830514081810c0c286020c5810a24683120c28a16047070404a8b061818a0a6c0830c181151408184040c3830a1820f0c144810a24802063048302081840c083850c30985080838306089071010101041830d16103021414486140c10308081810a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock64 : List ℕ := dg 172 128021 0x104062048110101910c4c28c060c206041c3121c04281161c101063838304042840a0418b0808203042840116243831c2810106083910604306040c4950604188080c5860c1c305080c1010a042840a0440a180c3021408086065c186023c6050610182023820904107060238085140c182060c3060624086060830d040c08606145020e2048110102810c2038306381810c5c1870c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock65 : List ℕ := dg 168 130003 0x286060418312141811e18281281c10106182830c24082061c40f021828314145091818182081408e020c10312402840648103080c10d1004485081480b061c4010a3c2021224301160c2020c3cd87100430606085020e50783060c603020c103021408f0a34188080c10c060c2060a1040602145050208383063c10c0c0c0830c24305022030c140c586080c106061040312
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock66 : List ℕ := dg 169 132001 0xc3010c0838f2a085050c240851418905060c086062410608200910e18308022c5030c3c104161c30208380860a0c08814080830a1030e0c1c1070c08802080c1850e084860628609040c20202244890630101062441b02081810a2430106082050c0c38506101040424a8308080820c1820b1e044060628302061c401101c302140c283080878d041818718081900c1408e12
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock67 : List ℕ := dg 169 134033 0x4a04100430306382050c3c303181c30206044821a143010a1c182060c08304102861a2c3890a041010c20082120c301161c1011214489020818710282810c0830416283090c18485061c2810a102930430082082c3830a0c3011e2430c0c1460410041041e3c30202081a206083891c0c5080238083040c301060c88104241830e2020306203830a106120404182120c18406
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock68 : List ℕ := dg 176 136013 0x1851a1418406200920404489043030706381870a0c214061c1851a08187063c486101018c060818c0e0c1820e0c1030c04489180c5861414202061018c06083060238085303c18104101850c04197080c109021420e024420802181831004401220c08e0e0808e0e1818206101040a240850814189080838202083830c14203040c20506341060e143830a1c1060e3018b0c0c6010a1c2830e
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock69 : List ℕ := dg 169 138007 0x101030c04602121c185081828c06243071c0c1840a1030306204812210286060448c0a34284060860112141870c08189020c482062810302081890634a010c142120a043090c188862c1420b0e0c483040c383161820b020878c0808b02121c18208184860608181060830f061c10c081408806281010c2008b0c1c104160c80206047860614088061c10d060c581061818622
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock70 : List ℕ := dg 174 140009 0x1414089040c385241028112084840a28101063c3050214205020c1070418203040c30724182890214088142410d0a0c68606442020624184060c4040a0430512044821a14383160c1831424883064c28a0c0808b02086010608388120c30112140861c0c0820e0850502141840a0c78302201832c085020628101060818a12183030c085080c0c3860a0c385061c182082050628043022c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock71 : List ℕ := dg 159 142007 0x9040c48326380832804103080c2830c483850818305082008b0c1040a04044070a1018206043030614189180c3071e30113040c48104101822a2848904300820e3c29e0c04182061c290040c601043410d0c140880c0460b0c0460826140830a04403080c1820610710102818312182860c3c20b1a44184060c482061c2810638306023c18208142060c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock72 : List ℕ := dg 164 144013 0x1090208388023818912401820c105830c0410f0218188060448906087810c187010418382021438506101040a10283121028a0c541070620203220c187104c1860c24583140c1850c04605060c5050e2428104482050c343030a0c18706182841e0820f1224103061018b023838802242860c1c101180878412181040a24303060c48a1e08082022c90f021460312
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock73 : List ℕ := dg 167 146009 0xa1c18493120818d1018183080c1041208309061c4010a1c486040c6060e0c103181c403180c08f0a101030e301830a18206060818a0a300830a0430910183011e142030a34401122c08206303040c086012210183041c303181448318244810410584161018b122810606041921c183830a241810c1430c061028106246051210283062430a18241880e08083121408502
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock74 : List ℕ := dg 174 148013 0x160440712140850628183160428c0c281040a24086040459e020850c10042840a04281100c1811e24482020c3030c0818a0a102870c14486060428d101c286020c28c06042810c14205020850306143831e0820802081841624183020c606181408910281010a2408b020860306247831818187041848602184851210106061c18b083808b1e0c38b060418b0e080820820806061409408
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock75 : List ℕ := dg 175 150001 0x11c047030208386160418c041c3020c049020c1c2830610188080c18b020818906182020c0c2030a1040306284820634185022c3820244385062818202086060c24083060830a1e44181161c101100428606047850c0c202060430b0e0c7830c1408c161c2930a4018212041060c10485061c18c2210107060c4820208787062c0862810401040c08306086091430283020c185061030f0a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock76 : List ℕ := dg 165 152003 0xc982020c308022c085063c61b0610182061c4862810486042468318081810a042861218203061418602382060614189063418206042863850382140c48604041043a10104160c183023c281122c18404041060214484061438c060c9050e20085060c4811e086030218494022008606080850e082020e683820628485081818506101921818485020838b02140850e
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock77 : List ℕ := dg 169 154001 0x3808218042811018304041c1821a0c2840404284060848406086830c14186021430902203041c1820514143860404103260c2870410589141828302145020610409200808616282840618293060818f0e0c10116104880814089100c38304302050c0460b020c5810a0c08e142c2031c28403082c3821218186081430602145020e2008e022c0821a20385060418306083881a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock78 : List ℕ := dg 164 156007 0x214120460304103051a081840a1c18b022c2030c54281121408530102811028103180c18a1808088123c301160c3820c1808202181830418085020c109080838b080c48316281030218483063820218047060218b840a0c4811040403081810608080830c2428404242020c4c485120410a1e200980a101890a1898502083060214f030c101040a28485022458404
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock79 : List ℕ := dg 162 158003 0x25018a0c38086041c18b0c0c082080c103180440706083850208901060c709020c2860224482082410306281850e0838e0c04289082419b06083850604305020c11306204830e4818214185890e0838e0e0838328183830a0428110409030a1c302061c185080c1060e1420612501870a1838b08080830a18685181048502084840c384810c20903182430406
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock80 : List ℕ := dg 169 160001 0x20183021828c0214781060878418301030214205021408622304810c20304120818112181030e08805020ca82141438b020c287062c3821a0830a2210284041c7831018183080c4040c20301223410a040440a0c181031210602021840602182830c0c3010a0428302203040434311082008e0c2438306143830a1c60304702860e141890e0c1091830082060418c100430508
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock81 : List ℕ := dg 164 162007 0x101040c0832e242090c14083060c58416102890c10110120c30906081830818703062468f0404104242018106146820c1c2830c04c050628306061828112084810a10b81220c08806104011814505061820b060c2050604782083808508083820618203062c2060618284101c1821804103120c508061850316047883208085080c18316103211814486140c90304
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock82 : List ℕ := dg 157 164011 0x2c3830a3c38206286020c0c30a1e3808304041011c0c392061430112141810a101820c402830610183280c2020c241860e08089065038212105840c387870608505020c11202186052a24315020c286142410c0e2c189061c28d04041090c0c31312146831604106021418d0a0c20310283050818308021418116102840a3008f04281090e0c3080c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock83 : List ℕ := dg 164 166013 0x409240c3040410185026820b020c30612247030e2c203040428704641881e1030b060410406141870c500850c0c094020c30e0820187041c28f02081840c0c10314082030a04104161018312243052608184040410112202080250088141438502143860410182060410d040c51b101c706080c1031e0c1811e2008208203860a24309061c3030460489141810308
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock84 : List ℕ := dg 160 168013 0x10f06101820e0c109023c403061018e060c2080224608021438304102830628404101c58416101030c1c7890a341041208303020c18c18141811604489042420b121c1070a041071e140820c1c88318180830624186302c304120c18606205021e180861004a09080c10c0814483060440c124c188083c302080c28314203822a10409140c302180c2030a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock85 : List ℕ := dg 168 170003 0x284060c70404101861808304040c78104303830614483021818604103110c18186021430d0a10101121430c0224a860c2418b08140891e30281040478e0c1808c04041070620907043418b0c0c20806101850e0820c040c1810a10782061850b061018906305830c04703061c28d063850206180830a041030e381870c08383041010706142050c344860a04489061448412
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock86 : List ℕ := dg 168 172001 0x3020848283081818c0614306081860202087810c201840c083010a101090c246860c0c1041e081840a540a302149860404483041c78502200830638202261818b061c401160c1830808919060c104060850b061c7040a28104160c20506101850e18103080c28608185810a24c01060c1010a186880610305080c287042840a04041071214086040c50f041c28a120818608
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock87 : List ℕ := dg 158 174007 0x2184010c140890a181890e0c2830824701160410d041c284041c287100428a1c3c502140c3090a0c38b081408f0c20189061838506404a30c345810a0418b1a143011e203010c14184102420b082c683040430610246030e0c106061c107101809206481030c042870c24189162828302243050824101102860e0c101831028286020c1030c047010a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock88 : List ℕ := dg 168 176017 0x307040c386040c3820208a811018383043008904603011e30586241c18b120c184064408206186822014382122438612201830248192041c1040a606030208483063448304044820c3c20f0a04283021408c060c7010c2c6850c24085020c48806043030a180820610583023830104183030e181030e08083041c113120c283080c1850c24083180c8810624281040c48104
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock89 : List ℕ := dg 183 178001 0x508183020208208061018202604030604183062c783062408c0404406020c4851414085020c287100c20b0e08205081810412083850218303180c10f06182090a281031e0c18918101040a0c6830a10104221c586060428602081840c08383161808206101861808e0202149820c0c202060410d040c08b0624306020c30b06045870608805022018a06187010a04404102810712143850e1408b023808814
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock90 : List ℕ := dg 150 180001 0x101c2870c082030a18088024460c0214382020c3050808189180470a0a0411904183850c04a011224305021469d0208383042828c060428106146881248189022c2061004a852a3030c24180820e0c581123c5861424183300c403020c584060c4851a2418b0c102870a0c38304240831208303020c3051e0448c2828101121450806
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock91 : List ℕ := dg 170 182009 0x60430506300851a08195061c31102601010a0c20b183448306081812a083010608085080c3050c04a04060c1060c0c38502141810a0c5020c5830c10407011610303041c6090c1810a040418b060c50506184840a1c2831a440850e0c58104180860a1c10306104860c242830e200820e1430406380910c0418c0c24489040c604160428412140830c081810a3c085061808802
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock92 : List ℕ := dg 174 184003 0x62030106086030e0c10a04284010a04188082c382021438604101850208685142c18c0214184040c08208382030a3430e1e041822008383041060c0a18803061418404181841814303020c183180c581043008508482811628403060419718281830a10283122408802084811e0c104063c1831604287100c60428243820c1848606043090a28305020c602142018c0610407041048304
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock93 : List ℕ := dg 166 186007 0xe1430a040c3010a1c1830a2450f063030f0a183090814301040488c0e18409063c181062c2050610403080c1830c140911a0890704041890410103082c083040410614142020224188120cb061e3818306042892a0c505020838506240830c142090404485121c1010c251810a24389160c30122341850220306060c205022050218041041e0c1820634584041c10306
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock94 : List ℕ := dg 168 188011 0x203061418602244060e0c109060470312047850e14506040c5050814601041c185181848306104010c0c18218041060e0c2810c202020214682241c1010c1418c0c244810a18f031204581061840d0418083062050b06041070a0410d0a183071814202061018304305060c0c6081e0c20e0814388060c3850618505082428306101040a1030634102840c181031e9c20206
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock95 : List ℕ := dg 156 190027 0x5841030484044c60202086010a1028c023c2840608303021878316284010a1c1010c140850624183020c1010638f0602500881e04303044c406120410704282890e14203060c6093a101040a0448e0610186041c1820e0c103240c0851e042840a0c5031010101043c184062091f061810902144840a103020e18286064868b0c2420c043c30a04
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock96 : List ℕ := dg 173 192007 0x1c5830808097080c1010a043031c043030424203061438214304071e1810104281070a107030e30186040c2051e0c181060c28a0a3448b0e08a860604485061019414201840c241030c180830a18484063808206241830e201860814385080c194141478302181010a1c1010a1c1030814781220478c10101821a08089040429208082060608901041c3061018205060c983040c20806
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock97 : List ℕ := dg 159 194003 0x30e080822404283061c1820e0cb84120818a0a101010404586061c49e0618a010c203820e14307101c1830c3c18502182841e08186061830d0608781042818206243860624101041c191080838f100c30416041011618203044c109140c18206281010a1818326242861a20187180820e0c24903123c39402086120624309082c186080c10602187850e
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock98 : List ℕ := dg 163 196003 0x106080850e0c1861004119063010c060c2030c380860a0c18d040c5060a0460202203090e38686120878302140850c0c08e0c0410706082020e1430704540860a1c1880c0c1870434287061408f2210303160c089100c3891c044860c142050c0c481041c7880e0848606044821204589061c295085418c04183010630b84060c103021450b063018416101031e
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock99 : List ℕ := dg 163 198013 0x1006380850c28302142c30302082080630085021420c0a101820c284090224404242c085020868206243030808503101c18808305830e481070c38095062c805020830c140c1040614082083809408140830404103065420e0e243080e181820e14383042448a04343060a0c08b02143820c0c38e02143850c28109020c289023010706443090c0c2051a0830704
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock100 : List ℕ := dg 164 200003 0x4830c101850e082020e082110e080820218303040c3010a1c30b082428306106030c18284042828f061808202245810c302810c3c584162818f041c58106146820c184810c0c70c0c0c50212041062a044830410286020c4920a1028428102870a243891e18182080c11c1e20189063c189021420306143031a08508140c10d0a101830c0c5871e30584040c18406
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock101 : List ℕ := dg 156 202001 0x28606044031a14086180830716180891004103305818202083070a34305061c4a302144810a04603040448502140880208181101c788060c20202302901878186100c1860c0c20312200850e242811224483122c50202083820c30386062c08506105870a245051a1828f200c2830628107041848902188860c2438236041860a18502021848514
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock102 : List ℕ := dg 160 204007 0x850e08183021860f044028706445022624a01040c48308181071e0c106081430706081870a182030404109020c8890c103051e1c4070a04287101c185080848406203031414086240818d10101821a2030124241820214781101c30e0c344850c04302140c90206045831424101060878a0608181062c085081409812782810a101821a0c8840c3010306
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock103 : List ℕ := dg 170 206009 0x1804107060c2842e105870c143011c0c50b021478302142050e14682140c302062408206043030a04283061c28c08301821804281160c20312184010c38083042478606108830c281040c085140218185060c0860a10d03020c1821408799301408604281822a1040412181830a0c38e0604104101c482064c1040a041850c043020c181830610101183ca010410482080c1830c
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock104 : List ℕ := dg 173 208001 0x81830c0c385021478d040c388020c1040c2410c18042830e24286082008c1004281041c1850e2c5030c142051e103050c041030e0c2830c3c082061040306102810c141870c308890830284180808e02380821420086220c7840c38505082c0850e0c28d04244810c30605060428106085030404404182008208187820e14484040440416101820624a8302142050c34185081870302
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock105 : List ℕ := dg 170 210011 0x12145030a0411202140820610a830a182021e0c3820c24085120410704285870a04308240c08318184040630782141418706201840c3018502140820e0c18518045900428182021408520501890e0c281040c806041c3020c0418f0c2c2060608986101830902546030430202061c18c101c1010a3c0861808089100c3830a0c20214200820e083070410107041010d122018608
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock106 : List ℕ := dg 150 212029 0xc085020208385121c18b0c1c1831610a070a0c21b0a101070a0430520083830a402870618a8506105810a182050c240831214189060c2030a1820c0a0c086160c306181c18214181862e0c203062020202202030a342874c241830224483220c2030c08c83161818406143820838388380831304184810428403141420312246090a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock107 : List ℕ := dg 160 214003 0x8b061c3030c1418f060c205063410d041c4071e08083160c90f0e148050e081870c1408604344830410583022c3040c241860c14a8308084840a044920a1c31d06286021a2c2080e084870608481041820212101032024182060c304180838e022428602142080218183061819108142050c54307182018906045860e20184044c1090618205021430104
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock108 : List ℕ := dg 156 216023 0x852008601065428a063c30518101830a28182061c18918500820c04a0112146831214205021828902080850c041070608092121830304181811e0c192040c7860c3018c021448314380830a04589081430d0c0818112081840c1840c1210101063028f06044011c1c4061e2828a042418118242811c3410d100c8031010403080c1820c2828c0e
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock109 : List ℕ := dg 175 218003 0x2020c3030a041030e0c5840a281040a0c38502145020208209040c389060808e022428306103051e1c103061c30c041838218044860614214021420604347031e246850e2018308183030c143011010101100418806249071010182061c2860e2c3060e080831e085030a180820c182061c04482061010f12041830a1c1011018205080d1841e201871628583060c3830428101041058d12
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock110 : List ℕ := dg 158 220009 0xa04782021480912304820e0c28c1a1420304041031e0c301043c089100c3890a047060818185080c8810a041a10a0c20b1414303061028302086010c74203040c1810a18698220c0860c0808208140820c0448f041c1030c1c28d0c14303080c119181418706141841004a0116342840410482080818906281850c4868e0c10186040c49e064808304
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock111 : List ℕ := dg 161 222007 0x3c18c120441b0604103020ca8b02081920e200861e083100c380820e2c3860c0c5810a0c50b0e0c58106181850c101820e0c18202182810608e09043410618042810c2428110180850e0c1850c0c7830e0c40110301810410195120c70a0c086030c1c782140c4060640609101c2860618085080c183120850b300410f02140860a1c101220c208021818604
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock112 : List ℕ := dg 167 224011 0x30620303021430f121850508187010a04401101860406188840a0c08512043140208383040c38904341160a044820208091081408c06203820208c8202082030a1c28a0a04283181c788082410908140860614303202440d0c201840c0c30806109020c0c2060c141920e18289060c3030e0c5930410605080c104180c2860618304042818904240880c3c0860a0c20310
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock113 : List ℕ := dg 156 226001 0x1061a08d8a042858f085c3850c1018b081408b02200830608306020c60202184820820082080c5860c101830a0c21e042438506240860c200860a101831024089041070d1028c03180c1011e385020208385060c2080c5818b060c203060c286083c482022050c0428281120c4861004305143018c103428710042830e382020628106184838306
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock114 : List ℕ := dg 177 228013 0x44010c1409106600830424187120818106081810c1828308081862a041820e18281062c202022428608184851a14383040c50b082c30d100c2020214383041c2840a1c107060c10f0c5828c0e0c581063018502143820218283060c30f0208508061c101120c78f0a240830a10183042450802081811e142020610403021468c0618103140818112301890a182020220a84041c283142030d0a
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock115 : List ℕ := dg 162 230003 0x61c10a042420806184810c080860a28f0508304090c2408208144840410107043428602200890a043051e182050220203120c10606047091a3898b02383070c1430110045840a24083044c4850218403081870302081890e1468514141920e3c1010a18803161010704249820208386041808610041860a10409060c1840a1ca03061c18506182020e0830f0e
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock116 : List ℕ := dg 147 232003 0x50e38088020818f02242873c243021e28101041c18b1408205084418128283140e08085241c10306180821a0838610182051424286022008c043c301304460118243030a1c185080c602081460c02147810a2430314143070a0c50212342870c380830c0c4030224287040c60d0458a85120440918182030c14083160490304
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock117 : List ℕ := dg 160 234007 0x48610302090a0430316480890404110043060a06140940e0c287120c3020e0818a040c903025470a0c38089103c08514184820618a830c105860610782020838502141810c203850e30186041c58106082050c28185060c20f0a1c18c101c28110301810a044061a0c1010434c0b12042840404603061430a160c20304041030e0c3050814487062060716
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock118 : List ℕ := dg 149 236017 0x2810104107890a24189020c78f0a1c1070c086830a041852a1830d0a104131628e84160c3090c181860e081830e30407180c281040c2032e04401041c28c0824281223c20604042810a04d83180818116182030a0c181122c1860e249050e2c20604300830a1850b0818182260c1031a0818d1e18281281c2871208505080c29004
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock119 : List ℕ := dg 166 238001 0x161c1850e0890706201810618602140868806240860a247840a18385081828704101030c2870a0a041831c0410d0a1c1100a1c286080c1011e2c2021414490061840d040c68c120c109022c38202241860410706082c30902083830c14208081431212344010a284820610306100c50c040c08b081420310301870a10185060c50508080830a401820618094020c30508
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock120 : List ℕ := dg 171 240007 0x6020c2860c102810c08503040c187180c1820e14085201840a04103020c10112020820b0604403140808b140c2860c107011c04483040c1840a18505020c10a16301841c1c28c0e140830a043050e20784061478706140860a0c306121c7031408183081818c122428410102811028884061830324083150824101062c8020c10101300c18c04243041208206101c281040460304
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock121 : List ℕ := dg 153 242009 0x2050b0e0c589080c1860a282860618f01040470118083040a300820630383060c10f080c1041808085120428c18402930428183120c18f060820610042840a1c11514182892c0830c0e0c116060c2840a0c6880220604042430406082020e18a090c042890808307040418b061c188061c70a1e0c3020e20682180428712144840a1c28130
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock122 : List ℕ := dg 168 244003 0x181041c58f0214088121808e200c306060c18904107010a24385020c701043008e060c0830c301012224083042419612084840c1420206546830404589022c5020c401820634a07044c1040c08301100410c1a0c583061c305081810902380820e20184062018406245870c14203062c186080818602182830c0c505020818f080c10c0224589021418608184822c1430606
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock123 : List ℕ := dg 163 246011 0x1040488704343060a0c5031220086121408514143030e08094022050202080850c3418802144930c181860c200850c0c502023820b1414206062c2052a54307040490c062c20c060818106081830814c83100c0830a0c184043c20904044831624082180410416103090c083010c3010f24185050c0c385023830314081890610185061c1881204281163061006
 
-set_option maxRecDepth 4096 in
 private def sievePrimesBlock124 : List ℕ := dg 168 248021 0x401042810a0c3c284040410a0620389101c30506246830c18a07040c50b020c3020e080910e14082060c08b0e0c28d0c1818c1e085020c0c306064c2810428103081450b143c1853e0c28104102810614306061040406086820c1c106062468802181860c081840a3418218341820c1c185180c3090e0c703081418118143861c04305021418a04240890a18184060c2840c
 
-set_option maxRecDepth 4096 in
 private def sievePrimeBlocks : List (List ℕ) := [
   sievePrimesBlock0, sievePrimesBlock1, sievePrimesBlock2, sievePrimesBlock3, sievePrimesBlock4, sievePrimesBlock5, sievePrimesBlock6, sievePrimesBlock7, sievePrimesBlock8, sievePrimesBlock9, sievePrimesBlock10, sievePrimesBlock11, sievePrimesBlock12, sievePrimesBlock13, sievePrimesBlock14, sievePrimesBlock15,
   sievePrimesBlock16, sievePrimesBlock17, sievePrimesBlock18, sievePrimesBlock19, sievePrimesBlock20, sievePrimesBlock21, sievePrimesBlock22, sievePrimesBlock23, sievePrimesBlock24, sievePrimesBlock25, sievePrimesBlock26, sievePrimesBlock27, sievePrimesBlock28, sievePrimesBlock29, sievePrimesBlock30, sievePrimesBlock31,
@@ -6198,508 +5976,381 @@ private def sievePrimeBlocks : List (List ℕ) := [
   sievePrimesBlock112, sievePrimesBlock113, sievePrimesBlock114, sievePrimesBlock115, sievePrimesBlock116, sievePrimesBlock117, sievePrimesBlock118, sievePrimesBlock119, sievePrimesBlock120, sievePrimesBlock121, sievePrimesBlock122, sievePrimesBlock123, sievePrimesBlock124
 ]
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock0_certificate :
     primesIn 0 2000 = sievePrimesBlock0 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock1_certificate :
     primesIn 2000 2000 = sievePrimesBlock1 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock2_certificate :
     primesIn 4000 2000 = sievePrimesBlock2 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock3_certificate :
     primesIn 6000 2000 = sievePrimesBlock3 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock4_certificate :
     primesIn 8000 2000 = sievePrimesBlock4 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock5_certificate :
     primesIn 10000 2000 = sievePrimesBlock5 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock6_certificate :
     primesIn 12000 2000 = sievePrimesBlock6 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock7_certificate :
     primesIn 14000 2000 = sievePrimesBlock7 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock8_certificate :
     primesIn 16000 2000 = sievePrimesBlock8 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock9_certificate :
     primesIn 18000 2000 = sievePrimesBlock9 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock10_certificate :
     primesIn 20000 2000 = sievePrimesBlock10 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock11_certificate :
     primesIn 22000 2000 = sievePrimesBlock11 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock12_certificate :
     primesIn 24000 2000 = sievePrimesBlock12 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock13_certificate :
     primesIn 26000 2000 = sievePrimesBlock13 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock14_certificate :
     primesIn 28000 2000 = sievePrimesBlock14 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock15_certificate :
     primesIn 30000 2000 = sievePrimesBlock15 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock16_certificate :
     primesIn 32000 2000 = sievePrimesBlock16 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock17_certificate :
     primesIn 34000 2000 = sievePrimesBlock17 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock18_certificate :
     primesIn 36000 2000 = sievePrimesBlock18 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock19_certificate :
     primesIn 38000 2000 = sievePrimesBlock19 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock20_certificate :
     primesIn 40000 2000 = sievePrimesBlock20 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock21_certificate :
     primesIn 42000 2000 = sievePrimesBlock21 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock22_certificate :
     primesIn 44000 2000 = sievePrimesBlock22 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock23_certificate :
     primesIn 46000 2000 = sievePrimesBlock23 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock24_certificate :
     primesIn 48000 2000 = sievePrimesBlock24 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock25_certificate :
     primesIn 50000 2000 = sievePrimesBlock25 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock26_certificate :
     primesIn 52000 2000 = sievePrimesBlock26 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock27_certificate :
     primesIn 54000 2000 = sievePrimesBlock27 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock28_certificate :
     primesIn 56000 2000 = sievePrimesBlock28 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock29_certificate :
     primesIn 58000 2000 = sievePrimesBlock29 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock30_certificate :
     primesIn 60000 2000 = sievePrimesBlock30 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock31_certificate :
     primesIn 62000 2000 = sievePrimesBlock31 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock32_certificate :
     primesIn 64000 2000 = sievePrimesBlock32 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock33_certificate :
     primesIn 66000 2000 = sievePrimesBlock33 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock34_certificate :
     primesIn 68000 2000 = sievePrimesBlock34 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock35_certificate :
     primesIn 70000 2000 = sievePrimesBlock35 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock36_certificate :
     primesIn 72000 2000 = sievePrimesBlock36 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock37_certificate :
     primesIn 74000 2000 = sievePrimesBlock37 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock38_certificate :
     primesIn 76000 2000 = sievePrimesBlock38 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock39_certificate :
     primesIn 78000 2000 = sievePrimesBlock39 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock40_certificate :
     primesIn 80000 2000 = sievePrimesBlock40 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock41_certificate :
     primesIn 82000 2000 = sievePrimesBlock41 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock42_certificate :
     primesIn 84000 2000 = sievePrimesBlock42 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock43_certificate :
     primesIn 86000 2000 = sievePrimesBlock43 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock44_certificate :
     primesIn 88000 2000 = sievePrimesBlock44 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock45_certificate :
     primesIn 90000 2000 = sievePrimesBlock45 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock46_certificate :
     primesIn 92000 2000 = sievePrimesBlock46 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock47_certificate :
     primesIn 94000 2000 = sievePrimesBlock47 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock48_certificate :
     primesIn 96000 2000 = sievePrimesBlock48 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock49_certificate :
     primesIn 98000 2000 = sievePrimesBlock49 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock50_certificate :
     primesIn 100000 2000 = sievePrimesBlock50 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock51_certificate :
     primesIn 102000 2000 = sievePrimesBlock51 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock52_certificate :
     primesIn 104000 2000 = sievePrimesBlock52 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock53_certificate :
     primesIn 106000 2000 = sievePrimesBlock53 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock54_certificate :
     primesIn 108000 2000 = sievePrimesBlock54 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock55_certificate :
     primesIn 110000 2000 = sievePrimesBlock55 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock56_certificate :
     primesIn 112000 2000 = sievePrimesBlock56 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock57_certificate :
     primesIn 114000 2000 = sievePrimesBlock57 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock58_certificate :
     primesIn 116000 2000 = sievePrimesBlock58 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock59_certificate :
     primesIn 118000 2000 = sievePrimesBlock59 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock60_certificate :
     primesIn 120000 2000 = sievePrimesBlock60 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock61_certificate :
     primesIn 122000 2000 = sievePrimesBlock61 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock62_certificate :
     primesIn 124000 2000 = sievePrimesBlock62 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock63_certificate :
     primesIn 126000 2000 = sievePrimesBlock63 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock64_certificate :
     primesIn 128000 2000 = sievePrimesBlock64 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock65_certificate :
     primesIn 130000 2000 = sievePrimesBlock65 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock66_certificate :
     primesIn 132000 2000 = sievePrimesBlock66 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock67_certificate :
     primesIn 134000 2000 = sievePrimesBlock67 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock68_certificate :
     primesIn 136000 2000 = sievePrimesBlock68 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock69_certificate :
     primesIn 138000 2000 = sievePrimesBlock69 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock70_certificate :
     primesIn 140000 2000 = sievePrimesBlock70 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock71_certificate :
     primesIn 142000 2000 = sievePrimesBlock71 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock72_certificate :
     primesIn 144000 2000 = sievePrimesBlock72 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock73_certificate :
     primesIn 146000 2000 = sievePrimesBlock73 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock74_certificate :
     primesIn 148000 2000 = sievePrimesBlock74 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock75_certificate :
     primesIn 150000 2000 = sievePrimesBlock75 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock76_certificate :
     primesIn 152000 2000 = sievePrimesBlock76 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock77_certificate :
     primesIn 154000 2000 = sievePrimesBlock77 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock78_certificate :
     primesIn 156000 2000 = sievePrimesBlock78 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock79_certificate :
     primesIn 158000 2000 = sievePrimesBlock79 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock80_certificate :
     primesIn 160000 2000 = sievePrimesBlock80 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock81_certificate :
     primesIn 162000 2000 = sievePrimesBlock81 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock82_certificate :
     primesIn 164000 2000 = sievePrimesBlock82 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock83_certificate :
     primesIn 166000 2000 = sievePrimesBlock83 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock84_certificate :
     primesIn 168000 2000 = sievePrimesBlock84 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock85_certificate :
     primesIn 170000 2000 = sievePrimesBlock85 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock86_certificate :
     primesIn 172000 2000 = sievePrimesBlock86 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock87_certificate :
     primesIn 174000 2000 = sievePrimesBlock87 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock88_certificate :
     primesIn 176000 2000 = sievePrimesBlock88 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock89_certificate :
     primesIn 178000 2000 = sievePrimesBlock89 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock90_certificate :
     primesIn 180000 2000 = sievePrimesBlock90 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock91_certificate :
     primesIn 182000 2000 = sievePrimesBlock91 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock92_certificate :
     primesIn 184000 2000 = sievePrimesBlock92 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock93_certificate :
     primesIn 186000 2000 = sievePrimesBlock93 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock94_certificate :
     primesIn 188000 2000 = sievePrimesBlock94 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock95_certificate :
     primesIn 190000 2000 = sievePrimesBlock95 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock96_certificate :
     primesIn 192000 2000 = sievePrimesBlock96 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock97_certificate :
     primesIn 194000 2000 = sievePrimesBlock97 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock98_certificate :
     primesIn 196000 2000 = sievePrimesBlock98 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock99_certificate :
     primesIn 198000 2000 = sievePrimesBlock99 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock100_certificate :
     primesIn 200000 2000 = sievePrimesBlock100 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock101_certificate :
     primesIn 202000 2000 = sievePrimesBlock101 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock102_certificate :
     primesIn 204000 2000 = sievePrimesBlock102 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock103_certificate :
     primesIn 206000 2000 = sievePrimesBlock103 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock104_certificate :
     primesIn 208000 2000 = sievePrimesBlock104 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock105_certificate :
     primesIn 210000 2000 = sievePrimesBlock105 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock106_certificate :
     primesIn 212000 2000 = sievePrimesBlock106 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock107_certificate :
     primesIn 214000 2000 = sievePrimesBlock107 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock108_certificate :
     primesIn 216000 2000 = sievePrimesBlock108 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock109_certificate :
     primesIn 218000 2000 = sievePrimesBlock109 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock110_certificate :
     primesIn 220000 2000 = sievePrimesBlock110 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock111_certificate :
     primesIn 222000 2000 = sievePrimesBlock111 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock112_certificate :
     primesIn 224000 2000 = sievePrimesBlock112 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock113_certificate :
     primesIn 226000 2000 = sievePrimesBlock113 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock114_certificate :
     primesIn 228000 2000 = sievePrimesBlock114 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock115_certificate :
     primesIn 230000 2000 = sievePrimesBlock115 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock116_certificate :
     primesIn 232000 2000 = sievePrimesBlock116 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock117_certificate :
     primesIn 234000 2000 = sievePrimesBlock117 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock118_certificate :
     primesIn 236000 2000 = sievePrimesBlock118 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock119_certificate :
     primesIn 238000 2000 = sievePrimesBlock119 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock120_certificate :
     primesIn 240000 2000 = sievePrimesBlock120 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock121_certificate :
     primesIn 242000 2000 = sievePrimesBlock121 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock122_certificate :
     primesIn 244000 2000 = sievePrimesBlock122 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock123_certificate :
     primesIn 246000 2000 = sievePrimesBlock123 := by decide +kernel
 
-set_option maxRecDepth 8192 in
 private theorem sievePrimesBlock124_certificate :
     primesIn 248000 2000 = sievePrimesBlock124 := by decide +kernel
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem sievePrimeBlocks_verified : VerifiedPrimeBlocks 0 250000 sievePrimeBlocks := by
   refine .append (b := 2000) (by decide) (by decide) sievePrimesBlock0_certificate ?_
   refine .append (b := 4000) (by decide) (by decide) sievePrimesBlock1_certificate ?_
@@ -6828,409 +6479,301 @@ private theorem sievePrimeBlocks_verified : VerifiedPrimeBlocks 0 250000 sievePr
   refine .append (b := 250000) (by decide) (by decide) sievePrimesBlock124_certificate ?_
   exact .done _
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem sparseSieveCover_from_190232 : SparseSieveCover 190232 250001 := by
   refine sparseSieveRow (b := 195996) (f := 10944) (cut := 443)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 86) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 201865) (f := 11084) (cut := 449)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 87) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 207826) (f := 11505) (cut := 463)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 90) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 213867) (f := 11646) (cut := 467)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 91) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 219993) (f := 11786) (cut := 479)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 92) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 226202) (f := 12066) (cut := 491)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 94) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 232471) (f := 12347) (cut := 503)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 96) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 238844) (f := 12347) (cut := 503)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 96) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 245262) (f := 12347) (cut := 503)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 96) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 250001) (f := 12347) (cut := 503)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 96) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   exact .done _
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem sparseSieveCover_from_137287 : SparseSieveCover 137287 250001 := by
   refine sparseSieveRow (b := 142295) (f := 6481) (cut := 449)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 87) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 147370) (f := 6562) (cut := 457)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 88) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 152485) (f := 6805) (cut := 467)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 91) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 157648) (f := 6886) (cut := 479)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 92) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 162858) (f := 6967) (cut := 487)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 93) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 168128) (f := 9962) (cut := 401)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 79) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 173503) (f := 10102) (cut := 409)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 80) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 178986) (f := 10383) (cut := 421)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 82) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 184570) (f := 10523) (cut := 431)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 83) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 190232) (f := 10804) (cut := 439)
     (P := sieveFreePrimes 9) (Q := sieveTailPrimes 9 85) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   exact sparseSieveCover_from_190232
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem sparseSieveCover_from_91388 : SparseSieveCover 91388 250001 := by
   refine sparseSieveRow (b := 95546) (f := 5185) (cut := 353)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 71) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 99811) (f := 5266) (cut := 359)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 72) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 104180) (f := 5428) (cut := 373)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 74) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 108656) (f := 5590) (cut := 383)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 76) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 113218) (f := 5671) (cut := 389)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 77) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 117873) (f := 5833) (cut := 401)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 79) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 122614) (f := 5914) (cut := 409)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 80) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 127444) (f := 6076) (cut := 421)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 82) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 132333) (f := 6238) (cut := 433)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 84) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 137287) (f := 6400) (cut := 443)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 86) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   exact sparseSieveCover_from_137287
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem sparseSieveCover_from_56222 : SparseSieveCover 56222 250001 := by
   refine sparseSieveRow (b := 59173) (f := 3889) (cut := 257)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 55) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 62247) (f := 4051) (cut := 269)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 57) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 65460) (f := 4132) (cut := 271)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 58) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 68803) (f := 4375) (cut := 283)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 61) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 72264) (f := 4456) (cut := 293)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 62) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 75843) (f := 4537) (cut := 307)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 63) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 79555) (f := 4699) (cut := 313)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 65) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 83378) (f := 4780) (cut := 317)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 66) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 87326) (f := 4942) (cut := 337)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 68) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 91388) (f := 5023) (cut := 347)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 69) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   exact sparseSieveCover_from_91388
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem sparseSieveCover_from_31969 : SparseSieveCover 31969 250001 := by
   refine sparseSieveRow (b := 34010) (f := 1965) (cut := 223)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 48) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 36143) (f := 2105) (cut := 233)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 51) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 38364) (f := 2152) (cut := 239)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 52) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 40675) (f := 2246) (cut := 251)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 54) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 43047) (f := 2293) (cut := 257)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 55) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 45513) (f := 2386) (cut := 269)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 57) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 48051) (f := 2433) (cut := 271)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 58) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 50668) (f := 2526) (cut := 281)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 60) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 53385) (f := 3727) (cut := 241)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 53) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 56222) (f := 3727) (cut := 241)
     (P := sieveFreePrimes 8) (Q := sieveTailPrimes 8 53) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   exact sparseSieveCover_from_56222
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem sparseSieveCover_from_16426 : SparseSieveCover 16426 250001 := by
   refine sparseSieveRow (b := 17631) (f := 946) (cut := 173)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 40) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 18916) (f := 1404) (cut := 151)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 36) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 20282) (f := 1497) (cut := 163)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 38) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 21734) (f := 1544) (cut := 167)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 39) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 23258) (f := 1591) (cut := 173)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 40) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 24873) (f := 1685) (cut := 181)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 42) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 26579) (f := 1778) (cut := 193)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 44) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 28378) (f := 1825) (cut := 197)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 45) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 30001) (f := 1872) (cut := 199)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 46) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 31969) (f := 1918) (cut := 211)
     (P := sieveFreePrimes 7) (Q := sieveTailPrimes 7 47) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   exact sparseSieveCover_from_31969
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem sparseSieveCover_from_7332 : SparseSieveCover 7332 250001 := by
   refine sparseSieveRow (b := 8003) (f := 622) (cut := 107)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 28) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 8729) (f := 676) (cut := 113)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 30) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 9498) (f := 676) (cut := 113)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 30) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 10322) (f := 703) (cut := 127)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 31) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 11204) (f := 757) (cut := 137)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 33) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 12141) (f := 784) (cut := 139)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 34) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 13128) (f := 811) (cut := 149)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 35) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 14174) (f := 838) (cut := 151)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 36) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 15274) (f := 865) (cut := 157)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 37) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 16426) (f := 919) (cut := 167)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 39) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   exact sparseSieveCover_from_16426
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem sparseSieveCover_from_2913 : SparseSieveCover 2913 250001 := by
   refine sparseSieveRow (b := 3218) (f := 250) (cut := 71)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 20) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 3545) (f := 266) (cut := 73)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 21) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 3896) (f := 282) (cut := 79)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 22) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 4272) (f := 297) (cut := 83)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 23) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 4680) (f := 433) (cut := 73)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 21) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 5122) (f := 460) (cut := 79)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 22) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 5608) (f := 487) (cut := 83)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 23) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 6135) (f := 514) (cut := 89)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 24) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 6710) (f := 568) (cut := 101)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 26) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 7332) (f := 595) (cut := 103)
     (P := sieveFreePrimes 6) (Q := sieveTailPrimes 6 27) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   exact sparseSieveCover_from_7332
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem sparseSieveCover_to_250001 : SparseSieveCover 1001 250001 := by
   refine sparseSieveRow (b := 1118) (f := 100) (cut := 43)
     (P := sieveFreePrimes 4) (Q := sieveTailPrimes 4 14) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 1246) (f := 100) (cut := 43)
     (P := sieveFreePrimes 4) (Q := sieveTailPrimes 4 14) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 1393) (f := 157) (cut := 43)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 14) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 1555) (f := 172) (cut := 47)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 15) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 1734) (f := 172) (cut := 47)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 15) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 1932) (f := 188) (cut := 53)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 16) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 2144) (f := 204) (cut := 59)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 17) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 2379) (f := 219) (cut := 61)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 18) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 2639) (f := 219) (cut := 61)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 18) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   refine sparseSieveRow (b := 2913) (f := 235) (cut := 67)
     (P := sieveFreePrimes 5) (Q := sieveTailPrimes 5 19) sievePrimeBlocks_verified
-    (by decide +kernel) (by decide) (by decide) (by decide)
-    (by rw [sieveTailPairCost]; decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    ?_
   exact sparseSieveCover_from_2913
 
 end ErdosSelfridge
@@ -7430,8 +6973,8 @@ private theorem scan_sound {M φ D n t : ℕ} (h : scan M φ D n t (prefixCount 
     · simpa [he] using h.1
     · exact ih h.2 (by omega) (by omega)
 
-private theorem card_le_of_scan {M D : ℕ} (hM : 0 < M)
-    (h : scan M M.totient D (M - 1) 0 0 = true) (x : ℕ) :
+private theorem card_le_of_scan {M D : ℕ}
+    (x : ℕ) (h : scan M M.totient D (M - 1) 0 0 = true := by decide) (hM : 0 < M := by decide) :
     M * (coprimeUpTo M x).card ≤ M.totient * x + D := by
   have hmod : x % M ≤ M - 1 := by have := Nat.mod_lt x hM; omega
   have hpre : M * (coprimeUpTo M (x % M)).card ≤ M.totient * (x % M) + D := by
@@ -7449,31 +6992,28 @@ private theorem card_le_of_scan {M D : ℕ} (hM : 0 < M)
     omega
 
 private theorem coprime_card_1 (x : ℕ) : (coprimeUpTo 1 x).card ≤ x := by
-  simpa using card_le_of_scan (M := 1) (D := 0) (by decide) (by decide) x
+  simpa using card_le_of_scan (M := 1) (D := 0) x
 
 private theorem coprime_card_2 (x : ℕ) : 2 * (coprimeUpTo 2 x).card ≤ x + 1 := by
   have hφ : Nat.totient 2 = 1 := by decide
-  simpa [hφ] using card_le_of_scan (M := 2) (D := 1) (by decide) (by decide) x
+  simpa [hφ] using card_le_of_scan (M := 2) (D := 1) x
 
 private theorem coprime_card_6 (x : ℕ) : 6 * (coprimeUpTo 6 x).card ≤ 2*x + 4 := by
   have hφ : Nat.totient 6 = 2 := by decide
-  simpa [hφ] using card_le_of_scan (M := 6) (D := 4) (by decide) (by decide) x
+  simpa [hφ] using card_le_of_scan (M := 6) (D := 4) x
 
 private theorem coprime_card_30 (x : ℕ) : 30 * (coprimeUpTo 30 x).card ≤ 8*x + 28 := by
   have hφ : Nat.totient 30 = 8 := by decide
-  simpa [hφ] using card_le_of_scan (M := 30) (D := 28) (by decide) (by decide) x
+  simpa [hφ] using card_le_of_scan (M := 30) (D := 28) x
 
-set_option maxRecDepth 10000 in
 private theorem coprime_card_210 (x : ℕ) : 210 * (coprimeUpTo 210 x).card ≤ 48*x + 318 := by
   have hφ : Nat.totient 210 = 48 := by decide
-  simpa [hφ] using card_le_of_scan (M := 210) (D := 318) (by decide) (by rw [hφ]; decide) x
+  simpa [hφ] using card_le_of_scan (M := 210) (D := 318) x (by rw [hφ]; decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 1000000 in
 private theorem coprime_card_2310 (x : ℕ) :
     2310 * (coprimeUpTo 2310 x).card ≤ 480*x + 5820 := by
   have hφ : Nat.totient 2310 = 480 := by decide
-  simpa [hφ] using card_le_of_scan (M := 2310) (D := 5820) (by decide) (by rw [hφ]; decide) x
+  simpa [hφ] using card_le_of_scan (M := 2310) (D := 5820) x (by rw [hφ]; decide)
 
 end CubicSmoothCover
 
@@ -7503,8 +7043,6 @@ private theorem trialSmooth_eq (P B : ℕ) : trialSmooth P B = smooth P B := by
     exact h q ((Nat.prime_of_mem_primesLE hq).mem_primeFactors hdiv
       (by have := (mem_Icc.mp hv).1; omega))
 
-
-set_option maxRecDepth 12000 in
 private theorem cutoff_100_valid {p b : ℕ} (hp : p.Prime) (hple : p ≤ 11)
     (hb : b ∈ smooth 11 100) (hbig : 100 < p * b) (hsm : ∀ q ∈ b.primeFactors, q ≤ p) :
     cutoff100 p ≤ b := by
@@ -7732,8 +7270,6 @@ private theorem ratios_le_reduced (P B : ℕ) :
       _ = ((v/g)*g)*(w/g) := by ac_rfl
       _ = _ := by rw [hvg])
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 5000000 in
 theorem ratios_100_card : (ratios (smooth 11 100)).card ≤ 513 := by
   apply (ratios_le_reduced 11 100).trans
   rw [← trialSmooth_eq]
@@ -7811,7 +7347,7 @@ private theorem prime_dvd_multinomial42 {m p : ℕ} (hm : 40 ≤ m)
     rw [← Nat.support_factorization, Finsupp.mem_support_iff]
     exact hf.ne' : p ∈ (multinomial42 m).primeFactors)
 
-private theorem weighted_binomial (m a b : ℕ) (hb : b ≤ a) :
+private theorem weighted_binomial (m a b : ℕ) (hb : b ≤ a := by decide) :
     (a*m).choose (b*m) * (b^b * (a-b)^(a-b))^m ≤ (a^a)^m := by
   have hm : b*m ≤ a*m := Nat.mul_le_mul_right m hb
   have hs := single_le_sum (s := range (a*m+1))
@@ -7826,9 +7362,9 @@ private theorem weighted_binomial (m a b : ℕ) (hb : b ≤ a) :
 private theorem multinomial42_bound (m : ℕ) :
     multinomial42 m * ((21^42 * 14^14 * 7^7 * 6^6 : ℕ)^m) ≤
       ((42^42 * 21^21 * 7^7 : ℕ)^m) := by
-  have h1 := weighted_binomial m 42 21 (by decide)
-  have h2 := weighted_binomial m 21 14 (by decide)
-  have h3 := weighted_binomial m 7 6 (by decide)
+  have h1 := weighted_binomial m 42 21
+  have h2 := weighted_binomial m 21 14
+  have h3 := weighted_binomial m 7 6
   simp only [show 42-21=21 by decide, show 21-14=7 by decide,
     show 7-6=1 by decide, one_pow, mul_one] at h1 h2 h3
   have h := Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h3
@@ -7847,7 +7383,6 @@ private theorem primorial_div (m : ℕ) (hm : 40 ≤ m) :
   obtain ⟨h₁,h₂⟩ := mem_Ico.mp hpI
   exact prime_dvd_multinomial42 hm hpP (by omega) (by omega)
 
-set_option maxRecDepth 10000 in
 private theorem primorial42
     (hseven : ∀ n : ℕ, 2^n * primorial n ≤ 7^n) (m : ℕ) (hm : 40 ≤ m) :
     primorial (42*m) * 100^(42*m) ≤ 304^(42*m) := by
@@ -7990,8 +7525,6 @@ private theorem integral_tail {x : ℝ} (hx : 2000 ≤ x) :
     _ = g x - g 2000 := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hInt
     _ ≤ _ := sub_le_self _ (by dsimp [g]; positivity)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 1500000 in
 private theorem prime_count_2000 : Nat.primeCounting 2000 ≤ 377 := by
   let R := (range 2001).filter ((510510:ℕ).Coprime ·)
   have hR : R.card ≤ 359 := by decide
@@ -8008,7 +7541,6 @@ private theorem prime_count_2000 : Nat.primeCounting 2000 ≤ 377 := by
       exact mem_union_right _ (mem_filter.mpr ⟨hpr, hP ▸ hcop⟩)
   exact (card_le_card hsub).trans ((card_union_le (range 18) R).trans (by simp only [card_range]; omega))
 
-set_option maxHeartbeats 750000 in
 theorem prime_count
     (hseven : ∀ n : ℕ, 2^n * primorial n ≤ 7^n) {k : ℕ} (hk : 250000 ≤ k) :
     (Nat.primeCounting k : ℝ) * Real.log (k : ℝ) ≤ (128/100:ℝ) * k := by
@@ -8128,14 +7660,13 @@ private theorem scaled_prod_ge_of_card_below_shift (A : Finset ℕ) (D a b : ℕ
       rfl
     _ ≤ _ := Nat.mul_le_mul_left _ (prod_le_prod_of_subset_of_one_le' hA' (fun _ hj _ => hA _ hj))
 
-
 private theorem factor_cover_ratios {n k l : ℕ} (hk : 3 ≤ k) (hl : 3 ≤ l) (hn : k ^ l < n)
     (S U V : Finset ℕ) (hSI : S ⊆ Icc (n + 1) (n + k))
     (hU : ∀ u ∈ U, 0 < u) (hV : ∀ v ∈ V, 0 < v)
     (hcover : ∀ j ∈ S, ∃ u ∈ U, ∃ v ∈ V, u * v = powerFreePart l j) :
     S.card ≤ U.card + (CubicSmoothCover.ratios V).card := by
   have h0 (j : ℕ) (hj : j ∈ S) : j ≠ 0 := by have := (mem_Icc.mp (hSI hj)).1; omega
-  rw [← card_image_of_injOn (powerFreePart_injOn_interval hk (by omega) hn S hSI)]
+  rw [← card_image_of_injOn (powerFreePart_injOn_interval hk hn S hSI)]
   apply CubicSmoothCover.pair_count_ratios (S.image (powerFreePart l)) U V hU hV
   · intro a ha
     obtain ⟨j, hj, rfl⟩ := mem_image.mp ha
@@ -8166,7 +7697,7 @@ private theorem powerFreePart_cubic_prod_lower {n k l : ℕ} (hk : 3 ≤ k) (hl 
     10000^(S.card-520) * (S.card-520).factorial ≤
       2281^(S.card-520) * ∏ j ∈ S, powerFreePart l j := by
   let f := powerFreePart l
-  have hi : Set.InjOn f S := powerFreePart_injOn_interval hk (by omega) hn S hS
+  have hi : Set.InjOn f S := powerFreePart_injOn_interval hk hn S hS
   let A := S.image f
   have hA (a : ℕ) (ha : a ∈ A) : 0 < a := by
     obtain ⟨j, hj, rfl⟩ := mem_image.mp ha

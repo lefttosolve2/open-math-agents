@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos1082_erdos_1082_parts_i_R1_H2_R1_H4_R1_H2_R1_H4_R1
+set_option maxHeartbeats 2500000 in
+section
+set_option maxRecDepth 8192 in
+section
 
 /-!
 # Four-color extension certificates for three-distance bases
@@ -7,7 +11,6 @@ Five further points have at most 64 possible triples of squared distances to the
 -/
 
 namespace Erdos1082Ten
-
 
 open EuclideanGeometry
 
@@ -84,7 +87,6 @@ lemma gram_identity (o e f x y : ℝ²) (s : ℝ) :
   unfold gram area dsq
   ring
 
-
 abbrev Triple := ℝ×ℝ×ℝ
 
 def dataTriple (s : ℝ) (o e f x : ℝ²) : Triple := (s*dsq o x,s*dsq e x,s*dsq f x)
@@ -146,69 +148,9 @@ lemma profile4_surjective (x y t : ℝ) (a b c : Fin 4) :
 def cell (a b c : ℝ) (p q r : Triple) (x y t : ℝ) :=
   locus a b c p=0 ∧ edge4 a b c p q x y t=0 ∧ edge4 a b c p r x y t=0
 
-
 open EuclideanGeometry
 def colorCode (c : Fin 10→Fin 3) : ℕ := (c 0).val*19683+(c 1).val*6561+(c 2).val*2187+(c 3).val*729+(c 4).val*243+(c 5).val*81+(c 6).val*27+(c 7).val*9+(c 8).val*3+(c 9).val*1
 def slot : Fin 5→Fin 5→Fin 10 := ![![0,0,1,2,3],![0,0,4,5,6],![1,4,0,7,8],![2,5,7,0,9],![3,6,8,9,0]]
-def permColors (c : Fin 10→Fin 3) (p : Fin 5→Fin 5) (s : Fin 3→Fin 3) : Fin 10→Fin 3 := ![s (c (slot (p 0) (p 1))),s (c (slot (p 0) (p 2))),s (c (slot (p 0) (p 3))),s (c (slot (p 0) (p 4))),s (c (slot (p 1) (p 2))),s (c (slot (p 1) (p 3))),s (c (slot (p 1) (p 4))),s (c (slot (p 2) (p 3))),s (c (slot (p 2) (p 4))),s (c (slot (p 3) (p 4)))]
-def minimalColor (c : Fin 10→Fin 3) := ∀ (p : Fin 5→Fin 5) (s : Fin 3→Fin 3), Function.Injective p → Function.Injective s → colorCode c≤colorCode (permColors c p s)
-def baseCodes : List ℕ := [0,1,4,5,13,14,31,32,36,37,38,40,41,44,45,46,49,50,53,120,121,122,123,124,125,132,133,151,156,157,364,365,368,377,400,401,761,764,765,766,767,770,773,774,775,776,779,782,792,793,794,796,797,800,822,823,824,825,826,827,834,835,836,849,851,852,853,854,855,857,858,860,861,862,863,879,880,881,882,883,885,886,887,888,889,890,912,913,939,941,942,943,969,970,1062,1064,1070,1071,1072,1073,1075,1076,1079,1100,1106,1124,1125,1126,1127,1129,1130,1152,1153,1155,1157,1158,1159,1185,1212,1213,1395,1396,3048,3050,3072,3074,3075,3194,3195,3197,3203,3206,3231,3233,3234,3236,3237,3399,3437,3440,3801,3961]
-
-lemma slot_symm (i j : Fin 5) : slot i j=slot j i := by decide +revert
-
-lemma perm_slot (c : Fin 10→Fin 3) (p : Fin 5→Fin 5) (s : Fin 3→Fin 3) (i j : Fin 5) (h : i≠j) :
-    permColors c p s (slot i j)=s (c (slot (p i) (p j))) := by
-  fin_cases i <;> fin_cases j <;> first | exact False.elim (h rfl) | rfl | exact congrArg (fun k => s (c k)) (slot_symm _ _)
-
-lemma lookup_sym (k : Fin 5→Fin 5→Fin 3) (hs : ∀ i j,k i j=k j i) (i j : Fin 5) (h : i≠j) :
-    (![k 0 1,k 0 2,k 0 3,k 0 4,k 1 2,k 1 3,k 1 4,k 2 3,k 2 4,k 3 4] : Fin 10→Fin 3) (slot i j)=k i j := by
-  fin_cases i <;> fin_cases j <;> first | exact False.elim (h rfl) | rfl | exact hs _ _
-
-def realizes (B : Finset ℝ²) (D : Finset ℝ) (c : Fin 10→Fin 3) :=
-  ∃ (v : Fin 5≃B) (r : Fin 3≃D), ∀ i j : Fin 5, i≠j →
-    (r (c (slot i j))).1=dist (v i).1 (v j).1
-
-lemma minimal_realization (B : Finset ℝ²) (D : Finset ℝ) (hB : B.card=5) (hD : D.card=3)
-    (hBD : ∀ x∈B, ∀ y∈B, x≠y → dist x y∈D) : ∃ c, realizes B D c ∧ minimalColor c := by
-  classical
-  let V := (B.equivFinOfCardEq hB).symm
-  let R := (D.equivFinOfCardEq hD).symm
-  let k (i j : Fin 5) := if h : i≠j then R.symm ⟨dist (V i).1 (V j).1,hBD _ (V i).2 _ (V j).2
-    (fun he => h (V.injective (Subtype.ext he)))⟩ else 0
-  have sym (i j : Fin 5) : k i j=k j i := by
-    by_cases he : i=j
-    · subst j; rfl
-    · have hf : j≠i := Ne.symm he
-      simp only [k,dif_pos he,dif_pos hf]
-      apply congrArg R.symm
-      apply Subtype.ext
-      exact dist_comm ..
-  let c₀ : Fin 10→Fin 3 := ![k 0 1,k 0 2,k 0 3,k 0 4,k 1 2,k 1 3,k 1 4,k 2 3,k 2 4,k 3 4]
-  have hlookup (i j : Fin 5) (hij : i≠j) : c₀ (slot i j)=k i j := by
-    apply lookup_sym k sym i j hij
-  let L := Finset.univ.filter (realizes B D)
-  have h₀ : realizes B D c₀ := by
-    refine ⟨V,R,?_⟩
-    intro i j hij
-    rw [hlookup _ _ hij]
-    simp [k,hij]
-  have hl : L.Nonempty := ⟨c₀,Finset.mem_filter.mpr ⟨Finset.mem_univ _,h₀⟩⟩
-  obtain ⟨c,hc,hm⟩ := Finset.exists_min_image L colorCode hl
-  have hreal := (Finset.mem_filter.mp hc).2
-  refine ⟨c,hreal,?_⟩
-  rintro p s hp hs
-  let P : Fin 5≃Fin 5 := Equiv.ofBijective p ⟨hp,Finite.injective_iff_surjective.mp hp⟩
-  let S : Fin 3≃Fin 3 := Equiv.ofBijective s ⟨hs,Finite.injective_iff_surjective.mp hs⟩
-  apply hm
-  apply Finset.mem_filter.mpr
-  obtain ⟨v,r,hr⟩ := hreal
-  refine ⟨Finset.mem_univ _,P.trans v,S.symm.trans r,?_⟩
-  intro i j hij
-  rw [perm_slot _ _ _ _ _ hij]
-  change (r (S.symm (S (c (slot (p i) (p j)))))).1=dist (v (p i)).1 (v (p j)).1
-  rw [S.symm_apply_apply]
-  exact hr _ _ (fun he => hij (hp he))
-
 def palette3 (x y : ℝ) : Fin 3→ℝ := ![1,x,y]
 
 def baseD (c : Fin 10→Fin 3) (x y : ℝ) (i j : Fin 5) := palette3 x y (c (slot i j))
@@ -296,7 +238,6 @@ lemma build_extension (c : Fin 10→Fin 3) (x y t s : ℝ) (p q : Fin 5→ℝ²)
     rw [hk]
     exact palette4_or x y t k
 
-
 def edges5 : Fin 10→Fin 5×Fin 5 := ![(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(2,3),(2,4),(3,4)]
 
 lemma match_edges {B : Finset ℝ²} {T : Finset ℝ} (p : Fin 5≃B) (r : Fin 3≃T) (c : Fin 10→Fin 3)
@@ -329,22 +270,6 @@ lemma match_edges {B : Finset ℝ²} {T : Finset ℝ} (p : Fin 5≃B) (r : Fin 3
   · exact (h 8).symm.trans (dist_comm ..)
   · exact (h 9).symm.trans (dist_comm ..)
   · exact False.elim (hij rfl)
-
-lemma unmatch_edges {B : Finset ℝ²} {T : Finset ℝ} (p : Fin 5≃B) (r : Fin 3≃T) (c : Fin 10→Fin 3)
-    (h : ∀ i j : Fin 5, i≠j → (r (c (slot i j))).1=dist (p i).1 (p j).1) :
-    ∀ k, dist (p (edges5 k).1).1 (p (edges5 k).2).1=(r (c k)).1 := by
-  intro k
-  fin_cases k
-  · exact (h 0 1 (by decide)).symm
-  · exact (h 0 2 (by decide)).symm
-  · exact (h 0 3 (by decide)).symm
-  · exact (h 0 4 (by decide)).symm
-  · exact (h 1 2 (by decide)).symm
-  · exact (h 1 3 (by decide)).symm
-  · exact (h 1 4 (by decide)).symm
-  · exact (h 2 3 (by decide)).symm
-  · exact (h 2 4 (by decide)).symm
-  · exact (h 3 4 (by decide)).symm
 
 lemma scaled_sq_inj {s a b : ℝ} (hs : s≠0) (ha : 0<a) (hb : 0<b) (h : s*a^2=s*b^2) : a=b := by
   have he := mul_left_cancel₀ hs h
@@ -445,7 +370,6 @@ lemma given_extension (A B : Finset ℝ²) (M : ℝ) (hM : M∈distanceSet A) (h
   · intro i j hij
     exact palette _ _ (Finset.mem_sdiff.mp (q i).2).1 (Finset.mem_sdiff.mp (q j).2).1 (fun e => hij (qi e))
 
-
 lemma injective_colorCode : Function.Injective colorCode := by
   intro c d h
   unfold colorCode at h
@@ -523,8 +447,6 @@ private lemma base_0000112212 (x y : ℝ) (g0 : 2*x^2*y - 8*x*y + 2*y^2=0) (g1 :
   have h17 : y^2 - 5*y + (5:ℝ)=0 := by linear_combination (1)*h15
   exact ⟨h16, h17⟩
 
-
-
 private lemma shape_0000112212 (x y : ℝ) (ha : admissible ![0,0,0,0,1,1,2,2,1,2] x y) : (x + y - 5=0) ∧ (y^2 - 5*y + 5=0) := by
   apply base_0000112212 x y
   · have hg : gram 1 1 x 1 x y 1 x y 0=0 := ha.2.2.1
@@ -589,8 +511,6 @@ private lemma base_0001010112 (x y : ℝ) (g0 : 2*x^2 - 8*x + (2:ℝ)=0) (g1 : -
   have h7 : y^2 - 8*y + (4:ℝ)=0 := by linear_combination (1)*h5
   exact ⟨h6, h7⟩
 
-
-
 private lemma base_0001010220 (x y : ℝ) (g0 : 2*x^2 - 2*x*y - 4*x + 2*y^2 - 4*y + (2:ℝ)=0) (g1 : -x^2 - 2*x*y + 2*x + 2*y^2 - 4*y + (2:ℝ)=0) (g2 : 2*x^2 - 2*x*y - 4*x + 2*y^2 - 4*y + (2:ℝ)=0) (_n0 : x≠0) (_n1 : y≠0) (_n2 : x - (1:ℝ)≠0) (n3 : y - (1:ℝ)≠0) (_n4 : x - y≠0) (_n5 : (3:ℝ)≠0) (_n6 : -x^2 + 4*x≠0) (_n7 : -x^2 + 4*x≠0) (_n8 : -y^2 + 4*y≠0) (_n9 : -x^2 + 2*x*y + 2*x - y^2 + 2*y - (1:ℝ)≠0) (_n10 : -x^2 + 4*x≠0) (_n11 : -x^2 + 2*x*y + 2*x - y^2 + 2*y - (1:ℝ)≠0) (_n12 : -y^2 + 4*y≠0) (_n13 : -x^2 + 4*x≠0) (_n14 : 4*y - (1:ℝ)≠0) : (x - (2:ℝ)=0) ∧ (y^2 - 4*y + (1:ℝ)=0) := by
   have h1 : x^2 - x*y - 2*x + y^2 - 2*y + (1:ℝ)=0 := by linear_combination (1/2)*g0
   have h2 : x^2 + 2*x*y - 2*x - 2*y^2 + 4*y - (2:ℝ)=0 := by linear_combination (-1)*g1
@@ -606,8 +526,6 @@ private lemma base_0001010220 (x y : ℝ) (g0 : 2*x^2 - 2*x*y - 4*x + 2*y^2 - 4*
   have h7 := (mul_eq_zero.mp h9).resolve_left (mul_ne_zero h8 h8)
   have h10 : x - (2:ℝ)=0 := by linear_combination (1)*h6 + (2 - y)*h7
   exact ⟨h10, h7⟩
-
-
 
 private lemma shape_0001010112 (x y : ℝ) (ha : admissible ![0,0,0,1,0,1,0,1,1,2] x y) : (x - y/2=0) ∧ (y^2 - 8*y + 4=0) := by
   apply base_0001010112 x y
@@ -662,7 +580,6 @@ private lemma shape_0001010112 (x y : ℝ) (ha : admissible ![0,0,0,1,0,1,0,1,1,
     intro h
     apply hn
     convert h using 1 ; unfold area ; ring
-
 
 private lemma shape_0001010220 (x y : ℝ) (ha : admissible ![0,0,0,1,0,1,0,2,2,0] x y) : (x - 2=0) ∧ (y^2 - 4*y + 1=0) := by
   apply base_0001010220 x y
@@ -734,10 +651,6 @@ private lemma cell_2_3 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_h
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(11*z/750 - 4/75) + t^6*(193/150 - 53*z/150) + t^5*(883*z/250 - 322/25) + t^4*(10343/150 - 2833*z/150) + t^3*(2883*z/50 - 31597/150) + t^2*(8941/25 - 12236*z/125) + t*(1202*z/15 - 1464/5) - 4803*z/250 + 351/5)*h0 + (t*(1/150 - 11*z/6000) + z/1500 - 1/400)*h1 + (-22*t^8/375 + 141*t^7/125 - 2828*t^6/375 + 6527*t^5/375 + 1117*t^4/75 - 43343*t^3/375 + 54622*t^2/375 - 5919*t/125 + 31/125)*hf
   norm_num at hh
 
-private lemma cell_2_4 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2 - 2*z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/2 - 2)*h0 + (1)*hf
-  norm_num at hh
-
 private lemma cell_2_5 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (30 - 10*z:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (1/5 - z/10)*h0 + (-1)*hf
   norm_num at hh
@@ -751,10 +664,6 @@ private lemma cell_2_7 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_h
   have hh : ((t-((0:ℝ))))*(1:ℝ)=0 := by linear_combination (t^6*(3*z/250 - 11/250) + t^5*(12/25 - 16*z/125) + t^4*(53*z/125 - 43/25) + t^3*(81/50 - 9*z/50) + t^2*(5/2 - 34*z/25) + t*(9*z/5 - 19/5) - z/2 + 1/2)*h0 + (11/2000 - 3*z/2000)*h1 + (-24*t^7/125 + 92*t^6/25 - 3524*t^5/125 + 2703*t^4/25 - 5363*t^3/25 + 1044*t^2/5 - 79*t)*hf
   have hv := (mul_eq_zero.mp hh).resolve_left hn3
   norm_num at hv
-
-private lemma cell_2_8 (z t : ℝ) (_hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (1/2)*h0
-  norm_num at hh
 
 private lemma cell_2_9 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (h2 : (t*(6000*z - 8000):ℝ)=0) : False := by
   have hh : ((t-((0:ℝ))))*(1:ℝ)=0 := by linear_combination (11/2000 - 3*z/2000)*h2 + (9*t)*hf
@@ -804,10 +713,6 @@ private lemma cell_2_19 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(159/104500 - 39*z/104500) + t^6*(629*z/26125 - 9727/104500) + t^5*(127669/52250 - 68139*z/104500) + t^4*(508091*z/52250 - 374123/10450) + t^3*(6627297/20900 - 2271487*z/26125) + t^2*(48982301*z/104500 - 88903697/52250) + t*(536154387/104500 - 148004099*z/104500) + 8814933*z/4750 - 15953672/2375)*h0 + (t*(39*z/836000 - 159/836000) - 151*z/418000 + 1183/836000)*h1 + (-39*t^8/5225 + 17807*t^7/52250 - 343863*t^6/52250 + 3606221*t^5/52250 - 86433*t^4/209 + 13544963*t^3/10450 - 55053937*t^2/52250 - 249969827*t/52250 + 23966417/2375)*hf
   norm_num at hh
 
-private lemma cell_2_20 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (52 - 16*z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (7/44 - z/11)*h0 + (-16/11)*hf
-  norm_num at hh
-
 private lemma cell_2_21 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-2*z:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (z/10 - 1/2)*h0 + (1/5)*hf
   norm_num at hh
@@ -818,14 +723,6 @@ private lemma cell_2_22 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_
 
 private lemma cell_2_23 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(6*z - 30) - 22*z + 80:ℝ)=0) (h1 : (16*t^8 + t^7*(112*z - 960) + t^6*(23680 - 4400*z) + t^5*(72400*z - 318320) + t^4*(2577680 - 649360*z) + t^3*(3446320*z - 12985600) + t^2*(40032000 - 10891440*z) + t*(19100800*z - 69462800) - 14396800*z + 52148800:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(367*z/167750 - 1327/167750) + t^6*(2061/6100 - 2851*z/30500) + t^5*(568781*z/335500 - 411089/67100) + t^4*(410551/6710 - 1136111*z/67100) + t^3*(6751031*z/67100 - 2439911/6710) + t^2*(863025/671 - 11936673*z/33550) + t*(46520237*z/67100 - 8410718/3355) - 350243*z/610 + 253329/122)*h0 + (t*(1327/1342000 - 367*z/1342000) + 479*z/536800 - 1721/536800)*h1 + (1468*t^8/83875 - 58229*t^7/83875 + 1928661*t^6/167750 - 1575319*t^5/15250 + 18309887*t^4/33550 - 28610894*t^3/16775 + 49572404*t^2/16775 - 76618043*t/33550 + 65547/305)*hf
-  norm_num at hh
-
-private lemma cell_2_24 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (122 - 34*z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (12/19 - 17*z/38)*h0 + (-289/19)*hf
-  norm_num at hh
-
-private lemma cell_2_25 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (40 - 12*z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (1/4 - 3*z/20)*h0 + (-9/5)*hf
   norm_num at hh
 
 private lemma cell_2_26 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (110 - 32*z:ℝ)=0) : False := by
@@ -868,28 +765,12 @@ private lemma cell_2_35 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(3*z/500 - 11/500) + t^6*(82/125 - 89*z/500) + t^5*(1119*z/500 - 1038/125) + t^4*(5787/100 - 1932*z/125) + t^3*(7903*z/125 - 1198/5) + t^2*(147033/250 - 76361*z/500) + t*(50203*z/250 - 98707/125) - 13778*z/125 + 111181/250)*h0 + (t*(11/4000 - 3*z/4000) + 3*z/2000 - 11/2000)*h1 + (-3*t^8/50 + 273*t^7/125 - 8643*t^6/250 + 38796*t^5/125 - 43101*t^4/25 + 302373*t^3/50 - 3256431*t^2/250 + 1959264*t/125 - 1002966/125)*hf
   norm_num at hh
 
-private lemma cell_2_36 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (4*z - 8:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/4 - 3/4)*h0 + (-1)*hf
-  norm_num at hh
-
 private lemma cell_2_37 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (10 - 2*z:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (z/10)*h0 + (1/5)*hf
   norm_num at hh
 
-private lemma cell_2_38 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-2*z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/10 - 1/2)*h0 + (1/5)*hf
-  norm_num at hh
-
 private lemma cell_2_39 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 - 4*t*z + 8*z - 10:ℝ)=0) (h1 : (16*t^8 - 208*t^7*z + t^6*(5840*z - 6000) + t^5*(92880 - 72720*z) + t^4*(518240*z - 701120) + t^3*(3115600 - 2265680*z) + t^2*(6022160*z - 8315200) + t*(12339200 - 8929200*z) + 5652000*z - 7811200:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(9*z/1000 - 33/1000) + t^6*(11/20 - 147*z/1000) + t^5*(223*z/250 - 177/50) + t^4*(53/5 - 17*z/8) + t^3*(-229*z/200 - 117/10) + t^2*(1739*z/100 - 63/5) + t*(1879/40 - 1839*z/50) + 137*z/5 - 153/4)*h0 + (t*(33/8000 - 9*z/8000) + 3*z/1600 - 11/1600)*h1 + (-99*t^8/500 + 63*t^7/10 - 11002*t^6/125 + 351867*t^5/500 - 350817*t^4/100 + 55509*t^3/5 - 1081157*t^2/50 + 2350459*t/100 - 108167/10)*hf
-  norm_num at hh
-
-private lemma cell_2_40 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (12 - 4*z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (1/2 - z/4)*h0 + (-1)*hf
-  norm_num at hh
-
-private lemma cell_2_41 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-2*z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/10 - 1/2)*h0 + (1/5)*hf
   norm_num at hh
 
 private lemma cell_2_42 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_hn1 : t-(5 - z)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (20 - 12*z:ℝ)=0) : False := by
@@ -982,32 +863,24 @@ private lemma cell_2_63 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (_hn0 : t-(1)≠0) (_
   have hh : (1:ℝ)=0 := by linear_combination (-1/10)*h0 + (1/2400 - z/4000)*h1 + (3*t/5 - 3)*hf
   norm_num at hh
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_0 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 0) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_0 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 14*z + 20:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_1 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 1) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_1 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 12*z + 12:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_2 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 2) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_2 z t hf hn0 hn1 hn2 hn3
   · have hr : (6*z^2 - 30*z + 32:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-6)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_3 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 3) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_3 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z - 14*t + 2*z^2 - 16*z + 32:ℝ)=0 := by
@@ -1017,32 +890,24 @@ private lemma row_2_3 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(48*t^7 - 48*t^6*z^2 + 128*t^6*z - 1344*t^6 + 16*t^5*z^4 + 32*t^5*z^3 + 512*t^5*z^2 - 2384*t^5*z + 15952*t^5 - 112*t^4*z^5 + 736*t^4*z^4 - 3712*t^4*z^3 + 4656*t^4*z^2 + 14720*t^4*z - 104448*t^4 + 16*t^3*z^7 - 64*t^3*z^6 + 960*t^3*z^5 - 8608*t^3*z^4 + 42944*t^3*z^3 - 86912*t^3*z^2 - 19120*t^3*z + 407472*t^3 - 48*t^2*z^8 + 560*t^2*z^7 - 3744*t^2*z^6 + 12640*t^2*z^5 - 208*t^2*z^4 - 154576*t^2*z^3 + 434976*t^2*z^2 - 140768*t^2*z - 940896*t^2 + 32*t*z^9 - 176*t*z^8 - 1520*t*z^7 + 21328*t*z^6 - 100544*t*z^5 + 188624*t*z^4 + 110304*t*z^3 - 899744*t*z^2 + 571648*t*z + 1163696*t - 192*z^9 + 2816*z^8 - 15248*z^7 + 27616*z^6 + 54624*z^5 - 279648*z^4 + 175120*z^3 + 601696*z^2 - 589024*z - 581760)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_4 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 4) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
-  apply cell_2_4 z t hf hn0 hn1 hn2 hn3
+  apply cell_2_1 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 12*z + 12:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_5 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 5) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_5 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*z^3 + 24*z^2 - 90*z + 100:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2*z - 14)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_6 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 6) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_6 z t hf hn0 hn1 hn2 hn3
   · have hr : (-16*t*z^10 + 464*t*z^9 - 5696*t*z^8 + 38464*t*z^7 - 155616*t*z^6 + 386400*t*z^5 - 584000*t*z^4 + 520000*t*z^3 - 250000*t*z^2 + 50000*t*z:ℝ)=0 := by
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(16*t*z^8 - 384*t*z^7 + 3696*t*z^6 - 18064*t*z^5 + 46816*t*z^4 - 62000*t*z^3 + 39920*t*z^2 - 10400*t*z - 1600*t)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_7 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 7) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_7 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z^2 - 12*t*z + 10*t:ℝ)=0 := by
@@ -1052,29 +917,21 @@ private lemma row_2_7 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^7 + 96*t^6*z - 640*t^6 - 336*t^5*z^2 + 2384*t^5*z + 4528*t^5 + 16*t^4*z^4 + 512*t^4*z^3 - 4992*t^4*z^2 - 3296*t^4*z - 20240*t^4 + 16*t^3*z^6 - 352*t^3*z^5 + 1760*t^3*z^4 + 528*t^3*z^3 + 1024*t^3*z^2 + 15840*t^3*z + 37280*t^3 - 32*t^2*z^7 + 688*t^2*z^6 - 4576*t^2*z^5 + 9184*t^2*z^4 - 6032*t^2*z^3 - 6240*t^2*z^2 - 8640*t^2*z - 38000*t^2 + 32*t*z^8 - 768*t*z^7 + 6736*t*z^6 - 27008*t*z^5 + 57696*t*z^4 - 68080*t*z^3 + 43120*t*z^2 - 6000*t*z + 14400*t + 32*z^8 - 480*z^7 + 2352*z^6 - 5120*z^5 + 5200*z^4 - 2000*z^3)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_8 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 8) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
-  apply cell_2_8 z t hf hn0 hn1 hn2 hn3
+  apply cell_2_2 z t hf hn0 hn1 hn2 hn3
   · have hr : (6*z^2 - 30*z + 32:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-6)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_9 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 9) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_9 z t hf hn0 hn1 hn2 hn3
   · have hr : (-16*t*z^10 + 464*t*z^9 - 5696*t*z^8 + 38464*t*z^7 - 155616*t*z^6 + 386400*t*z^5 - 584000*t*z^4 + 520000*t*z^3 - 250000*t*z^2 + 50000*t*z:ℝ)=0 := by
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(16*t*z^8 - 384*t*z^7 + 3696*t*z^6 - 18064*t*z^5 + 46816*t*z^4 - 62000*t*z^3 + 39920*t*z^2 - 10400*t*z - 1600*t)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_10 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (_hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 10) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : ((0:ℝ):ℝ)=0 := by
   apply cell_2_10 z t hf hn0 hn1 hn2 hn3
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_11 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 11) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_11 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z^2 + 10*t*z - 20*t + 8*z^2 - 40*z + 50:ℝ)=0 := by
@@ -1084,8 +941,6 @@ private lemma row_2_11 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^7 - 96*t^6*z + 32*t^6 - 336*t^5*z^2 + 1840*t^5*z + 4640*t^5 + 16*t^4*z^4 - 896*t^4*z^3 + 7744*t^4*z^2 - 10144*t^4*z - 66160*t^4 + 16*t^3*z^6 - 224*t^3*z^5 - 96*t^3*z^4 + 13904*t^3*z^3 - 58656*t^3*z^2 - 25920*t^3*z + 428880*t^3 + 32*t^2*z^7 - 624*t^2*z^6 + 3616*t^2*z^5 + 1728*t^2*z^4 - 78320*t^2*z^3 + 140960*t^2*z^2 + 522400*t^2*z - 1562800*t^2 + 32*t*z^8 - 736*t*z^7 + 6208*t*z^6 - 19936*t*z^5 - 9056*t*z^4 + 143360*t*z^3 + 234080*t*z^2 - 2186400*t*z + 3197600*t + 32*z^8 - 960*z^7 + 11872*z^6 - 76000*z^5 + 247680*z^4 - 232800*z^3 - 962400*z^2 + 3152000*z - 2928000)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_12 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 12) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_12 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z - 14*t + 2*z^2 - 16*z + 32:ℝ)=0 := by
@@ -1095,8 +950,6 @@ private lemma row_2_12 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-80*t^7 - 144*t^6*z^2 - 16*t^6*z + 1472*t^6 - 112*t^5*z^4 + 64*t^5*z^3 + 2512*t^5*z^2 + 1328*t^5*z - 12112*t^5 - 32*t^4*z^6 - 128*t^4*z^5 + 2064*t^4*z^4 + 576*t^4*z^3 - 20480*t^4*z^2 - 19072*t^4*z + 55632*t^4 - 112*t^3*z^7 + 704*t^3*z^6 + 1440*t^3*z^5 - 10592*t^3*z^4 - 26000*t^3*z^3 + 103056*t^3*z^2 + 119920*t^3*z - 146208*t^3 - 112*t^2*z^8 + 976*t^2*z^7 + 672*t^2*z^6 - 25280*t^2*z^5 + 38448*t^2*z^4 + 166048*t^2*z^3 - 300384*t^2*z^2 - 400496*t^2*z + 197712*t^2 - 32*t*z^9 + 80*t*z^8 + 4576*t*z^7 - 43312*t*z^6 + 139312*t*z^5 - 66944*t*z^4 - 464592*t*z^3 + 453168*t*z^2 + 708896*t*z - 75360*t - 128*z^9 + 2624*z^8 - 21632*z^7 + 87104*z^6 - 147776*z^5 - 61952*z^4 + 494016*z^3 - 182592*z^2 - 575360*z - 62336)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_13 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 13) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_13 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z^2 - 12*t*z + 10*t:ℝ)=0 := by
@@ -1106,8 +959,6 @@ private lemma row_2_13 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^7 + 96*t^6*z - 640*t^6 - 336*t^5*z^2 + 2384*t^5*z + 4528*t^5 + 16*t^4*z^4 + 512*t^4*z^3 - 4992*t^4*z^2 - 3296*t^4*z - 20240*t^4 + 16*t^3*z^6 - 352*t^3*z^5 + 1760*t^3*z^4 + 528*t^3*z^3 + 1024*t^3*z^2 + 15840*t^3*z + 37280*t^3 - 32*t^2*z^7 + 688*t^2*z^6 - 4576*t^2*z^5 + 9184*t^2*z^4 - 6032*t^2*z^3 - 6240*t^2*z^2 - 8640*t^2*z - 38000*t^2 + 32*t*z^8 - 768*t*z^7 + 6736*t*z^6 - 27008*t*z^5 + 57696*t*z^4 - 68080*t*z^3 + 43120*t*z^2 - 6000*t*z + 14400*t + 32*z^8 - 480*z^7 + 2352*z^6 - 5120*z^5 + 5200*z^4 - 2000*z^3)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_14 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 14) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_14 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z^2 + 10*t*z - 20*t + 8*z^2 - 40*z + 50:ℝ)=0 := by
@@ -1117,8 +968,6 @@ private lemma row_2_14 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^7 - 96*t^6*z + 32*t^6 - 336*t^5*z^2 + 1840*t^5*z + 4640*t^5 + 16*t^4*z^4 - 896*t^4*z^3 + 7744*t^4*z^2 - 10144*t^4*z - 66160*t^4 + 16*t^3*z^6 - 224*t^3*z^5 - 96*t^3*z^4 + 13904*t^3*z^3 - 58656*t^3*z^2 - 25920*t^3*z + 428880*t^3 + 32*t^2*z^7 - 624*t^2*z^6 + 3616*t^2*z^5 + 1728*t^2*z^4 - 78320*t^2*z^3 + 140960*t^2*z^2 + 522400*t^2*z - 1562800*t^2 + 32*t*z^8 - 736*t*z^7 + 6208*t*z^6 - 19936*t*z^5 - 9056*t*z^4 + 143360*t*z^3 + 234080*t*z^2 - 2186400*t*z + 3197600*t + 32*z^8 - 960*z^7 + 11872*z^6 - 76000*z^5 + 247680*z^4 - 232800*z^3 - 962400*z^2 + 3152000*z - 2928000)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_15 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 15) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_15 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 + 8*t*z - 40*t + 2*z^2 - 20*z + 50:ℝ)=0 := by
@@ -1128,32 +977,24 @@ private lemma row_2_15 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 + 16*t^7*z^3 + 64*t^7*z^2 - 3440*t^7*z + 20080*t^7 + 64*t^6*z^4 - 1168*t^6*z^3 + 5344*t^6*z^2 + 16080*t^6*z - 164720*t^6 - 48*t^5*z^5 - 240*t^5*z^4 + 11904*t^5*z^3 - 69616*t^5*z^2 + 4320*t^5*z + 811280*t^5 - 80*t^4*z^6 + 1472*t^4*z^5 - 4304*t^4*z^4 - 61648*t^4*z^3 + 425920*t^4*z^2 - 369760*t^4*z - 2610400*t^4 + 32*t^3*z^7 + 496*t^3*z^6 - 12160*t^3*z^5 + 51504*t^3*z^4 + 164288*t^3*z^3 - 1504320*t^3*z^2 + 1746560*t^3*z + 5556400*t^3 + 32*t^2*z^8 - 304*t^2*z^7 - 4240*t^2*z^6 + 70064*t^2*z^5 - 292992*t^2*z^4 - 73120*t^2*z^3 + 3044960*t^2*z^2 - 3949600*t^2*z - 7542800*t^2 - 320*t*z^8 + 3600*t*z^7 - 720*t*z^6 - 146640*t*z^5 + 672240*t*z^4 - 420960*t*z^3 - 3268000*t*z^2 + 4570800*t*z + 5894000*t - 160*z^9 + 2880*z^8 - 19520*z^7 + 49680*z^6 + 54880*z^5 - 525360*z^4 + 550800*z^3 + 1420800*z^2 - 2180000*z - 2004000)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_16 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 16) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_16 z t hf hn0 hn1 hn2 hn3
   · have hr : (-4*z^3 + 52*z^2 - 220*z + 300:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(4*z - 32)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_17 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 17) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_17 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*z^3 + 26*z^2 - 106*z + 132:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2*z - 16)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_18 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 18) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_18 z t hf hn0 hn1 hn2 hn3
   · have hr : (-6*z^3 + 76*z^2 - 294*z + 352:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(6*z - 46)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_19 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 19) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_19 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z^2 + 20*t*z - 54*t - 4*z^3 + 54*z^2 - 240*z + 352:ℝ)=0 := by
@@ -1163,32 +1004,24 @@ private lemma row_2_19 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(112*t^7 - 288*t^6*z^2 + 2688*t^6*z - 11040*t^6 + 320*t^5*z^4 - 5312*t^5*z^3 + 43552*t^5*z^2 - 190304*t^5*z + 416256*t^5 - 128*t^4*z^6 + 3072*t^4*z^5 - 41584*t^4*z^4 + 344128*t^4*z^3 - 1768768*t^4*z^2 + 5375136*t^4*z - 8236336*t^4 + 4176*t^3*z^6 - 99808*t^3*z^5 + 1136272*t^3*z^4 - 7647008*t^3*z^3 + 31750544*t^3*z^2 - 77864096*t^3*z + 94244944*t^3 + 32*t^2*z^8 - 864*t^2*z^7 - 40208*t^2*z^6 + 1132928*t^2*z^5 - 12542144*t^2*z^4 + 77429488*t^2*z^3 - 286284608*t^2*z^2 + 612496352*t^2*z - 628709808*t^2 - 592*t*z^8 + 15776*t*z^7 + 85168*t*z^6 - 5172464*t*z^5 + 60962368*t*z^4 - 366589936*t*z^3 + 1271694224*t*z^2 - 2489391808*t*z + 2272475104*t + 2496*z^8 - 66304*z^7 + 233088*z^6 + 7621312*z^5 - 107591168*z^4 + 658106880*z^3 - 2215430976*z^2 + 4097039232*z - 3440541632)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_20 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 20) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
-  apply cell_2_20 z t hf hn0 hn1 hn2 hn3
+  apply cell_2_17 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*z^3 + 26*z^2 - 106*z + 132:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2*z - 16)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_21 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 21) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_21 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*z^3 + 22*z^2 - 72*z + 60:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2*z - 12)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_22 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 22) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_22 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*z^3 + 34*z^2 - 142*z + 160:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2*z - 24)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_23 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 23) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_23 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 6*t*z - 30*t - 2*z^3 + 26*z^2 - 112*z + 160:ℝ)=0 := by
@@ -1198,32 +1031,24 @@ private lemma row_2_23 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(48*t^7 - 48*t^6*z^2 + 480*t^6*z - 3104*t^6 + 16*t^5*z^4 - 304*t^5*z^3 + 4016*t^5*z^2 - 24736*t^5*z + 82416*t^5 + 16*t^4*z^5 - 1056*t^4*z^4 + 15488*t^4*z^3 - 123376*t^4*z^2 + 534112*t^4*z - 1185984*t^4 + 64*t^3*z^6 - 1872*t^3*z^5 + 33472*t^3*z^4 - 327488*t^3*z^3 + 1880192*t^3*z^2 - 6166256*t^3*z + 10101680*t^3 - 16*t^2*z^7 - 960*t^2*z^6 + 30736*t^2*z^5 - 426016*t^2*z^4 + 3300176*t^2*z^3 - 15152304*t^2*z^2 + 39944592*t^2*z - 51262400*t^2 - 80*t*z^8 + 2192*t*z^7 - 15888*t*z^6 - 69680*t*z^5 + 1966448*t*z^4 - 15052560*t*z^3 + 61012032*t*z^2 - 136690400*t*z + 143899440*t + 480*z^8 - 12576*z^7 + 116144*z^6 - 306240*z^5 - 2438128*z^4 + 24507056*z^3 - 95758912*z^2 + 191761600*z - 172354240)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_24 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 24) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
-  apply cell_2_24 z t hf hn0 hn1 hn2 hn3
+  apply cell_2_18 z t hf hn0 hn1 hn2 hn3
   · have hr : (-6*z^3 + 76*z^2 - 294*z + 352:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(6*z - 46)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_25 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 25) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
-  apply cell_2_25 z t hf hn0 hn1 hn2 hn3
+  apply cell_2_22 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*z^3 + 34*z^2 - 142*z + 160:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2*z - 24)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_26 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 26) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_26 z t hf hn0 hn1 hn2 hn3
   · have hr : (-10*z^3 + 110*z^2 - 382*z + 410:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(10*z - 60)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_27 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 27) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_27 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z^2 + 28*t*z - 60*t - 6*z^3 + 80*z^2 - 322*z + 410:ℝ)=0 := by
@@ -1233,8 +1058,6 @@ private lemma row_2_27 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(176*t^7 - 720*t^6*z^2 + 5040*t^6*z - 16320*t^6 + 1296*t^5*z^4 - 16848*t^5*z^3 + 109344*t^5*z^2 - 370128*t^5*z + 620256*t^5 - 864*t^4*z^6 + 16416*t^4*z^5 - 175664*t^4*z^4 + 1144032*t^4*z^3 - 4625760*t^4*z^2 + 10928224*t^4*z - 12697104*t^4 + 28864*t^3*z^6 - 548496*t^3*z^5 + 4966528*t^3*z^4 - 26484608*t^3*z^3 + 86720656*t^3*z^2 - 165757984*t^3*z + 151795520*t^3 + 96*t^2*z^8 - 2304*t^2*z^7 - 335872*t^2*z^6 + 6696816*t^2*z^5 - 57703968*t^2*z^4 + 280910112*t^2*z^3 - 818371152*t^2*z^2 + 1365775392*t^2*z - 1061238560*t^2 - 1712*t*z^8 + 41088*t*z^7 + 1559792*t*z^6 - 35238928*t*z^5 + 302246112*t*z^4 - 1406233136*t*z^3 + 3817885424*t*z^2 - 5817570720*t*z + 4021348480*t + 7392*z^8 - 177408*z^7 - 2259680*z^6 + 67100640*z^5 - 591300160*z^4 + 2698835168*z^3 - 7016376352*z^2 + 10044629440*z - 6379027840)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_28 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 28) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_28 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z^2 + 20*t*z - 54*t - 4*z^3 + 54*z^2 - 240*z + 352:ℝ)=0 := by
@@ -1244,8 +1067,6 @@ private lemma row_2_28 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^7 - 336*t^6*z - 3808*t^6 - 2928*t^5*z^2 - 11872*t^5*z + 195904*t^5 + 16*t^4*z^4 - 13744*t^4*z^3 + 12144*t^4*z^2 + 977920*t^4*z - 4366016*t^4 + 16*t^3*z^6 - 64*t^3*z^5 - 36688*t^3*z^4 + 163248*t^3*z^3 + 2638816*t^3*z^2 - 22593888*t^3*z + 55031744*t^3 + 112*t^2*z^7 - 1328*t^2*z^6 - 48784*t^2*z^5 + 341824*t^2*z^4 + 4799824*t^2*z^3 - 61520736*t^2*z^2 + 254803104*t^2*z - 410441600*t^2 + 176*t*z^8 - 2208*t*z^7 - 33872*t*z^6 + 252928*t*z^5 + 6473472*t*z^4 - 95756224*t*z^3 + 535499488*t*z^2 - 1452783408*t*z + 1703730672*t + 1760*z^8 - 49296*z^7 + 317280*z^6 + 3280960*z^5 - 64854560*z^4 + 452445136*z^3 - 1676623104*z^2 + 3367075680*z - 3054509280)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_29 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 29) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_29 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 6*t*z - 30*t - 2*z^3 + 26*z^2 - 112*z + 160:ℝ)=0 := by
@@ -1255,8 +1076,6 @@ private lemma row_2_29 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-80*t^7 - 144*t^6*z^2 - 560*t^6*z + 1952*t^6 - 112*t^5*z^4 - 752*t^5*z^3 + 3952*t^5*z^2 + 18624*t^5*z - 18704*t^5 - 32*t^4*z^6 - 640*t^4*z^5 + 2320*t^4*z^4 + 23648*t^4*z^3 - 39200*t^4*z^2 - 274432*t^4*z + 48016*t^4 - 224*t^3*z^7 - 304*t^3*z^6 + 15808*t^3*z^5 - 3232*t^3*z^4 - 310352*t^3*z^3 + 105056*t^3*z^2 + 2238880*t^3*z + 595040*t^3 - 544*t^2*z^8 + 3296*t^2*z^7 + 20432*t^2*z^6 - 142080*t^2*z^5 - 232800*t^2*z^4 + 2043984*t^2*z^3 + 906928*t^2*z^2 - 10474448*t^2*z - 6046160*t^2 - 544*t*z^9 + 5664*t*z^8 + 3712*t*z^7 - 216208*t*z^6 + 503840*t*z^5 + 1931312*t*z^4 - 6438720*t*z^3 - 7494512*t*z^2 + 26300000*t*z + 22588960*t - 192*z^10 + 2592*z^9 - 3840*z^8 - 99136*z^7 + 536400*z^6 - 133856*z^5 - 4855824*z^4 + 6979472*z^3 + 16805088*z^2 - 27537280*z - 32152640)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_30 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 30) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_30 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z^2 + 28*t*z - 60*t - 6*z^3 + 80*z^2 - 322*z + 410:ℝ)=0 := by
@@ -1266,8 +1085,6 @@ private lemma row_2_30 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(48*t^7 - 48*t^6*z^2 + 1184*t^6*z - 8256*t^6 + 16*t^5*z^4 - 976*t^5*z^3 + 16640*t^5*z^2 - 119456*t^5*z + 360256*t^5 + 272*t^4*z^5 - 10016*t^4*z^4 + 147968*t^4*z^3 - 1112400*t^4*z^2 + 4381760*t^4*z - 7895424*t^4 - 32*t^3*z^7 + 2384*t^3*z^6 - 63120*t^3*z^5 + 855824*t^3*z^4 - 6698512*t^3*z^3 + 31117744*t^3*z^2 - 81961888*t^3*z + 101525760*t^3 - 192*t^2*z^8 + 10160*t^2*z^7 - 234288*t^2*z^6 + 3071824*t^2*z^5 - 25101616*t^2*z^4 + 131560736*t^2*z^3 - 435748656*t^2*z^2 + 848868832*t^2*z - 784307040*t^2 - 352*t*z^9 + 18496*t*z^8 - 431840*t*z^7 + 5880640*t*z^6 - 51525680*t*z^5 + 301873472*t*z^4 - 1186928496*t*z^3 + 3040049680*t*z^2 - 4664665520*t*z + 3396362000*t - 192*z^10 + 11232*z^9 - 288832*z^8 + 4330192*z^7 - 42133280*z^6 + 279227232*z^5 - 1281769152*z^4 + 4043431312*z^3 - 8444127392*z^2 + 10663322720*z - 6370626240)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_31 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 31) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_31 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 - 4*t*z^2 + 44*t*z - 120*t - 4*z^3 + 56*z^2 - 262*z + 410:ℝ)=0 := by
@@ -1277,32 +1094,24 @@ private lemma row_2_31 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 - 112*t^7*z^3 + 2496*t^7*z^2 - 20080*t^7*z + 65520*t^7 - 288*t^6*z^4 + 9456*t^6*z^3 - 115200*t^6*z^2 + 652720*t^6*z - 1632400*t^6 - 320*t^5*z^5 + 16608*t^5*z^4 - 299408*t^5*z^3 + 2581552*t^5*z^2 - 11355040*t^5*z + 22829840*t^5 - 112*t^4*z^6 + 13280*t^4*z^5 - 381328*t^4*z^4 + 4894064*t^4*z^3 - 32975584*t^4*z^2 + 118424640*t^4*z - 197200480*t^4 + 48*t^3*z^7 + 2768*t^3*z^6 - 214832*t^3*z^5 + 4510768*t^3*z^4 - 45730032*t^3*z^3 + 253843648*t^3*z^2 - 768071760*t^3*z + 1081798160*t^3 + 32*t^2*z^8 - 1696*t^2*z^7 - 19408*t^2*z^6 + 1676560*t^2*z^5 - 29122512*t^2*z^4 + 247300000*t^2*z^3 - 1169890848*t^2*z^2 + 3049037520*t^2*z - 3691673360*t^2 - 592*t*z^8 + 19760*t*z^7 - 8560*t*z^6 - 6143024*t*z^5 + 97144416*t*z^4 - 720988928*t*z^3 + 2980885344*t*z^2 - 6807497520*t*z + 7180879280*t + 2496*z^8 - 69504*z^7 + 307408*z^6 + 8153376*z^5 - 130243600*z^4 + 876453200*z^3 - 3234327712*z^2 + 6566296480*z - 6105427840)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_32 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 32) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_32 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*z^2 + 10*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_33 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 33) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_33 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*z^3 + 18*z^2 - 46*z + 32:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2*z - 8)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_34 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 34) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_34 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^3 - 12*z^2 + 16*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2 - 2*z)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_35 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 35) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_35 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z^2 - 10*t*z - 4*t - 4*z^2 + 20*z + 2:ℝ)=0 := by
@@ -1312,32 +1121,24 @@ private lemma row_2_35 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^7 + 48*t^6*z + 224*t^6 - 48*t^5*z^2 - 896*t^5*z + 320*t^5 + 16*t^4*z^4 - 176*t^4*z^3 + 1648*t^4*z^2 + 4928*t^4*z - 24256*t^4 + 16*t^3*z^6 - 320*t^3*z^5 + 2160*t^3*z^4 - 5872*t^3*z^3 - 2976*t^3*z^2 - 9984*t^3*z + 197664*t^3 - 16*t^2*z^7 + 144*t^2*z^6 + 1072*t^2*z^5 - 15936*t^2*z^4 + 61072*t^2*z^3 - 58720*t^2*z^2 + 14944*t^2*z - 758080*t^2 - 16*t*z^8 + 512*t*z^7 - 5744*t*z^6 + 27104*t*z^5 - 42272*t*z^4 - 51712*t*z^3 + 141056*t*z^2 + 8784*t*z + 1445360*t + 32*z^8 - 1008*z^7 + 11776*z^6 - 63232*z^5 + 154176*z^4 - 122832*z^3 - 36480*z^2 - 53824*z - 1103616)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_36 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 36) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
-  apply cell_2_36 z t hf hn0 hn1 hn2 hn3
+  apply cell_2_33 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*z^3 + 18*z^2 - 46*z + 32:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2*z - 8)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_37 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 37) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_37 z t hf hn0 hn1 hn2 hn3
   · have hr : (-6*z^3 + 60*z^2 - 182*z + 160:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(6*z - 30)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_38 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 38) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
-  apply cell_2_38 z t hf hn0 hn1 hn2 hn3
+  apply cell_2_21 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^3 - 8*z^2 - 2*z + 10:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2*z - 2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_39 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 39) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_39 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 4*t*z^2 - 24*t*z + 20*t - 2*z^3 + 14*z^2 - 22*z + 10:ℝ)=0 := by
@@ -1347,32 +1148,24 @@ private lemma row_2_39 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-80*t^7 - 144*t^6*z^2 + 1616*t^6*z - 2080*t^6 - 112*t^5*z^4 + 2512*t^5*z^3 - 15920*t^5*z^2 + 21920*t^5*z + 12656*t^5 - 32*t^4*z^6 + 1408*t^4*z^5 - 18672*t^4*z^4 + 95712*t^4*z^3 - 165344*t^4*z^2 + 68672*t^4*z - 165744*t^4 + 224*t^3*z^7 - 6736*t^3*z^6 + 73248*t^3*z^5 - 353312*t^3*z^4 + 739984*t^3*z^3 - 684096*t^3*z^2 + 527584*t^3*z + 553920*t^3 - 544*t^2*z^8 + 14560*t^2*z^7 - 149040*t^2*z^6 + 730240*t^2*z^5 - 1787040*t^2*z^4 + 2310160*t^2*z^3 - 1859856*t^2*z^2 + 221872*t^2*z - 1773840*t^2 + 544*t*z^9 - 14080*t*z^8 + 143680*t*z^7 - 736720*t*z^6 + 2045344*t*z^5 - 3275792*t*z^4 + 3269760*t*z^3 - 1706448*t*z^2 + 1304000*t*z + 2379840*t - 192*z^10 + 4960*z^9 - 51616*z^8 + 279232*z^7 - 860560*z^6 + 1613056*z^5 - 1944848*z^4 + 1460784*z^3 - 841152*z^2 - 232640*z - 1586240)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_40 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 40) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
-  apply cell_2_40 z t hf hn0 hn1 hn2 hn3
+  apply cell_2_34 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^3 - 12*z^2 + 16*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2 - 2*z)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_41 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 41) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
-  apply cell_2_41 z t hf hn0 hn1 hn2 hn3
+  apply cell_2_21 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^3 - 8*z^2 - 2*z + 10:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2*z - 2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_42 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 42) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_42 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^3 - 12*z^2 + 8*z + 10:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(2 - 2*z)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_43 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 43) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_43 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 10*t + 2*z^3 - 12*z^2 + 18*z + 10:ℝ)=0 := by
@@ -1382,8 +1175,6 @@ private lemma row_2_43 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(48*t^7 - 48*t^6*z^2 - 224*t^6*z - 1536*t^6 + 16*t^5*z^4 + 368*t^5*z^3 + 224*t^5*z^2 + 6240*t^5*z + 21056*t^5 - 240*t^4*z^5 + 224*t^4*z^4 - 5632*t^4*z^3 + 2288*t^4*z^2 - 67136*t^4*z - 159744*t^4 + 32*t^3*z^7 + 560*t^3*z^6 - 2064*t^3*z^5 + 12080*t^3*z^4 + 5712*t^3*z^3 + 6288*t^3*z^2 + 356416*t^3*z + 720960*t^3 - 192*t^2*z^8 + 944*t^2*z^7 - 6960*t^2*z^6 + 30928*t^2*z^5 - 130032*t^2*z^4 + 188896*t^2*z^3 - 240304*t^2*z^2 - 959328*t^2*z - 1932000*t^2 + 352*t*z^9 - 3296*t*z^8 + 17280*t*z^7 - 46432*t*z^6 + 42160*t*z^5 + 226752*t*z^4 - 657808*t*z^3 + 915024*t*z^2 + 1209040*t*z + 2839280*t - 192*z^10 + 1696*z^9 - 3296*z^8 - 28240*z^7 + 195552*z^6 - 532736*z^5 + 596576*z^4 - 2224*z^3 - 684672*z^2 - 601600*z - 1753440)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_44 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 44) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_44 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z^2 - 10*t*z - 4*t - 4*z^2 + 20*z + 2:ℝ)=0 := by
@@ -1393,8 +1184,6 @@ private lemma row_2_44 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-144*t^7 - 480*t^6*z^2 + 1632*t^6*z + 2656*t^6 - 704*t^5*z^4 + 5312*t^5*z^3 - 4768*t^5*z^2 - 18400*t^5*z - 25152*t^5 - 384*t^4*z^6 + 4480*t^4*z^5 - 12528*t^4*z^4 - 17728*t^4*z^3 + 52544*t^4*z^2 + 108832*t^4*z + 139344*t^4 + 1744*t^3*z^6 - 23712*t^3*z^5 + 90064*t^3*z^4 - 18848*t^3*z^3 - 195568*t^3*z^2 - 398816*t^3*z - 463216*t^3 + 96*t^2*z^8 - 1984*t^2*z^7 + 13584*t^2*z^6 - 25376*t^2*z^5 - 40480*t^2*z^4 - 64816*t^2*z^3 + 518880*t^2*z^2 + 831936*t^2*z + 879088*t^2 - 272*t*z^8 + 6080*t*z^7 - 52080*t*z^6 + 208336*t*z^5 - 399136*t*z^4 + 548016*t*z^3 - 858672*t*z^2 - 884384*t*z - 785472*t + 192*z^8 - 4608*z^7 + 43328*z^6 - 199104*z^5 + 460928*z^4 - 571456*z^3 + 532544*z^2 + 323200*z + 10496)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_45 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 45) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_45 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 4*t*z^2 - 24*t*z + 20*t - 2*z^3 + 14*z^2 - 22*z + 10:ℝ)=0 := by
@@ -1404,8 +1193,6 @@ private lemma row_2_45 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-208*t^7 - 1008*t^6*z^2 + 5184*t^6*z - 1824*t^6 - 2160*t^5*z^4 + 22032*t^5*z^3 - 66768*t^5*z^2 + 49056*t^5*z - 12624*t^5 - 1728*t^4*z^6 + 26352*t^4*z^5 - 146144*t^4*z^4 + 335904*t^4*z^3 - 254928*t^4*z^2 + 59968*t^4*z - 3744*t^4 + 3136*t^3*z^6 - 63696*t^3*z^5 + 447232*t^3*z^4 - 1326464*t^3*z^3 + 1576768*t^3*z^2 - 824560*t^3*z + 232880*t^3 + 192*t^2*z^8 - 4272*t^2*z^7 + 37280*t^2*z^6 - 141552*t^2*z^5 + 87552*t^2*z^4 + 776304*t^2*z^3 - 1533744*t^2*z^2 + 993552*t^2*z - 490400*t^2 - 272*t*z^8 + 6960*t*z^7 - 71536*t*z^6 + 374480*t*z^5 - 1017456*t*z^4 + 1262224*t*z^3 - 670912*t*z^2 + 247680*t*z + 457360*t + 96*z^8 - 2784*z^7 + 32368*z^6 - 193344*z^5 + 629840*z^4 - 1090960*z^3 + 974528*z^2 - 600320*z - 327040)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_46 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 46) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_46 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 10*t + 2*z^3 - 12*z^2 + 18*z + 10:ℝ)=0 := by
@@ -1415,8 +1202,6 @@ private lemma row_2_46 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-80*t^7 - 144*t^6*z^2 + 528*t^6*z + 1728*t^6 - 112*t^5*z^4 + 880*t^5*z^3 + 352*t^5*z^2 - 6992*t^5*z - 17184*t^5 - 32*t^4*z^6 + 384*t^4*z^5 - 496*t^4*z^4 - 5600*t^4*z^3 + 128*t^4*z^2 + 42720*t^4*z + 97136*t^4 + 192*t^3*z^6 - 2320*t^3*z^5 + 5824*t^3*z^4 + 10240*t^3*z^3 + 16976*t^3*z^2 - 148448*t^3*z - 329600*t^3 + 32*t^2*z^8 - 672*t^2*z^7 + 5152*t^2*z^6 - 17680*t^2*z^5 + 30400*t^2*z^4 - 32384*t^2*z^3 - 96848*t^2*z^2 + 290432*t^2*z + 664320*t^2 - 112*t*z^8 + 2336*t*z^7 - 18608*t*z^6 + 69424*t*z^5 - 115904*t*z^4 + 30896*t*z^3 + 239600*t*z^2 - 292480*t*z - 730400*t + 96*z^8 - 1984*z^7 + 15648*z^6 - 56864*z^5 + 83200*z^4 + 19680*z^3 - 184992*z^2 + 84480*z + 338560)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_47 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 47) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_47 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 + 4*t*z^2 - 16*t*z - 20*t - 6*z^2 + 28*z + 10:ℝ)=0 := by
@@ -1426,8 +1211,6 @@ private lemma row_2_47 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 + 144*t^7*z^3 - 1984*t^7*z^2 + 7440*t^7*z + 1520*t^7 - 480*t^6*z^4 + 5840*t^6*z^3 - 13760*t^6*z^2 - 49200*t^6*z + 94800*t^6 + 704*t^5*z^5 - 6816*t^5*z^4 - 3280*t^5*z^3 + 144432*t^5*z^2 - 3680*t^5*z - 819760*t^5 - 368*t^4*z^6 + 1120*t^4*z^5 + 32560*t^4*z^4 - 141168*t^4*z^3 - 336864*t^4*z^2 + 812000*t^4*z + 3270720*t^4 - 80*t^3*z^7 + 3344*t^3*z^6 - 31280*t^3*z^5 + 41456*t^3*z^4 + 346192*t^3*z^3 + 191488*t^3*z^2 - 3028880*t^3*z - 7302640*t^3 + 96*t^2*z^8 - 1792*t^2*z^7 + 8784*t^2*z^6 + 17008*t^2*z^5 - 154288*t^2*z^4 - 236800*t^2*z^3 + 282432*t^2*z^2 + 5227920*t^2*z + 9052240*t^2 - 272*t*z^8 + 5968*t*z^7 - 47888*t*z^6 + 158032*t*z^5 - 163328*t*z^4 + 233184*t*z^3 - 532896*t*z^2 - 4420880*t*z - 5334320*t + 192*z^8 - 4608*z^7 + 42320*z^6 - 180960*z^5 + 349040*z^4 - 323632*z^3 + 311648*z^2 + 1419040*z + 796160)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_48 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 48) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_48 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 + 2*t*z^2 - 12*t*z + 10*t:ℝ)=0 := by
@@ -1437,8 +1220,6 @@ private lemma row_2_48 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 + 16*t^7*z^3 - 320*t^7*z^2 + 2320*t^7*z - 6800*t^7 + 64*t^6*z^4 - 880*t^6*z^3 + 3424*t^6*z^2 + 240*t^6*z - 18320*t^6 - 48*t^5*z^5 + 912*t^5*z^4 - 6240*t^5*z^3 + 16784*t^5*z^2 - 5760*t^5*z - 31120*t^5 - 80*t^4*z^6 + 896*t^4*z^5 - 1424*t^4*z^4 - 15280*t^4*z^3 + 60928*t^4*z^2 - 51520*t^4*z - 15040*t^4 + 32*t^3*z^7 - 464*t^3*z^6 + 1472*t^3*z^5 + 8496*t^3*z^4 - 68512*t^3*z^3 + 163008*t^3*z^2 - 139360*t^3*z + 25360*t^3 + 32*t^2*z^8 - 112*t^2*z^7 - 3184*t^2*z^6 + 28688*t^2*z^5 - 92544*t^2*z^4 + 122816*t^2*z^3 - 40768*t^2*z^2 - 31360*t^2*z + 13840*t^2 - 128*t*z^8 + 2544*t*z^7 - 20496*t*z^6 + 86352*t*z^5 - 205296*t*z^4 + 277152*t*z^3 - 200704*t*z^2 + 68400*t*z - 8080*t - 160*z^9 + 2688*z^8 - 18656*z^7 + 69360*z^6 - 149792*z^5 + 190704*z^4 - 138960*z^3 + 52800*z^2 - 8000*z)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_49 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 49) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_49 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 + 6*t*z - 30*t + 2*z^2 - 16*z + 32:ℝ)=0 := by
@@ -1448,8 +1229,6 @@ private lemma row_2_49 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 - 48*t^7*z^3 + 896*t^7*z^2 - 6000*t^7*z + 15920*t^7 + 80*t^6*z^4 - 912*t^6*z^3 + 1040*t^6*z^2 + 20064*t^6*z - 69440*t^6 + 272*t^5*z^5 - 5136*t^5*z^4 + 35792*t^5*z^3 - 105504*t^5*z^2 + 85312*t^5*z + 108800*t^5 - 176*t^4*z^6 + 1408*t^4*z^5 + 8080*t^4*z^4 - 117792*t^4*z^3 + 419376*t^4*z^2 - 496480*t^4*z + 10704*t^4 - 528*t^3*z^7 + 10272*t^3*z^6 - 76720*t^3*z^5 + 263696*t^3*z^4 - 345856*t^3*z^3 - 166224*t^3*z^2 + 652048*t^3*z - 176192*t^3 + 256*t^2*z^8 - 2576*t^2*z^7 - 3424*t^2*z^6 + 138224*t^2*z^5 - 674992*t^2*z^4 + 1374912*t^2*z^3 - 1114032*t^2*z^2 + 115920*t^2*z + 74560*t^2 + 352*t*z^9 - 7216*t*z^8 + 59648*t*z^7 - 249168*t*z^6 + 519216*t*z^5 - 338848*t*z^4 - 566256*t*z^3 + 1091056*t*z^2 - 570944*t*z + 91584*t - 192*z^10 + 3040*z^9 - 17536*z^8 + 34464*z^7 + 72544*z^6 - 511936*z^5 + 1099360*z^4 - 1170208*z^3 + 636800*z^2 - 167168*z + 16672)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_50 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 50) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_50 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 + 4*t*z^2 - 24*t*z + 20*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -1459,8 +1238,6 @@ private lemma row_2_50 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 + 80*t^7*z^3 - 1344*t^7*z^2 + 7760*t^7*z - 16080*t^7 - 144*t^6*z^4 + 2784*t^6*z^3 - 20016*t^6*z^2 + 63184*t^6*z - 73360*t^6 + 112*t^5*z^5 - 2688*t^5*z^4 + 25168*t^5*z^3 - 113696*t^5*z^2 + 242432*t^5*z - 184240*t^5 - 16*t^4*z^6 + 848*t^4*z^5 - 13024*t^4*z^4 + 89984*t^4*z^3 - 307744*t^4*z^2 + 492768*t^4*z - 281056*t^4 - 48*t^3*z^7 + 944*t^3*z^6 - 6320*t^3*z^5 + 10432*t^3*z^4 + 63264*t^3*z^3 - 314576*t^3*z^2 + 486288*t^3*z - 246832*t^3 + 32*t^2*z^8 - 832*t^2*z^7 + 8720*t^2*z^6 - 46544*t^2*z^5 + 129456*t^2*z^4 - 158624*t^2*z^3 - 6288*t^2*z^2 + 177792*t^2*z - 108368*t^2 + 32*t*z^8 - 784*t*z^7 + 7808*t*z^6 - 40352*t*z^5 + 114336*t*z^4 - 171920*t*z^3 + 118896*t*z^2 - 15024*t*z - 14512*t + 16*z^6 - 288*z^5 + 1904*z^4 - 5488*z^3 + 6176*z^2 - 1760*z - 256)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_51 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 51) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_51 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z^2 - 14*t*z + 16*t + 2:ℝ)=0 := by
@@ -1470,8 +1247,6 @@ private lemma row_2_51 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(48*t^7 - 48*t^6*z^2 - 304*t^6*z - 192*t^6 + 16*t^5*z^4 + 320*t^5*z^3 - 208*t^5*z^2 - 1520*t^5*z - 464*t^5 - 160*t^4*z^5 + 16*t^4*z^4 + 1568*t^4*z^3 + 2208*t^4*z^2 - 8704*t^4*z - 6288*t^4 + 16*t^3*z^7 + 224*t^3*z^6 - 960*t^3*z^5 - 2080*t^3*z^4 + 5264*t^3*z^3 + 17392*t^3*z^2 - 27856*t^3*z - 12288*t^3 - 48*t^2*z^8 + 176*t^2*z^7 - 576*t^2*z^6 + 8704*t^2*z^5 - 37168*t^2*z^4 + 43328*t^2*z^3 + 28320*t^2*z^2 - 52496*t^2*z - 14736*t^2 + 32*t*z^9 - 80*t*z^8 - 1088*t*z^7 + 3856*t*z^6 + 7696*t*z^5 - 48352*t*z^4 + 49008*t*z^3 + 41872*t*z^2 - 64640*t*z - 7936*t - 192*z^9 + 2720*z^8 - 15296*z^7 + 41632*z^6 - 47712*z^5 - 11520*z^4 + 70624*z^3 - 34400*z^2 - 9280*z + 576)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_52 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 52) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_52 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 + 6*t*z - 30*t + 2*z^2 - 16*z + 32:ℝ)=0 := by
@@ -1481,8 +1256,6 @@ private lemma row_2_52 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 - 48*t^7*z^3 + 896*t^7*z^2 - 6000*t^7*z + 15920*t^7 - 48*t^6*z^4 + 1328*t^6*z^3 - 13232*t^6*z^2 + 58464*t^6*z - 103680*t^6 - 16*t^5*z^5 + 960*t^5*z^4 - 14800*t^5*z^3 + 98640*t^5*z^2 - 308528*t^5*z + 384080*t^5 + 16*t^4*z^6 - 32*t^4*z^5 - 5648*t^4*z^4 + 75552*t^4*z^3 - 401328*t^4*z^2 + 971936*t^4*z - 894096*t^4 + 16*t^3*z^7 - 400*t^3*z^6 + 2176*t^3*z^5 + 15728*t^3*z^4 - 225248*t^3*z^3 + 989536*t^3*z^2 - 1915520*t^3*z + 1364768*t^3 - 112*t^2*z^7 + 2160*t^2*z^6 - 11840*t^2*z^5 - 14944*t^2*z^4 + 381824*t^2*z^3 - 1471152*t^2*z^2 + 2349168*t^2*z - 1354736*t^2 - 32*t*z^8 + 880*t*z^7 - 8720*t*z^6 + 36208*t*z^5 - 21104*t*z^4 - 346368*t*z^3 + 1235376*t*z^2 - 1671584*t*z + 809248*t + 96*z^8 - 2064*z^7 + 16736*z^6 - 63552*z^5 + 98912*z^4 + 52688*z^3 - 406144*z^2 + 522208*z - 223072)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_53 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 53) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_53 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 - 2*t*z^2 + 24*t*z - 70*t - 2*z^3 + 26*z^2 - 112*z + 160:ℝ)=0 := by
@@ -1492,8 +1265,6 @@ private lemma row_2_53 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 - 112*t^7*z^3 + 2112*t^7*z^2 - 14320*t^7*z + 38640*t^7 - 288*t^6*z^4 + 7056*t^6*z^3 - 66048*t^6*z^2 + 287440*t^6*z - 531760*t^6 - 320*t^5*z^5 + 11136*t^5*z^4 - 144752*t^5*z^3 + 914896*t^5*z^2 - 2910880*t^5*z + 3997520*t^5 - 112*t^4*z^6 + 7904*t^4*z^5 - 156688*t^4*z^4 + 1433552*t^4*z^3 - 6877216*t^4*z^2 + 17126880*t^4*z - 18377920*t^4 + 48*t^3*z^7 + 1040*t^3*z^6 - 69488*t^3*z^5 + 1068304*t^3*z^4 - 7764624*t^3*z^3 + 30191200*t^3*z^2 - 61518480*t^3*z + 53579600*t^3 + 32*t^2*z^8 - 1216*t^2*z^7 + 2960*t^2*z^6 + 264304*t^2*z^5 - 3782832*t^2*z^4 + 23540800*t^2*z^3 - 77587008*t^2*z^2 + 133671120*t^2*z - 97416560*t^2 - 304*t*z^8 + 8336*t*z^7 - 52432*t*z^6 - 355952*t*z^5 + 6495168*t*z^4 - 37239968*t*z^3 + 108135552*t*z^2 - 161947440*t*z + 101345840*t + 672*z^8 - 16128*z^7 + 116080*z^6 - 9600*z^5 - 4070800*z^4 + 23643248*z^3 - 62913472*z^2 + 84065440*z - 46234240)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_54 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 54) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_54 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 + 2*t*z^2 - 6*t*z - 20*t + 2*z^3 - 12*z^2 + 18*z + 10:ℝ)=0 := by
@@ -1503,8 +1274,6 @@ private lemma row_2_54 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 + 16*t^7*z^3 - 128*t^7*z^2 - 560*t^7*z + 6640*t^7 - 448*t^6*z^2 + 6720*t^6*z - 31360*t^6 - 96*t^5*z^4 + 1296*t^5*z^3 - 3424*t^5*z^2 - 19920*t^5*z + 99920*t^5 + 16*t^4*z^6 - 352*t^4*z^5 + 3280*t^4*z^4 - 15808*t^4*z^3 + 31984*t^4*z^2 + 32480*t^4*z - 203920*t^4 - 16*t^3*z^7 + 304*t^3*z^6 - 1840*t^3*z^5 + 1136*t^3*z^4 + 27072*t^3*z^3 - 75920*t^3*z^2 - 40960*t^3*z + 264800*t^3 + 16*t^2*z^7 - 272*t^2*z^6 + 1056*t^2*z^5 + 5904*t^2*z^4 - 54384*t^2*z^3 + 113312*t^2*z^2 + 39440*t^2*z - 216560*t^2 + 16*t*z^8 - 368*t*z^7 + 3264*t*z^6 - 13248*t*z^5 + 18960*t*z^4 + 22192*t*z^3 - 66048*t*z^2 - 35040*t*z + 103840*t - 16*z^7 + 384*z^6 - 3680*z^5 + 17632*z^4 - 42384*z^3 + 40608*z^2 + 7200*z - 23840)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_55 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 55) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_55 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z^2 - 10*t*z - 2*z + 10:ℝ)=0 := by
@@ -1514,8 +1283,6 @@ private lemma row_2_55 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(48*t^7 - 48*t^6*z^2 + 48*t^6*z - 608*t^6 + 16*t^5*z^4 - 16*t^5*z^3 + 560*t^5*z^2 - 1120*t^5*z + 3216*t^5 - 32*t^4*z^5 - 48*t^4*z^4 + 320*t^4*z^3 - 2752*t^4*z^2 + 6976*t^4*z - 9744*t^4 + 16*t^3*z^6 + 288*t^3*z^5 - 1088*t^3*z^4 - 848*t^3*z^3 + 11840*t^3*z^2 - 25472*t^3*z + 20000*t^3 + 32*t^2*z^7 - 816*t^2*z^6 + 4480*t^2*z^5 - 11680*t^2*z^4 + 25232*t^2*z^3 - 51888*t^2*z^2 + 65232*t^2*z - 31280*t^2 - 32*t*z^8 + 512*t*z^7 - 1776*t*z^6 - 3008*t*z^5 + 31856*t*z^4 - 89280*t*z^3 + 138096*t*z^2 - 116960*t*z + 37920*t + 96*z^8 - 1824*z^7 + 12368*z^6 - 38784*z^5 + 54800*z^4 - 10480*z^3 - 63232*z^2 + 71680*z - 22240)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_56 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 56) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_56 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 + 4*t*z^2 - 24*t*z + 20*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -1525,8 +1292,6 @@ private lemma row_2_56 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 + 80*t^7*z^3 - 1344*t^7*z^2 + 7760*t^7*z - 16080*t^7 - 16*t^6*z^4 + 928*t^6*z^3 - 10928*t^6*z^2 + 46864*t^6*z - 66000*t^6 - 368*t^5*z^5 + 5136*t^5*z^4 - 21440*t^5*z^3 + 8848*t^5*z^2 + 104672*t^5*z - 128560*t^5 + 176*t^4*z^6 - 4816*t^4*z^5 + 41600*t^4*z^4 - 143584*t^4*z^3 + 165536*t^4*z^2 + 52704*t^4*z - 138976*t^4 + 688*t^3*z^7 - 8192*t^3*z^6 + 24432*t^3*z^5 + 43280*t^3*z^4 - 326912*t^3*z^3 + 512608*t^3*z^2 - 224400*t^3*z - 11392*t^3 - 96*t^2*z^8 + 4000*t^2*z^7 - 36992*t^2*z^6 + 128240*t^2*z^5 - 140784*t^2*z^4 - 156784*t^2*z^3 + 458064*t^2*z^2 - 317760*t^2*z + 30976*t^2 - 544*t*z^9 + 6064*t*z^8 - 17232*t*z^7 - 37776*t*z^6 + 321296*t*z^5 - 746800*t*z^4 + 827280*t*z^3 - 441728*t*z^2 + 102048*t*z + 16912*t - 192*z^10 + 1248*z^9 + 2368*z^8 - 44000*z^7 + 166800*z^6 - 310432*z^5 + 313616*z^4 - 165552*z^3 + 34144*z^2 - 2720*z - 16128)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_57 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 57) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_57 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 + 2*t*z^2 - 6*t*z - 20*t + 2*z^3 - 12*z^2 + 18*z + 10:ℝ)=0 := by
@@ -1539,8 +1304,6 @@ private lemma row_2_57 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 + 16*t^7*z^3 - 128*t^7*z^2 - 560*t^7*z + 6640*t^7 - 448*t^6*z^2 + 6720*t^6*z - 31360*t^6 - 96*t^5*z^4 + 1296*t^5*z^3 - 3424*t^5*z^2 - 19920*t^5*z + 99920*t^5 + 16*t^4*z^6 - 352*t^4*z^5 + 3280*t^4*z^4 - 15808*t^4*z^3 + 31984*t^4*z^2 + 32480*t^4*z - 203920*t^4 - 16*t^3*z^7 + 304*t^3*z^6 - 1840*t^3*z^5 + 1136*t^3*z^4 + 27072*t^3*z^3 - 75920*t^3*z^2 - 40960*t^3*z + 264800*t^3 + 16*t^2*z^7 - 272*t^2*z^6 + 1056*t^2*z^5 + 5904*t^2*z^4 - 54384*t^2*z^3 + 113312*t^2*z^2 + 39440*t^2*z - 216560*t^2 + 16*t*z^8 - 368*t*z^7 + 3264*t*z^6 - 13248*t*z^5 + 18960*t*z^4 + 22192*t*z^3 - 66048*t*z^2 - 35040*t*z + 103840*t - 16*z^7 + 384*z^6 - 3680*z^5 + 17632*z^4 - 42384*z^3 + 40608*z^2 + 7200*z - 23840)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_58 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 58) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_58 z t hf hn0 hn1 hn2 hn3
   · have hr : (-2*t^2*z + 10*t^2 + 6*t*z^2 - 36*t*z + 30*t - 2*z^3 + 14*z^2 - 22*z + 10:ℝ)=0 := by
@@ -1550,8 +1313,6 @@ private lemma row_2_58 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-16*t^8*z^2 + 240*t^8*z - 1120*t^8 + 144*t^7*z^3 - 2368*t^7*z^2 + 13200*t^7*z - 25360*t^7 - 480*t^6*z^4 + 8816*t^6*z^3 - 58688*t^6*z^2 + 163440*t^6*z - 148560*t^6 + 704*t^5*z^5 - 15168*t^5*z^4 + 124016*t^5*z^3 - 471024*t^5*z^2 + 801280*t^5*z - 464080*t^5 - 368*t^4*z^6 + 11104*t^4*z^5 - 122960*t^4*z^4 + 647280*t^4*z^3 - 1694496*t^4*z^2 + 2061440*t^4*z - 930720*t^4 - 80*t^3*z^7 - 688*t^3*z^6 + 35344*t^3*z^5 - 338416*t^3*z^4 + 1428112*t^3*z^3 - 2960480*t^3*z^2 + 2922640*t^3*z - 1080400*t^3 + 96*t^2*z^8 - 2464*t^2*z^7 + 20208*t^2*z^6 - 48560*t^2*z^5 - 158032*t^2*z^4 + 1097888*t^2*z^3 - 2286048*t^2*z^2 + 2080080*t^2*z - 708560*t^2 + 208*t*z^8 - 4592*t*z^7 + 36016*t*z^6 - 122960*t*z^5 + 144256*t*z^4 + 179424*t*z^3 - 663648*t*z^2 + 646000*t*z - 218960*t + 96*z^8 - 1824*z^7 + 12368*z^6 - 38784*z^5 + 54800*z^4 - 10480*z^3 - 63232*z^2 + 71680*z - 22240)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_59 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 59) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_59 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z^2 - 18*t*z + 20*t + 4*z^2 - 12*z + 10:ℝ)=0 := by
@@ -1561,8 +1322,6 @@ private lemma row_2_59 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(48*t^7 - 48*t^6*z^2 - 656*t^6*z - 1728*t^6 + 16*t^5*z^4 + 656*t^5*z^3 + 2240*t^5*z^2 + 624*t^5*z + 3776*t^5 - 288*t^4*z^5 - 2224*t^4*z^4 + 512*t^4*z^3 + 10976*t^4*z^2 - 18272*t^4*z - 72624*t^4 + 32*t^3*z^7 + 1184*t^3*z^6 + 1008*t^3*z^5 - 13024*t^3*z^4 - 7584*t^3*z^3 + 89232*t^3*z^2 + 28480*t^3*z + 84000*t^3 - 192*t^2*z^8 - 1312*t^2*z^7 + 3840*t^2*z^6 + 24976*t^2*z^5 - 74688*t^2*z^4 - 52256*t^2*z^3 + 195728*t^2*z^2 - 128448*t^2*z - 408960*t^2 + 352*t*z^9 - 272*t*z^8 - 6528*t*z^7 - 2608*t*z^6 + 110992*t*z^5 - 202464*t*z^4 - 35344*t*z^3 + 345168*t*z^2 - 16640*t*z + 229760*t - 192*z^10 + 352*z^9 + 8800*z^8 - 48736*z^7 + 81600*z^6 + 21664*z^5 - 191584*z^4 + 108032*z^3 + 81888*z^2 - 95680*z - 164640)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_60 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 60) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_60 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z^2 - 14*t*z + 16*t + 2:ℝ)=0 := by
@@ -1572,8 +1331,6 @@ private lemma row_2_60 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-80*t^7 - 144*t^6*z^2 + 704*t^6*z - 1408*t^6 - 112*t^5*z^4 + 928*t^5*z^3 - 3680*t^5*z^2 + 8816*t^5*z - 10096*t^5 - 32*t^4*z^6 + 208*t^4*z^5 - 384*t^4*z^4 + 1056*t^4*z^3 - 8240*t^4*z^2 + 27680*t^4*z - 32448*t^4 - 112*t^3*z^7 + 1568*t^3*z^6 - 9792*t^3*z^5 + 36544*t^3*z^4 - 85088*t^3*z^3 + 108000*t^3*z^2 - 41360*t^3*z - 31248*t^3 - 112*t^2*z^8 + 1552*t^2*z^7 - 7776*t^2*z^6 + 12448*t^2*z^5 + 33648*t^2*z^4 - 189008*t^2*z^3 + 342336*t^2*z^2 - 254048*t^2*z + 38592*t^2 - 32*t*z^9 + 176*t*z^8 + 3088*t*z^7 - 39280*t*z^6 + 190624*t*z^5 - 483152*t*z^4 + 660576*t*z^3 - 437280*t*z^2 + 93152*t*z - 3600*t - 128*z^9 + 2528*z^8 - 20720*z^7 + 90656*z^6 - 225920*z^5 + 314368*z^4 - 218352*z^3 + 54144*z^2 + 256*z - 992)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_61 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 61) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_61 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z^2 - 10*t*z - 2*z + 10:ℝ)=0 := by
@@ -1583,8 +1340,6 @@ private lemma row_2_61 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-80*t^7 - 144*t^6*z^2 + 160*t^6*z + 416*t^6 - 112*t^5*z^4 + 112*t^5*z^3 + 1936*t^5*z^2 - 2976*t^5*z + 16*t^5 - 32*t^4*z^6 - 304*t^4*z^5 + 3904*t^4*z^4 - 10144*t^4*z^3 + 4528*t^4*z^2 + 5312*t^4*z - 1664*t^4 - 224*t^3*z^7 + 1760*t^3*z^6 - 944*t^3*z^5 - 23872*t^3*z^4 + 72256*t^3*z^3 - 73984*t^3*z^2 + 26224*t^3*z - 2800*t^3 - 544*t^2*z^8 + 7760*t^2*z^7 - 42304*t^2*z^6 + 107760*t^2*z^5 - 118656*t^2*z^4 + 14928*t^2*z^3 + 62416*t^2*z^2 - 34448*t^2*z + 4000*t^2 - 544*t*z^9 + 9744*t*z^8 - 71408*t*z^7 + 274832*t*z^6 - 590992*t*z^5 + 687920*t*z^4 - 353616*t*z^3 - 23168*t*z^2 + 91520*t*z - 24560*t - 192*z^10 + 3936*z^9 - 33696*z^8 + 154880*z^7 - 404208*z^6 + 554944*z^5 - 196944*z^4 - 513904*z^3 + 791808*z^2 - 452800*z + 96160)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_62 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 62) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_62 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 + 2*t*z^2 - 18*t*z + 20*t + 4*z^2 - 12*z + 10:ℝ)=0 := by
@@ -1594,8 +1349,6 @@ private lemma row_2_62 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-80*t^7 - 144*t^6*z^2 + 1248*t^6*z - 2496*t^6 - 112*t^5*z^4 + 1744*t^5*z^3 - 10016*t^5*z^2 + 25120*t^5*z - 22944*t^5 - 32*t^4*z^6 + 720*t^4*z^5 - 6976*t^4*z^4 + 37216*t^4*z^3 - 113008*t^4*z^2 + 178464*t^4*z - 111424*t^4 - 144*t^3*z^6 + 3344*t^3*z^5 - 31472*t^3*z^4 + 152752*t^3*z^3 - 400528*t^3*z^2 + 534976*t^3*z - 285920*t^3 + 32*t^2*z^8 - 816*t^2*z^7 + 8368*t^2*z^6 - 43024*t^2*z^5 + 107536*t^2*z^4 - 66176*t^2*z^3 - 255344*t^2*z^2 + 545312*t^2*z - 326400*t^2 + 32*t*z^8 - 832*t*z^7 + 8896*t*z^6 - 49904*t*z^5 + 153664*t*z^4 - 237904*t*z^3 + 99824*t*z^2 + 161360*t*z - 152720*t - 16*z^7 + 384*z^6 - 3680*z^5 + 17632*z^4 - 42384*z^3 + 40608*z^2 + 7200*z - 23840)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_2_63 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (5 - z) (profile4 (5 - z) (z) t 63) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t) : False := by
   apply cell_2_63 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t*z^2 - 12*t*z + 10*t - 2*z + 10:ℝ)=0 := by
@@ -1605,13 +1358,10 @@ private lemma row_2_63 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t*z^8 + 2752*t*z^7 - 18304*t*z^6 + 57072*t*z^5 - 71456*t*z^4 - 24272*t*z^3 + 124768*t*z^2 - 49760*t*z - 25440*t - 160*z^9 + 2752*z^8 - 18944*z^7 + 63440*z^6 - 89504*z^5 - 27632*z^4 + 194384*z^3 - 69632*z^2 - 115040*z - 15840)*hf
 
-
 private def limit2 (_z _t : ℝ) : Fin 64→Prop := ![False,False,False,False,False,False,False,False,False,False,(((0:ℝ):ℝ)=0),False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False]
 
 private def hue2 : Fin 64→Fin 4 := ![0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma exclude_field_2 (z t : ℝ) (hf : z^2 - 5*z + 5=0) (hn0 : t-(1)≠0) (hn1 : t-(5 - z)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (g : Fin 5→Fin 64) (hinj : Function.Injective g)
     (hc : ∀ i, cell (1) (1) (5 - z) (profile4 (5 - z) (z) t (g i)) ((1),(5 - z),(z)) ((1),(z),(5 - z)) (5 - z) (z) t)
     (he : ∀ i j : Fin 5, i≠j → edge4 (1) (1) (5 - z) (profile4 (5 - z) (z) t (g i)) (profile4 (5 - z) (z) t (g j)) (5 - z) (z) t=0) : False := by
@@ -1713,10 +1463,6 @@ private lemma cell_3_3 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_h
   have hv := (mul_eq_zero.mp hh).resolve_left hn3
   norm_num at hv
 
-private lemma cell_3_4 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (z - 2:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/8 - 3/4)*h0 + (-1/8)*hf
-  norm_num at hh
-
 private lemma cell_3_5 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (h1 : (t*(5184*z - 2592):ℝ)=0) : False := by
   have hh : ((t-((0:ℝ))))*(1:ℝ)=0 := by linear_combination (5/864 - z/1296)*h1 + (4*t)*hf
   have hv := (mul_eq_zero.mp hh).resolve_left hn3
@@ -1730,14 +1476,6 @@ private lemma cell_3_7 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_h
   have hh : (1:ℝ)=0 := by linear_combination (t^13*(3691/314928 - 989*z/629856) + t^12*(5953*z/629856 - 22217/314928) + t^11*(1019/17496 - 91*z/11664) + t^10*(39773/157464 - 10663*z/314928) + t^9*(13733*z/314928 - 51013/157464) + t^8*(95*z/5832 - 389/2916) + t^7*(41933/104976 - 9367*z/209952) + t^6*(-2881*z/209952 - 17407/104976) + t^5*(439*z/5832 + 136/729) + t^4*(25399/78732 - 4285*z/19683) + t^3*(31583*z/78732 - 158675/78732) + t^2*(901*z/3888 - 19627/17496) + t*(119347/78732 - 12641*z/39366) - 10937*z/39366 + 44789/39366)*h0 + (t^7*(989*z/5038848 - 3691/2519424) + t^6*(11603/2519424 - 3109*z/5038848) + t^5*(43*z/139968 - 107/46656) + t^4*(3877/2519424 - 1037*z/5038848) + t^3*(12721/2519424 - 3419*z/5038848) + t^2*(43/23328 - 67*z/279936) + t*(12991/1259712 - 881*z/629856) - 3115*z/1259712 + 5857/314928)*h1 + (11*z/31104 - 41/15552)*h2 + (6923*t^14/629856 - 68305*t^13/314928 + 280601*t^12/157464 - 4788127*t^11/629856 + 669157*t^10/39366 - 1276247*t^9/78732 - 1166369*t^8/209952 + 3049417*t^7/104976 - 1592597*t^6/52488 + 6671177*t^5/629856 + 625379*t^4/78732 + 6673469*t^3/157464 - 85795487*t^2/314928 + 10239050*t/19683 - 57541501/157464)*hf
   norm_num at hh
 
-private lemma cell_3_8 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (10*z - 8:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (5*z/88 - 9/22)*h0 + (-25/44)*hf
-  norm_num at hh
-
-private lemma cell_3_9 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (6*z - 4:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (3*z/16 - 11/8)*h0 + (-9/8)*hf
-  norm_num at hh
-
 private lemma cell_3_10 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (8*z - 6:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (2*z/23 - 29/46)*h0 + (-16/23)*hf
   norm_num at hh
@@ -1746,35 +1484,18 @@ private lemma cell_3_11 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(139687/182736 - 37429*z/365472) + t^6*(28573*z/45684 - 426545/91368) + t^5*(276953/60912 - 8245*z/13536) + t^4*(830909/60912 - 222679*z/121824) + t^3*(2956*z/1269 - 176399/10152) + t^2*(24751*z/13536 - 92573/6768) + t*(41365/3384 - 5521*z/3384) - 85*z/94 + 3799/564)*h0 + (t*(37429*z/2923776 - 139687/1461888) - 90865*z/2923776 + 339113/1461888)*h1 + (187145*t^8/182736 - 5369521*t^7/182736 + 24287803*t^6/60912 - 195972295*t^5/60912 + 14357081*t^4/864 - 250834477*t^3/4512 + 1572036565*t^2/13536 - 617459603*t/4512 + 51892075/752)*hf
   norm_num at hh
 
-private lemma cell_3_12 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 - 6*t:ℝ)=0) (h1 : (16*t^8 + t^7*(-32*z - 112) + t^6*(384*z + 96) + t^5*(816 - 1680*z) + t^4*(2736*z - 1872) + t^3*(1800*z - 720) + t^2*(6480 - 11880*z) + t*(11232*z - 6048):ℝ)=0) : False := by
-  have hh : ((t-((0:ℝ))))*(1:ℝ)=0 := by linear_combination (t^6*(5/648 - z/1296) - t^5/27 + t^4*(7*z/216 + 1/108) + t^3*(7/72 - 5*z/48) + t^2*(z/24 - 1/12) + t*(z/3 - 1/4) - 11*z/24 + 1/12)*h0 + (z/10368 - 5/5184)*h1 + (t^7/324 - t^6/27 + 35*t^5/216 - 19*t^4/72 - 25*t^3/144 + 55*t^2/48 - 13*t/12)*hf
-  have hv := (mul_eq_zero.mp hh).resolve_left hn3
-  norm_num at hv
-
 private lemma cell_3_13 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-z - 4) + 2*z:ℝ)=0) (h1 : (16*t^8 + t^7*(-64*z - 48) + t^6*(968*z - 496) + t^5*(3584 - 6072*z) + t^4*(17968*z - 9840) + t^3*(9904 - 19256*z) + t^2*(5296 - 9528*z) + t*(26672*z - 14112) - 8128*z + 4352:ℝ)=0) : (t - 2:ℝ)=0 := by
   have hh : (t - 2:ℝ)=0 := by linear_combination (t^6*(97/324 - 13*z/324) + t^5*(25*z/216 - 31/36) + t^4*(2*z/9 - 91/54) + t^3*(227/81 - 235*z/648) + t^2*(10/3 - 49*z/108) + t*(5*z/24 - 185/108) + 89*z/324 - 173/81)*h0 + (13*z/2592 - 97/2592)*h1 + (91*t^7/324 - 3019*t^6/648 + 274*t^5/9 - 58919*t^4/648 + 31379*t^3/324 + 3521*t^2/72 - 10847*t/81 + 6515/162)*hf
   exact hh
 
-private lemma cell_3_14 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-2*z - 4) + 12*z - 6:ℝ)=0) (h1 : (16*t^8 + t^7*(-96*z - 48) + t^6*(2256*z - 1104) + t^5*(14400 - 26352*z) + t^4*(187632*z - 100944) + t^3*(450144 - 840456*z) + t^2*(2300400*z - 1232496) + t*(1870128 - 3489480*z) + 2220048*z - 1189728:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (t^7*(139687/182736 - 37429*z/365472) + t^6*(28573*z/45684 - 426545/91368) + t^5*(276953/60912 - 8245*z/13536) + t^4*(830909/60912 - 222679*z/121824) + t^3*(2956*z/1269 - 176399/10152) + t^2*(24751*z/13536 - 92573/6768) + t*(41365/3384 - 5521*z/3384) - 85*z/94 + 3799/564)*h0 + (t*(37429*z/2923776 - 139687/1461888) - 90865*z/2923776 + 339113/1461888)*h1 + (187145*t^8/182736 - 5369521*t^7/182736 + 24287803*t^6/60912 - 195972295*t^5/60912 + 14357081*t^4/864 - 250834477*t^3/4512 + 1572036565*t^2/13536 - 617459603*t/4512 + 51892075/752)*hf
-  norm_num at hh
-
 private lemma cell_3_15 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 - 8*t + 2:ℝ)=0) (h1 : (16*t^8 + t^7*(-64*z - 48) + t^6*(968*z - 496) + t^5*(3584 - 6072*z) + t^4*(17968*z - 9840) + t^3*(9904 - 19256*z) + t^2*(5296 - 9528*z) + t*(26672*z - 14112) - 8128*z + 4352:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(145/2916 - 13*z/1944) + t^6*(65*z/1944 - 355/1458) + t^5*(1/81 - 23*z/1944) + t^4*(725/729 - 47*z/648) + t^3*(-253*z/1944 - 835/2916) + t^2*(673*z/1944 - 481/324) + t*(119*z/972 + 185/1458) - z/3 + 1049/1458)*h0 + (t*(13*z/15552 - 145/23328) - 73*z/23328 + 181/7776)*h1 + (13*t^8/243 - 5887*t^7/5832 + 47267*t^6/5832 - 8267*t^5/243 + 421789*t^4/5832 - 304973*t^3/5832 - 469*t^2/9 + 131597*t/1458 - 18542/729)*hf
-  norm_num at hh
-
-private lemma cell_3_16 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (z - 2:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/8 - 3/4)*h0 + (-1/8)*hf
   norm_num at hh
 
 private lemma cell_3_17 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (h2 : (t*(5184*z - 2592):ℝ)=0) : False := by
   have hh : ((t-((0:ℝ))))*(1:ℝ)=0 := by linear_combination (5/864 - z/1296)*h2 + (4*t)*hf
   have hv := (mul_eq_zero.mp hh).resolve_left hn3
   norm_num at hv
-
-private lemma cell_3_18 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (6*z - 4:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (3*z/16 - 11/8)*h0 + (-9/8)*hf
-  norm_num at hh
 
 private lemma cell_3_19 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-z - 4) + 2*z:ℝ)=0) (h1 : (16*t^8 + t^7*(-64*z - 48) + t^6*(1160*z - 496) + t^5*(5888 - 11112*z) + t^4*(69376*z - 37200) + t^3*(156208 - 291320*z) + t^2*(801480*z - 429584) + t*(705024 - 1315552*z) + 978032*z - 524128:ℝ)=0) (h2 : (16*t^8 + t^7*(-64*z - 48) + t^6*(968*z - 496) + t^5*(3584 - 6072*z) + t^4*(17968*z - 9840) + t^3*(9904 - 19256*z) + t^2*(5296 - 9528*z) + t*(26672*z - 14112) - 8128*z + 4352:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (t^13*(989*z/629856 - 3691/314928) + t^12*(14305/157464 - 3833*z/314928) + t^11*(2461*z/104976 - 9185/52488) + t^10*(3863*z/157464 - 14407/78732) + t^9*(122833/157464 - 32969*z/314928) + t^8*(1477*z/34992 - 5339/17496) + t^7*(19621*z/209952 - 78803/104976) + t^6*(32861/52488 - 5953*z/104976) + t^5*(6499/17496 - 4205*z/34992) + t^4*(21139*z/314928 + 48229/157464) + t^3*(1852*z/19683 - 85123/78732) + t^2*(6923*z/52488 - 23489/13122) + t*(13685*z/157464 + 12239/19683) - 11101*z/39366 + 23429/19683)*h0 + (t^7*(3691/2519424 - 989*z/5038848) + t^6*(2411*z/2519424 - 4499/629856) + t^5*(71/419904 - 19*z/839808) + t^4*(76247/2519424 - 20431*z/5038848) + t^3*(473*z/314928 - 1765/157464) + t^2*(577*z/104976 - 17227/419904) + t*(8063/1259712 - 2161*z/2519424) - 6187*z/2519424 + 23093/1259712)*h1 + (7/324 - 5*z/1728)*h2 + (-6923*t^14/629856 + 172337*t^13/629856 - 2043725*t^12/629856 + 1889171*t^11/78732 - 9382871*t^10/78732 + 123284357*t^9/314928 - 155411239*t^8/209952 + 51460687*t^7/209952 + 490528079*t^6/209952 - 385756039*t^5/78732 + 59387687*t^4/39366 + 111765425*t^3/19683 - 1437230377*t^2/314928 - 364531411*t/157464 + 374578237/157464)*hf
@@ -1787,17 +1508,10 @@ private lemma cell_3_21 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_
   have hh : (1:ℝ)=0 := by linear_combination (11/4 - 3*z/8)*h0 + (-9/8)*hf
   norm_num at hh
 
-private lemma cell_3_22 (z t : ℝ) (_hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) : ((0:ℝ):ℝ)=0 := by
-  rfl
-
 private lemma cell_3_23 (z t : ℝ) (_hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-2*z - 2) + 2*z:ℝ)=0) : False := by
   have hh : ((t-(1))*(t-(z)))*(1:ℝ)=0 := by linear_combination (1/2)*h0
   have hv := (mul_eq_zero.mp hh).resolve_left (mul_ne_zero hn0 hn2)
   norm_num at hv
-
-private lemma cell_3_24 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (6*z - 4:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (3*z/16 - 11/8)*h0 + (-9/8)*hf
-  norm_num at hh
 
 private lemma cell_3_25 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h2 : (t*(85536 - 159408*z) + 2220048*z - 1189728:ℝ)=0) : (t - 2*z + 1:ℝ)=0 := by
   have hh : (t - 2*z + 1:ℝ)=0 := by linear_combination (17/1728 - 41*z/31104)*h2 + (23411/8 - 1681*t/8)*hf
@@ -1829,44 +1543,16 @@ private lemma cell_3_31 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(3161/972 - 847*z/1944) + t^6*(1139/324 - 305*z/648) + t^5*(2069*z/648 - 7735/324) + t^4*(68*z/27 - 497/27) + t^3*(160/3 - 89*z/12) + t^2*(319/18 - 29*z/18) + t*(73*z/18 - 344/9) - z/12 + 14/3)*h0 + (t*(847*z/15552 - 3161/7776) - 17*z/144 + 571/648)*h1 + (5929*t^8/972 - 56021*t^7/324 + 186049*t^6/81 - 1327259*t^5/72 + 20111893*t^4/216 - 21227783*t^3/72 + 10158839*t^2/18 - 7124299*t/12 + 1048357/4)*hf
   norm_num at hh
 
-private lemma cell_3_32 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (10*z - 8:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (5*z/88 - 9/22)*h0 + (-25/44)*hf
-  norm_num at hh
-
-private lemma cell_3_33 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (6*z - 4:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (3*z/16 - 11/8)*h0 + (-9/8)*hf
-  norm_num at hh
-
-private lemma cell_3_34 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (8*z - 6:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (2*z/23 - 29/46)*h0 + (-16/23)*hf
-  norm_num at hh
-
 private lemma cell_3_35 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-2*z - 4) + 12*z - 6:ℝ)=0) (h1 : (16*t^8 + t^7*(-96*z - 48) + t^6*(2736*z - 1296) + t^5*(23472 - 43848*z) + t^4*(483120*z - 259056) + t^3*(2000592 - 3732912*z) + t^2*(20005488*z - 10720944) + t*(36483696 - 68079528*z) + 121465008*z - 65092896:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(846541/983664 - 37805*z/327888) + t^6*(694013*z/983664 - 1295045/245916) + t^5*(947131/109296 - 190339*z/163944) + t^4*(55447*z/655776 - 103285/163944) + t^3*(21961*z/19872 - 82061/9936) + t^2*(56939/9108 - 60419*z/72864) + t*(995*z/6624 - 4501/3312) + 2201*z/12144 - 1913/2024)*h0 + (t*(37805*z/2623104 - 846541/7869312) - 276703*z/7869312 + 2065339/7869312)*h1 + (189025*t^8/163944 - 2459960*t^7/61479 + 78405313*t^6/109296 - 695989187*t^5/81972 + 7736921897*t^4/109296 - 15286795277*t^3/36432 + 10229088643*t^2/6072 - 50329899461*t/12144 + 8644474021/2024)*hf
-  norm_num at hh
-
-private lemma cell_3_36 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (6*z - 4:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (3*z/16 - 11/8)*h0 + (-9/8)*hf
   norm_num at hh
 
 private lemma cell_3_37 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h1 : (t*(85536 - 159408*z) + 2220048*z - 1189728:ℝ)=0) : (t - 2*z + 1:ℝ)=0 := by
   have hh : (t - 2*z + 1:ℝ)=0 := by linear_combination (17/1728 - 41*z/31104)*h1 + (23411/8 - 1681*t/8)*hf
   exact hh
 
-private lemma cell_3_38 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/4 - 2)*h0 + (1/4)*hf
-  norm_num at hh
-
 private lemma cell_3_39 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-3*z - 2) + 9*z - 4:ℝ)=0) (h1 : (16*t^8 + t^7*(16 - 128*z) + t^6*(3640*z - 2016) + t^5*(31184 - 57720*z) + t^4*(593720*z - 318112) + t^3*(2170416 - 4050688*z) + t^2*(17893392*z - 9589040) + t*(25106800 - 46849688*z) + 55861264*z - 29935968:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(181/2916 - 97*z/11664) + t^6*(797*z/11664 - 1487/2916) + t^5*(85/486 - 23*z/972) + t^4*(18703/5832 - 311*z/729) + t^3*(661*z/11664 - 445/729) + t^2*(1673*z/1944 - 2651/486) + t*(-2021*z/5832 - 457/1458) + 469*z/1458 + 1054/729)*h0 + (t*(97*z/93312 - 181/23328) - 653*z/93312 + 2437/46656)*h1 + (1261*t^8/11664 - 51319*t^7/11664 + 988969*t^6/11664 - 5961347*t^5/5832 + 48811877*t^4/5832 - 547570621*t^3/11664 + 2028498121*t^2/11664 - 4501375975*t/11664 + 2279820953/5832)*hf
-  norm_num at hh
-
-private lemma cell_3_40 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (8*z - 6:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (2*z/23 - 29/46)*h0 + (-16/23)*hf
-  norm_num at hh
-
-private lemma cell_3_41 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/4 - 2)*h0 + (1/4)*hf
   norm_num at hh
 
 private lemma cell_3_42 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2 - 6*z:ℝ)=0) : False := by
@@ -1874,18 +1560,6 @@ private lemma cell_3_42 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_
   norm_num at hh
 
 private lemma cell_3_43 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-4*z - 2) + 12*z - 6:ℝ)=0) (h1 : (16*t^8 + t^7*(16 - 160*z) + t^6*(5376*z - 2880) + t^5*(51312 - 95304*z) + t^4*(1034856*z - 554688) + t^3*(3779424 - 7052904*z) + t^2*(29440584*z - 15777072) + t*(36861696 - 68784768*z) + 68846112*z - 36894528:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (t^7*(1087*z/2673 - 601/198) + t^6*(3851/297 - 6191*z/3564) + t^5*(637/594 - 259*z/1782) + t^4*(3635*z/594 - 4505/99) + t^3*(148/9 - 43*z/18) + t^2*(25273/594 - 5729*z/1188) + t*(-73*z/99 - 743/66) + 134*z/33 - 823/66)*h0 + (t*(601/1584 - 1087*z/21384) + 8629*z/85536 - 8051/10692)*h1 + (-17392*t^8/2673 + 741992*t^7/2673 - 177098*t^6/33 + 221840627*t^5/3564 - 550040245*t^4/1188 + 238469659*t^3/108 - 284523803*t^2/44 + 1033436116*t/99 - 229196477/33)*hf
-  norm_num at hh
-
-private lemma cell_3_44 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-2*z - 4) + 12*z - 6:ℝ)=0) (h1 : (16*t^8 + t^7*(-96*z - 48) + t^6*(2736*z - 1296) + t^5*(23472 - 43848*z) + t^4*(483120*z - 259056) + t^3*(2000592 - 3732912*z) + t^2*(20005488*z - 10720944) + t*(36483696 - 68079528*z) + 121465008*z - 65092896:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (t^7*(846541/983664 - 37805*z/327888) + t^6*(694013*z/983664 - 1295045/245916) + t^5*(947131/109296 - 190339*z/163944) + t^4*(55447*z/655776 - 103285/163944) + t^3*(21961*z/19872 - 82061/9936) + t^2*(56939/9108 - 60419*z/72864) + t*(995*z/6624 - 4501/3312) + 2201*z/12144 - 1913/2024)*h0 + (t*(37805*z/2623104 - 846541/7869312) - 276703*z/7869312 + 2065339/7869312)*h1 + (189025*t^8/163944 - 2459960*t^7/61479 + 78405313*t^6/109296 - 695989187*t^5/81972 + 7736921897*t^4/109296 - 15286795277*t^3/36432 + 10229088643*t^2/6072 - 50329899461*t/12144 + 8644474021/2024)*hf
-  norm_num at hh
-
-private lemma cell_3_45 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-3*z - 2) + 9*z - 4:ℝ)=0) (h1 : (16*t^8 + t^7*(16 - 128*z) + t^6*(3640*z - 2016) + t^5*(31184 - 57720*z) + t^4*(593720*z - 318112) + t^3*(2170416 - 4050688*z) + t^2*(17893392*z - 9589040) + t*(25106800 - 46849688*z) + 55861264*z - 29935968:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (t^7*(181/2916 - 97*z/11664) + t^6*(797*z/11664 - 1487/2916) + t^5*(85/486 - 23*z/972) + t^4*(18703/5832 - 311*z/729) + t^3*(661*z/11664 - 445/729) + t^2*(1673*z/1944 - 2651/486) + t*(-2021*z/5832 - 457/1458) + 469*z/1458 + 1054/729)*h0 + (t*(97*z/93312 - 181/23328) - 653*z/93312 + 2437/46656)*h1 + (1261*t^8/11664 - 51319*t^7/11664 + 988969*t^6/11664 - 5961347*t^5/5832 + 48811877*t^4/5832 - 547570621*t^3/11664 + 2028498121*t^2/11664 - 4501375975*t/11664 + 2279820953/5832)*hf
-  norm_num at hh
-
-private lemma cell_3_46 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-4*z - 2) + 12*z - 6:ℝ)=0) (h1 : (16*t^8 + t^7*(16 - 160*z) + t^6*(5376*z - 2880) + t^5*(51312 - 95304*z) + t^4*(1034856*z - 554688) + t^3*(3779424 - 7052904*z) + t^2*(29440584*z - 15777072) + t*(36861696 - 68784768*z) + 68846112*z - 36894528:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(1087*z/2673 - 601/198) + t^6*(3851/297 - 6191*z/3564) + t^5*(637/594 - 259*z/1782) + t^4*(3635*z/594 - 4505/99) + t^3*(148/9 - 43*z/18) + t^2*(25273/594 - 5729*z/1188) + t*(-73*z/99 - 743/66) + 134*z/33 - 823/66)*h0 + (t*(601/1584 - 1087*z/21384) + 8629*z/85536 - 8051/10692)*h1 + (-17392*t^8/2673 + 741992*t^7/2673 - 177098*t^6/33 + 221840627*t^5/3564 - 550040245*t^4/1188 + 238469659*t^3/108 - 284523803*t^2/44 + 1033436116*t/99 - 229196477/33)*hf
   norm_num at hh
 
@@ -1928,10 +1602,6 @@ private lemma cell_3_55 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(28/81 - 5*z/108) + t^6*(253*z/648 - 35/12) + t^5*(2249/324 - 601*z/648) + t^4*(7*z/72 - 85/108) + t^3*(161*z/108 - 299/27) + t^2*(59/18 - 5*z/12) + t*(79/18 - 23*z/36) - z/12 + 2/3)*h0 + (t*(5*z/864 - 7/162) - 29*z/1728 + 325/2592)*h1 + (5*t^8/54 - 149*t^7/81 + 8515*t^6/648 - 8867*t^5/216 + 8249*t^4/216 + 6743*t^3/72 - 19037*t^2/72 + 761*t/4 + 1/4)*hf
   norm_num at hh
 
-private lemma cell_3_56 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-2*z - 4) + 12*z - 6:ℝ)=0) (h1 : (16*t^8 - 240*t^7 + t^6*(216*z + 1248) + t^5*(-2376*z - 2448) + t^4*(16344*z - 3744) + t^3*(32400 - 66096*z) + t^2*(214704*z - 114480) + t*(216432 - 403704*z) + 594864*z - 318816:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (t^7*(683*z/85536 - 2549/42768) + t^6*(65/54 - 209*z/1296) + t^5*(421*z/352 - 127267/14256) + t^4*(431147/14256 - 115525*z/28512) + t^3*(557*z/88 - 18709/396) + t^2*(139541/4752 - 37387*z/9504) + t*(959*z/1584 - 895/198) + 17*z/88 - 47/33)*h0 + (t*(2549/342144 - 683*z/684288) + 5281*z/684288 - 19709/342144)*h1 + (683*t^8/42768 - 1927*t^7/9504 + 343*t^6/1188 + 10865*t^5/891 - 1243369*t^4/9504 + 3044009*t^3/4752 - 6372457*t^2/3168 + 3909793*t/1056 - 73491/16)*hf
-  norm_num at hh
-
 private lemma cell_3_57 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-3*z - 2) + 9*z - 4:ℝ)=0) (h1 : (16*t^8 + t^7*(-32*z - 176) + t^6*(544*z + 528) + t^5*(656 - 3864*z) + t^4*(14816*z - 7312) + t^3*(17520 - 31648*z) + t^2*(31344*z - 17072) + t*(1240*z - 656) - 18800*z + 10080:ℝ)=0) (h2 : (16*t^8 + t^7*(16 - 128*z) + t^6*(3640*z - 2016) + t^5*(31184 - 57720*z) + t^4*(593720*z - 318112) + t^3*(2170416 - 4050688*z) + t^2*(17893392*z - 9589040) + t*(25106800 - 46849688*z) + 55861264*z - 29935968:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (t^13*(191861/3779136 - 51409*z/7558272) + t^12*(683081*z/7558272 - 2549293/3779136) + t^11*(5123/1728 - 37063*z/93312) + t^10*(3021179*z/7558272 - 11275195/3779136) + t^9*(6193861*z/3779136 - 11557897/944784) + t^8*(167459/5832 - 538447*z/139968) + t^7*(9640717/1259712 - 2583101*z/2519424) + t^6*(19203361*z/2519424 - 71670263/1259712) + t^5*(452875/46656 - 363781*z/279936) + t^4*(172038623/3779136 - 46116463*z/7558272) + t^3*(558065*z/472392 - 2073865/236196) + t^2*(277661*z/139968 - 12865/864) + t*(531901/472392 - 55543*z/472392) - 321497*z/944784 + 957139/472392)*h0 + (t^7*(51409*z/60466176 - 191861/30233088) + t^6*(289637/15116544 - 9701*z/3779136) + t^5*(312869/10077696 - 83833*z/20155392) + t^4*(742127*z/60466176 - 2769655/30233088) + t^3*(99185*z/15116544 - 370165/7558272) + t^2*(1231391/10077696 - 329947*z/20155392) + t*(495695/15116544 - 66419*z/15116544) + 42467*z/7558272 - 316925/7558272)*h1 + (65/1296 - 209*z/31104)*h2 + (51409*t^14/7558272 - 100297*t^13/472392 + 19225201*t^12/7558272 - 28506473*t^11/1889568 + 165227449*t^10/3779136 - 220887065*t^9/7558272 - 212145353*t^8/1259712 + 1036246531*t^7/2519424 - 115085251*t^6/2519424 - 8501542457*t^5/7558272 + 34475588387*t^4/7558272 - 202286993195*t^3/7558272 + 113124757247*t^2/944784 - 74375994371*t/236196 + 354730942769/944784)*hf
   norm_num at hh
@@ -1948,10 +1618,6 @@ private lemma cell_3_60 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (h
   have hh : ((t-(z/2)))*(1:ℝ)=0 := by linear_combination (t^6*(5/972 - z/1944) + t^5*(5*z/648 - 17/324) + t^4*(55/324 - 5*z/216) + t^3*(8*z/243 - 56/243) + t^2*(7/81 - z/162) + t*(-z/108 - 2/81) + 19*z/972 - 37/243)*h0 + (z/15552 - 5/7776)*h1 + (-t^7/486 + 13*t^6/972 - 5*t^5/162 + 35*t^4/972 + 19*t^3/1944 - 29*t^2/648 + 16*t/243 - 103/486)*hf
   have hv := (mul_eq_zero.mp hh).resolve_left hn1
   norm_num at hv
-
-private lemma cell_3_61 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (_hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-2*z - 4) + 3*z:ℝ)=0) (h1 : (16*t^8 + t^7*(-32*z - 112) + t^6*(384*z + 96) + t^5*(816 - 1680*z) + t^4*(2736*z - 1872) + t^3*(1800*z - 720) + t^2*(6480 - 11880*z) + t*(11232*z - 6048):ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (t^7*(28/81 - 5*z/108) + t^6*(253*z/648 - 35/12) + t^5*(2249/324 - 601*z/648) + t^4*(7*z/72 - 85/108) + t^3*(161*z/108 - 299/27) + t^2*(59/18 - 5*z/12) + t*(79/18 - 23*z/36) - z/12 + 2/3)*h0 + (t*(5*z/864 - 7/162) - 29*z/1728 + 325/2592)*h1 + (5*t^8/54 - 149*t^7/81 + 8515*t^6/648 - 8867*t^5/216 + 8249*t^4/216 + 6743*t^3/72 - 19037*t^2/72 + 761*t/4 + 1/4)*hf
-  norm_num at hh
 
 private lemma cell_3_62 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-4*z - 4) + 14*z - 6:ℝ)=0) (h1 : (16*t^8 + t^7*(-96*z - 112) + t^6*(2544*z - 800) + t^5*(16304 - 31752*z) + t^4*(233160*z - 124928) + t^3*(563744 - 1051080*z) + t^2*(2836728*z - 1520336) + t*(2233472 - 4167744*z) + 2532192*z - 1356992:ℝ)=0) : False := by
   have hh : ((t-(z/2)))*(1:ℝ)=0 := by linear_combination (t^6*(17/432 - 41*z/7776) + t^5*(293*z/7776 - 1093/3888) + t^4*(1915/3888 - 515*z/7776) + t^3*(43*z/7776 - 109/3888) + t^2*(89*z/1944 - 767/1944) + t*(5*z/243 - 25/486) + z/162 - 40/243)*h0 + (41*z/62208 - 17/3456)*h1 + (41*t^7/972 - 941*t^6/648 + 52189*t^5/2592 - 1187563*t^4/7776 + 199541*t^3/288 - 4847525*t^2/2592 + 2669705*t/972 - 1081513/648)*hf
@@ -1970,32 +1636,24 @@ private lemma pair_3_25_49 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (_hn0 : t-(1)≠0)
   have hh : (1:ℝ)=0 := by linear_combination (13/23 - 2*z/23)*h0 + (2*z/23 - 13/23)*h1 + (-4/23)*hf
   norm_num at hh
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_0 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 0) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_0 z t hf hn0 hn1 hn2 hn3
   · have hr : (-4:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] 
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_1 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 1) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_1 z t hf hn0 hn1 hn2 hn3
   · have hr : (z^2/2 - 3*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_2 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 2) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_2 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 6*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_3 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 3) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_3 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 6*t:ℝ)=0 := by
@@ -2005,32 +1663,24 @@ private lemma row_3_3 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-40*t^6 + 32*t^5*z + 268*t^5 - 19*t^4*z^2 - 94*t^4*z - 484*t^4 + 8*t^3*z^3 + 15*t^3*z^2 - 84*t^3*z - 236*t^3 - 5*t^2*z^4/2 + 17*t^2*z^3/2 + 54*t^2*z^2 + 322*t^2*z + 1688*t^2 + t*z^5/2 - 4*t*z^4 - 19*t*z^3 + 13*t*z^2 - 122*t*z - 1556*t - z^6/16 + 9*z^5/8 - 15*z^4/4 + z^3/2 + 9*z^2 - 30*z + 8)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_4 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 4) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_4 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_1 z t hf hn0 hn1 hn2 hn3
   · have hr : (z^2/2 - 3*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_5 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 5) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_5 z t hf hn0 hn1 hn2 hn3
   · have hr : (648*t*z^2:ℝ)=0 := by
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-648*t)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_6 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 6) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_6 z t hf hn0 hn1 hn2 hn3
   · have hr : (3*z^2/2 - 6*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-3/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_7 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 7) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_7 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - t*z - 4*t + z^2/2 - 2*z + 2:ℝ)=0 := by
@@ -2043,32 +1693,24 @@ private lemma row_3_7 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 + 256*t^5*z + 1544*t^5 - 304*t^4*z^2 - 1184*t^4*z - 9408*t^4 + 256*t^3*z^3 + 488*t^3*z^2 + 5112*t^3*z + 39160*t^3 - 160*t^2*z^4 + 160*t^2*z^3 - 2400*t^2*z^2 - 13936*t^2*z - 107504*t^2 + 64*t*z^5 - 232*t*z^4 + 840*t*z^3 + 3184*t*z^2 + 23408*t*z + 176256*t - 16*z^6 + 136*z^5 - 576*z^4 + 680*z^3 - 3272*z^2 - 17232*z - 131032)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_8 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 8) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_8 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_2 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 6*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_9 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 9) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_9 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_6 z t hf hn0 hn1 hn2 hn3
   · have hr : (3*z^2/2 - 6*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-3/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_10 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 10) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_10 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 8*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_11 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 11) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_11 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -2078,10 +1720,8 @@ private lemma row_3_11 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-264*t^6 + 432*t^5*z + 3564*t^5 - 459*t^4*z^2 - 3510*t^4*z - 25236*t^4 + 324*t^3*z^3 + 2187*t^3*z^2 + 15120*t^3*z + 112536*t^3 - 297*t^2*z^4/2 - 1647*t^2*z^3/2 - 5454*t^2*z^2 - 41148*t^2*z - 308124*t^2 + 81*t*z^5/2 + 162*t*z^4 + 1053*t*z^3 + 8343*t*z^2 + 62694*t*z + 467532*t - 81*z^6/16 - 81*z^5/8 - 81*z^4 - 729*z^3 - 5346*z^2 - 39852*z - 297432)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_12 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 12) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_12 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_3 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 6*t:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr
@@ -2089,8 +1729,6 @@ private lemma row_3_12 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-40*t^6 + 32*t^5*z + 268*t^5 - 19*t^4*z^2 - 94*t^4*z - 484*t^4 + 8*t^3*z^3 + 15*t^3*z^2 - 84*t^3*z - 236*t^3 - 5*t^2*z^4/2 + 17*t^2*z^3/2 + 54*t^2*z^2 + 322*t^2*z + 1688*t^2 + t*z^5/2 - 4*t*z^4 - 19*t*z^3 + 13*t*z^2 - 122*t*z - 1556*t - z^6/16 + 9*z^5/8 - 15*z^4/4 + z^3/2 + 9*z^2 - 30*z + 8)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_13 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 13) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : (t - 2:ℝ)=0 := by
   apply cell_3_13 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - t*z - 4*t + z^2/2 - 2*z + 2:ℝ)=0 := by
@@ -2100,10 +1738,8 @@ private lemma row_3_13 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-112*t^6 + 112*t^5*z + 860*t^5 - 70*t^4*z^2 - 410*t^4*z - 2460*t^4 + 28*t^3*z^3 + 89*t^3*z^2 + 300*t^3*z + 2476*t^3 - 7*t^2*z^4 + 5*t^2*z^3/2 + 93*t^2*z^2 + 266*t^2*z + 1324*t^2 + t*z^5 - 19*t*z^4/4 - 57*t*z^3/2 - 56*t*z^2 - 388*t*z - 3528*t - z^6/16 + 5*z^5/8 + 3*z^4/2 - 4*z^3 + 16*z^2 + 144*z + 1088)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_14 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 14) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_14 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_11 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
@@ -2111,8 +1747,6 @@ private lemma row_3_14 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-264*t^6 + 432*t^5*z + 3564*t^5 - 459*t^4*z^2 - 3510*t^4*z - 25236*t^4 + 324*t^3*z^3 + 2187*t^3*z^2 + 15120*t^3*z + 112536*t^3 - 297*t^2*z^4/2 - 1647*t^2*z^3/2 - 5454*t^2*z^2 - 41148*t^2*z - 308124*t^2 + 81*t*z^5/2 + 162*t*z^4 + 1053*t*z^3 + 8343*t*z^2 + 62694*t*z + 467532*t - 81*z^6/16 - 81*z^5/8 - 81*z^4 - 729*z^3 - 5346*z^2 - 39852*z - 297432)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_15 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 15) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_15 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -2122,32 +1756,24 @@ private lemma row_3_15 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-112*t^6 + 112*t^5*z + 860*t^5 - 70*t^4*z^2 - 410*t^4*z - 2460*t^4 + 28*t^3*z^3 + 89*t^3*z^2 + 300*t^3*z + 2476*t^3 - 7*t^2*z^4 + 5*t^2*z^3/2 + 93*t^2*z^2 + 266*t^2*z + 1324*t^2 + t*z^5 - 19*t*z^4/4 - 57*t*z^3/2 - 56*t*z^2 - 388*t*z - 3528*t - z^6/16 + 5*z^5/8 + 3*z^4/2 - 4*z^3 + 16*z^2 + 144*z + 1088)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_16 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 16) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_16 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_1 z t hf hn0 hn1 hn2 hn3
   · have hr : (z^2/2 - 3*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_17 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 17) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_17 z t hf hn0 hn1 hn2 hn3
   · have hr : (648*t*z^2:ℝ)=0 := by
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-648*t)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_18 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 18) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_18 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_6 z t hf hn0 hn1 hn2 hn3
   · have hr : (3*z^2/2 - 6*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-3/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_19 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 19) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_19 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - t*z - 4*t + z^2/2 - 2*z + 2:ℝ)=0 := by
@@ -2160,58 +1786,42 @@ private lemma row_3_19 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-112*t^6 + 112*t^5*z + 860*t^5 - 70*t^4*z^2 - 410*t^4*z - 2460*t^4 + 28*t^3*z^3 + 89*t^3*z^2 + 300*t^3*z + 2476*t^3 - 7*t^2*z^4 + 5*t^2*z^3/2 + 93*t^2*z^2 + 266*t^2*z + 1324*t^2 + t*z^5 - 19*t*z^4/4 - 57*t*z^3/2 - 56*t*z^2 - 388*t*z - 3528*t - z^6/16 + 5*z^5/8 + 3*z^4/2 - 4*z^3 + 16*z^2 + 144*z + 1088)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_20 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (_hc : cell (1) (1) (1) (profile4 (z/2) (z) t 20) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : ((0:ℝ):ℝ)=0 := by
   apply cell_3_20 z t hf hn0 hn1 hn2 hn3
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_21 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 21) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_21 z t hf hn0 hn1 hn2 hn3
   · have hr : (2 - 3*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] 
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_22 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (_hc : cell (1) (1) (1) (profile4 (z/2) (z) t 22) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : ((0:ℝ):ℝ)=0 := by
-  apply cell_3_22 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_20 z t hf hn0 hn1 hn2 hn3
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_23 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 23) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_23 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 2*t + z^2/2 - 2*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_24 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 24) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_24 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_6 z t hf hn0 hn1 hn2 hn3
   · have hr : (3*z^2/2 - 6*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-3/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_25 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 25) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : (t - 2*z + 1:ℝ)=0 := by
   apply cell_3_25 z t hf hn0 hn1 hn2 hn3
   · have hr : (-48*t*z^6 + 504*t*z^5 - 1656*t*z^4 + 1464*t*z^3 + 1008*t*z^2 - 720*t*z + 96*t + 16*z^8 - 200*z^7 + 904*z^6 - 1760*z^5 + 1192*z^4 + 424*z^3 - 848*z^2 + 304*z - 32:ℝ)=0 := by
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(48*t*z^4 - 120*t*z^3 + 504*t*z^2 + 3048*t*z + 21360*t - 16*z^6 + 72*z^5 - 264*z^4 - 640*z^3 - 5256*z^2 - 39912*z - 297424)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_26 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 26) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_26 z t hf hn0 hn1 hn2 hn3
   · have hr : (z^2/2 - 5*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_27 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 27) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_27 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 3*t*z - 2*t + 3*z^2/2 - 3*z + 2:ℝ)=0 := by
@@ -2221,8 +1831,6 @@ private lemma row_3_27 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-496*t^6 + 1184*t^5*z + 7804*t^5 - 1894*t^4*z^2 - 10686*t^4*z - 79520*t^4 + 2072*t^3*z^3 + 9365*t^3*z^2 + 72508*t^3*z + 542588*t^3 - 1519*t^2*z^4 - 9709*t^2*z^3/2 - 43026*t^2*z^2 - 321186*t^2*z - 2397264*t^2 + 686*t*z^5 + 4557*t*z^4/4 + 31031*t*z^3/2 + 112761*t*z^2 + 841014*t*z + 6276696*t - 2401*z^6/16 + 343*z^5/8 - 11417*z^4/4 - 35791*z^3/2 - 134199*z^2 - 1002738*z - 7483984)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_28 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 28) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_28 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - t*z - 4*t + z^2/2 - 2*z + 2:ℝ)=0 := by
@@ -2232,8 +1840,6 @@ private lemma row_3_28 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 + 256*t^5*z + 1544*t^5 - 304*t^4*z^2 - 1184*t^4*z - 9408*t^4 + 256*t^3*z^3 + 488*t^3*z^2 + 5112*t^3*z + 39160*t^3 - 160*t^2*z^4 + 160*t^2*z^3 - 2400*t^2*z^2 - 13936*t^2*z - 107504*t^2 + 64*t*z^5 - 232*t*z^4 + 840*t*z^3 + 3184*t*z^2 + 23408*t*z + 176256*t - 16*z^6 + 136*z^5 - 576*z^4 + 680*z^3 - 3272*z^2 - 17232*z - 131032)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_29 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 29) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_29 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 2*t + z^2/2 - 2*z + 2:ℝ)=0 := by
@@ -2243,8 +1849,6 @@ private lemma row_3_29 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-72*t^4 + 504*t^3 - 648*t^2 - 576*t + 144)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_30 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 30) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_30 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 3*t*z - 2*t + 3*z^2/2 - 3*z + 2:ℝ)=0 := by
@@ -2254,8 +1858,6 @@ private lemma row_3_30 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-40*t^6 + 32*t^5*z + 460*t^5 - 19*t^4*z^2 - 246*t^4*z - 2024*t^4 + 8*t^3*z^3 + 95*t^3*z^2 + 610*t^3*z + 4328*t^3 - 5*t^2*z^4/2 - 43*t^2*z^3/2 - 105*t^2*z^2 - 552*t^2*z - 4128*t^2 + t*z^5/2 + 3*t*z^4 - 7*t*z^3/2 - 18*t*z^2 + 18*t*z - 228*t - z^6/16 + z^5/8 + 7*z^4/4 + 11*z^3/2 + 45*z^2 + 330*z + 2528)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_31 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 31) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_31 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + z^2/2 - z + 2:ℝ)=0 := by
@@ -2265,32 +1867,24 @@ private lemma row_3_31 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-448*t^6 + 896*t^5*z + 4768*t^5 - 1120*t^4*z^2 - 4360*t^4*z - 34888*t^4 + 896*t^3*z^3 + 1968*t^3*z^2 + 20592*t^3*z + 153304*t^3 - 448*t^2*z^4 - 104*t^2*z^3 - 7488*t^2*z^2 - 52688*t^2*z - 393016*t^2 + 128*t*z^5 - 256*t*z^4 + 1784*t*z^3 + 9592*t*z^2 + 71896*t*z + 536560*t - 16*z^6 + 72*z^5 - 264*z^4 - 640*z^3 - 5256*z^2 - 39912*z - 297424)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_32 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 32) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_32 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_2 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 6*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_33 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 33) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_33 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_6 z t hf hn0 hn1 hn2 hn3
   · have hr : (3*z^2/2 - 6*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-3/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_34 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 34) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_34 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_10 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 8*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_35 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 35) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_35 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -2300,32 +1894,24 @@ private lemma row_3_35 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-360*t^6 + 864*t^5*z + 5940*t^5 - 1539*t^4*z^2 - 8586*t^4*z - 64872*t^4 + 1944*t^3*z^3 + 8505*t^3*z^2 + 66798*t^3*z + 500256*t^3 - 3645*t^2*z^4/2 - 9477*t^2*z^3/2 - 49329*t^2*z^2 - 358344*t^2*z - 2680344*t^2 + 2187*t*z^5/2 + 2187*t*z^4/2 + 46899*t*z^3/2 + 163782*t*z^2 + 1221642*t*z + 9120924*t - 6561*z^6/16 + 6561*z^5/8 - 34263*z^4/4 - 70713*z^3/2 - 294273*z^2 - 2179710*z - 16273224)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_36 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 36) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_36 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_6 z t hf hn0 hn1 hn2 hn3
   · have hr : (3*z^2/2 - 6*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-3/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_37 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 37) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : (t - 2*z + 1:ℝ)=0 := by
   apply cell_3_37 z t hf hn0 hn1 hn2 hn3
   · have hr : (-48*t*z^6 + 504*t*z^5 - 1656*t*z^4 + 1464*t*z^3 + 1008*t*z^2 - 720*t*z + 96*t + 16*z^8 - 200*z^7 + 904*z^6 - 1760*z^5 + 1192*z^4 + 424*z^3 - 848*z^2 + 304*z - 32:ℝ)=0 := by
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(48*t*z^4 - 120*t*z^3 + 504*t*z^2 + 3048*t*z + 21360*t - 16*z^6 + 72*z^5 - 264*z^4 - 640*z^3 - 5256*z^2 - 39912*z - 297424)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_38 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 38) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_38 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_26 z t hf hn0 hn1 hn2 hn3
   · have hr : (z^2/2 - 5*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_39 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 39) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_39 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 3*t*z - 2*t + 3*z^2/2 - 3*z + 2:ℝ)=0 := by
@@ -2335,32 +1921,24 @@ private lemma row_3_39 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-496*t^6 + 1184*t^5*z + 7804*t^5 - 1894*t^4*z^2 - 10686*t^4*z - 79520*t^4 + 2072*t^3*z^3 + 9365*t^3*z^2 + 72508*t^3*z + 542588*t^3 - 1519*t^2*z^4 - 9709*t^2*z^3/2 - 43026*t^2*z^2 - 321186*t^2*z - 2397264*t^2 + 686*t*z^5 + 4557*t*z^4/4 + 31031*t*z^3/2 + 112761*t*z^2 + 841014*t*z + 6276696*t - 2401*z^6/16 + 343*z^5/8 - 11417*z^4/4 - 35791*z^3/2 - 134199*z^2 - 1002738*z - 7483984)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_40 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 40) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_40 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_10 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 8*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_41 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 41) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_41 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_26 z t hf hn0 hn1 hn2 hn3
   · have hr : (z^2/2 - 5*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1/2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_42 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 42) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_42 z t hf hn0 hn1 hn2 hn3
   · have hr : (2 - 6*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_43 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 43) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_43 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 2*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -2370,10 +1948,8 @@ private lemma row_3_43 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-712*t^6 + 1840*t^5*z + 12836*t^5 - 3019*t^4*z^2 - 18682*t^4*z - 138664*t^4 + 3220*t^3*z^3 + 16713*t^3*z^2 + 126450*t^3*z + 944840*t^3 - 4361*t^2*z^4/2 - 17353*t^2*z^3/2 - 70713*t^2*z^2 - 528392*t^2*z - 3944272*t^2 + 1715*t*z^5/2 + 4361*t*z^4/2 + 44891*t*z^3/2 + 165485*t*z^2 + 1234676*t*z + 9215420*t - 2401*z^6/16 - 1029*z^5/8 - 3234*z^4 - 44303*z^3/2 - 165459*z^2 - 1235796*z - 9223624)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_44 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 44) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_44 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_35 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
@@ -2381,10 +1957,8 @@ private lemma row_3_44 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-360*t^6 + 864*t^5*z + 5940*t^5 - 1539*t^4*z^2 - 8586*t^4*z - 64872*t^4 + 1944*t^3*z^3 + 8505*t^3*z^2 + 66798*t^3*z + 500256*t^3 - 3645*t^2*z^4/2 - 9477*t^2*z^3/2 - 49329*t^2*z^2 - 358344*t^2*z - 2680344*t^2 + 2187*t*z^5/2 + 2187*t*z^4/2 + 46899*t*z^3/2 + 163782*t*z^2 + 1221642*t*z + 9120924*t - 6561*z^6/16 + 6561*z^5/8 - 34263*z^4/4 - 70713*z^3/2 - 294273*z^2 - 2179710*z - 16273224)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_45 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 45) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_45 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_39 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 3*t*z - 2*t + 3*z^2/2 - 3*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-3/2)*hf
@@ -2392,10 +1966,8 @@ private lemma row_3_45 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-496*t^6 + 1184*t^5*z + 7804*t^5 - 1894*t^4*z^2 - 10686*t^4*z - 79520*t^4 + 2072*t^3*z^3 + 9365*t^3*z^2 + 72508*t^3*z + 542588*t^3 - 1519*t^2*z^4 - 9709*t^2*z^3/2 - 43026*t^2*z^2 - 321186*t^2*z - 2397264*t^2 + 686*t*z^5 + 4557*t*z^4/4 + 31031*t*z^3/2 + 112761*t*z^2 + 841014*t*z + 6276696*t - 2401*z^6/16 + 343*z^5/8 - 11417*z^4/4 - 35791*z^3/2 - 134199*z^2 - 1002738*z - 7483984)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_46 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 46) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_46 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_43 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 2*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
@@ -2403,8 +1975,6 @@ private lemma row_3_46 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-712*t^6 + 1840*t^5*z + 12836*t^5 - 3019*t^4*z^2 - 18682*t^4*z - 138664*t^4 + 3220*t^3*z^3 + 16713*t^3*z^2 + 126450*t^3*z + 944840*t^3 - 4361*t^2*z^4/2 - 17353*t^2*z^3/2 - 70713*t^2*z^2 - 528392*t^2*z - 3944272*t^2 + 1715*t*z^5/2 + 4361*t*z^4/2 + 44891*t*z^3/2 + 165485*t*z^2 + 1234676*t*z + 9215420*t - 2401*z^6/16 - 1029*z^5/8 - 3234*z^4 - 44303*z^3/2 - 165459*z^2 - 1235796*z - 9223624)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_47 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 47) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_47 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 4*t + 2*z^2 - 2*z + 2:ℝ)=0 := by
@@ -2414,8 +1984,6 @@ private lemma row_3_47 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1008*t^6 + 3024*t^5*z + 19116*t^5 - 5670*t^4*z^2 - 31050*t^4*z - 234756*t^4 + 6804*t^3*z^3 + 30537*t^3*z^2 + 241596*t^3*z + 1803348*t^3 - 5103*t^2*z^4 - 34263*t^2*z^3/2 - 152361*t^2*z^2 - 1131138*t^2*z - 8442900*t^2 + 2187*t*z^5 + 18225*t*z^4/4 + 109107*t*z^3/2 + 395523*t*z^2 + 2952504*t*z + 22037760*t - 6561*z^6/16 - 2187*z^5/8 - 8748*z^4 - 117855*z^3/2 - 440883*z^2 - 3292272*z - 24573240)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_48 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 48) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_48 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 6*t:ℝ)=0 := by
@@ -2425,8 +1993,6 @@ private lemma row_3_48 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-40*t^6 + 32*t^5*z + 268*t^5 - 19*t^4*z^2 - 94*t^4*z - 484*t^4 + 8*t^3*z^3 + 15*t^3*z^2 - 84*t^3*z - 236*t^3 - 5*t^2*z^4/2 + 17*t^2*z^3/2 + 54*t^2*z^2 + 322*t^2*z + 1688*t^2 + t*z^5/2 - 4*t*z^4 - 19*t*z^3 + 13*t*z^2 - 122*t*z - 1556*t - z^6/16 + 9*z^5/8 - 15*z^4/4 + z^3/2 + 9*z^2 - 30*z + 8)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_49 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 49) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : (t - 2:ℝ)=0 := by
   apply cell_3_49 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - t*z - 4*t + z^2/2 - 2*z + 2:ℝ)=0 := by
@@ -2436,8 +2002,6 @@ private lemma row_3_49 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-112*t^6 + 112*t^5*z + 860*t^5 - 70*t^4*z^2 - 410*t^4*z - 2460*t^4 + 28*t^3*z^3 + 89*t^3*z^2 + 300*t^3*z + 2476*t^3 - 7*t^2*z^4 + 5*t^2*z^3/2 + 93*t^2*z^2 + 266*t^2*z + 1324*t^2 + t*z^5 - 19*t*z^4/4 - 57*t*z^3/2 - 56*t*z^2 - 388*t*z - 3528*t - z^6/16 + 5*z^5/8 + 3*z^4/2 - 4*z^3 + 16*z^2 + 144*z + 1088)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_50 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 50) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_50 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -2447,8 +2011,6 @@ private lemma row_3_50 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-48*t^6 + 540*t^5 - 54*t^4*z^2 - 54*t^4*z - 3096*t^4 + 405*t^3*z^2 + 324*t^3*z + 10476*t^3 - 27*t^2*z^4 + 135*t^2*z^3/2 - 1242*t^2*z^2 - 2322*t^2*z - 30024*t^2 + 405*t*z^4/4 - 567*t*z^3/2 + 1863*t*z^2 + 6318*t*z + 54432*t - 81*z^6/16 + 243*z^5/8 - 567*z^4/4 + 81*z^3/2 - 1701*z^2 - 10530*z - 79704)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_51 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 51) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_51 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -2461,8 +2023,6 @@ private lemma row_3_51 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-112*t^6 + 112*t^5*z + 860*t^5 - 70*t^4*z^2 - 410*t^4*z - 2460*t^4 + 28*t^3*z^3 + 89*t^3*z^2 + 300*t^3*z + 2476*t^3 - 7*t^2*z^4 + 5*t^2*z^3/2 + 93*t^2*z^2 + 266*t^2*z + 1324*t^2 + t*z^5 - 19*t*z^4/4 - 57*t*z^3/2 - 56*t*z^2 - 388*t*z - 3528*t - z^6/16 + 5*z^5/8 + 3*z^4/2 - 4*z^3 + 16*z^2 + 144*z + 1088)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_52 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 52) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_52 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - t*z - 4*t + z^2/2 - 2*z + 2:ℝ)=0 := by
@@ -2472,8 +2032,6 @@ private lemma row_3_52 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 + 256*t^5*z + 1544*t^5 - 304*t^4*z^2 - 1184*t^4*z - 9408*t^4 + 256*t^3*z^3 + 488*t^3*z^2 + 5112*t^3*z + 39160*t^3 - 160*t^2*z^4 + 160*t^2*z^3 - 2400*t^2*z^2 - 13936*t^2*z - 107504*t^2 + 64*t*z^5 - 232*t*z^4 + 840*t*z^3 + 3184*t*z^2 + 23408*t*z + 176256*t - 16*z^6 + 136*z^5 - 576*z^4 + 680*z^3 - 3272*z^2 - 17232*z - 131032)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_53 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 53) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_53 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 2*t + z^2/2 - 2*z + 2:ℝ)=0 := by
@@ -2483,8 +2041,6 @@ private lemma row_3_53 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-72*t^4 + 504*t^3 - 648*t^2 - 576*t + 144)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_54 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 54) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_54 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 3*t*z - 2*t + 3*z^2/2 - 3*z + 2:ℝ)=0 := by
@@ -2494,8 +2050,6 @@ private lemma row_3_54 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-40*t^6 + 32*t^5*z + 460*t^5 - 19*t^4*z^2 - 246*t^4*z - 2024*t^4 + 8*t^3*z^3 + 95*t^3*z^2 + 610*t^3*z + 4328*t^3 - 5*t^2*z^4/2 - 43*t^2*z^3/2 - 105*t^2*z^2 - 552*t^2*z - 4128*t^2 + t*z^5/2 + 3*t*z^4 - 7*t*z^3/2 - 18*t*z^2 + 18*t*z - 228*t - z^6/16 + z^5/8 + 7*z^4/4 + 11*z^3/2 + 45*z^2 + 330*z + 2528)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_55 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 55) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_55 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + z^2/2 - z + 2:ℝ)=0 := by
@@ -2505,10 +2059,8 @@ private lemma row_3_55 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-40*t^6 + 32*t^5*z + 268*t^5 - 19*t^4*z^2 - 94*t^4*z - 484*t^4 + 8*t^3*z^3 + 15*t^3*z^2 - 84*t^3*z - 236*t^3 - 5*t^2*z^4/2 + 17*t^2*z^3/2 + 54*t^2*z^2 + 322*t^2*z + 1688*t^2 + t*z^5/2 - 4*t*z^4 - 19*t*z^3 + 13*t*z^2 - 122*t*z - 1556*t - z^6/16 + 9*z^5/8 - 15*z^4/4 + z^3/2 + 9*z^2 - 30*z + 8)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_56 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 56) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_56 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_50 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
@@ -2516,8 +2068,6 @@ private lemma row_3_56 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-48*t^6 + 540*t^5 - 54*t^4*z^2 - 54*t^4*z - 3096*t^4 + 405*t^3*z^2 + 324*t^3*z + 10476*t^3 - 27*t^2*z^4 + 135*t^2*z^3/2 - 1242*t^2*z^2 - 2322*t^2*z - 30024*t^2 + 405*t*z^4/4 - 567*t*z^3/2 + 1863*t*z^2 + 6318*t*z + 54432*t - 81*z^6/16 + 243*z^5/8 - 567*z^4/4 + 81*z^3/2 - 1701*z^2 - 10530*z - 79704)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_57 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 57) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_57 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 3*t*z - 2*t + 3*z^2/2 - 3*z + 2:ℝ)=0 := by
@@ -2530,8 +2080,6 @@ private lemma row_3_57 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-496*t^6 + 1184*t^5*z + 7804*t^5 - 1894*t^4*z^2 - 10686*t^4*z - 79520*t^4 + 2072*t^3*z^3 + 9365*t^3*z^2 + 72508*t^3*z + 542588*t^3 - 1519*t^2*z^4 - 9709*t^2*z^3/2 - 43026*t^2*z^2 - 321186*t^2*z - 2397264*t^2 + 686*t*z^5 + 4557*t*z^4/4 + 31031*t*z^3/2 + 112761*t*z^2 + 841014*t*z + 6276696*t - 2401*z^6/16 + 343*z^5/8 - 11417*z^4/4 - 35791*z^3/2 - 134199*z^2 - 1002738*z - 7483984)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_58 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 58) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_58 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 2*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -2541,8 +2089,6 @@ private lemma row_3_58 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-112*t^6 + 112*t^5*z + 1532*t^5 - 70*t^4*z^2 - 970*t^4*z - 8260*t^4 + 28*t^3*z^3 + 369*t^3*z^2 + 2940*t^3*z + 21908*t^3 - 7*t^2*z^4 - 163*t^2*z^3/2 - 549*t^2*z^2 - 3818*t^2*z - 28372*t^2 + t*z^5 + 37*t*z^4/4 + 83*t*z^3/2 + 251*t*z^2 + 1928*t*z + 14192*t - z^6/16 - 3*z^5/8 + z^3/2 - 3*z^2 + 8)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_59 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 59) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_59 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 4*t + 2*z^2 - 2*z + 2:ℝ)=0 := by
@@ -2555,8 +2101,6 @@ private lemma row_3_59 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1008*t^6 + 3024*t^5*z + 19116*t^5 - 5670*t^4*z^2 - 31050*t^4*z - 234756*t^4 + 6804*t^3*z^3 + 30537*t^3*z^2 + 241596*t^3*z + 1803348*t^3 - 5103*t^2*z^4 - 34263*t^2*z^3/2 - 152361*t^2*z^2 - 1131138*t^2*z - 8442900*t^2 + 2187*t*z^5 + 18225*t*z^4/4 + 109107*t*z^3/2 + 395523*t*z^2 + 2952504*t*z + 22037760*t - 6561*z^6/16 - 2187*z^5/8 - 8748*z^4 - 117855*z^3/2 - 440883*z^2 - 3292272*z - 24573240)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_60 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 60) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_60 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -2566,10 +2110,8 @@ private lemma row_3_60 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-40*t^6 - 32*t^5*z + 356*t^5 - 19*t^4*z^2 + 310*t^4*z - 1188*t^4 - 8*t^3*z^3 + 173*t^3*z^2 - 1104*t^3*z + 1924*t^3 - 5*t^2*z^4/2 + 131*t^2*z^3/2 - 546*t^2*z^2 + 1706*t^2*z - 1448*t^2 - t*z^5/2 + 31*t*z^4/2 - 162*t*z^3 + 685*t*z^2 - 946*t*z + 492*t - z^6/16 + 17*z^5/8 - 93*z^4/4 + 205*z^3/2 - 221*z^2 + 90*z - 448)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_61 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 61) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
-  apply cell_3_61 z t hf hn0 hn1 hn2 hn3
+  apply cell_3_55 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + z^2/2 - z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1/2)*hf
@@ -2577,8 +2119,6 @@ private lemma row_3_61 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-40*t^6 + 32*t^5*z + 268*t^5 - 19*t^4*z^2 - 94*t^4*z - 484*t^4 + 8*t^3*z^3 + 15*t^3*z^2 - 84*t^3*z - 236*t^3 - 5*t^2*z^4/2 + 17*t^2*z^3/2 + 54*t^2*z^2 + 322*t^2*z + 1688*t^2 + t*z^5/2 - 4*t*z^4 - 19*t*z^3 + 13*t*z^2 - 122*t*z - 1556*t - z^6/16 + 9*z^5/8 - 15*z^4/4 + z^3/2 + 9*z^2 - 30*z + 8)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_62 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 62) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_62 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 4*t + 2*z^2 - 2*z + 2:ℝ)=0 := by
@@ -2588,8 +2128,6 @@ private lemma row_3_62 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-264*t^6 + 432*t^5*z + 4140*t^5 - 459*t^4*z^2 - 4158*t^4*z - 31248*t^4 + 324*t^3*z^3 + 2619*t^3*z^2 + 18954*t^3*z + 140880*t^3 - 297*t^2*z^4/2 - 1971*t^2*z^3/2 - 6831*t^2*z^2 - 50868*t^2*z - 380016*t^2 + 81*t*z^5/2 + 189*t*z^4 + 2619*t*z^3/2 + 10017*t*z^2 + 74844*t*z + 558324*t - 81*z^6/16 - 81*z^5/8 - 108*z^4 - 1647*z^3/2 - 6075*z^2 - 45468*z - 339240)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_3_63 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (z/2) (z) t 63) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t) : False := by
   apply cell_3_63 z t hf hn0 hn1 hn2 hn3
   · have hr : (2 - 6*t:ℝ)=0 := by
@@ -2599,13 +2137,10 @@ private lemma row_3_63 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(3*t*z^4/4 - 33*t*z^3/2 + 63*t*z^2 + 144*t*z + 216*t - z^6/16 + 13*z^5/8 - 11*z^4 + 29*z^3/2 + 9*z^2 - 120*z - 568)*hf
 
-
 private def limit3 (z t : ℝ) : Fin 64→Prop := ![False,False,False,False,False,False,False,False,False,False,False,False,False,((t - 2:ℝ)=0),False,False,False,False,False,False,(((0:ℝ):ℝ)=0),False,(((0:ℝ):ℝ)=0),False,False,((t - 2*z + 1:ℝ)=0),False,False,False,False,False,False,False,False,False,False,False,((t - 2*z + 1:ℝ)=0),False,False,False,False,False,False,False,False,False,False,False,((t - 2:ℝ)=0),False,False,False,False,False,False,False,False,False,False,False,False,False,False]
 
 private def hue3 : Fin 64→Fin 4 := ![0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma rowpair_3_13_20 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hi : limit3 z t 13) (_hj : limit3 z t 20) (he : edge4 (1) (1) (1) (profile4 (z/2) (z) t 13) (profile4 (z/2) (z) t 20) (z/2) (z) t=0) : False := by
   apply pair_3_13_20 z t hf hn0 hn1 hn2 hn3
   · exact hi
@@ -2613,17 +2148,11 @@ private lemma rowpair_3_13_20 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠
       convert he using 1 ; norm_num [profile4,palette4,edge4,sep4,area] ; ring
     linear_combination hraw+(-160*t^6 + 256*t^5*z + 1544*t^5 - 304*t^4*z^2 - 1184*t^4*z - 9408*t^4 + 256*t^3*z^3 + 488*t^3*z^2 + 5112*t^3*z + 39160*t^3 - 160*t^2*z^4 + 160*t^2*z^3 - 2400*t^2*z^2 - 13936*t^2*z - 107504*t^2 + 64*t*z^5 - 232*t*z^4 + 840*t*z^3 + 3184*t*z^2 + 23408*t*z + 176256*t - 16*z^6 + 136*z^5 - 576*z^4 + 680*z^3 - 3272*z^2 - 17232*z - 131032)*hf
 
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma rowpair_3_25_49 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hi : limit3 z t 25) (hj : limit3 z t 49) (_he : edge4 (1) (1) (1) (profile4 (z/2) (z) t 25) (profile4 (z/2) (z) t 49) (z/2) (z) t=0) : False := by
   apply pair_3_25_49 z t hf hn0 hn1 hn2 hn3
   · exact hi
   · exact hj
 
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma exclude_field_3 (z t : ℝ) (hf : z^2 - 8*z + 4=0) (hn0 : t-(1)≠0) (hn1 : t-(z/2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (g : Fin 5→Fin 64) (hinj : Function.Injective g)
     (hc : ∀ i, cell (1) (1) (1) (profile4 (z/2) (z) t (g i)) ((1),(z/2),(z/2)) ((z/2),(1),(z/2)) (z/2) (z) t)
     (he : ∀ i j : Fin 5, i≠j → edge4 (1) (1) (1) (profile4 (z/2) (z) t (g i)) (profile4 (z/2) (z) t (g j)) (z/2) (z) t=0) : False := by
@@ -2715,10 +2244,6 @@ private lemma cell_4_0 (z t : ℝ) (_hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_
   have hh : (1:ℝ)=0 := by linear_combination (-1/4)*h0
   norm_num at hh
 
-private lemma cell_4_1 (z t : ℝ) (_hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-4:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (-1/4)*h0
-  norm_num at hh
-
 private lemma cell_4_2 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*z - 2:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (z/4 - 3/4)*h0 + (-1/2)*hf
   norm_num at hh
@@ -2727,10 +2252,6 @@ private lemma cell_4_3 (z t : ℝ) (_hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_
   have hh : ((t-((0:ℝ))))*(1:ℝ)=0 := by linear_combination (-t^6/648 + t^5*(z/81 - 1/162) + t^4*(1/27 - 25*z/216) + t^3*(29*z/54 - 31/216) + t^2*(7/24 - 29*z/24) + t*(89*z/72 - 7/18) - 11*z/24 - 1/24)*h0 + (1/5184)*h1
   have hv := (mul_eq_zero.mp hh).resolve_left hn3
   norm_num at hv
-
-private lemma cell_4_4 (z t : ℝ) (_hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-4:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (-1/4)*h0
-  norm_num at hh
 
 private lemma cell_4_5 (z t : ℝ) (_hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-6:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (-1/6)*h0
@@ -2743,10 +2264,6 @@ private lemma cell_4_6 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_h
 
 private lemma cell_4_7 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 - 8*t + 2:ℝ)=0) (h1 : (16*t^8 + t^7*(-128*z - 48) + t^6*(2032*z - 592) + t^5*(4448 - 14160*z) + t^4*(54080*z - 14736) + t^3*(29872 - 116656*z) + t^2*(137040*z - 36176) + t*(21600 - 77984*z) + 15232*z - 4096:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(19/1458 - 5*z/1458) + t^6*(11*z/729 - 187/2916) + t^5*(11*z/243 - 61/972) + t^4*(427/729 - 1043*z/2916) + t^3*(2515*z/2916 - 863/2916) + t^2*(-1441*z/972 - 673/972) + t*(2791*z/1458 - 569/1458) - 766*z/729 + 1201/1458)*h0 + (t*(5*z/11664 - 19/11664) - 19*z/11664 + 145/23328)*h1 + (40*t^8/729 - 787*t^7/729 + 6838*t^6/729 - 33715*t^5/729 + 100675*t^4/729 - 181354*t^3/729 + 187105*t^2/729 - 97366*t/729 + 18088/729)*hf
-  norm_num at hh
-
-private lemma cell_4_8 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*z - 2:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/4 - 3/4)*h0 + (-1/2)*hf
   norm_num at hh
 
 private lemma cell_4_9 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h1 : (t*(2592*z - 7776) - 7776*z + 23328:ℝ)=0) (h2 : (t*(2592 - 12960*z) + 75168*z - 18144:ℝ)=0) : False := by
@@ -2780,14 +2297,6 @@ private lemma cell_4_15 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_
   have hv := (mul_eq_zero.mp hh).resolve_left hn2
   norm_num at hv
 
-private lemma cell_4_16 (z t : ℝ) (_hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-4:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (-1/4)*h0
-  norm_num at hh
-
-private lemma cell_4_17 (z t : ℝ) (_hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-6:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (-1/6)*h0
-  norm_num at hh
-
 private lemma cell_4_18 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (h2 : (2592*t*z:ℝ)=0) : False := by
   have hh : ((t-((0:ℝ))))*(1:ℝ)=0 := by linear_combination (1/648 - z/2592)*h2 + (t)*hf
   have hv := (mul_eq_zero.mp hh).resolve_left hn3
@@ -2795,10 +2304,6 @@ private lemma cell_4_18 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_
 
 private lemma cell_4_19 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 - 8*t + 2:ℝ)=0) (h1 : (16*t^8 + t^7*(-128*z - 48) + t^6*(2032*z - 400) + t^5*(4016 - 15312*z) + t^4*(66896*z - 18048) + t^3*(47392 - 175120*z) + t^2*(266784*z - 72032) + t*(57600 - 214208*z) + 68224*z - 18304:ℝ)=0) (h2 : (16*t^8 + t^7*(-128*z - 48) + t^6*(2032*z - 592) + t^5*(4448 - 14160*z) + t^4*(54080*z - 14736) + t^3*(29872 - 116656*z) + t^2*(137040*z - 36176) + t*(21600 - 77984*z) + 15232*z - 4096:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (t^13*(13/472392 - 7*z/944784) + t^12*(11*z/236196 - 157/944784) + t^11*(23/157464 - 29*z/314928) + t^10*(563*z/944784 + 749/944784) + t^9*(7/472392 - 7651*z/944784) + t^8*(3161*z/52488 - 1667/104976) + t^7*(26527/314928 - 46723*z/157464) + t^6*(330625*z/314928 - 104513/314928) + t^5*(79159/104976 - 273743*z/104976) + t^4*(525871*z/118098 - 190441/236196) + t^3*(262967/236196 - 2530145*z/472392) + t^2*(85267*z/19683 - 82801/39366) + t*(83551/118098 - 95854*z/59049) - 3853*z/59049 + 65539/118098)*h0 + (t^7*(7*z/7558272 - 13/3779136) + t^6*(127/7558272 - 35*z/7558272) + t^5*(1/69984 - z/419904) + t^4*(53*z/1889568 - 1015/7558272) + t^3*(73*z/3779136 + 37/3779136) + t^2*(29/93312 - 95*z/839808) + t*(29*z/944784 - 157/3779136) + 79*z/1889568 - 607/3779136)*h1 + (5/864 - z/648)*h2 + (7*t^14/59049 - 1169*t^13/472392 + 1375*t^12/59049 - 14695*t^11/118098 + 22496*t^10/59049 - 247033*t^9/472392 - 51971*t^8/157464 + 191045*t^7/157464 + 1069771*t^6/157464 - 19867591*t^5/472392 + 27974657*t^4/236196 - 12190157*t^3/59049 + 12673114*t^2/59049 - 6701122*t/59049 + 1219588/59049)*hf
-  norm_num at hh
-
-private lemma cell_4_20 (z t : ℝ) (_hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-6:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (-1/6)*h0
   norm_num at hh
 
 private lemma cell_4_21 (z t : ℝ) (_hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-10:ℝ)=0) : False := by
@@ -2815,10 +2320,6 @@ private lemma cell_4_23 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_
 
 private lemma cell_4_24 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h1 : (t*(2592 - 12960*z) + 75168*z - 18144:ℝ)=0) (h2 : (t*(12960 - 49248*z) + 368064*z - 98496:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (11/15552 - z/5184)*h1 + (11*z/15552 - 41/15552)*h2 + (97*t/3 - 1475/6)*hf
-  norm_num at hh
-
-private lemma cell_4_25 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-2*z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/2 - 2)*h0 + (1)*hf
   norm_num at hh
 
 private lemma cell_4_26 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (4 - 4*z:ℝ)=0) : False := by
@@ -2845,16 +2346,9 @@ private lemma cell_4_31 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_
   have hh : (1:ℝ)=0 := by linear_combination (t^7*(5*z/3888 - 1/243) + t^6*(35/432 - 35*z/1296) + t^5*(19*z/81 - 839/1296) + t^4*(1183/432 - 79*z/72) + t^3*(161*z/54 - 179/27) + t^2*(653/72 - 673*z/144) + t*(557*z/144 - 895/144) - 31*z/24 + 11/8)*h0 + (t*(1/1944 - 5*z/31104) + z/1296 - 29/10368)*h1 + (-5*t^8/486 + 91*t^7/324 - 2105*t^6/648 + 373*t^5/18 - 1429*t^4/18 + 6695*t^3/36 - 18593*t^2/72 + 2309*t/12 - 58)*hf
   norm_num at hh
 
-private lemma cell_4_32 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*z - 2:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/4 - 3/4)*h0 + (-1/2)*hf
-  norm_num at hh
-
 private lemma cell_4_33 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h1 : (t*(2592 - 12960*z) + 75168*z - 18144:ℝ)=0) (h2 : (t*(2592*z - 7776) - 7776*z + 23328:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (7*z/15552 - 13/7776)*h1 + (1/5184)*h2 + (35*t/6 - 203/6)*hf
   norm_num at hh
-
-private lemma cell_4_34 (z t : ℝ) (_hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) : ((0:ℝ):ℝ)=0 := by
-  rfl
 
 private lemma cell_4_35 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-2*z - 4) + 4*z:ℝ)=0) (h1 : (16*t^8 + t^7*(80 - 192*z) + t^6*(3264*z - 1040) + t^5*(8528 - 32400*z) + t^4*(206400*z - 54704) + t^3*(227888 - 850272*z) + t^2*(2208384*z - 592400) + t*(885680 - 3304272*z) + 2176512*z - 583232:ℝ)=0) : False := by
   have hh : ((t-(z)))*(1:ℝ)=0 := by linear_combination (t^6*(11*z/648 - 41/648) + t^5*(11*z/162 - 83/324) + t^4*(67/648 - 11*z/648) + t^3*(655/648 - 77*z/216) + t^2*(157*z/324 - 101/324) + t*(-533*z/648 - 581/648) + 455*z/324 - 10/27)*h0 + (41/5184 - 11*z/5184)*h1 + (-121*t^7/324 + 1133*t^6/162 - 1243*t^5/18 + 141691*t^4/324 - 291893*t^3/162 + 56189*t^2/12 - 2269711*t/324 + 373633/81)*hf
@@ -2865,14 +2359,6 @@ private lemma cell_4_36 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_
   have hh : (1:ℝ)=0 := by linear_combination (11*z/15552 - 41/15552)*h1 + (11/15552 - z/5184)*h2 + (97*t/3 - 1475/6)*hf
   norm_num at hh
 
-private lemma cell_4_37 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (-2*z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (z/2 - 2)*h0 + (1)*hf
-  norm_num at hh
-
-private lemma cell_4_38 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (4 - 4*z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (3/8 - z/8)*h0 + (-1/2)*hf
-  norm_num at hh
-
 private lemma cell_4_39 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2*t^2 + t*(-2*z - 6) + 2*z + 4:ℝ)=0) (h1 : (16*t^8 + t^7*(16 - 192*z) + t^6*(3840*z - 1184) + t^5*(11056 - 40032*z) + t^4*(257856*z - 68720) + t^3*(279856 - 1047216*z) + t^2*(2609136*z - 699248) + t*(975904 - 3641088*z) + 2176512*z - 583232:ℝ)=0) (h2 : (16*t^8 + t^7*(16 - 192*z) + t^6*(3648*z - 800) + t^5*(9616 - 36720*z) + t^4*(216528*z - 57344) + t^3*(206944 - 772944*z) + t^2*(1629936*z - 436016) + t*(499264 - 1861824*z) + 883776*z - 237248:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (t^13*(97/1889568 - 13*z/944784) + t^12*(107/1889568 - 7*z/472392) + t^11*(91/629856 - z/19683) + t^10*(161*z/1889568 + 1145/1889568) + t^9*(701/944784 - 6797*z/1889568) + t^8*(7409*z/209952 - 881/104976) + t^7*(41357/629856 - 9913*z/39366) + t^6*(208909*z/157464 - 29371/78732) + t^5*(258727/209952 - 1066859*z/209952) + t^4*(13797907*z/944784 - 1020617/236196) + t^3*(907027/118098 - 27464137*z/944784) + t^2*(12279733*z/314928 - 3071615/314928) + t*(534842/59049 - 3746915*z/118098) + 2673877*z/236196 - 673727/236196)*h0 + (t^7*(13*z/7558272 - 97/15116544) + t^6*(z/15116544 - 5/15116544) + t^5*(11*z/559872 - 121/1679616) + t^4*(127*z/7558272 - 551/7558272) + t^3*(1969*z/15116544 - 1667/3779136) + t^2*(121*z/559872 - 1541/1679616) + t*(161*z/236196 - 2269/944784) + 5569*z/3779136 - 21059/3779136)*h1 + (1/31104)*h2 + (143*t^14/472392 - 3115*t^13/472392 + 17077*t^12/236196 - 484489*t^11/944784 + 1192207*t^10/472392 - 8685217*t^9/944784 + 8274227*t^8/314928 - 19299361*t^7/314928 + 18429901*t^6/157464 - 162984781*t^5/944784 + 113659307*t^4/944784 + 95481803*t^3/236196 - 932877253*t^2/472392 + 468621587*t/118098 - 381454981/118098)*hf
   norm_num at hh
@@ -2880,10 +2366,6 @@ private lemma cell_4_39 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_
 private lemma cell_4_40 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h1 : (t*(23328 - 85536*z) + 723168*z - 194400:ℝ)=0) : (t - 2*z - 1:ℝ)=0 := by
   have hh : (t - 2*z - 1:ℝ)=0 := by linear_combination (41/15552 - 11*z/15552)*h1 + (1023/2 - 121*t/2)*hf
   exact hh
-
-private lemma cell_4_41 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (4 - 4*z:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (3/8 - z/8)*h0 + (-1/2)*hf
-  norm_num at hh
 
 private lemma cell_4_42 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (2 - 6*z:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (11/4 - 3*z/4)*h0 + (-9/2)*hf
@@ -2986,10 +2468,6 @@ private lemma pair_4_28_52 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0)
   have hh : (1:ℝ)=0 := by linear_combination (t^7/4 + t^6*(-z/4 - 13/4) + t^5*(3*z + 17) + t^4*(-55*z/4 - 185/4) + t^3*(30*z + 283/4) + t^2*(-63*z/2 - 123/2) + t*(14*z + 57/2) - z - 6)*h0 + (-1/5184)*h2 + (t^6/4 - 3*t^5 + 55*t^4/4 - 30*t^3 + 63*t^2/2 - 14*t + 1)*hf
   norm_num at hh
 
-private lemma pair_4_34_49 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h1 : (t + z - 4:ℝ)=0) (h2 : (16*t^8 + t^7*(-64*z - 176) + t^6*(992*z + 624) + t^5*(-6144*z - 352) + t^4*(19264*z - 2992) + t^3*(8064 - 31664*z) + t^2*(24960*z - 8144) + t*(2800 - 6160*z) - 1120*z + 96:ℝ)=0) : False := by
-  have hh : (1:ℝ)=0 := by linear_combination (t^7/324 + t^6*(-5*z/324 - 7/324) + t^5*(23*z/108 + 1/54) + t^4*(71/324 - 65*z/54) + t^3*(1133*z/324 - 293/324) + t^2*(155/108 - 281*z/54) + t*(365*z/108 - 335/324) - 25*z/162 - 35/162)*h1 + (-1/5184)*h2 + (5*t^6/324 - 23*t^5/108 + 65*t^4/54 - 1133*t^3/324 + 281*t^2/54 - 365*t/108 + 25/162)*hf
-  norm_num at hh
-
 private lemma pair_4_40_43 (z t : ℝ) (_hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0) (_hn1 : t-(2)≠0) (_hn2 : t-(z)≠0) (_hn3 : t-((0:ℝ))≠0) (h0 : (t - 2*z - 1:ℝ)=0) (h1 : (t - 2*z:ℝ)=0) : False := by
   have hh : (1:ℝ)=0 := by linear_combination (-1)*h0 + (1)*h1
   norm_num at hh
@@ -3002,32 +2480,24 @@ private lemma pair_4_43_60 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (_hn0 : t-(1)≠0)
   have hh : (1:ℝ)=0 := by linear_combination (8/23 - 3*z/23)*h0 + (3*z/23 - 8/23)*h1 + (-9/23)*hf
   norm_num at hh
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_0 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 0) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_0 z t hf hn0 hn1 hn2 hn3
   · have hr : (-4:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] 
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_1 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 1) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
-  apply cell_4_1 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_0 z t hf hn0 hn1 hn2 hn3
   · have hr : (-4:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] 
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_2 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 2) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_2 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 6*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_3 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 3) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_3 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 6*t:ℝ)=0 := by
@@ -3037,32 +2507,24 @@ private lemma row_4_3 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-448*t^6 + 896*t^5*z + 2672*t^5 - 1120*t^4*z^2 - 2480*t^4*z - 7744*t^4 + 896*t^3*z^3 + 1104*t^3*z^2 + 2976*t^3*z + 13136*t^3 - 448*t^2*z^4 - 16*t^2*z^3 - 2896*t^2*z - 11680*t^2 + 128*t*z^5 - 176*t*z^4 - 304*t*z^3 + 560*t*z^2 + 1264*t*z + 4160*t - 16*z^6 + 48*z^5 + 48*z^4 - 176*z^3 + 48*z^2 + 48*z - 160)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_4 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 4) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
-  apply cell_4_4 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_0 z t hf hn0 hn1 hn2 hn3
   · have hr : (-4:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] 
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_5 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 5) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_5 z t hf hn0 hn1 hn2 hn3
   · have hr : (-6:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] 
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_6 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 6) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_6 z t hf hn0 hn1 hn2 hn3
   · have hr : (2592*t*z:ℝ)=0 := by
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_7 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 7) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_7 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -3072,16 +2534,12 @@ private lemma row_4_7 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-448*t^6 + 896*t^5*z + 4016*t^5 - 1120*t^4*z^2 - 4720*t^4*z - 15024*t^4 + 896*t^3*z^3 + 3344*t^3*z^2 + 8736*t^3*z + 30736*t^3 - 448*t^2*z^4 - 1360*t^2*z^3 - 2256*t^2*z^2 - 8528*t^2*z - 36176*t^2 + 128*t*z^5 + 272*t*z^4 - 48*t*z^3 + 832*t*z^2 + 5824*t*z + 21600*t - 16*z^6 - 16*z^5 + 96*z^4 - 32*z^3 - 512*z^2 - 1152*z - 4096)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_8 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 8) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
-  apply cell_4_8 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_2 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 6*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_9 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 9) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_9 z t hf hn0 hn1 hn2 hn3
   · have hr : (-1296*t*z^6 + 16848*t*z^5 - 84240*t*z^4 + 203472*t*z^3 - 246240*t*z^2 + 142560*t*z - 31104*t + 1296*z^8 - 22032*z^7 + 156816*z^6 - 607824*z^5 + 1397088*z^4 - 1941408*z^3 + 1586304*z^2 - 694656*z + 124416:ℝ)=0 := by
@@ -3091,13 +2549,9 @@ private lemma row_4_9 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(1296*t*z^4 - 7776*t*z^3 + 18144*t*z^2 - 16848*t*z + 10368*t - 1296*z^6 + 11664*z^5 - 45360*z^4 + 94608*z^3 - 115344*z^2 + 68688*z - 41472)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_10 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (_hc : cell (1) (1) (1) (profile4 (2) (z) t 10) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : ((0:ℝ):ℝ)=0 := by
   apply cell_4_10 z t hf hn0 hn1 hn2 hn3
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_11 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 11) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_11 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -3107,8 +2561,6 @@ private lemma row_4_11 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1056*t^6 + 3456*t^5*z + 7056*t^5 - 7344*t^4*z^2 - 7344*t^4*z - 41328*t^4 + 10368*t^3*z^3 - 2160*t^3*z^2 + 41472*t^3*z + 133536*t^3 - 9504*t^2*z^4 + 15120*t^2*z^3 - 36288*t^2*z^2 - 64800*t^2*z - 265104*t^2 + 5184*t*z^5 - 16416*t*z^4 + 30240*t*z^3 + 5616*t*z^2 + 79056*t*z + 282672*t - 1296*z^6 + 6480*z^5 - 14688*z^4 + 11232*z^3 - 13824*z^2 - 34560*z - 124608)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_12 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 12) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_12 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 6*t:ℝ)=0 := by
@@ -3118,8 +2570,6 @@ private lemma row_4_12 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 - 256*t^5*z + 944*t^5 - 304*t^4*z^2 + 1840*t^4*z - 2224*t^4 - 256*t^3*z^3 + 2160*t^3*z^2 - 5088*t^3*z + 2432*t^3 - 160*t^2*z^4 + 1712*t^2*z^3 - 5760*t^2*z^2 + 6176*t^2*z - 592*t^2 - 64*t*z^5 + 832*t*z^4 - 3712*t*z^3 + 6416*t*z^2 - 2480*t*z - 976*t - 16*z^6 + 240*z^5 - 1248*z^4 + 2656*z^3 - 1920*z^2 - 384*z + 512)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_13 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 13) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : (t + z - 4:ℝ)=0 := by
   apply cell_4_13 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -3129,8 +2579,6 @@ private lemma row_4_13 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 - 256*t^5*z + 2864*t^5 - 304*t^4*z^2 + 4400*t^4*z - 20688*t^4 - 256*t^3*z^3 + 4592*t^3*z^2 - 29376*t^3*z + 77056*t^3 - 160*t^2*z^4 + 3248*t^2*z^3 - 25440*t^2*z^2 + 94144*t^2*z - 155696*t^2 - 64*t*z^5 + 1472*t*z^4 - 13344*t*z^3 + 60496*t*z^2 - 143120*t*z + 161040*t - 16*z^6 + 368*z^5 - 3456*z^4 + 17344*z^3 - 50144*z^2 + 81888*z - 66400)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_14 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 14) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_14 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -3140,8 +2588,6 @@ private lemma row_4_14 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_15 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 15) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_15 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -3151,32 +2597,24 @@ private lemma row_4_15 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 + 256*t^5*z + 1552*t^5 - 304*t^4*z^2 - 1392*t^4*z - 5648*t^4 + 256*t^3*z^3 + 848*t^3*z^2 + 2144*t^3*z + 9632*t^3 - 160*t^2*z^4 - 112*t^2*z^3 - 672*t^2*z^2 - 672*t^2*z - 7440*t^2 + 64*t*z^5 - 96*t*z^4 - 256*t*z^3 + 1008*t*z^2 - 432*t*z + 1392*t - 16*z^6 + 112*z^5 - 320*z^4 + 512*z^3 - 288*z^2 - 96*z + 608)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_16 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 16) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
-  apply cell_4_16 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_0 z t hf hn0 hn1 hn2 hn3
   · have hr : (-4:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] 
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_17 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 17) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
-  apply cell_4_17 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_5 z t hf hn0 hn1 hn2 hn3
   · have hr : (-6:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] 
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_18 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 18) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_18 z t hf hn0 hn1 hn2 hn3
   · have hr : (2592*t*z:ℝ)=0 := by
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_19 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 19) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_19 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -3189,32 +2627,24 @@ private lemma row_4_19 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-448*t^6 + 896*t^5*z + 4016*t^5 - 1120*t^4*z^2 - 4720*t^4*z - 15024*t^4 + 896*t^3*z^3 + 3344*t^3*z^2 + 8736*t^3*z + 30736*t^3 - 448*t^2*z^4 - 1360*t^2*z^3 - 2256*t^2*z^2 - 8528*t^2*z - 36176*t^2 + 128*t*z^5 + 272*t*z^4 - 48*t*z^3 + 832*t*z^2 + 5824*t*z + 21600*t - 16*z^6 - 16*z^5 + 96*z^4 - 32*z^3 - 512*z^2 - 1152*z - 4096)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_20 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 20) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
-  apply cell_4_20 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_5 z t hf hn0 hn1 hn2 hn3
   · have hr : (-6:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] 
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_21 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 21) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_21 z t hf hn0 hn1 hn2 hn3
   · have hr : (-10:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] 
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_22 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 22) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_22 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 10*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_23 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 23) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_23 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 10*t + 2:ℝ)=0 := by
@@ -3224,8 +2654,6 @@ private lemma row_4_23 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-448*t^6 + 896*t^5*z + 5360*t^5 - 1120*t^4*z^2 - 6960*t^4*z - 27104*t^4 + 896*t^3*z^3 + 5584*t^3*z^2 + 20896*t^3*z + 75088*t^3 - 448*t^2*z^4 - 2704*t^2*z^3 - 9312*t^2*z^2 - 32208*t^2*z - 119616*t^2 + 128*t*z^5 + 720*t*z^4 + 2128*t*z^3 + 7056*t*z^2 + 26928*t*z + 101280*t - 16*z^6 - 80*z^5 - 176*z^4 - 592*z^3 - 2448*z^2 - 9168*z - 34240)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_24 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 24) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_24 z t hf hn0 hn1 hn2 hn3
   · have hr : (-1296*t*z^6 + 12960*t*z^5 - 50544*t*z^4 + 97200*t*z^3 - 95904*t*z^2 + 45360*t*z - 7776*t + 1296*z^8 - 16848*z^7 + 93312*z^6 - 287712*z^5 + 539136*z^4 - 624672*z^3 + 431568*z^2 - 159408*z + 23328:ℝ)=0 := by
@@ -3235,24 +2663,18 @@ private lemma row_4_24 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(1296*t*z^4 - 3888*t*z^3 + 3888*t*z^2 + 5184*t*z + 12960*t - 1296*z^6 + 6480*z^5 - 12960*z^4 + 6480*z^3 - 6480*z^2 - 28512*z - 98496)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_25 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 25) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
-  apply cell_4_25 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_22 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 10*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_26 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 26) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_26 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 12*z + 6:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_27 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 27) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_27 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 6*t + 2*z^2 - 6*z + 6:ℝ)=0 := by
@@ -3262,8 +2684,6 @@ private lemma row_4_27 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1056*t^6 + 3456*t^5*z + 9360*t^5 - 7344*t^4*z^2 - 12528*t^4*z - 59040*t^4 + 10368*t^3*z^3 + 4752*t^3*z^2 + 62640*t^3*z + 205152*t^3 - 9504*t^2*z^4 + 9936*t^2*z^3 - 53136*t^2*z^2 - 103680*t^2*z - 440928*t^2 + 5184*t*z^5 - 14688*t*z^4 + 41040*t*z^3 + 4752*t*z^2 + 149472*t*z + 495792*t - 1296*z^6 + 6480*z^5 - 19872*z^4 + 25488*z^3 - 46224*z^2 - 47520*z - 240384)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_28 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 28) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : (t + z - 4:ℝ)=0 := by
   apply cell_4_28 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -3273,8 +2693,6 @@ private lemma row_4_28 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 - 256*t^5*z + 2288*t^5 - 304*t^4*z^2 + 3248*t^4*z - 13344*t^4 - 256*t^3*z^3 + 3248*t^3*z^2 - 15696*t^3*z + 38944*t^3 - 160*t^2*z^4 + 2096*t^2*z^3 - 12048*t^2*z^2 + 34816*t^2*z - 58208*t^2 - 64*t*z^5 + 896*t*z^4 - 5136*t*z^3 + 17440*t*z^2 - 34544*t*z + 41808*t - 16*z^6 + 176*z^5 - 1008*z^4 + 3568*z^3 - 8336*z^2 + 12336*z - 11008)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_29 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 29) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_29 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 10*t + 2:ℝ)=0 := by
@@ -3284,8 +2702,6 @@ private lemma row_4_29 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 - 256*t^5*z + 3056*t^5 - 304*t^4*z^2 + 4464*t^4*z - 23408*t^4 - 256*t^3*z^3 + 4528*t^3*z^2 - 29888*t^3*z + 91024*t^3 - 160*t^2*z^4 + 3056*t^2*z^3 - 24000*t^2*z^2 + 94512*t^2*z - 187584*t^2 - 64*t*z^5 + 1344*t*z^4 - 11456*t*z^3 + 52560*t*z^2 - 138384*t*z + 193584*t - 16*z^6 + 304*z^5 - 2576*z^4 + 12752*z^3 - 39312*z^2 + 74928*z - 78304)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_30 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 30) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_30 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 6*t + 2*z^2 - 6*z + 6:ℝ)=0 := by
@@ -3295,8 +2711,6 @@ private lemma row_4_30 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_31 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 31) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_31 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 12*t + 6:ℝ)=0 := by
@@ -3306,16 +2720,12 @@ private lemma row_4_31 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 + 256*t^5*z + 2512*t^5 - 304*t^4*z^2 - 2672*t^4*z - 15520*t^4 + 256*t^3*z^3 + 2064*t^3*z^2 + 9936*t^3*z + 48448*t^3 - 160*t^2*z^4 - 880*t^2*z^3 - 4752*t^2*z^2 - 16576*t^2*z - 80512*t^2 + 64*t*z^5 + 224*t*z^4 + 592*t*z^3 + 5536*t*z^2 + 12752*t*z + 66832*t - 16*z^6 + 48*z^5 - 336*z^4 + 304*z^3 - 2544*z^2 - 3792*z - 21280)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_32 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 32) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
-  apply cell_4_32 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_2 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 6*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_33 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 33) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_33 z t hf hn0 hn1 hn2 hn3
   · have hr : (-1296*t*z^6 + 12960*t*z^5 - 50544*t*z^4 + 97200*t*z^3 - 95904*t*z^2 + 45360*t*z - 7776*t + 1296*z^8 - 16848*z^7 + 93312*z^6 - 287712*z^5 + 539136*z^4 - 624672*z^3 + 431568*z^2 - 159408*z + 23328:ℝ)=0 := by
@@ -3325,13 +2735,9 @@ private lemma row_4_33 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(1296*t*z^4 - 11664*t*z^3 + 36288*t*z^2 - 46656*t*z + 23328*t - 1296*z^6 + 16848*z^5 - 88128*z^4 + 238464*z^3 - 355104*z^2 + 282528*z - 101088)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_34 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (_hc : cell (1) (1) (1) (profile4 (2) (z) t 34) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : ((0:ℝ):ℝ)=0 := by
-  apply cell_4_34 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_10 z t hf hn0 hn1 hn2 hn3
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_35 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 35) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_35 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -3341,8 +2747,6 @@ private lemma row_4_35 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1056*t^6 + 3456*t^5*z + 8784*t^5 - 7344*t^4*z^2 - 14256*t^4*z - 54720*t^4 + 10368*t^3*z^3 + 13392*t^3*z^2 + 59184*t^3*z + 227712*t^3 - 9504*t^2*z^4 - 5616*t^2*z^3 - 40176*t^2*z^2 - 159840*t^2*z - 592128*t^2 + 5184*t*z^5 - 864*t*z^4 + 15984*t*z^3 + 66528*t*z^2 + 237168*t*z + 885744*t - 1296*z^6 + 1296*z^5 - 3024*z^4 - 13392*z^3 - 41040*z^2 - 155952*z - 583392)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_36 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 36) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_36 z t hf hn0 hn1 hn2 hn3
   · have hr : (-1296*t*z^6 + 9072*t*z^5 - 20736*t*z^4 + 14256*t*z^3 + 3888*t*z^2 - 2592*t*z + 1296*z^8 - 11664*z^7 + 40176*z^6 - 64800*z^5 + 45360*z^4 - 3888*z^3 - 9072*z^2 + 2592*z:ℝ)=0 := by
@@ -3352,24 +2756,18 @@ private lemma row_4_36 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(1296*t*z^4 - 7776*t*z^3 + 18144*t*z^2 - 16848*t*z + 10368*t - 1296*z^6 + 11664*z^5 - 45360*z^4 + 94608*z^3 - 115344*z^2 + 68688*z - 41472)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_37 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 37) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
-  apply cell_4_37 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_22 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 10*z + 2:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_38 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 38) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
-  apply cell_4_38 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_26 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 12*z + 6:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_39 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 39) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_39 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 6*t + 2*z^2 - 6*z + 6:ℝ)=0 := by
@@ -3382,32 +2780,24 @@ private lemma row_4_39 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1056*t^6 + 3456*t^5*z + 9360*t^5 - 7344*t^4*z^2 - 12528*t^4*z - 59040*t^4 + 10368*t^3*z^3 + 4752*t^3*z^2 + 62640*t^3*z + 205152*t^3 - 9504*t^2*z^4 + 9936*t^2*z^3 - 53136*t^2*z^2 - 103680*t^2*z - 440928*t^2 + 5184*t*z^5 - 14688*t*z^4 + 41040*t*z^3 + 4752*t*z^2 + 149472*t*z + 495792*t - 1296*z^6 + 6480*z^5 - 19872*z^4 + 25488*z^3 - 46224*z^2 - 47520*z - 240384)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_40 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 40) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : (t - 2*z - 1:ℝ)=0 := by
   apply cell_4_40 z t hf hn0 hn1 hn2 hn3
   · have hr : (-3072*t*z^6 + 25344*t*z^5 - 78336*t*z^4 + 111360*t*z^3 - 72288*t*z^2 + 19296*t*z - 1344*t + 4096*z^8 - 44032*z^7 + 196096*z^6 - 468736*z^5 + 650368*z^4 - 526528*z^3 + 234784*z^2 - 49504*z + 3136:ℝ)=0 := by
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(3072*t*z^4 - 13056*t*z^3 + 23040*t*z^2 - 6144*t*z + 24672*t - 4096*z^6 + 27648*z^5 - 81408*z^4 + 115456*z^3 - 107136*z^2 - 17472*z - 197536)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_41 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 41) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
-  apply cell_4_41 z t hf hn0 hn1 hn2 hn3
+  apply cell_4_26 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*z^2 - 12*z + 6:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-2)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_42 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 42) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_42 z t hf hn0 hn1 hn2 hn3
   · have hr : (2 - 6*z:ℝ)=0 := by
       convert hc.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_43 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 43) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : (t - 2*z:ℝ)=0 := by
   apply cell_4_43 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 2*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -3417,8 +2807,6 @@ private lemma row_4_43 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1792*t^6 + 7168*t^5*z + 14848*t^5 - 17920*t^4*z^2 - 22720*t^4*z - 113568*t^4 + 28672*t^3*z^3 + 11008*t^3*z^2 + 140544*t^3*z + 490688*t^3 - 28672*t^2*z^4 + 16640*t^2*z^3 - 119040*t^2*z^2 - 340736*t^2*z - 1291424*t^2 + 16384*t*z^5 - 26624*t*z^4 + 70656*t*z^3 + 122624*t*z^2 + 499904*t*z + 1869216*t - 4096*z^6 + 11264*z^5 - 23040*z^4 - 13568*z^3 - 80768*z^2 - 307776*z - 1140832)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_44 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 44) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_44 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -3428,8 +2816,6 @@ private lemma row_4_44 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-192*t^6 + 2736*t^5 - 864*t^4*z^2 + 432*t^4*z - 17136*t^4 + 8208*t^3*z^2 - 4320*t^3*z + 60528*t^3 - 1728*t^2*z^4 + 4752*t^2*z^3 - 32400*t^2*z^2 + 7344*t^2*z - 144144*t^2 + 8208*t*z^4 - 22896*t*z^3 + 62640*t*z^2 + 13824*t*z + 229536*t - 1296*z^6 + 6480*z^5 - 19872*z^4 + 25488*z^3 - 46224*z^2 - 47520*z - 240384)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_45 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 45) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_45 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 6*t + 2*z^2 - 6*z + 6:ℝ)=0 := by
@@ -3439,8 +2825,6 @@ private lemma row_4_45 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-192*t^6 + 3312*t^5 - 864*t^4*z^2 + 2160*t^4*z - 24480*t^4 + 9936*t^3*z^2 - 25056*t^3*z + 100176*t^3 - 1728*t^2*z^4 + 9936*t^2*z^3 - 59616*t^2*z^2 + 113616*t^2*z - 240480*t^2 + 9936*t*z^4 - 57456*t*z^3 + 181008*t*z^2 - 242352*t*z + 322560*t - 1296*z^6 + 11664*z^5 - 52272*z^4 + 134352*z^3 - 227664*z^2 + 203472*z - 192000)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_46 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 46) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_46 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 2*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -3450,8 +2834,6 @@ private lemma row_4_46 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 + 256*t^5*z + 592*t^5 - 304*t^4*z^2 - 112*t^4*z - 576*t^4 + 256*t^3*z^3 - 368*t^3*z^2 - 528*t^3*z - 448*t^3 - 160*t^2*z^4 + 656*t^2*z^3 - 240*t^2*z^2 + 544*t^2*z + 1120*t^2 + 64*t*z^5 - 416*t*z^4 + 432*t*z^3 + 416*t*z^2 + 80*t*z - 528*t - 16*z^6 + 176*z^5 - 624*z^4 + 784*z^3 + 16*z^2 - 720*z + 128)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_47 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 47) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_47 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 4*t + 2*z^2 - 2*z + 2:ℝ)=0 := by
@@ -3461,8 +2843,6 @@ private lemma row_4_47 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1056*t^6 + 3456*t^5*z + 13392*t^5 - 7344*t^4*z^2 - 24624*t^4*z - 90720*t^4 + 10368*t^3*z^3 + 27216*t^3*z^2 + 101520*t^3*z + 378432*t^3 - 9504*t^2*z^4 - 15984*t^2*z^3 - 68688*t^2*z^2 - 255744*t^2*z - 954720*t^2 + 5184*t*z^5 + 2592*t*z^4 + 27216*t*z^3 + 95904*t*z^2 + 356400*t*z + 1330992*t - 1296*z^6 + 1296*z^5 - 6480*z^4 - 14256*z^3 - 55728*z^2 - 211248*z - 785376)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_48 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 48) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_48 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 6*t:ℝ)=0 := by
@@ -3472,8 +2852,6 @@ private lemma row_4_48 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 - 256*t^5*z + 944*t^5 - 304*t^4*z^2 + 1840*t^4*z - 2224*t^4 - 256*t^3*z^3 + 2160*t^3*z^2 - 5088*t^3*z + 2432*t^3 - 160*t^2*z^4 + 1712*t^2*z^3 - 5760*t^2*z^2 + 6176*t^2*z - 592*t^2 - 64*t*z^5 + 832*t*z^4 - 3712*t*z^3 + 6416*t*z^2 - 2480*t*z - 976*t - 16*z^6 + 240*z^5 - 1248*z^4 + 2656*z^3 - 1920*z^2 - 384*z + 512)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_49 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 49) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : (t + z - 4:ℝ)=0 := by
   apply cell_4_49 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -3483,8 +2861,6 @@ private lemma row_4_49 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 - 256*t^5*z + 1712*t^5 - 304*t^4*z^2 + 3056*t^4*z - 8064*t^4 - 256*t^3*z^3 + 3440*t^3*z^2 - 14928*t^3*z + 21952*t^3 - 160*t^2*z^4 + 2672*t^2*z^3 - 15792*t^2*z^2 + 39136*t^2*z - 37184*t^2 - 64*t*z^5 + 1280*t*z^4 - 9648*t*z^3 + 34000*t*z^2 - 55808*t*z + 37392*t - 16*z^6 + 368*z^5 - 3264*z^4 + 14224*z^3 - 32144*z^2 + 36480*z - 17632)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_50 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 50) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_50 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -3494,8 +2870,6 @@ private lemma row_4_50 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.2 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_51 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 51) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_51 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -3505,8 +2879,6 @@ private lemma row_4_51 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 + 256*t^5*z + 400*t^5 - 304*t^4*z^2 - 48*t^4*z - 128*t^4 + 256*t^3*z^3 - 304*t^3*z^2 - 496*t^3*z - 64*t^3 - 160*t^2*z^4 + 464*t^2*z^3 + 336*t^2*z^2 - 384*t^2*z - 96*t^2 + 64*t*z^5 - 288*t*z^4 - 16*t*z^3 + 432*t*z^2 + 288*t*z - 48*t - 16*z^6 + 112*z^5 - 128*z^4 - 304*z^3 + 432*z^2 + 192*z + 32)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_52 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 52) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : (t + z - 4:ℝ)=0 := by
   apply cell_4_52 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -3516,8 +2888,6 @@ private lemma row_4_52 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 - 256*t^5*z + 1136*t^5 - 304*t^4*z^2 + 1904*t^4*z - 3024*t^4 - 256*t^3*z^3 + 2096*t^3*z^2 - 5088*t^3*z + 2608*t^3 - 160*t^2*z^4 + 1520*t^2*z^3 - 4704*t^2*z^2 + 4720*t^2*z + 1120*t^2 - 64*t*z^5 + 704*t*z^4 - 2592*t*z^3 + 3184*t*z^2 + 496*t*z - 1200*t - 16*z^6 + 176*z^5 - 624*z^4 + 784*z^3 + 16*z^2 - 720*z + 128)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_53 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 53) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_53 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 10*t + 2:ℝ)=0 := by
@@ -3527,8 +2897,6 @@ private lemma row_4_53 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 - 256*t^5*z + 1904*t^5 - 304*t^4*z^2 + 3120*t^4*z - 9056*t^4 - 256*t^3*z^3 + 3376*t^3*z^2 - 14672*t^3*z + 21856*t^3 - 160*t^2*z^4 + 2480*t^2*z^3 - 13776*t^2*z^2 + 32448*t^2*z - 27744*t^2 - 64*t*z^5 + 1152*t*z^4 - 7760*t*z^3 + 23904*t*z^2 - 32688*t*z + 16752*t - 16*z^6 + 304*z^5 - 2192*z^4 + 7664*z^3 - 13680*z^2 + 11568*z - 3424)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_54 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 54) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_54 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 6*t + 2*z^2 - 6*z + 6:ℝ)=0 := by
@@ -3538,8 +2906,6 @@ private lemma row_4_54 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_55 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 55) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_55 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 12*t + 6:ℝ)=0 := by
@@ -3549,8 +2915,6 @@ private lemma row_4_55 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 + 256*t^5*z + 1360*t^5 - 304*t^4*z^2 - 1328*t^4*z - 4240*t^4 + 256*t^3*z^3 + 912*t^3*z^2 + 1920*t^3*z + 6448*t^3 - 160*t^2*z^4 - 304*t^2*z^3 - 288*t^2*z^2 - 1168*t^2*z - 5920*t^2 + 64*t*z^5 + 32*t*z^4 - 320*t*z^3 - 80*t*z^2 + 1328*t*z + 3280*t - 16*z^6 + 48*z^5 + 48*z^4 - 176*z^3 + 48*z^2 + 48*z - 160)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_56 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 56) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_56 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 4*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -3560,8 +2924,6 @@ private lemma row_4_56 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-192*t^6 + 1008*t^5 - 864*t^4*z^2 + 2160*t^4*z - 3744*t^4 + 3024*t^3*z^2 - 7776*t^3*z + 7824*t^3 - 1728*t^2*z^4 + 9936*t^2*z^3 - 23328*t^2*z^2 + 22032*t^2*z - 14112*t^2 + 3024*t*z^4 - 17712*t*z^3 + 36720*t*z^2 - 26352*t*z + 12672*t - 1296*z^6 + 11664*z^5 - 41904*z^4 + 74736*z^3 - 69552*z^2 + 27216*z - 12288)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_57 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 57) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_57 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 2*t*z - 6*t + 2*z^2 - 6*z + 6:ℝ)=0 := by
@@ -3571,8 +2933,6 @@ private lemma row_4_57 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-192*t^6 + 1584*t^5 - 864*t^4*z^2 + 3888*t^4*z - 9360*t^4 + 4752*t^3*z^2 - 21600*t^3*z + 31920*t^3 - 1728*t^2*z^4 + 15120*t^2*z^3 - 55728*t^2*z^2 + 102384*t^2*z - 84528*t^2 + 4752*t*z^4 - 41904*t*z^3 + 136944*t*z^2 - 202176*t*z + 127296*t - 1296*z^6 + 16848*z^5 - 89856*z^4 + 253584*z^3 - 403920*z^2 + 353376*z - 144480)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_58 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 58) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_58 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 2*t + 2*z^2 - 4*z + 2:ℝ)=0 := by
@@ -3582,8 +2942,6 @@ private lemma row_4_58 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-160*t^6 + 256*t^5*z + 592*t^5 - 304*t^4*z^2 - 112*t^4*z - 576*t^4 + 256*t^3*z^3 - 368*t^3*z^2 - 528*t^3*z - 448*t^3 - 160*t^2*z^4 + 656*t^2*z^3 - 240*t^2*z^2 + 544*t^2*z + 1120*t^2 + 64*t*z^5 - 416*t*z^4 + 432*t*z^3 + 416*t*z^2 + 80*t*z - 528*t - 16*z^6 + 176*z^5 - 624*z^4 + 784*z^3 + 16*z^2 - 720*z + 128)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_59 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 59) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_59 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 4*t + 2*z^2 - 2*z + 2:ℝ)=0 := by
@@ -3593,8 +2951,6 @@ private lemma row_4_59 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-1056*t^6 + 3456*t^5*z + 4752*t^5 - 7344*t^4*z^2 - 2160*t^4*z - 31104*t^4 + 10368*t^3*z^3 - 9072*t^3*z^2 + 34128*t^3*z + 96768*t^3 - 9504*t^2*z^4 + 20304*t^2*z^3 - 34992*t^2*z^2 - 46656*t^2*z - 193536*t^2 + 5184*t*z^5 - 18144*t*z^4 + 29808*t*z^3 + 3888*t*z^2 + 57024*t*z + 213840*t - 1296*z^6 + 6480*z^5 - 12960*z^4 + 6480*z^3 - 6480*z^2 - 28512*z - 98496)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_60 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 60) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : (t + z - 4:ℝ)=0 := by
   apply cell_4_60 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 8*t + 2:ℝ)=0 := by
@@ -3604,8 +2960,6 @@ private lemma row_4_60 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-448*t^6 - 896*t^5*z + 4144*t^5 - 1120*t^4*z^2 + 8400*t^4*z - 17216*t^4 - 896*t^3*z^3 + 9296*t^3*z^2 - 31264*t^3*z + 37328*t^3 - 448*t^2*z^4 + 5936*t^2*z^3 - 27744*t^2*z^2 + 54768*t^2*z - 40992*t^2 - 128*t*z^5 + 2064*t*z^4 - 12304*t*z^3 + 33840*t*z^2 - 42768*t*z + 20544*t - 16*z^6 + 304*z^5 - 2192*z^4 + 7664*z^3 - 13680*z^2 + 11568*z - 3424)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_61 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 61) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_61 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 12*t + 6:ℝ)=0 := by
@@ -3615,8 +2969,6 @@ private lemma row_4_61 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(-448*t^6 - 896*t^5*z + 6832*t^5 - 1120*t^4*z^2 + 12880*t^4*z - 43936*t^4 - 896*t^3*z^3 + 13776*t^3*z^2 - 72864*t^3*z + 149776*t^3 - 448*t^2*z^4 + 8624*t^2*z^3 - 61632*t^2*z^2 + 199856*t^2*z - 280384*t^2 - 128*t*z^5 + 2960*t*z^4 - 26576*t*z^3 + 117232*t*z^2 - 262288*t*z + 269920*t - 16*z^6 + 432*z^5 - 4656*z^4 + 25840*z^3 - 79056*z^2 + 130992*z - 103744)*hf
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_62 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 62) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_62 z t hf hn0 hn1 hn2 hn3
   · have hr : (2*t^2 - 4*t*z - 4*t + 2*z^2 - 2*z + 2:ℝ)=0 := by
@@ -3626,8 +2978,6 @@ private lemma row_4_62 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma row_4_63 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hc : cell (1) (1) (1) (profile4 (2) (z) t 63) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t) : False := by
   apply cell_4_63 z t hf hn0 hn1 hn2 hn3
   · have hr : (2 - 6*t:ℝ)=0 := by
@@ -3637,13 +2987,10 @@ private lemma row_4_63 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1
       convert hc.2.1 using 1 ; norm_num [profile4,palette4,locus,gram,edge4,sep4,area] ; ring
     linear_combination hr+(48*t*z^4 - 384*t*z^3 + 576*t*z^2 + 528*t*z - 192*t - 16*z^6 + 176*z^5 - 624*z^4 + 784*z^3 + 16*z^2 - 720*z + 128)*hf
 
-
 private def limit4 (z t : ℝ) : Fin 64→Prop := ![False,False,False,False,False,False,False,False,False,False,(((0:ℝ):ℝ)=0),False,False,((t + z - 4:ℝ)=0),False,False,False,False,False,False,False,False,False,False,False,False,False,False,((t + z - 4:ℝ)=0),False,False,False,False,False,(((0:ℝ):ℝ)=0),False,False,False,False,False,((t - 2*z - 1:ℝ)=0),False,False,((t - 2*z:ℝ)=0),False,False,False,False,False,((t + z - 4:ℝ)=0),False,False,((t + z - 4:ℝ)=0),False,False,False,False,False,False,False,((t + z - 4:ℝ)=0),False,False,False]
 
 private def hue4 : Fin 64→Fin 4 := ![0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,3,0,0,0,0,0,0,0,0,0,0,0]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma rowpair_4_10_13 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (_hi : limit4 z t 10) (hj : limit4 z t 13) (he : edge4 (1) (1) (1) (profile4 (2) (z) t 10) (profile4 (2) (z) t 13) (2) (z) t=0) : False := by
   apply pair_4_10_13 z t hf hn0 hn1 hn2 hn3
   · exact hj
@@ -3651,9 +2998,6 @@ private lemma rowpair_4_10_13 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠
       convert he using 1 ; norm_num [profile4,palette4,edge4,sep4,area] ; ring
     linear_combination hraw+(-160*t^6 + 256*t^5*z + 1552*t^5 - 304*t^4*z^2 - 1392*t^4*z - 5648*t^4 + 256*t^3*z^3 + 848*t^3*z^2 + 2144*t^3*z + 9632*t^3 - 160*t^2*z^4 - 112*t^2*z^3 - 672*t^2*z^2 - 672*t^2*z - 7440*t^2 + 64*t*z^5 - 96*t*z^4 - 256*t*z^3 + 1008*t*z^2 - 432*t*z + 1392*t - 16*z^6 + 112*z^5 - 320*z^4 + 512*z^3 - 288*z^2 - 96*z + 608)*hf
 
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma rowpair_4_28_52 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hi : limit4 z t 28) (_hj : limit4 z t 52) (he : edge4 (1) (1) (1) (profile4 (2) (z) t 28) (profile4 (2) (z) t 52) (2) (z) t=0) : False := by
   apply pair_4_28_52 z t hf hn0 hn1 hn2 hn3
   · exact hi
@@ -3661,43 +3005,28 @@ private lemma rowpair_4_28_52 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠
       convert he using 1 ; norm_num [profile4,palette4,edge4,sep4,area] ; ring
     linear_combination hraw
 
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma rowpair_4_34_49 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (_hi : limit4 z t 34) (hj : limit4 z t 49) (he : edge4 (1) (1) (1) (profile4 (2) (z) t 34) (profile4 (2) (z) t 49) (2) (z) t=0) : False := by
-  apply pair_4_34_49 z t hf hn0 hn1 hn2 hn3
+  apply pair_4_10_13 z t hf hn0 hn1 hn2 hn3
   · exact hj
   · have hraw : (16*t^8 - 64*t^7*z - 176*t^7 + 160*t^6*z^2 + 352*t^6*z + 784*t^6 - 256*t^5*z^3 - 528*t^5*z^2 - 192*t^5*z - 1904*t^5 + 304*t^4*z^4 + 176*t^4*z^3 + 384*t^4*z^2 - 1936*t^4*z + 2656*t^4 - 256*t^3*z^5 + 176*t^3*z^4 + 992*t^3*z^3 - 1904*t^3*z^2 + 4720*t^3*z - 1568*t^3 + 160*t^2*z^6 - 528*t^2*z^5 + 384*t^2*z^4 - 1904*t^2*z^3 + 5424*t^2*z^2 - 4128*t^2*z - 704*t^2 - 64*t*z^7 + 352*t*z^6 - 192*t*z^5 - 1936*t*z^4 + 4720*t*z^3 - 4128*t*z^2 - 160*t*z + 1408*t + 16*z^8 - 176*z^7 + 784*z^6 - 1904*z^5 + 2656*z^4 - 1568*z^3 - 704*z^2 + 1408*z - 512:ℝ)=0 := by
       convert he using 1 ; norm_num [profile4,palette4,edge4,sep4,area] ; ring
     linear_combination hraw+(-160*t^6 + 256*t^5*z + 1552*t^5 - 304*t^4*z^2 - 1392*t^4*z - 5648*t^4 + 256*t^3*z^3 + 848*t^3*z^2 + 2144*t^3*z + 9632*t^3 - 160*t^2*z^4 - 112*t^2*z^3 - 672*t^2*z^2 - 672*t^2*z - 7440*t^2 + 64*t*z^5 - 96*t*z^4 - 256*t*z^3 + 1008*t*z^2 - 432*t*z + 1392*t - 16*z^6 + 112*z^5 - 320*z^4 + 512*z^3 - 288*z^2 - 96*z + 608)*hf
 
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma rowpair_4_40_43 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hi : limit4 z t 40) (hj : limit4 z t 43) (_he : edge4 (1) (1) (1) (profile4 (2) (z) t 40) (profile4 (2) (z) t 43) (2) (z) t=0) : False := by
   apply pair_4_40_43 z t hf hn0 hn1 hn2 hn3
   · exact hi
   · exact hj
 
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma rowpair_4_40_60 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hi : limit4 z t 40) (hj : limit4 z t 60) (_he : edge4 (1) (1) (1) (profile4 (2) (z) t 40) (profile4 (2) (z) t 60) (2) (z) t=0) : False := by
   apply pair_4_40_60 z t hf hn0 hn1 hn2 hn3
   · exact hi
   · exact hj
 
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma rowpair_4_43_60 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (hi : limit4 z t 43) (hj : limit4 z t 60) (_he : edge4 (1) (1) (1) (profile4 (2) (z) t 43) (profile4 (2) (z) t 60) (2) (z) t=0) : False := by
   apply pair_4_43_60 z t hf hn0 hn1 hn2 hn3
   · exact hi
   · exact hj
 
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2500000 in
 private lemma exclude_field_4 (z t : ℝ) (hf : z^2 - 4*z + 1=0) (hn0 : t-(1)≠0) (hn1 : t-(2)≠0) (hn2 : t-(z)≠0) (hn3 : t-((0:ℝ))≠0) (g : Fin 5→Fin 64) (hinj : Function.Injective g)
     (hc : ∀ i, cell (1) (1) (1) (profile4 (2) (z) t (g i)) ((1),(2),(z)) ((2),(1),(z)) (2) (z) t)
     (he : ∀ i j : Fin 5, i≠j → edge4 (1) (1) (1) (profile4 (2) (z) t (g i)) (profile4 (2) (z) t (g j)) (2) (z) t=0) : False := by

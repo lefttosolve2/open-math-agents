@@ -1,6 +1,9 @@
 import OMAStatements.S_oeis_a095849
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 200000 in
+section
 
--- Credit: @minimumnz
 
 /-! ## Deep records lie in lcm blocks
 The least divisor belonging to only one of two integers decides their comparison at sufficiently negative powers. A deep record between consecutive distinct lcms must be a multiple of the earlier lcm.
@@ -473,8 +476,6 @@ private def block0 : List Patch := [
   ⟨3481,3720,[⟨61,0,0⟩,⟨67,0,0⟩,⟨71,0,0⟩,⟨73,0,0⟩,⟨79,0,0⟩,⟨83,0,0⟩,⟨89,0,0⟩,⟨97,0,0⟩],[⟨3461,0,0⟩,⟨3463,0,0⟩,⟨3467,0,0⟩,⟨3469,0,0⟩]⟩,
   ⟨3721,7920,[⟨89,0,0⟩,⟨97,0,0⟩,⟨101,0,0⟩,⟨103,0,0⟩,⟨107,0,0⟩,⟨109,0,0⟩,⟨113,0,0⟩,⟨127,0,0⟩],[⟨3697,0,0⟩,⟨3701,0,0⟩,⟨3709,0,0⟩,⟨3719,0,0⟩]⟩
 ]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem checked0 : block0.all Patch.ok = true := by decide +kernel
 
 private def block1 : List Patch := [
@@ -487,8 +488,6 @@ private def block1 : List Patch := [
   ⟨4405801,17648400,[⟨4201,0,0⟩,⟨4211,0,0⟩,⟨4217,0,0⟩,⟨4219,0,0⟩,⟨4229,0,0⟩,⟨4231,0,0⟩,⟨4241,0,0⟩,⟨4243,0,0⟩],[⟨4405741,0,0⟩,⟨4405747,0,0⟩,⟨4405759,0,0⟩,⟨4405789,0,0⟩]⟩,
   ⟨17648401,70879560,[⟨8419,0,0⟩,⟨8423,0,0⟩,⟨8429,0,0⟩,⟨8431,0,0⟩,⟨8443,0,0⟩,⟨8447,0,0⟩,⟨8461,0,0⟩,⟨8467,0,0⟩],[⟨17648369,0,0⟩,⟨17648377,0,0⟩,⟨17648381,0,0⟩,⟨17648387,0,0⟩]⟩
 ]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem checked1 : block1.all Patch.ok = true := by decide +kernel
 
 private def block2 : List Patch := [
@@ -501,8 +500,6 @@ private def block2 : List Patch := [
   ⟨290940493321,1163781391368,[⟨1078787,0,0⟩,⟨1078789,0,0⟩,⟨1078807,0,0⟩,⟨1078813,0,0⟩,⟨1078817,0,0⟩,⟨1078841,0,0⟩,⟨1078849,0,0⟩,⟨1078853,0,0⟩],[⟨290916925441,194217273940,25⟩,⟨290924265473,145589132429,19⟩,⟨290930556929,114556920659,19⟩,⟨290938945537,219503385221,19⟩]⟩,
   ⟨1163781391369,4655181662568,[⟨2157587,0,0⟩,⟨2157641,0,0⟩,⟨2157667,0,0⟩,⟨2157671,0,0⟩,⟨2157677,0,0⟩,⟨2157679,0,0⟩,⟨2157709,0,0⟩,⟨2157721,0,0⟩],[⟨1163699159041,976454315237,20⟩,⟨1163705450497,513554088856,21⟩,⟨1163728519169,1053080103998,20⟩,⟨1163772559361,307903735581,21⟩]⟩
 ]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem checked2 : block2.all Patch.ok = true := by decide +kernel
 
 private def block3 : List Patch := [
@@ -515,8 +512,6 @@ private def block3 : List Patch := [
   ⟨19067855798169649,76271428163789328,[⟨276172823,0,0⟩,⟨276172849,0,0⟩,⟨276172873,0,0⟩,⟨276172901,0,0⟩,⟨276172907,0,0⟩,⟨276172909,0,0⟩,⟨276172913,0,0⟩,⟨276172931,0,0⟩],[⟨19067827554091009,8431964235303600,27⟩,⟨19067837486202881,17867853716225053,28⟩,⟨19067843660218369,14060980387419937,27⟩,⟨19067854129201153,5234503298855300,29⟩]⟩,
   ⟨76271428163789329,305656056009719808,[⟨552861697,0,0⟩,⟨552927233,0,0⟩,⟨553254913,0,0⟩,⟨554106881,0,0⟩,⟨554631169,0,0⟩,⟨555220993,0,0⟩,⟨555810817,0,0⟩,⟨556072961,0,0⟩],[⟨76271383767678977,46203211162608796,28⟩,⟨76271386988904449,32346516209950200,28⟩,⟨76271399873806337,9161997530006992,28⟩,⟨76271417590546433,15226012452142236,29⟩]⟩
 ]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem checked3 : block3.all Patch.ok = true := by decide +kernel
 
 private def block4 : List Patch := [
@@ -529,8 +524,6 @@ private def block4 : List Patch := [
   ⟨1257873355484527853569,5032088468693113110528,[⟨70937214977,55344158166,19⟩,⟨70949797889,16049698347,19⟩,⟨70952943617,30713142218,20⟩,⟨70955040769,52686340512,21⟩,⟨70964477953,37720466858,19⟩,⟨70966050817,51967477361,18⟩,⟨70967099393,63157158392,18⟩,⟨70970769409,51912994425,19⟩],[⟨1257873350946828845057,58636664608605328075,35⟩,⟨1257873352802254716929,704153512022349998911,36⟩,⟨1257873353008413147137,686307290412398496588,35⟩,⟨1257873354382802681857,310295337145236617774,35⟩]⟩,
   ⟨5032088468693113110529,20128651407832740003840,[⟨141875478529,119139537568,19⟩,⟨141879672833,63114972848,19⟩,⟨141889110017,64823159253,21⟩,⟨141903790081,109191500219,20⟩,⟨141942587393,39692396866,19⟩,⟨141950976001,66484816296,19⟩,⟨141969850369,98689671519,19⟩,⟨141999210497,109455405172,19⟩],[⟨5032088450959052636161,1484580795818755187679,39⟩,⟨5032088451783686356993,3761889416845695435909,37⟩,⟨5032088454944782286849,4392683786105858925574,36⟩,⟨5032088466077337518081,1667009435757126009275,37⟩]⟩
 ]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem checked4 : block4.all Patch.ok = true := by decide +kernel
 
 private def block5 : List Patch := [
@@ -543,8 +536,6 @@ private def block5 : List Patch := [
   ⟨82471027268369244852584449,329886242115091384196136960,[⟨18162770771969,5195297355027,22⟩,⟨18162879823873,5495719684530,28⟩,⟨18163282477057,12241069526276,26⟩,⟨18163349585921,3100117481726,25⟩,⟨18163357974529,1368186757563,22⟩,⟨18163785793537,7881937298336,24⟩,⟨18163903234049,17291740647474,23⟩,⟨18163911622657,8980791326754,22⟩],[⟨82471027264058588745695233,75824229071992990401258403,45⟩,⟨82471027267541841582489601,63912155759401768333179864,44⟩,⟨82471027268245529024266241,82330533853581735923499595,44⟩,⟨82471027268333489954488321,68026124721998039882307079,43⟩]⟩,
   ⟨329886242115091384196136961,1319547406227245984026460160,[⟨36325575098369,13358606085721,23⟩,⟨36325960974337,32484791834857,25⟩,⟨36326028083201,17790413377057,27⟩,⟨36326078414849,15769887715810,23⟩,⟨36326162300929,21965112825492,26⟩,⟨36326229409793,35799285065180,25⟩,⟨36326413959169,17162845170467,23⟩,⟨36326715949057,24538318639943,23⟩],[⟨329886242111290330841088001,232483545733431316362993138,44⟩,⟨329886242111606990189887489,65152511741011982382891044,48⟩,⟨329886242112029202654953473,14111313911199327345643621,46⟩,⟨329886242114034711864016897,161259924752013845999724768,44⟩]⟩
 ]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem checked5 : block5.all Patch.ok = true := by decide +kernel
 
 private def block6 : List Patch := [
@@ -557,8 +548,6 @@ private def block6 : List Patch := [
   ⟨5405033427592736685837829275649,21620136206684145265979802255360,[⟨4649745821728769,3615426416995611,27⟩,⟨4649747566559233,988939202881149,26⟩,⟨4649751861526529,2545130835686394,26⟩,⟨4649753203703809,2892529503423515,26⟩,⟨4649761122549761,1711584985749451,28⟩,⟨4649762330509313,4194117049562292,26⟩,⟨4649762733162497,1072876356307699,29⟩,⟨4649764343775233,2290364098326221,28⟩],[⟨5405033427592191604136991522817,5296809781188924679005632989474,54⟩,⟨5405033427592313201326930526209,4287363008986509019191519318244,51⟩,⟨5405033427592344726524322119681,1445431412900833684838780489865,52⟩,⟨5405033427592560899306435903489,4188555745323193342311339127235,52⟩]⟩,
   ⟨21620136206684145265979802255361,86480729554017920409962576609280,[⟨9299501575569409,5619987178931331,27⟩,⟨9299502649311233,5028931986857366,27⟩,⟨9299510433939457,4530432050092937,31⟩,⟨9299510702374913,3006443686945411,27⟩,⟨9299518487003137,1592951745115293,28⟩,⟨9299519560744961,2924726239582043,28⟩,⟨9299522513534977,4504719673472517,27⟩,⟨9299528419115009,6923218626697598,27⟩],[⟨21620136206683901779307535532033,6605447325297477192391869692231,53⟩,⟨21620136206684009865698592423937,7161398217102066651462518348804,53⟩,⟨21620136206684027880097101905921,20250368975740844682810276568950,54⟩,⟨21620136206684144973687413538817,16962559331747082731725135948338,52⟩]⟩
 ]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem checked6 : block6.all Patch.ok = true := by decide +kernel
 
 private def block7 : List Patch := [
@@ -571,8 +560,6 @@ private def block7 : List Patch := [
   ⟨354225566717800785783955174591561729,1416902307770872672262992677191024640,[⟨1190337056371376129,199293643472394773,31⟩,⟨1190337101468532737,91136051681685515,30⟩,⟨1190337122943369217,220949275924242614,30⟩,⟨1190337127238336513,333667155175942306,30⟩,⟨1190337193810329601,323258596073963926,31⟩,⟨1190337268972257281,935621487083728063,30⟩,⟨1190337309774446593,52993730292321046,32⟩,⟨1190337333396766721,369414136173824585,30⟩],[⟨354225566717800570150218278526517249,183810876840881482751949296815946718,60⟩,⟨354225566717800616267078462800396289,338093684131833618471224954495116856,60⟩,⟨354225566717800637019665545723641857,229810198964353959532971969281012188,61⟩,⟨354225566717800711959563345168695297,306676912697000983932138404251191607,59⟩]⟩,
   ⟨1416902307770872672262992677191024641,5667609885478226800248573471951421440,[⟨2380674250181705729,1204787449112078426,32⟩,⟨2380674271656542209,978155226390017018,31⟩,⟨2380674400505561089,38138828732538248,31⟩,⟨2380674443455234049,2234020304913537046,31⟩,⟨2380674623843860481,710473363673657744,31⟩,⟨2380674993211047937,1442677061650993582,31⟩,⟨2380675083405361153,484326948654093594,36⟩,⟨2380675087700328449,1634604519133467712,31⟩],[⟨1416902307770872423157116578583019521,197176206614774409080061469324219058,60⟩,⟨1416902307770872573036912177473126401,989412981795668945174093084227689365,61⟩,⟨1416902307770872586871970232755290113,636620120032402746361859090913368149,62⟩,⟨1416902307770872662964789536807190529,281382625853993290806796561271424150,60⟩]⟩
 ]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem checked7 : block7.all Patch.ok = true := by decide +kernel
 
 private def block8 : List Patch := [
@@ -585,8 +572,6 @@ private def block8 : List Patch := [
   ⟨23214531535822458489783156620277609136129,92858126603983756390852573338511658188800,[⟨304726314262460366849,289496505112324870099,35⟩,⟨304726314984014872577,101761881964377251627,34⟩,⟨304726315224533041153,155090370714981968392,35⟩,⟨304726316152245977089,219803377524439224057,34⟩,⟨304726316461483622401,41533587443658387359,35⟩,⟨304726316633282314241,219442351387829746154,34⟩,⟨304726317045599174657,75590359861164184162,34⟩,⟨304726317354836819969,131265161655659621944,36⟩],[⟨23214531535822458391194177882046572003329,7590515819706686073593766406269908717767,67⟩,⟨23214531535822458396211692270095570042881,17073521001030109471349225221177622070731,69⟩,⟨23214531535822458415986601917112209375233,7879495789367950489310670446958472322176,67⟩,⟨23214531535822458442549913383253963702273,16324550461620252282320737235330418188733,67⟩]⟩,
   ⟨92858126603983756390852573338511658188801,371432506834747682956373953724088349360128,[⟨609452628868518117377,462334463159504852231,35⟩,⟨609452632991686721537,558604529583279087435,35⟩,⟨609452635877904744449,9539498151960283268,35⟩,⟨609452636702538465281,212050021946349221143,35⟩,⟨609452637046135848961,356105334260699065526,36⟩,⟨609452641169304453121,146603608171221686217,36⟩,⟨609452645979667824641,237440763029804850804,38⟩,⟨609452647766374219777,182569936030581232578,36⟩],[⟨92858126603983756346561230743442519228417,41739847449595549984459763506409463273937,69⟩,⟨92858126603983756351283597226312164442113,5930638387531977127681127754541238448969,69⟩,⟨92858126603983756368992471537073333993473,77264418527031139284536012440559917749938,70⟩,⟨92858126603983756376666317071736507465729,69403072724283519932818439283958576253877,68⟩]⟩
 ]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem checked8 : block8.all Patch.ok = true := by decide +kernel
 
 private def block9 : List Patch := [
@@ -599,8 +584,6 @@ private def block9 : List Patch := [
   ⟨1521387560989710624295787265340775636548976641,6085550249791395117067702072919304912639098880,[⟨78009936865705737584641,29078583213140602091810,39⟩,⟨78009936888245725954049,27008280000354735290732,38⟩,⟨78009936890444749209601,69277427814895436742643,38⟩,⟨78009936901989621301249,35955474551803735888211,40⟩,⟨78009936906387667812353,31322258470919044445494,40⟩,⟨78009936911885225951233,71338630195227409987190,39⟩,⟨78009936921231074787329,60693975926585098822719,38⟩,⟨78009936938273505017857,37530736193144726087004,39⟩],[⟨1521387560989710624288682374077437282128756737,675396687262598572352172944137909023112435407,75⟩,⟨1521387560989710624290646878534311054537654273,1159270402284066751916966458275188118102762138,75⟩,⟨1521387560989710624294500329584332685032030209,888210030678102565850710599298195754315570273,77⟩,⟨1521387560989710624295482581812769571236478977,345587676113218841244089565392238309397677507,75⟩]⟩,
   ⟨6085550249791395117067702072919304912639098881,24342201006713589743456145768381785876472004608,[⟨156019873755600730980353,52315905214818830119151,42⟩,⟨156019873767695358885889,134361841876606566451551,39⟩,⟨156019873869949940269057,19763852827270832214055,43⟩,⟨156019873913930405380097,58157850562212275230431,42⟩,⟨156019873923826010030081,119081107935095181744236,39⟩,⟨156019874019483521646593,105019876142239711859621,42⟩,⟨156019874072260079779841,84963258758388245778312,42⟩,⟨156019874090951777452033,85651084264003474995548,39⟩],[⟨6085550249791395117036718444645400457208922113,3999119212605766006522120256059958175025220240,78⟩,⟨6085550249791395117046087619747413833312894977,2934566724564752855620307399295586657604266855,77⟩,⟨6085550249791395117051678901663131493245911041,795161504243733804147186177383692229571279869,76⟩,⟨6085550249791395117055305679121975380770029569,3958601051664407809709453073640041128079403665,76⟩]⟩
 ]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem checked9 : block9.all Patch.ok = true := by decide +kernel
 
 private def block10 : List Patch := [
@@ -613,8 +596,6 @@ private def block10 : List Patch := [
   ⟨99705655457002562242426653607921246470914577530881,398822621832226155244388910922627487329822722490368,[⟨19970543854192508075507713,8584904281978584908005086,44⟩,⟨19970543854210100261552129,9506032969345546336283077,43⟩,⟨19970543855080913470750721,14714224485362850708888020,42⟩,⟨19970543855318407982350337,19655743765196815463146339,44⟩,⟨19970543855687843889283073,13724598731412116062904253,43⟩,⟨19970543856004503238082561,3777992103085606279346210,43⟩,⟨19970543856013299331104769,2833224506626316640781736,42⟩,⟨19970543856057279796215809,4948814148992554602064224,46⟩],[⟨99705655457002562242420192480610485639716783783937,29671228628065934256736165302275081530544723313879,83⟩,⟨99705655457002562242420946850321925168321800437761,8527860149968835224252213376966802943195348134510,84⟩,⟨99705655457002562242421875305351389203527974780929,73006947550818920139668358429544859707627350277360,84⟩,⟨99705655457002562242424041700420138619009048248321,39453618292214754101898744834591635647092426968407,84⟩]⟩,
   ⟨398822621832226155244388910922627487329822722490369,1595290487341552339801661065771281395310811215298560,[⟨39941087708543345825415169,23492133577317233417058249,43⟩,⟨39941087708666491127726081,16668135934807361609464793,45⟩,⟨39941087708983150476525569,31713199707183321402662459,44⟩,⟨39941087709334994197413889,31045880820976687728229095,44⟩,⟨39941087709510916057858049,19180019472094677807754332,45⟩,⟨39941087710021089453146113,2489948567154632917090188,43⟩,⟨39941087710249787871723521,31454998312121058766124697,44⟩,⟨39941087710337748801945601,19075777960171299100416249,43⟩],[⟨398822621832226155244368212857134204161469192339457,122151831720979976299161403557967579820907223143054,85⟩,⟨398822621832226155244377149236792795500328620392449,357059390436470709802601011225073944631612466369945,84⟩,⟨398822621832226155244382023625697481685161035694081,91163162349804204664521234377528045807214096081282,84⟩,⟨398822621832226155244385234532674378140249055297537,167358956625821135319376023030097765426795773126146,85⟩]⟩
 ]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem checked10 : block10.all Patch.ok = true := by decide +kernel
 
 private def blocks := [block0,block1,block2,block3,block4,block5,block6,block7,block8,block9,block10]
@@ -722,12 +703,6 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a095849.main := by
         (mul_lt_mul_of_pos_left (hnegative n hlisted m hm hmn k hk) (Real.rpow_pos_of_pos (by exact_mod_cast hn) _))
 
 end OMA.R_oeis_a095849_R1
-
-
-
-
--- Credit: @minimumnz
-
 
 
 namespace OMA.LowellFinite
@@ -1188,8 +1163,6 @@ def env0x19 : Envelope := extendEnvelope env0x5 19 2 1
 
 def env0x23 : Envelope := extendEnvelope env0x19 23 21 10
 
-def env0x31 : Envelope := extendEnvelope env0x23 31 32 15
-
 def env32x1 : Envelope := extendEnvelope (emptyEnvelope 32) 1 1 1
 
 def env32x2 : Envelope := extendEnvelope env32x1 2 7 6
@@ -1215,8 +1188,6 @@ def env32x27 : Envelope := extendEnvelope env32x20 27 15 8
 def env32x41 : Envelope := extendEnvelope env32x27 41 2 1
 
 def env32x59 : Envelope := extendEnvelope env32x41 59 35 16
-
-def env32x63 : Envelope := extendEnvelope env32x59 63 20 9
 
 def env64x1 : Envelope := extendEnvelope (emptyEnvelope 64) 1 1 1
 
@@ -1301,8 +1272,6 @@ def env128x187 : Envelope := extendEnvelope env128x155 187 9 4
 def env128x219 : Envelope := extendEnvelope env128x187 219 9 4
 
 def env128x251 : Envelope := extendEnvelope env128x219 251 9 4
-
-def env128x255 : Envelope := extendEnvelope env128x251 255 9 4
 
 def env256x1 : Envelope := extendEnvelope (emptyEnvelope 256) 1 1 1
 
@@ -6362,8 +6331,6 @@ theorem cover1021 : RangeProof 1019 1021 v2526.n (v2526.n*1021) :=
 end OMA.LowellFinite
 
 namespace OMA.LowellFinite
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem finiteClassification : OMA.R_oeis_a095849_R1.H1 :=
   to_H1 (combine (combine (combine (combine (combine (combine (combine cover2 (combine cover3 cover4)) (combine cover5 (combine cover7 cover8))) (combine (combine cover9 (combine cover11 cover13)) (combine cover16 (combine cover17 cover19)))) (combine (combine (combine cover23 (combine cover25 cover27)) (combine cover29 (combine cover31 cover32))) (combine (combine cover37 (combine cover41 cover43)) (combine cover47 (combine cover49 cover53))))) (combine (combine (combine (combine cover59 (combine cover61 cover64)) (combine cover67 (combine cover71 cover73))) (combine (combine cover79 (combine cover81 cover83)) (combine cover89 (combine cover97 cover101)))) (combine (combine (combine cover103 (combine cover107 cover109)) (combine cover113 (combine cover121 cover125))) (combine (combine cover127 (combine cover128 cover131)) (combine (combine cover137 cover139) (combine cover149 cover151)))))) (combine (combine (combine (combine (combine cover157 (combine cover163 cover167)) (combine cover169 (combine cover173 cover179))) (combine (combine cover181 (combine cover191 cover193)) (combine cover197 (combine cover199 cover211)))) (combine (combine (combine cover223 (combine cover227 cover229)) (combine cover233 (combine cover239 cover241))) (combine (combine cover243 (combine cover251 cover256)) (combine cover257 (combine cover263 cover269))))) (combine (combine (combine (combine cover271 (combine cover277 cover281)) (combine cover283 (combine cover289 cover293))) (combine (combine cover307 (combine cover311 cover313)) (combine cover317 (combine cover331 cover337)))) (combine (combine (combine cover343 (combine cover347 cover349)) (combine cover353 (combine cover359 cover361))) (combine (combine cover367 (combine cover373 cover379)) (combine (combine cover383 cover389) (combine cover397 cover401))))))) (combine (combine (combine (combine (combine (combine cover409 (combine cover419 cover421)) (combine cover431 (combine cover433 cover439))) (combine (combine cover443 (combine cover449 cover457)) (combine cover461 (combine cover463 cover467)))) (combine (combine (combine cover479 (combine cover487 cover491)) (combine cover499 (combine cover503 cover509))) (combine (combine cover512 (combine cover521 cover523)) (combine cover529 (combine cover541 cover547))))) (combine (combine (combine (combine cover557 (combine cover563 cover569)) (combine cover571 (combine cover577 cover587))) (combine (combine cover593 (combine cover599 cover601)) (combine cover607 (combine cover613 cover617)))) (combine (combine (combine cover619 (combine cover625 cover631)) (combine cover641 (combine cover643 cover647))) (combine (combine cover653 (combine cover659 cover661)) (combine (combine cover673 cover677) (combine cover683 cover691)))))) (combine (combine (combine (combine (combine cover701 (combine cover709 cover719)) (combine cover727 (combine cover729 cover733))) (combine (combine cover739 (combine cover743 cover751)) (combine cover757 (combine cover761 cover769)))) (combine (combine (combine cover773 (combine cover787 cover797)) (combine cover809 (combine cover811 cover821))) (combine (combine cover823 (combine cover827 cover829)) (combine (combine cover839 cover841) (combine cover853 cover857))))) (combine (combine (combine (combine cover859 (combine cover863 cover877)) (combine cover881 (combine cover883 cover887))) (combine (combine cover907 (combine cover911 cover919)) (combine cover929 (combine cover937 cover941)))) (combine (combine (combine cover947 (combine cover953 cover961)) (combine cover967 (combine cover971 cover977))) (combine (combine cover983 (combine cover991 cover997)) (combine (combine cover1009 cover1013) (combine cover1019 cover1021))))))))
 end OMA.LowellFinite
@@ -6371,43 +6338,8 @@ end OMA.LowellFinite
 namespace OMA.LowellFinite
 open OMA.R_oeis_a095849_R1 OMA.S_oeis_a095849
 
-theorem intersection_in_list {n : ℕ} (hh : A002182 n) (hd : A095848 n) : n∈listed := by
-  obtain ⟨j,s,hj,hs,hsj,he,hnext⟩ := cutoff hh.1 hh hd
-  by_contra hnot
-  obtain ⟨m,hm,hmn,hbad⟩ := finiteClassification j s hj hs hsj (he ▸ hnext) (he ▸ hnot)
-  rw [← he] at hmn hbad
-  rcases hbad with h|⟨d,hd',hfirst⟩
-  · exact (hh.2 m hm hmn).not_ge h
-  · exact deep_no_loss hm hmn hd' hfirst hd
-
-theorem universal_in_list {n : ℕ} (h : A095849 n) : n∈listed := by
-  apply intersection_in_list
-  · refine ⟨(h 0).1,fun m hm hmn => ?_⟩
-    have hh := (h 0).2 m hm hmn
-    simpa [sigmaR] using hh
-  · exact ⟨0,fun k _ => h k⟩
-
-theorem universal_finite : Set.Finite {n : ℕ | A095849 n} :=
-  listed.finite_toSet.subset (fun _ hn => universal_in_list hn)
-
-theorem universal_card_le : Set.ncard {n : ℕ | A095849 n} ≤ 74 := by
-  have h := Set.ncard_le_ncard (s:={n : ℕ | A095849 n}) (t:={n : ℕ | n∈listed})
-    (fun _ hn => universal_in_list hn) listed.finite_toSet
-  have he : ({n : ℕ | n∈listed} : Set ℕ) = (listed.toFinset : Set ℕ) := by ext; simp
-  rw [he,Set.ncard_coe_finset] at h
-  exact h.trans (by decide +kernel)
-
-theorem universal_size_le {n : ℕ} (h : A095849 n) : n ≤ 35468006523084668025340848000 := by
-  have hh : listed.all (fun k => decide (k ≤ 35468006523084668025340848000)) = true := by decide +kernel
-  exact of_decide_eq_true (List.all_eq_true.mp hh n (universal_in_list h))
-
 end OMA.LowellFinite
 
-
-
-
-
--- Credit: @minimumnz
 
 /-! Exact comparisons at all negative exponents. The search verifies rectangular bounds on the ordered prime exponents. The ordinary leaves use sorted log thresholds. The exceptional leaves use exact integer-polynomial positivity certificates. -/
 
@@ -6433,19 +6365,6 @@ private noncomputable def sigmaAF (k : ℝ) : ArithmeticFunction ℝ := realPowe
 private theorem sigma_eq (k : ℝ) (n : ℕ) : sigmaAF k n=sigmaR k n := by
   rw [sigmaAF,coe_mul_zeta_apply,sigmaR]
   exact Finset.sum_congr rfl (fun d hd => by simp [realPower,(Nat.pos_of_mem_divisors hd).ne'])
-
-theorem euler_product (k : ℝ) {n : ℕ} (hn : n≠0) :
-    sigmaR k n = ∏ p∈n.primeFactors, ∑ i∈Finset.range (n.factorization p+1), ((p:ℝ)^k)^i := by
-  rw [← sigma_eq]
-  have hf : (sigmaAF k).IsMultiplicative := (power_mult k).mul isMultiplicative_zeta.natCast
-  rw [hf.multiplicative_factorization _ hn]
-  apply Finset.prod_congr n.support_factorization
-  intro p hp
-  dsimp only
-  rw [sigma_eq,sigmaR,Nat.sum_divisors_prime_pow (Nat.prime_of_mem_primeFactors hp)]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [Nat.cast_pow,← Real.rpow_natCast_mul (by positivity),mul_comm (i:ℝ) k,Real.rpow_mul_natCast (by positivity)]
 
 noncomputable def geom (x : ℝ) (e : ℕ) := ∑ i∈Finset.range (e+1),x^i
 
@@ -6652,38 +6571,6 @@ theorem g_entry {p : ℕ} (hp : 1 < p) (t : ℝ) (e : ℕ) :
   rw [exp_log (mul_pos (by positivity) hlog),← Real.rpow_mul_natCast hpos.le,Real.rpow_def_of_pos hpos]
   push_cast
   congr 3 <;> ring
-
-theorem geom_pos {z : ℝ} (hz : 0 ≤ z) (e : ℕ) : 0 < geom z e := by
-  unfold geom
-  exact Finset.sum_pos' (fun i _ => pow_nonneg hz i) ⟨0,Finset.mem_range.mpr (Nat.succ_pos _),by simp⟩
-
-theorem geom_log {p : ℕ} (hp : 1 < p) {t : ℝ} (ht : 0 < t) (e : ℕ) :
-    log (geom ((p:ℝ)^(-t)) e)=g t (entry p e)-g t (entry p 0) := by
-  let z := (p:ℝ)^(-t)
-  have hz : 0 < z := Real.rpow_pos_of_pos (by exact_mod_cast zero_lt_one.trans hp) _
-  have h1 : z < 1 := Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast hp) (neg_neg_of_pos ht)
-  rw [g_entry hp,g_entry hp]
-  change log (geom z e) = log (1-z^(e+1))-log (1-z^(0+1))
-  simp only [Nat.zero_add,pow_one]
-  apply eq_sub_iff_add_eq.mpr
-  rw [← Real.log_mul (geom_pos hz.le e).ne' (sub_pos.mpr h1).ne',geom,geom_sum_mul_neg]
-
-theorem log_product (P : Finset ℕ) (pPrime : ∀ p∈P,p.Prime) (e : ℕ → ℕ) {t : ℝ} (ht : 0 < t) :
-    log (∏ p∈P,geom ((p:ℝ)^(-t)) (e p)) =
-      (∑ p∈P,g t (entry p (e p)))-(∑ p∈P,g t (entry p 0)) := by
-  rw [← Finset.sum_sub_distrib,Real.log_prod]
-  · exact Finset.sum_congr rfl fun p hp => geom_log (pPrime p hp).one_lt ht _
-  · intro p _
-    exact (geom_pos (Real.rpow_nonneg (by positivity) _) _).ne'
-
-theorem compare_geoms (P : Finset ℕ) (pPrime : ∀ p∈P,p.Prime) (a b : ℕ → ℕ)
-    {t : ℝ} (ht : 0 < t) (h : (∑ p∈P,g t (entry p (b p))) < ∑ p∈P,g t (entry p (a p))) :
-    (∏ p∈P,geom ((p:ℝ)^(-t)) (b p)) < ∏ p∈P,geom ((p:ℝ)^(-t)) (a p) := by
-  have hpos (e : ℕ → ℕ) : 0 < ∏ p∈P,geom ((p:ℝ)^(-t)) (e p) :=
-    Finset.prod_pos fun p _ => geom_pos (Real.rpow_nonneg (by positivity) _) _
-  apply (Real.log_lt_log_iff (hpos _) (hpos _)).mp
-  rw [log_product P pPrime b ht, log_product P pPrime a ht]
-  linarith
 
 theorem sufficient_canonical {n : ℕ} {t : ℝ} (ht : 0 ≤ t)
     (h : ∀ m : ℕ,0 < m → m < n → Canonical m → sigmaR (-t) m < sigmaR (-t) n) :
@@ -7010,11 +6897,11 @@ theorem pairChecks_sound {f : ℕ → ℕ → Prop} [DecidableRel f] (as_ bs : L
       simp only [pairChecks,Bool.and_eq_true,decide_eq_true_eq] at h
       exact .cons h.1 (ih _ h.2)
 
-theorem exceptionalSignature (xs : Signature) (c d : List ℕ) (K r : ℕ) (hK : 0 < K)
-    (h : factorChecks xs=true)
-    (hl : pairChecks (fun v p => decide (0 < p ∧ 2^v ≤ p^K)) c (List.insertionSort (· ≤ ·) (thresholds true xs))=true)
-    (hu : pairChecks (fun p v => decide (0 < p ∧ p^K ≤ 2^v)) (List.insertionSort (· ≤ ·) (thresholds false xs)) d=true)
-    (hp : polynomialCheck r (subtractCoeffs (powerFactors c) (powerFactors d))=true) {t : ℝ} (ht : 0 < t) :
+theorem exceptionalSignature (xs : Signature) (c d : List ℕ) (K r : ℕ)
+    
+    
+    
+    {t : ℝ} (ht : 0 < t) (hK : 0 < K := by decide) (h : factorChecks xs=true := by decide +kernel) (hl : pairChecks (fun v p => decide (0 < p ∧ 2^v ≤ p^K)) c (List.insertionSort (· ≤ ·) (thresholds true xs))=true := by decide +kernel) (hu : pairChecks (fun p v => decide (0 < p ∧ p^K ≤ 2^v)) (List.insertionSort (· ≤ ·) (thresholds false xs)) d=true := by decide +kernel) (hp : polynomialCheck r (subtractCoeffs (powerFactors c) (powerFactors d))=true := by decide +kernel) :
     sigmaR (-t) (number false xs) < sigmaR (-t) (number true xs) := by
   apply signature_compare h ht
   rw [← sortedFactors t (thresholds false xs),← sortedFactors t (thresholds true xs)]
@@ -7029,575 +6916,347 @@ namespace OMA.LowellAnalytic
 
 open OMA.S_oeis_a095849
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair0 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 720 < sigmaR (-t) 840 :=
-  exceptionalSignature [(2,3,4),(3,1,2),(5,1,1),(7,1,0)] [19, 24, 33] [17, 29, 30] 6 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,3,4),(3,1,2),(5,1,1),(7,1,0)] [19, 24, 33] [17, 29, 30] 6 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair1 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 21621600 < sigmaR (-t) 36756720 :=
-  exceptionalSignature [(2,4,5),(3,3,3),(5,1,2),(7,1,1),(11,1,1),(13,1,1),(17,1,0)] [23, 25, 40] [21, 30, 35] 5 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,4,5),(3,3,3),(5,1,2),(7,1,1),(11,1,1),(13,1,1),(17,1,0)] [23, 25, 40] [21, 30, 35] 5 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair2 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 21621600 < sigmaR (-t) 61261200 :=
-  exceptionalSignature [(2,4,5),(3,2,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,0)] [19, 20, 32] [17, 24, 26] 4 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,4,5),(3,2,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,0)] [19, 20, 32] [17, 24, 26] 4 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair3 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 43243200 < sigmaR (-t) 61261200 :=
-  exceptionalSignature [(2,4,6),(3,2,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,0)] [38, 40, 65] [33, 51, 56] 8 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,4,6),(3,2,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,0)] [38, 40, 65] [33, 51, 56] 8 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair4 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 551350800 < sigmaR (-t) 698377680 :=
-  exceptionalSignature [(2,4,4),(3,3,4),(5,1,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,0)] [37, 50, 67] [34, 56, 64] 8 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,4,4),(3,3,4),(5,1,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,0)] [37, 50, 67] [34, 56, 64] 8 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair5 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 367567200 < sigmaR (-t) 698377680 :=
-  exceptionalSignature [(2,4,5),(3,3,3),(5,1,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,0)] [37, 40, 67] [34, 48, 56] 8 9 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,4,5),(3,3,3),(5,1,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,0)] [37, 40, 67] [34, 48, 56] 8 9 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair6 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 2205403200 < sigmaR (-t) 2327925600 :=
-  exceptionalSignature [(2,5,6),(3,2,4),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,0)] [38, 48, 67] [34, 56, 64] 8 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,5,6),(3,2,4),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,0)] [38, 48, 67] [34, 56, 64] 8 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair7 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 73329656400 < sigmaR (-t) 80313433200 :=
-  exceptionalSignature [(2,4,4),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,0)] [39, 44, 63] [32, 56, 59] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,4,4),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,0)] [39, 44, 63] [32, 56, 59] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair8 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 146659312800 < sigmaR (-t) 160626866400 :=
-  exceptionalSignature [(2,5,5),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,0)] [39, 44, 63] [32, 56, 59] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,5,5),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,0)] [39, 44, 63] [32, 56, 59] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair9 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 293318625600 < sigmaR (-t) 321253732800 :=
-  exceptionalSignature [(2,6,6),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,0)] [39, 44, 63] [32, 56, 59] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,6),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,0)] [39, 44, 63] [32, 56, 59] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair10 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 586637251200 < sigmaR (-t) 642507465600 :=
-  exceptionalSignature [(2,7,7),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,0)] [39, 44, 63] [32, 56, 59] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,7),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,0)] [39, 44, 63] [32, 56, 59] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair11 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 963761198400 < sigmaR (-t) 1124388064800 :=
-  exceptionalSignature [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] [78, 82, 109] [73, 91, 104] 13 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] [78, 82, 109] [73, 91, 104] 13 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair12 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 1927522396800 < sigmaR (-t) 2248776129600 :=
-  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] [19, 21, 25] [17, 24, 24] 3 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] [19, 21, 25] [17, 24, 24] 3 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair13 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 6746328388800 < sigmaR (-t) 9316358251200 :=
-  exceptionalSignature [(2,6,6),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [50, 57, 87] [44, 72, 76] 9 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,6),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [50, 57, 87] [44, 72, 76] 9 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair14 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 8995104518400 < sigmaR (-t) 9316358251200 :=
-  exceptionalSignature [(2,6,8),(3,3,3),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [50, 63, 87] [44, 76, 81] 9 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,3,3),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [50, 63, 87] [44, 76, 81] 9 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair15 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 13492656777600 < sigmaR (-t) 18632716502400 :=
-  exceptionalSignature [(2,7,7),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [50, 57, 87] [44, 72, 76] 9 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,7),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [50, 57, 87] [44, 72, 76] 9 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair16 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 26985313555200 < sigmaR (-t) 27949074753600 :=
-  exceptionalSignature [(2,6,8),(3,4,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [50, 63, 87] [44, 76, 81] 9 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [50, 63, 87] [44, 76, 81] 9 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair17 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 27949074753600 < sigmaR (-t) 32607253879200 :=
-  exceptionalSignature [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] [78, 82, 109] [73, 91, 104] 13 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] [78, 82, 109] [73, 91, 104] 13 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair18 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 13492656777600 < sigmaR (-t) 32607253879200 :=
-  exceptionalSignature [(2,5,7),(3,3,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [6, 6, 9] [5, 8, 8] 1 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,5,7),(3,3,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [6, 6, 9] [5, 8, 8] 1 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair19 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 26985313555200 < sigmaR (-t) 32607253879200 :=
-  exceptionalSignature [(2,5,8),(3,3,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [18, 19, 29] [15, 24, 27] 3 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,5,8),(3,3,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] [18, 19, 29] [15, 24, 27] 3 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair20 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 55898149507200 < sigmaR (-t) 65214507758400 :=
-  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] [19, 21, 25] [17, 24, 24] 3 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] [19, 21, 25] [17, 24, 24] 3 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair21 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 195643523275200 < sigmaR (-t) 288807105787200 :=
-  exceptionalSignature [(2,6,6),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [39, 44, 69] [35, 56, 59] 7 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,6),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [39, 44, 69] [35, 56, 59] 7 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair22 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 130429015516800 < sigmaR (-t) 288807105787200 :=
-  exceptionalSignature [(2,6,7),(3,3,3),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [11, 14, 19] [10, 16, 17] 2 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,3),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [11, 14, 19] [10, 16, 17] 2 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair23 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 279490747536000 < sigmaR (-t) 288807105787200 :=
-  exceptionalSignature [(2,6,7),(3,3,4),(5,2,3),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [57, 62, 63, 89] [45, 72, 72, 84] 9 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,4),(5,2,3),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [57, 62, 63, 89] [45, 72, 72, 84] 9 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair24 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 260858031033600 < sigmaR (-t) 288807105787200 :=
-  exceptionalSignature [(2,6,8),(3,3,3),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [39, 49, 69] [35, 59, 63] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,3,3),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [39, 49, 69] [35, 59, 63] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair25 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 489108808188000 < sigmaR (-t) 577614211574400 :=
-  exceptionalSignature [(2,7,5),(3,3,4),(5,2,3),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [50, 57, 62, 72, 89] [45, 54, 72, 76, 84] 9 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,5),(3,3,4),(5,2,3),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [50, 57, 62, 72, 89] [45, 54, 72, 76, 84] 9 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair26 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 391287046550400 < sigmaR (-t) 577614211574400 :=
-  exceptionalSignature [(2,7,7),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [39, 44, 69] [35, 56, 59] 7 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,7),(3,3,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [39, 44, 69] [35, 56, 59] 7 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair27 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 558981495072000 < sigmaR (-t) 577614211574400 :=
-  exceptionalSignature [(2,7,8),(3,3,4),(5,2,3),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [38, 41, 48, 59] [30, 48, 54, 56] 6 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,8),(3,3,4),(5,2,3),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [38, 41, 48, 59] [30, 48, 54, 56] 6 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair28 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 391287046550400 < sigmaR (-t) 866421317361600 :=
-  exceptionalSignature [(2,6,7),(3,4,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [11, 14, 19] [10, 16, 17] 2 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,4,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [11, 14, 19] [10, 16, 17] 2 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair29 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 782574093100800 < sigmaR (-t) 866421317361600 :=
-  exceptionalSignature [(2,6,8),(3,4,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [39, 49, 69] [35, 59, 63] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,4),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [39, 49, 69] [35, 59, 63] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair30 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 866421317361600 < sigmaR (-t) 1010824870255200 :=
-  exceptionalSignature [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] [78, 82, 109] [73, 91, 104] 13 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] [78, 82, 109] [73, 91, 104] 13 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair31 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 978217616376000 < sigmaR (-t) 1010824870255200 :=
-  exceptionalSignature [(2,5,6),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [90, 95, 104, 148] [75, 105, 119, 140] 15 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,5,6),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [90, 95, 104, 148] [75, 105, 119, 140] 15 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair32 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 391287046550400 < sigmaR (-t) 1010824870255200 :=
-  exceptionalSignature [(2,5,7),(3,3,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [6, 6, 9] [5, 8, 8] 1 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,5,7),(3,3,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [6, 6, 9] [5, 8, 8] 1 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair33 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 782574093100800 < sigmaR (-t) 1010824870255200 :=
-  exceptionalSignature [(2,5,8),(3,3,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [18, 19, 29] [15, 24, 27] 3 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,5,8),(3,3,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [18, 19, 29] [15, 24, 27] 3 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair34 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 1732842634723200 < sigmaR (-t) 2021649740510400 :=
-  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] [19, 21, 25] [17, 24, 24] 3 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] [19, 21, 25] [17, 24, 24] 3 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair35 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 1956435232752000 < sigmaR (-t) 2021649740510400 :=
-  exceptionalSignature [(2,6,7),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [57, 62, 63, 89] [45, 72, 72, 84] 9 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [57, 62, 63, 89] [45, 72, 72, 84] 9 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair36 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 3912870465504000 < sigmaR (-t) 4043299481020800 :=
-  exceptionalSignature [(2,7,8),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [38, 41, 48, 59] [30, 48, 54, 56] 6 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,8),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] [38, 41, 48, 59] [30, 48, 54, 56] 6 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair37 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 64115177484758400 < sigmaR (-t) 74801040398884800 :=
-  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1)] [19, 21, 25] [17, 24, 24] 3 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1)] [19, 21, 25] [17, 24, 24] 3 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair38 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 60649492215312000 < sigmaR (-t) 74801040398884800 :=
-  exceptionalSignature [(2,6,7),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,0)] [57, 62, 63, 93] [47, 72, 72, 84] 9 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,0)] [57, 62, 63, 93] [47, 72, 72, 84] 9 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair39 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 72779390658374400 < sigmaR (-t) 74801040398884800 :=
-  exceptionalSignature [(2,6,8),(3,3,5),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,0)] [57, 63, 93] [47, 81, 86] 9 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,3,5),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,0)] [57, 63, 93] [47, 81, 86] 9 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair40 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 121298984430624000 < sigmaR (-t) 149602080797769600 :=
-  exceptionalSignature [(2,7,8),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,0)] [57, 62, 72, 93] [47, 72, 81, 84] 9 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,8),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,0)] [57, 62, 72, 93] [47, 72, 81, 84] 9 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair41 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 2628722276875094400 < sigmaR (-t) 3066842656354276800 :=
-  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1)] [19, 21, 25] [17, 24, 24] 3 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1)] [19, 21, 25] [17, 24, 24] 3 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair42 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 2244031211966544000 < sigmaR (-t) 3066842656354276800 :=
-  exceptionalSignature [(2,6,7),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [63, 69, 70, 107] [54, 80, 80, 93] 10 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [63, 69, 70, 107] [54, 80, 80, 93] 10 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair43 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 2692837454359852800 < sigmaR (-t) 3066842656354276800 :=
-  exceptionalSignature [(2,6,8),(3,3,5),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [44, 49, 75] [38, 63, 67] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,3,5),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [44, 49, 75] [38, 63, 67] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair44 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 2992041615955392000 < sigmaR (-t) 3066842656354276800 :=
-  exceptionalSignature [(2,6,9),(3,3,3),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [48, 49, 75] [38, 66, 70] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,3,3),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [48, 49, 75] [38, 66, 70] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair45 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 4488062423933088000 < sigmaR (-t) 6133685312708553600 :=
-  exceptionalSignature [(2,7,8),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [57, 62, 72, 96] [49, 72, 81, 84] 9 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,8),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [57, 62, 72, 96] [49, 72, 81, 84] 9 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair46 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 5385674908719705600 < sigmaR (-t) 6133685312708553600 :=
-  exceptionalSignature [(2,7,9),(3,3,5),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [31, 40, 53] [27, 48, 50] 5 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,9),(3,3,5),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [31, 40, 53] [27, 48, 50] 5 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair47 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 6732093635899632000 < sigmaR (-t) 9200527969062830400 :=
-  exceptionalSignature [(2,6,7),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [34, 35, 39, 53] [27, 40, 47, 48] 5 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [34, 35, 39, 53] [27, 40, 47, 48] 5 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair48 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 8976124847866176000 < sigmaR (-t) 9200527969062830400 :=
-  exceptionalSignature [(2,6,9),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [48, 49, 75] [38, 66, 70] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] [48, 49, 75] [38, 66, 70] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair49 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 113035057905629059200 < sigmaR (-t) 131874234223233902400 :=
-  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1)] [19, 21, 25] [17, 24, 24] 3 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1)] [19, 21, 25] [17, 24, 24] 3 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair50 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 92005279690628304000 < sigmaR (-t) 131874234223233902400 :=
-  exceptionalSignature [(2,6,7),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [57, 62, 63, 97] [49, 72, 72, 84] 9 9 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [57, 62, 63, 97] [49, 72, 72, 84] 9 9 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair51 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 74053029994895952000 < sigmaR (-t) 131874234223233902400 :=
-  exceptionalSignature [(2,6,7),(3,3,5),(5,2,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0),(43,1,0)] [31, 34, 34, 35, 53, 54] [27, 28, 40, 47, 48, 52] 5 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,3,5),(5,2,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0),(43,1,0)] [31, 34, 34, 35, 53, 54] [27, 28, 40, 47, 48, 52] 5 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair52 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 61336853127085536000 < sigmaR (-t) 131874234223233902400 :=
-  exceptionalSignature [(2,6,8),(3,3,3),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [13, 14, 21] [11, 18, 19] 2 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,3,3),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [13, 14, 21] [11, 18, 19] 2 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair53 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 110406335628753964800 < sigmaR (-t) 131874234223233902400 :=
-  exceptionalSignature [(2,6,8),(3,3,5),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [44, 49, 75] [38, 63, 67] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,3,5),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [44, 49, 75] [38, 63, 67] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair54 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 122673706254171072000 < sigmaR (-t) 131874234223233902400 :=
-  exceptionalSignature [(2,6,9),(3,3,3),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [41, 42, 65] [33, 56, 60] 6 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,3,3),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [41, 42, 65] [33, 56, 60] 6 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair55 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 98737373326527936000 < sigmaR (-t) 131874234223233902400 :=
-  exceptionalSignature [(2,6,9),(3,3,4),(5,2,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0),(43,1,0)] [38, 41, 41, 42, 64, 65] [33, 33, 48, 56, 60, 63] 6 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,3,4),(5,2,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0),(43,1,0)] [38, 41, 41, 42, 64, 65] [33, 33, 48, 56, 60, 63] 6 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair56 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 184010559381256608000 < sigmaR (-t) 263748468446467804800 :=
-  exceptionalSignature [(2,7,8),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [38, 41, 48, 65] [33, 48, 54, 56] 6 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,8),(3,3,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [38, 41, 48, 65] [33, 48, 54, 56] 6 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair57 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 220812671257507929600 < sigmaR (-t) 263748468446467804800 :=
-  exceptionalSignature [(2,7,9),(3,3,5),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [25, 32, 43] [22, 39, 40] 4 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,9),(3,3,5),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [25, 32, 43] [22, 39, 40] 4 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair58 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 276015839071884912000 < sigmaR (-t) 395622702669701707200 :=
-  exceptionalSignature [(2,6,7),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [41, 42, 47, 65] [33, 48, 56, 58] 6 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [41, 42, 47, 65] [33, 48, 56, 58] 6 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair59 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 184010559381256608000 < sigmaR (-t) 395622702669701707200 :=
-  exceptionalSignature [(2,6,8),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [13, 14, 21] [11, 18, 19] 2 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [13, 14, 21] [11, 18, 19] 2 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair60 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 368021118762513216000 < sigmaR (-t) 395622702669701707200 :=
-  exceptionalSignature [(2,6,9),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [41, 42, 65] [33, 56, 60] 6 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] [41, 42, 65] [33, 56, 60] 6 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair61 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 11868681080091051216000 < sigmaR (-t) 18594267025475980238400 :=
-  exceptionalSignature [(2,6,7),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [34, 35, 39, 55] [28, 40, 47, 48] 5 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [34, 35, 39, 55] [28, 40, 47, 48] 5 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair62 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 17407398917466875116800 < sigmaR (-t) 18594267025475980238400 :=
-  exceptionalSignature [(2,6,8),(3,4,4),(5,2,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [48, 49, 77] [39, 63, 73] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,4),(5,2,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [48, 49, 77] [39, 63, 73] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair63 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 7912454053394034144000 < sigmaR (-t) 18594267025475980238400 :=
-  exceptionalSignature [(2,6,8),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [20, 21, 33] [17, 27, 28] 3 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [20, 21, 33] [17, 27, 28] 3 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair64 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 15824908106788068288000 < sigmaR (-t) 18594267025475980238400 :=
-  exceptionalSignature [(2,6,9),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [48, 49, 77] [39, 66, 70] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [48, 49, 77] [39, 66, 70] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair65 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 23737362160182102432000 < sigmaR (-t) 37188534050951960476800 :=
-  exceptionalSignature [(2,7,8),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [34, 39, 40, 55] [28, 45, 47, 48] 5 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,8),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [34, 39, 40, 55] [28, 45, 47, 48] 5 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair66 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 34814797834933750233600 < sigmaR (-t) 37188534050951960476800 :=
-  exceptionalSignature [(2,7,9),(3,4,4),(5,2,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [34, 40, 55] [28, 50, 52] 5 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,9),(3,4,4),(5,2,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [34, 40, 55] [28, 50, 52] 5 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair67 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 87036994587334375584000 < sigmaR (-t) 92971335127379901192000 :=
-  exceptionalSignature [(2,6,8),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [48, 49, 77] [39, 63, 73] 7 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] [48, 49, 77] [39, 63, 73] 7 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair68 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 681789790934119275408000 < sigmaR (-t) 985496152350226952635200 :=
-  exceptionalSignature [(2,6,7),(3,4,3),(5,2,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [55, 55, 56, 63, 91] [46, 51, 64, 75, 84] 8 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,4,3),(5,2,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [55, 55, 56, 63, 91] [46, 51, 64, 75, 84] 8 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair69 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 557828010764279407152000 < sigmaR (-t) 985496152350226952635200 :=
-  exceptionalSignature [(2,6,7),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [55, 56, 63, 91] [46, 64, 75, 77] 8 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [55, 56, 63, 91] [46, 64, 75, 77] 8 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair70 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 818147749120943130489600 < sigmaR (-t) 985496152350226952635200 :=
-  exceptionalSignature [(2,6,8),(3,4,4),(5,2,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [55, 56, 91] [46, 72, 84] 8 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,4),(5,2,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [55, 56, 91] [46, 72, 84] 8 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair71 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 371885340509519604768000 < sigmaR (-t) 985496152350226952635200 :=
-  exceptionalSignature [(2,6,8),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [27, 28, 45] [23, 36, 38] 4 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [27, 28, 45] [23, 36, 38] 4 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair72 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 743770681019039209536000 < sigmaR (-t) 985496152350226952635200 :=
-  exceptionalSignature [(2,6,9),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [62, 63, 103] [52, 84, 90] 9 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [62, 63, 103] [52, 84, 90] 9 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair73 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 522221967524006253504000 < sigmaR (-t) 985496152350226952635200 :=
-  exceptionalSignature [(2,6,9),(3,4,5),(5,2,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0),(53,1,0)] [34, 34, 35, 39, 55, 57] [28, 29, 47, 48, 50, 52] 5 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,5),(5,2,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0),(53,1,0)] [34, 34, 35, 39, 55, 57] [28, 29, 47, 48, 50, 52] 5 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair74 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 1115656021528558814304000 < sigmaR (-t) 1970992304700453905270400 :=
-  exceptionalSignature [(2,7,8),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [34, 39, 40, 57] [29, 45, 47, 48] 5 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,8),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [34, 39, 40, 57] [29, 45, 47, 48] 5 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair75 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 1636295498241886260979200 < sigmaR (-t) 1970992304700453905270400 :=
-  exceptionalSignature [(2,7,9),(3,4,4),(5,2,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [34, 40, 57] [29, 50, 52] 5 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,9),(3,4,4),(5,2,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [34, 40, 57] [29, 50, 52] 5 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair76 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 3068054059203536739336000 < sigmaR (-t) 3941984609400907810540800 :=
-  exceptionalSignature [(2,8,6),(3,4,5),(5,2,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [62, 62, 71, 81, 103] [52, 63, 84, 86, 94] 9 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,8,6),(3,4,5),(5,2,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [62, 62, 71, 81, 103] [52, 63, 84, 86, 94] 9 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair77 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 2231312043057117628608000 < sigmaR (-t) 3941984609400907810540800 :=
-  exceptionalSignature [(2,8,9),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [34, 39, 45, 57] [29, 47, 48, 50] 5 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,8,9),(3,4,5),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [34, 39, 45, 57] [29, 47, 48, 50] 5 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair78 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 4090738745604715652448000 < sigmaR (-t) 4927480761751134763176000 :=
-  exceptionalSignature [(2,6,8),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [55, 56, 91] [46, 72, 84] 8 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [55, 56, 91] [46, 72, 84] 8 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair79 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 4908886494725658782937600 < sigmaR (-t) 4927480761751134763176000 :=
-  exceptionalSignature [(2,6,9),(3,4,5),(5,3,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [83, 84, 95, 111, 137] [69, 84, 115, 120, 125] 12 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,5),(5,3,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] [83, 84, 95, 111, 137] [69, 84, 115, 120, 125] 12 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair80 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 162606865137787447184808000 < sigmaR (-t) 290721364943316951027384000 :=
-  exceptionalSignature [(2,6,6),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [27, 31, 47] [24, 39, 42] 4 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,6),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [27, 31, 47] [24, 39, 42] 4 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair81 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 281851899572164908453667200 < sigmaR (-t) 290721364943316951027384000 :=
-  exceptionalSignature [(2,6,7),(3,4,4),(5,3,2),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [76, 77, 81, 102, 129] [65, 77, 88, 115, 123] 11 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,4,4),(5,3,2),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [76, 77, 81, 102, 129] [65, 77, 88, 115, 123] 11 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair82 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 216809153517049929579744000 < sigmaR (-t) 290721364943316951027384000 :=
-  exceptionalSignature [(2,6,8),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [69, 70, 117] [59, 90, 104] 10 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [69, 70, 117] [59, 90, 104] 10 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair83 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 159538811078583910445472000 < sigmaR (-t) 290721364943316951027384000 :=
-  exceptionalSignature [(2,6,8),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0),(59,1,0)] [34, 35, 37, 39, 57, 58] [29, 30, 45, 48, 52, 56] 5 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0),(59,1,0)] [34, 35, 37, 39, 57, 58] [29, 30, 45, 48, 52, 56] 5 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair84 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 260170984220459915495692800 < sigmaR (-t) 290721364943316951027384000 :=
-  exceptionalSignature [(2,6,9),(3,4,5),(5,3,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [76, 77, 87, 102, 129] [65, 77, 105, 110, 115] 11 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,5),(5,3,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [76, 77, 87, 102, 129] [65, 77, 105, 110, 115] 11 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair85 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 118259538282027234316224000 < sigmaR (-t) 290721364943316951027384000 :=
-  exceptionalSignature [(2,6,9),(3,4,5),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [14, 15, 23] [12, 20, 20] 2 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,5),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [14, 15, 23] [12, 20, 20] 2 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair86 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 289078871356066572772992000 < sigmaR (-t) 290721364943316951027384000 :=
-  exceptionalSignature [(2,6,10),(3,4,3),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [55, 56, 63, 94] [48, 51, 84, 88] 8 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,10),(3,4,3),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [55, 56, 63, 94] [48, 51, 84, 88] 8 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair87 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 236519076564054468632448000 < sigmaR (-t) 290721364943316951027384000 :=
-  exceptionalSignature [(2,6,10),(3,4,5),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [49, 55, 82] [42, 67, 77] 7 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,10),(3,4,5),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [49, 55, 82] [42, 67, 77] 7 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair88 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 325213730275574894369616000 < sigmaR (-t) 581442729886633902054768000 :=
-  exceptionalSignature [(2,7,7),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [27, 31, 47] [24, 39, 42] 4 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,7),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [27, 31, 47] [24, 39, 42] 4 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair89 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 563703799144329816907334400 < sigmaR (-t) 581442729886633902054768000 :=
-  exceptionalSignature [(2,7,8),(3,4,4),(5,3,2),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [62, 66, 72, 83, 105] [53, 63, 81, 94, 100] 9 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,8),(3,4,4),(5,3,2),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [62, 66, 72, 83, 105] [53, 63, 81, 94, 100] 9 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair90 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 433618307034099859159488000 < sigmaR (-t) 581442729886633902054768000 :=
-  exceptionalSignature [(2,7,9),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [27, 32, 47] [24, 40, 42] 4 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,9),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] [27, 32, 47] [24, 40, 42] 4 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair91 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 9593805043129459383903672000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,6),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [27, 31, 47] [24, 39, 42] 4 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,6),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [27, 31, 47] [24, 39, 42] 4 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair92 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 14797224727538657693817528000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,6),(3,4,5),(5,3,3),(7,2,3),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [55, 59, 63, 67, 94, 94] [48, 48, 77, 84, 89, 90] 8 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,6),(3,4,5),(5,3,3),(7,2,3),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [55, 59, 63, 67, 94, 94] [48, 48, 77, 84, 89, 90] 8 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair93 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 16629262074757729598766364800 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,7),(3,4,4),(5,3,2),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [103, 105, 111, 139, 177] [89, 105, 120, 156, 167] 15 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,4,4),(5,3,2),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [103, 105, 111, 139, 177] [89, 105, 120, 156, 167] 15 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair94 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 12683335480747420880415024000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,7),(3,4,6),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [34, 35, 37, 39, 58, 59] [30, 30, 40, 52, 56, 56] 5 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,7),(3,4,6),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [34, 35, 37, 39, 58, 59] [30, 30, 40, 52, 56, 56] 5 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair95 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 12791740057505945845204896000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,8),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [103, 105, 177] [89, 135, 156] 15 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [103, 105, 177] [89, 135, 156] 15 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair96 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 8455556987164947253610016000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,8),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [34, 35, 37, 39, 58, 59] [30, 30, 45, 48, 52, 56] 5 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [34, 35, 37, 39, 58, 59] [30, 30, 45, 48, 52, 56] 5 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair97 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 13658976671574145563523872000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,8),(3,4,6),(5,3,3),(7,2,3),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [41, 42, 47, 50, 70, 71] [36, 36, 54, 63, 67, 68] 6 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,8),(3,4,6),(5,3,3),(7,2,3),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [41, 42, 47, 50, 70, 71] [36, 36, 54, 63, 67, 68] 6 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair98 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 16280396436825749257533504000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,9),(3,4,4),(5,3,3),(7,2,3),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [21, 25, 35] [18, 30, 34] 3 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,4),(5,3,3),(7,2,3),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [21, 25, 35] [18, 30, 34] 3 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair99 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 15350088069007135014245875200 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,9),(3,4,5),(5,3,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [76, 77, 87, 102, 130] [66, 77, 105, 110, 115] 11 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,5),(5,3,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [76, 77, 87, 102, 130] [66, 77, 105, 110, 115] 11 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair100 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 6977312758639606824657216000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,9),(3,4,5),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [14, 15, 23] [12, 20, 20] 2 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,5),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [14, 15, 23] [12, 20, 20] 2 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair101 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 16911113974329894507220032000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,9),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [124, 126, 133, 142, 211, 213] [106, 107, 172, 180, 187, 200] 18 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [124, 126, 133, 142, 211, 213] [106, 107, 172, 180, 187, 200] 18 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair102 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 9105984447716097042349248000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,9),(3,4,5),(5,3,3),(7,2,3),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [27, 28, 31, 33, 47, 47] [24, 24, 39, 40, 42, 45] 4 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,9),(3,4,5),(5,3,3),(7,2,3),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [27, 28, 31, 33, 47, 47] [24, 24, 39, 40, 42, 45] 4 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair103 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 17055653410007927793606528000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,10),(3,4,3),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [48, 49, 55, 83] [42, 45, 73, 77] 7 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,10),(3,4,3),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [48, 49, 55, 83] [42, 45, 73, 77] 7 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair104 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 11274075982886596338146688000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,10),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [27, 28, 29, 47, 47] [24, 24, 42, 44, 45] 4 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,10),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [27, 28, 29, 47, 47] [24, 24, 42, 44, 45] 4 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair105 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 13954625517279213649314432000 < sigmaR (-t) 17734003261542334012670424000 :=
-  exceptionalSignature [(2,6,10),(3,4,5),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [35, 39, 59] [30, 48, 55] 5 3 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,6,10),(3,4,5),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [35, 39, 59] [30, 48, 55] 5 3 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair106 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 19187610086258918767807344000 < sigmaR (-t) 35468006523084668025340848000 :=
-  exceptionalSignature [(2,7,7),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [27, 31, 47] [24, 39, 42] 4 5 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,7),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [27, 31, 47] [24, 39, 42] 4 5 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair107 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 29594449455077315387635056000 < sigmaR (-t) 35468006523084668025340848000 :=
-  exceptionalSignature [(2,7,7),(3,4,5),(5,3,3),(7,2,3),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [55, 59, 63, 67, 94, 94] [48, 48, 77, 84, 89, 90] 8 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,7),(3,4,5),(5,3,3),(7,2,3),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [55, 59, 63, 67, 94, 94] [48, 48, 77, 84, 89, 90] 8 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair108 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 33258524149515459197532729600 < sigmaR (-t) 35468006523084668025340848000 :=
-  exceptionalSignature [(2,7,8),(3,4,4),(5,3,2),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [48, 51, 56, 65, 83] [42, 49, 63, 73, 78] 7 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,8),(3,4,4),(5,3,2),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [48, 51, 56, 65, 83] [42, 49, 63, 73, 78] 7 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair109 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 25366670961494841760830048000 < sigmaR (-t) 35468006523084668025340848000 :=
-  exceptionalSignature [(2,7,8),(3,4,6),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [34, 37, 39, 40, 58, 59] [30, 30, 45, 52, 56, 56] 5 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,8),(3,4,6),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [34, 37, 39, 40, 58, 59] [30, 30, 45, 52, 56, 56] 5 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair110 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 25583480115011891690409792000 < sigmaR (-t) 35468006523084668025340848000 :=
-  exceptionalSignature [(2,7,9),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [27, 32, 47] [24, 40, 42] 4 4 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,9),(3,4,4),(5,3,3),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [27, 32, 47] [24, 40, 42] 4 4 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair111 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 16911113974329894507220032000 < sigmaR (-t) 35468006523084668025340848000 :=
-  exceptionalSignature [(2,7,9),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [27, 29, 31, 32, 47, 47] [24, 24, 39, 40, 42, 45] 4 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,9),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [27, 29, 31, 32, 47, 47] [24, 24, 39, 40, 42, 45] 4 7 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair112 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 30700176138014270028491750400 < sigmaR (-t) 35468006523084668025340848000 :=
-  exceptionalSignature [(2,7,10),(3,4,5),(5,3,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [48, 55, 56, 65, 83] [42, 49, 67, 73, 77] 7 6 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,10),(3,4,5),(5,3,2),(7,2,2),(11,1,2),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] [48, 55, 56, 65, 83] [42, 49, 67, 73, 77] 7 6 ht
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem exceptionalPair113 (t : ℝ) (ht : 0 < t) : sigmaR (-t) 33822227948659789014440064000 < sigmaR (-t) 35468006523084668025340848000 :=
-  exceptionalSignature [(2,7,10),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [62, 66, 71, 72, 105, 106] [53, 54, 86, 94, 99, 100] 9 7 (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ht
+  exceptionalSignature [(2,7,10),(3,4,5),(5,3,3),(7,2,2),(11,1,2),(13,1,2),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0),(61,1,0)] [62, 66, 71, 72, 105, 106] [53, 54, 86, 94, 99, 100] 9 7 ht
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -8093,7 +7752,6 @@ private def comparisonList : List (ℕ × ℕ) → Prop
   | [] => True
   | (n,m)::xs => (∀ t : ℝ, 0 < t → sigmaR (-t) m < sigmaR (-t) n) ∧ comparisonList xs
 
-set_option maxRecDepth 100000 in
 private theorem verifiedDifficult : comparisonList difficultPairs :=
   ⟨exceptionalPair0,⟨exceptionalPair1,⟨exceptionalPair2,⟨exceptionalPair3,⟨exceptionalPair4,⟨exceptionalPair5,⟨exceptionalPair6,⟨exceptionalPair7,⟨exceptionalPair8,⟨exceptionalPair9,⟨exceptionalPair10,⟨exceptionalPair11,⟨exceptionalPair12,⟨exceptionalPair13,⟨exceptionalPair14,⟨exceptionalPair15,⟨exceptionalPair16,⟨exceptionalPair17,⟨exceptionalPair18,⟨exceptionalPair19,⟨exceptionalPair20,⟨exceptionalPair21,⟨exceptionalPair22,⟨exceptionalPair23,⟨exceptionalPair24,⟨exceptionalPair25,⟨exceptionalPair26,⟨exceptionalPair27,⟨exceptionalPair28,⟨exceptionalPair29,⟨exceptionalPair30,⟨exceptionalPair31,⟨exceptionalPair32,⟨exceptionalPair33,⟨exceptionalPair34,⟨exceptionalPair35,⟨exceptionalPair36,⟨exceptionalPair37,⟨exceptionalPair38,⟨exceptionalPair39,⟨exceptionalPair40,⟨exceptionalPair41,⟨exceptionalPair42,⟨exceptionalPair43,⟨exceptionalPair44,⟨exceptionalPair45,⟨exceptionalPair46,⟨exceptionalPair47,⟨exceptionalPair48,⟨exceptionalPair49,⟨exceptionalPair50,⟨exceptionalPair51,⟨exceptionalPair52,⟨exceptionalPair53,⟨exceptionalPair54,⟨exceptionalPair55,⟨exceptionalPair56,⟨exceptionalPair57,⟨exceptionalPair58,⟨exceptionalPair59,⟨exceptionalPair60,⟨exceptionalPair61,⟨exceptionalPair62,⟨exceptionalPair63,⟨exceptionalPair64,⟨exceptionalPair65,⟨exceptionalPair66,⟨exceptionalPair67,⟨exceptionalPair68,⟨exceptionalPair69,⟨exceptionalPair70,⟨exceptionalPair71,⟨exceptionalPair72,⟨exceptionalPair73,⟨exceptionalPair74,⟨exceptionalPair75,⟨exceptionalPair76,⟨exceptionalPair77,⟨exceptionalPair78,⟨exceptionalPair79,⟨exceptionalPair80,⟨exceptionalPair81,⟨exceptionalPair82,⟨exceptionalPair83,⟨exceptionalPair84,⟨exceptionalPair85,⟨exceptionalPair86,⟨exceptionalPair87,⟨exceptionalPair88,⟨exceptionalPair89,⟨exceptionalPair90,⟨exceptionalPair91,⟨exceptionalPair92,⟨exceptionalPair93,⟨exceptionalPair94,⟨exceptionalPair95,⟨exceptionalPair96,⟨exceptionalPair97,⟨exceptionalPair98,⟨exceptionalPair99,⟨exceptionalPair100,⟨exceptionalPair101,⟨exceptionalPair102,⟨exceptionalPair103,⟨exceptionalPair104,⟨exceptionalPair105,⟨exceptionalPair106,⟨exceptionalPair107,⟨exceptionalPair108,⟨exceptionalPair109,⟨exceptionalPair110,⟨exceptionalPair111,⟨exceptionalPair112,⟨exceptionalPair113,True.intro⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
 
@@ -8280,18 +7938,16 @@ theorem zeroCheck_sound (xs : Signature) (h : zeroCheck xs=true) :
   simp only [zeroCheck,Bool.and_eq_true,decide_eq_true_eq] at h
   simpa [sigmaR,count_eq _ h.1] using h.2
 
-
 /-- One certificate proves strict comparison at zero and at every negative exponent. -/
 def fullPair (xs : Signature) := zeroCheck xs && verifyPair xs
 
-theorem fullPair_sound (xs : Signature) (h : fullPair xs=true) {t : ℝ} (ht : 0 ≤ t) :
+theorem fullPair_sound (xs : Signature) {t : ℝ} (ht : 0 ≤ t) (h : fullPair xs=true := by decide +kernel) :
     sigmaR (-t) (number false xs) < sigmaR (-t) (number true xs) := by
   obtain ⟨hz,hr⟩ := Bool.and_eq_true_iff.mp h
   rcases ht.eq_or_lt with he|hp
   · subst t
     simpa using zeroCheck_sound xs hz
   · exact verifyPair_sound xs hr hp
-
 
 private theorem coprime_number {p : ℕ} (ps : List ℕ) (a b : ℕ → ℕ) (side : Bool)
     (hc : ∀ q ∈ ps, p.Coprime q) :
@@ -8334,9 +7990,8 @@ theorem canonicalPair_sound {a b : ℕ → ℕ} (hc : canonicalPair a b = true) 
     sigmaR (-t) (number false (signatureFor a b)) < sigmaR (-t) (number true (signatureFor a b)) := by
   have hb : (signatureFor a b).all (fun r => basis.contains r.1) = true := by
     simp [signatureFor,List.all_eq_true]
-  apply fullPair_sound _ _ ht
+  apply fullPair_sound _ ht _
   simpa only [canonicalPair,fullPair,zeroCheck,verifyPair,basisChecks,hb,Bool.true_and] using hc
-
 
 def checkTree (n previous : ℕ) (a : ℕ → ℕ) : SearchTree → ℕ → ℕ → (ℕ → ℕ) → Bool
   | .leaf,top,m,f =>
@@ -8413,9 +8068,9 @@ def Nonpositive (n : ℕ) : Prop := ∀ t : ℝ,0 ≤ t → ∀ m : ℕ,0 < m �
 theorem one_nonpositive : Nonpositive 1 := fun _ _ _ _ _ => by omega
 
 theorem tree_record {n previous : ℕ} (a : ℕ → ℕ) (tree : SearchTree)
-    (ha : cost basis a=n) (hmax : n ≤ 35468006523084668025340848000)
+    
     (h : checkTree n previous a tree 73 1 (fun _ => 0)=true) (prev : Nonpositive previous)
-    (cross : ∀ t : ℝ,0 ≤ t → sigmaR (-t) previous < sigmaR (-t) n) : Nonpositive n := by
+    (cross : ∀ t : ℝ,0 ≤ t → sigmaR (-t) previous < sigmaR (-t) n) (ha : cost basis a=n := by decide +kernel) (hmax : n ≤ 35468006523084668025340848000 := by decide) : Nonpositive n := by
   intro t ht
   apply sufficient_canonical ht
   intro m hm hmn hc
@@ -8592,20 +8247,16 @@ def ex1 : ℕ → ℕ
   | _ => 0
 def treeFor1 := SearchTree.leaf
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert1 : checkTree 2 1 ex1 treeFor1 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass1 : Nonpositive 1 → Nonpositive 2 := fun h => tree_record ex1 treeFor1 (by decide +kernel) (by decide) cert1 h (fun t ht => fullPair_sound [(2,1,0)] (by decide +kernel) ht)
+theorem pass1 : Nonpositive 1 → Nonpositive 2 := fun h => tree_record ex1 treeFor1 cert1 h (fun t ht => fullPair_sound [(2,1,0)] ht)
 
 def ex2 : ℕ → ℕ
   | 2 => 2
   | _ => 0
 def treeFor2 := SearchTree.leaf
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert2 : checkTree 4 2 ex2 treeFor2 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass2 : Nonpositive 2 → Nonpositive 4 := fun h => tree_record ex2 treeFor2 (by decide +kernel) (by decide) cert2 h (fun t ht => fullPair_sound [(2,2,1)] (by decide +kernel) ht)
+theorem pass2 : Nonpositive 2 → Nonpositive 4 := fun h => tree_record ex2 treeFor2 cert2 h (fun t ht => fullPair_sound [(2,2,1)] ht)
 
 def ex3 : ℕ → ℕ
   | 2 => 1
@@ -8613,10 +8264,8 @@ def ex3 : ℕ → ℕ
   | _ => 0
 def treeFor3 := SearchTree.leaf
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert3 : checkTree 6 4 ex3 treeFor3 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass3 : Nonpositive 4 → Nonpositive 6 := fun h => tree_record ex3 treeFor3 (by decide +kernel) (by decide) cert3 h (fun t ht => fullPair_sound [(2,1,2),(3,1,0)] (by decide +kernel) ht)
+theorem pass3 : Nonpositive 4 → Nonpositive 6 := fun h => tree_record ex3 treeFor3 cert3 h (fun t ht => fullPair_sound [(2,1,2),(3,1,0)] ht)
 
 def ex4 : ℕ → ℕ
   | 2 => 2
@@ -8624,10 +8273,8 @@ def ex4 : ℕ → ℕ
   | _ => 0
 def treeFor4 := indexedTree 100 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert4 : checkTree 12 6 ex4 treeFor4 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass4 : Nonpositive 6 → Nonpositive 12 := fun h => tree_record ex4 treeFor4 (by decide +kernel) (by decide) cert4 h (fun t ht => fullPair_sound [(2,2,1),(3,1,1)] (by decide +kernel) ht)
+theorem pass4 : Nonpositive 6 → Nonpositive 12 := fun h => tree_record ex4 treeFor4 cert4 h (fun t ht => fullPair_sound [(2,2,1),(3,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -8638,10 +8285,8 @@ def ex5 : ℕ → ℕ
   | _ => 0
 def treeFor5 := indexedTree 100 1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert5 : checkTree 24 12 ex5 treeFor5 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass5 : Nonpositive 12 → Nonpositive 24 := fun h => tree_record ex5 treeFor5 (by decide +kernel) (by decide) cert5 h (fun t ht => fullPair_sound [(2,3,2),(3,1,1)] (by decide +kernel) ht)
+theorem pass5 : Nonpositive 12 → Nonpositive 24 := fun h => tree_record ex5 treeFor5 cert5 h (fun t ht => fullPair_sound [(2,3,2),(3,1,1)] ht)
 
 def ex6 : ℕ → ℕ
   | 2 => 4
@@ -8649,10 +8294,8 @@ def ex6 : ℕ → ℕ
   | _ => 0
 def treeFor6 := indexedTree 100 3
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert6 : checkTree 48 24 ex6 treeFor6 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass6 : Nonpositive 24 → Nonpositive 48 := fun h => tree_record ex6 treeFor6 (by decide +kernel) (by decide) cert6 h (fun t ht => fullPair_sound [(2,4,3),(3,1,1)] (by decide +kernel) ht)
+theorem pass6 : Nonpositive 24 → Nonpositive 48 := fun h => tree_record ex6 treeFor6 cert6 h (fun t ht => fullPair_sound [(2,4,3),(3,1,1)] ht)
 
 def ex7 : ℕ → ℕ
   | 2 => 2
@@ -8661,10 +8304,8 @@ def ex7 : ℕ → ℕ
   | _ => 0
 def treeFor7 := indexedTree 100 3
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert7 : checkTree 60 48 ex7 treeFor7 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass7 : Nonpositive 48 → Nonpositive 60 := fun h => tree_record ex7 treeFor7 (by decide +kernel) (by decide) cert7 h (fun t ht => fullPair_sound [(2,2,4),(3,1,1),(5,1,0)] (by decide +kernel) ht)
+theorem pass7 : Nonpositive 48 → Nonpositive 60 := fun h => tree_record ex7 treeFor7 cert7 h (fun t ht => fullPair_sound [(2,2,4),(3,1,1),(5,1,0)] ht)
 
 def ex8 : ℕ → ℕ
   | 2 => 3
@@ -8673,10 +8314,8 @@ def ex8 : ℕ → ℕ
   | _ => 0
 def treeFor8 := indexedTree 100 3
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert8 : checkTree 120 60 ex8 treeFor8 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass8 : Nonpositive 60 → Nonpositive 120 := fun h => tree_record ex8 treeFor8 (by decide +kernel) (by decide) cert8 h (fun t ht => fullPair_sound [(2,3,2),(3,1,1),(5,1,1)] (by decide +kernel) ht)
+theorem pass8 : Nonpositive 60 → Nonpositive 120 := fun h => tree_record ex8 treeFor8 cert8 h (fun t ht => fullPair_sound [(2,3,2),(3,1,1),(5,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -8688,10 +8327,8 @@ def ex9 : ℕ → ℕ
   | _ => 0
 def treeFor9 := indexedTree 100 6
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert9 : checkTree 240 120 ex9 treeFor9 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass9 : Nonpositive 120 → Nonpositive 240 := fun h => tree_record ex9 treeFor9 (by decide +kernel) (by decide) cert9 h (fun t ht => fullPair_sound [(2,4,3),(3,1,1),(5,1,1)] (by decide +kernel) ht)
+theorem pass9 : Nonpositive 120 → Nonpositive 240 := fun h => tree_record ex9 treeFor9 cert9 h (fun t ht => fullPair_sound [(2,4,3),(3,1,1),(5,1,1)] ht)
 
 def ex10 : ℕ → ℕ
   | 2 => 3
@@ -8700,10 +8337,8 @@ def ex10 : ℕ → ℕ
   | _ => 0
 def treeFor10 := indexedTree 100 6
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert10 : checkTree 360 240 ex10 treeFor10 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass10 : Nonpositive 240 → Nonpositive 360 := fun h => tree_record ex10 treeFor10 (by decide +kernel) (by decide) cert10 h (fun t ht => fullPair_sound [(2,3,4),(3,2,1),(5,1,1)] (by decide +kernel) ht)
+theorem pass10 : Nonpositive 240 → Nonpositive 360 := fun h => tree_record ex10 treeFor10 cert10 h (fun t ht => fullPair_sound [(2,3,4),(3,2,1),(5,1,1)] ht)
 
 def ex11 : ℕ → ℕ
   | 2 => 3
@@ -8713,10 +8348,8 @@ def ex11 : ℕ → ℕ
   | _ => 0
 def treeFor11 := indexedTree 100 8
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert11 : checkTree 840 360 ex11 treeFor11 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass11 : Nonpositive 360 → Nonpositive 840 := fun h => tree_record ex11 treeFor11 (by decide +kernel) (by decide) cert11 h (fun t ht => fullPair_sound [(2,3,3),(3,1,2),(5,1,1),(7,1,0)] (by decide +kernel) ht)
+theorem pass11 : Nonpositive 360 → Nonpositive 840 := fun h => tree_record ex11 treeFor11 cert11 h (fun t ht => fullPair_sound [(2,3,3),(3,1,2),(5,1,1),(7,1,0)] ht)
 
 def ex12 : ℕ → ℕ
   | 2 => 4
@@ -8726,10 +8359,8 @@ def ex12 : ℕ → ℕ
   | _ => 0
 def treeFor12 := indexedTree 100 10
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert12 : checkTree 1680 840 ex12 treeFor12 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass12 : Nonpositive 840 → Nonpositive 1680 := fun h => tree_record ex12 treeFor12 (by decide +kernel) (by decide) cert12 h (fun t ht => fullPair_sound [(2,4,3),(3,1,1),(5,1,1),(7,1,1)] (by decide +kernel) ht)
+theorem pass12 : Nonpositive 840 → Nonpositive 1680 := fun h => tree_record ex12 treeFor12 cert12 h (fun t ht => fullPair_sound [(2,4,3),(3,1,1),(5,1,1),(7,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -8742,10 +8373,8 @@ def ex13 : ℕ → ℕ
   | _ => 0
 def treeFor13 := indexedTree 100 13
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert13 : checkTree 2520 1680 ex13 treeFor13 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass13 : Nonpositive 1680 → Nonpositive 2520 := fun h => tree_record ex13 treeFor13 (by decide +kernel) (by decide) cert13 h (fun t ht => fullPair_sound [(2,3,4),(3,2,1),(5,1,1),(7,1,1)] (by decide +kernel) ht)
+theorem pass13 : Nonpositive 1680 → Nonpositive 2520 := fun h => tree_record ex13 treeFor13 cert13 h (fun t ht => fullPair_sound [(2,3,4),(3,2,1),(5,1,1),(7,1,1)] ht)
 
 def ex14 : ℕ → ℕ
   | 2 => 4
@@ -8755,10 +8384,8 @@ def ex14 : ℕ → ℕ
   | _ => 0
 def treeFor14 := indexedTree 100 17
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert14 : checkTree 5040 2520 ex14 treeFor14 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass14 : Nonpositive 2520 → Nonpositive 5040 := fun h => tree_record ex14 treeFor14 (by decide +kernel) (by decide) cert14 h (fun t ht => fullPair_sound [(2,4,3),(3,2,2),(5,1,1),(7,1,1)] (by decide +kernel) ht)
+theorem pass14 : Nonpositive 2520 → Nonpositive 5040 := fun h => tree_record ex14 treeFor14 cert14 h (fun t ht => fullPair_sound [(2,4,3),(3,2,2),(5,1,1),(7,1,1)] ht)
 
 def ex15 : ℕ → ℕ
   | 2 => 5
@@ -8768,10 +8395,8 @@ def ex15 : ℕ → ℕ
   | _ => 0
 def treeFor15 := indexedTree 100 20
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert15 : checkTree 10080 5040 ex15 treeFor15 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass15 : Nonpositive 5040 → Nonpositive 10080 := fun h => tree_record ex15 treeFor15 (by decide +kernel) (by decide) cert15 h (fun t ht => fullPair_sound [(2,5,4),(3,2,2),(5,1,1),(7,1,1)] (by decide +kernel) ht)
+theorem pass15 : Nonpositive 5040 → Nonpositive 10080 := fun h => tree_record ex15 treeFor15 cert15 h (fun t ht => fullPair_sound [(2,5,4),(3,2,2),(5,1,1),(7,1,1)] ht)
 
 def ex16 : ℕ → ℕ
   | 2 => 4
@@ -8781,10 +8406,8 @@ def ex16 : ℕ → ℕ
   | _ => 0
 def treeFor16 := indexedTree 100 23
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert16 : checkTree 15120 10080 ex16 treeFor16 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass16 : Nonpositive 10080 → Nonpositive 15120 := fun h => tree_record ex16 treeFor16 (by decide +kernel) (by decide) cert16 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,1,1),(7,1,1)] (by decide +kernel) ht)
+theorem pass16 : Nonpositive 10080 → Nonpositive 15120 := fun h => tree_record ex16 treeFor16 cert16 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,1,1),(7,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -8797,10 +8420,8 @@ def ex17 : ℕ → ℕ
   | _ => 0
 def treeFor17 := indexedTree 100 26
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert17 : checkTree 25200 15120 ex17 treeFor17 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass17 : Nonpositive 15120 → Nonpositive 25200 := fun h => tree_record ex17 treeFor17 (by decide +kernel) (by decide) cert17 h (fun t ht => fullPair_sound [(2,4,4),(3,2,3),(5,2,1),(7,1,1)] (by decide +kernel) ht)
+theorem pass17 : Nonpositive 15120 → Nonpositive 25200 := fun h => tree_record ex17 treeFor17 cert17 h (fun t ht => fullPair_sound [(2,4,4),(3,2,3),(5,2,1),(7,1,1)] ht)
 
 def ex18 : ℕ → ℕ
   | 2 => 3
@@ -8811,10 +8432,8 @@ def ex18 : ℕ → ℕ
   | _ => 0
 def treeFor18 := indexedTree 100 31
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert18 : checkTree 27720 25200 ex18 treeFor18 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass18 : Nonpositive 25200 → Nonpositive 27720 := fun h => tree_record ex18 treeFor18 (by decide +kernel) (by decide) cert18 h (fun t ht => fullPair_sound [(2,3,4),(3,2,2),(5,1,2),(7,1,1),(11,1,0)] (by decide +kernel) ht)
+theorem pass18 : Nonpositive 25200 → Nonpositive 27720 := fun h => tree_record ex18 treeFor18 cert18 h (fun t ht => fullPair_sound [(2,3,4),(3,2,2),(5,1,2),(7,1,1),(11,1,0)] ht)
 
 def ex19 : ℕ → ℕ
   | 2 => 4
@@ -8825,10 +8444,8 @@ def ex19 : ℕ → ℕ
   | _ => 0
 def treeFor19 := indexedTree 100 36
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert19 : checkTree 55440 27720 ex19 treeFor19 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass19 : Nonpositive 27720 → Nonpositive 55440 := fun h => tree_record ex19 treeFor19 (by decide +kernel) (by decide) cert19 h (fun t ht => fullPair_sound [(2,4,3),(3,2,2),(5,1,1),(7,1,1),(11,1,1)] (by decide +kernel) ht)
+theorem pass19 : Nonpositive 27720 → Nonpositive 55440 := fun h => tree_record ex19 treeFor19 cert19 h (fun t ht => fullPair_sound [(2,4,3),(3,2,2),(5,1,1),(7,1,1),(11,1,1)] ht)
 
 def ex20 : ℕ → ℕ
   | 2 => 5
@@ -8839,10 +8456,8 @@ def ex20 : ℕ → ℕ
   | _ => 0
 def treeFor20 := indexedTree 100 39
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert20 : checkTree 110880 55440 ex20 treeFor20 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass20 : Nonpositive 55440 → Nonpositive 110880 := fun h => tree_record ex20 treeFor20 (by decide +kernel) (by decide) cert20 h (fun t ht => fullPair_sound [(2,5,4),(3,2,2),(5,1,1),(7,1,1),(11,1,1)] (by decide +kernel) ht)
+theorem pass20 : Nonpositive 55440 → Nonpositive 110880 := fun h => tree_record ex20 treeFor20 cert20 h (fun t ht => fullPair_sound [(2,5,4),(3,2,2),(5,1,1),(7,1,1),(11,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -8856,10 +8471,8 @@ def ex21 : ℕ → ℕ
   | _ => 0
 def treeFor21 := indexedTree 100 44
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert21 : checkTree 166320 110880 ex21 treeFor21 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass21 : Nonpositive 110880 → Nonpositive 166320 := fun h => tree_record ex21 treeFor21 (by decide +kernel) (by decide) cert21 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,1,1),(7,1,1),(11,1,1)] (by decide +kernel) ht)
+theorem pass21 : Nonpositive 110880 → Nonpositive 166320 := fun h => tree_record ex21 treeFor21 cert21 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,1,1),(7,1,1),(11,1,1)] ht)
 
 def ex22 : ℕ → ℕ
   | 2 => 4
@@ -8870,10 +8483,8 @@ def ex22 : ℕ → ℕ
   | _ => 0
 def treeFor22 := indexedTree 100 47
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert22 : checkTree 277200 166320 ex22 treeFor22 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass22 : Nonpositive 166320 → Nonpositive 277200 := fun h => tree_record ex22 treeFor22 (by decide +kernel) (by decide) cert22 h (fun t ht => fullPair_sound [(2,4,4),(3,2,3),(5,2,1),(7,1,1),(11,1,1)] (by decide +kernel) ht)
+theorem pass22 : Nonpositive 166320 → Nonpositive 277200 := fun h => tree_record ex22 treeFor22 cert22 h (fun t ht => fullPair_sound [(2,4,4),(3,2,3),(5,2,1),(7,1,1),(11,1,1)] ht)
 
 def ex23 : ℕ → ℕ
   | 2 => 4
@@ -8885,10 +8496,8 @@ def ex23 : ℕ → ℕ
   | _ => 0
 def treeFor23 := indexedTree 100 53
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cert23 : checkTree 720720 277200 ex23 treeFor23 73 1 (fun _ => 0)=true := by decide +kernel
-theorem pass23 : Nonpositive 277200 → Nonpositive 720720 := fun h => tree_record ex23 treeFor23 (by decide +kernel) (by decide) cert23 h (fun t ht => fullPair_sound [(2,4,4),(3,2,2),(5,1,2),(7,1,1),(11,1,1),(13,1,0)] (by decide +kernel) ht)
+theorem pass23 : Nonpositive 277200 → Nonpositive 720720 := fun h => tree_record ex23 treeFor23 cert23 h (fun t ht => fullPair_sound [(2,4,4),(3,2,2),(5,1,2),(7,1,1),(11,1,1),(13,1,0)] ht)
 
 def ex24 : ℕ → ℕ
   | 2 => 5
@@ -8904,12 +8513,10 @@ open ComparisonJob in
 private def job24 : ComparisonJob := ⟨1441440,720720,ex24,treeFor24,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert24 : ComparisonJob.Covers job24 0 0 :=
   (combine (combine segment segment) segment)
 
-theorem pass24 : Nonpositive 720720 → Nonpositive 1441440 := fun h => tree_record ex24 treeFor24 (by decide +kernel) (by decide) cert24 h (fun t ht => fullPair_sound [(2,5,4),(3,2,2),(5,1,1),(7,1,1),(11,1,1),(13,1,1)] (by decide +kernel) ht)
+theorem pass24 : Nonpositive 720720 → Nonpositive 1441440 := fun h => tree_record ex24 treeFor24 cert24 h (fun t ht => fullPair_sound [(2,5,4),(3,2,2),(5,1,1),(7,1,1),(11,1,1),(13,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -8928,12 +8535,10 @@ open ComparisonJob in
 private def job25 : ComparisonJob := ⟨2162160,1441440,ex25,treeFor25,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert25 : ComparisonJob.Covers job25 0 0 :=
   (combine (combine segment segment) segment)
 
-theorem pass25 : Nonpositive 1441440 → Nonpositive 2162160 := fun h => tree_record ex25 treeFor25 (by decide +kernel) (by decide) cert25 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,1,1),(7,1,1),(11,1,1),(13,1,1)] (by decide +kernel) ht)
+theorem pass25 : Nonpositive 1441440 → Nonpositive 2162160 := fun h => tree_record ex25 treeFor25 cert25 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,1,1),(7,1,1),(11,1,1),(13,1,1)] ht)
 
 def ex26 : ℕ → ℕ
   | 2 => 4
@@ -8949,12 +8554,10 @@ open ComparisonJob in
 private def job26 : ComparisonJob := ⟨3603600,2162160,ex26,treeFor26,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert26 : ComparisonJob.Covers job26 0 0 :=
   (combine (combine segment segment) segment)
 
-theorem pass26 : Nonpositive 2162160 → Nonpositive 3603600 := fun h => tree_record ex26 treeFor26 (by decide +kernel) (by decide) cert26 h (fun t ht => fullPair_sound [(2,4,4),(3,2,3),(5,2,1),(7,1,1),(11,1,1),(13,1,1)] (by decide +kernel) ht)
+theorem pass26 : Nonpositive 2162160 → Nonpositive 3603600 := fun h => tree_record ex26 treeFor26 cert26 h (fun t ht => fullPair_sound [(2,4,4),(3,2,3),(5,2,1),(7,1,1),(11,1,1),(13,1,1)] ht)
 
 def ex27 : ℕ → ℕ
   | 2 => 5
@@ -8970,12 +8573,10 @@ open ComparisonJob in
 private def job27 : ComparisonJob := ⟨7207200,3603600,ex27,treeFor27,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert27 : ComparisonJob.Covers job27 0 0 :=
   (combine (combine (combine segment segment) segment) segment)
 
-theorem pass27 : Nonpositive 3603600 → Nonpositive 7207200 := fun h => tree_record ex27 treeFor27 (by decide +kernel) (by decide) cert27 h (fun t ht => fullPair_sound [(2,5,4),(3,2,2),(5,2,2),(7,1,1),(11,1,1),(13,1,1)] (by decide +kernel) ht)
+theorem pass27 : Nonpositive 3603600 → Nonpositive 7207200 := fun h => tree_record ex27 treeFor27 cert27 h (fun t ht => fullPair_sound [(2,5,4),(3,2,2),(5,2,2),(7,1,1),(11,1,1),(13,1,1)] ht)
 
 def ex28 : ℕ → ℕ
   | 2 => 4
@@ -8991,12 +8592,10 @@ open ComparisonJob in
 private def job28 : ComparisonJob := ⟨10810800,7207200,ex28,treeFor28,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert28 : ComparisonJob.Covers job28 0 0 :=
   (combine (combine (combine (combine segment segment) segment) segment) segment)
 
-theorem pass28 : Nonpositive 7207200 → Nonpositive 10810800 := fun h => tree_record ex28 treeFor28 (by decide +kernel) (by decide) cert28 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,2,2),(7,1,1),(11,1,1),(13,1,1)] (by decide +kernel) ht)
+theorem pass28 : Nonpositive 7207200 → Nonpositive 10810800 := fun h => tree_record ex28 treeFor28 cert28 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,2,2),(7,1,1),(11,1,1),(13,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -9016,12 +8615,10 @@ open ComparisonJob in
 private def job29 : ComparisonJob := ⟨36756720,10810800,ex29,treeFor29,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert29 : ComparisonJob.Covers job29 0 0 :=
   (combine (combine (combine (combine segment segment) segment) segment) segment)
 
-theorem pass29 : Nonpositive 10810800 → Nonpositive 36756720 := fun h => tree_record ex29 treeFor29 (by decide +kernel) (by decide) cert29 h (fun t ht => fullPair_sound [(2,4,4),(3,3,3),(5,1,2),(7,1,1),(11,1,1),(13,1,1),(17,1,0)] (by decide +kernel) ht)
+theorem pass29 : Nonpositive 10810800 → Nonpositive 36756720 := fun h => tree_record ex29 treeFor29 cert29 h (fun t ht => fullPair_sound [(2,4,4),(3,3,3),(5,1,2),(7,1,1),(11,1,1),(13,1,1),(17,1,0)] ht)
 
 def ex30 : ℕ → ℕ
   | 2 => 4
@@ -9038,12 +8635,10 @@ open ComparisonJob in
 private def job30 : ComparisonJob := ⟨61261200,36756720,ex30,treeFor30,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert30 : ComparisonJob.Covers job30 0 0 :=
   (combine (combine (combine (combine segment segment) segment) segment) segment)
 
-theorem pass30 : Nonpositive 36756720 → Nonpositive 61261200 := fun h => tree_record ex30 treeFor30 (by decide +kernel) (by decide) cert30 h (fun t ht => fullPair_sound [(2,4,4),(3,2,3),(5,2,1),(7,1,1),(11,1,1),(13,1,1),(17,1,1)] (by decide +kernel) ht)
+theorem pass30 : Nonpositive 36756720 → Nonpositive 61261200 := fun h => tree_record ex30 treeFor30 cert30 h (fun t ht => fullPair_sound [(2,4,4),(3,2,3),(5,2,1),(7,1,1),(11,1,1),(13,1,1),(17,1,1)] ht)
 
 def ex31 : ℕ → ℕ
   | 2 => 5
@@ -9060,12 +8655,10 @@ open ComparisonJob in
 private def job31 : ComparisonJob := ⟨122522400,61261200,ex31,treeFor31,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert31 : ComparisonJob.Covers job31 0 0 :=
   (combine (combine (combine (combine segment segment) segment) segment) segment)
 
-theorem pass31 : Nonpositive 61261200 → Nonpositive 122522400 := fun h => tree_record ex31 treeFor31 (by decide +kernel) (by decide) cert31 h (fun t ht => fullPair_sound [(2,5,4),(3,2,2),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1)] (by decide +kernel) ht)
+theorem pass31 : Nonpositive 61261200 → Nonpositive 122522400 := fun h => tree_record ex31 treeFor31 cert31 h (fun t ht => fullPair_sound [(2,5,4),(3,2,2),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1)] ht)
 
 def ex32 : ℕ → ℕ
   | 2 => 4
@@ -9082,12 +8675,10 @@ open ComparisonJob in
 private def job32 : ComparisonJob := ⟨183783600,122522400,ex32,treeFor32,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert32 : ComparisonJob.Covers job32 0 0 :=
   (combine (combine (combine (combine segment segment) segment) segment) segment)
 
-theorem pass32 : Nonpositive 122522400 → Nonpositive 183783600 := fun h => tree_record ex32 treeFor32 (by decide +kernel) (by decide) cert32 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1)] (by decide +kernel) ht)
+theorem pass32 : Nonpositive 122522400 → Nonpositive 183783600 := fun h => tree_record ex32 treeFor32 cert32 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -9108,12 +8699,10 @@ open ComparisonJob in
 private def job33 : ComparisonJob := ⟨698377680,183783600,ex33,treeFor33,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert33 : ComparisonJob.Covers job33 0 0 :=
   (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)
 
-theorem pass33 : Nonpositive 183783600 → Nonpositive 698377680 := fun h => tree_record ex33 treeFor33 (by decide +kernel) (by decide) cert33 h (fun t ht => fullPair_sound [(2,4,4),(3,3,3),(5,1,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,0)] (by decide +kernel) ht)
+theorem pass33 : Nonpositive 183783600 → Nonpositive 698377680 := fun h => tree_record ex33 treeFor33 cert33 h (fun t ht => fullPair_sound [(2,4,4),(3,3,3),(5,1,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,0)] ht)
 
 def ex34 : ℕ → ℕ
   | 2 => 5
@@ -9131,12 +8720,10 @@ open ComparisonJob in
 private def job34 : ComparisonJob := ⟨2327925600,698377680,ex34,treeFor34,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert34 : ComparisonJob.Covers job34 0 0 :=
   (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)
 
-theorem pass34 : Nonpositive 698377680 → Nonpositive 2327925600 := fun h => tree_record ex34 treeFor34 (by decide +kernel) (by decide) cert34 h (fun t ht => fullPair_sound [(2,5,4),(3,2,3),(5,2,1),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1)] (by decide +kernel) ht)
+theorem pass34 : Nonpositive 698377680 → Nonpositive 2327925600 := fun h => tree_record ex34 treeFor34 cert34 h (fun t ht => fullPair_sound [(2,5,4),(3,2,3),(5,2,1),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1)] ht)
 
 def ex35 : ℕ → ℕ
   | 2 => 4
@@ -9154,12 +8741,10 @@ open ComparisonJob in
 private def job35 : ComparisonJob := ⟨3491888400,2327925600,ex35,treeFor35,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert35 : ComparisonJob.Covers job35 0 0 :=
   (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)
 
-theorem pass35 : Nonpositive 2327925600 → Nonpositive 3491888400 := fun h => tree_record ex35 treeFor35 (by decide +kernel) (by decide) cert35 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1)] (by decide +kernel) ht)
+theorem pass35 : Nonpositive 2327925600 → Nonpositive 3491888400 := fun h => tree_record ex35 treeFor35 cert35 h (fun t ht => fullPair_sound [(2,4,5),(3,3,2),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1)] ht)
 
 def ex36 : ℕ → ℕ
   | 2 => 4
@@ -9178,12 +8763,10 @@ open ComparisonJob in
 private def job36 : ComparisonJob := ⟨80313433200,3491888400,ex36,treeFor36,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert36 : ComparisonJob.Covers job36 0 0 :=
   (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)
 
-theorem pass36 : Nonpositive 3491888400 → Nonpositive 80313433200 := fun h => tree_record ex36 treeFor36 (by decide +kernel) (by decide) cert36 h (fun t ht => fullPair_sound [(2,4,4),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,0)] (by decide +kernel) ht)
+theorem pass36 : Nonpositive 3491888400 → Nonpositive 80313433200 := fun h => tree_record ex36 treeFor36 cert36 h (fun t ht => fullPair_sound [(2,4,4),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,0)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -9205,12 +8788,10 @@ open ComparisonJob in
 private def job37 : ComparisonJob := ⟨160626866400,80313433200,ex37,treeFor37,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert37 : ComparisonJob.Covers job37 0 0 :=
   (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)
 
-theorem pass37 : Nonpositive 80313433200 → Nonpositive 160626866400 := fun h => tree_record ex37 treeFor37 (by decide +kernel) (by decide) cert37 h (fun t ht => fullPair_sound [(2,5,4),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] (by decide +kernel) ht)
+theorem pass37 : Nonpositive 80313433200 → Nonpositive 160626866400 := fun h => tree_record ex37 treeFor37 cert37 h (fun t ht => fullPair_sound [(2,5,4),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] ht)
 
 def ex38 : ℕ → ℕ
   | 2 => 6
@@ -9229,12 +8810,10 @@ open ComparisonJob in
 private def job38 : ComparisonJob := ⟨321253732800,160626866400,ex38,treeFor38,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert38 : ComparisonJob.Covers job38 0 0 :=
   (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) segment) segment) segment) segment)
 
-theorem pass38 : Nonpositive 160626866400 → Nonpositive 321253732800 := fun h => tree_record ex38 treeFor38 (by decide +kernel) (by decide) cert38 h (fun t ht => fullPair_sound [(2,6,5),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] (by decide +kernel) ht)
+theorem pass38 : Nonpositive 160626866400 → Nonpositive 321253732800 := fun h => tree_record ex38 treeFor38 cert38 h (fun t ht => fullPair_sound [(2,6,5),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] ht)
 
 def ex39 : ℕ → ℕ
   | 2 => 7
@@ -9253,12 +8832,10 @@ open ComparisonJob in
 private def job39 : ComparisonJob := ⟨642507465600,321253732800,ex39,treeFor39,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert39 : ComparisonJob.Covers job39 0 0 :=
   (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) segment) segment) segment) segment)
 
-theorem pass39 : Nonpositive 321253732800 → Nonpositive 642507465600 := fun h => tree_record ex39 treeFor39 (by decide +kernel) (by decide) cert39 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] (by decide +kernel) ht)
+theorem pass39 : Nonpositive 321253732800 → Nonpositive 642507465600 := fun h => tree_record ex39 treeFor39 cert39 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] ht)
 
 def ex40 : ℕ → ℕ
   | 2 => 6
@@ -9277,12 +8854,10 @@ open ComparisonJob in
 private def job40 : ComparisonJob := ⟨963761198400,642507465600,ex40,treeFor40,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert40 : ComparisonJob.Covers job40 0 0 :=
   (combine (combine (combine (combine (combine (combine segment segment) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment) segment)
 
-theorem pass40 : Nonpositive 642507465600 → Nonpositive 963761198400 := fun h => tree_record ex40 treeFor40 (by decide +kernel) (by decide) cert40 h (fun t ht => fullPair_sound [(2,6,7),(3,4,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] (by decide +kernel) ht)
+theorem pass40 : Nonpositive 642507465600 → Nonpositive 963761198400 := fun h => tree_record ex40 treeFor40 cert40 h (fun t ht => fullPair_sound [(2,6,7),(3,4,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -9304,12 +8879,10 @@ open ComparisonJob in
 private def job41 : ComparisonJob := ⟨1124388064800,963761198400,ex41,treeFor41,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert41 : ComparisonJob.Covers job41 0 0 :=
   (combine (combine (combine (combine (combine (combine segment segment) (combine (combine (combine segment segment) segment) segment)) (combine segment segment)) segment) segment) segment)
 
-theorem pass41 : Nonpositive 963761198400 → Nonpositive 1124388064800 := fun h => tree_record ex41 treeFor41 (by decide +kernel) (by decide) cert41 h (fun t ht => fullPair_sound [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] (by decide +kernel) ht)
+theorem pass41 : Nonpositive 963761198400 → Nonpositive 1124388064800 := fun h => tree_record ex41 treeFor41 cert41 h (fun t ht => fullPair_sound [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] ht)
 
 def ex42 : ℕ → ℕ
   | 2 => 6
@@ -9328,12 +8901,10 @@ open ComparisonJob in
 private def job42 : ComparisonJob := ⟨2248776129600,1124388064800,ex42,treeFor42,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert42 : ComparisonJob.Covers job42 0 0 :=
   (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine segment segment)) segment) segment) segment)
 
-theorem pass42 : Nonpositive 1124388064800 → Nonpositive 2248776129600 := fun h => tree_record ex42 treeFor42 (by decide +kernel) (by decide) cert42 h (fun t ht => fullPair_sound [(2,6,5),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] (by decide +kernel) ht)
+theorem pass42 : Nonpositive 1124388064800 → Nonpositive 2248776129600 := fun h => tree_record ex42 treeFor42 cert42 h (fun t ht => fullPair_sound [(2,6,5),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1)] ht)
 
 def ex43 : ℕ → ℕ
   | 2 => 6
@@ -9353,12 +8924,10 @@ open ComparisonJob in
 private def job43 : ComparisonJob := ⟨9316358251200,2248776129600,ex43,treeFor43,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert43 : ComparisonJob.Covers job43 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment) segment)
 
-theorem pass43 : Nonpositive 2248776129600 → Nonpositive 9316358251200 := fun h => tree_record ex43 treeFor43 (by decide +kernel) (by decide) cert43 h (fun t ht => fullPair_sound [(2,6,6),(3,3,3),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] (by decide +kernel) ht)
+theorem pass43 : Nonpositive 2248776129600 → Nonpositive 9316358251200 := fun h => tree_record ex43 treeFor43 cert43 h (fun t ht => fullPair_sound [(2,6,6),(3,3,3),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,0)] ht)
 
 def ex44 : ℕ → ℕ
   | 2 => 7
@@ -9378,12 +8947,10 @@ open ComparisonJob in
 private def job44 : ComparisonJob := ⟨18632716502400,9316358251200,ex44,treeFor44,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert44 : ComparisonJob.Covers job44 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine segment segment) segment)) segment) segment) segment)
 
-theorem pass44 : Nonpositive 9316358251200 → Nonpositive 18632716502400 := fun h => tree_record ex44 treeFor44 (by decide +kernel) (by decide) cert44 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] (by decide +kernel) ht)
+theorem pass44 : Nonpositive 9316358251200 → Nonpositive 18632716502400 := fun h => tree_record ex44 treeFor44 cert44 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -9406,12 +8973,10 @@ open ComparisonJob in
 private def job45 : ComparisonJob := ⟨27949074753600,18632716502400,ex45,treeFor45,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert45 : ComparisonJob.Covers job45 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine segment segment) segment)) segment) segment) segment)
 
-theorem pass45 : Nonpositive 18632716502400 → Nonpositive 27949074753600 := fun h => tree_record ex45 treeFor45 (by decide +kernel) (by decide) cert45 h (fun t ht => fullPair_sound [(2,6,7),(3,4,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] (by decide +kernel) ht)
+theorem pass45 : Nonpositive 18632716502400 → Nonpositive 27949074753600 := fun h => tree_record ex45 treeFor45 cert45 h (fun t ht => fullPair_sound [(2,6,7),(3,4,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] ht)
 
 def ex46 : ℕ → ℕ
   | 2 => 5
@@ -9431,12 +8996,10 @@ open ComparisonJob in
 private def job46 : ComparisonJob := ⟨32607253879200,27949074753600,ex46,treeFor46,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert46 : ComparisonJob.Covers job46 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine (combine segment segment) segment) segment)) (combine segment segment)) segment) segment) segment)
 
-theorem pass46 : Nonpositive 27949074753600 → Nonpositive 32607253879200 := fun h => tree_record ex46 treeFor46 (by decide +kernel) (by decide) cert46 h (fun t ht => fullPair_sound [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] (by decide +kernel) ht)
+theorem pass46 : Nonpositive 27949074753600 → Nonpositive 32607253879200 := fun h => tree_record ex46 treeFor46 cert46 h (fun t ht => fullPair_sound [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] ht)
 
 def ex47 : ℕ → ℕ
   | 2 => 6
@@ -9456,12 +9019,10 @@ open ComparisonJob in
 private def job47 : ComparisonJob := ⟨65214507758400,32607253879200,ex47,treeFor47,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert47 : ComparisonJob.Covers job47 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment)
 
-theorem pass47 : Nonpositive 32607253879200 → Nonpositive 65214507758400 := fun h => tree_record ex47 treeFor47 (by decide +kernel) (by decide) cert47 h (fun t ht => fullPair_sound [(2,6,5),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] (by decide +kernel) ht)
+theorem pass47 : Nonpositive 32607253879200 → Nonpositive 65214507758400 := fun h => tree_record ex47 treeFor47 cert47 h (fun t ht => fullPair_sound [(2,6,5),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1)] ht)
 
 def ex48 : ℕ → ℕ
   | 2 => 6
@@ -9482,12 +9043,10 @@ open ComparisonJob in
 private def job48 : ComparisonJob := ⟨288807105787200,65214507758400,ex48,treeFor48,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert48 : ComparisonJob.Covers job48 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment)
 
-theorem pass48 : Nonpositive 65214507758400 → Nonpositive 288807105787200 := fun h => tree_record ex48 treeFor48 (by decide +kernel) (by decide) cert48 h (fun t ht => fullPair_sound [(2,6,6),(3,3,3),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] (by decide +kernel) ht)
+theorem pass48 : Nonpositive 65214507758400 → Nonpositive 288807105787200 := fun h => tree_record ex48 treeFor48 cert48 h (fun t ht => fullPair_sound [(2,6,6),(3,3,3),(5,2,2),(7,1,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,0)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -9511,12 +9070,10 @@ open ComparisonJob in
 private def job49 : ComparisonJob := ⟨577614211574400,288807105787200,ex49,treeFor49,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert49 : ComparisonJob.Covers job49 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine segment segment) segment)) segment) segment) segment)
 
-theorem pass49 : Nonpositive 288807105787200 → Nonpositive 577614211574400 := fun h => tree_record ex49 treeFor49 (by decide +kernel) (by decide) cert49 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] (by decide +kernel) ht)
+theorem pass49 : Nonpositive 288807105787200 → Nonpositive 577614211574400 := fun h => tree_record ex49 treeFor49 cert49 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] ht)
 
 def ex50 : ℕ → ℕ
   | 2 => 6
@@ -9537,12 +9094,10 @@ open ComparisonJob in
 private def job50 : ComparisonJob := ⟨866421317361600,577614211574400,ex50,treeFor50,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert50 : ComparisonJob.Covers job50 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine segment segment) segment)) segment) segment) segment)
 
-theorem pass50 : Nonpositive 577614211574400 → Nonpositive 866421317361600 := fun h => tree_record ex50 treeFor50 (by decide +kernel) (by decide) cert50 h (fun t ht => fullPair_sound [(2,6,7),(3,4,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] (by decide +kernel) ht)
+theorem pass50 : Nonpositive 577614211574400 → Nonpositive 866421317361600 := fun h => tree_record ex50 treeFor50 cert50 h (fun t ht => fullPair_sound [(2,6,7),(3,4,3),(5,2,2),(7,1,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] ht)
 
 def ex51 : ℕ → ℕ
   | 2 => 5
@@ -9563,12 +9118,10 @@ open ComparisonJob in
 private def job51 : ComparisonJob := ⟨1010824870255200,866421317361600,ex51,treeFor51,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert51 : ComparisonJob.Covers job51 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine segment segment)) segment) segment) segment)
 
-theorem pass51 : Nonpositive 866421317361600 → Nonpositive 1010824870255200 := fun h => tree_record ex51 treeFor51 (by decide +kernel) (by decide) cert51 h (fun t ht => fullPair_sound [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] (by decide +kernel) ht)
+theorem pass51 : Nonpositive 866421317361600 → Nonpositive 1010824870255200 := fun h => tree_record ex51 treeFor51 cert51 h (fun t ht => fullPair_sound [(2,5,6),(3,3,4),(5,2,2),(7,2,1),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] ht)
 
 def ex52 : ℕ → ℕ
   | 2 => 6
@@ -9589,12 +9142,10 @@ open ComparisonJob in
 private def job52 : ComparisonJob := ⟨2021649740510400,1010824870255200,ex52,treeFor52,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert52 : ComparisonJob.Covers job52 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment)
 
-theorem pass52 : Nonpositive 1010824870255200 → Nonpositive 2021649740510400 := fun h => tree_record ex52 treeFor52 (by decide +kernel) (by decide) cert52 h (fun t ht => fullPair_sound [(2,6,5),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] (by decide +kernel) ht)
+theorem pass52 : Nonpositive 1010824870255200 → Nonpositive 2021649740510400 := fun h => tree_record ex52 treeFor52 cert52 h (fun t ht => fullPair_sound [(2,6,5),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -9618,12 +9169,10 @@ open ComparisonJob in
 private def job53 : ComparisonJob := ⟨4043299481020800,2021649740510400,ex53,treeFor53,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert53 : ComparisonJob.Covers job53 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment)
 
-theorem pass53 : Nonpositive 2021649740510400 → Nonpositive 4043299481020800 := fun h => tree_record ex53 treeFor53 (by decide +kernel) (by decide) cert53 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] (by decide +kernel) ht)
+theorem pass53 : Nonpositive 2021649740510400 → Nonpositive 4043299481020800 := fun h => tree_record ex53 treeFor53 cert53 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1)] ht)
 
 def ex54 : ℕ → ℕ
   | 2 => 6
@@ -9645,12 +9194,10 @@ open ComparisonJob in
 private def job54 : ComparisonJob := ⟨74801040398884800,4043299481020800,ex54,treeFor54,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert54 : ComparisonJob.Covers job54 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment)
 
-theorem pass54 : Nonpositive 4043299481020800 → Nonpositive 74801040398884800 := fun h => tree_record ex54 treeFor54 (by decide +kernel) (by decide) cert54 h (fun t ht => fullPair_sound [(2,6,7),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,0)] (by decide +kernel) ht)
+theorem pass54 : Nonpositive 4043299481020800 → Nonpositive 74801040398884800 := fun h => tree_record ex54 treeFor54 cert54 h (fun t ht => fullPair_sound [(2,6,7),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,0)] ht)
 
 def ex55 : ℕ → ℕ
   | 2 => 7
@@ -9672,12 +9219,10 @@ open ComparisonJob in
 private def job55 : ComparisonJob := ⟨149602080797769600,74801040398884800,ex55,treeFor55,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert55 : ComparisonJob.Covers job55 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) segment) segment) segment)
 
-theorem pass55 : Nonpositive 74801040398884800 → Nonpositive 149602080797769600 := fun h => tree_record ex55 treeFor55 (by decide +kernel) (by decide) cert55 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1)] (by decide +kernel) ht)
+theorem pass55 : Nonpositive 74801040398884800 → Nonpositive 149602080797769600 := fun h => tree_record ex55 treeFor55 cert55 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1)] ht)
 
 def ex56 : ℕ → ℕ
   | 2 => 6
@@ -9700,12 +9245,10 @@ open ComparisonJob in
 private def job56 : ComparisonJob := ⟨3066842656354276800,149602080797769600,ex56,treeFor56,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert56 : ComparisonJob.Covers job56 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment)
 
-theorem pass56 : Nonpositive 149602080797769600 → Nonpositive 3066842656354276800 := fun h => tree_record ex56 treeFor56 (by decide +kernel) (by decide) cert56 h (fun t ht => fullPair_sound [(2,6,7),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] (by decide +kernel) ht)
+theorem pass56 : Nonpositive 149602080797769600 → Nonpositive 3066842656354276800 := fun h => tree_record ex56 treeFor56 cert56 h (fun t ht => fullPair_sound [(2,6,7),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,0)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -9731,12 +9274,10 @@ open ComparisonJob in
 private def job57 : ComparisonJob := ⟨6133685312708553600,3066842656354276800,ex57,treeFor57,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert57 : ComparisonJob.Covers job57 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) segment) segment) segment)
 
-theorem pass57 : Nonpositive 3066842656354276800 → Nonpositive 6133685312708553600 := fun h => tree_record ex57 treeFor57 (by decide +kernel) (by decide) cert57 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1)] (by decide +kernel) ht)
+theorem pass57 : Nonpositive 3066842656354276800 → Nonpositive 6133685312708553600 := fun h => tree_record ex57 treeFor57 cert57 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1)] ht)
 
 def ex58 : ℕ → ℕ
   | 2 => 6
@@ -9759,12 +9300,10 @@ open ComparisonJob in
 private def job58 : ComparisonJob := ⟨9200527969062830400,6133685312708553600,ex58,treeFor58,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert58 : ComparisonJob.Covers job58 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) segment) segment) segment)
 
-theorem pass58 : Nonpositive 6133685312708553600 → Nonpositive 9200527969062830400 := fun h => tree_record ex58 treeFor58 (by decide +kernel) (by decide) cert58 h (fun t ht => fullPair_sound [(2,6,7),(3,4,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1)] (by decide +kernel) ht)
+theorem pass58 : Nonpositive 6133685312708553600 → Nonpositive 9200527969062830400 := fun h => tree_record ex58 treeFor58 cert58 h (fun t ht => fullPair_sound [(2,6,7),(3,4,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1)] ht)
 
 def ex59 : ℕ → ℕ
   | 2 => 6
@@ -9788,12 +9327,10 @@ open ComparisonJob in
 private def job59 : ComparisonJob := ⟨131874234223233902400,9200527969062830400,ex59,treeFor59,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert59 : ComparisonJob.Covers job59 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment)
 
-theorem pass59 : Nonpositive 9200527969062830400 → Nonpositive 131874234223233902400 := fun h => tree_record ex59 treeFor59 (by decide +kernel) (by decide) cert59 h (fun t ht => fullPair_sound [(2,6,6),(3,3,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] (by decide +kernel) ht)
+theorem pass59 : Nonpositive 9200527969062830400 → Nonpositive 131874234223233902400 := fun h => tree_record ex59 treeFor59 cert59 h (fun t ht => fullPair_sound [(2,6,6),(3,3,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,0)] ht)
 
 def ex60 : ℕ → ℕ
   | 2 => 7
@@ -9817,12 +9354,10 @@ open ComparisonJob in
 private def job60 : ComparisonJob := ⟨263748468446467804800,131874234223233902400,ex60,treeFor60,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert60 : ComparisonJob.Covers job60 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) segment) segment) segment)
 
-theorem pass60 : Nonpositive 131874234223233902400 → Nonpositive 263748468446467804800 := fun h => tree_record ex60 treeFor60 (by decide +kernel) (by decide) cert60 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1)] (by decide +kernel) ht)
+theorem pass60 : Nonpositive 131874234223233902400 → Nonpositive 263748468446467804800 := fun h => tree_record ex60 treeFor60 cert60 h (fun t ht => fullPair_sound [(2,7,6),(3,3,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -9849,12 +9384,10 @@ open ComparisonJob in
 private def job61 : ComparisonJob := ⟨395622702669701707200,263748468446467804800,ex61,treeFor61,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert61 : ComparisonJob.Covers job61 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) segment) segment) segment)
 
-theorem pass61 : Nonpositive 263748468446467804800 → Nonpositive 395622702669701707200 := fun h => tree_record ex61 treeFor61 (by decide +kernel) (by decide) cert61 h (fun t ht => fullPair_sound [(2,6,7),(3,4,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1)] (by decide +kernel) ht)
+theorem pass61 : Nonpositive 263748468446467804800 → Nonpositive 395622702669701707200 := fun h => tree_record ex61 treeFor61 cert61 h (fun t ht => fullPair_sound [(2,6,7),(3,4,3),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1)] ht)
 
 def ex62 : ℕ → ℕ
   | 2 => 6
@@ -9879,12 +9412,10 @@ open ComparisonJob in
 private def job62 : ComparisonJob := ⟨18594267025475980238400,395622702669701707200,ex62,treeFor62,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert62 : ComparisonJob.Covers job62 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) segment) segment) segment)
 
-theorem pass62 : Nonpositive 395622702669701707200 → Nonpositive 18594267025475980238400 := fun h => tree_record ex62 treeFor62 (by decide +kernel) (by decide) cert62 h (fun t ht => fullPair_sound [(2,6,6),(3,4,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] (by decide +kernel) ht)
+theorem pass62 : Nonpositive 395622702669701707200 → Nonpositive 18594267025475980238400 := fun h => tree_record ex62 treeFor62 cert62 h (fun t ht => fullPair_sound [(2,6,6),(3,4,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,0)] ht)
 
 def ex63 : ℕ → ℕ
   | 2 => 7
@@ -9909,12 +9440,10 @@ open ComparisonJob in
 private def job63 : ComparisonJob := ⟨37188534050951960476800,18594267025475980238400,ex63,treeFor63,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert63 : ComparisonJob.Covers job63 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment (combine segment segment)) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) segment) segment) segment)
 
-theorem pass63 : Nonpositive 18594267025475980238400 → Nonpositive 37188534050951960476800 := fun h => tree_record ex63 treeFor63 (by decide +kernel) (by decide) cert63 h (fun t ht => fullPair_sound [(2,7,6),(3,4,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1)] (by decide +kernel) ht)
+theorem pass63 : Nonpositive 18594267025475980238400 → Nonpositive 37188534050951960476800 := fun h => tree_record ex63 treeFor63 cert63 h (fun t ht => fullPair_sound [(2,7,6),(3,4,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1)] ht)
 
 def ex64 : ℕ → ℕ
   | 2 => 8
@@ -9939,12 +9468,10 @@ open ComparisonJob in
 private def job64 : ComparisonJob := ⟨74377068101903920953600,37188534050951960476800,ex64,treeFor64,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert64 : ComparisonJob.Covers job64 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine segment segment) segment)) segment) segment)
 
-theorem pass64 : Nonpositive 37188534050951960476800 → Nonpositive 74377068101903920953600 := fun h => tree_record ex64 treeFor64 (by decide +kernel) (by decide) cert64 h (fun t ht => fullPair_sound [(2,8,7),(3,4,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1)] (by decide +kernel) ht)
+theorem pass64 : Nonpositive 37188534050951960476800 → Nonpositive 74377068101903920953600 := fun h => tree_record ex64 treeFor64 cert64 h (fun t ht => fullPair_sound [(2,8,7),(3,4,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -9972,12 +9499,10 @@ open ComparisonJob in
 private def job65 : ComparisonJob := ⟨92971335127379901192000,74377068101903920953600,ex65,treeFor65,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert65 : ComparisonJob.Covers job65 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine segment segment) segment)) segment) segment)
 
-theorem pass65 : Nonpositive 74377068101903920953600 → Nonpositive 92971335127379901192000 := fun h => tree_record ex65 treeFor65 (by decide +kernel) (by decide) cert65 h (fun t ht => fullPair_sound [(2,6,8),(3,4,4),(5,3,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1)] (by decide +kernel) ht)
+theorem pass65 : Nonpositive 74377068101903920953600 → Nonpositive 92971335127379901192000 := fun h => tree_record ex65 treeFor65 cert65 h (fun t ht => fullPair_sound [(2,6,8),(3,4,4),(5,3,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1)] ht)
 
 def ex66 : ℕ → ℕ
   | 2 => 6
@@ -10003,12 +9528,10 @@ open ComparisonJob in
 private def job66 : ComparisonJob := ⟨985496152350226952635200,92971335127379901192000,ex66,treeFor66,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert66 : ComparisonJob.Covers job66 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) segment) segment) segment)
 
-theorem pass66 : Nonpositive 92971335127379901192000 → Nonpositive 985496152350226952635200 := fun h => tree_record ex66 treeFor66 (by decide +kernel) (by decide) cert66 h (fun t ht => fullPair_sound [(2,6,6),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] (by decide +kernel) ht)
+theorem pass66 : Nonpositive 92971335127379901192000 → Nonpositive 985496152350226952635200 := fun h => tree_record ex66 treeFor66 cert66 h (fun t ht => fullPair_sound [(2,6,6),(3,4,4),(5,2,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,0)] ht)
 
 def ex67 : ℕ → ℕ
   | 2 => 7
@@ -10034,12 +9557,10 @@ open ComparisonJob in
 private def job67 : ComparisonJob := ⟨1970992304700453905270400,985496152350226952635200,ex67,treeFor67,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert67 : ComparisonJob.Covers job67 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) segment) segment) segment)
 
-theorem pass67 : Nonpositive 985496152350226952635200 → Nonpositive 1970992304700453905270400 := fun h => tree_record ex67 treeFor67 (by decide +kernel) (by decide) cert67 h (fun t ht => fullPair_sound [(2,7,6),(3,4,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1)] (by decide +kernel) ht)
+theorem pass67 : Nonpositive 985496152350226952635200 → Nonpositive 1970992304700453905270400 := fun h => tree_record ex67 treeFor67 cert67 h (fun t ht => fullPair_sound [(2,7,6),(3,4,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1)] ht)
 
 def ex68 : ℕ → ℕ
   | 2 => 8
@@ -10065,12 +9586,10 @@ open ComparisonJob in
 private def job68 : ComparisonJob := ⟨3941984609400907810540800,1970992304700453905270400,ex68,treeFor68,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert68 : ComparisonJob.Covers job68 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine segment segment) segment)) segment) segment)
 
-theorem pass68 : Nonpositive 1970992304700453905270400 → Nonpositive 3941984609400907810540800 := fun h => tree_record ex68 treeFor68 (by decide +kernel) (by decide) cert68 h (fun t ht => fullPair_sound [(2,8,7),(3,4,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1)] (by decide +kernel) ht)
+theorem pass68 : Nonpositive 1970992304700453905270400 → Nonpositive 3941984609400907810540800 := fun h => tree_record ex68 treeFor68 cert68 h (fun t ht => fullPair_sound [(2,8,7),(3,4,4),(5,2,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -10099,12 +9618,10 @@ open ComparisonJob in
 private def job69 : ComparisonJob := ⟨4927480761751134763176000,3941984609400907810540800,ex69,treeFor69,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert69 : ComparisonJob.Covers job69 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) (combine (combine segment segment) segment)) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine segment segment) segment)) segment) segment)
 
-theorem pass69 : Nonpositive 3941984609400907810540800 → Nonpositive 4927480761751134763176000 := fun h => tree_record ex69 treeFor69 (by decide +kernel) (by decide) cert69 h (fun t ht => fullPair_sound [(2,6,8),(3,4,4),(5,3,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1)] (by decide +kernel) ht)
+theorem pass69 : Nonpositive 3941984609400907810540800 → Nonpositive 4927480761751134763176000 := fun h => tree_record ex69 treeFor69 cert69 h (fun t ht => fullPair_sound [(2,6,8),(3,4,4),(5,3,2),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1)] ht)
 
 def ex70 : ℕ → ℕ
   | 2 => 6
@@ -10131,12 +9648,10 @@ open ComparisonJob in
 private def job70 : ComparisonJob := ⟨290721364943316951027384000,4927480761751134763176000,ex70,treeFor70,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert70 : ComparisonJob.Covers job70 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine segment segment) segment)) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine segment segment)) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine segment segment) segment)) segment) segment)
 
-theorem pass70 : Nonpositive 4927480761751134763176000 → Nonpositive 290721364943316951027384000 := fun h => tree_record ex70 treeFor70 (by decide +kernel) (by decide) cert70 h (fun t ht => fullPair_sound [(2,6,6),(3,4,4),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] (by decide +kernel) ht)
+theorem pass70 : Nonpositive 4927480761751134763176000 → Nonpositive 290721364943316951027384000 := fun h => tree_record ex70 treeFor70 cert70 h (fun t ht => fullPair_sound [(2,6,6),(3,4,4),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,0)] ht)
 
 def ex71 : ℕ → ℕ
   | 2 => 7
@@ -10163,12 +9678,10 @@ open ComparisonJob in
 private def job71 : ComparisonJob := ⟨581442729886633902054768000,290721364943316951027384000,ex71,treeFor71,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert71 : ComparisonJob.Covers job71 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment)
 
-theorem pass71 : Nonpositive 290721364943316951027384000 → Nonpositive 581442729886633902054768000 := fun h => tree_record ex71 treeFor71 (by decide +kernel) (by decide) cert71 h (fun t ht => fullPair_sound [(2,7,6),(3,4,4),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1)] (by decide +kernel) ht)
+theorem pass71 : Nonpositive 290721364943316951027384000 → Nonpositive 581442729886633902054768000 := fun h => tree_record ex71 treeFor71 cert71 h (fun t ht => fullPair_sound [(2,7,6),(3,4,4),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1)] ht)
 
 def ex72 : ℕ → ℕ
   | 2 => 6
@@ -10196,12 +9709,10 @@ open ComparisonJob in
 private def job72 : ComparisonJob := ⟨17734003261542334012670424000,581442729886633902054768000,ex72,treeFor72,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert72 : ComparisonJob.Covers job72 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) (combine (combine segment segment) segment)) (combine (combine segment segment) segment)) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) segment) segment) segment) segment)) (combine (combine (combine (combine segment segment) segment) segment) segment)) (combine (combine segment segment) segment)) segment) segment)
 
-theorem pass72 : Nonpositive 581442729886633902054768000 → Nonpositive 17734003261542334012670424000 := fun h => tree_record ex72 treeFor72 (by decide +kernel) (by decide) cert72 h (fun t ht => fullPair_sound [(2,6,7),(3,4,4),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] (by decide +kernel) ht)
+theorem pass72 : Nonpositive 581442729886633902054768000 → Nonpositive 17734003261542334012670424000 := fun h => tree_record ex72 treeFor72 cert72 h (fun t ht => fullPair_sound [(2,6,7),(3,4,4),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,0)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -10232,12 +9743,10 @@ open ComparisonJob in
 private def job73 : ComparisonJob := ⟨35468006523084668025340848000,17734003261542334012670424000,ex73,treeFor73,73,1,fun _ => 0⟩
 
 open ComparisonJob in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem cert73 : ComparisonJob.Covers job73 0 0 :=
   (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) (combine (combine (combine segment segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) segment) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine (combine segment segment) (combine segment segment)) segment) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment (combine (combine segment segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment) segment) segment)) (combine (combine (combine (combine (combine (combine segment (combine segment segment)) (combine (combine segment segment) segment)) segment) segment) segment) segment)) (combine (combine (combine (combine (combine segment segment) segment) segment) segment) segment)) (combine (combine (combine segment segment) segment) segment)) segment) segment)
 
-theorem pass73 : Nonpositive 17734003261542334012670424000 → Nonpositive 35468006523084668025340848000 := fun h => tree_record ex73 treeFor73 (by decide +kernel) (by decide) cert73 h (fun t ht => fullPair_sound [(2,7,6),(3,4,4),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,1)] (by decide +kernel) ht)
+theorem pass73 : Nonpositive 17734003261542334012670424000 → Nonpositive 35468006523084668025340848000 := fun h => tree_record ex73 treeFor73 cert73 h (fun t ht => fullPair_sound [(2,7,6),(3,4,4),(5,3,3),(7,2,2),(11,1,1),(13,1,1),(17,1,1),(19,1,1),(23,1,1),(29,1,1),(31,1,1),(37,1,1),(41,1,1),(43,1,1),(47,1,1),(53,1,1),(59,1,1),(61,1,1)] ht)
 end OMA.LowellAnalytic
 
 namespace OMA.LowellAnalytic
@@ -10411,45 +9920,11 @@ theorem nonpositive_records {n : ℕ} (h : n∈recordList) : Nonpositive n := by
       · exact ih hx.2 hm
   exact aux recordList allNonpositive h
 
-
 end OMA.LowellAnalytic
 
 theorem OMA.LowellAnalytic.negative_step : OMA.R_oeis_a095849_R1.H2 := by
   intro n hn m hm hmn t ht
   exact OMA.LowellAnalytic.nonpositive_records hn t ht.le m hm hmn
-
-
-namespace OMA.LowellConclusion
-open OMA.S_oeis_a095849 OMA.R_oeis_a095849_R1 OMA.LowellFinite OMA.LowellAnalytic
-
-theorem exact_membership {n : ℕ} : A095849 n ↔ n∈OMA.LowellAnalytic.recordList := by
-  refine ⟨universal_in_list,?_⟩
-  intro h
-  have hall : OMA.LowellAnalytic.recordList.all (fun k => decide (0 < k))=true := by decide +kernel
-  have hn := of_decide_eq_true (List.all_eq_true.mp hall n h)
-  have hnegative : Nonpositive n := nonpositive_records h
-  intro k
-  refine ⟨hn,fun m hm hmn => ?_⟩
-  rcases lt_trichotomy k 0 with hk|rfl|hk
-  · simpa using hnegative (-k) (neg_pos.mpr hk).le m hm hmn
-  · simpa using hnegative 0 le_rfl m hm hmn
-  · rw [reciprocal_sigma k m,reciprocal_sigma k n]
-    have hmpos : (0:ℝ) ≤ sigmaR (-k) m := Finset.sum_nonneg fun d _ => Real.rpow_nonneg (by positivity) _
-    have hp := Real.rpow_le_rpow (by positivity : (0:ℝ) ≤ m) (by exact_mod_cast hmn.le : (m:ℝ) ≤ n) hk.le
-    exact (mul_le_mul_of_nonneg_right hp hmpos).trans_lt
-      (mul_lt_mul_of_pos_left (hnegative k hk.le m hm hmn) (Real.rpow_pos_of_pos (by exact_mod_cast hn) _))
-
-theorem exact_cardinality : Set.ncard {n : ℕ | A095849 n}=74 := by
-  have he : {n : ℕ | A095849 n}=(OMA.LowellAnalytic.recordList.toFinset : Set ℕ) := by
-    ext n
-    simpa using (exact_membership (n:=n))
-  rw [he,Set.ncard_coe_finset]
-  decide +kernel
-
-theorem greatest_record : IsGreatest {n : ℕ | A095849 n} 35468006523084668025340848000 :=
-  ⟨exact_membership.mpr (by decide +kernel),fun _ h => universal_size_le h⟩
-
-end OMA.LowellConclusion
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a095849.main :=
   OMA.R_oeis_a095849_R1.main OMA.LowellFinite.finiteClassification OMA.LowellAnalytic.negative_step

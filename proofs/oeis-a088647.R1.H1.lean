@@ -1,13 +1,13 @@
 import OMAReductions.R_oeis_a088647_R1
-namespace A088647Mask
 set_option maxHeartbeats 0 in
+section
 set_option maxRecDepth 8192 in
+section
+namespace A088647Mask
 private def rep (q a : ℕ) : ℕ → ℕ
   | 0 => 0
   | n+1 => 2^q * rep q a n + a
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rep_geom (q a n : ℕ) : (2^q-1)*rep q a n + a = a*2^(q*n) := by
   have hB : 2^q-1+1 = 2^q := Nat.sub_add_cancel (Nat.two_pow_pos q)
   induction n with
@@ -16,15 +16,11 @@ private theorem rep_geom (q a n : ℕ) : (2^q-1)*rep q a n + a = a*2^(q*n) := by
     rw [rep, Nat.mul_succ, pow_add, ← mul_assoc, ← ih]
     nlinarith only [congrArg (fun z : ℕ => z*a) hB]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rep_scale (q a n : ℕ) : rep q a n = a * rep q 1 n := by
   induction n with
   | zero => simp [rep]
   | succ n ih => rw [rep,rep,ih]; ring
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rep_eq {q : ℕ} (hq : 0 < q) (a n : ℕ) :
     rep q a n = a * ((2^(q*n)-1)/(2^q-1)) := by
   have h : 0 < 2^q-1 := by
@@ -36,8 +32,6 @@ private theorem rep_eq {q : ℕ} (hq : 0 < q) (a n : ℕ) :
   have hdiv := Nat.eq_div_of_mul_eq_right h.ne' K
   rw [rep_scale,hdiv]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rep_bit {q a n i : ℕ} (hq : 0 < q) (ha : a < 2^q) (hi : i < q*n) :
     (rep q a n).testBit i = a.testBit (i%q) := by
   induction n generalizing i with
@@ -51,12 +45,8 @@ private theorem rep_bit {q a n i : ℕ} (hq : 0 < q) (ha : a < 2^q) (hi : i < q*
       rw [if_neg hz, ih hstep]
       conv_rhs => rw [← he, Nat.add_mod, Nat.mod_self, add_zero, Nat.mod_mod]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def extend (w q a : ℕ) : ℕ := a * ((2^(q*((w+2*q-2)/q)) - 1) / (2^q-1))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem repeat_bit {w q a i t : ℕ} (hq : 0 < q) (ha : a < 2^q)
     (hi : i < w) (ht : t < q) :
     ((extend w q a) >>> t).testBit i = a.testBit ((t+i)%q) := by
@@ -65,20 +55,14 @@ private theorem repeat_bit {w q a i t : ℕ} (hq : 0 < q) (ha : a < 2^q)
   have hbound : t+i < q*((w+2*q-2)/q) := by omega
   rw [Nat.testBit_shiftRight,extend,← rep_eq hq,rep_bit hq ha hbound]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem ones_bit (w i : ℕ) : (2^w-1).testBit i = decide (i < w) := by
   have h := Nat.testBit_two_pow_sub_succ (x := 0) (n := w) (by positivity) i
   simpa using h
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def bitMask {α : Type} (ix : α → ℕ) : List α → ℕ
   | [] => 0
   | a::as => 2^(ix a) ||| bitMask ix as
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem bitMask_bit {α : Type} (ix : α → ℕ) (as : List α) (i : ℕ) :
     (bitMask ix as).testBit i = true ↔ ∃ a ∈ as, ix a = i := by
   induction as with
@@ -94,26 +78,16 @@ private theorem bitMask_bit {α : Type} (ix : α → ℕ) (as : List α) (i : �
       · exact Or.inl h
       · exact Or.inr ⟨b,hb,h⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def gap (b : ℕ) (xs : List ℕ) (m : ℕ) : Prop := ∃ x ∈ xs, ¬ (x*b+m).Prime
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem proper_factor {b m x q : ℕ} {xs : List ℕ} (hx : x ∈ xs)
     (hq : 1 < q) (hqb : q < x*b+m) (hd : (x*b+m)%q = 0) : gap b xs m := by
   refine ⟨x,hx,fun hp => ?_⟩
   rcases hp.eq_one_or_self_of_dvd q (Nat.dvd_of_mod_eq_zero hd) with h|h <;> omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def ix (b q inv x : ℕ) : ℕ := (q - (x*b*inv)%q)%q
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def block (b q inv : ℕ) (xs : List ℕ) : ℕ := (2^q-1) ^^^ bitMask (ix b q inv) xs
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem block_lt {q : ℕ} (hq : 0 < q) (b inv : ℕ) (xs : List ℕ) :
     block b q inv xs < 2^q := by
   apply Nat.lt_pow_two_of_testBit
@@ -127,8 +101,6 @@ private theorem block_lt {q : ℕ} (hq : 0 < q) (b inv : ℕ) (xs : List ℕ) :
   have hf : (bitMask (ix b q inv) xs).testBit i = false := Bool.eq_false_iff.mpr hn
   simp [block,ones_bit,hf,show ¬ i<q by omega]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem residue_eq {b M first t q inv x : ℕ} (hq : 0 < q)
     (hinv : M*inv%q=1) (hx : ix b q inv x = (first*inv%q+t)%q) :
     (x*b+(first+M*t))%q=0 := by
@@ -143,8 +115,6 @@ private theorem residue_eq {b M first t q inv x : ℕ} (hq : 0 < q)
   rw [show (x*b+(first+M*t))*inv*M=(x*b+(first+M*t))*(M*inv) by ring,Nat.mul_mod,hinv,mul_one,Nat.mod_mod] at z
   exact z
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem sieve_sound {b M lo first t w q inv : ℕ} {xs : List ℕ}
     (hxs : ∀ x ∈ xs, 0 < x) (hfirst : lo ≤ first) (hq : 1 < q) (hmax : q < b+lo)
     (hinv : M*inv%q=1) (ht : t < w)
@@ -158,23 +128,15 @@ private theorem sieve_sound {b M lo first t w q inv : ℕ} {xs : List ℕ}
   obtain ⟨x,hx,he⟩ := (bitMask_bit _ _ _).mp hbit
   have hle : b ≤ x*b := by simpa using Nat.mul_le_mul_right b (hxs x hx)
   exact proper_factor hx hq (by omega) (residue_eq hq.pos hinv he)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def ruleOK (b M lo : ℕ) (r : ℕ × ℕ) : Bool :=
   decide (1 < r.1 ∧ r.1 < b+lo ∧ M*r.2%r.1=1)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def masks (b w : ℕ) (xs : List ℕ) (rs : List (ℕ × ℕ)) : List (ℕ × ℕ × ℕ) :=
   rs.map fun (q,inv) => (q,inv,extend w q (block b q inv xs))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def maskStep (first v : ℕ) (rule : ℕ × ℕ × ℕ) : ℕ :=
   if v=0 then 0 else v &&& (rule.2.2 >>> (first*rule.2.1%rule.1))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem fold_sound {b M lo first t w : ℕ} {xs : List ℕ}
     (hxs : ∀ x ∈ xs, 0 < x) (hfirst : lo ≤ first) (ht : t < w)
     {rs : List (ℕ × ℕ)} (hr : rs.all (ruleOK b M lo) = true)
@@ -202,21 +164,15 @@ private structure Row where
   count : ℕ
   digits : ℕ
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def unpack : ℕ → ℕ → List Witness
   | 0, _ => []
   | n+1, z => (z%131072,z/131072%16,z/2097152%137438953472) :: unpack n (z/288230376151711744)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def factorOK (b M first : ℕ) (xs : List ℕ) (r : Witness) : Bool :=
   match xs[r.2.1]? with
   | none => false
   | some x => decide (1 < r.2.2 ∧ r.2.2 < x*b+(first+M*r.1) ∧ (x*b+(first+M*r.1))%r.2.2=0)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem factorOK_sound {b M first : ℕ} {xs : List ℕ} {r : Witness}
     (h : factorOK b M first xs r = true) : gap b xs (first+M*r.1) := by
   unfold factorOK at h
@@ -226,16 +182,12 @@ private theorem factorOK_sound {b M first : ℕ} {xs : List ℕ} {r : Witness}
     simp only [e,decide_eq_true_eq] at h
     exact proper_factor (List.mem_of_getElem? e) h.1 h.2.1 h.2.2
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rowOK (b M w lo hi : ℕ) (xs : List ℕ) (rs : List (ℕ × ℕ × ℕ)) (r : Row) : Bool :=
   let ws := unpack r.count r.digits
   decide (lo ≤ r.first ∧ r.first < lo+M ∧ r.width ≤ w ∧ hi < r.first+M*r.width) &&
     (ws.all (factorOK b M r.first xs) &&
      (rs.foldl (maskStep r.first) (2^r.width-1) == bitMask Prod.fst ws))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rowOK_sound {b M w lo hi : ℕ} {xs : List ℕ} {rs : List (ℕ × ℕ)} {r : Row}
     (hxs : ∀ x ∈ xs, 0 < x) (hr : rs.all (ruleOK b M lo)=true)
     (hok : rowOK b M w lo hi xs (masks b w xs rs) r=true) :
@@ -254,22 +206,16 @@ private theorem rowOK_sound {b M w lo hi : ℕ} {xs : List ℕ} {rs : List (ℕ 
     obtain ⟨wr,hrw,he⟩ := (bitMask_bit _ _ _).mp hbit
     simpa only [he] using factorOK_sound ((List.all_eq_true.mp hfac) wr hrw)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def CheckedRows (b M lo hi : ℕ) (xs : List ℕ) (rows : List Row) : Prop :=
   ∀ r ∈ rows, (lo ≤ r.first ∧ r.first < lo+M ∧ hi < r.first+M*r.width) ∧
     ∀ t < r.width, gap b xs (r.first+M*t)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checkedRows_sound {b M w lo hi : ℕ} {xs : List ℕ} {rs : List (ℕ × ℕ)}
     {rows : List Row} (hxs : ∀ x ∈ xs, 0 < x) (hr : rs.all (ruleOK b M lo)=true)
     (h : rows.all (rowOK b M w lo hi xs (masks b w xs rs)) = true) :
     CheckedRows b M lo hi xs rows :=
   fun r hrw => rowOK_sound hxs hr ((List.all_eq_true.mp h) r hrw)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checkedRows_append {b M lo hi xs rows rows' : _}
     (h : CheckedRows b M lo hi xs rows) (h' : CheckedRows b M lo hi xs rows') :
     CheckedRows b M lo hi xs (rows++rows') := by
@@ -277,14 +223,10 @@ private theorem checkedRows_append {b M lo hi xs rows rows' : _}
   rcases List.mem_append.mp hr with hr|hr
   · exact h r hr
   · exact h' r hr
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def extendWheel (b M q : ℕ) (xs acc : List ℕ) : List ℕ :=
   acc.flatMap fun a => ((List.range q).map fun i => a+M*i).filter fun z =>
     xs.all fun x => (x*b+z)%q != 0
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem liftMod (m M q : ℕ) : m%(M*q) = m%M + M*(m/M%q) := by
   have h := Nat.mod_add_div m M
   have h' := Nat.mod_add_div (m/M) q
@@ -306,19 +248,13 @@ private theorem liftMod (m M q : ℕ) : m%(M*q) = m%M + M*(m/M%q) := by
   nth_rw 1 [he]
   rw [Nat.add_comm (m%M+M*(m/M%q)), Nat.mul_add_mod, Nat.mod_eq_of_lt hb]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem mod_prod (v M q : ℕ) : v%(M*q)%q=v%q :=
   Nat.mod_mod_of_dvd _ (dvd_mul_left q M)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def wheel : List ℕ → ℕ → List ℕ → ℕ → List ℕ → ℕ × List ℕ
   | [], _, _, M, acc => (M,acc)
   | q::qs,b,xs,M,acc => wheel qs b xs (M*q) (extendWheel b M q xs acc)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem wheel_mem (ps : List ℕ) (b m M : ℕ) (xs acc : List ℕ)
     (hp : ∀ q ∈ ps, 0 < q)
     (hm : ∀ q ∈ ps, ∀ x ∈ xs, (x*b+m)%q ≠ 0)
@@ -341,12 +277,8 @@ private theorem wheel_mem (ps : List ℕ) (b m M : ℕ) (xs acc : List ℕ)
         rw [Nat.add_mod, ← mod_prod m M q, ← Nat.add_mod]
         exact hz
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def firstOf (lo M a : ℕ) := lo+(a+M-lo%M)%M
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem firstOf_congr {lo M m : ℕ} (hM : 0 < M) (hlo : lo ≤ m) :
     firstOf lo M (m%M) = lo+(m-lo)%M := by
   unfold firstOf
@@ -362,17 +294,11 @@ private theorem firstOf_congr {lo M m : ℕ} (hM : 0 < M) (hlo : lo ≤ m) :
   have hmod := congrArg (· % M) hf
   simpa only [Nat.add_mul_mod_self_right, Nat.add_mod_right, Nat.mod_mod] using hmod
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def wheelOK (b lo : ℕ) (ps : List ℕ) : Bool := ps.all fun q => decide (1 < q ∧ q < b+lo)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def cover (b M lo hi : ℕ) (xs ps : List ℕ) : List ℕ :=
   ((wheel ps b xs 1 [0]).2.map (firstOf lo M)).filter (· ≤ hi)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem bin_sound {b M lo hi : ℕ} {xs ps : List ℕ} {rows : List Row}
     (hM : 0 < M) (he : (wheel ps b xs 1 [0]).1 = M)
     (hxs : ∀ x ∈ xs, 0 < x) (hps : wheelOK b lo ps = true)
@@ -403,13 +329,9 @@ private theorem bin_sound {b M lo hi : ℕ} {xs ps : List ℕ} {rows : List Row}
   have := Nat.mul_le_mul_left M (Nat.le_of_not_gt h)
   omega
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def CatGap (xs : List ℕ) (m : ℕ) : Prop :=
   ∃ x ∈ xs, ¬ (OMA.S_oeis_a088647.concatenate x m).Prime
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem catGap_width {d lo hi : ℕ} {xs : List ℕ}
     (hlo : 10^(d-1) ≤ lo) (hhi : hi < 10^d) (hd : 0 < d)
     (h : ∀ m, lo ≤ m → m ≤ hi → gap (10^d) xs m)
@@ -418,20 +340,10 @@ private theorem catGap_width {d lo hi : ℕ} {xs : List ℕ}
   have hb := (Nat.digits_length_le_iff (by decide : 1<10) m (k := d)).2 (hh.trans_lt hhi)
   have he : (Nat.digits 10 m).length=d := by omega
   simpa [CatGap,gap,OMA.S_oeis_a088647.concatenate,he] using h m hl hh
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs0 : List ℕ := [1, 3, 7, 73, 433, 607, 13381, 37279, 4800307, 1281054613]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos0 : ∀ x ∈ xs0, 0 < x := by simp [xs0]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs0 : List (ℕ × ℕ) := [(19,18),(23,12),(29,24),(31,16),(37,30),(41,13),(43,40),(47,35),(53,19),(59,52),(61,1),(67,29),(71,32),(73,7),(79,33),(83,18),(89,15),(97,96),(101,92),(103,27),(107,33),(109,45),(113,80),(127,55),(131,44),(137,20),(139,15),(149,29),(151,115),(157,125),(163,27),(167,37),(173,133),(179,90),(181,179),(191,81),(193,139),(197,19),(199,69),(211,117),(223,177),(227,192),(229,156),(233,100),(239,40),(241,77),(251,115),(257,188),(263,39),(269,150),(271,5),(277,276),(281,130),(283,90),(293,31),(307,99),(311,178),(313,179),(317,197),(331,236),(337,322),(347,328),(349,281),(353,152),(359,30),(367,113),(373,326),(379,126),(383,66),(389,326),(397,62),(401,336),(409,215),(419,212),(421,390),(431,136),(433,289),(439,28),(443,415),(449,299),(457,379),(461,131),(463,269),(467,201),(479,327),(487,338),(491,457),(499,121),(503,388),(509,479),(521,454),(523,329),(541,343),(547,461),(557,200),(563,361),(569,107),(571,460),(577,312),(587,75),(593,160),(599,159),(601,426),(607,132),(613,443),(617,59),(619,15),(631,285),(641,255),(643,221),(647,24),(653,24),(659,518),(661,94),(673,213),(677,664),(683,42),(691,517),(701,104),(709,260),(719,36),(727,247),(733,718),(739,420),(743,140),(751,402),(757,70),(761,522),(769,399),(773,171),(787,759),(797,291),(809,261),(811,755),(821,27),(823,372),(827,257),(829,253),(839,78),(853,203),(857,507),(859,641),(863,588),(877,539),(881,433),(883,448),(887,342),(907,90),(911,544),(919,585),(929,19),(937,804),(941,484),(947,123),(953,630),(967,630),(971,144),(977,604),(983,676),(991,950),(997,932)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule0 : (rs0).all (ruleOK 10000000000 510510 1281054614) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_0 : List Row := [
   ⟨1281381751,17079,1,0x89e417aa⟩,
   ⟨1281471841,17079,3,0xaba4368f0000004108841b4000000c1ae01e5⟩,
@@ -458,12 +370,8 @@ private def rows0_0 : List Row := [
   ⟨1281213121,17079,10,0x3a280e2f4000001882833010000def02a0c1240000010bac25e5000000414b0647400000163640ede00020b296882a40000000aee408670000007fdc8135c00000089e600f2⟩,
   ⟨1281303211,17079,6,0x45f80bda4000000d7262f0100000026a908f180000007f640f200000004aaa02a18000006fab2090c⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_0 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_0 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_24 : List Row := [
   ⟨1281460291,17079,3,0xf76840e200000023180a334003d42d1a80f99⟩,
   ⟨1281550381,17078,0,0⟩,
@@ -490,12 +398,8 @@ private def rows0_24 : List Row := [
   ⟨1281287041,17079,6,0x22a9101f00000073ca63de1000000224809d44000004666025d800000042ea87598000000b03012ed⟩,
   ⟨1281377131,17079,8,0x6e6910a90000000b02234a60000003b990cb340000048fa232a6000000a3a8094dc000000d4201ac900000045ec066480000014de20ee9⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_24 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_24 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_48 : List Row := [
   ⟨1281416611,17079,8,0x2fdc901ec00000487a03f400000002e5a8fc440000009aa2334300015956d88a664000000c7b028b000000096fa8750c0000027b201899⟩,
   ⟨1281506701,17079,4,0xd2690eb200006e930e22f3b000000293a87c1c00000d46f003ed⟩,
@@ -522,12 +426,8 @@ private def rows0_48 : List Row := [
   ⟨1281303421,17079,4,0x20db8f5d00000011bb03b99000000320884028000000f9200fdf⟩,
   ⟨1281333451,17079,8,0x59f89056000000302703a2e000000384c0e31000000138e6302000000023fc84de400000156a01010000000429b030a8000000a4ee0812⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_48 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_48 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_72 : List Row := [
   ⟨1281428161,17079,6,0x492a854d000000117e212c000000036690396000000083240e0d0000006e3981f38000003086200b4⟩,
   ⟨1281518251,17078,4,0x254889ab0000000926c136c0001f892f904cac000001cae60e0b⟩,
@@ -554,12 +454,8 @@ private def rows0_72 : List Row := [
   ⟨1281259531,17079,9,0xb3223b2900000072588ebd8000000916635ab0000002d6a0ae90000000e9e62770000000366a0796c000000b7f013ec000000b4f902794000000aa2607dd⟩,
   ⟨1281349621,17079,5,0x17b9a025da0000002bbc896640000007e261663000021f23903d5400000162a401d7⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_72 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_72 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_96 : List Row := [
   ⟨1281384481,17079,5,0x49972340e000002bd498c95c00000125661c8a00000038f884c5c0000014c3010c9⟩,
   ⟨1281474571,17079,4,0x53d88a89c000000c8ee272b000000938a83a24000000c56c0166⟩,
@@ -586,12 +482,8 @@ private def rows0_96 : List Row := [
   ⟨1281215851,17079,8,0x645ef790c0c8000000c824250c00000031eb08b0c000001a7b00ffa0000004b5802ae00000009fa20aa60000002ab80229000000c9f220829⟩,
   ⟨1281305941,17079,6,0x55e98f328000000da722b7500000034298946c0000017ba21b2a000000240901630000000aaf2001f⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_96 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_96 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_120 : List Row := [
   ⟨1281463021,17079,3,0x9fa23953000000260809aec00000126a6135e⟩,
   ⟨1281553111,17078,6,0x45fb8e430000001532c2bc800000023f88a2a000000089e01d93000000389984d0800000207e80519⟩,
@@ -618,12 +510,8 @@ private def rows0_120 : List Row := [
   ⟨1281349831,17079,4,0x578b8ab38000000d72a21d900000026a8038b0000001f2a803c3⟩,
   ⟨1281379861,17079,5,0xd7c3728392a00000080780a2b00000008c6c23d90000004f7c84f080000014fee03f2⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_120 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_120 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_144 : List Row := [
   ⟨1281413167,17079,6,0x2d398ec780000015160320a00000026798a028000000c82c0ff9000000555a807440000016bae00bd⟩,
   ⟨1281503257,17079,4,0x14c9ff80d63c000000a16a2d54000000378a8355c0000021e2607b4⟩,
@@ -650,12 +538,8 @@ private def rows0_144 : List Row := [
   ⟨1281330007,17079,6,0x25880f6780000010b2634f6000000d6b88cdc400000156a625d4000000275808b240000009fe40f86⟩,
   ⟨1281360037,17079,3,0x129a232d1000000284a056fc000000a2a0044c⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_144 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_144 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_168 : List Row := [
   ⟨1281399307,17079,5,0xc7a23adb00016923c88aa00000000ba2a1bc3000000675a03254000000c4620b30⟩,
   ⟨1281429337,17079,0,0⟩,
@@ -682,12 +566,8 @@ private def rows0_168 : List Row := [
   ⟨1281288427,17079,5,0xe960421b0000cc14cc0feb40000016a2439600000003c5988eb400003c40aa2223⟩,
   ⟨1281318457,17079,5,0x120e0152d000000410884ee4000001532213b8000000311a839100000014fec0d61⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_168 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_168 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_192 : List Row := [
   ⟨1281415687,17079,1,0xdee028e6⟩,
   ⟨1281445717,17079,2,0x46e98709c00004882a21648⟩,
@@ -714,12 +594,8 @@ private def rows0_192 : List Row := [
   ⟨1281334837,17079,3,0x85a436f300000058d98be2c000000f9a82763⟩,
   ⟨1281364867,17079,4,0x40a80f87c000000833039eb0000009a2b8876400000203e410f3⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_192 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_192 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_216 : List Row := [
   ⟨1281459577,17079,3,0x11de03f39000143d41a0ae940000012d602434⟩,
   ⟨1281549667,17078,2,0x26a90e89c000001a4281521⟩,
@@ -746,12 +622,8 @@ private def rows0_216 : List Row := [
   ⟨1281286327,17079,9,0xec2641c7000000deba0f934000001a066306c00009d7f4a0b170000001196a2b1300000028a8088fc00000b50b22115000000491c044680000093cee015c⟩,
   ⟨1281376417,17079,1,0x1cb242ad5⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_216 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_216 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_240 : List Row := [
   ⟨1281381247,17079,5,0x89263ed30000002d588db8c000004d1ee33bb000000441a8403000000098f005b9⟩,
   ⟨1281411277,17079,3,0x13eae3eb000000056c80b6240000008c6a0a11⟩,
@@ -778,12 +650,8 @@ private def rows0_240 : List Row := [
   ⟨1281270367,17079,5,0x251f0392c00000020ca8c20c0000007e222aeb00000052b80a954000004a9f206b3⟩,
   ⟨1281360457,17079,5,0x99a8380800000022e98de0c000506302e25b900000030b985e080005414de80404⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_240 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_240 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_264 : List Row := [
   ⟨1281422827,17079,5,0x3b0d243ce40000004afa0e2a0000000c46034470000003bcb0369400000080e00958⟩,
   ⟨1281452857,17079,4,0x413a87f5c000000ec281d64000000ab59061cc00000479320992⟩,
@@ -810,12 +678,8 @@ private def rows0_264 : List Row := [
   ⟨1281258817,17079,8,0x40280efcc000002056437810000009cf90c514000000b26430cf0000007ca88a968000002b22c28780000004a1805388000000aae6087c⟩,
   ⟨1281348907,17079,6,0x23180bb7400000157b024eb000000281b87a200000013de21a3100000035c9030fc000001736804ab⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_264 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_264 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_288 : List Row := [
   ⟨1281440173,17079,5,0xdbe02c8e00000022e88a800000002f3e227b30000003b0805278000002dda80b9f⟩,
   ⟨1281530263,17078,5,0xb7e03ac90000004cd80bc080000007f622cc90000005188883880000010666153d⟩,
@@ -842,12 +706,8 @@ private def rows0_288 : List Row := [
   ⟨1281271543,17079,3,0x1c4282a3200000026aa067bc0000024be011d4⟩,
   ⟨1281361633,17079,4,0xa85907af4000000ba2a13040000008e1a8380c00000235600b0a⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_288 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_288 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_312 : List Row := [
   ⟨1281398593,17079,5,0x115a229490000008afa89cd40000185264215b000000fc280247c0000008aa40087⟩,
   ⟨1281428623,17079,5,0x5d4ae33a2000002610807fd8000000a5221df500000052b803a2c01550e796c0a11⟩,
@@ -874,12 +734,8 @@ private def rows0_312 : List Row := [
   ⟨1281255373,17079,2,0x2e7c0dfe800007d43a63140⟩,
   ⟨1281345463,17079,4,0x695c8887400000100aa1a8b000001ec8b05c80000000f3aa02a5⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_312 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_312 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_336 : List Row := [
   ⟨1281414973,17079,8,0xd43c106400000007e2a2c1f0000003b6985b74000001d8680f9d0000004ecc027c80000014ae009e600000028ac00ab40000015ca601a9⟩,
   ⟨1281445003,17079,4,0x42a788df7c00000210b224dc000000306808fe0000001e6281e44⟩,
@@ -906,12 +762,8 @@ private def rows0_336 : List Row := [
   ⟨1281211693,17079,3,0xc9243af200000032a9073f8000000ea220534⟩,
   ⟨1281301783,17079,4,0x2ca89028c000000b9603a79000000b3ac0d23c00000088602cba⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_336 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_336 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_360 : List Row := [
   ⟨1281396493,17079,2,0x281890160000000c3ec26a0⟩,
   ⟨1281486583,17079,2,0x3b0a0ab70000743962e2062⟩,
@@ -938,12 +790,8 @@ private def rows0_360 : List Row := [
   ⟨1281287923,17079,9,0x1b6f04083000000366a0d5900000022de22d230000008ebb0a364000004a7aa1d0d000000603b85d9c000001736415ed00000097e8022a00000009fae0304⟩,
   ⟨1281317953,17079,4,0x44f9903fc0000009aa024e700000044f8058d800000315ac018c⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_360 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_360 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_384 : List Row := [
   ⟨1281382213,17079,4,0x89388a49400000822ae15d300000051c801ba800074919240182⟩,
   ⟨1281472303,17079,7,0x3932c2032140000004c290bfa8000000c8e22ede000143d21a06224000000b7f217300000002f390413000000894260a92⟩,
@@ -970,12 +818,8 @@ private def rows0_384 : List Row := [
   ⟨1281299053,17079,4,0x42f5b0fa50000002e4ea1cf800000022e883d4c000001f6720f11⟩,
   ⟨1281359113,17079,7,0x1712039900000004d680d6d00000010d2e34a3000000329909d1800000159e2179a00000024e8056b80000009c2c07e5⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_384 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_384 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_408 : List Row := [
   ⟨1281393763,17079,6,0x2f9a0f3f8000000c7a237a900000047cb8c054000000f1aa2f6900000084288641800000124b003ff⟩,
   ⟨1281483853,17079,8,0x26690cd40000001e8f227fe00000058da096b4000000d0722280000000470983b30000001df2e07aa000000402900e1800000085a202ff⟩,
@@ -1002,12 +846,8 @@ private def rows0_408 : List Row := [
   ⟨1281225133,17079,5,0xc0e239a000000025480cc74000000c2e62fca00000074da093d80000010b200282⟩,
   ⟨1281315223,17079,9,0xb5a4230c0000004139072a000000ec7aa1bc300000035c9868d0000001066012f700000053088432800000158260bd700000037da003e000000090220066⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_408 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_408 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_432 : List Row := [
   ⟨1281381289,17079,2,0x73a98bce800000147240c09⟩,
   ⟨1281471379,17079,1,0x9ff03974⟩,
@@ -1034,12 +874,8 @@ private def rows0_432 : List Row := [
   ⟨1281240379,17079,4,0x7fe80e0d40000007fa62cf70000001fa9846c4000667d362030c⟩,
   ⟨1281330469,17079,2,0x50fa0945400000a73f219a7⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_432 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_432 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_456 : List Row := [
   ⟨1281425179,17079,5,0x3b3f0286c000000249988a28000003b0f21de30000003e6886930000000c9a21885⟩,
   ⟨1281515269,17078,5,0x9fa63f1c0000001fe90da80000000aba4278d000000594c093cc000278552402ea⟩,
@@ -1066,12 +902,8 @@ private def rows0_456 : List Row := [
   ⟨1281311989,17079,5,0xc8ec363400000053090d37c0000011ba02f6a00000036288b42c0000008d2c2cd7⟩,
   ⟨1281342019,17079,6,0x27e98fb5c00000107e23bb5000000afb98c3840000010b2e2e5600000058aa03b580000013ee00b2c⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_456 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_456 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_480 : List Row := [
   ⟨1281381499,17079,5,0x7fa23de20000004c2888900000000a1241c3c00000042fc0663c000000aaf207ed⟩,
   ⟨1281471589,17079,3,0x76e3fe01e71000000224b03ee0000953dda200ea⟩,
@@ -1098,12 +930,8 @@ private def rows0_480 : List Row := [
   ⟨1281298339,17079,7,0x129e82d160000002609081a00000011de41ac40000003a8c057b8000001636612c5000198779b0285c000000a5ec0544⟩,
   ⟨1281358399,17079,7,0xa4e836bd000000407a8bd90000000edac2c8800000064190a4500000009468231700000053da87bc8000395bb2c0fc7⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_480 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_480 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_504 : List Row := [
   ⟨1281397669,17079,4,0x5f0c8e2a0000000aaee28790000008ebc05b60000008dbf2148a⟩,
   ⟨1281427699,17079,3,0x12e222ba70000003b99882b400000102a609e4⟩,
@@ -1130,12 +958,8 @@ private def rows0_504 : List Row := [
   ⟨1281286789,17079,4,0x44fa07cb40000015b2014d60000004d1b0456c000000e9e20188⟩,
   ⟨1281376879,17079,1,0x125e6222e⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_504 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_504 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_528 : List Row := [
   ⟨1281384019,17079,6,0x117680ef4c0000012e223a8c000000249a8e598000000c1b210ed0000002678835b000000089e8049c⟩,
   ⟨1281444079,17079,7,0x25fa03f9c000000326a0f2a8000000a4e02e1700000030388927c000000b2ac1dcc000000482a831980008fd0f220868⟩,
@@ -1162,12 +986,8 @@ private def rows0_528 : List Row := [
   ⟨1281243109,17079,4,0x384c0a7a8000000836624ca0000002caa88530000000ca660a72⟩,
   ⟨1281333199,17079,2,0x2c08834f0000000bce80cf5⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_528 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_528 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows0_552 : List Row := [
   ⟨1281397879,17079,4,0x1ac6b8e5a0000001046234f8000000672a09150000000d7622184⟩,
   ⟨1281427909,17079,7,0x53aa43bac000160e6990dc00000000ea222ad1000000231988d00000000a4ee1ad1000000350a84f90000003d4300616⟩,
@@ -1194,34 +1014,18 @@ private def rows0_552 : List Row := [
   ⟨1281254659,17079,2,0x4fba89dd40000014ae225f7⟩,
   ⟨1281344749,17079,4,0x7485c908440000010a2838aa000000690c84798000000a2ee020c⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked0_552 : CheckedRows 10000000000 510510 1281054614 9999999999 xs0 rows0_552 :=
   checkedRows_sound (w := 17079) xpos0 rule0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all0 : List Row := rows0_0 ++ rows0_24 ++ rows0_48 ++ rows0_72 ++ rows0_96 ++ rows0_120 ++ rows0_144 ++ rows0_168 ++ rows0_192 ++ rows0_216 ++ rows0_240 ++ rows0_264 ++ rows0_288 ++ rows0_312 ++ rows0_336 ++ rows0_360 ++ rows0_384 ++ rows0_408 ++ rows0_432 ++ rows0_456 ++ rows0_480 ++ rows0_504 ++ rows0_528 ++ rows0_552
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat0 : ∀ m, 1281054614 ≤ m → m ≤ 9999999999 → CatGap xs0 m := by
   apply catGap_width (d := 10) (by decide) (by decide) (by decide)
   apply bin_sound (M := 510510) (ps := [2, 3, 5, 7, 11, 13, 17]) (rows := all0)
     (by decide) (by decide +kernel) xpos0 (by decide +kernel) (by decide +kernel)
   exact (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append checked0_0 checked0_24) checked0_48) checked0_72) checked0_96) checked0_120) checked0_144) checked0_168) checked0_192) checked0_216) checked0_240) checked0_264) checked0_288) checked0_312) checked0_336) checked0_360) checked0_384) checked0_408) checked0_432) checked0_456) checked0_480) checked0_504) checked0_528) checked0_552)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs1 : List ℕ := [1, 3, 7, 73, 433, 607, 13381, 37279, 4800307, 1281054613]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos1 : ∀ x ∈ xs1, 0 < x := by simp [xs1]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs1 : List (ℕ × ℕ) := [(19,18),(23,12),(29,24),(31,16),(37,30),(41,13),(43,40),(47,35),(53,19),(59,52),(61,1),(67,29),(71,32),(73,7),(79,33),(83,18),(89,15),(97,96),(101,92),(103,27),(107,33),(109,45),(113,80),(127,55),(131,44),(137,20),(139,15),(149,29),(151,115),(157,125),(163,27),(167,37),(173,133),(179,90),(181,179),(191,81),(193,139),(197,19),(199,69),(211,117),(223,177),(227,192),(229,156),(233,100),(239,40),(241,77),(251,115),(257,188),(263,39),(269,150),(271,5),(277,276),(281,130),(283,90),(293,31),(307,99),(311,178),(313,179),(317,197),(331,236),(337,322),(347,328),(349,281),(353,152),(359,30),(367,113),(373,326),(379,126),(383,66),(389,326),(397,62),(401,336),(409,215),(419,212),(421,390),(431,136),(433,289),(439,28),(443,415),(449,299),(457,379),(461,131),(463,269),(467,201),(479,327),(487,338),(491,457),(499,121),(503,388),(509,479),(521,454),(523,329),(541,343),(547,461),(557,200),(563,361),(569,107),(571,460),(577,312),(587,75),(593,160),(599,159),(601,426),(607,132),(613,443),(617,59),(619,15),(631,285),(641,255),(643,221),(647,24),(653,24),(659,518),(661,94),(673,213),(677,664),(683,42),(691,517),(701,104),(709,260),(719,36),(727,247),(733,718),(739,420),(743,140),(751,402),(757,70),(761,522),(769,399),(773,171),(787,759),(797,291),(809,261),(811,755),(821,27),(823,372),(827,257),(829,253),(839,78),(853,203),(857,507),(859,641),(863,588),(877,539),(881,433),(883,448),(887,342),(907,90),(911,544),(919,585),(929,19),(937,804),(941,484),(947,123),(953,630),(967,630),(971,144),(977,604),(983,676),(991,950),(997,932)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule1 : (rs1).all (ruleOK 100000000000 510510 10000000000) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_0 : List Row := [
   ⟨10000470631,104480,34,0x2bb9e06ac000000bf635f930000003a5c54b34000001a7b15142000000203b53c64000000b667452e00019d1a48503240000013c6138b000000065ca4ce400000014eab3103000000bbbcc837c0000011ba51f300000004d48c6678000000aae1159200000030b841990000000a2aef1110000003088389c0000000e96add5400021431cbb5d40000000b322c7210000034cb8304980000018ee8ba4300000882092c80c00000107e0a2f2000000fbaca4d50000001b1a48fd700000032481fc440000007ea269d40000003699162d000076f74a838440000004a1809f2c0000022de4229d00000160b987a54000004462605be⟩,
   ⟨10000020181,104481,26,0x2228e516400000342e7876e00000024e8ded58000000836d7a600000004619d7c480000097e215e2e00000030f8575180000007ea74c7b00000035c8d0918000000fd6f414d00000022784fa4400049083a139d10000003ab84aa0c000000aae128bc00000023493e95c000002cdb2dc7100000058da315fc0000016062b42c0000002caa235b80000015e6464f4000000212a959c8000000d0a4521900000020d990e34000000d7683d1500000028b8884440012cf72a4139a⟩,
@@ -1248,12 +1052,8 @@ private def rows1_0 : List Row := [
   ⟨10000325101,104480,35,0x1a3e18adb00000025e95925c000000aca94a4400000030fad03e0000000aa2337290000001fe8cd37c000000a22d0d340000003899c2f78000000e6e0fe9d000000689cbee90000000c928f73700000073a8bb6bc0000084c2cd5940001381988310a4000000df6cb05800000026692be8c000002c3209f7d0000007d39248e4000000cca890d80000025a1ca3d640000012bf2899900000028b99f2a00000012aa47b6d000002d7e91d7000000011bb07300000000221919be80002d5067263be0000002e4a179a0000000def04c9000000065cc1016000000124aa3c5700000020d98daec000000b3e41c06000000260b06d8800000097a015af⟩,
   ⟨10000355131,104480,41,0xdeef94ef0000001fd962ac800000113eb8a5c0000003c68615280000049eb37fcb00017a24285cb840000011def72830000004a49dc2e8000001d1eb6ae40000003e68d56b800000339ef4aa400000044da4e3a800000168e30b3800000024083c07000000162a0e6160000007b5938bd400000668e4cfb70000002cca331a400000088acc4200000002c79b08a80000047baab1070000004a6a29d4c0000009168843900000022ac1ebe8000000a5286f120000002e8916ab0000000f3a055940000011ea91407c000005c3e846990000002229918b40000011364429b0000002b2b0f6d8000001a3e4393c00000028888c27000000113f229210002ce49a988e3c000000aaf01d81000000497a07508000001312418c400000033c802ba000000081e80276⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_0 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_0 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_24 : List Row := [
   ⟨10000389781,104480,31,0x89238a1e000000369b62034000005d0a582cd000000c24c5d3b4000000c5e773c600000049a9d6fcc00000097a759680000003b9953d80000000de2b4329000000ff5cceee0000004bee13a2400000022eac8734000528fb6910f50000024f2ac12bc000000e260f4c200000022e9bc9d0000000a060e72d000000258937f3000000088a8dd7300001d75ac31dc0000bc1bfe8beb80000009c3b2eeb800000173226e460000003848145ec0007056864505e00000121481133c000000f6a03e2100000020d90ac6c000006196423d700000032490495c00000083620b00⟩,
   ⟨10000509901,104480,29,0x17ee75ed8a9a0000003508623080000044cf37a9d0000007cac5e0f0000000c3e72ce20000003c68cafc40002e7b523270b00000126e8c57cc0000015caaf0ef000764298b37cf8000000e3e4dd7e00000054fb2d5a8000007d7ea9e8800000071d9a551c000320927086390000004d1ba0f580000011860808800000026aa1756c000000a162586b000000249894468000000bb64470500000045eb8f01c000001246823ff00000712190536c0000023420144000000028498445c000000d4260e7e000000ab38027b400000aa56c01a1⟩,
@@ -1280,12 +1080,8 @@ private def rows1_24 : List Row := [
   ⟨10000318171,104480,28,0x1fd9e082000000124677a580000014eb95c1a400000102a76ece000000ff58d5ab800000151633c7d00000028bc4e1c0000000b3e72ab000000026a8483cc00000085a31d040000004119c5e040000007f66fead0000003fbcbec940000007f72e84d000000639cb9c14000000dfa4d924000000329834234000000d9a2baea00000079892e68800000120e292e50000002df9a082c00000089327bda000000c7599ccd000000165a44e93000000c3e8111b400043f32243c9d00068de6698d984000008c0260cc8⟩,
   ⟨10000348201,104480,25,0xba2582cf000000717adbfd4000001a1e76ed000000023fad759c000001066354ea0000007d0a47a84000000aba71df30000005458bfed80000008aa0fef80000002df93e0900000030ee6cc1000000042caae74c000000a5e4853e0000003e789e828000000aae6689b0001af652b17e4800000186285647000000207894e1c0000008fe03e86000001f07c0f898000000d9a031850000002bba88f4c000000a2a81f4e00000022a8031800000042bf2065c⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_24 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_24 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_48 : List Row := [
   ⟨10000445431,104480,25,0x3186d6b95d10001836d8b63ab80000095aa581f2000000267adfd18000000cf2d7a3e0000002078d75300000009633513d000000768b54424000000abb343730000002ca9c92000002d58d2d028c000000c3f83ffe0000000aba8ff24000000fdaabc06c00000104e2e51a000000b69bb744c0000018be6d2fb00000047a925958000000e4ec904a00000022ab9ef140000014266332400000076880ab54000000a5221d79000001361a0726400000124a00fa5⟩,
   ⟨10000475461,104480,31,0x9d65854b0000003bcb5cd040000012e2b4fdd000000d91ad03b80000013ee53dd9000009f0694ef4c000001cd6b1feb000005b82ac76ec0006624d7100ff00000020dbc0258000002a7aee5e100000054f9b601c0000009826d18b00000046dab133400000088b2b219000000588ca94e40000011c26a04300000036c8a63540000043d24909b00000023fa23258000001442a8abd00000069ec9fca8000000952865ea000005325a1703c000001082052950000002ca8146100000013b2046680000006eab8d244000000e3f01f420000002138834ec000000916c080b⟩,
@@ -1312,12 +1108,8 @@ private def rows1_48 : List Row := [
   ⟨10000276801,104480,17,0x165a7608b000000533b4c7fc000004cca31cea00000036ccbe570000000f922f879000000ddf8a90b400000129ee9daa000000747a27240000003a8208a5500000065ca9efc0000000b0326cdd0000002ea89880c00000164685f1c0000006419166e000000d726e3546000000938a8d37c0000035aa62bec⟩,
   ⟨10000366891,104480,32,0x2eda6349400000272258c01000004149a62f3400000107e1724a0000003ce8db874000001d62b58c00000003fbcd3ff800000120a34dec000000882b4cb6c000000e6e72ccd0000002d58c76580000165a670c3b000000402a42de8000001d620f35d000000c3f93c2340000007ea2e6b8000000414c38520000000aae0c4e700000024eaa99f000033bc3e89fca0000002cfaa762800000080ec97ee00000053399f85c00000104646dec0000017fc81a47c000000db28599d000000579b15990000000c3ec4d7e000000332888eb000000093a420180000e9670c8721c0000013d7207cb⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_48 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_48 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_72 : List Row := [
   ⟨10000399231,104480,32,0x27ea6130c000000a2eb64b700000033fa589ec0000018ee14d2e000000207a53474000000b5a33b0600000032dc4bfc00000010a651bd100000020c9c4870000000c1aafa16000005ad58ba6440000009164e16a0000004c79a9d84000002146c9755000000a82aa566c000000886c88ad000000240ca14e4000000b9287acd00000027fa1a16c000000f1aa675e0000002638197a00000019e205d680000009479144b4000001c4ee460800020138491011c000003dc643e80000000ce7c0f4f8000009616a3a580000003a7c0bea00000015cf0222e000000495885a00000003b32405c0⟩,
   ⟨10000459291,104480,22,0x9c8a64b30000008c8a36d78000000419b58ce000000099ed5faa0000004ac84634400000d1322dcff0000003b0935b2c000001af24d3ca0000004d6a30ea40000007f66b09c00000030392c1040000012d689e770000002c7c1f204000000c7a876eb000000266894c1000000129323f4700000085888d2b8000000ccb02b5c0000004d688a30c00000089e010df000000542803e80000000832205a5⟩,
@@ -1344,12 +1136,8 @@ private def rows1_72 : List Row := [
   ⟨10000286041,104480,32,0x3fb8e0e840000012467826500000020c8dd0c400000293316962000002cd88d9804000000e8a55a5d00000033c8ced0c000000aee537c70000003e194ad40000004c7ef294b0000003668c76940000020d2313a80000002248bd160000001e860e6a90000003aaa36da0000000e8a4c1b400018e33aa2b4d00000011eac9b5a00000040a923c4c000000b03283ad0000002c99a0d18000000d0727ee7000000bcaa1ede8000001736a6fb10000002ab994cd4000000e6ec349a000000acb809d18001a8c9cb0230a00000020d98415800080fd470095d00000020798181c0007e987200534⟩,
   ⟨10000316071,104480,30,0x42e9e5440000000d9a98b3d000000221ce073c00000100a171b30000003a2ad8e24000002d525579c0000003ceb551f400000089215407000000482bcc438000000da632c4d00000041f842eb80000047c60fa930000006ed9b9f38000000836ae66500000037bab99500000008366dc2900000036c82d318000000def096f90002723eb8249400000013c6486cc00000055e896a9c000022b9e04d620000002abb8f41c00000081f0348700000392ac08994000000b5a620e80000003ab80786c000000a06219730002779e9b03980000000bcf20570⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_72 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_72 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_96 : List Row := [
   ⟨10000410991,104480,21,0x1043397510000004a48df3e00000030aad6d580000002d6a59f4000000164672f320000007b3aca1e000000125e1278d03b38eae0cc44a0000000fb690d3000083c7039bedd400000964a2e8d50000002ca8abfec000000aaec86440000002cfc9d9a8000000b5b042ba00000045fb8c70c00000085a222d9000000240986c300000035f6c0b5a00022b000c02b583e4ed582a8086c⟩,
   ⟨10000441021,104480,23,0x18c336de60001cf6329549f0000000ee63392d00000022494caf8000005efab175400000095ca444b8000003d7650bb5000000203bc188c0000007ea8e7860000002d58341ec0000030e30cfda000131114cb2f180000016530bd0d000000285927df800000080e098b70000002f98a4784000000886675290000002c7c91794000000eae433a800000036290861000000090241b37000001beac85df8000002f4a00ed0⟩,
@@ -1376,12 +1164,8 @@ private def rows1_96 : List Row := [
   ⟨10000295491,104480,34,0x3328e3898000000926580e100000037895976800000273e964120000004978d8498000000b0294da80000029dc951f700000020f6f3ae400000040a8ce06c0000024a732d7c0000002c084a9bc00000b896d24f2000000492848a7c0000009fe11b5f000000cda83d84c00000152f0ddf5000000abebaf300000000a126a19c00000036c82815400000264e69e3c0001a38798275b00000013de4847b000000a50c9d9e4000000a17274e7000000267818b3800000157a25dc2000000603a16aa0000000de24572300000046e894a2c00000104604ae50000002b28913e000000366e61c5b000000689905f700000cd52620f9a⟩,
   ⟨10000325521,104480,29,0x129ab97b1000000eeb8e21c4000573cc2b82d900000022295a640000000d4715c640000006e4cd4f6c000002e4e745dc000209474ad0774000001067330b60000002499caa7c000001426714180000005a88be24400000114a6e820000000abeab7c500000010664db730000006ed8328ec00000198e2bac700000037eb26d3c000000b3ea9b360000004a69a62280000013d649685000000524ca558c0000084e70917a0000002638979a40000014cec578d00000033290ef9400000152622b0e00000028898328c0000013ea0065b⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_96 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_96 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_120 : List Row := [
   ⟨10000387891,104480,24,0x2d9be1db0000000aca1849700000021385b438000001472d680f00000037ea57110000000e4e12a8f00000057894a81000000107e71b100000003248c59ec00000345e911c900000046d842e0c000001652d0391000000222bbd88400000089e0ce5c000000341826ce4000000f9e68b08000000224b9ac00000002072e651400000074a893fcc000000d9b23863000003edbb8c13c0000007f7226540000004d1887aac00000ee06a064a⟩,
   ⟨10000417921,104480,30,0x3269e2818000000b2a37593000000288b5b22c000000d3a767ad000000341b5761c000000b7ef553d000000540ad4aec0000012be7400c00000187284fe8c000000bb6d2ee60000002979cb5e4000000f9ab240a0000002e7a473d400064b0faf0a8a000000a1d940d400000016364f248000000452c381ac000000b2a4dd9300000038fb342240000019f64d05200000035daa8fc8000002b822a2e80000003a28a4eb4000000a2e67fe500000659da9dc3c00000a31e85ff300000022eb91ed4000000a524429b0000003e198f980000000d5a229cd⟩,
@@ -1408,12 +1192,8 @@ private def rows1_120 : List Row := [
   ⟨10000251601,104480,30,0x28c958961c000000024be77c2b0000002279deb64000001526976d100000058895d228000001b6eb6aa300000055a95a0c00000079a236774000000518952fd80000008d2733800000003abcc91bc000000b920efb1000000968a35a7c000000f9a6d3f900000053f8b3714000001cfa6cbdc00000028ac3296c0000021ce2a33a00000042cca2008000000a16286350000004d6c9c2fc000733bc2a62b8000000266b0cec400000081ea30f400000033288c20400000095302ecd00000028ac8a5fc000001582c172900000022288260c000000812803ad⟩,
   ⟨10000371721,104480,30,0x2ea86583c000000cf2570b500000052485a62c000014a52562160000001fda56f54000000fa674e240000003568cf79400000184a319800000003aa8c4d4c000000f162d80a00000045e8327b4000000ee60c6ac00000020392f5bc000000a066b1f20000006959ac5f00000014420ae6c0000007d3a29d3c000000ee708e1900000021f8a18dc000000baae82f30000019f8b173bc00000168e0517200000045e813e5c0000010a26418f00000026098c368000000e96222730000005db98898000000149261315000000216c83044000876ec620547⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_120 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_120 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_144 : List Row := [
   ⟨10000384237,104480,21,0x222a5918600000026a9603040004d8496978700000002dfad081c000003946d32f00000004f18cbf840000011863296d00000050984319800000108310b2500000027584175c000001502cff61000000591a39608000000aba6d34e0000009cea3172c000002ffeea726000000267c251700000011c2c8a3900000021f89aea400055eafac48bb0000001fa904c4c000001db62102b⟩,
   ⟨10000444297,104480,27,0xca6b9175000000b69961e6c00000120a37c970000004418dd5b4000000cf276ea2000000852859d1000017eace1648b0000b10d58d477c000000aae94b6500000035c949a54000000916b23c00000005318c3df80000009aa6f6eb0000001f89b3f3c00000864a4cbc30000002d59adb88000000a2e09f33000000350c269e8000000b5a278750000004c491b8b400025213a266940000003328178c4000000d3a24dee0000008c1a0f670000000ccae39e500000159998ca78000000a2ea2f2a⟩,
@@ -1440,12 +1220,8 @@ private def rows1_144 : List Row := [
   ⟨10000238707,104480,23,0xb2a5922900000028b8632f80075e695738cab0003797eea614180000010bab7bbc0000003ab8579340000013eb35e0600000035cbcda4c000002336d17b4000000510cbe2b000000a052cf18e00000037dbbb598000351f5e0ed5c0000006189af79800000120e4b5210000005b29ab87000000173329f7d000000537a27324000001d2a09335000000531b22470000000a12823b20000002d5c04f200000007f6a02ef⟩,
   ⟨10000268737,104480,28,0x83cae37dc00000192298ba80000002fdb6174c000001636d65300000002d3ad6dac0000013eeb55d00000002ab9d10440004a49fab361f0000002b2b4a550000000dfa721e90000004838c68d4000001582d0dcb000000dd3a39cd0000001c42cdbf50000002ea8b1350000000836ac2d40000003ab92fbdc00000113e4a2e80000002ca99e6e00000012be25b2600000023189604800001650224ed1000000612c8e020000c2b4e6635ab00000025e88d3680000012d602bcd000000a9498ae440000013b242524⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_144 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_144 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_168 : List Row := [
   ⟨10000391167,104480,26,0x1a60109d8fb80000010b315b59000000204953824000000b7e9356800000044fa4c0c40000088b212c760000006d5a48d8c00000144211a140000001feb3774c000002c7a8b8cb00000026a82d88c000000e8a2b40700000031ea22d9000034d0062874800000042ea213740000017f707978000131d30b1e4640000018daa6bd000000027e919944000001713057f000010c7e7913640000000a1222ff50000004fbb0aaa4000000b1e029d60000016a1905abc000000db30110c⟩,
   ⟨10000421197,104480,39,0xd8a787070000003aa85fccc000000b2a57ad2000000270c5af580000012d655c5200000071d8d70fc0000007ea55afd0000004bb8529e40000012d6342e600000063bbcec08000000f3ef36e90000006dbaccc800000009fa124ba00000051c8444180000007fa902b3000000270bbffbc00000081e2f6b900000023fabac3c000000be64e7a90000003abb39d8c00000093a8e4150000004418b7f30000000eaa4bd3200000053092a5f40000050060a21500000065cb271400006e2336497e00000004a7b2521800000225a0794900000023fb1b050000000c9a66b08000000260c16ae000000107e83f340000007dd80a978000001be6010d100032fc42803968000000886608f8000000203881de0000000c56a0205⟩,
@@ -1472,12 +1248,8 @@ private def rows1_168 : List Row := [
   ⟨10000224847,104480,31,0x228e7953c0000006d5ce1c0c000000c929821900000022e8e0780000003346d7dc900000036f8da36c000000eda968c8000000207ad9e340000015b2d622b0000004298d8570000000c7b350f50001a654794cfc400000131e132420000085388c96300000026da11e4c000001332c46a5800001431b114b000000055e8363e8000000fdb0c13300000037ec2a74c000001a3ee9fc9000001c4cca17c0000000ee6670110002044afa1a0440000011c2264dc0000003a58193000000014ce0579700000052ba15e34000001be6254fc000002030a0f720000000cff23a0d⟩,
   ⟨10000344967,104480,27,0x1042386d700000023485fc5000000373ad7f06000000329a5ccd80000008fe3666b000000878ad5f24000000a2a5420b0000003298cb2b0000003ffeb27a10000010af8c3ca4000003c4a2f0a200000072583b65c000000f6a4e2080000002858b616c0000012be0c86f000000284830608000001e0f097010000002048a3e84000000886e7dd000000022e8191d00000020a2e5e580000004b5915ff0000000fa6c52c30000002df893ad800000443602e8b000000c26a078640000008fe41226⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_168 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_168 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_192 : List Row := [
   ⟨10000412167,104480,30,0x251ce5e240000011eaf95fb0000004829641e400000142618cfc0000003b6ae21f800000084e1846b0000004d1be022400000084e979ba000000254c5a2fc000000de336289000000366b570f4000000812f5323000000231a53a200004e03e274ddd000000407cd1ca4000000d8a722ee0000002dfa3b0180002f51372e8da000000389a3293c0000011f2498950000008939a578400000085a89581000000588a1ed20088f73adb2544d00000048ec948a40000008ba44d7d0001262ae81235c000b799828453f000002670c874ec000001fdec1324⟩,
   ⟨10000442197,104480,23,0x160db0679669000000270ae439c00000d162f90c60000c4f0ea5a300000002272b64f6000000207c576d8000000b2a125030000002c78b9ee000070dbe30dcd5000000893c320900000021268c3d400000035c82f17000000269f2a748000000207ba509800000098e46c0700000051e89a778000000832058170000004d481547c000000b4e042e7000000441b0ae70000000892a23d7000000393a06b500000026ba20776⟩,
@@ -1504,12 +1276,8 @@ private def rows1_192 : List Row := [
   ⟨10000280497,104480,32,0x3429650f400000245237c6a0000003cfc58488000001052347d0000000567a498b0000000a3651b360000004a69c69480000015ceb192c00000053acc56980000008373129d0000002c9a443a4000000da6100f1000000251b3cc00000000e4f2f1ae0000004f5abb3cc0000007e24ceed000005bc8baffd8000000ef30b99400000046e8a87d0000000e2607ab70000002e481d9880000012aa270e20000004c48194f4000001552a64f20001a1dfa9174fc000000d726572a000000207995278000a3acea23cc60000002c0c8cfc4000000b9f033640000002278887540000011ba21424⟩,
   ⟨10000310527,104480,28,0x294861754000005cdeb8175000000fc8cdf2a000000085a968a30000003cfa59e580000012b2340e50000003b6c4e5d0000006cdb139150000002dfc4e07c000000f6acdd3e0000004a7934314000000c920c6ac0000002bbaaa8e0000000b9ee9ee40000003418245b8000000b4e0802200000103499af40000002387057500000002d98118f4000001532241a700000036ca0a9d8000001442223390000006d1c885d800000110641b880001e3de58852840000009ff20fa00000004979032f00000009aa80531⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_192 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_192 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_216 : List Row := [
   ⟨10000402927,104480,38,0x54bae5c00000001066f948b0000002678608340000052ba57f7800000023fa5f2e400000133737c7e0000002818dc68400000093ab6b480000003509d80f800000099e75df6000000e279d76a800000138e15b50000000317cd58c4000000db274a340000009e19d28480000007fb3437400000028da4e24c00000087e531f90000002319cc36c00000093ad20c00000003abac6214000000b96b13a60000020859c3e340000023a29048f00000029383da000000013c60f47f0000003c68b8cec0000018da0c75f0000004d4a2c88400088a2eea9fe0000000266a21f480000082660863b000001197a19b8000000093ac639b0000009148152f0000001196426990000002fd808898000000c5e418b7⟩,
   ⟨10000432957,104480,24,0x362b638780000011de578bd000000320859794000000bce954430000002cc8550f4000001c3ad5215000000ab2ad26c8000000b6653c8300000027e84ec4c00000224e119fa0000004109c280c000000b3eef2ab000000438834538000000d42cb95e0000001fa82b55c000000a064970f000000288b24dc400000852e463ff00000053ab163b800000083665448000196c7698d5380004dbe6ac27a7000000842985c20000001d2a20f59⟩,
@@ -1536,12 +1304,8 @@ private def rows1_216 : List Row := [
   ⟨10000317457,104480,22,0x303b659780000016ca57c3e00000041995dcc800000083235ed2000000885b4d44c0000012eeb30c1000000258a49174000000836d23ba000003dc5c4888c00001001671ffc00000064eac3db80000013d690f380000014f6bc3228000000fef100720000002df9300fc00000146209665000000560c91f94000000f1642eba0000004cd9853a000000659e00ab400000035ca02958000001ea660a42⟩,
   ⟨10000347487,104480,27,0x3442f86f000000027ebe02700008c0d863607b0000003848d7c4400000131215e3b0000ae7a7854298000000e961469f000000389b5173800000113ed3e4d00000037e8cd7f40000044573318b0000002f9b42560000001c7730631000000285a3bd1800000124a6df2f0000003a8a312640000008c72b4b40000005ae9acd74000000d432a86e000361bcc9a7f6800000123a4989b00000033fa1672c000000d760519e00000042c81067c0000043ae2345100000064ec876a4000000d0a203e0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_216 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_216 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_240 : List Row := [
   ⟨10000477057,104480,35,0x3a7ed900c0000003e7cd8f440000017c23586600000072c9d58d800000130ad55910000004f79d5240000000d429359c00000022784ccf000000104232ec900000053d8c936c000000963123ec00000020c846238000000e9630be20001865b79bfdbc000000b970f4c9000000429a3a91c0000008870e67e000000f24b38d5c0000008866bb270000004fb92b2e80000010e20a538000000285b27740000000f92c94ef000000329821c14000b8911e2831e000000e2291fe240000011ba07854000000216a1d034000000a5206c5000000036c9935400000008c62263b0000004618860e000000099f011a7000000411b82478000001b8ea027f⟩,
   ⟨10000026607,104481,29,0x88ab8d9d0000002f3be1bec0000008ba1795d0000005308dcb2c000000952b63b1000000470ad860000000259ad4a970000001fa9508a40000014def328a0000003e184c29c0006e9daa11363000008fb19c4af00000023f6707de0000002c79b7bf0000001ce28d9da000000203cb3a20000000a2a0c31b00000036f92a3380000008870a5510000002c08249d0000002cd28789700000034ea1a7c4000001106053ec000000245b10260000000b92a3faa0000002a8a07c980000010b221bbc0000e820b982108000000cca2031a⟩,
@@ -1568,12 +1332,8 @@ private def rows1_240 : List Row := [
   ⟨10000331527,104480,35,0x658972387a90000007869e06300000014ce379480000002eaadad180000008aa15ebb00000055a853ca40000009fe54bbc00000028bad0e4c000000dee5413300002d84394b840000000ef2d22da0000006419c7d0400000241a713fe000000266ac3ddc000002692f03f10000006aab3ff600000019d62fbc20000003fbc3e060000000a2e0ed1b00000049abbb08c000000d5a2eafd000085ca6834c8000000120a4c12f00000024592cad4000009fb6c90380000001f891cd00000000b1e065d00000003418987a4000903d42059e40000052d4b152a8000000c2e8535500000027f81307c00000138e046d000000047aa0db0c000b6bbb280da3⟩,
   ⟨10000361557,104480,27,0x10a237cc60000009148dc338000000da6d5ffe0000002849537dc000004bb294d4400000381c9d227c000003e36d35f60000005ae83d414000001ddacda2e0000002128340cc00005fa5e2c8cf0000002fd92f3a800094bafb2b9e90000014b7aac4500000030fa0a9650000004f5922af0000003cdae86e80000004d691cd04000a41f030707800000020d899a1c000000f1685e58000000509816838000000cb7051e400000027088f63c00000085a8301b0000001fea0aacc000000a1200724⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_240 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_240 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_264 : List Row := [
   ⟨10000393897,104480,27,0xa2e1851c0000002c9be04dc0003097ca97301000000213a59a74000000c0e35d7f00000072c951b3c0000010821455b000000254bcf9c00000093ca73487000000578b47758000002457319a400000026a8c5fa00000019f63096d00000020d9bfd10000000d5a4fa71000000b5ec3c54400000088a0d05e0000003b99b1098000000ea22ab54000000275926aa4000001c9688fb00000004fab23ba0000000bb687a76000000851c11b500000012e2a3aaa000000495a0e89000000088ae365a⟩,
   ⟨10000483987,104480,22,0x28918e1860000000a071604600000025e951774000000d3a93c6d0000002858c9dd4000008da7122fb0000006129c1c18000000c9a8faef000000bbd9be798000000946ac37e0000006c3c2b184000000cf26a3cc00000040a89b1400000007eae5d5d000000474c10d24000000cfe63f4d0001a9321a0e108000000d42a2d690000004569092b00000014df2194c00020c91cb0615c00000212260c17⟩,
@@ -1600,12 +1360,8 @@ private def rows1_264 : List Row := [
   ⟨10000287637,104480,32,0x3898e2640000000d0a56d42000000413ada398000000982159e9000000284bd64240000009461579b000000ed2853054000000c9a543500000008d084bd100000011ba72d3d00000036c84b30c000001772326790000002c9b48c90000000e6e71d6200000055e84448c000000ba2307af0000007439beb080000015da6f2e800000035cc3a344000000edaee7ed0000e6729826de00000015cb0810b00018e3fdb9edf4000000a2e8770000000025ea1cc1400033923245ec400000020da1009c000000df643bb3000000275987f0800000084e61f1b0000003f6c0799c000001f6600c72⟩,
   ⟨10000317667,104480,36,0x6c2be3d4c000000cb6180b1000000530c5c9c8000000df616c8e0000002d6857ef0000019fe2f51450000002ab95292c000001ed63427e00000045284fc140000012d653ec00001d2ceb8cdbac0000008ff33418000000882ac9858000000a2a725d800000021f946cc8000000a2231894000000263a4565c000002f4af030e00000055593e928000000f870ea6a000000605838cd80000015ca4de3d0000008e1ba9fe00000007fa49de9000000207ba30b40000010a60890a00000020db9d06c000000aee06ed600000044fa1bb0c00000167f26c68000000851b1b02c000006f53044130000002ab905254000000892a148900000047ca02254000000b0220421⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_264 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_264 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_288 : List Row := [
   ⟨10000381003,104480,22,0x3668e2348000001352188cb000000e40be06540000012aa77e6e00000026a95df24000000ccaf7573000000bff8d9b04000000bceb527f000000222c52cfc00038ae3e73e2100000021fb4cb7c000748c4e4fd0600000053f83f3300000012d66e83800000038f9b5db82d0536cbaccc610000003cf8a93b4000001636293fb000000524c1e04800077319e07261000000879c18f3c00000110644773⟩,
   ⟨10000411033,104480,21,0xf3af82950000006f9bdf080000000f3e574ec0000002ea957028000001492d58c7000000207ad61d800000113f325b30000002fd9b2fbc000000aba6c8380000004f59ae2d8000000b9e2acec000000798a2aa24000002692aaa7900000067292574c0000007fac88b1000000281b1e6c80000041dac1ced0000003939851900000018be20f3b0000004d1882f20000000ec280a39⟩,
@@ -1632,12 +1388,8 @@ private def rows1_288 : List Row := [
   ⟨10000302463,104480,31,0x114a992280000004a7963aac00000289a38b570001c65749e249000000093a187af00000026785f814000000ef2b742200000020c8cdfc400000117e92921000000648b49d2c00000238a725200000006c59472f800000080e915390000003039bbcbc000001e1aeeb58000209af8cbacdc000001516acf28000000b84babdb8000000caacae7c0000002c7a2b828000000e12cac040000005379a69c8000000e4ec89e50000004b5821da000000104e6852600000121499d8f8000000f3a664900000003208929880000011b6e1a9200000022ea8370c000000a2ec04ef⟩,
   ⟨10000332493,104480,33,0xfda395f100000023f9dff9400000151637a7f00000077ca5d6ec000000bb6549e00000001fdccfdd000000604713c8500000022e84ed5800000345f33a2f00000063bccc43800000162252a7b00000088aa3f270000000c9a8f35800000050fa31bc40000014ea4bc5800000058192c58c0005dbe7e4ad9200000028b82a33c000001e1689faf00000035c8a41e8000535ac628ed60000008fd9a2690000000e96a88e700000022a81eb3c0000024e2a53620000002cca92a100000013eac451d000000350a906a4000000fef23ed400000049188e480000001442232f80000008e1884d8c000000bf620317⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_288 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_288 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_312 : List Row := [
   ⟨10000454923,104480,29,0x18be18d920000007689614b8000000b3f1839f00000022495f83c000001636979290000003bcb521b8000001fa6b3c5a0000008fd94def8000000aee3291c0000003f5a43d3000000453ad0bae000000428bc0ee0000000b5730271000000281abc7a4000000e120eeb60000002edab86ec000001f4eabf97000001d8dc2a3e8000001e4b289bb000000603899ff80000016ba44e6c0000002e8c12134000000ec20425f000000465a8f48c00000107e434fc0000004f1c8c260000000a2222aea0000002038891e400000231aa103f⟩,
   ⟨10000004473,104481,24,0x3178e497800000129e38b1f000000ec3cdab58001f96be636378000000311ad74f40000008867466a000001089950a2400037d9ba53e5300000048ea4f1f80000017ba53be600000022a8bd4640000033fb0e350000000792cb206000000097a2bd8a000000294a2cc48000000f6a0a65900000022192951400000099e87cd100000038981d0dc000001b6f05b9100000053da0d814000000d470307c0000004faa8b10c0000016a242974⟩,
@@ -1664,12 +1416,8 @@ private def rows1_312 : List Row := [
   ⟨10000341733,104480,23,0x15da978950000007929dbab80000011de162d40000004af8d8b240000007fab42db0000002df84aa30000001a7ed1450000002481cbfd1c000000f3aee4a20000003789b8cfc00000176e0df9e0000004febb4fe40000010526cc4100000033ca2fdf40000009164ad2d0000009e1926998000001c5e8911a0000015a5b9c46c0000012be452d400000225f89375c0000009fa44b060000002edc917a4000000d062449b⟩,
   ⟨10000371763,104480,27,0x10a2596310000003e9856aa8000000cb695812000000258cd4fa0000000f76334080000005e194b0b8000000bf7124180000003e7b485a800076dc5610a9e000000251842828000003d428fe0b0000001f8b3afe40000009fe0e09e000000492833b340000007f66ccf60000002df92cf940000011d28ac5f0000003fb9a5014000001292a7df900000036c99e730000000d3a869880000003cf890c3c000002006e42740000002d698fc280000011d242b9c0000bb616a85b6400000089ee07f7⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_312 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_312 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_336 : List Row := [
   ⟨10000381213,104480,28,0x4d18e5958000003b3e36eeb0000006bcb5521c000000962f4f3b0000002e4851120000000df6140ef0000002eda5007800000088ab2b64000000441ac5968000000aba103170000004a68b07a80000024e30ae23000000470c2b62400079f6422a9a80000002ab8a71dc0000013b2499d90000003628245dc0000015ca88be50000002eaca252c00000157b278ab0000003cec9359000000085a024020000206a5807474000000eaae0f0300000038988324c000001526e0a280000005408821500000014ae800bd⟩,
   ⟨10000501333,104480,25,0x88a18159000000213c604b8000000836d43c80000002abbcdbb4000000b66730f30000016c4c4bec400000297a71b2c00000139bcc6698000000e8a2f6b50000004d68bb9800000011de8bc42000000294c2c6b00000007e22925c000002b7fba35c800000081e087c60000ff5e589f4d00000024fa27d1900000030f99e8a8000000d3b279310000faad5c1d934000004382669b50001a4920915b54000003b66c4305000000885c90a3c00000273a024e3⟩,
@@ -1696,12 +1444,8 @@ private def rows1_336 : List Row := [
   ⟨10000237993,104480,25,0xe9658586000000227be15cc0000028e2778cb0000002e88cd008000001b1a71f31000002759b47a3400000104ed0d2800000054b9c2f18000001b0a7054a00015096e837f5c0000008baec5b800018cd8ca301a80000010a62a6780000002139a0cd000000230207097000000254a17ce0000000b9f25e0e000000288993608000000b26a466d0000001fda0f100000001e2e22bff0000103708076d8000027e0601b4c00000054f985d0400000081e60297⟩,
   ⟨10000268023,104480,28,0x317be3470000000b1f1766d000000263a5d698000000d8ad72d5000000cc9cd5f140000017d2953190000002c9a5478400000238614b6b00000042e8d257c000000f3a32a9f0000006899c30dc0000007f730a430000006418c2000000000a2f2e3940000003f5ab3630000001c12eb73d0000007f492c9a8000000e126aa990000001f88a0e3c0000016ca055020000003b6893ce40000010b20430300000020c88fa680000010be8368000000023488a91000000210f21c31000000957886c7c0000010be60cd5⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_336 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_336 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_360 : List Row := [
   ⟨10000427413,104480,31,0xe8a3707b000000378859e04000000ea255ecc0000002c7ad5d80000018422347fe000000bfa8d0a74000000d0613985000000dc8b4ca7c00000a1429223a0000004c2947c64000006bab30e6b00000053093ebb000000129aaee3b0000003c68347640000008326c2dc0000002138aeb64000000f6a09fe70000006c6c27c0800000088629d130000002cf8a52000000012ab2842500002ff1b81ec740006830f6276070000004afa9c034000000aaec6f4b0000002668199d8000001187065680000042f580ede8000000e6e63ad00000004f1c89b340005f09a26032d⟩,
   ⟨10000457443,104480,28,0x23c3a63f14000283ed6784ab00000054b860a1c000000fda574f900018493485b95c00000159e9630d000004da2b57f2c0000017971507400011c31c9d305400032a23e745ef0000006c6b5075800000157a541820000003fbb4b16c00000142671b3400000065dcc4a980000009622fd3000000021fc3b644000000be60d9e400000028dbb1f6c000000c5f2c1bc0000002d5aac45c000000fb6484650000005ab916164000000a2a63ae10000b80eca0e580000000836a389300000032a88ccec000000a4e01055⟩,
@@ -1728,12 +1472,8 @@ private def rows1_360 : List Row := [
   ⟨10000348873,104480,30,0x27e9645000004f14aa98af80000002709e10b40000062fe75f22000000267951ebc0000021827402700000037e84807c00000113e9147a00000025184314c0000015b22fd210000008439bc3e00000014260eef60000001fac353a8000000cca2d0060000005769305d40000022decadf900000029792a6e40000007fac9cfc00000034eb253300000013ee485b600000024ec979cc000000a2ac4ee700000028b90d8bc0000014eb0302e0000171d490be8c0007f389e019a80002063a598291000000155660a000000006128019d8000000b92a01a5⟩,
   ⟨10000378903,104480,31,0x4456b9037000000afbc622d4000265d9237bd30000004fa95d344000000b2a17236000000923856b580000048be32db60000004569480b800000138e11e9400000212acc7184000001f66317e60000002d9b43ff40000043832fa9b0000001fe8be31400000114aedd7e00023af4b8b5ff00000009c20c197000000906baea380000007fa8a9ee000000a85ca9ad000000080e29ab300000045fa1bdcc00000b8eac5d4d000000495911bb0000003422a45ec000000a5b98e94c0000024828304900000037b80c09400000133662c7b000000366a07784000000a16605c2⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_360 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_360 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_384 : List Row := [
   ⟨10000473823,104480,31,0xb02f92a30000004659638080000007e2189e20000002dfbd9c1c00000c6cef50470000e256c9513e8000001532b18c60000002bb94403000000080e4faa60000005409be3680000010beaf3300000010cb83afd000000266eae71e00015e8058b700c000000aba2db9200000047a92d0dc0000023ea8a7d70000004f582613c000000f86c793200000049191c7b800044a8d2e63fb00016cf82897eb000000231aa53e100000027098e83000000084e033d500000053780c01000000168e62e2d00000063990abe0000000f86c144b0000004fac84c54000000b5b004d1⟩,
   ⟨10000503853,104480,28,0xb03be46b000000268af897a000003285bdceb800000087ef6c500000005ae8d64d0000000f1b3537200000037ecd4c98000001f2a73de400000058dc4d6c000000113ed1319000002a9cac302c00000162a303a90000003159405180000009c26df5b0000002939b4fc40000007ea0d39700000048eaafc800000016222b8bb0000003e9bac8340000009facaf4400000053f9a5f140000011c2c8e8c0000001f8b2301c000460552284ca000000329c18b58000009b06659300000003a78861a4000000da640caa⟩,
@@ -1760,12 +1500,8 @@ private def rows1_384 : List Row := [
   ⟨10000245133,104480,25,0xaaed83fc0000005559ddd58000015ba2161020000011cabd3a54000000bf612a290000002abbc2de00000007ea30ae1000173f75a411280000009ab2ef2500000051e93aa040000009528d61a00000035cc344cc000000aa2acf3500000022e831338000000a132b6ef0000002639ad10c000000da62aad4000000288ba92dc00000143f08df3000001491921b2c00000114a457cf000000dc1b944cc000000cca2391600000172b98d518000001312c1156⟩,
   ⟨10000275163,104480,22,0x1bdbc6c6232c00000664af8194000000567ad66a800049ee96940cd000000366ccf428000010a9eb28fa0000002948ca368000001cb2b17cb00015c78c83da680001173824ea2100000039bbae514000000f3e4b8090000003038aac8c00000204b2a19a0000007dd8a7c640000008930916c000000311821d44000001bb6868eb00015a96ec96c28000000bce2275000000037b98669800000081ee159f⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_384 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_384 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_408 : List Row := [
   ⟨10000397593,104480,29,0x12aa3931a0000002048e3118000000b66d743f0000013f7bd9bcc00010f51a15f470000009efbcf15c00000252e73c500000003ddbc94a8000000c0ef14af00000035dac2fb8000000ec2f0bbc0000004fec3e8300000016ba2f3800001f813b9b94c0000002726cddb2000000c53ab6530000000a36eb3ee00013046fa9ec60000000f7685cc50000002168138500000009fe24c2300000020789254c0000015ca642ba00000294090f33800053264ec2bbe000003d2580ae5c0000067fb213510000002c0802c840000014c60026f⟩,
   ⟨10000427623,104480,34,0x254b6547c00004860a39388000000e5bc62d0000000153eb84ad0000005608db7c000067089e3686000000055a9d578000000100a14c9e00000027e84bbfc000004ae6929b20000002219c2a880000009268ec0c000000317bba3900000015da0e3830000007138b4344000000a360cfbe0000002ab8b39dc000001af2ace370000002f9aafb380005bfbaa2bcf40000005e1ca7dd0000000caae9ded0000008289a71a8000001046283ff000000bca9a088c00000097a06beb00000080789adf8000005d4605f2400000044d895ebc00000099e0304900000053398a890000000d0a21fdf000000617b042ec00000104260253⟩,
@@ -1792,12 +1528,8 @@ private def rows1_408 : List Row := [
   ⟨10000284403,104480,33,0x8fe983620000002eab5e534000000ef2d77b20000006e69d9c5400000159e15bc0000000326bd64a8000001556552b400000037d95191c0000009c213b64000000b0cccd380000000f3a328810000032f9b444d80000015cecfb45000000350bb88c800000087eed7910000002e49b17ec0000019720ac4d0000009f9c2b1040000008128a65e0000004c7aa68c4000a736d24947d000000324a21050000000c92e7f3000013f2c8b13b540000008aaa48ec0002beab8991f88000000c2e444d8000000342b0d348000000eda427d50001404b68085f00000015e2e15db0000002cf884f40000005ba64034c⟩,
   ⟨10000314433,104480,26,0x3208603a8000000c8e776710000002dfad9824000000c7ab61a600000063b952348000000baa736de0000002139c8164000000f9ed1f6900000114ec44e200000012be30f0c0000001f89425e8000001f462fe5800000030f8bec0c000000cca4f2b100000045293aca000000117eee13b000000203c384bc0000016462c16400000139acaa5080000021ce49ead000000281ca3ba000000113606f530000006ffa9204400000083682b780000001f8988d980000017eb01385⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_408 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_408 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_432 : List Row := [
   ⟨10000380499,104480,31,0x13fa39248000001782ce13a80000007f73702700000037e9db20c0000035f6555320000004f185175c000001337132d80000007ca94c754000455faa31c590000002d9945374000000caa50bba00000037dc3f27400000349a2fae800000034183d6c4000000902aeda8000000308cb9c3c00000bada2da900000002d38ac3d00001072764a0b10000001fd823d2800000143e47bb100000027081e54c0000007e2276410000003f0a19af8000000dfac53990000002b2c9120c00000159e63d2500000174290b4600000016a2622e9000000ced906b6c000000aa320584⟩,
   ⟨10000500619,104480,22,0x20db651740000013c6b5ceb0000001f89d176c0000015323452e0000002fd8c1c38000000c1a6edee00000026a8b7c8c000000fb60c8710000003e78b110400000156a2b28e0000002709aae340000014ea6a4a600000046d9a6fd8000000b3ec968a000000542aa2ea4000000eda286aa00000021fc2037400000b33e679d40000002bba9bd4c000000d0ac6b330000002dfc17c5c00000089f2277b⟩,
@@ -1824,12 +1556,8 @@ private def rows1_432 : List Row := [
   ⟨10000308889,104480,38,0x1ad6788623b80000011de383f90000005799ded640000050ba97ad40000002e5bd79f8000001043152c80000003209d0e70000000a5ed4276000000356acffe8000001736335ba000001dac9cb1f80000011ba52c05000000275843ce0000000b4e10e3400000050fb40e480000009aa901a00000002858c03b00000028b22f0bf0002a85d0bba1000000009462e7770000003a89b73b80000010d2ad68400000062d9b00800000009266bc6c00000081cb2e4cc00000472a0ab1900000058d8aabc0000000a4e8900a0000001feba06fc000000c22a708a00000040a999cbc000000be6866d7000195164896730000000c2e658710000005a8c122c00000014de8479300000021fc109c400000130a21f0e⟩,
   ⟨10000338919,104480,38,0x369ce58d8000000d42d7dfc0000003a7b5dc3c0000014ded543300000038fa52448000000baad44d8000000812a4fe5400000438e533e000000047cbcaae8000000a2a128dd0000003f68476ec0000015dab0c4900000022ac4029400000192b0fece000000710b3d7c800067bb666eaf60000ccd47bb95b00000019228dd72000000b1c834084000000d0a6cf3d0000002409b1d3c000000a222a55f00000040a8a8fb80000015e268749000000842a1cccc000001a020654c000000672997f8800000159e059cd0000009f9b15a480000007eaa463a000000a82890d40000000c2ee2b430000003b08094fc00000107e619dc000000342b865e8000000caa612a0000000518883dac0000009d600adb⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_432 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_432 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_456 : List Row := [
   ⟨10000461349,104480,15,0x34915a1943c0000002079e3c90000000bf658d8f00000030f951050000001c2e136e600000042fbc6af40000012aa8d89e0000004c7833c0400000159eea50400000065ca9f6c40005b067227d8a0000004a7a1aaf00000016ae054a4000000326b1340c000001c5e80873⟩,
   ⟨10000010899,104481,26,0x4ecb5c7580000010e296de1000000d7d953490000000b4f14cc70000002709cf198000000ea33352300000037bbcb3d8000007246714230000004078c0930000000c226fa7e00004db659bc8b40000008c64e08e000276893bb6588000001f5a690e000000129381e774000000c8206ff800000040ab124c80000013fa4460a0001b062da8f85c0000008d20386000000025480966c00000150a219020000001fe804984000016ae6811b70000008c090355000000084a608d9⟩,
@@ -1856,12 +1584,8 @@ private def rows1_456 : List Row := [
   ⟨10000315819,104480,23,0x80e1922700000078386417c00000135ab82e50000002c98dc1cc0000008929265b000002603bc8720001cabe62116f6000000332a44ad800000152650c42000000297bc0bd40000021470ff660000003c583e39c000001f664df9800000027fb34450000000f6a2cfe10000005b7c2d7300000180260a9830000002218a9654000000c9a08e2d000000293816824000000bce24a950000eaf8d905d7c000000c4700267⟩,
   ⟨10000345849,104480,22,0x20d965358000007b9eb8fa30000005918e310000001526e3833600055c0dfbdfb740000008c6558dc0000006909cdd4c0000016a271d410000003a284554c0000027866c3610000001fe92de600000013366ab9800000501cc28460000000b9e687a4000000221a21550000001a0267e8100000047081722c000000e6ea49ad0000004f1a90360000000f9a83d51000001976c8a4240000010428216f⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_456 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_456 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_480 : List Row := [
   ⟨10000447069,104480,32,0x378863ba4000000a4e584e500000051085f3a4000000a0717557000000297adb110000002f4a5453f000000540bcc71c0000007f672ea900000020c8c2e04000000aca909c50000004fbb418d800000115ab06100001a3bd093ed30000000fa60e8d90000003a8bb9ffc000002acaadad20000001fdbb6568000004d662ba220000002cf8a5a080000009aa68f780000001fd92357c000001d6e671950000002609974380000027f2a56880000005e5b917bc000000836641340000011f1b0d77c00000126a63062000000986b8b60000000113e8164100000059f9029d8000000aae404d3⟩,
   ⟨10000507129,104480,28,0x1fe8e022400185283237085000002021a5bed8000001b7a16c4b0000008c6a57140000003902b56e10000002248d2294000000926116410000004e3c450a8000000b262d02d000000212a2e8f400000150a6a0fd00000046daa6f200000034f6c92c20000005409a065c00041dae307fbd0000006ea91e888000000b26473d8000000fc2a9cca00000010d2265ae00000020dc9794c00000214a04a840000003bc88ebfc000001772a177c000000d58c833fc000000c5f20bd80000008d0881c000000011c20044c⟩,
@@ -1888,12 +1612,8 @@ private def rows1_480 : List Row := [
   ⟨10000248409,104480,30,0x8488e37500000009825891a0000002549e06dc000003c0eb4d410000002348534fc000f84e321378300000041984c938000000d72b2da00000002d5947e18000000d9b106e4000186b278beb48000000dbeaea5400013a55f8337d8000000f1accc09000000224ab23b400000117e8c329000000207a2fccc0000020d30b6720000003abc2115c000000d9a27a51000000533c9e3140000018820720900000044d99a2a40000008122624d0000002b2c16128000629d1a24aa2000000452c0f75800000094643cba000000311803aa0000006a2e4075c⟩,
   ⟨10000368529,104480,21,0xaa257e2b0000002c78dd638000000bb73754400000032a9dbff40000008aa54b8c00018915f94beb800000101e32cdf00000027f9c1f6c00000124ab00eb000000db283ffcc000000cca8fba700000022a939fa40000009fe0d62300000035da2fa7c00000cf828884800025748d81c078000001b0f26d550000006c2b187280000010a204fde00000051881025800000231a4301a⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_480 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_480 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_504 : List Row := [
   ⟨10000490959,104480,31,0x446217e3800000044d9cda6c00000153eb2b7e0000002c7ac622c000000f6a710fa000000251c3c01c0000032a20ed450000004a68375480000008860d80d000000bf9a3510000000120e6d1e4000000549b33c18000001ff62c1b40000002bb92bf2800000138eeae0b000000260aa8f98000001e8e88d740000004f78a0940000000bb62815a0000004f781f74c000000812277a000000049a89d004000000a5206e7600000035d819618000000a2e2513c00000039390b4300000008aa029eb0000003b0b89c3c00000215e2248400000047798833c00000088a80d3d⟩,
   ⟨10000010479,104481,32,0x3a8964258000001286b8895000000410ce0d58000000aae36e1c0000008b785a684000000962368fd0000002589d501c000000a227373a0000002a89cb0d800000110631fff000000a17ac5a5c0000011baf03e70000001fa9be1ec0000015ce0f4bb0000004cd8b7db400000167eedb2000000025e8b37440000080360c7ad000172031ab19cc0000012ee4c57c00000059f8ae8400000007ea2b1c90000003e9aa9f300000007ea2922100000022a9a439c000000f9b07d5400000049299e984000001606073990000002cf89957c000000cfea2bfa0000008acb09e600000012b22140c⟩,
@@ -1920,12 +1640,8 @@ private def rows1_504 : List Row := [
   ⟨10000257649,104480,35,0x176e598020000005b28e211c0000015e21795d0000003938dde5800000251e774400000003568d848c000000aca95d4d0000006fe852b0c0000008321491f00000048284ac8c000000fc2516e10000002858448800000013360fe210000a9e9e93ad8c000594a4e0e32c00000020d9b79d40000008d2ad7ef000006f309b25180000025be4bd24000000221924dd8000000d46884560000001fec1fe2400000882e66e5a0000001fe89ac5c0000015560581f000012dfe815130000005e52451540001cd2f791405800000083644c940000002e480d2580000009628319d00000054088a284000000b1e81fbc000000567884eb000000091600799⟩,
   ⟨10000287679,104480,35,0x64308a180c6000000324bdceec000000f16d6daf00000021f858c6c0000019071506c0000005bd84f91800000aa1a3247c000000303948504000000ba210c26000000579cc30940000060463021500000054983c2300000007e26ef3b000000baebb61d000000120a6c63200000034eaadaa000000085aeb4650000002e8aab7c0000000d9b2aa6f0000001fe827624000000a22e9ca500000027eb26e2000000160647f4800000277db1a7e8000001af326161000000203996e0c000000a160481c00000085280d6ec000000a1222c0300000042e90a6cc000001e1ae26ad00000022e806ec4000000c5f00e930000002c7a03314000000d4280487⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_504 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_504 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_528 : List Row := [
   ⟨10000382599,104480,28,0x275ae516c00000147b3944c0000001fa8e495400000100b387750000001fe85beec000001136161ca000000e90c550c80003601de94cee000000263ace684000000f3a713bc00000070b9c378c000000832700420000002139bec64000000b664f86d000000221ab893c000000fd66b25c000000315a2b4f4000000bce8a37000000027e8a8908000000c5e0a06106e558f33b21a0000000fa7e281770000015d2c1e6040000008fe86a4300004e8c3891e700000011d261c9500000023f805d7c00000435ea0506⟩,
   ⟨10000412629,104480,24,0x2cc95c524000000b6735e280000002979cf3200000012aa12fdf00000048384b98c000000886d2a4f000000285849430000000be67119900000022e943470000001046cdf050000009e1bb3298000000aa24af5300000156e829790000000a16aa557000000696ca5f08000003442e944e0000004af999a180000143da257840000511df893350000003cda44345000000c53b8d2e400000104f231380000003aa988744003d172c7219a8⟩,
@@ -1952,12 +1668,8 @@ private def rows1_528 : List Row := [
   ⟨10000297129,104480,29,0x16221934200000047c95f9c800000683214b960000004afa529ac000000ccab49eb0000006719d22f4000002aca526160000003ddb48c08000000886116cb000000573843e30000000c0e50b720000009e193cdf4000000a126f19e0000009ff8bc21c0003fc8f60e4fc0000f7f2293595c000720d0a6d153000000369ab36b40000014924c6e3000000378c2753000000093a48e040000002df99e048000000da66664e0000001fd915104000a5df220540b000000407891c78000000aca026d700000044f8863400000008ff2029d⟩,
   ⟨10000357189,104480,29,0x81ed8f34000000284c62ff000000153318aa4000000245854068000000eae141f2000000d58aca7c4000000c9211e0100020838ccc29e4000001e9a10a1c0000003bc8bfba00000008932ee0000000044fabb450000001b460e5ea00000097e9b8ee4000000be64dc2c0000004389ae5680000014de0a00e00018c68a8a501c000000fd6a82f2000177945c9e4a80000045ef2712c00000022eb9c2e00000015b26655f000000ae6897760000000c47049cf000000267b0d248000000de242dc700000020d9029580000011de406d9⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_528 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_528 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows1_552 : List Row := [
   ⟨10000419559,104480,23,0x5cc15219589000000477b646140000014fe764c6000000a5bb567540000013eb3493a0000002ea8d02cc000000f9eb382000000111084bd2800000b2eb31370000001f04cba83c0000067fa8cd0a000000bcfab07ec0000010bee8e7f0000002d59a362c000000b9e08c3500008d91aa1f0f0000000baa06e35000221cf98156540000013b2053c4000000510914be8000009a36651180000002c09913400000007ea2398d⟩,
   ⟨10000449589,104480,30,0x3a2a6443000000107f17e380000004418dd24c000001e8eb6d4500000021695a65800000120ed64e400000046d858020000000892d4c890000002818d184c000000a0612e410000005098cade0000001042529170000005548442b0000000b66f0fc0000000483cb4fdc000000f3a2b8d9000000294a2c524000000e6e8af020000005339aadc800000104207e19000000204b9f71800000110686b5000000053f895398000000c9a85275000000b1988f3440009461da632b4000000224889e38000000b66c1c53000000315806654000000c7a21785⟩,
@@ -1984,34 +1696,18 @@ private def rows1_552 : List Row := [
   ⟨10000343329,104480,28,0xcc09615b0000000ca6f7c1d0000002ca95bf68000000f6af6363000000492ad89dc00000099af42c4000000384a4f374000001b9b1197500000037d941270000003ce20f1e60001f3131837064000000e120dbb70000004aa9322400000016ae8c18e000131f0382fed00000023eb0b7b20000002938aa9b8000000f772a1fc0000002ae9a6788000000e8a48ddb000000207a1eb00000000f9a2520d000000402c87cc800000135201b7c000000cd890625c000000b4e00b23000000428902220000000e4ee02ac⟩,
   ⟨10000373359,104480,18,0x342c5c2700000035c6349df000152114b4c110000001c2e327160000006ff84909c000000f9a704050000001fdc363b800000153e2a534000003b4f8a7e1400000bf2b29a45000000d268218480000027022821100000032a99fe34000000b66a6b0f0000004c4c9881c000000d7621aae00000024980216800025fe62e07e4⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked1_552 : CheckedRows 100000000000 510510 10000000000 63338216280 xs1 rows1_552 :=
   checkedRows_sound (w := 104481) xpos1 rule1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all1 : List Row := rows1_0 ++ rows1_24 ++ rows1_48 ++ rows1_72 ++ rows1_96 ++ rows1_120 ++ rows1_144 ++ rows1_168 ++ rows1_192 ++ rows1_216 ++ rows1_240 ++ rows1_264 ++ rows1_288 ++ rows1_312 ++ rows1_336 ++ rows1_360 ++ rows1_384 ++ rows1_408 ++ rows1_432 ++ rows1_456 ++ rows1_480 ++ rows1_504 ++ rows1_528 ++ rows1_552
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat1 : ∀ m, 10000000000 ≤ m → m ≤ 63338216280 → CatGap xs1 m := by
   apply catGap_width (d := 11) (by decide) (by decide) (by decide)
   apply bin_sound (M := 510510) (ps := [2, 3, 5, 7, 11, 13, 17]) (rows := all1)
     (by decide) (by decide +kernel) xpos1 (by decide +kernel) (by decide +kernel)
   exact (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append checked1_0 checked1_24) checked1_48) checked1_72) checked1_96) checked1_120) checked1_144) checked1_168) checked1_192) checked1_216) checked1_240) checked1_264) checked1_288) checked1_312) checked1_336) checked1_360) checked1_384) checked1_408) checked1_432) checked1_456) checked1_480) checked1_504) checked1_528) checked1_552)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs2 : List ℕ := [1, 3, 7, 73, 433, 607, 13381, 37279, 4800307]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos2 : ∀ x ∈ xs2, 0 < x := by simp [xs2]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs2 : List (ℕ × ℕ) := [(17,15),(19,2),(23,20),(29,2),(31,24),(37,29),(41,16),(43,35),(47,31),(53,5),(59,58),(61,17),(67,24),(71,47),(73,46),(79,8),(83,57),(89,77),(97,80),(101,49),(103,47),(107,26),(109,2),(113,4),(127,46),(131,93),(137,66),(139,116),(149,46),(151,143),(157,84),(163,133),(167,128),(173,12),(179,98),(181,147),(191,40),(193,47),(197,126),(199,178),(211,90),(223,110),(227,86),(229,133),(233,69),(239,202),(241,104),(251,198),(257,112),(263,137),(269,129),(271,85),(277,260),(281,243),(283,115),(293,234),(307,148),(311,227),(313,226),(317,179),(331,40),(337,82),(347,24),(349,240),(353,113),(359,151),(367,86),(373,320),(379,247),(383,356),(389,96),(397,260),(401,98),(409,383),(419,252),(421,315),(431,157),(433,150),(439,37),(443,410),(449,144),(457,45),(461,383),(463,406),(467,148),(479,290),(487,389),(491,404),(499,61),(503,57),(509,508),(521,424),(523,363),(541,421),(547,179),(557,58),(563,507),(569,112),(571,397),(577,111),(587,101),(593,348),(599,307),(601,30),(607,423),(613,175),(617,386),(619,255),(631,428),(641,489),(643,542),(647,408),(653,408),(659,239),(661,276),(673,256),(677,456),(683,31),(691,497),(701,366),(709,166),(719,612),(727,564),(733,478),(739,489),(743,151),(751,75),(757,433),(761,503),(769,631),(773,588),(787,311),(797,165),(809,392),(811,670),(821,459),(823,563),(827,234),(829,156),(839,487),(853,39),(857,49),(859,589),(863,503),(877,393),(881,313),(883,552),(887,492),(907,623),(911,138),(919,755),(929,323),(937,550),(941,700),(947,197),(953,227),(967,73),(971,506),(977,498),(983,679),(991,294),(997,889)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule2 : (rs2).all (ruleOK 10000000 30030 4800308) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows2_0 : List Row := [
   ⟨4810891,173,0,0⟩,
   ⟨4820131,173,0,0⟩,
@@ -2038,12 +1734,8 @@ private def rows2_0 : List Row := [
   ⟨4828447,173,0,0⟩,
   ⟨4803037,174,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked2_0 : CheckedRows 10000000 30030 4800308 9999999 xs2 rows2_0 :=
   checkedRows_sound (w := 174) xpos2 rule2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows2_24 : List Row := [
   ⟨4812487,173,0,0⟩,
   ⟨4814797,173,0,0⟩,
@@ -2070,12 +1762,8 @@ private def rows2_24 : List Row := [
   ⟨4802113,174,0,0⟩,
   ⟨4804423,174,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked2_24 : CheckedRows 10000000 30030 4800308 9999999 xs2 rows2_24 :=
   checkedRows_sound (w := 174) xpos2 rule2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows2_48 : List Row := [
   ⟨4809253,173,0,0⟩,
   ⟨4818493,173,0,0⟩,
@@ -2102,34 +1790,18 @@ private def rows2_48 : List Row := [
   ⟨4824709,173,0,0⟩,
   ⟨4801609,174,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked2_48 : CheckedRows 10000000 30030 4800308 9999999 xs2 rows2_48 :=
   checkedRows_sound (w := 174) xpos2 rule2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all2 : List Row := rows2_0 ++ rows2_24 ++ rows2_48
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat2 : ∀ m, 4800308 ≤ m → m ≤ 9999999 → CatGap xs2 m := by
   apply catGap_width (d := 7) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30030) (ps := [2, 3, 5, 7, 11, 13]) (rows := all2)
     (by decide) (by decide +kernel) xpos2 (by decide +kernel) (by decide +kernel)
   exact (checkedRows_append (checkedRows_append checked2_0 checked2_24) checked2_48)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs3 : List ℕ := [1, 3, 7, 73, 433, 607, 13381, 37279, 4800307]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos3 : ∀ x ∈ xs3, 0 < x := by simp [xs3]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs3 : List (ℕ × ℕ) := [(17,15),(19,2),(23,20),(29,2),(31,24),(37,29),(41,16),(43,35),(47,31),(53,5),(59,58),(61,17),(67,24),(71,47),(73,46),(79,8),(83,57),(89,77),(97,80),(101,49),(103,47),(107,26),(109,2),(113,4),(127,46),(131,93),(137,66),(139,116),(149,46),(151,143),(157,84),(163,133),(167,128),(173,12),(179,98),(181,147),(191,40),(193,47),(197,126),(199,178),(211,90),(223,110),(227,86),(229,133),(233,69),(239,202),(241,104),(251,198),(257,112),(263,137),(269,129),(271,85),(277,260),(281,243),(283,115),(293,234),(307,148),(311,227),(313,226),(317,179),(331,40),(337,82),(347,24),(349,240),(353,113),(359,151),(367,86),(373,320),(379,247),(383,356),(389,96),(397,260),(401,98),(409,383),(419,252),(421,315),(431,157),(433,150),(439,37),(443,410),(449,144),(457,45),(461,383),(463,406),(467,148),(479,290),(487,389),(491,404),(499,61),(503,57),(509,508),(521,424),(523,363),(541,421),(547,179),(557,58),(563,507),(569,112),(571,397),(577,111),(587,101),(593,348),(599,307),(601,30),(607,423),(613,175),(617,386),(619,255),(631,428),(641,489),(643,542),(647,408),(653,408),(659,239),(661,276),(673,256),(677,456),(683,31),(691,497),(701,366),(709,166),(719,612),(727,564),(733,478),(739,489),(743,151),(751,75),(757,433),(761,503),(769,631),(773,588),(787,311),(797,165),(809,392),(811,670),(821,459),(823,563),(827,234),(829,156),(839,487),(853,39),(857,49),(859,589),(863,503),(877,393),(881,313),(883,552),(887,492),(907,623),(911,138),(919,755),(929,323),(937,550),(941,700),(947,197),(953,227),(967,73),(971,506),(977,498),(983,679),(991,294),(997,889)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule3 : (rs3).all (ruleOK 100000000 30030 10000000) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows3_0 : List Row := [
   ⟨10000651,2997,0,0⟩,
   ⟨10009891,2997,0,0⟩,
@@ -2156,12 +1828,8 @@ private def rows3_0 : List Row := [
   ⟨10025557,2997,0,0⟩,
   ⟨10027867,2997,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked3_0 : CheckedRows 100000000 30030 10000000 99999999 xs3 rows3_0 :=
   checkedRows_sound (w := 2998) xpos3 rule3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows3_24 : List Row := [
   ⟨10006657,2997,0,0⟩,
   ⟨10015897,2997,2,0x130551a013700000021e6a0431⟩,
@@ -2188,12 +1856,8 @@ private def rows3_24 : List Row := [
   ⟨10019803,2997,1,0x12d62018a⟩,
   ⟨10029043,2997,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked3_24 : CheckedRows 100000000 30030 10000000 99999999 xs3 rows3_24 :=
   checkedRows_sound (w := 2998) xpos3 rule3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows3_48 : List Row := [
   ⟨10001533,2997,1,0xbe640249⟩,
   ⟨10003843,2997,2,0x5728016180000014ea801bb⟩,
@@ -2220,34 +1884,18 @@ private def rows3_48 : List Row := [
   ⟨10012159,2997,1,0xeb3a80119⟩,
   ⟨10021399,2997,2,0x4a4802a4000000366260571⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked3_48 : CheckedRows 100000000 30030 10000000 99999999 xs3 rows3_48 :=
   checkedRows_sound (w := 2998) xpos3 rule3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all3 : List Row := rows3_0 ++ rows3_24 ++ rows3_48
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat3 : ∀ m, 10000000 ≤ m → m ≤ 99999999 → CatGap xs3 m := by
   apply catGap_width (d := 8) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30030) (ps := [2, 3, 5, 7, 11, 13]) (rows := all3)
     (by decide) (by decide +kernel) xpos3 (by decide +kernel) (by decide +kernel)
   exact (checkedRows_append (checkedRows_append checked3_0 checked3_24) checked3_48)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs4 : List ℕ := [1, 3, 7, 73, 433, 607, 13381, 37279, 4800307]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos4 : ∀ x ∈ xs4, 0 < x := by simp [xs4]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs4 : List (ℕ × ℕ) := [(19,18),(23,12),(29,24),(31,16),(37,30),(41,13),(43,40),(47,35),(53,19),(59,52),(61,1),(67,29),(71,32),(73,7),(79,33),(83,18),(89,15),(97,96),(101,92),(103,27),(107,33),(109,45),(113,80),(127,55),(131,44),(137,20),(139,15),(149,29),(151,115),(157,125),(163,27),(167,37),(173,133),(179,90),(181,179),(191,81),(193,139),(197,19),(199,69),(211,117),(223,177),(227,192),(229,156),(233,100),(239,40),(241,77),(251,115),(257,188),(263,39),(269,150),(271,5),(277,276),(281,130),(283,90),(293,31),(307,99),(311,178),(313,179),(317,197),(331,236),(337,322),(347,328),(349,281),(353,152),(359,30),(367,113),(373,326),(379,126),(383,66),(389,326),(397,62),(401,336),(409,215),(419,212),(421,390),(431,136),(433,289),(439,28),(443,415),(449,299),(457,379),(461,131),(463,269),(467,201),(479,327),(487,338),(491,457),(499,121),(503,388),(509,479),(521,454),(523,329),(541,343),(547,461),(557,200),(563,361),(569,107),(571,460),(577,312),(587,75),(593,160),(599,159),(601,426),(607,132),(613,443),(617,59),(619,15),(631,285),(641,255),(643,221),(647,24),(653,24),(659,518),(661,94),(673,213),(677,664),(683,42),(691,517),(701,104),(709,260),(719,36),(727,247),(733,718),(739,420),(743,140),(751,402),(757,70),(761,522),(769,399),(773,171),(787,759),(797,291),(809,261),(811,755),(821,27),(823,372),(827,257),(829,253),(839,78),(853,203),(857,507),(859,641),(863,588),(877,539),(881,433),(883,448),(887,342),(907,90),(911,544),(919,585),(929,19),(937,804),(941,484),(947,123),(953,630),(967,630),(971,144),(977,604),(983,676),(991,950),(997,932)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule4 : (rs4).all (ruleOK 1000000000 510510 100000000) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_0 : List Row := [
   ⟨100126441,1763,1,0xa426203fc⟩,
   ⟨100246561,1763,1,0xba2c0513⟩,
@@ -2274,12 +1922,8 @@ private def rows4_0 : List Row := [
   ⟨100502971,1762,1,0xd428021f⟩,
   ⟨100052521,1763,1,0xee620316⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_0 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_0 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_24 : List Row := [
   ⟨100114891,1763,1,0xa2a20652⟩,
   ⟨100204981,1763,2,0x31e880e5c0000020e680106⟩,
@@ -2306,12 +1950,8 @@ private def rows4_24 : List Row := [
   ⟨100389781,1763,0,0⟩,
   ⟨100479871,1763,1,0x89e20345⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_24 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_24 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_48 : List Row := [
   ⟨100098931,1763,4,0x275a01960000000b666039f00000038fa80d2800000081260002⟩,
   ⟨100128961,1763,0,0⟩,
@@ -2338,12 +1978,8 @@ private def rows4_48 : List Row := [
   ⟨100493941,1762,1,0xdf6404b2⟩,
   ⟨100043491,1763,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_48 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_48 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_72 : List Row := [
   ⟨100135891,1763,0,0⟩,
   ⟨100195951,1763,2,0x293c019d4000000e3e40318⟩,
@@ -2370,12 +2006,8 @@ private def rows4_72 : List Row := [
   ⟨100510111,1762,0,0⟩,
   ⟨100059661,1763,2,0x48e8006b00000007fa2016e⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_72 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_72 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_96 : List Row := [
   ⟨100062181,1763,2,0x45eb01418000000c22a048a⟩,
   ⟨100182301,1763,0,0⟩,
@@ -2402,12 +2034,8 @@ private def rows4_96 : List Row := [
   ⟨100496461,1762,0,0⟩,
   ⟨100046011,1763,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_96 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_96 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_120 : List Row := [
   ⟨100085281,1763,4,0x461b8198400000296ee063b0000004f5b00ec000000138e0030a⟩,
   ⟨100145341,1763,1,0x8ba4061a⟩,
@@ -2434,12 +2062,8 @@ private def rows4_120 : List Row := [
   ⟨100480291,1763,1,0xba240033⟩,
   ⟨100029841,1763,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_120 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_120 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_144 : List Row := [
   ⟨100120897,1763,2,0x3e79819a80000009d660595⟩,
   ⟨100180957,1763,0,0⟩,
@@ -2466,12 +2090,8 @@ private def rows4_144 : List Row := [
   ⟨100005397,1763,1,0x234e2011e⟩,
   ⟨100035427,1763,2,0x27eb81638000942ccaa0269⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_144 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_144 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_168 : List Row := [
   ⟨100102417,1763,1,0x89066053d⟩,
   ⟨100162477,1763,1,0x1906a049e⟩,
@@ -2498,12 +2118,8 @@ private def rows4_168 : List Row := [
   ⟨100478947,1763,0,0⟩,
   ⟨100028497,1763,1,0x95220529⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_168 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_168 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_192 : List Row := [
   ⟨100125727,1763,0,0⟩,
   ⟨100245847,1763,2,0x515045980fbc000000a2e2026d⟩,
@@ -2530,12 +2146,8 @@ private def rows4_192 : List Row := [
   ⟨100467607,1763,3,0x14c700621000001086980d80000001516a0206⟩,
   ⟨100047187,1763,2,0x5318012b4000001352201ed⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_192 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_192 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_216 : List Row := [
   ⟨100109557,1763,0,0⟩,
   ⟨100169617,1763,0,0⟩,
@@ -2562,12 +2174,8 @@ private def rows4_216 : List Row := [
   ⟨100389067,1763,2,0x227981584000000baa60227⟩,
   ⟨100479157,1763,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_216 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_216 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_240 : List Row := [
   ⟨100061257,1763,2,0x9abb813b400000159e80099⟩,
   ⟨100121317,1763,3,0x5846804f900000105880075c000000da6800e0⟩,
@@ -2594,12 +2202,8 @@ private def rows4_240 : List Row := [
   ⟨100396207,1763,0,0⟩,
   ⟨100486297,1762,1,0x3d8e40071⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_240 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_240 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_264 : List Row := [
   ⟨100098217,1763,0,0⟩,
   ⟨100128247,1763,2,0x3b6a014e0000000b2a20445⟩,
@@ -2626,12 +2230,8 @@ private def rows4_264 : List Row := [
   ⟨100472437,1763,0,0⟩,
   ⟨100021987,1763,2,0xe2ab00cf0000000e2700106⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_264 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_264 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_288 : List Row := [
   ⟨100064743,1763,0,0⟩,
   ⟨100124803,1763,0,0⟩,
@@ -2658,12 +2258,8 @@ private def rows4_288 : List Row := [
   ⟨100381213,1763,2,0x31e9818b4000002686201a6⟩,
   ⟨100471303,1763,2,0x25e9019ec00050d116804c8⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_288 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_288 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_312 : List Row := [
   ⟨100083223,1763,1,0x147ae00ca⟩,
   ⟨100113253,1763,1,0xf3e20226⟩,
@@ -2690,12 +2286,8 @@ private def rows4_312 : List Row := [
   ⟨100478233,1763,0,0⟩,
   ⟨100027783,1763,2,0x27f8815540000015e600109⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_312 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_312 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_336 : List Row := [
   ⟨100127323,1763,2,0x3aab81080000000836a024d⟩,
   ⟨100187383,1763,0,0⟩,
@@ -2722,12 +2314,8 @@ private def rows4_336 : List Row := [
   ⟨100011823,1763,0,0⟩,
   ⟨100041853,1763,2,0x3e4b01360000001292003f3⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_336 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_336 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_360 : List Row := [
   ⟨100074193,1763,2,0x366900a3c000000fef001be⟩,
   ⟨100164283,1763,0,0⟩,
@@ -2754,12 +2342,8 @@ private def rows4_360 : List Row := [
   ⟨100388353,1763,1,0x4b7a0035f⟩,
   ⟨100478443,1763,1,0xc2260519⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_360 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_360 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_384 : List Row := [
   ⟨100094563,1763,5,0x113e6067c0000002cf90132c00000081ea02dd0000003e7b80b2000000192a0007b⟩,
   ⟨100154623,1763,1,0xb3e206b3⟩,
@@ -2786,12 +2370,8 @@ private def rows4_384 : List Row := [
   ⟨100489573,1762,1,0xf3e0063c⟩,
   ⟨100039123,1763,1,0xfd6e0295⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_384 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_384 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_408 : List Row := [
   ⟨100071463,1763,2,0x578880754000000b9e60188⟩,
   ⟨100191583,1763,1,0xe2640065⟩,
@@ -2818,12 +2398,8 @@ private def rows4_408 : List Row := [
   ⟨100505743,1762,3,0x14de402a300017cac6a0075800000300e80185⟩,
   ⟨100055293,1763,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_408 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_408 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_432 : List Row := [
   ⟨100091329,1763,0,0⟩,
   ⟨100181419,1763,3,0xc2e60451000000275980c4000000104e40047⟩,
@@ -2850,12 +2426,8 @@ private def rows4_432 : List Row := [
   ⟨100463239,1763,1,0x13470014c⟩,
   ⟨100012789,1763,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_432 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_432 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_456 : List Row := [
   ⟨100105189,1763,1,0x84e60663⟩,
   ⟨100165249,1763,1,0xc82a05ec⟩,
@@ -2882,12 +2454,8 @@ private def rows4_456 : List Row := [
   ⟨100444759,1763,1,0x9fe003af⟩,
   ⟨100024339,1763,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_456 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_456 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_480 : List Row := [
   ⟨100151599,1763,2,0x20ca00e7c00000081e2027c⟩,
   ⟨100211659,1763,0,0⟩,
@@ -2914,12 +2482,8 @@ private def rows4_480 : List Row := [
   ⟨100431109,1763,1,0x2e4ec00d7⟩,
   ⟨100491169,1762,3,0xc7a803730000004cda006a4000000dfa4018f⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_480 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_480 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_504 : List Row := [
   ⟨100077679,1763,0,0⟩,
   ⟨100137739,1763,0,0⟩,
@@ -2946,12 +2510,8 @@ private def rows4_504 : List Row := [
   ⟨100509649,1762,0,0⟩,
   ⟨100059199,1763,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_504 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_504 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_528 : List Row := [
   ⟨100064029,1763,2,0x2278018dc000000fee4021a⟩,
   ⟨100124089,1763,0,0⟩,
@@ -2978,12 +2538,8 @@ private def rows4_528 : List Row := [
   ⟨100495999,1762,1,0xa2a60688⟩,
   ⟨100045549,1763,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_528 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_528 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows4_552 : List Row := [
   ⟨100077889,1763,4,0x231a01b1c000000f9e0064c000000a5e900b0c000000d9ac020d⟩,
   ⟨100198009,1763,2,0x4fe881ae00000010b260679⟩,
@@ -3010,34 +2566,18 @@ private def rows4_552 : List Row := [
   ⟨100477519,1763,2,0x293a81b740000009164016c⟩,
   ⟨100027069,1763,1,0x1967620135⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked4_552 : CheckedRows 1000000000 510510 100000000 999999999 xs4 rows4_552 :=
   checkedRows_sound (w := 1763) xpos4 rule4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all4 : List Row := rows4_0 ++ rows4_24 ++ rows4_48 ++ rows4_72 ++ rows4_96 ++ rows4_120 ++ rows4_144 ++ rows4_168 ++ rows4_192 ++ rows4_216 ++ rows4_240 ++ rows4_264 ++ rows4_288 ++ rows4_312 ++ rows4_336 ++ rows4_360 ++ rows4_384 ++ rows4_408 ++ rows4_432 ++ rows4_456 ++ rows4_480 ++ rows4_504 ++ rows4_528 ++ rows4_552
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat4 : ∀ m, 100000000 ≤ m → m ≤ 999999999 → CatGap xs4 m := by
   apply catGap_width (d := 9) (by decide) (by decide) (by decide)
   apply bin_sound (M := 510510) (ps := [2, 3, 5, 7, 11, 13, 17]) (rows := all4)
     (by decide) (by decide +kernel) xpos4 (by decide +kernel) (by decide +kernel)
   exact (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append checked4_0 checked4_24) checked4_48) checked4_72) checked4_96) checked4_120) checked4_144) checked4_168) checked4_192) checked4_216) checked4_240) checked4_264) checked4_288) checked4_312) checked4_336) checked4_360) checked4_384) checked4_408) checked4_432) checked4_456) checked4_480) checked4_504) checked4_528) checked4_552)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs5 : List ℕ := [1, 3, 7, 73, 433, 607, 13381, 37279, 4800307]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos5 : ∀ x ∈ xs5, 0 < x := by simp [xs5]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs5 : List (ℕ × ℕ) := [(19,18),(23,12),(29,24),(31,16),(37,30),(41,13),(43,40),(47,35),(53,19),(59,52),(61,1),(67,29),(71,32),(73,7),(79,33),(83,18),(89,15),(97,96),(101,92),(103,27),(107,33),(109,45),(113,80),(127,55),(131,44),(137,20),(139,15),(149,29),(151,115),(157,125),(163,27),(167,37),(173,133),(179,90),(181,179),(191,81),(193,139),(197,19),(199,69),(211,117),(223,177),(227,192),(229,156),(233,100),(239,40),(241,77),(251,115),(257,188),(263,39),(269,150),(271,5),(277,276),(281,130),(283,90),(293,31),(307,99),(311,178),(313,179),(317,197),(331,236),(337,322),(347,328),(349,281),(353,152),(359,30),(367,113),(373,326),(379,126),(383,66),(389,326),(397,62),(401,336),(409,215),(419,212),(421,390),(431,136),(433,289),(439,28),(443,415),(449,299),(457,379),(461,131),(463,269),(467,201),(479,327),(487,338),(491,457),(499,121),(503,388),(509,479),(521,454),(523,329),(541,343),(547,461),(557,200),(563,361),(569,107),(571,460),(577,312),(587,75),(593,160),(599,159),(601,426),(607,132),(613,443),(617,59),(619,15),(631,285),(641,255),(643,221),(647,24),(653,24),(659,518),(661,94),(673,213),(677,664),(683,42),(691,517),(701,104),(709,260),(719,36),(727,247),(733,718),(739,420),(743,140),(751,402),(757,70),(761,522),(769,399),(773,171),(787,759),(797,291),(809,261),(811,755),(821,27),(823,372),(827,257),(829,253),(839,78),(853,203),(857,507),(859,641),(863,588),(877,539),(881,433),(883,448),(887,342),(907,90),(911,544),(919,585),(929,19),(937,804),(941,484),(947,123),(953,630),(967,630),(971,144),(977,604),(983,676),(991,950),(997,932)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule5 : (rs5).all (ruleOK 10000000000 510510 1000000000) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_0 : List Row := [
   ⟨1000090741,551,0,0⟩,
   ⟨1000180831,551,2,0xedbc006a000000085a0001d⟩,
@@ -3064,12 +2604,8 @@ private def rows5_0 : List Row := [
   ⟨1000432621,550,1,0xbcea001f⟩,
   ⟨1000012201,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_0 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_0 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_24 : List Row := [
   ⟨1000169281,551,0,0⟩,
   ⟨1000259371,551,1,0x2aff000f8⟩,
@@ -3096,12 +2632,8 @@ private def rows5_24 : List Row := [
   ⟨1000506541,550,0,0⟩,
   ⟨1000086121,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_24 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_24 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_48 : List Row := [
   ⟨1000125601,551,0,0⟩,
   ⟨1000215691,551,0,0⟩,
@@ -3128,12 +2660,8 @@ private def rows5_48 : List Row := [
   ⟨1000012411,551,1,0x162200040⟩,
   ⟨1000042441,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_48 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_48 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_72 : List Row := [
   ⟨1000137151,551,0,0⟩,
   ⟨1000227241,551,0,0⟩,
@@ -3160,12 +2688,8 @@ private def rows5_72 : List Row := [
   ⟨1000479031,550,0,0⟩,
   ⟨1000058611,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_72 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_72 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_96 : List Row := [
   ⟨1000093471,551,1,0x1426401a7⟩,
   ⟨1000183561,551,0,0⟩,
@@ -3192,12 +2716,8 @@ private def rows5_96 : List Row := [
   ⟨1000435351,550,0,0⟩,
   ⟨1000014931,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_96 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_96 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_120 : List Row := [
   ⟨1000172011,551,0,0⟩,
   ⟨1000262101,551,0,0⟩,
@@ -3224,12 +2744,8 @@ private def rows5_120 : List Row := [
   ⟨1000058821,551,1,0xaee000f8⟩,
   ⟨1000088851,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_120 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_120 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_144 : List Row := [
   ⟨1000122157,551,0,0⟩,
   ⟨1000212247,551,0,0⟩,
@@ -3256,12 +2772,8 @@ private def rows5_144 : List Row := [
   ⟨1000038997,551,1,0x3dfa6010e⟩,
   ⟨1000069027,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_144 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_144 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_168 : List Row := [
   ⟨1000108297,551,0,0⟩,
   ⟨1000138327,551,1,0xf1ba60005⟩,
@@ -3288,12 +2800,8 @@ private def rows5_168 : List Row := [
   ⟨1000507927,550,1,0xa4e200ab⟩,
   ⟨1000027447,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_168 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_168 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_192 : List Row := [
   ⟨1000124677,551,1,0x147200060⟩,
   ⟨1000154707,551,1,0x81b680116⟩,
@@ -3320,12 +2828,8 @@ private def rows5_192 : List Row := [
   ⟨1000043827,551,0,0⟩,
   ⟨1000073857,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_192 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_192 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_216 : List Row := [
   ⟨1000168567,551,2,0x32a88024c000000eda00075⟩,
   ⟨1000258657,551,0,0⟩,
@@ -3352,12 +2856,8 @@ private def rows5_216 : List Row := [
   ⟨1000505827,550,0,0⟩,
   ⟨1000085407,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_216 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_216 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_240 : List Row := [
   ⟨1000090237,551,0,0⟩,
   ⟨1000120267,551,0,0⟩,
@@ -3384,12 +2884,8 @@ private def rows5_240 : List Row := [
   ⟨1000489867,550,1,0x3b4ee0052⟩,
   ⟨1000069447,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_240 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_240 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_264 : List Row := [
   ⟨1000131817,551,1,0xa3660079⟩,
   ⟨1000161847,551,0,0⟩,
@@ -3416,12 +2912,8 @@ private def rows5_264 : List Row := [
   ⟨1000478317,550,0,0⟩,
   ⟨1000057897,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_264 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_264 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_288 : List Row := [
   ⟨1000149163,551,1,0xc5e001b3⟩,
   ⟨1000239253,551,0,0⟩,
@@ -3448,12 +2940,8 @@ private def rows5_288 : List Row := [
   ⟨1000491043,550,0,0⟩,
   ⟨1000070623,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_288 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_288 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_312 : List Row := [
   ⟨1000107583,551,0,0⟩,
   ⟨1000137613,551,0,0⟩,
@@ -3480,12 +2968,8 @@ private def rows5_312 : List Row := [
   ⟨1000474873,550,0,0⟩,
   ⟨1000054453,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_312 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_312 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_336 : List Row := [
   ⟨1000123963,551,0,0⟩,
   ⟨1000153993,551,0,0⟩,
@@ -3512,12 +2996,8 @@ private def rows5_336 : List Row := [
   ⟨1000431193,550,0,0⟩,
   ⟨1000010773,551,1,0x3826c00a5⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_336 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_336 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_360 : List Row := [
   ⟨1000105483,551,0,0⟩,
   ⟨1000195573,551,1,0x20e6e00f8⟩,
@@ -3544,12 +3024,8 @@ private def rows5_360 : List Row := [
   ⟨1000507423,550,0,0⟩,
   ⟨1000026943,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_360 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_360 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_384 : List Row := [
   ⟨1000091203,551,0,0⟩,
   ⟨1000181293,551,0,0⟩,
@@ -3576,12 +3052,8 @@ private def rows5_384 : List Row := [
   ⟨1000008043,551,0,0⟩,
   ⟨1000068103,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_384 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_384 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_408 : List Row := [
   ⟨1000102753,551,0,0⟩,
   ⟨1000192843,551,0,0⟩,
@@ -3608,12 +3080,8 @@ private def rows5_408 : List Row := [
   ⟨1000444633,550,0,0⟩,
   ⟨1000024213,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_408 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_408 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_432 : List Row := [
   ⟨1000090279,551,2,0x22eb008840000007fa80198⟩,
   ⟨1000180369,551,0,0⟩,
@@ -3640,12 +3108,8 @@ private def rows5_432 : List Row := [
   ⟨1000459879,550,1,0x88ac0223⟩,
   ⟨1000039459,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_432 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_432 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_456 : List Row := [
   ⟨1000134169,551,0,0⟩,
   ⟨1000224259,551,0,0⟩,
@@ -3672,12 +3136,8 @@ private def rows5_456 : List Row := [
   ⟨1000020979,551,2,0x4b8a003a800000085a00062⟩,
   ⟨1000051009,551,1,0xc766c0045⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_456 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_456 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_480 : List Row := [
   ⟨1000090489,551,0,0⟩,
   ⟨1000180579,551,0,0⟩,
@@ -3704,12 +3164,8 @@ private def rows5_480 : List Row := [
   ⟨1000007329,551,0,0⟩,
   ⟨1000067389,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_480 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_480 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_504 : List Row := [
   ⟨1000106659,551,0,0⟩,
   ⟨1000136689,551,0,0⟩,
@@ -3736,12 +3192,8 @@ private def rows5_504 : List Row := [
   ⟨1000506289,550,0,0⟩,
   ⟨1000085869,551,1,0x9c24020d⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_504 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_504 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_528 : List Row := [
   ⟨1000093009,551,1,0x102a80196⟩,
   ⟨1000153069,551,1,0xe3e001f3⟩,
@@ -3768,12 +3220,8 @@ private def rows5_528 : List Row := [
   ⟨1000462609,550,1,0x892a019b⟩,
   ⟨1000042189,551,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_528 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_528 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows5_552 : List Row := [
   ⟨1000106869,551,0,0⟩,
   ⟨1000136899,551,0,0⟩,
@@ -3800,68 +3248,36 @@ private def rows5_552 : List Row := [
   ⟨1000474159,550,1,0x156a60186⟩,
   ⟨1000053739,551,1,0xe8a60000⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked5_552 : CheckedRows 10000000000 510510 1000000000 1281054612 xs5 rows5_552 :=
   checkedRows_sound (w := 551) xpos5 rule5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all5 : List Row := rows5_0 ++ rows5_24 ++ rows5_48 ++ rows5_72 ++ rows5_96 ++ rows5_120 ++ rows5_144 ++ rows5_168 ++ rows5_192 ++ rows5_216 ++ rows5_240 ++ rows5_264 ++ rows5_288 ++ rows5_312 ++ rows5_336 ++ rows5_360 ++ rows5_384 ++ rows5_408 ++ rows5_432 ++ rows5_456 ++ rows5_480 ++ rows5_504 ++ rows5_528 ++ rows5_552
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat5 : ∀ m, 1000000000 ≤ m → m ≤ 1281054612 → CatGap xs5 m := by
   apply catGap_width (d := 10) (by decide) (by decide) (by decide)
   apply bin_sound (M := 510510) (ps := [2, 3, 5, 7, 11, 13, 17]) (rows := all5)
     (by decide) (by decide +kernel) xpos5 (by decide +kernel) (by decide +kernel)
   exact (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append checked5_0 checked5_24) checked5_48) checked5_72) checked5_96) checked5_120) checked5_144) checked5_168) checked5_192) checked5_216) checked5_240) checked5_264) checked5_288) checked5_312) checked5_336) checked5_360) checked5_384) checked5_408) checked5_432) checked5_456) checked5_480) checked5_504) checked5_528) checked5_552)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs6 : List ℕ := [1, 3, 7, 73, 433, 607, 13381, 37279]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos6 : ∀ x ∈ xs6, 0 < x := by simp [xs6]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs6 : List (ℕ × ℕ) := [(11,1),(13,7),(17,3),(19,1),(23,8),(29,25),(31,22),(37,3),(41,33),(43,17),(47,15),(53,26),(59,34),(61,52),(67,15),(71,47),(73,8),(79,38),(83,17),(89,64),(97,91),(101,38),(103,26),(107,80),(109,68),(113,7),(127,101),(131,68),(137,122),(139,47),(149,22),(151,64),(157,80),(163,111),(167,101),(173,159),(179,52),(181,25),(191,181),(193,159),(197,91),(199,181),(211,210),(223,120),(227,40),(229,12),(233,81),(239,206),(241,171),(251,202),(257,82),(263,129),(269,155),(271,231),(277,62),(281,186),(283,31),(293,60),(307,288),(311,117),(313,79),(317,237),(331,93),(337,268),(347,309),(349,118),(353,274),(359,53),(367,187),(373,254),(379,74),(383,352),(389,113),(397,259),(401,380),(409,372),(419,2),(421,419),(431,39),(433,233),(439,23),(443,154),(449,387),(457,37),(461,371),(463,183),(467,149),(479,276),(487,109),(491,325),(499,240),(503,103),(509,366),(521,196),(523,132),(541,152),(547,435),(557,496),(563,437),(569,84),(571,242),(577,294),(587,355),(593,545),(599,174),(601,83),(607,396),(613,505),(617,285),(619,563),(631,628),(641,58),(643,346),(647,114),(653,227),(659,568),(661,469),(673,266),(677,216),(683,335),(691,589),(701,464),(709,341),(719,517),(727,682),(733,185),(739,461),(743,46),(751,211),(757,602),(761,395),(769,260),(773,600),(787,401),(797,482),(809,235),(811,112),(821,778),(823,678),(827,382),(829,754),(839,4),(853,459),(857,151),(859,45),(863,300),(877,71),(881,709),(883,349),(887,283),(907,203),(911,603),(919,442),(929,668),(937,879),(941,354),(947,708),(953,59),(967,769),(971,504),(977,870),(983,763),(991,420),(997,508)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule6 : (rs6).all (ruleOK 100000 210 37280) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows6_0 : List Row := [
   ⟨37321,299,0,0⟩,
   ⟨37447,298,0,0⟩,
   ⟨37363,299,0,0⟩,
   ⟨37489,298,1,0x120ac006c⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked6_0 : CheckedRows 100000 210 37280 99999 xs6 rows6_0 :=
   checkedRows_sound (w := 299) xpos6 rule6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all6 : List Row := rows6_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat6 : ∀ m, 37280 ≤ m → m ≤ 99999 → CatGap xs6 m := by
   apply catGap_width (d := 5) (by decide) (by decide) (by decide)
   apply bin_sound (M := 210) (ps := [2, 3, 5, 7]) (rows := all6)
     (by decide) (by decide +kernel) xpos6 (by decide +kernel) (by decide +kernel)
   exact checked6_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs7 : List ℕ := [1, 3, 7, 73, 433, 607, 13381, 37279]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos7 : ∀ x ∈ xs7, 0 < x := by simp [xs7]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs7 : List (ℕ × ℕ) := [(17,15),(19,2),(23,20),(29,2),(31,24),(37,29),(41,16),(43,35),(47,31),(53,5),(59,58),(61,17),(67,24),(71,47),(73,46),(79,8),(83,57),(89,77),(97,80),(101,49),(103,47),(107,26),(109,2),(113,4),(127,46),(131,93),(137,66),(139,116),(149,46),(151,143),(157,84),(163,133),(167,128),(173,12),(179,98),(181,147),(191,40),(193,47),(197,126),(199,178),(211,90),(223,110),(227,86),(229,133),(233,69),(239,202),(241,104),(251,198),(257,112),(263,137),(269,129),(271,85),(277,260),(281,243),(283,115),(293,234),(307,148),(311,227),(313,226),(317,179),(331,40),(337,82),(347,24),(349,240),(353,113),(359,151),(367,86),(373,320),(379,247),(383,356),(389,96),(397,260),(401,98),(409,383),(419,252),(421,315),(431,157),(433,150),(439,37),(443,410),(449,144),(457,45),(461,383),(463,406),(467,148),(479,290),(487,389),(491,404),(499,61),(503,57),(509,508),(521,424),(523,363),(541,421),(547,179),(557,58),(563,507),(569,112),(571,397),(577,111),(587,101),(593,348),(599,307),(601,30),(607,423),(613,175),(617,386),(619,255),(631,428),(641,489),(643,542),(647,408),(653,408),(659,239),(661,276),(673,256),(677,456),(683,31),(691,497),(701,366),(709,166),(719,612),(727,564),(733,478),(739,489),(743,151),(751,75),(757,433),(761,503),(769,631),(773,588),(787,311),(797,165),(809,392),(811,670),(821,459),(823,563),(827,234),(829,156),(839,487),(853,39),(857,49),(859,589),(863,503),(877,393),(881,313),(883,552),(887,492),(907,623),(911,138),(919,755),(929,323),(937,550),(941,700),(947,197),(953,227),(967,73),(971,506),(977,498),(983,679),(991,294),(997,889)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule7 : (rs7).all (ruleOK 1000000 30030 100000) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows7_0 : List Row := [
   ⟨121441,30,0,0⟩,
   ⟨126061,30,0,0⟩,
@@ -3888,12 +3304,8 @@ private def rows7_0 : List Row := [
   ⟨126901,30,0,0⟩,
   ⟨101491,30,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked7_0 : CheckedRows 1000000 30030 100000 999999 xs7 rows7_0 :=
   checkedRows_sound (w := 30) xpos7 rule7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows7_24 : List Row := [
   ⟨108421,30,0,0⟩,
   ⟨115351,30,0,0⟩,
@@ -3920,12 +3332,8 @@ private def rows7_24 : List Row := [
   ⟨104767,30,0,0⟩,
   ⟨111697,30,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked7_24 : CheckedRows 1000000 30030 100000 999999 xs7 rows7_24 :=
   checkedRows_sound (w := 30) xpos7 rule7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows7_48 : List Row := [
   ⟨118627,30,0,0⟩,
   ⟨121357,30,0,0⟩,
@@ -3952,12 +3360,8 @@ private def rows7_48 : List Row := [
   ⟨124423,30,0,0⟩,
   ⟨101323,30,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked7_48 : CheckedRows 1000000 30030 100000 999999 xs7 rows7_48 :=
   checkedRows_sound (w := 30) xpos7 rule7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows7_72 : List Row := [
   ⟨108253,30,0,0⟩,
   ⟨110563,30,0,0⟩,
@@ -3984,12 +3388,8 @@ private def rows7_72 : List Row := [
   ⟨107329,30,0,0⟩,
   ⟨114259,30,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked7_72 : CheckedRows 1000000 30030 100000 999999 xs7 rows7_72 :=
   checkedRows_sound (w := 30) xpos7 rule7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows7_96 : List Row := [
   ⟨116569,30,0,0⟩,
   ⟨118879,30,0,0⟩,
@@ -4008,34 +3408,18 @@ private def rows7_96 : List Row := [
   ⟨114889,30,0,0⟩,
   ⟨119509,30,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked7_96 : CheckedRows 1000000 30030 100000 999999 xs7 rows7_96 :=
   checkedRows_sound (w := 30) xpos7 rule7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all7 : List Row := rows7_0 ++ rows7_24 ++ rows7_48 ++ rows7_72 ++ rows7_96
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat7 : ∀ m, 100000 ≤ m → m ≤ 999999 → CatGap xs7 m := by
   apply catGap_width (d := 6) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30030) (ps := [2, 3, 5, 7, 11, 13]) (rows := all7)
     (by decide) (by decide +kernel) xpos7 (by decide +kernel) (by decide +kernel)
   exact (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append checked7_0 checked7_24) checked7_48) checked7_72) checked7_96)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs8 : List ℕ := [1, 3, 7, 73, 433, 607, 13381, 37279]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos8 : ∀ x ∈ xs8, 0 < x := by simp [xs8]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs8 : List (ℕ × ℕ) := [(17,15),(19,2),(23,20),(29,2),(31,24),(37,29),(41,16),(43,35),(47,31),(53,5),(59,58),(61,17),(67,24),(71,47),(73,46),(79,8),(83,57),(89,77),(97,80),(101,49),(103,47),(107,26),(109,2),(113,4),(127,46),(131,93),(137,66),(139,116),(149,46),(151,143),(157,84),(163,133),(167,128),(173,12),(179,98),(181,147),(191,40),(193,47),(197,126),(199,178),(211,90),(223,110),(227,86),(229,133),(233,69),(239,202),(241,104),(251,198),(257,112),(263,137),(269,129),(271,85),(277,260),(281,243),(283,115),(293,234),(307,148),(311,227),(313,226),(317,179),(331,40),(337,82),(347,24),(349,240),(353,113),(359,151),(367,86),(373,320),(379,247),(383,356),(389,96),(397,260),(401,98),(409,383),(419,252),(421,315),(431,157),(433,150),(439,37),(443,410),(449,144),(457,45),(461,383),(463,406),(467,148),(479,290),(487,389),(491,404),(499,61),(503,57),(509,508),(521,424),(523,363),(541,421),(547,179),(557,58),(563,507),(569,112),(571,397),(577,111),(587,101),(593,348),(599,307),(601,30),(607,423),(613,175),(617,386),(619,255),(631,428),(641,489),(643,542),(647,408),(653,408),(659,239),(661,276),(673,256),(677,456),(683,31),(691,497),(701,366),(709,166),(719,612),(727,564),(733,478),(739,489),(743,151),(751,75),(757,433),(761,503),(769,631),(773,588),(787,311),(797,165),(809,392),(811,670),(821,459),(823,563),(827,234),(829,156),(839,487),(853,39),(857,49),(859,589),(863,503),(877,393),(881,313),(883,552),(887,492),(907,623),(911,138),(919,755),(929,323),(937,550),(941,700),(947,197),(953,227),(967,73),(971,506),(977,498),(983,679),(991,294),(997,889)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule8 : (rs8).all (ruleOK 10000000 30030 1000000) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows8_0 : List Row := [
   ⟨1024381,126,0,0⟩,
   ⟨1003591,127,0,0⟩,
@@ -4062,12 +3446,8 @@ private def rows8_0 : List Row := [
   ⟨1025221,126,1,0x146220026⟩,
   ⟨1029841,126,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked8_0 : CheckedRows 10000000 30030 1000000 4800306 xs8 rows8_0 :=
   checkedRows_sound (w := 127) xpos8 rule8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows8_24 : List Row := [
   ⟨1009051,127,0,0⟩,
   ⟨1011361,127,0,0⟩,
@@ -4094,12 +3474,8 @@ private def rows8_24 : List Row := [
   ⟨1012537,127,1,0xc0e0006c⟩,
   ⟨1014847,127,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked8_24 : CheckedRows 10000000 30030 1000000 4800306 xs8 rows8_24 :=
   checkedRows_sound (w := 127) xpos8 rule8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows8_48 : List Row := [
   ⟨1019467,126,0,0⟩,
   ⟨1021987,126,0,0⟩,
@@ -4126,12 +3502,8 @@ private def rows8_48 : List Row := [
   ⟨1025263,126,0,0⟩,
   ⟨1029883,126,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked8_48 : CheckedRows 10000000 30030 1000000 4800306 xs8 rows8_48 :=
   checkedRows_sound (w := 127) xpos8 rule8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows8_72 : List Row := [
   ⟨1002163,127,0,0⟩,
   ⟨1004473,127,0,0⟩,
@@ -4158,12 +3530,8 @@ private def rows8_72 : List Row := [
   ⟨1005859,127,0,0⟩,
   ⟨1008169,127,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked8_72 : CheckedRows 10000000 30030 1000000 4800306 xs8 rows8_72 :=
   checkedRows_sound (w := 127) xpos8 rule8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows8_96 : List Row := [
   ⟨1010479,127,0,0⟩,
   ⟨1015099,127,0,0⟩,
@@ -4182,102 +3550,54 @@ private def rows8_96 : List Row := [
   ⟨1013209,127,0,0⟩,
   ⟨1017829,126,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked8_96 : CheckedRows 10000000 30030 1000000 4800306 xs8 rows8_96 :=
   checkedRows_sound (w := 127) xpos8 rule8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all8 : List Row := rows8_0 ++ rows8_24 ++ rows8_48 ++ rows8_72 ++ rows8_96
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat8 : ∀ m, 1000000 ≤ m → m ≤ 4800306 → CatGap xs8 m := by
   apply catGap_width (d := 7) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30030) (ps := [2, 3, 5, 7, 11, 13]) (rows := all8)
     (by decide) (by decide +kernel) xpos8 (by decide +kernel) (by decide +kernel)
   exact (checkedRows_append (checkedRows_append (checkedRows_append (checkedRows_append checked8_0 checked8_24) checked8_48) checked8_72) checked8_96)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs9 : List ℕ := [1, 3, 7, 73, 433, 607, 13381]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos9 : ∀ x ∈ xs9, 0 < x := by simp [xs9]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs9 : List (ℕ × ℕ) := [(11,1),(13,7),(17,3),(19,1),(23,8),(29,25),(31,22),(37,3),(41,33),(43,17),(47,15),(53,26),(59,34),(61,52),(67,15),(71,47),(73,8),(79,38),(83,17),(89,64),(97,91),(101,38),(103,26),(107,80),(109,68),(113,7),(127,101),(131,68),(137,122),(139,47),(149,22),(151,64),(157,80),(163,111),(167,101),(173,159),(179,52),(181,25),(191,181),(193,159),(197,91),(199,181),(211,210),(223,120),(227,40),(229,12),(233,81),(239,206),(241,171),(251,202),(257,82),(263,129),(269,155),(271,231),(277,62),(281,186),(283,31),(293,60),(307,288),(311,117),(313,79),(317,237),(331,93),(337,268),(347,309),(349,118),(353,274),(359,53),(367,187),(373,254),(379,74),(383,352),(389,113),(397,259),(401,380),(409,372),(419,2),(421,419),(431,39),(433,233),(439,23),(443,154),(449,387),(457,37),(461,371),(463,183),(467,149),(479,276),(487,109),(491,325),(499,240),(503,103),(509,366),(521,196),(523,132),(541,152),(547,435),(557,496),(563,437),(569,84),(571,242),(577,294),(587,355),(593,545),(599,174),(601,83),(607,396),(613,505),(617,285),(619,563),(631,628),(641,58),(643,346),(647,114),(653,227),(659,568),(661,469),(673,266),(677,216),(683,335),(691,589),(701,464),(709,341),(719,517),(727,682),(733,185),(739,461),(743,46),(751,211),(757,602),(761,395),(769,260),(773,600),(787,401),(797,482),(809,235),(811,112),(821,778),(823,678),(827,382),(829,754),(839,4),(853,459),(857,151),(859,45),(863,300),(877,71),(881,709),(883,349),(887,283),(907,203),(911,603),(919,442),(929,668),(937,879),(941,354),(947,708),(953,59),(967,769),(971,504),(977,870),(983,763),(991,420),(997,508)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule9 : (rs9).all (ruleOK 100000 210 13382) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows9_0 : List Row := [
   ⟨13591,113,0,0⟩,
   ⟨13507,114,0,0⟩,
   ⟨13423,114,0,0⟩,
   ⟨13549,113,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked9_0 : CheckedRows 100000 210 13382 37278 xs9 rows9_0 :=
   checkedRows_sound (w := 114) xpos9 rule9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all9 : List Row := rows9_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat9 : ∀ m, 13382 ≤ m → m ≤ 37278 → CatGap xs9 m := by
   apply catGap_width (d := 5) (by decide) (by decide) (by decide)
   apply bin_sound (M := 210) (ps := [2, 3, 5, 7]) (rows := all9)
     (by decide) (by decide +kernel) xpos9 (by decide +kernel) (by decide +kernel)
   exact checked9_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs10 : List ℕ := [1, 3, 7, 73, 433, 607]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos10 : ∀ x ∈ xs10, 0 < x := by simp [xs10]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs10 : List (ℕ × ℕ) := [(7,4),(11,7),(13,10),(17,4),(19,7),(23,10),(29,1),(31,30),(37,21),(41,26),(43,33),(47,11),(53,23),(59,2),(61,59),(67,38),(71,45),(73,56),(79,29),(83,36),(89,3),(97,55),(101,64),(103,79),(107,25),(109,40),(113,49),(127,72),(131,83),(137,32),(139,51),(149,5),(151,146),(157,89),(163,125),(167,39),(173,75),(179,6),(181,175),(191,121),(193,148),(197,46),(199,73),(211,204),(223,171),(227,53),(229,84),(233,101),(239,8),(241,233),(251,159),(257,60),(263,114),(269,9),(271,262),(277,157),(281,178),(283,217),(293,127),(307,174),(311,197),(313,240),(317,74),(331,320),(337,191),(347,81),(349,128),(353,153),(359,12),(367,208),(373,286),(379,139),(383,166),(389,13),(397,225),(401,254),(409,150),(419,14),(421,407),(431,273),(433,332),(439,161),(443,192),(449,15),(457,259),(461,292),(463,355),(467,109),(479,16),(487,276),(491,311),(499,183),(503,218),(509,17),(521,330),(523,401),(541,523),(547,310),(557,130),(563,244),(569,19),(571,552),(577,327),(587,137),(593,257),(599,20),(601,581),(607,344),(613,470),(617,144),(619,227),(631,610),(641,406),(643,493),(647,151),(653,283),(659,22),(661,639),(673,516),(677,158),(683,296),(691,668),(701,444),(709,260),(719,24),(727,412),(733,562),(739,271),(743,322),(751,726),(757,429),(761,482),(769,282),(773,335),(787,446),(797,186),(809,27),(811,784),(821,520),(823,631),(827,193),(829,304),(839,28),(853,654),(857,200),(859,315),(863,374),(877,497),(881,558),(883,677),(887,207),(907,514),(911,577),(919,337),(929,31),(937,531),(941,596),(947,221),(953,413),(967,548),(971,615),(977,228),(983,426),(991,958),(997,565)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule10 : (rs10).all (ruleOK 1000 30 608) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows10_0 : List Row := [
   ⟨631,13,0,0⟩,
   ⟨637,13,0,0⟩,
   ⟨613,13,0,0⟩,
   ⟨619,13,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked10_0 : CheckedRows 1000 30 608 999 xs10 rows10_0 :=
   checkedRows_sound (w := 14) xpos10 rule10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all10 : List Row := rows10_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat10 : ∀ m, 608 ≤ m → m ≤ 999 → CatGap xs10 m := by
   apply catGap_width (d := 3) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30) (ps := [2, 3, 5]) (rows := all10)
     (by decide) (by decide +kernel) xpos10 (by decide +kernel) (by decide +kernel)
   exact checked10_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs11 : List ℕ := [1, 3, 7, 73, 433, 607]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos11 : ∀ x ∈ xs11, 0 < x := by simp [xs11]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs11 : List (ℕ × ℕ) := [(11,1),(13,7),(17,3),(19,1),(23,8),(29,25),(31,22),(37,3),(41,33),(43,17),(47,15),(53,26),(59,34),(61,52),(67,15),(71,47),(73,8),(79,38),(83,17),(89,64),(97,91),(101,38),(103,26),(107,80),(109,68),(113,7),(127,101),(131,68),(137,122),(139,47),(149,22),(151,64),(157,80),(163,111),(167,101),(173,159),(179,52),(181,25),(191,181),(193,159),(197,91),(199,181),(211,210),(223,120),(227,40),(229,12),(233,81),(239,206),(241,171),(251,202),(257,82),(263,129),(269,155),(271,231),(277,62),(281,186),(283,31),(293,60),(307,288),(311,117),(313,79),(317,237),(331,93),(337,268),(347,309),(349,118),(353,274),(359,53),(367,187),(373,254),(379,74),(383,352),(389,113),(397,259),(401,380),(409,372),(419,2),(421,419),(431,39),(433,233),(439,23),(443,154),(449,387),(457,37),(461,371),(463,183),(467,149),(479,276),(487,109),(491,325),(499,240),(503,103),(509,366),(521,196),(523,132),(541,152),(547,435),(557,496),(563,437),(569,84),(571,242),(577,294),(587,355),(593,545),(599,174),(601,83),(607,396),(613,505),(617,285),(619,563),(631,628),(641,58),(643,346),(647,114),(653,227),(659,568),(661,469),(673,266),(677,216),(683,335),(691,589),(701,464),(709,341),(719,517),(727,682),(733,185),(739,461),(743,46),(751,211),(757,602),(761,395),(769,260),(773,600),(787,401),(797,482),(809,235),(811,112),(821,778),(823,678),(827,382),(829,754),(839,4),(853,459),(857,151),(859,45),(863,300),(877,71),(881,709),(883,349),(887,283),(907,203),(911,603),(919,442),(929,668),(937,879),(941,354),(947,708),(953,59),(967,769),(971,504),(977,870),(983,763),(991,420),(997,508)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule11 : (rs11).all (ruleOK 10000 210 1000) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows11_0 : List Row := [
   ⟨1111,43,0,0⟩,
   ⟨1021,43,0,0⟩,
@@ -4288,34 +3608,18 @@ private def rows11_0 : List Row := [
   ⟨1069,43,0,0⟩,
   ⟨1189,42,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked11_0 : CheckedRows 10000 210 1000 9999 xs11 rows11_0 :=
   checkedRows_sound (w := 43) xpos11 rule11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all11 : List Row := rows11_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat11 : ∀ m, 1000 ≤ m → m ≤ 9999 → CatGap xs11 m := by
   apply catGap_width (d := 4) (by decide) (by decide) (by decide)
   apply bin_sound (M := 210) (ps := [2, 3, 5, 7]) (rows := all11)
     (by decide) (by decide +kernel) xpos11 (by decide +kernel) (by decide +kernel)
   exact checked11_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs12 : List ℕ := [1, 3, 7, 73, 433, 607]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos12 : ∀ x ∈ xs12, 0 < x := by simp [xs12]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs12 : List (ℕ × ℕ) := [(11,1),(13,7),(17,3),(19,1),(23,8),(29,25),(31,22),(37,3),(41,33),(43,17),(47,15),(53,26),(59,34),(61,52),(67,15),(71,47),(73,8),(79,38),(83,17),(89,64),(97,91),(101,38),(103,26),(107,80),(109,68),(113,7),(127,101),(131,68),(137,122),(139,47),(149,22),(151,64),(157,80),(163,111),(167,101),(173,159),(179,52),(181,25),(191,181),(193,159),(197,91),(199,181),(211,210),(223,120),(227,40),(229,12),(233,81),(239,206),(241,171),(251,202),(257,82),(263,129),(269,155),(271,231),(277,62),(281,186),(283,31),(293,60),(307,288),(311,117),(313,79),(317,237),(331,93),(337,268),(347,309),(349,118),(353,274),(359,53),(367,187),(373,254),(379,74),(383,352),(389,113),(397,259),(401,380),(409,372),(419,2),(421,419),(431,39),(433,233),(439,23),(443,154),(449,387),(457,37),(461,371),(463,183),(467,149),(479,276),(487,109),(491,325),(499,240),(503,103),(509,366),(521,196),(523,132),(541,152),(547,435),(557,496),(563,437),(569,84),(571,242),(577,294),(587,355),(593,545),(599,174),(601,83),(607,396),(613,505),(617,285),(619,563),(631,628),(641,58),(643,346),(647,114),(653,227),(659,568),(661,469),(673,266),(677,216),(683,335),(691,589),(701,464),(709,341),(719,517),(727,682),(733,185),(739,461),(743,46),(751,211),(757,602),(761,395),(769,260),(773,600),(787,401),(797,482),(809,235),(811,112),(821,778),(823,678),(827,382),(829,754),(839,4),(853,459),(857,151),(859,45),(863,300),(877,71),(881,709),(883,349),(887,283),(907,203),(911,603),(919,442),(929,668),(937,879),(941,354),(947,708),(953,59),(967,769),(971,504),(977,870),(983,763),(991,420),(997,508)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule12 : (rs12).all (ruleOK 100000 210 10000) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows12_0 : List Row := [
   ⟨10081,16,0,0⟩,
   ⟨10021,16,0,0⟩,
@@ -4326,252 +3630,128 @@ private def rows12_0 : List Row := [
   ⟨10189,16,0,0⟩,
   ⟨10039,16,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked12_0 : CheckedRows 100000 210 10000 13380 xs12 rows12_0 :=
   checkedRows_sound (w := 17) xpos12 rule12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all12 : List Row := rows12_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat12 : ∀ m, 10000 ≤ m → m ≤ 13380 → CatGap xs12 m := by
   apply catGap_width (d := 5) (by decide) (by decide) (by decide)
   apply bin_sound (M := 210) (ps := [2, 3, 5, 7]) (rows := all12)
     (by decide) (by decide +kernel) xpos12 (by decide +kernel) (by decide +kernel)
   exact checked12_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs13 : List ℕ := [1, 3, 7, 73, 433]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos13 : ∀ x ∈ xs13, 0 < x := by simp [xs13]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs13 : List (ℕ × ℕ) := [(7,4),(11,7),(13,10),(17,4),(19,7),(23,10),(29,1),(31,30),(37,21),(41,26),(43,33),(47,11),(53,23),(59,2),(61,59),(67,38),(71,45),(73,56),(79,29),(83,36),(89,3),(97,55),(101,64),(103,79),(107,25),(109,40),(113,49),(127,72),(131,83),(137,32),(139,51),(149,5),(151,146),(157,89),(163,125),(167,39),(173,75),(179,6),(181,175),(191,121),(193,148),(197,46),(199,73),(211,204),(223,171),(227,53),(229,84),(233,101),(239,8),(241,233),(251,159),(257,60),(263,114),(269,9),(271,262),(277,157),(281,178),(283,217),(293,127),(307,174),(311,197),(313,240),(317,74),(331,320),(337,191),(347,81),(349,128),(353,153),(359,12),(367,208),(373,286),(379,139),(383,166),(389,13),(397,225),(401,254),(409,150),(419,14),(421,407),(431,273),(433,332),(439,161),(443,192),(449,15),(457,259),(461,292),(463,355),(467,109),(479,16),(487,276),(491,311),(499,183),(503,218),(509,17),(521,330),(523,401),(541,523),(547,310),(557,130),(563,244),(569,19),(571,552),(577,327),(587,137),(593,257),(599,20),(601,581),(607,344),(613,470),(617,144),(619,227),(631,610),(641,406),(643,493),(647,151),(653,283),(659,22),(661,639),(673,516),(677,158),(683,296),(691,668),(701,444),(709,260),(719,24),(727,412),(733,562),(739,271),(743,322),(751,726),(757,429),(761,482),(769,282),(773,335),(787,446),(797,186),(809,27),(811,784),(821,520),(823,631),(827,193),(829,304),(839,28),(853,654),(857,200),(859,315),(863,374),(877,497),(881,558),(883,677),(887,207),(907,514),(911,577),(919,337),(929,31),(937,531),(941,596),(947,221),(953,413),(967,548),(971,615),(977,228),(983,426),(991,958),(997,565)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule13 : (rs13).all (ruleOK 1000 30 434) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows13_0 : List Row := [
   ⟨451,6,0,0⟩,
   ⟨457,5,0,0⟩,
   ⟨463,5,0,0⟩,
   ⟨439,6,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked13_0 : CheckedRows 1000 30 434 606 xs13 rows13_0 :=
   checkedRows_sound (w := 6) xpos13 rule13 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all13 : List Row := rows13_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat13 : ∀ m, 434 ≤ m → m ≤ 606 → CatGap xs13 m := by
   apply catGap_width (d := 3) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30) (ps := [2, 3, 5]) (rows := all13)
     (by decide) (by decide +kernel) xpos13 (by decide +kernel) (by decide +kernel)
   exact checked13_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs14 : List ℕ := [1, 3, 7, 73]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos14 : ∀ x ∈ xs14, 0 < x := by simp [xs14]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs14 : List (ℕ × ℕ) := [(7,4),(11,7),(13,10),(17,4),(19,7),(23,10),(29,1),(31,30),(37,21),(41,26),(43,33),(47,11),(53,23),(59,2),(61,59),(67,38),(71,45),(73,56),(79,29),(83,36),(89,3),(97,55),(101,64),(103,79),(107,25),(109,40),(113,49),(127,72),(131,83),(137,32),(139,51),(149,5),(151,146),(157,89),(163,125),(167,39),(173,75)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule14 : (rs14).all (ruleOK 100 30 74) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows14_0 : List Row := [
   ⟨91,1,0,0⟩,
   ⟨97,1,0,0⟩,
   ⟨79,1,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked14_0 : CheckedRows 100 30 74 99 xs14 rows14_0 :=
   checkedRows_sound (w := 1) xpos14 rule14 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all14 : List Row := rows14_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat14 : ∀ m, 74 ≤ m → m ≤ 99 → CatGap xs14 m := by
   apply catGap_width (d := 2) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30) (ps := [2, 3, 5]) (rows := all14)
     (by decide) (by decide +kernel) xpos14 (by decide +kernel) (by decide +kernel)
   exact checked14_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs15 : List ℕ := [1, 3, 7, 73]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos15 : ∀ x ∈ xs15, 0 < x := by simp [xs15]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs15 : List (ℕ × ℕ) := [(7,4),(11,7),(13,10),(17,4),(19,7),(23,10),(29,1),(31,30),(37,21),(41,26),(43,33),(47,11),(53,23),(59,2),(61,59),(67,38),(71,45),(73,56),(79,29),(83,36),(89,3),(97,55),(101,64),(103,79),(107,25),(109,40),(113,49),(127,72),(131,83),(137,32),(139,51),(149,5),(151,146),(157,89),(163,125),(167,39),(173,75),(179,6),(181,175),(191,121),(193,148),(197,46),(199,73),(211,204),(223,171),(227,53),(229,84),(233,101),(239,8),(241,233),(251,159),(257,60),(263,114),(269,9),(271,262),(277,157),(281,178),(283,217),(293,127),(307,174),(311,197),(313,240),(317,74),(331,320),(337,191),(347,81),(349,128),(353,153),(359,12),(367,208),(373,286),(379,139),(383,166),(389,13),(397,225),(401,254),(409,150),(419,14),(421,407),(431,273),(433,332),(439,161),(443,192),(449,15),(457,259),(461,292),(463,355),(467,109),(479,16),(487,276),(491,311),(499,183),(503,218),(509,17),(521,330),(523,401),(541,523),(547,310),(557,130),(563,244),(569,19),(571,552),(577,327),(587,137),(593,257),(599,20),(601,581),(607,344),(613,470),(617,144),(619,227),(631,610),(641,406),(643,493),(647,151),(653,283),(659,22),(661,639),(673,516),(677,158),(683,296),(691,668),(701,444),(709,260),(719,24),(727,412),(733,562),(739,271),(743,322),(751,726),(757,429),(761,482),(769,282),(773,335),(787,446),(797,186),(809,27),(811,784),(821,520),(823,631),(827,193),(829,304),(839,28),(853,654),(857,200),(859,315),(863,374),(877,497),(881,558),(883,677),(887,207),(907,514),(911,577),(919,337),(929,31),(937,531),(941,596),(947,221),(953,413),(967,548),(971,615),(977,228),(983,426),(991,958),(997,565)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule15 : (rs15).all (ruleOK 1000 30 100) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows15_0 : List Row := [
   ⟨121,11,0,0⟩,
   ⟨127,11,0,0⟩,
   ⟨103,11,0,0⟩,
   ⟨109,11,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked15_0 : CheckedRows 1000 30 100 432 xs15 rows15_0 :=
   checkedRows_sound (w := 12) xpos15 rule15 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all15 : List Row := rows15_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat15 : ∀ m, 100 ≤ m → m ≤ 432 → CatGap xs15 m := by
   apply catGap_width (d := 3) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30) (ps := [2, 3, 5]) (rows := all15)
     (by decide) (by decide +kernel) xpos15 (by decide +kernel) (by decide +kernel)
   exact checked15_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs16 : List ℕ := [1, 3, 7]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos16 : ∀ x ∈ xs16, 0 < x := by simp [xs16]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
-private def rs16 : List (ℕ × ℕ) := [(7,4),(11,7),(13,10),(17,4)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
-private theorem rule16 : (rs16).all (ruleOK 10 30 8) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all16 : List Row := []
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat16 : ∀ m, 8 ≤ m → m ≤ 9 → CatGap xs16 m := by
   apply catGap_width (d := 1) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30) (ps := [2, 3, 5]) (rows := all16)
     (by decide) (by decide +kernel) xpos16 (by decide +kernel) (by decide +kernel)
   simp [CheckedRows,all16]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs17 : List ℕ := [1, 3, 7]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos17 : ∀ x ∈ xs17, 0 < x := by simp [xs17]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rs17 : List (ℕ × ℕ) := [(7,4),(11,7),(13,10),(17,4),(19,7),(23,10),(29,1),(31,30),(37,21),(41,26),(43,33),(47,11),(53,23),(59,2),(61,59),(67,38),(71,45),(73,56),(79,29),(83,36),(89,3),(97,55),(101,64),(103,79),(107,25),(109,40)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem rule17 : (rs17).all (ruleOK 100 30 10) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def rows17_0 : List Row := [
   ⟨31,2,0,0⟩,
   ⟨37,2,0,0⟩,
   ⟨13,2,0,0⟩,
   ⟨19,2,0,0⟩
 ]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked17_0 : CheckedRows 100 30 10 72 xs17 rows17_0 :=
   checkedRows_sound (w := 3) xpos17 rule17 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all17 : List Row := rows17_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat17 : ∀ m, 10 ≤ m → m ≤ 72 → CatGap xs17 m := by
   apply catGap_width (d := 2) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30) (ps := [2, 3, 5]) (rows := all17)
     (by decide) (by decide +kernel) xpos17 (by decide +kernel) (by decide +kernel)
   exact checked17_0
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs18 : List ℕ := [1, 3]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos18 : ∀ x ∈ xs18, 0 < x := by simp [xs18]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
-private def rs18 : List (ℕ × ℕ) := [(7,4),(11,7),(13,10)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
-private theorem rule18 : (rs18).all (ruleOK 10 30 4) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all18 : List Row := []
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat18 : ∀ m, 4 ≤ m → m ≤ 6 → CatGap xs18 m := by
   apply catGap_width (d := 1) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30) (ps := [2, 3, 5]) (rows := all18)
     (by decide) (by decide +kernel) xpos18 (by decide +kernel) (by decide +kernel)
   simp [CheckedRows,all18]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def xs19 : List ℕ := [1]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem xpos19 : ∀ x ∈ xs19, 0 < x := by simp [xs19]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
-private def rs19 : List (ℕ × ℕ) := [(7,4),(11,7)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
-private theorem rule19 : (rs19).all (ruleOK 10 30 2) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private def all19 : List Row := []
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem cat19 : ∀ m, 2 ≤ m → m ≤ 2 → CatGap xs19 m := by
   apply catGap_width (d := 1) (by decide) (by decide) (by decide)
   apply bin_sound (M := 30) (ps := [2, 3, 5]) (rows := all19)
     (by decide) (by decide +kernel) xpos19 (by decide +kernel) (by decide +kernel)
   simp [CheckedRows,all19]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem transition1 (m : ℕ) (hl : 1 < m) (hh : m < 3) :
     CatGap [1] m := by
   exact cat19 m (by omega) (by omega)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem transition2 (m : ℕ) (hl : 3 < m) (hh : m < 7) :
     CatGap [1, 3] m := by
   exact cat18 m (by omega) (by omega)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem transition3 (m : ℕ) (hl : 7 < m) (hh : m < 73) :
     CatGap [1, 3, 7] m := by
   by_cases cut0 : m ≤ 9
   · exact cat16 m (by omega) cut0
   exact cat17 m (by omega) (by omega)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem transition4 (m : ℕ) (hl : 73 < m) (hh : m < 433) :
     CatGap [1, 3, 7, 73] m := by
   by_cases cut0 : m ≤ 99
   · exact cat14 m (by omega) cut0
   exact cat15 m (by omega) (by omega)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem transition5 (m : ℕ) (hl : 433 < m) (hh : m < 607) :
     CatGap [1, 3, 7, 73, 433] m := by
   exact cat13 m (by omega) (by omega)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem transition6 (m : ℕ) (hl : 607 < m) (hh : m < 13381) :
     CatGap [1, 3, 7, 73, 433, 607] m := by
   by_cases cut0 : m ≤ 999
@@ -4579,13 +3759,9 @@ theorem transition6 (m : ℕ) (hl : 607 < m) (hh : m < 13381) :
   by_cases cut1 : m ≤ 9999
   · exact cat11 m (by omega) cut1
   exact cat12 m (by omega) (by omega)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem transition7 (m : ℕ) (hl : 13381 < m) (hh : m < 37279) :
     CatGap [1, 3, 7, 73, 433, 607, 13381] m := by
   exact cat9 m (by omega) (by omega)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem transition8 (m : ℕ) (hl : 37279 < m) (hh : m < 4800307) :
     CatGap [1, 3, 7, 73, 433, 607, 13381, 37279] m := by
   by_cases cut0 : m ≤ 99999
@@ -4593,8 +3769,6 @@ theorem transition8 (m : ℕ) (hl : 37279 < m) (hh : m < 4800307) :
   by_cases cut1 : m ≤ 999999
   · exact cat7 m (by omega) cut1
   exact cat8 m (by omega) (by omega)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem transition9 (m : ℕ) (hl : 4800307 < m) (hh : m < 1281054613) :
     CatGap [1, 3, 7, 73, 433, 607, 13381, 37279, 4800307] m := by
   by_cases cut0 : m ≤ 9999999
@@ -4604,8 +3778,6 @@ theorem transition9 (m : ℕ) (hl : 4800307 < m) (hh : m < 1281054613) :
   by_cases cut2 : m ≤ 999999999
   · exact cat4 m (by omega) cut2
   exact cat5 m (by omega) (by omega)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem transition10 (m : ℕ) (hl : 1281054613 < m) (hh : m < 63338216281) :
     CatGap [1, 3, 7, 73, 433, 607, 13381, 37279, 4800307, 1281054613] m := by
   by_cases cut0 : m ≤ 9999999999
@@ -4613,8 +3785,6 @@ theorem transition10 (m : ℕ) (hl : 1281054613 < m) (hh : m < 63338216281) :
   exact cat1 m (by omega) (by omega)
 end A088647Mask
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem OMA.solution : OMA.R_oeis_a088647_R1.H1 := by
   intro j
   fin_cases j
