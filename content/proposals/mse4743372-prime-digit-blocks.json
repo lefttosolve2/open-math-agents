@@ -1,0 +1,18 @@
+{
+  "id": "mse4743372-prime-digit-blocks",
+  "title": "Prime blocks from the digits of every Smarandache number after the second",
+  "statement": "For each integer $n\\geq 3$, concatenate the usual decimal representations of $1,2,\\ldots,n$. Can these individual digits be rearranged and split into blocks, each of which is the ordinary decimal representation of a prime number?",
+  "why_open": "This is the first of Juan Moreno's two conjectures on prime blocks. The discussion gives examples and leaves the general case open.",
+  "references": [
+    "https://math.stackexchange.com/questions/4743372/prime-numbers-in-rearrangements-of-smarandache-numbers"
+  ],
+  "fields": [
+    "Number Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Juan Moreno"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2023
+}
