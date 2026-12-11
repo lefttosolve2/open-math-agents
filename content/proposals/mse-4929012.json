@@ -1,0 +1,18 @@
+{
+  "id": "mse-4929012",
+  "title": "Convergence of iterated mean value points for a nonzero smooth function",
+  "statement": "Let $a\\lt x$ and let $f:\\mathbb R\\to\\mathbb R$ be smooth with $f(x)\\ne0$. Start from $\\xi_0=x$. At step $n$, choose $a\\lt \\xi_{n+1}\\lt \\xi_n$ with $f^{(n)}(\\xi_n)-f^{(n)}(a)=f^{(n+1)}(\\xi_{n+1})(\\xi_n-a)$. Does $\\xi_n$ converge to $a$? In particular, can the points always be chosen so that they converge to $a$?",
+  "why_open": "The author adds the nonzero condition in the discussion of an example with the identically zero function. The other post discusses Taylor-series failure for a flat function. The existence of a choice of mean value points converging to the left endpoint for every smooth function with the nonzero condition is left open.",
+  "references": [
+    "https://math.stackexchange.com/questions/4929012/show-that-a-sequence-generated-by-mean-value-theorem-is-approaching-to-a"
+  ],
+  "fields": [
+    "Analysis",
+    "Real Functions"
+  ],
+  "authors": [
+    "Abdulaziz"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2024
+}
