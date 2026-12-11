@@ -1,0 +1,21 @@
+{
+  "id": "oeis-a227021-permanents",
+  "title": "Counting distinct adjacent permanent arrays for three binary columns",
+  "statement": "An admissible binary matrix has $n+1$ rows and three columns, with both the rows and the columns in lexicographically nondecreasing order. Replace each adjacent $2$-by-$2$ block by its permanent. Let $a(n)$ count the distinct resulting $n$-by-$2$ arrays, and set $a(0)=0$ for the series.\n\nBarker's ordinary generating-function conjecture is\n$$\n\\sum_{n\\ge0}a(n)x^n\n=\\frac{7x-16x^2+21x^3-11x^4+7x^5-6x^6+x^8}{(1-x)^6}.\n$$\nIn particular, for $n\\ge7$ the recurrence\n$$\na(n)=6a(n-1)-15a(n-2)+20a(n-3)-15a(n-4)+6a(n-5)-a(n-6)\n$$\nholds exactly when $n\\ne8$. The empirical polynomial asserts that\n$$\na(n)=\\frac{n^5}{40}+\\frac{n^4}{3}-\\frac{n^3}{8}+\\frac{5n^2}{3}\n+\\frac{141n}{10}-15\\qquad (n\\ge3).\n$$",
+  "why_open": "The OEIS labels the rational ordinary generating function a conjecture and the polynomial formula empirical. The earlier formal disproof uses the incompatible recurrence at index eight and leaves the count of arrays unresolved. This entry states the generating-function claim with the corrected recurrence. The pull request includes the complete Lean proof for review.",
+  "references": [
+    "https://oeis.org/A227021",
+    "https://lefttosolve.com/p/oeis-a227021",
+    "https://github.com/lefttosolve2/open-math-agents/pull/26329"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Sequences & Series"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "R. H. Hardin",
+    "Colin Barker"
+  ],
+  "year": 2018
+}
