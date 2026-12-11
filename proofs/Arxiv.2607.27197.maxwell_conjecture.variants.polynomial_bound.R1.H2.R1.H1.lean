@@ -8,12 +8,6 @@ namespace OMA.MaxwellApollonius
 noncomputable def separatorScalar (r l p : ℝ) : ℝ :=
   r ^ 3 * l ^ 3 - 1 + (3 * r ^ 3 / (r ^ 3 - 1)) * (l ^ 3 - 1) * p
 
-theorem separatorScalar_ratio_one (r p : ℝ) (hr : 1 < r) :
-    0 < separatorScalar r 1 p := by
-  simp [separatorScalar]
-  nlinarith [mul_pos (sub_pos.mpr hr) (show 0 < r ^ 2 + r + 1 by
-    nlinarith)]
-
 theorem separatorScalar_ratio_inv (r p : ℝ) (hr : 1 < r) (hp : p < 0) :
     0 < separatorScalar r r⁻¹ p := by
   have hr0 : r ≠ 0 := by linarith
@@ -105,7 +99,6 @@ theorem ratio_support (a x y d : E) (l : ℝ) (hl : 0 ≤ l)
   simp only [inner_sub_right, real_inner_smul_right] at hh
   linarith
 
-
 theorem ratio_support_normalized (a x y : E) (r l : ℝ) (hr : 1 < r) (hl : 0 ≤ l)
     (hx : ‖x‖ = 1) (hy : ‖y‖ = r) (hratio : ‖a-x‖ = l * ‖a-y‖) :
     let d := (r^2)⁻¹ • y - x
@@ -149,7 +142,6 @@ theorem inverse_ratio_negative (a x y : E) (r : ℝ) (hr : 1 < r)
   have hlt : (r^2)⁻¹ < 1 := (inv_lt_one₀ (by positivity)).2 hpow
   linarith [mul_neg_of_neg_of_pos (sub_neg.mpr hlt) (sq_pos_of_pos (norm_pos_iff.mpr ha))]
 
-
 open OMA.MaxwellApollonius
 
 /-- Strict separating functional for a positive site and two target points of distinct radii. -/
@@ -184,7 +176,6 @@ theorem separator_pos (a x y : E) (r : ℝ) (hr : 1 < r)
   rw [he] at hh
   unfold separatorScalar
   linarith
-
 
 end OMA.MaxwellApolloniusGeometry
 
@@ -233,23 +224,6 @@ theorem not_both_nonpos {ι : Type*} [Fintype ι] [Nonempty ι]
   exact (not_lt_of_ge
     (sub_nonpos.mpr ((mul_nonpos_of_nonneg_of_nonpos hA.le hy).trans
       (mul_nonneg_of_nonpos_of_nonpos hB.le hx)))) hsum
-
-/-- The scalar step of the equal-radius comparison. -/
-theorem eq_zero_of_nonpos_of_equal_radius_comparison (Lx Ly δ : ℝ)
-    (hx : Lx ≤ 0) (hy : Ly ≤ 0) (hδ : 0 < δ)
-    (hconvex : 0 ≤ (Lx + Ly) * δ) : Lx = 0 ∧ Ly = 0 := by
-  have hsum_nonneg : 0 ≤ Lx + Ly := by
-    by_contra! h
-    exact (not_lt_of_ge hconvex) (mul_neg_of_neg_of_pos h hδ)
-  exact ⟨le_antisymm hx (by
-    calc
-      0 ≤ Lx + Ly := hsum_nonneg
-      _ ≤ Lx := by simpa using add_le_add_left hy Lx),
-    le_antisymm hy (by
-      calc
-        0 ≤ Lx + Ly := hsum_nonneg
-        _ ≤ Ly := by simpa using add_le_add_right hx Ly)⟩
-
 
 end OMA.MaxwellMinorityComparison
 
@@ -435,8 +409,6 @@ theorem not_both_nonpos_of_distinct_norms (q : ι → ℝ) (a : ι → E) (c : �
   · exact ordered_comparison q a c x y hq ha hx hlt hxa hya hFx hFy hSx hSy separator
   · exact ordered_comparison q a c y x hq ha hy hgt hya hxa hFy hFx hSy hSx separator
 
-
-
 end OMA.MaxwellMinorityPhysical
 
 namespace OMA.MaxwellMinorityPhysical
@@ -519,36 +491,6 @@ theorem equal_radius (q : ι → ℝ) (a : ι → E) (c : ℝ) (x y : E)
   have hh := hpStrict i hne
   rw [hprod] at hh
   exact (lt_irrefl 0) hh
-
-end OMA.MaxwellMinorityPhysical
-
-namespace OMA.MaxwellMinorityPhysical
-
-open scoped RealInnerProductSpace
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {ι : Type*} [Fintype ι] [Nonempty ι]
-
-/-- In full spatial span, at most one equilibrium has nonpositive signed inverse-cube sum. -/
-theorem unique_nonpositive_of_span_eq_top (q : ι → ℝ) (a : ι → E) (c : ℝ) (x y : E)
-    (hq : ∀ i, 0 < q i) (ha : ∀ i, a i ≠ 0) (hspan : Submodule.span ℝ (Set.range a) = ⊤)
-    (hx : x ≠ 0) (hy : y ≠ 0) (hxa : ∀ i, x ≠ a i) (hya : ∀ i, y ≠ a i)
-    (hFx : force q a c x = 0) (hFy : force q a c y = 0)
-    (hSx : signedSum q a c x ≤ 0) (hSy : signedSum q a c y ≤ 0) : x = y := by
-  by_contra hxy
-  by_cases hr : ‖x‖ = ‖y‖
-  · obtain ⟨_, _, horth⟩ := equal_radius q a c x y hq hxy hr hxa hya hFx hFy hSx hSy
-    let V : Submodule ℝ E :=
-      { carrier := {z | ⟪z,x-y⟫ = 0}
-        zero_mem' := by simp
-        add_mem' := by intro u v hu hv; exact (inner_add_left ..).trans (by rw [hu, hv, zero_add])
-        smul_mem' := by intro k u hu; exact (real_inner_smul_left ..).trans (by rw [hu, mul_zero]) }
-    have hle : Submodule.span ℝ (Set.range a) ≤ V := Submodule.span_le.mpr (by
-      rintro _ ⟨i, rfl⟩
-      exact horth i)
-    have hm : x-y ∈ Submodule.span ℝ (Set.range a) := by rw [hspan]; trivial
-    have hh : ⟪x-y,x-y⟫ = 0 := hle hm
-    exact hxy (sub_eq_zero.mp (inner_self_eq_zero.mp hh))
-  · exact not_both_nonpos_of_distinct_norms q a c x y hq ha hx hy hr hxa hya hFx hFy hSx hSy
 
 end OMA.MaxwellMinorityPhysical
 
@@ -697,8 +639,6 @@ theorem no_balance_of_one_sign {n : ℕ} (hn : 0 < n) (q : Fin n → ℝ) (a : F
 end OMA.MaxwellMinorityPhysical
 
 namespace OMA.MaxwellMinorityPhysical
-
-
 
 theorem translated_rank {n : ℕ} (a : Fin n → (EuclideanSpace ℝ (Fin 3))) (j : Fin n)
     (hnc : ¬ Collinear ℝ (Set.range a)) :
