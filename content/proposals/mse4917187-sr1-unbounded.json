@@ -1,0 +1,18 @@
+{
+  "id": "mse4917187-sr1-unbounded",
+  "title": "Safeguarded SR1 updates can grow without bound with a bounded exact Hessian",
+  "statement": "Let \\(T(x)\\) be an exact Hessian and let \\(v_k=T(x_k)s_k-B_k s_k\\). Consider the symmetric rank-one update\n\\[\nB_{k+1}=B_k+\\frac{v_kv_k^\\top}{v_k^\\top s_k},\n\\]\napplied when the denominator is nonzero and \\(|v_k^\\top s_k|\\ge\\tau\\|v_k\\|_2\\|s_k\\|_2\\). The source conjectures uniform boundedness of the approximations under uniform boundedness of \\(T\\) and \\(B_0\\).\n\nDisprove this by exhibiting a twice continuously differentiable function on \\(\\mathbb R^2\\) with globally bounded Hessian, a constant nonzero step \\(s_k=s\\) with \\(x_{k+1}=x_k+s\\), and \\(B_0=0\\). Require that every update passes the safeguard with \\(\\tau=1/2\\) and that the norms of the approximations are unbounded.",
+  "why_open": "The original question asks whether the bounded exact Hessian and the denominator safeguard alone yield a uniform bound. It has no posted answer. The construction uses a genuine bounded Hessian along a constant-step path and all denominators satisfy the stated safeguard.",
+  "references": [
+    "https://math.stackexchange.com/questions/4917187"
+  ],
+  "fields": [
+    "Linear Algebra",
+    "Analysis"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "user23311233"
+  ],
+  "year": 2024
+}
