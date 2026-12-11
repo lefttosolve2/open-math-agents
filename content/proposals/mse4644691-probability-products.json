@@ -1,0 +1,18 @@
+{
+  "id": "mse4644691-probability-products",
+  "title": "Two positivity conjectures for weighted probability vectors",
+  "statement": "Let $L_\\omega$ and $Z_\\phi$ be positive probability weights, each strictly below one, on finite sets $\\Omega$ and $\\Phi$. Let $Q_\\phi$ be positive real numbers, and let $x_{\\phi,\\omega}$ lie strictly between zero and one. Assume $\\sum_\\phi x_{\\phi,\\omega}=1$ for each $\\omega$ and $\\sum_\\omega L_\\omega x_{\\phi,\\omega}=Z_\\phi$ for each $\\phi$. Assume the vectors $x_{\\cdot,\\omega}$ are distinct and none equals $Z$.\n\nPut $g_\\phi(t)=t^2/(t+Q_\\phi)$ and $r_\\phi=Z_\\phi/(Z_\\phi+Q_\\phi)$. Define\n$$\nA_\\omega=\\sum_\\phi(g_\\phi(x_{\\phi,\\omega})-r_\\phi x_{\\phi,\\omega}),\\qquad\nB_\\omega=\\sum_\\phi(g_\\phi(x_{\\phi,\\omega})-g_\\phi(Z_\\phi)).\n$$\nThe two conjectures assert respectively that $\\sum_\\omega L_\\omega A_\\omega B_\\omega>0$ and that some $\\omega$ has both $A_\\omega>0$ and $B_\\omega>0$.",
+  "why_open": "Spencer Dylan Pantoja reports both assertions after trying graphing-calculator examples and leaves them open in the original post. There are no public answers or comments giving a proof or counterexample.",
+  "references": [
+    "https://math.stackexchange.com/questions/4644691/help-me-with-this-probability-theory-inequality-i-have-been-stuck-for-weeks"
+  ],
+  "fields": [
+    "Probability",
+    "Analysis"
+  ],
+  "authors": [
+    "Spencer Dylan Pantoja"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2023
+}
