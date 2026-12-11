@@ -20,9 +20,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_369067.main) := by
   obtain ⟨a, b, c, ha, hb, hc, hgen⟩ := h (ZMod 7)
   have hi (x) (hx : IsInvolution x) : x ∈ ψ.ker := by
     obtain ⟨g, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective x
-    have h2 : ψ (Matrix.ProjGenLinGroup.mk g) ^ 2 = 1 := by rw [← map_pow, hx.1, map_one]
+    have h2 : ψ (Matrix.ProjGenLinGroup.mk g) ^ 2 = 1 := by simp [← map_pow, hx.1]
     have h3 : ψ (Matrix.ProjGenLinGroup.mk g) ^ 3 = 1 := by
-      show χ g ^ 3 = 1; simp only [χ, MonoidHom.coe_comp, Function.comp_apply, powMonoidHom_apply, ← pow_mul]; exact u6 _
+      show χ g ^ 3 = 1; simp [χ, ← pow_mul, u6]
     rw [MonoidHom.mem_ker]; simpa using pow_gcd_eq_one.2 ⟨h2, h3⟩
   have hle : Subgroup.closure {a, b, c} ≤ ψ.ker :=
     (Subgroup.closure_le ψ.ker).2 (by simp [Set.insert_subset_iff, hi a ha, hi b hb, hi c hc])
