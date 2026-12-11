@@ -1,6 +1,6 @@
 import OMAReductions.R_Erdos1072_erdos_1072_parts_ii_R1
 
--- Credit: @Oceanswave
+-- Erdős 1072(ii). Reduction and prime-density diagonalization by @Oceanswave, adapted from the accepted upstream proof. LocalSymmetry uses the same reciprocal-block estimate to squeeze both limits. OpenAI Codex gpt-6.2-astra.
 /-! Pure-`ℕ` relative-prime-density diagonalization bridge (`Erdos1072.erdos_1072.parts.ii.R1.H1`). -/
 
 open Nat Filter Finset Set
@@ -47,11 +47,11 @@ theorem OMA.solution : OMA.R_Erdos1072_erdos_1072_parts_ii_R1.H1 := by
     exact Nat.le_findGreatest ((sched_ge_id M K).trans hn) hn
   let P : Set ℕ := {p : ℕ | p.Prime ∧ blk p * Erdos1072.f p ≤ p}
   have hP_sub : P ⊆ {p : ℕ | p.Prime} := fun _ hp => hp.1
+  have hinv : Tendsto (fun N : ℕ => (1 : ℝ) / (blk N : ℝ)) atTop (𝓝 0) :=
+    (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop).comp hblk_top
   refine ⟨P, hP_sub, ?_, ?_⟩
   · unfold Set.HasDensity Set.partialDensity
     have hlo : Tendsto (fun N : ℕ => 1 - 1 / (blk N : ℝ)) atTop (𝓝 1) := by
-      have hinv : Tendsto (fun N : ℕ => (1 : ℝ) / (blk N : ℝ)) atTop (𝓝 0) :=
-        (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop).comp hblk_top
       simpa using tendsto_const_nhds.sub hinv
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo tendsto_const_nhds ?_ ?_
     · filter_upwards [hblk_top.eventually (eventually_ge_atTop 1), eventually_ge_atTop 3] with N hblk1 hN3
@@ -112,27 +112,13 @@ theorem OMA.solution : OMA.R_Erdos1072_erdos_1072_parts_ii_R1.H1 := by
         linarith
       linarith
     · exact Filter.Eventually.of_forall fun N => Set.partialDensity_le_one P {p | p.Prime} N
-  · rw [Metric.tendsto_nhds]
-    intro ε hε
-    set K : ℕ := max 1 ⌈2 / ε⌉₊
-    have hK1 : 1 ≤ K := le_max_left _ _
-    have hK_pos : (0 : ℝ) < (K : ℝ) := by exact_mod_cast (by omega : 0 < K)
-    have hK_inv : 1 / (K : ℝ) ≤ ε / 2 := by
-      have h1 : 2 / ε ≤ (⌈2 / ε⌉₊ : ℝ) := Nat.le_ceil _
-      have h2' : (⌈2 / ε⌉₊ : ℝ) ≤ (K : ℝ) := by exact_mod_cast le_max_right 1 _
-      have h3 : 2 / ε ≤ (K : ℝ) := h1.trans h2'
-      rw [div_le_iff₀ hε] at h3
-      rw [div_le_iff₀ hK_pos]
+  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (hinv.mono_left inf_le_left) ?_ ?_
+    · exact Filter.Eventually.of_forall fun p => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+    · rw [Filter.eventually_inf_principal]
+      filter_upwards [hblk_top.eventually (eventually_ge_atTop 1)] with p h1 hp
+      have hpos : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp.1.pos
+      have hb : (0 : ℝ) < (blk p : ℝ) := by exact_mod_cast (by omega : 0 < blk p)
+      have hh : (blk p : ℝ) * (Erdos1072.f p : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.2
+      rw [div_le_div_iff₀ hpos hb]
       linarith
-    rw [Filter.eventually_inf_principal]
-    filter_upwards [eventually_ge_atTop (T K)] with p hpT hpP
-    have hK_le : K ≤ blk p := Nat.le_findGreatest ((sched_ge_id M K).trans hpT) hpT
-    have hp_pos : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hpP.1.pos
-    have hmul : K * Erdos1072.f p ≤ p := (Nat.mul_le_mul_right _ hK_le).trans hpP.2
-    have hmul_r : (K : ℝ) * (Erdos1072.f p : ℝ) ≤ (p : ℝ) := by exact_mod_cast hmul
-    have hdiv : (Erdos1072.f p : ℝ) / (p : ℝ) ≤ 1 / (K : ℝ) := by
-      rw [div_le_div_iff₀ hp_pos hK_pos]
-      linarith
-    have hnn : (0 : ℝ) ≤ (Erdos1072.f p : ℝ) / (p : ℝ) := by positivity
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg hnn]
-    linarith
