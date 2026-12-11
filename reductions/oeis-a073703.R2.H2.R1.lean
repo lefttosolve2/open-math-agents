@@ -59,8 +59,7 @@ private theorem joinRuns {P : ℕ → Prop} {a c : ℕ} (b : ℕ)
 
 def H1 : Prop := ∀ n : ℕ, 30001 ≤ n → n ≤ 62768 → ∃ p : ℕ, p.Prime ∧ (p + 2 * n).Prime
 
-def H2 : Prop := ∀ n : ℕ, 62768 < n → n.Prime → ∃ p : ℕ, p.Prime ∧ (p + 2 * n).Prime
-
+section
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 theorem H1_holds : H1 := by
@@ -212,6 +211,9 @@ theorem H1_holds : H1 := by
   dsimp only [P] at h
   rw [show 1*(n / 1)+0 = n by omega] at h
   exact h
+end
+
+def H2 : Prop := ∀ n : ℕ, 62768 < n → n.Prime → ∃ p : ℕ, p.Prime ∧ (p + 2 * n).Prime
 
 theorem main : H1 → H2 → OMA.R_oeis_a073703_R2.H2 := by
   intro h₁ h₂ n h0 h1

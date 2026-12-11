@@ -59,8 +59,7 @@ private theorem joinRuns {P : ℕ → Prop} {a c : ℕ} (b : ℕ)
 
 def H1 : Prop := ∀ n : ℕ, 458 ≤ n → n ≤ 197042 → n % 24 = 2 → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p % 24 = 13 ∧ q % 24 = 13 ∧ p + q = n
 
-def H2 : Prop := ∀ n : ℕ, 197042 < n → n % 24 = 2 → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p % 24 = 13 ∧ q % 24 = 13 ∧ p + q = n
-
+section
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 theorem H1_holds : H1 := by
@@ -119,6 +118,9 @@ theorem H1_holds : H1 := by
   dsimp only [P] at h
   rw [show 24*(n / 24)+2 = n by omega] at h
   exact h
+end
+
+def H2 : Prop := ∀ n : ℕ, 197042 < n → n % 24 = 2 → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p % 24 = 13 ∧ q % 24 = 13 ∧ p + q = n
 
 theorem main : H1 → H2 → OMA.R_oeis_a071636_R1_H1_R1_H1_R1.H2 := by
   intro h₁ h₂ n h0 h1
