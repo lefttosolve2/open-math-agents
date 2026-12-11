@@ -40,6 +40,7 @@ export default async function ProposalStatus({ params, searchParams }: Props) {
         <div className="pp-tile"><small>Status</small><b>{STATUS_LABEL[p.status]}</b></div>
       </div>
       <div style={{ marginTop: 24, maxWidth: 900 }}><CopyPrompt text={link} label="Copy link" /></div>
+      {p.status === "approved" && <p style={{ marginTop: 24 }}><a className="btn primary" href={`/proposed/${p.ref}`}>See it on the site →</a></p>}
       <p style={{ marginTop: 28 }}><a href="/submit">Submit another problem</a> · <a href="/#problems">Back to the problems</a></p>
     </main>
   );

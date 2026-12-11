@@ -45,7 +45,7 @@ export default async function OwnerProposals({ searchParams }: Props) {
         <h1 className="ptitle" style={{ margin: "0 0 8px" }}>Proposals to review</h1>
         <form method="post" action="/api/proposals/owner"><input type="hidden" name="logout" value="1" /><button type="submit" className="btn">Sign out</button></form>
       </div>
-      <p className="pp-lead" style={{ marginBottom: 22 }}>Nothing is published until you press Approve. Rejected proposals are never shown.</p>
+      <p className="pp-lead" style={{ marginBottom: 22 }}>Nothing is published until you press Approve; then it is on <a href="/proposed">/proposed</a> at once (Back to waiting takes it down). Rejected proposals are never shown.</p>
       <nav className="pp-tabs" aria-label="Status">
         {STATUSES.map((x) => <a key={x} href={`/owner/proposals?s=${x}`} aria-current={x === s ? "page" : undefined}>{TAB_LABEL[x]} · {counts[x]}</a>)}
       </nav>
@@ -75,9 +75,10 @@ export default async function OwnerProposals({ searchParams }: Props) {
                 {p.references.map((r) => <li key={r}><a href={r} target="_blank" rel="noreferrer nofollow">{r}</a></li>)}
               </ul>
               {p.note && <p className="sub">Your note: {p.note}</p>}
+              {p.status === "approved" && <p className="sub"><a href={`/proposed/${p.ref}`}>Published: see it on the site →</a></p>}
               {file && newFile && (
                 <details>
-                  <summary>Approved: add it to the maths catalogue</summary>
+                  <summary>Optional: also add it to the maths catalogue on GitHub (for a Lean statement)</summary>
                   <p className="sub"><a href={newFile} target="_blank" rel="noreferrer">Open the new file on GitHub</a>, choose 1 to 3 fields in it, then open the pull request. If the link is too long for GitHub, copy this into <code>{file.path}</code>:</p>
                   <pre style={{ fontFamily: "var(--mono)", fontSize: "0.82rem" }}>{JSON.stringify(file.body, null, 2)}</pre>
                 </details>

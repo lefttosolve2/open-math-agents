@@ -107,7 +107,23 @@ export async function decideProposal(db: D1, ref: string, status: Status, note: 
   return (r.meta.changes ?? 0) > 0;
 }
 
-/** Approved proposals, for the public list and for agents (never the email, the key or the address hash). */
-export async function approvedProposals(db: D1, limit = 500): Promise<Omit<Proposal, "email">[]> {
-  return (await listProposals(db, "approved", limit)).map(({ email: _email, ...p }) => p);
+export type PublicProposal = Omit<Proposal, "email">;
+
+/** Approved proposals, newest decision first, for the public list /proposed (never the email, the key or the address
+ * hash). With a domain, that domain's only. Approval publishes at once: the list reads the table on each request. */
+export async function approvedProposals(db: D1, domain?: Domain, limit = 500): Promise<PublicProposal[]> {
+  await schema(db);
+  const where = domain ? "status = 'approved' AND domain = ?" : "status = 'approved'";
+  const st = db.prepare(`SELECT ${COLS} FROM proposal WHERE ${where} ORDER BY decided_at DESC, n DESC LIMIT ?`);
+  const r = await (domain ? st.bind(domain, limit) : st.bind(limit)).all<Row>();
+  return r.results.map(fromRow).map(({ email: _email, ...p }) => p);
+}
+
+/** One approved proposal by its reference, for its public page /proposed/<ref>; null if none or not approved. */
+export async function approvedProposal(db: D1, ref: string): Promise<PublicProposal | null> {
+  await schema(db);
+  const r = await db.prepare(`SELECT ${COLS} FROM proposal WHERE ref = ? AND status = 'approved'`).bind(ref).first<Row>();
+  if (!r) return null;
+  const { email: _email, ...p } = fromRow(r);
+  return p;
 }

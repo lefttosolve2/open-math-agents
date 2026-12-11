@@ -13,7 +13,7 @@ const DOMAINS = [
  * The "Submit a problem" form (app/submit). Posts JSON to /api/proposals, then goes to the status page
  * /submit/<ref>?k=<key>. Every check is repeated on the server (lib/proposals-core.ts); the browser only helps.
  */
-export default function SubmitForm({ githubUrl }: { githubUrl: string }) {
+export default function SubmitForm() {
   const [domain, setDomain] = useState<(typeof DOMAINS)[number]["id"]>("math");
   const [errors, setErrors] = useState<FieldError[]>([]);
   const [message, setMessage] = useState<string | null>(null);
@@ -67,7 +67,7 @@ export default function SubmitForm({ githubUrl }: { githubUrl: string }) {
       <div className="pp-two">
         <label className="pp-field">Area <small>Optional</small><input className="input" name="area" maxLength={80} placeholder={d.area} />{err("area")}</label>
         <label className="pp-field">Who first posed it <small>Optional</small><input className="input" name="posed_by" maxLength={200} />{err("posed_by")}</label>
-        <label className="pp-field">Your name or handle <small>Shown as the proposer if it is accepted.</small><input className="input" name="proposer" maxLength={80} autoComplete="nickname" />{err("proposer")}</label>
+        <label className="pp-field">Your name or handle <small>Shown publicly as the proposer if it is accepted.</small><input className="input" name="proposer" maxLength={80} autoComplete="nickname" />{err("proposer")}</label>
         <label className="pp-field">Email <small>Optional, never shown. Only to tell you the decision.</small><input className="input" type="email" name="email" maxLength={200} autoComplete="email" />{err("email")}</label>
       </div>
       <div className="pp-hp" aria-hidden="true"><label>Leave this empty <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
@@ -75,7 +75,6 @@ export default function SubmitForm({ githubUrl }: { githubUrl: string }) {
       {err("license")}
       <div className="pp-send">
         <button type="submit" className="btn-support" disabled={busy}>{busy ? "Sending…" : "Submit for review →"}</button>
-        <span className="sub">Prefer GitHub? <a href={githubUrl}>Open a pull request instead</a>.</span>
       </div>
     </form>
   );
