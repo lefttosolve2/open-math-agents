@@ -1,0 +1,13 @@
+{
+  "id": "mse-4788199",
+  "title": "Positive weights for an analytic series of squared moduli",
+  "statement": "Let $P_m:[0,1]\\to\\mathbb C$ be a sequence of bounded real-analytic functions. Must there be strictly positive coefficients $c_m$ such that $f(x)=\\sum_{m\\geq0}c_m |P_m(x)|^2$ is real analytic on $[0,1]$ and every derivative is the corresponding termwise differentiated sum?",
+  "why_open": "The source asks about arbitrary bounded analytic summands. The discussion also considers the original motivation of finite complex exponential sums, which have a common holomorphic extension. The given argument for the general statement does not establish a common positive radius for the weighted Taylor series.",
+  "references": [
+    "https://math.stackexchange.com/questions/4788199/series-of-analytic-functions-is-analytic"
+  ],
+  "fields": ["Analysis", "Real Functions"],
+  "authors": ["Doofenshmert"],
+  "proposer": "JJYYY-JJY",
+  "year": 2023
+}
