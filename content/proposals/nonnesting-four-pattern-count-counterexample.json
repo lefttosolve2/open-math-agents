@@ -1,0 +1,18 @@
+{
+  "id": "nonnesting-four-pattern-count-counterexample",
+  "title": "Enumerating nonnesting words avoiding 1231, 1213, 2132 and 2231",
+  "statement": "For each $n\\ge2$, let $c_n$ count permutations of $\\{1,1,2,2,\\ldots,n,n\\}$ avoiding the subsequence patterns $1231$, $1213$, $2132$, $2231$, $1221$ and $2112$. A pattern occurrence preserves both equalities and strict order among its letters. The last two patterns impose the nonnesting condition. Decide whether $c_n=(11\\cdot4^{n-2}+1)/3$ for every $n\\ge2$.",
+  "why_open": "Table 3 of Amya Luo’s thesis Pattern Avoidance in Nonnesting Permutations states this formula as a conjecture and associates it with OEIS A199210.",
+  "references": [
+    "https://math.dartmouth.edu/theses/undergrad/2024/Luo-thesis.pdf#page=16",
+    "https://oeis.org/A199210"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Amya Luo"
+  ],
+  "year": 2024,
+  "proposer": "JJYYY-JJY"
+}
