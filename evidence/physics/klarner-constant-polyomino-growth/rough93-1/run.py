@@ -12,7 +12,7 @@ os.environ["OMP_NUM_THREADS"] = "1"
 import numpy as np
 
 LOWER_BOUND = Fraction("4.002531760000000000000761806")
-UPPER_BOUND = Fraction("4.24189")
+UPPER_BOUND = Fraction("4.24176")
 SCALE_L = 10 ** 12
 
 # 39 x 39 centered 2D bitboard (coords in [-19, 19]^2, origin at (19, 19))
@@ -498,7 +498,7 @@ def pocket_factors(frontier, unseeded):
     return removed, polynomial
 
 
-def build_system(target_K=265000, upg_frac=0.48):
+def build_system(target_K=270000, upg_frac=0.48):
     """Build closed finite 2D multi-mark (S, F) transition system.
 
     Every state transition obeys exact pivot deletion, isolated-cell (1+z)^k collapse,
@@ -946,7 +946,7 @@ def main():
     t1 = time.time()
     print(f"Verified A_2(1..7)={counts} in {t1 - t0:.2f}s", file=sys.stderr)
 
-    K, id_to_state, transitions = build_system(target_K=265000, upg_frac=0.48)
+    K, id_to_state, transitions = build_system(target_K=270000, upg_frac=0.48)
     del id_to_state
     gc.collect()
     t2 = time.time()
@@ -954,7 +954,7 @@ def main():
     print(f"Built closed 2D Perron-AGAR system: K={K} states, {n_terms:,} terms in {t2 - t1:.2f}s", file=sys.stderr)
 
     x_frac = Fraction(1, 1) / UPPER_BOUND
-    y_prop, max_de = propose_supersolution_numpy(K, transitions, x_frac)
+    y_prop, max_de = propose_supersolution_numpy(K, transitions, 1 / Fraction("4.2418"))
     t3 = time.time()
     print(f"NumPy proposal finished in {t3 - t2:.2f}s", file=sys.stderr)
 

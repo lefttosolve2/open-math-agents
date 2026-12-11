@@ -23,7 +23,7 @@ For an input P and chosen J, put weight z^|B| times the product over tiles R in 
 Hence the rooted ordinary generating function at z is at least the rooted pair-avoiding series evaluated at z*(1+beta(z))^(1/29). The latter diverges whenever this argument exceeds the reciprocal of the rigorous published cylinder lower bound L0. If L is a candidate improved lower, take z=1/L. The sufficient test is exactly (L0*z)^29*(1+beta(z))>1. The program checks only rational additions, multiplications, divisions and comparisons. Because the inequality is strict and continuous in z, it also proves the strict lower bound lambda>L.
 
 
-## Upper bound 4.24189
+## Upper bound 4.24176
 
 The upper verifier adapts [laurilehtinen's 4.242 recurrence](https://github.com/lefttosolve2/open-math-agents/pull/232458) at commit d6a232de1cbc5e416f1a9d6bb6681a8239d9ce06. A state specifies marked, forbidden and free sites. It counts finite subsets of free sites whose occupied components all reach a mark. Pivot deletion branches over occupied neighbors. Dropping forbiddens increases the count. Splitting marked groups majorizes it by assigning each occupied component to a group it touches.
 
@@ -33,4 +33,6 @@ At x = 100000/424189 an integer-scaled vector dominates every polynomial right s
 
 Run the combined checker with python3 -I run.py in the project sandbox. It uses exact arithmetic to check both endpoints. Floating-point choices guide selection of valid states and propose the vector.
 
-The pinned single-core sandbox verified the tightened exact upper endpoint in 379 seconds on compute-01 (job 405). The previous draft endpoint was 4.2419.
+The pinned single-core sandbox verified the tightened exact upper endpoint in 554 seconds on compute-01 (job 561). The previous draft endpoint was 4.2419.
+
+The enlarged grammar has 270,033 states and 1,161,065 terms. It retains the convergent proposal from the 4.2418 replay and certifies the new endpoint by the exact integer row comparisons.
