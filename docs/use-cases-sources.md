@@ -241,6 +241,18 @@ Hero is 2048 bits, not Cook’s 200-digit example.
 | --- | --- | --- |
 | H(2). | Ilyashenko and Llibre, https://arxiv.org/abs/0910.3443 and Kaloshin, https://arxiv.org/abs/math/0111053 | The Bulletin PDF returned 403. Ilyashenko–Llibre: finiteness is proved (Écalle; Ilyashenko) and a uniform bound for quadratic fields is not. Kaloshin: “To prove that H(1) = 0 is an exercise, but find H(2) is already a difficult unsolved problem.” |
 
+## Broadcast channel
+
+| Shown | Source | Quoted support |
+| --- | --- | --- |
+| unknown. | Cover, IEEE Trans. Inf. Theory, 1998. https://isl.stanford.edu/~cover/papers/cover_98.pdf | “The capacity region is still unknown.” “Marton’s region is the largest known achievable rate region for the general broadcast channel, but the capacity region remains unknown.” |
+
+## Relay channel
+
+| Shown | Source | Quoted support |
+| --- | --- | --- |
+| no formula. | El Gamal, MSRI, 2006. https://isl.stanford.edu/~abbas/presentations/MSRI2006.pdf | The www-isl host failed certificate checks. The same slides on isl.stanford.edu: a computable description is not known in general; the upper bound is the max-flow min-cut bound; “Bound is tight for all classes where capacity is known. Not known whether it is tight in general.” |
+
 ## Cubic Ising model
 
 | Shown | Source | Quoted support |
@@ -294,6 +306,12 @@ Hero is 2048 bits, not Cook’s 200-digit example.
 | Shown | Source | Quoted support |
 | --- | --- | --- |
 | O(1). Card Õ(log log n). | Sleator and Tarjan. https://www.cs.cmu.edu/~sleator/papers/self-adjusting.pdf and https://arxiv.org/abs/2607.18498 | The 1985 paper conjectures splay trees are as efficient, to within a constant factor, as any dynamically updated binary search tree tailored to the access sequence. The 2026 paper: “We prove that splay trees are O(log log n · log² log log n)-competitive.” The card states that factor, not a looser “about log log n.” |
+
+## Siegel zeros
+
+| Shown | Source | Quoted support |
+| --- | --- | --- |
+| no Siegel zero. | Granville and Tucker. https://dms.umontreal.ca/~andrew/PDF/abc.pdf | Same Notices file as the abc entry. “In 1995 Granville and Stark proved, assuming the abc-conjecture, that L(s,χ) has no Siegel zeros for all χ (mod q) with q ≡ 3 (mod 4).” |
 
 ## Mutually unbiased bases, all dimensions
 
@@ -421,6 +439,12 @@ Hero is 2048 bits, not Cook’s 200-digit example.
 | --- | --- | --- |
 | no formula. 2.625622 < μ ≤ 2.662342426. Honeycomb is √(2+√2). | Couronné https://arxiv.org/pdf/2211.16146 Jensen https://arxiv.org/pdf/cond-mat/0409381 Duminil-Copin–Smirnov https://arxiv.org/pdf/1007.0575 Tomar https://hexagonmath.org/2611.00474v2 | Couronné’s theorem: μ ≤ 2.662342426. Jensen: 2.625622 < μ. Honeycomb equals √(2+√2). Tomar’s November 2026 preprint claims μ ≤ 2.6586513 and is not the card’s ceiling. |
 
+## Lieb–Oxford constant
+
+| Shown | Source | Quoted support |
+| --- | --- | --- |
+| 1.58 refereed. Lower bound above 1.44. December 2026 preprint claims below about 1.4508. | Lewin, Lieb, Seiringer. https://arxiv.org/pdf/2203.12473 Pálsson. https://arxiv.org/pdf/2612.12980 | Numerical value 1.58, improving 1.64; best constant larger than 1.44. Pálsson, preprint 8 December 2026: claims C_LO < C_0 ≃ 1.4508, with crystal lower bound 1.4442. |
+
 ## Heesch
 
 | Shown | Source | Quoted support |
@@ -523,6 +547,12 @@ Hero is 2048 bits, not Cook’s 200-digit example.
 | --- | --- | --- |
 | n² + 1. The factor 0.68640 multiplies Li(√(x−1)), and only under Bateman–Horn. | arXiv:1807.08899. https://arxiv.org/pdf/1807.08899 | Landau’s conjecture follows from Bateman–Horn. For t^2 + 1, Q(f; x) ∼ (0.68640…) Li(x), and π_Landau(x) ∼ (0.68640…) Li(√(x−1)), under the conjecture. |
 
+## Separating words
+
+| Shown | Source | Quoted support |
+| --- | --- | --- |
+| n^{1/3}. O(n^{1/3} log^7 n) states suffice. Ω(log n) is the lower bound. 2026 preprints are not this bound. | Chase, arXiv version 11 January 2022. https://arxiv.org/pdf/2007.12097 Xu. https://arxiv.org/pdf/2609.08191 Bathie. https://arxiv.org/pdf/2612.13417 | Theorem 1: O(n^{1/3} log^7 n). Improves Robson’s Õ(n^{2/5}). Xu and Bathie are preprints claiming O(n^{1/3}(log n)^{7/3}) and O(n^{1/4} log^8 n). Bathie says a language model wrote the argument and that he has not checked every detail. |
+
 ## X + Y sorting
 
 | Shown | Source | Quoted support |
@@ -534,6 +564,12 @@ Hero is 2048 bits, not Cook’s 200-digit example.
 | Shown | Source | Quoted support |
 | --- | --- | --- |
 | 2×2. Decidable with at most one invertible matrix. Undecidable for 3×3. | Heckman. https://arxiv.org/pdf/1912.09991 | Decidability when at most one matrix is invertible. Undecidability for n = 3. The page asks for an arbitrary finite 2×2 set. |
+
+## Final state
+
+| Shown | Source | Quoted support |
+| --- | --- | --- |
+| small spin. Stability of Kerr for small angular momentum is proved. The page asks for generic data. | Klainerman and Szeftel. https://arxiv.org/pdf/2104.11857 | Title: “Kerr stability for small angular momentum.” The final-state conjecture on the page is generic vacuum data evolving to finitely many Kerr black holes plus radiation. |
 
 ## Hall
 
