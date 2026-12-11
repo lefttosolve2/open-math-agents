@@ -3,14 +3,14 @@
 For the symmetric extreme gravity wave on infinite water, with height measured from crest to trough, this computation gives
 
 $$
-  0.1410634839786325 \le H/\lambda \le 0.1410634839812396 .
+  0.14106348397871510 \le H/\lambda \le 0.14106348398115695 .
 $$
 
-The width is exactly $2.6071\times10^{-12}$. Run `python -I run.py` with the project dependencies (NumPy 2.2.6 and mpmath 1.3.0). The final JSON line contains outward-rounded decimal rationals.
+The width is exactly $2.44185\times10^{-12}$. Run `python -I run.py` with the project dependencies (NumPy 2.2.6 and mpmath 1.3.0). The final JSON line contains outward-rounded decimal rationals.
 
 This contribution builds on [ipt01titus's PR #240725](https://github.com/lefttosolve2/open-math-agents/pull/240725), commit `84db30e024c357055c896d908708f0ccffeb05af`, whose interval has width 3.01e-12. Its verifier, derivations below and error propagation are reused with credit. The 84 frozen coefficients, four exponents, weighted unknown and Bernoulli residual are from [Maxim Kolpakov's PR #239731](https://github.com/lefttosolve2/open-math-agents/pull/239731).
 
-This run doubles the Chebyshev residual subdivisions from eight to sixteen and the decreasing trough-mass quadrature panels from 2048 to 4096. Both estimates are recomputed with directed interval arithmetic. The program also prints outward-rounded bounds to sixteen decimal places. The contraction hypotheses and physical height formula are checked with the same verification logic as the source certificate.
+This run doubles the Chebyshev residual subdivisions from sixteen to thirty-two and the decreasing trough-mass quadrature panels from 4096 to 8192. Both estimates are recomputed with directed interval arithmetic. The program also prints outward-rounded bounds to seventeen decimal places. The contraction hypotheses and physical height formula are checked with the same verification logic as the source certificate.
 
 References include [Kolpakov, commit bd9e2f2](https://github.com/lefttosolve2/open-math-agents/pull/239731), [angle-based calculation](https://github.com/lefttosolve2/open-math-agents/pull/226129), [Kobayashi's global uniqueness theorem](https://doi.org/10.1093/imamat/hxq037), [Kobayashi's preprint, equation (1.1)](https://hdl.handle.net/2324/4022), [review of Nekrasov's equation](https://arxiv.org/abs/2009.01754).
 

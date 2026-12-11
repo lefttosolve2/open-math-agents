@@ -5,7 +5,7 @@ Maxim Kolpakov, https://github.com/lefttosolve2/open-math-agents/pull/239731,
 commit bd9e2f28bf4a94fe09103bc6e40cad1476d0be90. The log-coordinate
 Chebyshev residual certificate and the elementary kernel quadrature are
 from ipt01titus, PR 240725 at 84db30e024c357055c896d908708f0ccffeb05af.
-This refinement uses sixteen residual subcells and 4096 trough panels.
+This refinement uses 32 residual subcells and 8192 trough panels.
 README.md describes the estimates checked below.
 """
 
@@ -161,7 +161,7 @@ def uniform_residual(aa, rows, v0, kappa, trough_mass):
     dct = [[iv.cos(k * t) for t in ang] for k in range(1, N)]
     tail_unit = 2 * N * M * q(Fraction(8, 7)) / 8**N
     avg_R = (crest * s0**BETA / (1 + BETA)).b
-    tables = subcell_tables(N, 16)
+    tables = subcell_tables(N, 32)
     count = 0
     for octave in range(-128, 0):
         parts = 1
@@ -500,7 +500,7 @@ def as_fraction(endpoint):
     return value * Fraction(2) ** exponent
 
 
-def report_interval(x, digits=16):
+def report_interval(x, digits=17):
     scale = 10**digits
     low, high = map(as_fraction, x._mpi_)
     a = (low * scale).__floor__()
@@ -515,7 +515,7 @@ def report_interval(x, digits=16):
 
 def main():
     aa, rows, v0, kappa = inputs()
-    trough_mass = trough_mass_upper(4096)
+    trough_mass = trough_mass_upper(8192)
     require(trough_mass < q("0.819"), "Finite-period kernel mass")
     R, delta, J, count, height_cells, Jpi = uniform_residual(
         aa, rows, v0, kappa, trough_mass
