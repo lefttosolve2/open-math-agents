@@ -20,9 +20,7 @@ abbrev a : P := of (0 : Fin 2)
 abbrev b : P := of (1 : Fin 2)
 def z : P := a * b * a * b
 
-theorem par (n : ℤ) : ∃ q : ℤ, n = 2 * q ∨ n = 2 * q + 1 := ⟨n / 2, by omega⟩
-
-theorem cz {g h : P} (hh : g * h * g⁻¹ = h⁻¹) (s : ℤˣ) (k : ℤ) :
+lemma cz {g h : P} (hh : g * h * g⁻¹ = h⁻¹) (s : ℤˣ) (k : ℤ) :
     h ^ k * g ^ (s : ℤ) = g ^ (s : ℤ) * h ^ (-k) := by
   set x := g ^ (s : ℤ)
   have hx : x * h * x⁻¹ = h⁻¹ := by
@@ -32,7 +30,7 @@ theorem cz {g h : P} (hh : g * h * g⁻¹ = h⁻¹) (s : ℤˣ) (k : ℤ) :
         _ = h⁻¹ := by group
   rw [show h ^ k = (x * h * x⁻¹) ^ (-k) by rw [hx]; simp, conj_zpow, inv_mul_cancel_right]
 
-theorem all_nf (g : P) : ∃ i j k : ℤ, g = a ^ i * b ^ j * z ^ k := by
+lemma nf (g : P) : ∃ i j k : ℤ, g = a ^ i * b ^ j * z ^ k := by
   have h1 : b⁻¹ * (a * a) * b = (a * a)⁻¹ ∧ a⁻¹ * (b * b) * a = (b * b)⁻¹ := by
     constructor <;> apply eq_inv_of_mul_eq_one_left <;>
       [have h := one_of_mem (rels := R) (.inl rfl);
@@ -66,7 +64,7 @@ theorem all_nf (g : P) : ∃ i j k : ℤ, g = a ^ i * b ^ j * z ^ k := by
       cases t <;> simp [s, of, FreeGroup.of, ← map_inv, FreeGroup.inv_mk, FreeGroup.invRev]]
     rcases (by omega : r = 0 ∨ r = 1) with rfl | rfl
     · rw [mul_assoc, cz az s, ← mul_assoc, mul_assoc (a ^ i)]
-      obtain ⟨q, rfl | rfl⟩ := par j
+      obtain ⟨q, rfl | rfl⟩ := Int.even_or_odd' j
       · exact ⟨i + s, 2 * -q, -k, by rw [hb2 s, zpow_add]; group⟩
       · exact ⟨i + (-s : ℤˣ), 2 * -q + -1, -1 + -k, by
           rw [zpow_add_one, mul_assoc (b ^ (2 * q)), hba s, ← mul_assoc (b ^ (2 * q)), hb2 (-s),
@@ -77,14 +75,9 @@ open DihedralGroup
 
 abbrev D := DihedralGroup 0
 def φ : P →* D × D × D := PresentedGroup.toGroup
-  (f := fun i => if i = 0 then (r 1, sr 1, sr 0) else (sr 0, r 1, sr 1)) (by
-  intro x hx
-  simp only [R, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-  rcases hx with rfl | rfl <;> norm_num [one_def])
+  (f := fun i => if i = 0 then (r 1, sr 1, sr 0) else (sr 0, r 1, sr 1)) (by rintro _ (rfl | rfl) <;> norm_num [one_def])
 
-theorem flipEven (t : ZMod 0) (p : ℤ) : (sr t : D) ^ (2*p) = 1 := by
-  rw [zpow_mul]
-  norm_num [sq]
+lemma fE (t : ZMod 0) (p : ℤ) : (sr t : D) ^ (2*p) = 1 := by simp [zpow_mul, sq]
 
 end OMA
 
@@ -92,22 +85,20 @@ open OMA DihedralGroup in
 theorem OMA.solution : type_of% @Kaplansky.promislow_group_is_torsionfree := by
   intro g hne hg
   obtain ⟨n, hn, hp⟩ := hg.exists_pow_eq_one
-  have kill (t : ℤ) (h : (r ((Int.cast t : ZMod 0) * (Nat.cast n : ZMod 0)) : D) = 1) : t = 0 :=
+  have Z (t : ℤ) (h : (r ((Int.cast t : ZMod 0) * n) : D) = 1) : t = 0 :=
     Int.cast_eq_zero.mp ((mul_eq_zero.mp (r.inj (h.trans one_def))).resolve_right
       (Nat.cast_ne_zero.mpr hn.ne'))
-  obtain ⟨i,j,k,rfl⟩ := all_nf g
+  obtain ⟨i,j,k,rfl⟩ := nf g
   have h := congrArg φ hp
   simp [φ, a, b, z] at h
-  rcases par j with ⟨q,rfl|rfl⟩
-  · have hi := kill i (by simpa [flipEven] using h.1)
-    subst i
-    have hj := kill (2*q) (by simpa using h.2.1)
-    obtain rfl : q = 0 := by omega
-    have hk := kill (2*k) (by simpa [one_add_one_eq_two] using h.2.2)
-    obtain rfl : k = 0 := by omega
+  rcases Int.even_or_odd' j with ⟨q,rfl|rfl⟩
+  · obtain rfl := Z i (by simpa [fE] using h.1)
+    have := Z (2*q) (by simpa using h.2.1)
+    have := Z (2*k) (by simpa [fE, one_add_one_eq_two] using h.2.2)
+    obtain ⟨rfl, rfl⟩ : q = 0 ∧ k = 0 := by omega
     exact hne (by simp)
-  · rcases par i with ⟨p,rfl|rfl⟩
-    · have := kill (2*q+1) (by simpa [flipEven] using h.2.1)
+  · rcases Int.even_or_odd' i with ⟨p,rfl|rfl⟩
+    · have := Z (2*q+1) (by simpa [fE] using h.2.1)
       omega
-    · have := kill (1+2*k) (by simpa [zpow_add,flipEven,one_add_one_eq_two] using h.2.2)
+    · have := Z (1+2*k) (by simpa [zpow_add,fE,one_add_one_eq_two] using h.2.2)
       omega
