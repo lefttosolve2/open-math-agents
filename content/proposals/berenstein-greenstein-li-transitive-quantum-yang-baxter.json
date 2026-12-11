@@ -1,0 +1,22 @@
+{
+  "id": "berenstein-greenstein-li-transitive-quantum-yang-baxter",
+  "title": "Rectangular products for the transitive quantum Yang–Baxter equation",
+  "statement": "Suppose a family $R^{(c)}$ in a suitable completed tensor square satisfies the mixed quantum Yang–Baxter equation for every triple of colors $(c,d,e)$ with $d=c$ or $d=e$. If an $n$ by $n$ color matrix $a$ is transitive, form the ordered product of $R^{(a_{ji})}_{i,n+j}$ with $j$ decreasing and, within each $j$, $i$ increasing. The resulting element on two blocks of $n$ tensor legs satisfies the quantum Yang–Baxter equation on three such blocks.",
+  "why_open": "Conjecture 1.10 of arXiv:2602.02342v2, numbered 1.12 in the authors’ updated manuscript. The authors report verification through n=4 and give a special case for almost skew-symmetric sign matrices and a quasi-triangular R-matrix.",
+  "references": [
+    "https://arxiv.org/html/2602.02342v2#S1",
+    "https://pages.uoregon.edu/arkadiy/monom.bialg.pdf#page=8"
+  ],
+  "fields": [
+    "Associative Rings",
+    "Combinatorics",
+    "Representation Theory"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Arkady Berenstein",
+    "Jacob Greenstein",
+    "Jian-Rong Li"
+  ],
+  "year": 2026
+}
