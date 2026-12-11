@@ -1136,7 +1136,7 @@ ROOTS = {'k5_wave3_par-1': [-0.5573479077352035],
                    -0.5559766963352666, -0.5534800767098838, -0.5513731475829957, -0.5482502840293574,
                    -0.5454667192805346]}
 PAD = .000020
-GRAM_CAP = '0.057915'
+GRAM_CAP = '0.05791'
 
 def reflection_action(pts,masks,frames,cols):
     axis = lambda p:(p[0]+p[1],-p[1])
@@ -1254,9 +1254,9 @@ def verify_two_hexagons():
     require(sum(mult)==math.comb(24,12) and sum(d*(25-2*k) for k,d in enumerate(mult))==1<<24,
             "global spin ladder coverage")
     pts, masks, Y, b = local(data, waves)
-    finish(pts,masks,Y,b,Fraction(GRAM_CAP))
+    bound = finish(pts,masks,Y,b,Fraction(GRAM_CAP))
     print(f"verified 54 local blocks and complete middle-sector Gram in {time.monotonic()-START:.2f}s, peak RSS {peak_mib():.1f} MiB", file=sys.stderr)
-    return LOWER
+    return bound
 
 
 
@@ -5752,8 +5752,8 @@ def main():
     if not (bound_lo < bound_hi):
         raise RuntimeError("Invalid interval: lower bound >= upper bound")
 
-    lo_str = _frac_floor_dec(bound_lo, 10)
-    hi_str = _frac_ceil_dec(bound_hi, 10)
+    lo_str = _frac_floor_dec(bound_lo, 12)
+    hi_str = _frac_ceil_dec(bound_hi, 12)
     if not (Fraction(lo_str) <= bound_lo < bound_hi <= Fraction(hi_str)):
         raise RuntimeError("Outward decimal bracket verification failed")
     if not (Fraction(lo_str) >= Fraction("-0.59014") and Fraction(hi_str) <= Fraction("-0.54332")):

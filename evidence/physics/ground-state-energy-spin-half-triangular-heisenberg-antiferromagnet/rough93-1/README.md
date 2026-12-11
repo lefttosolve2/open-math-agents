@@ -1,6 +1,6 @@
 # Two-sided enclosure for the triangular spin-1/2 Heisenberg antiferromagnet
 
-For nearest-neighbor exchange J = 1, the checker verifies the thermodynamic energy per site in [-0.57298, -0.5433240104]. The lower two-hexagon checker and its analytic reduction are from [PR #223676 by futurum-dev](https://github.com/lefttosolve2/open-math-agents/pull/223676) at 4ceeb46f8f8325d186f042be7a62981c05feee3c. The upper Householder and plaquette-seam checker and its analytic reduction are from [PR #252269 by dguera](https://github.com/lefttosolve2/open-math-agents/pull/252269) at a7b35dbeb4f3522348345c0d35491fa8d12b6d52. The combined program uses these two certificates with their original numerical checks.
+For nearest-neighbor exchange J = 1, the checker verifies the thermodynamic energy per site in [-0.572968980064, -0.543324010455]. The lower two-hexagon checker and its analytic reduction are from [PR #223676 by futurum-dev](https://github.com/lefttosolve2/open-math-agents/pull/223676) at 4ceeb46f8f8325d186f042be7a62981c05feee3c. The upper Householder and plaquette-seam checker and its analytic reduction are from [PR #252269 by dguera](https://github.com/lefttosolve2/open-math-agents/pull/252269) at a7b35dbeb4f3522348345c0d35491fa8d12b6d52. The combined program verifies the same two certificates with a smaller Gram cap of 0.05791 and twelve-place outward rounding. Official sandbox job 617 reproduced both endpoints in 427 seconds.
 
 ## Operator and normalization
 
