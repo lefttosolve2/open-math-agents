@@ -1,0 +1,17 @@
+{
+  "id": "mse4738580-nonminimal-circular-arc",
+  "title": "Inclusion-minimal circular arc for triangle similarity",
+  "statement": "Let $F$ be a closed circular arc of angle $240^\\circ$. Say a plane set has the triangle property if every noncollinear triple of points in the plane is similar to a subset of it. Is $F$ inclusion-minimal among sets with the triangle property?",
+  "why_open": "The original post explicitly conjectures inclusion-minimality among all subsets and has no posted resolution.",
+  "references": [
+    "https://math.stackexchange.com/questions/4738580"
+  ],
+  "fields": [
+    "Geometry"
+  ],
+  "authors": [
+    "Calder Ruhl Hansen"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
