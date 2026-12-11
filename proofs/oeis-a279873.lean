@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a279873
-import Mathlib
 
 /-!
 # A279873: the conjectured package is inconsistent
@@ -16,7 +15,6 @@ No value of the sequence has to be computed.
 open OMA.S_oeis_a279873 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a279873.main) := by
   rintro ⟨r, h⟩
-  generalize a = f at h r
   have h := congrArg (coeff 14) h
   simp [mul_add, mul_sub, ← mul_assoc, coeff_mul_X_pow', coeff_X, coeff_mul_C,
     ← map_ofNat (C : ℤ →+* _), -eq_intCast] at h
