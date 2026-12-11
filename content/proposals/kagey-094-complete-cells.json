@@ -1,0 +1,17 @@
+{
+  "id": "kagey-094-complete-cells",
+  "title": "Zero complete grid cells in a convex lattice polygon",
+  "statement": "For \\(n\\ge3\\), what is the minimum number of complete unit grid cells contained in a convex lattice \\(n\\)-gon? A cell counts when the entire closed cell is contained in the polygon.",
+  "why_open": "This is the complete-cell question in related question 2 of Peter Kagey's Open Problem Collection, Problem 94. The source lists examples for particular polygons, and targeted searches found no previous general answer to this formulation.",
+  "references": [
+    "https://peterkagey.com/problems/094/",
+    "https://www.gathering4gardner.org/g4g14gift/G4G14-PeterKagey-OpenishProblems.pdf#page=95"
+  ],
+  "fields": [
+    "Geometry"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
