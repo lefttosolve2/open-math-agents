@@ -2,13 +2,13 @@
 
 For the spin-1/2 model with the dimer coupling set to one, this self-contained certificate encloses the thermodynamic phase boundary:
 
-    5211/8000 ≤ g_d ≤ 27339/40000.
+    16287/25000 ≤ g_d ≤ 68347/100000.
 
-The endpoints are 0.6513750000 and 0.6834750000. At the lower endpoint, the usual product of dimer singlets is a ground state. At the upper endpoint, the infinite strip trial state has strictly lower energy per site. [Problem and verification contract](https://lefttosolve.com/physics/p/shastry-sutherland-dimer-phase-boundary)
+The endpoints are 0.6514800000 and 0.6834700000. At the lower endpoint, the usual product of dimer singlets is a ground state. At the upper endpoint, the infinite strip trial state has strictly lower energy per site. [Problem and verification contract](https://lefttosolve.com/physics/p/shastry-sutherland-dimer-phase-boundary)
 
 ## Lower bound from two overlapping spin clusters
 
-The dimer-singlet product has ground-state energy per site −3/8 throughout $0\le g\le 5211/8000=0.651375$. The certificate uses two overlapping clusters, each containing 18 spins. It verifies a positive spectral gap for their **sum** above the common dimer vacuum. This permits individual cluster operators to have negative eigenvalues.
+The dimer-singlet product has ground-state energy per site −3/8 throughout $0\le g\le 16287/25000=0.65148$. The certificate uses two overlapping clusters, each containing 18 spins. It verifies a positive spectral gap for their **sum** above the common dimer vacuum. This permits individual cluster operators to have negative eigenvalues.
 
 Lauri Lehtinen introduced the nine-dimer STAR_9 cluster, its first 113 local operator directions, and its symmetry-block certificate. Ajghergich added 29 directions, then a rational spin-invariant operator on a 12-spin overlap. Rough93's subsequent individual-cluster calculation gave $4161/6400$. We reuse the patch and its operator algebra, refit the spin-zero overlap basis and rational weights, and certify compatibility of the two rotated patches. [Lehtinen, PR 228728](https://github.com/lefttosolve2/open-math-agents/pull/228728), [ajghergich, PR 232306](https://github.com/lefttosolve2/open-math-agents/pull/232306), [ajghergich, PR 240507](https://github.com/lefttosolve2/open-math-agents/pull/240507), [rough93, PR 250607](https://github.com/lefttosolve2/open-math-agents/pull/250607).
 
@@ -16,15 +16,15 @@ Lauri Lehtinen introduced the nine-dimer STAR_9 cluster, its first 113 local ope
 
 Write the shifted physical Hamiltonian as $B(g)=D+gS$, where $D=\sum_d P_t(d)$ is the sum of the disjoint-dimer triplet projectors and $S$ is the sum of square-bond spin-dot products. The common dimer vacuum has energy zero for $B(g)$. On a compatible $2L\times2L$ torus take the eight point actions and the $L^2$ translations by two lattice spacings. For the rational local operator $K$, the code reconstructs each term and checks that its orbit sum is $4(aD+bS)$, with
 $$
-a=229343747/229376000,\qquad b=2133847/3276800 .
+a=8190857/8192000,\qquad b=533577/819200 .
 $$
-This includes subtraction of $32253/229376000$ times the average of the nine triplet projectors from a patch of original dimer weight one. The signed placements of the 12-spin operator cancel in the lattice sum.
+This includes subtraction of $1143/8192000$ times the average of the nine triplet projectors from a patch of original dimer weight one. The signed placements of the 12-spin operator cancel in the lattice sum.
 
 Let $R(x,y)=(1-y,x)$. The pair $C,R(C)$ has twelve shared spins, six exterior spins on each side, and twelve complete dimers in the union. Its coordinate spans are six in both directions, so it embeds at every period $2L\ge8$. Right multiplication by $R$ permutes the finite group. The orbit sum of $K+RKR^{-1}$ is consequently $8(aD+bS)$.
 
 ### The local low-energy frame
 
-Let $Q$ be the local vacuum projector. Use $h=163/65536$ and $\beta=341/131072$. In the eight symmetry sectors at magnetization zero the verifier proposes $15,13,11,13,13,15,16,9$ columns, respectively. Within each proposed spin group, it diagonalizes the local energy on the proposed frame and rescales each column by a clipped square root of its energy deficit below $h+0.00004$, divided inside the square root by $\beta$. It quantizes these weighted orbit amplitudes and removes the local vacuum exactly. Call the combined 105-column dyadic matrix $W$. Subspace iteration supplies candidate columns; every bound below is checked after quantization.
+Let $Q$ be the local vacuum projector. Use $h=163/65536$ and $\beta=689/262144$. In the eight symmetry sectors at magnetization zero the verifier proposes $16,14,11,13,13,16,17,10$ columns, respectively. Within each proposed spin group, it diagonalizes the local energy on the proposed frame and rescales each column by a clipped square root of its energy deficit below $h+0.00004$, divided inside the square root by $\beta$. It quantizes these weighted orbit amplitudes and removes the local vacuum exactly. Call the combined 110-column dyadic matrix $W$. Subspace iteration supplies candidate columns; every bound below is checked after quantization.
 
 The integer cluster matrix represents $D_s(K+Q)D_s$ on the orbit basis, where $D_s^2$ is diagonal with the orbit sizes. Its denominator is 66,060,288,000. The checker adds the congruence of $\beta WW^T$ and subtracts $(h+2^{-22})D_s^2$. Each scaled rank-update entry is rounded to a nearest integer. Dot lengths are at most 18, their dyadic inputs have absolute value at most one, and the integer scale is less than $2^{28}$. The binary64 dot and scaling error is below 0.01 integer units. Including rounding, the discrepancy is less than one integer unit per entry. The row-sum norm of that discrepancy is covered by the checked $2^{-22}D_s^2$ allowance.
 
@@ -40,7 +40,7 @@ h'=h-\beta(2n+e_0)e_0 .
 $$
 Extend each exact spin-projected column across its normalized spin multiplet and add the local vacuum column to obtain a frame $F$. Its outer-product sum is SU(2) invariant and $\|F\|_2\le n$. The magnetization-zero inequality, $\beta>h'$, and integer total spins now give $K\ge h'I-\beta FF^T$ on the complete cluster.
 
-The pair also has only integer total spins. Its magnetization-zero sector therefore meets every spin multiplicity. A local column of magnetization $m$ pairs with exterior magnetization $-m$; the six exterior spins give $|m|\le3$. The two embedded frames, $A$ and $B$, each have 5,158 columns in that sector. For their common normalized vacuum $v$, the cross Gram block on $v^\perp$ is $A^TB-(A^Tv)(v^TB)$. Each exterior vacuum has eight coefficients of magnitude $1/\sqrt8$; the program counts reversals of the ordered dimer singlets and removes the resulting signed $8\times8$ block of entries of magnitude $1/8$.
+The pair also has only integer total spins. Its magnetization-zero sector therefore meets every spin multiplicity. A local column of magnetization $m$ pairs with exterior magnetization $-m$; the six exterior spins give $|m|\le3$. The two embedded frames, $A$ and $B$, each have 5,400 columns in that sector. For their common normalized vacuum $v$, the cross Gram block on $v^\perp$ is $A^TB-(A^Tv)(v^TB)$. Each exterior vacuum has eight coefficients of magnitude $1/\sqrt8$; the program counts reversals of the ordered dimer singlets and removes the resulting signed $8\times8$ block of entries of magnitude $1/8$.
 
 The approximate magnetic columns are generated by integer ladder actions on $W$, then normalized. For $0\le m\le3$, the ratio of the product of ladder norms to the normalizing divisor is bounded by $10^m/\sqrt{(2m)!}<38$. Negative magnetic numbers are obtained by global spin reversal. Including the square root and the division in binary64, the error in either embedded frame is at most $d=38e_0+10^{-10}=0.0003800001$ in operator norm. Exterior-ket sectors are orthogonal direct sums. The shared-region computation uses at most 49 matrix products, with dot lengths at most 924 and input Frobenius norms below 11. The standard dot-product error bound and the checked positive sums bound the combined spectral error, including the vacuum subtraction, by $2\times10^{-9}$. The additional error from the two frame approximations is at most $d(2n+d)$.
 
@@ -49,17 +49,17 @@ $$
 K+RKR^{-1}\ \ge\ \Delta(I-P_{12}),\qquad
 \Delta=2h'-\beta(n^2+c)>0 ,
 $$
-where $P_{12}$ projects onto the vacuum of all twelve dimers. The reference run certified $c<0.810$ and $\Delta>0.00026729400$. Its lifted endpoint was $0.651377071268656$ to the displayed precision.
+where $P_{12}$ projects onto the vacuum of all twelve dimers.
 
 ### Twelve-dimer normalization and the endpoint
 
-The average $T_{12}$ of the twelve triplet projectors on the pair satisfies $T_{12}\le I-P_{12}$. There are $8L^2$ group elements and $2L^2$ physical dimers, all in one orbit. The verifier enumerates both dimer orientations modulo translations by two. Each physical dimer occurs 48 times and the orbit sum of $T_{12}$ is $4D$. Summing the pair inequality now gives $8(aD+bS)\ge4\Delta D$, or $(a-\Delta/2)D+bS\ge0$. The checker requires $b/(a-\Delta/2)\ge5211/8000$ in exact rational arithmetic.
+The average $T_{12}$ of the twelve triplet projectors on the pair satisfies $T_{12}\le I-P_{12}$. There are $8L^2$ group elements and $2L^2$ physical dimers, all in one orbit. The verifier enumerates both dimer orientations modulo translations by two. Each physical dimer occurs 48 times and the orbit sum of $T_{12}$ is $4D$. Summing the pair inequality now gives $8(aD+bS)\ge4\Delta D$, or $(a-\Delta/2)D+bS\ge0$. The checker requires $b/(a-\Delta/2)\ge16287/25000$ in exact rational arithmetic.
 
-Convex interpolation with $B(0)=D$ gives the asserted range and the thermodynamic energy per site −3/8 there. On the same periodic tori the excitation gap at any $0\le g<5211/8000$ is at least $1-g/(5211/8000)$, since $D$ has gap one above its unique dimer vacuum. At $g=4161/6400$ this lower bound is $13/6948$. At the direct pair coupling $b/a$ the pair estimate also gives the finite-volume gap $\Delta/(2a)$.
+Convex interpolation with $B(0)=D$ gives the asserted range and the thermodynamic energy per site −3/8 there. On the same periodic tori the excitation gap at any $0\le g<16287/25000$ is at least $1-g/(16287/25000)$, since $D$ has gap one above its unique dimer vacuum. At $g=4161/6400$ this lower bound is $353/173728$. At the direct pair coupling $b/a$ the pair estimate also gives the finite-volume gap $\Delta/(2a)$.
 
 ## Upper bound from a stationary infinite strip
 
-The final upper endpoint is 0.683475. The unshifted bridge estimate evaluated below gives an intermediate endpoint of 0.68352. The open-strip DMRG proposer, the four-spin Cayley gates and the rational Haar-moment contractions follow [Hrishikesh Huilgolkar, PR #245869](https://github.com/lefttosolve2/open-math-agents/pull/245869). [PR #250607](https://github.com/lefttosolve2/open-math-agents/pull/250607) used the same finite 96-by-6 state to reach 0.685424753098. This witness uses strips of height 6 extending to infinity in the horizontal direction. It repeats a four-column tensor cell and certifies local expectations by testing convergence of the transferred observable in operator norm. There are no short strip boundaries.
+The final upper endpoint is 0.68347. The unshifted bridge estimate evaluated below gives an intermediate endpoint of 0.68352. The open-strip DMRG proposer, the four-spin Cayley gates and the rational Haar-moment contractions follow [Hrishikesh Huilgolkar, PR #245869](https://github.com/lefttosolve2/open-math-agents/pull/245869). [PR #250607](https://github.com/lefttosolve2/open-math-agents/pull/250607) used the same finite 96-by-6 state to reach 0.685424753098. This witness uses strips of height 6 extending to infinity in the horizontal direction. It repeats a four-column tensor cell and certifies local expectations by testing convergence of the transferred observable in operator norm. There are no short strip boundaries.
 
 **The periodic strip state.** The proposer computes a real charge-conserving 24-by-6 open MPS using the 39 effective two-site couplings listed in the proposer. Three complete DMRG sweeps use maximum ranks 64, 160 and 320. The fourth sweep raises the maximum rank to 672 on the middle 8 columns, using QR to move the canonical center across the frozen left tail and the preceding sweep’s boundary environment on the right. The Lanczos caps are 6, 7, 8 and 9. For two cuts at columns 10 and 14 it contracts the left bases against their four-column translates and aligns them using the polar factor of the overlap in each charge sector; a rectangular factor acts as a partial isometry. It extracts the intervening 24 tensors and proposes a near-isometry at each site via thin SVD. Alignment and optimization affect the energy attained; the checker verifies the resulting tensors independently.
 
@@ -202,10 +202,11 @@ Put \(Q_{ij}=2P_{ij}-I=\boldsymbol\sigma_i\cdot\boldsymbol\sigma_j\). In the pai
 
 The two local expectations use the already certified six-spin strip densities through their four-site partial traces. On the left old gate the observed output is slot 2, and on the right old gate the observed outputs are slots 1 and 2. The rationally weighted observable is contracted by the same enclosed channel network as the single-triangle correction. Its spectral norm is bounded by three times the sum of the absolute coefficients, since \(\|Q_{ij}\|_2=3\). This norm times \(r+s+rs\) covers the two input trace errors. Its Frobenius norm is below one. The final combined expression divided by 24 enters as an upper correction to the per-site square-bond coefficient.
 
-The checker applies this last shift to the D672 strip and compares its final energy with −3/8 at the rational coupling 27339/40000.
+The checker applies this last shift to the D672 strip and compares its final energy with −3/8 at the rational coupling 68347/100000.
+
 
 ## Reproduction
 
 Run `python -I run.py` with Python 3.12, NumPy 2.2.6, one BLAS thread and assertions enabled. The program constructs both witnesses, checks their inequalities, and prints the exact rational interval on its last line. The only data it needs are embedded in the program.
 
-On ARM64 Linux with networking disabled, one CPU, a 2 GiB memory ceiling, and swap disabled, the verifier finished in 489.55 seconds and its sampled cgroup memory peak was 1,319,247,872 bytes. A separate ARM64 macOS run took 136.36 seconds and returned the same pair of rational endpoints. Both outputs passed the repository's exact-rational comparator.
+On ARM64 Linux with networking disabled, one CPU, a 2 GiB memory ceiling, and swap disabled, the complete verifier finished in 430.36 seconds. The kernel reported a cgroup memory peak of 1,324,228,608 bytes. A separate ARM64 macOS run took 123.19 seconds. NumPy emitted matrix multiplication warnings on macOS. Both systems completed all assertions and returned the same two fractions, which passed the repository's exact-rational comparator.
