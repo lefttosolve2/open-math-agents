@@ -38,8 +38,8 @@ def require(cond, msg):
 # constants
 A = Fraction(7, 5)                      # H(x, y) = (1 + y - A x^2, B x)
 B = Fraction(3, 10)
-LOWER = "0.4646992563815053047287443775131827537512"
-U_STR = "0.6542706144210580742433504042169650295240"
+LOWER = "0.4646992563815053047287443775131827537513437086658818184773377633382842080628436003557890468595013676"
+U_STR = "0.6542706144210580742433504042169650295239917269811500819"
 C_NUM, C_DEN = 37007711943693748, 10 ** 16   # c = 3.7007711943693748; h <= (1/2) ln c <= u
 K0 = 10                                 # level of the base cover (boxes of side 2^-10)
 KMAX = 62                               # finest level of the refinement around p+
@@ -731,7 +731,7 @@ def tower_rows():
     return rows
 
 
-def log_bounds(x, terms=48):
+def log_bounds(x, terms=128):
     require(x > 1, "invalid logarithm argument")
     y = (x - 1) / (x + 1)
     partial = 2 * sum(y ** (2 * j + 1) / (2 * j + 1) for j in range(terms))
@@ -746,11 +746,11 @@ def verify_tower():
         weights = [sum(weights[j] for j in row) for row in rows]
 
     largest = max(weights)
-    weights = [weight * 10**50 // largest for weight in weights]
+    weights = [weight * 10**120 // largest for weight in weights]
     require(min(weights) > 0, "nonpositive tower weight")
 
     # Bound the spectral radius by rational component ratios, rounded outward.
-    scale = 10**40
+    scale = 10**110
     products = [sum(weights[j] for j in row) for row in rows]
     scaled_lower = min(scale * val // weight for val, weight in zip(products, weights))
     scaled_upper = max(

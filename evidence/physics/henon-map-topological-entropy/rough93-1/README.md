@@ -3,19 +3,21 @@
 For \(H(x,y)=(1+y-\tfrac75 x^2,\tfrac3{10}x)\), let \(K\) be the set of bounded full orbits. If \(\lambda_u<0\) is the unstable multiplier of the positive fixed point \(p_+\), then
 \[
 h_{\rm top}(H|_K)<\log|\lambda_u|
- <0.6542706144210580742433504042169650295240.
+ <0.6542706144210580742433504042169650295239917269811500819.
 \]
-The strict gap has no numerical size in this certificate. The independently verified lower endpoint is `0.4646992563815053047287443775131827537512`. The certificate also gives \(\dim_H K\le1.3521\).
+The strict gap has no numerical size in this certificate. The independently verified lower endpoint is `0.4646992563815053047287443775131827537513437086658818184773377633382842080628436003557890468595013676`. The certificate also gives \(\dim_H K\le1.3521\).
 
 The upper checker is from [PR #229047](https://github.com/lefttosolve2/open-math-agents/pull/229047), pinned at `39aba814ad93769816514696fbd1052ca02e2f8d`. The exact geometric covers and the proposed metrics build on trnrhx's independently replayed [PR #225739](https://github.com/lefttosolve2/open-math-agents/pull/225739), at commit 5b2ef80a08f53f5238edc3d6d774cf92081b7f22. This checker retains those routines and verifies a strictly smaller factor outside its eight core boxes. A local correction supplies strictness except at \(p_+\).
 
 ## Lower endpoint
 
+The independently calculated tower characteristic polynomial is '1z^52 - 2z^50 - 4z^45 - 4z^44 + 2z^43 + 4z^42 - 2z^41 - 2z^40 - 2z^39 + 2z^37 - 12z^35 - 4z^34 + 8z^33 - 8z^31 - 16z^28 - 4z^27 - 16z^25 + 8z^23 - 8z^18'. Job 643 reproduced it by the integer Newton identities applied to traces of the 52-by-52 adjacency matrix. The verifier uses 128 logarithm terms and the exact positive-vector comparison. Job 644 reproduced the higher-precision endpoints with the same underlying tower and saddle metric.
+
 Newhouse, Berz, Grote and Makino give the return times \(r_i\) and crossing multiplicities \(A_{ij}\) in equations (11) and (12) of [On the estimation of topological entropy on surfaces](https://www.bmtdynamics.org/pub/papers/HenonEntExp07/HenonEntExp07.pdf). Section 5 constructs the return tower from those data, and Theorem 7.2 supplies the geometric enclosure properties. The program creates \(r_i\) levels for each source rectangle. Each level except the last has one edge to the next level. The last has \(A_{ij}\) edges to the first level for rectangle \(j\). Section 5 applies Theorem 3.3 and Remark 3.5 to this tower to obtain the lower bound \(\log\rho(B)\) from its nonnegative adjacency matrix \(B\). The planar entropy bound applies to a compact invariant subset by Remark 2.2. That subset lies in \(K\), so entropy monotonicity gives the same lower bound on \(K\).
 
 The program iterates \(B\) on a vector of ones to generate positive integer weights. For the resulting positive vector \(v\), it verifies \(qv\le Bv\le Qv\) componentwise for rationals \(q,Q\). Iterating the inequalities bounds \(\rho(B)\) between \(q\) and \(Q\). This uses integer arithmetic and holds for any positive vector satisfying the inequalities.
 
-For \(x>1\), write \(y=(x-1)/(x+1)\). The first \(m\) terms of \(2\sum_{j\ge0} y^{2j+1}/(2j+1)\) bound \(\log x\) below. The positive remainder is at most \(2y^{2m+1}/((2m+1)(1-y^2))\). Rational comparisons at \(q\) and \(Q\) enclose the printed tower's \(\log\rho(B)\) between \(0.4646992563815053047287443775131827537512\) and \(0.4646992563815053047287443775131827537514\). Section 5 prints a numerical approximation of \(0.4646992601904559\), which is outside this enclosure. The lower endpoint here uses the matrix entries and return times printed in the paper.
+For \(x>1\), write \(y=(x-1)/(x+1)\). The first \(m\) terms of \(2\sum_{j\ge0} y^{2j+1}/(2j+1)\) bound \(\log x\) below. The positive remainder is at most \(2y^{2m+1}/((2m+1)(1-y^2))\). Rational comparisons at \(q\) and \(Q\) enclose the printed tower's \(\log\rho(B)\) between \(0.4646992563815053047287443775131827537513437086658818184773377633382842080628436003557890468595013676\) and \(0.4646992563815053047287443775131827537514\). Section 5 prints a numerical approximation of \(0.4646992601904559\), which is outside this enclosure. The lower endpoint here uses the matrix entries and return times printed in the paper.
 
 ## Bounded orbits and the invariant cover
 
