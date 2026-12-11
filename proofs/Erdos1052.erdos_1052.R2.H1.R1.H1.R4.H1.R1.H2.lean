@@ -24,6 +24,10 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Tactic.Ring
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 1000000 in
+section
 
 /-!
 Mason Hargrave, Unitary perfect numbers with nearly squarefree odd part,
@@ -31,7 +35,6 @@ archive snapshot 6, https://doi.org/10.5281/zenodo.24734755 (CC BY 4.0).
 Hargrave’s classification proof is adapted to one file with narrower imports,
 an updated coprimality API, and product-gcd certificates at indices 14 and 16.
 The adaptation, seed certificates, and adapter to Left to Solve PR #54978
-were prepared by @Payday1sNTtomorr0wX with Codex and the small-prime scout.
 The single-core balance uses the product decomposition from PR #71280.
 -/
 
@@ -155,14 +158,12 @@ section HargraveSourceThmASound
 `check_sound` : a certificate accepted by `check` proves `Good Q` for every closed `Q`.
 -/
 
-
 namespace ThmA
 
 open Finset
 
 /-! ## Conclusion of Theorem A for one configuration -/
 
-set_option maxRecDepth 100000 in
 def Good (Q : Finset ℕ) : Prop :=
   rho Q ≠ 2 ∧ (rho Q < 2 → 2 - rho Q > 1 / 17645000000) ∧
   (rho Q > 2 → rho Q - 2 ≥
@@ -170,7 +171,6 @@ def Good (Q : Finset ℕ) : Prop :=
 
 /-! ## Structure of closed configurations (L1-type facts) -/
 
-set_option maxRecDepth 100000 in
 theorem not_sq_dvd_prod_primes {q : ℕ} (hq : q.Prime) (Q : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) :
     ¬ q ^ 2 ∣ ∏ p ∈ Q, p := by
   induction Q using Finset.induction_on with
@@ -198,17 +198,13 @@ theorem not_sq_dvd_prod_primes {q : ℕ} (hq : q.Prime) (Q : Finset ℕ) (hQ : �
 
 variable {Q : Finset ℕ}
 
-set_option maxRecDepth 100000 in
 theorem Closed.prime (h : Closed Q) {p : ℕ} (hp : p ∈ Q) : p.Prime := (h.1 p hp).1
 
-set_option maxRecDepth 100000 in
 theorem Closed.ne_two (h : Closed Q) {p : ℕ} (hp : p ∈ Q) : p ≠ 2 := (h.1 p hp).2
 
-set_option maxRecDepth 100000 in
 theorem Closed.odd (h : Closed Q) {p : ℕ} (hp : p ∈ Q) : Odd p :=
   (h.prime hp).odd_of_ne_two (h.ne_two hp)
 
-set_option maxRecDepth 100000 in
 theorem Closed.not_sq_dvd (h : Closed Q) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
     ¬ q ^ 2 ∣ ∏ p ∈ Q, (p + 1) := by
   obtain ⟨hpr, B, hB⟩ := h
@@ -219,7 +215,6 @@ theorem Closed.not_sq_dvd (h : Closed Q) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2
   exact not_sq_dvd_prod_primes hq Q (fun p hp => (hpr p hp).1) (hc.dvd_of_dvd_mul_left h2)
 
 /- every odd prime factor of `p+1` (`p ∈ Q`) lies in `Q` -/
-set_option maxRecDepth 100000 in
 theorem Closed.mem (h : Closed Q) {p q : ℕ} (hp : p ∈ Q) (hq : q.Prime) (hq2 : q ≠ 2)
     (hd : q ∣ p + 1) : q ∈ Q := by
   obtain ⟨hpr, B, hB⟩ := h
@@ -233,7 +228,6 @@ theorem Closed.mem (h : Closed Q) {p q : ℕ} (hp : p ∈ Q) (hq : q.Prime) (hq2
     exact h4 ▸ hr
 
 /- unique supply: an odd prime divides at most one `p+1` -/
-set_option maxRecDepth 100000 in
 theorem Closed.parent_unique (h : Closed Q) {q p p' : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (hp : p ∈ Q) (hp' : p' ∈ Q) (hd : q ∣ p + 1) (hd' : q ∣ p' + 1) : p = p' := by
   by_contra hne
@@ -248,28 +242,22 @@ theorem Closed.parent_unique (h : Closed Q) {q p p' : ℕ} (hq : q.Prime) (hq2 :
   have h2 : q ^ 2 ∣ (p + 1) * (p' + 1) := by rw [pow_two]; exact mul_dvd_mul hd hd'
   exact h2.trans h1
 
-set_option maxRecDepth 100000 in
 theorem Closed.not_sq_dvd_succ (h : Closed Q) {q p : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (hp : p ∈ Q) : ¬ q ^ 2 ∣ p + 1 :=
   fun hd => h.not_sq_dvd hq hq2 (hd.trans (Finset.dvd_prod_of_mem _ hp))
 
 /-! ## Truncations, roots, children (L3, L4) -/
 
-set_option maxRecDepth 100000 in
 def below (Q : Finset ℕ) (L : ℕ) : Finset ℕ := Q.filter (· < L)
 
-set_option maxRecDepth 100000 in
 def roots (Q : Finset ℕ) (L : ℕ) : Finset ℕ :=
   (below Q L).filter (fun r => ∀ p ∈ below Q L, ¬ r ∣ p + 1)
 
-set_option maxRecDepth 100000 in
 def kids (Q : Finset ℕ) (x : ℕ) : Finset ℕ := Q.filter (· ∣ x + 1)
 
-set_option maxRecDepth 100000 in
 theorem mem_below {L y : ℕ} : y ∈ below Q L ↔ y ∈ Q ∧ y < L := by
   simp [below]
 
-set_option maxRecDepth 100000 in
 theorem mem_roots {L r : ℕ} :
     r ∈ roots Q L ↔ (r ∈ Q ∧ r < L) ∧ ∀ p, p ∈ Q → p < L → ¬ r ∣ p + 1 := by
   unfold roots
@@ -280,7 +268,6 @@ theorem mem_roots {L r : ℕ} :
   · rintro ⟨h1, h2⟩
     exact ⟨h1, fun p hp => h2 p (mem_below.1 hp).1 (mem_below.1 hp).2⟩
 
-set_option maxRecDepth 100000 in
 theorem mem_kids {x q : ℕ} : q ∈ kids Q x ↔ q ∈ Q ∧ q ∣ x + 1 := by
   simp [kids]
 
@@ -288,7 +275,6 @@ section step
 variable {L x : ℕ} (h : Closed Q) (hx : x ∈ Q) (hLx : L ≤ x) (hmin : ∀ y ∈ Q, L ≤ y → x ≤ y)
 include h hx hLx hmin
 
-set_option maxRecDepth 100000 in
 theorem kids_lt {q : ℕ} (hq : q ∈ kids Q x) : q < L := by
   rw [mem_kids] at hq
   by_contra hcon
@@ -303,7 +289,6 @@ theorem kids_lt {q : ℕ} (hq : q ∈ kids Q x) : q < L := by
   have h5 := Nat.le_of_dvd one_pos h3
   omega
 
-set_option maxRecDepth 100000 in
 theorem kids_sub_roots {q : ℕ} (hq : q ∈ kids Q x) : q ∈ roots Q L := by
   have hlt := kids_lt h hx hLx hmin hq
   rw [mem_kids] at hq
@@ -312,7 +297,6 @@ theorem kids_sub_roots {q : ℕ} (hq : q ∈ kids Q x) : q ∈ roots Q L := by
   have h1 := h.parent_unique (h.prime hq.1) (h.ne_two hq.1) hp hx hd hq.2
   omega
 
-set_option maxRecDepth 100000 in
 theorem below_succ : below Q (x + 1) = insert x (below Q L) := by
   ext y
   simp only [mem_below, Finset.mem_insert]
@@ -327,7 +311,6 @@ theorem below_succ : below Q (x + 1) = insert x (below Q L) := by
     · rw [hyx]; exact ⟨hx, Nat.lt_succ_self _⟩
     · exact ⟨hy, by omega⟩
 
-set_option maxRecDepth 100000 in
 theorem roots_succ : roots Q (x + 1) = insert x (roots Q L \ kids Q x) := by
   ext r
   simp only [mem_roots, Finset.mem_insert, Finset.mem_sdiff, mem_kids]
@@ -364,7 +347,6 @@ theorem roots_succ : roots Q (x + 1) = insert x (roots Q L \ kids Q x) := by
 end step
 
 /- L4: `x+1 = 2^b * ∏ (children of x)` -/
-set_option maxRecDepth 100000 in
 theorem succ_eq (h : Closed Q) {x : ℕ} (hx : x ∈ Q) :
     ∃ b, x + 1 = 2 ^ b * ∏ q ∈ kids Q x, q := by
   obtain ⟨b, m, hm, hxm0⟩ := Nat.exists_eq_two_pow_mul_odd (Nat.succ_ne_zero x)
@@ -412,37 +394,28 @@ theorem succ_eq (h : Closed Q) {x : ℕ} (hx : x ∈ Q) :
 
 /-! ## The potential (L1, L2, L5 in potential-function form) -/
 
-set_option maxRecDepth 100000 in
 def hh (a : ℚ) : ℚ := (a + 1) / (a - 1)
 
-set_option maxRecDepth 100000 in
 def aa (L r : ℕ) : ℕ := max L (2 * r - 1)
 
-set_option maxRecDepth 100000 in
 def g (L r : ℕ) : ℚ := hh (aa L r)
 
-set_option maxRecDepth 100000 in
 def PP (L : ℕ) : ℕ := 2 ^ (Nat.log2 L + 1)
 
-set_option maxRecDepth 100000 in
 def mf (P : ℚ) : ℚ := P / (P - 4)
 
-set_option maxRecDepth 100000 in
 def mm (L : ℕ) : ℚ := mf (PP L)
 
-set_option maxRecDepth 100000 in
 theorem hh_anti {a a' : ℚ} (ha : 1 < a) (h : a ≤ a') : hh a' ≤ hh a := by
   unfold hh
   rw [div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith
 
-set_option maxRecDepth 100000 in
 theorem one_le_hh {a : ℚ} (ha : 1 < a) : 1 ≤ hh a := by
   unfold hh
   rw [le_div_iff₀ (by linarith)]
   linarith
 
-set_option maxRecDepth 100000 in
 theorem hh_step {x : ℚ} (hx : 1 < x) : (1 + 1 / x) * hh (2 * x - 1) = hh x := by
   unfold hh
   have h1 : x ≠ 0 := by linarith
@@ -453,41 +426,34 @@ theorem hh_step {x : ℚ} (hx : 1 < x) : (1 + 1 / x) * hh (2 * x - 1) = hh x := 
     ring
   rw [e1, ← mul_div_assoc, div_left_inj' h2, add_mul, one_mul, one_div, inv_mul_cancel₀ h1]
 
-set_option maxRecDepth 100000 in
 theorem mf_anti {P P' : ℚ} (hP : 4 < P) (h : P ≤ P') : mf P' ≤ mf P := by
   unfold mf
   rw [div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith
 
-set_option maxRecDepth 100000 in
 theorem one_le_mf {P : ℚ} (hP : 4 < P) : 1 ≤ mf P := by
   unfold mf
   rw [le_div_iff₀ (by linarith)]
   linarith
 
-set_option maxRecDepth 100000 in
 theorem mers_ineq {y : ℚ} (hy : 4 < y) : (y / (y - 2)) * mf (2 * y) ≤ mf y := by
   unfold mf
   rw [div_mul_div_comm, div_le_div_iff₀ (mul_pos (by linarith) (by linarith)) (by linarith)]
   nlinarith
 
-set_option maxRecDepth 100000 in
 theorem aa_cast_gt {L : ℕ} (hL : 4 ≤ L) (r : ℕ) : (1 : ℚ) < (aa L r : ℚ) := by
   have h1 : 4 ≤ aa L r := le_trans hL (le_max_left _ _)
   have h2 : (4 : ℚ) ≤ (aa L r : ℚ) := by exact_mod_cast h1
   linarith
 
-set_option maxRecDepth 100000 in
-theorem one_le_g {L : ℕ} (hL : 4 ≤ L) (r : ℕ) : 1 ≤ g L r := one_le_hh (aa_cast_gt hL r)
+theorem one_le_g {L : ℕ} (r : ℕ) (hL : 4 ≤ L := by omega) : 1 ≤ g L r := one_le_hh (aa_cast_gt hL r)
 
-set_option maxRecDepth 100000 in
 theorem g_anti {L L' : ℕ} (hL : 4 ≤ L) (hLL : L ≤ L') (r : ℕ) : g L' r ≤ g L r := by
   unfold g
   apply hh_anti (aa_cast_gt hL r)
   have h1 : aa L r ≤ aa L' r := max_le_max hLL le_rfl
   exact_mod_cast h1
 
-set_option maxRecDepth 100000 in
 theorem g_step_eq {x : ℕ} (hx : 2 ≤ x) : (1 + 1 / (x : ℚ)) * g (x + 1) x = hh x := by
   have h1 : aa (x + 1) x = 2 * x - 1 := by
     unfold aa
@@ -501,7 +467,6 @@ theorem g_step_eq {x : ℕ} (hx : 2 ≤ x) : (1 + 1 / (x : ℚ)) * g (x + 1) x =
   have h3 : (2 : ℚ) ≤ (x : ℚ) := by exact_mod_cast hx
   linarith
 
-set_option maxRecDepth 100000 in
 theorem g_step {L x s : ℕ} (hL : 4 ≤ L) (hLx : L ≤ x) (hs : 2 * s - 1 ≤ x) :
     (1 + 1 / (x : ℚ)) * g (x + 1) x ≤ g L s := by
   rw [g_step_eq (show 2 ≤ x by omega)]
@@ -510,16 +475,13 @@ theorem g_step {L x s : ℕ} (hL : 4 ≤ L) (hLx : L ≤ x) (hs : 2 * s - 1 ≤ 
   have h1 : aa L s ≤ x := max_le hLx hs
   exact_mod_cast h1
 
-set_option maxRecDepth 100000 in
 theorem PP_gt (L : ℕ) : L < PP L := Nat.lt_log2_self
 
-set_option maxRecDepth 100000 in
 theorem PP_cast_gt {L : ℕ} (hL : 4 ≤ L) : (4 : ℚ) < (PP L : ℚ) := by
   have h1 := PP_gt L
   have h2 : 4 < PP L := by omega
   exact_mod_cast h2
 
-set_option maxRecDepth 100000 in
 theorem PP_mono {L L' : ℕ} (hL : L ≠ 0) (hLL : L ≤ L') : PP L ≤ PP L' := by
   unfold PP
   apply Nat.pow_le_pow_right (by norm_num)
@@ -529,17 +491,14 @@ theorem PP_mono {L L' : ℕ} (hL : L ≠ 0) (hLL : L ≤ L') : PP L ≤ PP L' :=
   have h4 := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 h3
   omega
 
-set_option maxRecDepth 100000 in
 theorem one_le_mm {L : ℕ} (hL : 4 ≤ L) : 1 ≤ mm L := one_le_mf (PP_cast_gt hL)
 
-set_option maxRecDepth 100000 in
 theorem mm_anti {L L' : ℕ} (hL : 4 ≤ L) (hLL : L ≤ L') : mm L' ≤ mm L := by
   unfold mm
   apply mf_anti (PP_cast_gt hL)
   have h1 := PP_mono (by omega : L ≠ 0) hLL
   exact_mod_cast h1
 
-set_option maxRecDepth 100000 in
 theorem mm_step {L x b : ℕ} (hL : 4 ≤ L) (hLx : L ≤ x) (hb : x + 1 = 2 ^ b) :
     hh x * mm (x + 1) ≤ mm L := by
   have h1 : PP (x + 1) = 2 * 2 ^ b := by
@@ -574,17 +533,14 @@ theorem mm_step {L x b : ℕ} (hL : 4 ≤ L) (hLx : L ≤ x) (hb : x + 1 = 2 ^ b
 
 /-! ## rho and the tail bound (L5) -/
 
-set_option maxRecDepth 100000 in
 theorem one_le_prod {ι : Type*} (s : Finset ι) (f : ι → ℚ) (h : ∀ i ∈ s, 1 ≤ f i) :
     1 ≤ ∏ i ∈ s, f i := by
   calc (1 : ℚ) = ∏ _i ∈ s, (1 : ℚ) := by simp
     _ ≤ ∏ i ∈ s, f i := Finset.prod_le_prod (fun _ _ => zero_le_one) h
 
-set_option maxRecDepth 100000 in
 theorem rho_nonneg (s : Finset ℕ) : 0 ≤ rho s :=
   Finset.prod_nonneg (fun p _ => by positivity)
 
-set_option maxRecDepth 100000 in
 theorem rho_mono {s t : Finset ℕ} (h : s ⊆ t) : rho s ≤ rho t := by
   have h1 : 1 ≤ ∏ p ∈ t \ s, (1 + 1 / (p : ℚ)) :=
     one_le_prod _ _ (fun p _ => by
@@ -594,7 +550,6 @@ theorem rho_mono {s t : Finset ℕ} (h : s ⊆ t) : rho s ≤ rho t := by
   have h2 : (∏ p ∈ t \ s, (1 + 1 / (p : ℚ))) * rho s = rho t := Finset.prod_sdiff h
   nlinarith [mul_nonneg (sub_nonneg.2 h1) h0]
 
-set_option maxRecDepth 100000 in
 theorem tail_base (h : Closed Q) {L : ℕ} (hL : 4 ≤ L) (he : Q.filter (L ≤ ·) = ∅) :
     rho Q ≤ rho (below Q L) * (∏ r ∈ roots Q L, g L r) * mm L := by
   have hb : below Q L = Q := by
@@ -609,7 +564,7 @@ theorem tail_base (h : Closed Q) {L : ℕ} (hL : 4 ≤ L) (he : Q.filter (L ≤ 
       rw [he] at this
       simp at this
   rw [hb]
-  have h1 := one_le_prod (roots Q L) (g L) (fun r _ => one_le_g hL r)
+  have h1 := one_le_prod (roots Q L) (g L) (fun r _ => one_le_g r hL)
   have h2 := one_le_mm hL
   have h0 := rho_nonneg Q
   have h3 : rho Q * 1 ≤ rho Q * ∏ r ∈ roots Q L, g L r := mul_le_mul_of_nonneg_left h1 h0
@@ -617,7 +572,6 @@ theorem tail_base (h : Closed Q) {L : ℕ} (hL : 4 ≤ L) (he : Q.filter (L ≤ 
     mul_le_mul_of_nonneg_left h2 (mul_nonneg h0 (le_trans zero_le_one h1))
   linarith
 
-set_option maxRecDepth 100000 in
 theorem tail_key (h : Closed Q) {L x : ℕ} (hL : 4 ≤ L) (hx : x ∈ Q) (hLx : L ≤ x)
     (hmin : ∀ y ∈ Q, L ≤ y → x ≤ y) :
     (1 + 1 / (x : ℚ)) * g (x + 1) x * mm (x + 1) ≤ (∏ r ∈ kids Q x, g L r) * mm L := by
@@ -636,26 +590,23 @@ theorem tail_key (h : Closed Q) {L x : ℕ} (hL : 4 ≤ L) (hx : x ∈ Q) (hLx :
       have ht2 : 2 ≤ t := by
         by_contra hcon
         have ht' : t = 0 ∨ t = 1 := by omega
-        rcases ht' with rfl | rfl
-        · omega
-        · omega
+        rcases ht' with rfl | rfl <;> omega
       have h3 : s * 2 ≤ s * t := Nat.mul_le_mul_left s ht2
       omega
     have h1 := g_step hL hLx h2s
     have h2 : g L s ≤ ∏ r ∈ kids Q x, g L r := by
       rw [← Finset.mul_prod_erase _ _ hs]
-      have h3 := one_le_prod ((kids Q x).erase s) (g L) (fun r _ => one_le_g hL r)
-      have h4 : 0 ≤ g L s := le_trans zero_le_one (one_le_g hL s)
+      have h3 := one_le_prod ((kids Q x).erase s) (g L) (fun r _ => one_le_g r hL)
+      have h4 : 0 ≤ g L s := le_trans zero_le_one (one_le_g s hL)
       nlinarith [mul_nonneg h4 (sub_nonneg.2 h3)]
     have h5 := mm_anti hL (by omega : L ≤ x + 1)
-    have h6 : 0 ≤ g L s := le_trans zero_le_one (one_le_g hL s)
+    have h6 : 0 ≤ g L s := le_trans zero_le_one (one_le_g s hL)
     calc (1 + 1 / (x : ℚ)) * g (x + 1) x * mm (x + 1)
         ≤ g L s * mm (x + 1) := mul_le_mul_of_nonneg_right h1 hm0
       _ ≤ g L s * mm L := mul_le_mul_of_nonneg_left h5 h6
       _ ≤ (∏ r ∈ kids Q x, g L r) * mm L :=
           mul_le_mul_of_nonneg_right h2 (le_trans zero_le_one (one_le_mm hL))
 
-set_option maxRecDepth 100000 in
 theorem tail_bound (h : Closed Q) : ∀ (k L : ℕ), 4 ≤ L → (Q.filter (L ≤ ·)).card ≤ k →
     rho Q ≤ rho (below Q L) * (∏ r ∈ roots Q L, g L r) * mm L := by
   intro k
@@ -702,14 +653,14 @@ theorem tail_bound (h : Closed Q) : ∀ (k L : ℕ), 4 ≤ L → (Q.filter (L �
       have hsplit : (∏ r ∈ roots Q L \ kids Q x, g L r) * (∏ r ∈ kids Q x, g L r)
           = ∏ r ∈ roots Q L, g L r := Finset.prod_sdiff hksub
       have hC0 : 0 ≤ ∏ r ∈ roots Q L \ kids Q x, g (x + 1) r :=
-        Finset.prod_nonneg (fun r _ => le_trans zero_le_one (one_le_g (by omega) r))
+        Finset.prod_nonneg (fun r _ => le_trans zero_le_one (one_le_g r))
       have hCC : ∏ r ∈ roots Q L \ kids Q x, g (x + 1) r ≤ ∏ r ∈ roots Q L \ kids Q x, g L r :=
-        Finset.prod_le_prod (fun r _ => le_trans zero_le_one (one_le_g (by omega) r))
+        Finset.prod_le_prod (fun r _ => le_trans zero_le_one (one_le_g r))
           (fun r _ => g_anti hL (by omega) r)
       have key := tail_key h hL hx hLx hmin
       have hA := rho_nonneg (below Q L)
       have hx0 : (0 : ℚ) ≤ 1 + 1 / (x : ℚ) := by positivity
-      have hg0 : 0 ≤ g (x + 1) x := le_trans zero_le_one (one_le_g (by omega) x)
+      have hg0 : 0 ≤ g (x + 1) x := le_trans zero_le_one (one_le_g x)
       have hm0 : 0 ≤ mm (x + 1) := le_trans zero_le_one (one_le_mm (by omega))
       have hK0 : 0 ≤ (1 + 1 / (x : ℚ)) * g (x + 1) x * mm (x + 1) :=
         mul_nonneg (mul_nonneg hx0 hg0) hm0
@@ -727,13 +678,11 @@ theorem tail_bound (h : Closed Q) : ∀ (k L : ℕ), 4 ≤ L → (Q.filter (L �
 
 /-! ## Link between the Mathlib-free checker and Mathlib -/
 
-set_option maxRecDepth 100000 in
 theorem lprod_eq (l : List ℕ) : lprod l = l.prod := by
   induction l with
   | nil => rfl
   | cons a l ih => simp [lprod, ih]
 
-set_option maxRecDepth 100000 in
 theorem mem_subl_filter (p : ℕ → Bool) (l : List ℕ) : l.filter p ∈ subl l := by
   induction l with
   | nil => simp [subl]
@@ -745,7 +694,6 @@ theorem mem_subl_filter (p : ℕ → Bool) (l : List ℕ) : l.filter p ∈ subl 
     · simp only [subl, List.mem_append]
       exact Or.inl ih
 
-set_option maxRecDepth 100000 in
 theorem candLoop_sound {D L L' : ℕ} {ws : List ℕ} (hD : 0 < D) : ∀ (B : ℕ),
     candLoop D L L' ws B = true → ∀ b, b ≤ B → L ≤ 2 ^ b * D - 1 →
     candTest (2 ^ b * D - 1) L L' ws = true := by
@@ -771,14 +719,12 @@ theorem candLoop_sound {D L L' : ℕ} {ws : List ℕ} (hD : 0 < D) : ∀ (B : �
 
 /-! ## Invariant and soundness -/
 
-set_option maxRecDepth 100000 in
 structure Inv (Q : Finset ℕ) (L : ℕ) (rts : List ℕ) (n d : ℕ) : Prop where
   nodup : rts.Nodup
   mem : ∀ r, r ∈ rts ↔ r ∈ roots Q L
   hn : n = ∏ p ∈ below Q L, (p + 1)
   hd : d = ∏ p ∈ below Q L, p
 
-set_option maxRecDepth 100000 in
 theorem Inv.rho_eq (h : Closed Q) {L n d : ℕ} {rts : List ℕ} (i : Inv Q L rts n d) :
     rho (below Q L) = (n : ℚ) / d ∧ 0 < d := by
   have hpos : ∀ p ∈ below Q L, 0 < p := fun p hp => (h.prime (mem_below.1 hp).1).pos
@@ -794,7 +740,6 @@ theorem Inv.rho_eq (h : Closed Q) {L n d : ℕ} {rts : List ℕ} (i : Inv Q L rt
   · rw [i.hd]
     exact Finset.prod_pos hpos
 
-set_option maxRecDepth 100000 in
 theorem Inv.advance {L L' n d : ℕ} {rts : List ℕ} (i : Inv Q L rts n d) (hLL : L ≤ L')
     (hno : ∀ y ∈ Q, L ≤ y → L' ≤ y) : Inv Q L' rts n d := by
   have hb : below Q L' = below Q L := by
@@ -813,7 +758,6 @@ theorem Inv.advance {L L' n d : ℕ} {rts : List ℕ} (i : Inv Q L rts n d) (hLL
     rw [hb]
   exact ⟨i.nodup, by rw [hr]; exact i.mem, by rw [hb]; exact i.hn, by rw [hb]; exact i.hd⟩
 
-set_option maxRecDepth 100000 in
 theorem Inv.take (h : Closed Q) {L n d : ℕ} {rts : List ℕ} (i : Inv Q L rts n d) (hx : L ∈ Q)
     (S : List ℕ) (b : ℕ) (hS0 : 2 ^ b * lprod S = L + 1) (hsub : ∀ s ∈ S, s ∈ rts) :
     Inv Q (L + 1) (rts.filter (fun r => !S.contains r) ++ [L]) (n * (L + 1)) (d * L) := by
@@ -860,7 +804,6 @@ theorem Inv.take (h : Closed Q) {L n d : ℕ} {rts : List ℕ} (i : Inv Q L rts 
   · rw [hbs, Finset.prod_insert hnb, i.hd]
     ring
 
-set_option maxRecDepth 100000 in
 theorem list_g {L : ℕ} (hL : 4 ≤ L) (rts : List ℕ) :
     (rts.map (g L)).prod = (TnOf rts L : ℚ) / (TdOf rts L : ℚ) := by
   unfold TnOf TdOf
@@ -875,7 +818,6 @@ theorem list_g {L : ℕ} (hL : 4 ≤ L) (rts : List ℕ) :
       rw [Nat.cast_sub h1, Nat.cast_add, Nat.cast_one]
     rw [h2, div_mul_div_comm]
 
-set_option maxRecDepth 100000 in
 theorem TdOf_pos {L : ℕ} (hL : 4 ≤ L) (rts : List ℕ) : 0 < TdOf rts L := by
   unfold TdOf
   rw [lprod_eq]
@@ -886,7 +828,6 @@ theorem TdOf_pos {L : ℕ} (hL : 4 ≤ L) (rts : List ℕ) : 0 < TdOf rts L := b
   have h1 : 4 ≤ max L (2 * r - 1) := le_trans hL (le_max_left _ _)
   omega
 
-set_option maxRecDepth 100000 in
 theorem final_ineq {n d A B P4 P N : ℚ} (hd : 0 < d) (hB : 0 < B) (hP : 0 < P4) (hN : 0 < N)
     (h : n * (P * A) * N < (2 * N - 1) * d * (P4 * B)) :
     n / d * (A / B) * (P / P4) < 2 - 1 / N := by
@@ -898,7 +839,6 @@ theorem final_ineq {n d A B P4 P N : ℚ} (hd : 0 < d) (hB : 0 < B) (hP : 0 < P4
   rw [e3, e4]
   exact h
 
-set_option maxRecDepth 100000 in
 theorem check_sound : ∀ (c : Cert) (rts : List ℕ) (n d L : ℕ), check c rts n d L = true →
     ∀ Q : Finset ℕ, Closed Q → Inv Q L rts n d → Good Q := by
   intro c
@@ -1064,7 +1004,6 @@ theorem check_sound : ∀ (c : Cert) (rts : List ℕ) (n d L : ℕ), check c rts
       have hne : y ≠ L := fun he => hx (he ▸ hy)
       omega
 
-set_option maxRecDepth 100000 in
 theorem inv0 (h : Closed Q) : Inv Q 3 [] 1 1 := by
   have hb : below Q 3 = ∅ := by
     ext y
@@ -1090,14 +1029,11 @@ section HargraveSourceThmACert
 
 /-! # The certificate (generated by gen_cert.py) and its kernel-checked verification -/
 
-
 namespace ThmA
 
-set_option maxRecDepth 1000000 in
 def cert : Cert :=
   (.K [] 2 (.A 5 [] (.K [3] 1 (.A 7 [] (.K [] 3 (.A 13 [3] (.K [7] 1 (.A 19 [3] (.K [5] 2 .U (.A 28 [5] (.A 31 [] (.K [] 5 .U (.A 56 [3] (.A 79 [2,3] (.K [5] 4 (.A 103 [] (.K [13] 3 .U (.A 127 [] (.K [] 7 .U (.A 157 [] (.K [79] 1 .U (.A 160 [] (.A 320 [3] (.A 631 [5,7] (.K [79] 3 (.A 1264 [3,13] (.A 1663 [] (.K [13] 7 (.A 3328 [3,5,23] (.A 6656 [3,7] (.A 8191 [] (.K [] 13 (.A 16381 [3,53] (.K [8191] 1 .T (.A 16384 [3] .T))) (.A 13312 [3,53] .T))))) (.A 2528 [3,23] (.A 5056 [3,7] .T))))) (.A 640 [] (.A 1280 [2,3] (.A 1663 [] (.K [13] 7 (.A 3328 [5,7,23] .T) (.A 2053 [23] (.K [13,79] 1 .T (.A 2560 [7] .T))))))))))))))))) (.A 103 [] (.K [13] 3 (.A 127 [] (.K [] 7 .U (.A 208 [3,5] (.A 416 [3,11] (.A 823 [2,3,7] (.K [103] 3 (.A 1279 [3] (.K [5] 8 (.A 2557 [5,23] (.K [1279] 1 .T (.A 2560 [] .T))) (.A 1648 [5] .T))) (.A 832 [] (.A 1279 [3] (.K [5] 8 .T (.A 1664 [3] .T)))))))))) (.A 112 [] (.A 127 [] (.K [] 7 (.A 256 [3,11] (.A 512 [3,5,7,11] (.A 1024 [2,3,5] (.A 1039 [] (.K [5,13] 4 .T (.A 1279 [3] (.K [5] 8 .T (.A 1663 [2] (.K [13] 7 .T (.A 2048 [3,23] .T)))))))))) (.A 224 [3] (.A 448 [3,5,7,11] (.A 896 [3,7] .T)))))))))))))))) (.A 16 [3] (.A 19 [] (.K [5] 2 (.A 31 [3] (.K [] 5 (.A 37 [] (.K [19] 1 .U (.A 61 [5] (.K [31] 1 .U (.A 64 [3] (.A 127 [3] (.K [] 7 .U (.A 128 [] (.A 151 [2] (.K [19] 3 .U (.A 223 [2] (.K [7] 5 (.A 448 [3,5,13] (.A 607 [2,3,7] (.K [19] 5 (.A 991 [3] (.K [31] 5 .U (.A 1213 [3] (.K [607] 1 .U (.A 1216 [] (.A 1783 [] (.K [223] 3 .U (.A 2432 [3,23] (.A 3967 [3] (.K [31] 7 (.A 7933 [3,5] (.K [3967] 1 (.A 8191 [] (.K [] 13 .U (.A 15868 [3,5] (.A 19423 [3] (.K [607] 5 (.A 38848 [3,5,7,17] (.A 63463 [3] (.K [7933] 3 (.A 126928 [3,5] (.A 131071 [] (.K [] 17 .U (.A 155383 [] (.K [19423] 3 .U (.A 253856 [3] (.A 507712 [3,7,13] (.A 524287 [] (.K [] 19 (.A 1048573 [3,5] (.K [524287] 1 (.A 2097148 [3,5] (.A 4194296 [3,7,11] (.A 8388592 [2,3,7,17] .T))) (.A 1048576 [3] (.A 2097152 [3,5,7] (.A 4194304 [3,5,11] .T))))) (.A 1015424 [3,5] (.A 2030848 [3,5] (.A 4061696 [3,7,11] .T)))))))))))) (.A 77696 [3] (.A 131071 [3,5] (.K [] 17 (.A 155383 [] (.K [19423] 3 (.A 310768 [3,5,11] (.A 524287 [3,13] (.K [] 19 (.A 1015423 [3] (.K [7933] 7 (.A 1048573 [13] (.K [524287] 1 (.A 2097148 [3,5,89] (.A 4194271 [3,7] (.K [131071] 5 (.A 8123383 [3,5,17] (.K [1015423] 3 .T (.A 8388544 [7] .T))) (.A 4194296 [3] (.A 8123383 [3,5,17] (.K [1015423] 3 .T (.A 8388592 [3,7] .T))))))) (.A 2030848 [3,5,89] (.A 4061696 [3,7] (.A 4194271 [] (.K [131071] 5 (.A 8123383 [3,5,17] (.K [1015423] 3 .T (.A 8388544 [7] .T))) (.A 8123383 [3,5,17] (.K [1015423] 3 .T (.A 8123392 [] .T))))))))) (.A 1048573 [13] (.K [524287] 1 (.A 2097148 [2,3,5,89] (.A 4194271 [3,5,7,11] (.K [131071] 5 (.A 8388544 [3,5,7,17] .T) (.A 4194296 [3] (.A 8388592 [3,5,7,17] .T))))) (.A 1048576 [3] (.A 2097152 [2,3,5,7,89] (.A 4194271 [3,5,11] (.K [131071] 5 .T (.A 4194304 [3,5] .T))))))))) (.A 621536 [3] (.A 1015423 [3] (.K [7933] 7 (.A 2030848 [3,5,13,89] (.A 4061696 [3,7] .T)) (.A 1243072 [3,13,89] (.A 2486144 [2,3,5,7] .T)))))))) (.A 262144 [3,5,11] (.A 524287 [3,13] (.K [] 19 (.A 1015423 [3,5] (.K [7933] 7 (.A 1048573 [13] (.K [524287] 1 (.A 2097148 [3,5] .T) (.A 2030848 [3,5] .T))) (.A 1048573 [13] (.K [524287] 1 (.A 2097148 [2,3,5] .T) (.A 1048576 [3] (.A 2097152 [2,3,5,7] .T)))))) (.A 524288 [] (.A 1015423 [3,5] (.K [7933] 7 .T (.A 1048576 [3,13] .T))))))))) (.A 155383 [] (.K [19423] 3 (.A 310768 [3,5] (.A 524287 [3,13] (.K [] 19 (.A 1015423 [3] (.K [7933] 7 .T (.A 1048573 [] (.K [524287] 1 .T (.A 1048576 [3] .T))))) (.A 621536 [3] .T)))) (.A 155392 [] (.A 310784 [3,5] (.A 524287 [3,13] (.K [] 19 .T (.A 621568 [5] .T))))))))))))) (.A 31736 [3,17] (.A 63463 [3,7] (.K [7933] 3 (.A 126928 [3,5] (.A 131071 [] (.K [] 17 (.A 262144 [2,3,11] .T) (.A 253856 [2,3] .T)))) (.A 63472 [] (.A 126944 [3,5] (.A 131071 [] (.K [] 17 (.A 262144 [2,3,5,11] .T) (.A 253888 [2,3,5] .T))))))))))))) (.A 7936 [] (.A 8191 [] (.K [] 13 (.A 16381 [3] (.K [8191] 1 (.A 19423 [3] (.K [607] 5 .U (.A 32764 [5,17,181] (.A 65528 [3,7] (.A 126943 [3,5] (.K [3967] 5 (.A 131071 [7] (.K [] 17 .U (.A 253888 [2,3,5] (.A 507776 [3,11,13] (.A 524287 [19] (.K [] 19 (.A 1048573 [3,211] (.K [524287] 1 (.A 2097148 [3,5,13,233] (.A 4194296 [2,3,5,7] .T)) (.A 1048576 [3] (.A 2097152 [3,5,7,13,233] (.A 4194304 [2,3,5] .T))))) (.A 1015552 [3,211] (.A 2031104 [3,5,13] .T)))))))) (.A 131056 [7] (.A 131071 [] (.K [] 17 (.A 262144 [2,3,11] (.A 524287 [3,5,11,13,19] (.K [] 19 (.A 1048573 [2,3,13] (.K [524287] 1 (.A 1769281 [3,5,13] (.K [223,3967] 1 (.A 3538564 [3,5,7,13,233] (.A 4194271 [3] (.K [131071] 5 .T (.A 7077128 [3,29] .T)))) (.A 2031103 [5] (.K [3967] 9 (.A 4062208 [2,3,5,7,233] (.A 4194271 [3] (.K [131071] 5 (.A 8388544 [3,5,7,17,29] .T) (.A 8124416 [3,5,7,17,29] .T)))) (.A 2097148 [3,5,233] (.A 4194271 [2,3,7] (.K [131071] 5 .T (.A 4194296 [3] .T)))))))) (.A 1048576 [3] (.A 1769281 [5,13] (.K [223,3967] 1 (.A 3538564 [3,7,13,233] .T) (.A 2031103 [5] (.K [3967] 9 (.A 4062208 [2,3,5,7,233] .T) (.A 2097152 [3,7,233] (.A 4194271 [2,3] (.K [131071] 5 .T (.A 4194304 [3,5] .T))))))))))) (.A 524288 [] (.A 1048576 [2,3,13] (.A 1769281 [5,13] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2097152 [3,7,233] .T)))))))))) (.A 262112 [2,3] (.A 524224 [3,5,11,13,19] (.A 524287 [] (.K [] 19 (.A 1048573 [2,3] (.K [524287] 1 (.A 1769281 [3,5,13] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2097148 [5,233] .T))))) (.A 1048576 [3] .T))) (.A 1048448 [2,3] .T)))))))))))))) (.A 16384 [3] (.A 19423 [] (.K [607] 5 (.A 38848 [3,5,7,17] (.A 77696 [3,7] (.A 126943 [5] (.K [3967] 5 (.A 131071 [3] (.K [] 17 (.A 155383 [] (.K [19423] 3 (.A 262111 [3,5] (.K [8191] 5 .U (.A 310768 [3,5,11] (.A 524287 [3,13] (.K [] 19 (.A 1048447 [3,211] (.K [8191] 7 .U (.A 1048573 [13] (.K [524287] 1 .U (.A 1048576 [3] (.A 2097152 [2,3,5,7,89] (.A 4194271 [3,5,7] (.K [131071] 5 (.A 8388544 [3,5,7,17] (.A 16248703 [3,37,47] (.K [126943] 7 (.A 16777183 [3,1531] (.K [524287] 5 .U (.A 32497408 [3,5,7] (.A 33554167 [3] (.K [4194271] 3 (.A 67108336 [2,3,5,11,17,31] (.A 116916223 [2,3,5,23] (.K [223] 19 .U (.A 134216672 [3,2239] (.A 233803903 [3,7] (.K [223,8191] 7 (.A 467607808 [3,5,7,37] (.A 935215616 [3,5,233] (.A 1073733343 [3] (.K [33554167] 5 (.A 2079833983 [3,5,47] (.K [16248703] 7 .U (.A 2147466688 [5] (.A 2147483647 [3] (.K [] 31 .U (.A 4294933376 [3] (.A 5091590143 [3,59] (.K [155383] 15 .U (.A 8589866752 [5,17] (.A 17179733504 [3,7] (.A 34359467008 [3,5,7] (.A 68718934016 [3,31] (.A 137437868032 [2,3,5,7,20897] (.A 274875736064 [3,7,223] (.A 478830393343 [3,5] (.K [233803903] 11 (.A 957660786688 [3,5,7,11,3697] .T) (.A 549751472128 [5,3697] (.A 1099502944256 [3,7,11] .T)))))))))))))))))) (.A 1870431232 [3,5,47] (.A 2079833983 [] (.K [16248703] 7 (.A 2147483647 [3] (.K [] 31 (.A 4294967296 [3,5,59,9241] (.A 5091590143 [] (.K [155383] 15 .U (.A 8589934592 [3,5,7] (.A 17179869184 [3,5,11,17] (.A 34359738368 [3,5,7,31] (.A 68719476736 [3,5,17,20897] (.A 137438953472 [2,3,5,7,223] (.A 274877906944 [3,5,7,13,79] (.A 478830393343 [3,5] (.K [233803903] 11 (.A 957660786688 [3,5,7,11] (.A 1915321573376 [3,5,7,47] (.A 3830643146752 [3,7,13367,1871621] (.A 4259499997183 [] (.K [2079833983] 11 (.A 8518999994368 [2,3,5,17] (.A 17037999988736 [3,5,7,11,431] (.A 34075999977472 [2,3,5,11,17,67] (.A 68151999954944 [3,7,13,61,67,103] (.A 136303999909888 [3,5,73523] (.A 166840907614207 [3,137,257,2351] (.K [155383,524287] 11 (.A 333681815228416 [3,5,19,23] (.A 667363630456832 [3,7,127] (.A 1334727260913664 [3,5,17,23] .T))) (.A 272607999819776 [3,5] (.A 281474439839743 [3,5] (.K [524287] 29 (.A 562948879679488 [2,3,5,7,19] (.A 1125897759358976 [3,7,17,19,23,127] .T)) (.A 545215999639552 [2,3,7,19] (.A 1090431999279104 [3,7,19,23,127,193] .T)))))))))))) (.A 7661286293504 [2,3,5,17] (.A 15322572587008 [3,5,7,11,431] (.A 30645145174016 [2,3,5,11,17,67] (.A 61290290348032 [3,7,13,61,67,103] .T))))))))) (.A 549755813888 [3,7] (.A 1099511627776 [3,5,7,11] (.A 2199023255552 [3,5,47,13367] (.A 4259499997183 [3,1392851] (.K [2079833983] 11 (.A 7661286293503 [2,3,5,17] (.K [233803903] 15 .T (.A 8518999994368 [5] .T))) (.A 4398046511104 [3,5,17] (.A 7661286293503 [2,3,5] (.K [233803903] 15 .T (.A 8796093022208 [3,431] .T)))))))))))))))))))) (.A 4159667968 [3,5] (.A 5091590143 [3,5,59] (.K [155383] 15 (.A 10183180288 [3,5,7] (.A 20366360576 [3,5,11,17] (.A 40732721152 [3,7,31,281] (.A 81465442304 [3,5,20897] .T)))) (.A 8319335936 [3,5] (.A 16638671872 [3,7,11] (.A 33277343744 [3,5,7,17] .T)))))))) (.A 2147483647 [3] (.K [] 31 (.A 4294967296 [3,5,59,9241] (.A 5091590143 [] (.K [155383] 15 (.A 10183180288 [3,5,7] (.A 20366360576 [3,5,17] (.A 40732721152 [3,7,31,281] (.A 81465442304 [3,5,17,20897] .T)))) (.A 8589934592 [3,5,7] (.A 17179869184 [3,5,17] (.A 34359738368 [3,5,7,31] .T)))))) (.A 3740862464 [3] (.A 5091590143 [3,5,59] (.K [155383] 15 (.A 10183180288 [3,5,7] (.A 20366360576 [3,5,17] .T)) (.A 7481724928 [5] (.A 14963449856 [3,5,7] .T)))))))))))))) (.A 268433344 [3,5,7,13] (.A 536866688 [3,5,7,31,37] (.A 1073733343 [3,5,19,113,233] (.K [33554167] 5 (.A 1108813087 [3,5] (.K [223,155383] 5 (.A 2079833983 [] (.K [16248703] 7 (.A 2147483647 [3,5] (.K [] 31 (.A 4294967296 [2,3,5,7,59,9241,33601] (.A 8589934592 [3,7,17,1447] .T)) (.A 4159667968 [5,7] (.A 8319335936 [2,3,59,33601] .T)))) (.A 2147483647 [3,5] (.K [] 31 (.A 4294967296 [2,3,7,59,9241,33601] (.A 8589934592 [3,5,7,17,1447] .T)) (.A 2217626176 [7] (.A 4435252352 [2,3,59,33601] .T)))))) (.A 2079833983 [2,3,5,13] (.K [16248703] 7 (.A 2147483647 [3,5] (.K [] 31 (.A 4294967296 [2,3,5,13,59,107,9241,33601] (.A 5091590143 [3,19379] (.K [155383] 15 .T (.A 8589934592 [3,5,7,17,1447] .T)))) (.A 4159667968 [3,5,13,107] (.A 5091590143 [2,3,59,19379,33601] (.K [155383] 15 .T (.A 8319335936 [3,5] .T)))))) (.A 2147466688 [3,5] (.A 2147483647 [3] (.K [] 31 (.A 4294967296 [2,3,5,13,59,107,9241,33601] .T) (.A 4294933376 [2,3,5,13,107,33601] .T)))))))) (.A 1073733376 [] (.A 1108813087 [3,5] (.K [223,155383] 5 (.A 2079833983 [] (.K [16248703] 7 (.A 2147483647 [3] (.K [] 31 (.A 4294967296 [2,3,5,7,59,9241,33601] .T) (.A 4159667968 [5,7] .T))) (.A 2147483647 [3] (.K [] 31 (.A 4294967296 [2,3,5,7,59,9241,33601] .T) (.A 2217626176 [7] (.A 4435252352 [2,3,5,59,33601] .T)))))) (.A 2079833983 [2,3,5,13] (.K [16248703] 7 (.A 2147483647 [3] (.K [] 31 (.A 4294967296 [2,3,5,13,59,107,9241,33601] .T) (.A 4159667968 [3,5,13,107] .T))) (.A 2147466752 [3] (.A 2147483647 [3] (.K [] 31 (.A 4294967296 [2,3,5,13,59,107,9241,33601] .T) (.A 4294933504 [2,3,5,13,107,33601] .T))))))))))))))))))) (.A 64994816 [2,3,5,31] (.A 116916223 [2,3,5,11,23] (.K [223] 19 (.A 233832448 [3,5,7,229,2239] (.A 467664896 [3,7,37] (.A 935329792 [3,5,7,17,233] .T))) (.A 129989632 [2239] (.A 233803903 [3,7,229] (.K [223,8191] 7 (.A 467607808 [3,5,7,37] .T) (.A 259979264 [3,13] (.A 519958528 [3,5,7,31,37] .T))))))))))))) (.A 16777088 [3,1531] (.A 16777183 [] (.K [524287] 5 (.A 33554167 [2,3,5,7] (.K [4194271] 3 (.A 67108336 [2,3,5,11,17,31,59] (.A 116916223 [3,5,23] (.K [223] 19 .U (.A 134216672 [3] (.A 233803903 [3,7,19,3041] (.K [223,8191] 7 (.A 259979263 [] (.K [126943] 11 .U (.A 467607808 [3,5,37] (.A 935215616 [3,5,233] (.A 1073733343 [5] (.K [33554167] 5 (.A 2147466688 [3,5,47] (.A 2147483647 [17] (.K [] 31 (.A 4159668223 [3] (.K [126943] 15 (.A 5091590143 [3,9241] (.K [155383] 15 (.A 10183180288 [3,5,7,17] (.A 20366360576 [3,5] .T)) (.A 8319336448 [5] (.A 16638672896 [3,5,7,17] .T)))) (.A 4294967296 [3,9241] (.A 5091590143 [] (.K [155383] 15 (.A 10183180288 [3,5,7,17] (.A 20366360576 [3,5] .T)) (.A 8589934592 [3,5,7,17] (.A 17179869184 [3,5] .T))))))) (.A 4159668223 [3] (.K [126943] 15 (.A 5091590143 [3] (.K [155383] 15 (.A 10183180288 [5,7,17] .T) (.A 8319336448 [5] .T))) (.A 4294933376 [3] (.A 5091590143 [3] (.K [155383] 15 (.A 10183180288 [3,5,7,17] .T) (.A 8589866752 [3,5,17] .T))))))))) (.A 1870431232 [3,5,47] (.A 2147483647 [3,17] (.K [] 31 (.A 4159668223 [3] (.K [126943] 15 (.A 5091590143 [3,5,9241] (.K [155383] 15 (.A 10183180288 [3,5,7] .T) (.A 8319336448 [5] .T))) (.A 4294967296 [3,5,9241] (.A 5091590143 [] (.K [155383] 15 (.A 10183180288 [3,5,7] .T) (.A 8589934592 [3,5,7] .T)))))) (.A 3740862464 [3] (.A 4159668223 [] (.K [126943] 15 (.A 5091590143 [3,5] (.K [155383] 15 .T (.A 8319336448 [5] .T))) (.A 5091590143 [3,5] (.K [155383] 15 .T (.A 7481724928 [5] .T))))))))))))))) (.A 259979263 [3] (.K [126943] 11 (.A 519958528 [3,5,7,31,37] (.A 1039917056 [3,5,233] (.A 1073733343 [19] (.K [33554167] 5 (.A 1108813087 [3] (.K [223,155383] 5 (.A 2147483647 [3,5,17,4021] (.K [] 31 (.A 4294967296 [3,7,9241,33601] (.A 8589934592 [3,5,7,17] (.A 17179869184 [3,5,7] .T))) (.A 2217626176 [7] (.A 4435252352 [3,33601] (.A 8870504704 [3,5,7,17] .T))))) (.A 2147466688 [2,3,5,13,4021] (.A 2147483647 [17] (.K [] 31 (.A 4294967296 [2,3,5,13,9241,33601] (.A 5091590143 [3,19379] (.K [155383] 15 (.A 10183180288 [3,5,7,17] .T) (.A 8589934592 [3,5,7,17] .T)))) (.A 4294933376 [2,3,5,13,33601] (.A 5091590143 [3,19379] (.K [155383] 15 (.A 10183180288 [3,5,7,17] .T) (.A 8589866752 [3,5,7,17] .T))))))))) (.A 1108813087 [3] (.K [223,155383] 5 (.A 2147483647 [3,17,4021] (.K [] 31 (.A 4294967296 [3,5,7,9241,33601] (.A 8589934592 [3,5,7] .T)) (.A 2217626176 [7] (.A 4435252352 [3,5,33601] (.A 8870504704 [3,5,7] .T))))) (.A 2079834112 [2,3,5,13,4021] (.A 2147483647 [3,17] (.K [] 31 (.A 4294967296 [2,3,5,13,9241,33601] (.A 5091590143 [3,19379] (.K [155383] 15 (.A 10183180288 [2,3,5,7] .T) (.A 8589934592 [2,3,5,7] .T)))) (.A 4159668224 [2,3,5,13] (.A 5091590143 [3,5,19379,33601] (.K [155383] 15 .T (.A 8319336448 [2,3,5,7] .T))))))))))))) (.A 268433344 [5,7] (.A 536866688 [3,5,31,37] (.A 1073733343 [2,3,5,7,19,233] (.K [33554167] 5 (.A 1108813087 [3] (.K [223,155383] 5 (.A 2147483647 [3,5,17] (.K [] 31 (.A 4159668223 [3,7] (.K [126943] 15 .T (.A 4294967296 [3,9241,33601] .T))) (.A 2217626176 [7] (.A 4159668223 [3] (.K [126943] 15 .T (.A 4435252352 [3,33601] .T)))))) (.A 2147466688 [2,3,5,13] (.A 2147483647 [17] (.K [] 31 (.A 4159668223 [2,3,5,13,197] (.K [126943] 15 .T (.A 4294967296 [3,9241,33601] .T))) (.A 4159668223 [2,3,5,13,197] (.K [126943] 15 .T (.A 4294933376 [3,33601] .T)))))))) (.A 1073733376 [] (.A 1108813087 [3] (.K [223,155383] 5 (.A 2147483647 [3,5,17] (.K [] 31 (.A 4159668223 [3,7] (.K [126943] 15 .T (.A 4294967296 [3,5,9241,33601] .T))) (.A 2217626176 [7] .T))) (.A 2147466752 [2,3,5,13] (.A 2147483647 [17] (.K [] 31 (.A 4159668223 [2,3,5,13,197] (.K [126943] 15 .T (.A 4294967296 [3,5,9241,33601] .T))) (.A 4159668223 [2,3,5,13,197] (.K [126943] 15 .T (.A 4294933504 [5,33601] .T))))))))))))))))))))) (.A 33554368 [5] (.A 67108736 [2,3,5,11,31,59] (.A 116916223 [3,5,23] (.K [223] 19 (.A 233832448 [3,5,7,19,229] (.A 259979263 [] (.K [126943] 11 (.A 519958528 [3,5,7,37] (.A 1039917056 [3,5,7,17,233] .T)) (.A 467664896 [3,7,37] (.A 935329792 [3,5,7,17,233] .T))))) (.A 134217472 [3,19,229] (.A 233803903 [3,7,3041] (.K [223,8191] 7 (.A 259979263 [] (.K [126943] 11 (.A 519958528 [3,5,37] .T) (.A 467607808 [3,5,37] .T))) (.A 259979263 [3] (.K [126943] 11 (.A 519958528 [3,5,7,31,37] .T) (.A 268434944 [3,7] (.A 536869888 [3,5,7,31,37] .T))))))))))))) (.A 33554167 [2,3,5,7] (.K [4194271] 3 (.A 67108336 [2,3,5,11,17,31,59] (.A 116916223 [2,3,5,23] (.K [223] 19 (.A 233832448 [3,5,7] (.A 259979263 [] (.K [126943] 11 (.A 519958528 [3,5,7,37] .T) (.A 467664896 [3,5,7,37] .T)))) (.A 134216672 [3] (.A 233803903 [3,7,3041] (.K [223,8191] 7 .T (.A 259979263 [3,13] (.K [126943] 11 .T (.A 268433344 [5,7] .T))))))))) (.A 33554176 [] (.A 67108352 [2,3,5,11,31,59] (.A 116916223 [2,3,5,23] (.K [223] 19 (.A 233832448 [3,5,7,229] .T) (.A 134216704 [3,229] (.A 233803903 [3,7,3041] (.K [223,8191] 7 .T (.A 259979263 [3,13] (.K [126943] 11 .T (.A 268433408 [3,7] .T)))))))))))))))))) (.A 4194304 [3,5] (.A 8388608 [3,5,17,47] (.A 16248703 [3,37] (.K [126943] 7 (.A 16777183 [71,1531] (.K [524287] 5 (.A 33554368 [2,3,5,7] (.A 67108351 [2,3,5,11,31] (.K [131071] 9 (.A 116916223 [3,5,23] (.K [223] 19 .T (.A 134216704 [3,31,2239] .T))) (.A 67108736 [3] (.A 116916223 [3,5,23] (.K [223] 19 .T (.A 134217472 [3,19,2239] .T))))))) (.A 32497408 [2,3,5,7] (.A 64994816 [2,3,5,31] .T)))) (.A 16777183 [71,1531] (.K [524287] 5 (.A 33554368 [2,3,5,7] (.A 67108351 [2,3,5,11,31,59] (.K [131071] 9 .T (.A 67108736 [3] .T)))) (.A 16777216 [3] (.A 33554432 [2,3,5,7,31] (.A 67108351 [2,3,5,11,59] (.K [131071] 9 .T (.A 67108864 [3,5] .T))))))))))))))))))) (.A 621536 [3] (.A 1048447 [3,211] (.K [8191] 7 (.A 2096893 [3,5,13,89] (.K [1048447] 1 (.A 4193788 [3,5,7] (.A 4194271 [] (.K [131071] 5 (.A 8388544 [3,5,7,17] (.A 16248703 [3,47] (.K [126943] 7 (.A 32497408 [3,5,7] .T) (.A 16777088 [3,7] (.A 33554167 [2,3,5,7] (.K [4194271] 3 .T (.A 33554176 [] .T))))))) (.A 8387576 [3,5,17] (.A 16248703 [3,47] (.K [126943] 7 (.A 32497408 [2,3,5,7,71] .T) (.A 16775152 [7] (.A 33550304 [2,3,5,7,71] .T)))))))) (.A 2096896 [] (.A 4193792 [3,5,7] (.A 4194271 [] (.K [131071] 5 (.A 8388544 [3,5,7,17] (.A 16248703 [3,47] (.K [126943] 7 .T (.A 16777088 [3] .T)))) (.A 8387584 [3,5,17] (.A 16248703 [3,47] (.K [126943] 7 .T (.A 16775168 [3] .T)))))))))) (.A 1243072 [3,13,89] (.A 2486144 [2,3,5,7] (.A 4194271 [3,5,7] (.K [131071] 5 (.A 8388544 [3,5,7,17] .T) (.A 4972288 [3,5] (.A 9944576 [3,17,47] .T)))))))))))))) (.A 262111 [3,5] (.K [8191] 5 (.A 524221 [3,11,13] (.K [262111] 1 (.A 524287 [3] (.K [] 19 (.A 1048573 [3,5,13,17,211] (.K [524287] 1 (.A 2097148 [3,5] (.A 4194271 [3,5,7,11,41] (.K [131071] 5 .U (.A 4194296 [3] (.A 8388592 [2,3,7,17] (.A 8662657 [47] (.K [223,19423] 1 .U (.A 16248703 [3,5] (.K [126943] 7 (.A 32497408 [2,3,5,71,1447] (.A 64994816 [3,5,31,97,2693] (.A 67108351 [29] (.K [131071] 9 (.A 116916223 [2,3] (.K [223] 19 (.A 233832448 [3,5,7,13,31,2239] (.A 467664896 [3,17] (.A 536866807 [3,5] (.K [67108351] 3 (.A 636452863 [5,233] (.K [19423] 15 (.A 1272905728 [3,5,17,29,43] (.A 2079833983 [3] (.K [16248703] 7 (.A 2147477503 [3] (.K [1048573] 11 (.A 2147483647 [] (.K [] 31 (.A 4294967296 [3,5,37,9241] .T) (.A 4294955008 [3,5,37] .T))) (.A 2147483647 [] (.K [] 31 (.A 4294967296 [3,5,37,9241] .T) (.A 4159667968 [3,5] .T))))) (.A 2147477503 [3] (.K [1048573] 11 (.A 2147483647 [] (.K [] 31 (.A 4294967296 [3,5,37,9241] .T) (.A 4294955008 [3,5,37] .T))) (.A 2147483647 [] (.K [] 31 (.A 4294967296 [3,5,37,9241] .T) (.A 2545811456 [3] .T)))))))) (.A 1073733616 [3,17,29,43] (.A 2079833983 [3] (.K [16248703] 7 (.A 2147477503 [3] (.K [1048573] 11 (.A 2147483647 [] (.K [] 31 (.A 4294967296 [3,5,37,9241] .T) (.A 4294955008 [5,37] .T))) (.A 2147483647 [] (.K [] 31 (.A 4294967296 [3,5,37,9241] .T) (.A 4159667968 [5] .T))))) (.A 2147467232 [3] (.A 2147477503 [] (.K [1048573] 11 (.A 2147483647 [] (.K [] 31 (.A 4294967296 [3,5,37,9241] .T) (.A 4294955008 [3,5,37] .T))) (.A 2147483647 [] (.K [] 31 (.A 4294967296 [3,5,37,9241] .T) (.A 4294934464 [3,5,37] .T))))))))))) (.A 636452863 [5,233] (.K [19423] 15 (.A 1272905728 [3,5,17,43] (.A 2079833983 [3] (.K [16248703] 7 .T (.A 2147477503 [3,7] (.K [1048573] 11 .T (.A 2147483647 [] (.K [] 31 .T (.A 2545811456 [3] .T)))))))) (.A 935329792 [17] (.A 1870659584 [3,43] .T)))))))) (.A 134216704 [3,31,2239] (.A 268433408 [2,3,5,7,13,17] (.A 536866807 [3,5,17] (.K [67108351] 3 (.A 554410111 [5,233] (.K [223,19423] 7 (.A 1108820224 [3,19,29,43] .T) (.A 636452863 [] (.K [19423] 15 (.A 1272905728 [3,5,13,29,43] .T) (.A 1073733616 [3,13,29,43] .T))))) (.A 536866816 [] (.A 554410111 [5,233] (.K [223,19423] 7 (.A 1108820224 [3,19,43] .T) (.A 636452863 [] (.K [19423] 15 (.A 1272905728 [3,5,13,43] .T) (.A 1073733632 [3,13,43] .T)))))))))))) (.A 116916223 [2,3] (.K [223] 19 (.A 233832448 [3,5,7,13,2239] (.A 467664896 [3,11,17] (.A 636452863 [3,5,233] (.K [19423] 15 .T (.A 935329792 [17] .T))))) (.A 129989632 [2239] (.A 259979264 [2,3,5,7,11,13] (.A 519958528 [3,5,11,17] .T))))))))) (.A 16777184 [3,71,1447] (.A 33554368 [2,3,5] (.A 67108351 [3,5,29,31,59,97,2693] (.K [131071] 9 (.A 116916223 [2,3] (.K [223] 19 (.A 233832448 [3,5,7,13,31] .T) (.A 134216704 [3,31] (.A 259979263 [2,3,5,7,13,3041] (.K [126943] 11 .T (.A 268433408 [3,17] .T)))))) (.A 67108736 [3] (.A 116916223 [2,3] (.K [223] 19 (.A 233832448 [3,5,7,13] .T) (.A 134217472 [3,13] (.A 259979263 [2,3,5,7,11,3041] (.K [126943] 11 .T (.A 268434944 [3,11,17] .T)))))))))))))))))))) (.A 1048576 [3] (.A 2097152 [3,5,7] (.A 4194271 [3,5,11,41] (.K [131071] 5 (.A 8388544 [2,3,5,7,17] (.A 8662657 [3,47] (.K [223,19423] 1 (.A 16248703 [] (.K [126943] 7 (.A 16777183 [3,1447] (.K [524287] 5 (.A 17325313 [3] (.K [8662657] 1 (.A 33554167 [3,5] (.K [4194271] 3 .T (.A 34650628 [5,31] .T))) (.A 33554167 [3,5] (.K [4194271] 3 .T (.A 33554368 [5] .T))))) (.A 17325313 [3] (.K [8662657] 1 (.A 33554167 [3,5] (.K [4194271] 3 .T (.A 34650628 [3,5,31] .T))) (.A 32497408 [5] .T))))) (.A 16777183 [3,1447] (.K [524287] 5 (.A 17325313 [3] (.K [8662657] 1 (.A 33554167 [3] (.K [4194271] 3 .T (.A 34650628 [5,31] .T))) (.A 33554167 [3] (.K [4194271] 3 .T (.A 33554368 [5] .T))))) (.A 17325313 [3] (.K [8662657] 1 (.A 33554167 [3] (.K [4194271] 3 .T (.A 34650628 [3,5,31] .T))) (.A 17325316 [] (.A 33554167 [3] (.K [4194271] 3 .T (.A 34650632 [3,31] .T)))))))))) (.A 16248703 [3,5] (.K [126943] 7 (.A 16777183 [3,1447] (.K [524287] 5 (.A 33554167 [3,5] (.K [4194271] 3 .T (.A 33554368 [5] .T))) (.A 32497408 [3,5] .T))) (.A 16777088 [3,1447] (.A 16777183 [] (.K [524287] 5 (.A 33554167 [2,3,5] (.K [4194271] 3 .T (.A 33554368 [5] .T))) (.A 33554167 [2,3,5] (.K [4194271] 3 .T (.A 33554176 [] .T))))))))))) (.A 4194304 [3,5] (.A 8388608 [2,3,17,47] (.A 8662657 [] (.K [223,19423] 1 (.A 16248703 [] (.K [126943] 7 .T (.A 16777183 [71,1447] (.K [524287] 5 .T (.A 17325313 [3] (.K [8662657] 1 .T (.A 17325316 [] .T))))))) (.A 16248703 [3,5] (.K [126943] 7 .T (.A 16777183 [71,1447] (.K [524287] 5 .T (.A 16777216 [3] .T))))))))))))))) (.A 1048444 [3,5,17,211] (.A 2096888 [3,5,13] (.A 4193776 [3,5,7,11,41] (.A 4194271 [] (.K [131071] 5 (.A 8388544 [2,3,7,17] .T) (.A 8387552 [2,3,17] .T)))))))) (.A 524224 [] (.A 524287 [3] (.K [] 19 (.A 1048573 [3,5,13,211] (.K [524287] 1 (.A 2097148 [3,5,13] (.A 4194271 [3,5,7,11] (.K [131071] 5 (.A 8388544 [2,3,7,17,137] (.A 8662657 [7,47] (.K [223,19423] 1 .T (.A 16248703 [3,5] (.K [126943] 7 .T (.A 16777088 [3] .T)))))) (.A 4194296 [3] (.A 8388592 [2,3,7,17,137] .T))))) (.A 1048576 [3] (.A 2097152 [3,5,7,13] (.A 4194271 [3,5,11] (.K [131071] 5 (.A 8388544 [2,3,5,7,17,137] .T) (.A 4194304 [3,5] (.A 8388608 [2,3,17,47,137] .T)))))))) (.A 1048448 [3,5,211] (.A 2096896 [3,5,13] (.A 4193792 [3,5,7,11] .T)))))))) (.A 262144 [3,11] (.A 524287 [3,13] (.K [] 19 (.A 1048447 [3,5,211] (.K [8191] 7 (.A 1048573 [13] (.K [524287] 1 (.A 2096893 [3,5] (.K [1048447] 1 (.A 4193788 [3,5,7,11] .T) (.A 2097148 [3,5] (.A 4194271 [3,5,7,11] (.K [131071] 5 .T (.A 4194296 [3] .T)))))) (.A 2096893 [3,5] (.K [1048447] 1 (.A 4193788 [3,5,7,11] .T) (.A 2096896 [] (.A 4193792 [3,5,7,11] .T)))))) (.A 1048573 [13] (.K [524287] 1 (.A 2097148 [2,3,5] (.A 4194271 [3,5,7,11] (.K [131071] 5 .T (.A 4194296 [3] .T)))) (.A 1048576 [3] (.A 2097152 [2,3,5,7] .T)))))) (.A 524288 [] (.A 1048447 [3,5,211] (.K [8191] 7 (.A 2096893 [3,5,13] (.K [1048447] 1 .T (.A 2096896 [] .T))) (.A 1048576 [3,13] (.A 2097152 [2,3,5,7] .T)))))))))))) (.A 155383 [] (.K [19423] 3 (.A 262111 [3,5] (.K [8191] 5 (.A 524221 [3,5,13] (.K [262111] 1 (.A 524287 [] (.K [] 19 (.A 1048573 [3,17,211] (.K [524287] 1 (.A 2097148 [3,5,89] (.A 4194296 [3,5,7,41] (.A 8388592 [3,5,7,17] (.A 16248703 [3,47] (.K [126943] 7 .T (.A 16777184 [3,1447] .T)))))) (.A 1048576 [3] (.A 2097152 [3,5,7,89] (.A 4194304 [3,5,41] (.A 8388608 [3,5,17,47] .T)))))) (.A 1048444 [3,17,211] (.A 2096888 [3,5,89] (.A 4193776 [3,5,7,41] .T))))) (.A 524224 [] (.A 524287 [] (.K [] 19 (.A 1048573 [3,211] (.K [524287] 1 (.A 2097148 [3,5,13,89] (.A 4194296 [3,5,7] (.A 8388592 [3,5,7,17,137] .T))) (.A 1048576 [3] (.A 2097152 [3,5,7,13,89] (.A 4194304 [3,5] .T))))) (.A 1048448 [3,211] (.A 2096896 [3,5,13,89] .T))))))) (.A 310768 [3,5] (.A 524287 [3,13] (.K [] 19 (.A 1048447 [3,211] (.K [8191] 7 (.A 1048573 [] (.K [524287] 1 (.A 2096893 [3,5,89] (.K [1048447] 1 (.A 4193788 [3,5,7] .T) (.A 2097148 [5] (.A 4194296 [3,5,7] .T)))) (.A 2096893 [3,5,89] (.K [1048447] 1 .T (.A 2096896 [] .T))))) (.A 1048573 [] (.K [524287] 1 (.A 2097148 [2,3,5,89] .T) (.A 1048576 [3] (.A 2097152 [2,3,5,7,89] .T)))))) (.A 621536 [3] (.A 1048447 [3,211] (.K [8191] 7 (.A 2096893 [3,5,89] (.K [1048447] 1 .T (.A 2096896 [] .T))) (.A 1243072 [3,89] .T))))))))) (.A 253888 [3,5] (.A 262111 [] (.K [8191] 5 (.A 524221 [3,13] (.K [262111] 1 (.A 524287 [] (.K [] 19 (.A 1048573 [3,5,17,211] (.K [524287] 1 (.A 2097148 [3,5] .T) (.A 1048576 [3] (.A 2097152 [3,5,7] .T)))) (.A 1048444 [3,5,17,211] (.A 2096888 [3,5] .T)))) (.A 524224 [] (.A 524287 [] (.K [] 19 (.A 1048573 [3,5,211] (.K [524287] 1 (.A 2097148 [3,5,13] .T) (.A 1048576 [3] (.A 2097152 [3,5,7,13] .T)))) (.A 1048448 [3,5,211] .T)))))) (.A 507776 [3,13] (.A 524287 [3] (.K [] 19 (.A 1048447 [3,5,211] (.K [8191] 7 .T (.A 1048573 [] (.K [524287] 1 .T (.A 1048576 [3] .T))))) (.A 1015552 [3,5,211] .T))))))))))) (.A 131071 [3] (.K [] 17 (.A 155383 [] (.K [19423] 3 (.A 262111 [3] (.K [8191] 5 (.A 524221 [3,5,11,13] (.K [262111] 1 (.A 524287 [3] (.K [] 19 (.A 1048573 [2,3,13,17] (.K [524287] 1 (.A 1769281 [3,89] (.K [223,3967] 1 (.A 3538564 [3,5,7,13] (.A 4194271 [41] (.K [131071] 5 (.A 8388544 [3,5,7] (.A 14154247 [3,7,47] (.K [1769281] 3 (.A 28308493 [3,7,1447] (.K [14154247] 1 .T (.A 28308496 [] .T))) (.A 16777088 [3,1447] (.A 33554167 [3,7] (.K [4194271] 3 .T (.A 33554176 [] .T))))))) (.A 7077128 [3,5] (.A 14154247 [3,7,47] (.K [1769281] 3 .T (.A 14154256 [] .T))))))) (.A 2031103 [5] (.K [3967] 9 (.A 4062208 [3,5,7] (.A 4194271 [41] (.K [131071] 5 (.A 8388544 [3,5,7,17] (.A 16248823 [3,7,47] (.K [2031103] 3 (.A 32497648 [3,5,7,1447] .T) (.A 16777088 [3,1447] (.A 33554167 [3,5,7] (.K [4194271] 3 .T (.A 33554176 [] .T))))))) (.A 8124416 [3,5,17] (.A 16248823 [3,7,47] (.K [2031103] 3 .T (.A 16248832 [] .T))))))) (.A 2097148 [3,5] (.A 4194271 [3,7,41] (.K [131071] 5 (.A 7077127 [3,5] (.K [223,3967] 3 (.A 14154256 [3,7,47,197] .T) (.A 8388544 [3,5,7,17] (.A 16777088 [3,7,47,1447] .T)))) (.A 4194296 [3] (.A 7077127 [3,5] (.K [223,3967] 3 (.A 14154256 [3,7,47,197] .T) (.A 8388592 [3,5,7,17] (.A 16777184 [3,47,71,1447] .T)))))))))))) (.A 1048576 [3] (.A 1769281 [89] (.K [223,3967] 1 (.A 3538564 [3,7,13] (.A 4194271 [41] (.K [131071] 5 (.A 8388544 [3,5,7] .T) (.A 7077128 [3,5] .T)))) (.A 2031103 [5] (.K [3967] 9 (.A 4062208 [3,5,7] (.A 4194271 [41] (.K [131071] 5 (.A 8388544 [3,5,7,17] (.A 16248823 [3,47] (.K [2031103] 3 .T (.A 16777088 [3,1447] .T)))) (.A 8124416 [3,5,17] .T)))) (.A 2097152 [3,7] (.A 4194271 [3,41] (.K [131071] 5 (.A 7077127 [3,5] (.K [223,3967] 3 .T (.A 8388544 [3,5,7,17] .T))) (.A 4194304 [3,5] (.A 7077127 [5] (.K [223,3967] 3 .T (.A 8388608 [3,5,17,47] .T)))))))))))))) (.A 1048444 [2,3,17] (.A 1769281 [3,13,89] (.K [223,3967] 1 (.A 3538564 [3,7,13] .T) (.A 2031103 [5] (.K [3967] 9 (.A 4062208 [3,5,7] .T) (.A 2096888 [3] (.A 4193776 [3,7,41] .T))))))))) (.A 524224 [] (.A 524287 [3] (.K [] 19 (.A 1048573 [2,3,13] (.K [524287] 1 (.A 1769281 [3,89] (.K [223,3967] 1 (.A 3538564 [3,5,7,13] (.A 4194271 [3] (.K [131071] 5 (.A 8388544 [3,5,7,137] .T) (.A 7077128 [3,5] .T)))) (.A 2031103 [5] (.K [3967] 9 (.A 4062208 [3,5,7,13] (.A 4194271 [3] (.K [131071] 5 (.A 8388544 [3,5,7,17,137] .T) (.A 8124416 [3,5,17] .T)))) (.A 2097148 [3,5,13] (.A 4194271 [3,7] (.K [131071] 5 (.A 7077127 [3,5] (.K [223,3967] 3 .T (.A 8388544 [5,7,17,137] .T))) (.A 4194296 [3] (.A 7077127 [3,5] (.K [223,3967] 3 .T (.A 8388592 [3,5,7,17,137] .T))))))))))) (.A 1048576 [3] (.A 1769281 [89] (.K [223,3967] 1 (.A 3538564 [3,7,13] .T) (.A 2031103 [5] (.K [3967] 9 (.A 4062208 [3,5,7,13] (.A 4194271 [3] (.K [131071] 5 .T (.A 8124416 [3,5,17] .T)))) (.A 2097152 [3,7,13] (.A 4194271 [3] (.K [131071] 5 .T (.A 4194304 [3,5] .T))))))))))) (.A 1048448 [2,3] (.A 1769281 [3,13,89] (.K [223,3967] 1 (.A 3538564 [3,7,13] .T) (.A 2031103 [5] (.K [3967] 9 (.A 4062208 [3,5,7,13] .T) (.A 2096896 [13] (.A 4193792 [3,7] .T)))))))))))) (.A 310768 [3,5,11] (.A 524287 [3,5,13] (.K [] 19 (.A 1048447 [2,3] (.K [8191] 7 (.A 1048573 [13] (.K [524287] 1 (.A 1769281 [3,89] (.K [223,3967] 1 (.A 2096893 [] (.K [1048447] 1 (.A 4193788 [3,5,7,13] .T) (.A 3538564 [3,5,7,13] .T))) (.A 2031103 [5] (.K [3967] 9 (.A 2096893 [] (.K [1048447] 1 (.A 4193788 [3,5,7] .T) (.A 4062208 [3,5,7] .T))) (.A 2096893 [] (.K [1048447] 1 (.A 4193788 [3,5,7] .T) (.A 2097148 [3,5] (.A 4194271 [3,7] (.K [131071] 5 .T (.A 4194296 [3] .T)))))))))) (.A 1769281 [3,89] (.K [223,3967] 1 (.A 2096893 [] (.K [1048447] 1 .T (.A 3538564 [3,7,13] .T))) (.A 2031103 [5] (.K [3967] 9 (.A 2096893 [] (.K [1048447] 1 (.A 4193788 [3,5,7] .T) (.A 4062208 [3,5,7] .T))) (.A 2096893 [] (.K [1048447] 1 (.A 4193788 [3,5,7] .T) (.A 2096896 [] (.A 4193792 [3,7] .T)))))))))) (.A 1048573 [13] (.K [524287] 1 (.A 1769281 [3,89] (.K [223,3967] 1 (.A 3538564 [3,5,7,13] .T) (.A 2031103 [2,5] (.K [3967] 9 (.A 4062208 [3,5,7] .T) (.A 2097148 [3,5] (.A 4194271 [3,5,7] (.K [131071] 5 .T (.A 4194296 [3] .T)))))))) (.A 1048576 [3] (.A 1769281 [89] (.K [223,3967] 1 .T (.A 2031103 [2,5] (.K [3967] 9 .T (.A 2097152 [3,7] .T)))))))))) (.A 621536 [3] (.A 1048447 [2,3] (.K [8191] 7 (.A 1769281 [3,13,89] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2096893 [] (.K [1048447] 1 .T (.A 2096896 [] .T))))))) (.A 1243072 [3,13,89] .T))))))))) (.A 262111 [3] (.K [8191] 5 (.A 524221 [3,5,11,13] (.K [262111] 1 (.A 524287 [3] (.K [] 19 (.A 1048573 [2,3,5,13,17] (.K [524287] 1 (.A 1769281 [3] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2097148 [3,5] .T))))) (.A 1048576 [3] (.A 1769281 [3] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2097152 [3,7] .T)))))))) (.A 1048444 [2,3,5,17] (.A 1769281 [3,13] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2096888 [3] .T)))))))) (.A 524224 [] (.A 524287 [3] (.K [] 19 (.A 1048573 [2,3,5,13] (.K [524287] 1 (.A 1769281 [3] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2097148 [3,5,13] .T))))) (.A 1048576 [3] (.A 1769281 [3] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2097152 [3,7,13] .T)))))))) (.A 1048448 [2,3,5] (.A 1769281 [3,13] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2096896 [13] .T))))))))))) (.A 262144 [3,11] (.A 524287 [3,5,13] (.K [] 19 (.A 1048447 [2,3,5] (.K [8191] 7 (.A 1048573 [13] (.K [524287] 1 (.A 1769281 [3] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2096893 [] (.K [1048447] 1 .T (.A 2097148 [3,5] .T))))))) (.A 1769281 [3] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2096893 [] (.K [1048447] 1 .T (.A 2096896 [] .T))))))))) (.A 1048573 [13] (.K [524287] 1 (.A 1769281 [3] (.K [223,3967] 1 .T (.A 2031103 [2,5] (.K [3967] 9 .T (.A 2097148 [3,5] .T))))) (.A 1048576 [3] .T))))) (.A 524288 [] (.A 1048447 [2,3,5] (.K [8191] 7 .T (.A 1048576 [3,13] .T))))))))))) (.A 155383 [] (.K [19423] 3 (.A 262111 [3] (.K [8191] 5 (.A 524221 [3,5,13] (.K [262111] 1 (.A 524287 [] (.K [] 19 (.A 1048573 [2,3,17] (.K [524287] 1 (.A 1769281 [3,89] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2097148 [3,5] .T))))) (.A 1048576 [3] (.A 1769281 [89] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2097152 [3,7] .T)))))))) (.A 1048444 [2,3,17] .T))) (.A 524224 [] (.A 524287 [] (.K [] 19 (.A 1048573 [2,3] (.K [524287] 1 (.A 1769281 [3,89] (.K [223,3967] 1 .T (.A 2031103 [5] (.K [3967] 9 .T (.A 2097148 [5,13] .T))))) (.A 1048576 [3] .T))) (.A 1048448 [2,3] .T)))))) (.A 310768 [3,5] (.A 524287 [3,5,13] (.K [] 19 (.A 1048447 [2,3] (.K [8191] 7 .T (.A 1048573 [] (.K [524287] 1 .T (.A 1048576 [3] .T))))) (.A 621536 [3] .T)))))) (.A 155392 [] (.A 262111 [3] (.K [8191] 5 (.A 524221 [3,5,13] (.K [262111] 1 (.A 524287 [] (.K [] 19 (.A 1048573 [2,3,5,17] (.K [524287] 1 .T (.A 1048576 [3] .T))) (.A 1048444 [2,3,5,17] .T))) (.A 524224 [] (.A 524287 [] (.K [] 19 (.A 1048573 [2,3,5] (.K [524287] 1 .T (.A 1048576 [3] .T))) (.A 1048448 [2,3,5] .T)))))) (.A 310784 [3] (.A 524287 [3,5,13] (.K [] 19 .T (.A 621568 [5] .T))))))))))))))) (.A 32768 [3,5,7,17] (.A 65536 [3,7] (.A 126943 [5] (.K [3967] 5 (.A 131071 [3] (.K [] 17 (.A 262111 [2,3,5] (.K [8191] 5 .T (.A 262144 [3,11] .T))) (.A 253888 [2,3,5] .T))) (.A 131071 [3] (.K [] 17 (.A 262111 [2,3] (.K [8191] 5 .T (.A 262144 [3,11] .T))) (.A 131072 [] (.A 262111 [2,3] (.K [8191] 5 .T (.A 262144 [3] .T))))))))))))))) (.A 15872 [3] (.A 19423 [3] (.K [607] 5 (.A 38848 [5,7,17] (.A 77696 [3] .T)) (.A 31744 [5,17] (.A 63488 [3,7] .T)))))))))) (.A 4864 [3,5] (.A 8191 [2,3,5] (.K [] 13 (.A 16381 [3,5,59] (.K [8191] 1 (.A 19423 [2,3] (.K [607] 5 (.A 38848 [3,5,7,17,181] (.A 63487 [3,29] (.K [31] 11 .T (.A 77696 [3] .T)))) (.A 32764 [3,17,181] (.A 37633 [7] (.K [31,607] 1 .T (.A 63487 [3,29] (.K [31] 11 .T (.A 65528 [3] .T)))))))) (.A 16384 [3] (.A 19423 [2] (.K [607] 5 (.A 38848 [3,5,7,17] .T) (.A 32768 [3,7,17] .T)))))) (.A 9728 [3] (.A 19423 [2,3,5,59] (.K [607] 5 .T (.A 19456 [] .T))))))))))))))))) (.A 896 [3] (.A 991 [] (.K [31] 5 (.A 1783 [3] (.K [223] 3 (.A 3568 [5,7,11,23] (.A 7136 [3] (.A 7927 [] (.K [991] 3 (.A 8191 [] (.K [] 13 (.A 16381 [17,71,83] (.K [8191] 1 (.A 32764 [3,181] (.A 65528 [2,3,5,7,167] .T)) (.A 16384 [3] (.A 32768 [3,7] (.A 65536 [2,3,5,7,167] .T))))) (.A 15856 [17,71,83] (.A 31712 [3] .T)))) (.A 8191 [] (.K [] 13 (.A 16381 [3,17,71] (.K [8191] 1 (.A 32764 [2,3,19,181] (.A 37657 [2,7] (.K [19,991] 1 .T (.A 65528 [3,5,167] .T)))) (.A 16384 [3] (.A 32768 [2,3,7,19] .T)))) (.A 14272 [17,71] (.A 28544 [2,3] .T)))))))) (.A 1984 [7] (.A 3968 [3,11,23] (.A 7927 [2,3,5] (.K [991] 3 (.A 8191 [] (.K [] 13 (.A 16381 [3,37,71,83] (.K [8191] 1 .T (.A 16384 [3] .T))) (.A 15856 [3,37,71,83] .T))) (.A 7936 [] (.A 8191 [] (.K [] 13 (.A 16381 [3,37,71] (.K [8191] 1 .T (.A 16384 [3] .T))) (.A 15872 [3,37,71] .T)))))))))) (.A 1783 [3,11] (.K [223] 3 (.A 3568 [3,5,11,23] (.A 3967 [] (.K [31] 7 (.A 7933 [3] (.K [3967] 1 .T (.A 7936 [] .T))) (.A 7136 [3,7] .T)))) (.A 1792 [] (.A 3584 [3,11,23] (.A 3967 [] (.K [31] 7 (.A 7933 [2,3,5] (.K [3967] 1 .T (.A 7936 [] .T))) (.A 7168 [2,3,5,7] .T))))))))))))) (.A 256 [3,13] (.A 433 [3,5] (.K [7,31] 1 (.A 607 [7] (.K [19] 5 (.A 1213 [3,5] (.K [607] 1 (.A 2428 [3,5,23] (.A 3463 [] (.K [433] 3 (.A 6928 [3,5] .T) (.A 4856 [3] .T)))) (.A 1216 [] (.A 2432 [3,23] (.A 3463 [] (.K [433] 3 .T (.A 4864 [3,5] .T))))))) (.A 868 [5] (.A 1736 [3] .T)))) (.A 512 [3,7] (.A 607 [2,3] (.K [19] 5 (.A 991 [3,5] (.K [31] 5 (.A 1213 [3] (.K [607] 1 (.A 2428 [3,5,7,23] (.A 3583 [] (.K [7] 9 .T (.A 4856 [3] .T)))) (.A 1984 [3,7] (.A 3583 [3,23] (.K [7] 9 .T (.A 3968 [3] .T)))))) (.A 1213 [3] (.K [607] 1 (.A 2428 [3,5,23] .T) (.A 1216 [] (.A 2432 [3,5,23] .T)))))) (.A 991 [3,5] (.K [31] 5 (.A 1063 [3] (.K [7,19] 3 .T (.A 1984 [3,7] .T))) (.A 1024 [3] (.A 1063 [] (.K [7,19] 3 .T (.A 2048 [3,5,11,23] .T)))))))))))))))))))))))) (.A 37 [] (.K [19] 1 (.A 73 [3,5] (.K [37] 1 .U (.A 76 [] (.A 127 [3] (.K [] 7 (.A 223 [3] (.K [7] 5 .U (.A 256 [3,11] (.A 512 [2,3,5,7] (.A 1024 [2,3,5,11] (.A 1777 [3,7] (.K [7,127] 1 (.A 3556 [3,11,23] .T) (.A 2048 [3,23] (.A 3583 [3,19] (.K [7] 9 .T (.A 4096 [3,17] .T))))))))))) (.A 152 [3] (.A 223 [] (.K [7] 5 (.A 448 [3,5] (.A 896 [3,7] (.A 1783 [3,7] (.K [223] 3 .T (.A 1792 [] .T))))) (.A 304 [2,3,5] (.A 608 [3,7,11] .T)))))))))) (.A 40 [] (.A 80 [3,5] (.A 127 [3] (.K [] 7 (.A 151 [2] (.K [19] 3 (.A 223 [] (.K [7] 5 (.A 448 [3,5,7,11] (.A 896 [3,7] .T)) (.A 304 [3,7,11] (.A 608 [3,7] .T)))) (.A 223 [] (.K [7] 5 (.A 448 [3,5,11] .T) (.A 256 [3,11] (.A 512 [3,5,7] .T)))))) (.A 151 [2] (.K [19] 3 (.A 223 [] (.K [7] 5 .T (.A 304 [3,7] .T))) (.A 160 [] (.A 223 [] (.K [7] 5 .T (.A 320 [3,5] .T)))))))))))))) (.A 31 [3] (.K [] 5 (.A 61 [2,3,5] (.K [31] 1 (.A 79 [3] (.K [5] 4 (.A 127 [3,11] (.K [] 7 (.A 157 [] (.K [79] 1 (.A 223 [] (.K [7] 5 (.A 313 [3,11] (.K [157] 1 (.A 487 [5] (.K [61] 3 (.A 976 [3,5,7] (.A 1783 [3,5] (.K [223] 3 (.A 2503 [3,23] (.K [313] 3 .T (.A 3568 [5] .T))) (.A 1952 [3] (.A 2503 [3,23] (.K [313] 3 .T (.A 3904 [3,5] .T))))))) (.A 628 [3,5,7] (.A 1256 [3,5] (.A 1783 [] (.K [223] 3 .T (.A 1951 [] (.K [61] 5 .T (.A 2503 [3,23] (.K [313] 3 .T (.A 2512 [] .T))))))))))) (.A 448 [5] (.A 487 [] (.K [61] 3 (.A 976 [3,7] (.A 1783 [3,5] (.K [223] 3 .T (.A 1952 [3] .T)))) (.A 896 [3,7] (.A 1783 [3,5] (.K [223] 3 .T (.A 1792 [] .T))))))))) (.A 313 [3,11] (.K [157] 1 (.A 487 [2,3] (.K [61] 3 (.A 976 [2,3,5,7] (.A 1777 [3,5] (.K [7,127] 1 .T (.A 1952 [3] .T)))) (.A 628 [3,5,7] (.A 853 [] (.K [7,61] 1 .T (.A 1256 [2,3,5] .T)))))) (.A 316 [] (.A 487 [2,3] (.K [61] 3 (.A 976 [2,3,5,7] .T) (.A 632 [3,7] (.A 853 [] (.K [7,61] 1 .T (.A 1264 [2,3,5] .T))))))))))) (.A 223 [] (.K [7] 5 (.A 448 [3,5,11] (.A 487 [] (.K [61] 3 (.A 631 [3,7] (.K [79] 3 (.A 1264 [3,5,7,13] .T) (.A 976 [3,7] .T))) (.A 631 [3,7] (.K [79] 3 .T (.A 896 [3] .T)))))) (.A 256 [3,11] (.A 487 [2,3] (.K [61] 3 (.A 631 [2,3,7] (.K [79] 3 .T (.A 976 [2,5,7] .T))) (.A 512 [3,7] .T)))))))) (.A 157 [] (.K [79] 1 (.A 223 [] (.K [7] 5 (.A 313 [3] (.K [157] 1 (.A 487 [5] (.K [61] 3 (.A 976 [3,5,7] .T) (.A 628 [5,7] .T))) (.A 448 [5] (.A 487 [] (.K [61] 3 (.A 976 [3,7] .T) (.A 896 [3,7] .T)))))) (.A 313 [3] (.K [157] 1 (.A 487 [2,3] (.K [61] 3 .T (.A 628 [5,7] .T))) (.A 316 [] (.A 487 [2,3] (.K [61] 3 .T (.A 632 [3,7] .T)))))))) (.A 160 [] (.A 223 [] (.K [7] 5 (.A 448 [3,5] .T) (.A 320 [3] .T)))))))) (.A 124 [3,11] (.A 127 [] (.K [] 7 (.A 139 [] (.K [5,7] 2 (.A 277 [3,11] (.K [139] 1 (.A 487 [] (.K [61] 3 .T (.A 556 [3,7] .T))) (.A 280 [] (.A 487 [] (.K [61] 3 .T (.A 560 [3,7] .T)))))) (.A 223 [3] (.K [7] 5 (.A 448 [2,3,5,11] .T) (.A 256 [3,11] (.A 487 [2,3,11] (.K [61] 3 .T (.A 512 [3,7] .T)))))))) (.A 139 [] (.K [5,7] 2 (.A 277 [3] (.K [139] 1 .T (.A 280 [] .T))) (.A 223 [3] (.K [7] 5 (.A 448 [2,3,5,11] .T) (.A 248 [3] .T)))))))))) (.A 64 [3] (.A 79 [3] (.K [5] 4 (.A 127 [3] (.K [] 7 (.A 157 [] (.K [79] 1 (.A 223 [2] (.K [7] 5 (.A 313 [3,11,13] (.K [157] 1 (.A 628 [3,5,7] .T) (.A 448 [5] .T))) (.A 313 [3,11,13] (.K [157] 1 (.A 433 [] (.K [7,31] 1 .T (.A 628 [3,5,7] .T))) (.A 316 [] (.A 433 [] (.K [7,31] 1 .T (.A 632 [3,7] .T)))))))) (.A 223 [2] (.K [7] 5 (.A 448 [3,5,11,13] .T) (.A 256 [3,11,13] (.A 433 [3] (.K [7,31] 1 .T (.A 512 [3,7] .T)))))))) (.A 157 [] (.K [79] 1 (.A 223 [2] (.K [7] 5 (.A 313 [3,13] (.K [157] 1 .T (.A 448 [5] .T))) (.A 313 [3,13] (.K [157] 1 .T (.A 316 [] .T))))) (.A 160 [] (.A 223 [2] (.K [7] 5 .T (.A 320 [3,13] .T)))))))) (.A 127 [3] (.K [] 7 (.A 139 [] (.K [5,7] 2 (.A 277 [3,11,13] (.K [139] 1 .T (.A 280 [] .T))) (.A 223 [2,3] (.K [7] 5 (.A 448 [3,5,11,13] .T) (.A 256 [3,11,13] .T))))) (.A 128 [] (.A 139 [] (.K [5,7] 2 .T (.A 223 [2,3] (.K [7] 5 .T (.A 256 [3,13] .T))))))))))))) (.A 32 [] (.A 64 [2,3,5] (.A 79 [3] (.K [5] 4 .T (.A 127 [3] (.K [] 7 .T (.A 128 [] .T)))))))))))))) (.A 12 [3] (.A 19 [3] (.K [5] 2 (.A 31 [] (.K [] 5 (.A 37 [] (.K [19] 1 (.A 61 [] (.K [31] 1 (.A 73 [3] (.K [37] 1 .T (.A 124 [11] .T))) (.A 73 [3] (.K [37] 1 .T (.A 76 [] .T))))) (.A 61 [] (.K [31] 1 .T (.A 64 [3] .T))))) (.A 37 [] (.K [19] 1 .T (.A 40 [] .T))))) (.A 24 [] .T)))))) (.A 7 [] (.K [] 3 (.A 11 [] (.K [3] 2 (.A 13 [] (.K [7] 1 (.A 28 [3,5] (.A 31 [] (.K [] 5 (.A 43 [] (.K [11] 2 (.A 61 [3] (.K [31] 1 (.A 103 [3,5] (.K [13] 3 (.A 127 [11] (.K [] 7 (.A 256 [3,5,11] (.A 487 [3,7] (.K [61] 3 (.A 823 [3,7] (.K [103] 3 .T (.A 976 [7] .T))) (.A 512 [3,7] .T)))) (.A 208 [3,5] (.A 416 [3,7] .T)))) (.A 124 [11] (.A 127 [] (.K [] 7 (.A 256 [3,11] (.A 487 [5,7] (.K [61] 3 .T (.A 512 [3,7] .T)))) (.A 248 [3] (.A 487 [3,5,7] (.K [61] 3 .T (.A 496 [] .T))))))))) (.A 88 [3,5] (.A 103 [] (.K [13] 3 (.A 127 [3] (.K [] 7 (.A 256 [3,5,11,13] (.A 512 [3,7] .T)) (.A 208 [3,5] .T))) (.A 127 [3] (.K [] 7 (.A 256 [3,11,13] .T) (.A 176 [3] .T)))))))) (.A 61 [3] (.K [31] 1 (.A 103 [3] (.K [13] 3 (.A 127 [11] (.K [] 7 (.A 256 [3,5,11] .T) (.A 208 [5] .T))) (.A 124 [11] (.A 127 [] (.K [] 7 (.A 256 [2,3,5,11] .T) (.A 248 [2,3,5] .T)))))) (.A 64 [3] (.A 103 [3] (.K [13] 3 (.A 127 [3] (.K [] 7 (.A 256 [3,5,11,13] .T) (.A 208 [5] .T))) (.A 127 [3] (.K [] 7 .T (.A 128 [] .T)))))))))) (.A 43 [] (.K [11] 2 (.A 88 [3,5] .T) (.A 56 [3] (.A 103 [3] (.K [13] 3 .T (.A 112 [] .T))))))))) (.A 24 [3] (.A 31 [3] (.K [] 5 (.A 43 [] (.K [11] 2 (.A 61 [5] (.K [31] 1 (.A 124 [3,5,11] .T) (.A 88 [3,5] .T))) (.A 61 [5] (.K [31] 1 (.A 124 [2,3,11] .T) (.A 64 [3] .T))))) (.A 43 [] (.K [11] 2 .T (.A 48 [] .T)))))))) (.A 13 [] (.K [7] 1 (.A 23 [3] (.K [3] 3 (.A 31 [5] (.K [] 5 (.A 61 [3] (.K [31] 1 (.A 103 [3,7] (.K [13] 3 .T (.A 124 [11] .T))) (.A 64 [3] (.A 103 [7] (.K [13] 3 .T (.A 127 [3] (.K [] 7 .T (.A 128 [] .T)))))))) (.A 48 [3] .T))) (.A 28 [5] (.A 31 [] (.K [] 5 (.A 47 [2] (.K [3] 4 (.A 61 [3] (.K [31] 1 (.A 103 [3] (.K [13] 3 .T (.A 124 [11] .T))) (.A 96 [3] .T))) (.A 61 [3] (.K [31] 1 .T (.A 64 [3] .T))))) (.A 47 [2] (.K [3] 4 .T (.A 56 [3] .T)))))))) (.A 16 [3] (.A 23 [2] (.K [3] 3 (.A 31 [3] (.K [] 5 (.A 61 [3,5] (.K [31] 1 .T (.A 64 [3] .T))) (.A 48 [3] .T))) (.A 31 [3] (.K [] 5 .T (.A 32 [] .T)))))))))) (.A 8 [] (.A 11 [] (.K [3] 2 (.A 24 [3] .T) (.A 16 [3] .T)))))))) (.A 6 [] (.A 7 [] (.K [] 3 .T (.A 12 [] .T)))))
 
-set_option maxRecDepth 1000000 in
 theorem cert_ok : check cert [] 1 1 3 = true := by decide +kernel
 
 end ThmA
@@ -1153,17 +1089,14 @@ Steps: (1) the unitary divisor sum of `2^a * m` (`m` odd squarefree) is `(2^a+1)
 (2) Theorem A bounds `a ≤ 35`; (3) a kernel-checked closure chase settles each `a ≤ 35`.
 -/
 
-
 namespace ThmA
 
 open Finset
 
 /-! ## The unitary divisor sum -/
 
-set_option maxRecDepth 100000 in
 def sigmaStar (n : ℕ) : ℕ := ∑ d ∈ n.divisors.filter (fun d => d.Coprime (n / d)), d
 
-set_option maxRecDepth 100000 in
 theorem sigmaStar_of_perfect {n : ℕ} (h : IsUnitaryPerfect n) : sigmaStar n = 2 * n := by
   obtain ⟨hs, hn⟩ := h
   have hset : n.divisors.filter (fun d => d.Coprime (n / d))
@@ -1190,7 +1123,6 @@ theorem sigmaStar_of_perfect {n : ℕ} (h : IsUnitaryPerfect n) : sigmaStar n = 
   rw [hset, Finset.sum_insert hnot, hs]
   ring
 
-set_option maxRecDepth 100000 in
 theorem sigmaStar_mul {u v : ℕ} (huv : Nat.Coprime u v) (hu : 0 < u) (hv : 0 < v) :
     sigmaStar (u * v) = sigmaStar u * sigmaStar v := by
   unfold sigmaStar
@@ -1238,11 +1170,9 @@ theorem sigmaStar_mul {u v : ℕ} (huv : Nat.Coprime u v) (hu : 0 < u) (hv : 0 <
   · intro p _
     rfl
 
-set_option maxRecDepth 100000 in
 theorem sigmaStar_one : sigmaStar 1 = 1 := by
   decide
 
-set_option maxRecDepth 100000 in
 theorem rho_eq_div (Q : Finset ℕ) (hpos : ∀ p ∈ Q, 0 < p) :
     rho Q = ((∏ p ∈ Q, (p + 1) : ℕ) : ℚ) / ((∏ p ∈ Q, p : ℕ) : ℚ) := by
   push_cast
@@ -1255,14 +1185,11 @@ theorem rho_eq_div (Q : Finset ℕ) (hpos : ∀ p ∈ Q, 0 < p) :
 
 /-! ## The closure chase for a fixed exponent `a` -/
 
-set_option maxRecDepth 100000 in
 def rbound (q : ℕ) : ℕ := 2 ^ (Nat.log2 q / 2 + 1)
 
-set_option maxRecDepth 100000 in
 def isPrimeB (q : ℕ) : Bool :=
   decide (2 ≤ q) && (List.range (rbound q)).all (fun d => decide (d < 2) || (q % d != 0))
 
-set_option maxRecDepth 100000 in
 theorem isPrimeB_sound {q : ℕ} (h : isPrimeB q = true) : q.Prime := by
   simp only [isPrimeB, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
     Bool.or_eq_true, bne_iff_ne, ne_eq] at h
@@ -1287,7 +1214,6 @@ theorem isPrimeB_sound {q : ℕ} (h : isPrimeB q = true) : q.Prime := by
     omega
   · exact h5 (Nat.mod_eq_zero_of_dvd hfd)
 
-set_option maxRecDepth 100000 in
 def chase : ℕ → List ℕ → List ℕ → Bool
   | _, _, [] => true
   | acc, P, q :: rest =>
@@ -1298,7 +1224,6 @@ section chase
 variable {a : ℕ} {Q : Finset ℕ} (hQ : ∀ p ∈ Q, p.Prime ∧ p ≠ 2)
   (hE : (2 ^ a + 1) * ∏ p ∈ Q, (p + 1) = 2 ^ (a + 1) * ∏ p ∈ Q, p)
 omit hQ hE in
-set_option maxRecDepth 100000 in
 theorem list_prod_dvd (f : ℕ → ℕ) (P : List ℕ) (hP : P.Nodup) (hPQ : ∀ p ∈ P, p ∈ Q) :
     (P.map f).prod ∣ ∏ p ∈ Q, f p := by
   rw [← List.prod_toFinset f hP]
@@ -1991,27 +1916,20 @@ section HargraveSourceGapsCert
 
 /-! # Constrained gaps: the certificates (generated by gen_gaps.py) and their kernel-checked verification -/
 
-
 namespace Gaps
 
 open ThmA (Cert)
 
-set_option maxRecDepth 100000 in
 def cert1 : Cert := (.A 6 [] (.A 7 [] (.K [] 3 (.A 13 [] (.K [7] 1 (.A 28 [3,5] (.A 31 [] (.K [] 5 (.A 61 [3] (.K [31] 1 (.A 103 [3] (.K [13] 3 (.A 127 [11] (.K [] 7 (.A 256 [3,5,11] (.A 487 [3] (.K [61] 3 (.A 823 [3,7] (.K [103] 3 (.A 1648 [3,5,7] (.A 3296 [3,23] (.A 6592 [3,5,17,29] (.A 8191 [3] (.K [] 13 (.A 15583 [3] (.K [487] 5 .T (.A 16381 [5] (.K [8191] 1 .T (.A 16384 [3] .T))))) (.A 13184 [3] .T)))))) (.A 976 [7] (.A 1952 [3,5] (.A 3904 [3,5,23] (.A 7808 [3,17] .T)))))) (.A 512 [3,7] (.A 823 [] (.K [103] 3 (.A 1648 [3,5] (.A 1951 [] (.K [61] 5 (.A 3904 [3,23,47] .T) (.A 3296 [3,23] .T)))) (.A 1024 [3,5] (.A 1951 [3] (.K [61] 5 (.A 3904 [3,5,23,47] .T) (.A 2048 [3,23] .T)))))))))) (.A 208 [5] (.A 416 [3] (.A 487 [] (.K [61] 3 (.A 823 [7] (.K [103] 3 .T (.A 976 [7] .T))) (.A 823 [7] (.K [103] 3 .T (.A 832 [] .T))))))))) (.A 124 [11] (.A 127 [] (.K [] 7 (.A 256 [3,11] (.A 487 [5] (.K [61] 3 (.A 976 [3,7] .T) (.A 512 [3,7] (.A 1024 [2,3,5] .T))))) (.A 248 [3] (.A 487 [3,5] (.K [61] 3 .T (.A 496 [] .T))))))))) (.A 64 [3] (.A 103 [] (.K [13] 3 (.A 127 [3] (.K [] 7 (.A 256 [3,5,11,13] (.A 512 [3,7] .T)) (.A 208 [5] (.A 416 [3,13] .T)))) (.A 127 [3] (.K [] 7 (.A 256 [3,11,13] (.A 512 [2,3,5,7] .T)) (.A 128 [] (.A 256 [3,13] .T))))))))) (.A 56 [3] (.A 103 [3] (.K [13] 3 .T (.A 112 [] .T))))))) (.A 16 [3] (.A 31 [3] (.K [] 5 (.A 61 [5] (.K [31] 1 (.A 124 [3,11] .T) (.A 64 [3] .T))) (.A 32 [] .T)))))) (.A 12 [] (.A 24 [3] .T)))))
 
-set_option maxRecDepth 100000 in
 def cert2 : Cert := (.K [] 2 (.A 7 [] (.K [] 3 (.A 11 [] (.K [3] 2 (.A 13 [] (.K [7] 1 (.A 28 [3,5] (.A 31 [] (.K [] 5 (.A 43 [] (.K [11] 2 (.A 61 [3] (.K [31] 1 (.A 103 [3,5] (.K [13] 3 (.A 127 [11] (.K [] 7 (.A 256 [3,5,11] (.A 487 [3,7] (.K [61] 3 (.A 823 [3,7] (.K [103] 3 (.A 1648 [3,5,7] (.A 3296 [3,23] (.A 5503 [2,3,5,17] (.K [43] 7 (.A 8191 [3,29] (.K [] 13 (.A 15583 [3,5] (.K [487] 5 (.A 16381 [5] (.K [8191] 1 (.A 32764 [3,5,181] .T) (.A 31168 [3,5] .T))) (.A 16381 [5] (.K [8191] 1 (.A 32764 [3,5,181] .T) (.A 16384 [3] (.A 32768 [3,5,7] .T)))))) (.A 11008 [5] (.A 15583 [3] (.K [487] 5 .T (.A 22016 [3,5] .T)))))) (.A 6592 [29] (.A 8191 [3] (.K [] 13 (.A 15583 [3,67] (.K [487] 5 .T (.A 16381 [5] (.K [8191] 1 .T (.A 16384 [3] .T))))) (.A 13184 [3,67] .T)))))))) (.A 976 [7] (.A 1952 [3,5] (.A 3904 [3,5,23] (.A 5503 [2,3,17] (.K [43] 7 .T (.A 7808 [3] .T)))))))) (.A 512 [3,7] (.A 823 [3] (.K [103] 3 (.A 1648 [3,5] (.A 1951 [] (.K [61] 5 (.A 3904 [3,23,47] (.A 5503 [2,3,17] (.K [43] 7 .T (.A 7808 [3,29] .T)))) (.A 3296 [2,3,23] (.A 5503 [2,3,5,17] (.K [43] 7 .T (.A 6592 [29] .T))))))) (.A 1024 [3,5] (.A 1951 [3,5] (.K [61] 5 (.A 3904 [3,5,23,47] .T) (.A 2048 [3,23] (.A 4096 [2,3,5,17] .T))))))))))) (.A 208 [3,5] (.A 416 [3,7] (.A 487 [] (.K [61] 3 (.A 823 [3,7] (.K [103] 3 (.A 1648 [3,5,7] .T) (.A 976 [7] .T))) (.A 823 [3,7] (.K [103] 3 .T (.A 832 [] .T))))))))) (.A 124 [11] (.A 127 [] (.K [] 7 (.A 256 [3,11] (.A 487 [5,7] (.K [61] 3 (.A 976 [2,3,7] (.A 1117 [3,5] (.K [13,43] 1 .T (.A 1663 [2,5] (.K [13] 7 .T (.A 1952 [3] .T)))))) (.A 512 [3,7] (.A 1024 [2,3,5] .T))))) (.A 248 [3] (.A 487 [3,5,7] (.K [61] 3 .T (.A 496 [] .T))))))))) (.A 88 [3,5] (.A 103 [] (.K [13] 3 (.A 127 [3] (.K [] 7 (.A 256 [3,5,11,13] (.A 512 [3,7] .T)) (.A 208 [3,5] (.A 416 [3,7,13] .T)))) (.A 127 [3] (.K [] 7 (.A 256 [3,11,13] (.A 512 [2,3,5,7] .T)) (.A 176 [3] (.A 352 [3,7,13] .T))))))))) (.A 61 [3] (.K [31] 1 (.A 103 [3] (.K [13] 3 (.A 127 [11] (.K [] 7 (.A 256 [3,5,11] (.A 487 [3] (.K [61] 3 .T (.A 512 [3,7] .T)))) (.A 208 [5] (.A 416 [3] .T)))) (.A 124 [11] (.A 127 [] (.K [] 7 (.A 256 [2,3,5,11] (.A 487 [3,5] (.K [61] 3 .T (.A 512 [3,7] .T)))) (.A 248 [2,3,5] .T)))))) (.A 64 [3] (.A 103 [3] (.K [13] 3 (.A 127 [3] (.K [] 7 (.A 256 [3,5,11,13] .T) (.A 208 [5] .T))) (.A 127 [3] (.K [] 7 (.A 256 [2,3,5,11,13] .T) (.A 128 [] (.A 256 [2,3,5,13] .T))))))))))) (.A 43 [] (.K [11] 2 (.A 88 [3,5] (.A 103 [] (.K [13] 3 (.A 127 [] (.K [] 7 .T (.A 208 [3,5] .T))) (.A 127 [] (.K [] 7 .T (.A 176 [3] .T)))))) (.A 56 [3] (.A 103 [3] (.K [13] 3 .T (.A 112 [] .T))))))))) (.A 24 [3] (.A 31 [3] (.K [] 5 (.A 43 [] (.K [11] 2 (.A 61 [5] (.K [31] 1 (.A 124 [3,5,11] .T) (.A 88 [3,5] .T))) (.A 61 [5] (.K [31] 1 (.A 124 [2,3,11] .T) (.A 64 [3] .T))))) (.A 43 [] (.K [11] 2 .T (.A 48 [] .T)))))))) (.A 13 [] (.K [7] 1 (.A 23 [3] (.K [3] 3 (.A 31 [5] (.K [] 5 (.A 61 [3] (.K [31] 1 (.A 103 [3,7] (.K [13] 3 .T (.A 124 [11] .T))) (.A 64 [3] (.A 103 [7] (.K [13] 3 .T (.A 127 [3] (.K [] 7 .T (.A 128 [] .T)))))))) (.A 48 [3] (.A 96 [3,7] .T)))) (.A 28 [5] (.A 31 [] (.K [] 5 (.A 47 [2] (.K [3] 4 (.A 61 [3] (.K [31] 1 (.A 103 [3] (.K [13] 3 .T (.A 124 [11] .T))) (.A 96 [3] .T))) (.A 61 [3] (.K [31] 1 (.A 103 [3,5,7] (.K [13] 3 .T (.A 124 [11] .T))) (.A 64 [3] .T))))) (.A 47 [2] (.K [3] 4 .T (.A 56 [3] .T)))))))) (.A 16 [3] (.A 23 [2] (.K [3] 3 (.A 31 [3] (.K [] 5 (.A 61 [3,5] (.K [31] 1 .T (.A 64 [3] .T))) (.A 48 [3] .T))) (.A 31 [3] (.K [] 5 (.A 41 [] (.K [3,7] 1 .T (.A 47 [] (.K [3] 4 .T (.A 61 [5] (.K [31] 1 .T (.A 64 [3] .T))))))) (.A 32 [] .T)))))))))) (.A 8 [] (.A 11 [] (.K [3] 2 (.A 24 [3] .T) (.A 16 [3] .T)))))) (.A 6 [] (.A 7 [] (.K [] 3 .T (.A 12 [] .T)))))
 
-set_option maxRecDepth 100000 in
 def cert3 : Cert := (.K [] 2 (.A 5 [] (.K [3] 1 (.A 7 [] (.K [] 3 (.A 13 [] (.K [7] 1 (.A 28 [3,5] (.A 31 [] (.K [] 5 .U (.A 56 [3] (.A 103 [3] (.K [13] 3 (.A 127 [] (.K [] 7 .U (.A 208 [5] (.A 416 [3] (.A 823 [7] (.K [103] 3 (.A 1648 [3,5] (.A 3296 [3,23] (.A 6592 [3,29] (.A 8191 [] (.K [] 13 (.A 16381 [3] (.K [8191] 1 (.A 32764 [3,5,181] (.A 65528 [3,7] (.A 131056 [3,7] (.A 131071 [] (.K [] 17 (.A 262144 [3,11] (.A 524287 [3,5,19] (.K [] 19 (.A 1048573 [3,13] (.K [524287] 1 (.A 1685503 [3] (.K [823] 11 (.A 3371008 [3,5,7,233] (.A 4194271 [3] (.K [131071] 5 (.A 8388544 [3,7] .T) (.A 6742016 [3] .T)))) (.A 2097148 [3,5,233] (.A 4194271 [3,7] (.K [131071] 5 .T (.A 4194296 [3] .T)))))) (.A 1048576 [3] (.A 1685503 [] (.K [823] 11 (.A 3371008 [3,5,7,233] .T) (.A 2097152 [3,7,233] (.A 4194271 [3] (.K [131071] 5 .T (.A 4194304 [3,5] .T))))))))) (.A 524288 [] (.A 1048576 [3,13] (.A 1685503 [] (.K [823] 11 (.A 3371008 [3,5,7,233] .T) (.A 2097152 [3,7,233] .T)))))))) (.A 262112 [3] (.A 524224 [3,5,19] (.A 524287 [] (.K [] 19 (.A 1048573 [3] (.K [524287] 1 .T (.A 1048576 [3] .T))) (.A 1048448 [3] .T)))))))))) (.A 16384 [3] (.A 32768 [3,5,7] (.A 65536 [3,7] (.A 131071 [3,7] (.K [] 17 (.A 262111 [3] (.K [8191] 5 .T (.A 262144 [3,11] .T))) (.A 131072 [] .T)))))))) (.A 13184 [3] (.A 26368 [3,5] (.A 52736 [3,7] .T)))))))) (.A 832 [] (.A 1664 [3] (.A 3328 [5,23] (.A 6656 [3] .T)))))))))) (.A 112 [] (.A 127 [] (.K [] 7 (.A 256 [3,11] (.A 512 [3,5,7] (.A 1024 [3,5] (.A 1663 [2] (.K [13] 7 (.A 3328 [3,5,23] (.A 6656 [3,17] .T)) (.A 2048 [3,23] (.A 3301 [] (.K [13,127] 1 .T (.A 4096 [3,17] .T))))))))) (.A 224 [3] (.A 448 [3,5] (.A 896 [3,7] .T)))))))))))) (.A 16 [3] (.A 31 [3] (.K [] 5 (.A 61 [5] (.K [31] 1 (.A 124 [3,11] (.A 127 [] (.K [] 7 (.A 223 [] (.K [7] 5 (.A 448 [3,5,11] (.A 487 [] (.K [61] 3 .T (.A 896 [3,7] .T)))) (.A 256 [3,11] (.A 487 [2,3] (.K [61] 3 .T (.A 512 [3,7] .T)))))) (.A 223 [] (.K [7] 5 (.A 448 [3,5] .T) (.A 248 [3] (.A 487 [2,3] (.K [61] 3 .T (.A 496 [] .T))))))))) (.A 64 [3] (.A 127 [3] (.K [] 7 (.A 223 [2] (.K [7] 5 (.A 448 [3,5,11,13] .T) (.A 256 [3,11,13] .T))) (.A 128 [] (.A 223 [2] (.K [7] 5 .T (.A 256 [3,13] .T))))))))) (.A 32 [] (.A 64 [3,5] (.A 127 [3] (.K [] 7 .T (.A 128 [] .T)))))))))) (.A 12 [] (.A 24 [3] .T)))) (.A 7 [] (.K [] 3 (.A 11 [] (.K [3] 2 (.A 13 [] (.K [7] 1 (.A 28 [3,5] (.A 31 [] (.K [] 5 (.A 43 [] (.K [11] 2 (.A 61 [3] (.K [31] 1 (.A 103 [3,5] (.K [13] 3 (.A 127 [11] (.K [] 7 (.A 256 [3,5,11] (.A 487 [3,7] (.K [61] 3 (.A 823 [3,7] (.K [103] 3 .T (.A 976 [7] .T))) (.A 512 [3,7] (.A 823 [3] (.K [103] 3 .T (.A 1024 [3,5] .T))))))) (.A 208 [3,5] (.A 416 [3,7] .T)))) (.A 124 [11] (.A 127 [] (.K [] 7 (.A 256 [3,11] (.A 487 [5,7] (.K [61] 3 .T (.A 512 [3,7] .T)))) (.A 248 [3] (.A 487 [3,5,7] (.K [61] 3 .T (.A 496 [] .T))))))))) (.A 88 [3,5] (.A 103 [] (.K [13] 3 (.A 127 [3] (.K [] 7 (.A 256 [3,5,11,13] (.A 512 [3,7] .T)) (.A 208 [3,5] (.A 416 [3,7,13] .T)))) (.A 127 [3] (.K [] 7 (.A 256 [3,11,13] .T) (.A 176 [3] .T)))))))) (.A 61 [3] (.K [31] 1 (.A 103 [3] (.K [13] 3 (.A 127 [11] (.K [] 7 (.A 256 [3,5,11] .T) (.A 208 [5] .T))) (.A 124 [11] (.A 127 [] (.K [] 7 (.A 256 [2,3,5,11] .T) (.A 248 [2,3,5] .T)))))) (.A 64 [3] (.A 103 [3] (.K [13] 3 (.A 127 [3] (.K [] 7 (.A 256 [3,5,11,13] .T) (.A 208 [5] .T))) (.A 127 [3] (.K [] 7 (.A 256 [2,3,5,11,13] .T) (.A 128 [] .T)))))))))) (.A 43 [] (.K [11] 2 (.A 88 [3,5] .T) (.A 56 [3] (.A 103 [3] (.K [13] 3 .T (.A 112 [] .T))))))))) (.A 24 [3] (.A 31 [3] (.K [] 5 (.A 43 [] (.K [11] 2 (.A 61 [5] (.K [31] 1 (.A 124 [3,5,11] .T) (.A 88 [3,5] .T))) (.A 61 [5] (.K [31] 1 (.A 124 [2,3,11] .T) (.A 64 [3] .T))))) (.A 43 [] (.K [11] 2 .T (.A 48 [] .T)))))))) (.A 13 [] (.K [7] 1 (.A 23 [3] (.K [3] 3 (.A 31 [5] (.K [] 5 (.A 61 [3] (.K [31] 1 (.A 103 [3,7] (.K [13] 3 .T (.A 124 [11] .T))) (.A 64 [3] (.A 103 [7] (.K [13] 3 .T (.A 127 [3] (.K [] 7 .T (.A 128 [] .T)))))))) (.A 48 [3] .T))) (.A 28 [5] (.A 31 [] (.K [] 5 (.A 47 [2] (.K [3] 4 (.A 61 [3] (.K [31] 1 (.A 103 [3] (.K [13] 3 .T (.A 124 [11] .T))) (.A 96 [3] .T))) (.A 61 [3] (.K [31] 1 (.A 103 [3,5,7] (.K [13] 3 .T (.A 124 [11] .T))) (.A 64 [3] .T))))) (.A 47 [2] (.K [3] 4 .T (.A 56 [3] .T)))))))) (.A 16 [3] (.A 23 [2] (.K [3] 3 (.A 31 [3] (.K [] 5 (.A 61 [3,5] (.K [31] 1 .T (.A 64 [3] .T))) (.A 48 [3] .T))) (.A 31 [3] (.K [] 5 .T (.A 32 [] .T)))))))))) (.A 8 [] (.A 11 [] (.K [3] 2 (.A 24 [3] .T) (.A 16 [3] .T)))))))) (.A 6 [] (.A 7 [] (.K [] 3 .T (.A 12 [] .T)))))
 
-set_option maxRecDepth 100000 in
 theorem cert1_ok : gcheck P1 cert1 [] 1 1 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem cert2_ok : gcheck P2 cert2 [] 1 1 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem cert3_ok : gcheck P3 cert3 [] 1 1 3 = true := by decide +kernel
 
 end Gaps
@@ -2719,7 +2637,6 @@ theorem log_ge_lin {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1 / 3) :
   rw [e] at h
   linarith
 
-set_option maxRecDepth 1000000 in
 theorem key_const : 625 * Real.log 2 ≤ 1506 * Real.log (4 / 3) := by
   have h1 : (625 : ℝ) * Real.log 2 = Real.log (2 ^ 625) := by rw [Real.log_pow]; norm_num
   have h2 : (1506 : ℝ) * Real.log (4 / 3) = Real.log ((4 / 3) ^ 1506) := by rw [Real.log_pow]; norm_num
@@ -3085,7 +3002,6 @@ theorem mem_S_of {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hrn : r ∣ n) (hrK :
 
 /-- `r` is a prime of `q + 1` outside `{2} ∪ Kp` -/
 def Ext (n q r : ℕ) : Prop := r.Prime ∧ r ≠ 2 ∧ r ∣ q + 1 ∧ r ∉ Kp n
-
 
 open Classical in
 /-- the prime `r` chosen for a type-2 member `q` -/
@@ -3699,7 +3615,6 @@ section HargraveSourceClassifyCert
 
 /-! # Finite classification step: certificates (generated by gen_classify.py) and kernel checks -/
 
-
 namespace Classify
 
 end Classify
@@ -3853,12 +3768,10 @@ section HargraveSourceFermatCert
 Primes are certified by Pratt certificates (`fermatPrimes`, generated by gen_fermat.py) or trial division below 2^20.
 -/
 
-
 namespace Fermat
 
 open Classify (powMod prattOk primeOk)
 
-set_option maxRecDepth 100000 in
 def fermatPrimes : List (Nat × Nat × List (Nat × Nat)) :=
   [(2424833, 3, [(2, 16), (37, 1)]),
    (6700417, 5, [(2, 7), (3, 1), (17449, 1)]),
@@ -3873,20 +3786,16 @@ def fermatPrimes : List (Nat × Nat × List (Nat × Nat)) :=
    (70525124609, 3, [(2, 21), (33629, 1)]),
    (190274191361, 3, [(2, 14), (5, 1), (11, 1), (211153, 1)])]
 
-set_option maxRecDepth 100000 in
 def fermatBig : List Nat := fermatPrimes.map (·.1)
 
-set_option maxRecDepth 100000 in
 def divF (f t : Nat) : Bool := decide (2 ≤ f) && (powMod 2 (2 ^ t) f == f - 1)
 
 /- candidate repeated primes z (≥ 1269, ≡ 2 mod 3) dividing F_t, with t -/
-set_option maxRecDepth 100000 in
 def candList : List (Nat × Nat) :=
   [(65537, 4), (2424833, 9), (45592577, 10), (974849, 11), (114689, 12), (26017793, 12), (63766529, 12),
    (190274191361, 12), (13631489, 18), (70525124609, 19), (167772161, 23)]
 
 /- the other divisors below 2·10^11 of F_t, 5 ≤ t ≤ 36, found by fermat_div.py (prime ones) -/
-set_option maxRecDepth 100000 in
 def secondList : List (Nat × Nat × Nat) :=
   [(2424833, 9, 7455602825647884208337395736200454918783366342657),
    (974849, 11, 3560841906445833920513),
@@ -3894,18 +3803,14 @@ def secondList : List (Nat × Nat × Nat) :=
    (13631489, 18, 81274690703860512587777),
    (70525124609, 19, 37590055514133754286524446080499713)]
 
-set_option maxRecDepth 100000 in
 theorem fermatPrimes_ok : prattOk [] fermatPrimes = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem cand_ok : candList.all (fun x => primeOk fermatBig x.1 && divF x.1 x.2 && (x.1 % 3 == 2) &&
     (x.1 % 2 ^ (x.2 + 2) == 1)) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem second_ok : secondList.all (fun x => divF x.2.2 x.2.1 && (x.2.2 % 3 == 2) &&
     (Nat.gcd x.2.2 x.1 == 1)) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem t10_ok : (primeOk fermatBig 6487031809 && divF 6487031809 10 && (6487031809 % 3 == 1) &&
     (6487031809 % 5 == 4)) = true := by decide +kernel
 
@@ -4006,12 +3911,11 @@ section HargraveSourceThmCCert
 * `certG419` : gap certificate, `19 ∉ Q` ⇒ `ρ(Q) ≤ 2 - 1/1000` or `ρ(Q) > 2` (engine of `GapsChecker`).
 -/
 
-
 namespace ThmC
+open Fermat (divF)
 
 open Classify (powMod prattOk primeOk)
 
-set_option maxRecDepth 100000 in
 def thmcPrimes : List (Nat × Nat × List (Nat × Nat)) :=
   [(2710954639361, 3, [(2, 16), (5, 1), (11, 1), (752107, 1)]),
    (4485296422913, 3, [(2, 23), (503, 1), (1063, 1)]),
@@ -4041,75 +3945,53 @@ def thmcPrimes : List (Nat × Nat × List (Nat × Nat)) :=
    (151977745250209, 17, [(2, 5), (3, 2), (37, 1), (163, 1), (577, 1), (151643, 1)]),
    (7751061099802522589358967058392886922693580423169, 3, [(2, 19), (229, 1), (9920257, 1), (49765687, 1), (860444447189, 1), (151977745250209, 1)])]
 
-set_option maxRecDepth 100000 in
 def thmcBig : List Nat := thmcPrimes.map (·.1)
 
-set_option maxRecDepth 100000 in
 def killBig : List (Nat × Nat) :=
   [(2, 17), (3, 257), (5, 641), (6, 67280421310721), (7, 59649589127497217), (8, 1238926361552897), (13, 2710954639361), (15, 2327042503868417), (17, 7751061099802522589358967058392886922693580423169), (21, 4485296422913), (22, 64658705994591851009055774868504577), (25, 25991531462657), (26, 76861124116481), (28, 1766730974551267606529), (29, 2405286912458753), (30, 640126220763137)]
 
-set_option maxRecDepth 100000 in
 def searchList : List (Nat × Nat × Nat) :=
   [(14, 65537, 979790), (16, 262145, 244948), (20, 4194305, 15309), (24, 67108865, 957), (27, 1073741825, 119), (31, 17179869185, 7), (32, 17179869185, 4), (33, 68719476737, 2), (34, 68719476737, 1), (35, 274877906945, 0)]
 
-set_option maxRecDepth 100000 in
-def divF (f t : Nat) : Bool := decide (2 ≤ f) && (powMod 2 (2 ^ t) f == f - 1)
-
-set_option maxRecDepth 100000 in
 def sqIter (p : Nat) : Nat → Nat → Nat
   | 0, x => x
   | k + 1, x => sqIter p k (x * x % p)
 
 /- no `p0 + j·step`, `j < c`, satisfies `2^(2^t) ≡ -1` -/
-set_option maxRecDepth 100000 in
 def noHit (t p0 step : Nat) : Nat → Bool
   | 0 => true
   | j + 1 => (sqIter (p0 + j * step) t (2 % (p0 + j * step)) != p0 + j * step - 1) && noHit t p0 step j
 
-set_option maxRecDepth 100000 in
 def searchOk (x : Nat × Nat × Nat) : Bool :=
   decide (2 ≤ x.1) && decide (x.2.1 < 3 * 2 ^ (x.1 + 2)) && (x.2.1 % 2 ^ (x.1 + 2) == 1) && (x.2.1 % 3 == 2) &&
     decide (192634437193 ≤ x.2.1 + x.2.2 * (3 * 2 ^ (x.1 + 2))) && decide (2 ≤ x.2.1) &&
     noHit x.1 x.2.1 (3 * 2 ^ (x.1 + 2)) x.2.2
 
-set_option maxRecDepth 100000 in
 def P419 : Gaps.Params := ⟨fun x => x == 19, 1, 1000, true⟩
 
-set_option maxRecDepth 100000 in
 def certG419 : ThmA.Cert := (.K [] 2 (.A 5 [] (.K [3] 1 (.A 7 [] (.K [] 3 (.A 13 [3] (.K [7] 1 (.A 28 [3,5] (.A 31 [] (.K [] 5 .U (.A 56 [3] (.A 79 [2,3] (.K [5] 4 (.A 103 [] (.K [13] 3 .U (.A 127 [] (.K [] 7 .U (.A 157 [] (.K [79] 1 .U (.A 160 [] (.A 320 [3] (.A 631 [5,7] (.K [79] 3 (.A 1264 [3,13] (.A 1663 [] (.K [13] 7 (.A 3328 [3,5,23] (.A 6656 [3,7] (.A 8191 [] (.K [] 13 (.A 16381 [3,53] (.K [8191] 1 (.A 32764 [3,61,181] (.A 65528 [3,5,7] (.A 131056 [3,7,17] (.A 131071 [] (.K [] 17 (.A 262144 [3,7,11] .T) (.A 262112 [3,7] .T)))))) (.A 16384 [3] (.A 32768 [3,7,61] (.A 65536 [3,5,7] (.A 131071 [3,17] (.K [] 17 .T (.A 131072 [] .T)))))))) (.A 13312 [3,53] (.A 26624 [3,61] (.A 53248 [3,5,7] .T))))))) (.A 2528 [3,23] (.A 5056 [3,7] (.A 8191 [5] (.K [] 13 (.A 16381 [2,3] (.K [8191] 1 .T (.A 16384 [3] .T))) (.A 10112 [2,3] .T)))))))) (.A 640 [] (.A 1280 [2,3] (.A 1663 [] (.K [13] 7 (.A 3328 [5,7,23] (.A 6656 [3] .T)) (.A 2053 [23] (.K [13,79] 1 .T (.A 2560 [7] (.A 5120 [3] .T)))))))))))))))))) (.A 103 [] (.K [13] 3 (.A 127 [] (.K [] 7 .U (.A 208 [3,5] (.A 416 [3,11] (.A 823 [2,3,7] (.K [103] 3 (.A 1279 [3] (.K [5] 8 (.A 2557 [5,23] (.K [1279] 1 .T (.A 2560 [] .T))) (.A 1648 [5] (.A 3296 [3,23] .T)))) (.A 832 [] (.A 1279 [3] (.K [5] 8 .T (.A 1664 [3] .T)))))))))) (.A 112 [] (.A 127 [] (.K [] 7 (.A 256 [3,11] (.A 512 [3,5,7,11] (.A 1024 [2,3,5] (.A 1039 [] (.K [5,13] 4 .T (.A 1279 [3] (.K [5] 8 .T (.A 1663 [2] (.K [13] 7 .T (.A 2048 [3,23] .T)))))))))) (.A 224 [3] (.A 448 [3,5,7,11] (.A 896 [3,7] .T)))))))))))))) (.A 16 [3] (.A 31 [3] (.K [] 5 (.A 61 [2,3,5] (.K [31] 1 (.A 79 [3] (.K [5] 4 (.A 127 [3,11] (.K [] 7 (.A 157 [] (.K [79] 1 (.A 223 [] (.K [7] 5 (.A 313 [3,11] (.K [157] 1 (.A 487 [5] (.K [61] 3 (.A 976 [3,5,7] (.A 1783 [3,5] (.K [223] 3 (.A 2503 [3,23] (.K [313] 3 .T (.A 3568 [5] .T))) (.A 1952 [3] (.A 2503 [3,23] (.K [313] 3 .T (.A 3904 [3,5] .T))))))) (.A 628 [3,5,7] (.A 1256 [3,5] (.A 1783 [] (.K [223] 3 .T (.A 1951 [] (.K [61] 5 .T (.A 2503 [3,23] (.K [313] 3 .T (.A 2512 [] .T))))))))))) (.A 448 [5] (.A 487 [] (.K [61] 3 (.A 976 [3,7] (.A 1783 [3,5] (.K [223] 3 .T (.A 1952 [3] .T)))) (.A 896 [3,7] (.A 1783 [3,5] (.K [223] 3 .T (.A 1792 [] .T))))))))) (.A 313 [3,11] (.K [157] 1 (.A 487 [2,3] (.K [61] 3 (.A 976 [2,3,5,7] (.A 1777 [3,5] (.K [7,127] 1 .T (.A 1952 [3] .T)))) (.A 628 [3,5,7] (.A 853 [] (.K [7,61] 1 .T (.A 1256 [2,3,5] .T)))))) (.A 316 [] (.A 487 [2,3] (.K [61] 3 (.A 976 [2,3,5,7] .T) (.A 632 [3,7] (.A 853 [] (.K [7,61] 1 .T (.A 1264 [2,3,5] .T))))))))))) (.A 223 [] (.K [7] 5 (.A 448 [3,5,11] (.A 487 [] (.K [61] 3 (.A 631 [3,7] (.K [79] 3 (.A 1264 [3,5,7,13] .T) (.A 976 [3,7] .T))) (.A 631 [3,7] (.K [79] 3 (.A 1264 [3,5,13] .T) (.A 896 [3] .T)))))) (.A 256 [3,11] (.A 487 [2,3] (.K [61] 3 (.A 631 [2,3,7] (.K [79] 3 .T (.A 976 [2,5,7] .T))) (.A 512 [3,7] .T)))))))) (.A 157 [] (.K [79] 1 (.A 223 [] (.K [7] 5 (.A 313 [3] (.K [157] 1 (.A 487 [5] (.K [61] 3 (.A 976 [3,5,7] .T) (.A 628 [5,7] .T))) (.A 448 [5] (.A 487 [] (.K [61] 3 (.A 976 [3,7] .T) (.A 896 [3,7] .T)))))) (.A 313 [3] (.K [157] 1 (.A 487 [2,3] (.K [61] 3 (.A 976 [5,7] .T) (.A 628 [5,7] .T))) (.A 316 [] (.A 487 [2,3] (.K [61] 3 .T (.A 632 [3,7] .T)))))))) (.A 160 [] (.A 223 [] (.K [7] 5 (.A 448 [3,5] .T) (.A 320 [3] .T)))))))) (.A 124 [3,11] (.A 127 [] (.K [] 7 (.A 139 [] (.K [5,7] 2 (.A 277 [3,11] (.K [139] 1 (.A 487 [] (.K [61] 3 .T (.A 556 [3,7] .T))) (.A 280 [] (.A 487 [] (.K [61] 3 .T (.A 560 [3,7] .T)))))) (.A 223 [3] (.K [7] 5 (.A 448 [2,3,5,11] .T) (.A 256 [3,11] (.A 487 [2,3,11] (.K [61] 3 .T (.A 512 [3,7] .T)))))))) (.A 139 [] (.K [5,7] 2 (.A 277 [3] (.K [139] 1 .T (.A 280 [] .T))) (.A 223 [3] (.K [7] 5 (.A 448 [2,3,5,11] .T) (.A 248 [3] .T)))))))))) (.A 64 [3] (.A 79 [3] (.K [5] 4 (.A 127 [3] (.K [] 7 (.A 157 [] (.K [79] 1 (.A 223 [2] (.K [7] 5 (.A 313 [3,11,13] (.K [157] 1 (.A 628 [3,5,7] .T) (.A 448 [5] .T))) (.A 313 [3,11,13] (.K [157] 1 (.A 433 [] (.K [7,31] 1 .T (.A 628 [3,5,7] .T))) (.A 316 [] (.A 433 [] (.K [7,31] 1 .T (.A 632 [3,7] .T)))))))) (.A 223 [2] (.K [7] 5 (.A 448 [3,5,11,13] .T) (.A 256 [3,11,13] (.A 433 [3] (.K [7,31] 1 .T (.A 512 [3,7] .T)))))))) (.A 157 [] (.K [79] 1 (.A 223 [2] (.K [7] 5 (.A 313 [3,13] (.K [157] 1 .T (.A 448 [5] .T))) (.A 313 [3,13] (.K [157] 1 .T (.A 316 [] .T))))) (.A 160 [] (.A 223 [2] (.K [7] 5 .T (.A 320 [3,13] .T)))))))) (.A 127 [3] (.K [] 7 (.A 139 [] (.K [5,7] 2 (.A 277 [3,11,13] (.K [139] 1 .T (.A 280 [] .T))) (.A 223 [2,3] (.K [7] 5 (.A 448 [3,5,11,13] .T) (.A 256 [3,11,13] .T))))) (.A 128 [] (.A 139 [] (.K [5,7] 2 .T (.A 223 [2,3] (.K [7] 5 .T (.A 256 [3,13] .T))))))))))))) (.A 32 [] (.A 64 [2,3,5] (.A 79 [3] (.K [5] 4 .T (.A 127 [3] (.K [] 7 .T (.A 128 [] .T)))))))))))) (.A 12 [3] (.A 24 [3] .T)))) (.A 7 [] (.K [] 3 (.A 11 [] (.K [3] 2 (.A 13 [] (.K [7] 1 (.A 28 [3,5] (.A 31 [] (.K [] 5 (.A 43 [] (.K [11] 2 (.A 61 [3] (.K [31] 1 (.A 103 [3,5] (.K [13] 3 (.A 127 [11] (.K [] 7 (.A 256 [3,5,11] (.A 487 [3,7] (.K [61] 3 (.A 823 [3,7] (.K [103] 3 .T (.A 976 [7] .T))) (.A 512 [3,7] .T)))) (.A 208 [3,5] (.A 416 [3,7] .T)))) (.A 124 [11] (.A 127 [] (.K [] 7 (.A 256 [3,11] (.A 487 [5,7] (.K [61] 3 .T (.A 512 [3,7] .T)))) (.A 248 [3] (.A 487 [3,5,7] (.K [61] 3 .T (.A 496 [] .T))))))))) (.A 88 [3,5] (.A 103 [] (.K [13] 3 (.A 127 [3] (.K [] 7 (.A 256 [3,5,11,13] (.A 512 [3,7] .T)) (.A 208 [3,5] .T))) (.A 127 [3] (.K [] 7 (.A 256 [3,11,13] .T) (.A 176 [3] .T)))))))) (.A 61 [3] (.K [31] 1 (.A 103 [3] (.K [13] 3 (.A 127 [11] (.K [] 7 (.A 256 [3,5,11] .T) (.A 208 [5] .T))) (.A 124 [11] (.A 127 [] (.K [] 7 (.A 256 [2,3,5,11] .T) (.A 248 [2,3,5] .T)))))) (.A 64 [3] (.A 103 [3] (.K [13] 3 (.A 127 [3] (.K [] 7 (.A 256 [3,5,11,13] .T) (.A 208 [5] .T))) (.A 127 [3] (.K [] 7 .T (.A 128 [] .T)))))))))) (.A 43 [] (.K [11] 2 (.A 88 [3,5] .T) (.A 56 [3] (.A 103 [3] (.K [13] 3 .T (.A 112 [] .T))))))))) (.A 24 [3] (.A 31 [3] (.K [] 5 (.A 43 [] (.K [11] 2 (.A 61 [5] (.K [31] 1 (.A 124 [3,5,11] .T) (.A 88 [3,5] .T))) (.A 61 [5] (.K [31] 1 (.A 124 [2,3,11] .T) (.A 64 [3] .T))))) (.A 43 [] (.K [11] 2 .T (.A 48 [] .T)))))))) (.A 13 [] (.K [7] 1 (.A 23 [3] (.K [3] 3 (.A 31 [5] (.K [] 5 (.A 61 [3] (.K [31] 1 (.A 103 [3,7] (.K [13] 3 .T (.A 124 [11] .T))) (.A 64 [3] (.A 103 [7] (.K [13] 3 .T (.A 127 [3] (.K [] 7 .T (.A 128 [] .T)))))))) (.A 48 [3] .T))) (.A 28 [5] (.A 31 [] (.K [] 5 (.A 47 [2] (.K [3] 4 (.A 61 [3] (.K [31] 1 (.A 103 [3] (.K [13] 3 .T (.A 124 [11] .T))) (.A 96 [3] .T))) (.A 61 [3] (.K [31] 1 .T (.A 64 [3] .T))))) (.A 47 [2] (.K [3] 4 .T (.A 56 [3] .T)))))))) (.A 16 [3] (.A 23 [2] (.K [3] 3 (.A 31 [3] (.K [] 5 (.A 61 [3,5] (.K [31] 1 .T (.A 64 [3] .T))) (.A 48 [3] .T))) (.A 31 [3] (.K [] 5 .T (.A 32 [] .T)))))))))) (.A 8 [] (.A 11 [] (.K [3] 2 (.A 24 [3] .T) (.A 16 [3] .T)))))))) (.A 6 [] (.A 7 [] (.K [] 3 .T (.A 12 [] .T)))))
 
-set_option maxRecDepth 100000 in
 theorem thmcPrimes_ok : prattOk [] thmcPrimes = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem kill_ok : killBig.all (fun x => primeOk thmcBig x.2 && divF x.2 x.1 && (x.2 % 3 == 2) &&
     (decide (x.2 < 1269) || decide (192634437193 ≤ x.2))) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem certG419_ok : Gaps.gcheck P419 certG419 [] 1 1 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem search_ok_20 : searchOk (20, 4194305, 15309) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem search_ok_24 : searchOk (24, 67108865, 957) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem search_ok_27 : searchOk (27, 1073741825, 119) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem search_ok_31 : searchOk (31, 17179869185, 7) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem search_ok_32 : searchOk (32, 17179869185, 4) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem search_ok_33 : searchOk (33, 68719476737, 2) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem search_ok_34 : searchOk (34, 68719476737, 1) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem search_ok_35 : searchOk (35, 274877906945, 0) = true := by decide +kernel
 
 end ThmC
@@ -4130,98 +4012,66 @@ def blockProduct (p0 step lo : Nat) : Nat → Nat
   | 0 => p0 + lo * step
   | k + 1 => blockProduct p0 step lo k * blockProduct p0 step (lo + 2 ^ k) k
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_0 :
     Nat.gcd (blockProduct 65537 196608 (0 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_1 :
     Nat.gcd (blockProduct 65537 196608 (1 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_2 :
     Nat.gcd (blockProduct 65537 196608 (2 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_3 :
     Nat.gcd (blockProduct 65537 196608 (3 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_4 :
     Nat.gcd (blockProduct 65537 196608 (4 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_5 :
     Nat.gcd (blockProduct 65537 196608 (5 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_6 :
     Nat.gcd (blockProduct 65537 196608 (6 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_7 :
     Nat.gcd (blockProduct 65537 196608 (7 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_8 :
     Nat.gcd (blockProduct 65537 196608 (8 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_9 :
     Nat.gcd (blockProduct 65537 196608 (9 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_10 :
     Nat.gcd (blockProduct 65537 196608 (10 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_11 :
     Nat.gcd (blockProduct 65537 196608 (11 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_12 :
     Nat.gcd (blockProduct 65537 196608 (12 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_13 :
     Nat.gcd (blockProduct 65537 196608 (13 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_14 :
     Nat.gcd (blockProduct 65537 196608 (14 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_14_15 :
     Nat.gcd (blockProduct 65537 196608 (15 * 65536) 16) (2 ^ (2 ^ 14) + 1) = 1 := by
   decide +kernel
@@ -4247,26 +4097,18 @@ theorem checked_14 (i : Nat) (hi : i < 16) :
   | 15, _ => exact block_14_15
   | k + 16, hk => exact False.elim (by omega)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_16_0 :
     Nat.gcd (blockProduct 262145 786432 (0 * 65536) 16) (2 ^ (2 ^ 16) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_16_1 :
     Nat.gcd (blockProduct 262145 786432 (1 * 65536) 16) (2 ^ (2 ^ 16) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_16_2 :
     Nat.gcd (blockProduct 262145 786432 (2 * 65536) 16) (2 ^ (2 ^ 16) + 1) = 1 := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem block_16_3 :
     Nat.gcd (blockProduct 262145 786432 (3 * 65536) 16) (2 ^ (2 ^ 16) + 1) = 1 := by
   decide +kernel
@@ -4291,6 +4133,7 @@ This replaces Hargrave's individual modular powers at indices 14 and 16
 while preserving the interface used by `ThmC.z_cases`. -/
 
 namespace ThmC
+open Fermat (divF)
 
 open Erdos1052.FermatProductTable
 
@@ -4457,6 +4300,7 @@ prime `≡ 2 (mod 3)` and two small searches; no part of `fermat_div.py` is used
 -/
 
 namespace ThmC
+open Fermat (divF)
 
 open Peel ThmA Classify
 
@@ -4721,7 +4565,6 @@ private theorem factorization_prime_product {S : Finset ℕ}
       simp [(hS p hp).factorization, Finsupp.single_apply]
     _ = _ := Finset.sum_ite_eq' S r fun _ => 1
 
-
 structure Completion (a c C : ℕ) (S : Finset ℕ) : Prop where
   c_pos : 0 < c
   c_odd : Odd c
@@ -4889,16 +4732,16 @@ private theorem prime_dvd_factorProduct {p : ℕ} (hp : p.Prime) (factors : List
       exact ⟨g, List.mem_cons_of_mem _ hg, heq⟩
 
 theorem order_of_factors {m n : ℕ} {x : ZMod m} (factors : List (ℕ × ℕ))
-    (hprod : factorProduct factors = n) (hprime : ∀ f ∈ factors, f.1.Prime)
-    (hn : 0 < n) (hpow : x ^ n = 1) (hne : ∀ f ∈ factors, x ^ (n / f.1) ≠ 1) : orderOf x = n := by
+    (hprime : ∀ f ∈ factors, f.1.Prime)
+    (hne : ∀ f ∈ factors, x ^ (n / f.1) ≠ 1) (hprod : factorProduct factors = n := by decide) (hn : 0 < n := by decide) (hpow : x ^ n = 1 := by reduce_mod_char) : orderOf x = n := by
   apply orderOf_eq_of_pow_and_pow_div_prime hn hpow
   intro p hp hd
   obtain ⟨f, hf, rfl⟩ := prime_dvd_factorProduct hp factors hprime (hprod ▸ hd)
   exact hne f hf
 
 theorem prime_of_factors {p : ℕ} (x : ZMod p) (factors : List (ℕ × ℕ))
-    (hprod : factorProduct factors = p - 1) (hprime : ∀ f ∈ factors, f.1.Prime)
-    (hpow : x ^ (p - 1) = 1) (hne : ∀ f ∈ factors, x ^ ((p - 1) / f.1) ≠ 1) : p.Prime := by
+    (hprime : ∀ f ∈ factors, f.1.Prime)
+    (hne : ∀ f ∈ factors, x ^ ((p - 1) / f.1) ≠ 1) (hprod : factorProduct factors = p - 1 := by decide) (hpow : x ^ (p - 1) = 1 := by reduce_mod_char) : p.Prime := by
   apply lucas_primality p x hpow
   intro r hr hd
   obtain ⟨f, hf, rfl⟩ := prime_dvd_factorProduct hr factors hprime (hprod ▸ hd)
@@ -5071,352 +4914,250 @@ Every row uses the soundness lemmas in `SmallSeedCertificate` and checked modula
 namespace Erdos1052.SmallSeedCertificate
 
 theorem prime_116341 : (116341 : ℕ).Prime := by
-  refine prime_of_factors (14 : ZMod 116341) [(2, 2), (3, 1), (5, 1), (7, 1), (277, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (14 : ZMod 116341) [(2, 2), (3, 1), (5, 1), (7, 1), (277, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_137089 : (137089 : ℕ).Prime := by
-  refine prime_of_factors (11 : ZMod 137089) [(2, 7), (3, 2), (7, 1), (17, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (11 : ZMod 137089) [(2, 7), (3, 2), (7, 1), (17, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_157649 : (157649 : ℕ).Prime := by
-  refine prime_of_factors (3 : ZMod 157649) [(2, 4), (59, 1), (167, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (3 : ZMod 157649) [(2, 4), (59, 1), (167, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_182473 : (182473 : ℕ).Prime := by
-  refine prime_of_factors (5 : ZMod 182473) [(2, 3), (3, 1), (7603, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (5 : ZMod 182473) [(2, 3), (3, 1), (7603, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_232681 : (232681 : ℕ).Prime := by
-  refine prime_of_factors (13 : ZMod 232681) [(2, 3), (3, 1), (5, 1), (7, 1), (277, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (13 : ZMod 232681) [(2, 3), (3, 1), (5, 1), (7, 1), (277, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_262657 : (262657 : ℕ).Prime := by
-  refine prime_of_factors (5 : ZMod 262657) [(2, 9), (3, 3), (19, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (5 : ZMod 262657) [(2, 9), (3, 3), (19, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_274177 : (274177 : ℕ).Prime := by
-  refine prime_of_factors (5 : ZMod 274177) [(2, 8), (3, 2), (7, 1), (17, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (5 : ZMod 274177) [(2, 8), (3, 2), (7, 1), (17, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_335021 : (335021 : ℕ).Prime := by
-  refine prime_of_factors (2 : ZMod 335021) [(2, 2), (5, 1), (7, 1), (2393, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (2 : ZMod 335021) [(2, 2), (5, 1), (7, 1), (2393, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_354689 : (354689 : ℕ).Prime := by
-  refine prime_of_factors (3 : ZMod 354689) [(2, 7), (17, 1), (163, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (3 : ZMod 354689) [(2, 7), (17, 1), (163, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_401957 : (401957 : ℕ).Prime := by
-  refine prime_of_factors (2 : ZMod 401957) [(2, 2), (317, 2)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (2 : ZMod 401957) [(2, 2), (317, 2)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_500177 : (500177 : ℕ).Prime := by
-  refine prime_of_factors (3 : ZMod 500177) [(2, 4), (43, 1), (727, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (3 : ZMod 500177) [(2, 4), (43, 1), (727, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_525313 : (525313 : ℕ).Prime := by
-  refine prime_of_factors (5 : ZMod 525313) [(2, 10), (3, 3), (19, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (5 : ZMod 525313) [(2, 10), (3, 3), (19, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_650833 : (650833 : ℕ).Prime := by
-  refine prime_of_factors (5 : ZMod 650833) [(2, 4), (3, 1), (7, 1), (13, 1), (149, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (5 : ZMod 650833) [(2, 4), (3, 1), (7, 1), (13, 1), (149, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_843589 : (843589 : ℕ).Prime := by
-  refine prime_of_factors (6 : ZMod 843589) [(2, 2), (3, 3), (73, 1), (107, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (6 : ZMod 843589) [(2, 2), (3, 3), (73, 1), (107, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_1067851 : (1067851 : ℕ).Prime := by
-  refine prime_of_factors (3 : ZMod 1067851) [(2, 1), (3, 3), (5, 2), (7, 1), (113, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (3 : ZMod 1067851) [(2, 1), (3, 3), (5, 2), (7, 1), (113, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_1408349 : (1408349 : ℕ).Prime := by
-  refine prime_of_factors (3 : ZMod 1408349) [(2, 2), (17, 1), (139, 1), (149, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (3 : ZMod 1408349) [(2, 2), (17, 1), (139, 1), (149, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_1676083 : (1676083 : ℕ).Prime := by
-  refine prime_of_factors (5 : ZMod 1676083) [(2, 1), (3, 1), (409, 1), (683, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (5 : ZMod 1676083) [(2, 1), (3, 1), (409, 1), (683, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_2991673 : (2991673 : ℕ).Prime := by
-  refine prime_of_factors (7 : ZMod 2991673) [(2, 3), (3, 2), (37, 1), (1123, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (7 : ZMod 2991673) [(2, 3), (3, 2), (37, 1), (1123, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_3033169 : (3033169 : ℕ).Prime := by
-  refine prime_of_factors (7 : ZMod 3033169) [(2, 4), (3, 1), (29, 1), (2179, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (7 : ZMod 3033169) [(2, 4), (3, 1), (29, 1), (2179, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_3350209 : (3350209 : ℕ).Prime := by
-  refine prime_of_factors (13 : ZMod 3350209) [(2, 6), (3, 1), (17449, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (13 : ZMod 3350209) [(2, 6), (3, 1), (17449, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_4227137 : (4227137 : ℕ).Prime := by
-  refine prime_of_factors (3 : ZMod 4227137) [(2, 6), (257, 2)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (3 : ZMod 4227137) [(2, 6), (257, 2)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_4744297 : (4744297 : ℕ).Prime := by
-  refine prime_of_factors (5 : ZMod 4744297) [(2, 3), (3, 2), (131, 1), (503, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (5 : ZMod 4744297) [(2, 3), (3, 2), (131, 1), (503, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_6531769 : (6531769 : ℕ).Prime := by
-  refine prime_of_factors (7 : ZMod 6531769) [(2, 3), (3, 2), (83, 1), (1093, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (7 : ZMod 6531769) [(2, 3), (3, 2), (83, 1), (1093, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_6700417 : (6700417 : ℕ).Prime := by
-  refine prime_of_factors (5 : ZMod 6700417) [(2, 7), (3, 1), (17449, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (5 : ZMod 6700417) [(2, 7), (3, 1), (17449, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_9258961 : (9258961 : ℕ).Prime := by
-  refine prime_of_factors (14 : ZMod 9258961) [(2, 4), (3, 1), (5, 1), (173, 1), (223, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (14 : ZMod 9258961) [(2, 4), (3, 1), (5, 1), (173, 1), (223, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_13063537 : (13063537 : ℕ).Prime := by
-  refine prime_of_factors (5 : ZMod 13063537) [(2, 4), (3, 2), (83, 1), (1093, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (5 : ZMod 13063537) [(2, 4), (3, 2), (83, 1), (1093, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_15152453 : (15152453 : ℕ).Prime := by
-  refine prime_of_factors (11 : ZMod 15152453) [(2, 2), (7, 1), (41, 1), (67, 1), (197, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (11 : ZMod 15152453) [(2, 2), (7, 1), (41, 1), (67, 1), (197, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_23492723 : (23492723 : ℕ).Prime := by
-  refine prime_of_factors (2 : ZMod 23492723) [(2, 1), (11, 1), (1067851, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (2 : ZMod 23492723) [(2, 1), (11, 1), (1067851, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl
@@ -5428,65 +5169,43 @@ theorem prime_23492723 : (23492723 : ℕ).Prime := by
     rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_62020897 : (62020897 : ℕ).Prime := by
-  refine prime_of_factors (15 : ZMod 62020897) [(2, 5), (3, 1), (7, 1), (17, 1), (61, 1), (89, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (15 : ZMod 62020897) [(2, 5), (3, 1), (7, 1), (17, 1), (61, 1), (89, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_67254877 : (67254877 : ℕ).Prime := by
-  refine prime_of_factors (2 : ZMod 67254877) [(2, 2), (3, 2), (13, 1), (131, 1), (1097, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (2 : ZMod 67254877) [(2, 2), (3, 2), (13, 1), (131, 1), (1097, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_148587949 : (148587949 : ℕ).Prime := by
-  refine prime_of_factors (6 : ZMod 148587949) [(2, 2), (3, 2), (61, 1), (71, 1), (953, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (6 : ZMod 148587949) [(2, 2), (3, 2), (61, 1), (71, 1), (953, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_572240831 : (572240831 : ℕ).Prime := by
-  refine prime_of_factors (13 : ZMod 572240831) [(2, 1), (5, 1), (7, 1), (71, 1), (97, 1), (1187, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (13 : ZMod 572240831) [(2, 1), (5, 1), (7, 1), (71, 1), (97, 1), (1187, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_5203536083 : (5203536083 : ℕ).Prime := by
-  refine prime_of_factors (5 : ZMod 5203536083) [(2, 1), (281, 1), (9258961, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (5 : ZMod 5203536083) [(2, 1), (281, 1), (9258961, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl
@@ -5498,7 +5217,7 @@ theorem prime_5203536083 : (5203536083 : ℕ).Prime := by
     rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_8831418697 : (8831418697 : ℕ).Prime := by
-  refine prime_of_factors (15 : ZMod 8831418697) [(2, 3), (3, 2), (41, 1), (2991673, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (15 : ZMod 8831418697) [(2, 3), (3, 2), (41, 1), (2991673, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl
@@ -5511,7 +5230,7 @@ theorem prime_8831418697 : (8831418697 : ℕ).Prime := by
     rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_9491060093 : (9491060093 : ℕ).Prime := by
-  refine prime_of_factors (3 : ZMod 9491060093) [(2, 2), (101, 1), (23492723, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (3 : ZMod 9491060093) [(2, 2), (101, 1), (23492723, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl
@@ -5523,37 +5242,25 @@ theorem prime_9491060093 : (9491060093 : ℕ).Prime := by
     rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_165768537521 : (165768537521 : ℕ).Prime := by
-  refine prime_of_factors (3 : ZMod 165768537521) [(2, 4), (5, 1), (47, 1), (2887, 1), (15271, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (3 : ZMod 165768537521) [(2, 4), (5, 1), (47, 1), (2887, 1), (15271, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_2932031007403 : (2932031007403 : ℕ).Prime := by
-  refine prime_of_factors (3 : ZMod 2932031007403) [(2, 1), (3, 1), (7, 2), (43, 1), (127, 1), (337, 1), (5419, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (3 : ZMod 2932031007403) [(2, 1), (3, 1), (7, 2), (43, 1), (127, 1), (337, 1), (5419, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
-    · exact (by norm_num)
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact (by norm_num)
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_28059810762433 : (28059810762433 : ℕ).Prime := by
-  refine prime_of_factors (5 : ZMod 28059810762433) [(2, 6), (3, 1), (41, 1), (53, 1), (67254877, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (5 : ZMod 28059810762433) [(2, 6), (3, 1), (41, 1), (53, 1), (67254877, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl | rfl
@@ -5567,7 +5274,7 @@ theorem prime_28059810762433 : (28059810762433 : ℕ).Prime := by
     rcases hf with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
 
 theorem prime_62438341552073 : (62438341552073 : ℕ).Prime := by
-  refine prime_of_factors (3 : ZMod 62438341552073) [(2, 3), (23, 1), (593, 1), (572240831, 1)] (by decide) ?_ (by reduce_mod_char) ?_
+  refine prime_of_factors (3 : ZMod 62438341552073) [(2, 3), (23, 1), (593, 1), (572240831, 1)] ?_ ?_
   · intro f hf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl
@@ -5591,7 +5298,7 @@ namespace Erdos1052.SmallSeedCertificate
 
 private theorem row_3 : BoundAt 3 := by
   refine bound_of_obstruction (d := 1) (e := 3) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl
@@ -5605,7 +5312,7 @@ private theorem row_3 : BoundAt 3 := by
 
 private theorem row_5 : BoundAt 5 := by
   refine bound_of_obstruction (d := 2) (e := 2) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl
@@ -5622,12 +5329,10 @@ private theorem row_7 : BoundAt 7 :=
 
 private theorem row_11 : BoundAt 11 := by
   refine bound_of_obstruction (d := 5) (e := 1) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (5, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (5, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5637,12 +5342,10 @@ private theorem row_11 : BoundAt 11 := by
 
 private theorem row_13 : BoundAt 13 := by
   refine bound_of_obstruction (d := 6) (e := 1) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5652,7 +5355,7 @@ private theorem row_13 : BoundAt 13 := by
 
 private theorem row_17 : BoundAt 17 := by
   refine bound_of_obstruction (d := 4) (e := 1) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 3)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 3)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl
@@ -5665,12 +5368,10 @@ private theorem row_17 : BoundAt 17 := by
 
 private theorem row_19 : BoundAt 19 := by
   refine bound_of_obstruction (d := 9) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5682,12 +5383,10 @@ private theorem row_23 : BoundAt 23 :=
 
 private theorem row_29 : BoundAt 29 := by
   refine bound_of_obstruction (d := 14) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5700,12 +5399,10 @@ private theorem row_31 : BoundAt 31 :=
 
 private theorem row_37 : BoundAt 37 := by
   refine bound_of_obstruction (d := 18) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5715,12 +5412,10 @@ private theorem row_37 : BoundAt 37 := by
 
 private theorem row_41 : BoundAt 41 := by
   refine bound_of_obstruction (d := 10) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (5, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (5, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5729,12 +5424,10 @@ private theorem row_41 : BoundAt 41 := by
 
 private theorem row_43 : BoundAt 43 := by
   refine bound_of_obstruction (d := 7) (e := 1) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5747,12 +5440,10 @@ private theorem row_47 : BoundAt 47 :=
 
 private theorem row_53 : BoundAt 53 := by
   refine bound_of_obstruction (d := 26) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (13, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (13, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5762,12 +5453,10 @@ private theorem row_53 : BoundAt 53 := by
 
 private theorem row_59 : BoundAt 59 := by
   refine bound_of_obstruction (d := 29) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (29, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (29, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5777,13 +5466,10 @@ private theorem row_59 : BoundAt 59 := by
 
 private theorem row_61 : BoundAt 61 := by
   refine bound_of_obstruction (d := 30) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (5, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (5, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -5792,13 +5478,10 @@ private theorem row_61 : BoundAt 61 := by
 
 private theorem row_67 : BoundAt 67 := by
   refine bound_of_obstruction (d := 33) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (11, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (11, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -5816,12 +5499,10 @@ private theorem row_79 : BoundAt 79 :=
 
 private theorem row_83 : BoundAt 83 := by
   refine bound_of_obstruction (d := 41) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (41, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (41, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5834,12 +5515,10 @@ private theorem row_89 : BoundAt 89 :=
 
 private theorem row_97 : BoundAt 97 := by
   refine bound_of_obstruction (d := 24) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 4), (3, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 4), (3, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5848,12 +5527,10 @@ private theorem row_97 : BoundAt 97 := by
 
 private theorem row_101 : BoundAt 101 := by
   refine bound_of_obstruction (d := 50) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (5, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (5, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5865,12 +5542,10 @@ private theorem row_103 : BoundAt 103 :=
 
 private theorem row_107 : BoundAt 107 := by
   refine bound_of_obstruction (d := 53) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (53, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (53, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5880,12 +5555,10 @@ private theorem row_107 : BoundAt 107 := by
 
 private theorem row_109 : BoundAt 109 := by
   refine bound_of_obstruction (d := 18) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5895,12 +5568,10 @@ private theorem row_109 : BoundAt 109 := by
 
 private theorem row_113 : BoundAt 113 := by
   refine bound_of_obstruction (d := 14) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5913,13 +5584,10 @@ private theorem row_127 : BoundAt 127 :=
 
 private theorem row_131 : BoundAt 131 := by
   refine bound_of_obstruction (d := 65) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (5, 1), (13, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (5, 1), (13, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -5929,12 +5597,10 @@ private theorem row_131 : BoundAt 131 := by
 
 private theorem row_137 : BoundAt 137 := by
   refine bound_of_obstruction (d := 34) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (17, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (17, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5944,13 +5610,10 @@ private theorem row_137 : BoundAt 137 := by
 
 private theorem row_139 : BoundAt 139 := by
   refine bound_of_obstruction (d := 69) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (23, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (23, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -5959,12 +5622,10 @@ private theorem row_139 : BoundAt 139 := by
 
 private theorem row_149 : BoundAt 149 := by
   refine bound_of_obstruction (d := 74) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (37, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (37, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -5977,12 +5638,10 @@ private theorem row_151 : BoundAt 151 :=
 
 private theorem row_157 : BoundAt 157 := by
   refine bound_of_obstruction (d := 26) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (13, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (13, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6056,12 +5715,10 @@ namespace Erdos1052.SmallSeedCertificate
 
 private theorem row_163 : BoundAt 163 := by
   refine bound_of_obstruction (d := 81) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 4)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 4)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6073,12 +5730,10 @@ private theorem row_167 : BoundAt 167 :=
 
 private theorem row_173 : BoundAt 173 := by
   refine bound_of_obstruction (d := 86) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (43, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (43, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6088,12 +5743,10 @@ private theorem row_173 : BoundAt 173 := by
 
 private theorem row_179 : BoundAt 179 := by
   refine bound_of_obstruction (d := 89) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (89, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (89, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6103,13 +5756,10 @@ private theorem row_179 : BoundAt 179 := by
 
 private theorem row_181 : BoundAt 181 := by
   refine bound_of_obstruction (d := 90) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 2), (5, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 2), (5, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6121,12 +5771,10 @@ private theorem row_191 : BoundAt 191 :=
 
 private theorem row_193 : BoundAt 193 := by
   refine bound_of_obstruction (d := 48) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 5), (3, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 5), (3, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6135,12 +5783,10 @@ private theorem row_193 : BoundAt 193 := by
 
 private theorem row_197 : BoundAt 197 := by
   refine bound_of_obstruction (d := 98) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (7, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (7, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6153,14 +5799,10 @@ private theorem row_199 : BoundAt 199 :=
 
 private theorem row_211 : BoundAt 211 := by
   refine bound_of_obstruction (d := 105) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (5, 1), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (5, 1), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6172,12 +5814,10 @@ private theorem row_223 : BoundAt 223 :=
 
 private theorem row_227 : BoundAt 227 := by
   refine bound_of_obstruction (d := 113) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (113, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (113, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6187,12 +5827,10 @@ private theorem row_227 : BoundAt 227 := by
 
 private theorem row_229 : BoundAt 229 := by
   refine bound_of_obstruction (d := 38) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (19, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (19, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6208,12 +5846,10 @@ private theorem row_239 : BoundAt 239 :=
 
 private theorem row_241 : BoundAt 241 := by
   refine bound_of_obstruction (d := 12) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 3), (3, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 3), (3, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6222,12 +5858,10 @@ private theorem row_241 : BoundAt 241 := by
 
 private theorem row_251 : BoundAt 251 := by
   refine bound_of_obstruction (d := 25) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (5, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (5, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6237,7 +5871,7 @@ private theorem row_251 : BoundAt 251 := by
 
 private theorem row_257 : BoundAt 257 := by
   refine bound_of_obstruction (d := 8) (e := 2) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 4)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 4)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl
@@ -6253,12 +5887,10 @@ private theorem row_263 : BoundAt 263 :=
 
 private theorem row_269 : BoundAt 269 := by
   refine bound_of_obstruction (d := 134) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (67, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (67, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6271,12 +5903,10 @@ private theorem row_271 : BoundAt 271 :=
 
 private theorem row_277 : BoundAt 277 := by
   refine bound_of_obstruction (d := 46) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (23, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (23, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6286,13 +5916,10 @@ private theorem row_277 : BoundAt 277 := by
 
 private theorem row_281 : BoundAt 281 := by
   refine bound_of_obstruction (d := 35) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (5, 1), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (5, 1), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6302,12 +5929,10 @@ private theorem row_281 : BoundAt 281 := by
 
 private theorem row_283 : BoundAt 283 := by
   refine bound_of_obstruction (d := 47) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (47, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (47, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6317,12 +5942,10 @@ private theorem row_283 : BoundAt 283 := by
 
 private theorem row_293 : BoundAt 293 := by
   refine bound_of_obstruction (d := 146) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (73, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (73, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6332,13 +5955,10 @@ private theorem row_293 : BoundAt 293 := by
 
 private theorem row_307 : BoundAt 307 := by
   refine bound_of_obstruction (d := 51) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (17, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (17, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6350,13 +5970,10 @@ private theorem row_311 : BoundAt 311 :=
 
 private theorem row_313 : BoundAt 313 := by
   refine bound_of_obstruction (d := 78) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (13, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (13, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6365,12 +5982,10 @@ private theorem row_313 : BoundAt 313 := by
 
 private theorem row_317 : BoundAt 317 := by
   refine bound_of_obstruction (d := 158) (e := 2) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (79, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (79, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6380,13 +5995,10 @@ private theorem row_317 : BoundAt 317 := by
 
 private theorem row_331 : BoundAt 331 := by
   refine bound_of_obstruction (d := 15) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (5, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (5, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6398,12 +6010,10 @@ private theorem row_337 : BoundAt 337 :=
 
 private theorem row_347 : BoundAt 347 := by
   refine bound_of_obstruction (d := 173) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (173, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (173, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6413,13 +6023,10 @@ private theorem row_347 : BoundAt 347 := by
 
 private theorem row_349 : BoundAt 349 := by
   refine bound_of_obstruction (d := 174) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (29, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (29, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6429,12 +6036,10 @@ private theorem row_349 : BoundAt 349 := by
 
 private theorem row_353 : BoundAt 353 := by
   refine bound_of_obstruction (d := 44) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 3), (11, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 3), (11, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6513,13 +6118,10 @@ namespace Erdos1052.SmallSeedCertificate
 
 private theorem row_373 : BoundAt 373 := by
   refine bound_of_obstruction (d := 186) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (31, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (31, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6529,13 +6131,10 @@ private theorem row_373 : BoundAt 373 := by
 
 private theorem row_379 : BoundAt 379 := by
   refine bound_of_obstruction (d := 189) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 3), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 3), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6547,12 +6146,10 @@ private theorem row_383 : BoundAt 383 :=
 
 private theorem row_389 : BoundAt 389 := by
   refine bound_of_obstruction (d := 194) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (97, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (97, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6562,12 +6159,10 @@ private theorem row_389 : BoundAt 389 := by
 
 private theorem row_397 : BoundAt 397 := by
   refine bound_of_obstruction (d := 22) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (11, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (11, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6577,12 +6172,10 @@ private theorem row_397 : BoundAt 397 := by
 
 private theorem row_401 : BoundAt 401 := by
   refine bound_of_obstruction (d := 100) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 3), (5, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 3), (5, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6591,13 +6184,10 @@ private theorem row_401 : BoundAt 401 := by
 
 private theorem row_409 : BoundAt 409 := by
   refine bound_of_obstruction (d := 102) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (17, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (17, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6607,13 +6197,10 @@ private theorem row_409 : BoundAt 409 := by
 
 private theorem row_419 : BoundAt 419 := by
   refine bound_of_obstruction (d := 209) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (11, 1), (19, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (11, 1), (19, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6623,14 +6210,10 @@ private theorem row_419 : BoundAt 419 := by
 
 private theorem row_421 : BoundAt 421 := by
   refine bound_of_obstruction (d := 210) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (5, 1), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (5, 1), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6642,12 +6225,10 @@ private theorem row_431 : BoundAt 431 :=
 
 private theorem row_433 : BoundAt 433 := by
   refine bound_of_obstruction (d := 36) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 3), (3, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 3), (3, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6659,13 +6240,10 @@ private theorem row_439 : BoundAt 439 :=
 
 private theorem row_443 : BoundAt 443 := by
   refine bound_of_obstruction (d := 221) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (13, 1), (17, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (13, 1), (17, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6675,12 +6253,10 @@ private theorem row_443 : BoundAt 443 := by
 
 private theorem row_449 : BoundAt 449 := by
   refine bound_of_obstruction (d := 112) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 5), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 5), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6689,12 +6265,10 @@ private theorem row_449 : BoundAt 449 := by
 
 private theorem row_457 : BoundAt 457 := by
   refine bound_of_obstruction (d := 38) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (19, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (19, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6704,13 +6278,10 @@ private theorem row_457 : BoundAt 457 := by
 
 private theorem row_461 : BoundAt 461 := by
   refine bound_of_obstruction (d := 230) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (5, 1), (23, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (5, 1), (23, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6722,12 +6293,10 @@ private theorem row_463 : BoundAt 463 :=
 
 private theorem row_467 : BoundAt 467 := by
   refine bound_of_obstruction (d := 233) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (233, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (233, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6743,13 +6312,10 @@ private theorem row_487 : BoundAt 487 :=
 
 private theorem row_491 : BoundAt 491 := by
   refine bound_of_obstruction (d := 245) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (5, 1), (7, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (5, 1), (7, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6759,12 +6325,10 @@ private theorem row_491 : BoundAt 491 := by
 
 private theorem row_499 : BoundAt 499 := by
   refine bound_of_obstruction (d := 83) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (83, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (83, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6777,12 +6341,10 @@ private theorem row_503 : BoundAt 503 :=
 
 private theorem row_509 : BoundAt 509 := by
   refine bound_of_obstruction (d := 254) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (127, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (127, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6792,13 +6354,10 @@ private theorem row_509 : BoundAt 509 := by
 
 private theorem row_521 : BoundAt 521 := by
   refine bound_of_obstruction (d := 130) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (5, 1), (13, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (5, 1), (13, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6807,13 +6366,10 @@ private theorem row_521 : BoundAt 521 := by
 
 private theorem row_523 : BoundAt 523 := by
   refine bound_of_obstruction (d := 261) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 2), (29, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 2), (29, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6822,13 +6378,10 @@ private theorem row_523 : BoundAt 523 := by
 
 private theorem row_541 : BoundAt 541 := by
   refine bound_of_obstruction (d := 270) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 3), (5, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 3), (5, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6837,14 +6390,10 @@ private theorem row_541 : BoundAt 541 := by
 
 private theorem row_547 : BoundAt 547 := by
   refine bound_of_obstruction (d := 273) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (7, 1), (13, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (7, 1), (13, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6853,12 +6402,10 @@ private theorem row_547 : BoundAt 547 := by
 
 private theorem row_557 : BoundAt 557 := by
   refine bound_of_obstruction (d := 278) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (139, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (139, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6868,12 +6415,10 @@ private theorem row_557 : BoundAt 557 := by
 
 private theorem row_563 : BoundAt 563 := by
   refine bound_of_obstruction (d := 281) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (281, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (281, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6883,12 +6428,10 @@ private theorem row_563 : BoundAt 563 := by
 
 private theorem row_569 : BoundAt 569 := by
   refine bound_of_obstruction (d := 142) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (71, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (71, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6898,13 +6441,10 @@ private theorem row_569 : BoundAt 569 := by
 
 private theorem row_571 : BoundAt 571 := by
   refine bound_of_obstruction (d := 57) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (19, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (19, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -6913,12 +6453,10 @@ private theorem row_571 : BoundAt 571 := by
 
 private theorem row_577 : BoundAt 577 := by
   refine bound_of_obstruction (d := 72) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 4), (3, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 4), (3, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6927,12 +6465,10 @@ private theorem row_577 : BoundAt 577 := by
 
 private theorem row_587 : BoundAt 587 := by
   refine bound_of_obstruction (d := 293) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (293, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (293, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -6942,12 +6478,10 @@ private theorem row_587 : BoundAt 587 := by
 
 private theorem row_593 : BoundAt 593 := by
   refine bound_of_obstruction (d := 74) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (37, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (37, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7030,13 +6564,10 @@ private theorem row_607 : BoundAt 607 :=
 
 private theorem row_613 : BoundAt 613 := by
   refine bound_of_obstruction (d := 306) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 2), (17, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 2), (17, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7046,13 +6577,10 @@ private theorem row_613 : BoundAt 613 := by
 
 private theorem row_617 : BoundAt 617 := by
   refine bound_of_obstruction (d := 77) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (7, 1), (11, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (7, 1), (11, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7062,13 +6590,10 @@ private theorem row_617 : BoundAt 617 := by
 
 private theorem row_619 : BoundAt 619 := by
   refine bound_of_obstruction (d := 309) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (103, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (103, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7080,7 +6605,7 @@ private theorem row_631 : BoundAt 631 :=
 
 private theorem row_641 : BoundAt 641 := by
   refine bound_of_obstruction (d := 32) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 6)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 6)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl
@@ -7094,12 +6619,10 @@ private theorem row_641 : BoundAt 641 := by
 
 private theorem row_643 : BoundAt 643 := by
   refine bound_of_obstruction (d := 107) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (107, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (107, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7112,12 +6635,10 @@ private theorem row_647 : BoundAt 647 :=
 
 private theorem row_653 : BoundAt 653 := by
   refine bound_of_obstruction (d := 326) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (163, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (163, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7127,13 +6648,10 @@ private theorem row_653 : BoundAt 653 := by
 
 private theorem row_659 : BoundAt 659 := by
   refine bound_of_obstruction (d := 329) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (7, 1), (47, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (7, 1), (47, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7143,14 +6661,10 @@ private theorem row_659 : BoundAt 659 := by
 
 private theorem row_661 : BoundAt 661 := by
   refine bound_of_obstruction (d := 330) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (5, 1), (11, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (5, 1), (11, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7159,12 +6673,10 @@ private theorem row_661 : BoundAt 661 := by
 
 private theorem row_673 : BoundAt 673 := by
   refine bound_of_obstruction (d := 24) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 4), (3, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 4), (3, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7173,12 +6685,10 @@ private theorem row_673 : BoundAt 673 := by
 
 private theorem row_677 : BoundAt 677 := by
   refine bound_of_obstruction (d := 338) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (13, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (13, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7188,12 +6698,10 @@ private theorem row_677 : BoundAt 677 := by
 
 private theorem row_683 : BoundAt 683 := by
   refine bound_of_obstruction (d := 11) (e := 1) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (11, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (11, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7203,13 +6711,10 @@ private theorem row_683 : BoundAt 683 := by
 
 private theorem row_691 : BoundAt 691 := by
   refine bound_of_obstruction (d := 115) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (5, 1), (23, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (5, 1), (23, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7219,13 +6724,10 @@ private theorem row_691 : BoundAt 691 := by
 
 private theorem row_701 : BoundAt 701 := by
   refine bound_of_obstruction (d := 350) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (5, 2), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (5, 2), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7234,13 +6736,10 @@ private theorem row_701 : BoundAt 701 := by
 
 private theorem row_709 : BoundAt 709 := by
   refine bound_of_obstruction (d := 354) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (59, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (59, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7256,12 +6755,10 @@ private theorem row_727 : BoundAt 727 :=
 
 private theorem row_733 : BoundAt 733 := by
   refine bound_of_obstruction (d := 122) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (61, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (61, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7271,13 +6768,10 @@ private theorem row_733 : BoundAt 733 := by
 
 private theorem row_739 : BoundAt 739 := by
   refine bound_of_obstruction (d := 123) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (41, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (41, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7292,13 +6786,10 @@ private theorem row_751 : BoundAt 751 :=
 
 private theorem row_757 : BoundAt 757 := by
   refine bound_of_obstruction (d := 378) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 3), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 3), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7308,13 +6799,10 @@ private theorem row_757 : BoundAt 757 := by
 
 private theorem row_761 : BoundAt 761 := by
   refine bound_of_obstruction (d := 190) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (5, 1), (19, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (5, 1), (19, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7323,12 +6811,10 @@ private theorem row_761 : BoundAt 761 := by
 
 private theorem row_769 : BoundAt 769 := by
   refine bound_of_obstruction (d := 192) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 7), (3, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 7), (3, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7338,12 +6824,10 @@ private theorem row_769 : BoundAt 769 := by
 
 private theorem row_773 : BoundAt 773 := by
   refine bound_of_obstruction (d := 386) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (193, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (193, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7353,13 +6837,10 @@ private theorem row_773 : BoundAt 773 := by
 
 private theorem row_787 : BoundAt 787 := by
   refine bound_of_obstruction (d := 393) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (131, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (131, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7368,12 +6849,10 @@ private theorem row_787 : BoundAt 787 := by
 
 private theorem row_797 : BoundAt 797 := by
   refine bound_of_obstruction (d := 398) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (199, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (199, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7383,12 +6862,10 @@ private theorem row_797 : BoundAt 797 := by
 
 private theorem row_809 : BoundAt 809 := by
   refine bound_of_obstruction (d := 202) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (101, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (101, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7398,13 +6875,10 @@ private theorem row_809 : BoundAt 809 := by
 
 private theorem row_811 : BoundAt 811 := by
   refine bound_of_obstruction (d := 135) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 3), (5, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 3), (5, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7413,13 +6887,10 @@ private theorem row_811 : BoundAt 811 := by
 
 private theorem row_821 : BoundAt 821 := by
   refine bound_of_obstruction (d := 410) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (5, 1), (41, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (5, 1), (41, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7431,13 +6902,10 @@ private theorem row_823 : BoundAt 823 :=
 
 private theorem row_827 : BoundAt 827 := by
   refine bound_of_obstruction (d := 413) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (7, 1), (59, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (7, 1), (59, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7447,13 +6915,10 @@ private theorem row_827 : BoundAt 827 := by
 
 private theorem row_829 : BoundAt 829 := by
   refine bound_of_obstruction (d := 414) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 2), (23, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 2), (23, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7530,13 +6995,10 @@ private theorem row_839 : BoundAt 839 :=
 
 private theorem row_853 : BoundAt 853 := by
   refine bound_of_obstruction (d := 426) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (71, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (71, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7546,12 +7008,10 @@ private theorem row_853 : BoundAt 853 := by
 
 private theorem row_857 : BoundAt 857 := by
   refine bound_of_obstruction (d := 214) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (107, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (107, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7561,14 +7021,10 @@ private theorem row_857 : BoundAt 857 := by
 
 private theorem row_859 : BoundAt 859 := by
   refine bound_of_obstruction (d := 429) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (11, 1), (13, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (11, 1), (13, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7580,13 +7036,10 @@ private theorem row_863 : BoundAt 863 :=
 
 private theorem row_877 : BoundAt 877 := by
   refine bound_of_obstruction (d := 438) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (73, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (73, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7599,13 +7052,10 @@ private theorem row_881 : BoundAt 881 :=
 
 private theorem row_883 : BoundAt 883 := by
   refine bound_of_obstruction (d := 441) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 2), (7, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 2), (7, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7617,13 +7067,10 @@ private theorem row_887 : BoundAt 887 :=
 
 private theorem row_907 : BoundAt 907 := by
   refine bound_of_obstruction (d := 453) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (151, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (151, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7638,12 +7085,10 @@ private theorem row_919 : BoundAt 919 :=
 
 private theorem row_929 : BoundAt 929 := by
   refine bound_of_obstruction (d := 232) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 4), (29, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 4), (29, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7656,13 +7101,10 @@ private theorem row_937 : BoundAt 937 :=
 
 private theorem row_941 : BoundAt 941 := by
   refine bound_of_obstruction (d := 470) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (5, 1), (47, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (5, 1), (47, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7671,13 +7113,10 @@ private theorem row_941 : BoundAt 941 := by
 
 private theorem row_947 : BoundAt 947 := by
   refine bound_of_obstruction (d := 473) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (11, 1), (43, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (11, 1), (43, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7687,12 +7126,10 @@ private theorem row_947 : BoundAt 947 := by
 
 private theorem row_953 : BoundAt 953 := by
   refine bound_of_obstruction (d := 34) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (17, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (17, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7705,12 +7142,10 @@ private theorem row_967 : BoundAt 967 :=
 
 private theorem row_971 : BoundAt 971 := by
   refine bound_of_obstruction (d := 97) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (97, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (97, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7720,12 +7155,10 @@ private theorem row_971 : BoundAt 971 := by
 
 private theorem row_977 : BoundAt 977 := by
   refine bound_of_obstruction (d := 244) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 3), (61, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 3), (61, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7740,12 +7173,10 @@ private theorem row_991 : BoundAt 991 :=
 
 private theorem row_997 : BoundAt 997 := by
   refine bound_of_obstruction (d := 166) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (83, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (83, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7755,13 +7186,10 @@ private theorem row_997 : BoundAt 997 := by
 
 private theorem row_1009 : BoundAt 1009 := by
   refine bound_of_obstruction (d := 252) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 3), (3, 2), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 3), (3, 2), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7770,12 +7198,10 @@ private theorem row_1009 : BoundAt 1009 := by
 
 private theorem row_1013 : BoundAt 1013 := by
   refine bound_of_obstruction (d := 46) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (23, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (23, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7785,12 +7211,10 @@ private theorem row_1013 : BoundAt 1013 := by
 
 private theorem row_1019 : BoundAt 1019 := by
   refine bound_of_obstruction (d := 509) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (509, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (509, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7800,13 +7224,10 @@ private theorem row_1019 : BoundAt 1019 := by
 
 private theorem row_1021 : BoundAt 1021 := by
   refine bound_of_obstruction (d := 170) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (5, 1), (17, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (5, 1), (17, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7818,13 +7239,10 @@ private theorem row_1031 : BoundAt 1031 :=
 
 private theorem row_1033 : BoundAt 1033 := by
   refine bound_of_obstruction (d := 129) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (43, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (43, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7836,12 +7254,10 @@ private theorem row_1039 : BoundAt 1039 :=
 
 private theorem row_1049 : BoundAt 1049 := by
   refine bound_of_obstruction (d := 131) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (131, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (131, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7851,13 +7267,10 @@ private theorem row_1049 : BoundAt 1049 := by
 
 private theorem row_1051 : BoundAt 1051 := by
   refine bound_of_obstruction (d := 175) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (5, 2), (7, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (5, 2), (7, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7867,13 +7280,10 @@ private theorem row_1051 : BoundAt 1051 := by
 
 private theorem row_1061 : BoundAt 1061 := by
   refine bound_of_obstruction (d := 530) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (5, 1), (53, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (5, 1), (53, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7885,12 +7295,10 @@ private theorem row_1063 : BoundAt 1063 :=
 
 private theorem row_1069 : BoundAt 1069 := by
   refine bound_of_obstruction (d := 178) (e := 1) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (89, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (89, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -7967,13 +7375,10 @@ namespace Erdos1052.SmallSeedCertificate
 
 private theorem row_1091 : BoundAt 1091 := by
   refine bound_of_obstruction (d := 545) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (5, 1), (109, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (5, 1), (109, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7983,13 +7388,10 @@ private theorem row_1091 : BoundAt 1091 := by
 
 private theorem row_1093 : BoundAt 1093 := by
   refine bound_of_obstruction (d := 182) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (7, 1), (13, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (7, 1), (13, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -7999,12 +7401,10 @@ private theorem row_1093 : BoundAt 1093 := by
 
 private theorem row_1097 : BoundAt 1097 := by
   refine bound_of_obstruction (d := 137) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (137, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (137, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -8017,12 +7417,10 @@ private theorem row_1103 : BoundAt 1103 :=
 
 private theorem row_1109 : BoundAt 1109 := by
   refine bound_of_obstruction (d := 554) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (277, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (277, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -8032,13 +7430,10 @@ private theorem row_1109 : BoundAt 1109 := by
 
 private theorem row_1117 : BoundAt 1117 := by
   refine bound_of_obstruction (d := 558) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 2), (31, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 2), (31, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -8048,14 +7443,10 @@ private theorem row_1117 : BoundAt 1117 := by
 
 private theorem row_1123 : BoundAt 1123 := by
   refine bound_of_obstruction (d := 561) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 1), (11, 1), (17, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 1), (11, 1), (17, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -8064,13 +7455,10 @@ private theorem row_1123 : BoundAt 1123 := by
 
 private theorem row_1129 : BoundAt 1129 := by
   refine bound_of_obstruction (d := 282) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (47, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (47, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -8083,12 +7471,10 @@ private theorem row_1151 : BoundAt 1151 :=
 
 private theorem row_1153 : BoundAt 1153 := by
   refine bound_of_obstruction (d := 144) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 5), (3, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 5), (3, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -8097,12 +7483,10 @@ private theorem row_1153 : BoundAt 1153 := by
 
 private theorem row_1163 : BoundAt 1163 := by
   refine bound_of_obstruction (d := 83) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (83, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (83, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -8111,14 +7495,10 @@ private theorem row_1163 : BoundAt 1163 := by
 
 private theorem row_1171 : BoundAt 1171 := by
   refine bound_of_obstruction (d := 585) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (3, 2), (5, 1), (13, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (3, 2), (5, 1), (13, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -8127,12 +7507,10 @@ private theorem row_1171 : BoundAt 1171 := by
 
 private theorem row_1181 : BoundAt 1181 := by
   refine bound_of_obstruction (d := 118) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (59, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (59, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -8142,12 +7520,10 @@ private theorem row_1181 : BoundAt 1181 := by
 
 private theorem row_1187 : BoundAt 1187 := by
   refine bound_of_obstruction (d := 593) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (593, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (593, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -8157,12 +7533,10 @@ private theorem row_1187 : BoundAt 1187 := by
 
 private theorem row_1193 : BoundAt 1193 := by
   refine bound_of_obstruction (d := 149) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (149, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (149, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -8172,13 +7546,10 @@ private theorem row_1193 : BoundAt 1193 := by
 
 private theorem row_1201 : BoundAt 1201 := by
   refine bound_of_obstruction (d := 150) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (5, 2)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (5, 2)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -8187,13 +7558,10 @@ private theorem row_1201 : BoundAt 1201 := by
 
 private theorem row_1213 : BoundAt 1213 := by
   refine bound_of_obstruction (d := 606) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (101, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (101, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -8203,12 +7571,10 @@ private theorem row_1213 : BoundAt 1213 := by
 
 private theorem row_1217 : BoundAt 1217 := by
   refine bound_of_obstruction (d := 76) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 3), (19, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 3), (19, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -8220,12 +7586,10 @@ private theorem row_1223 : BoundAt 1223 :=
 
 private theorem row_1229 : BoundAt 1229 := by
   refine bound_of_obstruction (d := 614) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (307, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (307, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl <;> (reduce_mod_char; decide)
@@ -8238,13 +7602,10 @@ private theorem row_1231 : BoundAt 1231 :=
 
 private theorem row_1237 : BoundAt 1237 := by
   refine bound_of_obstruction (d := 618) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (103, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (103, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -8254,13 +7615,10 @@ private theorem row_1237 : BoundAt 1237 := by
 
 private theorem row_1249 : BoundAt 1249 := by
   refine bound_of_obstruction (d := 78) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 2), (3, 1), (13, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 2), (3, 1), (13, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -8269,13 +7627,10 @@ private theorem row_1249 : BoundAt 1249 := by
 
 private theorem row_1259 : BoundAt 1259 := by
   refine bound_of_obstruction (d := 629) (e := 0) (by norm_num) (by decide) ?_ (by decide) (by decide) ?_
-  · refine order_of_factors [(2, 1), (17, 1), (37, 1)] (by decide) ?_ (by decide) (by reduce_mod_char) ?_
+  · refine order_of_factors [(2, 1), (17, 1), (37, 1)] ?_ ?_
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact (by norm_num)
-      · exact (by norm_num)
-      · exact (by norm_num)
+      rcases hf with rfl | rfl | rfl <;> exact (by norm_num)
     · intro f hf
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl <;> (reduce_mod_char; decide)
@@ -8338,152 +7693,112 @@ private def expected (lo width : ℕ) : List ℕ :=
   (2 :: coveredPrimes).filter fun p => decide (lo ≤ p ∧ p < lo + width)
 
 private theorem covered_of_scan_eq {lo width q : ℕ} (heq : primeScan lo width = expected lo width)
-    (hq : q.Prime) (hlo : lo ≤ q) (hhi : q < lo + width) : q = 2 ∨ q ∈ coveredPrimes := by
+    (hq : q.Prime) (hhi : q < lo + width) (hlo : lo ≤ q := by omega) : q = 2 ∨ q ∈ coveredPrimes := by
   have h : q ∈ primeScan lo width := List.mem_filter.mpr
     ⟨List.mem_range'_1.mpr ⟨hlo, hhi⟩, decide_eq_true hq⟩
   rw [heq] at h
   exact List.mem_cons.mp (List.mem_filter.mp h).1
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_0 : primeScan 0 64 = expected 0 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_64 : primeScan 64 64 = expected 64 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_128 : primeScan 128 64 = expected 128 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_192 : primeScan 192 64 = expected 192 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_256 : primeScan 256 64 = expected 256 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_320 : primeScan 320 64 = expected 320 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_384 : primeScan 384 64 = expected 384 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_448 : primeScan 448 64 = expected 448 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_512 : primeScan 512 64 = expected 512 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_576 : primeScan 576 64 = expected 576 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_640 : primeScan 640 64 = expected 640 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_704 : primeScan 704 64 = expected 704 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_768 : primeScan 768 64 = expected 768 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_832 : primeScan 832 64 = expected 832 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_896 : primeScan 896 64 = expected 896 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_960 : primeScan 960 64 = expected 960 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_1024 : primeScan 1024 64 = expected 1024 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_1088 : primeScan 1088 64 = expected 1088 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_1152 : primeScan 1152 64 = expected 1152 64 := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 private theorem coverage_1216 : primeScan 1216 53 = expected 1216 53 := by
   decide +kernel
 
 private theorem coverage (q : ℕ) (hq : q.Prime) (hlt : q < 1269) : q = 2 ∨ q ∈ coveredPrimes := by
   by_cases h0 : q < 64
-  · exact covered_of_scan_eq coverage_0 hq (by omega) h0
+  · exact covered_of_scan_eq coverage_0 hq h0
   by_cases h64 : q < 128
-  · exact covered_of_scan_eq coverage_64 hq (by omega) h64
+  · exact covered_of_scan_eq coverage_64 hq h64
   by_cases h128 : q < 192
-  · exact covered_of_scan_eq coverage_128 hq (by omega) h128
+  · exact covered_of_scan_eq coverage_128 hq h128
   by_cases h192 : q < 256
-  · exact covered_of_scan_eq coverage_192 hq (by omega) h192
+  · exact covered_of_scan_eq coverage_192 hq h192
   by_cases h256 : q < 320
-  · exact covered_of_scan_eq coverage_256 hq (by omega) h256
+  · exact covered_of_scan_eq coverage_256 hq h256
   by_cases h320 : q < 384
-  · exact covered_of_scan_eq coverage_320 hq (by omega) h320
+  · exact covered_of_scan_eq coverage_320 hq h320
   by_cases h384 : q < 448
-  · exact covered_of_scan_eq coverage_384 hq (by omega) h384
+  · exact covered_of_scan_eq coverage_384 hq h384
   by_cases h448 : q < 512
-  · exact covered_of_scan_eq coverage_448 hq (by omega) h448
+  · exact covered_of_scan_eq coverage_448 hq h448
   by_cases h512 : q < 576
-  · exact covered_of_scan_eq coverage_512 hq (by omega) h512
+  · exact covered_of_scan_eq coverage_512 hq h512
   by_cases h576 : q < 640
-  · exact covered_of_scan_eq coverage_576 hq (by omega) h576
+  · exact covered_of_scan_eq coverage_576 hq h576
   by_cases h640 : q < 704
-  · exact covered_of_scan_eq coverage_640 hq (by omega) h640
+  · exact covered_of_scan_eq coverage_640 hq h640
   by_cases h704 : q < 768
-  · exact covered_of_scan_eq coverage_704 hq (by omega) h704
+  · exact covered_of_scan_eq coverage_704 hq h704
   by_cases h768 : q < 832
-  · exact covered_of_scan_eq coverage_768 hq (by omega) h768
+  · exact covered_of_scan_eq coverage_768 hq h768
   by_cases h832 : q < 896
-  · exact covered_of_scan_eq coverage_832 hq (by omega) h832
+  · exact covered_of_scan_eq coverage_832 hq h832
   by_cases h896 : q < 960
-  · exact covered_of_scan_eq coverage_896 hq (by omega) h896
+  · exact covered_of_scan_eq coverage_896 hq h896
   by_cases h960 : q < 1024
-  · exact covered_of_scan_eq coverage_960 hq (by omega) h960
+  · exact covered_of_scan_eq coverage_960 hq h960
   by_cases h1024 : q < 1088
-  · exact covered_of_scan_eq coverage_1024 hq (by omega) h1024
+  · exact covered_of_scan_eq coverage_1024 hq h1024
   by_cases h1088 : q < 1152
-  · exact covered_of_scan_eq coverage_1088 hq (by omega) h1088
+  · exact covered_of_scan_eq coverage_1088 hq h1088
   by_cases h1152 : q < 1216
-  · exact covered_of_scan_eq coverage_1152 hq (by omega) h1152
-  exact covered_of_scan_eq coverage_1216 hq (by omega) (by omega)
+  · exact covered_of_scan_eq coverage_1152 hq h1152
+  exact covered_of_scan_eq coverage_1216 hq (by omega)
 
 theorem bound_small_primes {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hlt : q < 1269) : BoundAt q := by
   have hmem := (coverage q hq hlt).resolve_left hq2

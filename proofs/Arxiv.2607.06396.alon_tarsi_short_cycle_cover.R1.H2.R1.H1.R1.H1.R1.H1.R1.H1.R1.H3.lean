@@ -1,6 +1,9 @@
 import OMAReductions.R_Arxiv_2607_06396_alon_tarsi_short_cycle_cover_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1
 import Mathlib
-
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 -- H1Rooted222Core
 
@@ -82,7 +85,6 @@ theorem checked_valid {rows : List Row} (h : rows.all check = true) (r : Row)
 
 end H1Rooted222
 
-
 -- H1RootedEligibilityKey
 namespace H1RootedEligibility
 structure Key where
@@ -92,16 +94,7 @@ structure Key where
   root : Nat
   deriving DecidableEq, BEq, Repr
 def Row.toKey (r : H1Rooted222.Row) : Key := ⟨r.n,r.partition,r.matching,r.root⟩
-def project (chart : List Nat) (rs : List H1Rooted222.Row) : List Key :=
-  (rs.filter fun r => r.partition == chart).map Row.toKey
-
-theorem project_mem (chart : List Nat) (rs : List H1Rooted222.Row) (k : Key)
-    (h : k ∈ project chart rs) :
-    ∃ r ∈ rs, Row.toKey r = k := by
-  obtain ⟨r, hr, hk⟩ := List.mem_map.mp h
-  exact ⟨r, (List.mem_filter.mp hr).1, hk⟩
 end H1RootedEligibility
-
 
 -- H1RootedEligibilityChartKeys
 namespace H1RootedEligibility
@@ -138,9 +131,7 @@ def chartKeys (p : List Nat) : List Key :=
     ((List.range n).filter (fun u => ts.all (fun (a,b,c) => u == a || u == b || u == c))).map
       (fun u => ⟨n,p,m,u⟩))
 
-
 end H1RootedEligibility
-
 
 namespace H1RootedEligibility
 open H1Rooted222
@@ -157,12 +148,8 @@ def compactRows0_0 : List H1Rooted222.Row := [
 ⟨6,[6],[(0,3),(1,4),(2,5)],4,[201,402,63]⟩,
 ⟨6,[6],[(0,3),(1,4),(2,5)],5,[177,490,284]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows0_0_checked : compactRows0_0.all check = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactKeys0 : chartKeys [6] = ([compactRows0_0].flatten.map Row.toKey) := by decide +kernel
 
 theorem compactAt0 (k : Key) (hk : k ∈ chartKeys [6]) :
@@ -222,8 +209,6 @@ def compactRows1_0 : List H1Rooted222.Row := [
 ⟨8,[8],[(0,4),(1,6),(2,5),(3,7)],5,[2183,1052,496,1570]⟩,
 ⟨8,[8],[(0,4),(1,6),(2,5),(3,7)],6,[705,1570,271,2168]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows1_0_checked : compactRows1_0.all check = true := by decide +kernel
 
 def compactRows1_48 : List H1Rooted222.Row := [
@@ -260,12 +245,8 @@ def compactRows1_48 : List H1Rooted222.Row := [
 ⟨8,[8],[(0,6),(1,4),(2,5),(3,7)],6,[817,526,3172,448]⟩,
 ⟨8,[8],[(0,6),(1,4),(2,5),(3,7)],7,[2183,2168,448,1554]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows1_48_checked : compactRows1_48.all check = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactKeys1 : chartKeys [8] = ([compactRows1_0,compactRows1_48].flatten.map Row.toKey) := by decide +kernel
 
 theorem compactAt1 (k : Key) (hk : k ∈ chartKeys [8]) :
@@ -327,8 +308,6 @@ def compactRows2_0 : List H1Rooted222.Row := [
 ⟨8,[4,4],[(0,4),(1,7),(2,6),(3,5)],6,[3115,1484,881]⟩,
 ⟨8,[4,4],[(0,4),(1,7),(2,6),(3,5)],7,[897,2662,3291]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows2_0_checked : compactRows2_0.all check = true := by decide +kernel
 
 def compactRows2_48 : List H1Rooted222.Row := [
@@ -381,8 +360,6 @@ def compactRows2_48 : List H1Rooted222.Row := [
 ⟨8,[4,4],[(0,5),(1,7),(2,6),(3,4)],6,[865,3131,3268]⟩,
 ⟨8,[4,4],[(0,5),(1,7),(2,6),(3,4)],7,[865,2694,1500]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows2_48_checked : compactRows2_48.all check = true := by decide +kernel
 
 def compactRows2_96 : List H1Rooted222.Row := [
@@ -435,8 +412,6 @@ def compactRows2_96 : List H1Rooted222.Row := [
 ⟨8,[4,4],[(0,6),(1,7),(2,5),(3,4)],6,[833,2694,1324,240]⟩,
 ⟨8,[4,4],[(0,6),(1,7),(2,5),(3,4)],7,[833,2694,1324,240]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows2_96_checked : compactRows2_96.all check = true := by decide +kernel
 
 def compactRows2_144 : List H1Rooted222.Row := [
@@ -489,12 +464,8 @@ def compactRows2_144 : List H1Rooted222.Row := [
 ⟨8,[4,4],[(0,7),(1,6),(2,5),(3,4)],6,[833,2614,3307]⟩,
 ⟨8,[4,4],[(0,7),(1,6),(2,5),(3,4)],7,[833,958,3300]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows2_144_checked : compactRows2_144.all check = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactKeys2 : chartKeys [4,4] = ([compactRows2_0,compactRows2_48,compactRows2_96,compactRows2_144].flatten.map Row.toKey) := by decide +kernel
 
 theorem compactAt2 (k : Key) (hk : k ∈ chartKeys [4,4]) :
@@ -558,8 +529,6 @@ def compactRows3_0 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,3),(1,4),(2,7),(5,8),(6,9)],7,[3081,21059,20924,8416]⟩,
 ⟨10,[10],[(0,3),(1,4),(2,7),(5,8),(6,9)],8,[1031,10008,8416,22962]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_0_checked : compactRows3_0.all check = true := by decide +kernel
 
 def compactRows3_48 : List H1Rooted222.Row := [
@@ -612,8 +581,6 @@ def compactRows3_48 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,3),(1,6),(2,7),(4,8),(5,9)],5,[1031,17944,8432,22946]⟩,
 ⟨10,[10],[(0,3),(1,6),(2,7),(4,8),(5,9)],6,[18977,6210,12428,2040]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_48_checked : compactRows3_48.all check = true := by decide +kernel
 
 def compactRows3_96 : List H1Rooted222.Row := [
@@ -666,8 +633,6 @@ def compactRows3_96 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,3),(1,7),(2,5),(4,8),(6,9)],4,[19009,5147,10382,24880]⟩,
 ⟨10,[10],[(0,3),(1,7),(2,5),(4,8),(6,9)],5,[2945,5147,22052,8432]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_96_checked : compactRows3_96.all check = true := by decide +kernel
 
 def compactRows3_144 : List H1Rooted222.Row := [
@@ -720,8 +685,6 @@ def compactRows3_144 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,3),(1,8),(2,6),(4,7),(5,9)],3,[1031,4156,10120,19169]⟩,
 ⟨10,[10],[(0,3),(1,8),(2,6),(4,7),(5,9)],4,[2817,5179,12364,24976]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_144_checked : compactRows3_144.all check = true := by decide +kernel
 
 def compactRows3_192 : List H1Rooted222.Row := [
@@ -774,8 +737,6 @@ def compactRows3_192 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,4),(1,5),(2,8),(3,7),(6,9)],8,[3089,4867,12420,8312,16832]⟩,
 ⟨10,[10],[(0,4),(1,5),(2,8),(3,7),(6,9)],9,[18977,2078,28996,10120]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_192_checked : compactRows3_192.all check = true := by decide +kernel
 
 def compactRows3_240 : List H1Rooted222.Row := [
@@ -828,8 +789,6 @@ def compactRows3_240 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,4),(1,6),(2,9),(3,7),(5,8)],7,[4611,10310,24728,2032]⟩,
 ⟨10,[10],[(0,4),(1,6),(2,9),(3,7),(5,8)],8,[1039,24728,19233,6594]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_240_checked : compactRows3_240.all check = true := by decide +kernel
 
 def compactRows3_288 : List H1Rooted222.Row := [
@@ -882,8 +841,6 @@ def compactRows3_288 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,4),(1,7),(2,8),(3,6),(5,9)],6,[1039,8248,16864,15173]⟩,
 ⟨10,[10],[(0,4),(1,7),(2,8),(3,6),(5,9)],7,[1039,25048,19041,6274]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_288_checked : compactRows3_288.all check = true := by decide +kernel
 
 def compactRows3_336 : List H1Rooted222.Row := [
@@ -936,8 +893,6 @@ def compactRows3_336 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,4),(1,8),(2,7),(3,6),(5,9)],5,[1039,17936,8248,16864,6274]⟩,
 ⟨10,[10],[(0,4),(1,8),(2,7),(3,6),(5,9)],6,[2817,1039,8248,16864,12356]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_336_checked : compactRows3_336.all check = true := by decide +kernel
 
 def compactRows3_384 : List H1Rooted222.Row := [
@@ -990,8 +945,6 @@ def compactRows3_384 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,5),(1,4),(2,8),(3,7),(6,9)],9,[4867,2062,8312,16832,17952]⟩,
 ⟨10,[10],[(0,5),(1,4),(2,9),(3,7),(6,8)],6,[4611,2062,8312,18208,16576]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_384_checked : compactRows3_384.all check = true := by decide +kernel
 
 def compactRows3_432 : List H1Rooted222.Row := [
@@ -1044,8 +997,6 @@ def compactRows3_432 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,5),(1,6),(2,9),(3,7),(4,8)],4,[4611,20748,8312,19665]⟩,
 ⟨10,[10],[(0,5),(1,6),(2,9),(3,7),(4,8)],5,[3105,10310,4604,18192]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_432_checked : compactRows3_432.all check = true := by decide +kernel
 
 def compactRows3_480 : List H1Rooted222.Row := [
@@ -1098,8 +1049,6 @@ def compactRows3_480 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,5),(1,7),(2,8),(3,6),(4,9)],9,[3169,9159,20748,17936]⟩,
 ⟨10,[10],[(0,5),(1,7),(2,8),(3,9),(4,6)],4,[8711,25032,7325,16432]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_480_checked : compactRows3_480.all check = true := by decide +kernel
 
 def compactRows3_528 : List H1Rooted222.Row := [
@@ -1152,8 +1101,6 @@ def compactRows3_528 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,5),(1,8),(2,7),(3,6),(4,9)],8,[2817,6274,17903,8248]⟩,
 ⟨10,[10],[(0,5),(1,8),(2,7),(3,6),(4,9)],9,[2817,21907,12356,26152]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_528_checked : compactRows3_528.all check = true := by decide +kernel
 
 def compactRows3_576 : List H1Rooted222.Row := [
@@ -1206,8 +1153,6 @@ def compactRows3_576 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,6),(1,4),(2,7),(3,8),(5,9)],3,[18961,2062,14148,8440]⟩,
 ⟨10,[10],[(0,6),(1,4),(2,7),(3,8),(5,9)],4,[18961,2062,8440,14148]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_576_checked : compactRows3_576.all check = true := by decide +kernel
 
 def compactRows3_624 : List H1Rooted222.Row := [
@@ -1260,8 +1205,6 @@ def compactRows3_624 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,6),(1,5),(2,7),(3,8),(4,9)],5,[3105,2078,16880,14148]⟩,
 ⟨10,[10],[(0,6),(1,5),(2,7),(3,8),(4,9)],6,[3105,2078,16880,14148]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_624_checked : compactRows3_624.all check = true := by decide +kernel
 
 def compactRows3_672 : List H1Rooted222.Row := [
@@ -1314,8 +1257,6 @@ def compactRows3_672 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,6),(1,5),(2,9),(3,8),(4,7)],3,[3105,2078,12548,24712,1984]⟩,
 ⟨10,[10],[(0,6),(1,5),(2,9),(3,8),(4,7)],4,[4611,2078,24712,16496,1984]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_672_checked : compactRows3_672.all check = true := by decide +kernel
 
 def compactRows3_720 : List H1Rooted222.Row := [
@@ -1368,8 +1309,6 @@ def compactRows3_720 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,6),(1,8),(2,5),(3,7),(4,9)],6,[3265,18702,17968,12388]⟩,
 ⟨10,[10],[(0,6),(1,8),(2,5),(3,7),(4,9)],7,[3265,21011,12388,24968]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_720_checked : compactRows3_720.all check = true := by decide +kernel
 
 def compactRows3_768 : List H1Rooted222.Row := [
@@ -1422,8 +1361,6 @@ def compactRows3_768 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,7),(1,4),(2,5),(3,9),(6,8)],7,[8711,4124,3185,16576,1920]⟩,
 ⟨10,[10],[(0,7),(1,4),(2,5),(3,9),(6,8)],8,[8711,24888,16576,1920,6162]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_768_checked : compactRows3_768.all check = true := by decide +kernel
 
 def compactRows3_816 : List H1Rooted222.Row := [
@@ -1476,8 +1413,6 @@ def compactRows3_816 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,7),(1,5),(2,6),(3,8),(4,9)],0,[18961,1151,1920,12484]⟩,
 ⟨10,[10],[(0,7),(1,5),(2,6),(3,8),(4,9)],1,[18961,5187,10470,24840]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_816_checked : compactRows3_816.all check = true := by decide +kernel
 
 def compactRows3_864 : List H1Rooted222.Row := [
@@ -1530,8 +1465,6 @@ def compactRows3_864 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,7),(1,6),(2,4),(3,8),(5,9)],4,[3137,6194,4108,24856,1920]⟩,
 ⟨10,[10],[(0,7),(1,6),(2,4),(3,9),(5,8)],2,[8711,6194,4108,16608,1920]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_864_checked : compactRows3_864.all check = true := by decide +kernel
 
 def compactRows3_912 : List H1Rooted222.Row := [
@@ -1584,8 +1517,6 @@ def compactRows3_912 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,7),(1,8),(2,6),(3,5),(4,9)],3,[2817,9319,20940,8216]⟩,
 ⟨10,[10],[(0,7),(1,8),(2,6),(3,5),(4,9)],4,[3201,21043,20940,8216]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_912_checked : compactRows3_912.all check = true := by decide +kernel
 
 def compactRows3_960 : List H1Rooted222.Row := [
@@ -1630,12 +1561,8 @@ def compactRows3_960 : List H1Rooted222.Row := [
 ⟨10,[10],[(0,8),(1,9),(2,5),(3,6),(4,7)],0,[2561,17551,16496,1792,12324]⟩,
 ⟨10,[10],[(0,8),(1,9),(2,5),(3,6),(4,7)],9,[2561,18830,16496,1792,12324]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows3_960_checked : compactRows3_960.all check = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactKeys3 : chartKeys [10] = ([compactRows3_0,compactRows3_48,compactRows3_96,compactRows3_144,compactRows3_192,compactRows3_240,compactRows3_288,compactRows3_336,compactRows3_384,compactRows3_432,compactRows3_480,compactRows3_528,compactRows3_576,compactRows3_624,compactRows3_672,compactRows3_720,compactRows3_768,compactRows3_816,compactRows3_864,compactRows3_912,compactRows3_960].flatten.map Row.toKey) := by decide +kernel
 
 theorem compactAt3 (k : Key) (hk : k ∈ chartKeys [10]) :
@@ -1716,8 +1643,6 @@ def compactRows4_0 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,4),(1,6),(2,5),(3,8),(7,9)],7,[15,17008,15578,16768]⟩,
 ⟨10,[4,6],[(0,4),(1,6),(2,5),(3,8),(7,9)],8,[3121,10438,13083,16768]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_0_checked : compactRows4_0.all check = true := by decide +kernel
 
 def compactRows4_48 : List H1Rooted222.Row := [
@@ -1770,8 +1695,6 @@ def compactRows4_48 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,4),(1,7),(2,5),(3,9),(6,8)],6,[15,17200,6242,16576,9736]⟩,
 ⟨10,[4,6],[(0,4),(1,7),(2,5),(3,9),(6,8)],7,[5139,10630,10873,16576]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_48_checked : compactRows4_48.all check = true := by decide +kernel
 
 def compactRows4_96 : List H1Rooted222.Row := [
@@ -1824,8 +1747,6 @@ def compactRows4_96 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,4),(1,8),(2,5),(3,7),(6,9)],3,[15,12388,10120,19761]⟩,
 ⟨10,[4,6],[(0,4),(1,8),(2,5),(3,7),(6,9)],4,[3841,15514,12388,16944]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_96_checked : compactRows4_96.all check = true := by decide +kernel
 
 def compactRows4_144 : List H1Rooted222.Row := [
@@ -1878,8 +1799,6 @@ def compactRows4_144 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,4),(1,9),(2,7),(3,5),(6,8)],6,[15,17200,12388,16576,3585]⟩,
 ⟨10,[4,6],[(0,4),(1,9),(2,7),(3,5),(6,8)],7,[3585,6530,12388,9240,16576]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_144_checked : compactRows4_144.all check = true := by decide +kernel
 
 def compactRows4_192 : List H1Rooted222.Row := [
@@ -1932,8 +1851,6 @@ def compactRows4_192 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,5),(1,4),(2,9),(3,7),(6,8)],7,[3089,6658,12676,9320,16576]⟩,
 ⟨10,[4,6],[(0,5),(1,4),(2,9),(3,7),(6,8)],8,[15,3089,17200,16576,12676]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_192_checked : compactRows4_192.all check = true := by decide +kernel
 
 def compactRows4_240 : List H1Rooted222.Row := [
@@ -1986,8 +1903,6 @@ def compactRows4_240 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,5),(1,7),(2,6),(3,9),(4,8)],8,[15,16624,15786,17152]⟩,
 ⟨10,[4,6],[(0,5),(1,7),(2,6),(3,9),(4,8)],9,[3169,10630,12859,17152]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_240_checked : compactRows4_240.all check = true := by decide +kernel
 
 def compactRows4_288 : List H1Rooted222.Row := [
@@ -2040,8 +1955,6 @@ def compactRows4_288 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,5),(1,8),(2,6),(3,9),(4,7)],8,[10505,22706,6108]⟩,
 ⟨10,[4,6],[(0,5),(1,8),(2,6),(3,9),(4,7)],9,[10505,5155,29252,1008]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_288_checked : compactRows4_288.all check = true := by decide +kernel
 
 def compactRows4_336 : List H1Rooted222.Row := [
@@ -2094,8 +2007,6 @@ def compactRows4_336 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,5),(1,9),(2,7),(3,6),(4,8)],8,[15,16624,6530,17152,9256]⟩,
 ⟨10,[4,6],[(0,5),(1,9),(2,7),(3,6),(4,8)],9,[3601,6530,12356,9256,17152]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_336_checked : compactRows4_336.all check = true := by decide +kernel
 
 def compactRows4_384 : List H1Rooted222.Row := [
@@ -2148,8 +2059,6 @@ def compactRows4_384 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,6),(1,4),(2,9),(3,7),(5,8)],3,[15,12676,9288,17168,3121]⟩,
 ⟨10,[4,6],[(0,6),(1,4),(2,9),(3,7),(5,8)],4,[3121,6658,12676,9288,17168]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_384_checked : compactRows4_384.all check = true := by decide +kernel
 
 def compactRows4_432 : List H1Rooted222.Row := [
@@ -2202,8 +2111,6 @@ def compactRows4_432 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,6),(1,7),(2,4),(3,9),(5,8)],3,[15,12804,15802,16608]⟩,
 ⟨10,[4,6],[(0,6),(1,7),(2,4),(3,9),(5,8)],4,[3137,12811,28948,1008]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_432_checked : compactRows4_432.all check = true := by decide +kernel
 
 def compactRows4_480 : List H1Rooted222.Row := [
@@ -2256,8 +2163,6 @@ def compactRows4_480 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,6),(1,8),(2,7),(3,4),(5,9)],4,[3265,11014,12411,16912]⟩,
 ⟨10,[4,6],[(0,6),(1,8),(2,7),(3,4),(5,9)],5,[15,16912,9272,16864,6274]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_480_checked : compactRows4_480.all check = true := by decide +kernel
 
 def compactRows4_528 : List H1Rooted222.Row := [
@@ -2310,8 +2215,6 @@ def compactRows4_528 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,6),(1,9),(2,7),(3,4),(5,8)],6,[5187,10742,26408]⟩,
 ⟨10,[4,6],[(0,6),(1,9),(2,7),(3,4),(5,8)],7,[10761,5187,28820,1008]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_528_checked : compactRows4_528.all check = true := by decide +kernel
 
 def compactRows4_576 : List H1Rooted222.Row := [
@@ -2364,8 +2267,6 @@ def compactRows4_576 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,7),(1,4),(2,8),(3,5),(6,9)],0,[15,3185,26024,6914]⟩,
 ⟨10,[4,6],[(0,7),(1,4),(2,8),(3,5),(6,9)],1,[15,3185,6914,26024]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_576_checked : compactRows4_576.all check = true := by decide +kernel
 
 def compactRows4_624 : List H1Rooted222.Row := [
@@ -2418,8 +2319,6 @@ def compactRows4_624 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,7),(1,5),(2,8),(3,4),(6,9)],6,[15,16944,3169,16832,13060]⟩,
 ⟨10,[4,6],[(0,7),(1,5),(2,8),(3,4),(6,9)],7,[3169,15514,13060,16832]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_624_checked : compactRows4_624.all check = true := by decide +kernel
 
 def compactRows4_672 : List H1Rooted222.Row := [
@@ -2472,8 +2371,6 @@ def compactRows4_672 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,7),(1,8),(2,4),(3,5),(6,9)],0,[15,3201,9320,16944,6914]⟩,
 ⟨10,[4,6],[(0,7),(1,8),(2,4),(3,5),(6,9)],1,[15,3201,6914,16944,9320]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_672_checked : compactRows4_672.all check = true := by decide +kernel
 
 def compactRows4_720 : List H1Rooted222.Row := [
@@ -2526,8 +2423,6 @@ def compactRows4_720 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,7),(1,9),(2,5),(3,6),(4,8)],4,[15,6674,16624,17152,9288]⟩,
 ⟨10,[4,6],[(0,7),(1,9),(2,5),(3,6),(4,8)],8,[15,16624,3457,17152,12324]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_720_checked : compactRows4_720.all check = true := by decide +kernel
 
 def compactRows4_768 : List H1Rooted222.Row := [
@@ -2580,8 +2475,6 @@ def compactRows4_768 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,8),(1,4),(2,7),(3,5),(6,9)],2,[15,6258,29092,3841]⟩,
 ⟨10,[4,6],[(0,8),(1,4),(2,7),(3,5),(6,9)],3,[15,12388,10008,20161]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_768_checked : compactRows4_768.all check = true := by decide +kernel
 
 def compactRows4_816 : List H1Rooted222.Row := [
@@ -2634,8 +2527,6 @@ def compactRows4_816 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,8),(1,5),(2,7),(3,4),(6,9)],8,[5251,11238,25912]⟩,
 ⟨10,[4,6],[(0,8),(1,5),(2,7),(3,4),(6,9)],9,[15,16944,16832,9992,6242]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_816_checked : compactRows4_816.all check = true := by decide +kernel
 
 def compactRows4_864 : List H1Rooted222.Row := [
@@ -2688,8 +2579,6 @@ def compactRows4_864 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,8),(1,6),(2,9),(3,5),(4,7)],2,[15,6594,12820,19633]⟩,
 ⟨10,[4,6],[(0,8),(1,6),(2,9),(3,5),(4,7)],3,[15,12820,9448,20289]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_864_checked : compactRows4_864.all check = true := by decide +kernel
 
 def compactRows4_912 : List H1Rooted222.Row := [
@@ -2742,8 +2631,6 @@ def compactRows4_912 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,8),(1,9),(2,5),(3,6),(4,7)],5,[3329,6674,12324,9416,16496]⟩,
 ⟨10,[4,6],[(0,8),(1,9),(2,5),(3,6),(4,7)],6,[3329,6674,12324,9416,16496]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_912_checked : compactRows4_912.all check = true := by decide +kernel
 
 def compactRows4_960 : List H1Rooted222.Row := [
@@ -2796,8 +2683,6 @@ def compactRows4_960 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,9),(1,4),(2,7),(3,6),(5,8)],3,[15,12356,15802,17168]⟩,
 ⟨10,[4,6],[(0,9),(1,4),(2,7),(3,6),(5,8)],4,[3585,19742,1008,12356]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_960_checked : compactRows4_960.all check = true := by decide +kernel
 
 def compactRows4_1008 : List H1Rooted222.Row := [
@@ -2850,8 +2735,6 @@ def compactRows4_1008 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,9),(1,6),(2,4),(3,7),(5,8)],0,[15,3633,9608,22738]⟩,
 ⟨10,[4,6],[(0,9),(1,6),(2,4),(3,7),(5,8)],1,[15,3633,22738,9608]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_1008_checked : compactRows4_1008.all check = true := by decide +kernel
 
 def compactRows4_1056 : List H1Rooted222.Row := [
@@ -2904,8 +2787,6 @@ def compactRows4_1056 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,9),(1,6),(2,8),(3,5),(4,7)],6,[10281,23362,5884]⟩,
 ⟨10,[4,6],[(0,9),(1,6),(2,8),(3,5),(4,7)],7,[15,16496,6338,17280,9752]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_1056_checked : compactRows4_1056.all check = true := by decide +kernel
 
 def compactRows4_1104 : List H1Rooted222.Row := [
@@ -2958,8 +2839,6 @@ def compactRows4_1104 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,9),(1,8),(2,5),(3,6),(4,7)],3,[15,12324,16090,17280]⟩,
 ⟨10,[4,6],[(0,9),(1,8),(2,5),(3,6),(4,7)],4,[15,16496,13268,20097]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_1104_checked : compactRows4_1104.all check = true := by decide +kernel
 
 def compactRows4_1152 : List H1Rooted222.Row := [
@@ -2988,12 +2867,8 @@ def compactRows4_1152 : List H1Rooted222.Row := [
 ⟨10,[4,6],[(0,9),(1,8),(2,7),(3,5),(4,6)],5,[3329,6274,12388,9752,16432]⟩,
 ⟨10,[4,6],[(0,9),(1,8),(2,7),(3,5),(4,6)],6,[15,16432,12388,17344,3329]⟩]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactRows4_1152_checked : compactRows4_1152.all check = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem compactKeys4 : chartKeys [4,6] = ([compactRows4_0,compactRows4_48,compactRows4_96,compactRows4_144,compactRows4_192,compactRows4_240,compactRows4_288,compactRows4_336,compactRows4_384,compactRows4_432,compactRows4_480,compactRows4_528,compactRows4_576,compactRows4_624,compactRows4_672,compactRows4_720,compactRows4_768,compactRows4_816,compactRows4_864,compactRows4_912,compactRows4_960,compactRows4_1008,compactRows4_1056,compactRows4_1104,compactRows4_1152].flatten.map Row.toKey) := by decide +kernel
 
 theorem compactAt4 (k : Key) (hk : k ∈ chartKeys [4,6]) :
@@ -3028,7 +2903,6 @@ theorem compactAt4 (k : Key) (hk : k ∈ chartKeys [4,6]) :
   · exact compactValid compactRows4_1104_checked hr
   · exact compactValid compactRows4_1152_checked hr
 
-
 theorem rooted_small_table (p : List Nat) (k : Key)
     (hp : p = [6] ∨ p = [8] ∨ p = [4,4] ∨ p = [10] ∨ p = [4,6]) (hk : k ∈ chartKeys p) :
     ∃ ms : List Nat, H1Rooted222.Valid ⟨k.n,k.partition,k.matching,k.root,ms⟩ := by
@@ -3040,9 +2914,7 @@ theorem rooted_small_table (p : List Nat) (k : Key)
   · exact compactAt4 k hk
 end H1RootedEligibility
 
-
 -- H1SmallTaitRootedSealed
-
 
 namespace H1RootedEligibility
 
@@ -3106,11 +2978,6 @@ theorem mateCandidates_complete (allow : ℕ → ℕ → Bool) (f : ℕ → ℕ)
 end H1RootedEligibility
 
 namespace H1RootedEligibility
-
-set_option maxHeartbeats 0 in
-theorem even_numeric_counts_small :
-    (chartKeys [6]).length = 6 ∧ (chartKeys [8]).length = 80 ∧
-      (chartKeys [4,4]).length = 192 := by decide +kernel
 
 end H1RootedEligibility
 
@@ -3255,7 +3122,6 @@ theorem cycleVertex_adj {V : Type*} {G : SimpleGraph V} {u : V}
     · rw [h, cycleVertex_succ p hc j]
       exact (p.toSubgraph_adj_getVert j.isLt).symm
 
-
 end H1Prefix.CycleIndex
 
 namespace H1RootedEligibility
@@ -3356,7 +3222,6 @@ noncomputable def sigmaDoubleEquiv {C : Type*} (n : C → Nat)
 
 end H1RootedEligibility
 
-
 namespace H1RootedEligibility
 open SimpleGraph
 
@@ -3389,8 +3254,6 @@ theorem residual_component_even_ring {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1RootedEligibility
 
-
-
 namespace H1RootedEligibility
 open SimpleGraph
 
@@ -3416,7 +3279,6 @@ theorem component_card_sum {V : Type*} [Fintype V] [DecidableEq V]
   exact Fintype.card_congr (componentsEquiv R)
 
 end H1RootedEligibility
-
 
 namespace H1RootedEligibility
 open SimpleGraph H1Prefix.CycleIndex
@@ -3450,7 +3312,6 @@ theorem residual_component_ordered_chart {V : Type*} [Fintype V] [DecidableEq V]
   exact h.trans (cycleVertex_adj p hp i j)
 
 end H1RootedEligibility
-
 
 namespace H1RootedEligibility
 open SimpleGraph H1Prefix.CycleIndex
@@ -3488,7 +3349,6 @@ theorem residual_chart_sigma {V : Type*} [Fintype V] [DecidableEq V]
     ((c.mem_supp_congr_adj h).mp (hmemb c i)) (hmemb d j))
 
 end H1RootedEligibility
-
 
 namespace H1RootedEligibility
 open SimpleGraph
@@ -3590,7 +3450,6 @@ theorem residual_small_packed_chart {V : Type*} [Fintype V] [DecidableEq V] [Non
     · exact casesTwo d c hne.symm (fun x => (he x).symm) (Nat.le_of_not_ge hs)
 
 end H1RootedEligibility
-
 
 namespace H1RootedEligibility
 
@@ -3985,15 +3844,10 @@ theorem keyIndexCheck_sound (k : Key) (h : keyIndexCheck k = true) :
   exact ⟨h.1.1,h.1.2.1,h.1.2.2,fun e he =>
     of_decide_eq_true (List.all_eq_true.mp h.2 e he)⟩
 
-set_option maxHeartbeats 0 in
 theorem keyIndexes6 : (chartKeys [6]).all keyIndexCheck = true := by decide +kernel
-set_option maxHeartbeats 0 in
 theorem keyIndexes8 : (chartKeys [8]).all keyIndexCheck = true := by decide +kernel
-set_option maxHeartbeats 0 in
 theorem keyIndexes44 : (chartKeys [4,4]).all keyIndexCheck = true := by decide +kernel
-set_option maxHeartbeats 0 in
 theorem keyIndexes10 : (chartKeys [10]).all keyIndexCheck = true := by decide +kernel
-set_option maxHeartbeats 0 in
 theorem keyIndexes46 : (chartKeys [4,6]).all keyIndexCheck = true := by decide +kernel
 
 end H1RootedEligibility
@@ -4172,8 +4026,6 @@ theorem actual_small_tait_root_222_sealed {V : Type*} [Fintype V] [DecidableEq V
 
 end H1RootedEligibility
 
-
-
 -- H1ActualAllEvenStandalone
 
 namespace H1Dispatch
@@ -4187,7 +4039,6 @@ structure FactorRing {V : Type*} (F : SimpleGraph V) where
 abbrev FactorRing.len {V : Type*} {F : SimpleGraph V} (p : FactorRing F) := p.walk.length
 abbrev FactorRing.verts {V : Type*} {F : SimpleGraph V} (p : FactorRing F) := p.walk.toSubgraph.verts
 
-
 end H1Dispatch
 
 namespace H1Dispatch
@@ -4199,10 +4050,7 @@ def TwoActualRows {V : Type} [Fintype V] [DecidableEq V]
     S ∪ T = G.edgeFinset ∧ (∀ v, Even (S.filter (v∈·)).card) ∧
     (∀ v, Even (T.filter (v∈·)).card)
 
-
 end H1Dispatch
-
-
 
 namespace H1Dispatch
 open SimpleGraph Finset H1Prefix.CycleIndex
@@ -4344,7 +4192,6 @@ theorem actual_all_even_factor_two_rows {V : Type} [Fintype V] [DecidableEq V]
     · exact Or.inr ⟨he,fun h' => h h'.1⟩
 
 end H1Dispatch
-
 
 -- H1ActualRooted222Callback
 
@@ -4489,7 +4336,6 @@ theorem actual_rooted222_from_two_rows (V : Type) [Fintype V] [DecidableEq V]
     hab hac hbc hpart root hconn hs tri
 
 end H1Dispatch
-
 
 -- H1OfficialH2NativeBody
 
@@ -4698,8 +4544,6 @@ theorem main : OMA.R_Arxiv_2607_06396_alon_tarsi_short_cycle_cover_R1_H2_R1_H1_R
 
 end OMA.R_Arxiv_2607_06396_alon_tarsi_short_cycle_cover_R1_H2_R1_H1_R1_H1_R1_H1_R1.H2
 
-
--- Published proof body: @sovrana, merged PR #219522.
 namespace H1Dispatch
 open Finset SimpleGraph
 theorem official_H2_small_cap_factor (V : Type) [Fintype V] [DecidableEq V]
@@ -4714,7 +4558,6 @@ theorem official_H2_small_cap_factor (V : Type) [Fintype V] [DecidableEq V]
     ((G.mem_neighborFinset root q).mp hq)
   exact ⟨J,hJ,hj⟩
 end H1Dispatch
-
 
 -- H1Actual3CutBase
 
@@ -4769,7 +4612,6 @@ theorem imageGraph_bridgeless {V W : Type*} (G : SimpleGraph V) (f : V → W)
 
 end H1CapClosure
 
-
 namespace H1CapClosure
 open SimpleGraph
 
@@ -4823,7 +4665,6 @@ theorem capGraph_bridgeless {V : Type*} (G : SimpleGraph V) (L : Set V)
     exact Sym2.eq_swap
 
 end H1CapClosure
-
 
 namespace H1CapClosure
 open SimpleGraph
@@ -4903,7 +4744,6 @@ theorem cap_cubic {V : Type*} (G : SimpleGraph V) (L : Set V)
   | some a => exact (cap_neighbors_ncard_some G L a hport).trans (hG a.val)
 
 end H1CapClosure
-
 
 namespace H1CapClosure
 open SimpleGraph
@@ -4991,7 +4831,6 @@ theorem cross_ncard_ports {V : Type*} (G : SimpleGraph V) (L : Set V)
 
 end H1CapClosure
 
-
 namespace H1CapClosure
 open SimpleGraph
 
@@ -5026,8 +4865,6 @@ theorem three_cap_valid {V : Type*} [Fintype V] [DecidableEq V]
     cubic_edges_lt_of_order_lt G (capGraph G L) hcubic hdeg (cap_order_lt L b c hb hc hne)⟩
 
 end H1CapClosure
-
-
 
 namespace H1CapClosure
 open SimpleGraph Finset
@@ -5112,7 +4949,6 @@ theorem pullRow_incidence_card (S : Finset (Sym2 W)) (hS : S ⊆ (imageGraph G f
 
 end H1CapClosure
 
-
 namespace H1CapClosure
 open SimpleGraph Finset
 variable {V : Type*} [Fintype V] [DecidableEq V]
@@ -5148,7 +4984,6 @@ theorem capMap_retains_injective (G : SimpleGraph V) (L : Set V)
   · obtain ⟨rfl,rfl⟩ := ordered a b y x hab hxy.symm hne hay hbx
     exact Sym2.eq_swap
 
-
 theorem cap_pullRow_counts (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
     [Fintype (Option L)] [DecidableEq (Option L)] [hi : DecidableRel (capGraph G L).Adj]
     (S : Finset (Sym2 (Option L))) (hs : S ⊆ (capGraph G L).edgeFinset)
@@ -5167,7 +5002,6 @@ theorem cap_pullRow_counts (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
   · exact (hn hv).elim
 
 end H1CapClosure
-
 
 namespace H1CapClosure
 open SimpleGraph Finset
@@ -5240,7 +5074,6 @@ theorem cap_glue_union_even (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
 
 end H1CapClosure
 
-
 namespace H1CapClosure
 open SimpleGraph Finset
 
@@ -5307,7 +5140,6 @@ theorem cap_glue_union_cost (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
     (cap_pullRow_counts G L A hA pL).1, (cap_pullRow_counts G Lᶜ B hB pR).1]
 
 end H1CapClosure
-
 
 namespace H1CapClosure
 open SimpleGraph Finset
@@ -5416,8 +5248,6 @@ theorem cap_family_even_subsets (ps : List (CapPair L))
 end Families
 end H1CapClosure
 
-
-
 namespace H1CapClosure
 open SimpleGraph Finset
 
@@ -5510,13 +5340,6 @@ theorem capStub_exists (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
 
 end H1CapClosure
 
-
-
-
-
-
-
-
 open scoped BigOperators
 namespace H1OrdinaryThreeCut
 open SimpleGraph Finset
@@ -5567,7 +5390,6 @@ theorem even_profile_cases :
 
 end H1OrdinaryThreeCut
 
-
 namespace H1OrdinaryThreeCut
 
 abbrev Profile := Finset (Fin 3)
@@ -5612,7 +5434,6 @@ theorem hits_of_actual_rows {V : Type*} [DecidableEq V]
   exact profile_mem stub s i
 
 end H1OrdinaryThreeCut
-
 
 namespace H1OrdinaryThreeCut
 
@@ -5678,7 +5499,6 @@ theorem same_traffic_same_turns (ps qs : List Profile)
 
 end H1OrdinaryThreeCut
 
-
 namespace H1CapClosure
 open SimpleGraph Finset H1OrdinaryThreeCut
 
@@ -5711,7 +5531,6 @@ theorem cap_pair_profile_match {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1CapClosure
 
-
 namespace H1OrdinaryThreeCut
 
 /-- Pair the nonempty cap-crossing members by their turn labels, without
@@ -5741,8 +5560,6 @@ theorem align_profiles {A B P : Type*} (tagL : A → P) (tagR : B → P)
     · exact hh _ hx
 
 end H1OrdinaryThreeCut
-
-
 
 namespace H1OrdinaryThreeCut
 
@@ -5792,9 +5609,6 @@ theorem align_profiles_with_private {A B P : Type*}
       cases h : tagR y <;> simp [h] at hn ⊢
 
 end H1OrdinaryThreeCut
-
-
-
 
 namespace H1OrdinaryThreeCut
 open Finset
@@ -5956,7 +5770,6 @@ theorem from_same_cap_traffic
 
 end H1CapClosure
 
-
 namespace H1OrdinaryThreeCut
 open Finset
 
@@ -5975,7 +5788,6 @@ theorem sum_profile_card (ps : List Profile) :
     omega
 
 end H1OrdinaryThreeCut
-
 
 namespace H1OrdinaryThreeCut
 open SimpleGraph Finset
@@ -5999,8 +5811,6 @@ theorem sum_actual_root_traffic {V : Type*} [Fintype V] [DecidableEq V]
   rw [hc, sum_profile_card, hits_of_actual_rows, hits_of_actual_rows, hits_of_actual_rows]
 
 end H1OrdinaryThreeCut
-
-
 
 open scoped BigOperators
 namespace H1OrdinaryThreeCut
@@ -6034,12 +5844,6 @@ theorem no_triple_simple {V : Type*} [Fintype V] [DecidableEq V]
   omega
 
 end H1OrdinaryThreeCut
-
-
-
-
-
-
 
 open scoped BigOperators
 namespace H1OrdinaryThreeCut
@@ -6130,7 +5934,6 @@ theorem use_le_visits (rs : List (Finset (Sym2 V))) (v : V) (e : Sym2 V)
 
 end H1OrdinaryThreeCut
 
-
 namespace H1OrdinaryThreeCut
 open SimpleGraph Finset
 
@@ -6179,7 +5982,6 @@ theorem two_visits_of_cover (rs : List (Finset (Sym2 V))) (v : V)
 
 end H1OrdinaryThreeCut
 
-
 namespace H1OrdinaryThreeCut
 open SimpleGraph Finset
 
@@ -6212,8 +6014,6 @@ theorem row_useCount_small {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1OrdinaryThreeCut
 
-
-
 namespace H1Dispatch.K4
 open SimpleGraph Finset
 
@@ -6226,7 +6026,6 @@ def c : ER := {s(0,3),s(1,2)}
 
 def tri (i j : Fin 4) : ER := {s(0,i),s(0,j),s(i,j)}
 
-def rows222 : List ER := [tri 1 2, tri 1 3, tri 2 3]
 def rows112 : Fin 3 → List ER
   | 0 => [a∪b,a∪c]
   | 1 => [b∪a,b∪c]
@@ -6236,12 +6035,6 @@ def port : Fin 3 → Sym2 (Fin 4)
   | 0 => s(0,1)
   | 1 => s(0,2)
   | 2 => s(0,3)
-
-theorem k4_222 :
-    (∀ R ∈ rows222, R ⊆ K4.edgeFinset ∧ ∀ v, Even (R.filter (v∈·)).card) ∧
-    (∀ e ∈ K4.edgeFinset, ∃ R ∈ rows222, e∈R) ∧
-    (∀ i : Fin 3, rows222.countP (fun R => decide (port i∈R))=2) ∧
-    (rows222.map Finset.card).sum=9 := by decide +kernel
 
 theorem k4_112 : ∀ d : Fin 3,
     (∀ R ∈ rows112 d, R ⊆ K4.edgeFinset ∧ ∀ v, Even (R.filter (v∈·)).card) ∧
@@ -6254,7 +6047,6 @@ theorem k4_root_edges :
       ((0 : Fin 4) ∈ e ↔ ∃ i : Fin 3, port i=e) := by decide +kernel
 
 end H1Dispatch.K4
-
 
 namespace H1Dispatch.K4
 open SimpleGraph Finset
@@ -6271,192 +6063,12 @@ theorem complete_of_four_cubic {V : Type*} [Fintype V] [DecidableEq V]
   rw [← G.mem_neighborFinset,hn,Finset.mem_erase]
   simp [ne_comm]
 
-theorem transportK4 {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (hG : G = ⊤) (e : Fin 4 ≃ V)
-    (rs : List ER)
-    (hs : ∀ R ∈ rs, R ⊆ K4.edgeFinset ∧ ∀ v, Even (R.filter (v∈·)).card)
-    (hc : ∀ f ∈ K4.edgeFinset, ∃ R ∈ rs, f∈R) :
-    ∃ xs : List (Finset (Sym2 V)),
-      (∀ R ∈ xs, R ⊆ G.edgeFinset ∧ ∀ v, Even (R.filter (v∈·)).card) ∧
-      (∀ f ∈ G.edgeFinset, ∃ R ∈ xs, f ∈ R) ∧
-      (xs.map Finset.card).sum = (rs.map Finset.card).sum ∧
-      ∀ f : Sym2 (Fin 4), xs.countP (fun R => decide (Sym2.map e f∈R)) =
-        rs.countP (fun R => decide (f∈R)) := by
-  let E := e.toEmbedding.sym2Map
-  let xs := rs.map (fun R => R.map E)
-  have adj (a b : Fin 4) : G.Adj (e a) (e b) ↔ K4.Adj a b := by
-    rw [hG]
-    simp [e.injective.eq_iff]
-  have emb (f : Sym2 (Fin 4)) : E f ∈ G.edgeFinset ↔ f ∈ K4.edgeFinset := by
-    induction f using Sym2.inductionOn with
-    | hf x y =>
-      change s(e x,e y) ∈ G.edgeFinset ↔ s(x,y) ∈ K4.edgeFinset
-      rw [mem_edgeFinset,mem_edgeFinset]
-      exact adj x y
-  refine ⟨xs,?_,?_,?_,?_⟩
-  · intro R h
-    obtain ⟨S,hS,rfl⟩ := List.mem_map.mp h
-    constructor
-    · intro f hf
-      obtain ⟨a,ha,rfl⟩ := Finset.mem_map.mp hf
-      exact (emb a).mpr ((hs S hS).1 ha)
-    · intro v
-      obtain ⟨i,rfl⟩ := e.surjective v
-      rw [Finset.filter_map,Finset.card_map]
-      have hp : (S.filter (fun a => e i∈E a)) = S.filter (i∈·) := by
-        ext a
-        induction a using Sym2.inductionOn with
-        | hf a b => simp [E,Sym2.mem_iff,e.injective.eq_iff]
-      change Even (S.filter (fun a => e i∈E a)).card
-      rw [hp]
-      exact (hs S hS).2 i
-  · intro f hf
-    induction f using Sym2.inductionOn with
-    | hf a b =>
-      obtain ⟨i,rfl⟩ := e.surjective a
-      obtain ⟨j,rfl⟩ := e.surjective b
-      obtain ⟨R,hR,hr⟩ := hc s(i,j) ((emb _).mp hf)
-      exact ⟨R.map E,List.mem_map.mpr ⟨R,hR,rfl⟩,Finset.mem_map.mpr ⟨s(i,j),hr,rfl⟩⟩
-  · simp [xs,List.map_map,Function.comp_def,Finset.card_map]
-  · intro f
-    rw [List.countP_map]
-    apply List.countP_congr
-    intro R _
-    have hh : E f ∈ R.map E ↔ f ∈ R := by
-      constructor
-      · intro h
-        obtain ⟨a,ha,hex⟩ := Finset.mem_map.mp h
-        exact (E.injective hex) ▸ ha
-      · intro h
-        exact Finset.mem_map.mpr ⟨f,h,rfl⟩
-    change decide (E f ∈ R.map E) = true ↔ decide (f∈R) = true
-    simpa only [decide_eq_true_eq] using hh
-
 end H1Dispatch.K4
-
 
 namespace H1Dispatch.K4
 open SimpleGraph Finset
 
-theorem k4_for_matching_root_counts (τ : Fin 3 → ℕ)
-    (hlo : ∀ i, 1 ≤ τ i) (hhi : ∀ i, τ i ≤ 2)
-    (he : Even (τ 0+τ 1+τ 2)) :
-    ∃ rs : List ER,
-      (∀ R ∈ rs, R ⊆ K4.edgeFinset ∧ ∀ v, Even (R.filter (v∈·)).card) ∧
-      (∀ e ∈ K4.edgeFinset, ∃ R ∈ rs, e∈R) ∧
-      (∀ i, rs.countP (fun R => decide (port i∈R))=τ i) ∧
-      (rs.map Finset.card).sum ≤ τ 0+τ 1+τ 2+4 := by
-  obtain ⟨k,hk⟩ := he
-  have hc : (τ 0=2 ∧ τ 1=1 ∧ τ 2=1) ∨ (τ 0=1 ∧ τ 1=2 ∧ τ 2=1) ∨
-    (τ 0=1 ∧ τ 1=1 ∧ τ 2=2) ∨ (τ 0=2 ∧ τ 1=2 ∧ τ 2=2) := by
-    have h0 := hlo 0
-    have h1 := hlo 1
-    have h2 := hlo 2
-    have h0' := hhi 0
-    have h1' := hhi 1
-    have h2' := hhi 2
-    omega
-  rcases hc with h | h | h | h
-  · obtain ⟨hs,hc,ht,hl⟩ := k4_112 0
-    refine ⟨rows112 0,hs,hc,?_ ,by omega⟩
-    intro i
-    rw [ht]
-    fin_cases i <;> simp_all
-  · obtain ⟨hs,hc,ht,hl⟩ := k4_112 1
-    refine ⟨rows112 1,hs,hc,?_ ,by omega⟩
-    intro i
-    rw [ht]
-    fin_cases i <;> simp_all
-  · obtain ⟨hs,hc,ht,hl⟩ := k4_112 2
-    refine ⟨rows112 2,hs,hc,?_ ,by omega⟩
-    intro i
-    rw [ht]
-    fin_cases i <;> simp_all
-  · obtain ⟨hs,hc,ht,hl⟩ := k4_222
-    refine ⟨rows222,hs,hc,?_ ,by omega⟩
-    intro i
-    rw [ht]
-    fin_cases i <;> simp_all
-
 end H1Dispatch.K4
-
-
-namespace H1Dispatch
-open SimpleGraph Finset H1OrdinaryThreeCut H1CapClosure
-open H1Dispatch.K4
-
-theorem glue_triangle_K4_labeled {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
-    [Fintype (Option L)] [DecidableEq (Option L)] [DecidableRel (capGraph G L).Adj]
-    [Fintype (Option (Lᶜ : Set V))] [DecidableEq (Option (Lᶜ : Set V))]
-    [DecidableRel (capGraph G Lᶜ).Adj]
-    (pL : ∀ v ∈ L, ∀ a b, a ∉ L → b ∉ L → G.Adj v a → G.Adj v b → a = b)
-    (pR : ∀ v ∈ (Lᶜ : Set V), ∀ a b, a ∉ (Lᶜ : Set V) → b ∉ (Lᶜ : Set V) →
-      G.Adj v a → G.Adj v b → a = b)
-    (q : (crossEdges G L).ncard = 3)
-    (seam : Fin 3 ↪ Sym2 V) (hm : ∀ E, E ∈ crossEdges G L ↔ ∃ i, seam i = E)
-    (e : Fin 4 ≃ Option L) (hLcomplete : capGraph G L = ⊤)
-    (hLport : ∀ i, Sym2.map e (port i) = Sym2.map (capMap L) (seam i))
-    (hRcubic : ∀ a, (capGraph G Lᶜ).degree a = 3)
-    (hsmall : Fintype.card (Option (Lᶜ : Set V)) ≤ 18)
-    (hdiff : G.edgeFinset.card = (capGraph G Lᶜ).edgeFinset.card + 3)
-    (ys : List (RowAt Lᶜ))
-    (hy : ∀ B ∈ ys, B ⊆ (capGraph G Lᶜ).edgeFinset ∧ ∀ v, Even (B.filter (v ∈ ·)).card)
-    (cy : ∀ E ∈ (capGraph G Lᶜ).edgeFinset, ∃ B ∈ ys, E ∈ B)
-    (byCost : 5*(ys.map Finset.card).sum ≤ 7*(capGraph G Lᶜ).edgeFinset.card) :
-    ∃ rs : List (Finset (Sym2 V)),
-      (∀ A ∈ rs, A ⊆ G.edgeFinset ∧ ∀ v, Even (A.filter (v ∈ ·)).card) ∧
-      (∀ E ∈ G.edgeFinset, ∃ A ∈ rs, E ∈ A) ∧
-      5 * (rs.map Finset.card).sum ≤ 7 * G.edgeFinset.card := by
-  let H := capGraph G Lᶜ
-  have hc : 2*H.edgeFinset.card = 3*Fintype.card (Option (Lᶜ : Set V)) := by
-    rw [← H.sum_degrees_eq_twice_card_edges]
-    simp [H,hRcubic,Nat.mul_comm]
-  have hRnat : (ys.map Finset.card).sum ≤ 2 * Fintype.card (Option (Lᶜ : Set V)) + 1 := by
-    change 5*(ys.map Finset.card).sum ≤ 7*H.edgeFinset.card at byCost
-    omega
-  have hmR : ∀ E, E ∈ crossEdges G Lᶜ ↔ ∃ i, seam i=E := by
-    intro E
-    rw [crossEdges_compl_eq]
-    exact hm E
-  obtain ⟨stR,stRe,stRi⟩ := capStub_exists G Lᶜ seam hmR pR
-  obtain ⟨stL,stLe,stLi⟩ := capStub_exists G L seam hm pL
-  let τ (i : Fin 3) := ys.countP (fun B => decide (stR i ∈ B))
-  have bounds (i : Fin 3) : 1≤τ i ∧ τ i≤2 := by
-    have hmem : stR i ∈ H.incidenceFinset none := by
-      rw [stRi]
-      exact Finset.mem_map.mpr ⟨i,mem_univ _,rfl⟩
-    rw [incidenceFinset_eq_filter] at hmem
-    exact row_useCount_small H ys hRcubic (fun B hB => (hy B hB).1)
-      (fun B hB => (hy B hB).2) cy hRnat _ (mem_filter.mp hmem).1
-  have rbill : (ys.map fun B => (B.filter (none∈·)).card).sum = τ 0+τ 1+τ 2 :=
-    sum_actual_root_traffic H none stR stRi ys (fun B hB => (hy B hB).1)
-  have evenR : Even (τ 0+τ 1+τ 2) := by
-    rw [← rbill]
-    exact incSum_even ys none (fun B hB => (hy B hB).2 none)
-  obtain ⟨rt,hrt,crt,trt,lrt⟩ := k4_for_matching_root_counts τ
-    (fun i => (bounds i).1) (fun i => (bounds i).2) evenR
-  obtain ⟨xs,hx,cx,lx,tx⟩ := transportK4 (capGraph G L) hLcomplete e rt hrt crt
-  have left (i : Fin 3) : xs.countP (fun A => decide (stL i ∈ A)) = τ i := by
-    rw [stLe,← hLport,tx]
-    exact trt i
-  have same : ∀ E ∈ crossEdges G L,
-      xs.countP (fun A => decide (Sym2.map (capMap L) E ∈ A)) =
-      ys.countP (fun B => decide (Sym2.map (capMap Lᶜ) E ∈ B)) := by
-    intro E hE
-    obtain ⟨i,rfl⟩ := (hm E).mp hE
-    rw [← stLe,← stRe,left]
-  have lbill : (xs.map fun A => (A.filter (none∈·)).card).sum = τ 0+τ 1+τ 2 := by
-    rw [sum_actual_root_traffic (capGraph G L) none stL stLi xs (fun A hA => (hx A hA).1),
-      left,left,left]
-  obtain ⟨rs,hs,hc,hbill⟩ := from_same_cap_traffic G L q pL pR xs ys hx hy cx cy same
-  rw [lbill,lx] at hbill
-  change G.edgeFinset.card = H.edgeFinset.card+3 at hdiff
-  change 5*(ys.map Finset.card).sum ≤ 7*H.edgeFinset.card at byCost
-  exact ⟨rs,hs,hc,by omega⟩
-
-end H1Dispatch
-
 
 namespace H1Dispatch.K4
 open SimpleGraph Finset
@@ -6519,7 +6131,6 @@ theorem K4_root_reindex {V : Type*} [Fintype V] [DecidableEq V]
   exact ⟨e,p,e0,fun i => (hp i).symm⟩
 
 end H1Dispatch.K4
-
 
 namespace H1Dispatch
 open SimpleGraph Finset
@@ -6621,7 +6232,6 @@ theorem cubic_factor_to_mate {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open Finset
 
@@ -6638,7 +6248,6 @@ theorem cap_order_count {V : Type*} [Fintype V] (L : Set V)
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open SimpleGraph Finset
 
@@ -6648,113 +6257,6 @@ def NativeH1Cover {V : Type*} [Fintype V] [DecidableEq V]
     (∀ r ∈ rows, r ⊆ G.edgeFinset ∧ ∀ v, Even (r.filter (v∈·)).card) ∧
     (∀ e ∈ G.edgeFinset, ∃ r ∈ rows, e∈r) ∧
     5*(rows.map Finset.card).sum ≤ 7*G.edgeFinset.card
-
-end H1Dispatch
-
-
-namespace H1Dispatch
-open SimpleGraph Finset H1OrdinaryThreeCut
-
-theorem existing_two_even_native_h1 {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (hc : ∀ v, G.degree v=3)
-    (S T : Finset (Sym2 V)) (hS : S ⊆ G.edgeFinset) (hT : T ⊆ G.edgeFinset)
-    (hU : S ∪ T = G.edgeFinset)
-    (hse : ∀ v, Even (S.filter (v∈·)).card) (hte : ∀ v, Even (T.filter (v∈·)).card) :
-    NativeH1Cover G := by
-  have hf (v : V) : (G.edgeFinset.filter (v∈·)).card = 3 := by
-    rw [← incidenceFinset_eq_filter,card_incidenceFinset_eq_degree,hc]
-  have hLoc (v : V) : (S.filter (v∈·)).card=2 ∧ (T.filter (v∈·)).card=2 := by
-    have hls := card_le_card (filter_subset_filter (fun e => v∈e) hS)
-    have hlt := card_le_card (filter_subset_filter (fun e => v∈e) hT)
-    have huo := congrArg (fun X : Finset (Sym2 V) => (X.filter (v∈·)).card) hU
-    rw [filter_union,hf] at huo
-    have hsum := Finset.card_union_le (S.filter (v∈·)) (T.filter (v∈·))
-    rw [huo] at hsum
-    obtain ⟨a,ha⟩ := hse v
-    obtain ⟨b,hb⟩ := hte v
-    rw [hf] at hls hlt
-    omega
-  have sl : S.card = Fintype.card V := by
-    have h := rowHandshake G S hS
-    simp [fun v => (hLoc v).1,Nat.mul_comm] at h
-    omega
-  have tl : T.card = Fintype.card V := by
-    have h := rowHandshake G T hT
-    simp [fun v => (hLoc v).2,Nat.mul_comm] at h
-    omega
-  have hg : 2*G.edgeFinset.card=3*Fintype.card V := by
-    rw [← G.sum_degrees_eq_twice_card_edges]; simp [hc,Nat.mul_comm]
-  refine ⟨[S,T],?_,?_,?_⟩
-  · intro W hW
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hW
-    rcases hW with rfl | rfl
-    · exact ⟨hS,hse⟩
-    · exact ⟨hT,hte⟩
-  · intro e he
-    rw [←hU,mem_union] at he
-    rcases he with h | h
-    · exact ⟨S,by simp,h⟩
-    · exact ⟨T,by simp,h⟩
-  · simp [sl,tl]
-    omega
-
-end H1Dispatch
-
-
-namespace H1Dispatch
-open SimpleGraph Finset H1CapClosure H1Dispatch.K4
-
-theorem reduce_distinct_triangle_three_pole {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
-    [Fintype (Option L)] [DecidableEq (Option L)] [DecidableRel (capGraph G L).Adj]
-    [Fintype (Option (Lᶜ : Set V))] [DecidableEq (Option (Lᶜ : Set V))]
-    [DecidableRel (capGraph G Lᶜ).Adj]
-    (hb : ∀ E ∈ G.edgeSet, ¬ G.IsBridge E) (hc : ∀ v, G.degree v=3)
-    (hs : G.edgeFinset.card < 30) (q : (crossEdges G L).ncard=3)
-    (h4 : Fintype.card (Option L)=4)
-    (pL : ∀ v ∈ L, ∀ a b, a ∉ L → b ∉ L → G.Adj v a → G.Adj v b → a = b)
-    (pR : ∀ v ∈ (Lᶜ : Set V), ∀ a b, a ∉ (Lᶜ : Set V) → b ∉ (Lᶜ : Set V) →
-      G.Adj v a → G.Adj v b → a = b)
-    (u v : V) (hu : u ∈ L) (hv : v ∈ L) (huv : u≠v)
-    (solve : ∀ (W : Type) [Fintype W] [DecidableEq W] (H : SimpleGraph W) [DecidableRel H.Adj],
-      (∀ E ∈ H.edgeSet, ¬ H.IsBridge E) → (∀ a, H.degree a=3) →
-      H.edgeFinset.card < G.edgeFinset.card → NativeH1Cover H) :
-    NativeH1Cover G := by
-  have qR : (crossEdges G Lᶜ).ncard=3 := by rw [crossEdges_compl_eq]; exact q
-  obtain ⟨hrB,hrCub,hrLt⟩ :=
-    three_cap_valid G Lᶜ hb hc pR qR u v (by simpa using hu) (by simpa using hv) huv
-  obtain ⟨ys,hy,cy,byCost⟩ := solve _ (capGraph G Lᶜ) hrB hrCub hrLt
-  have hLC (a : Option L) : (capGraph G L).degree a=3 :=
-    (ncard_neighbor_eq_degree _ a).symm.trans
-      (cap_cubic G L (fun a => (ncard_neighbor_eq_degree G a).trans (hc a)) pL
-        ((cross_ncard_ports G L pL).symm.trans q) a)
-  have hLcom := complete_of_four_cubic (capGraph G L) h4 hLC
-  obtain ⟨seam,hm⟩ := three_origin_seam G L q
-  obtain ⟨stub,hstem,hstub⟩ := capStub_exists G L seam hm pL
-  obtain ⟨e,p,_,hlabel⟩ := K4_root_reindex (capGraph G L) hLcom h4 none stub hstub
-  let seam' := p.toEmbedding.trans seam
-  have seamCov : ∀ E, E ∈ crossEdges G L ↔ ∃ i, seam' i=E := by
-    intro E
-    rw [hm]
-    constructor
-    · rintro ⟨i,rfl⟩
-      obtain ⟨j,rfl⟩ := p.surjective i
-      exact ⟨j,rfl⟩
-    · rintro ⟨i,rfl⟩
-      exact ⟨p i,rfl⟩
-  have he (i : Fin 3) : Sym2.map e (port i) = Sym2.map (capMap L) (seam' i) :=
-    (hlabel i).trans (hstem (p i))
-  have hn := (cubic_order_at_h1 G hc hs).1
-  have hcOrder := cap_order_count L
-  have hdiff : G.edgeFinset.card = (capGraph G Lᶜ).edgeFinset.card + 3 := by
-    have h0 : 2*G.edgeFinset.card = 3*Fintype.card V := by
-      rw [← G.sum_degrees_eq_twice_card_edges]; simp [hc,Nat.mul_comm]
-    have h1 : 2*(capGraph G Lᶜ).edgeFinset.card =
-        3*Fintype.card (Option (Lᶜ : Set V)) := by
-      rw [← (capGraph G Lᶜ).sum_degrees_eq_twice_card_edges]; simp [hrCub,Nat.mul_comm]
-    omega
-  exact glue_triangle_K4_labeled G L pL pR q seam' seamCov e hLcom he hrCub (by omega)
-    hdiff ys hy cy byCost
 
 end H1Dispatch
 
@@ -6813,32 +6315,6 @@ theorem cubic_triangle_cap_geometry {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch
 
-namespace H1Dispatch
-open SimpleGraph Finset H1CapClosure
-
-theorem reduce_distinct_neighbor_triangle {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (X : Finset V)
-    [Fintype (Option (X : Set V))] [DecidableEq (Option (X : Set V))]
-    [DecidableRel (capGraph G (X : Set V)).Adj]
-    [Fintype (Option ((X : Set V)ᶜ : Set V))] [DecidableEq (Option ((X : Set V)ᶜ : Set V))]
-    [DecidableRel (capGraph G (X : Set V)ᶜ).Adj]
-    (hb : ∀ E ∈ G.edgeSet, ¬ G.IsBridge E) (hc : ∀ v, G.degree v=3)
-    (hs : G.edgeFinset.card < 30) (hx : G.IsNClique 3 X)
-    (hdist : ∀ y ∉ X, ∀ u v, u∈X → v∈X → G.Adj y u → G.Adj y v → u=v)
-    (solve : ∀ (W : Type) [Fintype W] [DecidableEq W] (H : SimpleGraph W) [DecidableRel H.Adj],
-      (∀ E ∈ H.edgeSet, ¬ H.IsBridge E) → (∀ a, H.degree a=3) →
-      H.edgeFinset.card < G.edgeFinset.card → NativeH1Cover H) :
-    NativeH1Cover G := by
-  obtain ⟨pL,q,h4,u,hu,v,hv,huv⟩ := cubic_triangle_cap_geometry G hc X hx
-  have pR : ∀ y ∈ ((X : Set V)ᶜ : Set V), ∀ a b,
-      a ∉ ((X : Set V)ᶜ : Set V) → b ∉ ((X : Set V)ᶜ : Set V) →
-      G.Adj y a → G.Adj y b → a=b := by
-    intro y hy a b ha hb
-    exact hdist y hy a b (by simpa using ha) (by simpa using hb)
-  exact reduce_distinct_triangle_three_pole G (X : Set V) hb hc hs q h4 pL pR u v hu hv huv solve
-
-end H1Dispatch
-
 namespace H1Prefix
 namespace FiveFive
 
@@ -6851,75 +6327,16 @@ def rings : List Edge :=
 def graph (p : List Nat) : List Edge :=
   rings ++ (List.range 5).zip (p.map (· + 5))
 
-def refGraph := graph [0,2,4,1,3]
-
 inductive Cert where
   | tait : List Nat → Cert
   | petersen : List Nat → Cert
 
-def query : List Nat → Option Cert
-  | [0,1,2,3,4] => some (.tait [1,2,1,2,4,1,2,1,2,4,2,4,4,4,1])
-  | [0,1,2,4,3] => some (.tait [1,2,1,4,2,2,1,2,4,1,4,4,4,2,1])
-  | [0,1,3,2,4] => some (.tait [1,2,1,2,4,1,2,1,2,4,2,4,4,4,1])
-  | [0,1,3,4,2] => some (.tait [1,2,4,1,2,2,1,2,4,1,4,4,1,2,4])
-  | [0,1,4,2,3] => some (.tait [1,2,1,4,2,2,1,4,2,1,4,4,4,2,1])
-  | [0,1,4,3,2] => some (.tait [1,2,1,4,2,1,2,4,1,2,4,4,4,2,1])
-  | [0,2,1,3,4] => some (.tait [1,2,1,2,4,1,2,1,2,4,2,4,4,4,1])
-  | [0,2,1,4,3] => some (.tait [1,2,1,4,2,2,1,2,4,1,4,4,4,2,1])
-  | [0,2,3,1,4] => some (.tait [1,2,1,2,4,1,2,1,2,4,2,4,4,4,1])
-  | [0,2,3,4,1] => some (.tait [1,2,1,2,4,4,2,1,2,1,2,4,4,4,1])
-  | [0,2,4,1,3] => some (.petersen [4,3,2,1,0,8,7,6,5,9])
-  | [0,2,4,3,1] => some (.tait [1,2,1,2,4,4,2,1,2,1,2,4,4,4,1])
-  | [0,3,1,2,4] => some (.tait [1,2,1,2,4,1,2,1,2,4,2,4,4,4,1])
-  | [0,3,1,4,2] => some (.petersen [4,3,2,1,0,8,9,5,6,7])
-  | [0,3,2,1,4] => some (.tait [1,2,1,2,4,1,2,1,2,4,2,4,4,4,1])
-  | [0,3,2,4,1] => some (.tait [1,2,1,2,4,4,2,1,2,1,2,4,4,4,1])
-  | [0,3,4,1,2] => some (.tait [1,2,1,4,2,1,4,2,1,2,4,4,4,2,1])
-  | [0,3,4,2,1] => some (.tait [1,2,1,2,4,4,2,1,2,1,2,4,4,4,1])
-  | [0,4,1,2,3] => some (.tait [1,2,1,4,2,2,1,4,2,1,4,4,4,2,1])
-  | [0,4,1,3,2] => some (.tait [1,2,1,4,2,1,2,4,1,2,4,4,4,2,1])
-  | [0,4,2,1,3] => some (.tait [1,2,4,1,2,1,4,2,1,2,4,4,1,2,4])
-  | [0,4,2,3,1] => some (.tait [1,2,1,2,4,4,2,1,2,1,2,4,4,4,1])
-  | [0,4,3,1,2] => some (.tait [1,2,1,4,2,1,4,2,1,2,4,4,4,2,1])
-  | [0,4,3,2,1] => some (.tait [1,2,1,2,4,4,2,1,2,1,2,4,4,4,1])
-  | _ => none
-
 def incident (v : Nat) (e : Edge) : Bool :=
   e.1 == v || e.2 == v
-
-def taitCheck (edges : List Edge) (c : List Nat) : Bool :=
-  c.length == edges.length &&
-  (List.range 10).all fun v =>
-    [1,2,4].all fun k =>
-      ((edges.zip c).filter fun ec => incident v ec.1 && ec.2 == k).length == 1
-
-def key (e : Edge) : Nat := 10 * min e.1 e.2 + max e.1 e.2
-
-def isoCheck (edges : List Edge) (p : List Nat) : Bool :=
-  p.length == 10 &&
-  (List.range 10).all (fun x => (p.filter (· == x)).length == 1) &&
-  let ep := edges.map (fun uv => (p[uv.1]!,p[uv.2]!))
-  let ref := refGraph.map key
-  ep.length == refGraph.length &&
-  ref.all (fun k => ((ep.map key).filter (· == k)).length == 1)
-
-def outcome (p : List Nat) : Bool :=
-  match query p with
-  | none => false
-  | some (.tait c) => taitCheck (graph p) c
-  | some (.petersen q) => isoCheck (graph p) q
 
 -- An independent input enumeration, not extracted from the certificate table.
 def tailPerms : List (List Nat) := [[1,2,3,4],[1,2,4,3],[1,3,2,4],[1,3,4,2],[1,4,2,3],[1,4,3,2],[2,1,3,4],[2,1,4,3],[2,3,1,4],[2,3,4,1],[2,4,1,3],[2,4,3,1],[3,1,2,4],[3,1,4,2],[3,2,1,4],[3,2,4,1],[3,4,1,2],[3,4,2,1],[4,1,2,3],[4,1,3,2],[4,2,1,3],[4,2,3,1],[4,3,1,2],[4,3,2,1]]
 
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
-theorem first_block : tailPerms.all (fun p => outcome (0 :: p)) = true := by
-  decide +kernel
-
-
-set_option maxHeartbeats 5000000 in
 private theorem permitted_digits (a b c d : Nat)
     (ha : a ∈ ([1,2,3,4] : List Nat)) (hb : b ∈ ([1,2,3,4] : List Nat))
     (hc : c ∈ ([1,2,3,4] : List Nat)) (hd : d ∈ ([1,2,3,4] : List Nat))
@@ -6951,8 +6368,6 @@ theorem explicit_permutation_complete (p : List Nat) (hp : p.Perm [1,2,3,4]) :
     · exact hp.nodup_iff.mpr (by decide)
   · simp at hl <;> omega
 
-
-
 def coversFor : List Nat → List Nat
   | [0,1,2,3,4] => [16218,31413]
   | [0,1,2,4,3] => [15802,24397]
@@ -6980,70 +6395,8 @@ def coversFor : List Nat → List Nat
   | [0,4,3,2,1] => [15738,31413]
   | _ => []
 
-def maskEdges (p : List Nat) (m : Nat) : List Edge :=
-  ((graph p).zipIdx.filter fun ei => m.testBit ei.2).map Prod.fst
-
-def coversCheck (p : List Nat) (ms : List Nat) : Bool :=
-  ((List.range (graph p).length).all fun i => ms.any (fun m => m.testBit i)) &&
-  (ms.all fun m => (List.range 10).all fun v =>
-    ((maskEdges p m).filter (incident v)).length % 2 == 0) &&
-  decide (((ms.map fun m => (maskEdges p m).length).sum) ≤ 21)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem mask_block : tailPerms.all (fun p => coversCheck (0::p) (coversFor (0::p))) = true := by
-  decide +kernel
-
-theorem mask_block_complete (p : List Nat) (hp : p.Perm [1,2,3,4]) :
-    coversCheck (0::p) (coversFor (0::p)) = true := by
-  exact List.all_eq_true.mp mask_block p (explicit_permutation_complete p hp)
-
-
-
-
 def render (p : List Nat) (m : Nat) : List Edge :=
   ((List.range (graph p).length).filter m.testBit).map (fun i => (graph p)[i]!)
-
-def renderCheck (p : List Nat) (ms : List Nat) : Bool :=
-  ((List.range (graph p).length).all fun i => ms.any fun m => m.testBit i) &&
-  ((ms.all fun m => (List.range 10).all fun v =>
-    ((render p m).filter (incident v)).length % 2 == 0) &&
-  decide (((ms.map fun m => (render p m).length).sum) ≤ 21))
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
-theorem rendered_block :
-    tailPerms.all (fun p => renderCheck (0::p) (coversFor (0::p))) = true := by
-  decide +kernel
-
-theorem render_sound (p : List Nat) (ms : List Nat) (h : renderCheck p ms = true) :
-    let cs := ms.map (render p)
-    (∀ i : Nat, i < (graph p).length → ∃ c ∈ cs, (graph p)[i]! ∈ c) ∧
-    (∀ c ∈ cs, ∀ v : Nat, v < 10 → (c.filter (incident v)).length % 2 = 0) ∧
-    (cs.map List.length).sum ≤ 21 := by
-  simp only [renderCheck, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨hc, he, hl⟩ := h
-  refine ⟨?_, ?_, ?_⟩
-  · intro i hi
-    have hir := List.mem_range.mpr hi
-    obtain ⟨m, hm, hb⟩ := List.any_eq_true.mp (List.all_eq_true.mp hc i hir)
-    refine ⟨render p m, List.mem_map.mpr ⟨m, hm, rfl⟩, ?_⟩
-    exact List.mem_map.mpr ⟨i, List.mem_filter.mpr ⟨hir, hb⟩, rfl⟩
-  · intro c hc' v hv
-    obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hc'
-    have hv' := List.mem_range.mpr hv
-    exact beq_iff_eq.mp (List.all_eq_true.mp (List.all_eq_true.mp he m hm) v hv')
-  · rw [List.map_map]
-    exact hl
-
-theorem normalized_graph_cert (p : List Nat) (hp : p.Perm [1,2,3,4]) :
-    ∃ cs : List (List Edge),
-      (∀ i : Nat, i < (graph (0::p)).length → ∃ c ∈ cs, (graph (0::p))[i]! ∈ c) ∧
-      (∀ c ∈ cs, ∀ v : Nat, v < 10 → (c.filter (incident v)).length % 2 = 0) ∧
-      (cs.map List.length).sum ≤ 21 := by
-  exact ⟨_, render_sound _ _ (List.all_eq_true.mp rendered_block p
-    (explicit_permutation_complete p hp))⟩
-
 
 end FiveFive
 end H1Prefix
@@ -7073,8 +6426,6 @@ def modelCheck (p : List Nat) : Bool :=
    decide (modelUnion p = modelEdges p)) &&
   decide (modelCost p ≤ 21)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem finiteModel_block : tailPerms.all modelCheck = true := by
   decide +kernel
 
@@ -7094,8 +6445,6 @@ theorem finiteModel_sound (p : List Nat) (hp : p.Perm [1,2,3,4]) :
   exact of_decide_eq_true (List.all_eq_true.mp hh.2 v (by simp))
 
 end H1Prefix.FiveFive
-
-
 
 namespace H1Prefix.CycleIndex
 
@@ -7353,8 +6702,6 @@ theorem normalized_original_adj {V : Type*} (G : SimpleGraph V) (e : TwoRings �
 
 end H1Prefix.FiveFive
 
-
-
 namespace H1Prefix.CycleIndex
 
 open SimpleGraph
@@ -7534,78 +6881,7 @@ theorem twoCycle_adj_union {V : Type*} [Finite V] {F : SimpleGraph V}
     · exact h.adj_sub
     · exact h.adj_sub
 
-theorem twoPentagonalComponents_normalize {V : Type*} [Finite V]
-    (G F : SimpleGraph V) {u v : V} (p : F.Walk u u) (q : F.Walk v v)
-    (hp : p.IsCycle) (hq : q.IsCycle) (hp5 : p.length = 5) (hq5 : q.length = 5)
-    (hd : Disjoint p.toSubgraph.verts q.toSubgraph.verts)
-    (hs : p.toSubgraph.verts ∪ q.toSubgraph.verts = Set.univ)
-    (hF : ∀ a, (F.neighborSet a).ncard = 2)
-    (mate : V → V) (hm : Function.Involutive mate)
-    (hnm : ∀ a, mate a ≠ a)
-    (hsep : ∀ a, ¬ F.Adj a (mate a))
-    (hdecomp : ∀ a b, G.Adj a b ↔ F.Adj a b ∨ mate a = b)
-    (htri : G.CliqueFree 3) :
-    ∃ (e : TwoRings ≃ V) (r : List Nat), r.Perm [1,2,3,4] ∧
-      ∀ x y, G.Adj (e x) (e y) ↔
-        ((vertexCode x, vertexCode y) ∈ graph (0 :: r) ∨
-         (vertexCode y, vertexCode x) ∈ graph (0 :: r)) := by
-  obtain ⟨e, _, _, he⟩ := orderedPentagonPair p q hp hq hp5 hq5 hd hs
-  have hfr (x y : TwoRings) : F.Adj (e x) (e y) ↔ pairRingAdj x y :=
-    (twoCycle_adj_union p q hp hq hs hF _ _).trans (he x y)
-  let f : TwoRings → TwoRings := fun x => e.symm (mate (e x))
-  have hf (x : TwoRings) : e (f x) = mate (e x) := e.apply_symm_apply _
-  have hfi : Function.Involutive f := by
-    intro x
-    apply e.injective
-    rw [hf (f x), hf x, hm]
-  have hfn (x : TwoRings) : f x ≠ x := by
-    intro h
-    exact hnm (e x) ((hf x).symm.trans (congrArg e h))
-  have hfa (x y : TwoRings) : G.Adj (e x) (e y) ↔ pairRingAdj x y ∨ f x = y := by
-    rw [hdecomp, hfr, ← hf]
-    exact or_congr Iff.rfl e.injective.eq_iff
-  have hnonring (x y : TwoRings) (hxy : f x = y) : ¬ pairRingAdj x y := by
-    intro h
-    have hh := (hfr x y).2 h
-    rw [← hxy, hf] at hh
-    exact hsep (e x) hh
-  have hforbid (x y z : TwoRings) (hxy : f x = y)
-      (hxz : pairRingAdj x z) (hyz : pairRingAdj y z) : False := by
-    have a := (hfa x y).2 (Or.inr hxy)
-    have b := (hfa x z).2 (Or.inl hxz)
-    have c := (hfa y z).2 (Or.inl hyz)
-    exact (G.isIndepSet_neighborSet_of_triangleFree htri (e z)) b.symm c.symm a.ne a
-  have hl (i : Fin 5) : ∃ j : Fin 5, f (.inl i) = .inr j := by
-    cases h : f (.inl i) with
-    | inl j =>
-      have hn : i ≠ j := by
-        intro hij
-        subst j
-        exact hfn _ h
-      obtain ⟨k, hik, hjk⟩ := pentagon_common_neighbor i j hn (hnonring _ _ h)
-      exact (hforbid (.inl i) (.inl j) (.inl k) h hik hjk).elim
-    | inr j => exact ⟨j, rfl⟩
-  have hr (i : Fin 5) : ∃ j : Fin 5, f (.inr i) = .inl j := by
-    cases h : f (.inr i) with
-    | inl j => exact ⟨j, rfl⟩
-    | inr j =>
-      have hn : i ≠ j := by
-        intro hij
-        subst j
-        exact hfn _ h
-      obtain ⟨k, hik, hjk⟩ := pentagon_common_neighbor i j hn (hnonring _ _ h)
-      exact (hforbid (.inr i) (.inr j) (.inr k) h hik hjk).elim
-  obtain ⟨m, hmat⟩ := crossingMatching_equiv f hfi hl hr
-  have ringEq (x y : TwoRings) : pairRingAdj x y ↔ ringsAdj x y := by
-    cases x <;> cases y <;> rfl
-  have hmatch (x y : TwoRings) : G.Adj (e x) (e y) ↔ matchedAdj m x y :=
-    (hfa x y).trans ((or_congr (ringEq x y) Iff.rfl).trans (hmat x y))
-  exact ⟨(normalizedLabel m).trans e, tailOf (normalizedMatching m),
-    normalized_original_adj G e m hmatch⟩
-
 end H1Prefix.FiveFive
-
-
 
 namespace H1EdgeTransport
 
@@ -7645,7 +6921,6 @@ theorem sum_card_map_edge {α β : Type*} (f : α ≃ β)
     ((ss.map (fun s => (s.map f.toEmbedding.sym2Map).card)).sum) =
       (ss.map Finset.card).sum := by
   simp only [Finset.card_map]
-
 
 end H1EdgeTransport
 
@@ -7703,7 +6978,6 @@ theorem model_mem {p : List Nat} (hp : p.Perm [1,2,3,4]) (x y : TwoRings) :
     · exact ⟨_,h,by simp [encodeFinEdge, encode_numberTwoRings]⟩
     · exact ⟨_,h,by simp [encodeFinEdge, encode_numberTwoRings, Sym2.eq_iff]⟩
 
-
 end H1Prefix.FiveFive
 
 namespace H1Prefix.FiveFive
@@ -7749,35 +7023,7 @@ theorem union_fold_map {α β : Type*} [DecidableEq α] [DecidableEq β]
   | cons s ss ih =>
     simp [ih, Finset.map_union]
 
-theorem even_witnesses_map {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (e : TwoRings ≃ V)
-    (p : List Nat) (hp : p.Perm [1,2,3,4])
-    (ha : ∀ x y, G.Adj (e x) (e y) ↔
-        ((vertexCode x, vertexCode y) ∈ graph (0::p) ∨
-         (vertexCode y, vertexCode x) ∈ graph (0::p))) :
-    G.edgeFinset.card = 15 ∧ ∃ ss : List (Finset (Sym2 V)),
-      (∀ S ∈ ss, S ⊆ G.edgeFinset ∧ ∀ v, Even (S.filter (v ∈ ·)).card) ∧
-      ss.foldr (· ∪ ·) ∅ = G.edgeFinset ∧ (ss.map Finset.card).sum ≤ 21 := by
-  obtain ⟨hc,hs,hu,hl⟩ := finiteModel_sound p hp
-  let f := reindexTwoRings e
-  have hg : (modelEdges p).map f.toEmbedding.sym2Map = G.edgeFinset :=
-    model_map_edges G e p hp ha
-  refine ⟨?_, (modelEvenSets p).map (fun S => S.map f.toEmbedding.sym2Map), ?_, ?_, ?_⟩
-  · rw [← hg, Finset.card_map, hc]
-  · intro S hS
-    obtain ⟨A,hA,rfl⟩ := List.mem_map.mp hS
-    obtain ⟨hsub,he⟩ := hs A hA
-    exact ⟨hg ▸ Finset.map_subset_map.mpr hsub, H1EdgeTransport.even_map_edge f A he⟩
-  · change ((modelEvenSets p).map
-      (fun S => S.map f.toEmbedding.sym2Map)).foldr (· ∪ ·) ∅ = G.edgeFinset
-    rw [union_fold_map]
-    exact congrArg (fun A => A.map f.toEmbedding.sym2Map) hu |>.trans hg
-  · rw [List.map_map]
-    exact (H1EdgeTransport.sum_card_map_edge f (modelEvenSets p)).trans_le hl
-
-
 end H1Prefix.FiveFive
-
 
 namespace H1Prefix.FiveFive
 open SimpleGraph Finset
@@ -7861,7 +7107,6 @@ theorem actual_two_rows_or_petersen {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Prefix.FiveFive
 
-
 namespace H1Prefix.FiveFive
 
 private def autoTable : List (List Nat) := [[0,1,2,3,4,5,6,7,8,9],[1,0,4,3,2,7,6,5,9,8],[2,1,0,4,3,9,8,7,6,5],[3,2,1,0,4,6,5,9,8,7],[4,0,1,2,3,8,9,5,6,7],[5,0,1,2,9,6,3,4,8,7],[6,3,2,1,7,5,0,4,8,9],[7,1,0,4,8,6,3,2,9,5],[8,4,0,1,7,9,2,3,6,5],[9,2,1,0,5,8,4,3,6,7]]
@@ -7893,7 +7138,6 @@ theorem petersen_reindex_root {V : Type*} (G : SimpleGraph V) (root : V)
     exact (hf _ _).trans (hadj a b)
 
 end H1Prefix.FiveFive
-
 
 namespace H1Prefix.FiveFive
 open SimpleGraph Finset
@@ -7990,7 +7234,6 @@ theorem petersen_root_222 {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGra
 
 end H1Prefix.FiveFive
 
-
 namespace H1Dispatch
 open SimpleGraph Finset H1CapClosure H1OrdinaryThreeCut H1Prefix.FiveFive
 
@@ -8049,7 +7292,6 @@ theorem glue_petersen_caps {V : Type*} [Fintype V] [DecidableEq V]
   exact ⟨rs,hrs,hcov,by omega⟩
 
 end H1Dispatch
-
 
 namespace H1CapClosure
 open SimpleGraph Finset
@@ -8126,7 +7368,6 @@ theorem capGraph_connected {V : Type*} (G : SimpleGraph V) (L : Set V)
   · exact Or.inl h
   · exact Or.inr ⟨h,x,y,hxy,rfl,rfl⟩
 end H1CapClosure
-
 
 namespace H1CapClosure
 open SimpleGraph Finset
@@ -8205,7 +7446,6 @@ theorem factor_triangle_exterior_distinct {V : Type*} [Fintype V] [DecidableEq V
   exact hi.injective (av'.trans bv'.symm)
 
 end H1Dispatch
-
 
 namespace H1Dispatch
 open SimpleGraph Finset H1CapClosure
@@ -8293,7 +7533,6 @@ theorem move_cut_vertex_cost {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open SimpleGraph Finset H1CapClosure
 
@@ -8378,7 +7617,6 @@ theorem cyclic_threecut_distinct_ports {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open SimpleGraph Finset H1CapClosure H1Prefix.CycleIndex
 
@@ -8433,7 +7671,6 @@ theorem cyclic_threecut_capped_size {V : Type*} [Fintype V] [DecidableEq V]
   omega
 
 end H1Dispatch
-
 
 namespace H1Dispatch
 open SimpleGraph Finset
@@ -8493,7 +7730,6 @@ theorem triangle_walk_support_is_clique {V : Type*} [DecidableEq V] (F : SimpleG
         | cons h p => simp at h3
 
 end H1Dispatch
-
 
 namespace H1Dispatch
 open SimpleGraph Finset
@@ -8566,7 +7802,6 @@ theorem sorted_factor_rings {V : Type*} [Fintype V] [DecidableEq V]
     simpa [cs,Function.comp_def,Finset.sum_map_toList,hn] using (H1RootedEligibility.component_card_sum F)
 
 end H1Dispatch
-
 
 namespace H1CapClosure
 open SimpleGraph Finset H1OrdinaryThreeCut
@@ -8716,7 +7951,6 @@ theorem glue_two_even_pairs {V : Type u} [Fintype V] [DecidableEq V]
 
 end H1CapClosure
 
-
 namespace H1Dispatch.K4
 open SimpleGraph Finset
 theorem transportK4_pair {V : Type*} [Fintype V] [DecidableEq V]
@@ -8782,7 +8016,6 @@ theorem transportK4_pair {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch.K4
 
-
 namespace H1Dispatch
 open SimpleGraph Finset H1OrdinaryThreeCut H1CapClosure
 
@@ -8805,7 +8038,6 @@ theorem exact_112_or_222 (τ : Fin 3 → Nat)
   · refine Or.inl ⟨1,?_⟩; intro i; fin_cases i <;> simp_all
   · refine Or.inl ⟨2,?_⟩; intro i; fin_cases i <;> simp_all
   · refine Or.inr ?_; intro i; fin_cases i <;> simp_all
-
 
 end H1Dispatch
 
@@ -8902,7 +8134,6 @@ theorem expand_Tait_triangle {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch
 
-
 namespace H1RootedEligibility
 open Finset
 
@@ -8952,7 +8183,6 @@ theorem tait_112_rows {V : Type*} [Fintype V] [DecidableEq V]
     omega
 
 end H1RootedEligibility
-
 
 namespace H1Dispatch
 open SimpleGraph Finset H1RootedEligibility H1OrdinaryThreeCut H1Dispatch.K4
@@ -9052,7 +8282,6 @@ theorem actual_tait_112_at {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open SimpleGraph Finset H1CapClosure H1OrdinaryThreeCut
 theorem glue_actual_222_shores {V : Type*} [Fintype V] [DecidableEq V]
@@ -9108,7 +8337,6 @@ theorem glue_actual_222_shores {V : Type*} [Fintype V] [DecidableEq V]
   rw [LB] at hbill
   exact ⟨rs,hrs,hcov,by omega⟩
 end H1Dispatch
-
 
 namespace H1Dispatch
 open SimpleGraph Finset H1OrdinaryThreeCut H1CapClosure
@@ -9210,7 +8438,6 @@ theorem glue_small_tait_to_any_capped_cover {V : Type*} [Fintype V] [DecidableEq
       hn.symm hsize hG
 
 end H1Dispatch
-
 
 namespace H1Dispatch
 open SimpleGraph Finset H1CapClosure
@@ -9373,10 +8600,7 @@ theorem twoPentagonalComponents_normalize_rooted {V : Type*} [Finite V]
   exact ⟨(normalizedLabel m).trans e, tailOf (normalizedMatching m),
     normalized_original_adj G e m hmatch⟩
 
-
-
 end H1Prefix.FiveFive
-
 
 -- H1Actual3CutFinal
 
@@ -9495,7 +8719,6 @@ end H1Dispatch
 namespace H1Dispatch
 open SimpleGraph Finset H1CapClosure H1Prefix.FiveFive H1OrdinaryThreeCut
 
-set_option maxHeartbeats 2000000 in
 theorem reduce_actual_cyclic_threecut {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
     [Fintype (Option L)] [DecidableEq (Option L)] [DecidableRel (capGraph G L).Adj]
@@ -9641,7 +8864,6 @@ theorem reduce_actual_cyclic_threecut_verified {V : Type} [Fintype V] [Decidable
   · exact solve
 
 end H1Dispatch
-
 
 open SimpleGraph
 private theorem actual_cross_eq {V : Type} (G : SimpleGraph V) (L : Set V) :
