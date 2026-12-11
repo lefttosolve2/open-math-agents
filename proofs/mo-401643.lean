@@ -51,32 +51,6 @@ end OMA.Aux401643
 
 open CategoryTheory OMA.Aux401643 in
 theorem OMA.solution : type_of% @OMA.S_mo_401643.main := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rintro ⟨F, ⟨hF⟩⟩
-    rcases exists_hom (F.obj (RingCat.of (ULift (ZMod 2)))) (F.obj (RingCat.of (ULift (ZMod 3))))
-      with h | h
-    · obtain ⟨g⟩ := h
-      exact no23 (hF.preimage g).hom
-    · obtain ⟨g⟩ := h
-      exact no32 (hF.preimage g).hom
-  · rintro ⟨F, ⟨hF⟩⟩
-    rcases exists_hom (F.obj (SemiRingCat.of (ULift (ZMod 2))))
-      (F.obj (SemiRingCat.of (ULift (ZMod 3)))) with h | h
-    · obtain ⟨g⟩ := h
-      exact no23 (hF.preimage g).hom
-    · obtain ⟨g⟩ := h
-      exact no32 (hF.preimage g).hom
-  · rintro ⟨F, ⟨hF⟩⟩
-    rcases exists_hom (F.obj (CommRingCat.of (ULift (ZMod 2))))
-      (F.obj (CommRingCat.of (ULift (ZMod 3)))) with h | h
-    · obtain ⟨g⟩ := h
-      exact no23 (hF.preimage g).hom
-    · obtain ⟨g⟩ := h
-      exact no32 (hF.preimage g).hom
-  · rintro ⟨F, ⟨hF⟩⟩
-    rcases exists_hom (F.obj (CommSemiRingCat.of (ULift (ZMod 2))))
-      (F.obj (CommSemiRingCat.of (ULift (ZMod 3)))) with h | h
-    · obtain ⟨g⟩ := h
-      exact no23 (hF.preimage g).hom
-    · obtain ⟨g⟩ := h
-      exact no32 (hF.preimage g).hom
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rintro ⟨F, ⟨hF⟩⟩ <;>
+  rcases exists_hom (F.obj (.of (ULift (ZMod 2)))) (F.obj (.of (ULift (ZMod 3)))) with ⟨⟨g⟩⟩ | ⟨⟨g⟩⟩
+  all_goals first | exact no23 (hF.preimage g).hom | exact no32 (hF.preimage g).hom
