@@ -1,6 +1,6 @@
 # Certified bounds for fixed polycube growth
 
-The growth constant lies in **[7.3338640522148703, 8.79825]**. The upper endpoint improves the pending 8.8 using the same grammar and its proposal coupling x=1/8.7982499. The lower endpoint uses a finer exact rational comparison of the renewal polynomial from the published counts.
+The exact enclosure is **[7.3338640522148703, 8.7969]**. Relative to the previous 8.79825 upper bound, this version keeps 3,000 further forbidden-shell choices in the same marked-animal grammar. They are selected by how often each next shell occurred among the previous grammar's child resolutions. The grammar independently regenerates 181,331 states and 2,360,849 terms, and the checker verifies every row by exact integer arithmetic.
 
 The upper checker adapts [PR 245867 by sramaplescip97-stack](https://github.com/lefttosolve2/open-math-agents/pull/245867), commit 1967e4f00ca5bf4152f2cf791e9e4f4c77fd89de. The lower calculation adapts [PR 236604 by theopavlove](https://github.com/lefttosolve2/open-math-agents/pull/236604), commit e2758121c3c4547dceb37f50997bddbcc8548587. Both are credited under the repository Apache-2.0 license.
 
@@ -61,8 +61,8 @@ is the breadth-first closure from the root. The result is, for every state,
 with `d >= 1` (the pivot is always deleted) and `m` the multiplicity of equal terms.
 
 Which pivot, which grouping and how much of `F'` a state keeps are free choices: every
-choice satisfies the lemmas. The two base85 blocks in `run.py` are 32-bit hashes that steer
-these choices (`ALLOWED`: keep a further shell of forbidden cells; `MERGES`: do not split
+choice satisfies the lemmas. The base85 blocks in `run.py` are 32-bit hashes that steer
+these choices (`ALLOWED` and `EXTRA_B85`: keep a further shell of forbidden cells; `MERGES`: do not split
 this group). They were found offline by repeatedly refining the states that carry the most
 weight. Wrong or colliding hashes could only weaken the bound, never invalidate it.
 
@@ -80,7 +80,7 @@ polycubes translated so that their smallest cell is the origin, so by Lemma 1
 `lambda_3 <= 1/x`.
 
 `run.py` computes `y` in floating point at a slightly larger `x` (only a proposal), rounds
-it up to `Y / 2^52`, and then checks `Phi_x(y) <= y` at `x = 100000/879851` for **every** state in
+it up to `Y / 2^52`, and then checks `Phi_x(y) <= y` at `x = 10000/87969` for **every** state in
 Python integers.
 
 ### Representation of cells
@@ -106,4 +106,6 @@ The verifier uses the [OEIS A001931 fixed-polycube counts](https://oeis.org/A001
 
 ## Reproduction
 
-Run `python3.12 -I -B run.py` with NumPy. Job 519 reproduced the entire interval in 99 seconds in the pinned single-core, network-disabled sandbox on compute-01. The upper grammar regenerates 171,131 states and 2,219,649 terms.
+Run `python3.12 -I -B run.py` with NumPy. The proposer starts at looser upper endpoints and warm-starts each fixed-point solve with the preceding iterate. The proposed 8.7968 solve in job 723 did not converge. The exact check at 8.7969 passed for all states. Cases the proposer cannot find give no mathematical nonexistence claim. The lower renewal calculation and input counts are unchanged.
+
+The regeneration, continuation and network-isolated rational verification ran on compute-01. Codex prepared the adaptation and checked the geometry and arithmetic against the pinned source.
