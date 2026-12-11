@@ -1,0 +1,11 @@
+{
+  "id": "restricted-graphical-stirling-monotonicity",
+  "title": "Yaqubi–Mirzavaziri's monotonicity conjecture for restricted graphical Stirling numbers",
+  "statement": "Label the vertices of a finite simple graph G of order n by 1 through n. A graphical cycle partition consists of singleton vertices, edge blocks, and oriented simple cycles, and contains each vertex once. Let the r-restricted count be the number of partitions into exactly k such blocks in which vertices 1 through r lie in distinct blocks. For every k from 1 through n, the counts form a nonincreasing sequence as r goes from 1 through k.",
+  "why_open": "The displayed weak inequalities are posed as Conjecture 6.3. The nesting of the sets of distinguished vertices gives an inclusion of the counted families and identifies precisely when the count drops.",
+  "references": ["https://arxiv.org/html/2602.02046#S6", "https://arxiv.org/html/2602.02046#S4"],
+  "fields": ["Graph Theory", "Combinatorics"],
+  "proposer": "JJYYY-JJY",
+  "authors": ["Daniel Yaqubi", "Madjid Mirzavaziri"],
+  "year": 2026
+}
