@@ -1,6 +1,185 @@
 import OMAReductions.R_oeis_a398768_R1_H2_R1_H2_R1
 import Mathlib.NumberTheory.Multiplicity
 
+namespace TwoNines
+
+private def bitsValue (digits : List ℕ) : ℕ :=
+  Nat.ofDigits 10 (digits.map fun d => if d = 9 then 1 else 0)
+
+private def repunit (n : ℕ) : ℕ := Nat.ofDigits 10 (List.replicate n 1)
+
+private theorem normalizeDigits (ds : List ℕ) (h : ∀ a ∈ ds, a = 3 ∨ a = 9) :
+    ds.sum = 3 * (ds.length + 2 * ds.count 9) ∧
+    ds.prod = 3 ^ (ds.length + ds.count 9) ∧
+    Nat.ofDigits 10 ds = 3 * (repunit ds.length + 2 * bitsValue ds) := by
+  induction ds with
+  | nil => simp [repunit, bitsValue]
+  | cons d l ih =>
+    obtain ⟨hs, hp, hv⟩ := ih (fun a ha => h a (List.mem_cons_of_mem _ ha))
+    rcases h d (by simp) with rfl | rfl
+    · have hcount : (3 :: l).count 9 = l.count 9 := by simp
+      simp only [List.sum_cons, List.prod_cons, List.length_cons, hs, hp, hcount]
+      refine ⟨by ring, ?_, ?_⟩
+      · rw [show l.length+1+l.count 9 = l.length+l.count 9+1 by omega, pow_succ']
+      · simp only [repunit, bitsValue, List.replicate_succ, List.map_cons,
+          Nat.ofDigits_cons, show ¬ (3 : ℕ) = 9 by decide, if_false] at hv ⊢
+        rw [hv]
+        ring
+    · have hcount : (9 :: l).count 9 = l.count 9 + 1 := by simp
+      simp only [List.sum_cons, List.prod_cons, List.length_cons, hs, hp, hcount]
+      refine ⟨by ring, ?_, ?_⟩
+      · rw [show l.length+1+(l.count 9+1) = l.length+l.count 9+2 by omega,
+          pow_add (3 : ℕ) (l.length+l.count 9) 2]
+        norm_num [mul_comm]
+      · simp only [repunit, bitsValue, List.replicate_succ, List.map_cons,
+          Nat.ofDigits_cons, if_true] at hv ⊢
+        rw [hv]
+        ring
+
+private theorem onePosition (ds : List ℕ) (hcount : ds.count 9 = 1) :
+    ∃ i < ds.length, bitsValue ds = 10 ^ i := by
+  induction ds with
+  | nil => simp at hcount
+  | cons d l ih =>
+    by_cases hd : d = 9
+    · subst d
+      have hl : l.count 9 = 0 := by simpa using hcount
+      have hm : l.map (fun t => if t = 9 then 1 else 0) = List.replicate l.length 0 := by
+        have aux : ∀ x ∈ l.map (fun t => if t = 9 then 1 else 0), x = 0 := by
+          intro x hx
+          obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hx
+          have ht' : t ≠ 9 := fun h => List.count_eq_zero.mp hl (h ▸ ht)
+          simp [ht']
+        simpa only [List.length_map] using List.eq_replicate_of_mem aux
+      refine ⟨0, by simp, ?_⟩
+      simp [bitsValue, Nat.ofDigits_cons, hm, Nat.ofDigits_replicate_zero]
+    · have hl : l.count 9 = 1 := by simpa [List.count_cons, hd] using hcount
+      obtain ⟨i, hi, he⟩ := ih hl
+      refine ⟨i+1, by simp [hi], ?_⟩
+      change Nat.ofDigits 10 ((if d = 9 then 1 else 0) :: _) = _
+      rw [if_neg hd, Nat.ofDigits_cons, zero_add, show Nat.ofDigits 10 _ = bitsValue l from rfl, he, pow_succ']
+
+private theorem twoPositions (ds : List ℕ) (hcount : ds.count 9 = 2) :
+    ∃ i j : ℕ, i < j ∧ j < ds.length ∧ bitsValue ds = 10 ^ i + 10 ^ j := by
+  induction ds with
+  | nil => simp at hcount
+  | cons d l ih =>
+    by_cases hd : d = 9
+    · subst d
+      have hl : l.count 9 = 1 := by simpa using hcount
+      obtain ⟨i, hi, he⟩ := onePosition l hl
+      refine ⟨0, i+1, by omega, by simp [hi], ?_⟩
+      change Nat.ofDigits 10 ((if (9 : ℕ) = 9 then 1 else 0) :: _) = _
+      rw [if_pos rfl, Nat.ofDigits_cons, show Nat.ofDigits 10 _ = bitsValue l from rfl, he, pow_succ', pow_zero]
+    · have hl : l.count 9 = 2 := by simpa [List.count_cons, hd] using hcount
+      obtain ⟨i, j, hi, hj, he⟩ := ih hl
+      refine ⟨i+1, j+1, by omega, by simp [hj], ?_⟩
+      change Nat.ofDigits 10 ((if d = 9 then 1 else 0) :: _) = _
+      rw [if_neg hd, Nat.ofDigits_cons, zero_add, show Nat.ofDigits 10 _ = bitsValue l from rfl,
+        he, pow_succ', pow_succ', mul_add]
+
+theorem necessaryCondition (ds : List ℕ) (h : ∀ a ∈ ds, a = 3 ∨ a = 9)
+    (hcount : ds.count 9 = 2) (hdiv : ds.prod * ds.sum ∣ Nat.ofDigits 10 ds) :
+    ∃ i j : ℕ, i < j ∧ j < ds.length ∧
+      3 ^ (ds.length + 2) * (ds.length + 4) ∣ repunit ds.length + 2 * (10 ^ i + 10 ^ j) := by
+  obtain ⟨hs,hp,hv⟩ := normalizeDigits ds h
+  obtain ⟨i,j,hi,hj,he⟩ := twoPositions ds hcount
+  have hdiv' := hdiv
+  rw [hs, hp, hv, hcount, he] at hdiv'
+  exact ⟨i, j, hi, hj, Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < (3 : ℕ)) (by simpa only [mul_left_comm] using hdiv')⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem positions23 (i j : Fin 23) (hij : i.val < j.val) :
+    (repunit 23 + 2 * (10 ^ i.val + 10 ^ j.val)) % (3^10) ≠ 0 := by
+  have repMod : repunit 23 % (3^10) = 33485 := by decide +kernel
+  have check : ∀ a b : Fin 23, a.val < b.val →
+      (33485 + 2 * (10 ^ a.val + 10 ^ b.val)) % (3^10) ≠ 0 := by decide +kernel
+  rw [Nat.add_mod, repMod, Nat.add_mod_mod]
+  exact check i j hij
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem positions41 (i j : Fin 41) (hij : i.val < j.val) :
+    (repunit 41 + 2 * (10 ^ i.val + 10 ^ j.val)) % (3^10) ≠ 0 := by
+  have repMod : repunit 41 % (3^10) = 25970 := by decide +kernel
+  have check : ∀ a b : Fin 41, a.val < b.val →
+      (25970 + 2 * (10 ^ a.val + 10 ^ b.val)) % (3^10) ≠ 0 := by decide +kernel
+  rw [Nat.add_mod, repMod, Nat.add_mod_mod]
+  exact check i j hij
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem positions59 (i j : Fin 59) (hij : i.val < j.val) :
+    (repunit 59 + 2 * (10 ^ i.val + 10 ^ j.val)) % (3^10) ≠ 0 := by
+  have repMod : repunit 59 % (3^10) = 47615 := by decide +kernel
+  have check : ∀ a b : Fin 59, a.val < b.val →
+      (47615 + 2 * (10 ^ a.val + 10 ^ b.val)) % (3^10) ≠ 0 := by decide +kernel
+  rw [Nat.add_mod, repMod, Nat.add_mod_mod]
+  exact check i j hij
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem positions77 (i j : Fin 77) (hij : i.val < j.val) :
+    (repunit 77 + 2 * (10 ^ i.val + 10 ^ j.val)) % (3^10) ≠ 0 := by
+  have repMod : repunit 77 % (3^10) = 39371 := by decide +kernel
+  have check : ∀ a b : Fin 77, a.val < b.val →
+      (39371 + 2 * (10 ^ a.val + 10 ^ b.val)) % (3^10) ≠ 0 := by decide +kernel
+  rw [Nat.add_mod, repMod, Nat.add_mod_mod]
+  exact check i j hij
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem positions95 (i j : Fin 95) (hij : i.val < j.val) :
+    (repunit 95 + 2 * (10 ^ i.val + 10 ^ j.val)) % (3^10) ≠ 0 := by
+  have repMod : repunit 95 % (3^10) = 1238 := by decide +kernel
+  have check : ∀ a b : Fin 95, a.val < b.val →
+      (1238 + 2 * (10 ^ a.val + 10 ^ b.val)) % (3^10) ≠ 0 := by decide +kernel
+  rw [Nat.add_mod, repMod, Nat.add_mod_mod]
+  exact check i j hij
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem positions113 (i j : Fin 113) (hij : i.val < j.val) :
+    (repunit 113 + 2 * (10 ^ i.val + 10 ^ j.val)) % (3^10) ≠ 0 := by
+  have repMod : repunit 113 % (3^10) = 51314 := by decide +kernel
+  have check : ∀ a b : Fin 113, a.val < b.val →
+      (51314 + 2 * (10 ^ a.val + 10 ^ b.val)) % (3^10) ≠ 0 := by decide +kernel
+  rw [Nat.add_mod, repMod, Nat.add_mod_mod]
+  exact check i j hij
+
+private theorem boundedPositions (n i j : ℕ) (hlo : 17 ≤ n) (hhi : n < 131)
+    (hres : n % 18 = 5) (hij : i < j) (hj : j < n) :
+    (repunit n + 2 * (10 ^ i + 10 ^ j)) % (3^10) ≠ 0 := by
+  have hi : i < n := by omega
+  have hcases : n = 23 ∨ n = 41 ∨ n = 59 ∨ n = 77 ∨ n = 95 ∨ n = 113 := by omega
+  rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact positions23 ⟨i, hi⟩ ⟨j, hj⟩ hij
+  · exact positions41 ⟨i, hi⟩ ⟨j, hj⟩ hij
+  · exact positions59 ⟨i, hi⟩ ⟨j, hj⟩ hij
+  · exact positions77 ⟨i, hi⟩ ⟨j, hj⟩ hij
+  · exact positions95 ⟨i, hi⟩ ⟨j, hj⟩ hij
+  · exact positions113 ⟨i, hi⟩ ⟨j, hj⟩ hij
+
+theorem ruledOutTwoNines (ds : List ℕ) (h : ∀ a ∈ ds, a = 3 ∨ a = 9)
+    (hcount : ds.count 9 = 2) (hlo : 17 ≤ ds.length) (hhi : ds.length < 131)
+    (hodd : Odd ds.length) (hs : 27 ∣ ds.sum) :
+    ¬ ds.prod * ds.sum ∣ Nat.ofDigits 10 ds := by
+  intro hdiv
+  have hsum := (normalizeDigits ds h).1
+  rw [hcount] at hsum
+  have hres : ds.length % 18 = 5 := by
+    obtain ⟨a, ha⟩ := hs
+    obtain ⟨b, hb⟩ := hodd
+    omega
+  obtain ⟨i,j,hij,hj,hd⟩ := necessaryCondition ds h hcount hdiv
+  have hpower : 3^10 ∣ 3^(ds.length+2) := pow_dvd_pow _ (by omega)
+  have hfinal := (dvd_mul_of_dvd_left hpower (ds.length+4)).trans hd
+  exact boundedPositions _ _ _ hlo hhi hres hij hj (Nat.mod_eq_zero_of_dvd hfinal)
+
+end TwoNines
+
+
 namespace OMA.R_oeis_a398768_R1_H2_R1_H2_R1_H1_R1
 
 private lemma mod27_of_ternary_digits (l : List ℕ) (h : ∀ d ∈ l, 3 ∣ d) :
@@ -312,6 +491,7 @@ def H2 : Prop := ∀ k : ℕ,
   (∀ d ∈ Nat.digits 10 k, d = 3 ∨ d = 9) →
   Odd (Nat.digits 10 k).length → 17 ≤ (Nat.digits 10 k).length →
   3 ≤ (Nat.digits 10 k).count 3 → 2 ≤ (Nat.digits 10 k).count 9 →
+  (131 ≤ (Nat.digits 10 k).length ∨ 3 ≤ (Nat.digits 10 k).count 9) →
   27 ∣ (Nat.digits 10 k).sum →
   81 ∣ (((Nat.digits 10 k).zipIdx).map (fun p => (1 + 9 * p.2) * p.1)).sum →
   ¬ (Nat.digits 10 k).prod * (Nat.digits 10 k).sum ∣ k
@@ -355,7 +535,16 @@ theorem main : H1 → H2 → OMA.R_oeis_a398768_R1_H2_R1_H2_R1.H1 := by
           have hp : 3 ^ 4 ∣ 3 ^ ds.length := pow_dvd_pow _ (by omega)
           exact hp.trans ((power_three_dvd_digit_prod ds hThree).trans hProd)
         have hCountTwo : 2 ≤ ds.count 9 := by omega
-        exact hMany k hd hOdd hLen hCount3 hCountTwo hSum (positional_dvd81 k hk81) hCounter
+        have hremain : 131 ≤ ds.length ∨ 3 ≤ ds.count 9 := by
+          by_cases hLong : 131 ≤ ds.length
+          · exact Or.inl hLong
+          right
+          by_contra! hCountSmall
+          have hTwo : ds.count 9 = 2 := by omega
+          have hkDigits : Nat.ofDigits 10 ds = k := Nat.ofDigits_digits _ _
+          exact TwoNines.ruledOutTwoNines ds hd hTwo hLen (lt_of_not_ge hLong) hOdd hSum
+            (hkDigits.symm ▸ hCounter)
+        exact hMany k hd hOdd hLen hCount3 hCountTwo hremain hSum (positional_dvd81 k hk81) hCounter
     · apply repeatedDigitNotDvd k 3 hPos (by decide) (by decide) _ hCounter
       intro d h
       exact (hd d h).resolve_right (fun he => h9 (he ▸ h))
