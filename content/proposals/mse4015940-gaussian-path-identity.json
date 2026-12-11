@@ -1,0 +1,18 @@
+{
+  "id": "mse4015940-gaussian-path-identity",
+  "title": "Does the Gaussian line-integral identity hold for curved Euclidean paths?",
+  "statement": "Let $(x(s),y(s))$ be a path in the Euclidean plane, starting at $(0,0)$, with arc-length parameter $s$ ranging from zero to infinity. Suppose the coordinate derivatives are positive and each coordinate gives a bijection of the positive half-line onto itself. Write $s_x$ and $s_y$ for the inverses of the two coordinate functions.\n\nIs the proposed identity\n$$\n\\left(\\int_0^\\infty e^{-\\alpha s^2}\\,ds\\right)^2\n=\\left(\\int_0^\\infty e^{-\\alpha s_x(t)^2}\\,dt\\right)^2\n +\\left(\\int_0^\\infty e^{-\\alpha s_y(t)^2}\\,dt\\right)^2\n$$\ntrue for all such paths and all $\\alpha>0$? This is the case of the original conjecture for two globally increasing coordinates and the flat metric $ds^2=dx^2+dy^2$.",
+  "why_open": "The source conjectures the line-integral identity and verifies it for a straight line. Its comments discuss the coordinate assumptions without answering the identity for curved Euclidean paths.",
+  "references": [
+    "https://math.stackexchange.com/questions/4015940/conjecture-of-differential-geometry-line-element-identity"
+  ],
+  "fields": [
+    "Geometry",
+    "Analysis"
+  ],
+  "authors": [
+    "More Anonymous"
+  ],
+  "proposer": "JJYYY-JJY",
+  "year": 2021
+}
