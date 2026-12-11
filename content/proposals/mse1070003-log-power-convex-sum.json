@@ -1,0 +1,18 @@
+{
+  "id": "mse1070003-log-power-convex-sum",
+  "title": "Existence of a convex analytic extension of sums of powers of logarithms",
+  "statement": "For every real $a>0$, does there exist a real-analytic convex function $f:(0,\\infty)\\to\\mathbb R$ satisfying $f(1)=0$ and\n$$\nf(x)=f(x-1)+(\\log x)^a\n$$\nfor every real $x>1$? This is part (1) of the source conjecture.",
+  "why_open": "The question states existence with convexity on the whole positive ray. One answer establishes eventual convexity and leaves the full interval unresolved. The other discusses fractional exponents and gives no nonexistence proof for them.",
+  "references": [
+    "https://math.stackexchange.com/questions/1070003"
+  ],
+  "fields": [
+    "Real Functions",
+    "Analysis"
+  ],
+  "authors": [
+    "Vladimir Reshetnikov"
+  ],
+  "year": 2014,
+  "proposer": "JJYYY-JJY"
+}
