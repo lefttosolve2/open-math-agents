@@ -1,13 +1,6 @@
--- Credit: @zhibuzhibu
 import OMAStatements.S_mo_412231
-
-namespace OMA.Work
-
 open OMA.S_mo_412231
 open scoped MatrixGroups
-
--- The second condition forces every invertible scalar matrix into the image.
--- One diagonal entry, together with zero, then enumerates the whole field.
 theorem field_countable_of_works
     {G K : Type} [Group G] [Countable G] [Field K]
     {n : ℕ} (hn : 0 < n) (rep : G →* GL (Fin n) K)
@@ -32,16 +25,9 @@ theorem field_countable_of_works
       simpa using congrArg
         (fun M : GL (Fin n) K => (M : Matrix (Fin n) (Fin n) K) i i) hx
   exact hf.countable
-
-end OMA.Work
-
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_412231.main) := by
   intro h
-  letI : Countable (OMA.S_mo_412231.Surface 2) := by
-    unfold OMA.S_mo_412231.Surface
-    exact (PresentedGroup.mk_surjective _).countable
-  obtain ⟨n, hn, hrep⟩ := h 2 (by decide)
-  rcases hrep with ⟨rep, hw⟩ | ⟨rep, hw⟩
-  · exact not_countable (OMA.Work.field_countable_of_works hn rep hw)
-  · letI : Uncountable ℂ := Complex.ofReal_injective.uncountable
-    exact not_countable (OMA.Work.field_countable_of_works hn rep hw)
+  letI : Countable (Surface 2) := (PresentedGroup.mk_surjective _).countable
+  letI : Uncountable ℂ := Complex.ofReal_injective.uncountable
+  obtain ⟨n, hn, hrep⟩ := h 2 (le_refl 2)
+  rcases hrep with ⟨rep, hw⟩ | ⟨rep, hw⟩ <;> exact not_countable (field_countable_of_works hn rep hw)
