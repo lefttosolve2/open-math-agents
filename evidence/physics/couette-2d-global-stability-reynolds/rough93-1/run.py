@@ -10,7 +10,7 @@ from functools import lru_cache
 from math import isqrt
 
 
-REYNOLDS = "307"
+REYNOLDS = "309.5"
 STAGES = ((('0.385526233528',
    '0.170799572022',
    '-0.140632949294',
