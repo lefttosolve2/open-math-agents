@@ -60,19 +60,14 @@ theorem Gs_lazy : ∀ k, ∀ s ∈ Gs k, IsLazy s
         · exact Gs_lazy k t ht
         · exact Gs_lazy (k+1) t ht
       refine ⟨?_, ?_⟩
-      · intro i hi
-        rcases mem_insert.1 hi with rfl | hi
-        · omega
-        · exact (hinv i hi).1
+      · grind
       · intro i hi2 hi hi1 j hj
         have hne : i ≠ k + 2 := fun e => hi (e ▸ mem_insert_self _ _)
         have hne1 : i + 1 ≠ k + 2 := fun e => hi1 (e ▸ mem_insert_self _ _)
         have hit : i ∉ t := fun e => hi (mem_insert_of_mem e)
         have hit1 : i + 1 ∉ t := fun e => hi1 (mem_insert_of_mem e)
         by_cases hik : k + 2 < i
-        · rcases mem_insert.1 hj with rfl | hj
-          · exact hik
-          · have := hinv j hj; omega
+        · grind
         · exfalso
           have hik' : i ≤ k := by omega
           rcases ht with ht | ht
@@ -123,31 +118,18 @@ theorem lazy_mem (s : Finset ℕ) : IsLazy s → ∃ k, s ∈ Gs k := by
       intro i hi2 hi hi1 j hj
       by_contra hji
       have hja := hlt j hj
-      have hia : i ∉ insert a s := by
-        simp only [mem_insert, hi, or_false]; omega
-      have hi1a : i + 1 ∉ insert a s := by
-        simp only [mem_insert, hi1, or_false]; intro e
-        have : j = i := by omega
-        exact hi (this ▸ hj)
+      have hia : i ∉ insert a s := by grind
+      have hi1a : i + 1 ∉ insert a s := by grind
       have := hl.2 i hi2 hia hi1a a (mem_insert_self _ _); omega
     obtain ⟨k, hk⟩ := ih hs
     have hinv := Gs_inv k s hk
     have hk0 : k ≠ 0 := by rintro rfl; simp [Gs] at hk
     have ha2 := hl.1 a (mem_insert_self _ _)
-    have hak : k < a := by
-      by_cases h2 : 2 ≤ k
-      · exact hlt k (hinv.2 h2)
-      · omega
+    have hak : k < a := by grind
     have hak2 : a ≤ k + 2 := by
       by_contra hc
-      have h1 : k + 1 ∉ insert a s := by
-        simp only [mem_insert, not_or]
-        refine ⟨by omega, fun h => ?_⟩
-        have := (hinv.1 _ h).2; omega
-      have h2 : k + 1 + 1 ∉ insert a s := by
-        simp only [mem_insert, not_or]
-        refine ⟨by omega, fun h => ?_⟩
-        have := (hinv.1 _ h).2; omega
+      have h1 : k + 1 ∉ insert a s := by grind
+      have h2 : k + 1 + 1 ∉ insert a s := by grind
       have := hl.2 (k+1) (by omega) h1 h2 a (mem_insert_self _ _); omega
     rcases (by omega : a = k + 1 ∨ a = k + 2) with rfl | rfl
     · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0

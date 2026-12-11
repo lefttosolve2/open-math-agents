@@ -11,11 +11,7 @@ private def toComplex : RatI →+* ℂ where
       simp
     · change ((0 : ℚ) : ℝ) = 0
       simp
-  map_mul' x y := by
-    apply Complex.ext
-    · simp [Complex.mul_re]
-      ring
-    · simp [Complex.mul_im]
+  map_mul' x y := by aesop
   map_zero' := by
     apply Complex.ext <;> simp
   map_add' x y := by
@@ -45,8 +41,7 @@ private lemma continuous_evalNormSq (p : Polynomial ℤ) :
       funext x
       apply Complex.ext <;> simp
     rw [heq]
-    exact (Complex.continuous_ofReal.comp continuous_fst).add
-      ((Complex.continuous_ofReal.comp continuous_snd).mul continuous_const)
+    fun_prop
   exact (((p.map (Int.castRingHom ℂ)).continuous.comp hmk).norm).pow 2
 
 private lemma test_iff_exists_root (p : Polynomial ℤ) (a b r : ℚ) :
@@ -74,13 +69,13 @@ private lemma test_iff_exists_root (p : Polynomial ℤ) (a b r : ℚ) :
       have h1 : |((uv n).1 : ℝ) - (a : ℝ)| < (s : ℝ) := (le_max_left _ _).trans_lt hmax
       have h2 : |((uv n).2 : ℝ) - (b : ℝ)| < (s : ℝ) := (le_max_right _ _).trans_lt hmax
       rw [abs_lt] at h1 h2
-      exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+      grind
     obtain ⟨x, hxK, φ, hφ, hlim⟩ := hK.tendsto_subseq hmem
     refine ⟨x, ?_, ?_⟩
     · have hs_lt_r : (s : ℝ) < (r : ℝ) := by exact_mod_cast hsr
       have h1 : |x.1 - (a : ℝ)| ≤ (s : ℝ) := abs_le.mpr ⟨by linarith [hxK.1.1], by linarith [hxK.1.2]⟩
       have h2 : |x.2 - (b : ℝ)| ≤ (s : ℝ) := abs_le.mpr ⟨by linarith [hxK.2.1], by linarith [hxK.2.2]⟩
-      exact (max_le h1 h2).trans_lt hs_lt_r
+      grind
     · have hf_lim : Filter.Tendsto (f ∘ seq ∘ φ) Filter.atTop (nhds (f x)) :=
         (hf_cont.tendsto x).comp hlim
       have h0_lim : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1)) Filter.atTop (nhds 0) :=
@@ -99,7 +94,7 @@ private lemma test_iff_exists_root (p : Polynomial ℤ) (a b r : ℚ) :
         rw [heq]
         have hφ_le : (n : ℝ) + 1 ≤ (φ n : ℝ) + 1 := by
           have : n ≤ φ n := hφ.id_le n
-          exact_mod_cast Nat.add_le_add_right this 1
+          simp_all
         have hdiv : (1 : ℝ) / ((φ n : ℝ) + 1) ≤ (1 : ℝ) / ((n : ℝ) + 1) :=
           one_div_le_one_div_of_le (by positivity) hφ_le
         exact hlt.le.trans hdiv
@@ -109,7 +104,7 @@ private lemma test_iff_exists_root (p : Polynomial ℤ) (a b r : ℚ) :
       have hfx_zero : f x = 0 := le_antisymm hfx_le hfx_nonneg
       have hnorm : ‖(p.map (Int.castRingHom ℂ)).eval (⟨x.1, x.2⟩ : ℂ)‖ = 0 :=
         sq_eq_zero_iff.mp hfx_zero
-      exact norm_eq_zero.mp hnorm
+      aesop
   · rintro ⟨x, hxr, hroot⟩
     obtain ⟨s, hs_gt, hs_lt⟩ := exists_rat_btwn hxr
     have hs0 : (0 : ℚ) < s := by
@@ -120,9 +115,7 @@ private lemma test_iff_exists_root (p : Polynomial ℤ) (a b r : ℚ) :
     refine ⟨s, hs0, hsr, ?_⟩
     intro ε hε
     have hεR : (0 : ℝ) < (ε : ℝ) := by exact_mod_cast hε
-    have hfx : f x = 0 := by
-      simp [f, root] at hroot ⊢
-      exact hroot
+    have hfx : f x = 0 := by aesop
     obtain ⟨δ₁, hδ₁, hcont⟩ := Metric.continuousAt_iff.mp hf_cont.continuousAt (ε : ℝ) hεR
     set δ := min δ₁ ((s : ℝ) - max |x.1 - (a : ℝ)| |x.2 - (b : ℝ)|) with hδ_def
     have hδ_pos : 0 < δ := lt_min hδ₁ (sub_pos.mpr hs_gt)
@@ -132,21 +125,11 @@ private lemma test_iff_exists_root (p : Polynomial ℤ) (a b r : ℚ) :
     have hv_dist : |(v : ℝ) - x.2| < δ := abs_lt.mpr ⟨by linarith, by linarith⟩
     refine ⟨u, v, ?_, ?_⟩
     · have hu_a : |(u : ℝ) - (a : ℝ)| < (s : ℝ) := by
-        have htri : |(u : ℝ) - (a : ℝ)| ≤ |(u : ℝ) - x.1| + |x.1 - (a : ℝ)| := by
-          have : (u : ℝ) - (a : ℝ) = ((u : ℝ) - x.1) + (x.1 - (a : ℝ)) := by ring
-          rw [this]
-          exact abs_add_le _ _
+        have htri : |(u : ℝ) - (a : ℝ)| ≤ |(u : ℝ) - x.1| + |x.1 - (a : ℝ)| := by grind
         have hle1 : |x.1 - (a : ℝ)| ≤ max |x.1 - (a : ℝ)| |x.2 - (b : ℝ)| := le_max_left _ _
         have hle2 : δ ≤ (s : ℝ) - max |x.1 - (a : ℝ)| |x.2 - (b : ℝ)| := min_le_right _ _
         linarith
-      have hv_b : |(v : ℝ) - (b : ℝ)| < (s : ℝ) := by
-        have htri : |(v : ℝ) - (b : ℝ)| ≤ |(v : ℝ) - x.2| + |x.2 - (b : ℝ)| := by
-          have : (v : ℝ) - (b : ℝ) = ((v : ℝ) - x.2) + (x.2 - (b : ℝ)) := by ring
-          rw [this]
-          exact abs_add_le _ _
-        have hle1 : |x.2 - (b : ℝ)| ≤ max |x.1 - (a : ℝ)| |x.2 - (b : ℝ)| := le_max_right _ _
-        have hle2 : δ ≤ (s : ℝ) - max |x.1 - (a : ℝ)| |x.2 - (b : ℝ)| := min_le_right _ _
-        linarith
+      have hv_b : |(v : ℝ) - (b : ℝ)| < (s : ℝ) := by grind
       have hmax : max |(u : ℝ) - (a : ℝ)| |(v : ℝ) - (b : ℝ)| < (s : ℝ) := max_lt hu_a hv_b
       exact_mod_cast hmax
     · have hdist : dist ((u : ℝ), (v : ℝ)) x < δ₁ := by
@@ -164,9 +147,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_89077.main := by
   · intro h a b r hq
     obtain ⟨x, hxr, hqroot⟩ := (test_iff_exists_root q a b r).mp hq
     have hxcl : x ∈ closure {y | ∃ p ∈ S, root p y} := h hqroot
-    have hxball : x ∈ Metric.ball ((a : ℝ), (b : ℝ)) (r : ℝ) := by
-      rw [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-      exact hxr
+    have hxball : x ∈ Metric.ball ((a : ℝ), (b : ℝ)) (r : ℝ) := by tauto
     obtain ⟨y, hyball, p, hpS, hproot⟩ :=
       mem_closure_iff.mp hxcl (Metric.ball ((a : ℝ), (b : ℝ)) (r : ℝ)) Metric.isOpen_ball hxball
     rw [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq] at hyball
@@ -177,17 +158,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_89077.main := by
     obtain ⟨r, hr0, hrε⟩ := exists_rat_btwn (show (0 : ℝ) < ε / 2 by linarith)
     obtain ⟨a, ha1, ha2⟩ := exists_rat_btwn (show x.1 - (r : ℝ) < x.1 + (r : ℝ) by linarith)
     obtain ⟨b, hb1, hb2⟩ := exists_rat_btwn (show x.2 - (r : ℝ) < x.2 + (r : ℝ) by linarith)
-    have hxab : max |x.1 - (a : ℝ)| |x.2 - (b : ℝ)| < (r : ℝ) := by
-      apply max_lt
-      · exact abs_lt.mpr ⟨by linarith, by linarith⟩
-      · exact abs_lt.mpr ⟨by linarith, by linarith⟩
+    have hxab : max |x.1 - (a : ℝ)| |x.2 - (b : ℝ)| < (r : ℝ) := by grind
     have hqtest : test q a b r := (test_iff_exists_root q a b r).mpr ⟨x, hxab, hqroot⟩
     obtain ⟨p, hpS, hptest⟩ := h a b r hqtest
     obtain ⟨y, hyr, hproot⟩ := (test_iff_exists_root p a b r).mp hptest
     refine ⟨y, ⟨p, hpS, hproot⟩, ?_⟩
-    have h1 : dist x ((a : ℝ), (b : ℝ)) < (r : ℝ) := by
-      rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-      exact hxab
+    have h1 : dist x ((a : ℝ), (b : ℝ)) < (r : ℝ) := by omega
     have h2 : dist ((a : ℝ), (b : ℝ)) y < (r : ℝ) := by
       rw [dist_comm, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
       exact hyr

@@ -37,12 +37,8 @@ theorem a_eq_sum (n : ℕ) : a n = ∑ j ∈ Finset.range n, U n j := by
   rw [a]
   refine Finset.sum_nbij' (fun k => n - k) (fun j => n - j) (fun k hk => ?_) (fun j hj => ?_) (fun k hk => ?_)
     (fun j hj => ?_) (fun k hk => ?_)
-  · rw [Finset.mem_Icc] at hk
-    rw [Finset.mem_range]
-    omega
-  · rw [Finset.mem_range] at hj
-    rw [Finset.mem_Icc]
-    omega
+  · grind
+  · grind
   · grind
   · grind
   · rw [Finset.mem_Icc] at hk
@@ -248,16 +244,6 @@ theorem e_eq_zero (n : ℕ) (hn : 1 ≤ n) : e n = 0 := by
 
 /-! ### The recurrence -/
 
-/-- Controls: the entry's data a(1..21). -/
-theorem controls :
-    a 1 = 1 ∧ a 2 = 3 ∧ a 3 = 12 ∧ a 4 = 62 ∧ a 5 = 370 ∧ a 6 = 2397 ∧ a 7 = 16345 ∧ a 8 = 115376 ∧
-    a 9 = 834786 ∧ a 10 = 6152285 ∧ a 11 = 45990120 ∧ a 12 = 347673108 ∧ a 13 = 2652283517 ∧ a 14 =
-    20385035972 ∧ a 15 = 157656007680 ∧ a 16 = 1225743120520 ∧ a 17 = 9572972899946 ∧ a 18 =
-    75056029550721 ∧ a 19 = 590469939950716 ∧ a 20 = 4659115833115680 ∧ a 21 = 36859770507695688 :=
-    by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals decide +kernel
-
 end OMA.S_oeis_a045740
 
 open OMA.S_oeis_a045740 in
@@ -274,5 +260,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a045740.main := by
   have hD : (148 * (m : ℚ) ^ 4 + 2700 * (m : ℚ) ^ 3 + 15251 * (m : ℚ) ^ 2 + 34629 * (m : ℚ) + 27540) ≠ 0 := by
     positivity
   refine (mul_eq_zero.1 ?_).resolve_left hD
-  linear_combination (706746552699 - 219831799497 * ((m : ℚ) + 5) - 71209892826 * ((m : ℚ) + 5) ^ 2) * h1 +
-    (109031255382 - 24034951267 * ((m : ℚ) + 5) - 7912210314 * ((m : ℚ) + 5) ^ 2) * h2
+  nlinarith

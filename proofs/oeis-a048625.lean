@@ -21,7 +21,7 @@ private lemma b_pos_mono (n : ℕ) : 0 < b n ∧ b n ≤ b (n + 1) := by
     · interval_cases n
       · decide
       · decide
-      · exact ⟨by decide, by rw [show b 3 = b 2 + b 0 from rfl]; decide⟩
+      · tauto
     · obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
       have ih0 := ih k (by omega)
       have ih1 := ih (k + 1) (by omega)
@@ -78,24 +78,9 @@ private lemma M_seven (n : ℕ) : M (n + 7) ≤ 5 * M n := by
   have hd0 : |d n| ≤ M n := le_max_left _ _
   have hd1 : |d (n + 1)| ≤ M n := le_trans (le_max_left _ _) (le_max_right _ _)
   have hd2 : |d (n + 2)| ≤ M n := le_trans (le_max_right _ _) (le_max_right _ _)
-  have habs7 : |d (n + 7)| ≤ 5 * M n := by
-    rw [h7]
-    calc
-      |d n - 2 * d (n + 2)| ≤ |d n| + |2 * d (n + 2)| := abs_sub _ _
-      _ = |d n| + 2 * |d (n + 2)| := by rw [abs_mul]; norm_num
-      _ ≤ 5 * M n := by linarith [abs_nonneg (d n), abs_nonneg (d (n + 2))]
-  have habs8 : |d (n + 8)| ≤ 5 * M n := by
-    rw [h8]
-    calc
-      |-2 * d n + 3 * d (n + 1)| ≤ |-2 * d n| + |3 * d (n + 1)| := abs_add_le _ _
-      _ = 2 * |d n| + 3 * |d (n + 1)| := by rw [abs_mul, abs_mul]; norm_num
-      _ ≤ 5 * M n := by linarith
-  have habs9 : |d (n + 9)| ≤ 5 * M n := by
-    rw [h9]
-    calc
-      |-2 * d (n + 1) + 3 * d (n + 2)| ≤ |-2 * d (n + 1)| + |3 * d (n + 2)| := abs_add_le _ _
-      _ = 2 * |d (n + 1)| + 3 * |d (n + 2)| := by rw [abs_mul, abs_mul]; norm_num
-      _ ≤ 5 * M n := by linarith
+  have habs7 : |d (n + 7)| ≤ 5 * M n := by grind
+  have habs8 : |d (n + 8)| ≤ 5 * M n := by grind
+  have habs9 : |d (n + 9)| ≤ 5 * M n := by grind
   exact max_le habs7 (max_le habs8 habs9)
 
 private lemma two_M_lt_b {n : ℕ} (hn : 3 ≤ n) : 2 * M n < b n := by
@@ -211,13 +196,7 @@ private lemma Q_tailFamily : OMA.S_oeis_a048625.TailFamily Q := by
     have hQ1 : Q (k + 1) = D k * inv1 := by
       dsimp only [Q]
       rw [D_succ_add]
-    have hprod : Q k * Q (k + 1) = (D k + 2 * X) * inv1 := by
-      rw [hQ0, hQ1]
-      calc
-        ((D k + 2 * X) * inv0) * (D k * inv1) =
-            (D k + 2 * X) * ((D k * inv0) * inv1) := by ring
-        _ = (D k + 2 * X) * (1 * inv1) := by rw [hD0]
-        _ = (D k + 2 * X) * inv1 := by ring
+    have hprod : Q k * Q (k + 1) = (D k + 2 * X) * inv1 := by grind
     have hrhs_mul :
         ((1 + X ^ 3 + PowerSeries.C (2 * (k : ℚ) + 3) * X) * Q (k + 1) -
           X * (PowerSeries.C (2 * (k : ℚ) + 1) + X ^ 2)) =
@@ -277,9 +256,7 @@ private lemma tailFamily_unique (R : ℕ → PowerSeries ℚ)
     · have hR0 : ∀ j, coeff 0 (R j) = 1 := fun j => by
         rw [coeff_zero_eq_constantCoeff_apply]
         exact (hR j).1
-      have hQ0 : ∀ j, coeff 0 (Q j) = 1 := fun j => by
-        rw [coeff_zero_eq_constantCoeff_apply]
-        exact (Q_tailFamily j).1
+      have hQ0 : ∀ j, coeff 0 (Q j) = 1 := fun j => by grind
       have eqR := congrArg (coeff (m + 1)) (hR k).2
       have eqQ := congrArg (coeff (m + 1)) (Q_tailFamily k).2
       rw [coeff_succ_mul (R k) (R (k + 1)) (hR0 k) (hR0 (k + 1)) m] at eqR
@@ -316,8 +293,8 @@ private lemma tailFamily_unique (R : ℕ → PowerSeries ℚ)
           intro A; ring
         rw [hpow3 (R (k + 1)), hpow3 (Q (k + 1))]
         rcases m with _ | _ | r
-        · simp only [coeff_succ_X_mul, coeff_zero_X_mul]
-        · simp only [coeff_succ_X_mul, coeff_zero_X_mul]
+        · simp
+        · simp
         · simp only [coeff_succ_X_mul]
           exact ih r (by omega) (k + 1)
       rw [hmid, hm1, hm3] at eqR
@@ -360,10 +337,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a048625.main := by
     simp only [OMA.P_oeis_a048625.D, Nat.cast_zero, mul_zero, zero_add, map_one]
     ring
   have hprod_eq : OMA.P_oeis_a048625.D 0 * (X ^ 6 * F + P5) = X := by
-    have ha0 : (OMA.S_oeis_a048625.a 0 : ℚ) = 4 := by
-      rw [OMA.P_oeis_a048625.a_eq_b]; decide
-    have ha1 : (OMA.S_oeis_a048625.a 1 : ℚ) = 6 := by
-      rw [OMA.P_oeis_a048625.a_eq_b]; decide
+    have ha0 : (OMA.S_oeis_a048625.a 0 : ℚ) = 4 := by rfl
+    have ha1 : (OMA.S_oeis_a048625.a 1 : ℚ) = 6 := by rfl
     have ha2 : (OMA.S_oeis_a048625.a 2 : ℚ) = 9 := by
       rw [OMA.P_oeis_a048625.a_eq_b]; decide
     have hsplit : OMA.P_oeis_a048625.D 0 * (X ^ 6 * F + P5) =
