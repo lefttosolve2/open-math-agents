@@ -1,0 +1,17 @@
+{
+  "id": "kagey-086-minimal-well",
+  "title": "The fastest layouts of a rectangular Euler well",
+  "statement": "Assign the floor heights $1,\\ldots,ab$ to the unit-area cells of an $a\\times b$ rectangular well, with height $1$ at the upper-left source. Water enters there at one cubic unit per minute and spreads immediately to lower adjacent regions as in Kagey's fountain model. The sink is the lower-right cell. Determine the smallest possible first-arrival time at the sink and count the layouts that achieve it.",
+  "why_open": "This is related question 8 of Peter Kagey’s Problem 86, using the floor-height convention of his linked fountain sequence. Searches found the known one-row expectation and no characterization or count for the minimum over rectangular layouts with the source fixed at height one.",
+  "references": [
+    "https://peterkagey.com/problems/086/",
+    "https://oeis.org/A321853"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
