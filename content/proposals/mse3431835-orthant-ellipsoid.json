@@ -1,0 +1,19 @@
+{
+  "id": "mse3431835-orthant-ellipsoid",
+  "title": "Unit-diagonal ellipsoids inside a radius-n ball in some orthant",
+  "statement": "Let $A$ be a real symmetric positive-definite $n\\times n$ matrix with unit diagonal. Must there be an orthant such that every $x$ in that orthant with $x^{\\mathsf T}Ax=n^2$ and $|x_i|\\ge1$ for every $i$ satisfies $\\sum_i x_i^2\\le n^2$?",
+  "why_open": "The original post conjectures the orthant property and records tests and a two-dimensional illustration. It has no answers. Its comments ask for motivation and give a related reference without resolving the conjecture.",
+  "references": [
+    "https://math.stackexchange.com/questions/3431835"
+  ],
+  "fields": [
+    "Linear Algebra",
+    "Geometry",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "user247435"
+  ],
+  "year": 2019,
+  "proposer": "JJYYY-JJY"
+}
