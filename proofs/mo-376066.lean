@@ -79,11 +79,7 @@ theorem build {A : Type u} [Category.{v} A] [Abelian A]
         (kernel.lift _ (e.hom z) hz : G ⟶ kernel S.homologyπ)
       have hb : k b = e.hom z := kernel.lift_ι _ _ _
       refine ⟨b, ?_⟩
-      calc
-        fromBoundaries b = T.homologyπ (e.inv (k b)) := b_class b
-        _ = T.homologyπ (e.inv (e.hom z)) := congrArg (fun t => T.homologyπ (e.inv t)) hb
-        _ = T.homologyπ z := congrArg (fun t => T.homologyπ t) <|
-          DFunLike.congr_fun (congrArg AddCommGrpCat.Hom.hom e.hom_inv_id) z
+      simp_all
     · rintro ⟨b, rfl⟩
       exact DFunLike.congr_fun (congrArg AddCommGrpCat.Hom.hom δ) b
   · intro b

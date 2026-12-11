@@ -13,12 +13,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_419890.main := by
   · intro A B a b
     constructor
     · rintro ⟨x, hx, y, hy, h⟩
-      have hxy : a = x ∧ b = y := by
-        first | simpa only [ZFSet.pair_inj] using h | exact?
+      have hxy : a = x ∧ b = y := by simp_all
       obtain ⟨rfl, rfl⟩ := hxy
       exact ⟨hx, hy⟩
     · rintro ⟨ha, hb⟩
       exact ⟨a, ha, b, hb, rfl⟩
-  · intro s t z
-    unfold classProd
-    first | exact ZFSet.mem_prod.symm | exact?
+  · aesop

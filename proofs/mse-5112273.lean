@@ -16,7 +16,7 @@ private noncomputable def chord (p : ℚ) : ℂ :=
 private theorem phase_period (p : ℚ) : (phase p) ^ (2 * p.den) = 1 := by
   unfold phase
   rw [← Complex.exp_nat_mul]
-  have hd : (p.den : ℂ) ≠ 0 := by exact_mod_cast p.den_nz
+  have hd : (p.den : ℂ) ≠ 0 := by simp
   convert Complex.exp_int_mul_two_pi_mul_I p.num using 2
   rw [Rat.cast_def]
   push_cast
@@ -54,12 +54,8 @@ private theorem bezout_integral {u v : ℂ} (hu : IsIntegral ℤ u) (hv : IsInte
   have hsum := (hic.mul hu).add (hid.mul hv)
   have haC : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
   have hbC : (b : ℂ) ≠ 0 := by exact_mod_cast hb.ne'
-  have hx : u / (a : ℂ) = (c : ℂ)*u + (d : ℂ)*v := by
-    rw [div_eq_iff haC]
-    linear_combination -u * hiC + d * h
-  have hy : v / (b : ℂ) = (c : ℂ)*u + (d : ℂ)*v := by
-    rw [div_eq_iff hbC]
-    linear_combination -v * hiC - c * h
+  have hx : u / (a : ℂ) = (c : ℂ)*u + (d : ℂ)*v := by grind
+  have hy : v / (b : ℂ) = (c : ℂ)*u + (d : ℂ)*v := by grind
   exact ⟨hx ▸ hsum, hy ▸ hsum⟩
 
 /-- If a positive integer divides the chord of an acute rational angle as an algebraic
@@ -132,17 +128,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mse_5112273.main) := by
   rintro ⟨p,q,hp,hp',hq,hq',hne,r,hr⟩
   have hpθ : 0 < (p : ℝ) * Real.pi := mul_pos hp Real.pi_pos
   have hqθ : 0 < (q : ℝ) * Real.pi := mul_pos hq Real.pi_pos
-  have hpθ' : (p : ℝ) * Real.pi < Real.pi/2 := by nlinarith [mul_lt_mul_of_pos_right hp' Real.pi_pos]
-  have hqθ' : (q : ℝ) * Real.pi < Real.pi/2 := by nlinarith [mul_lt_mul_of_pos_right hq' Real.pi_pos]
+  have hpθ' : (p : ℝ) * Real.pi < Real.pi/2 := by nlinarith
+  have hqθ' : (q : ℝ) * Real.pi < Real.pi/2 := by nlinarith
   have hsP := Real.sin_pos_of_pos_of_lt_pi hpθ (by linarith [Real.pi_pos])
   have hsQ := Real.sin_pos_of_pos_of_lt_pi hqθ (by linarith [Real.pi_pos])
   have hrpos : (0 : ℝ) < r := hr ▸ div_pos hsP hsQ
   let a := r.num.natAbs
   let b := r.den
-  have hnump : 0 < r.num := by
-    rw [Rat.cast_def] at hrpos
-    have hb : (0 : ℝ) < r.den := by exact_mod_cast r.den_pos
-    exact_mod_cast ((div_pos_iff_of_pos_right hb).mp hrpos)
+  have hnump : 0 < r.num := by simp_all
   have ha : 0 < a := by
     dsimp [a]
     omega
@@ -161,7 +154,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mse_5112273.main) := by
       (b : ℝ) * Real.sin ((p : ℝ) * Real.pi) = (a : ℝ) * Real.sin ((q : ℝ) * Real.pi))
   have hch : (b : ℂ) * chord p = (a : ℂ) * chord q := by
     rw [chord_eq_sine, chord_eq_sine]
-    linear_combination 2 * Complex.I * hsc
+    grind
   obtain ⟨h₁,h₂⟩ := bezout_integral (chord_integral p) (chord_integral q) a b ha hb hab hch
   have ha1 := denominator_one p hp hp' ha h₁
   have hb1 := denominator_one q hq hq' hb h₂
@@ -172,4 +165,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mse_5112273.main) := by
       ⟨by linarith [Real.pi_pos], hpθ'.le⟩)
     (show (q : ℝ) * Real.pi ∈ Set.Icc (-(Real.pi/2)) (Real.pi/2) from
       ⟨by linarith [Real.pi_pos], hqθ'.le⟩) hs
-  exact hne (by exact_mod_cast (mul_right_cancel₀ Real.pi_ne_zero hang))
+  simp_all

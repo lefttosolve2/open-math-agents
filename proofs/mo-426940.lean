@@ -24,7 +24,7 @@ theorem plus_layer (r m : ℕ) (hm : m ≤ r) : plus (layer r m) = layer r (m + 
     obtain ⟨a, ha⟩ : x.Nonempty := Finset.card_pos.mp (by omega)
     have h1 := hmin (x.erase a) (by rw [Finset.card_erase_of_mem ha]; omega) (Finset.erase_subset a x)
     have hmem : a ∈ x.erase a := by rw [h1]; exact ha
-    exact Finset.notMem_erase a x hmem
+    grind
   · intro hx
     refine ⟨by omega, fun y hy hyx => ?_⟩
     exact Finset.eq_of_subset_of_card_le hyx (by omega)
@@ -42,14 +42,8 @@ theorem plus_last (r : ℕ) : plus (layer r (r + 1)) = layer r 0 := by
   rw [Finset.mem_filter, layer, Finset.mem_filter]
   simp only [Finset.mem_univ, true_and, Finset.card_eq_zero, true_implies, forall_const]
   constructor
-  · intro h
-    first
-      | exact (h ∅ (Finset.mem_univ _) (Finset.empty_subset x)).symm
-      | exact (h ∅ (Finset.empty_subset x)).symm
-  · rintro rfl
-    first
-      | exact fun y _ hy => Finset.subset_empty.mp hy
-      | exact fun y hy => Finset.subset_empty.mp hy
+  · simp_all
+  · grind
 
 theorem OMA.solution : type_of% @OMA.S_mo_426940.main := by
   intro r k hk n
@@ -58,8 +52,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_426940.main := by
   | succ n ih =>
     rw [Function.iterate_succ_apply', ih]
     have hmlt : (k + n) % (r + 2) < r + 2 := Nat.mod_lt _ (by omega)
-    have hstep : (k + (n + 1)) % (r + 2) = ((k + n) % (r + 2) + 1) % (r + 2) := by
-      rw [← Nat.add_assoc, Nat.add_mod (k + n) 1, Nat.mod_eq_of_lt (show 1 < r + 2 by omega)]
+    have hstep : (k + (n + 1)) % (r + 2) = ((k + n) % (r + 2) + 1) % (r + 2) := by aesop
     rw [hstep]
     by_cases h : (k + n) % (r + 2) ≤ r
     · rw [plus_layer r _ h, Nat.mod_eq_of_lt (show (k + n) % (r + 2) + 1 < r + 2 by omega)]

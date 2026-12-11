@@ -54,8 +54,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_392480.main := by
   constructor
   · intro k M _hM
     constructor
-    · exact integral_mono (htr_int k M) (hint k) fun ω => by
-        by_cases h : M ≤ X k ω <;> simp [h, hnonneg k ω]
+    · exact integral_mono (htr_int k M) (hint k) fun ω => by grind
     · exact hexpect k
   · intro k
     have hdom :
@@ -66,8 +65,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_392480.main := by
         (X k) ?_ ?_ (hint k) ?_
       · exact Filter.Eventually.of_forall fun M =>
           (htr_meas k M).aestronglyMeasurable
-      · exact Filter.Eventually.of_forall fun M =>
-          Filter.Eventually.of_forall fun ω => htr_norm k M ω
+      · simp_all
       · refine Filter.Eventually.of_forall fun ω => ?_
         apply tendsto_const_nhds.congr'
         filter_upwards [Filter.eventually_gt_atTop (X k ω)] with M hM

@@ -1,13 +1,7 @@
 import OMAStatements.S_mo_286178
 import Mathlib
 open OMA.S_mo_286178
-lemma alg (a b k m d : ℝ) (hm : m ≠ 0) : a = k*b ↔ m*a-d*b = (k-d/m)/m*(m^2*b) := by
-  field_simp [hm]
-  constructor
-  · rintro rfl; ring
-  · intro h
-    apply mul_left_cancel₀ hm
-    linear_combination h
+lemma alg (a b k m d : ℝ) (hm : m ≠ 0) : a = k*b ↔ m*a-d*b = (k-d/m)/m*(m^2*b) := by grind
 
 theorem OMA.solution : type_of% @OMA.S_mo_286178.main := by
   rintro n _ g h μ _ gs ms hp ha hc v k

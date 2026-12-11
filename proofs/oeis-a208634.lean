@@ -38,9 +38,7 @@ theorem cardStart (n : ℕ) (s : S) :
         invFun := fun p => ⟨⟨Fin.cons s p.2.1.1, by
           intro i
           refine Fin.cases ?_ (fun j => ?_) i
-          · have h2 := p.2.2.2
-            rw [← p.2.2.1] at h2
-            simpa using h2
+          · aesop
           · simpa using p.2.1.2 j⟩, rfl⟩
         left_inv := by
           rintro ⟨⟨y, hy⟩, h0⟩
@@ -52,9 +50,7 @@ theorem cardStart (n : ℕ) (s : S) :
         right_inv := by
           rintro ⟨t, ⟨⟨z, hz⟩, h1, h2⟩⟩
           simp only [Fin.cons_succ]
-          have : (Fin.cons s z : Fin (n + 2) → S) 1 = t := by
-            have : (1 : Fin (n + 2)) = Fin.succ 0 := rfl
-            rw [this, Fin.cons_succ]; exact h1
+          have : (Fin.cons s z : Fin (n + 2) → S) 1 = t := by tauto
           subst this
           rfl }
     rw [Fintype.card_congr e, Fintype.card_sigma]
@@ -66,12 +62,6 @@ theorem cardStart (n : ℕ) (s : S) :
       exact ih t
     · simp only [h, if_false, and_false]
       simp [Fintype.card_eq_zero_iff]
-
-theorem cardChain (n : ℕ) : Fintype.card (Chain R n) = ∑ s, V R n s := by
-  rw [← Fintype.card_congr (Equiv.sigmaFiberEquiv (fun y : Chain R n => y.1 0)), Fintype.card_sigma]
-  apply Finset.sum_congr rfl
-  intro s _
-  exact cardStart R n s
 
 theorem rec_gen (m : ℕ) (c : ℕ → ℤ)
     (h0 : ∀ s, ∑ j ∈ Finset.range (m + 1), c j * (V R j s : ℤ) = 0) :
@@ -90,17 +80,9 @@ theorem rec_gen (m : ℕ) (c : ℕ → ℤ)
     apply Finset.sum_eq_zero
     intro t _
     by_cases h : R s t
-    · have := ih t
-      simp only [h, if_true]
-      simpa [← Finset.mul_sum] using this
+    · simp_all
     · simp [h]
 
-theorem rec_total (m : ℕ) (c : ℕ → ℤ)
-    (h0 : ∀ s, ∑ j ∈ Finset.range (m + 1), c j * (V R j s : ℤ) = 0) (n : ℕ) :
-    ∑ j ∈ Finset.range (m + 1), c j * (∑ s, (V R (n + j) s : ℤ)) = 0 := by
-  have h := Finset.sum_eq_zero (s := (Finset.univ : Finset S)) (fun s _ => rec_gen R m c h0 n s)
-  rw [Finset.sum_comm] at h
-  simpa [Finset.mul_sum] using h
 end generic
 
 theorem rec_w {S : Type} [Fintype S] [DecidableEq S] (R : S → S → Prop) [DecidableRel R]
@@ -148,7 +130,7 @@ theorem eqNbrs_succ {m : ℕ} (x : Fin (m + 1) → Rw) (i : Fin m) (j : Fin 5) :
     · rintro ⟨i', h1, h2⟩
       have : i' = i.castSucc := Fin.ext (by simp at h1 ⊢; omega)
       rwa [this] at h2
-    · intro h; exact ⟨i.castSucc, by simp, h⟩
+    · grind
   have e2 : (∃ i' : Fin (m + 1), ∃ j' : Fin 5, i'.val + 1 = i.succ.val ∧
       j'.val = j.val + 1 ∧ x i' j' = x i.succ j) ↔
       ∃ j' : Fin 5, j'.val = j.val + 1 ∧ x i.castSucc j' = x i.succ j := by
@@ -157,7 +139,7 @@ theorem eqNbrs_succ {m : ℕ} (x : Fin (m + 1) → Rw) (i : Fin m) (j : Fin 5) :
       have : i' = i.castSucc := Fin.ext (by simp at h1 ⊢; omega)
       rw [this] at h3
       exact ⟨j', h2, h3⟩
-    · rintro ⟨j', h2, h3⟩; exact ⟨i.castSucc, j', by simp, h2, h3⟩
+    · grind
   simp only [e1, e2]
 
 theorem nbr_iff {m : ℕ} (x : Fin (m + 1) → Rw) :
@@ -174,26 +156,16 @@ theorem rmn_iff {m : ℕ} (x : Fin (m + 1) → Rw) : RowMajorNew x ↔ x 0 0 = 0
   constructor
   · intro h
     by_contra hne
-    have h1 : (0 : Fin 2) < x 0 0 := by
-      rcases Fin.exists_fin_two.mp ⟨x 0 0, rfl⟩ with h | h
-      · exact absurd h hne
-      · rw [h]; decide
+    have h1 : (0 : Fin 2) < x 0 0 := by omega
     obtain ⟨i', j', hh, _⟩ := h 0 0 0 h1
-    rcases hh with hh | ⟨_, hh⟩ <;> simp at hh
+    grind
   · intro h i j u hu
-    have hu0 : u = 0 := by
-      have : (x i j : ℕ) < 2 := (x i j).2
-      have := hu
-      rw [Fin.lt_def] at this
-      apply Fin.ext; simp; omega
+    have hu0 : u = 0 := by omega
     subst hu0
     refine ⟨0, 0, ?_, h⟩
     by_cases hi : i = 0
-    · subst hi
-      by_cases hj : j = 0
-      · subst hj; rw [h] at hu; exact absurd hu (by decide)
-      · right; refine ⟨rfl, ?_⟩; exact Fin.pos_iff_ne_zero.mpr hj
-    · left; exact Fin.pos_iff_ne_zero.mpr hi
+    · grind
+    · grind
 
 def W (m : ℕ) : ℕ := ∑ s : Rw, if s 0 = 0 then V Rel m s else 0
 
@@ -206,8 +178,7 @@ theorem a_eq (m : ℕ) : a (m + 1) = W m := by
     · intro x hx
       refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
       exact (rmn_iff x).1 (Finset.mem_filter.1 hx).2.2
-    · intro x _ y _ h
-      exact congrArg Subtype.val h
+    · grind
     · intro y hy
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy
       exact ⟨y.1, by
@@ -290,10 +261,8 @@ noncomputable def cl (n : ℕ) : ℝ :=
 
 theorem cl_rec (n : ℕ) : cl (n + 3) = 6 * cl (n + 2) - 10 * cl (n + 1) + 4 * cl n := by
   have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hx : (2 - Real.sqrt 2) ^ 3 = 6 * (2 - Real.sqrt 2) ^ 2 - 10 * (2 - Real.sqrt 2) + 4 := by
-    linear_combination (-Real.sqrt 2) * hs
-  have hy : (2 + Real.sqrt 2) ^ 3 = 6 * (2 + Real.sqrt 2) ^ 2 - 10 * (2 + Real.sqrt 2) + 4 := by
-    linear_combination (Real.sqrt 2) * hs
+  have hx : (2 - Real.sqrt 2) ^ 3 = 6 * (2 - Real.sqrt 2) ^ 2 - 10 * (2 - Real.sqrt 2) + 4 := by grind
+  have hy : (2 + Real.sqrt 2) ^ 3 = 6 * (2 + Real.sqrt 2) ^ 2 - 10 * (2 + Real.sqrt 2) + 4 := by grind
   unfold cl
   have hx' : (2 - Real.sqrt 2) ^ (n + 3) = 6 * (2 - Real.sqrt 2) ^ (n + 2)
       - 10 * (2 - Real.sqrt 2) ^ (n + 1) + 4 * (2 - Real.sqrt 2) ^ n := by

@@ -24,24 +24,11 @@ open Finset
 private theorem four_le (a1 a2 r1 r2 M m : ℝ) (ha1 : 0 < a1) (ha2 : 0 < a2) (hr1 : a1 ≤ r1) (hr2 : a2 ≤ r2)
     (hM : 0 < M) (h1 : a1 * M ≤ (r1 - a1) * m) (h2 : a2 * m ≤ (r2 - a2) * M) :
     4 * (a1 * a2) ≤ r1 * r2 := by
-  have hm : 0 < m := by
-    by_contra hm
-    push_neg at hm
-    have h3 : (r1 - a1) * m ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) hm
-    have h4 : 0 < a1 * M := mul_pos ha1 hM
-    linarith
+  have hm : 0 < m := by nlinarith
   have hprod : (a1 * M) * (a2 * m) ≤ ((r1 - a1) * m) * ((r2 - a2) * M) :=
     mul_le_mul h1 h2 (mul_nonneg ha2.le hm.le) (mul_nonneg (by linarith) hm.le)
-  have hkey : a1 * a2 ≤ (r1 - a1) * (r2 - a2) := by
-    have hMm : 0 < M * m := mul_pos hM hm
-    have h : (a1 * a2) * (M * m) ≤ ((r1 - a1) * (r2 - a2)) * (M * m) := by
-      calc (a1 * a2) * (M * m) = (a1 * M) * (a2 * m) := by ring
-        _ ≤ ((r1 - a1) * m) * ((r2 - a2) * M) := hprod
-        _ = ((r1 - a1) * (r2 - a2)) * (M * m) := by ring
-    exact le_of_mul_le_mul_right h hMm
-  have hs_le : a1 * r2 + a2 * r1 ≤ r1 * r2 := by
-    have e : (r1 - a1) * (r2 - a2) = r1 * r2 - a1 * r2 - a2 * r1 + a1 * a2 := by ring
-    linarith
+  have hkey : a1 * a2 ≤ (r1 - a1) * (r2 - a2) := by nlinarith
+  have hs_le : a1 * r2 + a2 * r1 ≤ r1 * r2 := by grind
   have hr1p : 0 < r1 := lt_of_lt_of_le ha1 hr1
   have hr2p : 0 < r2 := lt_of_lt_of_le ha2 hr2
   have hR : 0 < r1 * r2 := mul_pos hr1p hr2p
@@ -49,11 +36,8 @@ private theorem four_le (a1 a2 r1 r2 M m : ℝ) (ha1 : 0 < a1) (ha2 : 0 < a2) (h
     add_nonneg (mul_nonneg ha1.le hr2p.le) (mul_nonneg ha2.le hr1p.le)
   have h4 : 4 * (a1 * a2) * (r1 * r2) ≤ (a1 * r2 + a2 * r1) ^ 2 := by
     nlinarith [sq_nonneg (a1 * r2 - a2 * r1)]
-  have h5 : (a1 * r2 + a2 * r1) ^ 2 ≤ (r1 * r2) ^ 2 := by
-    nlinarith [mul_nonneg hs_nn (sub_nonneg.mpr hs_le), mul_nonneg hR.le (sub_nonneg.mpr hs_le)]
-  have h6 : 4 * (a1 * a2) * (r1 * r2) ≤ (r1 * r2) * (r1 * r2) := by
-    have h7 := h4.trans h5
-    nlinarith [h7]
+  have h5 : (a1 * r2 + a2 * r1) ^ 2 ≤ (r1 * r2) ^ 2 := by nlinarith
+  have h6 : 4 * (a1 * a2) * (r1 * r2) ≤ (r1 * r2) * (r1 * r2) := by grind
   exact le_of_mul_le_mul_right h6 hR
 
 private theorem row_bound (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (σ : Equiv.Perm (Fin n))
@@ -78,7 +62,7 @@ private theorem row_bound (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (σ : Equiv
       · exact ⟨v, hv, j, by simpa using h⟩
     have hrow : ∀ i, ∑ j, A i j * w j = 0 := fun i => by
       have h := congrFun hw i
-      simpa [Matrix.mulVec, dotProduct] using h
+      tauto
     haveI : Nonempty (Fin n) := ⟨j0⟩
     obtain ⟨j1, hmax⟩ := Finite.exists_max w
     obtain ⟨j2, hmin⟩ := Finite.exists_min w
