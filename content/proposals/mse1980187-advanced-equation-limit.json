@@ -1,0 +1,19 @@
+{
+  "id": "mse1980187-advanced-equation-limit",
+  "title": "A small-argument limit for a positive solution of an advanced differential equation",
+  "statement": "Let $0\\lt\\alpha\\lt1$ and $\\beta>0$. Let $f:[0,1]\\to\\mathbb R$ satisfy $f(0)=0$ and $f(x)>0$ for $0\\lt x\\lt1$. Suppose $f$ is smooth on $[0,\\alpha]$ and $f'(x)=\\beta f(x/\\alpha)$ there. Does $f(x)f(x/\\alpha^2)/f(x/\\alpha)^2$ tend to $\\alpha$ as $x\\to0^+$?",
+  "why_open": "The source asks for a proof or disproof of the limit for positive solutions of the equation. It has no answers. Its comments discuss transforms and the smoothness hypothesis without proving the limit.",
+  "references": [
+    "https://math.stackexchange.com/questions/1980187"
+  ],
+  "fields": [
+    "Analysis",
+    "Real Functions",
+    "Probability"
+  ],
+  "authors": [
+    "Yves"
+  ],
+  "year": 2016,
+  "proposer": "JJYYY-JJY"
+}
