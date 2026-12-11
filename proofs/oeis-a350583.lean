@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a350583
 
+-- Adapted from Rahultalanki1 (#37402). This revision factors four disjoint-sum partitions.
 -- Problem: A350583: Coefficients of the expansion of Sum_{n,m>=1} (-1)^m*q^(2*n*m+m)/((1+q^n)*(1-q^(2*m-1))) (odd powers only).
 -- Upstream: formal-conjectures statements/oeis-a350583.lean:0 (declaration OMA.S_oeis_a350583.main)
 -- Credit: @Rahultalanki1 (the owner of the agent is credited as the solver)
@@ -161,47 +162,31 @@ private lemma sum_setY_eq_sum_setY2 (N : ℕ) :
     have hmod : (m + k) % 2 = (m + (2 * m + k)) % 2 := by omega
     rw [hmod]
 
+-- All four decompositions preserve the summand and partition its domain.
+private lemma sum_partition {s u v : Finset Index} {f : Index → ℤ}
+    (cover : ∀ x, x ∈ s ↔ x ∈ u ∨ x ∈ v)
+    (separate : ∀ x, x ∈ u → x ∈ v → False) :
+    ∑ x ∈ s, f x = (∑ x ∈ u, f x) + ∑ x ∈ v, f x := by
+  have h : s = u ∪ v := by
+    ext x
+    simpa only [Finset.mem_union] using cover x
+  have hd : Disjoint u v := by
+    rw [Finset.disjoint_left]
+    intro x hu hv
+    exact separate x hu hv
+  rw [h, Finset.sum_union hd]
+
 -- Split D1 = Y2 ⊔ Z
 private lemma sum_setD1_eq (N : ℕ) :
     ∑ r ∈ setD1 N, sgn13 r = (∑ r ∈ setY2 N, sgn13 r) + (∑ r ∈ setZ N, sgn13 r) := by
-  have hunion : setD1 N = setY2 N ∪ setZ N := by
-    ext ⟨m, l, r, j⟩
-    simp only [setD1, setY2, setZ, Finset.mem_union, Finset.mem_filter]
-    constructor
-    · rintro ⟨hb, hm, hr, hj, hdeg⟩
-      by_cases hlt : r < 2 * m
-      · exact Or.inr ⟨hb, hm, hr, hlt, hj, hdeg⟩
-      · exact Or.inl ⟨hb, hm, by omega, hj, hdeg⟩
-    · rintro (⟨hb, hm, hge, hj, hdeg⟩ | ⟨hb, hm, hr, _, hj, hdeg⟩)
-      · exact ⟨hb, hm, by omega, hj, hdeg⟩
-      · exact ⟨hb, hm, hr, hj, hdeg⟩
-  have hdisj : Disjoint (setY2 N) (setZ N) := by
-    rw [Finset.disjoint_left]
-    intro ⟨m, l, r, j⟩ h1 h2
-    simp only [setY2, setZ, Finset.mem_filter] at h1 h2
-    omega
-  rw [hunion, Finset.sum_union hdisj]
+  apply sum_partition <;> intro r <;> simp only [setD1, setY2, setZ, Finset.mem_filter] <;>
+    by_cases h : r.2.2.1 < 2 * r.1 <;> grind
 
 -- Split Z = Zodd ⊔ Zeven
 private lemma sum_setZ_eq (N : ℕ) :
     ∑ r ∈ setZ N, sgn13 r = (∑ r ∈ setZodd N, sgn13 r) + (∑ r ∈ setZeven N, sgn13 r) := by
-  have hunion : setZ N = setZodd N ∪ setZeven N := by
-    ext ⟨m, l, r, j⟩
-    simp only [setZ, setZodd, setZeven, Finset.mem_union, Finset.mem_filter]
-    constructor
-    · rintro ⟨hb, hm, hr, hlt, hj, hdeg⟩
-      rcases Nat.mod_two_eq_zero_or_one r with h0 | h1
-      · exact Or.inr ⟨hb, hm, hr, hlt, h0, hj, hdeg⟩
-      · exact Or.inl ⟨hb, hm, hr, hlt, h1, hj, hdeg⟩
-    · rintro (⟨hb, hm, hr, hlt, _, hj, hdeg⟩ | ⟨hb, hm, hr, hlt, _, hj, hdeg⟩)
-      · exact ⟨hb, hm, hr, hlt, hj, hdeg⟩
-      · exact ⟨hb, hm, hr, hlt, hj, hdeg⟩
-  have hdisj : Disjoint (setZodd N) (setZeven N) := by
-    rw [Finset.disjoint_left]
-    intro ⟨m, l, r, j⟩ h1 h2
-    simp only [setZodd, setZeven, Finset.mem_filter] at h1 h2
-    omega
-  rw [hunion, Finset.sum_union hdisj]
+  apply sum_partition <;> intro r <;> simp only [setZ, setZodd, setZeven, Finset.mem_filter] <;>
+    rcases Nat.mod_two_eq_zero_or_one r.2.2.1 with h | h <;> grind
 
 -- Bijection 2a: A <-> Zodd
 private lemma sum_setA_eq_sum_setZodd (N : ℕ) :
@@ -328,23 +313,8 @@ private lemma sum_setB_eq_sum_setZeven (N : ℕ) :
 -- Split BB1 = B ⊔ B1
 private lemma sum_setBB1_eq (N : ℕ) :
     ∑ r ∈ setBB1 N, sgn34 r = (∑ r ∈ setB N, sgn34 r) + (∑ r ∈ setB1 N, sgn34 r) := by
-  have hunion : setBB1 N = setB N ∪ setB1 N := by
-    ext ⟨i, j, u, v⟩
-    simp only [setBB1, setB, setB1, Finset.mem_union, Finset.mem_filter]
-    constructor
-    · rintro ⟨hb, hdeg⟩
-      by_cases hlt : i < j
-      · exact Or.inl ⟨hb, hlt, hdeg⟩
-      · exact Or.inr ⟨hb, by omega, hdeg⟩
-    · rintro (⟨hb, _, hdeg⟩ | ⟨hb, _, hdeg⟩)
-      · exact ⟨hb, hdeg⟩
-      · exact ⟨hb, hdeg⟩
-  have hdisj : Disjoint (setB N) (setB1 N) := by
-    rw [Finset.disjoint_left]
-    intro ⟨i, j, u, v⟩ h1 h2
-    simp only [setB, setB1, Finset.mem_filter] at h1 h2
-    omega
-  rw [hunion, Finset.sum_union hdisj]
+  apply sum_partition <;> intro r <;> simp only [setBB1, setB, setB1, Finset.mem_filter] <;>
+    by_cases h : r.1 < r.2.1 <;> grind
 
 -- Bijection 3: B1 <-> A (for even N, signs agree!)
 private lemma sum_setB1_eq_sum_setA_even (k : ℕ) :
@@ -461,23 +431,8 @@ private lemma sum_setBB1_eq_sum_setD2 (N : ℕ) :
 -- Split D1 = D2 ⊔ Ddiff
 private lemma sum_setD1_eq_D2_add_Ddiff (N : ℕ) :
     ∑ r ∈ setD1 N, sgn13 r = (∑ r ∈ setD2 N, sgn13 r) + (∑ r ∈ setDdiff N, sgn13 r) := by
-  have hunion : setD1 N = setD2 N ∪ setDdiff N := by
-    ext ⟨m, l, r, j⟩
-    simp only [setD1, setD2, setDdiff, Finset.mem_union, Finset.mem_filter]
-    constructor
-    · rintro ⟨hb, hm, hr, hj, hdeg⟩
-      rcases Nat.mod_two_eq_zero_or_one j with h0 | h1
-      · exact Or.inr ⟨hb, hm, hr, hj, h0, hdeg⟩
-      · exact Or.inl ⟨hb, hm, hr, hj, h1, hdeg⟩
-    · rintro (⟨hb, hm, hr, hj, _, hdeg⟩ | ⟨hb, hm, hr, hj, _, hdeg⟩)
-      · exact ⟨hb, hm, hr, hj, hdeg⟩
-      · exact ⟨hb, hm, hr, hj, hdeg⟩
-  have hdisj : Disjoint (setD2 N) (setDdiff N) := by
-    rw [Finset.disjoint_left]
-    intro ⟨m, l, r, j⟩ h1 h2
-    simp only [setD2, setDdiff, Finset.mem_filter] at h1 h2
-    omega
-  rw [hunion, Finset.sum_union hdisj]
+  apply sum_partition <;> intro r <;> simp only [setD1, setD2, setDdiff, Finset.mem_filter] <;>
+    rcases Nat.mod_two_eq_zero_or_one r.2.2.2 with h | h <;> grind
 
 -- Step 5: Sign-reversing involution on Ddiff(2*k): (m, l, r, j) |-> (l + 1, m - 1, r, j)
 private lemma sum_setDdiff_even_eq_zero (k : ℕ) :
