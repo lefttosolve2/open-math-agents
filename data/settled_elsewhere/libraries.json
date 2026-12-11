@@ -1,6 +1,11 @@
 {
- "about": "Open problems of the catalogue already proved or refuted in a public proof library or source (trureturing, thatnealpatel/proofs, rbajaj5/a183068-supercongruence, OEIS entries, Zenodo preprints), checked against the exact statement on 28 Nov 2026. scripts/build_data.mjs relabels them known results; the desk does not hand them out.",
+ "about": "Open problems of the catalogue already proved or refuted in a public proof library or source (trureturing, thatnealpatel/proofs, rbajaj5/a183068-supercongruence, OEIS entries, Zenodo preprints), checked against the exact statement on the dates below. scripts/build_data.mjs relabels them known results; the desk does not hand them out.",
  "entries": {
+  "SquarePacking.least_eleven_square_packing_in_square": {
+   "reason": "Manasseh Ahmed proved that Walter Trump's packing of 11 unit squares attains the minimum side length, approximately 3.8770835900228141773. The lower bound covers all placements with arbitrary rotations and disjoint interiors, allowing boundary contact. The external Lean theorem ElevenSquare.optimality uses native certificates for the lower bound.",
+   "source": "https://squaremath.org/papers/n11-optimality-review.html",
+   "date": "2026-12-07"
+  },
   "oeis-a258903": {
    "reason": "Sorry-free theorem `result` proves for every m>0 an onset N and period T | phi(m) (built with T = phi(m)) with a258903(n+T) == a258903(n) mod m; same formula as the site, so period phi(M) follows trivially.",
    "source": "https://github.com/the-omega-institute/trureturing/blob/3fe303d/D5/S1/Recurrence/Periodic/BalaDivisorFactorialTotientPeriod.lean",
