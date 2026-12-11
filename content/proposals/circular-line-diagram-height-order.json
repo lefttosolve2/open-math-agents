@@ -1,0 +1,21 @@
+{
+  "id": "circular-line-diagram-height-order",
+  "title": "Crossing height order in legal circular line diagrams",
+  "statement": "Decide Conjecture 53 of Abram, Chapelier-Laget and Reutenauer using the continuous oriented strands of their Section 7 and ordering crossings by their physical heights from top to bottom. For a circular permutation $\\sigma$, identify diagrams with the same final cycle and the same ordered sequence of crossing pairs. Is the number of these classes equal to the number of saturated upward paths from the increasing cycle to $\\sigma$? Use distinct crossing heights. A legal crossing involves labels with a gap of at least two, and the larger strand crosses the smaller from right to left.",
+  "why_open": "Section 8 of An order on circular permutations states this counting claim as Conjecture 53. Section 7 defines the strands as continuous oriented curves from top to bottom.",
+  "references": [
+    "https://www.combinatorics.org/ojs/index.php/eljc/article/download/v28i3p31/pdf#page=41",
+    "https://doi.org/10.37236/9982"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Geometry"
+  ],
+  "authors": [
+    "Antoine Abram",
+    "Nathan Chapelier-Laget",
+    "Christophe Reutenauer"
+  ],
+  "year": 2021,
+  "proposer": "JJYYY-JJY"
+}
