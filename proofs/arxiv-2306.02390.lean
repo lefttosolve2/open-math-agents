@@ -11,68 +11,24 @@ theorem hX2 (F : Type) [Field F] (h2 : (2 : F) ≠ 0) (a : F) (ha : a ≠ 0) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_succ, xbar] <;> field_simp
 
-theorem hYY (F : Type) [Field F] (h2 : (2 : F) ≠ 0) (a : F) (ha : a ≠ 0) :
-    ybar F * ybar F =
-    (!![0, 1, 0, 0, 0, 0, 0, 0, 0;
-      0, 0, 1, 0, 0, 0, 0, 0, 0;
-      1, 0, 0, 0, 0, 0, 0, 0, 0;
-      0, 0, 0, 0, 1, 0, 0, 0, 0;
-      0, 0, 0, 0, 0, 0, 0, 1, 0;
-      0, 0, 0, 0, 0, -1, 0, 0, -2;
-      0, 0, 0, 0, 0, 0, 0, 0, -2;
-      0, 0, 0, 1, 0, 0, 0, 0, 0;
-      0, 0, 0, 0, 0, 1, -1 / 2, 0, 1] : Matrix (Fin 9) (Fin 9) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_succ, ybar] <;> field_simp <;> ring
-
+set_option maxHeartbeats 2000000 in
 theorem hY3 (F : Type) [Field F] (h2 : (2 : F) ≠ 0) (a : F) (ha : a ≠ 0) :
     ybar F ^ 3 = 1 := by
-  rw [pow_succ, pow_two, hYY F h2 a ha]
+  rw [pow_succ, pow_two]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_succ, ybar] <;> field_simp <;> ring
+    simp [Matrix.mul_apply, Fin.sum_univ_succ, ybar] <;> field_simp <;> ring <;> simp
 
-theorem hYJ (F : Type) [Field F] (h2 : (2 : F) ≠ 0) (a : F) (ha : a ≠ 0) :
-    (ybar F).transpose * J F =
-    (!![0, 1, 0, 0, 0, 0, 0, 0, 0;
-      0, 0, 1, 0, 0, 0, 0, 0, 0;
-      1, 0, 0, 0, 0, 0, 0, 0, 0;
-      0, 0, 0, 0, 1, 0, 0, 0, 0;
-      0, 0, 0, 0, 0, 0, 0, 1, 0;
-      0, 0, 0, 0, 0, -1, 0, 0, -2;
-      0, 0, 0, 0, 0, 1, -1 / 2, 0, 1;
-      0, 0, 0, 1, 0, 0, 0, 0, 0;
-      0, 0, 0, 0, 0, 0, 0, 0, -2] : Matrix (Fin 9) (Fin 9) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_succ, ybar, J]
-
+set_option maxHeartbeats 2000000 in
 theorem hYJY (F : Type) [Field F] (h2 : (2 : F) ≠ 0) (a : F) (ha : a ≠ 0) :
     (ybar F).transpose * J F * ybar F = J F := by
-  rw [hYJ F h2 a ha]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_succ, ybar, J] <;> field_simp <;> ring
 
-theorem hXJ (F : Type) [Field F] (h2 : (2 : F) ≠ 0) (a : F) (ha : a ≠ 0) :
-    (xbar F a).transpose * J F =
-      (!![1, 0, 0, 0, 0, 0, 0, 0, 0;
-        0, 1, 0, 0, 0, 0, 0, 0, 0;
-        0, 0, 0, 1, 0, 0, 0, 0, 0;
-        0, 0, 1, 0, 0, 0, 0, 0, 0;
-        0, 0, 0, 0, 0, 1, 0, 0, 0;
-        0, 0, 0, 0, 1, 0, 0, 0, 0;
-        0, 0, 0, 0, 0, 0, a / 2, 0, 0;
-        0, 0, 0, 0, 0, 0, 0, -1, 0;
-        0, 0, 0, 0, 0, 0, 0, 0, 2 / a] : Matrix (Fin 9) (Fin 9) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_succ, xbar, J]
-
+set_option maxHeartbeats 2000000 in
 theorem hXJX (F : Type) [Field F] (h2 : (2 : F) ≠ 0) (a : F) (ha : a ≠ 0) :
     (xbar F a).transpose * J F * xbar F a = J F := by
-  rw [hXJ F h2 a ha]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_succ, xbar, J] <;> field_simp
@@ -94,9 +50,7 @@ open OMA.S_arxiv_2306_02390 in
 theorem OMA.solution : type_of% @OMA.S_arxiv_2306_02390.main := by
   intro F _ h2 a ha
   have hX2 := OMA.P_arxiv_2306_02390.hX2 F h2 a ha
-  have hYY := OMA.P_arxiv_2306_02390.hYY F h2 a ha
   have hY3 := OMA.P_arxiv_2306_02390.hY3 F h2 a ha
-  have hYJ := OMA.P_arxiv_2306_02390.hYJ F h2 a ha
   have hYJY := OMA.P_arxiv_2306_02390.hYJY F h2 a ha
   have hXJX := OMA.P_arxiv_2306_02390.hXJX F h2 a ha
   have hJJ := OMA.P_arxiv_2306_02390.hJJ F h2 a ha
