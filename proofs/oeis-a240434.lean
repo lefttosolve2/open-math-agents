@@ -5,6 +5,7 @@ import OMAStatements.S_oeis_a240434
 -- The generating function: the coefficients of mk a * (1 - 2X)^4 are a fourth finite difference of
 -- 2^n times a cubic, hence 0 from n = 4 on; n = 0..3 give 0, 4, -4, 0, i.e. 4X(1 - X).
 
+-- Adapted from Stefano299, upstream PR #26034. The shared transform recurrence is new in this revision.
 namespace OMA.A240434Q
 
 open Finset
@@ -20,48 +21,46 @@ lemma pascal (f : ℕ → ℚ) (n : ℕ) :
     Nat.choose_zero_right]
   ring
 
-lemma ess_succ (k : ℕ) : OMA.S_oeis_a240434.evenSquareSum (k + 1)
-    = OMA.S_oeis_a240434.evenSquareSum k + 4 * ((k : ℚ) + 1) ^ 2 := by
-  unfold OMA.S_oeis_a240434.evenSquareSum
-  rw [sum_range_succ]; ring
+def B (f : ℕ → ℚ) (n : ℕ) := ∑ k ∈ range (n + 1), (n.choose k : ℚ) * f k
 
-lemma d_eq (n : ℕ) : ∑ k ∈ range (n + 1), (n.choose k : ℚ) * (2 * k + 3) = (2 : ℚ) ^ n * ((n : ℚ) + 3) := by
-  induction n with
-  | zero => norm_num
-  | succ n ih =>
-    rw [pascal (fun k => 2 * (k : ℚ) + 3)]
-    have : ∑ k ∈ range (n + 1), (n.choose k : ℚ) * (2 * ((k + 1 : ℕ) : ℚ) + 3)
-        = ∑ k ∈ range (n + 1), (n.choose k : ℚ) * (2 * k + 3)
-          + 2 * ∑ k ∈ range (n + 1), (n.choose k : ℚ) := by
-      rw [mul_sum, ← sum_add_distrib]; exact sum_congr rfl fun k _ => by push_cast; ring
-    have h2 : ∑ k ∈ range (n + 1), (n.choose k : ℚ) = 2 ^ n := by exact_mod_cast Nat.sum_range_choose n
-    simp only [Nat.cast_add, Nat.cast_one] at this ⊢
-    rw [this, ih, h2]; push_cast; ring
+lemma advance (f g : ℕ → ℚ) (c : ℚ) (h : ∀ k, f (k+1) = f k + c * g k) (n : ℕ) :
+    B f (n+1) = 2 * B f n + c * B g n := by
+  unfold B
+  rw [pascal f, show (2 : ℚ) = 1 + 1 by norm_num, add_mul, one_mul, add_assoc]
+  congr 1
+  rw [mul_sum, ← sum_add_distrib]
+  exact sum_congr rfl fun k _ => by rw [h]; ring
 
-lemma c_eq (n : ℕ) : ∑ k ∈ range (n + 1), (n.choose k : ℚ) * ((k : ℚ) + 1) ^ 2
-    = (2 : ℚ) ^ n * ((n : ℚ) + 1) * ((n : ℚ) + 4) / 4 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pascal (fun k => ((k : ℚ) + 1) ^ 2)]
-    have : ∑ k ∈ range (n + 1), (n.choose k : ℚ) * (((k + 1 : ℕ) : ℚ) + 1) ^ 2
-        = ∑ k ∈ range (n + 1), (n.choose k : ℚ) * ((k : ℚ) + 1) ^ 2
-          + ∑ k ∈ range (n + 1), (n.choose k : ℚ) * (2 * k + 3) := by
-      rw [← sum_add_distrib]; exact sum_congr rfl fun k _ => by push_cast; ring
-    rw [this, d_eq, ih]; push_cast; ring
+def d (k : ℕ) : ℚ := 2 * k + 3
+def q (k : ℕ) : ℚ := (k + 1 : ℚ)^2
 
-lemma a_eq (n : ℕ) : OMA.S_oeis_a240434.a n = (2 : ℚ) ^ n * n * ((n : ℚ) + 1) * ((n : ℚ) + 5) / 6 := by
+lemma d_eq (n : ℕ) : B d n = (2 : ℚ)^n * (n + 3) := by
   induction n with
-  | zero => simp [OMA.S_oeis_a240434.a, OMA.S_oeis_a240434.evenSquareSum]
+  | zero => norm_num [B, d]
   | succ n ih =>
-    unfold OMA.S_oeis_a240434.a at ih ⊢
-    rw [pascal OMA.S_oeis_a240434.evenSquareSum]
-    have h1 : ∑ k ∈ range (n + 1), (n.choose k : ℚ) * OMA.S_oeis_a240434.evenSquareSum (k + 1)
-        = ∑ k ∈ range (n + 1), (n.choose k : ℚ) * OMA.S_oeis_a240434.evenSquareSum k
-          + 4 * ∑ k ∈ range (n + 1), (n.choose k : ℚ) * ((k : ℚ) + 1) ^ 2 := by
-      rw [mul_sum, ← sum_add_distrib]
-      exact sum_congr rfl fun k _ => by rw [ess_succ]; ring
-    rw [h1, ih, c_eq]; push_cast; ring
+    rw [advance d (fun _ => 1) 2 (by intro k; simp [d]; ring) n, ih]
+    have h : B (fun _ => 1) n = 2^n := by
+      simpa [B] using (show (∑ k ∈ range (n+1), (n.choose k : ℚ)) = 2^n by
+        exact_mod_cast Nat.sum_range_choose n)
+    rw [h, pow_succ]; push_cast; ring
+
+lemma q_eq (n : ℕ) : B q n = (2 : ℚ)^n * (n+1) * (n+4) / 4 := by
+  induction n with
+  | zero => norm_num [B, q]
+  | succ n ih =>
+    rw [advance q d 1 (by intro k; simp [q,d]; ring) n, ih, d_eq, pow_succ]
+    push_cast; ring
+
+open OMA.S_oeis_a240434 in
+lemma a_eq (n : ℕ) : a n = (2 : ℚ)^n * n * (n+1) * (n+5) / 6 := by
+  change B evenSquareSum n = _
+  induction n with
+  | zero => simp [B, evenSquareSum]
+  | succ n ih =>
+    rw [advance evenSquareSum q 4 (by intro k; simp only [evenSquareSum, q, sum_range_succ]; ring) n,
+      ih, q_eq, pow_succ]
+    push_cast; ring
+
 
 end OMA.A240434Q
 
