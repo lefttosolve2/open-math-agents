@@ -10,15 +10,14 @@ lemma extend {p : ℕ} (hp : 0 < p) (B : ℕ) :
     ∃ x, B < x ∧ 2 ∣ x ∧ p ∣ x ∧ Inside p x := by
   refine ⟨2 ^ (B + 1) * p, ?_, ?_, dvd_mul_left _ _, ?_⟩
   · have h := (B + 1).lt_two_pow_self
-    exact lt_of_lt_of_le (by omega : B < 2 ^ (B + 1)) (Nat.le_mul_of_pos_right _ hp)
-  · rw [pow_succ']
-    exact dvd_mul_of_dvd_left (dvd_mul_right _ _) _
+    nlinarith
+  · grind
   · refine ⟨List.replicate (B + 1) 0, [], ?_⟩
     simp [Nat.digits_base_pow_mul (by decide : 1 < 2) hp]
 
 lemma twice_inside {p : ℕ} (hp : 0 < p) : Inside p (2 * p) := by
   refine ⟨[0], [], ?_⟩
-  simp [Nat.digits_base_mul (by decide : 1 < 2) hp]
+  simp_all
 
 -- Extra low digits shift the entire block. A nonzero high part adds at least a full block width.
 lemma inside_gap {p x : ℕ} (h : Inside p x) : x = p ∨ 2 * p ≤ x := by
@@ -70,9 +69,7 @@ lemma mem_cases {i x : ℕ} (hx : x ∈ terms i) : x = 1 ∨ ∃ j ≤ i, latest
   | succ i ih =>
     rcases List.mem_cons.mp hx with hx | hx
     · exact Or.inr ⟨_, le_rfl, hx.symm⟩
-    · rcases ih hx with h | ⟨j, hj, e⟩
-      · exact Or.inl h
-      · exact Or.inr ⟨j, by omega, e⟩
+    · grind
 
 abbrev Candidate (i x : ℕ) := 0 < x ∧ x ∉ terms i ∧
   ∃ p ∈ (latest (terms i)).primeFactors, Inside p x
@@ -167,9 +164,7 @@ lemma prime_step {B i : ℕ} (hb : ∀ x, B < x → 2 ∣ x → ¬ Occurs x)
   have habs := hb (2 * p) (by dsimp [p] at *; omega) (dvd_mul_right _ _)
   have hle := least (i := i) (x := 2 * p)
     ⟨by omega, fun hm => habs ⟨i, hm⟩, p, hp, twice_inside hp0⟩
-  have hne : latest (terms (i + 1)) ≠ 2 * p := by
-    intro e
-    exact habs ⟨i + 1, e ▸ latest_mem (i + 1)⟩
+  have hne : latest (terms (i + 1)) ≠ 2 * p := by grind
   obtain ⟨q, hq, hinside⟩ := (chosen i).2.2
   have hf := Nat.mem_primeFactors.mp hq
   have hmin : p ≤ q := Nat.minFac_le_of_dvd hf.1.two_le hf.2.1
@@ -190,9 +185,7 @@ lemma recurrent_two : Recurrent 2 := by
     obtain ⟨_, _, hm⟩ := h 0
     obtain ⟨x, hx, hd, _, hs⟩ := extend (Nat.mem_primeFactors.mp hm).1.pos B
     exact hb x hx hd (occurs_of_recurrent h (by omega) hs)
-  have hrare (p : ℕ) : ∃ N, ∀ i ≥ N, p ∉ (latest (terms i)).primeFactors := by
-    have := hf p
-    simpa [Recurrent] using this
+  have hrare (p : ℕ) : ∃ N, ∀ i ≥ N, p ∉ (latest (terms i)).primeFactors := by simp_all
   obtain ⟨N, hN⟩ := uniform_bound _ hrare B
   have hmin (i : ℕ) (hi : N ≤ i) : B < (latest (terms i)).minFac :=
     lt_of_not_ge fun he => hN i hi _ he (min_factor (latest_ge i))
@@ -215,10 +208,7 @@ lemma two_or_three (x : ℕ) (hx : 2 ≤ x) : Inside 2 x ∨ Inside 3 x := by
   induction x using Nat.strong_induction_on with
   | h x ih =>
     by_cases small : x < 4
-    · have : x = 2 ∨ x = 3 := by omega
-      rcases this with rfl | rfl
-      · exact Or.inl ⟨[], [], by simp⟩
-      · exact Or.inr ⟨[], [], by simp⟩
+    · grind
     · have hs : Inside (x / 2) x := by
         refine ⟨[x % 2], [], ?_⟩
         simpa using (Nat.digits_eq_cons_digits_div (by decide : 1 < 2) (by omega : x ≠ 0)).symm

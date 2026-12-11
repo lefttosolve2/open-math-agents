@@ -61,7 +61,7 @@ private theorem bound_bad (N : ℕ) : ((bad N).card : ℚ) ≤ (N:ℚ) * (17/72)
       intro i _
       have hdiv : ((N/((2*i+3)^2):ℕ):ℚ) ≤ (N:ℚ)/(((2*i+3)^2:ℕ):ℚ) := Nat.cast_div_le
       push_cast at hdiv
-      simpa [div_eq_mul_inv] using hdiv
+      grind
     _ ≤ _ := mul_le_mul_of_nonneg_left (reciprocal_sum N) (by positivity)
 
 private theorem sqfree_outside {x N : ℕ} (hx : 0 < x) (hxN : x ≤ N) (ho : x % 2 = 1)
@@ -98,13 +98,7 @@ private theorem large_pair (m : ℕ) (hm : 36 < m) :
     rw [Finset.card_image_of_injective _ (show Function.Injective (fun i : ℕ => 2*i+1) by
       intro a b h; dsimp at h; omega)]
     simp
-  have he_card : excluded.card ≤ 2*(bad N).card + 2 := by
-    have h₁ := card_union_le (bad N) ((bad N).image (fun x => N-x))
-    have h₂ := card_image_le (s := bad N) (f := fun x => N-x)
-    have h₃ := card_insert_le (N-1) u
-    have h₄ := card_insert_le 1 (insert (N-1) u)
-    dsimp [excluded, u] at h₃ h₄ ⊢
-    omega
+  have he_card : excluded.card ≤ 2*(bad N).card + 2 := by grind
   have hlt : excluded.card < odds.card := by
     rw [ho_card]
     have b : ((bad N).card:ℚ) ≤ (↑(2*m):ℚ)*(17/72) := bound_bad (2*m)
@@ -121,9 +115,7 @@ private theorem large_pair (m : ℕ) (hm : 36 < m) :
   have hys : 0 < N-x ∧ N-x ≤ N ∧ (N-x)%2 = 1 := by omega
   change x ∉ excluded at hout
   simp only [excluded, u, mem_union, mem_insert, not_or] at hout
-  have hyout : N-x ∉ bad N := by
-    intro h
-    exact hout.2.2.2 (mem_image.mpr ⟨N-x,h,by omega⟩)
+  have hyout : N-x ∉ bad N := by grind
   have hX := sqfree_outside hxs.1 hxs.2.1.le hxs.2.2 hout.2.2.1
   have hY := sqfree_outside hys.1 hys.2.1 hys.2.2 hyout
   refine ⟨2*x, 2*(N-x), doubled (by have := hout.1; omega) hxs.2.2 hX,

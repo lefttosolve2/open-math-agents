@@ -20,22 +20,16 @@ lemma sameFactors_iff {n k : ℕ} (hn : n ≠ 0) :
     ext p
     simp only [Nat.mem_primeFactors]
     constructor
-    · rintro ⟨hp, hpk, -⟩
-      exact ⟨hp, h2 p hp hpk, hn⟩
-    · rintro ⟨hp, hpn, -⟩
-      exact ⟨hp, h1 p hp hpn, hk⟩
+    · grind
+    · grind
   · rintro ⟨h, hk⟩
     constructor
     · intro p hp hpn
-      have : p ∈ k.primeFactors := by
-        rw [h]
-        exact Nat.mem_primeFactors.mpr ⟨hp, hpn, hn⟩
-      exact Nat.dvd_of_mem_primeFactors this
+      have : p ∈ k.primeFactors := by grind
+      grind
     · intro p hp hpk
-      have : p ∈ n.primeFactors := by
-        rw [← h]
-        exact Nat.mem_primeFactors.mpr ⟨hp, hpk, hk⟩
-      exact Nat.dvd_of_mem_primeFactors this
+      have : p ∈ n.primeFactors := by grind
+      grind
 
 lemma two_le_of_pf {x k : ℕ} (hx : 2 ≤ x) (h : k.primeFactors = x.primeFactors) : 2 ≤ k := by
   have hne : x.primeFactors.Nonempty := Nat.nonempty_primeFactors.mpr (by omega)
@@ -103,7 +97,7 @@ lemma odd_a005361_iff (k : ℕ) :
     rw [Nat.not_odd_iff_even] at hne
     have h2 : 2 ∣ ∏ p ∈ k.primeFactors, k.factorization p :=
       (even_iff_two_dvd.mp hne).trans (Finset.dvd_prod_of_mem _ hp)
-    exact (Nat.not_even_iff_odd.mpr h) (even_iff_two_dvd.mpr h2)
+    grind
   · intro h
     rw [Nat.odd_iff, Finset.prod_nat_mod]
     have : ∀ p ∈ k.primeFactors, k.factorization p % 2 = 1 := fun p hp => Nat.odd_iff.mp (h p hp)
@@ -122,7 +116,7 @@ lemma between {x y : ℕ} (hx : 2 ≤ x) (hxy : x < y) (hpf : y.primeFactors = x
   set z := ∏ p ∈ S, p ^ ((x.factorization p + y.factorization p) / 2) with hz
   have hxS : x = ∏ p ∈ S, p ^ x.factorization p := by
     conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hx0]
-    exact Nat.prod_factorization_eq_prod_primeFactors _
+    rfl
   have hyS : y = ∏ p ∈ S, p ^ y.factorization p := by
     conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hy0]
     rw [Nat.prod_factorization_eq_prod_primeFactors, hpf]
@@ -135,15 +129,10 @@ lemma between {x y : ℕ} (hx : 2 ≤ x) (hxy : x < y) (hpf : y.primeFactors = x
     have h1 := Nat.odd_iff.mp (hox p hp)
     have h2 := Nat.odd_iff.mp (hoy p (by rw [hpf]; exact hp))
     omega
-  have hz0 : z ≠ 0 := by
-    intro h
-    rw [h, zero_mul] at hzz
-    exact (Nat.mul_ne_zero hx0 hy0) hzz.symm
+  have hz0 : z ≠ 0 := by nlinarith
   refine ⟨z, ?_, ?_, ?_⟩
-  · have : x * x < z * z := by rw [hzz]; exact Nat.mul_lt_mul_of_pos_left hxy (by omega)
-    exact Nat.mul_self_lt_mul_self_iff.mp this
-  · have : z * z < y * y := by rw [hzz]; exact Nat.mul_lt_mul_of_pos_right hxy (by omega)
-    exact Nat.mul_self_lt_mul_self_iff.mp this
+  · nlinarith
+  · nlinarith
   · have h := congrArg Nat.primeFactors hzz
     rw [Nat.primeFactors_mul hz0 hz0, Finset.union_self, Nat.primeFactors_mul hx0 hy0, hpf,
       Finset.union_self] at h
@@ -184,7 +173,7 @@ lemma Phi_Phi {x : ℕ} (hx : 1 ≤ x) : Phi (Phi x) = x := by
     · have hm := nxt_mem hx2
       have hP : Phi x = nxt x := by
         unfold Phi
-        rw [if_neg (by omega), if_pos h1]
+        grind
       rw [hP]
       have hn2 : 2 ≤ nxt x := by omega
       unfold Phi
@@ -221,7 +210,7 @@ lemma Phi_eq {x n : ℕ} (hx : 2 ≤ x) (hxn : x < n) (h : Phi x = n) :
   split_ifs at h with h1 h2
   · have hx' : prv (nxt x) = x := prv_nxt hx
     rw [h] at hx'
-    exact ⟨hx'.symm, by rw [hx']; omega, by rw [hx']; exact h1⟩
+    grind
   · have := prv_lt hx
     omega
   · omega
@@ -412,11 +401,11 @@ theorem a_eq_Phi : ∀ n, 1 ≤ n → a n = Phi n := by
         · have hev : ¬ Even (a005361 n) := Nat.not_even_iff_odd.mpr hodd
           rw [if_neg hev, n1]
           unfold Phi
-          rw [if_neg (by omega), if_pos hodd]
+          grind
         · have hev : Even (a005361 n) := Nat.not_odd_iff_even.mp hodd
           rw [if_pos hev, n0]
           unfold Phi
-          rw [if_neg (by omega), if_neg hodd, if_neg hB]
+          grind
 
 /-- De Vlieger's conjecture: a(a(n)) = n for every n >= 1. -/
 theorem conjecture : ∀ n : ℕ, 1 ≤ n → a (a n) = n := by

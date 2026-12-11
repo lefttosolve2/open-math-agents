@@ -16,9 +16,9 @@ private lemma oddSum (m : ℕ) :
   | succ m ih =>
     rw [sum_Icc_succ_top (by omega), ih]
     rcases Nat.mod_two_eq_zero_or_one (m + 1) with h | h
-    · rw [h, show (m + 1 + 1) / 2 = (m + 1) / 2 by omega]; simp
+    · grind
     · rw [h, show (m + 1 + 1) / 2 = (m + 1) / 2 + 1 by omega]
-      nlinarith [show m + 1 = 2 * ((m + 1) / 2) + 1 by omega]
+      grind
 
 private lemma increment (n : ℕ) : a (n+1) = a n + ((n+2)/4)^2 +
     (if n % 4 = 1 then (n/2+1)^2 else 0) := by
@@ -31,7 +31,7 @@ private lemma increment (n : ℕ) : a (n+1) = a n + ((n+2)/4)^2 +
     ring
   conv_lhs => unfold a
   by_cases h : (n+1)/2 = n/2
-  · rw [h, base, if_neg (by omega)]; simp
+  · grind
   · rw [show (n+1)/2 = n/2+1 by omega, sum_Icc_succ_top (by omega), base]
     by_cases r : n%4 = 1
     · rw [if_pos r, show (n/2+1)%2 = 1 by omega, show n+1-(n/2+1) = n/2+1 by omega]

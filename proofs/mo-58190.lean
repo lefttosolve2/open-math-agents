@@ -26,7 +26,7 @@ lemma coeff_sigma (ω : ℂ) (f : MvPolynomial (Fin 2) ℂ) (s : Fin 2 →₀ �
   rw [Finset.sum_ite_eq']
   split_ifs with h
   · rfl
-  · rw [notMem_support_iff.mp h, mul_zero]
+  · grind
 
 lemma mem_A (a b : ℕ) (h : 3 ∣ a + b) : (X 0 ^ a * X 1 ^ b : MvPolynomial (Fin 2) ℂ) ∈ A := by
   have g1 : (X 0 ^ 3 : MvPolynomial (Fin 2) ℂ) ∈ A := Algebra.subset_adjoin (by simp)
@@ -64,11 +64,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_58190.main := by
       have hc := coeff_sigma ω f s
       rw [hf] at hc
       have hne : coeff s f ≠ 0 := mem_support_iff.mp hs
-      have : ω ^ (s 0 + s 1) = 1 := by
-        have : (ω ^ (s 0 + s 1) - 1) * coeff s f = 0 := by linear_combination -hc
-        rcases mul_eq_zero.mp this with h | h
-        · linear_combination h
-        · exact absurd h hne
+      have : ω ^ (s 0 + s 1) = 1 := by grind
       exact (hω.pow_eq_one_iff_dvd _).mp this
     rw [mono_eq, ← smul_eq_C_mul]
     exact A.smul_mem (mem_A _ _ h3) _
@@ -81,8 +77,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_58190.main := by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
       simp only [SetLike.mem_coe, AlgHom.mem_equalizer, AlgHom.id_apply]
       rcases hg with rfl | rfl | rfl | rfl <;> simp only [sigma, map_mul, map_pow, aeval_X]
-      · linear_combination (X 0 ^ 3 : MvPolynomial (Fin 2) ℂ) * hC
-      · linear_combination (X 0 ^ 2 * X 1 : MvPolynomial (Fin 2) ℂ) * hC
+      · grind
+      · grind
       · linear_combination (X 0 * X 1 ^ 2 : MvPolynomial (Fin 2) ℂ) * hC
       · linear_combination (X 1 ^ 3 : MvPolynomial (Fin 2) ℂ) * hC
     exact hle hf

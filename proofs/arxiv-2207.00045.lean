@@ -63,18 +63,14 @@ theorem bezout_parts {α₀ δ : GaussianInt} (h : IsCoprime α₀ δ) :
 theorem no_common_two {α₀ δ : GaussianInt} (h : IsCoprime α₀ δ)
     (ha : (2 : ℤ) ∣ α₀.re + α₀.im) (hd : (2 : ℤ) ∣ δ.re + δ.im) : False := by
   obtain ⟨ur, ui, vr, vi, h1, h2⟩ := bezout_parts h
-  have ha' : (2 : ℤ) ∣ α₀.re - α₀.im := by
-    have : α₀.re - α₀.im = (α₀.re + α₀.im) - 2 * α₀.im := by ring
-    rw [this]; exact dvd_sub ha (dvd_mul_right _ _)
-  have hd' : (2 : ℤ) ∣ δ.re - δ.im := by
-    have : δ.re - δ.im = (δ.re + δ.im) - 2 * δ.im := by ring
-    rw [this]; exact dvd_sub hd (dvd_mul_right _ _)
+  have ha' : (2 : ℤ) ∣ α₀.re - α₀.im := by omega
+  have hd' : (2 : ℤ) ∣ δ.re - δ.im := by omega
   have : (2 : ℤ) ∣ ur * (α₀.re + α₀.im) + ui * (α₀.re - α₀.im) + vr * (δ.re + δ.im) +
       vi * (δ.re - δ.im) :=
     dvd_add (dvd_add (dvd_add (dvd_mul_of_dvd_right ha _) (dvd_mul_of_dvd_right ha' _))
       (dvd_mul_of_dvd_right hd _)) (dvd_mul_of_dvd_right hd' _)
   have e : ur * (α₀.re + α₀.im) + ui * (α₀.re - α₀.im) + vr * (δ.re + δ.im) +
-      vi * (δ.re - δ.im) = 1 := by linear_combination h1 + h2
+      vi * (δ.re - δ.im) = 1 := by grind
   rw [e] at this
   omega
 
@@ -95,11 +91,7 @@ theorem two_class {α₀ δ : GaussianInt} (h : IsCoprime α₀ δ) (s t : ℤ)
   rw [pt_re, pt_im] at hs ht
   have hs' := two_dvd_sq_add hs
   have ht' := two_dvd_sq_add ht
-  have hm : (2 : ℤ) ∣ (δ.re + δ.im) * (t - s) := by
-    have : (δ.re + δ.im) * (t - s) =
-        (α₀.re + δ.re * t + (α₀.im + δ.im * t)) - (α₀.re + δ.re * s + (α₀.im + δ.im * s)) := by
-      ring
-    rw [this]; exact dvd_sub ht' hs'
+  have hm : (2 : ℤ) ∣ (δ.re + δ.im) * (t - s) := by grind
   rcases Int.prime_two.dvd_or_dvd hm with hd | hd
   · exfalso
     apply no_common_two h _ hd
@@ -117,14 +109,10 @@ theorem three_class {α₀ δ : GaussianInt} (h : IsCoprime α₀ δ) (s t : ℤ
   obtain ⟨ht1, ht2⟩ := three_dvd_sq_add ht
   by_contra hts
   have hc : (3 : ℤ) ∣ δ.re := by
-    have hm : (3 : ℤ) ∣ δ.re * (t - s) := by
-      have : δ.re * (t - s) = (α₀.re + δ.re * t) - (α₀.re + δ.re * s) := by ring
-      rw [this]; exact dvd_sub ht1 hs1
+    have hm : (3 : ℤ) ∣ δ.re * (t - s) := by grind
     exact (Int.prime_three.dvd_or_dvd hm).resolve_right hts
   have hd : (3 : ℤ) ∣ δ.im := by
-    have hm : (3 : ℤ) ∣ δ.im * (t - s) := by
-      have : δ.im * (t - s) = (α₀.im + δ.im * t) - (α₀.im + δ.im * s) := by ring
-      rw [this]; exact dvd_sub ht2 hs2
+    have hm : (3 : ℤ) ∣ δ.im * (t - s) := by grind
     exact (Int.prime_three.dvd_or_dvd hm).resolve_right hts
   apply no_common_three h _ _ hc hd
   · have : α₀.re = (α₀.re + δ.re * s) - δ.re * s := by ring
@@ -204,12 +192,8 @@ theorem main_proof : ∀ α₀ δ : GaussianInt, Int.gcd δ.re δ.im = 1 → IsC
   obtain ⟨g2, g3, g5⟩ := hgood j hj hji
   apply coprime_of_nrm hcop
   apply int_cop _ _ (by omega) (by omega) (by omega)
-  · intro hd hA
-    have := he i hi hA
-    exact g2 (by omega) this
-  · intro hd hA
-    have := hr i hi hA
-    exact g3 (by omega) this
+  · grind
+  · grind
   · intro hd _
     exact g5 (by omega)
 

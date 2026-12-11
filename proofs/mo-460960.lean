@@ -19,9 +19,7 @@ noncomputable def h : PowerSeries ℚ := 1 + X * exp ℚ
 noncomputable def T (n : ℕ) : PowerSeries ℚ :=
   mk fun q => (OMA.S_mo_460960.R n q : ℚ) / (q.factorial : ℚ)
 
-theorem T_zero : T 0 = exp ℚ := by
-  ext q
-  simp [T, coeff_exp, OMA.S_mo_460960.R]
+theorem T_zero : T 0 = exp ℚ := by rfl
 
 theorem T_succ (n : ℕ) : T (n + 1) = derivative ℚ (h * T n) := by
   ext q
@@ -75,11 +73,8 @@ theorem main_aux (B : PowerSeries ℚ) (hB : constantCoeff B = 1)
       rw [logOf_eq, derivative_subst hs1, deriv_log]
       simp
     rw [e]
-    linear_combination (derivative ℚ B) * hG
-  have hL' : derivative ℚ (logOf B) = 1 + logOf B * B := by
-    apply mul_right_cancel₀ hB0
-    rw [hLd, hD]
-    ring
+    grind
+  have hL' : derivative ℚ (logOf B) = 1 + logOf B * B := by grind
   have hBi : B * B⁻¹ = 1 := PowerSeries.mul_inv_cancel B (by rw [hB]; exact one_ne_zero)
   have hE : (subst (logOf B) (exp ℚ) : PowerSeries ℚ) = B := by
     have dE : derivative ℚ (subst (logOf B) (exp ℚ) : PowerSeries ℚ)
@@ -89,14 +84,10 @@ theorem main_aux (B : PowerSeries ℚ) (hB : constantCoeff B = 1)
       apply derivative.ext
       · rw [Derivation.leibniz, derivative_inv', dE, ← hLd, derivative_one]
         simp only [smul_eq_mul]
-        linear_combination
-          (-(subst (logOf B) (exp ℚ) : PowerSeries ℚ) * derivative ℚ (logOf B) * B⁻¹) * hBi
+        grind
       · rw [map_mul, constCoeff_subst_of _ _ hL0, constantCoeff_inv, hB]
         simp
-    calc (subst (logOf B) (exp ℚ) : PowerSeries ℚ)
-        = (subst (logOf B) (exp ℚ) : PowerSeries ℚ) * B⁻¹ * B := by
-          rw [mul_assoc, mul_comm B⁻¹ B, hBi, mul_one]
-      _ = B := by rw [h1, one_mul]
+    grind
   have hh : (subst (logOf B) h : PowerSeries ℚ) = 1 + logOf B * B := by
     rw [h, ← coe_substAlgHom hs, map_add, map_mul, map_one, substAlgHom_X, coe_substAlgHom hs, hE]
   induction n with

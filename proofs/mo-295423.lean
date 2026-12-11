@@ -36,7 +36,7 @@ private theorem base_valid (n : ℕ) : Valid (baseGrid n) := by
   simp [peer] at hp
   change (b+c, a+d) = (f+i, e+j) at hv
   simp only [Prod.mk.injEq] at hv ⊢
-  rcases hp with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp_all
+  grind
 
 private theorem retained {n : ℕ} (P : Puzzle n) (D : Finset (Cell n)) (g : Grid n) :
     (∀ x a, remove P D x = some a → g x = a) ↔ wrong P g ⊆ D := by
@@ -90,11 +90,8 @@ private theorem zero_iff {n : ℕ} (P : Puzzle n) :
     Solvable P ↔ ∃ g, certify P 0 Finset.univ g = true := by
   rw [decision_iff]
   constructor
-  · intro h
-    exact ⟨∅,Finset.empty_subset _,by simp,by simpa [remove_empty] using h⟩
-  · rintro ⟨E,_,hc,he⟩
-    have hE : E = ∅ := Finset.card_eq_zero.mp (by omega)
-    simpa [hE,remove_empty] using he
+  · aesop
+  · aesop
 
 private theorem prune_spec {α : Type} [DecidableEq α] {F : Finset α → Prop}
     (ask : Finset α → Bool) (dec : ∀ D, ask D = true ↔ F D)
@@ -111,7 +108,7 @@ private theorem prune_spec {α : Type} [DecidableEq α] {F : Finset α → Prop}
       refine ⟨hf,hs.trans (Finset.erase_subset _ _),?_⟩
       intro x hx hx'
       rcases List.mem_cons.mp hx with rfl | h
-      · exact False.elim ((Finset.notMem_erase _ _) (hs hx'))
+      · grind
       · exact hm x h hx'
     · simp only [prune,ha]
       obtain ⟨hf,hs,hm⟩ := ih D hd
@@ -130,12 +127,12 @@ private theorem budget_spec (a : ℕ → Bool) (C : ℕ) (hc : a C = true) :
   constructor
   · rcases Finset.mem_insert.mp hmem with he | hm
     · simpa [he] using hc
-    · exact (Finset.mem_filter.mp hm).2
+    · grind
   · intro t ht
     by_cases h : t ≤ C
     · apply Finset.min'_le
       apply Finset.mem_insert_of_mem
-      exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),ht⟩
+      grind
     · omega
 
 private theorem opt_correct {n : ℕ} (P : Puzzle n) (ask : ℕ → Finset (Cell n) → Bool)
@@ -190,10 +187,7 @@ private theorem minimal_correct {n : ℕ} (P : Puzzle n) (ask : Finset (Cell n) 
   obtain ⟨hf,_,hm⟩ := prune_spec (F := F) ask dec mono (cells n) Finset.univ hd
   have necessary : ∀ x ∈ M, ¬ F (M.erase x) := fun x hx => hm x (all_cells x) hx
   refine ⟨hf,necessary,?_,?_⟩
-  · intro hM
-    change M = ∅ at hM
-    change Solvable (remove P M) at hf
-    simpa [hM,remove_empty] using hf
+  · aesop
   · intro hP
     change M = ∅
     apply Finset.eq_empty_iff_forall_notMem.mpr
@@ -233,7 +227,7 @@ private theorem duplicate_test {n : ℕ} (P : Puzzle n) (x y : Cell n)
       | some a =>
         exact False.elim (((wrong_some g (same.trans h)).mp hz) (he z a h))
     refine ⟨g x,g,(cert_iff Q 1 _ g).mpr ⟨hv,Finset.subset_univ _,?_⟩⟩
-    simpa using Finset.card_le_card hbad
+    aesop
   · rintro ⟨a,g,hg⟩
     let Q := duplicate P x y a
     obtain ⟨hv,_,hcard⟩ := (cert_iff Q 1 _ g).mp hg

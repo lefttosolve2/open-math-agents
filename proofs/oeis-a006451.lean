@@ -99,16 +99,8 @@ theorem descent (k : ℕ) : ∀ m : ℕ, k * (k + 1) + 2 = 2 * (m * m) → ∃ n
         have hle : 3 * k + 1 ≤ 4 * m := by omega
         have hsq := Nat.mul_le_mul hle hle
         nlinarith [hsq, h, Nat.mul_le_mul hk (le_refl k)]
-      have h2 : 2 * k + 1 ≤ 3 * m := by
-        by_contra hc
-        have hle : 3 * m ≤ 2 * k := by omega
-        have hsq := Nat.mul_le_mul hle hle
-        nlinarith [hsq, h]
-      have h3 : 2 * k + 1 < 4 * m := by
-        by_contra hc
-        have hle : 4 * m ≤ 2 * k + 1 := by omega
-        have hsq := Nat.mul_le_mul hle hle
-        nlinarith [hsq, h]
+      have h2 : 2 * k + 1 ≤ 3 * m := by nlinarith
+      have h3 : 2 * k + 1 < 4 * m := by omega
       obtain ⟨k', hk'⟩ : ∃ k', 3 * k + 1 = k' + 4 * m := ⟨3 * k + 1 - 4 * m, by omega⟩
       obtain ⟨m', hm'⟩ : ∃ m', 3 * m = m' + 2 * k + 1 := ⟨3 * m - (2 * k + 1), by omega⟩
       have hlt : k' < k := by omega
@@ -143,7 +135,7 @@ theorem P_Q (n : ℕ) : P (Q n).1 := (hP _).mpr ⟨(Q n).2, Q_sol n⟩
 theorem Q_range (k : ℕ) (hk : P k) : k ∈ Set.range (fun n => (Q n).1) := by
   obtain ⟨m, hm⟩ := (hP k).mp hk
   obtain ⟨n, hn⟩ := descent k m hm
-  exact Set.mem_range.mpr ⟨n, congrArg Prod.fst hn⟩
+  grind
 
 theorem P_inf : (Set.ofPred P).Infinite :=
   Set.infinite_of_injective_forall_mem Q_mono.injective
@@ -171,11 +163,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006451.main := by
   have rq : ∀ j : ℕ, ((Q (j + 4)).1 : ℚ) + ((Q j).1 : ℚ) = 6 * ((Q (j + 2)).1 : ℚ) + 2 := by
     intro j
     exact_mod_cast Q_rec j
-  have q0 : ((Q 0).1 : ℚ) = 0 := by exact_mod_cast (show (Q 0).1 = 0 from rfl)
-  have q1 : ((Q 1).1 : ℚ) = 2 := by exact_mod_cast (show (Q 1).1 = 2 from rfl)
-  have q2 : ((Q 2).1 : ℚ) = 5 := by exact_mod_cast (show (Q 2).1 = 5 from rfl)
-  have q3 : ((Q 3).1 : ℚ) = 15 := by exact_mod_cast (show (Q 3).1 = 15 from rfl)
-  have q4 : ((Q 4).1 : ℚ) = 32 := by exact_mod_cast (show (Q 4).1 = 32 from rfl)
+  have q0 : ((Q 0).1 : ℚ) = 0 := by rfl
+  have q1 : ((Q 1).1 : ℚ) = 2 := by rfl
+  have q2 : ((Q 2).1 : ℚ) = 5 := by rfl
+  have q3 : ((Q 3).1 : ℚ) = 15 := by rfl
+  have q4 : ((Q 4).1 : ℚ) = 32 := by rfl
   obtain ⟨A, hA⟩ : ∃ A : PowerSeries ℚ, A = mk (fun n => (a n : ℚ)) := ⟨_, rfl⟩
   rw [← hA]
   have cA : ∀ m, coeff m A = ((Q m).1 : ℚ) := by
@@ -206,8 +198,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006451.main := by
       norm_num [q0, q1, q2, q3, q4]
   · obtain ⟨j, rfl⟩ : ∃ j, m = j + 5 := ⟨m - 5, by omega⟩
     have t0 : coeff (j + 5) A = ((Q (j + 5)).1 : ℚ) := cA (j + 5)
-    have t1 : coeff (j + 5) (A * X ^ 1) = ((Q (j + 4)).1 : ℚ) := by
-      rw [show j + 5 = j + 4 + 1 by omega, coeff_mul_X_pow, cA]
+    have t1 : coeff (j + 5) (A * X ^ 1) = ((Q (j + 4)).1 : ℚ) := by simp_all
     have t2 : coeff (j + 5) (A * X ^ 2) = ((Q (j + 3)).1 : ℚ) := by
       rw [show j + 5 = j + 3 + 2 by omega, coeff_mul_X_pow, cA]
     have t3 : coeff (j + 5) (A * X ^ 3) = ((Q (j + 2)).1 : ℚ) := by

@@ -23,10 +23,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_390097.main := by
       · intro he
         funext i
         obtain ⟨j,rfl⟩ := q.surjective i
-        exact (congrFun he j).trans (hr q hq j).symm
-      · intro he
-        funext i
-        exact (congrFun he (q i)).trans (hr q hq i)
+        aesop
+      · aesop
     change _ * (∑ q ∈ rs, _) = _
     rw [Finset.sum_congr rfl hh]
     split_ifs <;> simp
@@ -36,8 +34,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_390097.main := by
     have he := formula row
     rw [Finset.sum_eq_single (1 : Perm d)] at he
     · have hpos : 0 < rs.card := Finset.card_pos.mpr ⟨1,idmem _⟩
-      have hz' : (rs.card : ℂ) = 0 := by simpa [hz, Function.comp_def] using he.symm
-      exact hpos.ne' (Nat.cast_eq_zero.mp hz')
+      have hz' : (rs.card : ℂ) = 0 := by simp_all
+      simp_all
     · intro p hp hn
       split_ifs with heq
       · exfalso
@@ -61,8 +59,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_390097.main := by
     have hc (z : ℂ) : (∏ i : Fin d, if i = start then z else 1) = z := by simp
     rw [hc]
     by_cases he : x ∘ (e k).val = row
-    · have h (i : Fin d) : x i = row ((e k).val.symm i) := by simpa [Function.comp_def] using congrFun he ((e k).val.symm i)
-      simp [he,h]
+    · aesop
     · have hn : ∃ i, x i ≠ row ((e k).val.symm i) := by
         by_contra! hh
         apply he
