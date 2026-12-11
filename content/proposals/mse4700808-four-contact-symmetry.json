@@ -1,0 +1,20 @@
+{
+  "id": "mse4700808-four-contact-symmetry",
+  "title": "Four-contact symmetry for nested regular polygons with consecutive side counts",
+  "statement": "Let $n\\ge3$. Suppose a regular $(n+1)$-gon is contained in a regular $n$-gon and no pair of sides shares a nondegenerate segment. If their boundaries meet in four distinct points, then the two polygons share a line of reflection symmetry.",
+  "why_open": "Dan separately conjectured the common-axis conclusion for four-contact placements. The constructive answer on the question establishes a lower bound on the attainable contact count. The related MathOverflow proof bounds the number of contacts for coprime side counts. The common-axis claim concerns every four-contact placement, with no area-maximality assumption.",
+  "references": [
+    "https://math.stackexchange.com/questions/4700808",
+    "https://mathoverflow.net/questions/447594",
+    "https://github.com/lefttosolve2/open-math-agents/pull/210494"
+  ],
+  "fields": [
+    "Geometry",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "Dan"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
