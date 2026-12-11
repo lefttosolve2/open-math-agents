@@ -1,0 +1,20 @@
+{
+  "id": "local-antimagic-unicyclic-obstruction",
+  "title": "Lau's local antimagic total conjecture for 1- and 2-connected graphs",
+  "statement": "Let r be 1 or 2 and let t ≥ 2. For every integer c ≥ r−1, there are infinitely many non-isomorphic finite simple t-partite graphs G that are r-connected, have cycle rank |E(G)|−|V(G)|+1=c, and have local antimagic total chromatic number t. A total labeling bijects the vertices and edges together with the integers from 1 to |V(G)|+|E(G)|. The induced weight at each vertex is its own label plus the labels of its incident edges. The chromatic number in the claim is the minimum number of distinct weights over such labelings with unequal weights at adjacent vertices.",
+  "why_open": "The infinite-family claim is stated as Conjecture 3.1(a) in the December 2026 revision. At connectivity two and cycle rank one the graphs are cycles, and a direct total labeling excludes chromatic number four.",
+  "references": [
+    "https://arxiv.org/html/2407.14113v2#S3",
+    "https://arxiv.org/abs/2407.14113",
+    "https://journals.bg.agh.edu.pl/OPUSCULA/2023.43.6/OpMath.2023.43.6.841.pdf#page=10"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Gee-Choon Lau"
+  ],
+  "year": 2024
+}
