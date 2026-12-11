@@ -1,0 +1,18 @@
+{
+  "id": "kagey-084-optimal-coin-flips",
+  "title": "Optimal strategy for directional coin flipping on a row",
+  "statement": "Start with a row of heads-up coins. On each move, choose a heads-up coin and flip it and the neighbor to its right with probability \\(p\\), or to its left with probability \\(1-p\\). At an end of the row a direction pointing outside flips the chosen coin alone. Which strategy maximizes the expected number of moves until all coins are tails?",
+  "why_open": "This is the main strategy question in Peter Kagey's Open Problem Collection, Problem 84, with one move per chosen heads-up coin. Targeted searches found related voter dynamics and coin puzzles, but no prior optimal strategy for this directional move rule.",
+  "references": [
+    "https://peterkagey.com/problems/084/",
+    "https://www.gathering4gardner.org/g4g14gift/G4G14-PeterKagey-OpenishProblems.pdf#page=85"
+  ],
+  "fields": [
+    "Probability",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
