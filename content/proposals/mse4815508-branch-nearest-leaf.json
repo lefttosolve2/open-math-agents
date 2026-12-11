@@ -1,0 +1,18 @@
+{
+  "id": "mse4815508-branch-nearest-leaf",
+  "title": "Exact maximum of the weighted nearest-leaf distance in rooted trees",
+  "statement": "In a finite rooted tree, let $d(v)$ be the number of children of $v$ and let $f(v)$ be the distance to its nearest descendant leaf. The maximum of $\\sum_{v:d(v)\\ge2} d(v)f(v)$ among trees on $n$ vertices is\n$$\n\\begin{cases}\n0 & n=1,2,\\\\\n2(n-1)-2h & 2^h \\lt n \\lt 2^{h+1},\\\\\n2(n-1)-(2h-1) & n=2^h,\\ h\\ge2.\n\\end{cases}\n$$\nIn particular the sum is linear in $n$ and the leading constant $2$ is sharp.",
+  "why_open": "The source asks for the maximum and conjectures a linear upper bound. It has no answers. Its comments suggest perfect binary trees at some sizes but give no extremal proof. The budget identity and capacity bound give an exact maximum and constructions for every size.",
+  "references": [
+    "https://math.stackexchange.com/questions/4815508"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Smylic"
+  ],
+  "year": 2023
+}
