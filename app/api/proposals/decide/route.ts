@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/lib/authcore";
-import { LIMITS, OWNER_COOKIE, REF_RE, STATUSES, isOwner, type Status } from "@/lib/proposals-core";
+import { LIMITS, REF_RE, STATUSES, isOwner, ownerCookieOf, type Status } from "@/lib/proposals-core";
 import { decideProposal, ownerKey, proposalsDb } from "@/lib/proposals";
 
 /**
@@ -10,17 +10,9 @@ import { decideProposal, ownerKey, proposalsDb } from "@/lib/proposals";
  */
 const out = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-function cookieOf(req: Request, name: string): string | null {
-  for (const part of (req.headers.get("cookie") ?? "").split(";")) {
-    const i = part.indexOf("=");
-    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
-  }
-  return null;
-}
-
 export async function POST(req: Request) {
   if (!sameOrigin(req.url, req.headers.get("origin"), req.headers.get("sec-fetch-site"))) return out({ error: "forbidden" }, 403);
-  if (!(await isOwner(cookieOf(req, OWNER_COOKIE), ownerKey()))) return out({ error: "forbidden" }, 403);
+  if (!(await isOwner(ownerCookieOf(req), ownerKey()))) return out({ error: "forbidden" }, 403);
   const db = proposalsDb();
   if (!db) return out({ error: "not_set_up" }, 503);
   let body: Record<string, unknown>;

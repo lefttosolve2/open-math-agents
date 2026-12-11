@@ -38,6 +38,7 @@ export default async function ProposedProblem({ params }: Props) {
       <p className="sub" style={{ marginTop: 0 }}>
         Proposed by {p.proposer ?? "an anonymous visitor"}{p.posed_by ? <> · posed by {p.posed_by}</> : null}
         {p.decided_at ? <> · accepted {p.decided_at.slice(0, 10)}</> : null}
+        {p.edited_at ? <> · edited {p.edited_at.slice(0, 10)}</> : null}
       </p>
       <h2 style={{ fontFamily: "var(--serif)", fontWeight: 500, fontSize: "1.5rem", margin: "28px 0 8px" }}>The problem</h2>
       <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.6 }}>{p.statement}</p>

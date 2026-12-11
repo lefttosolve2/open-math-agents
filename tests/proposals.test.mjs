@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  KEY_RE, OWNER_KEY_MIN, REF_RE, addressHash, isOwner, isReference, mathProposalFile, ownerToken, randomKey, refOf, sameString, validateProposal,
+  EDIT_RE, KEY_RE, OWNER_COOKIE, OWNER_KEY_MIN, REF_RE, addressHash, editTokenHash, isOwner, isReference, mathProposalFile, ownerCookieOf, ownerToken,
+  randomEditToken, randomKey, refOf, sameString, statusAfterEdit, validateEdit, validateProposal,
 } from "../lib/proposals-core.ts";
 
 const good = {
@@ -82,4 +83,42 @@ test("an approved maths proposal becomes a file tools/proposal_check.py reads", 
   assert.deepEqual(Object.keys(f.body).sort(), ["authors", "fields", "id", "proposer", "references", "statement", "title", "why_open"]);
   assert.equal(f.body.proposer, "owner-login");
   assert.deepEqual(f.body.authors, ["A. Author"]);
+});
+
+test("edit links: a random 32-hex token, only its hash is stored", async () => {
+  const t = randomEditToken();
+  assert.match(t, EDIT_RE);
+  assert.notEqual(t, randomEditToken());
+  assert.doesNotMatch(randomKey(), EDIT_RE, "the status key never opens the edit page");
+  const h = await editTokenHash(t);
+  assert.match(h, /^[0-9a-f]{64}$/);
+  assert.equal(h, await editTokenHash(t));
+  assert.notEqual(h, t);
+  assert.notEqual(h, await editTokenHash(randomEditToken()));
+});
+
+test("an edit is checked like a new proposal and changes only what a proposer may change", () => {
+  const r = validateEdit({ ...good, domain: "biology", email: "x@example.org", title: "  A corrected   title here " }, "physics");
+  assert.equal(r.ok, true);
+  assert.deepEqual(Object.keys(r.value).sort(), ["area", "posed_by", "proposer", "references", "statement", "title", "why_open"]);
+  assert.equal(r.value.title, "A corrected title here");
+  const bad = validateEdit({ ...good, statement: "short", references: "nope", license: false }, "math");
+  assert.equal(bad.ok, false);
+  assert.deepEqual(bad.errors.map((e) => e.field).sort(), ["license", "references", "statement"]);
+  const bot = validateEdit({ ...good, website: "x" }, "math");
+  assert.equal(bot.ok, false);
+  assert.equal(bot.bot, true);
+});
+
+test("a proposer's edit goes back to waiting; the owner's keeps the status", () => {
+  for (const s of ["pending", "approved", "rejected"]) {
+    assert.equal(statusAfterEdit("proposer", s), "pending");
+    assert.equal(statusAfterEdit("owner", s), s);
+  }
+});
+
+test("the owner cookie is read from the request", () => {
+  const req = new Request("https://example.org/api", { headers: { cookie: `a=1; ${OWNER_COOKIE}=abc ; b=2` } });
+  assert.equal(ownerCookieOf(req), "abc");
+  assert.equal(ownerCookieOf(new Request("https://example.org/api")), null);
 });

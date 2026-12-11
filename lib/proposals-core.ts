@@ -128,6 +128,47 @@ export function randomKey(): string {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * The proposer's private edit link, /submit/<ref>/edit?t=<token>: 32 hex characters, sent once in the answer to the
+ * form (the confirmation page shows it once) and never stored: the table keeps only editTokenHash(token). Proposals
+ * sent before edit links existed have none; the owner can still correct them on /owner/proposals.
+ */
+export const EDIT_RE = /^[0-9a-f]{32}$/;
+export function randomEditToken(): string {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+export async function editTokenHash(token: string): Promise<string> {
+  return sha256Hex(`lts-proposals-edit-v1:${token}`);
+}
+
+/** Edits through edit links, per address (hashed, as for new proposals) and per proposal, per 24 hours. */
+export const EDITS_PER_ADDRESS_PER_DAY = 20;
+export const EDITS_PER_PROPOSAL_PER_DAY = 10;
+
+/** What a proposer may change with the edit link: not the field (domain) and not the email. The owner can change all. */
+export const EDITABLE = ["title", "statement", "why_open", "references", "area", "posed_by", "proposer"] as const;
+export type ProposalEdit = Pick<ProposalInput, (typeof EDITABLE)[number]>;
+
+/**
+ * Checks a proposer's edit with exactly the rules of a new proposal (same limits, links, honeypot and licence), the
+ * proposal's own field standing in for the domain. Returns only the fields a proposer may change.
+ */
+export function validateEdit(body: Record<string, unknown>, domain: Domain): { ok: true; value: ProposalEdit } | { ok: false; errors: Invalid[]; bot?: true } {
+  const v = validateProposal({ ...body, domain, email: "" });
+  if (!v.ok) return v;
+  const { title, statement, why_open, references, area, posed_by, proposer } = v.value;
+  return { ok: true, value: { title, statement, why_open, references, area, posed_by, proposer } };
+}
+
+/**
+ * The status after an edit. A proposer's edit always goes back to waiting: nothing is published that the owner has not
+ * read, so an accepted problem leaves /proposed until the owner approves the new text (the same as "Back to waiting"),
+ * and a rejected one is read again. The owner's own corrections keep the status.
+ */
+export const statusAfterEdit = (by: "proposer" | "owner", status: Status): Status => (by === "owner" ? status : "pending");
+
 async function sha256Hex(s: string): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, "0")).join("");
@@ -149,6 +190,14 @@ export const OWNER_COOKIE = "__Host-lts_owner";
 export const OWNER_KEY_MIN = 24;
 export async function ownerToken(key: string): Promise<string> {
   return sha256Hex(`lts-proposals-owner-v1:${key}`);
+}
+/** The owner cookie's value in a request (API routes read the raw header). */
+export function ownerCookieOf(req: Request): string | null {
+  for (const part of (req.headers.get("cookie") ?? "").split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i).trim() === OWNER_COOKIE) return part.slice(i + 1).trim();
+  }
+  return null;
 }
 export async function isOwner(cookieValue: string | null | undefined, key: string | null | undefined): Promise<boolean> {
   if (!key || key.length < OWNER_KEY_MIN || !cookieValue) return false;

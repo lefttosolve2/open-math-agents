@@ -9,7 +9,8 @@ import { createProposal, ipSalt, proposalsDb } from "@/lib/proposals";
  * POST /api/proposals: the "Submit a problem" form (components/SubmitForm.tsx). Same-origin only (no other site can
  * post into the owner's queue), body at most MAX_BODY bytes, every field checked (lib/proposals-core.ts), at most
  * PER_ADDRESS_PER_DAY per address and SITE_PER_DAY in all. Stores the proposal as waiting; nothing is published.
- * Answers { ref, key } (the status link /submit/<ref>?k=<key>) or { error, errors? }.
+ * Answers { ref, key, edit } (the status link /submit/<ref>?k=<key>, and the token of the private edit link
+ * /submit/<ref>/edit?t=<edit>, sent only this once) or { error, errors? }.
  */
 const out = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
 
   const v = validateProposal(body as Record<string, unknown>);
   // A bot that filled the hidden field gets the same answer shape as a person, and nothing is stored.
-  if (!v.ok && v.bot) return out({ ref: "P-0000", key: "000000000000000000000000" });
+  if (!v.ok && v.bot) return out({ ref: "P-0000", key: "000000000000000000000000", edit: "00000000000000000000000000000000" });
   if (!v.ok) return out({ error: "invalid", errors: v.errors }, 400);
 
   try {
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
         : "We have received many proposals today. Please try again tomorrow.";
       return out({ error: r.error, message }, 429);
     }
-    return out({ ref: r.ref, key: r.key });
+    return out({ ref: r.ref, key: r.key, edit: r.edit });
   } catch (e) {
     console.error("proposals: store failed", e);
     return out({ error: "unavailable", message: "Nothing was saved. Please try again in a minute." }, 503);

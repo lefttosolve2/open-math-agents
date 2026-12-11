@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import OwnerDecide from "@/components/OwnerDecide";
+import SubmitForm from "@/components/SubmitForm";
 import { DOMAIN_LABEL, OWNER_COOKIE, OWNER_KEY_MIN, STATUSES, STATUS_LABEL, isOwner, mathProposalFile, type Status } from "@/lib/proposals-core";
-import { countByStatus, listProposals, ownerKey, proposalsDb } from "@/lib/proposals";
+import { countByStatus, lastEdits, listProposals, ownerKey, proposalsDb, type LastEdit } from "@/lib/proposals";
 import { duplicatesFor, type Dupes } from "@/lib/dupes";
 import { REPO_URL } from "@/lib/site";
 
@@ -42,13 +43,14 @@ export default async function OwnerProposals({ searchParams }: Props) {
   const [counts, items] = await Promise.all([countByStatus(db), listProposals(db, s)]);
   // Only hints for the owner ("looks like X"): never decides anything. Empty when the check fails.
   const dupes = await duplicatesFor(db, items).catch(() => new Map<string, Dupes>());
+  const edits = await lastEdits(db, items.filter((p) => p.edit_count > 0).map((p) => p.ref)).catch(() => new Map<string, LastEdit>());
   return (
     <main className="wrap" style={{ paddingTop: 40, paddingBottom: 56 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, flexWrap: "wrap" }}>
         <h1 className="ptitle" style={{ margin: "0 0 8px" }}>Proposals to review</h1>
         <form method="post" action="/api/proposals/owner"><input type="hidden" name="logout" value="1" /><button type="submit" className="btn">Sign out</button></form>
       </div>
-      <p className="pp-lead" style={{ marginBottom: 22 }}>Nothing is published until you press Approve; then it is on <a href="/proposed">/proposed</a> at once (Back to waiting takes it down). Rejected proposals are never shown.</p>
+      <p className="pp-lead" style={{ marginBottom: 22 }}>Nothing is published until you press Approve; then it is on <a href="/proposed">/proposed</a> at once (Back to waiting takes it down). Rejected proposals are never shown. When a proposer edits a proposal with their edit link, it comes back here to Waiting, marked “edited”.</p>
       <nav className="pp-tabs" aria-label="Status">
         {STATUSES.map((x) => <a key={x} href={`/owner/proposals?s=${x}`} aria-current={x === s ? "page" : undefined}>{TAB_LABEL[x]} · {counts[x]}</a>)}
       </nav>
@@ -66,6 +68,7 @@ export default async function OwnerProposals({ searchParams }: Props) {
                 <span>by {p.proposer ?? "anonymous"}</span>
                 {p.email && <span>{p.email}</span>}
                 {p.status !== "pending" && <span>{STATUS_LABEL[p.status]}{p.decided_at ? ` ${p.decided_at.slice(0, 10)}` : ""}</span>}
+                {p.edit_count > 0 && p.edited_at && <EditedNote p={p} e={edits.get(p.ref)} />}
               </div>
               <h3>{p.title}</h3>
               <details>
@@ -77,6 +80,7 @@ export default async function OwnerProposals({ searchParams }: Props) {
               <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: "0.9rem" }}>
                 {p.references.map((r) => <li key={r}><a href={r} target="_blank" rel="noreferrer nofollow">{r}</a></li>)}
               </ul>
+              <BeforeLastEdit e={edits.get(p.ref)} />
               <PossibleDuplicates d={dupes.get(p.ref)} />
               {p.note && <p className="sub">Your note: {p.note}</p>}
               {p.status === "approved" && <p className="sub"><a href={`/proposed/${p.ref}`}>Published: see it on the site →</a></p>}
@@ -87,12 +91,48 @@ export default async function OwnerProposals({ searchParams }: Props) {
                   <pre style={{ fontFamily: "var(--mono)", fontSize: "0.82rem" }}>{JSON.stringify(file.body, null, 2)}</pre>
                 </details>
               )}
+              {/* Any proposal, also those sent before edit links existed: the same form and checks; the status stays. */}
+              <details>
+                <summary>Edit this proposal</summary>
+                <div style={{ marginTop: 14 }}>
+                  <SubmitForm key={`${p.ref}-${p.edit_count}`} edit={{ kind: "owner", ref: p.ref, initial: { domain: p.domain, title: p.title, statement: p.statement, why_open: p.why_open, references: p.references, area: p.area, posed_by: p.posed_by, proposer: p.proposer, email: p.email } }} />
+                </div>
+              </details>
             </div>
             <OwnerDecide refId={p.ref} status={p.status} />
           </article>
         );
       })}
     </main>
+  );
+}
+
+/** "edited 2× · last 2026-12-11 14:02 UTC by the proposer (was approved)": a proposer's edit of a decided proposal put
+ * it back in Waiting. */
+function EditedNote({ p, e }: { p: { edit_count: number; edited_at: string | null }; e?: LastEdit }) {
+  const was = e?.by === "proposer" && e.before.status && e.before.status !== "pending" ? ` (was ${TAB_LABEL[e.before.status].toLowerCase()})` : "";
+  return (
+    <span style={{ color: "var(--text)", fontWeight: 600 }}>
+      edited {p.edit_count}× · last {(p.edited_at ?? "").slice(0, 16).replace("T", " ")} UTC{e ? ` by ${e.by === "owner" ? "you" : "the proposer"}` : ""}{was}
+    </span>
+  );
+}
+
+/** The text as it was before the last edit (proposal_edit), so a change after a decision can be checked. */
+function BeforeLastEdit({ e }: { e?: LastEdit }) {
+  if (!e) return null;
+  const b = e.before;
+  let refs: string[] = [];
+  try { const v = JSON.parse(b.refs ?? "[]"); if (Array.isArray(v)) refs = v.filter((x) => typeof x === "string"); } catch {}
+  return (
+    <details>
+      <summary>Before the last edit</summary>
+      {b.title && <p><b>Title</b>: {b.title}</p>}
+      <p><b>Statement</b></p><pre>{b.statement ?? ""}</pre>
+      <p><b>Why it is open</b></p><pre>{b.why_open ?? ""}</pre>
+      {refs.length > 0 && <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: "0.9rem" }}>{refs.map((r) => <li key={r}>{r}</li>)}</ul>}
+      {(b.area || b.posed_by || b.proposer) && <p className="sub">{[b.area && `Area: ${b.area}`, b.posed_by && `Posed by: ${b.posed_by}`, b.proposer && `Proposer: ${b.proposer}`].filter(Boolean).join(" · ")}</p>}
+    </details>
   );
 }
 
