@@ -657,28 +657,6 @@ theorem verts_join {V : Type} {p q : ℕ → V} {m n : ℕ} :
     · exact ⟨i,by omega,joined_left hi⟩
     · exact ⟨m+1+i,by omega,joined_right m i⟩
 
-theorem verts_card {V : Type} [Fintype V] {G : Digraph V} {p : ℕ → V} {m : ℕ}
-    (hp : SimplePath G m p) : (verts m p).ncard = m+1 := by
-  classical
-  let S := (Finset.range (m+1)).image p
-  have eq : (S : Set V) = verts m p := by
-    ext v
-    simp [S,verts,show ∀ i : ℕ, i < m+1 ↔ i ≤ m by intro; omega]
-  rw [← eq, Set.ncard_coe_finset, Finset.card_image_of_injOn, Finset.card_range]
-  intro i hi j hj
-  exact hp.1 i j (by simp at hi; omega)
-    (by simp at hj; omega)
-
-theorem verts_cyclic_run {V : Type} {n : ℕ} [NeZero n] (p : Fin n → V) (s : Fin n) :
-    verts (n-1) (fun i => p (s+cycleIndex i)) = Set.range p := by
-  ext v
-  constructor
-  · rintro ⟨i,_,rfl⟩
-    exact ⟨_,rfl⟩
-  · rintro ⟨j,rfl⟩
-    exact ⟨(j-s).val,by have := (j-s).isLt; omega,
-      by change p (s+cycleIndex (j-s).val) = p j; rw [cycle_displacement]; simp⟩
-
 theorem cyclic_run_end {V : Type} {n : ℕ} [NeZero n] (p : Fin n → V) (b : Fin n) :
     (fun i => p ((b+1)+cycleIndex i)) (n-1) = p b := congrArg p (cyclic_end b)
 
@@ -731,14 +709,6 @@ namespace OMA.ThomasseGirthMinusTwo
 open OMA.S_opg_directed_cycle_of_length_twice_the_minimum_outdegree
 open OMA.ThomasseGirthBoundary
 open OMA.ThomasseGirthMinusOne
-
-theorem forward_connected_exit {V : Type} {G : Digraph V} (connected : ForwardConnected G)
-    {U : Set V} (nonempty : U.Nonempty) (proper : U ≠ Set.univ) :
-    ∃ u ∈ U, ∃ v ∉ U, G.Adj u v := by
-  by_contra! h
-  exact proper (connected U nonempty (fun u hu v arc => by
-    by_contra hv
-    exact h u hu v hv arc))
 
 theorem shortest_bridge {V : Type} {G : Digraph V} (connected : ForwardConnected G)
     {A B : Set V} (nonemptyA : A.Nonempty) (nonemptyB : B.Nonempty)
@@ -946,54 +916,6 @@ theorem MaxBreak.cycle_mem {V : Type} {G : Digraph V} (b : MaxBreak G) {v : V} :
   · rintro ⟨j,hlo,hhi,rfl⟩
     exact ⟨⟨j-b.a,by unfold MaxBreak.order; omega⟩,
       by simp [MaxBreak.cycle,show b.a+(j-b.a)=j by omega]⟩
-
-theorem MaxBreak.bounds {V : Type} [Fintype V] (G : Digraph V) [DecidableRel G.Adj]
-    {k : ℕ} (hk : 6 ≤ k) (oriented : IsOriented G)
-    (degree : ∀ u, k ≤ outdegree G u)
-    (girth : ∀ r, r+1 < k-2 → ¬ HasCycle G r)
-    (noPath : ¬ HasDirectedPathOfLength G (2*k)) (b : MaxBreak G) :
-    1 ≤ b.a ∧ b.a ≤ 3 ∧ 2*k-3 ≤ b.order ∧ b.order ≤ 2*k-1 := by
-  classical
-  have ha := b.a_le
-  have mBound := path_is_bounded noPath b.path
-  have cBound := cycle_not_bigger_than_path_bound G oriented degree noPath
-    (suffix_cycle b.path ha b.edge)
-  have low := path_backedge_count G b.path (degree _) girth
-    (endpoint_inside b.path b.maximal) (fun i hi arc => b.minimal _ i b.path hi arc)
-  change b.m-b.a+1 ≤ 2*k-1 at cBound
-  refine ⟨?_,by omega,by unfold MaxBreak.order; omega,cBound⟩
-  by_contra! a0
-  have h0 : b.a=0 := by omega
-  let S := (Finset.range (b.m+1)).image b.p
-  have memS (v : V) : v ∈ S ↔ v ∈ verts b.m b.p := by
-    simp [S,verts,show ∀ i : ℕ, i < b.m+1 ↔ i ≤ b.m by intro; omega]
-  have nonempty : S.Nonempty := ⟨b.p 0,(memS _).2 (mem_verts (Nat.zero_le _))⟩
-  have cap : S.card ≤ b.m+1 := Finset.card_image_le.trans_eq (Finset.card_range _)
-  have hasExit : ∃ u ∈ S, ∃ v ∉ S, G.Adj u v := by
-    by_contra! h
-    have ct := closed_set_card G k oriented degree S nonempty (fun u hu v arc => by
-      by_contra hv
-      exact h u hu v hv arc)
-    omega
-  obtain ⟨u,hu,v,hv,arc⟩ := hasExit
-  obtain ⟨idx,hidx,rfl⟩ := (memS u).1 hu
-  have onCycle : b.p idx ∈ Set.range b.cycle := b.cycle_mem.mpr ⟨idx,by omega,hidx,rfl⟩
-  obtain ⟨i,eq⟩ := onCycle
-  let q := fun t : ℕ => b.cycle (i+1+cycleIndex t)
-  have hq : SimplePath G b.m q := by
-    have e : b.order-1=b.m := by simp [MaxBreak.order,h0]
-    exact e ▸ cyclic_run G b.cycle b.cycle_inj b.cycle_arcs _ (by omega)
-  have eqEnd : q b.m = b.p idx := by
-    have e : b.order-1=b.m := by simp [MaxBreak.order,h0]
-    rw [← e]
-    exact (cyclic_run_end b.cycle i).trans eq
-  have new (j : ℕ) (_hj : j ≤ b.m) : q j ≠ v := by
-    intro qe
-    obtain ⟨t,_,ht,te⟩ := b.cycle_mem.mp (show q j ∈ Set.range b.cycle from ⟨_,rfl⟩)
-    exact hv ((memS v).2 ⟨t,ht,te.trans qe⟩)
-  obtain ⟨r,hr⟩ := extend_simple_path hq new (by rwa [eqEnd])
-  have := b.maximal _ _ hr
-  omega
 
 theorem MaxBreak.prefix_outside_cycle {V : Type} {G : Digraph V} (b : MaxBreak G)
     {i : ℕ} (hi : i < b.a) : b.p i ∉ Set.range b.cycle := by
@@ -1451,69 +1373,6 @@ theorem to_induced_outdegree {V : Type} [Fintype V] (G : Digraph V) [DecidableRe
       exact Finset.mem_image.mpr ⟨⟨v,hv⟩,Finset.mem_filter.mpr ⟨Finset.mem_univ _,arc⟩,rfl⟩
   rw [← eq,Finset.card_image_of_injective _ Subtype.val_injective]
   rfl
-
-theorem circumference_minus_two {V : Type} [Fintype V] [Nonempty V]
-    (G : Digraph V) [DecidableRel G.Adj] {k : ℕ} (hk : 6 ≤ k)
-    (oriented : IsOriented G) (degree : ∀ v, k ≤ outdegree G v)
-    (girth : ∀ r, r+1 < k-2 → ¬ HasCycle G r)
-    (noPath : ¬ HasDirectedPathOfLength G (2*k)) (connected : ForwardConnected G) :
-    ∃ r, r+1=2*k-1 ∧ HasCycle G r := by
-  classical
-  obtain ⟨b⟩ := max_break_exists G (by omega) degree noPath
-  obtain ⟨apos,amax,clow,chigh⟩ := b.bounds G hk oriented degree girth noPath
-  have wClosed := b.prefix_endpoint_only_cycle girth (by omega)
-    (b.prefix_endpoint_stays G hk degree girth noPath connected apos clow)
-  let w := b.p (b.a-1)
-  let f := fun i : Fin b.order => b.cycle (i+1)
-  let N := Finset.univ.filter (fun i => G.Adj w (f i))
-  have fRange : Set.range f = Set.range b.cycle := by
-    ext v
-    constructor
-    · rintro ⟨i,rfl⟩
-      exact ⟨i+1,rfl⟩
-    · rintro ⟨i,rfl⟩
-      exact ⟨i-1,by simp [f]⟩
-  have kN : k ≤ N.card := card_outneighbors_on_index G f w (degree w) (by
-    rw [fRange]
-    exact wClosed)
-  obtain ⟨I,IN,Icard⟩ := Finset.exists_subset_card_eq kN
-  let C := Finset.univ.image b.cycle
-  let S := I.image b.cycle
-  have Scard : S.card=k := by simpa [S,Finset.card_image_of_injective _ b.cycle_inj] using Icard
-  have Ccard : C.card=b.order := by simp [C,Finset.card_image_of_injective _ b.cycle_inj]
-  have memC (x : V) : x∈C ↔ x∈Set.range b.cycle := by simp [C]
-  have sub : S ⊆ C := by
-    intro x hx
-    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hx
-    exact (memC _).2 ⟨i,rfl⟩
-  let W := {u // u ∈ S}
-  have size : Fintype.card W=k := by simpa [W] using Scard
-  have : Nonempty W := Fintype.card_pos_iff.mp (by omega)
-  let H : Digraph W := ⟨fun u v => G.Adj u.val v.val⟩
-  have ho : IsOriented H := fun u v => oriented u.val v.val
-  have hGirth (r : ℕ) (hr : r+1 < k-2) : ¬ HasCycle H r := by
-    rintro ⟨q,p,e⟩
-    exact girth r hr ⟨fun i => (q i).val,
-      ⟨fun i j hi hj same => p.1 i j hi hj (Subtype.ext same),p.2⟩,e⟩
-  obtain ⟨s,hs⟩ := small_set_degree H hk (by omega) ho hGirth
-  have degInside : (S.filter (G.Adj s.val)).card ≤ 1 := by
-    rwa [to_induced_outdegree G S s]
-  obtain ⟨i,hi,eq⟩ := Finset.mem_image.mp s.property
-  have inN := (Finset.mem_filter.mp (IN hi)).2
-  have closed : ∀ v, G.Adj s.val v → v∈C := by
-    rw [← eq]
-    exact fun v av => (memC _).2 (b.predecessor_closed apos inN v av)
-  have incl : Finset.univ.filter (G.Adj s.val) ⊆ S.filter (G.Adj s.val) ∪ (C \ S) := by
-    intro v hv
-    have av := (Finset.mem_filter.mp hv).2
-    by_cases h : v∈S
-    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨h,av⟩)
-    · exact Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨closed _ av,h⟩)
-  have bound := ((degree s.val).trans (Finset.card_le_card incl)).trans (Finset.card_union_le _ _)
-  have complement := Finset.card_sdiff_of_subset sub
-  have order : b.order=b.m-b.a+1 := rfl
-  exact ⟨b.m-b.a,by omega,suffix_cycle b.path b.a_le b.edge⟩
-
 
 end OMA.ThomasseGirthMinusTwo
 
@@ -2056,38 +1915,6 @@ theorem base_triple_rotate (i j : Fin 11) :
     ∃ a : Fin 11, CanonicalTriple (rotateIndices {0,i,j} a) := by
   fin_cases i <;> fin_cases j <;> decide
 
-theorem triple_rotate (B : Finset (Fin 11)) (hc : B.card=3)
-    (conflicts : (pairs B B (clash 6)).card≤2) :
-    ∃ a : Fin 11, CanonicalTriple (rotateIndices B a) := by
-  have bpos : 0 < B.card := by omega
-  obtain ⟨a,ha⟩ := Finset.card_pos.mp bpos
-  have two : (B.erase a).card=2 := by
-    have := Finset.card_erase_add_one ha
-    omega
-  obtain ⟨b,c,_,eq⟩ := Finset.card_eq_two.mp two
-  have bform : B={a,b,c} := by
-    calc
-      B=insert a (B.erase a) := (Finset.insert_erase ha).symm
-      _={a,b,c} := by rw [eq]
-  have rform : rotateIndices B a={0,b-a,c-a} := by
-    rw [bform]
-    simp [rotateIndices]
-  have rc := rotate_clash_card (k:=6) B a
-  have rcard : (rotateIndices B a).card=3 := by
-    unfold rotateIndices
-    rw [Finset.card_image_of_injective _ (fun _ _ e => sub_left_inj.mp e),hc]
-  rw [rform] at rc rcard
-  obtain ⟨t,ct⟩ := base_triple_rotate (b-a) (c-a) rcard (rc.symm ▸ conflicts)
-  have re : rotateIndices (rotateIndices B a) t=rotateIndices B (a+t) := by
-    unfold rotateIndices
-    rw [Finset.image_image]
-    congr 1
-    funext z
-    dsimp [Function.comp_def]
-    abel
-  rw [← rform,re] at ct
-  exact ⟨a+t, ct⟩
-
 end OMA.ThomasseGirthMinusTwo
 
 /-! ## Eleven -/
@@ -2217,23 +2044,6 @@ theorem consecutive_three (rel : Fin 11 → Fin 11 → Prop) [DecidableRel rel]
   have small : ({0,1,2,3} : Finset (Fin 11)).card=4 := by decide
   omega
 
-theorem eleven_canonical_impossible (B : Finset (Fin 11)) (canon : CanonicalTriple B)
-    (rel : Fin 11 → Fin 11 → Prop) [DecidableRel rel]
-    (oriented : ∀ u v, rel u v → ¬rel v u)
-    (cycle : ∀ u, rel u (u+1))
-    (noTri : ∀ u v w, rel u v → rel v w → rel w u → False)
-    (rows : ∀ u∈Bᶜ, (Finset.univ.filter (fun v => eligible 6 u v ∧ ¬rel u v)).card≤2)
-    (allowed : ∀ u∉B, ∀ v, rel u v → eligible 6 u v)
-    (many : ∀ u∉B, 6≤(Finset.univ.filter (rel u)).card) : False := by
-  rcases canon with e | e | e | e <;> subst B
-  · exact consecutive_three rel oriented cycle noTri rows (allowed 10 (by decide)) (many 10 (by decide))
-  · exact nonconsecutive_three (by decide) (by decide) rel oriented rows cycle noTri 3
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  · exact nonconsecutive_three (by decide) (by decide) rel oriented rows cycle noTri 3
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  · exact nonconsecutive_three (by decide) (by decide) rel oriented rows cycle noTri 4
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-
 end OMA.ThomasseGirthMinusTwo
 
 /-! ## MinusTwo -/
@@ -2242,135 +2052,6 @@ namespace OMA.ThomasseGirthMinusTwo
 open OMA.S_opg_directed_cycle_of_length_twice_the_minimum_outdegree
 open OMA.ThomasseGirthBoundary
 open OMA.ThomasseGirthMinusOne
-
-theorem triangle_of_arcs {V : Type} {G : Digraph V} (oriented : IsOriented G)
-    {a b c : V} (ab : G.Adj a b) (bc : G.Adj b c) (ca : G.Adj c a) : HasCycle G 2 := by
-  have nab : a≠b := fun e => by subst b; exact oriented _ _ ab ab
-  have nbc : b≠c := fun e => by subst c; exact oriented _ _ bc bc
-  have nac : a≠c := fun e => by subst c; exact oriented _ _ ca ca
-  let p : ℕ → V := fun i => if i=0 then a else if i=1 then b else c
-  refine ⟨p,⟨?_,?_⟩,by simpa [p] using ca⟩
-  · intro i j hi hj eq
-    interval_cases i <;> interval_cases j <;> simp_all [p,ne_comm]
-  · intro i hi
-    interval_cases i
-    · simpa [p] using ab
-    · simpa [p] using bc
-
-theorem rotated_exit_indices {V : Type} (G : Digraph V) {n : ℕ} [NeZero n]
-    (p : Fin n → V) (a : Fin n) :
-    exitIndices G (fun i => p (i+a)) = rotateIndices (exitIndices G p) a := by
-  have ranges : Set.range (fun i => p (i+a)) = Set.range p := by
-    ext v
-    constructor
-    · rintro ⟨i,rfl⟩
-      exact ⟨i+a,rfl⟩
-    · rintro ⟨i,rfl⟩
-      exact ⟨i-a,by simp⟩
-  ext z
-  rw [rotated_mem, mem_exitIndices, mem_exitIndices, ranges]
-
-theorem no_odd_boundary_minus_two {V : Type} [Fintype V] (G : Digraph V)
-    [DecidableRel G.Adj] {n k : ℕ} [NeZero n] (hk : 6≤k) (len : n=2*k-1)
-    (oriented : IsOriented G) (degree : ∀ v, k≤outdegree G v)
-    (girth : ∀ r, r+1<k-2 → ¬HasCycle G r)
-    (noPath : ¬HasDirectedPathOfLength G (2*k)) (connected : ForwardConnected G)
-    (p : Fin n → V) (inj : Function.Injective p)
-    (cycle : ∀ i, G.Adj (p i) (p (i+1))) : False := by
-  classical
-  let B := exitIndices G p
-  let R : Fin n→Fin n→Prop := fun u v => G.Adj (p u) (p v)
-  have rows : ∀ u∈Bᶜ, (Finset.univ.filter (fun v => eligible k u v ∧ ¬R u v)).card≤2 :=
-    nonexit_row_omissions G hk len oriented degree girth p inj cycle
-  have ro : ∀ u v, R u v → ¬R v u := fun u v => oriented (p u) (p v)
-  have budget := clash_budget hk len B R ro rows
-  obtain ⟨eqK,eqN,cB,atMost⟩ := link_clash_card hk len B
-    (exit_link_row G hk len oriented degree girth noPath connected inj cycle) budget
-  subst n
-  subst k
-  -- `len` became the constant equality 11 = 2*6 - 1, so its old occurrence is harmless.
-  obtain ⟨a,ha⟩ := triple_rotate (exitIndices G p) cB atMost
-  let q : Fin 11 → V := fun i => p (i+a)
-  have iq : Function.Injective q := fun _ _ e => add_right_cancel (inj e)
-  have cq (i : Fin 11) : G.Adj (q i) (q (i+1)) := by
-    have e : i+1+a=i+a+1 := by abel
-    simpa only [q,e] using cycle (i+a)
-  have ce : CanonicalTriple (exitIndices G q) := by
-    rw [show exitIndices G q = _ from rotated_exit_indices G p a]
-    exact ha
-  let J : Fin 11 → Fin 11 → Prop := fun u v => G.Adj (q u) (q v)
-  apply eleven_canonical_impossible (exitIndices G q) ce J
-  · exact fun u v => oriented (q u) (q v)
-  · exact cq
-  · intro u v w uv vw wu
-    exact girth 2 (by omega) (triangle_of_arcs oriented uv vw wu)
-  · exact nonexit_row_omissions G (by decide) (by decide) oriented degree girth q iq cq
-  · intro u _ v uv
-    obtain ⟨lo,hi⟩ := chord_distance_general G oriented girth q iq cq u v uv
-    exact ⟨lo,by omega⟩
-  · intro u hu
-    exact card_outneighbors_on_index G q _ (degree _) (no_exit_means_inside hu)
-
-theorem boundary_minus_two_connected {V : Type} [Fintype V] [Nonempty V] (G : Digraph V)
-    [DecidableRel G.Adj] {k : ℕ} (hk : 6≤k) (oriented : IsOriented G)
-    (degree : ∀ v, k≤outdegree G v) (girth : ∀ r, r+1<k-2 → ¬HasCycle G r)
-    (connected : ForwardConnected G) : HasDirectedPathOfLength G (2*k) := by
-  by_contra noPath
-  obtain ⟨r,len,cc⟩ := circumference_minus_two G hk oriented degree girth noPath connected
-  obtain ⟨p,ip,arcs⟩ := cycle_as_fin G cc
-  exact no_odd_boundary_minus_two G hk len oriented degree girth noPath connected p ip arcs
-
-/-- The exact two-path-degree bound holds in any finite oriented graph of directed girth ≥ k−2 and k≥6. -/
-theorem boundary_minus_two {V : Type} [Fintype V] [Nonempty V] (G : Digraph V)
-    [DecidableRel G.Adj] {k : ℕ} (hk : 6 ≤ k) (oriented : IsOriented G)
-    (degree : ∀ v, k ≤ outdegree G v)
-    (girth : ∀ r, r+1 < k-2 → ¬ HasCycle G r) :
-    HasDirectedPathOfLength G (2*k) := by
-  classical
-  let good (s : Finset V) := s.Nonempty ∧ ∀ u ∈ s, ∀ v, G.Adj u v → v ∈ s
-  let choices := Finset.univ.filter good
-  have one : choices.Nonempty := by
-    refine ⟨Finset.univ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
-    exact ⟨Finset.univ_nonempty, fun _ _ _ _ => Finset.mem_univ _⟩
-  obtain ⟨s, sGood, little⟩ := Finset.exists_min_image choices Finset.card one
-  have sClosed := (Finset.mem_filter.mp sGood).2.2
-  obtain ⟨z, hz⟩ := (Finset.mem_filter.mp sGood).2.1
-  let W := {v // v ∈ s}
-  have : Nonempty W := ⟨⟨z, hz⟩⟩
-  let H : Digraph W := ⟨fun u v => G.Adj u.val v.val⟩
-  have hOr : IsOriented H := fun u v => oriented u.val v.val
-  have hDegree (u : W) : k ≤ outdegree H u := by
-    have sub : Finset.univ.filter (G.Adj u.val) ⊆
-        (Finset.univ.filter (H.Adj u)).image Subtype.val := by
-      intro v hv
-      have ha : G.Adj u.val v := (Finset.mem_filter.mp hv).2
-      exact Finset.mem_image.mpr ⟨⟨v, sClosed u.val u.property v ha⟩,
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, ha⟩, rfl⟩
-    exact ((degree u.val).trans (Finset.card_le_card sub)).trans Finset.card_image_le
-  have hGirth (r : ℕ) (hr : r+1 < k-2) : ¬ HasCycle H r := by
-    rintro ⟨q, p, e⟩
-    exact girth r hr ⟨fun i => (q i).val,
-      ⟨fun i j hi hj same => p.1 i j hi hj (Subtype.ext same), p.2⟩, e⟩
-  have hConnected (T : Set W) (nonempty : T.Nonempty)
-      (closed : ∀ u ∈ T, ∀ v, H.Adj u v → v ∈ T) : T = Set.univ := by
-    let t := s.filter (fun v => ∃ h : v ∈ s, (⟨v,h⟩ : W) ∈ T)
-    have memt (v : W) : v.val ∈ t ↔ v ∈ T := by
-      rcases v with ⟨v,hv⟩
-      simp [t, hv]
-    obtain ⟨a, ha⟩ := nonempty
-    have tGood : good t := by
-      refine ⟨⟨a.val, (memt a).2 ha⟩, ?_⟩
-      intro u hu v huv
-      have uIn : u ∈ s := (Finset.mem_filter.mp hu).1
-      have vIn : v ∈ s := sClosed u uIn v huv
-      exact (memt (⟨v,vIn⟩ : W)).2 (closed (⟨u,uIn⟩ : W)
-        ((memt (⟨u,uIn⟩ : W)).1 hu) (⟨v,vIn⟩ : W) huv)
-    have tq : t = s := Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _)
-      (little t (Finset.mem_filter.mpr ⟨Finset.mem_univ _, tGood⟩))
-    ext v
-    simp [← memt v, tq, v.property]
-  obtain ⟨p, hInj, path⟩ := boundary_minus_two_connected H hk hOr hDegree hGirth hConnected
-  exact ⟨fun i => (p i).val, fun _ _ e => hInj (Subtype.ext e), path⟩
 
 end OMA.ThomasseGirthMinusTwo
 

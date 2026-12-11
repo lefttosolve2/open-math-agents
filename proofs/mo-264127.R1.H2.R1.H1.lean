@@ -13,17 +13,6 @@ noncomputable def muRate (d k : ℕ) (θ : ℝ) : ℝ := ((d - k : ℕ) : ℝ) *
 noncomputable def BStar (d k : ℕ) (θ : ℝ) : ℝ :=
   ∑ j ∈ Finset.Ico k (d - 1), ((d - 1 - j : ℕ) : ℝ) / (xVal d j θ * (xVal d j θ - 1))
 
-lemma xVal_mono_k {d m0 k : ℕ} {θ : ℝ} (hm0k : m0 ≤ k) (hθ1 : θ ≤ 1) :
-    xVal d m0 θ ≤ xVal d k θ := by
-  unfold xVal; have hmk : (m0 : ℝ) ≤ (k : ℝ) := Nat.cast_le.mpr hm0k; nlinarith
-
-lemma BStar_nonneg {d m0 k : ℕ} {θ : ℝ} (hmk : m0 ≤ k) (hθ1 : θ ≤ 1) (hbase : 1 < xVal d m0 θ) :
-    0 ≤ BStar d k θ := by
-  unfold BStar
-  refine Finset.sum_nonneg fun j hj => ?_
-  have hxj : 1 < xVal d j θ := lt_of_lt_of_le hbase (xVal_mono_k (le_trans hmk (Finset.mem_Ico.mp hj).1) hθ1)
-  exact div_nonneg (Nat.cast_nonneg _) (mul_nonneg (by linarith) (by linarith))
-
 noncomputable def shiftRatYs (d m r1 : ℕ) : ℝ :=
   max 0 (((r1 : ℝ) - ((d - m : ℕ) : ℝ)) / (((d - 2 : ℕ) : ℝ) * ((d - m : ℕ) : ℝ)))
 
@@ -119,44 +108,15 @@ noncomputable def gap1TrueAlg (d m r1 r0 e k : ℕ) : ℝ :=
   (1 - gap1Eta d m r1 r0 e k / xVal d k (gap1ThetaW d m r1 r0 e)) * gap1Zub d m r1 r0 e k +
     gap1Lam d m r1 r0 e k - gap1C d m r1 r0 e k
 
-lemma gap1F_one : gap1F 1 = 0 := by unfold gap1F; norm_num
-
 lemma gap1F_nonneg_le_one {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) : 0 ≤ gap1F s ∧ gap1F s ≤ 1 := by
   unfold gap1F; have hs3 : s ^ 3 ≤ 1 := by nlinarith [show s ^ 2 ≤ 1 by nlinarith]
   exact ⟨by linarith [pow_nonneg hs0 3], by linarith [pow_nonneg hs0 3]⟩
-
-lemma gap1F_antitoneOn : AntitoneOn gap1F (Set.Icc 0 1) := by
-  intro x hx y hy hxy
-  unfold gap1F
-  have hdiff : y ^ 3 - x ^ 3 = (y - x) * (y ^ 2 + y * x + x ^ 2) := by ring
-  have hnn : 0 ≤ (y - x) * (y ^ 2 + y * x + x ^ 2) :=
-    mul_nonneg (sub_nonneg.mpr hxy) (by nlinarith [hx.1, hy.1])
-  linarith
 
 lemma gap1S_mem {d m k : ℕ} (hm3 : m + 3 ≤ d) (hmk : m ≤ k) (_hk : k ≤ d - 2) :
     gap1S d m k ∈ Set.Icc (0 : ℝ) 1 := by
   unfold gap1S
   have hden : (0 : ℝ) < ((d - m - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
   exact ⟨div_nonneg (Nat.cast_nonneg _) (le_of_lt hden), (div_le_one hden).mpr (Nat.cast_le.mpr (by omega))⟩
-
-lemma gap1C_bounds {d m r1 r0 e k : ℕ} (hm3 : m + 3 ≤ d) (hmk : m ≤ k) (hk : k ≤ d - 2)
-    (_hgam0 : 0 ≤ gap1Gam d m r1 r0 e) (hgam9 : gap1Gam d m r1 r0 e ≤ 9 / 10) :
-    gap1Gam d m r1 r0 e ≤ gap1C d m r1 r0 e k ∧ gap1C d m r1 r0 e k ≤ 9 / 10 := by
-  have hs := gap1S_mem hm3 hmk hk
-  have hf := gap1F_nonneg_le_one hs.1 hs.2
-  unfold gap1C
-  constructor <;> nlinarith
-
-lemma gap1C_mono_k {d m r1 r0 e k : ℕ} (hm3 : m + 3 ≤ d) (hmk : m ≤ k) (hk : k + 1 ≤ d - 2)
-    (hgam9 : gap1Gam d m r1 r0 e ≤ 9 / 10) :
-    gap1C d m r1 r0 e k ≤ gap1C d m r1 r0 e (k + 1) := by
-  unfold gap1C
-  have hs1 := gap1S_mem hm3 hmk (by omega)
-  have hs2 := gap1S_mem hm3 (by omega) hk
-  have hs_le : gap1S d m (k + 1) ≤ gap1S d m k := by
-    unfold gap1S; exact div_le_div_of_nonneg_right (Nat.cast_le.mpr (by omega)) (Nat.cast_nonneg _)
-  have hf_le := gap1F_antitoneOn hs2 hs1 hs_le
-  nlinarith
 
 lemma gap1Theta0_le_one {d m r1 r0 e : ℕ} (hm3 : m + 3 ≤ d) (hr1e : r1 + e ≤ (d - 1) * (d - m)) :
     gap1Theta0 d m r1 r0 e ≤ 1 := thetaShiftRat_le_one (by omega) hr1e
@@ -167,43 +127,6 @@ lemma gap1Theta0_le_thetaW {d m r1 r0 e : ℕ} (hm3 : m + 3 ≤ d) (hr1e : r1 + 
   exact le_min (gap1Theta0_le_one hm3 hr1e) (by linarith [show (0 : ℝ) ≤ ((d - 2 : ℕ) : ℝ) / (((d - m : ℕ) : ℝ) * ((d - m - 1 : ℕ) : ℝ)) by positivity])
 
 lemma gap1ThetaW_le_one (d m r1 r0 e : ℕ) : gap1ThetaW d m r1 r0 e ≤ 1 := min_le_left _ _
-
-lemma gap1Theta0_base_nonneg {d m r1 r0 e : ℕ} (hm3 : m + 3 ≤ d) :
-    0 ≤ xVal d m (gap1Theta0 d m r1 r0 e) := by
-  rw [gap1Theta0, xVal_thetaShiftRat (by omega)]
-  have hH : 0 ≤ shiftRatH d m r1 r0 e := by
-    unfold shiftRatH; split_ifs
-    · exact le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-    · have hys : 0 ≤ shiftRatYs d m r1 := le_max_left _ _
-      have hA : 0 ≤ 5 * (r0 : ℝ) / (5 + 2 * shiftRatYs d m r1) := div_nonneg (by positivity) (by linarith)
-      have hb0 : 0 ≤ 20 * shiftRatYs d m r1 / (20 * shiftRatYs d m r1 + 1) := div_nonneg (by linarith) (by linarith)
-      have hb1 : 20 * shiftRatYs d m r1 / (20 * shiftRatYs d m r1 + 1) ≤ 1 := (div_le_one (by linarith)).mpr (by linarith)
-      have hR : 0 ≤ shiftRatR (5 * (r0 : ℝ) / (5 + 2 * shiftRatYs d m r1)) (e : ℝ) := by
-        unfold shiftRatR; split_ifs <;> positivity
-      exact add_nonneg (mul_nonneg (by linarith) (le_min hA (Nat.cast_nonneg _))) (mul_nonneg hb0 hR)
-  exact div_nonneg (add_nonneg (Nat.cast_nonneg _) hH) (Nat.cast_nonneg _)
-
-lemma gap1ThetaW_base_ge_one {d m r1 r0 e : ℕ} (hm1 : 1 ≤ m) (hm3 : m + 3 ≤ d)
-    (hr1 : r1 ≤ d - m) (hr0 : 1 ≤ r0) (he : 1 ≤ e) (_hr1e : r1 + e ≤ (d - 1) * (d - m)) :
-    1 ≤ xVal d m (gap1ThetaW d m r1 r0 e) := by
-  have hb_pos : (0 : ℝ) < ((d - m : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hb1_pos : (0 : ℝ) < ((d - m - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hcast_d1 : (d : ℝ) - 1 - (m : ℝ) = ((d - m - 1 : ℕ) : ℝ) := by
-    have h : d - 1 - m = d - m - 1 := by omega
-    rw [← h, Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; simp
-  unfold gap1ThetaW
-  rcases le_total 1 (gap1Theta0 d m r1 r0 e + ((d - 2 : ℕ) : ℝ) / (((d - m : ℕ) : ℝ) * ((d - m - 1 : ℕ) : ℝ))) with hle | hle
-  · rw [min_eq_left hle]
-    unfold xVal
-    have hd2 : (2 : ℝ) ≤ (d : ℝ) := Nat.cast_le.mpr (by omega : 2 ≤ d)
-    linarith
-  · rw [min_eq_right hle]
-    have hx_eq : xVal d m (gap1Theta0 d m r1 r0 e + ((d - 2 : ℕ) : ℝ) / (((d - m : ℕ) : ℝ) * ((d - m - 1 : ℕ) : ℝ))) =
-        xVal d m (gap1Theta0 d m r1 r0 e) + ((d - 2 : ℕ) : ℝ) / ((d - m : ℕ) : ℝ) := by
-      unfold xVal; rw [hcast_d1]; field_simp [ne_of_gt hb_pos, ne_of_gt hb1_pos]; ring
-    rw [hx_eq, gap1Theta0, xVal_thetaShiftRat (by omega), gap1H0_eq hr1, ← add_div, one_le_div hb_pos]
-    have hnat : d - m ≤ r1 + min r0 e + (d - 2) := by omega
-    exact_mod_cast hnat
 
 lemma gap1_x1_formula {d m r1 r0 e : ℕ} (hm3 : m + 3 ≤ d) (hr1 : r1 ≤ d - m) :
     ((d - m : ℕ) : ℝ) * ((d - m - 1 : ℕ) : ℝ) * xVal d (m + 1) (gap1Theta0 d m r1 r0 e) =
@@ -248,77 +171,6 @@ lemma gap1_u0_gt_five_thirds {d m r1 r0 e : ℕ} (hm1 : 1 ≤ m) (hm3 : m + 3 �
   have hmul2 : ((d - m : ℕ) : ℝ) * ((d - m : ℕ) : ℝ) ≤ ((d - m : ℕ) : ℝ) * ((d - 1 : ℕ) : ℝ) :=
     mul_le_mul_of_nonneg_left hd1 (le_of_lt hb_pos)
   rw [hb2] at hmul1; rw [hb1, hb2]; nlinarith
-
-lemma gap1Gam_nonneg {d m r1 r0 e : ℕ} (hm1 : 1 ≤ m) (hm3 : m + 3 ≤ d)
-    (hr1 : r1 ≤ d - m) (hr0 : 1 ≤ r0) (he : 1 ≤ e) (hr1e : r1 + e ≤ (d - 1) * (d - m))
-    (hgt : m + 2 * (d - m) - 2 < 3 * r1 + min r0 e) :
-    0 ≤ gap1Gam d m r1 r0 e := by
-  have hu0 := gap1_u0_gt_five_thirds hm1 hm3 hr1 hr0 he hgt
-  unfold gap1Gam gap1AlphaM
-  have hB := BStar_nonneg (k := m + 1) (m0 := m + 1) le_rfl (gap1Theta0_le_one hm3 hr1e) (by linarith)
-  have h1 : (0 : ℝ) ≤ (r1 : ℝ) / ((d - m : ℕ) : ℝ) := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-  have h2 : (0 : ℝ) ≤ 2 / (((d - m - 1 : ℕ) : ℝ) * ((d - m - 2 : ℕ) : ℝ)) := by positivity
-  exact mul_nonneg (mul_nonneg (mul_nonneg h1 h2) (by linarith)) hB
-
-private lemma sum_Ico_sub_eq {d m : ℕ} (hm3 : m + 3 ≤ d) :
-    2 * (∑ j ∈ Finset.Ico (m + 1) (d - 1), ((d - 1 - j : ℕ) : ℝ)) =
-      ((d - m - 1 : ℕ) : ℝ) * ((d - m - 2 : ℕ) : ℝ) := by
-  have hnat : 2 * (∑ j ∈ Finset.Ico (m + 1) (d - 1), (d - 1 - j)) = (d - m - 1) * (d - m - 2) := by
-    have hbij : ∑ j ∈ Finset.Ico (m + 1) (d - 1), (d - 1 - j) =
-        ∑ i ∈ Finset.range (d - m - 2), (i + 1) := by
-      refine Finset.sum_bij (fun j _ => d - 2 - j)
-        (fun j hj => by simp only [Finset.mem_range]; have := Finset.mem_Ico.mp hj; omega)
-        (fun j₁ h₁ j₂ h₂ h => by have := Finset.mem_Ico.mp h₁; have := Finset.mem_Ico.mp h₂; omega)
-        (fun i hi => ⟨d - 2 - i, Finset.mem_Ico.mpr ⟨by have := Finset.mem_range.mp hi; omega, by have := Finset.mem_range.mp hi; omega⟩, by have := Finset.mem_range.mp hi; omega⟩)
-        (fun j hj => by have := Finset.mem_Ico.mp hj; omega)
-    rw [hbij, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one, mul_add]
-    have htri := Finset.sum_range_id_mul_two (d - m - 2)
-    have hmul : (d - m - 2) * (d - m - 2 - 1) + 2 * (d - m - 2) = (d - m - 1) * (d - m - 2) := by
-      have h1 : d - m - 1 = (d - m - 2 - 1) + 2 := by omega
-      rw [h1]; ring
-    linarith
-  exact_mod_cast hnat
-
-lemma gap1Gam_le_tr_div_u0_sub_one {d m r1 r0 e : ℕ}
-    (hm1 : 1 ≤ m) (hm3 : m + 3 ≤ d) (hr1 : r1 ≤ d - m) (hr0 : 1 ≤ r0) (he : 1 ≤ e)
-    (hr1e : r1 + e ≤ (d - 1) * (d - m))
-    (hgt : m + 2 * (d - m) - 2 < 3 * r1 + min r0 e) :
-    gap1Gam d m r1 r0 e ≤
-      ((r1 : ℝ) / ((d - m : ℕ) : ℝ)) / (xVal d (m + 1) (gap1Theta0 d m r1 r0 e) - 1) := by
-  let θ₀ := gap1Theta0 d m r1 r0 e
-  have hθ0_le1 : θ₀ ≤ 1 := gap1Theta0_le_one hm3 hr1e
-  have hu0 : 1 < xVal d (m + 1) θ₀ := by linarith [gap1_u0_gt_five_thirds hm1 hm3 hr1 hr0 he hgt]
-  have hB_le : BStar d (m + 1) θ₀ ≤
-      (((d - m - 1 : ℕ) : ℝ) * ((d - m - 2 : ℕ) : ℝ) / 2) / (xVal d (m + 1) θ₀ * (xVal d (m + 1) θ₀ - 1)) := by
-    unfold BStar
-    have hpt : ∀ j ∈ Finset.Ico (m + 1) (d - 1),
-        ((d - 1 - j : ℕ) : ℝ) / (xVal d j θ₀ * (xVal d j θ₀ - 1)) ≤
-        ((d - 1 - j : ℕ) : ℝ) / (xVal d (m + 1) θ₀ * (xVal d (m + 1) θ₀ - 1)) := by
-      intro j hj
-      have hj1 : m + 1 ≤ j := (Finset.mem_Ico.mp hj).1
-      have hxj : xVal d (m + 1) θ₀ ≤ xVal d j θ₀ := xVal_mono_k hj1 hθ0_le1
-      exact div_le_div_of_nonneg_left (Nat.cast_nonneg _) (mul_pos (by linarith) (by linarith))
-        (mul_le_mul hxj (by linarith) (by linarith) (by linarith))
-    have hsum := Finset.sum_le_sum hpt
-    rw [← Finset.sum_div] at hsum
-    have htri := sum_Ico_sub_eq hm3
-    have htri' : ∑ j ∈ Finset.Ico (m + 1) (d - 1), ((d - 1 - j : ℕ) : ℝ) =
-        ((d - m - 1 : ℕ) : ℝ) * ((d - m - 2 : ℕ) : ℝ) / 2 := by linarith
-    rwa [htri'] at hsum
-  unfold gap1Gam gap1AlphaM
-  have hcoef : 0 ≤ ((r1 : ℝ) / ((d - m : ℕ) : ℝ)) * (2 / (((d - m - 1 : ℕ) : ℝ) * ((d - m - 2 : ℕ) : ℝ))) *
-      xVal d (m + 1) θ₀ := by
-    have hb_pos : (0 : ℝ) < ((d - m : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
-    have hb1_pos : (0 : ℝ) < ((d - m - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
-    have hb2_pos : (0 : ℝ) < ((d - m - 2 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
-    positivity
-  refine le_trans (mul_le_mul_of_nonneg_left hB_le hcoef) (le_of_eq ?_)
-  dsimp only [θ₀] at hu0 ⊢
-  have hb1_ne : ((d - m - 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hb2_ne : ((d - m - 2 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hu0_ne : xVal d (m + 1) (gap1Theta0 d m r1 r0 e) ≠ 0 := by linarith
-  have hu1_ne : xVal d (m + 1) (gap1Theta0 d m r1 r0 e) - 1 ≠ 0 := by linarith
-  field_simp [hb1_ne, hb2_ne, hu0_ne, hu1_ne]
 
 lemma qRate_sub_rRate {d k : ℕ} (hk : k + 1 ≤ d) (θ : ℝ) :
     qRate d k θ - rRate d k θ = ((d - k - 1 : ℕ) : ℝ) * (2 - θ) := by
@@ -394,16 +246,6 @@ theorem rRate_pos_theta0 {d m r1 r0 e j : ℕ}
   have h2 : 2 * (b : ℝ) ^ 2 + (b : ℝ) + 2 < (4 * (b : ℝ) - 2) * ((b : ℝ) + 1) := by nlinarith
   linarith [show 3 * (b : ℝ) * ((b : ℝ) - 1) * ((d : ℝ) - 2) - ((b : ℝ) - 2) * (3 * (b : ℝ) * ((d : ℝ) - 1) - ((d : ℝ) + (b : ℝ) + 1)) =
       (4 * (b : ℝ) - 2) * (d : ℝ) - (2 * (b : ℝ) ^ 2 + (b : ℝ) + 2) by ring]
-
-lemma gap1Gam_le_half {d m r1 r0 e : ℕ} (hd8 : 8 ≤ d) (hr1 : r1 ≤ d - m) (hm3 : m + 3 ≤ d)
-    (hub : gap1Gam d m r1 r0 e ≤ 2 * (1 + (r1 : ℝ) / ((d - m : ℕ) : ℝ)) / (d : ℝ)) :
-    gap1Gam d m r1 r0 e ≤ 1 / 2 := by
-  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hd8r : (8 : ℝ) ≤ (d : ℝ) := Nat.cast_le.mpr hd8
-  have htr_le1 : (r1 : ℝ) / ((d - m : ℕ) : ℝ) ≤ 1 := (div_le_one (Nat.cast_pos.mpr (by omega))).mpr (Nat.cast_le.mpr hr1)
-  have h1 : 2 * (1 + (r1 : ℝ) / ((d - m : ℕ) : ℝ)) / (d : ℝ) ≤ 4 / (d : ℝ) := div_le_div_of_nonneg_right (by linarith) (le_of_lt hd_pos)
-  have h2 : 4 / (d : ℝ) ≤ 1 / 2 := by rw [div_le_div_iff₀ hd_pos (by norm_num)]; linarith
-  linarith
 
 section PolyCert
 abbrev UPoly (α : Type) := List α
@@ -834,11 +676,6 @@ theorem p2_eval_bernY_nonneg {p : P2} (h : p2Nonneg (p2Bern p) = true) {y x : �
     0 ≤ eval2 p y x :=
   uEval_nonneg_of_bern (zero := ([] : P1)) (add := p1Add) rfl (fun a b => eval1_add a b x) p
     (fun a ha => p1_eval_nonneg (List.all_eq_true.mp h a ha) hx) hy0 hy1
-theorem p2_eval_bernYX_nonneg {p : P2} (h : p2Nonneg ((p2Bern p).map p1Bern) = true) {y x : ℝ}
-    (hy0 : 0 ≤ y) (hy1 : y ≤ 1) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
-    0 ≤ eval2 p y x :=
-  uEval_nonneg_of_bern (zero := ([] : P1)) (add := p1Add) rfl (fun a b => eval1_add a b x) p (fun a ha =>
-    p1_eval_bern_nonneg (List.all_eq_true.mp h (p1Bern a) (List.mem_map_of_mem ha)) hx0 hx1) hy0 hy1
 theorem p3_eval_nonneg {p : P3} (h : p3Nonneg p = true) {z y x : ℝ} (hz : 0 ≤ z) (hy : 0 ≤ y) (hx : 0 ≤ x) :
     0 ≤ eval3 p z y x :=
   uEval_nonneg_of_all p z (fun a ha => p2_eval_nonneg (List.all_eq_true.mp h a ha) hy hx) hz
@@ -857,11 +694,6 @@ theorem p4_eval_bernT_nonneg {p : P4} (h : p4Nonneg (p4Bern p) = true) {t z y x 
     0 ≤ eval4 p t z y x :=
   uEval_nonneg_of_bern (zero := ([] : P3)) (add := p3Add) rfl (fun a b => eval3_add a b z y x) p
     (fun a ha => p3_eval_nonneg (List.all_eq_true.mp h a ha) hz hy hx) ht0 ht1
-theorem p4_eval_bernTZ_nonneg {p : P4} (h : p4Nonneg ((p4Bern p).map p3Bern) = true) {t z y x : ℝ}
-    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hz0 : 0 ≤ z) (hz1 : z ≤ 1) (hy : 0 ≤ y) (hx : 0 ≤ x) :
-    0 ≤ eval4 p t z y x :=
-  uEval_nonneg_of_bern (zero := ([] : P3)) (add := p3Add) rfl (fun a b => eval3_add a b z y x) p (fun a ha =>
-    p3_eval_bernZ_nonneg (List.all_eq_true.mp h (p3Bern a) (List.mem_map_of_mem ha)) hz0 hz1 hy hx) ht0 ht1
 theorem p4_eval_bernTZY_nonneg {p : P4} (h : p4Nonneg ((p4Bern p).map (fun q => (p3Bern q).map p2Bern)) = true)
     {t z y x : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hz0 : 0 ≤ z) (hz1 : z ≤ 1) (hy0 : 0 ≤ y) (hy1 : y ≤ 1)
     (hx : 0 ≤ x) :
@@ -1032,10 +864,6 @@ theorem E4.eval_bernT_nonneg {e : E4} (h : p4Nonneg (p4Bern e.compile) = true)
     {t z y x : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hz : 0 ≤ z) (hy : 0 ≤ y) (hx : 0 ≤ x) :
     0 ≤ e.eval t z y x := by
   rw [← E4.eval_compile]; exact p4_eval_bernT_nonneg h ht0 ht1 hz hy hx
-theorem E4.eval_bernTZ_nonneg {e : E4} (h : p4Nonneg ((p4Bern e.compile).map p3Bern) = true)
-    {t z y x : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hz0 : 0 ≤ z) (hz1 : z ≤ 1) (hy : 0 ≤ y) (hx : 0 ≤ x) :
-    0 ≤ e.eval t z y x := by
-  rw [← E4.eval_compile]; exact p4_eval_bernTZ_nonneg h ht0 ht1 hz0 hz1 hy hx
 theorem E4.eval_bernTZY_nonneg {e : E4}
     (h : p4Nonneg ((p4Bern e.compile).map (fun q => (p3Bern q).map p2Bern)) = true)
     {t z y x : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hz0 : 0 ≤ z) (hz1 : z ≤ 1)
@@ -1731,77 +1559,6 @@ noncomputable def gap1CSGBox (d b : ℕ) (ta tb : ℝ) : ℝ :=
   let a1b := u0b - 1 + tb - cpb
   let amidb := a1b + ((b - 2 : ℕ) : ℝ) * tb / 2
   (2 / ((b - 1 : ℕ) : ℝ)) * (1 / (u0b - 1) + u0a * ((b - 3 : ℕ) : ℝ) / (2 * a1b * amidb))
-lemma gap1CSG_le_box {d b : ℕ} (hb4 : 4 ≤ b) {ta t0 tb : ℝ}
-    (hta : ta ≤ t0) (htb : t0 ≤ tb)
-    (hu0b : 1 < (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * tb)
-    (ha1b : 0 < (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * tb - 1 + tb - max 0 ((tb - 1) / 2))
-    (hamidb : 0 < (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * tb - 1 + tb - max 0 ((tb - 1) / 2) +
-      ((b - 2 : ℕ) : ℝ) * tb / 2) :
-    gap1CSG d b ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0) ≤ gap1CSGBox d b ta tb := by
-  have hb2_pos : (0 : ℝ) < ((b - 2 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hb3_nn : (0 : ℝ) ≤ ((b - 3 : ℕ) : ℝ) := Nat.cast_nonneg _
-  have hb4_nn : (0 : ℝ) ≤ ((b - 4 : ℕ) : ℝ) := Nat.cast_nonneg _
-  have hs_eq : ((d : ℝ) - 1 - ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0)) / ((b - 2 : ℕ) : ℝ) = t0 := by
-    field_simp [ne_of_gt hb2_pos]; ring
-  unfold gap1CSG gap1CSGBox
-  rw [hs_eq]
-  have hu0_le : (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0 ≤ (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * ta := by
-    have := mul_le_mul_of_nonneg_left hta (le_of_lt hb2_pos); linarith only [this]
-  have hu0_ge : (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * tb ≤ (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0 := by
-    have := mul_le_mul_of_nonneg_left htb (le_of_lt hb2_pos); linarith only [this]
-  have hu0_nn : 0 ≤ (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0 := by linarith only [hu0b, hu0_ge]
-  have hcp_le : max 0 ((t0 - 1) / 2) - max 0 ((tb - 1) / 2) ≤ (tb - t0) / 2 := by
-    rcases le_total 0 ((t0 - 1) / 2) with h1 | h1
-    · rw [max_eq_right h1, max_eq_right (by linarith only [h1, htb])]; linarith only [htb]
-    · rw [max_eq_left h1]
-      have : 0 ≤ max 0 ((tb - 1) / 2) := le_max_left _ _
-      linarith only [this, htb]
-  have hcp_mono : max 0 ((t0 - 1) / 2) ≤ max 0 ((tb - 1) / 2) :=
-    max_le_max le_rfl (by linarith only [htb])
-  have hsub_b3 : ((b - 2 : ℕ) : ℝ) - 1 = ((b - 3 : ℕ) : ℝ) := by
-    have h : b - 2 = b - 3 + 1 := by omega
-    have hc : ((b - 2 : ℕ) : ℝ) = ((b - 3 : ℕ) : ℝ) + 1 := by exact_mod_cast h
-    linarith only [hc]
-  have hsub_b4 : ((b - 2 : ℕ) : ℝ) - 2 = ((b - 4 : ℕ) : ℝ) := by
-    have h : b - 2 = b - 4 + 2 := by omega
-    have hc : ((b - 2 : ℕ) : ℝ) = ((b - 4 : ℕ) : ℝ) + 2 := by exact_mod_cast h
-    linarith only [hc]
-  have ha1_ge : (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * tb - 1 + tb - max 0 ((tb - 1) / 2) ≤
-      (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0 - 1 + t0 - max 0 ((t0 - 1) / 2) := by
-    have h1 : (((b - 2 : ℕ) : ℝ) - 1) * (tb - t0) ≥ 0 :=
-      mul_nonneg (by linarith only [hsub_b3, hb3_nn]) (sub_nonneg.mpr htb)
-    linarith only [h1, hcp_mono]
-  have hamid_ge : (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * tb - 1 + tb - max 0 ((tb - 1) / 2) +
-        ((b - 2 : ℕ) : ℝ) * tb / 2 ≤
-      (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0 - 1 + t0 - max 0 ((t0 - 1) / 2) +
-        ((d : ℝ) - 1 - ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0)) / 2 := by
-    have h1 : (((b - 2 : ℕ) : ℝ) - 2) * (tb - t0) / 2 ≥ 0 :=
-      div_nonneg (mul_nonneg (by linarith only [hsub_b4, hb4_nn]) (sub_nonneg.mpr htb)) (by norm_num)
-    linarith only [h1, hcp_mono]
-  have h1_term : 1 / ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0 - 1) ≤
-      1 / ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * tb - 1) :=
-    div_le_div_of_nonneg_left zero_le_one (by linarith only [hu0b]) (by linarith only [hu0_ge])
-  have h2_term : ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0) * ((b - 3 : ℕ) : ℝ) /
-        (2 * ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0 - 1 + t0 - max 0 ((t0 - 1) / 2)) *
-          ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0 - 1 + t0 - max 0 ((t0 - 1) / 2) +
-            ((d : ℝ) - 1 - ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0)) / 2)) ≤
-      ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * ta) * ((b - 3 : ℕ) : ℝ) /
-        (2 * ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * tb - 1 + tb - max 0 ((tb - 1) / 2)) *
-          ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * tb - 1 + tb - max 0 ((tb - 1) / 2) +
-            ((b - 2 : ℕ) : ℝ) * tb / 2)) := by
-    have hnum_le := mul_le_mul_of_nonneg_right hu0_le hb3_nn
-    have ha1_t0_pos : 0 < (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0 - 1 + t0 - max 0 ((t0 - 1) / 2) := by
-      linarith only [ha1b, ha1_ge]
-    have hden_ge : 2 * ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * tb - 1 + tb - max 0 ((tb - 1) / 2)) *
-          ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * tb - 1 + tb - max 0 ((tb - 1) / 2) + ((b - 2 : ℕ) : ℝ) * tb / 2) ≤
-        2 * ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0 - 1 + t0 - max 0 ((t0 - 1) / 2)) *
-          ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0 - 1 + t0 - max 0 ((t0 - 1) / 2) +
-            ((d : ℝ) - 1 - ((d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * t0)) / 2) :=
-      mul_le_mul (mul_le_mul_of_nonneg_left ha1_ge (by norm_num)) hamid_ge
-        (le_of_lt hamidb) (by linarith only [ha1_t0_pos])
-    have hu0a_nn : 0 ≤ (d : ℝ) - 1 - ((b - 2 : ℕ) : ℝ) * ta := by linarith only [hu0_nn, hu0_le]
-    exact div_le_div₀ (mul_nonneg hu0a_nn hb3_nn) hnum_le (by positivity) hden_ge
-  exact mul_le_mul_of_nonneg_left (add_le_add h1_term h2_term) (by positivity)
 end A1CauchySchwarz
 section A1Certificates
 private def a1NumLe1E3 (dv bv u0v : E3) : E3 :=

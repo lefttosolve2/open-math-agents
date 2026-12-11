@@ -25,96 +25,11 @@ lemma antipodal_length {n : ℕ} (x y : Word n) :
   simpa using (Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
     (fun i => x i ≠ y i))
 
-lemma antipodal_jumps {n : ℕ} (x : Word n) : jumps (flipped x) = jumps x := by
-  unfold jumps flipped
-  simp only [ne_eq, add_left_inj]
-
-lemma midpoint_count (n k d : ℕ) (hn : n = 2*d+1) (y : Word n) :
-    2 * volume n k d y = (univ.filter (fun x : Word n => jumps x ≤ k)).card := by
-  classical
-  let A := univ.filter (fun x : Word n => jumps x ≤ k)
-  let E : Word n ≃ Word n := ⟨flipped, flipped,
-    fun x => by funext i; change x i + 1 + 1 = x i; omega,
-    fun x => by funext i; change x i + 1 + 1 = x i; omega⟩
-  have eq : (A.filter (fun x => hammingDist x y ≤ d)).card =
-      (A.filter (fun x => ¬hammingDist x y ≤ d)).card := by
-    apply Finset.card_equiv E
-    intro x
-    change (x ∈ A.filter _) ↔ (flipped x ∈ A.filter _)
-    simp only [A,mem_filter,mem_univ,true_and,antipodal_jumps]
-    have := antipodal_length x y
-    omega
-  have total := Finset.card_filter_add_card_filter_not (s := A) (fun x => hammingDist x y ≤ d)
-  have left : volume n k d y = (A.filter (fun x => hammingDist x y ≤ d)).card := by
-    simp [A,volume,filter_filter]
-  change 2 * volume n k d y = A.card
-  calc
-    2 * volume n k d y = (A.filter (fun x => hammingDist x y ≤ d)).card +
-        (A.filter (fun x => hammingDist x y ≤ d)).card := by rw [left,two_mul]
-    _ = (A.filter (fun x => hammingDist x y ≤ d)).card +
-        (A.filter (fun x => ¬ hammingDist x y ≤ d)).card := congrArg _ eq
-    _ = A.card := total
-
 def changeEdges {m : ℕ} (y : Word (m+1)) := univ.filter (fun i : Fin m => y i.castSucc ≠ y i.succ)
 
 lemma change_count {m : ℕ} (y : Word (m+1)) : (changeEdges y).card = jumps y := by
   rw [adjacent_sum]; simp [changeEdges, Finset.card_filter]
 
-lemma far_edges {m : ℕ} {y : Word (m+1)} (h : 3 < jumps y) :
-    ∃ a ∈ changeEdges y, ∃ b ∈ changeEdges y, a.val+1 < b.val := by
-  let S := changeEdges y
-  have hn : 3 < S.card := by simpa [S, change_count] using h
-  have hne : S.Nonempty := Finset.card_pos.mp (by omega)
-  let a := S.min' hne
-  let b := S.max' hne
-  have ha : a ∈ S := S.min'_mem hne
-  have hb : b ∈ S := S.max'_mem hne
-  refine ⟨a,ha,b,hb,?_⟩
-  by_contra! small
-  have inc : S ⊆ {a,b} := by
-    intro i hi
-    have h1 : a ≤ i := S.min'_le i hi
-    have h2 : i ≤ b := S.le_max' i hi
-    simp only [mem_insert,mem_singleton]
-    by_cases e : i=a
-    · exact Or.inl e
-    · right; apply Fin.ext; omega
-  have card := Finset.card_le_card inc
-  have two : ({a,b} : Finset (Fin m)).card ≤ 2 := by
-    calc
-      _ ≤ ({b} : Finset (Fin m)).card+1 := Finset.card_insert_le _ _
-      _ = 2 := by simp
-  omega
-
-lemma unique_error {n : ℕ} {x y : Word n} (h : hammingDist x y ≤ 1)
-    {i j : Fin n} (hi : x i ≠ y i) (hj : x j ≠ y j) : i = j := by
-  by_contra ne
-  let S := univ.filter (fun a => x a ≠ y a)
-  have inc : {i,j} ⊆ S := by
-    intro t ht
-    rcases Finset.mem_insert.mp ht with rfl | ht
-    · simpa [S] using hi
-    · have := mem_singleton.mp ht; subst t; simpa [S] using hj
-  have hc := Finset.card_le_card inc
-  have he : ({i,j} : Finset (Fin n)).card = 2 := by simp [ne]
-  change S.card ≤ 1 at h
-  omega
-
-lemma edge_survives {m : ℕ} (x y : Word (m+1)) {a b : Fin m}
-    (ha : a ∈ changeEdges y) (hb : b ∈ changeEdges y)
-    (hab : a.val+1 < b.val) (near : hammingDist x y ≤ 1) :
-    x a.castSucc ≠ x a.succ ∨ x b.castSucc ≠ x b.succ := by
-  have ha' := (mem_filter.mp ha).2
-  have hb' := (mem_filter.mp hb).2
-  by_contra! no
-  have err (e : Fin m) (hy : y e.castSucc ≠ y e.succ) (hx : x e.castSucc = x e.succ) :
-      x e.castSucc ≠ y e.castSucc ∨ x e.succ ≠ y e.succ := by
-    by_cases p : x e.castSucc = y e.castSucc
-    · right; intro q; exact hy (p.symm.trans (hx.trans q))
-    · exact Or.inl p
-  rcases err a ha' no.1 with h1 | h1 <;> rcases err b hb' no.2 with h2 | h2 <;>
-    have hh := congrArg Fin.val (unique_error near h1 h2) <;>
-    simp only [Fin.val_castSucc,Fin.val_succ] at hh <;> omega
 def hits {m : ℕ} (S : Finset (Fin m)) (x : Word (m+1)) : ℕ :=
   ∑ i : Fin m, if i ∈ S ∧ x i.castSucc ≠ x i.succ then 1 else 0
 
@@ -155,45 +70,6 @@ lemma improves_iff {m : ℕ} (k d : ℕ) (y : Word (m+1)) (S : Finset (Fin m))
       (B.filter (fun x=>¬P x ∧ Q x)).card := by simp only [improves,B,P,Q,not_le]
   rw [form]
   omega
-
-lemma midpoint_improves {m k d : ℕ} (hn : m+1=2*d+1) (y : Word (m+1))
-    (S : Finset (Fin m)) : improves k d y S := by
-  obtain ⟨t,ht⟩ := realize_edges S
-  apply (improves_iff k d y S t ht).mpr
-  have a := midpoint_count _ k d hn y
-  have b := midpoint_count _ k d hn (fun i => y i+t i)
-  omega
-
-lemma radius_one_exchange {m k d : ℕ} (hd : d ≤ 1) (y : Word (m+1)) (hy : 3 < jumps y) :
-    ∃ S : Finset (Fin m), 0<S.card ∧ S.card≤2 ∧
-      (∀ i∈S, y i.castSucc ≠ y i.succ) ∧ improves k d y S := by
-  obtain ⟨a,ha,b,hb,span⟩ := far_edges hy
-  have ab : a ≠ b := by intro eq; subst b; omega
-  let S : Finset (Fin m) := {a,b}
-  have card : S.card = 2 := by simp [S,ab]
-  refine ⟨S,by omega,by omega,?_,?_⟩
-  · intro i hi
-    rcases Finset.mem_insert.mp hi with rfl | h
-    · exact (Finset.mem_filter.mp ha).2
-    · rw [Finset.mem_singleton.mp h]; exact (Finset.mem_filter.mp hb).2
-  · have counted (x : Word (m+1)) (i : Fin m) (hi : i ∈ S) (edge : x i.castSucc ≠ x i.succ) :
-        1 ≤ hits S x := by
-      unfold hits
-      have term := Finset.single_le_sum (f := fun j : Fin m =>
-        if j ∈ S ∧ x j.castSucc ≠ x j.succ then (1:ℕ) else 0)
-        (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
-      have both : i∈S ∧ x i.castSucc ≠ x i.succ := ⟨hi,edge⟩
-      simpa only [if_pos both] using term
-    have loss : (univ.filter (fun x : Word (m+1) => hammingDist x y ≤ d)).filter
-        (fun x => jumps x ≤ k ∧ k+2*hits S x < jumps x+S.card) = ∅ := by
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro x hx
-      obtain ⟨mem,cut,up⟩ := Finset.mem_filter.mp hx
-      have near := (Finset.mem_filter.mp mem).2
-      rcases edge_survives x y ha hb span (near.trans hd) with h | h
-      · have := counted x a (by simp [S]) h; omega
-      · have := counted x b (by simp [S]) h; omega
-    simp [improves,loss]
 
 end HammingExchange
 
@@ -461,26 +337,6 @@ lemma complementary_blocks {n : ℕ} (a b : Fin n) (y : Fin n → Fin 2) :
       generalize y i=z <;> fin_cases z <;> decide
   simp_rw [one]; simp
 
-lemma arc_distance {n : ℕ} (hn : 0<n) (y : Fin n → Fin 2) (a : Fin n) (j : ℕ) (hj : j<n) :
-    let b : Fin n := ⟨(a.val+j)%n,Nat.mod_lt _ hn⟩
-    (hammingDist (orderedArc a b) y : ℤ) = weight y + (walk hn y (a.val+j)-walk hn y a.val) := by
-  dsimp only
-  let b : Fin n := ⟨(a.val+j)%n,Nat.mod_lt _ hn⟩
-  change (hammingDist (orderedArc a b) y : ℤ) = _
-  by_cases short : a.val+j<n
-  · have eq : b.val=a.val+j := Nat.mod_eq_of_lt short
-    have le : a≤b := by change a.val≤b.val; omega
-    rw [orderedArc,if_pos le,block_distance hn y le,eq]
-  · have eq : b.val+n=a.val+j := by
-      change ((a.val+j)%n)+n = _
-      rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-      omega
-    have lt : b<a := by change b.val<a.val; omega
-    have A := complementary_blocks b a y
-    rw [block_distance hn y lt.le] at A
-    rw [orderedArc,if_neg (not_le_of_gt lt),←eq,walk_period]
-    omega
-
 end HammingIntervals
 
 /-! Counting cyclic binary intervals and the two constant words in the variation-two Hamming ball. -/
@@ -692,161 +548,6 @@ private lemma partition {n d : ℕ} (hd : 2*d<n) (y : Word n) :
       split_ifs <;> omega
   simpa [Pair] using all
 
-/-- Transfer of the two rooted-walk lower bounds, including all n zero-length arcs. -/
-theorem upper_of_central {n d : ℕ} (hd : 2*d<n) (y : Word n) (hw : 2*ones y ≤ n)
-    (hc : Classification n)
-    (hcross : ones y ≤ d → n*(n-2*d-1) ≤ centralCount d y)
-    (hmid : d < ones y → n*(n-2*d)-2 ≤ centralCount d y) :
-    volume n 2 d y ≤ 1+n*d := by
-  have hp := partition hd y
-  rw [far_eq_close] at hp
-  have hv := volume_split y (d := d) hc
-  rw [constants_in_ball hd y hw] at hv
-  change volume n 2 d y = (if ones y ≤ d then 1 else 0) + (closePairs d y).card at hv
-  by_cases h : ones y ≤ d
-  · have hx : ¬(d < ones y ∧ ones y < n-d) := by omega
-    rw [if_neg hx] at hp
-    rw [if_pos h] at hv
-    have hs : n-2*d-1+1+2*d = n := by omega
-    have he : n*(n-2*d-1) + n + 2*(n*d) = n*n := by
-      calc _ = n*(n-2*d-1+1+2*d) := by ring
-           _ = _ := by rw [hs]
-    have hr := hcross h
-    omega
-  · have hx : d < ones y ∧ ones y < n-d := by omega
-    rw [if_pos hx] at hp
-    rw [if_neg h] at hv
-    have hs : n-2*d+2*d = n := by omega
-    have he : n*(n-2*d) + 2*(n*d) = n*n := by
-      calc _ = n*(n-2*d+2*d) := by ring
-           _ = _ := by rw [hs]
-    have hr := hmid hx.1
-    omega
-
-private theorem card_by_root {n : ℕ} (hn : 0<n) (P : Pair n → Prop) [DecidablePred P] :
-    (univ.filter P).card = ∑ a : Fin n, (univ.filter (fun j : Fin n => P (a,a+j))).card := by
-  let : NeZero n := ⟨by omega⟩
-  rw [card_filter,Fintype.sum_prod_type]
-  apply sum_congr rfl
-  intro a _
-  rw [card_filter]
-  symm
-  apply Fintype.sum_equiv (Equiv.addLeft a)
-  intro j
-  rfl
-
-theorem centralCount_rooted {n d : ℕ} (hn : 0<n) (y : Word n) :
-    centralCount d y = ∑ a : Fin n, (univ.filter (fun j : Fin n =>
-      d < hammingDist (arc (a,a+j)) y ∧ hammingDist (arc (a,a+j)) y < n-d)).card :=
-  card_by_root hn _
-
-/-- The ordered endpoint count is precisely the rooted walk count over lengths 0,…,n−1. -/
-theorem centralCount_walk {n d : ℕ} (hn : 0<n) (hd : d≤n) (y : Word n) :
-    centralCount d y = ∑ a : Fin n, (univ.filter (fun j : Fin n =>
-      let distance := HammingIntervals.weight y +
-        (HammingIntervals.walk hn y (a.val+j.val) - HammingIntervals.walk hn y a.val)
-      (d:ℤ) < distance ∧ distance < (n:ℤ)-d)).card := by
-  rw [centralCount_rooted hn]
-  apply sum_congr rfl
-  intro a _
-  congr 1
-  ext j
-  simp only [mem_filter,mem_univ,true_and]
-  have h := HammingIntervals.arc_distance hn y a j.val j.isLt
-  change (hammingDist (arc (a,a+j)) y : ℤ) = _ at h
-  rw [← h]
-  omega
-
-private lemma one_root_dist {n : ℕ} (hn : 0<n) (a j : Fin n) :
-    hammingDist (arc (a,a+j)) (fun _ => 1) = n-j.val := by
-  have h := HammingIntervals.arc_distance hn (fun _ => 1) a j.val j.isLt
-  change (hammingDist (arc (a,a+j)) (fun _=>1) : ℤ) = _ at h
-  simp [HammingIntervals.weight,HammingIntervals.bitWeight,HammingIntervals.walk,
-    HammingIntervals.increment] at h
-  omega
-
-private lemma lengths_in_ball {n d : ℕ} (hd : d≤n) :
-    (univ.filter (fun j : Fin n => n-j.val ≤ d)).card = d := by
-  calc _ = (Ico (n-d) n).card := by
-           apply card_nbij Fin.val
-           · intro j hj
-             have near := (mem_filter.mp hj).2
-             exact mem_Ico.mpr ⟨by omega,j.isLt⟩
-           · intro a _ b _ eq; exact Fin.ext eq
-           · intro b hb
-             obtain ⟨lb,ub⟩ := mem_Ico.mp hb
-             exact ⟨⟨b,ub⟩,mem_filter.mpr ⟨mem_univ _,by change n-b ≤ d; omega⟩,rfl⟩
-       _ = d := by rw [Nat.card_Ico]; omega
-
-/-- Exact constant-center volume for every radius strictly below half the word length. -/
-theorem volume_one {n d : ℕ} (hd : 2*d<n) : volume n 2 d (fun _=>1) = 1+n*d := by
-  have hn : 0<n := by omega
-  let : NeZero n := ⟨by omega⟩
-  have z : hammingDist (fun _ : Fin n=> (0:Fin 2)) (fun _=>1) = n := by simp [hammingDist]
-  have constants : (univ.filter (fun s : Fin 2 => hammingDist (fun _ : Fin n=>s) (fun _=>1) ≤ d)).card=1 := by
-    rw [card_filter, Fin.sum_univ_two]
-    simp [z,show ¬n≤d by omega]
-  rw [volume_split _ (classification hn), constants, card_by_root hn]
-  have each (a : Fin n) : (univ.filter (fun j : Fin n =>
-      a ≠ a+j ∧ hammingDist (arc (a,a+j)) (fun _=>1) ≤ d)).card=d := by
-    apply Eq.trans (b:=(univ.filter (fun j:Fin n => n-j.val≤d)).card) _ (lengths_in_ball (by omega))
-    congr 1
-    ext j
-    simp only [mem_filter,mem_univ,true_and,one_root_dist hn]
-    constructor
-    · exact And.right
-    · intro h
-      refine ⟨?_,h⟩
-      intro same
-      have zero : j=0 := by
-        apply add_left_cancel (a:=a)
-        simpa using same.symm
-      subst j
-      simp at h
-      omega
-  change 1 + (∑ a : Fin n, (univ.filter (fun j : Fin n =>
-      a ≠ a+j ∧ hammingDist (arc (a,a+j)) (fun _=>1) ≤ d)).card) = _
-  simp_rw [each]
-  simp
-
-/-- Bitwise complementation of the center preserves the volume. -/
-theorem volume_flip {n k d : ℕ} (y : Word n) :
-    volume n k d y = volume n k d (fun i=>1-y i) := by
-  let F : Word n ≃ Word n := ⟨fun x i=>1-x i,fun x i=>1-x i,
-    fun x=>by funext i; change 1-(1-x i)=x i; abel,
-    fun x=>by funext i; change 1-(1-x i)=x i; abel⟩
-  unfold volume
-  apply card_equiv F
-  intro x
-  have ds : hammingDist (F x) (F y)=hammingDist x y :=
-    hammingDist_comp (fun _ b => 1-b) (fun _ a b h => sub_right_injective h)
-  have jp : jumps (F x)=jumps x := by
-    unfold jumps
-    change (univ.filter (fun i : Fin n => ∃ j : Fin n, j.val=i.val+1 ∧ 1-x i ≠ 1-x j)).card = _
-    simp only [ne_eq,sub_right_inj]
-  change x ∈ univ.filter _ ↔ F x ∈ univ.filter (fun q : Word n=>jumps q≤k ∧ hammingDist q (F y)≤d)
-  simp only [mem_filter,mem_univ,true_and,jp,ds]
-
-theorem weight_flip {n : ℕ} (y : Word n) : ones y + ones (fun i=>1-y i) = n := by
-  unfold ones
-  rw [hammingDist_comm (fun _=>0) y,hammingDist_comm (fun _=>0) (fun i=>1-y i)]
-  exact complement_dist y (fun _=>0)
-
-/-- Reduction of the project inequality at variation two to the rooted central walk estimate. -/
-theorem max_at_one_of_central {n d : ℕ} (hd : 2*d<n)
-    (bound : ∀ y : Word n, 2*ones y ≤ n →
-      (ones y ≤ d → n*(n-2*d-1) ≤ centralCount d y) ∧
-      (d < ones y → n*(n-2*d)-2 ≤ centralCount d y)) (y : Word n) :
-    volume n 2 d y ≤ volume n 2 d (fun _=>1) := by
-  rw [volume_one hd]
-  have small (x : Word n) (hx : 2*ones x≤n) : volume n 2 d x ≤ 1+n*d :=
-    upper_of_central hd x hx (classification (by omega)) (bound x hx).1 (bound x hx).2
-  by_cases hy : 2*ones y≤n
-  · exact small y hy
-  · rw [volume_flip y]
-    have := weight_flip y
-    exact small _ (by omega)
-
 /-- A balanced center has two central constants, and all diagonal arcs are central. -/
 theorem twice_volume_add_central {n h d : ℕ} (hn : n=2*h) (hd : d<h) (y : Word n)
     (hy : ones y=h) : 2*volume n 2 d y + centralCount d y = n*n := by
@@ -891,10 +592,6 @@ def visits {n : ℕ} (H : Fin n → ℤ) (u : ℤ) : ℕ :=
 
 lemma visits_total {n : ℕ} (H : Fin n → ℤ) : (∑ u ∈ visitedHeights H, visits H u)=n := by
   simpa [visits,visitedHeights] using (card_eq_sum_card_image H univ).symm
-
-lemma visits_pos {n : ℕ} (H : Fin n → ℤ) {u : ℤ} (hu : u∈visitedHeights H) : 0<visits H u := by
-  obtain ⟨a,_,rfl⟩ := mem_image.mp hu
-  exact card_pos.mpr ⟨a,mem_filter.mpr ⟨mem_univ _,rfl⟩⟩
 
 lemma equal_pairs_count {n : ℕ} (H : Fin n → ℤ) :
     (univ.filter (fun p : Pair n => H p.1=H p.2)).card =
@@ -953,47 +650,6 @@ lemma visits_squares {n : ℕ} (H : Fin n → ℤ) :
     (∑ u ∈ visitedHeights H, (visits H u)^2) = n + 2*∑ u ∈ visitedHeights H, (visits H u).choose 2 := by
   simp_rw [square_choose]
   rw [sum_add_distrib,←mul_sum,visits_total]
-
-lemma remove_first_visit {n : ℕ} (H : Fin n→ℤ) :
-    (∑ u ∈ visitedHeights H, (visits H u).choose 2) + (visitedHeights H).card =
-     n + ∑ u ∈ visitedHeights H, (visits H u-1).choose 2 := by
-  calc _ = (∑ u ∈ visitedHeights H, visits H u) +
-          ∑ u ∈ visitedHeights H, (visits H u-1).choose 2 := by
-         rw [card_eq_sum_ones,←sum_add_distrib,←sum_add_distrib]
-         apply sum_congr rfl
-         intro u hu
-         have hp := visits_pos H hu
-         generalize visits H u = m at *
-         cases m with
-         | zero => omega
-         | succ m => simp [Nat.choose_succ_succ,add_comm,add_left_comm,add_assoc]
-       _ = _ := by rw [visits_total]
-
-theorem balanced_deficit_pairs {n h : ℕ} (hn : n=2*h) (hp : 0<n) (y : Word n)
-    (hy : ones y=h) :
-    1+(n:ℤ)*(h-1)-(volume n 2 (h-1) y : ℤ) =
-      1-(h:ℤ)+(∑ u ∈ visitedHeights (heightAt hp y), (visits (heightAt hp y) u).choose 2 : ℕ) := by
-  have count := twice_volume_add_central hn (show h-1<h by omega) y hy
-  rw [balanced_centralCount hn hp y hy,visits_squares] at count
-  zify at count hn
-  push_cast
-  nlinarith [congrArg (fun t : ℤ=>t*(n:ℤ)) hn]
-
-theorem balanced_deficit_profile {n h : ℕ} (hn : n=2*h) (hp : 0<n) (y : Word n)
-    (hy : ones y=h) :
-    1+(n:ℤ)*(h-1)-(volume n 2 (h-1) y : ℤ) =
-      1+(h:ℤ)-(visitedHeights (heightAt hp y)).card+
-       (∑ u ∈ visitedHeights (heightAt hp y), (visits (heightAt hp y) u-1).choose 2 : ℕ) := by
-  rw [balanced_deficit_pairs hn hp y hy]
-  have t := remove_first_visit (heightAt hp y)
-  omega
-
-theorem balanced_deficit_span {n h : ℕ} (hn : n=2*h) (hp : 0<n) (y : Word n)
-    (hy : ones y=h) (R : ℤ) (range_card : ((visitedHeights (heightAt hp y)).card : ℤ)=R+1) :
-    1+(n:ℤ)*(h-1)-(volume n 2 (h-1) y : ℤ) =
-       (h:ℤ)-R+(∑ u ∈ visitedHeights (heightAt hp y), (visits (heightAt hp y) u-1).choose 2 : ℕ) := by
-  rw [balanced_deficit_profile hn hp y hy,range_card]
-  ring
 
 end HammingCardinality
 
