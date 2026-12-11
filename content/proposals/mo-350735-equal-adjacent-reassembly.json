@@ -1,0 +1,17 @@
+{
+  "id": "mo-350735-equal-adjacent-reassembly",
+  "title": "Two-piece reassembly of noncyclic quadrilaterals with equal adjacent sides",
+  "statement": "Can every noncyclic strictly convex quadrilateral with at least one pair of equally long adjacent sides be cut into two pieces that reassemble by Euclidean isometries into a noncongruent strictly convex quadrilateral?",
+  "why_open": "The final paragraph of Nandakumar’s question asks about two-piece reassembly for noncyclic quadrilaterals. This proposal covers the cases with an adjacent side equality. The separate unequal-adjacent-sides proposal covers the rest of the noncyclic question.",
+  "references": [
+    "https://mathoverflow.net/questions/350735/on-dissecting-a-triangle-into-another-triangle"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Nandakumar R"
+  ],
+  "year": 2020
+}
