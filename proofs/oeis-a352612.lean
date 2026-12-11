@@ -50,12 +50,7 @@ private lemma prod_units_zmod_eq_one {n : ℕ} [NeZero n] (hn : 1 < n) (hodd : O
   have hu_gt2 : 2 < u := by
     have hp3 : 3 ≤ p := by
       have hp2 := hp.two_le
-      have hpne2 : p ≠ 2 := by
-        intro hp2eq
-        rw [hp2eq] at hpn
-        obtain ⟨t, ht⟩ := hodd
-        obtain ⟨s, hs⟩ := hpn
-        omega
+      have hpne2 : p ≠ 2 := by grind
       omega
     have hpe : p ≤ u := by
       calc p = p ^ 1 := (pow_one p).symm
@@ -67,21 +62,11 @@ private lemma prod_units_zmod_eq_one {n : ℕ} [NeZero n] (hn : 1 < n) (hodd : O
     apply hnpp
     rw [← huv]
     exact hp.isPrimePow.pow (by omega)
-  have hv_ne0 : v ≠ 0 := by
-    intro hv0; rw [hv0] at huv; simp at huv; omega
-  have hv_gt2 : 2 < v := by
-    have hv_odd : Odd v := by
-      have h2nd : ¬ 2 ∣ n := by obtain ⟨t, ht⟩ := hodd; omega
-      have h2nv : ¬ 2 ∣ v := fun h => h2nd (dvd_trans h ⟨u, by linarith⟩)
-      exact Nat.odd_iff.mpr (by omega)
-    obtain ⟨t, ht⟩ := hv_odd
-    omega
+  have hv_ne0 : v ≠ 0 := by grind
+  have hv_gt2 : 2 < v := by grind
   have hp_ndvd_v : ¬ p ∣ v := by
     intro hpv
-    have h1 : p ^ (e + 1) ∣ n := by
-      rw [← huv, pow_succ]
-      obtain ⟨t, ht⟩ := hpv
-      exact ⟨t, by rw [ht]; ring⟩
+    have h1 : p ^ (e + 1) ∣ n := by aesop
     have h2 := (Nat.Prime.pow_dvd_iff_le_factorization hp (by omega)).mp h1
     omega
   have hcop : Nat.Coprime u v := (hp.coprime_iff_not_dvd.mpr hp_ndvd_v).pow_left e
@@ -117,7 +102,7 @@ private lemma prod_coprime_Icc_eq_prod_units {n : ℕ} [NeZero n] (hn : 1 < n) :
     have h2b := Finset.mem_Icc.mp h2'.1
     have hval : (k1 : ZMod n) = (k2 : ZMod n) := by
       have := congr_arg Units.val heq
-      simpa [ZMod.coe_unitOfCoprime] using this
+      tauto
     have hmod := (ZMod.natCast_eq_natCast_iff' k1 k2 n).mp hval
     rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at hmod
     exact hmod
@@ -127,26 +112,13 @@ private lemma prod_coprime_Icc_eq_prod_units {n : ℕ} [NeZero n] (hn : 1 < n) :
       have hunit : IsUnit (u.val.val : ZMod n) := by
         simp [u.isUnit]
       exact (ZMod.isUnit_iff_coprime u.val.val n).mp hunit
-    have hpos : 1 ≤ u.val.val := by
-      rcases Nat.eq_zero_or_pos u.val.val with h0 | hpos
-      · rw [h0, Nat.coprime_zero_left] at hcop; omega
-      · exact hpos
+    have hpos : 1 ≤ u.val.val := by grind
     refine ⟨u.val.val, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hpos, by omega⟩, hcop⟩, ?_⟩
     apply Units.ext
-    simp [ZMod.coe_unitOfCoprime]
-  · intro k hk
-    simp [ZMod.coe_unitOfCoprime]
+    simp
+  · simp
 
-private lemma coprime_sub_iff {n k : ℕ} (hk : k ≤ n) : Nat.Coprime (n - k) n ↔ Nat.Coprime k n := by
-  have h1 : ∀ a b : ℕ, a ≤ b → Nat.Coprime a b → Nat.Coprime (b - a) b := by
-    intro a b hab hc
-    rw [Nat.coprime_iff_gcd_eq_one] at hc ⊢
-    refine Nat.dvd_one.mp ?_
-    rw [← hc]
-    refine Nat.dvd_gcd ?_ (Nat.gcd_dvd_right _ _)
-    have hsub := Nat.dvd_sub (Nat.gcd_dvd_right (b - a) b) (Nat.gcd_dvd_left (b - a) b)
-    rwa [Nat.sub_sub_self hab] at hsub
-  exact ⟨fun h => by simpa [Nat.sub_sub_self hk] using h1 (n - k) n (Nat.sub_le n k) h, h1 k n hk⟩
+private lemma coprime_sub_iff {n k : ℕ} (hk : k ≤ n) : Nat.Coprime (n - k) n ↔ Nat.Coprime k n := by simp_all
 
 private lemma prove_a352612 (n : ℕ) (hn : 1 < n) (hodd : Odd n)
     (hcong : a n ≡ -1 [ZMOD (n : ℤ)]) : IsPrimePow n := by
@@ -160,7 +132,7 @@ private lemma prove_a352612 (n : ℕ) (hn : 1 < n) (hodd : Odd n)
     · obtain ⟨t, ht⟩ := hodd; omega
     · exact hnpp (by norm_num : Nat.Prime 5).isPrimePow
     · obtain ⟨t, ht⟩ := hodd; omega
-    · exact hnpp (by norm_num : Nat.Prime 7).isPrimePow
+    · tauto
     · obtain ⟨t, ht⟩ := hodd; omega
   have : NeZero n := ⟨by omega⟩
   have ha_mod : (a n : ZMod n) = -1 := by
@@ -179,12 +151,7 @@ private lemma prove_a352612 (n : ℕ) (hn : 1 < n) (hodd : Odd n)
     ext k
     simp only [U, M, Finset.mem_filter, Finset.mem_Icc, Finset.mem_insert]
     constructor
-    · rintro ⟨⟨hk1, hkn⟩, hcop⟩
-      by_cases h1 : k = 1
-      · exact Or.inl h1
-      · by_cases h2 : k = n - 1
-        · exact Or.inr (Or.inl h2)
-        · exact Or.inr (Or.inr ⟨⟨by omega, by omega⟩, hcop⟩)
+    · omega
     · rintro (rfl | rfl | ⟨⟨hk1, hkn⟩, hcop⟩)
       · exact ⟨⟨by omega, by omega⟩, Nat.coprime_one_left n⟩
       · exact ⟨⟨by omega, by omega⟩, (coprime_sub_iff (by omega : 1 ≤ n)).mpr (Nat.coprime_one_left n)⟩
@@ -225,7 +192,7 @@ private lemma prove_a352612 (n : ℕ) (hn : 1 < n) (hodd : Odd n)
       refine ⟨⟨⟨by omega, by omega⟩, (coprime_sub_iff (by omega)).mpr hk.1.2⟩,
         hk.2.2, by have hkp := hk.2.1; rwa [Nat.sub_sub_self (by omega)]⟩
     · intro k1 h1 k2 h2 heq
-      simp only [P_only, M, Finset.mem_filter, Finset.mem_Icc] at h1 h2; omega
+      grind
     · intro k hk
       simp only [P_part, P_only, M, Finset.mem_filter, Finset.mem_Icc] at hk ⊢
       refine ⟨n - k, ⟨⟨⟨by omega, by omega⟩, (coprime_sub_iff (by omega)).mpr hk.1.2⟩,

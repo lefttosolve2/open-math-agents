@@ -18,16 +18,13 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1905_04761.main := by
       have hmem : u ∈ L.faces := huL
       have := (L.isRelLowerSet_faces hmem).2 htu (Finset.nonempty_iff_ne_empty.mpr hne)
       exact hnot this
-    have hcs2 : s.card + sᶜ.card = Fintype.card V := by
-      rw [Finset.card_compl]; have := Finset.card_le_univ s; omega
+    have hcs2 : s.card + sᶜ.card = Fintype.card V := by simp
     omega
   · intro h s hs
     by_contra hsL
-    have hsne : s ≠ ∅ := by
-      intro he; rw [he] at hs; simp at hs; omega
+    have hsne : s ≠ ∅ := by grind
     have hmem : sᶜ ∈ OMA.S_arxiv_1905_04761.dualFaces L := by
       refine ⟨?_, ?_⟩ <;> simpa using ‹_›
     have := h _ hmem
-    have hcs2 : s.card + sᶜ.card = Fintype.card V := by
-      rw [Finset.card_compl]; have := Finset.card_le_univ s; omega
+    have hcs2 : s.card + sᶜ.card = Fintype.card V := by simp
     omega

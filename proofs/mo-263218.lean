@@ -29,7 +29,7 @@ lemma key {α : Type*} [DecidableEq α] (C : Set (Finset α))
     obtain ⟨Z, _, hZu⟩ := hC Y
     have e1 := hZu S ⟨hS, hYS⟩
     have e2 := hZu ∅ ⟨h0, by rw [sd_empty]; exact hY⟩
-    exact hne (e1.trans e2.symm)
+    grind
   have h5 : 5 ≤ S.card := by
     by_contra hlt
     by_cases h2 : S.card ≤ 2
@@ -59,8 +59,7 @@ lemma noFam (C : Set (Finset (Fin 90)))
     fun j => (Classical.choose_spec (hC (T j))).2
   have hA : A.card = 2 := by decide
   have hJ : J.card = 88 := by decide
-  have hTc ⦃j⦄ (hj : j ∈ J) : (T j).card = 3 := by
-    rw [Finset.card_insert_of_notMem (Finset.mem_sdiff.mp hj).2, hA]
+  have hTc ⦃j⦄ (hj : j ∈ J) : (T j).card = 3 := by grind
   have hk : ∀ j ∈ J, T j ⊆ f j ∧ (f j).card = 5 := fun j hj =>
     key C hC h0 (T j) (f j) (hTc hj) (hf j).1 (hf j).2
   have fib : ∀ S ∈ J.image f, (J.filter (fun j => f j = S)).card = 3 := by
@@ -72,9 +71,7 @@ lemma noFam (C : Set (Finset (Fin 90)))
       ext j
       simp only [Finset.mem_filter, Finset.mem_sdiff]
       constructor
-      · rintro ⟨hj, hfj⟩
-        refine ⟨?_, by simpa [J] using hj⟩
-        rw [← hfj]; exact (hk j hj).1 (by simp [T])
+      · grind
       · rintro ⟨hj, hjab⟩
         have hjJ : j ∈ J := by simpa [J] using hjab
         refine ⟨hjJ, ?_⟩
@@ -82,7 +79,7 @@ lemma noFam (C : Set (Finset (Fin 90)))
         apply hfu j
         refine ⟨(hf j0).1, ?_⟩
         rw [sd_sub (Finset.insert_subset_iff.mpr ⟨hj, hab⟩), hcard, hTc hjJ]
-    rw [this, Finset.card_sdiff_of_subset hab, hcard, hA]
+    grind
   have hsum := Finset.card_eq_sum_card_image f J
   rw [Finset.sum_congr rfl fib, Finset.sum_const, hJ, smul_eq_mul] at hsum
   omega
@@ -101,7 +98,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_263218.main) := by
     rw [← Finset.card_union_of_disjoint (Finset.disjoint_left.mpr (fun i h1 h2 => by simp_all))]
     congr 1
     ext i
-    by_cases hX : i ∈ X <;> by_cases hS : i ∈ S <;> simp [φ, hX, hS]
+    grind
   have hφs : ∀ x, φ (Finset.univ.filter (fun i => x i ≠ c0 i)) = x := by
     intro x; funext i
     cases h1 : x i <;> cases h2 : c0 i <;> simp [φ, h1, h2]
@@ -109,7 +106,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_263218.main) := by
     intro X S h
     ext i
     have := congrFun h i
-    by_cases hX : i ∈ X <;> by_cases hS : i ∈ S <;> simp_all [φ]
+    grind
   apply noFam {S | φ S ∈ C}
   · intro X
     obtain ⟨c, ⟨hc, hcd⟩, hcu⟩ := hC (φ X)
@@ -119,7 +116,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_263218.main) := by
     · rintro S ⟨hS, hSd⟩
       apply hφi
       rw [hφs]
-      exact hcu (φ S) ⟨hS, by rw [hφd]; exact hSd⟩
-  · show φ ∅ ∈ C
-    have : φ ∅ = c0 := by funext i; simp [φ]
-    rw [this]; exact hc0.1
+      grind
+  · aesop

@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a370258
--- Credit: @LordMike. Shortened from the proof by @Volkopat.
 import Mathlib
+-- Credit: @LordMike. Shortened from the proof by @Volkopat.
 open Polynomial Nat
 
 
@@ -47,12 +47,12 @@ private lemma Y_X_mul (s : ℕ) (q : Polynomial (Polynomial ℚ)) :
   · simp [Y, mul_assoc]
   · rw [PowerSeries.coeff_succ_X_mul]
     simp only [Y, PowerSeries.coeff_mk, mul_assoc, coeff_X_mul]
-    rw [show k + 1 + s = k + (s + 1) by ring]
+    grind
 
 private lemma Y_Phi_mul (s : ℕ) (q : Polynomial (Polynomial ℚ)) : Y s (Phi * q) = Y (s + 1) q := by
   ext m
   simp only [Y, PowerSeries.coeff_mk]
-  rw [show q * Phi ^ (m + (s + 1)) = Phi * q * Phi ^ (m + s) by ring]
+  grind
 
 private lemma Y_X2 (s : ℕ) (q : Polynomial (Polynomial ℚ)) :
     Y s (X * (X * q)) =
@@ -83,7 +83,7 @@ private lemma cXm (n : ℕ) (f : PowerSeries (Polynomial ℚ)) :
     PowerSeries.coeff n (PowerSeries.X * f) = if n = 0 then 0 else PowerSeries.coeff (n - 1) f := by
   rcases n with _ | n
   · simp
-  · simp [PowerSeries.coeff_succ_X_mul]
+  · simp
 
 private lemma rec_unique (F G : ℕ → PowerSeries (Polynomial ℚ)) (hF : IsRec F) (hG : IsRec G)
     (h0 : F 0 = G 0) : ∀ s, F s = G s := by
@@ -101,8 +101,8 @@ private lemma rec_unique (F G : ℕ → PowerSeries (Polynomial ℚ)) (hF : IsRe
         split_ifs with h1 h2 h3
         · rfl
         · rw [ih (m - 1) (by omega)]
-        · rw [ih (m - 1) (by omega), ih (m - 1 - 1) (by omega)]
-        · rw [ih (m - 1) (by omega), ih (m - 1 - 1) (by omega), ih (m - 1 - 1 - 1) (by omega)]
+        · grind
+        · grind
   intro s; exact PowerSeries.ext (fun m => key m s)
 
 private lemma rec_mul (F : ℕ → PowerSeries (Polynomial ℚ)) (hF : IsRec F)
@@ -215,7 +215,7 @@ private lemma th_B : th Bser = (Gser - 1) * Bser := by
     simp only [th_add, th_mul, th_one, th_X, th_C, pow_succ, pow_zero, one_mul]
     ring
   have hG := G_eq
-  linear_combination Gser * h1 - th Bser * hG - Bser * hG
+  grind
 
 /-! explicit coefficients -/
 
@@ -233,8 +233,7 @@ private lemma L_pow_coeff (M j : ℕ) :
         (1 + C X * X) ^ M + C X *
         (X * (1 + C X * X) ^ M) by ring]
     rcases j with _ | j
-    · rw [coeff_add, coeff_C_mul, coeff_X_mul_zero, ih]
-      simp
+    · simp_all
     · rw [coeff_add, coeff_C_mul, coeff_X_mul, ih, ih,
         choose_succ_succ']
       push_cast
@@ -252,7 +251,7 @@ private lemma Phi_pow_coeff (N m : ℕ) : (Phi ^ N).coeff m =
         else 0) := by
   rw [Phi_eq, mul_pow, add_pow, Finset.sum_mul, finsetSum_coeff]
   refine Finset.sum_congr rfl (fun i hi => ?_)
-  have hiN : i ≤ N := by simp only [Finset.mem_range] at hi; omega
+  have hiN : i ≤ N := by grind
   have hp : (1 + C X * X : Polynomial (Polynomial ℚ)) ^ (N - i) *
       ((1 + C X * X) ^ 2) ^ N =
       (1 + C X * X) ^ (3 * N - i) := by
@@ -272,10 +271,10 @@ private lemma Phi_pow_coeff (N m : ℕ) : (Phi ^ N).coeff m =
 private lemma R_eq (n : ℕ) : (Phi ^ n).coeff n = OMA.S_oeis_a370258.R n := by
   rw [Phi_pow_coeff, OMA.S_oeis_a370258.R]
   refine Finset.sum_nbij' (fun x => n - x) (fun x => n - x) ?_ ?_ ?_ ?_ ?_
-  · intro a ha; simp only [Finset.mem_range] at ha ⊢; omega
-  · intro a ha; simp only [Finset.mem_range] at ha ⊢; omega
-  · intro a ha; simp only [Finset.mem_range] at ha; omega
-  · intro a ha; simp only [Finset.mem_range] at ha; omega
+  · simp
+  · simp
+  · grind
+  · grind
   · intro a ha
     simp only [Finset.mem_range] at ha
     have h1 : a ≤ n := by omega
@@ -303,14 +302,14 @@ private lemma Bstmt_eq (m : ℕ) :
       C (OMA.S_oeis_a370258.T102537 (m + 1) k) * X ^ (k - 1) := by
     rcases m with _ | m
     · simp [OMA.S_oeis_a370258.B, OMA.S_oeis_a370258.T102537]
-    · rw [OMA.S_oeis_a370258.B, if_neg (succ_ne_zero m)]
+    · rfl
   rw [hB, Finset.mul_sum, Phi_pow_coeff, Finset.sum_range_succ,
     if_neg (by omega : ¬ (m + 1 ≤ m)), mul_zero, add_zero]
   refine Finset.sum_nbij' (fun x => m + 1 - x) (fun x => m + 1 - x) ?_ ?_ ?_ ?_ ?_
-  · intro a ha; simp only [Finset.mem_range, Finset.mem_Icc] at ha ⊢; omega
-  · intro a ha; simp only [Finset.mem_range, Finset.mem_Icc] at ha ⊢; omega
-  · intro a ha; simp only [Finset.mem_range] at ha; omega
-  · intro a ha; simp only [Finset.mem_Icc] at ha; omega
+  · grind
+  · grind
+  · grind
+  · grind
   · intro a ha
     simp only [Finset.mem_range] at ha
     have h1 : a ≤ m := by omega

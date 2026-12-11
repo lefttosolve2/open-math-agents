@@ -23,17 +23,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_392848.main := by
     ext r
     constructor <;> rintro ⟨x,y,hx,hy,rfl⟩ <;> exact ⟨y,x,hy,hx,dist_comm _ _⟩
   refine ⟨?_, ?_⟩
-  · intro a b
-    constructor
-    · rintro ⟨x,h,k⟩; exact h.symm.trans k
-    · rintro rfl; obtain ⟨x,h⟩ := hf a; exact ⟨x,h,h⟩
+  · aesop
   constructor
   · rintro ⟨m, hm⟩ a b hab
     let _ := m
     refine ⟨fun t => dist t a, fun x y => (abs_dist_sub_le _ _ _).trans ?_, ?_, ?_⟩
     · rw [← hm] at lift; exact lift _ _
     · simpa using dist_pos.mpr hab.symm
-    · simpa [dist_comm b a] using congrFun (congrFun hm a) b
+    · simp_all
   · intro test
     have bound (u : Z → ℝ) (hu : ∀ x y, |u (f x) - u (f y)| ≤ dist x y)
         (a b : Z) : u b - u a ≤ gap f a b := by
@@ -44,11 +41,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_392848.main := by
               dist_triangle := ?_, eq_of_dist_eq_zero := ?_ }, rfl⟩
     · intro a b c
       by_cases h : a = c
-      · subst c; rw [diag]; exact add_nonneg (nonneg _ _) (nonneg _ _)
+      · grind
       obtain ⟨u,hu,_,he⟩ := test a c h
       linarith [bound u hu a b, bound u hu b c]
     · intro a b he
       by_contra h
       obtain ⟨u,_,hlt,hu⟩ := test a b h
       linarith
-

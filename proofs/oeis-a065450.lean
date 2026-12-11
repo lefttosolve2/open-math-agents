@@ -8,10 +8,8 @@ private theorem partial_succ (n : ℕ) : partialSum (n + 1) = partialSum n + res
 private theorem consecutive (n : ℕ) : residue (n + 1) + residue (n + 2) = 7 * n + 11 := by
   unfold residue
   by_cases h : n % 2 = 0
-  · rw [if_neg (by omega), if_pos (by omega)]
-    omega
-  · rw [if_pos (by omega), if_neg (by omega)]
-    omega
+  · grind
+  · grind
 
 private theorem two_steps (n : ℕ) :
     reachable (n + 4) = partialSum (n + 4) ∧ reachable (n + 5) = partialSum (n + 5) := by

@@ -34,8 +34,7 @@ private lemma realize {k n : ℕ} (h : hit k n) :
     rw [sum_Icc_succ_top (by omega : 1 ≤ k+1), Function.update_self]
     rw [← Nat.sub_add_cancel hle, hs]
     congr 1
-    exact sum_congr rfl fun j hj => by
-      rw [Function.update_of_ne (by have := (mem_Icc.mp hj).2; omega : j ≠ k+1)]
+    exact sum_congr rfl fun j hj => by grind
 
 private lemma band {k n : ℕ} (hk : 7 ≤ k) (lo : k^2 ≤ n) (hi : n ≤ 3*k^2)
     (hp : n%2 = ((k+1)/2)%2) : hit k n := by
@@ -49,7 +48,7 @@ private lemma band {k n : ℕ} (hk : 7 ≤ k) (lo : k^2 ≤ n) (hi : n ≤ 3*k^2
     · refine ⟨0, by decide, ?_⟩
       simp only [zero_add, pow_one]
       have hl : k^2 + (k+1) ≤ n := by nlinarith
-      exact ⟨by omega, ih (by omega) (by omega) (by omega)⟩
+      grind
     · refine ⟨1, by decide, lo, ih (n := n-(k+1)^2) ?_ ?_ ?_⟩
       · have : k^2 + (k+1)^2 ≤ n := by nlinarith [Nat.mul_le_mul_left k hk]
         omega
@@ -62,8 +61,6 @@ private lemma band {k n : ℕ} (hk : 7 ≤ k) (lo : k^2 ≤ n) (hi : n ≤ 3*k^2
 
 private def gaps : Finset ℕ := {2,4,7,11,13,19,25,31}
 
-private theorem gap_check : ∀ n ∈ gaps, ∀ k : Fin 8, hit k.val n = false := by decide
-
 private theorem cover {n : ℕ} (hn : 0 < n) (hg : n ∉ gaps) : ∃ k, 0 < k ∧ hit k n := by
   by_cases hs : n < 81
   · have cert : ∀ i : Fin 81, 0 < i.val → i.val ∉ gaps → ∃ k : Fin 9, 0 < k.val ∧ hit k.val i.val := by decide
@@ -75,7 +72,7 @@ private theorem cover {n : ℕ} (hn : 0 < n) (hg : n ∉ gaps) : ∃ k, 0 < k �
   have hl := Nat.sqrt_le' n
   have hu := Nat.lt_succ_sqrt' n
   rw [hk] at hl hu
-  have bound : n ≤ 3*k^2 := by nlinarith [Nat.mul_le_mul_left k h7]
+  have bound : n ≤ 3*k^2 := by nlinarith
   by_cases hp : n%2 = ((k+1)/2)%2
   · exact ⟨k, by omega, band h7 (by nlinarith) bound hp⟩
   · exact ⟨k+2, by omega, band (by omega) hl (by nlinarith) (by omega)⟩

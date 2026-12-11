@@ -79,17 +79,10 @@ theorem dvd_of_dvd_mul_C_of_dvd_mul_X (g G : ℤ[X]) (N : ℤ) (hN : N ≠ 0)
   · rw [hG]; exact dvd_zero g
   obtain ⟨e, he⟩ := h1
   obtain ⟨h, hh⟩ := h2
-  have hg : g ≠ 0 := by
-    rintro rfl
-    rw [zero_mul] at he
-    exact (mul_ne_zero hG (C_ne_zero.mpr hN)) he
+  have hg : g ≠ 0 := by aesop
   have key : C N * h = X * e := by
     apply mul_left_cancel₀ hg
-    calc g * (C N * h) = C N * (g * h) := by ring
-      _ = C N * (G * X) := by rw [hh]
-      _ = X * (G * C N) := by ring
-      _ = X * (g * e) := by rw [he]
-      _ = g * (X * e) := by ring
+    grind
   have hX : (X : ℤ[X]) ∣ C N * h := ⟨e, key⟩
   have hXh : (X : ℤ[X]) ∣ h := by
     rcases (prime_X (R := ℤ)).dvd_or_dvd hX with h' | h'
@@ -107,8 +100,7 @@ theorem coeff_lin_one (α β : ℤ) : (C α * X + C β : ℤ[X]).coeff 1 = α :=
   simp only [coeff_add, coeff_C_mul, coeff_X_one, coeff_C, one_ne_zero, if_false, mul_one,
     add_zero]
 
-theorem coeff_lin_zero (α β : ℤ) : (C α * X + C β : ℤ[X]).coeff 0 = β := by
-  simp only [coeff_add, coeff_C_mul, coeff_X_zero, coeff_C_zero, mul_zero, zero_add]
+theorem coeff_lin_zero (α β : ℤ) : (C α * X + C β : ℤ[X]).coeff 0 = β := by simp
 
 /-- Two integer linear polynomials with nonzero determinant and globally coprime coefficients
 have only constant unit common divisors. -/
@@ -161,43 +153,23 @@ theorem lin_gcd (α β γ δ w1 w2 w3 w4 : ℤ) (hw : w1 * α + w2 * β + w3 * �
       have hb := Int.gcd_eq_gcd_ab α β
       have hxy : c * Int.gcdA α β + d * Int.gcdB α β = 1 := by
         apply mul_left_cancel₀ he0
-        calc e * (c * Int.gcdA α β + d * Int.gcdB α β)
-            = (e * c) * Int.gcdA α β + (e * d) * Int.gcdB α β := by ring
-          _ = α * Int.gcdA α β + β * Int.gcdB α β := by rw [← hc, ← hd]
-          _ = e := hb.symm
-          _ = e * 1 := by ring
+        grind
       set x := Int.gcdA α β
       set y := Int.gcdB α β
       have hcd : c * δ = d * γ := by
         apply mul_left_cancel₀ he0
-        calc e * (c * δ) = (e * c) * δ := by ring
-          _ = α * δ := by rw [← hc]
-          _ = β * γ := by linarith
-          _ = (e * d) * γ := by rw [← hd]
-          _ = e * (d * γ) := by ring
+        grind
       obtain ⟨k, hk1, hk2⟩ : ∃ k : ℤ, k * c = γ ∧ k * d = δ := by
         refine ⟨x * γ + y * δ, ?_, ?_⟩
-        · calc (x * γ + y * δ) * c = γ * (c * x) + y * (c * δ) := by ring
-            _ = γ * (c * x) + y * (d * γ) := by rw [hcd]
-            _ = γ * (c * x + d * y) := by ring
-            _ = γ := by rw [hxy]; ring
-        · calc (x * γ + y * δ) * d = x * (d * γ) + δ * (d * y) := by ring
-            _ = x * (c * δ) + δ * (d * y) := by rw [hcd]
-            _ = δ * (c * x + d * y) := by ring
-            _ = δ := by rw [hxy]; ring
-      have hF1 : C α * X + C β = C e * (C c * X + C d) := by
-        rw [hc, hd]; simp only [C_mul]; ring
-      have hF2 : C γ * X + C δ = C k * (C c * X + C d) := by
-        rw [← hk1, ← hk2]; simp only [C_mul]; ring
+        · grind
+        · grind
+      have hF1 : C α * X + C β = C e * (C c * X + C d) := by grind
+      have hF2 : C γ * X + C δ = C k * (C c * X + C d) := by grind
       refine ⟨c, d, ?_, ⟨C e, by rw [hF1]; ring⟩, ⟨C k, by rw [hF2]; ring⟩, ?_⟩
       · rw [← Int.isCoprime_iff_gcd_eq_one]
         exact ⟨x, y, by linarith⟩
       · intro g h1 h2
-        have hU : e * (w1 * c + w2 * d) + k * (w3 * c + w4 * d) = 1 := by
-          calc e * (w1 * c + w2 * d) + k * (w3 * c + w4 * d)
-              = w1 * (e * c) + w2 * (e * d) + w3 * (k * c) + w4 * (k * d) := by ring
-            _ = w1 * α + w2 * β + w3 * γ + w4 * δ := by rw [← hc, ← hd, hk1, hk2]
-            _ = 1 := hw
+        have hU : e * (w1 * c + w2 * d) + k * (w3 * c + w4 * d) = 1 := by grind
         have hG : C c * X + C d = C (w1 * c + w2 * d) * (C α * X + C β)
             + C (w3 * c + w4 * d) * (C γ * X + C δ) := by
           rw [hF1, hF2]
@@ -279,14 +251,12 @@ theorem hyp2 (a : Fin 3 → ℤ) : ∃ c d : ℤ, Int.gcd c d = 1 ∧
     · rw [forall_P (fun p => C 1 * X + C 0 ∣ spec a p)]
       simp only [map_mul, spec_PA, spec_PB, spec_X0, spec_X1, spec_X3, hL.1, hL.2, C_0, C_1,
         mul_zero, one_mul, add_zero, dvd_zero, true_and]
-      exact ⟨Dvd.intro_left _ rfl, Dvd.intro_left _ rfl⟩
+      simp
     · intro g h
       rw [forall_P (fun p => g ∣ spec a p)] at h
       simp only [map_mul, spec_PA, spec_PB, spec_X0, spec_X1, spec_X3, hL.1, hL.2] at h
       obtain ⟨-, -, h2, -, -, -⟩ := h
-      have h2' : g ∣ -X := by
-        have e : (C (0 : ℤ) * X + C (0 - 1)) * X = (-X : ℤ[X]) := by simp
-        rwa [e] at h2
+      have h2' : g ∣ -X := by grind
       have : (C (1 : ℤ) * X + C 0 : ℤ[X]) = X := by simp
       rw [this]
       exact (dvd_neg).mp h2'
@@ -313,15 +283,11 @@ theorem spec_PD (a : Fin 3 → ℤ) : spec a PD = C (a 0 * (1 - a 0) - a 1 * a 2
 
 theorem sq_eq_one_of_dvd (q : MvPolynomial (Fin 4) ℤ) (hq : ∀ i, q ∣ P i) (a : Fin 3 → ℤ)
     (hD : a 0 * (1 - a 0) - a 1 * a 2 ≠ 0) : spec a q * spec a q = 1 := by
-  have hL : ¬ (a 0 = 0 ∧ a 1 = 0) := by
-    rintro ⟨h0, h1⟩
-    apply hD
-    rw [h0, h1]
-    ring
+  have hL : ¬ (a 0 = 0 ∧ a 1 = 0) := by grind
   have h : ∀ i, spec a q ∣ spec a (P i) := by
     intro i
     obtain ⟨c, hc⟩ := hq i
-    exact ⟨spec a c, by rw [hc, map_mul]⟩
+    simp_all
   obtain ⟨h1, h2⟩ := common_dvd a hL _ h
   have hdet : a 1 * (-(a 2)) - (a 0 - 1) * a 0 ≠ 0 := by
     intro h'
@@ -367,10 +333,8 @@ theorem mem_V_of (a : Fin 3 → ℤ) (b : ℤ)
   simp only [eval_snoc, map_mul, spec_PA, spec_PB, spec_X0, spec_X1, spec_X3, eval_mul,
     eval_add, eval_C, eval_X]
   rcases h with ⟨h1, h2⟩ | ⟨h0, h1, hb⟩
-  · have e1 : a 1 * b + (a 0 - 1) = 0 := by linarith
-    have e2 : a 0 * b + -a 2 = 0 := by linarith
-    simp only [e1, e2, zero_mul, and_self]
-  · simp only [h0, h1, hb, mul_zero, and_self]
+  · grind
+  · grind
 
 /-- Polynomials with integer coefficients preserve congruences. -/
 theorem eval_cong (s : MvPolynomial (Fin 3) ℤ) (a a' : Fin 3 → ℤ) (q : ℤ)
@@ -463,4 +427,3 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_460312.main) := by
       omega
     · omega
   exact hs ![0, 0, 0] ⟨0, mem_V_of _ 0 (Or.inr ⟨rfl, rfl, rfl⟩)⟩ hE
-

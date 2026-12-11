@@ -23,13 +23,7 @@ private lemma swap_lower {α : Type*} [DecidableEq α] {t s : Finset α} {k : �
   induction h with
   | done => simp
   | @move k s x y hx hy rest ih =>
-    have hsub : s \ t ⊆ insert x (insert y (s.erase x) \ t) := by
-      intro z hz
-      obtain ⟨hzs, hzt⟩ := mem_sdiff.mp hz
-      by_cases he : z = x
-      · simp [he]
-      · exact mem_insert_of_mem (mem_sdiff.mpr
-          ⟨mem_insert_of_mem (mem_erase.mpr ⟨he, hzs⟩), hzt⟩)
+    have hsub : s \ t ⊆ insert x (insert y (s.erase x) \ t) := by grind
     exact (card_le_card hsub).trans ((card_insert_le _ _).trans (Nat.succ_le_succ ih))
 
 private lemma swaps_exist {α : Type*} [DecidableEq α] (s t : Finset α) (h : s.card = t.card) :
@@ -43,17 +37,9 @@ private lemma swaps_exist {α : Type*} [DecidableEq α] (s t : Finset α) (h : s
   obtain ⟨y, hyt, hys⟩ := Finset.not_subset.mp ht
   let s' := insert y (s.erase x)
   have hye : y ∉ s.erase x := fun hy => hys (mem_of_mem_erase hy)
-  have hs' : s'.card = t.card := by
-    simp only [s', card_insert_of_notMem hye]
-    rw [card_erase_add_one hxs, h]
-  have hdiff : s' \ t = (s \ t).erase x := by
-    ext z
-    by_cases hz : z = y
-    · subst z
-      simp [s', hyt]
-    · simp [s', hz, and_assoc]
-  have hdec : (s' \ t).card + 1 = (s \ t).card := by
-    rw [hdiff, card_erase_add_one (mem_sdiff.mpr ⟨hxs, hxt⟩)]
+  have hs' : s'.card = t.card := by grind
+  have hdiff : s' \ t = (s \ t).erase x := by grind
+  have hdec : (s' \ t).card + 1 = (s \ t).card := by grind
   rw [← hdec]
   exact Swaps.move x y hxs hys (swaps_exist s' t hs')
 termination_by (s \ t).card
@@ -80,8 +66,7 @@ private lemma key_inj {n : ℕ} : Function.Injective (@key n) := by
 private lemma rank_lt {n : ℕ} {a b : Event n} (h : key a < key b) : rank a < rank b := by
   apply card_lt_card
   refine Finset.ssubset_iff_subset_ne.mpr ⟨?_, ?_⟩
-  · intro x hx
-    exact mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hx).2.trans h⟩
+  · grind
   · intro he
     have ha : a ∈ univ.filter fun e : Event n => key e < key b := by simp [h]
     rw [← he] at ha
@@ -138,13 +123,9 @@ private lemma disjoint_depth (a b : List ℕ) (hl : a.length = b.length) (hne : 
     | nil => simp at hl
     | cons q b =>
       rcases lt_trichotomy p q with h | h | h
-      · exact Or.inl fun _ _ => List.Lex.rel h
-      · subst q
-        have he : a ≠ b := fun h => hne (by rw [h])
-        rcases ih b (by simpa using hl) he with hab | hba
-        · exact Or.inl fun x y => List.Lex.cons (hab x y)
-        · exact Or.inr fun x y => List.Lex.cons (hba x y)
-      · exact Or.inr fun _ _ => List.Lex.rel h
+      · tauto
+      · simp_all
+      · tauto
 
 private lemma pow_length_le_prod (l : List ℕ) (h : ∀ p ∈ l, 2 ≤ p) :
     2 ^ l.length ≤ l.prod := by
@@ -175,8 +156,7 @@ private lemma tagged {n : ℕ} (s : Finset (Fin n)) (a : Fin n) (b c : Bool) :
     change (v,b) = (a,c) at he
     obtain ⟨rfl,rfl⟩ := Prod.mk.inj he
     exact ⟨hv,rfl⟩
-  · rintro ⟨ha,rfl⟩
-    exact Finset.mem_map.mpr ⟨a,ha,rfl⟩
+  · aesop
 
 private lemma ones_eq (n : ℕ) : ones n = univ.map (tag false) := by
   ext ⟨v,b⟩

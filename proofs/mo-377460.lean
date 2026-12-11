@@ -18,10 +18,8 @@ private theorem eq_diag (A B : M) (ha : diag A) (hb : ¬ diag B)
   simp [Matrix.mul_apply, Fin.sum_univ_two, ha01, ha10] at h01 h10
   apply hb
   constructor
-  · have hz : (A 0 0 - A 1 1) * B 0 1 = 0 := by linear_combination h01
-    exact (mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hne)
-  · have hz : (A 0 0 - A 1 1) * B 1 0 = 0 := by linear_combination -h10
-    exact (mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hne)
+  · grind
+  · grind
 
 private theorem diag_add_left (A B : M) (ha : diag A) : diag (A+B) ↔ diag B := by
   rcases ha with ⟨ha01, ha10⟩

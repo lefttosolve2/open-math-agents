@@ -13,4 +13,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a110199.main := by
     zify at h1 h2 h3
     simp [a, show ∀ c, (2*i+c)/2 = i+c/2 by omega, Finset.sum_range_succ, add_assoc] at h1 h2 h3 ⊢
     refine mul_left_cancel₀ (by positivity : (i:ℤ)+2 ≠ 0) ?_
-    linear_combination -2*((i+2)*h1 + h3 - 2*(2*i+3)*h2)
+    grind

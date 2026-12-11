@@ -4,8 +4,7 @@ import Mathlib
 open Matrix in
 theorem Ysym {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.IsHermitian) (x y : Fin d → ℝ) :
     x ⬝ᵥ (M *ᵥ y) = y ⬝ᵥ (M *ᵥ x) := by
-  have hT : M.transpose = M := by
-    rw [← Matrix.conjTranspose_eq_transpose_of_trivial]; exact hM
+  have hT : M.transpose = M := by tauto
   rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hT, dotProduct_comm]
 
 open Matrix in
@@ -41,12 +40,7 @@ theorem Yprop {d : ℕ} (hd : 0 < d) (A G : Matrix (Fin d) (Fin d) ℝ) (hA : A.
     linear_combination this
   have asym : ∀ x y, a x y = a y x := fun x y => Ysym A hA.isHermitian x y
   have gsym : ∀ x y, g x y = g y x := fun x y => Ysym G hG.isHermitian x y
-  have s3 : ∀ x y, x ≠ 0 → y ≠ 0 → a x y ≠ 0 → μ x = μ y := by
-    intro x y hx hy hxy
-    have e1 := s2 x hx y
-    have e2 := s2 y hy x
-    rw [gsym, e2, asym] at e1
-    exact (mul_right_cancel₀ hxy e1).symm
+  have s3 : ∀ x y, x ≠ 0 → y ≠ 0 → a x y ≠ 0 → μ x = μ y := by grind
   have s4 : ∀ x y, x ≠ 0 → y ≠ 0 → μ x = μ y := by
     intro x y hx hy
     by_cases hxy : a x y = 0
@@ -92,10 +86,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_447003.main := by
     rw [this, Real.rpow_one]
   refine ⟨c • A, ⟨hA.smul hcpos, ?_, ?_⟩, ?_⟩
   · rw [Matrix.det_smul, Fintype.card_fin, hc]; field_simp
-  · intro x y
-    rw [hAo, Matrix.toBilin'_apply', Matrix.toBilin'_apply', Matrix.smul_mulVec, dotProduct_smul,
-      smul_eq_mul]
-    exact ⟨fun h => by rw [h, mul_zero], fun h => (mul_eq_zero.1 h).resolve_left hcpos.ne'⟩
+  · aesop
   · rintro G ⟨hG, hGd, hGo⟩
     obtain ⟨l, hl, rfl⟩ := Yprop hd A G hA hG (fun x y => by
       have := (hAo x y).symm.trans (hGo x y)
