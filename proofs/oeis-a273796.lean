@@ -242,42 +242,24 @@ private lemma finsum_shift (f : ℤ × ℤ → ℕ) (a b : ℤ) :
 
 private lemma finsum_parity (f : ℤ × ℤ → ℕ) (hf : f.support.Finite) :
     ∑ᶠ p : ℤ × ℤ, f p = ∑ᶠ q : ℤ × ℤ,
-      (f (2 * q.1, 2 * q.2) + f (2 * q.1 + 1, 2 * q.2) +
-       f (2 * q.1, 2 * q.2 + 1) + f (2 * q.1 + 1, 2 * q.2 + 1)) := by
-  obtain ⟨R, hR⟩ : ∃ R : ℕ, ∀ p ∈ f.support, -(2 * (R : ℤ)) ≤ p.1 ∧ p.1 ≤ 2 * R + 1 ∧
-      -(2 * (R : ℤ)) ≤ p.2 ∧ p.2 ≤ 2 * R + 1 := by
-    let S := hf.toFinset
-    refine ⟨S.sup (fun p => p.1.natAbs + p.2.natAbs), fun p hp => ?_⟩
-    have hle : p.1.natAbs + p.2.natAbs ≤ S.sup (fun p => p.1.natAbs + p.2.natAbs) :=
-      Finset.le_sup (f := fun p : ℤ × ℤ => p.1.natAbs + p.2.natAbs) (hf.mem_toFinset.mpr hp)
-    omega
-  let I := Finset.Icc (-(2 * (R : ℤ))) (2 * R + 1)
-  have h1 : f.support ⊆ (I ×ˢ I : Finset (ℤ × ℤ)) := fun p hp => by
-    simp only [Finset.mem_coe, Finset.mem_product, Finset.mem_Icc, I]
-    have := hR p hp; omega
-  have h2 : (fun q : ℤ × ℤ => f (2 * q.1, 2 * q.2) + f (2 * q.1 + 1, 2 * q.2) +
-      f (2 * q.1, 2 * q.2 + 1) + f (2 * q.1 + 1, 2 * q.2 + 1)).support ⊆ (box R : Finset (ℤ × ℤ)) := by
-    intro ⟨x, y⟩ hq
-    simp only [Function.mem_support, ne_eq, Nat.add_eq_zero_iff, not_and_or] at hq
-    simp only [Finset.mem_coe, box, Finset.mem_product, Finset.mem_Icc]
-    rcases hq with ((h | h) | h) | h <;> (have := hR _ h; omega)
-  rw [finsum_eq_sum_of_support_subset _ h1, finsum_eq_sum_of_support_subset _ h2]
-  have split1 : ∀ g : ℤ → ℕ, ∑ x ∈ I, g x = ∑ w ∈ Finset.Icc (-(R : ℤ)) R, (g (2 * w) + g (2 * w + 1)) := by
-    intro g
-    have e : ∀ w : ℤ, g (2 * w) + g (2 * w + 1) = ∑ i ∈ ({0, 1} : Finset ℤ), g (2 * w + i) :=
-      fun w => by simp
-    simp_rw [e, ← Finset.sum_product']
-    symm
-    refine Finset.sum_nbij' (fun q => 2 * q.1 + q.2) (fun x => (x / 2, x % 2)) ?_ ?_ ?_ ?_ fun _ _ => rfl
-    · intro q hq; simp only [Finset.mem_product, Finset.mem_Icc, Finset.mem_insert,
-        Finset.mem_singleton, I] at hq ⊢; omega
-    · intro x hx; simp only [Finset.mem_product, Finset.mem_Icc, Finset.mem_insert,
-        Finset.mem_singleton, I] at hx ⊢; omega
-    · intro q hq; simp only [Finset.mem_product, Finset.mem_Icc, Finset.mem_insert,
-        Finset.mem_singleton] at hq; ext <;> simp <;> omega
-    · intro x _; simp; omega
-  simp only [Finset.sum_product, split1, box, Finset.sum_add_distrib]
-  ring
+      (f (2*q.1, 2*q.2) + f (2*q.1+1, 2*q.2) +
+       f (2*q.1, 2*q.2+1) + f (2*q.1+1, 2*q.2+1)) := by
+  let d := (Int.divModEquiv 2).symm
+  let e := (Equiv.prodProdProdComm ℤ ℤ (Fin 2) (Fin 2)).trans (Equiv.prodCongr d d)
+  rw [← finsum_comp_equiv e, finsum_curry _ (hf.preimage e.injective.injOn)]
+  apply finsum_congr
+  intro q
+  simp [e, d, Equiv.prodProdProdComm, finsum_eq_sum_of_fintype, Fintype.sum_prod_type,
+    Fin.sum_univ_two]
+  rw [mul_comm q.1 2, mul_comm q.2 2] <;> ac_rfl
+
+private lemma fin_block {f : ℤ × ℤ → ℕ} (hf : f.support.Finite) (a b : ℤ) :
+    (fun q : ℤ × ℤ => f (2*q.1+a, 2*q.2+b)).support.Finite := by
+  apply hf.preimage
+  intro p _ q _ h
+  have hx := congrArg Prod.fst h
+  have hy := congrArg Prod.snd h
+  exact Prod.ext (by dsimp at hx; omega) (by dsimp at hy; omega)
 
 /-! ### Part D: counting recurrences -/
 
@@ -523,6 +505,7 @@ private lemma nD_even (t : ℕ) : nD (2 * t + 2) = 4 * nU t + nK t := by
     finsum_mul_left 4 _ (fin_U t)]
   rfl
 
+set_option maxHeartbeats 1000000 in
 private lemma nK_even (t : ℕ) : nK (2 * t + 2) = nK t + nD (2 * t + 2) := by
   have k1 : (2 * t + 2) / 2 = t + 1 := by omega
   have k2 : (2 * t + 2 - 1) / 2 = t := by omega
@@ -557,15 +540,9 @@ private lemma nK_even (t : ℕ) : nK (2 * t + 2) = nK t + nD (2 * t + 2) := by
       (diag (U (2 * t + 2)) (2 * q.1 + 1) (2 * q.2)).toNat +
       (diag (U (2 * t + 2)) (2 * q.1) (2 * q.2 + 1)).toNat +
       (diag (U (2 * t + 2)) (2 * q.1 + 1) (2 * q.2 + 1)).toNat).support.Finite := by
-    have hdiag : ∀ u v : ℤ, (diag (U (2 * t + 2)) u v).toNat ≠ 0 →
-        -(2 * t + 3 : ℤ) ≤ u ∧ u ≤ 2 * t + 3 ∧ -(2 * t + 3 : ℤ) ≤ v ∧ v ≤ 2 * t + 3 := by
-      intro u v h
-      have hd : diag (U (2 * t + 2)) u v = true := by cases h' : diag (U (2 * t + 2)) u v <;> simp_all
-      simp only [diag, Bool.or_eq_true, Bool.and_eq_true] at hd
-      rcases hd with ⟨hu, -⟩ | ⟨hu, -⟩ <;> (have := U_cone hu; omega)
-    refine supp_fin (2 * t + 3) fun x y h => ?_
-    simp only [ne_eq, Nat.add_eq_zero_iff, not_and_or] at h
-    rcases h with ((h | h) | h) | h <;> (have := hdiag _ _ h; omega)
+    have hf := fin_diag (2*t+2)
+    simpa only [add_zero] using fin_add (fin_add (fin_add (fin_block hf 0 0)
+      (fin_block hf 1 0)) (fin_block hf 0 1)) (fin_block hf 1 1)
   rw [nK, nD, hparK, hparD]
   simp only [hee, hoe, heo, hoo, add_zero]
   exact finsum_add_distrib (fin_kval t) finD4
@@ -639,14 +616,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273796.main := by
       (a n : ℚ) = 10 * a (n - 1) - 35 * a (n - 2) + 50 * a (n - 3) - 24 * a (n - 4) := by
     intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-    have e1 := h (m + 6) (by omega); have e2 := h (m + 5) (by omega)
-    have e3 := h (m + 4) (by omega); have e4 := h (m + 3) (by omega)
-    have e5 := h (m + 2) (by omega)
-    simp only [Nat.add_sub_cancel_right] at e1 e2 e3 e4 e5 ⊢
-    rw [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega,
-      show m + 6 - 3 = m + 3 by omega, show m + 6 - 4 = m + 2 by omega, e1, e2, e3, e4, e5,
-      show m + 6 - 2 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
-      show m + 4 - 2 = m + 2 by omega, show m + 3 - 2 = m + 1 by omega]
+    simp (disch := omega) only [Nat.add_sub_assoc, h, Nat.reduceSub, pow_add]
     ring
   have a0 : (a 0 : ℚ) = 1 := by exact_mod_cast (by decide +kernel : a 0 = 1)
   have a1 : (a 1 : ℚ) = 5 := by exact_mod_cast (by decide +kernel : a 1 = 5)
