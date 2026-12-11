@@ -1,0 +1,18 @@
+{
+  "id": "mse4730334-suffix-records",
+  "title": "Simultaneous logarithmic bound for records in permutation suffixes",
+  "statement": "Let $\\pi$ be a uniform random permutation of $1,\\ldots,n$. In each suffix $\\pi[i..n]$, count the left-to-right records, including the first entry. Does there exist a constant $\\alpha>0$ such that the probability that any suffix has more than $\\alpha\\log n$ records tends to zero as $n\\to\\infty$?",
+  "why_open": "The source conjectures a bound uniform over all suffixes. Its discussion distinguishes greedy records from longest increasing subsequences and has no posted resolution.",
+  "references": [
+    "https://math.stackexchange.com/questions/4730334"
+  ],
+  "fields": [
+    "Probability",
+    "Combinatorics"
+  ],
+  "authors": [
+    "tarulen"
+  ],
+  "year": 2023,
+  "proposer": "JJYYY-JJY"
+}
