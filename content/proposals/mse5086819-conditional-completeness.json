@@ -1,0 +1,19 @@
+{
+  "id": "mse5086819-conditional-completeness",
+  "title": "Does conditional completeness force a response to be a function of Y?",
+  "statement": "Let $(X,Y,Z,W)$ be real-valued and suppose the operator $g(X,Y)\\mapsto\\mathbb E[g(X,Y)\\mid Z,W]$ is injective on $L^2(X,Y)$. Assume $Z\\perp Y\\mid W$. If $h(X,Y)\\in L^2(X,Y)$ and $\\mathbb E[h(X,Y)\\mid Z,W]=k(W)$ almost surely, must $h(X,Y)=b(Y)$ almost surely for some measurable $b$? Does the implication hold when the joint density is positive everywhere on $\\mathbb R^4$?",
+  "why_open": "The source asks how far the implication extends beyond X=Z, and specifically asks about the role of completeness. Its illustrative failure is left unresolved under the completeness assumption. The source has no answers or comments.",
+  "references": [
+    "https://math.stackexchange.com/questions/5086819"
+  ],
+  "fields": [
+    "Probability",
+    "Measure & Integration",
+    "Analysis"
+  ],
+  "authors": [
+    "Kirill Borusyak"
+  ],
+  "year": 2025,
+  "proposer": "JJYYY-JJY"
+}
