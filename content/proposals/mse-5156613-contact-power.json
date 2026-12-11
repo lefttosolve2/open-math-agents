@@ -1,0 +1,20 @@
+{
+  "id": "mse-5156613-contact-power",
+  "title": "Power-triangle probability for the contact triangle",
+  "statement": "Choose three independent uniform points on a circle. Let $a\\le b\\le c$ be the side lengths of the contact triangle, the triangle joining the points of tangency of the incircle. For every real $p\\ge2$, is $\\Pr(a^p+b^p>c^p)=4/p^2$? The full positive-power formula is $\\min(1,4/p^2)$.",
+  "why_open": "The original question and its answers settle the case p=4. The discussion conjectures the general power law from data. The proof for the squared ratio of a random triangle's critical exponents establishes the relevant logarithmic change of variables in a separate setting.",
+  "references": [
+    "https://math.stackexchange.com/questions/5156613/conjecture-if-a-triangle-is-randomly-super-inscribed-in-a-circle-the-probabi#comment11139244_5156613",
+    "https://math.stackexchange.com/questions/5156613/conjecture-if-a-triangle-is-randomly-super-inscribed-in-a-circle-the-probabi",
+    "https://math.stackexchange.com/questions/5156999/conjecture-the-expected-squared-ratio-of-a-random-triangle-s-critical-exponents"
+  ],
+  "fields": [
+    "Probability",
+    "Geometry"
+  ],
+  "authors": [
+    "Nilotpal Kanti Sinha"
+  ],
+  "year": 2026,
+  "proposer": "JJYYY-JJY"
+}
